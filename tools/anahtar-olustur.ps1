@@ -45,14 +45,17 @@ $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($dosya))
 $b64Dosya = Join-Path $klasor 'keystore-base64.txt'
 Set-Content -Path $b64Dosya -Value $b64 -NoNewline -Encoding ascii
 
+# Şifre ekrana yazılmaz: yalnızca bu klasördeki dosyada durur (klasör .gitignore içinde, asla commit edilmez)
+$sifreDosya = Join-Path $klasor 'denge-sifre.txt'
+Set-Content -Path $sifreDosya -Value $sifre -NoNewline -Encoding ascii
+
 Write-Host ''
 Write-Host 'Anahtar oluşturuldu.' -ForegroundColor Green
-Write-Host "Dosya: $dosya"
+Write-Host "Klasör: $klasor"
+Write-Host '  denge-release.keystore   imza anahtarı'
+Write-Host '  denge-sifre.txt          şifresi (anahtar ve depo şifresi aynı, takma ad: denge)'
+Write-Host '  keystore-base64.txt      GitHub Secrets için metin hâli'
 Write-Host ''
-Write-Host 'GitHub → depo → Settings → Secrets and variables → Actions → New repository secret ile şu dördünü ekle:' -ForegroundColor Cyan
-Write-Host "  ANDROID_KEYSTORE_B64   = $b64Dosya dosyasının içeriği (tamamını kopyala)"
-Write-Host "  ANDROID_KEYSTORE_PASS  = $sifre"
-Write-Host "  ANDROID_KEY_ALIAS      = $alias"
-Write-Host "  ANDROID_KEY_PASS       = $sifre"
-Write-Host ''
-Write-Host 'Bu klasör (.gitignore içinde) asla commit edilmez. Keystore dosyasını ve şifreyi parola yöneticine ya da güvenli bir yere yedekle.' -ForegroundColor Yellow
+Write-Host 'ŞİMDİ: bu klasörü iki ayrı yere yedekle (ör. OneDrive içinde parolalı bir arşiv ve bir USB bellek).' -ForegroundColor Yellow
+Write-Host 'Anahtar ya da şifre kaybolursa telefondaki Denge bir daha güncellenemez.' -ForegroundColor Yellow
+Write-Host 'Sonra GitHub Secrets için:  .\tools\gizli-ayarla.ps1' -ForegroundColor Cyan
