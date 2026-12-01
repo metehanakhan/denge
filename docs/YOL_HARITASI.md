@@ -26,6 +26,7 @@
 | 10g | Görsel kimlik "Mezura": Archivo, mezura bileşeni, kart yerine satır, yeni düğmeler, ekran ekran uygulama | ✅ Prompt G (v1.11.0): Archivo, mezura bileşeni, kart yerine satır akışı, tek birincil düğme, gölge/degrade yok, AA kontrast testli; önce/sonra docs/tasarim/kimlik/ |
 | 10d | Deneyim dersleri: suçluluksuz dil, 2 dokunuşta kayıt, seri dondurma, haftanın özeti hikâyesi, önce/sonra | ✅ Prompt D (v1.12.0): suçluluk dili ve kırmızı testli, 'Dünkü gibi' tek dokunuş, seri + dondurma + dönüş kartı, kurulum sonu söz, haftanın özeti 4 kart + PNG, ay kolajı, somut kilometre taşları |
 | 10q | Gece sonu kalite turu ve sabah raporu | ✅ Prompt Q (v1.12.1): 183 test, duman 17/17, tıklama turu 716 dokunuş 0 hata (koyu, açık, %200, tablet), Deniz senaryosu ornek-profil.md ile tutuyor; docs/SABAH_RAPORU.md |
+| 10r | Yeniden tasarım (Gece + Gün), yeni kurulum, adım gösterimi, güvenli alan, 3B ölçüm klipleri | ⏳ Prompt R |
 | 11 | GitHub'a yayın, APK imzası, Pages | ✅ Prompt 15 (v1.12.2): depo metehanakhan/denge (açık, adsız, gizli e-posta), Pages https://metehanakhan.github.io/denge/, imzalı APK Releases'ta (imza anahtarla doğrulandı) |
 | 12 | Gerçek telefon testi → düzeltmeler | ⏳ docs/TELEFON_TESTI.md, sonra Prompt 16 |
 | — | İkon kararı (dalgalı mezura türevleri) | ⏳ Deniz seçecek |
@@ -615,4 +616,25 @@ Bu, sabah 05:30'da (Türkiye saati) ya da sıradaki her şey bitince yapılır; 
 - "Kabul" maddelerinin hepsi teste girer.
 - Mevcut işlev bozulmaz: bütün testler ve duman testi her commit'te yeşil.
 - Bitince sürüm 1.11.0, rapor. Raporda: değişen bileşenler listesi, halka kalan yerler ve gerekçesi, kontrast tablosu.
+
+---
+
+## Prompt R — Yeniden tasarım: Gece + Gün, yeni kurulum, adım, tam ekran, 3B ölçüm klipleri
+
+Kullanıcı mevcut tasarımı ("Mezura") beğenmedi. Tek kaynak: **`docs/tasarim/yeni/YENIDEN_TASARIM.md`** (oku, baştan sona uygula). Taslaklar: `docs/tasarim/yeni/a.html` (Gece, koyu tema), `b.html` (Gün, açık tema), `selam.png` (karşılama yazısı). Fontlar: `docs/tasarim/yeni/fontlar/` (Onest + Instrument Serif İtalik). Archivo ve KIMLIK.md'nin "Mezura" kuralları kalkar.
+
+Sıra ve commit'ler:
+- R0 güvenli alan (APK tam ekran)
+- R1 tokenlar ve fontlar
+- R2 kurulum (16 ekran, tek soru)
+- R3 adım verisi: teşhis, Bugün kutusu, detay
+- R4 Bugün
+- R5 Öğünler ve yemek ekle
+- R6 Ölçüm ve 3B klipler (Blender)
+- R7 İlerleme
+- R8 Daha ve alt sayfalar
+- R9 kart pencere ve haftalık özet
+- R10 tablet ve iki tema son kontrol
+
+Her adımdan sonra önce/sonra görüntüsü al, testleri ve duman testini çalıştır, commit at, DEVAM.md'yi güncelle. Kullanıcıyla ve raporlarda Türkçe konuş. Bitince sürüm 1.13.0 ve `docs/R_RAPORU.md`. Prompt 15'e (GitHub) gelince dur.
 

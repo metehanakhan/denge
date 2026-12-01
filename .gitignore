@@ -22,3 +22,6 @@ Claude outputs/
 keystore.properties
 *-sifre.txt
 .env
+
+# Yeniden tasarım taslak görselleri (kişisel ad içerir; yalnızca yerel referans)
+docs/tasarim/yeni/*.png
