@@ -60,8 +60,12 @@
   --r-kucuk: var(--r-2);
   --bosluk: var(--b-4);
   --gecis: var(--s-hizli) var(--egri);
-  --ust-guvenli: env(safe-area-inset-top, 0px);
-  --alt-guvenli: env(safe-area-inset-bottom, 0px);
+  /* Güvenli alan (R0): tarayıcının env() değeri, Capacitor 8 SystemBars'ın enjekte ettiği --safe-area-inset-*
+     ve APK'da ikisi de 0 kalırsa js/guvenliAlan.js'in koyduğu yedek; en büyüğü kullanılır. Tek yer burası. */
+  --ust-guvenli: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), var(--yedek-ust, 0px));
+  --alt-guvenli: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px), var(--yedek-alt, 0px));
+  --sol-guvenli: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+  --sag-guvenli: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
   --alt-menu-y: 68px;
   color-scheme: dark;
 }

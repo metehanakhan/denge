@@ -9,6 +9,7 @@ const DOSYALAR = [
   './manifest.webmanifest',
   './css/app.css',
   './js/paylas.js',
+  './js/guvenliAlan.js',
   './fonts/archivo-latin.woff2',
   './fonts/archivo-latin-ext.woff2',
   './icons/icon.svg',

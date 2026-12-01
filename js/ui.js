@@ -306,6 +306,7 @@ export function etkinTema(tercih) {
 export function temaUygula(tercih) {
   const t = etkinTema(tercih);
   document.documentElement.dataset.tema = t;
+  import('./guvenliAlan.js').then((m) => m.sistemCubuklari(t)).catch(() => {});
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'acik' ? '#F4F6F9' : '#152238');
   return t;
 }

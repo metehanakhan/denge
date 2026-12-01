@@ -206,6 +206,7 @@ window.addEventListener('denge:hata', (e) => bildir(e.detail));
 tarifleriYenile();
 ciz();
 kokKaydiKur();
+import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 bildirimleriBaslat();
 hcBaslat();
 // İlk çizimden sonra, tarayıcı boşta kalınca diğer ekranları önceden getir (sekme geçişi anında olsun).

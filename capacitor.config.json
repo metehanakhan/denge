@@ -9,6 +9,10 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_denge",
       "iconColor": "#FF7A59"
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
     }
   }
 }

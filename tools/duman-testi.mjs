@@ -327,6 +327,39 @@ await adim('Kayıt hızı: dünkü kahvaltı Bugün\'den 1 dokunuş, aramayla ye
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
 });
 
+// Prompt R0 (KOORDINATOR "Tam ekran bozuk"): durum çubuğu 47 px, jest çizgisi 34 px benzetimi (pencere yüksekliğine göre).
+// Hiçbir yazı, simge ya da düğme üst 47 / alt 34 px içine girmez (5 ekran, alt sayfa, kart pencere).
+await adim('Güvenli alan: saat/pil (47 px) ve jest çizgisi (34 px) hiçbir öğenin üstüne binmez', async () => {
+  await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v));`);
+  const denetle = (ne) => js(`const H = innerHeight, UST = 47, ALT = 34, kotu = [];
+    for (const e of document.querySelectorAll('button, a, input, select, h1, h2, b, span, p, svg.ikon, [role="tab"]')) {
+      const r = e.getBoundingClientRect();
+      if (!r.width || !r.height || getComputedStyle(e).visibility === 'hidden' || e.closest('[aria-hidden="true"], .gizli-metin')) continue;
+      const sabit = (() => { for (let x = e; x; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; })();
+      if (r.top < UST && r.bottom > 0 && (sabit || scrollY === 0)) kotu.push('üst: ' + (e.className?.baseVal ?? e.className ?? e.tagName).toString().split(' ')[0] + ' ' + Math.round(r.top));
+      // Kaydırılan içerik (alt sayfa listesi) jest bölgesinin altından geçebilir; yalnızca kaymayan sabit öğeler denetlenir
+      const kayan = (() => { for (let x = e.parentElement; x; x = x.parentElement) { const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight + 1) return true; } return false; })();
+      if (sabit && !kayan && r.bottom > H - ALT && r.top < H) kotu.push('alt: ' + (e.className?.baseVal ?? e.className ?? e.tagName).toString().split(' ')[0] + ' ' + Math.round(r.bottom));
+    }
+    return [...new Set(kotu)].slice(0, 6).map((x) => '${ne} ' + x);`);
+  const kotu = [];
+  for (const r of ['bugun', 'ogunler', 'vucut', 'ilerleme', 'daha']) {
+    await git(`/?guvenli=${r}#/${r}`); await bekle(900);
+    await js(`document.documentElement.style.setProperty('--safe-area-inset-top', '47px'); document.documentElement.style.setProperty('--safe-area-inset-bottom', '34px'); scrollTo(0, 0);`); await bekle(250);
+    kotu.push(...await denetle(r));
+  }
+  // Alt sayfa ve kart pencere
+  await js(`(await import('/js/yemekSec.js')).yemekEkleAc({ tarih: (await import('/js/store.js')).anahtar() })`); await bekle(1000);
+  kotu.push(...await denetle('alt sayfa'));
+  const son = await js(`const g = [...document.querySelectorAll('.sayfa-govde')].at(-1); for (let i = 0; i < 3; i++) { g.scrollTop = g.scrollHeight; await new Promise((r) => setTimeout(r, 300)); } const l = [...g.querySelectorAll('button, a, .liste-ogesi')].filter((x) => x.getBoundingClientRect().height).at(-1); return [Math.round(l.getBoundingClientRect().bottom), innerHeight]`);
+  if (son[0] > son[1] - 34) kotu.push('alt sayfa sonu: ' + son.join(' / '));
+  await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(400);
+  await js(`(await import('/js/hikaye.js')).hikayeAcId('sozluk-kcal')`); await bekle(800);
+  kotu.push(...await denetle('kart pencere'));
+  await js(`document.querySelector('.hk-kapat')?.click(); document.documentElement.style.removeProperty('--safe-area-inset-top'); document.documentElement.style.removeProperty('--safe-area-inset-bottom');`); await bekle(300);
+  dogrula(!kotu.length, kotu.join(' | '));
+});
+
 // Prompt G (kimlik): bir ekranda en fazla bir birincil (mercan) düğme; Bugün'de halka yok, mezura var
 const KIMLIK_EKRANLAR = ['bugun', 'ogunler', 'vucut', 'ilerleme', 'daha'];
 await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz sayı yok; Bugün mezura ile', async () => {

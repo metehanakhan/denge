@@ -1,0 +1,36 @@
+// Güvenli alan ve sistem çubukları (Prompt R0, KOORDINATOR_NOTLARI "Tam ekran bozuk").
+// Android 15+ / Capacitor 8 kenardan kenara çizer: içerik saat, pil ve jest çizgisinin altına girmesin.
+// 1) CSS (css/app.css :root) env() ve SystemBars'ın enjekte ettiği --safe-area-inset-* değerlerinin en büyüğünü kullanır.
+// 2) APK'da ikisi de 0 kalırsa (eski WebView) güvenli bir yedek boşluk konur.
+// 3) Durum çubuğu simgeleri temaya göre: koyu temada açık, açık temada koyu. Arka plan şeffaf; zemin rengi görünür.
+const yerel = () => !!window.Capacitor?.isNativePlatform?.();
+const android = () => window.Capacitor?.getPlatform?.() === 'android';
+export const YEDEK = { ust: 32, alt: 24 }; // px; Android durum çubuğu ~24–32 dp, jest çizgisi ~16–24 dp
+
+function olc(ad) {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;height:var(${ad})`;
+  document.body.appendChild(el);
+  const h = el.getBoundingClientRect().height;
+  el.remove();
+  return h;
+}
+
+export function guvenliAlanKur() {
+  if (!yerel() || !android()) return;
+  // SystemBars değişkenleri sayfa yüklendikten kısa süre sonra gelebilir: biraz bekleyip ölç
+  setTimeout(() => {
+    const kok = document.documentElement.style;
+    if (olc('--ust-guvenli') < 1) kok.setProperty('--yedek-ust', YEDEK.ust + 'px');
+    if (olc('--alt-guvenli') < 1) kok.setProperty('--yedek-alt', YEDEK.alt + 'px');
+  }, 400);
+}
+
+export function sistemCubuklari(tema) {
+  if (!yerel()) return;
+  const sb = window.Capacitor?.Plugins?.SystemBars;
+  // SystemBars stili: 'DARK' = koyu zemin için açık simgeler; 'LIGHT' = açık zemin için koyu simgeler
+  sb?.setStyle?.({ style: tema === 'acik' ? 'LIGHT' : 'DARK' })?.catch?.(() => {});
+  const st = window.Capacitor?.Plugins?.StatusBar; // varsa eski eklenti
+  st?.setStyle?.({ style: tema === 'acik' ? 'LIGHT' : 'DARK' })?.catch?.(() => {});
+}
