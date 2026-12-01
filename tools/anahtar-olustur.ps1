@@ -14,6 +14,7 @@ if (-not $keytool) {
     $adaylar += 'C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe'
     $adaylar += Get-ChildItem 'C:\Program Files\Eclipse Adoptium\*\bin\keytool.exe' -ErrorAction SilentlyContinue | ForEach-Object FullName
     $adaylar += Get-ChildItem 'C:\Program Files\Java\*\bin\keytool.exe' -ErrorAction SilentlyContinue | ForEach-Object FullName
+    $adaylar += Get-ChildItem "$env:LOCALAPPDATA\Programs\*\bin\keytool.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName
     $keytool = $adaylar | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 }
 if (-not $keytool) {
