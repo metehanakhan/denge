@@ -1,0 +1,24 @@
+node_modules/
+www/
+/android/
+_site/
+*.apk
+.claude/
+.DS_Store
+Thumbs.db
+anahtar/
+*.keystore
+*.jks
+keystore-base64.txt
+tools/manken/kaynak/
+tools/manken/cikti/
+
+# Claude sohbet çıktıları (yerel)
+Claude outputs/
+
+# Anahtar ve şifreler asla depoya girmez (Prompt 15)
+*.p12
+*.pem
+keystore.properties
+*-sifre.txt
+.env

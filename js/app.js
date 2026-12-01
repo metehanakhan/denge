@@ -1,0 +1,237 @@
+// Denge — giriş noktası: yönlendirme, menüler, üst bar, servis çalışanı.
+import { store, anahtar, gunEkle } from './store.js';
+import { ortak } from './ortak.js';
+import { ikon, esc, tarihYaz, gunAdi, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula } from './ui.js';
+import * as bugun from './views/bugun.js';
+import { programHazirla } from './program.js';
+import { platform } from './surum.js';
+import { bildirimleriBaslat } from './bildirim.js';
+import { hcBaslat } from './saglikbag.js';
+import { tarifleriYenile } from './tarif.js';
+
+// İlk açılışta yalnızca Bugün yüklenir; diğer ekranlar (ve menü, tarif, foto, sağlık, rapor modülleri)
+// ilk açıldıklarında ya da ilk çizimden sonra boşta kalınca arka planda gelir.
+const ROTALAR = {
+  bugun: { ad: 'Bugün', ikon: 'bugun', gorunum: bugun, tarihli: true },
+  ogunler: { ad: 'Öğünler', ikon: 'ogun', yukle: () => import('./views/ogunler.js'), tarihli: true },
+  vucut: { ad: 'Ölçüm', ikon: 'serit', yukle: () => import('./views/vucut.js') },
+  ilerleme: { ad: 'İlerleme', ikon: 'ilerleme', yukle: () => import('./views/ilerleme.js') },
+  daha: { ad: 'Daha', ikon: 'daha', yukle: () => import('./views/daha.js'), uzunAd: 'Araçlar ve ayarlar' },
+};
+const KURULUM = { yukle: () => import('./views/kurulum.js') };
+function gorunumYukle(r) {
+  if (r.gorunum) return Promise.resolve(r.gorunum);
+  r.soz ??= r.yukle().then((m) => (r.gorunum = m)).catch((e) => { r.soz = null; throw e; });
+  return r.soz;
+}
+// Görünüm henüz gelmediyse ekranın kabaca biçiminde iskelet kartlar göster (zıplama yok), gelince yeniden çiz.
+const ISKELET = `<div class="yukleniyor iskelet" role="status" aria-label="Yükleniyor">
+  <div class="kart genis"><span class="isk baslik"></span><span class="isk satir"></span><span class="isk satir kisa"></span></div>
+  <div class="kart"><span class="isk baslik"></span><span class="isk halka-isk"></span><span class="isk satir kisa"></span></div>
+  <div class="kart"><span class="isk baslik"></span><span class="isk blok"></span></div>
+</div>`;
+function bekleVeCiz(r) {
+  icerik.innerHTML = ISKELET;
+  gorunumYukle(r).then(() => ciz()).catch(() => { icerik.innerHTML = '<div class="bos-durum">Ekran yüklenemedi. İnternet yoksa ve uygulama yeni güncellendiyse bir kez çevrimiçi açman gerekir.</div>'; });
+}
+
+const icerik = document.getElementById('icerik');
+const ustBar = document.querySelector('.ust-bar');
+const altMenu = document.querySelector('.alt-menu');
+const yanMenu = document.querySelector('.yan-menu');
+let aktifRota = null;
+
+function rotaAl() {
+  const ad = location.hash.slice(2).split('?')[0];
+  return ROTALAR[ad] ? ad : 'bugun';
+}
+
+function menuCiz(rota) {
+  const ogeler = Object.entries(ROTALAR).map(([id, r]) => `
+    <a class="menu-ogesi" href="#/${id}" ${id === rota ? 'aria-current="page"' : ''}>
+      <span class="ikon-kutu">${ikon(r.ikon)}</span><span>${r.ad}</span>
+    </a>`).join('');
+  altMenu.innerHTML = ogeler;
+  yanMenu.innerHTML = `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt="">Denge</div>${ogeler}
+    <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`;
+}
+
+function ustBarCiz(rota) {
+  const r = ROTALAR[rota];
+  const s = store.get();
+  if (r.tarihli) {
+    const bugunA = anahtar();
+    const g = ortak.gun;
+    const etiket = g === bugunA ? 'Bugün' : g === gunEkle(bugunA, -1) ? 'Dün' : g === gunEkle(bugunA, 1) ? 'Yarın' : gunAdi(g);
+    ustBar.innerHTML = `
+      <h1>${rota === 'bugun' ? etiket : r.ad}
+        <span class="alt-baslik">${tarihYaz(g)}</span></h1>
+      <div class="tarih-sec">
+        <button class="ikon-dugme" data-gun="-1" aria-label="Önceki gün">${ikon('sol')}</button>
+        <button class="ikon-dugme tarih-yazi" data-gun-sec aria-label="Tarih seç: ${etiket}">${ikon('takvim')}</button>
+        <button class="ikon-dugme" data-gun="1" aria-label="Sonraki gün" ${g >= bugunA ? 'disabled style="opacity:.3"' : ''}>${ikon('sag')}</button>
+        <input type="date" class="gizli-tarih" max="${bugunA}" value="${g}" aria-label="Tarih seç" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
+      </div>`;
+  } else {
+    ustBar.innerHTML = `<h1>${r.uzunAd || r.ad}</h1>`;
+  }
+}
+
+ustBar.addEventListener('click', (e) => {
+  const ileri = e.target.closest('[data-gun]');
+  if (ileri) {
+    const yeni = gunEkle(ortak.gun, +ileri.dataset.gun);
+    if (yeni <= anahtar()) { ortak.gun = yeni; ciz(); }
+    return;
+  }
+  if (e.target.closest('[data-gun-sec]')) {
+    const inp = ustBar.querySelector('.gizli-tarih');
+    if (ortak.gun !== anahtar()) { ortak.gun = anahtar(); ciz(); return; }
+    try { inp.showPicker(); } catch { inp.click(); }
+  }
+});
+ustBar.addEventListener('change', (e) => {
+  if (e.target.matches('.gizli-tarih') && e.target.value) {
+    ortak.gun = e.target.value > anahtar() ? anahtar() : e.target.value;
+    ciz();
+  }
+});
+
+function ciz() {
+  const s = store.get();
+  icerik.onclick = icerik.oninput = icerik.onchange = icerik.onkeydown = null;
+  document.body.classList.toggle('kurulumda', !s.profil.kurulum);
+  if (!s.profil.kurulum) {
+    altMenu.hidden = yanMenu.hidden = true;
+    ustBar.innerHTML = '';
+    ustBar.hidden = true;
+    aktifRota = 'kurulum';
+    if (!KURULUM.gorunum) { bekleVeCiz(KURULUM); return; }
+    KURULUM.gorunum.render(icerik);
+    return;
+  }
+  programHazirla();
+  if (!s.platform) store.sessiz((d) => { d.platform = platform().id; });
+  altMenu.hidden = yanMenu.hidden = ustBar.hidden = false;
+  const rota = rotaAl();
+  const degisti = rota !== aktifRota;
+  aktifRota = rota;
+  menuCiz(rota);
+  ustBarCiz(rota);
+  const kaydirma = window.scrollY;
+  if (!ROTALAR[rota].gorunum) { bekleVeCiz(ROTALAR[rota]); return; }
+  ROTALAR[rota].gorunum.render(icerik);
+  devamiDuzenle(icerik);
+  // Sekme değişince (her veri güncellemesinde değil): kısa kayma/solma, halka ve çubuklar dolarak, sayılar sayarak gelir
+  if (degisti) {
+    icerik.classList.remove('giris'); void icerik.offsetWidth; icerik.classList.add('giris');
+    clearTimeout(girisZaman); girisZaman = setTimeout(() => icerik.classList.remove('giris'), 400);
+    canlandir(icerik);
+  }
+  // Performans ölçümü (tools/duman-testi.mjs okur): ilk ekranın çizildiği an
+  if (!performance.getEntriesByName('denge-ilk-cizim').length) performance.mark('denge-ilk-cizim');
+  if (degisti) window.scrollTo(0, 0);
+  else window.scrollTo(0, kaydirma);
+}
+ortak.yenile = ciz;
+let girisZaman;
+
+
+// ---------- Android geri tuşu ----------
+// Alt sayfa ve tanıtım turu kendi geçmiş kaydıyla kapanır (ui.js, tur.js). Ana ekranda (Bugün) ilk basış
+// "Çıkmak için tekrar bas" der; 2 sn içinde ikinci basış uygulamadan çıkar (geçmişte geri gidilecek yer kalmaz).
+const KOK_DURUM = { denge: 'kok' };
+let cikisZaman = 0;
+function kokKaydiKur() {
+  if (history.state?.denge !== 'kok' && history.state?.denge !== 'nobet') {
+    history.replaceState(KOK_DURUM, '');
+    history.pushState({ denge: 'nobet' }, '');
+  }
+}
+window.addEventListener('popstate', (e) => {
+  if (e.state?.denge !== 'kok' || acikKatmanVar()) return;
+  if (rotaAl() !== 'bugun' || !store.get().profil.kurulum) { history.pushState({ denge: 'nobet' }, ''); if (rotaAl() !== 'bugun') ortak.git('bugun'); return; }
+  if (Date.now() - cikisZaman < 2000) { history.back(); return; }
+  cikisZaman = Date.now();
+  bildir('Çıkmak için bir kez daha geri bas');
+  setTimeout(() => { if (history.state?.denge === 'kok') history.pushState({ denge: 'nobet' }, ''); }, 2000);
+});
+
+// ---------- Klavye açılınca odaktaki alan ve Kaydet görünür kalsın ----------
+document.addEventListener('focusin', (e) => {
+  const g = e.target.closest?.('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select');
+  if (!g || !g.closest('.sayfa')) return;
+  setTimeout(() => g.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320);
+});
+window.visualViewport?.addEventListener('resize', () => {
+  const g = document.activeElement;
+  document.documentElement.style.setProperty('--klavye', `${Math.max(0, window.innerHeight - window.visualViewport.height)}px`);
+  if (g?.closest?.('.sayfa') && g.matches('input, textarea')) g.scrollIntoView({ block: 'center' });
+});
+
+window.addEventListener('hashchange', () => {
+  tumSayfalariKapat(true);
+  ciz();
+  icerik.focus({ preventScroll: true });
+});
+// Tema: tercihe ve (Sistem seçiliyse) telefonun temasına uy
+let sonTema = null;
+const temaKontrol = () => { const t = store.get().profil.tema || 'koyu'; if (t !== sonTema || t === 'sistem') { sonTema = t; temaUygula(t); } };
+temaKontrol();
+window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', temaKontrol);
+simgeUygula(store.get().profil.simge);
+store.dinle(() => { temaKontrol(); simgeUygula(store.get().profil.simge); ciz(); });
+
+let boyutZaman;
+let sonGenislik = window.innerWidth;
+window.addEventListener('resize', () => {
+  clearTimeout(boyutZaman);
+  boyutZaman = setTimeout(() => {
+    if (Math.abs(window.innerWidth - sonGenislik) > 40) { sonGenislik = window.innerWidth; ciz(); }
+  }, 200);
+});
+
+// Uygulama uzun süre arka planda kaldıysa ve gün değiştiyse bugüne geç.
+let sonGun = anahtar();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && anahtar() !== sonGun) {
+    if (ortak.gun === sonGun) ortak.gun = anahtar();
+    sonGun = anahtar();
+    ciz();
+  }
+});
+
+window.addEventListener('denge:hata', (e) => bildir(e.detail));
+
+tarifleriYenile();
+ciz();
+kokKaydiKur();
+bildirimleriBaslat();
+hcBaslat();
+// İlk çizimden sonra, tarayıcı boşta kalınca diğer ekranları önceden getir (sekme geçişi anında olsun).
+const bostaIken = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+bostaIken(() => Object.values(ROTALAR).forEach((r) => gorunumYukle(r).catch(() => {})), { timeout: 5000 });
+
+// Çevrimdışı çalışma ve kalıcı depolama.
+const yerelTest = ['localhost', '127.0.0.1'].includes(location.hostname);
+if (yerelTest) navigator.serviceWorker?.getRegistrations().then((r) => r.forEach((x) => x.unregister()));
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !yerelTest) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then((kayit) => {
+      kayit.addEventListener('updatefound', () => {
+        const yeni = kayit.installing;
+        yeni?.addEventListener('statechange', () => {
+          if (yeni.state === 'installed' && navigator.serviceWorker.controller) {
+            bildir('Yeni sürüm hazır', { geriAl: undefined });
+            const el = document.querySelector('.bildirim');
+            if (el) {
+              el.innerHTML = '<span>Yeni sürüm hazır</span><button class="metin-dugme">Yenile</button>';
+              el.querySelector('button').onclick = () => location.reload();
+            }
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+}
+navigator.storage?.persist?.().catch(() => {});

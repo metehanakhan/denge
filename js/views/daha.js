@@ -1,0 +1,552 @@
+// Daha: profil ve hedefler, hesaplamalar, oruç, bilgi kartları, yemeklerim, yedekleme, hakkında.
+import { store, anahtar, ramazanMi } from '../store.js';
+import { plan, AKTIVITE, HIZLAR, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
+import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
+import { ortak } from '../ortak.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla } from '../ui.js';
+import { ozelYemekAc } from '../yemekSec.js';
+import { suAyarAc, yedekAl } from '../sayfalar.js';
+import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
+import { turlariSifirla, soruAc } from '../tur.js';
+import { SOZLUK } from '../content.js';
+import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
+import { OGUN_DAGILIM, ogunDagilimi } from '../calc.js';
+
+import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
+import { hcDestek, hcBagli } from '../saglikbag.js';
+import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, sonSurum, surumKarsilastir } from '../surum.js';
+export { SURUM };
+
+let yuklemeIstegi = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); yuklemeIstegi = e; });
+window.addEventListener('appinstalled', () => { yuklemeIstegi = null; bildir('Denge ana ekrana eklendi'); });
+
+let orucZaman = null;
+
+export function render(kok) {
+  clearInterval(orucZaman);
+  const s = store.get();
+  const p = s.profil;
+  const pl = plan(p);
+  if (ortak.parametre('hesap')) setTimeout(hesapAc, 50);
+  if (ortak.parametre('kartlar')) setTimeout(kartlarAc, 50);
+
+  const satir = (eylem, ik, baslik, alt) => `<button class="liste-ogesi" data-e="${eylem}">${ikon(ik)}<span class="esnek"><b>${baslik}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`;
+  const yuklu = window.matchMedia('(display-mode: standalone)').matches;
+
+  kok.innerHTML = `<div class="izgara iki">
+    <div class="yigin" style="gap:var(--b-3)">
+      <section class="kart">
+        <div class="kart-bas">${ikon('vucut')}<h2>${p.ad ? esc(p.ad) : 'Profil'}</h2></div>
+        <div class="istatistik">
+          <div><div class="etiket">Kilo / hedef</div><div class="deger">${ondalik(p.kilo)} – ${ondalik(p.hedefKilo)}<span class="birim">kg</span></div></div>
+          <div><div class="etiket">Günlük hedef</div><div class="deger">${sayi(pl.hedef)} kcal</div></div>
+        </div>
+        <div class="liste" style="margin-top:var(--b-2)">
+          ${satir('profil', 'kalem', 'Profil ve hedefler', `${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm, ${AKTIVITE.find((a) => a.v === p.aktivite)?.ad || ''}`)}
+          ${satir('hesap', 'hesap', 'Hesaplamalar', 'BKİ, dinlenme harcaması, makrolar nasıl bulundu')}
+          ${satir('hatirlatma', 'saat', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'Bildirimler APK sürümünde çalışır')}
+          ${satir('hc', 'kalp', 'Health Connect', !hcDestek() ? 'APK sürümünde: saat ve tartı verisi otomatik gelir' : hcBagli() ? `Bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}` : 'Bağlı değil: saat, tartı, Samsung Health ya da Google Fit bağlanabilir')}
+          ${satir('gorunum', 'tema', 'Görünüm', `Tema: ${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']}, Simge: ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`)}
+          ${satir('su', 'damla', 'Su ayarları', `Bardak ${p.bardak || 250} ml, hedef ${ondalik(suHedefi(p) / 1000)} L`)}
+        </div>
+      </section>
+      ${ramazanMi() ? '' : orucKart(s)}
+    </div>
+    <div class="yigin" style="gap:var(--b-3)">
+      <section class="kart">
+        <div class="liste">
+          ${satir('program', 'yildiz', 'Başlangıç programı', programOzet(s))}
+          ${satir('kartlar', 'kitap', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`)}
+          ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre hangi bedeni almalıyım?')}
+          ${satir('magaza', 'aski', 'Mağazadayım', 'Favori markalarda bedenlerim, büyük yazıyla')}
+          ${satir('modlar', 'terazi', 'Modlar', `${{ kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
+          ${satir('ortak', 'kalp', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı: haftalık özetini bir yakınınla paylaş')}
+          ${satir('eger', 'ampul', 'Eğer–o zaman planlarım', `${(s.egerPlanlari || []).length} plan, zor anlar için önceden karar`)}
+          ${satir('haftalik', 'liste', 'Haftalık menü', 'Hedefine uyan 7 günlük menü ve alışveriş listesi')}
+          ${satir('kutuphane', 'kitap', 'Hafif tarifler', 'Türk mutfağından hafif tarifler, porsiyon değerleriyle')}
+          ${satir('tarifler', 'kitap', 'Tariflerim', `${(s.tarifler || []).length} tarif, malzemeden porsiyon kalorisi`)}
+          ${satir('yemeklerim', 'ogun', 'Yemeklerim', `${s.ozel.length} kendi eklediğin ya da barkodla gelen ürün`)}
+          ${satir('rapor', 'kalp', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF')}
+          ${satir('csv', 'indir', 'Verileri dışa aktar (CSV)', 'Tartı, ölçü, günlük toplamlar, sağlık değerleri, Excel')}
+          ${satir('yedek', 'indir', 'Yedek al', s.sonYedek ? `Son yedek: ${tarihYaz(s.sonYedek)}` : 'Henüz yedek alınmadı, Drive, WhatsApp ya da dosyaya')}
+          <button class="liste-ogesi" data-e="kalici">${ikon('kalp')}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
+          ${satir('geri', 'yukle', 'Yedekten geri yükle', 'Başka telefondan ya da eski yedekten')}
+          ${!yuklu ? satir('yukle', 'arti', 'Ana ekrana ekle', 'Uygulama gibi tam ekran ve çevrimdışı çalışsın') : ''}
+          ${satir('yardim', 'bilgi', 'Yardım', 'Tanıtım turunu yeniden başlat, terimler sözlüğü')}
+          ${yerel() ? satir('guncelle', 'indir', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`) : ''}
+          ${satir('hakkinda', 'bilgi', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}
+        </div>
+      </section>
+      <section class="kart duz">
+        <p class="ikincil kucuk">Denge tıbbi bir cihaz değildir ve tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir. Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.</p>
+        <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
+      </section>
+    </div>
+  </div>
+  <input type="file" accept="application/json,.json" data-dosya hidden>`;
+
+  kok.onclick = async (e) => {
+    const el = e.target.closest('[data-e]');
+    if (el) {
+      const x = el.dataset.e;
+      if (x === 'profil') profilAc();
+      else if (x === 'hesap') hesapAc();
+      else if (x === 'su') suAyarAc();
+      else if (x === 'kartlar') kartlarAc();
+      else if (x === 'program') programAc();
+      else if (x === 'yemeklerim') yemeklerimAc();
+      else if (x === 'rapor') import('../raporEkran.js').then((m) => m.raporAc());
+      else if (x === 'csv') import('../raporEkran.js').then((m) => m.csvAc());
+      else if (x === 'gorunum') gorunumAc();
+      else if (x === 'beden') import('../bedenEkran.js').then((m) => m.bedenAsistaniAc());
+      else if (x === 'magaza') import('../bedenEkran.js').then((m) => m.magazaAc());
+      else if (x === 'modlar') import('../modEkran.js').then((m) => m.modlarAc());
+      else if (x === 'eger') import('../kocEkran.js').then((m) => m.egerPlanlariAc());
+      else if (x === 'haftalik') import('../haftalikEkran.js').then((m) => m.haftalikMenuAc());
+      else if (x === 'kutuphane') import('../haftalikEkran.js').then((m) => m.kutuphaneAc());
+      else if (x === 'tarifler') import('../tarifEkran.js').then((m) => m.tariflerimAc());
+      else if (x === 'yedek') yedekAl();
+      else if (x === 'geri') kok.querySelector('[data-dosya]').click();
+      else if (x === 'yukle') yukle();
+      else if (x === 'kalici') kaliciIste(kok);
+      else if (x === 'hakkinda') hakkindaAc();
+      else if (x === 'yardim') yardimAc();
+      else if (x === 'guncelle') guncellemeDenetle();
+      else if (x === 'hatirlatma') hatirlatmaAc();
+      else if (x === 'ortak') ortakAc();
+      else if (x === 'hc') hcAc();
+      else if (x === 'sil') {
+        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam', tehlike: true })
+          && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { import('../foto.js').then((m) => m.tumunuSil()).catch(() => {}); store.sifirla(); location.hash = '#/bugun'; }
+      }
+      return;
+    }
+    const o = e.target.closest('[data-oruc]');
+    if (o) orucIslem(o.dataset.oruc);
+  };
+  kok.onchange = async (e) => {
+    if (!e.target.matches('[data-dosya]')) return;
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const metin = await f.text();
+      if (!(await onayla('Yedekteki veriler mevcut verilerin yerine geçecek.', { baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle' }))) return;
+      store.iceAktar(metin);
+      const fotolar = JSON.parse(metin).fotolar;
+      if (Array.isArray(fotolar) && fotolar.length) {
+        const n = await (await import('../foto.js')).yedektenYukle(fotolar);
+        bildir(`Yedek geri yüklendi, ${n} fotoğraf`);
+      } else bildir('Yedek geri yüklendi');
+    } catch (err) {
+      bildir('Yedek okunamadı: ' + err.message);
+    }
+    e.target.value = '';
+  };
+
+  kaliciDurum(kok);
+  if (s.oruc.baslangic) orucZaman = setInterval(() => {
+    const k = document.querySelector('[data-oruc-kart]');
+    if (!k || location.hash.indexOf('#/daha') !== 0) { clearInterval(orucZaman); return; }
+    k.outerHTML = orucKart(store.get());
+  }, 30000);
+}
+
+function programOzet(s) {
+  const n = programGunu(anahtar());
+  if (!s.program?.aktif) return 'Görev kartı gizli, dokunup aç';
+  if (n && n <= PROGRAM_GUN) return `${Math.ceil(n / 7)}. hafta, ${n}. gün, 4 haftalık rehber`;
+  return n ? 'Tamamlandı, haftalık rutin' : '4 haftalık rehber';
+}
+
+// ---------- Oruç ----------
+function orucKart(s) {
+  const o = s.oruc;
+  const plan = o.plan || 16;
+  if (!o.baslangic) {
+    const son = o.gecmis?.[o.gecmis.length - 1];
+    return `<section class="kart" data-oruc-kart>
+      <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç</h2></div>
+      <p class="ikincil">Son öğününü bitirdiğinde başlat. İsteğe bağlıdır; toplam kalori ve protein her zaman önce gelir. <button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
+      <div class="cip-sira" style="margin:var(--b-3) 0">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
+      <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
+      ${son ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son oruç: ${ondalik(son.saat)} saat (${tarihYaz(son.t, true)})${o.gecmis.length > 1 ? `, toplam ${o.gecmis.length} oruç` : ''}</p>` : ''}
+    </section>`;
+  }
+  const gecen = (Date.now() - o.baslangic) / 3600000;
+  const evre = [...ORUC_EVRELER].reverse().find((e) => gecen >= e.saat) || ORUC_EVRELER[0];
+  const kalan = plan - gecen;
+  const bitis = new Date(o.baslangic + plan * 3600000);
+  const ss = (h) => `${Math.floor(h)} sa ${String(Math.floor((h % 1) * 60)).padStart(2, '0')} dk`;
+  return `<section class="kart" data-oruc-kart>
+    <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç, ${plan}:${24 - plan}</h2></div>
+    <div class="oruc-ust">
+      ${halka({ oran: gecen / plan, boyut: 170, kalinlik: 12, icerik: `<div class="orta-sayi">${ss(gecen)}</div><div class="ikincil kucuk">${kalan > 0 ? ss(kalan) + ' kaldı' : 'Hedef tamam'}</div>` })}
+      <div style="text-align:center"><span class="rozet">${evre.ad}</span><p class="ikincil" style="margin-top:var(--b-2)">${evre.metin}</p>
+      <p class="ikincil kucuk" style="margin-top:var(--b-1)">Bitiş: ${bitis.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}${bitis.getDate() !== new Date().getDate() ? ' (yarın)' : ''}</p></div>
+    </div>
+    <div class="satir" style="gap:var(--b-2);margin-top:var(--b-4)">
+      <button class="dugme hayalet" data-oruc="iptal">İptal</button>
+      <button class="dugme esnek" data-oruc="bitir">Orucu bitir</button>
+    </div>
+  </section>`;
+}
+
+function orucIslem(x) {
+  if (x.startsWith('plan-')) { store.guncelle((s) => { s.oruc.plan = +x.slice(5); }); return; }
+  if (x === 'basla') { store.guncelle((s) => { s.oruc.baslangic = Date.now(); }); bildir('Oruç başladı. Su, sade çay ve kahve serbest.'); return; }
+  if (x === 'iptal') { store.guncelle((s) => { s.oruc.baslangic = null; }); return; }
+  if (x === 'bitir') {
+    store.guncelle((s) => {
+      const saat = (Date.now() - s.oruc.baslangic) / 3600000;
+      s.oruc.gecmis = [...(s.oruc.gecmis || []), { t: anahtar(), saat: Math.round(saat * 10) / 10, plan: s.oruc.plan }].slice(-200);
+      s.oruc.baslangic = null;
+      bildir(saat >= s.oruc.plan ? `Tebrikler, ${ondalik(saat)} saat` : `${ondalik(saat)} saat oruç kaydedildi`);
+    });
+  }
+}
+
+// ---------- Profil ----------
+function profilAc() {
+  const p = { ...store.get().profil, saglik: { ...(store.get().profil.saglik || {}) } };
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Profil ve hedefler',
+    icerik: `
+      <div class="form-izgara">
+        <div class="alan tam"><label>Ad</label><input class="girdi" data-ad value="${esc(p.ad)}" maxlength="30"></div>
+        <div class="alan tam"><span class="etiket">Cinsiyet</span><div class="ikili">
+          <button class="secenek" data-cins="e" aria-pressed="${p.cinsiyet === 'e'}"><span class="isaret"></span><b>Erkek</b></button>
+          <button class="secenek" data-cins="k" aria-pressed="${p.cinsiyet === 'k'}"><span class="isaret"></span><b>Kadın</b></button></div></div>
+        <div class="alan"><label>Yaş</label><input class="girdi" inputmode="numeric" data-yas value="${p.yas}"></div>
+        <div class="alan"><label>Boy</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-boy value="${p.boy}"><span>cm</span></div></div>
+        <div class="alan"><label>Hedef kilo</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-hedef value="${ondalik(p.hedefKilo)}"><span>kg</span></div></div>
+        <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalik(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
+      </div>
+      <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalik(p.kilo)} kg).</p>
+      <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}"><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span></div></button>`).join('')}</div></div>
+      <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
+      <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}"><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
+      <div class="alan"><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
+        <span class="ikincil kucuk">Hedefin bu gün yeniden hesaplanır; hafta içinde sabit kalır.</span></div>
+      <div class="alan"><span class="etiket">Öğün bütçesi (%, toplam 100)</span>
+        <div class="form-izgara" style="grid-template-columns:repeat(4,1fr)">${[['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam'], ['ara', 'Ara']].map(([id, ad]) => `
+          <div class="alan"><label>${ad}</label><input class="girdi" inputmode="numeric" data-dag="${id}" value="${ogunDagilimi(p)[id]}"></div>`).join('')}</div>
+        <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
+      <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
+      <div class="alan"><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
+      <button class="dugme tam" data-kaydet>Kaydet</button>`,
+  });
+  const sec = (sel, attr, fn) => sayfa.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', fn(x)));
+  sayfa.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); return; }
+    const h = e.target.closest('[data-hiz]'); if (h) { p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
+    const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
+    const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
+    const sg = e.target.closest('[data-saglik]'); if (sg) { p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]); return; }
+    if (!e.target.closest('[data-kaydet]')) return;
+    const v = (k) => sayfa.querySelector(`[data-${k}]`).value;
+    const yas = parseInt(v('yas'), 10), boy = okuSayi(v('boy')), hedef = okuSayi(v('hedef')), bas = okuSayi(v('bas'));
+    if (!(yas >= 15 && yas <= 100)) { bildir('Yaşı kontrol et'); return; }
+    if (!(boy >= 120 && boy <= 230)) { bildir('Boyu cm olarak gir'); return; }
+    if (!(hedef >= 35 && hedef <= 350)) { bildir('Hedef kiloyu kontrol et'); return; }
+    const dag = {};
+    sayfa.querySelectorAll('[data-dag]').forEach((x) => { dag[x.dataset.dag] = parseInt(x.value, 10) || 0; });
+    const dagTop = Object.values(dag).reduce((a, b) => a + b, 0);
+    if (dagTop !== 100 || Object.values(dag).some((x) => x < 0)) { bildir(`Öğün yüzdelerinin toplamı 100 olmalı (şu an ${dagTop})`); return; }
+    store.guncelle((s) => {
+      s.profil.ogunDagilim = dag;
+      s.profil.saglik = { ...p.saglik, hamile: p.cinsiyet === 'k' && !!p.saglik.hamile };
+      s.profil.neden = sayfa.querySelector('[data-neden]').value.trim().slice(0, 160);
+      const kg = Number(sayfa.querySelector('[data-kontrol-gunu]')?.value);
+      if (kg >= 0 && kg <= 6) s.profil.kontrolGunu = kg;
+      Object.assign(s.profil, { ad: v('ad').trim().slice(0, 30), cinsiyet: p.cinsiyet, yas, boy, hedefKilo: hedef, hiz: p.hiz, aktivite: p.aktivite, uyarlanabilir: p.uyarlanabilir });
+      if (bas >= 35 && bas <= 350) s.profil.baslangicKilo = bas;
+    });
+    bildir('Profil güncellendi');
+    kapat();
+  });
+}
+
+// ---------- Hesaplamalar ----------
+function hesapAc() {
+  const p = store.get().profil;
+  const pl = plan(p);
+  const b = bki(p.kilo, p.boy);
+  const satir = (a, b2, c = '') => `<div class="liste-ogesi"><span class="esnek"><b>${a}</b>${c ? `<span>${c}</span>` : ''}</span><span class="sag-deger">${b2}</span></div>`;
+  sayfaAc({
+    baslik: 'Hesaplamalar',
+    icerik: `
+      <div><p class="bolum-baslik">Beden kitle indeksi</p><div class="liste">
+        ${satir('BKİ', ondalik(b), `${ondalik(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
+        ${satir('Sağlıklı aralık (18,5–24,9)', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
+        ${[25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalik(bkiKilo(x, p.boy))} kg`, `${ondalik(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
+      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.</p></div>
+      <div><p class="bolum-baslik">Enerji</p><div class="liste">
+        ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `Mifflin-St Jeor: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
+        ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
+        ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${pl.uyarlanabilir.guven}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
+        ${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
+        ${satir('Günlük açık', `${sayi(pl.acik)} kcal`, `Haftada ~${ondalik(pl.haftalikKg)} kg (1 kg yağ ≈ 7.700 kcal)`)}
+        ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}
+      </div></div>
+      <div><p class="bolum-baslik">Makrolar</p><div class="liste">
+        ${satir('Protein', `${pl.protein} g`, `${ondalik(referansKilo(p))} kg referans × 1,6 g, ${sayi(pl.protein * 4)} kcal`)}
+        ${satir('Yağ', `${pl.yag} g`, `Kalorinin %28'i, ${sayi(pl.yag * 9)} kcal`)}
+        ${satir('Karbonhidrat', `${pl.karb} g`, `Kalan kalori, ${sayi(pl.karb * 4)} kcal`)}
+        ${satir('Lif', `${pl.lif} g`, '1.000 kcal başına 14 g')}
+        ${satir('Su', `${ondalik(pl.su / 1000)} L`, p.suHedef ? 'Elle belirlendi' : `Referans kilo ${ondalik(referansKilo(p))} kg × 35 ml (2–3,5 L), hareketli günlerde artar`)}
+      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">Protein mevcut kilona değil hedefe yakın bir referans kiloya göre hesaplanır; fazla yağ dokusu ek protein gerektirmez.</p></div>`,
+  });
+}
+
+// ---------- Bilgi kartları ----------
+function kartlarAc() {
+  sayfaAc({
+    baslik: 'Bilgi kartları',
+    sinif: 'tam-boy',
+    icerik: `<p class="ikincil kucuk">Her konu birkaç kaydırmalı kart: dokun, sağa sola kaydır.</p><div class="liste">${BILGI_KARTLARI.map((k) => `
+      <button class="liste-ogesi" data-hikaye="${k.id}">${ikon('kitap')}<span class="esnek"><b>${esc(k.baslik)}</b><span>${esc(k.metin.split(/(?<=\.)\s/)[0])}</span></span>${store.get().okunanHikayeler?.[k.id] ? `<span class="rozet notr">${ikon('tamam', 'k')}</span>` : ''}${ikon('sag', 'k')}</button>`).join('')}</div>`,
+  });
+}
+
+// ---------- Yemeklerim ----------
+function yemeklerimAc() {
+  const ciz = () => {
+    const s = store.get();
+    return `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni yemek</button>
+      <div class="liste">${s.ozel.length ? s.ozel.map((b) => `<button class="liste-ogesi" data-id="${esc(b.id)}">
+        <span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}${b.barkod ? 'Barkod ' + esc(b.barkod) + ', ' : ''}100 g = ${sayi(b.k)} kcal</span></span>${ikon('kalem', 'k')}</button>`).join('')
+        : '<div class="bos-durum">Kendi tariflerin, ambalajlı ürünlerin ve barkodla eklediklerin burada listelenir.</div>'}</div>`;
+  };
+  const { sayfa } = sayfaAc({ baslik: 'Yemeklerim', sinif: 'tam-boy', icerik: '<div data-ic class="yigin"></div>' });
+  const ic = sayfa.querySelector('[data-ic]');
+  ic.innerHTML = ciz();
+  const kaldir = store.dinle(() => { if (ic.isConnected) ic.innerHTML = ciz(); else kaldir(); });
+  sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-yeni]')) { ozelYemekAc({}); return; }
+    const b = e.target.closest('[data-id]');
+    if (b) { const y = store.get().ozel.find((x) => x.id === b.dataset.id); if (y) ozelYemekAc({ duzenle: y }); }
+  });
+}
+
+// Tarayıcı, yer darlığında "kalıcı" işaretli olmayan site verilerini silebilir.
+async function kaliciDurum(kok) {
+  const el = kok.querySelector('[data-kalici]');
+  if (!el) return;
+  let v = null;
+  try { v = await navigator.storage?.persisted?.(); } catch {}
+  el.textContent = v == null ? 'Bu tarayıcı bilgi vermiyor, düzenli yedek al'
+    : v ? 'Açık, tarayıcı verini kendiliğinden silmez'
+    : 'Kapalı, dokun ve izin iste; ana ekrana ekleyince genelde açılır';
+}
+async function kaliciIste(kok) {
+  let v = false;
+  try { v = await navigator.storage?.persist?.(); } catch {}
+  bildir(v ? 'Kalıcı depolama açıldı' : 'Tarayıcı izin vermedi; uygulamayı ana ekrana ekle ve düzenli yedek al');
+  kaliciDurum(kok);
+}
+
+async function yukle() {
+  if (yuklemeIstegi) {
+    yuklemeIstegi.prompt();
+    await yuklemeIstegi.userChoice.catch(() => {});
+    yuklemeIstegi = null;
+    return;
+  }
+  sayfaAc({
+    baslik: 'Ana ekrana ekle',
+    icerik: `<div class="yigin">
+      <div class="rehber-adim"><span class="no">1</span><p>Chrome'da sağ üstteki <b>⋮</b> menüsüne dokun.</p></div>
+      <div class="rehber-adim"><span class="no">2</span><p><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç.</p></div>
+      <div class="rehber-adim"><span class="no">3</span><p>Denge artık ana ekranında; internet olmadan da açılır.</p></div>
+    </div>`,
+  });
+}
+
+function hakkindaAc() {
+  sayfaAc({
+    baslik: 'Hakkında',
+    icerik: `
+      <div class="marka"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><div><h2 style="margin:0">Denge</h2><p class="ikincil">Sürüm ${SURUM}</p></div></div>
+      <div class="kart duz"><div class="satir arasi"><span class="ikincil">Bu cihazdaki sürüm</span><b>${platform().ad}</b></div>
+        <p class="ikincil kucuk" style="margin-top:var(--b-2)">Web ve APK sürümleri ayrı veri tutar. İkisini aynı telefonda birlikte kullanma; geçerken eski sürümde <b>Yedek al</b>, yenisinde <b>Yedekten geri yükle</b>.</p></div>
+      <p>Kalori, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, reklamsız ve hesapsız açık kaynak sağlık uygulaması.</p>
+      <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
+      <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
+      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: Mifflin-St Jeor (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
+      <p class="ikincil kucuk">Denge tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
+      ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
+        <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>
+        <div class="yigin" style="margin-top:var(--b-3)">
+          <button class="dugme ikincil-d tam" data-demo="doldur">Demo veriyle doldur</button>
+          <button class="dugme hayalet tam" data-demo="ilk">İlk gün durumuna getir</button>
+          <button class="dugme tehlike tam" data-demo="temizle">Demo veriyi temizle</button>
+        </div></div>` : ''}`,
+    onAc: (sayfa, kapat) => sayfa.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-demo]');
+      if (d) demoUygula(d.dataset.demo, kapat);
+    }),
+  });
+}
+
+// ---------- Demo veri (yalnızca ?demo=1) ----------
+const demoAcik = () => /[?&]demo=1(&|$)/.test(location.search);
+async function demoUygula(ne, kapat) {
+  const metin = { doldur: 'Tüm kayıtların silinip 45 günlük demo veri yüklensin mi?', ilk: 'Tüm kayıtların silinip ilk gün durumuna dönülsün mü?', temizle: 'Tüm kayıtlar silinip kurulum ekranına dönülsün mü?' }[ne];
+  if (!(await onayla(metin, { evet: 'Yükle' }))) return;
+  const { demoVeri, ilkGunVeri, demoFotolar } = await import('../demo.js');
+  const foto = await import('../foto.js');
+  await foto.tumunuSil().catch(() => {});
+  const tema = store.get().profil.tema;
+  kapat();
+  if (ne === 'temizle') { store.sifirla(); return; }
+  const v = ne === 'doldur' ? demoVeri() : ilkGunVeri();
+  if (tema) v.profil.tema = tema;
+  store.iceAktar(JSON.stringify(v));
+  if (ne === 'doldur') await demoFotolar(foto.fotoKaydet, [v.olcum[0].t, v.olcum[v.olcum.length - 1].t]).catch(() => {});
+  ortak.gun = anahtar();
+  bildir(ne === 'doldur' ? 'Demo veri yüklendi' : 'İlk gün durumu yüklendi');
+}
+
+// ---------- Güncelleme (yalnızca APK) ----------
+async function guncellemeDenetle() {
+  if (!depoAyarli()) { bildir('Güncelleme deposu ayarlanmamış (js/surum.js, DEPO)'); return; }
+  bildir('Denetleniyor…');
+  let son;
+  try { son = await sonSurum(); } catch { bildir('Bağlantı kurulamadı; internetini kontrol et'); return; }
+  if (!son) { bildir('Henüz yayınlanmış bir sürüm yok'); return; }
+  if (surumKarsilastir(son.surum, SURUM) <= 0) { bildir(`En güncel sürümü kullanıyorsun (${SURUM})`); return; }
+  const { sayfa, kapat } = sayfaAc({
+    baslik: `Yeni sürüm: ${son.surum}`,
+    icerik: `<p class="ikincil">Yüklü sürüm ${SURUM}. Yeni APK eskisinin üstüne kurulur; verilerin korunur. Yine de önce yedek almak iyi olur.</p>
+      ${son.not ? `<div class="kart duz"><p class="kucuk" style="white-space:pre-line">${esc(son.not.slice(0, 800))}</p></div>` : ''}
+      <button class="dugme tam" data-indir>${ikon('indir', 'k')} APK'yı indir</button>
+      <p class="ikincil kucuk">İndirme tarayıcıda açılır. Bittiğinde dosyaya dokun ve “Güncelle”yi seç.</p>`,
+  });
+  sayfa.querySelector('[data-indir]').onclick = () => { kapat(); location.href = son.apk || son.sayfa; };
+}
+
+// ---------- Hatırlatmalar ----------
+async function hatirlatmaAc() {
+  const destek = bildirimDestegi();
+  const d = destek ? await izinDurumu() : { destek: false };
+  const ay = hatirlatmaAyarlari();
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Hatırlatmalar',
+    sinif: 'tam-boy',
+    icerik: `
+      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>Bildirimler APK sürümünde</b><p>Tarayıcıdan kurulan sürümde Android zamanlanmış bildirimleri güvenilir değil. Ayarlarını şimdi yapabilirsin; APK'ya geçtiğinde (yedekle taşıyarak) aynen kullanılır.</p></div></div>` : ''}
+      ${destek && d.izin !== 'granted' ? `<div class="oneri uyari">${ikon('bilgi')}<div><b>Bildirim izni kapalı</b><p>Kaydettiğinde Android izin isteyecek. <button class="hikaye-bag" data-hikaye="rehber-bildirim">Nasıl açılır?</button></p></div></div>` : ''}
+      ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
+      ${destek && d.kesin === 'denied' ? `<div class="oneri uyari">${ikon('saat')}<div><b>Tam zamanlı alarmlar kapalı</b><p>Hatırlatmalar birkaç dakika gecikebilir.</p><button class="dugme kucuk-d eylem" data-kesin>Ayarı aç</button></div></div>` : ''}
+      <div class="liste">${HATIRLATMALAR.map((h) => `
+        <div class="hatirlatma-satir">
+          <button class="secenek kutu" data-h="${h.id}" aria-pressed="${ay[h.id].acik}"><span class="isaret"></span><div><b>${h.ad}</b><span>${h.acik}</span></div></button>
+          ${h.id === 'su'
+            ? `<div class="satir" style="gap:var(--b-2)"><input class="girdi" type="time" data-su-bas value="${ay.su.bas}" aria-label="Başlangıç"><input class="girdi" type="time" data-su-bit value="${ay.su.bit}" aria-label="Bitiş"><select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
+            : `<input class="girdi saat-girdi" type="time" data-saat="${h.id}" value="${ay[h.id].saat}" aria-label="${h.ad} saati">`}
+        </div>`).join('')}</div>
+      <p class="ikincil kucuk">Akıllı susturma: o gün tartın ya da öğün kaydın zaten girildiyse ilgili hatırlatma gelmez.</p>
+      <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
+  });
+  sayfa.addEventListener('click', async (e) => {
+    const h = e.target.closest('[data-h]');
+    if (h) { h.setAttribute('aria-pressed', h.getAttribute('aria-pressed') !== 'true'); return; }
+    if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
+    if (!e.target.closest('[data-kaydet]')) return;
+    const yeni = {};
+    for (const x of HATIRLATMALAR) {
+      const acik = sayfa.querySelector(`[data-h="${x.id}"]`).getAttribute('aria-pressed') === 'true';
+      yeni[x.id] = x.id === 'su'
+        ? { acik, bas: sayfa.querySelector('[data-su-bas]').value || '10:00', bit: sayfa.querySelector('[data-su-bit]').value || '20:00', aralik: +sayfa.querySelector('[data-su-aralik]').value || 2 }
+        : { acik, saat: sayfa.querySelector(`[data-saat="${x.id}"]`).value || ay[x.id].saat };
+    }
+    store.guncelle((s) => { s.hatirlatma = yeni; });
+    kapat();
+    if (destek) {
+      const izin = (await izinDurumu()).izin === 'granted' || await izinIste();
+      if (!izin) { bildir('Bildirim izni verilmedi'); import('../hikaye.js').then((m) => m.hikayeAcId('rehber-bildirim', { baslangic: 1 })); return; }
+      await planla();
+      bildir('Hatırlatmalar kuruldu');
+    } else bildir('Kaydedildi; APK sürümünde çalışacak');
+  });
+}
+
+// ---------- Health Connect (js/hcEkran.js, tembel) ----------
+function hcAc() {
+  import('../hcEkran.js').then((m) => m.hcAc());
+}
+
+// ---------- Yardım ----------
+function yardimAc() {
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Yardım',
+    icerik: `
+      <button class="dugme tam" data-tur-yeniden>${ikon('ampul', 'k')} Tanıtım turunu yeniden başlat</button>
+      <p class="ikincil kucuk">Bugün, Öğünler, Ölçüm ve İlerleme ekranlarını ilk açtığında kısa bir tur yeniden gösterilir.</p>
+      <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).map(([id, t]) => `
+        <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b><span>${esc(t.metin.slice(0, 70))}…</span></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
+  });
+  sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tur-yeniden]')) { turlariSifirla(); kapat(); setTimeout(() => { location.hash = '#/bugun'; }, 250); return; }
+    const z = e.target.closest('[data-sozluk]');
+    if (z) soruAc(z.dataset.sozluk);
+  });
+}
+
+function gorunumAc() {
+  const t = store.get().profil.tema || 'koyu';
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Görünüm',
+    icerik: `<div class="liste" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button class="liste-ogesi" role="radio" aria-checked="${x.id === t}" data-tema="${x.id}">
+        <span class="radyo ${x.id === t ? 'secili' : ''}"></span><span class="esnek"><b>${x.ad}</b><span>${{ koyu: 'Lacivert zemin; gece ve iç mekânda göz yormaz', acik: 'Beyaz zemin; gün ışığında daha okunaklı', sistem: 'Telefonun açık/koyu ayarına uyar' }[x.id]}</span></span></button>`).join('')}</div>
+      <p class="ikincil kucuk">Yazı boyutu telefonun ayarlarını izler. Animasyonlar, telefonda “animasyonları kaldır” açıksa kendiliğinden kapanır.</p>
+      <p class="bolum-baslik" style="margin-top:var(--b-4)">Uygulama simgesi</p>
+      <div class="simge-secim" role="radiogroup" aria-label="Uygulama simgesi" data-simgeler>${simgeSecimHtml()}</div>
+      <p class="ikincil kucuk">${yerel() ? 'Ana ekran simgesi birkaç saniye içinde değişir; bazı başlatıcılar ana ekrandaki kısayolu kaldırabilir, o zaman uygulama çekmecesinden yeniden ekle.' : 'Ana ekran simgesi yalnızca APK sürümünde değişir; burada uygulama içindeki logo ve sekme simgesi değişir.'}</p>`,
+  });
+  sayfa.addEventListener('click', async (e) => {
+    const sm = e.target.closest('[data-simge]');
+    if (sm) {
+      const id = sm.dataset.simge;
+      store.guncelle((s) => { s.profil.simge = id; });
+      sayfa.querySelector('[data-simgeler]').innerHTML = simgeSecimHtml();
+      const ai = eklenti('AppIcon');
+      if (ai) { try { await ai.set({ ad: id }); bildir('Ana ekran simgesi değişiyor'); } catch { bildir('Simge değiştirilemedi'); } } else bildir('Simge seçildi');
+      return;
+    }
+    const b = e.target.closest('[data-tema]');
+    if (!b) return;
+    store.guncelle((s) => { s.profil.tema = b.dataset.tema; });
+    kapat();
+  });
+}
+
+function simgeSecimHtml() {
+  const sec = simgeId(store.get().profil.simge);
+  return SIMGELER.map((x) => `<button class="simge-kart" role="radio" aria-checked="${x.id === sec}" data-simge="${x.id}">
+    <span class="simge-onizleme"><img src="${simgeYolu(x.id, 'android-yuvarlak.png')}" alt="" width="72" height="72">${x.id === sec ? `<span class="simge-onay">${ikon('tamam', 'k')}</span>` : ''}</span>
+    <b>${x.ad}${x.id === 'f6' ? ' <span class="ikincil kucuk">varsayılan</span>' : ''}</b><span class="ikincil kucuk">${x.aciklama}</span></button>`).join('');
+}
+
+// ---------- Hesap verme ortağı (SIRADA 1): isteğe bağlı, varsayılan kapalı ----------
+function ortakAc() {
+  const o = { acik: false, ad: '', ...(store.get().profil.ortak || {}) };
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Hesap verme ortağı',
+    icerik: `
+      <p>Haftalık özetini güvendiğin bir yakınınla paylaşmak, kilo vermeyi sürdürmeyi kolaylaştırıyor: sosyal destek araştırmalarda kanıtlı.</p>
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Yalnızca kilo trendi, kayıt tuttuğun gün sayısı ve bel değişimi paylaşılır. Ne yediğin paylaşılmaz. Gönderen sensin: Denge hiçbir şeyi kendiliğinden göndermez.</p>
+      <label class="anahtar-satir liste-ogesi" style="margin-top:var(--b-3)"><span class="esnek"><b>Pazartesi özetimi paylaşmak istiyorum</b><span>Haftanın özetinde "Ortağına gönder" düğmesi çıkar</span></span>
+        <span class="anahtar-dugme"><input type="checkbox" data-ortak-acik ${o.acik ? 'checked' : ''}><span></span></span></label>
+      <div class="alan" style="margin-top:var(--b-3)"><label for="ortak-ad">Ortağının adı (isteğe bağlı)</label><input class="girdi" id="ortak-ad" data-ortak-ad maxlength="24" value="${esc(o.ad)}" placeholder="Ör. Ayşe"></div>
+      <button class="dugme tam" style="margin-top:var(--b-4)" data-ortak-kaydet>Kaydet</button>`,
+  });
+  sayfa.querySelector('[data-ortak-kaydet]').addEventListener('click', () => {
+    const acik = sayfa.querySelector('[data-ortak-acik]').checked;
+    const ad = sayfa.querySelector('[data-ortak-ad]').value.trim().slice(0, 24);
+    store.guncelle((s) => { s.profil.ortak = { acik, ad }; });
+    kapat();
+    bildir(acik ? 'Haftanın özetinde "Ortağına gönder" çıkacak' : 'Hesap verme ortağı kapalı');
+  });
+}

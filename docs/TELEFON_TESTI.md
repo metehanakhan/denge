@@ -1,0 +1,95 @@
+# Telefon testi — Denge v1.1.1
+
+APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **Sorun: …** yaz (ne oldu, hangi ekranda). Bitince bu dosyayı Code'a ver (Prompt 16).
+
+## Kurulum ve güncelleme
+- [ ] APK kuruldu, simge ana ekranda düzgün (kesik/bulanık değil); varsayılan F6 (mercan dalgalı şerit, siyah zemin)
+- [ ] Daha > Görünüm > Uygulama simgesi: Mevcut'u seç → birkaç saniye içinde ana ekran simgesi değişti (kısayol kaybolduysa uygulama çekmecesinde tek "Denge" var mı?)
+- [ ] T6'yı seç, sonra yeniden F6'ya dön → uygulama çekmecesinde hep tek "Denge" görünüyor, açınca veriler duruyor
+- [ ] İlk açılışta kurulum sihirbazı açıldı, yazılar okunaklı
+- [ ] Bir öğün ve tartı gir → uygulamayı kapat → aç: veriler duruyor
+- [ ] Yeni sürüm (v1.1.2) gelince eskisinin **üstüne** kuruluyor ve veriler kayboluyor mu? (kaybolmamalı)
+
+## Kamera
+- [ ] Barkod: paketli bir ürünü (ör. ayran, bisküvi) okut → ürün geliyor
+- [ ] Barkod: kamera izni reddedilince elle numara yazma çalışıyor
+- [ ] İlerleme fotoğrafı: ön kamera ve arka kamera açılıyor, hayalet görünüyor, 10 sn zamanlayıcı çalışıyor
+
+## Bildirimler (Daha > Hatırlatmalar)
+- [ ] Test için bir hatırlatmayı 2 dk sonraya kur → bildirim geldi
+- [ ] Bildirime dokununca doğru ekran açıldı
+- [ ] O gün tartı girildiyse ertesi sabahki tartı bildirimi yine geliyor ama aynı gün tekrar etmiyor
+
+## Health Connect
+- [ ] "Health Connect'e bağlan" → izin ekranı açıldı
+- [ ] Samsung Health / telefonun adımları Bugün'de görünüyor
+- [ ] Akıllı tartın varsa: tartı Denge'de "HC" rozetiyle görünüyor
+
+## Kimlik "Mezura" (1.11.0)
+- [ ] Yazılar Archivo (dar, ağır rakamlar); uçak modunda açınca da aynı yazı tipi (önbellekten)
+- [ ] Bugün: günün ilk açılışında sarı mezura soldan açılıyor; öğün ekleyince şerit ilerliyor ve her 100 kcal çentiğinde hafif titreşim (en fazla 5)
+- [ ] Her ekranda en fazla bir mercan düğme; seçili sekmenin üstünde kısa sarı çizgi
+- [ ] Açık temada sarı şerit ve mercan hedef çizgisi zeminden seçiliyor
+- [ ] Android geri tuşu: açık alt sayfayı, turu ve pencereyi kapatıyor; Bugün'de ilk basış uyarı, ikinci basış uygulamadan çıkış
+- [ ] Klavye açılınca giriş alanı ve "Kaydet" düğmesi görünür kalıyor (tartı, ölçü, profil, tek satır yemek)
+- [ ] Telefonda yazı boyutu en büyükteyken Bugün rakamı ve mezura taşmıyor
+
+## Anlatım pencereleri ve rehberler (1.8.1)
+- [ ] (?) ve "Neden?" küçük kart pencerede açılıyor, arka ekran bulanık; pencere dışına dokununca kapanıyor
+- [ ] Rehber "Saat verilerini bağla": "Play Store'da aç" Health Sync'i (yüklüyse uygulamayı) açıyor, dönünce pencere yerinde
+- [ ] Son kart "Health Connect izinlerini aç" doğrudan Denge'nin izin sayfasını açıyor; izin verip dönünce "Bağlandı ✓"
+- [ ] Bildirim, kamera ve pil rehberlerinin düğmeleri doğru Android ayar sayfasını açıyor
+
+## Hikâye kartları (1.8.0)
+- [ ] İlk açılışta "Denge'ye hoş geldin" 5 kart; kapanınca Bugün'deki iki balon geliyor
+- [ ] (?) rozetine dokununca tam ekran kartlar: sağa dokun/kaydır ileri, sola geri, basılı tutunca duruyor, son kartta kalıyor
+- [ ] Android geri tuşu hikâyeyi kapatıyor (uygulamadan çıkmıyor)
+- [ ] Görev "Nasıl?" adım adım kartlar; son karttaki düğme görevi başlatıyor
+- [ ] Ölçüm > Doğru ölçü için ve bölge kartında "Nasıl ölçülür?": mankenin yakın çekimleri, kırmızı işaretli yanlış örnek
+- [ ] Telefonda "animasyonları kaldır" açıkken kartlar kendiliğinden ilerlemiyor, çizimler son hâlinde
+- [ ] Kalori/protein kartlarındaki sayılar senin hedefinle aynı
+
+## Akıllı saat (Huawei Watch GT 4 → Health Sync → Health Connect)
+- [ ] Health Sync'te kaynak Huawei Health, hedef Health Connect; Health Connect'te Health Sync'in yazma izinleri açık
+- [ ] Capacitor 8 / sağlık eklentisi 8.x: APK derlendi ve açıldı; saat verileri (egzersiz, uyku, nabız) geliyor (gelmiyorsa "Hangi veri geliyor?" ekranının görüntüsünü al)
+- [ ] Daha > Health Connect: izin ekranında egzersiz, uyku, dinlenme nabzı, HRV, oksijen, vücut yağı, tansiyon ve "geçmiş veri" isteniyor
+- [ ] "Hangi veri geliyor?": her türde son 7 günün kayıt sayısı ve kaynak ("Health Sync" / "Huawei Health") görünüyor
+- [ ] Adım: saatin adımı Bugün'de "HC" rozetiyle; telefon da sayıyorsa Health Connect > Uygulama önceliği'nde saat üstte ve toplam iki katına çıkmıyor
+- [ ] Saatle yaptığın yürüyüş/koşu Bugün > Hareket'te "saat" rozeti, başlangıç saati ve süreyle görünüyor; aynı yürüyüşü elle de girdiysen ikinci kez eklenmiyor
+- [ ] Saatin kalorisi MET hesabından çok yüksekse hareket kaydında küçüğü yazıyor; uyarlanabilir harcamada hedef değişmiyor
+- [ ] Saatten gelen hareketi silince bir sonraki eşitlemede geri gelmiyor
+- [ ] Uyku: Ölçüm > Sağlık > Uyku sabah kendiliğinden dolu (yatış–kalkış, derin/REM payı); saat yatışı yanlışsa düzeltip kaydedince senin girdiğin kalıyor
+- [ ] Dinlenme nabzı günlük geliyor; 4 haftada düşüş varsa İlerleme > Kilo dışı ilerleme'de "Kondisyonun iyileşiyor"
+- [ ] Kalp hızı değişkenliği ve gece oksijen doygunluğu yalnızca gösterge olarak Nabız sayfasında
+- [ ] Huawei tartın varsa vücut yağı Sağlık'ta ayrı satırda (mezura yüzdesiyle karışmıyor)
+- [ ] Geçmiş izni verdiysen kurulumdan önceki tartılar İlerleme'de "geçmiş" etiketiyle, uyarlanabilir harcama ilk günden dolu
+- [ ] Ertesi gün Google Health'te bir önceki günün kalorisi ve proteini Denge kaynaklı görünüyor
+- [ ] Uygulamayı öne getirince eşitleniyor; Daha > Health Connect'te "Son eşitleme" güncel, "Şimdi eşitle" çalışıyor
+
+## Günlük kullanım (ilk 3 gün)
+- [ ] "2 yumurta 1 simit 2 çay 1 şekerli" gibi tek satır kayıt doğru ayrıştı
+- [ ] Sesle kayıt (mikrofon düğmesi) çalışıyor
+- [ ] Su bardaklarına dokunmak rahat, yanlış bardağa basılmıyor
+- [ ] Bugünün görevi kendiliğinden işaretleniyor
+- [ ] Yedek al → WhatsApp/Drive'a paylaşım çalışıyor
+- [ ] Doktor raporu → PDF olarak kaydediliyor
+
+## Ölçüm: 3B manken (1.3.0)
+- [ ] Manken 1–2 saniyede görünüyor; internet yokken (bir kez açıldıktan sonra) de geliyor
+- [ ] Parmakla sağa sola sürükleyince akıcı dönüyor, bırakınca yavaşlayıp bir açıya oturuyor; sayfa kaydırması bozulmuyor
+- [ ] "Hareketi azalt" açıkken sürükleme yerine Ön / Yan / Arka düğmeleri çıkıyor
+- [ ] Etikete ya da halkaya dokununca o bölgenin kartı açılıyor (sürükledikten sonra yanlışlıkla açılmıyor)
+- [ ] Zaman kaydırıcısında geriye gidince manken o günkü hâline dönüyor; sonda "Hedefteki sen" soluk ve "tahmini"
+- [ ] Yeni tartı ya da ölçü kaydedip Ölçüm'e gelince manken ~1 sn'de inceliyor, değişen bölgelerde yeşil fark etiketi beliriyor, kısa titreşim
+- [ ] "İlk ölçümle karşılaştır" açıkken eski hâlin kesikli silueti görünüyor
+- [ ] Bölge kartında doğru / yanlış görseli net; iki ölçüm girince ortalama yazıyor, 1 cm'den fazla farkta üçüncü alan çıkıyor
+- [ ] Ucuz telefonda dönme ve animasyon takılmıyor (ısınma yok)
+
+## Genel
+- [ ] Tabletinde yan menü ve iki sütun düzgün
+- [ ] Yazı boyutunu telefonda büyüttüğünde ekran taşmıyor
+- [ ] Açık tema ve koyu tema ikisi de okunaklı
+- [ ] Pil/ısınma sorunu yok
+
+## Notların
+(Beğenmediğin, kafanı karıştıran ya da eksik bulduğun her şeyi buraya yaz.)

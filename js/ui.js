@@ -1,0 +1,438 @@
+// Denge — arayüz yardımcıları: ikonlar, biçimlendirme, alt sayfa (sheet), bildirim.
+
+const yol = {
+  bugun: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  ogun: '<path d="M7 3v8a2 2 0 0 0 4 0V3"/><path d="M9 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13H17"/>',
+  vucut: '<circle cx="12" cy="4.5" r="2"/><path d="M5 9h14"/><path d="M12 9v6"/><path d="m9 21 3-6 3 6"/>',
+  ilerleme: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="m7 15 4-4 3 3 5-6"/>',
+  daha: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  arti: '<path d="M12 5v14M5 12h14"/>',
+  takvim: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  eksi: '<path d="M5 12h14"/>',
+  kapat: '<path d="M6 6l12 12M18 6 6 18"/>',
+  ara: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  barkod: '<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M17 6v12M20 6v12"/>',
+  damla: '<path d="M12 3.5c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0c0-2.9 2.5-6.3 6-10.5Z"/>',
+  terazi: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0"/><path d="m12 9.8 1.3-2"/>',
+  // Şerit metre (Ölçüm sekmesi): gövde, merkez ve çekilmiş şerit üzerinde çentikler
+  serit: '<circle cx="9" cy="10.5" r="6.5"/><circle cx="9" cy="10.5" r="2"/><path d="M9 17h12v-3.5"/><path d="M13 17v-1.8M16.5 17v-1.8"/>',
+  mezura: '<path d="M3 15 15 3l6 6L9 21Z"/><path d="m7 11 2 2M10 8l2 2M13 5l2 2"/>',
+  alev: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 3.5-3 6-1.2-.6-2-1.8-2-3-2 2-3 4.3-3 7a6 6 0 0 0 6 6Z"/>',
+  adim: '<path d="M7 17.5c-1.7 0-3-1.6-3-4.2C4 10 5.4 7 7.3 7s2.7 2.4 2.5 5.2c-.1 2.6-1.1 5.3-2.8 5.3Z"/><path d="M5 20.5h4"/><path d="M17 13.5c1.7 0 3-1.6 3-4.2C20 6 18.6 3 16.7 3s-2.7 2.4-2.5 5.2c.1 2.6 1.1 5.3 2.8 5.3Z"/><path d="M15 16.5h4"/>',
+  saat: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4"/>',
+  yildiz: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/>',
+  ay: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
+  sil: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  kalem: '<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',
+  sol: '<path d="m15 5-7 7 7 7"/>',
+  sag: '<path d="m9 5 7 7-7 7"/>',
+  bilgi: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
+  indir: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  yukle: '<path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/>',
+  kopya: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M5 15.5h-.5a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v.5"/>',
+  tamam: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  ampul: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+  ayar: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  kalp: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
+  aski: '<path d="M10 6.2a2 2 0 1 1 2 2v1.6"/><path d="M12 9.8 3.4 15.6a1.4 1.4 0 0 0 .8 2.6h15.6a1.4 1.4 0 0 0 .8-2.6Z"/>',
+  kupa: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1 1 1.5 1 2.5M11.5 3.5c0 1 1 1.5 1 2.5"/>',
+  kup: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5Z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
+  ekmek: '<path d="M5 11a3.5 3.5 0 0 1 2-6.3h10A3.5 3.5 0 0 1 19 11v8H5Z"/><path d="M9 11v5M12 11v5M15 11v5"/>',
+  yaprak: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15Z"/><path d="M5 19 13 11"/>',
+  nefes: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/>',
+  mikrofon: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  kamera: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4Z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  kitap: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+  yenile: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  liste: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+  paylas: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
+  tema: '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7Z"/>',
+  hesap: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1M8.5 15h.1M12 15h.1M15.5 15h.1M8.5 18h.1M12 18h3.5"/>',
+};
+
+export function ikon(ad, cls = '') {
+  return `<svg class="ikon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${yol[ad] || ''}</svg>`;
+}
+
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
+const nf1s = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+export const sayi = (n) => nf0.format(Math.round(n || 0));
+export const ondalik = (n) => nf1.format(n || 0);
+export const ondalikSabit = (n) => nf1s.format(n || 0);
+export const iki = (n) => nf2.format(n || 0);
+export const isaretli = (n, f = ondalik) => (n > 0 ? '+' : n < 0 ? '−' : '±') + f(Math.abs(n));
+
+// Türkçe virgüllü ondalık girişi okur ("95,5" → 95.5).
+export function okuSayi(v) {
+  if (v == null) return NaN;
+  return parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+}
+
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const AYLAR_K = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+export function tarihYaz(a, kisa = false) {
+  const [y, m, g] = a.split('-').map(Number);
+  return kisa ? `${g} ${AYLAR_K[m - 1]}` : `${g} ${AYLAR[m - 1]} ${y}`;
+}
+export function gunAdi(a) {
+  const [y, m, g] = a.split('-').map(Number);
+  return GUNLER[new Date(y, m - 1, g).getDay()];
+}
+export function tarihNesne(d) {
+  return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// Türkçe arama için harf sadeleştirme.
+export function sade(s) {
+  return String(s || '')
+    .toLocaleLowerCase('tr')
+    .replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[c]))
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+
+// ---------- Alt sayfa (bottom sheet / tablet: ortada pencere) ----------
+let acikSayfalar = [];
+let yoksay = 0; // kendi history.back() çağrılarımızın tetiklediği popstate'ler
+// Uygulama içi onay (yerel confirm() yerine; SIRADA 3): alt sayfa, Promise<boolean>. Kapatmak = vazgeç.
+export function onayla(metin, { baslik = 'Emin misin?', evet = 'Evet', hayir = 'Vazgeç', tehlike = false } = {}) {
+  return new Promise((coz) => {
+    let sonuc = false;
+    const { sayfa, kapat } = sayfaAc({
+      baslik, sinif: 'onay-sayfa',
+      icerik: `<p>${esc(metin)}</p>
+        <div class="onay-dugmeler"><button class="dugme ikincil-d" data-onay="0">${esc(hayir)}</button><button class="dugme ${tehlike ? 'tehlike' : ''}" data-onay="1">${esc(evet)}</button></div>`,
+      onKapat: () => coz(sonuc),
+    });
+    sayfa.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-onay]');
+      if (!d) return;
+      sonuc = d.dataset.onay === '1';
+      kapat();
+    });
+  });
+}
+
+export function sayfaAc({ baslik, icerik, sinif = '', onAc, onKapat }) {
+  const kok = document.createElement('div');
+  kok.className = 'sayfa-arka';
+  kok.innerHTML = `
+    <section class="sayfa ${sinif}" role="dialog" aria-modal="true" aria-label="${esc(baslik)}">
+      <div class="sayfa-tutamak" aria-hidden="true"></div>
+      <header class="sayfa-bas">
+        <h2>${esc(baslik)}</h2>
+        <button class="ikon-dugme" data-kapat aria-label="Kapat">${ikon('kapat')}</button>
+      </header>
+      <div class="sayfa-govde">${icerik}</div>
+    </section>`;
+  document.body.appendChild(kok);
+  document.body.classList.add('kilitli');
+  const sayfa = kok.querySelector('.sayfa');
+  const kapat = (tarayicidan = false) => {
+    if (!kok.isConnected || kok.classList.contains('kapaniyor')) return;
+    kok.classList.add('kapaniyor');
+    acikSayfalar = acikSayfalar.filter((x) => x !== kapat);
+    if (!acikSayfalar.length) document.body.classList.remove('kilitli');
+    setTimeout(() => kok.remove(), 220);
+    onKapat?.();
+    if (!tarayicidan) { yoksay++; history.back(); }
+  };
+  acikSayfalar.push(kapat);
+  // Android geri tuşu sayfayı kapatsın.
+  history.pushState({ sayfa: true }, '');
+  kok.addEventListener('click', (e) => {
+    if (e.target === kok || e.target.closest('[data-kapat]')) kapat();
+  });
+  const kapatDis = () => kapat();
+  // Tutamaktan aşağı sürükleyerek kapat.
+  let y0 = null;
+  const tutamak = kok.querySelector('.sayfa-bas');
+  tutamak.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+  tutamak.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const dy = Math.max(0, e.touches[0].clientY - y0);
+    sayfa.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  tutamak.addEventListener('touchend', (e) => {
+    const dy = (e.changedTouches[0].clientY - y0) || 0;
+    y0 = null;
+    sayfa.style.transform = '';
+    if (dy > 90) kapat();
+  });
+  requestAnimationFrame(() => kok.classList.add('acik'));
+  onAc?.(sayfa, kapatDis);
+  return { sayfa, kapat: kapatDis };
+}
+let sonKapanis = -1e9;
+const katmanlar = []; // tanıtım turu gibi alt sayfa dışı katmanlar: kapat(tarayicidan) işlevleri
+window.addEventListener('popstate', () => {
+  if (yoksay > 0) { yoksay--; return; }
+  const son = acikSayfalar[acikSayfalar.length - 1] || katmanlar[katmanlar.length - 1];
+  if (son) { son(true); sonKapanis = performance.now(); } // Android geri tuşu: tarih zaten geri gitti
+});
+// Geri tuşunun bir katmanı (alt sayfa, tur) kapatıp kapatmadığı; app.js ana ekrandan çıkış için okur.
+export const acikKatmanVar = () => acikSayfalar.length > 0 || katmanlar.length > 0 || performance.now() - sonKapanis < 120;
+// Alt sayfa dışı bir katmanı geri tuşuna bağlar; dönen işlev katman kendiliğinden kapanınca çağrılır.
+export function katmanEkle(kapat) {
+  history.pushState({ katman: true }, '');
+  katmanlar.push(kapat);
+  return (tarayicidan = false) => {
+    const i = katmanlar.indexOf(kapat);
+    if (i < 0) return;
+    katmanlar.splice(i, 1);
+    if (!tarayicidan) { yoksay++; history.back(); }
+  };
+}
+export function tumSayfalariKapat(tarayicidan = false) {
+  [...acikSayfalar].reverse().forEach((k) => k(tarayicidan));
+}
+
+let bildirimZaman;
+export function bildir(metin, { geriAl, eylem } = {}) {
+  let el = document.querySelector('.bildirim');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'bildirim';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  // eylem: { ad, calistir } (ör. "Neden?" → hikâye); geriAl ile birlikte kullanılmaz
+  el.innerHTML = `<span>${esc(metin)}</span>${geriAl ? '<button class="metin-dugme">Geri al</button>' : eylem ? `<button class="metin-dugme">${esc(eylem.ad)}</button>` : ''}`;
+  if (geriAl) el.querySelector('button').onclick = () => { geriAl(); el.classList.remove('gorunur'); };
+  else if (eylem) el.querySelector('button').onclick = () => { el.classList.remove('gorunur'); eylem.calistir(); };
+  el.classList.add('gorunur');
+  clearTimeout(bildirimZaman);
+  bildirimZaman = setTimeout(() => el.classList.remove('gorunur'), geriAl || eylem ? 5000 : 2600);
+}
+
+export function titret(ms = 10) {
+  try { navigator.vibrate?.(ms); } catch {}
+}
+
+// Halka göstergesi (kalori, su, oruç).
+export function halka({ oran, boyut = 160, kalinlik = 14, renk = 'var(--vurgu)', iz = 'var(--orta)', icerik = '', asim = false }) {
+  const r = (boyut - kalinlik) / 2;
+  const cevre = 2 * Math.PI * r;
+  const o = Math.max(0, Math.min(1, oran || 0));
+  const rk = asim ? 'var(--uyari)' : renk; // aşım yargısız: kırmızı değil amber
+  return `<div class="halka" style="width:${boyut}px;height:${boyut}px">
+    <svg viewBox="0 0 ${boyut} ${boyut}" aria-hidden="true">
+      <circle cx="${boyut / 2}" cy="${boyut / 2}" r="${r}" fill="none" stroke="${iz}" stroke-width="${kalinlik}"/>
+      <circle class="halka-dolu" cx="${boyut / 2}" cy="${boyut / 2}" r="${r}" fill="none" stroke="${rk}" stroke-width="${kalinlik}"
+        stroke-linecap="round" stroke-dasharray="${cevre}" stroke-dashoffset="${cevre * (1 - o)}" transform="rotate(-90 ${boyut / 2} ${boyut / 2})"/>
+    </svg>
+    <div class="halka-ic">${icerik}</div>
+  </div>`;
+}
+
+// ---------- Mezura (kimliğin imza öğesi, docs/kimlik/KIMLIK.md "Bileşenler") ----------
+// Terzi mezurası: dolu kısım sarı ve üstünde lacivert çentikler, boş kısımda ince çentikler, hedef mercan çizgi.
+// Çentik: yarım adımda kısa, adımda orta, etikette uzun + rakam. Şerit hedefin %8 ötesine kadar uzar; aşım nötr (sarı sürer).
+// once: önceki değer (verilirse şerit oradan yeni değere ilerler); acilis: soldan açılma (günün ilk açılışı).
+const MZ_G = 360; // viewBox genişliği; svg genişliği %100, metin oranla ölçeklenir
+let mzNo = 0; // clipPath kimlikleri sayfada benzersiz olsun
+export function mezura({ deger = 0, hedef, adim = 100, etiket = 500, bant = 34, yazi = true, birim = 'kcal', once = null, acilis = false, hedefYazi = null, etiketAd = null }) {
+  if (!(hedef > 0)) return '';
+  const uc = hedef * 1.08;
+  const olcek = (MZ_G - 4) / uc;
+  const x = (v) => +(2 + v * olcek).toFixed(2);
+  const d = Math.max(0, Math.min(deger || 0, uc));
+  const H = bant + (yazi ? 30 : 8);
+  const yb = 4;
+  let s = '';
+  // Çentikler (önce boş, sonra dolu kısım: dolu çentikler sarının üstüne)
+  const yarim = adim / 2;
+  const say = Math.floor(uc / yarim + 1e-9);
+  let bos = '', dolu = '', yazilar = '';
+  for (let k = 0; k <= say; k++) {
+    const v = +(k * yarim).toFixed(6);
+    const uzun = Math.abs(v / etiket - Math.round(v / etiket)) < 1e-6;
+    const orta = Math.abs(v / adim - Math.round(v / adim)) < 1e-6;
+    const h = ((uzun ? 20 : orta ? 13 : 7) * bant) / 34;
+    const ic = v <= d;
+    const cizgi = `<line x1="${x(v)}" x2="${x(v)}" y1="${yb}" y2="${(yb + h).toFixed(1)}" stroke-width="${uzun ? 1.6 : 1.1}"/>`;
+    if (ic) dolu += cizgi; else bos += cizgi;
+    if (uzun && v > 0) {
+      // Etiket çentiğin sağında; hedef çizgisine ya da şerit sonuna çarparsa çentiğin soluna alınır.
+      // Dolu kısmın kenarı rakamın üstünden geçebilir: rakam iki kez çizilir (aşağıda), hiçbiri kaybolmaz.
+      const gen = sayi(v).length * 6;
+      const sag = x(v) + 3, sagSon = sag + gen;
+      const carpar = (x(hedef) > x(v) - 1 && x(hedef) < sagSon + 2) || sagSon > MZ_G - 2;
+      // 0–hedef arası etiket hiç kaybolmaz; hedefin ötesindeki etiket yalnızca sağa sığıyorsa yazılır
+      if (!carpar) yazilar += `<text x="${sag.toFixed(2)}" y="${yb + bant - 4}">${sayi(v)}</text>`;
+      else if (v <= hedef) yazilar += `<text x="${(x(v) - 3).toFixed(2)}" y="${yb + bant - 4}" text-anchor="end">${sayi(v)}</text>`;
+    }
+  }
+  const once_ = once != null && once < d ? Math.max(0, once) : null;
+  const sinif = ['mezura', acilis ? 'acilis' : '', once_ != null ? 'ilerle' : ''].filter(Boolean).join(' ');
+  const gW = (x(d) - 2).toFixed(2);
+  s += `<rect class="mz-dolu" x="2" y="${yb}" width="${gW}" height="${bant}" rx="3"${once_ != null ? ` style="--mz-once:${(x(once_) - 2).toFixed(2)}px"` : ''}/>`;
+  // Rakamlar: önce hepsi soluk (boş alan rengi), sonra dolu alana kırpılmış lacivert kopya
+  const kid = `mz${++mzNo}`;
+  s += `<clipPath id="${kid}"><rect class="mz-kirp" x="2" y="0" width="${gW}" height="${H}"${once_ != null ? ` style="--mz-once:${(x(once_) - 2).toFixed(2)}px"` : ''}/></clipPath>`;
+  s += `<g class="mz-bos">${bos}</g><g class="mz-cent">${dolu}</g><g class="mz-dis">${yazilar}</g><g class="mz-ic" clip-path="url(#${kid})">${yazilar}</g>`;
+  s += `<line class="mz-hedef" x1="${x(hedef)}" x2="${x(hedef)}" y1="0" y2="${yb + bant + 8}"/>`;
+  if (yazi) s += `<text class="mz-hedef-yazi" x="${x(hedef)}" y="${yb + bant + 24}" text-anchor="end">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</text>`;
+  const ad = etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`;
+  return `<svg class="${sinif}" viewBox="0 0 ${MZ_G} ${H}" role="img" aria-label="${esc(ad)}">${s}</svg>`;
+}
+// Bir öğün eklenince: şerit önceki değerden ilerlesin ve her 100 kcal çentiğinde hafif titreşim (en fazla 5).
+export function mezuraTitresim(once, sonra, adim = 100) {
+  const n = Math.min(5, Math.max(0, Math.floor(sonra / adim) - Math.floor(once / adim)));
+  if (!n || matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
+  try { navigator.vibrate?.(Array.from({ length: n * 2 - 1 }, (_, i) => (i % 2 ? 90 : 12))); } catch { /* titreşim yok */ }
+  return n;
+}
+
+export function cubuk(oran, renk = 'var(--vurgu)') {
+  const o = Math.max(0, Math.min(1, oran || 0));
+  const asim = oran > 1.0001;
+  return `<div class="cubuk${asim ? ' asim' : ''}"><span style="width:${o * 100}%;background:${asim ? 'var(--uyari)' : renk}"></span></div>`;
+}
+
+// ---------- Tema: Koyu / Açık / Sistem ----------
+export const TEMALAR = [{ id: 'koyu', ad: 'Koyu' }, { id: 'acik', ad: 'Açık' }, { id: 'sistem', ad: 'Sistem' }];
+export function etkinTema(tercih) {
+  if (tercih === 'sistem') return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'acik' : 'koyu';
+  return tercih === 'acik' ? 'acik' : 'koyu';
+}
+export function temaUygula(tercih) {
+  const t = etkinTema(tercih);
+  document.documentElement.dataset.tema = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'acik' ? '#F4F6F9' : '#152238');
+  return t;
+}
+
+// ---------- Ekran okuyucu: .alan içindeki <label> kendi alanına bağlanır ----------
+let etiketNo = 0;
+export function etiketleriBagla(kok = document) {
+  for (const a of kok.querySelectorAll?.('.alan') || []) {
+    const l = a.querySelector(':scope > label:not([for])');
+    const g = a.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea');
+    if (!l || !g || g.closest('label')) continue;
+    if (!g.id) g.id = `alan-${++etiketNo}`;
+    l.htmlFor = g.id;
+  }
+}
+let devamiBekliyor = false;
+if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) {
+  new MutationObserver((kayitlar) => {
+    for (const k of kayitlar) for (const n of k.addedNodes) if (n.nodeType === 1) etiketleriBagla(n.matches?.('.alan') ? n.parentElement : n);
+    if (!devamiBekliyor && document.querySelector('.devami:not(.acik)')) { devamiBekliyor = true; requestAnimationFrame(() => { devamiBekliyor = false; devamiDuzenle(); }); }
+  }).observe(document.body, { childList: true, subtree: true });
+}
+// "Devamı" düğmesi yalnızca metin gerçekten iki satırı aşıyorsa görünür.
+export function devamiDuzenle(kok = document) {
+  for (const p of kok.querySelectorAll('.devami:not(.acik)')) {
+    const d = p.nextElementSibling;
+    if (d?.matches('[data-devami]') && p.clientHeight) d.hidden = p.scrollHeight <= p.clientHeight + 1;
+  }
+}
+
+// ---------- Hareket: dokunma titreşimi, dolan halka/çubuk, sayarak gelen büyük sayılar ----------
+export const azHareket = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const BASILIR = '.dugme, .ikon-dugme, .cip, .secenek, .gorev-isaret, .bardak, .sm-kutu, .menu-ogesi, .menu-kart, .hizli-cip, button.liste-ogesi, [data-tur-ileri]';
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest?.(BASILIR);
+    if (h && !h.disabled && !azHareket()) titret(6);
+  }, { passive: true });
+}
+
+// "1.562" / "114,8" / "%34,4" → sayı ve biçim
+function sayiCoz(metin) {
+  const m = /^([^\d−-]*)([−-]?)([\d.]+(?:,\d+)?)(.*)$/s.exec(metin);
+  if (!m) return null;
+  const ham = m[3];
+  const ondalikHane = ham.includes(',') ? ham.split(',')[1].length : 0;
+  const v = parseFloat(ham.replace(/\./g, '').replace(',', '.'));
+  if (!Number.isFinite(v) || v === 0) return null;
+  const nf = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: ondalikHane, maximumFractionDigits: ondalikHane });
+  return { v, yaz: (x) => m[1] + m[2] + nf.format(x) + m[4] };
+}
+
+// Ekran ilk açıldığında (her yeniden çizimde değil) göstergeleri canlandırır.
+export function canlandir(kok) {
+  if (azHareket() || !kok) return;
+  const halkalar = [...kok.querySelectorAll('.halka-dolu')];
+  const cubuklar = [...kok.querySelectorAll('.cubuk > span')];
+  for (const h of halkalar) { h.dataset.hedef = h.getAttribute('stroke-dashoffset'); h.style.transition = 'none'; h.style.strokeDashoffset = h.getAttribute('stroke-dasharray'); }
+  for (const c of cubuklar) { c.dataset.hedef = c.style.width; c.style.transition = 'none'; c.style.width = '0%'; }
+  // Büyük sayılar: yalnızca ilk metin düğümü sayılır, birim (span) olduğu gibi kalır
+  const sayilar = [];
+  for (const el of kok.querySelectorAll('.buyuk-sayi, [data-say]')) {
+    const dugum = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    const c = dugum && sayiCoz(dugum.textContent.trim());
+    if (c) { sayilar.push({ dugum, ...c, son: dugum.textContent }); dugum.textContent = c.yaz(0); }
+  }
+  void kok.offsetWidth;
+  requestAnimationFrame(() => {
+    for (const h of halkalar) { h.style.transition = ''; h.style.strokeDashoffset = h.dataset.hedef; }
+    for (const c of cubuklar) { c.style.transition = ''; c.style.width = c.dataset.hedef; }
+  });
+  if (!sayilar.length) return;
+  const t0 = performance.now(), sure = 640;
+  const adim = (t) => {
+    const o = Math.min(1, (t - t0) / sure);
+    const e = 1 - (1 - o) ** 3;
+    for (const x of sayilar) { if (!x.dugum.isConnected) continue; x.dugum.textContent = o >= 1 ? x.son : x.yaz(x.v * e); }
+    if (o < 1) requestAnimationFrame(adim);
+  };
+  requestAnimationFrame(adim);
+}
+
+// ---------- Boş durum: marka motifli küçük çizim + tek cümle + tek düğme ----------
+const CIZIMLER = {
+  // Kıvrılmış mezura
+  mezura: '<circle class="dolgu" cx="30" cy="34" r="20"/><circle cx="30" cy="34" r="20"/><circle cx="30" cy="34" r="7"/><path d="M50 34h16v12H30"/><path class="soluk" d="M36 46v-4M42 46v-5M48 46v-4M54 46v-5M60 46v-4"/>',
+  // Manken silüeti ve bel çizgisi
+  manken: '<circle class="dolgu" cx="36" cy="40" r="26"/><circle cx="36" cy="12" r="6"/><path d="M24 24h24l-3 22h-18Z"/><path d="M28 46l-2 20M44 46l2 20M24 24l-6 18M48 24l6 18"/><path class="soluk" d="M20 36c10 4 22 4 32 0" stroke-dasharray="3 3"/>',
+  // Terazi ve tek nokta
+  terazi: '<rect class="dolgu" x="10" y="14" width="52" height="48" rx="12"/><rect x="10" y="14" width="52" height="48" rx="12"/><path d="M24 30a14 14 0 0 1 24 0"/><path d="m36 32 4-6"/><path class="soluk" d="M20 54h32"/>',
+  // Tabak ve çatal
+  tabak: '<circle class="dolgu" cx="40" cy="38" r="22"/><circle cx="40" cy="38" r="22"/><circle class="soluk" cx="40" cy="38" r="13"/><path d="M10 18v14a4 4 0 0 0 8 0V18M14 36v24"/>',
+};
+export function bosDurum({ cizim = 'mezura', metin, eylem = '', dugme = '' }) {
+  return `<div class="bos-cizimli"><svg viewBox="0 0 72 72" aria-hidden="true">${CIZIMLER[cizim] || CIZIMLER.mezura}</svg>
+    <p>${esc(metin)}</p>${dugme && eylem ? `<button class="dugme ikincil-d kucuk-d" ${eylem}>${esc(dugme)}</button>` : ''}</div>`;
+}
+
+// ---------- "Devamı": uzun açıklama iki satıra iner, dokununca açılır ----------
+export function devami(metin, sinif = 'ikincil') {
+  return `<p class="${sinif} devami">${esc(metin)}</p><button type="button" class="metin-dugme devami-d" data-devami>Devamı</button>`;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const d = e.target.closest?.('[data-devami]');
+    if (!d) return;
+    const p = d.previousElementSibling;
+    const acik = p.classList.toggle('acik');
+    d.textContent = acik ? 'Daha az' : 'Devamı';
+  });
+}
+
+// ---------- Uygulama simgesi: F6 (varsayılan), Mevcut, T6 (icons/simgeler.json ile aynı) ----------
+export const SIMGELER = [
+  { id: 'f6', ad: 'F6', aciklama: 'Mercan dalgalı şerit, siyah zemin' },
+  { id: 'mevcut', ad: 'Mevcut', aciklama: 'Yuvarlak mezura, lacivert zemin' },
+  { id: 't6', ad: 'T6', aciklama: 'Dalgalı şerit, petrol mavisi zemin' },
+];
+export const simgeId = (id) => (SIMGELER.some((x) => x.id === id) ? id : 'f6');
+export const simgeYolu = (id, dosya = 'icon.svg') => `icons/${simgeId(id)}/${dosya}`;
+// Uygulama içi logolar ([data-logo]) ve sekme ikonu (favicon) seçilen simgeyi kullanır.
+// Kurulu PWA'nın ana ekran simgesi sonradan değişmez; APK'da ana ekran simgesi AppIcon eklentisiyle değişir.
+export function simgeUygula(id) {
+  const svg = simgeYolu(id), png = simgeYolu(id, 'favicon-32.png');
+  for (const l of document.querySelectorAll('link[rel="icon"]')) {
+    const yeni = l.type === 'image/svg+xml' ? svg : png;
+    if (!l.getAttribute('href').endsWith(yeni)) l.setAttribute('href', yeni);
+  }
+  for (const img of document.querySelectorAll('img[data-logo]')) if (!img.getAttribute('src').endsWith(svg)) img.setAttribute('src', svg);
+}

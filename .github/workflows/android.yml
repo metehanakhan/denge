@@ -1,0 +1,104 @@
+# Capacitor ile imzalı Android APK üretir.
+# Elle çalıştır: Actions → "Android APK" → Run workflow. APK, çalışmanın "Artifacts" bölümünde çıkar.
+# v1.2.1 gibi bir etiket gönderirsen APK ayrıca Releases sayfasına eklenir (uygulamadaki "Güncellemeleri denetle" buradan okur).
+#
+# İmza: tüm APK'lar aynı anahtarla imzalanır, böylece yenisi eskisinin üstüne kurulur ve veriler korunur.
+# Anahtarı bir kez tools/anahtar-olustur.ps1 ile üret ve 4 secret'ı ekle (README → "APK imzası").
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+    steps:
+      - name: İmza anahtarını denetle
+        run: |
+          eksik=""
+          for v in ANDROID_KEYSTORE_B64 ANDROID_KEYSTORE_PASS ANDROID_KEY_ALIAS ANDROID_KEY_PASS; do
+            [ -n "${!v}" ] || eksik="$eksik $v"
+          done
+          if [ -n "$eksik" ]; then
+            echo "::error title=İmza anahtarı eksik::Şu secret'lar tanımlı değil:$eksik. Anahtarı bir kez tools/anahtar-olustur.ps1 ile üret ve GitHub → Settings → Secrets and variables → Actions altına ekle (README → APK imzası). Sabit anahtar olmadan her APK farklı imzalanır, eskisinin üstüne kurulamaz ve veriler silinir."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/denge.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/denge.keystore" -storepass "$ANDROID_KEYSTORE_PASS" -alias "$ANDROID_KEY_ALIAS" >/dev/null \
+            || { echo "::error title=İmza anahtarı açılamadı::Keystore, şifre ya da alias yanlış."; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Birim testleri
+        run: node --test
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Sürüm bilgisi
+        id: surum
+        run: |
+          ad=$(grep -oP "denge-v\K[0-9]+\.[0-9]+\.[0-9]+" sw.js)
+          [ -n "$ad" ] || { echo "::error::sw.js içinde SURUM bulunamadı"; exit 1; }
+          grep -q "SURUM = '$ad'" js/surum.js || { echo "::error::js/surum.js SURUM değeri sw.js ($ad) ile uyuşmuyor"; exit 1; }
+          echo "ad=$ad" >> "$GITHUB_OUTPUT"
+          echo "Sürüm $ad, versionCode ${{ github.run_number }}"
+
+      - name: Capacitor ve eklentileri kur (package-lock.json'daki sabit sürümler)
+        run: npm ci --no-audit --no-fund
+
+      - name: Web dosyalarını hazırla
+        run: |
+          mkdir www
+          cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img www/
+          rm -rf www/icons/*/android  # mipmap'ler android_hazirla.py ile res/ altına kurulur
+          # Güncelleme denetimi bu deponun Releases sayfasını okur.
+          sed -i "s#KULLANICI_ADI/denge#${{ github.repository }}#" www/js/surum.js
+          grep -q "${{ github.repository }}" www/js/surum.js
+
+      - name: Android projesini oluştur
+        run: |
+          npx cap add android
+          npx cap sync android
+          # Sürüm, imza, minSdk 26, izinler, ML Kit, bildirim simgesi, seçilebilir uygulama simgesi (3 alias + AppIcon)
+          python3 tools/android_hazirla.py --surum "${{ steps.surum.outputs.ad }}" --kod "${{ github.run_number }}"
+
+      - name: İmzalı APK derle
+        working-directory: android
+        env:
+          DENGE_KEYSTORE: ${{ runner.temp }}/denge.keystore
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          apk=app/build/outputs/apk/release/app-release.apk
+          [ -f "$apk" ] || { echo "::error::İmzalı APK üretilmedi (app-release.apk yok)"; ls -R app/build/outputs/apk; exit 1; }
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "$apk" | head -3
+          cp "$apk" "../denge-${{ steps.surum.outputs.ad }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: denge-${{ steps.surum.outputs.ad }}-apk
+          path: denge-${{ steps.surum.outputs.ad }}.apk
+
+      - name: Sürüme ekle
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: denge-${{ steps.surum.outputs.ad }}.apk

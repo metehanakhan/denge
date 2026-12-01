@@ -1,0 +1,669 @@
+// Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
+import { FOODS, KATEGORILER } from './foods.js';
+import { store, gun, uid, OGUNLER, anahtar, ramazanMi } from './store.js';
+import { ramazanOgunu } from './mod.js';
+
+// Bugüne eklenen kaleme eklenme saati (koçluk içgörüleri için: "çoğu 21:00 sonrası")
+const saatEk = (tarih) => (tarih === anahtar() ? { saat: new Date().getHours() } : {});
+const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
+import { besinDeger, yogunluk, tuzlu } from './calc.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum } from './ui.js';
+import { elOlculeri, EL, EL_SVG } from './elolcu.js';
+import { eklenti } from './surum.js';
+import { ayristir } from './ayristir.js';
+
+export function tumBesinler() {
+  return [...store.get().ozel, ...FOODS];
+}
+export function besinBul(id) {
+  return store.get().ozel.find((b) => b.id === id) || FOODS.find((b) => b.id === id) || null;
+}
+let dizin = null;
+function aramaDizini() {
+  const ozel = store.get().ozel;
+  if (!dizin || dizin.ozelSay !== ozel.length) {
+    dizin = { ozelSay: ozel.length, liste: tumBesinler().map((b) => ({ b, s: sade(b.ad + ' ' + (b.marka || '') + ' ' + (b.kat || '')) })) };
+  }
+  return dizin.liste;
+}
+
+export function ara(sorgu, sinir = 80) {
+  const kelimeler = sade(sorgu).split(/\s+/).filter(Boolean);
+  if (!kelimeler.length) return [];
+  const sonuc = [];
+  for (const { b, s } of aramaDizini()) {
+    if (!kelimeler.every((k) => s.includes(k))) continue;
+    const ad = sade(b.ad);
+    let puan = 0;
+    if (ad.startsWith(kelimeler[0])) puan += 10;
+    if (ad.split(' ').some((w) => w.startsWith(kelimeler[0]))) puan += 5;
+    if (store.get().son.includes(b.id)) puan += 3;
+    puan -= ad.length / 40;
+    sonuc.push({ b, puan });
+  }
+  return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
+}
+
+function varsayilanPorsiyon(b) {
+  return b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 };
+}
+
+function besinSatir(b) {
+  const p = varsayilanPorsiyon(b);
+  const kcal = Math.round((b.k * p.g) / 100);
+  return `<button class="liste-ogesi" data-besin="${esc(b.id)}">
+    <span class="yogunluk ${yogunluk(b)}" title="Kalori yoğunluğu"></span>
+    <span class="esnek"><b>${esc(b.ad)}${tuzlu(b) ? ' <span class="rozet tuzlu">tuzlu</span>' : ''}</b><span>${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
+    <span class="sag-deger">${sayi(kcal)}<small>kcal</small></span>
+  </button>`;
+}
+
+export function ogunTahmin() {
+  const h = new Date().getHours();
+  if (ramazanMi()) return ramazanOgunu(h + new Date().getMinutes() / 60);
+  if (h >= 5 && h < 11) return 'kahvalti';
+  if (h >= 11 && h < 16) return 'ogle';
+  if (h >= 18 && h < 22) return 'aksam';
+  return 'ara';
+}
+
+// Sesle yazma: tarayıcıda Web Speech API varsa (Android Chrome'da var).
+const SES = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+// ---------- Ana seçici ----------
+export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
+  let sekme = 'son';
+  let sorgu = '';
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Yemek ekle',
+    sinif: 'tam-boy',
+    icerik: `
+      <div class="tek-satir">
+        <div class="satir">
+          <input class="girdi esnek" data-tek placeholder="2 yumurta, 1 simit, 2 çay" enterkeyhint="go" autocomplete="off" aria-label="Tek satırla kayıt">
+          ${SES ? `<button class="ikon-dugme dolu" data-mikrofon aria-label="Sesle yaz">${ikon('mikrofon')}</button>` : ''}
+          <button class="dugme kucuk-d" data-ayir>Ayır</button>
+        </div>
+        <div data-onay></div>
+      </div>
+      <div class="satir">
+        <div class="arama esnek">${ikon('ara')}<input class="girdi" type="search" aria-label="Yemek ara" placeholder="Ara: mercimek, simit, tavuk…" enterkeyhint="search" autocomplete="off" data-ara></div>
+        <button class="ikon-dugme dolu" data-barkod aria-label="Barkod okut">${ikon('barkod')}</button>
+      </div>
+      <div class="bolumlu" data-ogunler role="group" aria-label="Hangi öğüne">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
+      <div class="cip-sira" data-sekmeler></div>
+      <div class="liste" data-liste></div>
+      <div class="uclu">
+        <button class="dugme ikincil-d kucuk-d" data-hizli>${ikon('alev', 'k')} Hızlı kalori</button>
+        <button class="dugme ikincil-d kucuk-d" data-yeni>${ikon('arti', 'k')} Kendi yemeğin</button>
+        <button class="dugme ikincil-d kucuk-d" data-tarif>${ikon('kitap', 'k')} Tarif</button>
+      </div>`,
+  });
+  const liste = sayfa.querySelector('[data-liste]');
+  const sekmeler = sayfa.querySelector('[data-sekmeler]');
+  const aramaGirdi = sayfa.querySelector('[data-ara]');
+
+  function sekmeCiz() {
+    const s = store.get();
+    const t = [['son', 'Son yenenler'], ['favori', 'Favoriler'], ...(s.ozel.length ? [['benim', 'Benim']] : []), ...KATEGORILER.map((k) => [k, k])];
+    sekmeler.innerHTML = t.map(([id, ad]) => `<button class="cip" data-sekme="${esc(id)}" aria-pressed="${id === sekme}">${esc(ad)}</button>`).join('');
+  }
+
+  function listeCiz() {
+    const s = store.get();
+    let besinler;
+    let bos = '';
+    if (sorgu.trim()) {
+      besinler = ara(sorgu);
+      sekmeler.style.display = 'none';
+      bos = `Yerel listede “${esc(sorgu)}” bulunamadı.`;
+    } else {
+      sekmeler.style.display = '';
+      if (sekme === 'son') { besinler = s.son.map(besinBul).filter(Boolean); bos = 'Eklediğin yemekler burada görünecek. Aramayı ya da kategorileri kullan.'; }
+      else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Porsiyon ekranındaki yıldıza dokunarak favori ekle.'; }
+      else if (sekme === 'benim') besinler = s.ozel;
+      else besinler = FOODS.filter((b) => b.kat === sekme);
+    }
+    let html = besinler.length ? besinler.map(besinSatir).join('') : bosDurum({ cizim: 'tabak', metin: bos.replace(/&[^;]+;/g, (x) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[x] || x)) });
+    if (sorgu.trim().length >= 3) {
+      html += `<button class="dugme hayalet kucuk-d" style="margin-top:var(--b-3)" data-cevrimici>${ikon('ara', 'k')} Paketli ürünlerde ara (Open Food Facts)</button>`;
+    }
+    // Renk noktalarının tek satırlık açıklaması: ilk görüldüğü listede, bir kez kapatılınca bir daha çıkmaz (Tur 2)
+    const not = besinler.length && !s.ipucu?.yogunluk ? `<div class="yogunluk-not" data-yogunluk-not><span class="yogunluk-ornek" aria-hidden="true"><span class="yogunluk yesil"></span><span class="yogunluk sari"></span><span class="yogunluk turuncu"></span></span>
+      <span class="esnek">Nokta rengi: kalori yoğunluğu — yeşil hafif, turuncu yoğun</span><button type="button" class="soru" data-hikaye="yogunluk" aria-label="Kalori yoğunluğu nedir?">?</button><button type="button" class="ikon-dugme" data-yogunluk-kapat aria-label="Açıklamayı kapat">${ikon('kapat', 'k')}</button></div>` : '';
+    liste.innerHTML = not + html;
+  }
+
+  sekmeCiz();
+  listeCiz();
+  liste.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-yogunluk-kapat]')) return;
+    store.guncelle((s) => { s.ipucu = { ...(s.ipucu || {}), yogunluk: true }; });
+    liste.querySelector('[data-yogunluk-not]')?.remove();
+  });
+
+  // ---- Tek satırla kayıt: ayrıştır → onay listesi → tek "Ekle"
+  const tekGirdi = sayfa.querySelector('[data-tek]');
+  const onay = sayfa.querySelector('[data-onay]');
+  let satirlar = [];
+  const satirGram = (x) => (x.por.ad === 'gram' ? x.mik : x.por.g * x.mik);
+  const porSecenekleri = (b) => [...(b.por || []).map(([ad, g]) => ({ ad, g })), ...elOlculeri(b).map((x) => ({ ad: x.etiket, g: x.g })), { ad: 'gram', g: 1 }];
+  function onayCiz() {
+    if (!satirlar.length) { onay.innerHTML = ''; return; }
+    let toplam = 0;
+    const html = satirlar.map((x, i) => {
+      if (x.bilinmeyen) return `<div class="onay-satir bilinmeyen"><span class="esnek">“${esc(x.metin)}” anlaşılamadı</span><button class="metin-dugme kucuk" data-onay-ara="${i}">Ara</button><button class="ikon-dugme" data-onay-cikar="${i}" aria-label="Çıkar">${ikon('kapat', 'k')}</button></div>`;
+      if (x.su != null) return `<div class="onay-satir"><span class="esnek"><b>Su</b><span>${esc(x.metin)}</span></span><input class="girdi mini" inputmode="numeric" data-onay-su="${i}" value="${x.su}" aria-label="Su (ml)"><span class="birim">ml</span><button class="ikon-dugme" data-onay-cikar="${i}" aria-label="Çıkar">${ikon('kapat', 'k')}</button></div>`;
+      const d = besinDeger(x.besin, satirGram(x));
+      toplam += d.k;
+      return `<div class="onay-satir">
+        <button class="esnek onay-ad" data-onay-degistir="${i}"><b>${esc(x.besin.ad)}</b><span>“${esc(x.metin)}”, değiştir</span></button>
+        <button class="ikon-dugme" data-onay-cikar="${i}" aria-label="Çıkar">${ikon('kapat', 'k')}</button>
+        <input class="girdi mini" inputmode="decimal" data-onay-mik="${i}" value="${ondalik(x.mik)}" aria-label="Miktar">
+        <select class="girdi mini por" data-onay-por="${i}" aria-label="Porsiyon">${porSecenekleri(x.besin).map((p) => `<option ${p.ad === x.por.ad ? 'selected' : ''}>${esc(p.ad)}</option>`).join('')}</select>
+        <span class="onay-kcal">${sayi(d.k)} kcal</span>
+      </div>`;
+    }).join('');
+    const eklenecek = satirlar.filter((x) => !x.bilinmeyen).length;
+    onay.innerHTML = `<div class="onay-liste">${html}</div>
+      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${ikon('tamam', 'k')} ${eklenecek} kalemi ekle, ${sayi(toplam)} kcal</button>`;
+  }
+  function ayir() {
+    const m = tekGirdi.value.trim();
+    if (!m) return;
+    satirlar = ayristir(m);
+    onayCiz();
+  }
+  tekGirdi.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ayir(); } });
+  onay.addEventListener('change', (e) => {
+    const mi = e.target.dataset.onayMik, pi = e.target.dataset.onayPor, si = e.target.dataset.onaySu;
+    if (mi != null) { const v = okuSayi(e.target.value); if (v > 0) satirlar[mi].mik = v; }
+    if (pi != null) {
+      const x = satirlar[pi];
+      const yeni = porSecenekleri(x.besin).find((p) => p.ad === e.target.value);
+      const g = satirGram(x);
+      x.por = yeni;
+      x.mik = yeni.ad === 'gram' ? Math.round(g) : 1;
+    }
+    if (si != null) { const v = parseInt(e.target.value, 10); if (v > 0) satirlar[si].su = v; }
+    onayCiz();
+  });
+  function satirlariEkle() {
+    const ekle = satirlar.filter((x) => x.besin);
+    const su = satirlar.filter((x) => x.su != null).reduce((a, x) => a + x.su, 0);
+    store.guncelle((s) => {
+      const g = gun(tarih);
+      for (const x of ekle) {
+        const gram = satirGram(x);
+        g.ogun[ogun].push({ id: uid(), fid: x.besin.id, ad: x.besin.ad, g: Math.round(gram), por: x.por.ad, mik: x.mik, ...besinDeger(x.besin, gram), ...saatEk(tarih) });
+        s.son = [x.besin.id, ...s.son.filter((y) => y !== x.besin.id)].slice(0, 40);
+      }
+      if (su) g.su = (g.su || 0) + su;
+    });
+    titret(15);
+    const k = ekle.reduce((a, x) => a + besinDeger(x.besin, satirGram(x)).k, 0);
+    bildir(`${ekle.length} kalem eklendi, ${sayi(k)} kcal${su ? `, ${sayi(su)} ml su` : ''}`);
+    satirlar = []; tekGirdi.value = ''; onayCiz();
+    kapat();
+  }
+  function degistirAc(i) {
+    const x = satirlar[i];
+    const { sayfa: s2, kapat: k2 } = sayfaAc({
+      baslik: 'Hangi yemek?',
+      icerik: `<div class="arama">${ikon('ara')}<input class="girdi" type="search" data-d-ara value="${esc(x.besin?.ad || x.metin)}"></div><div class="liste" data-d-liste></div>`,
+    });
+    const inp = s2.querySelector('[data-d-ara]');
+    const ciz = () => { s2.querySelector('[data-d-liste]').innerHTML = ara(inp.value, 30).map(besinSatir).join('') || '<div class="bos-durum">Bulunamadı</div>'; };
+    ciz();
+    inp.addEventListener('input', ciz);
+    s2.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-besin]');
+      if (!b) return;
+      const besin = besinBul(b.dataset.besin);
+      const p0 = besin.por?.[0] || ['100 g', 100];
+      satirlar[i] = { metin: x.metin, besin, por: { ad: p0[0], g: p0[1] }, mik: 1 };
+      k2(); onayCiz();
+    });
+  }
+  let tanima = null;
+  function sesleYaz(d) {
+    if (tanima) { tanima.stop(); return; }
+    tanima = new SES();
+    tanima.lang = 'tr-TR';
+    tanima.interimResults = false;
+    tanima.maxAlternatives = 1;
+    d.classList.add('dinliyor');
+    tanima.onresult = (e) => { tekGirdi.value = (tekGirdi.value + ' ' + e.results[0][0].transcript).trim(); ayir(); };
+    tanima.onerror = () => bildir('Ses anlaşılamadı; yazarak dene');
+    tanima.onend = () => { d.classList.remove('dinliyor'); tanima = null; };
+    tanima.start();
+  }
+
+  let z;
+  aramaGirdi.addEventListener('input', () => {
+    clearTimeout(z);
+    z = setTimeout(() => { sorgu = aramaGirdi.value; listeCiz(); }, 120);
+  });
+
+  sayfa.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-ayir]')) { ayir(); return; }
+    const mk = e.target.closest('[data-mikrofon]');
+    if (mk) { sesleYaz(mk); return; }
+    if (e.target.closest('[data-onay-ekle]')) { satirlariEkle(); return; }
+    const cx = e.target.closest('[data-onay-cikar]');
+    if (cx) { satirlar.splice(+cx.dataset.onayCikar, 1); onayCiz(); return; }
+    const dg = e.target.closest('[data-onay-degistir]');
+    if (dg) { degistirAc(+dg.dataset.onayDegistir); return; }
+    const oa = e.target.closest('[data-onay-ara]');
+    if (oa) { aramaGirdi.value = satirlar[+oa.dataset.onayAra].metin; sorgu = aramaGirdi.value; listeCiz(); aramaGirdi.scrollIntoView({ block: 'center' }); return; }
+    const o = e.target.closest('[data-ogun]');
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    const sk = e.target.closest('[data-sekme]');
+    if (sk) { sekme = sk.dataset.sekme; sekmeCiz(); listeCiz(); return; }
+    const b = e.target.closest('[data-besin]');
+    if (b) {
+      const besin = besinBul(b.dataset.besin) || cevrimiciOnbellek.get(b.dataset.besin);
+      if (besin) porsiyonAc(besin, { tarih, ogun, onBitti: () => { aramaGirdi.value = ''; sorgu = ''; sekmeCiz(); listeCiz(); } });
+      return;
+    }
+    if (e.target.closest('[data-hizli]')) { hizliEkleAc({ tarih, ogun }); return; }
+    if (e.target.closest('[data-yeni]')) { ozelYemekAc({ baslangic: { ad: sorgu }, onKaydet: (yb) => { sekmeCiz(); listeCiz(); porsiyonAc(yb, { tarih, ogun }); } }); return; }
+    if (e.target.closest('[data-barkod]')) { barkodAc({ tarih, ogun }); return; }
+    if (e.target.closest('[data-tarif]')) { import('./tarifEkran.js').then((m) => m.tarifAc(null, { tarih, ogun })); return; }
+    if (e.target.closest('[data-cevrimici]')) {
+      const d = e.target.closest('[data-cevrimici]');
+      d.disabled = true; d.textContent = 'Aranıyor…';
+      try {
+        const sonuc = await offAra(sorgu);
+        d.remove();
+        liste.insertAdjacentHTML('beforeend', sonuc.length
+          ? `<p class="bolum-baslik">Open Food Facts</p>${sonuc.map(besinSatir).join('')}`
+          : '<div class="bos-durum">Paketli ürünlerde de bulunamadı. “Kendi yemeğin” ile ekleyebilirsin.</div>');
+      } catch {
+        d.disabled = false; d.textContent = 'Bağlantı yok, tekrar dene';
+      }
+    }
+  });
+  setTimeout(() => { if (window.innerWidth >= 900) aramaGirdi.focus(); }, 250);
+  return { kapat };
+}
+
+// ---------- Porsiyon ----------
+export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, onBitti }) {
+  const eller = elOlculeri(besin).map((x) => ({ ad: x.etiket, g: x.g, el: x.tur }));
+  const porlar = [...(besin.por || []).map(([ad, g]) => ({ ad, g })), ...eller, { ad: 'gram', g: 1 }];
+  let secili = 0;
+  let miktar = 1;
+  if (kayit) {
+    const i = porlar.findIndex((p) => p.ad === kayit.por);
+    secili = i >= 0 ? i : porlar.length - 1;
+    miktar = kayit.mik ?? (secili === porlar.length - 1 ? kayit.g : 1);
+    ogun = kayit.ogun || ogun;
+  } else if (!besin.por?.length) {
+    secili = 0; miktar = 100;
+  }
+  const s = store.get();
+  let favori = s.favori.includes(besin.id);
+
+  const { sayfa, kapat } = sayfaAc({
+    baslik: besin.ad,
+    icerik: `
+      <div class="satir arasi">
+        <span class="ikincil">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span> ' : ''}${esc(besin.kat || 'Benim yemeğim')}${besin.marka ? ', ' + esc(besin.marka) : ''}, 100 g = ${sayi(besin.k)} kcal</span>
+        <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${favori}">${ikon('yildiz')}</button>
+      </div>
+      <div class="alan"><div class="satir arasi"><span class="etiket">Porsiyon</span>${eller.length ? '<button class="metin-dugme kucuk" data-el-rehber>El ölçüsü nedir?</button>' : ''}</div><div class="cip-sira" data-porlar></div></div>
+      <div class="alan"><span class="etiket" data-miktar-etiket>Miktar</span>
+        <div class="adimlayici">
+          <button class="ikon-dugme" data-azalt aria-label="Azalt">${ikon('eksi')}</button>
+          <input class="girdi" inputmode="decimal" data-miktar>
+          <button class="ikon-dugme" data-artir aria-label="Artır">${ikon('arti')}</button>
+        </div>
+      </div>
+      <div class="alan"><span class="etiket">Öğün</span><div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div></div>
+      <div class="kart duz" data-onizleme></div>
+      <div class="satir" style="gap:var(--b-3)">
+        ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Sil">${ikon('sil')}</button>` : ''}
+        <button class="dugme esnek" data-kaydet>${kayit ? 'Kaydet' : 'Ekle'}</button>
+      </div>`,
+  });
+
+  const porKutu = sayfa.querySelector('[data-porlar]');
+  const miktarG = sayfa.querySelector('[data-miktar]');
+  const onizleme = sayfa.querySelector('[data-onizleme]');
+  const gramModu = () => secili === porlar.length - 1;
+  const gram = () => (gramModu() ? miktar : porlar[secili].g * miktar);
+
+  function ciz() {
+    porKutu.innerHTML = porlar.map((p, i) => `<button class="cip ${p.el ? 'el-cip' : ''}" data-por="${i}" aria-pressed="${i === secili}">${p.el ? `<svg class="ikon k" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[p.el]}</svg>${esc(EL[p.el].ad)}` : esc(p.ad === 'gram' ? 'Gram' : p.ad)}</button>`).join('');
+    sayfa.querySelector('[data-miktar-etiket]').textContent = gramModu() ? 'Miktar (gram)' : `Adet, 1 ${porlar[secili].ad.replace(/^1\s+/, '')} = ${sayi(porlar[secili].g)} g`;
+    if (document.activeElement !== miktarG) miktarG.value = ondalik(miktar);
+    onizlemeCiz();
+  }
+  function onizlemeCiz() {
+    const d = besinDeger(besin, gram());
+    onizleme.innerHTML = `
+      <div class="satir arasi"><div><div class="buyuk-sayi">${sayi(d.k)}<span class="birim">kcal</span></div><div class="ikincil kucuk">${sayi(gram())} g</div></div>
+        <span class="yogunluk ${yogunluk(besin)}" style="width:14px;height:14px"></span></div>
+      <div class="makro" style="margin-top:var(--b-3)">
+        <div><div class="ad"><i style="background:var(--protein)"></i>Protein</div><div class="deger">${ondalik(d.p)} g</div></div>
+        <div><div class="ad"><i style="background:var(--karb)"></i>Karbonhidrat</div><div class="deger">${ondalik(d.c)} g</div></div>
+        <div><div class="ad"><i style="background:var(--yag)"></i>Yağ</div><div class="deger">${ondalik(d.f)} g</div></div>
+      </div>
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Lif ${ondalik(d.l)} g, Sodyum ${sayi(d.s)} mg</p>`;
+  }
+  ciz();
+
+  const adimBoyu = () => (gramModu() ? (miktar >= 100 ? 25 : 10) : miktar < 1 || (miktar === 1 && false) ? 0.25 : 0.5);
+  sayfa.addEventListener('click', (e) => {
+    const p = e.target.closest('[data-por]');
+    if (p) {
+      const yeni = +p.dataset.por;
+      const g = gram();
+      secili = yeni;
+      miktar = gramModu() ? Math.round(g) : 1;
+      ciz(); return;
+    }
+    if (e.target.closest('[data-el-rehber]')) { elRehberiAc(eller); return; }
+    if (e.target.closest('[data-artir]')) { miktar = +(miktar + adimBoyu()).toFixed(2); titret(); ciz(); return; }
+    if (e.target.closest('[data-azalt]')) { const a = gramModu() ? adimBoyu() : miktar <= 1 ? 0.25 : 0.5; miktar = Math.max(gramModu() ? 5 : 0.25, +(miktar - a).toFixed(2)); titret(); ciz(); return; }
+    const o = e.target.closest('[data-ogun]');
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    const f = e.target.closest('[data-favori]');
+    if (f) {
+      favori = !favori;
+      f.setAttribute('aria-pressed', favori);
+      store.guncelle((s) => {
+        s.favori = s.favori.filter((x) => x !== besin.id);
+        if (favori) s.favori.unshift(besin.id);
+      });
+      bildir(favori ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı');
+      return;
+    }
+    if (e.target.closest('[data-sil]')) {
+      kayitSil(tarih, kayit);
+      kapat(); onBitti?.(); return;
+    }
+    if (e.target.closest('[data-kaydet]')) {
+      if (!(gram() > 0)) { bildir('Miktar gir'); return; }
+      const d = besinDeger(besin, gram());
+      const yeni = { id: kayit?.id || uid(), fid: besin.id, ad: besin.ad, g: Math.round(gram()), por: porlar[secili].ad, mik: miktar, ...d, ...(kayit ? koruKoc(kayit) : saatEk(tarih)) };
+      // Barkod/çevrimiçi sonuçları kalıcı listeye al ki geçmişte açılabilsin.
+      store.guncelle((s) => {
+        if (!FOODS.some((x) => x.id === besin.id) && !s.ozel.some((x) => x.id === besin.id)) s.ozel.unshift(besin);
+        const g = gun(tarih);
+        if (kayit) {
+          for (const o of OGUNLER) g.ogun[o.id] = g.ogun[o.id].filter((x) => x.id !== kayit.id);
+        }
+        g.ogun[ogun].push(yeni);
+        s.son = [besin.id, ...s.son.filter((x) => x !== besin.id)].slice(0, 40);
+      });
+      titret(15);
+      bildir(kayit ? 'Güncellendi' : `${besin.ad} eklendi, ${sayi(d.k)} kcal`);
+      kapat(); onBitti?.();
+    }
+  });
+  miktarG.addEventListener('input', () => {
+    const v = okuSayi(miktarG.value);
+    if (v > 0) { miktar = v; onizlemeCiz(); }
+  });
+  miktarG.addEventListener('blur', ciz);
+}
+
+export function kayitSil(tarih, kayit) {
+  let yedek = null;
+  store.guncelle((s) => {
+    const g = gun(tarih);
+    for (const o of OGUNLER) {
+      const i = g.ogun[o.id].findIndex((x) => x.id === kayit.id);
+      if (i >= 0) { yedek = { ogun: o.id, i, kayit: g.ogun[o.id][i] }; g.ogun[o.id].splice(i, 1); }
+    }
+  });
+  if (yedek) bildir(`${kayit.ad} silindi`, {
+    geriAl: () => store.guncelle(() => { gun(tarih).ogun[yedek.ogun].splice(yedek.i, 0, yedek.kayit); }),
+  });
+}
+
+// ---------- Hızlı kalori ----------
+export function hizliEkleAc({ tarih, ogun = ogunTahmin() }) {
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Hızlı kalori ekle',
+    icerik: `
+      <p class="ikincil">Tam bilmediğin ya da dışarıda yediğin bir şey için tahmini değer gir.</p>
+      <div class="alan"><label>Açıklama</label><input class="girdi" data-ad placeholder="Ör. düğün yemeği" maxlength="50"></div>
+      <div class="alan"><label>Kalori</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k placeholder="0"><span>kcal</span></div></div>
+      <div class="form-izgara" style="grid-template-columns:repeat(3,1fr)">
+        <div class="alan"><label>Protein</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-p placeholder="—"><span>g</span></div></div>
+        <div class="alan"><label>Karbonhidrat</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-c placeholder="—"><span>g</span></div></div>
+        <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f placeholder="—"><span>g</span></div></div>
+      </div>
+      <div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
+      <button class="dugme tam" data-kaydet>Ekle</button>`,
+  });
+  sayfa.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-ogun]');
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    if (!e.target.closest('[data-kaydet]')) return;
+    const v = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`).value) || 0;
+    const k = Math.round(v('k'));
+    if (!(k > 0 && k < 10000)) { bildir('Kalori gir'); return; }
+    const ad = sayfa.querySelector('[data-ad]').value.trim() || 'Hızlı kalori';
+    store.guncelle(() => {
+      gun(tarih).ogun[ogun].push({ id: uid(), fid: null, ad, g: 0, por: 'hızlı', mik: 1, k, p: v('p'), c: v('c'), f: v('f'), l: 0, s: 0, ...saatEk(tarih) });
+    });
+    bildir(`${ad} eklendi, ${sayi(k)} kcal`);
+    kapat();
+  });
+  setTimeout(() => sayfa.querySelector('[data-k]').focus(), 280);
+}
+
+// ---------- Kendi yemeğin ----------
+export function ozelYemekAc({ baslangic = {}, onKaydet, duzenle = null }) {
+  const b = duzenle || baslangic;
+  const porAd = duzenle?.por?.[0]?.[0] || '1 porsiyon';
+  const porG = duzenle?.por?.[0]?.[1] || 100;
+  const r = porG / 100;
+  const deger = (x) => (duzenle ? ondalik((duzenle[x] || 0) * r) : b[x] != null ? ondalik(b[x]) : '');
+  const { sayfa, kapat } = sayfaAc({
+    baslik: duzenle ? 'Yemeği düzenle' : 'Kendi yemeğini ekle',
+    icerik: `
+      <p class="ikincil">Ambalajdaki ya da tarifindeki değerleri <b>bir porsiyon</b> için gir. Denge 100 g'a çevirip saklar.</p>
+      <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(b.ad || '')}" placeholder="Ör. annemin mercimek köftesi" maxlength="60"></div>
+      <div class="form-izgara">
+        <div class="alan"><label>Porsiyon adı</label><input class="girdi" data-porad value="${esc(porAd)}"></div>
+        <div class="alan"><label>Porsiyon ağırlığı</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-porg value="${ondalik(porG)}"><span>g</span></div></div>
+        <div class="alan tam"><label>Kalori (porsiyon)</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k value="${deger('k')}"><span>kcal</span></div></div>
+        <div class="alan"><label>Protein</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-p value="${deger('p')}"><span>g</span></div></div>
+        <div class="alan"><label>Karbonhidrat</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-c value="${deger('c')}"><span>g</span></div></div>
+        <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f value="${deger('f')}"><span>g</span></div></div>
+        <div class="alan"><label>Lif</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-l value="${deger('l')}"><span>g</span></div></div>
+      </div>
+      <div class="satir" style="gap:var(--b-3)">
+        ${duzenle ? `<button class="dugme tehlike" data-sil>${ikon('sil')}</button>` : ''}
+        <button class="dugme esnek" data-kaydet>Kaydet</button>
+      </div>`,
+  });
+  sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sil]')) {
+      store.guncelle((s) => { s.ozel = s.ozel.filter((x) => x.id !== duzenle.id); s.favori = s.favori.filter((x) => x !== duzenle.id); });
+      bildir('Yemek silindi (geçmiş kayıtların korunur)');
+      kapat(); return;
+    }
+    if (!e.target.closest('[data-kaydet]')) return;
+    const v = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`).value);
+    const ad = sayfa.querySelector('[data-ad]').value.trim();
+    const g = v('porg');
+    const k = v('k');
+    if (!ad) { bildir('Bir ad yaz'); return; }
+    if (!(g > 0)) { bildir('Porsiyon ağırlığını gir'); return; }
+    if (!(k >= 0)) { bildir('Kaloriyi gir'); return; }
+    const c = 100 / g;
+    const yuvarla = (x) => Math.round((x || 0) * c * 10) / 10;
+    const yb = {
+      id: duzenle?.id || 'ozel-' + uid(),
+      ad, kat: duzenle?.kat || null, marka: duzenle?.marka, barkod: b.barkod || duzenle?.barkod,
+      k: Math.round(k * c), p: yuvarla(v('p')), c: yuvarla(v('c')), f: yuvarla(v('f')), l: yuvarla(v('l')), s: duzenle?.s || 0,
+      por: [[sayfa.querySelector('[data-porad]').value.trim() || '1 porsiyon', g]],
+    };
+    store.guncelle((s) => {
+      s.ozel = [yb, ...s.ozel.filter((x) => x.id !== yb.id)];
+    });
+    bildir('Kaydedildi');
+    kapat();
+    onKaydet?.(yb);
+  });
+}
+
+// ---------- Barkod + Open Food Facts ----------
+const cevrimiciOnbellek = new Map();
+const OFF_ALANLAR = 'code,product_name,product_name_tr,brands,nutriments,serving_quantity,serving_size,categories_tags';
+
+function offDonustur(p, kod) {
+  const n = p.nutriments || {};
+  let k = n['energy-kcal_100g'];
+  if (k == null && n['energy_100g'] != null) k = n['energy_100g'] / 4.184;
+  if (k == null) return null;
+  const ad = (p.product_name_tr || p.product_name || '').trim();
+  if (!ad) return null;
+  const sq = parseFloat(p.serving_quantity);
+  const icecek = (p.categories_tags || []).some((t) => /beverage|drink|icecek/.test(t));
+  const yb = {
+    id: 'off-' + (kod || p.code),
+    ad,
+    marka: (p.brands || '').split(',')[0].trim() || undefined,
+    kat: icecek ? 'İçecekler' : null,
+    barkod: kod || p.code,
+    k: Math.round(k),
+    p: Math.round((n.proteins_100g || 0) * 10) / 10,
+    c: Math.round((n.carbohydrates_100g || 0) * 10) / 10,
+    f: Math.round((n.fat_100g || 0) * 10) / 10,
+    l: Math.round((n.fiber_100g || 0) * 10) / 10,
+    s: Math.round((n.sodium_100g != null ? n.sodium_100g : (n.salt_100g || 0) / 2.5) * 1000),
+    por: sq > 0 ? [[p.serving_size ? `1 porsiyon (${p.serving_size})` : '1 porsiyon', sq], ['100 g', 100]] : [['100 g', 100]],
+  };
+  return yb;
+}
+
+async function offUrun(kod) {
+  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(kod)}.json?fields=${OFF_ALANLAR}`);
+  if (!r.ok && r.status !== 404) throw new Error('ag');
+  const j = await r.json();
+  if (j.status !== 1 || !j.product) return null;
+  return offDonustur(j.product, kod);
+}
+
+async function offAra(sorgu) {
+  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(sorgu)}&search_simple=1&action=process&json=1&page_size=24&lc=tr&fields=${OFF_ALANLAR}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('ag');
+  const j = await r.json();
+  const sonuc = (j.products || []).map((p) => offDonustur(p, p.code)).filter(Boolean);
+  sonuc.forEach((b) => cevrimiciOnbellek.set(b.id, b));
+  return sonuc;
+}
+
+export function barkodAc({ tarih, ogun }) {
+  // APK'da Google ML Kit tarayıcısı (kamera izni istemez, ilk kullanımdan sonra çevrimdışı çalışır);
+  // web'de tarayıcının BarcodeDetector'ı.
+  const yerelTarayici = eklenti('BarcodeScanner');
+  const destek = !yerelTarayici && 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia;
+  let akis = null;
+  let calisiyor = true;
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Barkod okut',
+    icerik: `
+      ${yerelTarayici ? `<button class="dugme tam" data-yerel-tara>${ikon('kamera', 'k')} Kamerayla okut</button>
+        <p class="ikincil kucuk">Ürün bilgisi Open Food Facts'ten gelir; yalnızca barkod numarası gönderilir.</p>`
+      : destek ? `<div class="kamera-kutu"><video playsinline muted></video><div class="cerceve"></div></div>
+        <p class="ikincil kucuk">Barkodu çerçevenin içine getir. Ürün bilgisi Open Food Facts'ten gelir; yalnızca barkod numarası gönderilir.</p>`
+      : `<div class="oneri uyari">${ikon('bilgi')}<div><b>Kamera ile okuma bu tarayıcıda yok</b><p>Android'de Chrome ile aç. Şimdilik barkod numarasını elle yazabilirsin.</p></div></div>`}
+      <div class="satir"><input class="girdi esnek" inputmode="numeric" placeholder="Barkod numarası" data-kod><button class="dugme" data-bul>Bul</button></div>
+      <div data-durum></div>`,
+    onKapat: () => { calisiyor = false; akis?.getTracks().forEach((t) => t.stop()); },
+  });
+  const durum = sayfa.querySelector('[data-durum]');
+
+  async function bul(kod) {
+    kod = String(kod).replace(/\D/g, '');
+    if (kod.length < 6) { bildir('Geçerli bir barkod gir'); return; }
+    const yerel = store.get().ozel.find((b) => b.barkod === kod);
+    if (yerel) { kapat(); porsiyonAc(yerel, { tarih, ogun }); return; }
+    durum.innerHTML = '<p class="ikincil">Aranıyor…</p>';
+    try {
+      const yb = await offUrun(kod);
+      if (yb) { kapat(); porsiyonAc(yb, { tarih, ogun }); return; }
+      durum.innerHTML = `<div class="oneri">${ikon('bilgi')}<div><b>Ürün bulunamadı</b><p>Ambalajdaki değerlerle kendin ekleyebilirsin; bir dahaki sefere barkoddan tanınır.</p><button class="dugme kucuk-d eylem" data-elle>Değerleri gir</button></div></div>`;
+      durum.querySelector('[data-elle]').onclick = () => { kapat(); ozelYemekAc({ baslangic: { barkod: kod }, onKaydet: (b) => porsiyonAc(b, { tarih, ogun }) }); };
+    } catch {
+      durum.innerHTML = `<div class="oneri uyari">${ikon('bilgi')}<div><b>İnternet bağlantısı yok</b><p>Barkod araması için bağlantı gerekiyor.</p></div></div>`;
+    }
+  }
+  sayfa.querySelector('[data-bul]').onclick = () => bul(sayfa.querySelector('[data-kod]').value);
+
+  async function yerelTara() {
+    try {
+      const { available } = await yerelTarayici.isGoogleBarcodeScannerModuleAvailable();
+      if (!available) {
+        await yerelTarayici.installGoogleBarcodeScannerModule().catch(() => {});
+        durum.innerHTML = `<div class="oneri">${ikon('indir')}<div><b>Barkod modülü indiriliyor</b><p>İlk kullanımda bir kez indirilir (internet gerekir). Birkaç saniye sonra “Kamerayla okut”a tekrar dokun ya da numarayı elle yaz.</p></div></div>`;
+        return;
+      }
+      const { barcodes } = await yerelTarayici.scan({ formats: ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128'] });
+      const kod = barcodes?.[0]?.rawValue;
+      if (kod) { titret(40); sayfa.querySelector('[data-kod]').value = kod; bul(kod); }
+    } catch (e) {
+      if (/cancel/i.test(e?.message || '')) return; // kullanıcı vazgeçti
+      durum.innerHTML = `<div class="oneri uyari">${ikon('kamera')}<div><b>Kamera açılamadı</b><p>Numarayı elle yazabilirsin.</p></div></div>`;
+    }
+  }
+  if (yerelTarayici) {
+    sayfa.querySelector('[data-yerel-tara]').onclick = yerelTara;
+    setTimeout(yerelTara, 300);
+  }
+  sayfa.querySelector('[data-kod]').addEventListener('keydown', (e) => { if (e.key === 'Enter') bul(e.target.value); });
+
+  if (destek) {
+    (async () => {
+      try {
+        const video = sayfa.querySelector('video');
+        akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
+        if (!calisiyor) { akis.getTracks().forEach((t) => t.stop()); return; }
+        video.srcObject = akis;
+        await video.play();
+        const dedektor = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+        const dongu = async () => {
+          if (!calisiyor) return;
+          try {
+            const kodlar = await dedektor.detect(video);
+            if (kodlar.length) {
+              calisiyor = false;
+              titret(40);
+              akis.getTracks().forEach((t) => t.stop());
+              sayfa.querySelector('[data-kod]').value = kodlar[0].rawValue;
+              bul(kodlar[0].rawValue);
+              return;
+            }
+          } catch {}
+          setTimeout(dongu, 220);
+        };
+        dongu();
+      } catch {
+        sayfa.querySelector('.kamera-kutu')?.remove();
+        durum.innerHTML = `<div class="oneri uyari">${ikon('kamera')}<div><b>Kameraya erişilemedi</b><p>İzin verilmediyse kamera iznini aç ya da numarayı elle yaz. <button class="hikaye-bag" data-hikaye="rehber-kamera">Nasıl açılır?</button></p></div></div>`;
+      }
+    })();
+  }
+}
+
+// Tartısız porsiyon rehberi.
+export function elRehberiAc(eller = []) {
+  sayfaAc({
+    baslik: 'El ölçüsü',
+    icerik: `
+      <p class="ikincil">Mutfak tartısı gerekmez: elin her zaman yanında ve bedenine göre. Bu besin için: ${eller.map((x) => `<b>${esc(EL[x.el].ad)}</b> ≈ ${sayi(x.g)} g`).join(', ') || '—'}.</p>
+      <div class="el-rehber">${Object.entries(EL).map(([id, e]) => `
+        <div class="el-oge"><svg class="el-cizim" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[id]}</svg>
+          <div><b>${e.ad}</b> <span class="rozet notr">${e.ornek}</span><p class="ikincil kucuk">${e.tarif}</p><p class="kucuk">${e.ne}</p></div></div>`).join('')}</div>
+      <button class="dugme tam" data-kapat>Anladım</button>`,
+  });
+}

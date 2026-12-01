@@ -1,0 +1,146 @@
+// tools/android_hazirla.py: Capacitor 8 şablonunu taklit eden sahte bir projede çalıştırılır (Android SDK gerekmez).
+// Seçilebilir simge: üç activity-alias (varsayılan F6 açık), mipmap seti, renkler, AppIcon eklentisi.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, cp, rm, access } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
+const python = ['python3', 'python'].find((p) => spawnSync(p, ['--version']).status === 0);
+
+const MANIFEST = `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="\${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
+`;
+
+test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap seti, AppIcon eklentisi', { skip: !python && 'python yok' }, async () => {
+  const d = await mkdtemp(join(tmpdir(), 'denge-android-'));
+  try {
+    await cp(join(KOK, 'icons'), join(d, 'icons'), { recursive: true });
+    await cp(join(KOK, 'capacitor.config.json'), join(d, 'capacitor.config.json'));
+    const app = join(d, 'android', 'app');
+    const java = join(app, 'src', 'main', 'java', 'io', 'github', 'denge', 'saglik');
+    await mkdir(java, { recursive: true });
+    await mkdir(join(app, 'src', 'main', 'res', 'values'), { recursive: true });
+    await writeFile(join(app, 'src', 'main', 'AndroidManifest.xml'), MANIFEST);
+    await writeFile(join(app, 'build.gradle'), 'android {\n    defaultConfig {\n        versionCode 1\n        versionName "1.0"\n    }\n}\n');
+    await writeFile(join(d, 'android', 'variables.gradle'), 'ext {\n    minSdkVersion = 24\n    compileSdkVersion = 36\n    targetSdkVersion = 36\n}\n');
+    await writeFile(join(java, 'MainActivity.java'), 'package io.github.denge.saglik;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n');
+
+    const r = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '42'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    assert.equal(r.status, 0, r.stderr || r.stdout);
+    assert.match(r.stdout, /3 seçilebilir simge \(varsayılan f6\)/);
+    const vg = await readFile(join(d, 'android', 'variables.gradle'), 'utf-8');
+    assert.match(vg, /minSdkVersion = 26/, 'Health Connect için minSdk 26');
+    assert.match(vg, /targetSdkVersion = 36/, 'Capacitor 8 hedef SDK korunur');
+
+    const m = await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8');
+    const alias = [...m.matchAll(/<activity-alias[\s\S]*?<\/activity-alias>/g)].map((x) => x[0]);
+    assert.equal(alias.length, 3);
+    const al = (ad) => alias.find((x) => x.includes(`android:name=".${ad}"`));
+    assert.match(al('DengeF6'), /android:enabled="true"/);
+    assert.match(al('DengeMevcut'), /android:enabled="false"/);
+    assert.match(al('DengeT6'), /android:enabled="false"/);
+    for (const a of alias) {
+      assert.match(a, /android:targetActivity="\.MainActivity"/);
+      assert.match(a, /android:label="@string\/app_name"/);
+      assert.match(a, /android\.intent\.category\.LAUNCHER/);
+    }
+    assert.match(al('DengeT6'), /@mipmap\/ic_launcher_t6"/);
+    const ana = m.match(/<activity\s[\s\S]*?<\/activity>/)[0];
+    assert.ok(!ana.includes('LAUNCHER'), 'ana activity artık başlatıcıda görünmez (çift simge olmasın)');
+    assert.equal((m.match(/android\.intent\.category\.LAUNCHER/g) || []).length, 3);
+
+    const res = join(app, 'src', 'main', 'res');
+    for (const id of ['f6', 'mevcut', 't6']) {
+      for (const dpi of ['mdpi', 'xxxhdpi']) for (const f of [`ic_launcher_${id}.png`, `ic_launcher_${id}_round.png`, `ic_launcher_${id}_foreground.png`]) await access(join(res, `mipmap-${dpi}`, f));
+      const x = await readFile(join(res, 'mipmap-anydpi-v26', `ic_launcher_${id}.xml`), 'utf-8');
+      assert.match(x, new RegExp(`@color/ic_launcher_${id}_background[\\s\\S]*@mipmap/ic_launcher_${id}_foreground`));
+    }
+    await access(join(res, 'mipmap-hdpi', 'ic_launcher.png'));
+    const renk = await readFile(join(res, 'values', 'ic_launcher_background.xml'), 'utf-8');
+    assert.match(renk, /name="ic_launcher_background">#141416</, 'varsayılan F6 zemini');
+    assert.match(renk, /ic_launcher_mevcut_background">#101833/);
+    assert.match(renk, /ic_launcher_t6_background">#0E3540/);
+
+    const ma = await readFile(join(java, 'MainActivity.java'), 'utf-8');
+    assert.match(ma, /registerPlugin\(AppIconPlugin\.class\);/);
+    const pl = await readFile(join(java, 'AppIconPlugin.java'), 'utf-8');
+    assert.match(pl, /@CapacitorPlugin\(name = "AppIcon"\)/);
+    assert.match(pl, /"f6", "mevcut", "t6"/);
+    assert.match(pl, /"DengeF6", "DengeMevcut", "DengeT6"/);
+    assert.match(pl, /DONT_KILL_APP/);
+    // A2: rehber yönlendirmeleri
+    const aa = await readFile(join(java, 'AyarAcPlugin.java'), 'utf-8');
+    assert.match(aa, /@CapacitorPlugin\(name = "AyarAc"\)/);
+    for (const y of ['public void ac(', 'public void yuklu(', 'public void uygulamaAc(', 'public void bilgi(']) assert.ok(aa.includes(y), y);
+    assert.match(ma, /registerPlugin\(AyarAcPlugin\.class\);\s*super\.onCreate/);
+    const q = m.match(/<queries>[\s\S]*?<\/queries>/)?.[0] || '';
+    for (const p of ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health']) assert.ok(q.includes(`"${p}"`), 'queries ' + p);
+
+    // İkinci çalıştırma alias'ları çoğaltmaz
+    const r2 = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '43'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<activity-alias/g).length, 3, r2.stderr);
+    assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<queries>/g).length, 1, 'queries çoğalmaz');
+  } finally {
+    await rm(d, { recursive: true, force: true });
+  }
+});
+
+test('simge dosyaları: üç simge × web ikonları, varsayılan F6 kökte, manifest ve ayar uyumlu', async () => {
+  const ayar = JSON.parse(await readFile(join(KOK, 'icons', 'simgeler.json'), 'utf-8'));
+  assert.equal(ayar.varsayilan, 'f6');
+  const ui = await readFile(join(KOK, 'js', 'ui.js'), 'utf-8');
+  for (const s of ayar.simgeler) {
+    for (const f of ['icon.svg', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'android-yuvarlak.png']) await access(join(KOK, 'icons', s.id, f));
+    assert.ok(ui.includes(`id: '${s.id}'`), `ui.js SIMGELER ${s.id}`);
+    const svg = await readFile(join(KOK, 'icons', s.id, 'icon.svg'), 'utf-8');
+    assert.ok(!svg.includes('c2pa') && svg.length < 60000, `${s.id} SVG temiz ve küçük`);
+  }
+  assert.equal(await readFile(join(KOK, 'icons', 'icon.svg'), 'utf-8'), await readFile(join(KOK, 'icons', 'f6', 'icon.svg'), 'utf-8'), 'kök simge = F6');
+  const man = JSON.parse(await readFile(join(KOK, 'manifest.webmanifest'), 'utf-8'));
+  for (const i of man.icons) await access(join(KOK, i.src));
+});
+
+// Koordinatör denetimi (1 Aralık): .gitignore'daki "android/" kalıbı icons/*/android'i de yok sayıyordu; mipmap'ler
+// hiç commit edilmemişti ve CI'da (ikonlar.py çalışmaz) android_hazirla.py düşecekti. Temiz checkout'u taklit et:
+// betiğin okuduğu her dosya git'te izleniyor olmalı.
+test("temiz checkout: her simgenin Android mipmap seti git'te (CI ikonlar.py çalıştırmaz)", { skip: spawnSync('git', ['--version']).status !== 0 && 'git yok' }, async () => {
+  const ayar = JSON.parse(await readFile(join(KOK, 'icons', 'simgeler.json'), 'utf-8'));
+  const r = spawnSync('git', ['ls-files', 'icons'], { cwd: KOK, encoding: 'utf-8' });
+  assert.equal(r.status, 0, r.stderr);
+  const izlenen = new Set(r.stdout.split(/\r?\n/).filter(Boolean));
+  for (const s of ayar.simgeler) for (const dpi of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) for (const f of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+    assert.ok(izlenen.has(`icons/${s.id}/android/mipmap-${dpi}/${f}`), `git'te yok: icons/${s.id}/android/mipmap-${dpi}/${f}`);
+  }
+  // Kök Android projesi (cap add android çıktısı) yine yok sayılıyor
+  assert.equal(spawnSync('git', ['check-ignore', '-q', 'android/app/build.gradle'], { cwd: KOK }).status, 0);
+});
+

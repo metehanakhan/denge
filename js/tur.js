@@ -1,0 +1,194 @@
+// Tanıtım turu (koç işaretleri) ve terimlerin yanındaki (?) açıklamaları.
+import { store } from './store.js';
+import { SOZLUK } from './content.js';
+import { sayfaAc, esc, katmanEkle } from './ui.js';
+import { hikayeAcId } from './hikaye.js';
+
+// ---------- (?) ----------
+export function soru(id) {
+  const t = SOZLUK[id];
+  if (!t) return '';
+  return `<button type="button" class="soru" data-soru="${id}" aria-label="${esc(t.baslik)} nedir?">?</button>`;
+}
+// (?) → 2–3 kartlık mini hikâye; hikâye yüklenemezse (ör. çevrimdışı ilk açılış) eski kısa metin
+export async function soruAc(id) {
+  const t = SOZLUK[id];
+  if (!t) return;
+  const h = await hikayeAcId('sozluk-' + id).catch(() => null);
+  if (!h) sayfaAc({ baslik: t.baslik, icerik: `<p>${esc(t.metin)}</p><button class="dugme tam" data-kapat>Anladım</button>` });
+}
+document.addEventListener('click', (e) => {
+  const q = e.target.closest('[data-soru]');
+  if (q) { e.preventDefault(); soruAc(q.dataset.soru); }
+});
+
+// ---------- Tanıtım turu ----------
+// m: metin ya da durumdan metin üreten işlev.
+const TURLAR = {
+  // Kavramlar ilk açılıştaki "hoş geldin" hikâyesinde; balon yalnızca bir öğeyi göstermek gerektiğinde
+  bugun: [
+    { s: '.gorev-kart', m: 'Burası koçun. Her gün 1–3 küçük görev verir; takıldığın yerde “Nasıl?”a dokun.' },
+    { s: '.menu-ogesi[href="#/ogunler"]', m: 'Yediklerini buradan eklersin. En kolayı yemekten hemen sonra yazmak.' },
+  ],
+  ogunler: [
+    { s: '[data-tur="ozet"]', m: 'Günün toplamı: ne kadar yediğin, protein, karbonhidrat ve yağ. Gün bitince “Günü tamamla”ya dokun.' },
+    { s: '.ogun-kart', m: 'Her öğünün kendi bütçesi var; çubuk o öğünde ne kadar yediğini gösterir. “Ekle” ile ara, porsiyonu seç, bitti.' },
+    { s: '[data-tur="menuler"]', m: 'Ne yiyeceğini bilmiyorsan hazır menülerden birini tek dokunuşla ekle, yemediklerini sonra sil.' },
+  ],
+  vucut: [
+    { s: '.m3-sahne', m: 'Mankeni parmağınla sağa sola çevirebilirsin. Bir etikete ya da halkaya dokun: o bölgenin nasıl ölçüleceğini resimle gösterir.' },
+    { s: '[data-sihirbaz]', m: '“Ölçü günü” sırayla ölçüleri sorar. İki haftada bir yeterli.' },
+  ],
+  ilerleme: [
+    { s: '[data-tur="kilo"]', m: 'Noktalar tartıların, çizgi trend. Günlük oynamalara değil çizginin yönüne bak.' },
+  ],
+};
+
+let aktif = null;
+
+function gorunur(el) {
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+}
+function hedefBul(secici) {
+  return [...document.querySelectorAll(secici)].find(gorunur) || null;
+}
+
+export function turKontrol(ekran, bilgi = {}) {
+  const s = store.get();
+  if (aktif || s.tur?.[ekran] || !TURLAR[ekran]) return;
+  setTimeout(() => {
+    if (aktif || store.get().tur?.[ekran] || document.querySelector('.sayfa-arka')) return;
+    if (!location.hash.startsWith('#/' + ekran)) return;
+    // İlk açılış: önce "Denge'ye hoş geldin" hikâyesi, kapanınca Bugün'ün balonları
+    if (ekran === 'bugun' && !store.get().tur?.hosgeldin) {
+      store.sessiz((s) => { s.tur ??= {}; s.tur.hosgeldin = true; });
+      aktif = { bekliyor: true };
+      hikayeAcId('hosgeldin', { onKapat: () => { aktif = null; setTimeout(() => { if (location.hash.startsWith('#/bugun') && !store.get().tur?.bugun) turBaslat(ekran, bilgi); }, 300); } })
+        .then((h) => { if (!h) { aktif = null; turBaslat(ekran, bilgi); } }).catch(() => { aktif = null; turBaslat(ekran, bilgi); });
+      return;
+    }
+    turBaslat(ekran, bilgi);
+  }, 500);
+}
+
+export function turlariSifirla() {
+  store.sessiz((s) => { s.tur = {}; });
+}
+
+function bitir(gorulduIsaretle = true, tarayicidan = false) {
+  if (!aktif) return;
+  const { ekran, kok, temizle, gecmis } = aktif;
+  if (gorulduIsaretle) store.sessiz((s) => { s.tur ??= {}; s.tur[ekran] = true; });
+  temizle();
+  gecmis(tarayicidan);
+  kok.classList.add('kapaniyor');
+  setTimeout(() => kok.remove(), 220);
+  aktif = null;
+}
+
+// Görünür alan: üst bar ile alt menü arası (sabit menüdeki hedefler için tüm ekran).
+function alan(sabit) {
+  const ub = document.querySelector('.ust-bar');
+  const am = document.querySelector('.alt-menu');
+  const ust = ub && !ub.hidden ? ub.getBoundingClientRect().bottom + 8 : 8;
+  const altMenuVar = am && !am.hidden && getComputedStyle(am).display !== 'none';
+  const alt = (altMenuVar && !sabit ? am.getBoundingClientRect().top : innerHeight) - 8;
+  return { ust, alt };
+}
+
+export function turBaslat(ekran, bilgi = {}) {
+  const adimlar = TURLAR[ekran].filter((a) => hedefBul(a.s));
+  if (!adimlar.length) return;
+  const kok = document.createElement('div');
+  kok.className = 'tur-kok';
+  kok.innerHTML = `<div class="tur-isik"></div>
+    <div class="tur-balon" role="dialog" aria-modal="true" aria-live="polite">
+      <span class="tur-ok" aria-hidden="true"></span>
+      <p class="tur-metin"></p>
+      <div class="tur-alt"><span class="tur-sayac"></span>
+        <button class="metin-dugme soluk-d" data-tur-gec>Geç</button>
+        <button class="dugme kucuk-d" data-tur-ileri>İleri</button></div>
+    </div>`;
+  document.body.appendChild(kok);
+  const isik = kok.querySelector('.tur-isik');
+  const balon = kok.querySelector('.tur-balon');
+  const ok = kok.querySelector('.tur-ok');
+  const PAY = 6, ARA = 14;
+  let i = 0;
+
+  const sabitMi = (el) => !!el?.closest('.alt-menu, .yan-menu');
+  // Hedef ve balon birlikte sığmıyorsa sayfayı kaydır: hedef üstte, balon altında boş tarafta dursun.
+  const sigdir = (el) => {
+    if (sabitMi(el)) return;
+    const { ust, alt } = alan(false);
+    const r = el.getBoundingClientRect();
+    const bh = balon.offsetHeight || 140;
+    const yer = alt - ust;
+    const h = Math.min(r.height, yer - bh - ARA - PAY * 2);
+    // Balon önce hedefin altına (boş tarafa) konur; sığmıyorsa hedef ekranın üstüne kaydırılır.
+    // Sayfa daha fazla kaymıyorsa (en altta) balon üste geçer.
+    const altaSigar = r.top - PAY >= ust && r.top + h + PAY + ARA + bh <= alt;
+    if (!altaSigar) window.scrollTo({ top: window.scrollY + r.top - ust - PAY - 8, behavior: 'instant' });
+  };
+  const konumla = () => {
+    const el = hedefBul(adimlar[i].s);
+    if (!el) return;
+    const sabit = sabitMi(el);
+    const { ust, alt } = alan(sabit);
+    const r = el.getBoundingClientRect();
+    const bw = Math.min(360, innerWidth - 32);
+    balon.style.width = bw + 'px';
+    const bh = balon.offsetHeight || 140;
+    // Uzun hedefte (manken) ışık yalnızca balona yer bırakacak kadar uzanır
+    const h = Math.max(24, Math.min(r.height, alt - ust - bh - ARA - PAY * 2));
+    Object.assign(isik.style, { left: `${r.left - PAY}px`, top: `${r.top - PAY}px`, width: `${r.width + PAY * 2}px`, height: `${h + PAY * 2}px` });
+    const altBos = alt - (r.top + h + PAY);
+    const ustBos = r.top - PAY - ust;
+    const altta = altBos >= bh + ARA || altBos >= ustBos;
+    const top = altta ? Math.min(r.top + h + PAY + ARA, alt - bh) : Math.max(ust, r.top - PAY - ARA - bh);
+    const left = Math.max(16, Math.min(innerWidth - bw - 16, r.left + r.width / 2 - bw / 2));
+    balon.style.top = `${top}px`;
+    balon.style.left = `${left}px`;
+    balon.classList.toggle('ustte', !altta);
+    ok.style.left = `${Math.max(20, Math.min(bw - 20, r.left + r.width / 2 - left))}px`;
+  };
+  const goster = () => {
+    const a = adimlar[i];
+    kok.querySelector('.tur-metin').textContent = typeof a.m === 'function' ? a.m(bilgi) : a.m;
+    kok.querySelector('.tur-sayac').textContent = `${i + 1}/${adimlar.length}`;
+    kok.querySelector('[data-tur-ileri]').textContent = i === adimlar.length - 1 ? 'Anladım' : 'İleri';
+    const el = hedefBul(a.s);
+    if (el) sigdir(el);
+    konumla();
+    requestAnimationFrame(konumla);
+    setTimeout(konumla, 320); // kaydırma ve yazı tipi oturduktan sonra son konum
+  };
+  const ileri = () => { if (i < adimlar.length - 1) { i++; goster(); } else bitir(); };
+  kok.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tur-gec]')) bitir();
+    else if (e.target.closest('[data-tur-ileri]') || !e.target.closest('.tur-balon')) ileri();
+  });
+  const yenile = () => requestAnimationFrame(konumla);
+  const tus = (e) => { if (e.key === 'Escape') bitir(); };
+  window.addEventListener('resize', yenile);
+  window.addEventListener('scroll', yenile, { passive: true });
+  window.addEventListener('keydown', tus);
+  const sayfaDegisti = () => bitir(false, true);
+  window.addEventListener('hashchange', sayfaDegisti);
+  // Android geri tuşu turu kapatır (görüldü sayılır)
+  const gecmis = katmanEkle(() => bitir(true, true));
+  aktif = {
+    ekran, kok, gecmis,
+    temizle: () => {
+      window.removeEventListener('resize', yenile);
+      window.removeEventListener('scroll', yenile);
+      window.removeEventListener('keydown', tus);
+      window.removeEventListener('hashchange', sayfaDegisti);
+    },
+  };
+  requestAnimationFrame(() => kok.classList.add('acik'));
+  goster();
+  kok.querySelector('[data-tur-ileri]').focus({ preventScroll: true });
+}

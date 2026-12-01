@@ -1,0 +1,392 @@
+"""`npx cap add android` sonrası Android projesini Denge için ayarlar (GitHub Actions'ta çalışır).
+
+Kullanım: python3 tools/android_hazirla.py --surum 1.4.0 --kod 42
+Yaptıkları:
+  - versionCode / versionName
+  - release imzası (anahtar bilgileri ortam değişkenlerinden; dosyaya şifre yazılmaz)
+  - minSdk 26 (Health Connect gereği)
+  - izinler: yalnızca kullanılanlar (kamera, bildirim, tam zamanlı alarm; sağlıkta adım, kilo, egzersiz, uyku, nabız,
+    HRV, SpO2, vücut yağı, tansiyon ve geçmiş okuma; kilo, su ve beslenme yazma);
+    eklentilerin getirdiği kullanılmayan sağlık izinleri manifest birleştirmede kaldırılır
+  - ML Kit barkod tarayıcı modülü
+  - bildirim simgesi (tek renkli vektör)
+  - rehber yönlendirmeleri: AyarAc eklentisi (intent, paket yüklü mü, uygulama aç) ve <queries> (Health Connect,
+    Health Sync, Huawei Health)
+  - seçilebilir uygulama simgesi: icons/simgeler.json'daki her simge için mipmap seti ve uyarlanabilir ikon,
+    ana activity yerine üç activity-alias (varsayılan F6 açık, diğerleri kapalı) ve AppIcon eklentisi
+    (PackageManager.setComponentEnabledSetting ile seçileni açar, diğerlerini kapatır; DONT_KILL_APP)
+Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
+"""
+import argparse, json, os, re, shutil, sys
+
+KOK = 'android'
+APP = os.path.join(KOK, 'app')
+MANIFEST = os.path.join(APP, 'src', 'main', 'AndroidManifest.xml')
+RES = os.path.join(APP, 'src', 'main', 'res')
+JAVA = os.path.join(APP, 'src', 'main', 'java')
+SIMGELER = os.path.join('icons', 'simgeler.json')
+DPI = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']
+
+KULLANILAN_IZINLER = [
+    'android.permission.CAMERA',
+    'android.permission.POST_NOTIFICATIONS',
+    'android.permission.SCHEDULE_EXACT_ALARM',
+    'android.permission.RECEIVE_BOOT_COMPLETED',
+    'android.permission.health.READ_STEPS',
+    'android.permission.health.READ_WEIGHT',
+    'android.permission.health.WRITE_WEIGHT',
+    'android.permission.health.WRITE_HYDRATION',
+    # Prompt S: akıllı saat / tartı verisi (eklenti 8.x ile okunur; 7.x'te istenmez, izin ekranında görünmez)
+    'android.permission.health.READ_EXERCISE',
+    'android.permission.health.READ_SLEEP',
+    'android.permission.health.READ_RESTING_HEART_RATE',
+    'android.permission.health.READ_HEART_RATE_VARIABILITY',
+    'android.permission.health.READ_OXYGEN_SATURATION',
+    'android.permission.health.READ_BODY_FAT',
+    'android.permission.health.READ_BLOOD_PRESSURE',
+    'android.permission.health.READ_HEALTH_DATA_HISTORY',
+    'android.permission.health.WRITE_NUTRITION',
+]
+# Sağlık eklentisinin kendi manifestiyle gelen ama Denge'nin kullanmadığı izinler.
+KULLANILMAYAN_SAGLIK = [
+    'WRITE_STEPS', 'READ_DISTANCE', 'WRITE_DISTANCE', 'READ_ACTIVE_CALORIES_BURNED', 'WRITE_ACTIVE_CALORIES_BURNED',
+    'READ_TOTAL_CALORIES_BURNED', 'WRITE_TOTAL_CALORIES_BURNED', 'READ_BASAL_METABOLIC_RATE', 'WRITE_BASAL_METABOLIC_RATE',
+    'READ_HEART_RATE', 'WRITE_HEART_RATE', 'WRITE_SLEEP', 'READ_RESPIRATORY_RATE', 'WRITE_RESPIRATORY_RATE',
+    'WRITE_OXYGEN_SATURATION', 'WRITE_RESTING_HEART_RATE',
+    'WRITE_HEART_RATE_VARIABILITY', 'READ_HYDRATION', 'READ_NUTRITION',
+    'WRITE_BLOOD_PRESSURE', 'READ_BLOOD_GLUCOSE', 'WRITE_BLOOD_GLUCOSE', 'READ_BODY_TEMPERATURE',
+    'WRITE_BODY_TEMPERATURE', 'READ_BASAL_BODY_TEMPERATURE', 'WRITE_BASAL_BODY_TEMPERATURE', 'READ_HEIGHT', 'WRITE_HEIGHT',
+    'READ_FLOORS_CLIMBED', 'WRITE_FLOORS_CLIMBED', 'WRITE_BODY_FAT', 'READ_VO2_MAX', 'WRITE_VO2_MAX',
+    'WRITE_EXERCISE', 'READ_ELEVATION_GAINED', 'WRITE_ELEVATION_GAINED', 'READ_MINDFULNESS', 'WRITE_MINDFULNESS',
+    'READ_HEALTH_DATA_IN_BACKGROUND', 'READ_SPEED', 'WRITE_SPEED', 'READ_POWER', 'WRITE_POWER',
+    'READ_LEAN_BODY_MASS', 'WRITE_LEAN_BODY_MASS', 'READ_BONE_MASS', 'WRITE_BONE_MASS',
+]
+
+BILDIRIM_SIMGESI = '''<?xml version="1.0" encoding="utf-8"?>
+<!-- Denge bildirim simgesi: mezura halkası ve sekmesi (tek renk, sistem boyar). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3.5a8.5,8.5 0,1 0,0.01 0zM12,6.8a5.2,5.2 0,1 1,-0.01 0z" android:fillType="evenOdd"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M18.6,10.6l3.4,1.8 -1.6,3 -3.4,-1.8z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.5,11.3h3v1.4h-3z"/>
+</vector>
+'''
+
+
+def oku(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def yaz(p, s):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(s)
+
+
+def sart(kosul, mesaj):
+    if not kosul:
+        print('HATA: ' + mesaj, file=sys.stderr)
+        sys.exit(1)
+
+
+def surum(surum, kod):
+    p = os.path.join(APP, 'build.gradle')
+    s = oku(p)
+    s, n1 = re.subn(r'versionCode \d+', f'versionCode {kod}', s)
+    s, n2 = re.subn(r'versionName "[^"]*"', f'versionName "{surum}"', s)
+    sart(n1 == 1 and n2 == 1, 'build.gradle içinde versionCode/versionName bulunamadı')
+    s += '''
+// Denge release imzası: değerler GitHub secret'larından ortam değişkeni olarak gelir.
+android {
+    signingConfigs {
+        denge {
+            storeFile file(System.getenv("DENGE_KEYSTORE"))
+            storePassword System.getenv("ANDROID_KEYSTORE_PASS")
+            keyAlias System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword System.getenv("ANDROID_KEY_PASS")
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.denge
+        }
+    }
+}
+'''
+    yaz(p, s)
+
+
+def min_sdk():
+    p = os.path.join(KOK, 'variables.gradle')
+    s = oku(p)
+    s, n = re.subn(r'minSdkVersion = \d+', 'minSdkVersion = 26', s)
+    sart(n == 1, 'variables.gradle içinde minSdkVersion bulunamadı')
+    yaz(p, s)
+
+
+def manifest():
+    s = oku(MANIFEST)
+    if 'xmlns:tools=' not in s:
+        s, n = re.subn(r'<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', s, count=1)
+        sart(n == 1, 'manifest kök öğesi bulunamadı')
+    izinler = ''.join(f'    <uses-permission android:name="{i}" />\n' for i in KULLANILAN_IZINLER if i not in s)
+    izinler += ''.join(f'    <uses-permission android:name="android.permission.health.{i}" tools:node="remove" />\n' for i in KULLANILMAYAN_SAGLIK)
+    s, n = re.subn(r'(\s*<application)', '\n' + izinler.rstrip('\n') + r'\1', s, count=1)
+    sart(n == 1, '<application> bulunamadı')
+    meta = '        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />\n    </application>'
+    s, n = re.subn(r'\s*</application>', '\n' + meta, s, count=1)
+    sart(n == 1, '</application> bulunamadı')
+    # Android 11+ paket görünürlüğü: rehberlerin "yüklü mü / aç" denetlediği uygulamalar (A2, AyarAcPlugin)
+    if '<queries>' not in s:
+        sorgu = '    <queries>\n' + ''.join(f'        <package android:name="{x}" />\n' for x in SORGU_PAKETLERI) + '    </queries>\n</manifest>'
+        s, n = re.subn(r'\s*</manifest>\s*$', '\n' + sorgu + '\n', s, count=1)
+        sart(n == 1, '</manifest> bulunamadı')
+    yaz(MANIFEST, s)
+    for i in KULLANILAN_IZINLER:
+        sart(i in s, i + ' eklenemedi')
+
+
+def kaynaklar():
+    yaz(os.path.join(RES, 'drawable', 'ic_stat_denge.xml'), BILDIRIM_SIMGESI)
+
+
+def simge_ayar():
+    with open(SIMGELER, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def adaptif(on_plan, arka):
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            f'    <background android:drawable="@color/{arka}" />\n    <foreground android:drawable="@mipmap/{on_plan}" />\n</adaptive-icon>\n')
+
+
+def simgeler():
+    """Her simge için mipmap'leri (ic_launcher_<id>, _round, _foreground) ve uyarlanabilir ikon XML'lerini kurar.
+    Varsayılan simge ayrıca standart ic_launcher adlarına kopyalanır (uygulama ve bildirim ayarlarında görünen simge)."""
+    ayar = simge_ayar()
+    renkler = []
+    for sm in ayar['simgeler']:
+        i = sm['id']
+        kaynak = os.path.join('icons', i, 'android')
+        for d in DPI:
+            for ad, hedef in [('ic_launcher.png', f'ic_launcher_{i}.png'), ('ic_launcher_round.png', f'ic_launcher_{i}_round.png'),
+                              ('ic_launcher_foreground.png', f'ic_launcher_{i}_foreground.png')]:
+                k = os.path.join(kaynak, f'mipmap-{d}', ad)
+                sart(os.path.exists(k), f'{k} yok; önce python tools/ikonlar.py')
+                os.makedirs(os.path.join(RES, f'mipmap-{d}'), exist_ok=True)
+                shutil.copyfile(k, os.path.join(RES, f'mipmap-{d}', hedef))
+                if i == ayar['varsayilan']:
+                    shutil.copyfile(k, os.path.join(RES, f'mipmap-{d}', ad))
+        yaz(os.path.join(RES, 'mipmap-anydpi-v26', f'ic_launcher_{i}.xml'), adaptif(f'ic_launcher_{i}_foreground', f'ic_launcher_{i}_background'))
+        yaz(os.path.join(RES, 'mipmap-anydpi-v26', f'ic_launcher_{i}_round.xml'), adaptif(f'ic_launcher_{i}_foreground', f'ic_launcher_{i}_background'))
+        renkler.append(f'    <color name="ic_launcher_{i}_background">{sm["arka"]}</color>')
+    varsayilan = next(x for x in ayar['simgeler'] if x['id'] == ayar['varsayilan'])
+    renkler.insert(0, f'    <color name="ic_launcher_background">{varsayilan["arka"]}</color>')
+    yaz(os.path.join(RES, 'values', 'ic_launcher_background.xml'),
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + '\n'.join(renkler) + '\n</resources>\n')
+
+
+def simge_manifest():
+    """Başlatıcı filtresini ana activity'den alıp her simge için bir activity-alias ekler (aynı ad, kendi ikonu)."""
+    ayar = simge_ayar()
+    s = oku(MANIFEST)
+    if 'activity-alias' in s:
+        return
+    m = re.search(r'<activity\b(?:(?!</activity>).)*?android:name="([^"]+)"(?:(?!</activity>).)*?android\.intent\.category\.LAUNCHER(?:(?!</activity>).)*?</activity>', s, re.S)
+    sart(m, 'LAUNCHER filtresi olan ana activity bulunamadı')
+    blok, hedef = m.group(0), m.group(1)
+    filtre = re.search(r'\s*<intent-filter>(?:(?!</intent-filter>).)*?android\.intent\.category\.LAUNCHER(?:(?!</intent-filter>).)*?</intent-filter>', blok, re.S)
+    sart(filtre, 'ana activity içinde LAUNCHER intent-filter bulunamadı')
+    yeni_blok = blok.replace(filtre.group(0), '')
+    alias = ''.join(f'''
+        <activity-alias
+            android:name=".{x['alias']}"
+            android:targetActivity="{hedef}"
+            android:enabled="{'true' if x['id'] == ayar['varsayilan'] else 'false'}"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher_{x['id']}"
+            android:roundIcon="@mipmap/ic_launcher_{x['id']}_round">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>''' for x in ayar['simgeler'])
+    s = s.replace(blok, yeni_blok + alias)
+    yaz(MANIFEST, s)
+    sart(s.count('<activity-alias') == len(ayar['simgeler']), 'activity-alias sayısı yanlış')
+    sart(s.count('android.intent.category.LAUNCHER') == len(ayar['simgeler']), 'LAUNCHER filtresi yalnızca alias\'larda olmalı')
+
+
+APPICON_JAVA = '''package {paket};
+
+import android.content.ComponentName;
+import android.content.pm.PackageManager;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/** Denge: seçilebilir uygulama simgesi. Her simge bir activity-alias; seçilen açılır, diğerleri kapanır. */
+@CapacitorPlugin(name = "AppIcon")
+public class AppIconPlugin extends Plugin {{
+    private static final String[] IDLER = {{ {idler} }};
+    private static final String[] ALIASLAR = {{ {aliaslar} }};
+    private static final String VARSAYILAN = "{varsayilan}";
+
+    private ComponentName bilesen(String alias) {{
+        return new ComponentName(getContext().getPackageName(), getContext().getPackageName() + "." + alias);
+    }}
+
+    @PluginMethod
+    public void get(PluginCall call) {{
+        PackageManager pm = getContext().getPackageManager();
+        String secili = VARSAYILAN;
+        for (int i = 0; i < IDLER.length; i++) {{
+            int d = pm.getComponentEnabledSetting(bilesen(ALIASLAR[i]));
+            if (d == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {{ secili = IDLER[i]; break; }}
+        }}
+        JSObject r = new JSObject();
+        r.put("ad", secili);
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void set(PluginCall call) {{
+        String ad = call.getString("ad", VARSAYILAN);
+        int hedef = -1;
+        for (int i = 0; i < IDLER.length; i++) if (IDLER[i].equals(ad)) hedef = i;
+        if (hedef < 0) {{ call.reject("Bilinmeyen simge: " + ad); return; }}
+        PackageManager pm = getContext().getPackageManager();
+        // Önce yenisini aç, sonra diğerlerini kapat (başlatıcıda simgesiz an olmasın)
+        pm.setComponentEnabledSetting(bilesen(ALIASLAR[hedef]), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+        for (int i = 0; i < IDLER.length; i++) {{
+            if (i == hedef) continue;
+            pm.setComponentEnabledSetting(bilesen(ALIASLAR[i]), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+        }}
+        JSObject r = new JSObject();
+        r.put("ad", ad);
+        call.resolve(r);
+    }}
+}}
+'''
+
+# Rehberlerin yönlendirdiği uygulamalar (js/yonlendir.js PAKET ile aynı)
+SORGU_PAKETLERI = ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health']
+
+AYARAC_JAVA = '''package {paket};
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.Iterator;
+
+/** Denge: rehberlerin ayar ve uygulama yönlendirmeleri (js/yonlendir.js). Intent başlatır, paket yüklü mü bakar, uygulamayı açar. */
+@CapacitorPlugin(name = "AyarAc")
+public class AyarAcPlugin extends Plugin {{
+    @PluginMethod
+    public void ac(PluginCall call) {{
+        String eylem = call.getString("eylem");
+        if (eylem == null) {{ call.reject("eylem yok"); return; }}
+        Intent i = new Intent(eylem);
+        String veri = call.getString("veri");
+        if (veri != null) i.setData(Uri.parse(veri));
+        JSObject ek = call.getObject("ek");
+        if (ek != null) {{
+            Iterator<String> k = ek.keys();
+            while (k.hasNext()) {{ String ad = k.next(); i.putExtra(ad, ek.optString(ad)); }}
+        }}
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {{ getContext().startActivity(i); call.resolve(); }}
+        catch (ActivityNotFoundException e) {{ call.reject("açılamadı"); }}
+    }}
+
+    @PluginMethod
+    public void yuklu(PluginCall call) {{
+        JSObject r = new JSObject();
+        try {{ getContext().getPackageManager().getPackageInfo(call.getString("paket", ""), 0); r.put("yuklu", true); }}
+        catch (PackageManager.NameNotFoundException e) {{ r.put("yuklu", false); }}
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void uygulamaAc(PluginCall call) {{
+        Intent i = getContext().getPackageManager().getLaunchIntentForPackage(call.getString("paket", ""));
+        if (i == null) {{ call.reject("yüklü değil"); return; }}
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }}
+
+    @PluginMethod
+    public void bilgi(PluginCall call) {{
+        JSObject r = new JSObject();
+        r.put("sdk", Build.VERSION.SDK_INT);
+        r.put("paket", getContext().getPackageName());
+        call.resolve(r);
+    }}
+}}
+'''
+
+MAIN_ACTIVITY = '''package {paket};
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {{
+    @Override
+    public void onCreate(Bundle savedInstanceState) {{
+        // Denge'nin yerel eklentileri (Capacitor'a super.onCreate'ten önce kaydedilir)
+        registerPlugin(AppIconPlugin.class);
+        registerPlugin(AyarAcPlugin.class);
+        super.onCreate(savedInstanceState);
+    }}
+}}
+'''
+
+
+def simge_eklentisi():
+    with open('capacitor.config.json', encoding='utf-8') as f:
+        paket = json.load(f)['appId']
+    klasor = os.path.join(JAVA, *paket.split('.'))
+    ana = os.path.join(klasor, 'MainActivity.java')
+    sart(os.path.exists(ana), f'{ana} bulunamadı')
+    sart('extends BridgeActivity' in oku(ana), 'MainActivity beklenen biçimde değil')
+    ayar = simge_ayar()
+    yaz(os.path.join(klasor, 'AppIconPlugin.java'), APPICON_JAVA.format(
+        paket=paket, varsayilan=ayar['varsayilan'],
+        idler=', '.join(f'"{x["id"]}"' for x in ayar['simgeler']),
+        aliaslar=', '.join(f'"{x["alias"]}"' for x in ayar['simgeler'])))
+    yaz(os.path.join(klasor, 'AyarAcPlugin.java'), AYARAC_JAVA.format(paket=paket))
+    yaz(ana, MAIN_ACTIVITY.format(paket=paket))
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('--surum', required=True)
+    a.add_argument('--kod', required=True, type=int)
+    g = a.parse_args()
+    sart(os.path.isdir(APP), 'android/ klasörü yok; önce npx cap add android')
+    surum(g.surum, g.kod)
+    min_sdk()
+    manifest()
+    kaynaklar()
+    simgeler()
+    simge_manifest()
+    simge_eklentisi()
+    print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
+          f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]})')
+
+
+if __name__ == '__main__':
+    main()

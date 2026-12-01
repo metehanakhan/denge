@@ -1,0 +1,33 @@
+# Üçüncü taraf varlıklar ve lisanslar
+
+## Archivo — arayüz yazı tipi (SIL Open Font License 1.1)
+
+Uygulamanın bütün yazıları Archivo değişken yazı tipiyle (genişlik 62–125, kalınlık 100–900) gösterilir.
+
+- **Lisans:** SIL Open Font License, Version 1.1. Metin: `fonts/ARCHIVO-OFL.txt`. Yazı tipi uygulamayla birlikte dağıtılabilir; tek başına satılamaz, adı değiştirilmeden türev yayımlanamaz.
+- **Telif:** Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo), Omnibus-Type.
+- **Dosyalar:** `fonts/archivo-latin.woff2` ve `fonts/archivo-latin-ext.woff2` (Latin ve Latin genişletilmiş alt kümeleri, değiştirilmeden).
+
+## MakeHuman — 3B manken gövdesi ve şekil hedefleri (CC0 1.0)
+
+Vücut ekranındaki 3B manken görselleri (`img/manken/`) MakeHuman topluluğunun varlıklarından üretildi.
+
+- **Lisans:** CC0 1.0 Evrensel (kamu malı). MakeHuman deposunun kökündeki `LICENSE.md`, bölüm *C. The license for the bundled assets*: varlıklar Eylül 2020'den beri açıkça CC0 olarak yayımlanmıştır; ticari kullanım dahil serbesttir, atıf zorunlu değildir. Biz yine de kaynağı belirtiyoruz.
+- **Depo:** https://github.com/makehumancommunity/makehuman (dal `master`)
+- **Telif geçmişi (dosya başlıklarından):** Manuel Bastioni (2014), 2016'da ekibe devredildi; Data Collection AB, Joel Palmius, Jonas Hauquier (2020) — CC0 ile kamu malına bırakıldı.
+
+Kullanılan dosyalar (`makehuman/data/` altında):
+
+| Dosya | Ne için |
+|---|---|
+| `3dobjs/base.obj` | Temel gövde (yalnızca `body` grubu; `helper-*` ve `joint-*` atıldı, eklem noktaları ölçü işaretleri için okundu) |
+| `targets/macrodetails/{caucasian,african,asian}-{male,female}-young.target` | Cinsiyet ve yaş (genç); üç etnik hedef eşit karıştırıldı |
+| `targets/macrodetails/universal-{male,female}-young-averagemuscle-{min,max}weight.target` | Kilo makrosu |
+| `targets/measure/measure-{neck,bust,waist,hips,upperarm,thigh,calf,wrist}-circ-{incr,decr}.target` | Bölge çevrelerini başvuru değerlerine oturtma |
+| `targets/stomach/stomach-pregnant-incr.target` | Merkezî yağlanmada karın çıkıntısı (sınırlı ağırlıkla) |
+
+Üretim hattı: `tools/manken/` (yalnızca derleme aracı; uygulamaya çalışma anında hiçbir 3B kütüphane girmez). Kaynak dosyalar `tools/manken/indir.py` ile `tools/manken/kaynak/` altına indirilir ve depoya eklenmez.
+
+Render aracı: Blender 4.2 LTS (GPL; yalnızca derlemede kullanılan program, çıktılarına lisans yüklemez).
+
+Mezura şeridi dokusu, kıyafet maskesi ve ışık düzeni bu projede üretildi.

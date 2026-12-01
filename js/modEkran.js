@@ -1,0 +1,110 @@
+// Mod kartları (Bugün) ve Daha > Modlar ekranı.
+import { store, anahtar, ramazanMi, gunFarki } from './store.js';
+import { plan } from './calc.js';
+import { MOD, MODLAR, modDurumu, bakimaGec, kayibaDon, molaBaslat, bakimOnerisi, geriKazanim, molaOnerisi, ertele, ramazanAyar } from './mod.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla } from './ui.js';
+
+export function modKarti(a = anahtar()) {
+  if (a !== anahtar()) return '';
+  const s = store.get();
+  const p = s.profil;
+  const md = modDurumu(p, a);
+  const pl = plan(p);
+  const kart = (sinif, ikonAd, baslik, govde, dugmeler = '') => `<section class="kart genis mod-kart ${sinif}">
+    <div class="kart-bas">${ikon(ikonAd)}<h2>${baslik}</h2></div>${govde}${dugmeler ? `<div class="satir sar" style="gap:var(--b-2);margin-top:var(--b-3)">${dugmeler}</div>` : ''}</section>`;
+  const gk = geriKazanim(s);
+  if (gk) return kart('uyari', 'terazi', `Trend ${ondalik(gk.fark)} kg yukarıda`,
+    `<p>Bakıma başladığın ${ondalik(p.bakimKilo)} kg'dan bu yana trend ${ondalik(gk.fark)} kg arttı. Erken fark etmek en kolayı: birkaç hafta yeniden hafif bir açıkla dönebilirsin.</p>`,
+    `<button class="dugme esnek" data-mod-eylem="kayip">Kilo vermeye dön</button><button class="dugme hayalet esnek" data-mod-eylem="bakimKal">Bakımda kal</button>`);
+  if (bakimOnerisi(s)) return kart('basari', 'kupa', 'Hedefine ulaştın!',
+    `<p>Trendin ${ondalik(p.hedefKilo)} kg hedefinin altında. Şimdi en önemli dönem başlıyor: kiloyu korumak. Bakım modunda kalori ${MOD.bakimHafta} haftada kademeli olarak harcamana (~${sayi(pl.tdee)} kcal) çıkar; tartı haftada bir, ölçü ayda bir.</p>`,
+    `<button class="dugme esnek" data-mod-eylem="bakim">Bakım moduna geç</button><button class="dugme hayalet esnek" data-mod-eylem="devam">Biraz daha vereceğim</button>`);
+  if (md.mod === 'bakim' && !md.gecisBitti) return kart('', 'terazi', `Bakıma geçiş, ${md.gecisHaftasi}/${md.hafta}. hafta`,
+    `<p>Günlük hedefin bu hafta ${sayi(pl.hedef)} kcal; geçiş bitince harcaman olan ~${sayi(pl.tdee)} kcal'e oturacak. Kademeli artış kilonun ani geri gelmesini önler. İlk hafta tartı 0,5–1 kg artabilir: bu su ve glikojen, yağ değil.</p>`);
+  if (md.mod === 'mola') return kart('', 'yaprak', `Diyet molası, ${md.kalanGun} gün kaldı`,
+    `<p>Bu günlerde harcaman kadar ye: ${sayi(pl.hedef)} kcal. Tartı biraz artabilir (su ve glikojen), mola bitince birkaç günde geri iner. Proteini ve hareketi bırakma.</p>`,
+    `<button class="dugme hayalet esnek" data-mod-eylem="molaBitir">Molayı bitir</button>`);
+  if (md.molaBitti && p.modBitis && gunFarki(p.modBitis, a) <= 3) return kart('', 'yildiz', 'Mola bitti, yeniden kilo veriyorsun',
+    `<p>Günlük hedefin yeniden ${sayi(pl.hedef)} kcal. Dinlenmiş bir zihinle devam etmek uzun vadede daha çok kilo verdirir.</p>`);
+  const mo = molaOnerisi(s, a);
+  if (mo) return kart('', 'yaprak', mo.neden === 'aclik' ? 'Son günlerde çok acıktın' : `${mo.hafta} haftadır kilo veriyorsun`,
+    `<p>İstersen 1–2 hafta diyet molası ver: harcaman kadar ye${plan().tdee ? ` (~${sayi(plan().tdee)} kcal)` : ''}, sonra kilo vermeye kendiliğinden dön. Tamamen isteğe bağlı. <button class="hikaye-bag" data-hikaye="neden-mola">Neden?</button></p>`,
+    `<button class="dugme esnek" data-mod-eylem="mola1">1 hafta mola</button><button class="dugme ikincil-d esnek" data-mod-eylem="mola2">2 hafta</button><button class="dugme hayalet esnek" data-mod-eylem="molaErtele">Şimdi değil</button>`);
+  if (ramazanMi(a)) {
+    const r = ramazanAyar(p);
+    return kart('', 'saat', 'Ramazan modu',
+      `<p class="ikincil">Öğünler Sahur, İftar ve Ara öğün. Su iftar (${r.iftar}) ile sahur (${r.sahur}) arasına yayılır; oruç saatlerinde su hatırlatması yok. Tartı iftardan önce. Sahuru proteinli ve lifli yap: yumurta, peynir, yoğurt, tam buğday ekmeği.</p>`);
+  }
+  return '';
+}
+
+export function modTiklama(e) {
+  const b = e.target.closest('[data-mod-eylem]');
+  if (!b) return false;
+  const a = anahtar();
+  const x = b.dataset.modEylem;
+  if (x === 'bakim') { bakimaGec(a); titret([20, 40, 20]); bildir('Bakım modu açık. Tebrikler!'); }
+  else if (x === 'kayip') { kayibaDon(a); bildir('Kilo verme moduna döndün'); }
+  else if (x === 'bakimKal') ertele('geriErtele', a, 14);
+  else if (x === 'devam') store.guncelle((s) => { s.profil.bakimErtele = true; });
+  else if (x === 'mola1' || x === 'mola2') { const bit = molaBaslat(a, x === 'mola2' ? 2 : 1); bildir(`Diyet molası ${tarihYaz(bit, true)} tarihine kadar`); }
+  else if (x === 'molaBitir') kayibaDon(a);
+  else if (x === 'molaErtele') ertele('molaErtele', a, 14);
+  return true;
+}
+
+// ---------- Daha > Modlar ----------
+export function modlarAc() {
+  const { sayfa } = sayfaAc({ baslik: 'Modlar', sinif: 'tam-boy', icerik: '<div class="yigin" data-m></div>' });
+  const kok = sayfa.querySelector('[data-m]');
+  const ciz = () => {
+    const p = store.get().profil;
+    const md = modDurumu(p);
+    const r = ramazanAyar(p);
+    const pl = plan(p);
+    kok.innerHTML = `
+      <p class="bolum-baslik">Hedef modu</p>
+      <div class="liste">${MODLAR.map((m) => `<button class="liste-ogesi" data-mod-sec="${m.id}" aria-pressed="${md.mod === m.id}">
+        <span class="radyo ${md.mod === m.id ? 'secili' : ''}"></span><span class="esnek"><b>${m.ad}</b><span>${m.metin}</span></span></button>`).join('')}</div>
+      <p class="ikincil kucuk">Şu an günlük hedefin ${sayi(pl.hedef)} kcal (harcaman ~${sayi(pl.tdee)} kcal). Mod değiştirmek geçmiş kayıtlarını değiştirmez.</p>
+      <div class="kart duz yigin" style="gap:var(--b-3)">
+        <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
+          <label class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''}><span></span></label></div>
+        <p class="ikincil kucuk">Öğünler Sahur / İftar / Ara olur, su iftar–sahur arasına bölünür, bildirimler kayar, aralıklı oruç zamanlayıcısı gizlenir, tartı iftardan önce önerilir. Tarihleri Diyanet takvimine göre kontrol et.</p>
+        <div class="form-izgara">
+          <div class="alan"><label>Başlangıç</label><input class="girdi" type="date" data-rz="bas" value="${r.bas}"></div>
+          <div class="alan"><label>Bitiş</label><input class="girdi" type="date" data-rz="bit" value="${r.bit}"></div>
+          <div class="alan"><label>Sahur (imsak)</label><input class="girdi" type="time" data-rz="sahur" value="${r.sahur}"></div>
+          <div class="alan"><label>İftar</label><input class="girdi" type="time" data-rz="iftar" value="${r.iftar}"></div>
+        </div>
+        ${ramazanMi() ? '<span class="rozet">Bugün Ramazan modu etkin</span>' : ''}
+      </div>`;
+  };
+  kok.addEventListener('click', async (e) => {
+    const m = e.target.closest('[data-mod-sec]');
+    if (!m) return;
+    const a = anahtar();
+    const md = modDurumu(store.get().profil);
+    if (m.dataset.modSec === md.mod) return;
+    if (m.dataset.modSec === 'bakim') bakimaGec(a);
+    else if (m.dataset.modSec === 'mola') {
+      const iki = await onayla('Bir ya da iki hafta harcaman kadar yersin, sonra kilo vermeye kendiliğinden dönersin.', { baslik: 'Mola kaç hafta sürsün?', evet: '2 hafta', hayir: '1 hafta' });
+      molaBaslat(a, iki ? 2 : 1);
+    } else kayibaDon(a);
+    bildir(`${MODLAR.find((x) => x.id === m.dataset.modSec).ad} modu`);
+    ciz();
+  });
+  kok.addEventListener('change', (e) => {
+    const rz = e.target.closest('[data-rz], [data-rz-acik]');
+    if (!rz) return;
+    store.guncelle((s) => {
+      const r = { ...ramazanAyar(s.profil) };
+      if (rz.matches('[data-rz-acik]')) r.acik = rz.checked;
+      else if (rz.value) r[rz.dataset.rz] = rz.value;
+      if (r.bit < r.bas) r.bit = r.bas;
+      s.profil.ramazan = r;
+    });
+    ciz();
+  });
+  ciz();
+}

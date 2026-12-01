@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.denge.saglik",
+  "appName": "Denge",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#101833"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_denge",
+      "iconColor": "#FF7A59"
+    }
+  }
+}

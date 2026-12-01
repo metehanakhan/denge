@@ -1,0 +1,239 @@
+// Koçluk katmanı (KOORDINASYON §13): "neden yedim?" ve açlık ölçeği, haftalık içgörü, eğer–o zaman planları,
+// gerçekçi beklenti (hedef tarihi aralığı) ve plato yardımcısı. Saf hesaplar burada; ekranlar görünümlerde.
+import { store, anahtar, gunEkle, gunFarki, gunOku, gun, uid, tarihten } from './store.js';
+import { trend, uyarlanabilirTdee, plan } from './calc.js';
+
+export const NEDENLER = [
+  { id: 'aclik', ad: 'Açlık', oneri: 'Gerçekten acıkıyorsan öğünlerine protein ve lif ekle; ara öğünü önceden planla.' },
+  { id: 'stres', ad: 'Stres', oneri: 'Stresli anlar için bir eğer–o zaman planı yaz: "Eğer gerilirsem 5 dakika yürür, sonra karar veririm."' },
+  { id: 'sikilma', ad: 'Sıkılma', oneri: 'Sıkıldığında 10 dakikalık yürüyüş, bir bardak çay ya da birini aramak çoğu zaman isteği geçirir.' },
+  { id: 'sosyal', ad: 'Sosyal', oneri: 'Davet ve ofis ikramları için önceden plan yap: "Eğer pasta gelirse yarım dilim alırım."' },
+  { id: 'aliskanlik', ad: 'Alışkanlık', oneri: 'Alışkanlık atıştırmalıkları için ortamı değiştir: kuruyemişi göz önünden kaldır, yerine meyve koy.' },
+];
+export const nedenAd = (id) => NEDENLER.find((n) => n.id === id)?.ad || id;
+export const ICGORU_GUN = 7;
+
+const DILIMLER = [
+  { id: 'sabah', ad: 'öğleden önce', bas: 0, bit: 12 },
+  { id: 'oglen', ad: 'öğleden sonra', bas: 12, bit: 17 },
+  { id: 'aksam', ad: '17:00–21:00 arası', bas: 17, bit: 21 },
+  { id: 'gece', ad: '21:00 sonrası', bas: 21, bit: 24 },
+];
+
+// ---------- Neden yedim? ----------
+// Bugün eklenen, henüz etiketlenmemiş en son ara öğün kalemi
+export function nedenBekleyen(tarih = anahtar()) {
+  if (tarih !== anahtar()) return null;
+  const l = gunOku(tarih)?.ogun?.ara || [];
+  for (let i = l.length - 1; i >= 0; i--) {
+    const k = l[i];
+    if (k.neden || k.nedenGec) continue;
+    return k;
+  }
+  return null;
+}
+export function nedenKaydet(tarih, ogun, id, deger) {
+  store.guncelle(() => {
+    const k = gun(tarih).ogun[ogun].find((x) => x.id === id);
+    if (!k) return;
+    Object.assign(k, deger);
+    if (k.saat == null && tarih === anahtar()) k.saat = new Date().getHours();
+  });
+}
+
+// Uygulamanın kaç gündür kullanıldığı (ilk öğün ya da tartı kaydından)
+export function veriGunu(a = anahtar(), s = store.get()) {
+  const ilk = [Object.keys(s.gunler || {}).filter((x) => Object.values(s.gunler[x]?.ogun || {}).some((l) => l.length)).sort()[0], s.tarti[0]?.t].filter(Boolean).sort()[0];
+  return ilk ? gunFarki(ilk, a) + 1 : 0;
+}
+
+// Haftalık içgörü: en az 7 günlük veriyle görünür, öncesinde null.
+export function haftalikIcgoru(a = anahtar()) {
+  if (veriGunu(a) < ICGORU_GUN) return null;
+  const kalemler = [];
+  for (let i = 0; i < 7; i++) {
+    const t = gunEkle(a, -i);
+    for (const k of gunOku(t)?.ogun?.ara || []) kalemler.push(k);
+  }
+  const kcal = kalemler.reduce((x, k) => x + (k.k || 0), 0);
+  const etiketli = kalemler.filter((k) => k.neden);
+  const say = {};
+  for (const k of etiketli) say[k.neden] = (say[k.neden] || 0) + 1;
+  const enSik = Object.entries(say).sort((x, y) => y[1] - x[1])[0];
+  const dilimK = {};
+  for (const k of kalemler.filter((x) => x.saat != null)) {
+    const d = DILIMLER.find((x) => k.saat >= x.bas && k.saat < x.bit);
+    dilimK[d.id] = (dilimK[d.id] || 0) + (k.k || 0);
+  }
+  const enDilim = Object.entries(dilimK).sort((x, y) => y[1] - x[1])[0];
+  const aclikYuksek = kalemler.filter((k) => k.aclik >= 8).length;
+  const cumleler = [];
+  if (!kalemler.length) cumleler.push('Bu hafta ara öğün yazmadın. Ara öğün yemiyorsan sorun yok; yediysen yazmayı unutma.');
+  else {
+    let c = `Son 7 günde ara öğünlerden ${kcal.toLocaleString('tr-TR')} kcal aldın (${kalemler.length} kayıt)`;
+    if (enSik && etiketli.length >= 3) c += `; en sık neden “${nedenAd(enSik[0]).toLocaleLowerCase('tr')}” (${enSik[1]} kez)`;
+    if (enDilim && enDilim[1] >= kcal * 0.4) c += `; çoğu ${DILIMLER.find((d) => d.id === enDilim[0]).ad} (${Math.round(enDilim[1]).toLocaleString('tr-TR')} kcal)`;
+    cumleler.push(c + '.');
+    if (enSik && etiketli.length >= 3) cumleler.push(NEDENLER.find((n) => n.id === enSik[0]).oneri);
+    else if (kalemler.length >= 3) cumleler.push('Ara öğün eklerken “neden yedin?” sorusuna dokunursan bir sonraki hafta sana neyin tetiklediğini söyleyebilirim.');
+  }
+  if (aclikYuksek >= 2) cumleler.push(`${aclikYuksek} kez açlığın 8 ve üstündeydi. Çok acıkmadan bir ara öğün planla; aşırı açlık porsiyonu büyütür.`);
+  return { kcal, adet: kalemler.length, etiketli: etiketli.length, enSik: enSik ? { id: enSik[0], adet: enSik[1] } : null, enDilim: enDilim ? { id: enDilim[0], kcal: enDilim[1] } : null, aclikYuksek, cumleler };
+}
+
+// Son 3 günde açlık 8+ girildiyse öneri
+export function aclikUyarisi(a = anahtar()) {
+  for (let i = 0; i < 3; i++) {
+    const g = gunOku(gunEkle(a, -i));
+    for (const l of Object.values(g?.ogun || {})) if (l.some((k) => k.aclik >= 8)) return true;
+  }
+  return false;
+}
+
+// ---------- Eğer–o zaman planları ----------
+// { id, eger, o, gunler: [0..6] (boş = her gün), saat: 'HH:MM' | '', neden: id | '' }
+export const egerPlanlari = () => store.get().egerPlanlari || [];
+export function egerKaydet(p) {
+  const yeni = { id: p.id || uid(), eger: p.eger.trim(), o: p.o.trim(), gunler: p.gunler || [], saat: p.saat || '', neden: p.neden || '' };
+  store.guncelle((s) => { s.egerPlanlari = [...(s.egerPlanlari || []).filter((x) => x.id !== yeni.id), yeni]; });
+  return yeni;
+}
+export function egerSil(id) {
+  store.guncelle((s) => { s.egerPlanlari = (s.egerPlanlari || []).filter((x) => x.id !== id); });
+}
+const dakika = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + (m || 0); };
+// Bugün (ve şu saatte) hatırlatılacak planlar: saat varsa 1 saat öncesinden 3 saat sonrasına kadar.
+export function bugunkuPlanlar(a = anahtar(), simdi = new Date()) {
+  const gizli = store.get().egerGizli?.[a] || [];
+  const gunNo = tarihten(a).getDay();
+  const dk = simdi.getHours() * 60 + simdi.getMinutes();
+  return egerPlanlari().filter((p) => !gizli.includes(p.id) && !p.neden
+    && (!p.gunler.length || p.gunler.includes(gunNo))
+    && (!p.saat || (dk >= dakika(p.saat) - 60 && dk <= dakika(p.saat) + 180)));
+}
+export const nedenPlanlari = (neden) => egerPlanlari().filter((p) => p.neden === neden);
+export function egerGizle(a, id) {
+  store.guncelle((s) => {
+    const g = { ...(s.egerGizli || {}) };
+    for (const k of Object.keys(g)) if (k < gunEkle(a, -7)) delete g[k];
+    g[a] = [...(g[a] || []), id];
+    s.egerGizli = g;
+  });
+}
+
+// ---------- Gerçekçi beklenti ----------
+function trendDegeri(tr, t) {
+  let v = null;
+  for (const x of tr) { if (x.t <= t) v = x.trend; else break; }
+  return v;
+}
+// Son 4 haftanın haftalık hızlarından iyimser–kötümser hedef tarihi aralığı.
+export function beklentiAraligi(bugun = anahtar(), s = store.get()) {
+  const p = s.profil;
+  const tr = trend(s.tarti);
+  if (!tr.length || !p.hedefKilo) return null;
+  const son = tr[tr.length - 1];
+  const kalan = son.trend - p.hedefKilo;
+  if (kalan <= 0) return { ulasti: true };
+  const hizlar = [];
+  for (let i = 0; i < 4; i++) {
+    const bit = gunEkle(son.t, -7 * i);
+    const bas = gunEkle(bit, -7);
+    if (tr[0].t > bas) break;
+    if (!s.tarti.some((x) => x.t > bas && x.t <= bit)) break; // o hafta tartı yoksa hız bilinmez
+    hizlar.push(trendDegeri(tr, bit) - trendDegeri(tr, bas));
+  }
+  const ilkHafta = gunFarki(s.tarti[0].t, bugun) < 14;
+  if (hizlar.length < 2) return { kalan, yetersiz: true, ilkHafta };
+  const kayiplar = hizlar.map((h) => -h);
+  const ort = kayiplar.reduce((a, b) => a + b, 0) / kayiplar.length;
+  // Kilo verdikçe hız yavaşlar: kötümser uçta en yavaş hafta, iyimser uçta en hızlı hafta (ortalamanın 1,5 katını aşmaz).
+  const iyimser = Math.min(Math.max(...kayiplar), ort * 1.5);
+  const kotumser = Math.min(...kayiplar);
+  const tarih = (hiz) => (hiz > 0.05 ? gunEkle(bugun, Math.round((kalan / hiz) * 7)) : null);
+  return { kalan, ortHiz: ort, iyimser: { hiz: iyimser, tarih: tarih(iyimser) }, kotumser: { hiz: kotumser, tarih: tarih(kotumser) }, hafta: hizlar.length, ilkHafta };
+}
+// İlk 2 hafta: hızlı düşüşün çoğu su ve glikojen
+export function suAciklamasi(bugun = anahtar(), s = store.get()) {
+  if (!s.tarti.length) return null;
+  const gunSay = gunFarki(s.tarti[0].t, bugun);
+  if (gunSay > 14) return null;
+  const kayip = s.tarti[0].kg - s.tarti[s.tarti.length - 1].kg;
+  return { gun: gunSay, kayip, metin: kayip > 1 ? `İlk ${gunSay || 1} günde ${kayip.toFixed(1).replace('.', ',')} kg düştün. Bunun büyük kısmı su ve glikojen (karbonhidrat deposu); yağ kaybı haftada ~0,5–1 kg hızla sürer. Hız düşünce moralini bozma, bu beklenen bir şey.` : 'İlk iki haftada tartı su ve glikojen yüzünden dalgalı gider. Tek tartıya değil, trend çizgisine bak.' };
+}
+
+// ---------- Plato ----------
+// Trend 14 gündür düzse (|değişim| < 0,25 kg), hedefe ulaşılmamışken ve en az 4 haftalık veriyle.
+// ---------- Koçluk kuralları (BILIM_PLANI §2.6) ----------
+// Erken yanıt (Unick 2014/2015; Look AHEAD): 28. günde trend kaybı < %2 ise suçlamadan "kayıt doğruluğu haftası",
+// ≥ %2 ise kutlama. 28–42. günler arasında bir kez gösterilir.
+export const KURAL = { erkenGun: 28, erkenSon: 42, erkenEsik: 2, erkenEnAzTarti: 8, uykuGece: 14, uykuEnAzGece: 7, uykuEsik: 6.5, uykuErteleGun: 14 };
+export function baslangicGunu(s = store.get()) {
+  return s.program?.baslangic || s.profil.baslangicTarih || s.tarti[0]?.t || null;
+}
+export function erkenYanit(a = anahtar(), s = store.get()) {
+  const p = s.profil;
+  if (p.erkenGoruldu || (p.mod || 'kayip') !== 'kayip') return null;
+  const bas = baslangicGunu(s);
+  if (!bas) return null;
+  const gun = gunFarki(bas, a);
+  if (gun < KURAL.erkenGun || gun > KURAL.erkenSon) return null;
+  const tarti = s.tarti.filter((x) => x.t >= bas && x.t <= a);
+  if (tarti.length < KURAL.erkenEnAzTarti) return null;
+  const tr = trend(tarti);
+  const ilk = s.profil.baslangicKilo && Math.abs(s.profil.baslangicKilo - tr[0].trend) < 3 ? s.profil.baslangicKilo : tr[0].trend;
+  const son = tr[tr.length - 1].trend;
+  const yuzde = ((ilk - son) / ilk) * 100;
+  return { gun, yuzde, kg: ilk - son, iyi: yuzde >= KURAL.erkenEsik };
+}
+// Uyku (Tasali 2022 JAMA Intern Med): son 14 gecenin ortalaması < 6,5 saatse kart
+export function uykuUyarisi(a = anahtar(), s = store.get()) {
+  const p = s.profil;
+  if (p.uykuErtele && a < p.uykuErtele) return null;
+  const sinir = gunEkle(a, -KURAL.uykuGece);
+  const geceler = (s.saglikVeri?.uyku || []).filter((u) => u.t > sinir && u.t <= a && u.saat > 0);
+  if (geceler.length < KURAL.uykuEnAzGece) return null;
+  const ort = geceler.reduce((t, u) => t + u.saat, 0) / geceler.length;
+  if (ort >= KURAL.uykuEsik) return null;
+  // Hedef yatış: ortalama kalkış saatinden 7,5 saat önce (15 dk'ya yuvarlı)
+  const kalkis = geceler.filter((u) => /^\d\d:\d\d$/.test(u.kalkis || '')).map((u) => { const [h, m] = u.kalkis.split(':').map(Number); return h * 60 + m; });
+  let yatis = null;
+  if (kalkis.length) {
+    const ortK = kalkis.reduce((t, x) => t + x, 0) / kalkis.length;
+    const y = ((Math.round((ortK - 7.5 * 60) / 15) * 15) % 1440 + 1440) % 1440;
+    yatis = `${String(Math.floor(y / 60) % 24).padStart(2, '0')}:${String(y % 60).padStart(2, '0')}`;
+  }
+  return { ort, gece: geceler.length, yatis };
+}
+
+export const PLATO = { gun: 14, esik: 0.25, enAzGun: 28, enAzTarti: 6 };
+export function plato(bugun = anahtar(), s = store.get()) {
+  if (s.profil.mod === 'bakim' || s.profil.mod === 'mola') return null;
+  const tr = trend(s.tarti);
+  if (tr.length < 2 || gunFarki(tr[0].t, bugun) < PLATO.enAzGun) return null;
+  const son = tr[tr.length - 1];
+  if (gunFarki(son.t, bugun) > 3) return null;
+  const bas = gunEkle(son.t, -PLATO.gun);
+  if (s.tarti.filter((x) => x.t > bas).length < PLATO.enAzTarti) return null;
+  const once = trendDegeri(tr, bas);
+  if (once == null || (s.profil.hedefKilo && son.trend <= s.profil.hedefKilo)) return null;
+  const degisim = son.trend - once;
+  if (Math.abs(degisim) >= PLATO.esik) return null;
+  if (s.platoGizli && gunFarki(s.platoGizli, bugun) < 7) return null;
+  return { degisim, gun: PLATO.gun };
+}
+export const PLATO_LISTESI = [
+  { id: 'kayit', ad: 'Kayıt doğruluğu', metin: 'Yediklerinin hepsini yazıyor musun? Tadımlar, çay şekeri, ikramlar sayılır. Porsiyonları birkaç gün tartıyla kontrol et.' },
+  { id: 'yag', ad: 'Yağ ve sos', metin: 'Tencereye, salataya, kahvaltıya giren yağ ve soslar en sık atlanan kalorilerdir. 1 yemek kaşığı yağ ≈ 120 kcal.' },
+  { id: 'haftasonu', ad: 'Hafta sonu', metin: 'Hafta içi açık verip hafta sonu kapatmak kolaydır. Haftalık bütçeye bak.' },
+  { id: 'adim', ad: 'Adım', metin: 'Kilo verdikçe gün içi hareket fark etmeden azalır. Günlük adımın düştü mü?' },
+  { id: 'uyku', ad: 'Uyku', metin: '6 saatin altında uyku iştahı artırır, su tutulmasını ve tartıyı etkiler.' },
+];
+// Tahmini harcamayı yeniden hesapla (önbelleği yenile). Güvenlik sınırları ve haftalık ±150 kcal yumuşatma korunur.
+export function harcamayiYenidenHesapla(bugun = anahtar()) {
+  const onceHedef = plan().hedef;
+  store.sessiz((d) => { if (d.profil.sonTdee?.t === bugun) d.profil.sonTdee = { ...d.profil.sonTdee, t: gunEkle(bugun, -1) }; });
+  const u = uyarlanabilirTdee(bugun);
+  store.guncelle((d) => { d.platoGizli = bugun; });
+  return { u, onceHedef, sonraHedef: plan().hedef };
+}

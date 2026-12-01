@@ -1,0 +1,590 @@
+{
+ "beden": {
+  "navy": 32.626,
+  "rfm": 32.27,
+  "deurenberg": 32.592,
+  "kg_enerji_38_9": 7832.36,
+  "kg_enerji_20": 6832.42
+ },
+ "hall": {
+  "girdi": {
+   "kg": 120,
+   "boy": 188,
+   "yas": 35,
+   "erkek": true,
+   "pal": 1.375,
+   "yag_yuzde": 32.4,
+   "ei": 2120,
+   "ci": 912
+  },
+  "cikti": [
+   {
+    "gun": 7,
+    "kg": 118.952,
+    "yag": 38.381
+   },
+   {
+    "gun": 30,
+    "kg": 116.905,
+    "yag": 36.777
+   },
+   {
+    "gun": 91,
+    "kg": 111.992,
+    "yag": 32.993
+   },
+   {
+    "gun": 182,
+    "kg": 105.35,
+    "yag": 28.041
+   },
+   {
+    "gun": 365,
+    "kg": 94.218,
+    "yag": 20.277
+   }
+  ]
+ },
+ "kalman": {
+  "ayar": {
+   "q_T": 18.0,
+   "r": 0.6,
+   "imp_sd": 0.25,
+   "log_sd": 0.08,
+   "P_W": 1.0,
+   "P_T": 350.0,
+   "egim": 24.0
+  },
+  "formul": 3032,
+  "yag0": 38.9,
+  "gunler": [
+   {
+    "yazilan": 2183.0,
+    "tarti": 120.24
+   },
+   {
+    "yazilan": 1720.3,
+    "tarti": 119.39
+   },
+   {
+    "yazilan": 1993.6,
+    "tarti": null
+   },
+   {
+    "yazilan": 2013.8,
+    "tarti": 119.72
+   },
+   {
+    "yazilan": 2011.7,
+    "tarti": 119.86
+   },
+   {
+    "yazilan": 2679.2,
+    "tarti": 120.1
+   },
+   {
+    "yazilan": 2692.6,
+    "tarti": null
+   },
+   {
+    "yazilan": 1972.6,
+    "tarti": 119.36
+   },
+   {
+    "yazilan": 2224.9,
+    "tarti": 118.83
+   },
+   {
+    "yazilan": 1649.0,
+    "tarti": 118.99
+   },
+   {
+    "yazilan": 1968.0,
+    "tarti": 119.21
+   },
+   {
+    "yazilan": 1536.5,
+    "tarti": 118.54
+   },
+   {
+    "yazilan": 2985.3,
+    "tarti": 120.15
+   },
+   {
+    "yazilan": 1595.4,
+    "tarti": 118.82
+   },
+   {
+    "yazilan": 1346.2,
+    "tarti": 118.22
+   },
+   {
+    "yazilan": 1831.4,
+    "tarti": 118.85
+   },
+   {
+    "yazilan": null,
+    "tarti": null
+   },
+   {
+    "yazilan": 1788.2,
+    "tarti": 117.9
+   },
+   {
+    "yazilan": 1953.1,
+    "tarti": 117.55
+   },
+   {
+    "yazilan": 2617.8,
+    "tarti": 118.76
+   },
+   {
+    "yazilan": 2036.7,
+    "tarti": 118.76
+   },
+   {
+    "yazilan": null,
+    "tarti": 117.9
+   },
+   {
+    "yazilan": 1979.2,
+    "tarti": 118.45
+   },
+   {
+    "yazilan": null,
+    "tarti": 117.6
+   },
+   {
+    "yazilan": null,
+    "tarti": null
+   },
+   {
+    "yazilan": null,
+    "tarti": 117.11
+   },
+   {
+    "yazilan": 2160.1,
+    "tarti": 118.66
+   },
+   {
+    "yazilan": 2043.4,
+    "tarti": 119.17
+   },
+   {
+    "yazilan": 1914.8,
+    "tarti": 117.96
+   },
+   {
+    "yazilan": 1931.8,
+    "tarti": null
+   },
+   {
+    "yazilan": 1940.9,
+    "tarti": 117.68
+   },
+   {
+    "yazilan": 2051.3,
+    "tarti": null
+   },
+   {
+    "yazilan": 2328.4,
+    "tarti": 117.73
+   },
+   {
+    "yazilan": null,
+    "tarti": 118.05
+   },
+   {
+    "yazilan": 2617.5,
+    "tarti": 117.86
+   },
+   {
+    "yazilan": 2002.4,
+    "tarti": 118.79
+   },
+   {
+    "yazilan": 1719.9,
+    "tarti": 117.53
+   },
+   {
+    "yazilan": null,
+    "tarti": 117.11
+   },
+   {
+    "yazilan": 2180.8,
+    "tarti": 117.55
+   },
+   {
+    "yazilan": 1553.0,
+    "tarti": null
+   },
+   {
+    "yazilan": null,
+    "tarti": 117.84
+   },
+   {
+    "yazilan": 2867.0,
+    "tarti": 118.35
+   },
+   {
+    "yazilan": null,
+    "tarti": 116.83
+   },
+   {
+    "yazilan": 1820.3,
+    "tarti": 117.17
+   },
+   {
+    "yazilan": 2033.0,
+    "tarti": null
+   },
+   {
+    "yazilan": 1978.4,
+    "tarti": 117.51
+   },
+   {
+    "yazilan": null,
+    "tarti": null
+   },
+   {
+    "yazilan": 1924.6,
+    "tarti": 117.98
+   },
+   {
+    "yazilan": 2906.8,
+    "tarti": 118.26
+   },
+   {
+    "yazilan": 1763.4,
+    "tarti": null
+   },
+   {
+    "yazilan": 2173.8,
+    "tarti": 117.19
+   },
+   {
+    "yazilan": 1910.7,
+    "tarti": 116.29
+   },
+   {
+    "yazilan": 2106.5,
+    "tarti": 117.02
+   },
+   {
+    "yazilan": 2239.7,
+    "tarti": 116.37
+   },
+   {
+    "yazilan": 2866.2,
+    "tarti": 116.4
+   },
+   {
+    "yazilan": 2585.3,
+    "tarti": 116.63
+   },
+   {
+    "yazilan": 2400.6,
+    "tarti": null
+   },
+   {
+    "yazilan": 2074.4,
+    "tarti": 117.06
+   },
+   {
+    "yazilan": null,
+    "tarti": 115.97
+   },
+   {
+    "yazilan": 1863.0,
+    "tarti": 115.95
+   },
+   {
+    "yazilan": 2500.4,
+    "tarti": 116.78
+   },
+   {
+    "yazilan": 2298.7,
+    "tarti": 115.8
+   },
+   {
+    "yazilan": 3002.1,
+    "tarti": 116.64
+   },
+   {
+    "yazilan": 1647.1,
+    "tarti": 115.78
+   },
+   {
+    "yazilan": 2176.7,
+    "tarti": 115.85
+   },
+   {
+    "yazilan": 1968.1,
+    "tarti": 116.46
+   },
+   {
+    "yazilan": 1971.3,
+    "tarti": 116.29
+   },
+   {
+    "yazilan": 1859.5,
+    "tarti": 115.35
+   },
+   {
+    "yazilan": 2626.1,
+    "tarti": 116.05
+   },
+   {
+    "yazilan": 2463.9,
+    "tarti": 116.01
+   },
+   {
+    "yazilan": 1896.0,
+    "tarti": 115.79
+   },
+   {
+    "yazilan": 1909.9,
+    "tarti": 115.38
+   },
+   {
+    "yazilan": 1494.0,
+    "tarti": 116.02
+   },
+   {
+    "yazilan": 1741.0,
+    "tarti": 115.0
+   },
+   {
+    "yazilan": 1894.8,
+    "tarti": null
+   },
+   {
+    "yazilan": 2446.0,
+    "tarti": 116.52
+   },
+   {
+    "yazilan": 2053.0,
+    "tarti": 115.69
+   },
+   {
+    "yazilan": null,
+    "tarti": null
+   },
+   {
+    "yazilan": null,
+    "tarti": 115.2
+   },
+   {
+    "yazilan": null,
+    "tarti": 115.92
+   },
+   {
+    "yazilan": 1831.0,
+    "tarti": 115.02
+   },
+   {
+    "yazilan": 1986.1,
+    "tarti": 115.61
+   },
+   {
+    "yazilan": 2663.5,
+    "tarti": null
+   },
+   {
+    "yazilan": null,
+    "tarti": 114.59
+   },
+   {
+    "yazilan": 2215.8,
+    "tarti": null
+   },
+   {
+    "yazilan": 1830.8,
+    "tarti": 115.7
+   },
+   {
+    "yazilan": 2135.4,
+    "tarti": 115.41
+   },
+   {
+    "yazilan": 1965.6,
+    "tarti": 114.79
+   },
+   {
+    "yazilan": 1865.9,
+    "tarti": 115.37
+   },
+   {
+    "yazilan": 2035.6,
+    "tarti": null
+   },
+   {
+    "yazilan": 2712.7,
+    "tarti": 115.95
+   },
+   {
+    "yazilan": 1972.8,
+    "tarti": 115.05
+   },
+   {
+    "yazilan": 1710.4,
+    "tarti": 114.88
+   },
+   {
+    "yazilan": 1514.4,
+    "tarti": 114.43
+   },
+   {
+    "yazilan": 1495.3,
+    "tarti": 114.36
+   },
+   {
+    "yazilan": 1896.2,
+    "tarti": 113.89
+   },
+   {
+    "yazilan": 3011.5,
+    "tarti": 115.01
+   },
+   {
+    "yazilan": 2352.7,
+    "tarti": 114.39
+   },
+   {
+    "yazilan": 1871.5,
+    "tarti": 113.78
+   },
+   {
+    "yazilan": 2342.7,
+    "tarti": 115.41
+   },
+   {
+    "yazilan": 2183.9,
+    "tarti": 115.47
+   },
+   {
+    "yazilan": 1815.4,
+    "tarti": 115.17
+   },
+   {
+    "yazilan": 1503.4,
+    "tarti": null
+   },
+   {
+    "yazilan": 2493.5,
+    "tarti": 114.36
+   },
+   {
+    "yazilan": 1843.2,
+    "tarti": 113.91
+   },
+   {
+    "yazilan": 2159.9,
+    "tarti": 113.78
+   },
+   {
+    "yazilan": 2022.1,
+    "tarti": 113.99
+   },
+   {
+    "yazilan": 1618.2,
+    "tarti": 113.92
+   },
+   {
+    "yazilan": 2163.1,
+    "tarti": 112.87
+   },
+   {
+    "yazilan": 2050.8,
+    "tarti": 113.77
+   },
+   {
+    "yazilan": 2371.5,
+    "tarti": 114.53
+   },
+   {
+    "yazilan": 2712.9,
+    "tarti": 114.15
+   },
+   {
+    "yazilan": 2468.9,
+    "tarti": null
+   },
+   {
+    "yazilan": 2143.2,
+    "tarti": null
+   },
+   {
+    "yazilan": 1875.9,
+    "tarti": 113.22
+   },
+   {
+    "yazilan": null,
+    "tarti": 113.94
+   },
+   {
+    "yazilan": 2230.1,
+    "tarti": 113.33
+   },
+   {
+    "yazilan": 2534.4,
+    "tarti": 113.72
+   },
+   {
+    "yazilan": 2237.0,
+    "tarti": null
+   },
+   {
+    "yazilan": 1904.0,
+    "tarti": 113.52
+   }
+  ],
+  "beklenen": {
+   "0": {
+    "T": 3030.07,
+    "T_sd": 350.14,
+    "W": 120.211
+   },
+   "6": {
+    "T": 2936.87,
+    "T_sd": 331.65,
+    "W": 119.603
+   },
+   "13": {
+    "T": 2846.17,
+    "T_sd": 236.8,
+    "W": 118.832
+   },
+   "20": {
+    "T": 2785.77,
+    "T_sd": 160.73,
+    "W": 118.093
+   },
+   "27": {
+    "T": 2665.76,
+    "T_sd": 121.31,
+    "W": 117.766
+   },
+   "41": {
+    "T": 2540.17,
+    "T_sd": 99.85,
+    "W": 117.406
+   },
+   "59": {
+    "T": 2532.83,
+    "T_sd": 99.17,
+    "W": 116.538
+   },
+   "89": {
+    "T": 2482.71,
+    "T_sd": 93.43,
+    "W": 114.848
+   },
+   "119": {
+    "T": 2444.33,
+    "T_sd": 89.68,
+    "W": 113.598
+   }
+  }
+ }
+}

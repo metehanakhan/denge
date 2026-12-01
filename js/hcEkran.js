@@ -1,0 +1,104 @@
+// Daha > Health Connect (Prompt S): bağlantı, tür başına aç/kapat, son eşitleme, "Hangi veri geliyor?" tanılaması,
+// Huawei saat kurulum yardımı ve telefon + saat birlikteyken uygulama önceliği kartı. Tembel yüklenir.
+import { store } from './store.js';
+import { sayfaAc, ikon, esc, bildir, sayi } from './ui.js';
+import { hcDestek, hcBagli, hcBaglan, hcKes, hcSenkron, hcTurleri, hcTurAc, hcAyarlariAc, HC_OKU, HC_YAZ } from './saglikbag.js';
+
+const zamanYaz = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso), dk = Math.round((Date.now() - d.getTime()) / 60000);
+  if (dk < 1) return 'az önce';
+  if (dk < 60) return `${dk} dk önce`;
+  if (dk < 24 * 60) return `${Math.round(dk / 60)} saat önce`;
+  return d.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+// Huawei saat kurulumu artık 4 kartlık rehber (A2): Huawei Health → Health Sync → Health Connect → Denge izinleri
+const huaweiKarti = () => `<button class="hikaye-onizleme kart duz" data-hikaye="rehber-saat"><span class="hk-mini">${ikon('kalp')}</span>
+  <span class="esnek"><b>Saat verilerini bağla</b><span class="ikincil kucuk">Huawei saat kullanıyorsan: köprü uygulama ve izinler, 4 kart.</span><span class="hikaye-bag">Rehberi aç ${ikon('sag', 'k')}</span></span></button>`;
+
+const oncelikKarti = (v) => `<div class="oneri">${ikon('bilgi')}<div class="esnek"><b>Telefon ve saat birlikte adım sayıyorsa</b>
+  <p>Health Connect günlük toplamı kendisi ayıklar ama hangi uygulamanın önce geleceğini sen seçersin: Health Connect › Veri ve erişim › Adımlar › “Uygulama önceliği”. Saatini (ya da köprü uygulamasını) en üste al.</p>
+  ${v >= 8 ? '<button class="dugme kucuk-d ikincil-d" data-hc-ayar>Health Connect ayarlarını aç</button>' : ''}</div></div>`;
+
+function turSatiri(x, yon, s, izinli) {
+  const acik = s.hc?.[yon]?.[x.id] !== false;
+  return `<label class="liste-ogesi hc-tur"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">${esc(x.neden)}${izinli === false ? ' <span class="rozet uyari">izin yok</span>' : ''}</span></span>
+    <span class="anahtar-dugme"><input type="checkbox" data-hc-tur="${yon}:${x.id}" ${acik ? 'checked' : ''}><span></span></span></label>`;
+}
+
+function taniSatiri(x, s) {
+  const t = s.hc?.tani?.[x.id];
+  if (!t) return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">Henüz eşitlenmedi</span></span></div>`;
+  if (t.hata) return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">Okunamadı: ${esc(t.hata).slice(0, 80)}</span></span><span class="rozet uyari">hata</span></div>`;
+  return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">${t.sayi ? `${esc(t.kaynaklar.join(', ') || 'Health Connect')}, son kayıt ${zamanYaz(t.son)}` : 'Son 7 günde kayıt yok'}</span></span>
+    <span class="rozet ${t.sayi ? '' : 'notr'}">${sayi(t.sayi)}</span></div>`;
+}
+
+export async function hcAc() {
+  const destek = hcDestek();
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Health Connect', sinif: 'tam-boy', icerik: '<div class="yigin" data-hc></div>' });
+  const kok = sayfa.querySelector('[data-hc]');
+  let taniAcik = false;
+  const ciz = async () => {
+    const s = store.get();
+    const bagli = hcBagli();
+    const { v } = destek ? await hcTurleri(s) : { v: 8 };
+    const okuListe = HC_OKU.filter((x) => x.surum <= v), yazListe = HC_YAZ.filter((x) => x.surum <= v);
+    const izin = { oku: new Set(s.hc?.izin || []), yaz: new Set(s.hc?.izinYaz || []) };
+    const izinli = (x, yon) => (bagli && s.hc?.[yon === 'oku' ? 'izin' : 'izinYaz'] ? [].concat(x.tur).every((t) => izin[yon].has(t)) : null);
+    kok.innerHTML = `
+      <p>Akıllı saatin, akıllı tartın ya da Samsung Health / Google Fit'in Health Connect'e yazdığı veriler Denge'ye kendiliğinden gelir. Veriler yalnızca telefonunda kalır. <button type="button" class="soru" data-hikaye="rehber-saat" aria-label="Saat verilerini nasıl bağlarım?">?</button></p>
+      <p class="ikincil kucuk">Aynı gün için elle girdiğin değer her zaman önceliklidir. Gelen kayıtlar kaynağıyla işaretlenir (<span class="rozet notr hc">HC</span>, ör. Huawei Health). Saatin kalorisi hedefine doğrudan eklenmez: harcaman tartı trendinden ölçülüyorsa hiç, formülle hesaplanıyorsa yarısı eklenir.</p>
+      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>APK sürümünde</b><p>Health Connect'e tarayıcıdan erişilemez. Android uygulamasını (APK) kurduğunda buradan tek dokunuşla bağlanırsın.</p></div></div>`
+        : bagli ? `<div class="kart duz"><div class="satir arasi"><span class="ikincil">Durum</span><b class="iyi">Bağlı</b></div>
+            <div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">Son eşitleme</span><b>${zamanYaz(s.hc?.sonSenk)}</b></div>
+            ${v >= 8 ? `<div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">12 aylık geçmiş</span><b>${s.hc?.gecmisIzin ? (s.hc?.gecmisAlindi ? 'alındı' : 'sıradaki eşitlemede') : 'izin yok'}</b></div>` : ''}
+            <p class="ikincil kucuk" style="margin-top:var(--b-2)">Uygulama her açılışta ve öne geldiğinde eşitlenir. Köprü uygulaması (ör. Health Sync) saatlik aktarıyorsa veri birkaç saat gecikebilir.</p></div>
+          <div class="satir" style="gap:var(--b-3)"><button class="dugme hayalet esnek" data-kes>Bağlantıyı kes</button><button class="dugme esnek" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
+        : `<button class="dugme tam" data-baglan>${ikon('kalp', 'k')} Health Connect'e bağlan</button>
+           <p class="ikincil kucuk">Android 14 ve üstünde Health Connect telefonda hazırdır; daha eski sürümlerde Play Store'dan “Health Connect” uygulamasını kur. İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin.</p>`}
+      ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
+        ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde her türden kaç kayıt geldi, hangi uygulamadan, en son ne zaman.</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
+      <div><p class="bolum-baslik">Okunanlar</p><div class="liste">${okuListe.map((x) => turSatiri(x, 'oku', s, izinli(x, 'oku'))).join('')}</div></div>
+      <div><p class="bolum-baslik">Health Connect'e yazılanlar</p><div class="liste">${yazListe.map((x) => turSatiri(x, 'yaz', s, izinli(x, 'yaz'))).join('')}</div>
+        <p class="ikincil kucuk">Beslenme, günü bitince yazılır (bir önceki günün kalori ve proteini); böylece Google Health'te de görünür.</p></div>
+      ${bagli && s.hc?.oku?.adim !== false ? oncelikKarti(v) : ''}
+      ${huaweiKarti()}`;
+  };
+  await ciz();
+  sayfa.addEventListener('change', async (e) => {
+    const t = e.target.closest('[data-hc-tur]');
+    if (!t) return;
+    const [yon, id] = t.dataset.hcTur.split(':');
+    hcTurAc(yon, id, t.checked);
+    // Bağlıyken yeni bir tür açılırsa izin ekranı yeniden açılır (yalnızca eksik izin istenir)
+    if (hcBagli() && t.checked) { const r = await hcBaglan(); if (!r.ok) bildir('İzin verilmedi; bu tür gelmeyecek'); await ciz(); }
+  });
+  sayfa.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-baglan]') && !e.target.closest('[data-baglan]').dataset.dogrudan) {
+      const { hikayeAcId } = await import('./hikaye.js');
+      hikayeAcId('rehber-saat', { baslangic: 3, onKapat: () => setTimeout(ciz, 300) });
+      return;
+    }
+    if (e.target.closest('[data-baglan]')) {
+      const r = await hcBaglan();
+      if (r.ok) bildir('Health Connect bağlandı');
+      else if (r.neden === 'yok') bildir('Health Connect bu telefonda yok; Play Store\'dan kurabilirsin');
+      else bildir('İzin verilmedi; elle girişle devam ediyorsun');
+      await ciz();
+      return;
+    }
+    if (e.target.closest('[data-senk]')) {
+      const b = e.target.closest('[data-senk]');
+      b.disabled = true;
+      const n = await hcSenkron();
+      bildir(n ? `${n} kayıt güncellendi` : 'Yeni veri yok');
+      await ciz();
+      return;
+    }
+    if (e.target.closest('[data-tani]')) { taniAcik = !taniAcik; await ciz(); return; }
+    if (e.target.closest('[data-hc-ayar]')) { if (!(await hcAyarlariAc())) bildir('Health Connect ayarları açılamadı'); return; }
+    if (e.target.closest('[data-kes]')) { hcKes(); kapat(); bildir('Bağlantı kesildi; eski kayıtların duruyor'); }
+  });
+}

@@ -1,0 +1,18 @@
+{
+  "name": "denge",
+  "version": "1.12.2",
+  "private": true,
+  "type": "module",
+  "description": "Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Bağımlılıklar yalnızca Android APK derlemesi içindir; web sürümü bunları kullanmaz.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@capacitor-mlkit/barcode-scanning": "8.2.2",
+    "@capacitor/android": "8.3.7",
+    "@capacitor/cli": "8.3.7",
+    "@capacitor/core": "8.3.7",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capgo/capacitor-health": "8.14.1"
+  }
+}

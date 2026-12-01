@@ -1,0 +1,384 @@
+// Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
+import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
+import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
+import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm } from './calc.js';
+import { FOODS } from './foods.js';
+import { antrenmanYapildi, yuruyusHedefi } from './antrenman.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla } from './ui.js';
+import { hikayeAcId } from './hikaye.js';
+import { haftalikIcgoru } from './koc.js';
+import { modDurumu } from './mod.js';
+
+export const PROGRAM_GUN = PROGRAM.length;
+
+// Program kurulumda başlar; eski kullanıcılarda ilk açılışta bugün başlatılır.
+export function programBaslat(tarih = anahtar()) {
+  store.guncelle((s) => {
+    s.program = { aktif: true, baslangic: tarih, isaret: {}, kutlanan: {} };
+  });
+}
+export function programHazirla() {
+  const s = store.get();
+  if (s.profil.kurulum && !s.program?.baslangic) {
+    store.sessiz((d) => { d.program = { aktif: true, isaret: {}, kutlanan: {}, ...(d.program || {}), baslangic: anahtar() }; });
+  }
+}
+
+export function programGunu(a) {
+  const p = store.get().program;
+  if (!p?.baslangic) return null;
+  const n = gunFarki(p.baslangic, a) + 1;
+  return n >= 1 ? n : null;
+}
+
+// a gününün görev listesi: { gunNo, hafta, baslik, not, gorevler, rutin }
+export function gununGorevleri(a) {
+  const s = store.get();
+  if (!s.program?.aktif) return null;
+  const n = programGunu(a);
+  if (!n) return null;
+  if (n <= PROGRAM_GUN) {
+    const g = PROGRAM[n - 1];
+    const hafta = HAFTALAR[Math.floor((n - 1) / 7)];
+    return { gunNo: n, hafta, haftaGunu: ((n - 1) % 7) + 1, baslik: g.baslik, not: g.not || null, gorevler: g.gorevler, rutin: false };
+  }
+  const r = rutinGorevleri(n, tarihten(a).getDay(), { bakim: modDurumu(s.profil, a).mod === 'bakim', ayinGunu: tarihten(a).getDate() });
+  return { gunNo: n, hafta: null, baslik: r.baslik, not: null, gorevler: r.gorevler, rutin: true };
+}
+
+// 1. hafta (öğrenme haftası): kalori hedefi gösterilmez, yalnızca yenen yazılır.
+export function ogrenmeHaftasi(a = anahtar()) {
+  const s = store.get();
+  if (!s.program?.aktif) return false;
+  const n = programGunu(a);
+  return !!n && n <= 7;
+}
+
+// Görev kartındaki konular; Öneriler kartı aynı şeyi tekrar etmesin diye.
+export function gorevKonulari(a) {
+  const gg = gununGorevleri(a);
+  const k = new Set();
+  for (const g of gg?.gorevler || []) {
+    const c = g.kontrol || '';
+    if (c === 'tarti') k.add('tarti');
+    else if (c === 'olcu4') k.add('olcu');
+    else if (c === 'su') k.add('su');
+    else if (c === 'protein') k.add('protein');
+    else if (c.startsWith('adim:') || c.startsWith('yuruyus:') || c === 'adimHedef' || c === 'antrenman') k.add('hareket');
+    else if (c === 'hedef') k.add('kalori');
+  }
+  return k;
+}
+
+const SEKERLI =/kola|gazoz|meyve suyu|meyve nektar|şekerli|limonata|ice ?tea|soğuk çay|enerji içeceği|milkshake|frappe|şurup|şerbet|fanta|sprite|gazlı/i;
+function sekerliIcecekVar(g) {
+  for (const liste of Object.values(g?.ogun || {})) {
+    for (const e of liste) {
+      const ad = e.ad || '';
+      if (/zero|light|diyet|sade|şekersiz/i.test(ad)) continue;
+      if (SEKERLI.test(ad)) return true;
+      const b = e.fid && FOODS.find((x) => x.id === e.fid);
+      if (b && b.kat === 'İçecekler' && b.k >= 25 && b.c >= 5 && !/ayran|kefir|süt|bira|rakı|şarap/i.test(b.ad)) return true;
+    }
+  }
+  return false;
+}
+
+// Görev tamamlandı mı? Otomatik görevler veriden, elle olanlar işaretten okunur.
+export function gorevTamam(gorev, a) {
+  const s = store.get();
+  const isaretli = s.program?.isaret?.[a]?.includes(gorev.id);
+  const k = gorev.kontrol;
+  if (!k) return !!isaretli;
+  const g = gunOku(a);
+  const t = gunToplam(a);
+  const pl = plan();
+  if (k === 'tarti') return s.tarti.some((x) => x.t === a);
+  if (k === 'ogunler3') return ['kahvalti', 'ogle', 'aksam'].every((o) => g?.ogun?.[o]?.length);
+  if (k === 'tamam') return !!g?.tamam;
+  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= pl.hedef + hareketEki(a, pl).kcal;
+  if (k === 'protein') return t.p >= pl.protein * 0.8;
+  if (k === 'su') return t.su >= suHedefi(s.profil, g);
+  if (k === 'sivi') return !!g?.tamam && !sekerliIcecekVar(g);
+  if (k === 'olcu4') { const o = s.olcum.find((x) => x.t === a); return !!(o && o.boyun && o.bel && o.karin && o.kalca); }
+  if (k === 'ozet') return !!isaretli;
+  if (k === 'antrenman') return antrenmanYapildi(a, s);
+  if (k === 'adimHedef') return (g?.adim || 0) >= yuruyusHedefi(a, s).hedef;
+  if (k === 'cayseker') {
+    const sy = g?.sayac || {};
+    if (!g?.tamam || !(sy.cay > 0)) return false;
+    let toplam = 0, n = 0;
+    for (let i = 1; i <= 7; i++) { const o = gunOku(gunEkle(a, -i))?.sayac; if (o?.cay) { toplam += o.seker || 0; n++; } }
+    const sinir = n ? Math.floor(toplam / n / 2) : Math.floor(sy.cay / 2);
+    return (sy.seker || 0) <= sinir;
+  }
+  if (k.startsWith('kart:')) return s.gorulenKart.includes(k.slice(5)) && (!!isaretli || gorulmeTarihi(k.slice(5)) <= a);
+  if (k.startsWith('adim:')) return (g?.adim || 0) >= +k.slice(5);
+  if (k.startsWith('yuruyus:')) return (g?.hareket || []).filter((h) => /yuruyus/.test(h.tip || '')).reduce((x, h) => x + h.dk, 0) >= +k.slice(8);
+  return !!isaretli;
+}
+function gorulmeTarihi(id) {
+  return store.get().gorulenKartTarih?.[id] || '0000';
+}
+
+// Görev metni: adım hedefi gibi güne göre değişenler burada hesaplanır.
+export function gorevMetni(g, a) {
+  if (g.kontrol === 'adimHedef') return `${yuruyusHedefi(a).hedef.toLocaleString('tr-TR')} adım at (bu haftanın hedefi)`;
+  return g.metin;
+}
+
+export function isaretDegistir(a, id, deger) {
+  store.guncelle((s) => {
+    s.program.isaret ??= {};
+    const l = new Set(s.program.isaret[a] || []);
+    if (deger ?? !l.has(id)) l.add(id); else l.delete(id);
+    s.program.isaret[a] = [...l];
+  });
+}
+
+export function gunTamamMi(a) {
+  const gg = gununGorevleri(a);
+  return !!gg && gg.gorevler.every((g) => gorevTamam(g, a));
+}
+
+// Kartı aç ve "okundu" olarak işaretle.
+// Bilgi kartı artık kaydırmalı hikâye; son karta gelince "okundu" (program görevi bununla işaretlenir).
+export async function bilgiKartiAc(id, a = anahtar()) {
+  const k = BILGI_KARTLARI.find((x) => x.id === id);
+  if (!k) return;
+  const isaretle = () => store.guncelle((s) => {
+    if (!s.gorulenKart.includes(id)) s.gorulenKart.push(id);
+    s.gorulenKartTarih ??= {};
+    s.gorulenKartTarih[id] ??= a;
+  });
+  const h = await hikayeAcId(id, { onBitir: isaretle }).catch(() => null);
+  if (h) return;
+  sayfaAc({
+    baslik: 'Bilgi kartı',
+    icerik: `<div class="kart bilgi-kart"><h3>${esc(k.baslik)}</h3><p>${esc(k.metin)}</p></div>
+      <button class="dugme tam" data-kapat>${ikon('tamam', 'k')} Okudum</button>`,
+  });
+  isaretle();
+}
+
+// ---------- Haftalık özet ----------
+function trendTarihte(tr, a) {
+  let v = null;
+  for (const x of tr) { if (x.t <= a) v = x.trend; else break; }
+  return v;
+}
+
+export function haftaOzeti(a = anahtar()) {
+  const s = store.get();
+  const pl = plan();
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(a, i - 6));
+  let kayit = 0, tamam = 0, k = 0, p = 0, su = 0, adim = 0, adimGun = 0, gorevToplam = 0, gorevBiten = 0, hedefAlti = 0;
+  for (const d of gunler) {
+    const t = gunToplam(d);
+    const g = gunOku(d);
+    if (t.kayit) { kayit++; k += t.k; p += t.p; if (t.k <= pl.hedef + hareketEki(d, pl).kcal) hedefAlti++; }
+    if (tamamlanmis(d)) tamam++;
+    su += t.su;
+    if (g?.adim) { adim += g.adim; adimGun++; }
+    const gg = gununGorevleri(d);
+    if (gg) { gorevToplam += gg.gorevler.length; gorevBiten += gg.gorevler.filter((x) => gorevTamam(x, d)).length; }
+  }
+  const tr = trend();
+  const t1 = trendTarihte(tr, a), t0 = trendTarihte(tr, gunEkle(a, -7));
+  return {
+    gunler, kayit, tamam, hedefAlti,
+    ortK: kayit ? k / kayit : 0, ortP: kayit ? p / kayit : 0, ortSu: su / 7, ortAdim: adimGun ? adim / adimGun : 0,
+    degisim: t1 != null && t0 != null ? t1 - t0 : null,
+    gorevToplam, gorevBiten, pl,
+  };
+}
+
+function kocNotu(o, programGun) {
+  if (o.kayit < 4) return { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az kayıt var. Önümüzdeki hafta tek hedefin her gün yazmak olsun: yemekten hemen sonra, en yakın yemeği seçerek. Mükemmel kayıt gerekmez, düzenli kayıt gerekir.' };
+  if (programGun && programGun <= 7) return { baslik: 'İlk haftayı bitirdin', metin: `${o.kayit} gün yazdın ve ortalama ${sayi(o.ortK)} kcal yediğini gördün. Hedefin ${sayi(o.pl.hedef)} kcal; aradaki farkı gelecek hafta yavaş yavaş kapatacağız. Bu hafta kilo hızlı düştüyse çoğu sudur, şaşırma.` };
+  if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
+  if (o.ortP < o.pl.protein * 0.7) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
+  if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz, su ve hormonlar trendi kısa süre oynatabilir. Kayıtlarını eksiksiz tutmaya devam et; iki hafta üst üste yükselirse porsiyonlarını el ölçüsüyle yeniden kontrol et.' };
+  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.kayit} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
+}
+
+export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
+  const o = haftaOzeti(a);
+  const pg = programGunu(a);
+  const not = kocNotu(o, pg);
+  const satir = (et, deger, alt = '') => `<div class="liste-ogesi"><span class="esnek"><b>${et}</b>${alt ? `<span>${alt}</span>` : ''}</span><span class="sag-deger">${deger}</span></div>`;
+  sayfaAc({
+    baslik: 'Haftanın özeti',
+    icerik: `
+      <p class="ikincil">${tarihYaz(o.gunler[0], true)} – ${tarihYaz(a, true)}</p>
+      <div class="istatistik">
+        <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div></div>
+        <div><div class="etiket">Kilo trendi</div><div class="deger ${o.degisim != null && o.degisim < 0 ? 'iyi' : ''}">${o.degisim != null ? isaretli(o.degisim) + ' kg' : '—'}</div></div>
+      </div>
+      <div class="oneri">${ikon('ampul')}<div><b>${esc(not.baslik)}</b><p>${esc(not.metin)}</p></div></div>
+      ${(() => { const ic = haftalikIcgoru(a); return ic ? `<div class="oneri">${ikon('yildiz')}<div><b>Ara öğün içgörüsü</b>${ic.cumleler.map((c) => `<p>${esc(c)}</p>`).join('')}</div></div>` : ''; })()}
+      <div class="liste">
+        ${satir('Ortalama kalori', `${o.kayit ? sayi(o.ortK) : '—'}<small>hedef ${sayi(o.pl.hedef)}</small>`, `${o.hedefAlti} gün hedefin altında`)}
+        ${satir('Ortalama protein', `${o.kayit ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
+        ${satir('Ortalama su', `${ondalik(o.ortSu / 1000)} L<small>hedef ${ondalik(o.pl.su / 1000)} L</small>`)}
+        ${satir('Ortalama adım', `${o.ortAdim ? sayi(o.ortAdim) : '—'}<small>${o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : ''}</small>`)}
+        ${satir('Tamamlanmış gün', `${o.tamam}/7`, 'Gerçek harcaman bu günlerden hesaplanır')}
+        ${o.gorevToplam ? satir('Görevler', `${o.gorevBiten}/${o.gorevToplam}`) : ''}
+      </div>`,
+  });
+  if (isaretle) isaretDegistir(a, 'ozet', true);
+}
+
+// ---------- Program genel görünümü ----------
+export function programAc() {
+  const s = store.get();
+  const bugun = anahtar();
+  const n = programGunu(bugun);
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Başlangıç programı',
+    sinif: 'tam-boy',
+    icerik: `
+      <p class="ikincil">Dört haftada kalori saymayı, porsiyon tahminini, suyu ve yürüyüşü alışkanlık hâline getiren günlük görevler. ${n && n <= PROGRAM_GUN ? `Bugün ${n}. gün.` : n ? 'Programı bitirdin; şimdi haftalık rutindesin.' : ''}</p>
+      ${HAFTALAR.map((h, hi) => `
+        <div>
+          <p class="bolum-baslik">${h.no}. hafta, ${h.ad}</p>
+          <p class="ikincil kucuk" style="margin:calc(-1 * var(--b-1)) var(--b-1) var(--b-2)">${esc(h.amac)}</p>
+          <div class="liste">${PROGRAM.slice(hi * 7, hi * 7 + 7).map((g, i) => {
+            const no = hi * 7 + i + 1;
+            const a = s.program.baslangic ? gunEkle(s.program.baslangic, no - 1) : null;
+            const gecmis = a && a <= bugun;
+            const bitti = gecmis && gunTamamMi(a);
+            const simdi = no === n;
+            return `<div class="liste-ogesi">
+              <span class="gun-no ${bitti ? 'bitti' : simdi ? 'simdi' : ''}">${bitti ? ikon('tamam', 'k') : no}</span>
+              <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
+          }).join('')}</div>
+        </div>`).join('')}
+      <div class="satir" style="gap:var(--b-3)">
+        <button class="dugme hayalet esnek" data-yeniden>Bugünden yeniden başlat</button>
+        <button class="dugme ikincil-d esnek" data-kapat-prog>${s.program.aktif ? 'Görev kartını gizle' : 'Görev kartını göster'}</button>
+      </div>`,
+  });
+  sayfa.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-yeniden]')) {
+      if (await onayla('Kayıtların silinmez.', { baslik: 'Program baştan başlasın mı?', evet: 'Baştan başlat' })) { programBaslat(); kapat(); bildir('Program bugünden başladı'); }
+      return;
+    }
+    if (e.target.closest('[data-kapat-prog]')) {
+      store.guncelle((d) => { d.program.aktif = !d.program.aktif; });
+      kapat();
+    }
+  });
+}
+
+// ---------- Bugün kartı ----------
+export function gorevKarti(a) {
+  const gg = gununGorevleri(a);
+  if (!gg) return '';
+  const s = store.get();
+  const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
+  const biten = durumlar.filter(Boolean).length;
+  const hepsi = biten === gg.gorevler.length;
+  const bugunMu = a === anahtar();
+
+  // Haftanın 7 günü için nokta
+  let noktalar = '';
+  if (!gg.rutin) {
+    const haftaBas = gg.gunNo - gg.haftaGunu + 1;
+    noktalar = Array.from({ length: 7 }, (_, i) => {
+      const no = haftaBas + i;
+      const d = gunEkle(s.program.baslangic, no - 1);
+      const sinif = d > anahtar() ? '' : gunTamamMi(d) ? 'bitti' : d === a ? 'simdi' : 'kacti';
+      return `<span class="hafta-nokta ${sinif}" title="${no}. gün"></span>`;
+    }).join('');
+  }
+
+  const yarin = gununGorevleri(gunEkle(a, 1));
+  const eylemAd = {
+    tarti: 'Tartı gir', yemek: 'Yemek ekle', olcu: 'Ölçü al', su: 'Su ekle', adim: 'Adım gir', hareket: 'Yürüyüş ekle',
+    tamamla: 'Öğünlere git', oneri: 'Önerilere bak', ozet: 'Özeti aç', sayac: 'Çay sayacı', antrenman: 'Antrenmanı başlat', tahlil: 'Tahlil gir', haftalikMenu: 'Menüyü aç',
+  };
+  return `
+    <section class="kart gorev-kart genis ${hepsi ? 'bitti' : ''}">
+      <div class="kart-bas">${ikon('yildiz')}<h2>Bugünün görevi</h2>
+        <button class="rozet sag" data-program style="border:0">${gg.rutin ? 'Rutin' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`}</button></div>
+      ${gg.hafta && gg.haftaGunu === 1
+        ? `<div class="hafta-tanitim"><p class="gorev-hafta">${esc(gg.hafta.ad)} başlıyor</p><p>${esc(gg.hafta.amac)}</p></div>`
+        : gg.hafta ? `<p class="gorev-hafta">${esc(gg.hafta.ad)}</p>` : ''}
+      <h3 class="gorev-baslik">${esc(gg.baslik)}</h3>
+      ${gg.not ? `<details class="gorev-not"><summary>Bugünün amacı</summary><p>${esc(gg.not)}</p></details>` : ''}
+      <ul class="gorev-liste">
+        ${gg.gorevler.map((g, i) => {
+          const tamam = durumlar[i];
+          const eylem = g.eylem?.startsWith('kart:') ? 'Kartı aç' : eylemAd[g.eylem];
+          return `<li class="gorev ${tamam ? 'tamam' : ''}">
+            <button class="gorev-isaret" data-gorev="${i}" aria-pressed="${tamam}" aria-label="${esc(gorevMetni(g, a))}${g.kontrol && g.kontrol !== 'ozet' ? ' (kendiliğinden işaretlenir)' : ''}">${ikon('tamam', 'k')}</button>
+            <div class="esnek">
+              <b>${esc(gorevMetni(g, a))}</b>
+              <div class="gorev-alt">
+                ${!tamam && eylem ? `<button class="metin-dugme" data-gorev-eylem="${i}">${eylem} ${ikon('sag', 'k')}</button>` : ''}
+                ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
+              </div>
+            </div>
+          </li>`;
+        }).join('')}
+      </ul>
+      ${hepsi ? `<div class="kutlama">${ikon('tamam')}<div><b>${bugunMu ? 'Bugünün görevleri tamam!' : 'Bu günün görevleri tamamlanmış'}</b><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : ''}</span></div></div>`
+        : `<div class="gorev-ilerleme"><span class="ikincil kucuk">${biten}/${gg.gorevler.length} tamam</span>${noktalar ? `<span class="hafta-noktalar" aria-label="Haftanın günleri">${noktalar}</span>` : ''}</div>`}
+    </section>`;
+}
+
+// Bugün ekranındaki tıklamaları karşılar; işlediyse true döner.
+export function gorevTiklama(e, a, eylemler) {
+  if (e.target.closest('[data-program]')) { programAc(); return true; }
+  const gg = gununGorevleri(a);
+  if (!gg) return false;
+  const nasil = e.target.closest('[data-gorev-nasil]');
+  if (nasil) {
+    const g = gg.gorevler[+nasil.dataset.gorevNasil];
+    // Adım adım hikâye; son kartın düğmesi görevi başlatır. Hikâyesi olmayan görevde eski kısa açıklama.
+    const sonEylem = g.eylem ? { ad: 'Hadi başla', calistir: () => calistir(g, a, eylemler) } : null;
+    hikayeAcId('gorev-' + g.id, { sonEylem }).catch(() => null).then((h) => {
+      if (h) return;
+      const { sayfa, kapat } = sayfaAc({
+        baslik: gorevMetni(g, a),
+        icerik: `<p>${esc(g.nasil)}</p>${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
+      });
+      sayfa.querySelector('[data-git]')?.addEventListener('click', () => { kapat(); setTimeout(() => calistir(g, a, eylemler), 250); });
+    });
+    return true;
+  }
+  const ey = e.target.closest('[data-gorev-eylem]');
+  if (ey) { calistir(gg.gorevler[+ey.dataset.gorevEylem], a, eylemler); return true; }
+  const is = e.target.closest('[data-gorev]');
+  if (is) {
+    const g = gg.gorevler[+is.dataset.gorev];
+    if (g.kontrol && g.kontrol !== 'ozet') {
+      if (gorevTamam(g, a)) bildir('Bu görev kayıtlarından kendiliğinden işaretlendi');
+      else calistir(g, a, eylemler);
+      return true;
+    }
+    if (g.kontrol === 'ozet' && !gorevTamam(g, a)) { haftaOzetiAc(a); return true; }
+    isaretDegistir(a, g.id);
+    titret(12);
+    return true;
+  }
+  return false;
+}
+
+function calistir(g, a, eylemler) {
+  const e = g.eylem;
+  if (!e) { isaretDegistir(a, g.id, true); return; }
+  if (e.startsWith('kart:')) { bilgiKartiAc(e.slice(5), a); return; }
+  if (e === 'ozet') { haftaOzetiAc(a); return; }
+  eylemler[e]?.();
+}
+
+// Görevler bittiyse bir kez kutla.
+export function kutlamaKontrol(a) {
+  const s = store.get();
+  if (a !== anahtar() || s.program?.kutlanan?.[a] || !gunTamamMi(a)) return;
+  store.sessiz((d) => { d.program.kutlanan ??= {}; d.program.kutlanan[a] = true; });
+  titret([20, 40, 20]);
+  setTimeout(() => bildir('Bugünün görevleri tamam. Harika iş!'), 300);
+}

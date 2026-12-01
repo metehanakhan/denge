@@ -1,0 +1,169 @@
+{
+ "uygulama": "denge",
+ "tarih": "2026-10-05T20:00:00.000Z",
+ "veri": {
+  "v": 1,
+  "profil": {
+   "kurulum": true,
+   "ad": "Eski kullanıcı",
+   "cinsiyet": "e",
+   "yas": 35,
+   "boy": 188,
+   "kilo": 120,
+   "hedefKilo": 95,
+   "aktivite": 1.375,
+   "hiz": 0.75,
+   "suHedef": null,
+   "uyarlanabilir": true,
+   "bardak": 250,
+   "baslangicKilo": 120,
+   "baslangicTarih": "2026-10-01"
+  },
+  "gunler": {
+   "2026-10-01": {
+    "ogun": {
+     "kahvalti": [
+      {
+       "id": "a1",
+       "fid": "haslanmis-yumurta",
+       "ad": "Haşlanmış yumurta",
+       "g": 100,
+       "por": "1 adet (orta)",
+       "mik": 2,
+       "k": 155,
+       "p": 12.6,
+       "c": 1.1,
+       "f": 10.6,
+       "l": 0,
+       "s": 124
+      }
+     ],
+     "ogle": [
+      {
+       "id": "a2",
+       "fid": "mercimek-corbasi",
+       "ad": "Mercimek çorbası",
+       "g": 250,
+       "por": "1 kase",
+       "mik": 1,
+       "k": 175,
+       "p": 9,
+       "c": 25,
+       "f": 4,
+       "l": 6,
+       "s": 600
+      }
+     ],
+     "aksam": [
+      {
+       "id": "a3",
+       "fid": null,
+       "ad": "Ev yemeği",
+       "g": 0,
+       "por": "hızlı",
+       "mik": 1,
+       "k": 650,
+       "p": 30,
+       "c": 60,
+       "f": 30,
+       "l": 0,
+       "s": 0
+      }
+     ],
+     "ara": []
+    },
+    "su": 1500,
+    "hareket": [
+     {
+      "id": "h1",
+      "tip": "yuruyus",
+      "ad": "Yürüyüş (orta tempo)",
+      "dk": 30,
+      "kcal": 160
+     }
+    ],
+    "adim": 6500
+   },
+   "2026-10-02": {
+    "ogun": {
+     "kahvalti": [],
+     "ogle": [
+      {
+       "id": "b1",
+       "fid": "tavuk-sote",
+       "ad": "Tavuk sote",
+       "g": 250,
+       "por": "1 porsiyon",
+       "mik": 1,
+       "k": 338,
+       "p": 40,
+       "c": 10,
+       "f": 15,
+       "l": 2,
+       "s": 500
+      }
+     ],
+     "aksam": [],
+     "ara": [
+      {
+       "id": "b2",
+       "fid": "elma",
+       "ad": "Elma",
+       "g": 180,
+       "por": "1 adet (orta)",
+       "mik": 1,
+       "k": 94,
+       "p": 0.5,
+       "c": 25,
+       "f": 0.3,
+       "l": 4.3,
+       "s": 2
+      }
+     ]
+    },
+    "su": 2000,
+    "hareket": [],
+    "adim": 0
+   }
+  },
+  "tarti": [
+   {
+    "t": "2026-10-01",
+    "kg": 120
+   },
+   {
+    "t": "2026-10-02",
+    "kg": 119.6
+   },
+   {
+    "t": "2026-10-05",
+    "kg": 119.1
+   }
+  ],
+  "olcum": [
+   {
+    "t": "2026-10-01",
+    "boyun": 45,
+    "bel": 122,
+    "karin": 125,
+    "kalca": 121
+   }
+  ],
+  "ozel": [],
+  "favori": [
+   "mercimek-corbasi"
+  ],
+  "son": [
+   "elma",
+   "tavuk-sote"
+  ],
+  "oruc": {
+   "plan": 16,
+   "baslangic": null,
+   "gecmis": []
+  },
+  "gorulenKart": [
+   "kalori"
+  ]
+ }
+}

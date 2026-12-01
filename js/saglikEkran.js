@@ -1,0 +1,248 @@
+// Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
+import { store, anahtar } from './store.js';
+import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami } from './ui.js';
+import { cizgiGrafik } from './charts.js';
+import { spo2Dusuk } from './hcVeri.js';
+
+const rozet = (s) => (s ? `<span class="rozet ${s.renk === 'iyi' ? '' : s.renk}">${esc(s.ad)}</span>` : '');
+const grafikCiz = (sayfa, fn) => { const el = sayfa.querySelector('[data-g]'); if (el) el.innerHTML = fn(el.clientWidth || 560); };
+const KALITE = ['', 'Çok huzursuz', 'Huzursuz', 'Orta', 'İyi', 'Çok iyi'];
+// Health Connect'ten gelen kaydın kaynak rozeti (ör. Huawei Health)
+const kaynak = (x) => (x?.kaynak === 'hc' ? ` <span class="rozet notr hc" title="Health Connect">${esc(x.kaynakAd || 'HC')}</span>` : '');
+const uykuAlt = (x) => (x.kalite ? KALITE[x.kalite] : x.derin != null ? `derin %${x.derin}, REM %${x.rem}` : 'saatten');
+
+export function saglikKarti() {
+  const s = store.get();
+  const v = veri(s);
+  const tn = v.tansiyon?.at(-1), nb = v.nabiz?.at(-1), uy = v.uyku?.at(-1), th = v.tahlil?.at(-1), fz = formZamani(s);
+  const uyari = tansiyonUyari(s);
+  const spo2 = spo2Dusuk(s);
+  const yt = v.yagTarti?.at(-1);
+  const thSorun = th ? Object.keys(TAHLIL).filter((k) => th[k] != null && tahlilDegerlendir(k, th[k], s.profil.cinsiyet)?.renk !== 'iyi').length : 0;
+  const satir = (e, ik, ad, alt, sag = '') => `<button class="liste-ogesi" data-saglik-ac="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${sag}${ikon('sag', 'k')}</button>`;
+  return `
+    <section class="kart" data-tur="saglik">
+      <div class="kart-bas">${ikon('kalp')}<h2>Sağlık</h2></div>
+      ${(() => {
+        const ad = apneDurumu(s);
+        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div><b>Kısa bir soru</b><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
+          <div class="satir" style="gap:var(--b-2);margin-top:var(--b-2)"><button class="dugme ikincil-d kucuk-d" data-apne="evet">Evet</button><button class="dugme ikincil-d kucuk-d" data-apne="hayir">Hayır</button></div>
+          <p class="ikincil kucuk" style="margin-top:var(--b-2)">Boyun ölçün ve kilon nedeniyle bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
+        if (ad === 'doktor') return `<div class="oneri uyari" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>Doktoruna danış</b><p>Horlama ya da gündüz uykululuğu, boyun ölçün ve kilonla birlikte uyku apnesine işaret edebilir. Aile hekimine söyle; gerekirse uyku testi ister. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.</p>
+          <button class="metin-dugme" data-apne="kapat">Anladım</button></div></div>`;
+        return '';
+      })()}
+      ${uyari ? `<div class="oneri uyari" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>${uyari.acil ? 'Tansiyonun çok yüksek' : 'Doktora görün'}</b><p>${esc(uyari.metin)}</p></div></div>` : ''}
+      ${spo2 ? `<div class="oneri" style="margin-bottom:var(--b-2)">${ikon('bilgi')}<div><b>Gece oksijen değerin birkaç gecedir düşük</b><p>Saatin son ${spo2.length} gece ortalama %${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')} ölçtü; bu bir tanı değil. Horlama ya da gündüz uykululuk da varsa bir doktora danış.</p></div></div>` : ''}
+      <div class="liste">
+        ${satir('tansiyon', 'kalp', 'Tansiyon', tn ? `${tn.buyuk}/${tn.kucuk}${tn.nabiz ? `, nabız ${tn.nabiz}` : ''}, ${tarihYaz(tn.t, true)}` : 'Haftada bir, sabah ölç', tn ? rozet(tansiyonSinif(tn.buyuk, tn.kucuk)) : '')}
+        ${satir('nabiz', 'alev', 'Dinlenme nabzı', nb ? `${nb.deger} atım/dk, ${tarihYaz(nb.t, true)}${nb.kaynak === 'hc' ? ', saatten' : ''}` : 'Sabah uyanınca, kalkmadan önce', nb ? rozet(nabizSinif(nb.deger)) : '')}
+        ${satir('uyku', 'saat', 'Uyku', uy ? `${ondalik(uy.saat)} saat, ${uy.kalite ? `kalite ${KALITE[uy.kalite]}` : uykuAlt(uy)}` : 'Yatış ve kalkış saatin', uy && uy.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : '')}
+        ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
+        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t)}${thSorun ? `, ${thSorun} değer takip istiyor` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
+        ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `Sıradaki ${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
+      </div>
+    </section>`;
+}
+
+export function saglikAc(tur) {
+  ({ tansiyon: tansiyonAc, nabiz: nabizAc, uyku: uykuAc, tahlil: tahlilAc, form: formAc, yag: yagAc })[tur]?.();
+}
+
+function gecmisListesi(tur, satirFn) {
+  const l = veri()[tur] || [];
+  if (!l.length) return '';
+  return `<div><p class="bolum-baslik">Geçmiş</p><div class="liste">${[...l].map((x, i) => [x, i]).reverse().slice(0, 30).map(([x, i]) => `
+    <div class="liste-ogesi">${satirFn(x)}<button class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>`;
+}
+function silBagla(sayfa, tur, yeniden) {
+  sayfa.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-sil]');
+    if (!x) return;
+    sil(tur, +x.dataset.sil);
+    yeniden();
+  });
+}
+
+function tansiyonAc() {
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Tansiyon',
+    sinif: 'tam-boy',
+    icerik: `
+      ${devami('Sabah, kahvaltıdan önce 5 dakika oturup dinlen, sonra ölç. Kol kalp hizasında, ayaklar yerde, konuşma. 1 dakika arayla iki kez ölçüp ortalamasını yaz.', 'ikincil kucuk')}
+      <div class="form-izgara" style="grid-template-columns:repeat(3,1fr)">
+        <div class="alan"><label>Büyük</label><input class="girdi" inputmode="numeric" data-b placeholder="ör. 120"></div>
+        <div class="alan"><label>Küçük</label><input class="girdi" inputmode="numeric" data-k placeholder="ör. 80"></div>
+        <div class="alan"><label>Nabız</label><input class="girdi" inputmode="numeric" data-n placeholder="—"></div>
+        <div class="alan tam"><label>Tarih</label><input class="girdi" type="date" data-t value="${anahtar()}" max="${anahtar()}"></div>
+      </div>
+      <button class="dugme tam" data-kaydet>Kaydet</button>
+      <div class="grafik-kutu" data-g></div>
+      ${gecmisListesi('tansiyon', (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`)}`,
+  });
+  const l = veri().tansiyon || [];
+  if (l.length) grafikCiz(sayfa, (w) => cizgiGrafik({ noktalar: l.map((x) => ({ t: x.t, y: x.buyuk })), ikinci: l.map((x) => ({ t: x.t, y: x.kucuk })), sinirlar: [{ y: 140, ad: '140' }, { y: 90, ad: '90' }], trendVar: false, birim: 'mmHg', yukseklik: 180, genislik: w }));
+  silBagla(sayfa, 'tansiyon', () => { kapat(); setTimeout(tansiyonAc, 260); });
+  sayfa.querySelector('[data-kaydet]').onclick = () => {
+    const b = parseInt(sayfa.querySelector('[data-b]').value, 10), k = parseInt(sayfa.querySelector('[data-k]').value, 10), n = parseInt(sayfa.querySelector('[data-n]').value, 10);
+    if (!(b >= 70 && b <= 260 && k >= 40 && k <= 160 && b > k)) { bildir('Büyük ve küçük değeri kontrol et (ör. 128 / 82)'); return; }
+    kaydet('tansiyon', { t: sayfa.querySelector('[data-t]').value || anahtar(), zaman: new Date().toTimeString().slice(0, 5), buyuk: b, kucuk: k, nabiz: n >= 30 && n <= 220 ? n : null });
+    kapat();
+    const u = tansiyonUyari();
+    bildir(u ? (u.acil ? 'Tansiyon çok yüksek: Ölçüm > Sağlık kartındaki uyarıyı oku' : 'İki ölçümde de 140/90 üstü: doktora görünmeni öneririz') : `${b}/${k} kaydedildi, ${tansiyonSinif(b, k).ad}`);
+  };
+}
+
+function nabizAc() {
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Dinlenme nabzı',
+    icerik: `
+      <p class="ikincil kucuk">Sabah uyanınca, yataktan kalkmadan bileğinden ya da boynundan 30 saniye say, 2 ile çarp. Kilo verdikçe ve yürüdükçe düşer; kondisyonun iyileştiğinin güzel bir göstergesi.</p>
+      <div class="girdi-birim"><input class="girdi buyuk" inputmode="numeric" data-n placeholder="72"><span>atım/dk</span></div>
+      <button class="dugme tam" data-kaydet>Kaydet</button>
+      <div class="grafik-kutu" data-g></div>
+      ${gostergeler()}
+      ${gecmisListesi('nabiz', (x) => `<span class="esnek"><b>${x.deger} atım/dk${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span>${rozet(nabizSinif(x.deger))}`)}`,
+  });
+  const l = veri().nabiz || [];
+  if (l.length >= 2) grafikCiz(sayfa, (w) => cizgiGrafik({ noktalar: l.map((x) => ({ t: x.t, y: x.deger })), trendVar: false, birim: '', yukseklik: 150, genislik: w }));
+  silBagla(sayfa, 'nabiz', () => { kapat(); setTimeout(nabizAc, 260); });
+  sayfa.querySelector('[data-kaydet]').onclick = () => {
+    const n = parseInt(sayfa.querySelector('[data-n]').value, 10);
+    if (!(n >= 30 && n <= 200)) { bildir('Nabzı kontrol et'); return; }
+    kaydet('nabiz', { t: anahtar(), deger: n });
+    kapat(); bildir(`${n} atım/dk kaydedildi`);
+  };
+}
+
+// Saatten gelen göstergeler (yalnızca bilgi): kalp hızı değişkenliği ve gece oksijen doygunluğu
+function gostergeler() {
+  const g = store.get().hcGosterge || {};
+  const son = (l) => l?.at(-1);
+  const hrv = son(g.hrv), spo2 = son(g.spo2);
+  if (!hrv && !spo2) return '';
+  return `<div><p class="bolum-baslik">Saatten gelen göstergeler</p><div class="liste">
+    ${hrv ? `<div class="liste-ogesi"><span class="esnek"><b>Kalp hızı değişkenliği</b><span>${tarihYaz(hrv.t)}, yüksek olması genelde iyi dinlenmeyi gösterir</span></span><span class="sag-deger">${hrv.deger}<small>ms</small></span></div>` : ''}
+    ${spo2 ? `<div class="liste-ogesi"><span class="esnek"><b>Gece oksijen doygunluğu</b><span>${tarihYaz(spo2.t)}, %95 ve üstü olağan</span></span><span class="sag-deger">%${ondalik(spo2.deger)}</span></div>` : ''}
+  </div><p class="ikincil kucuk">Yalnızca bilgi için; tanı aracı değildir.</p></div>`;
+}
+
+// Akıllı tartının vücut yağı yüzdesi: mezura (Navy) yüzdesinden ayrı seri, iki yöntem karıştırılmaz
+function yagAc() {
+  const l = veri().yagTarti || [];
+  const { sayfa } = sayfaAc({
+    baslik: 'Vücut yağı (tartı)',
+    icerik: `
+      <p class="ikincil kucuk">Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; sudan ve saatten çok etkilenir. Mezura ile hesaplanan (Navy) yüzdeden farklı bir yöntem olduğu için ayrı gösterilir; ikisini birbiriyle karşılaştırma, her birinin kendi eğilimine bak. En tutarlısı: her sabah aynı saatte, tuvaletten sonra, aç karnına.</p>
+      <div class="grafik-kutu" data-g></div>
+      <div class="liste">${[...l].reverse().slice(0, 30).map((x) => `<div class="liste-ogesi"><span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span></div>`).join('')}</div>`,
+  });
+  if (l.length >= 2) grafikCiz(sayfa, (w) => cizgiGrafik({ noktalar: l.map((x) => ({ t: x.t, y: x.yuzde })), trendVar: true, birim: '%', yukseklik: 150, genislik: w }));
+}
+
+function uykuAc() {
+  let kalite = 3;
+  // Bu gecenin kaydı saatten geldiyse form onunla dolu açılır: saat yatışı yanlış algıladıysa düzeltip kaydedersin
+  const bugunHc = (veri().uyku || []).find((x) => x.t === anahtar() && x.kaynak === 'hc');
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Uyku',
+    sinif: 'tam-boy',
+    icerik: `
+      <p class="ikincil kucuk">Dün gece ne zaman yattın, bu sabah ne zaman kalktın? 6 saatin altındaki uyku ertesi gün iştahı artırır.</p>
+      ${bugunHc ? `<div class="oneri">${ikon('saat')}<div><b>Bu gece saatinden geldi${bugunHc.kaynakAd ? ` (${esc(bugunHc.kaynakAd)})` : ''}</b><p>${bugunHc.yatis}–${bugunHc.kalkis}, ${ondalik(bugunHc.saat)} saat${bugunHc.derin != null ? `, derin %${bugunHc.derin}, REM %${bugunHc.rem}` : ''}. Saat yatışı yanlış algıladıysa (ör. kanepede uyuklama) saatleri düzeltip kaydet; senin girdiğin geçerli olur.</p></div></div>` : ''}
+      <div class="form-izgara">
+        <div class="alan"><label>Yatış</label><input class="girdi" type="time" data-y value="${bugunHc?.yatis || '23:30'}"></div>
+        <div class="alan"><label>Kalkış</label><input class="girdi" type="time" data-k value="${bugunHc?.kalkis || '07:00'}"></div>
+      </div>
+      <div class="alan"><span class="etiket">Kalite</span><div class="cip-sira sar">${[1, 2, 3, 4, 5].map((n) => `<button class="cip" data-q="${n}" aria-pressed="${n === kalite}">${n}, ${KALITE[n]}</button>`).join('')}</div></div>
+      <p class="ikincil" data-sure></p>
+      <button class="dugme tam" data-kaydet>Kaydet</button>
+      <div class="grafik-kutu" data-g></div>
+      ${gecmisListesi('uyku', (x) => `<span class="esnek"><b>${ondalik(x.saat)} saat${kaynak(x)}</b><span>${tarihYaz(x.t)}, ${x.yatis}–${x.kalkis}, ${uykuAlt(x)}</span></span>${x.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : ''}`)}`,
+  });
+  const sureYaz = () => { sayfa.querySelector('[data-sure]').textContent = `${ondalik(uykuSaati(sayfa.querySelector('[data-y]').value || '23:30', sayfa.querySelector('[data-k]').value || '07:00'))} saat uyku`; };
+  sureYaz();
+  sayfa.addEventListener('input', sureYaz);
+  const l = veri().uyku || [];
+  if (l.length >= 2) grafikCiz(sayfa, (w) => cizgiGrafik({ noktalar: l.map((x) => ({ t: x.t, y: x.saat })), sinirlar: [{ y: 7, ad: '7 sa' }], trendVar: false, birim: 'sa', yukseklik: 150, genislik: w }));
+  silBagla(sayfa, 'uyku', () => { kapat(); setTimeout(uykuAc, 260); });
+  sayfa.addEventListener('click', (e) => {
+    const q = e.target.closest('[data-q]');
+    if (q) { kalite = +q.dataset.q; sayfa.querySelectorAll('[data-q]').forEach((x) => x.setAttribute('aria-pressed', x === q)); return; }
+    if (!e.target.closest('[data-kaydet]')) return;
+    const yatis = sayfa.querySelector('[data-y]').value, kalkis = sayfa.querySelector('[data-k]').value;
+    if (!yatis || !kalkis) { bildir('Saatleri gir'); return; }
+    const saat = uykuSaati(yatis, kalkis);
+    store.guncelle((s) => { s.saglikVeri ??= {}; s.saglikVeri.uyku = (s.saglikVeri.uyku || []).filter((x) => x.t !== anahtar()); });
+    kaydet('uyku', { t: anahtar(), yatis, kalkis, saat, kalite });
+    kapat();
+    bildir(kisaUyku() ? 'Üç gecedir 6 saatin altında uyuyorsun; bu gece erken yatmayı dene' : `${ondalik(saat)} saat kaydedildi`);
+  });
+}
+
+function tahlilAc() {
+  const p = store.get().profil;
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Kan tahlili',
+    sinif: 'tam-boy',
+    icerik: `
+      <p class="ikincil kucuk">Aile hekiminden isteyebilirsin. Başlangıçta bir kez ve 3 ayda bir yaptırırsan kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün. Boş bıraktıkların kaydedilmez.</p>
+      <div class="alan"><label>Tahlil tarihi</label><input class="girdi" type="date" data-t value="${anahtar()}" max="${anahtar()}"></div>
+      ${Object.entries(TAHLIL).map(([k, t]) => `
+        <div class="tahlil-satir"><label for="th-${k}"><b>${t.ad}</b><span class="ikincil kucuk">Hedef ${t.aralik} ${t.birim}</span></label>
+          <div class="girdi-birim"><input id="th-${k}" class="girdi" inputmode="decimal" data-th="${k}"><span>${t.birim}</span></div><span data-deg="${k}"></span></div>`).join('')}
+      <button class="dugme tam" data-kaydet>Kaydet</button>
+      ${(veri().tahlil || []).length ? `<div><p class="bolum-baslik">Geçmiş tahliller</p>${tahlilTablosu(p.cinsiyet)}</div>` : ''}`,
+  });
+  sayfa.addEventListener('input', (e) => {
+    const k = e.target.dataset.th;
+    if (!k) return;
+    const d = tahlilDegerlendir(k, okuSayi(e.target.value), p.cinsiyet);
+    sayfa.querySelector(`[data-deg="${k}"]`).innerHTML = d ? rozet(d) : '';
+  });
+  sayfa.querySelector('[data-kaydet]').onclick = () => {
+    const kayit = { t: sayfa.querySelector('[data-t]').value || anahtar() };
+    let n = 0;
+    sayfa.querySelectorAll('[data-th]').forEach((x) => { const v = okuSayi(x.value); if (v > 0) { kayit[x.dataset.th] = v; n++; } });
+    if (!n) { bildir('En az bir değer gir'); return; }
+    kaydet('tahlil', kayit);
+    kapat(); bildir('Tahlil kaydedildi');
+  };
+}
+
+function tahlilTablosu(cinsiyet) {
+  const l = veri().tahlil || [];
+  const son = l.slice(-4);
+  return `<div class="tahlil-tablo"><table><thead><tr><th></th>${son.map((x) => `<th>${tarihYaz(x.t, true)}</th>`).join('')}</tr></thead><tbody>
+    ${Object.entries(TAHLIL).map(([k, t]) => `<tr><th>${t.ad}</th>${son.map((x) => { const d = x[k] != null ? tahlilDegerlendir(k, x[k], cinsiyet) : null; return `<td class="${d?.renk || ''}">${x[k] != null ? (t.ondalik ? ondalik(x[k]) : sayi(x[k])) : '—'}</td>`; }).join('')}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function formAc() {
+  const l = veri().form || [];
+  const onceki = l.at(-1) || {};
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Form testi',
+    sinif: 'tam-boy',
+    icerik: `
+      <p class="ikincil kucuk">Ayda bir, 5 dakikalık test. Tartı yavaşladığında seni tutacak olan bu rakamlar: daha çok kalkabiliyor, daha hızlı yürüyor, daha rahat merdiven çıkıyorsun. Yapamadıklarını boş bırak.</p>
+      ${FORM.map((f) => `
+        <div class="tahlil-satir"><label for="fm-${f.id}"><b>${f.ad}</b><span class="ikincil kucuk">${esc(f.nasil)}</span></label>
+          <div class="girdi-birim"><input id="fm-${f.id}" class="girdi" inputmode="decimal" data-fm="${f.id}" placeholder="${onceki[f.id] != null ? ondalik(onceki[f.id]) : ''}"><span>${f.birim}</span></div></div>`).join('')}
+      <div class="alan"><label>Not (isteğe bağlı)</label><textarea class="girdi" rows="2" maxlength="200" data-not placeholder="Ör. eski kot pantolonum oldu"></textarea></div>
+      <button class="dugme tam" data-kaydet>Kaydet</button>
+      ${gecmisListesi('form', (x) => `<span class="esnek"><b>${tarihYaz(x.t)}</b><span>${FORM.filter((f) => x[f.id] != null).map((f) => `${f.ad}: ${ondalik(x[f.id])} ${f.birim}`).join(', ')}${x.not ? `, “${esc(x.not)}”` : ''}</span></span>`)}`,
+  });
+  silBagla(sayfa, 'form', () => { kapat(); setTimeout(formAc, 260); });
+  sayfa.querySelector('[data-kaydet]').onclick = () => {
+    const kayit = { t: anahtar() };
+    let n = 0;
+    sayfa.querySelectorAll('[data-fm]').forEach((x) => { const v = okuSayi(x.value); if (v > 0) { kayit[x.dataset.fm] = v; n++; } });
+    const not = sayfa.querySelector('[data-not]').value.trim();
+    if (not) kayit.not = not;
+    if (!n && !not) { bildir('En az bir değer gir'); return; }
+    kaydet('form', kayit);
+    kapat(); bildir('Form testi kaydedildi; İlerleme\'de ilk testinle karşılaştırılır');
+  };
+}

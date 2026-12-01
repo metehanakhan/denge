@@ -1,0 +1,8 @@
+{
+  "varsayilan": "f6",
+  "simgeler": [
+    { "id": "f6", "ad": "F6", "aciklama": "Mercan dalgalı şerit, siyah zemin", "arka": "#141416", "alias": "DengeF6" },
+    { "id": "mevcut", "ad": "Mevcut", "aciklama": "Yuvarlak mezura, lacivert zemin", "arka": "#101833", "alias": "DengeMevcut" },
+    { "id": "t6", "ad": "T6", "aciklama": "Dalgalı şerit, petrol mavisi zemin", "arka": "#0E3540", "alias": "DengeT6" }
+  ]
+}

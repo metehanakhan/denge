@@ -1,0 +1,322 @@
+// Hazır günlük menüler: Türk mutfağından örnek günler. Her öğün kendi bütçesine ölçeklenir.
+// Kalem: [besinId, porsiyonSırası, adet, sabit?]  sabit = ölçeklenmez (yumurta, çay, salata gibi).
+// disari: dışarıda yenen öğünler (lokanta, davet); bunlarda "az tuzlu pişir" önerisi yapılamaz.
+import { FOODS } from './foods.js';
+import { besinDeger, ogunButceleri, gunlukSodyumSiniri } from './calc.js';
+
+export const MENU_TURLERI = [
+  { id: 'ev', ad: 'Evde' },
+  { id: 'is', ad: 'İş yeri' },
+  { id: 'disarida', ad: 'Dışarıda' },
+  { id: 'misafir', ad: 'Misafirlik' },
+  { id: 'hafta-sonu', ad: 'Hafta sonu' },
+];
+
+const S = true;
+export const MENULER = [
+  {
+    id: 'klasik-ev', tur: 'ev', ad: 'Klasik ev günü', aciklama: 'Yumurtalı kahvaltı, öğlen tavuk sote, akşam kuru fasulye pilav.',
+    ogunler: {
+      kahvalti: [['haslanmis-yumurta', 0, 2, S], ['beyaz-peynir-light', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['siyah-zeytin', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['mercimek-corbasi', 0, 1], ['tavuk-sote', 0, 1], ['bulgur-pilavi', 0, 1], ['cacik', 1, 1, S]],
+      aksam: [['kuru-fasulye', 0, 1], ['pirinc-pilavi', 0, 0.75], ['coban-salata', 0, 1, S], ['ayran', 0, 1, S]],
+      ara: [['elma', 0, 1, S], ['badem', 1, 1]],
+    },
+  },
+  {
+    id: 'menemen-zeytinyagli', tur: 'ev', ad: 'Menemen ve zeytinyağlı', aciklama: 'Menemenle kahvaltı, öğlen taze fasulye ve köfte, akşam fırın tavuk.',
+    ogunler: {
+      kahvalti: [['menemen', 0, 1], ['beyaz-peynir', 1, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['zeytinyagli-taze-fasulye', 0, 1], ['izgara-kofte', 1, 0.75], ['yogurt-light', 0, 1, S], ['kepekli-ekmek', 0, 1]],
+      aksam: [['firin-tavuk-sebzeli', 0, 1], ['bulgur-pilavi', 0, 1], ['mevsim-salata', 0, 1, S]],
+      ara: [['suzme-yogurt-yagsiz', 0, 1], ['cilek', 0, 1, S], ['badem', 1, 0.5]],
+    },
+  },
+  {
+    id: 'etli-nohut', tur: 'ev', ad: 'Etli nohut günü', aciklama: 'Peynirli omlet, öğlen etli nohut pilav, akşam ızgara levrek.',
+    ogunler: {
+      kahvalti: [['omlet-peynirli', 0, 1], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cavdar-ekmek', 0, 2]],
+      ogle: [['etli-nohut', 0, 1], ['pirinc-pilavi', 0, 0.75], ['cacik', 1, 1, S]],
+      aksam: [['ezogelin', 0, 1, S], ['levrek-izgara', 0, 1], ['roka', 1, 1, S], ['patates-haslanmis', 0, 1]],
+      ara: [['kefir', 0, 1], ['ceviz', 1, 0.5]],
+    },
+  },
+  {
+    id: 'bakliyat', tur: 'ev', ad: 'Bütçe dostu bakliyat günü', aciklama: 'Ucuz, doyurucu ve lifli: yeşil mercimek, kıymalı ıspanak, barbunya.',
+    ogunler: {
+      kahvalti: [['haslanmis-yumurta', 0, 2, S], ['yulaf-ekmek', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['yesil-mercimek-yemegi', 0, 1], ['bulgur-pilavi', 0, 0.75], ['yogurt-light', 0, 1, S]],
+      aksam: [['ispanak-kiymali', 0, 1], ['barbunya', 0, 1], ['tam-bugday-ekmek', 0, 1], ['yogurt-light', 0, 1, S]],
+      ara: [['muz', 0, 1, S], ['kefir', 0, 1]],
+    },
+  },
+  {
+    id: 'firin-tavuk', tur: 'ev', ad: 'Fırın tavuk ve sebze', aciklama: 'Hafif öğle, akşam tepside patatesli tavuk.',
+    ogunler: {
+      kahvalti: [['omlet-sade', 0, 1], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['kepekli-ekmek', 0, 2]],
+      ogle: [['tavuk-suyu-corba', 0, 1, S], ['zeytinyagli-pirasa', 0, 1], ['suzme-yogurt-yagsiz', 0, 1], ['tam-bugday-ekmek', 0, 1]],
+      aksam: [['firin-tavuk-patates', 0, 1], ['mevsim-salata', 0, 1, S], ['ayran', 0, 1, S]],
+      ara: [['armut', 0, 1, S], ['ceviz', 1, 0.5]],
+    },
+  },
+  {
+    id: 'yanina-gotur', tur: 'is', ad: 'İşe yanında götür', aciklama: 'Akşamdan hazırlanan kutu: tavuk ve kısır. Kahvaltı yulaf.',
+    ogunler: {
+      kahvalti: [['yulaf-lapasi', 0, 1], ['muz', 0, 1, S], ['ceviz', 1, 0.5]],
+      ogle: [['tavuk-gogsu-izgara', 0, 1], ['kisir', 0, 1], ['mevsim-salata-sossuz', 0, 1, S], ['ayran', 0, 1, S]],
+      aksam: [['izgara-kofte', 1, 1], ['firin-sebze', 0, 1], ['yogurt-light', 0, 1, S], ['tam-bugday-ekmek', 0, 1]],
+      ara: [['suzme-yogurt-yagsiz', 0, 1], ['elma', 0, 1, S]],
+    },
+  },
+  {
+    id: 'esnaf-lokantasi', tur: 'is', disari: ['ogle'], ad: 'Esnaf lokantası', aciklama: 'Çorba + sebze yemeği + bulgur, yanında ayran. Ekmeği tek dilim.',
+    ogunler: {
+      kahvalti: [['haslanmis-yumurta', 0, 2, S], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['mercimek-corbasi', 0, 1], ['etli-taze-fasulye', 0, 1], ['bulgur-pilavi', 0, 1], ['ayran', 0, 1, S]],
+      aksam: [['tavuk-but-izgara', 1, 1], ['ispanak-zeytinyagli', 0, 1], ['yogurt-tam-yagli', 0, 1, S]],
+      ara: [['portakal', 0, 1, S], ['findik', 1, 1]],
+    },
+  },
+  {
+    id: 'ofis-hafif-aksam', tur: 'is', disari: ['ogle'], ad: 'Ofis günü, hafif akşam', aciklama: 'Öğlen tavuk şiş dürüm, akşam ızgara somon.',
+    ogunler: {
+      kahvalti: [['simit', 1, 1], ['beyaz-peynir-light', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['durum-tavuk-sis', 0, 1], ['ayran', 0, 1, S]],
+      aksam: [['sebze-corbasi', 0, 1, S], ['somon-izgara', 0, 1], ['mevsim-salata', 0, 1, S], ['bulgur-pilavi', 0, 0.5]],
+      ara: [['kefir', 0, 1], ['muz', 0, 1, S]],
+    },
+  },
+  {
+    id: 'yogun-gun', tur: 'is', disari: ['kahvalti', 'ogle'], ad: 'Yoğun gün / vardiya', aciklama: 'Ayaküstü tost, öğlen nohutlu pilav, akşam ızgara hamsi.',
+    ogunler: {
+      kahvalti: [['tost-kasarli', 0, 1], ['ayran', 0, 1, S]],
+      ogle: [['nohutlu-tavuklu-pilav', 0, 1], ['ayran', 0, 1, S]],
+      aksam: [['mercimek-corbasi', 0, 1], ['hamsi-izgara', 0, 1], ['mevsim-salata', 0, 1, S], ['tam-bugday-ekmek', 0, 1]],
+      ara: [['protein-bar', 0, 1], ['elma', 0, 1, S]],
+    },
+  },
+  {
+    id: 'kebapci', tur: 'disarida', disari: ['aksam'], ad: 'Kebapçıda akıllı seçim', aciklama: 'Akşam tavuk şiş, salata ve yarım lavaş; Adana yerine şiş.',
+    ogunler: {
+      kahvalti: [['omlet-sade', 0, 1], ['beyaz-peynir', 1, 1, S], ['domates', 0, 1, S], ['kepekli-ekmek', 0, 2]],
+      ogle: [['kuru-fasulye', 0, 1], ['pirinc-pilavi', 0, 0.5], ['tursu', 0, 1, S]],
+      aksam: [['tavuk-sis', 1, 1], ['coban-salata', 0, 1, S], ['ayran', 0, 1, S], ['lavas', 1, 1]],
+      ara: [['elma', 0, 1, S], ['yer-fistigi', 0, 0.5]],
+    },
+  },
+  {
+    id: 'balikci', tur: 'disarida', disari: ['aksam'], ad: 'Balıkçıda akşam', aciklama: 'Izgara levrek, roka, haşlanmış patates; kızartma ve meze yerine salata.',
+    ogunler: {
+      kahvalti: [['menemen', 0, 1], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['tavuk-gogsu-izgara', 0, 1], ['bulgur-pilavi', 0, 1], ['cacik', 1, 1, S]],
+      aksam: [['levrek-izgara', 0, 1], ['roka', 1, 2, S], ['patates-haslanmis', 0, 1], ['mevsim-salata', 0, 1, S]],
+      ara: [['suzme-yogurt-yagsiz', 0, 1], ['kiraz', 0, 1]],
+    },
+  },
+  {
+    id: 'pideci', tur: 'disarida', disari: ['ogle', 'aksam'], ad: 'Pideci ve dönerci', aciklama: 'Öğlen lahmacun bol yeşillikle, akşam tavuk döner bulgurla. Çorba ve ayran yerine salata ve yoğurt: dışarıdaki yemek zaten tuzlu.',
+    ogunler: {
+      kahvalti: [['haslanmis-yumurta', 0, 2, S], ['beyaz-peynir-light', 0, 1], ['cavdar-ekmek', 0, 2], ['salatalik', 0, 1, S]],
+      ogle: [['lahmacun', 0, 1], ['mevsim-salata-sossuz', 0, 1, S], ['yogurt-light', 0, 1, S]],
+      aksam: [['doner-tavuk', 0, 1], ['bulgur-pilavi', 0, 1], ['coban-salata', 0, 1, S]],
+      ara: [['kefir', 0, 1], ['mandalina', 0, 2, S]],
+    },
+  },
+  {
+    id: 'misafirlik', tur: 'misafir', disari: ['aksam'], ad: 'Akşam misafirliği', aciklama: 'Gün içinde hafif ve proteinli; akşam sofrasında sarma, salata ve bir dilim tatlı.',
+    ogunler: {
+      kahvalti: [['yulaf-lapasi', 0, 1], ['muz', 0, 1, S], ['badem', 1, 0.5]],
+      ogle: [['mercimek-corbasi', 0, 1], ['tavuk-gogsu-izgara', 0, 1], ['mevsim-salata', 0, 1, S]],
+      aksam: [['etli-sarma', 1, 1], ['coban-salata', 0, 1, S], ['kisir', 0, 0.5], ['baklava', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
+      ara: [['elma', 0, 1, S], ['suzme-yogurt-yagsiz', 0, 1]],
+    },
+  },
+  {
+    id: 'dugun', tur: 'misafir', disari: ['aksam'], ad: 'Davet / düğün günü', aciklama: 'Gün içinde hafif ve az tuzlu; akşam küçük kase düğün çorbası, haşlama et, cacık ve küçük sütlaç; pilavı atla.',
+    ogunler: {
+      kahvalti: [['haslanmis-yumurta', 0, 2, S], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2]],
+      ogle: [['tavuk-gogsu-haslama', 0, 1], ['bulgur-pilavi', 0, 0.75], ['mevsim-salata-sossuz', 0, 1, S], ['yogurt-light', 0, 1, S]],
+      aksam: [['dugun-corbasi', 0, 0.5], ['haslama-et', 0, 1], ['cacik', 1, 1, S], ['sutlac', 0, 0.5, S]],
+      ara: [['kefir', 0, 1], ['portakal', 0, 1, S]],
+    },
+  },
+  {
+    id: 'serpme', tur: 'hafta-sonu', ad: 'Hafta sonu serpme kahvaltı', aciklama: 'Geç ve keyifli kahvaltı; öğlen hafif, akşam köfte ve fırın sebze.',
+    ogunler: {
+      kahvalti: [['sahanda-yumurta', 1, 1, S], ['beyaz-peynir', 0, 1], ['kasar-light', 0, 1], ['siyah-zeytin', 0, 1, S], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['bal', 0, 1, S], ['tam-bugday-ekmek', 0, 1], ['cay-sekersiz', 0, 3, S]],
+      ogle: [['mercimek-corbasi', 0, 1], ['gozleme-ispanakli', 1, 1], ['ayran', 0, 1, S]],
+      aksam: [['izgara-kofte', 1, 1], ['firin-sebze', 0, 1], ['yogurt-light', 0, 1, S]],
+      ara: [['karpuz', 0, 1, S], ['leblebi', 0, 1]],
+    },
+  },
+  {
+    id: 'pazar-mangal', tur: 'hafta-sonu', ad: 'Pazar kahvaltısı ve mangal', aciklama: 'Menemenli kahvaltı, akşam tavuk şiş ve közlenmiş sebze.',
+    ogunler: {
+      kahvalti: [['menemen', 0, 1], ['beyaz-peynir-light', 0, 1], ['yesil-zeytin', 0, 1, S], ['domates', 0, 1, S], ['cavdar-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['yayla-corbasi', 0, 1], ['kisir', 0, 1], ['ayran', 0, 1, S]],
+      aksam: [['tavuk-sis', 1, 1], ['izgara-sebze', 0, 1], ['coban-salata', 0, 1, S], ['lavas', 1, 1]],
+      ara: [['suzme-yogurt-yagsiz', 0, 1], ['cilek', 0, 1, S], ['findik', 1, 0.5]],
+    },
+  },
+];
+
+const besinBy = new Map(FOODS.map((f) => [f.id, f]));
+const besin = (id) => besinBy.get(id);
+const kalemKcal = (k) => { const b = besin(k.f); return (b.k * k.g * k.m) / 100; };
+const kalemNa = (k) => { const b = besin(k.f); return ((b.s || 0) * k.g * k.m * (k.azTuz ? AZ_TUZ_ORANI : 1)) / 100; };
+const ADIM = 0.25;
+
+// ---------- Tuz ----------
+// Sodyum sınırı aşılırsa önce bu takaslar denenir (sırayla): light peynir, daha az zeytin, turşu yerine salata, ayran yerine yoğurt + su.
+export const TUZ_TAKAS = [
+  { kaynak: 'tursu', yerine: 'mevsim-salata-sossuz', not: 'Turşu yerine sossuz salata' },
+  { kaynak: 'ayran', yerine: 'yogurt-light', not: 'Ayran yerine yoğurt + su (tuzsuz)' },
+  { kaynak: 'beyaz-peynir', yerine: 'beyaz-peynir-light', not: 'Tam yağlı yerine light beyaz peynir' },
+  { kaynak: 'kasar-peyniri', yerine: 'kasar-light', not: 'Kaşar yerine light kaşar' },
+  { kaynak: 'siyah-zeytin', yarim: true, not: 'Zeytin yarıya indi' },
+  { kaynak: 'yesil-zeytin', yarim: true, not: 'Zeytin yarıya indi' },
+  { kaynak: 'beyaz-peynir-light', yerine: 'lor-yagsiz', not: 'Beyaz peynir yerine yağsız lor (daha az tuzlu)' },
+];
+// Evde pişen yemeklerde tuz yarıya indirilebilir ("az tuzlu pişir"). Veritabanındaki ev yemekleri ~%1 tuzla
+// pişmiş değerlerdir (bir kase mercimek çorbası ~800 mg sodyum); tuzu yarıya indirmek tadı az değiştirir, sodyumu belirgin düşürür.
+export const AZ_TUZ_ORANI = 0.5;
+// "Pirinç pilavı (tereyağlı)" → "Pirinç pilavı (tereyağlı, az tuzlu)"
+export const azTuzluAd = (ad) => (/\)$/.test(ad) ? ad.replace(/\)$/, ', az tuzlu)') : `${ad} (az tuzlu)`);
+const PISEN_KAT = new Set(['Ev Yemekleri', 'Çorbalar', 'Baklagil']);
+const PISEN_ID = new Set(['menemen', 'omlet-sade', 'omlet-peynirli', 'sahanda-yumurta', 'cacik', 'coban-salata', 'mevsim-salata', 'kisir',
+  'pirinc-pilavi', 'bulgur-pilavi', 'makarna-sade', 'makarna-salcali', 'makarna-tam-bugday', 'izgara-kofte', 'tavuk-kofte', 'tavuk-sis',
+  'tavuk-gogsu-izgara', 'tavuk-gogsu-haslama', 'tavuk-but-izgara', 'haslama-et', 'izgara-sebze', 'firin-patates', 'levrek-izgara', 'hamsi-izgara']);
+export const evdePisebilir = (fid) => PISEN_ID.has(fid) || PISEN_KAT.has(besinBy.get(fid)?.kat);
+// Tuzlu kalem küçülünce kalori bu az tuzlu kalemlerle tamamlanır (öğüne göre).
+const DENGE = { kahvalti: [['muz', 0], ['ceviz', 0], ['sut-yarim-yagli', 0]], ogle: [['pirinc-haslanmis', 0], ['patates-haslanmis', 0], ['muz', 0]], aksam: [['pirinc-haslanmis', 0], ['patates-haslanmis', 0], ['elma', 0]], ara: [['muz', 0], ['ceviz', 0], ['kuru-kayisi', 1]] };
+
+function kalemYap([f, pi, m, sabit]) {
+  const b = besin(f);
+  if (!b) throw new Error('Menüde bilinmeyen besin: ' + f);
+  const [porAd, g] = b.por[pi] || b.por[0];
+  return { f, pi, porAd, g, m, sabit: !!sabit, m0: m, mOrj: m };
+}
+
+// Bir öğünü bütçesine ölçekle: esnek kalemleri birlikte büyüt/küçült, çeyrek porsiyona yuvarla, sonra ince ayar.
+// kilitli: tuz için küçültülen kalemler (yeniden büyütülmez).
+function olcekle(k, butce) {
+  const sabitK = k.filter((x) => x.sabit || x.kilit).reduce((a, x) => a + kalemKcal(x), 0);
+  const esnek = k.filter((x) => !x.sabit && !x.kilit);
+  const esnekK = esnek.reduce((a, x) => a + kalemKcal({ ...x, m: x.m0 }), 0);
+  if (!esnek.length || esnekK <= 0) return;
+  const f = Math.min(2.5, Math.max(0.4, (butce - sabitK) / esnekK));
+  for (const x of esnek) x.m = Math.max(ADIM, Math.round((x.m0 * f) / ADIM) * ADIM);
+  const toplam = () => k.reduce((a, x) => a + kalemKcal(x), 0);
+  for (let tur = 0; tur < 12; tur++) {
+    const hata = toplam() - butce;
+    let enIyi = null;
+    for (const x of esnek) {
+      for (const d of [ADIM, -ADIM]) {
+        if (x.m + d < ADIM || x.m + d > Math.max(x.m0 * 3, 2)) continue;
+        const yeni = Math.abs(hata + (d * besin(x.f).k * x.g) / 100);
+        if (yeni < Math.abs(hata) - 1 && (!enIyi || yeni < enIyi.yeni)) enIyi = { x, d, yeni };
+      }
+    }
+    if (!enIyi) break;
+    enIyi.x.m += enIyi.d;
+  }
+}
+const cikti = (k) => k.filter((x) => x.m > 0).map((x) => {
+  const b = besin(x.f);
+  const gram = x.g * x.m;
+  const d = besinDeger(b, gram);
+  if (x.azTuz) d.s = Math.round(d.s * AZ_TUZ_ORANI);
+  return { besin: b, ad: x.azTuz ? azTuzluAd(b.ad) : b.ad, azTuz: !!x.azTuz, porAd: x.porAd, porG: x.g, mik: x.m, gram, ...d };
+});
+
+// Menüyü hedef kaloriye göre öğün öğün ölçekler; gün sodyumu naSinir'i (hedefin %125'i) aşmayacak şekilde düzeltir.
+export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
+  const butceler = ogunButceleri(hedef, p);
+  const og = Object.fromEntries(Object.entries(menu.ogunler).map(([o, l]) => [o, l.map(kalemYap)]));
+  for (const [o, k] of Object.entries(og)) olcekle(k, butceler[o]);
+  const gunNa = () => Object.values(og).flat().reduce((a, x) => a + kalemNa(x), 0);
+  const icSinir = naSinir - 15; // kalem başına yuvarlama payı
+  const notlar = [];
+  const kucuk = new Set(), eklenen = new Set(); // özet notlar için
+  const kisaAd = (f) => besin(f).ad.replace(/ \(.*\)$/, '').toLocaleLowerCase('tr');
+  // Öğünün kalorisini yalnızca az tuzlu denge kalemiyle bütçeye getir (diğer kalemler büyümez, tuz geri gelmez).
+  const ogunK = (k) => k.reduce((a, x) => a + kalemKcal(x), 0);
+  const dengele = (o) => {
+    const k = og[o];
+    const butce = butceler[o];
+    let d = k.find((x) => x.denge);
+    if (ogunK(k) < butce * 0.97 && !d) {
+      const aday = DENGE[o] || DENGE.ara;
+      const [f, pi] = aday.find(([f]) => !k.some((x) => x.f === f)) || aday[0];
+      d = k.find((x) => x.f === f);
+      if (!d) { d = { ...kalemYap([f, pi, 0]), m0: 0 }; k.push(d); }
+      d.denge = true;
+      eklenen.add(kisaAd(d.f));
+    }
+    if (!d) return;
+    while (ogunK(k) < butce * 0.97 && d.m < 6) d.m += ADIM;
+    while (ogunK(k) - kalemKcal({ ...d, m: ADIM }) > butce * 1.03 && d.m > ADIM) d.m -= ADIM;
+  };
+  // 0) Evde pişen yemeklerde tuzu yarıya indir (en tuzlu yemekten başlayarak)
+  const disari = new Set(menu.disari || []);
+  const azTuzlu = [];
+  while (gunNa() > icSinir) {
+    let en = null;
+    for (const [o, k] of Object.entries(og)) {
+      if (disari.has(o)) continue;
+      for (const x of k) if (!x.azTuz && x.m > 0 && evdePisebilir(x.f) && (!en || kalemNa(x) > kalemNa(en))) en = x;
+    }
+    if (!en || kalemNa(en) < 40) break;
+    en.azTuz = true;
+    azTuzlu.push(besin(en.f).ad.replace(/ \(.*\)$/, '').toLocaleLowerCase('tr'));
+  }
+  if (azTuzlu.length) notlar.push(`Evde pişirirken tuzu yarıya indir: ${azTuzlu.join(', ')}`);
+  // 1) Düşük tuzlu takaslar (gram korunur)
+  const takaslar = new Set();
+  for (const t of TUZ_TAKAS) {
+    if (gunNa() <= icSinir) break;
+    for (const [o, k] of Object.entries(og)) for (const x of k) {
+      if (x.f !== t.kaynak || x.m <= 0) continue;
+      if (t.yarim) x.m = Math.max(ADIM, Math.round((x.m / 2) / ADIM) * ADIM);
+      else {
+        const b = besin(t.yerine);
+        const pi = Math.min(x.pi, b.por.length - 1);
+        const g = b.por[pi][1];
+        x.m = Math.max(ADIM, Math.round(((x.g * x.m) / g) / ADIM) * ADIM); x.f = t.yerine; x.pi = pi; x.porAd = b.por[pi][0]; x.g = g;
+      }
+      x.kilit = true;
+      takaslar.add(t.not);
+      dengele(o);
+    }
+  }
+  // 2) Hâlâ fazlaysa: kalori başına en tuzlu kalemi çeyrek porsiyon küçült (ana yemek en az yarım porsiyon kalır),
+  //    eksilen kaloriyi aynı öğünde az tuzlu kalemle (pirinç, patates, meyve, ceviz) tamamla.
+  for (let i = 0; i < 120 && gunNa() > icSinir; i++) {
+    let en = null;
+    for (const [o, k] of Object.entries(og)) for (const x of k) {
+      if (x.denge) continue;
+      const taban = Math.min(x.mOrj ?? x.m0, 0.5);
+      if (x.m - ADIM < taban - 1e-9) continue;
+      const b = besin(x.f);
+      const yog = (b.s || 0) / Math.max(20, b.k);
+      if (yog > 0.8 && (!en || yog > en.yog)) en = { o, x, yog };
+    }
+    if (!en) break;
+    en.x.m -= ADIM;
+    kucuk.add(kisaAd(en.x.f));
+    dengele(en.o);
+  }
+  const sonuc = {};
+  let toplam = 0, na = 0;
+  for (const [o, k] of Object.entries(og)) {
+    const liste = cikti(k);
+    const kk = liste.reduce((a, x) => a + x.k, 0);
+    sonuc[o] = { liste, k: kk, butce: butceler[o] };
+    toplam += kk;
+    na += liste.reduce((a, x) => a + x.s, 0);
+  }
+  if (takaslar.size) notlar.push(`Takas: ${[...takaslar].map((x, i) => (i ? x.charAt(0).toLocaleLowerCase('tr') + x.slice(1) : x)).join('; ')}`);
+  if (kucuk.size) notlar.push(`Daha küçük porsiyon: ${[...kucuk].join(', ')}`);
+  if (eklenen.size) notlar.push(`Kalori açığı için eklendi: ${[...eklenen].join(', ')}`);
+  return { ogunler: sonuc, toplam, sodyum: na, naSinir, tuzNotlari: notlar };
+}

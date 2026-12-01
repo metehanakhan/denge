@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Denge</title>
+  <meta name="description" content="Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Reklamsız, hesapsız, veriler telefonunda.">
+  <meta name="theme-color" content="#152238">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="css/app.css">
+  <!-- İlk ekranın (Bugün) modülleri: zincirleme değil paralel insin. Diğer ekranlar ilk açılışta tembel yüklenir.
+       Liste tests/hesap.test.mjs ile denetlenir: app.js içe aktarma ağacı değişirse burası da güncellenmeli. -->
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/ortak.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/mod.js">
+  <link rel="modulepreload" href="js/foods.js">
+  <link rel="modulepreload" href="js/calc.js">
+  <link rel="modulepreload" href="js/enerji.js">
+  <link rel="modulepreload" href="js/content.js">
+  <link rel="modulepreload" href="js/antrenman.js">
+  <link rel="modulepreload" href="js/koc.js">
+  <link rel="modulepreload" href="js/program.js">
+  <link rel="modulepreload" href="js/saglik.js">
+  <link rel="modulepreload" href="js/oneri.js">
+  <link rel="modulepreload" href="js/charts.js">
+  <link rel="modulepreload" href="js/surum.js">
+  <link rel="modulepreload" href="js/saglikbag.js">
+  <link rel="modulepreload" href="js/sayfalar.js">
+  <link rel="modulepreload" href="js/elolcu.js">
+  <link rel="modulepreload" href="js/ayristir.js">
+  <link rel="modulepreload" href="js/yemekSec.js">
+  <link rel="modulepreload" href="js/tur.js">
+  <link rel="modulepreload" href="js/hikaye.js">
+  <link rel="modulepreload" href="js/rozet.js">
+  <link rel="modulepreload" href="js/sablon.js">
+  <link rel="modulepreload" href="js/kocEkran.js">
+  <link rel="modulepreload" href="js/modEkran.js">
+  <link rel="modulepreload" href="js/views/bugun.js">
+  <link rel="modulepreload" href="js/bildirim.js">
+  <link rel="modulepreload" href="js/tarif.js">
+  <script>
+    // Tema ilk boyamadan önce: Koyu / Açık / Sistem (profil.tema)
+    try {
+      var t = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).tema || 'koyu';
+      if (t === 'sistem') t = matchMedia('(prefers-color-scheme: light)').matches ? 'acik' : 'koyu';
+      document.documentElement.dataset.tema = t;
+      // Seçilen uygulama simgesi (F6 / Mevcut / T6) sekme ikonunda
+      var sm = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).simge;
+      if (sm === 'mevcut' || sm === 't6') document.querySelectorAll('link[rel="icon"]').forEach(function (l) { l.href = 'icons/' + sm + '/' + (l.type === 'image/svg+xml' ? 'icon.svg' : 'favicon-32.png'); });
+    } catch (e) { document.documentElement.dataset.tema = 'koyu'; }
+  </script>
+</head>
+<body>
+  <div class="uygulama">
+    <nav class="yan-menu" aria-label="Ana menü"></nav>
+    <div class="ana">
+      <header class="ust-bar"></header>
+      <main id="icerik" tabindex="-1"></main>
+    </div>
+    <nav class="alt-menu" aria-label="Ana menü"></nav>
+  </div>
+  <noscript>Denge'nin çalışması için JavaScript gerekiyor.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
