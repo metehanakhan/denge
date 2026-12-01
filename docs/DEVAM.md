@@ -5,7 +5,8 @@ Bağlam temizlenirse: önce CLAUDE.md, sonra bu dosya, sonra docs/KOORDINATOR_NO
 - **Kullanıcının isteği (1 Aralık akşam):** Prompt R'yi yap: `docs/tasarim/yeni/YENIDEN_TASARIM.md`'yi baştan sona uygula. Sıra: R0 güvenli alan, R1 tokenlar, R2 kurulum, R3 adım, R4 Bugün, R5 Öğünler, R6 Ölçüm ve 3B klipler, R7 İlerleme, R8 Daha, R9 kart pencere ve haftalık özet, R10 tablet ve iki tema. Her adımda önce/sonra görüntüsü (`docs/tasarim/yeni/ekran/`), testler, commit ("R1 tokenlar" …), bu dosya. Soru sorma, Türkçe raporla. Bitince 1.13.0 ve `docs/R_RAPORU.md` (telefon için 5 deneme maddesi), sonra dur.
 - **Şu an:** Kullanıcı eve gitti, orada devam edecek. **R0 bitti** (commit `4ac792c` "R0 güvenli alan", yerelde; GitHub'a gönderilmedi).
 - **Sıradaki adım:** R1 tokenlar ve fontlar:
-  - Onest (`docs/tasarim/yeni/fontlar/onest-*.woff2`) ve Instrument Serif İtalik (yalnız karşılama, "Hoş geldin", "Planın hazır", kilometre taşı) `fonts/` altına; Archivo kalkar; LISANSLAR.md.
+  - Onest (`docs/tasarim/yeni/fontlar/onest-*.woff2`) ve karşılama fontu **Unbounded 600** (yeni AÇIK not ve YENIDEN_TASARIM.md "Karşılama yazısı"; Instrument Serif DEĞİL): 30 px, -0.01em, satır 1,05; yalnız karşılama, "Hoş geldin", "Planın hazır", kilometre taşı. `fonts/` altına; Archivo kalkar; LISANSLAR.md.
+  - Koordinatörün commit'lenmemiş `KOORDINATOR_NOTLARI.md` / `YENIDEN_TASARIM.md` değişikliklerinde gerçek ad geçiyor: commit'lemeden önce "Deniz" yap.
   - Gece/Gün renk tablosu (brif §1 Renk), köşe 30/24–26/20–22/16.
   - Gece cam kart + ışıltı (en fazla 2), Gün beyaz kart + gölge + renkli kutular.
   - Mezura, "gölge yok" ve "degrade yok" testleri kalkar (tests/kimlik.test.mjs); birim ve ara nokta testleri kalır.
