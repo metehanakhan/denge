@@ -26,7 +26,7 @@
 | 10g | Görsel kimlik "Mezura": Archivo, mezura bileşeni, kart yerine satır, yeni düğmeler, ekran ekran uygulama | ✅ Prompt G (v1.11.0): Archivo, mezura bileşeni, kart yerine satır akışı, tek birincil düğme, gölge/degrade yok, AA kontrast testli; önce/sonra docs/tasarim/kimlik/ |
 | 10d | Deneyim dersleri: suçluluksuz dil, 2 dokunuşta kayıt, seri dondurma, haftanın özeti hikâyesi, önce/sonra | ✅ Prompt D (v1.12.0): suçluluk dili ve kırmızı testli, 'Dünkü gibi' tek dokunuş, seri + dondurma + dönüş kartı, kurulum sonu söz, haftanın özeti 4 kart + PNG, ay kolajı, somut kilometre taşları |
 | 10q | Gece sonu kalite turu ve sabah raporu | ✅ Prompt Q (v1.12.1): 183 test, duman 17/17, tıklama turu 716 dokunuş 0 hata (koyu, açık, %200, tablet), Deniz senaryosu ornek-profil.md ile tutuyor; docs/SABAH_RAPORU.md |
-| 11 | GitHub'a yayın, APK imzası, Pages | ⏳ Prompt 15 |
+| 11 | GitHub'a yayın, APK imzası, Pages | ✅ Prompt 15 (v1.12.2): depo metehanakhan/denge (açık, adsız, gizli e-posta), Pages https://metehanakhan.github.io/denge/, imzalı APK Releases'ta (imza anahtarla doğrulandı) |
 | 12 | Gerçek telefon testi → düzeltmeler | ⏳ docs/TELEFON_TESTI.md, sonra Prompt 16 |
 | — | İkon kararı (dalgalı mezura türevleri) | ⏳ Deniz seçecek |
 

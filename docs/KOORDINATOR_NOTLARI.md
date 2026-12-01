@@ -213,3 +213,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - Sonuç: 185/185, duman 17/17.
 - **Kurallar belgede:** "Birim kuralı" `docs/TEMA.md` ve `docs/kimlik/KIMLIK.md` içinde. KIMLIK.md koordinatörün commit'lenmemiş klasöründe; madde orada da duruyor.
 - **Demo verisi:** −5 kg rozeti önceden işaretlendi; ekran görüntülerinde kutlama penceresi açılmıyor.
+
+### Prompt 15 — GitHub'a yayın (v1.12.2) · Code raporu
+
+- Depo: https://github.com/metehanakhan/denge (herkese açık). Yayın öncesi ad belgelerden ve örnek veriden çıkarıldı (örnek profil "Deniz"); yayın geçmişi tek commit, yazar GitHub gizli e-postası. İş e-postalı eski geçmiş yalnızca yerelde (`yerel-gecmis` dalı, eski `v1.1.0` etiketi gönderilmedi).
+- Git'in genel ayarındaki başka hesap (<başka hesap>) değiştirilmedi; bu depo için yerel olarak gh kimliği (metehanakhan) kullanılıyor.
+- Pages: https://metehanakhan.github.io/denge/ (kaynak GitHub Actions; ilk iki çalıştırma Pages kapalı/yeniden çalıştırma aksaklığıyla düştü, temiz çalıştırma yeşil).
+- İmza anahtarı: `tools/anahtar-olustur.ps1` şifreyi ekrana yazmadan üretti (bilgisayardaki JDK 17 bulundu); `tools/gizli-ayarla.ps1` dört Secret'ı değer göstermeden ekledi. Yedek: proje içinde `anahtar/` + `C:\Users\…\Denge-anahtar-yedek` (yerel). Şirket OneDrive'ı ve şirket sunucusuna yönlendirilmiş "Belgeler" bilerek kullanılmadı; USB/kişisel bulut yedeği kullanıcıda.
+- APK: `v1.12.2` etiketi → android.yml yeşil → https://github.com/metehanakhan/denge/releases/download/v1.12.2/denge-1.12.2.apk (34,8 MB). İndirilip doğrulandı: APK imza bloğundaki sertifika anahtarın sertifikasıyla aynı.
+- Uyarı (iş akışında): Node 20 eylemleri ve setup-java@v4 kullanımdan kalkıyor; şimdilik çalışıyor, ileride sürüm yükseltilmeli.
