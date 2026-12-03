@@ -6,6 +6,7 @@ import { plan, gunToplam, tahmin, hallYolu, trend } from './calc.js';
 import { sayi, ondalik } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js';
 import * as C from './hikayeCizim.js';
+import { klipHtml, KLIPLI } from './manken.js';
 
 // ---------- Kişisel sayılar
 export function baglam(ozel = {}) {
@@ -243,7 +244,8 @@ function olcumGenel(b) {
 }
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
   const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
-  const k = [{ gorsel: res('dogru', `${r.ad} doğru ölçüm`), baslik: `${r.ad}: doğru yer`, metin: r.adimlar[1] || r.adimlar[0] }];
+  const ilk = !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
+  const k = [{ gorsel: ilk, baslik: `${r.ad}: doğru yer`, metin: r.adimlar[1] || r.adimlar[0] }];
   k.push({ gorsel: res('dogru', `${r.ad} duruş`), baslik: 'Duruş ve mezura', metin: r.adimlar[0], ...(r.adimlar[2] ? { kucuk: r.adimlar[2] } : {}) });
   if (r.adimlar[3]) k.push({ gorsel: res('dogru', `${r.ad} ölçüm`), baslik: 'Son adım', metin: r.adimlar[3] });
   k.push({ gorsel: res('yanlis', `${r.ad} yanlış ölçüm`), baslik: 'Sık yapılan hata', metin: r.hata });

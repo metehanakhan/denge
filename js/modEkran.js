@@ -2,7 +2,7 @@
 import { store, anahtar, ramazanMi, gunFarki } from './store.js';
 import { plan } from './calc.js';
 import { MOD, MODLAR, modDurumu, bakimaGec, kayibaDon, molaBaslat, bakimOnerisi, geriKazanim, molaOnerisi, ertele, ramazanAyar } from './mod.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani } from './ui.js';
 
 export function modKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
@@ -72,8 +72,8 @@ export function modlarAc() {
           <label class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''}><span></span></label></div>
         <p class="ikincil kucuk">Öğünler Sahur / İftar / Ara olur, su iftar–sahur arasına bölünür, bildirimler kayar, aralıklı oruç zamanlayıcısı gizlenir, tartı iftardan önce önerilir. Tarihleri Diyanet takvimine göre kontrol et.</p>
         <div class="form-izgara">
-          <div class="alan"><label>Başlangıç</label><input class="girdi" type="date" data-rz="bas" value="${r.bas}"></div>
-          <div class="alan"><label>Bitiş</label><input class="girdi" type="date" data-rz="bit" value="${r.bit}"></div>
+          <div class="alan"><label>Başlangıç</label>${tarihAlani({ deger: r.bas, veri: 'data-rz="bas"', etiket: 'Başlangıç' })}</div>
+          <div class="alan"><label>Bitiş</label>${tarihAlani({ deger: r.bit, veri: 'data-rz="bit"', etiket: 'Bitiş' })}</div>
           <div class="alan"><label>Sahur (imsak)</label><input class="girdi" type="time" data-rz="sahur" value="${r.sahur}"></div>
           <div class="alan"><label>İftar</label><input class="girdi" type="time" data-rz="iftar" value="${r.iftar}"></div>
         </div>

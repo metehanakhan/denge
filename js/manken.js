@@ -270,11 +270,12 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
       <p class="m3-zaman-et" data-m3-tarih aria-live="polite"></p>
       <input type="range" min="0" max="${sonDurak}" step="1" value="${hal.zaman}" data-m3-zaman aria-label="Zaman: ilk kayıttan bugüne${hedefVar ? ' ve hedefe' : ''}">
       <div class="satir arasi m3-zaman-uc"><span>${kisaTarih(ilkGun)}</span><span>${hedefVar ? `Hedef ${fmt(s.profil.hedefKilo)} kg` : 'Bugün'}</span></div>
-    </div>` : '<p class="ikincil kucuk" style="text-align:center">İlk tartı ve ölçülerinden sonra burada zamanda geriye gidip değişimini görebilirsin.</p>'}
-    <label class="m3-anahtar satir arasi"><span><b>Tüm ölçüler</b><span class="ikincil kucuk" style="display:block">Kapalıyken yalnızca boyun, bel, karın ve kalça</span></span>
-      <span class="anahtar-dugme"><input type="checkbox" data-m3-tum ${hal.tum ? 'checked' : ''}><span></span></span></label>
-    ${olcuVar && gunler.length > 1 ? `<label class="m3-anahtar satir arasi"><span><b>İlk ölçümle karşılaştır</b><span class="ikincil kucuk" style="display:block">${kisaTarih(ilkGun)} hâlin kesikli çizgiyle</span></span>
-      <span class="anahtar-dugme"><input type="checkbox" data-m3-karsilastir ${hal.karsilastir ? 'checked' : ''}><span></span></span></label>` : ''}`;
+    </div>` : ''}`;
+  // R6 (OLCUM.md): anahtar satırları yerine mankenin üstünde iki küçük bölmeli seçici
+  el.insertAdjacentHTML('afterbegin', `<div class="m3-secim">
+    <div class="bolumlu kucuk-b" role="group" aria-label="Bölgeler"><button type="button" class="cip" data-m3-tum-sec="0" aria-pressed="${!hal.tum}">Temel 4</button><button type="button" class="cip" data-m3-tum-sec="1" aria-pressed="${!!hal.tum}">Tümü</button></div>
+    ${olcuVar && gunler.length > 1 ? `<div class="bolumlu kucuk-b" role="group" aria-label="Karşılaştır"><button type="button" class="cip" data-m3-kars-sec="0" aria-pressed="${!hal.karsilastir}">Bugün</button><button type="button" class="cip" data-m3-kars-sec="1" aria-pressed="${!!hal.karsilastir}" title="${kisaTarih(ilkGun)} hâlin kesikli çizgiyle">İlk ölçüm</button></div>` : ''}
+  </div>`);
 
   const sahne = el.querySelector('[data-m3-sahne]');
   const katman = [...el.querySelectorAll('.m3-katman')];
@@ -534,12 +535,13 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
     p = pTarih(hal.zaman);
     ciz();
   });
-  el.querySelector('[data-m3-karsilastir]')?.addEventListener('change', (e) => { hal.karsilastir = e.target.checked; ciz({ zorla: true }); });
-  el.querySelector('[data-m3-tum]')?.addEventListener('change', (e) => {
-    hal.tum = e.target.checked; tumYaz(hal.tum);
+  const secimIsaretle = (ad, v) => el.querySelectorAll(`[${ad}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(ad) === (v ? '1' : '0'))));
+  el.querySelectorAll('[data-m3-kars-sec]').forEach((b) => b.addEventListener('click', () => { hal.karsilastir = b.dataset.m3KarsSec === '1'; secimIsaretle('data-m3-kars-sec', hal.karsilastir); ciz({ zorla: true }); }));
+  el.querySelectorAll('[data-m3-tum-sec]').forEach((b) => b.addEventListener('click', () => {
+    hal.tum = b.dataset.m3TumSec === '1'; tumYaz(hal.tum); secimIsaretle('data-m3-tum-sec', hal.tum);
     if (!hal.tum && !Object.values(sutunlar(false)).flat().includes(hal.secili)) hal.secili = 'bel';
     ciz({ zorla: true });
-  });
+  }));
   // Dokunulan bölge seçili olur (bölge kartı kapandığında halkası parlak kalır); tıklama vücut ekranına ulaşır
   svg.addEventListener('click', (e) => {
     const g = e.target.closest?.('[data-bolge]');
@@ -556,3 +558,38 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
 
 // Yakın çekim görsel yolu
 export const yakinYol = (cins, bolge, hal2) => `${YOL}yakin/${cins}-${bolge}-${hal2}.webp`;
+
+// ---------- "Nasıl ölçülür" 3B klipleri (Prompt R §4b) ----------
+// tools/manken/klip.py + klip_paketle.py üretir: img/manken/klip/<cins>-<bolge>-<gece|gun>.mp4|webm|webp (≤ 250 KB).
+// Tembel: video yalnızca bölge kartı ya da anlatım kartı açılınca DOM'a girer. Azaltılmış harekette yalnızca poster
+// (son kare: şerit yerinde) ve "Oynat" düğmesi; otomatik oynamaz.
+export const KLIPLI = ['bel', 'karin', 'kalca', 'boyun'];
+export const klipYolu = (cins, bolge, tema, uzanti) => `${YOL}klip/${cins}-${bolge}-${tema}.${uzanti}`;
+const azaltilmis = () => typeof matchMedia === 'function' && !!matchMedia('(prefers-reduced-motion: reduce)')?.matches;
+const temaAdi = () => (typeof document !== 'undefined' && document.documentElement?.dataset?.tema === 'acik' ? 'gun' : 'gece');
+const OYNAT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>';
+
+export function klipHtml(cins, bolge, { etiket = '', azalt = azaltilmis(), tema = temaAdi(), sinif = '' } = {}) {
+  if (!KLIPLI.includes(bolge)) return '';
+  const y = (u) => klipYolu(cins, bolge, tema, u);
+  return `<figure class="klip ${sinif}" data-klip>
+    <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('webp')}" width="720" height="720" aria-label="${etiket}">
+      <source src="${y('mp4')}" type="video/mp4"><source src="${y('webm')}" type="video/webm"></video>
+    <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
+  </figure>`;
+}
+
+// Tek dinleyici: "Oynat" düğmesi (azaltılmış hareket) ve videoya dokununca durdur/oynat.
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest?.('[data-klip]');
+    if (!f) return;
+    const v = f.querySelector('video'), d = f.querySelector('[data-klip-oynat]');
+    if (!v) return;
+    if (v.paused) { v.play().catch(() => {}); d.hidden = true; } else if (e.target.closest('[data-klip-oynat]') || azaltilmis()) { v.pause(); d.hidden = false; }
+  });
+  // Video yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) poster kalır; kırık kutu görünmesin.
+  document.addEventListener('error', (e) => {
+    if (e.target?.tagName === 'SOURCE' && e.target.parentElement?.closest('[data-klip]') && !e.target.nextElementSibling) e.target.closest('[data-klip]').classList.add('klip-yok');
+  }, true);
+}

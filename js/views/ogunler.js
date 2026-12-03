@@ -4,7 +4,7 @@ import { sodyumHedefi, plan, gunToplam, ogunToplam, hareketEki, tamamlanmis, ogu
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret } from '../ui.js';
+import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
 import { ogrenmeHaftasi } from '../program.js';
@@ -317,13 +317,12 @@ function ogunMenu(tarih, ogunId) {
       ${sablonlar(ogunId).length ? `<button class="secenek" data-k="sablonlar">${ikon('kitap')}<div><b>Şablonlarım</b><span>${sablonlar(ogunId).length} şablon, düzenle, sil</span></div></button>` : ''}
       <button class="secenek" data-k="hizli">${ikon('alev')}<div><b>Hızlı kalori ekle</b><span>Tahmini değerle</span></div></button>
       <button class="secenek" data-k="temizle">${ikon('sil')}<div><b>Öğünü temizle</b><span>Tüm kalemleri sil</span></div></button>
-    </div>
-    <input type="date" data-tarih max="${tarih}" style="position:absolute;opacity:0;pointer-events:none">`,
+    </div>`,
   });
   sayfa.addEventListener('click', (e) => {
     const k = e.target.closest('[data-k]')?.dataset.k;
     if (k === 'dun') { ogunKopyala(dun, tarih, ogunId); kapat(); }
-    else if (k === 'tarih') { const i = sayfa.querySelector('[data-tarih]'); try { i.showPicker(); } catch { i.click(); } }
+    else if (k === 'tarih') { takvimAc({ deger: gunEkle(tarih, -2), max: gunEkle(tarih, -1), baslik: 'Hangi günden?' }).then((t) => { if (t) { ogunKopyala(t, tarih, ogunId); kapat(); } }); }
     else if (k === 'hizli') { kapat(); setTimeout(() => hizliEkleAc({ tarih, ogun: ogunId }), 250); }
     else if (k === 'sablon') { kapat(); setTimeout(() => sablonAdiAc(tarih, ogunId), 250); }
     else if (k === 'sablonlar') { kapat(); setTimeout(() => sablonlarAc(ogunId), 250); }
@@ -335,9 +334,6 @@ function ogunMenu(tarih, ogunId) {
       kapat();
       bildir(`${o.ad} temizlendi`, { geriAl: () => store.guncelle(() => { g.ogun[ogunId] = yedek; }) });
     }
-  });
-  sayfa.querySelector('[data-tarih]').addEventListener('change', (e) => {
-    if (e.target.value) { ogunKopyala(e.target.value, tarih, ogunId); kapat(); }
   });
 }
 

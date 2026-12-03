@@ -55,6 +55,16 @@ const EKLER = [
   { id: 'yemek-ekle-tek-satir', rota: 'ogunler', hazirla: ac('/js/yemekSec.js', "m.hizliEkleAc({ tarih: a, ogun: 'ogle' })") },
   { id: 'tarifler-alisveris', rota: 'ogunler', hazirla: ac('/js/haftalikEkran.js', 'm.alisverisAc()') },
   { id: 'vucut-olcu-gunu', rota: 'vucut', hazirla: ac('/js/views/vucut.js', "m.bolgeAc('boyun', { sirali: true, liste: m.TEMEL_BOLGELER })") },
+  // R6 ölçüm modu (OLCUM.md): öğren → ölç → sonuç
+  { id: 'olcum-ogren', rota: 'vucut', hazirla: `${ac('/js/olcumModu.js', "m.olcumAc('bel')")} await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-om-nasil]').click();` },
+  { id: 'olcum-sar', rota: 'vucut', hazirla: `${ac('/js/olcumModu.js', "m.olcumAc('bel')")} await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-om-nasil]').click(); await new Promise((r) => setTimeout(r, 200)); document.querySelector('[data-om-adim="1"]').click();` },
+  { id: 'olcum-olc', rota: 'vucut', hazirla: ac('/js/olcumModu.js', "m.olcumAc('bel', { liste: ['bel', 'karin', 'kalca', 'boyun'] })") },
+  { id: 'olcum-sonuc', rota: 'vucut', hazirla: `${ac('/js/olcumModu.js', "m.olcumAc('bel', { liste: ['bel', 'karin', 'kalca', 'boyun'] })")} await new Promise((r) => setTimeout(r, 500)); const p = document.querySelector('[data-cet="1"] .ct-pencere'); p.scrollLeft -= 36; p.dispatchEvent(new Event('scroll')); await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-om-kaydet]').click();` },
+  { id: 'takvim', rota: 'bugun', hazirla: ac('/js/ui.js', "m.takvimAc({ max: a })") },
+  // R9: kart pencere (anlatım), haftalık özet ve paylaşılan görsel seçili temada
+  { id: 'kart-pencere', rota: 'bugun', hazirla: ac('/js/hikaye.js', "m.hikayeAcId('sozluk-trend')") },
+  { id: 'kart-pencere-olcu', rota: 'vucut', hazirla: ac('/js/hikaye.js', "m.hikayeAcId('olcu-bel', { eylemsiz: true })") },
+  { id: 'paylas-gorsel', rota: 'bugun', hazirla: `const m = await import('/js/paylas.js'); const b = await m.ozetGorseli({ aralik: '27 Kasım – 3 Aralık', trend: -0.9, kayit: 6, protein: 128, proteinHedef: 153, hedef: 1980, bel: -5.5 }); const i = document.createElement('img'); i.src = URL.createObjectURL(b); i.style = 'position:fixed;left:0;top:0;width:100%;height:auto;z-index:99999'; document.body.append(i); await new Promise((r) => { i.onload = r; });` },
   { id: 'koc-eger', rota: 'bugun', hazirla: ac('/js/kocEkran.js', 'm.egerPlanlariAc()') },
   { id: 'tur-bugun', rota: 'bugun', tur: 'bugun', turAdim: 0 },
   { id: 'soru', rota: 'bugun', hazirla: ac('/js/tur.js', "m.soruAc('kcal')") },
@@ -140,7 +150,7 @@ for (const durum of DURUMLAR) {
         await cek(e, cihaz, tema, durum); sayi++;
         if (e.tam && cihaz.id === 'telefon' && tema === 'koyu' && durum === 'dolu') { await cek(e, cihaz, tema, durum, true); sayi++; }
       }
-      if (durum === 'dolu' && cihaz.id === 'telefon' && (tema === 'koyu' || sTema)) for (const e of ekler) { await cek(e, cihaz, tema, durum); sayi++; }
+      if (durum === 'dolu' && (cihaz.id === 'telefon' || sCihaz) && (tema === 'koyu' || sTema)) for (const e of ekler) { await cek(e, cihaz, tema, durum); sayi++; }
       const kur = ekranlar.find((e) => e.kurulum);
       if (kur) { await cek(kur, cihaz, tema, durum); sayi++; }
       process.stdout.write(`  ${durum} · ${tema} · ${cihaz.id} ✓\n`);

@@ -1,7 +1,7 @@
 // Denge — giriş noktası: yönlendirme, menüler, üst bar, servis çalışanı.
 import { store, anahtar, gunEkle } from './store.js';
 import { ortak } from './ortak.js';
-import { ikon, esc, tarihYaz, gunAdi, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula } from './ui.js';
+import { ikon, esc, tarihYaz, gunAdi, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla } from './program.js';
 import { platform } from './surum.js';
@@ -93,7 +93,7 @@ function ustBarCiz(rota) {
       </div>
       <div class="bb-sag">${sd.gun >= 2 ? `<span class="seri-cip" title="${sd.gun} gün üst üste kayıt">${ikon('alev', 'k')}${sd.gun}<span class="birim">gün</span></span>` : ''}
         <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${esc(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'))}</a></div>
-      <input type="date" class="gizli-tarih" max="${bugunA}" value="${g}" aria-label="Tarih seç" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">`;
+`;
       return;
     }
     ustBar.innerHTML = `
@@ -103,7 +103,6 @@ function ustBarCiz(rota) {
         ${rota === 'ogunler' ? '' : `<button class="ikon-dugme" data-gun="-1" aria-label="Önceki gün">${ikon('sol')}</button>`}
         <button class="ikon-dugme tarih-yazi" data-gun-sec aria-label="Tarih seç: ${etiket}">${ikon('takvim')}</button>
         ${rota === 'ogunler' ? '' : `<button class="ikon-dugme" data-gun="1" aria-label="Sonraki gün" ${g >= bugunA ? 'disabled style="opacity:.3"' : ''}>${ikon('sag')}</button>`}
-        <input type="date" class="gizli-tarih" max="${bugunA}" value="${g}" aria-label="Tarih seç" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
       </div>`;
   } else {
     ustBar.classList.remove('bugun-bas');
@@ -119,15 +118,8 @@ ustBar.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-gun-sec]')) {
-    const inp = ustBar.querySelector('.gizli-tarih');
-    if (ortak.gun !== anahtar()) { ortak.gun = anahtar(); ciz(); return; }
-    try { inp.showPicker(); } catch { inp.click(); }
-  }
-});
-ustBar.addEventListener('change', (e) => {
-  if (e.target.matches('.gizli-tarih') && e.target.value) {
-    ortak.gun = e.target.value > anahtar() ? anahtar() : e.target.value;
-    ciz();
+    // Türkçe takvim (R6): tarayıcının tarih kutusu kullanılmaz
+    takvimAc({ deger: ortak.gun, max: anahtar(), baslik: 'Hangi gün?' }).then((t) => { if (t && t !== ortak.gun) { ortak.gun = t; ciz(); } });
   }
 });
 

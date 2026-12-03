@@ -1,7 +1,7 @@
 // Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami, tarihAlani } from './ui.js';
 import { cizgiGrafik } from './charts.js';
 import { spo2Dusuk } from './hcVeri.js';
 
@@ -20,6 +20,11 @@ export function saglikKarti() {
   const spo2 = spo2Dusuk(s);
   const yt = v.yagTarti?.at(-1);
   const thSorun = th ? Object.keys(TAHLIL).filter((k) => th[k] != null && tahlilDegerlendir(k, th[k], s.profil.cinsiyet)?.renk !== 'iyi').length : 0;
+  // R6: uyku, nabız, tansiyon kutuları (Gün'de renkli, Gece'de cam); boşsa tek cümle
+  const kutu = (e, konu, ik, ad, deger, birim, alt) => `<button class="kutu saglik-kutu konu-${konu}" data-saglik-ac="${e}">
+    <span class="kutu-bas">${ikon(ik, 'k')}<span>${ad}</span></span>
+    <span class="kutu-deger">${deger != null ? `${deger}<span class="birim">${birim}</span>` : '<span class="sk-bos">Gir</span>'}</span>
+    <span class="kutu-not">${alt}</span></button>`;
   const satir = (e, ik, ad, alt, sag = '') => `<button class="liste-ogesi" data-saglik-ac="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${sag}${ikon('sag', 'k')}</button>`;
   return `
     <section class="kart" data-tur="saglik">
@@ -35,10 +40,12 @@ export function saglikKarti() {
       })()}
       ${uyari ? `<div class="oneri uyari" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>${uyari.acil ? 'Tansiyonun çok yüksek' : 'Doktora görün'}</b><p>${esc(uyari.metin)}</p></div></div>` : ''}
       ${spo2 ? `<div class="oneri" style="margin-bottom:var(--b-2)">${ikon('bilgi')}<div><b>Gece oksijen değerin birkaç gecedir düşük</b><p>Saatin son ${spo2.length} gece ortalama %${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')} ölçtü; bu bir tanı değil. Horlama ya da gündüz uykululuk da varsa bir doktora danış.</p></div></div>` : ''}
+      <div class="saglik-kutular">
+        ${kutu('uyku', 'protein', 'ay', 'Uyku', uy ? ondalik(uy.saat) : null, 'saat', uy ? (uy.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : uy.kalite ? `kalite ${KALITE[uy.kalite]}` : esc(uykuAlt(uy))) : 'Yatış ve kalkış')}
+        ${kutu('nabiz', 'kalori', 'kalp', 'Nabız', nb ? sayi(nb.deger) : null, 'atım/dk', nb ? `${rozet(nabizSinif(nb.deger))}${nb.kaynak === 'hc' ? ' saatten' : ''}` : 'Sabah, kalkmadan')}
+        ${kutu('tansiyon', 'su', 'damla', 'Tansiyon', tn ? `${tn.buyuk}/${tn.kucuk}` : null, 'mmHg', tn ? rozet(tansiyonSinif(tn.buyuk, tn.kucuk)) : 'Haftada bir, sabah')}
+      </div>
       <div class="liste">
-        ${satir('tansiyon', 'kalp', 'Tansiyon', tn ? `${tn.buyuk}/${tn.kucuk}${tn.nabiz ? `, nabız ${tn.nabiz}` : ''}, ${tarihYaz(tn.t, true)}` : 'Haftada bir, sabah ölç', tn ? rozet(tansiyonSinif(tn.buyuk, tn.kucuk)) : '')}
-        ${satir('nabiz', 'alev', 'Dinlenme nabzı', nb ? `${nb.deger} atım/dk, ${tarihYaz(nb.t, true)}${nb.kaynak === 'hc' ? ', saatten' : ''}` : 'Sabah uyanınca, kalkmadan önce', nb ? rozet(nabizSinif(nb.deger)) : '')}
-        ${satir('uyku', 'saat', 'Uyku', uy ? `${ondalik(uy.saat)} saat, ${uy.kalite ? `kalite ${KALITE[uy.kalite]}` : uykuAlt(uy)}` : 'Yatış ve kalkış saatin', uy && uy.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : '')}
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
         ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t)}${thSorun ? `, ${thSorun} değer takip istiyor` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
         ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `Sıradaki ${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
@@ -75,7 +82,7 @@ function tansiyonAc() {
         <div class="alan"><label>Büyük</label><input class="girdi" inputmode="numeric" data-b placeholder="ör. 120"></div>
         <div class="alan"><label>Küçük</label><input class="girdi" inputmode="numeric" data-k placeholder="ör. 80"></div>
         <div class="alan"><label>Nabız</label><input class="girdi" inputmode="numeric" data-n placeholder="—"></div>
-        <div class="alan tam"><label>Tarih</label><input class="girdi" type="date" data-t value="${anahtar()}" max="${anahtar()}"></div>
+        <div class="alan tam"><label>Tarih</label>${tarihAlani({ deger: anahtar(), max: anahtar() })}</div>
       </div>
       <button class="dugme tam" data-kaydet>Kaydet</button>
       <div class="grafik-kutu" data-g></div>
@@ -188,7 +195,7 @@ function tahlilAc() {
     sinif: 'tam-boy',
     icerik: `
       <p class="ikincil kucuk">Aile hekiminden isteyebilirsin. Başlangıçta bir kez ve 3 ayda bir yaptırırsan kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün. Boş bıraktıkların kaydedilmez.</p>
-      <div class="alan"><label>Tahlil tarihi</label><input class="girdi" type="date" data-t value="${anahtar()}" max="${anahtar()}"></div>
+      <div class="alan"><label>Tahlil tarihi</label>${tarihAlani({ deger: anahtar(), max: anahtar(), etiket: 'Tahlil tarihi' })}</div>
       ${Object.entries(TAHLIL).map(([k, t]) => `
         <div class="tahlil-satir"><label for="th-${k}"><b>${t.ad}</b><span class="ikincil kucuk">Hedef ${t.aralik} ${t.birim}</span></label>
           <div class="girdi-birim"><input id="th-${k}" class="girdi" inputmode="decimal" data-th="${k}"><span>${t.birim}</span></div><span data-deg="${k}"></span></div>`).join('')}

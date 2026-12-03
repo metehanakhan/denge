@@ -2,8 +2,8 @@
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu } from '../calc.js';
-import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla } from '../ui.js';
-import { cizgiGrafik } from '../charts.js';
+import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani } from '../ui.js';
+import { cizgiGrafik, kucukEgri } from '../charts.js';
 import { soru, turKontrol } from '../tur.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc } from '../saglikEkran.js';
@@ -29,7 +29,7 @@ export function olcuKaydet(t, id, v) {
 // Bölge kartı: doğru/yanlış yakın çekim, 3 adım, sık yapılan hata, neden önemli; iki kez ölç, ortalama otomatik.
 // sirali=true ise kaydedince sıradaki bölgeye geçer (ölçü günü).
 export const TEMEL_BOLGELER = ['boyun', 'bel', 'karin', 'kalca'];
-const YANLIS_METIN = {
+export const YANLIS_METIN = {
   egik: 'Şerit eğik: önde ve arkada aynı yükseklikte değil.',
   cok_asagida: 'Şerit olması gereken yerin altında.',
   cok_yukarida: 'Şerit olması gereken yerin üstünde.',
@@ -58,7 +58,14 @@ const GIYIM_SEKIL = {
   </svg>`,
 };
 
+// Bölgeye dokununca (R6, OLCUM.md): tam ekran ölçüm modu (öğren → ölç → sonuç). Giyim ölçüleri eski kartta kalır.
 export function bolgeAc(id, { sirali = false, liste = null } = {}) {
+  const r = TUM_BOLGELER.find((x) => x.id === id);
+  if (r && !r.giyim) return import('../olcumModu.js').then((m) => m.olcumAc(id, { liste: sirali ? (liste || BOLGELER.map((x) => x.id)) : null }));
+  return giyimKartiAc(id, { sirali, liste });
+}
+
+function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
   const dizi = liste ? TUM_BOLGELER.filter((x) => liste.includes(x.id)) : BOLGELER;
   const r = TUM_BOLGELER.find((x) => x.id === id);
   const s = store.get();
@@ -92,7 +99,7 @@ export function bolgeAc(id, { sirali = false, liste = null } = {}) {
         <p class="kucuk"><b>İki kez ölç</b>, ortalamayı Denge alır.</p>
         <div class="iki-olcum">${alan(0)}${alan(1)}${alan(2, true)}</div>
         <p class="kucuk ortalama" data-ortalama aria-live="polite"></p>
-        <div class="alan"><label>Tarih</label><input class="girdi" type="date" data-t value="${bugun}" max="${bugun}"></div>
+        <div class="alan"><label>Tarih</label>${tarihAlani({ deger: bugun, max: bugun })}</div>
       </div>
       ${sonDeger ? `<p class="ikincil kucuk">Son ölçü ${ondalik(sonDeger.y)} cm (${tarihYaz(sonDeger.t, true)})${ilk && ilk.t !== sonDeger.t ? `, başlangıçtan beri ${isaretli(sonDeger.y - ilk.y)} cm` : ''}</p>` : ''}
       <div class="satir yapiskan-alt" style="gap:var(--b-3)">
@@ -112,7 +119,8 @@ export function bolgeAc(id, { sirali = false, liste = null } = {}) {
   if (!r.giyim) mankenVeri().then((v) => {
     const y = v.yakin?.[cins]?.[id];
     if (!y || !sayfa.isConnected) return;
-    sayfa.querySelector('[data-isaretler]').innerHTML = y.dogru.isaret.map(([ad, x, yy]) =>
+    const isr = sayfa.querySelector('[data-isaretler]');
+    if (isr) isr.innerHTML = y.dogru.isaret.map(([ad, x, yy]) =>
       `<span class="yakin-isaret" style="left:${(x * 100).toFixed(1)}%;top:${(yy * 100).toFixed(1)}%"><i></i>${esc(ad)}</span>`).join('');
     sayfa.querySelector('[data-yanlis-metin]').textContent = YANLIS_METIN[y.yanlis.tur] || '';
     // İkinci yanlış örnek (bel: içe çekilmiş karın) + "nefesini tutma" etiketi
@@ -211,32 +219,34 @@ export function render(kok) {
   const bk = son.bel && son.kalca ? belKalca(p, son.bel, son.kalca) : null;
   const doluSay = BOLGELER.filter((r) => son[r.id]).length;
 
+  // Son ölçü günü 14 günden eskiyse "Ölçü günü başlat" vurgulu (OLCUM.md)
+  const sonOlcuGunu = s.olcum.filter((o) => TEMEL_BOLGELER.some((b) => o[b] != null)).at(-1)?.t;
+  const gunFark = sonOlcuGunu ? Math.round((new Date(anahtar()) - new Date(sonOlcuGunu)) / 864e5) : null;
+  const vakit = gunFark == null || gunFark >= 14;
   const mankenKart = `
     <section class="kart manken-kart">
       <div class="m3" data-manken3d><div class="m3-sahne m3-bekle" aria-label="Manken yükleniyor"></div></div>
-      <button class="dugme tam" data-sihirbaz style="margin-top:var(--b-3)">${ikon('mezura', 'k')} Ölçü günü başlat</button>
+      <button class="dugme tam olcu-gunu-d${vakit ? ' vurgulu' : ''}" data-sihirbaz>${ikon('mezura', 'k')} Ölçü günü başlat</button>
+      <p class="olcu-gunu-not">${gunFark == null ? '4 temel ölçü, yaklaşık 5 dakika' : vakit ? `Son ölçü günün ${gunFark} gün önceydi; zamanı geldi` : `Sıradaki ölçü günü ${14 - gunFark} gün sonra`}</p>
     </section>`;
 
+  // Ölçülerim: bölge adı, son tarih, değer + birim, değişim, küçük çizgi; boşsa "Ölç"
+  const olcuSatir = (r) => {
+    const v = son[r.id];
+    const g = bolgeGecmis(r.id);
+    const fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
+    return `<button class="liste-ogesi olcu-satir${v == null ? ' bos' : ''}" data-bolge="${r.id}">
+      <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Nasıl ölçülür? Dokun'}</span></span>
+      ${g.length >= 2 ? kucukEgri(g.map((x) => x.y), { genislik: 56, yukseklik: 22 }) : ''}
+      ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="degisim ${fark < 0 ? 'iyi' : 'ikincil'}">${isaretli(fark)}</span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
+    </button>`;
+  };
   const liste = `
-    <section class="kart">
+    <section class="kart olculer-kart">
       <div class="kart-bas">${ikon('mezura')}<h2>Ölçülerim</h2><span class="sag ikincil kucuk">${doluSay}/${BOLGELER.length}</span></div>
-      <div class="liste">${BOLGELER.map((r) => {
-        const v = son[r.id];
-        const fark = v != null && ilk[r.id] != null ? v - ilk[r.id] : 0;
-        return `<button class="liste-ogesi olcu-satir" data-bolge="${r.id}">
-          <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Nasıl ölçülür? Dokun'}</span></span>
-          ${fark ? `<span class="degisim ${fark < 0 ? 'iyi' : 'ikincil'}">${isaretli(fark)}</span>` : ''}
-          <span class="sag-deger">${v != null ? ondalik(v) + '<small>cm</small>' : '<span class="rozet notr">Gir</span>'}</span>
-        </button>`;
-      }).join('')}</div>
+      <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
       <p class="bolum-baslik" style="margin-top:var(--b-4)">Giyim için <span class="ikincil">(isteğe bağlı)</span></p>
-      <div class="liste">${GIYIM_BOLGELERI.map((r) => {
-        const v = son[r.id];
-        return `<button class="liste-ogesi olcu-satir" data-bolge="${r.id}">
-          <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Beden önerisi için, nasıl ölçülür?'}</span></span>
-          <span class="sag-deger">${v != null ? ondalik(v) + '<small>cm</small>' : '<span class="rozet notr">Gir</span>'}</span>
-        </button>`;
-      }).join('')}</div>
+      <div class="liste">${GIYIM_BOLGELERI.map(olcuSatir).join('')}</div>
     </section>`;
 
   const yagKutle = yag != null ? (p.kilo * yag) / 100 : null;
@@ -265,13 +275,6 @@ export function render(kok) {
       </div>
     </section>`;
 
-  const cins = store.get().profil.cinsiyet === 'k' ? 'k' : 'e';
-  const ipucu = `
-    <section class="kart duz">
-      <div class="kart-bas">${ikon('bilgi')}<h2>Doğru ölçü için</h2></div>
-      <button class="hikaye-onizleme" data-hikaye="olcum-genel"><span class="hk-mini"><img src="img/manken/yakin/${cins}-bel-dogru.webp" alt="" width="76" height="76" style="width:100%;height:100%;object-fit:cover" decoding="async"></span>
-        <span class="esnek"><b>${OLCUM_GENEL.length} kural, 4 kart</b><span class="ikincil kucuk">${esc(OLCUM_GENEL[0])}</span><span class="hikaye-bag">Nasıl ölçülür? ${ikon('sag', 'k')}</span></span></button>
-    </section>`;
 
   const ozetBas = kayitSay >= 2 && ilkKayit ? (() => {
     const toplam = BOLGELER.reduce((a, r) => a + (son[r.id] != null && ilk[r.id] != null && ['bel', 'karin', 'kalca', 'gogus', 'uyluk', 'kol', 'boyun'].includes(r.id) ? ilk[r.id] - son[r.id] : 0), 0);
@@ -280,7 +283,7 @@ export function render(kok) {
 
   kok.innerHTML = `${ozetBas}
     <div class="manken-alan">
-      <div class="yigin" style="gap:var(--b-3)">${mankenKart}${ipucu}</div>
+      <div class="yigin" style="gap:var(--b-3)">${mankenKart}</div>
       <div class="yigin" style="gap:var(--b-3)">${liste}${gosterge}${bedenKartiYer()}${saglikKarti()}${kuvvetKarti()}${fotoKarti()}</div>
     </div>`;
 

@@ -82,12 +82,32 @@ await adim('Tartı gir', async () => {
   dogrula(v.tarti.at(-1).kg === 119.4, 'tartı güncellenmedi: ' + JSON.stringify(v.tarti.at(-1)));
 });
 
-await adim('Ölçü gir (bel)', async () => {
+// R6 (OLCUM.md kabul): bel → Bul/Sar/Oku (3 farklı görsel) → cetvelle 117,5 → Kaydet → sonuç −1,0 cm; klavye açılmaz
+const cetvelKur = (n, v) => js(`const p = document.querySelector('.olcum-modu [data-cet="${n}"] .ct-pencere'); p.scrollLeft = Math.round((${v} - 10) / 0.5) * 9; p.dispatchEvent(new Event('scroll'));`);
+await adim('Ölçüm modu: bel → Bul/Sar/Oku → cetvelle 117,5 → Kaydet → sonuç −1,0 cm', async () => {
   await git('/#/vucut');
-  await js(`(await import('/js/views/vucut.js')).bolgeAc('bel');`); await bekle(400);
-  await yaz('.sayfa [data-cm]', '118,5'); await tikla('.sayfa [data-kaydet]'); await bekle(400);
+  await js(`const { store, anahtar, gunEkle } = await import('/js/store.js'); store.guncelle((s) => { s.olcum = s.olcum.filter((o) => o.bel == null); s.olcum.push({ t: gunEkle(anahtar(), -14), bel: 118.5 }); s.olcum.sort((a, b) => a.t.localeCompare(b.t)); });`);
+  await js(`(await import('/js/views/vucut.js')).bolgeAc('bel');`);
+  for (let i = 0; i < 40 && !(await js(`return !!document.querySelector('.olcum-modu .om-bas')`)); i++) await bekle(100);
+  dogrula(await js(`return !!document.querySelector('.olcum-modu .om-olc')`), 'daha önce ölçülen bölgede öğren atlanmadı: ' + await js(`return (document.querySelector('.olcum-modu .om')?.className || 'mod yok') + ' ' + JSON.stringify((await import('/js/store.js')).store.get().olcum.filter((o) => o.bel != null))`));
+  await js(`document.querySelector('[data-om-nasil]').click()`); await bekle(400);
+  const gorseller = [];
+  for (let i = 0; i < 3; i++) {
+    gorseller.push(await js(`const m = document.querySelector('[data-om-medya]'); return m.dataset.adim + '|' + m.querySelector('.om-poster').getAttribute('src') + '|' + (m.dataset.kirp || '')`));
+    await js(`document.querySelector('[data-om-ileri]').click()`); await bekle(400);
+  }
+  dogrula(new Set(gorseller).size === 3, 'Bul/Sar/Oku görselleri aynı: ' + gorseller.join(' , '));
+  dogrula(await js(`return !!document.querySelector('.olcum-modu .om-olc') && !!document.querySelector('.ct-hayalet')`), 'ölç ekranı ya da "geçen sefer" işareti yok');
+  await cetvelKur(1, 117.5); await bekle(500);
+  dogrula(await js(`return document.querySelector('[data-cet="1"] [data-ct-deger]').textContent`) === '117,5', 'cetvel 117,5 göstermiyor');
+  dogrula(await js(`return !document.activeElement || !document.activeElement.matches('input:not([type=checkbox]), textarea')`), 'klavye açıldı');
+  await js(`document.querySelector('[data-om-kaydet]').click()`); await bekle(500);
   const v = await veri();
-  dogrula(v.olcum.some((o) => o.bel === 118.5), 'ölçü yok');
+  dogrula(v.olcum.some((o) => o.bel === 117.5), 'ölçü kaydedilmedi: ' + JSON.stringify(v.olcum.slice(-2)));
+  const deg = await js(`return document.querySelector('.om-degisim')?.textContent || ''`);
+  dogrula(/−1,0/.test(deg), 'sonuç ekranı −1,0 cm değil: ' + deg);
+  await js(`document.querySelector('[data-om-sonraki]').click()`); await bekle(400);
+  dogrula(!(await js(`return !!document.querySelector('.olcum-modu')`)), 'Tamam ölçüm modunu kapatmadı');
   await ekranGoruntusu('vucut');
 });
 
@@ -187,10 +207,10 @@ await adim('Ölçüm: 3B manken yüklenir, 4 temel halka (Tüm ölçüler → 11
   const say = () => js(`return { halka: document.querySelectorAll('.m3-halka').length, etiket: document.querySelectorAll('.m3-etiket').length, secili: document.querySelectorAll('.m3-halka.secili').length, tr: document.querySelector('.m3-katman img').style.transform }`);
   const d = await say();
   dogrula(d.halka === 4 && d.etiket === 4 && d.secili === 1, `varsayılan: halka ${d.halka}, etiket ${d.etiket}, seçili ${d.secili}`);
-  await js(`const k = document.querySelector('[data-m3-tum]'); k.checked = true; k.dispatchEvent(new Event('change', { bubbles: true }));`); await bekle(300);
+  await js(`document.querySelector('[data-m3-tum-sec="1"]').click()`); await bekle(300);
   const t = await say();
   dogrula(t.halka === 11 && t.etiket === 11, `tüm ölçüler: halka ${t.halka}, etiket ${t.etiket}`);
-  await js(`const k = document.querySelector('[data-m3-tum]'); k.checked = false; k.dispatchEvent(new Event('change', { bubbles: true }));`); await bekle(300);
+  await js(`document.querySelector('[data-m3-tum-sec="0"]').click()`); await bekle(300);
   const r = await js(`const r = document.querySelector('.m3-sahne').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.3 }`);
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.x, y: r.y, button: 'left', clickCount: 1 });
   for (let i = 1; i <= 6; i++) { await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r.x + i * 14, y: r.y, button: 'left', buttons: 1 }); await bekle(30); }
@@ -200,11 +220,14 @@ await adim('Ölçüm: 3B manken yüklenir, 4 temel halka (Tüm ölçüler → 11
   dogrula(tr !== d.tr && /translateX\(-/.test(tr), 'sürükleyince dönmedi: ' + tr);
   dogrula(!(await js('return !!document.querySelector(".sayfa-arka")')), 'sürükleme bölge kartı açtı');
   await js(`document.querySelector('.m3-etiket[data-bolge="bel"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
-  await bekle(500);
-  dogrula(await js(`return !!document.querySelector('.sayfa .yakin img') && document.querySelectorAll('.sayfa [data-cm]').length === 3`), 'bel kartı açılmadı');
-  await js(`const g = document.querySelectorAll('.sayfa [data-cm]'); g[0].value = '110'; g[1].value = '112,4'; g[1].dispatchEvent(new Event('input', { bubbles: true }));`);
-  dogrula(await js(`return !document.querySelector('.sayfa [data-ucuncu]').hidden`), '1 cm üstü farkta üçüncü alan çıkmadı');
-  await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
+  for (let i = 0; i < 40 && !(await js(`return !!document.querySelector('.olcum-modu .om-bas')`)); i++) await bekle(100);
+  dogrula(await js(`return !!document.querySelector('.olcum-modu .om')`), 'bel ölçüm modu açılmadı');
+  if (await js(`return !!document.querySelector('.om-ogren')`)) { for (let i = 0; i < 3; i++) { await js(`document.querySelector('[data-om-ileri]').click()`); await bekle(300); } }
+  await js(`const k = document.querySelector('[data-om-ikinci]'); k.checked = true; k.dispatchEvent(new Event('change', { bubbles: true }));`); await bekle(400);
+  await cetvelKur(1, 110); await cetvelKur(2, 112.5); await bekle(500);
+  dogrula(await js(`return !!document.querySelector('[data-om-ucuncu]')`), 'ikinci ölçümde 1 cm üstü farkta üçüncü önerisi çıkmadı');
+  await js(`document.querySelector('[data-om-geri]').click()`); await bekle(300);
+  if (await js(`return !!document.querySelector('.olcum-modu')`)) { await js(`history.back()`); await bekle(400); }
 });
 
 // Prompt A: yazı yerine kaydırmalı hikâye kartları
@@ -236,12 +259,10 @@ await adim('Anlatım kartları: (?) kcal → 3 kart kaydır → kapat; görev "N
     dogrula(!(await hikaye()), 'geri tuşu hikâyeyi kapatmadı');
   }
   // Ölçüm → bel kartı → nasıl ölçülür (3B manken yakın çekimleri)
-  await js(`(await import('/js/views/vucut.js')).bolgeAc('bel')`); await bekle(500);
-  await js(`document.querySelector('.sayfa [data-bolge-hikaye]').click()`); await bekle(900);
+  await js(`(await import('/js/hikaye.js')).hikayeAcId('olcu-bel', { eylemsiz: true })`); await bekle(900);
   h = await hikaye();
   dogrula(h && h.kart >= 4 && await js(`return [...document.querySelectorAll('.hikaye .hk-resim')].length >= 3`), 'bel hikâyesi (manken görselleri) açılmadı: ' + JSON.stringify(h));
   await js(`document.querySelector('.hk-kapat').click()`); await bekle(400);
-  await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
   // A2: pencere dışına dokununca kapanır
   await js(`(await import('/js/hikaye.js')).hikayeAcId('sozluk-bki')`); await bekle(600);
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 6, y: 6, button: 'left', clickCount: 1 });
@@ -363,6 +384,14 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
 
 // Prompt R0 (KOORDINATOR "Tam ekran bozuk"): durum çubuğu 47 px, jest çizgisi 34 px benzetimi (pencere yüksekliğine göre).
 // Hiçbir yazı, simge ya da düğme üst 47 / alt 34 px içine girmez (5 ekran, alt sayfa, kart pencere).
+await adim('Bugün kaydırılınca başlık kartların üstüne binmez', async () => {
+  await git('/#/bugun'); await bekle(800);
+  await js(`window.scrollTo(0, 420)`); await bekle(300);
+  const cakisma = await js(`const u = document.querySelector('.ust-bar').getBoundingClientRect(); if (u.bottom <= 0) return ''; return [...document.querySelectorAll('.bugun-izgara section, .bugun-izgara .bk')].filter((k) => { const r = k.getBoundingClientRect(); return r.height && r.top < u.bottom - 2 && r.bottom > u.top + 2; }).map((k) => k.className).join(', ')`);
+  dogrula(!cakisma, 'başlık şu kartların üstüne biniyor: ' + cakisma);
+  await js(`window.scrollTo(0, 0)`);
+});
+
 await adim('Güvenli alan: saat/pil (47 px) ve jest çizgisi (34 px) hiçbir öğenin üstüne binmez', async () => {
   await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v));`);
   const denetle = (ne) => js(`const H = innerHeight, UST = 47, ALT = 34, kotu = [];

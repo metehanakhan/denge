@@ -11,6 +11,8 @@ const DOSYALAR = [
   './js/paylas.js',
   './js/guvenliAlan.js',
   './js/cetvel.js',
+  './js/olcumModu.js',
+  './js/olcumIcerik.js',
   './js/adimEkran.js',
   './js/hizliEkle.js',
   './fonts/onest-latin.woff2',
@@ -107,6 +109,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
+  // 3B klipler (R6): ilk açılışta indirilmez; açılınca bir kez tamamı alınıp önbelleğe yazılır, parça (Range) istekleri
+  // önbellekten 206 ile karşılanır (206 yanıtı önbelleğe yazılamaz).
+  if (/\.(mp4|webm)$/.test(url.pathname)) {
+    e.respondWith(caches.open(SURUM).then((c) => videoYanit(e.request, c)).catch(() => fetch(e.request)));
+    return;
+  }
   // Önce önbellek, arka planda güncelle (stale-while-revalidate).
   e.respondWith(
     caches.open(SURUM).then(async (c) => {
@@ -119,3 +127,23 @@ self.addEventListener('fetch', (e) => {
     }),
   );
 });
+
+async function videoYanit(istek, c) {
+  let tam = await c.match(istek.url);
+  if (!tam) {
+    const r = await fetch(istek.url);
+    if (!r.ok) return r;
+    await c.put(istek.url, r.clone());
+    tam = r;
+  }
+  const aralik = istek.headers.get('range');
+  if (!aralik) return tam;
+  const veri = await tam.blob();
+  const m = /bytes=(\d*)-(\d*)/.exec(aralik);
+  const bas = m && m[1] ? +m[1] : 0;
+  const son = m && m[2] ? Math.min(+m[2], veri.size - 1) : veri.size - 1;
+  return new Response(veri.slice(bas, son + 1), {
+    status: 206,
+    headers: { 'Content-Type': tam.headers.get('Content-Type') || 'video/mp4', 'Content-Range': `bytes ${bas}-${son}/${veri.size}`, 'Content-Length': String(son - bas + 1), 'Accept-Ranges': 'bytes' },
+  });
+}

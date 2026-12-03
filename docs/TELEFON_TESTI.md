@@ -93,9 +93,18 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Etikete ya da halkaya dokununca o bölgenin kartı açılıyor (sürükledikten sonra yanlışlıkla açılmıyor)
 - [ ] Zaman kaydırıcısında geriye gidince manken o günkü hâline dönüyor; sonda "Hedefteki sen" soluk ve "tahmini"
 - [ ] Yeni tartı ya da ölçü kaydedip Ölçüm'e gelince manken ~1 sn'de inceliyor, değişen bölgelerde yeşil fark etiketi beliriyor, kısa titreşim
-- [ ] "İlk ölçümle karşılaştır" açıkken eski hâlin kesikli silueti görünüyor
-- [ ] Bölge kartında doğru / yanlış görseli net; iki ölçüm girince ortalama yazıyor, 1 cm'den fazla farkta üçüncü alan çıkıyor
+- [ ] Mankenin üstündeki "Bugün / İlk ölçüm" seçicisinde İlk ölçüm seçiliyken eski hâlin kesikli silueti görünüyor
 - [ ] Ucuz telefonda dönme ve animasyon takılmıyor (ısınma yok)
+
+## Ölçüm modu (R6)
+- [ ] Bel'e ilk kez dokununca tam ekran açılıyor: 1 Bul (sarı noktalar, yeşil kesikli orta çizgi), 2 Sar (şerit arkadan dolanıyor, kamera yana dönüyor), 3 Oku (okuma noktası parlıyor); üçü farklı görünüyor
+- [ ] "Sık yapılan hatayı göster" yanlış örneği gösteriyor, "Doğrusuna dön" geri getiriyor
+- [ ] Ölç ekranında klavye açılmadan cetveli kaydırarak değer giriliyor; "geçen sefer" çizgisi cetvelin üstünde okunuyor, imleçle çakışmıyor
+- [ ] "Bugün, 3 Aralık" çipine dokununca Türkçe takvim açılıyor (Pazartesi başlıyor); hiçbir yerde telefonun kendi tarih kutusu çıkmıyor
+- [ ] "İkinci kez ölç" ikinci cetveli açıyor, 1 cm'den fazla farkta üçüncüyü öneriyor; 8 cm'den fazla farkta "Emin misin?" soruyor
+- [ ] Sonuç ekranında başlık, değişim ve küçük grafik doğru; Ölçü günü 4 bölgeyi sırayla açıyor ve sonda özet çıkıyor
+- [ ] Telefonda "Animasyonları azalt" açıkken klip kendiliğinden oynamıyor, poster ve Oynat düğmesi görünüyor
+- [ ] Sağlık kartında uyku, nabız, tansiyon kutuları okunaklı (Gün'de renkli kutular)
 
 ## Genel
 - [ ] Tabletinde yan menü ve iki sütun düzgün

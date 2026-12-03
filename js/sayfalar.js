@@ -2,7 +2,7 @@
 import { store, anahtar, gun, uid, tartiKaydet, tartiSil, gunEkle, gunFarki } from './store.js';
 import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, suHedefi, trend } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani } from './ui.js';
 
 export function tartiAc(tarih = anahtar(), mevcut = null) {
   const s = store.get();
@@ -15,7 +15,7 @@ export function tartiAc(tarih = anahtar(), mevcut = null) {
         <div class="girdi-birim esnek"><input class="girdi buyuk" inputmode="decimal" aria-label="Kilo (kg)" data-kg value="${ondalik(onceki)}"><span>kg</span></div>
         <button class="ikon-dugme" data-d="0.1" aria-label="0,1 artır">${ikon('arti')}</button>
       </div>
-      <div class="alan"><label>Tarih</label><input class="girdi" type="date" data-t value="${tarih}" max="${anahtar()}"></div>
+      <div class="alan"><label>Tarih</label>${tarihAlani({ deger: tarih, max: anahtar() })}</div>
       <p class="ikincil kucuk">İpucu: Her gün ya da haftada en az 3 kez, sabah tuvaletten sonra aç karnına tartıl. Günlük oynamalar normaldir; Denge trende bakar.</p>
       <div class="satir" style="gap:var(--b-3)">
         ${mevcut != null ? `<button class="dugme tehlike" data-sil aria-label="Bu tartıyı sil">${ikon('sil')}</button>` : ''}

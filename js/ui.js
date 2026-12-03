@@ -407,3 +407,77 @@ export function simgeUygula(id) {
   }
   for (const img of document.querySelectorAll('img[data-logo]')) if (!img.getAttribute('src').endsWith(svg)) img.setAttribute('src', svg);
 }
+
+// ---------- Türkçe tarih seçimi (R6, OLCUM.md): tarayıcının tarih kutusu kullanılmaz ----------
+const ikiHane = (n) => String(n).padStart(2, '0');
+const gunAnahtari = (d) => `${d.getFullYear()}-${ikiHane(d.getMonth() + 1)}-${ikiHane(d.getDate())}`;
+const anahtarEkle = (a, n) => { const [y, m, g] = a.split('-').map(Number); return gunAnahtari(new Date(y, m - 1, g + n)); };
+
+// "Bugün, 3 Aralık" · "Dün, 2 Aralık" · "28 Kasım" · başka yılsa "28 Kasım 2025"
+export function tarihEtiket(a, bugun = gunAnahtari(new Date())) {
+  const [y, m, g] = a.split('-').map(Number);
+  const tam = `${g} ${AYLAR[m - 1]}`;
+  if (a === bugun) return `Bugün, ${tam}`;
+  if (a === anahtarEkle(bugun, -1)) return `Dün, ${tam}`;
+  return y === +bugun.slice(0, 4) ? tam : `${tam} ${y}`;
+}
+
+// Ay ızgaralı takvim alt sayfası. Seçilen günü (YYYY-AA-GG) ya da vazgeçilirse null döndürür.
+export function takvimAc({ deger, max = null, min = null, baslik = 'Tarih seç' } = {}) {
+  const bugun = gunAnahtari(new Date());
+  let secili = deger || bugun;
+  let [yil, ay] = secili.split('-').map(Number);
+  return new Promise((coz) => {
+    let sonuc = null;
+    const { sayfa, kapat } = sayfaAc({
+      baslik, sinif: 'takvim-sayfa',
+      icerik: `<div class="tk-bas"><button type="button" class="ikon-dugme" data-tk-ay="-1" aria-label="Önceki ay">${ikon('sol')}</button><b data-tk-baslik aria-live="polite"></b><button type="button" class="ikon-dugme" data-tk-ay="1" aria-label="Sonraki ay">${ikon('sag')}</button></div>
+        <div class="tk-gunler" aria-hidden="true">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((x) => `<span>${x}</span>`).join('')}</div>
+        <div class="tk-izgara" role="grid" data-tk-izgara></div>
+        <button type="button" class="dugme hayalet tam" data-tk-bugun ${max && bugun > max ? 'disabled' : ''}>Bugün</button>`,
+      onKapat: () => coz(sonuc),
+    });
+    const ciz = () => {
+      sayfa.querySelector('[data-tk-baslik]').textContent = `${AYLAR[ay - 1]} ${yil}`;
+      const ilk = new Date(yil, ay - 1, 1);
+      const bosluk = (ilk.getDay() + 6) % 7; // Pazartesi başlar
+      const gunSay = new Date(yil, ay, 0).getDate();
+      let h = '<span></span>'.repeat(bosluk);
+      for (let g = 1; g <= gunSay; g++) {
+        const a = `${yil}-${ikiHane(ay)}-${ikiHane(g)}`;
+        const kapali = (max && a > max) || (min && a < min);
+        h += `<button type="button" class="tk-gun${a === bugun ? ' bugun' : ''}" data-tk-gun="${a}" ${a === secili ? 'aria-pressed="true"' : ''} ${kapali ? 'disabled' : ''} aria-label="${tarihYaz(a)}">${g}</button>`;
+      }
+      sayfa.querySelector('[data-tk-izgara]').innerHTML = h;
+      const sonraki = new Date(yil, ay, 1);
+      sayfa.querySelector('[data-tk-ay="1"]').disabled = !!max && gunAnahtari(sonraki) > max;
+    };
+    ciz();
+    sayfa.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-tk-ay]');
+      if (a && !a.disabled) { ay += +a.dataset.tkAy; if (ay < 1) { ay = 12; yil--; } if (ay > 12) { ay = 1; yil++; } ciz(); return; }
+      const g = e.target.closest('[data-tk-gun]') || (e.target.closest('[data-tk-bugun]') ? { dataset: { tkGun: bugun } } : null);
+      if (g && !g.disabled) { sonuc = g.dataset.tkGun; titret(); kapat(); }
+    });
+  });
+}
+
+// Form alanı: gizli girdi (data-* aynı kalır, .value okunur) + Türkçe tarih çipi. Seçilince girdiye 'input' ve 'change' gönderir.
+export function tarihAlani({ deger, max = '', min = '', veri = 'data-t', etiket = 'Tarih' }) {
+  return `<input type="hidden" ${veri} value="${deger}"><button type="button" class="tarih-cip" data-tarih-cip data-max="${max}" data-min="${min}" aria-label="${esc(etiket)}: ${tarihYaz(deger)}">${ikon('takvim', 'k')}<span>${tarihEtiket(deger)}</span></button>`;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', async (e) => {
+    const c = e.target.closest?.('[data-tarih-cip]');
+    if (!c) return;
+    const g = c.previousElementSibling;
+    if (!g || g.type !== 'hidden') return;
+    const t = await takvimAc({ deger: g.value, max: c.dataset.max || null, min: c.dataset.min || null });
+    if (!t) return;
+    g.value = t;
+    c.querySelector('span').textContent = tarihEtiket(t);
+    c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/:.*$/, `: ${tarihYaz(t)}`));
+    g.dispatchEvent(new Event('input', { bubbles: true }));
+    g.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}

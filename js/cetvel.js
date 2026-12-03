@@ -18,7 +18,8 @@ const yaz = (v, adim) => (adim < 1 ? v.toFixed(1).replace('.', ',') : String(Mat
 const oku = (s) => parseFloat(String(s).replace(',', '.'));
 
 // HTML: id, birim, min, max, adim, deger, yon ('yatay' | 'dikey' | 'cark'), etiket (ekran okuyucu)
-export function cetvel({ id, birim, min, max, adim = 1, deger, yon = 'yatay', etiket = '' }) {
+// hayalet: geçen değer (ince çizgi ve küçük yazı, ör. "geçen sefer 121,5"); yalnızca yatay cetvelde.
+export function cetvel({ id, birim, min, max, adim = 1, deger, yon = 'yatay', etiket = '', hayalet = null, hayaletYazi = '' }) {
   const px = ARALIK[yon];
   const n = Math.round((max - min) / adim);
   const v = Math.max(min, Math.min(max, deger ?? min));
@@ -36,8 +37,11 @@ export function cetvel({ id, birim, min, max, adim = 1, deger, yon = 'yatay', et
     }
   }
   const boy = n * px;
+  if (hayalet != null && yon === 'yatay' && hayalet >= min && hayalet <= max) {
+    isaretler += `<i class="ct-hayalet" style="left:${kayma({ min, adim }, hayalet, px)}px"><span>${hayaletYazi || yaz(hayalet, adim)}</span></i>`;
+  }
   return `<div class="cetvel ct-${yon}" data-cetvel="${id}" data-min="${min}" data-max="${max}" data-adim="${adim}" data-yon="${yon}">
-    <div class="ct-deger" aria-hidden="true"><b data-ct-deger>${yaz(v, adim)}</b><small>${birim}</small></div>
+    <div class="ct-deger" aria-hidden="true" data-ct-elle-ac><b data-ct-deger>${yaz(v, adim)}</b><small>${birim}</small></div>
     <div class="ct-sar"><div class="ct-pencere" tabindex="-1" aria-hidden="true"><div class="ct-serit" style="${yon === 'yatay' ? `width:${boy}px` : `height:${boy}px`}">${isaretler}</div></div><span class="ct-imlec" aria-hidden="true"></span></div>
     <button type="button" class="ct-elle metin-dugme" data-ct-elle>Elle yaz</button>
     <div class="ct-girdi" hidden><input id="${id}" class="girdi" inputmode="decimal" value="${yaz(v, adim)}" aria-label="${etiket || birim}"><span>${birim}</span></div>
@@ -81,11 +85,14 @@ export function cetvelBagla(kok, onDegis = () => {}) {
       const v = oku(girdi.value);
       if (v >= ayar.min && v <= ayar.max) kur(v);
     });
-    c.querySelector('[data-ct-elle]').addEventListener('click', () => {
+    const elleAc = () => {
       const kutu = c.querySelector('.ct-girdi');
       kutu.hidden = !kutu.hidden;
       if (!kutu.hidden) { girdi.focus(); girdi.select?.(); }
-    });
+    };
+    c.querySelector('[data-ct-elle]').addEventListener('click', elleAc);
+    c.querySelector('[data-ct-elle-ac]').addEventListener('click', elleAc); // sayıya dokununca da klavye açılır
+    c.cetvelKur = (v) => kur(Math.max(ayar.min, Math.min(ayar.max, v))); // dışarıdan değer verme (ör. ikinci ölçüm)
     // Klavye: ok tuşlarıyla bir adım (erişilebilirlik)
     pen.tabIndex = 0;
     pen.setAttribute('role', 'slider');
