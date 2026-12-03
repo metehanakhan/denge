@@ -157,6 +157,25 @@ test('haftalık çip: azalışta yeşil, artışta ve değişmezken nötr; asla 
   }
 });
 
+test('uzun ara: 60 gün tartısızlıktan sonra "bu hafta" çipi yok; grafik boş kalmaz; sırasız tartılar sıralanır', () => {
+  const b = anahtar();
+  const eski = Array.from({ length: 30 }, (_, i) => ({ t: gunEkle(b, -90 + i), kg: 120 - i * 0.1 }));
+  // 60 gün ara, bugün tek tartı
+  const o1 = kiloOzeti(durum([...eski, { t: b, kg: 112 }]));
+  assert.equal(o1.haftalik, null);
+  assert.ok(!kiloMetinleri(o1).cip, 'uzun aradan sonra haftalık çip çıkmamalı');
+  assert.ok(o1.noktalar.length >= 7, 'seyrek tartıda en az son 7 tartı çizilir');
+  // 60 gündür hiç tartı yok
+  const o2 = kiloOzeti(durum(eski));
+  assert.equal(o2.haftalik, null);
+  assert.ok(o2.noktalar.length >= 7);
+  // Sırasız dizi: büyük sayı ve fark tarih sırasına göre
+  const s3 = [{ t: b, kg: 118 }, { t: gunEkle(b, -5), kg: 120 }, { t: gunEkle(b, -2), kg: 119 }];
+  const o3 = kiloOzeti(durum(s3));
+  assert.equal(o3.son.kg, 118);
+  assert.equal(yuv(o3.ilkFark), -2);
+});
+
 test('haftalık özet aynı kural: geçmiş bir haftanın sonunda o güne kadarki tartılar', () => {
   const s = profil('tarti-30');
   const a = gunEkle(anahtar(), -7);
