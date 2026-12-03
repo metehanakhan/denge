@@ -62,7 +62,11 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     assert.match(vg, /targetSdkVersion = 36/, 'Capacitor 8 hedef SDK korunur');
 
     const m = await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8');
-    const alias = [...m.matchAll(/<activity-alias[\s\S]*?<\/activity-alias>/g)].map((x) => x[0]);
+    // Y1 otomatik dosya yedeği: Android 10 ve altında depolama izni (yalnız ≤ 29), Android 10'da eski depolama kipi
+    assert.match(m, /WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/);
+    assert.match(m, /<application android:requestLegacyExternalStorage="true"/);
+    assert.equal(m.match(/requestLegacyExternalStorage/g).length, 1);
+    const alias =[...m.matchAll(/<activity-alias[\s\S]*?<\/activity-alias>/g)].map((x) => x[0]);
     assert.equal(alias.length, 3);
     const al = (ad) => alias.find((x) => x.includes(`android:name=".${ad}"`));
     assert.match(al('DengeF6'), /android:enabled="true"/);

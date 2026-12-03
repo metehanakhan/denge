@@ -401,6 +401,23 @@ await adim('İçerik yüklenir: görseller açılır, manken çizilir, öğün k
   await js(`history.back()`); await bekle(400);
 });
 
+// Y1: localStorage silinse ya da bozulsa da veri IndexedDB aynasından geri gelir
+await adim('Veri koruma: localStorage silinince ve bozulunca IndexedDB aynasından geri gelir', async () => {
+  await git('/?ayna=0#/bugun'); await bekle(600);
+  await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.ad = 'Ayna Deneme'; });`);
+  await bekle(2600); // ayna en fazla 2 sn'de bir yazar
+  const once = await js(`return JSON.parse(localStorage.getItem('denge.v1')).tarti.length`);
+  for (const bozma of [`localStorage.removeItem('denge.v1')`, `localStorage.setItem('denge.v1', '{"profil": {"ad"')`]) {
+    // Uygulama kapalıyken silinmiş gibi: önce uygulamadan çık (aynı kökende uygulama dışı sayfa), orada boz, sonra aç
+    await cdp('Page.navigate', { url: ADRES + '/manifest.webmanifest' }); await bekle(800);
+    await js(bozma);
+    await git(`/?ayna=${Math.random()}#/bugun`); await bekle(1200);
+    const v = await js(`const s = (await import('/js/store.js')).store.get(); return { ad: s.profil.ad, tarti: s.tarti.length, bildirim: document.body.textContent.includes('Verilerin yedekten geri getirildi') }`);
+    dogrula(v.ad === 'Ayna Deneme' && v.tarti === once, `${bozma}: geri gelmedi ${JSON.stringify(v)}`);
+    dogrula(v.bildirim, 'geri getirme bildirimi yok');
+  }
+});
+
 await adim('Görünüm: ana ekranlarda yazılar üst üste binmez, yatay taşma yok', async () => {
   const { BINME_JS } = await import('./binme-tarama.mjs');
   const sorunlar = [];

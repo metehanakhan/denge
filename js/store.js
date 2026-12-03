@@ -38,6 +38,8 @@ function varsayilan() {
     favori: [],
     son: [],
     sonYedek: null, // 'YYYY-MM-DD'
+    sonOtoYedek: null, // 'YYYY-MM-DD' (APK: Belgeler/Denge'ye otomatik dosya yedeği, Y1)
+    otoYedekHata: null,
     program: { aktif: true, baslangic: null, isaret: {}, kutlanan: {} },
     oruc: { plan: 16, baslangic: null, gecmis: [] },
     gorulenKart: [],
@@ -45,16 +47,22 @@ function varsayilan() {
   };
 }
 
+// Y1: açılıştaki hâl. 'bos' ya da 'bozuk' ise app.js IndexedDB aynasından kurtarmayı dener (aynadanKurtar).
+let yuklemeHali = 'tamam';
 let durum = yukle();
 const dinleyiciler = new Set();
 
 function yukle() {
   try {
     const ham = localStorage.getItem(KEY);
-    if (!ham) return varsayilan();
-    return birlestir(varsayilan(), goc(JSON.parse(ham)));
+    if (!ham) { yuklemeHali = 'bos'; return varsayilan(); }
+    const v = JSON.parse(ham);
+    if (!v || typeof v !== 'object' || !v.profil) throw new Error('profil yok');
+    return birlestir(varsayilan(), goc(v));
   } catch (e) {
     console.warn('Veri okunamadı, varsayılan kullanılıyor', e);
+    yuklemeHali = 'bozuk';
+    try { localStorage.setItem(KEY + '.bozuk', localStorage.getItem(KEY) || ''); } catch { /* yer yok */ }
     return varsayilan();
   }
 }
@@ -95,12 +103,81 @@ function kaydet() {
       console.error('Kaydedilemedi', e);
       window.dispatchEvent(new CustomEvent('denge:hata', { detail: 'Veri kaydedilemedi. Depolama dolu olabilir.' }));
     }
+    aynaYaz();
   }, 150);
 }
 window.addEventListener('pagehide', () => {
   clearTimeout(zamanlayici);
   try { localStorage.setItem(KEY, JSON.stringify(durum)); } catch {}
+  aynaYaz(true);
 });
+
+// ---------- Y1: IndexedDB aynası ----------
+// Her kayıttan sonra bütün durum IndexedDB'ye de yazılır (birleştirilmiş, en fazla 2 sn'de bir). localStorage silinir
+// ya da bozulursa açılışta buradan geri getirilir. Açılışta boş/bozuk hâlde, kurtarma denenene dek ayna KİLİTLİ:
+// varsayılan (boş) durum iyi kopyanın üstüne yazılmasın. Testler aynaAyarla ile bellek içi ayna verir.
+export const AYNA_ARALIK = 2000;
+function idbAyna() {
+  if (typeof indexedDB === 'undefined') return null;
+  let soz = null;
+  const ac = () => new Promise((coz, red) => {
+    const r = indexedDB.open('denge-ayna', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('durum');
+    r.onsuccess = () => coz(r.result);
+    r.onerror = () => red(r.error);
+  });
+  const islem = async (mod, fn) => {
+    const d = await (soz ??= ac());
+    return new Promise((coz, red) => {
+      const t = d.transaction('durum', mod);
+      const r = fn(t.objectStore('durum'));
+      t.oncomplete = () => coz(r?.result);
+      t.onerror = () => red(t.error);
+      t.onabort = () => red(t.error);
+    });
+  };
+  return { oku: () => islem('readonly', (d) => d.get('son')), yaz: (k) => islem('readwrite', (d) => d.put(k, 'son')), sil: () => islem('readwrite', (d) => d.delete('son')) };
+}
+let aynaBag;
+let aynaKilit = yuklemeHali !== 'tamam';
+let aynaZaman = null;
+let aynaSon = 0;
+const ayna = () => (aynaBag === undefined ? (aynaBag = idbAyna()) : aynaBag);
+export function aynaAyarla(a) { aynaBag = a; }
+export const yuklemeDurumu = () => yuklemeHali;
+function aynaYaz(hemen = false) {
+  const a = ayna();
+  if (!a || aynaKilit) return Promise.resolve(false);
+  clearTimeout(aynaZaman);
+  const yaz = () => { aynaSon = Date.now(); return a.yaz({ json: JSON.stringify(durum), zaman: aynaSon, v: SURUM_VERI }).then(() => true, () => false); };
+  if (hemen) return yaz();
+  aynaZaman = setTimeout(yaz, Math.max(200, AYNA_ARALIK - (Date.now() - aynaSon)));
+  return Promise.resolve(true);
+}
+export const aynayaYaz = () => aynaYaz(true);
+export async function aynaOku() {
+  const a = ayna();
+  if (!a) return null;
+  try { return (await a.oku()) || null; } catch { return null; }
+}
+// Açılışta bir kez: localStorage boş ya da bozuksa aynadan geri getir. Geri getirdiyse true (app.js bildirim gösterir).
+export async function aynadanKurtar() {
+  try {
+    if (yuklemeHali === 'tamam') return false;
+    const k = await aynaOku();
+    if (!k?.json) return false;
+    let veri;
+    try { veri = JSON.parse(k.json); } catch { return false; }
+    if (!veri?.profil) return false;
+    durum = birlestir(varsayilan(), goc(veri));
+    yuklemeHali = 'tamam';
+    try { localStorage.setItem(KEY, JSON.stringify(durum)); } catch { /* aşağıda yeniden denenir */ }
+    dinleyiciler.forEach((d) => d(durum));
+    return true;
+  } finally {
+    aynaKilit = false;
+  }
+}
 
 export const store = {
   get: () => durum,
@@ -133,6 +210,7 @@ export const store = {
   sifirla() {
     durum = varsayilan();
     localStorage.removeItem(KEY);
+    ayna()?.sil?.().catch(() => {}); // "Tüm verileri sil": ayna da silinir, açılışta geri gelmesin
     dinleyiciler.forEach((d) => d(durum));
   },
 };

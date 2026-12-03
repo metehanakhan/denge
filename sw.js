@@ -13,6 +13,7 @@ const DOSYALAR = [
   './js/cetvel.js',
   './js/olcumModu.js',
   './js/olcumIcerik.js',
+  './js/otoYedek.js',
   './js/adimEkran.js',
   './js/hizliEkle.js',
   './fonts/onest-latin.woff2',

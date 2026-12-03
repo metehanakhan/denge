@@ -203,8 +203,11 @@ export function render(kok) {
       <p>Kaldığın yerden devam ediyoruz. Ara vermek yolculuğun parçası; önceki ${sd.donus.oncekiSeri} günlük emeğin tartında ve kayıtlarında duruyor.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bugün tek bir şey yaz: bir öğün, bir bardak su ya da tartı. Seri yeniden başlar.</p>
     </section>` : '';
+  // Y1: APK'da otomatik dosya yedeği tazeyse hatırlatma yok; web'de 14 günde bir
   const yedekGun = bugunMu ? yedekGecikmesi() : 0;
-  const yedekKart = yedekGun >= 7 ? `
+  const apk = !!window.Capacitor?.isNativePlatform?.();
+  const otoTaze = !!s.sonOtoYedek && gunFarki(s.sonOtoYedek, anahtar()) < 8;
+  const yedekKart = !otoTaze && yedekGun >= (apk ? 7 : 14) ? `
     <section class="kart genis">
       <div class="oneri uyari" style="border:0;padding:0;background:none">${ikon('indir')}<div class="esnek">
         <b>${store.get().sonYedek ? `${yedekGun} gündür yedek almadın` : 'Verilerini yedekle'}</b>

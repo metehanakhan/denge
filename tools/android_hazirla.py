@@ -133,8 +133,17 @@ def manifest():
         sart(n == 1, 'manifest kök öğesi bulunamadı')
     izinler = ''.join(f'    <uses-permission android:name="{i}" />\n' for i in KULLANILAN_IZINLER if i not in s)
     izinler += ''.join(f'    <uses-permission android:name="android.permission.health.{i}" tools:node="remove" />\n' for i in KULLANILMAYAN_SAGLIK)
+    # Y1 otomatik dosya yedeği (Belgeler/Denge, @capacitor/filesystem): Android 10 ve altında depolama izni.
+    # Android 11+ uygulamanın kendi oluşturduğu Belgeler dosyaları için izin istemez.
+    for izin in ('WRITE_EXTERNAL_STORAGE', 'READ_EXTERNAL_STORAGE'):
+        if f'android.permission.{izin}' not in s:
+            izinler += f'    <uses-permission android:name="android.permission.{izin}" android:maxSdkVersion="29" />\n'
     s, n = re.subn(r'(\s*<application)', '\n' + izinler.rstrip('\n') + r'\1', s, count=1)
     sart(n == 1, '<application> bulunamadı')
+    # Android 10'da Belgeler'e doğrudan yazmak için eski depolama kipi (11+ yok sayar)
+    if 'requestLegacyExternalStorage' not in s:
+        s, n = re.subn(r'<application(\s)', r'<application android:requestLegacyExternalStorage="true"\1', s, count=1)
+        sart(n == 1, '<application> öğesi bulunamadı (eski depolama kipi)')
     meta = '        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />\n    </application>'
     s, n = re.subn(r'\s*</application>', '\n' + meta, s, count=1)
     sart(n == 1, '</application> bulunamadı')

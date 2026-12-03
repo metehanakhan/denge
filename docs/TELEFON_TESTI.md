@@ -111,6 +111,12 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Profil kartında harf kutusu ve hedefe yolculuk çubuğu doğru
 - [ ] Hiçbir ekranda yazılar üst üste binmiyor; başlık altındaki tarih rahat okunuyor
 
+## Veri koruma (Y1)
+- [ ] Daha → Yedek ve veri: "Kalıcı depolama: açık" görünüyor
+- [ ] Kurulumdan sonraki ilk Pazartesi (ya da 7 gün sonra) Dosyalar uygulamasında Belgeler/Denge klasöründe denge-yedek-TARİH.json var; Daha'da "Son otomatik yedek" tarihi yazıyor
+- [ ] Daha → Otomatik yedek'e dokununca "Yedek Belgeler/Denge klasörüne yazıldı" bildirimi çıkıyor; klasörde en fazla 4 dosya kalıyor
+- [ ] (İsteğe bağlı, yedek aldıktan sonra) Ayarlar → Uygulamalar → Denge → Depolama → Önbelleği temizle: veriler kaybolmuyor
+
 ## Genel
 - [ ] Tabletinde yan menü ve iki sütun düzgün
 - [ ] Yazı boyutunu telefonda büyüttüğünde ekran taşmıyor

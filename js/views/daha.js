@@ -84,7 +84,8 @@ export function render(kok) {
         ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı: haftalık özetini bir yakınınla paylaş')}
         ${satir('kartlar', 'kartlar', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`)}`)}
       ${grup('Yedek ve veri', `
-        ${satir('yedek', 'yedek', 'Yedek al', s.sonYedek ? `Son yedek: ${tarihYaz(s.sonYedek)}` : 'Henüz yedek alınmadı, Drive, WhatsApp ya da dosyaya')}
+        ${satir('yedek', 'yedek', 'Şimdi yedekle', s.sonYedek ? `Son elle yedek: ${tarihYaz(s.sonYedek)}; Drive, WhatsApp ya da dosyaya` : 'Henüz yedek alınmadı; Drive, WhatsApp ya da dosyaya')}
+        ${window.Capacitor?.isNativePlatform?.() ? satir('otoyedek', 'depo', 'Otomatik yedek', s.otoYedekHata && !s.sonOtoYedek ? 'Yapılamadı; dokun, yeniden dene' : s.sonOtoYedek ? `Son otomatik yedek: ${tarihYaz(s.sonOtoYedek)}, Belgeler/Denge klasöründe` : 'Haftada bir Belgeler/Denge klasörüne yazılır; son 4 yedek tutulur') : ''}
         ${satir('geri', 'geri', 'Yedekten geri yükle', 'Başka telefondan ya da eski yedekten')}
         <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 42)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
         ${satir('rapor', 'rapor', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF')}
@@ -123,6 +124,7 @@ export function render(kok) {
       else if (x === 'kutuphane') import('../haftalikEkran.js').then((m) => m.kutuphaneAc());
       else if (x === 'tarifler') import('../tarifEkran.js').then((m) => m.tariflerimAc());
       else if (x === 'yedek') yedekAl();
+      else if (x === 'otoyedek') import('../otoYedek.js').then(async (m) => { const r = await m.otoYedek({ zorla: true }); bildir(r === 'tamam' ? 'Yedek Belgeler/Denge klasörüne yazıldı' : 'Otomatik yedek yapılamadı; "Şimdi yedekle" ile dosyaya kaydedebilirsin'); });
       else if (x === 'geri') kok.querySelector('[data-dosya]').click();
       else if (x === 'yukle') yukle();
       else if (x === 'kalici') kaliciIste(kok);

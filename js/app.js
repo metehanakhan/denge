@@ -1,5 +1,5 @@
 // Denge — giriş noktası: yönlendirme, menüler, üst bar, servis çalışanı.
-import { store, anahtar, gunEkle } from './store.js';
+import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
 import { ikon, esc, tarihYaz, gunAdi, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
@@ -236,6 +236,11 @@ kokKaydiKur();
 import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 bildirimleriBaslat();
 hcBaslat();
+// Y1 veri koruma: localStorage boş ya da bozuksa IndexedDB aynasından geri getir; kalıcı depolama iste;
+// APK'da haftalık otomatik dosya yedeği (açılıştan biraz sonra, ilk çizimi yavaşlatmasın)
+aynadanKurtar().then((g) => { if (g) bildir('Verilerin yedekten geri getirildi'); }).catch(() => {});
+try { navigator.storage?.persist?.().catch(() => {}); } catch { /* desteklenmiyor */ }
+setTimeout(() => import('./otoYedek.js').then((m) => m.otoYedek()).catch(() => {}), 4000);
 // İlk çizimden sonra, tarayıcı boşta kalınca diğer ekranları önceden getir (sekme geçişi anında olsun).
 const bostaIken = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
 bostaIken(() => Object.values(ROTALAR).forEach((r) => gorunumYukle(r).catch(() => {})), { timeout: 5000 });
