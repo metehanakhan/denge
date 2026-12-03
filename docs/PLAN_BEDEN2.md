@@ -81,17 +81,22 @@ Kural: 1.14.0 (grafik, uyarı kartları, Kiloa) yayınlanmadan Z6 kodu main'e gi
 | Vaka | Ölçüler (cm) | Tablo | Şimdi | F0 sonrası |
 |---|---|---|---|---|
 | göbek büyük | göğüs 110, karın 123, kalça 124, p.beli 111, iç bacak 84, boy 184 | Zara üst | XXL | **yok** ("Zara'da karına uyan beden yok, en büyük XXL") |
-| | | H&M üst | XL | **2XL** (arada XL/2XL, esnek değil → 2XL) |
-| | | Nike üst | XL | XL |
-| | | Adidas üst | XL | **2XL** (arada XL/2XL) |
-| | | Koton üst | 2XL | **4XL** |
-| | | LCW üst | 2XL | 2XL |
-| | | Mavi jean | W44 (hatalı "tamam") | **arada W44/W46** (aralık dışı kuralı) |
-| göbek yakın | göğüs 110, karın 111, kalça 112, p.beli 104 | tümü | | değişmez (kural tetiklenmez) |
-| bel yüksekliği | p.beli 111, karın 123 | pantolon notu | yok | **"orta ya da yüksek bel" notu** (123 ≥ 122) |
-| uzun bacak | boy 184, iç bacak 84 | jean | L34 | L34 + **"L34 ya da L36 ara"** notu |
+| | | H&M üst | XL | XL (göbek değeri 117 cm, XL 107–119 cm içinde) |
+| | | Nike üst | L | **XL** |
+| | | Adidas üst | XL (arada L/XL) | **2XL** (arada XL/2XL; bilmiyorum → 2XL + elastan notu, esnek değil → 2XL, esnek → XL) |
+| | | Koton üst | 2XL (arada XL/2XL) | **3XL** |
+| | | LCW üst | XL | **2XL** |
+| | | Mango üst | XL (arada L/XL) | **XXL** |
+| | | ASOS üst | XXL (arada XL/XXL) | XXL (**arada XXL/3XL, yok**: "ASOS'ta 3XL yok") |
+| | | Mavi jean | W44, L32 | W44, L32 (tamam) + bel yüksekliği notu |
+| | | H&M jean | W42 (arada W40/W42) | W42 (arada W40/W42; bilmiyorum → elastan notu, esnek değil → jean açılma notu, esnek → W40) |
+| | | Koton pantolon | 52 | 52 (**arada 52/54, yok**: "Koton'da 54 yok") |
+| aralık dışı | p.beli 113,8 (göbek büyük profili) | Mavi jean | W44 (hatalı "tamam") | **arada W44/W46** → W44 + "Mavi'de W46 yok" notu (aralık dışı kuralı) |
+| göbek yakın | göğüs 110, karın 114, kalça 112, p.beli 104 | tümü | | değişmez (kural tetiklenmez) |
+| bel yüksekliği | p.beli 111, karın 123 | pantolon notu | yok | **"orta ya da yüksek bel" notu** (123 ≥ 119) |
+| uzun bacak | boy 190, iç bacak 88 | Mavi jean | L34 | L34 + **"L34 ya da L36 ara"** notu |
 
-Kişinin gerçek ölçüleri değil; bu vakalar uydurma test profilidir.
+Kişinin gerçek ölçüleri değil; bu vakalar yapay test profilidir (koordinatör kararları 4, madde 1; motorla yeniden hesaplandı). Göbek açıklaması: "Göbeğin göğsünden 13 cm geniş; karında gerilmesin diye bu beden".
 
 **Bitti sayılır:** vektör birebir; mevcut beden testleri yeşil; onay görüntüleri `docs/tasarim/onay/beden/f0-<yer>-<tema>.png`.
 
@@ -213,7 +218,7 @@ Kaynak: **`docs/tasarim/yeni/PANTOLON_REHBERI.md`** (koordinatör düzenlemesi; 
 - **0,0–0,6 sn:** Manken önden, kamera bel–kalça yakın planı. Pantolon yok, iç çamaşırı (mevcut manken giysisi).
 - **0,6–1,8 sn:** Mezura sağ yandan başlar, kemer hizasında (göbek deliğinin 3–5 cm altı, kalça kemiğinin üstü) **önden hafif aşağı eğik** sarılır, arkadan dolanır. Mezura şeridi Kiloa turuncusu (`#FF8A5B`), cm çizgileri görünür.
 - **1,8–2,6 sn:** Kamera 15° döner. Arkada mezuranın düşmediği görünür; bir parmak payı ipucu (ince beyaz çizgiyle parmak silüeti).
-- **2,6–3,2 sn:** Uçlar önde buluşur; okunan değer balonu ("98 cm" değil uydurma "102 cm"); hafif zum-out, döngü başına yumuşak geçiş.
+- **2,6–3,2 sn:** Uçlar önde buluşur; okunan değer balonu ("98 cm": mankenin kendi ölçüsü, koordinatör kararları 4 madde 3e; kişinin ölçüsü değil); hafif zum-out, döngü başına yumuşak geçiş.
 
 **Kartlar:**
 1. **Duruş:** "Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur."

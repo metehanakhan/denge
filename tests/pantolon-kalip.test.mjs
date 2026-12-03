@@ -8,7 +8,7 @@ const rozetler = (o, tur) => Object.fromEntries(K.kalipRozetleri(o, tur).kartlar
 // Üç profil: tetik yok / yalnız uyluk / uyluk + bel yüksekliği
 const P_YOK = { uyluk: 55, kalca: 100, karin: 90, pantolonBel: 88, boy: 176, icBacak: 80 };
 const P_UYLUK = { uyluk: 64, kalca: 104, karin: 100, pantolonBel: 98, boy: 176, icBacak: 80 };
-const P_IKISI = { uyluk: 72, kalca: 120, karin: 124, pantolonBel: 111, boy: 176, icBacak: 80 };
+const P_IKISI = { uyluk: 72, kalca: 120, karin: 123, pantolonBel: 111, boy: 176, icBacak: 80 };
 
 test('uyluk eşiği: kalça × 0,599 tetiklemez, × 0,600 tetikler; ölçü eksikse null', () => {
   assert.equal(K.uylukKurali({ uyluk: 59.9, kalca: 100 }), false);
@@ -20,8 +20,8 @@ test('uyluk eşiği: kalça × 0,599 tetiklemez, × 0,600 tetikler; ölçü eksi
 });
 
 test('bel yüksekliği eşiği: karın − pantolon beli +7,9 tetiklemez, +8,0 tetikler', () => {
-  assert.equal(K.belYuksekligiKurali({ karin: 121.9, pantolonBel: 111 }), false);
-  assert.equal(K.belYuksekligiKurali({ karin: 122.0, pantolonBel: 111 }), true);
+  assert.equal(K.belYuksekligiKurali({ karin: 118.9, pantolonBel: 111 }), false);
+  assert.equal(K.belYuksekligiKurali({ karin: 119.0, pantolonBel: 111 }), true);
   assert.equal(K.belYuksekligiKurali({ karin: 107.9, pantolonBel: 100 }), false);
   assert.equal(K.belYuksekligiKurali({ karin: 108, pantolonBel: 100 }), true);
   assert.equal(K.belYuksekligiKurali({ karin: 120 }), null);
@@ -119,7 +119,7 @@ test('boy notu: boy ≥ 185 ve iç bacak ≥ 86', () => {
   assert.equal(K.boyNotu({ boy: 185, icBacak: 86 }), 'L34 ya da L36 ara; çoğu mağazada standart boy L32.');
   assert.equal(K.boyNotu({ boy: 184.9, icBacak: 90 }), null);
   assert.equal(K.boyNotu({ boy: 190, icBacak: 85.9 }), null);
-  assert.ok(K.kalipRozetleri({ ...P_YOK, boy: 188, icBacak: 88 }).notlar.includes(K.METIN.boyNot));
+  assert.ok(K.kalipRozetleri({ ...P_YOK, boy: 190, icBacak: 88 }).notlar.includes(K.METIN.boyNot));
 });
 
 test('tek kaynak: eşik ve notlar beden.js F0/NOT; kopya W/L/TR işlevleri yok; kenar değerleri motorla aynı', async () => {

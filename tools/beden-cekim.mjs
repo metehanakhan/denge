@@ -1,61 +1,78 @@
 #!/usr/bin/env node
-// Tasarım onayı görüntüleri: Beden asistanı F0 ve F1 (PLAN_BEDEN2 s4 §4). Dolu demo verisi, 390×844, Gece ve Gün.
-// Ölçüler F0 doğruluk vektörünün uydurma "göbek büyük" profili (kişinin gerçek ölçüleri değil).
-//   node tools/beden-cekim.mjs            → docs/tasarim/onay/beden/f0-<yer>-<gece|gun>.png, f1-<yer>-…
-//   node tools/beden-cekim.mjs jean       → yalnız verilen yerler
-import { writeFile, mkdir } from 'node:fs/promises';
+// Tasarım onayı görüntüleri: Beden asistanı F0 ve F1 (PLAN_BEDEN2 s4 §4; koordinatör kararları 4, F1 d).
+// Profiller tools/profiller.mjs'ten: "yeni" (hiç beden ölçüsü yok) ve "beden-yapay" (yapay beden profili, kişinin
+// gerçek ölçüleri değil). 360×780 ve 412×915 px, Gece ve Gün. F0 yerleri yalnız yapay profille (yeni kullanıcıda
+// kartlar yalnız "ölçü gir" der), F1 yerleri iki profille.
+//   node tools/beden-cekim.mjs            → docs/tasarim/onay/beden/<f0|f1>-<yer>-<yeni|yapay>-<360|412>-<gece|gun>.png
+//   node tools/beden-cekim.mjs giris      → yalnız adı verilen önekle başlayan yerler
+import { writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
 
 const secili = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'beden');
 await mkdir(CIKTI, { recursive: true });
 
-const PROFIL = `s.profil.boy = 184; s.olcum.push({ t: a, gogus: 110, karin: 123, kalca: 124, pantolonBel: 111, icBacak: 84 });`;
+const PROFIL = { yeni: 'yeni', yapay: 'beden-yapay' };
+const GENISLIK = [[360, 780], [412, 915]];
+const nasilAc = `m.giysiOlcuAc('omuzGenisligi'); await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-giysi-nasil]').click();`;
 const YERLER = [
-  // Üst: kumaş çipi, göbek açıklaması, H&M "arada" + elastan notu
-  { id: 'ust', ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa [data-kalip]', blok: 'start' },
+  // Üst: kalıp ve kumaş etiketleri düğmelerin üstünde, göbek açıklaması, Adidas "arada" + elastan notu
+  { id: 'ust', ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa [data-tur-cipleri]', blok: 'start' },
   { id: 'ust-kart', ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa .beden-k' },
-  // Jean: Mavi aralık dışı → arada W44/W46, W46 yok notu, bel yüksekliği, uzun bacak (L34)
+  // Jean: Mavi W44 L32 ve bel yüksekliği notu
   { id: 'jean', ac: `m.bedenAsistaniAc({ tur: 'jean', marka: 'Mavi' })`, hedef: '.beden-sayfa .beden-k' },
   // Zara üst: karına uyan beden yok
   { id: 'zara', ac: `m.bedenAsistaniAc({ tur: 'ust', marka: 'Zara' })`, hedef: '.beden-sayfa .beden-k' },
   // Mağazadayım: pantolon oturma ipucu
   { id: 'magaza', ac: `m.magazaAc()`, hedef: '[data-oturma-ipucu]' },
-  // F1: "Ölçülerim %N tamam" şeridi ve Giysi ölçülerim (omuz genişliği, kol boyu dolu; dış bacak boş; uyluk, pazu Ölçüm'den)
+  // F1: "Ölçülerim %N tamam" şeridi ve Giysi ölçülerim
   { id: 'olculer', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'gomlek' })`, hedef: '.beden-sayfa .olcu-serit', blok: 'start' },
   // F1: eksik ölçülü şerit (jean, iç bacak yok)
   { id: 'serit-eksik', faz: 'f1', ek: `delete s.olcum.at(-1).icBacak;`, ac: `m.bedenAsistaniAc({ tur: 'jean' })`, hedef: '.beden-sayfa .olcu-serit', blok: 'start' },
-  // F1: Giysi ölçüsü giriş sayfası (geçmişiyle)
+  // F1 (b) ve (c): tür çipleri (sağ kenar solması) ve "Kalıp tercihi" etiketi düğmelerin üstünde; gömlek ve jean aynı düzen
+  { id: 'secim-gomlek', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'gomlek' })`, hedef: '.beden-sayfa [data-tur-cipleri]', blok: 'start' },
+  { id: 'secim-jean', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'jean' })`, hedef: '.beden-sayfa [data-tur-cipleri]', blok: 'start' },
+  // F1 (a): giysi ölçüsü girme alt penceresi (tek satır yönerge + "Nasıl ölçülür?") ve açtığı kart
   { id: 'giris', faz: 'f1', ac: `m.giysiOlcuAc('omuzGenisligi')`, hedef: '[data-giysi-kaydet]' },
+  { id: 'nasil', faz: 'f1', ac: nasilAc, hedef: '.hikaye .hk-pencere', bekle: 1400 },
 ].filter((y) => !secili.length || secili.some((s) => y.id.startsWith(s)));
 
-const t = await tarayiciAc({ genislik: 390, yukseklik: 844, olcek: 2 });
-const { js, git } = t;
-let n = 0;
+// Tam çekimde eski adlandırmadaki görüntüler silinir (yerlerine yenileri yazılır)
+if (!secili.length) for (const f of await readdir(CIKTI)) if (/^f[01]-.*\.png$/.test(f)) await unlink(join(CIKTI, f));
 
-for (const tema of ['koyu', 'acik']) {
-  const temaAd = tema === 'koyu' ? 'gece' : 'gun';
-  for (const y of YERLER) {
-    await git(`/?hazirla=${++n}#/daha`);
-    await js(`
-      const { store, anahtar } = await import('/js/store.js');
-      const d = await import('/js/demo.js');
-      const v = d.demoVeri(); v.profil.tema = '${tema}';
-      store.iceAktar(JSON.stringify(v));
-      const a = anahtar();
-      store.guncelle((s) => { s.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; ${PROFIL} ${y.ek || ''} });
-      await new Promise((r) => setTimeout(r, 200));`);
-    await git(`/?c=${++n}#/vucut`);
-    await bekle(900);
-    await js(`const m = await import('/js/bedenEkran.js'); ${y.ac};`);
-    await bekle(700);
-    for (let i = 0; i < 40 && !(await js(`return !!document.querySelector(${JSON.stringify(y.hedef)})`)); i++) await bekle(100);
-    const ok = await js(`const e = document.querySelector(${JSON.stringify(y.hedef)}); if (e) e.scrollIntoView({ block: '${y.blok || 'center'}' }); return !!e`);
-    await bekle(600);
-    await writeFile(join(CIKTI, `${y.faz || 'f0'}-${y.id}-${temaAd}.png`), await t.goruntu());
-    console.log(`  ${ok ? '✓' : '✗ (hedef yok)'} ${y.faz || 'f0'}-${y.id}-${temaAd}`);
+const t = await tarayiciAc({ genislik: 360, yukseklik: 780, olcek: 2 });
+const { js, git, boyut } = t;
+let n = 0, hata = 0;
+
+for (const [g, h] of GENISLIK) {
+  await boyut(g, h, 2, true);
+  for (const tema of ['koyu', 'acik']) {
+    const temaAd = tema === 'koyu' ? 'gece' : 'gun';
+    for (const [pAd, profil] of Object.entries(PROFIL)) {
+      for (const y of YERLER) {
+        const faz = y.faz || 'f0';
+        if (faz === 'f0' && pAd !== 'yapay') continue;
+        await git(`/?hazirla=${++n}#/daha`);
+        await bekle(300);
+        await profilYukle(js, profil, tema);
+        if (y.ek) await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { ${y.ek} });`);
+        await git(`/?c=${++n}#/vucut`);
+        await bekle(900);
+        await js(`const m = await import('/js/bedenEkran.js'); ${y.ac}`);
+        await bekle(y.bekle || 700);
+        for (let i = 0; i < 40 && !(await js(`return !!document.querySelector(${JSON.stringify(y.hedef)})`)); i++) await bekle(100);
+        const ok = await js(`const e = document.querySelector(${JSON.stringify(y.hedef)}); if (e && !e.closest('.hikaye')) e.scrollIntoView({ block: '${y.blok || 'center'}' }); return !!e`);
+        await bekle(600);
+        const ad = `${faz}-${y.id}-${pAd}-${g}-${temaAd}`;
+        await writeFile(join(CIKTI, `${ad}.png`), await t.goruntu());
+        if (!ok) hata++;
+        console.log(`  ${ok ? '✓' : '✗ (hedef yok)'} ${ad}`);
+      }
+    }
   }
 }
 console.log(`konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 8).join('\n  ') : ''}`);
 await t.kapat();
+process.exit(hata || t.hatalar.length ? 1 : 0);
