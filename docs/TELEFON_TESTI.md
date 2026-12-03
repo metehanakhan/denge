@@ -25,6 +25,12 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Samsung Health / telefonun adımları Bugün'de görünüyor
 - [ ] Akıllı tartın varsa: tartı Denge'de "HC" rozetiyle görünüyor
 
+## Adım (R3)
+- [ ] Health Connect bağlıyken Bugün'deki adım kutusunda saatin/telefonun adımı ve "Saatinden, SS:DD" görünüyor
+- [ ] Uygulamayı arka plana alıp birkaç dakika yürüyüp geri dönünce adım güncelleniyor
+- [ ] Kutuya dokununca adım ayrıntısı: bugün saat saat, 7/30 gün, ortalama, en iyi gün, uyarlanan hedef
+- [ ] Saat seçili ama bağlı değilken kutuda "Saatini bağla" rehberi açıyor
+
 ## Tam ekran ve güvenli alan (R0)
 - [ ] APK'da saat, pil ve bildirim simgeleri hiçbir yazının ya da düğmenin üstüne binmiyor (Bugün, Öğünler, Ölçüm, İlerleme, Daha)
 - [ ] Alt jest çizgisi (ya da üç düğmeli gezinme) sekme çubuğunun üstüne binmiyor; alt sayfaların son düğmesi görünüyor

@@ -1414,3 +1414,19 @@ test('hesap verme ortağı: varsayılan kapalı; metin yalnızca trend, kayıt g
   assert.match(m, /belim başlangıçtan −5,5 cm/);
   assert.ok(!/kcal|protein|yemek|öğün|1\.950|120/.test(m), m);
 });
+
+test('adım hedefi (R3): son 7 gün ortalaması + 500, 500e yuvarlı, 3.000–10.000; veri azsa 5.000', () => {
+  sifirla();
+  const bugun = anahtar();
+  const yaz = (l) => store.guncelle((s) => { s.gunler = {}; l.forEach((a, i) => { gun(gunEkle(bugun, -1 - i)).adim = a; }); });
+  yaz([]);
+  assert.deepEqual(calc.adimHedefi(bugun), { hedef: 5000, ortalama: null, uyarlandi: false });
+  yaz([6000, 6400, 6200, 5800, 6100, 6300, 6200]);
+  assert.equal(calc.adimHedefi(bugun).hedef, 6500);
+  yaz([12000, 13000, 12500]);
+  assert.equal(calc.adimHedefi(bugun).hedef, 10000);
+  yaz([1000, 1200, 900]);
+  assert.equal(calc.adimHedefi(bugun).hedef, 3000);
+  const oz = calc.adimOzeti(bugun, 7);
+  assert.equal(oz.enIyi.adim, 1200);
+});

@@ -47,6 +47,20 @@ export async function hcTurleri(s = store.get()) {
   return { v, oku, yaz };
 }
 
+// Saf: saatlik adım (8.x, bucket 'hour') → gunler[t].adimSaatlik [24]; elle girilmiş günde dokunulmaz
+export function hcSaatlikBirlestir(s, saatlik) {
+  const gunluk = {};
+  for (const x of saatlik || []) {
+    const d = new Date(x.startDate);
+    const t = anahtar(d);
+    (gunluk[t] ??= Array(24).fill(0))[d.getHours()] += Math.max(0, Math.round(x.value || 0));
+  }
+  for (const [t, l] of Object.entries(gunluk)) {
+    const g = (s.gunler[t] ??= gun(t));
+    if (g.adim && g.adimKaynak !== 'hc') continue;
+    g.adimSaatlik = l;
+  }
+}
 // Saf birleştirme (adım ve kilo): adimlar [{ t, deger }], kilolar [{ t, kg, zaman, kaynakAd? }]
 export function hcBirlestir(s, adimlar, kilolar) {
   let degisen = 0;
@@ -139,6 +153,11 @@ async function senkron() {
   if (tur('adim')) await dene('adim', async () => {
     if (v >= 8) {
       const { samples } = await h.queryAggregated({ dataType: 'steps', startDate: ISO(uzun), endDate: ISO(bitis), bucket: 'day', aggregation: 'sum' });
+      // Bugünün saat saat dağılımı (adım detayı); olmazsa yalnız günlük toplam gösterilir
+      try {
+        const sabah = new Date(bitis); sabah.setHours(0, 0, 0, 0);
+        veri.adimSaatlik = (await h.queryAggregated({ dataType: 'steps', startDate: ISO(sabah), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' })).samples || [];
+      } catch (e) { console.warn('HC saatlik adım okunamadı', e); }
       return (samples || []).map((x) => ({ t: anahtar(new Date(x.startDate)), deger: x.value, startDate: x.startDate }));
     }
     // 7.x: toplama yok; örnekleri güne topla (aynı adımı yazan iki kaynak varsa çok olanı al: çift sayım olmasın)
@@ -161,6 +180,7 @@ async function senkron() {
   let degisen = 0;
   store.guncelle((s) => {
     degisen += hcBirlestir(s, veri.adim || [], veri.kilo || []);
+    if (veri.adimSaatlik) hcSaatlikBirlestir(s, veri.adimSaatlik);
     if (veri.egzersiz) degisen += hv.egzersizBirlestir(s, veri.egzersiz);
     if (veri.uyku) degisen += hv.uykuBirlestir(s, veri.uyku);
     if (veri.nabiz) degisen += hv.nabizBirlestir(s, veri.nabiz);
@@ -209,8 +229,13 @@ export function hcAyarlariAc() {
   return H()?.openHealthConnectSettings?.().then(() => true).catch(() => false) ?? Promise.resolve(false);
 }
 
+let baslatildi = false;
 export function hcBaslat() {
-  if (!hcBagli()) return;
+  if (!hcBagli() || baslatildi) return;
+  baslatildi = true;
   hcSenkron();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') hcSenkron(); });
+  const gorunur = () => document.visibilityState === 'visible';
+  document.addEventListener('visibilitychange', () => { if (gorunur()) hcSenkron(); });
+  document.addEventListener('resume', () => hcSenkron()); // Capacitor: uygulama öne gelince
+  setInterval(() => { if (gorunur()) hcSenkron(); }, 10 * 60 * 1000);
 }

@@ -627,6 +627,47 @@ export function seriDurumu(bugun = anahtar(), s = store.get()) {
 }
 export const seri = () => seriDurumu().gun;
 
+// ---------- Adım (Prompt R3): uyarlanan hedef, özet, kaynak ----------
+// Uyarlanan hedef (kademeli artış koçu): son 7 günün ortalaması + 500, 500'e yuvarlı, en az 3.000, en çok 10.000; veri yoksa 5.000.
+export const ADIM = { artis: 500, ust: 10000, alt: 3000, varsayilan: 5000, gun: 7 };
+
+export function adimGunleri(bugun = anahtar(), n = 30, s = store.get()) {
+  return Array.from({ length: n }, (_, i) => {
+    const t = gunEkle(bugun, -(n - 1 - i));
+    const g = s.gunler?.[t] ?? gunOku(t);
+    return { t, adim: g?.adim || 0, kaynak: g?.adimKaynak || null };
+  });
+}
+
+export function adimHedefi(bugun = anahtar(), s = store.get()) {
+  // Bugün sayılmaz (gün bitmedi); dünden geriye son 7 gün, kaydı olan günler
+  const l = adimGunleri(gunEkle(bugun, -1), ADIM.gun, s).filter((x) => x.adim > 0);
+  if (l.length < 3) return { hedef: ADIM.varsayilan, ortalama: null, uyarlandi: false };
+  const ort = l.reduce((t, x) => t + x.adim, 0) / l.length;
+  const hedef = Math.max(ADIM.alt, Math.min(ADIM.ust, Math.round((ort + ADIM.artis) / 500) * 500));
+  return { hedef, ortalama: Math.round(ort), uyarlandi: true };
+}
+
+export function adimOzeti(bugun = anahtar(), n = 7, s = store.get()) {
+  const l = adimGunleri(bugun, n, s);
+  const dolu = l.filter((x) => x.adim > 0);
+  const ort = dolu.length ? Math.round(dolu.reduce((t, x) => t + x.adim, 0) / dolu.length) : 0;
+  const enIyi = dolu.reduce((m, x) => (!m || x.adim > m.adim ? x : m), null);
+  return { gunler: l, ortalama: ort, enIyi, kayitli: dolu.length };
+}
+
+// "Saatinden, 09:40" / "Telefondan, 09:40" / "Elle girildi": kutunun alt satırı
+export function adimKaynagi(tarih = anahtar(), s = store.get()) {
+  const g = s.gunler?.[tarih];
+  if (!g?.adim) return null;
+  if (g.adimKaynak === 'hc') {
+    const saat = s.hc?.sonSenk ? new Date(s.hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
+    const yer = s.profil.saat && s.profil.saat !== 'yok' ? 'Saatinden' : 'Health Connect';
+    return saat && tarih === anahtar() ? `${yer}, ${saat}` : yer;
+  }
+  return 'Elle girildi';
+}
+
 /* Kaynaklar
  - Mifflin MD ve ark. Am J Clin Nutr 1990;51:241–7 (BMR)
  - Hodgdon JA, Beckett MB. Naval Health Research Center 1984 (vücut yağı)

@@ -335,6 +335,32 @@ await adim('Kayıt hızı: dünkü kahvaltı Bugün\'den 1 dokunuş, aramayla ye
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
 });
 
+// Prompt R3: sahte Health Connect 8.x eklentisiyle gerçek eşitleme; 6.842 adım Bugün'deki adım kutusunda görünür
+await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak ve saat; dokununca saatlik ayrıntı', async () => {
+  await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v));`);
+  await git('/?adim=1#/bugun'); await bekle(800);
+  const sonuc = await js(`
+    const sabah = new Date(); sabah.setHours(0, 0, 0, 0);
+    const saatlik = [7, 8, 9].map((h) => { const d = new Date(sabah); d.setHours(h); return { startDate: d.toISOString(), value: [1200, 2642, 3000][h - 7] }; });
+    const Health = {
+      getPluginVersion: async () => ({ version: '8.14.1' }),
+      queryAggregated: async ({ bucket }) => ({ samples: bucket === 'hour' ? saatlik : [{ startDate: sabah.toISOString(), endDate: new Date().toISOString(), value: 6842 }] }),
+      readSamples: async () => ({ samples: [] }), queryWorkouts: async () => ({ workouts: [] }), saveSample: async () => ({}),
+    };
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Health } };
+    const { store, anahtar } = await import('/js/store.js');
+    store.guncelle((s) => { s.hc = { ...(s.hc || {}), bagli: true }; s.profil.saat = 'huawei'; const g = s.gunler[anahtar()]; if (g) { delete g.adim; delete g.adimKaynak; } });
+    await (await import('/js/saglikbag.js')).hcSenkron();
+    await new Promise((r) => setTimeout(r, 400));
+    const k = document.querySelector('[data-adim-kutu]');
+    return { metin: k?.textContent.replace(/\s+/g, ' ').trim(), saatlik: store.get().gunler[anahtar()]?.adimSaatlik?.slice(7, 10) };`);
+  dogrula(/6\.842 ?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
+  dogrula(JSON.stringify(sonuc.saatlik) === '[1200,2642,3000]', 'saatlik: ' + JSON.stringify(sonuc.saatlik));
+  await js(`document.querySelector('[data-adim-detay]').click()`); await bekle(600);
+  dogrula(await js(`return !!document.querySelector('.sayfa .adim-grafik') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
+  await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click(); delete window.Capacitor;`); await bekle(300);
+});
+
 // Prompt R0 (KOORDINATOR "Tam ekran bozuk"): durum çubuğu 47 px, jest çizgisi 34 px benzetimi (pencere yüksekliğine göre).
 // Hiçbir yazı, simge ya da düğme üst 47 / alt 34 px içine girmez (5 ekran, alt sayfa, kart pencere).
 await adim('Güvenli alan: saat/pil (47 px) ve jest çizgisi (34 px) hiçbir öğenin üstüne binmez', async () => {

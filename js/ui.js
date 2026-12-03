@@ -246,6 +246,13 @@ export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = n
   const ad = etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`;
   return `<div class="${sinif}" role="img" aria-label="${esc(ad)}"><div class="cg-iz"><span class="cg-dolu" style="width:${d}%${onceY != null ? `;--cg-once:${onceY}%` : ''}"></span><span class="cg-hedef" style="left:${yuzde(hedef)}%"></span></div>${yazi ? `<span class="cg-yazi">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</span>` : ''}</div>`;
 }
+// Küçük halka (adım, su kutuları): oran 0–1; renk CSS ile (.kh-iz, .kh-dolu)
+export function halkaSvg(oran, { r = 26, k = 6, sinif = '' } = {}) {
+  const c = 2 * Math.PI * r, o = Math.max(0, Math.min(1, oran || 0)), b = (r + k) * 2;
+  return `<svg class="kutu-halka ${sinif}" width="${b}" height="${b}" viewBox="0 0 ${b} ${b}" aria-hidden="true"><circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-iz" stroke-width="${k}" fill="none"/>
+    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/></svg>`;
+}
+
 // Bir öğün eklenince: şerit önceki değerden ilerlesin ve her 100 kcal çentiğinde hafif titreşim (en fazla 5).
 export function mezuraTitresim(once, sonra, adim = 100) {
   const n = Math.min(5, Math.max(0, Math.floor(sonra / adim) - Math.floor(once / adim)));

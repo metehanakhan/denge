@@ -117,3 +117,15 @@ test('tanılama ve yazma: son 7 gün özeti; yalnızca tamamlanmış ve yazılma
   s.hc.yazilan = { '2026-11-28': true };
   assert.deepEqual(hv.yazilacakGunler(s, '2026-11-30'), ['2026-11-29']);
 });
+
+test('adım (R3): saatlik birleştirme bugüne yazılır, elle girilmiş günde dokunulmaz', async () => {
+  const { hcSaatlikBirlestir } = await import('../js/saglikbag.js');
+  const s = { gunler: {}, profil: {} };
+  const d = (h) => { const x = new Date(2026, 11, 3, h); return x.toISOString(); };
+  hcSaatlikBirlestir(s, [{ startDate: d(7), value: 1200 }, { startDate: d(8), value: 2642.4 }]);
+  assert.equal(s.gunler['2026-12-03'].adimSaatlik[7], 1200);
+  assert.equal(s.gunler['2026-12-03'].adimSaatlik[8], 2642);
+  s.gunler['2026-12-03'] = { adim: 5000, adimKaynak: 'elle' };
+  hcSaatlikBirlestir(s, [{ startDate: d(9), value: 100 }]);
+  assert.equal(s.gunler['2026-12-03'].adimSaatlik, undefined);
+});

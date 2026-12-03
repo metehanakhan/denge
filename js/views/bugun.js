@@ -1,11 +1,11 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
-import { SAYAC, sayacDegeri, sebzeMeyve } from '../calc.js';
+import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi } from '../calc.js';
 import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, bki, bkiSinif, BKI_SINIRLARI, trend, haftalikHiz, adimKcal, sonOlcumler, belBoy, seriDurumu } from '../calc.js';
 import { BILGI_KARTLARI } from '../content.js';
 import { gunOnerileri, kotuGun } from '../oneri.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc } from '../ui.js';
 import { kucukEgri } from '../charts.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
@@ -17,6 +17,30 @@ import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { antrenmanHaftasi, haftaninAntrenmani, haftaPlani, antrenmanYapildi, yuruyusHedefi } from '../antrenman.js';
 import { egerKarti, kocTiklama, kuralKarti } from '../kocEkran.js';
 import { modKarti, modTiklama } from '../modEkran.js';
+
+const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
+// Adım kutusu (Prompt R3): sayı ve hedef, halka, kaynak ve son eşitleme saati, hareketten gelen kcal.
+// Boş durum: saat seçili ama bağlı değilse "Saatini bağla" (A2 rehberi); değilse elle gir.
+function adimKutusu(tarih = anahtar()) {
+  const s = store.get();
+  const g = s.gunler?.[tarih];
+  const adim = g?.adim || 0;
+  const { hedef } = adimHedefi(tarih);
+  const kaynak = adimKaynagi(tarih);
+  const kcal = adimKcal(adim, s.profil);
+  const eklendi = adim && hareketEki(tarih, plan()).kcal > 0;
+  const saatSecili = s.profil.saat && s.profil.saat !== 'yok';
+  const bagli = !!s.hc?.bagli;
+  let alt;
+  if (adim) alt = `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
+  else if (saatSecili && !bagli) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
+  else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
+  return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
+    <div class="kutu-bas">${ikon('adim', 'k')}<span>Adım</span></div>
+    <div class="kutu-ana"><div><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">adım</span></div><div class="kutu-not">/ ${sayi(hedef)} adım hedef</div></div>${halkaSvg(adim / hedef)}</div>
+    ${alt}
+  </section>`;
+}
 
 // Mezura ilerleme animasyonu için son çizilen kalori (aynı gün)
 let sonKalori = { t: null, k: 0 };
@@ -270,7 +294,7 @@ export function render(kok) {
   kok.innerHTML = `${seriRozet}
     <div class="bugun-izgara">
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, yedekKart)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(4, gorevKarti(tarih))}${k(5, egerKarti(tarih))}${k(7, ogunKart)}${k(10, oneriKart)}${k(14, bilgiKart)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, adimKutusu(tarih))}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(4, gorevKarti(tarih))}${k(5, egerKarti(tarih))}${k(7, ogunKart)}${k(10, oneriKart)}${k(14, bilgiKart)}</div>
       <div class="bugun-sag">${k(6, suKart)}${k(9, sayacKart)}${k(11, kiloKart)}${k(12, hareketKart)}${k(13, saglikKart)}</div>
     </div>`;
 
@@ -294,6 +318,8 @@ export function render(kok) {
   kok.onclick = (e) => {
     // Haftalık kontrol kartı: kapat ya da Neden? → bu kontrol görüldü
     if (e.target.closest('[data-kontrol-kapat], .kontrol-kart [data-hikaye]')) { store.guncelle((d) => { const k = d.kontroller?.at(-1); if (k) k.goruldu = true; }); if (e.target.closest('[data-kontrol-kapat]')) return; }
+    if (e.target.closest('[data-adim-gir]')) { import('../sayfalar.js').then((m) => m.adimAc(tarih)); return; }
+    if (e.target.closest('[data-adim-detay]') && !e.target.closest('button')) { import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); return; }
     if (kocTiklama(e, tarih) || modTiklama(e)) return;
     if (e.target.closest('[data-magaza]')) { import('../bedenEkran.js').then((m) => m.magazaAc()); return; }
     if (gorevTiklama(e, tarih, eylemler)) return;

@@ -11,6 +11,7 @@ const DOSYALAR = [
   './js/paylas.js',
   './js/guvenliAlan.js',
   './js/cetvel.js',
+  './js/adimEkran.js',
   './fonts/onest-latin.woff2',
   './fonts/onest-latin-ext.woff2',
   './fonts/unbounded-600-latin.woff2',
