@@ -211,3 +211,17 @@ test('İnceleme 2/11: Sağlık kartları nötr zemin; durum rozetle, kırmızı 
   assert.ok(1.05 / (L(renk) + 0.05) >= 4.5, `karşıtlık ${(1.05 / (L(renk) + 0.05)).toFixed(2)}`);
   assert.ok(!/\.saglik-kutu/.test(css), 'ölü CSS temizlendi');
 });
+
+test('İnceleme 2/12: lejant "kutu" işareti onay kutusu değil, 10×14 kutu-çubuk simgesi (çerçeve + yarım dolgu)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { lejant } = await import('../js/charts.js');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  const kural = css.match(/\.g-lejant \.g-lj-kutu \{([^}]*)\}/)[1];
+  assert.match(kural, /width: 10px; height: 14px;/);
+  assert.match(kural, /border: 1px solid/);
+  const ic = css.match(/\.g-lejant \.g-lj-kutu::after \{([^}]*)\}/)[1];
+  assert.match(ic, /height: 50%/);
+  assert.match(ic, /background: var\(--g-aralik\)/);
+  assert.equal((css.match(/\.g-lejant \.g-lj-kutu \{/g) || []).length, 1, 'eski 12×12 kare kuralı kalmadı');
+  assert.match(lejant([{ tur: 'kutu', ad: 'Kutu boyu 9 saat' }]), /<i class="g-lj-kutu" style=""><\/i>Kutu boyu 9 saat/);
+});

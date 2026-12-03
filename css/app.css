@@ -2160,7 +2160,9 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .g-lejant i { display: inline-block; margin-right: 6px; width: 8px; height: 8px; border-radius: 4px; }
 .g-lejant .g-lj-bant { width: 14px; height: 10px; border-radius: 2px; opacity: .35; }
 .g-lejant .g-lj-cizgi { width: 14px; height: 2px; border-radius: 1px; }
-.g-lejant .g-lj-kutu { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--g-kutu-cizgi); background: var(--g-kutu); }
+/* İnceleme 2, madde 12: boş kare onay kutusuna benziyordu → kutu-çubuk simgesi (10×14, dış çerçeve + içinde yarım dolgu) */
+.g-lejant .g-lj-kutu { position: relative; box-sizing: border-box; width: 10px; height: 14px; border-radius: 3px; border: 1px solid var(--g-etiket); background: var(--g-kutu); }
+.g-lejant .g-lj-kutu::after { content: ''; position: absolute; left: 1.5px; right: 1.5px; bottom: 1.5px; height: 50%; border-radius: 1.5px; background: var(--g-aralik); }
 .g-donem-secici { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 .g-ok { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; padding: 0; color: var(--metin); }
 .g-ok svg { border-radius: 50%; background: rgb(var(--k-metin) / .06); }
