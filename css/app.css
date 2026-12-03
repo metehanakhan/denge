@@ -1611,6 +1611,16 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .kilo-ana .kutu-deger { font-weight: var(--sayi-agirlik); font-size: 2.25rem; }
 .kilo-ana .g-mini { width: 130px; height: 48px; }
 .kilo-kart .kilo-tarti { margin-top: 12px; }
+/* Kilo kartları (İnceleme 3, madde 3): ilk hafta tartı noktaları; sonra haftalık değişim çipi sağ üstte */
+.kilo-sag { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
+.kilo-noktalar { margin-top: 10px; min-height: 0; }
+.kilo-kart .kilo-not, .ilerleme-kilo .kilo-not { margin-top: 6px; }
+.rozet.kilo-hafta { font-variant-numeric: tabular-nums; }
+.rozet.kilo-hafta.iyi, :root[data-tema="acik"] .rozet.kilo-hafta.iyi { color: var(--iyi); }
+.ozet-kilo-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.ozet-kilo-alt { font-size: .75rem; color: var(--metin-2); margin: 2px 0 6px; }
+.ozet-kilo-noktalar { margin-top: 2px; }
+:root[data-tema="acik"] .ozet-kutular .ozet-kilo-alt { color: rgb(255 255 255 / .92); }
 
 
 /* Bugün yerleşimi */
@@ -2139,6 +2149,10 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .g-mini-bant { opacity: .14; }
 .g-mini-cizgi { fill: none; stroke-width: 1.8; stroke-linecap: round; }
 .g-mini-son { stroke: var(--g-zemin); stroke-width: 2; }
+/* Soluk tartı noktaları, trend çizgisi üstte (İnceleme 3, madde 3) */
+.g-mini-nokta { opacity: .4; }
+.g-nokta.g-soluk { opacity: .45; }
+.g-tartilar { overflow: visible; }
 /* Açılış: çizgi soldan sağa 500 ms, çubuklar tabandan 300 ms (ardışık 20 ms); azaltılmış harekette yok */
 .g-acilis .g-veri { animation: g-ac 500ms cubic-bezier(.2, .7, .2, 1) both; }
 .g-acilis.g-kutular .g-veri, .g-acilis.g-ince .g-veri { animation: none; }
@@ -2240,3 +2254,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 :root[data-tema="acik"] .ozet-kutular .g-mini-cizgi { stroke: #FFFFFF !important; }
 :root[data-tema="acik"] .ozet-kutular .g-mini-son { fill: #FFFFFF !important; stroke: #9A5B00; }
 :root[data-tema="acik"] .ozet-kutular .g-mini-bant { fill: #FFFFFF !important; opacity: .22; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-nokta { fill: #FFFFFF !important; }
+:root[data-tema="acik"] .ozet-kutular .g-tartilar .g-nokta { stroke: #FFFFFF !important; fill: #9A5B00; }
+:root[data-tema="acik"] .ozet-kutular .g-tartilar .g-son { fill: #FFFFFF !important; stroke: #9A5B00; }
+:root[data-tema="acik"] .ozet-kutular .g-tartilar text { fill: #FFFFFF; }

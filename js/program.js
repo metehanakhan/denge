@@ -3,6 +3,8 @@ import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js'
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
 import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
 import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK } from './charts.js';
+import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
+import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
 import { antrenmanYapildi, yuruyusHedefi } from './antrenman.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa } from './ui.js';
@@ -206,13 +208,18 @@ function kocNotu(o, programGun) {
   return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
 }
 
-// Haftalık özette kilo: son 7 günün trendi ve modelin koridoru
-function kiloMini(a) {
-  const s = store.get(), tr = trend(s.tarti).filter((x) => x.t > gunEkle(a, -7) && x.t <= a);
-  if (tr.length < 2) return '';
-  const kor = kiloKoridoru(s.profil, s, tr[0].t, tr.at(-1).t), km = kor && new Map(kor.map((k) => [k.t, [k.alt, k.ust]]));
-  const kl = km ? tr.map((x) => km.get(x.t)) : null;
-  return miniBolge(tr.map((x) => x.trend), { koridor: kl?.every(Boolean) ? kl : null, bantRenk: 'var(--g-bant)', genislik: 120, yukseklik: 34, etiket: 'Bu haftanın kilo trendi' });
+// Haftalık özette kilo (İnceleme 3, madde 3; Bugün kilo kartıyla aynı kural, calc.js kiloOzeti): büyük sayı haftanın son
+// tartısı. İlk hafta: tartı noktaları (data-ozet-kilo-noktalar, açılınca çizilir) ve ilk tartıdan fark. Sonra: haftalık çip,
+// "trend … kg" ve 7 günün mini grafiği (soluk tartılar + trend, y yalnız veriden, koridor kırpılır).
+function kiloKutusu(a) {
+  const s = store.get(), ko = kiloOzeti(s, { bugun: a, bas: gunEkle(a, -6) });
+  if (!ko) return '<div><div class="etiket">Kilo</div><div class="deger">—</div></div>';
+  const m = kiloMetinleri(ko), l = ko.noktalar;
+  const kor = ko.koridor && new Map(ko.koridor.map((k) => [k.t, [k.alt, k.ust]])), kl = kor ? l.map((x) => kor.get(x.t)) : null;
+  const grafik = ko.ilkHafta ? '<div class="ozet-kilo-noktalar" data-ozet-kilo-noktalar></div>'
+    : miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kl?.every(Boolean) ? kl : null, yAralik: ko.yAralik, bantRenk: 'var(--g-bant)', genislik: 120, yukseklik: 34, etiket: `Bu hafta: ${m.etiket}` });
+  return `<div class="ozet-kilo"><div class="ozet-kilo-bas"><span class="etiket">Kilo</span>${kiloCipi(m)}</div>
+    <div class="deger">${m.deger} kg</div><div class="ozet-kilo-alt">${m.alt}</div>${grafik}</div>`;
 }
 export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   const o = haftaOzeti(a);
@@ -225,7 +232,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
       <p class="ikincil">${tarihYaz(o.gunler[0], true)} – ${tarihYaz(a, true)}</p>
       <div class="istatistik ozet-kutular">
         <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div></div>
-        <div><div class="etiket">Kilo trendi</div><div class="deger ${o.degisim != null && o.degisim < 0 ? 'iyi' : ''}">${o.degisim != null ? isaretli(o.degisim) + ' kg' : '—'}</div>${kiloMini(a)}</div>
+        ${kiloKutusu(a)}
       </div>
       <div class="g-kart haftalik-kalori"><div class="g-bas"><h3 class="g-ad">Kalori, 7 gün</h3><span class="g-donem">hedef ${sayi(o.pl.hedef)} kcal</span></div>
         <div class="g-cizim" data-hafta-kalori></div>
@@ -244,6 +251,8 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   const kal = o.gunler.map((d) => { const t = gunToplam(d); return t.kayit ? t.k : NaN; });
   grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: { alt: Math.round(o.pl.hedef * 0.93), ust: Math.round(o.pl.hedef * 1.07) },
     etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
+  const kOz = kiloOzeti(store.get(), { bugun: a });
+  if (kOz?.ilkHafta) grafikYerlestir(sayfa.querySelector('[data-ozet-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 52, etiket: kiloMetinleri(kOz).etiket }));
   grafikBagla(sayfa);
   if (isaretle) isaretDegistir(a, 'ozet', true);
 }

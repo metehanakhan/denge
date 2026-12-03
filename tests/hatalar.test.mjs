@@ -68,8 +68,10 @@ test('3: hiçbir grafikte preserveAspectRatio="none" ile <text> birlikte yok', (
 test('4: kilo için "Şimdi" etiketi yok; trend gösteren yerde "Trend"', () => {
   for (const f of ['js/views/daha.js', 'js/views/ilerleme.js']) assert.ok(!/<span>Şimdi ?<b>/.test(oku(f)), `${f}: "Şimdi" etiketi`);
   assert.match(oku('js/views/daha.js'), /<span>Trend<b>\$\{ondalikSabit\(tk\)\}/);
-  // İlerleme kilo kartı son tartıyı gösterir ve öyle adlandırır
-  assert.match(oku('js/views/ilerleme.js'), /son tartı/);
+  // İlerleme kilo kartı son tartıyı gösterir (İnceleme 3, madde 3: büyük sayı son tartı, altında "trend … kg" ya da
+  // ilk haftada "ilk tartıdan … kg"; ortak kural kiloOzeti / kiloMetinleri, ayrıntısı tests/kilo-karti.test.mjs)
+  assert.match(oku('js/views/ilerleme.js'), /deger: sonT \? ondalikSabit\(sonT\.y\)/);
+  assert.match(oku('js/views/ilerleme.js'), /kiloMetinleri\(kOz\)/);
   assert.match(oku('js/views/daha.js'), /\(bas - tk\) \/ \(bas - p\.hedefKilo\)/, 'yüzde trendden');
 });
 
