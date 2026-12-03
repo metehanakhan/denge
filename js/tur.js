@@ -1,7 +1,7 @@
 // Tanıtım turu (koç işaretleri) ve terimlerin yanındaki (?) açıklamaları.
-import { store } from './store.js';
+import { store, anahtar } from './store.js';
 import { SOZLUK } from './content.js';
-import { sayfaAc, esc, katmanEkle } from './ui.js';
+import { sayfaAc, esc, katmanEkle, ikon } from './ui.js';
 import { hikayeAcId } from './hikaye.js';
 
 // ---------- (?) ----------
@@ -19,8 +19,37 @@ export async function soruAc(id) {
 }
 document.addEventListener('click', (e) => {
   const q = e.target.closest('[data-soru]');
-  if (q) { e.preventDefault(); soruAc(q.dataset.soru); }
+  if (q) { e.preventDefault(); soruAc(q.dataset.soru); return; }
+  const ik = e.target.closest('[data-ipucu-kapat]');
+  if (ik) { e.preventDefault(); ipucuKapat(ik.dataset.ipucuKapat); }
 });
+
+// ---------- Tek seferlik ipuçları (K8, İnceleme 3 madde 4c) ----------
+// Öğretici satırlar bir kez gösterilir: kapatılınca (×) ya da ilk görüldüğü günden IPUCU_GUN gün sonra bir daha çıkmaz.
+// Ekran başına en çok bir ipucu: görünüm adayları öncelik sırasıyla verir, ipucuSec ilk uygun olanı döndürür.
+export const IPUCU_GUN = 3;
+// Durum bilgisi olan satırlar gün sınırıyla emekli olmaz; koşulları (ör. öğrenme haftası) kendileri sınırlar (çapraz inceleme)
+export const SURESIZ_IPUCU = new Set(['ogrenme']);
+export function ipucuAcik(id, s = store.get()) {
+  const k = s.ipucu?.[id];
+  if (!k) return true;
+  if (k.kapandi) return false;
+  if (SURESIZ_IPUCU.has(id)) return true;
+  return !k.ilk || (new Date(anahtar()) - new Date(k.ilk)) / 864e5 < IPUCU_GUN;
+}
+// adaylar: [id, …] (koşulu tutmayanlar önceden süzülür). Seçilen ipucu "görüldü" diye tarihlenir (sessiz kayıt).
+export function ipucuSec(adaylar) {
+  const id = adaylar.filter(Boolean).find((x) => ipucuAcik(x)) || null;
+  if (id && !store.get().ipucu?.[id]?.ilk) store.sessiz((s) => { s.ipucu ??= {}; s.ipucu[id] = { ...(s.ipucu[id] || {}), ilk: anahtar() }; });
+  return id;
+}
+export function ipucuKapat(id) {
+  store.guncelle((s) => { s.ipucu ??= {}; s.ipucu[id] = { ...(s.ipucu[id] || {}), kapandi: true }; });
+}
+// Tek satır ipucu: metin ≤ 60 karakter, sağda kapat düğmesi
+export function ipucuHtml(id, metin, sinif = '') {
+  return `<p class="ipucu-satir${sinif ? ' ' + sinif : ''}" data-ipucu="${id}"><span>${metin}</span><button type="button" class="ipucu-x" data-ipucu-kapat="${id}" aria-label="İpucunu kapat">${ikon('kapat', 'k')}</button></p>`;
+}
 
 // ---------- Tanıtım turu ----------
 // m: metin ya da durumdan metin üreten işlev.

@@ -58,7 +58,8 @@ export function bedenKartiDoldur(kok) {
   const s = store.get();
   const { olcu } = olculer(s);
   if (olcu.gogus == null) {
-    el.innerHTML = '<p class="ikincil">Göğüs ölçünü girersen her markada hangi bedeni alman gerektiğini söylerim: aynı kişi H&M\'de 2XL, LC Waikiki\'de 3XL giyebilir, Zara\'da hiç sığmayabilir.</p>';
+    // K8: tek satır (markalar arası beden farkı beden asistanının içinde anlatılır)
+    el.innerHTML = '<p class="ikincil">Göğüs ölçünle her markada bedenini söylerim.</p>';
     return;
   }
   const satirlar = favoriler(s).slice(0, 3).map((m) => {

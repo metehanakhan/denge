@@ -2,8 +2,8 @@
 // hoş geldin ve koç "Neden?" hikâyeleri. Kural: başlık ≤ 7 kelime, metin ≤ 140 karakter (en çok 2 kısa cümle), küçük not
 // ≤ 1 cümle, konu başına 2–5 kart, her kartta görsel. Kişisel sayılar kullanıcının kendi planından gelir (baglam()).
 import { store, anahtar, gunEkle } from './store.js';
-import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU } from './calc.js';
-import { sayi, ondalik } from './ui.js';
+import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul } from './calc.js';
+import { sayi, ondalik, tarihYaz } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js';
 import * as C from './hikayeCizim.js';
 import { klipHtml, KLIPLI, bedenKlipHtml, bedenMedya, klipYolu } from './manken.js';
@@ -180,6 +180,46 @@ function sozluk(b) {
       v(C.cubuklar([['Salatalık', 15, 'i'], ['Tavuk', 165, 'y'], ['Fındık', 628, 'v']], ' kcal'), 'Nokta: 100 gramdaki kalori', 'Yeşil 100 g’da 100 kcal’ye kadar, sarı 240’a kadar, turuncu daha fazlası.'),
       v(C.tabak([{ oran: 0.6, renk: 'i', ad: 'yeşil' }, { oran: 0.3, renk: 'y', ad: 'sarı' }, { oran: 0.1, renk: 'v', ad: 'turuncu' }]), 'Yeşilden bol, turuncudan ölçülü', 'Yeşiller az kaloriyle doyurur. Turuncular da yenir; porsiyonu küçük tut.', { kucuk: 'İçeceklerde eşik daha düşük: 20 ve 60 kcal.' }),
     ],
+    // K8 metin diyeti: ekranlardan taşınan açıklamalar
+    yolculuk: (() => {
+      const th = tahmin();
+      const ay = (d) => `${tarihYaz(anahtar(d), true)} ${d.getFullYear()}`;
+      const k = th?.tarih
+        ? [v(C.projeksiyon(th.yol || null, b.p.hedefKilo, 'tahmini yol'), `Tahmini varış: ${ay(th.tarih)}`, 'Hedefini her hafta güncellersek bu tarih civarında varırsın. Kilo verdikçe hız doğal olarak yavaşlar.'),
+          v(C.liste([['%90 yersen', ay(th.iyimser)], ['%110 yersen', th.kotumser ? ay(th.kotumser) : 'daha geç']]), 'Ne kadar yediğine göre değişir', 'Hedefinin biraz altında kalırsan erken, biraz üstünde kalırsan geç varırsın.', { kucuk: `Hedefe vardığında bakım kalorin ≈ ${sayi(th.bakim)} kcal.` })]
+        : [v(C.grafik('dusus'), 'Tahmini varış tarihi', 'Hedef kilon ve tartılarınla varış tarihini hesaplarız. Kilo verdikçe hız doğal olarak yavaşlar.')];
+      return [...k,
+        v(C.zigzag(), 'İlk haftalar su oynar', 'İlk haftaların hızlı düşüşünün çoğu su ve glikojen. Tek tartıya değil, trend çizgisine bak.'),
+        v(C.kalp(), '%5–10 bile çok değerli', 'Başlangıç kilonun %5–10’unu vermek tansiyon, kan şekeri ve eklem ağrısında ölçülebilir iyileşme sağlar.')];
+    })(),
+    denge: [
+      v(C.girenHarcanan('ALINAN', 'HARCANAN'), 'Alınan ile harcanan farkı', 'Dün yediğin ile vücudunun harcadığı arasındaki fark. Eksi sayı açık demek; kilo verdirir.'),
+      v(C.cubuklar([['Açık', 500, 'i'], ['Fazla', 200, 'v']], ' kcal'), 'Sol taraf açık, sağ taraf fazla', `Şeritteki üçgen planındaki açık: günde ~${sayi(b.acik)} kcal. Bir günlük fazla planı bozmaz.`),
+    ],
+    seker: [
+      v(C.cay(2), 'Çaydan gelen şeker', 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır. Bir küp şeker yaklaşık 4 g.'),
+      v(C.sayiKart('25 g', 'günde en fazla'), 'DSÖ: günde 25 g’ın altı', 'Dünya Sağlık Örgütü eklenen şekeri günde 25 g’ın altında önerir. Grafikteki çizgi bu sınır.'),
+    ],
+    adimhedef: [
+      v(C.adim('+500 adım'), 'Hedef ortalamandan biraz fazla', 'Adım hedefin son haftanın ortalamasından biraz fazlası. Küçük artışlar kalıcı olur.'),
+      v(C.hafta(['i', 'i', 'i', '', '', '', ''], '3 gün'), 'Üç gün kayıttan sonra sana göre', 'İlk günlerde hedef sabittir. Üç gün adım kaydından sonra senin temponla ayarlanır.', { eylem: E.adim() }),
+    ],
+    vucutyagi: [
+      v(C.mezura(b.cins === 'k' ? 'boyun, bel, kalça' : 'boyun ve karın'), 'ABD Donanması formülü', `Vücut yağını ${b.cins === 'k' ? 'boyun, bel ve kalça' : 'boyun ve göbek hizası'} ölçülerinden hesaplar. ±3–4 puan sapabilir; değişimi izlemek için idealdir.`),
+      v(C.kas(), 'Yağsız kütle korunuyorsa iyi', 'Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.'),
+    ],
+    foto: [
+      v(C.telefon('ön, yan, arka'), 'Ayna tartıdan çok şey söyler', 'Tartı durduğunda en güçlü motivasyon aynadaki değişimdir. İki haftada bir ön, yan ve arkadan çek.'),
+      v(C.kalkan(), 'Aynı poz, yalnız bu telefonda', 'Önceki fotoğraf kamerada yarı saydam görünür, aynı pozu yakalarsın. Fotoğraflar hiçbir yere gönderilmez.'),
+    ],
+    kuvvet: [
+      v(C.kas(), 'Kasını korumak için 7 hareket', 'Ekipmansız, eklem dostu 7 hareket. Kilo verirken kasını korur.'),
+      v(C.hafta(['v', '', 'v', '', 'v', '', ''], 'haftada 3 gün'), 'Haftada 2–3 gün, ~20 dakika', 'Rehberli programın 3. haftasında başlar; istersen hemen başlayabilirsin.', { eylem: E.antrenman('Ev antrenmanı') }),
+    ],
+    tibbi: [
+      v(C.kalkan('Önce doktor'), 'Kiloa tıbbi bir cihaz değildir', 'Tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir.'),
+      v(C.kalp(), 'Doktorunla birlikte planla', 'Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.'),
+    ],
     belboy: [
       v(C.mezura('bel ÷ boy'), 'Belin, boyunun yarısından ince olmalı', 'Bel çevreni boyuna böl: 0,5’in altı sağlıklı sayılır.'),
       v(C.kalp(), 'Kalp ve şeker riskinin göstergesi', 'Karın yağını gösterdiği için riski BKİ’den daha iyi tahmin eder.', { eylem: E.olcu('Belimi ölç', 'bel') }),
@@ -282,6 +322,26 @@ function kurulumHesap(b) {
     ...(b.p.saglik?.insulin ? [{ gorsel: C.kalkan('Önce doktor'), baslik: 'Şeker ilacı kullanıyorsan', metin: INSULIN_NOTU }] : []),
     { gorsel: C.trend(), baslik: 'Sonra harcamanı tartından öğreniyoruz', metin: 'Tartın ve kayıtların her gün hesabı düzeltir; eksik yazdığın kalemleri de kendiliğinden telafi eder.', kucuk: 'İlk 2 haftanın düşüşü çoğunlukla su; o tartılar az ağırlık taşır.' },
   ];
+}
+
+// ---------- İlerleme "Gerçek harcaman › Nasıl?" (K8: ekrandaki paragraf buraya taşındı; kişisel sayılar)
+function harcamaNasil(b) {
+  const u = uyarlanabilirTdee();
+  const formul = Math.round(tdeeFormul(b.p));
+  const isr = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${kg(Math.abs(x))}`;
+  const k = [];
+  if (u && u.tdee != null && !u.bekci && u.guven !== 'dusuk') {
+    const fark = Math.round(u.tdee - formul);
+    k.push({ gorsel: C.liste([['Tamam gün', `${u.tamamGun} gün`], ['Ortalama', u.ortalama != null ? `${sayi(u.ortalama)} kcal` : '—']]), baslik: 'Son 28 gününden ölçüldü',
+      metin: `${u.tamamGun} tamamlanmış günde ortalama ${u.ortalama != null ? sayi(u.ortalama) : '—'} kcal yazdın${u.degisim != null ? `; su ayıklanmış kilon ${isr(u.degisim)} kg değişti` : ''}.` });
+    k.push({ gorsel: C.cubuklar([['Formül', formul, 'p'], ['Ölçülen', Math.round(u.tdee), 'v']], ' kcal'), baslik: `Formülden ${sayi(Math.abs(fark))} kcal ${fark >= 0 ? 'yüksek' : 'düşük'}`,
+      metin: 'Yazdığın kaloriye denk harcaman bu. Eksik yazdığın kalemler varsa Kiloa bunu kendiliğinden telafi eder.' });
+  } else {
+    k.push({ gorsel: C.trend(), baslik: 'Harcamanı tartından öğreniyoruz', metin: `Şimdilik formül: ${sayi(formul)} kcal. İlk 2 haftanın tartıları su yüzünden az ağırlık taşır.` });
+  }
+  k.push({ gorsel: C.tik(), baslik: 'Öğrenmeyi hızlandırmak için', metin: 'Her gün tartıl ve günü tamamla. Güven orta olunca hedefin bu harcamaya göre ayarlanır.',
+    eylem: { ad: 'Formül nasıl?', calistir: () => import('./hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap')) } });
+  return k;
 }
 
 // ---------- Hoş geldin (ilk açılış)
@@ -453,6 +513,7 @@ export function konular(ozel = {}) {
   l['olcum-genel'] = { ad: 'Doğru ölçü için', kartlar: olcumGenel(b), tur: 'vucut' };
   for (const r of TUM_BOLGELER) l['olcu-' + r.id] = { ad: `${r.ad} nasıl ölçülür`, kartlar: bolgeHikayesi(r, b), tur: 'vucut' };
   l['kurulum-hesap'] = { ad: 'Nasıl hesapladık?', kartlar: kurulumHesap(b), tur: 'kurulum' };
+  l['harcama-nasil'] = { ad: 'Gerçek harcaman', kartlar: harcamaNasil(b), tur: 'bilgi' };
   l['plan-ozet'] = { ad: 'Planın', kartlar: planOzeti(b), tur: 'rehber' };
   for (const [id, k] of Object.entries(rehberler())) l[id] = { ...k, tur: 'rehber' };
   const kh = kontrolHikayesi(b);

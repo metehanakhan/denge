@@ -9,6 +9,14 @@ Kullanıcının isteği: "uygulamayı baştan sona tara; şurada olmalı, burada
 - ANA_PLAN'da zaten olan işler burada tekrar edilmez; yalnız "ANA_PLAN §x" diye anılır.
 - Buradaki yeni maddeler, ANA_PLAN'daki sürümlere öneri olarak bağlandı. Koordinatör onaylamadan sürüm içeriğine girmez.
 
+**Koordinatör kararı (3 Aralık 23:00): ONAYLANDI, değişikliklerle.**
+- 1.14.1 kapsamı yalnız: İ-01–İ-03, metin diyeti, İ-05, İ-06, İ-08, Y-04 tek satır, Y-17, Y-20, Ö-08, Ö-06'nın kilo kısmı.
+- Y-01: şelale çubuk yok; başlangıç → şimdi → hedef ilerleme şeridi + tek satır tarih (1.16.0).
+- Ö-09: yalnız en üstteki "öne çıkan" kart saate göre değişir, ekran sırası değişmez.
+- Y-09: hareket görselleri F7 kalite çıtasını geçmeden yayına girmez.
+- İ-30, İ-31, İ-33 kalite kapısı (ANA_PLAN §0.3: K8a, K7a, K6a).
+- Sürümler ANA_PLAN'a işlendi.
+
 **Tasarım onayı:** Görünür her değişiklik CLAUDE.md kuralına tabidir. Önce iki temada görüntü alınır, sonra koordinatör onayı beklenir.
 
 ## Nasıl tarandı
@@ -102,7 +110,7 @@ ANA_PLAN'da zaten olanlar burada yok: şablonlar, hızlı kalori, sesle yazma, k
 | Ö-05 | Haftalık özet | **Paylaşılabilir hafta kartı:** mevcut `paylas-gorsel` her hafta sonunda bir kez önerilir. Kilo varsayılan olarak gizli | Paylaşım dış motivasyon sağlar | Oura Year in Review (https://support.ouraring.com/hc/lv/articles/360046061373), Strava | 1.16.0 |
 | Ö-06 | Bugün, boş durumlar | **İlk hafta ilerlemesi:** "Trend 7 tartıdan sonra" çubuğu (3/7) ve "Harcaman 14 günden sonra ölçülür" çubuğu. Her biri tek satır ve ilerleme göstergesi | Boş alan öğretir ve sistem durumunu söyler | NN/g boş durum, Apple Vitals (https://support.apple.com/120142), Oura 2 hafta taban | 1.14.1 kilo kartıyla başlar; harcama için 1.15.0 |
 | Ö-07 | Ölçüm sekmesi | **Ölçü değişim rozeti:** her bölgenin yanında "ilk ölçümden −3 cm" çipi ve 4 noktalık mini çizgi | Tartı durduğunda en güçlü motivasyon | Contura (https://apps.apple.com/app/id6749202389) | 1.16.0 Z2 Vücut |
-| Ö-08 | Yemek ekle | **Kalori yoğunluğu noktası açıklaması tek sefer:** nokta rengi bilgisi (yeşil, sarı, turuncu) şu an listede kalıcı satır. Bir kez gösterilsin, sonra (?) | K8 (c) | Noom renk sistemi (https://www.noom.com/support/faqs/using-the-app/logging-and-tracking/food-and-water/2025/10/how-nooms-food-color-system-works/) | 1.14.1 metin ajanına uygun |
+| Ö-08 | Yemek ekle | **Kalori yoğunluğu noktası açıklaması:** *Düzeltme (A, denetim sonrası): satır zaten bir kez kapatılınca bir daha çıkmıyor (`s.ipucu.yogunluk`); "kalıcı satır" tespiti yanlıştı. K8 (c) karşılanıyor, iş yok.* | | Noom renk sistemi | Gerek yok |
 | Ö-09 | Bugün | **Sabah ve akşam düzeni:** sabah tartı ve kahvaltı kartları üstte, akşam günü tamamla ve kalan kalori üstte | Gün içinde doğru şey ilk ekranda olur | WHOOP saate göre sıralama (https://www.whoop.com/thelocker/the-all-new-whoop-home-screen) | 1.16.0 |
 | Ö-10 | Ayarlar | **Görünüm tercihleri ekranda:** grafik dönemi, yenen/kalan gösterimi ilgili ekranda değiştirilir ve hatırlanır; Ayarlara gömülmez | Apple HIG: göreve özgü seçenek ekranda kalır | Apple HIG ayarlar, MacroFactor "yenen/kalan" düğmesi | 1.15.0 |
 

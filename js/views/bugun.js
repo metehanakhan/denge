@@ -13,7 +13,7 @@ import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
-import { soru, turKontrol } from '../tur.js';
+import { soru, turKontrol, ipucuSec, ipucuHtml } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
@@ -34,12 +34,13 @@ function adimKutusu(tarih = anahtar()) {
   const saatSecili = s.profil.saat && s.profil.saat !== 'yok';
   const bagli = !!s.hc?.bagli;
   let alt;
-  if (adim) alt = `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
+  // K8: elle girilen adımda kaynak satırı yok (yalnız saat / Health Connect kaynağı yazılır)
+  if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
   else if (saatSecili && !bagli) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
     <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span></div>
-    <div class="kutu-ana"><div><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">adım</span></div><div class="kutu-not">/ ${sayi(hedef)} adım hedef</div></div>${halkaSvg(adim / hedef)}</div>
+    <div class="kutu-ana"><div><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">adım</span></div><div class="kutu-not">/ ${sayi(hedef)} adım</div></div>${halkaSvg(adim / hedef)}</div>
     ${alt}
   </section>`;
 }
@@ -59,6 +60,9 @@ function yayGosterge(oran, acilis) {
     <path class="yay-iz" d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}" stroke-width="14" fill="none" stroke-linecap="round"/>
     ${oran > 0 ? `<path class="yay-dolu" pathLength="1" d="M${x0} ${y0} A${r} ${r} 0 ${240 * oran > 180 ? 1 : 0} 1 ${xu} ${yu}" stroke="url(#${id}g)" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#${id}p)"/><circle class="yay-top" cx="${xu}" cy="${yu}" r="9"/>` : ''}</svg>`;
 }
+
+// K8: öğün satırında ilk yemeğin adı (parantez içi açıklamasız) ve "+N"
+const kisaOzet = (l) => { const a = l.map((x) => x.ad.replace(/\s*\(.*?\)/g, '')); return a[0] + (a.length > 1 ? ` +${a.length - 1}` : ''); };
 
 // Mezura ilerleme animasyonu için son çizilen kalori (aynı gün)
 let sonKalori = { t: null, k: 0 };
@@ -82,6 +86,9 @@ export function render(kok) {
   // ---- Kalori kartı
   // 1. hafta (öğrenme haftası): hedef soluk, büyük sayı yenen kcal, aşım rengi ve uyarısı yok.
   const ogrenme = ogrenmeHaftasi(tarih);
+  // K8 (İnceleme 3 madde 4c): ekran başına en çok bir tek seferlik ipucu
+  const sy0 = sayacDegeri(g);
+  const ipucu = bugunMu ? ipucuSec([ogrenme && 'ogrenme', !(sy0.cay || sy0.seker || sy0.ekmek) && 'sayac']) : null;
   const asim = !ogrenme && t.k > hedef * 1.05;
   const makrolar = [['Protein', 'protein', t.p, pl.protein, 'var(--protein)'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'var(--karb)'], ['Yağ', 'yag', t.f, pl.yag, 'var(--yag)']];
   // Kimlik "Mezura": kahraman rakam + mezura; kart değil, satır akışı. Halka yok.
@@ -111,7 +118,7 @@ export function render(kok) {
         ${mezura({ deger: t.k, hedef, acilis, once, yazi: false })}
         <div class="kgun-alt"><span>${sayi(t.k)} kcal yedin</span><span>Hedef ${sayi(hedef)} kcal</span></div>
       </div>
-      ${ogrenme ? '<p class="ikincil kucuk ogrenme-not">Öğrenme haftası: hedefe uymaya çalışma, sadece yaz. Hedef 2. hafta başlıyor.</p>' : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
       ${t.s > pl.sodyum ? `<p class="tuz-not">${ikon('bilgi', 'k')}<span>Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg. En çok: ${enTuzlular(tarih).map((x) => `${esc(x.ad)} (${sayi(x.s)} mg)`).join(', ')}. Yarın tartı biraz su tutabilir. <button class="hikaye-bag" data-hikaye="neden-sicrama">Neden?</button></span></p>` : ''}
     </section>
@@ -136,12 +143,12 @@ export function render(kok) {
   const sayacKart = `
     <section class="kart genis sayac-kart" data-tur="sayac">
       <div class="sayac-izgara">
-        <div class="sayac-hucre"><span class="sayac-ad">${ikon('kupa')}Çay <small>bardak</small></span>${adim('cay', sy.cay, 'Bir çay', 'bardak')}</div>
-        <div class="sayac-hucre"><span class="sayac-ad ${sy.seker ? 'uyari' : ''}">${ikon('kup')}Şeker <small>küp</small></span>${adim('seker', sy.seker, 'Bir küp şeker', 'küp')}</div>
+        <div class="sayac-hucre"><span class="sayac-ad">${ikon('kupa')}Çay</span>${adim('cay', sy.cay, 'Bir çay', 'bardak')}</div>
+        <div class="sayac-hucre"><span class="sayac-ad ${sy.seker ? 'uyari' : ''}">${ikon('kup')}Şeker</span>${adim('seker', sy.seker, 'Bir küp şeker', 'küp')}</div>
         <div class="sayac-hucre"><span class="sayac-ad">${ikon('ekmek')}Ekmek <button class="cip ekmek-tur" data-ekmek-tur aria-label="Ekmek türünü değiştir">${ekmekTur.ad}</button></span>${adim('ekmek', sy.ekmek, 'Bir dilim ekmek', 'dilim')}</div>
         <div class="sayac-hucre"><span class="sayac-ad">${ikon('yaprak')}Sebze-meyve <small>${ondalik(sm.toplam)}/${SAYAC.sebzeHedef} porsiyon</small></span><div class="sm-kutular" title="Öğün kayıtlarından kendiliğinden dolar; boş kutuya dokunarak elle ekle">${kutular}</div></div>
       </div>
-      ${sy.cay || sy.seker || sy.ekmek ? `<p class="ikincil kucuk">Günün toplamına eklendi: ${sayi(sy.k)} kcal${sy.seker ? `, ${sayi(sy.ekSeker)} g eklenen şeker` : ''}.</p>` : '<p class="ikincil kucuk">Her çay, şeker ve dilim ekmek için bir dokunuş; hepsi kalori toplamına girer.</p>'}
+      ${ipucu === 'sayac' ? ipucuHtml('sayac', 'Her çay, küp şeker ve dilim için bir dokunuş.') : ''}
     </section>`;
 
   // ---- Su
@@ -155,7 +162,7 @@ export function render(kok) {
       <div class="kutu-bas">${kutuSimgesi('su')}<span>Su</span><button class="ikon-dugme kutu-ayar" data-su-ayar aria-label="Su ayarları">${ikon('ayar', 'k')}</button></div>
       <div class="kutu-deger">${ondalik(t.su / 1000)}<span class="birim">/ ${ondalik(suHedef / 1000)} L</span></div>
       <div class="bardaklar">${bardaklar}</div>
-      <div class="kutu-alt"><span class="kutu-not">${sayi(Math.floor(t.su / bardak))} bardak içtin</span>
+      <div class="kutu-alt"><span class="kutu-not"></span>
         <span class="su-dugmeler"><button class="kutu-eylem" data-su="-${bardak}" aria-label="Bir bardak geri al">${ikon('eksi', 'k')}</button><button class="kutu-eylem" data-su="${bardak}" aria-label="Bir bardak su ekle">${ikon('arti', 'k')}</button></span></div>
     </section>`;
 
@@ -168,9 +175,9 @@ export function render(kok) {
         const top = ogunToplam(liste);
         const tekrar = !liste.length && bugunMu ? sonOgunler(tarih, o.id, 3)[0] : null;
         return `<div class="liste-ogesi">
-          ${tekrar ? `<span class="esnek ogun-bag"><b>${o.ad}</b><button class="tekrar-dugme" data-tekrar="${tekrar.tarih}" data-ogun="${o.id}" aria-label="${o.ad}: ${tekrar.gunOnce === 1 ? 'dünkü' : `${tekrar.gunOnce} gün önceki`} öğünü ekle, ${sayi(tekrar.k)} kcal">${ikon('kopya', 'k')}<span>${tekrar.gunOnce === 1 ? 'Dünkü gibi' : `${tekrar.gunOnce} gün önceki gibi`}: ${esc(tekrar.ozet)}</span></button></span>`
-          : `<a class="esnek ogun-bag" href="#/ogunler"><b>${o.ad}</b><span>${liste.length ? esc(liste.slice(0, 3).map((x) => x.ad).join(', ')) + (liste.length > 3 ? ` +${liste.length - 3}` : '') : 'Henüz yazılmadı'}</span></a>`}
-          <span class="sag-deger${liste.length ? '' : ' bos'}">${liste.length ? sayi(top.k) : '0'}<span class="birim">kcal</span></span>
+          ${tekrar ? `<span class="esnek ogun-bag"><b>${o.ad}</b><button class="tekrar-dugme" data-tekrar="${tekrar.tarih}" data-ogun="${o.id}" aria-label="${o.ad}: ${tekrar.gunOnce === 1 ? 'dünkü' : `${tekrar.gunOnce} gün önceki`} öğünü ekle, ${sayi(tekrar.k)} kcal">${ikon('kopya', 'k')}<span>${tekrar.gunOnce === 1 ? 'Dünkü gibi' : `${tekrar.gunOnce} gün önceki gibi`}: ${esc(kisaOzet(tekrar.kalemler))}</span></button></span>`
+          : `<a class="esnek ogun-bag" href="#/ogunler"><b>${o.ad}</b><span>${liste.length ? esc(kisaOzet(liste)) : 'Henüz yazılmadı'}</span></a>`}
+          ${liste.length ? `<span class="sag-deger">${sayi(top.k)}<span class="birim">kcal</span></span>` : ''}
           <button class="satir-eylem" data-yemek-ekle data-ogun="${o.id}" aria-label="${o.ad} ekle">${ikon('arti')}</button></div>`;
       }).join('')}</div>
     </section>`;
@@ -248,12 +255,12 @@ export function render(kok) {
   // Kayıt azsa (Y3 yeterlilik kapısı) "Bu hafta hedefin aynı kaldı" + son 7 günün noktaları (UYARI_KARTLARI)
   const kontrolKart = ko && bugunMu && !ko.goruldu ? kocKarti({
     seviye: 'bilgi', simge: 'takvimOnay', ust: 'Haftalık kontrol', veri: 'data-kontrol-kart', sinif: 'kontrol-kart', kapatilabilir: 'data-kontrol-kapat',
-    baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık tartından ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
-    metin: ko.onceki == null ? `Günlük harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>; her ${['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'][store.get().profil.kontrolGunu ?? 1]} yeniden bakacağız.`
+    baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
+    metin: ko.onceki == null ? `Harcaman ~<b>${sayi(ko.tdee)} kcal</b>, hedefin <b>${sayi(ko.hedef)} kcal</b>.`
       : ko.yetersiz ? `Son 7 günde <b>${ko.yetersiz.gun} gün</b> tam kayıt ve <b>${ko.yetersiz.tarti} tartı</b> var. Hesabı güncellemek için en az ${YETERLILIK.gun} gün ve ${YETERLILIK.tarti} tartı gerekiyor.`
       : `Bu hafta harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
     gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
-    eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı 4 kartta gör', attr: 'data-hikaye="kontrol"' }],
+    eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı gör', attr: 'data-hikaye="kontrol"' }],
   }) : '';
   // Telefonda tek sütun (sıra --sira ile); ≥ 900 px iki sütun: solda görev + öğünler, sağda kalori, sayaçlar, su, kilo (Tur 2)
   const k = (sira, html) => (html && html.trim() ? `<div class="bk" style="--sira:${sira}">${html}</div>` : '');

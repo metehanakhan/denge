@@ -230,10 +230,17 @@ function kuralKapat(tur, a = anahtar()) {
 export function icgoruKarti(a = anahtar()) {
   const ic = haftalikIcgoru(a);
   if (!ic) return '';
+  // K8 metin diyeti: iki satır. 1) son 7 günün özeti, 2) tek kısa öneri (açlık > en sık neden > "neden yedin?" daveti)
+  const dilim = ic.enDilim && ic.enDilim.kcal >= ic.kcal * 0.4 ? { sabah: 'öğleden önce', oglen: 'öğleden sonra', aksam: 'akşam', gece: '21:00 sonrası' }[ic.enDilim.id] : '';
+  const satir1 = ic.adet ? `Son 7 günde ara öğün: ${sayi(ic.kcal)} kcal, ${ic.adet} kayıt${dilim ? `, çoğu ${dilim}` : ''}.` : 'Bu hafta ara öğün yazmadın; yediysen yaz.';
+  const satir2 = ic.aclikYuksek >= 2 ? `${ic.aclikYuksek} kez çok acıktın; ara öğünü önceden planla.`
+    : ic.enSik && ic.etiketli >= 3 ? `En sık neden ${nedenAd(ic.enSik.id).toLocaleLowerCase('tr')}; bir plan yazmayı dene.`
+    : ic.adet >= 3 ? '“Neden yedin?”e dokun, tetikleyiciyi bulalım.' : '';
   return `<section class="kart genis">
     <div class="kart-bas">${ikon('ampul')}<h2>Koçun notu, ara öğünler</h2></div>
-    ${ic.cumleler.map((c) => `<p style="margin-top:var(--b-2)">${esc(c)}</p>`).join('')}
-    <button class="metin-dugme" style="margin-top:var(--b-3)" data-eger-ac>${ikon('arti', 'k')} Eğer–o zaman planı yaz</button>
+    <p style="margin-top:var(--b-2)">${esc(satir1)}</p>
+    ${satir2 ? `<p class="ikincil kucuk" style="margin-top:var(--b-1)">${esc(satir2)}</p>` : ''}
+    <button class="metin-dugme" style="margin-top:var(--b-3)" data-eger-ac>${ikon('arti', 'k')} Plan yaz</button>
   </section>`;
 }
 export { haftalikIcgoru, ICGORU_GUN, veriGunu };

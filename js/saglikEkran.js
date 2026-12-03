@@ -68,9 +68,10 @@ export function saglikKarti() {
       <div class="kart-bas">${ikon('kalp')}<h2>Sağlık</h2></div>
       ${(() => {
         const ad = apneDurumu(s);
-        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div><b>Kısa bir soru</b><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
+        // K8: kapatılınca (×, profil.apne = 'gec') bir daha sorulmaz
+        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div class="esnek"><div class="satir arasi"><b>Kısa bir soru</b><button type="button" class="ipucu-x" data-apne="gec" aria-label="Soruyu kapat">${ikon('kapat', 'k')}</button></div><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
           <div class="satir" style="gap:var(--b-2);margin-top:var(--b-2)"><button class="dugme ikincil-d kucuk-d" data-apne="evet">Evet</button><button class="dugme ikincil-d kucuk-d" data-apne="hayir">Hayır</button></div>
-          <p class="ikincil kucuk" style="margin-top:var(--b-2)">Boyun ölçün ve kilon nedeniyle bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
+          <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
         if (ad === 'doktor') return kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Uykun için doktoruna danış', sinif: 'saglik-ici',
           metin: 'Horlama ya da gündüz uykululuğu, boyun ölçün ve kilonla birlikte uyku apnesine işaret edebilir. Aile hekimine söyle; gerekirse uyku testi ister.',
           eylemler: [{ ad: 'Anladım', attr: 'data-apne="kapat"' }], not: 'Bu bir tanı değil. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.' });
@@ -104,8 +105,8 @@ export function saglikKarti() {
       })()}</div>
       <div class="liste">
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
-        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t)}${thSorun ? `, ${thSorun} değer takip istiyor` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
-        ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `Sıradaki ${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
+        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
+        ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
       </div>
     </section>`;
 }
@@ -281,10 +282,20 @@ function uykuAc() {
     const tl = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6));
     const sonU = l.at(-1), yedi = tl.map((t) => m.get(t)).filter((v) => v != null), uOrt = yedi.length ? yedi.reduce((a, b) => a + b, 0) / yedi.length : null;
     const uB = sonU.saat < 7 ? 'alt' : sonU.saat > 9 ? 'ust' : 'aralik';
-    sayfa.querySelector('[data-g]').insertAdjacentHTML('beforebegin', `<div class="g-kart g-sayfa-bas">${grafikBasi({ baslik: 'Uyku', donem: 'son 7 gece', deger: saatYaz(sonU.saat), birim: sonU.saat % 1 ? 'dk' : 'sa', aciklama: `${tarihYaz(sonU.t, true)}${sonU.yatis ? `, ${sonU.yatis}–${sonU.kalkis}` : ''}`,
-      durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: uOrt != null ? `7 gece ort. ${saatYaz(uOrt)}${uOrt % 1 ? ' dk' : ' sa'}` : '' })}</div>`);
+    // İ-08: seyrek kayıtta (son 7 gecenin 4'ünden azı) boş kutu dizisi yerine son 30 günün noktaları ve 7–9 saat bandı
+    const seyrek = yedi.length < 4;
+    const otuz = l.filter((x) => x.t >= gunEkle(bugun, -29) && x.t <= bugun);
+    sayfa.querySelector('[data-g]').insertAdjacentHTML('beforebegin', `<div class="g-kart g-sayfa-bas">${grafikBasi({ baslik: 'Uyku', donem: seyrek ? 'son 30 gün' : 'son 7 gece', deger: saatYaz(sonU.saat), birim: sonU.saat % 1 ? 'dk' : 'sa', aciklama: `${tarihYaz(sonU.t, true)}${sonU.yatis ? `, ${sonU.yatis}–${sonU.kalkis}` : ''}`,
+      durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: (() => { const n = seyrek ? otuz.length : 7, o = seyrek ? (otuz.length ? otuz.reduce((t, x) => t + x.saat, 0) / otuz.length : null) : uOrt; return o != null ? `${n} gece ort. ${saatYaz(o)}${o % 1 ? ' dk' : ' sa'}` : ''; })() })}</div>`);
+    if (seyrek) {
+      sayfa.querySelector('[data-g]').insertAdjacentHTML('afterend', `${lejant([{ tur: 'bant', renk: RENK.aralik, ad: 'Yeterli 7–9 saat' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.alt, ad: 'Kısa' }])}${degerlerBag()}`);
+      grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: otuz.map((x) => ({ t: x.t, y: x.saat })), bant: { alt: 7, ust: 9 }, tur: 'dogrusal', r: 3.4, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170,
+        baslangic: gunEkle(bugun, -29), bitis: bugun, sonEtiket: 'Bugün', bos: 'Trend için 2 gece gerekir.', deger: (v) => `${saatYaz(v)}${v % 1 ? ' dk' : ' sa'}`,
+        durumAdlari: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }, etiket: `Son 30 günün uykusu, ${otuz.length} gece; yeterli aralık 7–9 saat` }));
+    } else {
     sayfa.querySelector('[data-g]').insertAdjacentHTML('afterend', `${lejant([{ tur: 'kutu', ad: 'Kutu boyu 9 saat' }, { tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: 'Hedef 7 saat' }])}${degerlerBag()}`);
     grafikCiz(sayfa, (w) => hedefKutulari({ degerler: tl.map((t) => m.get(t) ?? NaN), hedef: 7, kutu: 9, etiketler: tl.map((t, i) => (i === 6 ? 'Bugün' : gunKisa(t))), bugun: m.has(bugun) ? 6 : null, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170, tarihler: tl, etiket: `Son 7 gecenin uykusu; hedef 7 saat`, deger: (v) => `${saatYaz(v)}${v % 1 ? ' dk' : ' sa'}` }));
+    }
     grafikBagla(sayfa);
   }
   silBagla(sayfa, 'uyku', () => { kapat(); setTimeout(uykuAc, 260); });

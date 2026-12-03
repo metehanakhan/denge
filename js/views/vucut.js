@@ -11,6 +11,9 @@ import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fo
 import { antrenmanHaftasi, antrenmanBaslangici, haftaninAntrenmani, haftaPlani } from '../antrenman.js';
 import { mankenKur, mankenVeri, yakinYol } from '../manken.js';
 
+// K8 metin diyeti: Ölçülerim listesi kapalı ayrıntı kartı (manken "Tümü" ile aynı değerler); açılınca oturum boyunca açık
+let olculerAcik = false;
+
 // Bir bölgenin tüm geçmişi.
 function bolgeGecmis(id) {
   return store.get().olcum.filter((o) => o[id] != null).map((o) => ({ t: o.t, y: o[id] }));
@@ -236,36 +239,36 @@ export function render(kok) {
     const g = bolgeGecmis(r.id);
     const fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
     return `<button class="liste-ogesi olcu-satir${v == null ? ' bos' : ''}" data-bolge="${r.id}">
-      <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Nasıl ölçülür? Dokun'}</span></span>
+      <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Ölçülmedi'}</span></span>
       ${g.length >= 2 ? miniBolge(g.map((x) => x.y), { renk: 'var(--g-bant)', genislik: 56, yukseklik: 22 }) : ''}
       ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="degisim ${fark < 0 ? 'iyi' : 'ikincil'}">${isaretli(fark)}</span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
     </button>`;
   };
+  const sonTarih = Object.values(tarih).sort().at(-1);
   const liste = `
-    <section class="kart olculer-kart">
-      <div class="kart-bas">${ikon('mezura')}<h2>Ölçülerim</h2><span class="sag ikincil kucuk">${doluSay}/${BOLGELER.length}</span></div>
+    <details class="kart olculer-kart ayrinti-kart" data-olculer${olculerAcik ? ' open' : ''}>
+      <summary class="kart-bas">${ikon('mezura')}<h2>Ölçülerim</h2><span class="sag ikincil kucuk">${doluSay}/${BOLGELER.length}${sonTarih ? `, ${tarihYaz(sonTarih, true)}` : ''}</span>${ikon('sag', 'k ayrinti-ok')}</summary>
       <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
       <p class="bolum-baslik" style="margin-top:var(--b-4)">Giyim için <span class="ikincil">(isteğe bağlı)</span></p>
       <div class="liste">${GIYIM_BOLGELERI.map(olcuSatir).join('')}</div>
-    </section>`;
+    </details>`;
 
   const yagKutle = yag != null ? (p.kilo * yag) / 100 : null;
   // Prompt M: enerji hesabının kullandığı yağ oranı (Navy + RFM ortalaması; 6 puandan fazla ayrışırsa RFM)
   const yd = (son.bel || son.karin) ? yagDurumu(p, son) : null;
   const ydSatir = yd && yd.rfm != null ? `
-        <div class="liste-ogesi" data-yag-durumu><span class="esnek"><b class="ad-ekli"><span class="ad">Hesapta kullanılan yağ oranı</span><button type="button" class="soru" data-hikaye="yag-orani" aria-label="Yağ oranı nasıl hesaplanır?">?</button></b><span>${yd.navy != null ? `Navy %${ondalik(yd.navy)}, ` : ''}RFM %${ondalik(yd.rfm)}${yd.ayrisma ? ', ayrıştı, ölçünü kontrol et' : ''}</span></span>
+        <div class="liste-ogesi" data-yag-durumu><span class="esnek"><b class="ad-ekli"><span class="ad">Hesaptaki yağ oranı</span><button type="button" class="soru" data-hikaye="yag-orani" aria-label="Yağ oranı nasıl hesaplanır?">?</button></b><span>${yd.navy != null ? `Navy %${ondalik(yd.navy)}, ` : ''}RFM %${ondalik(yd.rfm)}${yd.ayrisma ? ', ayrıştı, ölçünü kontrol et' : ''}</span></span>
           <span class="sag-deger">%${ondalik(yd.oran)}<small>${yd.yontem === 'ortalama' ? 'ortalama' : 'RFM'}</small></span></div>` : '';
   const gosterge = `
     <section class="kart" data-tur="kompozisyon">
-      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu</h2></div>
+      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${soru('vucutyagi')}</h2></div>
       ${yag != null ? `
         <div class="satir arasi"><div><span class="buyuk-sayi">%${ondalik(yag)}</span><span class="birim">vücut yağı</span></div><span class="rozet ${yagSinif(p, yag) === 'Yüksek' ? 'uyari' : ''}">${yagSinif(p, yag)}</span></div>
         <div class="istatistik" style="margin-top:var(--b-4)">
           <div><div class="etiket">Yağ kütlesi</div><div class="deger">${ondalikSabit(yagKutle)} kg</div></div>
           <div><div class="etiket">Yağsız kütle</div><div class="deger">${ondalikSabit(p.kilo - yagKutle)} kg</div></div>
-        </div>
-        <p class="ikincil kucuk" style="margin-top:var(--b-3)">ABD Donanması formülü (${p.cinsiyet === 'k' ? 'boyun, bel, kalça' : 'boyun ve göbek hizası'}). ±3–4 puan sapabilir; değişimi izlemek için idealdir. Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.</p>`
-      : `<p class="ikincil">Vücut yağı oranını görmek için <b>boyun</b> ve <b>${p.cinsiyet === 'k' ? 'bel ile kalça' : 'karın (göbek hizası)'}</b> ölçülerini gir.</p>`}
+        </div>`
+      : `<p class="ikincil">Görmek için <b>boyun</b> ve <b>${p.cinsiyet === 'k' ? 'bel ile kalça' : 'karın'}</b> ölçülerini gir.</p>`}
       <div class="liste" style="margin-top:var(--b-2)">${ydSatir}
         <div class="liste-ogesi"><span class="esnek"><b>Bel / boy oranı ${soru('belboy')}</b><span>0,5'in altı hedef</span></span>
           <span class="sag-deger" data-birimsiz="oran">${bb ? `<span class="${bb.renk}">${iki(bb.v)}</span><small>${bb.ad}</small>` : '—'}</span></div>
@@ -278,7 +281,7 @@ export function render(kok) {
 
   const ozetBas = kayitSay >= 2 && ilkKayit ? (() => {
     const toplam = BOLGELER.reduce((a, r) => a + (son[r.id] != null && ilk[r.id] != null && ['bel', 'karin', 'kalca', 'gogus', 'uyluk', 'kol', 'boyun'].includes(r.id) ? ilk[r.id] - son[r.id] : 0), 0);
-    return toplam > 0 ? `<div style="margin:0 2px var(--b-3)"><span class="rozet">${ikon('mezura', 'k')} İlk ölçünden (${tarihYaz(ilkKayit.t, true)}) bu yana ${ondalik(toplam)} cm inceldin</span></div>` : '';
+    return toplam > 0 ? `<div style="margin:0 2px var(--b-3)"><span class="rozet">${ikon('mezura', 'k')} İlk ölçünden beri ${ondalik(toplam)} cm inceldin</span></div>` : '';
   })() : '';
 
   kok.innerHTML = `${ozetBas}
@@ -287,6 +290,7 @@ export function render(kok) {
       <div class="yigin" style="gap:var(--b-3)">${liste}${gosterge}${bedenKartiYer()}${saglikKarti()}${kuvvetKarti()}${fotoKarti()}</div>
     </div>`;
 
+  kok.querySelector('[data-olculer]')?.addEventListener('toggle', (e) => { olculerAcik = e.target.open; });
   fotoKartiDoldur(kok);
   // Bedenim kartı tablolarla birlikte tembel yüklenir (Vücut açılışını yavaşlatmasın)
   import('../bedenEkran.js').then((m) => m.bedenKartiDoldur(kok)).catch(() => {});
@@ -326,11 +330,10 @@ function kuvvetKarti() {
   const bitti = h ? haftaninAntrenmani(a) : 0;
   return `
     <section class="kart" data-tur="kuvvet">
-      <div class="kart-bas">${ikon('vucut')}<h2>Ev kuvvet programı</h2>${h ? `<span class="sag rozet">${h}/8. hafta</span>` : ''}</div>
-      <p class="ikincil">Kilo verirken kasını korumak için ekipmansız, eklem dostu 7 hareket. Haftada ${p.gun} gün, yaklaşık 20 dakika.</p>
-      ${h ? `<div class="satir arasi" style="margin-top:var(--b-3)"><span class="ikincil kucuk">Bu hafta</span><b>${bitti}/${p.gun} antrenman</b></div>
+      <div class="kart-bas">${ikon('vucut')}<h2>Ev kuvvet programı ${soru('kuvvet')}</h2>${h ? `<span class="sag rozet">${h}/8. hafta</span>` : ''}</div>
+      ${h ? `<div class="satir arasi"><span class="ikincil kucuk">Bu hafta</span><b>${bitti}/${p.gun} antrenman</b></div>
         <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
-        : `<p class="ikincil kucuk" style="margin-top:var(--b-2)">${bas ? `Rehberli programın 3. haftasında (${tarihYaz(bas, true)}) başlar.` : 'İstediğin gün başlayabilirsin.'} Hazırsan şimdi başla.</p>`}
+        : `<p class="ikincil">7 hareket, haftada ${p.gun} gün, ~20 dakika${bas ? `; ${tarihYaz(bas, true)} başlar` : ''}.</p>`}
       <div class="satir" style="gap:var(--b-3);margin-top:var(--b-3)">
         <button class="dugme hayalet esnek" data-kuvvet-hareketler>Hareketler</button>
         <button class="dugme ikincil-d esnek" data-kuvvet-basla>${h ? 'Antrenmanı başlat' : 'Şimdi başla'}</button>
