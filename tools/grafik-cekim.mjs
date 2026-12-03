@@ -32,7 +32,7 @@ const YERLER = [
   { id: 'ilerleme-cay', rota: 'ilerleme', hedef: '[data-tur="cay"]' },
   { id: 'bugun-kilo', rota: 'bugun', hedef: '.kilo-kart' },
   { id: 'olcum-satirlar', rota: 'vucut', hedef: '.olcu-satir' },
-  { id: 'olcum-bolge', rota: 'vucut', hazirla: ac('/js/views/vucut.js', "m.bolgeAc('bel')"), hedef: '.sayfa .g-svg, .sayfa [data-bolge-grafik]' },
+  { id: 'olcum-bolge', rota: 'vucut', durum: "s.olcum.forEach((o, i) => { o.pantolonBel = Math.round((116 - i * 1.6) * 10) / 10; });", hazirla: ac('/js/views/vucut.js', "m.bolgeAc('pantolonBel')"), hedef: '.sayfa [data-grafik]' },
   { id: 'olcum-modu-sonuc', rota: 'vucut', hazirla: `${ac('/js/olcumModu.js', "m.olcumAc('bel', { liste: ['bel'] })")} await new Promise((r) => setTimeout(r, 600)); const p = document.querySelector('[data-cet="1"] .ct-pencere'); if (p) { p.scrollLeft -= 36; p.dispatchEvent(new Event('scroll')); } await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-om-kaydet]')?.click();`, hedef: '.om-grafik' },
   { id: 'adim-saatlik', rota: 'bugun', durum: SAATLIK, hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-saatlik]' },
   { id: 'adim-7gun', rota: 'bugun', hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-donem]' },

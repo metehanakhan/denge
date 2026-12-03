@@ -278,7 +278,7 @@ export function inceCubuklar({ degerler, hedef = null, etiketler = ['', '', ''],
   const y = (v) => alt - (Math.max(0, v) / (g.son || 1)) * (alt - ust);
   const dfn = degerFn || ((v) => `${sayiYaz(v)} ${birim}`);
   let s = svgAc(W, H, etiket, 'g-ince');
-  for (const v of g.cizgiler.slice(0, 5)) if (v > 0) s += `<line class="g-izgara" x1="${x0}" x2="${x1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${x1 + 8}" y="${f1(y(v) + 4)}">${sayiYaz(v >= 1000 ? v / 1000 : v, v >= 1000 && v % 1000 ? 1 : 0)}${v >= 1000 ? 'B' : ''}</text>`;
+  for (const v of g.cizgiler.slice(0, 5)) if (v > 0) s += `<line class="g-izgara" x1="${x0}" x2="${x1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${x1 + 6}" y="${f1(y(v) + 4)}">${v >= 10000 ? `${sayiYaz(v / 1000, v % 1000 ? 1 : 0)} bin` : sayiYaz(v)}</text>`;
   if (simdi != null && simdi < n - 1) s += `<rect class="g-gelecek" x="${f1(x0 + slot * (simdi + 1))}" y="${ust}" width="${f1(slot * (n - simdi - 1))}" height="${alt - ust}" rx="6"/>`;
   s += '<g class="g-veri">';
   const r = Math.min(4, bw / 2);

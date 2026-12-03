@@ -2216,3 +2216,4 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .sayfa .g-kart + .g-kart, [data-adim-ic] .g-kart { margin-top: var(--b-3); }
 .g-ilerleme { height: 8px; border-radius: 4px; background: rgb(var(--k-metin) / .08); margin-top: 12px; overflow: hidden; }
 .g-ilerleme i { display: block; height: 100%; border-radius: 4px; background: var(--g-aralik); }
+.g-kucuk { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
