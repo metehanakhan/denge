@@ -118,7 +118,7 @@ const svgAc = (W, H, etiket, sinif = '') => `<svg class="g-svg ${sinif}" width="
  * sonEtiket: son x etiketi ("Bugün" / "Dün"). deger(y): biçim ("113,8 kg"). etiket: aria-label.
  */
 export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = 'dogrusal', renk = null, r = 2.6, sonBalon = true, birim = '', basamak = 1,
-  genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, deger: degerFn = null } = {}) {
+  genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null } = {}) {
   const N = noktalar.filter((p) => Number.isFinite(p.y));
   if (N.length < 2) return azVeri(bos, { yukseklik: Math.min(yukseklik, 140) });
   const W = Math.max(200, Math.round(genislik)), H = yukseklik;
@@ -145,7 +145,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   const dfn = degerFn || ((v) => `${sayiYaz(v, basamak)}${birim ? ' ' + birim : ''}`);
   const P = N.map((p) => { const s = sinir(p); const b = s ? bolge(p.y, s.alt, s.ust) : 'tek'; return { ...p, x: x(p.t), yy: y(p.y), b }; });
   const rk = (b) => (b === 'tek' ? renk : RENK[b]);
-  let svg = svgAc(W, H, etiket);
+  let svg = statik ? `<svg class="g-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">` : svgAc(W, H, etiket);
   // Izgara (en çok 5), etiketler sağda
   // yCizgiler verilirse yalnız o değerlerde etiket (kalori: bant kenarları), ızgara yok
   if (yCizgiler) for (const v of yCizgiler) svg += `<text class="g-ek" x="${gx1 + 2}" y="${f1(y(v) + 4)}">${ESC(sayiYaz(v))}</text>`;
@@ -189,7 +189,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   const sonE = sonEtiket || kisaTarih(bit);
   const ortaT = (() => { const n = Math.round(gunTop / 2); const d = new Date(Date.UTC(...bas.split('-').map((v, i) => (i === 1 ? v - 1 : +v)))); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); })();
   svg += xEtiketleri([kisaTarih(bas), kisaTarih(ortaT), sonE], gx0, gx1, H - 6);
-  svg += isabetler(P.map((p) => ({ x: p.x, y: p.yy, etiket: gunEtiketi(p.t), deger: dfn(p.y), durumAd: p.b === 'tek' ? '' : durumAdlari[p.b] })), ust - 10, alt, gx0, gx1);
+  if (!statik) svg += isabetler(P.map((p) => ({ x: p.x, y: p.yy, etiket: gunEtiketi(p.t), deger: dfn(p.y), durumAd: p.b === 'tek' ? '' : durumAdlari[p.b] })), ust - 10, alt, gx0, gx1);
   return svg + '</svg>';
 }
 
@@ -228,7 +228,7 @@ export function dengeSeridi({ alinan, harcanan, plan = null, genislik = 328, enA
  * Hedef kutuları (adım 7 gün, uyku): kutu boyu = hedef (ya da `kutu`), içinde dolum; hedefi geçen gün parlak + ✓;
  * bugün balonlu. degerler: [n]; etiketler: ['Cum', …, 'Bugün']; cizgi: kutu içinde hedef çizgisi (uyku 7 sa / 9 sa kutu).
  */
-export function hedefKutulari({ degerler, hedef, kutu = null, etiketler, bugun = null, birim = 'adım', basamak = 0, genislik = 328, yukseklik = 170, etiket = 'Grafik', tarihler = null, deger: degerFn = null }) {
+export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etiketler, bugun = null, birim = 'adım', basamak = 0, genislik = 328, yukseklik = 170, etiket = 'Grafik', tarihler = null, deger: degerFn = null }) {
   const W = Math.max(220, Math.round(genislik)), H = yukseklik;
   const n = degerler.length, slot = W / n, kw = Math.min(26, slot - 6), dw = kw - 6;
   const kutuDeger = kutu ?? hedef;
@@ -240,18 +240,19 @@ export function hedefKutulari({ degerler, hedef, kutu = null, etiketler, bugun =
   const liste = [];
   degerler.forEach((v, i) => {
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
-    const tam = Number.isFinite(v) && v >= hedef;
+    const b = bant && Number.isFinite(v) ? bolge(v, bant.alt, bant.ust) : null;
+    const tam = Number.isFinite(v) && (bant ? b === 'aralik' : v >= hedef);
     s += `<rect class="g-kutu" x="${f1(kx)}" y="${kTop}" width="${f1(kw)}" height="${kH}" rx="8"/>`;
     if (kutu != null && kutu !== hedef) { const hy = yd(hedef); s += `<line class="g-hedef-cizgi" x1="${f1(kx + 2)}" x2="${f1(kx + kw - 2)}" y1="${f1(hy)}" y2="${f1(hy)}"/>`; }
     if (Number.isFinite(v) && v > 0) {
       const yt = yd(v);
-      s += `<rect class="g-dolum${tam ? ' tam' : ''}" style="--i:${i}" x="${f1(cx - dw / 2)}" y="${f1(yt)}" width="${f1(dw)}" height="${f1(kBot - 3 - yt)}" rx="5"${tam ? ` fill="url(#${gi})"` : ''}/>`;
+      s += `<rect class="g-dolum${tam ? ' tam' : ''}" style="--i:${i}${b && b !== 'aralik' ? `;fill:${RENK[b]};fill-opacity:.8` : ''}" x="${f1(cx - dw / 2)}" y="${f1(yt)}" width="${f1(dw)}" height="${f1(kBot - 3 - yt)}" rx="5"${tam ? ` fill="url(#${gi})"` : ''}/>`;
       if (tam && i !== bugun) s += `<path class="g-tik" d="M${f1(cx - 4)} ${f1(yt - 11)}l3 3 5-6"/>`;
     }
     const ew = yaziGenisligi(etiketler[i], 11, i === bugun ? 600 : 400) / 2;
     const [ex, ea] = cx + ew > W ? [W, 'end'] : cx - ew < 0 ? [0, 'start'] : [cx, 'middle'];
     s += `<text class="${i === bugun ? 'g-ekb' : 'g-ek'}" x="${f1(ex)}" y="${H - 6}" text-anchor="${ea}">${ESC(etiketler[i])}</text>`;
-    liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (tam ? 'Hedefte' : 'Hedefin altında') : '' });
+    liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (b ? { aralik: 'Hedefte', alt: 'Hedefin altında', ust: 'Hedefin üstünde' }[b] : tam ? 'Hedefte' : 'Hedefin altında') : '' });
   });
   s += '</g>';
   if (bugun != null && Number.isFinite(degerler[bugun])) {

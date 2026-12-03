@@ -321,10 +321,53 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   await js(`document.querySelector('.hk-kapat')?.click()`); await bekle(300);
 });
 
-await adim('Tek tartıda grafik boş kalmaz', async () => {
+await adim('Tek tartıda grafik boş kalmaz: soluk bant ve "2 tartıdan sonra" metni', async () => {
   await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tarti = [s.tarti.at(-1)]; });`);
-  await git('/?tek=1#/ilerleme');
-  dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-nokta-tek") && /trend çizgin oluşur/.test(document.querySelector("[data-kilo-grafik]").textContent)'), 'tek nokta görünümü yok');
+  await git('/?tek=1#/ilerleme'); await bekle(500);
+  dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-az") && /2 tartıdan sonra/.test(document.querySelector("[data-kilo-grafik]").textContent)'), 'az veri görünümü yok');
+});
+
+await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim', async () => {
+  await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.profil.tema = 'koyu'; store.iceAktar(JSON.stringify(v));`);
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const denetle = async (ad, kok = 'document') => {
+    const r = await js(`const k = ${kok}; const l = [...k.querySelectorAll('svg.g-svg, svg.g-mini')]; return { n: l.length, etiketsiz: l.filter((x) => x.classList.contains('g-svg') && !(x.getAttribute('aria-label') || '').trim()).length,
+      tasan: l.filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).length, nan: l.filter((x) => /NaN/.test(x.outerHTML)).length, yatay: document.documentElement.scrollWidth > innerWidth + 1 }`);
+    dogrula(r.n > 0, `${ad}: grafik yok`); dogrula(!r.etiketsiz, `${ad}: aria-label boş (${r.etiketsiz})`); dogrula(!r.tasan && !r.yatay, `${ad}: yatay taşma`); dogrula(!r.nan, `${ad}: NaN`);
+    return r.n;
+  };
+  await git('/?g=1#/ilerleme'); await bekle(900);
+  const n = await denetle('İlerleme');
+  dogrula(n >= 5, `İlerleme'de ${n} grafik`);
+  dogrula(await js(`return !!document.querySelector('[data-tur="denge"] .g-denge') && !!document.querySelector('[data-tur="kalori"] .g-dagilim') && !!document.querySelector('[data-kilo-grafik] .g-koridor')`), 'denge, dağılım ya da koridor yok');
+  // Dokun: seçilen günün değeri kartın ana değerine yazılır, 1,5 sn sonra geri döner
+  const once = await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`);
+  await js(`const svg = document.querySelector('[data-kilo-grafik] svg'); const r = svg.querySelector('.g-isabet'); const b = r.getBoundingClientRect(); svg.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + b.width / 2, clientY: b.top + 20, bubbles: true, pointerType: 'touch' })); svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));`);
+  await bekle(150);
+  const secili = await js(`return { d: document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent, s: document.querySelector('[data-kilo-grafik] svg').classList.contains('g-secili'), b: !!document.querySelector('[data-kilo-grafik] .g-secim .g-balon') }`);
+  dogrula(secili.s && secili.b && secili.d !== once, 'seçim: ' + JSON.stringify(secili));
+  await bekle(1700);
+  dogrula(await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`) === once, 'seçim 1,5 sn sonra dönmedi');
+  // Klavye ve Değerler tablosu
+  await js(`const svg = document.querySelector('[data-kalori-grafik] svg'); svg.focus(); svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));`);
+  dogrula(await js(`return document.querySelector('[data-kalori-grafik] svg').classList.contains('g-secili')`), 'klavye ile seçim yok');
+  await js(`document.querySelector('[data-tur="kalori"] [data-g-tablo]').click()`); await bekle(500);
+  dogrula(await js(`return document.querySelectorAll('.sayfa .g-tablo tbody tr').length >= 5`), 'Değerler tablosu yok');
+  await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
+  // Dönem seçici
+  await js(`document.querySelector('[data-g-donem="1A"]').click()`); await bekle(500);
+  dogrula(await js(`return document.querySelector('[data-g-donem="1A"]').getAttribute('aria-pressed') === 'true'`), 'dönem seçici');
+  await git('/?g=2#/vucut'); await bekle(900);
+  await denetle('Ölçüm');
+  dogrula(await js(`return document.querySelectorAll('.g-durumlar .g-kucuk').length === 4`), 'Sağlık 2×2 durum kartları');
+  await js(`(await import('/js/saglikEkran.js')).saglikAc('tansiyon')`); await bekle(700);
+  await denetle('Tansiyon', "document.querySelector('.sayfa')");
+  await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
+  await git('/?g=3#/bugun'); await bekle(700);
+  await js(`(await import('/js/adimEkran.js')).adimDetayAc()`); await bekle(700);
+  await denetle('Adım', "document.querySelector('.sayfa')");
+  await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
 });
 
 await adim('Açık tema ve %200 yazı: taşma yok', async () => {
@@ -378,7 +421,7 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
   dogrula(/6\.842 ?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
   dogrula(JSON.stringify(sonuc.saatlik) === '[1200,2642,3000]', 'saatlik: ' + JSON.stringify(sonuc.saatlik));
   await js(`document.querySelector('[data-adim-detay]').click()`); await bekle(600);
-  dogrula(await js(`return !!document.querySelector('.sayfa .adim-grafik') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
+  dogrula(await js(`return !!document.querySelector('.sayfa [data-saatlik-g] .g-ince') && !!document.querySelector('.sayfa [data-adim-donem-g] .g-kutular') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click(); delete window.Capacitor;`); await bekle(300);
 });
 

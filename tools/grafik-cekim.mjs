@@ -21,6 +21,8 @@ const SAGLIK = `s.saglikVeri ??= {};
   s.saglikVeri.uyku = Array.from({ length: 14 }, (_, i) => ({ t: ge(a, i - 13), saat: Math.round((7.1 + r(i, 3) * 1.1) * 10) / 10, yatis: '23:40', kalkis: '07:00', kalite: 3 }));
   s.saglikVeri.tansiyon = Array.from({ length: 24 }, (_, i) => ({ t: ge(a, -Math.floor((23 - i) / 2) * 1 - Math.floor((23 - i) / 2)), zaman: i % 2 ? '21:00' : '08:00', buyuk: Math.round(124 + r(i, 4) * 9 - i * 0.2), kucuk: Math.round(80 + r(i, 5) * 6 - i * 0.1), nabiz: 70 }));`;
 
+// Bugünün saatlik adımı (demo veride yok): sabah yürüyüşü, öğle, akşam; şimdiki saate kadar
+const SAATLIK = `const g = (s.gunler[a] ??= { ogun: {} }); const h = [0,0,0,0,0,0,40,620,880,310,260,240,920,450,300,280,520,610,0,0,0,0,0,0]; const simdi = new Date().getHours(); g.adimSaatlik = h.map((v, i) => (i <= simdi ? v : 0)); g.adim = g.adimSaatlik.reduce((x, y) => x + y, 0) + 1200; g.adimKaynak = 'hc';`;
 const YERLER = [
   { id: 'ilerleme-kilo', rota: 'ilerleme', hedef: '[data-tur="kilo"]' },
   { id: 'ilerleme-kalori', rota: 'ilerleme', hedef: '[data-tur="kalori"]' },
@@ -32,7 +34,7 @@ const YERLER = [
   { id: 'olcum-satirlar', rota: 'vucut', hedef: '.olcu-satir' },
   { id: 'olcum-bolge', rota: 'vucut', hazirla: ac('/js/views/vucut.js', "m.bolgeAc('bel')"), hedef: '.sayfa .g-svg, .sayfa [data-bolge-grafik]' },
   { id: 'olcum-modu-sonuc', rota: 'vucut', hazirla: `${ac('/js/olcumModu.js', "m.olcumAc('bel', { liste: ['bel'] })")} await new Promise((r) => setTimeout(r, 600)); const p = document.querySelector('[data-cet="1"] .ct-pencere'); if (p) { p.scrollLeft -= 36; p.dispatchEvent(new Event('scroll')); } await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-om-kaydet]')?.click();`, hedef: '.om-grafik' },
-  { id: 'adim-saatlik', rota: 'bugun', hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-saatlik]' },
+  { id: 'adim-saatlik', rota: 'bugun', durum: SAATLIK, hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-saatlik]' },
   { id: 'adim-7gun', rota: 'bugun', hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-donem]' },
   { id: 'adim-30gun', rota: 'bugun', hazirla: `${ac('/js/adimEkran.js', 'm.adimDetayAc(a)')} await new Promise((r) => setTimeout(r, 500)); document.querySelector('[data-donem="30"]')?.click();`, hedef: '[data-adim-donem]' },
   { id: 'saglik-ozet', rota: 'vucut', durum: SAGLIK, hedef: '.g-durumlar' },

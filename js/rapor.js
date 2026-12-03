@@ -1,6 +1,7 @@
 // Doktor/diyetisyen raporu (A4, tek sayfa, yazdır → PDF) ve CSV dışa aktarma (Türkçe Excel: UTF-8 BOM, noktalı virgül).
 import { store, anahtar, gunEkle, gunFarki, gunOku } from './store.js';
-import { plan, trend, gunToplam, tamamlanmis, bki, belBoy, vucutYagi } from './calc.js';
+import { plan, trend, gunToplam, tamamlanmis, bki, belBoy, vucutYagi, kiloKoridoru } from './calc.js';
+import { bolgeCizgi } from './charts.js';
 import { BOLGELER } from './content.js';
 import { veri, TAHLIL, tahlilDegerlendir, tansiyonSinif } from './saglik.js';
 import { modDurumu } from './mod.js';
@@ -21,7 +22,7 @@ export function raporVerisi(ay = 1, bugun = anahtar(), s = store.get()) {
   const onceki = [...tr].reverse().find((x) => x.t < bas);
   const kiloBas = onceki?.trend ?? trD[0]?.trend ?? null;
   const kiloSon = trD.at(-1)?.trend ?? null;
-  const kilo = { bas: kiloBas, son: kiloSon, degisim: kiloBas != null && kiloSon != null ? kiloSon - kiloBas : null, tartiSay: s.tarti.filter((x) => icinde(x.t)).length, seri: trD.map((x) => ({ t: x.t, y: x.trend })), bkiSon: kiloSon ? bki(kiloSon, p.boy) : null };
+  const kilo = { bas: kiloBas, son: kiloSon, degisim: kiloBas != null && kiloSon != null ? kiloSon - kiloBas : null, tartiSay: s.tarti.filter((x) => icinde(x.t)).length, seri: trD.map((x) => ({ t: x.t, y: x.trend })), tartilar: s.tarti.filter((x) => icinde(x.t)).map((x) => ({ t: x.t, y: x.kg })), bkiSon: kiloSon ? bki(kiloSon, p.boy) : null };
   // Ölçüler: dönem başındaki (ya da önceki son) ve dönem sonundaki değer
   // Bir bölgenin sınırdan önceki (once) ya da sınıra kadarki son ölçüsü
   const olcuDeger = (id, sinir, once) => s.olcum.filter((o) => o[id] != null && (once ? o.t < sinir : o.t <= sinir)).at(-1);
@@ -62,16 +63,14 @@ export function raporVerisi(ay = 1, bugun = anahtar(), s = store.get()) {
 }
 
 // ---------- Rapor HTML (yazdırma ve paylaşım için açık renkli, A4 tek sayfa) ----------
+// Bölge grafik dili, rapor sürümü: Gün renkleri, beyaz zemin, etkileşim ve canlandırma yok, balon yok
 function trendSvg(seri) {
-  if (seri.length < 2) return '<p class="r-bos">Bu dönemde trend için yeterli tartı yok.</p>';
-  const w = 520, h = 120, p = 6;
-  const ys = seri.map((x) => x.y);
-  const min = Math.min(...ys) - 0.5, max = Math.max(...ys) + 0.5;
-  const t0 = seri[0].t, tg = Math.max(1, gunFarki(t0, seri.at(-1).t));
-  const nokta = seri.map((x) => `${(p + (gunFarki(t0, x.t) / tg) * (w - 2 * p)).toFixed(1)},${(p + ((max - x.y) / (max - min)) * (h - 2 * p)).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${w} ${h}" class="r-grafik" role="img" aria-label="Kilo trendi ${virgul(ys[0])} kg'dan ${virgul(ys.at(-1))} kg'a">
-    <polyline points="${nokta}" fill="none" stroke="#C2452A" stroke-width="2.5" stroke-linejoin="round"/>
-    <text x="${p}" y="12" font-size="10" fill="#555">${virgul(max - 0.5)} kg</text><text x="${p}" y="${h - 2}" font-size="10" fill="#555">${virgul(min + 0.5)} kg</text></svg>`;
+  if (seri.length < 2) return '<p class="r-bos">Bu dönemde grafik için yeterli tartı yok.</p>';
+  const s = store.get();
+  const kor = kiloKoridoru(s.profil, s, seri[0].t, seri.at(-1).t);
+  return bolgeCizgi({ noktalar: seri, koridor: kor, tur: 'dogrusal', r: 2.2, birim: 'kg', genislik: 320, yukseklik: 140, sonBalon: false, statik: true,
+    etiket: `Kilo, ${virgul(seri[0].y)} kg'dan ${virgul(seri.at(-1).y)} kg'a`, durumAdlari: { aralik: 'Beklenen aralıkta', ust: 'Beklenenden yavaş', alt: 'Beklenenden hızlı' } })
+    + '<p class="r-lejant"><i class="b"></i>Modelin beklediği yol <i class="a"></i>Aralıkta <i class="u"></i>Üstünde <i class="l"></i>Altında</p>';
 }
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -85,7 +84,7 @@ export function raporHtml(r) {
       <div class="r-iki"><table>${satir('Trend (dönem başı – sonu)', k.bas != null ? `${virgul(k.bas)} – ${virgul(k.son)} kg` : '—', k.degisim != null ? `${k.degisim <= 0 ? '' : '+'}${virgul(k.degisim)} kg` : '')}
         ${satir('BKİ', virgul(k.bkiSon), '')}${satir('Tartı sayısı', k.tartiSay, `${r.gunSay} günde`)}
         ${r.yag != null ? satir('Vücut yağı (Navy)', `%${virgul(r.yag)}`, '±3–4 puan') : ''}${r.belBoy ? satir('Bel / boy', virgul(r.belBoy.v, 2), r.belBoy.ad) : ''}</table>
-      ${trendSvg(k.seri)}</div></section>
+      ${trendSvg(k.tartilar?.length >= 2 ? k.tartilar : k.seri)}</div></section>
     ${r.olculer.length ? `<section><h2>Çevre ölçüleri (cm)</h2><table class="r-olcu"><tr>${r.olculer.map((o) => `<th>${esc(o.ad.replace(/ \(.*\)/, ''))}</th>`).join('')}</tr>
       <tr>${r.olculer.map((o) => `<td>${virgul(o.bas)} – ${virgul(o.son)}</td>`).join('')}</tr></table></section>` : ''}
     <section class="r-iki"><div><h2>Beslenme (günlük ortalama)</h2><table>
@@ -111,7 +110,13 @@ export const RAPOR_CSS = `
 .rapor th { font-weight: 600; color: #333; } .rapor .r-not { color: #555; font-size: 9pt; }
 .rapor .r-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .rapor .r-olcu th, .rapor .r-olcu td { font-size: 9pt; text-align: center; }
-.rapor .r-grafik { width: 100%; height: auto; border: 1px solid #e2e2e2; border-radius: 6px; }
+.rapor { --g-aralik: #1F9D5C; --g-ust: #C77A12; --g-alt: #6C5CE7; --g-bant: #4C6FD9; --g-zemin: #FFFFFF; }
+.rapor .g-svg { width: 100%; height: auto; display: block; overflow: visible; font-variant-numeric: tabular-nums; }
+.rapor .g-ek { font-size: 10px; fill: rgba(20,32,27,.55); } .rapor .g-izgara { stroke: rgba(20,32,27,.08); }
+.rapor .g-koridor { fill: #4C6FD9; opacity: .10; } .rapor .g-koridor-kenar { fill: none; stroke: #4C6FD9; stroke-opacity: .45; stroke-dasharray: 2 4; }
+.rapor .g-cizgi { fill: none; stroke-width: 1.8; stroke-linecap: round; } .rapor .g-nokta { fill: #fff; stroke-width: 1.5; } .rapor .g-son { stroke: #fff; stroke-width: 2.5; }
+.rapor .r-lejant { font-size: 8pt; color: #555; margin: 4px 0 0; } .rapor .r-lejant i { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin: 0 4px 0 10px; vertical-align: middle; }
+.rapor .r-lejant i.b { width: 14px; border-radius: 2px; background: rgba(76,111,217,.3); margin-left: 0; } .rapor .r-lejant i.a { background: #1F9D5C; } .rapor .r-lejant i.u { background: #C77A12; } .rapor .r-lejant i.l { background: #6C5CE7; }
 .rapor .r-bos { color: #666; margin: 0; } .rapor .r-alt { margin-top: 10px; font-size: 8pt; color: #666; border-top: 1px solid #e2e2e2; padding-top: 6px; }
 `;
 
