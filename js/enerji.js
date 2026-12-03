@@ -71,9 +71,13 @@ export function kalman(gunler, formul, yag0, ayar = KALMAN) {
     const rho = kgEnerji(Math.max(F, 5));
     let eiK, qW;
     if (g.yazilan == null) {
-      const s7 = son.slice(-7);
-      eiK = s7.length ? s7.reduce((x, y) => x + y, 0) / s7.length : T; qW = ((a_.imp_sd * eiK) / rho) ** 2;
-    } else { eiK = g.yazilan; son.push(g.yazilan); qW = ((a_.log_sd * g.yazilan) / rho) ** 2; }
+      // Y3 (GEMINI_DEGERLENDIRME, referans.py `hs`): boş gün aynı türden (hafta içi / hafta sonu) son 4 kaydın
+      // ortalamasıyla doldurulur; o türden kayıt yoksa ya da gün türü verilmediyse eski davranış: son 7 kayıt.
+      // Hafta sonu daha çok yenip yazılmadığında harcamanın düşük tahmin edilmesini önler.
+      let l = g.hs == null ? [] : son.filter((x) => x.hs === g.hs).slice(-4);
+      if (!l.length) l = son.slice(-7);
+      eiK = l.length ? l.reduce((x, y) => x + y.v, 0) / l.length : T; qW = ((a_.imp_sd * eiK) / rho) ** 2;
+    } else { eiK = g.yazilan; son.push({ v: g.yazilan, hs: g.hs }); qW = ((a_.log_sd * g.yazilan) / rho) ** 2; }
     const dW = (eiK - T) / rho;
     W += dW; T += a_.egim * dW; F += dW * (F / (F + 10.4));
     const a = -1 / rho;

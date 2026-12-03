@@ -243,6 +243,7 @@ export function render(kok) {
     <section class="kart kontrol-kart">
       <div class="kart-bas">${ikon('yildiz')}<h2>Haftanın özeti</h2><button class="ikon-dugme sag" data-kontrol-kapat aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
       <p>${ko.onceki == null ? `Harcaman artık tartından ölçülüyor: ~${sayi(ko.tdee)} kcal. Hedefin <b>${sayi(ko.hedef)} kcal</b>; her ${['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'][store.get().profil.kontrolGunu ?? 1]} yeniden bakacağız.`
+        : ko.yetersiz ? `Bu hafta kayıt az olduğu için hedefini değiştirmedik (${ko.yetersiz.gun} tamamlanmış gün, ${ko.yetersiz.tarti} tartı). Hedefin <b>${sayi(ko.hedef)} kcal</b>; düzenli yazdıkça plan kendini günceller.`
         : `Bu hafta harcaman ~${sayi(ko.tdee)} kcal. Yeni hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`}</p>
       <button class="hikaye-bag" data-hikaye="kontrol">Haftanı 4 kartta gör ${ikon('sag', 'k')}</button>
     </section>` : '';

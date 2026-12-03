@@ -41,16 +41,19 @@ class Hall:
 # Uyarlanabilir harcama: 2 durumlu Kalman filtresi. Durum: W (doku kilosu), T (YAZILAN kaloriyle denk harcama).
 KALMAN = dict(q_T=18.0, r=0.6, imp_sd=0.25, log_sd=0.08, P_W=1.0, P_T=350.0, egim=24.0)
 def kalman(gunler, formul, yag0, ayar=KALMAN):
-    """gunler: [{'yazilan': kcal|None, 'tarti': kg|None}] tarih sırasıyla, gün atlamadan (kayıtsız gün = None).
+    """gunler: [{'yazilan': kcal|None, 'tarti': kg|None, 'hs': bool (isteğe bağlı: hafta sonu)}] tarih sırasıyla, gün atlamadan (kayıtsız gün = None).
     Dönen: her gün için {'T','T_sd','W'}."""
     a_ = ayar; W = next(g['tarti'] for g in gunler if g['tarti'] is not None); T = formul
     P = [[a_['P_W']**2, 0.0], [0.0, a_['P_T']**2]]; F = yag0; son = []; out = []
     for g in gunler:
         rho = kg_enerji(max(F, 5.0)); ei = g['yazilan']
+        hs = g.get('hs')  # hafta sonu mu (Cmt/Paz)? Verilmediyse eski davranış
         if ei is None:
-            ei_k = st.mean(son[-7:]) if son else T; qW = (a_['imp_sd']*ei_k/rho)**2
+            if hs is None: l = [x for x, _ in son][-7:]
+            else: l = [x for x, h in son if h == hs][-4:] or [x for x, _ in son][-7:]
+            ei_k = st.mean(l) if l else T; qW = (a_['imp_sd']*ei_k/rho)**2
         else:
-            ei_k = ei; son.append(ei); qW = (a_['log_sd']*ei/rho)**2
+            ei_k = ei; son.append((ei, hs)); qW = (a_['log_sd']*ei/rho)**2
         dW = (ei_k - T)/rho
         W += dW; T += a_['egim']*dW; F += dW*(F/(F+10.4))
         a = -1/rho; A = [[1, a], [a_['egim'], 1 + a_['egim']*a]]

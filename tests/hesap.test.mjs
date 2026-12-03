@@ -1430,3 +1430,43 @@ test('adım hedefi (R3): son 7 gün ortalaması + 500, 500e yuvarlı, 3.000–10
   const oz = calc.adimOzeti(bugun, 7);
   assert.equal(oz.enIyi.adim, 1200);
 });
+
+// Y3 yeterlilik kapısı (GEMINI_DEGERLENDIRME): kontrol gününden önceki 7 günde en az 4 tamamlanmış gün ve 3 tartı
+// yoksa haftalık kontrolde hedef değişmez; yeterliyse en çok ±150 kcal değişir.
+test('haftalık kontrol: yeterlilik kapısı (4 tamamlanmış gün, 3 tartı)', () => {
+  sifirla();
+  const bugun = anahtar();
+  const kg = calc.kontrolGunuTarihi(bugun);
+  const kur = (gunSay, tartiSay) => {
+    store.guncelle((s) => {
+      s.gunler = {}; s.tarti = [];
+      s.kontroller = [{ t: gunEkle(kg, -7), hedef: 2200 }];
+      for (let i = 1; i <= gunSay; i++) gun(gunEkle(kg, -i)).tamam = true;
+      for (let i = 1; i <= tartiSay; i++) s.tarti.push({ t: gunEkle(kg, -i), kg: 120 - i * 0.1 });
+      s.tarti.sort((a, b) => a.t.localeCompare(b.t));
+    });
+  };
+  const girdi = { ham: 2000, tdee: 2900, acik: 870, taban: 1500, uyar: null };
+  kur(3, 5);
+  let k = calc.haftalikKontrol(girdi, bugun);
+  assert.equal(k.hedef, 2200, 'az kayıtta hedef değişmez');
+  assert.deepEqual(k.yetersiz, { gun: 3, tarti: 5 });
+  kur(6, 2);
+  k = calc.haftalikKontrol(girdi, bugun);
+  assert.equal(k.hedef, 2200); assert.equal(k.yetersiz.tarti, 2);
+  kur(4, 3);
+  k = calc.haftalikKontrol(girdi, bugun);
+  assert.equal(k.hedef, 2050, 'yeterli veride en çok −150');
+  assert.equal(k.yetersiz, undefined);
+  assert.deepEqual(calc.haftalikYeterlilik(kg), { gun: 4, tarti: 3, yeterli: true });
+});
+
+test('enerji günleri: her güne hafta sonu bilgisi (hs) eklenir', () => {
+  sifirla();
+  const b = anahtar();
+  store.guncelle((s) => { s.tarti = Array.from({ length: 14 }, (_, i) => ({ t: gunEkle(b, i - 14), kg: 120 })); });
+  const { gunler } = calc.enerjiGunleri(b);
+  assert.equal(gunler.length, 14);
+  for (const g of gunler) { const d = new Date(g.t + 'T12:00:00').getDay(); assert.equal(g.hs, d === 0 || d === 6, g.t); }
+  assert.equal(gunler.filter((g) => g.hs).length, 4);
+});

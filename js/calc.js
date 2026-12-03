@@ -499,7 +499,9 @@ export function enerjiGunleri(bugun = anahtar(), s = store.get()) {
     let yazilan = null;
     if (tamamlanmis(a)) { const k = gunToplam(a).k; if (k >= 500) yazilan = k; }
     // Diyetin ilk 14 günü: tartı düşüşünün büyük kısmı glikojen ve su; bu tartılar yüksek gürültüyle (2 kg) girer
-    gunler.push({ t: a, yazilan, tarti: tartiGun.get(a) ?? null, ...(gunFarki(bas, a) < TDEE_AYAR.suDonemi ? { r: TDEE_AYAR.suGurultu } : {}) });
+    // Y3: hs = hafta sonu (Cmt/Paz); Kalman boş günü aynı türden son 4 kayıtla doldurur (referans.py)
+    const gt = tarihten(a).getDay();
+    gunler.push({ t: a, yazilan, tarti: tartiGun.get(a) ?? null, hs: gt === 0 || gt === 6, ...(gunFarki(bas, a) < TDEE_AYAR.suDonemi ? { r: TDEE_AYAR.suGurultu } : {}) });
     if (gunler.length > 730) gunler.shift();
   }
   return { gunler, bas };
@@ -597,6 +599,15 @@ function gecisHedefi({ acik, taban }) {
   const t = e.guven === 'yuksek' ? e.tdee : (e.tdee + formul) / 2;
   return Math.round(Math.max(taban, t - acik) / 10) * 10;
 }
+// Y3: haftalık kontrol için veri yeterliliği (kontrol gününden önceki 7 gün)
+export const YETERLILIK = { gun: 4, tarti: 3 };
+export function haftalikYeterlilik(kontrolGunu, s = store.get()) {
+  let gun = 0;
+  for (let i = 1; i <= 7; i++) if (tamamlanmis(gunEkle(kontrolGunu, -i))) gun++;
+  const bas = gunEkle(kontrolGunu, -7);
+  const tarti = s.tarti.filter((x) => x.t >= bas && x.t < kontrolGunu).length;
+  return { gun, tarti, yeterli: gun >= YETERLILIK.gun && tarti >= YETERLILIK.tarti };
+}
 export function haftalikKontrol({ ham, tdee, acik, taban, uyar }, bugun = anahtar()) {
   const s = store.get();
   const kg = kontrolGunuTarihi(bugun);
@@ -604,10 +615,15 @@ export function haftalikKontrol({ ham, tdee, acik, taban, uyar }, bugun = anahta
   if (son && son.t >= kg) return son; // bu haftanın kontrolü yapılmış: hedef sabit
   const onceki = son?.hedef ?? gecisHedefi({ acik, taban });
   let hedef = onceki == null ? ham : Math.min(onceki + 150, Math.max(onceki - 150, ham));
+  // Y3 yeterlilik kapısı: kontrol gününden önceki 7 günde en az 4 tamamlanmış gün ve 3 tartı yoksa hedef değişmez.
+  // Kalman arka planda öğrenmeyi sürdürür; yalnız hedef donar.
+  const yeterlilik = haftalikYeterlilik(kg, s);
+  if (onceki != null && !yeterlilik.yeterli) hedef = onceki;
   // Güvenlik: açık ≤ 1000 ve ≤ %30 (sınır kaydırması açığı büyütemez), taban
   hedef = Math.max(hedef, tdee - Math.min(1000, tdee * 0.3), taban);
   hedef = Math.round(hedef / 10) * 10;
-  const k = { t: kg, hedef, onceki: onceki ?? null, ham, tdee: Math.round(tdee), guven: uyar?.guven || null, tdee_sd: uyar?.tdee_sd ?? null };
+  const k = { t: kg, hedef, onceki: onceki ?? null, ham, tdee: Math.round(tdee), guven: uyar?.guven || null, tdee_sd: uyar?.tdee_sd ?? null,
+    ...(onceki != null && !yeterlilik.yeterli ? { yetersiz: { gun: yeterlilik.gun, tarti: yeterlilik.tarti } } : {}) };
   store.sessiz((d) => { d.kontroller = [...(d.kontroller || []), k].slice(-104); });
   return k;
 }
