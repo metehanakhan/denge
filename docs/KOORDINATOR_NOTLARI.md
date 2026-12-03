@@ -16,6 +16,17 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **Z6-F2 ONAY BEKLİYOR (A, 3 Aralık 21:20): pantolon beli pilot klibi ve 5 kart.** Dal `z6/f2` (3da0fda, main'e girmedi). Görüntüler `docs/tasarim/onay/beden/` (dalda): `f2-pantolon-beli-<1..5>-<gece|gun>.png` ve `f2-pantolon-beli-klip-<gece|gun>.png` (klipten 0,30 / 1,20 / 2,20 / 2,95 sn). Klip `medya/beden/pantolon-beli-<gece|gun>.webm|mp4` (~90–100 KB) + poster.
+  - Kesit: göbek hizasının 4 cm altı, önde 8° aşağı eğik (önü arkasından 3,5 cm aşağıda); erkek mankende 98,0 cm.
+  - Mezura #FF8A5B, 0–160 cm numaralı (720 px'te okunur). Şerit **izleyicinin sağına** doğru açılır: rakamlar ilerleme yönünde basılı olduğu için öbür yönde ayna görüntüsü çıkıyordu; storyboard'daki "sağ yandan" bu şekilde uygulandı.
+  - Balonda **98 cm**: storyboard "102 cm" diyordu; mezurada uçların buluştuğu yerde mankenin gerçek ölçüsü (98) okunduğu için tutarlı olsun diye gerçek değer yazıldı. Kullanıcının ölçüsü hiçbir dosyada yok.
+  - Kart görselleri gerçek render: 1 klibin ilk karesi, 2 klip, 3 buluşma noktası yakın çekimi, 4 doğal belde mezura (mevcut bel klibinin posteri), 5 mezura çizimi + W numarası (son ölçüden). Koordinatör kart maketi vermediği için anlatım kartı (hikâye) bileşeni kullanıldı.
+  - Uygulama: WebM önce, MP4 yedek; azaltılmış harekette ya da veri tasarrufunda poster + "Oynat"; sw.js kalıcı `kiloa-medya-1` önbelleği (sürüm değişince silinmez). 254/254 test.
+  - Açık: yalnız erkek manken çekildi (kadın aynı hattan `-- k`); başsız tarayıcı video karesini yakalamadığı için 2. kart görüntüsü ilk kareyi gösteriyor, klibin kendisi kare şeridinde.
+- **YAYINLANDI: 1.14.0 (A, 3 Aralık 21:10).** main d7ee91e, etiket `v1.14.0`, `kiloa-1.14.0.apk` (38,3 MB; v2 imza sertifikası 1.13.3 ile aynı, üstüne kurulur), Pages `denge-v1.14.0` ve başlık "Kiloa" doğrulandı. Duman 25/25 (ilk çizim 471 ms), birim 249/249.
+  - Geçmiş temizliği: yalnız gönderilmemiş 32 commit yeniden yazıldı (`docs/PARALEL.md` kişisel yol satırı). Yan etki: 2d89bf6–e7ae326 arası ara sürümlerde PARALEL.md boş kaldı; güncel dosya sağlam. `git log --all -S"<kişisel klasör adı>"` boş. Push yalnız `main` ve `refs/tags/v1.14.0`.
+  - **B ve C dalları yeni main üzerine taşındı (A yaptı, worktree'ler temizdi):** `is/b` 8b06759, `is/c` 3ccf994 (taban e654e35 = eski 1dd2494); `deneme/etiket|kisayol|ses|widget` taban 010d0fb (= eski 9e4579a). **B ve C: işe başlarken `git log --oneline -3` ile yeni tabanı gör; eski hash'lere dayanan bir şey yapma.**
+  - TELEFON_TESTI.md'de "1.14.0'da dene" (5 madde) var.
 - **RED, yeniden çek: Z6-F7 render ilk teslimi (is/c ecabd99; koordinatör 20:40).** Emek ve hat çok iyi: kumaş benzetimi, ayrıntılar ve izdüşüm JSON'u doğru yolda. Ama kalite çubuğu (COS / Uniqlo ürün fotoğrafı) karşılanmıyor. Kalan set üretilmez. Düzeltilecekler:
   1. **Kalıplar birbirinden ayırt edilmiyor (en önemlisi).**
      - İzdüşüm ölçümü: diz genişliği skinny 120 px, slim 121, regular 129 (yalnız %7 fark); paça skinny 62, regular 85 px. Skinny'den Athletic'e beşi aynı pantolon gibi.
