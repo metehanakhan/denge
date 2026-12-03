@@ -2,7 +2,7 @@
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami, tarihAlani, gunKisa } from './ui.js';
-import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi } from './charts.js';
+import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
@@ -138,8 +138,14 @@ function tansiyonAc() {
     for (const x of l.filter((x) => x.t >= sinir30)) { const g = gun.get(x.t) || { t: x.t, buyuk: [x.buyuk, x.buyuk], kucuk: [x.kucuk, x.kucuk] }; g.buyuk = [Math.min(g.buyuk[0], x.buyuk), Math.max(g.buyuk[1], x.buyuk)]; g.kucuk = [Math.min(g.kucuk[0], x.kucuk), Math.max(g.kucuk[1], x.kucuk)]; gun.set(x.t, g); }
     const gunler = [...gun.values()].sort((a, b) => (a.t < b.t ? -1 : 1));
     const yer = sayfa.querySelector('[data-g]');
-    yer.insertAdjacentHTML('afterend', `${lejant([{ renk: RENK.aralik, ad: '130/85 altı' }, { renk: RENK.ust, ad: '130–139 / 85–89' }, { renk: RENK.saglik, ad: '140/90 ve üstü' }])}${gunler.length ? degerlerBag() : ''}`);
-    grafikCiz(sayfa, (w) => aralikKapsul({ gunler, sinir: [130, 85], ust2: [140, 90], genislik: w, yukseklik: 190, bitis: anahtar(), sonEtiket: 'Bugün', etiket: `Tansiyon, son 30 gün; son ölçüm ${l.at(-1).buyuk}/${l.at(-1).kucuk} mmHg` }));
+    const son = l.at(-1), sB = tansiyonBolge(son.buyuk, son.kucuk);
+    const son14 = l.filter((x) => x.t >= gunEkle(anahtar(), -13));
+    const ort = (k) => Math.round(son14.reduce((t, x) => t + x[k], 0) / Math.max(1, son14.length));
+    yer.classList.add('g-kart');
+    yer.insertAdjacentHTML('beforebegin', `<div class="g-kart g-sayfa-bas">${grafikBasi({ baslik: 'Tansiyon', donem: `son ${gunler.length} gün`, deger: `${son.buyuk}/${son.kucuk}`, birim: 'mmHg', aciklama: `${tarihYaz(son.t, true)}${son.zaman ? `, ${son.zaman}` : ''}`,
+      durum: { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[sB], durumRenk: sB, aralik: son14.length >= 2 ? `14 gün ort. ${ort('buyuk')}/${ort('kucuk')} mmHg` : '' })}</div>`);
+    yer.insertAdjacentHTML('afterend', `${lejant([{ tur: 'bant', renk: RENK.aralik, ad: 'Olağan aralık' }, { renk: RENK.aralik, ad: '130/85 altı' }, { renk: RENK.ust, ad: '130–139 / 85–89' }, { renk: RENK.saglik, ad: '140/90 ve üstü' }])}${gunler.length ? degerlerBag() : ''}`);
+    grafikCiz(sayfa, (w) => aralikKapsul({ gunler, sinir: [130, 85], ust2: [140, 90], sonYazi: `${l.at(-1).buyuk}/${l.at(-1).kucuk} mmHg`, genislik: w, yukseklik: 210, bitis: anahtar(), sonEtiket: 'Bugün', etiket: `Tansiyon, son 30 gün; son ölçüm ${l.at(-1).buyuk}/${l.at(-1).kucuk} mmHg` }));
     grafikBagla(sayfa);
   }
   silBagla(sayfa, 'tansiyon', () => { kapat(); setTimeout(tansiyonAc, 260); });
@@ -166,7 +172,10 @@ function nabizAc() {
   });
   const l = veri().nabiz || [];
   if (l.length >= 2) {
-    const b = nabizBandi(l), son = l.slice(-30);
+    const b = nabizBandi(l), son = l.slice(-30), sn = l.at(-1);
+    const nB = sn.deger > b.ust ? 'ust' : sn.deger < b.alt ? 'alt' : 'aralik';
+    sayfa.querySelector('[data-g]').insertAdjacentHTML('beforebegin', `<div class="g-kart g-sayfa-bas">${grafikBasi({ baslik: 'Dinlenik nabız', donem: `son ${son.length} ölçüm`, deger: String(sn.deger), birim: 'atım/dk', aciklama: tarihYaz(sn.t, true),
+      durum: { aralik: 'Olağan aralığında', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nB], durumRenk: nB, aralik: `${b.kisisel ? 'senin aralığın' : 'olağan'} ${b.alt}–${b.ust} atım/dk` })}</div>`);
     sayfa.querySelector('[data-g]').insertAdjacentHTML('afterend', `${lejant([{ tur: 'bant', renk: RENK.aralik, ad: b.kisisel ? `Senin olağan aralığın ${b.alt}–${b.ust}` : 'Olağan aralık 60–80' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.ust, ad: 'Üstünde' }, { renk: RENK.alt, ad: 'Altında' }])}${degerlerBag()}`);
     grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: son.map((x) => ({ t: x.t, y: x.deger })), bant: { alt: b.alt, ust: b.ust }, tur: 'egri', r: 3, birim: 'atım/dk', basamak: 0, genislik: w, yukseklik: 170, bitis: anahtar(), sonEtiket: 'Bugün', etiket: `Dinlenik nabız, son ${son.length} ölçüm; son ${l.at(-1).deger} atım/dk` }));
   }
@@ -235,6 +244,10 @@ function uykuAc() {
   if (l.length >= 1) {
     const bugun = anahtar(), m = new Map(l.map((x) => [x.t, x.saat]));
     const tl = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6));
+    const sonU = l.at(-1), yedi = tl.map((t) => m.get(t)).filter((v) => v != null), uOrt = yedi.length ? yedi.reduce((a, b) => a + b, 0) / yedi.length : null;
+    const uB = sonU.saat < 7 ? 'alt' : sonU.saat > 9 ? 'ust' : 'aralik';
+    sayfa.querySelector('[data-g]').insertAdjacentHTML('beforebegin', `<div class="g-kart g-sayfa-bas">${grafikBasi({ baslik: 'Uyku', donem: 'son 7 gece', deger: saatYaz(sonU.saat), birim: sonU.saat % 1 ? 'dk' : 'sa', aciklama: `${tarihYaz(sonU.t, true)}${sonU.yatis ? `, ${sonU.yatis}–${sonU.kalkis}` : ''}`,
+      durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: uOrt != null ? `7 gece ort. ${saatYaz(uOrt)}${uOrt % 1 ? ' dk' : ' sa'}` : '' })}</div>`);
     sayfa.querySelector('[data-g]').insertAdjacentHTML('afterend', `${lejant([{ tur: 'kutu', ad: 'Kutu boyu 9 saat' }, { tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: 'Hedef 7 saat' }])}${degerlerBag()}`);
     grafikCiz(sayfa, (w) => hedefKutulari({ degerler: tl.map((t) => m.get(t) ?? NaN), hedef: 7, kutu: 9, etiketler: tl.map((t, i) => (i === 6 ? 'Bugün' : gunKisa(t))), bugun: m.has(bugun) ? 6 : null, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170, tarihler: tl, etiket: `Son 7 gecenin uykusu; hedef 7 saat`, deger: (v) => `${saatYaz(v)}${v % 1 ? ' dk' : ' sa'}` }));
     grafikBagla(sayfa);

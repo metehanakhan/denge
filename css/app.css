@@ -2220,3 +2220,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 /* Gün teması: beyaz zeminde amber yazı #9A5B00 (5,4:1, AA; koordinatör kararı 3 Aralık 18:40). Dolgu ve nokta renkleri aynı. */
 :root[data-tema="acik"] .kk-dikkat { --kk-yazi: #9A5B00; }
 :root[data-tema="acik"] .kk-dikkat .kk-seviye, :root[data-tema="acik"] .kk-dikkat .kk-sen, :root[data-tema="acik"] .kk-durum.eski { color: #9A5B00; }
+
+/* Tansiyon (A önerisi): bağ çizgisi ve sayfa başı */
+.g-kapsul-bag { stroke-width: 2; stroke-linecap: round; opacity: .35; }
+.g-sayfa-bas { margin: var(--b-4) 0 var(--b-1); }
+.g-sayfa-bas .g-ana { margin-bottom: 0; }
