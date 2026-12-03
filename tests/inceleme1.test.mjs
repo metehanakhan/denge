@@ -69,3 +69,34 @@ test('İnceleme 1/2: tansiyon rozeti tek satır, 11 px; uzun adda kısa ad, tam 
   assert.match(kod, /class="rozet tek /);
   assert.match(kod, /rozetTam\(tansiyonSinif\(x\.buyuk, x\.kucuk\)\)/, 'tam ad Geçmiş satırının alt metninde');
 });
+
+const yEtiketleri = (svg) => [...svg.matchAll(/<text class="g-ekb?" x="([\d.]+)" y="[\d.]+">([^<]+)<\/text>/g)].map((m) => m[2]);
+
+test('İnceleme 1/3: eksen etiketi yuvarlanınca tekrar etmez (genel kural); çay ve ekmek ince çubuk, DSÖ 25 g kesikli', async () => {
+  const { tekilEtiketler, inceCubuklar, bolgeCizgi, sayiYaz } = await import('../js/charts.js');
+  assert.deepEqual(tekilEtiketler([0.5, 1, 1.5, 2], (v) => sayiYaz(v)), ['1', null, '2', null]);
+  // Ekmek: 1–2 dilim → tamsayı ızgara, tekrar yok
+  for (const d of [[0, 1, 0, 1, 0, 0, 1], [2, 1, 1, 0, 2, 1, 1], [0, 0, 0, 0, 0, 0, 3], [4, 6, 5, 7, 3, 2, 9]]) {
+    const svg = inceCubuklar({ degerler: d, tamSayi: true, etiketler: ['Pzt', 'Per', 'Bugün'], birim: 'dilim', genislik: 328, yukseklik: 96 });
+    const yl = yEtiketleri(svg).filter((t) => /^\d/.test(t));
+    assert.equal(new Set(yl).size, yl.length, `tekrar eden eksen etiketi: ${yl}`);
+    for (const t of yl) assert.match(t, /^\d+$/, 'ekmek ekseni tam sayı');
+  }
+  // Çubuk genişliği en çok 10 px (7 günde geniş blok yok)
+  const seker = inceCubuklar({ degerler: [4, 0, 0, 0, 0, 30, 4], ustSinir: 25, etiketler: ['Cum', 'Pzt', 'Bugün'], birim: 'g', genislik: 328, yukseklik: 96 });
+  for (const m of seker.matchAll(/d="M([\d.]+) [\d.]+V[^"]*H[\d.]+Q([\d.]+) /g)) assert.ok(+m[2] - +m[1] <= 10.01, `çubuk ${+m[2] - +m[1]} px`);
+  assert.match(seker, /class="g-hedef-cizgi"/, 'DSÖ sınırı kesikli');
+  assert.match(seker, />25 g<\/text>/, 'sınır yazısı');
+  assert.match(seker, /Sınırın üstünde/, '30 g günü sınırın üstünde');
+  const { RENK } = await import('../js/charts.js');
+  assert.equal(seker.split(`fill:${RENK.ust}`).length - 1, 1, 'yalnız sınırı aşan gün üst renkte');
+  // bolgeCizgi: dar aralıkta (0,05 adım) tekrar eden etiket yok
+  const nk = Array.from({ length: 10 }, (_, i) => ({ t: `2026-11-${String(10 + i).padStart(2, '0')}`, y: 114 + (i % 3) * 0.04 }));
+  const yl = yEtiketleri(bolgeCizgi({ noktalar: nk, renk: '#fff', genislik: 328 })).filter((t) => /^\d/.test(t));
+  assert.equal(new Set(yl).size, yl.length, `bolgeCizgi tekrar: ${yl}`);
+  // İlerleme çay kartı bu ayarlarla çağırıyor
+  const { readFileSync } = await import('node:fs');
+  const il = readFileSync(new URL('../js/views/ilerleme.js', import.meta.url), 'utf8');
+  assert.match(il, /x\.seker\), hedef: null, ustSinir: 25,/);
+  assert.match(il, /x\.ekmek\), hedef: null, tamSayi: true,/);
+});

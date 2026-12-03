@@ -44,6 +44,13 @@ export function guzelAralik(min, max, adet = 4) {
   return { bas, son, adim, cizgiler };
 }
 
+// Eksen etiketleri (İnceleme 1, madde 3, genel kural): yuvarlanınca bir öncekiyle aynı yazıya düşen etiket atlanır
+// ("2, 1, 1" olmaz); çizgi kalır, yalnız yazı yok. Atlananın yerine null döner.
+export function tekilEtiketler(degerler, yaz) {
+  let once = null;
+  return degerler.map((v) => { const t = yaz(v); if (t === once) return null; once = t; return t; });
+}
+
 // Monoton kübik eğri (Fritsch–Carlson): aşma yapmaz
 export function monotonYol(p) {
   const n = p.length;
@@ -149,7 +156,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   // Izgara (en çok 5), etiketler sağda
   // yCizgiler verilirse yalnız o değerlerde etiket (kalori: bant kenarları), ızgara yok
   if (yCizgiler) for (const v of yCizgiler) svg += `<text class="g-ek" x="${gx1 + 2}" y="${f1(y(v) + 4)}">${ESC(sayiYaz(v))}</text>`;
-  else for (const v of g.cizgiler.slice(0, 5)) svg += `<line class="g-izgara" x1="${gx0}" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${gx1 + 8}" y="${f1(y(v) + 4)}">${ESC(yaz(v))}</text>`;
+  else { const cz = g.cizgiler.slice(0, 5), et = tekilEtiketler(cz, yaz); cz.forEach((v, i) => { svg += `<line class="g-izgara" x1="${gx0}" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>${et[i] == null ? '' : `<text class="g-ek" x="${gx1 + 8}" y="${f1(y(v) + 4)}">${ESC(et[i])}</text>`}`; }); }
   // Bant ya da koridor
   if (bant && !renk && !kor?.length) {
     svg += `<rect class="g-hedef-bant" x="${gx0}" y="${f1(y(bant.ust))}" width="${gx1 - gx0 - 6}" height="${f1(Math.max(2, y(bant.alt) - y(bant.ust)))}" rx="6"/>`;
@@ -267,18 +274,28 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etike
 /**
  * İnce çubuklar (adım 30 gün ya da 24 saat): hedef kesikli; saatlikte "şimdi" çizgisi ve gelecek saatler soluk zemin;
  * ortalama7: 7 günlük kayan ortalama çizgisi (beyaz 2 px). etiketler: üç etiket [ilk, orta, son].
+ * Çubuk en çok 10 px (az günde geniş blok olmaz). ustSinir: üst sınır (ör. DSÖ 25 g şeker) kesikli çizgi + "25 g" yazısı;
+ * sınırı aşan çubuk üst bölge renginde. tamSayi: ızgara adımı en az 1 (dilim, bardak gibi sayılan birimler).
  */
-export function inceCubuklar({ degerler, hedef = null, etiketler = ['', '', ''], simdi = null, ortalama7 = false, birim = 'adım', renk = null, genislik = 328, yukseklik = 150, etiket = 'Grafik', bos = 'Bu dönemde veri yok.', noktaEtiket = (i) => String(i), deger: degerFn = null }) {
+export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi = false, etiketler = ['', '', ''], simdi = null, ortalama7 = false, birim = 'adım', renk = null, genislik = 328, yukseklik = 150, etiket = 'Grafik', bos = 'Bu dönemde veri yok.', noktaEtiket = (i) => String(i), deger: degerFn = null }) {
   const W = Math.max(220, Math.round(genislik)), H = yukseklik, etiketAlani = 34;
   if (!degerler.some((v) => Number.isFinite(v) && v > 0)) return azVeri(bos, { yukseklik: Math.min(yukseklik, 110) });
-  const n = degerler.length, x0 = 0, x1 = W - etiketAlani, slot = (x1 - x0) / n, bw = Math.max(1.5, Math.min(22, slot - 2));
+  const n = degerler.length, x0 = 0, x1 = W - etiketAlani, slot = (x1 - x0) / n, bw = Math.max(1.5, Math.min(10, slot - 2));
   const ust = 12, alt = H - 22;
-  const mx = Math.max(hedef || 0, ...degerler.map((v) => (Number.isFinite(v) ? v : 0)), 1);
-  const g = guzelAralik(0, mx * 1.08, 3);
+  const mx = Math.max(hedef || 0, ustSinir || 0, ...degerler.map((v) => (Number.isFinite(v) ? v : 0)), 1);
+  let g = guzelAralik(0, mx * 1.08, 3);
+  if (tamSayi && g.adim < 1) { const son = Math.ceil(mx * 1.08); g = { bas: 0, son, adim: 1, cizgiler: Array.from({ length: son + 1 }, (_, i) => i) }; }
+  if (g.cizgiler.length > 6) { const k = Math.ceil((g.cizgiler.length - 1) / 4); g = { ...g, adim: g.adim * k, cizgiler: g.cizgiler.filter((_, i) => i % k === 0) }; g.son = Math.max(g.son, g.cizgiler.at(-1)); }
   const y = (v) => alt - (Math.max(0, v) / (g.son || 1)) * (alt - ust);
   const dfn = degerFn || ((v) => `${sayiYaz(v)} ${birim}`);
   let s = svgAc(W, H, etiket, 'g-ince');
-  for (const v of g.cizgiler.slice(0, 5)) if (v > 0) s += `<line class="g-izgara" x1="${x0}" x2="${x1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${x1 + 6}" y="${f1(y(v) + 4)}">${v >= 10000 ? `${sayiYaz(v / 1000, v % 1000 ? 1 : 0)} bin` : sayiYaz(v)}</text>`;
+  const izgara = g.cizgiler.slice(0, 5).filter((v) => v > 0);
+  const izEt = tekilEtiketler(izgara, (v) => (v >= 10000 ? `${sayiYaz(v / 1000, v % 1000 ? 1 : 0)} bin` : sayiYaz(v, !tamSayi && g.adim < 1 ? 1 : 0)));
+  izgara.forEach((v, i) => {
+    // Üst sınır yazısıyla çakışan ızgara yazısı atlanır
+    const yaziVar = izEt[i] != null && !(ustSinir != null && Math.abs(y(v) - y(ustSinir)) < 12);
+    s += `<line class="g-izgara" x1="${x0}" x2="${x1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>${yaziVar ? `<text class="g-ek" x="${x1 + 6}" y="${f1(y(v) + 4)}">${izEt[i]}</text>` : ''}`;
+  });
   if (simdi != null && simdi < n - 1) s += `<rect class="g-gelecek" x="${f1(x0 + slot * (simdi + 1))}" y="${ust}" width="${f1(slot * (n - simdi - 1))}" height="${alt - ust}" rx="6"/>`;
   s += '<g class="g-veri">';
   const r = Math.min(4, bw / 2);
@@ -286,7 +303,8 @@ export function inceCubuklar({ degerler, hedef = null, etiketler = ['', '', ''],
     if (!Number.isFinite(v) || v <= 0) return;
     const bx = x0 + slot * i + (slot - bw) / 2, yt = y(v), h = alt - yt;
     const rr = Math.min(r, h);
-    s += `<path class="g-cubuk${hedef == null || v >= hedef ? ' tam' : ''}" style="--i:${i}${renk ? `;fill:${renk}` : ''}" d="M${f1(bx)} ${f1(alt)}V${f1(yt + rr)}Q${f1(bx)} ${f1(yt)} ${f1(bx + rr)} ${f1(yt)}H${f1(bx + bw - rr)}Q${f1(bx + bw)} ${f1(yt)} ${f1(bx + bw)} ${f1(yt + rr)}V${f1(alt)}Z"/>`;
+    const asti = ustSinir != null && v > ustSinir;
+    s += `<path class="g-cubuk${hedef == null || v >= hedef ? ' tam' : ''}" style="--i:${i}${asti ? `;fill:${RENK.ust}` : renk ? `;fill:${renk}` : ''}" d="M${f1(bx)} ${f1(alt)}V${f1(yt + rr)}Q${f1(bx)} ${f1(yt)} ${f1(bx + rr)} ${f1(yt)}H${f1(bx + bw - rr)}Q${f1(bx + bw)} ${f1(yt)} ${f1(bx + bw)} ${f1(yt + rr)}V${f1(alt)}Z"/>`;
   });
   if (ortalama7) {
     const ort = degerler.map((_, i) => { const l = degerler.slice(Math.max(0, i - 6), i + 1).filter(Number.isFinite); return i >= 6 && l.length ? l.reduce((a, b) => a + b, 0) / l.length : null; });
@@ -295,9 +313,10 @@ export function inceCubuklar({ degerler, hedef = null, etiketler = ['', '', ''],
   }
   s += '</g>';
   if (hedef != null) s += `<line class="g-hedef-cizgi" x1="${x0}" x2="${x1}" y1="${f1(y(hedef))}" y2="${f1(y(hedef))}"/>`;
+  if (ustSinir != null) s += `<line class="g-hedef-cizgi" x1="${x0}" x2="${x1}" y1="${f1(y(ustSinir))}" y2="${f1(y(ustSinir))}"/><text class="g-ekb" x="${x1 + 6}" y="${f1(y(ustSinir) + 4)}">${ESC(`${sayiYaz(ustSinir)} ${birim}`)}</text>`;
   if (simdi != null) { const sx = x0 + slot * (simdi + 1); s += `<line class="g-simdi" x1="${f1(sx)}" x2="${f1(sx)}" y1="${ust - 4}" y2="${alt}"/>`; }
   s += xEtiketleri(etiketler, x0, x1, H - 6);
-  s += isabetler(degerler.map((v, i) => ({ x: x0 + slot * i + slot / 2, y: Number.isFinite(v) ? y(v) : alt, etiket: noktaEtiket(i), deger: Number.isFinite(v) ? dfn(v) : 'veri yok', durumAd: hedef != null && Number.isFinite(v) ? (v >= hedef ? 'Hedefte' : 'Hedefin altında') : '' })), ust, alt, x0, x1);
+  s += isabetler(degerler.map((v, i) => ({ x: x0 + slot * i + slot / 2, y: Number.isFinite(v) ? y(v) : alt, etiket: noktaEtiket(i), deger: Number.isFinite(v) ? dfn(v) : 'veri yok', durumAd: ustSinir != null && Number.isFinite(v) ? (v > ustSinir ? 'Sınırın üstünde' : 'Sınırın altında') : hedef != null && Number.isFinite(v) ? (v >= hedef ? 'Hedefte' : 'Hedefin altında') : '' })), ust, alt, x0, x1);
   return s + '</svg>';
 }
 
