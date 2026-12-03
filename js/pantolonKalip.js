@@ -5,7 +5,7 @@
 // §4: 7 kalıp. paca: yarım paça genişliği (düz, cm). Profil 4 sütun: Bel, Uyluk, Diz, Paça.
 export const PANTOLON_KALIPLARI = [
   { id: 'skinny', no: 1, ad: 'Skinny', profil: { bel: 'Dar', uyluk: 'Çok dar', diz: 'Çok dar', paca: 'Çok dar' },
-    paca: [14, 15], kime: 'İnce bacak; en az %2 elastanlı kumaş', dikkat: 'Kalın uylukta yatay kırışıklık yapar' },
+    paca: [14, 15], kime: 'İnce bacak; en az %2 elastanlı kumaş', dikkat: 'Uyluk kalçaya göre genişse yatay kırışıklık yapar' },
   { id: 'slim', no: 2, ad: 'Slim', profil: { bel: 'Orta', uyluk: 'Dar', diz: 'Dar', paca: 'Dar' },
     paca: [16, 17], kime: 'İnce ve orta yapı', dikkat: 'Uyluk genişse oturunca cep ağzı açılır' },
   { id: 'slim-tapered', no: 3, ad: 'Slim Tapered', profil: { bel: 'Orta', uyluk: 'Orta', diz: 'Dar', paca: 'Dar' },
@@ -13,7 +13,7 @@ export const PANTOLON_KALIPLARI = [
   { id: 'regular', no: 4, ad: 'Regular / Straight', profil: { bel: 'Normal', uyluk: 'Rahat', diz: 'Düz', paca: 'Düz' },
     paca: [18, 20], kime: 'Her yapı; bacağı düz ve uzun gösterir', dikkat: null },
   { id: 'athletic', no: 5, ad: 'Athletic / Relaxed Tapered', profil: { bel: 'Orta ya da yüksek', uyluk: 'Geniş', diz: 'Orta', paca: 'Orta' },
-    paca: [17, 18], kime: 'Kalın uyluk, spor yapan, kilo veren', dikkat: null },
+    paca: [17, 18], kime: 'Uyluğu kalçasına göre geniş olanlar, spor yapan, kilo veren', dikkat: null },
   { id: 'relaxed', no: 6, ad: 'Relaxed / Loose', profil: { bel: 'Rahat', uyluk: 'Geniş', diz: 'Geniş', paca: 'Geniş' },
     paca: [20, 22], kime: 'Konfor isteyen; yaz kumaşları', dikkat: 'Kısa boyda paçayı kısalt' },
   { id: 'baggy', no: 7, ad: 'Baggy / Wide Leg', profil: { bel: 'Rahat', uyluk: 'Çok geniş', diz: 'Çok geniş', paca: 'Çok geniş' },
@@ -26,21 +26,28 @@ export const UYLUK_ORAN = 0.6;      // uyluk ≥ kalça × 0,60
 export const BEL_FARK = 8;          // karın ≥ pantolon beli + 8 cm
 const DAR = ['skinny', 'slim'];     // uyluk kuralında "şuna dikkat" vurgulu
 
-// §5: kumaş türleri. oneri: rozet alabilecek kalıplar (null: vücut kuralı aynen). yasak: rozet almaz.
-// esnemez: "esnek kumaşla olur" seçeneği bu türde yok.
+// §5: kumaş türleri. one: türün öne çıkardığı kalıplar (yalnız ölçü yokken rozet alır). yasak: hiç rozet almaz.
+// yalniz: türün izin verdiği tek kalıplar (keten). Koordinatör kararı 3 Aralık 20:05 (KOORDINATOR_NOTLARI).
 export const KUMAS_TURLERI = [
-  { id: 'jean', ad: 'Jean', not: 'Giydikçe yaklaşık yarım beden açılır; ilk denemede bel tam otursun.', oneri: null, yasak: [] },
-  { id: 'chino', ad: 'Chino', not: 'Tişört ve gömlekle gider; paça ayakkabı üstünde tek kırılma yapsın.', oneri: ['slim', 'regular'], yasak: [] },
-  { id: 'kumas', ad: 'Kumaş', not: 'Ütü çizgisi bozulmasın diye dar alınmaz.', oneri: ['regular', 'slim'], yasak: ['skinny'] },
-  { id: 'kargo', ad: 'Kargo', not: 'Yan cepler bacağı kalın gösterir.', oneri: ['regular', 'athletic'], yasak: ['skinny', 'slim'] },
-  { id: 'jogger', ad: 'Jogger', not: 'Lastikli paça bacak boyunu net gösterir; üst bacak rahat olsun.', oneri: ['slim-tapered', 'athletic'], yasak: [] },
-  { id: 'keten', ad: 'Keten', not: 'Esnemez, çabuk kırışır; dar alınmaz, oturunca dikiş açabilir.', oneri: ['regular', 'relaxed'], yasak: [], esnemez: true },
+  { id: 'jean', ad: 'Jean', not: 'Giydikçe yaklaşık yarım beden açılır; ilk denemede bel tam otursun.', one: [], yasak: [] },
+  { id: 'chino', ad: 'Chino', not: 'Tişört ve gömlekle gider; paça ayakkabı üstünde tek kırılma yapsın.', one: ['slim', 'regular'], yasak: [] },
+  { id: 'kumas', ad: 'Kumaş', not: 'Ütü çizgisi bozulmasın diye dar alınmaz.', one: ['regular', 'slim'], yasak: ['skinny'] },
+  { id: 'kargo', ad: 'Kargo', not: 'Yan cepler bacağı kalın gösterir.', one: ['regular', 'athletic'], yasak: ['skinny', 'slim'] },
+  { id: 'jogger', ad: 'Jogger', not: 'Lastikli paça bacak boyunu net gösterir; üst bacak rahat olsun.', one: ['slim-tapered', 'athletic'], yasak: [] },
+  { id: 'keten', ad: 'Keten', not: 'Esnemez, çabuk kırışır; dar alınmaz, oturunca dikiş açabilir.', one: ['regular', 'relaxed'], yasak: [], yalniz: ['regular', 'relaxed'] },
 ];
+// Türün izin verdiği kalıplar (rozet alabilir)
+export function turIzni(tur) {
+  if (tur.yalniz) return [...tur.yalniz];
+  return PANTOLON_KALIPLARI.map((k) => k.id).filter((id) => !tur.yasak.includes(id));
+}
 export const kumasBul = (id) => KUMAS_TURLERI.find((t) => t.id === id);
 
 export const METIN = {
   uygun: 'Sana uygun',
   esnekle: 'Esnek kumaşla olur',
+  enUygun: 'Bu kumaşta en uygunu',
+  iyiDurur: 'Bu kumaşta iyi durur',
   belSatiri: 'Orta ya da yüksek bel seç',
   olcuYok: 'Uyluk ve kalçanı ölç, sana uygun kalıbı gösterelim',
   uylukNot: 'Slim ve skinny uylukta sıkar, cep ağzı açılır.',
@@ -71,49 +78,50 @@ export function boyNotu(o = {}) {
 }
 
 // §4 + §5: her kalıp için rozet. Döner:
-// { olcuYok, uyluk, bel, eylem, kartlar: [{ id, rozet: 'uygun' | 'esnekle' | null, vurgu, ekSatir }], sira, notlar }
-// Birleştirme kuralı (koordinatöre açık karar):
-//   1. Uyluk ya da kalça yoksa rozet yok, "ölç" düğmesi (eylem).
-//   2. Tür önerisi yoksa (jean): uyluk kuralında Athletic ve Regular "uygun", Slim Tapered "esnekle";
-//      tetiklenmezse Slim, Slim Tapered, Regular "uygun".
-//   3. Tür önerisi varsa rozet yalnız o kalıplara; uyluk kuralında dar kalıplar (Skinny, Slim) düşer,
-//      Slim Tapered "esnekle" olur (esnemez türde düşer). Türün yasakladığı kalıp rozet almaz.
-//   4. Bel kuralında rozetli her karta "Orta ya da yüksek bel seç"; sırada Regular ve Athletic öne gelir.
+// { olcuYok, uyluk, bel, eylem, kartlar: [{ id, rozet, vurgu, ekSatir }], sira, notlar }
+// rozet: 'uygun' | 'esnekle' | 'enUygun' | 'iyiDurur' | null (metinleri METIN'de)
+// Birleşim kuralı (koordinatör kararı, 3 Aralık 20:05):
+//   1. Vücut kuralı: uyluk kuralında Athletic ve Regular "uygun", Slim Tapered "esnekle"; tetiklenmezse Slim,
+//      Slim Tapered, Regular "uygun".
+//   2. Rozetli kalıplar = vücut kuralının önerdikleri ∩ türün izin verdikleri.
+//   3. Kesişim boşsa türün izin verdikleri içinde vücut kuralına en yakın tek kalıp "Bu kumaşta en uygunu"
+//      (yakınlık: kalıp sırasında uzaklık; eşitlikte daha rahat olan).
+//   4. Türün öne çıkardığı ama vücut kuralının önermediği kalıp rozet almaz (kartta tür notu görünür).
+//   5. Ölçü yoksa (uyluk ya da kalça yok) yalnız tür etkisi: öne çıkanlar "Bu kumaşta iyi durur"; "ölç" düğmesi.
+//   6. Bel yüksekliği kuralı ölçü yokken de çalışır: rozetli kartlara ek satır, not, sırada Regular ve Athletic önde.
 export function kalipRozetleri(o = {}, turId = 'jean') {
-  const tur = kumasBul(turId) || kumasBul('jean');
+  const tur = (turId && typeof turId === 'object' ? turId : kumasBul(turId)) || kumasBul('jean');
+  const izin = turIzni(tur);
   const uy = uylukKurali(o);
   const bel = belYuksekligiKurali(o);
-  const bos = (ek = {}) => PANTOLON_KALIPLARI.map((k) => ({ id: k.id, rozet: null, vurgu: false, ekSatir: null, ...ek }));
-  const notlar = [tur.not];
-  const bn = boyNotu(o);
-  if (uy == null) {
-    if (bn) notlar.push(bn);
-    return { olcuYok: true, uyluk: null, bel, eylem: METIN.olcuYok, kartlar: bos(), sira: PANTOLON_KALIPLARI.map((k) => k.id), notlar };
-  }
   const rozet = {};
-  if (!tur.oneri) {
-    if (uy) Object.assign(rozet, { athletic: 'uygun', regular: 'uygun', 'slim-tapered': 'esnekle' });
-    else Object.assign(rozet, { slim: 'uygun', 'slim-tapered': 'uygun', regular: 'uygun' });
+  if (uy == null) {
+    for (const id of tur.one) if (izin.includes(id)) rozet[id] = 'iyiDurur';
   } else {
-    for (const id of tur.oneri) {
-      if (uy && DAR.includes(id)) continue;
-      if (uy && id === 'slim-tapered') { if (!tur.esnemez) rozet[id] = 'esnekle'; continue; }
-      rozet[id] = 'uygun';
+    const vucut = uy ? { 'slim-tapered': 'esnekle', regular: 'uygun', athletic: 'uygun' }
+      : { slim: 'uygun', 'slim-tapered': 'uygun', regular: 'uygun' };
+    for (const [id, r] of Object.entries(vucut)) if (izin.includes(id)) rozet[id] = r;
+    if (!Object.keys(rozet).length && izin.length) {
+      const no = (id) => kalipBul(id).no;
+      const uz = (id) => Math.min(...Object.keys(vucut).map((v) => Math.abs(no(v) - no(id))));
+      const en = izin.reduce((a, b) => (uz(b) < uz(a) || (uz(b) === uz(a) && no(b) > no(a)) ? b : a));
+      rozet[en] = 'enUygun';
     }
   }
-  for (const id of tur.yasak) delete rozet[id];
   const kartlar = PANTOLON_KALIPLARI.map((k) => ({
     id: k.id,
     rozet: rozet[k.id] || null,
     vurgu: !!uy && DAR.includes(k.id),
     ekSatir: bel && rozet[k.id] ? METIN.belSatiri : null,
   }));
+  const notlar = [tur.not];
   if (uy) notlar.push(METIN.uylukNot);
   if (bel) notlar.push(METIN.belNot);
+  const bn = boyNotu(o);
   if (bn) notlar.push(bn);
   const one = bel ? ['regular', 'athletic'] : [];
   const sira = [...one, ...PANTOLON_KALIPLARI.map((k) => k.id).filter((id) => !one.includes(id))];
-  return { olcuYok: false, uyluk: uy, bel, eylem: null, kartlar, sira, notlar };
+  return { olcuYok: uy == null, uyluk: uy, bel, eylem: uy == null ? METIN.olcuYok : null, kartlar, sira, notlar };
 }
 
 // F4 bağlantısı: ürünün yarım paça genişliğinden kalıp tahmini (~15 dar, ~18 dengeli, ~21 geniş).
