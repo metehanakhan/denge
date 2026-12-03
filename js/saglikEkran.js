@@ -2,22 +2,36 @@
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami, tarihAlani, gunKisa } from './ui.js';
-import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi } from './charts.js';
+import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, durumYaziRengi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
 import { kocKarti } from './kocKarti.js';
 
-const rozet = (s) => (s ? `<span class="rozet ${s.renk === 'iyi' ? '' : s.renk}">${esc(s.ad)}</span>` : '');
+// Rozet tek satır, 11 px (İnceleme 1, madde 2): ROZET_SIGAR karakterden uzun adda kısa ad ("3. evre"), tam ad title'da
+// ve satırın alt metninde (rozetTam) görünür
+export const ROZET_SIGAR = 14;
+export const rozetMetni = (s) => (s.kisa && s.ad.length > ROZET_SIGAR ? s.kisa : s.ad);
+const rozet = (s) => (s ? `<span class="rozet tek ${s.renk === 'iyi' ? '' : s.renk}"${rozetMetni(s) !== s.ad ? ` title="${esc(s.ad)}" aria-label="${esc(s.ad)}"` : ''}>${esc(rozetMetni(s))}</span>` : '');
+const rozetTam = (s) => (s && rozetMetni(s) !== s.ad ? `, ${esc(s.ad)}` : '');
 const grafikCiz = (sayfa, fn, sec = '[data-g]') => grafikYerlestir(sayfa.querySelector(sec), fn);
 
 // ---------- Bölge grafik dili: bantlar (GRAFIK.md §7) ----------
-// Dinlenik nabız: kişinin son 30 günlük 25.–75. yüzdelik aralığı (en az 10 gün; yoksa 60–80)
+// Dinlenik nabız: kişinin son 30 kaydının 25.–75. yüzdelik aralığı. İnceleme 1, madde 5: en az 14 farklı gün veri
+// (yoksa 60–80) ve bant en az ±3 atım/dk (genişlik ≥ 6; dar çıkarsa aralığın ortasından 6'ya açılır). "62–64" gibi dar
+// bantta noktaların çoğu dışarıda kalıp renk sürekli değişiyordu.
+export const NABIZ_BANT = { enAzGun: 14, enAzGenislik: 6 };
 export function nabizBandi(l = veri().nabiz || []) {
-  const son = l.slice(-30).map((x) => x.deger).sort((a, b) => a - b);
-  if (son.length < 10) return { alt: 60, ust: 80, kisisel: false };
+  const kayit = l.slice(-30);
+  if (new Set(kayit.map((x) => x.t)).size < NABIZ_BANT.enAzGun) return { alt: 60, ust: 80, kisisel: false };
+  const son = kayit.map((x) => x.deger).sort((a, b) => a - b);
   const q = (o) => son[Math.min(son.length - 1, Math.max(0, Math.round(o * (son.length - 1))))];
-  return { alt: q(0.25), ust: Math.max(q(0.75), q(0.25) + 2), kisisel: true };
+  let alt = q(0.25), ust = q(0.75);
+  if (ust - alt < NABIZ_BANT.enAzGenislik) {
+    alt = Math.floor((alt + ust) / 2 - NABIZ_BANT.enAzGenislik / 2);
+    ust = alt + NABIZ_BANT.enAzGenislik;
+  }
+  return { alt, ust, kisisel: true };
 }
 const tansiyonBolge = (b, k) => (b >= 140 || k >= 90 ? 'saglik' : b >= 130 || k >= 85 ? 'ust' : 'aralik');
 const IYI_SVG = (r) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="${r}" opacity=".2"/><path d="M3 6.5l2.2 2.2L9.5 4" stroke="${r}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -27,7 +41,7 @@ function durumKarti({ e, ad, deger, birim, durum, b, mini }) {
   const r = RENK[b] || RENK.aralik;
   return `<button class="g-kucuk" data-saglik-ac="${e}"><div class="g-k-ad">${ad}</div>
     <div class="g-k-deger">${deger != null ? `${deger}<small>${birim}</small>` : '<span class="sk-bos">Gir</span>'}</div>
-    ${durum ? `<div class="g-k-durum" style="color:${r}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>` : ''}${mini || ''}</button>`;
+    ${durum ? `<div class="g-k-durum" style="color:${durumYaziRengi(b)}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>` : ''}${mini || ''}</button>`;
 }
 const saatYaz = (h) => { const sa = Math.floor(h), dk = Math.round((h - sa) * 60); return dk ? `${sa} sa ${dk}` : `${sa}`; };
 
@@ -130,7 +144,7 @@ function tansiyonAc() {
       </div>
       <button class="dugme tam" data-kaydet>Kaydet</button>
       <div class="grafik-kutu" data-g></div>
-      ${gecmisListesi('tansiyon', (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`)}`,
+      ${gecmisListesi('tansiyon', (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}${rozetTam(tansiyonSinif(x.buyuk, x.kucuk))}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`)}`,
   });
   const l = veri().tansiyon || [];
   if (l.length) {

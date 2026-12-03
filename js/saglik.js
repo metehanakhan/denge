@@ -7,10 +7,11 @@ import { vucutYagi, trend } from './calc.js';
 export const veri = (s = store.get()) => s.saglikVeri || {};
 
 // ---------- Tansiyon ----------
+// kisa: rozete sığmayan uzun adın kısası (İnceleme 1, madde 2); tam ad satır metninde ve title'da kalır
 export function tansiyonSinif(buyuk, kucuk) {
-  if (buyuk >= 180 || kucuk >= 110) return { ad: 'Çok yüksek (3. evre)', renk: 'guvenlik', seviye: 5 };
-  if (buyuk >= 160 || kucuk >= 100) return { ad: 'Yüksek (2. evre)', renk: 'guvenlik', seviye: 4 };
-  if (buyuk >= 140 || kucuk >= 90) return { ad: 'Yüksek (1. evre)', renk: 'guvenlik', seviye: 3 };
+  if (buyuk >= 180 || kucuk >= 110) return { ad: 'Çok yüksek (3. evre)', kisa: '3. evre', renk: 'guvenlik', seviye: 5 };
+  if (buyuk >= 160 || kucuk >= 100) return { ad: 'Yüksek (2. evre)', kisa: '2. evre', renk: 'guvenlik', seviye: 4 };
+  if (buyuk >= 140 || kucuk >= 90) return { ad: 'Yüksek (1. evre)', kisa: '1. evre', renk: 'guvenlik', seviye: 3 };
   if (buyuk >= 130 || kucuk >= 85) return { ad: 'Yüksek normal', renk: 'uyari', seviye: 2 };
   if (buyuk >= 120 || kucuk >= 80) return { ad: 'Normal', renk: 'iyi', seviye: 1 };
   return { ad: 'Optimal', renk: 'iyi', seviye: 0 };
