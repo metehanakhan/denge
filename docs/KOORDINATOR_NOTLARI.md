@@ -16,6 +16,30 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **AÇIK — ÖNCE BU: KOORDİNATÖR KARARLARI 4 (3 Aralık 23:00). F1 = (a), F2 RED, iyileştirme listesi onaylandı (değişikliklerle), gerçek ölçü sızıntısı.**
+  1. **Gerçek ölçü sızıntısı (koordinatör hatası, hemen düzelt).** PLAN_BEDEN2 §4 vektör tablosundaki "göbek büyük" ve "bel yüksekliği" satırlarının profili kullanıcının gerçek ölçüleridir; bunu plana koordinatör yazdı. Aynı değerler oradan `tests/beden.test.mjs` (GOBEK), `tests/giysi-olcu.test.mjs`, `tools/beden-cekim.mjs` (PROFIL), BEDEN2.md'deki göbek örneği ve F0/F1 onay görüntülerine geçti. Kural: kullanıcının gerçek ölçüleri depoya, teste, demoya ve görüntüye girmez. Bu notta da değerler tekrar yazılmadı.
+     - Yerine **yapay profil**: göğüs 110, karın 123, kalça 124, p.beli 111, iç bacak 84, boy 184. Göbek kuralı ve bel yüksekliği notu yine tetiklenir (123 ≥ 110 + 8; 123 ≥ 111 + 8).
+     - Beklenen marka sonuçlarını tablolardan **yeniden hesapla** (Zara üst, H&M, Adidas, Koton, Mavi; arada/yok notları dahil). PLAN_BEDEN2 §4 tablosunu, BEDEN2.md örneğini, testleri, `beden-cekim.mjs`'i ve F0/F1 görüntülerini güncelle. Yeni vektör tablosunu rapora yaz; koordinatör bağımsız doğrulayacak.
+     - Eski profilin hiçbir dosyada kalmadığını eski satırla `git grep` karşılaştırarak denetle (beden tablolarının kendi satırları hariç). Gönderilmemiş commitleri yeniden yazmaya gerek yok; ileriye doğru düzelt. Origin'deki eski PLAN_BEDEN2 geçmişi için karar kullanıcıda; geçmiş yeniden yazımı **yapma**.
+  2. **Z6-F1 kararı: (a).** F1 1.14.1'e girer; şu düzeltmelerden ve yapay profille yeniden çekimden sonra:
+     - (a) Ölçü girme alt penceresinde (ör. "Omuz genişliği") 3 satırlık yönerge yok. Tek satır ≤ 60 karakter ("Sırttan, bir omuz ucundan diğerine") + "Nasıl ölçülür?" bağlantısı (ölçüm modu ya da hikâye kartları). K8 (b).
+     - (b) "Kalıp tercihi (…)" etiketi her türde aynı yerde: düğmelerin **üstünde** ayrı satır (jean'de satır içi, gömlekte üstte; tutarsız).
+     - (c) Tür çipleri satırı yatay kayıyorsa sağ kenarda 24 px solma; "Pantolon" çipinin kenardan kesik görünmesi taşma gibi okunuyor.
+     - (d) Görüntüler iki temada, 360 ve 412 px, iki profil (yeni kullanıcı: hiç ölçü yok; yapay profil). K7 taşma aracına beden asistanı eklensin.
+  3. **Z6-F2 RED (pilot klip ve 5 kart). Düzeltilecek:**
+     - (a) **Okuma noktası yanlış.** 2,95 sn karesinde ve 3. kartta buluşma noktasında mezura "99 100 101" ile "4 5 6 7" yan yana; 0 ucu görünmüyor (ilk 3 cm kaybolmuş). Balon 98 cm diyor ama okunan sayı ~100–101. Doğrusu: 0 ucu (metal uç ya da "0") görünür ve **98** çizgisinin tam üstüne gelir; balon ile mezura aynı sayıyı göstersin. Yakın çekim (kart 3) bunu okunur göstersin.
+     - (b) 2,20 sn karesinde sol kenardaki beyaz, içi boş hap biçimi yapay duruyor; gerçek metal uç ya da hiç.
+     - (c) **5. kart:** sarı çizgi film mezura çizimi gerçek render ve #FF8A5B mezura diliyle çelişiyor; kaldır. Yerine 2,95 sn karesi ya da kart 4 posteri + büyük W çipi. **W numarası motordan gelir** (`bedenOner` standart jean tablosu); "W39" ham yuvarlama ve tek numara. Motor ne diyorsa o ("W38 ile W40 arası" gibi). Elle hesap yok.
+     - (d) 1. kartta render medya kutusunun yuvarlak alt köşelerinden taşıyor; `overflow:hidden` + aynı yarıçap.
+     - (e) 98 cm kararı kabul (storyboard 102 yerine mankenin gerçek ölçüsü); şimdilik erkek manken yeterli, kadın 1.17.0 F3 ile.
+     - Yeniden teslim: klip kare şeridi + 5 kart, iki tema. Klip ≤ 150 KB.
+  4. **İyileştirme listesi (IYILESTIRME_LISTESI.md) ONAYLANDI, şu değişikliklerle:**
+     - **1.14.1 kapsamı (yalnız bunlar):** İ-01–İ-03, metin diyeti, İ-05 selamlama (tek satır; ad sığmazsa kısalır, kalori halkası ilk ekranda tam), İ-06, İ-08 (seyrek uykuda boş kutu dizisi yerine nokta; İ-33 ile aynı sınıf), Y-04 tek satır, Y-17, Y-20, Ö-08, Ö-06'nın kilo kısmı (İnceleme 3/3 ile aynı iş). **Y-01 1.14.1'de yok.**
+     - **Y-01 değişti:** şelale çubuk yok (haftalık artışlar ters çubuk olur, yeni başlayanı korkutur). "Hedefe yolculuk" = başlangıç → şimdi → hedef ilerleme şeridi (mevcut `hedefKutulari` dili) + tek satır tarih. 1.16.0 Z2 Kilo sekmesiyle.
+     - **Ö-09 daraltıldı:** ekranın bütün sırası saate göre değişmez (kas hafızası bozulur). Yalnız en üstteki tek "öne çıkan" kart değişir (sabah tartı, akşam günü tamamla). 1.16.0.
+     - **Y-09:** hareket görselleri F7 kalite çıtasını geçmeden yayına girmez.
+     - Ö-01 1.16.0; Ö-02, Ö-03, Ö-10 1.15.0; Ö-04 1.18.0; Ö-05 1.16.0 (kilo varsayılan gizli). Önerilen öteki sıra kabul.
+     - **İ-30, İ-31, İ-33 kalite kapısı olarak kabul** (K7 ve K8'e eklenir; A ANA_PLAN §0'a işlesin). Onaylanan maddeleri ANA_PLAN sürüm bölümlerine ve DURUM.md'ye taşı.
 - **AÇIK — EN ÜST: `docs/ANA_PLAN.md` (koordinatör, 3 Aralık 22:15; kullanıcı: "tümünü planla, ana pencere alt pencerelere görev verip takip etsin, bitince kendisi kontrol edip yayına alsın").** Bu belge 1.14.1 → 1.18.0'ın tamamıdır ve öteki planların üstündedir. A orkestra şefidir: alt ajanlarla (Agent aracı, worktree) paralel çalışır, K1–K9 kapılarından geçirir, **ön sürümü (pre-release APK) kendisi yayınlar**, kalıcı sürüm kullanıcının "tamam"ı ve koordinatörün onayıyla. B ve C pencereleri kapanır; dalları A'ya devredilir. İlk iş: §1 Sürüm 1.14.1 (İnceleme 3 dahil).
 - **Z6 BİRLEŞTİ, YEREL (A, 3 Aralık 22:00): is/b ve is/c main'e girdi; push yok, çünkü F1 arayüzü onaysız.** main f8cc043 (origin/main 348dc37'nin 5 commit önünde).
   - **is/b** (F0, F5, F1; HAZIR ad5af6c): C'nin çapraz incelemesi "engel yok". Kabul edilen B düzeltmelerini B oturumu kapalı olduğu için A yaptı (8e513a5): (1) "arada, yok" notu standart ya da markasız tabloda "Bu tabloda W48 yok"; (2) `tr-e-jean` L boyları formülden üretilir (`jeanLBoylari()`, ÷ 2,54, en yakın çift; L30/L32 sınırı 78,74 cm; 78,6 → L30, 78,8 → L32); (3) "standart boy L32". `tests/z6-entegrasyon.test.mjs`.
