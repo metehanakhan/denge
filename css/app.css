@@ -1931,3 +1931,56 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 
 /* R4 düzeltme (koordinatör, 3 Aralık): Bugün başlığı saydam; yapışkan kalınca kaydırılan kartların üstüne biniyordu. Sayfayla birlikte kayar. */
 .ust-bar.bugun-bas { position: relative; }
+
+/* =====================================================================================================
+   R7 — İlerleme: büyük trend grafiği, tek satır özet, yolculuk, hareket
+   ===================================================================================================== */
+.ilerleme-kilo { position: relative; overflow: hidden; }
+.ilerleme-kilo .isilti { z-index: 0; opacity: .5; }
+.ilerleme-kilo > * { position: relative; z-index: 1; }
+.ik-bas { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ik-etiket { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; color: var(--metin-2); font-weight: 500; }
+.ik-sayi { display: block; font-size: 3.25rem; font-weight: var(--sayi-agirlik); letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.ik-sayi .birim { font-size: 1.125rem; margin-left: 6px; }
+.ik-hiz { display: inline-block; margin-top: 4px; font-size: .875rem; color: var(--metin-2); font-weight: 600; }
+.ik-hiz.iyi { color: var(--nane); }
+.ik-donem { margin: 14px 0 6px; }
+.ik-grafik { margin: 0 -6px; }
+/* Gece: ışıltılı trend çizgisi, alan yok; Gün: dolgu alan */
+.ilerleme-kilo .g-trend { stroke: var(--mezura); stroke-width: 3; }
+:root:not([data-tema="acik"]) .ilerleme-kilo .g-trend { filter: drop-shadow(0 0 6px rgb(255 200 87 / .7)); }
+:root:not([data-tema="acik"]) .ilerleme-kilo .g-alan { fill: rgb(255 200 87 / .06); }
+:root[data-tema="acik"] .ilerleme-kilo .g-alan { fill: rgb(242 169 0 / .24); }
+:root[data-tema="acik"] .ilerleme-kilo .g-trend { stroke: var(--mezura-kenar); }
+.ilerleme-kilo .g-nokta { fill: rgb(var(--k-metin) / .35); stroke: none; }
+.ik-satir { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(var(--k-metin) / .08); font-size: .8125rem; color: var(--metin-2); }
+.ik-satir span { display: grid; gap: 2px; }
+.ik-satir span:nth-child(2) { text-align: center; }
+.ik-satir span:last-child { text-align: right; }
+.ik-satir b { font-size: 1.125rem; font-weight: 600; color: var(--metin); font-variant-numeric: tabular-nums; }
+.ik-satir b small { font-size: .75rem; margin-left: 3px; color: var(--metin-2); font-weight: 500; }
+.ik-satir b.iyi { color: var(--nane); }
+.ik-not { margin-top: 8px; }
+
+/* Hedefe yolculuk */
+.yol-ust { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.yol-yuzde { font-size: 2.5rem; font-weight: var(--sayi-agirlik); letter-spacing: -.03em; line-height: 1; color: var(--mezura); font-variant-numeric: tabular-nums; }
+:root[data-tema="acik"] .yol-yuzde { color: var(--mezura-kenar); }
+.yol-ust span { font-size: .875rem; color: var(--metin-2); line-height: 1.35; }
+.yol-uclar { display: flex; justify-content: space-between; margin-top: 6px; font-size: .75rem; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+
+/* Hareket: haftalık ortalama adım çubukları */
+.hr-ust { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.hr-sayi { font-size: 2rem; font-weight: var(--sayi-agirlik); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hr-sayi .birim { font-size: .875rem; margin-left: 4px; }
+.hr-ust .degisim { font-size: .8125rem; }
+.hr-cubuklar { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 110px; margin-top: 14px; }
+.hr-cubuk { height: 100%; display: flex; align-items: flex-end; }
+.hr-cubuk i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: rgb(91 228 155 / .35); }
+.hr-cubuk.bu i { background: var(--nane); }
+:root:not([data-tema="acik"]) .hr-cubuk.bu i { box-shadow: 0 0 14px rgb(91 228 155 / .45); }
+:root[data-tema="acik"] .hr-cubuk i { background: rgb(26 158 98 / .3); }
+:root[data-tema="acik"] .hr-cubuk.bu i { background: var(--nane); }
+.hr-hedef { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgb(var(--k-metin) / .4); z-index: 1; pointer-events: none; }
+.hr-hedef span { position: absolute; right: 0; bottom: 3px; font-size: .6875rem; color: var(--metin-2); background: var(--yuzey-dolu); padding: 0 4px; border-radius: 4px; }
+.hr-uclar { margin: 6px 0 10px; font-size: .75rem; color: var(--metin-2); }
