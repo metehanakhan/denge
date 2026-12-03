@@ -10,7 +10,7 @@ Her tema için (gece: koyu zemin, gun: açık zemin; CSS --klip-zemin ile aynı)
   medya/beden/pantolon-beli-<tema>-durus.jpg  'Duruş' kartı: bütün beden önden, şerit yok (720×540)
   medya/beden/pantolon-beli-<tema>-oku.jpg    'Oku' kartı: 0 ucunun yakın çekimi (98 çizgisinin üstünde)
   medya/beden/pantolon-beli-<tema>-sonuc.jpg  'Neye yarar' kartı: 2,95 sn karesi, balonsuz (W çipi uygulamada)
-Kaplama (Blender dışında, keskin): 2,85 sn'den sonra 0 ucunun üstünde değer balonu (Gece beyaz zemin + koyu yazı,
+Kaplama (Blender dışında, keskin): 2,80 sn'den sonra (tam görünür 2,90 sn) 0 ucunun üstünde değer balonu (Gece beyaz zemin + koyu yazı,
 Gün koyu zemin + beyaz yazı; grafik balonlarıyla aynı). Son 6 kare ilk kareye karışır: döngü atlamadan döner.
 Sınır: klip başına ≤ 150 KB (koordinatör, KARARLAR 4).
 
@@ -43,7 +43,7 @@ SINIR = 150 * 1024
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 KARIS = 6      # son kareler ilk kareye karışır
 SONUC = 88     # 2,95 sn (klip_pantolon.py ile aynı)
-BALON_SN = 2.85
+BALON_SN = 2.80
 
 
 def yazi_tipi(boy):
@@ -93,7 +93,7 @@ def kareler(klasor, tema, kap):
         kat = Image.new('RGBA', z.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(kat)
         ox, oy = kap['on'][i]
-        balon(d, ox * 720, oy * 720, f"{kap['cevre']} cm", tema, yumusak((i / fps - BALON_SN) / 0.15), f)
+        balon(d, ox * 720, oy * 720, f"{kap['cevre']} cm", tema, yumusak((i / fps - BALON_SN) / 0.10), f)
         z.alpha_composite(kat)
         ham.append(z.convert('RGB'))
     for j in range(KARIS):
@@ -208,7 +208,7 @@ def main():
         for tema in TEMALAR:
             ham, temiz, fps = kareler(klasor, tema, kap)
             ad = os.path.join(HEDEF, f'pantolon-beli-{tema}')
-            for tur, crf in (('webm', 34), ('mp4', 24)):
+            for tur, crf in (('webm', 26), ('mp4', 19)):
                 while True:
                     boy = kodla(ham, fps, f'{ad}.{tur}', tur, crf)
                     if boy <= SINIR or crf >= 51:
