@@ -384,6 +384,16 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
 
 // Prompt R0 (KOORDINATOR "Tam ekran bozuk"): durum çubuğu 47 px, jest çizgisi 34 px benzetimi (pencere yüksekliğine göre).
 // Hiçbir yazı, simge ya da düğme üst 47 / alt 34 px içine girmez (5 ekran, alt sayfa, kart pencere).
+await adim('Görünüm: ana ekranlarda yazılar üst üste binmez, yatay taşma yok', async () => {
+  const { BINME_JS } = await import('./binme-tarama.mjs');
+  const sorunlar = [];
+  for (const r of ['bugun', 'ogunler', 'vucut', 'ilerleme', 'daha']) {
+    await git(`/?binme=${r}#/${r}`); await bekle(900);
+    for (const x of await js(`return ${BINME_JS}`)) sorunlar.push(`${r}: ${x}`);
+  }
+  dogrula(!sorunlar.length, sorunlar.slice(0, 5).join(' | '));
+});
+
 await adim('Bugün kaydırılınca başlık kartların üstüne binmez', async () => {
   await git('/#/bugun'); await bekle(800);
   await js(`window.scrollTo(0, 420)`); await bekle(300);

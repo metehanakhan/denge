@@ -2,9 +2,8 @@
 import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi } from '../calc.js';
-import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, bki, bkiSinif, BKI_SINIRLARI, trend, haftalikHiz, adimKcal, sonOlcumler, belBoy, seriDurumu } from '../calc.js';
-import { BILGI_KARTLARI } from '../content.js';
-import { gunOnerileri, kotuGun } from '../oneri.js';
+import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
+import { kotuGun } from '../oneri.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc } from '../ui.js';
 import { kucukEgri } from '../charts.js';
@@ -15,7 +14,6 @@ import { soru, turKontrol } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
-import { antrenmanHaftasi, haftaninAntrenmani, haftaPlani, antrenmanYapildi, yuruyusHedefi } from '../antrenman.js';
 import { egerKarti, kocTiklama, kuralKarti } from '../kocEkran.js';
 import { modKarti, modTiklama } from '../modEkran.js';
 
@@ -157,17 +155,6 @@ export function render(kok) {
         <span class="su-dugmeler"><button class="kutu-eylem" data-su="-${bardak}" aria-label="Bir bardak geri al">${ikon('eksi', 'k')}</button><button class="kutu-eylem" data-su="${bardak}" aria-label="Bir bardak su ekle">${ikon('arti', 'k')}</button></span></div>
     </section>`;
 
-  // ---- Öneriler
-  const oneriler = gunOnerileri(tarih).slice(0, 3);
-  const oneriKart = oneriler.length ? `
-    <section class="kart">
-      <div class="kart-bas">${ikon('ampul')}<h2>Öneriler</h2></div>
-      <div class="yigin">${oneriler.map((o, i) => `
-        <div class="oneri ${o.tur}">${ikon(o.ikon)}<div class="esnek"><b>${esc(o.baslik)}</b><p>${esc(o.metin)}</p>
-          ${o.eylem ? `<button class="dugme ikincil-d kucuk-d eylem" data-eylem="${i}">${esc(o.eylem.ad)}</button>` : ''}</div></div>`).join('')}
-      </div>
-    </section>` : '';
-
   // ---- Öğünler
   const ogunKart = `
     <section class="bolum ogun-bolum">
@@ -207,54 +194,6 @@ export function render(kok) {
       <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalik(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
     </section>`;
 
-  // ---- Hareket
-  const hareketler = g?.hareket || [];
-  const yh = yuruyusHedefi(tarih);
-  const ah = antrenmanHaftasi(tarih);
-  const antrenmanSatiri = ah ? `<button class="liste-ogesi" data-antrenman>
-      <span class="esnek"><b>Ev antrenmanı</b><span>${ah}. hafta, bu hafta ${haftaninAntrenmani(tarih)}/${haftaPlani(ah).gun}${antrenmanYapildi(tarih) ? ', bugün yapıldı' : ''}</span></span>
-      <span class="sag-deger">${antrenmanYapildi(tarih) ? ikon('tamam', 'k') : ikon('sag', 'k')}</span></button>` : '';
-  const hareketKart = `
-    <section class="kart">
-      <div class="kart-bas">${ikon('adim')}<h2>Hareket</h2><span class="sag rozet notr">${sayi(t.yakilan)} kcal</span></div>
-      <div class="liste">
-        <button class="liste-ogesi" data-adim>
-          <span class="esnek"><b>Adım${g?.adimKaynak === 'hc' ? ' <span class="rozet notr hc" title="Health Connect: telefon ve saat birlikteyse çift sayım ayıklanır">HC</span>' : ''}</b><span>${g?.adim ? sayi(adimKcal(g.adim)) + ' kcal' : 'Günlük adımını gir'}</span></span>
-          <span class="sag-deger">${g?.adim ? `${sayi(g.adim)}<span class="birim">adım</span>` : '—'}</span></button>
-        ${hareketler.map((h) => `<button class="liste-ogesi" data-hareket="${h.id}">
-          <span class="esnek"><b>${esc(h.ad)}${h.kaynak === 'hc' ? ` <span class="rozet notr hc" title="Health Connect, ${esc(h.kaynakAd || '')}">saat</span>` : ''}</b><span>${h.saat ? `${h.saat}, ` : ''}${h.dk} dk${h.kaynak === 'hc' && h.kaynakAd ? `, ${esc(h.kaynakAd)}` : ''}</span></span><span class="sag-deger">${sayi(h.kcal)}<small>kcal</small></span></button>`).join('')}
-      </div>
-      ${antrenmanSatiri}
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bu haftanın adım hedefi: <b>${yh.hedef.toLocaleString('tr-TR')}</b>${yh.tabanOlculdu ? ` (ilk hafta ortalaman ${yh.taban.toLocaleString('tr-TR')}, her hafta +1.000)` : ' (ilk haftanın ortalaması ölçülünce kişiselleşir)'}</p>
-      <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-hareket-ekle>${ikon('arti', 'k')} Egzersiz ekle</button>
-    </section>`;
-
-  // ---- Sağlık özeti
-  const b = bki(p.kilo, p.boy);
-  const sinif = bkiSinif(b);
-  const konum = Math.max(0, Math.min(1, (b - 15) / (45 - 15)));
-  const { son: olc } = sonOlcumler();
-  const bb = olc.bel ? belBoy(olc.bel, p.boy) : null;
-  const saglikKart = `
-    <section class="kart">
-      <div class="kart-bas">${ikon('kalp')}<h2>Sağlık göstergeleri</h2><a class="metin-dugme sag" href="#/daha?hesap=1">Detay</a></div>
-      <div class="satir arasi"><div><span class="orta-sayi">${ondalik(b)}</span><span class="birim">BKİ</span> ${soru('bki')}</div><span class="rozet ${sinif.renk === 'iyi' ? '' : sinif.renk}">${sinif.ad}</span></div>
-      <div class="skala"><span class="im" style="left:${konum * 100}%"></span></div>
-      <div class="skala-etiket"><span>15</span><span>18,5</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span></div>
-      ${bb ? `<div class="satir arasi" style="margin-top:var(--b-4)"><span class="ikincil">Bel / boy oranı ${soru('belboy')}</span><span><b class="${bb.renk}">${iki(bb.v)}</b> <span class="rozet ${bb.renk === 'iyi' ? '' : bb.renk}">${bb.ad}</span></span></div>`
-        : `<p class="ikincil kucuk" style="margin-top:var(--b-4)">Bel ölçünü girersen bel/boy oranını (BKİ'den daha isabetli risk göstergesi) da görürsün.</p>`}
-    </section>`;
-
-  // ---- Günün kartı
-  const gunNo = Math.floor(Date.now() / 86400000);
-  const kart = BILGI_KARTLARI[gunNo % BILGI_KARTLARI.length];
-  const bilgiKart = `
-    <section class="kart bilgi-kart">
-      <div class="kart-bas">${ikon('kitap')}<h2>Günün bilgisi</h2><a class="metin-dugme sag" href="#/daha?kartlar=1">Tümü</a></div>
-      <button class="hikaye-onizleme" data-hikaye="${kart.id}"><span class="hk-mini">${ikon('kitap')}</span>
-        <span class="esnek"><b>${esc(kart.baslik)}</b><span class="ikincil kucuk">${esc(kart.metin.split(/(?<=\.)\s/)[0])}</span><span class="hikaye-bag">Kartları aç ${ikon('sag', 'k')}</span></span></button>
-    </section>`;
-
   const sd = seriDurumu();
   const seriGun = sd.gun;
   // Seri bozulunca suçlamayan dönüş kartı (bir kez; kapatınca o boşluk için bir daha çıkmaz)
@@ -264,9 +203,6 @@ export function render(kok) {
       <p>Kaldığın yerden devam ediyoruz. Ara vermek yolculuğun parçası; önceki ${sd.donus.oncekiSeri} günlük emeğin tartında ve kayıtlarında duruyor.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bugün tek bir şey yaz: bir öğün, bir bardak su ya da tartı. Seri yeniden başlar.</p>
     </section>` : '';
-  const seriRozet = seriGun >= 2 ? `<div class="satir" style="margin:0 2px var(--b-3);gap:var(--b-2)"><span class="rozet">${ikon('alev', 'k')} ${seriGun} gün üst üste kayıt${sd.donduruldu.length ? `, ${sd.donduruldu.length} gün donduruldu` : ''}</span>${!bugunMu ? '<span class="rozet notr">Geçmiş gün görüntüleniyor</span>' : ''}</div>`
-    : !bugunMu ? '<div style="margin:0 2px var(--b-3)"><span class="rozet notr">Geçmiş gün görüntüleniyor</span></div>' : '';
-
   const yedekGun = bugunMu ? yedekGecikmesi() : 0;
   const yedekKart = yedekGun >= 7 ? `
     <section class="kart genis">
@@ -374,11 +310,6 @@ export function render(kok) {
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }
     if (e.target.closest('[data-yedek]')) { yedekAl(); return; }
     if (e.target.closest('[data-tarti]')) { tartiAc(tarih, bugunTarti?.kg ?? null); return; }
-    if (e.target.closest('[data-adim]')) { adimAc(tarih); return; }
-    if (e.target.closest('[data-hareket-ekle]')) { hareketAc(tarih); return; }
-    if (e.target.closest('[data-antrenman]')) { eylemler.antrenman(); return; }
-    const h = e.target.closest('[data-hareket]');
-    if (h) { hareketAc(tarih, hareketler.find((x) => x.id === h.dataset.hareket)); return; }
     const dk = e.target.closest('[data-donus-kapat]');
     if (dk) { store.guncelle((x) => { x.profil.donusGoruldu = dk.dataset.donusKapat; }); return; }
     const tk = e.target.closest('[data-tekrar]');
@@ -390,13 +321,6 @@ export function render(kok) {
     }
     const ye = e.target.closest('[data-yemek-ekle]');
     if (ye) { yemekEkleAc({ tarih, ...(ye.dataset.ogun ? { ogun: ye.dataset.ogun } : {}) }); return; }
-    const ey = e.target.closest('[data-eylem]');
-    if (ey) {
-      const o = oneriler[+ey.dataset.eylem].eylem;
-      if (o.su) suEkle(tarih, o.su);
-      else if (o.hareket) hareketAc(tarih);
-      else if (o.rota) ortak.git(o.rota);
-    }
   };
 
   // Kısayoldan gelindiyse (ana ekran simgesine uzun bas → Su ekle)

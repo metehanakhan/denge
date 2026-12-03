@@ -2051,3 +2051,14 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .dp-alt { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: .8125rem; color: var(--metin-2); }
 .dp-alt > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
 .dp-alt b { color: var(--metin); font-weight: 600; }
+
+/* =====================================================================================================
+   Görünüm denetimi (kullanıcı, 3 Aralık: üst üste binme ve sıkışma; tools/binme-tarama.mjs)
+   ===================================================================================================== */
+/* Sayfa başlığı ve altındaki tarih: "Öğünler"in ğ kuyruğu "3 Aralık 2026"ya değiyordu */
+.ust-bar h1 { line-height: 1.2; }
+.ust-bar .alt-baslik { margin-top: 4px; line-height: 1.25; }
+/* Sağ değerin altındaki küçük yazı (ör. "0,63 / Yüksek risk") */
+.liste-ogesi .sag-deger small { margin-top: 3px; line-height: 1.2; }
+/* Porsiyon önizlemesi: büyük kalori ile "150 g" satırı */
+[data-onizleme] .buyuk-sayi { display: block; line-height: 1.12; margin-bottom: 4px; }
