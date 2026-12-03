@@ -17,12 +17,21 @@ const rozetTam = (s) => (s && rozetMetni(s) !== s.ad ? `, ${esc(s.ad)}` : '');
 const grafikCiz = (sayfa, fn, sec = '[data-g]') => grafikYerlestir(sayfa.querySelector(sec), fn);
 
 // ---------- Bölge grafik dili: bantlar (GRAFIK.md §7) ----------
-// Dinlenik nabız: kişinin son 30 günlük 25.–75. yüzdelik aralığı (en az 10 gün; yoksa 60–80)
+// Dinlenik nabız: kişinin son 30 kaydının 25.–75. yüzdelik aralığı. İnceleme 1, madde 5: en az 14 farklı gün veri
+// (yoksa 60–80) ve bant en az ±3 atım/dk (genişlik ≥ 6; dar çıkarsa aralığın ortasından 6'ya açılır). "62–64" gibi dar
+// bantta noktaların çoğu dışarıda kalıp renk sürekli değişiyordu.
+export const NABIZ_BANT = { enAzGun: 14, enAzGenislik: 6 };
 export function nabizBandi(l = veri().nabiz || []) {
-  const son = l.slice(-30).map((x) => x.deger).sort((a, b) => a - b);
-  if (son.length < 10) return { alt: 60, ust: 80, kisisel: false };
+  const kayit = l.slice(-30);
+  if (new Set(kayit.map((x) => x.t)).size < NABIZ_BANT.enAzGun) return { alt: 60, ust: 80, kisisel: false };
+  const son = kayit.map((x) => x.deger).sort((a, b) => a - b);
   const q = (o) => son[Math.min(son.length - 1, Math.max(0, Math.round(o * (son.length - 1))))];
-  return { alt: q(0.25), ust: Math.max(q(0.75), q(0.25) + 2), kisisel: true };
+  let alt = q(0.25), ust = q(0.75);
+  if (ust - alt < NABIZ_BANT.enAzGenislik) {
+    alt = Math.floor((alt + ust) / 2 - NABIZ_BANT.enAzGenislik / 2);
+    ust = alt + NABIZ_BANT.enAzGenislik;
+  }
+  return { alt, ust, kisisel: true };
 }
 const tansiyonBolge = (b, k) => (b >= 140 || k >= 90 ? 'saglik' : b >= 130 || k >= 85 ? 'ust' : 'aralik');
 const IYI_SVG = (r) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="${r}" opacity=".2"/><path d="M3 6.5l2.2 2.2L9.5 4" stroke="${r}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;

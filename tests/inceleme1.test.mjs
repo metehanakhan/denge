@@ -117,3 +117,25 @@ test('İnceleme 1/4: yüzde ekseni en çok %100 (SpO2)', async () => {
   const kg = bolgeCizgi({ noktalar: sp.map((p) => ({ ...p, y: p.y + 10 })), birim: 'kg', renk: '#fff', genislik: 328 });
   assert.ok(Math.max(...yEtiketleri(kg).filter((t) => /^\d/.test(t)).map((t) => +t.replace(',', '.'))) > 100);
 });
+
+test('İnceleme 1/5: nabız bandı en az 14 gün veriyle, genişlik ≥ 6 atım/dk; az veride 60–80', async () => {
+  const { nabizBandi, NABIZ_BANT } = await import('../js/saglikEkran.js');
+  const gun = (i) => `2026-11-${String(1 + i).padStart(2, '0')}`;
+  // Çekim aracının verisi: 30 gün, 62–64 civarı → eskiden "62–64"
+  const r = (i, k) => Math.sin(i * 1.7 + k) * 0.5 + Math.cos(i * 0.9 + k * 2) * 0.5;
+  const l = Array.from({ length: 30 }, (_, i) => ({ t: gun(i), deger: Math.round(64 - i * 0.08 + r(i, 1) * 3) }));
+  const b = nabizBandi(l);
+  assert.equal(b.kisisel, true);
+  assert.ok(b.ust - b.alt >= NABIZ_BANT.enAzGenislik, `bant ${b.alt}–${b.ust}`);
+  const icerde = l.filter((x) => x.deger >= b.alt && x.deger <= b.ust).length;
+  assert.ok(icerde / l.length >= 0.5, `noktaların çoğu bantta: ${icerde}/${l.length}`);
+  // Sabit nabız: 63 → 60–66
+  assert.deepEqual(nabizBandi(Array.from({ length: 20 }, (_, i) => ({ t: gun(i), deger: 63 }))), { alt: 60, ust: 66, kisisel: true });
+  // 13 gün (aynı güne iki kayıt sayılmaz) → 60–80
+  const az = Array.from({ length: 13 }, (_, i) => ({ t: gun(i), deger: 70 })).concat([{ t: gun(12), deger: 71 }, { t: gun(12), deger: 69 }]);
+  assert.deepEqual(nabizBandi(az), { alt: 60, ust: 80, kisisel: false });
+  // Geniş dağılımda yüzdelik aralık olduğu gibi kalır
+  const genis = Array.from({ length: 20 }, (_, i) => ({ t: gun(i), deger: 55 + i }));
+  const bg = nabizBandi(genis);
+  assert.ok(bg.alt >= 59 && bg.ust <= 70 && bg.ust - bg.alt >= 6, `${bg.alt}–${bg.ust}`);
+});
