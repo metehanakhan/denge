@@ -3,8 +3,8 @@
 Bağlam temizlenirse: önce CLAUDE.md, sonra bu dosya, sonra docs/KOORDINATOR_NOTLARI.md "Koordinatör notları".
 
 - **Kullanıcının isteği (1 Aralık akşam):** Prompt R'yi yap: `docs/tasarim/yeni/YENIDEN_TASARIM.md`'yi baştan sona uygula. Sıra: R0 güvenli alan, R1 tokenlar, R2 kurulum, R3 adım, R4 Bugün, R5 Öğünler, R6 Ölçüm ve 3B klipler, R7 İlerleme, R8 Daha, R9 kart pencere ve haftalık özet, R10 tablet ve iki tema. Her adımda önce/sonra görüntüsü (`docs/tasarim/yeni/ekran/`), testler, commit ("R1 tokenlar" …), bu dosya. Soru sorma, Türkçe raporla. Bitince 1.13.0 ve `docs/R_RAPORU.md` (telefon için 5 deneme maddesi), sonra dur.
-- **Şu an:** Prompt R bitti: 1.13.0 (R0–R10, R9b simge seti, OLCUM.md ölçüm modu, görünüm denetimi). docs/R_RAPORU.md yazıldı.
-- **Sıradaki adım:** Kullanıcı kararı bekleniyor: yayın (GitHub push, v1.13.0 etiketi, APK) ya da diğer 7 bölgenin 3B klipleri. Sorulmadan push yok.
+- **Şu an:** Prompt R (1.13.0) ve Y1–Y3 (1.13.3) bitti ve yayımlandı.
+- **Sıradaki adım:** DUR: kullanıcı 14 günlük telefon testinde (docs/14_GUN.md). Bu sürede yalnız hata düzeltme. Sonra Y4–Y8 kullanıcı onayıyla (GEMINI_DEGERLENDIRME.md).
 - **Yarım kalan:** yok
 - **Duman testi notu:** "Açılış süresi < 1,5 sn" bilgisayar %100 meşgulken kırmızı (diğer Claude pencereleri, qemu, Opera). Aynı yükte karşılaştırma (R4): R0 1,7–3,6 sn, R4 1,4–2,8 sn; tasarım gerilemesi yok. R10'da makine boşken yeniden ölç.
 - **Gizlilik kuralı (depo herkese açık: github.com/metehanakhan/denge):**

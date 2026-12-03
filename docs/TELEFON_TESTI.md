@@ -122,6 +122,10 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] "Böbrek hastalığı" seçilince "Doktorunun önerdiği protein" alanı çıkıyor; boşken protein hedefi hedef kilonun kg'ı başına 0,8 g, yazınca yazdığın değer
 - [ ] Kırmızı renk yalnızca sağlık uyarılarında görünüyor; metinler suçlamıyor
 
+## Harcama hesabı (Y3)
+- [ ] Kayıt az olan bir haftanın kontrol gününde Bugün'deki "Haftanın özeti" kartı "kayıt az olduğu için hedefini değiştirmedik" diyor
+- [ ] Hafta sonu bazı günleri boş bıraksan da hedef gereksiz yere düşmüyor
+
 ## Genel
 - [ ] Tabletinde yan menü ve iki sütun düzgün
 - [ ] Yazı boyutunu telefonda büyüttüğünde ekran taşmıyor
