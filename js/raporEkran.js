@@ -72,7 +72,7 @@ export function raporAc() {
 export function csvAc() {
   const d = csvDosyalari();
   const satirSay = (m) => m.split('\r\n').filter(Boolean).length - 1;
-  const AD = { 'kiloa-tarti.csv': 'Tartılar', 'kiloa-olculer.csv': 'Çevre ölçüleri', 'kiloa-gunluk.csv': 'Günlük toplamlar', 'kiloa-saglik.csv': 'Sağlık değerleri' };
+  const AD = { 'kiloa-tarti.csv': 'Tartılar', 'kiloa-olculer.csv': 'Çevre ölçüleri', 'kiloa-gunluk.csv': 'Günlük toplamlar', 'kiloa-saglik.csv': 'Sağlık değerleri', 'kiloa-giysi-olculeri.csv': 'Giysi ölçülerim' };
   const { sayfa } = sayfaAc({
     baslik: 'Verileri dışa aktar (CSV)',
     icerik: `<p class="ikincil">Excel ve Google E-Tablolar'da açılır (Türkçe ayar: noktalı virgül, ondalık virgül).</p>

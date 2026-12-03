@@ -80,6 +80,8 @@ const DOSYALAR = [
   './js/beden.js',
   './js/beden-tablolari.js',
   './js/bedenEkran.js',
+  './js/bedenTakvim.js',
+  './js/giysiOlcu.js',
   './js/rapor.js',
   './js/raporEkran.js',
   './js/haftalikEkran.js',
