@@ -107,11 +107,20 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Z6-F2: beden klipleri ve posterleri ayrı, kalıcı önbellekte (uygulama güncellenince yeniden inmesin).
+const MEDYA = 'kiloa-medya-1';
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
   // 3B klipler (R6): ilk açılışta indirilmez; açılınca bir kez tamamı alınıp önbelleğe yazılır, parça (Range) istekleri
   // önbellekten 206 ile karşılanır (206 yanıtı önbelleğe yazılamaz).
+  if (url.pathname.includes('/medya/')) {
+    // İlk izlemede tamamı alınır, sonra internetsiz; video parça (Range) istekleri 206 ile karşılanır
+    e.respondWith(caches.open(MEDYA).then((c) => (/\.(mp4|webm)$/.test(url.pathname) ? videoYanit(e.request, c)
+      : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
+    return;
+  }
   if (/\.(mp4|webm)$/.test(url.pathname)) {
     e.respondWith(caches.open(SURUM).then((c) => videoYanit(e.request, c)).catch(() => fetch(e.request)));
     return;

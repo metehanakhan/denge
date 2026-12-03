@@ -2236,3 +2236,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 :root[data-tema="acik"] .ozet-kutular .g-mini-cizgi { stroke: #FFFFFF !important; }
 :root[data-tema="acik"] .ozet-kutular .g-mini-son { fill: #FFFFFF !important; stroke: #9A5B00; }
 :root[data-tema="acik"] .ozet-kutular .g-mini-bant { fill: #FFFFFF !important; opacity: .22; }
+
+/* Z6-F2: anlatım kartında seviye etiketi (koç kartı renkleri; Gün'de amber yazı #9A5B00) */
+.hk-seviye { display: block; font-size: 13px; font-weight: 600; color: var(--kk-renk); margin-top: var(--b-3); }
+.hk-seviye + h2 { margin-top: 2px; }
+:root[data-tema="acik"] .hk-seviye.kk-dikkat { color: #9A5B00; }

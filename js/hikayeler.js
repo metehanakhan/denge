@@ -6,7 +6,7 @@ import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU } from './calc.j
 import { sayi, ondalik } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js';
 import * as C from './hikayeCizim.js';
-import { klipHtml, KLIPLI } from './manken.js';
+import { klipHtml, KLIPLI, bedenKlipHtml, bedenMedya, klipYolu } from './manken.js';
 
 // ---------- Kişisel sayılar
 export function baglam(ozel = {}) {
@@ -242,7 +242,23 @@ function olcumGenel(b) {
     { gorsel: C.resim(yakin(b.cins, 'karin', 'dogru'), 'Karın ölçümü'), baslik: 'İki kez ölç, ortalamasını yaz', metin: g[4], kucuk: g[5], eylem: { ad: 'Ölçü gününe başla', calistir: () => import('./views/vucut.js').then((m) => m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER })) } },
   ];
 }
+// Z6-F2 pilot: pantolon beli (docs/PLAN_BEDEN2.md §5, koordinatör storyboard'u). Görseller gerçek render:
+// 1 klibin ilk karesi, 2 klip, 3 buluşma noktası yakın planı, 4 doğal belde mezura (bel klibinin posteri).
+function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
+  const tema = typeof document !== 'undefined' && document.documentElement?.dataset?.tema === 'acik' ? 'gun' : 'gece';
+  const son = [...(store.get().olcum || [])].reverse().find((o) => o.pantolonBel != null)?.pantolonBel;
+  const w = son != null ? Math.round(son / 2.54) : null;
+  return [
+    { gorsel: C.resim(bedenMedya('pantolonBel', tema, '-durus.jpg'), 'Önden duruş'), baslik: 'Duruş', metin: 'Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur.' },
+    { gorsel: bedenKlipHtml('pantolonBel', { etiket: 'Pantolon beli nasıl ölçülür', sinif: 'hk-klip', tema }), baslik: 'Mezura yolu', metin: 'Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner.' },
+    { gorsel: C.resim(bedenMedya('pantolonBel', tema, '-oku.jpg'), 'Mezuranın buluştuğu yer'), baslik: 'Oku', metin: 'Mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın.', kucuk: 'İki kez ölç, ortalamayı alırız.' },
+    { gorsel: C.resim(klipYolu(b.cins, 'bel', tema, 'webp'), 'Doğal bel, başka bir ölçü'), seviye: 'dikkat', ust: 'Sık hata', baslik: 'Doğal belden ölçme', metin: 'Doğal bel (en ince yer) başka bir ölçü. Karnını içeri çekme.' },
+    { gorsel: C.mezura(w != null ? `W${w}` : 'W'), baslik: 'Neye yarar?', metin: `Jean'de W numaranı, pantolonda bedenini belirler. ${w != null ? `Senin W'n: ${w} (son ölçün ${String(son).replace('.', ',')} cm).` : 'Ölçünce W numaran burada görünür.'}`,
+      ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) },
+  ];
+}
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
+  if (r.id === 'pantolonBel') return pantolonBeliKartlari(r, b, { eylem });
   const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
   const ilk = !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
   const k = [{ gorsel: ilk, baslik: `${r.ad}: doğru yer`, metin: r.adimlar[1] || r.adimlar[0] }];
