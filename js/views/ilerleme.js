@@ -5,7 +5,7 @@ import { sayacDegeri, eklenenSeker, adimGunleri, adimHedefi } from '../calc.js';
 import { plan, trend, haftalikHiz, tahmin, uyarlanabilirTdee, gunToplam, tdeeFormul, sonOlcumler, hallYolu, tamamlanmis, kiloKoridoru, hizliKayip } from '../calc.js';
 import { BOLGELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunAdi, gunKisa, mezura, ondalikSabit } from '../ui.js';
+import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit } from '../ui.js';
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler } from '../charts.js';
 import { tartiAc } from '../sayfalar.js';
 import { soru, turKontrol } from '../tur.js';
@@ -172,7 +172,7 @@ export function render(kok) {
   const ekmekGun = yedi.filter((x) => x.ekmek).length;
   const ekmekOrt = ekmekGun ? yedi.reduce((a, x) => a + x.ekmek, 0) / ekmekGun : 0;
 
-  const cayKart = ayrintiKart('cay', { ikonAd: 'kupa', baslik: `Çay ve ekmek ${soru('seker')}`, deger: `7 günde ${sayi(sekerTop)} g şeker`, veri: 'data-tur="cay"' }, `
+  const cayKart = ayrintiKart('cay', { ikonAd: 'kupa', baslik: `Çay ve ekmek ${soru('seker')}`, deger: `${sayi(sekerTop)} g şeker`, veri: 'data-tur="cay"' }, `
       <div class="satir arasi"><span class="ikincil kucuk">Çaydan gelen şeker</span><b>${sayi(sekerTop)} g, ${sayi(sekerTop * 3.87)} kcal</b></div>
       <div class="g-cizim" data-seker-grafik></div>
       <div class="satir arasi" style="margin-top:var(--b-3)"><span class="ikincil kucuk">Ekmek (günlük ortalama)</span><b>${ondalik(ekmekOrt)} dilim</b></div>

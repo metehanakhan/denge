@@ -73,6 +73,10 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - **B:** 1 ve 2 (ölçüm modu), ardından 20:05 düzeltmeleri.
   - **C:** F7 render yeniden çekimi.
   - Her madde için önce/sonra görüntüleri, **yeni kullanıcı (3 tartı, 4 gün) ve demo (45 gün)** profilleriyle, 360 ve 412 px → `docs/tasarim/onay/i3/`.
+- **ONAY BEKLİYOR: İnceleme 3 madde 4, metin diyeti (A'nın alt ajanı, dal `worktree-agent-a509278aaab46c490`).** Görüntüler `docs/tasarim/onay/i3/<ekran>-sonra-<profil>-<genişlik>-<tema>[-tam].png` (bugun, ogunler, ilerleme, vucut, daha; yeni ve demo; 360 ve 412 px; Gece ve Gün). Yayın yok.
+  - Kelime (demo, 390 px, önce → sonra): Bugün 162 → 118, Öğünler 334 → 182, İlerleme 650 → 283, Ölçüm 367 → 210, Ayarlar 299 → 209. Ölçüm aracı: `node tools/kelime-butcesi.mjs` (K8; aşımda çıkış 1).
+  - Yeni arayüz öğeleri (onay gerekir): tek seferlik ipucu satırı (sağda ×, `tur.js ipucuHtml`); kapalı ayrıntı kartları (`<details>`: İlerleme'de çay ve ekmek, ölçü değişimi, tartı geçmişi, kas koruma; Öğünler'de öneriler; Ölçüm'de Ölçülerim); enerji dengesi şeridi üstünde "‹ açık / fazla ›"; rozet rafı 3 öğe + "Tümü" penceresi; kısa sağlık sorusunda ×.
+  - Açık: Bugün kilo kartındaki "İlk 2 haftada tartı…" satırı 70 karakter (kilo ajanının alanı), yeni profilde K8 ikincil satır sınırını aşıyor.
 - **YENİ KALİTE KAPILARI (koordinatör, 21:45; PLAN_BEDEN2 §7'ye ek, her sürüm için):**
   - **K6 Gerçek kullanıcı senaryosu:** Her onay görüntüsü iki profille: yeni kullanıcı (1–4 gün, 1–3 tartı, eksik ölçü) ve demo (45 gün).
   - **K7 Taşma denetimi:** Bütün sekme ve alt sayfalar 360 / 390 / 412 px'te; sayfa ve öğe taşması sıfır (otomatik test).
