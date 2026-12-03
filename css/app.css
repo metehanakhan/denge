@@ -1779,7 +1779,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .sayfa.olcum-modu { height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; padding-top: var(--ust-guvenli); background: var(--zemin); }
 /* Yay taşmasında altta zemin: ::after kaydırma alanını 47 px uzatıyordu (İnceleme 3/1); gölge alan eklemez */
 .sayfa.olcum-modu::after { display: none; }
-.sayfa.olcum-modu { box-shadow: 0 48px 0 0 var(--zemin); }
+/* Açık temanın sayfa gölgesi (:root[data-tema="acik"] .sayfa) bunu ezmesin diye seçici iki temada da daha özgül */
+:root .sayfa.olcum-modu, :root[data-tema] .sayfa.olcum-modu { box-shadow: 0 48px 0 0 var(--zemin); }
 /* Tam ekran açıkken alttaki sayfa belgeyi kaydırmaz (kaydırma konumu body içinde korunur) */
 html.olcum-acik { overflow: hidden; }
 html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }

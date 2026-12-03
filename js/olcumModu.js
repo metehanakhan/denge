@@ -43,10 +43,13 @@ export function olcumAc(id, { liste = null } = {}) {
 
   // Tam ekran açıkken alttaki sayfa belge kaydırmasına katılmasın (İnceleme 3/1): html ve body ekran boyuna kilitlenir,
   // kaydırma konumu body içinde korunur, kapanınca pencereye geri verilir.
+  // Çift dokunuşla ikinci kez açılmasın: ikincisi kilidi erken kaldırıp sayfayı başa atıyordu (çapraz inceleme)
+  const acik = document.querySelector('.sayfa.olcum-modu');
+  if (acik) return { kapat: () => acik.querySelector('[data-kapat]')?.click() };
   const html = document.documentElement, y0 = window.scrollY;
   let gozlem = null;
   const { sayfa, kapat } = sayfaAc({ baslik: 'Ölçüm', sinif: 'olcum-modu', icerik: '<div class="om" data-om></div>',
-    onKapat: () => { gozlem?.disconnect(); html.classList.remove('olcum-acik'); document.body.scrollTop = 0; window.scrollTo(0, y0); } });
+    onKapat: () => { gozlem?.disconnect(); html.classList.remove('olcum-acik'); window.scrollTo(0, y0); } });
   html.classList.add('olcum-acik');
   document.body.scrollTop = y0;
   const kok = sayfa.querySelector('[data-om]');
