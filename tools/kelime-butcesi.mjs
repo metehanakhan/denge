@@ -24,13 +24,30 @@ export function sayfaOlcumu() {
     for (let e = el; e && e !== document.body; e = e.parentElement) {
       const st = getComputedStyle(e);
       if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05) return false;
+      // Kapalı <details>: yalnız kendi <summary>'si görünür (içerik content-visibility ile gizli, ama ölçü verir)
+      if (e.tagName === 'DETAILS' && !e.open && e !== el) {
+        const ozet = el.closest('summary');
+        if (!ozet || ozet.parentElement !== e) return false;
+      }
     }
     return true;
+  };
+  // Yatay kaydırılan şeritler (gün şeridi, çip sırası) ve taşanı kırpan kutular: kutunun dışında kalan metin görünmez sayılır.
+  // Sayfanın kendisi dikey kaydırıldığı için pencere sınırı kullanılmaz (kaydırılan kısım dahil).
+  const kirpanlar = (el) => {
+    const l = [];
+    for (let e = el.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+      const st = getComputedStyle(e);
+      if (st.overflowX !== 'visible' || st.overflowY !== 'visible') l.push(e.getBoundingClientRect());
+    }
+    return l;
   };
   const metinGorunur = (dugum) => {
     const r = document.createRange();
     r.selectNodeContents(dugum);
-    return [...r.getClientRects()].some((x) => x.width > 1 && x.height > 1);
+    const kutular = kirpanlar(dugum);
+    return [...r.getClientRects()].some((x) => x.width > 1 && x.height > 1
+      && kutular.every((k) => x.right > k.left + 1 && x.left < k.right - 1 && x.bottom > k.top + 1 && x.top < k.bottom - 1));
   };
   // 1) Görünür kelimeler
   const yuru = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -49,7 +66,7 @@ export function sayfaOlcumu() {
   }
   // 2) Kartlar ve ikincil satırlar
   const KART = '#icerik .kart, #icerik .kutu, #icerik .koc-kart, #icerik .bolum, #icerik section';
-  const IKINCIL = '.ikincil, .kucuk, small, .g-dipnot, .kk-not, .kutu-not, .g-aciklama, .ogrenme-not, .tuz-not';
+  const IKINCIL = '.ikincil, .kucuk, small, .g-dipnot, .kk-not, .kutu-not, .g-aciklama, .ogrenme-not, .tuz-not, .ipucu-satir';
   const HARIC = 'button, a, .liste-ogesi, .secenek, .lejant, .g-lejant, .cip, .rozet, label, svg, .kart-bas, .g-bas, .kk-bas, .pk-bas, .kutu-bas, h1, h2, h3, .dugme';
   const yaziOf = (el) => el.innerText.replace(/\s+/g, ' ').trim();
   const kartlar = [];
