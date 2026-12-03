@@ -6,6 +6,7 @@ import * as bugun from './views/bugun.js';
 import { programHazirla } from './program.js';
 import { platform } from './surum.js';
 import { seriDurumu } from './calc.js';
+import { sekmeSimgesi, harfKutusu } from './simgeler.js';
 import { bildirimleriBaslat } from './bildirim.js';
 import { hcBaslat } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
@@ -50,7 +51,7 @@ function rotaAl() {
 function menuCiz(rota) {
   const oge = (id) => { const r = ROTALAR[id]; return `
     <a class="menu-ogesi" href="#/${id}" ${id === rota ? 'aria-current="page"' : ''}>
-      <span class="ikon-kutu">${ikon(r.ikon)}</span><span>${r.ad}</span>
+      <span class="ikon-kutu">${sekmeSimgesi(id, id === rota)}</span><span>${r.ad}</span>
     </a>`; };
   const arti = '<button class="menu-arti" data-hizli-ekle aria-label="Hızlı ekle: öğün, su, tartı, ölçü">' + ikon('arti') + '</button>';
   // R4: alt gezinme Bugün, Öğünler, (+), İlerleme, Ölçüm; Daha sağ üstteki profil yuvarlağından
@@ -92,7 +93,7 @@ function ustBarCiz(rota) {
         <h1 class="karsilama">${g === bugunA ? `${esc(sl.satir1)}${sl.satir2 ? `<br>${esc(sl.satir2)}` : ''}` : esc(etiket)}</h1>
       </div>
       <div class="bb-sag">${sd.gun >= 2 ? `<span class="seri-cip" title="${sd.gun} gün üst üste kayıt">${ikon('alev', 'k')}${sd.gun}<span class="birim">gün</span></span>` : ''}
-        <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${esc(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'))}</a></div>
+        <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${harfKutusu(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'), 44)}</a></div>
 `;
       return;
     }

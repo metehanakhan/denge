@@ -13,7 +13,7 @@ import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
 import { planSlotu, planiKaydet, slotOzet, slotKcal, haftalikMenuAc, kutuphaneAc } from '../haftalikEkran.js';
-import { sablonlar, sablonKaydet, sablonSil, kalemleriEkle, sonOgunler, ozetle, toplam as kalemToplam, VARSAYILAN_AD } from '../sablon.js';
+import { sablonlar, sablonKaydet, sablonSil, kalemleriEkle, sonOgunler, ozetle, toplam as kalemToplam, VARSAYILAN_AD } from '../store.js';
 
 let oneriOgun = null;
 

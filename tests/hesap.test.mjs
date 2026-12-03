@@ -500,7 +500,7 @@ test('Health Connect birleştirme: elle girilen öncelikli, HC işaretli', async
 });
 
 test('şablon: kaydet, tek dokunuşla ekle; son günlerde aynı öğün', async () => {
-  const sb = await import('../js/sablon.js');
+  const sb = await import('../js/store.js');
   sifirla();
   const bugun = anahtar();
   const dun = gunEkle(bugun, -1);

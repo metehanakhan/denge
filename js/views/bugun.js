@@ -1,4 +1,5 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
+import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi } from '../calc.js';
 import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, bki, bkiSinif, BKI_SINIRLARI, trend, haftalikHiz, adimKcal, sonOlcumler, belBoy, seriDurumu } from '../calc.js';
@@ -12,7 +13,7 @@ import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
 import { soru, turKontrol } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
-import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../sablon.js';
+import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { antrenmanHaftasi, haftaninAntrenmani, haftaPlani, antrenmanYapildi, yuruyusHedefi } from '../antrenman.js';
 import { egerKarti, kocTiklama, kuralKarti } from '../kocEkran.js';
@@ -36,11 +37,14 @@ function adimKutusu(tarih = anahtar()) {
   else if (saatSecili && !bagli) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
-    <div class="kutu-bas">${ikon('adim', 'k')}<span>Adım</span></div>
+    <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span></div>
     <div class="kutu-ana"><div><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">adım</span></div><div class="kutu-not">/ ${sayi(hedef)} adım hedef</div></div>${halkaSvg(adim / hedef)}</div>
     ${alt}
   </section>`;
 }
+
+// Kutu başlığı simgesi (R9b): Gece 28 px koyu kutu, Gün'ün renkli kutusunda kutusuz beyaz glif (CSS biri gösterir)
+const kutuSimgesi = (ad) => `<span class="kb-simge">${simgeKutusu(ad, 28)}${simgeGlif(ad, 20, '#FFFFFF')}</span>`;
 
 // Gece kalori göstergesi: 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
 let yayNo = 0;
@@ -112,7 +116,7 @@ export function render(kok) {
     `;
   const proteinKart = `
     <section class="kart protein-kart">
-      <div class="pk-bas"><h2>Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
+      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
       <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
     </section>`;
@@ -146,7 +150,7 @@ export function render(kok) {
   }).join('');
   const suKart = `
     <section class="kutu kutu-su su-kart">
-      <div class="kutu-bas">${ikon('damla', 'k')}<span>Su</span><button class="ikon-dugme kutu-ayar" data-su-ayar aria-label="Su ayarları">${ikon('ayar', 'k')}</button></div>
+      <div class="kutu-bas">${kutuSimgesi('su')}<span>Su</span><button class="ikon-dugme kutu-ayar" data-su-ayar aria-label="Su ayarları">${ikon('ayar', 'k')}</button></div>
       <div class="kutu-deger">${ondalik(t.su / 1000)}<span class="birim">/ ${ondalik(suHedef / 1000)} L</span></div>
       <div class="bardaklar">${bardaklar}</div>
       <div class="kutu-alt"><span class="kutu-not">${sayi(Math.floor(t.su / bardak))} bardak içtin</span>
@@ -191,7 +195,7 @@ export function render(kok) {
   const ilkIkiHafta = s.tarti.length && gunFarki(s.tarti[0].t, anahtar()) < 14;
   const kiloKart = `
     <section class="kart kilo-kart" data-tur="kilo-kutu">
-      <div class="pk-bas"><h2>Kilo ${soru('trend')}</h2><a class="metin-dugme" href="#/ilerleme">Grafik</a></div>
+      <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo ${soru('trend')}</h2><a class="metin-dugme" href="#/ilerleme">Grafik</a></div>
       ${son ? `
         <div class="kilo-ana">
           <div><div class="kutu-deger">${ondalik(son.trend)}<span class="birim">kg</span></div>

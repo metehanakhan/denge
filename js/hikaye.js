@@ -7,6 +7,7 @@
 //    götürür (js/yonlendir.js), kendiliğinden kapanmaz. Ara kartlarda da eylem olabilir ("Play Store'da aç").
 // Animasyonları azalt açıksa geçiş animasyonu, otomatik ilerleme ve otomatik kapanma yok.
 // Okunan konular s.okunanHikayeler'e (konu → ilk okunduğu gün) yazılır.
+import { simgeKutusu } from './simgeler.js';
 import { store, anahtar } from './store.js';
 import { esc, ikon, katmanEkle, azHareket } from './ui.js';
 
@@ -39,7 +40,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
   kok.innerHTML = `
     <section class="hk-pencere" role="dialog" aria-modal="true" aria-label="${esc(konu)}">
       <div class="hk-serit" aria-hidden="true">${kartlar.map(() => '<span><b></b></span>').join('')}</div>
-      <div class="hk-ust"><span class="hk-logo" aria-hidden="true">${ikon(rehber ? 'ayar' : 'kitap', 'k')}</span><span>${esc(konu)}</span></div>
+      <div class="hk-ust"><span class="hk-logo" aria-hidden="true">${simgeKutusu(rehber ? 'yardim' : 'kartlar', 28)}</span><span>${esc(konu)}</span></div>
       <button class="hk-kapat" data-hk-kapat aria-label="Kapat">${ikon('kapat')}</button>
       <div class="hk-sahne">${kartlar.map((k, n) => `
         <article class="hk-kart" aria-hidden="${n !== baslangic}">

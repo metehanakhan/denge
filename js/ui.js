@@ -1,3 +1,4 @@
+import { simgeKutusu } from './simgeler.js';
 // Denge — arayüz yardımcıları: ikonlar, biçimlendirme, alt sayfa (sheet), bildirim.
 
 const yol = {
@@ -359,19 +360,11 @@ export function canlandir(kok) {
   requestAnimationFrame(adim);
 }
 
-// ---------- Boş durum: marka motifli küçük çizim + tek cümle + tek düğme ----------
-const CIZIMLER = {
-  // Kıvrılmış mezura
-  mezura: '<circle class="dolgu" cx="30" cy="34" r="20"/><circle cx="30" cy="34" r="20"/><circle cx="30" cy="34" r="7"/><path d="M50 34h16v12H30"/><path class="soluk" d="M36 46v-4M42 46v-5M48 46v-4M54 46v-5M60 46v-4"/>',
-  // Manken silüeti ve bel çizgisi
-  manken: '<circle class="dolgu" cx="36" cy="40" r="26"/><circle cx="36" cy="12" r="6"/><path d="M24 24h24l-3 22h-18Z"/><path d="M28 46l-2 20M44 46l2 20M24 24l-6 18M48 24l6 18"/><path class="soluk" d="M20 36c10 4 22 4 32 0" stroke-dasharray="3 3"/>',
-  // Terazi ve tek nokta
-  terazi: '<rect class="dolgu" x="10" y="14" width="52" height="48" rx="12"/><rect x="10" y="14" width="52" height="48" rx="12"/><path d="M24 30a14 14 0 0 1 24 0"/><path d="m36 32 4-6"/><path class="soluk" d="M20 54h32"/>',
-  // Tabak ve çatal
-  tabak: '<circle class="dolgu" cx="40" cy="38" r="22"/><circle cx="40" cy="38" r="22"/><circle class="soluk" cx="40" cy="38" r="13"/><path d="M10 18v14a4 4 0 0 0 8 0V18M14 36v24"/>',
-};
+// ---------- Boş durum: konu simgesi + tek cümle + tek düğme ----------
+// R9b: konu simgesi dolu kutu (js/simgeler.js); eski çizim adları konuya eşlenir
+const BOS_SIMGE = { mezura: 'olcu', manken: 'olcu', terazi: 'kilo', tabak: 'ogun' };
 export function bosDurum({ cizim = 'mezura', metin, eylem = '', dugme = '' }) {
-  return `<div class="bos-cizimli"><svg viewBox="0 0 72 72" aria-hidden="true">${CIZIMLER[cizim] || CIZIMLER.mezura}</svg>
+  return `<div class="bos-cizimli">${simgeKutusu(BOS_SIMGE[cizim] || cizim, 64)}
     <p>${esc(metin)}</p>${dugme && eylem ? `<button class="dugme ikincil-d kucuk-d" ${eylem}>${esc(dugme)}</button>` : ''}</div>`;
 }
 

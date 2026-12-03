@@ -1,4 +1,5 @@
 // Daha: profil ve hedefler, hesaplamalar, oruç, bilgi kartları, yemeklerim, yedekleme, hakkında.
+import { simgeKutusu, harfKutusu } from '../simgeler.js';
 import { store, anahtar, ramazanMi } from '../store.js';
 import { plan, AKTIVITE, HIZLAR, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
@@ -33,7 +34,8 @@ export function render(kok) {
 
   // R8: gruplu liste (Profil ve hedef, Hatırlatıcılar, Health Connect, Görünüm, Araçlar, Yedek, Hakkında).
   // Her satırda konu renginde simge kutusu; grup Gün'de beyaz, Gece'de cam kart.
-  const satir = (eylem, ik, baslik, alt, renk = 'notr') => `<button class="liste-ogesi ds-satir" data-e="${eylem}"><span class="ds-ikon renk-${renk}">${ikon(ik, 'k')}</span><span class="esnek"><b>${baslik}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`;
+  // R9b: her satırda "Dolu kutu" simgesi (js/simgeler.js); ikinci değişken simge adı
+  const satir = (eylem, simge, baslik, alt) => `<button class="liste-ogesi ds-satir" data-e="${eylem}">${simgeKutusu(simge, 42)}<span class="esnek"><b>${baslik}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`;
   const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
@@ -41,45 +43,57 @@ export function render(kok) {
   kok.innerHTML = `<div class="izgara iki daha-izgara">
     <div class="yigin" style="gap:var(--b-4)">
       <section class="kart ds-profil">
-        <span class="avatar buyuk" aria-hidden="true">${esc(harf)}</span>
-        <div class="esnek"><h2>${p.ad ? esc(p.ad) : 'Profil'}</h2>
-          <span>${ondalik(p.kilo)} kg, hedef ${ondalik(p.hedefKilo)} kg</span>
-          <span>Günlük hedef ${sayi(pl.hedef)} kcal</span></div>
-        <button class="ikon-dugme ds-duzenle" data-e="profil" aria-label="Profili düzenle">${ikon('kalem')}</button>
+        <span class="isilti" style="background:#FF5E62;left:-70px;top:-80px" aria-hidden="true"></span>
+        <div class="dp-ust">
+          ${harfKutusu(harf, 64)}
+          <div class="esnek"><h2>${p.ad ? esc(p.ad) : 'Profil'}</h2>
+            <span>${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm</span></div>
+          <button class="ikon-dugme ds-duzenle" data-e="profil" aria-label="Profili düzenle">${ikon('kalem')}</button>
+        </div>
+        ${(() => {
+          // Hedefe yolculuk: başlangıçtan hedefe ilerleme, günlük hedef
+          const bas = p.baslangicKilo || s.tarti[0]?.kg || p.kilo;
+          const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - p.kilo) / (bas - p.hedefKilo))) : 0;
+          return `<div class="dp-yol">
+            <div class="dp-sayilar"><span>Şimdi<b>${ondalik(p.kilo)}<small>kg</small></b></span><span class="dp-yuzde">%${sayi(yol * 100)}<small>yolun</small></span><span>Hedef<b>${ondalik(p.hedefKilo)}<small>kg</small></b></span></div>
+            <div class="dp-cubuk" role="img" aria-label="Hedefe yolun yüzde ${sayi(yol * 100)}'i tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
+            <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalik(bas)} kg</span></div>
+          </div>`;
+        })()}
       </section>
       ${grup('Profil ve hedef', `
-        ${satir('profil', 'vucut', 'Profil ve hedefler', `${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm, ${AKTIVITE.find((a) => a.v === p.aktivite)?.ad || ''}`, 'kalori')}
-        ${satir('hesap', 'hesap', 'Hesaplamalar', 'BKİ, dinlenme harcaması, makrolar nasıl bulundu', 'protein')}
-        ${satir('modlar', 'terazi', 'Modlar', `${{ kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`, 'kilo')}
-        ${satir('program', 'yildiz', 'Başlangıç programı', programOzet(s), 'kilo')}
-        ${satir('su', 'damla', 'Su ayarları', `Bardak ${p.bardak || 250} ml, hedef ${ondalik(suHedefi(p) / 1000)} L`, 'su')}`)}
-      ${grup('Hatırlatıcılar', satir('hatirlatma', 'saat', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'Bildirimler APK sürümünde çalışır', 'kalori'))}
-      ${grup('Health Connect', satir('hc', 'kalp', 'Saat ve tartı', !hcDestek() ? 'APK sürümünde: saat ve tartı verisi otomatik gelir' : hcBagli() ? `Bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}` : 'Bağlı değil: saat, tartı, Samsung Health ya da Google Fit bağlanabilir', 'adim'))}
-      ${grup('Görünüm', satir('gorunum', 'tema', 'Tema ve simge', `Tema: ${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']}, Simge: ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`, 'protein'))}
+        ${satir('profil', 'profil', 'Profil ve hedefler', `${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm, ${AKTIVITE.find((a) => a.v === p.aktivite)?.ad || ''}`)}
+        ${satir('hesap', 'hesap', 'Hesaplamalar', 'BKİ, dinlenme harcaması, makrolar nasıl bulundu')}
+        ${satir('modlar', 'modlar', 'Modlar', `${{ kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
+        ${satir('program', 'program', 'Başlangıç programı', programOzet(s))}
+        ${satir('su', 'su', 'Su ayarları', `Bardak ${p.bardak || 250} ml, hedef ${ondalik(suHedefi(p) / 1000)} L`)}`)}
+      ${grup('Hatırlatıcılar', satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'Bildirimler APK sürümünde çalışır', 'kalori'))}
+      ${grup('Health Connect', satir('hc', 'saat', 'Saat ve tartı', !hcDestek() ? 'APK sürümünde: saat ve tartı verisi otomatik gelir' : hcBagli() ? `Bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}` : 'Bağlı değil: saat, tartı, Samsung Health ya da Google Fit bağlanabilir', 'adim'))}
+      ${grup('Görünüm', satir('gorunum', 'gorunum', 'Tema ve simge', `Tema: ${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']}, Simge: ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`, 'protein'))}
       ${ramazanMi() ? '' : orucKart(s)}
     </div>
     <div class="yigin" style="gap:var(--b-4)">
       ${grup('Araçlar', `
-        ${satir('haftalik', 'liste', 'Haftalık menü', 'Hedefine uyan 7 günlük menü ve alışveriş listesi', 'adim')}
-        ${satir('kutuphane', 'kitap', 'Hafif tarifler', 'Türk mutfağından hafif tarifler, porsiyon değerleriyle', 'adim')}
-        ${satir('tarifler', 'kitap', 'Tariflerim', `${(s.tarifler || []).length} tarif, malzemeden porsiyon kalorisi`, 'adim')}
-        ${satir('yemeklerim', 'ogun', 'Yemeklerim', `${s.ozel.length} kendi eklediğin ya da barkodla gelen ürün`, 'kalori')}
-        ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre hangi bedeni almalıyım?', 'su')}
-        ${satir('magaza', 'aski', 'Mağazadayım', 'Favori markalarda bedenlerim, büyük yazıyla', 'su')}
-        ${satir('eger', 'ampul', 'Eğer–o zaman planlarım', `${(s.egerPlanlari || []).length} plan, zor anlar için önceden karar`, 'kilo')}
-        ${satir('ortak', 'kalp', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı: haftalık özetini bir yakınınla paylaş', 'kalori')}
-        ${satir('kartlar', 'kitap', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`, 'protein')}`)}
+        ${satir('haftalik', 'haftalik', 'Haftalık menü', 'Hedefine uyan 7 günlük menü ve alışveriş listesi')}
+        ${satir('kutuphane', 'tencere', 'Hafif tarifler', 'Türk mutfağından hafif tarifler, porsiyon değerleriyle')}
+        ${satir('tarifler', 'tarif', 'Tariflerim', `${(s.tarifler || []).length} tarif, malzemeden porsiyon kalorisi`)}
+        ${satir('yemeklerim', 'ogun', 'Yemeklerim', `${s.ozel.length} kendi eklediğin ya da barkodla gelen ürün`)}
+        ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre hangi bedeni almalıyım?')}
+        ${satir('magaza', 'canta', 'Mağazadayım', 'Favori markalarda bedenlerim, büyük yazıyla')}
+        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', `${(s.egerPlanlari || []).length} plan, zor anlar için önceden karar`)}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı: haftalık özetini bir yakınınla paylaş')}
+        ${satir('kartlar', 'kartlar', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`)}`)}
       ${grup('Yedek ve veri', `
-        ${satir('yedek', 'indir', 'Yedek al', s.sonYedek ? `Son yedek: ${tarihYaz(s.sonYedek)}` : 'Henüz yedek alınmadı, Drive, WhatsApp ya da dosyaya', 'adim')}
-        ${satir('geri', 'yukle', 'Yedekten geri yükle', 'Başka telefondan ya da eski yedekten', 'su')}
-        <button class="liste-ogesi ds-satir" data-e="kalici"><span class="ds-ikon renk-notr">${ikon('kalp', 'k')}</span><span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
-        ${satir('rapor', 'kalp', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF', 'kalori')}
-        ${satir('csv', 'indir', 'Verileri dışa aktar (CSV)', 'Tartı, ölçü, günlük toplamlar, sağlık değerleri, Excel', 'notr')}`)}
+        ${satir('yedek', 'yedek', 'Yedek al', s.sonYedek ? `Son yedek: ${tarihYaz(s.sonYedek)}` : 'Henüz yedek alınmadı, Drive, WhatsApp ya da dosyaya')}
+        ${satir('geri', 'geri', 'Yedekten geri yükle', 'Başka telefondan ya da eski yedekten')}
+        <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 42)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
+        ${satir('rapor', 'rapor', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF')}
+        ${satir('csv', 'tablo', 'Verileri dışa aktar (CSV)', 'Tartı, ölçü, günlük toplamlar, sağlık değerleri, Excel')}`)}
       ${grup('Hakkında', `
-        ${satir('yardim', 'bilgi', 'Yardım', 'Tanıtım turunu yeniden başlat, terimler sözlüğü', 'su')}
-        ${!yuklu ? satir('yukle', 'arti', 'Ana ekrana ekle', 'Uygulama gibi tam ekran ve çevrimdışı çalışsın', 'adim') : ''}
-        ${yerel() ? satir('guncelle', 'indir', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
-        ${satir('hakkinda', 'bilgi', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`, 'notr')}`)}
+        ${satir('yardim', 'yardim', 'Yardım', 'Tanıtım turunu yeniden başlat, terimler sözlüğü')}
+        ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Uygulama gibi tam ekran ve çevrimdışı çalışsın', 'adim') : ''}
+        ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
+        ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}`)}
       <section class="kart duz ds-uyari">
         <p class="ikincil kucuk">Denge tıbbi bir cihaz değildir ve tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir. Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.</p>
         <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>

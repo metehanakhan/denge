@@ -1,0 +1,128 @@
+// Simge seti "Dolu kutu" (docs/tasarim/yeni/simgeler/SIMGELER.md, kullanıcının seçimi: 5, koyu kutu + ışıltı).
+// Tek yer: ad → { r1, r2 (degrade, açık → koyu), govde (dolu şekil), detay (kutu zeminiyle oyulan), cizgi (degrade çizgi) }.
+// 24×24 glif alanı; kutu 42×42 (liste) ya da 84×84 (büyük), köşe 13/42. Koyu mürekkep kutu iki temada da koyu
+// (Gece #1A2340, Gün #14201B), sağ altta konu renginde bulanık ışıltı. İlk 12 simge referans SVG'lerden (svg5/) birebir.
+// Hazır kütüphaneden kopya yok; emoji yok.
+
+export const SIMGELER = {
+  // ---- Referans (svg5/) ----
+  profil: { r1: '#FF9A76', r2: '#F2553A', govde: '<circle cx="11" cy="8" r="4"/><path d="M3.5 20.5a7.5 7.5 0 0 1 15 0z"/><path d="M18.4 2.6l3.4 1.6-3.4 1.6z"/>', cizgi: '<path d="M18.4 2.6v6.4"/>' },
+  hesap: { r1: '#B89CFF', r2: '#7B55F0', govde: '<rect x="5" y="2.5" width="14" height="19" rx="3.5"/>', detay: '<rect x="8" y="5.5" width="8" height="4" rx="1.2"/><circle cx="9" cy="13.2" r="1.2"/><circle cx="12" cy="13.2" r="1.2"/><circle cx="15" cy="13.2" r="1.2"/><circle cx="9" cy="17.2" r="1.2"/><circle cx="12" cy="17.2" r="1.2"/><circle cx="15" cy="17.2" r="1.2"/>' },
+  modlar: { r1: '#FFD36E', r2: '#F2A20C', govde: '<circle cx="9.5" cy="7.5" r="3"/><circle cx="15" cy="16.5" r="3"/>', detay: '<circle cx="9.5" cy="7.5" r="1.1"/><circle cx="15" cy="16.5" r="1.1"/>', cizgi: '<path d="M4 7.5h2.5M12.5 7.5H20M4 16.5h8M18 16.5h2"/>' },
+  program: { r1: '#A8E86A', r2: '#56B82A', govde: '<circle cx="5" cy="19" r="2.3"/><path d="M18.6 2.8l3.4 1.6-3.4 1.6z"/>', cizgi: '<path d="M7.5 18.6c3.8-.6 3-6.1 6.5-6.6s3.5-4.6 4.6-5.2" stroke-dasharray="0.1 3"/><path d="M18.6 2.8v8"/>' },
+  su: { r1: '#7CC4FF', r2: '#2F7FEA', govde: '<path d="M12 2.6c3.7 4.5 6.6 7.8 6.6 11.6a6.6 6.6 0 0 1-13.2 0c0-3.8 2.9-7.1 6.6-11.6z"/>', detay: '<path d="M7.8 14.8c1.4-1 2.8-1 4.2 0s2.8 1 4.2 0" fill="none" stroke-width="1.7" stroke-linecap="round"/>' },
+  hatirlatma: { r1: '#FFB25E', r2: '#F07A12', govde: '<path d="M5.6 16.6V11a6.4 6.4 0 0 1 12.8 0v5.6l1.8 2.2H3.8z"/><path d="M9.8 20.4h4.4a2.2 2.2 0 0 1-4.4 0z"/>', detay: '<circle cx="18.4" cy="5.4" r="2.7" stroke="white" stroke-width="1.6"/>' },
+  saat: { r1: '#6EEAA8', r2: '#20A866', govde: '<rect x="5.5" y="5.5" width="13" height="13" rx="4"/><path d="M8.6 5.5l.7-3h5.4l.7 3zM8.6 18.5l.7 3h5.4l.7-3z"/>', detay: '<path d="M8.4 12.2h1.9l1.3-2.6 1.7 5 1.4-2.4h1.6" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' },
+  gorunum: { r1: '#CDB0FF', r2: '#8A5CF0', govde: '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2.2a6.8 6.8 0 0 1 0 13.6z" fill-rule="evenodd"/>' },
+  simge: { r1: '#FF9070', r2: '#EE4E2E', govde: '<rect x="3" y="3" width="18" height="18" rx="6"/>', detay: '<path d="M6.5 13c1.8-3 3.6-3 5.5 0s3.7 3 5.5 0" fill="none" stroke-width="2.4" stroke-linecap="round"/>' },
+  yedek: { r1: '#5FE0D3', r2: '#14A99A', govde: '<rect x="2.5" y="3.5" width="19" height="5" rx="2"/><path d="M4 10h16v8.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>', detay: '<path d="M12 12.2v5.4M9.6 15.3l2.4 2.4 2.4-2.4" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
+  kartlar: { r1: '#FF8FC4', r2: '#E8458E', govde: '<rect x="4" y="5.5" width="12.5" height="16" rx="3"/><path d="M19.6 2.3l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"/>', detay: '<path d="M7.3 10.4h6M7.3 13.9h4" fill="none" stroke-width="1.7" stroke-linecap="round"/>', cizgi: '<path d="M18.6 8.6v9.6a3 3 0 0 1-2 2.8" opacity=".55"/>' },
+  gizlilik: { r1: '#A9BCD9', r2: '#5D7398', govde: '<path d="M12 2.6l7.8 3.1v5.7c0 4.8-3.3 8.6-7.8 10.2-4.5-1.6-7.8-5.4-7.8-10.2V5.7z"/>', detay: '<path d="M8.7 12.1l2.4 2.4 4.3-4.6" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
+
+  // ---- Aynı dille çizilenler: Daha'nın diğer satırları ----
+  haftalik: { r1: '#9BE37A', r2: '#3FAF4E', govde: '<rect x="3.5" y="5" width="17" height="16" rx="3.5"/><rect x="7" y="2.5" width="2.4" height="5" rx="1.2"/><rect x="14.6" y="2.5" width="2.4" height="5" rx="1.2"/>', detay: '<path d="M3.5 10h17" fill="none" stroke-width="1.6"/><circle cx="8.3" cy="13.8" r="1.25"/><circle cx="12" cy="13.8" r="1.25"/><circle cx="15.7" cy="13.8" r="1.25"/><circle cx="8.3" cy="17.4" r="1.25"/><circle cx="12" cy="17.4" r="1.25"/>' },
+  tencere: { r1: '#FFC46B', r2: '#EE8A1C', govde: '<path d="M4.5 11h15v5.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5z"/><rect x="2.5" y="8.6" width="19" height="2.6" rx="1.3"/>', detay: '<path d="M8 15.2h8" fill="none" stroke-width="1.6" stroke-linecap="round"/>', cizgi: '<path d="M9.3 2.8c-1 1.1 1 2 0 3.3M13.7 2.8c-1 1.1 1 2 0 3.3"/>' },
+  tarif: { r1: '#FF9F8A', r2: '#EF5A55', govde: '<rect x="4" y="2.5" width="16" height="19" rx="3.5"/>', detay: '<path d="M8 7.5h8M8 11.2h8M8 14.9h5" fill="none" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="17.6" r="1.6"/>' },
+  ogun: { r1: '#FF9A76', r2: '#F2553A', govde: '<circle cx="14" cy="12" r="8"/><path d="M3 3.2h1.5v6.3a.9.9 0 0 1-1.5 0zM5.5 3.2h1.5v6.3a.9.9 0 0 1-1.5 0z"/><rect x="3.5" y="9.5" width="3" height="11.5" rx="1.5"/>', detay: '<circle cx="14" cy="12" r="4.6" fill="none" stroke-width="1.6"/>' },
+  aski: { r1: '#9DB8FF', r2: '#5470F0', govde: '<path d="M12 9.4l8.6 6.3a1.7 1.7 0 0 1-1 3.1H4.4a1.7 1.7 0 0 1-1-3.1z"/>', detay: '<path d="M7.5 15.9h9" fill="none" stroke-width="1.6" stroke-linecap="round"/>', cizgi: '<path d="M12 9.6V7.8a2.4 2.4 0 1 0-2.4-2.4"/>' },
+  canta: { r1: '#6FE3D0', r2: '#1FA593', govde: '<path d="M4.6 8h14.8l-1.1 11.4a2.6 2.6 0 0 1-2.6 2.4H8.3a2.6 2.6 0 0 1-2.6-2.4z"/>', detay: '<path d="M9 12.4a3 3 0 0 0 6 0" fill="none" stroke-width="1.7" stroke-linecap="round"/>', cizgi: '<path d="M8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8"/>' },
+  eger: { r1: '#FFE07A', r2: '#F2B10C', govde: '<circle cx="5.5" cy="5.5" r="2.8"/><circle cx="18.5" cy="5.5" r="2.8"/><circle cx="12" cy="19.4" r="2.8"/>', cizgi: '<path d="M12 16.4v-4.2L7.4 7.6M12 12.2l4.6-4.6"/>' },
+  ortak: { r1: '#FFA0B4', r2: '#E85478', govde: '<circle cx="8.5" cy="8" r="3.4"/><path d="M2.5 20a6 6 0 0 1 12 0z"/><circle cx="16.8" cy="9.2" r="2.8"/><path d="M15.2 14.2a5.4 5.4 0 0 1 6.3 5.8h-5.4a7.6 7.6 0 0 0-.9-5.8z"/>' },
+  geri: { r1: '#5FE0D3', r2: '#14A99A', govde: '<rect x="2.5" y="3.5" width="19" height="5" rx="2"/><path d="M4 10h16v8.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>', detay: '<path d="M12 18v-5.4M9.6 14.9l2.4-2.4 2.4 2.4" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
+  depo: { r1: '#A9BCD9', r2: '#5D7398', govde: '<path d="M4.5 6c0-1.7 3.4-3 7.5-3s7.5 1.3 7.5 3v12c0 1.7-3.4 3-7.5 3s-7.5-1.3-7.5-3z"/>', detay: '<path d="M4.5 6.2c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M4.5 12.2c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3" fill="none" stroke-width="1.5"/>' },
+  rapor: { r1: '#FF9A9A', r2: '#E2504F', govde: '<rect x="4.5" y="4" width="15" height="17.5" rx="3"/><rect x="8.5" y="2" width="7" height="4.2" rx="1.6"/>', detay: '<path d="M12 10.2v6.4M8.8 13.4h6.4" fill="none" stroke-width="2" stroke-linecap="round"/>' },
+  tablo: { r1: '#7EE0A0', r2: '#24A563', govde: '<rect x="3.5" y="4" width="17" height="16" rx="3.5"/>', detay: '<path d="M3.5 9.4h17M3.5 14.6h17M10 9.4V20" fill="none" stroke-width="1.5"/>' },
+  yardim: { r1: '#7CC4FF', r2: '#2F7FEA', govde: '<path d="M12 3a8.6 8.6 0 0 0-7.5 12.8L3.4 20.6l5-1.2A8.6 8.6 0 1 0 12 3z"/>', detay: '<path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.7.3-1.1.8-1.1 1.5v.4" fill="none" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.15"/>' },
+  telefon: { r1: '#CDB0FF', r2: '#8A5CF0', govde: '<rect x="6" y="2.5" width="12" height="19" rx="3"/>', detay: '<path d="M12 9.2v6M9 12.2h6M10.6 5.2h2.8" fill="none" stroke-width="1.8" stroke-linecap="round"/>' },
+  yenile: { r1: '#9BE37A', r2: '#3FAF4E', govde: '<path d="M20.4 3.4v5.8h-5.8z"/>', cizgi: '<path d="M18.6 8.4A7.4 7.4 0 1 0 19.4 13"/>', kalin: 2.4 },
+  hakkinda: { r1: '#A9BCD9', r2: '#5D7398', govde: '<circle cx="12" cy="12" r="9"/>', detay: '<path d="M12 11v5.4" fill="none" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.3"/>' },
+  oruc: { r1: '#FFD36E', r2: '#F2A20C', govde: '<path d="M14.5 3.3a8.8 8.8 0 1 0 6.2 13.2A7 7 0 0 1 14.5 3.3z"/>', detay: '<path d="M11 9v3.6l2.3 1.4" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' },
+
+  // ---- Bugün kutuları ve hızlı ekle ----
+  adim: { r1: '#6EEAA8', r2: '#20A866', govde: '<path d="M7.6 3c2 0 3 2.2 2.8 4.8-.2 2.1-.9 3.6-1.3 4.9H5.4C5 11 4.6 9.6 4.7 7.6 4.9 4.9 5.8 3 7.6 3z"/><rect x="5.3" y="13.8" width="4" height="3.6" rx="1.8"/><path d="M16.4 6.6c1.8 0 2.7 1.9 2.8 4.6.1 2-.3 3.4-.7 5.1h-3.7c-.4-1.3-1.1-2.8-1.3-4.9-.2-2.6.9-4.8 2.9-4.8z"/><rect x="14.7" y="17.4" width="4" height="3.6" rx="1.8"/>' },
+  protein: { r1: '#B89CFF', r2: '#7B55F0', govde: '<path d="M12 2.8c3.9 0 7 5.5 7 10.2a7 7 0 0 1-14 0c0-4.7 3.1-10.2 7-10.2z"/>', detay: '<circle cx="12" cy="14" r="3.3"/>' },
+  kilo: { r1: '#FFD36E', r2: '#F2A20C', govde: '<rect x="3" y="3" width="18" height="18" rx="5.5"/>', detay: '<rect x="7" y="6.4" width="10" height="5.2" rx="2.6"/><path d="M8.2 17.2h2.4M13.4 17.2h2.4" fill="none" stroke-width="1.7" stroke-linecap="round"/>' },
+  olcu: { r1: '#FF9A76', r2: '#F2553A', govde: '<rect x="2.5" y="3.5" width="15" height="15" rx="5.5"/><rect x="12.5" y="15" width="9.5" height="4.6" rx="1.2"/>', detay: '<circle cx="10" cy="11" r="3"/><path d="M15.6 15v2M18.6 15v2" fill="none" stroke-width="1.4" stroke-linecap="round"/>' },
+  alev: { r1: '#FFB25E', r2: '#F0541A', govde: '<path d="M12 2c.9 3.6 6.4 5.8 6.4 11.4a6.4 6.4 0 0 1-12.8.2c0-2.9 1.6-4.9 3.2-6.2.1 1.8.7 3 1.9 3.6C10.6 7.6 11.2 4.6 12 2z"/>', detay: '<path d="M12 21.2a3.2 3.2 0 0 1-3.2-3.2c0-2 1.7-3.1 3.2-5.2 1.5 2.1 3.2 3.2 3.2 5.2a3.2 3.2 0 0 1-3.2 3.2z"/>' },
+
+  // ---- Kurulum: günün nasıl geçiyor ----
+  masa: { r1: '#A9BCD9', r2: '#5D7398', govde: '<rect x="2.5" y="3" width="19" height="13" rx="3"/><path d="M10 16h4l.9 3.6H9.1z"/>', detay: '<path d="M6 7.4h7.5M6 10.6h4.6" fill="none" stroke-width="1.6" stroke-linecap="round"/>', cizgi: '<path d="M4 21h16"/>' },
+  ayakta: { r1: '#7CC4FF', r2: '#2F7FEA', govde: '<circle cx="12" cy="4.4" r="3"/><rect x="7.6" y="8.4" width="8.8" height="8.4" rx="3.8"/><rect x="8.3" y="14.6" width="3.2" height="7.2" rx="1.6"/><rect x="12.5" y="14.6" width="3.2" height="7.2" rx="1.6"/>' },
+  paket: { r1: '#FFC46B', r2: '#EE8A1C', govde: '<path d="M12 2.6l8.4 4.2v10.4L12 21.4l-8.4-4.2V6.8z"/>', detay: '<path d="M3.8 7l8.2 4.1 8.2-4.1M12 11.1v10" fill="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 4.8l8.3 4.2" fill="none" stroke-width="1.6"/>' },
+  spor: { r1: '#6EEAA8', r2: '#20A866', govde: '<rect x="3.2" y="7" width="3.6" height="10" rx="1.8"/><rect x="17.2" y="7" width="3.6" height="10" rx="1.8"/><rect x="1" y="9.4" width="2.6" height="5.2" rx="1.3"/><rect x="20.4" y="9.4" width="2.6" height="5.2" rx="1.3"/><rect x="6.5" y="10.8" width="11" height="2.4" rx="1.2"/>' },
+  // ---- Sağlık durumu ----
+  seker: { r1: '#FF9A9A', r2: '#E2504F', govde: '<path d="M12 2.8c3.4 4.2 6 7.3 6 10.8a6 6 0 0 1-12 0c0-3.5 2.6-6.6 6-10.8z"/>', detay: '<path d="M9.4 14.6h5.2M12 12v5.2" fill="none" stroke-width="1.8" stroke-linecap="round"/>' },
+  kalp: { r1: '#FF9A76', r2: '#F2553A', govde: '<path d="M12 20.4S3.4 15.4 3.4 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.6 2.5c0 6.1-8.6 11.1-8.6 11.1z"/>', detay: '<path d="M6.6 11.6h2.6l1.4-2.4 2 4.4 1.4-2h3.4" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' },
+  tansiyon: { r1: '#B89CFF', r2: '#7B55F0', govde: '<circle cx="11" cy="12.5" r="8"/><path d="M17.5 3.5h3v3h-3z"/>', detay: '<path d="M11 12.5l3.4-3.4" fill="none" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="12.5" r="1.5"/><path d="M6.4 14.2a4.9 4.9 0 0 1 0-3.4M8.2 7.9a4.9 4.9 0 0 1 3-1" fill="none" stroke-width="1.4" stroke-linecap="round"/>' },
+  bobrek: { r1: '#FF8FC4', r2: '#E8458E', govde: '<path d="M8.4 3.6c3.6 0 4.6 3.4 3.4 6-.6 1.3-.6 2.4 0 3.6 1.4 2.6.4 7.2-3.6 7.2C4.9 20.4 3 16.6 3 12s2.2-8.4 5.4-8.4z"/><path d="M15.6 3.6c3.2 0 5.4 3.8 5.4 8.4s-1.9 8.4-5.2 8.4c-4 0-5-4.6-3.6-7.2.6-1.2.6-2.3 0-3.6-1.2-2.6-.2-6 3.4-6z" opacity=".75"/>' },
+  ilac: { r1: '#7EE0A0', r2: '#24A563', govde: '<rect x="2.4" y="8" width="19.2" height="8" rx="4" transform="rotate(-40 12 12)"/>', detay: '<path d="M12 8v8" fill="none" stroke-width="1.6" transform="rotate(-40 12 12)"/>' },
+  bebek: { r1: '#FFA0B4', r2: '#E85478', govde: '<circle cx="12" cy="9.5" r="6.5"/><path d="M5.5 20.5a6.5 4 0 0 1 13 0z"/>', detay: '<circle cx="9.6" cy="9.6" r="1"/><circle cx="14.4" cy="9.6" r="1"/><path d="M10.4 12.4a2 2 0 0 0 3.2 0" fill="none" stroke-width="1.4" stroke-linecap="round"/>' },
+};
+
+// Kutu zemini (mürekkep) ve oyulan detay CSS'ten gelir (--sk-murekkep); Gün'ün renkli kutularında kutunun rengi.
+let no = 0;
+function glif(s, boya, kalin = s.kalin || 1.9) {
+  return `<g fill="${boya}">${s.govde || ''}</g><g class="sk-oyuk">${s.detay || ''}</g><g fill="none" stroke="${boya}" stroke-width="${kalin}" stroke-linecap="round" stroke-linejoin="round">${s.cizgi || ''}</g>`;
+}
+
+// Koyu kutu + ışıltı + degrade glif. boy: 42 (liste), 28 (küçük), 84 (büyük)
+export function simgeKutusu(ad, boy = 42, { sinif = '' } = {}) {
+  const s = SIMGELER[ad];
+  if (!s) return '';
+  const id = `sk${++no}`;
+  return `<svg class="simge-kutu ${sinif}" width="${boy}" height="${boy}" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${s.r1}"/><stop offset="1" stop-color="${s.r2}"/></linearGradient>
+    <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <clipPath id="${id}c"><rect width="42" height="42" rx="13"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect class="sk-zemin" width="42" height="42"/><circle cx="36" cy="38" r="13" fill="${s.r1}" opacity=".45" filter="url(#${id}b)"/></g>
+    <rect x=".5" y=".5" width="41" height="41" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".08"/>
+    <g transform="translate(9 9)">${glif(s, `url(#${id}g)`)}</g></svg>`;
+}
+
+// Profil harfi (R9b, kullanıcı: "diğeri gibi kaliteli"): koyu mürekkep kutu, ışıltı, mercan degrade harf
+export function harfKutusu(harf, boy = 42) {
+  const id = `sk${++no}`;
+  return `<svg class="simge-kutu harf-kutu" width="${boy}" height="${boy}" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB08F"/><stop offset="1" stop-color="#F2553A"/></linearGradient>
+    <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <clipPath id="${id}c"><rect width="42" height="42" rx="13"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect class="sk-zemin" width="42" height="42"/><circle cx="36" cy="38" r="14" fill="#FF7A5C" opacity=".5" filter="url(#${id}b)"/><circle cx="4" cy="2" r="9" fill="#B48CFF" opacity=".22" filter="url(#${id}b)"/></g>
+    <rect x=".5" y=".5" width="41" height="41" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
+    <text x="21" y="28.6" text-anchor="middle" font-family="Onest, system-ui, sans-serif" font-weight="700" font-size="20" fill="url(#${id}g)">${String(harf).replace(/[<&"]/g, '')}</text></svg>`;
+}
+
+// Kutusuz glif (Gün'ün renkli kutularında beyaz; oyuk kutunun rengini alır)
+export function simgeGlif(ad, boy = 20, renk = 'currentColor') {
+  const s = SIMGELER[ad];
+  if (!s) return '';
+  return `<svg class="simge-glif" width="${boy}" height="${boy}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${glif(s, renk)}</svg>`;
+}
+
+// Alt gezinme: seçili sekmede dolu glif, seçili olmayanda 1,75 çizgi; ikisi aynı çizimin iki hâli.
+export const SEKMELER = {
+  bugun: {
+    cizgi: '<path d="M3 18.5h18M6.6 18.5a5.4 5.4 0 0 1 10.8 0M12 6.2v2.6M5.3 9.7l1.8 1.8M18.7 9.7l-1.8 1.8M2.8 14.6h2.2M19 14.6h2.2"/>',
+    dolu: '<path d="M6.2 18.5a5.8 5.8 0 0 1 11.6 0z" stroke="none" fill="currentColor"/><path d="M3 18.5h18M12 6v2.8M5.2 9.6l2 2M18.8 9.6l-2 2M2.6 14.6h2.4M19 14.6h2.4"/>',
+  },
+  ogunler: {
+    cizgi: '<circle cx="14" cy="12" r="7.5"/><circle cx="14" cy="12" r="3.8"/><path d="M3.5 3.5v5.2a1.6 1.6 0 0 0 3.2 0V3.5M5.1 3.5v17"/>',
+    dolu: '<circle cx="14" cy="12" r="8" stroke="none" fill="currentColor"/><circle cx="14" cy="12" r="4" class="sk-oyuk-cizgi"/><path d="M3.5 3.5v5.2a1.6 1.6 0 0 0 3.2 0V3.5M5.1 3.5v17"/>',
+  },
+  ilerleme: {
+    cizgi: '<path d="M3 19c4.2 0 5.2-5.4 9-6.2 3.6-.8 4.6-6 9-7.8"/><circle cx="21" cy="5" r="1.2" fill="currentColor"/><path d="M3 21h18"/>',
+    dolu: '<path d="M3 21v-2c4.2 0 5.2-5.4 9-6.2 3.6-.8 4.6-6 9-7.8V21z" stroke="none" fill="currentColor" opacity=".35"/><path d="M3 19c4.2 0 5.2-5.4 9-6.2 3.6-.8 4.6-6 9-7.8"/><circle cx="21" cy="5" r="2" stroke="none" fill="currentColor"/><path d="M3 21h18"/>',
+  },
+  vucut: {
+    cizgi: '<rect x="3" y="4" width="14" height="14" rx="5"/><circle cx="10" cy="11" r="2.4"/><path d="M17 15.2h4.5v4H13"/>',
+    dolu: '<rect x="2.6" y="3.6" width="14.8" height="14.8" rx="5.4" stroke="none" fill="currentColor"/><circle cx="10" cy="11" r="2.6" stroke="none" class="sk-oyuk-dolgu"/><path d="M12.5 14.9h9.3v4.6h-9.3z" stroke="none" fill="currentColor"/>',
+  },
+  daha: {
+    cizgi: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    dolu: '<g stroke="none" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="2.4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></g>',
+  },
+};
+export function sekmeSimgesi(ad, secili = false) {
+  const s = SEKMELER[ad];
+  if (!s) return '';
+  return `<svg class="sekme-simge${secili ? ' secili' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="${secili ? 2 : 1.75}" stroke-linecap="round" stroke-linejoin="round">${secili ? s.dolu : s.cizgi}</svg>`;
+}

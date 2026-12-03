@@ -1,14 +1,15 @@
 // Hızlı ekle (Prompt R4): alt gezinmenin ortasındaki (+) düğmesi. Öğün, su, tartı, ölçü, egzersiz tek dokunuşla.
 import { store, anahtar } from './store.js';
 import { ortak } from './ortak.js';
-import { sayfaAc, ikon, bildir } from './ui.js';
+import { sayfaAc, bildir } from './ui.js';
+import { simgeKutusu } from './simgeler.js';
 
 const SECENEK = [
-  { id: 'ogun', ad: 'Öğün', alt: 'Ara ya da tek satırda yaz', ikon: 'ogun', konu: 'kalori' },
-  { id: 'su', ad: 'Bir bardak su', alt: 'Hemen eklenir', ikon: 'damla', konu: 'su' },
-  { id: 'tarti', ad: 'Tartı', alt: 'Sabah, aç karnına', ikon: 'terazi', konu: 'kilo' },
-  { id: 'olcu', ad: 'Ölçü', alt: 'Boyun, bel, karın, kalça', ikon: 'serit', konu: 'protein' },
-  { id: 'egzersiz', ad: 'Egzersiz', alt: 'Yürüyüş, antrenman', ikon: 'adim', konu: 'adim' },
+  { id: 'ogun', ad: 'Öğün', alt: 'Ara ya da tek satırda yaz', simge: 'ogun' },
+  { id: 'su', ad: 'Bir bardak su', alt: 'Hemen eklenir', simge: 'su' },
+  { id: 'tarti', ad: 'Tartı', alt: 'Sabah, aç karnına', simge: 'kilo' },
+  { id: 'olcu', ad: 'Ölçü', alt: 'Boyun, bel, karın, kalça', simge: 'olcu' },
+  { id: 'egzersiz', ad: 'Egzersiz', alt: 'Yürüyüş, antrenman', simge: 'alev' },
 ];
 
 export function hizliEkleAc() {
@@ -16,7 +17,7 @@ export function hizliEkleAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
-    icerik: `<div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek konu-${x.konu}" data-hizli="${x.id}"><span class="hs-ikon">${ikon(x.ikon)}</span><b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>`,
+    icerik: `<div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek" data-hizli="${x.id}">${simgeKutusu(x.simge, 48)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>`,
   });
   sayfa.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-hizli]');

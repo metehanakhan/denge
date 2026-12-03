@@ -1,11 +1,13 @@
 // Kurulum (Prompt R2, docs/tasarim/yeni/YENIDEN_TASARIM.md §2): ekranda tek soru, koç gibi konuşur.
 // Tek seçimli sorular 300 ms sonra kendiliğinden ilerler; sayılar cetvelle (js/cetvel.js) girilir.
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
+import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
 import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu } from '../calc.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 
+const SAGLIK_SIMGE = { diyabet: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
 export const SAGLIK_SORULARI = [
   { id: 'diyabet', ad: 'Diyabet (şeker hastalığı) ya da insülin direnci', kisa: 'Şeker' },
   { id: 'tansiyon', ad: 'Yüksek tansiyon', kisa: 'Tansiyon' },
@@ -32,15 +34,15 @@ export function doktorNotlari(p) {
 // Profil sayfası (Daha) da kullanır
 export function saglikSecimleri(t, onek = 'k') {
   return `<div class="secenekler">${SAGLIK_SORULARI.filter((q) => !q.kadin || t.cinsiyet === 'k').map((q) => `
-    <button class="secenek kutu" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}" id="${onek}-s-${q.id}"><span class="isaret"></span><div><b>${q.ad}</b></div></button>`).join('')}</div>`;
+    <button class="secenek kutu" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}" id="${onek}-s-${q.id}"><span class="isaret"></span>${simgeKutusu(SAGLIK_SIMGE[q.id], 36)}<div><b>${q.ad}</b></div></button>`).join('')}</div>`;
 }
 
 // ---------- Akış ----------
 export const NEDENLER = ['sağlık', 'enerji', 'kıyafetler', 'çocuklarımla oynamak', 'kendimi iyi hissetmek', 'doktor önerdi'];
 export const GUN_TIPI = [
   { v: 1.2, ad: 'Masa başı', ornek: 'Gün çoğunlukla oturarak geçiyor', ikon: 'masa' },
-  { v: 1.375, ad: 'Ayakta ve yürüyerek', ornek: 'Öğretmen, satış, gün içinde biraz yürüyüş', ikon: 'yuruyen' },
-  { v: 1.55, ad: 'Hareketli iş', ornek: 'Garson, kurye, sürekli ayakta', ikon: 'is' },
+  { v: 1.375, ad: 'Ayakta ve yürüyerek', ornek: 'Öğretmen, satış, gün içinde biraz yürüyüş', ikon: 'ayakta' },
+  { v: 1.55, ad: 'Hareketli iş', ornek: 'Garson, kurye, sürekli ayakta', ikon: 'paket' },
   { v: 1.725, ad: 'Her gün spor', ornek: 'Antrenman ya da ağır bedensel iş', ikon: 'spor' },
 ];
 export const SAATLER = [
@@ -69,11 +71,6 @@ const svg = (ic, b = 28) => `<svg class="k-sekil" width="${b}" height="${b}" vie
 const SEKIL = {
   erkek: svg('<circle cx="10" cy="14" r="5"/><path d="M14 10l6-6M15 4h5v5"/>', 34),
   kadin: svg('<circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/>', 34),
-  masa: svg('<path d="M3 10h18M5 10v9M19 10v9M8 6h8v4H8z"/>'),
-  yuruyen: svg('<circle cx="13" cy="4" r="2"/><path d="M11 21l2-6 3 3v3M8 12l3-5 3 2 3 1M10 15l-2 6"/>'),
-  is: svg('<path d="M4 20h16M6 20V9l6-4 6 4v11M10 20v-5h4v5"/>'),
-  spor: svg('<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>'),
-  saat: svg('<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/>'),
   tik: svg('<path d="M5 12l5 5 9-10"/>', 18),
 };
 
@@ -139,10 +136,10 @@ function govde(t) {
     <p class="k-not">Zorlandığın günlerde koçun bunu sana hatırlatır.</p>
     <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri>Devam</button></div>`;
   if (e === 'gun') return `${baslik('Günün nasıl geçiyor?')}
-    <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, t.aktivite === g.v, `<span class="k-kart-ikon">${SEKIL[g.ikon]}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>`;
+    <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, t.aktivite === g.v, `<span class="k-kart-ikon">${simgeKutusu(g.ikon, 52)}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>`;
   if (e === 'saat') return `${baslik('Akıllı saatin var mı?')}
-    <div class="k-izgara">${SAATLER.map((x) => kart(`data-saat="${x.id}"`, t.saat === x.id, `${x.id === 'yok' ? '' : SEKIL.saat}<b>${x.ad}</b>`)).join('')}</div>
-    ${t.saat && t.saat !== 'yok' ? `<div class="k-ipucu">${SEKIL.saat}<span>Adımlarını ve uykunu saatten alırız. <button class="metin-dugme" data-saat-bagla>Şimdi bağla</button></span></div>` : t.saat === 'yok' ? '<p class="k-not">Adımlarını telefonun sayar ya da elle girersin.</p>' : ''}
+    <div class="k-izgara">${SAATLER.map((x) => kart(`data-saat="${x.id}"`, t.saat === x.id, `${x.id === 'yok' ? '' : simgeKutusu('saat', 44)}<b>${x.ad}</b>`)).join('')}</div>
+    ${t.saat && t.saat !== 'yok' ? `<div class="k-ipucu">${simgeKutusu('saat', 32)}<span>Adımlarını ve uykunu saatten alırız. <button class="metin-dugme" data-saat-bagla>Şimdi bağla</button></span></div>` : t.saat === 'yok' ? '<p class="k-not">Adımlarını telefonun sayar ya da elle girersin.</p>' : ''}
     <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri ${t.saat ? '' : 'disabled'}>${t.saat && t.saat !== 'yok' ? 'Sonra bağlarım' : 'Devam'}</button></div>`;
   if (e === 'deneyim') return `${baslik('Daha önce kalori saydın mı?')}
     <div class="k-liste">${kart('data-deneyim="yok"', t.deneyim === 'yok', '<span class="k-kart-yazi"><b>Hayır, ilk kez</b><span>4 haftalık rehberli programla adım adım gideriz.</span></span>')}
@@ -152,7 +149,7 @@ function govde(t) {
     const hicbiri = !sorular.some((q) => t.saglik?.[q.id]);
     return `${baslik('Bilmemiz gereken bir sağlık durumu var mı?')}
     <button class="k-kart k-hicbiri" data-saglik-yok aria-pressed="${hicbiri && t.saglikSoruldu ? 'true' : 'false'}"><b>Hiçbiri</b></button>
-    <div class="k-cipler">${sorular.map((q) => `<button class="cip" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${q.kisa}</button>`).join('')}</div>
+    <div class="k-cipler">${sorular.map((q) => `<button class="cip k-saglik-cip" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${simgeKutusu(SAGLIK_SIMGE[q.id], 28)}${q.kisa}</button>`).join('')}</div>
     <p class="k-not">Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.</p>
     <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri>Devam</button></div>`;
   }
