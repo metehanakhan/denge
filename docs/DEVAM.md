@@ -3,10 +3,10 @@
 Bağlam temizlenirse: önce CLAUDE.md, sonra bu dosya, sonra docs/KOORDINATOR_NOTLARI.md "Koordinatör notları".
 
 - **Kullanıcının isteği (1 Aralık akşam):** Prompt R'yi yap: `docs/tasarim/yeni/YENIDEN_TASARIM.md`'yi baştan sona uygula. Sıra: R0 güvenli alan, R1 tokenlar, R2 kurulum, R3 adım, R4 Bugün, R5 Öğünler, R6 Ölçüm ve 3B klipler, R7 İlerleme, R8 Daha, R9 kart pencere ve haftalık özet, R10 tablet ve iki tema. Her adımda önce/sonra görüntüsü (`docs/tasarim/yeni/ekran/`), testler, commit ("R1 tokenlar" …), bu dosya. Soru sorma, Türkçe raporla. Bitince 1.13.0 ve `docs/R_RAPORU.md` (telefon için 5 deneme maddesi), sonra dur.
-- **Şu an:** R0–R3 bitti (son: R3 adım; adım kutusu Bugün'de geçici olarak kalorinin altında, R4'te yerleşim).
-- **Sıradaki adım:** R4 Bugün: selamlama (Unbounded, saate göre, ad yoksa virgülsüz), tarih, seri çipi, profil yuvarlağı (Daha'ya); Gece 240° yay göstergesi + ışıltı / Gün mercan dolu kart + beyaz çubuk; adım + su kutuları (2 sütun); protein çubuğu; kilo kutusu (trend, değişim, Tartı); öğünler; günün görevi tek satır; haftalık kontrol kartı. Alt gezinme: Bugün, Öğünler, (+ hızlı ekle), İlerleme, Ölçüm.
+- **Şu an:** R0–R4 bitti (658caa2 R4 Bugün: selamlama, Gece yay / Gün kartı, adım+su kutuları, protein, kilo, öğünler, görev satırı, orta (+) hızlı ekle; Daha profil yuvarlağından).
+- **Sıradaki adım:** R5 Öğünler: gün şeridi (yatay tarih çipleri, üst çubuktaki ok/takvim yerine), öğün kartları (kendi toplamı, yemekler satır, + ekle), Dünkü gibi çipi; yemek ekle: arama tam ekran, son yediklerin/favoriler ilk ekranda, porsiyon büyük sayı + cetvel ya da adım düğmeleri, el ölçüsü görselleri.
 - **Yarım kalan:** yok
-- **Duman testi notu:** 18 adımın 17'si yeşil. "Açılış süresi < 1,5 sn" bu akşam 2,1–3,6 sn ölçüldü. Neden: bilgisayarda başka uygulamalar (diğer Claude pencereleri, qemu sanal makinesi, Opera) işlemciyi %100 dolduruyordu; aynı kod öğlen 0,3–0,6 sn'ydi. Makine boşken yeniden ölç; hâlâ yavaşsa R1'de (Onest, Archivo'dan küçük) incele.
+- **Duman testi notu:** "Açılış süresi < 1,5 sn" bilgisayar %100 meşgulken kırmızı (diğer Claude pencereleri, qemu, Opera). Aynı yükte karşılaştırma (R4): R0 1,7–3,6 sn, R4 1,4–2,8 sn; tasarım gerilemesi yok. R10'da makine boşken yeniden ölç.
 - **Gizlilik kuralı (depo herkese açık: github.com/metehanakhan/denge):**
   - Depoya kullanıcının gerçek adı girmez; örnek profil "Deniz".
   - `docs/tasarim/yeni/*.png` adı piksel olarak içerdiği için .gitignore'da, yalnız yerel referans.
