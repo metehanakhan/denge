@@ -9,6 +9,14 @@ Kullanıcının isteği: "uygulamayı baştan sona tara; şurada olmalı, burada
 - ANA_PLAN'da zaten olan işler burada tekrar edilmez; yalnız "ANA_PLAN §x" diye anılır.
 - Buradaki yeni maddeler, ANA_PLAN'daki sürümlere öneri olarak bağlandı. Koordinatör onaylamadan sürüm içeriğine girmez.
 
+**Koordinatör kararı (3 Aralık 23:00): ONAYLANDI, değişikliklerle.**
+- 1.14.1 kapsamı yalnız: İ-01–İ-03, metin diyeti, İ-05, İ-06, İ-08, Y-04 tek satır, Y-17, Y-20, Ö-08, Ö-06'nın kilo kısmı.
+- Y-01: şelale çubuk yok; başlangıç → şimdi → hedef ilerleme şeridi + tek satır tarih (1.16.0).
+- Ö-09: yalnız en üstteki "öne çıkan" kart saate göre değişir, ekran sırası değişmez.
+- Y-09: hareket görselleri F7 kalite çıtasını geçmeden yayına girmez.
+- İ-30, İ-31, İ-33 kalite kapısı (ANA_PLAN §0.3: K8a, K7a, K6a).
+- Sürümler ANA_PLAN'a işlendi.
+
 **Tasarım onayı:** Görünür her değişiklik CLAUDE.md kuralına tabidir. Önce iki temada görüntü alınır, sonra koordinatör onayı beklenir.
 
 ## Nasıl tarandı

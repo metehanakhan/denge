@@ -51,6 +51,9 @@ Hazırlayan: koordinatör (Claude), 3 Aralık 2026 22:10. Kullanıcı isteği: "
 | K6 Gerçek kullanıcı | Her görüntü iki profille: **yeni** (1–4 gün, 1–3 tartı, eksik ölçü) ve **demo** (45 gün) | |
 | K7 Taşma | Bütün sekme ve alt sayfalar 360 / 390 / 412 px; sayfa ve öğe taşması sıfır | otomatik |
 | K8 Metin bütçesi | Görünür kelime: Bugün ≤ 120, Öğünler ≤ 200, İlerleme ≤ 300, Ölçüm ≤ 220, Ayarlar ≤ 220. Kart başına en çok bir ikincil satır, ≤ 60 karakter. Açıklama (?) içine. İpucu bir kez gösterilir. | otomatik |
+| K7a Kesilme (İ-31) | Medya ya da kart kutusundan taşan etiket, üç noktada kaybolan rozet ve düğme, tam ekran sayfanın kayması | `tools/tasma-denetimi.mjs`, `tools/olcum-tasma.mjs` |
+| K8a Alt sayfa bütçesi (İ-30) | Alt sayfa ≤ 150 kelime; program, bilgi kartları ve beden asistanı ilk adımda ≤ 250 | `tools/kelime-butcesi.mjs` |
+| K6a Az veri (İ-33) | Her grafik 0, 1, 3 ve 7 kayıtla çekilir; düz çizgi ya da boş kutu dizisi yasak | `tools/profiller.mjs` + `tools/i3-cekim.mjs` |
 | K9 Ön sürüm | GitHub **pre-release** APK (`kiloa-X.Y.Z-on.apk`); Pages güncellenmez. Kullanıcı "tamam" deyince kalıcı sürüm + Pages | elle |
 
 **Performans bütçesi (yeni):** ilk açılış (orta Android, soğuk) ≤ 2 sn; ilk yüklenen JS ≤ 350 KB sıkıştırılmış; ekranlar tembel yüklenir. Duman testine süre ölçümü eklenir; aşarsa uyarı.
@@ -92,6 +95,9 @@ Hazırlayan: koordinatör (Claude), 3 Aralık 2026 22:10. Kullanıcı isteği: "
    - Görüntüleri `docs/tasarim/onay/beden/f0-*`, `f1-*` var; koordinatör henüz onaylamadı. 1.14.1 görüntülerine yeni kullanıcı profiliyle yeniden çekilir.
 3. **20:05 düzeltmeleri** (B ve C maddeleri; yapılmamış olanlar).
 4. **K6–K9 altyapısı:** duman testine taşma ve kelime sayacı, iki profil çekim aracı, pre-release akışı (`android.yml`'de `-on` etiketi pre-release olarak).
+5. **İyileştirme listesinden (koordinatör kararları 4, `docs/IYILESTIRME_LISTESI.md`):** İ-05 selamlama (tek satır; ad sığmazsa kısalır, kalori halkası ilk ekranda tam), İ-06, İ-08 (seyrek uykuda boş kutu dizisi yerine nokta), Y-04 tek satır, Y-17, Y-20, Ö-08, Ö-06'nın kilo kısmı (İnceleme 3/3 ile aynı iş). Y-01 bu sürümde yok.
+6. **Gizlilik:** beden planı, testler ve görüntülerde yapay profil (göğüs 110, karın 123, kalça 124, pantolon beli 111, iç bacak 84, boy 184 cm); kullanıcının gerçek ölçüsü hiçbir dosyaya girmez.
+7. **Z6-F1:** koordinatör kararı (a); düzeltmeler (tek satır yönerge + "Nasıl ölçülür?", kalıp tercihi etiketi düğmelerin üstünde, tür çiplerinde 24 px solma) ve yapay profille yeniden çekim.
 
 **Paralel gruplar:**
 - Ajan 1: `olcumModu.js` + css (1, 2).
@@ -165,6 +171,9 @@ Hazırlayan: koordinatör (Claude), 3 Aralık 2026 22:10. Kullanıcı isteği: "
 - **Render:** Yeniden çekim notlardaki RED listesine göre (C'nin işi A'ya geçti: bir ajan).
 - **Kart bileşeni:** Koordinatör renderı onaylayınca `docs/tasarim/yeni/beden/kaliplar.html` yerleşimiyle yapılır. Onay yoksa 1.15.0 kartları SVG yer tutucuyla çıkmaz, 1.16.0'a kayar.
 
+### 2.7a İyileştirme listesinden (koordinatör onayı)
+- Y-05–Y-08, Y-10, Y-11, Y-13–Y-16, Y-18 (metin yerine gösterim); Ö-02 el ölçüsü porsiyon, Ö-03 "Planın hazır" görseli, Ö-10 görünüm tercihleri ekranda. Ayrıntı `docs/IYILESTIRME_LISTESI.md`.
+
 ### 2.8 Yeni: "Neler yeni" ve sorun bildirme
 - **Neler yeni:** Uygulama yeni sürümle ilk açıldığında 3 maddelik kart pencere, bir kez. Metin sürüm notlarından, kelime ≤ 40.
 - **Sorun bildir:** Ayarlar > Hakkında > "Sorun bildir". Hazır e-posta taslağı: sürüm, cihaz, son 20 yerel hata kaydı. **Kişisel veri yok**, gönderen kullanıcı. Yerel hata günlüğü: `window.onerror` ve reddedilen sözler, son 50, cihazda.
@@ -192,6 +201,12 @@ Hazırlayan: koordinatör (Claude), 3 Aralık 2026 22:10. Kullanıcı isteği: "
 - **Beslenme:** kalori + dağılım, dünkü enerji dengesi, çay ve ekmek, protein ortalaması.
 - **Vücut:** ölçü değişimi, kilo dışı ilerleme, kas koruma, beden geçmişi, hareket.
 - **Kurallar:** Sekme seçimi hatırlanır. K8: her sekme ≤ 220 kelime.
+
+### 3.1a İyileştirme listesinden (koordinatör onayı)
+- **Y-01 (değişti):** "Hedefe yolculuk" = başlangıç → şimdi → hedef ilerleme şeridi (`hedefKutulari` dili) + tek satır tarih; şelale çubuk yok (haftalık artış ters çubuk olur, yeni başlayanı korkutur). Z2 Kilo sekmesiyle.
+- Y-02, Y-03; Y-09 (hareket görselleri F7 kalite çıtasını geçmeden yayına girmez).
+- Ö-01 haftalık kontrol olayı, Ö-05 paylaşılabilir hafta kartı (kilo varsayılan gizli), Ö-07 ölçü değişim rozeti.
+- **Ö-09 (daraltıldı):** ekran sırası saate göre değişmez; yalnız en üstteki tek "öne çıkan" kart değişir (sabah tartı, akşam günü tamamla).
 
 ### 3.2 Y6: Dışarıda ya da misafirlikte yemek
 **Tasarım:**
@@ -291,6 +306,7 @@ Koordinatör `referans.py` + vektör verir; A uygular (K1).
 2. **Akıllı hatırlatma (yeni, "daha iyisi"):** Bildirim saatleri kullanıcının gerçek kayıt saatlerinden öğrenilir (son 14 günün medyanı + 30 dk). Hiç kayıt yapılmayan günde akşam tek, nazik hatırlatma. Ayarlardan kapatılır.
 3. **Parolalı yedek (yeni):** Elle yedekte isteğe bağlı parola (Web Crypto AES-GCM, PBKDF2). Otomatik yedek değişmez.
 4. **Tutarlılık oranı (yeni, seri yerine):** "Son 28 günün 24'ünde yazdın". Seri kırılınca cezalandırmayan dil; rozetler buna bağlanır.
+5. **Ö-04 kayıt takvimi ısı haritası ve esnek seri** (iyileştirme listesi), tutarlılık oranıyla birlikte. Y-12 Health Connect sadeleştirmesi 1.17.0 Y8 ile.
 
 ---
 
