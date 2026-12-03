@@ -3,8 +3,8 @@
 Bağlam temizlenirse: önce CLAUDE.md, sonra bu dosya, sonra docs/KOORDINATOR_NOTLARI.md "Koordinatör notları".
 
 - **Kullanıcının isteği (1 Aralık akşam):** Prompt R'yi yap: `docs/tasarim/yeni/YENIDEN_TASARIM.md`'yi baştan sona uygula. Sıra: R0 güvenli alan, R1 tokenlar, R2 kurulum, R3 adım, R4 Bugün, R5 Öğünler, R6 Ölçüm ve 3B klipler, R7 İlerleme, R8 Daha, R9 kart pencere ve haftalık özet, R10 tablet ve iki tema. Her adımda önce/sonra görüntüsü (`docs/tasarim/yeni/ekran/`), testler, commit ("R1 tokenlar" …), bu dosya. Soru sorma, Türkçe raporla. Bitince 1.13.0 ve `docs/R_RAPORU.md` (telefon için 5 deneme maddesi), sonra dur.
-- **Şu an:** R0–R4 bitti (658caa2 R4 Bugün: selamlama, Gece yay / Gün kartı, adım+su kutuları, protein, kilo, öğünler, görev satırı, orta (+) hızlı ekle; Daha profil yuvarlağından).
-- **Sıradaki adım:** R5 Öğünler: gün şeridi (yatay tarih çipleri, üst çubuktaki ok/takvim yerine), öğün kartları (kendi toplamı, yemekler satır, + ekle), Dünkü gibi çipi; yemek ekle: arama tam ekran, son yediklerin/favoriler ilk ekranda, porsiyon büyük sayı + cetvel ya da adım düğmeleri, el ölçüsü görselleri.
+- **Şu an:** R0–R5 bitti (e9c4625 R5 Öğünler: gün şeridi, sade özet, toplamlı öğün kartları, Dünkü gibi çipleri, tam ekran yemek ekle, büyük porsiyon sayısı + gram cetveli, el ölçüsü kartları).
+- **Sıradaki adım:** R6 Ölçüm ve 3B klipler: manken çevresi yeni tokenlar, ölçü satırları büyük sayılarla, Ölçü günü düğmesi, uyku/nabız/tansiyon kutuları; tools/manken ile bölge klipleri (MP4+WebM, 720², ≤250 KB, WebP poster, tembel, azaltılmış harekette yalnız poster).
 - **Yarım kalan:** yok
 - **Duman testi notu:** "Açılış süresi < 1,5 sn" bilgisayar %100 meşgulken kırmızı (diğer Claude pencereleri, qemu, Opera). Aynı yükte karşılaştırma (R4): R0 1,7–3,6 sn, R4 1,4–2,8 sn; tasarım gerilemesi yok. R10'da makine boşken yeniden ölç.
 - **Gizlilik kuralı (depo herkese açık: github.com/metehanakhan/denge):**
