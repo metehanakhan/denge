@@ -92,7 +92,7 @@ export function render(kok) {
           const yd = yedekDurumu(s);
           const apk = !!window.Capacitor?.isNativePlatform?.();
           const alt = yd.yok ? (s.otoYedekHata && apk ? 'Otomatik yedek yapılamadı; dokun, yeniden dene' : 'Henüz yedek yok; Drive, WhatsApp ya da dosyaya')
-            : yd.tur === 'oto' ? `Otomatik yedek: ${yd.ne}, Belgeler/Kiloa` : `Son yedek: ${yd.ne}; Drive, WhatsApp ya da dosyaya`;
+            : yd.tur === 'oto' ? `Otomatik yedek: ${yd.ne}, Belgeler/Kiloa` : `Son yedek: ${yd.ne}`;
           const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
           return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 42)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;
         })()}
@@ -282,7 +282,7 @@ function profilAc() {
     proteinAlan.innerHTML = `<div class="grup kk-protein">
       <div class="liste-ogesi">${simgeKutusu('et', 40)}<span class="esnek"><b>Protein hedefi</b><span>${proteinSecim === 'doktor' ? 'Doktorunun önerdiği miktar' : 'Böbrek için 0,8 g/kg, hedef kiloya göre'}</span></span><span class="kk-deger" data-protein-g>${sayi(g)}<small> g</small></span></div>
       <div class="liste-ogesi kk-protein-secim"><div class="kk-secim" role="group" aria-label="Protein hedefinin kaynağı"><button type="button" data-protein-secim="denge" aria-pressed="${proteinSecim === 'denge'}">Kiloa önerisi</button><button type="button" data-protein-secim="doktor" aria-pressed="${proteinSecim === 'doktor'}">Doktorumun önerisi</button></div></div>
-      ${proteinSecim === 'doktor' ? '<div class="liste-ogesi kk-protein-cetvel" data-protein-cetvel></div>' : ''}
+      ${proteinSecim === 'doktor' ? '<div class="kk-protein-cetvel" data-protein-cetvel></div>' : ''}
     </div>`;
     if (proteinSecim === 'doktor') {
       const { cetvel, cetvelBagla } = await import('../cetvel.js');

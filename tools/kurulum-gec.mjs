@@ -16,6 +16,7 @@ export async function kurulumuGec({ js, bekle }, d = {}) {
     const e = await ekran();
     if (!e) break; // kurulum bitti, Bugün açıldı
     sonuc.ekranlar.push({ ekran: e, soru: await js('return document.querySelectorAll(".kurulum .k-soru").length') });
+    if (deger.once?.[e]) await deger.once[e](); // ekran işlenmeden önce (ör. görüntü al)
     if (e === 'hosgeldin') await tikla('[data-ileri]');
     else if (e === 'ad') { await girdi('#k-ad', deger.ad); await tikla('[data-ileri]'); }
     else if (e === 'cinsiyet') await tikla(`[data-cins="${deger.cins}"]`);
@@ -27,7 +28,7 @@ export async function kurulumuGec({ js, bekle }, d = {}) {
     else if (e === 'gun') await tikla(`[data-akt="${deger.akt}"]`);
     else if (e === 'saat') { await tikla(`[data-saat="${deger.saat}"]`); await tikla('[data-ileri]'); }
     else if (e === 'deneyim') await tikla(`[data-deneyim="${deger.deneyim}"]`);
-    else if (e === 'saglik') await tikla('[data-saglik-yok]');
+    else if (e === 'saglik') { if (deger.saglik?.length) { for (const x of deger.saglik) await tikla(`[data-saglik="${x}"]`); await tikla('[data-ileri]'); } else await tikla('[data-saglik-yok]'); }
     else if (e === 'hiz') await tikla(`[data-hiz="${deger.hiz}"]`);
     else if (e === 'hesap') await bekle(200);
     else if (e === 'plan') { if (deger.planda) await deger.planda(); await tikla('[data-ileri]'); }

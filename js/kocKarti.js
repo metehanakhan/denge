@@ -55,7 +55,7 @@ const sinirla = (v) => Math.max(0, Math.min(100, v));
  * kullanıcının noktası seviye renginde; altında ölçek ve "sen %1,6".
  * deger, enAz, enCok, bant: [alt, üst], olcek: etiketlenecek değerler, sen: noktanın yazısı
  */
-export function aralikSeridi({ deger, enAz = 0, enCok = 2, bant = [0.5, 1.0], olcek = [0, 0.5, 1.0], sen, yaz = (v) => '%' + yuzdeYaz(v), etiket = '' }) {
+export function aralikSeridi({ deger, enAz = 0, enCok = 2, bant = [0.5, 1.0], olcek = [0, 0.5, 1.0], sen, yaz = (v) => '%' + (v === 0 ? '0' : v.toFixed(1).replace('.', ',')), etiket = '' }) {
   const kon = (v) => sinirla(((v - enAz) / (enCok - enAz)) * 100);
   const n = kon(deger);
   const senYazi = sen || `sen ${yaz(deger)}`;

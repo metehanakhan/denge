@@ -75,7 +75,7 @@ test('aralık şeridi doğrusal 0–2: %0,5 → %25, %1 → %50, %1,6 → %80', 
   const h = aralikSeridi({ deger: 1.6, enAz: 0, enCok: 2, bant: [0.5, 1.0], olcek: [0, 0.5, 1.0] });
   assert.match(h, /kk-guvenli" style="left:25%;width:25%"/);
   assert.match(h, /kk-nokta" style="left:80%"/);
-  assert.match(h, /left:50%">%1</);
+  assert.match(h, /left:50%">%1,0</);
   assert.match(h, />sen %1,6</);
   // Sınır dışı değer şeridin içinde kalır
   assert.match(aralikSeridi({ deger: 3.4 }), /kk-nokta" style="left:100%"/);

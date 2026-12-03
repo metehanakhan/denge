@@ -2128,3 +2128,10 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .yan-menu .logo-ad { display: flex; flex-direction: column; line-height: 1.15; }
 .yan-menu .logo-ad small { font-size: 12px; font-weight: 500; color: var(--soluk); }
 .marka-alt { font-size: 14px; color: var(--soluk); margin: 2px 0 0; }
+.kk-protein-cetvel { display: block; padding: 0 16px 8px; }
+.kk-protein-cetvel .cetvel { margin-top: 0; }
+.kk-protein-cetvel .ct-deger { display: none; }
+.kk-protein-cetvel .ct-sar { margin-top: 12px; }
+.kk-protein-cetvel .ct-elle { display: block; margin: 0 auto; }
+.kk-secim button { flex: 1 1 0; min-width: 0; padding: 9px 4px; white-space: nowrap; }
+.kk-protein .liste-ogesi { padding-left: 16px; padding-right: 16px; }
