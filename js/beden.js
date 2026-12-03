@@ -37,7 +37,7 @@ export const NOT = {
   pazu: 'Slim kesim kolda sıkar, regular seç.',
   uyluk: 'Slim ve skinny uylukta sıkar, regular ya da relaxed tapered seç.',
   uzunBoy: 'Long/Lang kalıp varsa onu seç, kol boyunu kontrol et.',
-  uzunBacak: 'L34 ya da L36 ara; çoğu mağazada standart L32.',
+  uzunBacak: 'L34 ya da L36 ara; çoğu mağazada standart boy L32.',
   belYuksekligi: 'Orta ya da yüksek bel ve rahat ön ağ seç; düşük bel oturunca açılır.',
   jeanAcilma: 'Jean giydikçe ~0,5 beden açılır; ilk denemede bel tam otursun, çok bol alma.',
   oturma: 'Oturunca belde kesiyor ya da dizde geriliyorsa daha rahat kalıba geç, bedeni büyütme.',
@@ -180,7 +180,7 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
     if (k != null && b != null && i === b && kumas === 'bilmiyorum') notlar.push(NOT.elastan);
     // F0.8 jean açılma payı
     if (tablo.tur === 'jean' && kumas === 'esnekDegil') notlar.push(NOT.jeanAcilma);
-    if (arada.yok === 'buyuk') notlar.push(`${bulunmaEki(tablo.marka || 'Bu tablo')} ${arada.buyuk} yok; ${arada.kucuk} sınırındasın, esnek kumaş seç ya da ${arada.buyuk} olan markaya bak.`);
+    if (arada.yok === 'buyuk') notlar.push(`${tablo.standart || !tablo.marka ? 'Bu tabloda' : bulunmaEki(tablo.marka)} ${arada.buyuk} yok; ${arada.kucuk} sınırındasın, esnek kumaş seç ya da ${arada.buyuk} olan markaya bak.`);
     if (arada.yok === 'kucuk') notlar.push(`${arada.buyuk} en küçük beden; sınırındasın, biraz bol gelebilir.`);
   } else if (kalip === 'rahat' && bel.oran >= RAHAT_ESIK && i < tablo.bedenler.length - 1) i += 1;
   const a = ar[i];

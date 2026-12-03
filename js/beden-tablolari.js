@@ -7,6 +7,10 @@
 
 export const KONTROL_TARIHI = '2026-11-30';
 const r = (alt, ust = alt) => [alt, ust];
+// Jean boyu (L) formülü: iç bacak ÷ 2,54, en yakın çift (PANTOLON_REHBERI §2). Tablo sınırları bu formülden üretilir:
+// L, (L − 1) ile (L + 1) inç arası (ör. L30/L32 sınırı 31 inç = 78,74 cm). beden.js ve pantolonKalip.js de bunu kullanır.
+export const INC = 2.54;
+export const jeanLBoylari = (liste = [30, 32, 34, 36]) => liste.map((l) => ({ ad: `L${l}`, icBacak: r(Math.round((l - 1) * INC * 100) / 100, Math.round((l + 1) * INC * 100) / 100) }));
 
 export const TABLOLAR = [
   // ---------- Zara ----------
@@ -212,7 +216,7 @@ export const TABLOLAR = [
     id: 'tr-e-jean', marka: 'Türkiye genel', cins: 'e', tur: 'jean', dogrulandi: false, tarih: '2026-12-03', standart: true, ortaNokta: true,
     kaynak: 'docs/tasarim/yeni/PANTOLON_REHBERI.md §2',
     not: 'Türkiye genel jean W (yaklaşık). W44 ve W46 koordinatör eklentisi (aynı 5 cm adım). Marka tablosu her zaman önce gelir.',
-    boylar: [{ ad: 'L30', icBacak: r(73.5, 78.5) }, { ad: 'L32', icBacak: r(78.5, 83.5) }, { ad: 'L34', icBacak: r(83.5, 88.5) }, { ad: 'L36', icBacak: r(88.5, 93.5) }],
+    boylar: jeanLBoylari(),
     bedenler: [[30, 78], [32, 83], [34, 88], [36, 93], [38, 98], [40, 103], [42, 108], [44, 113], [46, 118]].map(([w, alt]) => ({ ad: `W${w}`, bel: r(alt, alt + 3) })),
   },
   {
