@@ -365,7 +365,7 @@ export function gorevSatiri(a) {
   const g = gg.gorevler[i];
   return `<section class="kart gorev-kart gorev-satir">
     <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
-    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${etiket}, ${biten + 1}/${n}</span><b>${esc(gorevMetni(g, a))}</b></button>
+    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gg.rutin ? 'Görev' : etiket + ','} ${biten + 1}/${n}</span><b>${esc(gorevMetni(g, a))}</b></button>
     ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
   </section>`;
 }
