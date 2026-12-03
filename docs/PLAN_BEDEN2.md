@@ -92,7 +92,7 @@ Kural: 1.14.0 (grafik, uyarı kartları, Kiloa) yayınlanmadan Z6 kodu main'e gi
 | | | H&M jean | W42 (arada W40/W42) | W42 (arada W40/W42; bilmiyorum → elastan notu, esnek değil → jean açılma notu, esnek → W40) |
 | | | Koton pantolon | 52 | 52 (**arada 52/54, yok**: "Koton'da 54 yok") |
 | aralık dışı | p.beli 113,8 (göbek büyük profili) | Mavi jean | W44 (hatalı "tamam") | **arada W44/W46** → W44 + "Mavi'de W46 yok" notu (aralık dışı kuralı) |
-| göbek yakın | göğüs 110, karın 111, kalça 112, p.beli 104 | tümü | | değişmez (kural tetiklenmez) |
+| göbek yakın | göğüs 110, karın 114, kalça 112, p.beli 104 | tümü | | değişmez (kural tetiklenmez) |
 | bel yüksekliği | p.beli 111, karın 123 | pantolon notu | yok | **"orta ya da yüksek bel" notu** (123 ≥ 119) |
 | uzun bacak | boy 190, iç bacak 88 | Mavi jean | L34 | L34 + **"L34 ya da L36 ara"** notu |
 
@@ -218,7 +218,7 @@ Kaynak: **`docs/tasarim/yeni/PANTOLON_REHBERI.md`** (koordinatör düzenlemesi; 
 - **0,0–0,6 sn:** Manken önden, kamera bel–kalça yakın planı. Pantolon yok, iç çamaşırı (mevcut manken giysisi).
 - **0,6–1,8 sn:** Mezura sağ yandan başlar, kemer hizasında (göbek deliğinin 3–5 cm altı, kalça kemiğinin üstü) **önden hafif aşağı eğik** sarılır, arkadan dolanır. Mezura şeridi Kiloa turuncusu (`#FF8A5B`), cm çizgileri görünür.
 - **1,8–2,6 sn:** Kamera 15° döner. Arkada mezuranın düşmediği görünür; bir parmak payı ipucu (ince beyaz çizgiyle parmak silüeti).
-- **2,6–3,2 sn:** Uçlar önde buluşur; okunan değer balonu (uydurma "102 cm", kişinin ölçüsü değil); hafif zum-out, döngü başına yumuşak geçiş.
+- **2,6–3,2 sn:** Uçlar önde buluşur; okunan değer balonu ("98 cm": mankenin kendi ölçüsü, koordinatör kararları 4 madde 3e; kişinin ölçüsü değil); hafif zum-out, döngü başına yumuşak geçiş.
 
 **Kartlar:**
 1. **Duruş:** "Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur."
