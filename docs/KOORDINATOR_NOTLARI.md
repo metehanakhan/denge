@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **KOORDİNATÖR DENETİMİ 6 (3 Aralık 23:40, İ-05 selamlama 4098336; 360×740 ve 412×915, uzun ad denemesi "Abdurrahman Can").** Kalori halkası artık ilk ekranda tam, selam tek satır: iyi. **1.14.1'den önce düzelt:**
+  - (1) **Ad ortadan kesiliyor:** "İyi geceler, Abdurrah…". Ad yarıda kesilmez. Kural: yalnız ilk ad ("Abdurrahman"); sığmazsa yazı boyutu `clamp` ile en çok %20 küçülür; o da yetmezse yalnız selam ("İyi geceler") kalır. Üç nokta yok.
+  - (2) **360 px'te tarih iki satıra kırılıyor** ("Perşembe, 3 / Aralık"); başlık satırı sıkışıyor. Dar ekranda kısa biçim "Per, 3 Ara" ya da `white-space:nowrap` + kısaltma. Tarih her genişlikte tek satır.
+  - (3) **360 px'te Adım kartındaki ilerleme halkası nokta kadar küçülüyor** (412'de normal). Halka en az 28 px; sığmıyorsa sayının altına iner. K7 taşma aracına "en küçük boyut" denetimi eklensin (görünür SVG < 20 px = hata).
+  - (4) Küçük, eski: Bugün'deki `.isilti` (420 px bulanık daire) 360 px'te belge genişliğini 376 px yapıyor; pencere kaymıyor ama Android WebView'da yatay oynama riski. Kapsayıcıya `overflow-x: clip`.
+  - Denetim 5'in üç maddesi ve Kararlar 4 (yapay profil, F1, F2) henüz gelmedi; bekleniyor.
 - **KOORDİNATÖR DENETİMİ 5 (3 Aralık 23:05, main 340c9f4'ün çalışma ağacı; kendi araçlarım, 360/390/412 px, demo + yeni kullanıcı 1/3/8 tartı).** İnceleme 3'ün dört maddesi **geçti**; 1.14.1'den önce üç küçük iş:
   - **Geçenler:** Ölçüm modu 9 bölge × 3 adım × 3 genişlik (99 durum) hiçbirinde dikey kayma yok, 360×740 dahil; Pazu etiketi medya kutusunun içinde (sol 22 px, sağ 129 px). Kilo kartı: 1 tartıda "ilk tartın", 3 tartıda büyük sayı son tartı + "ilk tartıdan −0,9 kg" + noktalar, demo'da trend çizgisi ve "trend" ikincil satırda. Kelime: Bugün 103, Öğünler 196, İlerleme 282, Ölçüm 205, Ayarlar 199 (hepsi K8 içinde).
   - **(1) Kilo kartı, 7+ tartı ama 10 günden kısa:** 8 tartıda kart hâlâ "Trend 7 tartıdan sonra belirginleşir" diyor; kullanıcının 8 tartısı var, cümle yanlış. Eksik koşul gün ise "Trend 10. günden sonra belirginleşir (4/10)" yazsın; eksik koşul tartıysa "(3/7)". Ayrıca 6+ noktada her noktanın değer etiketi kalabalık (8 etiket zikzak): yalnız ilk ve son tartının değeri yazsın, öbürleri yalnız nokta.
