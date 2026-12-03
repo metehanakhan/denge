@@ -22,7 +22,7 @@ const SAGLIK = `s.saglikVeri ??= {};
   s.saglikVeri.tansiyon = Array.from({ length: 24 }, (_, i) => ({ t: ge(a, -Math.floor((23 - i) / 2) * 1 - Math.floor((23 - i) / 2)), zaman: i % 2 ? '21:00' : '08:00', buyuk: Math.round(124 + r(i, 4) * 9 - i * 0.2), kucuk: Math.round(80 + r(i, 5) * 6 - i * 0.1), nabiz: 70 }));`;
 
 // Bugünün saatlik adımı (demo veride yok): sabah yürüyüşü, öğle, akşam; şimdiki saate kadar
-const SAATLIK = `const g = (s.gunler[a] ??= { ogun: {} }); const h = [0,0,0,0,0,0,40,620,880,310,260,240,920,450,300,280,520,610,0,0,0,0,0,0]; const simdi = new Date().getHours(); g.adimSaatlik = h.map((v, i) => (i <= simdi ? v : 0)); g.adim = g.adimSaatlik.reduce((x, y) => x + y, 0) + 1200; g.adimKaynak = 'hc';`;
+const SAATLIK = `const g = (s.gunler[a] ??= { ogun: {} }); const h = [0,0,0,0,0,0,40,620,880,310,260,240,920,450,300,280,520,610,0,0,0,0,0,0]; const simdi = new Date().getHours(); const ham = h.map((v, i) => (i <= simdi ? v : 0)), top = ham.reduce((x, y) => x + y, 0) || 1, gunluk = g.adim || 7440; g.adimSaatlik = ham.map((v) => Math.round((v / top) * gunluk)); g.adimSaatlik[simdi] += gunluk - g.adimSaatlik.reduce((x, y) => x + y, 0); g.adim = gunluk;`;
 const YERLER = [
   { id: 'ilerleme-kilo', rota: 'ilerleme', hedef: '[data-tur="kilo"]' },
   { id: 'ilerleme-kalori', rota: 'ilerleme', hedef: '[data-tur="kalori"]' },

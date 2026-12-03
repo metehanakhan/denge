@@ -243,7 +243,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   });
   const kal = o.gunler.map((d) => { const t = gunToplam(d); return t.kayit ? t.k : NaN; });
   grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: { alt: Math.round(o.pl.hedef * 0.93), ust: Math.round(o.pl.hedef * 1.07) },
-    etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
+    etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
   grafikBagla(sayfa);
   if (isaretle) isaretDegistir(a, 'ozet', true);
 }

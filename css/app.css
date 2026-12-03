@@ -2238,3 +2238,12 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .g-tn-daire { width: 8px; height: 8px; border-radius: 50%; background: var(--metin); }
 .g-tn-elmas { width: 7px; height: 7px; background: var(--metin); transform: rotate(45deg); }
 .g-tn-ozet { margin-top: 8px; }
+
+/* Bitmemiş gün: taralı, nötr (İnceleme 2, madde 10) */
+.g-tarama-zemin { fill: var(--g-kutu); }
+.g-tarama { stroke: var(--g-etiket); stroke-width: 2; }
+/* Haftanın özeti (İnceleme 2, madde 9): kilo kutusu kırmızı değil, kilo kimlik rengi (Gün: koyu amber, beyaz yazı 5,4:1) */
+:root[data-tema="acik"] .ozet-kutular > div:last-child { background: #9A5B00; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-cizgi { stroke: #FFFFFF !important; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-son { fill: #FFFFFF !important; stroke: #9A5B00; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-bant { fill: #FFFFFF !important; opacity: .22; }

@@ -107,6 +107,11 @@ test('hedefKutulari: hedefi geçen gün ✓, bugün balonlu; kalori bandında �
   etiketleriDenetle(s, 'kutular');
   const k = hedefKutulari({ degerler: [1700, 2000, 2300], hedef: 1980, bant: { alt: 1841, ust: 2119 }, etiketler: ['a', 'b', 'c'] });
   assert.equal((k.match(/class="g-tik"/g) || []).length, 1, 'kalori: yalnız aralıktaki gün ✓');
+  // Bitmemiş gün: taralı, ✓ yok, bölge rengi yok, balonda "bugün, devam ediyor"; hiçbir öğede iki style yok
+  const dv = hedefKutulari({ degerler: [1800, 2000, 1004], hedef: 1980, bant: { alt: 1841, ust: 2119 }, etiketler: ['a', 'b', 'Bugün'], bugun: 2, devam: 2 });
+  assert.match(dv, /g-suruyor" style="[^"]*fill:url\(#ht/);
+  assert.match(dv, /bugün, devam ediyor/);
+  assert.ok(!/<[^>]*style="[^"]*"[^>]*style="/.test(dv + s + k), 'çift style özniteliği');
   for (const n of [0, 1, 2, 8]) NaNYok(hedefKutulari({ degerler: Array(n).fill(5000), hedef: 9000, etiketler: Array(n).fill('x') }), `kutular ${n}`);
 });
 
