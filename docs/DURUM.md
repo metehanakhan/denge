@@ -9,7 +9,9 @@ Son güncelleme: 3 Aralık 2026, A (koordinatör kararları 4'ten sonra).
 | İnceleme 3/4: metin diyeti | 1.14.1 | Ajan çalışıyor | ajan worktree | K2, K8 | `tools/kelime-butcesi.mjs` |
 | Gizlilik: yapay beden profili | 1.14.1 | Ajan çalışıyor | ajan worktree | K2 | Gerçek ölçüler plan, test ve görüntülerden çıkarılıyor; geçmiş yeniden yazılmaz |
 | Z6-F1 düzeltmeleri ve yeniden çekim | 1.14.1 | Ajan çalışıyor | aynı ajan | K4, K6, K7 | Koordinatör kararı (a) |
-| İ-05 selamlama, İ-08 uyku noktası, Y-04, Y-17, Y-20, Ö-08 | 1.14.1 | Sırada | | K4, K8 | Metin ajanı birleşince (aynı dosyalar) |
+| İ-08 seyrek uyku | 1.14.1 | Bitti | main (5c18fe7) | K4 | Son 30 günün noktaları ve 7–9 saat bandı |
+| Ö-08 nokta rengi satırı | 1.14.1 | Gerek yok | | | Zaten bir kez kapatılınca çıkmıyor |
+| İ-05 selamlama, Y-04, Y-17, Y-20 | 1.14.1 | Sırada | | K4, K8 | Metin ajanı birleşince (aynı dosyalar) |
 | K6 profiller ve çekim aracı | 1.14.1 | Bitti | main | | `tools/profiller.mjs`, `tools/i3-cekim.mjs` |
 | K7 taşma denetimi | 1.14.1 | Bitti, dumana bağlı | main (f2317c3) | | İki hata düzeltildi: tuzlu rozeti, yağ oranı (?) |
 | K8 kelime bütçesi dumana | 1.14.1 | Bekliyor | | | Metin ajanının aracı birleşince |
