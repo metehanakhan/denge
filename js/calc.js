@@ -432,12 +432,17 @@ export function hallYolu(p, baslangicKg, oran = 1, { gun = 1095, yag = null } = 
   const erkek = p.cinsiyet !== 'k';
   const h = new Hall({ kilo: baslangicKg, boy: p.boy, yas: p.yas || 35, erkek, pal: p.aktivite || 1.375, yagYuzde: yag ?? yagDurumu(p, null, baslangicKg).oran });
   const taban = erkek ? 1500 : 1200;
+  // plan() ile aynı sınırlar: insülin / şeker ilacında hız en çok Dengeli, açık ≤ bakımın %20'si ve ≤ 500 kcal
+  // (İnceleme 1, madde 1: kurulumdaki tarih ile kcal aynı hesaptan gelsin)
+  const insulin = !!p.saglik?.insulin;
+  const hiz = insulin ? Math.min(p.hiz || 0.75, 0.75) : p.hiz || 0.75;
   const yol = [{ g: 0, kg: h.kilo }];
   let hedef = 0, varis = null;
   for (let d = 0; d < gun; d++) {
     if (d % 7 === 0) {
       const bakim = h.bakim();
-      const acik = Math.min((h.kilo * (p.hiz || 0.75) / 100) * kgEnerji(h.F) / 7, 1000, bakim * 0.3);
+      let acik = Math.min((h.kilo * hiz / 100) * kgEnerji(h.F) / 7, 1000, bakim * 0.3);
+      if (insulin) acik = Math.min(acik, bakim * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst);
       hedef = Math.max(taban, bakim - acik);
     }
     h.gun(hedef * oran, hedef * oran * 0.5);
@@ -585,6 +590,34 @@ export function hizKilidi(p, v, bugun = anahtar()) {
   return null;
 }
 export const hizSecilebilir = (p, v, bugun) => !hizKilidi(p, v, bugun);
+
+// Kurulum "Ne hızla gitmek istersin?" seçenekleri (İnceleme 1, madde 1). Her seçeneğin kcal'i plan()'dan, varış günü
+// aynı sınırlarla hallYolu()'ndan gelir. Bir güvenlik sınırı (ilaç, taban, açık tavanı) iki seçeneği aynı kcal'e
+// eşitliyorsa tek seçenek kalır: grupta Dengeli varsa o (önerilen), yoksa en hızlısı; `sinir` nedeni yazar,
+// `degerler` gruptaki hız değerleri. Böylece aynı kcal hiçbir zaman iki farklı tarihle görünmez.
+export function hizSecenekleri(t, bugun = anahtar()) {
+  const l = [];
+  for (const h of HIZLAR) {
+    const kilit = hizKilidi(t, h.v, bugun);
+    if (kilit) { l.push({ ...h, kilit, degerler: [h.v] }); continue; }
+    const tt = { ...t, hiz: h.v, uyarlanabilir: false };
+    const pl = plan(tt);
+    const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
+    const x = { ...h, hedef: pl.hedef, varisGun: yol?.varis ?? null, degerler: [h.v], sinir: null };
+    const once = [...l].reverse().find((y) => !y.kilit);
+    if (once && once.hedef === x.hedef) {
+      const kalan = once.v === 0.75 ? once : x;
+      kalan.degerler = [...once.degerler, h.v];
+      kalan.sinir = pl.insulin ? 'İlacın nedeniyle hız sınırlı'
+        : pl.tabanaTakildi ? `Günde en az ${pl.hedef.toLocaleString('tr-TR')} kcal sınırı nedeniyle hız sınırlı`
+          : 'Güvenlik sınırı nedeniyle hız sınırlı';
+      if (kalan === once) continue;
+      l.splice(l.indexOf(once), 1);
+    }
+    l.push(x);
+  }
+  return l;
+}
 export const INSULIN_NOTU = 'Kilo verirken şeker ilacının dozunun ayarlanması gerekebilir; başlamadan doktoruna söyle. Titreme, terleme, baş dönmesi olursa şekerini ölç.';
 
 // Hızlı kayıp: ilk tartıdan 14 gün sonra başlayan, art arda 3 haftanın her birinde trend kilonun %1,5'inden fazla

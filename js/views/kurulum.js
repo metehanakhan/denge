@@ -3,7 +3,7 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu, hizKilidi } from '../calc.js';
+import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri } from '../calc.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
@@ -156,14 +156,10 @@ function govde(t) {
     <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri>Devam</button></div>`;
   }
   if (e === 'hiz') return `${baslik('Ne hızla gitmek istersin?')}
-    <div class="k-liste">${HIZLAR.map((h) => {
-      const tt = { ...t, hiz: h.v, uyarlanabilir: false };
-      const pl = plan(tt);
-      const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
-      const varis = yol?.varis != null ? (() => { const d = new Date(); d.setDate(d.getDate() + yol.varis); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
-      const kilit = hizKilidi(t, h.v);
-      if (kilit) return kart(`data-hiz="${h.v}" disabled aria-disabled="true"`, false, `<span class="k-kart-yazi"><b>${h.ad}</b><span class="kilit-neden">${ikon('kilit', 'k')}${kilit}</span></span>`);
-      return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(pl.hedef)} kcal</span></span>`);
+    <div class="k-liste">${hizSecenekleri(t).map((h) => {
+      if (h.kilit) return kart(`data-hiz="${h.v}" disabled aria-disabled="true"`, false, `<span class="k-kart-yazi"><b>${h.ad}</b><span class="kilit-neden">${ikon('kilit', 'k')}${h.kilit}</span></span>`);
+      const varis = h.varisGun != null ? (() => { const d = new Date(); d.setDate(d.getDate() + h.varisGun); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
+      return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(h.hedef)} kcal</span>${h.sinir ? `<span class="kilit-neden" data-hiz-sinir>${ikon('kilit', 'k')}${h.sinir}</span>` : ''}</span>`);
     }).join('')}</div>
     ${t.hiz >= 1 && t.deneyim !== 'var' ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}`;
   if (e === 'hesap') return `<div class="k-hesap">
