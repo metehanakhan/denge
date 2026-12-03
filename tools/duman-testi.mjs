@@ -554,6 +554,16 @@ await adim('Açılış süresi (CPU 4× yavaş, orta seviye Android benzeri) < 1
   dogrula(en < 1500, `ilk çizim ${en} ms`);
 });
 
+// ---------- K6–K8 kapıları (ANA_PLAN §0.3): ayrı araçlar, kendi tarayıcılarıyla ----------
+const { execFile } = await import('node:child_process');
+const arac = (ad, ...arg) => new Promise((coz) => execFile(process.execPath, [join(KOK, 'tools', ad), ...arg], { timeout: 600000, maxBuffer: 4 << 20 },
+  (h, cikti, hata) => coz({ kod: h ? (h.code ?? 1) : 0, cikti: String(cikti || '') + String(hata || '') })));
+await adim('K7 taşma: sekme ve alt sayfalar 360 px, yeni kullanıcı (tam denetim: tools/tasma-denetimi.mjs)', async () => {
+  const r = await arac('tasma-denetimi.mjs', '--hizli');
+  dogrula(r.kod === 0, r.cikti.trim().split('
+').slice(0, 6).join(' | '));
+});
+
 // ---------- Kapanış ----------
 const basarisiz = sonuclar.filter((x) => !x.tamam);
 console.log(`\n${sonuclar.length - basarisiz.length}/${sonuclar.length} adım geçti${hatalar.length ? ` · konsol hatası: ${hatalar.length}` : ''}`);

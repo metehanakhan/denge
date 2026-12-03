@@ -54,7 +54,7 @@ function besinSatir(b) {
   const kcal = Math.round((b.k * p.g) / 100);
   return `<button class="liste-ogesi" data-besin="${esc(b.id)}">
     <span class="yogunluk ${yogunluk(b)}" title="Kalori yoğunluğu"></span>
-    <span class="esnek"><b>${esc(b.ad)}${tuzlu(b) ? ' <span class="rozet tuzlu">tuzlu</span>' : ''}</b><span>${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
+    <span class="esnek">${tuzlu(b) ? `<b class="ad-ekli"><span class="ad">${esc(b.ad)}</span><span class="rozet tuzlu">tuzlu</span></b>` : `<b>${esc(b.ad)}</b>`}<span>${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
     <span class="sag-deger">${sayi(kcal)}<small>kcal</small></span>
   </button>`;
 }
