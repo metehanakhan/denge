@@ -366,7 +366,7 @@ await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz say�
   await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v));`);
   for (const r of KIMLIK_EKRANLAR) {
     await git(`/?kimlik=${r}#/${r}`); await bekle(900);
-    const n = await js(`return [...document.querySelectorAll('#icerik .dugme')].filter((d) => !d.matches('.ikincil-d, .hayalet, .tehlike') && d.offsetParent && getComputedStyle(d).backgroundColor === getComputedStyle(document.documentElement).getPropertyValue('--mercan').trim().replace(/^#(..)(..)(..)$/, (_, a, b, c) => 'rgb(' + [a, b, c].map((x) => parseInt(x, 16)).join(', ') + ')')).map((d) => d.textContent.trim())`);
+    const n = await js(`return [...document.querySelectorAll('#icerik .dugme')].filter((d) => !d.matches('.ikincil-d, .hayalet, .tehlike') && d.offsetParent && getComputedStyle(d).backgroundColor === getComputedStyle(document.documentElement).getPropertyValue('--birincil-zemin').trim().replace(/^#(..)(..)(..)$/, (_, a, b, c) => 'rgb(' + [a, b, c].map((x) => parseInt(x, 16)).join(', ') + ')')).map((d) => d.textContent.trim())`);
     dogrula(n.length <= 1, `${r}: ${n.length} birincil düğme: ${n.join(' | ')}`);
   }
   // Birim kuralı: sayı gösteren her öğede birim var (oran ve beden harfi data-birimsiz ile açıkça işaretli)
@@ -377,8 +377,8 @@ await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz say�
     dogrula(!kotu.length, `${r}: birimsiz sayı: ${kotu.join(' | ')}`);
   }
   await git('/?kimlik=m#/bugun'); await bekle(900);
-  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik svg.mezura').length >= 2`), 'Bugün: halka var ya da mezura yok');
-  dogrula(await js(`return /\\d+ \\/ [\\d.]+ kcal/.test(document.querySelector('[data-tur="kalori"] svg.mezura').getAttribute('aria-label'))`), 'mezura aria-label');
+  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 2`), 'Bugün: halka var ya da mezura yok');
+  dogrula(await js(`return /\\d+ \\/ [\\d.]+ kcal/.test(document.querySelector('[data-tur="kalori"] .mezura').getAttribute('aria-label'))`), 'mezura aria-label');
 });
 
 await adim('Açılış süresi (CPU 4× yavaş, orta seviye Android benzeri) < 1,5 sn', async () => {

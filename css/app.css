@@ -1,54 +1,77 @@
-/* Denge — kimlik "Mezura" (docs/kimlik/KIMLIK.md, docs/TEMA.md, 1 Aralık 2026): mürekkep laciverti, mezura sarısı, tek birincil eylem mercan.
+/* Denge — Prompt R tasarımı: koyu tema "Gece" (cam kartlar, ışıltı, ince büyük rakam), açık tema "Gün" (beyaz kartlar, renkli kutular, kalın rakam). Kaynak: docs/tasarim/yeni/YENIDEN_TASARIM.md, docs/TEMA.md. */
    Veri renkleri: protein = mercan, karbonhidrat = lavanta, yağ = amber, su = Ege mavisi, iyi = zümrüt, risk = kırmızı.
    Anlamı renkte olan skalalar (BKİ, besin yoğunluğu, bel/boy riski) trafik ışığı renklerinde kalır. */
-@font-face { font-family: 'Archivo'; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(../fonts/archivo-latin.woff2) format('woff2-variations'), url(../fonts/archivo-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Archivo'; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(../fonts/archivo-latin-ext.woff2) format('woff2-variations'), url(../fonts/archivo-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url(../fonts/onest-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url(../fonts/onest-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF; }
+/* Karşılama yazısı (yalnız .karsilama): Unbounded 600, Türk alfabesine alt kümelenmiş */
+@font-face { font-family: 'Unbounded'; font-weight: 600; font-display: swap; src: url(../fonts/unbounded-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Unbounded'; font-weight: 600; font-display: swap; src: url(../fonts/unbounded-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA; }
 
 :root {
-  /* Kimlik "Mezura" (docs/kimlik/KIMLIK.md, docs/TEMA.md): zemin, yüzey, ince; sarı = ölçü/ilerleme, mercan = tek birincil eylem ve hedef çizgisi */
-  --taban: #152238;
-  --zemin: #152238;
-  --yuzey: #1D2D47;
-  --yuzey-2: #24375A;
-  --cizgi: #34476A;
-  --ince: #34476A;
-  --orta: #2A3D5E;
-  --soluk: #9AA6BF;
-  --metin: #ECEFF4;
-  --metin-guclu: #ECEFF4;
-  --metin-2: #9AA6BF;
-  /* Saydam katmanlar için kanal değerleri (açık temada değişir) */
-  --k-cizgi: 52 71 106; --k-orta: 42 61 94; --k-soluk: 154 166 191; --k-yuzey: 29 45 71; --k-zemin: 21 34 56; --k-metin: 236 239 244; --k-sayfa: 21 34 56; --k-menu: 21 34 56;
-  --sayfa-1: #152238; --sayfa-2: #152238; --risk-metin: #F87171; --tehlike-metin: #FCA5A5; --su-metin: #A9D2F8;
-  --mezura: #F2C230;
-  --mezura-cizgi: #152238;
-  --mezura-kenar: #F2C230; /* şeridin dolu kısmının kenarı: açık temada zeminden ayrışsın diye koyu */
-  --hedef: #FF6B4A; /* mezuradaki hedef çizgisi */
-  --mercan: #FF6B4A;
-  --vurgu: #FF6B4A;
-  --vurgu-yazi: #FF8466;
-  --vurgu-metni: #152238;
-  --nane: #57D3A6;
-  --isik-sol: #FF6B4A;
-  --isik-sag: #FF8466;
-
-  --protein: #FF6B4A;
-  --karb: #A78BFA;
-  --yag: #FBBF24;
-  --su: #5BA8F0;
-  --iyi: #57D3A6;
+  /* Gece (koyu, varsayılan): Oura/Whoop havası. Kart cam (yarı saydam + ince çerçeve + üstte iç parlaklık). */
+  --taban: #0E1322;
+  --zemin: #0E1322;
+  --yuzey: rgb(255 255 255 / .045);
+  --yuzey-dolu: #161C2D;          /* alt sayfa, kart pencere: dolu */
+  --yuzey-2: rgb(255 255 255 / .07);
+  --cizgi: #2A3246;
+  --ince: #262D40;
+  --orta: #20283A;
+  --soluk: #9AA3B8;
+  --metin: #F2F4F8;
+  --metin-guclu: #F2F4F8;
+  --metin-2: #9AA3B8;
+  --k-cizgi: 42 50 70; --k-orta: 32 40 58; --k-soluk: 154 163 184; --k-yuzey: 22 28 45; --k-zemin: 14 19 34; --k-metin: 242 244 248; --k-sayfa: 22 28 45; --k-menu: 20 26 44;
+  --sayfa-1: #161C2D; --sayfa-2: #161C2D; --risk-metin: #F87171; --tehlike-metin: #FCA5A5; --su-metin: #A9D2F8;
+  /* Konu renkleri: kalori mercan, adım yeşil, su mavi, protein mor, kilo ve ilerleme sarı */
+  --mercan: #FF7A5C;
+  --vurgu: #FF7A5C;
+  --vurgu-yazi: #FF8D6A;
+  --vurgu-metni: #0E1322;
+  --hedef: #FF7A5C;
+  --mezura: #FFC857;               /* eski ad: kilo ve ilerleme */
+  --mezura-cizgi: #0E1322;
+  --mezura-kenar: #FFC857;
+  --nane: #5BE49B;
+  --su: #7CC4FF;
+  --protein: #B48CFF;
+  --karb: #FFB86B;
+  --yag: #F2D16B;
+  --iyi: #5BE49B;
   --uyari: #FBBF24;
   --risk: #EF4444;
+  --isik-sol: #FF9A6B;
+  --isik-sag: #FF5E62;
+  --kalori-dolgu: linear-gradient(90deg, #FF9A6B, #FF5E62);
+  --adim-dolgu: #5BE49B;
+  --su-dolgu: linear-gradient(90deg, #7CC4FF, #3D8BFD);
+  --protein-dolgu: linear-gradient(90deg, #B48CFF, #8B5CF6);
+  --kilo-dolgu: #FFC857;
+  --birincil-zemin: #FFFFFF;
+  --birincil-yazi: #0E1322;
+  --kart-zemin: rgb(255 255 255 / .045);
+  --kart-cerceve: 1px solid rgb(255 255 255 / .07);
+  --kart-golge: inset 0 1px 0 rgb(255 255 255 / .06);
+  --kart-bulanik: blur(12px);
+  --menu-zemin: #141A2C;
+  --sekme-soluk: #8E98AE;
+  --sayi-agirlik: 300;             /* büyük rakam ince */
+  --baslik-agirlik: 620;
+  /* Gün kutuları (Gece'de cam kart): beyaz yazı AA */
+  --kutu-yazi: #FFFFFF;
+  --kutu-kalori: #CC4125;
+  --kutu-adim: #14804F;
+  --kutu-su: #2A6DD8;
+  --kutu-protein: #7C4CE8;
 
   /* ---------- Tasarım dili: bütün ekranlar yalnızca bu belirteçleri kullanır ----------
      Boşluk 4-8-12-16-24-32 · yazı 12/14/16/20/24/32 (rem, telefonun yazı boyutuna uyar; sayılar tabular-nums)
      köşe 3 kademe · derinlik 3 kademe · ikon 22 px, çizgi 1,8 · hareket 150/220/320 ms, tek eğri (+ alt sayfalar için yay) */
   --b-1: 4px; --b-2: 8px; --b-3: 12px; --b-4: 16px; --b-5: 24px; --b-6: 32px;
   --y-12: .75rem; --y-14: .875rem; --y-16: 1rem; --y-20: 1.25rem; --y-24: 1.5rem; --y-32: 2rem;
-  /* Köşeler hiyerarşiye göre: alt sayfa 24, grup yüzeyi 18, düğme 14, küçük düğme/giriş 12, çip tam. Gölge ve degrade yok. */
-  --r-1: 12px; --r-2: 14px; --r-3: 18px; --r-4: 24px; --r-tam: 999px;
+  --r-1: 16px; --r-2: 20px; --r-3: 24px; --r-4: 30px; --r-tam: 999px; /* liste/giriş 16, düğme 20, kutu/kart 24, büyük kart/alt sayfa 30 */
   --ikon: 24px; --ikon-k: 18px; --ikon-cizgi: 1.75;
-  /* Archivo genişlik ekseni: rakamlar dar ve ağır (tartı/mezura baskısı), metin normal */
+  /* Rakam genişliği (Onest'te genişlik ekseni yok; değişkenler eski kurallar için duruyor) */
   --rakam-dar: 66%; --rakam: 72%; --baslik-gen: 96%;
   --s-hizli: 150ms; --s-orta: 220ms; --s-yavas: 320ms;
   --egri: cubic-bezier(.2, .8, .2, 1);
@@ -77,7 +100,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   min-height: 100dvh;
-  font-family: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Onest, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-stretch: 100%;
   font-size: var(--y-16); /* telefonun yazı boyutu ayarına uyar */
   line-height: 1.5;
@@ -833,37 +856,59 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 
 /* ---------- Açık tema (Daha > Görünüm: Koyu / Açık / Sistem) ---------- */
 :root[data-tema="acik"] {
-  --taban: #F4F6F9;
-  --zemin: #F4F6F9;
+  /* Gün (açık): ferah ve renkli. Kart beyaz + yumuşak gölge; konular kendi renginde dolu kutu. */
+  --taban: #EFF3F1;
+  --zemin: #EFF3F1;
   --yuzey: #FFFFFF;
-  --yuzey-2: #EEF1F6;
-  --cizgi: #D5DBE5;
-  --ince: #D5DBE5;
-  --orta: #E4E8EF;
-  --soluk: #5B6782;
-  --metin: #152238;
-  --metin-guclu: #152238;
-  --metin-2: #5B6782;
-  --mezura: #E5B21B;
-  --mezura-cizgi: #152238;
-  --mezura-kenar: #9A7400;
-  --hedef: #E0482A;
+  --yuzey-dolu: #FFFFFF;
+  --yuzey-2: #F5F8F6;
+  --cizgi: #D3DCD8;
+  --ince: #DCE4E0;
+  --orta: #E6ECE9;
+  --soluk: #5E6B66;
+  --metin: #14201B;
+  --metin-guclu: #14201B;
+  --metin-2: #5E6B66;
+  --k-cizgi: 211 220 216; --k-orta: 230 236 233; --k-soluk: 94 107 102; --k-yuzey: 255 255 255; --k-zemin: 239 243 241; --k-metin: 20 32 27; --k-sayfa: 255 255 255; --k-menu: 255 255 255;
+  --sayfa-1: #FFFFFF; --sayfa-2: #FFFFFF; --risk-metin: #B42323; --tehlike-metin: #A61E1E; --su-metin: #1E5A99;
   --mercan: #FF6B4A;
   --vurgu: #FF6B4A;
-  --vurgu-yazi: #B23A1C;
-  --vurgu-metni: #152238;
-  --nane: #1E9E74;
-  --isik-sol: #FF6B4A;
-  --isik-sag: #FF8466;
-  --protein: #B23A1C;
-  --karb: #6D4FD1;
-  --yag: #A86A00;
-  --su: #3B8EDB;
-  --iyi: #1E9E74;
+  --vurgu-yazi: #B8391C;
+  --vurgu-metni: #FFFFFF;
+  --hedef: #CC4125;
+  --mezura: #F2A900;
+  --mezura-cizgi: #14201B;
+  --mezura-kenar: #B87F00;
+  --nane: #1A9E62;
+  --su: #2F74E0;
+  --protein: #8B5CF6;
+  --karb: #E8890C;
+  --yag: #C98B00;
+  --iyi: #14804F;
   --uyari: #9A6200;
   --risk: #C22B2B;
-  --k-cizgi: 213 219 229; --k-orta: 228 232 239; --k-soluk: 91 103 130; --k-yuzey: 255 255 255; --k-zemin: 244 246 249; --k-metin: 21 34 56; --k-sayfa: 244 246 249; --k-menu: 244 246 249;
-  --sayfa-1: #F4F6F9; --sayfa-2: #F4F6F9; --risk-metin: #B42323; --tehlike-metin: #A61E1E; --su-metin: #1E5A99;
+  --isik-sol: #FF6B4A;
+  --isik-sag: #FF6B4A;
+  --kalori-dolgu: #FF6B4A;
+  --adim-dolgu: #22B573;
+  --su-dolgu: #3D8BFD;
+  --protein-dolgu: #8B5CF6;
+  --kilo-dolgu: #F2A900;
+  --birincil-zemin: #14201B;
+  --birincil-yazi: #FFFFFF;
+  --kart-zemin: #FFFFFF;
+  --kart-cerceve: 0 solid transparent;
+  --kart-golge: 0 6px 18px rgb(20 40 30 / .06);
+  --kart-bulanik: none;
+  --menu-zemin: #FFFFFF;
+  --sekme-soluk: #66736E;
+  --sayi-agirlik: 800;             /* büyük rakam kalın */
+  --baslik-agirlik: 800;
+  --kutu-yazi: #FFFFFF;
+  --kutu-kalori: #CC4125;
+  --kutu-adim: #14804F;
+  --kutu-su: #2A6DD8;
+  --kutu-protein: #7C4CE8;
   color-scheme: light;
 }
 :root[data-tema="acik"] body { background: var(--zemin); }
@@ -1276,3 +1321,95 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 /* ---------- Birim kuralı (KIMLIK.md): her ölçü sayısının yanında birim; küçük, soluk, aynı satırda ---------- */
 :is(b, .sag-deger, .deger, .satir-rakam, .kahraman-sayi, .buyuk-sayi, .orta-sayi, .mini) > .birim, .sag-deger .birim { font-size: .55em; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--metin-2); margin-left: .18em; white-space: nowrap; display: inline; }
 .hk-birim { fill: var(--soluk); }
+
+
+/* =====================================================================================================
+   R1 — Gece + Gün ortak bileşenleri (docs/tasarim/yeni/YENIDEN_TASARIM.md §1). Ekranlara özgü düzenler R2–R10'da.
+   ===================================================================================================== */
+body { font-family: Onest, system-ui, sans-serif; font-weight: 400; letter-spacing: -.005em; }
+h1, h2, h3, h4 { font-weight: var(--baslik-agirlik); letter-spacing: -.015em; }
+:root[data-tema="acik"] h1, :root[data-tema="acik"] h2 { letter-spacing: -.02em; }
+.ust-bar h1 { font-size: 1.75rem; font-weight: var(--baslik-agirlik); letter-spacing: -.02em; }
+.kahraman-sayi, .buyuk-sayi { font-weight: var(--sayi-agirlik); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.satir-rakam, .ikili-rakam b, .liste-ogesi .sag-deger, .istatistik .deger { font-weight: 600; letter-spacing: -.01em; }
+:root[data-tema="acik"] .satir-rakam, :root[data-tema="acik"] .ikili-rakam b, :root[data-tema="acik"] .istatistik .deger { font-weight: 800; }
+
+/* Karşılama yazısı (yalnız burada Unbounded 600): selamlama, "Hoş geldin", "Planın hazır", kilometre taşı */
+.karsilama { font-family: 'Unbounded', Onest, sans-serif; font-weight: 600; font-size: 1.875rem; line-height: 1.05; letter-spacing: -.01em; color: var(--metin-guclu); }
+
+/* Kart: Gece cam (yarı saydam + ince çerçeve + üstte iç parlaklık), Gün beyaz + yumuşak gölge */
+.kart, .grup, .hikaye-onizleme.kart {
+  background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge);
+  border-radius: var(--r-3); -webkit-backdrop-filter: var(--kart-bulanik); backdrop-filter: var(--kart-bulanik);
+}
+.kart.duz { background: transparent; box-shadow: none; border: 1px solid var(--ince); }
+.grup { overflow: hidden; }
+:root:not([data-tema="acik"]) .grup > .liste-ogesi { border-bottom-color: rgb(255 255 255 / .06); }
+
+/* Birincil düğme: Gece beyaz zemin + koyu yazı, Gün koyu zemin + beyaz yazı. İkincil: yüzey tonu */
+.dugme { background: var(--birincil-zemin); color: var(--birincil-yazi); border-radius: var(--r-2); min-height: 56px; font-weight: 650; letter-spacing: -.01em; border: 0; }
+.dugme.kucuk-d { min-height: 44px; border-radius: var(--r-1); }
+.dugme.ikincil-d { background: var(--yuzey-2); color: var(--metin); border: var(--kart-cerceve); }
+:root[data-tema="acik"] .dugme.ikincil-d { background: #FFFFFF; box-shadow: var(--kart-golge); }
+.dugme.hayalet { background: none; color: var(--metin); }
+.dugme.tehlike { background: transparent; color: var(--metin); border: 1px solid var(--ince); }
+.ikon-dugme { border-radius: 14px; }
+.cip { border-radius: var(--r-tam); }
+.cip[aria-pressed="true"] { background: var(--birincil-zemin); color: var(--birincil-yazi); border-color: var(--birincil-zemin); }
+.girdi { border-radius: var(--r-1); background: var(--yuzey-2); border: var(--kart-cerceve); }
+:root[data-tema="acik"] .girdi { background: #FFFFFF; border: 1px solid var(--ince); }
+.secenek { border-radius: var(--r-3); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); }
+.secenek[aria-pressed="true"] { border: 2px solid var(--metin); }
+
+/* İlerleme çubuğu (eski mezura): yuvarlak iz, konu renginde dolgu, hedef işareti, birimli hedef yazısı */
+.mezura { display: block; width: 100%; }
+.mezura .cg-iz { position: relative; height: 10px; border-radius: 10px; background: rgb(var(--k-metin) / .08); overflow: visible; }
+:root[data-tema="acik"] .mezura .cg-iz { background: #E4EAE7; }
+.mezura .cg-dolu { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: var(--kalori-dolgu); }
+.mezura.konu-protein .cg-dolu { background: var(--protein-dolgu); }
+.mezura.konu-su .cg-dolu { background: var(--su-dolgu); }
+.mezura.konu-adim .cg-dolu { background: var(--adim-dolgu); }
+.mezura.konu-kilo .cg-dolu { background: var(--kilo-dolgu); }
+.mezura.konu-karb .cg-dolu { background: var(--karb); }
+.mezura.konu-yag .cg-dolu { background: var(--yag); }
+:root[data-tema="acik"] .mezura.konu-protein .cg-iz { background: #EDE7FF; }
+.mezura .cg-hedef { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--metin); opacity: .55; }
+.mezura .cg-yazi { display: block; margin-top: 6px; text-align: right; font-size: .8125rem; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.mezura.acilis .cg-dolu { animation: cg-dol 700ms cubic-bezier(.2, .8, .2, 1) both; }
+.mezura.ilerle .cg-dolu { animation: cg-ilerle 600ms ease-out both; }
+@keyframes cg-dol { from { width: 0; } }
+@keyframes cg-ilerle { from { width: var(--cg-once); } }
+
+/* Işıltı (yalnız Gece): ana göstergenin arkasında konu renginde yumuşak daire; ekranda en fazla iki */
+.isilti { position: absolute; width: 420px; height: 420px; border-radius: 50%; filter: blur(70px); opacity: .45; pointer-events: none; z-index: 0; }
+:root[data-tema="acik"] .isilti { display: none; }
+
+/* Alt gezinme: Gece yüzen cam çubuk (köşe 26, kenarlardan 12 px, güvenli alanın üstünde); Gün beyaz, üst köşeler yuvarlak */
+.alt-menu {
+  left: calc(12px + var(--sol-guvenli)); right: calc(12px + var(--sag-guvenli)); bottom: calc(12px + var(--alt-guvenli));
+  height: 70px; padding-bottom: 0; border-radius: 26px; background: rgb(var(--k-menu) / .86);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgb(255 255 255 / .07);
+}
+.menu-ogesi { color: var(--sekme-soluk); font-size: .6875rem; font-weight: 600; }
+.menu-ogesi[aria-current="page"] { color: var(--metin-guclu); }
+.menu-ogesi[aria-current="page"]::before { display: none; }
+.menu-ogesi .ikon-kutu { background: none; }
+:root[data-tema="acik"] .alt-menu {
+  left: 0; right: 0; bottom: 0; height: calc(78px + var(--alt-guvenli)); padding-bottom: var(--alt-guvenli);
+  border-radius: 28px 28px 0 0; background: #FFFFFF; border: 0; box-shadow: 0 -8px 24px rgb(20 40 30 / .06);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) + 28px); }
+
+/* Alt sayfa ve kart pencere: Gece dolu koyu yüzey + ince çerçeve, Gün beyaz + gölge; köşe 30 */
+.sayfa { background: var(--yuzey-dolu); border: var(--kart-cerceve); border-bottom: 0; border-radius: var(--r-4) var(--r-4) 0 0; }
+:root[data-tema="acik"] .sayfa { box-shadow: 0 -10px 40px rgb(20 40 30 / .12); }
+.sayfa::after { background: var(--yuzey-dolu); }
+.yapiskan-alt { background: var(--yuzey-dolu); }
+.hk-pencere { background: var(--yuzey-dolu); border: var(--kart-cerceve); border-radius: var(--r-4); }
+:root[data-tema="acik"] .hk-pencere { box-shadow: 0 20px 50px rgb(20 40 30 / .18); }
+.hk-serit span b { background: var(--metin); }
+
+/* Rozet ve (?) yeni tonlar */
+.rozet { border-radius: var(--r-tam); background: var(--yuzey-2); border: var(--kart-cerceve); }
+:root[data-tema="acik"] .rozet { background: #FFFFFF; box-shadow: var(--kart-golge); border: 0; }

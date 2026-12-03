@@ -64,7 +64,7 @@ export function render(kok) {
     <section class="kart" data-tur="yolculuk">
       <div class="kart-bas"><h2>Hedefe yolculuk</h2></div>
       ${bas && p.hedefKilo < bas ? `
-      ${mezura({ deger: son ? Math.max(0, bas - son.trend) : 0, hedef: bas - p.hedefKilo, adim: 1, etiket: 5, bant: 28, birim: 'kg', hedefYazi: `hedef ${ondalik(p.hedefKilo)} kg`, etiketAd: `Başlangıç ${ondalik(bas)} kg, şimdi ${son ? ondalik(son.trend) : '—'} kg, hedef ${ondalik(p.hedefKilo)} kg` })}
+      ${mezura({ deger: son ? Math.max(0, bas - son.trend) : 0, hedef: bas - p.hedefKilo, adim: 1, etiket: 5, bant: 28, konu: 'kilo', birim: 'kg', hedefYazi: `hedef ${ondalik(p.hedefKilo)} kg`, etiketAd: `Başlangıç ${ondalik(bas)} kg, şimdi ${son ? ondalik(son.trend) : '—'} kg, hedef ${ondalik(p.hedefKilo)} kg` })}
       <p class="ikincil kucuk">Şeritteki rakamlar: verdiğin kilo (başlangıç ${ondalik(bas)} kg)</p>
       <div class="ikili-rakam"><div><b>${son ? ondalik(son.trend) : '—'} kg</b>buradasın</div><div><b>%${sayi(yuzde * 100)}</b>yolun tamamlandı</div></div>` : ''}
       <p style="margin-top:var(--b-3)">${tahminMetin}</p>
@@ -84,7 +84,7 @@ export function render(kok) {
   } else if (u.guven === 'dusuk') {
     const ilerleme = Math.max(0, Math.min(1, (350 - (u.tdee_sd ?? 350)) / 130));
     tdeeIcerik = `<p>Denge harcamanı tartından ve kayıtlarından <b>öğreniyor</b>. Şu anki tahmin ~${sayi(u.tdee)} kcal (± ${sayi(u.tdee_sd)}).</p>
-      <div style="margin-top:var(--b-3)">${mezura({ deger: ilerleme * 100, hedef: 100, adim: 10, etiket: 1000, bant: 14, yazi: false, etiketAd: `Öğrenme %${sayi(ilerleme * 100)}` })}</div>
+      <div style="margin-top:var(--b-3)">${mezura({ deger: ilerleme * 100, hedef: 100, adim: 10, etiket: 1000, bant: 14, konu: 'kilo', yazi: false, etiketAd: `Öğrenme %${sayi(ilerleme * 100)}` })}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Güven orta olunca hedefin buna göre ayarlanır${u.hazirTarih ? ` (tahminen ${tarihYaz(u.hazirTarih, true)})` : ''}. İlk 2 haftanın tartıları su yüzünden az ağırlık taşır. Her gün tartılmak ve günü tamamlamak öğrenmeyi hızlandırır. Şimdilik formül: ${sayi(formul)} kcal. <button class="hikaye-bag" data-hikaye="kurulum-hesap">Nasıl?</button></p>`;
   } else {
     const fark = u.tdee - formul;

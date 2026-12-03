@@ -1,3 +1,62 @@
+# Denge — Prompt R tasarımı: "Gece" (koyu) + "Gün" (açık) (3 Aralık 2026)
+
+Kaynak: `docs/tasarim/yeni/YENIDEN_TASARIM.md`, taslaklar `a.html` (Gece) ve `b.html` (Gün). Bu bölüm geçerlidir; aşağıdaki "Mezura" ve "Lacivert + mercan" bölümleri tarihçe olarak kalır. Mezura şeridi, "gölge yok" ve "degrade yok" kuralları kalktı; birim, yazım (ara nokta, büyük harf, emoji yok), AA kontrast ve "kırmızı yalnız güvenlik" kuralları sürüyor.
+
+| Rol | Gece | Gün |
+|---|---|---|
+| zemin | #0E1322 | #EFF3F1 |
+| kart | cam: rgb(255 255 255 / .045) + 1 px rgb(255 255 255 / .07) çerçeve + üstte iç parlaklık, bulanık arka plan | #FFFFFF, gölge 0 6px 18px rgb(20 40 30 / .06) |
+| alt sayfa / kart pencere | #161C2D dolu (`--yuzey-dolu`) | #FFFFFF + gölge |
+| metin / soluk | #F2F4F8 / #9AA3B8 | #14201B / #5E6B66 |
+| kalori | degrade #FF9A6B → #FF5E62 (`--kalori-dolgu`) | #FF6B4A; kutu zemini #CC4125 (beyaz yazı AA) |
+| adım | #5BE49B | #22B573; kutu #14804F |
+| su | degrade #7CC4FF → #3D8BFD | #3D8BFD; kutu #2A6DD8 |
+| protein | degrade #B48CFF → #8B5CF6 | #8B5CF6; kutu #7C4CE8 |
+| kilo ve ilerleme | #FFC857 (`--mezura`, eski ad) | #F2A900; çizgi #B87F00 |
+| birincil düğme | beyaz zemin, #0E1322 yazı | #14201B zemin, beyaz yazı |
+| büyük rakam / başlık | 300 / 620 | 800 / 800 |
+| köşe | liste ve giriş 16, düğme 20, kutu ve kart 24, büyük kart ve alt sayfa 30, çip tam | aynı |
+
+Yazı: gövde ve rakamlar Onest (değişken, `tabular-nums`). Karşılama yazısı yalnız `.karsilama` sınıfında Unbounded 600 (30 px, -0.01em, satır 1,05). Archivo kalktı (172 KB → Onest + Unbounded ~70 KB).
+Işıltı (`.isilti`, yalnız Gece): ana göstergenin arkasında `blur(70px)` daire, ekranda en fazla iki.
+İlerleme çubuğu: `mezura()` adı korunur (çağıran ekranlar değişmesin), çıktısı yuvarlak çubuk; `konu` kalori | protein | su | adim | kilo | karb | yag.
+
+### Kontrast (`node tools/kimlik-kontrast.mjs`; `tests/kimlik.test.mjs` denetler)
+
+| Tema | Ön plan | Arka plan | Oran | Gerekli | Kullanım |
+|---|---|---|---|---|---|
+| Gece | --metin #F2F4F8 | --zemin #0E1322 | 16,80 ✓ | 4,5 | ana metin |
+| Gece | --metin #F2F4F8 | --yuzey-dolu #161C2D | 15,40 ✓ | 4,5 | kart ve alt sayfa metni |
+| Gece | --soluk #9AA3B8 | --zemin #0E1322 | 7,32 ✓ | 4,5 | ikincil metin |
+| Gece | --soluk #9AA3B8 | --yuzey-dolu #161C2D | 6,71 ✓ | 4,5 | kartta ikincil metin |
+| Gece | --birincil-yazi #0E1322 | --birincil-zemin #FFFFFF | 18,50 ✓ | 4,5 | birincil düğme |
+| Gece | --sekme-soluk #8E98AE | --menu-zemin #141A2C | 5,97 ✓ | 4,5 | seçili olmayan sekme |
+| Gece | --vurgu-yazi #FF8D6A | --zemin #0E1322 | 8,17 ✓ | 4,5 | kalori rengi yazı |
+| Gece | --nane #5BE49B | --zemin #0E1322 | 11,47 ✓ | 3 | adım halkası (grafik) |
+| Gece | --su #7CC4FF | --zemin #0E1322 | 9,87 ✓ | 3 | su göstergesi (grafik) |
+| Gece | --protein #B48CFF | --zemin #0E1322 | 7,17 ✓ | 3 | protein çubuğu (grafik) |
+| Gece | --mezura-kenar #FFC857 | --zemin #0E1322 | 12,03 ✓ | 3 | kilo ve ilerleme çizgisi (grafik) |
+| Gece | --hedef #FF7A5C | --zemin #0E1322 | 7,22 ✓ | 3 | hedef işareti (grafik) |
+| Gece | --su-metin #A9D2F8 | --zemin #0E1322 | 11,68 ✓ | 4,5 | su yazısı |
+| Gece | --risk-metin #F87171 | --zemin #0E1322 | 6,69 ✓ | 4,5 | güvenlik uyarısı |
+| Gün | --metin #14201B | --zemin #EFF3F1 | 14,98 ✓ | 4,5 | ana metin |
+| Gün | --metin #14201B | --yuzey-dolu #FFFFFF | 16,77 ✓ | 4,5 | kart ve alt sayfa metni |
+| Gün | --soluk #5E6B66 | --zemin #EFF3F1 | 4,98 ✓ | 4,5 | ikincil metin |
+| Gün | --soluk #5E6B66 | --yuzey-dolu #FFFFFF | 5,57 ✓ | 4,5 | kartta ikincil metin |
+| Gün | --birincil-yazi #FFFFFF | --birincil-zemin #14201B | 16,77 ✓ | 4,5 | birincil düğme |
+| Gün | --sekme-soluk #66736E | --menu-zemin #FFFFFF | 4,95 ✓ | 4,5 | seçili olmayan sekme |
+| Gün | --vurgu-yazi #B8391C | --zemin #EFF3F1 | 5,15 ✓ | 4,5 | kalori rengi yazı |
+| Gün | --kutu-yazi #FFFFFF | --kutu-kalori #CC4125 | 4,83 ✓ | 4,5 | kalori kutusu (Gün) |
+| Gün | --kutu-yazi #FFFFFF | --kutu-adim #14804F | 4,96 ✓ | 4,5 | adım kutusu (Gün) |
+| Gün | --kutu-yazi #FFFFFF | --kutu-su #2A6DD8 | 4,91 ✓ | 4,5 | su kutusu (Gün) |
+| Gün | --kutu-yazi #FFFFFF | --kutu-protein #7C4CE8 | 5,18 ✓ | 4,5 | protein kutusu (Gün) |
+| Gün | --nane #1A9E62 | --zemin #EFF3F1 | 3,07 ✓ | 3 | adım halkası (grafik) |
+| Gün | --su #2F74E0 | --zemin #EFF3F1 | 4,00 ✓ | 3 | su göstergesi (grafik) |
+| Gün | --mezura-kenar #B87F00 | --zemin #EFF3F1 | 3,09 ✓ | 3 | kilo ve ilerleme çizgisi (grafik) |
+| Gün | --hedef #CC4125 | --zemin #EFF3F1 | 4,31 ✓ | 3 | hedef işareti (grafik) |
+| Gün | --su-metin #1E5A99 | --zemin #EFF3F1 | 6,30 ✓ | 4,5 | su yazısı |
+| Gün | --risk-metin #B42323 | --zemin #EFF3F1 | 5,85 ✓ | 4,5 | güvenlik uyarısı |
+
 # Denge — kimlik "Mezura" (1 Aralık 2026, Prompt G)
 
 Kaynak: `docs/kimlik/KIMLIK.md`. Bu bölüm geçerlidir; aşağıdaki "Lacivert + mercan" bölümü tarihçe olarak kalır.

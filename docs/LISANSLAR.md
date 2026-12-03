@@ -1,12 +1,18 @@
 # Üçüncü taraf varlıklar ve lisanslar
 
-## Archivo — arayüz yazı tipi (SIL Open Font License 1.1)
+## Onest — arayüz yazı tipi (SIL Open Font License 1.1)
 
-Uygulamanın bütün yazıları Archivo değişken yazı tipiyle (genişlik 62–125, kalınlık 100–900) gösterilir.
+Uygulamanın gövde yazıları ve rakamları Onest değişken yazı tipiyle (kalınlık 100–900) gösterilir (Prompt R, Archivo'nun yerine).
 
-- **Lisans:** SIL Open Font License, Version 1.1. Metin: `fonts/ARCHIVO-OFL.txt`. Yazı tipi uygulamayla birlikte dağıtılabilir; tek başına satılamaz, adı değiştirilmeden türev yayımlanamaz.
-- **Telif:** Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo), Omnibus-Type.
-- **Dosyalar:** `fonts/archivo-latin.woff2` ve `fonts/archivo-latin-ext.woff2` (Latin ve Latin genişletilmiş alt kümeleri, değiştirilmeden).
+- **Lisans:** SIL Open Font License, Version 1.1. Metin: `fonts/ONEST-OFL.txt`.
+- **Dosyalar:** `fonts/onest-latin.woff2`, `fonts/onest-latin-ext.woff2` (Latin ve Latin genişletilmiş alt kümeleri).
+
+## Unbounded — karşılama yazısı (SIL Open Font License 1.1)
+
+Yalnız karşılama yazısı, kurulumun "Hoş geldin" ve "Planın hazır" başlıkları ve kilometre taşı kutlamaları Unbounded 600 ile yazılır.
+
+- **Lisans:** SIL Open Font License, Version 1.1. Metin: `fonts/UNBOUNDED-OFL.txt`.
+- **Dosyalar:** `fonts/unbounded-600-latin.woff2`, `fonts/unbounded-600-latin-ext.woff2` (ağırlık 600, Türk alfabesi, rakamlar ve noktalamayla alt kümelenmiş).
 
 ## MakeHuman — 3B manken gövdesi ve şekil hedefleri (CC0 1.0)
 

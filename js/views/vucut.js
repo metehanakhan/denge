@@ -326,7 +326,7 @@ function kuvvetKarti() {
       <div class="kart-bas">${ikon('vucut')}<h2>Ev kuvvet programı</h2>${h ? `<span class="sag rozet">${h}/8. hafta</span>` : ''}</div>
       <p class="ikincil">Kilo verirken kasını korumak için ekipmansız, eklem dostu 7 hareket. Haftada ${p.gun} gün, yaklaşık 20 dakika.</p>
       ${h ? `<div class="satir arasi" style="margin-top:var(--b-3)"><span class="ikincil kucuk">Bu hafta</span><b>${bitti}/${p.gun} antrenman</b></div>
-        <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
+        <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
         : `<p class="ikincil kucuk" style="margin-top:var(--b-2)">${bas ? `Rehberli programın 3. haftasında (${tarihYaz(bas, true)}) başlar.` : 'İstediğin gün başlayabilirsin.'} Hazırsan şimdi başla.</p>`}
       <div class="satir" style="gap:var(--b-3);margin-top:var(--b-3)">
         <button class="dugme hayalet esnek" data-kuvvet-hareketler>Hareketler</button>

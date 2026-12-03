@@ -232,56 +232,19 @@ export function halka({ oran, boyut = 160, kalinlik = 14, renk = 'var(--vurgu)',
   </div>`;
 }
 
-// ---------- Mezura (kimliğin imza öğesi, docs/kimlik/KIMLIK.md "Bileşenler") ----------
-// Terzi mezurası: dolu kısım sarı ve üstünde lacivert çentikler, boş kısımda ince çentikler, hedef mercan çizgi.
-// Çentik: yarım adımda kısa, adımda orta, etikette uzun + rakam. Şerit hedefin %8 ötesine kadar uzar; aşım nötr (sarı sürer).
-// once: önceki değer (verilirse şerit oradan yeni değere ilerler); acilis: soldan açılma (günün ilk açılışı).
-const MZ_G = 360; // viewBox genişliği; svg genişliği %100, metin oranla ölçeklenir
-let mzNo = 0; // clipPath kimlikleri sayfada benzersiz olsun
-export function mezura({ deger = 0, hedef, adim = 100, etiket = 500, bant = 34, yazi = true, birim = 'kcal', once = null, acilis = false, hedefYazi = null, etiketAd = null }) {
+// ---------- İlerleme çubuğu (Prompt R; eski adı "mezura" korunur, çağıran ekranlar değişmesin) ----------
+// Yuvarlak çubuk: konu renginde dolgu (Gece degrade, Gün düz), hedef işareti, altında birimli hedef yazısı.
+// Dolgu hedefin %8 ötesine kadar uzar; aşım nötr (kırmızı yok). once: önceki değerden ilerleme; acilis: soldan dolma.
+// konu: kalori | protein | su | adim | kilo | karb | yag
+export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = null, acilis = false, hedefYazi = null, etiketAd = null, konu = 'kalori' }) {
   if (!(hedef > 0)) return '';
   const uc = hedef * 1.08;
-  const olcek = (MZ_G - 4) / uc;
-  const x = (v) => +(2 + v * olcek).toFixed(2);
-  const d = Math.max(0, Math.min(deger || 0, uc));
-  const H = bant + (yazi ? 30 : 8);
-  const yb = 4;
-  let s = '';
-  // Çentikler (önce boş, sonra dolu kısım: dolu çentikler sarının üstüne)
-  const yarim = adim / 2;
-  const say = Math.floor(uc / yarim + 1e-9);
-  let bos = '', dolu = '', yazilar = '';
-  for (let k = 0; k <= say; k++) {
-    const v = +(k * yarim).toFixed(6);
-    const uzun = Math.abs(v / etiket - Math.round(v / etiket)) < 1e-6;
-    const orta = Math.abs(v / adim - Math.round(v / adim)) < 1e-6;
-    const h = ((uzun ? 20 : orta ? 13 : 7) * bant) / 34;
-    const ic = v <= d;
-    const cizgi = `<line x1="${x(v)}" x2="${x(v)}" y1="${yb}" y2="${(yb + h).toFixed(1)}" stroke-width="${uzun ? 1.6 : 1.1}"/>`;
-    if (ic) dolu += cizgi; else bos += cizgi;
-    if (uzun && v > 0) {
-      // Etiket çentiğin sağında; hedef çizgisine ya da şerit sonuna çarparsa çentiğin soluna alınır.
-      // Dolu kısmın kenarı rakamın üstünden geçebilir: rakam iki kez çizilir (aşağıda), hiçbiri kaybolmaz.
-      const gen = sayi(v).length * 6;
-      const sag = x(v) + 3, sagSon = sag + gen;
-      const carpar = (x(hedef) > x(v) - 1 && x(hedef) < sagSon + 2) || sagSon > MZ_G - 2;
-      // 0–hedef arası etiket hiç kaybolmaz; hedefin ötesindeki etiket yalnızca sağa sığıyorsa yazılır
-      if (!carpar) yazilar += `<text x="${sag.toFixed(2)}" y="${yb + bant - 4}">${sayi(v)}</text>`;
-      else if (v <= hedef) yazilar += `<text x="${(x(v) - 3).toFixed(2)}" y="${yb + bant - 4}" text-anchor="end">${sayi(v)}</text>`;
-    }
-  }
-  const once_ = once != null && once < d ? Math.max(0, once) : null;
-  const sinif = ['mezura', acilis ? 'acilis' : '', once_ != null ? 'ilerle' : ''].filter(Boolean).join(' ');
-  const gW = (x(d) - 2).toFixed(2);
-  s += `<rect class="mz-dolu" x="2" y="${yb}" width="${gW}" height="${bant}" rx="3"${once_ != null ? ` style="--mz-once:${(x(once_) - 2).toFixed(2)}px"` : ''}/>`;
-  // Rakamlar: önce hepsi soluk (boş alan rengi), sonra dolu alana kırpılmış lacivert kopya
-  const kid = `mz${++mzNo}`;
-  s += `<clipPath id="${kid}"><rect class="mz-kirp" x="2" y="0" width="${gW}" height="${H}"${once_ != null ? ` style="--mz-once:${(x(once_) - 2).toFixed(2)}px"` : ''}/></clipPath>`;
-  s += `<g class="mz-bos">${bos}</g><g class="mz-cent">${dolu}</g><g class="mz-dis">${yazilar}</g><g class="mz-ic" clip-path="url(#${kid})">${yazilar}</g>`;
-  s += `<line class="mz-hedef" x1="${x(hedef)}" x2="${x(hedef)}" y1="0" y2="${yb + bant + 8}"/>`;
-  if (yazi) s += `<text class="mz-hedef-yazi" x="${x(hedef)}" y="${yb + bant + 24}" text-anchor="end">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</text>`;
+  const yuzde = (v) => +((Math.max(0, Math.min(v || 0, uc)) / uc) * 100).toFixed(2);
+  const d = yuzde(deger);
+  const onceY = once != null && once < (deger || 0) ? yuzde(once) : null;
+  const sinif = ['mezura', 'konu-' + konu, acilis ? 'acilis' : '', onceY != null ? 'ilerle' : ''].filter(Boolean).join(' ');
   const ad = etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`;
-  return `<svg class="${sinif}" viewBox="0 0 ${MZ_G} ${H}" role="img" aria-label="${esc(ad)}">${s}</svg>`;
+  return `<div class="${sinif}" role="img" aria-label="${esc(ad)}"><div class="cg-iz"><span class="cg-dolu" style="width:${d}%${onceY != null ? `;--cg-once:${onceY}%` : ''}"></span><span class="cg-hedef" style="left:${yuzde(hedef)}%"></span></div>${yazi ? `<span class="cg-yazi">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</span>` : ''}</div>`;
 }
 // Bir öğün eklenince: şerit önceki değerden ilerlesin ve her 100 kcal çentiğinde hafif titreşim (en fazla 5).
 export function mezuraTitresim(once, sonra, adim = 100) {
@@ -307,7 +270,7 @@ export function temaUygula(tercih) {
   const t = etkinTema(tercih);
   document.documentElement.dataset.tema = t;
   import('./guvenliAlan.js').then((m) => m.sistemCubuklari(t)).catch(() => {});
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'acik' ? '#F4F6F9' : '#152238');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'acik' ? '#EFF3F1' : '#0E1322');
   return t;
 }
 

@@ -51,7 +51,7 @@ export function render(kok) {
       <div class="makro-mezura">
         ${[['Protein', 'protein', t.p, pl.protein], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb], ['Yağ', 'yag', t.f, pl.yag]].map(([ad, id, v, h]) => `
           <div><div class="bolum-ust"><button type="button" class="terim" data-soru="${id}" aria-label="${ad}: nedir?">${ad}</button><span class="mini"><b>${sayi(v)}</b> / ${h} g</span></div>
-          ${mezura({ deger: v, hedef: h, adim: h > 120 ? 20 : 10, etiket: h > 120 ? 100 : 50, bant: 14, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr') })}</div>`).join('')}
+          ${mezura({ deger: v, hedef: h, adim: h > 120 ? 20 : 10, etiket: h > 120 ? 100 : 50, bant: 14, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu: { protein: 'protein', karbonhidrat: 'karb', yag: 'yag' }[id] })}</div>`).join('')}
       </div>
       ${(() => { const ht = haftalikTakas(tarih); return ht.kcal > 0 ? `<p class="takas-ozet">${ikon('yaprak', 'k')} Bu hafta takaslarla ${sayi(ht.kcal)} kcal kazandın</p>` : ''; })()}
       <div class="ikili-rakam kucuk"><div><b>${sayi(t.l)}<small> / ${pl.lif} g</small></b>lif</div><div><b>${sayi(t.s)}<small> / ${sayi(pl.sodyum)} mg</small></b>sodyum</div></div>

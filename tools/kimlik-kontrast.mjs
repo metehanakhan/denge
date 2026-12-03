@@ -1,6 +1,6 @@
-// Kimlik "Mezura" kontrast denetimi: css/app.css'teki koyu (:root) ve açık (:root[data-tema="acik"]) tokenlarından
-// metin/zemin çiftlerini WCAG 2.1 oranıyla hesaplar. tests/kimlik.test.mjs kullanır; doğrudan çalıştırınca
-// docs/TEMA.md için Markdown tablo basar:  node tools/kimlik-kontrast.mjs
+// Tasarım (Prompt R: Gece + Gün) kontrast denetimi: css/app.css'teki koyu (:root, "Gece") ve açık
+// (:root[data-tema="acik"], "Gün") tokenlarından metin/zemin çiftlerini WCAG 2.1 oranıyla hesaplar.
+// tests/kimlik.test.mjs kullanır; doğrudan çalıştırınca docs/TEMA.md için Markdown tablo basar:  node tools/kimlik-kontrast.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -28,22 +28,24 @@ export function oran(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-// [ön plan, arka plan, gerekli oran, nerede]
+// [ön plan, arka plan, gerekli oran, nerede, temalar]
 export const CIFTLER = [
   ['metin', 'zemin', 4.5, 'ana metin'],
-  ['metin', 'yuzey', 4.5, 'gruplanmış satır metni'],
+  ['metin', 'yuzey-dolu', 4.5, 'kart ve alt sayfa metni'],
   ['soluk', 'zemin', 4.5, 'ikincil metin'],
-  ['soluk', 'yuzey', 4.5, 'satır açıklaması'],
-  ['vurgu-metni', 'mercan', 4.5, 'birincil düğme yazısı'],
-  ['zemin', 'metin', 4.5, 'seçili çip yazısı'],
-  ['vurgu-yazi', 'zemin', 4.5, 'mercan yazı (uyarı/vurgu)'],
-  ['vurgu-yazi', 'yuzey', 4.5, 'mercan yazı yüzeyde'],
-  ['mezura-cizgi', 'mezura', 4.5, 'mezura üstündeki rakamlar'],
-  ['mezura-kenar', 'zemin', 3, 'mezura şeridinin kenarı (grafik öğe)'],
-  ['hedef', 'zemin', 3, 'hedef çizgisi (grafik öğe)'],
-  ['nane', 'zemin', 3, 'tamamlandı işareti (grafik öğe)'],
-  ['su', 'zemin', 3, 'su bardakları (grafik öğe)'],
-  ['ince', 'zemin', 1.2, 'ayırıcı (süs değil, bilgi taşımaz)'],
+  ['soluk', 'yuzey-dolu', 4.5, 'kartta ikincil metin'],
+  ['birincil-yazi', 'birincil-zemin', 4.5, 'birincil düğme'],
+  ['sekme-soluk', 'menu-zemin', 4.5, 'seçili olmayan sekme'],
+  ['vurgu-yazi', 'zemin', 4.5, 'kalori rengi yazı'],
+  ['kutu-yazi', 'kutu-kalori', 4.5, 'kalori kutusu (Gün)', ['acik']],
+  ['kutu-yazi', 'kutu-adim', 4.5, 'adım kutusu (Gün)', ['acik']],
+  ['kutu-yazi', 'kutu-su', 4.5, 'su kutusu (Gün)', ['acik']],
+  ['kutu-yazi', 'kutu-protein', 4.5, 'protein kutusu (Gün)', ['acik']],
+  ['nane', 'zemin', 3, 'adım halkası (grafik)'],
+  ['su', 'zemin', 3, 'su göstergesi (grafik)'],
+  ['protein', 'zemin', 3, 'protein çubuğu (grafik)', ['koyu']],
+  ['mezura-kenar', 'zemin', 3, 'kilo ve ilerleme çizgisi (grafik)'],
+  ['hedef', 'zemin', 3, 'hedef işareti (grafik)'],
   ['su-metin', 'zemin', 4.5, 'su yazısı'],
   ['risk-metin', 'zemin', 4.5, 'güvenlik uyarısı'],
 ];
@@ -52,7 +54,8 @@ export function denetle() {
   const t = tokenlar();
   const satirlar = [];
   for (const tema of ['koyu', 'acik']) {
-    for (const [on, arka, gerek, yer] of CIFTLER) {
+    for (const [on, arka, gerek, yer, temalar] of CIFTLER) {
+      if (temalar && !temalar.includes(tema)) continue;
       const a = t[tema][on], b = t[tema][arka];
       satirlar.push({ tema, on, arka, a, b, oran: a && b ? oran(a, b) : NaN, gerek, yer });
     }
@@ -62,5 +65,5 @@ export function denetle() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log('| Tema | Ön plan | Arka plan | Oran | Gerekli | Kullanım |\n|---|---|---|---|---|---|');
-  for (const r of denetle()) console.log(`| ${r.tema === 'koyu' ? 'Koyu' : 'Açık'} | --${r.on} ${r.a} | --${r.arka} ${r.b} | ${r.oran.toFixed(2).replace('.', ',')} ${r.oran >= r.gerek ? '✓' : '✗'} | ${String(r.gerek).replace('.', ',')} | ${r.yer} |`);
+  for (const r of denetle()) console.log(`| ${r.tema === 'koyu' ? 'Gece' : 'Gün'} | --${r.on} ${r.a} | --${r.arka} ${r.b} | ${r.oran.toFixed(2).replace('.', ',')} ${r.oran >= r.gerek ? '✓' : '✗'} | ${String(r.gerek).replace('.', ',')} | ${r.yer} |`);
 }

@@ -67,7 +67,7 @@ export function render(kok) {
       ${t.s > pl.sodyum ? `<p class="tuz-not">${ikon('bilgi', 'k')}<span>Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg. En çok: ${enTuzlular(tarih).map((x) => `${esc(x.ad)} (${sayi(x.s)} mg)`).join(', ')}. Yarın tartı biraz su tutabilir. <button class="hikaye-bag" data-hikaye="neden-sicrama">Neden?</button></span></p>` : ''}
       <div class="bolum">
         <div class="bolum-ust"><h2>Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
-        ${mezura({ deger: t.p, hedef: pl.protein, adim: 10, etiket: 50, bant: 20, yazi: false, birim: 'g protein' })}
+        ${mezura({ deger: t.p, hedef: pl.protein, adim: 10, etiket: 50, bant: 20, yazi: false, birim: 'g protein', konu: 'protein' })}
         <div class="ikili-rakam kucuk">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
       </div>
     </section>`;

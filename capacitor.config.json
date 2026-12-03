@@ -3,7 +3,7 @@
   "appName": "Denge",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#101833"
+    "backgroundColor": "#0E1322"
   },
   "plugins": {
     "LocalNotifications": {
