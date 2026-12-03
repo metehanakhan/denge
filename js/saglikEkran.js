@@ -68,9 +68,10 @@ export function saglikKarti() {
       <div class="kart-bas">${ikon('kalp')}<h2>Sağlık</h2></div>
       ${(() => {
         const ad = apneDurumu(s);
-        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div><b>Kısa bir soru</b><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
+        // K8: kapatılınca (×, profil.apne = 'gec') bir daha sorulmaz
+        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div class="esnek"><div class="satir arasi"><b>Kısa bir soru</b><button type="button" class="ipucu-x" data-apne="gec" aria-label="Soruyu kapat">${ikon('kapat', 'k')}</button></div><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
           <div class="satir" style="gap:var(--b-2);margin-top:var(--b-2)"><button class="dugme ikincil-d kucuk-d" data-apne="evet">Evet</button><button class="dugme ikincil-d kucuk-d" data-apne="hayir">Hayır</button></div>
-          <p class="ikincil kucuk" style="margin-top:var(--b-2)">Boyun ölçün ve kilon nedeniyle bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
+          <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
         if (ad === 'doktor') return kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Uykun için doktoruna danış', sinif: 'saglik-ici',
           metin: 'Horlama ya da gündüz uykululuğu, boyun ölçün ve kilonla birlikte uyku apnesine işaret edebilir. Aile hekimine söyle; gerekirse uyku testi ister.',
           eylemler: [{ ad: 'Anladım', attr: 'data-apne="kapat"' }], not: 'Bu bir tanı değil. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.' });
@@ -104,8 +105,8 @@ export function saglikKarti() {
       })()}</div>
       <div class="liste">
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
-        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t)}${thSorun ? `, ${thSorun} değer takip istiyor` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
-        ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `Sıradaki ${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
+        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
+        ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
       </div>
     </section>`;
 }
