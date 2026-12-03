@@ -159,7 +159,7 @@ function olcuSeridi(t, tm) {
 }
 // Giysi ölçülerim: omuz genişliği, kol boyu, dış bacak (s.giysiOlcu) + Ölçüm'deki uyluk ve pazu (tek kaynak)
 // Alt pencerede tek satır (≤ 60 karakter, K8); uzun hâli "Nasıl ölçülür?" kartlarında (koordinatör kararları 4, F1 a).
-export const GIYSI_TARIF = {
+const GIYSI_TARIF = {
   omuzGenisligi: {
     kisa: 'Sırttan, bir omuz ucundan diğerine',
     kartlar: [['Nereden nereye', 'Sırttan, bir omuz kemiği ucundan diğerine, sırt eğrisini izleyerek.'],
@@ -177,7 +177,10 @@ export const GIYSI_TARIF = {
   },
 };
 async function giysiNasilAc(id, ad) {
-  const [{ hikayeAc }, { mezura }] = await Promise.all([import('./hikaye.js'), import('./hikayeCizim.js')]);
+  // Yükleme başarısızsa (ör. çevrimdışı ilk açılış) kısa yönerge yeterli; yakalanmamış hata bırakma (çapraz inceleme)
+  const m = await Promise.all([import('./hikaye.js'), import('./hikayeCizim.js')]).catch(() => null);
+  if (!m) return;
+  const [{ hikayeAc }, { mezura }] = m;
   hikayeAc({ konu: `${ad} nasıl ölçülür`, kartlar: GIYSI_TARIF[id].kartlar.map(([baslik, metin]) => ({ gorsel: mezura(ad.toLocaleLowerCase('tr')), baslik, metin })) });
 }
 // Yatay kayan çip satırı: görünmeyen çip olan kenarda 24 px solma (kesik çip taşma gibi okunmasın).
@@ -189,6 +192,8 @@ function solmaBagla(el, secili) {
     el.classList.toggle('solma-sol', el.scrollLeft > 1);
   };
   el.addEventListener('scroll', guncelle, { passive: true });
+  // Döndürme ya da geç yüklenen yazı tipi genişliği değiştirirse solma yeniden hesaplanır (çapraz inceleme)
+  if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => (el.isConnected ? guncelle() : ro.disconnect())); ro.observe(el); }
   const sec = el.querySelector(`[data-tur-sec="${secili}"]`);
   const tasma = sec ? sec.getBoundingClientRect().right - el.getBoundingClientRect().right + 28 : 0;
   if (tasma > 0) el.scrollLeft = tasma;

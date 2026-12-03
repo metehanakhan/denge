@@ -108,6 +108,9 @@ export function sade(s) {
 
 // ---------- Alt sayfa (bottom sheet / tablet: ortada pencere) ----------
 let acikSayfalar = [];
+// Açılış sırası: geri tuşu alt sayfa ile katman (anlatım, tur) arasında en son açılanı kapatır (çapraz inceleme)
+const acilisSirasi = new WeakMap();
+let acilisSayac = 0;
 let yoksay = 0; // kendi history.back() çağrılarımızın tetiklediği popstate'ler
 // Uygulama içi onay (yerel confirm() yerine; SIRADA 3): alt sayfa, Promise<boolean>. Kapatmak = vazgeç.
 export function onayla(metin, { baslik = 'Emin misin?', evet = 'Evet', hayir = 'Vazgeç', tehlike = false } = {}) {
@@ -153,6 +156,7 @@ export function sayfaAc({ baslik, icerik, sinif = '', onAc, onKapat }) {
     if (!tarayicidan) { yoksay++; history.back(); }
   };
   acikSayfalar.push(kapat);
+  acilisSirasi.set(kapat, ++acilisSayac);
   // Android geri tuşu sayfayı kapatsın.
   history.pushState({ sayfa: true }, '');
   kok.addEventListener('click', (e) => {
@@ -182,7 +186,8 @@ let sonKapanis = -1e9;
 const katmanlar = []; // tanıtım turu gibi alt sayfa dışı katmanlar: kapat(tarayicidan) işlevleri
 window.addEventListener('popstate', () => {
   if (yoksay > 0) { yoksay--; return; }
-  const son = acikSayfalar[acikSayfalar.length - 1] || katmanlar[katmanlar.length - 1];
+  const a = acikSayfalar[acikSayfalar.length - 1], k = katmanlar[katmanlar.length - 1];
+  const son = a && k ? ((acilisSirasi.get(k) || 0) > (acilisSirasi.get(a) || 0) ? k : a) : a || k;
   if (son) { son(true); sonKapanis = performance.now(); } // Android geri tuşu: tarih zaten geri gitti
 });
 // Geri tuşunun bir katmanı (alt sayfa, tur) kapatıp kapatmadığı; app.js ana ekrandan çıkış için okur.
@@ -191,6 +196,7 @@ export const acikKatmanVar = () => acikSayfalar.length > 0 || katmanlar.length >
 export function katmanEkle(kapat) {
   history.pushState({ katman: true }, '');
   katmanlar.push(kapat);
+  acilisSirasi.set(kapat, ++acilisSayac);
   return (tarayicidan = false) => {
     const i = katmanlar.indexOf(kapat);
     if (i < 0) return;
