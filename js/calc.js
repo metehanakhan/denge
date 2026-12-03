@@ -478,6 +478,51 @@ export function kiloKoridoru(p, s, bas, bit) {
   for (const x of s.tarti) if (x.t >= bas && x.t <= bit && !l.some((k) => k.t === x.t)) { const g = gunFarki(ilk.t, x.t), m = kgAt(g), w = Math.min(2, 0.35 + 0.018 * g); l.push({ t: x.t, alt: m - w, ust: m + w }); }
   return l.sort((a, b) => (a.t < b.t ? -1 : 1));
 }
+
+// Kilo kartı özeti (İnceleme 3, madde 3): Bugün kilo kartı, İlerleme kilo kartı ve haftalık özet aynı kuralı buradan alır.
+// İlk hafta: 7'den az tartı ya da ilk tartıdan bu yana 10 günden kısa → tartı noktaları yan yana, çizgi ve bant yok;
+// büyük sayı son tartı, altında ilk tartıdan fark. Sonrası: tartı noktaları soluk, trend çizgisi üstte; büyük sayı son tartı,
+// altında trend. Y ekseni yalnız veriden (tartı ve trend; koridor değil), en az 1,5 kg; koridor çizimde bu aralığa kırpılır.
+// haftalik: son 7 günde trendin değişimi (kg; haftalık özetteki "Kilo trendi" ile aynı hesap). yon: 'azalis' | 'artis' | 'sabit'
+// (0,1 kg'a yuvarlanmış değere göre; çip azalışta yeşil, diğerlerinde nötr).
+// bugun: ilk hafta ve haftalık değişimin günü. bas–bit: noktaların penceresi (varsayılan son 30 gün; ilk haftada bütün tartılar).
+export const KILO_ILK_HAFTA = { tarti: 7, gun: 10 };
+export const KILO_Y_EN_AZ = 1.5;
+export function kiloOzeti(s = store.get(), { bugun = anahtar(), bas = null, bit = null } = {}) {
+  // İçe aktarılan veride sıra garanti değil: tarihe göre sırala (çapraz inceleme)
+  const tartilar = (s.tarti || []).filter((x) => x.t <= bugun && Number.isFinite(x.kg)).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+  if (!tartilar.length) return null;
+  const ilk = tartilar[0], son = tartilar.at(-1);
+  const tr = trend(tartilar);
+  const ilkHafta = tartilar.length < KILO_ILK_HAFTA.tarti || gunFarki(ilk.t, bugun) < KILO_ILK_HAFTA.gun;
+  const trendAt = (a) => { let v = null; for (const x of tr) { if (x.t <= a) v = x.trend; else break; } return v; };
+  const t1 = trendAt(bugun), t0 = trendAt(gunEkle(bugun, -7));
+  // "Bu hafta" yalnız iki uçta da veri varsa: son tartı son 7 günde ve 7–14 gün önce en az bir tartı. Yoksa uzun aradaki
+  // değişim "bu hafta" diye görünürdü (60 gün ara + bir tartı = "−5,2 kg bu hafta"; çapraz inceleme).
+  const yakin = son.t >= gunEkle(bugun, -7);
+  const onceki = tartilar.some((x) => x.t >= gunEkle(bugun, -14) && x.t <= gunEkle(bugun, -7));
+  const haftalik = ilkHafta || t0 == null || !yakin || !onceki ? null : t1 - t0;
+  const onda = haftalik == null ? null : Math.round(haftalik * 10);
+  const yon = onda == null ? null : onda < 0 ? 'azalis' : onda > 0 ? 'artis' : 'sabit';
+  const pBit = ilkHafta ? bugun : bit || bugun;
+  // Varsayılan pencere son 30 gün; seyrek tartıda en az son 7 tartı görünsün (uzun aradan sonra grafik boş kalmasın)
+  const yedinci = tr.at(-Math.min(tr.length, KILO_ILK_HAFTA.tarti))?.t;
+  const pBas = ilkHafta ? ilk.t : bas || [gunEkle(pBit, -29), yedinci].sort()[0];
+  const noktalar = tr.filter((x) => x.t >= pBas && x.t <= pBit).map((x) => ({ t: x.t, kg: x.kg, trend: x.trend }));
+  // Y aralığı: yalnız görünen tartılar (ilk haftada) ya da tartılar + trend; %20 pay, en az 1,5 kg, ortalanmış
+  const degerler = noktalar.flatMap((x) => (ilkHafta ? [x.kg] : [x.kg, x.trend]));
+  let yAralik = null;
+  if (degerler.length) {
+    const mn = Math.min(...degerler), mx = Math.max(...degerler);
+    const gen = Math.max(KILO_Y_EN_AZ, (mx - mn) * 1.2), orta = (mn + mx) / 2;
+    yAralik = [orta - gen / 2, orta + gen / 2];
+  }
+  const koridor = !ilkHafta && noktalar.length ? kiloKoridoru(s.profil, s, pBas, pBit) : null;
+  return {
+    ilkHafta, ilk: { t: ilk.t, kg: ilk.kg }, son: { t: son.t, kg: son.kg }, adet: tartilar.length,
+    ilkFark: son.kg - ilk.kg, trend: tr.at(-1).trend, haftalik, yon, noktalar, yAralik, koridor, bas: pBas, bit: pBit,
+  };
+}
 export function tahmin() {
   const s = store.get();
   const p = s.profil;

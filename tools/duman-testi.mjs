@@ -321,10 +321,10 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   await js(`document.querySelector('.hk-kapat')?.click()`); await bekle(300);
 });
 
-await adim('Tek tartıda grafik boş kalmaz: soluk bant ve "2 tartıdan sonra" metni', async () => {
+await adim('Tek tartıda grafik boş kalmaz: ilk hafta tartı noktası ve "7 tartıdan sonra" metni', async () => {
   await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tarti = [s.tarti.at(-1)]; });`);
   await git('/?tek=1#/ilerleme'); await bekle(500);
-  dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-az") && /2 tartıdan sonra/.test(document.querySelector("[data-kilo-grafik]").textContent)'), 'az veri görünümü yok');
+  dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-tartilar circle") && /7 tartıdan sonra/.test(document.querySelector("[data-tur=\\"kilo\\"]").textContent)'), 'ilk hafta görünümü yok');
 });
 
 await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim', async () => {

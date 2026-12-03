@@ -2,7 +2,7 @@
 // Her grafiğin "olması gereken" aralığı arkada bant olarak durur; veri bandın içindeyse yeşil, üstündeyse turuncu,
 // altındaysa mor. Bileşenler saf fonksiyon: SVG/HTML metni döndürür, genişlik alır, renkleri CSS değişkenlerinden
 // okur (--g-*). Etkileşim (dokun/kaydır, klavye, "Değerler" tablosu, açılış canlandırması) grafikBagla() ile.
-import { ondalik, sayi, tarihYaz, gunKisa, sayfaAc, esc } from './ui.js';
+import { ondalik, sayi, tarihYaz, gunKisa, sayfaAc, esc, ondalikSabit, isaretli } from './ui.js';
 
 // ---------- Renkler (CSS değişkenleri; rapor kendi :root'unda Gün değerlerini verir) ----------
 export const RENK = {
@@ -136,7 +136,8 @@ const svgAc = (W, H, etiket, sinif = '') => `<svg class="g-svg ${sinif}" width="
  * sonEtiket: son x etiketi ("Bugün" / "Dün"). deger(y): biçim ("113,8 kg"). etiket: aria-label.
  */
 export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = 'dogrusal', renk = null, r = 2.6, sonBalon = true, birim = '', basamak = 1,
-  genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null, yEnCok = birim === '%' ? 100 : null } = {}) {
+  genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null, yEnCok = birim === '%' ? 100 : null,
+  trend = null, yAralik = null } = {}) {
   const N = noktalar.filter((p) => Number.isFinite(p.y));
   if (N.length < 2) return azVeri(bos, { yukseklik: Math.min(yukseklik, 140) });
   const W = Math.max(200, Math.round(genislik)), H = yukseklik;
@@ -153,12 +154,23 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
     return a;
   };
   const sinir = (p) => (renk ? null : kor?.length ? korAt(p.t) : bant);
-  const ys = N.map((p) => p.y).concat(bant && !renk ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : []);
+  // trend: [{ t, y }] verilirse noktalar soluk, trend çizgisi üstte (İnceleme 3, madde 3). yAralik: [alt, üst] verilirse
+  // y ekseni yalnız bundan (veriden) kurulur; bant ve koridor ekseni genişletemez, çizim alanına kırpılır.
+  const TR = trend?.filter((p) => Number.isFinite(p.y) && p.t >= bas && p.t <= bit) || null;
+  const ys = yAralik ? [...yAralik] : N.map((p) => p.y).concat(bant && !renk ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : [], TR ? TR.map((p) => p.y) : []);
   let mn = Math.min(...ys), mx = Math.max(...ys);
-  const pay = (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1;
+  const pay = yAralik ? 0 : (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1;
   // Yüzde ekseni en çok %100 (İnceleme 1, madde 4: SpO2 ekseni %102 gösteriyordu); yEnCok ile başka tavan da verilir
-  const g = guzelAralik(mn - pay, yEnCok != null ? Math.min(mx + pay, yEnCok) : mx + pay, 4);
+  let g = guzelAralik(mn - pay, yEnCok != null ? Math.min(mx + pay, yEnCok) : mx + pay, 4);
   if (yEnCok != null && g.son > yEnCok) { g.son = yEnCok; g.cizgiler = g.cizgiler.filter((v) => v <= yEnCok); }
+  // yAralik: eksen tam bu aralık (yuvarlama genişletmez); ızgara aralığın içindeki güzel değerlerde, en az 3 çizgi
+  if (yAralik) {
+    for (let adet = 4; adet <= 8; adet++) {
+      const a = guzelAralik(mn, mx, adet), ic = a.cizgiler.filter((v) => v >= mn && v <= mx);
+      g = { ...a, bas: mn, son: mx, cizgiler: ic };
+      if (ic.length >= 3) break;
+    }
+  }
   const ymn = g.bas, ymx = g.son;
   const y = (v) => alt - ((v - ymn) / (ymx - ymn || 1)) * (alt - ust);
   const yaz = yEtiket || ((v) => sayiYaz(v, g.adim < 1 ? 1 : 0));
@@ -176,7 +188,8 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   }
   if (kor?.length >= 2) {
     const ustY = kor.map((k) => `${f1(x(k.t))} ${f1(y(k.ust))}`), altY = kor.map((k) => `${f1(x(k.t))} ${f1(y(k.alt))}`);
-    svg += `<path class="g-koridor" d="M${ustY.join('L')}L${altY.reverse().join('L')}Z"/><path class="g-koridor-kenar" d="M${ustY.join('L')}"/><path class="g-koridor-kenar" d="M${kor.map((k) => `${f1(x(k.t))} ${f1(y(k.alt))}`).join('L')}"/>`;
+    const kes = yAralik ? id('gk') : null;
+    svg += `${kes ? `<clipPath id="${kes}"><rect x="${gx0}" y="${f1(y(ymx))}" width="${gx1 - gx0}" height="${f1(y(ymn) - y(ymx))}"/></clipPath><g clip-path="url(#${kes})">` : ''}<path class="g-koridor" d="M${ustY.join('L')}L${altY.reverse().join('L')}Z"/><path class="g-koridor-kenar" d="M${ustY.join('L')}"/><path class="g-koridor-kenar" d="M${kor.map((k) => `${f1(x(k.t))} ${f1(y(k.alt))}`).join('L')}"/>${kes ? '</g>' : ''}`;
   }
   // Veri katmanı
   let veri = '';
@@ -192,15 +205,16 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
       veri += `<path class="g-cizgi" d="${d}" stroke="url(#${gi})" clip-path="url(#${ci})"/>`;
     }
     veri = `<defs>${defs}</defs>${veri}`;
-  } else {
+  } else if (!TR) {
     for (let i = 1; i < P.length; i++) veri += `<line class="g-cizgi" x1="${f1(P[i - 1].x)}" y1="${f1(P[i - 1].yy)}" x2="${f1(P[i].x)}" y2="${f1(P[i].yy)}" style="stroke:${rk(P[i].b)}"/>`;
   }
-  // Noktalar: sıkışıksa (aralık < 4 px) yalnız son nokta
+  // Noktalar: sıkışıksa (aralık < 4 px) yalnız son nokta; trend varsa tartı noktaları soluk, trend çizgisi üstte
   const sik = (x1 - x0) / Math.max(1, P.length - 1) < 4;
   P.forEach((p, i) => {
     if (i === P.length - 1) return;
-    if (!sik) veri += `<circle class="g-nokta" data-i="${i}" cx="${f1(p.x)}" cy="${f1(p.yy)}" r="${r}" style="stroke:${rk(p.b)}"/>`;
+    if (!sik) veri += `<circle class="g-nokta${TR ? ' g-soluk' : ''}" data-i="${i}" cx="${f1(p.x)}" cy="${f1(p.yy)}" r="${r}" style="stroke:${rk(p.b)}"/>`;
   });
+  if (TR?.length >= 2) veri += `<path class="g-ortalama g-trend" d="M${TR.map((p) => `${f1(x(p.t))} ${f1(y(p.y))}`).join('L')}"/>`;
   const son = P.at(-1);
   veri += `<circle class="g-son" cx="${f1(son.x)}" cy="${f1(son.yy)}" r="5" style="fill:${rk(son.b)}"/>`;
   svg += `<g class="g-veri">${veri}</g>`;
@@ -396,22 +410,79 @@ export function tansiyonGrafigi({ olcumler, bas, bit, sinir = [130, 85], ust2 = 
 const gunEkle_ = (a, n) => { const d = new Date(a + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 /** Mini çizgi + bant + son nokta (küçük durum kartları, Bugün kilo, satır içi) */
-export function miniBolge(degerler, { bant = null, koridor = null, renk = 'var(--g-aralik)', bantRenk = null, genislik = 128, yukseklik = 40, etiket = '' } = {}) {
+// soluk: degerler ile hizalı tartı değerleri (soluk noktalar, çizginin altında; son nokta son tartıda). yAralik: [alt, üst]
+// verilirse eksen yalnız bundan; bant ve koridor bu aralığa kırpılır, grafiği düzleştiremez (İnceleme 3, madde 3).
+export function miniBolge(degerler, { bant = null, koridor = null, renk = 'var(--g-aralik)', bantRenk = null, genislik = 128, yukseklik = 40, etiket = '', soluk = null, yAralik = null } = {}) {
   const v = degerler.filter(Number.isFinite);
   const W = genislik, H = yukseklik;
   if (v.length < 2) return `<svg class="g-mini" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>`;
   const kor = koridor && koridor.length === v.length && koridor.every(Boolean) ? koridor : null;
-  const tum = v.concat(bant ? [bant[0], bant[1]] : [], kor ? kor.flat() : []);
+  const sl = soluk && soluk.length === v.length ? soluk : null;
+  const tum = yAralik ? [...yAralik] : v.concat(bant ? [bant[0], bant[1]] : [], kor ? kor.flat() : [], sl ? sl.filter(Number.isFinite) : []);
   let mn = Math.min(...tum), mx = Math.max(...tum);
-  const pay = (mx - mn) * 0.15 || 1; mn -= pay; mx += pay;
-  const p = 3, x = (i) => p + (i / (v.length - 1)) * (W - 2 * p - 3), y = (d) => H - 4 - ((d - mn) / (mx - mn)) * (H - 8);
+  if (!yAralik) { const pay = (mx - mn) * 0.15 || 1; mn -= pay; mx += pay; }
+  const kirp = (d) => Math.max(mn, Math.min(mx, d));
+  const p = 3, x = (i) => p + (i / (v.length - 1)) * (W - 2 * p - 3), y = (d) => H - 4 - ((kirp(d) - mn) / (mx - mn || 1)) * (H - 8);
   let s = `<svg class="g-mini" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" ${etiket ? `role="img" aria-label="${ESC(etiket)}"` : 'aria-hidden="true"'}>`;
   if (bant) s += `<rect class="g-mini-bant" x="0" y="${f1(y(bant[1]))}" width="${W}" height="${f1(Math.max(2, y(bant[0]) - y(bant[1])))}" rx="4" style="fill:${bantRenk || renk}"/>`;
   if (kor) s += `<path class="g-mini-bant" d="M${kor.map((k, i) => `${f1(x(i))} ${f1(y(k[1]))}`).join('L')}L${kor.map((k, i) => `${f1(x(i))} ${f1(y(k[0]))}`).reverse().join('L')}Z" style="fill:${bantRenk || renk}"/>`;
-  const son = [x(v.length - 1), y(v.at(-1))];
+  if (sl) sl.forEach((d, i) => { if (Number.isFinite(d) && i < v.length - 1) s += `<circle class="g-mini-nokta" cx="${f1(x(i))}" cy="${f1(y(d))}" r="1.8" style="fill:${renk}"/>`; });
+  const son = [x(v.length - 1), y(sl && Number.isFinite(sl.at(-1)) ? sl.at(-1) : v.at(-1))];
   s += `<path class="g-mini-cizgi" d="${monotonYol(v.map((d, i) => [x(i), y(d)]))}" style="stroke:${renk}"/><circle class="g-mini-son" cx="${f1(son[0])}" cy="${f1(son[1])}" r="3.5" style="fill:${renk}"/>`;
   return s + '</svg>';
 }
+
+/**
+ * İlk hafta (İnceleme 3, madde 3): tartı noktaları yan yana, tarih sırasıyla, eşit aralıkla; değerleri küçük ve birimiyle.
+ * Çizgi ve bant yok. Yükseklik değere göre (yAralik, en az 1,5 kg; calc.js kiloOzeti). Son nokta dolu.
+ * Etiketler sığmazsa sırayla üstte / altta; o da sığmazsa yalnız ilk ve son.
+ */
+export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)', genislik = 300, yukseklik = 72, etiket = '', basamak = 1, birim = 'kg' } = {}) {
+  const N = (noktalar || []).filter((p) => Number.isFinite(p.kg));
+  const W = Math.max(80, Math.round(genislik)), H = yukseklik;
+  if (!N.length) return '';
+  const yaz = (v) => `${sayiYaz(v, basamak)}${birim ? ' ' + birim : ''}`;
+  const ew = Math.max(...N.map((p) => yaziGenisligi(yaz(p.kg), 11, 600)));
+  const pay = Math.ceil(ew / 2) + 2;
+  const xs = N.length === 1 ? [W / 2] : N.map((_, i) => pay + (i / (N.length - 1)) * (W - 2 * pay));
+  const ara = N.length > 1 ? xs[1] - xs[0] : Infinity;
+  const kip = ara >= ew + 6 ? 'ust' : ara * 2 >= ew + 6 ? 'sira' : 'uclar';
+  const [mn, mx] = yAralik || [Math.min(...N.map((p) => p.kg)) - 0.75, Math.max(...N.map((p) => p.kg)) + 0.75];
+  const ust = 18, alt = H - (kip === 'sira' ? 18 : 8);
+  const y = (v) => alt - ((Math.max(mn, Math.min(mx, v)) - mn) / (mx - mn || 1)) * (alt - ust);
+  let s = `<svg class="g-svg g-tartilar" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">`;
+  N.forEach((p, i) => {
+    const cx = xs[i], cy = y(p.kg), sonMu = i === N.length - 1;
+    s += sonMu ? `<circle class="g-son" cx="${f1(cx)}" cy="${f1(cy)}" r="4.5" style="fill:${renk}"/>` : `<circle class="g-nokta" cx="${f1(cx)}" cy="${f1(cy)}" r="3" style="stroke:${renk}"/>`;
+    if (kip === 'uclar' && i && !sonMu) return;
+    const asagi = kip === 'sira' && i % 2 === 1;
+    s += `<text class="${sonMu ? 'g-ekb' : 'g-ek'}" x="${f1(cx)}" y="${f1(asagi ? cy + 17 : cy - 9)}" text-anchor="middle">${ESC(yaz(p.kg))}</text>`;
+  });
+  return s + '</svg>';
+}
+
+/**
+ * Kilo kartlarının ortak metinleri (Bugün, İlerleme, haftalık özet; calc.js kiloOzeti'nden). Her sayıda birim, virgüllü ondalık.
+ * deger: son tartı. alt: ilk haftada "ilk tartıdan −0,9 kg" (tek tartıda "ilk tartın"), sonra "trend 119,8 kg".
+ * not: ilk haftanın tek satırı. cip: haftalık değişim ("−0,6 kg bu hafta"); cipSinif 'iyi' yalnız azalışta (artış ve
+ * değişmeme nötr, asla kırmızı). etiket: tartı noktalarının ekran okuyucu özeti.
+ */
+export const KILO_ILK_HAFTA_NOT = 'Trend 7 tartıdan sonra belirginleşir';
+export function kiloMetinleri(ko) {
+  if (!ko) return null;
+  const yuv = (n) => Math.round(n * 10) / 10 || 0;
+  const kg = (n) => `${ondalikSabit(n)} kg`;
+  return {
+    deger: ondalikSabit(ko.son.kg),
+    alt: ko.ilkHafta ? (ko.adet > 1 ? `ilk tartıdan ${isaretli(yuv(ko.ilkFark), ondalikSabit)} kg` : 'ilk tartın') : `trend ${kg(ko.noktalar.at(-1)?.trend ?? ko.trend)}`,
+    not: ko.ilkHafta ? KILO_ILK_HAFTA_NOT : null,
+    cip: ko.haftalik != null ? `${isaretli(yuv(ko.haftalik), ondalikSabit)} kg bu hafta` : null,
+    cipSinif: ko.yon === 'azalis' ? 'iyi' : '',
+    etiket: ko.ilkHafta ? `Tartıların: ${ko.noktalar.map((x) => kg(x.kg)).join(', ')}` : `Tartılar ve trend; trend ${kg(ko.noktalar[0]?.trend ?? ko.trend)}'dan ${kg(ko.noktalar.at(-1)?.trend ?? ko.trend)}'a`,
+  };
+}
+// Haftalık değişim çipi (kilo kartlarının sağ üstü)
+export const kiloCipi = (m) => (m?.cip ? `<span class="rozet kilo-hafta ${m.cipSinif}">${m.cip}</span>` : '');
 
 /** Kart başı: ad + dönem; ana değer bloğu (seçimde değişir) + sağda durum bloğu */
 export function grafikBasi({ baslik, donem = '', deger = '', birim = '', aciklama = '', durum = null, durumRenk = 'aralik', aralik = '', sag = '' }) {
