@@ -106,7 +106,7 @@ export function render(kok) {
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}`)}
       <section class="kart duz ds-uyari">
-        <p class="ikincil kucuk">Tıbbi cihaz değildir; ilaç, hastalık, gebelikte doktora danış. ${soru('tibbi')}</p>
+        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${soru('tibbi')}</p>
         <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
       </section>
     </div>

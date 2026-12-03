@@ -90,7 +90,7 @@ function ustBarCiz(rota) {
       <div class="bb-sol">
         <div class="bb-tarih"><button class="tarih-yazi" data-gun-sec aria-label="Tarih seç: ${esc(gunYazi)}">${esc(gunYazi.charAt(0).toLocaleUpperCase('tr') + gunYazi.slice(1))}</button>
           <button class="ikon-dugme bb-ok" data-gun="-1" aria-label="Önceki gün">${ikon('sol', 'k')}</button>${g < bugunA ? `<button class="ikon-dugme bb-ok" data-gun="1" aria-label="Sonraki gün">${ikon('sag', 'k')}</button>` : ''}</div>
-        <h1 class="karsilama">${g === bugunA ? `${esc(sl.satir1)}${sl.satir2 ? `<br>${esc(sl.satir2)}` : ''}` : esc(etiket)}</h1>
+        <h1 class="karsilama"${g === bugunA ? ` title="${esc(sl.metin)}"` : ''}>${g === bugunA ? esc(sl.metin) : esc(etiket)}</h1>
       </div>
       <div class="bb-sag">${sd.gun >= 2 ? `<span class="seri-cip" title="${sd.gun} gün üst üste kayıt">${ikon('alev', 'k')}${sd.gun}<span class="birim">gün</span></span>` : ''}
         <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${harfKutusu(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'), 44)}</a></div>
