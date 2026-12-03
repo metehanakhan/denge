@@ -211,7 +211,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
     baslik: 'Haftanın özeti',
     icerik: `
       <p class="ikincil">${tarihYaz(o.gunler[0], true)} – ${tarihYaz(a, true)}</p>
-      <div class="istatistik">
+      <div class="istatistik ozet-kutular">
         <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div></div>
         <div><div class="etiket">Kilo trendi</div><div class="deger ${o.degisim != null && o.degisim < 0 ? 'iyi' : ''}">${o.degisim != null ? isaretli(o.degisim) + ' kg' : '—'}</div></div>
       </div>

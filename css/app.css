@@ -2012,3 +2012,13 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 :root[data-tema="acik"] .ds-ikon.renk-adim { background: var(--kutu-adim); }
 :root[data-tema="acik"] .ds-ikon.renk-kilo { background: var(--mezura-kenar); }
 .ds-duzenle { flex: none; width: 44px; height: 44px; border-radius: 14px; background: rgb(var(--k-metin) / .07); }
+
+/* =====================================================================================================
+   R9 — Kart pencere ve haftalık özet: Gece cam, Gün beyaz; özet kutuları Gün'de paylaşım görseliyle aynı renkli kutular
+   ===================================================================================================== */
+.ozet-kutular > div { border-radius: var(--r-3); }
+:root[data-tema="acik"] .ozet-kutular > div { border: 0; box-shadow: none; color: #FFFFFF; }
+:root[data-tema="acik"] .ozet-kutular > div:first-child { background: var(--kutu-adim); }
+:root[data-tema="acik"] .ozet-kutular > div:last-child { background: var(--kutu-kalori); }
+:root[data-tema="acik"] .ozet-kutular .etiket, :root[data-tema="acik"] .ozet-kutular .deger { color: #FFFFFF; }
+.hk-klip video { object-fit: cover; }
