@@ -16,6 +16,13 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **1.14.1 ONAY BEKLİYOR (A, 4 Aralık): koordinatör son denetimi, sonra ön sürüm `v1.14.1-on`.** Belge `docs/tasarim/onay/1.14.1/ONAY_BEKLIYOR.md` (içerik, K3 incelemeleri, kapılar, bilinen açıklar). main 7ff9754 + görüntüler; origin/main'in 54 commit önünde, push yok.
+  - İnceleme 3 (1–4), denetim 5'in üç maddesi, denetim 6'nın dört maddesi, İ-05/İ-08/İ-33/Y-04/Y-17/Y-20, K7 iki hata, gizlilik (yapay profil), Z6-F1 (a–d) ve F0 + F5. Her dal ayrı bir ajanca çapraz incelendi (K3); bulgular birleşmeden önce ya da hemen sonra düzeltildi.
+  - Kapılar: birim 325/325, duman 27/27 (ilk çizim 478 ms), taşma 35 yer × 3 genişlik × 2 profil temiz, ölçüm taşma 264 durum temiz, K8 tamam (Bugün 118, Öğünler 182, İlerleme 283, Ölçüm 210, Ayarlar 209), gizlilik denetimi TEMİZ.
+  - Görüntüler `tools/profiller.mjs` ile (yeni: 3 tartı, 4 gün; demo 45 gün): `docs/tasarim/onay/i3/*-sonra-*` (144), beden `docs/tasarim/onay/beden/f0-*`, `f1-*` (yeni ve yapay profil).
+  - **Koordinatörün onayı gereken:** `docs/bilim/beden_takvim.py` ve `beden-takvim-vektor.json` girdileri yapay profile göre değişti (sonuçlar betikle yeniden üretildi).
+  - **Kullanıcının kararı:** origin/main ve v1.14.0'da eski beden ölçüleri duruyor; geçmiş yeniden yazılmadı.
+- **Z6-F2 ONAY BEKLİYOR, YENİDEN ÇEKİM (A'nın ajanı, 4 Aralık):** dal `z6/f2` (3bcddb4), RED listesi a–e yapıldı. Metal 0 ucu render pikselinden ölçüldü: yakın çekimde 98,07 cm, 2,95 sn karesinde 98,02 cm; balon 98 cm. 5. kartta W çipi motordan (yapay profilde "W42 ile W44 arası"). Klip 113–125 KB. Görüntüler dalda `docs/tasarim/onay/beden/f2-pantolon-beli-*`. 1.15.0'a girer; birleşmeden önce main yeniden alınır (dalda eski beden profili satırları var, main'deki temizlikle gelir).
 - **KOORDİNATÖR DENETİMİ 6 (3 Aralık 23:40, İ-05 selamlama 4098336; 360×740 ve 412×915, uzun ad denemesi "Abdurrahman Can").** Kalori halkası artık ilk ekranda tam, selam tek satır: iyi. **1.14.1'den önce düzelt:**
   - (1) **Ad ortadan kesiliyor:** "İyi geceler, Abdurrah…". Ad yarıda kesilmez. Kural: yalnız ilk ad ("Abdurrahman"); sığmazsa yazı boyutu `clamp` ile en çok %20 küçülür; o da yetmezse yalnız selam ("İyi geceler") kalır. Üç nokta yok.
   - (2) **360 px'te tarih iki satıra kırılıyor** ("Perşembe, 3 / Aralık"); başlık satırı sıkışıyor. Dar ekranda kısa biçim "Per, 3 Ara" ya da `white-space:nowrap` + kısaltma. Tarih her genişlikte tek satır.
