@@ -560,14 +560,12 @@ const arac = (ad, ...arg) => new Promise((coz) => execFile(process.execPath, [jo
   (h, cikti, hata) => coz({ kod: h ? (h.code ?? 1) : 0, cikti: String(cikti || '') + String(hata || '') })));
 await adim('K7 taşma: sekme ve alt sayfalar 360 px, yeni kullanıcı (tam denetim: tools/tasma-denetimi.mjs)', async () => {
   const r = await arac('tasma-denetimi.mjs', '--hizli');
-  dogrula(r.kod === 0, r.cikti.trim().split('
-').slice(0, 6).join(' | '));
+  dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(0, 6).join(' | '));
 });
 
 await adim('K8 kelime bütçesi: beş sekme, demo ve yeni profil, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
   const r = await arac('kelime-butcesi.mjs', '--genislik', '390');
-  dogrula(r.kod === 0, r.cikti.trim().split('
-').slice(-8).join(' | '));
+  dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(-8).join(' | '));
 });
 
 // ---------- Kapanış ----------
