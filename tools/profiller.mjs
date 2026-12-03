@@ -1,6 +1,6 @@
 // K6 profilleri (ANA_PLAN §0.3): onay görüntüleri ve testler için gerçek kullanıcı durumları.
 //   import { profilYukle, PROFILLER } from './profiller.mjs';
-//   await profilYukle(js, 'yeni');   // tarayici.mjs'in js() işleviyle, sayfa açıkken
+//   await profilYukle(js, 'yeni', 'koyu');   // tarayici.mjs'in js() işleviyle, sayfa açıkken; tema: koyu | acik | null
 // Profiller:
 //   yeni    : 4 gün, 3 tartı (120,0 → 119,6 → 119,1 kg), tek eksik ölçü (yalnız boyun ve bel), sağlık kaydı yok
 //   tarti-N : N tartı (1, 3, 6, 7, 30), her gün bir tartı, demo kilo eğrisiyle; N = 1 ise tek gün
@@ -9,7 +9,7 @@
 export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo'];
 
 // Sayfada çalışan kod (js() içine verilir). ad: PROFILLER'dan biri.
-export function profilKodu(ad) {
+export function profilKodu(ad, tema = null) {
   return `
     const { store } = await import('/js/store.js');
     const D = await import('/js/demo.js');
@@ -43,13 +43,16 @@ export function profilKodu(ad) {
       delete v.demo;
     }
     v.tur = turlar;
+    if (${JSON.stringify(tema)}) v.profil.tema = ${JSON.stringify(tema)};
     store.iceAktar(JSON.stringify(v));
     store.guncelle((s) => { s.tur = turlar; });
+    // Kazanılmış rozetler önceden işaretlenir (çekimde kutlama penceresi açılmasın)
+    (await import('/js/rozet.js')).rozetKontrol();
     return { ad, tarti: store.get().tarti.length, gun: Object.keys(store.get().gunler).length };
   `;
 }
 
-export async function profilYukle(js, ad) {
+export async function profilYukle(js, ad, tema = null) {
   if (!PROFILLER.includes(ad)) throw new Error('Bilinmeyen profil: ' + ad);
-  return js(profilKodu(ad));
+  return js(profilKodu(ad, tema));
 }
