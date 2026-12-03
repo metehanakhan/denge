@@ -5,6 +5,7 @@ Kişisel sağlık/kalori/ölçü takip uygulaması. Vanilla JS (ES modülleri), 
 - Plan ve öncelikler: `docs/KOORDINASYON.md` (gerekçeler, araştırma) ve `docs/YOL_HARITASI.md` (sıralı promptlar, kabul kriterleri). Rakip analizi: `docs/ANALIZ.md`.
 - Hedef kullanıcı hiç diyet yapmamış, kalori saymamış, ölçü almamış bir yeni başlangıçlı: uygulama takip aracı değil **koç** gibi davranır; her kavramı sade dille açıklar, her gün ne yapacağını söyler (bkz. KOORDINASYON §8).
 - **Dil: Kullanıcıyla her zaman Türkçe konuş.** Sohbet yanıtları, raporlar, commit mesajları, docs/ altındaki her belge ve KOORDINATOR_NOTLARI raporları Türkçe; İngilizce yanıt verme (kullanıcı isteği, 1 Aralık).
+- **Tasarım onayı (kullanıcı kuralı, 3 Aralık): Koordinatörün elinden geçmeyen hiçbir arayüz canlıya çıkmaz.** Yeni ekran, kart, uyarı, alt sayfa ya da görsel öğe eklerken: koordinatörün tasarım belgesi varsa birebir uygula; yoksa önce iki temada ekran görüntüsünü `docs/tasarim/onay/` altına koy, KOORDINATOR_NOTLARI'na "ONAY BEKLİYOR" notu yaz ve **yayınlama (push / etiket / APK yok)**. Mantık ve test işine devam edebilirsin; yalnızca yayın bekler.
 - Arayüz metinleri ve kod tanımlayıcıları Türkçe.
 - Hesaplamaların kaynakları `js/calc.js` sonunda; formül değiştirirsen kaynağı ekle ve `docs/KOORDINASYON.md` §4'teki referans değerleri koru.
 - Güvenlik sınırları gevşetilmez: kalori tabanı E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30.

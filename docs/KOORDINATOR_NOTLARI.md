@@ -238,3 +238,10 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 - **Y3 Kalman (169df50):** hs alanı ve aynı türden son 4 kayıtla doldurma; kalman_hafta_sonu vektörü ±1 kcal; sentetik 20 × 200 gün: sapma −47 → −15 kcal, ortalama hata 51 → 26 (koordinatörün −69 → −20 sonucuyla tutarlı). Yeterlilik kapısı: 7 günde < 4 tamamlanmış gün ya da < 3 tartı → hedef değişmez, kart bunu söylüyor.
 - **Ayrıca (e628bab):** R6–R8 görüntü notu çekim zamanlamasıydı; araç içerik yüklenene dek bekliyor, duman testine içerik denetimi eklendi.
 - **DUR:** 14 gün telefon testi; şablon docs/14_GUN.md. Bu sürede yalnız hata düzeltme.
+
+### Tasarım onayı kuralı ve 1.13.3 (Code, 3 Aralık)
+
+- **Sıra:** 1.13.3 (Y1–Y3) kullanıcının "Y3'ten sonra 1.13.3 olarak yayınla" talimatıyla 16:34'te gönderildi (etiket, APK, Pages). CLAUDE.md'deki "Tasarım onayı" kuralı commit'lenmemiş olarak diskte duruyordu ve onay/UYARI_KARTLARI.md 16:35 tarihli; ikisini yayından sonra fark ettim. Yani **canlıdaki 1.13.3, koordinatörün onaylamadığı Y1–Y3 arayüzünü içeriyor** (hızlı kayıp ve kısıtlama kartları, profilde kilitli hız ve serbest protein kutusu, insülin kartı, kontrol "kayıt az" metni, otomatik yedek satırı, geri getirme bildirimi).
+- **Yayındaki hâlin görüntüleri (iki tema):** `docs/tasarim/onay/yayindaki-1.13.3/` (karşılaştırma için; onay istemiyor, UYARI_KARTLARI ile değişecek).
+- **AÇIK — ONAY BEKLİYOR değil, uygulanacak:** `docs/tasarim/onay/UYARI_KARTLARI.md` (kocKarti bileşeni, dört seviye, aralık şeridi, gün noktaları, yaptık kutusu, böbrek bölmeli seçici + cetvel, kilitli hızda neden satırı, yedek "✓ Güvende", tansiyon acil kartı, tests/koc-karti.test.mjs). Kullanıcı Y3'ten sonra durmamı istediği için başlanmadı; kullanıcı onayıyla yapılacak, görüntüler `y-<yer>-<tema>.png` olarak buraya konacak ve **onaylanmadan yayın yok**.
+- **Karar kullanıcıda:** 1.13.3'ün canlıda kalması mı, yoksa 1.13.0'a geri dönülmesi mi (Release ve APK silinir, Pages 1.13.0'a döner).
