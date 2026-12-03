@@ -7,8 +7,10 @@ Hazırlayan: koordinatör, 3 Aralık 2026.
 |---|---|
 | s1 | İlk plan |
 | s2 | Gemini değerlendirmesi işlendi; kullanıcı kararı: "internetli de olur, görsel kalite öncelik" |
+| s4 | Kullanıcı: "pantolonlar gerçeği gibi olsun" → F7 görselleri **gerçekçi 3B render** (Blender, manken hattı, kumaş benzetimi, 6 kumaş, 3 BKİ, 2 açı); PANTOLON_REHBERI §4b. SVG yalnız yer tutucu. Görevler §6 güncellendi; kullanıcı "görevleri verelim" dedi, Z6 dallarda **şimdi** başlar (main'e 1.14.0 yayınından sonra girer). |
+| s3 | Kullanıcının pantolon rehberi eklendi: **F7 Pantolon kalıp kartları**, F0'a bel yüksekliği ve jean açılma kuralları, F4'e pantolon referans alanları (paça, ön ağ, uyluk), genel jean W ve TR numara tablosu. Kaynak `docs/tasarim/yeni/PANTOLON_REHBERI.md` |
 
-Bu sürüm **kesindir**. Görevler §6'da sekmelere bölünmüştür.
+Bu sürüm (s3) **kesindir**. Görevler §6'da sekmelere bölünmüştür.
 
 ---
 
@@ -43,7 +45,7 @@ Ayrıca koordinatörün kendi düzeltmesi: göbek kuralında eşik ve pay netle�
 | Sürüm | İçerik | Kim |
 |---|---|---|
 | **1.14.1** | F0 motor düzeltmeleri + kumaş esnekliği | B |
-| **1.15.0** | F5 beden takvimi · F1 çekirdek ölçü alanları · F2 **pilot** (pantolon beli: klip + kartlar) | B (F5, F1) · A (F2 üretim hattı) · Koordinatör (tasarım, storyboard) |
+| **1.15.0, "pantolon sürümü"** | F5 beden takvimi · F1 çekirdek ölçü alanları · F2 **pilot** (pantolon beli: klip + kartlar) · **F7 pantolon kalıp kartları** (7 kalıp, "Sana uygun" rozeti, kumaş türü) | B (F5, F1) · A (F2 üretim hattı) · C (F7) · Koordinatör (tasarım, storyboard, F7 SVG maketi) |
 | **1.16.0** | F4 ürüne göre öneri (2 sayı, ekran görüntüsü, yapıştır) · F2 kalan 11 gövde ölçüsü | C (F4) · A + B (F2) |
 | **1.17.0** | F6 paylaşım (metin + kısa bağlantı çözümü), Beden kartım · F3 kadın tabloları · **Z6-Aksesuar** (ayakkabı, sutyen, yüzük, şapka, eldiven, kemer + kartları) | C · B · Koordinatör (veri) |
 
@@ -68,7 +70,11 @@ Kural: 1.14.0 (grafik, uyarı kartları, Kiloa) yayınlanmadan Z6 kodu main'e gi
    - bilmiyorum → büyük beden + "elastanlı ise küçüğü de olur" notu
 4. **Pazu notu:** gömlek ve ceket: pazu > bedenin göğüs üst sınırı × 0,36 → "Slim kesim kolda sıkar, regular seç".
 5. **Uyluk notu:** pantolon ve jean: uyluk ≥ kalça × 0,6 → "Slim ve skinny uylukta sıkar, regular ya da relaxed tapered seç".
-6. **Uzun boy notu:** boy ≥ 185 → ceket, gömlek, takım: "Long/Lang kalıp varsa onu seç, kol boyunu kontrol et".
+6. **Uzun boy notu:** boy ≥ 185 → ceket, gömlek, takım: "Long/Lang kalıp varsa onu seç, kol boyunu kontrol et". Jean'de boy ≥ 185 ve iç bacak ≥ 86 → "L34 ya da L36 ara; çoğu mağazada standart L32".
+7. **Bel yüksekliği (pantolon göbek kuralı):** karın ≥ pantolon beli + 8 → "Orta ya da yüksek bel ve rahat ön ağ seç; düşük bel oturunca açılır."
+8. **Jean açılma:** jean türünde ve kumaş esnek değil iken `arada` → büyük öner + not "Jean giydikçe ~0,5 beden açılır; ilk denemede bel tam otursun, çok bol alma."
+9. **Genel tablolar (marka tablosu yoksa, "yaklaşık"):** Türkiye genel jean W30–W46 (PANTOLON_REHBERI §2) ve kumaş/chino TR ≈ W + 16. Mevcut `tr-e-*` tablolarının yanına `tr-e-jean`, `tr-e-kumas` olarak.
+10. **Oturma testi notu:** Mağazadayım ekranında pantolon için sabit ipucu: "Oturunca belde kesiyor ya da dizde geriliyorsa daha rahat kalıba geç, bedeni büyütme."
 
 **Doğruluk vektörü (koordinatör, motorla hesaplandı; F0 testi birebir sağlamalı):**
 
@@ -82,6 +88,8 @@ Kural: 1.14.0 (grafik, uyarı kartları, Kiloa) yayınlanmadan Z6 kodu main'e gi
 | | | LCW üst | 2XL | 2XL |
 | | | Mavi jean | W44 (hatalı "tamam") | **arada W44/W46** (aralık dışı kuralı) |
 | göbek yakın | göğüs 110, karın 111, kalça 112, p.beli 104 | tümü | | değişmez (kural tetiklenmez) |
+| bel yüksekliği | p.beli 111, karın 123 | pantolon notu | yok | **"orta ya da yüksek bel" notu** (123 ≥ 122) |
+| uzun bacak | boy 184, iç bacak 84 | jean | L34 | L34 + **"L34 ya da L36 ara"** notu |
 
 Kişinin gerçek ölçüleri değil; bu vakalar uydurma test profilidir.
 
@@ -141,6 +149,23 @@ Kişinin gerçek ölçüleri değil; bu vakalar uydurma test profilidir.
 
 **Tam oturum sırası:** boy → boyun → omuz genişliği → omuz çevresi → göğüs → pazu → bel → karın → pantolon beli → kalça → uyluk → iç bacak → dış bacak.
 
+### F7, Pantolon kalıp kartları (1.15.0), C
+
+Kaynak: **`docs/tasarim/yeni/PANTOLON_REHBERI.md`** (koordinatör düzenlemesi; ham kaynak `docs/beden/PANTOLON_REHBERI_KAYNAK.md`).
+
+1. **Ekran:** Beden asistanı → Pantolon → "Kalıplar". 7 kart yatay kaydırılır (mevcut kart pencere bileşeni).
+2. **Kart görseli:**
+   - **Gerçekçi render (PANTOLON_REHBERI §4b)**; inline SVG yalnız yer tutucu, < 15 KB.
+   - Arkada soluk bacak silüeti, önde kalıp dolgu ve kontur; uyluk, diz ve paça çizgileri ile paça aralığı.
+   - Kaydırmada silüet biçim değiştirerek geçer (250 ms, azaltılmış harekette anında).
+   - Render hattı C'de (`tools/manken/pantolon.py`); yerleşim maketi `docs/tasarim/yeni/beden/kaliplar.html`.
+3. **Profil tablosu:** Bel, Uyluk, Diz, Paça (4 sütun, orta nokta yok); "Kime iyi gelir", "Şuna dikkat" (yargısız dil).
+4. **"Sana uygun" rozeti:** Uyluk kuralı, bel yüksekliği kuralı ve ölçü yoksa davranışı PANTOLON_REHBERI §4'teki gibi. Rozet metin ve simgeyle, renk tek başına değil.
+5. **Tür çipleri:** Jean, Chino, Kumaş, Kargo, Jogger, Keten; rozet ve notu değiştirir (§5).
+6. **Bağlantılar:** F4'te ürünün paçasından tahmin edilen kalıbın kartı açılır. F0 notlarından "kalıplara bak" bağlantısı verilir.
+
+**Testler:** PANTOLON_REHBERI §6 (eşikler 0,599/0,600 ve +7,9/+8,0; 6 tür × 3 profil rozetleri); boyut denetimi; metinde emoji ve orta nokta yok.
+
 ### F4, Ürüne göre öneri (1.16.0), C
 
 Üç yol, bu sırayla gösterilir:
@@ -155,9 +180,9 @@ Kişinin gerçek ölçüleri değil; bu vakalar uydurma test profilidir.
    - Kullanıcı önizlemede düzeltebilir.
 3. **Metin yapıştır:** Masaüstü sitelerden kopyalanan tablo.
 
-**Referans kıyafetlerim:** tişört (koltuk altı genişliği × 2, boy), gömlek (+ omuz, kol), pantolon (bel düz × 2, iç bacak). Adı ve isteğe bağlı fotoğrafı saklanır.
+**Referans kıyafetlerim:** tişört (koltuk altı genişliği × 2, boy), gömlek (+ omuz, kol), pantolon (bel düz × 2, **uyluk düz × 2, paça genişliği, ön ağ**, iç bacak; PANTOLON_REHBERI §1). Adı ve isteğe bağlı fotoğrafı saklanır.
 - **Referans yoksa:** vücut ölçüsü + bolluk payı tablosu (BEDEN2 §4) ve kumaş esnekliği (F0) kullanılır.
-- **Eşleştirme:** ağırlıklı uzaklık (göğüs/bel 2, boy 1); kumaş esnekse ±1 cm tolerans artar.
+- **Eşleştirme:** ağırlıklı uzaklık (üstte göğüs 2, boy 1; pantolonda bel 2, uyluk 2, paça 1, iç bacak 1, ön ağ 1); kumaş esnekse ±1 cm tolerans artar. Paça genişliğinden ürünün kalıbı tahmin edilir (~15 dar, ~18 dengeli, ~21 geniş) ve F7 kartına bağlanır.
 - **Ayrıştırıcı:** `js/bedenAyristir.js` saf işlev; 12 gerçekçi örnek metin ve OCR çıktısı (bozuk karakter, kayık sütun) testte.
 
 ### F6, Paylaşım ve Beden kartım (1.17.0), C
@@ -187,13 +212,13 @@ Kişinin gerçek ölçüleri değil; bu vakalar uydurma test profilidir.
 **Klip (3,2 sn, döngü):**
 - **0,0–0,6 sn:** Manken önden, kamera bel–kalça yakın planı. Pantolon yok, iç çamaşırı (mevcut manken giysisi).
 - **0,6–1,8 sn:** Mezura sağ yandan başlar, kemer hizasında (göbek deliğinin 3–5 cm altı, kalça kemiğinin üstü) **önden hafif aşağı eğik** sarılır, arkadan dolanır. Mezura şeridi Kiloa turuncusu (`#FF8A5B`), cm çizgileri görünür.
-- **1,8–2,6 sn:** Kamera 15° döner. Arkada mezuranın düşmediği görünür, iki parmak payı ipucu çizgisi (ince beyaz).
+- **1,8–2,6 sn:** Kamera 15° döner. Arkada mezuranın düşmediği görünür; bir parmak payı ipucu (ince beyaz çizgiyle parmak silüeti).
 - **2,6–3,2 sn:** Uçlar önde buluşur; okunan değer balonu ("98 cm" değil uydurma "102 cm"); hafif zum-out, döngü başına yumuşak geçiş.
 
 **Kartlar:**
 1. **Duruş:** "Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur."
 2. **Mezura yolu (klip):** "Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner."
-3. **Oku:** "Mezura tene değsin, sıkmasın: altına iki parmak sığmasın. İki kez ölç, ortalamayı alırız."
+3. **Oku:** "Mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın. İki kez ölç, ortalamayı alırız."
 4. **Sık hata (dikkat):** "Doğal belinden (en ince yer) ölçme; o başka bir ölçü. Karnını içeri çekme."
 5. **Neye yarar:** "Jean'de W numaranı, pantolonda bedenini belirler. Senin W'n: …"
 
@@ -205,18 +230,16 @@ Kişinin gerçek ölçüleri değil; bu vakalar uydurma test profilidir.
 
 ---
 
-## 6. Görevler: sekmelere dağılım
+## 6. Görevler: sekmelere dağılım (s4; kullanıcı 3 Aralık 19:20 "görevleri verelim")
 
-**Şu an (1.14.0 bitene kadar) değişiklik yok:** B İnceleme 1–2'yi bitirir, A birleştirip onaya sunar, C PLAN_Z'yi yazar. Aşağıdakiler 1.14.0 onayı gelince başlar; komutlar kullanıcıya ayrıca verilir.
+Z6 işleri **şimdi dallarda başlar**. Main'e yalnız 1.14.0 yayınından sonra, kalite kapılarından (§7) geçerek girer.
 
-| Sekme | Görev sırası | Teslim |
+| Sekme | Sıra | Teslim |
 |---|---|---|
-| **A** (entegratör + medya) | 1) 1.14.0 yayını · 2) F2 üretim hattı: `tools/olcu-klip.mjs` (manken sahnesi → WebM/MP4/poster, iki tema), servis çalışanı medya önbelleği, kart bileşeninde video oynatıcı · 3) Pilot klip (pantolon beli, §5) · 4) Her fazda kalite kapıları (§7) ve yayın | Pilot klip + kart onay görüntüleri; her sürümün ONAY_BEKLIYOR.md'si |
-| **B** (motor + takvim) | 1) **F0** (vektör §4) → 1.14.1 · 2) **F5** `bedenTakvim.js` (vektör) + arayüz (koordinatör maketinden sonra) · 3) **F1** · 4) 1.16.0'da F2'nin kalan 11 klibini A'nın hattıyla üretmeye yardım · 5) 1.17.0 F3 kod | Her madde ayrı commit, `HAZIR: is/b` işareti |
-| **C** (ayrıştırma + paylaşım) | 1) PLAN_Z'yi bitir (Z6 bu belgeye göre) · 2) **F4** saf çekirdek: `bedenAyristir.js` + eşleştirme + 12 örnek test (arayüzsüz, hemen başlayabilir) · 3) F4 arayüzü (maketten sonra), ML Kit metin tanıma (Z1 deneme dalıyla ortak) · 4) **F6** | `HAZIR: is/c` işareti |
-| **Koordinatör** | F0 ve F5 vektörleri (hazır) · Pilot storyboard (§5, hazır) · F5 takvim arayüz maketi · F4 akış maketleri · Kart görsel maketleri · Kadın ve aksesuar tablo verisi | `docs/tasarim/yeni/beden/` altında maketler |
-
----
+| **A** (entegratör + klip) | 1) 1.14.0: is/b birleştir, ONAY_BEKLIYOR.md, koordinatör onayıyla yayın. 2) **F2 pilot klip** (pantolon beli, §5 storyboard) mevcut `tools/manken/klip.py` hattıyla: WebM + MP4 + poster, iki tema, servis çalışanı medya önbelleği, kart bileşeninde video oynatıcı. 3) Her fazda kalite kapıları ve 1.14.1 / 1.15.0 yayınları. | Pilot klip + 5 kart görüntüsü (iki tema) → ONAY |
+| **B** (motor + takvim) | 1) `git merge main`, **F0** (§4 vektörü, 10 madde) → HAZIR. 2) **F5** `js/bedenTakvim.js` (`docs/bilim/beden-takvim-vektor.json` ±1 gün), arayüz koordinatör maketinden sonra. 3) **F1** çekirdek ölçü alanları ve göç. | Her madde ayrı commit; `HAZIR: is/b` |
+| **C** (kalıp render + ayrıştırma) | 1) PLAN_Z.md'yi bitir, commit (Z6 = bu plan). 2) **F7 render hattı** `tools/manken/pantolon.py` (PANTOLON_REHBERI §4b): **ilk teslim** jean, BKİ 34, 7 kalıp önden + Regular ve Athletic 3/4 → `docs/tasarim/onay/beden/f7-render-*.png` → **onay beklemeden kalan set yok**. 3) F7 kural birimleri (rozet, tür; arayüzsüz) + testler. 4) F4 saf çekirdek (`bedenAyristir.js`, eşleştirme, pantolon alanları) + testler. 5) Onaydan sonra F7 kart bileşeni. | `HAZIR: is/c` (her teslimde) |
+| **Koordinatör** | F5 takvim arayüz maketi; F4 akış maketleri; F2 kart metinleri; render ve klip onayları; çapraz inceleme sonuçlarının denetimi | `docs/tasarim/yeni/beden/` |
 
 ## 7. Kalite kapıları ("kusursuz" tanımı)
 
