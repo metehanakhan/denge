@@ -18,7 +18,7 @@ const { demoVeri } = await import('../js/demo.js');
 
 // 1.14 (veri sürümü 2) yedeği: giysiOlcu alanı yok
 const eski = () => ({
-  v: 2, profil: { ad: 'Deniz', kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 112.2, hedefKilo: 95 },
+  v: 2, profil: { ad: 'Deniz', kurulum: true, cinsiyet: 'e', yas: 35, boy: 184, kilo: 112.2, hedefKilo: 95 },
   tarti: [{ t: '2026-11-01', kg: 115 }], gunler: {}, olcum: [{ t: '2026-11-20', bel: 118.5, uyluk: 70, kol: 38.5, pantolonBel: 112 }],
 });
 

@@ -64,14 +64,14 @@ Mevcut ölçüm modunun (OLCUM.md) kart dili kullanılır: kaydırmalı kartlar,
 
 Her kartta üç satır: **"Ne zaman ölç?"**, **"Sık mı, gevşek mi?"** ("mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın"), **"Bu ölçü ne işe yarar?"**.
 
-## 4b. Motor düzeltmeleri (koordinatör denetimi, gerçek ölçülerle denendi)
+## 4b. Motor düzeltmeleri (koordinatör denetimi, yapay profille denendi)
 
-- **Göbek kuralı:** Üst giyimde motor yalnız göğse bakıyor; karın belirgin büyükse yalnızca "belde dar gelebilir" notu düşüyor. Örnek: göğüs 110, karın 123. Tişörtte H&M, Nike, Adidas ve Mango "XL" diyor, ama karında XL gerçekte gerilir.
+- **Göbek kuralı:** Üst giyimde motor yalnız göğse bakıyor; karın belirgin büyükse yalnızca "belde dar gelebilir" notu düşüyor. Örnek (yapay profil): göğüs 110, karın 123. Tişörtte H&M, Adidas ve Mango "XL", Nike "L" diyor, ama karında bu bedenler gerçekte gerilir.
   - Kural: karın (yoksa bel) ≥ göğüs + 8 cm ise üst giyimde (ust, gomlek, dis, takim) **belirleyici ölçü `max(göğüs, karın − 6)`** olur (gerekçe ve test vektörü: PLAN_BEDEN2.md s2 §4 F0).
   - Açıklama: "Göbeğin göğsünden 13 cm geniş; tişört karında gerilmesin diye bir üst beden."
   - Tablonun bel sütunu varsa doğrudan o sütunla eşleştir.
   - Kalıp önerisi "normal" ya da "rahat" olur, "dar" seçiliyse uyarı verir.
-- **Aralık dışını "tamam" saymasın:** Mavi jean'da pantolon beli 111 cm, W44 (108,5–113,5) "tamam" çıkıyor. 0,5 cm dışarıda olduğu için bu "arada" olmalı (W44 ile W46). Pay içindeki taşma her zaman "arada" sayılsın; açıklamada aralık ve ölçü tutarlı olsun.
+- **Aralık dışını "tamam" saymasın:** Mavi jean'da pantolon beli 113,8 cm, W44 (108,5–113,5) "tamam" çıkıyor. 0,3 cm dışarıda olduğu için bu "arada" olmalı (W44 ile W46). Pay içindeki taşma her zaman "arada" sayılsın; açıklamada aralık ve ölçü tutarlı olsun.
 - **Kol çevresi (pazu) ve uyluk ikincil ölçü:** Gömlekte pazu, tablonun pazu sütunu ya da genel sınırdan büyükse "slim fit kolda sıkar" notu çıksın (genel sınır: normal kalıpta bedenin göğsü × 0,36). Pantolonda uyluk ≥ kalça × 0,6 ise "slim ve skinny uylukta sıkar, regular ya da relaxed tapered seç" notu çıksın.
 - **Uzun boy:** boy ≥ 185 cm ise ceket, gömlek ve takımda "uzun boy (Long / Lang) kalıp varsa onu seç, kol boyunu kontrol et" notu; jean L hesabı zaten var.
 

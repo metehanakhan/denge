@@ -90,7 +90,7 @@ def trend_seri(bas, gun_say, hiz_hafta):
 vektor = []
 # 1) Çok ölçüm, temiz eğim (bel ~1.1 cm/kg), Mavi jean
 tr = trend_seri(120, 60, 0.9)
-ol = [(-60, 121.0), (-40, 118.6), (-20, 116.2), (0, 114.0)]
+ol = [(-60, 119.8), (-40, 117.4), (-20, 115.0), (0, 112.8)]
 vektor.append({'ad': 'cok-olcum-jean', 'bolge': 'pantolonBel', 'cins': 'e', 'olcumler': ol, 'trend': tr,
                'projeksiyon': senaryo(tr[0], 0.8), 'bedenler': MAVI_JEAN})
 # 2) 3 ölçüm, gürültülü (dik eğim) -> sınır + büzülme
@@ -100,7 +100,7 @@ vektor.append({'ad': 'uc-olcum-gurultu', 'bolge': 'gogus', 'cins': 'e', 'olcumle
                'projeksiyon': senaryo(tr2[0], 0.7), 'bedenler': ZARA_UST})
 # 3) Tek ölçüm -> varsayılan oran
 tr3 = trend_seri(118, 14, 0.8)
-vektor.append({'ad': 'tek-olcum-varsayilan', 'bolge': 'gogus', 'cins': 'e', 'olcumler': [(0, 110)], 'trend': tr3,
+vektor.append({'ad': 'tek-olcum-varsayilan', 'bolge': 'gogus', 'cins': 'e', 'olcumler': [(0, 112.0)], 'trend': tr3,
                'projeksiyon': senaryo(tr3[0], 0.8), 'bedenler': ZARA_UST})
 # 4) Kilo artıyor -> takvim yok
 tr4 = {g: round(110 + 0.02*(g+30), 3) for g in range(-30, 1)}

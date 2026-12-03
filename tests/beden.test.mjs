@@ -5,7 +5,7 @@ import { TABLOLAR } from '../js/beden-tablolari.js';
 import * as B from '../js/beden.js';
 
 const tablo = (id) => TABLOLAR.find((t) => t.id === id);
-const KISI = { gogus: 125, bel: 120, kalca: 119, boyun: 44, pantolonBel: 111, icBacak: 82 };
+const KISI = { gogus: 125, bel: 120, kalca: 119, boyun: 44, pantolonBel: 112, icBacak: 82 };
 
 test('KAYNAK_TABLOLAR örneği: göğüs 125 cm → Zara yok, H&M 2XL, Nike XXL, LCW 3XL', () => {
   const z = B.bedenOner(tablo('zara-e-ust'), KISI);
@@ -151,31 +151,52 @@ test('tablolar: bütünlük (kaynak, tarih, sıralı aralıklar, geçerli tür)'
 });
 
 // ---------- F0: motor düzeltmeleri ve kumaş (PLAN_BEDEN2 s4 §4 F0; doğruluk vektörü birebir) ----------
-// Uydurma test profilleri (kişinin gerçek ölçüleri değil)
+// Yapay test profilleri (kişinin gerçek ölçüleri değil; koordinatör kararları 4)
 const GOBEK = { gogus: 110, karin: 123, kalca: 124, pantolonBel: 111, icBacak: 84, boy: 184 };
-const YAKIN = { gogus: 110, karin: 111, kalca: 112, pantolonBel: 104 };
+const UZUN = { ...GOBEK, boy: 190, icBacak: 88 };
+const YAKIN = { gogus: 110, karin: 114, kalca: 112, pantolonBel: 104 };
 
-test('F0 vektörü: göbek büyük → Zara yok, H&M 2XL, Nike XL, Adidas 2XL, Koton 4XL, LCW 2XL, Mavi arada W44/W46', () => {
+test('F0 vektörü: göbek büyük → Zara yok, H&M XL, Nike XL, Adidas 2XL, Koton 3XL, LCW 2XL, Mango XXL, ASOS XXL (3XL yok), Mavi W44', () => {
   const z = B.bedenOner(tablo('zara-e-ust'), GOBEK);
   assert.equal(z.durum, 'yok');
   assert.equal(z.aciklama, "Zara'da karına uyan beden yok, en büyük XXL");
   const hm = B.bedenOner(tablo('hm-e-ust'), GOBEK, { kumas: 'esnekDegil' });
-  assert.equal(hm.durum, 'arada');
-  assert.deepEqual([hm.arada.kucuk, hm.arada.buyuk, hm.beden], ['XL', '2XL', '2XL'], 'esnek değil → 2XL');
+  assert.deepEqual([hm.durum, hm.beden], ['tamam', 'XL'], 'göbek değeri 117, XL 107–119 içinde');
   const nike = B.bedenOner(tablo('nike-e-ust'), GOBEK);
   assert.deepEqual([nike.durum, nike.beden], ['tamam', 'XL']);
   const ad = B.bedenOner(tablo('adidas-e-ust'), GOBEK);
   assert.deepEqual([ad.durum, ad.arada.kucuk, ad.arada.buyuk, ad.beden], ['arada', 'XL', '2XL', '2XL']);
-  assert.equal(B.bedenOner(tablo('koton-e-ust'), GOBEK).beden, '4XL');
+  assert.ok(ad.notlar.includes(B.NOT.elastan), 'bilmiyorum → büyük + elastan notu');
+  assert.equal(B.bedenOner(tablo('adidas-e-ust'), GOBEK, { kumas: 'esnekDegil' }).beden, '2XL', 'esnek değil → 2XL');
+  assert.equal(B.bedenOner(tablo('adidas-e-ust'), GOBEK, { kumas: 'esnek' }).beden, 'XL', 'esnek → XL');
+  assert.equal(B.bedenOner(tablo('koton-e-ust'), GOBEK).beden, '3XL');
   assert.equal(B.bedenOner(tablo('lcw-e-ust'), GOBEK).beden, '2XL');
+  assert.equal(B.bedenOner(tablo('mango-e-ust'), GOBEK).beden, 'XXL');
+  const asos = B.bedenOner(tablo('asos-e-ust'), GOBEK);
+  assert.deepEqual([asos.durum, asos.beden, asos.arada.kucuk, asos.arada.buyuk, asos.arada.yok], ['arada', 'XXL', 'XXL', '3XL', 'buyuk']);
+  assert.ok(asos.notlar.some((n) => /ASOS'ta 3XL yok/.test(n)));
   const mavi = B.bedenOner(tablo('mavi-e-jean'), GOBEK);
-  assert.equal(mavi.durum, 'arada', 'aralık dışı (113,5 < 114) "tamam" değil');
+  assert.deepEqual([mavi.durum, mavi.beden, mavi.uzunluk], ['tamam', 'W44', 'L32']);
+  assert.equal(mavi.aciklama, 'Pantolon belin 111 cm, W44 aralığında: 108,5–113,5 cm');
+  const hmj = B.bedenOner(tablo('hm-e-jean'), GOBEK);
+  assert.deepEqual([hmj.durum, hmj.arada.kucuk, hmj.arada.buyuk, hmj.beden], ['arada', 'W40', 'W42', 'W42']);
+  assert.ok(hmj.notlar.includes(B.NOT.elastan));
+  assert.ok(B.bedenOner(tablo('hm-e-jean'), GOBEK, { kumas: 'esnekDegil' }).notlar.includes(B.NOT.jeanAcilma));
+  assert.equal(B.bedenOner(tablo('hm-e-jean'), GOBEK, { kumas: 'esnek' }).beden, 'W40');
+  const kp = B.bedenOner(tablo('koton-e-pantolon'), GOBEK);
+  assert.deepEqual([kp.durum, kp.beden, kp.arada.buyuk, kp.arada.yok], ['arada', '52', '54', 'buyuk']);
+  assert.ok(kp.notlar.some((n) => /Koton'da 54 yok/.test(n)));
+  // Göbek açıklaması (N = 123 − 110)
+  assert.equal(B.bedenOner(tablo('hm-e-ust'), GOBEK).aciklama, 'Göbeğin göğsünden 13 cm geniş; karında gerilmesin diye bu beden');
+});
+
+test('F0 vektörü: aralık dışı (p.beli 113,8, W44 üst sınırı 113,5) → Mavi arada W44/W46, W46 yok', () => {
+  const mavi = B.bedenOner(tablo('mavi-e-jean'), { ...GOBEK, pantolonBel: 113.8 });
+  assert.equal(mavi.durum, 'arada', 'aralık dışı (113,5 < 113,8) "tamam" değil');
   assert.deepEqual([mavi.arada.kucuk, mavi.arada.buyuk], ['W44', 'W46']);
   assert.equal(mavi.beden, 'W44', "Mavi'de W46 yok: olmayan beden önerilmez");
   assert.ok(mavi.notlar.some((n) => /Mavi'de W46 yok/.test(n)));
-  assert.equal(mavi.aciklama, 'Pantolon belin 111 cm, W44 (108,5–113,5 cm) ile W46 arasında');
-  // Göbek açıklaması (N = 126 − 113)
-  assert.equal(hm.aciklama, 'Göbeğin göğsünden 13 cm geniş; karında gerilmesin diye bu beden');
+  assert.equal(mavi.aciklama, 'Pantolon belin 113,8 cm, W44 (108,5–113,5 cm) ile W46 arasında');
 });
 
 test('F0 vektörü: göbek yakın (karın < göğüs + 8) → bütün tablolarda sonuç eski motorla aynı', () => {
@@ -198,18 +219,19 @@ test('F0 vektörü: göbek yakın (karın < göğüs + 8) → bütün tablolarda
   }
 });
 
-test('F0 vektörü: bel yüksekliği notu (123 ≥ 111 + 8) ve uzun bacak (boy 184, iç bacak 84 → L34 + not)', () => {
+test('F0 vektörü: bel yüksekliği notu (123 ≥ 111 + 8) ve uzun bacak (boy 190, iç bacak 88 → L34 + not)', () => {
   for (const id of ['lcw-e-pantolon', 'nike-e-pantolon', 'adidas-e-pantolon', 'mavi-e-jean', 'tr-e-kumas']) {
     assert.ok(B.bedenOner(tablo(id), GOBEK).notlar.includes(B.NOT.belYuksekligi), id);
   }
-  assert.ok(!B.bedenOner(tablo('lcw-e-pantolon'), { ...GOBEK, karin: 121.9 }).notlar.includes(B.NOT.belYuksekligi), '+7,9 tetiklemez');
-  assert.ok(B.bedenOner(tablo('lcw-e-pantolon'), { ...GOBEK, karin: 122 }).notlar.includes(B.NOT.belYuksekligi), '+8,0 tetikler');
+  assert.ok(!B.bedenOner(tablo('lcw-e-pantolon'), { ...GOBEK, karin: 118.9 }).notlar.includes(B.NOT.belYuksekligi), '+7,9 tetiklemez');
+  assert.ok(B.bedenOner(tablo('lcw-e-pantolon'), { ...GOBEK, karin: 119 }).notlar.includes(B.NOT.belYuksekligi), '+8,0 tetikler');
   assert.ok(!B.bedenOner(tablo('hm-e-ust'), GOBEK).notlar.includes(B.NOT.belYuksekligi), 'üstte bel yüksekliği notu yok');
-  const mavi = B.bedenOner(tablo('mavi-e-jean'), GOBEK);
+  assert.ok(!B.bedenOner(tablo('mavi-e-jean'), GOBEK).notlar.includes(B.NOT.uzunBacak), 'boy 184, iç bacak 84: not yok');
+  const mavi = B.bedenOner(tablo('mavi-e-jean'), UZUN);
   assert.equal(mavi.uzunluk, 'L34');
   assert.ok(mavi.notlar.includes(B.NOT.uzunBacak));
-  assert.ok(!B.bedenOner(tablo('mavi-e-jean'), { ...GOBEK, icBacak: 85.9 }).notlar.includes(B.NOT.uzunBacak), 'iç bacak < 86');
-  assert.ok(!B.bedenOner(tablo('mavi-e-jean'), { ...GOBEK, boy: 184 }).notlar.includes(B.NOT.uzunBacak), 'boy < 185');
+  assert.ok(!B.bedenOner(tablo('mavi-e-jean'), { ...UZUN, icBacak: 85.9 }).notlar.includes(B.NOT.uzunBacak), 'iç bacak < 86');
+  assert.ok(!B.bedenOner(tablo('mavi-e-jean'), { ...UZUN, boy: 184 }).notlar.includes(B.NOT.uzunBacak), 'boy < 185');
 });
 
 test('F0.1 göbek kuralı: eşik, max(göğüs, karın − 6), karın yoksa bel, dar kalıp uyarısı, yalnız üst giyim', () => {
@@ -217,7 +239,7 @@ test('F0.1 göbek kuralı: eşik, max(göğüs, karın − 6), karın yoksa bel,
   assert.equal(B.bedenOner(t, { gogus: 100, karin: 107.9 }).gobek, null, '+7,9 tetiklemez');
   assert.deepEqual(B.bedenOner(t, { gogus: 100, karin: 108 }).gobek, { fark: 8, deger: 102 }, '+8,0 tetikler');
   assert.equal(B.bedenOner(t, { gogus: 100, karin: 108 }).beden, 'L', 'max(100, 102) = 102 → L, sonuç değişmez');
-  assert.deepEqual(B.bedenOner(t, { gogus: 110, bel: 123 }).gobek, { fark: 13, deger: 120 }, 'karın yoksa bel');
+  assert.deepEqual(B.bedenOner(t, { gogus: 110, bel: 123 }).gobek, { fark: 13, deger: 117 }, 'karın yoksa bel');
   assert.ok(B.bedenOner(t, GOBEK, { kalip: 'dar' }).notlar.includes(B.NOT.gobekDar));
   assert.ok(!B.bedenOner(t, GOBEK).notlar.includes(B.NOT.gobekDar));
   assert.equal(B.bedenOner(tablo('mavi-e-jean'), GOBEK).gobek, null, 'pantolonda göbek kuralı yok');
@@ -268,7 +290,7 @@ test('F0.3 kumaş: arada → esnek küçük, esnek değil büyük, bilmiyorum b�
 });
 
 test('F0.4–6 notlar: pazu (× 0,36), uyluk (× 0,6), uzun boy (≥ 185)', () => {
-  const g = tablo('koton-e-gomlek'); // 2XL göğüs üst sınırı 111 → 41,04
+  const g = tablo('koton-e-gomlek'); // 2XL göğüs üst sınırı 114 → 41,04
   const g2 = (pazu) => B.bedenOner(g, { gogus: 112, boyun: 42, pazu });
   assert.equal(g2(41.1).beden, '2XL');
   assert.ok(g2(41.1).notlar.includes(B.NOT.pazu));
@@ -294,7 +316,7 @@ test('F0.9 genel tablolar: Türkiye genel jean W30–W46 ve kumaş TR ≈ W + 16
   assert.equal(B.bedenOner(j, { pantolonBel: 110 }).beden, 'W42');
   const g = B.bedenOner(j, { pantolonBel: 112 });
   assert.deepEqual([g.durum, g.arada.kucuk, g.arada.buyuk], ['arada', 'W42', 'W44'], 'W42/W44 geçişi 112');
-  assert.equal(B.bedenOner(j, { pantolonBel: 114.5 }).beden, 'W44');
+  assert.equal(B.bedenOner(j, { pantolonBel: 115 }).beden, 'W44');
   for (const [ib, l] of [[76, 'L30'], [81, 'L32'], [86, 'L34'], [91, 'L36']]) assert.equal(B.bedenOner(j, { pantolonBel: 90, icBacak: ib }).uzunluk, l);
   const k = tablo('tr-e-kumas');
   assert.equal(k.tur, 'pantolon');
@@ -323,6 +345,6 @@ test('F0: jean/pantolonda bir alt bedene kalan yalnız pantolon beliyle (vücut 
   const t = tablo('mavi-e-jean');
   const o = { bel: 118.5, pantolonBel: 111 };
   const r = B.bedenOner(t, o);
-  assert.deepEqual(B.birAltBeden(t, o, r.i), { beden: 'W42', kalan: [{ m: 'pantolonBel', cm: 5.5 }] });
+  assert.deepEqual(B.birAltBeden(t, o, r.i), { beden: 'W42', kalan: [{ m: 'pantolonBel', cm: 2.5 }] });
   assert.deepEqual(B.birAltBeden(tablo('hm-e-ust'), KISI, 6).kalan.map((k) => k.m), ['gogus', 'bel'], 'üstte bel sütunu vücut belidir');
 });
