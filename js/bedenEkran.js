@@ -99,10 +99,10 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
       <div class="beden-olculer">${OLCU_SIRA.map((m) => `<button class="beden-olcu ${olcu[m] == null ? 'bos' : ''}" data-olcu-al="${m}"><span>${OLCU_AD[m].replace(/^./, (c) => c.toLocaleUpperCase('tr'))}</span><b>${olcu[m] != null ? `${ondalik(olcu[m])}` : '—'}</b></button>`).join('')}</div>
       ${giysiBolumu(s)}
       <input class="girdi" type="search" data-ara placeholder="Marka ara (ör. Zara, LC Waikiki)" aria-label="Marka ara" value="${esc(ara)}">
-      <div class="cip-sira" role="tablist" aria-label="Giysi türü">${TURLER.map((x) => `<button class="cip" data-tur-sec="${x.id}" aria-pressed="${x.id === secTur}">${x.kisa}</button>`).join('')}</div>
-      <div class="satir arasi"><span class="ikincil kucuk">Kalıp tercihi (${t.kisa.toLocaleLowerCase('tr')})</span>
+      <div class="cip-sira" role="tablist" aria-label="Giysi türü" data-tur-cipleri>${TURLER.map((x) => `<button class="cip" data-tur-sec="${x.id}" aria-pressed="${x.id === secTur}">${x.kisa}</button>`).join('')}</div>
+      <div class="beden-secim"><span class="ikincil kucuk">Kalıp tercihi (${t.kisa.toLocaleLowerCase('tr')})</span>
         <div class="cip-sira">${KALIPLAR.map((k) => `<button class="cip" data-kalip="${k.id}" aria-pressed="${k.id === kalip}">${k.ad}</button>`).join('')}</div></div>
-      <div class="satir arasi"><span class="ikincil kucuk">Kumaş</span>
+      <div class="beden-secim"><span class="ikincil kucuk">Kumaş</span>
         <div class="cip-sira" aria-label="Kumaş esnekliği">${KUMASLAR.map((k) => `<button class="cip" data-kumas="${k.id}" aria-pressed="${k.id === kumas}">${k.ad}</button>`).join('')}</div></div>
       <div class="yigin" style="gap:var(--b-3)">${kartlar.length ? kartlar.map((x) => kartHtml(x, s)).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${t.kisa.toLocaleLowerCase('tr')} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: tablodan yıldızla seç.'}</div>`}</div>
       ${liste.length ? `<section><p class="bolum-baslik">Tüm markalarda bedenim, ${t.kisa.toLocaleLowerCase('tr')}</p>
@@ -115,6 +115,7 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
         </tbody></table></div></section>` : ''}
       <button class="dugme hayalet tam" data-tablo-ekle>${ikon('arti', 'k')} Kendi tablonu ekle</button>
       <p class="ikincil kucuk">${ikon('bilgi', 'k')} ${UYARI}</p>`;
+    solmaBagla(kok.querySelector('[data-tur-cipleri]'), secTur);
   };
 
   kok.addEventListener('input', (e) => { if (e.target.matches('[data-ara]')) { ara = e.target.value; const yer = e.target.selectionStart; ciz(); const g = kok.querySelector('[data-ara]'); g.focus(); g.setSelectionRange(yer, yer); } });
@@ -156,11 +157,42 @@ function olcuSeridi(t, tm) {
   </div>`;
 }
 // Giysi ölçülerim: omuz genişliği, kol boyu, dış bacak (s.giysiOlcu) + Ölçüm'deki uyluk ve pazu (tek kaynak)
-const GIYSI_TARIF = {
-  omuzGenisligi: 'Sırttan, bir omuz kemiği ucundan diğerine, sırt eğrisini izleyerek. Başka biri ölçsün; tek başınaysan iyi oturan gömleğin omuz dikişleri arasını ölç.',
-  kolBoyu: 'Omuz ucundan, hafif bükük dirsek üzerinden bilek kemiğine. Düz kolla ölçme.',
-  disBacak: 'Yandan, pantolon belinden (kemerin oturduğu yer) yere kadar. Doğal belden başlama.',
+// Alt pencerede tek satır (≤ 60 karakter, K8); uzun hâli "Nasıl ölçülür?" kartlarında (koordinatör kararları 4, F1 a).
+export const GIYSI_TARIF = {
+  omuzGenisligi: {
+    kisa: 'Sırttan, bir omuz ucundan diğerine',
+    kartlar: [['Nereden nereye', 'Sırttan, bir omuz kemiği ucundan diğerine, sırt eğrisini izleyerek.'],
+      ['Tek başınaysan', 'Başka biri ölçsün; tek başınaysan iyi oturan gömleğin omuz dikişleri arasını ölç.']],
+  },
+  kolBoyu: {
+    kisa: 'Omuz ucundan, bükük dirsekten bileğe',
+    kartlar: [['Nereden nereye', 'Omuz ucundan, hafif bükük dirsek üzerinden bilek kemiğine.'],
+      ['Kolun duruşu', 'Düz kolla ölçme; dirsek hafif bükük olsun.']],
+  },
+  disBacak: {
+    kisa: 'Yandan, pantolon belinden yere kadar',
+    kartlar: [['Nereden nereye', 'Yandan, pantolon belinden (kemerin oturduğu yer) yere kadar.'],
+      ['Başlangıç noktası', 'Doğal belden başlama; kemerin oturduğu yerden ölç.']],
+  },
 };
+async function giysiNasilAc(id, ad) {
+  const [{ hikayeAc }, { mezura }] = await Promise.all([import('./hikaye.js'), import('./hikayeCizim.js')]);
+  hikayeAc({ konu: `${ad} nasıl ölçülür`, kartlar: GIYSI_TARIF[id].kartlar.map(([baslik, metin]) => ({ gorsel: mezura(ad.toLocaleLowerCase('tr')), baslik, metin })) });
+}
+// Yatay kayan çip satırı: görünmeyen çip olan kenarda 24 px solma (kesik çip taşma gibi okunmasın).
+// Seçili çip sağda kalıyorsa en az kaydırmayla, solma payı bırakarak görünür yapılır.
+function solmaBagla(el, secili) {
+  if (!el) return;
+  const guncelle = () => {
+    el.classList.toggle('solma', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    el.classList.toggle('solma-sol', el.scrollLeft > 1);
+  };
+  el.addEventListener('scroll', guncelle, { passive: true });
+  const sec = el.querySelector(`[data-tur-sec="${secili}"]`);
+  const tasma = sec ? sec.getBoundingClientRect().right - el.getBoundingClientRect().right + 28 : 0;
+  if (tasma > 0) el.scrollLeft = tasma;
+  guncelle();
+}
 function giysiBolumu(s) {
   const g = sonGiysi(s);
   const dugme = (id, ad, attr) => `<button class="beden-olcu ${g[id] ? '' : 'bos'}" ${attr}><span>${ad}</span><b>${g[id] ? `${ondalik(g[id].deger)}` : '—'}</b></button>`;
@@ -173,7 +205,7 @@ export function giysiOlcuAc(id) {
   if (!a) return;
   const ciz = () => {
     const l = store.get().giysiOlcu?.[id] || [];
-    return `<p class="ikincil kucuk">${GIYSI_TARIF[id]}</p>
+    return `<div class="giysi-tarif"><p class="ikincil kucuk">${GIYSI_TARIF[id].kisa}</p><button type="button" class="metin-dugme" data-giysi-nasil>Nasıl ölçülür?</button></div>
       <div class="girdi-birim"><input class="girdi buyuk" inputmode="decimal" data-giysi-deger placeholder="${l.length ? ondalik(l.at(-1).deger) : ondalik((a.aralik[0] + a.aralik[1]) / 2)}" aria-label="${esc(a.ad)} (cm)"><span>cm</span></div>
       ${tarihAlani({ deger: anahtar(), max: anahtar() })}
       <button class="dugme tam" data-giysi-kaydet>Kaydet</button>
@@ -182,6 +214,7 @@ export function giysiOlcuAc(id) {
   const { sayfa, kapat } = sayfaAc({ baslik: a.ad, icerik: `<div class="yigin" data-giysi-govde>${ciz()}</div>` });
   const govde = sayfa.querySelector('[data-giysi-govde]');
   sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-giysi-nasil]')) { giysiNasilAc(id, a.ad); return; }
     const sil = e.target.closest('[data-giysi-sil]');
     if (sil) { store.guncelle((s) => giysiSil(s, id, sil.dataset.giysiSil)); govde.innerHTML = ciz(); return; }
     if (!e.target.closest('[data-giysi-kaydet]')) return;

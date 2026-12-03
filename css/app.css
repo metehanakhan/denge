@@ -982,6 +982,15 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .olcu-serit { display: grid; gap: var(--b-2); padding: var(--b-3); border-radius: var(--r-3); background: rgb(var(--k-yuzey) / .5); border: 1px solid rgb(var(--k-cizgi) / .6); }
 .olcu-serit b { font-variant-numeric: tabular-nums; }
 .giysi-olculer .bolum-baslik { margin-bottom: var(--b-2); }
+/* Z6-F1 düzeltmeleri (koordinatör kararları 4): seçim etiketi her türde düğmelerin üstünde; kayan tür çiplerinde sağ kenar solması; tek satır yönerge + "Nasıl ölçülür?" */
+.beden-secim { display: grid; gap: var(--b-1); }
+.beden-secim > .cip-sira { margin-top: 0; }
+.cip-sira.solma { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.cip-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }
+.cip-sira.solma.solma-sol { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.giysi-tarif { display: grid; justify-items: start; }
+.giysi-tarif p { margin: 0; }
+.giysi-tarif .metin-dugme { padding-left: 0; padding-right: 0; }
 .beden-k { display: grid; gap: var(--b-3); }
 .beden-k h3 { margin: 0; font-size: var(--y-16); }
 .beden-sonuc { display: flex; gap: var(--b-4); align-items: center; }

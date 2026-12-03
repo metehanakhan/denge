@@ -20,6 +20,9 @@ export const YERLER = [
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
+  // Beden asistanı: tür çipleri sona kaymış hâlde (jean) ve giysi ölçüsü girme alt penceresi (Z6-F1)
+  ['beden-jean', 'daha', ac('/js/bedenEkran.js', "m.bedenAsistaniAc({ tur: 'jean' })")],
+  ...['omuzGenisligi', 'kolBoyu', 'disBacak'].map((g) => [`beden-giysi-${g}`, 'daha', ac('/js/bedenEkran.js', `m.giysiOlcuAc('${g}')`)]),
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form'].map((t) => [t, 'vucut', ac('/js/saglikEkran.js', `m.saglikAc('${t}')`)]),
