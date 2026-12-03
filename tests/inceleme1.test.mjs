@@ -49,3 +49,23 @@ test('İnceleme 1/1: şeker ilacında Rahat ve Dengeli aynı kcal → tek seçen
   const yS = calc.hallYolu({ ...t, saglik: {} }, t.kilo, 1, { gun: 14 });
   assert.ok(t.kilo - y.yol[1].kg < yS.yol[0].kg - yS.yol[1].kg, 'ilaçta ilk hafta kaybı daha az');
 });
+
+test('İnceleme 1/2: tansiyon rozeti tek satır, 11 px; uzun adda kısa ad, tam ad title ve satır metninde', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { tansiyonSinif, TAHLIL, nabizSinif } = await import('../js/saglik.js');
+  const ekran = await import('../js/saglikEkran.js');
+  for (const [b, k, kisa] of [[186, 122, '3. evre'], [165, 95, '2. evre'], [145, 85, '1. evre']]) {
+    const s = tansiyonSinif(b, k);
+    assert.equal(ekran.rozetMetni(s), kisa, s.ad);
+  }
+  // Rozete giden bütün adlar kısaltıldıktan sonra sınırda kalır (tek satıra sığar)
+  const adlar = [[110, 70], [125, 82], [135, 86], [145, 92], [165, 101], [190, 115]].map(([b, k]) => tansiyonSinif(b, k));
+  for (const x of Object.values(TAHLIL)) for (const c of x.siniflar || []) adlar.push({ ad: c[1] });
+  adlar.push(nabizSinif(40), nabizSinif(120));
+  for (const s of adlar) assert.ok(ekran.rozetMetni(s).length <= ekran.ROZET_SIGAR, `rozet uzun: ${s.ad}`);
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.match(css, /\.rozet\.tek \{ white-space: nowrap; font-size: 11px;/);
+  const kod = readFileSync(new URL('../js/saglikEkran.js', import.meta.url), 'utf8');
+  assert.match(kod, /class="rozet tek /);
+  assert.match(kod, /rozetTam\(tansiyonSinif\(x\.buyuk, x\.kucuk\)\)/, 'tam ad Geçmiş satırının alt metninde');
+});

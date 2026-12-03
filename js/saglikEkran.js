@@ -8,7 +8,12 @@ import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
 import { kocKarti } from './kocKarti.js';
 
-const rozet = (s) => (s ? `<span class="rozet ${s.renk === 'iyi' ? '' : s.renk}">${esc(s.ad)}</span>` : '');
+// Rozet tek satır, 11 px (İnceleme 1, madde 2): ROZET_SIGAR karakterden uzun adda kısa ad ("3. evre"), tam ad title'da
+// ve satırın alt metninde (rozetTam) görünür
+export const ROZET_SIGAR = 14;
+export const rozetMetni = (s) => (s.kisa && s.ad.length > ROZET_SIGAR ? s.kisa : s.ad);
+const rozet = (s) => (s ? `<span class="rozet tek ${s.renk === 'iyi' ? '' : s.renk}"${rozetMetni(s) !== s.ad ? ` title="${esc(s.ad)}" aria-label="${esc(s.ad)}"` : ''}>${esc(rozetMetni(s))}</span>` : '');
+const rozetTam = (s) => (s && rozetMetni(s) !== s.ad ? `, ${esc(s.ad)}` : '');
 const grafikCiz = (sayfa, fn, sec = '[data-g]') => grafikYerlestir(sayfa.querySelector(sec), fn);
 
 // ---------- Bölge grafik dili: bantlar (GRAFIK.md §7) ----------
@@ -130,7 +135,7 @@ function tansiyonAc() {
       </div>
       <button class="dugme tam" data-kaydet>Kaydet</button>
       <div class="grafik-kutu" data-g></div>
-      ${gecmisListesi('tansiyon', (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`)}`,
+      ${gecmisListesi('tansiyon', (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}${rozetTam(tansiyonSinif(x.buyuk, x.kucuk))}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`)}`,
   });
   const l = veri().tansiyon || [];
   if (l.length) {

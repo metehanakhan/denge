@@ -917,6 +917,9 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 
 /* ---------- Büyük yazı (%200) güvenliği: satırlar kırılır, rozetler taşmaz ---------- */
 .rozet { white-space: normal; max-width: 100%; }
+/* İnceleme 1, madde 2: durum rozeti hiç kırılmaz; uzun adın kısası gösterilir (saglikEkran.js rozetMetni) */
+.rozet.tek { white-space: nowrap; font-size: 11px; flex: none; }
+.g-kucuk .g-k-durum { white-space: nowrap; }
 .manken-kart .satir, .kart-bas, .satir.arasi { flex-wrap: wrap; }
 .dugme { white-space: normal; text-align: center; }
 .kart-bas h2 { min-width: 0; overflow-wrap: anywhere; }
