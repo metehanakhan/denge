@@ -16,7 +16,7 @@ const KOK = new URL('..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')
 const oku = (y) => readFileSync(join(KOK, y), 'utf8');
 const jsDosyalari = (d = 'js') => readdirSync(join(KOK, d)).flatMap((f) => (statSync(join(KOK, d, f)).isDirectory() ? jsDosyalari(join(d, f)) : f.endsWith('.js') ? [join(d, f)] : []));
 const yorumsuz = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1').replace(/<!--[\s\S]*?-->/g, '');
-const IZIN = [/github\.io\/denge/g, /metehanakhan\/denge/g, /ESKI_KLASOR = 'Denge'/g];
+const IZIN = [/github\.io\/denge/g, /metehanakhan\/denge/g, /ESKI_KLASOR = 'Denge'/g, /eski Belgeler\/Denge/g];
 const DOSYALAR = () => [...jsDosyalari(), 'index.html', 'manifest.webmanifest', 'privacypolicy.html', 'capacitor.config.json'];
 
 test('görünen yerlerde büyük harfle marka "Denge" yok ("Dengeli" gibi sözcükler serbest)', () => {

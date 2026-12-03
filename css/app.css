@@ -2217,3 +2217,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .g-ilerleme { height: 8px; border-radius: 4px; background: rgb(var(--k-metin) / .08); margin-top: 12px; overflow: hidden; }
 .g-ilerleme i { display: block; height: 100%; border-radius: 4px; background: var(--g-aralik); }
 .g-kucuk { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+/* Gün teması: beyaz zeminde amber yazı #9A5B00 (5,4:1, AA; koordinatör kararı 3 Aralık 18:40). Dolgu ve nokta renkleri aynı. */
+:root[data-tema="acik"] .kk-dikkat { --kk-yazi: #9A5B00; }
+:root[data-tema="acik"] .kk-dikkat .kk-seviye, :root[data-tema="acik"] .kk-dikkat .kk-sen, :root[data-tema="acik"] .kk-durum.eski { color: #9A5B00; }

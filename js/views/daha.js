@@ -96,7 +96,7 @@ export function render(kok) {
           const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
           return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 42)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;
         })()}
-        ${satir('geri', 'geri', 'Yedekten geri yükle', 'Başka telefondan ya da eski yedekten')}
+        ${satir('geri', 'geri', 'Yedekten geri yükle', window.Capacitor?.isNativePlatform?.() ? 'Belgeler/Kiloa ya da eski Belgeler/Denge klasöründen seç' : 'Başka telefondan ya da eski yedekten')}
         <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 42)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
         ${satir('rapor', 'rapor', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF')}
         ${satir('csv', 'tablo', 'Verileri dışa aktar (CSV)', 'Tartı, ölçü, günlük toplamlar, sağlık değerleri, Excel')}`)}
