@@ -1110,7 +1110,7 @@ test('CSV: UTF-8 BOM, noktalı virgül, ondalık virgül, kaçış', async () =>
     s.saglikVeri = { tansiyon: [{ t: bugun, buyuk: 132, kucuk: 84, nabiz: 72 }], tahlil: [{ t: bugun, ldl: 142, hba1c: 5.8 }] };
   });
   const d = r.csvDosyalari();
-  assert.deepEqual(Object.keys(d), ['kiloa-tarti.csv', 'kiloa-olculer.csv', 'kiloa-gunluk.csv', 'kiloa-saglik.csv']);
+  assert.deepEqual(Object.keys(d), ['kiloa-tarti.csv', 'kiloa-olculer.csv', 'kiloa-gunluk.csv', 'kiloa-saglik.csv', 'kiloa-giysi-olculeri.csv']);
   const satir = (ad) => d[ad].replace('﻿', '').trim().split('\r\n');
   assert.equal(satir('kiloa-tarti.csv').length, 3);
   assert.match(satir('kiloa-tarti.csv')[2], /^\d{4}-\d\d-\d\d;119,8;/);
@@ -1160,11 +1160,11 @@ test('veri göçü: 1.0 yedeği yüklenir, kayıtlar aynen kalır, yeni alanlar 
   const { SURUM_VERI, goc } = await import('../js/store.js');
   const metin = readFileSync(new URL('./fixtures/yedek-1.0.json', import.meta.url), 'utf8');
   const eski = JSON.parse(metin).veri;
-  assert.equal(SURUM_VERI, 2);
+  assert.equal(SURUM_VERI, 3);
   sifirla();
   store.iceAktar(metin);
   const s = store.get();
-  assert.equal(s.v, 2);
+  assert.equal(s.v, 3);
   assert.deepEqual(s.gunler, eski.gunler, 'öğün, su, hareket, adım aynı');
   assert.deepEqual(s.tarti, eski.tarti);
   assert.deepEqual(s.olcum, eski.olcum);

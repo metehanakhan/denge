@@ -207,6 +207,20 @@ export const TABLOLAR = [
       { ad: '3XL (58)', gogus: r(126), bel: r(116) }, { ad: '4XL (60)', gogus: r(134), bel: r(124) },
     ],
   },
+  // F0.9 (PLAN_BEDEN2 s4, PANTOLON_REHBERI §2): marka tablosu yoksa "Türkiye genel (yaklaşık)". Boşluklar orta noktadan bölünür.
+  {
+    id: 'tr-e-jean', marka: 'Türkiye genel', cins: 'e', tur: 'jean', dogrulandi: false, tarih: '2026-12-03', standart: true, ortaNokta: true,
+    kaynak: 'docs/tasarim/yeni/PANTOLON_REHBERI.md §2',
+    not: 'Türkiye genel jean W (yaklaşık). W44 ve W46 koordinatör eklentisi (aynı 5 cm adım). Marka tablosu her zaman önce gelir.',
+    boylar: [{ ad: 'L30', icBacak: r(73.5, 78.5) }, { ad: 'L32', icBacak: r(78.5, 83.5) }, { ad: 'L34', icBacak: r(83.5, 88.5) }, { ad: 'L36', icBacak: r(88.5, 93.5) }],
+    bedenler: [[30, 78], [32, 83], [34, 88], [36, 93], [38, 98], [40, 103], [42, 108], [44, 113], [46, 118]].map(([w, alt]) => ({ ad: `W${w}`, bel: r(alt, alt + 3) })),
+  },
+  {
+    id: 'tr-e-kumas', marka: 'Türkiye genel', cins: 'e', tur: 'pantolon', dogrulandi: false, tarih: '2026-12-03', standart: true, ortaNokta: true,
+    kaynak: 'docs/tasarim/yeni/PANTOLON_REHBERI.md §2',
+    not: 'Kumaş ve chino pantolon, TR numara ≈ W + 16 (yaklaşık). Bel aralıkları genel jean tablosuyla aynı.',
+    bedenler: [[30, 78], [32, 83], [34, 88], [36, 93], [38, 98], [40, 103], [42, 108], [44, 113], [46, 118]].map(([w, alt]) => ({ ad: `${w + 16} (W${w})`, bel: r(alt, alt + 3) })),
+  },
   {
     id: 'tr-e-takim', marka: 'Türkiye genel', cins: 'e', tur: 'takim', dogrulandi: false, tarih: KONTROL_TARIHI, standart: true,
     kaynak: 'https://en.wikipedia.org/wiki/EN_13402',

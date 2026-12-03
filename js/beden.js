@@ -12,8 +12,62 @@ export const TURLER = [
   { id: 'takim', ad: 'Takım elbise', kisa: 'Takım', birincil: ['gogus'], ikincil: ['bel'] },
 ];
 export const turBul = (id) => TURLER.find((t) => t.id === id);
-export const OLCU_IYELIK = { gogus: 'Göğsün', bel: 'Belin', kalca: 'Kalçan', boyun: 'Boynun', pantolonBel: 'Pantolon belin', icBacak: 'İç bacağın', boy: 'Boyun' };
-export const OLCU_AD = { gogus: 'göğüs', bel: 'bel', kalca: 'kalça', boyun: 'boyun', pantolonBel: 'pantolon beli', icBacak: 'iç bacak', boy: 'boy' };
+export const OLCU_IYELIK = { gogus: 'Göğsün', bel: 'Belin', kalca: 'Kalçan', boyun: 'Boynun', pantolonBel: 'Pantolon belin', icBacak: 'İç bacağın', boy: 'Boyun', karin: 'Karnın', pazu: 'Pazun', uyluk: 'Uyluğun' };
+export const OLCU_AD = { gogus: 'göğüs', bel: 'bel', kalca: 'kalça', boyun: 'boyun', pantolonBel: 'pantolon beli', icBacak: 'iç bacak', boy: 'boy', karin: 'karın', pazu: 'pazu', uyluk: 'uyluk' };
+// F0 kumaş esnekliği (PLAN_BEDEN2 §4 F0.3): "arada" sonucunda hangi bedenin seçileceğini belirler; tür başına saklanır.
+export const KUMASLAR = [
+  { id: 'esnek', ad: 'Esnek' },
+  { id: 'esnekDegil', ad: 'Esnek değil' },
+  { id: 'bilmiyorum', ad: 'Bilmiyorum' },
+];
+// F0 eşikleri (PLAN_BEDEN2 s4 §4 F0; PANTOLON_REHBERI §3)
+export const F0 = {
+  gobekFark: 8, gobekPay: 6, // üstte karın ≥ göğüs + 8 → belirleyici max(göğüs, karın − 6)
+  pazuOran: 0.36, // gömlek/ceket: pazu > bedenin göğüs üst sınırı × 0,36
+  uylukOran: 0.6, // pantolon/jean: uyluk ≥ kalça × 0,6
+  uzunBoy: 185, uzunIcBacak: 86, // ceket/gömlek/takım boy ≥ 185; jean boy ≥ 185 ve iç bacak ≥ 86
+  belYuksekligi: 8, // pantolon/jean: karın ≥ pantolon beli + 8
+};
+const UST_GIYIM = ['ust', 'gomlek', 'dis', 'takim'];
+const CEKET_GOMLEK = ['gomlek', 'dis', 'takim'];
+const ALT_GIYIM = ['pantolon', 'jean'];
+export const NOT = {
+  gobekDar: 'Dar kalıp karında gerilir; normal ya da rahat kalıp seç.',
+  elastan: 'Elastanlı ise küçüğü de olur.',
+  pazu: 'Slim kesim kolda sıkar, regular seç.',
+  uyluk: 'Slim ve skinny uylukta sıkar, regular ya da relaxed tapered seç.',
+  uzunBoy: 'Long/Lang kalıp varsa onu seç, kol boyunu kontrol et.',
+  uzunBacak: 'L34 ya da L36 ara; çoğu mağazada standart L32.',
+  belYuksekligi: 'Orta ya da yüksek bel ve rahat ön ağ seç; düşük bel oturunca açılır.',
+  jeanAcilma: 'Jean giydikçe ~0,5 beden açılır; ilk denemede bel tam otursun, çok bol alma.',
+  oturma: 'Oturunca belde kesiyor ya da dizde geriliyorsa daha rahat kalıba geç, bedeni büyütme.',
+};
+
+// Türkçe bulunma eki ("Zara'da", "Nike'ta", "H&M'de"); okunuşu yazılışından ayrılan markalar elle.
+const EK_OZEL = { 'H&M': "'de", Nike: "'ta", ASOS: "'ta", Adidas: "'ta" };
+export function bulunmaEki(ad) {
+  if (EK_OZEL[ad]) return ad + EK_OZEL[ad];
+  const k = ad.toLocaleLowerCase('tr');
+  const unlu = [...k].reverse().find((c) => 'aeıioöuü'.includes(c)) || 'e';
+  const sert = 'fstkçşhp'.includes(k.at(-1));
+  return `${ad}'${sert ? 't' : 'd'}${'aıou'.includes(unlu) ? 'a' : 'e'}`;
+}
+// Tablonun son bedeninden bir sonraki adı tahmin et (W44 → W46, 60 → 62); kalıp yoksa "XXL+"
+export function komsuAd(tablo, yon) {
+  const l = tablo.bedenler.map((b) => b.ad);
+  const sayiAl = (ad) => ad.match(/^([A-Za-z]*)(\d+)$/);
+  const [a, b] = yon > 0 ? [l.at(-2), l.at(-1)] : [l[1], l[0]];
+  const ma = a && sayiAl(a), mb = sayiAl(b);
+  if (ma && mb && ma[1] === mb[1]) return `${mb[1]}${+mb[2] + (+mb[2] - +ma[2])}`;
+  // Harf bedenler: XL → XXL → 3XL → 4XL; aşağıda S → XS → XXS
+  const HARF = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  const n = b.match(/^(\d)XL$/);
+  if (yon > 0 && n) return `${+n[1] + 1}XL`;
+  if (yon > 0 && b === 'XXL') return '3XL';
+  const h = HARF.indexOf(b);
+  if (h >= 0 && HARF[h + yon]) return HARF[h + yon];
+  return yon > 0 ? `${b}+` : `${b}−`;
+}
 export const KALIPLAR = [
   { id: 'dar', ad: 'Dar' },
   { id: 'normal', ad: 'Normal' },
@@ -27,9 +81,18 @@ export const SAPMA_SINIR = 6;
 
 // Tablodaki bir ölçü sütununu kesintisiz aralıklara çevir. Tek değerli (nominal) tablolarda komşu
 // bedenlerin orta noktası sınır olur: LCW 2XL 118, 3XL 126 → 3XL aralığı 122–130.
+// `ortaNokta: true` tablolarda aralıklar arasındaki boşluk da orta noktadan bölünür (PANTOLON_REHBERI §2:
+// W30 78–81, W32 83–86 → sınır 82); dış kenarlar olduğu gibi kalır.
 export function araliklar(tablo, olcu) {
   const l = tablo.bedenler.map((b) => b[olcu] || null);
   if (!l.some(Boolean)) return null;
+  if (tablo.ortaNokta) {
+    return l.map((a, i) => {
+      if (!a) return null;
+      const once = l.slice(0, i).reverse().find(Boolean), sonra = l.slice(i + 1).find(Boolean);
+      return [once && once[1] < a[0] ? (once[1] + a[0]) / 2 : a[0], sonra && a[1] < sonra[0] ? (a[1] + sonra[0]) / 2 : a[1]];
+    });
+  }
   return l.map((a, i) => {
     if (!a) return null;
     let [lo, hi] = a;
@@ -55,26 +118,33 @@ export function olcuIndeksi(tablo, olcu, deger) {
   const ilk = dolu[0], son = dolu[dolu.length - 1];
   if (deger < ilk.lo - ARADA_PAY) return { i: ilk.i, oran: 0, arada: null, disari: 'kucuk' };
   if (deger > son.hi + ARADA_PAY) return { i: son.i, oran: 1, arada: null, disari: 'buyuk' };
+  // F0.2: aralığın dışında ama pay içinde → "arada" (tablonun olmayan komşusuyla), "tamam" değil
+  if (deger > son.hi) return { i: son.i, oran: 1, arada: [son.i, null], disari: null, kenar: 'ust' };
+  if (deger < ilk.lo) return { i: ilk.i, oran: 0, arada: [null, ilk.i], disari: null, kenar: 'alt' };
   for (let n = 0; n < dolu.length - 1; n++) {
     const x = dolu[n], y = dolu[n + 1];
     // Pay, dar aralıklı (nominal) tablolarda küçülür: en fazla 1 cm, komşu aralıkların en darının %20'si
     const pay = Math.min(ARADA_PAY, 0.2 * Math.min(x.hi - x.lo, y.hi - y.lo));
     if (deger >= Math.min(x.hi, y.lo) - pay && deger <= Math.max(x.hi, y.lo) + pay) return { i: x.i, oran: 1, arada: [x.i, y.i], disari: null };
   }
-  const icinde = dolu.find((x) => deger >= x.lo && deger <= x.hi);
-  if (icinde) return { i: icinde.i, oran: icinde.hi > icinde.lo ? (deger - icinde.lo) / (icinde.hi - icinde.lo) : 0.5, arada: null, disari: null };
-  return deger < ilk.lo ? { i: ilk.i, oran: 0, arada: null, disari: null } : { i: son.i, oran: 1, arada: null, disari: null };
+  const icinde = dolu.find((x) => deger >= x.lo && deger <= x.hi) || dolu.reduce((a, x) => (Math.abs(deger - (x.lo + x.hi) / 2) < Math.abs(deger - (a.lo + a.hi) / 2) ? x : a));
+  return { i: icinde.i, oran: icinde.hi > icinde.lo ? (deger - icinde.lo) / (icinde.hi - icinde.lo) : 0.5, arada: null, disari: null };
 }
 
 const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 const aralikYaz = ([lo, hi]) => (lo === hi ? `${fmt(lo)} cm` : `${fmt(lo)}–${fmt(hi)} cm`);
 
-// Ana öneri. olcu: { gogus, bel, kalca, boyun, pantolonBel, icBacak, boy } (cm). secenek: { kalip, sapma, olcuTarihi, bugun }
-export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null } = {}) {
+// Ana öneri. olcu: { gogus, bel, karin, kalca, boyun, pantolonBel, icBacak, boy, pazu, uyluk } (cm).
+// secenek: { kalip, sapma, yas, kumas: 'esnek' | 'esnekDegil' | 'bilmiyorum' }
+export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null, kumas = 'bilmiyorum' } = {}) {
   const tur = turBul(tablo.tur);
   const v = (m) => (olcu[m] != null ? olcu[m] + sapma : null);
+  // F0.1 göbek kuralı: üst giyimde karın (yoksa bel) ≥ göğüs + 8 → belirleyici max(göğüs, karın − 6)
+  const karinD = olcu.karin ?? olcu.bel;
+  const gobek = UST_GIYIM.includes(tablo.tur) && olcu.gogus != null && karinD != null && karinD >= olcu.gogus + F0.gobekFark
+    ? { fark: karinD - olcu.gogus, deger: Math.max(olcu.gogus, karinD - F0.gobekPay) } : null;
   // Pantolonda pantolon beli yoksa bel kullanılır (daha az doğru)
-  const deger = (m) => (m === 'pantolonBel' && olcu.pantolonBel == null ? v('bel') : v(m));
+  const deger = (m) => (m === 'pantolonBel' && olcu.pantolonBel == null ? v('bel') : m === 'gogus' && gobek ? gobek.deger + sapma : v(m));
   const birincil = tablo.birincil || tur.birincil;
   const kullan = birincil.filter((m) => deger(m) != null && araliklar(tablo, tabloSutunu(tablo, m)));
   if (!kullan.length) return { durum: 'olcuYok', eksik: birincil.filter((m) => deger(m) == null) };
@@ -82,7 +152,11 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   if (sonuc.some((x) => x.disari === 'buyuk')) {
     const x = sonuc.find((s) => s.disari === 'buyuk');
     const a = araliklar(tablo, tabloSutunu(tablo, x.m)).filter(Boolean).pop();
-    return { durum: 'yok', yon: 'buyuk', olcu: x.m, deger: x.deger, enBuyuk: { ad: tablo.bedenler.at(-1).ad, aralik: a }, aciklama: `${OLCU_IYELIK[x.m]} ${fmt(x.deger)} cm; en büyük beden ${tablo.bedenler.at(-1).ad} (${aralikYaz(a)})` };
+    const enBuyuk = tablo.bedenler.at(-1).ad;
+    const aciklama = gobek && x.m === 'gogus'
+      ? `${tablo.standart || !tablo.marka ? 'Bu tabloda' : bulunmaEki(tablo.marka)} karına uyan beden yok, en büyük ${enBuyuk}`
+      : `${OLCU_IYELIK[x.m]} ${fmt(x.deger)} cm; en büyük beden ${enBuyuk} (${aralikYaz(a)})`;
+    return { durum: 'yok', yon: 'buyuk', olcu: x.m, deger: x.deger, enBuyuk: { ad: enBuyuk, aralik: a }, gobek, aciklama };
   }
   if (sonuc.every((x) => x.disari === 'kucuk')) {
     const x = sonuc[0];
@@ -90,24 +164,59 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   }
   // Belirleyici ölçü: en büyük bedeni isteyen
   const bel = sonuc.reduce((a, b) => (b.i > a.i || (b.i === a.i && b.arada && !a.arada) ? b : a));
+  const sut = tabloSutunu(tablo, bel.m);
+  const ar = araliklar(tablo, sut);
+  const notlar = [];
   let i = bel.i;
   let arada = null;
   if (bel.arada) {
     const [k, b] = bel.arada;
-    arada = { kucuk: tablo.bedenler[k].ad, buyuk: tablo.bedenler[b].ad };
-    i = kalip === 'dar' ? k : b; // normal ve rahat: sıkmasın diye büyük
+    // Tablonun dışındaki komşu (kenar) adıyla anılır ama önerilmez: yalnız var olan beden seçilebilir
+    arada = { kucuk: k != null ? tablo.bedenler[k].ad : komsuAd(tablo, -1), buyuk: b != null ? tablo.bedenler[b].ad : komsuAd(tablo, 1) };
+    if (k == null || b == null) arada.yok = k == null ? 'kucuk' : 'buyuk'; // tabloda olmayan komşu
+    // F0.3 kumaş: esnek → küçük, esnek değil → büyük, bilmiyorum → kalıba göre (dar → küçük, değilse büyük + elastan notu)
+    const kucukSec = kumas === 'esnek' || (kumas === 'bilmiyorum' && kalip === 'dar');
+    i = b == null ? k : k == null ? b : kucukSec ? k : b;
+    if (k != null && b != null && i === b && kumas === 'bilmiyorum') notlar.push(NOT.elastan);
+    // F0.8 jean açılma payı
+    if (tablo.tur === 'jean' && kumas === 'esnekDegil') notlar.push(NOT.jeanAcilma);
+    if (arada.yok === 'buyuk') notlar.push(`${bulunmaEki(tablo.marka || 'Bu tablo')} ${arada.buyuk} yok; ${arada.kucuk} sınırındasın, esnek kumaş seç ya da ${arada.buyuk} olan markaya bak.`);
+    if (arada.yok === 'kucuk') notlar.push(`${arada.buyuk} en küçük beden; sınırındasın, biraz bol gelebilir.`);
   } else if (kalip === 'rahat' && bel.oran >= RAHAT_ESIK && i < tablo.bedenler.length - 1) i += 1;
-  const a = araliklar(tablo, tabloSutunu(tablo, bel.m))[i];
+  const a = ar[i];
+  // F0.2: açıklamadaki aralık ölçüyle çelişmez; "arada"da iki beden birlikte yazılır
+  const iyelik = `${OLCU_IYELIK[bel.m]} ${fmt(bel.deger)} cm`;
+  let aciklama;
+  if (arada) {
+    const [k, b] = bel.arada;
+    aciklama = `${iyelik}, ${arada.kucuk}${k != null ? ` (${aralikYaz(ar[k])})` : ''} ile ${arada.buyuk}${b != null ? ` (${aralikYaz(ar[b])})` : ''} arasında`;
+  } else aciklama = `${iyelik}, ${tablo.bedenler[i].ad} aralığında: ${aralikYaz(a)}`;
+  if (gobek && bel.m === 'gogus') {
+    aciklama = `Göbeğin göğsünden ${fmt(gobek.fark)} cm geniş; karında gerilmesin diye bu beden`;
+    if (kalip === 'dar') notlar.push(NOT.gobekDar);
+  }
   // İkincil ölçüler: başka beden gösteriyorsa not düş
-  const notlar = [];
   for (const m of [...tur.ikincil, ...tur.birincil.filter((x) => !birincil.includes(x))]) {
     const d = deger(m);
-    const sut = tabloSutunu(tablo, m);
-    if (d == null || !araliklar(tablo, sut)) continue;
-    const x = olcuIndeksi(tablo, sut, d);
+    const sutM = tabloSutunu(tablo, m);
+    if (d == null || !araliklar(tablo, sutM)) continue;
+    const x = olcuIndeksi(tablo, sutM, d);
     if (x?.disari === 'buyuk' || (x && x.i > i)) notlar.push(`${OLCU_AD[m]} ölçün (${fmt(d)} cm) daha büyük bedeni gösteriyor; ${m === 'icBacak' ? 'paça boyunu kontrol et' : `${OLCU_AD[m]}de dar gelebilir`}.`);
   }
   if (tur.id === 'pantolon' && olcu.pantolonBel == null) notlar.push('Pantolon belini ölçersen öneri daha doğru olur (pantolonun oturduğu yer).');
+  // F0.4 pazu (gömlek, ceket): bedenin göğüs üst sınırının %36'sından büyükse
+  const gAr = CEKET_GOMLEK.includes(tablo.tur) && olcu.pazu != null ? araliklar(tablo, 'gogus')?.[i] : null;
+  if (gAr && olcu.pazu > gAr[1] * F0.pazuOran) notlar.push(NOT.pazu);
+  // F0.5 uyluk, F0.7 bel yüksekliği (pantolon, jean)
+  if (ALT_GIYIM.includes(tablo.tur)) {
+    if (olcu.uyluk != null && olcu.kalca != null && olcu.uyluk >= olcu.kalca * F0.uylukOran) notlar.push(NOT.uyluk);
+    if (olcu.karin != null && olcu.pantolonBel != null && olcu.karin >= olcu.pantolonBel + F0.belYuksekligi) notlar.push(NOT.belYuksekligi);
+  }
+  // F0.6 uzun boy
+  if (olcu.boy != null && olcu.boy >= F0.uzunBoy) {
+    if (CEKET_GOMLEK.includes(tablo.tur)) notlar.push(NOT.uzunBoy);
+    if (tablo.tur === 'jean' && olcu.icBacak != null && olcu.icBacak >= F0.uzunIcBacak) notlar.push(NOT.uzunBacak);
+  }
   // Jean boyu (L): iç bacak ölçüsü varsa
   let uzunluk = null;
   if (tablo.boylar && olcu.icBacak != null) {
@@ -119,8 +228,7 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   const guven = puan === 3 ? 'yuksek' : puan === 2 ? 'orta' : 'dusuk';
   return {
     durum: arada ? 'arada' : 'tamam', i, beden: tablo.bedenler[i].ad, arada, olcu: bel.m, deger: bel.deger, aralik: a,
-    aciklama: `${OLCU_IYELIK[bel.m]} ${fmt(bel.deger)} cm, ${tablo.bedenler[i].ad} aralığında: ${aralikYaz(a)}`,
-    guven, notlar, sapma, uzunluk,
+    aciklama, guven, notlar, sapma, uzunluk, gobek, kumas,
   };
 }
 
@@ -136,6 +244,8 @@ export function birAltBeden(tablo, olcu, i, { sapma = 0 } = {}) {
   const alt = tablo.bedenler[i - 1];
   const kalan = [];
   for (const m of ['gogus', 'bel', 'kalca', 'boyun', 'pantolonBel']) {
+    // Pantolon ve jean tablolarında "bel" sütunu pantolon belidir: vücut beli onunla kıyaslanmaz
+    if (m === 'bel' && ALT_GIYIM.includes(tablo.tur)) continue;
     const sut = tabloSutunu(tablo, m);
     if (!sut || !alt[sut]) continue;
     const d = m === 'pantolonBel' ? olcu.pantolonBel ?? olcu.bel : olcu[m];

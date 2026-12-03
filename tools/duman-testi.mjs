@@ -134,7 +134,7 @@ await adim('Yedek al (dosya iner)', async () => {
   for (let i = 0; i < 30 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
   dogrula(yedekDosyasi, 'yedek dosyası inmedi');
   const y = JSON.parse(await readFile(join(indirme, yedekDosyasi), 'utf8'));
-  dogrula(y.uygulama === 'denge' && y.veri.v === 2 && y.veri.olcum.length, 'yedek içeriği eksik');
+  dogrula(y.uygulama === 'denge' && y.veri.v === 3 && y.veri.olcum.length && y.veri.giysiOlcu && typeof y.veri.giysiOlcu === 'object', 'yedek içeriği eksik');
 });
 
 await adim('Sıfırla ve yedeği geri yükle', async () => {
@@ -171,7 +171,7 @@ const ekranlariDolas = async (onEk = '') => {
 await adim('1.0 yedeği: göç ve her ekran', async () => {
   await js(`(await import('/js/store.js')).store.iceAktar(${JSON.stringify(await readFile(join(KOK, 'tests/fixtures/yedek-1.0.json'), 'utf8'))});`);
   const v = await veri();
-  dogrula(v.v === 2 && v.program && v.profil.mod === 'kayip', 'göç yapılmadı');
+  dogrula(v.v === 3 && v.program && v.profil.mod === 'kayip' && v.giysiOlcu && !Array.isArray(v.giysiOlcu), 'göç yapılmadı');
   await turlariKapat();
   await ekranlariDolas();
   for (const ac of [`(await import('/js/haftalikEkran.js')).haftalikMenuAc()`, `(await import('/js/modEkran.js')).modlarAc()`, `(await import('/js/raporEkran.js')).raporAc()`, `(await import('/js/kocEkran.js')).egerPlanlariAc()`]) {

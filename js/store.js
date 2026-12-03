@@ -1,6 +1,31 @@
 // Denge — veri katmanı. Her şey cihazda, localStorage içinde tek bir JSON olarak durur.
 const KEY = 'denge.v1';
-export const SURUM_VERI = 2;
+export const SURUM_VERI = 3;
+
+// ---------- Z6-F1 Giysi ölçülerim: alanlar ve normalize (js/giysiOlcu.js yeniden dışa aktarır) ----------
+export const GIYSI_ALANLARI = [
+  { id: 'omuzGenisligi', ad: 'Omuz genişliği', not: 'Uçtan uca, sırttan', aralik: [30, 75] },
+  { id: 'kolBoyu', ad: 'Kol boyu', not: 'Omuz ucundan bileğe', aralik: [40, 95] },
+  { id: 'disBacak', ad: 'Dış bacak', not: 'Pantolon belinden yere', aralik: [70, 135] },
+];
+export const GIYSI_ID = GIYSI_ALANLARI.map((a) => a.id);
+
+// Göç ve içe aktarma: bilinmeyen alan, geçersiz tarih ya da aralık dışı değer atılır; aynı günün son kaydı kalır.
+export function giysiNormalize(g) {
+  const sonuc = {};
+  if (!g || typeof g !== 'object' || Array.isArray(g)) return sonuc;
+  for (const id of GIYSI_ID) {
+    if (!Array.isArray(g[id])) continue;
+    const [lo, hi] = GIYSI_ALANLARI.find((a) => a.id === id).aralik;
+    const gun = new Map();
+    for (const x of g[id]) {
+      const d = typeof x?.deger === 'string' ? +x.deger.replace(',', '.') : x?.deger;
+      if (typeof x?.t === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.t) && Number.isFinite(d) && d >= lo && d <= hi) gun.set(x.t, { t: x.t, deger: Math.round(d * 10) / 10 });
+    }
+    if (gun.size) sonuc[id] = [...gun.values()].sort((a, b) => (a.t < b.t ? -1 : 1));
+  }
+  return sonuc;
+}
 
 // Ramazan modunda öğün adları değişir (Sahur / İftar); veri anahtarları aynı kalır, geçmiş kayıtlar etkilenmez.
 export function ramazanMi(a = anahtar()) {
@@ -34,6 +59,7 @@ function varsayilan() {
     gunler: {}, // 'YYYY-MM-DD' -> { ogun: {kahvalti:[],...}, su: ml, hareket: [], adim: 0 }
     tarti: [], // {t, kg} tarihe göre sıralı
     olcum: [], // {t, ...bolge:cm}
+    giysiOlcu: {}, // Z6-F1 Giysi ölçülerim: { omuzGenisligi|kolBoyu|disBacak: [{ t, deger }] } (js/giysiOlcu.js)
     ozel: [], // kullanıcının eklediği yemekler (FOODS ile aynı biçim)
     favori: [],
     son: [],
@@ -70,6 +96,8 @@ function yukle() {
 // Veri göçü: eski sürümün verisi yeni şemaya getirilir. Öğün, tartı ve ölçü kayıtları olduğu gibi kalır.
 //  v1 (1.0.x) → v2 (1.1.0): rehberli program alanı yoktu; eski kullanıcı rutin görevlerle devam eder
 //  (başlangıç = ilk kurulum günü, 28 gün geçtiyse doğrudan rutin). Mod alanı "kilo verme" olarak eklenir.
+//  v2 (1.14) → v3 (1.15, Z6-F1): "Giysi ölçülerim" (s.giysiOlcu) eklenir; Ölçüm kayıtlarında bu alanlar elle
+//  yazılmışsa (CSV'den içe aktarılmış ya da düzenlenmiş yedek) giysiOlcu'ya taşınır. Her içe aktarmada normalize edilir.
 export function goc(veri) {
   if (!veri || typeof veri !== 'object') return veri;
   const v = veri.v || 1;
@@ -78,6 +106,18 @@ export function goc(veri) {
     if (veri.profil && !veri.profil.mod) veri.profil.mod = 'kayip';
     if (veri.oruc && !Array.isArray(veri.oruc.gecmis)) veri.oruc.gecmis = [];
   }
+  if (v < 3) {
+    const g = veri.giysiOlcu && typeof veri.giysiOlcu === 'object' ? veri.giysiOlcu : {};
+    for (const o of Array.isArray(veri.olcum) ? veri.olcum : []) {
+      for (const id of GIYSI_ID) {
+        if (o[id] == null) continue;
+        (g[id] ??= []).push({ t: o.t, deger: o[id] });
+        delete o[id];
+      }
+    }
+    veri.giysiOlcu = g;
+  }
+  veri.giysiOlcu = giysiNormalize(veri.giysiOlcu);
   veri.v = SURUM_VERI;
   return veri;
 }
