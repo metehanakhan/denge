@@ -446,7 +446,8 @@ export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)
   const pay = Math.ceil(ew / 2) + 2;
   const xs = N.length === 1 ? [W / 2] : N.map((_, i) => pay + (i / (N.length - 1)) * (W - 2 * pay));
   const ara = N.length > 1 ? xs[1] - xs[0] : Infinity;
-  const kip = ara >= ew + 6 ? 'ust' : ara * 2 >= ew + 6 ? 'sira' : 'uclar';
+  // 6 ve daha çok noktada yalnız ilk ve son tartının değeri yazılır (koordinatör denetimi 5: zikzak etiket kalabalığı)
+  const kip = N.length >= 6 ? 'uclar' : ara >= ew + 6 ? 'ust' : ara * 2 >= ew + 6 ? 'sira' : 'uclar';
   const [mn, mx] = yAralik || [Math.min(...N.map((p) => p.kg)) - 0.75, Math.max(...N.map((p) => p.kg)) + 0.75];
   const ust = 18, alt = H - (kip === 'sira' ? 18 : 8);
   const y = (v) => alt - ((Math.max(mn, Math.min(mx, v)) - mn) / (mx - mn || 1)) * (alt - ust);
@@ -467,7 +468,9 @@ export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)
  * not: ilk haftanın tek satırı. cip: haftalık değişim ("−0,6 kg bu hafta"); cipSinif 'iyi' yalnız azalışta (artış ve
  * değişmeme nötr, asla kırmızı). etiket: tartı noktalarının ekran okuyucu özeti.
  */
+// Koordinatör denetimi 5: not eksik olan koşulu ilerlemesiyle söyler (önce tartı sayısı, sonra gün)
 export const KILO_ILK_HAFTA_NOT = 'Trend 7 tartıdan sonra belirginleşir';
+export const kiloIlkHaftaNotu = (ko) => (ko.adet < 7 ? `${KILO_ILK_HAFTA_NOT} (${ko.adet}/7)` : `Trend 10. günden sonra belirginleşir (${Math.min(ko.gun ?? 1, 10)}/10)`);
 export function kiloMetinleri(ko) {
   if (!ko) return null;
   const yuv = (n) => Math.round(n * 10) / 10 || 0;
@@ -475,7 +478,7 @@ export function kiloMetinleri(ko) {
   return {
     deger: ondalikSabit(ko.son.kg),
     alt: ko.ilkHafta ? (ko.adet > 1 ? `ilk tartıdan ${isaretli(yuv(ko.ilkFark), ondalikSabit)} kg` : 'ilk tartın') : `trend ${kg(ko.noktalar.at(-1)?.trend ?? ko.trend)}`,
-    not: ko.ilkHafta ? KILO_ILK_HAFTA_NOT : null,
+    not: ko.ilkHafta ? kiloIlkHaftaNotu(ko) : null,
     cip: ko.haftalik != null ? `${isaretli(yuv(ko.haftalik), ondalikSabit)} kg bu hafta` : null,
     cipSinif: ko.yon === 'azalis' ? 'iyi' : '',
     etiket: ko.ilkHafta ? `Tartıların: ${ko.noktalar.map((x) => kg(x.kg)).join(', ')}` : `Tartılar ve trend; trend ${kg(ko.noktalar[0]?.trend ?? ko.trend)}'dan ${kg(ko.noktalar.at(-1)?.trend ?? ko.trend)}'a`,

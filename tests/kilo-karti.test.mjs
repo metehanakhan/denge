@@ -48,8 +48,7 @@ test('ilk hafta: 1, 3, 6 tartı (ve yeni kullanıcı) → tartı noktaları, çi
     assert.equal(o.koridor, null, ad + ': ilk haftada bant yok');
     assert.equal(o.haftalik, null, ad + ': ilk haftada çip yok');
     const m = kiloMetinleri(o);
-    assert.equal(m.not, KILO_ILK_HAFTA_NOT, ad);
-    assert.equal(m.not, 'Trend 7 tartıdan sonra belirginleşir');
+    assert.equal(m.not, `${KILO_ILK_HAFTA_NOT} (${o.adet}/7)`, ad);
     assert.equal(kiloCipi(m), '', ad);
     if (n === 1) assert.equal(m.alt, 'ilk tartın');
     else assert.match(m.alt, /^ilk tartıdan [+−±]\d+,\d kg$/, ad);
@@ -86,6 +85,13 @@ test('7 tartı: 10 günden kısa sürede hâlâ ilk hafta; ≥ 10 günde trend g
   assert.match(m.alt, /^trend \d{3},\d kg$/);
   assert.equal(m.not, null);
   assert.ok(o.yAralik[1] - o.yAralik[0] >= KILO_Y_EN_AZ - 1e-9, 'y aralığı ≥ 1,5 kg');
+  // 8 tartı ama 10 günden kısa: not tartıyı değil günü söyler (koordinatör denetimi 5)
+  const sekiz = kiloOzeti(durum(dizi([120, 119.8, 119.6, 119.5, 119.3, 119.2, 119.0, 118.9], 4)));
+  assert.equal(sekiz.ilkHafta, true);
+  assert.equal(kiloMetinleri(sekiz).not, 'Trend 10. günden sonra belirginleşir (4/10)');
+  // 8 noktada yalnız ilk ve son tartının değeri yazılır
+  const svg = tartiNoktalari(sekiz.noktalar, { yAralik: sekiz.yAralik, genislik: 300 });
+  assert.equal((svg.match(/<text/g) || []).length, 2);
   // 6 tartı uzun sürede bile ilk hafta (7'den az)
   assert.equal(kiloOzeti(durum(dizi([120, 119.5, 119, 118.6, 118.2, 117.9], 40))).ilkHafta, true);
 });

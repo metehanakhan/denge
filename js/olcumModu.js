@@ -82,8 +82,10 @@ export function olcumAc(id, { liste = null } = {}) {
     const m = ogrenMetni(r, cins);
     const g = adimGorselleri(cins, r.id, tema());
     const klipli = KLIPLI.includes(r.id);
-    // Metin alanı üç adımın en uzununa göre yer ayırır: adım değişince medya boyu zıplamasın
-    const olcu = ADIMLAR.map(([k]) => `<div class="om-metin-ic" aria-hidden="true"><h2 class="om-cumle">${esc(m[k][0])}</h2><p>${esc(m[k][1])}</p></div>`).join('');
+    // Metin alanı bütün vücut bölgelerinin üç adımının en uzununa göre yer ayırır: adım ya da bölge değişince medya boyu
+    // zıplamasın, her bölgede medya aynı genişlikte olsun (koordinatör denetimi 5: Omuz 287 px, Pazu 318 px idi)
+    const metinler = TUM_BOLGELER.filter((b) => !b.giyim && (b.adimlar || b.id === r.id)).map((b) => ogrenMetni(b, cins));
+    const olcu = metinler.flatMap((mm) => ADIMLAR.map(([k]) => `<div class="om-metin-ic" aria-hidden="true"><h2 class="om-cumle">${esc(mm[k][0])}</h2><p>${esc(mm[k][1])}</p></div>`)).join('');
     kok.innerHTML = `${ust()}
       <div class="om-medya-yer"><figure class="om-medya${klipli ? ' klipli' : ''}" data-om-medya>
         ${klipli ? `<video muted playsinline preload="auto" width="720" height="720" aria-hidden="true">

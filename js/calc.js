@@ -520,7 +520,7 @@ export function kiloOzeti(s = store.get(), { bugun = anahtar(), bas = null, bit 
   const koridor = !ilkHafta && noktalar.length ? kiloKoridoru(s.profil, s, pBas, pBit) : null;
   return {
     ilkHafta, ilk: { t: ilk.t, kg: ilk.kg }, son: { t: son.t, kg: son.kg }, adet: tartilar.length,
-    ilkFark: son.kg - ilk.kg, trend: tr.at(-1).trend, haftalik, yon, noktalar, yAralik, koridor, bas: pBas, bit: pBit,
+    ilkFark: son.kg - ilk.kg, gun: gunFarki(ilk.t, bugun) + 1, trend: tr.at(-1).trend, haftalik, yon, noktalar, yAralik, koridor, bas: pBas, bit: pBit,
   };
 }
 export function tahmin() {
