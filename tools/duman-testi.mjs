@@ -37,14 +37,22 @@ const turlariKapat = () => js(`const { store } = await import('/js/store.js'); s
 console.log(`Denge duman testi · ${ADRES} · ${chrome.split(/[\\/]/).pop()}`);
 await git('/');
 
-await adim('Kurulum (6 adım)', async () => {
-  for (let i = 0; i < 30 && !(await js('return !!document.querySelector("#k-yas")')); i++) await bekle(100); // kurulum ekranı tembel yüklenir
-  dogrula(await js('return !!document.querySelector("#k-yas")'), 'kurulum ekranı açılmadı');
-  await yaz('#k-ad', 'Duman'); await yaz('#k-yas', 35); await tikla('[data-ileri]'); await bekle(150);
-  await tikla('[data-deneyim]'); await tikla('[data-ileri]'); await bekle(150);
-  await yaz('#k-boy', 188); await yaz('#k-kilo', 120); await tikla('[data-ileri]'); await bekle(150);
-  await yaz('#k-hedef', 95); await tikla('[data-ileri]'); await bekle(150);
-  for (let i = 0; i < 4 && !(await js('return location.hash.startsWith("#/bugun")')); i++) { await tikla('[data-ileri]'); await bekle(250); }
+await adim('Kurulum (R2): 16 ekran, her ekranda tek soru, cetvel klavyesiz değer girer, taslak saklanır', async () => {
+  const { kurulumuGec } = await import('./kurulum-gec.mjs');
+  // Kilo sorusundan sonra uygulama kapanırsa (yeniden yükleme) taslaktan aynı yere döner
+  const r1 = await kurulumuGec({ js, bekle }, { ad: 'Duman', dur: 'kilo' });
+  await bekle(500);
+  await git('/?taslak=1'); await bekle(900);
+  const don = await js(`return { ekran: [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir')), kilo: JSON.parse(localStorage.getItem('denge.kurulum') || '{}').t?.kilo }`);
+  dogrula(don.ekran === 'k-hedef' && don.kilo === 120, 'taslaktan dönüş: ' + JSON.stringify(don));
+  const r2 = await kurulumuGec({ js, bekle }, { ad: 'Duman' });
+  const r = { ekranlar: [...r1.ekranlar, ...r2.ekranlar], cetvel: { ...r1.cetvel, ...r2.cetvel } };
+  const ekranlar = r.ekranlar.map((x) => x.ekran);
+  dogrula(ekranlar.length === 16, 'ekranlar: ' + ekranlar.join(', '));
+  const cokSoru = r.ekranlar.filter((x) => x.soru !== 1);
+  dogrula(!cokSoru.length, 'tek soru değil: ' + JSON.stringify(cokSoru));
+  dogrula(r.cetvel.kilo === '120,0' && r.cetvel.boy === '188', 'cetvel: ' + JSON.stringify(r.cetvel));
+  dogrula(await js('return location.hash.startsWith("#/bugun")'), 'kurulum sonunda Bugün açılmadı');
   await bekle(400);
   const v = await veri();
   dogrula(v.profil?.kurulum === true && v.profil.kilo === 120 && v.tarti?.[0]?.kg === 120, 'profil ya da ilk tartı kaydedilmedi');

@@ -9,15 +9,10 @@ const tikla = (s) => js(`const e = [...document.querySelectorAll(${JSON.stringif
 const yaz = (s, v) => js(`const e = document.querySelector(${JSON.stringify(s)}); e.value = ${JSON.stringify(String(v))}; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));`);
 
 await git('/#/bugun');
-for (let i = 0; i < 40 && !(await js('return !!document.querySelector("#k-yas")')); i++) await bekle(100);
-// Kurulum: erkek, 35, 188 cm, 120 kg, hedef 95, dengeli hız, az hareketli
-await yaz('#k-ad', 'Deniz'); await js(`document.querySelector('[data-cins="e"]')?.click()`); await yaz('#k-yas', 35); await tikla('[data-ileri]'); await bekle(200);
-await tikla('[data-deneyim]'); await tikla('[data-ileri]'); await bekle(200);
-await yaz('#k-boy', 188); await yaz('#k-kilo', 120); await tikla('[data-ileri]'); await bekle(200);
-await yaz('#k-hedef', 95); await js(`document.querySelector('[data-hiz="0.75"]')?.click()`); await tikla('[data-ileri]'); await bekle(200);
-await js(`document.querySelector('[data-akt="1.375"]')?.click()`); await tikla('[data-ileri]'); await bekle(900);
-const planHikaye = await js(`return [...document.querySelectorAll('.hikaye .hk-kart h2, .hikaye .hk-kart h3, .hikaye [data-hk-duyuru]')].map((x) => x.textContent).join(' | ')`);
-await tikla('[data-ileri]'); await bekle(900);
+// Kurulum (R2 akışı): erkek, 35, 188 cm, 120 kg, hedef 95, az hareketli, dengeli hız
+const { kurulumuGec } = await import('./kurulum-gec.mjs');
+let planHikaye = '';
+await kurulumuGec({ js, bekle }, { planda: async () => { planHikaye = await js(`return document.querySelector('.k-plan-hedef')?.textContent.replace(/\\s+/g, ' ').trim()`); } });
 // 3 öğün (arama ile), su, tartı
 const ekle = async (ogun, ara) => {
   await tikla(`.satir-eylem[data-ogun="${ogun}"]`); await bekle(500);

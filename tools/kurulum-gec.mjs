@@ -1,0 +1,42 @@
+// Yeni kurulumu (Prompt R2, 16 ekran) tarayıcıda baştan sona geçer: duman testi, ekran çekimi ve örnek senaryo kullanır.
+// Döndürür: { ekranlar: [{ ekran, soru }], cetvel: { kilo, boy } }  (soru = ekrandaki soru başlığı sayısı;
+// cetvel = kaydırmayla, klavye kullanmadan girilen değerin ekranda okunan hâli)
+export async function kurulumuGec({ js, bekle }, d = {}) {
+  const deger = { ad: 'Deniz', cins: 'e', yas: 35, boy: 188, kilo: 120, hedef: 95, akt: '1.375', saat: 'yok', deneyim: 'yok', hiz: '0.75', ...d };
+  for (let i = 0; i < 40 && !(await js('return !!document.querySelector(".kurulum")')); i++) await bekle(100);
+  const ekran = () => js(`return [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir'))?.slice(2) || null`);
+  const tikla = async (s) => { await js(`document.querySelector(${JSON.stringify(s)})?.click()`); await bekle(380); };
+  const girdi = async (s, v) => { await js(`const e = document.querySelector(${JSON.stringify(s)}); e.value = ${JSON.stringify(String(v))}; e.dispatchEvent(new Event('input', { bubbles: true }));`); await bekle(80); };
+  // Klavyesiz giriş: cetvel penceresini kaydırır (kaydırma olayı), ekranda okunan değeri döndürür
+  const kaydir = async (v) => js(`const c = document.querySelector('[data-cetvel]'); const p = c.querySelector('.ct-pencere'); const { kayma, ARALIK } = await import('/js/cetvel.js');
+    const n = kayma({ min: +c.dataset.min, adim: +c.dataset.adim }, ${v}, ARALIK[c.dataset.yon]); if (c.dataset.yon === 'yatay') p.scrollLeft = n; else p.scrollTop = n;
+    p.dispatchEvent(new Event('scroll')); await new Promise((r) => setTimeout(r, 250)); return c.querySelector('[data-ct-deger]').textContent`);
+  const sonuc = { ekranlar: [], cetvel: {} };
+  for (let adim = 0; adim < 30; adim++) {
+    const e = await ekran();
+    if (!e) break; // kurulum bitti, Bugün açıldı
+    sonuc.ekranlar.push({ ekran: e, soru: await js('return document.querySelectorAll(".kurulum .k-soru").length') });
+    if (e === 'hosgeldin') await tikla('[data-ileri]');
+    else if (e === 'ad') { await girdi('#k-ad', deger.ad); await tikla('[data-ileri]'); }
+    else if (e === 'cinsiyet') await tikla(`[data-cins="${deger.cins}"]`);
+    else if (e === 'yas') { await girdi('#k-yas', deger.yas); await tikla('[data-ileri]'); }
+    else if (e === 'boy') { sonuc.cetvel.boy = await kaydir(deger.boy); await tikla('[data-ileri]'); }
+    else if (e === 'kilo') { sonuc.cetvel.kilo = await kaydir(deger.kilo); await tikla('[data-ileri]'); }
+    else if (e === 'hedef') { await girdi('#k-hedef', deger.hedef); await tikla('[data-ileri]'); }
+    else if (e === 'neden') { await tikla('[data-neden-cip]'); await tikla('[data-ileri]'); }
+    else if (e === 'gun') await tikla(`[data-akt="${deger.akt}"]`);
+    else if (e === 'saat') { await tikla(`[data-saat="${deger.saat}"]`); await tikla('[data-ileri]'); }
+    else if (e === 'deneyim') await tikla(`[data-deneyim="${deger.deneyim}"]`);
+    else if (e === 'saglik') await tikla('[data-saglik-yok]');
+    else if (e === 'hiz') await tikla(`[data-hiz="${deger.hiz}"]`);
+    else if (e === 'hesap') await bekle(200);
+    else if (e === 'plan') { if (deger.planda) await deger.planda(); await tikla('[data-ileri]'); }
+    else if (e === 'izin') await tikla('[data-izin="hayir"]');
+    else break;
+    if (deger.dur === e) break;
+    // Ekran değişene kadar bekle (geçiş, 300 ms kendiliğinden ilerleme, hesaplama anı)
+    for (let k = 0; k < 40 && (await ekran()) === e; k++) await bekle(100);
+  }
+  await bekle(400);
+  return sonuc;
+}

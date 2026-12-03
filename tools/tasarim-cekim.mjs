@@ -93,13 +93,12 @@ async function cek(e, cihaz, tema, durum, tam = false) {
   if (e.kurulum) {
     await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);
     await git(`/?c=${++n}#/`);
-    for (let i = 0; i < 30 && !(await js('return !!document.querySelector("#k-yas")')); i++) await bekle(100);
+    for (let i = 0; i < 30 && !(await js('return !!document.querySelector(".kurulum")')); i++) await bekle(100);
     if (durum === 'dolu') {
-      const yaz = (s, v) => js(`const e = document.querySelector('${s}'); e.value = '${v}'; e.dispatchEvent(new Event('input', { bubbles: true }));`);
-      const ileri = async () => { await js('document.querySelector("[data-ileri]").click()'); await bekle(250); };
-      await yaz('#k-ad', 'Deniz'); await yaz('#k-yas', 35); await ileri();
-      await js('document.querySelector("[data-deneyim]").click()'); await ileri();
-      await yaz('#k-boy', 188); await yaz('#k-kilo', 120); await bekle(100);
+      // Taslaktaki ekran: "Şu an kaç kilosun?" (R2)
+      const { kurulumuGec } = await import('./kurulum-gec.mjs');
+      await kurulumuGec({ js, bekle }, { dur: 'boy' });
+      await bekle(300);
     }
   } else {
     if (e.tur) await js(`(await import('/js/tur.js')).turlariSifirla();`);
