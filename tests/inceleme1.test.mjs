@@ -100,3 +100,20 @@ test('İnceleme 1/3: eksen etiketi yuvarlanınca tekrar etmez (genel kural); ça
   assert.match(il, /x\.seker\), hedef: null, ustSinir: 25,/);
   assert.match(il, /x\.ekmek\), hedef: null, tamSayi: true,/);
 });
+
+test('İnceleme 1/4: yüzde ekseni en çok %100 (SpO2)', async () => {
+  const { bolgeCizgi } = await import('../js/charts.js');
+  const sp = Array.from({ length: 21 }, (_, i) => ({ t: `2026-11-${String(10 + i).padStart(2, '0')}`, y: Math.round((96.4 + Math.sin(i * 1.7) * 1.3) * 10) / 10 }));
+  for (const nk of [sp, sp.map((p, i) => ({ ...p, y: i % 4 ? 99.5 : 100 })), sp.map((p) => ({ ...p, y: p.y - 6 }))]) {
+    const svg = bolgeCizgi({ noktalar: nk, bant: { alt: 95, ust: 100 }, tur: 'egri', birim: '%', basamak: 1, genislik: 328, yukseklik: 150 });
+    const yl = yEtiketleri(svg).filter((t) => /^\d/.test(t)).map((t) => +t.replace(',', '.'));
+    assert.ok(yl.length >= 2, `eksen etiketi: ${yl}`);
+    assert.ok(Math.max(...yl) <= 100, `yüzde ekseni ${Math.max(...yl)}`);
+    assert.ok(!/NaN/.test(svg));
+    // Noktalar çizim alanının içinde (y ≥ üst boşluk)
+    for (const m of svg.matchAll(/<circle[^>]* cy="([\d.]+)"/g)) assert.ok(+m[1] >= 10, `nokta taşıyor: ${m[1]}`);
+  }
+  // Yüzde olmayan eksen etkilenmez
+  const kg = bolgeCizgi({ noktalar: sp.map((p) => ({ ...p, y: p.y + 10 })), birim: 'kg', renk: '#fff', genislik: 328 });
+  assert.ok(Math.max(...yEtiketleri(kg).filter((t) => /^\d/.test(t)).map((t) => +t.replace(',', '.'))) > 100);
+});

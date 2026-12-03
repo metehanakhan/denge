@@ -125,7 +125,7 @@ const svgAc = (W, H, etiket, sinif = '') => `<svg class="g-svg ${sinif}" width="
  * sonEtiket: son x etiketi ("Bugün" / "Dün"). deger(y): biçim ("113,8 kg"). etiket: aria-label.
  */
 export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = 'dogrusal', renk = null, r = 2.6, sonBalon = true, birim = '', basamak = 1,
-  genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null } = {}) {
+  genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null, yEnCok = birim === '%' ? 100 : null } = {}) {
   const N = noktalar.filter((p) => Number.isFinite(p.y));
   if (N.length < 2) return azVeri(bos, { yukseklik: Math.min(yukseklik, 140) });
   const W = Math.max(200, Math.round(genislik)), H = yukseklik;
@@ -145,7 +145,9 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   const ys = N.map((p) => p.y).concat(bant && !renk ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : []);
   let mn = Math.min(...ys), mx = Math.max(...ys);
   const pay = (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1;
-  const g = guzelAralik(mn - pay, mx + pay, 4);
+  // Yüzde ekseni en çok %100 (İnceleme 1, madde 4: SpO2 ekseni %102 gösteriyordu); yEnCok ile başka tavan da verilir
+  const g = guzelAralik(mn - pay, yEnCok != null ? Math.min(mx + pay, yEnCok) : mx + pay, 4);
+  if (yEnCok != null && g.son > yEnCok) { g.son = yEnCok; g.cizgiler = g.cizgiler.filter((v) => v <= yEnCok); }
   const ymn = g.bas, ymx = g.son;
   const y = (v) => alt - ((v - ymn) / (ymx - ymn || 1)) * (alt - ust);
   const yaz = yEtiket || ((v) => sayiYaz(v, g.adim < 1 ? 1 : 0));
