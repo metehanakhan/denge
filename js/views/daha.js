@@ -9,7 +9,7 @@ import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYa
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
-import { turlariSifirla, soruAc } from '../tur.js';
+import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
 import { OGUN_DAGILIM, ogunDagilimi } from '../calc.js';
@@ -65,26 +65,26 @@ export function render(kok) {
         })()}
       </section>
       ${grup('Profil ve hedef', `
-        ${satir('profil', 'profil', 'Profil ve hedefler', `${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm, ${AKTIVITE.find((a) => a.v === p.aktivite)?.ad || ''}`)}
-        ${satir('hesap', 'hesap', 'Hesaplamalar', 'BKİ, dinlenme harcaması, makrolar nasıl bulundu')}
+        ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
+        ${satir('hesap', 'hesap', 'Hesaplamalar', 'BKİ, harcama ve makrolar')}
         ${satir('modlar', 'modlar', 'Modlar', `${{ kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
         ${satir('program', 'program', 'Başlangıç programı', programOzet(s))}
         ${satir('su', 'su', 'Su ayarları', `Bardak ${p.bardak || 250} ml, hedef ${ondalik(suHedefi(p) / 1000)} L`)}`)}
-      ${grup('Hatırlatıcılar', satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'Bildirimler APK sürümünde çalışır', 'kalori'))}
-      ${grup('Health Connect', satir('hc', 'saat', 'Saat ve tartı', !hcDestek() ? 'APK sürümünde: saat ve tartı verisi otomatik gelir' : hcBagli() ? `Bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}` : 'Bağlı değil: saat, tartı, Samsung Health ya da Google Fit bağlanabilir', 'adim'))}
-      ${grup('Görünüm', satir('gorunum', 'gorunum', 'Tema ve simge', `Tema: ${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']}, Simge: ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`, 'protein'))}
+      ${grup('Hatırlatıcılar', satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'APK sürümünde', 'kalori'))}
+      ${grup('Health Connect', satir('hc', 'saat', 'Saat ve tartı', !hcDestek() ? 'APK sürümünde otomatik' : hcBagli() ? `Bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}` : 'Bağlı değil', 'adim'))}
+      ${grup('Görünüm', satir('gorunum', 'gorunum', 'Tema ve simge', `${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']} tema, simge ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`, 'protein'))}
       ${ramazanMi() ? '' : orucKart(s)}
     </div>
     <div class="yigin" style="gap:var(--b-4)">
       ${grup('Araçlar', `
-        ${satir('haftalik', 'haftalik', 'Haftalık menü', 'Hedefine uyan 7 günlük menü ve alışveriş listesi')}
-        ${satir('kutuphane', 'tencere', 'Hafif tarifler', 'Türk mutfağından hafif tarifler, porsiyon değerleriyle')}
-        ${satir('tarifler', 'tarif', 'Tariflerim', `${(s.tarifler || []).length} tarif, malzemeden porsiyon kalorisi`)}
-        ${satir('yemeklerim', 'ogun', 'Yemeklerim', `${s.ozel.length} kendi eklediğin ya da barkodla gelen ürün`)}
-        ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre hangi bedeni almalıyım?')}
-        ${satir('magaza', 'canta', 'Mağazadayım', 'Favori markalarda bedenlerim, büyük yazıyla')}
-        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', `${(s.egerPlanlari || []).length} plan, zor anlar için önceden karar`)}
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı: haftalık özetini bir yakınınla paylaş')}
+        ${satir('haftalik', 'haftalik', 'Haftalık menü', '7 gün, alışveriş listesiyle')}
+        ${satir('kutuphane', 'tencere', 'Hafif tarifler', 'Porsiyon değerleriyle')}
+        ${satir('tarifler', 'tarif', 'Tariflerim', `${(s.tarifler || []).length} tarif`)}
+        ${satir('yemeklerim', 'ogun', 'Yemeklerim', `${s.ozel.length} kendi ürünün`)}
+        ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre bedenin')}
+        ${satir('magaza', 'canta', 'Mağazadayım', 'Bedenlerim, büyük yazıyla')}
+        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', `${(s.egerPlanlari || []).length} plan, zor anlar için`)}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı')}
         ${satir('kartlar', 'kartlar', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`)}`)}
       ${grup('Yedek ve veri', `
         ${(() => {
@@ -96,17 +96,17 @@ export function render(kok) {
           const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
           return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 42)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;
         })()}
-        ${satir('geri', 'geri', 'Yedekten geri yükle', window.Capacitor?.isNativePlatform?.() ? 'Belgeler/Kiloa ya da eski Belgeler/Denge klasöründen seç' : 'Başka telefondan ya da eski yedekten')}
+        ${satir('geri', 'geri', 'Yedekten geri yükle', window.Capacitor?.isNativePlatform?.() ? 'Belgeler/Kiloa ya da eski Belgeler/Denge klasöründen seç' : 'Başka telefondan')}
         <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 42)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
-        ${satir('rapor', 'rapor', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF')}
-        ${satir('csv', 'tablo', 'Verileri dışa aktar (CSV)', 'Tartı, ölçü, günlük toplamlar, sağlık değerleri, Excel')}`)}
+        ${satir('rapor', 'rapor', 'Doktor raporu', '1–3 ay, tek sayfa PDF')}
+        ${satir('csv', 'tablo', 'Verileri dışa aktar (CSV)', 'Tüm kayıtlar, Excel için')}`)}
       ${grup('Hakkında', `
-        ${satir('yardim', 'yardim', 'Yardım', 'Tanıtım turunu yeniden başlat, terimler sözlüğü')}
-        ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Uygulama gibi tam ekran ve çevrimdışı çalışsın', 'adim') : ''}
+        ${satir('yardim', 'yardim', 'Yardım', 'Tanıtım turu ve sözlük')}
+        ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Tam ekran, çevrimdışı', 'adim') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}`)}
       <section class="kart duz ds-uyari">
-        <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir ve tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir. Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.</p>
+        <p class="ikincil kucuk">Tıbbi cihaz değildir; ilacın varsa doktorunla planla. ${soru('tibbi')}</p>
         <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
       </section>
     </div>
@@ -198,7 +198,7 @@ function orucKart(s) {
     const son = o.gecmis?.[o.gecmis.length - 1];
     return `<section class="kart" data-oruc-kart>
       <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç</h2></div>
-      <p class="ikincil">Son öğününü bitirdiğinde başlat. İsteğe bağlıdır; toplam kalori ve protein her zaman önce gelir. <button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
+      <p class="ikincil">Son öğününü bitirince başlat; isteğe bağlı. <button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
       <div class="cip-sira" style="margin:var(--b-3) 0">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
       <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
       ${son ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son oruç: ${ondalik(son.saat)} saat (${tarihYaz(son.t, true)})${o.gecmis.length > 1 ? `, toplam ${o.gecmis.length} oruç` : ''}</p>` : ''}
@@ -409,7 +409,7 @@ async function kaliciDurum(kok) {
   try { v = await navigator.storage?.persisted?.(); } catch {}
   el.textContent = v == null ? 'Bu tarayıcı bilgi vermiyor, düzenli yedek al'
     : v ? 'Açık, tarayıcı verini kendiliğinden silmez'
-    : 'Kapalı, dokun ve izin iste; ana ekrana ekleyince genelde açılır';
+    : 'Kapalı, dokun ve izin iste';
 }
 async function kaliciIste(kok) {
   let v = false;
