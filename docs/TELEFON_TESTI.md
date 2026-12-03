@@ -106,6 +106,11 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Telefonda "Animasyonları azalt" açıkken klip kendiliğinden oynamıyor, poster ve Oynat düğmesi görünüyor
 - [ ] Sağlık kartında uyku, nabız, tansiyon kutuları okunaklı (Gün'de renkli kutular)
 
+## Simgeler ve görünüm (R9b, R10)
+- [ ] Daha listesindeki dolu kutu simgeleri, alt menü (seçili dolu, diğerleri çizgi), hızlı ekle ve Bugün kutu simgeleri iki temada net
+- [ ] Profil kartında harf kutusu ve hedefe yolculuk çubuğu doğru
+- [ ] Hiçbir ekranda yazılar üst üste binmiyor; başlık altındaki tarih rahat okunuyor
+
 ## Genel
 - [ ] Tabletinde yan menü ve iki sütun düzgün
 - [ ] Yazı boyutunu telefonda büyüttüğünde ekran taşmıyor

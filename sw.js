@@ -2,7 +2,7 @@
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır).
-const SURUM = 'denge-v1.12.2';
+const SURUM = 'denge-v1.13.0';
 const DOSYALAR = [
   './',
   './index.html',
