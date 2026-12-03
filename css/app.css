@@ -2153,8 +2153,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .g-mini-son { stroke: var(--g-zemin); stroke-width: 2; }
 /* Açılış: çizgi soldan sağa 500 ms, çubuklar tabandan 300 ms (ardışık 20 ms); azaltılmış harekette yok */
 .g-acilis .g-veri { animation: g-ac 500ms cubic-bezier(.2, .7, .2, 1) both; }
-.g-acilis.g-kutular .g-veri, .g-acilis.g-ince .g-veri, .g-acilis.g-kapsul .g-veri { animation: none; }
-.g-acilis .g-dolum, .g-acilis .g-cubuk, .g-acilis .g-kapsul-buyuk, .g-acilis .g-kapsul-kucuk { transform-box: fill-box; transform-origin: 50% 100%; animation: g-yuksel 300ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 20ms); }
+.g-acilis.g-kutular .g-veri, .g-acilis.g-ince .g-veri { animation: none; }
+.g-acilis .g-dolum, .g-acilis .g-cubuk { transform-box: fill-box; transform-origin: 50% 100%; animation: g-yuksel 300ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 20ms); }
 .g-acilis .g-son-balon { animation: g-belir 220ms 420ms ease-out both; }
 @keyframes g-ac { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes g-yuksel { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -2223,3 +2223,30 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 /* Gün teması: beyaz zeminde amber yazı #9A5B00 (5,4:1, AA; koordinatör kararı 3 Aralık 18:40). Dolgu ve nokta renkleri aynı. */
 :root[data-tema="acik"] .kk-dikkat { --kk-yazi: #9A5B00; }
 :root[data-tema="acik"] .kk-dikkat .kk-seviye, :root[data-tema="acik"] .kk-dikkat .kk-sen, :root[data-tema="acik"] .kk-durum.eski { color: #9A5B00; }
+
+/* Sağlık alt sayfaları: kart başı */
+.g-sayfa-bas { margin: var(--b-4) 0 var(--b-1); }
+.g-sayfa-bas .g-ana { margin-bottom: 0; }
+
+/* Tansiyon (Apple Sağlık düzeni): büyük daire, küçük elmas; başta dönem aralığı */
+.g-tn-kart { margin-top: var(--b-4); }
+.g-tn-donem { justify-content: flex-start; margin-bottom: 10px; }
+.g-tn-bas { display: flex; gap: 22px; align-items: flex-end; }
+.g-tn-bas > div { display: grid; }
+.g-tn-bas b { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.g-tn-bas small { font-size: 15px; color: var(--soluk); font-weight: 500; margin-left: 4px; grid-column: 2; align-self: end; }
+.g-tn-bas > div:last-child { grid-template-columns: auto auto; }
+.g-tn-bas > div:last-child .g-tn-et { grid-column: 1 / -1; }
+.g-tn-et { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--soluk); letter-spacing: .02em; }
+.g-tn-daire { width: 8px; height: 8px; border-radius: 50%; background: var(--metin); }
+.g-tn-elmas { width: 7px; height: 7px; background: var(--metin); transform: rotate(45deg); }
+.g-tn-ozet { margin-top: 8px; }
+
+/* Bitmemiş gün: taralı, nötr (İnceleme 2, madde 10) */
+.g-tarama-zemin { fill: var(--g-kutu); }
+.g-tarama { stroke: var(--g-etiket); stroke-width: 2; }
+/* Haftanın özeti (İnceleme 2, madde 9): kilo kutusu kırmızı değil, kilo kimlik rengi (Gün: koyu amber, beyaz yazı 5,4:1) */
+:root[data-tema="acik"] .ozet-kutular > div:last-child { background: #9A5B00; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-cizgi { stroke: #FFFFFF !important; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-son { fill: #FFFFFF !important; stroke: #9A5B00; }
+:root[data-tema="acik"] .ozet-kutular .g-mini-bant { fill: #FFFFFF !important; opacity: .22; }

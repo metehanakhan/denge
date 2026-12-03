@@ -13,7 +13,7 @@ globalThis.dispatchEvent = () => {};
 globalThis.CustomEvent = class {};
 
 const G = await import('../js/charts.js');
-const { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, aralikKapsul, miniBolge, bolge, sayiYaz, monotonYol, yaziGenisligi } = G;
+const { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, tansiyonGrafigi, tansiyonSinifi, miniBolge, bolge, sayiYaz, monotonYol, yaziGenisligi } = G;
 
 const gun = (i, bas = '2026-10-20') => { const d = new Date(bas + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); };
 const seri = (n, f = (i) => 120 - i * 0.15 + Math.sin(i) * 0.6) => Array.from({ length: n }, (_, i) => ({ t: gun(i), y: f(i) }));
@@ -107,6 +107,11 @@ test('hedefKutulari: hedefi geçen gün ✓, bugün balonlu; kalori bandında �
   etiketleriDenetle(s, 'kutular');
   const k = hedefKutulari({ degerler: [1700, 2000, 2300], hedef: 1980, bant: { alt: 1841, ust: 2119 }, etiketler: ['a', 'b', 'c'] });
   assert.equal((k.match(/class="g-tik"/g) || []).length, 1, 'kalori: yalnız aralıktaki gün ✓');
+  // Bitmemiş gün: taralı, ✓ yok, bölge rengi yok, balonda "bugün, devam ediyor"; hiçbir öğede iki style yok
+  const dv = hedefKutulari({ degerler: [1800, 2000, 1004], hedef: 1980, bant: { alt: 1841, ust: 2119 }, etiketler: ['a', 'b', 'Bugün'], bugun: 2, devam: 2 });
+  assert.match(dv, /g-suruyor" style="[^"]*fill:url\(#ht/);
+  assert.match(dv, /bugün, devam ediyor/);
+  assert.ok(!/<[^>]*style="[^"]*"[^>]*style="/.test(dv + s + k), 'çift style özniteliği');
   for (const n of [0, 1, 2, 8]) NaNYok(hedefKutulari({ degerler: Array(n).fill(5000), hedef: 9000, etiketler: Array(n).fill('x') }), `kutular ${n}`);
 });
 
@@ -124,16 +129,25 @@ test('inceCubuklar: 24 saat "şimdi" ve gelecek; 30 gün hedef ve 7 günlük ort
   assert.match(inceCubuklar({ degerler: [0, 0, 0], bos: 'Bu dönemde veri yok.' }), /g-az/);
 });
 
-test('aralikKapsul: büyük/küçük kapsüller, 140/90 ve üstü sağlık rengi, 130/85 sınır kesikli', () => {
-  const s = aralikKapsul({ gunler: [{ t: gun(0), buyuk: [118, 126], kucuk: [76, 82] }, { t: gun(1), buyuk: [134, 134], kucuk: [86, 86] }, { t: gun(2), buyuk: [142, 150], kucuk: [92, 95] }] });
-  NaNYok(s, 'kapsül');
+test('tansiyonGrafigi (Apple Sağlık düzeni): ölçüm başına büyük daire + küçük elmas, renk sınıfa göre, 130/85 kesikli, bağ ve bant yok', () => {
+  const olcumler = [{ t: gun(0), buyuk: 118, kucuk: 76 }, { t: gun(0), buyuk: 126, kucuk: 82 }, { t: gun(1), buyuk: 134, kucuk: 86 }, { t: gun(2), buyuk: 150, kucuk: 95 }];
+  const s = tansiyonGrafigi({ olcumler, bas: gun(-4), bit: gun(2), sonEtiket: 'Bugün' });
+  NaNYok(s, 'tansiyon');
+  assert.equal((s.match(/class="g-tn-buyuk"/g) || []).length, 4, 'her ölçüm bir daire');
+  assert.equal((s.match(/class="g-tn-kucuk"/g) || []).length, 4, 'her ölçüm bir elmas');
   assert.equal((s.match(/class="g-sinir"/g) || []).length, 2);
-  assert.match(s, /g-kapsul-buyuk[^>]*fill:var\(--g-aralik\)/);
-  assert.match(s, /g-kapsul-buyuk[^>]*fill:var\(--g-ust\)/);
-  assert.match(s, /g-kapsul-buyuk[^>]*fill:var\(--g-saglik\)/);
-  etiketleriDenetle(s, 'kapsül');
-  assert.match(aralikKapsul({ gunler: [] }), /g-az/);
-  NaNYok(aralikKapsul({ gunler: [{ t: gun(0), buyuk: [120, 120], kucuk: [80, 80] }] }), 'tek gün');
+  assert.match(s, /g-tn-buyuk[^>]*fill:var\(--g-aralik\)/);
+  assert.match(s, /g-tn-buyuk[^>]*fill:var\(--g-ust\)/);
+  assert.match(s, /g-tn-buyuk[^>]*fill:var\(--g-saglik\)/);
+  assert.ok(!/g-hedef-bant|g-kapsul-bag/.test(s), 'uydurma bağ ya da bant yok');
+  assert.equal((s.match(/class="g-isabet"/g) || []).length, 3, 'gün başına bir isabet sütunu');
+  assert.match(s, /data-deger="118\/76, 126\/82 mmHg"/, 'aynı günün ölçümleri birlikte');
+  etiketleriDenetle(s, 'tansiyon 7 gün');
+  etiketleriDenetle(tansiyonGrafigi({ olcumler, bas: gun(-87), bit: gun(2) }), 'tansiyon 90 gün');
+  assert.match(tansiyonGrafigi({ olcumler: [], bas: gun(0), bit: gun(6) }), /g-az/);
+  assert.equal(tansiyonSinifi(129, 84), 'aralik');
+  assert.equal(tansiyonSinifi(131, 70), 'ust');
+  assert.equal(tansiyonSinifi(120, 91), 'saglik');
 });
 
 test('miniBolge: 0/1/2/60 değer, bant ve koridor', () => {

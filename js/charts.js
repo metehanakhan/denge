@@ -248,7 +248,7 @@ export function dengeSeridi({ alinan, harcanan, plan = null, genislik = 328, enA
  * Hedef kutuları (adım 7 gün, uyku): kutu boyu = hedef (ya da `kutu`), içinde dolum; hedefi geçen gün parlak + ✓;
  * bugün balonlu. degerler: [n]; etiketler: ['Cum', …, 'Bugün']; cizgi: kutu içinde hedef çizgisi (uyku 7 sa / 9 sa kutu).
  */
-export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etiketler, bugun = null, birim = 'adım', basamak = 0, genislik = 328, yukseklik = 170, etiket = 'Grafik', tarihler = null, deger: degerFn = null }) {
+export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, devam = null, etiketler, bugun = null, birim = 'adım', basamak = 0, genislik = 328, yukseklik = 170, etiket = 'Grafik', tarihler = null, deger: degerFn = null }) {
   const W = Math.max(220, Math.round(genislik)), H = yukseklik;
   const n = degerler.length, slot = W / n, kw = Math.min(26, slot - 6), dw = kw - 6;
   const kutuDeger = kutu ?? hedef;
@@ -256,23 +256,26 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etike
   const yd = (v) => kBot - 3 - Math.min(1.12, Math.max(0, v) / kutuDeger) * (kH - 3);
   const dfn = degerFn || ((v) => `${sayiYaz(v, basamak)} ${birim}`);
   const gi = id('hk');
-  let s = svgAc(W, H, etiket, 'g-kutular') + `<defs><linearGradient id="${gi}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g-kutu-ust"/><stop offset="1" class="g-kutu-alt"/></linearGradient></defs><g class="g-veri">`;
+  const ti = id('ht');
+  let s = svgAc(W, H, etiket, 'g-kutular') + `<defs><linearGradient id="${gi}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g-kutu-ust"/><stop offset="1" class="g-kutu-alt"/></linearGradient><pattern id="${ti}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="g-tarama-zemin"/><line x1="0" y1="0" x2="0" y2="6" class="g-tarama"/></pattern></defs><g class="g-veri">`;
   const liste = [], yazilar = [];
   degerler.forEach((v, i) => {
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
-    const b = bant && Number.isFinite(v) ? bolge(v, bant.alt, bant.ust) : null;
-    const tam = Number.isFinite(v) && (bant ? b === 'aralik' : v >= hedef);
+    const suruyor = i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez
+    const b = bant && Number.isFinite(v) && !suruyor ? bolge(v, bant.alt, bant.ust) : null;
+    const tam = Number.isFinite(v) && !suruyor && (bant ? b === 'aralik' : v >= hedef);
     s += `<rect class="g-kutu" x="${f1(kx)}" y="${kTop}" width="${f1(kw)}" height="${kH}" rx="8"/>`;
     if (kutu != null && kutu !== hedef) { const hy = yd(hedef); s += `<line class="g-hedef-cizgi" x1="${f1(kx + 2)}" x2="${f1(kx + kw - 2)}" y1="${f1(hy)}" y2="${f1(hy)}"/>`; }
     if (Number.isFinite(v) && v > 0) {
       const yt = yd(v);
-      s += `<rect class="g-dolum${tam ? ' tam' : ''}" style="--i:${i}${b && b !== 'aralik' ? `;fill:${RENK[b]};fill-opacity:.8` : ''}" x="${f1(cx - dw / 2)}" y="${f1(yt)}" width="${f1(dw)}" height="${f1(kBot - 3 - yt)}" rx="5"${tam ? ` fill="url(#${gi})"` : ''}/>`;
+      s += suruyor ? `<rect class="g-dolum g-suruyor" style="--i:${i};fill:url(#${ti});fill-opacity:1" x="${f1(cx - dw / 2)}" y="${f1(yt)}" width="${f1(dw)}" height="${f1(kBot - 3 - yt)}" rx="5"/>`
+        : `<rect class="g-dolum${tam ? ' tam' : ''}" style="--i:${i}${b && b !== 'aralik' ? `;fill:${RENK[b]};fill-opacity:.8` : ''}${tam ? `;fill:url(#${gi})` : ''}" x="${f1(cx - dw / 2)}" y="${f1(yt)}" width="${f1(dw)}" height="${f1(kBot - 3 - yt)}" rx="5"/>`;
       if (tam && i !== bugun) s += `<path class="g-tik" d="M${f1(cx - 4)} ${f1(yt - 11)}l3 3 5-6"/>`;
     }
     const ew = yaziGenisligi(etiketler[i], 11, i === bugun ? 600 : 400) / 2;
     const [ex, ea] = cx + ew > W ? [W, 'end'] : cx - ew < 0 ? [0, 'start'] : [cx, 'middle'];
     yazilar.push({ i, ex, ea, bas: ea === 'end' ? W - 2 * ew : ea === 'start' ? 0 : cx - ew, son: ea === 'end' ? W : ea === 'start' ? 2 * ew : cx + ew });
-    liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (b ? { aralik: 'Hedefte', alt: 'Hedefin altında', ust: 'Hedefin üstünde' }[b] : tam ? 'Hedefte' : 'Hedefin altında') : '' });
+    liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (suruyor ? 'Devam ediyor' : b ? { aralik: 'Hedefte', alt: 'Hedefin altında', ust: 'Hedefin üstünde' }[b] : tam ? 'Hedefte' : 'Hedefin altında') : '' });
   });
   s += '</g>';
   // X etiketleri: sondan başa; sonraki (sağdaki) çizilen etiketle 3 px'ten yakın olan atlanır (dar ekranda "20" ile "Bu hafta")
@@ -283,9 +286,9 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etike
     sagSinir = e.bas;
   }
   if (bugun != null && Number.isFinite(degerler[bugun])) {
-    const cx = slot * bugun + slot / 2, yazi = dfn(degerler[bugun]);
+    const cx = slot * bugun + slot / 2, yazi = bugun === devam ? 'bugün, devam ediyor' : dfn(degerler[bugun]);
     const w = Math.round(yaziGenisligi(yazi, 12, 600) + 22), bx = Math.max(0, Math.min(W - w, cx - w / 2));
-    s += `<g class="g-balon g-son-balon" transform="translate(${f1(bx)} ${f1(Math.min(kTop - 30, yd(degerler[bugun]) - 34))})"><rect width="${w}" height="22" rx="11"/><text x="${w / 2}" y="15" text-anchor="middle">${ESC(yazi)}</text></g>`;
+    s += `<g class="g-balon g-son-balon" transform="translate(${f1(bx)} ${f1(bugun === devam ? 2 : Math.min(kTop - 30, yd(degerler[bugun]) - 34))})"><rect width="${w}" height="22" rx="11"/><text x="${w / 2}" y="15" text-anchor="middle">${ESC(yazi)}</text></g>`;
   }
   s += isabetler(liste, 0, H - 18, 0, W);
   return s + '</svg>';
@@ -341,39 +344,56 @@ export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi 
 }
 
 /**
- * Tansiyon aralık kapsülleri: günlük en düşük–en yüksek; büyük ve küçük aynı sütunda.
- * gunler: [{ t, buyuk: [min, max], kucuk: [min, max] }]; sinir: [130, 85] aralık; [140, 90] üstü sağlık rengi.
+ * Tansiyon grafiği, Apple Sağlık "Blood Pressure" düzeninde (support.apple.com/122995): her ölçüm iki ayrı işaret,
+ * büyük (sistolik) daire, küçük (diastolik) elmas; aynı günün ölçümleri aynı gün sütununda; bağ çizgisi ve bant yok.
+ * Sağda 20 mmHg'lık eksen, gün sütunları. Renk ölçümün sınıfı (Omron'daki gibi hedefe göre; Bölge renkleri):
+ * büyük < 130 ve küçük < 85 aralık, 130–139 / 85–89 üst, ≥ 140 / 90 sağlık. 130/85 sınırı kesikli (GRAFIK.md §7).
+ * olcumler: [{ t, zaman?, buyuk, kucuk }]; bas, bit: dönem (YYYY-AA-GG).
  */
-export function aralikKapsul({ gunler, sinir = [130, 85], ust2 = [140, 90], genislik = 328, yukseklik = 190, etiket = 'Tansiyon', bitis = null, sonEtiket = null }) {
-  if (!gunler.length) return azVeri('İlk ölçümünü gir; günlük aralıklar burada belirecek.');
+export const tansiyonSinifi = (b, k, sinir = [130, 85], ust2 = [140, 90]) => (b >= ust2[0] || k >= ust2[1] ? 'saglik' : b >= sinir[0] || k >= sinir[1] ? 'ust' : 'aralik');
+const tekSinif = (v, s1, s2) => (v >= s2 ? 'saglik' : v >= s1 ? 'ust' : 'aralik');
+export function tansiyonGrafigi({ olcumler, bas, bit, sinir = [130, 85], ust2 = [140, 90], genislik = 328, yukseklik = 220, etiket = 'Tansiyon', sonEtiket = null }) {
+  const l = olcumler.filter((x) => x.t >= bas && x.t <= bit);
+  if (!l.length) return azVeri('Bu dönemde ölçüm yok. Sabah, kahvaltıdan önce ölç; noktalar burada belirecek.');
   const W = Math.max(220, Math.round(genislik)), H = yukseklik, etiketAlani = 34, ust = 10, alt = H - 24;
-  const gx1 = W - etiketAlani, x0 = 10, x1 = gx1 - 10;
-  const bas = gunler[0].t, bit = bitis || gunler.at(-1).t, top = Math.max(1, gunSayisi(bas, bit));
-  const x = (t) => (top <= 1 && gunler.length === 1 ? (x0 + x1) / 2 : x0 + (gunSayisi(bas, t) / top) * (x1 - x0));
-  const tum = gunler.flatMap((g) => [...g.buyuk, ...g.kucuk]).concat(sinir);
-  const g = guzelAralik(Math.min(...tum) - 6, Math.max(...tum) + 6, 4);
-  const y = (v) => alt - ((v - g.bas) / (g.son - g.bas || 1)) * (alt - ust);
-  const sinif = (v, s1, s2) => (v >= s2 ? 'saglik' : v >= s1 ? 'ust' : 'aralik');
-  let s = svgAc(W, H, etiket, 'g-kapsul');
-  for (const v of g.cizgiler.slice(0, 5)) s += `<line class="g-izgara" x1="0" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${gx1 + 8}" y="${f1(y(v) + 4)}">${v}</text>`;
+  const gx1 = W - etiketAlani;
+  const n = gunSayisi(bas, bit) + 1, slot = gx1 / n;
+  const gunX = (t) => slot * gunSayisi(bas, t) + slot / 2;
+  const deg = l.flatMap((x) => [x.buyuk, x.kucuk]).concat(sinir);
+  const ymn = Math.floor((Math.min(...deg) - 8) / 20) * 20, ymx = Math.ceil((Math.max(...deg) + 8) / 20) * 20;
+  const y = (v) => alt - ((v - ymn) / (ymx - ymn || 1)) * (alt - ust);
+  let s = svgAc(W, H, etiket, 'g-tansiyon');
+  // Izgara: yatay 20 mmHg, dikey gün sütunları (7 günde her gün, uzun dönemde haftalık)
+  for (let v = ymn; v <= ymx; v += 20) s += `<line class="g-izgara" x1="0" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${gx1 + 8}" y="${f1(y(v) + 4)}">${v}</text>`;
+  const dikeyAdim = n <= 10 ? 1 : 7;
+  for (let i = 0; i <= n; i += dikeyAdim) s += `<line class="g-izgara" x1="${f1(slot * i)}" x2="${f1(slot * i)}" y1="${ust}" y2="${alt}"/>`;
   for (const v of sinir) s += `<line class="g-sinir" x1="0" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>`;
-  const kw = Math.max(4, Math.min(10, ((x1 - x0) / Math.max(1, top)) * 0.6));
+  const r = n <= 10 ? 4.2 : n <= 35 ? 3.4 : 2.6;
   s += '<g class="g-veri">';
-  const liste = [];
-  for (const d of gunler) {
-    const cx = x(d.t);
-    for (const [ad, [a, b], s1, s2] of [['buyuk', d.buyuk, sinir[0], ust2[0]], ['kucuk', d.kucuk, sinir[1], ust2[1]]]) {
-      const ya = y(Math.max(a, b)), yb = y(Math.min(a, b)), h = Math.max(kw, yb - ya);
-      s += `<rect class="g-kapsul-${ad}" x="${f1(cx - kw / 2)}" y="${f1((ya + yb) / 2 - h / 2)}" width="${f1(kw)}" height="${f1(h)}" rx="${f1(kw / 2)}" style="fill:${RENK[sinif(Math.max(a, b), s1, s2)]}"/>`;
-    }
-    const bb = Math.max(...d.buyuk), kk = Math.max(...d.kucuk);
-    const durum = bb >= ust2[0] || kk >= ust2[1] ? 'Yüksek' : bb >= sinir[0] || kk >= sinir[1] ? 'Sınırda' : 'Aralıkta';
-    liste.push({ x: cx, y: y(bb), etiket: gunEtiketi(d.t), deger: d.buyuk[0] === d.buyuk[1] ? `${d.buyuk[0]}/${d.kucuk[0]} mmHg` : `${Math.min(...d.buyuk)}–${bb} / ${Math.min(...d.kucuk)}–${kk} mmHg`, durumAd: durum });
+  for (const x of l) {
+    const cx = gunX(x.t);
+    const kb = tekSinif(x.buyuk, sinir[0], ust2[0]), kk = tekSinif(x.kucuk, sinir[1], ust2[1]);
+    s += `<circle class="g-tn-buyuk" cx="${f1(cx)}" cy="${f1(y(x.buyuk))}" r="${r}" style="fill:${RENK[kb]}"/>`;
+    const d = r * 1.2, yk = y(x.kucuk);
+    s += `<path class="g-tn-kucuk" d="M${f1(cx)} ${f1(yk - d)}L${f1(cx + d)} ${f1(yk)}L${f1(cx)} ${f1(yk + d)}L${f1(cx - d)} ${f1(yk)}Z" style="fill:${RENK[kk]}"/>`;
   }
-  s += '</g>' + xEtiketleri([kisaTarih(bas), kisaTarih(gunler[Math.floor(gunler.length / 2)].t), sonEtiket || kisaTarih(bit)], 0, gx1, H - 6);
-  s += isabetler(liste, ust, alt, 0, gx1);
+  s += '</g>';
+  // X etiketleri: 7 günde gün kısaltmaları, uzun dönemde üç tarih
+  if (n <= 10) {
+    for (let i = 0; i < n; i++) {
+      const t = gunEkle_(bas, i), son = i === n - 1;
+      s += `<text class="${son && sonEtiket ? 'g-ekb' : 'g-ek'}" x="${f1(slot * i + slot / 2)}" y="${H - 6}" text-anchor="middle">${ESC(son && sonEtiket ? sonEtiket : gunKisa(t))}</text>`;
+    }
+  } else s += xEtiketleri([kisaTarih(bas), kisaTarih(gunEkle_(bas, Math.floor(n / 2))), sonEtiket || kisaTarih(bit)], 0, gx1, H - 6);
+  // İsabet: gün sütunu; değer o günün bütün ölçümleri
+  const gunler = [...new Set(l.map((x) => x.t))].sort();
+  s += isabetler(gunler.map((t) => {
+    const o = l.filter((x) => x.t === t), mx = o.reduce((a, b) => (b.buyuk > a.buyuk ? b : a));
+    return { x: gunX(t), y: y(mx.buyuk), etiket: gunEtiketi(t), deger: `${o.map((x) => `${x.buyuk}/${x.kucuk}`).join(', ')} mmHg`, durumAd: { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[o.map((x) => tansiyonSinifi(x.buyuk, x.kucuk, sinir, ust2)).sort((a, b) => ['aralik', 'ust', 'saglik'].indexOf(b) - ['aralik', 'ust', 'saglik'].indexOf(a))[0]] };
+  }), ust, alt, 0, gx1);
   return s + '</svg>';
 }
+const gunEkle_ = (a, n) => { const d = new Date(a + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 /** Mini çizgi + bant + son nokta (küçük durum kartları, Bugün kilo, satır içi) */
 export function miniBolge(degerler, { bant = null, koridor = null, renk = 'var(--g-aralik)', bantRenk = null, genislik = 128, yukseklik = 40, etiket = '' } = {}) {
