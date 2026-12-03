@@ -86,12 +86,12 @@ export function render(kok) {
   let tdeeIcerik;
   // Enerji 2.0: harcama ilk tartıdan itibaren Kalman filtresiyle öğrenilir; güven orta olunca hedefe yansır
   if (!u || u.tdee == null) {
-    tdeeIcerik = `<p>Denge, öğünlerini ve tartılarını izleyip <b>senin gerçek harcamanı</b> öğrenecek. İlk tartını gir; o zamana kadar formül: ${sayi(formul)} kcal.</p>`;
+    tdeeIcerik = `<p>Kiloa, öğünlerini ve tartılarını izleyip <b>senin gerçek harcamanı</b> öğrenecek. İlk tartını gir; o zamana kadar formül: ${sayi(formul)} kcal.</p>`;
   } else if (u.bekci) {
     tdeeIcerik = kocKarti({ seviye: 'bilgi', simge: 'hesap', ust: 'Harcama', baslik: 'Kayıtlarında bir şey eksik olabilir', kompakt: true, metin: `Hesaplanan harcama (~<b>${sayi(u.tdee)} kcal</b>) formülden çok uzak; hedefini değiştirmedik.`, eylemler: [{ ad: 'Birlikte bakalım', attr: 'data-hikaye="neden-bekci"' }] });
   } else if (u.guven === 'dusuk') {
     const ilerleme = Math.max(0, Math.min(1, (350 - (u.tdee_sd ?? 350)) / 130));
-    tdeeIcerik = `<p>Denge harcamanı tartından ve kayıtlarından <b>öğreniyor</b>. Şu anki tahmin ~${sayi(u.tdee)} kcal (± ${sayi(u.tdee_sd)}).</p>
+    tdeeIcerik = `<p>Kiloa harcamanı tartından ve kayıtlarından <b>öğreniyor</b>. Şu anki tahmin ~${sayi(u.tdee)} kcal (± ${sayi(u.tdee_sd)}).</p>
       <div style="margin-top:var(--b-3)">${mezura({ deger: ilerleme * 100, hedef: 100, adim: 10, etiket: 1000, bant: 14, konu: 'kilo', yazi: false, etiketAd: `Öğrenme %${sayi(ilerleme * 100)}` })}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Güven orta olunca hedefin buna göre ayarlanır${u.hazirTarih ? ` (tahminen ${tarihYaz(u.hazirTarih, true)})` : ''}. İlk 2 haftanın tartıları su yüzünden az ağırlık taşır. Her gün tartılmak ve günü tamamlamak öğrenmeyi hızlandırır. Şimdilik formül: ${sayi(formul)} kcal. <button class="hikaye-bag" data-hikaye="kurulum-hesap">Nasıl?</button></p>`;
   } else {
@@ -101,7 +101,7 @@ export function render(kok) {
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${u.guven === 'yuksek' ? 'yüksek' : 'orta'}</span></div>
       <p style="margin-top:var(--b-3)">Son 28 günün ${u.tamamGun} tamamlanmış gününde ortalama ${u.ortalama != null ? sayi(u.ortalama) : '—'} kcal yazdın${u.degisim != null ? `; su dalgası ayıklanmış kilon ${isaretli(u.degisim)} kg değişti` : ''}. Yazdığın kaloriye denk harcaman formülden ${isaretli(fark, sayi)} kcal ${fark >= 0 ? 'yüksek' : 'düşük'}.</p>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${p.uyarlanabilir ? kaynak : 'Uyarlanabilir hedef kapalı; ayarlardan açabilirsin.'} Eksik yazdığın kalemler varsa Denge bunu kendiliğinden telafi eder. <button class="hikaye-bag" data-hikaye="kurulum-hesap">Nasıl?</button></p>`;
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${p.uyarlanabilir ? kaynak : 'Uyarlanabilir hedef kapalı; ayarlardan açabilirsin.'} Eksik yazdığın kalemler varsa Kiloa bunu kendiliğinden telafi eder. <button class="hikaye-bag" data-hikaye="kurulum-hesap">Nasıl?</button></p>`;
   }
   // R7 Hareket: son 8 haftanın günlük ortalama adımı (kayıtlı günlerden); hedef çizgisi uyarlanan adım hedefi
   const haftalar = Array.from({ length: 8 }, (_, i) => {
@@ -222,7 +222,7 @@ export function render(kok) {
         const onceki = tartilar[tartilar.indexOf(x) + 1];
         const d = onceki ? x.kg - onceki.kg : 0;
         return `<button class="liste-ogesi" data-tarti-duz="${x.t}">
-          <span class="esnek"><b>${ondalikSabit(x.kg)} kg${x.kaynak === 'hc' ? ` <span class="rozet notr hc" title="Health Connect">${x.kaynakAd ? esc(x.kaynakAd) : 'HC'}</span>` : ''}${x.gecmis ? ' <span class="rozet notr gecmis" title="Denge kurulumundan önce">geçmiş</span>' : ''}</b><span>${gunAdi(x.t)}, ${tarihYaz(x.t)}, trend ${ondalikSabit(trMap.get(x.t))}</span></span>
+          <span class="esnek"><b>${ondalikSabit(x.kg)} kg${x.kaynak === 'hc' ? ` <span class="rozet notr hc" title="Health Connect">${x.kaynakAd ? esc(x.kaynakAd) : 'HC'}</span>` : ''}${x.gecmis ? ' <span class="rozet notr gecmis" title="Kiloa kurulumundan önce">geçmiş</span>' : ''}</b><span>${gunAdi(x.t)}, ${tarihYaz(x.t)}, trend ${ondalikSabit(trMap.get(x.t))}</span></span>
           ${onceki ? `<span class="rozet ${d <= 0 ? '' : 'notr'}">${isaretli(d)}</span>` : ''}</button>`;
       }).join('') : '<div class="bos-durum">Henüz tartı yok.</div>'}</div>
       ${tartilar.length > 10 ? `<button class="dugme hayalet tam" style="margin-top:var(--b-3)" data-tum>${tumListe ? 'Daha az göster' : `Tümünü göster (${tartilar.length})`}</button>` : ''}

@@ -1,11 +1,11 @@
-# Telefon testi — Denge v1.1.1
+# Telefon testi — Kiloa v1.1.1
 
 APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **Sorun: …** yaz (ne oldu, hangi ekranda). Bitince bu dosyayı Code'a ver (Prompt 16).
 
 ## Kurulum ve güncelleme
 - [ ] APK kuruldu, simge ana ekranda düzgün (kesik/bulanık değil); varsayılan F6 (mercan dalgalı şerit, siyah zemin)
-- [ ] Daha > Görünüm > Uygulama simgesi: Mevcut'u seç → birkaç saniye içinde ana ekran simgesi değişti (kısayol kaybolduysa uygulama çekmecesinde tek "Denge" var mı?)
-- [ ] T6'yı seç, sonra yeniden F6'ya dön → uygulama çekmecesinde hep tek "Denge" görünüyor, açınca veriler duruyor
+- [ ] Daha > Görünüm > Uygulama simgesi: Mevcut'u seç → birkaç saniye içinde ana ekran simgesi değişti (kısayol kaybolduysa uygulama çekmecesinde tek "Kiloa" var mı?)
+- [ ] T6'yı seç, sonra yeniden F6'ya dön → uygulama çekmecesinde hep tek "Kiloa" görünüyor, açınca veriler duruyor
 - [ ] İlk açılışta kurulum sihirbazı açıldı, yazılar okunaklı
 - [ ] Bir öğün ve tartı gir → uygulamayı kapat → aç: veriler duruyor
 - [ ] Yeni sürüm (v1.1.2) gelince eskisinin **üstüne** kuruluyor ve veriler kayboluyor mu? (kaybolmamalı)
@@ -23,7 +23,7 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 ## Health Connect
 - [ ] "Health Connect'e bağlan" → izin ekranı açıldı
 - [ ] Samsung Health / telefonun adımları Bugün'de görünüyor
-- [ ] Akıllı tartın varsa: tartı Denge'de "HC" rozetiyle görünüyor
+- [ ] Akıllı tartın varsa: tartı Kiloa'da "HC" rozetiyle görünüyor
 
 ## Adım (R3)
 - [ ] Health Connect bağlıyken Bugün'deki adım kutusunda saatin/telefonun adımı ve "Saatinden, SS:DD" görünüyor
@@ -49,11 +49,11 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 ## Anlatım pencereleri ve rehberler (1.8.1)
 - [ ] (?) ve "Neden?" küçük kart pencerede açılıyor, arka ekran bulanık; pencere dışına dokununca kapanıyor
 - [ ] Rehber "Saat verilerini bağla": "Play Store'da aç" Health Sync'i (yüklüyse uygulamayı) açıyor, dönünce pencere yerinde
-- [ ] Son kart "Health Connect izinlerini aç" doğrudan Denge'nin izin sayfasını açıyor; izin verip dönünce "Bağlandı ✓"
+- [ ] Son kart "Health Connect izinlerini aç" doğrudan Kiloa'nın izin sayfasını açıyor; izin verip dönünce "Bağlandı ✓"
 - [ ] Bildirim, kamera ve pil rehberlerinin düğmeleri doğru Android ayar sayfasını açıyor
 
 ## Hikâye kartları (1.8.0)
-- [ ] İlk açılışta "Denge'ye hoş geldin" 5 kart; kapanınca Bugün'deki iki balon geliyor
+- [ ] İlk açılışta "Kiloa'ya hoş geldin" 5 kart; kapanınca Bugün'deki iki balon geliyor
 - [ ] (?) rozetine dokununca tam ekran kartlar: sağa dokun/kaydır ileri, sola geri, basılı tutunca duruyor, son kartta kalıyor
 - [ ] Android geri tuşu hikâyeyi kapatıyor (uygulamadan çıkmıyor)
 - [ ] Görev "Nasıl?" adım adım kartlar; son karttaki düğme görevi başlatıyor
@@ -75,7 +75,7 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Kalp hızı değişkenliği ve gece oksijen doygunluğu yalnızca gösterge olarak Nabız sayfasında
 - [ ] Huawei tartın varsa vücut yağı Sağlık'ta ayrı satırda (mezura yüzdesiyle karışmıyor)
 - [ ] Geçmiş izni verdiysen kurulumdan önceki tartılar İlerleme'de "geçmiş" etiketiyle, uyarlanabilir harcama ilk günden dolu
-- [ ] Ertesi gün Google Health'te bir önceki günün kalorisi ve proteini Denge kaynaklı görünüyor
+- [ ] Ertesi gün Google Health'te bir önceki günün kalorisi ve proteini Kiloa kaynaklı görünüyor
 - [ ] Uygulamayı öne getirince eşitleniyor; Daha > Health Connect'te "Son eşitleme" güncel, "Şimdi eşitle" çalışıyor
 
 ## Günlük kullanım (ilk 3 gün)
@@ -113,9 +113,9 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 
 ## Veri koruma (Y1)
 - [ ] Daha → Yedek ve veri: "Kalıcı depolama: açık" görünüyor
-- [ ] Kurulumdan sonraki ilk Pazartesi (ya da 7 gün sonra) Dosyalar uygulamasında Belgeler/Denge klasöründe denge-yedek-TARİH.json var; Daha'da "Son otomatik yedek" tarihi yazıyor
-- [ ] Daha → Otomatik yedek'e dokununca "Yedek Belgeler/Denge klasörüne yazıldı" bildirimi çıkıyor; klasörde en fazla 4 dosya kalıyor
-- [ ] (İsteğe bağlı, yedek aldıktan sonra) Ayarlar → Uygulamalar → Denge → Depolama → Önbelleği temizle: veriler kaybolmuyor
+- [ ] Kurulumdan sonraki ilk Pazartesi (ya da 7 gün sonra) Dosyalar uygulamasında Belgeler/Kiloa klasöründe denge-yedek-TARİH.json var; Daha'da "Son otomatik yedek" tarihi yazıyor
+- [ ] Daha → Otomatik yedek'e dokununca "Yedek Belgeler/Kiloa klasörüne yazıldı" bildirimi çıkıyor; klasörde en fazla 4 dosya kalıyor
+- [ ] (İsteğe bağlı, yedek aldıktan sonra) Ayarlar → Uygulamalar → Kiloa → Depolama → Önbelleği temizle: veriler kaybolmuyor
 
 ## Sağlık güvenliği (Y2)
 - [ ] Daha → Profil → Sağlık durumu'nda "İnsülin ya da şeker düşürücü ilaç kullanıyorum" seçilince "Hızlı" hız soluklaşıyor ve seçilemiyor; plan özetinde ve "Nasıl hesapladık?"ta şeker ilacı uyarısı var

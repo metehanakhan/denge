@@ -79,7 +79,7 @@ export function raporHtml(r) {
   const k = r.kilo;
   const satir = (ad, deger, not = '') => `<tr><th>${ad}</th><td>${deger}</td><td class="r-not">${not}</td></tr>`;
   return `<article class="rapor">
-    <header class="r-bas"><div><h1>Denge, sağlık özeti</h1><p>${tarihTR(r.bas)} – ${tarihTR(r.bit)} (${r.ay === 1 ? 'son 1 ay' : 'son 3 ay'})</p></div>
+    <header class="r-bas"><div><h1>Kiloa, sağlık özeti</h1><p>${tarihTR(r.bas)} – ${tarihTR(r.bit)} (${r.ay === 1 ? 'son 1 ay' : 'son 3 ay'})</p></div>
       <p class="r-kisi">${r.kisi.ad ? `<b>${esc(r.kisi.ad)}</b>, ` : ''}${r.kisi.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${r.kisi.yas} yaş, ${r.kisi.boy} cm<br>Hedef ${virgul(r.kisi.hedefKilo)} kg, ${{ kayip: 'kilo verme', bakim: 'bakım', mola: 'diyet molası' }[r.kisi.mod]}</p></header>
     <section><h2>Kilo</h2>
       <div class="r-iki"><table>${satir('Trend (dönem başı – sonu)', k.bas != null ? `${virgul(k.bas)} – ${virgul(k.son)} kg` : '—', k.degisim != null ? `${k.degisim <= 0 ? '' : '+'}${virgul(k.degisim)} kg` : '')}
@@ -98,7 +98,7 @@ export function raporHtml(r) {
         ${satir('Dinlenme nabzı', r.nabiz ? `${Math.round(r.nabiz)} atım/dk` : '—', '')}${satir('Uyku', r.uyku ? `${virgul(r.uyku)} saat` : '—', 'ortalama')}</table></div></section>
     <section><h2>Kan değerleri${r.tahlil ? ` <small>(${tarihTR(r.tahlil.t)})</small>` : ''}</h2>
       ${r.tahlil?.degerler.length ? `<table class="r-tahlil"><tr><th>Test</th><th>Sonuç</th><th>Referans</th><th>Durum</th></tr>${r.tahlil.degerler.map((d) => `<tr><td>${d.ad}</td><td>${virgul(d.deger, 1)} ${d.birim}</td><td>${d.aralik}</td><td>${d.durum || ''}</td></tr>`).join('')}</table>` : '<p class="r-bos">Kayıtlı tahlil yok.</p>'}</section>
-    <footer class="r-alt">Bu özet kullanıcının kendi girdiği verilerden Denge uygulamasıyla oluşturuldu; tanı amaçlı değildir. Kilo trendi üstel hareketli ortalamadır (günlük dalgalanmayı süzer).</footer>
+    <footer class="r-alt">Bu özet kullanıcının kendi girdiği verilerden Kiloa uygulamasıyla oluşturuldu; tanı amaçlı değildir. Kilo trendi üstel hareketli ortalamadır (günlük dalgalanmayı süzer).</footer>
   </article>`;
 }
 
@@ -116,7 +116,7 @@ export const RAPOR_CSS = `
 `;
 
 export function raporBelgesi(r) {
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Denge sağlık özeti ${tarihTR(r.bit)}</title>
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kiloa sağlık özeti ${tarihTR(r.bit)}</title>
 <style>${RAPOR_CSS} body { margin: 12mm; background: #fff; } @page { size: A4; margin: 10mm; } @media print { body { margin: 0; } }</style></head><body>${raporHtml(r)}</body></html>`;
 }
 
@@ -148,5 +148,5 @@ export function csvDosyalari(s = store.get()) {
   for (const x of v.uyku || []) saglik.push([x.t, 'Uyku', x.saat, 'saat', x.kalite ? `kalite ${x.kalite}/5` : '']);
   for (const x of v.tahlil || []) for (const k of Object.keys(TAHLIL)) if (x[k] != null && x[k] !== '') saglik.push([x.t, TAHLIL[k].ad, +x[k], TAHLIL[k].birim, tahlilDegerlendir(k, x[k], s.profil.cinsiyet)?.ad || '']);
   saglik.splice(1, saglik.length - 1, ...saglik.slice(1).sort((a, b) => a[0].localeCompare(b[0])));
-  return { 'denge-tarti.csv': csvYap(tarti), 'denge-olculer.csv': csvYap(olcu), 'denge-gunluk.csv': csvYap(gunluk), 'denge-saglik.csv': csvYap(saglik) };
+  return { 'kiloa-tarti.csv': csvYap(tarti), 'kiloa-olculer.csv': csvYap(olcu), 'kiloa-gunluk.csv': csvYap(gunluk), 'kiloa-saglik.csv': csvYap(saglik) };
 }

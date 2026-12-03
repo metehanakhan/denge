@@ -1,6 +1,6 @@
 # 14 günlük telefon testi (Faz 0)
 
-Denge 1.13.3'ü telefonunda her gün normal şekilde kullan. Bu iki hafta yeni özellik eklenmez; yalnızca bulduğun hatalar düzeltilir. Akşam yatmadan 1 dakika ayır, o günün satırını doldur. Ayrıntılı kontrol listesi: `docs/TELEFON_TESTI.md`.
+Kiloa 1.13.3'ü telefonunda her gün normal şekilde kullan. Bu iki hafta yeni özellik eklenmez; yalnızca bulduğun hatalar düzeltilir. Akşam yatmadan 1 dakika ayır, o günün satırını doldur. Ayrıntılı kontrol listesi: `docs/TELEFON_TESTI.md`.
 
 ## Her gün ölçülecekler
 
@@ -30,6 +30,6 @@ Her gün için kopyala ve doldur:
 - [ ] Health Connect zinciri kaç kez koptu?
 - [ ] En çok can sıkan 3 şey neydi?
 - [ ] Haftalık kontrol günlerinde hedef mantıklı değişti mi? Kayıt az olan haftada "hedefini değiştirmedik" yazdı mı?
-- [ ] Belgeler/Denge klasöründe otomatik yedek dosyaları var mı?
+- [ ] Belgeler/Kiloa klasöründe otomatik yedek dosyaları var mı?
 
 Sonuçları koordinatöre ilet. Y4–Y8 (kurulumu kısaltma, kayıt hızı, misafirlik, bakım uyarısı, esnek hafta sonu) bu notlara göre ve senin onayınla yapılacak.

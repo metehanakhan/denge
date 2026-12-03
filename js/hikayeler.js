@@ -44,7 +44,7 @@ function bilgi(b) {
       v(C.yakit(), 'Kalori, vücudunun yakıtı', 'Yediğin her şey enerji verir. Bu enerjinin birimi kalori (kcal).'),
       v(C.girenHarcanan(), 'Giren < harcanan = kilo verirsin', 'Harcadığından biraz azını yediğinde vücut eksiği yağ deposundan tamamlar.'),
       v(C.halka(b.hedef / b.tdee, 'v', `${sayi(b.hedef)} kcal`, 'günlük hedefin'), `Senin günlük bütçen: ${sayi(b.hedef)} kcal`, `Harcaman yaklaşık ${sayi(b.tdee)} kcal. Aradaki ~${sayi(b.acik)} kcal, haftada ~${kg(b.haftalikKg)} kg yağ demek.`, { kucuk: 'Hedef, tartı trendine göre kendini ayarlar.' }),
-      v(C.liste([['Menemen', '263'], ['1 simit', '330']], true), 'Sen yaz, hesabı Denge yapar', 'Yediğini yazman yeter: kaloriyi, proteini ve kalan bütçeni anında görürsün.', { eylem: E.yemek() }),
+      v(C.liste([['Menemen', '263'], ['1 simit', '330']], true), 'Sen yaz, hesabı Kiloa yapar', 'Yediğini yazman yeter: kaloriyi, proteini ve kalan bütçeni anında görürsün.', { eylem: E.yemek() }),
     ],
     porsiyon: [
       v(C.el('avuc-ici'), 'Avuç içi: et, tavuk, balık', 'Parmaklar hariç avuç için ≈ 100–120 g protein. Tartı gerekmez.'),
@@ -117,7 +117,7 @@ function bilgi(b) {
     ],
     plato: [
       v(C.grafik('plato'), 'Plato normaldir', 'Kilo verdikçe harcaman da düşer. 2–3 haftalık duraklama sorun değil.'),
-      v(C.halka(0.8, 'i', '4 hafta', 'gerçek verin'), 'Denge hedefini kendisi ayarlar', 'Son 4 haftadaki tartı ve kayıtlarınla harcamanı yeniden hesaplar.'),
+      v(C.halka(0.8, 'i', '4 hafta', 'gerçek verin'), 'Kiloa hedefini kendisi ayarlar', 'Son 4 haftadaki tartı ve kayıtlarınla harcamanı yeniden hesaplar.'),
     ],
     tuz: [
       v(C.tuzluk(), 'Günde en fazla 1 çay kaşığı', `Sodyum hedefin ${sayi(b.sodyum)} mg: yaklaşık 5 g tuz. Fazlası tansiyonu zorlar.`),
@@ -148,7 +148,7 @@ function sozluk(b) {
   return {
     kcal: [
       v(C.yakit(), 'Kalori: yiyeceğin enerjisi', 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü kcal.'),
-      v(C.liste([['1 dilim ekmek', '~70'], ['1 yumurta', '~75'], ['1 kutu kola', '~140']]), 'Gündelik örnekler', 'Sayıları ezberlemen gerekmez; Denge her kayıtta hesaplar.'),
+      v(C.liste([['1 dilim ekmek', '~70'], ['1 yumurta', '~75'], ['1 kutu kola', '~140']]), 'Gündelik örnekler', 'Sayıları ezberlemen gerekmez; Kiloa her kayıtta hesaplar.'),
       v(C.halka(b.hedef ? (b.hedef - b.kalanK) / b.hedef : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı'), `Bugün ${sayi(b.kalanK)} kcal kaldı`, `Günlük bütçen ${sayi(b.hedef)} kcal. Bundan azını yersen eksik yağdan karşılanır.`),
     ],
     protein: [
@@ -191,7 +191,7 @@ function gorev(b) {
   const adimlar = (liste, son) => liste.map(([baslik, metin, gorsel], n) => ({ gorsel: gorsel || C.numara(n + 1, liste.length), baslik, metin, ...(n === liste.length - 1 && son ? { eylem: son } : {}) }));
   return {
     tarti: adimlar([['Önce tuvalet', 'Sabah kalkınca önce tuvalete git.', C.saat(7, 0, 'sabah')], ['Aç karnına, aynı kıyafetle', 'Kahvaltıdan önce, hep aynı kıyafetle tartıl.'],
-      ['Aynı tartı, sert zemin', 'Tartıyı halıya değil düz, sert zemine koy.', C.tarti('düz zemin')], ['Sayıyı yaz', 'Düne göre artması normal; Denge günlük sayıya değil trende bakar.', C.trend()]], E.tarti()),
+      ['Aynı tartı, sert zemin', 'Tartıyı halıya değil düz, sert zemine koy.', C.tarti('düz zemin')], ['Sayıyı yaz', 'Düne göre artması normal; Kiloa günlük sayıya değil trende bakar.', C.trend()]], E.tarti()),
     yaz: adimlar([['Her öğünü yaz', 'Kahvaltı, öğle ve akşamı en az birer kalemle yaz.', C.telefon()], ['Yemekten hemen sonra', 'Hemen yazmak unutmayı önler.'],
       ['Bulamazsan en yakını seç', 'Yaklaşık doğru, hiç yazmamaktan iyidir.', C.tik()]], E.yemek()),
     tamam: adimlar([['Öğünler ekranına git', 'İlk kartta “Günü tamamla” düğmesi var.', C.telefon()], ['Dokun ve günü kapat', 'Bu, o günün eksiksiz yazıldığını söyler.', C.tik()],
@@ -213,7 +213,7 @@ function gorev(b) {
     adim: adimlar([['Telefonundaki adımına bak', 'Akşam sağlık uygulamandaki adımı buraya yaz.', C.adim()], ['Health Connect bağlıysa otomatik', 'Saat ya da telefon adımı kendiliğinden gelir.'],
       ['Hava uygun değilse evde', 'Koridorda tempolu yürü, yerinde yürü, merdiven in-çık.', C.merdiven()]], E.adim()),
     yuruyus: adimlar([['Konuşabileceğin hızda', 'Konuşabilir ama şarkı söyleyemezsin: doğru tempo bu.', C.adim()], ['Bölebilirsin', 'Üç kez 10 dakika da sayılır.', C.saat(0, 10, '3 × 10 dk')],
-      ['Hareket ekle’den yaz', 'Denge kaç kalori yaktığını hesaplar.']], E.hareket()),
+      ['Hareket ekle’den yaz', 'Kiloa kaç kalori yaktığını hesaplar.']], E.hareket()),
     gizli: adimlar([['Salata yağını yaz', 'Bir yemek kaşığı yağ ~90 kcal.', C.kasik(1, '~90 kcal')], ['Çaydaki şekeri yaz', 'Bir küp şeker ~20 kcal; çay sayacına işaretle.', C.cay(2)],
       ['Ekmeği yaz', 'Bir dilim ekmek ~70 kcal. Pişirme yağı ev yemeklerine zaten dahil.', C.ekmek(2)]], E.yemek()),
     sivi: adimlar([['Şekerli içecek yok', 'Kola, meyve suyu, şekerli çay bugün yok.', C.cubuklar([['Kola', 140, 'v'], ['Meyve suyu', 100, 'y'], ['Su', 0, 's']], ' kcal')],
@@ -270,9 +270,9 @@ function kurulumHesap(b) {
 // ---------- Hoş geldin (ilk açılış)
 function hosgeldin(b) {
   return [
-    { gorsel: C.kalkan('Denge'), baslik: 'Denge’ye hoş geldin', metin: 'Burada diyet listesi yok. Her gün küçük bir görev ve yanında bir koç var.' },
+    { gorsel: C.kalkan('Kiloa'), baslik: 'Kiloa’ya hoş geldin', metin: 'Burada diyet listesi yok. Her gün küçük bir görev ve yanında bir koç var.' },
     { gorsel: C.halka(0.35, 'v', `${sayi(b.hedef)} kcal`, 'günlük bütçen'), baslik: 'Halka: günlük yakıt bütçen', metin: 'Bugün ekranındaki halka ne kadar yediğini ve ne kadar kaldığını gösterir.' },
-    { gorsel: C.telefon(), baslik: 'Yaz, gerisini Denge hesaplar', metin: 'Yediğini yazman yeter. Kalori, protein ve kalan bütçe kendiliğinden çıkar.' },
+    { gorsel: C.telefon(), baslik: 'Yaz, gerisini Kiloa hesaplar', metin: 'Yediğini yazman yeter. Kalori, protein ve kalan bütçe kendiliğinden çıkar.' },
     { gorsel: C.trend(), baslik: 'Tartı ve mezura birlikte', metin: 'Haftada birkaç kez tartıl, iki haftada bir ölç. Kararı trend çizgisi verir.' },
     { gorsel: C.kalkan(), baslik: 'Verilerin yalnızca telefonunda', metin: 'Hesap yok, bulut yok. Yedeği istediğin zaman kendin alırsın.', eylem: { ad: 'Başlayalım', calistir: () => {} } },
   ];
@@ -289,7 +289,7 @@ function neden(b) {
     'erken-dusuk': [
       { gorsel: C.grafik('plato'), baslik: 'İlk ay beklenenden yavaş', metin: 'Bu çok sık olur ve senin suçun değil. Çoğu zaman fark kayıtta saklıdır.' },
       { gorsel: C.kasik(1, 'yağ'), baslik: 'Bu hafta: kayıt doğruluğu haftası', metin: 'Bir hafta porsiyonları tart, yağı kaşıkla say, içecekleri de yaz.' },
-      { gorsel: C.liste([['İçecekler', 'yazıldı mı?'], ['Yağ kaşığı', 'sayıldı mı?'], ['Porsiyon', 'tartıldı mı?']]), baslik: 'Sonra hesap kendini düzeltir', metin: 'Kayıtlar netleşince Denge harcamanı daha doğru ölçer ve hedefini ona göre ayarlar.' },
+      { gorsel: C.liste([['İçecekler', 'yazıldı mı?'], ['Yağ kaşığı', 'sayıldı mı?'], ['Porsiyon', 'tartıldı mı?']]), baslik: 'Sonra hesap kendini düzeltir', metin: 'Kayıtlar netleşince Kiloa harcamanı daha doğru ölçer ve hedefini ona göre ayarlar.' },
     ],
     'uyku-kalori': [
       { gorsel: C.uyku(), baslik: 'Az uyku iştahı artırır', metin: 'Son iki haftada gecede ortalama 6,5 saatten az uyudun. Kısa uyku açlık hissini artırır.' },
@@ -304,12 +304,12 @@ function neden(b) {
     'zaman-kisitli': [
       { gorsel: C.saat(16, 0, 'oruç'), baslik: 'Aralıklı oruç zayıflatır mı?', metin: 'Büyük bir çalışmada aynı kaloriyi yiyenlerde oruç, ek kilo kaybı sağlamadı.' },
       { gorsel: C.halka(0.8, 'v', 'kalori', 'önce gelir'), baslik: 'Belirleyici olan toplam kalori', metin: 'Oruç öğün atlamanı kolaylaştırıyorsa kullan. Seni zorluyorsa bırakmakta sakınca yok.' },
-      { gorsel: C.tik(), baslik: 'Bir tercih, kural değil', metin: 'Denge oruç saatini yalnızca takip eder. Hedefini ve hesabını değiştirmez.' },
+      { gorsel: C.tik(), baslik: 'Bir tercih, kural değil', metin: 'Kiloa oruç saatini yalnızca takip eder. Hedefini ve hesabını değiştirmez.' },
     ],
     'neden-plato': [
       { gorsel: C.grafik('plato'), baslik: 'Kilo verdikçe harcaman düşer', metin: 'Daha hafif bir beden daha az yakar. Aynı yemek zamanla daha az açık bırakır.' },
       { gorsel: C.liste([['Porsiyon', 'büyüdü mü?'], ['Hafta sonu', 'yazıldı mı?']]), baslik: 'Küçük kaymalar birikir', metin: 'Porsiyon, yağ, hafta sonu: listedeki maddeleri tek tek kontrol et.' },
-      { gorsel: C.halka(0.8, 'i', `${sayi(b.tdee)} kcal`, 'yeni tahmin'), baslik: 'Denge harcamanı yeniden hesaplar', metin: 'Son haftalarının tartı ve kayıtlarıyla hedefini kendisi ayarlar.', kucuk: 'Kalori tabanı ve %30 açık sınırı hep korunur.' },
+      { gorsel: C.halka(0.8, 'i', `${sayi(b.tdee)} kcal`, 'yeni tahmin'), baslik: 'Kiloa harcamanı yeniden hesaplar', metin: 'Son haftalarının tartı ve kayıtlarıyla hedefini kendisi ayarlar.', kucuk: 'Kalori tabanı ve %30 açık sınırı hep korunur.' },
     ],
     'neden-yagsiz': [
       { gorsel: C.kas(), baslik: 'Kas da gidebilir', metin: 'Hızlı kilo verirken vücut kastan da yakabilir. Bu harcamanı düşürür.' },
@@ -319,7 +319,7 @@ function neden(b) {
     'neden-bekci': [
       { gorsel: C.cubuklar([['Formül', 3000, 'p'], ['Hesaplanan', 1700, 'v']], ' kcal'), baslik: 'Hesap formülden çok uzak çıktı', metin: 'Tartı ve kayıtların, harcamanın formülün 0,6–1,5 katı dışında olduğunu söylüyor. Bu çoğu zaman kayıtla ilgili.' },
       { gorsel: C.liste([['İçecekler', 'yazıldı mı?'], ['Yağ, ekmek', 'yazıldı mı?']]), baslik: 'En sık kaçanlar', metin: 'İçecekler, tencereye giren yağ, ekmek, atıştırmalık ve hafta sonları. Bir hafta dikkatle yaz.' },
-      { gorsel: C.kalkan(), baslik: 'Hedefin değişmedi', metin: 'Emin olana kadar formülle devam ediyoruz. Kayıtlar düzelince Denge kendiliğinden öğrenir.' },
+      { gorsel: C.kalkan(), baslik: 'Hedefin değişmedi', metin: 'Emin olana kadar formülle devam ediyoruz. Kayıtlar düzelince Kiloa kendiliğinden öğrenir.' },
     ],
     'yag-orani': [
       { gorsel: C.mezura('bel ÷ boy'), baslik: 'Yağ oranı iki yöntemle', metin: 'Navy boyun ve bel, RFM boy ve bel ölçüsünü kullanır. İkisinin ortalamasını alıyoruz.' },
@@ -343,11 +343,11 @@ function rehberler() {
       { gorsel: C.zincir(), baslik: 'Saatin verisi 3 adımda gelir', metin: 'Huawei Health doğrudan bağlanmıyor. Araya küçük bir köprü uygulaması giriyor.' },
       { gorsel: C.telefon('Health Sync'), baslik: 'Health Sync’i yükle', metin: 'Play Store’dan kur, Huawei hesabınla giriş yap.', kucuk: 'Deneme süresi var; sonra tek seferlik küçük bir ücret.', eylem: y('Play Store’da aç', 'healthSync') },
       { gorsel: C.ayarlar(['Kaynak: Huawei', 'Hedef: HC']), baslik: 'Kaynak Huawei, hedef Health Connect', metin: 'Health Sync’te kaynağa Huawei Health, hedefe Health Connect’i seç.', eylem: y('Health Sync’i aç', 'healthSync') },
-      { gorsel: C.ayarlar(['Adım', 'Uyku', 'Nabız', 'Kilo']), baslik: 'Denge’ye izin ver', metin: 'Adım, uyku, nabız, kilo: hepsini aç. Denge sadece okur, kimseyle paylaşmaz.', eylem: y('Health Connect izinlerini aç', 'hcIzin') },
+      { gorsel: C.ayarlar(['Adım', 'Uyku', 'Nabız', 'Kilo']), baslik: 'Kiloa’ya izin ver', metin: 'Adım, uyku, nabız, kilo: hepsini aç. Kiloa sadece okur, kimseyle paylaşmaz.', eylem: y('Health Connect izinlerini aç', 'hcIzin') },
     ] },
     'rehber-bildirim': { ad: 'Hatırlatıcılar', kartlar: [
-      { gorsel: C.telefon('günde en fazla 3'), baslik: 'Unutma, Denge hatırlatır', metin: 'Sabah tartı, öğün kaydı ve su için günde en fazla 3 kısa hatırlatma.' },
-      { gorsel: C.ayarlar(['Bildirimler']), baslik: 'Bildirim iznini aç', metin: 'Ayarlarda Denge için bildirimleri açman yeterli.', eylem: y('Bildirim ayarlarını aç', 'bildirim') },
+      { gorsel: C.telefon('günde en fazla 3'), baslik: 'Unutma, Kiloa hatırlatır', metin: 'Sabah tartı, öğün kaydı ve su için günde en fazla 3 kısa hatırlatma.' },
+      { gorsel: C.ayarlar(['Bildirimler']), baslik: 'Bildirim iznini aç', metin: 'Ayarlarda Kiloa için bildirimleri açman yeterli.', eylem: y('Bildirim ayarlarını aç', 'bildirim') },
     ] },
     'rehber-kamera': { ad: 'Barkod okuyucu', kartlar: [
       { gorsel: C.telefon('barkodu okut'), baslik: 'Barkod için kamera gerekir', metin: 'Paketli ürünün barkodunu okutunca kalorisi kendiliğinden gelir.' },
@@ -355,7 +355,7 @@ function rehberler() {
     ] },
     'rehber-pil': { ad: 'Bildirimler gecikiyorsa', kartlar: [
       { gorsel: C.saat(8, 40, 'gecikmeli bildirim'), baslik: 'Pil tasarrufu bildirimi bekletir', metin: 'Bazı telefonlar pil için uygulamaları uyutur; hatırlatma geç gelir.' },
-      { gorsel: C.ayarlar(['Kısıtlama yok']), baslik: 'Denge için kısıtlamayı kaldır', metin: 'Pil optimizasyonu listesinde Denge’yi “Kısıtlama yok” yap.', eylem: y('Pil ayarlarını aç', 'pil') },
+      { gorsel: C.ayarlar(['Kısıtlama yok']), baslik: 'Kiloa için kısıtlamayı kaldır', metin: 'Pil optimizasyonu listesinde Kiloa’yı “Kısıtlama yok” yap.', eylem: y('Pil ayarlarını aç', 'pil') },
     ] },
   };
 }
@@ -417,9 +417,9 @@ function planOzeti(b) {
   return [
     { gorsel: C.sayiKart(`${sayi(b.hedef)} kcal`, 'her gün'), baslik: `Senin sayıların: ${sayi(b.hedef)} kcal`, metin: `Harcaman ~${sayi(b.tdee)} kcal. Aradaki fark haftada ~${kg(b.haftalikKg)} kg yağ demek.`, kucuk: `Protein ${sayi(b.protein)} g, su ${kg(b.su / 1000)} litre.` },
     deneyimli
-      ? { gorsel: C.hafta(['v', '', '', '', '', '', ''], '1. hafta'), baslik: 'İlk haftan: yaz ve tartıl', metin: 'Hedefin bugün başlıyor. Her öğünü yaz, her sabah tartıl; gerisini Denge hesaplar.' }
+      ? { gorsel: C.hafta(['v', '', '', '', '', '', ''], '1. hafta'), baslik: 'İlk haftan: yaz ve tartıl', metin: 'Hedefin bugün başlıyor. Her öğünü yaz, her sabah tartıl; gerisini Kiloa hesaplar.' }
       : { gorsel: C.hafta(['v', '', '', '', '', '', ''], '1. hafta'), baslik: 'İlk hafta sadece yaz', metin: 'Hedefe uymaya çalışma; ne yediğini yaz ve her sabah tartıl. Hedef ikinci hafta başlıyor.' },
-    { gorsel: C.projeksiyon(yol?.yol || null, p.hedefKilo || p.kilo, 'tahmini yol'), baslik: varis ? `Seni ne bekliyor: ${varis}` : 'Seni ne bekliyor', metin: varis ? `Bu tempoyla ${kg(p.hedefKilo)} kg'a yaklaşık ${varis} civarında varırsın. Kilo verdikçe hız yavaşlar.` : 'Kilo verdikçe hız doğal olarak yavaşlar; Denge hedefini her hafta senin verinle günceller.' },
+    { gorsel: C.projeksiyon(yol?.yol || null, p.hedefKilo || p.kilo, 'tahmini yol'), baslik: varis ? `Seni ne bekliyor: ${varis}` : 'Seni ne bekliyor', metin: varis ? `Bu tempoyla ${kg(p.hedefKilo)} kg'a yaklaşık ${varis} civarında varırsın. Kilo verdikçe hız yavaşlar.` : 'Kilo verdikçe hız doğal olarak yavaşlar; Kiloa hedefini her hafta senin verinle günceller.' },
   ];
 }
 
@@ -440,7 +440,7 @@ export function konular(ozel = {}) {
   for (const [id, k] of Object.entries(rehberler())) l[id] = { ...k, tur: 'rehber' };
   const kh = kontrolHikayesi(b);
   if (kh) l.kontrol = { ad: 'Haftanın özeti', kartlar: kh, tur: 'koc' };
-  l.hosgeldin = { ad: 'Denge', kartlar: hosgeldin(b), tur: 'tur' };
+  l.hosgeldin = { ad: 'Kiloa', kartlar: hosgeldin(b), tur: 'tur' };
   for (const [id, kartlar] of Object.entries(neden(b))) l[id] = { ad: 'Neden?', kartlar, tur: 'koc' };
   l['zaman-kisitli'].ad = 'Aralıklı oruç';
   return l;

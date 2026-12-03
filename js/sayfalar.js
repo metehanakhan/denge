@@ -16,7 +16,7 @@ export function tartiAc(tarih = anahtar(), mevcut = null) {
         <button class="ikon-dugme" data-d="0.1" aria-label="0,1 artır">${ikon('arti')}</button>
       </div>
       <div class="alan"><label>Tarih</label>${tarihAlani({ deger: tarih, max: anahtar() })}</div>
-      <p class="ikincil kucuk">İpucu: Her gün ya da haftada en az 3 kez, sabah tuvaletten sonra aç karnına tartıl. Günlük oynamalar normaldir; Denge trende bakar.</p>
+      <p class="ikincil kucuk">İpucu: Her gün ya da haftada en az 3 kez, sabah tuvaletten sonra aç karnına tartıl. Günlük oynamalar normaldir; Kiloa trende bakar.</p>
       <div class="satir" style="gap:var(--b-3)">
         ${mevcut != null ? `<button class="dugme tehlike" data-sil aria-label="Bu tartıyı sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet>Kaydet</button>
@@ -199,12 +199,12 @@ async function yedekPaylas(fotolarla) {
     obj.fotolar = await (await import('./foto.js')).yedekIcin();
     metin = JSON.stringify(obj);
   }
-  const ad = `denge-yedek-${anahtar()}.json`;
+  const ad = `kiloa-yedek-${anahtar()}.json`;
   const dosya = new File([metin], ad, { type: 'application/json' });
   const tamam = () => store.guncelle((s) => { s.sonYedek = anahtar(); s.sonYedekZaman = Date.now(); });
   if (navigator.canShare?.({ files: [dosya] })) {
     try {
-      await navigator.share({ files: [dosya], title: 'Denge yedeği', text: 'Denge verilerimin yedeği' });
+      await navigator.share({ files: [dosya], title: 'Kiloa yedeği', text: 'Kiloa verilerimin yedeği' });
       tamam();
       bildir('Yedek paylaşıldı');
       return;

@@ -18,7 +18,7 @@ const gunKaydi = (s, t) => (s.gunler[t] ??= { ogun: { kahvalti: [], ogle: [], ak
 const KAYNAK_AD = [
   [/huawei\.health|com\.huawei/i, 'Huawei Health'], [/healthsync|health\.sync|appyhapps/i, 'Health Sync'], [/samsung/i, 'Samsung Health'],
   [/xiaomi|mi\.health|mifit|zepp/i, 'Mi Fitness / Zepp'], [/google\.android\.apps\.fitness|fit\b/i, 'Google Fit'], [/fitbit/i, 'Fitbit'],
-  [/garmin/i, 'Garmin Connect'], [/withings/i, 'Withings'], [/renpho/i, 'Renpho'], [/strava/i, 'Strava'], [/denge|io\.github\.denge/i, 'Denge'],
+  [/garmin/i, 'Garmin Connect'], [/withings/i, 'Withings'], [/renpho/i, 'Renpho'], [/strava/i, 'Strava'], [/kiloa|denge|io\.github\.denge/i, 'Kiloa'],
 ];
 export function kaynakAdi(ham) {
   if (!ham) return 'Health Connect';

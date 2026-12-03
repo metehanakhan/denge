@@ -25,7 +25,7 @@ export const HC_OKU = [
   { id: 'tansiyon', tur: 'bloodPressure', surum: 8, ad: 'Tansiyon', neden: 'Saat ya da cihaz ölçüyorsa Sağlık > Tansiyon\'a eklensin.' },
 ];
 export const HC_YAZ = [
-  { id: 'kilo', tur: 'weight', surum: 7, ad: 'Kilo', neden: 'Denge\'de girdiğin tartı diğer uygulamalarda da görünsün.' },
+  { id: 'kilo', tur: 'weight', surum: 7, ad: 'Kilo', neden: 'Kiloa\'da girdiğin tartı diğer uygulamalarda da görünsün.' },
   { id: 'su', tur: 'dietaryWater', surum: 7, ad: 'Su', neden: 'İçtiğin su Google Health\'te de görünsün.' },
   { id: 'beslenme', tur: ['dietaryEnergyConsumed', 'dietaryProtein'], surum: 8, ad: 'Beslenme (gün toplamı)', neden: 'Bir önceki günün kalori ve proteini Google Health\'e yazılsın.' },
 ];

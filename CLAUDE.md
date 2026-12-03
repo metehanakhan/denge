@@ -1,4 +1,4 @@
-# Denge — proje kuralları
+# Kiloa (eski adı Denge) — proje kuralları
 
 Kişisel sağlık/kalori/ölçü takip uygulaması. Vanilla JS (ES modülleri), bağımlılık yok, PWA, GitHub Pages'te yayınlanır, Android Chrome'a kurulur. Veriler yalnızca cihazda.
 

@@ -165,7 +165,7 @@ export function gunOnerileri(tarih = anahtar()) {
       const { son, ilk } = sonOlcumler();
       const belAzaldi = son.bel && ilk.bel && son.bel < ilk.bel - 1;
       const neden = p.neden ? ` Unutma: “${p.neden}”` : '';
-      ekle({ konu: 'trend', tur: 'bilgi', ikon: 'ilerleme', baslik: 'Trend yatay seyrediyor', metin: (belAzaldi ? `Tartı durdu ama belin ${ondalik(ilk.bel - son.bel)} cm inceldi; bu genelde kas ve su değişimidir, devam et.` : 'Son 3 haftada trend değişmedi. Kayıtları eksiksiz tut; Denge gerçek harcamanı hesaplayıp hedefini güncelleyecek. Porsiyonları tartmak çoğu zaman farkı ortaya çıkarır.') + neden, puan: 35 });
+      ekle({ konu: 'trend', tur: 'bilgi', ikon: 'ilerleme', baslik: 'Trend yatay seyrediyor', metin: (belAzaldi ? `Tartı durdu ama belin ${ondalik(ilk.bel - son.bel)} cm inceldi; bu genelde kas ve su değişimidir, devam et.` : 'Son 3 haftada trend değişmedi. Kayıtları eksiksiz tut; Kiloa gerçek harcamanı hesaplayıp hedefini güncelleyecek. Porsiyonları tartmak çoğu zaman farkı ortaya çıkarır.') + neden, puan: 35 });
     } else if (hiz < beklenen * 1.6 && hiz < -1.2) {
       ekle({ tur: 'uyari', ikon: 'ilerleme', baslik: 'Çok hızlı gidiyorsun', metin: `Haftada ${ondalik(-hiz)} kg kayıp planlanandan hızlı. Kas kaybını önlemek için biraz daha ye ve proteini aksatma.`, puan: 50 });
     } else if (hiz < -0.1) {

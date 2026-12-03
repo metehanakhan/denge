@@ -218,11 +218,11 @@ export const ev = () => S(`<g class="hk-yuz"><path class="hk-p" d="M70 112 L150 
 export const resim = (src, alt = '') => `<img class="hk-resim" src="${src}" alt="${alt}" decoding="async">`;
 
 // Rehber çizimleri (A2): uygulama zinciri ve telefon ayar ekranı
-export function zincir(adlar = ['Huawei', 'Health Sync', 'Health C.', 'Denge'], renkler = ['v', 's', 'i', 'k']) {
+export function zincir(adlar = ['Huawei', 'Health Sync', 'Health C.', 'Kiloa'], renkler = ['v', 's', 'i', 'k']) {
   const x = (n) => 14 + n * 72;
   const kutu = adlar.map((ad, n) => `<g ${B(n * 0.25)}><rect class="${RENK[renkler[n]] || 'hk-p'}" x="${x(n)}" y="80" width="58" height="58" rx="16"/>${yazi(x(n) + 29, 113, ad, { sinif: 'hk-koyu', boy: ad.length > 7 ? 9 : 11 })}</g>`).join('');
   const ok = adlar.slice(1).map((_, n) => `<path class="hk-dol hk-cs" style="--uz:20;--son:0" d="M${x(n) + 60} 109 h10" fill="none" stroke-width="3" stroke-linecap="round"/>`).join('');
-  return S(kutu + ok, { alt: 'saat, köprü uygulaması, Health Connect ve Denge' });
+  return S(kutu + ok, { alt: 'saat, köprü uygulaması, Health Connect ve Kiloa' });
 }
 export function ayarlar(satirlar = ['Adım', 'Uyku', 'Nabız', 'Kilo']) {
   const s = satirlar.slice(0, 4).map((ad, n) => `<g ${B(n * 0.2)}><rect class="hk-p" x="110" y="${44 + n * 38}" width="80" height="28" rx="8"/>${yazi(118, 62 + n * 38, ad, { sinif: 'hk-yazi', boy: 11, agirlik: 600, hiza: 'start' })}

@@ -204,7 +204,7 @@ export async function karsilastirAc() {
     if (e.target.closest('[data-bulanik]')) { bulanik = !bulanik; ciz(); return; }
     if (e.target.closest('[data-kolaj-kaydet]')) {
       Promise.all(aylar().map(async (x) => ({ src: await url(x.acilar[aci].id, 'buyuk'), ad: ayAd(x.t) })))
-        .then((h) => import('./paylas.js').then(async (m) => m.gorselPaylas(await m.kolajGorseli(h, { bulanik }), 'denge-ay-kolaji.png', 'Ay kolajı')));
+        .then((h) => import('./paylas.js').then(async (m) => m.gorselPaylas(await m.kolajGorseli(h, { bulanik }), 'kiloa-ay-kolaji.png', 'Ay kolajı')));
       return;
     }
     if (e.target.closest('[data-yonet]')) yonetAc();

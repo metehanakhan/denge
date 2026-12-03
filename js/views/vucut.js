@@ -96,7 +96,7 @@ function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
       <p class="ikincil kucuk">${esc(r.adimlar[1] || r.adimlar[0])}</p>
       ${r.cift ? '<p class="ikincil kucuk">Sağ ve sol farklı olabilir; her seferinde aynı tarafı (tercihen sağ) ölç.</p>' : ''}
       <div class="kart duz olcu-giris">
-        <p class="kucuk"><b>İki kez ölç</b>, ortalamayı Denge alır.</p>
+        <p class="kucuk"><b>İki kez ölç</b>, ortalamayı Kiloa alır.</p>
         <div class="iki-olcum">${alan(0)}${alan(1)}${alan(2, true)}</div>
         <p class="kucuk ortalama" data-ortalama aria-live="polite"></p>
         <div class="alan"><label>Tarih</label>${tarihAlani({ deger: bugun, max: bugun })}</div>

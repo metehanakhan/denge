@@ -1,4 +1,4 @@
-# Denge
+# Kiloa
 
 Kalori, öğün, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, **reklamsız, hesapsız ve ücretsiz** sağlık uygulaması. Android telefonda ve tablette uygulama gibi çalışır, internet olmadan da açılır. Tüm veriler yalnızca cihazında kalır.
 
@@ -22,7 +22,7 @@ Neden böyle tasarlandığını, hangi uygulamaların hangi iyi yanını aldığ
 | **Rozetler** | İlk tam gün, 7 gün kesintisiz, ilk kilo, %5, %10, bel −5 cm, 30 gün; kazanınca kutlama |
 | **Hatırlatmalar (APK)** | Sabah tartısı, öğle ve akşam kaydı, günü tamamla, pazartesi değerlendirmesi, ölçü günü, isteğe bağlı su. O gün zaten yapıldıysa susar; bildirime dokununca ilgili ekran açılır |
 | **Health Connect (APK)** | Akıllı saat (ör. Huawei Watch → Health Sync), Samsung Health, Google Fit ve akıllı tartı verisi otomatik gelir: adım, kilo, egzersiz oturumları, uyku (derin/REM), dinlenme nabzı, HRV ve gece oksijeni (gösterge), tartının vücut yağı (ayrı seri), tansiyon; geçmiş izniyle son 12 ay. Kaynak rozetiyle görünür; elle girilen her zaman önceliklidir, saatin kalorisi hedefe doğrudan eklenmez. Kilo, su ve günün öğün toplamı Health Connect'e yazılır. Daha > Health Connect'te tür başına aç/kapat ve "Hangi veri geliyor?" |
-| **10 saniyede kayıt** | Tek satırla yaz ya da söyle: “2 yumurta 1 simit 2 çay 1 şekerli”, “yarım porsiyon kuru fasulye pilav”; Denge besin, porsiyon ve adede çevirir, düzeltip tek dokunuşla eklersin (ağ gerekmez). Öğün şablonları (“Her zamanki kahvaltım”), boş öğünde “Dünkü gibi” önerisi, unutulan gün için şablon ya da tahmini giriş |
+| **10 saniyede kayıt** | Tek satırla yaz ya da söyle: “2 yumurta 1 simit 2 çay 1 şekerli”, “yarım porsiyon kuru fasulye pilav”; Kiloa besin, porsiyon ve adede çevirir, düzeltip tek dokunuşla eklersin (ağ gerekmez). Öğün şablonları (“Her zamanki kahvaltım”), boş öğünde “Dünkü gibi” önerisi, unutulan gün için şablon ya da tahmini giriş |
 | **Çay, ekmek, sebze-meyve** | Bugün'de tek dokunuşla çay bardağı ve küp şeker, ekmek dilimi (tür hatırlanır), 5 kutuluk sebze-meyve (kayıtlardan kendiliğinden dolar). Hepsi kalori toplamına girer; İlerleme'de son 7 günün çay şekeri ve ekmek grafiği. Sodyum hedefi 2.000 mg (TÜBER), tuzlu ürünlerde rozet |
 | **Tarif hesaplayıcı** | Malzemeleri yaz ya da ara (çiğ/pişmiş seçimiyle), sihirbaz “Kaç yemek kaşığı yağ koydun?” ve salça/tereyağını ayrıca sorar; porsiyon sayısı ve pişmiş ağırlıkla porsiyon ve 100 g değeri çıkar, porsiyon başına protein büyük yazılır. Kendi yemeğin olarak kaydedilir, tek dokunuşla öğüne eklenir; malzeme değeri değişirse kendiliğinden yeniden hesaplanır |
 | **Ev kuvvet ve yürüyüş programı** | 8 haftalık, ekipmansız, eklem dostu program (duvar/tezgâh şınavı, otur-kalk, kalça köprüsü, çanta ile çekiş, duvar plank, basamak, süperman): haftada 2–3 gün ~20 dk, her hafta zorlaşır. Her harekette çizim, 3 maddelik teknik ve diz/bel ağrısı alternatifi; büyük düğmeli oturum, geri sayım, dinlenme sayacı, ekran açık kalır. Yürüyüş hedefi ilk haftanın ortalamasından başlar, her hafta +1.000 (en fazla 10.000). Rehberli programın 3. haftasında başlar; kalori hedefini değiştirmez, görev ve rozete bağlanır |
@@ -57,7 +57,7 @@ Hatırlatma bildirimleri, Health Connect (saat, tartı, adım), barkod okuyucu v
 
 1. **Bir kez:** imza anahtarını üret ve GitHub'a ekle (aşağıda “APK imzası”).
 2. GitHub'da **Actions → Android APK → Run workflow**.
-3. Bitince çalışmanın **Artifacts** bölümünden `denge-<sürüm>-apk` dosyasını indir, telefonda aç, “bilinmeyen kaynaklara izin ver” de ve kur.
+3. Bitince çalışmanın **Artifacts** bölümünden `kiloa-<sürüm>-apk` dosyasını indir, telefonda aç, “bilinmeyen kaynaklara izin ver” de ve kur.
 
 `v1.2.1` gibi bir etiket gönderirsen APK **Releases** sayfasına da eklenir. Uygulamadaki **Daha → Güncellemeleri denetle** buradan yeni sürümü bulur. Her APK aynı anahtarla imzalandığı için yenisi eskisinin üstüne kurulur ve verilerin korunur.
 
@@ -67,7 +67,7 @@ Hatırlatma bildirimleri, Health Connect (saat, tartı, adım), barkod okuyucu v
 2. Depoda **Settings → Pages → Source: GitHub Actions** seç. Her gönderimde site otomatik yayınlanır: `https://metehanakhan.github.io/denge/`
 3. Telefonda bu adresi **Chrome** ile aç → sağ üst **⋮** → **Uygulamayı yükle**.
 
-Denge ana ekranına simgesiyle gelir, tam ekran açılır, internetsiz çalışır. Güncelleme yaptığında bir sonraki açılışta “Yeni sürüm hazır” der.
+Kiloa ana ekranına simgesiyle gelir, tam ekran açılır, internetsiz çalışır. Güncelleme yaptığında bir sonraki açılışta “Yeni sürüm hazır” der.
 
 > **İkisini birden kurma.** Web sürümü ile APK aynı telefonda ayrı veri tutar; kayıtların ikiye bölünür. Birinden diğerine geçerken eski sürümde **Daha → Yedek al**, yenisinde **Daha → Yedekten geri yükle**. Hangisini kullandığını **Daha → Hakkında**'da görebilirsin.
 
@@ -102,7 +102,7 @@ Secret'lar eksikse iş akışı ne yapman gerektiğini söyleyen bir hatayla dur
 ```powershell
 git init -b main
 git add .
-git commit -m "Denge 1.0.0"
+git commit -m "Kiloa 1.0.0"
 git remote add origin https://github.com/metehanakhan/denge.git
 git push -u origin main
 ```
@@ -176,4 +176,4 @@ Chrome ve Pillow gerekir. APK derlemesinde `tools/android_hazirla.py` mipmap'ler
 
 Mifflin-St Jeor (1990) · ABD Donanması vücut yağı formülü (Hodgdon & Beckett, 1984) · Bel/boy oranı (Ashwell, 2012) · DSÖ bel/kalça (2008) · Ainsworth Compendium (2011) · Protein 1,6 g/kg (Morton ve ark., 2018) · Besin değerleri: TürKomp, USDA FoodData Central · Paketli ürünler: Open Food Facts (ODbL).
 
-> Denge tıbbi bir cihaz değildir ve tanı koymaz. Kronik hastalığın, hamileliğin ya da düzenli kullandığın ilaç varsa beslenme değişikliğini doktorunla planla.
+> Kiloa tıbbi bir cihaz değildir ve tanı koymaz. Kronik hastalığın, hamileliğin ya da düzenli kullandığın ilaç varsa beslenme değişikliğini doktorunla planla.

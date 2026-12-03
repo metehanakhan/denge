@@ -517,7 +517,7 @@ export function ozelYemekAc({ baslangic = {}, onKaydet, duzenle = null }) {
   const { sayfa, kapat } = sayfaAc({
     baslik: duzenle ? 'Yemeği düzenle' : 'Kendi yemeğini ekle',
     icerik: `
-      <p class="ikincil">Ambalajdaki ya da tarifindeki değerleri <b>bir porsiyon</b> için gir. Denge 100 g'a çevirip saklar.</p>
+      <p class="ikincil">Ambalajdaki ya da tarifindeki değerleri <b>bir porsiyon</b> için gir. Kiloa 100 g'a çevirip saklar.</p>
       <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(b.ad || '')}" placeholder="Ör. annemin mercimek köftesi" maxlength="60"></div>
       <div class="form-izgara">
         <div class="alan"><label>Porsiyon adı</label><input class="girdi" data-porad value="${esc(porAd)}"></div>

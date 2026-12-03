@@ -48,7 +48,7 @@ export async function hcAc() {
     const izin = { oku: new Set(s.hc?.izin || []), yaz: new Set(s.hc?.izinYaz || []) };
     const izinli = (x, yon) => (bagli && s.hc?.[yon === 'oku' ? 'izin' : 'izinYaz'] ? [].concat(x.tur).every((t) => izin[yon].has(t)) : null);
     kok.innerHTML = `
-      <p>Akıllı saatin, akıllı tartın ya da Samsung Health / Google Fit'in Health Connect'e yazdığı veriler Denge'ye kendiliğinden gelir. Veriler yalnızca telefonunda kalır. <button type="button" class="soru" data-hikaye="rehber-saat" aria-label="Saat verilerini nasıl bağlarım?">?</button></p>
+      <p>Akıllı saatin, akıllı tartın ya da Samsung Health / Google Fit'in Health Connect'e yazdığı veriler Kiloa'ya kendiliğinden gelir. Veriler yalnızca telefonunda kalır. <button type="button" class="soru" data-hikaye="rehber-saat" aria-label="Saat verilerini nasıl bağlarım?">?</button></p>
       <p class="ikincil kucuk">Aynı gün için elle girdiğin değer her zaman önceliklidir. Gelen kayıtlar kaynağıyla işaretlenir (<span class="rozet notr hc">HC</span>, ör. Huawei Health). Saatin kalorisi hedefine doğrudan eklenmez: harcaman tartı trendinden ölçülüyorsa hiç, formülle hesaplanıyorsa yarısı eklenir.</p>
       ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>APK sürümünde</b><p>Health Connect'e tarayıcıdan erişilemez. Android uygulamasını (APK) kurduğunda buradan tek dokunuşla bağlanırsın.</p></div></div>`
         : bagli ? `<div class="kart duz"><div class="satir arasi"><span class="ikincil">Durum</span><b class="iyi">Bağlı</b></div>

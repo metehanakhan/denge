@@ -2124,3 +2124,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .saglik-ici { margin-bottom: var(--b-3); }
 .kk-protein .kk-protein-secim { padding-top: 4px; }
 .koc-kart.ic-kart { margin-top: var(--b-3); }
+/* Ad: Kiloa, alt başlık Kişisel Kilo Koçu (docs/tasarim/onay/ISIM.md) */
+.yan-menu .logo-ad { display: flex; flex-direction: column; line-height: 1.15; }
+.yan-menu .logo-ad small { font-size: 12px; font-weight: 500; color: var(--soluk); }
+.marka-alt { font-size: 14px; color: var(--soluk); margin: 2px 0 0; }

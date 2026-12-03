@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Denge duman testi: gerçek tarayıcıda uçtan uca akış.
+// Kiloa (eski adı Denge) duman testi: gerçek tarayıcıda uçtan uca akış.
 //   kurulum → yemek ekle → tartı → ölçü → haftalık menü → yedek al → sıfırla → yedeği yükle → 1.0 yedeğiyle her ekran → açılış süresi
 //
 // Bağımlılık yok: Node 22+ (yerleşik WebSocket ve fetch) ve bilgisayardaki Chrome/Edge, DevTools protokolüyle sürülür.
@@ -34,7 +34,7 @@ const yaz = (secici, deger) => js(`const e = document.querySelector(${JSON.strin
 const veri = () => js(`return JSON.parse(JSON.stringify((await import('/js/store.js')).store.get()))`);
 const turlariKapat = () => js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; }); document.querySelector('.tur-kok')?.remove(); document.querySelector('.hk-kapat')?.click();`);
 
-console.log(`Denge duman testi · ${ADRES} · ${chrome.split(/[\\/]/).pop()}`);
+console.log(`Kiloa duman testi · ${ADRES} · ${chrome.split(/[\\/]/).pop()}`);
 await git('/');
 
 await adim('Kurulum (R2): 16 ekran, her ekranda tek soru, cetvel klavyesiz değer girer, taslak saklanır', async () => {
@@ -131,7 +131,7 @@ await adim('Haftalık menü: otomatik doldur → 7 gün → alışveriş listesi
 await adim('Yedek al (dosya iner)', async () => {
   await git('/#/daha');
   await js(`(await import('/js/sayfalar.js')).yedekAl();`);
-  for (let i = 0; i < 30 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^denge-yedek-.*\.json$/.test(f)) || null; }
+  for (let i = 0; i < 30 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
   dogrula(yedekDosyasi, 'yedek dosyası inmedi');
   const y = JSON.parse(await readFile(join(indirme, yedekDosyasi), 'utf8'));
   dogrula(y.uygulama === 'denge' && y.veri.v === 2 && y.veri.olcum.length, 'yedek içeriği eksik');
@@ -486,6 +486,16 @@ await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz say�
   await git('/?kimlik=m#/bugun'); await bekle(900);
   dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 2`), 'Bugün: halka var ya da mezura yok');
   dogrula(await js(`return /\\d+ \\/ [\\d.]+ kcal/.test(document.querySelector('[data-tur="kalori"] .mezura').getAttribute('aria-label'))`), 'mezura aria-label');
+});
+
+await adim('Ad Kiloa: belge başlığı, yan menü ve Hakkında', async () => {
+  await git('/#/daha'); await bekle(700);
+  dogrula(await js(`return document.title`) === 'Kiloa', 'belge başlığı');
+  dogrula(await js(`return /Kiloa\s*Kişisel Kilo Koçu/.test(document.querySelector('.yan-menu .logo')?.textContent || '')`), 'yan menü');
+  await js(`document.querySelector('[data-e="hakkinda"]').click()`); await bekle(600);
+  dogrula(await js(`return /Kiloa/.test(document.querySelector('.marka')?.textContent || '') && /Kişisel Kilo Koçu/.test(document.querySelector('.marka')?.textContent || '')`), 'Hakkında');
+  dogrula(await js(`return !/Denge/.test(document.body.innerText)`), 'ekranda "Denge" yazısı kaldı');
+  await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(300);
 });
 
 await adim('Açılış süresi (CPU 4× yavaş, orta seviye Android benzeri) < 1,5 sn', async () => {

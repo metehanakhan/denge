@@ -23,10 +23,10 @@ export const SAGLIK_SORULARI = [
 export function doktorNotlari(p) {
   const s = p.saglik || {};
   const n = [];
-  if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Denge şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
+  if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Kiloa şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
   if (s.diyabet && !s.insulin) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
   if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Kilo verdikçe tansiyon düşebilir; ilacının dozunu doktorun ayarlamalı.');
-  if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Denge’nin önerdiği protein ve su miktarını doktorunla kontrol et.');
+  if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Kiloa’nın önerdiği protein ve su miktarını doktorunla kontrol et.');
   if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
   if (s.ilac) n.push('Bazı ilaçlar iştahı, kiloyu ya da tansiyonu etkiler. Beslenme değişikliğini doktoruna söyle.');
   if (bki(p.kilo, p.boy) >= 35) n.push('BKİ 35 ve üzerinde kilo vermenin sağlık yararı çok büyük; bu süreci bir hekim ya da diyetisyenle birlikte yürütmek başarıyı belirgin artırır.');
@@ -98,7 +98,7 @@ function govde(t) {
       <ul class="k-maddeler">
         <li>${SEKIL.tik}<span>Ne yediğini yaz</span></li>
         <li>${SEKIL.tik}<span>Sabah tartıl</span></li>
-        <li>${SEKIL.tik}<span>Gerisini Denge hesaplar</span></li>
+        <li>${SEKIL.tik}<span>Gerisini Kiloa hesaplar</span></li>
       </ul>
     </div>
     <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri>Başlayalım</button>

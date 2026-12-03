@@ -56,7 +56,7 @@ function menuCiz(rota) {
   const arti = '<button class="menu-arti" data-hizli-ekle aria-label="Hızlı ekle: öğün, su, tartı, ölçü">' + ikon('arti') + '</button>';
   // R4: alt gezinme Bugün, Öğünler, (+), İlerleme, Ölçüm; Daha sağ üstteki profil yuvarlağından
   altMenu.innerHTML = oge('bugun') + oge('ogunler') + arti + oge('ilerleme') + oge('vucut');
-  yanMenu.innerHTML = `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt="">Denge</div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
+  yanMenu.innerHTML = `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt=""><span class="logo-ad">Kiloa<small>Kişisel Kilo Koçu</small></span></div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
     <button class="dugme tam yan-arti" data-hizli-ekle>${ikon('arti', 'k')} Hızlı ekle</button>
     <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`;
 }

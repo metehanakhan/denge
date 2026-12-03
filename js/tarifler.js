@@ -440,5 +440,5 @@ export function alisverisListesi(gunler, tarihler) {
 }
 
 export function alisverisMetni(liste, isaretli = {}) {
-  return ['Denge, alışveriş listesi', ...liste.flatMap((r) => [`\n${r.ad}`, ...r.kalemler.filter((k) => !isaretli[k.fid]).map((k) => `• ${k.ad}: ${k.metin}`)])].join('\n');
+  return ['Kiloa, alışveriş listesi', ...liste.flatMap((r) => [`\n${r.ad}`, ...r.kalemler.filter((k) => !isaretli[k.fid]).map((k) => `• ${k.ad}: ${k.metin}`)])].join('\n');
 }

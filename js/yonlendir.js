@@ -16,7 +16,7 @@ const A = 'android.settings.';
 // Hedef › { ad (web bildirimi), yap(AyarAc, bilgi) }
 const HEDEF = {
   // Health Connect'te Denge'nin izin sayfası: Android 14+ yerleşik, 13 ve altı Health Connect uygulaması
-  hcIzin: { ad: 'Health Connect › Uygulama izinleri › Denge', async yap(ac, b) {
+  hcIzin: { ad: 'Health Connect › Uygulama izinleri › Kiloa', async yap(ac, b) {
     if (!store.get().hc?.bagli) { const { hcBaglan } = await import('./saglikbag.js'); const r = await hcBaglan(); if (r.ok || r.neden !== 'yok') return; }
     if (b.sdk >= 34) return ac.ac({ eylem: 'android.health.connect.action.MANAGE_HEALTH_PERMISSIONS', ek: { 'android.intent.extra.PACKAGE_NAME': PAKET.denge } });
     if (!(await ac.yuklu({ paket: PAKET.healthConnect })).yuklu) return magaza(ac, PAKET.healthConnect);
@@ -27,9 +27,9 @@ const HEDEF = {
   hcYukle: { ad: 'Play Store: Health Connect', yap: (ac) => magaza(ac, PAKET.healthConnect) },
   healthSync: { ad: 'Health Sync (yüklüyse açılır, değilse Play Store)', yap: (ac) => acYaDaMagaza(ac, PAKET.healthSync) },
   huaweiHealth: { ad: 'Huawei Health', yap: (ac) => acYaDaMagaza(ac, PAKET.huaweiHealth) },
-  bildirim: { ad: 'Android ayarları › Denge › Bildirimler', yap: (ac) => ac.ac({ eylem: A + 'APP_NOTIFICATION_SETTINGS', ek: { 'android.provider.extra.APP_PACKAGE': PAKET.denge } }) },
+  bildirim: { ad: 'Android ayarları › Kiloa › Bildirimler', yap: (ac) => ac.ac({ eylem: A + 'APP_NOTIFICATION_SETTINGS', ek: { 'android.provider.extra.APP_PACKAGE': PAKET.denge } }) },
   alarm: { ad: 'Android ayarları › Alarmlar ve hatırlatıcılar', yap: (ac) => ac.ac({ eylem: A + 'REQUEST_SCHEDULE_EXACT_ALARM', veri: 'package:' + PAKET.denge }) },
-  kamera: { ad: 'Android ayarları › Denge › İzinler › Kamera', yap: (ac) => ac.ac({ eylem: A + 'APPLICATION_DETAILS_SETTINGS', veri: 'package:' + PAKET.denge }) },
+  kamera: { ad: 'Android ayarları › Kiloa › İzinler › Kamera', yap: (ac) => ac.ac({ eylem: A + 'APPLICATION_DETAILS_SETTINGS', veri: 'package:' + PAKET.denge }) },
   pil: { ad: 'Android ayarları › Pil optimizasyonu', yap: (ac) => ac.ac({ eylem: A + 'IGNORE_BATTERY_OPTIMIZATION_SETTINGS' }) },
 };
 async function magaza(ac, paket) {

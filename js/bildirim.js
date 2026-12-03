@@ -70,7 +70,7 @@ export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()
     (s.egerPlanlari || []).filter((p) => p.saat && !p.neden && (!p.gunler.length || p.gunler.includes(tarihten(a).getDay()))).slice(0, 10)
       .forEach((p, j) => ekle(7, i, j, a, p.saat, 'Planını hatırla', `Eğer ${p.eger}, o zaman ${p.o}`, 'bugun'));
     if (ay.su.acik && rz) {
-      if (!(i === 0 && (g?.su || 0) >= suHedefi(s.profil, g))) rz.su.forEach((h, slot) => ekle(6, i, slot, a, h, 'Bir bardak su', 'İftardan sahura suyu bardak bardak yay; Denge’ye eklemeyi unutma.', 'bugun'));
+      if (!(i === 0 && (g?.su || 0) >= suHedefi(s.profil, g))) rz.su.forEach((h, slot) => ekle(6, i, slot, a, h, 'Bir bardak su', 'İftardan sahura suyu bardak bardak yay; Kiloa’ya eklemeyi unutma.', 'bugun'));
     } else if (ay.su.acik) {
       const hedefTamam = i === 0 && (g?.su || 0) >= suHedefi(s.profil, g);
       if (!hedefTamam) {
@@ -78,7 +78,7 @@ export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()
         const [eh] = ay.su.bit.split(':').map(Number);
         let slot = 0;
         for (let h = bh; h <= eh && slot < 9; h += Math.max(1, ay.su.aralik)) {
-          ekle(6, i, slot++, a, `${String(h).padStart(2, '0')}:00`, 'Bir bardak su', 'Şimdi bir bardak iç; Denge’ye eklemeyi unutma.', 'bugun');
+          ekle(6, i, slot++, a, `${String(h).padStart(2, '0')}:00`, 'Bir bardak su', 'Şimdi bir bardak iç; Kiloa’ya eklemeyi unutma.', 'bugun');
         }
       }
     }

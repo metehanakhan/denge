@@ -21,7 +21,7 @@ export { SURUM };
 
 let yuklemeIstegi = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); yuklemeIstegi = e; });
-window.addEventListener('appinstalled', () => { yuklemeIstegi = null; bildir('Denge ana ekrana eklendi'); });
+window.addEventListener('appinstalled', () => { yuklemeIstegi = null; bildir('Kiloa ana ekrana eklendi'); });
 
 let orucZaman = null;
 
@@ -92,7 +92,7 @@ export function render(kok) {
           const yd = yedekDurumu(s);
           const apk = !!window.Capacitor?.isNativePlatform?.();
           const alt = yd.yok ? (s.otoYedekHata && apk ? 'Otomatik yedek yapılamadı; dokun, yeniden dene' : 'Henüz yedek yok; Drive, WhatsApp ya da dosyaya')
-            : yd.tur === 'oto' ? `Otomatik yedek: ${yd.ne}, Belgeler/Denge` : `Son yedek: ${yd.ne}; Drive, WhatsApp ya da dosyaya`;
+            : yd.tur === 'oto' ? `Otomatik yedek: ${yd.ne}, Belgeler/Kiloa` : `Son yedek: ${yd.ne}; Drive, WhatsApp ya da dosyaya`;
           const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
           return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 42)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;
         })()}
@@ -106,7 +106,7 @@ export function render(kok) {
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}`)}
       <section class="kart duz ds-uyari">
-        <p class="ikincil kucuk">Denge tıbbi bir cihaz değildir ve tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir. Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.</p>
+        <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir ve tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir. Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.</p>
         <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
       </section>
     </div>
@@ -135,7 +135,7 @@ export function render(kok) {
       else if (x === 'tarifler') import('../tarifEkran.js').then((m) => m.tariflerimAc());
       else if (x === 'yedek') {
         // Eski yedekte APK tek dokunuşla Belgeler/Denge'ye yazar; tazeyse (ya da web'de) paylaşım penceresi
-        if (el.dataset.yedekEski === 'true' && window.Capacitor?.isNativePlatform?.()) import('../otoYedek.js').then(async (m) => { const r = await m.otoYedek({ zorla: true }); if (r === 'tamam') bildir('Yedek Belgeler/Denge klasörüne yazıldı'); else yedekAl(); });
+        if (el.dataset.yedekEski === 'true' && window.Capacitor?.isNativePlatform?.()) import('../otoYedek.js').then(async (m) => { const r = await m.otoYedek({ zorla: true }); if (r === 'tamam') bildir('Yedek Belgeler/Kiloa klasörüne yazıldı'); else yedekAl(); });
         else yedekAl();
       }
       else if (x === 'geri') kok.querySelector('[data-dosya]').click();
@@ -281,7 +281,7 @@ function profilAc() {
     const g = proteinSecim === 'doktor' ? (proteinDeger || dg) : dg;
     proteinAlan.innerHTML = `<div class="grup kk-protein">
       <div class="liste-ogesi">${simgeKutusu('et', 40)}<span class="esnek"><b>Protein hedefi</b><span>${proteinSecim === 'doktor' ? 'Doktorunun önerdiği miktar' : 'Böbrek için 0,8 g/kg, hedef kiloya göre'}</span></span><span class="kk-deger" data-protein-g>${sayi(g)}<small> g</small></span></div>
-      <div class="liste-ogesi kk-protein-secim"><div class="kk-secim" role="group" aria-label="Protein hedefinin kaynağı"><button type="button" data-protein-secim="denge" aria-pressed="${proteinSecim === 'denge'}">Denge önerisi</button><button type="button" data-protein-secim="doktor" aria-pressed="${proteinSecim === 'doktor'}">Doktorumun önerisi</button></div></div>
+      <div class="liste-ogesi kk-protein-secim"><div class="kk-secim" role="group" aria-label="Protein hedefinin kaynağı"><button type="button" data-protein-secim="denge" aria-pressed="${proteinSecim === 'denge'}">Kiloa önerisi</button><button type="button" data-protein-secim="doktor" aria-pressed="${proteinSecim === 'doktor'}">Doktorumun önerisi</button></div></div>
       ${proteinSecim === 'doktor' ? '<div class="liste-ogesi kk-protein-cetvel" data-protein-cetvel></div>' : ''}
     </div>`;
     if (proteinSecim === 'doktor') {
@@ -430,7 +430,7 @@ async function yukle() {
     icerik: `<div class="yigin">
       <div class="rehber-adim"><span class="no">1</span><p>Chrome'da sağ üstteki <b>⋮</b> menüsüne dokun.</p></div>
       <div class="rehber-adim"><span class="no">2</span><p><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç.</p></div>
-      <div class="rehber-adim"><span class="no">3</span><p>Denge artık ana ekranında; internet olmadan da açılır.</p></div>
+      <div class="rehber-adim"><span class="no">3</span><p>Kiloa artık ana ekranında; internet olmadan da açılır.</p></div>
     </div>`,
   });
 }
@@ -439,14 +439,14 @@ function hakkindaAc() {
   sayfaAc({
     baslik: 'Hakkında',
     icerik: `
-      <div class="marka"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><div><h2 style="margin:0">Denge</h2><p class="ikincil">Sürüm ${SURUM}</p></div></div>
+      <div class="marka"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><div><h2 style="margin:0">Kiloa</h2><p class="marka-alt">Kişisel Kilo Koçu</p><p class="ikincil kucuk">Sürüm ${SURUM}</p></div></div>
       <div class="kart duz"><div class="satir arasi"><span class="ikincil">Bu cihazdaki sürüm</span><b>${platform().ad}</b></div>
         <p class="ikincil kucuk" style="margin-top:var(--b-2)">Web ve APK sürümleri ayrı veri tutar. İkisini aynı telefonda birlikte kullanma; geçerken eski sürümde <b>Yedek al</b>, yenisinde <b>Yedekten geri yükle</b>.</p></div>
       <p>Kalori, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, reklamsız ve hesapsız açık kaynak sağlık uygulaması.</p>
       <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
       <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
       <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: Mifflin-St Jeor (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
-      <p class="ikincil kucuk">Denge tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
+      <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>
         <div class="yigin" style="margin-top:var(--b-3)">
@@ -608,7 +608,7 @@ function ortakAc() {
     baslik: 'Hesap verme ortağı',
     icerik: `
       <p>Haftalık özetini güvendiğin bir yakınınla paylaşmak, kilo vermeyi sürdürmeyi kolaylaştırıyor: sosyal destek araştırmalarda kanıtlı.</p>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Yalnızca kilo trendi, kayıt tuttuğun gün sayısı ve bel değişimi paylaşılır. Ne yediğin paylaşılmaz. Gönderen sensin: Denge hiçbir şeyi kendiliğinden göndermez.</p>
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Yalnızca kilo trendi, kayıt tuttuğun gün sayısı ve bel değişimi paylaşılır. Ne yediğin paylaşılmaz. Gönderen sensin: Kiloa hiçbir şeyi kendiliğinden göndermez.</p>
       <label class="anahtar-satir liste-ogesi" style="margin-top:var(--b-3)"><span class="esnek"><b>Pazartesi özetimi paylaşmak istiyorum</b><span>Haftanın özetinde "Ortağına gönder" düğmesi çıkar</span></span>
         <span class="anahtar-dugme"><input type="checkbox" data-ortak-acik ${o.acik ? 'checked' : ''}><span></span></span></label>
       <div class="alan" style="margin-top:var(--b-3)"><label for="ortak-ad">Ortağının adı (isteğe bağlı)</label><input class="girdi" id="ortak-ad" data-ortak-ad maxlength="24" value="${esc(o.ad)}" placeholder="Ör. Ayşe"></div>

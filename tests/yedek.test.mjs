@@ -107,17 +107,17 @@ function sahteFs(dosyalar = []) {
   return fs;
 }
 
-test('otomatik yedek: Belgeler/Denge/denge-yedek-TARİH.json yazılır, son 4 dosya tutulur, tarih kaydedilir', async () => {
+test('otomatik yedek: Belgeler/Kiloa/kiloa-yedek-TARİH.json yazılır, son 4 dosya tutulur, tarih kaydedilir', async () => {
   const { store } = await import('../js/store.js');
   const oy = await import('../js/otoYedek.js');
   store.sifirla();
   store.guncelle((s) => { Object.assign(s.profil, iyiVeri().profil); s.tarti = iyiVeri().tarti; s.sonOtoYedek = null; });
-  const fs = sahteFs(['denge-yedek-2026-10-01.json', 'denge-yedek-2026-10-08.json', 'denge-yedek-2026-10-15.json', 'denge-yedek-2026-11-26.json', 'baska.txt']);
+  const fs = sahteFs(['kiloa-yedek-2026-10-01.json', 'kiloa-yedek-2026-10-08.json', 'kiloa-yedek-2026-10-15.json', 'kiloa-yedek-2026-11-26.json', 'baska.txt']);
   assert.equal(await oy.otoYedek({ fs, bugun: '2026-12-03' }), 'tamam');
   const adlar = [...fs.dosyalar.keys()].filter((x) => oy.DOSYA.test(x)).sort();
-  assert.deepEqual(adlar, ['denge-yedek-2026-10-08.json', 'denge-yedek-2026-10-15.json', 'denge-yedek-2026-11-26.json', 'denge-yedek-2026-12-03.json']);
+  assert.deepEqual(adlar, ['kiloa-yedek-2026-10-08.json', 'kiloa-yedek-2026-10-15.json', 'kiloa-yedek-2026-11-26.json', 'kiloa-yedek-2026-12-03.json']);
   assert.ok(fs.dosyalar.has('baska.txt'), 'başka dosyaya dokunulmaz');
-  assert.equal(JSON.parse(fs.dosyalar.get('denge-yedek-2026-12-03.json')).veri.profil.ad, 'Deniz');
+  assert.equal(JSON.parse(fs.dosyalar.get('kiloa-yedek-2026-12-03.json')).veri.profil.ad, 'Deniz');
   assert.equal(store.get().sonOtoYedek, '2026-12-03');
   // Aynı gün ve 7 gün dolmadan (kontrol günü değil) yeniden yazılmaz; zorla yazılır
   assert.equal(await oy.otoYedek({ fs, bugun: '2026-12-03' }), 'gerek-yok');

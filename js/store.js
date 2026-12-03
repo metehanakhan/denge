@@ -38,7 +38,7 @@ function varsayilan() {
     favori: [],
     son: [],
     sonYedek: null, // 'YYYY-MM-DD'
-    sonOtoYedek: null, // 'YYYY-MM-DD' (APK: Belgeler/Denge'ye otomatik dosya yedeği, Y1)
+    sonOtoYedek: null, // 'YYYY-MM-DD' (APK: Belgeler/Kiloa'ya otomatik dosya yedeği, Y1)
     otoYedekHata: null,
     program: { aktif: true, baslangic: null, isaret: {}, kutlanan: {} },
     oruc: { plan: 16, baslangic: null, gecmis: [] },
@@ -202,7 +202,7 @@ export const store = {
   iceAktar(metin) {
     const obj = JSON.parse(metin);
     const veri = obj && obj.uygulama === 'denge' ? obj.veri : obj;
-    if (!veri || typeof veri !== 'object' || !veri.profil) throw new Error('Bu dosya bir Denge yedeği değil.');
+    if (!veri || typeof veri !== 'object' || !veri.profil) throw new Error('Bu dosya bir Kiloa yedeği değil.');
     durum = birlestir(varsayilan(), goc(veri));
     kaydet();
     dinleyiciler.forEach((d) => d(durum));

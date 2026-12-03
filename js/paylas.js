@@ -51,7 +51,7 @@ export async function ozetGorseli(ozet) {
     c.font = `${agirlik} ${boy}px ${aile}`; c.fillStyle = renk; c.textAlign = hiza; c.fillText(t, x, y);
     return c.measureText(t).width;
   };
-  yaz('Denge', 90, 140, { boy: 40, agirlik: 700, renk: R.soluk });
+  yaz('Kiloa', 90, 140, { boy: 40, agirlik: 700, renk: R.soluk });
   yaz('Haftanın özeti', 90, 236, { boy: 70, agirlik: 600, aile: KARSILAMA });
   yaz(ozet.aralik, 90, 296, { boy: 36, renk: R.soluk });
   // Kilo trendi: büyük rakam, birim aynı satırda küçük ve soluk
@@ -82,7 +82,7 @@ export async function ozetGorseli(ozet) {
 }
 
 export async function ozetPaylas(ozet) {
-  return gorselPaylas(await ozetGorseli(ozet), 'denge-haftanin-ozeti.png', 'Haftanın özeti');
+  return gorselPaylas(await ozetGorseli(ozet), 'kiloa-haftanin-ozeti.png', 'Haftanın özeti');
 }
 
 // Görseli paylaş (Android paylaşım sayfası) ya da indir
@@ -130,13 +130,13 @@ export async function kolajGorseli(hucreler, { bulanik = false } = {}) {
 export function ortakMetni(o) {
   const t = o.trend == null ? 'trend henüz yok' : `trend ${o.trend > 0 ? '+' : o.trend < 0 ? '−' : ''}${ondalik(Math.abs(o.trend))} kg`;
   const bel = o.bel != null ? `, belim başlangıçtan ${o.bel > 0 ? '+' : o.bel < 0 ? '−' : ''}${ondalik(Math.abs(o.bel))} cm` : '';
-  return `Denge haftalık özetim (${o.aralik}): ${t}, kayıt tuttuğum gün ${o.kayit}/7${bel}. Desteğin için teşekkürler!`;
+  return `Kiloa haftalık özetim (${o.aralik}): ${t}, kayıt tuttuğum gün ${o.kayit}/7${bel}. Desteğin için teşekkürler!`;
 }
 export async function ortakPaylas(o) {
   const metin = ortakMetni(o);
   try {
     const blob = await ozetGorseli(o);
-    const dosya = blob && new File([blob], 'denge-haftanin-ozeti.png', { type: 'image/png' });
+    const dosya = blob && new File([blob], 'kiloa-haftanin-ozeti.png', { type: 'image/png' });
     if (dosya && navigator.canShare?.({ files: [dosya], text: metin })) { await navigator.share({ files: [dosya], text: metin }); return 'paylasildi'; }
     if (navigator.share) { await navigator.share({ text: metin }); return 'paylasildi'; }
   } catch (e) { if (e?.name === 'AbortError') return 'vazgecildi'; }

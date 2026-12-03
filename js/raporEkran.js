@@ -64,7 +64,7 @@ export function raporAc() {
       setTimeout(temizle, 60000);
       return;
     }
-    if (e.target.closest('[data-paylas]')) dosyaPaylas([[`denge-rapor-${anahtar()}.html`, raporBelgesi(raporVerisi(ay)), 'text/html']], 'Denge sağlık özeti');
+    if (e.target.closest('[data-paylas]')) dosyaPaylas([[`kiloa-rapor-${anahtar()}.html`, raporBelgesi(raporVerisi(ay)), 'text/html']], 'Kiloa sağlık özeti');
   });
   requestAnimationFrame(ciz);
 }
@@ -72,7 +72,7 @@ export function raporAc() {
 export function csvAc() {
   const d = csvDosyalari();
   const satirSay = (m) => m.split('\r\n').filter(Boolean).length - 1;
-  const AD = { 'denge-tarti.csv': 'Tartılar', 'denge-olculer.csv': 'Çevre ölçüleri', 'denge-gunluk.csv': 'Günlük toplamlar', 'denge-saglik.csv': 'Sağlık değerleri' };
+  const AD = { 'kiloa-tarti.csv': 'Tartılar', 'kiloa-olculer.csv': 'Çevre ölçüleri', 'kiloa-gunluk.csv': 'Günlük toplamlar', 'kiloa-saglik.csv': 'Sağlık değerleri' };
   const { sayfa } = sayfaAc({
     baslik: 'Verileri dışa aktar (CSV)',
     icerik: `<p class="ikincil">Excel ve Google E-Tablolar'da açılır (Türkçe ayar: noktalı virgül, ondalık virgül).</p>
@@ -82,6 +82,6 @@ export function csvAc() {
   sayfa.addEventListener('click', (e) => {
     const c = e.target.closest('[data-csv]');
     if (c) { dosyaPaylas([[c.dataset.csv, d[c.dataset.csv], 'text/csv']], AD[c.dataset.csv]); return; }
-    if (e.target.closest('[data-hepsi]')) dosyaPaylas(Object.entries(d).map(([ad, m]) => [ad, m, 'text/csv']), 'Denge verileri');
+    if (e.target.closest('[data-hepsi]')) dosyaPaylas(Object.entries(d).map(([ad, m]) => [ad, m, 'text/csv']), 'Kiloa verileri');
   });
 }
