@@ -5,6 +5,7 @@ import { ikon, esc, tarihYaz, gunAdi, bildir, tumSayfalariKapat, temaUygula, can
 import * as bugun from './views/bugun.js';
 import { programHazirla } from './program.js';
 import { platform } from './surum.js';
+import { seriDurumu } from './calc.js';
 import { bildirimleriBaslat } from './bildirim.js';
 import { hcBaslat } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
@@ -47,13 +48,29 @@ function rotaAl() {
 }
 
 function menuCiz(rota) {
-  const ogeler = Object.entries(ROTALAR).map(([id, r]) => `
+  const oge = (id) => { const r = ROTALAR[id]; return `
     <a class="menu-ogesi" href="#/${id}" ${id === rota ? 'aria-current="page"' : ''}>
       <span class="ikon-kutu">${ikon(r.ikon)}</span><span>${r.ad}</span>
-    </a>`).join('');
-  altMenu.innerHTML = ogeler;
-  yanMenu.innerHTML = `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt="">Denge</div>${ogeler}
+    </a>`; };
+  const arti = '<button class="menu-arti" data-hizli-ekle aria-label="Hızlı ekle: öğün, su, tartı, ölçü">' + ikon('arti') + '</button>';
+  // R4: alt gezinme Bugün, Öğünler, (+), İlerleme, Ölçüm; Daha sağ üstteki profil yuvarlağından
+  altMenu.innerHTML = oge('bugun') + oge('ogunler') + arti + oge('ilerleme') + oge('vucut');
+  yanMenu.innerHTML = `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt="">Denge</div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
+    <button class="dugme tam yan-arti" data-hizli-ekle>${ikon('arti', 'k')} Hızlı ekle</button>
     <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`;
+}
+for (const m of [altMenu, yanMenu]) m.addEventListener('click', (e) => { if (e.target.closest('[data-hizli-ekle]')) import('./hizliEkle.js').then((x) => x.hizliEkleAc()); });
+
+// Saate göre selamlama (R4): 05–11 Günaydın, 11–17 İyi günler, 17–22 İyi akşamlar, 22–05 İyi geceler.
+// Kilometre taşı günü "Tebrikler"; uzun aradan sonra "Tekrar hoş geldin". Ad yoksa virgül yok.
+export function selamlama(s = store.get(), simdi = new Date()) {
+  const bugunA = anahtar(simdi);
+  const h = simdi.getHours();
+  let soz = h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
+  if (Object.values(s.rozetler || {}).includes(bugunA)) soz = 'Tebrikler';
+  else if (seriDurumu(bugunA, s).donus && s.profil.donusGoruldu !== seriDurumu(bugunA, s).donus.sonKayit) soz = 'Tekrar hoş geldin';
+  const ad = (s.profil.ad || '').trim();
+  return ad ? { satir1: soz + ',', satir2: ad, metin: `${soz}, ${ad}` } : { satir1: soz, satir2: '', metin: soz };
 }
 
 function ustBarCiz(rota) {
@@ -63,8 +80,24 @@ function ustBarCiz(rota) {
     const bugunA = anahtar();
     const g = ortak.gun;
     const etiket = g === bugunA ? 'Bugün' : g === gunEkle(bugunA, -1) ? 'Dün' : g === gunEkle(bugunA, 1) ? 'Yarın' : gunAdi(g);
+    const sd = rota === 'bugun' ? seriDurumu() : null;
+    const sl = rota === 'bugun' ? selamlama(s) : null;
+    const gd = new Date(g + 'T12:00:00'); const gunYazi = `${gd.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${gd.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
+    ustBar.classList.toggle('bugun-bas', rota === 'bugun');
+    if (rota === 'bugun') {
+      ustBar.innerHTML = `
+      <div class="bb-sol">
+        <div class="bb-tarih"><button class="tarih-yazi" data-gun-sec aria-label="Tarih seç: ${esc(gunYazi)}">${esc(gunYazi.charAt(0).toLocaleUpperCase('tr') + gunYazi.slice(1))}</button>
+          <button class="ikon-dugme bb-ok" data-gun="-1" aria-label="Önceki gün">${ikon('sol', 'k')}</button>${g < bugunA ? `<button class="ikon-dugme bb-ok" data-gun="1" aria-label="Sonraki gün">${ikon('sag', 'k')}</button>` : ''}</div>
+        <h1 class="karsilama">${g === bugunA ? `${esc(sl.satir1)}${sl.satir2 ? `<br>${esc(sl.satir2)}` : ''}` : esc(etiket)}</h1>
+      </div>
+      <div class="bb-sag">${sd.gun >= 2 ? `<span class="seri-cip" title="${sd.gun} gün üst üste kayıt">${ikon('alev', 'k')}${sd.gun}<span class="birim">gün</span></span>` : ''}
+        <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${esc(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'))}</a></div>
+      <input type="date" class="gizli-tarih" max="${bugunA}" value="${g}" aria-label="Tarih seç" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">`;
+      return;
+    }
     ustBar.innerHTML = `
-      <h1>${rota === 'bugun' ? etiket : r.ad}
+      <h1>${r.ad}
         <span class="alt-baslik">${tarihYaz(g)}</span></h1>
       <div class="tarih-sec">
         <button class="ikon-dugme" data-gun="-1" aria-label="Önceki gün">${ikon('sol')}</button>
@@ -73,6 +106,7 @@ function ustBarCiz(rota) {
         <input type="date" class="gizli-tarih" max="${bugunA}" value="${g}" aria-label="Tarih seç" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
       </div>`;
   } else {
+    ustBar.classList.remove('bugun-bas');
     ustBar.innerHTML = `<h1>${r.uzunAd || r.ad}</h1>`;
   }
 }

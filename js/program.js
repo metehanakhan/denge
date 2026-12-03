@@ -328,6 +328,29 @@ export function gorevKarti(a) {
     </section>`;
 }
 
+// Bugün (R4): günün görevi tek satır, tek dokunuş. Sıradaki yapılmamış görev; daireye dokun işaretle,
+// metne dokun ilgili işi aç; "Nasıl?" anlatımı. Hepsi bittiyse kısa kutlama satırı. Program ayrıntısı rozetten.
+export function gorevSatiri(a) {
+  const gg = gununGorevleri(a);
+  if (!gg) return '';
+  const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
+  const biten = durumlar.filter(Boolean).length, n = gg.gorevler.length;
+  const i = durumlar.findIndex((x) => !x);
+  const etiket = gg.rutin ? 'Günün görevi' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`;
+  if (i < 0) {
+    const yarin = gununGorevleri(gunEkle(a, 1));
+    return `<section class="kart gorev-kart gorev-satir bitti"><span class="gorev-isaret" aria-hidden="true">${ikon('tamam', 'k')}</span>
+      <div class="esnek"><b>${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}</b><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></div>
+      <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
+  }
+  const g = gg.gorevler[i];
+  return `<section class="kart gorev-kart gorev-satir">
+    <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
+    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${etiket}, ${biten + 1}/${n}</span><b>${esc(gorevMetni(g, a))}</b></button>
+    ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
+  </section>`;
+}
+
 // Bugün ekranındaki tıklamaları karşılar; işlediyse true döner.
 export function gorevTiklama(e, a, eylemler) {
   if (e.target.closest('[data-program]')) { programAc(); return true; }

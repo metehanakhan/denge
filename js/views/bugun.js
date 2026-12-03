@@ -9,7 +9,7 @@ import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir
 import { kucukEgri } from '../charts.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevKarti, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
+import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
 import { soru, turKontrol } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../sablon.js';
@@ -40,6 +40,19 @@ function adimKutusu(tarih = anahtar()) {
     <div class="kutu-ana"><div><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">adım</span></div><div class="kutu-not">/ ${sayi(hedef)} adım hedef</div></div>${halkaSvg(adim / hedef)}</div>
     ${alt}
   </section>`;
+}
+
+// Gece kalori göstergesi: 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
+let yayNo = 0;
+function yayGosterge(oran, acilis) {
+  const r = 118, cx = 150, cy = 150, bas = 150, aci = (d) => (d * Math.PI) / 180;
+  const nokta = (d) => [cx + r * Math.cos(aci(d)), cy + r * Math.sin(aci(d))].map((v) => v.toFixed(1));
+  const [x0, y0] = nokta(bas), [x1, y1] = nokta(bas + 240), u = bas + 240 * Math.max(0.001, oran), [xu, yu] = nokta(u);
+  const id = `yay${++yayNo}`;
+  return `<svg class="yay${acilis ? ' acilis' : ''}" viewBox="0 0 300 270" aria-hidden="true"><defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#FF9A6B"/><stop offset="1" stop-color="#FF5E62"/></linearGradient>
+    <filter id="${id}p" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <path class="yay-iz" d="M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    ${oran > 0 ? `<path class="yay-dolu" pathLength="1" d="M${x0} ${y0} A${r} ${r} 0 ${240 * oran > 180 ? 1 : 0} 1 ${xu} ${yu}" stroke="url(#${id}g)" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#${id}p)"/><circle class="yay-top" cx="${xu}" cy="${yu}" r="9"/>` : ''}</svg>`;
 }
 
 // Mezura ilerleme animasyonu için son çizilen kalori (aynı gün)
@@ -76,24 +89,32 @@ export function render(kok) {
   }
   sonKalori = { t: tarih, k: t.k };
   const makroSatir = ([ad, id, v, h]) => `<div><b>${sayi(v)}<small> / ${h} g</small></b><button type="button" class="terim" data-soru="${id}" aria-label="${ad}: nedir?">${ad.toLocaleLowerCase('tr')}</button></div>`;
+  // R4: Gece 240° yay göstergesi (ışıltılı), Gün mercan dolu kart. İkisi de çizilir, tema birini gösterir.
+  const oran = hedef > 0 ? Math.max(0, Math.min(1, t.k / hedef)) : 0;
   const kaloriKart = `
     <section class="bolum-kalori" data-tur="kalori">
-      <div class="kahraman"><div class="kahraman-sayi">${sayi(buyuk)}<small>${buyukAd}</small></div>${soru('kcal')}</div>
-      ${mezura({ deger: t.k, hedef, acilis, once, hedefYazi: ogrenme ? `hedef ${sayi(hedef)}, 2. hafta` : null })}
-      <div class="ikili-rakam">
-        <div><b>${sayi(t.k)}<span class="birim">kcal</span></b>yediğin</div>
-        ${hareketPayi ? `<div><b>+${sayi(hareketPayi)}<span class="birim">kcal</span></b>hareketten eklenen</div>` : `<div><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b>günlük hedefin</div>`}
+      <div class="kalori-gece">
+        <span class="isilti" style="background:#FF5E62;left:-60px;top:-40px"></span>
+        ${yayGosterge(oran, acilis)}
+        <div class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd} ${soru('kcal')}</span></div>
+        <div class="kg-ikili"><div><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>yediğin</span></div><div><b>${sayi(hedef)}<span class="birim">kcal</span></b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>
+      </div>
+      <div class="kalori-gun">
+        <small>${ogrenme ? 'Bugün yediğin' : kalan >= 0 ? 'Bugün yiyebileceğin' : 'Hedefin üstünde'}</small>
+        <b>${sayi(buyuk)}<span class="birim">kcal</span></b>
+        ${mezura({ deger: t.k, hedef, acilis, once, yazi: false })}
+        <div class="kgun-alt"><span>${sayi(t.k)} kcal yedin</span><span>Hedef ${sayi(hedef)} kcal</span></div>
       </div>
       ${ogrenme ? '<p class="ikincil kucuk ogrenme-not">Öğrenme haftası: hedefe uymaya çalışma, sadece yaz. Hedef 2. hafta başlıyor.</p>' : ''}
-      ${bugunMu ? '<button class="dugme tam birincil-eylem" data-yemek-ekle>Öğün ekle</button>' : ''}
-      ${asim ? (() => { const k = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(k.baslik)}</b><p>${esc(k.metin)}</p></div>`; })() : ''}
-      ${ek.not && !ogrenme ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">${esc(ek.not)}</p>` : ''}
+      ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
       ${t.s > pl.sodyum ? `<p class="tuz-not">${ikon('bilgi', 'k')}<span>Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg. En çok: ${enTuzlular(tarih).map((x) => `${esc(x.ad)} (${sayi(x.s)} mg)`).join(', ')}. Yarın tartı biraz su tutabilir. <button class="hikaye-bag" data-hikaye="neden-sicrama">Neden?</button></span></p>` : ''}
-      <div class="bolum">
-        <div class="bolum-ust"><h2>Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
-        ${mezura({ deger: t.p, hedef: pl.protein, adim: 10, etiket: 50, bant: 20, yazi: false, birim: 'g protein', konu: 'protein' })}
-        <div class="ikili-rakam kucuk">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
-      </div>
+    </section>
+    `;
+  const proteinKart = `
+    <section class="kart protein-kart">
+      <div class="pk-bas"><h2>Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
+      ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
+      <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
     </section>`;
 
   // ---- Türkiye sayaçları: çay + şeker, ekmek dilimi, sebze-meyve porsiyonu
@@ -124,15 +145,12 @@ export function render(kok) {
     return `<button class="bardak" style="--d:${dolu * 100}%" data-bardak="${i}" aria-label="${i + 1}. bardak"></button>`;
   }).join('');
   const suKart = `
-    <section class="bolum su-kart">
-      <div class="bolum-ust"><h2>Su</h2><span class="mini"><b>${sayi(Math.floor(t.su / bardak))}</b> / ${bardakSay} bardak<span class="gizli-metin">, ${ondalik(t.su / 1000)} / ${ondalik(suHedef / 1000)} litre</span></span>
-        <button class="ikon-dugme" data-su-ayar aria-label="Su ayarları">${ikon('ayar', 'k')}</button></div>
+    <section class="kutu kutu-su su-kart">
+      <div class="kutu-bas">${ikon('damla', 'k')}<span>Su</span><button class="ikon-dugme kutu-ayar" data-su-ayar aria-label="Su ayarları">${ikon('ayar', 'k')}</button></div>
+      <div class="kutu-deger">${ondalik(t.su / 1000)}<span class="birim">/ ${ondalik(suHedef / 1000)} L</span></div>
       <div class="bardaklar">${bardaklar}</div>
-      <div class="su-dugmeler">
-        <button class="dugme" data-su="${bardak}">+${bardak} ml</button>
-        <button class="dugme" data-su="500">+500 ml</button>
-        <button class="dugme" data-su="-${bardak}" aria-label="Bir bardak geri al" style="flex:0 0 auto;min-width:52px">${ikon('eksi', 'k')}</button>
-      </div>
+      <div class="kutu-alt"><span class="kutu-not">${sayi(Math.floor(t.su / bardak))} bardak içtin</span>
+        <span class="su-dugmeler"><button class="kutu-eylem" data-su="-${bardak}" aria-label="Bir bardak geri al">${ikon('eksi', 'k')}</button><button class="kutu-eylem" data-su="${bardak}" aria-label="Bir bardak su ekle">${ikon('arti', 'k')}</button></span></div>
     </section>`;
 
   // ---- Öneriler
@@ -172,22 +190,17 @@ export function render(kok) {
   const panik = tr.length >= 3 && son.kg - tr[tr.length - 2].trend > 0.8 ? son.kg - tr[tr.length - 2].trend : 0;
   const ilkIkiHafta = s.tarti.length && gunFarki(s.tarti[0].t, anahtar()) < 14;
   const kiloKart = `
-    <section class="kart">
-      <div class="kart-bas">${ikon('terazi')}<h2>Kilo ${soru('trend')}</h2><a class="metin-dugme sag" href="#/ilerleme">Grafik</a></div>
+    <section class="kart kilo-kart" data-tur="kilo-kutu">
+      <div class="pk-bas"><h2>Kilo ${soru('trend')}</h2><a class="metin-dugme" href="#/ilerleme">Grafik</a></div>
       ${son ? `
-        <div class="satir arasi" style="align-items:flex-end">
-          <div><div class="buyuk-sayi">${ondalik(son.trend)}<span class="birim">kg trend</span></div>
-            <div class="ikincil kucuk">Son tartı ${ondalik(son.kg)} kg${s.tarti[s.tarti.length - 1]?.kaynak === 'hc' ? ' <span class="rozet notr hc">HC</span>' : ''}${gunFarki(son.t, anahtar()) > 0 ? `, ${gunFarki(son.t, anahtar())} gün önce` : ', bugün'}</div></div>
+        <div class="kilo-ana">
+          <div><div class="kutu-deger">${ondalik(son.trend)}<span class="birim">kg</span></div>
+            <div class="kutu-not">${hiz != null ? `${isaretli(hiz)} kg bu hafta, ` : ''}toplam ${isaretli(son.trend - baslangic)} kg</div></div>
           ${kucukEgri(tr.slice(-30).map((x) => x.trend))}
         </div>
-        <div class="istatistik" style="margin-top:var(--b-4)">
-          <div><div class="etiket">Toplam</div><div class="deger ${baslangic - son.trend > 0 ? 'iyi' : ''}">${isaretli(son.trend - baslangic)} kg</div></div>
-          <div><div class="etiket">Haftalık</div><div class="deger">${hiz != null ? isaretli(hiz) + ' kg' : '—'}</div></div>
-        </div>
-        ${panik ? `<div class="oneri uyari" style="margin-top:var(--b-3)">${ikon('bilgi')}<div><b>Tartı ${ondalik(panik)} kg sıçradı</b><p>Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, birkaç gün içinde geri iner.</p></div></div>` : ''}
-        ${ilkIkiHafta ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen. Sonra hız haftada ~0,5–1 kg'a iner.</p>` : ''}` : '<p class="ikincil">İlk tartını gir; trend birkaç günde oluşur.</p>'}
-      <button class="dugme ${bugunTarti ? 'ikincil-d' : ''} tam" style="margin-top:var(--b-4)" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün: ${ondalik(bugunTarti.kg)} kg, düzenle` : 'Tartı gir'}</button>
-      ${s.olcum.some((o) => o.gogus != null) ? `<button class="metin-dugme magaza-kisa" data-magaza>${ikon('aski', 'k')} Mağazadayım: bedenlerim</button>` : ''}
+        ${panik ? `<div class="oneri uyari" style="margin-top:var(--b-3)">${ikon('bilgi')}<div><b>Tartı ${ondalik(panik)} kg sıçradı</b><p>Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.</p></div></div>` : ''}
+        ${ilkIkiHafta ? '<p class="ikincil kucuk" style="margin-top:var(--b-2)">İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen.</p>' : ''}` : '<p class="ikincil">İlk tartını gir; trend çizgin 2–3 tartıdan sonra oluşur.</p>'}
+      <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalik(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
     </section>`;
 
   // ---- Hareket
@@ -291,11 +304,11 @@ export function render(kok) {
     </section>` : '';
   // Telefonda tek sütun (sıra --sira ile); ≥ 900 px iki sütun: solda görev + öğünler, sağda kalori, sayaçlar, su, kilo (Tur 2)
   const k = (sira, html) => (html && html.trim() ? `<div class="bk" style="--sira:${sira}">${html}</div>` : '');
-  kok.innerHTML = `${seriRozet}
+  kok.innerHTML = `
     <div class="bugun-izgara">
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, yedekKart)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, adimKutusu(tarih))}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(4, gorevKarti(tarih))}${k(5, egerKarti(tarih))}${k(7, ogunKart)}${k(10, oneriKart)}${k(14, bilgiKart)}</div>
-      <div class="bugun-sag">${k(6, suKart)}${k(9, sayacKart)}${k(11, kiloKart)}${k(12, hareketKart)}${k(13, saglikKart)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-sag">${k(4, ogunKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(5, gorevSatiri(tarih))}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
 
   const eylemler = {
