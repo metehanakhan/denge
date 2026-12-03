@@ -10,7 +10,7 @@ export function degerden({ min, max, adim }, kaymaPx, px) {
   const n = Math.round(kaymaPx / px);
   const v = min + n * adim;
   const sinirli = Math.max(min, Math.min(max, v));
-  const k = Math.round(1 / adim);
+  const k = adim < 1 ? Math.round(1 / adim) : 1; // 5 g gibi tam adımlarda bölen 1 (0 olursa NaN)
   return Math.round(sinirli * k) / k; // kayan nokta tortusu olmasın (120.10000000000001 değil 120.1)
 }
 const yuvarla = (v, adim) => (adim < 1 ? Math.round(v * 10) / 10 : Math.round(v));

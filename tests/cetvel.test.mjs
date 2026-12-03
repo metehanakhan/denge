@@ -11,6 +11,9 @@ test('cetvel: kilo 0,1 adım; kaydırma ↔ değer gidiş dönüş aynı, sını
   assert.equal(degerden(k, 10 ** 7, px), 250);
   // Yarım adım kaydırma en yakın adıma oturur
   assert.equal(degerden(k, kayma(k, 120, px) + px * 0.4, px), 120);
+  // R5 gram cetveli: 5 g adımda NaN olmamalı
+  const g5 = { min: 0, max: 1000, adim: 5 };
+  for (const v of [0, 5, 250, 1000]) assert.equal(degerden(g5, kayma(g5, v, px), px), v, 'gram ' + v);
   assert.equal(degerden(k, kayma(k, 120, px) + px * 0.6, px), 120.1);
 });
 

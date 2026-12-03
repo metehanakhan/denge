@@ -14,3 +14,7 @@ Bağlam temizlenirse: önce CLAUDE.md, sonra bu dosya, sonra docs/KOORDINATOR_NO
   - İş e-postalı eski geçmiş yalnız yerelde, `yerel-gecmis` dalında (asla gönderme; `--all` / `--tags` kullanma, eski `v1.1.0` etiketi de gitmez).
 - **Gönderim:** `git push origin main` (bu depoya yerel gh kimlik yardımcısı ayarlı). Etiket yalnız adıyla: `git push origin refs/tags/vX.Y.Z`. APK etiketle derlenir; imza anahtarı `anahtar/` + `C:\Users\…\Denge-anahtar-yedek` (asla commit yok).
 - Araç: `node tools/tasarim-cekim.mjs once|sonra <ekran…> --cihaz telefon|tablet --tema koyu|acik --durum dolu --klasor <klasör>`. Kabuk heredoc'u ters bölü ve tırnak bozar: düzenleme betiklerini dosyaya yazıp çalıştır.
+
+## Kullanıcı notu (3 Aralık, R5 sırasında)
+
+- **Son kontrol adımı (R10'dan sonra, 1.13.0'dan önce):** "Öğünler" başlığının altındaki "3 Aralık 2026" alt başlığı başlığın ğ harfine değiyor (üst üste binme). Bu ve benzeri binme, sıkışma, taşma hatalarını her ekranda iki temada tek tek tara ve düzelt; önce/sonra görüntüsüyle raporla.

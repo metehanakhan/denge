@@ -40,30 +40,34 @@ export function render(kok) {
   const aktifOneri = oneriOgun || (tarih === anahtar() ? ogunTahmin() : 'aksam');
   const hb = haftalikButce(tarih, pl);
 
+  // R5: sade özet. Büyük sayı kalan (öğrenme haftasında yenen), altında çubuk, üç makro yan yana.
+  const makro = [['Protein', 'protein', t.p, pl.protein, 'protein'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'karb'], ['Yağ', 'yag', t.f, pl.yag, 'yag']];
   const ozet = `
-    <section class="kart" data-tur="ozet">
-      <div class="satir arasi">
-        <div><div class="ikincil kucuk">${ogrenme ? 'Bugün yenen' : 'Yenen / hedef'} ${soru('kcal')}</div><div class="orta-sayi">${sayi(t.k)} <span class="birim">${ogrenme ? 'kcal' : `/ ${sayi(hedef)} kcal`}</span></div></div>
-        ${ogrenme ? '<span class="rozet notr">Öğrenme haftası</span>' : `<span class="rozet ${kalan < 0 ? 'uyari' : ''}">${kalan >= 0 ? sayi(kalan) + ' kaldı' : sayi(-kalan) + ' fazla'}</span>`}
+    <section class="kart ogun-ozet" data-tur="ozet">
+      <div class="oo-ust">
+        <div><span class="oo-etiket">${ogrenme ? 'Bugün yediğin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'} ${soru('kcal')}</span>
+          <b class="oo-sayi">${sayi(ogrenme ? t.k : Math.abs(kalan))}<span class="birim">kcal</span></b></div>
+        <div class="oo-sag"><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>${ogrenme ? `hedef ${sayi(hedef)}, 2. hafta` : `yenen, hedef ${sayi(hedef)}`}</span></div>
       </div>
-      <div style="margin-top:var(--b-3)">${mezura({ deger: t.k, hedef, hedefYazi: ogrenme ? `hedef ${sayi(hedef)}, 2. hafta` : null })}</div>
-      ${ogrenme ? '<p class="ikincil kucuk" style="margin-top:var(--b-2)">Bu hafta sadece yaz, hedefe uymaya çalışma. Kalori bütçen 2. hafta başlıyor.</p>' : ''}
-      <div class="makro-mezura">
-        ${[['Protein', 'protein', t.p, pl.protein], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb], ['Yağ', 'yag', t.f, pl.yag]].map(([ad, id, v, h]) => `
-          <div><div class="bolum-ust"><button type="button" class="terim" data-soru="${id}" aria-label="${ad}: nedir?">${ad}</button><span class="mini"><b>${sayi(v)}</b> / ${h} g</span></div>
-          ${mezura({ deger: v, hedef: h, adim: h > 120 ? 20 : 10, etiket: h > 120 ? 100 : 50, bant: 14, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu: { protein: 'protein', karbonhidrat: 'karb', yag: 'yag' }[id] })}</div>`).join('')}
+      ${mezura({ deger: t.k, hedef, yazi: false })}
+      ${ogrenme ? '<p class="ikincil kucuk oo-not">Bu hafta sadece yaz, hedefe uymaya çalışma. Kalori bütçen 2. hafta başlıyor.</p>' : ''}
+      <div class="oo-makro">
+        ${makro.map(([ad, id, v, h, konu]) => `
+          <div><button type="button" class="terim" data-soru="${id}" aria-label="${ad}: nedir?">${ad}</button>
+            <span class="oo-deger"><b>${sayi(v)}</b> / ${h} g</span>
+            ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}</div>`).join('')}
       </div>
       ${(() => { const ht = haftalikTakas(tarih); return ht.kcal > 0 ? `<p class="takas-ozet">${ikon('yaprak', 'k')} Bu hafta takaslarla ${sayi(ht.kcal)} kcal kazandın</p>` : ''; })()}
-      <div class="ikili-rakam kucuk"><div><b>${sayi(t.l)}<small> / ${pl.lif} g</small></b>lif</div><div><b>${sayi(t.s)}<small> / ${sayi(pl.sodyum)} mg</small></b>sodyum</div></div>
+      <p class="oo-alt">Lif <b>${sayi(t.l)}</b> / ${pl.lif} g, sodyum <b>${sayi(t.s)}</b> / ${sayi(pl.sodyum)} mg</p>
       ${!ogrenme && hb.gunSay ? `
         <div class="haftalik-butce">
           <div class="satir arasi"><span class="ikincil kucuk">Bu hafta (${hb.gunSay} gün kayıt)</span><b>${sayi(hb.yenen)} / ${sayi(hb.butce)} kcal</b></div>
-          ${mezura({ deger: hb.yenen, hedef: Math.max(1, hb.butce), adim: 500, etiket: 2500, bant: 18, yazi: false, birim: 'kcal bu hafta' })}
+          ${mezura({ deger: hb.yenen, hedef: Math.max(1, hb.butce), yazi: false, birim: 'kcal bu hafta' })}
           <span class="ikincil kucuk">${hb.fark >= 0 ? `Haftalık bütçenin içindesin: ${sayi(hb.fark)} kcal payın var. Tek bir fazla gün haftayı bozmaz.` : `Haftalık bütçenin ${sayi(-hb.fark)} kcal üstündesin. Kalan günlerde normal planına dönmen yeterli; aç kalma.`}</span>
         </div>` : ''}
       ${t.kayit ? (g?.tamam
-        ? `<button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-tamam>${ikon('tamam', 'k')} Gün tamamlandı, geri al</button>`
-        : `<button class="dugme hayalet tam" style="margin-top:var(--b-3)" data-tamam>${ikon('tamam', 'k')} Günü tamamla</button>
+        ? `<button class="dugme ikincil-d tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Gün tamamlandı, geri al</button>`
+        : `<button class="dugme hayalet tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Günü tamamla</button>
            <p class="ikincil kucuk" style="margin-top:var(--b-2)">${tamamlanmis(tarih) ? 'Üç ana öğün yazıldığı için bu gün hesaplara zaten giriyor.' : 'Hepsini yazdıysan dokun; gerçek harcaman tamamlanmış günlerden hesaplanır.'}</p>`) : ''}
     </section>`;
 
@@ -72,24 +76,23 @@ export function render(kok) {
     const liste = g?.ogun?.[o.id] || [];
     const top = ogunToplam(liste);
     const b = butceler[o.id];
+    // R5: başlıkta öğün adı ve kendi toplamı; yemekler satır; en altta "+ ekle". Boşsa "Dünkü gibi" çipleri.
     return `
-      <section class="kart ogun-kart">
-        <div class="kart-bas"><h2>${o.ad}</h2>
+      <section class="kart ogun-kart${liste.length ? '' : ' bos'}" data-ogun-kart="${o.id}">
+        <div class="ok-bas"><h2>${o.ad}</h2>
+          <span class="ok-top">${liste.length || !b ? `<b>${sayi(top.k)}</b>` : ''}${b > 0 ? `${liste.length ? ' / ' : ''}${sayi(b)}` : ''}<span class="birim">kcal</span>${!liste.length && b > 0 ? `<small>${ogrenme ? 'önerilen' : 'bütçe'}</small>` : ''}</span>
           <button class="ikon-dugme" data-menu="${o.id}" aria-label="${o.ad} seçenekleri">${ikon('daha', 'k')}</button></div>
-        ${b > 0 ? `<div class="ogun-butce">
-          <div class="satir arasi"><span class="ikincil kucuk">${ogrenme ? 'Önerilen pay' : 'Öğün bütçesi'}</span><span class="kucuk"><b>${sayi(top.k)}</b> / ${sayi(b)} kcal</span></div>
-          ${mezura({ deger: top.k, hedef: b, adim: 50, etiket: b > 400 ? 200 : 100, bant: 16, yazi: false, etiketAd: `${o.ad}: ${sayi(top.k)} / ${sayi(b)} kcal` })}
-        </div>` : ''}
+        ${b > 0 && liste.length ? mezura({ deger: top.k, hedef: b, yazi: false, etiketAd: `${o.ad}: ${sayi(top.k)} / ${sayi(b)} kcal` }) : ''}
         ${(() => { const ps = planSlotu(tarih, o.id); return ps && !ps.kayitli ? `<div class="plan-satir">${ikon('kitap', 'k')}<span class="esnek"><span class="ikincil kucuk">Menünde</span> ${esc(slotOzet(ps.slot))}, ${sayi(slotKcal(ps.slot))} kcal</span><button class="dugme kucuk-d" data-plan-kaydet="${o.id}">Kaydet</button></div>` : ''; })()}
         ${!liste.length ? hizliCipler(tarih, o.id) : ''}
-        <div class="liste">${liste.length ? liste.map((x) => `
+        ${liste.length ? `<div class="liste ok-liste">${liste.map((x) => `
           <button class="liste-ogesi" data-kayit="${x.id}" data-ogun="${o.id}">
             <span class="esnek"><b>${esc(x.ad)}</b><span>${x.por === 'hızlı' ? 'Hızlı kalori' : x.por === 'gram' ? `${sayi(x.g)} g` : `${porYaz(x.mik, x.por)}, ${sayi(x.g)} g`}</span></span>
             <span class="sag-deger">${sayi(x.k)}<small>${ondalik(x.p)} g protein</small></span>
-          </button>`).join('') : ''}</div>
+          </button>`).join('')}</div>` : ''}
         ${o.id === 'ara' ? nedenBlok(tarih) : ''}
         ${(() => { const tk = ogunTakasi(liste); return tk ? `<div class="takas-satir">${ikon('yaprak', 'k')}<span class="esnek">${esc(takasMetni(tk))}</span><button class="metin-dugme" data-takas="${tk.kalem.id}" data-ogun="${o.id}">Değiştir</button><button class="ikon-dugme" data-takas-gec="${tk.kalem.id}" data-ogun="${o.id}" aria-label="Bu öneriyi gizle">${ikon('kapat', 'k')}</button></div>` : ''; })()}
-        <button class="dugme ikincil-d ekle" data-ekle="${o.id}">${ikon('arti', 'k')} ${o.ad} ekle</button>
+        <button class="ok-ekle" data-ekle="${o.id}" aria-label="${o.ad} ekle"><span class="ok-arti">${ikon('arti', 'k')}</span>ekle</button>
       </section>`;
   }).join('');
 
@@ -119,7 +122,7 @@ export function render(kok) {
       : '<p class="ikincil">Acıkırsan salatalık, domates, ayran ya da bir kase çorba gibi hafif seçenekleri tercih et; yarın yeni bir gün.</p>'}
     </section>`;
 
-  kok.innerHTML = `<div class="izgara iki">
+  kok.innerHTML = `${gunSeridi(tarih)}<div class="izgara iki">
     <div class="genis">${ozet}</div>
     ${kartlar}
     ${menuKart}
@@ -130,6 +133,8 @@ export function render(kok) {
   kok.onchange = (e) => { kocDegisim(e, tarih); };
   kok.onclick = (e) => {
     if (kocTiklama(e, tarih)) return;
+    const gg = e.target.closest('[data-gun-git]');
+    if (gg) { if (gg.dataset.gunGit !== ortak.gun) { ortak.gun = gg.dataset.gunGit; titret(); ortak.yenile(); } return; }
     if (e.target.closest('[data-tamam]')) {
       const yeni = !g?.tamam;
       store.guncelle(() => { gun(tarih).tamam = yeni; });
@@ -178,7 +183,26 @@ export function render(kok) {
     if (on) { const b = FOODS.find((x) => x.id === on.dataset.oneri); if (b) porsiyonAc(b, { tarih, ogun: aktifOneri }); }
   };
 
+  // Seçili gün şeridin ortasına gelsin (sayfa dikey kaymasın)
+  const ser = kok.querySelector('.gun-seridi'), sec = ser?.querySelector('[aria-current]');
+  if (ser && sec) ser.scrollLeft = sec.offsetLeft - ser.clientWidth / 2 + sec.offsetWidth / 2;
   if (tarih === anahtar()) turKontrol('ogunler');
+}
+
+// Gün şeridi (R5): son 14 gün yatay çip; kayıtlı günde küçük nokta. Daha eskisi üstteki takvimden.
+const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+export function gunSeridi(tarih, n = 14) {
+  const bugun = anahtar();
+  const ileri = gunEkle(tarih, 3);
+  const son = ileri > bugun ? bugun : ileri;
+  const s = store.get();
+  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)));
+  return `<nav class="gun-seridi" aria-label="Gün seç">${gunler.map((t) => {
+    const d = new Date(t + 'T12:00:00');
+    const kayit = Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length);
+    const uzun = d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return `<button class="gs-gun${t === bugun ? ' bugun' : ''}" data-gun-git="${t}"${t === tarih ? ' aria-current="date"' : ''} aria-label="${uzun}${kayit ? ', kayıt var' : ''}"><span>${t === bugun ? 'Bugün' : GUN_KISA[d.getDay()]}</span><b>${d.getDate()}</b><i${kayit ? ' class="var"' : ''}></i></button>`;
+  }).join('')}</nav>`;
 }
 
 // ---------- Hazır menüler ----------
@@ -322,10 +346,10 @@ function hizliCipler(tarih, ogun) {
   const t = sablonlar(ogun);
   const son = sonOgunler(tarih, ogun, 3).slice(0, 2);
   if (!t.length && !son.length) return '';
-  return `<div class="hizli-cipler">${t.map((x) => `
-      <button class="hizli-cip sablon" data-sablon-ekle="${x.id}" data-ogun="${ogun}"><b>${ikon('yildiz', 'k')} ${esc(x.ad)}</b><span>${esc(ozetle(x.kalemler))}, ${sayi(kalemToplam(x.kalemler))} kcal</span></button>`).join('')}
-    ${son.map((x) => `
-      <button class="hizli-cip" data-son-ekle="${x.tarih}" data-ogun="${ogun}"><b>${ikon('kopya', 'k')} ${x.gunOnce === 1 ? 'Dünkü gibi' : `${x.gunOnce} gün önceki gibi`}</b><span>${esc(x.ozet)}, ${sayi(x.k)} kcal</span></button>`).join('')}</div>`;
+  return `<div class="hizli-cipler">${son.map((x) => `
+      <button class="hizli-cip" data-son-ekle="${x.tarih}" data-ogun="${ogun}"><b>${ikon('kopya', 'k')} ${x.gunOnce === 1 ? 'Dünkü gibi' : `${x.gunOnce} gün önceki gibi`}</b><span>${esc(x.ozet)}</span><small>${sayi(x.k)} kcal</small></button>`).join('')}
+    ${t.map((x) => `
+      <button class="hizli-cip sablon" data-sablon-ekle="${x.id}" data-ogun="${ogun}"><b>${ikon('yildiz', 'k')} ${esc(x.ad)}</b><span>${esc(ozetle(x.kalemler))}</span><small>${sayi(kalemToplam(x.kalemler))} kcal</small></button>`).join('')}</div>`;
 }
 
 function sablonAdiAc(tarih, ogun) {

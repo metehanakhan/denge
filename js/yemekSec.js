@@ -76,9 +76,17 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   let sorgu = '';
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yemek ekle',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy yemek-sayfa',
     icerik: `
-      <div class="tek-satir">
+      <div class="ye-ust">
+        <div class="satir">
+          <div class="arama esnek">${ikon('ara')}<input class="girdi" type="search" aria-label="Yemek ara" placeholder="Ara: mercimek, simit, tavuk…" enterkeyhint="search" autocomplete="off" data-ara></div>
+          <button class="ikon-dugme dolu" data-barkod aria-label="Barkod okut">${ikon('barkod')}</button>
+        </div>
+        <div class="bolumlu" data-ogunler role="group" aria-label="Hangi öğüne">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
+      </div>
+      <button class="ye-tek-ac" data-tek-ac aria-expanded="false">${ikon('kalem', 'k')}<span class="esnek"><b>Tek satırda yaz</b><span>“2 yumurta, 1 simit, 2 çay” gibi${SES ? ', ya da sesle' : ''}</span></span>${ikon('sag', 'k')}</button>
+      <div class="tek-satir" data-tek-kutu hidden>
         <div class="satir">
           <input class="girdi esnek" data-tek placeholder="2 yumurta, 1 simit, 2 çay" enterkeyhint="go" autocomplete="off" aria-label="Tek satırla kayıt">
           ${SES ? `<button class="ikon-dugme dolu" data-mikrofon aria-label="Sesle yaz">${ikon('mikrofon')}</button>` : ''}
@@ -86,11 +94,8 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
         </div>
         <div data-onay></div>
       </div>
-      <div class="satir">
-        <div class="arama esnek">${ikon('ara')}<input class="girdi" type="search" aria-label="Yemek ara" placeholder="Ara: mercimek, simit, tavuk…" enterkeyhint="search" autocomplete="off" data-ara></div>
-        <button class="ikon-dugme dolu" data-barkod aria-label="Barkod okut">${ikon('barkod')}</button>
-      </div>
-      <div class="bolumlu" data-ogunler role="group" aria-label="Hangi öğüne">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
+      <div data-favoriler></div>
+      <p class="ye-baslik" data-liste-baslik hidden>Sonuçlar</p>
       <div class="cip-sira" data-sekmeler></div>
       <div class="liste" data-liste></div>
       <div class="uclu">
@@ -102,10 +107,21 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const liste = sayfa.querySelector('[data-liste]');
   const sekmeler = sayfa.querySelector('[data-sekmeler]');
   const aramaGirdi = sayfa.querySelector('[data-ara]');
+  const favKutu = sayfa.querySelector('[data-favoriler]');
+  const listeBaslik = sayfa.querySelector('[data-liste-baslik]');
+
+  // Favoriler ilk ekranda yatay şerit; dokununca porsiyon açılır
+  function favoriCiz() {
+    const f = store.get().favori.map(besinBul).filter(Boolean).slice(0, 12);
+    favKutu.innerHTML = !sorgu.trim() && f.length ? `<p class="ye-baslik">${ikon('yildiz', 'k')} Favorilerin</p><div class="fav-serit">${f.map((b) => {
+      const p = varsayilanPorsiyon(b);
+      return `<button class="fav-cip" data-besin="${esc(b.id)}"><b>${esc(b.ad)}</b><span>${esc(p.ad)}, ${sayi((b.k * p.g) / 100)} kcal</span></button>`;
+    }).join('')}</div>` : '';
+  }
 
   function sekmeCiz() {
     const s = store.get();
-    const t = [['son', 'Son yenenler'], ['favori', 'Favoriler'], ...(s.ozel.length ? [['benim', 'Benim']] : []), ...KATEGORILER.map((k) => [k, k])];
+    const t = [['son', 'Son yediklerin'], ['favori', 'Favoriler'], ...(s.ozel.length ? [['benim', 'Benim']] : []), ...KATEGORILER.map((k) => [k, k])];
     sekmeler.innerHTML = t.map(([id, ad]) => `<button class="cip" data-sekme="${esc(id)}" aria-pressed="${id === sekme}">${esc(ad)}</button>`).join('');
   }
 
@@ -113,6 +129,8 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const s = store.get();
     let besinler;
     let bos = '';
+    favoriCiz();
+    listeBaslik.hidden = !sorgu.trim(); // aramada "Sonuçlar"; aksi halde sekme çipleri başlık işini görür
     if (sorgu.trim()) {
       besinler = ara(sorgu);
       sekmeler.style.display = 'none';
@@ -246,6 +264,14 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   });
 
   sayfa.addEventListener('click', async (e) => {
+    const ta = e.target.closest('[data-tek-ac]');
+    if (ta) {
+      const kutu = sayfa.querySelector('[data-tek-kutu]');
+      kutu.hidden = !kutu.hidden;
+      ta.setAttribute('aria-expanded', String(!kutu.hidden));
+      if (!kutu.hidden) tekGirdi.focus();
+      return;
+    }
     if (e.target.closest('[data-ayir]')) { ayir(); return; }
     const mk = e.target.closest('[data-mikrofon]');
     if (mk) { sesleYaz(mk); return; }
@@ -312,13 +338,15 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         <span class="ikincil">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span> ' : ''}${esc(besin.kat || 'Benim yemeğim')}${besin.marka ? ', ' + esc(besin.marka) : ''}, 100 g = ${sayi(besin.k)} kcal</span>
         <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${favori}">${ikon('yildiz')}</button>
       </div>
-      <div class="alan"><div class="satir arasi"><span class="etiket">Porsiyon</span>${eller.length ? '<button class="metin-dugme kucuk" data-el-rehber>El ölçüsü nedir?</button>' : ''}</div><div class="cip-sira" data-porlar></div></div>
-      <div class="alan"><span class="etiket" data-miktar-etiket>Miktar</span>
-        <div class="adimlayici">
+      <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
+      ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}
+      <div class="alan por-miktar"><span class="etiket" data-miktar-etiket>Miktar</span>
+        <div class="adimlayici por-buyuk" data-adimlayici>
           <button class="ikon-dugme" data-azalt aria-label="Azalt">${ikon('eksi')}</button>
-          <input class="girdi" inputmode="decimal" data-miktar>
+          <div class="pb-orta"><input class="girdi" inputmode="decimal" data-miktar aria-label="Miktar"><span class="pb-birim" data-miktar-birim></span></div>
           <button class="ikon-dugme" data-artir aria-label="Artır">${ikon('arti')}</button>
         </div>
+        <div data-gram-cetvel></div>
       </div>
       <div class="alan"><span class="etiket">Öğün</span><div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div></div>
       <div class="kart duz" data-onizleme></div>
@@ -334,11 +362,31 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
   const gramModu = () => secili === porlar.length - 1;
   const gram = () => (gramModu() ? miktar : porlar[secili].g * miktar);
 
+  const elKutu = sayfa.querySelector('[data-eller]');
+  const cetvelKutu = sayfa.querySelector('[data-gram-cetvel]');
+  const adimlayici = sayfa.querySelector('[data-adimlayici]');
+  let cetvelModu = null;
+  // Gramda klavye yerine cetvel (R5): 0–1000 g, 5 g adım. Cetvel modülü yalnızca gerekince yüklenir.
+  async function gramCetveli() {
+    if (!gramModu()) { cetvelKutu.innerHTML = ''; cetvelModu = null; adimlayici.hidden = false; return; }
+    if (cetvelModu) return;
+    cetvelModu = 'yukleniyor';
+    const c = await import('./cetvel.js');
+    if (!gramModu()) { cetvelModu = null; return; }
+    cetvelKutu.innerHTML = c.cetvel({ id: 'por-gram', birim: 'g', min: 0, max: 1000, adim: 5, deger: Math.min(1000, Math.round(miktar / 5) * 5), etiket: 'Miktar (gram)' });
+    adimlayici.hidden = true;
+    cetvelModu = 'hazir';
+    c.cetvelBagla(cetvelKutu, (_, v) => { if (v > 0 && gramModu()) { miktar = v; miktarG.value = ondalik(v); onizlemeCiz(); } });
+  }
   function ciz() {
-    porKutu.innerHTML = porlar.map((p, i) => `<button class="cip ${p.el ? 'el-cip' : ''}" data-por="${i}" aria-pressed="${i === secili}">${p.el ? `<svg class="ikon k" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[p.el]}</svg>${esc(EL[p.el].ad)}` : esc(p.ad === 'gram' ? 'Gram' : p.ad)}</button>`).join('');
-    sayfa.querySelector('[data-miktar-etiket]').textContent = gramModu() ? 'Miktar (gram)' : `Adet, 1 ${porlar[secili].ad.replace(/^1\s+/, '')} = ${sayi(porlar[secili].g)} g`;
+    const cip = (p, i) => `<button class="cip" data-por="${i}" aria-pressed="${i === secili}">${esc(p.ad === 'gram' ? 'Gram' : p.ad)}</button>`;
+    porKutu.innerHTML = porlar.map((p, i) => (p.el ? '' : cip(p, i))).join('');
+    if (elKutu) elKutu.innerHTML = porlar.map((p, i) => (p.el ? `<button class="el-kart" data-por="${i}" aria-pressed="${i === secili}"><svg class="el-cizim" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[p.el]}</svg><b>${esc(EL[p.el].ad)}</b><span>≈ ${sayi(p.g)} g</span></button>` : '')).join('');
+    sayfa.querySelector('[data-miktar-etiket]').textContent = gramModu() ? 'Miktar (gram)' : `Kaç ${porlar[secili].ad.replace(/^1\s+/, '')}? 1 ${porlar[secili].ad.replace(/^1\s+/, '')} = ${sayi(porlar[secili].g)} g`;
+    sayfa.querySelector('[data-miktar-birim]').textContent = gramModu() ? 'gram' : porlar[secili].ad.replace(/^1\s+/, '');
     if (document.activeElement !== miktarG) miktarG.value = ondalik(miktar);
     onizlemeCiz();
+    gramCetveli();
   }
   function onizlemeCiz() {
     const d = besinDeger(besin, gram());
@@ -362,6 +410,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       const g = gram();
       secili = yeni;
       miktar = gramModu() ? Math.round(g) : 1;
+      cetvelKutu.innerHTML = ''; cetvelModu = null;
       ciz(); return;
     }
     if (e.target.closest('[data-el-rehber]')) { elRehberiAc(eller); return; }

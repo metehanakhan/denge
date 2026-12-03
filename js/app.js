@@ -100,9 +100,9 @@ function ustBarCiz(rota) {
       <h1>${r.ad}
         <span class="alt-baslik">${tarihYaz(g)}</span></h1>
       <div class="tarih-sec">
-        <button class="ikon-dugme" data-gun="-1" aria-label="Önceki gün">${ikon('sol')}</button>
+        ${rota === 'ogunler' ? '' : `<button class="ikon-dugme" data-gun="-1" aria-label="Önceki gün">${ikon('sol')}</button>`}
         <button class="ikon-dugme tarih-yazi" data-gun-sec aria-label="Tarih seç: ${etiket}">${ikon('takvim')}</button>
-        <button class="ikon-dugme" data-gun="1" aria-label="Sonraki gün" ${g >= bugunA ? 'disabled style="opacity:.3"' : ''}>${ikon('sag')}</button>
+        ${rota === 'ogunler' ? '' : `<button class="ikon-dugme" data-gun="1" aria-label="Sonraki gün" ${g >= bugunA ? 'disabled style="opacity:.3"' : ''}>${ikon('sag')}</button>`}
         <input type="date" class="gizli-tarih" max="${bugunA}" value="${g}" aria-label="Tarih seç" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
       </div>`;
   } else {

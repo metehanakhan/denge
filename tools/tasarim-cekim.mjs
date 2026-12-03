@@ -49,6 +49,9 @@ export const EKRANLAR = [
 // Alt durumlar: yalnızca telefon · koyu · dolu
 const EKLER = [
   { id: 'yemek-ekle-porsiyon', rota: 'ogunler', hazirla: `${ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")}` },
+  // R5: el ölçüsü kartları ve gramda cetvel
+  { id: 'yemek-ekle-el', rota: 'ogunler', hazirla: ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('tavuk-gogsu-izgara'), { tarih: a, ogun: 'aksam' })") },
+  { id: 'yemek-ekle-gram', rota: 'ogunler', hazirla: `${ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('kuru-fasulye'), { tarih: a, ogun: 'ogle' })")} await new Promise((r) => setTimeout(r, 500)); [...document.querySelectorAll('.sayfa [data-por]')].find((b) => b.textContent.trim() === 'Gram').click();` },
   { id: 'yemek-ekle-tek-satir', rota: 'ogunler', hazirla: ac('/js/yemekSec.js', "m.hizliEkleAc({ tarih: a, ogun: 'ogle' })") },
   { id: 'tarifler-alisveris', rota: 'ogunler', hazirla: ac('/js/haftalikEkran.js', 'm.alisverisAc()') },
   { id: 'vucut-olcu-gunu', rota: 'vucut', hazirla: ac('/js/views/vucut.js', "m.bolgeAc('boyun', { sirali: true, liste: m.TEMEL_BOLGELER })") },
