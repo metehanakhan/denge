@@ -127,6 +127,15 @@ async function cek(e, cihaz, tema, durum, tam = false) {
     }
   }
   await bekle(700); // açılış animasyonları ve fotoğraf önizlemeleri
+  // İçerik hazır olana dek bekle (koordinatör, 3 Aralık: iskelet kutuları, boş manken, kırık görsel çekilmişti)
+  const HAZIR = `const g = (x) => x.offsetParent || getComputedStyle(x).position === 'fixed';
+    const img = [...document.querySelectorAll('img')].filter((i) => g(i) && !i.closest('[hidden]') && i.loading !== 'lazy');
+    const iskelet = [...document.querySelectorAll('.iskelet, .iskelet-satir, .m3-bekle, .yukleniyor')].filter(g).length;
+    return img.every((i) => i.complete) && !iskelet`;
+  for (let i = 0; i < 80 && !(await js(`return (() => { ${HAZIR} })()`)); i++) await bekle(100);
+  const kirik = await js(`return [...document.querySelectorAll('img')].filter((i) => i.offsetParent && i.complete && !i.naturalWidth).map((i) => i.getAttribute('src'))`);
+  if (kirik.length) process.stdout.write(`  ! ${e.id}: kırık görsel ${kirik.join(', ')}
+`);
   let goruntu;
   if (tam) {
     // Sabit alt menü ortada kalmasın: görünür alanı içerik boyuna büyüt, çek, geri al

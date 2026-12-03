@@ -384,6 +384,23 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
 
 // Prompt R0 (KOORDINATOR "Tam ekran bozuk"): durum çubuğu 47 px, jest çizgisi 34 px benzetimi (pencere yüksekliğine göre).
 // Hiçbir yazı, simge ya da düğme üst 47 / alt 34 px içine girmez (5 ekran, alt sayfa, kart pencere).
+// Koordinatör (3 Aralık): görüntülerde kırık resim, boş manken ve iskelet kutuları görüldü
+await adim('İçerik yüklenir: görseller açılır, manken çizilir, öğün kartları dolu, ölç görseli var', async () => {
+  const kirik = () => js(`return [...document.querySelectorAll('img')].filter((i) => i.offsetParent && i.complete && !i.naturalWidth).map((i) => i.getAttribute('src'))`);
+  await git('/?icerik=1#/ogunler');
+  for (let i = 0; i < 50 && !(await js(`return document.querySelectorAll('.ogun-kart').length >= 3 && !document.querySelector('#icerik .iskelet')`)); i++) await bekle(100);
+  dogrula(await js(`return document.querySelectorAll('.ogun-kart').length >= 3 && !document.querySelector('#icerik .iskelet')`), 'Öğünler kartları dolmadı');
+  await git('/?icerik=2#/vucut');
+  for (let i = 0; i < 80 && !(await js(`const im = document.querySelector('.m3-katman img'); return !!im && im.complete && im.naturalWidth > 0`)); i++) await bekle(100);
+  dogrula(await js(`const im = document.querySelector('.m3-katman img'); return !!im && im.naturalWidth > 0 && document.querySelectorAll('.m3-halka').length >= 4`), 'manken çizilmedi');
+  await js(`(await import('/js/olcumModu.js')).olcumAc('bel', { liste: ['bel', 'karin'] })`);
+  for (let i = 0; i < 60 && !(await js(`const im = document.querySelector('.om-kucuk-gorsel img'); return !!im && im.complete && im.naturalWidth > 0`)); i++) await bekle(100);
+  dogrula(await js(`const im = document.querySelector('.om-kucuk-gorsel img'); return !!im && im.naturalWidth > 0`), 'ölç ekranının küçük görseli yüklenmedi');
+  const k = await kirik();
+  dogrula(!k.length, 'kırık görsel: ' + k.join(', '));
+  await js(`history.back()`); await bekle(400);
+});
+
 await adim('Görünüm: ana ekranlarda yazılar üst üste binmez, yatay taşma yok', async () => {
   const { BINME_JS } = await import('./binme-tarama.mjs');
   const sorunlar = [];
