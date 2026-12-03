@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// K7 taşma denetimi (ANA_PLAN §0.3): bütün sekme ve alt sayfalar, 360 / 390 / 412 px, yeni ve demo profilleri.
+//   node tools/tasma-denetimi.mjs            → sorun varsa listeler, çıkış kodu 1
+//   node tools/tasma-denetimi.mjs --hizli    → yalnız 360 px ve yeni profil (duman testi için)
+// Denetlenen:
+//   1. Sayfada yatay kayma: document.scrollingElement.scrollWidth > innerWidth
+//   2. Ekrandan taşan öğe: kutusu görünür alanın dışına çıkan ve yatay kaydırılan/kırpılan bir atası olmayan öğe
+//   3. Kesilen metin: overflow gizli, metni sığmıyor ve üç nokta (text-overflow: ellipsis) yok
+import { tarayiciAc, bekle } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
+
+const HIZLI = process.argv.includes('--hizli');
+const ac = (m, f) => `const m = await import('${m}'); const st = await import('/js/store.js'); const a = st.anahtar(); ${f};`;
+const tikla = (e) => `document.querySelector('[data-e="${e}"]')?.click()`;
+export const YERLER = [
+  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['ilerleme', 'ilerleme'], ['daha', 'daha'],
+  ['yemek-ekle', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'ogle' })")],
+  ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
+  ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
+  ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
+  ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
+  ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
+  ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
+  ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
+  ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form'].map((t) => [t, 'vucut', ac('/js/saglikEkran.js', `m.saglikAc('${t}')`)]),
+  ['adim', 'bugun', ac('/js/adimEkran.js', 'm.adimDetayAc(a)')],
+  ['antrenman', 'vucut', ac('/js/antrenmanEkran.js', 'm.antrenmanAc(a)')],
+  ['olcum-bel', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('bel')")],
+  ['olcum-kol', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('kol')")],
+  ['rapor', 'daha', ac('/js/raporEkran.js', 'm.raporAc()')],
+];
+const GENISLIK = HIZLI ? [[360, 780]] : [[360, 780], [390, 844], [412, 915]];
+const PROFIL = HIZLI ? ['yeni'] : ['yeni', 'demo'];
+
+const OLC = `return (() => {
+  const W = innerWidth, sorun = [];
+  const se = document.scrollingElement;
+  if (se.scrollWidth > W + 1) sorun.push({ tur: 'sayfa-yatay', ayrinti: se.scrollWidth + ' > ' + W });
+  const gor = (e) => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
+  const kirpan = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowX !== 'visible' || s.overflow === 'hidden' || s.clipPath !== 'none') return a; } return null; };
+  const ad = (e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/).slice(0, 2).join('.') : '') + ' "' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30) + '"';
+  // Alt sayfa açıksa yalnız en üstteki sayfa denetlenir (arkadaki sekme görünmüyor)
+  const kok = [...document.querySelectorAll('.sayfa')].filter(gor).at(-1) || document.body;
+  const anlamli = (e) => (e.innerText || '').trim() || /^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|VIDEO|svg|A)$/.test(e.tagName);
+  // Ekran okuyucu metni (1 px kırpılmış) taşma sayılmaz
+  const okuyucu = (e) => e.closest('.gizli-metin, .sr-only') || (e.getBoundingClientRect().width <= 1);
+  for (const e of kok.querySelectorAll('*')) {
+    if (e.closest('svg') && e.tagName !== 'svg') continue;
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height || !gor(e) || !anlamli(e) || okuyucu(e)) continue;
+    // 2. ekrandan taşan öğe (kırpan ya da kaydıran atası yoksa)
+    if ((r.right > W + 1 || r.left < -1) && !kirpan(e) && getComputedStyle(e).position !== 'fixed') sorun.push({ tur: 'ekran-disi', ayrinti: ad(e) + ' ' + Math.round(r.left) + '–' + Math.round(r.right) });
+    // 2b. kırpan atanın dışında kalan yazı (kaydırılabilir ata değilse)
+    const k = kirpan(e);
+    if (k && e.childElementCount === 0 && (e.innerText || '').trim()) {
+      const ks = getComputedStyle(k), kr = k.getBoundingClientRect();
+      const kayar = /auto|scroll/.test(ks.overflowX);
+      if (!kayar && (r.right > kr.right + 1 || r.left < kr.left - 1) && kr.width > 40) sorun.push({ tur: 'kirpilan', ayrinti: ad(e) + ' kutu ' + Math.round(kr.left) + '–' + Math.round(kr.right) + ', yazı ' + Math.round(r.left) + '–' + Math.round(r.right) });
+    }
+    // 3. kesilen metin
+    const s = getComputedStyle(e);
+    if (e.childElementCount === 0 && (e.innerText || '').trim() && (s.overflow === 'hidden' || s.overflowX === 'hidden') && e.scrollWidth > e.clientWidth + 1 && s.textOverflow !== 'ellipsis' && s.whiteSpace === 'nowrap')
+      sorun.push({ tur: 'kesik-metin', ayrinti: ad(e) });
+  }
+  return sorun;
+})()`;
+
+const t = await tarayiciAc({ genislik: 360, yukseklik: 780, olcek: 1 });
+const { js, git, boyut, kapat } = t;
+const sonuc = [];
+let n = 0;
+for (const profil of PROFIL) for (const [g, y] of GENISLIK) {
+  await boyut(g, y, 1, true);
+  await git('/?hazirla#/daha'); await bekle(400);
+  await profilYukle(js, profil);
+  for (const [ad, rota, hazirla] of YERLER) {
+    await git(`/?c=${++n}#/${rota}`); await bekle(600);
+    if (hazirla) { try { await js(hazirla); } catch (e) { sonuc.push({ yer: ad, profil, g, tur: 'acilmadi', ayrinti: String(e.message).slice(0, 80) }); continue; } await bekle(700); }
+    for (const s of await js(OLC)) sonuc.push({ yer: ad, profil, g, ...s });
+  }
+}
+// Aynı sorunu genişlikler arasında birleştir
+const anahtar = (s) => `${s.yer} | ${s.tur} | ${s.ayrinti.replace(/\d+–\d+|\d+ > \d+/g, '…')}`;
+const grup = new Map();
+for (const s of sonuc) { const k = anahtar(s); if (!grup.has(k)) grup.set(k, { ...s, yerler: [] }); grup.get(k).yerler.push(`${s.profil}/${s.g}`); }
+if (grup.size) {
+  console.log(`Taşma: ${grup.size} sorun`);
+  for (const [, s] of grup) console.log(`  ✗ ${s.yer} [${s.tur}] ${s.ayrinti}  (${[...new Set(s.yerler)].join(', ')})`);
+} else console.log(`Taşma yok (${YERLER.length} yer × ${GENISLIK.length} genişlik × ${PROFIL.length} profil)`);
+if (t.hatalar.length) console.log('Konsol hatası:', [...new Set(t.hatalar)].slice(0, 5).join(' | '));
+await kapat();
+process.exit(grup.size ? 1 : 0);

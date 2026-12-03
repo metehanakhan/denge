@@ -253,7 +253,7 @@ export function render(kok) {
   // Prompt M: enerji hesabının kullandığı yağ oranı (Navy + RFM ortalaması; 6 puandan fazla ayrışırsa RFM)
   const yd = (son.bel || son.karin) ? yagDurumu(p, son) : null;
   const ydSatir = yd && yd.rfm != null ? `
-        <div class="liste-ogesi" data-yag-durumu><span class="esnek"><b>Hesapta kullanılan yağ oranı <button type="button" class="soru" data-hikaye="yag-orani" aria-label="Yağ oranı nasıl hesaplanır?">?</button></b><span>${yd.navy != null ? `Navy %${ondalik(yd.navy)}, ` : ''}RFM %${ondalik(yd.rfm)}${yd.ayrisma ? ', ayrıştı, ölçünü kontrol et' : ''}</span></span>
+        <div class="liste-ogesi" data-yag-durumu><span class="esnek"><b class="ad-ekli"><span class="ad">Hesapta kullanılan yağ oranı</span><button type="button" class="soru" data-hikaye="yag-orani" aria-label="Yağ oranı nasıl hesaplanır?">?</button></b><span>${yd.navy != null ? `Navy %${ondalik(yd.navy)}, ` : ''}RFM %${ondalik(yd.rfm)}${yd.ayrisma ? ', ayrıştı, ölçünü kontrol et' : ''}</span></span>
           <span class="sag-deger">%${ondalik(yd.oran)}<small>${yd.yontem === 'ortalama' ? 'ortalama' : 'RFM'}</small></span></div>` : '';
   const gosterge = `
     <section class="kart" data-tur="kompozisyon">

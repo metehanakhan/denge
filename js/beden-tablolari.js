@@ -7,6 +7,10 @@
 
 export const KONTROL_TARIHI = '2026-11-30';
 const r = (alt, ust = alt) => [alt, ust];
+// Jean boyu (L) formülü: iç bacak ÷ 2,54, en yakın çift (PANTOLON_REHBERI §2). Tablo sınırları bu formülden üretilir:
+// L, (L − 1) ile (L + 1) inç arası (ör. L30/L32 sınırı 31 inç = 78,74 cm). beden.js ve pantolonKalip.js de bunu kullanır.
+export const INC = 2.54;
+export const jeanLBoylari = (liste = [30, 32, 34, 36]) => liste.map((l) => ({ ad: `L${l}`, icBacak: r(Math.round((l - 1) * INC * 100) / 100, Math.round((l + 1) * INC * 100) / 100) }));
 
 export const TABLOLAR = [
   // ---------- Zara ----------
@@ -206,6 +210,20 @@ export const TABLOLAR = [
       { ad: 'L (52)', gogus: r(104), bel: r(94) }, { ad: 'XL (54)', gogus: r(110), bel: r(100) }, { ad: 'XXL (56)', gogus: r(118), bel: r(108) },
       { ad: '3XL (58)', gogus: r(126), bel: r(116) }, { ad: '4XL (60)', gogus: r(134), bel: r(124) },
     ],
+  },
+  // F0.9 (PLAN_BEDEN2 s4, PANTOLON_REHBERI §2): marka tablosu yoksa "Türkiye genel (yaklaşık)". Boşluklar orta noktadan bölünür.
+  {
+    id: 'tr-e-jean', marka: 'Türkiye genel', cins: 'e', tur: 'jean', dogrulandi: false, tarih: '2026-12-03', standart: true, ortaNokta: true,
+    kaynak: 'docs/tasarim/yeni/PANTOLON_REHBERI.md §2',
+    not: 'Türkiye genel jean W (yaklaşık). W44 ve W46 koordinatör eklentisi (aynı 5 cm adım). Marka tablosu her zaman önce gelir.',
+    boylar: jeanLBoylari(),
+    bedenler: [[30, 78], [32, 83], [34, 88], [36, 93], [38, 98], [40, 103], [42, 108], [44, 113], [46, 118]].map(([w, alt]) => ({ ad: `W${w}`, bel: r(alt, alt + 3) })),
+  },
+  {
+    id: 'tr-e-kumas', marka: 'Türkiye genel', cins: 'e', tur: 'pantolon', dogrulandi: false, tarih: '2026-12-03', standart: true, ortaNokta: true,
+    kaynak: 'docs/tasarim/yeni/PANTOLON_REHBERI.md §2',
+    not: 'Kumaş ve chino pantolon, TR numara ≈ W + 16 (yaklaşık). Bel aralıkları genel jean tablosuyla aynı.',
+    bedenler: [[30, 78], [32, 83], [34, 88], [36, 93], [38, 98], [40, 103], [42, 108], [44, 113], [46, 118]].map(([w, alt]) => ({ ad: `${w + 16} (W${w})`, bel: r(alt, alt + 3) })),
   },
   {
     id: 'tr-e-takim', marka: 'Türkiye genel', cins: 'e', tur: 'takim', dogrulandi: false, tarih: KONTROL_TARIHI, standart: true,

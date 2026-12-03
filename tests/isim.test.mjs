@@ -47,7 +47,11 @@ test('ad, alt başlık, Android adı ve APK dosya adı Kiloa; kimlikler değişm
   assert.match(oku('sw.js'), /denge-v\d+\.\d+\.\d+/, 'sw önbellek adı değişmez');
   assert.match(oku('js/store.js'), /'denge\.v1'/, 'depolama anahtarı değişmez');
   const yml = oku('.github/workflows/android.yml');
-  assert.match(yml, /kiloa-\$\{\{ steps\.surum\.outputs\.ad \}\}\.apk/);
+  assert.match(yml, /echo "dosya=kiloa-\$ad\$ek"/);
+  assert.match(yml, /files: \$\{\{ steps\.surum\.outputs\.dosya \}\}\.apk/);
+  // K9: -on etiketi ön sürüm (pre-release), en son sürüm sayılmaz
+  assert.match(yml, /\*-on\) on=true; ek="-on"/);
+  assert.match(yml, /prerelease: \$\{\{ steps\.surum\.outputs\.on \}\}/);
   assert.match(yml, /grep -oP "denge-v/);
   assert.match(oku('js/rapor.js'), /Kiloa, sağlık özeti/);
 });

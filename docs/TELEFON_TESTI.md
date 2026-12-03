@@ -2,6 +2,13 @@
 
 APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **Sorun: …** yaz (ne oldu, hangi ekranda). Bitince bu dosyayı Code'a ver (Prompt 16).
 
+## 1.14.0'da dene (5 madde)
+- [ ] **Grafikler:** İlerleme'de kilo ve kalori grafiğine dokun ve parmağını kaydır; seçilen günün değeri kartın üstünde görünüyor, parmağı kaldırınca 1,5 sn sonra geri dönüyor. "Değerler" tablo açıyor.
+- [ ] **Tansiyon:** Ölçüm > Sağlık > Tansiyon: her ölçüm daire (büyük) ve elmas (küçük) olarak görünüyor, 1H / 1A / 3A değişiyor, altta "Normal · … gün" özeti var.
+- [ ] **Uyarı kartları:** Bugün'de koç kartları (haftalık kontrol, uyku, yedek hatırlatma) yeni görünümde; kırmızı yalnız tansiyon acil kartında.
+- [ ] **Ad:** Ana ekranda ve uygulama çekmecesinde ad "Kiloa"; 1.13.3'ün üstüne kurulunca veriler duruyor; yan menüde "Kişisel Kilo Koçu".
+- [ ] **Yedek klasörü:** Daha > Yedekle ve taşı → otomatik yedek Belgeler/Kiloa klasörüne yazılıyor; "Yedekten geri yükle" ile eski Belgeler/Denge dosyası da seçilebiliyor.
+
 ## Kurulum ve güncelleme
 - [ ] APK kuruldu, simge ana ekranda düzgün (kesik/bulanık değil); varsayılan F6 (mercan dalgalı şerit, siyah zemin)
 - [ ] Daha > Görünüm > Uygulama simgesi: Mevcut'u seç → birkaç saniye içinde ana ekran simgesi değişti (kısayol kaybolduysa uygulama çekmecesinde tek "Kiloa" var mı?)

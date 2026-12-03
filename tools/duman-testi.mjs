@@ -134,7 +134,7 @@ await adim('Yedek al (dosya iner)', async () => {
   for (let i = 0; i < 30 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
   dogrula(yedekDosyasi, 'yedek dosyası inmedi');
   const y = JSON.parse(await readFile(join(indirme, yedekDosyasi), 'utf8'));
-  dogrula(y.uygulama === 'denge' && y.veri.v === 2 && y.veri.olcum.length, 'yedek içeriği eksik');
+  dogrula(y.uygulama === 'denge' && y.veri.v === 3 && y.veri.olcum.length && y.veri.giysiOlcu && typeof y.veri.giysiOlcu === 'object', 'yedek içeriği eksik');
 });
 
 await adim('Sıfırla ve yedeği geri yükle', async () => {
@@ -171,7 +171,7 @@ const ekranlariDolas = async (onEk = '') => {
 await adim('1.0 yedeği: göç ve her ekran', async () => {
   await js(`(await import('/js/store.js')).store.iceAktar(${JSON.stringify(await readFile(join(KOK, 'tests/fixtures/yedek-1.0.json'), 'utf8'))});`);
   const v = await veri();
-  dogrula(v.v === 2 && v.program && v.profil.mod === 'kayip', 'göç yapılmadı');
+  dogrula(v.v === 3 && v.program && v.profil.mod === 'kayip' && v.giysiOlcu && !Array.isArray(v.giysiOlcu), 'göç yapılmadı');
   await turlariKapat();
   await ekranlariDolas();
   for (const ac of [`(await import('/js/haftalikEkran.js')).haftalikMenuAc()`, `(await import('/js/modEkran.js')).modlarAc()`, `(await import('/js/raporEkran.js')).raporAc()`, `(await import('/js/kocEkran.js')).egerPlanlariAc()`]) {
@@ -321,10 +321,10 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   await js(`document.querySelector('.hk-kapat')?.click()`); await bekle(300);
 });
 
-await adim('Tek tartıda grafik boş kalmaz: soluk bant ve "2 tartıdan sonra" metni', async () => {
+await adim('Tek tartıda grafik boş kalmaz: ilk hafta tartı noktası ve "7 tartıdan sonra" metni', async () => {
   await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tarti = [s.tarti.at(-1)]; });`);
   await git('/?tek=1#/ilerleme'); await bekle(500);
-  dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-az") && /2 tartıdan sonra/.test(document.querySelector("[data-kilo-grafik]").textContent)'), 'az veri görünümü yok');
+  dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-tartilar circle") && /7 tartıdan sonra/.test(document.querySelector("[data-tur=\\"kilo\\"]").textContent)'), 'ilk hafta görünümü yok');
 });
 
 await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim', async () => {
@@ -552,6 +552,16 @@ await adim('Açılış süresi (CPU 4× yavaş, orta seviye Android benzeri) < 1
   const en = Math.min(...sureler);
   console.log(`    ilk çizim: ${sureler.join(', ')} ms`);
   dogrula(en < 1500, `ilk çizim ${en} ms`);
+});
+
+// ---------- K6–K8 kapıları (ANA_PLAN §0.3): ayrı araçlar, kendi tarayıcılarıyla ----------
+const { execFile } = await import('node:child_process');
+const arac = (ad, ...arg) => new Promise((coz) => execFile(process.execPath, [join(KOK, 'tools', ad), ...arg], { timeout: 600000, maxBuffer: 4 << 20 },
+  (h, cikti, hata) => coz({ kod: h ? (h.code ?? 1) : 0, cikti: String(cikti || '') + String(hata || '') })));
+await adim('K7 taşma: sekme ve alt sayfalar 360 px, yeni kullanıcı (tam denetim: tools/tasma-denetimi.mjs)', async () => {
+  const r = await arac('tasma-denetimi.mjs', '--hizli');
+  dogrula(r.kod === 0, r.cikti.trim().split('
+').slice(0, 6).join(' | '));
 });
 
 // ---------- Kapanış ----------

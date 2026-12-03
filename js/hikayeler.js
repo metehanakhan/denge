@@ -169,7 +169,8 @@ function sozluk(b) {
     ],
     trend: [
       v(C.zigzag(), 'Günlük tartı gürültülüdür', 'Su, tuz ve bağırsak içeriği tartıyı bir günde 1–2 kg oynatır.'),
-      v(C.trend(), 'Trend gürültüyü süzer', 'Tartı bir gün 1 kg artsa da trend yalnızca biraz kıpırdar. Yönüne bak.'),
+      // İnceleme 3, madde 3: Bugün kilo kartındaki "İlk 2 haftada…" paragrafı buraya taşındı
+      v(C.trend(), 'Trend gürültüyü süzer', 'Tartı bir gün 1 kg artsa da trend yalnızca biraz kıpırdar. Yönüne bak.', { kucuk: 'İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen.' }),
     ],
     bki: [
       v(C.sayiKart('kg ÷ boy²', 'beden kitle indeksi'), 'Kilonun boyuna göre ölçüsü', 'Kilonun, metre cinsinden boyunun karesine bölümü.'),

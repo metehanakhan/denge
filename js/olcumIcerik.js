@@ -37,6 +37,25 @@ export function ogrenMetni(r, cins = 'e') {
   return { bul: [a[1] || a[0], a[0]], sar: [a[2] || 'Mezurayı yere paralel sar.', 'Arkada da aynı yükseklikte olsun.'], oku: [a[3] || 'Sıkmadan oku.', 'Mezura tene değsin, gömülmesin.'] };
 }
 
+// Nirengi etiketinin yönü (İnceleme 3/2). x: noktanın merkezi (px, medyanın solundan), W: medya genişliği,
+// genislik: etiketin tek satır genişliği. Nokta 18 px, nokta ile etiket arası 8 px, kenar payı pay.
+// Dönen: { yon: 'sag' | 'sol', azami: null | px }; azami verilirse etiket o genişlikte iki satıra kırılır.
+export const ETIKET_EN_DAR = 72;
+export function etiketYonu({ x, W, genislik, pay = 6, yaricap = 9, ara = 8 }) {
+  const sag = W - pay - (x + yaricap + ara);
+  const sol = x - yaricap - ara - pay;
+  if (genislik <= sag) return { yon: 'sag', azami: null };
+  if (genislik <= sol) return { yon: 'sol', azami: null };
+  const yon = sol > sag ? 'sol' : 'sag';
+  return { yon, azami: Math.floor(Math.max(ETIKET_EN_DAR, yon === 'sol' ? sol : sag)) };
+}
+
+// Kutunun içine itme: kutu ve oge { sol, ust, sag, alt } (aynı eksende). Öğe kutudan büyükse sol/üst kenara hizalanır.
+export function kutuIcineIt(kutu, oge, pay = 6) {
+  const it = (a0, a1, b0, b1) => (b0 < a0 + pay ? a0 + pay - b0 : b1 > a1 - pay ? Math.max(a1 - pay - b1, a0 + pay - b0) : 0);
+  return { dx: Math.round(it(kutu.sol, kutu.sag, oge.sol, oge.sag) * 10) / 10 || 0, dy: Math.round(it(kutu.ust, kutu.alt, oge.ust, oge.alt) * 10) / 10 || 0 };
+}
+
 // Her adımın görseli (test: temel bölgelerde üçü birbirinden farklı)
 export function adimGorselleri(cins, id, tema = 'gece') {
   if (KLIPLI.includes(id)) {

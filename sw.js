@@ -2,7 +2,7 @@
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır).
-const SURUM = 'denge-v1.13.3';
+const SURUM = 'denge-v1.14.0';
 const DOSYALAR = [
   './',
   './index.html',
@@ -80,6 +80,8 @@ const DOSYALAR = [
   './js/beden.js',
   './js/beden-tablolari.js',
   './js/bedenEkran.js',
+  './js/bedenTakvim.js',
+  './js/giysiOlcu.js',
   './js/rapor.js',
   './js/raporEkran.js',
   './js/haftalikEkran.js',

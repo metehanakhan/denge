@@ -10,7 +10,7 @@ import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titre
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
 import { mankenVeri, klipYolu, KLIPLI, yakinYol, seviyeBki, karisim } from './manken.js';
-import { SAHIP, ORTA_AD, ADIMLAR, ogrenMetni, adimGorselleri } from './olcumIcerik.js';
+import { SAHIP, ORTA_AD, ADIMLAR, ogrenMetni, adimGorselleri, etiketYonu, kutuIcineIt } from './olcumIcerik.js';
 import { olcuKaydet, ortalama, TEMEL_BOLGELER, YANLIS_METIN } from './views/vucut.js';
 
 let konumSoz = null;
@@ -41,7 +41,17 @@ export function olcumAc(id, { liste = null } = {}) {
   const gun = liste ? { liste: [...liste], sonuclar: {} } : null;
   let r, asama, adim, tarih = anahtar(), degerler, ikinci, ucuncu, hataGoster = false;
 
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Ölçüm', sinif: 'olcum-modu', icerik: '<div class="om" data-om></div>' });
+  // Tam ekran açıkken alttaki sayfa belge kaydırmasına katılmasın (İnceleme 3/1): html ve body ekran boyuna kilitlenir,
+  // kaydırma konumu body içinde korunur, kapanınca pencereye geri verilir.
+  // Çift dokunuşla ikinci kez açılmasın: ikincisi kilidi erken kaldırıp sayfayı başa atıyordu (çapraz inceleme)
+  const acik = document.querySelector('.sayfa.olcum-modu');
+  if (acik) return { kapat: () => acik.querySelector('[data-kapat]')?.click() };
+  const html = document.documentElement, y0 = window.scrollY;
+  let gozlem = null;
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Ölçüm', sinif: 'olcum-modu', icerik: '<div class="om" data-om></div>',
+    onKapat: () => { gozlem?.disconnect(); html.classList.remove('olcum-acik'); window.scrollTo(0, y0); } });
+  html.classList.add('olcum-acik');
+  document.body.scrollTop = y0;
   const kok = sayfa.querySelector('[data-om]');
 
   function bolgeBasla(yeni) {
@@ -58,6 +68,7 @@ export function olcumAc(id, { liste = null } = {}) {
     </div>${gun ? `<div class="om-ilerleme" aria-hidden="true">${gun.liste.map((b, i) => `<i class="${i < sira() || (i === sira() && asama === 'sonuc') ? 'bitti' : i === sira() ? 'simdi' : ''}"></i>`).join('')}</div>` : ''}`;
 
   function ciz() {
+    if (asama !== 'ogren') { gozlem?.disconnect(); gozlem = null; }
     kok.className = `om om-${asama}`;
     if (asama === 'ogren') ogrenCiz();
     else if (asama === 'olc') olcCiz();
@@ -71,16 +82,18 @@ export function olcumAc(id, { liste = null } = {}) {
     const m = ogrenMetni(r, cins);
     const g = adimGorselleri(cins, r.id, tema());
     const klipli = KLIPLI.includes(r.id);
+    // Metin alanı üç adımın en uzununa göre yer ayırır: adım değişince medya boyu zıplamasın
+    const olcu = ADIMLAR.map(([k]) => `<div class="om-metin-ic" aria-hidden="true"><h2 class="om-cumle">${esc(m[k][0])}</h2><p>${esc(m[k][1])}</p></div>`).join('');
     kok.innerHTML = `${ust()}
-      <figure class="om-medya${klipli ? ' klipli' : ''}" data-om-medya>
+      <div class="om-medya-yer"><figure class="om-medya${klipli ? ' klipli' : ''}" data-om-medya>
         ${klipli ? `<video muted playsinline preload="auto" width="720" height="720" aria-hidden="true">
           <source src="${klipYolu(cins, r.id, tema(), 'mp4')}" type="video/mp4"><source src="${klipYolu(cins, r.id, tema(), 'webm')}" type="video/webm"></video>` : ''}
         <img class="om-poster" alt="" decoding="async">
         <div class="om-kaplama" data-om-kaplama></div>
         <button type="button" class="klip-oynat" data-om-oynat aria-label="Oynat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg></button>
-      </figure>
+      </figure></div>
       <div class="om-adimlar" role="tablist" aria-label="Adımlar">${ADIMLAR.map(([k, ad], i) => `<button type="button" role="tab" class="om-adim" data-om-adim="${i}" aria-selected="${i === adim}">${i + 1} ${ad}</button>`).join('')}</div>
-      <div class="om-metin" aria-live="polite"><h2 class="om-cumle" data-om-cumle></h2><p data-om-kucuk></p></div>
+      <div class="om-metin"><div class="om-metin-ic" aria-live="polite"><h2 class="om-cumle" data-om-cumle></h2><p data-om-kucuk></p></div>${olcu}</div>
       <div class="om-alt">
         <button type="button" class="dugme hayalet tam om-hata-d" data-om-hata>Sık yapılan hatayı göster</button>
         <button type="button" class="dugme tam" data-om-ileri></button>
@@ -122,6 +135,7 @@ export function olcumAc(id, { liste = null } = {}) {
       }
       if (k === 'bul') { const h = await bulKaplama(); if (ADIMLAR[adim][0] === 'bul' && !hataGoster) kaplama.innerHTML = h; } // geç gelen sonuç başka adımın üstüne yazmasın
       else if (k === 'sar') kaplama.innerHTML = `<span class="om-not yesil">${ikon('tamam', 'k')} ${r.id === 'boyun' ? 'Önde hafif aşağı eğik olabilir' : 'Arkada da aynı yükseklik'}</span>`;
+      etiketYerlestir(medya);
     };
     const bulKaplama = async () => {
       if (KLIPLI.includes(r.id)) {
@@ -141,6 +155,10 @@ export function olcumAc(id, { liste = null } = {}) {
         return (y?.dogru?.isaret || []).map(([ad, x, yy]) => `<span class="om-nokta" style="left:${(((x - 0.5) * 4) / 3 + 0.5) * 100}%;top:${yy * 100}%"><i></i><span>${esc(ad)}</span></span>`).join('');
       } catch { return ''; }
     };
+    // Medya ekrana göre küçülüp büyür: etiketler her boyutta yeniden yerleşir
+    gozlem?.disconnect();
+    gozlem = typeof ResizeObserver === 'function' ? new ResizeObserver(() => etiketYerlestir(kok.querySelector('[data-om-medya]'))) : null;
+    gozlem?.observe(kok.querySelector('[data-om-medya]'));
     adimGoster();
     const git = (i) => { adim = Math.max(0, Math.min(2, i)); hataGoster = false; adimGoster(); };
     kok.onclick = async (e) => {
@@ -169,6 +187,7 @@ export function olcumAc(id, { liste = null } = {}) {
         <span class="yakin-rozet yanlis">${ikon('kapat', 'k')} Yanlış</span></div>`);
       kok.querySelector('[data-om-cumle]').textContent = 'Sık yapılan hata';
       kok.querySelector('[data-om-kucuk]').textContent = YANLIS_METIN[tur] || r.hata;
+      etiketYerlestir(medya);
     };
   }
 
@@ -328,6 +347,32 @@ export function olcumAc(id, { liste = null } = {}) {
 
   bolgeBasla(id);
   return { kapat };
+}
+
+// Etiketler medya kutusunun içinde kalır (İnceleme 3/2): nirengi etiketi sağa sığmazsa sola açılır, iki yana da
+// sığmazsa geniş yana iki satır olur; kalan taşma (üst, alt, çizgi etiketi, not) kutunun içine itilir.
+const ETIKET_PAY = 6;
+function etiketYerlestir(medya) {
+  if (!medya?.isConnected) return;
+  const W = medya.clientWidth, H = medya.clientHeight;
+  if (!W || !H) return;
+  for (const n of medya.querySelectorAll('.om-nokta')) {
+    const sp = n.querySelector(':scope > span');
+    if (!sp) continue;
+    n.classList.remove('sol', 'sarili');
+    sp.style.maxWidth = ''; sp.style.translate = '';
+    const k = etiketYonu({ x: n.offsetLeft, W, genislik: sp.offsetWidth, pay: ETIKET_PAY });
+    if (k.yon === 'sol') n.classList.add('sol');
+    if (k.azami != null) { n.classList.add('sarili'); sp.style.maxWidth = `${k.azami}px`; }
+  }
+  const mr = medya.getBoundingClientRect();
+  const kutu = { sol: mr.left, ust: mr.top, sag: mr.right, alt: mr.bottom };
+  for (const el of medya.querySelectorAll('.om-nokta > span, .om-etiket, .om-not')) {
+    el.style.translate = '';
+    const r = el.getBoundingClientRect();
+    const { dx, dy } = kutuIcineIt(kutu, { sol: r.left, ust: r.top, sag: r.right, alt: r.bottom }, ETIKET_PAY);
+    if (dx || dy) el.style.translate = `${dx}px ${dy}px`;
+  }
 }
 
 // Geçmiş: liste ve silme (bölge kartındaki eski "Geçmiş" bölümü)

@@ -62,7 +62,7 @@ Mevcut ölçüm modunun (OLCUM.md) kart dili kullanılır: kaydırmalı kartlar,
 - **Parmak:** ince kâğıt şerit sar, işaretle, cetvelle ölç. Akşam ölç; yüzük boğumdan geçmeli.
 - **Bilek:** bilek kemiğinin hemen üstü.
 
-Her kartta üç satır: **"Ne zaman ölç?"**, **"Sık mı, gevşek mi?"** ("mezura tene değsin, iki parmak sığmasın"), **"Bu ölçü ne işe yarar?"**.
+Her kartta üç satır: **"Ne zaman ölç?"**, **"Sık mı, gevşek mi?"** ("mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın"), **"Bu ölçü ne işe yarar?"**.
 
 ## 4b. Motor düzeltmeleri (koordinatör denetimi, gerçek ölçülerle denendi)
 
@@ -84,7 +84,7 @@ Mevcut ölçüm modunun dili kullanılır (OLCUM.md: kaydırmalı kartlar, 3B ma
 **Her ölçünün kartları (3–4 kart):**
 1. **Duruş:** manken ya da çizim, nerede durulur.
 2. **Mezura yolu:** animasyonlu sarılış ve doğru yükseklik vurgusu.
-3. **Oku:** mezura nasıl okunur, sık mı gevşek mi; "iki parmak sığmasın, tene değsin".
+3. **Oku:** mezura nasıl okunur, sık mı gevşek mi; "tene değsin; altına bir parmak sığsın, iki parmak sığmasın".
 4. **Sık hata:** kırmızı değil, `dikkat` seviyesi; ör. "Karnını içine çekme", "Mezura arkada aşağı kaymasın".
 
 | Ölçü | Animasyonun anlattığı | Sık hata kartı |

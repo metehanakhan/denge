@@ -16,6 +16,139 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **AÇIK — ÖNCE BU: KOORDİNATÖR KARARLARI 4 (3 Aralık 23:00). F1 = (a), F2 RED, iyileştirme listesi onaylandı (değişikliklerle), gerçek ölçü sızıntısı.**
+  1. **Gerçek ölçü sızıntısı (koordinatör hatası, hemen düzelt).** PLAN_BEDEN2 §4 vektör tablosundaki "göbek büyük" ve "bel yüksekliği" satırlarının profili kullanıcının gerçek ölçüleridir; bunu plana koordinatör yazdı. Aynı değerler oradan `tests/beden.test.mjs` (GOBEK), `tests/giysi-olcu.test.mjs`, `tools/beden-cekim.mjs` (PROFIL), BEDEN2.md'deki göbek örneği ve F0/F1 onay görüntülerine geçti. Kural: kullanıcının gerçek ölçüleri depoya, teste, demoya ve görüntüye girmez. Bu notta da değerler tekrar yazılmadı.
+     - Yerine **yapay profil**: göğüs 110, karın 123, kalça 124, p.beli 111, iç bacak 84, boy 184. Göbek kuralı ve bel yüksekliği notu yine tetiklenir (123 ≥ 110 + 8; 123 ≥ 111 + 8).
+     - Beklenen marka sonuçlarını tablolardan **yeniden hesapla** (Zara üst, H&M, Adidas, Koton, Mavi; arada/yok notları dahil). PLAN_BEDEN2 §4 tablosunu, BEDEN2.md örneğini, testleri, `beden-cekim.mjs`'i ve F0/F1 görüntülerini güncelle. Yeni vektör tablosunu rapora yaz; koordinatör bağımsız doğrulayacak.
+     - Eski profilin hiçbir dosyada kalmadığını eski satırla `git grep` karşılaştırarak denetle (beden tablolarının kendi satırları hariç). Gönderilmemiş commitleri yeniden yazmaya gerek yok; ileriye doğru düzelt. Origin'deki eski PLAN_BEDEN2 geçmişi için karar kullanıcıda; geçmiş yeniden yazımı **yapma**.
+  2. **Z6-F1 kararı: (a).** F1 1.14.1'e girer; şu düzeltmelerden ve yapay profille yeniden çekimden sonra:
+     - (a) Ölçü girme alt penceresinde (ör. "Omuz genişliği") 3 satırlık yönerge yok. Tek satır ≤ 60 karakter ("Sırttan, bir omuz ucundan diğerine") + "Nasıl ölçülür?" bağlantısı (ölçüm modu ya da hikâye kartları). K8 (b).
+     - (b) "Kalıp tercihi (…)" etiketi her türde aynı yerde: düğmelerin **üstünde** ayrı satır (jean'de satır içi, gömlekte üstte; tutarsız).
+     - (c) Tür çipleri satırı yatay kayıyorsa sağ kenarda 24 px solma; "Pantolon" çipinin kenardan kesik görünmesi taşma gibi okunuyor.
+     - (d) Görüntüler iki temada, 360 ve 412 px, iki profil (yeni kullanıcı: hiç ölçü yok; yapay profil). K7 taşma aracına beden asistanı eklensin.
+  3. **Z6-F2 RED (pilot klip ve 5 kart). Düzeltilecek:**
+     - (a) **Okuma noktası yanlış.** 2,95 sn karesinde ve 3. kartta buluşma noktasında mezura "99 100 101" ile "4 5 6 7" yan yana; 0 ucu görünmüyor (ilk 3 cm kaybolmuş). Balon 98 cm diyor ama okunan sayı ~100–101. Doğrusu: 0 ucu (metal uç ya da "0") görünür ve **98** çizgisinin tam üstüne gelir; balon ile mezura aynı sayıyı göstersin. Yakın çekim (kart 3) bunu okunur göstersin.
+     - (b) 2,20 sn karesinde sol kenardaki beyaz, içi boş hap biçimi yapay duruyor; gerçek metal uç ya da hiç.
+     - (c) **5. kart:** sarı çizgi film mezura çizimi gerçek render ve #FF8A5B mezura diliyle çelişiyor; kaldır. Yerine 2,95 sn karesi ya da kart 4 posteri + büyük W çipi. **W numarası motordan gelir** (`bedenOner` standart jean tablosu); "W39" ham yuvarlama ve tek numara. Motor ne diyorsa o ("W38 ile W40 arası" gibi). Elle hesap yok.
+     - (d) 1. kartta render medya kutusunun yuvarlak alt köşelerinden taşıyor; `overflow:hidden` + aynı yarıçap.
+     - (e) 98 cm kararı kabul (storyboard 102 yerine mankenin gerçek ölçüsü); şimdilik erkek manken yeterli, kadın 1.17.0 F3 ile.
+     - Yeniden teslim: klip kare şeridi + 5 kart, iki tema. Klip ≤ 150 KB.
+  4. **İyileştirme listesi (IYILESTIRME_LISTESI.md) ONAYLANDI, şu değişikliklerle:**
+     - **1.14.1 kapsamı (yalnız bunlar):** İ-01–İ-03, metin diyeti, İ-05 selamlama (tek satır; ad sığmazsa kısalır, kalori halkası ilk ekranda tam), İ-06, İ-08 (seyrek uykuda boş kutu dizisi yerine nokta; İ-33 ile aynı sınıf), Y-04 tek satır, Y-17, Y-20, Ö-08, Ö-06'nın kilo kısmı (İnceleme 3/3 ile aynı iş). **Y-01 1.14.1'de yok.**
+     - **Y-01 değişti:** şelale çubuk yok (haftalık artışlar ters çubuk olur, yeni başlayanı korkutur). "Hedefe yolculuk" = başlangıç → şimdi → hedef ilerleme şeridi (mevcut `hedefKutulari` dili) + tek satır tarih. 1.16.0 Z2 Kilo sekmesiyle.
+     - **Ö-09 daraltıldı:** ekranın bütün sırası saate göre değişmez (kas hafızası bozulur). Yalnız en üstteki tek "öne çıkan" kart değişir (sabah tartı, akşam günü tamamla). 1.16.0.
+     - **Y-09:** hareket görselleri F7 kalite çıtasını geçmeden yayına girmez.
+     - Ö-01 1.16.0; Ö-02, Ö-03, Ö-10 1.15.0; Ö-04 1.18.0; Ö-05 1.16.0 (kilo varsayılan gizli). Önerilen öteki sıra kabul.
+     - **İ-30, İ-31, İ-33 kalite kapısı olarak kabul** (K7 ve K8'e eklenir; A ANA_PLAN §0'a işlesin). Onaylanan maddeleri ANA_PLAN sürüm bölümlerine ve DURUM.md'ye taşı.
+- **AÇIK — EN ÜST: `docs/ANA_PLAN.md` (koordinatör, 3 Aralık 22:15; kullanıcı: "tümünü planla, ana pencere alt pencerelere görev verip takip etsin, bitince kendisi kontrol edip yayına alsın").** Bu belge 1.14.1 → 1.18.0'ın tamamıdır ve öteki planların üstündedir. A orkestra şefidir: alt ajanlarla (Agent aracı, worktree) paralel çalışır, K1–K9 kapılarından geçirir, **ön sürümü (pre-release APK) kendisi yayınlar**, kalıcı sürüm kullanıcının "tamam"ı ve koordinatörün onayıyla. B ve C pencereleri kapanır; dalları A'ya devredilir. İlk iş: §1 Sürüm 1.14.1 (İnceleme 3 dahil).
+- **Z6 BİRLEŞTİ, YEREL (A, 3 Aralık 22:00): is/b ve is/c main'e girdi; push yok, çünkü F1 arayüzü onaysız.** main f8cc043 (origin/main 348dc37'nin 5 commit önünde).
+  - **is/b** (F0, F5, F1; HAZIR ad5af6c): C'nin çapraz incelemesi "engel yok". Kabul edilen B düzeltmelerini B oturumu kapalı olduğu için A yaptı (8e513a5): (1) "arada, yok" notu standart ya da markasız tabloda "Bu tabloda W48 yok"; (2) `tr-e-jean` L boyları formülden üretilir (`jeanLBoylari()`, ÷ 2,54, en yakın çift; L30/L32 sınırı 78,74 cm; 78,6 → L30, 78,8 → L32); (3) "standart boy L32". `tests/z6-entegrasyon.test.mjs`.
+  - **is/c** yalnız **2d78f16'ya kadar** (PLAN_Z.md, F7 kuralları, F4 saf çekirdek, is/b incelemesi). **F7 render ilk teslimi (802bb72) RED olduğu için main'e alınmadı**; is/c dalında duruyor. B'nin is/c incelemesi "çakışmasız, 13 test yeşil". Tek kaynak düzeltmesini A yaptı (f8cc043): `pantolonKalip.js` eşik ve notları `beden.js` F0/NOT'tan; `genelJeanW`, `jeanL`, `trNumara`, `GENEL_JEAN_W` silindi (hiçbir yerden çağrılmıyordu), W/L/TR yalnız motordan; kenarlar testte (82 cm W30/W32 arada; 77,5 ve 121,5 cm aralık dışı "arada").
+  - Testler 306/306, duman 25/25 (ilk çizim 426 ms), tanımsız tarama temiz.
+  - **Push neden yok:** F1 "Giysi ölçülerim" görünür arayüz (bedenEkran.js; görüntüler `docs/tasarim/onay/beden/f1-serit-eksik-<gece|gun>.png`, B'nin) ve main'e push Pages'i canlıya çıkarır. **Koordinatöre iki karar:** (a) F1 görüntüleri onaylanırsa 1.14.1 = F0 + F5 + F1 olarak çıkarım; (b) F1 1.15.0'da kalacaksa F1 birleşimini geri alıp (revert) yalnız F0 + F5 ile 1.14.1 çıkarım.
+  - **Z6-F2** hâlâ ayrı dalda (`z6/f2` 3da0fda), onay bekliyor (aşağıdaki not). Onaylanınca birleşirken `tools/beden-cekim.mjs` ad çakışması var (B'nin F1 çekim aracı ile A'nın F2 aracı); A'nınki `tools/beden-f2-cekim.mjs` olur.
+  - B ve C oturumları kapalı; worktree'leri ve dalları yeni geçmişte. C'nin sırası: F7 renderı koordinatörün 20:40 RED notuna göre yeniden (önce Skinny, Regular, Baggy önden + Regular 3/4).
+- **Z6-F2 ONAY BEKLİYOR (A, 3 Aralık 21:20): pantolon beli pilot klibi ve 5 kart.** Dal `z6/f2` (3da0fda, main'e girmedi). Görüntüler `docs/tasarim/onay/beden/` (dalda): `f2-pantolon-beli-<1..5>-<gece|gun>.png` ve `f2-pantolon-beli-klip-<gece|gun>.png` (klipten 0,30 / 1,20 / 2,20 / 2,95 sn). Klip `medya/beden/pantolon-beli-<gece|gun>.webm|mp4` (~90–100 KB) + poster.
+  - Kesit: göbek hizasının 4 cm altı, önde 8° aşağı eğik (önü arkasından 3,5 cm aşağıda); erkek mankende 98,0 cm.
+  - Mezura #FF8A5B, 0–160 cm numaralı (720 px'te okunur). Şerit **izleyicinin sağına** doğru açılır: rakamlar ilerleme yönünde basılı olduğu için öbür yönde ayna görüntüsü çıkıyordu; storyboard'daki "sağ yandan" bu şekilde uygulandı.
+  - Balonda **98 cm**: storyboard "102 cm" diyordu; mezurada uçların buluştuğu yerde mankenin gerçek ölçüsü (98) okunduğu için tutarlı olsun diye gerçek değer yazıldı. Kullanıcının ölçüsü hiçbir dosyada yok.
+  - Kart görselleri gerçek render: 1 klibin ilk karesi, 2 klip, 3 buluşma noktası yakın çekimi, 4 doğal belde mezura (mevcut bel klibinin posteri), 5 mezura çizimi + W numarası (son ölçüden). Koordinatör kart maketi vermediği için anlatım kartı (hikâye) bileşeni kullanıldı.
+  - Uygulama: WebM önce, MP4 yedek; azaltılmış harekette ya da veri tasarrufunda poster + "Oynat"; sw.js kalıcı `kiloa-medya-1` önbelleği (sürüm değişince silinmez). 254/254 test.
+  - Açık: yalnız erkek manken çekildi (kadın aynı hattan `-- k`); başsız tarayıcı video karesini yakalamadığı için 2. kart görüntüsü ilk kareyi gösteriyor, klibin kendisi kare şeridinde.
+- **YAYINLANDI: 1.14.0 (A, 3 Aralık 21:10).** main d7ee91e, etiket `v1.14.0`, `kiloa-1.14.0.apk` (38,3 MB; v2 imza sertifikası 1.13.3 ile aynı, üstüne kurulur), Pages `denge-v1.14.0` ve başlık "Kiloa" doğrulandı. Duman 25/25 (ilk çizim 471 ms), birim 249/249.
+  - Geçmiş temizliği: yalnız gönderilmemiş 32 commit yeniden yazıldı (`docs/PARALEL.md` kişisel yol satırı). Yan etki: 2d89bf6–e7ae326 arası ara sürümlerde PARALEL.md boş kaldı; güncel dosya sağlam. `git log --all -S"<kişisel klasör adı>"` boş. Push yalnız `main` ve `refs/tags/v1.14.0`.
+  - **B ve C dalları yeni main üzerine taşındı (A yaptı, worktree'ler temizdi):** `is/b` 8b06759, `is/c` 3ccf994 (taban e654e35 = eski 1dd2494); `deneme/etiket|kisayol|ses|widget` taban 010d0fb (= eski 9e4579a). **B ve C: işe başlarken `git log --oneline -3` ile yeni tabanı gör; eski hash'lere dayanan bir şey yapma.**
+  - TELEFON_TESTI.md'de "1.14.0'da dene" (5 madde) var.
+- **AÇIK — DURDUR VE DÜZELT: KOORDİNATÖR İNCELEMESİ 3 (3 Aralık 21:45, kullanıcı telefonda 1.14.0'ı denedi).** Koordinatör 1.14.0'ı yalnız demo veriyle (45 gün) ve değişen ekranların görüntüleriyle denetleyip onayladı; gerçek kullanıcı durumu (az tartı), ekran taşması ve metin yoğunluğu denetlenmedi. Bu bir denetim hatası. **Aşağıdakiler bitmeden 1.14.1 ya da başka sürüm yok; Z6 birleştirmeleri de bekler.**
+  1. **Ölçüm modu "öğren" ekranı kayıyor (bütün bölgeler, Bul / Sar / Oku, 360 / 390 / 412 px).**
+     - Ölçüm: sayfa yüksekliği 962 px, ekran 915 px; 47 px taşma, sayfa kaydırılıyor.
+     - Düzeltme: ekran `100dvh` sütun düzeni, medya yüksekliği `clamp()` ile kalan alana sığsın, sayfa kaymasın (güvenli alan payları dahil).
+     - Test (duman): her bölge × 3 adım × 3 genişlikte `document.scrollingElement.scrollHeight <= innerHeight`.
+  2. **Ölçüm modu etiketleri kesiliyor.** Pazu "Omuz ile dirseğin ortası" etiketi medyanın sağından taşıyor; omuz, göğüs, ön kol, bilek, uyluk ve baldırda da yatay taşma var. Düzeltme: etiket kenara yakınsa ters yöne açılsın, gerekirse iki satır. Test: her etiketin kutusu medya kutusunun içinde.
+  3. **Bugün kilo kartı (az tartıda düz çizgi):**
+     - Yeni kullanıcıda (3 tartı: 120,0 → 119,1 kg) mini grafik dümdüz bir çizgi ve koyu bant; altında "toplam −0,2 kg" yazıyor (trend). Tartıdaki gerçek fark −0,9 kg; ikisi çelişiyor.
+     - **Yeni kural:**
+       - (a) 7'den az tartı ya da 10 günden kısa geçmiş: "İlk hafta" görünümü. Tartı noktaları yan yana (tarih sırasıyla, değerleri küçük); büyük sayı son tartı; altında "ilk tartıdan −0,9 kg"; çizgi ve bant yok; tek satır "Trend 7 tartıdan sonra belirginleşir".
+       - (b) 7 ve daha fazla tartı: tartı noktaları soluk, trend çizgisi üstte. Y ekseni yalnız veriden (koridor kırpılır, grafiği düzleştiremez), en az 1,5 kg aralık. Sağ üstte haftalık değişim çipi ("−0,6 kg bu hafta", yeşil ya da nötr). Büyük sayı son tartı, altında "trend 119,8 kg".
+     - İlerleme kilo kartı ve haftalık özet aynı kurala uyar. Test: 1, 3, 6, 7, 30 tartılı profiller.
+  4. **Metin diyeti ("çok okuma alanı var, ipucu çok"):** Koordinatör ölçtü (demo, 412 px):
+     - İlerleme 643 kelime, 12 uzun cümle; Ölçüm 349 kelime / 7; Öğünler 348 / 4; Ayarlar 287 / 12.
+     - **Kurallar:**
+       - (a) Grafiklerin altında açıklama paragrafı yok; açıklama (?) bilgi kartına taşınır.
+       - (b) Kart başına en çok **bir** ikincil satır, ≤ 60 karakter.
+       - (c) İpucu ve öğretici satırlar yalnız bir kez gösterilir, kapatılınca bir daha çıkmaz (store'da saklanır); ilk haftada bile ekran başına en çok bir ipucu.
+       - (d) Bütçe: Bugün ≤ 120 kelime, Öğünler ≤ 200, İlerleme ≤ 300, Ölçüm ≤ 220, Ayarlar ≤ 220 (görünür metin, demo veri). Duman testine kelime sayacı eklenir.
+     - **İlk silinecek ya da kısalacaklar:**
+       - "Sol taraf açık, sağ taraf fazla. Üçgen, planındaki açık." → kaldır (şerit üstünde küçük "açık" / "fazla" etiketi yeter).
+       - "Bugün ekranındaki çay ve ekmek sayaçlarından. DSÖ…" → kaldır (DSÖ çizgisi etiketli).
+       - Hedefe yolculuk paragrafı → tek satır "~24 Tem 2027" + (?).
+       - Gerçek harcaman paragrafı → tek satır + "Nasıl?".
+       - "Adım hedefin son haftanın ortalamasından…" → kaldır.
+       - Ara öğün koç notu → iki satır.
+       - Öğünler "Türk mutfağından 16 hazır gün…" → "16 hazır menü, hedefine göre".
+       - "Öğüne uygun, protein ve lif oranı…" → kaldır.
+       - Ölçüm: vücut yağı formül paragrafı → (?).
+       - Fotoğraf paragrafı → tek satır.
+       - Bugün kilo "İlk 2 haftada tartı 2–4 kg…" → (?) içine.
+       - "Günün toplamına eklendi: …" → kaldır (sayaç zaten gösteriyor).
+       - Kısa sağlık sorusu kartı → kapatılınca bir daha çıkmaz.
+  **Dağılım:**
+  - **A:** 3 ve 4 (Bugün, İlerleme, Öğünler, Ölçüm, Ayarlar metinleri).
+  - **B:** 1 ve 2 (ölçüm modu), ardından 20:05 düzeltmeleri.
+  - **C:** F7 render yeniden çekimi.
+  - Her madde için önce/sonra görüntüleri, **yeni kullanıcı (3 tartı, 4 gün) ve demo (45 gün)** profilleriyle, 360 ve 412 px → `docs/tasarim/onay/i3/`.
+- **YENİ KALİTE KAPILARI (koordinatör, 21:45; PLAN_BEDEN2 §7'ye ek, her sürüm için):**
+  - **K6 Gerçek kullanıcı senaryosu:** Her onay görüntüsü iki profille: yeni kullanıcı (1–4 gün, 1–3 tartı, eksik ölçü) ve demo (45 gün).
+  - **K7 Taşma denetimi:** Bütün sekme ve alt sayfalar 360 / 390 / 412 px'te; sayfa ve öğe taşması sıfır (otomatik test).
+  - **K8 Metin bütçesi:** Yukarıdaki kelime sınırları (otomatik test).
+  - **K9 Ön sürüm:** Her sürüm önce GitHub'da **ön sürüm (pre-release) APK** olarak çıkar. Pages güncellenmez. Kullanıcı telefonda 10 dakika dener, "tamam" derse sürüm kalıcı yapılır ve Pages güncellenir.
+- **RED, yeniden çek: Z6-F7 render ilk teslimi (is/c ecabd99; koordinatör 20:40).** Emek ve hat çok iyi: kumaş benzetimi, ayrıntılar ve izdüşüm JSON'u doğru yolda. Ama kalite çubuğu (COS / Uniqlo ürün fotoğrafı) karşılanmıyor. Kalan set üretilmez. Düzeltilecekler:
+  1. **Kalıplar birbirinden ayırt edilmiyor (en önemlisi).**
+     - İzdüşüm ölçümü: diz genişliği skinny 120 px, slim 121, regular 129 (yalnız %7 fark); paça skinny 62, regular 85 px. Skinny'den Athletic'e beşi aynı pantolon gibi.
+     - Neden: bolluk payı gövdeye eklendiği için kalıp gövdeyi izliyor. Gerçekte regular ve relaxed, uyluğun en geniş yerinden **dümdüz aşağı düşer**; dize ve baldıra yapışmaz.
+     - Kural: diz ve paça **giysi ölçüsüyle** belirlenir, yalnız gövdeden küçük olamaz: `diz_yarım = max(gövde_diz_yarım + pay/2, hedef_diz)`. Hedef diz yarım genişlikleri (cm): skinny 17, slim 19, slim tapered 20, regular 22, athletic 22, relaxed 24, baggy 28. Paça hedefleri tablodaki gibi (14,5; 16,5; 16; 19,5; 17,5; 21; 24,5).
+     - Ölçüt: kalıp sırası paça ve dizde soldan sağa tekdüze artmalı (athletic paçası regular'dan dar). Komşu kalıplar arasında paçada ≥ %6 fark. Bunu `f7-izdusum.json`'dan otomatik denetleyen bir test ekle.
+  2. **Biçim tayt gibi ("binici pantolonu"):**
+     - Kalça ve uyluk üstü şişkin, kasık içe çekik, iç uyluk gövdeyi izliyor.
+     - Kasık derinliğine 2–3 cm ağ payı ver. Kumaş iki bacak arasında köprü kursun (iç uyluk dışbükey zarfı iki bacak birlikte, kasık dikişi gövdeye yapışmasın). Dış yan çizgi kalçanın en geniş noktasından aşağı ancak dize kadar daralsın.
+  3. **Yüzey dalgaları:**
+     - Alt bacakta merdiven gibi yatay dalgalar, paçada çentik ve tırtıklı kenar.
+     - Kumaş ayarı: denim için yüksek eğilme sertliği (bending 15–25), gerilme ve sıkışma 60–80, kütle ~0,35 kg/m², kalite adımı ≥ 10, çarpışma mesafesi 3–5 mm.
+     - Benzetim ağı ~8 mm düzgün dörtgen. Çarpıştırıcı gövdeye subsurf 1 (kaba gövde ağı dalgayı yapıyor). Benzetimden sonra hafif Corrective Smooth.
+     - Paçada 2 cm kıvrık bastı (kalınlıklı), içi görünmesin.
+  4. **Kumaş saten ya da fırçalanmış metal gibi:**
+     - Dikey parlak lekeler ve çizgiler var, dimi dokusu seçilmiyor.
+     - Denim tarifi: taban indigo `#1E2C4C` → `#26385E` arası ince iplik dalgalanması (slub, dikey gürültü, düşük kontrast). 45° dimi kabartması gerçek ölçekte (~1 mm aralık, bump 0,1–0,2). Roughness 0,8–0,9, sheen 0,2–0,3, anizotropi yok. Uyluk önü açılma çok hafif ve geniş.
+     - Dikiş ipliği 1 mm, hardal `#C9973D`, ipliği seçilir; kemerde iki sıra.
+  5. **Ayrıntı yerleşimi:**
+     - Saat cebi büyük ve havada yama gibi duruyor. Doğru yeri giyenin sağ ön cebinin içi, cep ağzının hemen altı, ~6×7 cm, ağzı cep ağzıyla aynı çizgide.
+     - Kemer kalça kemiği hizasında (pantolon beli), düz değil önden hafif aşağı eğik.
+  6. **Işık ve kadraj:**
+     - Işık düz, hacim okunmuyor. Sol 45°'de geniş ana softbox, sağda yarı güçte dolgu, arkada kenar ışığı; AO açık; filmik "Medium High Contrast".
+     - Kamera kalça hizasından, 85 mm. Ayakkabı ile paça kırılması kadrajın alt %15'inde.
+  7. **Yeniden teslim:**
+     - Önce yalnız **Skinny, Regular, Baggy** önden + Regular 3/4. Sınırları en iyi gösteren üçlü; hızlı tur.
+     - Yanına aynı pantolonların gerçek ürün fotoğrafı referansı gerekmez, ama `f7-izdusum.json` ölçüm tablosunu commit mesajına yaz.
+     - Koordinatör onaylarsa 7 kalıbın tamamı.
+- **KOORDİNATÖR KARARLARI (3 Aralık 20:05, çapraz incelemelere göre):**
+  - **A:** 1.14.0 onayı 19:35'ten beri bekliyor, A'da 16:09 UTC'den beri hareket yok. A dönünce ilk iş: ONAYLANDI notundaki koşullarla yayın (geçmiş temizliği → is/b ve is/c'yi yeni main üzerine taşı → `git log --all -S"<kişisel klasör adı>"` boş → push → etiket → APK → Pages). Ardından F2 pilot klip.
+  - **B (C'nin is/b incelemesi kabul):** (1) `arada.yok` notunda markasız ya da standart tabloda "Bu tabloda … yok" (`tablo.standart || !tablo.marka`). (2) `tr-e-jean` L sınırları formülle aynı olsun (÷ 2,54, en yakın çift; L30/L32 sınırı 78,74 cm). Tek kaynak: tablo formülden üretilsin. (3) `NOT.uzunBacak` metni rehberdeki gibi: "L34 ya da L36 ara; çoğu mağazada standart boy L32."
+  - **C (B'nin is/c incelemesi kabul):**
+    - (1) **Tek kaynak:** is/b birleşince `pantolonKalip.js` eşik, not ve W/L/TR'yi `beden.js`'ten (F0, NOT, bedenOner, `tr-e-jean`, `tr-e-kumas`) alsın; `genelJeanW`, `jeanL`, `trNumara` ve kopya metinler silinsin. Kenar değerleri (77,5; 82; 121,5 cm) motorla aynı sonucu vermeli; teste ekle.
+    - (2) **Hata:** Bel yüksekliği notu uyluk ve kalça yokken de düşmeli (`olcuYok` dalı).
+    - (3) **Yargısız dil:** "Kalın uyluk" yerine "uyluğu kalçasına göre geniş olanlar"; PANTOLON_REHBERI ve kaynak kart metinleri buna göre (koordinatör belgeyi düzeltti).
+  - **C'nin açık kararı: tür ile vücut kuralının birleşimi.**
+    - Rozetli kalıplar = vücut kuralının önerdikleri ∩ türün izin verdikleri (türün "rozet almaz" listesindekiler düşer).
+    - Kesişim boşsa türün izin verdikleri içinde vücut kuralına en yakın tek kalıp rozet alır, rozet metni "Bu kumaşta en uygunu".
+    - Türün öne çıkardığı ama vücut kuralının önermediği kalıp rozet almaz; kartta tür notu görünür.
+    - Ölçü yoksa yalnız tür etkisi uygulanır, rozet metni "Bu kumaşta iyi durur".
+    - Testte 6 tür × 3 profil tablosu bu kurala göre.
+  - **C, F7 render (adım 2) henüz gelmedi:** Kurallar ve F4 önce yapıldı, sorun değil. Render ilk teslimi (jean, BKİ 34, 7 kalıp önden + 2 adet 3/4) sıradaki iş; Blender çalışmıyorsa notlara yaz.
+- **ONAYLANDI: 1.14.0 (koordinatör, 3 Aralık 19:35).** İnceleme: `ONAY_BEKLIYOR.md` + 42 yeniden çekilmiş görüntü (Gece/Gün; tansiyon Apple düzeni, kurulum hız kartları, sağlık özeti, haftalık özet, çay ve ekmek, nabız bandı 60–66, uyku, saatlik adım). Bulut kopyasında bağımsız doğrulama: birim testler yeşil (ortama bağlı 2 bilinen hata dışında: temiz checkout/android, font lisansı `docs` dışlandığı için), enerji vektörü 8/8, **duman testi 19/19 adım** (`DUMAN_SONUC` yer tutucusunu ONAY_BEKLIYOR.md'de gerçek sonuçla doldur). Kurulum hız nedeni metinleri doğru (ilaç / güvenlik sınırı / taban). **A yayınlasın** (etiket `v1.14.0`, `kiloa-1.14.0.apk`, Pages), şu koşulla:
+  - **Geçmiş temizliği yapılacaksa (kişisel klasör yolu, 2d89bf6):** yalnız gönderilmemiş commit'ler yeniden yazılır. **Ardından `is/b` ve `is/c` yeni main üzerine taşınmalı** (`git rebase --onto <yeni-main> <eski-main-ucu> is/b`, aynısı is/c; worktree'lerde B ve C'ye haber), yoksa ileride birleşince eski commit ve içindeki yol geri gelir. Push'tan önce `git log --all -S"<kişisel klasör adı>"` boş dönmeli (`yerel-gecmis` dalı hariç; o asla gönderilmez). `--all` ya da `--tags` ile push yok.
+  - Yayından sonra TELEFON_TESTI.md'ye "1.14.0'da dene" listesi (5 madde: grafiklerde dokun-kaydır, tansiyon ekranı, uyarı kartları, Kiloa adı ve ana ekran simgesi, yedek klasörü Belgeler/Kiloa).
+- **DOĞRULANDI: Z6-F0 ve F5 (is/b 526c2bc, 137d4e6; koordinatör 19:35).** F0, PLAN_BEDEN2 §4 vektör tablosuyla birebir (Zara yok; H&M 2XL arada; Adidas 2XL arada; Koton 4XL; LCW 2XL; Mavi arada W44/W46 + "W46 yok" notu; göbek yakın profilde üst giyim değişmiyor, jean'de bel yüksekliği notu doğru tetikleniyor). F5, `beden-takvim-vektor.json` ile 24/24 test. Çapraz inceleme (C) ve 1.14.0 yayınından sonra main'e girebilir (1.14.1).
+- **KOORDİNATÖR KARARI (3 Aralık 19:25): 1.14.0 C'yi beklemez.** C'nin işi (PLAN_Z, deneme dalları, Z6) 1.14.0'ın parçası değil. A, is/b birleşip testler geçince ONAY_BEKLIYOR.md'yi hemen yazsın; C'nin HAZIR'ı gelince PLAN_Z.md ayrıca alınır.
 - **KOORDİNATÖR KARARLARI (3 Aralık 18:40, A'nın raporuna):** (a) **Gün teması turuncu/amber yazı:** beyaz zeminde yazı ve etiket rengi `#9A5B00` (karşıtlık 5,4:1, AA). Dolgu, nokta ve şerit renkleri GRAFIK.md'deki gibi kalır; yalnız metin koyulaşır. Küçük iş, B'nin 8. maddesiyle birlikte ya da A birleştirirken yapılabilir. (b) **Yedek listesi:** Android dosya seçicisiyle iki klasörden de seçilebiliyorsa yeterli, ayrı liste ekranı gerekmez; ISIM.md'deki "listelesin" maddesi bu şekilde kapandı. Geri yükleme metninde "Belgeler/Kiloa ya da eski Belgeler/Denge klasöründen seç" yazsın. (c) Paralel düzen çalışıyor: B `is/b`'de main'i almış, C `is/c`'de başladı.
 - **AÇIK — PARALEL ÇALIŞMA (kullanıcı, 3 Aralık 18:20): 3 sekme.** Ayrıntı **`docs/PARALEL.md`** (worktree, roller, kurallar). A = ana klasör, entegratör ve kalite, yayını yalnız A yapar; B = `uygulama-b`, aşağıdaki İNCELEME 1 düzeltmeleri; C = `uygulama-c`, PLAN_Z.md ve eklenti deneme dalları. "Klasörde tek Code oturumu" kuralı worktree ile karşılanır: her sekme ayrı klasörde.
 - **AÇIK — KOORDİNATÖR İNCELEMESİ 1 (3 Aralık 18:15, 086c38f görüntüleri; B sekmesi yapar):** Uyarı kartları genel olarak **onaylı**, grafikler doğru yolda. Düzeltilecekler:
@@ -41,7 +174,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - **Z3 Ana ekran widget'ı:** kalan kcal, su, hızlı ekleme (yerli AppWidgetProvider + SharedPreferences köprüsü).
   - **Z4 Akıllı eklentiler:** adım eğilimiyle hızlanan harcama güncellemesi (Kalman'a adım girdisi; referans.py + vektör önce koordinatörden); kişisel bağlantılar (uyku → ertesi gün kalori, hafta sonu etkisi; en az 14 eşli gün, etki ve güven aralığıyla, yetersizse susar).
   - **Z5 Yemek listesi büyütme:** 373 → Türk sokak/ev yemekleri ve zincir restoran menüleri, kaynaklı değerler (koordinatör listeyi hazırlayacak).
-  - **Z6 Beden asistanı 2.0 (kullanıcı isteği, 3 Aralık 19:00):** Kaynak **`docs/tasarim/yeni/BEDEN2.md`**, plan **`docs/PLAN_BEDEN2.md` s2** (Gemini değerlendirmesi işlendi; sürümler 1.14.1–1.17.0; sekme görevleri §6; kalite kapıları §7; F0 ve F5 doğruluk vektörleri hazır: `docs/bilim/beden_takvim.py`, `beden-takvim-vektor.json`). **1.14.0 onayından önce Z6 koduna başlanmaz; C yalnız F4 saf çekirdeğine (ayrıştırıcı + eşleştirme, arayüzsüz) PLAN_Z'den sonra başlayabilir.** Online alışveriş ölçü rehberi + animasyonlu bilgi kartları (her ölçü 3–4 kart, SVG/CSS ve 3B manken klipleri), yeni ölçüler (omuz genişliği, kol boyu, dış bacak, ayak, baş, el, parmak, bilek, alt göğüs), formüller (EU, yaka, W/L, ayakkabı, sutyen, yüzük, şapka, eldiven, kemer), "Sevdiğin kıyafetten ölç" + ürün tablosu yapıştırma, beden takvimi, bağlantı yapıştırma, beden kartı, kadın tabloları. **Motor düzeltmeleri (§4b) küçük ve arayüzsüz: göbek kuralı, aralık dışı "tamam" hatası, pazu/uyluk notları, uzun boy notu; C sekmesi PLAN_Z'de Z6 olarak planlasın, 4b önce yapılabilir.**
+  - **Z6 Beden asistanı 2.0 (kullanıcı isteği, 3 Aralık 19:00):** Kaynak **`docs/tasarim/yeni/BEDEN2.md`**, plan **`docs/PLAN_BEDEN2.md` s4** (Gemini değerlendirmesi ve kullanıcının pantolon rehberi işlendi: F7 pantolon kalıp kartları, kaynak `docs/tasarim/yeni/PANTOLON_REHBERI.md`; sürümler 1.14.1–1.17.0; sekme görevleri §6; kalite kapıları §7; F0 ve F5 doğruluk vektörleri hazır: `docs/bilim/beden_takvim.py`, `beden-takvim-vektor.json`). **Güncel (3 Aralık 19:20, kullanıcı "görevleri verelim"): Z6 dallarda şimdi başlar, görevler PLAN_BEDEN2 s4 §6. Main'e 1.14.0 yayınından sonra ve kalite kapılarından geçerek girer. Pantolon görselleri gerçekçi 3B render (PANTOLON_REHBERI §4b), ilk teslim onayı olmadan tam set üretilmez.** Online alışveriş ölçü rehberi + animasyonlu bilgi kartları (her ölçü 3–4 kart, SVG/CSS ve 3B manken klipleri), yeni ölçüler (omuz genişliği, kol boyu, dış bacak, ayak, baş, el, parmak, bilek, alt göğüs), formüller (EU, yaka, W/L, ayakkabı, sutyen, yüzük, şapka, eldiven, kemer), "Sevdiğin kıyafetten ölç" + ürün tablosu yapıştırma, beden takvimi, bağlantı yapıştırma, beden kartı, kadın tabloları. **Motor düzeltmeleri (§4b) küçük ve arayüzsüz: göbek kuralı, aralık dışı "tamam" hatası, pazu/uyluk notları, uzun boy notu; C sekmesi PLAN_Z'de Z6 olarak planlasın, 4b önce yapılabilir.**
 - **AÇIK — ŞİMDİ, HATALAR ile birlikte (kullanıcı kararı, 3 Aralık 18:00): Uygulamanın adı Kiloa.** Kaynak: **`docs/tasarim/onay/ISIM.md`**. Görünen ad, metinler, dosya adları ve APK adı Kiloa; appId, depo, depolama anahtarları, sw önbellek adı değişmez. Türkçe ekleri elle düzelt (Kiloa'ya, Kiloa'nın). Yedek klasörü geçişi belgede.
 - **YAYIN PLANI (kullanıcı, 3 Aralık 18:00): 14 gün testi beklenmeyecek.** Sıra: HATALAR + ISIM → UYARI_KARTLARI → GRAFIK (+ İNCELEME 1, B sekmesi) → görüntüleri `docs/tasarim/onay/` altına koy, burada "ONAY BEKLİYOR" yaz ve dur → koordinatör onaylayınca **1.14.0** (etiket, APK, Pages) → PLAN_Z.md (C sekmesi şimdiden başlayabilir, yalnız belge ve deneme dalları).
 - **AÇIK — HATALAR (koordinatör denetimi, 3 Aralık 17:40, d63e9cc): UYARI_KARTLARI ile birlikte düzelt.**

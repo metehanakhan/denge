@@ -5,6 +5,7 @@ import { bolgeCizgi } from './charts.js';
 import { BOLGELER } from './content.js';
 import { veri, TAHLIL, tahlilDegerlendir, tansiyonSinif } from './saglik.js';
 import { modDurumu } from './mod.js';
+import { giysiCsvSatirlari } from './giysiOlcu.js';
 
 const ort = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
 const virgul = (n, k = 1) => (n == null || Number.isNaN(n) ? '—' : (Math.round(n * 10 ** k) / 10 ** k).toLocaleString('tr-TR', { maximumFractionDigits: k }));
@@ -153,5 +154,5 @@ export function csvDosyalari(s = store.get()) {
   for (const x of v.uyku || []) saglik.push([x.t, 'Uyku', x.saat, 'saat', x.kalite ? `kalite ${x.kalite}/5` : '']);
   for (const x of v.tahlil || []) for (const k of Object.keys(TAHLIL)) if (x[k] != null && x[k] !== '') saglik.push([x.t, TAHLIL[k].ad, +x[k], TAHLIL[k].birim, tahlilDegerlendir(k, x[k], s.profil.cinsiyet)?.ad || '']);
   saglik.splice(1, saglik.length - 1, ...saglik.slice(1).sort((a, b) => a[0].localeCompare(b[0])));
-  return { 'kiloa-tarti.csv': csvYap(tarti), 'kiloa-olculer.csv': csvYap(olcu), 'kiloa-gunluk.csv': csvYap(gunluk), 'kiloa-saglik.csv': csvYap(saglik) };
+  return { 'kiloa-tarti.csv': csvYap(tarti), 'kiloa-olculer.csv': csvYap(olcu), 'kiloa-gunluk.csv': csvYap(gunluk), 'kiloa-saglik.csv': csvYap(saglik), 'kiloa-giysi-olculeri.csv': csvYap(giysiCsvSatirlari(s)) };
 }

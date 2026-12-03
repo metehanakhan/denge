@@ -8,7 +8,8 @@ import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis } from '../calc.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
-import { miniBolge } from '../charts.js';
+import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
+import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
@@ -174,27 +175,32 @@ export function render(kok) {
       }).join('')}</div>
     </section>`;
 
-  // ---- Kilo
+  // ---- Kilo (İnceleme 3, madde 3; ortak kural calc.js kiloOzeti): büyük sayı son tartı. İlk hafta (7'den az tartı ya da
+  // 10 günden kısa): tartı noktaları yan yana, çizgi ve bant yok, "ilk tartıdan" farkı. Sonra: soluk noktalar + trend çizgisi,
+  // y ekseni yalnız veriden (koridor kırpılır), sağ üstte haftalık değişim çipi. "İlk 2 haftada…" notu (?) trend içinde.
   const tr = trend();
   const son = tr[tr.length - 1];
-  const hiz = haftalikHiz();
-  const baslangic = p.baslangicKilo || s.tarti[0]?.kg;
+  const kOz = kiloOzeti(s);
+  const km = kiloMetinleri(kOz);
   const bugunTarti = s.tarti.find((x) => x.t === tarih);
   // Tartı paniği koruması: son tartı önceki trendin 0,8 kg'dan fazla üstündeyse.
   const panik = tr.length >= 3 && son.kg - tr[tr.length - 2].trend > 0.8 ? son.kg - tr[tr.length - 2].trend : 0;
-  const ilkIkiHafta = s.tarti.length && gunFarki(s.tarti[0].t, anahtar()) < 14;
+  const kiloMini = () => {
+    const l = kOz.noktalar, kor = kOz.koridor && new Map(kOz.koridor.map((k) => [k.t, [k.alt, k.ust]]));
+    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
+  };
   const kiloKart = `
-    <section class="kart kilo-kart" data-tur="kilo-kutu">
+    <section class="kart kilo-kart${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-kutu">
       <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo ${soru('trend')}</h2><a class="metin-dugme" href="#/ilerleme">Grafik</a></div>
-      ${son ? `
+      ${kOz ? `
         <div class="kilo-ana">
-          <div><div class="kutu-deger">${ondalikSabit(son.trend)}<span class="birim">kg</span></div>
-            <div class="kutu-not">${hiz != null ? `${isaretli(hiz)} kg bu hafta, ` : ''}toplam ${isaretli(son.trend - baslangic)} kg</div></div>
-          ${(() => { const l = tr.slice(-30); const kor = kiloKoridoru(p, s, l[0]?.t, l.at(-1)?.t); const km = kor && new Map(kor.map((k) => [k.t, k])); return miniBolge(l.map((x) => x.trend), { koridor: km ? l.map((x) => km.get(x.t)).map((k) => (k ? [k.alt, k.ust] : null)) : null, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 günün kilo trendi, ${ondalikSabit(l[0]?.trend)} kg'dan ${ondalikSabit(l.at(-1)?.trend)} kg'a` }); })()}
+          <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>
+            <div class="kutu-not" data-kilo-alt>${km.alt}</div></div>
+          ${kOz.ilkHafta ? '' : `<div class="kilo-sag">${kiloCipi(km)}${kiloMini()}</div>`}
         </div>
+        ${kOz.ilkHafta ? `<div class="kilo-noktalar" data-kilo-noktalar></div><p class="ikincil kucuk kilo-not">${km.not}</p>` : ''}
         ${panik ? kocKarti({ seviye: 'bilgi', simge: 'kilo', ust: 'Tartı', baslik: `Tartı ${ondalik(panik)} kg sıçradı`, kompakt: true, sinif: 'ic-kart',
-          metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}
-        ${ilkIkiHafta ? '<p class="ikincil kucuk" style="margin-top:var(--b-2)">İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen.</p>' : ''}` : '<p class="ikincil">İlk tartını gir; trend çizgin 2–3 tartıdan sonra oluşur.</p>'}
+          metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}` : '<p class="ikincil">İlk tartını gir; trend 7 tartıdan sonra belirginleşir.</p>'}
       <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
     </section>`;
 
@@ -257,6 +263,8 @@ export function render(kok) {
       <div class="bugun-sol">${k(1, kaloriKart)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(5, gorevSatiri(tarih))}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
+  // Kilo kartı, ilk hafta: tartı noktaları kartın genişliğinde
+  if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 64, etiket: km.etiket }));
 
   const eylemler = {
     tarti: () => tartiAc(tarih, bugunTarti?.kg ?? null),

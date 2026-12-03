@@ -1,0 +1,58 @@
+// K6 profilleri (ANA_PLAN §0.3): onay görüntüleri ve testler için gerçek kullanıcı durumları.
+//   import { profilYukle, PROFILLER } from './profiller.mjs';
+//   await profilYukle(js, 'yeni', 'koyu');   // tarayici.mjs'in js() işleviyle, sayfa açıkken; tema: koyu | acik | null
+// Profiller:
+//   yeni    : 4 gün, 3 tartı (120,0 → 119,6 → 119,1 kg), tek eksik ölçü (yalnız boyun ve bel), sağlık kaydı yok
+//   tarti-N : N tartı (1, 3, 6, 7, 30), her gün bir tartı, demo kilo eğrisiyle; N = 1 ise tek gün
+//   demo    : 45 günlük demo (js/demo.js)
+// Hepsi aynı tohumla üretilir; tarihler bugüne göre kayar. Tur kartları kapalıdır, "demo" bayrağı yalnız demo profilinde.
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo'];
+
+// Sayfada çalışan kod (js() içine verilir). ad: PROFILLER'dan biri.
+export function profilKodu(ad, tema = null) {
+  return `
+    const { store } = await import('/js/store.js');
+    const D = await import('/js/demo.js');
+    const ad = ${JSON.stringify(ad)};
+    const turlar = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true };
+    let v;
+    if (ad === 'demo') {
+      v = D.demoVeri();
+    } else {
+      const yeni = ad === 'yeni';
+      const n = yeni ? 3 : Number(ad.split('-')[1]);
+      const gun = yeni ? 4 : Math.max(n, 1);
+      v = D.demoVeri({ gun });
+      const gunler = Object.keys(v.gunler).sort();
+      const kg = yeni ? [120, 119.6, 119.1] : null;
+      const gunSec = yeni ? [gunler[0], gunler[1], gunler[3]] : gunler.slice(-n);
+      // Demo tartılarını aynı günlerden al; yeni profilde koordinatörün örneği (120,0 → 119,1)
+      const eski = new Map(v.tarti.map((x) => [x.t, x.kg]));
+      v.tarti = gunSec.map((t, i) => ({ t, kg: kg ? kg[i] : (eski.get(t) ?? 120 - 0.12 * i) }));
+      v.tarti[0].kg = 120;
+      v.olcum = yeni ? [{ t: gunler[0], boyun: 44.5, bel: 124 }] : v.olcum.filter((o) => o.t >= gunler[0]);
+      v.giysiOlcu = {};
+      v.saglikVeri = { tansiyon: [], nabiz: [], uyku: [], tahlil: [], form: [] };
+      v.antrenman = { baslangic: null, gecmis: [] };
+      v.rozetler = {};
+      v.sablonlar = [];
+      v.program.baslangic = gunler[0];
+      v.profil.kilo = v.tarti.at(-1).kg;
+      v.profil.baslangicTarih = gunler[0];
+      v.sonYedek = null;
+      delete v.demo;
+    }
+    v.tur = turlar;
+    if (${JSON.stringify(tema)}) v.profil.tema = ${JSON.stringify(tema)};
+    store.iceAktar(JSON.stringify(v));
+    store.guncelle((s) => { s.tur = turlar; });
+    // Kazanılmış rozetler önceden işaretlenir (çekimde kutlama penceresi açılmasın)
+    (await import('/js/rozet.js')).rozetKontrol();
+    return { ad, tarti: store.get().tarti.length, gun: Object.keys(store.get().gunler).length };
+  `;
+}
+
+export async function profilYukle(js, ad, tema = null) {
+  if (!PROFILLER.includes(ad)) throw new Error('Bilinmeyen profil: ' + ad);
+  return js(profilKodu(ad, tema));
+}

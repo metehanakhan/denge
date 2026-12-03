@@ -205,15 +205,19 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
 
   const kahvaltiSablon = KALIPLAR.kahvalti[0].map(([id, pn, mik]) => kalem(id, pn, mik, r)).filter(Boolean).map(({ id, ...x }) => x);
 
+  // Giysi ölçülerim (Z6-F1): omuz genişliği ve kol boyu son ölçü gününde; dış bacak boş (ekranda "Ölç" görünsün)
+  const giysiGun = anahtarYap(gunKaydir(bas, olcuGunleri.at(-1)));
+  const giysiOlcu = { omuzGenisligi: [{ t: giysiGun, deger: 51 }], kolBoyu: [{ t: giysiGun, deger: 66 }] };
+
   return {
-    v: 2,
+    v: 3,
     profil: {
       kurulum: true, ad, cinsiyet: 'e', yas: 35, boy: 188, kilo: tarti[tarti.length - 1].kg, hedefKilo: 95,
       aktivite: 1.375, hiz: 0.75, suHedef: null, uyarlanabilir: true, bardak: 250, deneyim: 'yok', saglik: {},
       baslangicKilo: 120, baslangicTarih: basA, kurulumZaman: bas.getTime() + 9 * 3600e3, mod: 'kayip', ekmekTur: 'tam-bugday-ekmek',
       neden: 'Merdiven çıkarken nefes nefese kalmamak',
     },
-    gunler, tarti, olcum,
+    gunler, tarti, olcum, giysiOlcu,
     ozel: [],
     favori: ['haslanmis-yumurta', 'mercimek-corbasi', 'tavuk-gogsu-izgara', 'coban-salata'].filter((x) => besinBul(x)?.id === x),
     son: ['haslanmis-yumurta', 'beyaz-peynir-light', 'domates', 'tam-bugday-ekmek', 'mercimek-corbasi', 'tavuk-sis', 'coban-salata'].filter((x) => besinBul(x)?.id === x),
