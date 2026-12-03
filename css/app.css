@@ -1984,3 +1984,31 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .hr-hedef { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgb(var(--k-metin) / .4); z-index: 1; pointer-events: none; }
 .hr-hedef span { position: absolute; right: 0; bottom: 3px; font-size: .6875rem; color: var(--metin-2); background: var(--yuzey-dolu); padding: 0 4px; border-radius: 4px; }
 .hr-uclar { margin: 6px 0 10px; font-size: .75rem; color: var(--metin-2); }
+
+/* =====================================================================================================
+   R8 — Daha: profil başlığı ve gruplu liste (Gün beyaz kart, Gece cam kart)
+   ===================================================================================================== */
+.ds-profil { display: flex; align-items: center; gap: 14px; }
+.ds-profil .esnek { display: grid; gap: 2px; min-width: 0; }
+.ds-profil h2 { font-size: 1.25rem; }
+.ds-profil .esnek span { font-size: .875rem; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.avatar.buyuk { width: 56px; height: 56px; font-size: 1.375rem; }
+.ds-grup { display: grid; gap: 8px; }
+.ds-baslik { padding: 0 6px; font-size: .8125rem; font-weight: 700; color: var(--metin-2); }
+.ds-kart { padding: 4px 16px; }
+.ds-kart .liste-ogesi { padding-block: 12px; gap: 12px; }
+.ds-kart .liste-ogesi > .ikon:last-child { color: var(--metin-2); opacity: .7; }
+.ds-ikon { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: rgb(var(--k-metin) / .07); color: var(--metin-2); }
+.ds-ikon.renk-kalori { background: rgb(255 122 92 / .14); color: var(--mercan); }
+.ds-ikon.renk-protein { background: rgb(180 140 255 / .14); color: var(--protein); }
+.ds-ikon.renk-su { background: rgb(124 196 255 / .14); color: var(--su); }
+.ds-ikon.renk-adim { background: rgb(91 228 155 / .14); color: var(--nane); }
+.ds-ikon.renk-kilo { background: rgb(255 200 87 / .14); color: var(--mezura); }
+:root[data-tema="acik"] .ds-ikon { color: #FFFFFF; }
+:root[data-tema="acik"] .ds-ikon.renk-notr { background: #5E6B66; }
+:root[data-tema="acik"] .ds-ikon.renk-kalori { background: var(--kutu-kalori); }
+:root[data-tema="acik"] .ds-ikon.renk-protein { background: var(--kutu-protein); }
+:root[data-tema="acik"] .ds-ikon.renk-su { background: var(--kutu-su); }
+:root[data-tema="acik"] .ds-ikon.renk-adim { background: var(--kutu-adim); }
+:root[data-tema="acik"] .ds-ikon.renk-kilo { background: var(--mezura-kenar); }
+.ds-duzenle { flex: none; width: 44px; height: 44px; border-radius: 14px; background: rgb(var(--k-metin) / .07); }
