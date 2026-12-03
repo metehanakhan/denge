@@ -36,12 +36,16 @@ export function nabizBandi(l = veri().nabiz || []) {
 const tansiyonBolge = (b, k) => (b >= 140 || k >= 90 ? 'saglik' : b >= 130 || k >= 85 ? 'ust' : 'aralik');
 const IYI_SVG = (r) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="${r}" opacity=".2"/><path d="M3 6.5l2.2 2.2L9.5 4" stroke="${r}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const UYARI_SVG = (r) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="${r}" opacity=".2"/><path d="M6 3.2v3.6M6 8.8v.1" stroke="${r}" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
-// Küçük durum kartı: ad, değer + birim, durum (simge + metin, durum renginde), mini bölge çizgisi
-function durumKarti({ e, ad, deger, birim, durum, b, mini }) {
+// Küçük durum kartı: ad, değer + birim, durum (simge + metin, durum renginde), mini bölge çizgisi. Kartın zemini her
+// durumda nötr; durum yalnız bu satırla anlatılır (İnceleme 2, madde 11). acil: tehlikeli değer (tansiyon ≥ 180/110,
+// acil koç kartıyla aynı eşik) → kırmızı zemin + beyaz yazı rozet; kırmızı yalnız burada (UYARI_KARTLARI kuralı).
+function durumKarti({ e, ad, deger, birim, durum, b, mini, acil = false }) {
   const r = RENK[b] || RENK.aralik;
+  const satir = acil ? `<div class="g-k-durum"><span class="rozet tek g-k-acil">${durum}</span></div>`
+    : `<div class="g-k-durum" style="color:${durumYaziRengi(b)}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>`;
   return `<button class="g-kucuk" data-saglik-ac="${e}"><div class="g-k-ad">${ad}</div>
     <div class="g-k-deger">${deger != null ? `${deger}<small>${birim}</small>` : '<span class="sk-bos">Gir</span>'}</div>
-    ${durum ? `<div class="g-k-durum" style="color:${durumYaziRengi(b)}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>` : ''}${mini || ''}</button>`;
+    ${durum ? satir : ''}${mini || ''}</button>`;
 }
 const saatYaz = (h) => { const sa = Math.floor(h), dk = Math.round((h - sa) * 60); return dk ? `${sa} sa ${dk}` : `${sa}`; };
 
@@ -58,11 +62,6 @@ export function saglikKarti() {
   const spo2 = spo2Dusuk(s);
   const yt = v.yagTarti?.at(-1);
   const thSorun = th ? Object.keys(TAHLIL).filter((k) => th[k] != null && tahlilDegerlendir(k, th[k], s.profil.cinsiyet)?.renk !== 'iyi').length : 0;
-  // R6: uyku, nabız, tansiyon kutuları (Gün'de renkli, Gece'de cam); boşsa tek cümle
-  const kutu = (e, konu, ik, ad, deger, birim, alt) => `<button class="kutu saglik-kutu konu-${konu}" data-saglik-ac="${e}">
-    <span class="kutu-bas">${ikon(ik, 'k')}<span>${ad}</span></span>
-    <span class="kutu-deger">${deger != null ? `${deger}<span class="birim">${birim}</span>` : '<span class="sk-bos">Gir</span>'}</span>
-    <span class="kutu-not">${alt}</span></button>`;
   const satir = (e, ik, ad, alt, sag = '') => `<button class="liste-ogesi" data-saglik-ac="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${sag}${ikon('sag', 'k')}</button>`;
   return `
     <section class="kart" data-tur="saglik">
@@ -94,7 +93,8 @@ export function saglikKarti() {
         return [
           durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
             mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
-          durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', durum: tn ? { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB] : 'Haftada bir, sabah', b: tB,
+          durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= 5,
+            durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= 5 ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
             mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
           durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy && uy.saat % 1 ? 'dk' : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
             mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),

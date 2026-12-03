@@ -920,6 +920,8 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 /* İnceleme 1, madde 2: durum rozeti hiç kırılmaz; uzun adın kısası gösterilir (saglikEkran.js rozetMetni) */
 .rozet.tek { white-space: nowrap; font-size: 11px; flex: none; }
 .g-kucuk .g-k-durum { white-space: nowrap; }
+/* İnceleme 2, madde 11: tehlikeli değer rozeti (yalnız acil eşikte); beyaz yazı karşıtlığı #C62828 üstünde 5,6:1 */
+.rozet.g-k-acil, :root[data-tema] .rozet.g-k-acil { background: #C62828; color: #FFFFFF; border: 0; box-shadow: none; } /* Gün'deki beyaz rozet kuralını ezer */
 .manken-kart .satir, .kart-bas, .satir.arasi { flex-wrap: wrap; }
 .dugme { white-space: normal; text-align: center; }
 .kart-bas h2 { min-width: 0; overflow-wrap: anywhere; }
@@ -1865,24 +1867,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .olcu-deger .degisim { font-size: .75rem; }
 .olc-cip { flex: none; min-height: 32px; padding: 0 14px; border-radius: var(--r-tam); display: inline-flex; align-items: center; background: var(--birincil-zemin); color: var(--birincil-yazi); font-weight: 700; font-size: .8125rem; }
 
-/* Sağlık kutuları: Gece cam, Gün konu renginde dolu */
-.saglik-kutular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
-.saglik-kutu { display: flex; flex-direction: column; align-items: flex-start; text-align: left; color: var(--metin); font: inherit; padding: 14px 12px; min-width: 0; }
-.saglik-kutu .kutu-deger { font-size: 1.375rem; margin-top: 8px; white-space: nowrap; }
-.saglik-kutu .kutu-deger .birim { display: block; margin: 2px 0 0; font-size: .6875rem; } /* "128/84 mmHg" dar kutuda taşmasın */
-
-.saglik-kutu .kutu-not { flex-wrap: wrap; }
-.saglik-kutu .sk-bos { font-size: 1rem; font-weight: 600; color: var(--metin-2); }
-.saglik-kutu.konu-protein .kutu-bas { color: var(--protein); }
-.saglik-kutu.konu-kalori .kutu-bas { color: var(--mercan); }
-.saglik-kutu.konu-su .kutu-bas { color: var(--su); }
-:root[data-tema="acik"] .saglik-kutu { color: #FFFFFF; border: 0; }
-:root[data-tema="acik"] .saglik-kutu.konu-protein { background: var(--kutu-protein); }
-:root[data-tema="acik"] .saglik-kutu.konu-kalori { background: var(--kutu-kalori); }
-:root[data-tema="acik"] .saglik-kutu.konu-su { background: var(--kutu-su); }
-:root[data-tema="acik"] .saglik-kutu .kutu-bas, :root[data-tema="acik"] .saglik-kutu .sk-bos { color: #FFFFFF; }
-:root[data-tema="acik"] .saglik-kutu .kutu-deger { font-size: 1.375rem; }
-:root[data-tema="acik"] .saglik-kutu .rozet { background: rgb(255 255 255 / .22); color: #FFFFFF; }
 
 /* R4 düzeltme (koordinatör, 3 Aralık): Bugün başlığı saydam; yapışkan kalınca kaydırılan kartların üstüne biniyordu. Sayfayla birlikte kayar. */
 .ust-bar.bugun-bas { position: relative; }
@@ -2176,7 +2160,9 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .g-lejant i { display: inline-block; margin-right: 6px; width: 8px; height: 8px; border-radius: 4px; }
 .g-lejant .g-lj-bant { width: 14px; height: 10px; border-radius: 2px; opacity: .35; }
 .g-lejant .g-lj-cizgi { width: 14px; height: 2px; border-radius: 1px; }
-.g-lejant .g-lj-kutu { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--g-kutu-cizgi); background: var(--g-kutu); }
+/* İnceleme 2, madde 12: boş kare onay kutusuna benziyordu → kutu-çubuk simgesi (10×14, dış çerçeve + içinde yarım dolgu) */
+.g-lejant .g-lj-kutu { position: relative; box-sizing: border-box; width: 10px; height: 14px; border-radius: 3px; border: 1px solid var(--g-etiket); background: var(--g-kutu); }
+.g-lejant .g-lj-kutu::after { content: ''; position: absolute; left: 1.5px; right: 1.5px; bottom: 1.5px; height: 50%; border-radius: 1.5px; background: var(--g-aralik); }
 .g-donem-secici { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 .g-ok { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; padding: 0; color: var(--metin); }
 .g-ok svg { border-radius: 50%; background: rgb(var(--k-metin) / .06); }
