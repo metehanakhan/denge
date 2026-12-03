@@ -45,9 +45,11 @@ const dizgeler = (kaynak) => {
   return [...temiz.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)].map((m) => m[0]);
 };
 const EMOJI = /\p{Emoji_Presentation}/u;
+// İstisna: koç kartının yaptık kutusunda değişim oku ("Günlük hedefin 2.120 → 2.240 kcal", UYARI_KARTLARI, onaylı)
+const DEGISIM_OKU = /^`Günlük hedefin \$\{[^}]+\} → \$\{[^}]+\} kcal`$/;
 test('tasarım: kullanıcı metinlerinde → ve emoji yok', () => {
   const kotu = [];
-  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if (d.includes('→') || EMOJI.test(d)) kotu.push(`${f}: ${d.slice(0, 70)}`);
+  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if ((d.includes('→') && !DEGISIM_OKU.test(d)) || EMOJI.test(d)) kotu.push(`${f}: ${d.slice(0, 70)}`);
   assert.deepEqual(kotu, []);
 });
 

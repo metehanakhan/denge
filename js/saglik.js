@@ -21,7 +21,7 @@ export function tansiyonUyari(s = store.get()) {
   const l = veri(s).tansiyon || [];
   if (!l.length) return null;
   const son = l[l.length - 1];
-  if (son.buyuk >= 180 || son.kucuk >= 110) return { acil: true, metin: `Son ölçümün ${son.buyuk}/${son.kucuk}. 5 dakika dinlenip tekrar ölç; yine bu düzeydeyse ya da baş ağrısı, göğüs ağrısı, görme bozukluğu varsa hemen bir sağlık kuruluşuna başvur.` };
+  if (son.buyuk >= 180 || son.kucuk >= 110) return { acil: true, buyuk: son.buyuk, kucuk: son.kucuk, metin: `Son ölçümün ${son.buyuk}/${son.kucuk}. 5 dakika dinlenip tekrar ölç; yine bu düzeydeyse ya da baş ağrısı, göğüs ağrısı, görme bozukluğu varsa hemen bir sağlık kuruluşuna başvur.` };
   if (l.length >= 2) {
     const [a, b] = l.slice(-2);
     const yuksek = (x) => x.buyuk >= 140 || x.kucuk >= 90;

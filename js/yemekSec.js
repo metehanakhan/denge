@@ -1,5 +1,6 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
 import { FOODS, KATEGORILER } from './foods.js';
+import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, anahtar, ramazanMi } from './store.js';
 import { ramazanOgunu } from './mod.js';
 
@@ -8,7 +9,7 @@ const saatEk = (tarih) => (tarih === anahtar() ? { saat: new Date().getHours() }
 const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
 import { besinDeger, yogunluk, tuzlu } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum } from './ui.js';
-import { elOlculeri, EL, EL_SVG } from './elolcu.js';
+import { elOlculeri, EL, EL_SVG } from './ayristir.js';
 import { eklenti } from './surum.js';
 import { ayristir } from './ayristir.js';
 
@@ -625,7 +626,7 @@ export function barkodAc({ tarih, ogun }) {
         <p class="ikincil kucuk">Ürün bilgisi Open Food Facts'ten gelir; yalnızca barkod numarası gönderilir.</p>`
       : destek ? `<div class="kamera-kutu"><video playsinline muted></video><div class="cerceve"></div></div>
         <p class="ikincil kucuk">Barkodu çerçevenin içine getir. Ürün bilgisi Open Food Facts'ten gelir; yalnızca barkod numarası gönderilir.</p>`
-      : `<div class="oneri uyari">${ikon('bilgi')}<div><b>Kamera ile okuma bu tarayıcıda yok</b><p>Android'de Chrome ile aç. Şimdilik barkod numarasını elle yazabilirsin.</p></div></div>`}
+      : kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kamera ile okuma bu tarayıcıda yok', kompakt: true, metin: "Android'de Chrome ile aç. Şimdilik barkod numarasını elle yazabilirsin." })}
       <div class="satir"><input class="girdi esnek" inputmode="numeric" placeholder="Barkod numarası" data-kod><button class="dugme" data-bul>Bul</button></div>
       <div data-durum></div>`,
     onKapat: () => { calisiyor = false; akis?.getTracks().forEach((t) => t.stop()); },
@@ -644,7 +645,7 @@ export function barkodAc({ tarih, ogun }) {
       durum.innerHTML = `<div class="oneri">${ikon('bilgi')}<div><b>Ürün bulunamadı</b><p>Ambalajdaki değerlerle kendin ekleyebilirsin; bir dahaki sefere barkoddan tanınır.</p><button class="dugme kucuk-d eylem" data-elle>Değerleri gir</button></div></div>`;
       durum.querySelector('[data-elle]').onclick = () => { kapat(); ozelYemekAc({ baslangic: { barkod: kod }, onKaydet: (b) => porsiyonAc(b, { tarih, ogun }) }); };
     } catch {
-      durum.innerHTML = `<div class="oneri uyari">${ikon('bilgi')}<div><b>İnternet bağlantısı yok</b><p>Barkod araması için bağlantı gerekiyor.</p></div></div>`;
+      durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'İnternet bağlantısı yok', kompakt: true, metin: 'Barkod araması için bağlantı gerekiyor.' });
     }
   }
   sayfa.querySelector('[data-bul]').onclick = () => bul(sayfa.querySelector('[data-kod]').value);
@@ -662,7 +663,7 @@ export function barkodAc({ tarih, ogun }) {
       if (kod) { titret(40); sayfa.querySelector('[data-kod]').value = kod; bul(kod); }
     } catch (e) {
       if (/cancel/i.test(e?.message || '')) return; // kullanıcı vazgeçti
-      durum.innerHTML = `<div class="oneri uyari">${ikon('kamera')}<div><b>Kamera açılamadı</b><p>Numarayı elle yazabilirsin.</p></div></div>`;
+      durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kamera açılamadı', kompakt: true, metin: 'Numarayı elle yazabilirsin.' });
     }
   }
   if (yerelTarayici) {
@@ -698,7 +699,7 @@ export function barkodAc({ tarih, ogun }) {
         dongu();
       } catch {
         sayfa.querySelector('.kamera-kutu')?.remove();
-        durum.innerHTML = `<div class="oneri uyari">${ikon('kamera')}<div><b>Kameraya erişilemedi</b><p>İzin verilmediyse kamera iznini aç ya da numarayı elle yaz. <button class="hikaye-bag" data-hikaye="rehber-kamera">Nasıl açılır?</button></p></div></div>`;
+        durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kameraya erişilemedi', kompakt: true, metin: 'İzin verilmediyse kamera iznini aç ya da numarayı elle yaz.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-kamera"' }] });
       }
     })();
   }

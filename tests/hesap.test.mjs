@@ -334,7 +334,7 @@ test('hazır menü bugüne eklenince öğün toplamları bütçeleri dolduruyor'
 });
 
 test('el ölçüsü: türüne göre doğru ölçü ve gram', async () => {
-  const { elOlculeri } = await import('../js/elolcu.js');
+  const { elOlculeri } = await import('../js/ayristir.js');
   const { FOODS } = await import('../js/foods.js');
   const f = (id) => FOODS.find((x) => x.id === id);
   assert.deepEqual(elOlculeri(f('tavuk-gogsu-izgara')).map((x) => [x.tur, x.g]), [['avucici', 110]]);

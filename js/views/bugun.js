@@ -4,6 +4,8 @@ import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi } from '../calc.js';
 import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
+import { kocKarti, gunNoktalari } from '../kocKarti.js';
+import { YETERLILIK, tamamlanmis } from '../calc.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc } from '../ui.js';
 import { kucukEgri } from '../charts.js';
@@ -190,7 +192,8 @@ export function render(kok) {
             <div class="kutu-not">${hiz != null ? `${isaretli(hiz)} kg bu hafta, ` : ''}toplam ${isaretli(son.trend - baslangic)} kg</div></div>
           ${kucukEgri(tr.slice(-30).map((x) => x.trend))}
         </div>
-        ${panik ? `<div class="oneri uyari" style="margin-top:var(--b-3)">${ikon('bilgi')}<div><b>Tartı ${ondalik(panik)} kg sıçradı</b><p>Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.</p></div></div>` : ''}
+        ${panik ? kocKarti({ seviye: 'bilgi', simge: 'kilo', ust: 'Tartı', baslik: `Tartı ${ondalik(panik)} kg sıçradı`, kompakt: true, sinif: 'ic-kart',
+          metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}
         ${ilkIkiHafta ? '<p class="ikincil kucuk" style="margin-top:var(--b-2)">İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen.</p>' : ''}` : '<p class="ikincil">İlk tartını gir; trend çizgin 2–3 tartıdan sonra oluşur.</p>'}
       <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalik(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
     </section>`;
@@ -208,13 +211,10 @@ export function render(kok) {
   const yedekGun = bugunMu ? yedekGecikmesi() : 0;
   const apk = !!window.Capacitor?.isNativePlatform?.();
   const otoTaze = !!s.sonOtoYedek && gunFarki(s.sonOtoYedek, anahtar()) < 8;
-  const yedekKart = !otoTaze && yedekGun >= (apk ? 7 : 14) ? `
-    <section class="kart genis">
-      <div class="oneri uyari" style="border:0;padding:0;background:none">${ikon('indir')}<div class="esnek">
-        <b>${store.get().sonYedek ? `${yedekGun} gündür yedek almadın` : 'Verilerini yedekle'}</b>
-        <p>Tüm kayıtların yalnızca bu telefonda. Tarayıcı verileri temizlenirse ya da telefon değişirse kaybolur. Bir dokunuşla Google Drive'a ya da kendine WhatsApp'tan gönder.</p>
-        <button class="dugme kucuk-d eylem" data-yedek>${ikon('indir', 'k')} Şimdi yedekle</button></div></div>
-    </section>` : '';
+  const yedekKart = !otoTaze && yedekGun >= (apk ? 7 : 14) ? kocKarti({
+    seviye: 'dikkat', simge: 'yedekOnay', ust: 'Yedek', baslik: store.get().sonYedek ? `${yedekGun} gündür yedek almadın` : 'Verilerini yedekle',
+    metin: "Tüm kayıtların yalnızca bu telefonda. Telefon değişirse ya da veriler temizlenirse kaybolur; bir dokunuşla Drive'a ya da WhatsApp'tan kendine gönder.",
+    eylemler: [{ ad: 'Şimdi yedekle', birincil: true, attr: 'data-yedek' }], sinif: 'genis' }) : '';
 
   // Unutulan gün: dün hiç kayıt yoksa sabah sor.
   const dun = gunEkle(tarih, -1);
@@ -239,14 +239,16 @@ export function render(kok) {
 
   // Haftalık kontrol kartı (Prompt M): yeni kontrol görülmediyse; "Neden?" 4 kartlık hikâye açar
   const ko = pl.kontrol;
-  const kontrolKart = ko && bugunMu && !ko.goruldu ? `
-    <section class="kart kontrol-kart">
-      <div class="kart-bas">${ikon('yildiz')}<h2>Haftanın özeti</h2><button class="ikon-dugme sag" data-kontrol-kapat aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
-      <p>${ko.onceki == null ? `Harcaman artık tartından ölçülüyor: ~${sayi(ko.tdee)} kcal. Hedefin <b>${sayi(ko.hedef)} kcal</b>; her ${['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'][store.get().profil.kontrolGunu ?? 1]} yeniden bakacağız.`
-        : ko.yetersiz ? `Bu hafta kayıt az olduğu için hedefini değiştirmedik (${ko.yetersiz.gun} tamamlanmış gün, ${ko.yetersiz.tarti} tartı). Hedefin <b>${sayi(ko.hedef)} kcal</b>; düzenli yazdıkça plan kendini günceller.`
-        : `Bu hafta harcaman ~${sayi(ko.tdee)} kcal. Yeni hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`}</p>
-      <button class="hikaye-bag" data-hikaye="kontrol">Haftanı 4 kartta gör ${ikon('sag', 'k')}</button>
-    </section>` : '';
+  // Kayıt azsa (Y3 yeterlilik kapısı) "Bu hafta hedefin aynı kaldı" + son 7 günün noktaları (UYARI_KARTLARI)
+  const kontrolKart = ko && bugunMu && !ko.goruldu ? kocKarti({
+    seviye: 'bilgi', simge: 'takvimOnay', ust: 'Haftalık kontrol', veri: 'data-kontrol-kart', sinif: 'kontrol-kart', kapatilabilir: 'data-kontrol-kapat',
+    baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık tartından ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
+    metin: ko.onceki == null ? `Günlük harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>; her ${['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'][store.get().profil.kontrolGunu ?? 1]} yeniden bakacağız.`
+      : ko.yetersiz ? `Son 7 günde <b>${ko.yetersiz.gun} gün</b> tam kayıt ve <b>${ko.yetersiz.tarti} tartı</b> var. Hesabı güncellemek için en az ${YETERLILIK.gun} gün ve ${YETERLILIK.tarti} tartı gerekiyor.`
+      : `Bu hafta harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
+    gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date(t + 'T12:00').getDay()], dolu: tamamlanmis(t) }; })) : '',
+    eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı 4 kartta gör', attr: 'data-hikaye="kontrol"' }],
+  }) : '';
   // Telefonda tek sütun (sıra --sira ile); ≥ 900 px iki sütun: solda görev + öğünler, sağda kalori, sayaçlar, su, kilo (Tur 2)
   const k = (sira, html) => (html && html.trim() ? `<div class="bk" style="--sira:${sira}">${html}</div>` : '');
   kok.innerHTML = `

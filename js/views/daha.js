@@ -1,12 +1,13 @@
 // Daha: profil ve hedefler, hesaplamalar, oruç, bilgi kartları, yemeklerim, yedekleme, hakkında.
 import { simgeKutusu, harfKutusu } from '../simgeler.js';
+import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
 import { store, anahtar, ramazanMi } from '../store.js';
-import { plan, AKTIVITE, HIZLAR, hizSecilebilir, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
+import { plan, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
-import { suAyarAc, yedekAl } from '../sayfalar.js';
+import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { turlariSifirla, soruAc } from '../tur.js';
 import { SOZLUK } from '../content.js';
@@ -84,8 +85,15 @@ export function render(kok) {
         ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı: haftalık özetini bir yakınınla paylaş')}
         ${satir('kartlar', 'kartlar', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`)}`)}
       ${grup('Yedek ve veri', `
-        ${satir('yedek', 'yedek', 'Şimdi yedekle', s.sonYedek ? `Son elle yedek: ${tarihYaz(s.sonYedek)}; Drive, WhatsApp ya da dosyaya` : 'Henüz yedek alınmadı; Drive, WhatsApp ya da dosyaya')}
-        ${window.Capacitor?.isNativePlatform?.() ? satir('otoyedek', 'depo', 'Otomatik yedek', s.otoYedekHata && !s.sonOtoYedek ? 'Yapılamadı; dokun, yeniden dene' : s.sonOtoYedek ? `Son otomatik yedek: ${tarihYaz(s.sonOtoYedek)}, Belgeler/Denge klasöründe` : 'Haftada bir Belgeler/Denge klasörüne yazılır; son 4 yedek tutulur') : ''}
+        ${(() => {
+          // Y1 yedek satırı: en yeni yedek ve durum; 14 günden eskiyse amber "Yedek eski", dokununca yedekler
+          const yd = yedekDurumu(s);
+          const apk = !!window.Capacitor?.isNativePlatform?.();
+          const alt = yd.yok ? (s.otoYedekHata && apk ? 'Otomatik yedek yapılamadı; dokun, yeniden dene' : 'Henüz yedek yok; Drive, WhatsApp ya da dosyaya')
+            : yd.tur === 'oto' ? `Otomatik yedek: ${yd.ne}, Belgeler/Denge` : `Son yedek: ${yd.ne}; Drive, WhatsApp ya da dosyaya`;
+          const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
+          return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 42)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;
+        })()}
         ${satir('geri', 'geri', 'Yedekten geri yükle', 'Başka telefondan ya da eski yedekten')}
         <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 42)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
         ${satir('rapor', 'rapor', 'Doktor raporu', 'Son 1–3 ayın tek sayfa özeti, yazdır ya da PDF')}
@@ -123,8 +131,11 @@ export function render(kok) {
       else if (x === 'haftalik') import('../haftalikEkran.js').then((m) => m.haftalikMenuAc());
       else if (x === 'kutuphane') import('../haftalikEkran.js').then((m) => m.kutuphaneAc());
       else if (x === 'tarifler') import('../tarifEkran.js').then((m) => m.tariflerimAc());
-      else if (x === 'yedek') yedekAl();
-      else if (x === 'otoyedek') import('../otoYedek.js').then(async (m) => { const r = await m.otoYedek({ zorla: true }); bildir(r === 'tamam' ? 'Yedek Belgeler/Denge klasörüne yazıldı' : 'Otomatik yedek yapılamadı; "Şimdi yedekle" ile dosyaya kaydedebilirsin'); });
+      else if (x === 'yedek') {
+        // Eski yedekte APK tek dokunuşla Belgeler/Denge'ye yazar; tazeyse (ya da web'de) paylaşım penceresi
+        if (el.dataset.yedekEski === 'true' && window.Capacitor?.isNativePlatform?.()) import('../otoYedek.js').then(async (m) => { const r = await m.otoYedek({ zorla: true }); if (r === 'tamam') bildir('Yedek Belgeler/Denge klasörüne yazıldı'); else yedekAl(); });
+        else yedekAl();
+      }
       else if (x === 'geri') kok.querySelector('[data-dosya]').click();
       else if (x === 'yukle') yukle();
       else if (x === 'kalici') kaliciIste(kok);
@@ -241,7 +252,7 @@ function profilAc() {
         <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalik(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
       </div>
       <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalik(p.kilo)} kg).</p>
-      <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizSecilebilir(p, h.v) ? '' : 'disabled aria-disabled="true" title="Şeker ilacı kullanırken kapalı"'}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span></div></button>`).join('')}</div></div>
+      <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizKilidi(p, h.v) ? 'disabled aria-disabled="true"' : ''}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span><span class="kilit-neden" data-kilit-neden ${hizKilidi(p, h.v) ? '' : 'hidden'}>${ikon('kilit', 'k')}<span>${hizKilidi(p, h.v) || ''}</span></span></div></button>`).join('')}</div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
       <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}"><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
       <div class="alan"><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
@@ -251,14 +262,39 @@ function profilAc() {
           <div class="alan"><label>${ad}</label><input class="girdi" inputmode="numeric" data-dag="${id}" value="${ogunDagilimi(p)[id]}"></div>`).join('')}</div>
         <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
       <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
-      <div class="alan" data-protein-elle-alan ${p.saglik?.bobrek ? '' : 'hidden'}><label for="protein-elle">Doktorunun önerdiği protein (isteğe bağlı)</label>
-        <div class="girdi-birim"><input class="girdi" id="protein-elle" inputmode="numeric" data-protein-elle value="${p.proteinElle || ''}" placeholder="${sayi(Math.round((p.hedefKilo || p.kilo) * 0.8))}"><span>g</span></div>
-        <span class="ikincil kucuk">Böbrek hastalığında Denge hedef kilonun kg'ı başına 0,8 g önerir. Doktorun farklı bir miktar söylediyse yaz; o geçerli olur.</span></div>
+      <div class="alan" data-protein-alan></div>
       <div class="alan"><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   const sec = (sel, attr, fn) => sayfa.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', fn(x)));
+  // Böbrek: Protein hedefi satırı (UYARI_KARTLARI): "Denge önerisi / Doktorumun önerisi"; ikincisi cetvelle girilir
+  let proteinSecim = p.proteinElle > 0 ? 'doktor' : 'denge';
+  let proteinDeger = p.proteinElle > 0 ? p.proteinElle : null;
+  const proteinAlan = sayfa.querySelector('[data-protein-alan]');
+  const dengeProtein = () => { const hk = okuSayi(sayfa.querySelector('[data-hedef]')?.value) || p.hedefKilo || p.kilo; return Math.round(hk * 0.8); };
+  async function proteinCiz() {
+    proteinAlan.hidden = !p.saglik.bobrek;
+    if (!p.saglik.bobrek) { proteinAlan.innerHTML = ''; return; }
+    const dg = dengeProtein();
+    const g = proteinSecim === 'doktor' ? (proteinDeger || dg) : dg;
+    proteinAlan.innerHTML = `<div class="grup kk-protein">
+      <div class="liste-ogesi">${simgeKutusu('et', 40)}<span class="esnek"><b>Protein hedefi</b><span>${proteinSecim === 'doktor' ? 'Doktorunun önerdiği miktar' : 'Böbrek için 0,8 g/kg, hedef kiloya göre'}</span></span><span class="kk-deger" data-protein-g>${sayi(g)}<small> g</small></span></div>
+      <div class="liste-ogesi kk-protein-secim"><div class="kk-secim" role="group" aria-label="Protein hedefinin kaynağı"><button type="button" data-protein-secim="denge" aria-pressed="${proteinSecim === 'denge'}">Denge önerisi</button><button type="button" data-protein-secim="doktor" aria-pressed="${proteinSecim === 'doktor'}">Doktorumun önerisi</button></div></div>
+      ${proteinSecim === 'doktor' ? '<div class="liste-ogesi kk-protein-cetvel" data-protein-cetvel></div>' : ''}
+    </div>`;
+    if (proteinSecim === 'doktor') {
+      const { cetvel, cetvelBagla } = await import('../cetvel.js');
+      const yer = proteinAlan.querySelector('[data-protein-cetvel]');
+      if (!yer) return;
+      proteinDeger = g;
+      yer.innerHTML = cetvel({ id: 'pr-protein', birim: 'g', min: 20, max: 250, adim: 1, deger: g, yon: 'yatay', etiket: 'Doktorunun önerdiği protein (g)' });
+      cetvelBagla(yer, (_, v) => { proteinDeger = v; const y = proteinAlan.querySelector('[data-protein-g]'); if (y) y.firstChild.textContent = sayi(v); });
+    }
+  }
+  proteinCiz();
+  sayfa.querySelector('[data-hedef]')?.addEventListener('change', () => { if (proteinSecim === 'denge') proteinCiz(); });
   sayfa.addEventListener('click', (e) => {
+    const ps = e.target.closest('[data-protein-secim]'); if (ps) { proteinSecim = ps.dataset.proteinSecim; proteinCiz(); return; }
     const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); return; }
     const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
     const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
@@ -267,8 +303,12 @@ function profilAc() {
       p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]);
       // Y2: insülinde "Hızlı" kapalı, böbrekte protein alanı
       if (p.saglik.insulin && p.hiz >= 1) p.hiz = 0.75;
-      sayfa.querySelectorAll('[data-hiz]').forEach((x) => { const ok = hizSecilebilir(p, +x.dataset.hiz); x.disabled = !ok; x.setAttribute('aria-pressed', String(+x.dataset.hiz === p.hiz)); });
-      sayfa.querySelector('[data-protein-elle-alan]').hidden = !p.saglik.bobrek;
+      sayfa.querySelectorAll('[data-hiz]').forEach((x) => {
+        const kilit = hizKilidi(p, +x.dataset.hiz);
+        x.disabled = !!kilit; x.setAttribute('aria-disabled', String(!!kilit)); x.setAttribute('aria-pressed', String(+x.dataset.hiz === p.hiz));
+        const kn = x.querySelector('[data-kilit-neden]'); kn.hidden = !kilit; kn.lastElementChild.textContent = kilit || '';
+      });
+      proteinCiz();
       return;
     }
     if (!e.target.closest('[data-kaydet]')) return;
@@ -289,8 +329,7 @@ function profilAc() {
       if (kg >= 0 && kg <= 6) s.profil.kontrolGunu = kg;
       Object.assign(s.profil, { ad: v('ad').trim().slice(0, 30), cinsiyet: p.cinsiyet, yas, boy, hedefKilo: hedef, hiz: p.hiz, aktivite: p.aktivite, uyarlanabilir: p.uyarlanabilir });
       if (bas >= 35 && bas <= 350) s.profil.baslangicKilo = bas;
-      const pe = parseInt(sayfa.querySelector('[data-protein-elle]')?.value, 10);
-      s.profil.proteinElle = p.saglik.bobrek && pe >= 20 && pe <= 250 ? pe : null;
+      s.profil.proteinElle = p.saglik.bobrek && proteinSecim === 'doktor' && proteinDeger >= 20 && proteinDeger <= 250 ? proteinDeger : null;
     });
     bildir('Profil güncellendi');
     kapat();
@@ -306,6 +345,7 @@ function hesapAc() {
   sayfaAc({
     baslik: 'Hesaplamalar',
     icerik: `
+      ${p.saglik?.insulin ? insulinKarti() : ''}
       <div><p class="bolum-baslik">Beden kitle indeksi</p><div class="liste">
         ${satir('BKİ', ondalik(b), `${ondalik(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
         ${satir('Sağlıklı aralık (18,5–24,9)', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
@@ -466,9 +506,9 @@ async function hatirlatmaAc() {
     sinif: 'tam-boy',
     icerik: `
       ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>Bildirimler APK sürümünde</b><p>Tarayıcıdan kurulan sürümde Android zamanlanmış bildirimleri güvenilir değil. Ayarlarını şimdi yapabilirsin; APK'ya geçtiğinde (yedekle taşıyarak) aynen kullanılır.</p></div></div>` : ''}
-      ${destek && d.izin !== 'granted' ? `<div class="oneri uyari">${ikon('bilgi')}<div><b>Bildirim izni kapalı</b><p>Kaydettiğinde Android izin isteyecek. <button class="hikaye-bag" data-hikaye="rehber-bildirim">Nasıl açılır?</button></p></div></div>` : ''}
+      ${destek && d.izin !== 'granted' ? kocKarti({ seviye: 'bilgi', simge: 'hatirlatma', ust: 'Bildirim', baslik: 'Bildirim izni kapalı', kompakt: true, metin: 'Kaydettiğinde Android izin isteyecek.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-bildirim"' }] }) : ''}
       ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
-      ${destek && d.kesin === 'denied' ? `<div class="oneri uyari">${ikon('saat')}<div><b>Tam zamanlı alarmlar kapalı</b><p>Hatırlatmalar birkaç dakika gecikebilir.</p><button class="dugme kucuk-d eylem" data-kesin>Ayarı aç</button></div></div>` : ''}
+      ${destek && d.kesin === 'denied' ? kocKarti({ seviye: 'bilgi', simge: 'saat', ust: 'Bildirim', baslik: 'Tam zamanlı alarmlar kapalı', kompakt: true, metin: 'Hatırlatmalar birkaç dakika gecikebilir.', eylemler: [{ ad: 'Ayarı aç', attr: 'data-kesin' }] }) : ''}
       <div class="liste">${HATIRLATMALAR.map((h) => `
         <div class="hatirlatma-satir">
           <button class="secenek kutu" data-h="${h.id}" aria-pressed="${ay[h.id].acik}"><span class="isaret"></span><div><b>${h.ad}</b><span>${h.acik}</span></div></button>

@@ -47,7 +47,7 @@ const DOSYALAR = [
   './js/oneri.js',
   './js/program.js',
   './js/menuler.js',
-  './js/elolcu.js',
+  './js/kocKarti.js',
   './js/rozet.js',
   './js/tur.js',
   './js/surum.js',

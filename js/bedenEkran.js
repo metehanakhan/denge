@@ -1,6 +1,7 @@
 // Beden asistanı ekranları: Ölçüm'deki "Bedenim" kartı, asistan (marka arama, türler, kartlar, tüm markalar),
 // "Mağazadayım", kendi tablonu ekle/düzelt, beden yolculuğu ve geçmişi. Hesaplar js/beden.js'te (saf).
 import { store, anahtar, uid } from './store.js';
+import { kocKarti } from './kocKarti.js';
 import { sonOlcumler } from './calc.js';
 import { TABLOLAR } from './beden-tablolari.js';
 import {
@@ -86,7 +87,9 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
       .sort((x, y) => favs.indexOf(x.marka) - favs.indexOf(y.marka));
     const eksik = t.birincil.filter((m) => (m === 'pantolonBel' ? olcu.pantolonBel ?? olcu.bel : olcu[m]) == null);
     kok.innerHTML = `
-      ${yas != null && yas > TAZE_GUN ? `<div class="oneri uyari">${ikon('mezura')}<div><b>Önce ölçülerini güncelle</b><p>Ölçülerin ${yas} gün önce alınmış. Kilo verdikçe beden değişir; eski ölçüyle öneri bir beden büyük çıkabilir.</p><button class="dugme kucuk-d" data-olcu-al="${t.birincil[0] === 'pantolonBel' ? 'bel' : t.birincil[0]}">Ölç</button></div></div>` : ''}
+      ${yas != null && yas > TAZE_GUN ? kocKarti({ seviye: 'dikkat', simge: 'olcu', ust: 'Ölçü', baslik: 'Önce ölçülerini güncelle', kompakt: true,
+        metin: `Ölçülerin <b>${yas} gün</b> önce alınmış. Kilo verdikçe beden değişir; eski ölçüyle öneri bir beden büyük çıkabilir.`,
+        eylemler: [{ ad: 'Ölç', birincil: true, attr: `data-olcu-al="${t.birincil[0] === 'pantolonBel' ? 'bel' : t.birincil[0]}"` }] }) : ''}
       <div class="beden-olculer">${OLCU_SIRA.map((m) => `<button class="beden-olcu ${olcu[m] == null ? 'bos' : ''}" data-olcu-al="${m}"><span>${OLCU_AD[m].replace(/^./, (c) => c.toLocaleUpperCase('tr'))}</span><b>${olcu[m] != null ? `${ondalik(olcu[m])}` : '—'}</b></button>`).join('')}</div>
       <input class="girdi" type="search" data-ara placeholder="Marka ara (ör. Zara, LC Waikiki)" aria-label="Marka ara" value="${esc(ara)}">
       <div class="cip-sira" role="tablist" aria-label="Giysi türü">${TURLER.map((x) => `<button class="cip" data-tur-sec="${x.id}" aria-pressed="${x.id === secTur}">${x.kisa}</button>`).join('')}</div>

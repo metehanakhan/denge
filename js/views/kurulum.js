@@ -3,7 +3,8 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu, hizSecilebilir, INSULIN_NOTU } from '../calc.js';
+import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu, hizKilidi } from '../calc.js';
+import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 
@@ -23,8 +24,6 @@ export function doktorNotlari(p) {
   const s = p.saglik || {};
   const n = [];
   if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Denge şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
-  // Y2: insülin / şeker düşürücü ilaç (plan özetinde ve "Nasıl hesapladık?"ta kalıcı kart; açık ≤ %20 ve ≤ 500 kcal)
-  if (s.insulin) n.push(INSULIN_NOTU);
   if (s.diyabet && !s.insulin) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
   if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Kilo verdikçe tansiyon düşebilir; ilacının dozunu doktorun ayarlamalı.');
   if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Denge’nin önerdiği protein ve su miktarını doktorunla kontrol et.');
@@ -162,7 +161,8 @@ function govde(t) {
       const pl = plan(tt);
       const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
       const varis = yol?.varis != null ? (() => { const d = new Date(); d.setDate(d.getDate() + yol.varis); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
-      if (!hizSecilebilir(t, h.v)) return kart(`data-hiz="${h.v}" disabled aria-disabled="true"`, false, `<span class="k-kart-yazi"><b>${h.ad}</b><span>Şeker ilacı kullandığın için kapalı; Dengeli en uygun hız</span></span>`);
+      const kilit = hizKilidi(t, h.v);
+      if (kilit) return kart(`data-hiz="${h.v}" disabled aria-disabled="true"`, false, `<span class="k-kart-yazi"><b>${h.ad}</b><span class="kilit-neden">${ikon('kilit', 'k')}${kilit}</span></span>`);
       return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(pl.hedef)} kcal</span></span>`);
     }).join('')}</div>
     ${t.hiz >= 1 && t.deneyim !== 'var' ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}`;
@@ -180,7 +180,7 @@ function govde(t) {
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
-    ${notlar.length ? `<div class="oneri uyari doktor-kart">${ikon('kalp')}<div><b>Başlamadan önce doktoruna danış</b>${notlar.map((n) => `<p>${esc(n)}</p>`).join('')}</div></div>` : ''}
+    ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
     <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri>Hedefime söz veriyorum</button></div>`;
   }

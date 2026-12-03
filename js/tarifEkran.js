@@ -1,7 +1,8 @@
 // Tarif oluşturma sihirbazı: 1) malzemeler 2) yağ ve salça (zorunlu soru) 3) porsiyon ve pişmiş ağırlık 4) sonuç.
 import { store, anahtar } from './store.js';
+import { kocKarti } from './kocKarti.js';
 import { besinDeger } from './calc.js';
-import { elOlculeri } from './elolcu.js';
+import { elOlculeri } from './ayristir.js';
 import { ayristir } from './ayristir.js';
 import { YAGLAR, SALCALAR, ykGram, cigPismisGrubu, tarifHesapla, tarifKaydet, tarifSil, TUZ_CK } from './tarif.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, onayla } from './ui.js';
@@ -54,7 +55,7 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
         <div class="satir arasi yag-satir"><span><b>Tuz</b><span class="ikincil kucuk">, çay kaşığı (≈ ${TUZ_CK} g)</span></span>
           <div class="sayac-dugme"><button class="ikon-dugme" data-tuz="-0.5" aria-label="Tuzu azalt">${ikon('eksi', 'k')}</button><b>${ondalik(t.tuz || 0)}<span class="birim">kaşık</span></b><button class="ikon-dugme" data-tuz="0.5" aria-label="Tuzu artır">${ikon('arti', 'k')}</button></div></div>
         <p class="ikincil kucuk"><b>Tuz koydun mu?</b> Tuz kalori getirmez ama sodyumun asıl kaynağıdır: 1 çay kaşığı ≈ 1.160 mg, günlük hedefin yarısından fazlası. Porsiyona bölününce ne kadar düştüğünü sonuçta görürsün.</p>
-        ${t.malzemeler.some((m) => YAG_IDLERI.has(m.fid)) ? `<div class="oneri uyari">${ikon('bilgi')}<div><b>Malzemelerde de yağ/salça var</b><p>Aynısını burada da girersen iki kez sayılır.</p></div></div>` : ''}
+        ${t.malzemeler.some((m) => YAG_IDLERI.has(m.fid)) ? kocKarti({ seviye: 'dikkat', simge: 'tencere', ust: 'Tarif', baslik: 'Malzemelerde de yağ ya da salça var', kompakt: true, metin: 'Aynısını burada da girersen iki kez sayılır.' }) : ''}
         <p class="ikincil kucuk">Yağ ve salçadan gelen: <b>${sayi(kcal)} kcal</b></p>`;
     } else if (adim === 2) {
       ic = `

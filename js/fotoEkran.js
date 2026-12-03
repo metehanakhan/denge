@@ -1,5 +1,6 @@
 // İlerleme fotoğrafı ekranları: çekim (hayalet kalıp, zamanlayıcı, ön/arka kamera), karşılaştırma (yan yana + sürgü), yönetim.
 import { anahtar } from './store.js';
+import { kocKarti } from './kocKarti.js';
 import { ACILAR, FOTO, metaListe, fotoKaydet, fotoOku, fotoSil, isle, setler, fotoZamani, boyutYaz } from './foto.js';
 import { sayfaAc, ikon, esc, bildir, titret, tarihYaz, onayla } from './ui.js';
 
@@ -86,7 +87,7 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
       await v.play();
     } catch {
       akis = null;
-      kok.querySelector('.vizor')?.replaceWith(Object.assign(document.createElement('div'), { className: 'oneri uyari', innerHTML: `${ikon('kamera')}<div><b>Kamera açılamadı</b><p>İzin verilmediyse ayarlardan aç ya da aşağıdan galeriden seç.</p></div>` }));
+      kok.querySelector('.vizor')?.replaceWith(Object.assign(document.createElement('div'), { innerHTML: kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Kamera', baslik: 'Kamera açılamadı', kompakt: true, metin: 'İzin verilmediyse ayarlardan aç ya da aşağıdan galeriden seç.' }) }).firstElementChild);
     }
   }
   async function ciz() {

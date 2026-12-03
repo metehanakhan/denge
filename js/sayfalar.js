@@ -201,7 +201,7 @@ async function yedekPaylas(fotolarla) {
   }
   const ad = `denge-yedek-${anahtar()}.json`;
   const dosya = new File([metin], ad, { type: 'application/json' });
-  const tamam = () => store.guncelle((s) => { s.sonYedek = anahtar(); });
+  const tamam = () => store.guncelle((s) => { s.sonYedek = anahtar(); s.sonYedekZaman = Date.now(); });
   if (navigator.canShare?.({ files: [dosya] })) {
     try {
       await navigator.share({ files: [dosya], title: 'Denge yedeği', text: 'Denge verilerimin yedeği' });
@@ -228,4 +228,19 @@ export function yedekGecikmesi() {
   if (!ref) return 0;
   const veriVar = s.tarti.length > 1 || Object.keys(s.gunler).length > 1 || s.olcum.length;
   return veriVar ? gunFarki(ref, anahtar()) : 0;
+}
+
+// Daha > "Yedekle ve taşı" satırı (UYARI_KARTLARI): en yeni yedek (elle ya da otomatik), yaşı ve durum
+export const YEDEK_ESKI_GUN = 14;
+export function yedekDurumu(s = store.get(), bugun = anahtar()) {
+  const adaylar = [
+    s.sonOtoYedek && { tur: 'oto', t: s.sonOtoYedek, z: s.sonOtoYedekZaman },
+    s.sonYedek && { tur: 'elle', t: s.sonYedek, z: s.sonYedekZaman },
+  ].filter(Boolean).sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : (b.z || 0) - (a.z || 0)));
+  const son = adaylar[0];
+  if (!son) return { yok: true, eski: true };
+  const gun = gunFarki(son.t, bugun);
+  const saat = son.z && new Date(son.z).toISOString().slice(0, 10) <= son.t ? new Date(son.z).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const ne = gun === 0 ? 'bugün' : gun === 1 ? 'dün' : new Date(son.t + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  return { ...son, gun, eski: gun >= YEDEK_ESKI_GUN, ne: `${ne}${saat ? ' ' + saat : ''}` };
 }

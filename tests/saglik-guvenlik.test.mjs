@@ -33,6 +33,7 @@ test('insülin + Hızlı: açık ≤ TDEE %20 ve ≤ 500 kcal; Hızlı seçileme
   assert.equal(pl.insulin, true);
   assert.equal(calc.hizSecilebilir(store.get().profil, 1.0), false);
   assert.equal(calc.hizSecilebilir(store.get().profil, 0.75), true);
+  assert.equal(calc.hizKilidi(store.get().profil, 1.0), 'İlacın nedeniyle kapalı');
   // Uyarlanabilir hedef ve haftalık kontrol (±150 kcal yumuşatma) varken de sınır delinmez: demo veriyle
   const demo = (await import('../js/demo.js')).demoVeri();
   demo.profil.saglik = { insulin: true }; demo.profil.hiz = 1.0;
@@ -116,6 +117,7 @@ test('Y2 metinleri: suçlamasız, "tanı değil", uydurma telefon numarası yok'
   const kur = readFileSync(new URL('../js/views/kurulum.js', import.meta.url), 'utf8');
   assert.match(kur, /id: 'insulin'/);
   assert.match(calc.INSULIN_NOTU, /Titreme, terleme, baş dönmesi olursa şekerini ölç/);
-  assert.match(kur, /if \(s\.insulin\) n\.push\(INSULIN_NOTU\)/, 'plan özetinde (doktor notları) kalıcı kart');
+  assert.match(kur, /t\.saglik\?\.insulin \? insulinKarti\(\)/, 'plan özetinde kalıcı insülin kartı');
+  assert.match(readFileSync(new URL('../js/views/daha.js', import.meta.url), 'utf8'), /p\.saglik\?\.insulin \? insulinKarti\(\)/, "Hesaplamalar'da kalıcı kart");
   assert.match(readFileSync(new URL('../js/hikayeler.js', import.meta.url), 'utf8'), /metin: INSULIN_NOTU/, '"Nasıl hesapladık?"ta kart');
 });

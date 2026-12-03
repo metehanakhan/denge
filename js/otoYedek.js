@@ -41,7 +41,7 @@ export async function otoYedek({ zorla = false, fs = eklentiBul(), bugun = anaht
       await yaz();
     }
     await eskileriSil(fs);
-    store.guncelle((x) => { x.sonOtoYedek = bugun; x.otoYedekHata = null; });
+    store.guncelle((x) => { x.sonOtoYedek = bugun; x.sonOtoYedekZaman = Date.now(); x.otoYedekHata = null; });
     return 'tamam';
   } catch (e) {
     store.guncelle((x) => { x.otoYedekHata = String(e?.message || e).slice(0, 120); });

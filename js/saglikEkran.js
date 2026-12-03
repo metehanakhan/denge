@@ -4,6 +4,7 @@ import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlend
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami, tarihAlani } from './ui.js';
 import { cizgiGrafik } from './charts.js';
 import { spo2Dusuk } from './hcVeri.js';
+import { kocKarti } from './kocKarti.js';
 
 const rozet = (s) => (s ? `<span class="rozet ${s.renk === 'iyi' ? '' : s.renk}">${esc(s.ad)}</span>` : '');
 const grafikCiz = (sayfa, fn) => { const el = sayfa.querySelector('[data-g]'); if (el) el.innerHTML = fn(el.clientWidth || 560); };
@@ -34,12 +35,17 @@ export function saglikKarti() {
         if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div><b>Kısa bir soru</b><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
           <div class="satir" style="gap:var(--b-2);margin-top:var(--b-2)"><button class="dugme ikincil-d kucuk-d" data-apne="evet">Evet</button><button class="dugme ikincil-d kucuk-d" data-apne="hayir">Hayır</button></div>
           <p class="ikincil kucuk" style="margin-top:var(--b-2)">Boyun ölçün ve kilon nedeniyle bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
-        if (ad === 'doktor') return `<div class="oneri uyari" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>Doktoruna danış</b><p>Horlama ya da gündüz uykululuğu, boyun ölçün ve kilonla birlikte uyku apnesine işaret edebilir. Aile hekimine söyle; gerekirse uyku testi ister. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.</p>
-          <button class="metin-dugme" data-apne="kapat">Anladım</button></div></div>`;
+        if (ad === 'doktor') return kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Uykun için doktoruna danış', sinif: 'saglik-ici',
+          metin: 'Horlama ya da gündüz uykululuğu, boyun ölçün ve kilonla birlikte uyku apnesine işaret edebilir. Aile hekimine söyle; gerekirse uyku testi ister.',
+          eylemler: [{ ad: 'Anladım', attr: 'data-apne="kapat"' }], not: 'Bu bir tanı değil. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.' });
         return '';
       })()}
-      ${uyari ? `<div class="oneri uyari" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>${uyari.acil ? 'Tansiyonun çok yüksek' : 'Doktora görün'}</b><p>${esc(uyari.metin)}</p></div></div>` : ''}
-      ${spo2 ? `<div class="oneri" style="margin-bottom:var(--b-2)">${ikon('bilgi')}<div><b>Gece oksijen değerin birkaç gecedir düşük</b><p>Saatin son ${spo2.length} gece ortalama %${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')} ölçtü; bu bir tanı değil. Horlama ya da gündüz uykululuk da varsa bir doktora danış.</p></div></div>` : ''}
+      ${uyari ? (uyari.acil ? kocKarti({ seviye: 'acil', baslik: `Tansiyonun ${uyari.buyuk}/${uyari.kucuk}`, sinif: 'saglik-ici',
+        metin: '5 dakika dinlenip yeniden ölç. Yine bu düzeydeyse ya da baş ağrısı, göğüs ağrısı, görme bozukluğu varsa <b>hemen bir sağlık kuruluşuna başvur.</b>',
+        eylemler: [{ ad: 'Yeniden ölç', attr: 'data-saglik-ac="tansiyon"' }, { ad: "112'yi ara", birincil: true, href: 'tel:112' }] })
+        : kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Tansiyonun için doktora görün', metin: esc(uyari.metin), sinif: 'saglik-ici', not: 'Bu bir tanı değil.' })) : ''}
+      ${spo2 ? kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Gece oksijen değerin birkaç gecedir düşük', sinif: 'saglik-ici',
+        metin: `Saatin son ${spo2.length} gece ortalama <b>%${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')}</b> ölçtü. Horlama ya da gündüz uykululuk da varsa bir doktora danış.`, not: 'Bu bir tanı değil.' }) : ''}
       <div class="saglik-kutular">
         ${kutu('uyku', 'protein', 'ay', 'Uyku', uy ? ondalik(uy.saat) : null, 'saat', uy ? (uy.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : uy.kalite ? `kalite ${KALITE[uy.kalite]}` : esc(uykuAlt(uy))) : 'Yatış ve kalkış')}
         ${kutu('nabiz', 'kalori', 'kalp', 'Nabız', nb ? sayi(nb.deger) : null, 'atım/dk', nb ? `${rozet(nabizSinif(nb.deger))}${nb.kaynak === 'hc' ? ' saatten' : ''}` : 'Sabah, kalkmadan')}

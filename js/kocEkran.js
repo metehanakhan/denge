@@ -1,6 +1,7 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
 import { anahtar, store, gunEkle, gunFarki } from './store.js';
-import { hizliKayip, asiriKisitlama, HIZLAR } from './calc.js';
+import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis } from './calc.js';
+import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
@@ -123,8 +124,10 @@ export function saglikKontrolleri(a = anahtar()) {
     store.sessiz((s) => {
       const once = s.profil.hiz;
       const yeni = once >= 1 ? 0.75 : once >= 0.75 ? 0.5 : once;
+      const yuzde = Math.round((hk.haftalar.reduce((x, y) => x + y, 0) / hk.haftalar.length) * 10) / 10;
       s.profil.hiz = yeni;
-      s.profil.hizYavasla = { tarih: a, once, yeni, yuzde: Math.round((hk.haftalar.reduce((x, y) => x + y, 0) / hk.haftalar.length) * 10) / 10 };
+      s.profil.hizYavasla = { tarih: a, once, yeni, yuzde, kg: Math.round(((s.profil.kilo * yuzde) / 100) * 10) / 10,
+        hedefOnce: plan({ ...s.profil, hiz: once }).hedef, hedefSonra: plan({ ...s.profil, hiz: yeni }).hedef };
     });
   }
   const ak = asiriKisitlama(a);
@@ -134,26 +137,62 @@ export function saglikKontrolleri(a = anahtar()) {
   }
 }
 const hizAd = (v) => HIZLAR.find((h) => h.v === v)?.ad || '';
+const virgul = (v, b = 1) => (Math.round(v * 10 ** b) / 10 ** b).toLocaleString('tr-TR');
+const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+// Kartın "Neden önemli?" pencereleri
+const NEDEN = {
+  hizli: { baslik: 'Hız neden önemli?', metin: '<p>Haftada kilonun %0,5–1\'i kadar vermek güvenli aralıktır. Bundan hızlı kayıpta verilen kilonun daha büyük kısmı kastan gelir, safra kesesi taşı riski artar ve kilo daha kolay geri alınır.</p><p>Hızını bir basamak yavaşlattık; günlük hedefin biraz yükseldi. İstersen geri alabilirsin, ama 4 hafta "Hızlı" seçeneği kapalı kalır.</p>' },
+  kisitlama: { baslik: 'Az yemek neden önemli?', metin: '<p>Tabanın çok altında yemek ilk günlerde hızlı sonuç gibi görünür, ama vücut harcamasını düşürür, kas kaybı artar ve sonunda kilo geri gelir.</p><p>Günlük hedefine yakın yemek uzun vadede daha çok kilo verdirir. Zorlanıyorsan hedefini birlikte yumuşatabiliriz: Daha › Profil ve hedefler › Hız.</p>' },
+};
 function saglikKarti(a) {
   const p = store.get().profil;
   const hy = p.hizYavasla;
   if (hy && !hy.kapandi && gunFarki(hy.tarih, a) < 7) {
-    return `<section class="kart kural-kart guvenlik" data-kural="hizli">
-      <div class="kart-bas">${ikon('bilgi')}<h2>Beklenenden hızlı veriyorsun</h2><button class="ikon-dugme sag" data-kural-kapat="hizli" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
-      <p>Son 3 haftada her hafta kilonun yaklaşık %${String(hy.yuzde).replace('.', ',')}'i kadar verdin. Bu kadar hızlı kayıp kas ve safra kesesi için risk taşır; bir doktorla konuşmanı öneririz. Bu bir tanı değil.</p>
-      ${hy.yeni !== hy.once ? `<p class="ikincil kucuk" style="margin-top:var(--b-2)">Hızını ${hizAd(hy.once)} yerine ${hizAd(hy.yeni)} yaptık; günlük hedefin biraz yükseldi.</p>
-      <button class="metin-dugme" style="margin-top:var(--b-2)" data-hiz-geri>Hızı geri al</button>` : ''}
-    </section>`;
+    const kg = hy.kg ?? (p.kilo * hy.yuzde) / 100;
+    const degisti = hy.yeni !== hy.once;
+    return kocKarti({
+      seviye: 'dikkat', simge: 'hiz', baslik: 'Beklenenden hızlı gidiyorsun', veri: 'data-kural="hizli"', kapatilabilir: 'data-kural-kapat="hizli"',
+      metin: `Son 3 haftada haftada ortalama <b>${virgul(kg)} kg</b> verdin. Bu, kilonun <b>%${virgul(hy.yuzde)}</b>'${ekSi(hy.yuzde)}; güvenli aralığın ${hy.yuzde > 1.8 ? '' : 'biraz '}üstünde.`,
+      gorsel: aralikSeridi({ deger: hy.yuzde, enAz: 0, enCok: 2, bant: [0.5, 1.0], olcek: [0, 0.5, 1.0] }),
+      yaptik: degisti ? { baslik: `Hızını ${hizAd(hy.yeni)}'${ekYe(hizAd(hy.yeni))} aldık`, ayrinti: hy.hedefOnce && hy.hedefSonra ? `Günlük hedefin ${sayi(hy.hedefOnce)} → ${sayi(hy.hedefSonra)} kcal` : 'Günlük hedefin biraz yükseldi', geri: 'data-hiz-geri' } : null,
+      eylemler: [{ ad: 'Neden önemli?', attr: 'data-kk-neden="hizli"' }, { ad: 'Anladım', birincil: true, attr: 'data-kural-kapat="hizli"' }],
+      not: 'Hızlı kayıp kas kaybını ve safra kesesi taşı riskini artırır. Bu bir tanı değil; içine sinmezse doktoruna danış.',
+    });
   }
   const k = p.kisitlama;
   if (k?.son && !k.kapandi && gunFarki(k.son, a) < 3) {
-    return `<section class="kart kural-kart guvenlik" data-kural="kisitlama">
-      <div class="kart-bas">${ikon('kalp')}<h2>Biraz daha yemen iyi olur</h2><button class="ikon-dugme sag" data-kural-kapat="kisitlama" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
-      <p>Son 5 günde ortalama ${sayi(k.ortalama)} kcal yazdın. Çok az yemek kas kaybını ve sonrasında kiloyu geri almayı artırır; hedefine yaklaşmak için günlük hedefine yakın yemek daha iyi sonuç verir.</p>
-      ${k.sayi >= 2 ? '<p style="margin-top:var(--b-2)">Yemekle ilgili zorlandığını, kaygı ya da suçluluk hissettiğini fark ediyorsan bunu bir sağlık profesyoneliyle, örneğin aile hekiminle konuşmak iyi gelir. Yalnız değilsin.</p>' : ''}
-    </section>`;
+    if (k.sayi >= 2) {
+      return kocKarti({
+        seviye: 'saglik', simge: 'kalpAcil', baslik: 'Bir sağlık profesyoneliyle konuşmanı isteriz', veri: 'data-kural="kisitlama"', kapatilabilir: 'data-kural-kapat="kisitlama"',
+        metin: `Yine birkaç gün çok az yedin (ortalama <b>${sayi(k.ortalama)} kcal</b>). Yemekle ilgili zorlanıyor, kaygı ya da suçluluk hissediyorsan bunu aile hekiminle konuşmak iyi gelir. Yalnız değilsin.`,
+        not: 'Bu bir tanı değil; seni desteklemek için söylüyoruz.',
+      });
+    }
+    const sinir = (p.cinsiyet === 'k' ? 1200 : 1500) * 0.8;
+    const gunler = Array.from({ length: 7 }, (_, i) => {
+      const t = gunEkle(a, i - 7);
+      const kc = gunToplam(t).k;
+      return { ad: GUN_KISA[new Date(t + 'T12:00').getDay()], dolu: tamamlanmis(t) && kc > 0 && kc < sinir };
+    });
+    return kocKarti({
+      seviye: 'dikkat', simge: 'kalpAcil', baslik: 'Bu hafta çok az yedin', veri: 'data-kural="kisitlama"', kapatilabilir: 'data-kural-kapat="kisitlama"',
+      metin: `Son 5 günde ortalama <b>${sayi(k.ortalama)} kcal</b> yazdın; bu, güvenli tabanın epey altında. Hedefine yakın yemek uzun vadede daha çok kilo verdirir.`,
+      gorsel: gunNoktalari(gunler, `Tabanın altında kalan günler: ${gunler.filter((g) => g.dolu).map((g) => g.ad).join(', ') || 'yok'}`),
+      eylemler: [{ ad: 'Neden önemli?', attr: 'data-kk-neden="kisitlama"' }],
+      not: 'Bu bir tanı değil.',
+    });
   }
   return '';
+}
+// Türkçe ek uyumu: %1,6'sı / %2'si; Dengeli'ye / Rahat'a
+function ekSi(v) {
+  const son = String(virgul(v)).slice(-1);
+  return { 0: 'ı', 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u' }[son] || 'i';
+}
+function ekYe(ad) {
+  const sesli = [...ad.toLocaleLowerCase('tr')].reverse().find((c) => 'aeıioöuü'.includes(c));
+  const ince = 'eiöü'.includes(sesli);
+  return /[aeıioöuü]$/i.test(ad) ? (ince ? 'ye' : 'ya') : ince ? 'e' : 'a';
 }
 
 // ---------- Koçluk kuralları (BILIM_PLANI §2.6): tek kart, önce sağlık uyarısı, sonra erken yanıt ve uyku ----------
@@ -163,18 +202,20 @@ export function kuralKarti(a = anahtar()) {
   if (sk) return sk;
   const e = erkenYanit(a);
   const yz = (x) => x.toFixed(1).replace('.', ',');
-  if (e) return `<section class="kart kural-kart" data-kural="erken">
-    <div class="kart-bas">${ikon(e.iyi ? 'yildiz' : 'bilgi')}<h2>${e.iyi ? 'İlk ayın harika geçti' : 'İlk ayın değerlendirmesi'}</h2><button class="ikon-dugme sag" data-kural-kapat="erken" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
-    <p>${e.iyi ? `${e.gun} günde %${yz(e.yuzde)} verdin (${yz(e.kg)} kg). Erken başarı, uzun vadeyi en iyi öngören işaret.`
-      : `${e.gun} günde %${yz(Math.max(0, e.yuzde))} verdin. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`}</p>
-    <button class="hikaye-bag" data-hikaye="${e.iyi ? 'erken-iyi' : 'erken-dusuk'}">Neden? ${ikon('sag', 'k')}</button>
-  </section>`;
+  if (e) return kocKarti({
+    seviye: e.iyi ? 'bilgi' : 'dikkat', simge: 'kilo', ust: 'İlk ayın', sinif: 'kural-kart', veri: 'data-kural="erken"', kapatilabilir: 'data-kural-kapat="erken"',
+    baslik: e.iyi ? 'İlk ayın harika geçti' : 'İlk ayın değerlendirmesi',
+    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>). Erken başarı, uzun vadeyi en iyi öngören işaret.`
+      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
+    eylemler: [{ ad: 'Neden önemli?', attr: `data-hikaye="${e.iyi ? 'erken-iyi' : 'erken-dusuk'}"` }],
+  });
   const u = uykuUyarisi(a);
-  if (u) return `<section class="kart kural-kart" data-kural="uyku">
-    <div class="kart-bas">${ikon('ay')}<h2>Uykun kısa</h2><button class="ikon-dugme sag" data-kural-kapat="uyku" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
-    <p>Son ${u.gece} gecede ortalama ${yz(u.ort)} saat uyudun. Uykuyu uzatanlar günde ~270 kcal daha az yedi.${u.yatis ? ` Bu hafta hedef yatış: <b>${u.yatis}</b>.` : ''}</p>
-    <button class="hikaye-bag" data-hikaye="uyku-kalori">Neden? ${ikon('sag', 'k')}</button>
-  </section>`;
+  if (u) return kocKarti({
+    seviye: 'dikkat', simge: 'oruc', ust: 'Koçundan', sinif: 'kural-kart', veri: 'data-kural="uyku"', kapatilabilir: 'data-kural-kapat="uyku"',
+    baslik: 'Uykun kısa',
+    metin: `Son ${u.gece} gecede ortalama <b>${yz(u.ort)} saat</b> uyudun. Uykuyu uzatanlar günde ~270 kcal daha az yedi.${u.yatis ? ` Bu hafta hedef yatış: <b>${u.yatis}</b>.` : ''}`,
+    eylemler: [{ ad: 'Neden önemli?', attr: 'data-hikaye="uyku-kalori"' }],
+  });
   return '';
 }
 function kuralKapat(tur, a = anahtar()) {
@@ -226,6 +267,8 @@ export function kocTiklama(e, tarih) {
     bildir('Hızın geri alındı');
     return true;
   }
+  const kn = e.target.closest('[data-kk-neden]');
+  if (kn && NEDEN[kn.dataset.kkNeden]) { const n = NEDEN[kn.dataset.kkNeden]; sayfaAc({ baslik: n.baslik, icerik: `${n.metin}<button class="dugme tam" data-kapat>Tamam</button>` }); return true; }
   const kk = e.target.closest('[data-kural-kapat]');
   if (kk) { kuralKapat(kk.dataset.kuralKapat); return true; }
   return false;

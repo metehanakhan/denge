@@ -1,5 +1,6 @@
 // Tarif kütüphanesi, haftalık menü ve alışveriş listesi ekranları.
 import { store, anahtar, gun, uid, OGUNLER, tarihten } from './store.js';
+import { kocKarti } from './kocKarti.js';
 import { plan, gunlukSodyumSiniri } from './calc.js';
 import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
@@ -172,7 +173,7 @@ export function haftalikMenuAc() {
     const gunler = planGunleri(p.bas);
     kok.innerHTML = `
       <div class="satir arasi"><span class="ikincil">${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, hedef ${sayi(p.hedef)} kcal/gün</span></div>
-      ${Math.abs(p.hedef - hedef) > hedef * TOLERANS ? `<div class="oneri uyari">${ikon('bilgi')}<div><p>Hedefin ${sayi(hedef)} kcal oldu. Menüyü yeni hedefe göre yeniden doldurabilirsin.</p></div></div>` : ''}
+      ${Math.abs(p.hedef - hedef) > hedef * TOLERANS ? kocKarti({ seviye: 'bilgi', simge: 'takvimOnay', ust: 'Menü', baslik: `Hedefin ${sayi(hedef)} kcal oldu`, kompakt: true, metin: 'Menüyü yeni hedefe göre yeniden doldurabilirsin.' }) : ''}
       <div class="satir" style="gap:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-doldur>${ikon('yenile', 'k')} Yenile</button>
         <button class="dugme esnek" data-alisveris>${ikon('liste', 'k')} Alışveriş</button>

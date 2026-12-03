@@ -38,6 +38,14 @@ export const SIMGELER = {
   hakkinda: { r1: '#A9BCD9', r2: '#5D7398', govde: '<circle cx="12" cy="12" r="9"/>', detay: '<path d="M12 11v5.4" fill="none" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.7" r="1.3"/>' },
   oruc: { r1: '#FFD36E', r2: '#F2A20C', govde: '<path d="M14.5 3.3a8.8 8.8 0 1 0 6.2 13.2A7 7 0 0 1 14.5 3.3z"/>', detay: '<path d="M11 9v3.6l2.3 1.4" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' },
 
+  // ---- Koç ve sağlık kartları (docs/tasarim/onay/UYARI_KARTLARI.md) ----
+  hiz: { r1: '#FFC46B', r2: '#F08A12', govde: '<path d="M3.5 15.5a8.5 8.5 0 0 1 17 0z"/>', detay: '<path d="M12 15.5l4.2-5.2" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.8"/>' },
+  takvimOnay: { r1: '#8FB3FF', r2: '#4C6FE0', govde: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/>', detay: '<rect x="3.5" y="5" width="17" height="4.5" rx="1"/><path d="M8 3v4M16 3v4" stroke-width="2" stroke-linecap="round"/><path d="M8.5 14.5l2.3 2.3 4.7-4.8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  sekerIlac: { r1: '#FF9E8A', r2: '#E8503A', govde: '<path d="M12 2.6c3.7 4.5 6.6 7.8 6.6 11.6a6.6 6.6 0 0 1-13.2 0c0-3.8 2.9-7.1 6.6-11.6z"/>', detay: '<path d="M12 9.5v5.5M9.3 12.2h5.4" stroke-width="2.2" stroke-linecap="round"/>' },
+  kalpAcil: { r1: '#FF8A8A', r2: '#E23B3B', govde: '<path d="M12 20.5s-8.3-4.8-8.3-10.6A4.6 4.6 0 0 1 12 7.4a4.6 4.6 0 0 1 8.3 2.5c0 5.8-8.3 10.6-8.3 10.6z"/>', detay: '<path d="M6.5 12.3h2.6l1.5-2.6 2 5 1.6-2.4h3.3" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
+  yedekOnay: { r1: '#6FE3D4', r2: '#14A99A', govde: '<rect x="2.5" y="3.5" width="19" height="5" rx="2"/><path d="M4 10h16v8.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>', detay: '<path d="M8.6 15.2l2.4 2.3 4.6-4.6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  et: { r1: '#B89CFF', r2: '#7B55F0', govde: '<path d="M7 4.5c3.5-1.5 9 0 10.5 4.5 1.4 4.3-1.2 9.6-5.7 10.3-4.2.6-7.6-2.3-7.9-6.2C3.6 9.5 4.4 5.6 7 4.5z"/>', detay: '<circle cx="10.2" cy="10.4" r="1.6"/><circle cx="13.6" cy="14" r="1.2"/>' },
+
   // ---- Bugün kutuları ve hızlı ekle ----
   adim: { r1: '#6EEAA8', r2: '#20A866', govde: '<path d="M7.6 3c2 0 3 2.2 2.8 4.8-.2 2.1-.9 3.6-1.3 4.9H5.4C5 11 4.6 9.6 4.7 7.6 4.9 4.9 5.8 3 7.6 3z"/><rect x="5.3" y="13.8" width="4" height="3.6" rx="1.8"/><path d="M16.4 6.6c1.8 0 2.7 1.9 2.8 4.6.1 2-.3 3.4-.7 5.1h-3.7c-.4-1.3-1.1-2.8-1.3-4.9-.2-2.6.9-4.8 2.9-4.8z"/><rect x="14.7" y="17.4" width="4" height="3.6" rx="1.8"/>' },
   protein: { r1: '#B89CFF', r2: '#7B55F0', govde: '<path d="M12 2.8c3.9 0 7 5.5 7 10.2a7 7 0 0 1-14 0c0-4.7 3.1-10.2 7-10.2z"/>', detay: '<circle cx="12" cy="14" r="3.3"/>' },
@@ -66,8 +74,9 @@ function glif(s, boya, kalin = s.kalin || 1.9) {
 }
 
 // Koyu kutu + ışıltı + degrade glif. boy: 42 (liste), 28 (küçük), 84 (büyük)
-export function simgeKutusu(ad, boy = 42, { sinif = '' } = {}) {
-  const s = SIMGELER[ad];
+export function simgeKutusu(ad, boy = 42, { sinif = '', r1, r2 } = {}) {
+  const s0 = SIMGELER[ad];
+  const s = s0 && (r1 || r2) ? { ...s0, r1: r1 || s0.r1, r2: r2 || s0.r2 } : s0;
   if (!s) return '';
   const id = `sk${++no}`;
   return `<svg class="simge-kutu ${sinif}" width="${boy}" height="${boy}" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><defs>

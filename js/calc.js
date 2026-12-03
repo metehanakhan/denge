@@ -548,7 +548,16 @@ export const SAGLIK_SINIR = {
   kisitlamaOran: 0.8, kisitlamaGun: 5, // art arda 5 tamamlanmış gün alım < tabanın %80'i (E 1.200, K 960)
 };
 // Hız seçilebilir mi? İnsülin kullananda "Hızlı" kapalı.
-export const hizSecilebilir = (p, v) => !(p.saglik?.insulin && v >= 1);
+// Kilitli hızın tek satır nedeni (UYARI_KARTLARI: "Soluk gri bırakıp açıklamasız geçme"), açıksa null.
+// İnsülinde "Hızlı" kapalı; hızlı kayıp uyarısında hız yavaşlatıldıysa 4 hafta daha hızlı seçenekler kapalı.
+export const HIZ_KILIT_GUN = 28;
+export function hizKilidi(p, v, bugun = anahtar()) {
+  if (p.saglik?.insulin && v >= 1) return 'İlacın nedeniyle kapalı';
+  const hy = p.hizYavasla;
+  if (hy && hy.yeni < hy.once && v > hy.yeni && gunFarki(hy.tarih, bugun) < HIZ_KILIT_GUN) return 'Hızlı kayıp uyarısı nedeniyle 4 hafta kapalı';
+  return null;
+}
+export const hizSecilebilir = (p, v, bugun) => !hizKilidi(p, v, bugun);
 export const INSULIN_NOTU = 'Kilo verirken şeker ilacının dozunun ayarlanması gerekebilir; başlamadan doktoruna söyle. Titreme, terleme, baş dönmesi olursa şekerini ölç.';
 
 // Hızlı kayıp: ilk tartıdan 14 gün sonra başlayan, art arda 3 haftanın her birinde trend kilonun %1,5'inden fazla

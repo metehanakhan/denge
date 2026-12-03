@@ -1,5 +1,6 @@
 // İlerleme: kilo trendi, tahmin, uyarlanabilir harcama, kalori geçmişi, ölçü grafikleri.
 import { store, anahtar, gunEkle, gunFarki } from '../store.js';
+import { kocKarti } from '../kocKarti.js';
 import { sayacDegeri, eklenenSeker, adimGunleri, adimHedefi } from '../calc.js';
 import { plan, trend, haftalikHiz, tahmin, uyarlanabilirTdee, gunToplam, tdeeFormul, sonOlcumler, hallYolu } from '../calc.js';
 import { BOLGELER } from '../content.js';
@@ -87,7 +88,7 @@ export function render(kok) {
   if (!u || u.tdee == null) {
     tdeeIcerik = `<p>Denge, öğünlerini ve tartılarını izleyip <b>senin gerçek harcamanı</b> öğrenecek. İlk tartını gir; o zamana kadar formül: ${sayi(formul)} kcal.</p>`;
   } else if (u.bekci) {
-    tdeeIcerik = `<div class="oneri uyari">${ikon('bilgi')}<div><b>Kayıtlarında bir şey eksik olabilir</b><p>Hesaplanan harcama (~${sayi(u.tdee)}) formülden çok uzak; hedefini değiştirmedik. <button class="hikaye-bag" data-hikaye="neden-bekci">Birlikte bakalım</button></p></div></div>`;
+    tdeeIcerik = kocKarti({ seviye: 'bilgi', simge: 'hesap', ust: 'Harcama', baslik: 'Kayıtlarında bir şey eksik olabilir', kompakt: true, metin: `Hesaplanan harcama (~<b>${sayi(u.tdee)} kcal</b>) formülden çok uzak; hedefini değiştirmedik.`, eylemler: [{ ad: 'Birlikte bakalım', attr: 'data-hikaye="neden-bekci"' }] });
   } else if (u.guven === 'dusuk') {
     const ilerleme = Math.max(0, Math.min(1, (350 - (u.tdee_sd ?? 350)) / 130));
     tdeeIcerik = `<p>Denge harcamanı tartından ve kayıtlarından <b>öğreniyor</b>. Şu anki tahmin ~${sayi(u.tdee)} kcal (± ${sayi(u.tdee_sd)}).</p>
@@ -195,7 +196,7 @@ export function render(kok) {
           <div><div class="etiket">Yağ kütlesi</div><div class="deger ${kk.son.yag < kk.bas.yag ? 'iyi' : ''}">${isaretli(kk.son.yag - kk.bas.yag)} kg</div></div>
           <div><div class="etiket">Yağsız kütle</div><div class="deger ${kk.uyari ? 'uyari' : ''}">${isaretli(kk.son.yagsiz - kk.bas.yagsiz)} kg</div></div>
         </div>
-        ${kk.uyari ? `<div class="oneri uyari" style="margin-top:var(--b-3)">${ikon('bilgi')}<div><b>Verdiğin kilonun %${sayi(kk.oran * 100)}'i yağsız kütleden</b><p>Protein hedefini tuttur, haftada 2 ev antrenmanı yap. <button class="hikaye-bag" data-hikaye="neden-yagsiz">Neden?</button></p></div></div>`
+        ${kk.uyari ? kocKarti({ seviye: 'dikkat', simge: 'et', ust: 'Koçundan', baslik: `Verdiğin kilonun %${sayi(kk.oran * 100)}'i yağsız kütleden`, kompakt: true, sinif: 'ic-kart', metin: 'Protein hedefini tuttur, haftada 2 ev antrenmanı yap.', eylemler: [{ ad: 'Neden önemli?', attr: 'data-hikaye="neden-yagsiz"' }] })
           : `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son ölçümlere göre verdiğin kilonun büyük kısmı yağdan geliyor: kasın korunuyor.</p>`}`
         : '<p class="ikincil">Navy ölçümleri (boyun, karın) en az 3–4 hafta arayla birikince yağ ve yağsız kütle değişimi burada görünür.</p>'}
     </section>` : '';
