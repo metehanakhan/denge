@@ -70,6 +70,7 @@ function varsayilan() {
     oruc: { plan: 16, baslangic: null, gecmis: [] },
     gorulenKart: [],
     gorulenKartTarih: {},
+    ipucu: {}, // K8 tek seferlik ipuçları: { id: { ilk: 'YYYY-MM-DD', kapandi: true } } (js/tur.js ipucuSec)
   };
 }
 

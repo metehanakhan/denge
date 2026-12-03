@@ -3,6 +3,7 @@ import { anahtar } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { ACILAR, FOTO, metaListe, fotoKaydet, fotoOku, fotoSil, isle, setler, fotoZamani, boyutYaz } from './foto.js';
 import { sayfaAc, ikon, esc, bildir, titret, tarihYaz, onayla } from './ui.js';
+import { soru } from './tur.js';
 
 // Nesne URL'leri: küçük önizlemeler oturum boyunca tutulur, büyükler ekran kapanınca bırakılır.
 const urlOnbellek = new Map();
@@ -23,13 +24,12 @@ const buyukleriBirak = () => birak((k) => k.endsWith('|buyuk'));
 // Ölçüm ekranı kartı: önce yer tutucu, önizlemeler sonradan (açılışı yavaşlatmaz).
 export function fotoKarti() {
   return `<section class="kart" data-tur="foto">
-    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları</h2></div>
+    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları ${soru('foto')}</h2></div>
     <div data-foto-ozet><p class="ikincil kucuk">Yükleniyor…</p></div>
     <div class="satir" style="gap:var(--b-3);margin-top:var(--b-3)">
       <button class="dugme hayalet esnek" data-foto="karsilastir">Karşılaştır</button>
       <button class="dugme ikincil-d esnek" data-foto="cek">${ikon('kamera', 'k')} Çek</button>
     </div>
-    <p class="ikincil kucuk" style="margin-top:var(--b-2)">Fotoğraflar yalnızca bu telefonda durur, hiçbir yere gönderilmez.</p>
   </section>`;
 }
 
@@ -40,7 +40,8 @@ export async function fotoKartiDoldur(kok) {
   try { meta = await metaListe(); } catch { el.innerHTML = '<p class="ikincil kucuk">Bu tarayıcı fotoğraf deposunu desteklemiyor.</p>'; return; }
   const s = setler(meta);
   if (!s.length) {
-    el.innerHTML = '<p class="ikincil">Tartı durduğunda en güçlü motivasyon aynadaki değişimdir. İki haftada bir ön, yan ve arkadan çek; önceki fotoğraf kamerada yarı saydam görünür, aynı pozu kolayca yakalarsın.</p>';
+    // K8: tek satır; neden, nasıl ve gizlilik (?) kartında (sozluk-foto)
+    el.innerHTML = '<p class="ikincil">İki haftada bir ön, yan, arka; yalnız bu telefonda.</p>';
     return;
   }
   const son = s[s.length - 1];
