@@ -564,6 +564,12 @@ await adim('K7 taşma: sekme ve alt sayfalar 360 px, yeni kullanıcı (tam denet
 ').slice(0, 6).join(' | '));
 });
 
+await adim('K8 kelime bütçesi: beş sekme, demo ve yeni profil, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
+  const r = await arac('kelime-butcesi.mjs', '--genislik', '390');
+  dogrula(r.kod === 0, r.cikti.trim().split('
+').slice(-8).join(' | '));
+});
+
 // ---------- Kapanış ----------
 const basarisiz = sonuclar.filter((x) => !x.tamam);
 console.log(`\n${sonuclar.length - basarisiz.length}/${sonuclar.length} adım geçti${hatalar.length ? ` · konsol hatası: ${hatalar.length}` : ''}`);
