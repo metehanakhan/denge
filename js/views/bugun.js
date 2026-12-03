@@ -14,7 +14,7 @@ import { soru, turKontrol } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
-import { egerKarti, kocTiklama, kuralKarti } from '../kocEkran.js';
+import { egerKarti, kocTiklama, kuralKarti, saglikKontrolleri } from '../kocEkran.js';
 import { modKarti, modTiklama } from '../modEkran.js';
 
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
@@ -61,6 +61,7 @@ function yayGosterge(oran, acilis) {
 let sonKalori = { t: null, k: 0 };
 
 export function render(kok) {
+  saglikKontrolleri(ortak.gun); // Y2: hızlı kayıp ve aşırı kısıtlama (hız yavaşlatma çizimden önce)
   const s = store.get();
   const p = s.profil;
   const tarih = ortak.gun;

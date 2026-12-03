@@ -1,7 +1,7 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
-import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm } from './calc.js';
+import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali } from './calc.js';
 import { FOODS } from './foods.js';
 import { antrenmanYapildi, yuruyusHedefi } from './antrenman.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla } from './ui.js';
@@ -197,7 +197,7 @@ function kocNotu(o, programGun) {
   if (o.kayit < 4) return { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az kayıt var. Önümüzdeki hafta tek hedefin her gün yazmak olsun: yemekten hemen sonra, en yakın yemeği seçerek. Mükemmel kayıt gerekmez, düzenli kayıt gerekir.' };
   if (programGun && programGun <= 7) return { baslik: 'İlk haftayı bitirdin', metin: `${o.kayit} gün yazdın ve ortalama ${sayi(o.ortK)} kcal yediğini gördün. Hedefin ${sayi(o.pl.hedef)} kcal; aradaki farkı gelecek hafta yavaş yavaş kapatacağız. Bu hafta kilo hızlı düştüyse çoğu sudur, şaşırma.` };
   if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
-  if (o.ortP < o.pl.protein * 0.7) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
+  if (o.ortP < o.pl.protein * 0.7 && !proteinOnerisiKapali()) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
   if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz, su ve hormonlar trendi kısa süre oynatabilir. Kayıtlarını eksiksiz tutmaya devam et; iki hafta üst üste yükselirse porsiyonlarını el ölçüsüyle yeniden kontrol et.' };
   return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.kayit} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
 }

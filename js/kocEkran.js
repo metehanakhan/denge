@@ -1,5 +1,6 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
-import { anahtar, store, gunEkle } from './store.js';
+import { anahtar, store, gunEkle, gunFarki } from './store.js';
+import { hizliKayip, asiriKisitlama, HIZLAR } from './calc.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
@@ -111,9 +112,55 @@ export function platoHesapla() {
   sayfaAc({ baslik: 'Harcama yeniden hesaplandı', icerik: `<p>${metin}</p><p class="ikincil kucuk">Kalori tabanı ve en fazla %30 açık sınırı her zaman korunur.</p><button class="dugme tam" data-kapat>Tamam</button>` });
 }
 
-// ---------- Koçluk kuralları (BILIM_PLANI §2.6): tek kart, önce erken yanıt sonra uyku ----------
+// ---------- Y2 sağlık güvenliği: çizimden önce bir kez (Bugün render başı) ----------
+// Hızlı kayıp: hız bir basamak kendiliğinden yavaşlar (21 günde en fazla bir kez), kullanıcı geri alabilir.
+// Aşırı kısıtlama: her yeni 5 günlük dizi bir kez sayılır; ikincisinde destek önerisi eklenir.
+export function saglikKontrolleri(a = anahtar()) {
+  if (a !== anahtar()) return;
+  const p = store.get().profil;
+  const hk = hizliKayip(a);
+  if (hk && !(p.hizYavasla && gunFarki(p.hizYavasla.tarih, a) < 21)) {
+    store.sessiz((s) => {
+      const once = s.profil.hiz;
+      const yeni = once >= 1 ? 0.75 : once >= 0.75 ? 0.5 : once;
+      s.profil.hiz = yeni;
+      s.profil.hizYavasla = { tarih: a, once, yeni, yuzde: Math.round((hk.haftalar.reduce((x, y) => x + y, 0) / hk.haftalar.length) * 10) / 10 };
+    });
+  }
+  const ak = asiriKisitlama(a);
+  const k = p.kisitlama || { sayi: 0 };
+  if (ak && !(k.son && gunFarki(k.son, a) < 5)) {
+    store.sessiz((s) => { s.profil.kisitlama = { sayi: (k.sayi || 0) + 1, son: a, ortalama: ak.ortalama }; });
+  }
+}
+const hizAd = (v) => HIZLAR.find((h) => h.v === v)?.ad || '';
+function saglikKarti(a) {
+  const p = store.get().profil;
+  const hy = p.hizYavasla;
+  if (hy && !hy.kapandi && gunFarki(hy.tarih, a) < 7) {
+    return `<section class="kart kural-kart guvenlik" data-kural="hizli">
+      <div class="kart-bas">${ikon('bilgi')}<h2>Beklenenden hızlı veriyorsun</h2><button class="ikon-dugme sag" data-kural-kapat="hizli" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
+      <p>Son 3 haftada her hafta kilonun yaklaşık %${String(hy.yuzde).replace('.', ',')}'i kadar verdin. Bu kadar hızlı kayıp kas ve safra kesesi için risk taşır; bir doktorla konuşmanı öneririz. Bu bir tanı değil.</p>
+      ${hy.yeni !== hy.once ? `<p class="ikincil kucuk" style="margin-top:var(--b-2)">Hızını ${hizAd(hy.once)} yerine ${hizAd(hy.yeni)} yaptık; günlük hedefin biraz yükseldi.</p>
+      <button class="metin-dugme" style="margin-top:var(--b-2)" data-hiz-geri>Hızı geri al</button>` : ''}
+    </section>`;
+  }
+  const k = p.kisitlama;
+  if (k?.son && !k.kapandi && gunFarki(k.son, a) < 3) {
+    return `<section class="kart kural-kart guvenlik" data-kural="kisitlama">
+      <div class="kart-bas">${ikon('kalp')}<h2>Biraz daha yemen iyi olur</h2><button class="ikon-dugme sag" data-kural-kapat="kisitlama" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
+      <p>Son 5 günde ortalama ${sayi(k.ortalama)} kcal yazdın. Çok az yemek kas kaybını ve sonrasında kiloyu geri almayı artırır; hedefine yaklaşmak için günlük hedefine yakın yemek daha iyi sonuç verir.</p>
+      ${k.sayi >= 2 ? '<p style="margin-top:var(--b-2)">Yemekle ilgili zorlandığını, kaygı ya da suçluluk hissettiğini fark ediyorsan bunu bir sağlık profesyoneliyle, örneğin aile hekiminle konuşmak iyi gelir. Yalnız değilsin.</p>' : ''}
+    </section>`;
+  }
+  return '';
+}
+
+// ---------- Koçluk kuralları (BILIM_PLANI §2.6): tek kart, önce sağlık uyarısı, sonra erken yanıt ve uyku ----------
 export function kuralKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
+  const sk = saglikKarti(a);
+  if (sk) return sk;
   const e = erkenYanit(a);
   const yz = (x) => x.toFixed(1).replace('.', ',');
   if (e) return `<section class="kart kural-kart" data-kural="erken">
@@ -132,6 +179,8 @@ export function kuralKarti(a = anahtar()) {
 }
 function kuralKapat(tur, a = anahtar()) {
   store.guncelle((s) => {
+    if (tur === 'hizli' && s.profil.hizYavasla) s.profil.hizYavasla.kapandi = true;
+    if (tur === 'kisitlama' && s.profil.kisitlama) s.profil.kisitlama.kapandi = true;
     if (tur === 'erken') s.profil.erkenGoruldu = a;
     if (tur === 'uyku') s.profil.uykuErtele = gunEkle(a, KURAL.uykuErteleGun);
   });
@@ -172,6 +221,11 @@ export function kocTiklama(e, tarih) {
   if (eg) { egerGizle(anahtar(), eg.dataset.egerGizle); return true; }
   if (e.target.closest('[data-eger-ac]')) { egerPlanlariAc(); return true; }
   if (e.target.closest('[data-plato-hesapla]')) { platoHesapla(); return true; }
+  if (e.target.closest('[data-hiz-geri]')) {
+    store.guncelle((s) => { const hy = s.profil.hizYavasla; if (hy) { s.profil.hiz = hy.once; hy.yeni = hy.once; } });
+    bildir('Hızın geri alındı');
+    return true;
+  }
   const kk = e.target.closest('[data-kural-kapat]');
   if (kk) { kuralKapat(kk.dataset.kuralKapat); return true; }
   return false;

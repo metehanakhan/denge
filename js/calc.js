@@ -63,16 +63,21 @@ export function plan(p = store.get().profil) {
   else if (uyar?.tdee != null && !uyar.bekci && uyar.guven === 'orta') { tdee = (uyar.tdee + formul) / 2; tdeeKaynak = 'karma'; }
   const kalanKg = p.kilo - (p.hedefKilo || p.kilo);
   const vermek = kalanKg > 0.5;
-  const haftalikKg = vermek ? (p.kilo * p.hiz) / 100 : 0;
+  // Y2: insülin / şeker düşürücü ilaçta "Hızlı" yok (en çok Dengeli), açık en çok TDEE'nin %20'si ve 500 kcal
+  const insulin = !!p.saglik?.insulin;
+  const hiz = insulin ? Math.min(p.hiz, 0.75) : p.hiz;
+  const haftalikKg = vermek ? (p.kilo * hiz) / 100 : 0;
   const kE = kgEnerjisi(p); // ~7.800 kcal/kg (yağ ≈ %32) … ~6.800 (yağ ≈ 20 kg): Forbes / Hall 2007
   let acik = (haftalikKg * kE) / 7;
   acik = Math.min(acik, 1000, tdee * 0.3); // günde en fazla 1000 kcal ve TDEE'nin %30'u
   // Bakım (kademeli geçiş) ve diyet molası: açık yalnızca küçülür, güvenlik sınırları aynı kalır.
   const md = modDurumu(p);
-  const ma = modAcigi(Math.min((p.kilo * p.hiz * kE) / 100 / 7, 1000, tdee * 0.3), md);
+  const ma = modAcigi(Math.min((p.kilo * hiz * kE) / 100 / 7, 1000, tdee * 0.3), md);
   if (ma != null) acik = ma;
+  if (insulin) acik = Math.min(acik, tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst);
   const taban = p.cinsiyet === 'k' ? 1200 : 1500;
-  let hedef = Math.round(Math.max(taban, tdee - acik) / 10) * 10;
+  // İnsülinde yukarı yuvarlanır: 10'a yuvarlama açığı sınırın (500 kcal / %20) üstüne taşımasın
+  let hedef = (insulin ? Math.ceil : Math.round)(Math.max(taban, tdee - acik) / 10) * 10;
   // Haftalık kontrol (BILIM_PLANI §2.4): hedef veriden geliyorsa kontrol gününde yeniden hesaplanır, haftada en fazla
   // ±150 kcal değişir, arada sabit kalır. Formül modunda profil değişikliği hemen yansır.
   let kontrol = null;
@@ -80,8 +85,13 @@ export function plan(p = store.get().profil) {
     kontrol = haftalikKontrol({ ham: hedef, tdee, acik, taban, uyar });
     hedef = kontrol.hedef;
   }
+  // Y2 güvenlik sınırı haftalık yumuşatmadan önce gelir: insülinde açık hiçbir zaman %20 / 500 kcal'i aşmaz
+  if (insulin) hedef = Math.max(hedef, Math.ceil((tdee - Math.min(tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst)) / 10) * 10);
   const ref = referansKilo(p);
-  const protein = Math.round(ref * 1.6);
+  // Y2: böbrek hastalığında hedef kiloya göre 0,8 g/kg; doktorun önerdiği değer yazıldıysa o geçerli
+  const protein = p.saglik?.bobrek
+    ? Math.round(p.proteinElle > 0 ? p.proteinElle : (p.hedefKilo || ref) * SAGLIK_SINIR.bobrekProtein)
+    : Math.round(ref * 1.6);
   const yag = Math.round((hedef * 0.28) / 9);
   const karb = Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4));
   const lif = Math.round((hedef / 1000) * 14);
@@ -102,6 +112,7 @@ export function plan(p = store.get().profil) {
     su: suHedefi(p),
     sodyum: p.saglik?.tansiyon ? 1500 : SAYAC.sodyumHedef, // TÜBER: günde en fazla 5 g tuz ≈ 2.000 mg sodyum; tansiyonda 1.500
     tabanaTakildi: hedef === taban && tdee - acik < taban,
+    insulin,
     mod: md,
     kontrol,
   };
@@ -525,6 +536,53 @@ export function uyarlanabilirHam(bugun = anahtar()) {
     sure: gunler.length, tamamGun, oran: tamamGun / Math.max(1, son28.length), tartiSay: tartilar.length, guven, hazirTarih, olagandisi,
   };
 }
+
+// ---------- Y2: Sağlık güvenliği (docs/bilim/GEMINI_DEGERLENDIRME.md) ----------
+// Tansiyon kuralları saglik.js'te, değişmedi. Kırmızı renk yalnız bu uyarılarda; metinler suçlamasız, "tanı değil".
+export const SAGLIK_SINIR = {
+  insulinAcikOran: 0.2, insulinAcikUst: 500, // insülin / şeker düşürücü ilaç: açık ≤ TDEE %20 ve ≤ 500 kcal
+  bobrekProtein: 0.8, // g/kg hedef kilo
+  hizliKayipYuzde: 1.5, hizliKayipHafta: 3, ilkGun: 14, // ilk 14 günden sonra art arda 3 hafta > %1,5/hafta
+  kisitlamaOran: 0.8, kisitlamaGun: 5, // art arda 5 tamamlanmış gün alım < tabanın %80'i (E 1.200, K 960)
+};
+// Hız seçilebilir mi? İnsülin kullananda "Hızlı" kapalı.
+export const hizSecilebilir = (p, v) => !(p.saglik?.insulin && v >= 1);
+export const INSULIN_NOTU = 'Kilo verirken şeker ilacının dozunun ayarlanması gerekebilir; başlamadan doktoruna söyle. Titreme, terleme, baş dönmesi olursa şekerini ölç.';
+
+// Hızlı kayıp: ilk tartıdan 14 gün sonra başlayan, art arda 3 haftanın her birinde trend kilonun %1,5'inden fazla
+// düştüyse { haftalar: [% …] }, yoksa null.
+export function hizliKayip(bugun = anahtar(), s = store.get()) {
+  const tr = trend(s.tarti);
+  if (tr.length < 2) return null;
+  const ilk = s.tarti[0].t;
+  const H = SAGLIK_SINIR.hizliKayipHafta;
+  if (gunFarki(ilk, bugun) < SAGLIK_SINIR.ilkGun + 7 * H) return null;
+  const trendAt = (a) => { let v = null; for (const x of tr) { if (x.t <= a) v = x.trend; else break; } return v; };
+  const haftalar = [];
+  for (let w = 0; w < H; w++) {
+    const son = trendAt(gunEkle(bugun, -7 * w)), once = trendAt(gunEkle(bugun, -7 * (w + 1)));
+    if (son == null || once == null) return null;
+    haftalar.push(((once - son) / once) * 100);
+  }
+  return haftalar.every((y) => y > SAGLIK_SINIR.hizliKayipYuzde) ? { haftalar: haftalar.reverse() } : null;
+}
+
+// Aşırı kısıtlama: dünden geriye art arda 5 tamamlanmış gün, kayıtlı alım tabanın %80'inin altında.
+export function asiriKisitlama(bugun = anahtar(), s = store.get()) {
+  const sinir = (s.profil.cinsiyet === 'k' ? 1200 : 1500) * SAGLIK_SINIR.kisitlamaOran;
+  const gunler = [];
+  for (let i = 1; i <= SAGLIK_SINIR.kisitlamaGun; i++) {
+    const a = gunEkle(bugun, -i);
+    if (!tamamlanmis(a)) return null;
+    const k = gunToplam(a).k;
+    if (!(k > 0 && k < sinir)) return null;
+    gunler.push(k);
+  }
+  return { sinir, ortalama: Math.round(gunler.reduce((x, y) => x + y, 0) / gunler.length) };
+}
+
+// Protein önerileri (koç, takas, öneri sıralaması) böbrek hastalığında kapalı.
+export const proteinOnerisiKapali = (p = store.get().profil) => !!p.saglik?.bobrek;
 
 // ---------- Haftalık kontrol ----------
 // Bu haftanın kontrol günü (profil.kontrolGunu, 0 = Pazar … 6; varsayılan 1 = Pazartesi): bugünden geriye en yakın.

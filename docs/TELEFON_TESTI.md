@@ -117,6 +117,11 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Daha → Otomatik yedek'e dokununca "Yedek Belgeler/Denge klasörüne yazıldı" bildirimi çıkıyor; klasörde en fazla 4 dosya kalıyor
 - [ ] (İsteğe bağlı, yedek aldıktan sonra) Ayarlar → Uygulamalar → Denge → Depolama → Önbelleği temizle: veriler kaybolmuyor
 
+## Sağlık güvenliği (Y2)
+- [ ] Daha → Profil → Sağlık durumu'nda "İnsülin ya da şeker düşürücü ilaç kullanıyorum" seçilince "Hızlı" hız soluklaşıyor ve seçilemiyor; plan özetinde ve "Nasıl hesapladık?"ta şeker ilacı uyarısı var
+- [ ] "Böbrek hastalığı" seçilince "Doktorunun önerdiği protein" alanı çıkıyor; boşken protein hedefi hedef kilonun kg'ı başına 0,8 g, yazınca yazdığın değer
+- [ ] Kırmızı renk yalnızca sağlık uyarılarında görünüyor; metinler suçlamıyor
+
 ## Genel
 - [ ] Tabletinde yan menü ve iki sütun düzgün
 - [ ] Yazı boyutunu telefonda büyüttüğünde ekran taşmıyor

@@ -1,7 +1,7 @@
 // Akıllı öneriler: günün verisine bakıp kısa, uygulanabilir tavsiyeler üretir.
 import { FOODS } from './foods.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki } from './store.js';
-import { plan, gunToplam, suHedefi, haftalikHiz, hareketKcal, sonOlcumler, trend, hareketEki, SU_AYAR } from './calc.js';
+import { plan, gunToplam, suHedefi, haftalikHiz, hareketKcal, sonOlcumler, trend, hareketEki, SU_AYAR, proteinOnerisiKapali } from './calc.js';
 import { sayi, ondalik, sade } from './ui.js';
 import { ogrenmeHaftasi, gorevKonulari } from './program.js';
 import { tansiyonUyari, kisaUyku, formZamani, veri as saglikVeri } from './saglik.js';
@@ -59,7 +59,7 @@ export function yemekOnerileri({ kalan, proteinAcik, ogun, adet = 6, tarih = ana
     if (kcal < 50 || kcal > ust) continue;
     const proteinYog = (b.p * 4) / Math.max(b.k, 1); // protein kalorisi oranı
     const lifYog = (b.l || 0) / Math.max(b.k, 1) * 100;
-    let puan = proteinYog * (proteinAcik ? 3 : 1.5) + lifYog * 0.08 + (b.k <= 120 ? 0.25 : b.k <= 250 ? 0.1 : -0.1) + rnd() * 0.35;
+    let puan = proteinYog * (proteinOnerisiKapali() ? 0 : proteinAcik ? 3 : 1.5) + lifYog * 0.08 + (b.k <= 120 ? 0.25 : b.k <= 250 ? 0.1 : -0.1) + rnd() * 0.35;
     adaylar.push({ b, porAd, g, kcal: Math.round(kcal), protein: Math.round((b.p * g) / 100), puan });
   }
   adaylar.sort((a, b) => b.puan - a.puan);
@@ -105,7 +105,7 @@ export function gunOnerileri(tarih = anahtar()) {
 
   // Protein
   const proteinBeklenen = pl.protein * Math.max(0.35, gunOrani);
-  if (t.kayit > 0 && t.p < proteinBeklenen * 0.7) {
+  if (t.kayit > 0 && t.p < proteinBeklenen * 0.7 && !proteinOnerisiKapali()) {
     ekle({ konu: 'protein', tur: 'bilgi', ikon: 'kalp', baslik: `Protein geride: ${sayi(t.p)} / ${pl.protein} g`, metin: 'Sıradaki öğüne yumurta, tavuk, balık, süzme yoğurt, lor ya da baklagil ekle. 100 g tavuk göğsü ~30 g, 200 g süzme yoğurt ~20 g protein.', puan: 70 });
   }
 

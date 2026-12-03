@@ -3,13 +3,14 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu } from '../calc.js';
+import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu, hizSecilebilir, INSULIN_NOTU } from '../calc.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 
-const SAGLIK_SIMGE = { diyabet: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
+const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
 export const SAGLIK_SORULARI = [
   { id: 'diyabet', ad: 'Diyabet (şeker hastalığı) ya da insülin direnci', kisa: 'Şeker' },
+  { id: 'insulin', ad: 'İnsülin ya da şeker düşürücü ilaç kullanıyorum', kisa: 'Şeker ilacı' },
   { id: 'tansiyon', ad: 'Yüksek tansiyon', kisa: 'Tansiyon' },
   { id: 'bobrek', ad: 'Böbrek hastalığı', kisa: 'Böbrek' },
   { id: 'kalp', ad: 'Kalp hastalığı', kisa: 'Kalp' },
@@ -22,7 +23,9 @@ export function doktorNotlari(p) {
   const s = p.saglik || {};
   const n = [];
   if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Denge şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
-  if (s.diyabet) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
+  // Y2: insülin / şeker düşürücü ilaç (plan özetinde ve "Nasıl hesapladık?"ta kalıcı kart; açık ≤ %20 ve ≤ 500 kcal)
+  if (s.insulin) n.push(INSULIN_NOTU);
+  if (s.diyabet && !s.insulin) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
   if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Kilo verdikçe tansiyon düşebilir; ilacının dozunu doktorun ayarlamalı.');
   if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Denge’nin önerdiği protein ve su miktarını doktorunla kontrol et.');
   if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
@@ -159,6 +162,7 @@ function govde(t) {
       const pl = plan(tt);
       const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
       const varis = yol?.varis != null ? (() => { const d = new Date(); d.setDate(d.getDate() + yol.varis); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
+      if (!hizSecilebilir(t, h.v)) return kart(`data-hiz="${h.v}" disabled aria-disabled="true"`, false, `<span class="k-kart-yazi"><b>${h.ad}</b><span>Şeker ilacı kullandığın için kapalı; Dengeli en uygun hız</span></span>`);
       return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(pl.hedef)} kcal</span></span>`);
     }).join('')}</div>
     ${t.hiz >= 1 && t.deneyim !== 'var' ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}`;
@@ -235,7 +239,7 @@ export function render(kok) {
     const c = k('[data-cins]'); if (c) { sec(() => { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; }); return; }
     const a = k('[data-akt]'); if (a) { sec(() => { t.aktivite = +a.dataset.akt; }); return; }
     const d = k('[data-deneyim]'); if (d) { sec(() => { t.deneyim = d.dataset.deneyim; }); return; }
-    const h = k('[data-hiz]'); if (h) { sec(() => { t.hiz = +h.dataset.hiz; }); return; }
+    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; sec(() => { t.hiz = +h.dataset.hiz; }); return; }
     const sa = k('[data-saat]'); if (sa) { t.saat = sa.dataset.saat; taslakKaydet(); render(kok); return; }
     if (k('[data-saat-bagla]')) { import('../hikaye.js').then((m) => m.hikayeAcId('rehber-saat')); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
@@ -243,7 +247,7 @@ export function render(kok) {
     if (nc) { const l = new Set(t.nedenler || []); const v = nc.dataset.nedenCip; l.has(v) ? l.delete(v) : l.add(v); t.nedenler = [...l]; nc.setAttribute('aria-pressed', l.has(v)); taslakKaydet(); return; }
     if (k('[data-saglik-yok]')) { sec(() => { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; }); return; }
     const sg = k('[data-saglik]');
-    if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); return; }
+    if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); return; }
     if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: plan({ ...t, uyarlanabilir: false }) } })); return; }
     if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
     const iz = k('[data-izin]');

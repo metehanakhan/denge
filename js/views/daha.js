@@ -1,7 +1,7 @@
 // Daha: profil ve hedefler, hesaplamalar, oruç, bilgi kartları, yemeklerim, yedekleme, hakkında.
 import { simgeKutusu, harfKutusu } from '../simgeler.js';
 import { store, anahtar, ramazanMi } from '../store.js';
-import { plan, AKTIVITE, HIZLAR, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
+import { plan, AKTIVITE, HIZLAR, hizSecilebilir, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla } from '../ui.js';
@@ -241,7 +241,7 @@ function profilAc() {
         <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalik(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
       </div>
       <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalik(p.kilo)} kg).</p>
-      <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}"><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span></div></button>`).join('')}</div></div>
+      <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizSecilebilir(p, h.v) ? '' : 'disabled aria-disabled="true" title="Şeker ilacı kullanırken kapalı"'}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span></div></button>`).join('')}</div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
       <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}"><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
       <div class="alan"><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
@@ -251,16 +251,26 @@ function profilAc() {
           <div class="alan"><label>${ad}</label><input class="girdi" inputmode="numeric" data-dag="${id}" value="${ogunDagilimi(p)[id]}"></div>`).join('')}</div>
         <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
       <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
+      <div class="alan" data-protein-elle-alan ${p.saglik?.bobrek ? '' : 'hidden'}><label for="protein-elle">Doktorunun önerdiği protein (isteğe bağlı)</label>
+        <div class="girdi-birim"><input class="girdi" id="protein-elle" inputmode="numeric" data-protein-elle value="${p.proteinElle || ''}" placeholder="${sayi(Math.round((p.hedefKilo || p.kilo) * 0.8))}"><span>g</span></div>
+        <span class="ikincil kucuk">Böbrek hastalığında Denge hedef kilonun kg'ı başına 0,8 g önerir. Doktorun farklı bir miktar söylediyse yaz; o geçerli olur.</span></div>
       <div class="alan"><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   const sec = (sel, attr, fn) => sayfa.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', fn(x)));
   sayfa.addEventListener('click', (e) => {
     const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); return; }
-    const h = e.target.closest('[data-hiz]'); if (h) { p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
+    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
     const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
-    const sg = e.target.closest('[data-saglik]'); if (sg) { p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]); return; }
+    const sg = e.target.closest('[data-saglik]'); if (sg) {
+      p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]);
+      // Y2: insülinde "Hızlı" kapalı, böbrekte protein alanı
+      if (p.saglik.insulin && p.hiz >= 1) p.hiz = 0.75;
+      sayfa.querySelectorAll('[data-hiz]').forEach((x) => { const ok = hizSecilebilir(p, +x.dataset.hiz); x.disabled = !ok; x.setAttribute('aria-pressed', String(+x.dataset.hiz === p.hiz)); });
+      sayfa.querySelector('[data-protein-elle-alan]').hidden = !p.saglik.bobrek;
+      return;
+    }
     if (!e.target.closest('[data-kaydet]')) return;
     const v = (k) => sayfa.querySelector(`[data-${k}]`).value;
     const yas = parseInt(v('yas'), 10), boy = okuSayi(v('boy')), hedef = okuSayi(v('hedef')), bas = okuSayi(v('bas'));
@@ -279,6 +289,8 @@ function profilAc() {
       if (kg >= 0 && kg <= 6) s.profil.kontrolGunu = kg;
       Object.assign(s.profil, { ad: v('ad').trim().slice(0, 30), cinsiyet: p.cinsiyet, yas, boy, hedefKilo: hedef, hiz: p.hiz, aktivite: p.aktivite, uyarlanabilir: p.uyarlanabilir });
       if (bas >= 35 && bas <= 350) s.profil.baslangicKilo = bas;
+      const pe = parseInt(sayfa.querySelector('[data-protein-elle]')?.value, 10);
+      s.profil.proteinElle = p.saglik.bobrek && pe >= 20 && pe <= 250 ? pe : null;
     });
     bildir('Profil güncellendi');
     kapat();

@@ -2062,3 +2062,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .liste-ogesi .sag-deger small { margin-top: 3px; line-height: 1.2; }
 /* Porsiyon önizlemesi: büyük kalori ile "150 g" satırı */
 [data-onizleme] .buyuk-sayi { display: block; line-height: 1.12; margin-bottom: 4px; }
+
+/* Y2 sağlık güvenliği: kırmızı yalnız bu uyarılarda (hızlı kayıp, aşırı kısıtlama, insülin notu) */
+.kural-kart.guvenlik { color: var(--metin); background: rgb(248 113 113 / .1); border: 1px solid rgb(248 113 113 / .35); }
+.kural-kart.guvenlik .kart-bas > .ikon, .kural-kart.guvenlik h2 { color: var(--risk-metin); }
+:root[data-tema="acik"] .kural-kart.guvenlik { background: #FDF0F0; border-color: rgb(180 35 35 / .25); }
