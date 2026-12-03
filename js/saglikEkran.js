@@ -2,7 +2,7 @@
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami, tarihAlani, gunKisa } from './ui.js';
-import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi } from './charts.js';
+import { bolgeCizgi, tansiyonGrafigi, tansiyonSinifi, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
@@ -116,6 +116,41 @@ function silBagla(sayfa, tur, yeniden) {
   });
 }
 
+// Tansiyon kartı (Apple Sağlık düzeni): başta dönemin büyük ve küçük aralığı, grafik, altta kategori özeti
+const TANSIYON_DONEM = { '1H': 7, '1A': 30, '3A': 90 };
+let tansiyonDonem = '1A';
+const AD = { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' };
+function tansiyonGrafikKart(sayfa, l) {
+  const yer = sayfa.querySelector('[data-g]');
+  const kart = document.createElement('div');
+  kart.className = 'g-kart g-tn-kart';
+  yer.replaceWith(kart);
+  const ciz = () => {
+    const bit = anahtar(), bas = gunEkle(bit, -TANSIYON_DONEM[tansiyonDonem] + 1);
+    const o = l.filter((x) => x.t >= bas && x.t <= bit);
+    const ara = (k) => (o.length ? (Math.min(...o.map((x) => x[k])) === Math.max(...o.map((x) => x[k])) ? `${o[0][k]}` : `${Math.min(...o.map((x) => x[k]))}–${Math.max(...o.map((x) => x[k]))}`) : '—');
+    // Gün sınıfı: o günün en yüksek sınıfı; özet satırları gün sayar (Apple: "Normal · 4 gün")
+    const gun = new Map();
+    for (const x of o) { const c = tansiyonSinifi(x.buyuk, x.kucuk), e = gun.get(x.t); if (!e || ['aralik', 'ust', 'saglik'].indexOf(c) > ['aralik', 'ust', 'saglik'].indexOf(e)) gun.set(x.t, c); }
+    const say = { aralik: 0, ust: 0, saglik: 0 };
+    for (const c of gun.values()) say[c]++;
+    kart.innerHTML = `
+      <div class="g-haplar g-tn-donem" role="group" aria-label="Dönem">${Object.keys(TANSIYON_DONEM).map((d) => `<button type="button" class="g-hap" data-tn-donem="${d}" aria-pressed="${d === tansiyonDonem}">${d}</button>`).join('')}</div>
+      <div class="g-tn-bas" data-g-deger>
+        <div><span class="g-tn-et"><i class="g-tn-daire"></i>Büyük</span><b>${ara('buyuk')}</b></div>
+        <div><span class="g-tn-et"><i class="g-tn-elmas"></i>Küçük</span><b>${ara('kucuk')}</b><small>mmHg</small></div>
+      </div>
+      <div class="g-aciklama" data-g-alt>${tarihYaz(bas, true)} – ${tarihYaz(bit, true)}, ${o.length} ölçüm</div>
+      <div class="g-cizim" data-tn-g></div>
+      ${gun.size ? `<div class="g-tn-ozet">${['aralik', 'ust', 'saglik'].filter((c) => say[c]).map((c) => `<div class="g-dag-satir"><i style="background:${RENK[c]}"></i><span class="g-dag-ad">${AD[c]}</span><span class="g-dag-aralik">${{ aralik: '130/85 altı', ust: '130–139 / 85–89', saglik: '140/90 ve üstü' }[c]}</span><b>${say[c]} gün</b></div>`).join('')}</div>` : ''}
+      ${o.length ? degerlerBag() : ''}`;
+    grafikYerlestir(kart.querySelector('[data-tn-g]'), (w) => tansiyonGrafigi({ olcumler: l, bas, bit, genislik: w, yukseklik: 220, sonEtiket: 'Bugün', etiket: `Tansiyon, ${tarihYaz(bas, true)}–${tarihYaz(bit, true)}: büyük ${ara('buyuk')}, küçük ${ara('kucuk')} mmHg, ${o.length} ölçüm` }));
+    grafikBagla(kart);
+  };
+  kart.addEventListener('click', (e) => { const d = e.target.closest('[data-tn-donem]'); if (d) { tansiyonDonem = d.dataset.tnDonem; ciz(); } });
+  ciz();
+}
+
 function tansiyonAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Tansiyon',
@@ -133,21 +168,7 @@ function tansiyonAc() {
       ${gecmisListesi('tansiyon', (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`)}`,
   });
   const l = veri().tansiyon || [];
-  if (l.length) {
-    const sinir30 = gunEkle(anahtar(), -29), gun = new Map();
-    for (const x of l.filter((x) => x.t >= sinir30)) { const g = gun.get(x.t) || { t: x.t, buyuk: [x.buyuk, x.buyuk], kucuk: [x.kucuk, x.kucuk] }; g.buyuk = [Math.min(g.buyuk[0], x.buyuk), Math.max(g.buyuk[1], x.buyuk)]; g.kucuk = [Math.min(g.kucuk[0], x.kucuk), Math.max(g.kucuk[1], x.kucuk)]; gun.set(x.t, g); }
-    const gunler = [...gun.values()].sort((a, b) => (a.t < b.t ? -1 : 1));
-    const yer = sayfa.querySelector('[data-g]');
-    const son = l.at(-1), sB = tansiyonBolge(son.buyuk, son.kucuk);
-    const son14 = l.filter((x) => x.t >= gunEkle(anahtar(), -13));
-    const ort = (k) => Math.round(son14.reduce((t, x) => t + x[k], 0) / Math.max(1, son14.length));
-    yer.classList.add('g-kart');
-    yer.insertAdjacentHTML('beforebegin', `<div class="g-kart g-sayfa-bas">${grafikBasi({ baslik: 'Tansiyon', donem: `son ${gunler.length} gün`, deger: `${son.buyuk}/${son.kucuk}`, birim: 'mmHg', aciklama: `${tarihYaz(son.t, true)}${son.zaman ? `, ${son.zaman}` : ''}`,
-      durum: { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[sB], durumRenk: sB, aralik: son14.length >= 2 ? `14 gün ort. ${ort('buyuk')}/${ort('kucuk')} mmHg` : '' })}</div>`);
-    yer.insertAdjacentHTML('afterend', `${lejant([{ tur: 'bant', renk: RENK.aralik, ad: 'Olağan aralık' }, { renk: RENK.aralik, ad: '130/85 altı' }, { renk: RENK.ust, ad: '130–139 / 85–89' }, { renk: RENK.saglik, ad: '140/90 ve üstü' }])}${gunler.length ? degerlerBag() : ''}`);
-    grafikCiz(sayfa, (w) => aralikKapsul({ gunler, sinir: [130, 85], ust2: [140, 90], sonYazi: `${l.at(-1).buyuk}/${l.at(-1).kucuk} mmHg`, genislik: w, yukseklik: 210, bitis: anahtar(), sonEtiket: 'Bugün', etiket: `Tansiyon, son 30 gün; son ölçüm ${l.at(-1).buyuk}/${l.at(-1).kucuk} mmHg` }));
-    grafikBagla(sayfa);
-  }
+  if (l.length) tansiyonGrafikKart(sayfa, l);
   silBagla(sayfa, 'tansiyon', () => { kapat(); setTimeout(tansiyonAc, 260); });
   sayfa.querySelector('[data-kaydet]').onclick = () => {
     const b = parseInt(sayfa.querySelector('[data-b]').value, 10), k = parseInt(sayfa.querySelector('[data-k]').value, 10), n = parseInt(sayfa.querySelector('[data-n]').value, 10);
