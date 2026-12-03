@@ -36,7 +36,7 @@ const YERLER = [
   { id: 'olcum-modu-sonuc', rota: 'vucut', hazirla: `${ac('/js/olcumModu.js', "m.olcumAc('bel', { liste: ['bel'] })")} await new Promise((r) => setTimeout(r, 600)); const p = document.querySelector('[data-cet="1"] .ct-pencere'); if (p) { p.scrollLeft -= 36; p.dispatchEvent(new Event('scroll')); } await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-om-kaydet]')?.click();`, hedef: '.om-grafik' },
   { id: 'adim-saatlik', rota: 'bugun', durum: SAATLIK, hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-saatlik]' },
   { id: 'adim-7gun', rota: 'bugun', hazirla: ac('/js/adimEkran.js', 'm.adimDetayAc(a)'), hedef: '[data-adim-donem]' },
-  { id: 'adim-30gun', rota: 'bugun', hazirla: `${ac('/js/adimEkran.js', 'm.adimDetayAc(a)')} await new Promise((r) => setTimeout(r, 500)); document.querySelector('[data-donem="30"]')?.click();`, hedef: '[data-adim-donem]' },
+  { id: 'adim-30gun', rota: 'bugun', hazirla: `${ac('/js/adimEkran.js', 'm.adimDetayAc(a)')} await new Promise((r) => setTimeout(r, 500)); document.querySelector('[data-adim-donem="30"]')?.click();`, hedef: '[data-adim-donem]' },
   { id: 'saglik-ozet', rota: 'vucut', durum: SAGLIK, hedef: '.g-durumlar' },
   { id: 'saglik-tansiyon', rota: 'vucut', durum: SAGLIK, hazirla: ac('/js/saglikEkran.js', "m.saglikAc('tansiyon')"), hedef: '.sayfa .g-svg' },
   { id: 'saglik-nabiz', rota: 'vucut', durum: SAGLIK, hazirla: ac('/js/saglikEkran.js', "m.saglikAc('nabiz')"), hedef: '.sayfa .g-svg' },
