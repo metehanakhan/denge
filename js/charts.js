@@ -9,7 +9,12 @@ export const RENK = {
   aralik: 'var(--g-aralik)', ust: 'var(--g-ust)', alt: 'var(--g-alt)', bant: 'var(--g-bant)',
   izgara: 'var(--g-izgara)', etiket: 'var(--g-etiket)', zemin: 'var(--g-zemin)', balon: 'var(--g-balon)', balonYazi: 'var(--g-balon-yazi)',
   saglik: 'var(--g-saglik)',
+  // Durum yazıları: turuncu yazı Gün'de koyulaşır (#9A5B00, koordinatör 18:40 kararı a); dolgu ve nokta `ust` kalır.
+  // metin: nötr durum yazısı (İnceleme 1, madde 8). Rapor kendi :root'unda --g-ust-yazi vermezse --g-ust'a düşer.
+  ustYazi: 'var(--g-ust-yazi, var(--g-ust))', metin: 'var(--metin)',
 };
+// Durum yazısının rengi: turuncu bölge yazıda ustYazi'yi kullanır
+export const durumYaziRengi = (b) => (b === 'ust' ? RENK.ustYazi : RENK[b] || b);
 export const DURUM_AD = { aralik: 'Aralıkta', ust: 'Üstünde', alt: 'Altında' };
 const ESC = (s) => esc(String(s));
 
@@ -393,7 +398,7 @@ export function grafikBasi({ baslik, donem = '', deger = '', birim = '', aciklam
   return `<div class="g-bas"><h2 class="g-ad">${baslik}</h2>${donem ? `<span class="g-donem">${donem}</span>` : ''}</div>
     <div class="g-ana">
       <div class="g-ana-sol"><div class="g-deger" data-g-deger>${deger}${birim ? `<small>${birim}</small>` : ''}</div>${aciklama ? `<div class="g-aciklama" data-g-alt>${aciklama}</div>` : ''}</div>
-      ${durum || aralik || sag ? `<div class="g-ana-sag">${durum ? `<div class="g-durum" style="color:${RENK[durumRenk] || durumRenk}">${durum}</div>` : ''}${aralik ? `<div class="g-aralik-yazi">${aralik}</div>` : ''}${sag}</div>` : ''}
+      ${durum || aralik || sag ? `<div class="g-ana-sag">${durum ? `<div class="g-durum" style="color:${durumYaziRengi(durumRenk)}">${durum}</div>` : ''}${aralik ? `<div class="g-aralik-yazi">${aralik}</div>` : ''}${sag}</div>` : ''}
     </div>`;
 }
 

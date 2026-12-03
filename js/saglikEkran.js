@@ -2,7 +2,7 @@
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, devami, tarihAlani, gunKisa } from './ui.js';
-import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi } from './charts.js';
+import { bolgeCizgi, aralikKapsul, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, durumYaziRengi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
@@ -41,7 +41,7 @@ function durumKarti({ e, ad, deger, birim, durum, b, mini }) {
   const r = RENK[b] || RENK.aralik;
   return `<button class="g-kucuk" data-saglik-ac="${e}"><div class="g-k-ad">${ad}</div>
     <div class="g-k-deger">${deger != null ? `${deger}<small>${birim}</small>` : '<span class="sk-bos">Gir</span>'}</div>
-    ${durum ? `<div class="g-k-durum" style="color:${r}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>` : ''}${mini || ''}</button>`;
+    ${durum ? `<div class="g-k-durum" style="color:${durumYaziRengi(b)}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>` : ''}${mini || ''}</button>`;
 }
 const saatYaz = (h) => { const sa = Math.floor(h), dk = Math.round((h - sa) * 60); return dk ? `${sa} sa ${dk}` : `${sa}`; };
 

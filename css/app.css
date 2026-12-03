@@ -2086,7 +2086,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 
 /* ---------- "Bölge" grafik dili (js/charts.js, docs/tasarim/onay/grafik/GRAFIK.md) ---------- */
 :root {
-  --g-aralik: #2DB872; --g-ust: #DB8018; --g-alt: #8E7DFF; --g-bant: #7FA3FF; --g-bant-op: .13; --g-hedef-op: .10;
+  --g-aralik: #2DB872; --g-ust: #DB8018; --g-ust-yazi: #DB8018; --g-alt: #8E7DFF; --g-bant: #7FA3FF; --g-bant-op: .13; --g-hedef-op: .10;
   --g-izgara: rgb(255 255 255 / .05); --g-etiket: rgb(238 241 248 / .45); --g-etiket-guclu: rgb(238 241 248 / .75);
   --g-zemin: #141A2B; --g-balon: #FFFFFF; --g-balon-yazi: #0E1322; --g-kilavuz: rgb(238 241 248 / .4);
   --g-kutu: rgb(255 255 255 / .05); --g-kutu-cizgi: rgb(255 255 255 / .07); --g-kutu-ust: #5BE49B;
@@ -2094,7 +2094,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
   --g-saglik: #FF8E7A; --g-gelecek: rgb(255 255 255 / .035);
 }
 :root[data-tema="acik"] {
-  --g-aralik: #1F9D5C; --g-ust: #C77A12; --g-alt: #6C5CE7; --g-bant: #4C6FD9; --g-bant-op: .10; --g-hedef-op: .10;
+  --g-aralik: #1F9D5C; --g-ust: #C77A12; --g-ust-yazi: #9A5B00; --g-alt: #6C5CE7; --g-bant: #4C6FD9; --g-bant-op: .10; --g-hedef-op: .10;
   --g-izgara: rgb(20 32 27 / .07); --g-etiket: rgb(20 32 27 / .5); --g-etiket-guclu: rgb(20 32 27 / .8);
   --g-zemin: #FFFFFF; --g-balon: #14201B; --g-balon-yazi: #FFFFFF; --g-kilavuz: rgb(20 32 27 / .4);
   --g-kutu: rgb(20 32 27 / .045); --g-kutu-cizgi: rgb(20 32 27 / .08); --g-kutu-ust: #3FCF8E;

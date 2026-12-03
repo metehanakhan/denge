@@ -162,3 +162,21 @@ test('İnceleme 1/6: hareket haftalık ekseni: ay geçişinde ay adı, son etike
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync(new URL('../js/views/ilerleme.js', import.meta.url), 'utf8'), /ayGecisliEtiketler\(haftalar\.map/);
 });
+
+test('İnceleme 1/8: "Beklenenden hızlı" hızlı kayıp uyarısı yoksa nötr yazı; turuncu durum yazısı Gün\'de #9A5B00', async () => {
+  const { grafikBasi, RENK, durumYaziRengi } = await import('../js/charts.js');
+  const { readFileSync } = await import('node:fs');
+  assert.match(grafikBasi({ baslik: 'Kilo', durum: 'Beklenenden hızlı', durumRenk: 'metin' }), /class="g-durum" style="color:var\(--metin\)">Beklenenden hızlı/);
+  assert.ok(grafikBasi({ baslik: 'Kilo', durum: 'Beklenenden hızlı', durumRenk: 'alt' }).includes(`style="color:${RENK.alt}"`), 'uyarıda mor yazı');
+  assert.equal(durumYaziRengi('ust'), RENK.ustYazi);
+  assert.match(grafikBasi({ baslik: 'Kilo', durum: 'Beklenenden yavaş', durumRenk: 'ust' }), /color:var\(--g-ust-yazi, var\(--g-ust\)\)/);
+  const il = readFileSync(new URL('../js/views/ilerleme.js', import.meta.url), 'utf8');
+  assert.match(il, /const hizliUyari = kDurum\?\.\[1\] === 'alt' && !!hizliKayip\(bugun, s\);/);
+  assert.match(il, /kDurum\?\.\[1\] === 'alt' && !hizliUyari \? 'metin'/);
+  assert.match(il, /durumRenk: kDurumRenk/);
+  assert.match(il, /hizliNot \? '<a class="g-koc-bag" href="#\/bugun">Koçunun notunu oku<\/a>'/, 'uyarı varsa koç kartına bağlantı');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.match(css, /:root \{\n  --g-aralik: #2DB872; --g-ust: #DB8018; --g-ust-yazi: #DB8018;/);
+  assert.match(css, /:root\[data-tema="acik"\] \{\n  --g-aralik: #1F9D5C; --g-ust: #C77A12; --g-ust-yazi: #9A5B00;/);
+  assert.match(readFileSync(new URL('../js/saglikEkran.js', import.meta.url), 'utf8'), /class="g-k-durum" style="color:\$\{durumYaziRengi\(b\)\}"/);
+});
