@@ -16,6 +16,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **AÇIK — EN ÜST: `docs/ANA_PLAN.md` (koordinatör, 3 Aralık 22:15; kullanıcı: "tümünü planla, ana pencere alt pencerelere görev verip takip etsin, bitince kendisi kontrol edip yayına alsın").** Bu belge 1.14.1 → 1.18.0'ın tamamıdır ve öteki planların üstündedir. A orkestra şefidir: alt ajanlarla (Agent aracı, worktree) paralel çalışır, K1–K9 kapılarından geçirir, **ön sürümü (pre-release APK) kendisi yayınlar**, kalıcı sürüm kullanıcının "tamam"ı ve koordinatörün onayıyla. B ve C pencereleri kapanır; dalları A'ya devredilir. İlk iş: §1 Sürüm 1.14.1 (İnceleme 3 dahil).
 - **Z6 BİRLEŞTİ, YEREL (A, 3 Aralık 22:00): is/b ve is/c main'e girdi; push yok, çünkü F1 arayüzü onaysız.** main f8cc043 (origin/main 348dc37'nin 5 commit önünde).
   - **is/b** (F0, F5, F1; HAZIR ad5af6c): C'nin çapraz incelemesi "engel yok". Kabul edilen B düzeltmelerini B oturumu kapalı olduğu için A yaptı (8e513a5): (1) "arada, yok" notu standart ya da markasız tabloda "Bu tabloda W48 yok"; (2) `tr-e-jean` L boyları formülden üretilir (`jeanLBoylari()`, ÷ 2,54, en yakın çift; L30/L32 sınırı 78,74 cm; 78,6 → L30, 78,8 → L32); (3) "standart boy L32". `tests/z6-entegrasyon.test.mjs`.
   - **is/c** yalnız **2d78f16'ya kadar** (PLAN_Z.md, F7 kuralları, F4 saf çekirdek, is/b incelemesi). **F7 render ilk teslimi (802bb72) RED olduğu için main'e alınmadı**; is/c dalında duruyor. B'nin is/c incelemesi "çakışmasız, 13 test yeşil". Tek kaynak düzeltmesini A yaptı (f8cc043): `pantolonKalip.js` eşik ve notları `beden.js` F0/NOT'tan; `genelJeanW`, `jeanL`, `trNumara`, `GENEL_JEAN_W` silindi (hiçbir yerden çağrılmıyordu), W/L/TR yalnız motordan; kenarlar testte (82 cm W30/W32 arada; 77,5 ve 121,5 cm aralık dışı "arada").
@@ -34,6 +35,49 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - Geçmiş temizliği: yalnız gönderilmemiş 32 commit yeniden yazıldı (`docs/PARALEL.md` kişisel yol satırı). Yan etki: 2d89bf6–e7ae326 arası ara sürümlerde PARALEL.md boş kaldı; güncel dosya sağlam. `git log --all -S"<kişisel klasör adı>"` boş. Push yalnız `main` ve `refs/tags/v1.14.0`.
   - **B ve C dalları yeni main üzerine taşındı (A yaptı, worktree'ler temizdi):** `is/b` 8b06759, `is/c` 3ccf994 (taban e654e35 = eski 1dd2494); `deneme/etiket|kisayol|ses|widget` taban 010d0fb (= eski 9e4579a). **B ve C: işe başlarken `git log --oneline -3` ile yeni tabanı gör; eski hash'lere dayanan bir şey yapma.**
   - TELEFON_TESTI.md'de "1.14.0'da dene" (5 madde) var.
+- **AÇIK — DURDUR VE DÜZELT: KOORDİNATÖR İNCELEMESİ 3 (3 Aralık 21:45, kullanıcı telefonda 1.14.0'ı denedi).** Koordinatör 1.14.0'ı yalnız demo veriyle (45 gün) ve değişen ekranların görüntüleriyle denetleyip onayladı; gerçek kullanıcı durumu (az tartı), ekran taşması ve metin yoğunluğu denetlenmedi. Bu bir denetim hatası. **Aşağıdakiler bitmeden 1.14.1 ya da başka sürüm yok; Z6 birleştirmeleri de bekler.**
+  1. **Ölçüm modu "öğren" ekranı kayıyor (bütün bölgeler, Bul / Sar / Oku, 360 / 390 / 412 px).**
+     - Ölçüm: sayfa yüksekliği 962 px, ekran 915 px; 47 px taşma, sayfa kaydırılıyor.
+     - Düzeltme: ekran `100dvh` sütun düzeni, medya yüksekliği `clamp()` ile kalan alana sığsın, sayfa kaymasın (güvenli alan payları dahil).
+     - Test (duman): her bölge × 3 adım × 3 genişlikte `document.scrollingElement.scrollHeight <= innerHeight`.
+  2. **Ölçüm modu etiketleri kesiliyor.** Pazu "Omuz ile dirseğin ortası" etiketi medyanın sağından taşıyor; omuz, göğüs, ön kol, bilek, uyluk ve baldırda da yatay taşma var. Düzeltme: etiket kenara yakınsa ters yöne açılsın, gerekirse iki satır. Test: her etiketin kutusu medya kutusunun içinde.
+  3. **Bugün kilo kartı (az tartıda düz çizgi):**
+     - Yeni kullanıcıda (3 tartı: 120,0 → 119,1 kg) mini grafik dümdüz bir çizgi ve koyu bant; altında "toplam −0,2 kg" yazıyor (trend). Tartıdaki gerçek fark −0,9 kg; ikisi çelişiyor.
+     - **Yeni kural:**
+       - (a) 7'den az tartı ya da 10 günden kısa geçmiş: "İlk hafta" görünümü. Tartı noktaları yan yana (tarih sırasıyla, değerleri küçük); büyük sayı son tartı; altında "ilk tartıdan −0,9 kg"; çizgi ve bant yok; tek satır "Trend 7 tartıdan sonra belirginleşir".
+       - (b) 7 ve daha fazla tartı: tartı noktaları soluk, trend çizgisi üstte. Y ekseni yalnız veriden (koridor kırpılır, grafiği düzleştiremez), en az 1,5 kg aralık. Sağ üstte haftalık değişim çipi ("−0,6 kg bu hafta", yeşil ya da nötr). Büyük sayı son tartı, altında "trend 119,8 kg".
+     - İlerleme kilo kartı ve haftalık özet aynı kurala uyar. Test: 1, 3, 6, 7, 30 tartılı profiller.
+  4. **Metin diyeti ("çok okuma alanı var, ipucu çok"):** Koordinatör ölçtü (demo, 412 px):
+     - İlerleme 643 kelime, 12 uzun cümle; Ölçüm 349 kelime / 7; Öğünler 348 / 4; Ayarlar 287 / 12.
+     - **Kurallar:**
+       - (a) Grafiklerin altında açıklama paragrafı yok; açıklama (?) bilgi kartına taşınır.
+       - (b) Kart başına en çok **bir** ikincil satır, ≤ 60 karakter.
+       - (c) İpucu ve öğretici satırlar yalnız bir kez gösterilir, kapatılınca bir daha çıkmaz (store'da saklanır); ilk haftada bile ekran başına en çok bir ipucu.
+       - (d) Bütçe: Bugün ≤ 120 kelime, Öğünler ≤ 200, İlerleme ≤ 300, Ölçüm ≤ 220, Ayarlar ≤ 220 (görünür metin, demo veri). Duman testine kelime sayacı eklenir.
+     - **İlk silinecek ya da kısalacaklar:**
+       - "Sol taraf açık, sağ taraf fazla. Üçgen, planındaki açık." → kaldır (şerit üstünde küçük "açık" / "fazla" etiketi yeter).
+       - "Bugün ekranındaki çay ve ekmek sayaçlarından. DSÖ…" → kaldır (DSÖ çizgisi etiketli).
+       - Hedefe yolculuk paragrafı → tek satır "~24 Tem 2027" + (?).
+       - Gerçek harcaman paragrafı → tek satır + "Nasıl?".
+       - "Adım hedefin son haftanın ortalamasından…" → kaldır.
+       - Ara öğün koç notu → iki satır.
+       - Öğünler "Türk mutfağından 16 hazır gün…" → "16 hazır menü, hedefine göre".
+       - "Öğüne uygun, protein ve lif oranı…" → kaldır.
+       - Ölçüm: vücut yağı formül paragrafı → (?).
+       - Fotoğraf paragrafı → tek satır.
+       - Bugün kilo "İlk 2 haftada tartı 2–4 kg…" → (?) içine.
+       - "Günün toplamına eklendi: …" → kaldır (sayaç zaten gösteriyor).
+       - Kısa sağlık sorusu kartı → kapatılınca bir daha çıkmaz.
+  **Dağılım:**
+  - **A:** 3 ve 4 (Bugün, İlerleme, Öğünler, Ölçüm, Ayarlar metinleri).
+  - **B:** 1 ve 2 (ölçüm modu), ardından 20:05 düzeltmeleri.
+  - **C:** F7 render yeniden çekimi.
+  - Her madde için önce/sonra görüntüleri, **yeni kullanıcı (3 tartı, 4 gün) ve demo (45 gün)** profilleriyle, 360 ve 412 px → `docs/tasarim/onay/i3/`.
+- **YENİ KALİTE KAPILARI (koordinatör, 21:45; PLAN_BEDEN2 §7'ye ek, her sürüm için):**
+  - **K6 Gerçek kullanıcı senaryosu:** Her onay görüntüsü iki profille: yeni kullanıcı (1–4 gün, 1–3 tartı, eksik ölçü) ve demo (45 gün).
+  - **K7 Taşma denetimi:** Bütün sekme ve alt sayfalar 360 / 390 / 412 px'te; sayfa ve öğe taşması sıfır (otomatik test).
+  - **K8 Metin bütçesi:** Yukarıdaki kelime sınırları (otomatik test).
+  - **K9 Ön sürüm:** Her sürüm önce GitHub'da **ön sürüm (pre-release) APK** olarak çıkar. Pages güncellenmez. Kullanıcı telefonda 10 dakika dener, "tamam" derse sürüm kalıcı yapılır ve Pages güncellenir.
 - **RED, yeniden çek: Z6-F7 render ilk teslimi (is/c ecabd99; koordinatör 20:40).** Emek ve hat çok iyi: kumaş benzetimi, ayrıntılar ve izdüşüm JSON'u doğru yolda. Ama kalite çubuğu (COS / Uniqlo ürün fotoğrafı) karşılanmıyor. Kalan set üretilmez. Düzeltilecekler:
   1. **Kalıplar birbirinden ayırt edilmiyor (en önemlisi).**
      - İzdüşüm ölçümü: diz genişliği skinny 120 px, slim 121, regular 129 (yalnız %7 fark); paça skinny 62, regular 85 px. Skinny'den Athletic'e beşi aynı pantolon gibi.
