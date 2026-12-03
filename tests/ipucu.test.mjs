@@ -60,3 +60,10 @@ test('K8: kaldırılan açıklamalar ekranda yok, bilgi (?) kartında yaşıyor'
   assert.match(SOZLUK.tibbi.metin, /tanı koymaz/);
   assert.match(ogunler, /\$\{MENULER\.length\} hazır menü, hedefine göre/);
 });
+
+test('öğrenme haftası notu durum bilgisidir: gün sınırıyla emekli olmaz, × ile kapanır', () => {
+  store.guncelle((s) => { s.ipucu = { ogrenme: { ilk: gunEkle(anahtar(), -(IPUCU_GUN + 3)) } }; });
+  assert.equal(ipucuAcik('ogrenme'), true);
+  ipucuKapat('ogrenme');
+  assert.equal(ipucuAcik('ogrenme'), false);
+});

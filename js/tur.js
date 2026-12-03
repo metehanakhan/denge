@@ -28,10 +28,13 @@ document.addEventListener('click', (e) => {
 // Öğretici satırlar bir kez gösterilir: kapatılınca (×) ya da ilk görüldüğü günden IPUCU_GUN gün sonra bir daha çıkmaz.
 // Ekran başına en çok bir ipucu: görünüm adayları öncelik sırasıyla verir, ipucuSec ilk uygun olanı döndürür.
 export const IPUCU_GUN = 3;
+// Durum bilgisi olan satırlar gün sınırıyla emekli olmaz; koşulları (ör. öğrenme haftası) kendileri sınırlar (çapraz inceleme)
+export const SURESIZ_IPUCU = new Set(['ogrenme']);
 export function ipucuAcik(id, s = store.get()) {
   const k = s.ipucu?.[id];
   if (!k) return true;
   if (k.kapandi) return false;
+  if (SURESIZ_IPUCU.has(id)) return true;
   return !k.ilk || (new Date(anahtar()) - new Date(k.ilk)) / 864e5 < IPUCU_GUN;
 }
 // adaylar: [id, …] (koşulu tutmayanlar önceden süzülür). Seçilen ipucu "görüldü" diye tarihlenir (sessiz kayıt).

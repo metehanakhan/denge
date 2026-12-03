@@ -255,9 +255,10 @@ export function render(kok) {
 
   kok.innerHTML = `<div class="izgara iki">${platoKarti()}${kiloKart}${tahminKart}${icgoruKarti(bugun)}${tdeeKart}${hareketKart}${rozetRafi()}${nsvKart}<section class="kart" data-beden-gecmis hidden><div class="kart-bas">${ikon('aski')}<h2>Beden geçmişi</h2><button class="metin-dugme sag" data-beden-ac>Asistan</button></div><div data-beden-gecmis-ic></div></section>${kasKart}${kaloriKart}${dengeKart}${cayKart}${olcuKart}${listeKart}</div>`;
 
-  for (const d of kok.querySelectorAll('[data-ayrinti]')) d.addEventListener('toggle', () => { if (d.open) acikAyrinti.add(d.dataset.ayrinti); else acikAyrinti.delete(d.dataset.ayrinti); });
+  for (const d of kok.querySelectorAll('[data-ayrinti]')) d.addEventListener('toggle', () => { if (d.open) { acikAyrinti.add(d.dataset.ayrinti); cipKaydir(); } else acikAyrinti.delete(d.dataset.ayrinti); });
   // Etkin ölçü çipi görünür alana kayar (koordinatör denetimi 3 Aralık: Bel seçiliydi ama görünmüyordu)
-  { const c = kok.querySelector('[data-olcu-cipler] [aria-pressed="true"]'), sira = c?.parentElement; if (c && sira) sira.scrollLeft = c.offsetLeft - sira.offsetLeft - 16; }
+  const cipKaydir = () => { const c = kok.querySelector('[data-olcu-cipler] [aria-pressed="true"]'), sira = c?.parentElement; if (c && sira && sira.offsetParent) sira.scrollLeft = c.offsetLeft - sira.offsetLeft - 16; };
+  cipKaydir();
   const y = (sel, fn) => grafikYerlestir(kok.querySelector(sel), fn);
   if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 120, etiket: kMet.etiket }));
   else y('[data-kilo-grafik]', (w) => bolgeCizgi({ noktalar: kNok, koridor: kor, tur: 'dogrusal', r: 2.6, birim: 'kg', genislik: w, yukseklik: 200, baslangic: kp.bas, bitis: kp.bit,
