@@ -1,14 +1,14 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
 import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
-import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi } from '../calc.js';
+import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, kiloKoridoru } from '../calc.js';
 import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis } from '../calc.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
-import { kucukEgri } from '../charts.js';
+import { miniBolge } from '../charts.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
@@ -190,7 +190,7 @@ export function render(kok) {
         <div class="kilo-ana">
           <div><div class="kutu-deger">${ondalikSabit(son.trend)}<span class="birim">kg</span></div>
             <div class="kutu-not">${hiz != null ? `${isaretli(hiz)} kg bu hafta, ` : ''}toplam ${isaretli(son.trend - baslangic)} kg</div></div>
-          ${kucukEgri(tr.slice(-30).map((x) => x.trend))}
+          ${(() => { const l = tr.slice(-30); const kor = kiloKoridoru(p, s, l[0]?.t, l.at(-1)?.t); const km = kor && new Map(kor.map((k) => [k.t, k])); return miniBolge(l.map((x) => x.trend), { koridor: km ? l.map((x) => km.get(x.t)).map((k) => (k ? [k.alt, k.ust] : null)) : null, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 günün kilo trendi, ${ondalikSabit(l[0]?.trend)} kg'dan ${ondalikSabit(l.at(-1)?.trend)} kg'a` }); })()}
         </div>
         ${panik ? kocKarti({ seviye: 'bilgi', simge: 'kilo', ust: 'Tartı', baslik: `Tartı ${ondalik(panik)} kg sıçradı`, kompakt: true, sinif: 'ic-kart',
           metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}

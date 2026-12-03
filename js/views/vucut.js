@@ -3,7 +3,7 @@ import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu } from '../calc.js';
 import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
-import { cizgiGrafik, kucukEgri } from '../charts.js';
+import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
 import { soru, turKontrol } from '../tur.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc } from '../saglikEkran.js';
@@ -139,7 +139,7 @@ function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
   // Bölge anlatımı: 3B mankenin yakın çekimleriyle hikâye (son kartta düğme yok; zaten ölçü kartındasın)
   sayfa.querySelector('[data-bolge-hikaye]')?.addEventListener('click', () => import('../hikaye.js').then((m) => m.hikayeAcId('olcu-' + id, { eylemsiz: true }))); // bolgeHikayeBagla
   const grafik = sayfa.querySelector('[data-grafik]');
-  if (grafik) requestAnimationFrame(() => { grafik.innerHTML = cizgiGrafik({ noktalar: gecmis, birim: 'cm', trendVar: false, yukseklik: 160, genislik: grafik.clientWidth || 560 }); });
+  if (grafik) requestAnimationFrame(() => grafikYerlestir(grafik, (w) => bolgeCizgi({ noktalar: gecmis, renk: 'var(--g-bant)', r: 3, birim: 'cm', genislik: w, yukseklik: 160, etiket: `${gecmis.length} ölçü`, bos: 'İkinci ölçüden sonra değişim çizgisi burada belirecek.' })));
   const girdiler = [...sayfa.querySelectorAll('[data-cm]')];
   const ucuncu = sayfa.querySelector('[data-ucuncu]');
   const ortEl = sayfa.querySelector('[data-ortalama]');
@@ -237,7 +237,7 @@ export function render(kok) {
     const fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
     return `<button class="liste-ogesi olcu-satir${v == null ? ' bos' : ''}" data-bolge="${r.id}">
       <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Nasıl ölçülür? Dokun'}</span></span>
-      ${g.length >= 2 ? kucukEgri(g.map((x) => x.y), { genislik: 56, yukseklik: 22 }) : ''}
+      ${g.length >= 2 ? miniBolge(g.map((x) => x.y), { renk: 'var(--g-bant)', genislik: 56, yukseklik: 22 }) : ''}
       ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="degisim ${fark < 0 ? 'iyi' : 'ikincil'}">${isaretli(fark)}</span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
     </button>`;
   };

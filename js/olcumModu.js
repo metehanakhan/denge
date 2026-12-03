@@ -7,7 +7,7 @@ import { store, anahtar } from './store.js';
 import { TUM_BOLGELER } from './content.js';
 import { sonOlcumler, belBoy, yagDurumu } from './calc.js';
 import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket } from './ui.js';
-import { cizgiGrafik } from './charts.js';
+import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
 import { mankenVeri, klipYolu, KLIPLI, yakinYol, seviyeBki, karisim } from './manken.js';
 import { SAHIP, ORTA_AD, ADIMLAR, ogrenMetni, adimGorselleri } from './olcumIcerik.js';
@@ -268,7 +268,7 @@ export function olcumAc(id, { liste = null } = {}) {
       </div>
       <div class="om-alt"><button type="button" class="dugme tam" data-om-sonraki>${gun ? (sonraki ? `Sıradaki: ${esc(sonrakiAd)}` : 'Özete geç') : 'Tamam'}</button></div>`;
     const gr = kok.querySelector('[data-om-grafik]');
-    if (gr) requestAnimationFrame(() => { gr.innerHTML = cizgiGrafik({ noktalar: gec, birim: 'cm', trendVar: false, yukseklik: 130, genislik: gr.clientWidth || 320 }); });
+    if (gr) requestAnimationFrame(() => grafikYerlestir(gr, (w) => bolgeCizgi({ noktalar: gec, renk: 'var(--g-bant)', r: 3, birim: 'cm', genislik: w, yukseklik: 140, sonEtiket: 'Bugün', etiket: `${gec.length} ölçü, son ${ondalikSabit(gec.at(-1).y)} cm` })));
     kok.onchange = null;
     kok.onclick = (e) => {
       if (e.target.closest('[data-om-geri]')) { kapat(); return; }

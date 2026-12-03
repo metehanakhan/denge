@@ -37,7 +37,8 @@ test('1: haftalık özet ortalaması yarım bugünü saymaz', async () => {
 });
 
 test('1: İlerleme kalori ortalaması da yalnız biten günlerden', () => {
-  assert.match(oku('js/views/ilerleme.js'), /if \(t\.kayit && \(a < bugun \|\| tamamlanmis\(a\)\)\)/);
+  // Bölge grafiği: kalori dünden geriye (bugün grafikte de ortalamada da yok)
+  assert.match(oku('js/views/ilerleme.js'), /for \(let i = gunSay; i >= 1; i--\)/);
 });
 
 test('2: gün kısaltmaları tek set (Pzt Sal Çar Per Cum Cmt Paz); iki harfli kısaltma yok', async () => {
@@ -65,16 +66,16 @@ test('3: hiçbir grafikte preserveAspectRatio="none" ile <text> birlikte yok', (
 });
 
 test('4: kilo için "Şimdi" etiketi yok; trend gösteren yerde "Trend"', () => {
-  for (const f of ['js/views/daha.js', 'js/views/ilerleme.js']) {
-    assert.ok(!/<span>Şimdi ?<b>/.test(oku(f)), `${f}: "Şimdi" etiketi`);
-    assert.match(oku(f), /<span>Trend ?<b>\$\{(son \? )?ondalikSabit\((son\.trend|tk)\)/);
-  }
+  for (const f of ['js/views/daha.js', 'js/views/ilerleme.js']) assert.ok(!/<span>Şimdi ?<b>/.test(oku(f)), `${f}: "Şimdi" etiketi`);
+  assert.match(oku('js/views/daha.js'), /<span>Trend<b>\$\{ondalikSabit\(tk\)\}/);
+  // İlerleme kilo kartı son tartıyı gösterir ve öyle adlandırır
+  assert.match(oku('js/views/ilerleme.js'), /son tartı/);
   assert.match(oku('js/views/daha.js'), /\(bas - tk\) \/ \(bas - p\.hedefKilo\)/, 'yüzde trendden');
 });
 
 test('5: ölçü değişimi başlığında bölge adı ve birim; etkin çip görünür alana kayar', () => {
   const s = oku('js/views/ilerleme.js');
-  assert.match(s, /Ölçü değişimi: \$\{esc\(BOLGELER\.find/);
+  assert.match(s, /Ölçü değişimi: \$\{esc\(bolgeAd\)\}/);
   assert.match(s, /\(cm\)/);
   assert.match(s, /\[data-olcu-cipler\] \[aria-pressed="true"\]/);
 });

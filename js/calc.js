@@ -446,6 +446,33 @@ export function hallYolu(p, baslangicKg, oran = 1, { gun = 1095, yag = null } = 
   }
   return { yol, varis, son: h };
 }
+// Kilo koridoru (GRAFIK.md §7): Hall modeli projeksiyonu ilk tartıdan, planlanan kaloriyle; genişlik ±(0,35 + 0,018 × gün) kg,
+// en çok ±2 kg. Model yoksa hedef hızıyla doğrusal yol. Gün gün [{ t, alt, ust }] (uzun dönemde seyreltilir).
+export function kiloKoridoru(p, s, bas, bit) {
+  const ilk = s.tarti[0];
+  if (!ilk) return null;
+  const toplam = gunFarki(ilk.t, bit);
+  if (toplam < 1) return null;
+  let kgAt;
+  const vermek = p.hedefKilo && p.hedefKilo < ilk.kg - 0.5;
+  const yol = vermek ? hallYolu(p, ilk.kg, 1, { gun: toplam + 7 }).yol : null;
+  if (yol?.length >= 2) {
+    kgAt = (g) => { let a = yol[0]; for (const b of yol) { if (b.g >= g) { const o = b.g === a.g ? 0 : (g - a.g) / (b.g - a.g); return a.kg + (b.kg - a.kg) * o; } a = b; } return Math.max(p.hedefKilo, yol.at(-1).kg); };
+  } else {
+    const haftalik = vermek ? (ilk.kg * (p.hiz || 0.75)) / 100 : 0;
+    kgAt = (g) => Math.max(vermek ? p.hedefKilo : -Infinity, ilk.kg - (haftalik / 7) * g);
+  }
+  const g0 = Math.max(0, gunFarki(ilk.t, bas)), adim = toplam - g0 > 150 ? 3 : 1;
+  const l = [];
+  for (let g = g0; g <= toplam; g += adim) {
+    const m = kgAt(g), w = Math.min(2, 0.35 + 0.018 * g);
+    l.push({ t: gunEkle(ilk.t, g), alt: m - w, ust: m + w });
+  }
+  if (l.at(-1)?.t !== bit) { const m = kgAt(toplam), w = Math.min(2, 0.35 + 0.018 * toplam); l.push({ t: bit, alt: m - w, ust: m + w }); }
+  // Tartı günlerinde tam değer (bölge sınıflaması için)
+  for (const x of s.tarti) if (x.t >= bas && x.t <= bit && !l.some((k) => k.t === x.t)) { const g = gunFarki(ilk.t, x.t), m = kgAt(g), w = Math.min(2, 0.35 + 0.018 * g); l.push({ t: x.t, alt: m - w, ust: m + w }); }
+  return l.sort((a, b) => (a.t < b.t ? -1 : 1));
+}
 export function tahmin() {
   const s = store.get();
   const p = s.profil;
