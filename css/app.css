@@ -1557,7 +1557,14 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .bb-tarih { display: flex; align-items: center; gap: 2px; }
 .bb-tarih .tarih-yazi { background: none; border: 0; padding: 6px 0; color: var(--metin-2); font: inherit; font-size: .9375rem; font-weight: 500; min-height: 36px; }
 .bb-ok { width: 32px; height: 32px; color: var(--metin-2); }
-.ust-bar.bugun-bas h1.karsilama { font-size: 1.875rem; white-space: normal; margin-top: 2px; overflow: visible; }
+/* İ-05: selamlama tek satır; dar ekranda yazı küçülür, ad yine sığmazsa üç noktayla kısalır (kalori halkası ilk ekranda tam kalsın) */
+.ust-bar.bugun-bas h1.karsilama { font-size: clamp(1.25rem, 6.6vw, 1.875rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.2; }
+/* Tarih satırı ile seri ve avatar üstte, selamlama altta tam genişlikte (İ-05: tek satır, ad 360 px'te de görünür) */
+.ust-bar.bugun-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--b-2); align-items: center; }
+.ust-bar.bugun-bas .bb-sol { display: contents; }
+.ust-bar.bugun-bas .bb-tarih { grid-column: 1; grid-row: 1; min-width: 0; }
+.ust-bar.bugun-bas .bb-sag { grid-column: 2; grid-row: 1; padding-top: 0; }
+.ust-bar.bugun-bas h1.karsilama { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
 .bb-sag { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
 .seri-cip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: var(--r-tam); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); font-weight: 700; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .seri-cip .ikon { color: var(--mercan); }

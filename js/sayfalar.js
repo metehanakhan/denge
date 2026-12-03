@@ -3,6 +3,7 @@ import { store, anahtar, gun, uid, tartiKaydet, tartiSil, gunEkle, gunFarki } fr
 import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, suHedefi, trend } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani, ondalikSabit } from './ui.js';
+import { soru } from './tur.js';
 
 export function tartiAc(tarih = anahtar(), mevcut = null) {
   const s = store.get();
@@ -147,7 +148,7 @@ export function suAyarAc() {
         <div class="cip-sira">${[150, 200, 250, 300, 330, 500].map((m) => `<button class="cip" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${m} ml</button>`).join('')}</div></div>
       <div class="alan"><label>Günlük hedef</label>
         <div class="girdi-birim"><input class="girdi" inputmode="numeric" data-hedef value="${p.suHedef || ''}" placeholder="Otomatik: ${sayi(suHedefi({ ...p, suHedef: null }))}"><span>ml</span></div>
-        <span class="ikincil kucuk">Boş bırakırsan hedefe yakın referans kilona göre (35 ml/kg, 2–3,5 L) hesaplanır ve hareket ettiğin günlerde artar. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.</span></div>
+        <span class="ikincil kucuk">Böbrek ya da kalp hastalığında hedefi doktorunla belirle. ${soru('suhedef')}</span></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   let bardak = p.bardak || 250;

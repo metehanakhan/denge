@@ -201,6 +201,10 @@ function sozluk(b) {
       v(C.cay(2), 'Çaydan gelen şeker', 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır. Bir küp şeker yaklaşık 4 g.'),
       v(C.sayiKart('25 g', 'günde en fazla'), 'DSÖ: günde 25 g’ın altı', 'Dünya Sağlık Örgütü eklenen şekeri günde 25 g’ın altında önerir. Grafikteki çizgi bu sınır.'),
     ],
+    suhedef: [
+      v(C.sayiKart('35 ml', 'kilogram başına'), 'Kilona göre hesaplanır', 'Boş bırakırsan hedefe yakın referans kilona göre 35 ml/kg hesaplanır; 2 ile 3,5 L arasında kalır.'),
+      v(C.sayiKart('+ su', 'hareketli günde'), 'Hareket ettiğin gün artar', 'Yürüyüş ya da antrenman yazdığın günlerde hedef biraz yükselir. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.'),
+    ],
     adimhedef: [
       v(C.adim('+500 adım'), 'Hedef ortalamandan biraz fazla', 'Adım hedefin son haftanın ortalamasından biraz fazlası. Küçük artışlar kalıcı olur.'),
       v(C.hafta(['i', 'i', 'i', '', '', '', ''], '3 gün'), 'Üç gün kayıttan sonra sana göre', 'İlk günlerde hedef sabittir. Üç gün adım kaydından sonra senin temponla ayarlanır.', { eylem: E.adim() }),
