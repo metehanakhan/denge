@@ -2,7 +2,7 @@
 import { store, anahtar, gun, uid, tartiKaydet, tartiSil, gunEkle, gunFarki } from './store.js';
 import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, suHedefi, trend } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani, ondalikSabit } from './ui.js';
 
 export function tartiAc(tarih = anahtar(), mevcut = null) {
   const s = store.get();
@@ -12,7 +12,7 @@ export function tartiAc(tarih = anahtar(), mevcut = null) {
     icerik: `
       <div class="adimlayici">
         <button class="ikon-dugme" data-d="-0.1" aria-label="0,1 azalt">${ikon('eksi')}</button>
-        <div class="girdi-birim esnek"><input class="girdi buyuk" inputmode="decimal" aria-label="Kilo (kg)" data-kg value="${ondalik(onceki)}"><span>kg</span></div>
+        <div class="girdi-birim esnek"><input class="girdi buyuk" inputmode="decimal" aria-label="Kilo (kg)" data-kg value="${ondalikSabit(onceki)}"><span>kg</span></div>
         <button class="ikon-dugme" data-d="0.1" aria-label="0,1 artır">${ikon('arti')}</button>
       </div>
       <div class="alan"><label>Tarih</label>${tarihAlani({ deger: tarih, max: anahtar() })}</div>
@@ -36,8 +36,8 @@ export function tartiAc(tarih = anahtar(), mevcut = null) {
       tartiKaydet(t, Math.round(kg * 10) / 10);
       hcKiloYaz(Math.round(kg * 10) / 10, t);
       titret(15);
-      if (onceki && kg - onceki.trend > 0.8) bildir(`${ondalik(kg)} kg kaydedildi: trendin ${ondalik(kg - onceki.trend)} kg üstünde, büyük ihtimalle su.`, { eylem: { ad: 'Neden?', calistir: () => import('./hikaye.js').then((m) => m.hikayeAcId('neden-sicrama')) } });
-      else bildir(`${ondalik(kg)} kg kaydedildi`);
+      if (onceki && kg - onceki.trend > 0.8) bildir(`${ondalikSabit(kg)} kg kaydedildi: trendin ${ondalik(kg - onceki.trend)} kg üstünde, büyük ihtimalle su.`, { eylem: { ad: 'Neden?', calistir: () => import('./hikaye.js').then((m) => m.hikayeAcId('neden-sicrama')) } });
+      else bildir(`${ondalikSabit(kg)} kg kaydedildi`);
       kapat();
     }
   });
@@ -57,7 +57,7 @@ export function hareketAc(tarih = anahtar(), kayit = null) {
           <div class="girdi-birim esnek"><input class="girdi" inputmode="numeric" data-sure value="${dk}"><span>dk</span></div>
           <button class="ikon-dugme" data-dk="5">${ikon('arti')}</button>
         </div></div>
-      <div class="kart duz"><div class="buyuk-sayi" data-kcal></div><p class="ikincil kucuk">Net yakılan (dinlenme harcaması hariç), ${ondalik(p.kilo)} kg için MET formülüyle.</p></div>
+      <div class="kart duz"><div class="buyuk-sayi" data-kcal></div><p class="ikincil kucuk">Net yakılan (dinlenme harcaması hariç), ${ondalikSabit(p.kilo)} kg için MET formülüyle.</p></div>
       <div class="satir" style="gap:var(--b-3)">
         ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Bu kaydı sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet>Kaydet</button>

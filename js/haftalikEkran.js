@@ -6,12 +6,11 @@ import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
   haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni,
 } from './tarifler.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, devami, onayla } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, devami, onayla, GUN_KISA } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
 const GUN_AD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const gunAdi = (a) => GUN_AD[tarihten(a).getDay()];
-const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 const etiketAd = (id) => ETIKETLER.find((e) => e.id === id)?.ad || id;
 const sure = (t) => (t.sure ? `${t.sure} dk` : 'hazır');
 

@@ -2,7 +2,7 @@
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu } from '../calc.js';
-import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani } from '../ui.js';
+import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
 import { cizgiGrafik, kucukEgri } from '../charts.js';
 import { soru, turKontrol } from '../tur.js';
 import { ortak } from '../ortak.js';
@@ -261,8 +261,8 @@ export function render(kok) {
       ${yag != null ? `
         <div class="satir arasi"><div><span class="buyuk-sayi">%${ondalik(yag)}</span><span class="birim">vücut yağı</span></div><span class="rozet ${yagSinif(p, yag) === 'Yüksek' ? 'uyari' : ''}">${yagSinif(p, yag)}</span></div>
         <div class="istatistik" style="margin-top:var(--b-4)">
-          <div><div class="etiket">Yağ kütlesi</div><div class="deger">${ondalik(yagKutle)} kg</div></div>
-          <div><div class="etiket">Yağsız kütle</div><div class="deger">${ondalik(p.kilo - yagKutle)} kg</div></div>
+          <div><div class="etiket">Yağ kütlesi</div><div class="deger">${ondalikSabit(yagKutle)} kg</div></div>
+          <div><div class="etiket">Yağsız kütle</div><div class="deger">${ondalikSabit(p.kilo - yagKutle)} kg</div></div>
         </div>
         <p class="ikincil kucuk" style="margin-top:var(--b-3)">ABD Donanması formülü (${p.cinsiyet === 'k' ? 'boyun, bel, kalça' : 'boyun ve göbek hizası'}). ±3–4 puan sapabilir; değişimi izlemek için idealdir. Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.</p>`
       : `<p class="ikincil">Vücut yağı oranını görmek için <b>boyun</b> ve <b>${p.cinsiyet === 'k' ? 'bel ile kalça' : 'karın (göbek hizası)'}</b> ölçülerini gir.</p>`}

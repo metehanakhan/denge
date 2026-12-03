@@ -1217,7 +1217,9 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .by-orta { stroke: var(--soluk); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
 .by-gercek { stroke: var(--mezura); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .by-hedef { stroke: var(--iyi); stroke-width: 1.5; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
-.by-yazi { fill: var(--metin-2); font-size: 12px; }
+.by-cizim { position: relative; }
+.by-yazi { position: absolute; transform: translateY(-50%); color: var(--metin-2); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.by-yazi[style*="bottom"] { transform: none; }
 .by-ornek { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 2px; }
 .by-ornek.gercek { background: var(--mezura); } .by-ornek.bant { background: rgb(var(--k-soluk) / .45); height: 8px; }
 

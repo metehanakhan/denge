@@ -2,10 +2,10 @@
 import { simgeKutusu, harfKutusu } from '../simgeler.js';
 import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
 import { store, anahtar, ramazanMi } from '../store.js';
-import { plan, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
+import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
@@ -54,11 +54,13 @@ export function render(kok) {
         ${(() => {
           // Hedefe yolculuk: başlangıçtan hedefe ilerleme, günlük hedef
           const bas = p.baslangicKilo || s.tarti[0]?.kg || p.kilo;
-          const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - p.kilo) / (bas - p.hedefKilo))) : 0;
+          // Yüzde ve "Trend" trendden (koordinatör denetimi 3 Aralık: İlerleme ile aynı sayı)
+          const tk = trend(s.tarti).at(-1)?.trend ?? p.kilo;
+          const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - tk) / (bas - p.hedefKilo))) : 0;
           return `<div class="dp-yol">
-            <div class="dp-sayilar"><span>Şimdi<b>${ondalik(p.kilo)}<small>kg</small></b></span><span class="dp-yuzde">%${sayi(yol * 100)}<small>yolun</small></span><span>Hedef<b>${ondalik(p.hedefKilo)}<small>kg</small></b></span></div>
+            <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span class="dp-yuzde">%${sayi(yol * 100)}<small>yolun</small></span><span>Hedef<b>${ondalikSabit(p.hedefKilo)}<small>kg</small></b></span></div>
             <div class="dp-cubuk" role="img" aria-label="Hedefe yolun yüzde ${sayi(yol * 100)}'i tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
-            <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalik(bas)} kg</span></div>
+            <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
           </div>`;
         })()}
       </section>
@@ -248,10 +250,10 @@ function profilAc() {
           <button class="secenek" data-cins="k" aria-pressed="${p.cinsiyet === 'k'}"><span class="isaret"></span><b>Kadın</b></button></div></div>
         <div class="alan"><label>Yaş</label><input class="girdi" inputmode="numeric" data-yas value="${p.yas}"></div>
         <div class="alan"><label>Boy</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-boy value="${p.boy}"><span>cm</span></div></div>
-        <div class="alan"><label>Hedef kilo</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-hedef value="${ondalik(p.hedefKilo)}"><span>kg</span></div></div>
-        <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalik(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
+        <div class="alan"><label>Hedef kilo</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}"><span>kg</span></div></div>
+        <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
       </div>
-      <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalik(p.kilo)} kg).</p>
+      <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalikSabit(p.kilo)} kg).</p>
       <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizKilidi(p, h.v) ? 'disabled aria-disabled="true"' : ''}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span><span class="kilit-neden" data-kilit-neden ${hizKilidi(p, h.v) ? '' : 'hidden'}>${ikon('kilit', 'k')}<span>${hizKilidi(p, h.v) || ''}</span></span></div></button>`).join('')}</div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
       <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}"><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
@@ -347,9 +349,9 @@ function hesapAc() {
     icerik: `
       ${p.saglik?.insulin ? insulinKarti() : ''}
       <div><p class="bolum-baslik">Beden kitle indeksi</p><div class="liste">
-        ${satir('BKİ', ondalik(b), `${ondalik(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
+        ${satir('BKİ', ondalik(b), `${ondalikSabit(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
         ${satir('Sağlıklı aralık (18,5–24,9)', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
-        ${[25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalik(bkiKilo(x, p.boy))} kg`, `${ondalik(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
+        ${[25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalikSabit(bkiKilo(x, p.boy))} kg`, `${ondalikSabit(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
       </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.</p></div>
       <div><p class="bolum-baslik">Enerji</p><div class="liste">
         ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `Mifflin-St Jeor: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}

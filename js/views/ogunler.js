@@ -4,7 +4,7 @@ import { sodyumHedefi, plan, gunToplam, ogunToplam, hareketEki, tamamlanmis, ogu
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc } from '../ui.js';
+import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
 import { ogrenmeHaftasi } from '../program.js';
@@ -190,7 +190,6 @@ export function render(kok) {
 }
 
 // Gün şeridi (R5): son 14 gün yatay çip; kayıtlı günde küçük nokta. Daha eskisi üstteki takvimden.
-const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 export function gunSeridi(tarih, n = 14) {
   const bugun = anahtar();
   const ileri = gunEkle(tarih, 3);

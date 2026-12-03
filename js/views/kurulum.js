@@ -5,7 +5,7 @@ import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
 import { AKTIVITE, HIZLAR, bki, bkiKilo, plan, hallYolu, hizKilidi } from '../calc.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
-import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla } from '../ui.js';
+import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
@@ -203,10 +203,10 @@ function projeksiyon(t) {
   const ustK = kotu.yol.filter((n) => n.g <= gMax), altK = iyi.yol.filter((n) => n.g <= gMax);
   const bant = `M${ustK.map((n) => `${x(n.g)} ${y(n.kg)}`).join(' L')} L${altK.reverse().map((n) => `${x(n.g)} ${y(n.kg)}`).join(' L')} Z`;
   const varis = o.varis != null ? (() => { const d = new Date(); d.setDate(d.getDate() + o.varis); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
-  return `<figure class="k-proj"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beklenen yol: ${ondalik(t.kilo)} kg'dan ${ondalik(t.hedefKilo)} kg'a${varis ? `, ${varis}` : ''}">
+  return `<figure class="k-proj"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beklenen yol: ${ondalikSabit(t.kilo)} kg'dan ${ondalikSabit(t.hedefKilo)} kg'a${varis ? `, ${varis}` : ''}">
     <path class="k-proj-bant" d="${bant}"/><path class="k-proj-cizgi" d="${cizgi(o.yol)}"/>
     <line class="k-proj-hedef" x1="8" x2="${W - 8}" y1="${y(t.hedefKilo)}" y2="${y(t.hedefKilo)}"/></svg>
-    <figcaption><span>${ondalik(t.kilo)} kg, bugün</span><span>${ondalik(t.hedefKilo)} kg${varis ? `, ${varis}` : ''}</span></figcaption></figure>`;
+    <figcaption><span>${ondalikSabit(t.kilo)} kg, bugün</span><span>${ondalikSabit(t.hedefKilo)} kg${varis ? `, ${varis}` : ''}</span></figcaption></figure>`;
 }
 
 export function render(kok) {

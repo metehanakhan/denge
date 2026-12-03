@@ -188,7 +188,7 @@ export function saat(s = 8, dk = 0, alt = '') {
 
 // Hafta: 7 gün, durumlar 'i' (tamam), 'v' (bugün), '' (boş)
 export function hafta(durum = ['i', 'i', 'i', 'v', '', '', ''], ust = '') {
-  const ad = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+  const ad = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   return S(`${ust ? yazi(150, 54, ust, { boy: 22 }) : ''}${ad.map((g, i) => `<g ${B(i * 0.1)}><rect class="${durum[i] ? RENK[durum[i]] : 'hk-p'}" x="${18 + i * 39}" y="92" width="33" height="52" rx="10"/>${yazi(34.5 + i * 39, 168, g, { sinif: 'hk-soluk', boy: 12, agirlik: 700 })}</g>`).join('')}`);
 }
 

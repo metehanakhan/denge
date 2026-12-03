@@ -2,7 +2,7 @@
 // Bugün'deki adım kutusu js/views/bugun.js'te (ilk yük modül sayısı artmasın); bu dosya dokununca yüklenir.
 import { store, anahtar } from './store.js';
 import { adimHedefi, adimOzeti, adimKaynagi } from './calc.js';
-import { ikon, sayi, sayfaAc, esc, halkaSvg } from './ui.js';
+import { ikon, sayi, sayfaAc, esc, halkaSvg, gunKisa } from './ui.js';
 
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
 
@@ -22,7 +22,7 @@ export function adimDetayAc(tarih = anahtar()) {
   const g = s.gunler?.[tarih];
   const h = adimHedefi(tarih);
   let donem = 7;
-  const gunAdi = (t) => new Date(t).toLocaleDateString('tr-TR', { weekday: 'short' });
+  const gunAdi = (t) => gunKisa(String(t).slice(0, 10));
   const ciz = (kok) => {
     const oz = adimOzeti(tarih, donem);
     kok.innerHTML = `

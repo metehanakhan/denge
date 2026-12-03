@@ -7,7 +7,7 @@ import {
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
   erkenYanit, uykuUyarisi, KURAL,
 } from './koc.js';
-import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa } from './ui.js';
 
 const GUNLER = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
 
@@ -138,7 +138,6 @@ export function saglikKontrolleri(a = anahtar()) {
 }
 const hizAd = (v) => HIZLAR.find((h) => h.v === v)?.ad || '';
 const virgul = (v, b = 1) => (Math.round(v * 10 ** b) / 10 ** b).toLocaleString('tr-TR');
-const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 // Kartın "Neden önemli?" pencereleri
 const NEDEN = {
   hizli: { baslik: 'Hız neden önemli?', metin: '<p>Haftada kilonun %0,5–1\'i kadar vermek güvenli aralıktır. Bundan hızlı kayıpta verilen kilonun daha büyük kısmı kastan gelir, safra kesesi taşı riski artar ve kilo daha kolay geri alınır.</p><p>Hızını bir basamak yavaşlattık; günlük hedefin biraz yükseldi. İstersen geri alabilirsin, ama 4 hafta "Hızlı" seçeneği kapalı kalır.</p>' },
@@ -172,7 +171,7 @@ function saglikKarti(a) {
     const gunler = Array.from({ length: 7 }, (_, i) => {
       const t = gunEkle(a, i - 7);
       const kc = gunToplam(t).k;
-      return { ad: GUN_KISA[new Date(t + 'T12:00').getDay()], dolu: tamamlanmis(t) && kc > 0 && kc < sinir };
+      return { ad: gunKisa(t), dolu: tamamlanmis(t) && kc > 0 && kc < sinir };
     });
     return kocKarti({
       seviye: 'dikkat', simge: 'kalpAcil', baslik: 'Bu hafta çok az yedin', veri: 'data-kural="kisitlama"', kapatilabilir: 'data-kural-kapat="kisitlama"',

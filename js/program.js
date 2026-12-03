@@ -172,11 +172,14 @@ export function haftaOzeti(a = anahtar()) {
   const s = store.get();
   const pl = plan();
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(a, i - 6));
-  let kayit = 0, tamam = 0, k = 0, p = 0, su = 0, adim = 0, adimGun = 0, gorevToplam = 0, gorevBiten = 0, hedefAlti = 0;
+  let kayit = 0, ortGun = 0, tamam = 0, k = 0, p = 0, su = 0, adim = 0, adimGun = 0, gorevToplam = 0, gorevBiten = 0, hedefAlti = 0;
+  const bugun = anahtar();
   for (const d of gunler) {
     const t = gunToplam(d);
     const g = gunOku(d);
-    if (t.kayit) { kayit++; k += t.k; p += t.p; if (t.k <= pl.hedef + hareketEki(d, pl).kcal) hedefAlti++; }
+    if (t.kayit) kayit++;
+    // Ortalama ve hedef altı sayımı yalnız biten günlerden (koordinatör denetimi 3 Aralık: yarım bugün ortalamayı düşürüyordu)
+    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (t.k <= pl.hedef + hareketEki(d, pl).kcal) hedefAlti++; }
     if (tamamlanmis(d)) tamam++;
     su += t.su;
     if (g?.adim) { adim += g.adim; adimGun++; }
@@ -186,8 +189,8 @@ export function haftaOzeti(a = anahtar()) {
   const tr = trend();
   const t1 = trendTarihte(tr, a), t0 = trendTarihte(tr, gunEkle(a, -7));
   return {
-    gunler, kayit, tamam, hedefAlti,
-    ortK: kayit ? k / kayit : 0, ortP: kayit ? p / kayit : 0, ortSu: su / 7, ortAdim: adimGun ? adim / adimGun : 0,
+    gunler, kayit, ortGun, tamam, hedefAlti,
+    ortK: ortGun ? k / ortGun : 0, ortP: ortGun ? p / ortGun : 0, ortSu: su / 7, ortAdim: adimGun ? adim / adimGun : 0,
     degisim: t1 != null && t0 != null ? t1 - t0 : null,
     gorevToplam, gorevBiten, pl,
   };
@@ -199,7 +202,7 @@ function kocNotu(o, programGun) {
   if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
   if (o.ortP < o.pl.protein * 0.7 && !proteinOnerisiKapali()) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
   if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz, su ve hormonlar trendi kısa süre oynatabilir. Kayıtlarını eksiksiz tutmaya devam et; iki hafta üst üste yükselirse porsiyonlarını el ölçüsüyle yeniden kontrol et.' };
-  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.kayit} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
+  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
 }
 
 export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
@@ -218,8 +221,8 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
       <div class="oneri">${ikon('ampul')}<div><b>${esc(not.baslik)}</b><p>${esc(not.metin)}</p></div></div>
       ${(() => { const ic = haftalikIcgoru(a); return ic ? `<div class="oneri">${ikon('yildiz')}<div><b>Ara öğün içgörüsü</b>${ic.cumleler.map((c) => `<p>${esc(c)}</p>`).join('')}</div></div>` : ''; })()}
       <div class="liste">
-        ${satir('Ortalama kalori', `${o.kayit ? sayi(o.ortK) : '—'}<small>hedef ${sayi(o.pl.hedef)}</small>`, `${o.hedefAlti} gün hedefin altında`)}
-        ${satir('Ortalama protein', `${o.kayit ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
+        ${satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.ortGun} biten günden; ${o.hedefAlti} gün hedefin altında` : 'Biten gün yok')}
+        ${satir('Ortalama protein', `${o.ortGun ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
         ${satir('Ortalama su', `${ondalik(o.ortSu / 1000)} L<small>hedef ${ondalik(o.pl.su / 1000)} L</small>`)}
         ${satir('Ortalama adım', `${o.ortAdim ? sayi(o.ortAdim) : '—'}<small>${o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : ''}</small>`)}
         ${satir('Tamamlanmış gün', `${o.tamam}/7`, 'Gerçek harcaman bu günlerden hesaplanır')}

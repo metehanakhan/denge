@@ -83,6 +83,12 @@ export function tarihYaz(a, kisa = false) {
   const [y, m, g] = a.split('-').map(Number);
   return kisa ? `${g} ${AYLAR_K[m - 1]}` : `${g} ${AYLAR[m - 1]} ${y}`;
 }
+// Tek kısaltma seti (koordinatör denetimi 3 Aralık): Pzt Sal Çar Per Cum Cmt Paz; iki harfli kısaltma yok
+export const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+export function gunKisa(a) {
+  const [y, m, g] = a.split('-').map(Number);
+  return GUN_KISA[new Date(y, m - 1, g).getDay()];
+}
 export function gunAdi(a) {
   const [y, m, g] = a.split('-').map(Number);
   return GUNLER[new Date(y, m - 1, g).getDay()];

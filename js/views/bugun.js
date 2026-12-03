@@ -7,7 +7,7 @@ import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis } from '../calc.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
 import { kucukEgri } from '../charts.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
@@ -188,14 +188,14 @@ export function render(kok) {
       <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo ${soru('trend')}</h2><a class="metin-dugme" href="#/ilerleme">Grafik</a></div>
       ${son ? `
         <div class="kilo-ana">
-          <div><div class="kutu-deger">${ondalik(son.trend)}<span class="birim">kg</span></div>
+          <div><div class="kutu-deger">${ondalikSabit(son.trend)}<span class="birim">kg</span></div>
             <div class="kutu-not">${hiz != null ? `${isaretli(hiz)} kg bu hafta, ` : ''}toplam ${isaretli(son.trend - baslangic)} kg</div></div>
           ${kucukEgri(tr.slice(-30).map((x) => x.trend))}
         </div>
         ${panik ? kocKarti({ seviye: 'bilgi', simge: 'kilo', ust: 'Tartı', baslik: `Tartı ${ondalik(panik)} kg sıçradı`, kompakt: true, sinif: 'ic-kart',
           metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}
         ${ilkIkiHafta ? '<p class="ikincil kucuk" style="margin-top:var(--b-2)">İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen.</p>' : ''}` : '<p class="ikincil">İlk tartını gir; trend çizgin 2–3 tartıdan sonra oluşur.</p>'}
-      <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalik(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
+      <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
     </section>`;
 
   const sd = seriDurumu();
@@ -246,7 +246,7 @@ export function render(kok) {
     metin: ko.onceki == null ? `Günlük harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>; her ${['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'][store.get().profil.kontrolGunu ?? 1]} yeniden bakacağız.`
       : ko.yetersiz ? `Son 7 günde <b>${ko.yetersiz.gun} gün</b> tam kayıt ve <b>${ko.yetersiz.tarti} tartı</b> var. Hesabı güncellemek için en az ${YETERLILIK.gun} gün ve ${YETERLILIK.tarti} tartı gerekiyor.`
       : `Bu hafta harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
-    gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date(t + 'T12:00').getDay()], dolu: tamamlanmis(t) }; })) : '',
+    gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
     eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı 4 kartta gör', attr: 'data-hikaye="kontrol"' }],
   }) : '';
   // Telefonda tek sütun (sıra --sira ile); ≥ 900 px iki sütun: solda görev + öğünler, sağda kalori, sayaçlar, su, kilo (Tur 2)

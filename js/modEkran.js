@@ -2,7 +2,7 @@
 import { store, anahtar, ramazanMi, gunFarki } from './store.js';
 import { plan } from './calc.js';
 import { MOD, MODLAR, modDurumu, bakimaGec, kayibaDon, molaBaslat, bakimOnerisi, geriKazanim, molaOnerisi, ertele, ramazanAyar } from './mod.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit } from './ui.js';
 
 export function modKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
@@ -14,10 +14,10 @@ export function modKarti(a = anahtar()) {
     <div class="kart-bas">${ikon(ikonAd)}<h2>${baslik}</h2></div>${govde}${dugmeler ? `<div class="satir sar" style="gap:var(--b-2);margin-top:var(--b-3)">${dugmeler}</div>` : ''}</section>`;
   const gk = geriKazanim(s);
   if (gk) return kart('uyari', 'terazi', `Trend ${ondalik(gk.fark)} kg yukarıda`,
-    `<p>Bakıma başladığın ${ondalik(p.bakimKilo)} kg'dan bu yana trend ${ondalik(gk.fark)} kg arttı. Erken fark etmek en kolayı: birkaç hafta yeniden hafif bir açıkla dönebilirsin.</p>`,
+    `<p>Bakıma başladığın ${ondalikSabit(p.bakimKilo)} kg'dan bu yana trend ${ondalik(gk.fark)} kg arttı. Erken fark etmek en kolayı: birkaç hafta yeniden hafif bir açıkla dönebilirsin.</p>`,
     `<button class="dugme esnek" data-mod-eylem="kayip">Kilo vermeye dön</button><button class="dugme hayalet esnek" data-mod-eylem="bakimKal">Bakımda kal</button>`);
   if (bakimOnerisi(s)) return kart('basari', 'kupa', 'Hedefine ulaştın!',
-    `<p>Trendin ${ondalik(p.hedefKilo)} kg hedefinin altında. Şimdi en önemli dönem başlıyor: kiloyu korumak. Bakım modunda kalori ${MOD.bakimHafta} haftada kademeli olarak harcamana (~${sayi(pl.tdee)} kcal) çıkar; tartı haftada bir, ölçü ayda bir.</p>`,
+    `<p>Trendin ${ondalikSabit(p.hedefKilo)} kg hedefinin altında. Şimdi en önemli dönem başlıyor: kiloyu korumak. Bakım modunda kalori ${MOD.bakimHafta} haftada kademeli olarak harcamana (~${sayi(pl.tdee)} kcal) çıkar; tartı haftada bir, ölçü ayda bir.</p>`,
     `<button class="dugme esnek" data-mod-eylem="bakim">Bakım moduna geç</button><button class="dugme hayalet esnek" data-mod-eylem="devam">Biraz daha vereceğim</button>`);
   if (md.mod === 'bakim' && !md.gecisBitti) return kart('', 'terazi', `Bakıma geçiş, ${md.gecisHaftasi}/${md.hafta}. hafta`,
     `<p>Günlük hedefin bu hafta ${sayi(pl.hedef)} kcal; geçiş bitince harcaman olan ~${sayi(pl.tdee)} kcal'e oturacak. Kademeli artış kilonun ani geri gelmesini önler. İlk hafta tartı 0,5–1 kg artabilir: bu su ve glikojen, yağ değil.</p>`);
