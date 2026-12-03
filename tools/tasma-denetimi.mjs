@@ -6,6 +6,7 @@
 //   1. Sayfada yatay kayma: document.scrollingElement.scrollWidth > innerWidth
 //   2. Ekrandan taşan öğe: kutusu görünür alanın dışına çıkan ve yatay kaydırılan/kırpılan bir atası olmayan öğe
 //   3. Kesilen metin: overflow gizli, metni sığmıyor ve üç nokta (text-overflow: ellipsis) yok
+//   4. Büzüşen grafik: görünür grafik ya da halka SVG'si 20 px'ten küçük
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 
@@ -57,6 +58,9 @@ const OLC = `return (() => {
       const kayar = /auto|scroll/.test(ks.overflowX);
       if (!kayar && (r.right > kr.right + 1 || r.left < kr.left - 1) && kr.width > 40) sorun.push({ tur: 'kirpilan', ayrinti: ad(e) + ' kutu ' + Math.round(kr.left) + '–' + Math.round(kr.right) + ', yazı ' + Math.round(r.left) + '–' + Math.round(r.right) });
     }
+    // 4. büzüşen grafik (koordinatör denetimi 6): görünür grafik ya da halka SVG'si 20 px'ten küçük olamaz
+    if (e.tagName === 'svg' && (e.classList.contains('kutu-halka') || e.classList.contains('g-svg')) && (r.width < 20 || r.height < 20))
+      sorun.push({ tur: 'kucuk-grafik', ayrinti: ad(e) + ' ' + Math.round(r.width) + '×' + Math.round(r.height) });
     // 3. kesilen metin
     const s = getComputedStyle(e);
     if (e.childElementCount === 0 && (e.innerText || '').trim() && (s.overflow === 'hidden' || s.overflowX === 'hidden') && e.scrollWidth > e.clientWidth + 1 && s.textOverflow !== 'ellipsis' && s.whiteSpace === 'nowrap')
