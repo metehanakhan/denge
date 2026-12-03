@@ -89,7 +89,7 @@ test('bel kuralı: rozetli kartlarda ek satır, sırada Regular ve Athletic önd
   for (const k of r.kartlar) assert.equal(k.ekSatir, k.rozet ? 'Orta ya da yüksek bel seç' : null, k.id);
   assert.deepEqual(r.sira.slice(0, 2), ['regular', 'athletic']);
   assert.equal(r.sira.length, 7);
-  assert.ok(r.notlar.some((n) => /orta ya da yüksek bel/.test(n)));
+  assert.ok(r.notlar.some((n) => /orta ya da yüksek bel/i.test(n)));
   const y = K.kalipRozetleri(P_UYLUK, 'jean');
   assert.equal(y.bel, false);
   assert.ok(y.kartlar.every((k) => k.ekSatir === null));
@@ -122,32 +122,28 @@ test('boy notu: boy ≥ 185 ve iç bacak ≥ 86', () => {
   assert.ok(K.kalipRozetleri({ ...P_YOK, boy: 188, icBacak: 88 }).notlar.includes(K.METIN.boyNot));
 });
 
-test('genel jean W: W30 sınırları, boşluk orta noktadan bölünür, W42/W44 geçişi, dış sınırlar', () => {
-  const w = (b) => K.genelJeanW(b)?.w;
-  assert.equal(w(78), 30);
-  assert.equal(w(81), 30);
-  assert.equal(w(81.9), 30);
-  assert.equal(w(82), 32);
-  assert.equal(w(86), 32);
-  assert.equal(w(111), 42);
-  assert.equal(w(111.9), 42);
-  assert.equal(w(112), 44);
-  assert.equal(w(116), 44);
-  assert.equal(w(121), 46);
-  assert.equal(K.genelJeanW(77).disari, null, 'alt sınır yarım boşluk uzar');
-  assert.equal(K.genelJeanW(76.9).disari, 'kucuk');
-  assert.equal(K.genelJeanW(122).disari, 'buyuk');
-  const r = K.genelJeanW(95);
-  assert.equal(r.w, 36);
-  assert.equal(r.yaklasik, true);
-  assert.equal(r.dogrulandi, false);
-  assert.equal(K.genelJeanW(null), null);
-});
-
-test('jean L: 76/81/86/91 cm → L30/L32/L34/L36; TR numara ≈ W + 16', () => {
-  assert.deepEqual([76, 81, 86, 91].map(K.jeanL), [30, 32, 34, 36]);
-  assert.equal(K.jeanL(undefined), null);
-  assert.deepEqual([30, 36, 42, 44, 46].map(K.trNumara), [46, 52, 58, 60, 62]);
+test('tek kaynak: eşik ve notlar beden.js F0/NOT; kopya W/L/TR işlevleri yok; kenar değerleri motorla aynı', async () => {
+  const B = await import('../js/beden.js');
+  const { TABLOLAR } = await import('../js/beden-tablolari.js');
+  assert.equal(K.UYLUK_ORAN, B.F0.uylukOran);
+  assert.equal(K.BEL_FARK, B.F0.belYuksekligi);
+  assert.equal(K.METIN.belNot, B.NOT.belYuksekligi);
+  assert.equal(K.METIN.uylukNot, B.NOT.uyluk);
+  assert.equal(K.METIN.boyNot, B.NOT.uzunBacak);
+  assert.equal(K.METIN.oturmaTesti, B.NOT.oturma);
+  for (const ad of ['genelJeanW', 'jeanL', 'trNumara', 'GENEL_JEAN_W']) assert.ok(!(ad in K), `${ad} silinmeli`);
+  // Kenarlar (B'nin incelemesi): W ve L yalnız motordan; 82 cm W30/W32 arada, 77,5 ve 121,5 cm aralık dışı "arada"
+  const j = TABLOLAR.find((x) => x.id === 'tr-e-jean');
+  const o = (pb) => B.bedenOner(j, { pantolonBel: pb, icBacak: 81 });
+  assert.equal(o(82).durum, 'arada');
+  assert.deepEqual([o(82).arada.kucuk, o(82).arada.buyuk], ['W30', 'W32']);
+  assert.equal(o(77.5).durum, 'arada');
+  assert.equal(o(121.5).durum, 'arada');
+  assert.equal(o(95).beden, 'W36');
+  assert.equal(o(95).uzunluk, 'L32');
+  // TR numarası tr-e-kumas tablosunun adında (W + 16)
+  const k = TABLOLAR.find((x) => x.id === 'tr-e-kumas');
+  assert.equal(B.bedenOner(k, { pantolonBel: 95, kalca: 100 }).beden, '52 (W36)');
 });
 
 test('paçadan kalıp tahmini: ~15 dar, ~18 dengeli, ~21 geniş', () => {

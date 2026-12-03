@@ -1,6 +1,9 @@
 // Pantolon kalıp kartları (Z6-F7): 7 kalıp, "Sana uygun" rozeti, kumaş türü etkisi, genel jean W/L/TR tablosu.
 // Saf işlevler (store'a ve DOM'a dokunmaz). Kaynak: docs/tasarim/yeni/PANTOLON_REHBERI.md §2–§5.
 // Ölçüler cm: uyluk, kalca, karin, pantolonBel, icBacak, boy.
+// Tek kaynak (koordinatör 20:05, B'nin is/c incelemesi): eşikler ve not metinleri beden.js'ten (F0, NOT); W, L ve
+// TR numarası beden.js bedenOner + beden-tablolari.js tr-e-jean / tr-e-kumas tablolarından gelir, burada kopya yok.
+import { F0, NOT } from './beden.js';
 
 // §4: 7 kalıp. paca: yarım paça genişliği (düz, cm). Profil 4 sütun: Bel, Uyluk, Diz, Paça.
 export const PANTOLON_KALIPLARI = [
@@ -21,9 +24,9 @@ export const PANTOLON_KALIPLARI = [
 ];
 export const kalipBul = (id) => PANTOLON_KALIPLARI.find((k) => k.id === id);
 
-// §3 eşikleri
-export const UYLUK_ORAN = 0.6;      // uyluk ≥ kalça × 0,60
-export const BEL_FARK = 8;          // karın ≥ pantolon beli + 8 cm
+// §3 eşikleri (beden.js F0)
+export const UYLUK_ORAN = F0.uylukOran;      // uyluk ≥ kalça × 0,60
+export const BEL_FARK = F0.belYuksekligi;    // karın ≥ pantolon beli + 8 cm
 const DAR = ['skinny', 'slim'];     // uyluk kuralında "şuna dikkat" vurgulu
 
 // §5: kumaş türleri. one: türün öne çıkardığı kalıplar (yalnız ölçü yokken rozet alır). yasak: hiç rozet almaz.
@@ -50,10 +53,11 @@ export const METIN = {
   iyiDurur: 'Bu kumaşta iyi durur',
   belSatiri: 'Orta ya da yüksek bel seç',
   olcuYok: 'Uyluk ve kalçanı ölç, sana uygun kalıbı gösterelim',
-  uylukNot: 'Slim ve skinny uylukta sıkar, cep ağzı açılır.',
-  belNot: 'Pantolon karnının altına oturur; orta ya da yüksek bel ve rahat ön ağlı kalıp seç, düşük bel oturunca açılır.',
-  boyNot: 'L34 ya da L36 ara; çoğu mağazada standart boy L32.',
-  oturmaTesti: 'Ayakta iyi ama oturunca belde kesiyor ya da dizde geriliyorsa daha rahat kalıba geç, bedeni büyütme.',
+  // Notlar motorla aynı metin (beden.js NOT); kalıp kartı kendi cümlesini yazmaz
+  uylukNot: NOT.uyluk,
+  belNot: NOT.belYuksekligi,
+  boyNot: NOT.uzunBacak,
+  oturmaTesti: NOT.oturma,
 };
 
 const sayi = (x) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? x : null);
@@ -74,7 +78,7 @@ export function belYuksekligiKurali(o = {}) {
 
 // §4 Boy notu
 export function boyNotu(o = {}) {
-  return sayi(o.boy) >= 185 && sayi(o.icBacak) >= 86 ? METIN.boyNot : null;
+  return sayi(o.boy) >= F0.uzunBoy && sayi(o.icBacak) >= F0.uzunIcBacak ? METIN.boyNot : null;
 }
 
 // §4 + §5: her kalıp için rozet. Döner:
@@ -134,34 +138,3 @@ export function pacadanKalip(yarimCm) {
   return (icinde.length ? icinde : PANTOLON_KALIPLARI)
     .reduce((e, k) => (Math.abs(orta(k) - p) < Math.abs(orta(e) - p) ? k : e)).id;
 }
-
-// §2 Türkiye genel jean tablosu (yalnız marka tablosu yoksa; "yaklaşık", dogrulandi: false).
-// Aralıklar arası 2 cm boşluk orta noktadan bölünür; ilk ve son aralık dışa doğru yarım boşluk kadar uzar.
-export const GENEL_JEAN_W = [
-  [30, 78, 81], [32, 83, 86], [34, 88, 91], [36, 93, 96], [38, 98, 101], [40, 103, 106], [42, 108, 111],
-  [44, 113, 116], [46, 118, 121],
-];
-export function genelJeanW(pantolonBel) {
-  const b = sayi(pantolonBel);
-  if (b == null) return null;
-  const T = GENEL_JEAN_W;
-  const alt = T[0][1] - 1, ust = T[T.length - 1][2] + 1;
-  const ortak = { yaklasik: true, dogrulandi: false, kaynak: 'Türkiye genel jean (yaklaşık)' };
-  if (b < alt) return { w: T[0][0], disari: 'kucuk', ...ortak };
-  if (b >= ust) return { w: T[T.length - 1][0], disari: 'buyuk', ...ortak };
-  for (let i = 0; i < T.length; i++) {
-    const sinir = i < T.length - 1 ? (T[i][2] + T[i + 1][1]) / 2 : ust;
-    if (b < sinir) return { w: T[i][0], disari: null, ...ortak };
-  }
-  return null;
-}
-
-// §2 Jean L: iç bacak ÷ 2,54, en yakın çift (L30 ≈ 76, L32 ≈ 81, L34 ≈ 86, L36 ≈ 91 cm).
-export function jeanL(icBacak) {
-  const b = sayi(icBacak);
-  if (b == null) return null;
-  return Math.round(b / 2.54 / 2) * 2;
-}
-
-// §2 Kumaş ve chino TR/EU numarası ≈ W + 16 (yaklaşık).
-export const trNumara = (w) => (sayi(w) == null ? null : w + 16);
