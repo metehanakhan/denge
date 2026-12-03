@@ -139,3 +139,26 @@ test('İnceleme 1/5: nabız bandı en az 14 gün veriyle, genişlik ≥ 6 atım/
   const bg = nabizBandi(genis);
   assert.ok(bg.alt >= 59 && bg.ust <= 70 && bg.ust - bg.alt >= 6, `${bg.alt}–${bg.ust}`);
 });
+
+test('İnceleme 1/6: hareket haftalık ekseni: ay geçişinde ay adı, son etiket "Bu hafta", etiketler çakışmaz', async () => {
+  const { ayGecisliEtiketler, hedefKutulari, yaziGenisligi } = await import('../js/charts.js');
+  const { gunEkle } = await import('../js/store.js');
+  const tl = Array.from({ length: 8 }, (_, i) => gunEkle('2026-10-09', i * 7));
+  assert.deepEqual(ayGecisliEtiketler(tl), ['9 Eki', '16', '23', '30', '6 Kas', '13', '20', '27']);
+  assert.deepEqual(ayGecisliEtiketler(['2026-11-30', '2026-12-06']), ['30 Kas', '6 Ara']);
+  const et = ayGecisliEtiketler(tl).map((e, i) => (i === 7 ? 'Bu hafta' : e));
+  for (const W of [300, 328, 358]) {
+    const svg = hedefKutulari({ degerler: [NaN, 5000, 5200, 7000, 6800, 8000, 8200, 8301], hedef: 9000, etiketler: et, bugun: 7, genislik: W, yukseklik: 150 });
+    const yazi = [...svg.matchAll(/<text class="g-ekb?" x="([\d.]+)" y="[\d.]+" text-anchor="(\w+)">([^<]+)<\/text>/g)].map((m) => {
+      const w = yaziGenisligi ? yaziGenisligi(m[3], 11, 600) : m[3].length * 6.5;
+      const x = +m[1], bas = m[2] === 'end' ? x - w : m[2] === 'start' ? x : x - w / 2;
+      return { t: m[3], bas, son: bas + w };
+    }).sort((a, b) => a.bas - b.bas);
+    if (W >= 328) assert.deepEqual(yazi.map((y) => y.t), et, 'telefon genişliğinde bütün etiketler');
+    else assert.ok(yazi.length >= 6 && yazi.at(-1).t === 'Bu hafta', `dar ekranda yalnız çakışan atlanır: ${yazi.map((y) => y.t)}`);
+    for (let i = 1; i < yazi.length; i++) assert.ok(yazi[i].bas >= yazi[i - 1].son, `W=${W}: "${yazi[i - 1].t}" ile "${yazi[i].t}" çakışıyor`);
+    assert.ok(yazi.at(-1).son <= W + 0.5, '"Bu hafta" taşmaz');
+  }
+  const { readFileSync } = await import('node:fs');
+  assert.match(readFileSync(new URL('../js/views/ilerleme.js', import.meta.url), 'utf8'), /ayGecisliEtiketler\(haftalar\.map/);
+});

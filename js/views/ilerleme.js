@@ -6,7 +6,7 @@ import { plan, trend, haftalikHiz, tahmin, uyarlanabilirTdee, gunToplam, tdeeFor
 import { BOLGELER } from '../content.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunAdi, gunKisa, mezura, ondalikSabit } from '../ui.js';
-import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK } from '../charts.js';
+import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler } from '../charts.js';
 import { tartiAc } from '../sayfalar.js';
 import { soru, turKontrol } from '../tur.js';
 import { rozetRafi, rozetKutla } from '../rozet.js';
@@ -253,7 +253,7 @@ export function render(kok) {
   y('[data-kalori-grafik]', (w) => bolgeCizgi({ noktalar: kalGun, bant: kBant, tur: 'egri', r: 3.4, birim: 'kcal', basamak: 0, genislik: w, yukseklik: 190, bitis: gunEkle(bugun, -1), sonEtiket: 'Dün', sonBalon: false,
     yCizgiler: [kBant.alt, kBant.ust], etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef ${sayi(pl.hedef)} kcal`, bos: '2 günlük kayıttan sonra çizgi burada belirecek.', durumAdlari: { aralik: 'Hedefte', ust: 'Hedefin üstünde', alt: 'Hedefin altında' } }));
   y('[data-denge-grafik]', (w) => dengeSeridi({ alinan: dunT.k, harcanan, plan: -pl.acik, genislik: w }));
-  y('[data-hareket-grafik]', (w) => hedefKutulari({ degerler: haftalar.map((h) => (h.gun ? h.ort : NaN)), hedef: ah.hedef, etiketler: haftalar.map((h, i) => (i === 7 ? 'Bu hafta' : tarihYaz(gunEkle(h.sonGun, -6), true).split(' ')[0])), bugun: 7, birim: 'adım', genislik: w, yukseklik: 150, etiket: 'Son 8 haftanın günlük ortalama adımı', tarihler: haftalar.map((h) => h.sonGun) }));
+  y('[data-hareket-grafik]', (w) => hedefKutulari({ degerler: haftalar.map((h) => (h.gun ? h.ort : NaN)), hedef: ah.hedef, etiketler: ayGecisliEtiketler(haftalar.map((h) => gunEkle(h.sonGun, -6))).map((e, i) => (i === 7 ? 'Bu hafta' : e)), bugun: 7, birim: 'adım', genislik: w, yukseklik: 150, etiket: 'Son 8 haftanın günlük ortalama adımı', tarihler: haftalar.map((h) => h.sonGun) }));
   y('[data-seker-grafik]', (w) => inceCubuklar({ degerler: yedi.map((x) => x.seker), hedef: null, ustSinir: 25, etiketler: [gunKisa(yedi[0].a), gunKisa(yedi[3].a), 'Bugün'], birim: 'g', renk: 'var(--g-etiket)', genislik: w, yukseklik: 96, etiket: 'Son 7 gün çaydan gelen şeker', bos: 'Bu hafta çaya şeker eklenmedi.', noktaEtiket: (i) => tarihYaz(yedi[i].a, true) }));
   y('[data-ekmek-grafik]', (w) => inceCubuklar({ degerler: yedi.map((x) => x.ekmek), hedef: null, tamSayi: true, etiketler: [gunKisa(yedi[0].a), gunKisa(yedi[3].a), 'Bugün'], birim: 'dilim', renk: 'var(--karb)', genislik: w, yukseklik: 96, etiket: 'Son 7 gün ekmek dilimi', bos: 'Bu hafta ekmek sayacı boş.', noktaEtiket: (i) => tarihYaz(yedi[i].a, true) }));
   turKontrol('ilerleme');

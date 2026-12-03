@@ -23,6 +23,12 @@ export const sayiYaz = (n, basamak = 0) => {
 const ondalikN = (n, b) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: b, maximumFractionDigits: b }).format(n);
 const kisaTarih = (t) => tarihYaz(t, true); // "20 Eki"
 export const gunEtiketi = (t) => `${tarihYaz(t, true)} ${gunKisa(t)}`; // "29 Kas Cmt"
+// Gün numarası etiketleri (İnceleme 1, madde 6): ilk etiket ve ay değişen ilk etiket ay adını alır, gerisi yalnız gün
+// ("9 Eki", "16", "23", "30", "6 Kas", "13")
+export function ayGecisliEtiketler(tarihler) {
+  let onceAy = null;
+  return tarihler.map((t) => { const ay = t.slice(0, 7), e = ay !== onceAy ? kisaTarih(t) : String(+t.slice(8, 10)); onceAy = ay; return e; });
+}
 const gunSayisi = (a, b) => Math.round((Date.UTC(...b.split('-').map((x, i) => (i === 1 ? x - 1 : +x))) - Date.UTC(...a.split('-').map((x, i) => (i === 1 ? x - 1 : +x)))) / 864e5);
 // Metin genişliği tahmini (Onest, tabular rakam): etiket çakışma ve balon ölçüsü için
 export const yaziGenisligi = (s, boy = 11, agirlik = 400) => [...String(s)].reduce((t, c) => t + (/[0-9]/.test(c) ? 0.6 : /[ .,:]/.test(c) ? 0.3 : /[A-ZÇĞİÖŞÜ]/.test(c) ? 0.68 : 0.56), 0) * boy * (agirlik >= 600 ? 1.05 : 1);
@@ -246,7 +252,7 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etike
   const dfn = degerFn || ((v) => `${sayiYaz(v, basamak)} ${birim}`);
   const gi = id('hk');
   let s = svgAc(W, H, etiket, 'g-kutular') + `<defs><linearGradient id="${gi}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g-kutu-ust"/><stop offset="1" class="g-kutu-alt"/></linearGradient></defs><g class="g-veri">`;
-  const liste = [];
+  const liste = [], yazilar = [];
   degerler.forEach((v, i) => {
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
     const b = bant && Number.isFinite(v) ? bolge(v, bant.alt, bant.ust) : null;
@@ -260,10 +266,17 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, etike
     }
     const ew = yaziGenisligi(etiketler[i], 11, i === bugun ? 600 : 400) / 2;
     const [ex, ea] = cx + ew > W ? [W, 'end'] : cx - ew < 0 ? [0, 'start'] : [cx, 'middle'];
-    s += `<text class="${i === bugun ? 'g-ekb' : 'g-ek'}" x="${f1(ex)}" y="${H - 6}" text-anchor="${ea}">${ESC(etiketler[i])}</text>`;
+    yazilar.push({ i, ex, ea, bas: ea === 'end' ? W - 2 * ew : ea === 'start' ? 0 : cx - ew, son: ea === 'end' ? W : ea === 'start' ? 2 * ew : cx + ew });
     liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (b ? { aralik: 'Hedefte', alt: 'Hedefin altında', ust: 'Hedefin üstünde' }[b] : tam ? 'Hedefte' : 'Hedefin altında') : '' });
   });
   s += '</g>';
+  // X etiketleri: sondan başa; sonraki (sağdaki) çizilen etiketle 3 px'ten yakın olan atlanır (dar ekranda "20" ile "Bu hafta")
+  let sagSinir = Infinity;
+  for (const e of yazilar.reverse()) {
+    if (e.son + 3 > sagSinir) continue;
+    s += `<text class="${e.i === bugun ? 'g-ekb' : 'g-ek'}" x="${f1(e.ex)}" y="${H - 6}" text-anchor="${e.ea}">${ESC(etiketler[e.i])}</text>`;
+    sagSinir = e.bas;
+  }
   if (bugun != null && Number.isFinite(degerler[bugun])) {
     const cx = slot * bugun + slot / 2, yazi = dfn(degerler[bugun]);
     const w = Math.round(yaziGenisligi(yazi, 12, 600) + 22), bx = Math.max(0, Math.min(W - w, cx - w / 2));
