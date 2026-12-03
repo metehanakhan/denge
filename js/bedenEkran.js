@@ -48,6 +48,19 @@ export function oner(t, s = store.get()) {
   const { olcu, tarih } = olculer(s);
   return bedenOner(t, olcu, { kalip: a.kalipTur[t.tur] || a.kalip, kumas: a.kumasTur[t.tur] || 'bilmiyorum', sapma: sapmaHesapla(a.geribildirim, t.marka, t.tur), yas: olcuYasi(tarih, t.tur, anahtar()) });
 }
+// Z6-F2 "Neye yarar?" kartı: son pantolon belinden genel (standart) jean tablosundaki W. Numara yalnız motordan
+// (bedenOner, kullanıcının kalıp/kumaş/geri bildirim ayarlarıyla, asistanla aynı); elle hesap ya da yuvarlama yok.
+// Pantolon beli ölçülmemişse ya da cinsiyete uygun standart tablo yoksa null (kart çipi göstermez).
+export function jeanWOzeti(s = store.get()) {
+  const { olcu } = olculer(s);
+  if (olcu.pantolonBel == null) return null;
+  const t = tumTablolar(s).find((x) => x.standart && x.tur === 'jean' && x.cins === cins(s));
+  if (!t) return null;
+  const r = oner(t, s);
+  if (r.durum === 'olcuYok') return null;
+  const cip = r.durum === 'yok' ? 'Tabloda yok' : r.durum === 'arada' && !r.arada.yok ? `${r.arada.kucuk} ile ${r.arada.buyuk} arası` : r.beden;
+  return { cip, sonuc: r, deger: olcu.pantolonBel, tablo: t.id };
+}
 const bedenYaz = (r) => (r.durum === 'yok' ? 'Yok' : r.durum === 'olcuYok' ? '—' : `${r.beden}${r.uzunluk ? `, ${r.uzunluk}` : ''}`);
 const GUVEN_AD = { yuksek: 'Yüksek güven', orta: 'Orta güven', dusuk: 'Düşük güven' };
 
