@@ -180,3 +180,34 @@ test('İnceleme 1/8: "Beklenenden hızlı" hızlı kayıp uyarısı yoksa nötr 
   assert.match(css, /:root\[data-tema="acik"\] \{\n  --g-aralik: #1F9D5C; --g-ust: #C77A12; --g-ust-yazi: #9A5B00;/);
   assert.match(readFileSync(new URL('../js/saglikEkran.js', import.meta.url), 'utf8'), /class="g-k-durum" style="color:\$\{durumYaziRengi\(b\)\}"/);
 });
+
+test('İnceleme 2/11: Sağlık kartları nötr zemin; durum rozetle, kırmızı zemin + beyaz yazı yalnız acil tansiyonda', async () => {
+  const { store, anahtar } = await import('../js/store.js');
+  const { saglikKarti } = await import('../js/saglikEkran.js');
+  const { readFileSync } = await import('node:fs');
+  const kur = (tansiyon) => {
+    store.sifirla();
+    store.guncelle((s) => {
+      Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75 });
+      s.saglikVeri = { tansiyon: [{ t: anahtar(), ...tansiyon }], nabiz: [{ t: anahtar(), deger: 73 }] };
+    });
+  };
+  kur({ buyuk: 112, kucuk: 80 });
+  let h = saglikKarti();
+  assert.ok(!/saglik-kutu|konu-nabiz/.test(h), 'eski renkli kutular yok');
+  assert.ok(!/g-k-acil/.test(h), 'normal değerde kırmızı rozet yok');
+  assert.match(h, /Normal<\/div>/);
+  kur({ buyuk: 150, kucuk: 95 });
+  h = saglikKarti();
+  assert.ok(!/g-k-acil/.test(h), '1. evrede kırmızı yok (doktor kartı seviyesi)');
+  assert.match(h, /Yüksek<\/div>/);
+  kur({ buyuk: 186, kucuk: 122 });
+  h = saglikKarti();
+  assert.match(h, /<span class="rozet tek g-k-acil">Çok yüksek<\/span>/);
+  // Beyaz yazı karşıtlığı ≥ 4,5:1
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  const renk = css.match(/\.rozet\.g-k-acil, :root\[data-tema\] \.rozet\.g-k-acil \{ background: (#[0-9A-F]{6}); color: #FFFFFF;/)[1];
+  const L = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  assert.ok(1.05 / (L(renk) + 0.05) >= 4.5, `karşıtlık ${(1.05 / (L(renk) + 0.05)).toFixed(2)}`);
+  assert.ok(!/\.saglik-kutu/.test(css), 'ölü CSS temizlendi');
+});
