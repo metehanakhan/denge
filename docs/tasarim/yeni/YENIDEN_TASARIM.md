@@ -30,15 +30,17 @@ KOORDINATOR_NOTLARI'ndaki "Tam ekran bozuk" notu. Durum çubuğu (saat, pil) ve 
 
 ### Yazı
 
-- **Font:** Onest, değişken; iki tema da bunu kullanır (karşılama hariç, bkz. aşağı). Dosyalar `fonts/` altına; latin ve latin-ext toplam ~62 KB (Archivo 176 KB'tı). Archivo kalkar.
+- **Font:** Onest, değişken; iki tema da bunu kullanır (karşılama Unbounded, bkz. aşağı). Dosyalar `fonts/` altına; latin ve latin-ext toplam ~62 KB (Archivo 176 KB'tı). Archivo kalkar.
 - **Gece teması:** Büyük rakamlar ince (250–300), başlıklar 600–650.
 - **Gün teması:** Büyük rakamlar kalın (800), başlıklar 800.
 - **Rakamlar:** Tablo rakamı (`tabular-nums`).
 
-### Karşılama yazısı (kullanıcı isteği)
+### Karşılama yazısı (kullanıcı seçimi: Unbounded, seçenek 3)
 
-- **Font:** Selamlama yalnızca **Instrument Serif İtalik** ile yazılır, 38–42 px, iki satır: "Günaydın," / "Deniz". Görsel: `selam.png`. Dosyalar `fonts/` altında; latin + latin-ext, OFL.
-- **Kullanım sınırı:** Bu font yalnızca karşılama için. Ayrıca kurulumun "Hoş geldin" başlığında, "Planın hazır" başlığında ve kilometre taşı kutlamalarında kullanılabilir. Başka yerde yok.
+- **Font:** Selamlama yalnızca **Unbounded 600** ile yazılır, 30 px, `letter-spacing: -0.01em`, satır yüksekliği 1,05, iki satır: "Günaydın," / "Deniz". Görsel: `selam-secenekleri.png`, 3 numara. Instrument Serif **kullanılmaz** (kullanıcı beğenmedi).
+- **Dosyalar:** `docs/tasarim/yeni/fontlar/unbounded-600-latin.woff2` (7,6 KB) ve `unbounded-600-latin-ext.woff2` (1,6 KB). Koordinatör ağırlığı 600'e sabitledi ve Türk alfabesi, rakamlar ve noktalama ile alt kümeledi; toplam ~9 KB. `fonts/` altına kopyala, latin-ext için `unicode-range: U+0100-02BA`. Lisans OFL (`UNBOUNDED-OFL.txt`).
+- **Kullanım sınırı:** Bu font yalnızca karşılama için. Ayrıca kurulumun "Hoş geldin" başlığı, "Planın hazır" başlığı ve kilometre taşı kutlama başlıkları. Gövde ve rakamlar Onest'te kalır.
+- **Gün teması:** Aynı font, renk #14201B.
 - **Saate göre selamlama:**
   - 05:00–11:00 "Günaydın"
   - 11:00–17:00 "İyi günler"

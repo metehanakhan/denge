@@ -25,6 +25,12 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] Samsung Health / telefonun adımları Bugün'de görünüyor
 - [ ] Akıllı tartın varsa: tartı Denge'de "HC" rozetiyle görünüyor
 
+## Tam ekran ve güvenli alan (R0)
+- [ ] APK'da saat, pil ve bildirim simgeleri hiçbir yazının ya da düğmenin üstüne binmiyor (Bugün, Öğünler, Ölçüm, İlerleme, Daha)
+- [ ] Alt jest çizgisi (ya da üç düğmeli gezinme) sekme çubuğunun üstüne binmiyor; alt sayfaların son düğmesi görünüyor
+- [ ] Koyu temada durum çubuğu simgeleri açık renk, açık temada koyu; çubuğun arkası uygulama zemini rengi
+- [ ] Kart penceresinde (?) kapat düğmesi saatin altında, dokunulabiliyor
+
 ## Kimlik "Mezura" (1.11.0)
 - [ ] Yazılar Archivo (dar, ağır rakamlar); uçak modunda açınca da aynı yazı tipi (önbellekten)
 - [ ] Bugün: günün ilk açılışında sarı mezura soldan açılıyor; öğün ekleyince şerit ilerliyor ve her 100 kcal çentiğinde hafif titreşim (en fazla 5)
