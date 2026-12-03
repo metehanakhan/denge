@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede görünür kelime, kart başına ikincil satır ve ipucu sayısı.
+//   node tools/kelime-butcesi.mjs                     → demo ve yeni profil, 360 / 390 / 412 px
+//   node tools/kelime-butcesi.mjs --profil demo --genislik 390 --ayrinti   → kart kart metin dökümü
+// Ölçüm:
+//   - Görünür kelime: sayfanın tamamı (kaydırılan kısım dahil), sabit alt ve yan menü hariç. Gizli (display:none, hidden,
+//     görünmez, ekran okuyucuya özel 1 px) metin sayılmaz. Kelime: [\p{L}\p{N}][\p{L}\p{N}'’.,%-]*
+//   - İkincil satır: kart içindeki açıklama satırı (.ikincil, .kucuk, small, .g-dipnot, .kk-not, .kutu-not, .g-aciklama)
+//     ya da kartın ana metninden sonraki ek paragraf; ≥ 25 karakterlik metin blokları. Kart başına en çok 1, ≤ 60 karakter.
+//   - İpucu: [data-ipucu] öğeleri ve tanıtım balonu (.tur-balon); ekran başına en çok 1 (yeni profilde de).
+// Bütçe aşılırsa çıkış kodu 1; aşımlar listelenir. Duman testi bu dosyanın olcKelime() işlevini kullanabilir.
+import { tarayiciAc, bekle } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
+
+export const BUTCE = { bugun: 120, ogunler: 200, ilerleme: 300, vucut: 220, daha: 220 };
+export const SEKMELER = Object.keys(BUTCE);
+export const IKINCIL_SINIR = { satir: 1, karakter: 60 };
+
+// Sayfada çalışır (Function.toString ile js() içine verilir; kaçış gerekmez).
+export function sayfaOlcumu() {
+  const KELIME = /[\p{L}\p{N}][\p{L}\p{N}'’.,%-]*/gu;
+  const DISARI = '.alt-menu, .yan-menu, script, style, noscript, template, .tur-kok, .sayfa-arka, .hk-kok';
+  const gorunur = (el) => {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const st = getComputedStyle(e);
+      if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05) return false;
+    }
+    return true;
+  };
+  const metinGorunur = (dugum) => {
+    const r = document.createRange();
+    r.selectNodeContents(dugum);
+    return [...r.getClientRects()].some((x) => x.width > 1 && x.height > 1);
+  };
+  // 1) Görünür kelimeler
+  const yuru = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let kelime = 0, svgKelime = 0;
+  const gorunenMetin = new Set();
+  for (let d = yuru.nextNode(); d; d = yuru.nextNode()) {
+    const t = d.nodeValue;
+    if (!t || !t.trim()) continue;
+    const ana = d.parentElement;
+    if (!ana || ana.closest(DISARI)) continue;
+    if (!metinGorunur(d) || !gorunur(ana)) continue;
+    const n = (t.match(KELIME) || []).length;
+    kelime += n;
+    if (ana.closest('svg')) svgKelime += n;
+    gorunenMetin.add(d);
+  }
+  // 2) Kartlar ve ikincil satırlar
+  const KART = '#icerik .kart, #icerik .kutu, #icerik .koc-kart, #icerik .bolum, #icerik section';
+  const IKINCIL = '.ikincil, .kucuk, small, .g-dipnot, .kk-not, .kutu-not, .g-aciklama, .ogrenme-not, .tuz-not';
+  const HARIC = 'button, a, .liste-ogesi, .secenek, .lejant, .g-lejant, .cip, .rozet, label, svg, .kart-bas, .g-bas, .kk-bas, .pk-bas, .kutu-bas, h1, h2, h3, .dugme';
+  const yaziOf = (el) => el.innerText.replace(/\s+/g, ' ').trim();
+  const kartlar = [];
+  const enIcKart = (el) => el.closest(KART);
+  for (const kart of document.querySelectorAll(KART)) {
+    if (!gorunur(kart) || kart.getBoundingClientRect().height < 2) continue;
+    if (kart.parentElement?.closest(KART) && !kart.matches('.koc-kart, .kart')) continue; // iç bölümler üst karta sayılır
+    const baslik = yaziOf(kart.querySelector('h2, h3, .kutu-bas, .g-ad') || kart).slice(0, 40);
+    // Bloklar: kartın (iç kartlar hariç) metin blokları
+    const bloklar = [...kart.querySelectorAll('p, small, div, span')].filter((el) => {
+      if (enIcKart(el) !== kart) return false;
+      if (el.closest(HARIC)) return false;
+      if (!gorunur(el)) return false;
+      const st = getComputedStyle(el);
+      if (st.display.startsWith('inline') && el.tagName !== 'SMALL' && !el.matches('.g-dipnot')) return false;
+      // Yaprak metin bloğu: içinde başka blok yok
+      if ([...el.children].some((c) => !getComputedStyle(c).display.startsWith('inline') && !c.matches('br'))) return false;
+      return yaziOf(el).length >= 25;
+    });
+    const ikincil = bloklar.filter((el, i) => el.matches(IKINCIL) || el.closest(IKINCIL) || (el.tagName === 'P' && bloklar.slice(0, i).some((o) => o.tagName === 'P')));
+    kartlar.push({ baslik, ikincil: ikincil.map((el) => yaziOf(el)), bloklar: bloklar.map((el) => yaziOf(el)) });
+  }
+  // 3) İpuçları
+  const ipucu = [...document.querySelectorAll('[data-ipucu], .tur-balon')].filter((el) => gorunur(el) && el.getBoundingClientRect().height > 1).map((el) => el.dataset.ipucu || 'tur');
+  return { kelime, svgKelime, kartlar, ipucu, yukseklik: document.documentElement.scrollHeight };
+}
+
+export async function sekmeOlc(t, sekme) {
+  await t.git(`/?k=${Date.now()}#/${sekme}`); await bekle(900);
+  // Açık hikâye ya da pencere kalmasın (rozet kutlaması, tanıtım)
+  await t.js(`document.querySelector('.hk-kapat')?.click(); for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return true;`);
+  await bekle(300);
+  return t.js(`return (${sayfaOlcumu.toString()})()`);
+}
+
+export function denetle(sonuc, { profil, genislik, sekme }) {
+  const asim = [];
+  const yer = `${profil} ${genislik} px ${sekme}`;
+  if (profil === 'demo' && sonuc.kelime > BUTCE[sekme]) asim.push(`${yer}: ${sonuc.kelime} kelime > ${BUTCE[sekme]} kelime`);
+  for (const k of sonuc.kartlar) {
+    if (k.ikincil.length > IKINCIL_SINIR.satir) asim.push(`${yer}: "${k.baslik}" kartında ${k.ikincil.length} ikincil satır: ${k.ikincil.map((x) => `"${x.slice(0, 50)}"`).join(', ')}`);
+    for (const x of k.ikincil) if (x.length > IKINCIL_SINIR.karakter) asim.push(`${yer}: "${k.baslik}" ikincil satır ${x.length} karakter > ${IKINCIL_SINIR.karakter}: "${x.slice(0, 70)}…"`);
+  }
+  if (sonuc.ipucu.length > 1) asim.push(`${yer}: ${sonuc.ipucu.length} ipucu (${sonuc.ipucu.join(', ')}) > 1`);
+  return asim;
+}
+
+// ---------- Komut satırı ----------
+if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/^\//, '')}`) {
+  const argv = process.argv.slice(2);
+  const bayrak = (ad) => { const i = argv.indexOf('--' + ad); return i < 0 ? null : argv[i + 1]; };
+  const AYRINTI = argv.includes('--ayrinti');
+  const PROFIL = bayrak('profil') ? [bayrak('profil')] : ['demo', 'yeni'];
+  const GENISLIK = bayrak('genislik') ? [Number(bayrak('genislik'))] : [360, 390, 412];
+  const SEKME = bayrak('sekme') ? [bayrak('sekme')] : SEKMELER;
+  const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 1 });
+  const tablo = {};
+  const asimlar = [];
+  try {
+    for (const profil of PROFIL) for (const g of GENISLIK) {
+      await t.boyut(g, 800, 1, true);
+      await t.git('/?hazirla#/daha'); await bekle(400);
+      await profilYukle(t.js, profil);
+      for (const sekme of SEKME) {
+        const r = await sekmeOlc(t, sekme);
+        (tablo[`${profil} ${g} px`] ??= {})[sekme] = `${r.kelime}${r.ipucu.length ? ` (${r.ipucu.length} ipucu)` : ''}`;
+        asimlar.push(...denetle(r, { profil, genislik: g, sekme }));
+        if (AYRINTI) {
+          console.log(`\n== ${profil} ${g} px ${sekme}: ${r.kelime} kelime (svg ${r.svgKelime}), ipucu: ${r.ipucu.join(', ') || 'yok'}`);
+          for (const k of r.kartlar) {
+            console.log(`  [${k.baslik}] ikincil ${k.ikincil.length}`);
+            for (const b of k.bloklar) console.log(`     ${k.ikincil.includes(b) ? '*' : '-'} (${b.length}) ${b.slice(0, 140)}`);
+          }
+        }
+      }
+    }
+  } finally { await t.kapat(); }
+  console.log('\nGörünür kelime (bütçe: ' + SEKMELER.map((s) => `${s} ${BUTCE[s]}`).join(', ') + ')');
+  console.table(tablo);
+  if (t.hatalar.length) console.log('Konsol hatası: ' + [...new Set(t.hatalar)].slice(0, 5).join(' | '));
+  if (asimlar.length) { console.log(`\n${asimlar.length} aşım:\n  ` + asimlar.join('\n  ')); process.exit(1); }
+  console.log('\nBütçe tamam: kelime, ikincil satır ve ipucu sınırları aşılmadı.');
+}
