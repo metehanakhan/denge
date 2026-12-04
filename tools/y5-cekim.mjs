@@ -2,7 +2,7 @@
 // Y5 (1.15.0) onay görüntüleri: yemek ekle "Şablonlarım" çipi seçili, öğün menüsünde "Şablon olarak kaydet",
 // 3. tekrarda "Bunu şablon yapalım mı?" bilgi kartı, "+" menüsünde "Hızlı ekle" çipleri ve 300 kcal ile açılan hızlı kalori.
 // Profiller: tools/profiller.mjs 'yeni' ve 'demo'. 360 ve 412 px, Gece ve Gün.
-//   node tools/y5-cekim.mjs → docs/tasarim/onay/1.15.0/y5/<yer>-<profil>-<genislik>-<gece|gun>.png
+//   node tools/y5-cekim.mjs [yer] → docs/tasarim/onay/1.15.0/y5/<yer>-<profil>-<genislik>-<gece|gun>.png
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -26,7 +26,8 @@ const TEKRAR = `${DOLU_OGUN}
     for (const i of [1, 2]) gun(gunEkle(anahtar(), -i)).ogun[o] = l.map((x, j) => ({ ...x, id: 'y5t' + i + j }));
     const imza = (k) => k.map((x) => x.fid || x.ad).sort().join('|');
     s.sablonlar = (s.sablonlar || []).filter((t) => imza(t.kalemler) !== imza(l));
-    s.ipucu = { ...(s.ipucu || {}) }; delete s.ipucu.sablonOner;
+    // Yeni profil öğrenme haftasında: öğrenme satırı öneriden önce gelir; görüntü için satır kapatılmış sayılır
+    s.ipucu = { ...(s.ipucu || {}), ogrenme: { kapandi: true } }; delete s.ipucu.sablonOner;
   });`;
 const YERLER = [
   { id: 'yemek-ekle-sablon', rota: 'ogunler', ac: `(await import('/js/yemekSec.js')).yemekEkleAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'kahvalti' }); ${bekleJs}
@@ -46,7 +47,7 @@ const { js, git, boyut } = t;
 let n = 0;
 const eksik = [];
 for (const tema of ['koyu', 'acik']) for (const profil of ['yeni', 'demo']) {
-  for (const y of YERLER) for (const g of GENISLIK) {
+  for (const y of YERLER.filter((x) => !process.argv[2] || x.id === process.argv[2])) for (const g of GENISLIK) {
     await boyut(g, YUKSEKLIK[g], 2, true);
     await git(`/?h=${++n}#/daha`); await bekle(400);
     await profilYukle(js, profil, tema);
