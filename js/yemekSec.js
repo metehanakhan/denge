@@ -68,8 +68,8 @@ export function ogunTahmin() {
   return 'ara';
 }
 
-// Sesle yazma: tarayıcıda Web Speech API varsa (Android Chrome'da var).
-const SES = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+// Sesle yazma: tarayıcıda Web Speech API (Android Chrome), APK'da ses eklentisi (Z1a). Köprü js/ses.js'te, tembel.
+const SES = window.SpeechRecognition || window.webkitSpeechRecognition || eklenti('SpeechRecognition');
 
 // ---------- Ana seçici ----------
 export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
@@ -244,19 +244,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       k2(); onayCiz();
     });
   }
-  let tanima = null;
-  function sesleYaz(d) {
-    if (tanima) { tanima.stop(); return; }
-    tanima = new SES();
-    tanima.lang = 'tr-TR';
-    tanima.interimResults = false;
-    tanima.maxAlternatives = 1;
-    d.classList.add('dinliyor');
-    tanima.onresult = (e) => { tekGirdi.value = (tekGirdi.value + ' ' + e.results[0][0].transcript).trim(); ayir(); };
-    tanima.onerror = () => bildir('Ses anlaşılamadı; yazarak dene');
-    tanima.onend = () => { d.classList.remove('dinliyor'); tanima = null; };
-    tanima.start();
-  }
+  const sesleYaz = (d) => import('./ses.js').then((m) => m.sesleYaz(d, tekGirdi, ayir)).catch(() => bildir('Ses anlaşılamadı; yazarak dene'));
 
   let z;
   aramaGirdi.addEventListener('input', () => {

@@ -590,6 +590,8 @@ function gorunumAc() {
       sayfa.querySelector('[data-simgeler]').innerHTML = simgeSecimHtml();
       const ai = eklenti('AppIcon');
       if (ai) { try { await ai.set({ ad: id }); bildir('Ana ekran simgesi değişiyor'); } catch { bildir('Simge değiştirilemedi'); } } else bildir('Simge seçildi');
+      // Z1b: alias değişimi oturunca (kısa gecikmeyle) kısayolları yenile; açılışta da yeniden kurulur
+      if (ai) setTimeout(() => import('../kisayol.js').then((m) => m.kisayollariKur()).catch(() => {}), 1500);
       return;
     }
     const b = e.target.closest('[data-tema]');

@@ -4,7 +4,7 @@ import { ortak } from './ortak.js';
 import { ikon, esc, tarihYaz, gunAdi, gunKisa, AYLAR_K, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla } from './program.js';
-import { platform } from './surum.js';
+import { platform, yerel } from './surum.js';
 import { seriDurumu } from './calc.js';
 import { sekmeSimgesi, harfKutusu } from './simgeler.js';
 import { bildirimleriBaslat } from './bildirim.js';
@@ -250,6 +250,8 @@ kokKaydiKur();
 import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 bildirimleriBaslat();
 hcBaslat();
+// Z1b Android simge kısayolları (yalnız APK, tembel; kapalıyken kısayolla açıldıysa ilgili ekrana gider)
+if (yerel()) import('./kisayol.js').then((m) => m.kisayolBaslat()).catch(() => {});
 // Y1 veri koruma: localStorage boş ya da bozuksa IndexedDB aynasından geri getir; kalıcı depolama iste;
 // APK'da haftalık otomatik dosya yedeği (açılıştan biraz sonra, ilk çizimi yavaşlatmasın)
 aynadanKurtar().then((g) => { if (g) bildir('Verilerin yedekten geri getirildi'); }).catch(() => {});

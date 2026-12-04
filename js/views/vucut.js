@@ -316,6 +316,7 @@ export function render(kok) {
   const sp = ortak.parametre('saglik');
   if (sp) setTimeout(() => saglikAc(sp), 80);
   if (ortak.parametre('olcu')) setTimeout(() => bolgeAc(TEMEL_BOLGELER[0], { sirali: true, liste: TEMEL_BOLGELER }), 80);
+  if (ortak.parametre('magaza')) setTimeout(() => import('../bedenEkran.js').then((m) => m.magazaAc()), 80); // Z1b kısayol
   kok.onkeydown = (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-bolge]')) { e.preventDefault(); bolgeAc(e.target.dataset.bolge); }
   };

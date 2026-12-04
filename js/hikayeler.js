@@ -418,6 +418,11 @@ function rehberler() {
       { gorsel: C.telefon('barkodu okut'), baslik: 'Barkod için kamera gerekir', metin: 'Paketli ürünün barkodunu okutunca kalorisi kendiliğinden gelir.' },
       { gorsel: C.ayarlar(['Kamera']), baslik: 'Kamera iznini aç', metin: 'Ayarlar › İzinler › Kamera: “Uygulamayı kullanırken izin ver”.', eylem: y('Uygulama ayarlarını aç', 'kamera') },
     ] },
+    // Z1a sesle yazma (APK): mikrofona ilk dokunuşta. Son kartın "İzin ver" düğmesini js/ses.js ekler (sonEylem).
+    'rehber-mikrofon': { ad: 'Sesle yaz', kartlar: [
+      { gorsel: C.liste([['Yumurta', '2 adet'], ['Simit', '1 adet'], ['Çay', '2 bardak']]), baslik: 'Söyle, Kiloa yazsın', metin: 'Mikrofona dokun, yediğini söyle: “2 yumurta, 1 simit, 2 çay”. Eklemeden önce listede görürsün.' },
+      { gorsel: C.ayarlar(['Mikrofon']), baslik: 'Mikrofon izni gerekir', metin: 'Kiloa sesini kaydetmez. Çevrimdışı ses paketi yoksa ses, telefonun tanıma hizmetine (çoğunlukla Google) gönderilir.', kucuk: 'İzni Android ayarlarından kapatabilirsin.' },
+    ] },
     'rehber-pil': { ad: 'Bildirimler gecikiyorsa', kartlar: [
       { gorsel: C.saat(8, 40, 'gecikmeli bildirim'), baslik: 'Pil tasarrufu bildirimi bekletir', metin: 'Bazı telefonlar pil için uygulamaları uyutur; hatırlatma geç gelir.' },
       { gorsel: C.ayarlar(['Kısıtlama yok']), baslik: 'Kiloa için kısıtlamayı kaldır', metin: 'Pil optimizasyonu listesinde Kiloa’yı “Kısıtlama yok” yap.', eylem: y('Pil ayarlarını aç', 'pil') },
