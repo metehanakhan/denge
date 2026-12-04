@@ -2,6 +2,18 @@
 
 APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **Sorun: …** yaz (ne oldu, hangi ekranda). Bitince bu dosyayı Code'a ver (Prompt 16).
 
+## 1.15.0'da dene (10 madde; ön sürüm `kiloa-1.15.0-on.apk`, 1.14.x'in üstüne kurulur, veriler korunur)
+- [ ] **Soğuk başlatma kısayolu:** Uygulamayı kapat; simgeye uzun bas, "Su ekle": yalnız 1 bardak, "250 ml su eklendi" ve "Geri al" çıkıyor. Tartı gir ve Yemek ekle tek kez açılıyor. Mağazadayım beden asistanını açıyor.
+- [ ] **Açıkken kısayol:** Yemek ekle penceresi açıkken bir kısayol: pencere kapanmıyor, "Önce açık pencereyi kapat" notu çıkıyor.
+- [ ] **Sesle yazma:** Yemek ekle > Tek satırda yaz > mikrofon: izin kartı, sonra Android izni; "2 yumurta, 1 simit, 2 çay" satırlara ayrılıyor. İzni reddedince "Mikrofon izni kapalı. Uygulama ayarlarını aç" satırı ayarlara götürüyor.
+- [ ] **Çevrimdışı ses:** Türkçe çevrimdışı paket kuruluysa uçak modunda tanıma çalışıyor; kurulu değilse "İnternet gerekebilir" çıkıyor ve indirme başlamıyor.
+- [ ] **Şablonlar:** Bir öğünü 3 kez yazınca "Bunu şablon yapalım mı?"; şablondan ekleme 2 dokunuş. "+" menüsünde 300, 500, 800 kcal ve "Dışarıda yemek" çipleri.
+- [ ] **Halk ağzı:** "yarım ekmek döner bir ayran", "kuşlukta bir simit", "haşlama patates" doğru ayrışıyor; fazladan yanlış kalem yok.
+- [ ] **Yeni kurulum (yalnız denemek için ayrı cihaz ya da sıfırlama sonrası):** 10 ekran, "n / 10"; ilk günlerde Bugün'de "Koçun seni tanısın" sorusu, günde en çok bir; protein "Hedef 2. haftadan sonra artacak".
+- [ ] **Mevcut verin:** 1.14'ten güncellemede protein hedefin değişmedi, sana yeni soru sorulmuyor.
+- [ ] **Pantolon beli klibi:** Ölçüm > Pantolon beli > "Nasıl ölçülür?": klip oynuyor, mezuranın metal ucu 98 çizgisinde, 5. kartta W numaran çipte (ölçüsüzsen "Ölçünce W numaran burada görünür").
+- [ ] **APK derlemesi ilk kez yerli kod içeriyor:** uygulama açılıyor, çökme yok; Ayarlar > Görünüm'de simge değişince kısayollar duruyor.
+
 ## 1.14.1'de dene (8 madde; ön sürüm `kiloa-1.14.1-on.apk`, 1.14.0'ın üstüne kurulur, veriler korunur)
 - [ ] **Kilo kartı az tartı:** 1–6 tartıda büyük sayı son tartı, altında "ilk tartıdan … kg", noktalar ve "(3/7)" sayacı; düz çizgi ya da koyu bant yok.
 - [ ] **Ölçüm modu kaymıyor:** Ölçüm > bir bölge > Bul / Sar / Oku: sayfa aşağı kaymıyor, etiketler görselin içinde.
