@@ -52,6 +52,20 @@ export function referansKilo(p) {
   return Math.min(p.kilo, Math.max(p.hedefKilo || ust, Math.min(ust, p.kilo)));
 }
 
+// Y4 (1.15.0) kademeli protein: yalnız bu sürümle kurulan (p.proteinKademe) ve "daha önce kalori saymadım" diyen
+// (p.deneyim === 'yok') kullanıcıda. Kurulum gününden sayılır: 1.–2. hafta 1,2 g/kg, 3.–4. hafta 1,4 g/kg, sonra 1,6 g/kg
+// (referans kilo). "Tam hedefle başla" (p.proteinTam) kademeyi kapatır. Böbrekte kademe yok: böbrek sınırı her zaman önce.
+// Eski profillerde proteinKademe alanı yok; onlar göç etmeden tam hedefle sürer.
+export const PROTEIN_TAM = 1.6;
+export const PROTEIN_KADEME = [{ sonHafta: 2, gKg: 1.2 }, { sonHafta: 4, gKg: 1.4 }];
+export function proteinKademesi(p, a = anahtar()) {
+  const tam = { gKg: PROTEIN_TAM, hafta: null, artacak: null };
+  if (!p?.proteinKademe || p.proteinTam || p.deneyim !== 'yok' || p.saglik?.bobrek || !p.baslangicTarih) return tam;
+  const hafta = Math.floor(Math.max(0, gunFarki(p.baslangicTarih, a)) / 7) + 1;
+  const k = PROTEIN_KADEME.find((x) => hafta <= x.sonHafta);
+  return k ? { gKg: k.gKg, hafta, artacak: k.sonHafta } : { ...tam, hafta };
+}
+
 export function plan(p = store.get().profil) {
   const formul = tdeeFormul(p);
   const uyar = p.uyarlanabilir ? uyarlanabilirTdee() : null;
@@ -88,10 +102,12 @@ export function plan(p = store.get().profil) {
   // Y2 güvenlik sınırı haftalık yumuşatmadan önce gelir: insülinde açık hiçbir zaman %20 / 500 kcal'i aşmaz
   if (insulin) hedef = Math.max(hedef, Math.ceil((tdee - Math.min(tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst)) / 10) * 10);
   const ref = referansKilo(p);
-  // Y2: böbrek hastalığında hedef kiloya göre 0,8 g/kg; doktorun önerdiği değer yazıldıysa o geçerli
+  // Y2: böbrek hastalığında hedef kiloya göre 0,8 g/kg; doktorun önerdiği değer yazıldıysa o geçerli.
+  // Y4: böbrek yoksa kademeli protein (yalnız yeni kurulum + "ilk kez"), yoksa 1,6 g/kg.
+  const pk = proteinKademesi(p);
   const protein = p.saglik?.bobrek
     ? Math.round(p.proteinElle > 0 ? p.proteinElle : (p.hedefKilo || ref) * SAGLIK_SINIR.bobrekProtein)
-    : Math.round(ref * 1.6);
+    : Math.round(ref * pk.gKg);
   const yag = Math.round((hedef * 0.28) / 9);
   const karb = Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4));
   const lif = Math.round((hedef / 1000) * 14);
@@ -106,6 +122,8 @@ export function plan(p = store.get().profil) {
     haftalikKg: ((tdee - hedef) * 7) / kE,
     kgEnerji: Math.round(kE),
     protein,
+    proteinGKg: p.saglik?.bobrek ? null : pk.gKg,
+    proteinArtacak: p.saglik?.bobrek ? null : pk.artacak, // kademede: hedefin artacağı haftanın sonu (2 ya da 4)
     yag,
     karb,
     lif,
@@ -863,5 +881,10 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
  - DSÖ 2008, Waist circumference and waist–hip ratio (bel/kalça)
  - Ainsworth BE ve ark. Med Sci Sports Exerc 2011 (MET)
  - Morton RW ve ark. Br J Sports Med 2018 (protein 1,6 g/kg)
+ - Jäger R ve ark. J Int Soc Sports Nutr 2017;14:20, ISSN protein görüşü (1,4–2,0 g/kg aralığı; Y4 kademesinin
+   1,4 → 1,6 g/kg basamağı bu aralıkta kalır)
+ - Leidy HJ ve ark. Am J Clin Nutr 2015;101:1320S (1,2–1,6 g/kg tokluk ve kas koruma; 1,2 g/kg alt basamak)
+ - Y4 uyum gerekçesi (docs/bilim/GEMINI_DEGERLENDIRME.md): ilk kez sayan kişide 1,6 g/kg ilk haftalarda zor tutulur;
+   1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg. Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
 */

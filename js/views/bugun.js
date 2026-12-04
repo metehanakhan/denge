@@ -127,6 +127,7 @@ export function render(kok) {
     <section class="kart protein-kart">
       <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
+      ${pl.proteinArtacak ? `<p class="ikincil kucuk pk-kademe">Hedef ${pl.proteinArtacak}. haftadan sonra artacak</p>` : ''}
       <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
     </section>`;
 

@@ -1,0 +1,95 @@
+// Y4 (1.15.0) "Koçun seni tanısın": soruların alt sayfası ve cevap kaydı. Hangi gün hangi sorunun sorulacağı
+// program.js'te (tanisSorusu; ilk yüklemede olmalı); bu dosya yalnız soruya dokununca yüklenir.
+// Cevaplar kurulumdaki alanlara yazılır: profil.deneyim, profil.neden / nedenler, profil.saat.
+import { store, anahtar } from './store.js';
+import { simgeKutusu } from './simgeler.js';
+import { sayfaAc, esc, bildir } from './ui.js';
+import { izinIste } from './bildirim.js';
+import { TANIS_SORULARI } from './program.js';
+
+export const KILO_NEDENLERI = ['sağlık', 'enerji', 'kıyafetler', 'çocuklarımla oynamak', 'kendimi iyi hissetmek', 'doktor önerdi'];
+export const SAATLER = [
+  { id: 'huawei', ad: 'Huawei' }, { id: 'samsung', ad: 'Samsung / Galaxy' }, { id: 'xiaomi', ad: 'Xiaomi' },
+  { id: 'garmin', ad: 'Garmin' }, { id: 'diger', ad: 'Başka bir saat' }, { id: 'yok', ad: 'Saatim yok' },
+];
+
+// Cevabı yazar; o günün tarihi soruyu "bugün cevaplandı" yapar.
+export function tanisKaydet(id, fn) {
+  store.guncelle((s) => {
+    s.profil.tanis = { ...(s.profil.tanis || {}), [id]: anahtar() };
+    fn?.(s);
+  });
+}
+
+const kart = (veri, ic) => `<button class="k-kart" ${veri} aria-pressed="false">${ic}</button>`;
+const yazi = (b, alt) => `<span class="k-kart-yazi"><b>${b}</b><span>${alt}</span></span>`;
+
+function govde(id, durum = {}) {
+  const q = TANIS_SORULARI.find((x) => x.id === id);
+  const bas = `<h3 class="tanis-soru">${q.metin}</h3>`;
+  if (id === 'deneyim') return `${bas}
+    <div class="k-liste">${kart('data-tanis-deneyim="yok"', yazi('Hayır, ilk kez', '4 haftalık rehberli programla adım adım gideriz.'))}
+      ${kart('data-tanis-deneyim="var"', yazi('Evet', 'Doğrudan kalori hedefinle sürersin.'))}</div>`;
+  if (id === 'bildirim') return `${bas}
+    <p class="k-not">Günde en fazla üç kısa hatırlatma; istediğin zaman kapatırsın.</p>
+    <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-izin="evet">Evet, hatırlat</button><button class="metin-dugme" data-tanis-izin="hayir">Şimdilik hayır</button></div>`;
+  if (id === 'neden') return `${bas}
+    <div class="k-cipler">${KILO_NEDENLERI.map((n) => `<button class="cip" data-tanis-neden="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>
+    <div class="k-alan"><textarea id="tanis-neden" class="girdi" rows="2" maxlength="160" placeholder="Kendi cümlen (isteğe bağlı)" aria-label="Kendi nedenin"></textarea></div>
+    <p class="k-not">Zorlandığın günlerde koçun bunu sana hatırlatır.</p>
+    <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-neden-kaydet>Kaydet</button></div>`;
+  if (id === 'saat') {
+    if (durum.secili && durum.secili !== 'yok') return `${bas}
+      <div class="k-ipucu">${simgeKutusu('saat', 32)}<span>Adımlarını ve uykunu saatten alırız.</span></div>
+      <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-saat-bagla>Şimdi bağla</button><button class="metin-dugme" data-kapat>Sonra bağlarım</button></div>`;
+    return `${bas}
+    <div class="k-izgara">${SAATLER.map((x) => kart(`data-tanis-saat="${x.id}"`, `${x.id === 'yok' ? '' : simgeKutusu('saat', 44)}<b>${x.ad}</b>`)).join('')}</div>`;
+  }
+  return '';
+}
+
+// Soruyu alt sayfada açar (görev satırına ya da dairesine dokununca).
+export function tanisAc(id) {
+  if (!TANIS_SORULARI.some((x) => x.id === id)) return null;
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Koçun seni tanısın', sinif: 'tanis', icerik: govde(id) });
+  const yer = sayfa.querySelector('.sayfa-govde') || sayfa;
+  const nedenler = new Set();
+  const bitir = (mesaj) => { kapat(); if (mesaj) setTimeout(() => bildir(mesaj), 250); };
+  sayfa.addEventListener('click', async (e) => {
+    const d = e.target.closest('[data-tanis-deneyim]');
+    if (d) {
+      const v = d.dataset.tanisDeneyim;
+      // "Evet" diyen deneyimli kullanıcı rehberli program olmadan sürer (1.14'teki kurulumla aynı); sorular sürer.
+      tanisKaydet('deneyim', (s) => { s.profil.deneyim = v; if (v === 'var' && s.program) s.program.aktif = false; });
+      bitir(v === 'yok' ? 'Tamam, adım adım gideriz.' : 'Tamam, doğrudan kalori hedefinle sürüyoruz.');
+      return;
+    }
+    const iz = e.target.closest('[data-tanis-izin]');
+    if (iz) {
+      let izin = false;
+      if (iz.dataset.tanisIzin === 'evet') { try { izin = await izinIste(); } catch { /* web */ } }
+      tanisKaydet('bildirim');
+      bitir(izin ? 'Sabah tartısını hatırlatırız.' : null);
+      return;
+    }
+    const nc = e.target.closest('[data-tanis-neden]');
+    if (nc) { const v = nc.dataset.tanisNeden; nedenler.has(v) ? nedenler.delete(v) : nedenler.add(v); nc.setAttribute('aria-pressed', nedenler.has(v)); return; }
+    if (e.target.closest('[data-tanis-neden-kaydet]')) {
+      const metin = (yer.querySelector('#tanis-neden')?.value || '').trim().slice(0, 160);
+      const l = [...nedenler];
+      tanisKaydet('neden', (s) => { s.profil.nedenler = l; s.profil.neden = metin || l.join(', '); });
+      bitir(metin || l.length ? 'Zorlandığın günlerde sana hatırlatırız.' : null);
+      return;
+    }
+    const sa = e.target.closest('[data-tanis-saat]');
+    if (sa) {
+      const v = sa.dataset.tanisSaat;
+      tanisKaydet('saat', (s) => { s.profil.saat = v; });
+      if (v === 'yok') { bitir('Adımlarını telefonun sayar ya da elle girersin.'); return; }
+      yer.innerHTML = govde('saat', { secili: v });
+      return;
+    }
+    if (e.target.closest('[data-tanis-saat-bagla]')) { kapat(); import('./hikaye.js').then((m) => m.hikayeAcId('rehber-saat')); }
+  });
+  return { sayfa, kapat };
+}

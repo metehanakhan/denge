@@ -62,6 +62,7 @@ const DOSYALAR = [
   './js/ayristir.js',
   './js/simgeler.js',
   './js/tarif.js',
+  './js/tanis.js',
   './js/tarifEkran.js',
   './js/antrenman.js',
   './js/antrenmanEkran.js',

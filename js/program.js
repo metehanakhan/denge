@@ -11,6 +11,7 @@ import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, 
 import { hikayeAcId } from './hikaye.js';
 import { haftalikIcgoru } from './koc.js';
 import { modDurumu } from './mod.js';
+import { bildirimDestegi } from './bildirim.js';
 
 export const PROGRAM_GUN = PROGRAM.length;
 
@@ -34,19 +35,58 @@ export function programGunu(a) {
   return n >= 1 ? n : null;
 }
 
+// ---------- Y4 (1.15.0) "Koçun seni tanısın" ----------
+// Kurulumdan çıkan dört soru ilk günlerde günün görevlerinin başında sorulur (alt sayfa: js/tanis.js).
+// Kurallar: günde en çok bir soru; cevaplanan bir daha sorulmaz. Yalnız bu sürümle kurulan profilde (profil.tanis
+// var); eski profillere sorulmaz.
+// Sıra önemli: deneyim kademeli proteini ve programı belirler; bildirim izni yalnız APK'da (web'de hatırlatma yok).
+export const TANIS_SORULARI = [
+  { id: 'deneyim', metin: 'Daha önce kalori saydın mı?' },
+  { id: 'bildirim', metin: 'Sabah tartı hatırlatması ister misin?', yalnizBildirim: true },
+  { id: 'neden', metin: 'Neden kilo vermek istiyorsun?' },
+  { id: 'saat', metin: 'Akıllı saatin var mı?' },
+];
+// Sorular 1. günden başlar, günde bir tane; cevapsız kalan ertesi gün yine gelir. 7. günden sonra sorulmaz.
+export const TANIS_SON_GUN = 7;
+
+// a gününün sorusu: { id, metin, tamam } ya da null.
+//  - O gün cevaplanan soru varsa o (tamam: true): günde en çok bir soru.
+//  - Bugün cevap yoksa sıradaki cevaplanmamış soru (tamam: false). Geçmiş ve gelecek günlere bekleyen soru yazılmaz.
+export function tanisSorusu(a = anahtar(), s = store.get(), { bildirim = bildirimDestegi() } = {}) {
+  const p = s.profil;
+  if (!p?.kurulum || !p.tanis || typeof p.tanis !== 'object') return null;
+  const bas = s.program?.baslangic || p.baslangicTarih;
+  if (!bas) return null;
+  const n = gunFarki(bas, a) + 1;
+  if (n < 1 || n > TANIS_SON_GUN) return null;
+  const cevaplanan = TANIS_SORULARI.find((q) => p.tanis[q.id] === a);
+  if (cevaplanan) return { id: cevaplanan.id, metin: cevaplanan.metin, tamam: true };
+  if (a !== anahtar()) return null;
+  const q = TANIS_SORULARI.find((x) => !(x.id in p.tanis) && (!x.yalnizBildirim || bildirim));
+  return q ? { id: q.id, metin: q.metin, tamam: false } : null;
+}
+export const tanisCevaplandi = (id, s = store.get()) => !!s.profil?.tanis && id in s.profil.tanis;
+
+// Görev listesine giren biçim (gorevTamam 'tanis:' kontrolünü, calistir 'tanis:' eylemini tanır)
+export const tanisGorevi = (q) => ({ id: 'tanis-' + q.id, metin: q.metin, kontrol: 'tanis:' + q.id, eylem: 'tanis:' + q.id, tanis: true });
+
 // a gününün görev listesi: { gunNo, hafta, baslik, not, gorevler, rutin }
+// Y4: ilk günlerde "Koçun seni tanısın" sorusu (js/tanis.js) görevlerin başına girer, günde en çok bir tane.
+// Program kapalıysa (deneyimli kullanıcı) bekleyen soru tek görev olarak gelir.
 export function gununGorevleri(a) {
   const s = store.get();
-  if (!s.program?.aktif) return null;
   const n = programGunu(a);
+  const tq = n ? tanisSorusu(a, s) : null;
+  const tg = tq ? [tanisGorevi(tq)] : [];
+  if (!s.program?.aktif) return tq && !tq.tamam ? { gunNo: n, hafta: null, baslik: 'Koçun seni tanısın', not: null, gorevler: tg, rutin: true } : null;
   if (!n) return null;
   if (n <= PROGRAM_GUN) {
     const g = PROGRAM[n - 1];
     const hafta = HAFTALAR[Math.floor((n - 1) / 7)];
-    return { gunNo: n, hafta, haftaGunu: ((n - 1) % 7) + 1, baslik: g.baslik, not: g.not || null, gorevler: g.gorevler, rutin: false };
+    return { gunNo: n, hafta, haftaGunu: ((n - 1) % 7) + 1, baslik: g.baslik, not: g.not || null, gorevler: [...tg, ...g.gorevler], rutin: false };
   }
   const r = rutinGorevleri(n, tarihten(a).getDay(), { bakim: modDurumu(s.profil, a).mod === 'bakim', ayinGunu: tarihten(a).getDate() });
-  return { gunNo: n, hafta: null, baslik: r.baslik, not: null, gorevler: r.gorevler, rutin: true };
+  return { gunNo: n, hafta: null, baslik: r.baslik, not: null, gorevler: [...tg, ...r.gorevler], rutin: true };
 }
 
 // 1. hafta (öğrenme haftası): kalori hedefi gösterilmez, yalnızca yenen yazılır.
@@ -97,6 +137,7 @@ export function gorevTamam(gorev, a) {
   const t = gunToplam(a);
   const pl = plan();
   if (k === 'tarti') return s.tarti.some((x) => x.t === a);
+  if (k.startsWith('tanis:')) return tanisCevaplandi(k.slice(6), s);
   if (k === 'ogunler3') return ['kahvalti', 'ogle', 'aksam'].every((o) => g?.ogun?.[o]?.length);
   if (k === 'tamam') return !!g?.tamam;
   if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= pl.hedef + hareketEki(a, pl).kcal;
@@ -338,7 +379,7 @@ export function gorevKarti(a) {
       <ul class="gorev-liste">
         ${gg.gorevler.map((g, i) => {
           const tamam = durumlar[i];
-          const eylem = g.eylem?.startsWith('kart:') ? 'Kartı aç' : eylemAd[g.eylem];
+          const eylem = g.eylem?.startsWith('kart:') ? 'Kartı aç' : g.eylem?.startsWith('tanis:') ? 'Cevapla' : eylemAd[g.eylem];
           return `<li class="gorev ${tamam ? 'tamam' : ''}">
             <button class="gorev-isaret" data-gorev="${i}" aria-pressed="${tamam}" aria-label="${esc(gorevMetni(g, a))}${g.kontrol && g.kontrol !== 'ozet' ? ' (kendiliğinden işaretlenir)' : ''}">${ikon('tamam', 'k')}</button>
             <div class="esnek">
@@ -374,7 +415,7 @@ export function gorevSatiri(a) {
   const g = gg.gorevler[i];
   return `<section class="kart gorev-kart gorev-satir">
     <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
-    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gg.rutin ? 'Görev' : etiket + ','} ${biten + 1}/${n}</span><b>${esc(gorevMetni(g, a))}</b></button>
+    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${g.tanis ? 'Koçun seni tanısın' : `${gg.rutin ? 'Görev' : etiket + ','} ${biten + 1}/${n}`}</span><b>${esc(gorevMetni(g, a))}</b></button>
     ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
   </section>`;
 }
@@ -421,6 +462,7 @@ function calistir(g, a, eylemler) {
   const e = g.eylem;
   if (!e) { isaretDegistir(a, g.id, true); return; }
   if (e.startsWith('kart:')) { bilgiKartiAc(e.slice(5), a); return; }
+  if (e.startsWith('tanis:')) { import('./tanis.js').then((m) => m.tanisAc(e.slice(6))); return; }
   if (e === 'ozet') { haftaOzetiAc(a); return; }
   eylemler[e]?.();
 }
@@ -428,7 +470,7 @@ function calistir(g, a, eylemler) {
 // Görevler bittiyse bir kez kutla.
 export function kutlamaKontrol(a) {
   const s = store.get();
-  if (a !== anahtar() || s.program?.kutlanan?.[a] || !gunTamamMi(a)) return;
+  if (a !== anahtar() || !s.program?.aktif || s.program?.kutlanan?.[a] || !gunTamamMi(a)) return;
   store.sessiz((d) => { d.program.kutlanan ??= {}; d.program.kutlanan[a] = true; });
   titret([20, 40, 20]);
   setTimeout(() => bildir('Bugünün görevleri tamam. Harika iş!'), 300);
