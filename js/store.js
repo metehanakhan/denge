@@ -1,4 +1,6 @@
 // Denge — veri katmanı. Her şey cihazda, localStorage içinde tek bir JSON olarak durur.
+import { SURUM, surumKarsilastir, HATA_ANAHTAR } from './surum.js';
+
 const KEY = 'denge.v1';
 export const SURUM_VERI = 3;
 
@@ -70,6 +72,7 @@ function varsayilan() {
     oruc: { plan: 16, baslangic: null, gecmis: [] },
     gorulenKart: [],
     gorulenKartTarih: {},
+    gorulenSurum: null, // 1.15.0 §2.8 "Neler yeni": kartları gösterilen ya da kurulumla tanışılan son sürüm (js/surumNotlari.js)
     ipucu: {}, // K8 tek seferlik ipuçları: { id: { ilk: 'YYYY-MM-DD', kapandi: true } } (js/tur.js ipucuSec)
   };
 }
@@ -245,12 +248,15 @@ export const store = {
     const veri = obj && obj.uygulama === 'denge' ? obj.veri : obj;
     if (!veri || typeof veri !== 'object' || !veri.profil) throw new Error('Bu dosya bir Kiloa yedeği değil.');
     durum = birlestir(varsayilan(), goc(veri));
+    // 1.15.0 §2.8: yedekten geri yüklemek kurulum gibi sayılır; bu sürümün "Neler yeni" kartları gösterilmez
+    if (!durum.gorulenSurum || surumKarsilastir(durum.gorulenSurum, SURUM) < 0) durum.gorulenSurum = SURUM;
     kaydet();
     dinleyiciler.forEach((d) => d(durum));
   },
   sifirla() {
     durum = varsayilan();
     localStorage.removeItem(KEY);
+    try { localStorage.removeItem(HATA_ANAHTAR); } catch { /* erişilemiyor */ } // yerel hata günlüğü de silinir
     ayna()?.sil?.().catch(() => {}); // "Tüm verileri sil": ayna da silinir, açılışta geri gelmesin
     dinleyiciler.forEach((d) => d(durum));
   },

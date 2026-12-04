@@ -1,0 +1,229 @@
+// 1.15.0 §2.8: "Neler yeni" kartları (js/surumNotlari.js), yerel hata günlüğü (js/surum.js) ve "Sorun bildir"
+// (js/sorunBildir.js). Bir kez gösterim, kurulumda gösterilmeme, erteleme kuralları (soğuk başlatmada kısayol dahil),
+// ≤ 40 kelime; günlükte 50 sınırı, kısaltma ve kişisel veri kırpma; e-posta taslağında kişisel veri olmaması.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const depo = {};
+globalThis.localStorage = { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
+globalThis.window = globalThis;
+globalThis.addEventListener ??= () => {};
+globalThis.dispatchEvent ??= () => {};
+globalThis.CustomEvent ??= class {};
+globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
+globalThis.location ??= { hash: '#/bugun' };
+
+const KOK = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(resolve(KOK, f), 'utf8');
+const { store } = await import('../js/store.js');
+const S = await import('../js/surum.js');
+const N = await import('../js/surumNotlari.js');
+const B = await import('../js/sorunBildir.js');
+
+const TUR = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true };
+const eskiKullanici = (ek = {}) => ({ profil: { kurulum: true }, tur: { ...TUR }, gorulenSurum: null, ...ek });
+
+// ---------- Neler yeni: metin
+test('neler yeni: her sürümde 3 madde, toplam ≤ 40 kelime (pencere adı dahil), orta nokta ve emoji yok, sayının yanında birim', () => {
+  assert.ok(N.SURUM_NOTLARI['1.15.0'], '1.15.0 notu var');
+  for (const [v, maddeler] of Object.entries(N.SURUM_NOTLARI)) {
+    assert.match(v, /^\d+\.\d+\.\d+$/);
+    assert.equal(maddeler.length, 3, `${v}: 3 madde`);
+    assert.ok(N.notKelime(maddeler) <= N.NOT_KELIME, `${v}: ${N.notKelime(maddeler)} kelime`);
+    for (const m of maddeler) {
+      const yazi = `${m.baslik} ${m.metin}`;
+      assert.ok(!/·|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(yazi), yazi);
+      assert.ok(N.kelimeSay(m.baslik) <= 7 && m.metin.length <= 140, yazi);
+      for (const s of yazi.matchAll(/\d+(?:[.,]\d+)?/g)) assert.match(yazi.slice(s.index + s[0].length), /^ \p{L}/u, `birimsiz sayı: ${yazi}`);
+    }
+  }
+  // 1.15.0 maddeleri: kurulum ve ilk günlerin soruları, şablon ve hızlı kalori, ses ve kısayol
+  const t = N.SURUM_NOTLARI['1.15.0'].map((m) => `${m.baslik} ${m.metin}`).join(' ');
+  for (const k of ['kurulum', 'soru', 'dokunuşla', 'kalori', 'söyle', 'kısayol']) assert.ok(t.toLocaleLowerCase('tr').includes(k), k);
+});
+
+test('neler yeni: kartlar görselli, hikâye bileşeniyle (3 kart)', async () => {
+  const k = await N.nelerYeniKartlari(N.nelerYeniNotu(null, '1.15.0'));
+  assert.equal(k.length, 3);
+  for (const x of k) assert.ok(x.gorsel.startsWith('<svg') && x.baslik && x.metin);
+  assert.match(oku('js/surumNotlari.js'), /hikayeAc\(\{ konu: NELER_YENI_AD, kartlar \}\)/);
+});
+
+// ---------- Neler yeni: gösterim kuralları
+test('neler yeni: eski sürümden gelen kullanıcıya gösterilir, gösterildikten sonra bir daha çıkmaz', () => {
+  const k = N.nelerYeniKarar(eskiKullanici(), { surum: '1.15.0' });
+  assert.equal(k.durum, 'goster');
+  assert.equal(k.not.surum, '1.15.0');
+  assert.deepEqual(N.nelerYeniKarar(eskiKullanici({ gorulenSurum: '1.15.0' }), { surum: '1.15.0' }), { durum: 'goruldu' });
+  assert.deepEqual(N.nelerYeniKarar(eskiKullanici({ gorulenSurum: '1.16.0' }), { surum: '1.15.0' }), { durum: 'goruldu' });
+  // Açılırken yazılır (kapatılsa da tekrar çıkmaz)
+  assert.match(oku('js/surumNotlari.js'), /store\.sessiz\(\(s\) => \{ s\.gorulenSurum = surum; \}\);\n  hikayeAc\(/);
+});
+
+test('neler yeni: kurulumda ve kurulumdan hemen sonra gösterilmez; yedekten geri yükleme de tanışma sayılır', () => {
+  assert.deepEqual(N.nelerYeniKarar({ profil: { kurulum: false }, tur: {} }, { surum: '1.15.0' }), { durum: 'ertele', neden: 'kurulum' });
+  // Kurulum bitince bu sürüm görülmüş yazılır
+  assert.match(oku('js/views/kurulum.js'), /function bitir\(\)[\s\S]{0,1400}s\.gorulenSurum = SURUM;/);
+  // Hoş geldin hikâyesi henüz gösterilmemiş (kurulum yeni bitti): ertelenir
+  assert.deepEqual(N.nelerYeniKarar(eskiKullanici({ tur: {} }), { surum: '1.15.0' }), { durum: 'ertele', neden: 'tur' });
+  // Yedekten geri yükleme
+  store.sifirla();
+  store.iceAktar(JSON.stringify({ v: 2, profil: { kurulum: true, ad: 'Deniz' }, tarti: [], gunler: {}, olcum: [] }));
+  assert.equal(store.get().gorulenSurum, S.SURUM);
+  store.iceAktar(JSON.stringify({ v: 3, gorulenSurum: '99.0.0', profil: { kurulum: true }, tarti: [], gunler: {}, olcum: [] }));
+  assert.equal(store.get().gorulenSurum, '99.0.0', 'daha yeni değer korunur');
+});
+
+test('neler yeni: erteleme kuralları (tur, açık pencere, Bugün dışı ekran, soğuk başlatmada kısayol)', () => {
+  const e = (s, o) => N.nelerYeniKarar(s, { surum: '1.15.0', ...o });
+  assert.deepEqual(e(eskiKullanici({ tur: { ...TUR, bugun: false } })), { durum: 'ertele', neden: 'tur' });
+  assert.deepEqual(e(eskiKullanici(), { kisayol: true }), { durum: 'ertele', neden: 'kisayol' });
+  assert.deepEqual(e(eskiKullanici(), { acikPencere: true }), { durum: 'ertele', neden: 'pencere' });
+  assert.deepEqual(e(eskiKullanici(), { rota: 'ogunler' }), { durum: 'ertele', neden: 'rota' });
+  // Ertelenen sonraki açılışta gösterilir (hiçbir şey yazılmadığı için)
+  assert.equal(e(eskiKullanici()).durum, 'goster');
+});
+
+test('neler yeni: atlanan sürümlerden en yenisi; notu olmayan yama sürümü sessizce görüldü', () => {
+  const notlar = { '1.15.0': [1, 2, 3], '1.16.0': [4, 5, 6] };
+  assert.equal(N.nelerYeniNotu('1.13.0', '1.17.0', notlar).surum, '1.16.0');
+  assert.equal(N.nelerYeniNotu(null, '1.15.2', notlar).surum, '1.15.0');
+  assert.equal(N.nelerYeniNotu('1.15.0', '1.15.1', notlar), null);
+  assert.deepEqual(N.nelerYeniKarar(eskiKullanici({ gorulenSurum: '1.15.0' }), { surum: '1.15.1', notlar }), { durum: 'notYok' });
+  assert.equal(N.nelerYeniKarar(eskiKullanici({ gorulenSurum: '1.14.0' }), { surum: '1.15.1', notlar }).not.surum, '1.15.0');
+});
+
+test('neler yeni: soğuk başlatmada kısayolla gelinirse açılmaz, görüldü yazılmaz (sonraki açılışa kalır)', async () => {
+  // Kısayol eklentisi saklı olayı dinleyici eklenince teslim eder (Capacitor soğuk başlatma)
+  const K = await import('../js/kisayol.js');
+  assert.equal(K.kisayolGeldi(), false);
+  const konum = { hash: '' };
+  const ks = { set: async () => {}, addListener: async (ad, f) => { f({ shortcutId: 'tarti' }); return { remove() {} }; } };
+  await K.kisayolBaslat({ eklentiAl: (ad) => (ad === 'AppShortcuts' ? ks : null), konum, acikKatman: () => false, bildir: () => {} });
+  assert.equal(konum.hash, '#/bugun?tarti=1', 'kısayol işlendi');
+  assert.equal(K.kisayolGeldi(), true);
+  // Gerçek denetim: eski kullanıcı, bütün turlar görülmüş; kısayol geldiği için ertelenir
+  store.sifirla();
+  store.guncelle((s) => { s.profil.kurulum = true; s.tur = { ...TUR }; s.gorulenSurum = '1.14.0'; });
+  const r = await N.nelerYeniKontrol({ kisayolGeldi: K.kisayolGeldi(), surum: '1.15.0' });
+  assert.deepEqual(r, { durum: 'ertele', neden: 'kisayol' });
+  assert.equal(store.get().gorulenSurum, '1.14.0', 'görüldü yazılmadı');
+  // Kısayol parametresi henüz işlenmemişse de ertelenir
+  globalThis.location.hash = '#/bugun?su=1';
+  assert.deepEqual(await N.nelerYeniKontrol({ kisayolGeldi: false, surum: '1.15.0' }), { durum: 'ertele', neden: 'kisayol' });
+  globalThis.location.hash = '#/bugun';
+  // Notu olmayan sürümde sessizce görüldü yazılır
+  assert.deepEqual(await N.nelerYeniKontrol({ surum: '1.14.5' }), { durum: 'notYok' });
+  assert.equal(store.get().gorulenSurum, '1.14.5');
+  // app.js: denetim kısayol dinleyicisi kurulduktan sonra planlanır ve kısayol bilgisini geçirir
+  const app = oku('js/app.js');
+  assert.match(app, /import\('\.\/kisayol\.js'\)\.then\(\(m\) => m\.kisayolBaslat\(\)\)\.catch\(\(\) => \{\}\)\.finally\(nelerYeniPlanla\)/);
+  assert.match(app, /nelerYeniKontrol\(\{ kisayolGeldi: !!k\?\.kisayolGeldi\?\.\(\) \}\)/);
+  assert.ok(!/^import .*(surumNotlari|sorunBildir)/m.test(app), 'statik içe aktarma yok (ilk yükleme sınırı)');
+  for (const f of ['surumNotlari', 'sorunBildir']) assert.ok(oku('sw.js').includes(`'./js/${f}.js'`), `${f} çevrimdışı önbellekte`);
+});
+
+// ---------- Yerel hata günlüğü
+test('hata günlüğü: son 50 kayıt, her kayıt ≤ 200 karakter, art arda aynı hata tek kayıt', () => {
+  localStorage.removeItem(S.HATA_ANAHTAR);
+  for (let i = 0; i < 60; i++) S.hataKaydet(`TypeError: hata ${'abcdefghij'[i % 10]}${'klmnop'[Math.floor(i / 10)]}`);
+  const l = S.hataKayitlari();
+  assert.equal(l.length, S.HATA_SINIR);
+  assert.equal(l.at(-1).m, 'TypeError: hata jp');
+  assert.equal(l[0].m, 'TypeError: hata al', 'en eski 10 kayıt düştü');
+  S.hataKaydet('Hata: ' + 'uzun metin '.repeat(100));
+  assert.ok(S.hataKayitlari().every((x) => x.m.length <= S.HATA_UZUNLUK));
+  assert.equal(S.hataKayitlari().at(-1).m.length, S.HATA_UZUNLUK);
+  localStorage.removeItem(S.HATA_ANAHTAR);
+  for (let i = 0; i < 5; i++) S.hataKaydet('RangeError: döngü', new Date(2026, 11, 4));
+  assert.deepEqual(S.hataKayitlari(), [{ t: '2026-12-04', v: S.SURUM, m: 'RangeError: döngü', n: 5 }]);
+  assert.ok(JSON.stringify(S.hataKayitlari()).length < 300, 'küçük JSON');
+});
+
+test('hata günlüğü: kişisel veri kırpılır (sayı dizileri, e-posta, tırnak içi ve uzun metin, adres yolu); hata yeri kalır', () => {
+  const k = S.hataKirp;
+  assert.equal(k("Uncaught TypeError: Cannot read properties of undefined (reading 'kg') @ app.js:12:5"), "Uncaught TypeError: Cannot read properties of undefined (reading 'kg') @ app.js:12:5");
+  assert.equal(k('kilo 112,2 kg bel 118.5 cm, telefon 0532 123 45 67, tarih 2026-12-04'), 'kilo # kg bel # cm, telefon # # # #, tarih #');
+  assert.equal(k('gönder deniz.yilmaz+test@ornek.com.tr'), 'gönder [e-posta]');
+  assert.equal(k(`SyntaxError: Unexpected token 'D', "Deniz Mercimek çorbası" is not valid JSON`), `SyntaxError: Unexpected token 'D', "…" is not valid JSON`);
+  assert.equal(k("Error: 'Ayşe Yılmaz' bulunamadı"), "Error: '…' bulunamadı");
+  assert.equal(k('anahtar eyJhbGciOiJIUzI1NiJ9xxxxxxxxxxxxxxxxxxxxxxxx bitti'), 'anahtar [uzun] bitti');
+  assert.equal(k('at https://kisi.github.io/denge/js/views/bugun.js?v=3:120:44'), 'at bugun.js:120:44');
+  assert.equal(k('yükle https://ornek.com/ara?q=mercimek&kilo=112'), 'yükle [adres]');
+});
+
+test('hata günlüğü: window.onerror ve reddedilen sözler dinlenir; yedeğe girmez; "Tüm verileri sil" siler', () => {
+  localStorage.removeItem(S.HATA_ANAHTAR);
+  const d = {};
+  S.hataDinle({ addEventListener: (ad, f) => { d[ad] = f; } });
+  d.error({ message: 'Uncaught TypeError: x is not a function', error: { name: 'TypeError' }, filename: 'https://a.b/js/views/bugun.js', lineno: 10, colno: 4 });
+  d.error({ message: 'Script error.' });
+  const e = new Error('kilo 112,2 kaydedilemedi'); e.stack = 'Error: kilo\n    at kaydet (http://localhost/js/store.js:140:7)';
+  d.unhandledrejection({ reason: e });
+  d.unhandledrejection({ reason: 'ag' });
+  assert.deepEqual(S.hataKayitlari().map((x) => x.m), [
+    'Uncaught TypeError: x is not a function @ bugun.js:10:4',
+    'Söz: Error: kilo # kaydedilemedi @ store.js:140:7',
+    'Söz: ag',
+  ]);
+  assert.match(oku('js/app.js'), /^hataDinle\(\);$/m);
+  store.sifirla();
+  store.guncelle((s) => { s.profil.kurulum = true; });
+  S.hataKaydet('TypeError: yedek denemesi');
+  assert.ok(!store.disaAktar().includes('yedek denemesi'), 'yedek dosyasında günlük yok');
+  store.sifirla();
+  assert.equal(localStorage.getItem(S.HATA_ANAHTAR), null);
+});
+
+// ---------- Sorun bildir
+test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata; kişisel veri yok; alıcı boş', () => {
+  store.sifirla();
+  store.guncelle((s) => {
+    Object.assign(s.profil, { kurulum: true, ad: 'Deniz Yılmaz', kilo: 112.2, boy: 188 });
+    s.tarti = [{ t: '2026-12-01', kg: 112.2 }];
+    s.olcum = [{ t: '2026-12-01', bel: 118.5 }];
+    s.gunler['2026-12-01'] = { ogun: { kahvalti: [{ ad: 'Mercimek çorbası', k: 180 }] } };
+  });
+  localStorage.removeItem(S.HATA_ANAHTAR);
+  for (let i = 0; i < 25; i++) S.hataKaydet(`Hata ${String.fromCharCode(97 + i)}: kilo 112,2 deniz@ornek.com "Mercimek çorbası" 'Deniz Yılmaz'`);
+  // Eski ya da elle değişmiş kayıt da yeniden kırpılır
+  const l = JSON.parse(localStorage.getItem(S.HATA_ANAHTAR));
+  l.push({ t: 'Deniz', v: '118,5', m: 'bel 118,5 cm deniz@ornek.com' });
+  localStorage.setItem(S.HATA_ANAHTAR, JSON.stringify(l));
+  const ua = 'Mozilla/5.0 (Linux; Android 14; SM-A525F Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.39 Mobile Safari/537.36';
+  const govde = B.sorunGovdesi({ platformAd: 'APK (Android uygulaması)', sistem: B.sistemBilgisi(ua), ekran: B.ekranBilgisi({ screen: { width: 412, height: 915 }, innerWidth: 412, innerHeight: 860, devicePixelRatio: 2.625 }) });
+  assert.match(govde, new RegExp(`Sürüm: ${S.SURUM.replace(/\./g, '\\.')}`));
+  assert.match(govde, /Platform: APK \(Android uygulaması\)/);
+  assert.match(govde, /Sistem: Android 14, Chrome 131/);
+  assert.match(govde, /Ekran: 412 x 915 px ekran, 412 x 860 px pencere, ölçek 2,63/);
+  assert.match(govde, /Son hatalar \(20 kayıt\):/);
+  const hataSatiri = govde.split('\n').filter((x) => /^(\d{4}-\d\d-\d\d|\?) /.test(x));
+  assert.equal(hataSatiri.length, 20);
+  for (const yasak of ['Deniz', 'deniz', 'Yılmaz', '112', '118', 'Mercimek', '@', 'SM-A525F', 'UP1A', '188']) assert.ok(!govde.includes(yasak), `taslakta "${yasak}" var`);
+  const adres = B.sorunAdresi({ platformAd: 'Web', sistem: 'Android 14, Chrome 131', ekran: '412 x 915 px' });
+  assert.ok(adres.startsWith('mailto:?subject='), 'alıcı boş: kullanıcı yazar');
+  assert.equal(B.SORUN_ADRESI, '');
+  assert.equal(decodeURIComponent(adres.split('subject=')[1].split('&')[0]), `Kiloa ${S.SURUM} sorun bildirimi`);
+  assert.ok(!decodeURIComponent(adres).includes('Deniz'));
+  // Store okunmaz; uygulama göndermez (yalnız mailto taslağı)
+  const kaynak = oku('js/sorunBildir.js');
+  assert.ok(!/store/.test(kaynak.replace(/^\/\/.*$/gm, '')), 'sorunBildir store okumaz');
+  assert.ok(!/fetch\(|sendBeacon|XMLHttpRequest/.test(kaynak), 'ağ isteği yok');
+  localStorage.removeItem(S.HATA_ANAHTAR);
+  assert.match(B.sorunGovdesi({ hatalar: [] }), /Son hatalar \(0 kayıt\):\nKayıtlı hata yok\./);
+});
+
+test('sorun bildir: Ayarlar > Hakkında satırı ve gizlilik politikasında tek cümle', () => {
+  const daha = oku('js/views/daha.js');
+  assert.match(daha, /grup\('Hakkında', `[\s\S]*?satir\('sorun', 'hakkinda', 'Sorun bildir', '([^']+)'\)[\s\S]*?`\)\}/);
+  const alt = /satir\('sorun', 'hakkinda', 'Sorun bildir', '([^']+)'\)/.exec(daha)[1];
+  assert.ok(alt.length <= 60, alt);
+  assert.match(daha, /x === 'sorun'\) import\('\.\.\/sorunBildir\.js'\)\.then\(\(m\) => m\.sorunBildir\(\)\)/);
+  const pp = oku('privacypolicy.html');
+  const cumle = pp.split('\n').filter((x) => x.includes('Sorun bildir'));
+  assert.equal(cumle.length, 1);
+  assert.match(cumle[0], /son 50 kayıt olarak yalnızca bu cihazda/);
+});

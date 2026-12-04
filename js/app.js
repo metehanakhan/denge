@@ -4,12 +4,15 @@ import { ortak } from './ortak.js';
 import { ikon, esc, tarihYaz, gunAdi, gunKisa, AYLAR_K, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla } from './program.js';
-import { platform, yerel } from './surum.js';
+import { platform, yerel, hataDinle } from './surum.js';
 import { seriDurumu } from './calc.js';
 import { sekmeSimgesi, harfKutusu } from './simgeler.js';
 import { bildirimleriBaslat } from './bildirim.js';
 import { hcBaslat } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
+
+// 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
+hataDinle();
 
 // İlk açılışta yalnızca Bugün yüklenir; diğer ekranlar (ve menü, tarif, foto, sağlık, rapor modülleri)
 // ilk açıldıklarında ya da ilk çizimden sonra boşta kalınca arka planda gelir.
@@ -251,7 +254,15 @@ import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 bildirimleriBaslat();
 hcBaslat();
 // Z1b Android simge kısayolları (yalnız APK, tembel; kapalıyken kısayolla açıldıysa ilgili ekrana gider)
-if (yerel()) import('./kisayol.js').then((m) => m.kisayolBaslat()).catch(() => {});
+// 1.15.0 §2.8 "Neler yeni": kısayol dinleyicisi kurulduktan (soğuk başlatmadaki kısayol işlendikten) ve açılış
+// pencereleri (hoş geldin, tanıtım turu) yerleştikten sonra bir kez denetlenir; kurallar js/surumNotlari.js'te.
+const NELER_YENI_GECIKME = 1500;
+const nelerYeniPlanla = () => setTimeout(async () => {
+  const k = yerel() ? await import('./kisayol.js').catch(() => null) : null;
+  import('./surumNotlari.js').then((m) => m.nelerYeniKontrol({ kisayolGeldi: !!k?.kisayolGeldi?.() })).catch(() => {});
+}, NELER_YENI_GECIKME);
+if (yerel()) import('./kisayol.js').then((m) => m.kisayolBaslat()).catch(() => {}).finally(nelerYeniPlanla);
+else nelerYeniPlanla();
 // Y1 veri koruma: localStorage boş ya da bozuksa IndexedDB aynasından geri getir; kalıcı depolama iste;
 // APK'da haftalık otomatik dosya yedeği (açılıştan biraz sonra, ilk çizimi yavaşlatmasın)
 aynadanKurtar().then((g) => { if (g) bildir('Verilerin yedekten geri getirildi'); }).catch(() => {});

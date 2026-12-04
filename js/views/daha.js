@@ -104,7 +104,8 @@ export function render(kok) {
         ${satir('yardim', 'yardim', 'Yardım', 'Tanıtım turu ve sözlük')}
         ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Tam ekran, çevrimdışı', 'adim') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
-        ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}`)}
+        ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}
+        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı açılır, kişisel veri girmez')}`)}
       <section class="kart duz ds-uyari">
         <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${soru('tibbi')}</p>
         <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
@@ -142,6 +143,7 @@ export function render(kok) {
       else if (x === 'yukle') yukle();
       else if (x === 'kalici') kaliciIste(kok);
       else if (x === 'hakkinda') hakkindaAc();
+      else if (x === 'sorun') import('../sorunBildir.js').then((m) => m.sorunBildir());
       else if (x === 'yardim') yardimAc();
       else if (x === 'guncelle') guncellemeDenetle();
       else if (x === 'hatirlatma') hatirlatmaAc();
