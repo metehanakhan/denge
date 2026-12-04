@@ -28,10 +28,10 @@ function govde(id, durum = {}) {
   const q = TANIS_SORULARI.find((x) => x.id === id);
   const bas = `<h3 class="tanis-soru">${q.metin}</h3>`;
   if (id === 'deneyim') return `${bas}
-    <div class="k-liste">${kart('data-tanis-deneyim="yok"', yazi('Hayır, ilk kez', '4 haftalık rehberli programla adım adım gideriz.'))}
+    <div class="k-liste">${kart('data-tanis-deneyim="yok"', yazi('Hayır, ilk kez', store.get().program?.aktif ? '4 haftalık rehberli programla adım adım gideriz.' : 'Adım adım gideriz.'))}
       ${kart('data-tanis-deneyim="var"', yazi('Evet', 'Doğrudan kalori hedefinle sürersin.'))}</div>`;
   if (id === 'bildirim') return `${bas}
-    <p class="k-not">Günde en fazla üç kısa hatırlatma; istediğin zaman kapatırsın.</p>
+    <p class="k-not">Sabah tartı, öğle ve akşam kaydı için günde en fazla üç kısa hatırlatma; istediğin zaman kapatırsın.</p>
     <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-izin="evet">Evet, hatırlat</button><button class="metin-dugme" data-tanis-izin="hayir">Şimdilik hayır</button></div>`;
   if (id === 'neden') return `${bas}
     <div class="k-cipler">${KILO_NEDENLERI.map((n) => `<button class="cip" data-tanis-neden="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>
@@ -59,8 +59,9 @@ export function tanisAc(id) {
     const d = e.target.closest('[data-tanis-deneyim]');
     if (d) {
       const v = d.dataset.tanisDeneyim;
-      // "Evet" diyen deneyimli kullanıcı rehberli program olmadan sürer (1.14'teki kurulumla aynı); sorular sürer.
-      tanisKaydet('deneyim', (s) => { s.profil.deneyim = v; if (v === 'var' && s.program) s.program.aktif = false; });
+      // "Evet" diyen deneyimli kullanıcı rehberli program olmadan sürer (1.14'teki kurulumla aynı) ve proteini tam hedefe
+      // çıkar; kalan sorular sürer (kapatan: 'deneyim'). "Hayır, ilk kez" bir şey değiştirmez; kapatılmış programı açmaz.
+      tanisKaydet('deneyim', (s) => { s.profil.deneyim = v; if (v === 'var' && s.program?.aktif) { s.program.aktif = false; s.program.kapatan = 'deneyim'; } });
       bitir(v === 'yok' ? 'Tamam, adım adım gideriz.' : 'Tamam, doğrudan kalori hedefinle sürüyoruz.');
       return;
     }
@@ -69,7 +70,7 @@ export function tanisAc(id) {
       let izin = false;
       if (iz.dataset.tanisIzin === 'evet') { try { izin = await izinIste(); } catch { /* web */ } }
       tanisKaydet('bildirim');
-      bitir(izin ? 'Sabah tartısını hatırlatırız.' : null);
+      bitir(izin ? 'Hatırlatmalar açıldı.' : null);
       return;
     }
     const nc = e.target.closest('[data-tanis-neden]');
@@ -77,7 +78,8 @@ export function tanisAc(id) {
     if (e.target.closest('[data-tanis-neden-kaydet]')) {
       const metin = (yer.querySelector('#tanis-neden')?.value || '').trim().slice(0, 160);
       const l = [...nedenler];
-      tanisKaydet('neden', (s) => { s.profil.nedenler = l; s.profil.neden = metin || l.join(', '); });
+      // Boş "Kaydet" var olan nedeni silmez; yalnız soru cevaplandı sayılır
+      tanisKaydet('neden', (s) => { if (metin || l.length) { s.profil.nedenler = l; s.profil.neden = metin || l.join(', '); } });
       bitir(metin || l.length ? 'Zorlandığın günlerde sana hatırlatırız.' : null);
       return;
     }

@@ -42,7 +42,7 @@ export function programGunu(a) {
 // Sıra önemli: deneyim kademeli proteini ve programı belirler; bildirim izni yalnız APK'da (web'de hatırlatma yok).
 export const TANIS_SORULARI = [
   { id: 'deneyim', metin: 'Daha önce kalori saydın mı?' },
-  { id: 'bildirim', metin: 'Sabah tartı hatırlatması ister misin?', yalnizBildirim: true },
+  { id: 'bildirim', metin: 'Hatırlatma ister misin?', yalnizBildirim: true },
   { id: 'neden', metin: 'Neden kilo vermek istiyorsun?' },
   { id: 'saat', metin: 'Akıllı saatin var mı?' },
 ];
@@ -72,13 +72,15 @@ export const tanisGorevi = (q) => ({ id: 'tanis-' + q.id, metin: q.metin, kontro
 
 // a gününün görev listesi: { gunNo, hafta, baslik, not, gorevler, rutin }
 // Y4: ilk günlerde "Koçun seni tanısın" sorusu (js/tanis.js) görevlerin başına girer, günde en çok bir tane.
-// Program kapalıysa (deneyimli kullanıcı) bekleyen soru tek görev olarak gelir.
+// Program "Evet, saydım" cevabıyla kapandıysa (kapatan: 'deneyim') bekleyen soru tek görev olarak gelir; kullanıcı görev
+// kartını gizlediyse (kapatan: 'kullanici') soru da gelmez.
 export function gununGorevleri(a) {
   const s = store.get();
   const n = programGunu(a);
   const tq = n ? tanisSorusu(a, s) : null;
   const tg = tq ? [tanisGorevi(tq)] : [];
-  if (!s.program?.aktif) return tq && !tq.tamam ? { gunNo: n, hafta: null, baslik: 'Koçun seni tanısın', not: null, gorevler: tg, rutin: true } : null;
+  // Kullanıcı "Görev kartını gizle" dediyse soru da görünmez; yalnız "Evet, saydım" cevabının kapattığı programda gelir
+  if (!s.program?.aktif) return tq && !tq.tamam && s.program?.kapatan === 'deneyim' ? { gunNo: n, hafta: null, baslik: 'Koçun seni tanısın', not: null, gorevler: tg, rutin: true } : null;
   if (!n) return null;
   if (n <= PROGRAM_GUN) {
     const g = PROGRAM[n - 1];
@@ -334,7 +336,7 @@ export function programAc() {
       return;
     }
     if (e.target.closest('[data-kapat-prog]')) {
-      store.guncelle((d) => { d.program.aktif = !d.program.aktif; });
+      store.guncelle((d) => { d.program.aktif = !d.program.aktif; d.program.kapatan = d.program.aktif ? null : 'kullanici'; });
       kapat();
     }
   });

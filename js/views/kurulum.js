@@ -67,11 +67,34 @@ function taslakKaydet() { try { localStorage.setItem(TASLAK, JSON.stringify({ ad
 function taslakYukle() {
   try {
     const v = JSON.parse(localStorage.getItem(TASLAK) || 'null');
-    // Ekran adıyla döner; 1.14'ün 16 ekranlı taslağında kalkan ekrandaysa sayıyla en yakın ekrana
-    if (v?.t) { const i = EKRANLAR.indexOf(v.ekran); adim = Math.min(i >= 0 ? i : v.adim || 0, EKRANLAR.indexOf('hiz')); return v.t; }
+    if (v?.t) { adim = taslakAdimi(v); return v.t; }
   } catch { /* bozuk */ }
   return null;
 }
+
+// 1.14'ün 16 ekranlı sırası: o sürümden kalan taslakta yalnız sıra numarası (adim) vardır, ekran adı yoktur.
+export const ESKI_EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'neden', 'gun', 'saat', 'deneyim', 'saglik', 'hiz', 'hesap', 'plan', 'izin'];
+// Sağlık sorusu görülmeden hız ve sonrasına geçilmez (hamilelik, insülin ve böbrek sınırları sağlık seçimine bağlı).
+export const saglikKapisi = (i, t) => (i > EKRANLAR.indexOf('saglik') && !t?.saglikSoruldu ? EKRANLAR.indexOf('saglik') : i);
+// Saklanan taslaktan dönülecek ekran: yeni taslak ekran adıyla; eski taslağın numarası önce eski ekran adına çevrilir,
+// kalkan ekranda (neden, saat, deneyim, izin) eski sırada ondan sonra gelen ilk mevcut ekrana gidilir. En çok hız ekranı.
+export function taslakAdimi(v) {
+  let ad = EKRANLAR.includes(v?.ekran) ? v.ekran : null;
+  if (!ad) {
+    const n = Math.max(0, Math.min(Number(v?.adim) || 0, ESKI_EKRANLAR.length - 1));
+    ad = ESKI_EKRANLAR.slice(n).find((e) => EKRANLAR.includes(e)) || 'hiz';
+  }
+  return saglikKapisi(Math.min(EKRANLAR.indexOf(ad), EKRANLAR.indexOf('hiz')), v?.t);
+}
+
+// İlk günlerin soru kaydı: 1.14'ten kalan taslakta cevabı olan soru yeniden sorulmaz ('kurulum' = kurulumda
+// cevaplandı, bir güne ait değil; o günün sorusu sayılmaz).
+export function tanisBaslangici(t) {
+  return Object.fromEntries([['deneyim', t.deneyim], ['neden', t.neden || t.nedenler?.length], ['saat', t.saat]].filter((x) => x[1]).map((x) => [x[0], 'kurulum']));
+}
+
+// Kurulumdaki plan: yeni kurulum kademeli proteinle başlar (calc.js proteinKademesi), kurulum günü 1. hafta
+const kurulumPlani = (t) => plan({ ...t, uyarlanabilir: false, proteinKademe: true, baslangicTarih: anahtar() });
 
 const svg = (ic, b = 28) => `<svg class="k-sekil" width="${b}" height="${b}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`;
 const SEKIL = {
@@ -152,18 +175,18 @@ function govde(t) {
       const varis = h.varisGun != null ? (() => { const d = new Date(); d.setDate(d.getDate() + h.varisGun); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
       return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(h.hedef)} kcal</span>${h.sinir ? `<span class="kilit-neden" data-hiz-sinir>${ikon('kilit', 'k')}${h.sinir}</span>` : ''}</span>`);
     }).join('')}</div>
-    ${t.hiz >= 1 && t.deneyim !== 'var' ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}`;
+    ${t.hiz >= 1 ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}`;
   if (e === 'hesap') return `<div class="k-hesap">
       <h1 class="k-soru">Planın hazırlanıyor</h1>
       <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
   if (e === 'plan') {
-    const pl = plan({ ...t, uyarlanabilir: false });
+    const pl = kurulumPlani(t);
     const notlar = doktorNotlari(t);
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
     <div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
-      <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>Hedef ${pl.proteinArtacak}. haftadan sonra artacak</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
@@ -194,8 +217,9 @@ function projeksiyon(t) {
 
 export function render(kok) {
   const s = store.get();
-  if (!taslak) taslak = taslakYukle() || { ...s.profil, saglik: { ...(s.profil.saglik || {}) }, deneyim: s.profil.deneyim || null, nedenler: [] };
+  if (!taslak) taslak = taslakYukle() || { ...s.profil, saglik: { ...(s.profil.saglik || {}) }, nedenler: [] };
   const t = taslak;
+  adim = saglikKapisi(adim, t);
   clearTimeout(zaman);
   // Alt düğmeler canlandırılan gövdenin dışında, akışın en altında (dönüşüm sabit konumu bozmasın)
   const g = govde(t);
@@ -226,7 +250,7 @@ export function render(kok) {
     if (k('[data-saglik-yok]')) { sec(() => { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; }); return; }
     const sg = k('[data-saglik]');
     if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); return; }
-    if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: plan({ ...t, uyarlanabilir: false }) } })); return; }
+    if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: kurulumPlani(t) } })); return; }
     if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
     if (k('[data-ileri]')) {
       const hata = topla(kok);
@@ -272,6 +296,8 @@ function topla(kok) {
   if (e === 'boy' && !(t.boy >= 120 && t.boy <= 230)) return 'Boyunu seç (120–230 cm).';
   if (e === 'kilo' && !(t.kilo >= 35 && t.kilo <= 350)) return 'Kilonu seç.';
   if (e === 'hedef' && !(t.hedefKilo >= 35 && t.hedefKilo <= 350)) return 'Hedef kilonu seç.';
+  if (e === 'saglik') t.saglikSoruldu = true; // "Devam" = hiçbir durum seçilmedi
+  if (EKRANLAR.indexOf(e) > EKRANLAR.indexOf('saglik') && !t.saglikSoruldu) return 'Önce sağlık durumunu seç.';
   if (['cinsiyet', 'gun', 'hiz'].includes(e)) {
     const alan = { cinsiyet: 'cinsiyet', gun: 'aktivite', hiz: 'hiz' }[e];
     if (!t[alan]) return 'Bir seçenek seç.';
@@ -290,10 +316,12 @@ function bitir() {
     s.profil.kurulumZaman = Date.now();
     // Y4: ilk günlerin soruları (js/tanis.js) ve kademeli protein (calc.js proteinKademesi) yalnız bu kurulumdan sonra.
     // Eski profillerde bu alanlar yok: onlara soru sorulmaz, protein tam hedefle sürer.
-    s.profil.tanis = {};
+    s.profil.tanis = tanisBaslangici(t);
     s.profil.proteinKademe = true;
-    // Rehberli programla başlanır; "Daha önce kalori saydın mı?" sorusuna "Evet" denirse program kapanır (tanis.js).
-    s.program = { aktif: t.deneyim !== 'var', baslangic: anahtar(), isaret: {}, kutlanan: {} };
+    // Rehberli programla başlanır; "Daha önce kalori saydın mı?" sorusuna "Evet" (taslakta ya da ilk günlerde) denirse
+    // program kapanır; kapatan 'deneyim' olduğu için kalan sorular yine gelir (program.js gununGorevleri).
+    const deneyimli = t.deneyim === 'var';
+    s.program = { aktif: !deneyimli, kapatan: deneyimli ? 'deneyim' : null, baslangic: anahtar(), isaret: {}, kutlanan: {} };
   });
   tartiKaydet(anahtar(), t.kilo);
   try { localStorage.removeItem(TASLAK); } catch { /* yok */ }

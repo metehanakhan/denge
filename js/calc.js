@@ -52,15 +52,16 @@ export function referansKilo(p) {
   return Math.min(p.kilo, Math.max(p.hedefKilo || ust, Math.min(ust, p.kilo)));
 }
 
-// Y4 (1.15.0) kademeli protein: yalnız bu sürümle kurulan (p.proteinKademe) ve "daha önce kalori saymadım" diyen
-// (p.deneyim === 'yok') kullanıcıda. Kurulum gününden sayılır: 1.–2. hafta 1,2 g/kg, 3.–4. hafta 1,4 g/kg, sonra 1,6 g/kg
-// (referans kilo). "Tam hedefle başla" (p.proteinTam) kademeyi kapatır. Böbrekte kademe yok: böbrek sınırı her zaman önce.
+// Y4 (1.15.0) kademeli protein: yalnız bu sürümle kurulan kullanıcıda (p.proteinKademe), varsayılan olarak (deneyim
+// sorusu ilk günlerde sorulur; cevap gelene kadar da kademe geçerli, hedef hiç düşmez, yalnız artar). Kurulum gününden
+// sayılır: 1.–2. hafta 1,2 g/kg, 3.–4. hafta 1,4 g/kg, sonra 1,6 g/kg (referans kilo). "Daha önce saydım" (p.deneyim
+// === 'var') ve "Tam hedefle başla" (p.proteinTam) tam hedefe çıkarır. Böbrekte kademe yok: böbrek sınırı her zaman önce.
 // Eski profillerde proteinKademe alanı yok; onlar göç etmeden tam hedefle sürer.
 export const PROTEIN_TAM = 1.6;
 export const PROTEIN_KADEME = [{ sonHafta: 2, gKg: 1.2 }, { sonHafta: 4, gKg: 1.4 }];
 export function proteinKademesi(p, a = anahtar()) {
   const tam = { gKg: PROTEIN_TAM, hafta: null, artacak: null };
-  if (!p?.proteinKademe || p.proteinTam || p.deneyim !== 'yok' || p.saglik?.bobrek || !p.baslangicTarih) return tam;
+  if (!p?.proteinKademe || p.proteinTam || p.deneyim === 'var' || p.saglik?.bobrek || !p.baslangicTarih) return tam;
   const hafta = Math.floor(Math.max(0, gunFarki(p.baslangicTarih, a)) / 7) + 1;
   const k = PROTEIN_KADEME.find((x) => hafta <= x.sonHafta);
   return k ? { gKg: k.gKg, hafta, artacak: k.sonHafta } : { ...tam, hafta };
@@ -885,6 +886,7 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
    1,4 → 1,6 g/kg basamağı bu aralıkta kalır)
  - Leidy HJ ve ark. Am J Clin Nutr 2015;101:1320S (1,2–1,6 g/kg tokluk ve kas koruma; 1,2 g/kg alt basamak)
  - Y4 uyum gerekçesi (docs/bilim/GEMINI_DEGERLENDIRME.md): ilk kez sayan kişide 1,6 g/kg ilk haftalarda zor tutulur;
-   1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg. Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
+   yeni kurulumda 1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg; "daha önce saydım" diyen tam hedefe geçer.
+   Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
 */

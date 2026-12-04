@@ -47,7 +47,7 @@ test('kurulum: 10 numaralı ekran, ilerleme "n / 10", her ekranda tek soru', () 
   // Kalkan sorular silinmedi: ilk günlere taşındı
   assert.deepEqual(pr.TANIS_SORULARI.map((q) => q.id).sort(), ['bildirim', 'deneyim', 'neden', 'saat']);
   const src = oku('js/views/kurulum.js');
-  assert.match(src, /s\.profil\.tanis = \{\};/);
+  assert.match(src, /s\.profil\.tanis = tanisBaslangici\(t\);/);
   assert.match(src, /s\.profil\.proteinKademe = true;/);
   assert.match(src, /EKRANLAR\[adim\] === 'plan'\) \{ bitir\(\)/, '"Hedefime söz veriyorum" kurulumu bitirir');
 });
@@ -89,25 +89,32 @@ test('ilk günlerin soruları: günde en çok bir, cevaplanan bir daha sorulmaz,
   assert.equal(pr.tanisSorusu(anahtar(), s(), { bildirim: false }).id, 'deneyim', 'cevapsız soru ilk hafta içinde yine gelir');
 });
 
-test('ilk günlerin soruları: program kapalıysa (deneyimli) bekleyen soru tek görev; tanış dosyası cevapları alana yazar', () => {
+test('ilk günlerin soruları: "Evet, saydım" programı kapatır, sorular sürer; görev kartını gizleyene soru yok', () => {
   profil({ gun: 1 });
   cevapla('deneyim', gunEkle(anahtar(), -1), { deneyim: 'var' });
-  store.guncelle((s) => { s.program.aktif = false; });
+  store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'deneyim'; });
   const gg = pr.gununGorevleri(anahtar());
   assert.deepEqual(gg.gorevler.map((g) => g.id), [pr.tanisSorusu(anahtar()).id === 'bildirim' ? 'tanis-bildirim' : 'tanis-neden']);
   assert.equal(pr.ogrenmeHaftasi(anahtar()), false, 'program kapalı: öğrenme haftası yok');
   cevapla('neden'); cevapla('bildirim');
   assert.equal(pr.gununGorevleri(anahtar()), null, 'cevaplanınca kart yok');
+  // Kullanıcı "Görev kartını gizle" dedi: tercihe saygı, soru da yok
+  profil({ gun: 0 });
+  store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'kullanici'; });
+  assert.equal(pr.tanisSorusu(anahtar(), store.get(), { bildirim: false }).id, 'deneyim');
+  assert.equal(pr.gununGorevleri(anahtar()), null, 'gizlenmiş görev kartında soru yok');
+  assert.match(oku('js/program.js'), /d\.program\.kapatan = d\.program\.aktif \? null : 'kullanici'/);
   const t = oku('js/tanis.js');
-  assert.match(t, /s\.profil\.deneyim = v/);
-  assert.match(t, /s\.profil\.neden = metin \|\| l\.join/);
+  assert.match(t, /s\.profil\.deneyim = v; if \(v === 'var' && s\.program\?\.aktif\) \{ s\.program\.aktif = false; s\.program\.kapatan = 'deneyim'; \}/, '"Hayır" kapalı programı açmaz');
+  assert.match(t, /if \(metin \|\| l\.length\) \{ s\.profil\.nedenler = l; s\.profil\.neden = metin \|\| l\.join/, 'boş Kaydet nedeni silmez');
   assert.match(t, /s\.profil\.saat = v/);
   assert.match(t, /hikayeAcId\('rehber-saat'\)/, 'saat için bağlama rehberi');
 });
 
 test('kademeli protein: 1., 3., 5. hafta; böbrek; tam hedefle başla; deneyimli', () => {
   const ref = 95.44; // §4 referans kilo (bkiKilo 27, 188 cm)
-  const pro = (ek) => { profil({ deneyim: 'yok', ...ek }); return calc.plan(); };
+  // Yeni kurulumda varsayılan kademe: deneyim cevabı gelmeden de (null) ve "Hayır, ilk kez" (yok) aynı
+  const pro = (ek) => { profil({ deneyim: null, ...ek }); return calc.plan(); };
   let pl = pro({ gun: 0 });
   assert.equal(pl.protein, Math.round(calc.referansKilo(store.get().profil) * 1.2));
   assert.equal(pl.protein, 115, '1. hafta 1,2 × 95,4 kg');
@@ -126,15 +133,60 @@ test('kademeli protein: 1., 3., 5. hafta; böbrek; tam hedefle başla; deneyimli
   assert.equal(pro({ gun: 0, saglik: { bobrek: true }, proteinElle: 60 }).protein, 60, 'doktorun değeri');
   // "Tam hedefle başla"
   assert.equal(pro({ gun: 0, proteinTam: true }).protein, 153);
-  // Daha önce sayan ve henüz cevap vermeyen: tam hedef
+  // "Hayır, ilk kez" bir şey değiştirmez; "Evet, saydım" tam hedefe çıkarır (hedef düşmez, yalnız artar)
+  assert.equal(pro({ gun: 0, deneyim: 'yok' }).protein, 115);
   assert.equal(pro({ gun: 0, deneyim: 'var' }).protein, 153);
-  assert.equal(pro({ gun: 0, deneyim: null }).protein, 153);
+  assert.equal(pro({ gun: 14, deneyim: 'var' }).protein, 153);
   // Satır metni ≤ 60 karakter; Ayarlar seçeneği var
   const b = oku('js/views/bugun.js');
   const m = b.match(/>(Hedef \$\{pl\.proteinArtacak\}\. haftadan sonra artacak)</);
   assert.ok(m, 'protein çubuğunun altında satır');
   assert.ok(m[1].replace('${pl.proteinArtacak}', '4').length <= 60);
   assert.match(oku('js/views/daha.js'), /data-protein-tam[^>]*>.*Tam hedefle başla/);
+  assert.match(b, /class="ikincil kucuk pk-kademe">/, 'satır içi style yok, CSS sınıfı');
+  // "Planın hazır" kademeli değeri ve satırı gösterir
+  const k = oku('js/views/kurulum.js');
+  assert.match(k, /const pl = kurulumPlani\(t\);/);
+  assert.match(k, /pl\.proteinArtacak \? `<span>Hedef \$\{pl\.proteinArtacak\}\. haftadan sonra artacak<\/span>`/);
+  assert.match(k, /plan\(\{ \.\.\.t, uyarlanabilir: false, proteinKademe: true, baslangicTarih: anahtar\(\) \}\)/);
+});
+
+test('1.14 taslağı: eski adım 0–15 doğru ekrana döner, sağlık ekranı hiç atlanmaz', () => {
+  const S = k.EKRANLAR.indexOf('saglik');
+  // eski ekran → yeni ekran (sağlık görülmemiş / görülmüş)
+  const beklenen = {
+    hosgeldin: ['hosgeldin', 'hosgeldin'], ad: ['ad', 'ad'], cinsiyet: ['cinsiyet', 'cinsiyet'], yas: ['yas', 'yas'], boy: ['boy', 'boy'],
+    kilo: ['kilo', 'kilo'], hedef: ['hedef', 'hedef'], neden: ['gun', 'gun'], gun: ['gun', 'gun'], saat: ['saglik', 'saglik'],
+    deneyim: ['saglik', 'saglik'], saglik: ['saglik', 'saglik'], hiz: ['saglik', 'hiz'], hesap: ['saglik', 'hiz'], plan: ['saglik', 'hiz'], izin: ['saglik', 'hiz'],
+  };
+  assert.equal(k.ESKI_EKRANLAR.length, 16);
+  k.ESKI_EKRANLAR.forEach((eski, adim) => {
+    const yok = k.EKRANLAR[k.taslakAdimi({ adim, t: { kilo: 120 } })];
+    const var_ = k.EKRANLAR[k.taslakAdimi({ adim, t: { kilo: 120, saglikSoruldu: true } })];
+    assert.deepEqual([yok, var_], beklenen[eski], `eski adım ${adim} (${eski})`);
+    assert.ok(k.EKRANLAR.indexOf(yok) <= S, `eski adım ${adim}: sağlık atlanmadı`);
+  });
+  // Yeni taslak ekran adıyla döner; sağlık görülmediyse hız ve sonrası sağlığa yönlenir
+  assert.equal(k.EKRANLAR[k.taslakAdimi({ adim: 3, ekran: 'boy', t: {} })], 'boy');
+  assert.equal(k.EKRANLAR[k.taslakAdimi({ adim: 9, ekran: 'hiz', t: {} })], 'saglik');
+  assert.equal(k.EKRANLAR[k.taslakAdimi({ adim: 9, ekran: 'hiz', t: { saglikSoruldu: true } })], 'hiz');
+  assert.equal(k.EKRANLAR[k.taslakAdimi({ adim: 99, t: {} })], 'saglik', 'bozuk numara');
+  for (let i = 0; i < k.EKRANLAR.length; i++) assert.ok(k.saglikKapisi(i, {}) <= S);
+  // topla da denetler: sağlık "Devam" ile görülmüş sayılır, sonrası sağlıksız geçmez
+  const src = oku('js/views/kurulum.js');
+  assert.match(src, /if \(e === 'saglik'\) t\.saglikSoruldu = true;/);
+  assert.match(src, /EKRANLAR\.indexOf\(e\) > EKRANLAR\.indexOf\('saglik'\) && !t\.saglikSoruldu\) return/);
+});
+
+test('1.14 taslak kalıntısı: cevabı olan soru yeniden sorulmaz', () => {
+  assert.deepEqual(k.tanisBaslangici({ deneyim: 'var', neden: '', nedenler: [], saat: null }), { deneyim: 'kurulum' });
+  assert.deepEqual(k.tanisBaslangici({ deneyim: 'yok', nedenler: ['sağlık'], saat: 'yok' }), { deneyim: 'kurulum', neden: 'kurulum', saat: 'kurulum' });
+  assert.deepEqual(k.tanisBaslangici({ nedenler: [] }), {});
+  profil({ gun: 0 });
+  cevapla('deneyim', 'kurulum', { deneyim: 'var' });
+  store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'deneyim'; });
+  assert.equal(pr.tanisSorusu(anahtar(), store.get(), { bildirim: false }).id, 'neden', 'deneyim sorulmaz; kurulumdaki cevap bugünün sorusu sayılmaz');
+  assert.equal(calc.plan().protein, 153, 'taslakta "Evet" diyen tam hedefle başlar');
 });
 
 test('eski profil göç etmez: 1.14 yedeği tam protein, soru yok', () => {

@@ -1492,6 +1492,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .tanis .k-izgara .k-kart { min-height: 84px; }
 .tanis-dugmeler { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 20px; }
 .tanis-dugmeler .metin-dugme { min-height: 44px; }
+/* Y4: protein çubuğunun altındaki kademe satırı (kartın tek ikincil satırı) */
+.protein-kart .pk-kademe { margin-top: 8px; }
 
 /* Cetvel seçici (js/cetvel.js): ortada imleç, kenarlar maskeyle silinir */
 .cetvel { margin-top: 36px; }
