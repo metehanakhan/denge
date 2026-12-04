@@ -2,7 +2,8 @@
 // Tasarım onayı görüntüleri: Z6-F5 beden takvimi ekranı (ANA_PLAN §2.5). Profiller tools/profiller.mjs'ten:
 //   yapay : "beden-yapay" + üç eski ölçüm günü ve 60 günlük tartı (kişisel oranlı takvim; yapay ölçüler, kimsenin değil)
 //   yeni  : "yeni" (beden ölçüsü yok, takvim gizli)
-//   artis : "beden-yapay" + son 30 günde artan tartı (takvim gizli, tür kartında "Ölçtükçe takvim belirir")
+//   artis : "beden-yapay" + son 30 günde artan tartı (takvim gizli, tür kartında "…; ölçtükçe takvim belirir")
+//   sabit : "beden-yapay" + 50 gün sabit tartı (takvim gizli, "…; kilo verdikçe takvim belirir")
 // 360×780 ve 412×915 px, Gece ve Gün. Alt sayfanın görünür kelime sayısı da yazılır (K8a ≤ 150).
 //   node tools/f5-cekim.mjs          → docs/tasarim/onay/1.15.0/f5/f5-<yer>-<profil>-<360|412>-<gece|gun>.png
 //   node tools/f5-cekim.mjs sayfa    → yalnız adı verilen önekle başlayan yerler
@@ -31,12 +32,16 @@ const KISISEL = `
 const ARTIS = `
   const bugun = st.anahtar();
   s.tarti = Array.from({ length: 30 }, (_, i) => ({ t: st.gunEkle(bugun, -29 + i), kg: Math.round((117 + i * 0.1) * 10) / 10 }));`;
-const PROFIL = { yapay: ['beden-yapay', KISISEL], yeni: ['yeni', ''], artis: ['beden-yapay', ARTIS] };
+// Sabit kilo: 50 gün 119,0 kg (kalan cm satırı "kilo verdikçe takvim belirir")
+const SABIT = `
+  const bugun = st.anahtar();
+  s.tarti = Array.from({ length: 50 }, (_, i) => ({ t: st.gunEkle(bugun, -49 + i), kg: 119 }));`;
+const PROFIL = { yapay: ['beden-yapay', KISISEL], yeni: ['yeni', ''], artis: ['beden-yapay', ARTIS], sabit: ['beden-yapay', SABIT] };
 const GENISLIK = [[360, 780], [412, 915]];
 const bekleAc = (f) => `${f}; await new Promise((r) => setTimeout(r, 500));`;
 const YERLER = [
   // Tür kartı satırı: üst (H&M), jean (H&M); yeni kullanıcıda kart ölçü ister, takvim satırı yok
-  { id: 'kart-ust', profiller: ['yapay', 'yeni', 'artis'], ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa .beden-takvim-satir, .beden-sayfa .beden-k' },
+  { id: 'kart-ust', profiller: ['yapay', 'yeni', 'artis', 'sabit'], ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa .beden-takvim-satir, .beden-sayfa .beden-k' },
   { id: 'kart-jean', profiller: ['yapay', 'yeni'], ac: `m.bedenAsistaniAc({ tur: 'jean' })`, hedef: '.beden-sayfa .beden-takvim-satir, .beden-sayfa [data-pantolon-cagri], .beden-sayfa .beden-k' },
   // Alt sayfa: dokunarak açılır (yeni profilde doğrudan; satır yok)
   { id: 'sayfa', profiller: ['yapay'], ac: bekleAc(`m.bedenAsistaniAc({ tur: 'ust' })`) + ` document.querySelector('[data-takvim-ac]').click();`, hedef: '.beden-takvim-sayfa .sayfa-govde', blok: 'start', kelime: true },

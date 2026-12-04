@@ -1,10 +1,18 @@
 // Z6-F5 Beden takvimi ekranı (ANA_PLAN §2.5, PLAN_BEDEN2 §4 F5, BEDEN2 §6): tür kartındaki tek satır, "Beden takvimi"
-// alt sayfası (tür başına zaman şeridi + oran kaynağı), alışveriş tavsiyesi (kocKarti bilgi) ve kutlama köprüsü
-// ("XL'den L'e 1,5 cm kaldı"). Hesap js/bedenTakvim.js'te (koordinatör vektörüyle birebir); burada yalnız girdi seçimi
-// ve yazım var. bedenEkran.js'ten yüklenir (o da tembel yüklenir); ilk açılış modül sayısını artırmaz.
-import { bedenTakvimi, gunlukTrend, hallProjeksiyonu } from './bedenTakvim.js';
-import { ALT_GIYIM, F0, yonelmeEki, ayrilmaEki } from './beden.js';
-import { anahtar } from './store.js';
+// alt sayfası (tür başına zaman şeridi + oran kaynağı), alışveriş tavsiyesi (kocKarti bilgi) ve kutlama köprüsü.
+// Hesap js/bedenTakvim.js'te (koordinatör vektörüyle birebir); burada girdi seçimi ve yazım var. bedenEkran.js'ten
+// yüklenir (o da tembel yüklenir); ilk açılış modül sayısını artırmaz.
+//
+// Tek kaynak (F5 çapraz inceleme, engel 1–2): bir alt bedene kalan cm `sonrakiHedef` ile TEK yerde, TEK kuralla
+// hesaplanır ve kart satırı, takvim, alt sayfa köprüsü ve kutlama hep onu kullanır:
+//   - Hedef beden her zaman önerilen bedenin bir altı (r.i − 1); "arada", rahat kalıp ve geri bildirim sapması dahil.
+//   - Ölçü önerinin kendi değeridir: birincil ölçüler (sapma eklenmiş; göbek kuralında karın − 6 cm), en çok kalanı olan.
+//   - Hedef cm = alt bedenin üst sınırı − PAY (0,5 cm; motorla aynı). Kalan ≤ 0 → "Sınırdasın", tarih yok.
+//   - Motor aynı ölçünün geçmişiyle çalışır: tablo sütunu ölçüyle önerinin değeri arasındaki fark kadar kaydırılır ve
+//     şimdiki beden önerilen beden olarak verilir; motorun hesabı değişmez.
+import { bedenTakvimi, gunlukTrend, hallProjeksiyonu, PAY } from './bedenTakvim.js';
+import { ALT_GIYIM, OLCU_AD, turBul, araliklar, tabloSutunu, yonelmeEki, ayrilmaEki, bulunmaEki } from './beden.js';
+import { anahtar, gunFarki } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { zamanSeridi, lejant } from './charts.js';
 import { esc, ondalik, ondalikSabit, ikon, AYLAR } from './ui.js';
@@ -15,70 +23,119 @@ export const TUR_AD = { ust: 'Üst', pantolon: 'Pantolon', jean: 'Jean' };
 // Alışveriş tavsiyesi eşikleri (gün, bir sonraki bedene geçişin orta tahmini): ≤ 4 hafta bekle, ≤ 6 hafta esnek/iade
 export const TAVSIYE_GUN = { bekle: 28, esnek: 42 };
 export const TAVSIYE = { bekle: 'Pahalı bir şey alacaksan biraz bekle', esnek: 'Esnek kumaş ya da kolay iade' };
-export const GIZLI_METIN = 'Ölçtükçe takvim belirir';
-export const PANTOLON_METIN = 'Pantolon belini ölçünce takvim belirir';
+// Takvim gizliyken neden (alt sayfada tam cümle, kartta cm satırının devamı ≤ 60 karakter)
+export const GIZLI = {
+  veri: ['Ölçtükçe takvim belirir', 'ölçtükçe takvim belirir'],
+  sabit: ['Kilo sabit; takvim kilo verdikçe belirir', 'kilo verdikçe takvim belirir'],
+  hedefte: ['Hedef kilonda da bu bedende kalıyorsun', 'hedef kilonda da bu bedendesin'],
+  yil: ['Bir yıl içinde bu bedende kalıyorsun', 'bir yıl içinde bu bedendesin'],
+  pantolonBel: ['Pantolon belini ölçünce takvim belirir', ''],
+  hata: ['', ''],
+};
+export const GIZLI_METIN = GIZLI.veri[0];
+export const PANTOLON_METIN = GIZLI.pantolonBel[0];
+const gizliAnahtar = (neden) => (GIZLI[neden] ? neden : 'veri'); // kilo artıyor, veri yok → "Ölçtükçe takvim belirir"
+// Sabit kilo eşiği: son 21 günde trend hızı |kg/hafta| bunun altındaysa takvim gösterilmez (en az 7 günlük trendle)
+export const SABIT_HIZ = 0.1;
 // Şeritlerin ortak ekseni en az 8 hafta (yakın geçiş tek noktaya sıkışmasın)
 const EN_AZ_UFUK = 56;
+// Bu kadar günden uzak tarihlerde yıl yazılır
+export const YIL_GUN = 300;
+// Köprüde ölçünün bulunma hâli ("karında 10,5 cm")
+const OLCU_BULUNMA = { gogus: 'göğüste', karin: 'karında', bel: 'belde', pantolonBel: 'pantolon belinde', kalca: 'kalçada' };
 
 // ---------- Girdi ----------
-// Bugünkü trend kilodan Hall projeksiyonu (iyi / orta / kötü): bütün türler ve kartlar için bir kez hesaplanır
-export function projeksiyonHazirla(s, bugun = anahtar()) {
+// Bütün kartlar ve türler için bir kez: Hall projeksiyonu (iyi / orta / kötü), son 21 günün trend hızı, hedefe varış.
+// Döner: { var: false } (tartı yok) ya da { var, projeksiyon, hiz (kg/hafta | null), sabit, hedefeVarir }
+export function takvimBaglami(s, bugun = anahtar()) {
   const tarti = (s.tarti || []).filter((x) => x.t <= bugun);
-  if (!tarti.length || !s.profil) return null;
+  if (!tarti.length || !s.profil) return { var: false };
   try {
     const tr = gunlukTrend(tarti, 0, bugun);
-    return tr ? hallProjeksiyonu(s.profil, tr[0]) : null;
-  } catch { return null; }
+    if (!tr) return { var: false };
+    const ilk = Math.min(...Object.keys(tr).map(Number));
+    const bas = Math.max(ilk, -21);
+    const hiz = -bas >= 7 ? ((tr[0] - tr[bas]) / -bas) * 7 : null;
+    const projeksiyon = hallProjeksiyonu(s.profil, tr[0]);
+    const hk = s.profil.hedefKilo;
+    return { var: true, projeksiyon, hiz, sabit: hiz != null && Math.abs(hiz) < SABIT_HIZ, hedefeVarir: hk != null && projeksiyon.orta.at(-1)[1] <= hk + 0.3 };
+  } catch { return { var: false, hata: true }; }
 }
 
-// Takvimin izleyeceği ölçü ve tablo: önerinin belirleyici ölçüsü (r.olcu). Pantolon ve jean pantolon beli olmadan takvim
-// göstermez (denetim 7; doğal bel yedek değildir). Göbek kuralında (F0.1) üstün belirleyicisi karın − 6 cm'dir: takvim
-// karın ölçüsünü izler, tablonun göğüs aralıkları 6 cm yukarı kaydırılır (motorun hesabı değişmez, yalnız girdisi).
-export function takvimGirdisi(tablo, r, olcu) {
-  if (!tablo || !TAKVIM_TURLERI.includes(tablo.tur)) return null;
-  if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null) return { engel: 'pantolonBel' };
-  if (!r || !['tamam', 'arada'].includes(r.durum)) return null;
-  if (r.olcu === 'gogus' && r.gobek && r.gobek.deger > olcu.gogus) {
-    const b = olcu.karin != null ? 'karin' : 'bel';
-    return { bolge: b, tablo: { ...tablo, bedenler: tablo.bedenler.map((x) => ({ ...x, [b]: x.gogus ? x.gogus.map((v) => v + F0.gobekPay) : undefined })) } };
+// Bir alt bedene kalan (tek kaynak). r: bedenOner sonucu. Döner: null (alt beden yok) ya da
+// { beden, bolge (ölçüm bölgesi), m (tablo ölçüsü), sut, kayma (önerinin değeri − ölçü), hedef (cm, önerinin ölçeğinde), kalan (cm) }
+export function sonrakiHedef(tablo, r, olcu) {
+  if (!tablo || !r || r.i == null || r.i <= 0 || !['tamam', 'arada'].includes(r.durum)) return null;
+  const sapma = r.sapma || 0;
+  let en = null;
+  for (const m of tablo.birincil || turBul(tablo.tur).birincil) {
+    if (olcu[m] == null) continue;
+    const gobek = m === 'gogus' && r.gobek && r.gobek.deger > olcu.gogus;
+    const bolge = gobek ? (olcu.karin != null ? 'karin' : 'bel') : m;
+    if (olcu[bolge] == null) continue;
+    const etkin = (gobek ? r.gobek.deger : olcu[m]) + sapma;
+    const sut = tabloSutunu(tablo, m);
+    const a = sut && araliklar(tablo, sut)?.[r.i - 1];
+    if (!a) continue;
+    const hedef = a[1] - PAY;
+    const x = { beden: tablo.bedenler[r.i - 1].ad, bolge, m, sut, kayma: etkin - olcu[bolge], hedef, kalan: Math.round((etkin - hedef) * 10) / 10 };
+    if (!en || x.kalan > en.kalan) en = x;
   }
-  return { bolge: r.olcu, tablo };
+  return en;
 }
 
-// Bir kartın (tablo + öneri) takvimi. Döner: null (takvim bu tür için yok), { durum: 'gizli', neden } ya da
-// { durum: 'tamam', simdiki, gecisler (önerilen bedenden küçükler), oran, kisisel, olcumSayisi, kalanCm }
-export function turTakvimi(s, tablo, r, olcu, { bugun = anahtar(), projeksiyon } = {}) {
-  const g = takvimGirdisi(tablo, r, olcu);
-  if (!g) return null;
-  if (g.engel) return { durum: 'gizli', neden: g.engel };
+// Motorun tablosu: ölçünün sütunu (bölgenin adıyla) önerinin ölçeğinden ölçü ölçeğine kaydırılır
+function motorTablosu(tablo, h) {
+  const sutun = tabloSutunu(tablo, h.bolge) || h.bolge;
+  return { ...tablo, bedenler: tablo.bedenler.map((b) => ({ ...b, [sutun]: b[h.sut] ? b[h.sut].map((v) => v - h.kayma) : undefined })) };
+}
+
+// Bir kartın (tablo + öneri) takvimi. Döner: null (bu türde ya da en küçük bedende yok) ya da
+// { durum: 'tamam' | 'sinirda' | 'gizli', neden, hedef (sonrakiHedef), simdiki, arada, gecisler, oran, kisisel, olcumSayisi }
+export function turTakvimi(s, tablo, r, olcu, { bugun = anahtar(), baglam = null } = {}) {
+  if (!tablo || !TAKVIM_TURLERI.includes(tablo.tur)) return null;
+  const hedef = sonrakiHedef(tablo, r, olcu);
+  if (!hedef) return null;
+  const temel = { tur: tablo.tur, marka: tablo.marka, simdiki: r.beden, arada: !!r.arada, hedef };
+  // Denetim 7: pantolon beli yoksa pantolon ve jean takvim göstermez (doğal bel yedek değil); kalan cm satırı kalır
+  if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null) return { ...temel, durum: 'gizli', neden: 'pantolonBel' };
+  if (hedef.kalan <= 0) return { ...temel, durum: 'sinirda' };
+  const b = baglam || takvimBaglami(s, bugun);
+  if (!b.var) return { ...temel, durum: 'gizli', neden: b.hata ? 'hata' : 'veri' };
+  if (b.sabit) return { ...temel, durum: 'gizli', neden: 'sabit' };
   let t;
-  try { t = bedenTakvimi(s, g.bolge, g.tablo, { bugun, projeksiyon: projeksiyon ?? projeksiyonHazirla(s, bugun) }); } catch { return { durum: 'gizli', neden: 'hata' }; }
-  if (t.durum !== 'tamam') return { durum: 'gizli', neden: t.neden || t.durum };
-  const sira = tablo.bedenler.map((b) => b.ad);
-  const gecisler = t.gecisler.filter((x) => sira.indexOf(x.beden) < r.i);
-  if (!gecisler.length) return { durum: 'gizli', neden: 'uzak' };
-  const son = (s.olcum || []).filter((o) => o[g.bolge] != null && o.t <= bugun).at(-1);
-  return {
-    durum: 'tamam', tur: tablo.tur, marka: tablo.marka, simdiki: r.beden, gecisler, oran: t.oran, kisisel: t.oranKisisel != null, olcumSayisi: t.olcumSayisi,
-    kalanCm: son ? Math.max(0, Math.round((+son[g.bolge] - gecisler[0].hedefCm) * 10) / 10) : null,
-  };
+  try { t = bedenTakvimi(s, hedef.bolge, motorTablosu(tablo, hedef), { bugun, projeksiyon: b.projeksiyon, simdikiAd: r.beden }); } catch { return { ...temel, durum: 'gizli', neden: 'hata' }; }
+  if (t.durum === 'uzak') return { ...temel, durum: 'gizli', neden: b.hedefeVarir ? 'hedefte' : 'yil' };
+  if (t.durum !== 'tamam' || t.gecisler[0]?.beden !== hedef.beden) return { ...temel, durum: 'gizli', neden: t.neden || t.durum };
+  return { ...temel, durum: 'tamam', gecisler: t.gecisler, oran: t.oran, kisisel: t.oranKisisel != null, olcumSayisi: t.olcumSayisi };
 }
 
 // ---------- Yazım ----------
 // Takvim metinlerinde beden adının kısa hâli: "3XL (58)" → "3XL" (parantez içindeki ikinci ad tür kartında yazılı)
 export const kisaAd = (ad) => String(ad ?? '').replace(/\s*\(.*\)$/, '');
-const tarihUzun = (t) => { const [, m, g] = t.split('-').map(Number); return `${g} ${AYLAR[m - 1]}`; };
-// Tür kartı satırı: { ana: "L'e ~14 Şubat", aralik: "2 Şubat – 9 Mart" } (geç tahmin bir yılda yoksa "en erken 2 Şubat")
-export function takvimYazisi(x) {
-  const ana = `${yonelmeEki(kisaAd(x.beden))} ~${tarihUzun(x.tarih)}`;
-  const aralik = x.erkenTarih && x.gecTarih ? `${tarihUzun(x.erkenTarih)} – ${tarihUzun(x.gecTarih)}` : x.erkenTarih ? `en erken ${tarihUzun(x.erkenTarih)}` : '';
-  return { ana, aralik };
+// Tarih: "14 Şubat"; bugünden YIL_GUN günden uzaksa yıl da ("4 Aralık 2027"). En erken yarın (geçmiş tarih yazılmaz).
+export function tarihUzun(t, bugun = anahtar()) {
+  const fark = gunFarki(bugun, t);
+  if (fark < 1) return null;
+  const [y, m, g] = t.split('-').map(Number);
+  return `${g} ${AYLAR[m - 1]}${fark > YIL_GUN ? ` ${y}` : ''}`;
 }
-// Kutlama köprüsü: "XL'den L'e 1,5 cm kaldı"
-export function kopruMetni(tk) {
-  if (tk?.durum !== 'tamam' || tk.kalanCm == null) return '';
-  return `${ayrilmaEki(kisaAd(tk.simdiki))} ${yonelmeEki(kisaAd(tk.gecisler[0].beden))} ${ondalik(tk.kalanCm)} cm kaldı`;
+// Geçişin tarih yazıları: { orta: "~14 Şubat", aralik: "2 Şubat – 9 Mart" | "en erken 2 Şubat" | "" }
+export function tarihYazisi(x, bugun = anahtar()) {
+  const o = tarihUzun(x.tarih, bugun), e = x.erkenTarih && tarihUzun(x.erkenTarih, bugun), g = x.gecTarih && tarihUzun(x.gecTarih, bugun);
+  return { orta: o ? `~${o}` : '', aralik: e && g ? `${e} – ${g}` : e ? `en erken ${e}` : '' };
 }
+// "de/da" bağlacı okunuşa göre ("L de", "W40 da")
+const deBaglaci = (ad) => `${ad} d${bulunmaEki(ad).slice(-1)}`;
+// Kalan cm, kart satırının başı: "L'e karın 10,5 cm"
+export const kalanMetni = (h) => `${yonelmeEki(kisaAd(h.beden))} ${OLCU_AD[h.bolge]} ${ondalik(h.kalan)} cm`;
+// Köprü (alt sayfa): "XL'den L'e karında 10,5 cm kaldı"; kısa (kutlama): "L'e karında 10,5 cm kaldı"
+export function kopruMetni(tk, { kisa = false } = {}) {
+  const h = tk?.hedef;
+  if (!h || h.kalan <= 0) return '';
+  return `${kisa ? '' : `${ayrilmaEki(kisaAd(tk.simdiki))} `}${yonelmeEki(kisaAd(h.beden))} ${OLCU_BULUNMA[h.bolge]} ${ondalik(h.kalan)} cm kaldı`;
+}
+export const sinirdaMetni = (tk) => `Sınırdasın; ${deBaglaci(kisaAd(tk.hedef.beden))} olabilir`;
 // Oran kaynağı satırı
 export function oranMetni(tk) {
   return tk.kisisel ? `Kişisel oran ${ondalikSabit(tk.oran)} cm/kg (${tk.olcumSayisi} ölçüm)` : `Genel oran ${ondalikSabit(tk.oran)} cm/kg`;
@@ -88,25 +145,39 @@ export function tavsiyeSeviyesi(gun) {
   if (gun == null || !Number.isFinite(gun)) return null;
   return gun <= TAVSIYE_GUN.bekle ? 'bekle' : gun <= TAVSIYE_GUN.esnek ? 'esnek' : null;
 }
-
-// Tür kartındaki satır (bedenEkran.kartHtml): takvim varsa dokunulan satır, gizliyse soluk tek satır. Pantolon beli
-// yokken hiçbir şey yazmaz (ekranda zaten "Önce pantolon belini ölç" çağrısı var).
-export function kartSatiri(tk, tablo) {
-  if (!tk || tk.neden === 'pantolonBel') return '';
-  if (tk.durum !== 'tamam') return `<p class="beden-takvim-satir gizli-takvim" data-takvim-gizli>${ikon('takvim', 'k')}<span>${GIZLI_METIN}</span></p>`;
-  const { ana, aralik } = takvimYazisi(tk.gecisler[0]);
-  return `<button type="button" class="beden-takvim-satir" data-takvim-ac="${tablo.tur}" data-marka="${esc(tablo.marka)}" aria-label="Beden takvimi: ${esc(ana)}${aralik ? `, ${esc(aralik)}` : ''}">${ikon('takvim', 'k')}<span class="bts-yazi"><b>${esc(ana)}</b>${aralik ? ` (${esc(aralik)})` : ''}</span>${ikon('sag', 'k bts-ok')}</button>`;
+// Tavsiyedeki süre başlıkla çelişmez: 1–6 gün "bu hafta", ≤ 28 gün en çok "~4 hafta", 29–42 gün "~5 / ~6 hafta"
+export function haftaYazisi(gun) {
+  if (gun < 7) return 'bu hafta';
+  const h = Math.round(gun / 7);
+  return `~<b>${gun <= TAVSIYE_GUN.bekle ? Math.min(4, Math.max(1, h)) : Math.max(5, Math.min(6, h))} hafta</b> sonra`;
 }
+
+// Tür kartındaki TEK satır (bedenEkran.kartHtml, eski "L'e göğüs 3 cm" satırının yerine):
+//   tamam  : "L'e karın 10,5 cm, ~4 Nisan" (dokununca alt sayfa)
+//   gizli  : "L'e karın 10,5 cm; ölçtükçe takvim belirir" (nedene göre; pantolon beli yoksa ve hatada yalnız cm)
+//   sınırda: "Sınırdasın; L de olabilir" ("arada" açıklaması zaten yazıyorsa satır yok)
+export function kartSatiri(tk, tablo = { tur: tk?.tur, marka: tk?.marka }) {
+  if (!tk) return '';
+  if (tk.durum === 'sinirda') return tk.arada ? '' : `<p class="beden-takvim-satir gizli-takvim" data-takvim-sinir>${ikon('mezura', 'k')}<span>${esc(sinirdaMetni(tk))}</span></p>`;
+  const cm = kalanMetni(tk.hedef);
+  if (tk.durum !== 'tamam') {
+    const ek = GIZLI[gizliAnahtar(tk.neden)][1];
+    return `<p class="beden-takvim-satir gizli-takvim" data-takvim-gizli="${esc(tk.neden)}">${ikon('mezura', 'k')}<span>${esc(cm)}${ek ? `; ${ek}` : ''}</span></p>`;
+  }
+  const { orta, aralik } = tarihYazisi(tk.gecisler[0]);
+  return `<button type="button" class="beden-takvim-satir" data-takvim-ac="${tablo.tur}" data-marka="${esc(tablo.marka)}" aria-label="Beden takvimi: ${esc(cm)}, ${esc(orta)}${aralik ? ` (${esc(aralik)})` : ''}">${ikon('takvim', 'k')}<span class="bts-yazi">${esc(cm)}, <b>${esc(orta)}</b></span>${ikon('sag', 'k bts-ok')}</button>`;
+}
+// Kartın görünen satır metni (testler ve ≤ 60 karakter denetimi için)
+export const kartSatiriMetni = (tk) => kartSatiri(tk).replace(/<svg[^]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
 
 // Alışveriş tavsiyesi: en yakın geçişe göre (kocKarti bilgi, kompakt); eşik dışında boş
 export function tavsiyeKarti(takvimler) {
   const en = takvimler.filter((t) => t?.durum === 'tamam').sort((a, b) => a.gecisler[0].gun - b.gecisler[0].gun)[0];
   const sev = en && tavsiyeSeviyesi(en.gecisler[0].gun);
   if (!sev) return '';
-  const hafta = Math.max(1, Math.round(en.gecisler[0].gun / 7));
   return kocKarti({
     seviye: 'bilgi', simge: 'canta', ust: 'Alışveriş', baslik: TAVSIYE[sev], kompakt: true, veri: `data-takvim-tavsiye="${sev}"`,
-    metin: `Tahmine göre ${TUR_AD[en.tur].toLocaleLowerCase('tr')} bedenin ~<b>${hafta} hafta</b> sonra ${esc(kisaAd(en.gecisler[0].beden))} olur.`,
+    metin: `Tahmine göre ${TUR_AD[en.tur].toLocaleLowerCase('tr')} bedenin ${haftaYazisi(en.gecisler[0].gun)} ${esc(kisaAd(en.gecisler[0].beden))} olur.`,
   });
 }
 
@@ -117,7 +188,7 @@ export function ortakUfuk(takvimler) {
   return Math.max(EN_AZ_UFUK, Math.ceil((son * 1.08) / 7) * 7);
 }
 export function seritHtml(tk, ufuk, genislik = 328) {
-  const yazilar = tk.gecisler.map((x) => { const { ana, aralik } = takvimYazisi(x); return `${ana}${aralik ? ` (${aralik})` : ''}`; });
+  const yazilar = tk.gecisler.map((x) => { const { orta, aralik } = tarihYazisi(x); return `${yonelmeEki(kisaAd(x.beden))} ${orta}${aralik ? ` (${aralik})` : ''}`; });
   return zamanSeridi({ simdiki: kisaAd(tk.simdiki), gecisler: tk.gecisler.map((x) => ({ ...x, beden: kisaAd(x.beden) })), ufuk, genislik, etiket: `${TUR_AD[tk.tur]}, ${tk.marka}: bugün ${tk.simdiki}; ${yazilar.join('; ')}` });
 }
 // bloklar: [{ tur, marka, tk }] (bedenEkran.takvimBloklari). Saf; şeritler verilen genişlikte çizilir, sayfa açılınca
@@ -128,7 +199,10 @@ export function takvimSayfaHtml(bloklar, genislik = 328) {
   const kart = (b) => {
     const { tk } = b;
     const bas = `<div class="satir arasi"><h3>${TUR_AD[b.tur]}</h3>${tk?.durum === 'tamam' ? `<span class="kucuk ikincil">${esc(b.marka)}</span>` : ''}</div>`;
-    if (tk?.durum !== 'tamam') return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}" data-gizli>${bas}<p class="ikincil">${tk?.neden === 'pantolonBel' ? PANTOLON_METIN : GIZLI_METIN}</p></article>`;
+    if (tk?.durum !== 'tamam') {
+      const metin = tk?.durum === 'sinirda' ? sinirdaMetni(tk) : (GIZLI[gizliAnahtar(tk?.neden)][0] || GIZLI_METIN);
+      return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}" data-gizli>${bas}<p class="ikincil">${esc(metin)}</p></article>`;
+    }
     return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}">${bas}
       <p data-takvim-kopru>${esc(kopruMetni(tk))}</p>
       <div class="takvim-serit" data-serit="${b.tur}">${seritHtml(tk, ufuk, genislik)}</div>

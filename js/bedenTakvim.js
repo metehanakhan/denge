@@ -49,7 +49,9 @@ export function oran(olcumler, trend, bolge, cins) {
 
 // Çekirdek (beden_takvim.py `gecisler` ile aynı). projeksiyon: { iyi, orta, kotu: [[gün, kg]] gün sıralı };
 // bedenler: [[ad, alt, üst]] küçükten büyüğe. Döner: { durum: 'tamam' | 'uzak' | 'yok', … }
-export function takvimHesapla({ olcumler, trend, projeksiyon, bedenler, bolge, cins }) {
+// simdiki (isteğe bağlı, ekran için): şimdiki bedenin indeksi verilirse geçişler ondan başlar (önerinin kalıp, kumaş ve
+// geri bildirimle seçtiği beden; F5 çapraz inceleme). Verilmezse c0'ı içeren beden (beden_takvim.py ile aynı).
+export function takvimHesapla({ olcumler, trend, projeksiyon, bedenler, bolge, cins, simdiki = null }) {
   const gunler = Object.keys(trend).map(Number).sort((a, b) => a - b);
   const sonGun = gunler.at(-1);
   const son21 = gunler.filter((g) => g >= sonGun - TAKVIM.artisGun).map((g) => trend[g]);
@@ -60,6 +62,7 @@ export function takvimHesapla({ olcumler, trend, projeksiyon, bedenler, bolge, c
   // Şu anki beden: c0'ı içeren (üst sınırı c0'dan büyük ya da eşit olan ilk beden), yoksa en büyük
   let i = bedenler.findIndex(([, , u]) => c0 <= u);
   if (i < 0) i = bedenler.length - 1;
+  if (simdiki != null && simdiki >= 0 && simdiki < bedenler.length) i = simdiki;
   const sonuc = { durum: 'tamam', oran: yuvarla(b, 4), w: yuvarla(w, 3), oranKisisel: kisisel == null ? null : yuvarla(kisisel, 4), simdiki: bedenler[i][0], gecisler: [] };
   for (let j = i - 1; j > Math.max(-1, i - 1 - TAKVIM.enCokGecis); j--) {
     const hedef = bedenler[j][2] - PAY;
@@ -106,7 +109,8 @@ export function hallProjeksiyonu(p, kg0, ufuk = TAKVIM.ufukGun) {
 
 // Bir bölge ve beden tablosu için takvim. s: store durumu; bolge: gogus | bel | karin | pantolonBel | kalca.
 // Döner: takvimHesapla sonucu + her geçişe tarihler ({ tarih, erkenTarih, gecTarih }) ya da { durum: 'veriYok' }.
-export function bedenTakvimi(s, bolge, tablo, { bugun = anahtar(), projeksiyon = null } = {}) {
+// simdikiAd: şimdiki beden adı (takvimHesapla simdiki); tabloda yoksa yok sayılır.
+export function bedenTakvimi(s, bolge, tablo, { bugun = anahtar(), projeksiyon = null, simdikiAd = null } = {}) {
   if (!BOLGE[bolge]) return { durum: 'veriYok', neden: 'bolge' };
   const sut = tabloSutunu(tablo, bolge) || bolge;
   const ar = araliklar(tablo, sut);
@@ -117,7 +121,8 @@ export function bedenTakvimi(s, bolge, tablo, { bugun = anahtar(), projeksiyon =
   if (!olcumler.length || !tarti.length || bedenler.length < 2) return { durum: 'veriYok', neden: !olcumler.length ? 'olcum' : !tarti.length ? 'tarti' : 'tablo' };
   const trend = gunlukTrend(tarti, olcumler[0][0], bugun);
   const proj = projeksiyon || hallProjeksiyonu(s.profil, trend[0]);
-  const r = takvimHesapla({ olcumler, trend, projeksiyon: proj, bedenler, bolge, cins: s.profil?.cinsiyet === 'k' ? 'k' : 'e' });
+  const si = simdikiAd != null ? bedenler.findIndex((b) => b[0] === simdikiAd) : -1;
+  const r = takvimHesapla({ olcumler, trend, projeksiyon: proj, bedenler, bolge, cins: s.profil?.cinsiyet === 'k' ? 'k' : 'e', simdiki: si >= 0 ? si : null });
   if (r.gecisler) for (const x of r.gecisler) Object.assign(x, { tarih: gunEkle(bugun, x.gun), erkenTarih: x.erken != null ? gunEkle(bugun, x.erken) : null, gecTarih: x.gec != null ? gunEkle(bugun, x.gec) : null });
   return { ...r, olcumSayisi: olcumler.length };
 }
