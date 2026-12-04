@@ -982,9 +982,10 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .iskelet-satir { height: 14px; border-radius: var(--r-1); margin: var(--b-2) 0; background: rgb(var(--k-orta) / .5); }
 .iskelet-satir.kisa { width: 60%; }
 .beden-olculer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); }
-.beden-olcu { display: grid; gap: 2px; min-height: var(--dokun); padding: var(--b-2) var(--b-3); border-radius: var(--r-2); border: 1px solid rgb(var(--k-cizgi) / .6); background: rgb(var(--k-yuzey) / .5); color: var(--metin); text-align: left; }
+/* Denetim 7 (4): etiket iki satıra kırılınca değer komşularıyla aynı hizada kalsın (hücre sütun düzeni, değer altta) */
+.beden-olcu { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: var(--dokun); padding: var(--b-2) var(--b-3); border-radius: var(--r-2); border: 1px solid rgb(var(--k-cizgi) / .6); background: rgb(var(--k-yuzey) / .5); color: var(--metin); text-align: left; }
 .beden-olcu span { font-size: var(--y-12); color: var(--soluk); }
-.beden-olcu b { font-size: var(--y-16); font-variant-numeric: tabular-nums; }
+.beden-olcu b { margin-top: auto; font-size: var(--y-16); font-variant-numeric: tabular-nums; }
 .beden-olcu.bos b { color: var(--soluk); }
 /* Z6-F1: Ölçülerim %N tamam şeridi ve Giysi ölçülerim (onay bekler) */
 .olcu-serit { display: grid; gap: var(--b-2); padding: var(--b-3); border-radius: var(--r-3); background: rgb(var(--k-yuzey) / .5); border: 1px solid rgb(var(--k-cizgi) / .6); }
@@ -1009,8 +1010,13 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .beden-yol { display: flex; gap: var(--b-2); align-items: center; margin: 0; font-size: var(--y-14); color: var(--metin); }
 .beden-yol .ikon { color: var(--iyi); }
 .beden-his { display: flex; flex-wrap: wrap; gap: var(--b-2); align-items: center; }
-.beden-meta { margin: 0; }
-.beden-meta a { color: var(--vurgu-yazi); }
+/* Y-19: kaynak satırı yerine tek güven çipi + (?) */
+.beden-meta { margin: 0; display: flex; align-items: center; gap: var(--b-2); }
+.rozet.guven-yuksek { background: rgb(63 207 142 / .15); color: var(--iyi); border-color: transparent; }
+.beden-meta .rozet.uyari, .beden-meta .rozet.notr { border-color: transparent; }
+/* Denetim 7 (5): 360 px'te beden tek satır ("W44, L32"), aralık küçük yazı */
+.beden-tablo .bt-beden b { white-space: nowrap; }
+.beden-tablo .bt-aralik { font-size: var(--y-12); white-space: nowrap; }
 .tablo-kap { overflow-x: auto; }
 .beden-tablo { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .beden-tablo th, .beden-tablo td { text-align: left; padding: var(--b-2); border-bottom: 1px solid rgb(var(--k-cizgi) / .5); vertical-align: middle; }

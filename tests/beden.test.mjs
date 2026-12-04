@@ -21,7 +21,7 @@ test('KAYNAK_TABLOLAR örneği: göğüs 125 cm → Zara yok, H&M 2XL, Nike XXL,
   assert.ok(hm.notlar.some((n) => /bel/.test(n)), 'bel daha büyük bedeni gösterince not');
 });
 
-test('bir alt bedene kalan: H&M XL\'ye göğüs 6 cm, bel 15 cm', () => {
+test('bir alt bedene kalan: H&M XL\'e göğüs 6 cm, bel 15 cm', () => {
   const t = tablo('hm-e-ust');
   const r = B.bedenOner(t, KISI);
   assert.deepEqual(B.birAltBeden(t, KISI, r.i), { beden: 'XL', kalan: [{ m: 'gogus', cm: 6 }, { m: 'bel', cm: 15 }] });
@@ -91,14 +91,13 @@ test('geri bildirim sapması: dar → büyük, bol → küçük; sınırlı', ()
   assert.equal(B.bedenOner(t, { gogus: 116 }, { sapma: 4 }).beden, '2XL', '2 kez "dar geldi" → bir üst beden');
 });
 
-test('giysi türleri: gömlekte yaka, pantolonda pantolon beli (yoksa bel), Nike altta kalçaya göre', () => {
+test('giysi türleri: gömlekte yaka, pantolonda yalnız pantolon beli (yoksa ölçüm çağrısı), Nike altta kalçaya göre', () => {
   const asos = tablo('asos-e-gomlek');
   assert.equal(B.bedenOner(asos, { boyun: 41, gogus: 98 }).beden, 'M');
   assert.equal(B.bedenOner(asos, { boyun: 44, gogus: 98 }).beden, 'XL', 'yaka büyükse büyük beden');
   const lcw = tablo('lcw-e-pantolon');
-  const r = B.bedenOner(lcw, { bel: 99, kalca: 112 });
-  assert.equal(r.beden, 'XL (54)');
-  assert.ok(r.notlar.some((n) => /Pantolon belini/.test(n)), 'pantolon beli yoksa uyarı');
+  assert.deepEqual(B.bedenOner(lcw, { bel: 99, kalca: 112 }), { durum: 'olcuYok', eksik: ['pantolonBel'] }, 'doğal bel pantolon belinin yerine geçmez');
+  assert.equal(B.bedenOner(lcw, { pantolonBel: 99, kalca: 112 }).beden, 'XL (54)');
   const nike = tablo('nike-e-pantolon');
   assert.equal(B.bedenOner(nike, { pantolonBel: 112, kalca: 115 }).beden, 'XL', 'Nike: kalçaya göre');
   assert.equal(B.bedenOner(tablo('mavi-e-jean'), KISI).uzunluk, 'L32', 'iç bacak 82 → L32');
@@ -107,7 +106,8 @@ test('giysi türleri: gömlekte yaka, pantolonda pantolon beli (yoksa bel), Nike
 
 test('ölçü yaşı: 30 günden eski ölçüde güven düşer', () => {
   assert.equal(B.olcuYasi({ gogus: '2026-10-01' }, 'ust', '2026-11-30'), 60);
-  assert.equal(B.olcuYasi({ bel: '2026-11-20', kalca: '2026-11-01' }, 'pantolon', '2026-11-30'), 29, 'pantolon beli yoksa bel tarihi');
+  assert.equal(B.olcuYasi({ bel: '2026-11-20', kalca: '2026-11-01' }, 'pantolon', '2026-11-30'), 29, 'pantolon beli yoksa bel tarihi sayılmaz, kalçanınki');
+  assert.equal(B.olcuYasi({ bel: '2026-10-01' }, 'jean', '2026-11-30'), null, 'jean: yalnız bel varsa yaş yok');
   assert.equal(B.bedenOner(tablo('nike-e-ust'), KISI, { yas: 60 }).guven, 'orta');
   assert.equal(B.bedenOner(tablo('nike-e-ust'), KISI, { yas: 5 }).guven, 'yuksek');
   assert.equal(B.bedenOner(tablo('hm-e-ust'), KISI, { yas: 60 }).guven, 'dusuk', 'yaklaşık tablo + eski ölçü');
@@ -154,7 +154,7 @@ test('tablolar: bütünlük (kaynak, tarih, sıralı aralıklar, geçerli tür)'
 // Yapay test profilleri (kişinin gerçek ölçüleri değil; koordinatör kararları 4)
 const GOBEK = { gogus: 110, karin: 123, kalca: 124, pantolonBel: 111, icBacak: 84, boy: 184 };
 const UZUN = { ...GOBEK, boy: 190, icBacak: 88 };
-const YAKIN = { gogus: 110, karin: 114, kalca: 112, pantolonBel: 104 };
+const YAKIN = { gogus: 110, karin: 111, kalca: 112, pantolonBel: 104 };
 
 test('F0 vektörü: göbek büyük → Zara yok, H&M XL, Nike XL, Adidas 2XL, Koton 3XL, LCW 2XL, Mango XXL, ASOS XXL (3XL yok), Mavi W44', () => {
   const z = B.bedenOner(tablo('zara-e-ust'), GOBEK);
@@ -290,7 +290,7 @@ test('F0.3 kumaş: arada → esnek küçük, esnek değil büyük, bilmiyorum b�
 });
 
 test('F0.4–6 notlar: pazu (× 0,36), uyluk (× 0,6), uzun boy (≥ 185)', () => {
-  const g = tablo('koton-e-gomlek'); // 2XL göğüs üst sınırı 114 → 41,04
+  const g = tablo('koton-e-gomlek'); // 2XL göğüs üst sınırı 111 → 41,04
   const g2 = (pazu) => B.bedenOner(g, { gogus: 112, boyun: 42, pazu });
   assert.equal(g2(41.1).beden, '2XL');
   assert.ok(g2(41.1).notlar.includes(B.NOT.pazu));
@@ -347,4 +347,75 @@ test('F0: jean/pantolonda bir alt bedene kalan yalnız pantolon beliyle (vücut 
   const r = B.bedenOner(t, o);
   assert.deepEqual(B.birAltBeden(t, o, r.i), { beden: 'W42', kalan: [{ m: 'pantolonBel', cm: 2.5 }] });
   assert.deepEqual(B.birAltBeden(tablo('hm-e-ust'), KISI, 6).kalan.map((k) => k.m), ['gogus', 'bel'], 'üstte bel sütunu vücut belidir');
+});
+
+// ---------- Denetim 7 (Z6-F1, 1.14.1) ----------
+// Yapay yeni kullanıcı: yalnız doğal bel ve boyun girilmiş (kimsenin gerçek ölçüsü değil)
+const YENI = { bel: 124, boyun: 42, boy: 176 };
+
+test('Denetim 7 (1): pantolon beli yokken hiçbir pantolon ya da jean tablosu "yok" demez, ölçüm çağrısı döner', () => {
+  const alt = TABLOLAR.filter((t) => ['pantolon', 'jean'].includes(t.tur));
+  assert.ok(alt.length >= 8, 'pantolon ve jean tabloları');
+  for (const t of alt) {
+    for (const o of [YENI, { ...YENI, kalca: 123 }, { ...YENI, kalca: 123, icBacak: 80, karin: 130 }]) {
+      const r = B.bedenOner(t, o);
+      assert.equal(r.durum, 'olcuYok', `${t.id}: öneri yerine ölçüm çağrısı`);
+      assert.deepEqual(r.eksik, ['pantolonBel'], t.id);
+    }
+    assert.notEqual(B.bedenOner(t, { ...YENI, pantolonBel: 108, kalca: 118 }).durum, 'olcuYok', `${t.id}: pantolon beli girilince öneri var`);
+  }
+  for (const cins of ['e', 'k']) for (const tur of ['pantolon', 'jean']) assert.deepEqual(B.alternatifler(TABLOLAR, tur, YENI, cins), [], `${cins} ${tur}: alternatif yok`);
+  // Bir alt bedene kalan da doğal belle hesaplanmaz
+  assert.deepEqual(B.birAltBeden(tablo('mavi-e-jean'), { bel: 124 }, 3).kalan, []);
+});
+
+test('Denetim 7 (1): tamamlanma pantolon belini eksik sayar ("Eksik: pantolon beli, iç bacak")', async () => {
+  // olcuTamamlik değeri tests/giysi-olcu.test.mjs'te (store ortamı orada kurulu)
+  const { readFileSync } = await import('node:fs');
+  const e = readFileSync(new URL('../js/bedenEkran.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(e, /pantolonBel \?\? olcu\.bel/, 'ekranda doğal bel pantolon belinin yerine geçmez');
+  assert.match(e, /olcuTamamlik\(secTur, olcu\)/);
+  assert.match(e, /pantolonBekler \? pantolonCagrisi\(\)/, 'sonuç kartları yerine ölçüm çağrısı');
+  assert.match(e, /data-olcu-al="pantolonBel"/);
+  const m = readFileSync(new URL('../js/beden.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(m, /pantolonBel \?\? olcu\.bel|v\('bel'\)/, 'motorda doğal bel yedeği yok');
+});
+
+// Okunuş tablosu: sayı son kelimesiyle, harf bedenler giyim dilindeki okunuşuyla (es, em, el, eksel)
+const EK_TABLOSU = [
+  ['W40', 'kırk', "W40'a"], ['W42', 'iki', "W42'ye"], ['W44', 'dört', "W44'e"], ['W36', 'altı', "W36'ya"], ['W30', 'otuz', "W30'a"],
+  ['W28', 'sekiz', "W28'e"], ['W29', 'dokuz', "W29'a"], ['W31', 'bir', "W31'e"], ['W33', 'üç', "W33'e"], ['W35', 'beş', "W35'e"],
+  ['W37', 'yedi', "W37'ye"], ['L32', 'iki', "L32'ye"], ['50', 'elli', "50'ye"], ['60', 'altmış', "60'a"], ['70', 'yetmiş', "70'e"],
+  ['80', 'seksen', "80'e"], ['90', 'doksan', "90'a"], ['20', 'yirmi', "20'ye"], ['10', 'on', "10'a"], ['100', 'yüz', "100'e"],
+  ['S', 'es', "S'e"], ['M', 'em', "M'e"], ['L', 'el', "L'e"], ['XS', 'es', "XS'e"], ['XL', 'el', "XL'e"], ['XXL', 'el', "XXL'e"],
+  ['2XL', 'el', "2XL'e"], ['3XL', 'el', "3XL'e"], ['4XL', 'el', "4XL'e"],
+  ['XL (54)', 'el', "XL'e (54)"], ['54 (W38)', 'dört', "54'e (W38)"],
+  ['Kiloa', 'kiloa', "Kiloa'ya"], ['Koton', 'koton', "Koton'a"], ['Mavi', 'mavi', "Mavi'ye"],
+];
+test('Denetim 7 (2): yönelme eki okunuşa göre (W40\'a, W42\'ye, XL\'e)', async () => {
+  for (const [ad, ok, beklenen] of EK_TABLOSU) {
+    if (!ad.includes('(')) assert.equal(B.okunus(ad), ok, `${ad} okunuşu`);
+    assert.equal(B.yonelmeEki(ad), beklenen, ad);
+  }
+  // Ekranda sabit "'ye" kalmadı: bir alt bedene kalan ve İlerleme'deki beden geçmişi satırı aynı yardımcıyla
+  const { readFileSync } = await import('node:fs');
+  const e = readFileSync(new URL('../js/bedenEkran.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(e, /\}'ye /);
+  assert.equal((e.match(/yonelmeEki\(alt\.beden\)/g) || []).length, 2);
+  // Asistanın gerçek metni: jean'de W44 önerisinde bir alt beden W42 → "W42'ye"
+  const t = tablo('mavi-e-jean');
+  const o = { pantolonBel: 113.8 };
+  const alt = B.birAltBeden(t, o, B.bedenOner(t, o).i);
+  assert.equal(B.yonelmeEki(alt.beden), "W42'ye");
+});
+
+test('Denetim 7 (3) Y-19: kaynak satırı tek güven çipi + (?); kaynak, tarih ve "Tabloyu düzelt" (?) içinde', async () => {
+  const { readFileSync } = await import('node:fs');
+  const e = readFileSync(new URL('../js/bedenEkran.js', import.meta.url), 'utf8');
+  const meta = e.match(/<p class="beden-meta">.*<\/p>/)[0];
+  assert.match(meta, /class="rozet \$\{GUVEN_SINIF\[r\.guven\]\}"/);
+  assert.match(meta, /class="soru" data-beden-kaynak=/);
+  assert.doesNotMatch(meta, /Tabloyu düzelt|t\.not|t\.kaynak|tarihYaz/, 'meta satırında yalnız çip ve (?)');
+  assert.match(e, /hikayeAc\(\{ konu: `\$\{t\.marka\} tablosu`, kartlar \}\)/, 'mevcut hikâye bileşeni');
+  assert.match(e, /eylem: \{ ad: 'Tabloyu düzelt', calistir: duzelt \}/);
 });

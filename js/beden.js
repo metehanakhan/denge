@@ -52,6 +52,36 @@ export function bulunmaEki(ad) {
   const sert = 'fstkçşhp'.includes(k.at(-1));
   return `${ad}'${sert ? 't' : 'd'}${'aıou'.includes(unlu) ? 'a' : 'e'}`;
 }
+// Türkçe yönelme eki okunuşa göre (koordinatör denetimi 7): "W40'a", "W42'ye", "XL'e", "Kiloa'ya".
+// Sayı son kelimesinin okunuşuyla (40 "kırk", 42 "iki", 36 "altı"); harf bedenler giyim dilindeki
+// okunuşuyla: S "es", M "em", L "el", XL "eksel", 2XL "iki eksel" (hepsi "'e"). Parantezli adda ek
+// parantezden önce gelir: "XL (54)" → "XL'e (54)".
+const BIRLER = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+export const HARF_OKUNUS = { S: 'es', M: 'em', L: 'el' };
+// Bir sayının okunuşundaki son kelime: 40 → "kırk", 52 → "iki", 100 → "yüz"
+export function sayiSonKelime(n) {
+  if (n % 10) return BIRLER[n % 10];
+  if (n % 100) return ONLAR[(n / 10) % 10];
+  if (!n) return BIRLER[0];
+  return n % 1000 ? 'yüz' : 'bin';
+}
+// Adın okunuşu (yalnız son kelimesi önemli)
+export function okunus(ad) {
+  const sayi = ad.match(/(\d+)$/);
+  if (sayi) return sayiSonKelime(+sayi[1]);
+  const harf = ad.match(/^\d*X*([SML])$/);
+  if (harf) return HARF_OKUNUS[harf[1]];
+  return ad.toLocaleLowerCase('tr');
+}
+export function yonelmeEki(ad) {
+  const p = String(ad).match(/^(.*?)(\s*\(.*\))$/);
+  if (p && p[1]) return yonelmeEki(p[1]) + p[2];
+  const o = okunus(String(ad));
+  const unlu = [...o].reverse().find((c) => 'aeıioöuü'.includes(c)) || 'e';
+  const kalin = 'aıou'.includes(unlu);
+  return `${ad}'${'aeıioöuü'.includes(o.at(-1)) ? 'y' : ''}${kalin ? 'a' : 'e'}`;
+}
 // Tablonun son bedeninden bir sonraki adı tahmin et (W44 → W46, 60 → 62); kalıp yoksa "XXL+"
 export function komsuAd(tablo, yon) {
   const l = tablo.bedenler.map((b) => b.ad);
@@ -143,8 +173,10 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   const karinD = olcu.karin ?? olcu.bel;
   const gobek = UST_GIYIM.includes(tablo.tur) && olcu.gogus != null && karinD != null && karinD >= olcu.gogus + F0.gobekFark
     ? { fark: karinD - olcu.gogus, deger: Math.max(olcu.gogus, karinD - F0.gobekPay) } : null;
-  // Pantolonda pantolon beli yoksa bel kullanılır (daha az doğru)
-  const deger = (m) => (m === 'pantolonBel' && olcu.pantolonBel == null ? v('bel') : m === 'gogus' && gobek ? gobek.deger + sapma : v(m));
+  // Pantolon ve jean yalnız pantolon beliyle önerilir (denetim 7): doğal bel pantolon belinden genelde büyüktür,
+  // yerine kullanılırsa kilolu yeni kullanıcıya her markada "yok" çıkar. Pantolon beli yoksa ölçüm çağrısı döner.
+  if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null) return { durum: 'olcuYok', eksik: ['pantolonBel'] };
+  const deger = (m) => (m === 'gogus' && gobek ? gobek.deger + sapma : v(m));
   const birincil = tablo.birincil || tur.birincil;
   const kullan = birincil.filter((m) => deger(m) != null && araliklar(tablo, tabloSutunu(tablo, m)));
   if (!kullan.length) return { durum: 'olcuYok', eksik: birincil.filter((m) => deger(m) == null) };
@@ -203,7 +235,6 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
     const x = olcuIndeksi(tablo, sutM, d);
     if (x?.disari === 'buyuk' || (x && x.i > i)) notlar.push(`${OLCU_AD[m]} ölçün (${fmt(d)} cm) daha büyük bedeni gösteriyor; ${m === 'icBacak' ? 'paça boyunu kontrol et' : `${OLCU_AD[m]}de dar gelebilir`}.`);
   }
-  if (tur.id === 'pantolon' && olcu.pantolonBel == null) notlar.push('Pantolon belini ölçersen öneri daha doğru olur (pantolonun oturduğu yer).');
   // F0.4 pazu (gömlek, ceket): bedenin göğüs üst sınırının %36'sından büyükse
   const gAr = CEKET_GOMLEK.includes(tablo.tur) && olcu.pazu != null ? araliklar(tablo, 'gogus')?.[i] : null;
   if (gAr && olcu.pazu > gAr[1] * F0.pazuOran) notlar.push(NOT.pazu);
@@ -238,7 +269,7 @@ export function tabloSutunu(tablo, m) {
   return m;
 }
 
-// Bir alt bedene kalan: alt bedenin sütunlarındaki üst sınıra göre (ör. "XL'ye göğüs 6 cm, bel 15 cm")
+// Bir alt bedene kalan: alt bedenin sütunlarındaki üst sınıra göre (ör. "XL'e göğüs 6 cm, bel 15 cm")
 export function birAltBeden(tablo, olcu, i, { sapma = 0 } = {}) {
   if (i <= 0) return null;
   const alt = tablo.bedenler[i - 1];
@@ -248,7 +279,7 @@ export function birAltBeden(tablo, olcu, i, { sapma = 0 } = {}) {
     if (m === 'bel' && ALT_GIYIM.includes(tablo.tur)) continue;
     const sut = tabloSutunu(tablo, m);
     if (!sut || !alt[sut]) continue;
-    const d = m === 'pantolonBel' ? olcu.pantolonBel ?? olcu.bel : olcu[m];
+    const d = olcu[m];
     if (d == null) continue;
     const a = araliklar(tablo, sut)[i - 1];
     if (!a) continue;
@@ -268,7 +299,7 @@ export function sapmaHesapla(geribildirim = [], marka, tur) {
 // Ölçüler ne kadar eski? (gün). Birincil ölçülerin en eskisi.
 export function olcuYasi(tarihler, tur, bugun) {
   const g = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
-  const l = turBul(tur).birincil.map((m) => tarihler[m === 'pantolonBel' && !tarihler.pantolonBel ? 'bel' : m]).filter(Boolean);
+  const l = turBul(tur).birincil.map((m) => tarihler[m]).filter(Boolean);
   return l.length ? Math.max(...l.map((t) => g(t, bugun))) : null;
 }
 
