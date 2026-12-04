@@ -2,6 +2,16 @@
 
 APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **Sorun: …** yaz (ne oldu, hangi ekranda). Bitince bu dosyayı Code'a ver (Prompt 16).
 
+## 1.14.1'de dene (8 madde; ön sürüm `kiloa-1.14.1-on.apk`, 1.14.0'ın üstüne kurulur, veriler korunur)
+- [ ] **Kilo kartı az tartı:** 1–6 tartıda büyük sayı son tartı, altında "ilk tartıdan … kg", noktalar ve "(3/7)" sayacı; düz çizgi ya da koyu bant yok.
+- [ ] **Ölçüm modu kaymıyor:** Ölçüm > bir bölge > Bul / Sar / Oku: sayfa aşağı kaymıyor, etiketler görselin içinde.
+- [ ] **Kaydırma konumu:** Ölçüm'de aşağı kaydır, bir bölge aç, kapat; sayfa eski konumuna dönüyor mu?
+- [ ] **Selamlama:** Bugün'de selam tek satır, ad yarıda kesilmiyor; dar ekranda tarih "Cum, 4 Ara" tek satır.
+- [ ] **Beden asistanı, pantolon beli yokken:** Jean ve pantolonda "Önce pantolon belini ölç"; hiçbir markada "Yok" yok. Kalça girilince Nike ve Adidas kalçadan önerir.
+- [ ] **Ekler:** "W40'a", "W42'ye", "XL'e", "Nike'ta" gibi ekler doğru okunuyor.
+- [ ] **Gün teması kabarcıkları:** Ayarlar > Görünüm > Açık; bir (?) anlatımında renkli dairelerdeki yazılar net ve okunur.
+- [ ] **Genel yazı azlığı:** Bugün, Öğünler, İlerleme, Ölçüm ve Ayarlar eskisinden sade; açıklamalar (?) içinde. Okunması zor ya da eksik kalan bir yer var mı?
+
 ## 1.14.0'da dene (5 madde)
 - [ ] **Grafikler:** İlerleme'de kilo ve kalori grafiğine dokun ve parmağını kaydır; seçilen günün değeri kartın üstünde görünüyor, parmağı kaldırınca 1,5 sn sonra geri dönüyor. "Değerler" tablo açıyor.
 - [ ] **Tansiyon:** Ölçüm > Sağlık > Tansiyon: her ölçüm daire (büyük) ve elmas (küçük) olarak görünüyor, 1H / 1A / 3A değişiyor, altta "Normal · … gün" özeti var.

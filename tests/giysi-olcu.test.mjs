@@ -100,6 +100,9 @@ test('F1 "Ölçülerim %N tamam": yalnız seçili türün şart ölçüleri (en 
   assert.deepEqual(G.olcuTamamlik('gomlek', o), { yuzde: 50, tamam: ['gogus'], eksik: ['boyun'] });
   assert.deepEqual(G.olcuTamamlik('jean', o), { yuzde: 50, tamam: ['pantolonBel'], eksik: ['icBacak'] });
   assert.deepEqual(G.olcuTamamlik('pantolon', {}), { yuzde: 0, tamam: [], eksik: ['pantolonBel', 'kalca'] });
+  // Denetim 7 (1): yalnız doğal bel girilmiş yeni kullanıcıda pantolon beli eksik sayılır (yapay profil)
+  assert.deepEqual(G.olcuTamamlik('jean', { bel: 124, boyun: 42 }), { yuzde: 0, tamam: [], eksik: ['pantolonBel', 'icBacak'] });
+  assert.deepEqual(G.olcuTamamlik('pantolon', { bel: 124, boyun: 42 }).eksik, ['pantolonBel', 'kalca']);
   assert.equal(G.olcuTamamlik('takim', { ...o, kolBoyu: 60 }).yuzde, 100, 'isteğe bağlı ölçüler sayılmaz');
   for (const l of Object.values(G.SART_OLCULER)) assert.ok(l.length >= 1 && l.length <= 3);
   const e = readFileSync(new URL('../js/bedenEkran.js', import.meta.url), 'utf8');
