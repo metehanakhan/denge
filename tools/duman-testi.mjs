@@ -571,5 +571,6 @@ await adim('K8 kelime bütçesi: beş sekme, demo ve yeni profil, 390 px (tam: t
 // ---------- Kapanış ----------
 const basarisiz = sonuclar.filter((x) => !x.tamam);
 console.log(`\n${sonuclar.length - basarisiz.length}/${sonuclar.length} adım geçti${hatalar.length ? ` · konsol hatası: ${hatalar.length}` : ''}`);
+if (hatalar.length) console.log('  konsol hataları:\n  ' + [...new Set(hatalar)].slice(0, 5).map((h) => String(h).slice(0, 200)).join('\n  '));
 await kapat();
 process.exit(basarisiz.length ? 1 : 0);

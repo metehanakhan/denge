@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **1.14.1 BEDEN ASİSTANI ONAY BEKLİYOR (A, 4 Aralık): Denetim 7 + kararlar 9 main'de (b2f8334), koordinatör yeniden denesin; onaylanırsa A `v1.14.1-on` ön sürümünü yayınlar.**
+  - Denetim 7 (1)–(5) ve çapraz incelemenin on maddesi: pantolon/jean yalnız pantolon beliyle, yoksa "Önce pantolon belini ölç" (hiçbir yerde "yok" yok); Nike ve Adidas (birincil kalça) kalçadan önerir + "Kalçana göre; pantolon belini ölçünce kesinleşir"; eski doğal bel geçiş kayıtları göçle temizlendi, sahte "bir beden küçüldün" kutlaması ve rozeti yok (test); ek tek kaynak (`okunus` + `EK_OZEL`): W40'a / W40'ta, Nike'a / Nike'ta, Mavi'ye, "Levi's markasında"; Y-19 güven çipi + (?) (kaynak, tarih, "Tabloyu düzelt"; iç belge yolu görünmez, "Kiloa beden rehberi"); 360 px ızgara ve tablo; pantolon beli yokken tek çağrı.
+  - **Onayına sunulan iki küçük karar:** "S" bedeninde ek "S'e" ve "S'de"; 320 px'te üst giyim tablosu 4 px yatay kayıyor (hedef 360/412, dokunulmadı).
+  - A ayrıca: Gün teması hikâye kabarcıklarında bulanık beyaz kontur düzeltildi (beyaz yazı + dolgunun altında koyu kontur); kullanıcıya görünen "koordinatör eklentisi" ifadesi tablo notundan kaldırıldı.
+  - Görüntüler `docs/tasarim/onay/beden/f0-*`, `f1-*` (140; yeni ve beden-yapay profilleri, iki tema, 360/412; yeni yerler `f1-nike-pantolon-*`, `f1-nike-kalca-*`, `f1-bedenim-*`). TELEFON_TESTI'nde "1.14.1'de dene" (6 madde).
+  - Kapılar (main b2f8334 + düzeltmeler): birim 335/335, duman 27/27, taşma 35 yer × 3 × 2 temiz, K8 tamam, gizlilik TEMİZ.
 - **DENETİM 7 / Z6-F1 ONAY BEKLİYOR (4 Aralık, ajan):** beş madde yapıldı, yayın yok.
   - (1) Pantolon ve jean yalnız pantolon beliyle; yoksa sonuç kartları ve tablo yerine "Önce pantolon belini ölç" (Ölçüm'deki pantolon beli girişine gider). Tamamlanma "Eksik: pantolon beli, iç bacak". Motorda doğal bel yedeği kalktı (`bedenOner`, `birAltBeden`, `olcuYasi`).
   - (2) `yonelmeEki` (`js/beden.js`, `bulunmaEki`nin yanında): W40'a, W42'ye, W44'e, W36'ya, W30'a; harf bedenler giyim okunuşuyla "e" (S'e, M'e, L'e, XL'e, 2XL'e); "XL (54)" → "XL'e (54)". Asistan ve İlerleme beden geçmişi satırı.
