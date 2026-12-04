@@ -1,6 +1,6 @@
 # Durum tablosu (A günceller; ANA_PLAN §7)
 
-Son güncelleme: 4 Aralık 2026, A. **1.14.1: ön sürüm yok, Denetim 7 (beden asistanı, beş madde) bekleniyor** (koordinatör kararları 8). Öteki 1.14.1 maddeleri koordinatörden geçti.
+Son güncelleme: 4 Aralık 2026, A. **1.14.1: ön sürüm yok, Denetim 7 (beden asistanı, beş madde) bekleniyor** (koordinatör kararları 8). Öteki 1.14.1 maddeleri koordinatörden geçti. 1.15.0 işleri `on/1.15.0` entegrasyon dalında toplanır (main 1.14.1 için temiz kalır).
 
 | Madde | Sürüm | Durum | Dal | Kapılar | Not |
 |---|---|---|---|---|---|
@@ -10,7 +10,8 @@ Son güncelleme: 4 Aralık 2026, A. **1.14.1: ön sürüm yok, Denetim 7 (beden 
 | Gizlilik: yapay beden profili | 1.14.1 | Birleşti | main (0e2b24b, 7ff9754) | K2, K3 | Geçmiş yeniden yazılmadı (kullanıcı kararı) |
 | Z6-F1 düzeltmeleri ve yeniden çekim | 1.14.1 | Birleşti | main (0e2b24b) | K3, K4, K6, K7 | Geri tuşu katman sırası düzeltildi |
 | Denetim 7: pantolon beli yokken öneri yok (ENGEL), ek eki, Y-19 güven çipi, 360 px ızgara ve tablo | 1.14.1 | Ajan çalışıyor | ajan worktree | K2, K4, K6, K7 | Sonra F1 yeniden çekim ve ONAY BEKLİYOR |
-| Y4: kurulum 10 ekran, ilk 3 gün soruları, kademeli protein | 1.15.0 | Ajan çalışıyor | ajan worktree | K1, K2, K4 | |
+| Y4: kurulum 10 ekran, ilk günlerin soruları, kademeli protein | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (6b7e25d) | K2, K3 (engel düzeltildi), K4, K7, K8 | K1: protein vektörü koordinatörde; tasarım onayı bekliyor |
+| Y5: şablonlar, hızlı kalori, halk ağzı sözlüğü | 1.15.0 | Ajan çalışıyor | ajan worktree (taban on/1.15.0) | | |
 | İ-08 seyrek uyku | 1.14.1 | Bitti | main (5c18fe7) | K4 | Son 30 günün noktaları ve 7–9 saat bandı |
 | Ö-08 nokta rengi satırı | 1.14.1 | Gerek yok | | | Zaten bir kez kapatılınca çıkmıyor |
 | İ-05 selamlama, Y-04, Y-17, Y-20 | 1.14.1 | Bitti | main (4098336, 624a9eb) | K4, K8 | Denetim 6 dahil |
