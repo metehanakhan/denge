@@ -1682,6 +1682,14 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .hizli-secenek b { font-size: 1rem; margin-top: 8px; }
 .hizli-secenek > span:last-child { font-size: .8125rem; color: var(--metin-2); }
 .hizli-secenek:first-child { grid-column: 1 / -1; min-height: 92px; }
+/* Y5b: "Hızlı ekle" çipleri (300 / 500 / 800 kcal, Dışarıda yemek); dar ekranda iki satıra kırılır, kaymaz */
+.hizli-baslik { font-size: .8125rem; font-weight: 700; color: var(--metin-2); margin: var(--b-4) 2px 0; }
+.hizli-kcal { flex-wrap: wrap; overflow: visible; }
+.hizli-kcal .cip { min-height: 44px; }
+/* Y5a: şablon satırı (ad, içerik, toplam kcal, Ekle) */
+.sablon-satir .esnek { min-width: 0; }
+.sablon-satir .esnek > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sablon-satir .dugme { flex: none; }
 
 .kutu-alt .su-dugmeler { flex-wrap: nowrap; flex: none; }
 .kutu-alt .kutu-not { min-width: 0; }
