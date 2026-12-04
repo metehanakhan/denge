@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **DENETİM 7 / Z6-F1 ONAY BEKLİYOR (4 Aralık, ajan):** beş madde yapıldı, yayın yok.
+  - (1) Pantolon ve jean yalnız pantolon beliyle; yoksa sonuç kartları ve tablo yerine "Önce pantolon belini ölç" (Ölçüm'deki pantolon beli girişine gider). Tamamlanma "Eksik: pantolon beli, iç bacak". Motorda doğal bel yedeği kalktı (`bedenOner`, `birAltBeden`, `olcuYasi`).
+  - (2) `yonelmeEki` (`js/beden.js`, `bulunmaEki`nin yanında): W40'a, W42'ye, W44'e, W36'ya, W30'a; harf bedenler giyim okunuşuyla "e" (S'e, M'e, L'e, XL'e, 2XL'e); "XL (54)" → "XL'e (54)". Asistan ve İlerleme beden geçmişi satırı.
+  - (3) Y-19: kaynak satırı yerine tek güven çipi + (?); (?) hikâyesinde güven nedeni, kaynak, tarih, not, "Kaynağı aç" ve "Tabloyu düzelt".
+  - (4) Ölçü hücresinde değer altta (`margin-top:auto`). (5) Tabloda beden `nowrap`, aralık 12 px.
+  - Görüntüler `docs/tasarim/onay/beden/f1-*` (yeni yerler: jean-sonuc, pantolon-sonuc, tablo-jean, tablo-ust, kaynak, kaynak-duzelt) ve f0-*; iki profil, iki tema, 360/412.
 - **KOORDİNATÖR KARARLARI 8 (4 Aralık 00:45).**
   - **1.14.1: henüz ÖN SÜRÜM YOK.** "1.14.1 ONAY BEKLİYOR" (644fbb9) Denetim 7 ile aynı dakikada yazıldı; Denetim 7'nin (1) engeli (pantolon beli yokken doğal bel → her markada "yok") ve (2) ek, (3) Y-19 güven çipi, (4) ızgara hizası, (5) tablo sarma maddeleri yapılmadan `v1.14.1-on` etiketi yok. Bunlar bitince yalnız F1 görüntülerini (yeni + beden-yapay, iki tema, 360/412) yenile ve "ONAY BEKLİYOR" yaz; koordinatör beden asistanını kendi aracıyla yeniden dener. Öteki her şey (İnceleme 3, İ-05, İ-08, İ-33, Y-04/17/20, K7, K8, K9, gizlilik) koordinatör denetiminden geçti.
   - **Bilinen açıklara kararlar:** (a) `beden_takvim.py` ve vektörün yapay girdilerle yeniden üretilmesi ONAYLANDI (betik mantığı aynı kalmak şartıyla; JS testi vektörle birebir). (b) 360 px'te Adım kartının Su kartından uzun olması kabul (iki kart aynı satırda `align-items: stretch` ise eşitlenir; değilse 1.15.0). (c) Haftalık özette ilk hafta satırı yokluğu kabul. (d) Ölçüm modunda kaydırma konumu: ön sürümde kullanıcı telefonda dener, TELEFON_TESTI.md'ye madde olarak ekle. (e) Eski commit ve v1.14.0 etiketindeki eski ölçüler: karar kullanıcıda, dokunma.
