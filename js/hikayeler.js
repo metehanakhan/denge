@@ -8,6 +8,7 @@ import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js'
 import * as C from './hikayeCizim.js';
 import { klipHtml, KLIPLI, bedenKlipHtml, bedenMedya, klipYolu } from './manken.js';
 import { jeanWOzeti } from './bedenEkran.js';
+import { FORM } from './saglik.js';
 
 // ---------- Kişisel sayılar
 export function baglam(ozel = {}) {
@@ -278,6 +279,30 @@ function gorev(b) {
   };
 }
 
+// ---------- Sağlık "Nasıl ölçülür?" (Y-06, Y-08; 1.15.0): alt sayfaların üstündeki yönerge metinleri buraya taşındı
+const SAGLIK_NASIL_AD = { nabiz: 'Nabız nasıl ölçülür', tansiyon: 'Tansiyon nasıl ölçülür', uyku: 'Uyku nasıl yazılır', tahlil: 'Tahlil nasıl yaptırılır', form: 'Form testi nasıl yapılır' };
+function saglikNasil() {
+  const adimlar = (liste) => liste.map(([baslik, metin, gorsel, kucuk], n) => ({ gorsel: gorsel || C.numara(n + 1, liste.length), baslik, metin, ...(kucuk ? { kucuk } : {}) }));
+  const nasil = (id) => FORM.find((f) => f.id === id).nasil;
+  return {
+    nabiz: adimlar([['Sabah, yataktan kalkmadan', 'Uyanınca, yataktan kalkmadan ölç.', C.saat(7, 0, 'uyanınca')],
+      ['30 saniye say, 2 ile çarp', 'Bileğinden ya da boynundan atışları 30 saniye say, sonra 2 ile çarp.', C.kalp('30 sn × 2')],
+      ['Düşmesi iyiye işaret', 'Kilo verdikçe ve yürüdükçe düşer; kondisyonun iyileştiğinin güzel bir göstergesi.', C.grafik('dusus')]]),
+    tansiyon: adimlar([['Sabah, kahvaltıdan önce', '5 dakika oturup dinlen, sonra ölç.', C.saat(7, 0, 'kahvaltıdan önce'), 'Haftada bir ölçmen yeter.'],
+      ['Kol kalp hizasında', 'Ayakların yerde olsun; ölçerken konuşma.', C.kalp()],
+      ['İki kez ölç, ortalamayı yaz', '1 dakika arayla iki kez ölç, ortalamasını yaz.', C.saat(0, 1, '1 dakika ara')]]),
+    uyku: adimlar([['Yatış ve kalkış saatini yaz', 'Dün gece ne zaman yattın, bu sabah ne zaman kalktın? Süreyi Kiloa hesaplar.', C.saat(23, 30, 'yatış')],
+      ['Saatin varsa kendiliğinden gelir', 'Saat yatışı yanlış algıladıysa saatleri düzeltip kaydet; senin girdiğin geçerli olur.', C.uyku(), 'Örneğin kanepede uyuklamayı uyku sanabilir.'],
+      ['Kısa uyku iştahı artırır', '6 saatin altındaki uyku ertesi gün iştahı artırır.', C.sayiKart('7–9 sa', 'yeterli uyku')]]),
+    tahlil: adimlar([['Aile hekiminden iste', 'Açlık şekeri, HbA1c, kolesterol, trigliserit ve ALT.', C.kalp()],
+      ['Başlangıçta ve 3 ayda bir', 'Kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün.', C.grafik('dusus')],
+      ['Sonuçları yaz', 'Kâğıttaki değerleri gir. Boş bıraktıkların kaydedilmez.', C.telefon()]]),
+    form: adimlar([['Ayda bir, 5 dakika', 'Tartı yavaşladığında seni tutacak olan bu rakamlar. Yapamadıklarını boş bırak.', C.saat(0, 5, '5 dakika'), 'Daha çok kalkıyor, daha hızlı yürüyor, daha rahat merdiven çıkıyorsun.'],
+      ['Otur-kalk ve merdiven', nasil('oturKalk'), C.merdiven(), `Kat: ${nasil('kat').toLocaleLowerCase('tr')}`],
+      ['Yürüyüş, pantolon ve kemer', nasil('yuruyusDk'), C.adim('1 km'), 'Rahat giydiğin pantolon bedenini ve kemeri kaçıncı delikten taktığını yaz; delik içe doğru arttıkça incelirsin.']]),
+  };
+}
+
 // ---------- Vücut: genel ölçü kuralları ve bölge bölge (3B mankenin yakın çekimleriyle)
 function olcumGenel(b) {
   const g = OLCUM_GENEL;
@@ -537,6 +562,7 @@ export function konular(ozel = {}) {
   l.hosgeldin = { ad: 'Kiloa', kartlar: hosgeldin(b), tur: 'tur' };
   for (const [id, kartlar] of Object.entries(neden(b))) l[id] = { ad: 'Neden?', kartlar, tur: 'koc' };
   l['zaman-kisitli'].ad = 'Aralıklı oruç';
+  for (const [id, kartlar] of Object.entries(saglikNasil())) l['saglik-' + id] = { ad: SAGLIK_NASIL_AD[id], kartlar, tur: 'gorev' };
   return l;
 }
 export function konuBul(id, ozel = {}) {
