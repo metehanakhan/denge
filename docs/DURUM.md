@@ -1,6 +1,6 @@
 # Durum tablosu (A günceller; ANA_PLAN §7)
 
-Son güncelleme: 4 Aralık 2026, A. **1.14.1: ön sürüm yok, Denetim 7 (beden asistanı, beş madde) bekleniyor** (koordinatör kararları 8). Öteki 1.14.1 maddeleri koordinatörden geçti. 1.15.0 işleri `on/1.15.0` entegrasyon dalında toplanır (main 1.14.1 için temiz kalır).
+Son güncelleme: 4 Aralık 2026, A. **1.14.1 ÖN SÜRÜM HAZIR:** https://github.com/metehanakhan/denge/releases/tag/v1.14.1-on (`kiloa-1.14.1-on.apk`, Pre-release; Pages değişmedi). Kalıcı sürüm kullanıcının "tamam"ıyla. 1.15.0 işleri `on/1.15.0` entegrasyon dalında.
 
 | Madde | Sürüm | Durum | Dal | Kapılar | Not |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Son güncelleme: 4 Aralık 2026, A. **1.14.1: ön sürüm yok, Denetim 7 (beden 
 | K6 profiller ve çekim aracı | 1.14.1 | Bitti | main | | `tools/profiller.mjs`, `tools/i3-cekim.mjs` |
 | K7 taşma denetimi | 1.14.1 | Bitti, dumana bağlı | main (f2317c3) | | İki hata düzeltildi: tuzlu rozeti, yağ oranı (?) |
 | K8 kelime bütçesi dumana | 1.14.1 | Bitti | main (4feac26) | | |
-| K9 ön sürüm akışı | 1.14.1 | Bitti | main (feb8f9b) | | `-on` etiketi pre-release; yalnız etiket gönderilir |
+| K9 ön sürüm akışı | 1.14.1 | Çalıştı: v1.14.1-on Pre-release | main (feb8f9b) | | Kullanıcı telefonda deniyor |
 | Z6-F2 pantolon beli klibi | 1.15.0 | ONAYLANDI (kararlar 8) | `z6/f2` (3bcddb4) | | 1.14.1'den sonra main yeniden alınarak birleşir; 5. kartta W tek kez |
 | Z6-F7 kalıp render | 1.15.0 | Regular pilotu ONAY BEKLİYOR (ikinci RED sonrası) | `is/c` (85c6323) | K2 (izdüşüm testi) | Bıyık izleri ve kırışık zayıf (A'nın notu) |
 | is/b | | Tamamı birleşmiş | | | |
