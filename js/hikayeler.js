@@ -420,7 +420,7 @@ function rehberler() {
     ] },
     // Z1a sesle yazma (APK): mikrofona ilk dokunuşta. Son kartın "İzin ver" düğmesini js/ses.js ekler (sonEylem).
     'rehber-mikrofon': { ad: 'Sesle yaz', kartlar: [
-      { gorsel: C.kabarcik([['2 yumurta', 'v'], ['1 simit', 'k'], ['2 çay', 'i']]), baslik: 'Söyle, Kiloa yazsın', metin: 'Mikrofona dokun, yediğini söyle: “2 yumurta, 1 simit, 2 çay”. Eklemeden önce listede görürsün.' },
+      { gorsel: C.liste([['Yumurta', '2 adet'], ['Simit', '1 adet'], ['Çay', '2 bardak']]), baslik: 'Söyle, Kiloa yazsın', metin: 'Mikrofona dokun, yediğini söyle: “2 yumurta, 1 simit, 2 çay”. Eklemeden önce listede görürsün.' },
       { gorsel: C.ayarlar(['Mikrofon']), baslik: 'Mikrofon izni gerekir', metin: 'Ses yalnızca yazıya çevrilir. Kiloa sesini kaydetmez, saklamaz.', kucuk: 'Çevrimdışı ses paketi yoksa internet gerekebilir.' },
     ] },
     'rehber-pil': { ad: 'Bildirimler gecikiyorsa', kartlar: [
