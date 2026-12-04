@@ -10,7 +10,8 @@ Son güncelleme: 4 Aralık 2026, A. **1.14.1: ön sürüm yok, Denetim 7 (beden 
 | Gizlilik: yapay beden profili | 1.14.1 | Birleşti | main (0e2b24b, 7ff9754) | K2, K3 | Geçmiş yeniden yazılmadı (kullanıcı kararı) |
 | Z6-F1 düzeltmeleri ve yeniden çekim | 1.14.1 | Birleşti | main (0e2b24b) | K3, K4, K6, K7 | Geri tuşu katman sırası düzeltildi |
 | Denetim 7: pantolon beli yokken öneri yok (ENGEL), ek eki, Y-19 güven çipi, 360 px ızgara ve tablo | 1.14.1 | Birleşti, ONAY BEKLİYOR | main (b2f8334) | K2, K3, K4, K6, K7, K8 | Kalça tabloları ve sahte kutlama düzeltildi |
-| Y5: şablonlar, hızlı kalori, halk ağzı | 1.15.0 | K3 ENGEL (ayrıştırıcı yanlış kalemler); ajan düzeltiyor | ajan worktree | | |
+| Y5: şablonlar, hızlı kalori, halk ağzı | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (0108c82) | K2, K3 (engel düzeltildi), K4, K7, K8 | Listede olmayan birleşik adlarda ad sözcüğü ayrı kalem + 'anlaşılamadı' |
+| Neler yeni ve Sorun bildir (§2.8) | 1.15.0 | Ajan çalışıyor | ajan worktree | | |
 | Z1: ses ve kısayollar | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (a185605) | K2, K3 (engel düzeltildi), K4, K7, K8 | Yerli Java (`sesPaketi`) ilk kez CI'da derlenecek |
 | F5: beden takvimi ekranı | 1.15.0 | Ajan çalışıyor | ajan worktree | | |
 | Y4: kurulum 10 ekran, ilk günlerin soruları, kademeli protein | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (6b7e25d) | K2, K3 (engel düzeltildi), K4, K7, K8 | K1: protein vektörü koordinatörde; tasarım onayı bekliyor |
