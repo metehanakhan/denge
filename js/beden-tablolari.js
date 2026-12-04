@@ -215,7 +215,7 @@ export const TABLOLAR = [
   {
     id: 'tr-e-jean', marka: 'Türkiye genel', cins: 'e', tur: 'jean', dogrulandi: false, tarih: '2026-12-03', standart: true, ortaNokta: true,
     kaynak: 'docs/tasarim/yeni/PANTOLON_REHBERI.md §2',
-    not: 'Türkiye genel jean W (yaklaşık). W44 ve W46 koordinatör eklentisi (aynı 5 cm adım). Marka tablosu her zaman önce gelir.',
+    not: 'Türkiye genel jean W (yaklaşık). W44 ve W46 aynı 5 cm adımla eklendi. Marka tablosu her zaman önce gelir.',
     boylar: jeanLBoylari(),
     bedenler: [[30, 78], [32, 83], [34, 88], [36, 93], [38, 98], [40, 103], [42, 108], [44, 113], [46, 118]].map(([w, alt]) => ({ ad: `W${w}`, bel: r(alt, alt + 3) })),
   },

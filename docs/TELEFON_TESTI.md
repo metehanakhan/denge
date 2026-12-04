@@ -2,6 +2,14 @@
 
 APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **Sorun: …** yaz (ne oldu, hangi ekranda). Bitince bu dosyayı Code'a ver (Prompt 16).
 
+## 1.14.1'de dene (6 madde)
+- [ ] **Ölçüm modu kaydırma:** Ölçüm'de aşağı kaydır, bir bölgeye dokun, ölçüm modunu kapat; sayfa eski kaydırma konumuna dönüyor mu?
+- [ ] **Kilo kartı ilk hafta:** 1–3 tartıda kart "ilk tartın" ya da "ilk tartıdan … kg" diyor; "(3/7)" gibi sayaç doğru.
+- [ ] **Selamlama:** Bugün'de selam tek satır, ad yarıda kesilmiyor; 360 px telefonda tarih tek satır.
+- [ ] **Giysi ölçülerim:** Beden asistanı > Omuz genişliği: tek satır yönerge, kaydet, değer ızgarada görünüyor.
+- [ ] **Pantolon beli:** Pantolon beli yokken Jean'de "Önce pantolon belini ölç" çıkıyor, hiçbir markada "Yok" yok.
+- [ ] **Geri tuşu:** "Nasıl ölçülür?" anlatımı açıkken Android geri tuşu önce anlatımı kapatıyor, ölçü penceresi açık kalıyor.
+
 ## 1.14.0'da dene (5 madde)
 - [ ] **Grafikler:** İlerleme'de kilo ve kalori grafiğine dokun ve parmağını kaydır; seçilen günün değeri kartın üstünde görünüyor, parmağı kaldırınca 1,5 sn sonra geri dönüyor. "Değerler" tablo açıyor.
 - [ ] **Tansiyon:** Ölçüm > Sağlık > Tansiyon: her ölçüm daire (büyük) ve elmas (küçük) olarak görünüyor, 1H / 1A / 3A değişiyor, altta "Normal · … gün" özeti var.
