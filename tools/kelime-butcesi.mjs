@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede görünür kelime, kart başına ikincil satır ve ipucu sayısı.
-//   node tools/kelime-butcesi.mjs                     → demo ve yeni profil, 360 / 390 / 412 px
+//   node tools/kelime-butcesi.mjs                     → demo ve yeni profil, 360 / 390 / 412 px, saat 08, 13 ve 20
 //   node tools/kelime-butcesi.mjs --profil demo --genislik 390 --ayrinti   → kart kart metin dökümü
+//   node tools/kelime-butcesi.mjs --saat 8           → yalnız sabah 08:00 (virgülle birden çok: --saat 8,13,20)
+// Saat: ekranlar günün saatine göre değişir (sabah kahvaltı kartı, akşam öğün önerisi). Sayfa açılmadan önce sayfanın
+// Date'i o saate sabitlenir (Page.addScriptToEvaluateOnNewDocument ile sayfa içi sahte Date: tarih bugün kalır, saat
+// verilen saatten akar). Saat dilimi ve sistem saati değişmez.
 // Ölçüm:
 //   - Görünür kelime: sayfanın tamamı (kaydırılan kısım dahil), sabit alt ve yan menü hariç. Gizli (display:none, hidden,
 //     görünmez, ekran okuyucuya özel 1 px) metin sayılmaz. Kelime: [\p{L}\p{N}][\p{L}\p{N}'’.,%-]*
@@ -15,6 +19,25 @@ import { profilYukle } from './profiller.mjs';
 export const BUTCE = { bugun: 120, ogunler: 200, ilerleme: 300, vucut: 220, daha: 220 };
 export const SEKMELER = Object.keys(BUTCE);
 export const IKINCIL_SINIR = { satir: 1, karakter: 60 };
+export const SAATLER = [8, 13, 20];
+
+// Sayfa içi sahte Date: bugünün tarihinde, verilen saatten başlayıp gerçek zamanla akar (new Date(), Date.now()).
+// Argümanlı new Date(...) ve Date.UTC / Date.parse değişmez.
+export const saatBetigi = (saat) => `(() => {
+  const Gercek = Date, h = new Gercek(); h.setHours(${Number(saat)}, 0, 0, 0);
+  const fark = h.getTime() - Gercek.now();
+  class SahteDate extends Gercek {
+    constructor(...a) { if (a.length) super(...a); else super(Gercek.now() + fark); }
+    static now() { return Gercek.now() + fark; }
+  }
+  globalThis.Date = SahteDate;
+})();`;
+// Tarayıcının sonraki sayfa açılışlarında saati sabitler; dönen işlev betiği kaldırır.
+export async function saatSabitle(t, saat) {
+  const { identifier } = await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: saatBetigi(saat) });
+  return () => t.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+}
+const saatYaz = (h) => String(h).padStart(2, '0') + ':00';
 
 // Sayfada çalışır (Function.toString ile js() içine verilir; kaçış gerekmez).
 export function sayfaOlcumu() {
@@ -102,9 +125,9 @@ export async function sekmeOlc(t, sekme) {
   return t.js(`return (${sayfaOlcumu.toString()})()`);
 }
 
-export function denetle(sonuc, { profil, genislik, sekme }) {
+export function denetle(sonuc, { profil, genislik, sekme, saat }) {
   const asim = [];
-  const yer = `${profil} ${genislik} px ${sekme}`;
+  const yer = `${saat != null ? saatYaz(saat) + ' ' : ''}${profil} ${genislik} px ${sekme}`;
   if (profil === 'demo' && sonuc.kelime > BUTCE[sekme]) asim.push(`${yer}: ${sonuc.kelime} kelime > ${BUTCE[sekme]} kelime`);
   for (const k of sonuc.kartlar) {
     if (k.ikincil.length > IKINCIL_SINIR.satir) asim.push(`${yer}: "${k.baslik}" kartında ${k.ikincil.length} ikincil satır: ${k.ikincil.map((x) => `"${x.slice(0, 50)}"`).join(', ')}`);
@@ -122,26 +145,32 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
   const PROFIL = bayrak('profil') ? [bayrak('profil')] : ['demo', 'yeni'];
   const GENISLIK = bayrak('genislik') ? [Number(bayrak('genislik'))] : [360, 390, 412];
   const SEKME = bayrak('sekme') ? [bayrak('sekme')] : SEKMELER;
+  const SAAT = bayrak('saat') ? bayrak('saat').split(',').map(Number).filter((h) => h >= 0 && h <= 23) : SAATLER;
   const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 1 });
   const tablo = {};
   const asimlar = [];
   try {
-    for (const profil of PROFIL) for (const g of GENISLIK) {
-      await t.boyut(g, 800, 1, true);
-      await t.git('/?hazirla#/daha'); await bekle(400);
-      await profilYukle(t.js, profil);
-      for (const sekme of SEKME) {
-        const r = await sekmeOlc(t, sekme);
-        (tablo[`${profil} ${g} px`] ??= {})[sekme] = `${r.kelime}${r.ipucu.length ? ` (${r.ipucu.length} ipucu)` : ''}`;
-        asimlar.push(...denetle(r, { profil, genislik: g, sekme }));
-        if (AYRINTI) {
-          console.log(`\n== ${profil} ${g} px ${sekme}: ${r.kelime} kelime (svg ${r.svgKelime}), ipucu: ${r.ipucu.join(', ') || 'yok'}`);
-          for (const k of r.kartlar) {
-            console.log(`  [${k.baslik}] ikincil ${k.ikincil.length}`);
-            for (const b of k.bloklar) console.log(`     ${k.ikincil.includes(b) ? '*' : '-'} (${b.length}) ${b.slice(0, 140)}`);
+    // Profil en dışta: demo, yeni profilden kalan tarayıcı durumundan (IndexedDB) etkilenmesin (eski sıra korunur)
+    for (const profil of PROFIL) for (const saat of SAAT) {
+      const kaldir = await saatSabitle(t, saat);
+      for (const g of GENISLIK) {
+        await t.boyut(g, 800, 1, true);
+        await t.git('/?hazirla#/daha'); await bekle(400);
+        await profilYukle(t.js, profil);
+        for (const sekme of SEKME) {
+          const r = await sekmeOlc(t, sekme);
+          (tablo[`${saatYaz(saat)} ${profil} ${g} px`] ??= {})[sekme] = `${r.kelime}${r.ipucu.length ? ` (${r.ipucu.length} ipucu)` : ''}`;
+          asimlar.push(...denetle(r, { profil, genislik: g, sekme, saat }));
+          if (AYRINTI) {
+            console.log(`\n== ${saatYaz(saat)} ${profil} ${g} px ${sekme}: ${r.kelime} kelime (svg ${r.svgKelime}), ipucu: ${r.ipucu.join(', ') || 'yok'}`);
+            for (const k of r.kartlar) {
+              console.log(`  [${k.baslik}] ikincil ${k.ikincil.length}`);
+              for (const b of k.bloklar) console.log(`     ${k.ikincil.includes(b) ? '*' : '-'} (${b.length}) ${b.slice(0, 140)}`);
+            }
           }
         }
       }
+      await kaldir();
     }
   } finally { await t.kapat(); }
   console.log('\nGörünür kelime (bütçe: ' + SEKMELER.map((s) => `${s} ${BUTCE[s]}`).join(', ') + ')');
