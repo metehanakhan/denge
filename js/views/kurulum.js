@@ -3,7 +3,7 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri } from '../calc.js';
+import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiKademeler } from '../calc.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
@@ -186,7 +186,7 @@ function govde(t) {
     <div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
-      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>Hedef ${pl.proteinArtacak}. haftadan sonra artacak</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}. haftada ${String(k.gKg).replace('.', ',')} g/kg`).join(', ')}</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>

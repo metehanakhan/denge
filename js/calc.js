@@ -59,6 +59,12 @@ export function referansKilo(p) {
 // Eski profillerde proteinKademe alanı yok; onlar göç etmeden tam hedefle sürer.
 export const PROTEIN_TAM = 1.6;
 export const PROTEIN_KADEME = [{ sonHafta: 2, gKg: 1.2 }, { sonHafta: 4, gKg: 1.4 }];
+// Koordinatör kararları 9: "Planın hazır" bugünkü kademeyi gösterir, sonraki kademeler küçük yazıyla ("3. haftada 1,4 g/kg")
+export function proteinSonrakiKademeler(hafta) {
+  if (hafta == null) return [];
+  const l = PROTEIN_KADEME.filter((x) => x.sonHafta >= hafta).map((x, i, d) => ({ hafta: x.sonHafta + 1, gKg: d[i + 1]?.gKg ?? PROTEIN_TAM }));
+  return l;
+}
 export function proteinKademesi(p, a = anahtar()) {
   const tam = { gKg: PROTEIN_TAM, hafta: null, artacak: null };
   if (!p?.proteinKademe || p.proteinTam || p.deneyim === 'var' || p.saglik?.bobrek || !p.baslangicTarih) return tam;

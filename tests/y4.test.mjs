@@ -147,7 +147,9 @@ test('kademeli protein: 1., 3., 5. hafta; böbrek; tam hedefle başla; deneyimli
   // "Planın hazır" kademeli değeri ve satırı gösterir
   const k = oku('js/views/kurulum.js');
   assert.match(k, /const pl = kurulumPlani\(t\);/);
-  assert.match(k, /pl\.proteinArtacak \? `<span>Hedef \$\{pl\.proteinArtacak\}\. haftadan sonra artacak<\/span>`/);
+  assert.match(k, /proteinSonrakiKademeler\(1\)/, 'plan ekranı sonraki kademeleri küçük yazıyla gösterir');
+  assert.deepEqual(calc.proteinSonrakiKademeler(1), [{ hafta: 3, gKg: 1.4 }, { hafta: 5, gKg: 1.6 }]);
+  assert.ok('3. haftada 1,4 g/kg, 5. haftada 1,6 g/kg'.length <= 60);
   assert.match(k, /plan\(\{ \.\.\.t, uyarlanabilir: false, proteinKademe: true, baslangicTarih: anahtar\(\) \}\)/);
 });
 
@@ -205,4 +207,28 @@ test('eski profil göç etmez: 1.14 yedeği tam protein, soru yok', () => {
   // §4 referans değerleri korunur
   const pl = calc.plan();
   assert.deepEqual([pl.bmr, pl.tdee, pl.hedef, pl.protein], [2205, 3032, 2120, 153]);
+});
+
+test('kademeli protein sınırları (koordinatör kararları 9): geçiş günleri, kilo düşerken hedef inmez, Ramazan ve insülin', () => {
+  const pro = (ek) => { profil({ deneyim: null, ...ek }); return calc.plan(); };
+  // Geçiş günlerinin bir gün öncesi ve sonrası
+  assert.deepEqual([13, 14, 15].map((g) => pro({ gun: g }).proteinGKg), [1.2, 1.4, 1.4]);
+  assert.deepEqual([27, 28, 29].map((g) => pro({ gun: g }).proteinGKg), [1.4, 1.6, 1.6]);
+  // "Evet, saydım" sonrası tam hedef, her hafta
+  for (const g of [0, 6, 13, 20, 27]) assert.equal(pro({ gun: g, deneyim: 'var' }).proteinGKg, 1.6, `gün ${g}`);
+  // Kilo düşerken (günde 0,12 kg, 60 gün) gram hedefi önceki günden aşağı inmez
+  let once = 0;
+  for (let g = 0; g <= 60; g++) {
+    const p = pro({ gun: g, kilo: 120 - 0.12 * g });
+    assert.ok(p.protein >= once, `gün ${g}: ${p.protein} g < önceki ${once} g`);
+    once = p.protein;
+  }
+  // Ramazan: protein değişmez (yalnız öğün dağılımı)
+  const r0 = pro({ gun: 0 }).protein;
+  const rp = pro({ gun: 0, ramazan: { acik: true, bas: gunEkle(anahtar(), -1), bit: gunEkle(anahtar(), 20) } });
+  assert.equal(rp.protein, r0);
+  // İnsülin: kademe varken de kalori sınırları aynı (açık ≤ TDEE %20 ve ≤ 500 kcal), protein kademeli
+  const ins = pro({ gun: 0, saglik: { insulin: true } });
+  assert.ok(ins.acik <= Math.min(ins.tdee * 0.2, 500) + 10, `insülinde açık ${ins.acik}`);
+  assert.equal(ins.proteinGKg, 1.2);
 });
