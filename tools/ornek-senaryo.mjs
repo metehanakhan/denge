@@ -13,6 +13,10 @@ await git('/#/bugun');
 const { kurulumuGec } = await import('./kurulum-gec.mjs');
 let planHikaye = '';
 await kurulumuGec({ js, bekle }, { planda: async () => { planHikaye = await js(`return document.querySelector('.k-plan-hedef')?.textContent.replace(/\\s+/g, ' ').trim()`); } });
+// Y4 (1.15.0): yeni kurulum kademeli proteinle başlar (1. hafta 1,2 g/kg = 115 g). ornek-profil.md tam hedefi (1,6 g/kg,
+// 153 g) anlattığı için Deniz ilk gün "Daha önce kalori saydın mı?" sorusuna "Evet" der (görev kartındaki soru).
+await js(`(await import('/js/tanis.js')).tanisAc('deneyim');`); await bekle(500);
+await js(`document.querySelector('[data-tanis-deneyim="var"]').click();`); await bekle(600);
 // 3 öğün (arama ile), su, tartı
 const ekle = async (ogun, ara) => {
   await tikla(`.satir-eylem[data-ogun="${ogun}"]`); await bekle(500);
