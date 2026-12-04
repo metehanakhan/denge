@@ -293,7 +293,6 @@ function olcumGenel(b) {
 // posteri), 5 klibin 2,95 sn karesi + W çipi. Render kartları yuvarlak köşeli kutuda kırpılır (KARARLAR 4, F2 d).
 // W numarası motordan (bedenEkran jeanWOzeti: bedenOner + standart jean tablosu); ölçü yoksa çip yok.
 const medya = (src, alt, ek = '') => `<figure class="hk-medya"><img src="${src}" alt="${alt}" decoding="async">${ek}</figure>`;
-const cm = (x) => String(Math.round(x * 10) / 10).replace('.', ',');
 function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
   const tema = typeof document !== 'undefined' && document.documentElement?.dataset?.tema === 'acik' ? 'gun' : 'gece';
   const w = jeanWOzeti();
