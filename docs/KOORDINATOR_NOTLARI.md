@@ -16,6 +16,13 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **DENETİM 7 / Z6-F1 ONAY BEKLİYOR (4 Aralık, ajan):** beş madde yapıldı, yayın yok.
+  - (1) Pantolon ve jean yalnız pantolon beliyle; yoksa sonuç kartları ve tablo yerine "Önce pantolon belini ölç" (Ölçüm'deki pantolon beli girişine gider). Tamamlanma "Eksik: pantolon beli, iç bacak". Motorda doğal bel yedeği kalktı (`bedenOner`, `birAltBeden`, `olcuYasi`).
+  - (2) `yonelmeEki` (`js/beden.js`, `bulunmaEki`nin yanında): W40'a, W42'ye, W44'e, W36'ya, W30'a; harf bedenler giyim okunuşuyla "e" (S'e, M'e, L'e, XL'e, 2XL'e); "XL (54)" → "XL'e (54)". Asistan ve İlerleme beden geçmişi satırı.
+  - (3) Y-19: kaynak satırı yerine tek güven çipi + (?); (?) hikâyesinde güven nedeni, kaynak, tarih, not, "Kaynağı aç" ve "Tabloyu düzelt".
+  - (4) Ölçü hücresinde değer altta (`margin-top:auto`). (5) Tabloda beden `nowrap`, aralık 12 px.
+  - Görüntüler `docs/tasarim/onay/beden/f1-*` (yeni yerler: jean-sonuc, pantolon-sonuc, tablo-jean, tablo-ust, kaynak, kaynak-duzelt) ve f0-*; iki profil, iki tema, 360/412.
+  - **Çapraz inceleme 1–10 ve kararlar 9 yapıldı:** kalça tabloları (Nike, Adidas) pantolon beli yokken kalçadan önerir + "Kalçana göre; pantolon belini ölçünce kesinleşir" ve "Pantolon belini ölç"; öbürleri ölçüm çağrısı. Geçiş kaydı göçü (`gecisSurum` 2): eski alt giyim kayıtları silinir, kutlama, sayaç ve rozet yok. Tek çağrı (yaş kartı ve ikinci "Şimdi ölç" gizli). Bedenim "Jean: pantolon belini ölç". Ek tek kaynak (`okunus` + `EK_OZEL`; W40'ta, XL'de, Nike'ta, Levi's markasında). İç belge yolu yerine "Kiloa beden rehberi". Yeni görüntü yerleri: nike-pantolon, nike-kalca, bedenim.
 - **KOORDİNATÖR: Z6-F7 YENİDEN ÇEKİM, İKİNCİ RED (4 Aralık 08:55; f830359).** İlerleme var: dört kalıp artık ayırt ediliyor (diz ve paça izdüşümü testli), saten parlaklık gitti, saat cebi ve dikişler yerinde. A'nın kendi gözlemleri doğru; ama kullanıcının çıtası "gerçeği gibi" ve şu hâliyle CG oyuncak görünümünde. **Önce yalnız Regular önden (pilot) yeniden çek; onaylanınca öbürleri.**
   1. **Manken üstünde çek.** Pantolon boş kabuk gibi duruyor; bel ağzının içi görünüyor, ayakkabı yerinde beyaz kütle var. F2 ile aynı gri kil manken (aynı malzeme ve ışık dili), göbek hizasından kırpılmış kadraj, mankenin kendi ayakları ya da sade gri sneaker. Böylece bel ağzı elipsi kendiliğinden kapanır ve F2 kartlarıyla tek görsel dil olur.
   2. **Zemin siyah değil.** Uygulama kartının zemini: Gece `#1B2030` civarı, Gün `#EEF0EE` civarı; ya da saydam PNG + yumuşak temas gölgesi, kart arka planı CSS'ten. İki tema ayrı çıktı.

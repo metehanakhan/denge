@@ -37,6 +37,20 @@ const YERLER = [
   // F1 (a): giysi ölçüsü girme alt penceresi (tek satır yönerge + "Nasıl ölçülür?") ve açtığı kart
   { id: 'giris', faz: 'f1', ac: `m.giysiOlcuAc('omuzGenisligi')`, hedef: '[data-giysi-kaydet]' },
   { id: 'nasil', faz: 'f1', ac: nasilAc, hedef: '.hikaye .hk-pencere', bekle: 1400 },
+  // Denetim 7 (1): jean ve pantolon sonucu; pantolon beli yoksa (yeni) sonuç kartı yerine "Önce pantolon belini ölç"
+  { id: 'jean-sonuc', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'jean', marka: 'Mavi' })`, hedef: '.beden-sayfa [data-pantolon-cagri], .beden-sayfa .beden-k' },
+  // Çapraz inceleme: Nike pantolonu kalçayla önerir (yapay profil); Bedenim kartında pantolon beli yokken kısa çağrı
+  { id: 'nike-pantolon', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'pantolon', marka: 'Nike' })`, hedef: '.beden-sayfa [data-pantolon-cagri], .beden-sayfa .beden-k' },
+  // Koordinatör kararları 9: bel + kalça var, pantolon beli yok → Nike kalçadan önerir, "Kalçana göre; …" satırı
+  { id: 'nike-kalca', faz: 'f1', ek: `delete s.olcum.at(-1).pantolonBel; s.olcum.at(-1).kalca ??= 124;`, ac: `m.bedenAsistaniAc({ tur: 'pantolon', marka: 'Nike' })`, hedef: '.beden-sayfa .beden-k' },
+  { id: 'bedenim', faz: 'f1', ek: `delete s.olcum.at(-1).pantolonBel; s.olcum.at(-1).gogus ??= 120;`, ac: '', hedef: '[data-beden-ozet] .liste' },
+  { id: 'pantolon-sonuc', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'pantolon' })`, hedef: '.beden-sayfa [data-pantolon-cagri], .beden-sayfa .beden-k' },
+  // Denetim 7 (5): "Tüm markalarda" tablosu (jean: "W44, L32" tek satır); yeni kullanıcıda tablo yerine çağrı
+  { id: 'tablo-jean', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'jean' })`, hedef: '.beden-sayfa .beden-tablo, .beden-sayfa [data-pantolon-cagri]', blok: 'start' },
+  { id: 'tablo-ust', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa .beden-tablo', blok: 'start' },
+  // Denetim 7 (3) Y-19: güven çipi + (?) ve (?)'nin açtığı kaynak hikâyesi
+  { id: 'kaynak', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'ust', marka: 'H&M' }); await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-beden-kaynak]').click();`, hedef: '.hikaye .hk-pencere', bekle: 1400 },
+  { id: 'kaynak-duzelt', faz: 'f1', ac: `m.bedenAsistaniAc({ tur: 'ust', marka: 'H&M' }); await new Promise((r) => setTimeout(r, 400)); document.querySelector('[data-beden-kaynak]').click(); await new Promise((r) => setTimeout(r, 900)); for (let i = 0; i < 2; i++) document.querySelector('.hikaye [data-hk-ileri]').click();`, hedef: '.hikaye .hk-pencere', bekle: 1400 },
 ].filter((y) => !secili.length || secili.some((s) => y.id.startsWith(s)));
 
 // Tam çekimde eski adlandırmadaki görüntüler silinir (yerlerine yenileri yazılır)
