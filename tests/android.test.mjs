@@ -45,6 +45,8 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
   try {
     await cp(join(KOK, 'icons'), join(d, 'icons'), { recursive: true });
     await cp(join(KOK, 'capacitor.config.json'), join(d, 'capacitor.config.json'));
+    await mkdir(join(d, 'js'), { recursive: true });
+    await cp(join(KOK, 'js', 'simgeler.js'), join(d, 'js', 'simgeler.js')); // Z1b kısayol simgelerinin glif kaynağı
     const app = join(d, 'android', 'app');
     const java = join(app, 'src', 'main', 'java', 'io', 'github', 'denge', 'saglik');
     await mkdir(java, { recursive: true });
@@ -105,14 +107,36 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     const aa = await readFile(join(java, 'AyarAcPlugin.java'), 'utf-8');
     assert.match(aa, /@CapacitorPlugin\(name = "AyarAc"\)/);
     for (const y of ['public void ac(', 'public void yuklu(', 'public void uygulamaAc(', 'public void bilgi(']) assert.ok(aa.includes(y), y);
-    assert.match(ma, /registerPlugin\(AyarAcPlugin\.class\);\s*super\.onCreate/);
+    assert.match(ma, /registerPlugin\(AyarAcPlugin\.class\);[^}]*super\.onCreate/, 'eklentiler super.onCreate öncesi kaydedilir');
     const q = m.match(/<queries>[\s\S]*?<\/queries>/)?.[0] || '';
     for (const p of ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health']) assert.ok(q.includes(`"${p}"`), 'queries ' + p);
+    // Z1a sesle yazma: mikrofon izni ve tanıma hizmeti görünürlüğü (deneme/ses)
+    assert.match(m, /<uses-permission android:name="android\.permission\.RECORD_AUDIO" \/>/);
+    assert.match(q, /<intent>\s*<action android:name="android\.speech\.RecognitionService" \/>\s*<\/intent>/);
+    // Z1b simge kısayolları: soğuk başlatmada kısayol kimliği MainActivity'de saklanır, AyarAc.kisayol() bir kez verir
+    assert.match(ma, /static volatile String bekleyenKisayol/);
+    assert.match(ma, /bekleyenKisayol = kisayolKimligi\(getIntent\(\)\);\s*super\.onCreate/);
+    assert.match(ma, /getStringExtra\("shortcutId"\)/, 'eklentinin INTENT_EXTRA_ITEM_NAME değeri');
+    assert.match(aa, /public void kisayol\(PluginCall call\)[\s\S]*MainActivity\.bekleyenKisayol = null;/);
+    assert.match(r.stdout, /4 kısayol simgesi/);
+    const ksRenk = await readFile(join(res, 'values', 'kisayol_renkler.xml'), 'utf-8');
+    assert.match(ksRenk, /<color name="ks_zemin">#1A2340<\/color>/);
+    for (const [ks, glif] of [['ks_tarti', 'kilo'], ['ks_su', 'su'], ['ks_yemek', 'ogun'], ['ks_magaza', 'canta']]) {
+      const ad = await readFile(join(res, 'drawable-anydpi-v26', `${ks}.xml`), 'utf-8');
+      assert.match(ad, new RegExp(`<adaptive-icon[\\s\\S]*@color/ks_zemin[\\s\\S]*@drawable/${ks}_on`));
+      const on = await readFile(join(res, 'drawable', `${ks}_on.xml`), 'utf-8');
+      assert.ok(on.includes(`"${glif}" glifi`), `${ks} → ${glif}`);
+      assert.match(on, /android:viewportWidth="108"/);
+      assert.ok((on.match(/android:pathData="M[^"]+"/g) || []).length >= 3, `${ks} yol sayısı`);
+      assert.ok(!/<(rect|circle)\b/.test(on) && !/NaN|undefined|None/.test(on), `${ks} yalnız path`);
+      assert.match(on, /gradient android:type="linear"/);
+    }
 
     // İkinci çalıştırma alias'ları çoğaltmaz
     const r2 = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '43'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<activity-alias/g).length, 3, r2.stderr);
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<queries>/g).length, 1, 'queries çoğalmaz');
+    assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/RecognitionService/g).length, 1, 'tanıma sorgusu çoğalmaz');
   } finally {
     await rm(d, { recursive: true, force: true });
   }
