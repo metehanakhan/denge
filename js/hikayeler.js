@@ -299,9 +299,8 @@ function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
   const w = jeanWOzeti();
   const cip = w ? `<figcaption class="hk-w-cip${w.cip.length > 5 ? ' uzun' : ''}" data-w-cip><small>Senin W'n</small><b>${esc(w.cip)}</b></figcaption>` : '';
   const neden = "Jean'de W numaranı, pantolonda bedenini belirler.";
-  // Storyboard metni: "Senin W'n: …"; değer motorun söylediği (tek beden, "W36 ile W38 arası" ya da tabloda yok)
-  const sonuc = !w ? `${neden} Ölçünce W numaran burada görünür.`
-    : `${neden} Senin W'n: ${w.sonuc.durum === 'yok' ? 'genel tabloda yok' : w.cip} (pantolon belin ${cm(w.deger)} cm).`;
+  // W yalnız çipte (motorun söylediği: tek beden, "W36 ile W38 arası" ya da tabloda yok); metin tekrar etmez (koordinatör kararları 8)
+  const sonuc = w ? neden : `${neden} Ölçünce W numaran burada görünür.`;
   return [
     { gorsel: medya(bedenMedya('pantolonBel', tema, '-durus.jpg'), 'Önden ayakta duruş'), baslik: 'Duruş', metin: 'Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur.' },
     { gorsel: bedenKlipHtml('pantolonBel', { etiket: 'Pantolon beli nasıl ölçülür', sinif: 'hk-klip', tema }), baslik: 'Mezura yolu', metin: 'Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner.' },

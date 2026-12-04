@@ -99,14 +99,14 @@ test('F2 (c): 5. kartta çizgi film mezura yok; W çipi motordan (bedenOner + tr
   assert.equal(yapay.durum, 'arada');
   assert.deepEqual([yapay.arada.kucuk, yapay.arada.buyuk], ['W42', 'W44']);
   assert.match(k5.gorsel, /data-w-cip><small>Senin W'n<\/small><b>W42 ile W44 arası<\/b>/);
-  assert.match(k5.metin, /Senin W'n: W42 ile W44 arası \(pantolon belin 111 cm\)\./);
+  assert.equal(k5.metin, "Jean'de W numaranı, pantolonda bedenini belirler.", 'W yalnız çipte, metinde tekrar yok');
   assert.ok(!/hk-svg|hk-v2/.test(k5.gorsel), 'çizgi film mezura çizimi yok');
   // Aralığın ortasında: tek numara (motorun bedeni)
   k5 = (await kartlarIle([{ t: '2026-12-01', pantolonBel: 100 }]))[4];
   const tamam = bedenOner(jean, { pantolonBel: 100 }, { kumas: 'bilmiyorum' });
   assert.equal(tamam.durum, 'tamam');
   assert.match(k5.gorsel, new RegExp(`data-w-cip><small>Senin W'n</small><b>${tamam.beden}</b>`));
-  assert.match(k5.metin, new RegExp(`Senin W'n: ${tamam.beden} \\(pantolon belin 100 cm\\)\\.`));
+  assert.ok(!k5.metin.includes(tamam.beden), 'W metinde tekrar etmez');
   assert.ok(!/hk-w-cip uzun/.test(k5.gorsel));
   // Sınırda: motor "arada" der, iki numara birlikte yazılır (ham yuvarlama 98 / 2,54 = W39 olurdu)
   k5 = (await kartlarIle([{ t: '2026-12-01', pantolonBel: 98 }]))[4];
@@ -118,7 +118,7 @@ test('F2 (c): 5. kartta çizgi film mezura yok; W çipi motordan (bedenOner + tr
   // Tablonun üstünde: motor "yok" der
   k5 = (await kartlarIle([{ t: '2026-12-01', pantolonBel: 130 }]))[4];
   assert.match(k5.gorsel, /<b>Tabloda yok<\/b>/);
-  assert.match(k5.metin, /Senin W'n: genel tabloda yok \(pantolon belin 130 cm\)/);
+  assert.ok(!/W\d/.test(k5.metin), 'W metinde yok');
   // Ölçü yok: çip görünmez; yalnız doğal bel varsa da (pantolon beli ölçülmeden W söylenmez)
   for (const olcum of [[], [{ t: '2026-12-01', bel: 124 }]]) {
     k5 = (await kartlarIle(olcum))[4];
