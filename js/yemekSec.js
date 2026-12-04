@@ -191,6 +191,11 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const m = tekGirdi.value.trim();
     if (!m) return;
     satirlar = ayristir(m);
+    // "kuşlukta", "akşam yemeğinde" gibi öğün adı söylendiyse öğün seçimi ona geçer
+    if (satirlar.ogun && satirlar.ogun !== ogun) {
+      ogun = satirlar.ogun;
+      sayfa.querySelectorAll('.ye-ust [data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.ogun === ogun));
+    }
     onayCiz();
   }
   tekGirdi.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ayir(); } });
