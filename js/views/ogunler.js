@@ -45,12 +45,13 @@ export function render(kok) {
   const hb = haftalikButce(tarih, pl);
   // K8 (İnceleme 3 madde 4c): ekran başına en çok bir tek seferlik ipucu; haftalık bütçe aşımı satırı varken ipucu yok
   const butceAsim = !ogrenme && hb.gunSay && hb.fark < 0;
-  // Y5a: aynı öğün 3. kez yazıldıysa "Bunu şablon yapalım mı?" (bir kez; ekran başına tek ipucu kuralına dahil)
+  // Y5a: aynı öğün 3. kez yazıldıysa "Bunu şablon yapalım mı?" (bir kez; ekran başına tek ipucu kuralına dahil).
+  // K8: kart metinsiz (Öğünler 200 kelime); açıklama "Şablon yap"ın açtığı alt sayfada.
   const aday = tarih === anahtar() ? sablonAdayi(tarih) : null;
   const ipucu = butceAsim ? null : ipucuSec([aday && 'sablonOner', ogrenme && 'ogrenme', t.kayit && !g?.tamam && !tamamlanmis(tarih) && 'tamamla']);
   const sablonOner = ipucu === 'sablonOner' ? kocKarti({ seviye: 'bilgi', simge: 'ogun', baslik: 'Bunu şablon yapalım mı?', kompakt: true, sinif: 'genis',
-    veri: 'data-ipucu="sablonOner"', metin: 'Bu öğünü 3. kez yazdın; şablonla tek dokunuşta eklenir.',
-    eylemler: [{ ad: 'Şablon yap', birincil: true, attr: `data-sablon-oner="${aday.ogun}"` }], kapatilabilir: 'data-ipucu-kapat="sablonOner"' }) : '';
+    veri: 'data-ipucu="sablonOner"', eylemler: [{ ad: 'Şablon yap', birincil: true, attr: `data-sablon-oner="${aday.ogun}"` }],
+    kapatilabilir: 'data-ipucu-kapat="sablonOner"' }) : '';
 
   // R5: sade özet. Büyük sayı kalan (öğrenme haftasında yenen), altında çubuk, üç makro yan yana.
   const makro = [['Protein', 'protein', t.p, pl.protein, 'protein'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'karb'], ['Yağ', 'yag', t.f, pl.yag, 'yag']];
@@ -365,7 +366,8 @@ function hizliCipler(tarih, ogun) {
 function sablonAdiAc(tarih, ogun) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Şablon olarak kaydet',
-    icerik: `<div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(VARSAYILAN_AD[ogun])}" maxlength="40"></div>
+    icerik: `<p class="ikincil">Sık yediğin öğün şablon olur; Yemek ekle'de Şablonlarım'dan tek dokunuşla eklenir.</p>
+      <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(VARSAYILAN_AD[ogun])}" maxlength="40"></div>
       <p class="ikincil kucuk">${esc(ozetle(gunOku(tarih)?.ogun?.[ogun] || []))}</p>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });

@@ -60,9 +60,10 @@ test('şablon önerisi kartı bir kez: ipucu kapatılınca (ya da şablon yapıl
   assert.equal(ipucuSec(['sablonOner', 'ogrenme']), 'ogrenme');
   const kaynak = oku('js/views/ogunler.js');
   assert.match(kaynak, /ipucuKapat\('sablonOner'\); sablonAdiAc/, '"Şablon yap" kartı kapatır');
-  const metin = /metin: '(Bu öğünü[^']+)'/.exec(kaynak)?.[1];
-  assert.ok(metin && metin.length <= 60, 'kart metni ≤ 60 karakter: ' + metin);
   assert.match(kaynak, /seviye: 'bilgi'[^\n]*baslik: 'Bunu şablon yapalım mı\?'/);
+  // K8: Öğünler 200 kelime; kart metinsiz, açıklama "Şablon yap"ın açtığı alt sayfada (≤ 1 ikincil satır, ≤ 90 karakter)
+  const aciklama = /baslik: 'Şablon olarak kaydet',\s*icerik: `<p class="ikincil">([^<]+)<\/p>/.exec(kaynak)?.[1];
+  assert.ok(aciklama && aciklama.length <= 90, 'alt sayfa açıklaması: ' + aciklama);
 });
 
 test('şablon tek dokunuşla eklenir: kalemler kopyalanır, yeni kimlik alır, son yenenlere girer', () => {

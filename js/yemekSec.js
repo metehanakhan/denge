@@ -521,7 +521,7 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
     baslik: 'Hızlı kalori ekle',
     icerik: `
       <p class="ikincil">Tam bilmediğin ya da dışarıda yediğin bir şey için tahmini değer gir.</p>
-      <div class="cip-sira" data-hazir role="group" aria-label="Hazır değerler">${hizliCipleri({ k: k0, ad: ad0 })}</div>
+      <div class="cip-sira hizli-kcal" data-hazir role="group" aria-label="Hazır değerler">${hizliCipleri({ k: k0, ad: ad0 })}</div>
       <div class="alan"><label>Kalori</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k placeholder="0" value="${k0 || ''}"><span>kcal</span></div></div>
       <div class="alan"><label>Açıklama (isteğe bağlı)</label><input class="girdi" data-ad placeholder="Ör. düğün yemeği" maxlength="50" value="${esc(ad0)}"></div>
       <div class="form-izgara" style="grid-template-columns:repeat(3,1fr)">
