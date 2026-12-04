@@ -73,23 +73,26 @@ export function okunus(ad) {
   if (harf) return HARF_OKUNUS[harf[1]];
   return ad.toLocaleLowerCase('tr');
 }
-// Ortak ek kurucu: tur 'yonelme' ('a/'e, ünlüden sonra 'ya/'ye) ya da 'bulunma' ('da/'de, sert ünsüzden sonra 'ta/'te)
+// Ortak ek kurucu: tur 'yonelme' ('a/'e, ünlüden sonra 'ya/'ye), 'bulunma' ('da/'de, sert ünsüzden sonra 'ta/'te)
+// ya da 'ayrilma' ('dan/'den, sert ünsüzden sonra 'tan/'ten; Z6-F5 kutlama köprüsü "XL'den L'ye")
 function ekle(ad, tur) {
   ad = String(ad ?? '').trim();
   if (!ad) return '';
   const p = ad.match(/^(.*?)(\s*\(.*\))$/);
   if (p && p[1]) return ekle(p[1], tur) + p[2];
-  if (/['’]/.test(ad)) return `${ad} markası${tur === 'yonelme' ? 'na' : 'nda'}`;
+  if (/['’]/.test(ad)) return `${ad} markası${{ yonelme: 'na', bulunma: 'nda', ayrilma: 'ndan' }[tur]}`;
   const o = okunus(ad);
   const kalin = 'aıou'.includes([...o].reverse().find((c) => UNLU.includes(c)) || 'e');
   const son = o.at(-1);
   if (tur === 'yonelme') return `${ad}'${UNLU.includes(son) ? 'y' : ''}${kalin ? 'a' : 'e'}`;
-  return `${ad}'${SERT.includes(son) ? 't' : 'd'}${kalin ? 'a' : 'e'}`;
+  return `${ad}'${SERT.includes(son) ? 't' : 'd'}${kalin ? 'a' : 'e'}${tur === 'ayrilma' ? 'n' : ''}`;
 }
 // Bulunma eki: "Zara'da", "Nike'ta", "H&M'de", "W40'ta", "XL'de"
 export const bulunmaEki = (ad) => ekle(ad, 'bulunma');
 // Yönelme eki: "W40'a", "W42'ye", "XL'e", "Kiloa'ya"
 export const yonelmeEki = (ad) => ekle(ad, 'yonelme');
+// Ayrılma eki: "XL'den", "L'den", "W40'tan", "W42'den", "Nike'tan"
+export const ayrilmaEki = (ad) => ekle(ad, 'ayrilma');
 // Tablonun son bedeninden bir sonraki adı tahmin et (W44 → W46, 60 → 62); kalıp yoksa "XXL+"
 export function komsuAd(tablo, yon) {
   const l = tablo.bedenler.map((b) => b.ad);
