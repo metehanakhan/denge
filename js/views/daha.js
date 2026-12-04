@@ -267,7 +267,7 @@ function profilAc() {
         <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
       <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
       <div class="alan" data-protein-alan></div>
-      ${kademeVar ? `<button class="secenek" data-protein-tam aria-pressed="${!!p.proteinTam}"><span class="isaret"></span><div><b>Tam hedefle başla</b><span>Protein hedefi kademeli artmaz, hemen 1,6 g/kg olur.</span></div></button>` : ''}
+      ${kademeVar ? `<button class="secenek" data-protein-tam aria-pressed="${!!p.proteinTam}"><span class="isaret"></span><div><b>Tam hedefle başla</b><span>Protein hedefi ilk günden 1,6&nbsp;g/kg olur.</span></div></button>` : ''}
       <div class="alan"><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
