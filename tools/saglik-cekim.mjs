@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 1.15.0 Y-05–Y-08 onay görüntüleri: haftalık özet koç kartları; nabız, tansiyon, uyku, tahlil ve form alt sayfaları
-// (veri yok ve demo); "Ekle" alt sayfaları; "Nasıl ölçülür?" kart pencereleri.
+// (veri yok ve demo); "Ekle" alt sayfaları; "Nasıl ölçülür?" kart pencereleri; İlerleme'deki ara öğün koç kartı.
 // Profiller: tools/profiller.mjs 'yeni' ve 'demo'. 360 ve 412 px, Gece ve Gün.
 //   node tools/saglik-cekim.mjs [yer]   → docs/tasarim/onay/1.15.0/saglik/<yer>-<profil>-<genislik>-<gece|gun>.png
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -20,6 +20,7 @@ const PROTEIN = `const { store, anahtar, gunEkle } = await import('/js/store.js'
 const YERLER = [
   { id: 'ozet', ac: `(await import('/js/program.js')).haftaOzetiAc(undefined, { isaretle: false })`, kaydir: '.ozet-notlar' },
   { id: 'ozet-protein', profil: ['demo'], once: PROTEIN, ac: `(await import('/js/program.js')).haftaOzetiAc(undefined, { isaretle: false })`, kaydir: '.ozet-notlar' },
+  { id: 'ilerleme-icgoru', profil: ['demo'], rota: 'ilerleme', ac: `document.querySelector('[data-icgoru]')?.scrollIntoView({ block: 'center' })` },
   { id: 'nabiz', ac: SG('nabiz') },
   { id: 'tansiyon', ac: SG('tansiyon') },
   { id: 'uyku', ac: SG('uyku') },
@@ -44,7 +45,7 @@ for (const tema of ['koyu', 'acik']) for (const profil of ['yeni', 'demo']) {
     await git(`/?h=${++n}#/daha`); await bekle(400);
     await profilYukle(js, profil, tema);
     if (y.once) await js(y.once);
-    await git(`/?c=${++n}#/vucut`); await bekle(900);
+    await git(`/?c=${++n}#/${y.rota || 'vucut'}`); await bekle(900);
     await js(y.ac); await bekle(900);
     if (y.kaydir) await js(`document.querySelector('.sayfa ${y.kaydir}')?.scrollIntoView({ block: 'start' })`);
     const ad = (ek = '') => join(CIKTI, `${y.id}${ek}-${profil}-${g}-${tema === 'koyu' ? 'gece' : 'gun'}.png`);
