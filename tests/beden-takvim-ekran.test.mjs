@@ -47,7 +47,9 @@ test('tarih satırı: "L\'e ~14 Şubat (2 Şubat – 9 Mart)", yönelme eki okun
   assert.deepEqual(T.takvimYazisi({ beden: 'L', tarih: '2027-02-14', erkenTarih: '2027-02-02', gecTarih: '2027-03-09' }), { ana: "L'e ~14 Şubat", aralik: '2 Şubat – 9 Mart' });
   assert.deepEqual(T.takvimYazisi({ beden: 'W40', tarih: '2026-12-20', erkenTarih: '2026-12-16', gecTarih: '2026-12-26' }), { ana: "W40'a ~20 Aralık", aralik: '16 Aralık – 26 Aralık' });
   assert.deepEqual(T.takvimYazisi({ beden: 'W42', tarih: '2027-01-05', erkenTarih: '2027-01-01', gecTarih: null }), { ana: "W42'ye ~5 Ocak", aralik: 'en erken 1 Ocak' });
-  assert.equal(T.takvimYazisi({ beden: '3XL (58)', tarih: '2027-01-05', erkenTarih: '2027-01-01', gecTarih: '2027-01-09' }).ana, "3XL'e (58) ~5 Ocak");
+  assert.equal(T.takvimYazisi({ beden: '3XL (58)', tarih: '2027-01-05', erkenTarih: '2027-01-01', gecTarih: '2027-01-09' }).ana, "3XL'e ~5 Ocak", 'parantezli ikinci ad takvim metninde yazılmaz');
+  assert.equal(T.kisaAd('4XL (60)'), '4XL');
+  assert.equal(T.kopruMetni({ durum: 'tamam', simdiki: '4XL (60)', kalanCm: 1.5, gecisler: [{ beden: '3XL (58)' }] }), "4XL'den 3XL'e 1,5 cm kaldı");
   // Kart satırı: kalın ana kısım + parantezli aralık, dokununca alt sayfa (data-takvim-ac), ≤ 60 karakter
   const tk = { durum: 'tamam', simdiki: 'XL', gecisler: [{ beden: 'L', gun: 72, tarih: '2027-02-14', erkenTarih: '2027-02-02', gecTarih: '2027-03-09' }] };
   const h = T.kartSatiri(tk, { tur: 'ust', marka: 'H&M' });
@@ -125,7 +127,7 @@ test('takvim çıkan durum: üç türde şerit, kişisel oran satırı, tavsiye,
     assert.equal(b.tk.durum, 'tamam', b.tur);
     assert.equal(b.tk.kisisel, true);
     assert.equal(b.tk.olcumSayisi, 4);
-    assert.equal(T.oranMetni(b.tk), `Kişisel oran ${String(Math.round(b.tk.oran * 10) / 10).replace('.', ',')} cm/kg (4 ölçüm)`);
+    assert.equal(T.oranMetni(b.tk), `Kişisel oran ${(Math.round(b.tk.oran * 10) / 10).toFixed(1).replace('.', ',')} cm/kg (4 ölçüm)`);
     // Geçişler önerilen bedenden küçük ve sıralı
     for (let i = 1; i < b.tk.gecisler.length; i++) assert.ok(b.tk.gecisler[i].gun > b.tk.gecisler[i - 1].gun);
   }
@@ -134,7 +136,7 @@ test('takvim çıkan durum: üç türde şerit, kişisel oran satırı, tavsiye,
   const r = E.oner(E.tumTablolar(s).find((t) => t.marka === ust.marka && t.tur === 'ust'), s);
   assert.equal(ust.tk.simdiki, r.beden);
   // Köprü: "XL'den L'e 10,5 cm kaldı" kalıbı
-  for (const b of bl) assert.match(T.kopruMetni(b.tk), /^\S+'(d|t)[ae]n( \(\d+\))? \S+'y?[ae]( \(\d+\))? \d+(,\d)? cm kaldı$/);
+  for (const b of bl) assert.match(T.kopruMetni(b.tk), /^\S+'(d|t)[ae]n \S+'y?[ae] \d+(,\d)? cm kaldı$/);
   const sayfa = T.takvimSayfaHtml(bl);
   assert.equal((sayfa.match(/class="g-svg g-zaman"/g) || []).length, 3);
   assert.equal((sayfa.match(/data-oran/g) || []).length, 3);
@@ -154,7 +156,7 @@ test('oran kaynağı: tek ölçümde "Genel oran", kişisel oran yok', () => {
   assert.ok(tamam.length >= 1);
   for (const b of tamam) {
     assert.equal(b.tk.kisisel, false);
-    assert.match(T.oranMetni(b.tk), /^Genel oran \d+(,\d)? cm\/kg$/);
+    assert.match(T.oranMetni(b.tk), /^Genel oran \d+,\d cm\/kg$/);
   }
 });
 

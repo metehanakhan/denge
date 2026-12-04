@@ -454,22 +454,23 @@ export function zamanSeridi({ simdiki = '', gecisler = [], ufuk = null, genislik
   // Noktalar: bugün metin renginde, geçişler beklenen yol renginde; ikisi de "son nokta" halkasıyla
   s += `<circle class="g-son" cx="${f1(x(0))}" cy="${yS}" r="5" style="fill:var(--metin)"/>`;
   for (const g of gecisler) s += `<circle class="g-son" cx="${f1(x(g.gun))}" cy="${yS}" r="5" style="fill:var(--g-bant)"/>`;
-  // Etiket sırası: soldan sağa; sığmayan ya da öncekine binen düşer (bugünün etiketleri hep kalır)
+  // Etiketler öncelik sırasıyla yerleşir: ilk geçiş, bugün, sonraki geçişler. Kenarda sola/sağa yaslanır; yerleşmiş
+  // bir etikete binen düşer (yakın ilk geçiş bugünün etiketini düşürür; bugün noktası lejantta da var)
   const sira = (liste, y, sinif) => {
-    let sagUc = -Infinity, cikti = '';
+    const yer = [];
     for (const [xx, yazi] of liste) {
       if (!yazi) continue;
       const w = yaziGenisligi(yazi, 11, sinif === 'g-ekb' ? 600 : 400);
       let sol = xx - w / 2, cap = 'middle', tx = xx;
       if (sol < 0) { sol = 0; cap = 'start'; tx = 0; } else if (xx + w / 2 > W) { sol = W - w; cap = 'end'; tx = W; }
-      if (sol < sagUc + 6) continue;
-      sagUc = sol + w;
-      cikti += `<text class="${sinif}" x="${f1(tx)}" y="${y}" text-anchor="${cap}">${ESC(yazi)}</text>`;
+      if (yer.some((e) => sol < e.sag + 6 && sol + w > e.sol - 6)) continue;
+      yer.push({ sol, sag: sol + w, html: `<text class="${sinif}" x="${f1(tx)}" y="${y}" text-anchor="${cap}">${ESC(yazi)}</text>` });
     }
-    return cikti;
+    return yer.sort((a, b) => a.sol - b.sol).map((e) => e.html).join('');
   };
-  s += sira([[x(0), simdiki], ...gecisler.map((g) => [x(g.gun), g.beden])], 14, 'g-ekb');
-  s += sira([[x(0), 'Bugün'], ...gecisler.map((g) => [x(g.gun), g.tarih ? kisaTarih(g.tarih) : ''])], 56, 'g-ek');
+  const oncelik = (bugun, f) => { const l = gecisler.map((g) => [x(g.gun), f(g)]); return [...l.slice(0, 1), [x(0), bugun], ...l.slice(1)]; };
+  s += sira(oncelik(simdiki, (g) => g.beden), 14, 'g-ekb');
+  s += sira(oncelik('Bugün', (g) => (g.tarih ? kisaTarih(g.tarih) : '')), 56, 'g-ek');
   return s + '</svg>';
 }
 

@@ -7,7 +7,7 @@ import { ALT_GIYIM, F0, yonelmeEki, ayrilmaEki } from './beden.js';
 import { anahtar } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { zamanSeridi, lejant } from './charts.js';
-import { esc, ondalik, ikon, AYLAR } from './ui.js';
+import { esc, ondalik, ondalikSabit, ikon, AYLAR } from './ui.js';
 
 // Takvim gösterilen türler ve alt sayfadaki sıraları
 export const TAKVIM_TURLERI = ['ust', 'pantolon', 'jean'];
@@ -65,21 +65,23 @@ export function turTakvimi(s, tablo, r, olcu, { bugun = anahtar(), projeksiyon }
 }
 
 // ---------- Yazım ----------
+// Takvim metinlerinde beden adının kısa hâli: "3XL (58)" → "3XL" (parantez içindeki ikinci ad tür kartında yazılı)
+export const kisaAd = (ad) => String(ad ?? '').replace(/\s*\(.*\)$/, '');
 const tarihUzun = (t) => { const [, m, g] = t.split('-').map(Number); return `${g} ${AYLAR[m - 1]}`; };
 // Tür kartı satırı: { ana: "L'e ~14 Şubat", aralik: "2 Şubat – 9 Mart" } (geç tahmin bir yılda yoksa "en erken 2 Şubat")
 export function takvimYazisi(x) {
-  const ana = `${yonelmeEki(x.beden)} ~${tarihUzun(x.tarih)}`;
+  const ana = `${yonelmeEki(kisaAd(x.beden))} ~${tarihUzun(x.tarih)}`;
   const aralik = x.erkenTarih && x.gecTarih ? `${tarihUzun(x.erkenTarih)} – ${tarihUzun(x.gecTarih)}` : x.erkenTarih ? `en erken ${tarihUzun(x.erkenTarih)}` : '';
   return { ana, aralik };
 }
 // Kutlama köprüsü: "XL'den L'e 1,5 cm kaldı"
 export function kopruMetni(tk) {
   if (tk?.durum !== 'tamam' || tk.kalanCm == null) return '';
-  return `${ayrilmaEki(tk.simdiki)} ${yonelmeEki(tk.gecisler[0].beden)} ${ondalik(tk.kalanCm)} cm kaldı`;
+  return `${ayrilmaEki(kisaAd(tk.simdiki))} ${yonelmeEki(kisaAd(tk.gecisler[0].beden))} ${ondalik(tk.kalanCm)} cm kaldı`;
 }
 // Oran kaynağı satırı
 export function oranMetni(tk) {
-  return tk.kisisel ? `Kişisel oran ${ondalik(tk.oran)} cm/kg (${tk.olcumSayisi} ölçüm)` : `Genel oran ${ondalik(tk.oran)} cm/kg`;
+  return tk.kisisel ? `Kişisel oran ${ondalikSabit(tk.oran)} cm/kg (${tk.olcumSayisi} ölçüm)` : `Genel oran ${ondalikSabit(tk.oran)} cm/kg`;
 }
 // Tavsiye seviyesi: geçişin orta tahmini ≤ 28 gün → 'bekle', ≤ 42 gün → 'esnek', yoksa null
 export function tavsiyeSeviyesi(gun) {
@@ -104,7 +106,7 @@ export function tavsiyeKarti(takvimler) {
   const hafta = Math.max(1, Math.round(en.gecisler[0].gun / 7));
   return kocKarti({
     seviye: 'bilgi', simge: 'canta', ust: 'Alışveriş', baslik: TAVSIYE[sev], kompakt: true, veri: `data-takvim-tavsiye="${sev}"`,
-    metin: `Tahmine göre ${TUR_AD[en.tur].toLocaleLowerCase('tr')} bedenin ~<b>${hafta} hafta</b> sonra ${esc(en.gecisler[0].beden)} olur.`,
+    metin: `Tahmine göre ${TUR_AD[en.tur].toLocaleLowerCase('tr')} bedenin ~<b>${hafta} hafta</b> sonra ${esc(kisaAd(en.gecisler[0].beden))} olur.`,
   });
 }
 
@@ -116,7 +118,7 @@ export function ortakUfuk(takvimler) {
 }
 export function seritHtml(tk, ufuk, genislik = 328) {
   const yazilar = tk.gecisler.map((x) => { const { ana, aralik } = takvimYazisi(x); return `${ana}${aralik ? ` (${aralik})` : ''}`; });
-  return zamanSeridi({ simdiki: tk.simdiki, gecisler: tk.gecisler, ufuk, genislik, etiket: `${TUR_AD[tk.tur]}, ${tk.marka}: bugün ${tk.simdiki}; ${yazilar.join('; ')}` });
+  return zamanSeridi({ simdiki: kisaAd(tk.simdiki), gecisler: tk.gecisler.map((x) => ({ ...x, beden: kisaAd(x.beden) })), ufuk, genislik, etiket: `${TUR_AD[tk.tur]}, ${tk.marka}: bugün ${tk.simdiki}; ${yazilar.join('; ')}` });
 }
 // bloklar: [{ tur, marka, tk }] (bedenEkran.takvimBloklari). Saf; şeritler verilen genişlikte çizilir, sayfa açılınca
 // kapsayıcının gerçek genişliğinde yeniden çizilir.
