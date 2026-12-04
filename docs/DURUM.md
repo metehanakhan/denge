@@ -23,7 +23,8 @@ Son güncelleme: 4 Aralık 2026, A. **1.14.1 ÖN SÜRÜM HAZIR:** https://github
 | K7 taşma denetimi | 1.14.1 | Bitti, dumana bağlı | main (f2317c3) | | İki hata düzeltildi: tuzlu rozeti, yağ oranı (?) |
 | K8 kelime bütçesi dumana | 1.14.1 | Bitti | main (4feac26) | | |
 | K9 ön sürüm akışı | 1.14.1 | Çalıştı: v1.14.1-on Pre-release | main (feb8f9b) | | Kullanıcı telefonda deniyor |
-| Z6-F2 pantolon beli klibi | 1.15.0 | ONAYLANDI (kararlar 8) | `z6/f2` (3bcddb4) | | 1.14.1'den sonra main yeniden alınarak birleşir; 5. kartta W tek kez |
+| Z6-F2 pantolon beli klibi | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (bff48f2) | Gizlilik TEMİZ, birim 397/397 | 5. kartta W yalnız çipte |
+| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | Ajan çalışıyor | ajan worktree | | |
 | Z6-F7 kalıp render | 1.15.0 | Regular pilotu ONAY BEKLİYOR (ikinci RED sonrası) | `is/c` (85c6323) | K2 (izdüşüm testi) | Bıyık izleri ve kırışık zayıf (A'nın notu) |
 | is/b | | Tamamı birleşmiş | | | |
 | İyileştirme listesi | 1.14.1–1.18.0 | Onaylandı (değişikliklerle) | main | | ANA_PLAN sürüm bölümlerine işlendi |
