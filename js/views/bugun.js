@@ -347,7 +347,8 @@ export function render(kok) {
   };
 
   // Kısayoldan gelindiyse (ana ekran simgesine uzun bas → Su ekle)
-  if (ortak.parametre('su')) suEkle(tarih, bardak);
+  // Sessiz değil (Z1b çapraz inceleme: kısayolu başka uygulama da tetikleyebilir): bildirim ve "Geri al"
+  if (ortak.parametre('su')) { suEkle(tarih, bardak); bildir(`${bardak} ml su eklendi`, { geriAl: () => suEkle(tarih, -bardak) }); }
   // Bildirimden gelindiyse ilgili pencereyi aç.
   if (ortak.parametre('tarti')) setTimeout(() => tartiAc(tarih, bugunTarti?.kg ?? null), 80);
   if (ortak.parametre('ozet')) setTimeout(() => haftaOzetiAc(tarih), 80);

@@ -18,8 +18,9 @@ Yaptıkları:
   - sesle yazma (Z1a, @capgo/capacitor-speech-recognition): RECORD_AUDIO izni ve <queries> içinde
     android.speech.RecognitionService (Android 11+ tanıma hizmetini görmeden "yok" der)
   - simge kısayolları (Z1b, @capawesome/capacitor-app-shortcuts): js/simgeler.js'teki glif setinden uyarlanabilir
-    kısayol simgeleri (res/drawable-anydpi-v26/ks_*.xml) ve soğuk başlatmada kısayol kimliği (MainActivity →
-    AyarAc.kisayol(); eklenti tıklamayı yalnız onNewIntent'te yayar)
+    kısayol simgeleri (res/drawable-anydpi-v26/ks_*.xml). Soğuk başlatmada ek kod gerekmez: Capacitor 8
+    BridgeActivity.load() başlangıç intent'ini onNewIntent ile eklentiye iletir, eklenti olayı JS dinleyene dek saklar.
+  - AyarAc.sesPaketi(): Türkçe çevrimdışı ses paketi kurulu mu (Android 13+; js/ses.js yalnız kuruluysa cihaz üstü tanır)
 Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
 """
 import argparse, json, os, re, shutil, sys
@@ -392,17 +393,25 @@ SORGU_SES = 'android.speech.RecognitionService'
 
 AYARAC_JAVA = '''package {paket};
 
+import android.annotation.TargetApi;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.speech.RecognitionSupport;
+import android.speech.RecognitionSupportCallback;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Denge: rehberlerin ayar ve uygulama yönlendirmeleri (js/yonlendir.js). Intent başlatır, paket yüklü mü bakar, uygulamayı açar. */
 @CapacitorPlugin(name = "AyarAc")
@@ -449,13 +458,66 @@ public class AyarAcPlugin extends Plugin {{
         call.resolve(r);
     }}
 
-    /** Z1b: uygulama kapalıyken simge kısayoluyla açıldıysa kısayol kimliği (bir kez verilir; js/kisayol.js). */
+    /** Z1a: istenen dilin çevrimdışı ses paketi KURULU mu (Android 13+). Yalnız kuruluysa cihaz üstü tanıma kullanılır;
+     *  "desteklenen / indirilebilir" durumda kullanılmaz, böylece kullanıcı onayı olmadan model indirmesi başlamaz. */
     @PluginMethod
-    public void kisayol(PluginCall call) {{
+    public void sesPaketi(PluginCall call) {{
+        String dil = call.getString("dil", "tr-TR");
+        if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {{
+            sesPaketiSonuc(call, false);
+            return;
+        }}
+        getActivity().runOnUiThread(() -> sesPaketiDenetle(call, dil));
+    }}
+
+    @TargetApi(33)
+    private void sesPaketiDenetle(PluginCall call, String dil) {{
+        final AtomicBoolean bitti = new AtomicBoolean(false);
+        final SpeechRecognizer sr;
+        try {{
+            sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+        }} catch (RuntimeException e) {{
+            sesPaketiSonuc(call, false);
+            return;
+        }}
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, dil);
+        try {{
+            sr.checkRecognitionSupport(i, getContext().getMainExecutor(), new RecognitionSupportCallback() {{
+                @Override
+                public void onSupportResult(RecognitionSupport destek) {{
+                    if (bitti.compareAndSet(false, true)) {{
+                        sr.destroy();
+                        sesPaketiSonuc(call, dilVar(dil, destek.getInstalledOnDeviceLanguages()));
+                    }}
+                }}
+
+                @Override
+                public void onError(int hata) {{
+                    if (bitti.compareAndSet(false, true)) {{
+                        sr.destroy();
+                        sesPaketiSonuc(call, false);
+                    }}
+                }}
+            }});
+        }} catch (RuntimeException e) {{
+            if (bitti.compareAndSet(false, true)) {{
+                sr.destroy();
+                sesPaketiSonuc(call, false);
+            }}
+        }}
+    }}
+
+    private static boolean dilVar(String dil, List<String> diller) {{
+        if (diller == null) return false;
+        String d = dil.replace('_', '-').toLowerCase(Locale.US);
+        for (String x : diller) if (x != null && x.replace('_', '-').toLowerCase(Locale.US).equals(d)) return true;
+        return false;
+    }}
+
+    private void sesPaketiSonuc(PluginCall call, boolean kurulu) {{
         JSObject r = new JSObject();
-        String id = MainActivity.bekleyenKisayol;
-        MainActivity.bekleyenKisayol = null;
-        if (id != null) r.put("id", id);
+        r.put("kurulu", kurulu);
         call.resolve(r);
     }}
 }}
@@ -463,26 +525,16 @@ public class AyarAcPlugin extends Plugin {{
 
 MAIN_ACTIVITY = '''package {paket};
 
-import android.content.Intent;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {{
-    // Z1b: AppShortcuts eklentisi kısayol tıklamasını yalnız onNewIntent'te (uygulama açıkken) yayar. Uygulama kapalıyken
-    // kısayolla açılınca kimlik burada saklanır; js/kisayol.js açılışta AyarAc.kisayol() ile bir kez alır.
-    static volatile String bekleyenKisayol = null;
-
     @Override
     public void onCreate(Bundle savedInstanceState) {{
         // Denge'nin yerel eklentileri (Capacitor'a super.onCreate'ten önce kaydedilir)
         registerPlugin(AppIconPlugin.class);
         registerPlugin(AyarAcPlugin.class);
-        if (savedInstanceState == null) bekleyenKisayol = kisayolKimligi(getIntent());
         super.onCreate(savedInstanceState);
-    }}
-
-    static String kisayolKimligi(Intent i) {{
-        return i != null && Intent.ACTION_VIEW.equals(i.getAction()) ? i.getStringExtra("shortcutId") : null;
     }}
 }}
 '''

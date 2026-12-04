@@ -30,6 +30,8 @@ const HEDEF = {
   bildirim: { ad: 'Android ayarları › Kiloa › Bildirimler', yap: (ac) => ac.ac({ eylem: A + 'APP_NOTIFICATION_SETTINGS', ek: { 'android.provider.extra.APP_PACKAGE': PAKET.denge } }) },
   alarm: { ad: 'Android ayarları › Alarmlar ve hatırlatıcılar', yap: (ac) => ac.ac({ eylem: A + 'REQUEST_SCHEDULE_EXACT_ALARM', veri: 'package:' + PAKET.denge }) },
   kamera: { ad: 'Android ayarları › Kiloa › İzinler › Kamera', yap: (ac) => ac.ac({ eylem: A + 'APPLICATION_DETAILS_SETTINGS', veri: 'package:' + PAKET.denge }) },
+  // Z1a: kalıcı reddedilen mikrofon izni (js/ses.js "Uygulama ayarlarını aç")
+  mikrofon: { ad: 'Android ayarları › Kiloa › İzinler › Mikrofon', yap: (ac) => ac.ac({ eylem: A + 'APPLICATION_DETAILS_SETTINGS', veri: 'package:' + PAKET.denge }) },
   pil: { ad: 'Android ayarları › Pil optimizasyonu', yap: (ac) => ac.ac({ eylem: A + 'IGNORE_BATTERY_OPTIMIZATION_SETTINGS' }) },
 };
 async function magaza(ac, paket) {

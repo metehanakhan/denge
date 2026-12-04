@@ -2,9 +2,11 @@
 // görünüm aynı kalır. Bu modül tembel yüklenir (ilk yükleme sınırı), eklenti yoksa ağır bir şey getirmez.
 //  - APK: @capgo/capacitor-speech-recognition (Capacitor.Plugins.SpeechRecognition). İzin mikrofona ilk dokunuşta
 //    istenir; önce kart penceresiyle anlatılır (hikayeler.js "rehber-mikrofon", son kartta [Sonra] [İzin ver]).
-//    Çevrimdışı tercih açık: cihaz üstü tanıma varsa (Android 13+, Türkçe paket) useOnDeviceRecognition, Android
-//    EXTRA_PREFER_OFFLINE ile tanır; yoksa telefonun tanıma hizmeti kullanılır ve tek satır "İnternet gerekebilir"
-//    görünür. İzin reddedilirse düğme sessizce gizlenir.
+//    Çevrimdışı tercih: Türkçe çevrimdışı ses paketi telefonda KURULUYSA (AyarAc.sesPaketi, Android 13+)
+//    useOnDeviceRecognition açılır; eklenti yalnız bu durumda EXTRA_PREFER_OFFLINE gönderir ve ses cihazda kalır.
+//    Paket "desteklenen / indirilebilir" durumdaysa kullanılmaz (izinsiz model indirmesi başlamasın). Paket yoksa
+//    telefonun tanıma hizmeti (çoğunlukla Google) kullanılır, ses ona gönderilir; tek satır "İnternet gerekebilir".
+//    İzin verilmezse düğme kalır, altında tek satır "Mikrofon izni kapalı" ve "Uygulama ayarlarını aç".
 //  - Web: Web Speech API (Android Chrome), eskisi gibi.
 //  - İkisi de yoksa düğme hiç çizilmez (yemekSec.js SES).
 // Sonuç metni tek satır alanına eklenir ve ayrıştırıcı (ayir → ayristir.js) çalışır.
@@ -12,6 +14,8 @@ import { eklenti } from './surum.js';
 
 export const DIL = 'tr-TR';
 export const INTERNET_NOTU = 'İnternet gerekebilir';
+export const IZIN_NOTU = 'Mikrofon izni kapalı';
+export const AYAR_DUGMESI = 'Uygulama ayarlarını aç';
 export const IZIN_KONUSU = 'rehber-mikrofon';
 const ANLASILMADI = 'Ses anlaşılamadı; yazarak dene';
 
@@ -23,7 +27,8 @@ export function sesKaynagi({ w = globalThis, eklentiAl = eklenti } = {}) {
   return webSesi(w) ? 'web' : null;
 }
 
-let aktif = null; // dinlerken { durdur }
+// Süren oturum: ilk dokunuşta, ilk await'ten ÖNCE eşzamanlı atanır; ikinci dokunuş her an durdurma sayılır.
+let aktif = null;
 export const dinliyorMu = () => !!aktif;
 
 const varsayilan = {
@@ -33,20 +38,26 @@ const varsayilan = {
   anlatildi: () => import('./hikaye.js').then((h) => h.okundu(IZIN_KONUSU)).catch(() => true),
   // Kart penceresi: son kartın "İzin ver"i devam() ile Android'in izin penceresini açar
   anlat: (devam) => import('./hikaye.js').then((h) => { h.hikayeAcId(IZIN_KONUSU, { sonEylem: { ad: 'İzin ver', calistir: devam } }); }),
-  not: internetNotu,
+  satir: notSatiri,
 };
 
 /**
- * Mikrofon düğmesine dokunuş: dinliyorsa durdurur, değilse dinler.
+ * Mikrofon düğmesine dokunuş: dinliyorsa (ya da hazırlanıyorsa) durdurur, değilse dinler.
  * @returns {Promise<'tamam'|'bos'|'hata'|'durdu'|'izinYok'|'tanimaYok'|'anlatiliyor'|'yok'>}
  */
 export async function sesleYaz(dugme, girdi, ayir, secenek = {}) {
   const o = { ...varsayilan, ...secenek };
   if (aktif) { aktif.durdur(); return 'durdu'; }
   const se = o.eklentiAl('SpeechRecognition');
-  if (se) return apkYolu(se, dugme, girdi, ayir, o);
+  if (se) return oturumla(se, (ot) => apkYolu(se, ot, dugme, girdi, ayir, o));
   const Ses = webSesi(o.w);
   return Ses ? webYolu(Ses, dugme, girdi, ayir, o) : 'yok';
+}
+
+function oturumla(se, is) {
+  const ot = { durduruldu: false, dinliyor: false, durdur() { ot.durduruldu = true; if (ot.dinliyor) se.stop().catch(() => {}); } };
+  aktif = ot;
+  return Promise.resolve().then(() => is(ot)).finally(() => { if (aktif === ot) aktif = null; });
 }
 
 function metniEkle(girdi, metin, ayir) {
@@ -72,62 +83,81 @@ function webYolu(Ses, dugme, girdi, ayir, o) {
 }
 
 // ---------- APK eklentisi
-async function apkYolu(se, dugme, girdi, ayir, o) {
+async function apkYolu(se, ot, dugme, girdi, ayir, o) {
   const izin = (await se.checkPermissions().catch(() => null))?.speechRecognition;
-  if (izin === 'granted') return apkDinle(se, dugme, girdi, ayir, o);
-  const iste = async () => {
+  if (ot.durduruldu) return 'durdu';
+  if (izin === 'granted') return apkDinle(se, ot, dugme, girdi, ayir, o);
+  const iste = async (ot2) => {
     const r = (await se.requestPermissions().catch(() => null))?.speechRecognition;
-    if (r !== 'granted') { dugme.hidden = true; return 'izinYok'; }
-    return apkDinle(se, dugme, girdi, ayir, o);
+    if (r !== 'granted') { o.satir(girdi, 'izin'); return 'izinYok'; }
+    o.satir(girdi, null);
+    return apkDinle(se, ot2, dugme, girdi, ayir, o);
   };
-  if (await o.anlatildi()) return iste();
-  return (await o.anlat(iste)) ?? 'anlatiliyor';
+  if (await o.anlatildi()) return iste(ot);
+  if (ot.durduruldu) return 'durdu';
+  // Kart açıkken oturum biter; "İzin ver" yeni bir oturumla sürer
+  return (await o.anlat(() => oturumla(se, iste))) ?? 'anlatiliyor';
 }
 
 const baslat = (se, cihazda) => se.start({ language: DIL, maxResults: 1, partialResults: false, popup: false, useOnDeviceRecognition: cihazda });
-// Cihaz üstü dil paketi eksik ya da indiriliyor: telefonun tanıma hizmetiyle bir kez daha dene
+// Cihaz üstü tanıma başlayamadı: telefonun tanıma hizmetiyle bir kez daha dene
 const cihazHatasi = (e) => /on-?device|language/i.test(String(e?.message || e || ''));
+// Yalnız KURULU paket (AyarAc.sesPaketi); eski APK'da ya da hata olursa false (sunucu tanıması, indirme yok)
+async function paketKurulu(o) {
+  try { return (await o.eklentiAl('AyarAc')?.sesPaketi?.({ dil: DIL }))?.kurulu === true; } catch { return false; }
+}
 
-async function apkDinle(se, dugme, girdi, ayir, o) {
+async function apkDinle(se, ot, dugme, girdi, ayir, o) {
   if ((await se.available().catch(() => null))?.available === false) {
     dugme.hidden = true;
     o.bildir('Bu telefonda ses tanıma yok; yazarak devam et');
     return 'tanimaYok';
   }
-  let cihazda = false;
-  try { cihazda = (await se.isOnDeviceRecognitionAvailable({ language: DIL }))?.available === true; } catch { /* Android 12 ve altı */ }
-  if (!cihazda) o.not(girdi);
-  let durduruldu = false;
-  aktif = { durdur: () => { durduruldu = true; se.stop().catch(() => {}); } };
+  let cihazda = await paketKurulu(o);
+  if (ot.durduruldu) return 'durdu';
+  o.satir(girdi, cihazda ? null : 'internet');
+  ot.dinliyor = true;
   dugme.classList.add('dinliyor');
   try {
     let r;
     try { r = await baslat(se, cihazda); } catch (e) {
-      if (!cihazda || durduruldu || !cihazHatasi(e)) throw e;
-      o.not(girdi);
+      if (!cihazda || ot.durduruldu || !cihazHatasi(e)) throw e;
+      cihazda = false;
+      o.satir(girdi, 'internet');
       r = await baslat(se, false);
     }
     const metin = String(r?.matches?.[0] || '').trim();
-    if (!metin) { if (!durduruldu) o.bildir(ANLASILMADI); return durduruldu ? 'durdu' : 'bos'; }
+    if (!metin) { if (!ot.durduruldu) o.bildir(ANLASILMADI); return ot.durduruldu ? 'durdu' : 'bos'; }
     metniEkle(girdi, metin, ayir);
     return 'tamam';
   } catch {
-    if (durduruldu) return 'durdu';
+    if (ot.durduruldu) return 'durdu';
     o.bildir(ANLASILMADI);
     return 'hata';
   } finally {
+    ot.dinliyor = false;
     dugme.classList.remove('dinliyor');
-    aktif = null;
   }
 }
 
-// Tek satır kutusunda, giriş satırının altında bir kez (K8: tek ikincil satır)
-function internetNotu(girdi) {
+// Tek satır kutusunda, giriş satırının altında tek ikincil satır (K8). tur: 'internet' | 'izin' | null (kaldır)
+function notSatiri(girdi, tur) {
   const satir = girdi?.closest?.('.satir');
-  if (!satir || satir.parentElement?.querySelector('[data-ses-not]')) return;
-  const p = document.createElement('p');
-  p.className = 'ikincil kucuk ses-not';
-  p.setAttribute('data-ses-not', '');
-  p.textContent = INTERNET_NOTU;
-  satir.after(p);
+  if (!satir) return;
+  let p = satir.parentElement?.querySelector('[data-ses-not]');
+  if (!tur) { p?.remove(); return; }
+  if (!p) {
+    p = document.createElement('p');
+    p.className = 'ikincil kucuk ses-not';
+    p.setAttribute('data-ses-not', '');
+    satir.after(p);
+  }
+  if (tur === 'internet') { p.textContent = INTERNET_NOTU; return; }
+  p.textContent = `${IZIN_NOTU}. `;
+  const b = document.createElement('button');
+  b.className = 'metin-dugme';
+  b.type = 'button';
+  b.textContent = AYAR_DUGMESI;
+  b.onclick = () => import('./yonlendir.js').then((m) => m.yonlendir('mikrofon')).catch(() => {});
+  p.append(b);
 }

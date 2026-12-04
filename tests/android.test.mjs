@@ -113,11 +113,16 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     // Z1a sesle yazma: mikrofon izni ve tanıma hizmeti görünürlüğü (deneme/ses)
     assert.match(m, /<uses-permission android:name="android\.permission\.RECORD_AUDIO" \/>/);
     assert.match(q, /<intent>\s*<action android:name="android\.speech\.RecognitionService" \/>\s*<\/intent>/);
-    // Z1b simge kısayolları: soğuk başlatmada kısayol kimliği MainActivity'de saklanır, AyarAc.kisayol() bir kez verir
-    assert.match(ma, /static volatile String bekleyenKisayol/);
-    assert.match(ma, /bekleyenKisayol = kisayolKimligi\(getIntent\(\)\);\s*super\.onCreate/);
-    assert.match(ma, /getStringExtra\("shortcutId"\)/, 'eklentinin INTENT_EXTRA_ITEM_NAME değeri');
-    assert.match(aa, /public void kisayol\(PluginCall call\)[\s\S]*MainActivity\.bekleyenKisayol = null;/);
+    // Z1b: soğuk başlatmada ek yol yok (Capacitor BridgeActivity.load() başlangıç intent'ini eklentiye iletir; çift işlem olmasın)
+    assert.ok(!/shortcutId|bekleyenKisayol/.test(ma), 'MainActivity kısayol eki yok');
+    assert.ok(!/public void kisayol\(/.test(aa), 'AyarAc.kisayol yok');
+    // Z1a: çevrimdışı ses paketi yalnız KURULU ise (desteklenen / bekleyen değil; izinsiz indirme yok)
+    assert.match(aa, /public void sesPaketi\(PluginCall call\)/);
+    assert.match(aa, /@TargetApi\(33\)\s*private void sesPaketiDenetle/);
+    assert.match(aa, /getInstalledOnDeviceLanguages\(\)/);
+    assert.ok(!/getSupportedOnDeviceLanguages|getPendingOnDeviceLanguages|triggerModelDownload/.test(aa), 'yalnız kurulu diller');
+    for (const im of ['android.speech.RecognitionSupportCallback', 'android.speech.SpeechRecognizer', 'java.util.concurrent.atomic.AtomicBoolean', 'java.util.Locale', 'java.util.List', 'android.annotation.TargetApi']) assert.ok(aa.includes(`import ${im};`), im);
+    assert.equal((aa.match(/\{/g) || []).length, (aa.match(/\}/g) || []).length, 'AyarAcPlugin süslü parantez dengesi');
     assert.match(r.stdout, /4 kısayol simgesi/);
     const ksRenk = await readFile(join(res, 'values', 'kisayol_renkler.xml'), 'utf-8');
     assert.match(ksRenk, /<color name="ks_zemin">#1A2340<\/color>/);

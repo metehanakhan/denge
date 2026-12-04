@@ -244,7 +244,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       k2(); onayCiz();
     });
   }
-  const sesleYaz = (d) => import('./ses.js').then((m) => m.sesleYaz(d, tekGirdi, ayir));
+  const sesleYaz = (d) => import('./ses.js').then((m) => m.sesleYaz(d, tekGirdi, ayir)).catch(() => bildir('Ses anlaşılamadı; yazarak dene'));
 
   let z;
   aramaGirdi.addEventListener('input', () => {

@@ -16,12 +16,20 @@ const SAHTE_APK = `window.Capacitor = { isNativePlatform: () => true, Plugins: {
   requestPermissions: async () => ({ speechRecognition: 'granted' }), isOnDeviceRecognitionAvailable: async () => ({ available: false }),
   start: () => new Promise(() => {}), stop: async () => {} } } };`;
 
+// Sahte APK, izin kalıcı reddedilmiş: "Mikrofon izni kapalı" ve "Uygulama ayarlarını aç"
+const SAHTE_APK_IZINSIZ = SAHTE_APK.replace(/speechRecognition: 'granted'/g, "speechRecognition: 'denied'");
+
 const kart = (n) => `const h = await (await import('/js/hikaye.js')).hikayeAcId('rehber-mikrofon', { sonEylem: { ad: 'İzin ver', calistir() {} } });
   await new Promise((r) => setTimeout(r, 300)); h.goster(${n});`;
 const YERLER = [
   { id: 'izin-kart-1', rota: 'ogunler', ac: kart(0) },
   { id: 'izin-kart-2', rota: 'ogunler', ac: kart(1) },
   { id: 'tek-satir-apk-dinliyor', rota: 'ogunler', apk: true, ac: `document.querySelector('.sayfa [data-tek-ac]').click();
+    await new Promise((r) => setTimeout(r, 400)); document.querySelector('.sayfa [data-mikrofon]').click();
+    await new Promise((r) => setTimeout(r, 400)); document.activeElement?.blur();`, parametre: '?ekle=1' },
+  { id: 'tek-satir-apk-izin-kapali', rota: 'ogunler', apk: SAHTE_APK_IZINSIZ, ac: `const { store, anahtar } = await import('/js/store.js');
+    store.sessiz((s) => { s.okunanHikayeler = { ...(s.okunanHikayeler || {}), 'rehber-mikrofon': anahtar() }; }); // kart daha önce okundu
+    document.querySelector('.sayfa [data-tek-ac]').click();
     await new Promise((r) => setTimeout(r, 400)); document.querySelector('.sayfa [data-mikrofon]').click();
     await new Promise((r) => setTimeout(r, 400)); document.activeElement?.blur();`, parametre: '?ekle=1' },
 ];
@@ -32,8 +40,8 @@ let n = 0;
 let apkBetik = null;
 for (const tema of ['koyu', 'acik']) {
   for (const y of YERLER) {
-    if (y.apk && !apkBetik) apkBetik = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: SAHTE_APK })).identifier;
-    if (!y.apk && apkBetik) { await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: apkBetik }); apkBetik = null; }
+    if (apkBetik) { await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: apkBetik }); apkBetik = null; }
+    if (y.apk) apkBetik = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: y.apk === true ? SAHTE_APK : y.apk })).identifier;
     await boyut(412, 915, 2, true);
     await git(`/?h=${++n}#/daha`); await bekle(400);
     await profilYukle(js, 'yeni', tema);
