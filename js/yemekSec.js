@@ -1,7 +1,7 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
 import { FOODS, KATEGORILER } from './foods.js';
 import { kocKarti } from './kocKarti.js';
-import { store, gun, uid, OGUNLER, anahtar, ramazanMi } from './store.js';
+import { store, gun, uid, OGUNLER, anahtar, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam } from './store.js';
 import { ramazanOgunu } from './mod.js';
 
 // Bugüne eklenen kaleme eklenme saati (koçluk içgörüleri için: "çoğu 21:00 sonrası")
@@ -72,8 +72,19 @@ export function ogunTahmin() {
 const SES = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
 // ---------- Ana seçici ----------
+// Şablon satırı (Y5a): ad, kısa içerik, toplam kcal ve tek dokunuşla "Ekle"
+const kisaIcerik = (l) => { const a = l.map((x) => x.ad.replace(/\s*\(.*?\)/g, '')); return a.length ? a[0] + (a.length > 1 ? ` +${a.length - 1}` : '') : ''; };
+function sablonSatir(t) {
+  return `<div class="liste-ogesi sablon-satir">
+    <span class="esnek"><b>${esc(t.ad)}</b><span>${esc(kisaIcerik(t.kalemler))}</span></span>
+    <span class="sag-deger">${sayi(kalemToplam(t.kalemler))}<small>kcal</small></span>
+    <button class="dugme kucuk-d" data-sablon-ekle="${esc(t.id)}" aria-label="${esc(t.ad)} ekle, ${sayi(kalemToplam(t.kalemler))} kcal">Ekle</button>
+  </div>`;
+}
+
 export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
-  let sekme = 'son';
+  // Y5a: şablonu olanın ilk sekmesi "Şablonlarım" (tekrarlanan öğün 2 dokunuş: aç + Ekle)
+  let sekme = sablonlar().length ? 'sablon' : 'son';
   let sorgu = '';
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yemek ekle',
@@ -122,7 +133,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
 
   function sekmeCiz() {
     const s = store.get();
-    const t = [['son', 'Son yediklerin'], ['favori', 'Favoriler'], ...(s.ozel.length ? [['benim', 'Benim']] : []), ...KATEGORILER.map((k) => [k, k])];
+    const t = [['sablon', 'Şablonlarım'], ['son', 'Son yediklerin'], ['favori', 'Favoriler'], ...(s.ozel.length ? [['benim', 'Benim']] : []), ...KATEGORILER.map((k) => [k, k])];
     sekmeler.innerHTML = t.map(([id, ad]) => `<button class="cip" data-sekme="${esc(id)}" aria-pressed="${id === sekme}">${esc(ad)}</button>`).join('');
   }
 
@@ -138,6 +149,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       bos = `Yerel listede “${esc(sorgu)}” bulunamadı.`;
     } else {
       sekmeler.style.display = '';
+      if (sekme === 'sablon') {
+        // Seçili öğünün şablonları önce
+        const l = [...sablonlar()].sort((a, b) => (b.ogun === ogun) - (a.ogun === ogun));
+        liste.innerHTML = l.length ? l.map(sablonSatir).join('')
+          : bosDurum({ cizim: 'tabak', metin: 'Öğün kartının menüsünden “Şablon olarak kaydet”i seç; burada tek dokunuşla eklenir.' });
+        return;
+      }
       if (sekme === 'son') { besinler = s.son.map(besinBul).filter(Boolean); bos = 'Eklediğin yemekler burada görünecek. Aramayı ya da kategorileri kullan.'; }
       else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Porsiyon ekranındaki yıldıza dokunarak favori ekle.'; }
       else if (sekme === 'benim') besinler = s.ozel;
@@ -289,7 +307,17 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const oa = e.target.closest('[data-onay-ara]');
     if (oa) { aramaGirdi.value = satirlar[+oa.dataset.onayAra].metin; sorgu = aramaGirdi.value; listeCiz(); aramaGirdi.scrollIntoView({ block: 'center' }); return; }
     const o = e.target.closest('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); if (sekme === 'sablon' && !sorgu.trim()) listeCiz(); return; }
+    const se = e.target.closest('[data-sablon-ekle]');
+    if (se) {
+      const t = sablonlar().find((x) => x.id === se.dataset.sablonEkle);
+      if (!t) return;
+      kalemleriEkle(t.kalemler, tarih, ogun);
+      titret(15);
+      bildir(`${t.ad} eklendi, ${sayi(kalemToplam(t.kalemler))} kcal`);
+      kapat();
+      return;
+    }
     const sk = e.target.closest('[data-sekme]');
     if (sk) { sekme = sk.dataset.sekme; sekmeCiz(); listeCiz(); return; }
     const b = e.target.closest('[data-besin]');
@@ -480,13 +508,22 @@ export function kayitSil(tarih, kayit) {
 }
 
 // ---------- Hızlı kalori ----------
-export function hizliEkleAc({ tarih, ogun = ogunTahmin() }) {
+// Y5b hazır çipler: "+" menüsündeki "Hızlı ekle" ve bu alt sayfa aynı listeyi kullanır
+export const HIZLI_KCAL = [300, 500, 800];
+export const DISARIDA = 'Dışarıda yemek';
+export function hizliCipleri({ k = null, ad = '' } = {}) {
+  return `${HIZLI_KCAL.map((x) => `<button class="cip" data-hazir-k="${x}" aria-pressed="${x === k}">${x} kcal</button>`).join('')}
+    <button class="cip" data-hazir-ad aria-pressed="${ad === DISARIDA}">${DISARIDA}</button>`;
+}
+
+export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 = '' }) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hızlı kalori ekle',
     icerik: `
       <p class="ikincil">Tam bilmediğin ya da dışarıda yediğin bir şey için tahmini değer gir.</p>
-      <div class="alan"><label>Açıklama</label><input class="girdi" data-ad placeholder="Ör. düğün yemeği" maxlength="50"></div>
-      <div class="alan"><label>Kalori</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k placeholder="0"><span>kcal</span></div></div>
+      <div class="cip-sira" data-hazir role="group" aria-label="Hazır değerler">${hizliCipleri({ k: k0, ad: ad0 })}</div>
+      <div class="alan"><label>Kalori</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k placeholder="0" value="${k0 || ''}"><span>kcal</span></div></div>
+      <div class="alan"><label>Açıklama (isteğe bağlı)</label><input class="girdi" data-ad placeholder="Ör. düğün yemeği" maxlength="50" value="${esc(ad0)}"></div>
       <div class="form-izgara" style="grid-template-columns:repeat(3,1fr)">
         <div class="alan"><label>Protein</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-p placeholder="—"><span>g</span></div></div>
         <div class="alan"><label>Karbonhidrat</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-c placeholder="—"><span>g</span></div></div>
@@ -495,9 +532,25 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin() }) {
       <div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
       <button class="dugme tam" data-kaydet>Ekle</button>`,
   });
+  const kGirdi = sayfa.querySelector('[data-k]');
+  const adGirdi = sayfa.querySelector('[data-ad]');
+  const hazirCiz = () => {
+    sayfa.querySelectorAll('[data-hazir-k]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.hazirK === kGirdi.value.trim())));
+    sayfa.querySelector('[data-hazir-ad]').setAttribute('aria-pressed', String(adGirdi.value.trim() === DISARIDA));
+  };
+  kGirdi.addEventListener('input', hazirCiz);
+  adGirdi.addEventListener('input', hazirCiz);
   sayfa.addEventListener('click', (e) => {
     const o = e.target.closest('[data-ogun]');
     if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    const hk = e.target.closest('[data-hazir-k]');
+    if (hk) { kGirdi.value = hk.dataset.hazirK; hazirCiz(); titret(); return; }
+    if (e.target.closest('[data-hazir-ad]')) {
+      adGirdi.value = adGirdi.value.trim() === DISARIDA ? '' : DISARIDA;
+      hazirCiz();
+      if (!kGirdi.value.trim()) kGirdi.focus();
+      return;
+    }
     if (!e.target.closest('[data-kaydet]')) return;
     const v = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`).value) || 0;
     const k = Math.round(v('k'));
@@ -506,10 +559,12 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin() }) {
     store.guncelle(() => {
       gun(tarih).ogun[ogun].push({ id: uid(), fid: null, ad, g: 0, por: 'hızlı', mik: 1, k, p: v('p'), c: v('c'), f: v('f'), l: 0, s: 0, ...saatEk(tarih) });
     });
+    titret(15);
     bildir(`${ad} eklendi, ${sayi(k)} kcal`);
     kapat();
   });
-  setTimeout(() => sayfa.querySelector('[data-k]').focus(), 280);
+  // Hazır çiple gelindiyse klavye açılmaz: öğün ve "Ekle" görünür kalsın
+  if (!k0 && !ad0) setTimeout(() => kGirdi.focus(), 280);
 }
 
 // ---------- Kendi yemeğin ----------

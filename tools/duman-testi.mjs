@@ -383,15 +383,21 @@ await adim('Açık tema ve %200 yazı: taşma yok', async () => {
   await js(`document.documentElement.style.fontSize = ''; (await import('/js/store.js')).store.guncelle((s) => { s.profil.tema = 'koyu'; });`);
 });
 
-// Prompt D (BILIM_PLANI §3.2): tekrar eden öğün ≤ 2 dokunuş, aramayla yeni yemek ≤ 4 dokunuş; dokunuşları say
-await adim('Kayıt hızı: dünkü kahvaltı Bugün\'den 1 dokunuş, aramayla yeni yemek 4 dokunuş', async () => {
+// Prompt D (BILIM_PLANI §3.2) ve Y5 (ANA_PLAN §2.2): tekrar eden öğün ≤ 2 dokunuş, aramayla yeni yemek ≤ 4 dokunuş; dokunuşları say
+await adim('Kayıt hızı (Y5): şablonla kahvaltı 2 dokunuş (ekle, Şablonlarım\'da Ekle), aramayla yeni yemek 4 dokunuş', async () => {
   await js(`const { store, anahtar } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v)); store.guncelle((s) => { const g = s.gunler[anahtar()]; if (g) { g.ogun.kahvalti = []; g.ogun.ogle = []; } });`);
   await git('/?hiz=1#/bugun'); await bekle(900);
   let dokunus = 0;
   const dokun = async (sec) => { dokunus++; const ok = await js(`const el = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); if (!el) return false; el.focus?.(); el.click(); return true;`); dogrula(ok, 'bulunamadı: ' + sec); await bekle(450); };
   const ogun = (o) => js(`const { store, anahtar } = await import('/js/store.js'); return store.get().gunler[anahtar()]?.ogun?.['${o}']?.length || 0`);
-  await dokun('[data-tekrar][data-ogun="kahvalti"]');
-  dogrula(await ogun('kahvalti') > 0 && dokunus <= 2, `kahvaltı tekrarı: ${dokunus} dokunuş, ${await ogun('kahvalti')} kalem`);
+  // Yemek ekle "Şablonlarım" sekmesiyle açılır (çip sırası Şablonlarım, Son yediklerin, Favoriler); demo şablonu tek dokunuşla eklenir
+  await dokun('.satir-eylem[data-ogun="kahvalti"]');
+  const cipler = await js(`return [...document.querySelectorAll('.sayfa [data-sekme]')].slice(0, 3).map((x) => x.textContent + ':' + x.getAttribute('aria-pressed')).join()`);
+  dogrula(cipler === 'Şablonlarım:true,Son yediklerin:false,Favoriler:false', 'çip sırası ya da seçili çip: ' + cipler);
+  const sablonKalem = await js(`const { store } = await import('/js/store.js'); return store.get().sablonlar[0]?.kalemler.length || 0`);
+  await dokun('.sayfa [data-sablon-ekle]');
+  dogrula(sablonKalem > 0 && await ogun('kahvalti') === sablonKalem && dokunus <= 2, `şablonla kahvaltı: ${dokunus} dokunuş, ${await ogun('kahvalti')} / ${sablonKalem} kalem`);
+  dogrula(!(await js(`return !!document.querySelector('.sayfa [data-sablon-ekle]')`)), 'şablon eklenince yemek ekle kapanmadı');
   dokunus = 0;
   await dokun('.satir-eylem[data-ogun="ogle"]');
   await dokun('.sayfa [data-ara]');

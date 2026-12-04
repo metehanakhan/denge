@@ -360,4 +360,23 @@ export function sonOgunler(tarih, ogun, n = 3) {
   return sonuc;
 }
 
+// Y5: aynı öğün (aynı yemekler, en az 2 kalem) son 14 günde 3. kez yazıldıysa ve şablonu yoksa öneri adayı.
+// Dönen: { ogun, kalemler } ya da null. Kart bir kez gösterilir (tur.js ipucuSec 'sablonOner').
+const imzala = (l) => l.map((x) => x.fid || x.ad).sort().join('|');
+export function sablonAdayi(tarih, gunSay = 14) {
+  const g = gunOku(tarih);
+  if (!g) return null;
+  const sablonImza = new Set(sablonlar().map((s) => imzala(s.kalemler)));
+  for (const { id } of OGUNLER) {
+    const l = g.ogun?.[id] || [];
+    if (l.length < 2) continue;
+    const im = imzala(l);
+    if (sablonImza.has(im)) continue;
+    let n = 1;
+    for (let i = 1; i <= gunSay && n < 3; i++) if (imzala(gunOku(gunEkle(tarih, -i))?.ogun?.[id] || []) === im) n++;
+    if (n >= 3) return { ogun: id, kalemler: l };
+  }
+  return null;
+}
+
 export { ozetle, toplam };

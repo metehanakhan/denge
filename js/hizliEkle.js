@@ -1,8 +1,10 @@
 // Hızlı ekle (Prompt R4): alt gezinmenin ortasındaki (+) düğmesi. Öğün, su, tartı, ölçü, egzersiz tek dokunuşla.
+// Y5b: altta "Hızlı ekle" çipleri (300 / 500 / 800 kcal, "Dışarıda yemek") hızlı kalori alt sayfasını dolu açar.
 import { store, anahtar } from './store.js';
 import { ortak } from './ortak.js';
 import { sayfaAc, bildir } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
+import { hizliCipleri, DISARIDA } from './yemekSec.js';
 
 const SECENEK = [
   { id: 'ogun', ad: 'Öğün', alt: 'Ara ya da tek satırda yaz', simge: 'ogun' },
@@ -17,9 +19,18 @@ export function hizliEkleAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
-    icerik: `<div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek" data-hizli="${x.id}">${simgeKutusu(x.simge, 48)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>`,
+    icerik: `<div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek" data-hizli="${x.id}">${simgeKutusu(x.simge, 48)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>
+      <p class="hizli-baslik">Hızlı ekle</p>
+      <div class="cip-sira hizli-kcal" role="group" aria-label="Hızlı kalori">${hizliCipleri()}</div>`,
   });
   sayfa.addEventListener('click', async (e) => {
+    const hk = e.target.closest('[data-hazir-k], [data-hazir-ad]');
+    if (hk) {
+      kapat();
+      const m = await import('./yemekSec.js');
+      m.hizliEkleAc(hk.dataset.hazirK ? { tarih, k: +hk.dataset.hazirK } : { tarih, ad: DISARIDA });
+      return;
+    }
     const b = e.target.closest('[data-hizli]');
     if (!b) return;
     kapat();
