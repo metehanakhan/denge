@@ -91,3 +91,74 @@ test('halk ölçüleri: besinin kendi etiketi önce, yoksa varsayılan gram', ()
   const [tutam] = ayristir('bir tutam maydanoz');
   assert.equal(tutam.gram, 2);
 });
+
+// Çapraz inceleme (Y5) engel 1: tek sözcüklük halk ağzı adı başka bir adın yanında yanlış kalem üretmez
+const FAZLA = [
+  ['haşlama patates', 'haslama-et'], ['tandır ekmeği', 'kuzu-tandir'], ['sucuklu pide', 'sucuklu-yumurta'],
+  ['sucuklu pizza', 'sucuklu-yumurta'], ['sucuklu makarna', 'sucuklu-yumurta'], ['sosisli pizza', 'sosisli-sandvic'],
+  ['süzme peynir', 'suzme-yogurt'], ['tavuk kebap', 'adana-kebap'], ['patlıcan kebabı', 'adana-kebap'],
+  ['kabak dolması', 'biber-dolma'], ['kepekli makarna', 'kepekli-ekmek'], ['çoban kavurma', 'coban-salata'],
+];
+test('koşullu tek sözcükler: yanında başka ad varsa yanlış kalem yok (olumsuz örnekler)', () => {
+  const hatali = FAZLA.filter(([c, yasak]) => ayristir(c).some((x) => x.besin?.id === yasak));
+  assert.deepEqual(hatali, []);
+  // Tek başına geçince eşlenir; uzun ad varsa o kazanır
+  assert.equal(ayristir('sucuklu')[0].besin.id, 'sucuklu-yumurta');
+  assert.equal(ayristir('2 kebap, 1 ayran')[0].besin.id, 'adana-kebap');
+  assert.equal(ayristir('haşlama patates')[0].besin.id, 'patates-haslanmis');
+  assert.equal(ayristir('tavuk kebap')[0].besin.id, 'tavuk-sis');
+});
+
+test('bileşik söyleyiş: kase, bardak gibi ölçü kalemlere taşınmaz; sayı adet olarak taşınır', () => {
+  const kase = ayristir('bir kase bal kaymak');
+  assert.deepEqual(kase.map((x) => [x.besin.id, x.gram]), [['kaymak', 30], ['bal', 10]]);
+  const cay = ayristir('bir bardak çay simit');
+  assert.deepEqual(cay.map((x) => [x.besin.id, x.gram]), [['cay-sekersiz', 100], ['simit', 110]]);
+  const iki = ayristir('iki tabak pilav üstü kuru');
+  assert.deepEqual(iki.map((x) => [x.besin.id, x.gram]), [['kuru-fasulye', 500], ['pirinc-pilavi', 300]]);
+});
+
+test('"10 adet" gibi etiket adede bölünür: yirmi badem 24 g, otuz zeytin 120 g; omlet "2 yumurtalı" bölünmez', () => {
+  for (const [c, id, g] of [['yirmi badem', 'badem', 24], ['20 badem', 'badem', 24], ['otuz zeytin', 'siyah-zeytin', 120], ['1 omlet', 'omlet-sade', 110]]) {
+    const [x] = ayristir(c);
+    assert.equal(x.besin.id, id, c);
+    assert.ok(Math.abs(x.gram - g) < 0.5, `${c}: ${x.gram} g ≠ ${g} g`);
+  }
+});
+
+test('öğün adı: tek öğün adı öğünü verir, birden çoksa öğün verilmez; "kahvaltı gevreği" mısır gevreğidir', () => {
+  assert.equal(ayristir('öğlen 2 yumurta').ogun, 'ogle');
+  const iki = ayristir('sabah simit akşam mercimek çorbası');
+  assert.equal(iki.ogun, undefined);
+  assert.deepEqual(iki.ogunler, ['kahvalti', 'aksam']);
+  assert.equal(iki.length, 2);
+  const g = ayristir('bir kase kahvaltı gevreği');
+  assert.equal(g.ogun, undefined);
+  assert.deepEqual(g.map((x) => x.besin?.id), ['misir-gevregi']);
+});
+
+test('porsiyon: kebap restoran porsiyonu (180 g), "1 şiş" tek şiş; kadeh rakı 1 tek (40 ml ≈ 100 kcal); helva tahin helvası', () => {
+  assert.equal(ayristir('kebap')[0].gram, 180);
+  assert.equal(ayristir('1 adana')[0].gram, 180);
+  assert.equal(ayristir('1 şiş adana')[0].gram, 90);
+  const [r] = ayristir('bir kadeh rakı');
+  assert.equal(r.besin.id, 'raki');
+  assert.equal(r.gram, 40);
+  assert.equal(Math.round((r.besin.k * r.gram) / 100), 100);
+  const [h] = ayristir('helva');
+  assert.deepEqual([h.besin.id, h.gram], ['tahin-helvasi', 40]);
+});
+
+test('ölçü sözcüğü tek başına "anlaşılamadı"; "ince belli bardakta çay" çay, kalıntı yok', () => {
+  for (const c of ['top', 'kare', 'ince belli', '2']) {
+    const s = ayristir(c);
+    assert.equal(s.length, 1, c);
+    assert.equal(s[0].bilinmeyen, true, c);
+  }
+  const s = ayristir('ince belli bardakta çay');
+  assert.deepEqual(s.map((x) => x.bilinmeyen ? '?' + x.metin : `${x.besin.id}:${x.gram}`), ['cay-sekersiz:100']);
+});
+
+test('sözlük sayısı gerçek: HALK_SAYI parçaların toplamı', () => {
+  assert.equal(HALK_SAYI, Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length + HALK_BIRIM.length + 3);
+});

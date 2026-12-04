@@ -13,13 +13,12 @@ import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
 import { planSlotu, planiKaydet, slotOzet, slotKcal, haftalikMenuAc, kutuphaneAc } from '../haftalikEkran.js';
-import { sablonlar, sablonKaydet, sablonSil, kalemleriEkle, sonOgunler, ozetle, toplam as kalemToplam, VARSAYILAN_AD, sablonAdayi } from '../store.js';
+import { sablonlar, sablonKaydet, sablonSil, kalemleriEkle, sonOgunler, ozetle, toplam as kalemToplam, VARSAYILAN_AD, sablonAdayi, kisaOzet } from '../store.js';
 import { kocKarti } from '../kocKarti.js';
 
 let oneriOgun = null;
 let oneriAcik = false; // K8: öneriler kapalı ayrıntı kartı; açılınca oturum boyunca açık
-// K8: hazır seçeneklerde ilk yemeğin adı (parantez içi açıklamasız) ve "+N"
-const kisaOzet = (l) => { const a = l.map((x) => x.ad.replace(/\s*\(.*?\)/g, '')); return a.length ? a[0] + (a.length > 1 ? ` +${a.length - 1}` : '') : ''; };
+// K8: hazır seçeneklerde kısa özet (store.kisaOzet: ilk yemek ve "+N")
 
 // "1 kase" × 1,5 → "1,5 kase"
 export function porYaz(mik, por) {
@@ -45,10 +44,11 @@ export function render(kok) {
   const hb = haftalikButce(tarih, pl);
   // K8 (İnceleme 3 madde 4c): ekran başına en çok bir tek seferlik ipucu; haftalık bütçe aşımı satırı varken ipucu yok
   const butceAsim = !ogrenme && hb.gunSay && hb.fark < 0;
-  // Y5a: aynı öğün 3. kez yazıldıysa "Bunu şablon yapalım mı?" (bir kez; ekran başına tek ipucu kuralına dahil).
+  // Y5a: aynı öğün 3. kez yazıldıysa "Bunu şablon yapalım mı?" (bir kez; ekran başına tek ipucu kuralına dahil,
+  // öğrenme haftası satırından sonra).
   // K8: kart metinsiz (Öğünler 200 kelime); açıklama "Şablon yap"ın açtığı alt sayfada.
   const aday = tarih === anahtar() ? sablonAdayi(tarih) : null;
-  const ipucu = butceAsim ? null : ipucuSec([aday && 'sablonOner', ogrenme && 'ogrenme', t.kayit && !g?.tamam && !tamamlanmis(tarih) && 'tamamla']);
+  const ipucu = butceAsim ? null : ipucuSec([ogrenme && 'ogrenme', aday && 'sablonOner', t.kayit && !g?.tamam && !tamamlanmis(tarih) && 'tamamla']);
   const sablonOner = ipucu === 'sablonOner' ? kocKarti({ seviye: 'bilgi', simge: 'ogun', baslik: 'Bunu şablon yapalım mı?', kompakt: true, sinif: 'genis',
     veri: 'data-ipucu="sablonOner"', eylemler: [{ ad: 'Şablon yap', birincil: true, attr: `data-sablon-oner="${aday.ogun}"` }],
     kapatilabilir: 'data-ipucu-kapat="sablonOner"' }) : '';
@@ -366,7 +366,7 @@ function hizliCipler(tarih, ogun) {
 function sablonAdiAc(tarih, ogun) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Şablon olarak kaydet',
-    icerik: `<p class="ikincil">Sık yediğin öğün şablon olur; Yemek ekle'de Şablonlarım'dan tek dokunuşla eklenir.</p>
+    icerik: `<p class="ikincil">Şablonlarım'dan tek dokunuşla yeniden eklersin.</p>
       <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(VARSAYILAN_AD[ogun])}" maxlength="40"></div>
       <p class="ikincil kucuk">${esc(ozetle(gunOku(tarih)?.ogun?.[ogun] || []))}</p>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,

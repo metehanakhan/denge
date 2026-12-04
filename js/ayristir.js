@@ -16,8 +16,9 @@ export function norm(s) {
     .trim();
 }
 
-// "bi", "iki" gibi konuşma dilindeki sayılar da (Y5c halk ağzı)
-const SAYI = { bir: 1, bi: 1, tek: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yarim: 0.5, ceyrek: 0.25, yirmi: 20, otuz: 30 };
+// "bi", "yirmi", "otuz" gibi konuşma dilindeki sayılar da (Y5c halk ağzı)
+const KONUSMA_SAYI = { bi: 1, yirmi: 20, otuz: 30 };
+const SAYI = { bir: 1, tek: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yarim: 0.5, ceyrek: 0.25, ...KONUSMA_SAYI };
 // Üleştirme sayıları ("birer", "ikişer", "1'er"): her biri için → önceki içeceğin adediyle çarpılır.
 const ULESTIRME = { birer: 1, ikiser: 2, ucer: 3, dorder: 4, beser: 5, altisar: 6, yarimsar: 0.5 };
 const ULESTIRME_EK = new Set(['er', 'ar', 'ser', 'sar']); // "1'er", "2'şer", "6'şar" → norm sonrası "1 er", "2 ser"
@@ -103,6 +104,7 @@ export const HALK_AGZI = {
   'lahana dolmasi': 'lahana-sarmasi', bamya: 'bamya-etli', enginar: 'zeytinyagli-enginar',
   'bezelye yemegi': 'kiymali-bezelye', 'izmir kofte': 'sulu-kofte', 'tavuk haslama': 'tavuk-gogsu-haslama', haslama: 'haslama-et',
   tandir: 'kuzu-tandir', kebap: 'adana-kebap', kebab: 'adana-kebap', adana: 'adana-kebap', urfa: 'adana-kebap',
+  'tavuk kebap': 'tavuk-sis', 'tavuk kebabi': 'tavuk-sis', 'haslama patates': 'patates-haslanmis', 'kahvalti gevregi': 'misir-gevregi',
   'urfa kebap': 'adana-kebap', 'sis kebap': 'kuzu-sis', pirzola: 'kuzu-pirzola', 'arnavut cigeri': 'kuzu-ciger',
   biftek: 'dana-biftek', bonfile: 'dana-biftek', kiyma: 'dana-kiyma', kusbasi: 'dana-kusbasi', kanat: 'tavuk-kanat',
   'ton baligi': 'ton-baligi-zeytinyagli', spagetti: 'makarna-sade', 'salcali makarna': 'makarna-salcali',
@@ -116,7 +118,8 @@ export const HALK_AGZI = {
   'tam yagli sut': 'sut-tam-yagli', 'maden suyu': 'soda', madensuyu: 'soda', 'ice tea': 'buzlu-cay',
   'kirmizi sarap': 'sarap-kirmizi', 'beyaz sarap': 'sarap-beyaz',
   // Tatlı, meyve, kuruyemiş
-  'firin sutlac': 'sutlac', helva: 'irmik-helvasi', bitter: 'cikolata-bitter',
+  // "Helva" kahvaltıda çoğunlukla tahin helvasıdır (1 dilim 40 g, TürKomp tahin helvası); irmik helvası adıyla söylenir
+  'firin sutlac': 'sutlac', helva: 'tahin-helvasi', bitter: 'cikolata-bitter',
   'bitter cikolata': 'cikolata-bitter', mandalin: 'mandalina', cekirdek: 'ay-cekirdegi', fistik: 'yer-fistigi',
   kuruyemis: 'karisik-kuruyemis', cerez: 'karisik-kuruyemis',
   // Yöresel köfte, pide ve ev adları
@@ -162,11 +165,15 @@ const kokIfade = (s) => s.split(' ').map(kok).join(' ');
 const besinler = new Map(FOODS.map((f) => [f.id, f]));
 const tamDizin = new Map();
 const kokDizin = new Map();
-function dizinle(anahtar, id) {
+// Koşullu eşleşmeler (çapraz inceleme engel 1): halk ağzının tek sözcüklük adları ("sucuklu", "kebap", "dolma") sıfat ya da
+// ön ad gibi de durur. Yalnız kalemde tek başına geçince eşlenir; yanında başka ad varsa yanlış kalem yerine "anlaşılamadı".
+const kosulluTam = new Set();
+const kosulluKok = new Set();
+function dizinle(anahtar, id, kosullu = false) {
   if (!anahtar) return;
-  if (!tamDizin.has(anahtar)) tamDizin.set(anahtar, id);
+  if (!tamDizin.has(anahtar)) { tamDizin.set(anahtar, id); if (kosullu) kosulluTam.add(anahtar); }
   const k = kokIfade(anahtar);
-  if (!kokDizin.has(k)) kokDizin.set(k, id);
+  if (!kokDizin.has(k)) { kokDizin.set(k, id); if (kosullu) kosulluKok.add(k); }
 }
 for (const [a, id] of Object.entries(ESANLAM)) dizinle(a, id);
 for (const f of FOODS) {
@@ -175,11 +182,17 @@ for (const f of FOODS) {
   dizinle(f.id.replace(/-/g, ' '), f.id);
 }
 // Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)
-for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id);
+for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id, !a.includes(' '));
 for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));
 
 // Sözlüğün büyüklüğü (test ve rapor için): halk ağzı adları, bileşik söyleyişler, öğün adları, ölçüler, konuşma sayıları
-export const HALK_SAYI = Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length + HALK_BIRIM.length + 3;
+export const HALK_SAYI = Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length
+  + HALK_BIRIM.length + Object.keys(KONUSMA_SAYI).length;
+
+// Kebap ve şişte varsayılan restoran porsiyonu (1 porsiyon 180 g, foods.js); tek şiş "1 şiş" denince
+const VARSAYILAN_PORSIYON = new Set(['adana-kebap', 'kuzu-sis', 'tavuk-sis']);
+// Yalnız "N adet" etiketi adede bölünür ("10 adet" badem: 20 badem = 2 × 10 adet). "2 yumurtalı", "250 g paket" bölünmez.
+const adetEtiketi = (etiket) => { const m = /^(\d+)\s+adet\b/.exec(norm(etiket)); return m ? +m[1] : 1; };
 
 function ogunAdiBul(kelimeler, i) {
   for (let n = Math.min(3, kelimeler.length - i); n >= 1; n--) {
@@ -192,8 +205,11 @@ function ogunAdiBul(kelimeler, i) {
 function ifadeBul(kelimeler, i) {
   for (let n = Math.min(5, kelimeler.length - i); n >= 1; n--) {
     const ifade = kelimeler.slice(i, i + n).join(' ');
-    const id = tamDizin.get(ifade) || kokDizin.get(kokIfade(ifade));
-    if (id) return { id, n };
+    const tam = tamDizin.get(ifade);
+    if (tam) return { id: tam, n, kosullu: kosulluTam.has(ifade) };
+    const k = kokIfade(ifade);
+    const id = kokDizin.get(k);
+    if (id) return { id, n, kosullu: kosulluKok.has(k) };
   }
   return null;
 }
@@ -212,10 +228,15 @@ function sayiOku(kelimeler, i) {
   return { deger, n, ulestir, metin: kelimeler.slice(i, i + n).join(' ') };
 }
 
+// "bardakta", "kasede", "tabakta": ölçü sözcüğünün bulunma eki atılır
+const bulunmaAt = (w) => (w.length > 4 ? w.replace(/(da|de|ta|te)$/, '') : w);
 function birimOku(kelimeler, i) {
   for (const [a, birim, gram] of BIRIMLER) {
     const p = a.split(' ');
-    if (p.every((w, j) => kelimeler[i + j] === w || kok(kelimeler[i + j] || '') === kok(w))) return { birim, gram, n: p.length, anahtar: a };
+    if (p.every((w, j) => {
+      const x = kelimeler[i + j] || '';
+      return x === w || kok(x) === kok(w) || (j === p.length - 1 && bulunmaAt(x) !== x && (bulunmaAt(x) === w || kok(bulunmaAt(x)) === kok(w)));
+    })) return { birim, gram, n: p.length, anahtar: a };
   }
   return null;
 }
@@ -238,6 +259,8 @@ function porsiyonBul(b, adet, birim, sayiMetni) {
     const e = kendiBardak || b.por.find(([ad]) => norm(ad) === '1 ' + birim.birim)
       || b.por.find(([ad]) => norm(ad).includes(birim.birim)) || b.por.find(([ad]) => norm(ad).includes(birim.anahtar));
     if (e) { const n = etiketSayisi(e[0]); return { por: { ad: e[0], g: e[1] }, mik: adet / n, gram: (e[1] * adet) / n }; }
+    // "Bir kadeh rakı": kadeh etiketi olmayan içkide kendi ilk ölçüsü (rakıda 1 tek, 40 ml ≈ 100 kcal; foods.js TürKomp/USDA)
+    if (birim.anahtar === 'kadeh' && b.por[0]) return { por: { ad: b.por[0][0], g: b.por[0][1] }, mik: adet, gram: b.por[0][1] * adet };
     if (birim.gram) { const g = adet * birim.gram; return { por: { ad: 'gram', g: 1 }, mik: g, gram: g }; }
   }
   if (birim?.birim === 'porsiyon' || birim?.birim === 'adet') {
@@ -246,12 +269,14 @@ function porsiyonBul(b, adet, birim, sayiMetni) {
     return { por: { ad: e[0], g: e[1] }, mik: adet / n, gram: (e[1] * adet) / n };
   }
   // "yarım simit", "çeyrek ekmek" gibi hazır etiketler
-  if (sayiMetni) {
+  if (sayiMetni && !VARSAYILAN_PORSIYON.has(b.id)) {
     const e = b.por.find(([ad]) => norm(ad).startsWith(sayiMetni + ' '));
     if (e) return { por: { ad: e[0], g: e[1] }, mik: 1, gram: e[1] };
   }
-  const e = b.por[0] || ['100 g', 100];
-  return { por: { ad: e[0], g: e[1] }, mik: adet, gram: e[1] * adet };
+  // Ölçü söylenmedi: kebapta porsiyon, öbürlerinde ilk etiket; "10 adet" gibi etiket adede bölünür ("yirmi badem" = 24 g)
+  const e = (VARSAYILAN_PORSIYON.has(b.id) && b.por.find(([ad]) => norm(ad).includes('porsiyon'))) || b.por[0] || ['100 g', 100];
+  const n = adetEtiketi(e[0]);
+  return { por: { ad: e[0], g: e[1] }, mik: adet / n, gram: (e[1] * adet) / n };
 }
 
 // Ana işlev: [{ metin, besin, por, mik, gram } | { metin, su } | { metin, bilinmeyen: true }]
@@ -263,11 +288,14 @@ export function ayristir(metin) {
   let bekleyen = null; // { adet, birim, sayiMetni, ulestir }
   let sonIcecek = null; // şekerle çoğaltılacak son içecek { adet }
   const ekle = (id, metinParca, nitelik = false) => {
-    // Bileşik söyleyiş: her kalem aynı miktarda; ölçü söylenmediyse porsiyon
+    // Bileşik söyleyiş: her kalem kendi porsiyonuyla; sayı adet olarak taşınır. Kase, bardak, kaşık, gram gibi ölçüler
+    // kalemlere taşınmaz ("bir kase bal kaymak" 250 g bal değil): yalnız porsiyon/adet ("bir tabak") geçer.
     if (id.includes(BILESIK_AYRAC)) {
       const b0 = bekleyen;
+      const porsiyon = { birim: 'porsiyon', anahtar: 'porsiyon' };
+      const tasinir = b0?.birim && ['porsiyon', 'adet'].includes(b0.birim.birim) ? b0.birim : porsiyon;
       for (const p of id.split(BILESIK_AYRAC)) {
-        bekleyen = { adet: b0?.adet ?? 1, birim: b0?.birim || { birim: 'porsiyon', anahtar: 'porsiyon' }, sayiMetni: null };
+        bekleyen = { adet: b0?.adet ?? 1, birim: tasinir, sayiMetni: null };
         ekle(p, metinParca);
       }
       return;
@@ -296,36 +324,57 @@ export function ayristir(metin) {
     }
     bekleyen = null;
   };
+  const ogunler = new Set();
+  // Sınır: cümle başı/sonu, ayıraç, dolgu sözcüğü, sayı, ölçü ya da öğün adı. Koşullu tek sözcük iki yanı sınırsa eşlenir.
+  let oncekiSinir = true;
+  const sinirMi = (j) => j >= parcalar.length || AYIRAC.has(parcalar[j]) || GECERSIZ.has(parcalar[j])
+    || !!sayiOku(parcalar, j) || !!birimOku(parcalar, j) || !!ogunAdiBul(parcalar, j);
+  const bekleyenBilinmeyen = () => { if (bekleyen && !bekleyen.kullanildi) sonuc.push({ metin: parcalar.slice(bekleyen.bas, bekleyen.son).join(' '), bilinmeyen: true }); };
   while (i < parcalar.length) {
     const k = parcalar[i];
-    if (AYIRAC.has(k)) { i++; continue; }
-    // Öğün adı ("kuşlukta", "akşam yemeğinde"): kalem değil, hangi öğüne yazılacağı
+    if (AYIRAC.has(k)) { i++; oncekiSinir = true; continue; }
+    let ad = ifadeBul(parcalar, i);
+    if (ad?.kosullu && !(oncekiSinir && sinirMi(i + ad.n))) ad = null;
+    // Öğün adı ("kuşlukta", "akşam yemeğinde"): kalem değil, hangi öğüne yazılacağı. Daha uzun besin adı önce
+    // ("kahvaltı gevreği" mısır gevreğidir).
     const og = !bekleyen && ogunAdiBul(parcalar, i);
-    if (og) { sonuc.ogun = og.id; i += og.n; continue; }
+    if (og && !(ad && ad.n > og.n)) { ogunler.add(og.id); i += og.n; oncekiSinir = true; continue; }
     // Önce besin adının kendisi sayıyla başlıyor mu ("yarım ekmek döner")?
-    const ad = ifadeBul(parcalar, i);
     const sayi = sayiOku(parcalar, i);
-    if (ad && sayi && ad.n > sayi.n && !bekleyen) { ekle(ad.id, parcalar.slice(i, i + ad.n).join(' ')); i += ad.n; continue; }
+    if (ad && sayi && ad.n > sayi.n && !bekleyen) { ekle(ad.id, parcalar.slice(i, i + ad.n).join(' ')); i += ad.n; oncekiSinir = false; continue; }
     if (sayi) {
+      bekleyenBilinmeyen();
       bekleyen = { adet: sayi.deger, sayiMetni: sayi.metin, birim: null, bas: i, ulestir: sayi.ulestir };
       i += sayi.n;
       const br = birimOku(parcalar, i);
       // "1 tas kebabı", "2 yaprak sarma": ölçü sözcüğüyle başlayan daha uzun besin adı ölçüye yenilmez
       const sonraki = br && ifadeBul(parcalar, i);
       if (br && !(sonraki && sonraki.n > br.n)) { bekleyen.birim = br; i += br.n; }
+      bekleyen.son = i;
+      oncekiSinir = true;
       continue;
     }
     const br = birimOku(parcalar, i);
-    if (br && (!ad || br.n > ad.n)) { bekleyen = { adet: bekleyen?.adet ?? 1, sayiMetni: bekleyen?.sayiMetni, birim: br, bas: i }; i += br.n; continue; }
+    if (br && (!ad || br.n > ad.n)) {
+      bekleyen = { adet: bekleyen?.adet ?? 1, sayiMetni: bekleyen?.sayiMetni, birim: br, bas: bekleyen?.bas ?? i, son: i + br.n };
+      i += br.n; oncekiSinir = true; continue;
+    }
     if (ad) {
       const bas = bekleyen?.bas ?? i;
       ekle(ad.id, parcalar.slice(bas, i + ad.n).join(' '), ad.n === 1 && parcalar[i] === 'sekerli');
       i += ad.n;
+      oncekiSinir = false;
       continue;
     }
-    if (!GECERSIZ.has(k)) sonuc.push({ metin: k, bilinmeyen: true });
+    if (GECERSIZ.has(k)) oncekiSinir = true;
+    else { sonuc.push({ metin: k, bilinmeyen: true }); oncekiSinir = false; }
     i++;
   }
+  // Besine bağlanmamış sayı ya da ölçü ("top", "ince belli") boş liste değil "anlaşılamadı"
+  bekleyenBilinmeyen();
+  // Tek öğün adı söylendiyse öğün ona geçer; birden çok öğün adı varsa seçili öğün değişmez
+  if (ogunler.size === 1) sonuc.ogun = [...ogunler][0];
+  else if (ogunler.size > 1) sonuc.ogunler = [...ogunler];
   return sonuc;
 }
 

@@ -1,7 +1,7 @@
 // Y5 (1.15.0): şablonlar (Şablonlarım ilk çip, öğün menüsünde kaydet, 3. tekrarda öneri) ve hızlı kalori çipleri.
+// Davranış testleri: store, yemekSec ve Öğünler görünümü sahte DOM ile çalıştırılır (kaynak metni taranmaz).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 const depo = {};
 globalThis.localStorage = {
@@ -13,18 +13,33 @@ globalThis.window = globalThis;
 globalThis.addEventListener = () => {};
 globalThis.dispatchEvent = () => {};
 globalThis.CustomEvent = class {};
-globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
+// Sahte öğe: bildirim (bildir) ve titreşim çağrıları sessizce çalışsın
+const ogeYap = () => new Proxy({ style: {}, classList: { add() {}, remove() {}, toggle() {} }, dataset: {} }, {
+  get: (o, k) => (k in o ? o[k] : typeof k === 'string' ? () => ogeYap() : undefined),
+  set: (o, k, v) => { o[k] = v; return true; },
+});
+globalThis.location = { hash: '#/ogunler', search: '', href: 'http://yerel/#/ogunler' };
+globalThis.navigator ??= {};
+globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: ogeYap(), createElement: () => ogeYap(), documentElement: ogeYap() };
 
-const { store, anahtar, gunEkle, gun, sablonAdayi, sablonKaydet, kalemleriEkle, sablonlar } = await import('../js/store.js');
-const { ipucuSec, ipucuKapat } = await import('../js/tur.js');
-const { hizliCipleri, HIZLI_KCAL, DISARIDA } = await import('../js/yemekSec.js');
-const oku = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const { store, anahtar, gunEkle, gun, sablonAdayi, sablonKaydet, kalemleriEkle, kalemKopya, kisaOzet } = await import('../js/store.js');
+const { ipucuKapat } = await import('../js/tur.js');
+const Y = await import('../js/yemekSec.js');
+const { ayristir } = await import('../js/ayristir.js');
+const { ogunKopyala } = await import('../js/sayfalar.js');
+const ogunler = await import('../js/views/ogunler.js');
 
 const KAHVALTI = [
-  { id: 'a', fid: 'haslanmis-yumurta', ad: 'Haşlanmış yumurta', g: 100, por: '1 adet (orta)', mik: 2, k: 155, p: 13, c: 1, f: 11, l: 0, s: 124 },
-  { id: 'b', fid: 'simit', ad: 'Simit', g: 110, por: '1 adet', mik: 1, k: 300, p: 9, c: 55, f: 6, l: 2, s: 400 },
+  { id: 'a', fid: 'haslanmis-yumurta', ad: 'Haşlanmış yumurta', g: 100, por: '1 adet (orta)', mik: 2, k: 155, p: 13, c: 1, f: 11, l: 0, s: 124, saat: 6, neden: 'aclik', aclik: 4 },
+  { id: 'b', fid: 'simit', ad: 'Simit', g: 110, por: '1 adet', mik: 1, k: 300, p: 9, c: 55, f: 6, l: 2, s: 400, saat: 6, nedenGec: true, takasYok: true },
 ];
 const yaz = (tarih, ogun, l) => store.guncelle(() => { gun(tarih).ogun[ogun] = l.map((x) => ({ ...x })); });
+// Öğünler görünümünü sahte kökle çizer; çıkan HTML döner
+function ogunlerCiz() {
+  const kok = { innerHTML: '', querySelector: () => null };
+  ogunler.render(kok);
+  return kok.innerHTML;
+}
 
 test('şablon önerisi: aynı öğün 3. kez yazılınca aday olur, 2. kezde olmaz', () => {
   store.sifirla();
@@ -53,49 +68,102 @@ test('şablon önerisi: şablonu zaten varsa, tek kalemse ya da 14 günden eskiy
   assert.equal(sablonAdayi(b), null, '14 günden eski tekrar sayılmaz');
 });
 
-test('şablon önerisi kartı bir kez: ipucu kapatılınca (ya da şablon yapılınca) bir daha seçilmez', () => {
+test('Öğünler: öneri kartı 3. tekrarda çıkar, kapatılınca bir daha çıkmaz; öğrenme haftası satırı önce gelir', () => {
   store.sifirla();
-  assert.equal(ipucuSec(['sablonOner', 'ogrenme']), 'sablonOner', 'ekran başına tek ipucu, öneri önce');
+  const b = anahtar();
+  for (const i of [0, 1, 2]) yaz(gunEkle(b, -i), 'kahvalti', KAHVALTI);
+  // Program 20 gün önce başladı: öğrenme haftası bitti
+  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(b, -20), isaret: {}, kutlanan: {} }; });
+  let h = ogunlerCiz();
+  assert.match(h, /data-ipucu="sablonOner"/);
+  assert.match(h, /Bunu şablon yapalım mı\?/);
+  assert.match(h, /data-sablon-oner="kahvalti"/);
+  assert.ok(!/class="kk-metin"/.test(h.slice(h.indexOf('data-ipucu="sablonOner"'))), 'kart metinsiz (koordinatör kararı)');
   ipucuKapat('sablonOner');
-  assert.equal(ipucuSec(['sablonOner', 'ogrenme']), 'ogrenme');
-  const kaynak = oku('js/views/ogunler.js');
-  assert.match(kaynak, /ipucuKapat\('sablonOner'\); sablonAdiAc/, '"Şablon yap" kartı kapatır');
-  assert.match(kaynak, /seviye: 'bilgi'[^\n]*baslik: 'Bunu şablon yapalım mı\?'/);
-  // K8: Öğünler 200 kelime; kart metinsiz, açıklama "Şablon yap"ın açtığı alt sayfada (≤ 1 ikincil satır, ≤ 90 karakter)
-  const aciklama = /baslik: 'Şablon olarak kaydet',\s*icerik: `<p class="ikincil">([^<]+)<\/p>/.exec(kaynak)?.[1];
-  assert.ok(aciklama && aciklama.length <= 90, 'alt sayfa açıklaması: ' + aciklama);
+  h = ogunlerCiz();
+  assert.ok(!/data-ipucu="sablonOner"/.test(h), 'kapatılan kart bir daha çıkmaz');
+  // Öğrenme haftası: ekran başına tek ipucu, öğrenme satırı öneriden önce
+  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(b, -2), isaret: {}, kutlanan: {} }; s.ipucu = {}; });
+  h = ogunlerCiz();
+  assert.match(h, /data-ipucu="ogrenme"/);
+  assert.ok(!/data-ipucu="sablonOner"/.test(h));
 });
 
-test('şablon tek dokunuşla eklenir: kalemler kopyalanır, yeni kimlik alır, son yenenlere girer', () => {
+test('kopyalanan kalem: yeni kimlik, ekleme anının saati; neden, açlık ve takas notları taşınmaz', () => {
+  const b = anahtar();
+  const y = kalemKopya(KAHVALTI[0], b);
+  assert.notEqual(y.id, 'a');
+  assert.equal(y.saat, new Date().getHours());
+  for (const a of ['neden', 'aclik', 'nedenGec', 'takasYok']) assert.equal(y[a], undefined, a);
+  assert.equal(kalemKopya(KAHVALTI[0], gunEkle(b, -1)).saat, undefined, 'geçmiş güne saat yazılmaz');
+});
+
+test('şablon seçili öğüne tek dokunuşla eklenir; "Dünkü gibi" ve "başka günden kopyala" aynı kopyayı kullanır', () => {
   store.sifirla();
   const b = anahtar();
   yaz(gunEkle(b, -1), 'kahvalti', KAHVALTI);
   const t = sablonKaydet(gunEkle(b, -1), 'kahvalti', '');
   assert.equal(t.ad, 'Her zamanki kahvaltım');
-  kalemleriEkle(sablonlar()[0].kalemler, b, 'ogle');
+  assert.equal(Y.sablonuEkle(t.id, b, 'ogle')?.id, t.id);
   const l = store.get().gunler[b].ogun.ogle;
-  assert.equal(l.length, 2);
-  assert.ok(l.every((x) => x.id && !['a', 'b'].includes(x.id)));
+  assert.equal(l.length, 2, 'seçili öğüne (öğle) eklendi');
+  assert.ok(l.every((x) => x.id && !['a', 'b'].includes(x.id) && x.neden == null && x.saat === new Date().getHours()));
   assert.equal(store.get().son[0], 'simit');
+  assert.equal(Y.sablonuEkle('yok', b, 'ogle'), null);
+  // "Dünkü gibi" (kalemleriEkle) ve öğün menüsündeki "kopyala" (ogunKopyala)
+  kalemleriEkle(KAHVALTI, b, 'aksam');
+  ogunKopyala(gunEkle(b, -1), b, 'kahvalti');
+  for (const o of ['aksam', 'kahvalti']) {
+    const k = store.get().gunler[b].ogun[o];
+    assert.equal(k.length, 2, o);
+    assert.ok(k.every((x) => x.aclik == null && x.takasYok == null && x.saat === new Date().getHours()), o);
+  }
 });
 
-test('yemek ekle: çip sırası Şablonlarım, Son yediklerin, Favoriler; şablonu olan Şablonlarım ile açılır', () => {
-  const k = oku('js/yemekSec.js');
-  assert.match(k, /\[\['sablon', 'Şablonlarım'\], \['son', 'Son yediklerin'\], \['favori', 'Favoriler'\]/);
-  assert.match(k, /let sekme = sablonlar\(\)\.length \? 'sablon' : 'son'/);
-  assert.match(k, /data-sablon-ekle="\$\{esc\(t\.id\)\}"[^>]*>Ekle<\/button>/, 'şablon satırında "Ekle"');
-  assert.match(oku('js/views/ogunler.js'), /<b>Şablon olarak kaydet<\/b>/, 'öğün menüsünde "Şablon olarak kaydet"');
+test('yemek ekle ilk sekmesi: seçili öğünün şablonu varsa Şablonlarım, yoksa Son yediklerin', () => {
+  store.sifirla();
+  const b = anahtar();
+  assert.equal(Y.ilkSekme('kahvalti'), 'son');
+  yaz(b, 'kahvalti', KAHVALTI);
+  sablonKaydet(b, 'kahvalti', '');
+  assert.equal(Y.ilkSekme('kahvalti'), 'sablon');
+  assert.equal(Y.ilkSekme('aksam'), 'son', 'başka öğünün şablonu ilk sekmeyi değiştirmez');
 });
 
-test('hızlı kalori çipleri: 300 / 500 / 800 kcal ve "Dışarıda yemek"; "+" menüsü aynı alt sayfayı açar', () => {
-  assert.deepEqual(HIZLI_KCAL, [300, 500, 800]);
-  assert.equal(DISARIDA, 'Dışarıda yemek');
-  const h = hizliCipleri({ k: 500 });
+test('şablon satırı kısa özeti birimli: "+1 kalem"; Bugün özetinde birim yok (K8)', () => {
+  assert.equal(kisaOzet(KAHVALTI, { kalem: true }), 'Haşlanmış yumurta +1 kalem');
+  assert.equal(kisaOzet(KAHVALTI), 'Haşlanmış yumurta +1');
+  assert.equal(kisaOzet([]), '');
+});
+
+test('öğün geçişi: tek öğün adı öğünü değiştirir ve bildirir; birden çok öğün adı varsa seçili öğün kalır', () => {
+  assert.deepEqual(Y.ogunGecisi(ayristir('öğlen bir kase mercimek çorbası'), 'kahvalti'), { ogun: 'ogle', bildirim: "Öğle'ye yazılacak" });
+  assert.equal(Y.ogunGecisi(ayristir('öğlen bir kase mercimek çorbası'), 'ogle'), null, 'zaten seçili');
+  assert.equal(Y.ogunGecisi(ayristir('sabah simit akşam mercimek çorbası'), 'ara'), null);
+  assert.equal(Y.ogunGecisi(ayristir('2 yumurta'), 'ara'), null);
+});
+
+test('hızlı kalori: çipler 300 / 500 / 800 kcal ve "Dışarıda yemek"; çiple açılan kayıt seçili öğüne yazılır', () => {
+  assert.deepEqual(Y.HIZLI_KCAL, [300, 500, 800]);
+  const h = Y.hizliCipleri({ k: 500 });
   assert.deepEqual([...h.matchAll(/>([^<]+)<\/button>/g)].map((m) => m[1]), ['300 kcal', '500 kcal', '800 kcal', 'Dışarıda yemek']);
   assert.match(h, /data-hazir-k="500" aria-pressed="true"/);
-  const arti = oku('js/hizliEkle.js');
-  assert.match(arti, />Hızlı ekle</);
-  assert.match(arti, /m\.hizliEkleAc\(/, '"+" menüsü yemekSec hızlı kalori alt sayfasını açar (kopya ekran yok)');
-  assert.ok(!/data-kaydet/.test(arti), '"+" menüsünde ayrı kayıt formu yok');
-  assert.match(oku('js/yemekSec.js'), /Açıklama \(isteğe bağlı\)/);
+  store.sifirla();
+  const b = anahtar();
+  const k1 = Y.hizliKaloriKaydet({ tarih: b, ogun: 'aksam', k: Y.HIZLI_KCAL[0], ad: '' });
+  assert.equal(k1.ad, 'Hızlı kalori', 'açıklama isteğe bağlı');
+  const k2 = Y.hizliKaloriKaydet({ tarih: b, ogun: 'aksam', k: 800, ad: ` ${Y.DISARIDA} ` });
+  assert.equal(k2.ad, 'Dışarıda yemek');
+  const l = store.get().gunler[b].ogun.aksam;
+  assert.deepEqual(l.map((x) => [x.k, x.por]), [[300, 'hızlı'], [800, 'hızlı']]);
+  assert.equal(Y.hizliKaloriKaydet({ tarih: b, ogun: 'aksam', k: 0 }), null, 'kalorisiz kayıt yok');
+  assert.equal(Y.hizliKaloriKaydet({ tarih: b, ogun: 'aksam', k: 12000 }), null);
+});
+
+test('metin: şablon alt sayfası açıklaması ve Şablonlarım boş durumu ≤ 60 karakter', async () => {
+  const { readFileSync } = await import('node:fs');
+  const oku = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const aciklama = /baslik: 'Şablon olarak kaydet',\s*icerik: `<p class="ikincil">([^<]+)<\/p>/.exec(oku('js/views/ogunler.js'))?.[1];
+  const bos = /bosDurum\(\{ cizim: 'tabak', metin: '([^']*Şablon olarak kaydet[^']*)' \}\)/.exec(oku('js/yemekSec.js'))?.[1];
+  for (const m of [aciklama, bos]) assert.ok(m && m.length <= 60, `${m?.length} karakter: ${m}`);
 });
