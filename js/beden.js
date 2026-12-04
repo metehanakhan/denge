@@ -30,7 +30,7 @@ export const F0 = {
 };
 const UST_GIYIM = ['ust', 'gomlek', 'dis', 'takim'];
 const CEKET_GOMLEK = ['gomlek', 'dis', 'takim'];
-const ALT_GIYIM = ['pantolon', 'jean'];
+export const ALT_GIYIM = ['pantolon', 'jean'];
 export const NOT = {
   gobekDar: 'Dar kalıp karında gerilir; normal ya da rahat kalıp seç.',
   elastan: 'Elastanlı ise küçüğü de olur.',
@@ -43,22 +43,20 @@ export const NOT = {
   oturma: 'Oturunca belde kesiyor ya da dizde geriliyorsa daha rahat kalıba geç, bedeni büyütme.',
 };
 
-// Türkçe bulunma eki ("Zara'da", "Nike'ta", "H&M'de"); okunuşu yazılışından ayrılan markalar elle.
-const EK_OZEL = { 'H&M': "'de", Nike: "'ta", ASOS: "'ta", Adidas: "'ta" };
-export function bulunmaEki(ad) {
-  if (EK_OZEL[ad]) return ad + EK_OZEL[ad];
-  const k = ad.toLocaleLowerCase('tr');
-  const unlu = [...k].reverse().find((c) => 'aeıioöuü'.includes(c)) || 'e';
-  const sert = 'fstkçşhp'.includes(k.at(-1));
-  return `${ad}'${sert ? 't' : 'd'}${'aıou'.includes(unlu) ? 'a' : 'e'}`;
-}
-// Türkçe yönelme eki okunuşa göre (koordinatör denetimi 7): "W40'a", "W42'ye", "XL'e", "Kiloa'ya".
-// Sayı son kelimesinin okunuşuyla (40 "kırk", 42 "iki", 36 "altı"); harf bedenler giyim dilindeki
-// okunuşuyla: S "es", M "em", L "el", XL "eksel", 2XL "iki eksel" (hepsi "'e"). Parantezli adda ek
-// parantezden önce gelir: "XL (54)" → "XL'e (54)".
+// ---------- Türkçe ekler (tek kaynak: okunus) ----------
+// Ek, yazılışa değil okunuşa göre seçilir (koordinatör denetimi 7 ve çapraz inceleme):
+// sayılar son kelimelerinin okunuşuyla (40 "kırk" → W40'a, W40'ta; 42 "iki" → W42'ye, W42'de),
+// harf bedenler giyim dilindeki okunuşuyla (S "es", M "em", L "el", XL "eksel": hepsi "'e", "'de"),
+// markalar EK_OZEL'deki okunuşla (Nike "nayk" → Nike'a, Nike'ta). Parantezli adda ek parantezden önce
+// gelir ("XL (54)" → "XL'e (54)"). Kesme işaretli adda ikinci kesme yazılmaz: "Levi's markasında".
+const UNLU = 'aeıioöuü';
+const SERT = 'fstkçşhp';
 const BIRLER = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
-export const HARF_OKUNUS = { S: 'es', M: 'em', L: 'el' };
+// S "es" okunur ama mağaza dilinde ek yumuşak yazılır ("S'de", koordinatörün tablosu); bu yüzden "ez"
+export const HARF_OKUNUS = { S: 'ez', M: 'em', L: 'el' };
+// Okunuşu yazılışından ayrılan markalar (son hece önemli)
+export const EK_OZEL = { 'H&M': 'eyçenem', Nike: 'nayk', ASOS: 'asos', Adidas: 'adidas', Tommy: 'tomi', 'Tommy Hilfiger': 'hilfiger' };
 // Bir sayının okunuşundaki son kelime: 40 → "kırk", 52 → "iki", 100 → "yüz"
 export function sayiSonKelime(n) {
   if (n % 10) return BIRLER[n % 10];
@@ -66,22 +64,32 @@ export function sayiSonKelime(n) {
   if (!n) return BIRLER[0];
   return n % 1000 ? 'yüz' : 'bin';
 }
-// Adın okunuşu (yalnız son kelimesi önemli)
+// Adın okunuşu (yalnız son hecesi önemli)
 export function okunus(ad) {
+  if (EK_OZEL[ad]) return EK_OZEL[ad];
   const sayi = ad.match(/(\d+)$/);
   if (sayi) return sayiSonKelime(+sayi[1]);
   const harf = ad.match(/^\d*X*([SML])$/);
   if (harf) return HARF_OKUNUS[harf[1]];
   return ad.toLocaleLowerCase('tr');
 }
-export function yonelmeEki(ad) {
-  const p = String(ad).match(/^(.*?)(\s*\(.*\))$/);
-  if (p && p[1]) return yonelmeEki(p[1]) + p[2];
-  const o = okunus(String(ad));
-  const unlu = [...o].reverse().find((c) => 'aeıioöuü'.includes(c)) || 'e';
-  const kalin = 'aıou'.includes(unlu);
-  return `${ad}'${'aeıioöuü'.includes(o.at(-1)) ? 'y' : ''}${kalin ? 'a' : 'e'}`;
+// Ortak ek kurucu: tur 'yonelme' ('a/'e, ünlüden sonra 'ya/'ye) ya da 'bulunma' ('da/'de, sert ünsüzden sonra 'ta/'te)
+function ekle(ad, tur) {
+  ad = String(ad ?? '').trim();
+  if (!ad) return '';
+  const p = ad.match(/^(.*?)(\s*\(.*\))$/);
+  if (p && p[1]) return ekle(p[1], tur) + p[2];
+  if (/['’]/.test(ad)) return `${ad} markası${tur === 'yonelme' ? 'na' : 'nda'}`;
+  const o = okunus(ad);
+  const kalin = 'aıou'.includes([...o].reverse().find((c) => UNLU.includes(c)) || 'e');
+  const son = o.at(-1);
+  if (tur === 'yonelme') return `${ad}'${UNLU.includes(son) ? 'y' : ''}${kalin ? 'a' : 'e'}`;
+  return `${ad}'${SERT.includes(son) ? 't' : 'd'}${kalin ? 'a' : 'e'}`;
 }
+// Bulunma eki: "Zara'da", "Nike'ta", "H&M'de", "W40'ta", "XL'de"
+export const bulunmaEki = (ad) => ekle(ad, 'bulunma');
+// Yönelme eki: "W40'a", "W42'ye", "XL'e", "Kiloa'ya"
+export const yonelmeEki = (ad) => ekle(ad, 'yonelme');
 // Tablonun son bedeninden bir sonraki adı tahmin et (W44 → W46, 60 → 62); kalıp yoksa "XXL+"
 export function komsuAd(tablo, yon) {
   const l = tablo.bedenler.map((b) => b.ad);
@@ -173,11 +181,12 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   const karinD = olcu.karin ?? olcu.bel;
   const gobek = UST_GIYIM.includes(tablo.tur) && olcu.gogus != null && karinD != null && karinD >= olcu.gogus + F0.gobekFark
     ? { fark: karinD - olcu.gogus, deger: Math.max(olcu.gogus, karinD - F0.gobekPay) } : null;
-  // Pantolon ve jean yalnız pantolon beliyle önerilir (denetim 7): doğal bel pantolon belinden genelde büyüktür,
-  // yerine kullanılırsa kilolu yeni kullanıcıya her markada "yok" çıkar. Pantolon beli yoksa ölçüm çağrısı döner.
-  if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null) return { durum: 'olcuYok', eksik: ['pantolonBel'] };
-  const deger = (m) => (m === 'gogus' && gobek ? gobek.deger + sapma : v(m));
   const birincil = tablo.birincil || tur.birincil;
+  // Pantolon ve jean pantolon beliyle önerilir (denetim 7): doğal bel pantolon belinden genelde büyüktür, yerine
+  // kullanılırsa kilolu yeni kullanıcıya her markada "yok" çıkar. Pantolon beli birincil ölçüyse ve yoksa ölçüm
+  // çağrısı döner. Kalça tablolarında (Nike, Adidas: birincil ['kalca']) kalça yedek değil asıl ölçüdür; öneri sürer.
+  if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null && birincil.includes('pantolonBel')) return { durum: 'olcuYok', eksik: ['pantolonBel'] };
+  const deger = (m) => (m === 'gogus' && gobek ? gobek.deger + sapma : v(m));
   const kullan = birincil.filter((m) => deger(m) != null && araliklar(tablo, tabloSutunu(tablo, m)));
   if (!kullan.length) return { durum: 'olcuYok', eksik: birincil.filter((m) => deger(m) == null) };
   const sonuc = kullan.map((m) => ({ m, deger: deger(m), ...olcuIndeksi(tablo, tabloSutunu(tablo, m), deger(m)) }));
@@ -260,6 +269,8 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   return {
     durum: arada ? 'arada' : 'tamam', i, beden: tablo.bedenler[i].ad, arada, olcu: bel.m, deger: bel.deger, aralik: a,
     aciklama, guven, notlar, sapma, uzunluk, gobek, kumas,
+    // Koordinatör kararları 9: kalça tablosu pantolon beli olmadan kalçadan önerdi (ekranda "kesinleşir" satırı)
+    kalcayaGore: ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null,
   };
 }
 

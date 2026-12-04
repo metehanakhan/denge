@@ -1012,11 +1012,14 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .beden-his { display: flex; flex-wrap: wrap; gap: var(--b-2); align-items: center; }
 /* Y-19: kaynak satırı yerine tek güven çipi + (?) */
 .beden-meta { margin: 0; display: flex; align-items: center; gap: var(--b-2); }
-.rozet.guven-yuksek { background: rgb(63 207 142 / .15); color: var(--iyi); border-color: transparent; }
+.rozet.guven-yuksek { background: color-mix(in srgb, var(--iyi) 15%, transparent); color: var(--iyi); border-color: transparent; }
 .beden-meta .rozet.uyari, .beden-meta .rozet.notr { border-color: transparent; }
 /* Denetim 7 (5): 360 px'te beden tek satır ("W44, L32"), aralık küçük yazı */
 .beden-tablo .bt-beden b { white-space: nowrap; }
+/* Çapraz inceleme 9: 360 px'te en uzun marka adıyla da tablo kaymıyor (ölçüldü); daha dar ekranda aralık çizgiden
+   sonra kırılır, beden nowrap kalır */
 .beden-tablo .bt-aralik { font-size: var(--y-12); white-space: nowrap; }
+@media (max-width: 359px) { .beden-tablo .bt-aralik { white-space: normal; } }
 .tablo-kap { overflow-x: auto; }
 .beden-tablo { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .beden-tablo th, .beden-tablo td { text-align: left; padding: var(--b-2); border-bottom: 1px solid rgb(var(--k-cizgi) / .5); vertical-align: middle; }
