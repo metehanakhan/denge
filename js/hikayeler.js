@@ -305,7 +305,7 @@ function kurulumHesap(b) {
     { gorsel: C.yakit(0.45, 'hiç kıpırdamasan da'), baslik: `Dinlenme harcaman: ${sayi(b.bmr)} kcal`, metin: 'Hiç kıpırdamasan da vücudun günde bu kadar yakar. Yaşın, boyun, kilon ve cinsiyetinden.' },
     { gorsel: C.adim(`× ${String(b.aktivite).replace('.', ',')}`), baslik: `Günlük harcaman: ${sayi(b.tdee)} kcal`, metin: 'Hareket düzeyinle çarptık. Birkaç hafta sonra tartından gerçek değeri ölçeriz.' },
     { gorsel: C.halka(b.hedef / b.tdee, 'v', `${sayi(b.hedef)} kcal`, 'günlük hedefin'), baslik: `Hedefin: ${sayi(b.hedef)} kcal`, metin: `Günde ~${sayi(b.acik)} kcal açıkla haftada ~${kg(b.haftalikKg)} kg verirsin. Güvenlik sınırları hep korunur.`,
-      kucuk: b.p.saglik?.bobrek ? `Protein hedefin ${sayi(b.protein)} g: böbrek için hedef kilona göre kg başına 0,8 g.` : `Protein hedefin ${sayi(b.protein)} g: hedef kilona göre kg başına 1,6 g.` },
+      kucuk: b.p.saglik?.bobrek ? `Protein hedefin ${sayi(b.protein)} g: böbrek için hedef kilona göre kg başına 0,8 g.` : `Protein hedefin ${sayi(b.protein)} g: hedef kilona göre kg başına ${String(b.pl.proteinGKg ?? 1.6).replace('.', ',')} g${b.pl.proteinArtacak ? `, ${b.pl.proteinArtacak}. haftadan sonra artar` : ''}.` },
     // Y2: insülin / şeker düşürücü ilaç kullananda kalıcı uyarı kartı (açık ≤ %20 ve ≤ 500 kcal)
     ...(b.p.saglik?.insulin ? [{ gorsel: C.kalkan('Önce doktor'), baslik: 'Şeker ilacı kullanıyorsan', metin: INSULIN_NOTU }] : []),
     { gorsel: C.trend(), baslik: 'Sonra harcamanı tartından öğreniyoruz', metin: 'Tartın ve kayıtların her gün hesabı düzeltir; eksik yazdığın kalemleri de kendiliğinden telafi eder.', kucuk: 'İlk 2 haftanın düşüşü çoğunlukla su; o tartılar az ağırlık taşır.' },

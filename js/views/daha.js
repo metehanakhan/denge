@@ -12,7 +12,7 @@ import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
-import { OGUN_DAGILIM, ogunDagilimi } from '../calc.js';
+import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi } from '../calc.js';
 
 import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
@@ -240,6 +240,8 @@ function orucIslem(x) {
 // ---------- Profil ----------
 function profilAc() {
   const p = { ...store.get().profil, saglik: { ...(store.get().profil.saglik || {}) } };
+  // Y4: kademeli protein sürerken (yeni kurulum, "ilk kez", 1.–4. hafta) "Tam hedefle başla" seçeneği
+  const kademeVar = !!proteinKademesi({ ...p, proteinTam: false }).artacak;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Profil ve hedefler',
     icerik: `
@@ -265,6 +267,7 @@ function profilAc() {
         <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
       <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
       <div class="alan" data-protein-alan></div>
+      ${kademeVar ? `<button class="secenek" data-protein-tam aria-pressed="${!!p.proteinTam}"><span class="isaret"></span><div><b>Tam hedefle başla</b><span>Protein hedefini hemen tam hedefe çıkar.</span></div></button>` : ''}
       <div class="alan"><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
@@ -301,6 +304,7 @@ function profilAc() {
     const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
     const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
+    const pt = e.target.closest('[data-protein-tam]'); if (pt) { p.proteinTam = !p.proteinTam; pt.setAttribute('aria-pressed', p.proteinTam); return; }
     const sg = e.target.closest('[data-saglik]'); if (sg) {
       p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]);
       // Y2: insülinde "Hızlı" kapalı, böbrekte protein alanı
@@ -332,6 +336,7 @@ function profilAc() {
       Object.assign(s.profil, { ad: v('ad').trim().slice(0, 30), cinsiyet: p.cinsiyet, yas, boy, hedefKilo: hedef, hiz: p.hiz, aktivite: p.aktivite, uyarlanabilir: p.uyarlanabilir });
       if (bas >= 35 && bas <= 350) s.profil.baslangicKilo = bas;
       s.profil.proteinElle = p.saglik.bobrek && proteinSecim === 'doktor' && proteinDeger >= 20 && proteinDeger <= 250 ? proteinDeger : null;
+      if (kademeVar) s.profil.proteinTam = !!p.proteinTam;
     });
     bildir('Profil güncellendi');
     kapat();
@@ -362,7 +367,7 @@ function hesapAc() {
         ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}
       </div></div>
       <div><p class="bolum-baslik">Makrolar</p><div class="liste">
-        ${satir('Protein', `${pl.protein} g`, `${ondalik(referansKilo(p))} kg referans × 1,6 g, ${sayi(pl.protein * 4)} kcal`)}
+        ${satir('Protein', `${pl.protein} g`, p.saglik?.bobrek ? `${p.proteinElle > 0 ? 'Doktorunun önerdiği miktar' : 'Böbrek için hedef kilo × 0,8 g'}, ${sayi(pl.protein * 4)} kcal` : `${ondalik(referansKilo(p))} kg referans × ${String(pl.proteinGKg).replace('.', ',')} g${pl.proteinArtacak ? `, ${pl.proteinArtacak}. haftadan sonra artar` : ''}, ${sayi(pl.protein * 4)} kcal`)}
         ${satir('Yağ', `${pl.yag} g`, `Kalorinin %28'i, ${sayi(pl.yag * 9)} kcal`)}
         ${satir('Karbonhidrat', `${pl.karb} g`, `Kalan kalori, ${sayi(pl.karb * 4)} kcal`)}
         ${satir('Lif', `${pl.lif} g`, '1.000 kcal başına 14 g')}
