@@ -383,23 +383,48 @@ await adim('Açık tema ve %200 yazı: taşma yok', async () => {
   await js(`document.documentElement.style.fontSize = ''; (await import('/js/store.js')).store.guncelle((s) => { s.profil.tema = 'koyu'; });`);
 });
 
-// Prompt D (BILIM_PLANI §3.2): tekrar eden öğün ≤ 2 dokunuş, aramayla yeni yemek ≤ 4 dokunuş; dokunuşları say
-await adim('Kayıt hızı: dünkü kahvaltı Bugün\'den 1 dokunuş, aramayla yeni yemek 4 dokunuş', async () => {
-  await js(`const { store, anahtar } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v)); store.guncelle((s) => { const g = s.gunler[anahtar()]; if (g) { g.ogun.kahvalti = []; g.ogun.ogle = []; } });`);
+// Prompt D (BILIM_PLANI §3.2) ve Y5 (ANA_PLAN §2.2): tekrar eden öğün ≤ 2 dokunuş, aramayla yeni yemek ≤ 4 dokunuş.
+// Dokunuş sayfada sayılır: belge düzeyinde her "click" olayı (uygulamanın kendi tetiklediği tıklamalar dahil).
+await adim('Kayıt hızı (Y5): Dünkü gibi 1, şablonla kahvaltı 2, aramayla yeni yemek 4, + menüsünden 300 kcal 3 dokunuş', async () => {
+  await js(`const { store, anahtar } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v)); store.guncelle((s) => { const g = s.gunler[anahtar()]; if (g) { g.ogun.kahvalti = []; g.ogun.ogle = []; g.ogun.aksam = []; g.ogun.ara = []; } });`);
   await git('/?hiz=1#/bugun'); await bekle(900);
-  let dokunus = 0;
-  const dokun = async (sec) => { dokunus++; const ok = await js(`const el = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); if (!el) return false; el.focus?.(); el.click(); return true;`); dogrula(ok, 'bulunamadı: ' + sec); await bekle(450); };
+  await js(`window.__dokunus = 0; if (!window.__dokunusSayaci) { window.__dokunusSayaci = true; document.addEventListener('click', () => { window.__dokunus++; }, true); }`);
+  const sayac = async () => js('const n = window.__dokunus; window.__dokunus = 0; return n;');
+  const dokun = async (sec) => { const ok = await js(`const el = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); if (!el) return false; el.focus?.(); el.click(); return true;`); dogrula(ok, 'bulunamadı: ' + sec); await bekle(450); };
   const ogun = (o) => js(`const { store, anahtar } = await import('/js/store.js'); return store.get().gunler[anahtar()]?.ogun?.['${o}']?.length || 0`);
-  await dokun('[data-tekrar][data-ogun="kahvalti"]');
-  dogrula(await ogun('kahvalti') > 0 && dokunus <= 2, `kahvaltı tekrarı: ${dokunus} dokunuş, ${await ogun('kahvalti')} kalem`);
-  dokunus = 0;
+  // 1) Bugün'de "Dünkü gibi": tek dokunuş
+  await dokun('[data-tekrar][data-ogun="aksam"]');
+  let n = await sayac();
+  dogrula(await ogun('aksam') > 0 && n === 1, `Dünkü gibi: ${n} dokunuş, akşam ${await ogun('aksam')} kalem`);
+  // 2) Şablon: yemek ekle "Şablonlarım" seçili açılır (çip sırası Şablonlarım, Son yediklerin, Favoriler), "Ekle"
+  await dokun('.satir-eylem[data-ogun="kahvalti"]');
+  const cipler = await js(`return [...document.querySelectorAll('.sayfa [data-sekme]')].slice(0, 3).map((x) => x.textContent + ':' + x.getAttribute('aria-pressed')).join()`);
+  dogrula(cipler === 'Şablonlarım:true,Son yediklerin:false,Favoriler:false', 'çip sırası ya da seçili çip: ' + cipler);
+  const sablonKalem = await js(`const { store } = await import('/js/store.js'); return store.get().sablonlar.find((t) => t.ogun === 'kahvalti')?.kalemler.length || 0`);
+  await dokun('.sayfa [data-sablon-ekle]');
+  n = await sayac();
+  dogrula(sablonKalem > 0 && await ogun('kahvalti') === sablonKalem && n <= 2, `şablonla kahvaltı: ${n} dokunuş, ${await ogun('kahvalti')} / ${sablonKalem} kalem`);
+  dogrula(!(await js(`return !!document.querySelector('.sayfa [data-sablon-ekle]')`)), 'şablon eklenince yemek ekle kapanmadı');
+  // 3) Arama: öğle "+", arama kutusu, sonuç, Ekle (şablonu olmayan öğünde ilk sekme Son yediklerin)
   await dokun('.satir-eylem[data-ogun="ogle"]');
+  dogrula(await js(`return document.querySelector('.sayfa [data-sekme="son"]')?.getAttribute('aria-pressed')`) === 'true', 'şablonu olmayan öğünde ilk sekme Son yediklerin değil');
   await dokun('.sayfa [data-ara]');
   await js(`const g = [...document.querySelectorAll('.sayfa [data-ara]')].at(-1); g.value = 'mercimek'; g.dispatchEvent(new Event('input', { bubbles: true }));`); await bekle(500);
   await dokun('.sayfa [data-besin]');
   await dokun('.sayfa [data-kaydet]');
-  dogrula(await ogun('ogle') === 1 && dokunus <= 4, `arama ile ekleme: ${dokunus} dokunuş, öğle ${await ogun('ogle')} kalem`);
+  n = await sayac();
+  dogrula(await ogun('ogle') === 1 && n <= 4, `arama ile ekleme: ${n} dokunuş, öğle ${await ogun('ogle')} kalem`);
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
+  await sayac();
+  // 4) Hızlı kalori: "+", "300 kcal" (alt sayfa dolu açılır), "Ekle"
+  const once = await js(`const { store, anahtar } = await import('/js/store.js'); return Object.values(store.get().gunler[anahtar()].ogun).flat().filter((x) => x.por === 'hızlı').length`);
+  await dokun('[data-hizli-ekle]');
+  await dokun('.sayfa [data-hazir-k="300"]');
+  dogrula(await js(`return [...document.querySelectorAll('.sayfa [data-k]')].at(-1)?.value`) === '300', 'çip alt sayfayı 300 kcal ile açmadı');
+  await dokun('.sayfa [data-kaydet]');
+  n = await sayac();
+  const hizli = await js(`const { store, anahtar } = await import('/js/store.js'); return Object.values(store.get().gunler[anahtar()].ogun).flat().filter((x) => x.por === 'hızlı').map((x) => x.k)`);
+  dogrula(hizli.length === once + 1 && hizli.at(-1) === 300 && n === 3, `hızlı kalori: ${n} dokunuş, kayıtlar ${JSON.stringify(hizli)}`);
 });
 
 // Prompt R3: sahte Health Connect 8.x eklentisiyle gerçek eşitleme; 6.842 adım Bugün'deki adım kutusunda görünür

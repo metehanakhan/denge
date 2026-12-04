@@ -3,10 +3,11 @@
 // ≤ 1 cümle, konu başına 2–5 kart, her kartta görsel. Kişisel sayılar kullanıcının kendi planından gelir (baglam()).
 import { store, anahtar, gunEkle } from './store.js';
 import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul } from './calc.js';
-import { sayi, ondalik, tarihYaz } from './ui.js';
+import { sayi, ondalik, tarihYaz, esc } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js';
 import * as C from './hikayeCizim.js';
-import { klipHtml, KLIPLI } from './manken.js';
+import { klipHtml, KLIPLI, bedenKlipHtml, bedenMedya, klipYolu } from './manken.js';
+import { jeanWOzeti } from './bedenEkran.js';
 
 // ---------- Kişisel sayılar
 export function baglam(ozel = {}) {
@@ -287,7 +288,29 @@ function olcumGenel(b) {
     { gorsel: C.resim(yakin(b.cins, 'karin', 'dogru'), 'Karın ölçümü'), baslik: 'İki kez ölç, ortalamasını yaz', metin: g[4], kucuk: g[5], eylem: { ad: 'Ölçü gününe başla', calistir: () => import('./views/vucut.js').then((m) => m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER })) } },
   ];
 }
+// Z6-F2 pilot: pantolon beli (docs/PLAN_BEDEN2.md §5, koordinatör storyboard'u). Görseller gerçek render:
+// 1 bütün beden önden, 2 klip, 3 0 ucunun yakın çekimi (98 çizgisinin üstünde), 4 doğal belde mezura (bel klibinin
+// posteri), 5 klibin 2,95 sn karesi + W çipi. Render kartları yuvarlak köşeli kutuda kırpılır (KARARLAR 4, F2 d).
+// W numarası motordan (bedenEkran jeanWOzeti: bedenOner + standart jean tablosu); ölçü yoksa çip yok.
+const medya = (src, alt, ek = '') => `<figure class="hk-medya"><img src="${src}" alt="${alt}" decoding="async">${ek}</figure>`;
+function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
+  const tema = typeof document !== 'undefined' && document.documentElement?.dataset?.tema === 'acik' ? 'gun' : 'gece';
+  const w = jeanWOzeti();
+  const cip = w ? `<figcaption class="hk-w-cip${w.cip.length > 5 ? ' uzun' : ''}" data-w-cip><small>Senin W'n</small><b>${esc(w.cip)}</b></figcaption>` : '';
+  const neden = "Jean'de W numaranı, pantolonda bedenini belirler.";
+  // W yalnız çipte (motorun söylediği: tek beden, "W36 ile W38 arası" ya da tabloda yok); metin tekrar etmez (koordinatör kararları 8)
+  const sonuc = w ? neden : `${neden} Ölçünce W numaran burada görünür.`;
+  return [
+    { gorsel: medya(bedenMedya('pantolonBel', tema, '-durus.jpg'), 'Önden ayakta duruş'), baslik: 'Duruş', metin: 'Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur.' },
+    { gorsel: bedenKlipHtml('pantolonBel', { etiket: 'Pantolon beli nasıl ölçülür', sinif: 'hk-klip', tema }), baslik: 'Mezura yolu', metin: 'Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner.' },
+    { gorsel: medya(bedenMedya('pantolonBel', tema, '-oku.jpg'), 'Mezuranın 0 ucu 98 çizgisinin üstünde'), baslik: 'Oku', metin: 'Mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın.', kucuk: 'İki kez ölç, ortalamayı alırız.' },
+    { gorsel: medya(klipYolu(b.cins, 'bel', tema, 'webp'), 'Doğal bel, başka bir ölçü'), seviye: 'dikkat', ust: 'Sık hata', baslik: 'Doğal belden ölçme', metin: 'Doğal bel (en ince yer) başka bir ölçü. Karnını içeri çekme.' },
+    { gorsel: medya(bedenMedya('pantolonBel', tema, '-sonuc.jpg'), 'Pantolon belinde mezura', cip), baslik: 'Neye yarar?', metin: sonuc,
+      ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) },
+  ];
+}
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
+  if (r.id === 'pantolonBel') return pantolonBeliKartlari(r, b, { eylem });
   const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
   const ilk = !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
   const k = [{ gorsel: ilk, baslik: `${r.ad}: doğru yer`, metin: r.adimlar[1] || r.adimlar[0] }];

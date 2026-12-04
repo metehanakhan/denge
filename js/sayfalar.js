@@ -1,5 +1,5 @@
 // Birden çok ekrandan açılan ortak pencereler: tartı, hareket, adım, su.
-import { store, anahtar, gun, uid, tartiKaydet, tartiSil, gunEkle, gunFarki } from './store.js';
+import { store, anahtar, gun, uid, tartiKaydet, tartiSil, gunEkle, gunFarki, kalemleriEkle } from './store.js';
 import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, suHedefi, trend } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani, ondalikSabit } from './ui.js';
@@ -168,10 +168,7 @@ export function ogunKopyala(kaynak, hedef, ogunId) {
   const k = store.get().gunler[kaynak];
   const liste = k?.ogun?.[ogunId] || [];
   if (!liste.length) { bildir(`${tarihYaz(kaynak, true)} için bu öğünde kayıt yok`); return; }
-  store.guncelle(() => {
-    const g = gun(hedef);
-    g.ogun[ogunId].push(...liste.map((x) => ({ ...x, id: uid() })));
-  });
+  kalemleriEkle(liste, hedef, ogunId); // yeni kimlik, ekleme saati; eski koç notları taşınmaz
   bildir(`${liste.length} kalem kopyalandı`);
 }
 

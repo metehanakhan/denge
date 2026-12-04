@@ -312,7 +312,22 @@ export function tartiSil(t) {
 // ---------- Öğün şablonları (eski js/sablon.js; R9b: ilk yükleme 30 modülde kalsın diye buraya taşındı) ----------
 // "Her zamanki kahvaltım" ve son günlerde aynı öğünde yenenleri tek dokunuşla tekrar ekleme.
 
-const sablonKopya = (x) => ({ ...x, id: uid() });
+// Bugüne eklenen kaleme eklenme saati (koçluk içgörüleri için: "çoğu 21:00 sonrası")
+export const saatEk = (tarih) => (tarih === anahtar() ? { saat: new Date().getHours() } : {});
+// Kopyalanan kalem (şablon, "Dünkü gibi", başka günden): yeni kimlik, ekleme anının saati; eski koç notları
+// (neden, açlık, takas) taşınmaz (çapraz inceleme madde 8)
+const KOC_ALANI = ['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'];
+export function kalemKopya(x, tarih) {
+  const y = { ...x, id: uid() };
+  for (const a of KOC_ALANI) delete y[a];
+  return { ...y, ...saatEk(tarih) };
+}
+// Kısa özet: ilk yemeğin adı (parantezsiz) ve "+N"; kalem: true ise "+N kalem"
+export function kisaOzet(l, { kalem = false } = {}) {
+  const a = l.map((x) => x.ad.replace(/\s*\(.*?\)/g, ''));
+  return a.length ? a[0] + (a.length > 1 ? ` +${a.length - 1}${kalem ? ' kalem' : ''}` : '') : '';
+}
+const imzala = (l) => l.map((x) => x.fid || x.ad).sort().join('|');
 const ozetle = (kalemler) => kalemler.map((x) => x.ad.replace(/\s*\(.*?\)/g, '')).join(', ');
 const toplam = (kalemler) => kalemler.reduce((a, x) => a + (x.k || 0), 0);
 
@@ -339,25 +354,43 @@ export function sablonSil(id) {
 export function kalemleriEkle(kalemler, tarih, ogun) {
   store.guncelle((d) => {
     const g = gun(tarih);
-    g.ogun[ogun].push(...kalemler.map(sablonKopya));
+    g.ogun[ogun].push(...kalemler.map((x) => kalemKopya(x, tarih)));
     for (const x of kalemler) if (x.fid) d.son = [x.fid, ...d.son.filter((y) => y !== x.fid)].slice(0, 40);
   });
 }
 
 // Son n günde aynı öğünde yenen farklı kombinasyonlar (en yeni önce). Şablonla aynı olanlar atlanır.
 export function sonOgunler(tarih, ogun, n = 3) {
-  const goruldu = new Set(sablonlar(ogun).map((s) => s.kalemler.map((x) => x.fid || x.ad).sort().join('|')));
+  const goruldu = new Set(sablonlar(ogun).map((s) => imzala(s.kalemler)));
   const sonuc = [];
   for (let i = 1; i <= n; i++) {
     const a = gunEkle(tarih, -i);
     const kalemler = gunOku(a)?.ogun?.[ogun] || [];
     if (!kalemler.length) continue;
-    const imza = kalemler.map((x) => x.fid || x.ad).sort().join('|');
+    const imza = imzala(kalemler);
     if (goruldu.has(imza)) continue;
     goruldu.add(imza);
     sonuc.push({ tarih: a, gunOnce: i, kalemler, ozet: ozetle(kalemler), k: toplam(kalemler) });
   }
   return sonuc;
+}
+
+// Y5: aynı öğün (aynı yemekler, en az 2 kalem) son 14 günde 3. kez yazıldıysa ve şablonu yoksa öneri adayı.
+// Dönen: { ogun, kalemler } ya da null. Kart bir kez gösterilir (tur.js ipucuSec 'sablonOner').
+export function sablonAdayi(tarih, gunSay = 14) {
+  const g = gunOku(tarih);
+  if (!g) return null;
+  const sablonImza = new Set(sablonlar().map((s) => imzala(s.kalemler)));
+  for (const { id } of OGUNLER) {
+    const l = g.ogun?.[id] || [];
+    if (l.length < 2) continue;
+    const im = imzala(l);
+    if (sablonImza.has(im)) continue;
+    let n = 1;
+    for (let i = 1; i <= gunSay && n < 3; i++) if (imzala(gunOku(gunEkle(tarih, -i))?.ogun?.[id] || []) === im) n++;
+    if (n >= 3) return { ogun: id, kalemler: l };
+  }
+  return null;
 }
 
 export { ozetle, toplam };

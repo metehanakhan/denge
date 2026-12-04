@@ -579,6 +579,22 @@ export function klipHtml(cins, bolge, { etiket = '', azalt = azaltilmis(), tema 
   </figure>`;
 }
 
+// Z6-F2 animasyonlu ölçü kartları (docs/PLAN_BEDEN2.md F2): Pages'ten medya/beden/<ölçü>-<tema>.webm|mp4|jpg.
+// WebM (VP9) önce, MP4 (H.264) yedek; servis çalışanı ilk izlemede kalıcı medya önbelleğine alır, sonra internetsiz
+// oynar. Azaltılmış harekette ya da veri tasarrufunda kendiliğinden oynamaz: poster ve "Oynat" düğmesi.
+export const BEDEN_KLIP = { pantolonBel: 'pantolon-beli' };
+export const bedenMedya = (olcu, tema, ek) => `./medya/beden/${BEDEN_KLIP[olcu]}-${tema}${ek}`;
+const veriTasarrufu = () => typeof navigator !== 'undefined' && !!navigator.connection?.saveData;
+export function bedenKlipHtml(olcu, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), tema = temaAdi(), sinif = '' } = {}) {
+  if (!BEDEN_KLIP[olcu]) return '';
+  const y = (ek) => bedenMedya(olcu, tema, ek);
+  return `<figure class="klip ${sinif}" data-klip>
+    <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('.jpg')}" width="720" height="720" aria-label="${etiket}">
+      <source src="${y('.webm')}" type="video/webm"><source src="${y('.mp4')}" type="video/mp4"></video>
+    <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
+  </figure>`;
+}
+
 // Tek dinleyici: "Oynat" düğmesi (azaltılmış hareket) ve videoya dokununca durdur/oynat.
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {

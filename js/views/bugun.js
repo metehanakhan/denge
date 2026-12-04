@@ -15,7 +15,7 @@ import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
-import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
+import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { egerKarti, kocTiklama, kuralKarti, saglikKontrolleri } from '../kocEkran.js';
 import { modKarti, modTiklama } from '../modEkran.js';
@@ -62,7 +62,6 @@ function yayGosterge(oran, acilis) {
 }
 
 // K8: öğün satırında ilk yemeğin adı (parantez içi açıklamasız) ve "+N"
-const kisaOzet = (l) => { const a = l.map((x) => x.ad.replace(/\s*\(.*?\)/g, '')); return a[0] + (a.length > 1 ? ` +${a.length - 1}` : ''); };
 
 // Mezura ilerleme animasyonu için son çizilen kalori (aynı gün)
 let sonKalori = { t: null, k: 0 };

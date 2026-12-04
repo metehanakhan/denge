@@ -17,6 +17,14 @@ export const YERLER = [
   ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['ilerleme', 'ilerleme'], ['daha', 'daha'],
   ['yemek-ekle', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'ogle' })")],
   ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
+  // Y5: Şablonlarım listesi (yeni profilde boş durum), "+" menüsündeki Hızlı ekle çipleri, çiple açılan hızlı kalori
+  ['sablonlar', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'kahvalti' }); await new Promise((r) => setTimeout(r, 500)); document.querySelector('.sayfa [data-sekme=\"sablon\"]').click()")],
+  ['arti-hizli-ekle', 'bugun', ac('/js/hizliEkle.js', 'm.hizliEkleAc()')],
+  ['hizli-kalori', 'ogunler', ac('/js/yemekSec.js', "m.hizliEkleAc({ tarih: a, k: 300, ad: 'Dışarıda yemek' })")],
+  // Y5: 3. tekrarda "Bunu şablon yapalım mı?" kartı (bugünkü kahvaltı dün ve önceki gün de yazılmış, şablonu yok)
+  ['sablon-oneri', 'ogunler', ac('/js/store.js', `const K = [{ id: 'x1', fid: 'simit', ad: 'Simit', g: 110, por: '1 adet', mik: 1, k: 300, p: 9, c: 55, f: 6, l: 2, s: 400 },
+    { id: 'x2', fid: 'ayran', ad: 'Ayran', g: 200, por: '1 su bardağı', mik: 1, k: 76, p: 4, c: 6, f: 4, l: 0, s: 90 }];
+    m.store.guncelle((s) => { for (const i of [0, 1, 2]) m.gun(m.gunEkle(a, -i)).ogun.kahvalti = K.map((x) => ({ ...x, id: x.id + i })); s.sablonlar = []; s.ipucu = { ...(s.ipucu || {}) }; delete s.ipucu.sablonOner; })`)],
   ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),

@@ -45,7 +45,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
       <div class="hk-sahne">${kartlar.map((k, n) => `
         <article class="hk-kart" aria-hidden="${n !== baslangic}">
           <div class="hk-gorsel">${k.gorsel || ''}</div>
-          <div class="hk-metin"><h2>${esc(k.baslik)}</h2><p>${esc(k.metin)}</p>${k.kucuk ? `<p class="hk-kucuk">${esc(k.kucuk)}</p>` : ''}${eylemHtml(k, n)}</div>
+          <div class="hk-metin">${k.seviye ? `<span class="hk-seviye kk-${k.seviye}">${esc(k.ust || '')}</span>` : ''}<h2>${esc(k.baslik)}</h2><p>${esc(k.metin)}</p>${k.kucuk ? `<p class="hk-kucuk">${esc(k.kucuk)}</p>` : ''}${eylemHtml(k, n)}</div>
         </article>`).join('')}</div>
       <div class="hk-dokun sol" aria-hidden="true"></div><div class="hk-dokun sag" aria-hidden="true"></div>
       <div class="hk-erisim"><button class="sr-only" data-hk-geri>Önceki kart</button><button class="sr-only" data-hk-ileri>Sonraki kart</button></div>
