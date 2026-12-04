@@ -11,6 +11,8 @@ import {
 import { rozetKontrol } from './rozet.js';
 import { GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik } from './giysiOlcu.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani } from './ui.js';
+import { grafikYerlestir } from './charts.js';
+import { TAKVIM_TURLERI, projeksiyonHazirla, turTakvimi, kartSatiri, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
 
 export const UYARI = 'Kalıp ve kumaş markaya ve ürüne göre değişir; ürün sayfasındaki tabloyu da kontrol et.';
 const VARSAYILAN_FAVORI = ['H&M', 'LC Waikiki', 'Nike'];
@@ -146,6 +148,8 @@ export function asistanHtml(s, secTur, ara = '') {
   const kartlar = (q ? liste.filter((x) => x.marka.toLocaleLowerCase('tr').includes(q)) : liste.filter((x) => favs.includes(x.marka)))
     .filter(gosterilir).sort((x, y) => favs.indexOf(x.marka) - favs.indexOf(y.marka));
   const satirlar = liste.filter(gosterilir).sort((x, y) => x.marka.localeCompare(y.marka, 'tr'));
+  // Z6-F5: kartlardaki takvim satırı için projeksiyon bir kez hesaplanır
+  const projeksiyon = TAKVIM_TURLERI.includes(secTur) && kartlar.length ? projeksiyonHazirla(s) : null;
   return `
       ${yas != null && yas > TAZE_GUN && !pantolonBekler ? kocKarti({ seviye: 'dikkat', simge: 'olcu', ust: 'Ölçü', baslik: 'Önce ölçülerini güncelle', kompakt: true,
         metin: `Ölçülerin <b>${yas} gün</b> önce alınmış. Kilo verdikçe beden değişir; eski ölçüyle öneri bir beden büyük çıkabilir.`,
@@ -160,7 +164,7 @@ export function asistanHtml(s, secTur, ara = '') {
       <div class="beden-secim"><span class="ikincil kucuk">Kumaş</span>
         <div class="cip-sira" aria-label="Kumaş esnekliği">${KUMASLAR.map((k) => `<button class="cip" data-kumas="${k.id}" aria-pressed="${k.id === kumas}">${k.ad}</button>`).join('')}</div></div>
       ${pantolonBekler ? pantolonCagrisi() : ''}
-      ${pantolonBekler && !kartlar.length ? '' : `<div class="yigin" style="gap:var(--b-3)">${kartlar.length ? kartlar.map((x) => kartHtml(x, s, sonuclar.get(x))).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${t.kisa.toLocaleLowerCase('tr')} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: tablodan yıldızla seç.'}</div>`}</div>`}
+      ${pantolonBekler && !kartlar.length ? '' : `<div class="yigin" style="gap:var(--b-3)">${kartlar.length ? kartlar.map((x) => kartHtml(x, s, sonuclar.get(x), turTakvimi(s, x, sonuclar.get(x), olcu, { projeksiyon }))).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${t.kisa.toLocaleLowerCase('tr')} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: tablodan yıldızla seç.'}</div>`}</div>`}
       ${satirlar.length ? `<section><p class="bolum-baslik">Tüm markalarda bedenim, ${t.kisa.toLocaleLowerCase('tr')}</p>
         <div class="tablo-kap"><table class="beden-tablo"><thead><tr><th>Marka</th><th>Beden</th><th>Aralık</th><th><span class="gizli-metin">Favori</span></th></tr></thead><tbody>
         ${satirlar.map((x) => { const r = sonuclar.get(x); return `<tr class="${r.durum === 'yok' ? 'yok' : ''}">
@@ -207,6 +211,7 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
       if (t) kaynakAc(t, oner(t), olcuYasi(olculer().tarih, t.tur, anahtar()), () => tabloDuzenleAc(t, ciz));
       return;
     }
+    if (x('[data-takvim-ac]')) { const b = x('[data-takvim-ac]'); bedenTakvimiAc({ tur: b.dataset.takvimAc, marka: b.dataset.marka }); return; }
     if (x('[data-tablo-ekle]')) { tabloDuzenleAc({ id: null, marka: ara.trim(), tur: secTur, cins: cins(), bedenler: [] }, ciz); return; }
     if (x('[data-giysi-al]')) { giysiOlcuAc(x('[data-giysi-al]').dataset.giysiAl); return; }
     if (x('[data-olcu-al]')) { const id = x('[data-olcu-al]').dataset.olcuAl; import('./views/vucut.js').then((m) => m.bolgeAc(id)); }
@@ -303,7 +308,8 @@ export function giysiOlcuAc(id) {
   });
 }
 
-export function kartHtml(t, s = store.get(), r = oner(t, s)) {
+// tk: Z6-F5 takvimi (bedenTakvimEkran.turTakvimi); verilmezse burada hesaplanır
+export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
   const { olcu } = olculer(s);
   const sapma = sapmaHesapla(ayar(s).geribildirim, t.marka, t.tur);
   let govde;
@@ -322,6 +328,7 @@ export function kartHtml(t, s = store.get(), r = oner(t, s)) {
         ${sapma ? `<p class="kucuk ikincil">Geri bildirimlerine göre ${sapma > 0 ? '+' : ''}${ondalik(sapma)} cm kaydırıldı.</p>` : ''}
       </div></div>
       ${alt && alt.kalan.length ? `<p class="beden-yol">${ikon('mezura', 'k')} ${esc(yonelmeEki(alt.beden))} ${alt.kalan.map((k) => `${OLCU_AD[k.m]} ${ondalik(k.cm)} cm`).join(', ')}</p>` : ''}
+      ${kartSatiri(tk === undefined ? turTakvimi(s, t, r, olcu) : tk, t)}
       <div class="beden-his"><span class="kucuk ikincil">${esc(r.beden)} aldım, nasıl oldu?</span>${['dar', 'tam', 'bol'].map((h) => `<button class="cip" data-his="${h}" data-marka="${esc(t.marka)}" data-tur="${t.tur}" data-beden="${esc(r.beden)}">${{ dar: 'Dar', tam: 'Tam', bol: 'Bol' }[h]}</button>`).join('')}</div>`;
   }
   return `<article class="kart duz beden-k">
@@ -421,6 +428,34 @@ export function magazaAc() {
   sayfaAc({ baslik: 'Mağazadayım', sinif: 'tam-boy magaza-sayfa', icerik: magazaIcerik() });
 }
 
+// ---------- Z6-F5: Beden takvimi alt sayfası ----------
+// Tür başına (üst, pantolon, jean) takvim: önce dokunulan kartın markası, sonra favoriler, sonra o türün öbür tabloları;
+// takvimi çıkan ilk tablo. Hiçbirinde çıkmazsa ilk tablonun gizleme nedeni ("Ölçtükçe takvim belirir").
+export function takvimBloklari(s = store.get(), { tur = null, marka = '' } = {}) {
+  const { olcu } = olculer(s);
+  const projeksiyon = projeksiyonHazirla(s);
+  return TAKVIM_TURLERI.map((tr) => {
+    const adaylar = tumTablolar(s).filter((t) => t.tur === tr && t.cins === cins(s));
+    const sira = [...(tr === tur && marka ? [marka] : []), ...favoriler(s)];
+    adaylar.sort((a, b) => (sira.includes(a.marka) ? sira.indexOf(a.marka) : 1e3) - (sira.includes(b.marka) ? sira.indexOf(b.marka) : 1e3));
+    let ilk = null;
+    for (const t of adaylar) {
+      const tk = turTakvimi(s, t, oner(t, s), olcu, { projeksiyon });
+      if (!tk) continue;
+      if (tk.durum === 'tamam') return { tur: tr, marka: t.marka, tk };
+      ilk ??= { tur: tr, marka: t.marka, tk };
+    }
+    return ilk || { tur: tr, marka: null, tk: null };
+  });
+}
+export function bedenTakvimiAc(secenek = {}) {
+  const bloklar = takvimBloklari(store.get(), secenek);
+  const { sayfa } = sayfaAc({ baslik: 'Beden takvimi', sinif: 'beden-takvim-sayfa', icerik: `<div class="yigin">${takvimSayfaHtml(bloklar)}</div>` });
+  // Şeritler kapsayıcının gerçek genişliğinde (ortak eksen) yeniden çizilir
+  const ufuk = ortakUfuk(bloklar.map((b) => b.tk));
+  for (const b of bloklar) if (b.tk?.durum === 'tamam') grafikYerlestir(sayfa.querySelector(`[data-serit="${b.tur}"]`), (w) => seritHtml(b.tk, ufuk, w));
+}
+
 // ---------- Beden yolculuğu: geçiş kontrolü ve geçmiş ----------
 // Favori markalarda üst ve alt bedeni hatırlar; bir alt bedene inilince kutlar (ilk seferde yalnızca kaydeder).
 // Geçiş kaydı sürümü: 2'den önce alt giyim bedenleri doğal belle hesaplanmış olabilir (denetim 7 öncesi).
@@ -453,11 +488,16 @@ export function gecisKontrol() {
   if (!inenler.length) return [];
   const rozet = rozetKontrol();
   titret([30, 60, 30]);
+  // Z6-F5 kutlama köprüsü: inilen bedenden bir sonrakine kalan ("L'den M'e 4 cm kaldı"), takvim varsa
+  const ilkInen = tabloBul(inenler[0].marka, inenler[0].tur);
+  let kopru = '';
+  try { kopru = ilkInen ? kopruMetni(turTakvimi(store.get(), ilkInen, oner(ilkInen), olculer().olcu)) : ''; } catch { kopru = ''; }
   sayfaAc({
     baslik: 'Bir beden küçüldün!',
     icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk">${ikon('aski', 'b')}<span class="kivilcim"></span></div>
       ${inenler.map((x) => `<h3>${esc(x.marka)}: ${esc(x.once)} yerine ${esc(x.sonra)}</h3>`).join('')}
       <p class="ikincil">${turBul(inenler[0].tur).ad} bedenin düştü. Tartının göstermediği bir zafer: dolabındaki eski kıyafetler bol gelmeye başlayacak.</p>
+      ${kopru ? `<p class="kucuk" data-takvim-kopru>${esc(kopru)}</p>` : ''}
       ${rozet.length ? `<p class="ikincil kucuk">Yeni rozet: ${rozet.map((x) => esc(x.ad)).join(', ')}</p>` : ''}</div>
       <button class="dugme tam" data-kapat>Harika</button>`,
   });
