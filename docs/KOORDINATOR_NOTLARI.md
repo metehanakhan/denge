@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **Z6-F5 BEDEN TAKVİMİ EKRANI ONAY BEKLİYOR (1.15.0, F5 ajanı, 4 Aralık).** Yayın yok (push / etiket / APK yok).
+  - Tür kartı (üst, pantolon, jean): önerinin altında tek satır "**L'e ~26 Mart** (3 Mart – 1 Mayıs)", dokununca "Beden takvimi" alt sayfası. Ek `yonelmeEki` ile (L "el" okunur → "L'e"; tasarımdaki "L'ye" denetim 7 kuralına uyduruldu). Veri yok ya da kilo artıyorsa "Ölçtükçe takvim belirir"; pantolon beli yoksa pantolon/jean'de satır yok.
+  - Alt sayfa: tavsiye kartı (kocKarti bilgi; ≤ 28 gün "Pahalı bir şey alacaksan biraz bekle", ≤ 42 gün "Esnek kumaş ya da kolay iade"), tür başına köprü "XL'den L'e 10,5 cm kaldı" + zaman şeridi (bugün noktası, geçiş noktaları, belirsizlik bandı `g-koridor`) + "Kişisel oran 1,0 cm/kg (4 ölçüm)" ya da "Genel oran …", lejant. 86 kelime.
+  - Kutlama köprüsü: "Bir beden küçüldün!" penceresine sonraki bedene kalan cm satırı.
+  - **Kararına sunulanlar:** (1) Göbek kuralında üst takvimi karın − 6 cm'yi izler (öneriyle tutarlı); kartın eski "L'e göğüs 3 cm" satırı göbek kuralını bilmiyor, iki sayı farklı. (2) Yakın ilk geçiş şeritte "Bugün" etiketini düşürür (nokta lejantta). (3) Şerit ve köprüde "4XL (60)" kısa yazılır: "4XL".
+  - Görüntüler `docs/tasarim/onay/1.15.0/f5/f5-<kart-ust|kart-jean|sayfa|sayfa-alt|kutlama>-<yapay|yeni|artis>-<360|412>-<gece|gun>.png` (36; araç `tools/f5-cekim.mjs`).
 - **1.14.1 BEDEN ASİSTANI ONAY BEKLİYOR (A, 4 Aralık): Denetim 7 + kararlar 9 main'de (b2f8334), koordinatör yeniden denesin; onaylanırsa A `v1.14.1-on` ön sürümünü yayınlar.**
   - Denetim 7 (1)–(5) ve çapraz incelemenin on maddesi: pantolon/jean yalnız pantolon beliyle, yoksa "Önce pantolon belini ölç" (hiçbir yerde "yok" yok); Nike ve Adidas (birincil kalça) kalçadan önerir + "Kalçana göre; pantolon belini ölçünce kesinleşir"; eski doğal bel geçiş kayıtları göçle temizlendi, sahte "bir beden küçüldün" kutlaması ve rozeti yok (test); ek tek kaynak (`okunus` + `EK_OZEL`): W40'a / W40'ta, Nike'a / Nike'ta, Mavi'ye, "Levi's markasında"; Y-19 güven çipi + (?) (kaynak, tarih, "Tabloyu düzelt"; iç belge yolu görünmez, "Kiloa beden rehberi"); 360 px ızgara ve tablo; pantolon beli yokken tek çağrı.
   - **Onayına sunulan iki küçük karar:** "S" bedeninde ek "S'e" ve "S'de"; 320 px'te üst giyim tablosu 4 px yatay kayıyor (hedef 360/412, dokunulmadı).
