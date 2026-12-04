@@ -105,7 +105,7 @@ export function render(kok) {
         ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Tam ekran, çevrimdışı', 'adim') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`, 'adim') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}, ${platform().ad}`)}
-        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı, kişisel veri yok')}`)}
+        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'Hazır e-posta taslağı, sen gönderirsin')}`)}
       <section class="kart duz ds-uyari">
         <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${soru('tibbi')}</p>
         <button class="dugme tehlike tam" style="margin-top:var(--b-3)" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>

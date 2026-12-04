@@ -5,20 +5,21 @@
 //  - Gösterilen son sürüm store'da: s.gorulenSurum. Kartlar açılırken yazılır; kapatılsa da bir daha çıkmaz.
 //  - Kurulumu yeni bitiren (js/views/kurulum.js) ya da yedekten geri yükleyen (store.iceAktar) bu sürümle tanışmış sayılır.
 //  - Atlanan sürümlerden yalnız en yenisinin notu gösterilir; yeni sürümün notu yoksa sessizce "görüldü" yazılır.
-//  - Ertelenir (bir sonraki açılışa; hiçbir şey yazılmaz): kurulum bitmemişse, hoş geldin ya da Bugün tanıtım turu henüz
-//    görülmemişse, açık bir alt sayfa ya da pencere varsa, açılış Bugün dışında bir ekransa, APK soğuk başlatmada
-//    simge kısayoluyla açıldıysa (kısayol işleyicisi açık pencerede kısayolu yok sayar: js/kisayol.js).
+//  - Ertelenir (bir sonraki açılışa; hiçbir şey yazılmaz): kurulum bitmemişse, Bugün tanıtım turu henüz görülmemişse
+//    (hoş geldin hikâyesi aranmaz: turu o hikâyeden önce görmüş eski kullanıcıda hiç yazılmamış olabilir), açık bir
+//    alt sayfa ya da pencere varsa, açılış Bugün dışında bir ekransa, APK soğuk başlatmada simge kısayoluyla açıldıysa
+//    (kısayol işleyicisi açık pencerede kısayolu yok sayar: js/kisayol.js).
 import { SURUM, surumKarsilastir } from './surum.js';
 
 export const NOT_KELIME = 40;
 export const NELER_YENI_AD = 'Neler yeni';
 
-// Görsel türleri: numara (birimli büyük sayı: "10 soru"), telefon (yaz ve ekle), mikrofon
+// Görsel türleri: numara (kurulumun numaralı ekran sayısı, kurulum.js NUMARALI: "10 ekran"), telefon (yaz ve ekle), mikrofon
 export const SURUM_NOTLARI = {
   '1.15.0': [
     { gorsel: 'numara', baslik: 'Daha kısa kurulum', metin: 'Koçun ilk günlerde günde bir soruyla seni tanır.' },
     { gorsel: 'telefon', baslik: 'Öğün 10 saniyede', metin: 'Sık yediğini tek dokunuşla ekle ya da kaloriyi doğrudan yaz.' },
-    { gorsel: 'mikrofon', baslik: 'Sesle yaz', metin: 'Android uygulamasında yemeği söyle, yazıya dönsün. Simgeye uzun bas, kısayollar çıksın.' },
+    { gorsel: 'mikrofon', baslik: 'Sesle yaz', metin: "Android'de yemeği söyle, yazıya dönsün." },
   ],
 };
 
@@ -43,7 +44,7 @@ export function nelerYeniKarar(s, { surum = SURUM, notlar = SURUM_NOTLARI, acikP
   if (s.gorulenSurum && surumKarsilastir(s.gorulenSurum, surum) >= 0) return { durum: 'goruldu' };
   const not = nelerYeniNotu(s.gorulenSurum, surum, notlar);
   if (!not) return { durum: 'notYok' };
-  if (!s.tur?.hosgeldin || !s.tur?.bugun) return { durum: 'ertele', neden: 'tur' };
+  if (!s.tur?.bugun) return { durum: 'ertele', neden: 'tur' };
   if (kisayol) return { durum: 'ertele', neden: 'kisayol' };
   if (acikPencere) return { durum: 'ertele', neden: 'pencere' };
   if (rota !== 'bugun') return { durum: 'ertele', neden: 'rota' };
@@ -57,8 +58,8 @@ const mikrofonCizim = () => `<svg class="hk-svg" viewBox="0 0 300 240" aria-hidd
   <g class="hk-belir" style="--g:.3s"><path class="hk-cv" d="M250 82a40 40 0 0 1 0 60M50 82a40 40 0 0 0 0 60" fill="none" stroke-width="8" stroke-linecap="round" opacity=".55"/></g></svg>`;
 
 export async function nelerYeniKartlari(not) {
-  const C = await import('./hikayeCizim.js');
-  const gorsel = { numara: () => C.sayiKart('10 soru'), telefon: () => C.telefon(), mikrofon: mikrofonCizim };
+  const [C, { NUMARALI }] = await Promise.all([import('./hikayeCizim.js'), import('./views/kurulum.js')]);
+  const gorsel = { numara: () => C.sayiKart(`${NUMARALI.length} ekran`), telefon: () => C.telefon(), mikrofon: mikrofonCizim };
   return not.maddeler.map((m) => ({ gorsel: (gorsel[m.gorsel] || C.tik)(), baslik: m.baslik, metin: m.metin }));
 }
 

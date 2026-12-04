@@ -42,7 +42,8 @@ export async function sonSurum() {
 // ---------- Yerel hata günlüğü (1.15.0 §2.8) ----------
 // window.onerror ve reddedilen sözler (unhandledrejection) son HATA_SINIR kayıt olarak yalnız bu cihazda tutulur;
 // "Sorun bildir" (js/sorunBildir.js) son 20 kaydı kullanıcının kendi göndereceği e-posta taslağına koyar. Uygulama hiçbir
-// şey göndermez. İleti yazılırken kırpılır, kişisel veri hiç saklanmaz (hataKirp). Kayıt en çok HATA_UZUNLUK karakter.
+// şey göndermez. İleti kişisel veri içermemesi için yazılırken kırpılır (hataKirp); tırnaksız düz metin (ör. "Mercimek
+// çorbası bulunamadı") kırpılamaz, bu yüzden taslak kullanıcıya "göndermeden önce göz at" der. Kayıt en çok HATA_UZUNLUK.
 // Yer: localStorage'da ayrı küçük JSON (HATA_ANAHTAR). Yedeğe girmez: yedek yalnız store.disaAktar() verisidir; günlük bu
 // cihazın tanı bilgisidir, başka telefona taşınınca anlamsızlaşır. "Tüm verileri sil" günlüğü de siler (store.sifirla).
 // İlk yükleme modül sınırı (30) nedeniyle ayrı dosya değil; dinleyici app.js'te en başta kurulur (hataDinle).
@@ -50,19 +51,26 @@ export const HATA_ANAHTAR = 'denge.hatalar';
 export const HATA_SINIR = 50;
 export const HATA_UZUNLUK = 200;
 
-// Hata yeri (dosya.js:satır:sütun) korunur; aradaki metinde sayı dizileri (kilo, ölçü, tarih, telefon) "#",
-// tırnak içi metin "…" (yalnız 'kg' gibi kısa özellik adları kalır), boşluksuz uzun dizi "[uzun]" olur.
+// Kırpma sırası: e-posta "[e-posta]"; şemalı adres yalnız dosya adına (js/html) ya da "[adres]"; data: adresi "[adres]";
+// "?" sonrası sorgu her yerde atılır; yüzde kodlu dizi "[kodlu]". Hata yeri (dosya.js:satır:sütun) korunur; aradaki
+// metinde çift, köşeli ve ters tırnak içi "…", tek tırnak içi "'…'" (yalnız V8'in "(reading 'kg')" kalıbındaki kısa
+// özellik adı kalır), ad=değer çiftinde değer "…", boşluksuz uzun dizi "[uzun]", sayı dizileri (kilo, ölçü, tarih) "#".
 const HATA_YERI = /[\w.-]+\.(?:m?js|html)(?::\d+){1,2}/g;
 const araKirp = (t) => t
   .replace(/(["“«])[^"”»]*(["”»])/g, '$1…$2')
-  .replace(/'([^']*)'/g, (m, ic) => (/^[A-Za-z_$][\w$]{0,23}$/.test(ic) ? m : "'…'"))
-  .replace(/[^\s"'“”«»()[\]{},;]{31,}/g, '[uzun]')
+  .replace(/`[^`]*`/g, '`…`')
+  .replace(/(reading )?'([^']*)'/g, (m, okuma, ic) => (okuma && /^[A-Za-z_$][\w$]{0,23}$/.test(ic) ? m : `${okuma || ''}'…'`))
+  .replace(/([\p{L}\w.-]+)=[^\s&;,)]*/gu, '$1=…')
+  .replace(/[^\s"'`“”«»()[\]{},;]{31,}/g, '[uzun]')
   .replace(/\d+(?:[.,:/-]\d+)*/g, '#');
 export function hataKirp(metin, sinir = HATA_UZUNLUK) {
   const t = String(metin ?? '').replace(/\s+/g, ' ').trim()
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[e-posta]')
     .replace(/\b[a-z][\w+.-]*:\/\/[^\s)'"]*\/([\w.-]+\.(?:m?js|html))(?=[:\s)'"?#]|$)[^\s)'":]*/gi, '$1') // adres: yalnız dosya adı
-    .replace(/\b[a-z][\w+.-]*:\/\/[^\s)'"]+/gi, '[adres]');
+    .replace(/\b[a-z][\w+.-]*:\/\/[^\s)'"]+/gi, '[adres]')
+    .replace(/\bdata:[^\s)'"]+/gi, '[adres]')
+    .replace(/\?[^\s)'"]*?(?=:\d+:\d+|[\s)'"]|$)/g, (m) => (m.length > 1 ? '' : m)) // sorgu (tek "?" kalır)
+    .replace(/[^\s"'`“”«»()]*%[0-9A-Fa-f]{2}[^\s"'`“”«»()]*/g, '[kodlu]');
   let s = '', i = 0;
   for (const m of t.matchAll(HATA_YERI)) { s += araKirp(t.slice(i, m.index)) + m[0]; i = m.index + m[0].length; }
   s = (s + araKirp(t.slice(i))).trim();
@@ -94,14 +102,19 @@ export function hataKaydet(ileti, simdi = new Date()) {
 
 const yerYazi = (yol, satir, sutun) => (yol ? ` @ ${String(yol).split(/[?#]/)[0].split(/[\\/]/).pop()}${satir ? `:${satir}:${sutun || 0}` : ''}` : '');
 export function hataDinle(hedef = globalThis) {
+  // Dinleyici kendisi hata atmaz (ör. String() edilemeyen sebep: Object.create(null))
   hedef.addEventListener?.('error', (e) => {
-    if (!e?.message || e.message === 'Script error.') return; // başka kaynaktan, bilgisiz
-    const ad = e.error?.name;
-    hataKaydet(`${ad && !e.message.includes(ad) ? `${ad}: ` : ''}${e.message}${yerYazi(e.filename, e.lineno, e.colno)}`);
+    try {
+      if (!e?.message || e.message === 'Script error.') return; // başka kaynaktan, bilgisiz
+      const ad = e.error?.name;
+      hataKaydet(`${ad && !String(e.message).includes(ad) ? `${ad}: ` : ''}${e.message}${yerYazi(e.filename, e.lineno, e.colno)}`);
+    } catch { /* yok say */ }
   });
   hedef.addEventListener?.('unhandledrejection', (e) => {
-    const r = e?.reason;
-    const yer = /([^\s()@]+\.(?:m?js|html)):(\d+):(\d+)/.exec(String(r?.stack || '').split('\n').slice(1).join(' '));
-    hataKaydet(`Söz: ${r?.name ? `${r.name}: ` : ''}${r?.message ?? String(r)}${yer ? yerYazi(yer[1], yer[2], yer[3]) : ''}`);
+    try {
+      const r = e?.reason;
+      const yer = /([^\s()@]+\.(?:m?js|html)):(\d+):(\d+)/.exec(String(r?.stack || '').split('\n').slice(1).join(' '));
+      hataKaydet(`Söz: ${r?.name ? `${r.name}: ` : ''}${r?.message ?? String(r)}${yer ? yerYazi(yer[1], yer[2], yer[3]) : ''}`);
+    } catch { /* yok say */ }
   });
 }

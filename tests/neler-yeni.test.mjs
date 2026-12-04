@@ -36,19 +36,23 @@ test('neler yeni: her sürümde 3 madde, toplam ≤ 40 kelime (pencere adı dahi
     for (const m of maddeler) {
       const yazi = `${m.baslik} ${m.metin}`;
       assert.ok(!/·|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(yazi), yazi);
-      assert.ok(N.kelimeSay(m.baslik) <= 7 && m.metin.length <= 140, yazi);
+      assert.ok(N.kelimeSay(m.baslik) <= 7 && m.metin.length <= 60, `başlık ≤ 7 kelime, metin ≤ 60 karakter: ${yazi}`);
       for (const s of yazi.matchAll(/\d+(?:[.,]\d+)?/g)) assert.match(yazi.slice(s.index + s[0].length), /^ \p{L}/u, `birimsiz sayı: ${yazi}`);
     }
   }
   // 1.15.0 maddeleri: kurulum ve ilk günlerin soruları, şablon ve hızlı kalori, ses ve kısayol
   const t = N.SURUM_NOTLARI['1.15.0'].map((m) => `${m.baslik} ${m.metin}`).join(' ');
-  for (const k of ['kurulum', 'soru', 'dokunuşla', 'kalori', 'söyle', 'kısayol']) assert.ok(t.toLocaleLowerCase('tr').includes(k), k);
+  for (const k of ['kurulum', 'soru', 'dokunuşla', 'kalori', 'söyle']) assert.ok(t.toLocaleLowerCase('tr').includes(k), k);
+  assert.equal(N.SURUM_NOTLARI['1.15.0'][2].metin, "Android'de yemeği söyle, yazıya dönsün.", '3. kart tek konu');
 });
 
 test('neler yeni: kartlar görselli, hikâye bileşeniyle (3 kart)', async () => {
   const k = await N.nelerYeniKartlari(N.nelerYeniNotu(null, '1.15.0'));
   assert.equal(k.length, 3);
   for (const x of k) assert.ok(x.gorsel.startsWith('<svg') && x.baslik && x.metin);
+  // 1. kartın görseli kurulumun gerçek numaralı ekran sayısı (kurulum.js NUMARALI, "1 / 10" sayacı)
+  const { NUMARALI } = await import('../js/views/kurulum.js');
+  assert.match(k[0].gorsel, new RegExp(`>${NUMARALI.length}<tspan[^>]*>ekran<`));
   assert.match(oku('js/surumNotlari.js'), /hikayeAc\(\{ konu: NELER_YENI_AD, kartlar \}\)/);
 });
 
@@ -80,6 +84,10 @@ test('neler yeni: kurulumda ve kurulumdan hemen sonra gösterilmez; yedekten ger
 test('neler yeni: erteleme kuralları (tur, açık pencere, Bugün dışı ekran, soğuk başlatmada kısayol)', () => {
   const e = (s, o) => N.nelerYeniKarar(s, { surum: '1.15.0', ...o });
   assert.deepEqual(e(eskiKullanici({ tur: { ...TUR, bugun: false } })), { durum: 'ertele', neden: 'tur' });
+  // Bugün turunu hoş geldin hikâyesi eklenmeden önce görmüş eski kullanıcı (tur.hosgeldin hiç yazılmadı): gösterilir
+  const { hosgeldin, ...eskiTur } = TUR;
+  assert.equal(e(eskiKullanici({ tur: eskiTur })).durum, 'goster');
+  assert.equal(e(eskiKullanici({ tur: { bugun: true } })).durum, 'goster');
   assert.deepEqual(e(eskiKullanici(), { kisayol: true }), { durum: 'ertele', neden: 'kisayol' });
   assert.deepEqual(e(eskiKullanici(), { acikPencere: true }), { durum: 'ertele', neden: 'pencere' });
   assert.deepEqual(e(eskiKullanici(), { rota: 'ogunler' }), { durum: 'ertele', neden: 'rota' });
@@ -148,7 +156,7 @@ test('hata günlüğü: kişisel veri kırpılır (sayı dizileri, e-posta, tır
   assert.equal(k("Uncaught TypeError: Cannot read properties of undefined (reading 'kg') @ app.js:12:5"), "Uncaught TypeError: Cannot read properties of undefined (reading 'kg') @ app.js:12:5");
   assert.equal(k('kilo 112,2 kg bel 118.5 cm, telefon 0532 123 45 67, tarih 2026-12-04'), 'kilo # kg bel # cm, telefon # # # #, tarih #');
   assert.equal(k('gönder deniz.yilmaz+test@ornek.com.tr'), 'gönder [e-posta]');
-  assert.equal(k(`SyntaxError: Unexpected token 'D', "Deniz Mercimek çorbası" is not valid JSON`), `SyntaxError: Unexpected token 'D', "…" is not valid JSON`);
+  assert.equal(k(`SyntaxError: Unexpected token 'D', "Deniz Mercimek çorbası" is not valid JSON`), `SyntaxError: Unexpected token '…', "…" is not valid JSON`);
   assert.equal(k("Error: 'Ayşe Yılmaz' bulunamadı"), "Error: '…' bulunamadı");
   assert.equal(k('anahtar eyJhbGciOiJIUzI1NiJ9xxxxxxxxxxxxxxxxxxxxxxxx bitti'), 'anahtar [uzun] bitti');
   assert.equal(k('at https://kisi.github.io/denge/js/views/bugun.js?v=3:120:44'), 'at bugun.js:120:44');
@@ -199,9 +207,11 @@ test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata
   assert.match(govde, /Platform: APK \(Android uygulaması\)/);
   assert.match(govde, /Sistem: Android 14, Chrome 131/);
   assert.match(govde, /Ekran: 412 x 915 px ekran, 412 x 860 px pencere, ölçek 2,63/);
-  assert.match(govde, /Son hatalar \(20 kayıt\):/);
+  assert.match(govde, /Son hatalar \(20 kayıt, en yeni üstte\):/);
   const hataSatiri = govde.split('\n').filter((x) => /^(\d{4}-\d\d-\d\d|\?) /.test(x));
   assert.equal(hataSatiri.length, 20);
+  assert.match(hataSatiri[0], /^\? \?: bel # cm \[e-posta\]$/, 'en yeni kayıt üstte');
+  assert.match(govde, /Teknik bilgi \(kişisel veri içermemesi için kısaltıldı; göndermeden önce göz at\)/);
   for (const yasak of ['Deniz', 'deniz', 'Yılmaz', '112', '118', 'Mercimek', '@', 'SM-A525F', 'UP1A', '188']) assert.ok(!govde.includes(yasak), `taslakta "${yasak}" var`);
   const adres = B.sorunAdresi({ platformAd: 'Web', sistem: 'Android 14, Chrome 131', ekran: '412 x 915 px' });
   assert.ok(adres.startsWith('mailto:?subject='), 'alıcı boş: kullanıcı yazar');
@@ -213,7 +223,7 @@ test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata
   assert.ok(!/store/.test(kaynak.replace(/^\/\/.*$/gm, '')), 'sorunBildir store okumaz');
   assert.ok(!/fetch\(|sendBeacon|XMLHttpRequest/.test(kaynak), 'ağ isteği yok');
   localStorage.removeItem(S.HATA_ANAHTAR);
-  assert.match(B.sorunGovdesi({ hatalar: [] }), /Son hatalar \(0 kayıt\):\nKayıtlı hata yok\./);
+  assert.match(B.sorunGovdesi({ hatalar: [] }), /Son hatalar \(0 kayıt, en yeni üstte\):\nKayıtlı hata yok\./);
 });
 
 test('sorun bildir: Ayarlar > Hakkında satırı ve gizlilik politikasında tek cümle', () => {
@@ -225,5 +235,58 @@ test('sorun bildir: Ayarlar > Hakkında satırı ve gizlilik politikasında tek 
   const pp = oku('privacypolicy.html');
   const cumle = pp.split('\n').filter((x) => x.includes('Sorun bildir'));
   assert.equal(cumle.length, 1);
-  assert.match(cumle[0], /son 50 kayıt olarak yalnızca bu cihazda/);
+  assert.match(cumle[0], /kişisel veri içermemesi için kısaltılıp son 50 kayıt olarak yalnızca bu cihazda/);
+  assert.match(cumle[0], /göndermeden önce göz at/);
+  assert.ok(!/kişisel (veri|bilgi) içermez|kişisel veri yok/.test(daha + oku('js/sorunBildir.js') + pp), 'kesin içermez iddiası yok');
+});
+
+test('hata günlüğü: çapraz inceleme iletileri (tırnak, ters tırnak, ad=değer, sorgu, yüzde kodu, data adresi)', () => {
+  const ornek = [
+    [`SyntaxError: Unexpected token 'M', "Mercimek çorbası 180 kcal" is not valid JSON`, `SyntaxError: Unexpected token '…', "…" is not valid JSON`],
+    ['SyntaxError: Unexpected token M in JSON at position 0', 'SyntaxError: Unexpected token M in JSON at position #'],
+    [`TypeError: Cannot read properties of undefined (reading 'mercimekCorbasi')`, `TypeError: Cannot read properties of undefined (reading 'mercimekCorbasi')`],
+    ['TypeError: kilo.toFixed is not a function; value=112.2 kg', 'TypeError: kilo.toFixed is not a function; value=… kg'],
+    ['TypeError: Failed to fetch https://world.openfoodfacts.org/cgi/search.pl?search_terms=mercimek&tarih=2026-12-04', 'TypeError: Failed to fetch [adres]'],
+    ['Error: ara?q=mercimek başarısız', 'Error: ara başarısız'],
+    ['Error: yükle /storage/emulated/0/Documents/Kiloa/kiloa-yedek-2026-12-04.json bulunamadı', 'Error: yükle [uzun] bulunamadı'],
+    [`TypeError: can't access property "kg", s.tarti[3] is undefined`, `TypeError: can't access property "…", s.tarti[#] is undefined`],
+    ['Error: “Ayşe” isimli profil “bozuk”', 'Error: “…” isimli profil “…”'],
+    [`Error: 'İçli köfte' yok`, `Error: '…' yok`],
+    ['Error: tansiyon 140/90 şeker 180 mg/dL insülin', 'Error: tansiyon # şeker # mg/dL insülin'],
+    ['Error: diyabet=evet hamile=evet ilac=metformin', 'Error: diyabet=… hamile=… ilac=…'],
+    [`QuotaExceededError: Failed to execute 'setItem' on 'Storage': Setting the value of 'denge.v1' exceeded the quota.`, `QuotaExceededError: Failed to execute '…' on '…': Setting the value of '…' exceeded the quota.`],
+    ['Error: data:application/json,Deniz%20Yilmaz', 'Error: [adres]'],
+    ['Error: Deniz%20Yilmaz%40ornek kaydedilemedi', 'Error: [kodlu] kaydedilemedi'],
+    ['TypeError: x is not iterable at https://kisi.github.io/denge/js/a.js?kilo=112&ad=Deniz:10:5', 'TypeError: x is not iterable at a.js:10:5'],
+    [`Error: 'Ali' ve 'Veli'`, `Error: '…' ve '…'`],
+    ['Error: `Deniz` tanımsız', 'Error: `…` tanımsız'],
+    ['Error: ne oldu? bilinmiyor', 'Error: ne oldu? bilinmiyor'],
+  ];
+  for (const [girdi, beklenen] of ornek) assert.equal(S.hataKirp(girdi), beklenen, girdi);
+  // Kırpılamayan sınıf: tırnaksız düz metin (taslak bu yüzden "göndermeden önce göz at" der)
+  assert.equal(S.hataKirp('Error: Mercimek çorbası bulunamadı'), 'Error: Mercimek çorbası bulunamadı');
+  // Dinleyici String() edilemeyen sebepte ve bozuk olayda hata atmaz
+  const d = {};
+  S.hataDinle({ addEventListener: (ad, f) => { d[ad] = f; } });
+  assert.doesNotThrow(() => d.unhandledrejection({ reason: Object.create(null) }));
+  assert.doesNotThrow(() => d.error({ get message() { throw new Error('x'); } }));
+});
+
+test('sorun bildir: mailto ≤ 1.800 karakter, en eski kayıtlar düşer, yüzde kodu bölünmez, satır sonu %0D%0A', () => {
+  const hatalar = Array.from({ length: 20 }, (_, i) => ({ t: '2026-12-04', v: '1.15.0', m: `TypeError: hata ${String.fromCharCode(97 + i)} ` + 'çok uzun açıklama metni '.repeat(7) }));
+  const o = { surum: '1.15.0', platformAd: 'APK (Android uygulaması)', sistem: 'Android 14, Chrome 131', ekran: '412 x 915 px ekran', hatalar };
+  const adres = B.sorunAdresi(o);
+  assert.ok(adres.length <= B.MAILTO_SINIR, `mailto ${adres.length} karakter`);
+  const ham = adres.split('body=')[1];
+  assert.doesNotThrow(() => decodeURIComponent(ham), 'yüzde kodu bölünmedi');
+  assert.ok(ham.includes('%0D%0A') && !ham.replace(/%0D%0A/g, '').includes('%0A'), 'satır sonu CRLF');
+  const govde = decodeURIComponent(ham);
+  const satirlar = govde.split('\r\n').filter((x) => x.startsWith('2026-12-04'));
+  assert.ok(satirlar.length > 0 && satirlar.length < 20, `${satirlar.length} kayıt sığdı`);
+  assert.match(satirlar[0], /hata t /, 'en yeni kayıt kaldı ve üstte');
+  assert.ok(!govde.includes('hata a '), 'en eski kayıt düştü');
+  assert.ok(govde.includes(`Son hatalar (${satirlar.length} kayıt, en yeni üstte):`));
+  // Az kayıtla hepsi girer
+  const kisa = decodeURIComponent(B.sorunAdresi({ ...o, hatalar: hatalar.slice(0, 2).map((h) => ({ ...h, m: 'RangeError: kısa' })) }).split('body=')[1]);
+  assert.ok(kisa.includes('Son hatalar (2 kayıt, en yeni üstte):'));
 });
