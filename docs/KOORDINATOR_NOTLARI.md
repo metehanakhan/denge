@@ -54,6 +54,41 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   7. **GitHub önbelleği:** Eski commit'ler SHA bağlantısıyla bir süre daha açılabilir. Kullanıcıya bildir: tamamen silinmesi için GitHub Destek'ten "Removing sensitive data" talebi (repo: metehanakhan/denge, eski commit listesi). Talebi kullanıcı açar; A, eski SHA listesini repo dışında `../eski-commitler.txt` olarak hazırlar.
   8. **Sonra:** Worktree'leri ve ajan dallarını yeni geçmiş üzerinden yeniden aç. Eski hash'lere dayanan not ve DURUM satırlarını "yeniden yazıldı" diye işaretle. Repo dışındaki `../gizli-degisim.txt` dosyasını sil (yedek bundle kalır). Kullanıcının 1.14.1 "tamam"ı gelince kalıcı sürüm yeni geçmiş üzerinden çıkar.
   - Rapor: notlara "GEÇMİŞ TEMİZLENDİ" + doğrulama sonuçları (yalnız sayılar ve "temiz"), yeni main ve v1.14.0 hash'leri. Koordinatör origin'i bağımsız tarayacak.
+- **AÇIK: DENETİM 8 PAKET 2 TEFTİŞİ (koordinatör, 5 Aralık 23:20; on/1.15.0 d5ffdca7).** Kapsam:
+  - Bağımsız çekim: 5 sekme × yeni koyu 390, yeni açık 360, demo koyu 390, demo açık 360, beden-yapay açık 390.
+  - 84 alt sayfa; kurulumun 11 ekranı; Y4'ün 33 görüntüsü.
+  - Sonuç: **KABUL.** Aşağıdaki üç düzeltme 1.15.0-on'dan önce yapılır.
+  - **Kapananlar:**
+    - C1–C11: açık temada aynı yay göstergesi; beyaz kart ve tonlu simge; tek "yedin"; ‹ tarih ›; halkada %88; "Ayarla"; bağlı kilo çizgisi; renkli nokta; rozet satırı.
+    - C12–C20: öğün çubukları kalktı; tek satır kcal; "Kahvaltıya ekle"; "bütçe"; kaydırıcıdaki yetim "–" yok; "Öğle menünü şablon yap"; tek satır düğmeler; "992 yenen · 1.960 hedef".
+    - C21–C29: kalça halkası kalça hizasında, etiket çizgileri kesişmiyor; kaydırıcı kilo ekseninde; "2/11 ölçü"; tek yağ oranı; saat simgesi ve "Ekle"; içerik genişliğinde gri ikincil düğmeler.
+    - C30–C47: günlük adım çubukları ve hedef çizgisi; "Tamamlanan gün 3/7"; koç notu dili; 2×2 lejant; tonlu simgeler; "Uygulama" bölümü; "yolun %1'i"; (?) son kelimeyle; hareket kartları; menü boş hâli.
+    - D1–D8: Devam her ekranda aynı yerde; seçimli ekranlarda Devam (seçimsiz açılır); dalga; ▼ işaretçi; yazı kutuları ve "Saatim yok"; cümle düzeni; tutamaç yok; plan dili.
+    - **Y4 onayının koşulları karşılandı: Y4 ONAYLANDI.**
+  - **Düzelt (1.15.0-on'dan önce):**
+    - T3: Ev kuvvet programı. Hikâyenin 2. kartı "haftada 3 gün" diyor; Ölçüm kartı ve Hareketler "1. hafta: haftada 2 gün" diyor. Hikâye programdan okusun: "2 günle başlar, N. haftadan 3 gün".
+    - T4: Araçlar ve ayarlar profil kartı, 360 px. Alt satır üç sütuna kırılıyor ("Günlük / hedef", "1.960 / kcal", "Başlangıç 120,0 / kg"). 360'ta iki satıra böl ya da "Başlangıç" satırını kaldır; etiket ve değer kendi içinde kırılmasın.
+    - T5: Öğünler kahraman kartı, öğrenme haftası. "3 öğün" ortada yüzüyor, "Hedef 2. haftada (≈2.110)" altında sola yaslı. Demo düzeni gibi sağ blokta tek hizada olsun: "3 öğün · Hedef 2. haftada (≈2.110)".
+  - **P2 (Paket 3):**
+    - Açık temada Ölçüm kaydırıcısının rayı neredeyse siyah ve kalın → açık gri.
+    - Bugün ve Öğünler'de yan yana 4 (?) var (Protein, Karbonhidrat, Yağ, Kilo) → makrolar için tek (?).
+    - Kurulumun plan ekranında "x/10" sayacı yok.
+    - Saat seçildikten sonra ekranda markanın adı görünmüyor.
+    - Su bardak çipleri 360'ta solmayla kesik ("300 m") → 4 eşit segment olsun.
+  - **1.15.0-on onayı:** T3–T5 ve Paket 1 düzeltmesi (T1, T2, aksam 2) on/1.15.0'da olunca, kapılar temiz çıkarsa **ONAYLI**. Yalnız etiket, Pre-release. Paket 3 1.15.1'e.
+- **AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR (koordinatör, 5 Aralık 21:00; main 927cde82).** A'nın "PAKET 1 HAZIR" notu, koordinatörün 18:50 teftişinden (hemen altta) önce hazırlanmış görünüyor. Teftişteki iki madde main'de hâlâ açık:
+  - **T1 (ENGEL):** `node tools/hikaye-tasma.mjs --a1` koordinatörde 927cde82 üzerinde 12 sorun veriyor; hepsi `rehber-saat #1: viewBox dışında: "saat, köprü uygulaması, …"`.
+    - A'nın "1.626 kart temiz" sonucu bu kartı kapsamıyor ya da yazı tipi ölçümü sınırda. Ekran görüntüsünde de alt yazı metin kenar boşluğunun dışına taşıyor.
+    - Düzeltme: alt yazıyı kaldır (kutu etiketleri aynı bilgiyi veriyor). Kutulardaki 1–4 numaralarını kaldır, kutuları okla bağla. Başlık "3 adımda gelir" kalabilir (3 ok = 3 adım).
+    - Aracı rehber konularını da kapsayacak biçimde çalıştır. Toleransı yazı tipi farkına karşı 0 tut: viewBox kenarına 4 px pay bırak.
+  - **T2 (P1):** `adimHedef()` hâlâ hedef ≈ ortalama durumunu ele almıyor; demo'da iki kesikli çizgi üst üste biniyor, "+500 adım" yazıyor. Fark 200 adımdan azsa tek çizgi ve "hedefin ≈ ortalaman".
+  - **A'nın bilinen açıklarına cevap:**
+    - (1) Sindirim %10 varsayımı uygun (TEF literatürde ~%10). Kartta "≈" ile kalsın.
+    - (2) Ön ve arka silüetin aynı çizim olması kabul.
+    - (3) "aksam" konusunun 2. kartındaki kabarcık: B kuralına göre değiştir. Örnek tabak ya da liste; Paket 1 düzeltmesine dahil.
+    - (4) Protein "g kaldı": A4 yalnız kalori içindir; protein hedefi 1. haftada da geçerli (Y4 kademeli). "kaldı" kalabilir.
+    - (5) Kurulumdaki "Nasıl hesapladık?" kartında "N kcal her gün": bu harcama ise metin "Günlük harcaman ≈ N kcal" olsun. Hedefle karışmasın.
+  - **Onay koşulu (değişmedi):** T1 + T2 + (3) düzelip `hikaye-tasma` koordinatörün de koşabileceği biçimde temiz çıkınca **v1.14.2-on ONAYLI**. Gönderim A'nın K9 kuralıyla: yalnız `refs/tags/v1.14.2-on`, Pre-release, Latest değil; main push yok. "DENETİM 8 PAKET 1 DÜZELTME HAZIR" yaz; koordinatör yeniden koşar.
 - **AÇIK: DENETİM 8 PAKET 1 TEFTİŞİ (koordinatör, 5 Aralık 18:50; main 654d7ca, bağımsız çekim: 131 hikâye kartı 390 koyu/açık, sekmeler 360/390 iki tema, 82 alt sayfa; `hikaye-tasma.mjs --a1` 3.288 kart).** Sonuç: **KOŞULLU KABUL.**
   - **Kapananlar:**
     - A1: kayma 3 boyutta 0 px, kendi ölçümüm de 0.
@@ -429,6 +464,25 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   3. *Onay pencereleri:* Yedekten geri yükle ve Tüm verileri sil yerel `confirm()` kullanıyor; uygulamanın kendi onay alt sayfasına çevir (premium görünüm + APK'da tutarlı).
 
 ## Code raporları
+
+### Şef — Paket 2 birleşik son K3 (on/1.15.0 d5ffdca): ENGELLİ, Sıra 2'ye eklendi (6 Aralık)
+- **E1 (C47):** "830", "930", "8:30" yazarken "83:0" olup alandan çıkınca sessizce eski saate dönüyor; hatırlatma eski saatte kuruluyor. Yalnız dört rakam çalışıyor. Yapıştırılan "123" ise 01:23 kabul ediliyor (tutarsız).
+- **E2 (C31):** "1 gün daha tamamlayınca hedefin ayarlanır" sözü tutmuyor; 7/7'den sonra güven (sd < 220) ~20 gün daha bekliyor.
+- **E3 (= koordinatörün T5'i):** 360 px'te 1. hafta Öğünler kahraman kartının sağ bloğu alt satıra inip sola yaslanıyor.
+- **Doğrulananlar:** D2 güvenlik gerçek tarayıcıda (4 kurulum); 155 dosya `node --check`; C20 dört haneli taşma yok; C2↔C36 tek simge kalıbı; A4 1–7. gün kcal'de "kaldı" yok, N her yerde aynı; güvenlik satırlarına dokunulmamış; kırmızı yalnız silmede; ilk yükleme 30 modül. Kapılar: birim 518/518, K8, hikaye-tasma 3.504 kart 0 px, taşma temiz; duman 27/28 (gece yarısı Adım R3: HC örnek verisi 7–9 saatlerinde; saate bağlı test kırılganlığı).
+- **Öneriler (Paket 3 adayı):** öğrenme sayaçlarının çokluğu; İlerleme kalori kartı ve haftalık menüde 1. hafta tonu; tonlu düğmenin tehlike kırmızısına yakınlığı; haftanın özeti kutularında C2 kalıbı; Hatırlatmalar Su seçicisi 360'ta "2 saa"; geçersiz saatte uyarı; hamilelikte plan çelişkisi (yolculuk denetimi P0-1 ile aynı).
+
+### Şef — 30 GÜNLÜK YOLCULUK DENETİMİ (kullanıcı görevi 5 Aralık 23:20; on/1.15.0 d5ffdca; sıra koordinatörde)
+Kadın (tansiyon + şeker ilacı, gece) ve erkek (Deniz, gün) yolculuğu, gerçek tarayıcı, sahte tarih; ~70 görüntü scratchpad'de (`30gun/`). Kod değişmedi.
+- **P0-1 (güvenlik):** Hamilelik/emzirme seçilince `plan()` yine açık veriyor (ör. 841 kcal) ve 2. haftadan "hedefi aşma" görevi geliyor. Öneri: açık 0, görevler kayıt odaklı (`calc.js plan`, `content.js`, `program.js`).
+- **P0-2:** Bugün tek görev gösteriyor, sıra saate uymuyor: gece işaretlenen "hedef" görevi sabah tartısını gün boyu saklıyor (21:15'te "Sabah aç karnına tartıl"). Öneri: saate göre sıra; gün sonu görevleri sırayı engellemesin.
+- **P0-3:** "Bugünün görevi" Bugün'de ~1.650. pikselde (§8.1 "en üstte"). Yer değişikliği tasarım onayı ister.
+- **P0-4:** `haftalikButce` takvim haftası; öğrenme haftası günleri sayılıyor → bütçe haftasının 1. günü "haftada 319 kcal üstünde".
+- **P0-5:** `erkenYanit` sabit %2 eşiği; şeker ilaçlı (yumuşak açık) kullanıcı planın önündeyken "ilk ay düşük" kartı alıyor.
+- **P1 (12):** haftaların girişi ve gün notları gösterilmiyor; program bitişi kutlanmıyor, 29. gün tekrar ölçü, ölçü günü üç yerde farklı; tartı sıçraması notu tetiklenmiyor (trend tabanı); plato 30 günde çıkmıyor; aynı ekranda iki adım hedefi (`adimHedefi` ↔ `yuruyusHedefi`); "hedef" görevi bant dışı ölçüt; 1. hafta özeti yargılıyor ve eksik gün "Altında" sayılıyor; dönüşte "dünü hatırlıyor musun" çelişkisi, program yoklukta ilerliyor; harcama Bugün'de ve İlerleme'de farklı; sağlık evet olan kullanıcı kurulumdan sonra yalnız (doktor kartı kıvrım altında, kalpte antrenman kapısı yok); "Günü tamamla" gün özeti ve Bugün'de akşam önerisi yok; bildirim günleri program günleriyle uyuşmuyor.
+- **P2:** "4/4" sayacı, kötü günde "Tebrikler", tahmini gir tabanı, hedefin her tartıda 10 kcal kayması, protein sıçraması, tartısız hafta notu, yedek kartı kapanmıyor, öğrenme haftasında öğün bütçeleri, şeritte başlangıç öncesi günler, manken yer tutucusu vb.
+- **İyi çalışanlar:** kötü gün mesajı yargısız; tanıtım turu; rozetler; "neden" cümlesi zor anda; tansiyonda sodyum 1.500; uzun aradan dönüş karşılaması.
+- **Öneri:** P0-1 güvenlik olduğu için Sıra'nın başına alınabilir. A, koordinatör sıraya koymadan başlamaz.
 
 ### DENETİM 8 PAKET 2b K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2b`; gönderilmedi, etiket/APK yok)
 - **Birleşme:** `git merge on/1.15.0` (64ba77c: Paket 2a ve main'in Paket 1'i), commit 29ceeaf. Çakışma yalnız bu dosyada; iki rapor da kaldı. Birleşmeden sonra `node --test` 497/497.

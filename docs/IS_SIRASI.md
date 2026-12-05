@@ -1,0 +1,127 @@
+# İş sırası (koordinatör yazar, A okur)
+
+Bu dosyayı koordinatör yönetir. A buradan okur ve sırayla yapar. Ayrıntı her maddede adı geçen notta: `docs/KOORDINATOR_NOTLARI.md` ve `docs/DENETIM_8.md`.
+
+## Döngü (A için, her iş bitince)
+1. İşi bitir, kapıları koş (birim, duman, `hikaye-tasma`, taşma, K8, gizlilik), commit'le.
+2. Bu dosyada maddenin başına `[HAZIR <commit>]` yaz. Notlara 5–10 satırlık rapor ekle; önce/sonra görüntülerinin yolu da raporda olsun.
+3. Bu dosyayı yeniden oku. Koordinatör yeni madde eklemiş ya da sırayı değiştirmiş olabilir. İlk `[ ]` maddeye geç.
+4. Kullanıcıdan doğrudan görev gelirse önce bu dosyanın "Kullanıcı görevleri" bölümüne kullanıcının sözleriyle yaz, sonra sıradaki işe devam et. Kullanıcı "şimdi yap" demediyse sıraya koordinatör karar verir.
+5. Koordinatör `[KABUL]` ya da `[DÜZELT: …]` yazar. `[DÜZELT]` gelen madde sıranın en başına geçer.
+6. **Gönderim yok:** push, etiket ve APK yalnız bu dosyada "GÖNDER" maddesi varsa yapılır. Kalıcı sürüm yalnız "KALICI GÖNDER" satırıyla çıkar (aşağıda, kullanıcının 6 Aralık kararı).
+7. Sıra boşalırsa dur ve notlara "SIRA BOŞ" yaz. Kendi kendine iş icat etme.
+
+## Değişmez kurallar
+- Kullanıcının adı, e-postası ve gerçek beden ölçüleri hiçbir dosyaya, teste, görüntüye ya da commit'e girmez. Yalnız `tools/profiller.mjs`.
+- `yerel-gecmis` dalı asla gönderilmez. `--all`, `--tags` ve `--mirror` kullanılmaz.
+- Her görünür değişiklik için önce/sonra görüntüsü alınır: 360/390/412 px, iki tema, `yeni` ve `demo` profili.
+
+## Sıra
+Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 güvenlik sorunu olduğu için en başa alındı. Kalan P0'lar 1.15.0'dan önce, P1'ler anlatım cilasından sonra yapılır.
+
+0. [ ] **GÜVENLİK, P0-1: hamilelik ve emzirme.** Not: "Şef — 30 GÜNLÜK YOLCULUK DENETİMİ".
+   - Hamilelik ya da emzirme seçiliyse `plan()` kalori açığı vermez: hedef = harcama.
+   - "Hedefi aşma" türü görevler, kilo hedefi ve hız seçimi gösterilmez; görevler kayıt odaklı olur.
+   - Hedefe yolculuk ve tahmini varış gizlenir, yerine "Doktorunla belirlediğin plan" satırı gelir.
+   - Kurulumda bu seçenekte hız ekranı atlanır ve plan ekranında "kilo vermeye yönelik hedef koymuyoruz" cümlesi yer alır.
+   - Seçenek main'de (1.14.x) de varsa düzeltme main'e girer ve v1.14.2'ye dahil olur; yoksa yalnız on/1.15.0.
+   - Birim testleri: hamile, emziren ve ikisi birden; 1., 2. ve 5. hafta.
+   - Kabul: hiçbir ekranda bu kullanıcıya açık, "kaldı", "aşma" ya da kilo hedefi görünmez. Önce/sonra görüntüsü bu profil için (profiller.mjs'e `hamile` profili eklenir).
+1. [ ] **v1.14.2 düzeltmeleri (main):** T1, T2 ve "aksam" 2. kart. Not: "AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR".
+   - T1: rehber-saat 1. kartında alt yazıyı kaldır; numaralar yerine oklar.
+   - T2: adım hedefi kartında hedef ≈ ortalamaysa tek çizgi ve "hedefin ≈ ortalaman".
+   - "aksam" 2. kart: kabarcık yerine B kuralına uyan çizim.
+   - Sonra main'i on/1.15.0'a birleştir.
+2. [ ] **1.15.0 düzeltmeleri (on/1.15.0):** T3, T4 ve T5. Not: "AÇIK: DENETİM 8 PAKET 2 TEFTİŞİ".
+   - T3: kuvvet hikâyesi gün sayısı programdan okunsun.
+   - T4: 360 px'te profil kartının alt satırı.
+   - T5: Öğünler'de öğrenme haftası hizası.
+   - (A ekledi, Paket 2 birleşik K3 engelleri) E1: C47 saat girişi "830" gibi üç rakamı kabul etsin, sessiz geri dönüş yerine işaret; yazma ve yapıştırma aynı kural. E2: C31 öğrenme cümlesi gerçek güven koşuluna göre (yanlış "1 gün daha" sözü yok). E3 = T5.
+3. [ ] **30 günlük yolculuk P0-2, P0-4, P0-5 (on/1.15.0):**
+   - P0-2: Görevler saate göre sıralansın. Gün sonu görevi sabah görevini saklamasın: sabah 05–11 arası tartı önce, akşam görevi 17'den sonra.
+   - P0-4: Haftalık bütçe öğrenme haftası günlerini saymasın. Bütçe haftası 2. haftanın ilk günü başlar.
+   - P0-5: `erkenYanit` eşiği planın beklediği hıza göre olsun (beklenen kaybın %50'si); sabit %2 kalksın. Şeker ilaçlı ve yumuşak açıklı kullanıcıda yanlış uyarı çıkmasın.
+   - Her biri için birim testi ve sahte tarihli senaryo.
+4. [ ] **P0-3, Bugün düzeni (tasarım kararı verildi):** "Bugünün görevi" kartı göstergenin hemen altına, Adım/Su kartlarının üstüne gelir. Kart tek satırlık ince tasarım: simge, görev, sağda işaret. Tamamlanınca 2 sn içinde kendiliğinden küçülür. Önce/sonra 360/390/412, iki tema.
+5. [ ] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
+   - 4 yeni malzeme (USDA, kaynaklı) ve 19 tarif.
+   - Tarif kartında "neden hafif" satırı ve karşılaştırma.
+   - Birim testi: her tarifin porsiyon kcal'i belgedeki tablonun ±2 kcal içinde.
+   - Haftalık menü yeni tarifleri de kullanır.
+6. [ ] **KOÇ PAKETİ 2, Planım (30 günlük rutin)** (§2).
+   - `planGunu()`: öğün, su, adım, hareket (kuvvet / yürüyüş / dinlenme, dakika), ölçüm, uyku, günün dersi.
+   - Bugün'de "Bugünün planı" satırı ve "30 gün" takvim ekranı.
+   - Güvenlik kuralları §2.3.
+   - 30 günün birim testleri.
+   - Önce/sonra: yeni, demo, hamile ve tarti-30 profilleri.
+7. [ ] **KOÇ PAKETİ 3, mutfak ve beslenme dersleri** (§3).
+   - 15 ders; sayılar foods.js'ten hesaplanır.
+   - `hikaye-tasma` temiz olmalı.
+   - Planın "günün dersi" alanına bağlanır.
+   - Sürüm: Koç paketi 1.16.0'a girer, 1.15.0 kalıcı sürümünü bekletmez.
+8. [ ] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
+9. [ ] **30 günlük yolculuk P1 (12 madde):** Denetim notundaki sırayla, ayrı commit'ler. Önce aynı ekranda iki adım hedefi ve ölçü gününün üç yerde farklı olması (tutarlılık), sonra kalanlar.
+10. [ ] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
+11. [ ] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
+12. [ ] **Ajan görevleri teftişi (koordinatör):** "Ajan görevleri" bölümündeki her işin kapsamı ve sonucu.
+
+## Kullanıcı görevleri
+(A buraya kullanıcının verdiği görevleri tarih, saat ve kullanıcının sözleriyle yazar. Bu akşam açılan `claude/anlatim-cilasi-e6d14b` çalışma kopyasının görevi de buraya yazılsın.)
+
+Saatler Türkiye saati (sohbet kaydının zaman damgasından).
+- [HAZIR] **5 Aralık 14:05** · "pencerelere görevlerini bildir geliştiryoruz" → çalışan ajanlara görevleri bildirildi; iş devam etti.
+- [HAZIR] **5 Aralık 14:07** · "Evet, temizle" (geçmiş temizliği ve force push onayı) → yapıldı; koordinatör "GEÇMİŞ TEMİZLİĞİ KABUL" yazdı. Kullanıcıya kalan: GitHub Destek talebi (`../eski-commitler.txt`).
+- [ ] **5 Aralık 23:14** · "ne durumdayız geliştirme var mı hintler gitti yerini daha profesyonel anlatılar aldı mı tüm anlatımlar aynı gözüküyor herbizi özel olmalı konuyla alakalı olmalı özen gösterelim görev ver bir pencereye işi sadece o olsun detayları mükemmeleştirmek olsun amacı"
+  - Ayrı oturum açıldı: `anlatim-cilasi` (çalışma kopyası `.claude/worktrees/anlatim-cilasi-e6d14b`, dal `claude/anlatim-cilasi-e6d14b`, taban `on/1.15.0` d5ffdca).
+  - Görevi: bütün (?) anlatımlarını kart kart incelemek (envanter `docs/tasarim/onay/anlatim/ENVANTER.md`); her konuya kendi, gerçek veriye dayanan çizimini yapmak (uydurma sayı yok); koç dilinde kısa metin; A1 0 px ve `hikaye-tasma` temiz; önce/sonra görüntüleri; notlara "ANLATIM CİLASI — ONAY BEKLİYOR". Push yok.
+  - Durum (6 Aralık 00:40): çalışıyor, henüz commit yok.
+- [ ] **5 Aralık 23:20** · "sende boş durma amacına hizmet ediyormu bak proje ne eksikse gider"
+  - Yapılan: koordinatörün 1.14.2 koşulları (Sıra 1) başlatıldı; "amaca hizmet" denetimi için 30 günlük yeni kullanıcı yolculuğu ajanı açıldı (aşağıda, Ajan görevleri).
+  - Denetim sonucu notlarda "Şef — 30 GÜNLÜK YOLCULUK DENETİMİ" başlığında: 5 P0 (biri güvenlik: hamilelikte kalori açığı), 12 P1, P2 listesi. **Sırasını koordinatör belirler**; A kendi kendine başlamaz.
+- [HAZIR] **6 Aralık 00:23** · "ne durumdayız" → durum verildi.
+- [HAZIR] **6 Aralık ~00:30** · "diğer pencere ne alemde sen ne bitirdin ne kaldı bana özet vermeni istiyorum" → özet verildi.
+- [HAZIR] **6 Aralık 00:34** · "docs/IS_SIRASI.md dosyasını oku, bundan sonra işlerini oradan al ve \"Döngü\" kurallarına uy. … Sıra boşalırsa dur ve \"SIRA BOŞ\" yaz." → bu bölüm ve Ajan görevleri yazıldı; Sıra 1'den devam.
+- [ ] **6 Aralık ~00:50** · "başına denetmen koydum ben yatıyorum durmak yok yarın sabah kontrol edicem denetmen Ne derse yap ara ara kontrol et gerekirse böl görevlere işleri ama eksiksiz yap bilgilendir ki denetmen de yapılan işleri görsün ve yeni iş versin" → A gece boyunca Sıra'yı Döngü kurallarıyla sürdürür, bu dosyayı ara ara yeniden okur, her işten sonra notlara rapor yazar.
+
+- [ ] **6 Aralık 00:40** · "lütfen popüler tarifleri diyet için gerçek verileri büyük hassasiyet ile araştır bana öğretici bilgi dolu uygulama yap … yazdığın uygulama benim koçum olsun hayatım değişsin" → koordinatör araştırdı ve yazdı: `docs/besin/KOC_PAKETI.md`; Sıra 5 ve 7.
+- [ ] **6 Aralık 00:41** · "1 haftalık besinim yanı sıra 1 aylık rutinimi içmem gereken suyu atmam gereken adımı spor gitmem gereken günü dinlenmem gereken herşeyi mükemmeliyetlikle hazırlat" → `KOC_PAKETI.md` §2; Sıra 6.
+
+## Ajan görevleri
+A'nın alt ajanlara verdiği her görev buraya yazılır. Bu akşam verilenler de dahil.
+- Satır biçimi: `[ ] <ajan adı ya da worktree> · <dal> · <görev, A'nın ajana verdiği sözlerle kısaca> · <hangi sıra maddesine bağlı>`.
+- Ajan bitirince maddenin başına `[HAZIR <commit>]` yazılır.
+- Koordinatör bu bölümü en son teftiş eder ve `[KABUL]` ya da `[DÜZELT: …]` yazar.
+- Sıra maddesine bağlı olmayan ajan görevi açılmaz. Gerekiyorsa önce "Kullanıcı görevleri" ya da "Sıra" bölümüne yazılır.
+
+Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kimliklerin kısaltması.
+- [HAZIR 1e344d9] ajan abdd3 · `devam-f5` · "Z6-F5 beden takvimi: çapraz inceleme düzeltmeleri (tek kaynaklı kalan cm, ilk geçiş r.i−1, gizli takvim yazıları, sabit kilo, uzak tarih, testler)"; ikinci K3 sonrası takvimsiz tür yazısı, en geç geçen ölçü, eski tartı · ANA_PLAN 1.15.0 (Sıra öncesi; on/1.15.0'a birleşti)
+- [HAZIR be7d760] ajan ab8ba · `devam-saglik` · "Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat"; K3 sonrası Gün teması karşıtlığı, tansiyon görüntüleri, yuvarlama, ölçülü dil · ANA_PLAN 1.15.0 (on/1.15.0'a birleşti)
+- [HAZIR 4947ed5] ajan a3447 · `devam-nelery` · "1.15.0 Neler yeni ve sorun bildirme, çapraz inceleme düzeltmeleri" · ANA_PLAN 1.15.0 §2.8 (on/1.15.0'a birleşti)
+- [HAZIR 654d7ca] ajan ac777 · `worktree-agent-ac777d7d6dcafd686` · "Denetim 8 Paket 1: A1 kart kayması 0 px, A2 SVG taşmaları + `tools/hikaye-tasma.mjs`, B 18 anlamsız görsel, ek A4 kalori kartı"; K3 sonrası uydurma şeker haftası, 1. hafta "kaldı", modül zinciri, resim zıplaması · Denetim 8 Paket 1 (main'e birleşti)
+- [HAZIR e5922d0] ajan a9d9f · `d8/paket1b` · "Denetim 8 Paket 1 A3–A8 (ham anahtar, öğrenme haftası tek kural, haftanın özeti, enerji dengesi ölçeği, kesik çipler, tire)"; K3 sonrası A5 sayımı grafikle aynı ölçüt · Denetim 8 Paket 1 (main'e birleşti)
+- [HAZIR 64ba77c] ajan ab035 · `d8/paket2a` · "Denetim 8 Paket 2a: D1–D8 (Y4 koşulları), C21–C29 (Ölçüm)"; K3 sonrası D2 güvenlik (cinsiyet ve gün seçimsiz açılır), çift export · Denetim 8 Paket 2 (on/1.15.0'a birleşti)
+- [HAZIR d5ffdca] ajan a62ec · `d8/paket2b` · "Denetim 8 Paket 2b: C1–C20 (Bugün, Öğünler)"; K3 sonrası 360 px dört haneli taşma, ortak simge kutusu · Denetim 8 Paket 2 (on/1.15.0'a birleşti)
+- [HAZIR 9017e08] ajan a7c48 · `d8/paket2c` · "Denetim 8 Paket 2c: C30–C47 (İlerleme, Araçlar, alt sayfalar)"; K3 sonrası öğrenme çubuğu gerçek koşul, 24 saat girişi tuzağı · Denetim 8 Paket 2 (on/1.15.0'a birleşti)
+- [HAZIR rapor] K3 inceleyiciler (kod değiştirmez, yalnız rapor): ad880 (F5 ikinci + sağlık ilk), a5c87 (Paket 1a), a307c (Paket 1b), ab40d (Paket 1 birleşik son; tek engel 55a5d55'te düzeltildi), a3606 (Paket 2a), a20e4 (Paket 2b), a3d60 (Paket 2c) · bağlı oldukları paket
+- [HAZIR rapor] ajan a8475 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "K3: Paket 2 birleşik son inceleme (D2 güvenlik, A4 1. hafta dili, kalıp tutarlılığı, öğrenme sayaçları, §E çekimi)" · Sıra 2 (ENGELLİ: E1, E2, E3 → Sıra 2'ye eklendi)
+- [ ] ajan a62b6 · `is/c` · "Z6-F7 kalan altı kalıp (Skinny, Slim, Slim Tapered, Athletic, Relaxed, Baggy) önden + kart, Regular 3/4; koordinatörün dört düzeltmesi (bıyık, paça dudağı, kırılma, kart ölçü çizgileri)" · Sıra 5 (çalışıyor; son commit f41abf9)
+- [HAZIR rapor] ajan a3c93 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "Amaca hizmet denetimi: yeni başlayanın ilk 30 günü, kadın ve erkek, gerçek tarayıcıda; eksik listesi" · Kullanıcı görevi 5 Aralık 23:20 (Sıra 3). Sonuç notlarda.
+
+
+## Gönderim
+(Koordinatör onay verince buraya "GÖNDER: …" yazar.)
+
+### Kalıcı sürüm yetkisi (kullanıcı kararı, 6 Aralık 00:39)
+Kullanıcı: "bu uygulamaya uyarsan sorunsuz çalışıyor, kilo verirsin dediğin anda canlıya alabilirsin."
+- Kalıcı sürüm artık telefonda "tamam" beklemez. Koordinatör buraya **"KALICI GÖNDER: vX.Y.Z"** yazınca A şunları yapar: main push, kalıcı etiket, Latest, Pages. Ayrıca APK imzasını doğrular ve sürüm sayfasını kontrol eder.
+- Koordinatör bu satırı yalnız şu koşulların hepsi sağlanınca yazar:
+  1. Sıra 0 (güvenlik: hamilelik ve emzirme) KABUL.
+  2. Bütün P0'lar KABUL: Denetim 8 ve 30 günlük yolculuk (P0-1…P0-5).
+  3. Kapılar temiz: birim, duman, `hikaye-tasma`, taşma, K8, gizlilik, ad taraması.
+  4. Koordinatörün bağımsız teftişi:
+     - 360/390/412 px, iki tema; yeni, demo, hamile ve beden-yapay profilleri.
+     - 30 günlük yolculuk (kadın ve erkek, sahte tarih) yeniden koşulur; P0 çıkmaz.
+     - Kurulumdan 2. haftaya kadar hesaplar elle doğrulanır: hedef, açık, protein, öğrenme haftası.
+  5. Aynı içerik önce ön sürüm (`-on`) olarak yayınlanır. CI'da APK derlenir, imza önceki sürümlerle aynıdır, yerli Java (`sesPaketi`) derlemesi başarılıdır.
+- İlk kalıcı aday: **1.15.0** (Sıra 0–4 bitince). 1.14.2 ön sürüm olarak kalır.
+- Gerçek telefonda kurulum ve dokunma koordinatörce denenemez. Bu yüzden kalıcı sürümden sonra kullanıcıya TELEFON_TESTI listesi kısa hâliyle iletilir; sorun çıkarsa hemen düzeltme sürümü yapılır.

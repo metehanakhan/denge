@@ -232,3 +232,23 @@ test('Denetim 8 tutarlılık: besin sayıları tek kaynaktan (foods.js), ekmek h
     assert.ok(p.includes(`~${n} g`) && s.includes(`≈ ${n} g`), `protein ${n} g iki kartta aynı`);
   }
 });
+
+test('Koordinatör T1: saat zinciri numarasız, okla bağlı, viewBox dışına taşan alt yazı yok', async () => {
+  const C = await import('../js/hikayeCizim.js');
+  const z = C.zincir();
+  assert.ok(!/köprü uygulaması/.test(z), 'alt yazı kalktı (adlar kutuların altında)');
+  for (const n of ['1', '2', '3', '4']) assert.ok(!new RegExp(`>${n}<`).test(z), `kutuda ${n} numarası yok`);
+  assert.equal((z.match(/class="hk-dol hk-cs"/g) || []).length, 3, '3 ok = 3 adım');
+});
+
+test('Koordinatör T2: adım hedefi ortalamaya ~eşitse tek çizgi ve "hedefin ≈ ortalaman"', async () => {
+  const C = await import('../js/hikayeCizim.js');
+  const gunler = Array.from({ length: 7 }, () => ({ adim: 8000 }));
+  const esit = C.adimHedef({ gunler, ortalama: 8000, hedef: 8100 }, 500);
+  assert.match(esit, /hedefin ≈ ortalaman/);
+  assert.ok(!/\+500/.test(esit), '"+500 adım" yazmaz');
+  assert.equal((esit.match(/stroke-dasharray/g) || []).length, 1, 'tek kesikli çizgi');
+  const fark = C.adimHedef({ gunler, ortalama: 7000, hedef: 7500 }, 500);
+  assert.match(fark, /\+500/);
+  assert.equal((fark.match(/stroke-dasharray/g) || []).length, 2);
+});

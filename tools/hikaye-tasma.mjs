@@ -21,10 +21,13 @@ import { profilYukle } from './profiller.mjs';
 
 export const BOYUTLAR = [[360, 640], [390, 844], [412, 915]];
 const PAY = 0.75;
+// Koordinatör T1: yazı tipi farkına karşı viewBox kenarına 4 px iç pay (yazı kenara bu kadar yaklaşamaz)
+const KENAR = 4;
 
 // Sayfada çalışır: açık hikâyenin görünen kartını ölçer
 export const OLC_KODU = `
   const PAY = ${PAY};
+  const KENAR = ${KENAR};
   const sorun = [];
   const pen = document.querySelector('.hikaye .hk-pencere');
   if (!pen) return { sorun: ['hikâye açık değil'] };
@@ -100,7 +103,7 @@ export const OLC_KODU = `
     const kimlik = kutular.length;
     for (const kutu of satirKutu) {
       kutular.push({ ad, kutu, kimlik });
-      if (kutu.l < vbA.x - PAY || kutu.r > vbB.x + PAY || kutu.t < vbA.y - PAY || kutu.b > vbB.y + PAY) sorun.push('viewBox dışında: ' + ad);
+      if (kutu.l < vbA.x + KENAR || kutu.r > vbB.x - KENAR || kutu.t < vbA.y + KENAR || kutu.b > vbB.y - KENAR) sorun.push('viewBox dışında (4 px pay): ' + ad);
     }
     const orta = satirKutu[0].orta;
     // Kendi şekli: yazıdan önce çizilen, yazının (ilk satırının) ortasını içeren en üstteki dolu şekil
