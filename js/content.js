@@ -256,7 +256,7 @@ export const PROGRAM = [
 ];
 
 // Program bittikten sonra her gün: tartı ve hedef; pazartesi haftalık değerlendirme, iki haftada bir ölçü günü.
-G.hazirlik = { id: 'hazirlik', metin: 'Pazar hazırlığı (~45 dakika)', eylem: 'haftalikMenu', nasil: 'Haftanın baklagilini haşla (kavanozda buzdolabında 4–5 gün dayanır), tavuğu marine et, 6–8 yumurta haşla, sebzeleri yıkayıp doğra. Hafta içi akşam yemeği 15 dakikaya iner, dışarıdan söyleme isteği azalır. Haftalık menün varsa alışveriş listesi hazır.' };
+G.hazirlik = { id: 'hazirlik', metin: 'Pazar hazırlığı', eylem: 'haftalikMenu', nasil: 'Yaklaşık 45 dakika. Haftanın baklagilini haşla (kavanozda buzdolabında 4–5 gün dayanır), tavuğu marine et, 6–8 yumurta haşla, sebzeleri yıkayıp doğra. Hafta içi akşam yemeği 15 dakikaya iner, dışarıdan söyleme isteği azalır. Haftalık menün varsa alışveriş listesi hazır.' };
 
 // Hafifletme önerileri (takas). ayni: aynı gramla değiştir; porsiyon: seçeneğin kendi 1 porsiyonu.
 export const TAKASLAR = [

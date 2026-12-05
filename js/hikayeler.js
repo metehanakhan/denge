@@ -166,7 +166,7 @@ function bilgi(b) {
     ],
     aksam: [
       v(C.saat(21, 30, 'akşam açlığı'), 'Akşam açlığına plan', 'Gün boyu az yiyip akşam aşırı yemek çok yaygındır.'),
-      v(C.kabarcik([['kahvaltı', 'v'], ['öğle', 'v2']]), 'Sabah ve öğlen proteini artır', 'Kahvaltı ve öğlende yeterli protein akşam atıştırmasını azaltır.', { eylem: E.yemek() }),
+      v(C.liste([['Kahvaltı: 2 yumurta', `${sayi(PROTEIN().yumurta * 2)} g`, 'v'], ['Öğle: 100 g tavuk', `${sayi(PROTEIN().tavuk)} g`, 'v2'], ['Ara: 1 kase süzme', `${sayi(PROTEIN().suzme)} g`, 'i']]), 'Sabah ve öğlen proteini artır', 'Kahvaltı ve öğlende yeterli protein akşam atıştırmasını azaltır.', { eylem: E.yemek() }),
     ],
     kucuk: [
       v(C.merdiven(), 'Küçük adımlar birikir', 'Her gün 100 kcal daha az ve 2.000 adım daha fazla, bir yılda ~10 kg eder.'),
@@ -204,7 +204,7 @@ function sozluk(b) {
     ],
     harcama: [
       v(C.enerjiYigini(b.bmr, b.tdee), 'Vücudunun bir günde yaktığı', 'Dinlenirken, yürürken, sindirirken harcadığın toplam enerji.'),
-      v(C.halka(0.6, 'i', `${sayi(b.tdee)} kcal`, 'her gün'), `Senin harcaman: ~${sayi(b.tdee)} kcal`, 'Önce formülle tahmin edilir. Birkaç hafta sonra tartın ve kayıtlarından ölçülür.'),
+      v(C.halka(0.6, 'i', `≈${sayi(b.tdee)} kcal`, 'günlük harcama'), 'Senin harcaman', 'Önce formülle tahmin edilir. Birkaç hafta sonra tartın ve kayıtlarından ölçülür.'),
     ],
     trend: [
       v(C.zigzag(), 'Günlük tartı gürültülüdür', 'Su, tuz ve bağırsak içeriği tartıyı bir günde 1–2 kg oynatır.'),
@@ -244,7 +244,9 @@ function sozluk(b) {
       v(C.sayiKart('+ su', 'hareketli günde'), 'Hareket ettiğin gün artar', 'Yürüyüş ya da antrenman yazdığın günlerde hedef biraz yükselir. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.'),
     ],
     adimhedef: [
-      v(C.adimHedef(b.adim7, ADIM.artis), 'Hedef ortalamandan biraz fazla', 'Adım hedefin son haftanın ortalamasından biraz fazlası. Küçük artışlar kalıcı olur.'),
+      b.adim7 && Math.abs(b.adim7.hedef - b.adim7.ortalama) < 200
+        ? v(C.adimHedef(b.adim7, ADIM.artis), 'Hedefin ortalamana yakın', 'Ortalaman hedefe ulaştı. Bu tempoyu korumak yeterli.')
+        : v(C.adimHedef(b.adim7, ADIM.artis), 'Hedef ortalamandan biraz fazla', 'Adım hedefin son haftanın ortalamasından biraz fazlası. Küçük artışlar kalıcı olur.'),
       v(C.hafta(['i', 'i', 'i', '', '', '', ''], '3 gün'), 'Üç gün kayıttan sonra sana göre', 'İlk günlerde hedef sabittir. Üç gün adım kaydından sonra senin temponla ayarlanır.', { eylem: E.adim() }),
     ],
     vucutyagi: [
@@ -351,7 +353,7 @@ function kurulumHesap(b) {
   return [
     { gorsel: C.enerjiYigini(b.bmr, b.tdee, { vurgu: 'dinlenme' }), baslik: `Dinlenme harcaman: ${sayi(b.bmr)} kcal`, metin: 'Hiç kıpırdamasan da vücudun günde bu kadar yakar. Yaşın, boyun, kilon ve cinsiyetinden.' },
     { gorsel: C.enerjiYigini(b.bmr, b.tdee), baslik: `Günlük harcaman: ${sayi(b.tdee)} kcal`, metin: 'Hareket düzeyinle çarptık. Birkaç hafta sonra tartından gerçek değeri ölçeriz.' },
-    { gorsel: C.halka(b.hedef / b.tdee, 'v', `${sayi(b.hedef)} kcal`, 'günlük hedefin'), baslik: `Hedefin: ${sayi(b.hedef)} kcal`, metin: `Günde ~${sayi(b.acik)} kcal açıkla haftada ~${kg(b.haftalikKg)} kg verirsin. Güvenlik sınırları hep korunur.`,
+    { gorsel: C.halka(b.hedef / b.tdee, 'v', `${b.p.deneyim === 'var' ? '' : '≈'}${sayi(b.hedef)} kcal`, b.p.deneyim === 'var' ? 'günlük hedefin' : '2. haftadan'), baslik: b.p.deneyim === 'var' ? `Hedefin: ${sayi(b.hedef)} kcal` : `2. haftadan hedefin: ≈${sayi(b.hedef)} kcal`, metin: `Günde ~${sayi(b.acik)} kcal açıkla haftada ~${kg(b.haftalikKg)} kg verirsin. Güvenlik sınırları hep korunur.`,
       kucuk: b.p.saglik?.bobrek ? `Protein hedefin ${sayi(b.protein)} g: böbrek için hedef kilona göre kg başına 0,8 g.` : `Protein hedefin ${sayi(b.protein)} g: hedef kilona göre kg başına 1,6 g.` },
     // Y2: insülin / şeker düşürücü ilaç kullananda kalıcı uyarı kartı (açık ≤ %20 ve ≤ 500 kcal)
     ...(b.p.saglik?.insulin ? [{ gorsel: C.kalkan('arti', 'önce doktorunla konuş'), baslik: 'Şeker ilacı kullanıyorsan', metin: INSULIN_NOTU }] : []),
@@ -531,7 +533,7 @@ function planOzeti(b) {
   const varis = yol?.varis != null ? (() => { const d = new Date(); d.setDate(d.getDate() + yol.varis); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
   const deneyimli = p.deneyim === 'var';
   return [
-    { gorsel: C.sayiKart(`${sayi(b.hedef)} kcal`, 'her gün'), baslik: `Senin sayıların: ${sayi(b.hedef)} kcal`, metin: `Harcaman ~${sayi(b.tdee)} kcal. Aradaki fark haftada ~${kg(b.haftalikKg)} kg yağ demek.`, kucuk: `Protein ${sayi(b.protein)} g, su ${kg(b.su / 1000)} litre.` },
+    { gorsel: C.sayiKart(`${deneyimli ? '' : '≈'}${sayi(b.hedef)} kcal`, deneyimli ? 'her gün' : '2. haftadan'), baslik: deneyimli ? `Senin sayıların: ${sayi(b.hedef)} kcal` : `Senin sayıların: ≈${sayi(b.hedef)} kcal`, metin: `Harcaman ~${sayi(b.tdee)} kcal. Aradaki fark haftada ~${kg(b.haftalikKg)} kg yağ demek.`, kucuk: `Protein ${sayi(b.protein)} g, su ${kg(b.su / 1000)} litre.` },
     deneyimli
       ? { gorsel: C.hafta(['v', '', '', '', '', '', ''], '1. hafta'), baslik: 'İlk haftan: yaz ve tartıl', metin: 'Hedefin bugün başlıyor. Her öğünü yaz, her sabah tartıl; gerisini Kiloa hesaplar.' }
       : { gorsel: C.hafta(['v', '', '', '', '', '', ''], '1. hafta'), baslik: 'İlk hafta sadece yaz', metin: 'Hedefe uymaya çalışma; ne yediğini yaz ve her sabah tartıl. Hedef ikinci hafta başlıyor.' },

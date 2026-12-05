@@ -237,6 +237,12 @@ export function adimHedef(veri = null, artis = 500) {
   const cubuk = deger.map((v, i) => `<rect ${B(i * 0.08, ornek ? 'hk-u' : 'hk-i')} x="${22 + i * 21}" y="${Math.min(taban - 4, y(v)).toFixed(1)}" width="15" height="${Math.max(4, taban - y(v)).toFixed(1)}" rx="5"/>`).join('');
   // Etiketler arası en az 18 birim
   const lo = Math.max(yo + 5, yh + 5 + 18), lh = Math.min(yh + 5, lo - 18);
+  // Koordinatör T2: hedef ortalamaya ~eşitse (fark < 200 adım) tek çizgi, "hedefin ≈ ortalaman"
+  if (!ornek && Math.abs(hed - ort) < 200) {
+    return S(`${cubuk}<line class="hk-cv" x1="16" x2="176" y1="${yh.toFixed(1)}" y2="${yh.toFixed(1)}" stroke-width="3" stroke-dasharray="7 5"/>
+    ${yazi(206, (yh + 5).toFixed(1), 'hedef', { sinif: 'hk-v-t', boy: 14, agirlik: 800, hiza: 'start' })}
+    ${yazi(150, 40, 'hedefin ≈ ortalaman', { sinif: 'hk-v-t', boy: 20, agirlik: 800 })}`, { alt: 'son 7 gün' });
+  }
   const ok = hed > ort && yo - yh > 14 ? `<g ${B(0.7)}><path class="hk-cv" d="M190 ${(yo - 2).toFixed(1)} V${(yh + 6).toFixed(1)} M183 ${(yh + 13).toFixed(1)} L190 ${(yh + 5).toFixed(1)} L197 ${(yh + 13).toFixed(1)}" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>` : '';
   return S(`${cubuk}<line class="hk-cs" x1="16" x2="176" y1="${yo.toFixed(1)}" y2="${yo.toFixed(1)}" stroke-width="2.5" stroke-dasharray="5 5"/>
     <line class="hk-cv" x1="16" x2="176" y1="${yh.toFixed(1)}" y2="${yh.toFixed(1)}" stroke-width="3" stroke-dasharray="7 5"/>${ok}
@@ -421,14 +427,23 @@ export const resim = (src, alt = '') => `<img class="hk-resim" src="${src}" alt=
 
 // Rehber çizimleri (A2): uygulama zinciri ve telefon ayar ekranı
 export function zincir(adlar = ['Huawei Health', 'Health Sync', 'Health Connect', 'Kiloa'], renkler = ['v', 'v2', 'i', 'k']) {
+  // Koordinatör T1: numara yok, kutular okla bağlı (3 ok = 3 adım); alt yazı yok (adlar kutuların altında)
   const x = (n) => 14 + n * 72;
+  const cx = (n) => x(n) + 29;
+  const simge = (n) => {
+    const c = cx(n), k = ust(renkler[n]);
+    if (n === 0) return `<circle class="${k}" cx="${c}" cy="99" r="11" fill="none" stroke="currentColor" stroke-width="0"/><rect class="${k}" x="${c - 5}" y="80" width="10" height="38" rx="3"/><circle class="${RENK[renkler[n]] || 'hk-p'}" cx="${c}" cy="99" r="9"/><circle class="${k}" cx="${c}" cy="99" r="3"/>`;
+    if (n === adlar.length - 1) return yazi(c, 108, 'K', { sinif: k, boy: 24 });
+    if (n === 1) return `<path class="${k}" d="M${c - 12} 94 h20 l-6 -6 M${c + 12} 104 h-20 l6 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<path class="${k}" d="M${c} 112 C${c - 16} 101 ${c - 14} 86 ${c - 6} 87 C${c - 2} 87 ${c} 91 ${c} 93 C${c} 91 ${c + 2} 87 ${c + 6} 87 C${c + 14} 86 ${c + 16} 101 ${c} 112Z"/>`;
+  };
   const kutu = adlar.map((ad, n) => {
     const [a, ...b] = ad.split(' ');
-    const ad2 = b.length ? `${yazi(x(n) + 29, 156, a, { boy: 13, agirlik: 700 })}${yazi(x(n) + 29, 173, b.join(' '), { boy: 13, agirlik: 700 })}` : yazi(x(n) + 29, 156, a, { boy: 13, agirlik: 700 });
-    return `<g ${B(n * 0.25)}><rect class="${RENK[renkler[n]] || 'hk-p'}" x="${x(n)}" y="70" width="58" height="58" rx="16"/>${yazi(x(n) + 29, 108, n + 1, { sinif: ust(renkler[n]), boy: 24 })}${ad2}</g>`;
+    const ad2 = b.length ? `${yazi(cx(n), 156, a, { boy: 13, agirlik: 700 })}${yazi(cx(n), 173, b.join(' '), { boy: 13, agirlik: 700 })}` : yazi(cx(n), 156, a, { boy: 13, agirlik: 700 });
+    return `<g ${B(n * 0.25)}><rect class="${RENK[renkler[n]] || 'hk-p'}" x="${x(n)}" y="70" width="58" height="58" rx="16"/>${simge(n)}${ad2}</g>`;
   }).join('');
-  const ok = adlar.slice(1).map((_, n) => `<path class="hk-dol hk-cs" style="--uz:20;--son:0" d="M${x(n) + 60} 99 h10" fill="none" stroke-width="3" stroke-linecap="round"/>`).join('');
-  return S(kutu + ok, { alt: 'saat, köprü uygulaması, Health Connect ve Kiloa' });
+  const ok = adlar.slice(1).map((_, n) => `<path class="hk-dol hk-cs" style="--uz:20;--son:0" d="M${x(n) + 59} 99 h11 M${x(n) + 66} 95 l4 4 l-4 4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  return S(kutu + ok);
 }
 export function ayarlar(satirlar = ['Adım', 'Uyku', 'Nabız', 'Kilo']) {
   const s = satirlar.slice(0, 4).map((ad, n) => `<g ${B(n * 0.2)}><rect class="hk-p" x="72" y="${44 + n * 40}" width="156" height="30" rx="8"/>${yazi(82, 64 + n * 40, ad, { sinif: 'hk-yazi', boy: sigdir(ad, 13, 104), agirlik: 650, hiza: 'start' })}

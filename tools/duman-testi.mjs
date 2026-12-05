@@ -233,7 +233,10 @@ await adim('Ölçüm: 3B manken yüklenir, 4 temel halka (Tüm ölçüler → 11
 // Prompt A: yazı yerine kaydırmalı hikâye kartları
 const hikaye = () => js(`const h = document.querySelector('.hikaye:not(.kapaniyor)'); if (!h) return null; const k = [...h.querySelectorAll('.hk-kart')]; return { kart: k.length, simdi: k.findIndex((x) => !x.classList.contains('once') && !x.classList.contains('sonra')), baslik: h.querySelector('[data-hk-duyuru]').textContent, gorsel: k.every((x) => x.querySelector('.hk-gorsel').innerHTML.trim().length > 20) }`);
 await adim('Anlatım kartları: (?) kcal → 3 kart kaydır → kapat; görev "Nasıl?"; bel "nasıl ölçülür"; dışarı dokun kapanır; bilgi kendiliğinden kapanır; rehber kapanmaz ve yönlendirir; azaltılmış harekette otomatik ilerleme yok', async () => {
+  // Hoş geldin hikâyesi yük altında bu adımın hikâyesiyle yarışmasın (kendiliğinden açılan tanıtım bu adımın konusu değil)
+  await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tur = { ...(s.tur || {}), hosgeldin: true }; });`);
   await git('/?hk=1#/bugun'); await bekle(600);
+  await js(`document.querySelector('.hikaye [data-kapat], .hikaye .hk-kapat')?.click()`); await bekle(200);
   await js(`document.querySelector('[data-soru="kcal"]').click()`); await bekle(900);
   let h = await hikaye();
   dogrula(h && h.kart === 3 && h.simdi === 0 && h.gorsel, '(?) kcal hikâyesi açılmadı: ' + JSON.stringify(h));
@@ -405,7 +408,9 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
   await git('/?adim=1#/bugun'); await bekle(800);
   const sonuc = await js(`
     const sabah = new Date(); sabah.setHours(0, 0, 0, 0);
-    const saatlik = [7, 8, 9].map((h) => { const d = new Date(sabah); d.setHours(h); return { startDate: d.toISOString(), value: [1200, 2642, 3000][h - 7] }; });
+    // Saatler şimdiye göre (gece yarısı da çalışsın): gelecek saatler grafikte gizlenir
+    const H = new Date().getHours(), saatler = [H - 2, H - 1, H].filter((h) => h >= 0), degerler = [1200, 2642, 3000].slice(-saatler.length);
+    const saatlik = saatler.map((h, i) => { const d = new Date(sabah); d.setHours(h); return { startDate: d.toISOString(), value: degerler[i] }; });
     const Health = {
       getPluginVersion: async () => ({ version: '8.14.1' }),
       queryAggregated: async ({ bucket }) => ({ samples: bucket === 'hour' ? saatlik : [{ startDate: sabah.toISOString(), endDate: new Date().toISOString(), value: 6842 }] }),
@@ -417,9 +422,9 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
     await (await import('/js/saglikbag.js')).hcSenkron();
     await new Promise((r) => setTimeout(r, 400));
     const k = document.querySelector('[data-adim-kutu]');
-    return { metin: k?.textContent.replace(/\s+/g, ' ').trim(), saatlik: store.get().gunler[anahtar()]?.adimSaatlik?.slice(7, 10) };`);
+    return { metin: k?.textContent.replace(/\s+/g, ' ').trim(), saatlik: store.get().gunler[anahtar()]?.adimSaatlik?.slice(saatler[0], H + 1), beklenen: degerler };`);
   dogrula(/6\.842 ?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
-  dogrula(JSON.stringify(sonuc.saatlik) === '[1200,2642,3000]', 'saatlik: ' + JSON.stringify(sonuc.saatlik));
+  dogrula(JSON.stringify(sonuc.saatlik) === JSON.stringify(sonuc.beklenen), 'saatlik: ' + JSON.stringify(sonuc.saatlik));
   await js(`document.querySelector('[data-adim-detay]').click()`); await bekle(600);
   dogrula(await js(`return !!document.querySelector('.sayfa [data-saatlik-g] .g-ince') && !!document.querySelector('.sayfa [data-adim-donem-g] .g-kutular') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click(); delete window.Capacitor;`); await bekle(300);
