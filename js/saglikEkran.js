@@ -110,7 +110,7 @@ export function saglikKarti() {
       })()}</div>
       <div class="liste">
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
-        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
+        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç kontrolü önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
         ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
       </div>
     </section>`;
@@ -420,7 +420,7 @@ function tahlilAc() {
     baslik: 'Kan tahlili', tur: 'tahlil',
     icerik: () => {
       const l = veri().tahlil || [];
-      if (!l.length) return `${bosDurum('Henüz tahlil kaydın yok. Başlangıçta bir check-up önerilir.', 'rapor')}${eylemSatiri('tahlil', true, { ilk: 'İlk tahlilimi ekle', nasil: 'Nasıl yaptırılır?' })}`;
+      if (!l.length) return `${bosDurum('Henüz tahlil kaydın yok. Başlangıçta bir kontrol önerilir.', 'rapor')}${eylemSatiri('tahlil', true, { ilk: 'İlk tahlilimi ekle', nasil: 'Nasıl yaptırılır?' })}`;
       const th = l.at(-1), girilen = Object.keys(TAHLIL).filter((k) => th[k] != null);
       const takip = girilen.filter((k) => tahlilSinifi(k, th[k], p.cinsiyet)?.renk !== 'iyi').length;
       return `${durumBasi({ baslik: 'Son tahlil', deger: `${girilen.length - takip}/${girilen.length}`, birim: 'değer hedefte',
@@ -462,7 +462,7 @@ function tahlilTablosu(cinsiyet) {
 // Y-08 (1.15.0): her test tek satır: solda küçük simge, tek satır ad, geçmiş değer çipi ("geçen 9 kez"), sağda giriş.
 // Testlerin nasıl yapılacağı "Nasıl?" kart penceresinde (hikâye saglik-form); FORM[].nasil metinleri oraya taşındı.
 export const FORM_SATIR = {
-  oturKalk: { simge: 'ayakta', ad: '30 sn otur-kalk' },
+  oturKalk: { simge: 'ayakta', ad: 'Otur ve kalk' },
   yuruyusDk: { simge: 'adim', ad: '1 km yürüyüş' },
   kat: { simge: 'spor', ad: 'Merdiven, kat' },
   beden: { simge: 'aski', ad: 'Pantolon bedeni' },

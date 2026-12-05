@@ -8,6 +8,7 @@ import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { SURUM } from '../surum.js';
+import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
 export const SAGLIK_SORULARI = [
@@ -186,7 +187,9 @@ function govde(t) {
     const pl = kurulumPlani(t);
     const notlar = doktorNotlari(t);
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
-    <div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>
+    ${t.deneyim === 'var' ? `<div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>`
+      // Denetim 8 / A4: rehberli programda 1. hafta öğrenme haftası; sayı Bugün ve Öğünler'deki "≈N" ile aynı plan()'dan
+      : `<div class="k-plan-hedef ogrenme"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${kurulumOgrenmeYazisi(pl)}</span></div>`}
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
       <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}. haftada ${String(k.gKg).replace('.', ',')} g/kg`).join(', ')}</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>

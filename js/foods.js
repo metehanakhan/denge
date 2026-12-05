@@ -24,7 +24,7 @@ export const FOODS = [
   { id: "bal", ad: "Bal", kat: "Kahvaltılık", k: 304, p: 0.3, c: 82.4, f: 0, l: 0.2, s: 4, por: [["1 tatlı kaşığı", 10], ["1 yemek kaşığı", 20]] },
   { id: "recel", ad: "Reçel", kat: "Kahvaltılık", k: 250, p: 0.4, c: 62, f: 0.1, l: 0.8, s: 20, por: [["1 tatlı kaşığı", 10], ["1 yemek kaşığı", 20]] },
   { id: "pekmez", ad: "Üzüm pekmezi", kat: "Kahvaltılık", k: 293, p: 1, c: 72, f: 0.3, l: 0, s: 50, por: [["1 tatlı kaşığı", 10], ["1 yemek kaşığı", 20]] },
-  { id: "tahin-pekmez", ad: "Tahin-pekmez (karışık)", kat: "Kahvaltılık", k: 444, p: 9, c: 46.5, f: 27.2, l: 4.5, s: 75, por: [["1 yemek kaşığı", 18], ["2 yemek kaşığı", 36]] },
+  { id: "tahin-pekmez", ad: "Tahin pekmez (karışık)", kat: "Kahvaltılık", k: 444, p: 9, c: 46.5, f: 27.2, l: 4.5, s: 75, por: [["1 yemek kaşığı", 18], ["2 yemek kaşığı", 36]] },
   { id: "kaymak", ad: "Kaymak", kat: "Kahvaltılık", k: 515, p: 3, c: 3, f: 55, l: 0, s: 40, por: [["1 yemek kaşığı", 15], ["1 porsiyon", 30]] },
   { id: "findik-kremasi", ad: "Fındık kreması (kakaolu)", kat: "Kahvaltılık", k: 540, p: 6, c: 57.5, f: 31, l: 3.4, s: 40, por: [["1 tatlı kaşığı", 8], ["1 yemek kaşığı", 15]] },
   { id: "simit", ad: "Simit", kat: "Kahvaltılık", k: 300, p: 10, c: 55, f: 5, l: 3, s: 520, por: [["1 adet", 110], ["Yarım simit", 55]] },

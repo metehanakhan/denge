@@ -5,10 +5,10 @@ import { sayacDegeri, eklenenSeker, adimGunleri, adimHedefi } from '../calc.js';
 import { plan, trend, haftalikHiz, tahmin, uyarlanabilirTdee, gunToplam, tdeeFormul, sonOlcumler, hallYolu, tamamlanmis, kiloKoridoru, hizliKayip } from '../calc.js';
 import { BOLGELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit } from '../ui.js';
+import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit, guvenAdi } from '../ui.js';
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler } from '../charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from '../charts.js';
-import { kiloOzeti } from '../calc.js';
+import { kiloOzeti, kaloriBandi } from '../calc.js';
 import { tartiAc } from '../sayfalar.js';
 import { soru, turKontrol } from '../tur.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
@@ -116,7 +116,7 @@ export function render(kok) {
     const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal, formülle yarı yarıya.` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
-        <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${u.guven === 'yuksek' ? 'yüksek' : 'orta'}</span></div>
+        <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>
       <p class="ikincil kucuk" style="margin-top:var(--b-3)">${kaynak} ${nasil}</p>`;
   }
   // R7 Hareket: son 8 haftanın günlük ortalama adımı (kayıtlı günlerden); hedef çizgisi uyarlanan adım hedefi
@@ -151,7 +151,7 @@ export function render(kok) {
     const t = gunToplam(a);
     if (t.kayit && !store.get().gunler[a]?.tahmini) kalGun.push({ t: a, y: t.k });
   }
-  const kBant = { alt: Math.round(pl.hedef * 0.93), ust: Math.round(pl.hedef * 1.07) };
+  const kBant = kaloriBandi(pl.hedef);
   const kalOrt = kalGun.length ? kalGun.reduce((t, x) => t + x.y, 0) / kalGun.length : null;
   const kaloriKart = `
     <section class="kart genis g-kart" data-tur="kalori">
@@ -234,7 +234,7 @@ export function render(kok) {
   const oFark = tumO.length >= 2 ? tumO.at(-1).y - tumO[0].y : null;
   const olcuKart = ayrintiKart('olcu', { ikonAd: 'mezura', baslik: `Ölçü değişimi: ${esc(bolgeAd)} <span class="g-donem">(cm)</span>`, deger: oFark != null ? `${sayiYaz(oFark, 1)} cm` : '', sinif: 'g-kart', veri: 'data-tur="olcu"' }, `
       <div class="g-bas"><span></span><a class="metin-dugme" href="#/vucut">Manken</a></div>
-      <div class="cip-sira" data-olcu-cipler style="margin:var(--b-2) 0 var(--b-1)">${BOLGELER.filter((r) => sonO[r.id] != null || r.id === 'bel').map((r) => `<button class="cip" data-olcu="${r.id}" aria-pressed="${r.id === olcuBolge}">${r.ad}</button>`).join('')}</div>
+      <div class="cip-sira" data-olcu-cipler style="margin-block:var(--b-2) var(--b-1)">${BOLGELER.filter((r) => sonO[r.id] != null || r.id === 'bel').map((r) => `<button class="cip" data-olcu="${r.id}" aria-pressed="${r.id === olcuBolge}">${r.ad}</button>`).join('')}</div>
       <div class="g-ana"><div class="g-ana-sol"><div class="g-deger" data-g-deger>${tumO.length ? ondalikSabit(tumO.at(-1).y) : '—'}<small>cm</small></div><div class="g-aciklama" data-g-alt>${tumO.length ? `${tarihYaz(tumO.at(-1).t, true)}, son ölçü` : 'Henüz ölçü yok'}</div></div>
         ${oFark != null ? `<div class="g-ana-sag"><div class="g-durum" style="color:var(--metin)">${sayiYaz(oFark, 1)} cm</div><div class="g-aralik-yazi">başlangıçtan</div></div>` : ''}</div>
       <div class="g-cizim" data-olcu-grafik></div>

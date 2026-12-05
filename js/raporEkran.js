@@ -1,7 +1,7 @@
 // Rapor ve CSV ekranları. Tarayıcıda "Yazdır → PDF olarak kaydet"; APK'da rapor dosyası paylaşılır.
 import { anahtar } from './store.js';
 import { raporVerisi, raporHtml, raporBelgesi, RAPOR_CSS, csvDosyalari } from './rapor.js';
-import { sayfaAc, ikon, bildir } from './ui.js';
+import { sayfaAc, ikon, bildir, tire } from './ui.js';
 import { yerel } from './surum.js';
 
 function stilEkle() {
@@ -75,7 +75,7 @@ export function csvAc() {
   const AD = { 'kiloa-tarti.csv': 'Tartılar', 'kiloa-olculer.csv': 'Çevre ölçüleri', 'kiloa-gunluk.csv': 'Günlük toplamlar', 'kiloa-saglik.csv': 'Sağlık değerleri', 'kiloa-giysi-olculeri.csv': 'Giysi ölçülerim' };
   const { sayfa } = sayfaAc({
     baslik: 'Verileri dışa aktar (CSV)',
-    icerik: `<p class="ikincil">Excel ve Google E-Tablolar'da açılır (Türkçe ayar: noktalı virgül, ondalık virgül).</p>
+    icerik: `<p class="ikincil">Excel ve Google ${tire('E-Tablolar')}'da açılır (Türkçe ayar: noktalı virgül, ondalık virgül).</p>
       <div class="liste">${Object.entries(d).map(([ad, m]) => `<button class="liste-ogesi" data-csv="${ad}">${ikon('indir')}<span class="esnek"><b>${AD[ad]}</b><span>${ad}, ${satirSay(m)} satır</span></span></button>`).join('')}</div>
       <button class="dugme tam" data-hepsi>${ikon('paylas', 'k')} Hepsini paylaş</button>`,
   });

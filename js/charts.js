@@ -244,20 +244,45 @@ export function gunDagilimi({ degerler, alt, ust, birim = 'kcal', baslik = null,
   </div>`;
 }
 
-/** Dünkü enerji dengesi: −1.000…+500 ıraksak şerit, 0'da ayraç, plan üçgeni, değer düğmesi */
-export function dengeSeridi({ alinan, harcanan, plan = null, genislik = 328, enAz = -1000, enCok = 500 }) {
-  const W = Math.max(240, Math.round(genislik)), H = 68, x0 = 8, x1 = W - 8;
-  const x = (v) => x0 + ((Math.max(enAz, Math.min(enCok, v)) - enAz) / (enCok - enAz)) * (x1 - x0);
-  const fark = alinan - harcanan;
+/**
+ * Dünkü enerji dengesi: ıraksak şerit, 0'da ayraç, plan üçgeni, değer düğmesi.
+ * Denetim 8 / A6: ölçek dinamik. Alt uç min(−1.500, değer − 250), üst uç max(+500, değer + 250); ikisi de 500'ün katına
+ * yuvarlanır (etiketler düz kalsın). Düğme şeridin içinde kalır (kenar payı yarıçap + halka). "plan" etiketi düğmeyle
+ * yatayda çakışırsa düğmenin üstüne alınır; üçgen ile düğme arasında dikeyde her zaman boşluk vardır.
+ * dengeOlcegi(fark): ölçeğin uçları { alt, ust }; enerji dengesinin her kopyası (ör. hikâye kartı) bunu kullanır.
+ */
+export function dengeOlcegi(fark) {
+  const f = Number.isFinite(fark) ? fark : 0;
+  return { alt: Math.floor(Math.min(-1500, f - 250) / 500) * 500, ust: Math.ceil(Math.max(500, f + 250) / 500) * 500 };
+}
+export function dengeSeridi({ alinan, harcanan, plan = null, genislik = 328, enAz = null, enCok = null }) {
+  const ham = alinan - harcanan;
+  const fark = Number.isFinite(ham) ? ham : 0; // eksik veride NaN düğme/ölçek çizilmez (K3)
+  if (!Number.isFinite(plan)) plan = null;
+  const oc = dengeOlcegi(fark);
+  const ucAlt = enAz ?? oc.alt;
+  const ucUst = enCok ?? oc.ust;
+  const R = 9, HALKA = 3, PAY = R + HALKA / 2 + 1; // düğme kenara kırpılmasın
+  const W = Math.max(240, Math.round(genislik)), x0 = PAY, x1 = W - PAY;
+  const x = (v) => x0 + ((Math.max(ucAlt, Math.min(ucUst, v)) - ucAlt) / (ucUst - ucAlt)) * (x1 - x0);
   const gi = id('dg');
   const sifir = x(0);
+  const xd = x(fark), xp = plan != null ? x(plan) : null;
+  // Çakışma: "plan" yazısı (≈26 px) ile düğme (çap 21 px) yatayda örtüşüyorsa plan işareti bir kat yukarı çıkar
+  const cakisma = xp != null && Math.abs(xp - xd) < 13 + PAY;
+  const ust = cakisma ? 10 : 0; // ek üst boşluk
+  const yS = 32 + ust; // şeridin üst kenarı
+  const H = 72 + ust;
   let s = `<svg class="g-svg g-denge" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dünkü enerji dengesi ${sayiYaz(fark)} kcal${plan != null ? `, plandaki ${sayiYaz(plan)} kcal` : ''}">`;
-  s += `<defs><linearGradient id="${gi}" x1="0" x2="1"><stop offset="0" class="g-denge-sol"/><stop offset="${f1((0 - enAz) / (enCok - enAz) * 1000) / 1000}" class="g-denge-orta"/><stop offset="1" class="g-denge-sag"/></linearGradient></defs>`;
-  s += `<rect x="${x0}" y="30" width="${x1 - x0}" height="10" rx="5" fill="url(#${gi})"/><line class="g-denge-sifir" x1="${f1(sifir)}" x2="${f1(sifir)}" y1="26" y2="44"/>`;
-  if (plan != null) s += `<path class="g-denge-plan" d="M${f1(x(plan) - 5)} 18h10l-5 7z"/><text class="g-ek" x="${f1(x(plan))}" y="13" text-anchor="middle">plan</text>`;
-  s += `<circle class="g-denge-dugme" cx="${f1(x(fark))}" cy="35" r="9"/>`;
-  const olcek = [[enAz, 'start', x0], [enAz / 2, 'middle', x(enAz / 2)], [0, 'middle', sifir], [enCok, 'end', x1]];
-  s += olcek.map(([v, a, xx]) => `<text class="g-ek" x="${f1(xx)}" y="62" text-anchor="${a}">${v > 0 ? '+' : ''}${sayiYaz(v)}</text>`).join('');
+  s += `<defs><linearGradient id="${gi}" x1="0" x2="1"><stop offset="0" class="g-denge-sol"/><stop offset="${f1((0 - ucAlt) / (ucUst - ucAlt) * 1000) / 1000}" class="g-denge-orta"/><stop offset="1" class="g-denge-sag"/></linearGradient></defs>`;
+  s += `<rect x="${f1(x0)}" y="${yS}" width="${f1(x1 - x0)}" height="10" rx="5" fill="url(#${gi})"/><line class="g-denge-sifir" x1="${f1(sifir)}" x2="${f1(sifir)}" y1="${yS - 4}" y2="${yS + 14}"/>`;
+  const dugme = `<circle class="g-denge-dugme" cx="${f1(xd)}" cy="${yS + 5}" r="${R}"/>`;
+  // Üçgenin ucu düğmenin halkasından en az 3 px yukarıda: düğme üstü = yS + 5 − R − HALKA/2
+  const ucY = yS + 5 - R - HALKA / 2 - 3 - (cakisma ? 4 : 0);
+  const planIsaret = xp != null ? `<path class="g-denge-plan" d="M${f1(xp - 5)} ${f1(ucY - 7)}h10l-5 7z"/><text class="g-ek" x="${f1(Math.min(W - 14, Math.max(14, xp)))}" y="${f1(ucY - 12)}" text-anchor="middle">plan</text>` : '';
+  s += dugme + planIsaret; // plan işareti düğmeden sonra: çakışırsa üstte kalır
+  const olcek = [[ucAlt, 'start', x0 - PAY + 2], [ucAlt / 2, 'middle', x(ucAlt / 2)], [0, 'middle', sifir], [ucUst, 'end', x1 + PAY - 2]];
+  s += olcek.map(([v, a, xx]) => `<text class="g-ek" x="${f1(xx)}" y="${H - 6}" text-anchor="${a}">${v > 0 ? '+' : ''}${sayiYaz(v)}</text>`).join('');
   return s + '</svg>';
 }
 
