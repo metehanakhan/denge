@@ -430,6 +430,29 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### ANLATIM CİLASI — ONAY BEKLİYOR (6 Aralık; dal `claude/anlatim-cilasi-e6d14b`, `on/1.15.0` d5ffdca'dan; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuyla alakalı olmalı." Bütün (?) hikâyeleri kart kart elden geçti.
+- **Teşhis** (`docs/tasarim/onay/anlatim/ENVANTER.md`, 295 kart tablosu): aynı saat çizimi 15 konuda, kocaman tik 14 konuda, kalp, halka ve sayı rozeti 7–8'er konuda; görselsiz adımlara sayı dairesi; her kart ortada tek nesne, tek renk (sarı + gri); bazı sayılar uydurma (yağ oranı 32,6/32,3, bekçi 3.000/1.700); tava gibi kaşık, mezar taşı gibi ekmek, yumurta gibi kol.
+- **Konular:** 22 bilgi kartı, 17 terim (sözlük + yoğunluk), 19 görev "Nasıl?", 5 `saglik-*`, 11 koç "Neden?", kurulum hesabı, gerçek harcama, plan özeti, haftanın özeti, hoş geldin, 5 izin rehberi, beden asistanının 3 giysi hikâyesi (`bedenEkran.js`). 190 kartın çizimi, 35 kartın metni değişti. 3B manken bölge hikâyeleri (`olcu-*`, `olcum-genel`) korundu.
+- **Ne değişti:**
+  - Her kart kendi fikrini gösteren kendi çizimiyle (~75 yeni çizim, `js/hikayeCizim.js`): besin etiketi, terazi, öğün kaydı, gün içine yayılmış su ve dolu bardak, gece yayı, oruç penceresi, kol bandı, bilekte nabız, tahlil kâğıdı ve aylar takvimi, protein şeridi, yağ/kas kayıp bileşimi, antrenman pozları (hareketCizim), menü, ekmek sepeti, ev/restoran porsiyonu, lif tabağı, tuz kaşığı, içecek sütunları, ayar ve telefon ekranları (gerçek yazılarla), arama kutusu, hedef tahtası, yapışkan notlar, kemer delikleri, mezura hatası…
+  - Kaba çizimler yeniden çizildi: kol ve pazı (protein moru), kaşık, ekmek dilimi, ayakkabı, merdiven, ev antrenmanı ekipmanı. İnsan figürleri antrenman mankeniyle aynı ten renginde.
+  - Konu renkleri: kalori sarı, protein mor, su mavi, uyku gece laciverti, hareket yeşil, sağlık mercan; açık temada koyulaştırılmış (kontrast ≥ 4,5).
+  - Sayılar uygulamanın hesabından: plan (hedef, açık, protein = referans kilo × g/kg, su = referans kilo × 35 ml, lif), foods.js (porsiyon kcal, protein, lif, sodyum), tartılar ve trend, bugünkü su ve adım, uyku, tansiyon, nabız, tahlil, son 28 günün tamamlanan günleri, uyarlanabilir harcama ve güveni, adimKcal/hareketKcal. Veri yoksa çizim "örnek" der ve nötr renkte kalır.
+  - Akış: konu içinde ne → neden → nasıl → senin durumun. Hoş geldin: koç ve tek görev → 1. hafta ≈hedef → yaz → tartı ve mezura → gizlilik.
+  - Metin: tıbbi bilgide "-abilir"; 1. haftada "kaldı" yok (protein kartı 1. haftada "yedin" der). **Hata düzeltildi:** çay şekeri "yarıya indirmek ayda ~1 kg" diyordu, hesap ~0,5 kg (küp kcal foods.js'ten). Ev antrenmanı hareket sayısı o haftanın programından (7). BKİ kartı kişinin kilosu ÷ boyunun karesi.
+- **Görüntüler:** `docs/tasarim/onay/anlatim/<konu>-k<N>-<once|sonra>-<390|360>-<gece|gun>-<yeni|demo>.png` (yalnız değişen kartlar; 360 px: kalori, protein, gorev-protein, gorev-su, hosgeldin, sozluk-kcal, kontrol, kotu-gun, rehber-saat, saglik-tansiyon, gorev-tarti, sozluk-bki).
+- **Araç:** `tools/anlatim-cekim.mjs` (kart kart görüntü, konu paftası, çizim adlı envanter; çizim adı yalnız çekimde CDP ile işaretlenir, yayın kodu değişmez). `tools/tarayici.mjs`'e olay dinleyici eklendi.
+- **Testler:** `tests/anlatim.test.mjs` (13): su, uyku, tansiyon, nabız, adım veri var/yok; protein ve su denklemi plandan; lif, tuz, içecek, yağ foods.js'ten; çay şekeri hesabı; yıllık birikim; tartı girişi; tik ve sayı dairesi yok; aynı çizim iskeleti en çok 3 konuda; açık tema renkleri.
+- **Kapılar (son değişiklikten sonra):** `node --test` 531/531; `hikaye-tasma --a1` sorun yok (3.504 kart; 360×640, 390×844, 412×915 svg 0 px, h2 0 px); `tasma-denetimi` taşma yok; `kelime-butcesi` bütçe tamam; `duman-testi` 26/28. Düşen iki adım: "Adım (R3) saatlik ayrıntı açılmadı" `on/1.15.0` d5ffdca'da da düşüyor (bu daldan bağımsız); "Açılış süresi" makine yükünde oynuyor: aynı koşulda art arda ölçüm yeni 694–986 ms, eski 568–1.466 ms (ikisi de < 1,5 sn). Eski kodda düşen "(?) kcal hikâyesi açılmadı" adımı artık geçiyor (aşağıdaki hız düzeltmesi).
+- **Hız:** `konular()` artık tembel; hikâye açılınca yalnız istenen konunun grubu çizilir (masaüstü ölçüm: değişiklik öncesi 15 ms, tembel 4 ms). Anahtarlar ve sıra eskisiyle aynı.
+- **Açık kalanlar:**
+  - Yağ kaşığı: içerik ve kartlar "1 yemek kaşığı ≈ 90 kcal" (10 g) diyor; foods.js'te yemek kaşığı 13 g (≈115 kcal). Hikâyeler içerikle aynı (90) bırakıldı; foods.js porsiyonu ya da içerik metni birlikte karara bağlanmalı.
+  - Şeker küpü: foods.js 4 g ≈ 15 kcal, `content.js` gizli kaloriler metni "~20 kcal". Hikâye foods.js'i kullanıyor.
+  - 3B manken bölge hikâyelerinin son kartı ("Neden önemli?") hâlâ kalp ya da mezura; beden asistanının tablo kaynağı kartları (liste) dokunulmadı.
+  - Koç içgörülerinin (?) ayrıntı pencereleri (`kocEkran.js ayrintiSoru`) bu işin kapsamı dışında kaldı.
+  - `hikaye-tasma.mjs` EK_KONULAR'daki "beden-giysi-disBacak" girişi kol boyu hikâyesini açıyor görünüyor (araç; dış bacak çizimi önizlemede denetlendi).
+
 ### DENETİM 8 PAKET 2b K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2b`; gönderilmedi, etiket/APK yok)
 - **Birleşme:** `git merge on/1.15.0` (64ba77c: Paket 2a ve main'in Paket 1'i), commit 29ceeaf. Çakışma yalnız bu dosyada; iki rapor da kaldı. Birleşmeden sonra `node --test` 497/497.
 - **ENGEL 1 (C20) kapandı:** `.oo-ust` sarıyor, sağ blok (`margin-left: auto`) dar ekranda alta, sağa iniyor. Ölçüm (yeni, program 10. gün, yalnız kahvaltı, "1.696 kcal | 414 yenen · 2.110 hedef", 360 px): önce sağ blok Gece'de 343, Gün'de 356 px'te bitiyordu (iç kenar 327/328); sonra 327/328, `scrollWidth = clientWidth`.

@@ -654,26 +654,34 @@ function planOzeti(b) {
 
 // ---------- Kayıt: id → { ad, kartlar }
 const BILGI_AD = Object.fromEntries(BILGI_KARTLARI.map((k) => [k.id, k.baslik]));
+// Tembel kurulum (anlatım cilası): bir hikâye açılınca yalnız o konunun grubu çizilir (eskiden her açılışta ~100 konu
+// baştan kuruluyordu). Anahtarlar statik kaynaklardan (BILGI_KARTLARI, SOZLUK, TUM_BOLGELER…); sıra eskisiyle aynı.
+const GOREV_AD = { tarti: 'Tartılma', yaz: 'Yazmak', tamam: 'Günü tamamla', hedef: 'Kalori bütçesi', protein: 'Protein', su: 'Su', olcu: 'Ölçü almak', ozet: 'Haftanın özeti', antrenman: 'Ev antrenmanı', adim: 'Adım', yuruyus: 'Yürüyüş', gizli: 'Gizli kaloriler', sivi: 'Sıvı kalori', cayseker: 'Çay şekeri', ekmek: 'Ekmek', plan: 'Akşamı planla', kural: 'Kendi kuralın', checkup: 'Başlangıç kontrolü', hazirlik: 'Pazar hazırlığı' };
+const NEDEN_ID = ['erken-iyi', 'erken-dusuk', 'uyku-kalori', 'neden-mola', 'zaman-kisitli', 'neden-plato', 'neden-yagsiz', 'neden-bekci', 'yag-orani', 'neden-sicrama'];
 export function konular(ozel = {}) {
-  const b = baglam(ozel);
+  let b0 = null;
+  const b = () => (b0 ??= baglam(ozel));
+  const grup = (fn) => { let c = null; return () => (c ??= fn(b())); };
   const l = {};
-  for (const [id, kartlar] of Object.entries(bilgi(b))) l[id] = { ad: BILGI_AD[id] || id, kartlar, tur: 'bilgi' };
-  for (const [id, kartlar] of Object.entries(sozluk(b))) if (id !== 'yogunluk') l['sozluk-' + id] = { ad: SOZLUK[id]?.baslik || id, kartlar, tur: 'sozluk' };
-  l.yogunluk = { ad: 'Kalori yoğunluğu', kartlar: sozluk(b).yogunluk, tur: 'sozluk' };
-  const gorevAd = { tarti: 'Tartılma', yaz: 'Yazmak', tamam: 'Günü tamamla', hedef: 'Kalori bütçesi', protein: 'Protein', su: 'Su', olcu: 'Ölçü almak', ozet: 'Haftanın özeti', antrenman: 'Ev antrenmanı', adim: 'Adım', yuruyus: 'Yürüyüş', gizli: 'Gizli kaloriler', sivi: 'Sıvı kalori', cayseker: 'Çay şekeri', ekmek: 'Ekmek', plan: 'Akşamı planla', kural: 'Kendi kuralın', checkup: 'Başlangıç kontrolü', hazirlik: 'Pazar hazırlığı' };
-  for (const [id, kartlar] of Object.entries(gorev(b))) l['gorev-' + id] = { ad: gorevAd[id] || id, kartlar, tur: 'gorev' };
-  l['olcum-genel'] = { ad: 'Doğru ölçü için', kartlar: olcumGenel(b), tur: 'vucut' };
-  for (const r of TUM_BOLGELER) l['olcu-' + r.id] = { ad: `${r.ad} nasıl ölçülür`, kartlar: bolgeHikayesi(r, b), tur: 'vucut' };
-  l['kurulum-hesap'] = { ad: 'Nasıl hesapladık?', kartlar: kurulumHesap(b), tur: 'kurulum' };
-  l['harcama-nasil'] = { ad: 'Gerçek harcaman', kartlar: harcamaNasil(b), tur: 'bilgi' };
-  l['plan-ozet'] = { ad: 'Planın', kartlar: planOzeti(b), tur: 'rehber' };
+  // İlk okunuşta kurulur, sonra düz değer olarak kalır (değiştirilebilir: ses.js son karta eylem ekler)
+  const ekle = (id, ad, tur, kartlar) => Object.defineProperty(l, id, { enumerable: true, configurable: true,
+    get() { const v = { ad, kartlar: kartlar(), tur }; Object.defineProperty(l, id, { value: v, enumerable: true, writable: true, configurable: true }); return v; },
+    set(v) { Object.defineProperty(l, id, { value: v, enumerable: true, writable: true, configurable: true }); } });
+  const B = grup(bilgi), Sz = grup(sozluk), G = grup(gorev), N = grup(neden), Sg = grup(saglikNasil);
+  for (const { id } of BILGI_KARTLARI) ekle(id, BILGI_AD[id] || id, 'bilgi', () => B()[id]);
+  for (const id of Object.keys(SOZLUK)) ekle('sozluk-' + id, SOZLUK[id]?.baslik || id, 'sozluk', () => Sz()[id]);
+  ekle('yogunluk', 'Kalori yoğunluğu', 'sozluk', () => Sz().yogunluk);
+  for (const id of Object.keys(GOREV_AD)) ekle('gorev-' + id, GOREV_AD[id], 'gorev', () => G()[id]);
+  ekle('olcum-genel', 'Doğru ölçü için', 'vucut', () => olcumGenel(b()));
+  for (const r of TUM_BOLGELER) ekle('olcu-' + r.id, `${r.ad} nasıl ölçülür`, 'vucut', () => bolgeHikayesi(r, b()));
+  ekle('kurulum-hesap', 'Nasıl hesapladık?', 'kurulum', () => kurulumHesap(b()));
+  ekle('harcama-nasil', 'Gerçek harcaman', 'bilgi', () => harcamaNasil(b()));
+  ekle('plan-ozet', 'Planın', 'rehber', () => planOzeti(b()));
   for (const [id, k] of Object.entries(rehberler())) l[id] = { ...k, tur: 'rehber' };
-  const kh = kontrolHikayesi(b);
-  if (kh) l.kontrol = { ad: 'Haftanın özeti', kartlar: kh, tur: 'koc' };
-  l.hosgeldin = { ad: 'Kiloa', kartlar: hosgeldin(b), tur: 'tur' };
-  for (const [id, kartlar] of Object.entries(neden(b))) l[id] = { ad: 'Neden?', kartlar, tur: 'koc' };
-  l['zaman-kisitli'].ad = 'Aralıklı oruç';
-  for (const [id, kartlar] of Object.entries(saglikNasil(b))) l['saglik-' + id] = { ad: SAGLIK_NASIL_AD[id], kartlar, tur: 'gorev' };
+  if (haftaOzetVerisi()) ekle('kontrol', 'Haftanın özeti', 'koc', () => kontrolHikayesi(b()));
+  ekle('hosgeldin', 'Kiloa', 'tur', () => hosgeldin(b()));
+  for (const id of NEDEN_ID) ekle(id, id === 'zaman-kisitli' ? 'Aralıklı oruç' : 'Neden?', 'koc', () => N()[id]);
+  for (const id of Object.keys(SAGLIK_NASIL_AD)) ekle('saglik-' + id, SAGLIK_NASIL_AD[id], 'gorev', () => Sg()[id]);
   return l;
 }
 export function konuBul(id, ozel = {}) {

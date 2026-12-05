@@ -14,7 +14,7 @@ Kaynak: demo profili, koyu tema, 390 px (`tools/anlatim-cekim.mjs --envanter`). 
 
 ## Ne yapıldı (özet)
 
-- Önce/sonra: en kalabalık aynı çizim **14 konudan 4 konuya** indi (3B manken bölge hikâyeleri ve izin rehberlerinin Android ayar ekranı hariç; `tests/anlatim.test.mjs` en çok 3 konuya izin veriyor).
+- Önce/sonra: en kalabalık aynı çizim **14 konudan 3 konuya** indi (3B manken bölge hikâyeleri ve izin rehberlerinin Android ayar ekranı hariç; `tests/anlatim.test.mjs` 3 konuyu aşan tekrarı yakalar).
 - 190 kartın çizimi değişti, 35 kartın metni sadeleşti ya da düzeltildi (toplam 295 kart; 3B manken resimleri korundu).
 - Sonra en sık çizimler: resim 42, mezura 14, telefonEkran 11, porsiyonlar 6, haftaSimge 6, liste 6, giysiCizim 6, el 5, tartiMini 5, denklem 5.
 - Her yeni çizim uygulamanın kendi verisini kullanır (plan, foods.js, tartı, su, uyku, tansiyon, nabız, tahlil, tamamlanan günler); veri yoksa “örnek” der ve nötr renkte kalır.
@@ -293,7 +293,7 @@ Kaynak: demo profili, koyu tema, 390 px (`tools/anlatim-cekim.mjs --envanter`). 
 | yag-orani | 3 | sutunlar | evet | hayır | Neden önemli? | net | — | korundu |
 | neden-sicrama | 1 | grafik | evet | hayır | Bir günde 1 kg yağ alınmaz | net | — | korundu |
 | neden-sicrama | 2 | tuzluk | evet | evet, 2 konu | Tuz ve karbonhidrat su tutar | net | konuyu doğrudan göstermiyordu | suTutma (yalnız bu konuda) |
-| neden-sicrama | 3 | trend | kısmen | evet, 7 konu | Trende bak, güne değil | net | şema trend; 7 konuda aynı çizim | tartiMini (4 konuda) |
+| neden-sicrama | 3 | trend | kısmen | evet, 7 konu | Trende bak, güne değil | net | şema trend; 7 konuda aynı çizim | trend (şema; yalnız bu konuda, kişinin tartı grafiği trend, sozluk-trend ve erken-iyi kartlarında) |
 | saglik-nabiz | 1 | saat | kısmen | evet, 15 konu | Sabah, yataktan kalkmadan | net | genel saat; 15 konuda aynı çizim | yatakUyanis (yalnız bu konuda) |
 | saglik-nabiz | 2 | kalp | kısmen | evet, 2 konu | 30 saniye say, 2 ile çarp | net | genel kalp | bilekNabiz (yalnız bu konuda) |
 | saglik-nabiz | 3 | grafik | kısmen | evet, 6 konu | Düşmesi iyiye işaret | net | şema eğri; 6 konuda aynı çizim | degerCizgisi (yalnız bu konuda) |
