@@ -341,7 +341,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: o.bant,
     etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
   const kOz = kiloOzeti(store.get(), { bugun: a });
-  if (kOz?.ilkHafta) grafikYerlestir(sayfa.querySelector('[data-ozet-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 52, etiket: kiloMetinleri(kOz).etiket }));
+  if (kOz?.ilkHafta) grafikYerlestir(sayfa.querySelector('[data-ozet-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 40, etiket: kiloMetinleri(kOz).etiket }));
   grafikBagla(sayfa);
   // Y-05 koç kartlarının tek eylemi: öğün ekle (ör. kahvaltıya yumurta, arama dolu açılır), Öğünler'e git, plan yaz
   sayfa.addEventListener('click', async (e) => {
@@ -477,10 +477,13 @@ export function gorevSatiri(a) {
   const g = gg.gorevler[i];
   return `<section class="kart gorev-kart gorev-satir">
     <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
-    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${g.tanis ? 'Koçun seni tanısın' : `${gg.rutin ? 'Görev' : etiket + ','} ${biten + 1}/${n}`}</span><b>${esc(gorevMetni(g, a))}</b></button>
+    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten + 1, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
     ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
   </section>`;
 }
+
+// Denetim 8 / C10: görev kartının üst satırı her profilde tek biçim (program haftası, rutin ve tanışma sorusu dahil)
+export const gorevUstSatiri = (sira, n) => `Bugünün görevi · ${sira}/${n}`;
 
 // Bugün ekranındaki tıklamaları karşılar; işlediyse true döner.
 export function gorevTiklama(e, a, eylemler) {

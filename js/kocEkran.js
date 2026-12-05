@@ -12,6 +12,8 @@ import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa } from './ui.
 const GUNLER = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
 
 // ---------- Neden yedim? (Öğünler → Ara öğün) ----------
+// Denetim 8 / C17: açlık kaydırıcısının değeri adla yazılır ("Orta"); dokunulana kadar boş (yetim "–" yok)
+export const aclikAdi = (n) => (!(n >= 1) ? '' : n <= 2 ? 'Tok' : n <= 4 ? 'Az aç' : n <= 6 ? 'Orta' : n <= 8 ? 'Aç' : 'Çok aç');
 export function nedenBlok(tarih) {
   const k = nedenBekleyen(tarih);
   if (!k) return '';
@@ -20,7 +22,7 @@ export function nedenBlok(tarih) {
       <button class="ikon-dugme" data-neden-gec aria-label="Sorma">${ikon('kapat', 'k')}</button></div>
     <div class="cip-sira sarili">${NEDENLER.map((n) => `<button class="cip" data-neden="${n.id}">${n.ad}</button>`).join('')}</div>
     <label class="aclik-olcek"><span class="ikincil kucuk">Yemeden önce açlığın</span>
-      <input type="range" min="1" max="10" step="1" value="${k.aclik || 5}" data-aclik aria-label="Açlık 1 ile 10 arası"><b data-aclik-yaz>${k.aclik || '–'}</b></label>
+      <input type="range" min="1" max="10" step="1" value="${k.aclik || 5}" data-aclik aria-label="Açlık 1 ile 10 arası"${k.aclik ? ` aria-valuetext="${k.aclik}, ${aclikAdi(k.aclik)}"` : ''}><b data-aclik-yaz${k.aclik ? ' data-dokunuldu' : ''}>${aclikAdi(k.aclik)}</b></label>
   </div>`;
 }
 
@@ -282,7 +284,7 @@ export function kocTiklama(e, tarih) {
     const n = e.target.closest('[data-neden]');
     if (n) {
       const aclik = +nb.querySelector('[data-aclik]').value;
-      const dokunuldu = nb.querySelector('[data-aclik-yaz]').textContent !== '–';
+      const dokunuldu = nb.querySelector('[data-aclik-yaz]').hasAttribute('data-dokunuldu');
       nedenKaydet(tarih, 'ara', id, { neden: n.dataset.neden, ...(dokunuldu ? { aclik } : {}) });
       titret(10);
       const pl = nedenPlanlari(n.dataset.neden)[0];
@@ -312,7 +314,10 @@ export function kocGirdi(e, tarih) {
   const a = e.target.closest('[data-aclik]');
   if (!a) return false;
   const nb = a.closest('[data-neden-kalem]');
-  nb.querySelector('[data-aclik-yaz]').textContent = a.value;
+  const yaz = nb.querySelector('[data-aclik-yaz]');
+  yaz.textContent = aclikAdi(+a.value);
+  yaz.setAttribute('data-dokunuldu', '');
+  a.setAttribute('aria-valuetext', `${a.value}, ${aclikAdi(+a.value)}`);
   return true;
 }
 export function kocDegisim(e, tarih) {

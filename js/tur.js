@@ -10,6 +10,10 @@ export function soru(id) {
   if (!t) return '';
   return `<button type="button" class="soru" data-soru="${id}" aria-label="${esc(t.baslik)} nedir?">?</button>`;
 }
+// Denetim 8 / C9: makro adı (Bugün protein kartı, Öğünler özeti): renkli nokta ve düz yazı, açıklama (?) ayrı düğme
+export function makroEtiket(ad, id, renk) {
+  return `<span class="makro-ad"><i class="makro-nokta" style="background:${renk}" aria-hidden="true"></i>${esc(ad)}${soru(id)}</span>`;
+}
 // (?) → 2–3 kartlık mini hikâye; hikâye yüklenemezse (ör. çevrimdışı ilk açılış) eski kısa metin
 export async function soruAc(id) {
   const t = SOZLUK[id];

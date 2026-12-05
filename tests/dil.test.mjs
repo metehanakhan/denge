@@ -70,8 +70,10 @@ test('onay: js/ içinde yerel confirm() ve alert() çağrısı yok', () => {
 });
 
 // Kimlik kuralı: "A · B · C" biçiminde ara noktayla birleştirilmiş meta yazı yok (virgül ya da ayrı satır)
+// İstisna (koordinatör kararı, Denetim 8): C10 görev üst satırı "Bugünün görevi · 2/3" ve C20 Öğünler özeti "992 yenen · 1.960 hedef"
+const ARA_NOKTA_IZINLI = [/^`Bugünün görevi · \$\{/, /<span class="oo-ayrac" aria-hidden="true">·<\/span>/];
 test('dil: kullanıcı metinlerinde ara nokta (·) ile birleştirme yok', () => {
   const kotu = [];
-  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if (d.includes('·')) kotu.push(`${f}: ${d.slice(Math.max(0, d.indexOf('·') - 30), d.indexOf('·') + 30)}`);
+  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if (d.includes('·') && !ARA_NOKTA_IZINLI.some((r) => r.test(d))) kotu.push(`${f}: ${d.slice(Math.max(0, d.indexOf('·') - 30), d.indexOf('·') + 30)}`);
   assert.deepEqual(kotu, []);
 });

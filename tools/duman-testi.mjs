@@ -566,8 +566,12 @@ await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz say�
     dogrula(!kotu.length, `${r}: birimsiz sayı: ${kotu.join(' | ')}`);
   }
   await git('/?kimlik=m#/bugun'); await bekle(900);
-  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 2`), 'Bugün: halka var ya da mezura yok');
-  dogrula(await js(`return /\\d+ \\/ [\\d.]+ kcal/.test(document.querySelector('[data-tur="kalori"] .mezura').getAttribute('aria-label'))`), 'mezura aria-label');
+  // Denetim 8 / C1: kalori iki temada da yay göstergesi (merkezde birimli sayı); protein çubuğu sürer
+  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 1`), 'Bugün: halka var ya da çubuk yok');
+  for (const tema of ['koyu', 'acik']) {
+    await js(`document.documentElement.dataset.tema = '${tema}'`); await bekle(100);
+    dogrula(await js(`const y = document.querySelector('[data-tur="kalori"] svg.yay'); return !!y && y.getBoundingClientRect().width > 100 && /^[\\d.]+$/.test(document.querySelector('[data-tur="kalori"] .kg-orta b').textContent) && /kcal/.test(document.querySelector('[data-tur="kalori"] .kg-orta span').textContent)`), `kalori yay göstergesi (${tema})`);
+  }
 });
 
 await adim('Ad Kiloa: belge başlığı, yan menü ve Hakkında', async () => {

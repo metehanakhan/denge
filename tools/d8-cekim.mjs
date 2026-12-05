@@ -4,6 +4,8 @@
 //   → docs/tasarim/onay/denetim8/<sahne>-<evre>-<genişlik>-<gece|gun>-<profil>.png   (sahne: A3-hesap, A7-porsiyon …)
 //   --kok <klasör>: başka bir kod ağacını sun (ör. eski commit'in git archive çıktısı; önce görüntüsü için)
 //   A5-sinir sahnesi yalnız geçici 'ozet-sinir' profiliyle çekilir (K3: bant sınırı senaryosu)
+//   Paket 2b (C1–C20): C… sahneleri; profiller: sahnenin 'profiller' listesi (C8 'tarti-3' de), yoksa yeni ve demo.
+//   'once' kodu rotaya gitmeden çalışır (profil yeniden yüklenir; başka sahneye sızmaz), 'blok' scrollIntoView hizası.
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -37,8 +39,30 @@ export const SAHNELER = [
   { id: 'A7-su', rota: 'bugun', hazirla: `(await import('/js/sayfalar.js')).suAyarAc();` },
   { id: 'A7-oruc', rota: 'daha', hedef: '[data-oruc-kart]' },
   { id: 'A8-sayac', rota: 'bugun', hedef: '.sayac-kart' },
+  // ---- Paket 2b: Bugün (C1–C11) ve Öğünler (C12–C20). Bir sahne birden çok maddeyi gösterir (rapordaki eşleme).
+  { id: 'C1-bugun', rota: 'bugun' }, // C1 yay, C3 tekrar, C4 "yedin", C5 tarih satırı, C11 tebrik nedeni
+  { id: 'C2-kutular', rota: 'bugun', hedef: '.kutu-ikili' }, // C2 beyaz kart + çip, C6 halka yüzdesi, C7 su ayarı
+  { id: 'C8-kilo', rota: 'bugun', hedef: '.kilo-kart', profiller: ['yeni', 'demo', 'tarti-3'] },
+  { id: 'C8-ilerleme', rota: 'ilerleme', hedef: '[data-kilo-grafik]', profiller: ['yeni', 'demo', 'tarti-3'] },
+  { id: 'C9-protein', rota: 'bugun', hedef: '.protein-kart' }, // C9 Bugün makro adları
+  { id: 'C10-gorev', rota: 'bugun', hedef: '.gorev-satir' },
+  { id: 'C13-ozet', rota: 'ogunler', hedef: '.ogun-ozet .oo-makro' }, // C9 Öğünler makro, C13 çentik, C20 sağ blok
+  { id: 'C12-ogunler', rota: 'ogunler', hedef: '[data-ogun-kart="ogle"]' }, // C12, C14, C15
+  { id: 'C16-bos', rota: 'ogunler', hedef: '.ogun-kart.bos, [data-ogun-kart="ara"]' }, // C16 "bütçe"
+  { id: 'C17-aclik', rota: 'ogunler', hedef: '.neden-blok', once: `const { store, anahtar, gun } = await import('/js/store.js');
+    store.guncelle(() => { gun(anahtar()).ogun.ara.push({ id: 'd8n', fid: null, ad: 'Elma', g: 150, por: 'hızlı', mik: 1, k: 78, p: 0, c: 21, f: 0, l: 4, s: 2 }); });` },
+  { id: 'C18-sablon', rota: 'ogunler', hedef: '[data-ipucu="sablonOner"]', once: `const { store, anahtar, gun, gunEkle } = await import('/js/store.js');
+    const o = 'kahvalti';
+    store.guncelle((s) => {
+      const l = [{ id: 'd8a', fid: 'haslanmis-yumurta', ad: 'Haşlanmış yumurta', g: 100, por: '1 adet (orta)', mik: 2, k: 155, p: 13, c: 1, f: 11, l: 0, s: 124 },
+        { id: 'd8b', fid: 'simit', ad: 'Simit', g: 110, por: '1 adet', mik: 1, k: 300, p: 9, c: 55, f: 6, l: 2, s: 400 }];
+      for (const i of [0, 1, 2]) gun(gunEkle(anahtar(), -i)).ogun[o] = l.map((x, j) => ({ ...x, id: x.id + i + j }));
+      s.sablonlar = [];
+      s.ipucu = { ...(s.ipucu || {}), ogrenme: { kapandi: true } }; delete s.ipucu.sablonOner;
+    });` },
+  { id: 'C19-menu', rota: 'ogunler', hedef: '.menu-tanitim' },
 ];
-const PROFIL = ['yeni', 'demo', 'ozet-sinir'].filter((x) => !sProfil || x === sProfil);
+const PROFIL = ['yeni', 'demo', 'tarti-3', 'ozet-sinir'].filter((x) => !sProfil || x === sProfil);
 const GENISLIK = [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const YUKSEKLIK = { 360: 780, 390: 844, 412: 915 };
@@ -48,12 +72,13 @@ const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2, kok: sKok 
 const { js, git, boyut, kapat } = t;
 let n = 0, sayi = 0;
 const sahneler = SAHNELER.filter((e) => !secili.length || secili.includes(e.id));
-const profilSahneleri = (profil) => sahneler.filter((e) => (e.profil || null) === (profil === 'ozet-sinir' ? 'ozet-sinir' : null));
+const profilSahneleri = (profil) => sahneler.filter((e) => (e.profiller ? e.profiller.includes(profil)
+  : profil === 'tarti-3' ? false : (e.profil || null) === (profil === 'ozet-sinir' ? 'ozet-sinir' : null)));
 const dosya = (id, g, tema, profil) => join(CIKTI, `${id}-${evre}-${g}-${tema}-${profil}.png`);
 async function ortala(e) {
   if (e.hedef) {
     for (let i = 0; i < 30 && !(await js(`return !!document.querySelector(${JSON.stringify(e.hedef)})`)); i++) await bekle(100);
-    await js(`document.querySelector(${JSON.stringify(e.hedef)})?.scrollIntoView({ block: 'center' })`);
+    await js(`document.querySelector(${JSON.stringify(e.hedef)})?.scrollIntoView({ block: ${JSON.stringify(e.blok || 'center')} })`);
   } else if (e.metin) {
     const bulundu = await js(`const k = document.querySelector(${JSON.stringify(e.icinde || '.sayfa')}); if (!k) return false;
       const el = [...k.querySelectorAll('b, span, p, li, div')].find((x) => !x.children.length && x.textContent.includes(${JSON.stringify(e.metin)}));
@@ -67,7 +92,10 @@ for (const profil of PROFIL) for (const tema of TEMA) for (const g of GENISLIK) 
   await boyut(g, YUKSEKLIK[g], 2, true);
   await git(`/?hazirla=${++n}#/daha`); await bekle(400);
   await profilYukle(js, profil, tema === 'gece' ? 'koyu' : 'acik');
+  let kirli = false;
   for (const e of profilSahneleri(profil)) {
+    if (e.once || kirli) { await profilYukle(js, profil, tema === 'gece' ? 'koyu' : 'acik'); kirli = false; }
+    if (e.once) { await js(e.once); kirli = true; }
     await git(`/?c=${++n}#/${e.rota}`); await bekle(800);
     if (e.hazirla) { await js(e.hazirla); await bekle(900); }
     await ortala(e);

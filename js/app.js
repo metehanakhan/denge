@@ -1,7 +1,7 @@
 // Denge — giriş noktası: yönlendirme, menüler, üst bar, servis çalışanı.
 import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
-import { ikon, esc, tarihYaz, gunAdi, gunKisa, AYLAR_K, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
+import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla } from './program.js';
 import { platform, yerel, hataDinle } from './surum.js';
@@ -10,6 +10,7 @@ import { sekmeSimgesi, harfKutusu } from './simgeler.js';
 import { bildirimleriBaslat } from './bildirim.js';
 import { hcBaslat } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
+import { rozetAc, bugunkuRozetler, tebrikNedeni } from './rozet.js';
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
@@ -71,11 +72,14 @@ export function selamlama(s = store.get(), simdi = new Date()) {
   const bugunA = anahtar(simdi);
   const h = simdi.getHours();
   let soz = h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
-  if (Object.values(s.rozetler || {}).includes(bugunA)) soz = 'Tebrikler';
+  // Denetim 8 / C11: tebrikin nedeni (o gün kazanılan rozetler) selamın altında yazılır
+  const rozetler = bugunkuRozetler(s, bugunA);
+  if (rozetler.length) soz = 'Tebrikler';
   else if (seriDurumu(bugunA, s).donus && s.profil.donusGoruldu !== seriDurumu(bugunA, s).donus.sonKayit) soz = 'Tekrar hoş geldin';
   // Koordinatör denetimi 6: yalnız ilk ad; ad yarıda kesilmez (sığmazsa selamSigdir yalnız selamı bırakır)
   const ad = (s.profil.ad || '').trim().split(/\s+/)[0] || '';
-  return ad ? { satir1: soz + ',', satir2: ad, metin: `${soz}, ${ad}`, soz } : { satir1: soz, satir2: '', metin: soz, soz };
+  const ek = { soz, rozetler: soz === 'Tebrikler' ? rozetler : [] };
+  return ad ? { satir1: soz + ',', satir2: ad, metin: `${soz}, ${ad}`, ...ek } : { satir1: soz, satir2: '', metin: soz, ...ek };
 }
 // Selam tek satıra sığmazsa yazı en çok %20 küçülür; yine sığmazsa yalnız selam kalır. Üç nokta yok.
 export function selamSigdir(h) {
@@ -98,15 +102,13 @@ function ustBarCiz(rota) {
     const etiket = g === bugunA ? 'Bugün' : g === gunEkle(bugunA, -1) ? 'Dün' : g === gunEkle(bugunA, 1) ? 'Yarın' : gunAdi(g);
     const sd = rota === 'bugun' ? seriDurumu() : null;
     const sl = rota === 'bugun' ? selamlama(s) : null;
-    const gd = new Date(g + 'T12:00:00'); const gunYazi = `${gd.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${gd.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
-    const gunKisaYazi = `${gunKisa(g)}, ${gd.getDate()} ${AYLAR_K[gd.getMonth()]}`;
     ustBar.classList.toggle('bugun-bas', rota === 'bugun');
     if (rota === 'bugun') {
       ustBar.innerHTML = `
       <div class="bb-sol">
-        <div class="bb-tarih"><button class="tarih-yazi" data-gun-sec aria-label="Tarih seç: ${esc(gunYazi)}"><span class="tarih-uzun">${esc(gunYazi.charAt(0).toLocaleUpperCase('tr') + gunYazi.slice(1))}</span><span class="tarih-kisa" aria-hidden="true">${esc(gunKisaYazi.charAt(0).toLocaleUpperCase('tr') + gunKisaYazi.slice(1))}</span></button>
-          <button class="ikon-dugme bb-ok" data-gun="-1" aria-label="Önceki gün">${ikon('sol', 'k')}</button>${g < bugunA ? `<button class="ikon-dugme bb-ok" data-gun="1" aria-label="Sonraki gün">${ikon('sag', 'k')}</button>` : ''}</div>
+        ${tarihSatiri(g, bugunA)}
         <h1 class="karsilama"${g === bugunA ? ` data-tam="${esc(sl.metin)}" data-soz="${esc(sl.soz)}"` : ''}>${g === bugunA ? esc(sl.metin) : esc(etiket)}</h1>
+        ${g === bugunA && sl.rozetler.length ? `<button class="bb-neden" data-bugun-rozet="${sl.rozetler[0]}">${ikon('yildiz', 'k')}<span>${esc(tebrikNedeni(sl.rozetler))}</span>${ikon('sag', 'k')}</button>` : ''}
       </div>
       <div class="bb-sag">${sd.gun >= 2 ? `<span class="seri-cip" title="${sd.gun} gün üst üste kayıt">${ikon('alev', 'k')}${sd.gun}<span class="birim">gün</span></span>` : ''}
         <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${harfKutusu(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'), 44)}</a></div>
@@ -129,6 +131,8 @@ function ustBarCiz(rota) {
 }
 
 ustBar.addEventListener('click', (e) => {
+  const rz = e.target.closest('[data-bugun-rozet]');
+  if (rz) { rozetAc(rz.dataset.bugunRozet); return; }
   const ileri = e.target.closest('[data-gun]');
   if (ileri) {
     const yeni = gunEkle(ortak.gun, +ileri.dataset.gun);

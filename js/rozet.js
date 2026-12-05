@@ -80,19 +80,31 @@ export function rozetKutla() {
   if (!yeni.length) return;
   const goster = () => {
     if (document.querySelector('.sayfa-arka, .tur-kok')) { setTimeout(goster, 1500); return; }
-    const r = yeni[0];
     titret([30, 60, 30]);
-    sayfaAc({
-      baslik: 'Yeni rozet',
-      icerik: `<div class="rozet-kutlama">
-          <div class="rozet-buyuk">${ikon(r.ikon, 'b')}<span class="kivilcim"></span></div>
-          <h3>${esc(r.ad)}</h3><p class="ikincil">${esc(r.aciklama)}</p>
-          ${yeni.length > 1 ? `<p class="ikincil kucuk">Ayrıca: ${yeni.slice(1).map((x) => esc(x.ad)).join(', ')}</p>` : ''}
-        </div>
-        <button class="dugme tam" data-kapat>Devam</button>`,
-    });
+    sayfaAc({ baslik: 'Yeni rozet', icerik: kutlamaIcerik(yeni[0], yeni.slice(1)) });
   };
   setTimeout(goster, 600);
+}
+const kutlamaIcerik = (r, ek = []) => `<div class="rozet-kutlama">
+          <div class="rozet-buyuk">${ikon(r.ikon, 'b')}<span class="kivilcim"></span></div>
+          <h3>${esc(r.ad)}</h3><p class="ikincil">${esc(r.aciklama)}</p>
+          ${ek.length ? `<p class="ikincil kucuk">Ayrıca: ${ek.map((x) => esc(x.ad)).join(', ')}</p>` : ''}
+        </div>
+        <button class="dugme tam" data-kapat>Devam</button>`;
+// Denetim 8 / C11: o gün kazanılan rozetler (ROZETLER sırasıyla) ve tebrik satırının yazısı ("İlk tam gün rozeti";
+// birden çoksa "…, +1 rozet")
+export const bugunkuRozetler = (s, gun) => ROZETLER.filter((r) => s.rozetler?.[r.id] === gun).map((r) => r.id);
+export function tebrikNedeni(ids = []) {
+  const r = ROZETLER.find((x) => x.id === ids[0]);
+  return r ? `${r.ad} rozeti${ids.length > 1 ? `, +${ids.length - 1} rozet` : ''}` : '';
+}
+// Denetim 8 / C11: Bugün'deki tebrik satırı o gün kazanılan rozeti açar (aynı gün kazanılan diğerleri "Ayrıca")
+export function rozetAc(id) {
+  const s = store.get();
+  const r = ROZETLER.find((x) => x.id === id);
+  if (!r) return;
+  const gun = s.rozetler?.[id];
+  sayfaAc({ baslik: 'Rozet', icerik: kutlamaIcerik(r, ROZETLER.filter((x) => x.id !== id && gun && s.rozetler?.[x.id] === gun)) });
 }
 
 // K8 metin diyeti: İlerleme'de son kazanılan 2 rozet ve en yakın 1 rozet; tamamı "Tümü" penceresinde

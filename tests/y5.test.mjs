@@ -76,9 +76,11 @@ test('Öğünler: öneri kartı 3. tekrarda çıkar, kapatılınca bir daha çı
   store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(b, -20), isaret: {}, kutlanan: {} }; });
   let h = ogunlerCiz();
   assert.match(h, /data-ipucu="sablonOner"/);
-  assert.match(h, /Bunu şablon yapalım mı\?/);
-  assert.match(h, /data-sablon-oner="kahvalti"/);
-  assert.ok(!/class="kk-metin"/.test(h.slice(h.indexOf('data-ipucu="sablonOner"'))), 'kart metinsiz (koordinatör kararı)');
+  // Denetim 8 / C18: öneri kahvaltı kartının içinde tek satır, öğün adıyla
+  assert.match(h, /data-sablon-oner="kahvalti">Kahvaltı menünü şablon yap</);
+  const kart = h.slice(h.indexOf('data-ogun-kart="kahvalti"'), h.indexOf('data-ogun-kart="ogle"'));
+  assert.match(kart, /data-ipucu="sablonOner"/, 'ilgili öğün kartının içinde');
+  assert.ok(!/class="kk-metin"/.test(h.slice(h.indexOf('data-ipucu="sablonOner"'))), 'açıklama metni yok (koordinatör kararı)');
   ipucuKapat('sablonOner');
   h = ogunlerCiz();
   assert.ok(!/data-ipucu="sablonOner"/.test(h), 'kapatılan kart bir daha çıkmaz');
