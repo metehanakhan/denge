@@ -16,6 +16,8 @@ const KAPANMA = 4000;
 let acik = null;
 
 export const okundu = (id, s = store.get()) => !!s.okunanHikayeler?.[id];
+// Açık hikâyenin denetimi (tools/hikaye-tasma.mjs; başka modülün açtığı hikâyeler için)
+export const acikHikaye = () => acik;
 
 /**
  * @param {{ id?: string, konu: string, tur?: 'bilgi'|'rehber',
@@ -54,6 +56,25 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
   document.body.appendChild(kok);
   document.body.classList.add('kilitli');
   const pencere = kok.querySelector('.hk-pencere');
+  // Metin alanı: konunun en uzun kartı kadar (Denetim 8 A1). Bütün kartlar aynı pencerede, görsel ve başlık kaymaz;
+  // kısa konularda boşluk kalmaz. Yazı tipi yüklenince ve genişlik değişince yeniden ölçülür.
+  const metinOlc = () => {
+    let en = 0;
+    for (const m of pencere.querySelectorAll('.hk-metin')) {
+      let h = 0;
+      for (const c of m.children) {
+        const cs = getComputedStyle(c);
+        h += c.getBoundingClientRect().height + parseFloat(cs.marginBottom) + (c.matches('.hk-eylem, .hk-ikili') ? 0 : parseFloat(cs.marginTop));
+      }
+      en = Math.max(en, h);
+    }
+    pencere.style.setProperty('--hk-metin', `${Math.ceil(en) + 2}px`);
+  };
+  metinOlc();
+  document.fonts?.ready?.then(() => { if (!kapandi) metinOlc(); });
+  let sonEn = innerWidth;
+  const boyut = () => { if (innerWidth !== sonEn) { sonEn = innerWidth; metinOlc(); } };
+  addEventListener('resize', boyut);
   const sayfalar = [...kok.querySelectorAll('.hk-kart')];
   const seritler = [...kok.querySelectorAll('.hk-serit span')];
   const duyuru = kok.querySelector('[data-hk-duyuru]');
@@ -89,7 +110,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
       el.classList.toggle('once', j < n);
       el.classList.toggle('sonra', j > n);
       el.setAttribute('aria-hidden', String(j !== n));
-      if (j === n) for (const x of el.querySelectorAll('.hk-belir, .hk-dol, .hk-yuz')) { x.style.animation = 'none'; void x.getBoundingClientRect(); x.style.animation = ''; }
+      if (j === n) for (const x of el.querySelectorAll('.hk-belir, .hk-dol')) { x.style.animation = 'none'; void x.getBoundingClientRect(); x.style.animation = ''; }
     });
     const sonSure = n === son && !sondaBekle() && !hareketsiz;
     seritler.forEach((sp, j) => { sp.className = j < n ? 'bitti' : j === n ? (hareketsiz || sondaBekle() ? 'bitti' : sonSure ? 'simdi son' : 'simdi') : ''; });
@@ -108,6 +129,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
     kapandi = true;
     clearTimeout(zaman);
     document.removeEventListener('keydown', tus, true);
+    removeEventListener('resize', boyut);
     katman(gecmistenMi === true);
     kok.classList.add('kapaniyor');
     if (!document.querySelector('.sayfa-arka')) document.body.classList.remove('kilitli');

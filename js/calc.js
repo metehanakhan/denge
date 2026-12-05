@@ -777,6 +777,14 @@ export function kaloriBandi(hedef) {
 // ---------- Hareketin hedefe eklenmesi ----------
 // Hareket katsayısı zaten belli bir günlük adımı içerir; yalnızca bunun üstü sayılır.
 export const ADIM_TABANI = { 1.2: 3000, 1.375: 6000, 1.55: 9000, 1.725: 12000 };
+// 1. hafta (öğrenme haftası): kalori hedefi gösterilmez, yalnızca yenen yazılır. Yaprak işlev (yalnız store): program.js
+// ve hikayeler.js buradan alır; hikayeler.js'in program → hikaye.js zinciri kurmaması için (Denetim 8 K3).
+export function ogrenmeHaftasi(a = anahtar(), s = store.get()) {
+  if (!s.program?.aktif || !s.program?.baslangic) return false;
+  const n = gunFarki(s.program.baslangic, a) + 1;
+  return n >= 1 && n <= 7;
+}
+
 export function hareketEki(a, pl = plan()) {
   const p = store.get().profil;
   const g = gunOku(a);
