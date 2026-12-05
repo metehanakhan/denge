@@ -447,6 +447,13 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — Paket 2 birleşik son K3 (on/1.15.0 d5ffdca): ENGELLİ, Sıra 2'ye eklendi (6 Aralık)
+- **E1 (C47):** "830", "930", "8:30" yazarken "83:0" olup alandan çıkınca sessizce eski saate dönüyor; hatırlatma eski saatte kuruluyor. Yalnız dört rakam çalışıyor. Yapıştırılan "123" ise 01:23 kabul ediliyor (tutarsız).
+- **E2 (C31):** "1 gün daha tamamlayınca hedefin ayarlanır" sözü tutmuyor; 7/7'den sonra güven (sd < 220) ~20 gün daha bekliyor.
+- **E3 (= koordinatörün T5'i):** 360 px'te 1. hafta Öğünler kahraman kartının sağ bloğu alt satıra inip sola yaslanıyor.
+- **Doğrulananlar:** D2 güvenlik gerçek tarayıcıda (4 kurulum); 155 dosya `node --check`; C20 dört haneli taşma yok; C2↔C36 tek simge kalıbı; A4 1–7. gün kcal'de "kaldı" yok, N her yerde aynı; güvenlik satırlarına dokunulmamış; kırmızı yalnız silmede; ilk yükleme 30 modül. Kapılar: birim 518/518, K8, hikaye-tasma 3.504 kart 0 px, taşma temiz; duman 27/28 (gece yarısı Adım R3: HC örnek verisi 7–9 saatlerinde; saate bağlı test kırılganlığı).
+- **Öneriler (Paket 3 adayı):** öğrenme sayaçlarının çokluğu; İlerleme kalori kartı ve haftalık menüde 1. hafta tonu; tonlu düğmenin tehlike kırmızısına yakınlığı; haftanın özeti kutularında C2 kalıbı; Hatırlatmalar Su seçicisi 360'ta "2 saa"; geçersiz saatte uyarı; hamilelikte plan çelişkisi (yolculuk denetimi P0-1 ile aynı).
+
 ### Şef — 30 GÜNLÜK YOLCULUK DENETİMİ (kullanıcı görevi 5 Aralık 23:20; on/1.15.0 d5ffdca; sıra koordinatörde)
 Kadın (tansiyon + şeker ilacı, gece) ve erkek (Deniz, gün) yolculuğu, gerçek tarayıcı, sahte tarih; ~70 görüntü scratchpad'de (`30gun/`). Kod değişmedi.
 - **P0-1 (güvenlik):** Hamilelik/emzirme seçilince `plan()` yine açık veriyor (ör. 841 kcal) ve 2. haftadan "hedefi aşma" görevi geliyor. Öneri: açık 0, görevler kayıt odaklı (`calc.js plan`, `content.js`, `program.js`).
