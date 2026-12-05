@@ -330,7 +330,7 @@ await adim('Tek tartıda grafik boş kalmaz: ilk hafta tartı noktası ve "7 tar
   dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-tartilar circle") && /7 tartıdan sonra/.test(document.querySelector("[data-tur=\\"kilo\\"]").textContent)'), 'ilk hafta görünümü yok');
 });
 
-await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim', async () => {
+await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim; tansiyon Ekle → Kaydet → sayfa yenilenir', async () => {
   await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.profil.tema = 'koyu'; store.iceAktar(JSON.stringify(v));`);
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const denetle = async (ad, kok = 'document') => {
@@ -365,6 +365,17 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   dogrula(await js(`return document.querySelectorAll('.g-durumlar .g-kucuk').length === 4`), 'Sağlık 2×2 durum kartları');
   await js(`(await import('/js/saglikEkran.js')).saglikAc('tansiyon')`); await bekle(700);
   await denetle('Tansiyon', "document.querySelector('.sayfa')");
+  // Y-06 (K3): tansiyon Ekle → Kaydet → Ekle alt sayfası kapanır, ana sayfa yenilenir (üst durum ve geçmiş yeni ölçümle)
+  const tnOnce = await js(`return document.querySelector('.saglik-sayfa [data-g-deger]')?.textContent.trim()`);
+  await js(`document.querySelector('.saglik-sayfa [data-saglik-ekle]').click()`); await bekle(600);
+  dogrula(await js(`return !!document.querySelector('.saglik-ekle [data-b]') && /mmHg/.test(document.querySelector('.saglik-ekle').textContent)`), 'Tansiyon ekle alt sayfası ya da mmHg yok');
+  await js(`const s = document.querySelector('.saglik-ekle'); const yaz = (k, v) => { const g = s.querySelector(k); g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); }; yaz('[data-b]', '126'); yaz('[data-k]', '82'); s.querySelector('[data-kaydet]').click();`);
+  await bekle(700);
+  const tnSonra = await js(`return { ekle: !!document.querySelector('.saglik-ekle'), deger: document.querySelector('.saglik-sayfa [data-g-deger]')?.textContent.trim(), ilk: document.querySelector('.saglik-sayfa .liste .liste-ogesi b')?.textContent.trim() }`);
+  dogrula(!tnSonra.ekle && /^126\/82/.test(tnSonra.deger || '') && /^126\/82/.test(tnSonra.ilk || ''), `Kaydet sonrası sayfa yenilenmedi: önce ${tnOnce}, sonra ${JSON.stringify(tnSonra)}`);
+  // Geri al: yeni kaydı sil, durum eskiye döner
+  await js(`document.querySelector('.saglik-sayfa .liste [data-sil]').click()`); await bekle(500);
+  dogrula(await js(`return document.querySelector('.saglik-sayfa [data-g-deger]')?.textContent.trim()`) === tnOnce, 'silince durum geri dönmedi');
   await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
   await git('/?g=3#/bugun'); await bekle(700);
   await js(`(await import('/js/adimEkran.js')).adimDetayAc()`); await bekle(700);

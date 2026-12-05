@@ -734,11 +734,40 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .tahlil-satir label { display: grid; gap: 2px; }
 .tahlil-satir label b { color: var(--metin-guclu); }
 .tahlil-satir [data-deg] { grid-column: 1 / -1; }
+.tahlil-satir [data-deg]:empty { display: none; }
+/* Y-07: değer girilince satırın altında aralık şeridi (renk değerin sınıfından; yazı değer + birim + sınıf adı) */
+.th-serit .kk-aralik { margin-top: 2px; }
+.th-serit.th-iyi { --kk-renk: #2DB872; } .th-serit.th-uyari { --kk-renk: #F4A63B; } .th-serit.th-guvenlik { --kk-renk: #FF8E7A; }
+:root[data-tema="acik"] .th-serit.th-iyi { --kk-renk: #1B7F4B; } :root[data-tema="acik"] .th-serit.th-uyari { --kk-renk: #9A5B00; } :root[data-tema="acik"] .th-serit.th-guvenlik { --kk-renk: #B54A1F; }
+/* Y-06: sağlık alt sayfaları (durum, grafik, "Nasıl ölçülür?" + "Ekle"; boş durum; geçmişin kalanı "Tümü" altında) */
+.sg-eylem { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b-2); }
+.sg-eylem .dugme { min-width: 0; padding-left: var(--b-2); padding-right: var(--b-2); }
+.sg-eylem.bos { grid-template-columns: 1fr; }
+.sg-bos { padding-top: var(--b-5); }
+.sg-bos::before { display: none; }
+.sg-tumu summary { display: inline-flex; align-items: center; min-height: var(--dokun); cursor: pointer; font-size: var(--y-14); font-weight: 700; color: var(--metin-2); list-style: none; }
+.sg-tumu summary::-webkit-details-marker { display: none; }
+.sg-tumu summary::after { content: ''; width: 7px; height: 7px; margin-left: var(--b-2); border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+.sg-tumu[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.sg-ust { display: flex; align-items: center; justify-content: space-between; gap: var(--b-2); margin-top: var(--b-2); }
+/* Y-08: form testi satırı: simge, tek satır ad + geçmiş değer çipi, giriş */
+.form-satir { display: grid; grid-template-columns: 32px minmax(0, 1fr) 118px; gap: var(--b-1) var(--b-3); align-items: center; padding: var(--b-2) 0; border-bottom: 1px solid rgb(var(--k-cizgi) / .45); }
+.form-satir .fs-ad { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.form-satir .fs-ad b { color: var(--metin-guclu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.form-satir .fs-cip { font-size: 11px; font-weight: 600; padding: 2px var(--b-2); }
+.ozet-notlar { gap: var(--b-2); }
 .tahlil-tablo { overflow-x: auto; }
 .tahlil-tablo table { width: 100%; border-collapse: collapse; font-size: var(--y-14); font-variant-numeric: tabular-nums; }
 .tahlil-tablo th, .tahlil-tablo td { padding: var(--b-2) var(--b-2); text-align: right; border-bottom: 1px solid rgb(var(--k-cizgi) / .45); white-space: nowrap; }
 .tahlil-tablo th:first-child { text-align: left; color: var(--metin-2); font-weight: 600; }
 .tahlil-tablo td.uyari { color: var(--uyari); font-weight: 700; } .tahlil-tablo td.guvenlik { color: var(--risk-metin); font-weight: 700; }
+/* Y-06: sağlık alt sayfalarında kırmızı yok (yalnız acil kartta, UYARI_KARTLARI): yüksek değer mercan (kk-saglik rengi);
+   Gün temasında AA karşıtlık (≥ 4,5:1) için koyu tonlar; Ekle alt sayfası (.saglik-ekle) da aynı. Acil rozet (.g-k-acil,
+   ≥ 180/110) değişmez. Testi: tests/saglik-gosterim.test.mjs (karşıtlık hesabı). */
+.saglik-sayfa, .saglik-ekle { --yuksek-metin: #FF8E7A; }
+:root[data-tema="acik"] :is(.saglik-sayfa, .saglik-ekle) { --yuksek-metin: #B54A1F; --g-aralik-yazi: #1B7F4B; }
+.saglik-sayfa .tahlil-tablo td.guvenlik, .saglik-sayfa span.guvenlik:not(.rozet) { color: var(--yuksek-metin); }
+.saglik-sayfa .rozet.guvenlik { background: rgb(255 142 122 / .16); color: var(--yuksek-metin); }
 .g-ikinci { stroke: var(--karb); stroke-width: 2; }
 .g-ikinci-nokta { stroke: var(--karb); }
 .g-sinir { stroke: var(--uyari); stroke-dasharray: 3 5; stroke-width: 1.2; opacity: .6; }
@@ -2189,6 +2218,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
   --g-kutu: rgb(20 32 27 / .045); --g-kutu-cizgi: rgb(20 32 27 / .08); --g-kutu-ust: #3FCF8E;
   --g-denge-sol: #6C5CE7; --g-denge-orta: #C3C9D3; --g-denge-sag: #E8833A; --g-denge-dugme: #FFFFFF; --g-denge-halka: #14201B;
   --g-saglik: #E8604A; --g-gelecek: rgb(20 32 27 / .035);
+  --g-saglik-yazi: #B54A1F; /* K3: mercan durum yazısı, beyazda 5,3:1 (dolgu ve nokta --g-saglik kalır) */
 }
 .g-svg { display: block; max-width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
 .g-svg:focus { outline: none; }
