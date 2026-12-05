@@ -263,7 +263,8 @@ export function liste(satirlar, arti = false) {
 
 // Besin kabarcıkları: [[ad, renk]] — birbirine binmez, yazı zemine göre renk alır
 export function kabarcik(liste) {
-  const yer = [[82, 96, 48], [196, 84, 44], [120, 186, 40], [226, 178, 40]];
+  const n = Math.min(4, liste.length);
+  const yer = n <= 2 ? [[92, 120, 50], [208, 120, 50]] : n === 3 ? [[86, 92, 46], [206, 92, 46], [146, 180, 44]] : [[82, 96, 48], [196, 84, 44], [120, 186, 40], [226, 178, 40]];
   return S(liste.slice(0, 4).map(([ad, renk], i) => {
     const [x, y, r] = yer[i];
     return `<g ${B(i * 0.3)}><circle class="${RENK[renk] || 'hk-v'}" cx="${x}" cy="${y}" r="${r}"/>${yazi(x, y + 5, ad, { sinif: ust(renk), boy: sigdir(ad, 15, r * 2 - 18) })}</g>`;

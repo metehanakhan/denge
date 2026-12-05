@@ -1105,7 +1105,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hk-kart.sonra { transform: translateX(100%); opacity: 0; pointer-events: none; }
 .hk-kart.once { transform: translateX(-30%); opacity: 0; pointer-events: none; }
 /* Denetim 8 A1: görsel alanı sabit yükseklikte; metin uzunluğu SVG'yi ve başlığı kaydırmaz */
-.hk-gorsel { flex: none; height: clamp(180px, 34vh, 260px); min-height: 0; display: grid; place-items: center; }
+.hk-gorsel { flex: none; height: var(--hk-gorsel, clamp(180px, 34vh, 260px)); min-height: 0; display: grid; place-items: center; }
 .hk-gorsel .hk-svg { width: 100%; height: 100%; max-width: 380px; overflow: visible; }
 .hk-resim { width: 100%; max-width: 420px; max-height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-3); background: var(--yuzey); }
 .hk-metin { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; z-index: 3; }
@@ -1218,7 +1218,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hikaye { display: grid; place-items: center; padding: 18px; background: rgb(5 8 18 / .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); touch-action: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hikaye { background: rgb(5 8 18 / .7); } }
 :root[data-tema="acik"] .hikaye { background: rgb(14 20 48 / .38); }
-.hk-pencere { position: relative; width: 100%; max-width: 420px; height: min(600px, calc(100vh - 36px)); height: min(600px, calc(100dvh - 36px)); background: var(--zemin); border: 1px solid var(--cizgi); border-radius: var(--r-4); overflow: hidden; animation: hk-buyu .32s var(--egri); }
+.hk-pencere { position: relative; width: 100%; max-width: 420px; --hk-gorsel: clamp(180px, 34vh, 260px); height: min(calc(var(--hk-gorsel) + 88px + 240px), calc(100vh - 36px)); height: min(calc(var(--hk-gorsel) + 88px + 240px), calc(100dvh - 36px)); background: var(--zemin); border: 1px solid var(--cizgi); border-radius: var(--r-4); overflow: hidden; animation: hk-buyu .32s var(--egri); }
 @keyframes hk-buyu { from { opacity: 0; } }
 .hikaye.kapaniyor .hk-pencere { transform: scale(.96); transition: transform 200ms var(--egri); }
 .hk-pencere .hk-serit { top: 14px; left: 18px; right: 18px; max-width: none; margin: 0; }
