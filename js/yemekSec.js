@@ -349,7 +349,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         </div>
         <div data-gram-cetvel></div>
       </div>
-      <div class="alan"><span class="etiket">Öğün</span><div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div></div>
+      <div class="alan"><span class="etiket">Öğün</span><div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div></div>
       <div class="kart duz" data-onizleme></div>
       <div class="satir" style="gap:var(--b-3)">
         ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Sil">${ikon('sil')}</button>` : ''}
@@ -487,7 +487,7 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin() }) {
         <div class="alan"><label>Karbonhidrat</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-c placeholder="—"><span>g</span></div></div>
         <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f placeholder="—"><span>g</span></div></div>
       </div>
-      <div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
+      <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
       <button class="dugme tam" data-kaydet>Ekle</button>`,
   });
   sayfa.addEventListener('click', (e) => {

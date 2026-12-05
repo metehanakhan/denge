@@ -59,8 +59,9 @@ export function ogrenmeHaftasi(a = anahtar()) {
 
 // Denetim 8 / A4: öğrenme haftasının tek dili. 1. haftada "kaldı" denmez; hedef soluk ve "≈" ile yazılır.
 // Sayı her yerde plan().hedef'ten gelir (kurulumun son ekranı aynı plan() ile, hareket payı olmadan).
-export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
-export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
+// Dar yerde yalnız parantezden önce kırılır ("Hedef 2. haftada" bölünmez)
+export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
+export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
 // O gün en az bir kalem yazılan öğün sayısı ("3 öğün")
 export const yazilanOgunSayisi = (g) => OGUNLER.filter((o) => g?.ogun?.[o.id]?.length).length;
 

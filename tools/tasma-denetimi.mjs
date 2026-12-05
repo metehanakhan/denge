@@ -7,6 +7,7 @@
 //   2. Ekrandan taşan öğe: kutusu görünür alanın dışına çıkan ve yatay kaydırılan/kırpılan bir atası olmayan öğe
 //   3. Kesilen metin: overflow gizli, metni sığmıyor ve üç nokta (text-overflow: ellipsis) yok
 //   4. Büzüşen grafik: görünür grafik ya da halka SVG'si 20 px'ten küçük
+//   5. Kesik çip (Denetim 8 / A7): taşan yatay çip satırında kenar soluklaştırma maskesi yok
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 
@@ -68,6 +69,10 @@ const OLC = `return (() => {
     const s = getComputedStyle(e);
     if (e.childElementCount === 0 && (e.innerText || '').trim() && (s.overflow === 'hidden' || s.overflowX === 'hidden') && e.scrollWidth > e.clientWidth + 1 && s.textOverflow !== 'ellipsis' && s.whiteSpace === 'nowrap')
       sorun.push({ tur: 'kesik-metin', ayrinti: ad(e) });
+    // 5. kenarda kesik çip (Denetim 8 / A7): taşan yatay çip satırında kenar soluklaştırma maskesi şart
+    const mk = s.maskImage || s.webkitMaskImage || 'none';
+    if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.children.length > 1 && [...e.children].every((c) => /^(BUTTON|A)$/.test(c.tagName)) && mk === 'none')
+      sorun.push({ tur: 'kesik-cip', ayrinti: ad(e) });
   }
   return sorun;
 })()`;

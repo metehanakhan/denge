@@ -77,8 +77,8 @@ test('A4: kurulumun son ekranı ile Bugün aynı sayıyı gösterir; 2.110/2.120
   kurulumuBitir(bugun);
   assert.equal(kurulum, 2120);
   assert.equal(calc.plan().hedef, kurulum, 'kurulum biter bitmez Bugün aynı plan hedefini görür');
-  assert.equal(pr.ogrenmeHedefYazisi(calc.plan()), 'Hedef 2. haftada (≈2.120)');
-  assert.equal(pr.kurulumOgrenmeYazisi(calc.plan({ ...TASLAK, uyarlanabilir: false })), '1. hafta: sadece yaz. 2. haftadan hedefin ≈2.120 kcal.');
+  assert.equal(pr.ogrenmeHedefYazisi(calc.plan()).replace(/ /g, ' '), 'Hedef 2. haftada (≈2.120)');
+  assert.equal(pr.kurulumOgrenmeYazisi(calc.plan({ ...TASLAK, uyarlanabilir: false })).replace(/ /g, ' '),'1. hafta: sadece yaz. 2. haftadan hedefin ≈2.120 kcal.');
   // "yeni" profili: 3 tartı (120 → 119,1) ve boyun/bel ölçüsü → hedef 10 kcal düşer; bu yüzden 1. haftada "≈"
   store.guncelle((s) => { s.profil.kilo = 119.1; s.olcum = [{ t: bugun, boyun: 44.5, bel: 124 }]; });
   assert.equal(calc.plan().hedef, 2110);

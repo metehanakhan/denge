@@ -121,7 +121,7 @@ export function render(kok) {
     <details class="kart genis ayrinti-kart" data-oneri-kart${oneriAcik ? ' open' : ''}>
       <summary class="kart-bas">${ikon('ampul')}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `Kalan ${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
       ${oneriVar ? `
-        <div class="cip-sira" style="margin-bottom:var(--b-2)">${OGUNLER.map((o) => `<button class="cip" data-oneri-ogun="${o.id}" aria-pressed="${o.id === aktifOneri}">${o.ad}</button>`).join('')}</div>
+        <div class="bolumlu ogun-secici" role="group" aria-label="Öğün" style="margin-bottom:var(--b-2)">${OGUNLER.map((o) => `<button class="cip" data-oneri-ogun="${o.id}" aria-pressed="${o.id === aktifOneri}">${o.ad}</button>`).join('')}</div>
         <div class="liste">${oneriler.length ? oneriler.map((a) => `
           <button class="liste-ogesi" data-oneri="${a.b.id}">
             <span class="esnek"><b>${esc(a.b.ad)}</b><span>${esc(a.porAd)}, ${a.protein} g protein</span></span>
@@ -191,9 +191,9 @@ export function render(kok) {
   };
 
   kok.querySelector('[data-oneri-kart]')?.addEventListener('toggle', (e) => { oneriAcik = e.target.open; });
-  // Seçili gün şeridin ortasına gelsin (sayfa dikey kaymasın)
-  const ser = kok.querySelector('.gun-seridi'), sec = ser?.querySelector('[aria-current]');
-  if (ser && sec) ser.scrollLeft = sec.offsetLeft - ser.clientWidth / 2 + sec.offsetWidth / 2;
+  // Denetim 8 / A7: şerit en sağa kayar; son gün (bugün ya da seçili günün 3 gün sonrası) en sağda, seçili gün görünür
+  const ser = kok.querySelector('.gun-seridi');
+  if (ser) ser.scrollLeft = ser.scrollWidth;
   if (tarih === anahtar()) turKontrol('ogunler');
 }
 

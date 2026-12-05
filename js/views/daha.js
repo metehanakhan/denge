@@ -199,7 +199,7 @@ function orucKart(s) {
     return `<section class="kart" data-oruc-kart>
       <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç</h2></div>
       <p class="ikincil">Son öğününü bitirince başlat; isteğe bağlı. <button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
-      <div class="cip-sira" style="margin:var(--b-3) 0">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
+      <div class="cip-sira" style="margin-block:var(--b-3)">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
       <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
       ${son ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son oruç: ${ondalik(son.saat)} saat (${tarihYaz(son.t, true)})${o.gecmis.length > 1 ? `, toplam ${o.gecmis.length} oruç` : ''}</p>` : ''}
     </section>`;

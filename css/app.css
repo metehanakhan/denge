@@ -241,6 +241,15 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
 .metin-dugme { background: none; border: 0; color: var(--metin); font-weight: 600; padding: var(--b-2) var(--b-1); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--soluk); font-size: var(--y-14); }
 .cip-sira { display: flex; gap: var(--b-2); overflow-x: auto; padding: var(--b-2) 2px var(--b-2); scrollbar-width: none; margin: calc(-1 * var(--b-1)) -2px -2px; }
 .cip-sira::-webkit-scrollbar { display: none; }
+/* Denetim 8 / A7 (kalıp tamiri): yatay kaydıran bütün çip satırları kenarda kesik görünmez. Satır kenar boşluğuna
+   taşar (negatif kenar payı), ilk ve son çipe 16 px iç boşluk kalır; o 16 px soluklaşır. Kaydırılınca kenara gelen
+   çip sertçe kesilmez, solarak kaybolur. Saran satırlar (.sar, .sarili) ve bölümlü denetim bunun dışında. */
+.cip-sira, .gun-seridi, .fav-serit, .el-kartlar, .ogun-kart .hizli-cipler {
+  --solma: 16px;
+  margin-inline: calc(-1 * var(--solma)); padding-inline: var(--solma); scroll-padding-inline: var(--solma);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--solma), #000 calc(100% - var(--solma)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--solma), #000 calc(100% - var(--solma)), transparent);
+}
 .cip {
   flex: none; border: 1px solid var(--cizgi); background: rgb(var(--k-yuzey) / .5); color: var(--metin);
   border-radius: var(--r-tam); padding: var(--b-2) var(--b-4); font-size: var(--y-14); font-weight: 600; white-space: nowrap;
@@ -251,6 +260,8 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
 .bolumlu { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-2); background: rgb(var(--k-zemin) / .6); border: 1px solid rgb(var(--k-cizgi) / .7); }
 .bolumlu .cip { border: 0; background: none; border-radius: var(--r-1); padding: var(--b-2) var(--b-1); min-height: 40px; white-space: normal; line-height: 1.15; }
 .bolumlu .cip[aria-pressed="true"] { background: var(--metin); color: var(--zemin); }
+/* Öğün seçici (porsiyon, hızlı ekle, menü, öneri): kaydırmasız 4 eşit segment, "Ara öğün" tek satır (A7) */
+.bolumlu.ogun-secici .cip { white-space: nowrap; padding-inline: 2px; }
 .uclu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); }
 .uclu .dugme { flex-direction: column; gap: 2px; min-height: 56px; padding: var(--b-2) var(--b-1); font-size: var(--y-12); line-height: 1.2; }
 .secenek {
@@ -817,7 +828,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .alis-oge.alindi b { text-decoration: line-through; color: var(--soluk); }
 
 /* ---------- Koçluk ---------- */
-.cip-sira.sarili { flex-wrap: wrap; overflow: visible; }
+.cip-sira.sarili { flex-wrap: wrap; overflow: visible; margin-inline: -2px; padding-inline: 2px; -webkit-mask-image: none; mask-image: none; }
 .neden-blok { margin-top: var(--b-3); padding: var(--b-3) var(--b-3); border-radius: var(--r-kucuk); background: rgb(167 139 250 / .1); display: grid; gap: var(--b-2); }
 .neden-blok .ikon-dugme { width: 44px; height: 44px; margin: calc(-1 * var(--b-2)) calc(-1 * var(--b-2)) calc(-1 * var(--b-2)) 0; }
 .aclik-olcek { display: grid; grid-template-columns: auto 1fr 24px; align-items: center; gap: var(--b-3); }
@@ -1204,7 +1215,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .yogunluk-not .ikon-dugme { width: 36px; height: 36px; min-width: 36px; }
 
 /* Uyku kalitesi gibi kısa seçenek dizileri telefonda kesilmesin: alt satıra sarar (Tur 2) */
-.cip-sira.sar { flex-wrap: wrap; overflow: visible; }
+.cip-sira.sar { flex-wrap: wrap; overflow: visible; margin-inline: -2px; padding-inline: 2px; -webkit-mask-image: none; mask-image: none; }
 /* Tarif sihirbazı yağ/salça satırı: uzun adda sayaç alta kaymasın, hep sağda kalsın (Tur 2) */
 .yag-satir { flex-wrap: nowrap; gap: var(--b-3); }
 .yag-satir > span:first-child { flex: 1; min-width: 0; }
@@ -1482,7 +1493,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-plan-hedef b { font-size: 4.25rem; line-height: 1; font-weight: var(--sayi-agirlik); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .k-plan-hedef b .birim { font-size: 1.25rem; }
 .k-plan-hedef > span { color: var(--metin-2); margin-top: 6px; }
-.k-plan-hedef .k-yaklasik { font-style: normal; color: var(--metin-2); font-weight: 300; margin-right: 2px; }
+.k-plan-hedef .k-yaklasik { font-style: normal; color: var(--metin-2); font-weight: 400; font-size: .5em; vertical-align: .3em; margin-right: 4px; }
 .k-plan-hedef.ogrenme > span { margin-top: 10px; line-height: 1.4; text-wrap: pretty; }
 .k-proj { margin: 22px 0 0; }
 .k-proj svg { width: 100%; height: auto; display: block; }
@@ -1713,9 +1724,9 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
    R5 — Öğünler ve yemek ekle
    ===================================================================================================== */
 /* Gün şeridi: yatay tarih çipleri, seçili gün dolu, kayıtlı günde nokta */
-.gun-seridi { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 14px; scroll-snap-type: x proximity; }
+.gun-seridi { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 2px 14px; scroll-snap-type: x proximity; }
 .gun-seridi::-webkit-scrollbar { display: none; }
-.gs-gun { flex: none; width: 52px; min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: none; color: var(--metin); font: inherit; scroll-snap-align: center; padding: 6px 0; }
+.gs-gun { flex: 0 0 clamp(44px, calc((100% - 5 * 8px) / 6), 60px); min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: none; color: var(--metin); font: inherit; scroll-snap-align: end; padding: 6px 0; }
 .gs-gun span { font-size: .75rem; color: var(--metin-2); font-weight: 500; }
 .gs-gun b { font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .gs-gun i { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
@@ -1765,7 +1776,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .ok-ekle:active .ok-arti { transform: scale(.92); }
 
 /* "Dünkü gibi" ve şablon çipleri: yatay kaydırılır */
-.ogun-kart .hizli-cipler { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 2px -18px 6px; padding: 2px 18px; }
+.ogun-kart .hizli-cipler { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-block: 2px 6px; padding-block: 2px; --solma: 18px; }
 .ogun-kart .hizli-cipler::-webkit-scrollbar { display: none; }
 .ogun-kart .hizli-cip { flex: none; width: 210px; border-radius: 18px; padding: 12px 14px; background: rgb(var(--k-metin) / .05); border: 1px solid rgb(var(--k-metin) / .08); }
 .ogun-kart .hizli-cip b { color: var(--vurgu-yazi); }
@@ -1785,7 +1796,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .ye-baslik[hidden] { display: none; }
 .ye-baslik { display: flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 700; color: var(--metin-2); margin: 6px 0 -2px; }
 .ye-baslik .ikon { color: var(--mezura); }
-.fav-serit { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: 8px; padding: 2px 0 4px; }
+.fav-serit { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: 8px; padding-block: 2px 4px; }
 .fav-serit::-webkit-scrollbar { display: none; }
 .fav-cip { flex: none; max-width: 190px; display: grid; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 16px; border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); color: var(--metin); font: inherit; }
 .fav-cip b { font-size: .9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
