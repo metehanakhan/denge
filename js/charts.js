@@ -287,7 +287,7 @@ export function dengeSeridi({ alinan, harcanan, plan = null, genislik = 328, enA
  * Hedef kutuları (adım 7 gün, uyku): kutu boyu = hedef (ya da `kutu`), içinde dolum; hedefi geçen gün parlak + ✓;
  * bugün balonlu. degerler: [n]; etiketler: ['Cum', …, 'Bugün']; cizgi: kutu içinde hedef çizgisi (uyku 7 sa / 9 sa kutu).
  */
-export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, devam = null, etiketler, bugun = null, birim = 'adım', basamak = 0, genislik = 328, yukseklik = 170, etiket = 'Grafik', tarihler = null, deger: degerFn = null }) {
+export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, durumsuz = false, devam = null, etiketler, bugun = null, birim = 'adım', basamak = 0, genislik = 328, yukseklik = 170, etiket = 'Grafik', tarihler = null, deger: degerFn = null }) {
   const W = Math.max(220, Math.round(genislik)), H = yukseklik;
   const n = degerler.length, slot = W / n, kw = Math.min(26, slot - 6), dw = kw - 6;
   const kutuDeger = kutu ?? hedef;
@@ -302,9 +302,10 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, devam
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
     const suruyor = i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez
     const b = bant && Number.isFinite(v) && !suruyor ? bolge(v, bant.alt, bant.ust) : null;
-    const tam = Number.isFinite(v) && !suruyor && (bant ? b === 'aralik' : v >= hedef);
+    // durumsuz (Sıra 0, kayıt modu): kutu boyu yalnız ölçek; tik, "Hedefte" ve hedef çizgisi yok
+    const tam = !durumsuz && Number.isFinite(v) && !suruyor && (bant ? b === 'aralik' : v >= hedef);
     s += `<rect class="g-kutu" x="${f1(kx)}" y="${kTop}" width="${f1(kw)}" height="${kH}" rx="8"/>`;
-    if (kutu != null && kutu !== hedef) { const hy = yd(hedef); s += `<line class="g-hedef-cizgi" x1="${f1(kx + 2)}" x2="${f1(kx + kw - 2)}" y1="${f1(hy)}" y2="${f1(hy)}"/>`; }
+    if (kutu != null && kutu !== hedef && !durumsuz) { const hy = yd(hedef); s += `<line class="g-hedef-cizgi" x1="${f1(kx + 2)}" x2="${f1(kx + kw - 2)}" y1="${f1(hy)}" y2="${f1(hy)}"/>`; }
     if (Number.isFinite(v) && v > 0) {
       const yt = yd(v);
       s += suruyor ? `<rect class="g-dolum g-suruyor" style="--i:${i};fill:url(#${ti});fill-opacity:1" x="${f1(cx - dw / 2)}" y="${f1(yt)}" width="${f1(dw)}" height="${f1(kBot - 3 - yt)}" rx="5"/>`
@@ -314,7 +315,7 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, devam
     const ew = yaziGenisligi(etiketler[i], 11, i === bugun ? 600 : 400) / 2;
     const [ex, ea] = cx + ew > W ? [W, 'end'] : cx - ew < 0 ? [0, 'start'] : [cx, 'middle'];
     yazilar.push({ i, ex, ea, bas: ea === 'end' ? W - 2 * ew : ea === 'start' ? 0 : cx - ew, son: ea === 'end' ? W : ea === 'start' ? 2 * ew : cx + ew });
-    liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (suruyor ? 'Devam ediyor' : b ? { aralik: 'Hedefte', alt: 'Hedefin altında', ust: 'Hedefin üstünde' }[b] : tam ? 'Hedefte' : 'Hedefin altında') : '' });
+    liste.push({ x: cx, y: Number.isFinite(v) ? yd(v) : kBot, etiket: tarihler ? gunEtiketi(tarihler[i]) : etiketler[i], deger: Number.isFinite(v) ? dfn(v) : 'kayıt yok', durumAd: Number.isFinite(v) ? (suruyor ? 'Devam ediyor' : durumsuz ? '' : b ? { aralik: 'Hedefte', alt: 'Hedefin altında', ust: 'Hedefin üstünde' }[b] : tam ? 'Hedefte' : 'Hedefin altında') : '' });
   });
   s += '</g>';
   // X etiketleri: sondan başa; sonraki (sağdaki) çizilen etiketle 3 px'ten yakın olan atlanır (dar ekranda "20" ile "Bu hafta")

@@ -61,7 +61,8 @@ const TURLAR = {
   ],
   ogunler: [
     { s: '[data-tur="ozet"]', m: 'Günün toplamı: ne kadar yediğin, protein, karbonhidrat ve yağ. Gün bitince “Günü tamamla”ya dokun.' },
-    { s: '.ogun-kart', m: 'Her öğünün kendi bütçesi var; çubuk o öğünde ne kadar yediğini gösterir. “Ekle” ile ara, porsiyonu seç, bitti.' },
+    // Sıra 0: hamilelik / emzirmede (kayıt modu, calc.js kayitModu) öğün bütçesi yok
+    { s: '.ogun-kart', m: () => (store.get().profil.saglik?.hamile ? 'Her öğün ayrı yazılır; toplamı öğünün başında görürsün. “Ekle” ile ara, porsiyonu seç, bitti.' : 'Her öğünün kendi bütçesi var; çubuk o öğünde ne kadar yediğini gösterir. “Ekle” ile ara, porsiyonu seç, bitti.') },
     { s: '[data-tur="menuler"]', m: 'Ne yiyeceğini bilmiyorsan hazır menülerden birini tek dokunuşla ekle, yemediklerini sonra sil.' },
   ],
   vucut: [

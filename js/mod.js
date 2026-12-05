@@ -1,7 +1,7 @@
 // Modlar (KOORDINASYON §13): kilo verme, bakım (kademeli geçiş), diyet molası ve Ramazan.
 // Mod geçişleri yalnızca profil alanlarını değiştirir; öğün, tartı ve ölçü kayıtlarına dokunmaz.
 import { store, anahtar, gunEkle, gunFarki, ramazanMi, gunOku } from './store.js';
-import { trend } from './calc.js';
+import { trend, kayitModu } from './calc.js';
 
 export const MOD = {
   bakimHafta: 3, // bakıma geçişte açık 2–4 haftada kademeli kapanır
@@ -67,14 +67,14 @@ export function molaBaslat(a = anahtar(), hafta = 1) {
 // Trend hedefe ulaştıysa bakım önerisi (kutlama)
 export function bakimOnerisi(s = store.get(), trend = null) {
   const p = s.profil;
-  if ((p.mod || 'kayip') !== 'kayip' || !p.hedefKilo || p.bakimErtele) return false;
+  if ((p.mod || 'kayip') !== 'kayip' || !p.hedefKilo || p.bakimErtele || kayitModu(p)) return false; // Sıra 0: kilo hedefi yok
   const t = trend ?? trendSon(s);
   return t <= p.hedefKilo;
 }
 // Bakımda trend başlangıçtan +2 kg yukarıdaysa erken uyarı
 export function geriKazanim(s = store.get(), trend = null, a = anahtar()) {
   const p = s.profil;
-  if (modDurumu(p, a).mod !== 'bakim' || p.bakimKilo == null) return null;
+  if (modDurumu(p, a).mod !== 'bakim' || p.bakimKilo == null || kayitModu(p)) return null;
   if (p.geriErtele && a < p.geriErtele) return null;
   const t = trend ?? trendSon(s);
   const fark = t - p.bakimKilo;
@@ -85,7 +85,7 @@ export function geriKazanim(s = store.get(), trend = null, a = anahtar()) {
 const aclikVar = (a) => [0, 1, 2].some((i) => Object.values(gunOku(gunEkle(a, -i))?.ogun || {}).some((l) => l.some((k) => k.aclik >= 8)));
 export function molaOnerisi(s = store.get(), a = anahtar()) {
   const p = s.profil;
-  if (modDurumu(p, a).mod !== 'kayip') return false;
+  if (modDurumu(p, a).mod !== 'kayip' || kayitModu(p)) return false; // Sıra 0: kayıt modunda diyet molası yok
   if (!(p.kilo - (p.hedefKilo || p.kilo) > 0.5)) return false;
   if (p.molaErtele && a < p.molaErtele) return false;
   const bas = [p.kayipBaslangic, p.sonMola, s.program?.baslangic, s.tarti[0]?.t].filter(Boolean).sort().pop();

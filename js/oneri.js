@@ -3,7 +3,7 @@ import { FOODS } from './foods.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki } from './store.js';
 import { plan, gunToplam, suHedefi, haftalikHiz, hareketKcal, sonOlcumler, trend, gunHedefi, SU_AYAR, proteinOnerisiKapali } from './calc.js';
 import { sayi, ondalik, sade } from './ui.js';
-import { ogrenmeHaftasi, gorevKonulari } from './program.js';
+import { gorevKonulari, sadeceKayit } from './program.js';
 import { tansiyonUyari, kisaUyku, formZamani, veri as saglikVeri } from './saglik.js';
 import { plato, aclikUyarisi } from './koc.js';
 import { ramazanSuOrani, ramazanAyar } from './mod.js';
@@ -91,7 +91,8 @@ export function gunOnerileri(tarih = anahtar()) {
   const gunOrani = Math.min(1, Math.max(0, (saat - 7) / 15)); // 07:00–22:00
 
   // Kalori (1. hafta öğrenme haftası: hedef yok, uyarı yok)
-  const ogrenme = ogrenmeHaftasi(tarih);
+  // Sıra 0: kayıt modunda (hamilelik / emzirme) de hedef karşılaştırması yok
+  const ogrenme = sadeceKayit(tarih);
   if (!ogrenme && t.k > hedefK * 1.08) {
     const k = kotuGun(t.k - hedefK, p);
     ekle({ konu: 'kalori', tur: 'uyari', ikon: 'alev', baslik: k.baslik, metin: k.metin, puan: 90 });
@@ -159,7 +160,7 @@ export function gunOnerileri(tarih = anahtar()) {
 
   // Trend
   const hiz = haftalikHiz(21);
-  if (hiz != null && s.tarti.length >= 6) {
+  if (hiz != null && s.tarti.length >= 6 && !pl.kayit) { // Sıra 0: kayıt modunda kilo hızı yorumlanmaz
     const beklenen = -(p.kilo * p.hiz) / 100;
     if (hiz > -0.1 && p.hedefKilo < p.kilo) {
       const { son, ilk } = sonOlcumler();

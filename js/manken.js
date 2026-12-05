@@ -183,7 +183,8 @@ export function seviye(liste, s, tarih) {
 // Hedef kilodaki tahmini hâl: bugünkü ölçü kaymasını koruyarak hedef BKİ'nin seviyesi.
 export function hedefSeviye(liste, s, bugun) {
   const h = s.profil.hedefKilo;
-  if (!h) return null;
+  // Sıra 0: hamilelik / emzirmede (kayıt modu, calc.js kayitModu; bu modül bağımsız kalsın diye doğrudan) "hedefteki sen" yok
+  if (!h || s.profil.saglik?.hamile) return null;
   const d = durum(s, bugun);
   const boy = (s.profil.boy || 170) / 100;
   const kayma = seviye(liste, s, bugun) - seviyeBki(liste, d.bki);
