@@ -20,7 +20,7 @@ export function baglam(ozel = {}) {
   const hedefBugun = ozel.pl ? pl.hedef : gunHedefi(anahtar(), pl);
   return {
     p, pl, hedef: pl.hedef, tdee: pl.tdee, bmr: pl.bmr, acik: pl.acik, protein: pl.protein, su: pl.su, sodyum: pl.sodyum,
-    haftalikKg: pl.haftalikKg, hedefBugun, kalanK: Math.max(0, hedefBugun - Math.round(t.k)), bugunP: Math.round(t.p), kalanP: Math.max(0, pl.protein - Math.round(t.p)),
+    haftalikKg: pl.haftalikKg, hedefBugun, yenen: Math.round(t.k), kalanK: Math.max(0, hedefBugun - Math.round(t.k)), bugunP: Math.round(t.p), kalanP: Math.max(0, pl.protein - Math.round(t.p)),
     // A4: 1. hafta (öğrenme haftası) "kaldı" dili kullanılmaz
     ogrenme: !ozel.pl && ogrenmeHaftasi(anahtar()),
     // Denetim 8 B: çizimlerdeki kişisel sayılar mevcut hesaplardan
@@ -80,7 +80,7 @@ function bilgi(b) {
     kalori: [
       v(C.alev(), 'Kalori, vücudunun yakıtı', 'Yediğin her şey enerji verir. Bu enerjinin birimi kalori (kcal).'),
       v(C.dengeSutun(), 'Giren < harcanan = kilo verirsin', 'Harcadığından biraz azını yediğinde vücut eksiği yağ deposundan tamamlar.'),
-      v(C.halka(b.hedef / b.tdee, 'v', `${sayi(b.hedef)} kcal`, 'günlük hedefin'), `Senin günlük bütçen: ${sayi(b.hedef)} kcal`, `Harcaman yaklaşık ${sayi(b.tdee)} kcal. Aradaki ~${sayi(b.acik)} kcal, haftada ~${kg(b.haftalikKg)} kg yağ demek.`, { kucuk: 'Hedef, tartı trendine göre kendini ayarlar.' }),
+      v(C.halka(b.hedef / b.tdee, 'v', `${b.ogrenme ? '≈' : ''}${sayi(b.hedef)} kcal`, b.ogrenme ? '2. haftadan' : 'günlük hedefin'), b.ogrenme ? `2. haftadan bütçen: ≈${sayi(b.hedef)} kcal` : `Senin günlük bütçen: ${sayi(b.hedef)} kcal`, `Harcaman yaklaşık ${sayi(b.tdee)} kcal. Aradaki ~${sayi(b.acik)} kcal, haftada ~${kg(b.haftalikKg)} kg yağ demek.`, { kucuk: 'Hedef, tartı trendine göre kendini ayarlar.' }),
       v(C.liste([['Menemen', '263'], ['1 simit', '330']], true), 'Sen yaz, hesabı Kiloa yapar', b.ogrenme ? 'Yediğini yazman yeter: kaloriyi ve proteini anında görürsün. Hedef 2. haftada başlar.' : 'Yediğini yazman yeter: kaloriyi, proteini ve kalan bütçeni anında görürsün.', { eylem: E.yemek() }),
     ],
     porsiyon: [
@@ -286,8 +286,10 @@ function gorev(b) {
       ['Bulamazsan en yakını seç', 'Yaklaşık doğru, hiç yazmamaktan iyidir.', C.tik()]], E.yemek()),
     tamam: adimlar([['Öğünler ekranına git', 'İlk kartta “Günü tamamla” düğmesi var.', C.telefon()], ['Dokun ve günü kapat', 'Bu, o günün eksiksiz yazıldığını söyler.', C.tik()],
       ['Gerçek harcaman buradan çıkar', 'Harcaman yalnızca tamamlanmış günlerden hesaplanır.', C.halka(0.7, 'i', `${sayi(b.tdee)} kcal`, 'harcaman')]], { ad: 'Öğünlere git', calistir: () => { location.hash = '#/ogunler'; } }),
-    hedef: adimlar([['Halka senin bütçen', `Bugünkü hedefin ${sayi(b.hedefBugun)} kcal.`, C.halka(b.hedefBugun ? (b.hedefBugun - b.kalanK) / b.hedefBugun : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı')],
-      ['Akşama kadar taşırma', 'Akşam yemeğini kalana göre seç.'], ['Gün sonunda tamamla', '“Günü tamamla” deyince görev kendiliğinden işaretlenir.', C.tik()]], E.yemek()),
+    hedef: adimlar([b.ogrenme
+      ? ['Halka bugün yediğin', `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(b.hedef)} kcal.`, C.halka(b.hedef ? Math.min(1, b.yenen / b.hedef) : 0, 'v', `${sayi(b.yenen)} kcal`, 'yedin')]
+      : ['Halka senin bütçen', `Bugünkü hedefin ${sayi(b.hedefBugun)} kcal.`, C.halka(b.hedefBugun ? (b.hedefBugun - b.kalanK) / b.hedefBugun : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı')],
+      b.ogrenme ? ['Akşamı da yaz', 'Akşam yemeğini de yazınca gün tam olur.'] : ['Akşama kadar taşırma', 'Akşam yemeğini kalana göre seç.'], ['Gün sonunda tamamla', '“Günü tamamla” deyince görev kendiliğinden işaretlenir.', C.tik()]], E.yemek()),
     protein: adimlar([['Her öğüne avuç içi kadar', 'Yumurta, tavuk, balık, köfte, süzme yoğurt, lor, baklagil.', C.el('avuc-ici')],
       ['Ne kadar protein?', `100 g tavuk ~${PROTEIN().tavuk} g, 1 kase süzme yoğurt ~${PROTEIN().suzme} g, bir yumurta ~${PROTEIN().yumurta} g.`, C.cubuklar([['Tavuk 100 g', PROTEIN().tavuk, 'v'], ['Süzme yoğurt', PROTEIN().suzme, 'k'], ['Yumurta', PROTEIN().yumurta, 'y']], ' g')],
       [`Hedefin: ${sayi(b.protein)} g`, `En az %80’i, yani ${sayi(Math.round(b.protein * 0.8))} g yeter.`, C.halka(b.bugunP / b.protein, 'v', `${sayi(b.bugunP)} g`, `hedef ${sayi(b.protein)} g`)]], E.yemek('Protein ekle')),
