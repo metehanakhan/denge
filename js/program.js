@@ -386,7 +386,7 @@ export function programAc() {
           }).join('')}</div>
         </div>`).join('')}
       <div class="ikili-eylem">
-        <button class="dugme hayalet" data-yeniden>Bugünden yeniden başlat</button>
+        <button class="dugme hayalet" data-yeniden>Baştan başlat</button>
         <button class="dugme ikincil-d" data-kapat-prog>${s.program.aktif ? 'Görev kartını gizle' : 'Görev kartını göster'}</button>
       </div>`,
   });

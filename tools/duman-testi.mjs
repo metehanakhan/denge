@@ -319,7 +319,7 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   await git('/?kontrol=3#/vucut'); await bekle(900);
   const yd = await js(`return document.querySelector('[data-yag-durumu]')?.textContent.replace(/\s+/g, ' ') || ''`);
   dogrula(/%\d/.test(yd) && !/RFM/.test(yd), 'yağ oranı satırı yok: ' + yd);
-  await js(`document.querySelector('[data-yag-durumu] [data-yag-ayrinti]').click()`); await bekle(700);
+  await js(`document.querySelector('[data-tur="kompozisyon"] [data-yag-ayrinti]').click()`); await bekle(700);
   const ay = await js(`return document.querySelector('.yag-ayrinti')?.innerText || ''`);
   dogrula(/Navy/.test(ay) && /RFM/.test(ay) && /%\d/.test(ay), 'Navy · RFM ayrıntısı yok: ' + ay);
   await js(`document.querySelector('.yag-ayrinti [data-hikaye]').click()`); await bekle(900);

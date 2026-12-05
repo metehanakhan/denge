@@ -97,6 +97,19 @@ test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işa
   }
 });
 
+test('K3: 360×640 ekranda Devam son içeriği örtmez (Hedef, Gün, Sağlık; sona kaydırınca arada boşluk)', { skip: atla, timeout: 90000 }, async () => {
+  for (const [ekran, onceki] of [['hedef', 'kilo'], ['gun', 'hedef'], ['saglik', 'gun']]) {
+    await kurulumBasla(360, 640);
+    await kurulumaKadar(onceki);
+    for (let i = 0; i < 30 && (await ekranAdi()) !== ekran; i++) await bekle(100);
+    const r = await js(`window.scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 300));
+      const a = document.querySelector('.k-alt-dugmeler .dugme').getBoundingClientRect();
+      const ic = [...document.querySelectorAll('.k-govde .k-kart, .k-govde .cip, .k-govde .k-not, .k-govde .k-bki-kap')].filter((x) => x.offsetParent);
+      return { dugme: a.top, son: Math.max(...ic.map((x) => x.getBoundingClientRect().bottom)) };`);
+    assert.ok(r.dugme - r.son >= 16, `${ekran}: son içerik ${r.son}, Devam ${r.dugme}`);
+  }
+});
+
 test('D3: Hoş geldin ekranında marka görseli (mezura dalgası) var, içerik dikeyde dengeli', { skip: atla }, async () => {
   for (const [g, y] of [[360, 780], [412, 915]]) {
     await kurulumBasla(g, y);
@@ -175,8 +188,11 @@ test('C22: kaydırıcı kilo ekseninde: solda "120 kg · tarih", sağda "95 kg h
   // yeni: 120 → 119,1 kg, hedef 95 → yolun %3,6'sı
   assert.ok(Math.abs(r.oran - 0.9 / 25) < 0.01, `başparmak ${r.oran}`);
   // Sürükleyip bırakınca hedefe, okla bir durak geriye
-  await js(`const z = document.querySelector('[data-m3-zaman]'); z.value = z.max; z.dispatchEvent(new Event('input')); z.dispatchEvent(new Event('change')); await new Promise((r) => setTimeout(r, 300));`);
-  assert.match(await js(`return document.querySelector('[data-m3-tarih]').textContent`), /Hedef/);
+  await js(`const z = document.querySelector('[data-m3-zaman]'); z.value = z.max; z.dispatchEvent(new Event('input')); z.dispatchEvent(new Event('change'));`);
+  // Çizim eşzamansız (şerit çözülür): yük altında da geçsin diye yoklanır
+  let et = '';
+  for (let i = 0; i < 50 && !/Hedef/.test(et); i++) { await bekle(100); et = await js(`return document.querySelector('[data-m3-tarih]').textContent`); }
+  assert.match(et, /Hedef/);
 });
 test('C23: Ölçülerim özeti "2/11 ölçü · tarih"', { skip: atla }, async () => {
   await olcumAc('yeni');
@@ -187,15 +203,24 @@ test('C24: kartta tek yağ oranı (hesaptaki); Navy ve RFM ayrıntısı (?) içi
     await olcumAc(profil);
     const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const { yagDurumu, sonOlcumler } = await import('/js/calc.js'); const { store } = await import('/js/store.js');
       const yd = yagDurumu(store.get().profil, sonOlcumler().son);
-      return { yuzde: (k.innerText.match(/%\\s?\\d+([,.]\\d)?/g) || []).length, metin: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]') };`);
+      return { yuzde: (k.innerText.match(/%\\s?\\d+([,.]\\d)?/g) || []).length, metin: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru, [data-yag-durumu] .soru').length };`);
     assert.equal(r.yuzde, 1, `${profil}: tek yüzde: ${r.metin}`);
     assert.ok(!/Hesaptaki|Navy|RFM/.test(r.metin), profil);
     assert.equal(r.buyuk, '%' + String(Math.round(r.oran * 10) / 10).replace('.', ','), profil);
     assert.ok(r.soru, `${profil}: (?) ayrıntı`);
+    assert.equal(r.ustSoru, 1, `${profil}: başlıkta ve sayıda tek (?)`);
   }
   await js(`document.querySelector('[data-yag-ayrinti]').click(); await new Promise((r) => setTimeout(r, 500));`);
   const sayfa = await js(`return document.querySelector('.sayfa.yag-ayrinti, .yag-ayrinti')?.innerText || ''`);
   assert.match(sayfa, /Navy/); assert.match(sayfa, /RFM/);
+  // Navy'nin eksik ölçüsü yazılır (kadında kalça): yeni profil (boyun ve bel var, kalça yok) kadın yapılır
+  await olcumAc('yeni');
+  await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.cinsiyet = 'k'; }); await new Promise((r) => setTimeout(r, 300));
+    (await import('/js/views/vucut.js')).yagAyrintisiAc(); await new Promise((r) => setTimeout(r, 400));`);
+  let kadin = '';
+  for (let i = 0; i < 20 && !/Navy/.test(kadin); i++) { await bekle(100); kadin = await js(`return [...document.querySelectorAll('.yag-ayrinti')].map((x) => x.innerText).filter((x) => /Navy/.test(x)).at(-1) || ''`); }
+  assert.match(kadin, /kalça ölçüsü yok/);
+  assert.ok(!/boyun ölçüsü yok/.test(kadin), kadin);
 });
 test('C25: Bel hedefi "94 cm", altında "30 cm kaldı"', { skip: atla }, async () => {
   await olcumAc('yeni');
@@ -204,11 +229,16 @@ test('C25: Bel hedefi "94 cm", altında "30 cm kaldı"', { skip: atla }, async (
   assert.equal(r.alt, '30 cm kaldı');
   assert.ok(!r.birimAltta);
 });
-test('C26: kalça ölçüsü yokken bel/kalça oranı "—" değil "Kalçanı ölç" bağlantısı', { skip: atla }, async () => {
+test('C26: kalça ölçüsü yokken bel/kalça oranı "—" değil "Kalçanı ölç"; verisi olmayan kullanıcıda aynı bağlantı iki kez yok', { skip: atla }, async () => {
   await olcumAc('yeni');
   const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const b = k.querySelector('[data-bolge="kalca"]'); return { metin: b?.textContent.trim(), tire: k.innerText.includes('—') };`);
   assert.equal(r.metin, 'Kalçanı ölç');
   assert.ok(!r.tire, 'tire kalmadı');
+  // Hiç ölçüsü olmayan kullanıcı
+  await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.olcum = []; });`);
+  await git(`/?b=${++n}#/vucut`); await bekle(500);
+  const bag = await js(`return [...document.querySelectorAll('[data-tur="kompozisyon"] .olc-bag')].map((b) => b.textContent.trim())`);
+  assert.equal(new Set(bag).size, bag.length, `tekrar: ${JSON.stringify(bag)}`);
 });
 test('C27: veri yokken sağlık kutuları "Ekle" der, ipucunda tik değil saat simgesi', { skip: atla }, async () => {
   await olcumAc('yeni');
@@ -217,9 +247,9 @@ test('C27: veri yokken sağlık kutuları "Ekle" der, ipucunda tik değil saat s
   assert.ok(r.length >= 3, JSON.stringify(r));
   for (const x of r) { assert.equal(x.yazi, 'Ekle'); assert.ok(x.saat && !x.renkli, JSON.stringify(x)); }
 });
-test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık temada ikincil düğme gri dolgulu', { skip: atla, timeout: 60000 }, async () => {
-  for (const tema of ['koyu', 'acik']) for (const g of [360, 412]) {
-    await olcumAc('yeni', tema, g);
+test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık temada ikincil düğme gri dolgulu (yeni ve demo)', { skip: atla, timeout: 120000 }, async () => {
+  for (const profil of ['yeni', 'demo']) for (const tema of ['koyu', 'acik']) for (const g of [360, 412]) {
+    await olcumAc(profil, tema, g);
     await bekle(400);
     const r = await js(`return [...document.querySelectorAll('[data-beden-kart] .ikili-eylem, [data-tur="kuvvet"] .ikili-eylem, [data-tur="foto"] .ikili-eylem')].map((k) => {
       const d = [...k.querySelectorAll('.dugme')]; const ust = d.map((x) => x.getBoundingClientRect().top);
@@ -229,10 +259,14 @@ test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık
     });`);
     assert.equal(r.length, 3, `${tema} ${g}: üç kartta kalıp`);
     for (const x of r) {
-      assert.ok(x.tekSatir && x.ayniSira, `${tema} ${g}: ${JSON.stringify(x)}`);
+      assert.ok(x.tekSatir && x.ayniSira, `${profil} ${tema} ${g}: ${JSON.stringify(x)}`);
       assert.ok(x.genislik.every((w) => w < x.kap * 0.5 + 40), `${tema} ${g}: içerik genişliği ${JSON.stringify(x)}`);
       if (tema === 'acik') assert.notEqual(x.zemin, 'rgb(255, 255, 255)', `açık temada ikincil düğme beyaz kalmamalı: ${x.zemin}`);
     }
+    // Program alt sayfasında da iki düğme aynı sırada
+    await js(`(await import('/js/program.js')).programAc(); await new Promise((r) => setTimeout(r, 600));`);
+    const pr = await js(`const k = [...document.querySelectorAll('.sayfa .ikili-eylem')].at(-1); const u = [...k.querySelectorAll('.dugme')].map((x) => x.getBoundingClientRect().top); return Math.max(...u) - Math.min(...u);`);
+    assert.ok(pr < 2, `${profil} ${tema} ${g}: program alt sayfasında düğmeler ayrı sırada (${pr})`);
   }
 });
 test('C29: kan tahlili satırında sayı rozeti yok; durum yazıyla ("N değer yüksek")', { skip: atla }, async () => {

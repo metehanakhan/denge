@@ -262,9 +262,9 @@ export function render(kok) {
   const olcBag = (id, metin) => `<button type="button" class="metin-dugme olc-bag" data-bolge="${id}">${metin}</button>`;
   const gosterge = `
     <section class="kart" data-tur="kompozisyon">
-      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${soru('vucutyagi')}</h2></div>
+      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${yd?.rfm != null ? '<button type="button" class="soru" data-yag-ayrinti aria-label="Yağ oranı nasıl hesaplandı?">?</button>' : soru('vucutyagi')}</h2></div>
       ${yagTek != null ? `
-        <div class="satir arasi" data-yag-durumu><div><span class="buyuk-sayi">%${ondalik(yagTek)}</span><span class="birim">vücut yağı</span>${yd?.rfm != null ? ' <button type="button" class="soru" data-yag-ayrinti aria-label="Yağ oranı nasıl hesaplandı?">?</button>' : ''}</div><span class="rozet ${yagSinif(p, yagTek) === 'Yüksek' ? 'uyari' : ''}">${yagSinif(p, yagTek)}</span></div>
+        <div class="satir arasi" data-yag-durumu><div><span class="buyuk-sayi">%${ondalik(yagTek)}</span><span class="birim">vücut yağı</span></div><span class="rozet ${yagSinif(p, yagTek) === 'Yüksek' ? 'uyari' : ''}">${yagSinif(p, yagTek)}</span></div>
         ${yd?.ayrisma ? '<p class="ikincil kucuk">İki yöntem ayrıştı; ölçünü kontrol et.</p>' : ''}
         <div class="istatistik" style="margin-top:var(--b-4)">
           <div><div class="etiket">Yağ kütlesi</div><div class="deger">${ondalikSabit(yagKutle)} kg</div></div>
@@ -275,7 +275,7 @@ export function render(kok) {
         <div class="liste-ogesi"><span class="esnek"><b>Bel / boy oranı ${soru('belboy')}</b><span>0,5'in altı hedef</span></span>
           ${bb ? `<span class="sag-deger" data-birimsiz="oran"><span class="${bb.renk}">${iki(bb.v)}</span><small>${bb.ad}</small></span>` : olcBag('bel', 'Belini ölç')}</div>
         <div class="liste-ogesi"><span class="esnek"><b>Bel / kalça oranı</b><span>${p.cinsiyet === 'k' ? '0,85' : '0,90'} altı hedef</span></span>
-          ${bk ? `<span class="sag-deger" data-birimsiz="oran"><span class="${bk.renk}">${iki(bk.v)}</span><small>${bk.ad}</small></span>` : son.bel ? olcBag('kalca', 'Kalçanı ölç') : olcBag('bel', 'Belini ölç')}</div>
+          ${bk ? `<span class="sag-deger" data-birimsiz="oran"><span class="${bk.renk}">${iki(bk.v)}</span><small>${bk.ad}</small></span>` : !son.kalca ? olcBag('kalca', 'Kalçanı ölç') : '<span class="sag-deger bos"><small>bel de gerekli</small></span>'}</div>
         ${son.bel ? `<div class="liste-ogesi"><span class="esnek"><b>Bel hedefi</b><span>Boyunun yarısı</span></span><span class="sag-deger" data-bel-hedefi>${sayi(p.boy / 2)}<span class="birim">cm</span><small>${son.bel > p.boy / 2 ? ondalik(son.bel - p.boy / 2) + ' cm kaldı' : 'ulaştın'}</small></span></div>` : ''}
       </div>
     </section>`;
@@ -331,17 +331,20 @@ export function yagAyrintisiAc() {
   const { son } = sonOlcumler();
   if (!(son.bel || son.karin)) return null;
   const yd = yagDurumu(s.profil, son);
+  // Navy'nin eksik ölçüsü (K3): erkekte boyun ve karın/bel, kadında boyun, bel ve kalça
+  const kadin = s.profil.cinsiyet === 'k';
+  const navyEksik = [!son.boyun && 'boyun', !(son.karin || son.bel) && (kadin ? 'bel' : 'karın'), kadin && !son.kalca && 'kalça'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1');
   const satir = (ad, alt, deger) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${alt}</span></span><span class="sag-deger">${deger}</span></div>`;
   return sayfaAc({
     baslik: 'Yağ oranın nasıl hesaplandı?',
     sinif: 'yag-ayrinti',
     icerik: `<div class="liste">
-        ${satir('Navy', s.profil.cinsiyet === 'k' ? 'Boyun, bel ve kalça' : 'Boyun ve karın', yd.navy != null ? `%${ondalik(yd.navy)}` : '<span class="ikincil kucuk">boyun ölçüsü yok</span>')}
+        ${satir('Navy', kadin ? 'Boyun, bel ve kalça' : 'Boyun ve karın', yd.navy != null ? `%${ondalik(yd.navy)}` : `<span class="ikincil kucuk">${navyEksik ? `${navyEksik} ölçüsü yok` : 'hesaplanamadı'}</span>`)}
         ${satir('RFM', 'Boy ve bel', yd.rfm != null ? `%${ondalik(yd.rfm)}` : '—')}
         ${satir('Kullanılan', yd.yontem === 'ortalama' ? 'İkisinin ortalaması' : yd.ayrisma ? 'İki sonuç 6 puandan fazla ayrıştı; RFM' : 'RFM', `%${ondalik(yd.oran)}`)}
       </div>
       <p class="ikincil kucuk">Yağ kütlen bir kilonun kaç kalori ettiğini belirler; Kiloa hesabı bu sayıyla yapar.</p>
-      <button class="dugme ikincil-d tam" data-hikaye="yag-orani">Nasıl hesaplanır?</button>`,
+      <div class="ikili-eylem"><button class="dugme hayalet" data-soru="vucutyagi">Vücut yağı nedir?</button><button class="dugme ikincil-d" data-hikaye="yag-orani">Nasıl hesaplanır?</button></div>`,
   });
 }
 

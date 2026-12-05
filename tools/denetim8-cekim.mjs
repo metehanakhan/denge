@@ -32,7 +32,9 @@ const yaz = async (dosya, png) => { await writeFile(dosya, png); console.log('�
 async function ekran() { return t.goruntu(); }
 // Bir öğenin görüntüsü (sayfa koordinatlarıyla, görünür alanın dışına taşsa da)
 async function oge(secici, pay = 8) {
-  const r = await js(`const e = document.querySelector(${JSON.stringify(secici)}); if (!e) return null; window.scrollTo(0, 0); await new Promise((r) => setTimeout(r, 250));
+  const r = await js(`const e = document.querySelector(${JSON.stringify(secici)}); if (!e) return null; window.scrollTo(0, 0);
+    // Alt menü (sabit) kırpılan kartın üstüne binmesin (K3)
+    if (!document.querySelector('#d8-cekim')) document.head.insertAdjacentHTML('beforeend', '<style id="d8-cekim">.alt-menu { display: none !important; }</style>'); await new Promise((r) => setTimeout(r, 250));
     const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height, sw: document.documentElement.clientWidth };`);
   if (!r) return null;
   const x = Math.max(0, r.x - pay), y = Math.max(0, r.y - pay);
@@ -178,6 +180,15 @@ if (olcumMaddeleri.length || iste('C28')) {
         if (png) parca.push({ png, ad: a });
       }
       await yaz(ad('C28', g, tad, profil), await birlestir(parca, { olcek: 0.5 }));
+    }
+    // C21 (K3): kadın + Tümü görünümü (aynı profil, cinsiyet kadın, Tümü seçili)
+    if (iste('C21')) {
+      await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.cinsiyet = 'k'; }); localStorage.setItem('denge.manken.tum', '1');`);
+      await git(`/?t=${++n}#/vucut`); await bekle(900);
+      await mankenBekle();
+      const png = await oge('.manken-kart');
+      if (png) await yaz(ad('C21', g, tad, profil, 'kadin-tumu'), png);
+      await js(`localStorage.setItem('denge.manken.tum', '0');`);
     }
   }
 }
