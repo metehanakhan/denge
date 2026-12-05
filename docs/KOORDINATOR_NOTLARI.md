@@ -404,6 +404,18 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### DENETİM 8 PAKET 2c K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2c`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Birleşme:** `git merge on/1.15.0` (64ba77c; Paket 2a ve Paket 1) → 2378f23. Çakışma yalnız bu notlarda; iki rapor da kaldı.
+- **ENGEL C31 kapandı:** çubuk takvim gününü değil güvenin gerçek koşulunu gösteriyor: "Tamamlanan gün n/7" (`kayitliToplam` / `TDEE_AYAR.enAzKayitli`). Yalnız güven düşükten çıkınca tam doluyor (öncesinde en çok %90). Gün yeterli ama güven düşükse eksik koşul yazılıyor: "Son tartı 14 günden eski" ya da "Tartılar henüz az". Alt cümle aynı ölçüyle: "4 gün daha tamamlayınca hedefin buna göre ayarlanır." / "Yeniden tartılınca …"; "~30 Ara" tarihi kalktı. Tek yer `calc.js ogrenmeIlerleme()` + `ogrenmeCumlesi()`; `uyarlanabilirHam` artık `kayitliToplam` ve `sonTartiYeni` döndürüyor (eski günlük önbellek bu alanlar yoksa yeniden hesaplanıyor). Senaryo testleri: tartı var ama gün tamamlanmamış (0/7, boş), tam kayıt (7/7, güven orta+, tam), eski tartı (7/7, "Son tartı 14 günden eski", dolmuyor), belirsizlik yüksek.
+- **Çekim aracı:** C31 artık `[data-harcama]` hedefiyle ortalanıyor; metin araması C40 sarmalayıcısına dayanıklı (en içteki eşleşme). C31 ve C47 "sonra" görüntüleri yeniden çekildi (harcama kartı görünüyor).
+- **C47:** ":" varsa iki yanı tam olmalı ("12:3", "21:5" geçersiz → eski değer; gece 02:15 olmaz); AM/PM ve harf geçersiz ("8:30 PM"); yapıştırma süzülüyor (maxlength kırpmasından önce); imleç sonda değilse yazarken değer yeniden yazılmıyor (ortadan düzeltmede imleç kalır); her girişte `aria-describedby` → "24 saat, ör. 08:30". `modEkran.js` sahur/iftar da `saatGirdi` (change anında `saatDuzelt`); testteki `type="time"` istisnası kalktı (js/'de hiç yok).
+- **C30:** günlük çubuk yalnız tek dolu hafta bu haftaysa (`dolu === 1 && bu hafta > 0`); adım yalnız 9–11 gün önceyse haftalık kutular (test).
+- **C38:** `dil.test` istisnası `/^\.dugme\.tehlike(?![\w-])(:[\w-]+)*( \.ikon)?$/`; `.dugme.tehlike-x`, alt/kardeş seçiciler geçmiyor (test). İlk onaydaki "Devam" artık kırmızı değil (asıl silme ikinci onayda). "Demo veriyi temizle" kırmızı kaldı: `store.sifirla()` ile bütün kayıtları siliyor (yalnız `?demo=1`'de görünür).
+- **C39:** aria-label "Hedefe giden yolun yüzde 24'ü tamamlandı".
+- **C40:** 16 harften uzun son kelime sarılmıyor (dar başlıkta nowrap taşması yok; test).
+- **C35 testi:** kilo eğrisi `tools/profiller.mjs YENI_TARTI`'dan türetiliyor.
+- **Kapılar** (son kod commit'i 14a47aa'den sonra): `node --test` 496/496 · `duman-testi` 28/28 (tek başına) · `tasma-denetimi` taşma yok (40 × 3 × 2) · `kelime-butcesi` bütçe tamam · `hikaye-tasma --hizli` sorun yok (1734 kart) · çekim: 42 görüntü, konsol hatası 0, (?) temiz.
+
 ### DENETİM 8 PAKET 2c (C30–C47) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2c`, `on/1.15.0` 28aae67'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 **İlerleme**
 - **C30.** Hareket kartı: adım yalnız bu haftadaysa (ilk hafta) tek sütun yerine son 7 günün çubukları (16 px), kesikli hedef çizgisi, lejant "– – Hedef 5.000". İki haftada veri olunca eski haftalık kutular. Karar tek yerde: `calc.js hareketGorunumu()`.
