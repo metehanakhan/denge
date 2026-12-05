@@ -386,6 +386,11 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — K3 sonuçları: F5 (ikinci) ve sağlık (ilk), 5 Aralık; SORU VAR
+- **F5 (`devam-f5`):** Önceki engeller kapandı (testler bozularak doğrulandı). Yeni küçük engel: takvimsiz türlerde (gömlek, dış giyim, takım) "ölçtükçe takvim belirir" boş söz veriyor. Ajana geri verildi; ayrıca ölçü seçimi (en geç geçen ölçü izlenecek), 14 günden eski tartıda "sabit kilo" yanlış pozitifi ve testler.
+- **Sağlık (`devam-saglik`):** Tıbbi eşikler doğru (ESH 2023, ADA, NCEP). Engel: Gün temasında karşıtlık AA altında (tahlil Ekle şeridindeki değer yazısı 2,0–2,6:1; tansiyon 1. evre başlığı #E8604A 3,39:1). Düzeltme sırası bekliyor (aynı anda 3 ajan). Yapılacaklar: koyu Gün tonları, tansiyon 1. evre ve acil rozet onay görüntüleri, davranış testleri, "artırabilir" gibi ölçülü dil, HDL 39,5 → "40 Düşük" yuvarlama çelişkisi, "7 sa 60".
+- **SORU (K8):** Kelime bütçesi sınırı yalnız demo profilde uygulanıyor. Yeni profilde Bugün 124 kelime (sınır 120) ve araç bunu aşım saymıyor; aynı durum `on/1.15.0`'da da var. Karar: sınır iki profile de uygulanıp Bugün kısaltılsın mı, yoksa yeni profil için ayrı bütçe mi? Ayrıca sabahki "Öğünler 210 kelime" ölçümü yeniden üretilemedi (en çok 175); hangi durumda ölçüldü?
+
 ### A sekmesi — 1.14.0 hazırlığı (3 Aralık; yerel, gönderilmedi)
 - **HATALAR 1–6** (73980ec): biten günden ortalama (haftalık özet, İlerleme), tek gün kısaltma seti (`gunKisa`), ezik SVG yazısı yok, "Şimdi" → "Trend"/"son tartı", ölçü çipi kayar + başlıkta bölge ve cm, kilo her yerde bir ondalık. Madde 7 yalnız not. `tests/hatalar.test.mjs`.
 - **ISIM: Kiloa** (4c0e616): görünen ad, metinler, ekler (Kiloa'ya, Kiloa'nın, Kiloa'daki), manifest, Capacitor appName, rapor, dosya adları `kiloa-*`, APK `kiloa-X.Y.Z.apk`, yedek klasörü `Belgeler/Kiloa` (eski `Belgeler/Denge` silinmez; `yedekDosyalari()` iki klasörü listeler). Değişmeyen: appId, depo, depolama anahtarları, `denge-vX.Y.Z`. Not: uygulama içinde yedek dosya listesi ekranı yok (geri yükleme Android dosya seçicisiyle, iki klasör de seçilebilir); liste ekranı istenirse tasarım gerekir. `tests/isim.test.mjs`, duman testinde ad adımı.
