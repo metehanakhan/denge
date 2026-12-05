@@ -404,6 +404,38 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### DENETİM 8 PAKET 2c (C30–C47) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2c`, `on/1.15.0` 28aae67'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+**İlerleme**
+- **C30.** Hareket kartı: adım yalnız bu haftadaysa (ilk hafta) tek sütun yerine son 7 günün çubukları (16 px), kesikli hedef çizgisi, lejant "– – Hedef 5.000". İki haftada veri olunca eski haftalık kutular. Karar tek yerde: `calc.js hareketGorunumu()`.
+- **C31.** Gerçek harcaman (güven düşük): boş mezura yerine "Öğrenme 3/14 gün" çubuğu (ilk tartıdan bu yana gün, en çok 14; su dönemi `TDEE_AYAR.suDonemi`). `calc.js ogrenmeIlerleme()`.
+- **C32.** "Ara öğün eklerken “Neden yedin?” sorusuna dokun."
+- **C33.** Beden geçmişi: aynı günün ölçümleri tek nokta (sonuncusu), bugünden sonraki tarih yok; tarih etiketleri binmez (ilk ve son her zaman, aradakiler ≥ 44 birim). Metin "H&M üst: 2XL. XL için göğüs −5,5 cm, bel −13,5 cm." (kalanı olan bütün birincil ölçüler, sayı ile "cm" arasında bölünmez boşluk). Kartın ölçüsü ve kalanı satırda aynen var (test güncellendi). Bizim profillerde çift/gelecek tarih çıkmadı; düzeltme ve test savunma amaçlı.
+- **C34 (P2).** Kalori hedef bandı çizim alanının tamamı (y etiketlerine kadar); son noktanın ötesine uzanır. Kalıp: bant çizen bütün `bolgeCizgi` grafikleri (nabız, SpO2 dahil).
+- **C35 (P2).** Kilo lejantı iki sütunlu ızgara (tek kalan "Altında" yok). Son değer balonu tartı noktalarını ve trendi örtmeyen ilk yere konur (üst, alt, daha yukarı…; `charts.js balonYeri()`); bütün `bolgeCizgi` balonları.
+- **Ek (C39 kalıbı):** İlerleme "Hedefe yolculuk"ta "%24 yolun tamamlandı" → "%24 / tamamlandı".
+
+**Araçlar ve ayarlar**
+- **C36.** Gün temasında simge kutusu zemini simge renginin (r2) beyaz üstünde %12 tonu, ışıltı yok, glif r2 → koyusu; profil harfi de. Gece değişmedi. Kalıp: `simgeKutusu` kullanan her yer (koç kartları, hızlı ekle, sağlık seçenekleri). `simgeler.js simgeTonu()`.
+- **C37 (P2).** Hatırlatıcılar, Health Connect ve Görünüm tek "Uygulama" bölümünde; HC satırının adı "Health Connect", alt yazı "Saat ve tartı …".
+- **C38.** "Tüm verileri sil" kırmızı yazı ve çizgi. Kalıp: bütün `.dugme.tehlike` (Sil düğmeleri, onayın "Kalıcı olarak sil"). `tests/dil.test.mjs` "kırmızı yalnız .guvenlik" kuralına tek istisna olarak yıkıcı düğme eklendi — **koordinatör onayı gerekir.**
+- **C39 (P2).** "yolun %1'i" (üstte "yolun", altta "%1'i"); ek okunuşa göre (`ui.js yuzdeIyelik()`: %2'si, %40'ı, %100'ü). aria-label de.
+- **C40.** (?) düğmesi son kelimeyle birlikte kırılır: CSS Text 3'e göre satır içi düğmenin önünde bölünmez boşluk olsa da kırılma fırsatı var; bu yüzden son kelime ve düğme `span.soru-sar` (nowrap) içine alınır. Tek yer `tur.js soruYapistir()` + gözlemci; `soru()`, `ayrintiSoru()` ve elle yazılan `class="soru"` düğmelerinin hepsi (diğer dalların dosyalarına dokunmadan). Çekim aracının satır denetimi önce `tibbi`, `suhedef`, `kuvvet` düğmelerini 360 px'te yetim buldu; sonra bütün çekimlerde temiz.
+- **C41.** Bu dalda Hakkında "Sürüm 1.15.0". Tek kaynak `js/surum.js SURUM`; test: sw.js ve package.json aynı, Hakkında ve satırlar `${SURUM}`, `js/`'de başka sabit sürüm yazısı yok.
+
+**Alt sayfalar**
+- **C42.** Hareketler: çizim üstte ortada, başlık ve alt yazı altında tam genişlik.
+- **C43 (P2).** "Nasıl yapılır? Ağrı varsa": tarayıcının ▶ işareti yok, uygulamanın ok simgesi (açılınca döner).
+- **C44 (P2).** Haftanın özeti: "Kayıt 7/7 gün" altında 7 nokta (kayıtlı gün dolu; Gün'ün renkli kutusunda beyaz).
+- **C45.** Haftalık menü boş durumu: simge, "Henüz menü yok", tek cümle, "Otomatik doldur"; renkli iskelet bloklar kalktı (örnek gün kaldı). Tarif satırındaki düğmelere dokunulmadı.
+- **C46 (P2).** Bu dalda zaten "ör. 72" (6eafd2a). Yalnız test eklendi.
+- **C47 (P2).** Hatırlatmalar, Eğer–o ve uyku saatleri kendi 24 saatlik girişi (`ui.js saatGirdi/saatDuzelt/saatOku`: sayısal klavye, "830" → "08:30", geçersizse eski değer). **Açık:** `modEkran.js`'teki sahur/iftar saatleri `type="time"` kaldı (d8/paket2a'nın dosyası); birleşmeden sonra aynı yardımcıya geçmeli (test bu tek istisnayı adıyla tutuyor).
+
+- **Görüntüler:** `docs/tasarim/onay/denetim8/<madde>-<once|sonra>-<360|390|412>-<gece|gun>-<profil>.png`. Sahneler: C30-hareket, C31-harcama, C32-kocnot, C33-beden, C34-kalori, C35-kilo, C36-simge, C37-uygulama, C38-sil, C39-yol, C40-su, C41-hakkinda, C42-hareketler, C43-antrenman, C44-ozet, C45-menu, C46-nabiz, C47-hatirlatma, C47-eger. Profiller `yeni` ve `demo` (hepsi); ek olarak C31 `tarti-7`, C32 ve C35 `tarti-30`, C33 `beden-yapay`. "Önce" `on/1.15.0` (28aae67) kod ağacından `--kok` ile. Araç: `node tools/d8c-cekim.mjs <once|sonra> [sahne…]`. `yeni` profilinde C32 (koç notu 7 gün veri ister) ve C33 (göğüs ölçüsü yok) kartları yoktur; boş durum olarak çekildi. C32 sahnesi son 7 günün ara öğünlerinden neden/açlık etiketini siler (yalnız öğün kaydı; ölçü yok).
+- **Davranış testleri:** `tests/denetim8-2c.test.mjs` (18 test, her madde). Bozuk kodda düştüğü denendi (C32 eski cümle, C34 eski bant, C39 eki).
+- **Kapılar** (son kod commit'i e4701be'den sonra): `node --test tests/*.test.mjs` 475/475 · `duman-testi` 28/28 (tek başına; görüntü çekimiyle aynı anda koşulunca "Yedek al" ve açılış süresi adımları düşüyor, `on/1.15.0` ağacında da aynı) · `tasma-denetimi` taşma yok (40 yer × 3 genişlik × 2 profil) · `kelime-butcesi` bütçe tamam · `hikaye-tasma --hizli` sorun yok (1734 kart) · çekim aracı: 252 görüntü, konsol hatası 0, (?) satır denetimi temiz.
+- **Değişen dosyalar:** js/{calc,charts,ui,tur,simgeler,kocEkran,program,bedenEkran,haftalikEkran,antrenmanEkran,saglikEkran}.js, js/views/{ilerleme,daha}.js, css/app.css (yalnız Paket 2c bloğu ve `.dp-yuzde small`), tests/{denetim8-2c (yeni),beden-takvim-ekran,dil}.test.mjs, tools/d8c-cekim.mjs (yeni). d8/paket2a ve 2b'nin dosyalarına (vucut.js, tanis.js, kurulum.js, modEkran.js, bugun.js, ogunler.js) ve `.ikili-eylem` / `.dugme.ikincil-d` kalıbına dokunulmadı.
+- **Birleşmede dikkat:** C36 Gün'deki bütün simge kutularını (Bugün'ün kutuları dahil) %12 tona çeviriyor; 2b'nin C1/C2 yeniden tasarımıyla uyumlu olmalı. C40 gözlemcisi 2b'nin yeni (?) düğmelerini de kendiliğinden sarar.
+
 ### DENETİM 8 PAKET 1 (A1, A2, B) — ONAY BEKLİYOR (5 Aralık; dal `worktree-agent-ac777d7d6dcafd686`, yerel, gönderilmedi)
 - **A1 kart kayması:** görsel alanı sabit (`clamp(180px, 34vh, 260px)`), metin üst hizalı, düğme altta; pencere yüksekliği konu başına (görsel + 88 px + o konunun en uzun metni, `hikaye.js` ölçer). Süzülme kalktı, belirme yalnız saydamlık. Manken resmi sabit kutuda (yüklenince kayma yok).
 - **A1 ölçüm:** önce en çok görsel 58,5 px, başlık 143,4 px; sonra 360×640, 390×844, 412×915'te 0 px (bütün konular, yeni ve demo, iki tema, önbelleksiz). Hareketli modda 0,15 sn / 1,2 sn farkı 0 px. Tablo: `docs/tasarim/onay/denetim8/OLCUM.md`.
