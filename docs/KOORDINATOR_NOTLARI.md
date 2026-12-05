@@ -447,6 +447,18 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — 30 GÜNLÜK YOLCULUK DENETİMİ (kullanıcı görevi 5 Aralık 23:20; on/1.15.0 d5ffdca; sıra koordinatörde)
+Kadın (tansiyon + şeker ilacı, gece) ve erkek (Deniz, gün) yolculuğu, gerçek tarayıcı, sahte tarih; ~70 görüntü scratchpad'de (`30gun/`). Kod değişmedi.
+- **P0-1 (güvenlik):** Hamilelik/emzirme seçilince `plan()` yine açık veriyor (ör. 841 kcal) ve 2. haftadan "hedefi aşma" görevi geliyor. Öneri: açık 0, görevler kayıt odaklı (`calc.js plan`, `content.js`, `program.js`).
+- **P0-2:** Bugün tek görev gösteriyor, sıra saate uymuyor: gece işaretlenen "hedef" görevi sabah tartısını gün boyu saklıyor (21:15'te "Sabah aç karnına tartıl"). Öneri: saate göre sıra; gün sonu görevleri sırayı engellemesin.
+- **P0-3:** "Bugünün görevi" Bugün'de ~1.650. pikselde (§8.1 "en üstte"). Yer değişikliği tasarım onayı ister.
+- **P0-4:** `haftalikButce` takvim haftası; öğrenme haftası günleri sayılıyor → bütçe haftasının 1. günü "haftada 319 kcal üstünde".
+- **P0-5:** `erkenYanit` sabit %2 eşiği; şeker ilaçlı (yumuşak açık) kullanıcı planın önündeyken "ilk ay düşük" kartı alıyor.
+- **P1 (12):** haftaların girişi ve gün notları gösterilmiyor; program bitişi kutlanmıyor, 29. gün tekrar ölçü, ölçü günü üç yerde farklı; tartı sıçraması notu tetiklenmiyor (trend tabanı); plato 30 günde çıkmıyor; aynı ekranda iki adım hedefi (`adimHedefi` ↔ `yuruyusHedefi`); "hedef" görevi bant dışı ölçüt; 1. hafta özeti yargılıyor ve eksik gün "Altında" sayılıyor; dönüşte "dünü hatırlıyor musun" çelişkisi, program yoklukta ilerliyor; harcama Bugün'de ve İlerleme'de farklı; sağlık evet olan kullanıcı kurulumdan sonra yalnız (doktor kartı kıvrım altında, kalpte antrenman kapısı yok); "Günü tamamla" gün özeti ve Bugün'de akşam önerisi yok; bildirim günleri program günleriyle uyuşmuyor.
+- **P2:** "4/4" sayacı, kötü günde "Tebrikler", tahmini gir tabanı, hedefin her tartıda 10 kcal kayması, protein sıçraması, tartısız hafta notu, yedek kartı kapanmıyor, öğrenme haftasında öğün bütçeleri, şeritte başlangıç öncesi günler, manken yer tutucusu vb.
+- **İyi çalışanlar:** kötü gün mesajı yargısız; tanıtım turu; rozetler; "neden" cümlesi zor anda; tansiyonda sodyum 1.500; uzun aradan dönüş karşılaması.
+- **Öneri:** P0-1 güvenlik olduğu için Sıra'nın başına alınabilir. A, koordinatör sıraya koymadan başlamaz.
+
 ### Şef — DENETİM 8 PAKET 1 HAZIR: `v1.14.2-on` için ÖN SÜRÜM ONAYI BEKLİYOR (5 Aralık)
 - **Kapsam:** A1–A8 ve bütün B. Kalori (?) kartında A4. Ölçüm modundaki geç geri çağrı hatası (duman testindeki ara sıra konsol hatası, `js/olcumModu.js`).
 - **main:** dd006b6, sürüm 1.14.2. Dallar: hikâye kartları (`worktree-agent-ac777d7d6dcafd686`) ve `d8/paket1b`; ikisi de iki K3 turundan geçti. Son birleşik K3'te tek engel çıktı (1. haftada adım kartı "hedefine eklendi"); 55a5d55'te düzeltildi.
