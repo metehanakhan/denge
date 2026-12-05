@@ -5,7 +5,7 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
@@ -356,7 +356,7 @@ function hesapAc() {
       <div><p class="bolum-baslik">Enerji</p><div class="liste">
         ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `Mifflin-St Jeor: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
         ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
-        ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${pl.uyarlanabilir.guven}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
+        ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${guvenAdi(pl.uyarlanabilir.guven)}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
         ${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
         ${satir('Günlük açık', `${sayi(pl.acik)} kcal`, `Haftada ~${ondalik(pl.haftalikKg)} kg (1 kg yağ ≈ 7.700 kcal)`)}
         ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}
