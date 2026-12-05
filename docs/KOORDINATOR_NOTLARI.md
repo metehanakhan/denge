@@ -54,6 +54,28 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   7. **GitHub önbelleği:** Eski commit'ler SHA bağlantısıyla bir süre daha açılabilir. Kullanıcıya bildir: tamamen silinmesi için GitHub Destek'ten "Removing sensitive data" talebi (repo: metehanakhan/denge, eski commit listesi). Talebi kullanıcı açar; A, eski SHA listesini repo dışında `../eski-commitler.txt` olarak hazırlar.
   8. **Sonra:** Worktree'leri ve ajan dallarını yeni geçmiş üzerinden yeniden aç. Eski hash'lere dayanan not ve DURUM satırlarını "yeniden yazıldı" diye işaretle. Repo dışındaki `../gizli-degisim.txt` dosyasını sil (yedek bundle kalır). Kullanıcının 1.14.1 "tamam"ı gelince kalıcı sürüm yeni geçmiş üzerinden çıkar.
   - Rapor: notlara "GEÇMİŞ TEMİZLENDİ" + doğrulama sonuçları (yalnız sayılar ve "temiz"), yeni main ve v1.14.0 hash'leri. Koordinatör origin'i bağımsız tarayacak.
+- **AÇIK: DENETİM 8 PAKET 2 TEFTİŞİ (koordinatör, 5 Aralık 23:20; on/1.15.0 d5ffdca7).** Kapsam:
+  - Bağımsız çekim: 5 sekme × yeni koyu 390, yeni açık 360, demo koyu 390, demo açık 360, beden-yapay açık 390.
+  - 84 alt sayfa; kurulumun 11 ekranı; Y4'ün 33 görüntüsü.
+  - Sonuç: **KABUL.** Aşağıdaki üç düzeltme 1.15.0-on'dan önce yapılır.
+  - **Kapananlar:**
+    - C1–C11: açık temada aynı yay göstergesi; beyaz kart ve tonlu simge; tek "yedin"; ‹ tarih ›; halkada %88; "Ayarla"; bağlı kilo çizgisi; renkli nokta; rozet satırı.
+    - C12–C20: öğün çubukları kalktı; tek satır kcal; "Kahvaltıya ekle"; "bütçe"; kaydırıcıdaki yetim "–" yok; "Öğle menünü şablon yap"; tek satır düğmeler; "992 yenen · 1.960 hedef".
+    - C21–C29: kalça halkası kalça hizasında, etiket çizgileri kesişmiyor; kaydırıcı kilo ekseninde; "2/11 ölçü"; tek yağ oranı; saat simgesi ve "Ekle"; içerik genişliğinde gri ikincil düğmeler.
+    - C30–C47: günlük adım çubukları ve hedef çizgisi; "Tamamlanan gün 3/7"; koç notu dili; 2×2 lejant; tonlu simgeler; "Uygulama" bölümü; "yolun %1'i"; (?) son kelimeyle; hareket kartları; menü boş hâli.
+    - D1–D8: Devam her ekranda aynı yerde; seçimli ekranlarda Devam (seçimsiz açılır); dalga; ▼ işaretçi; yazı kutuları ve "Saatim yok"; cümle düzeni; tutamaç yok; plan dili.
+    - **Y4 onayının koşulları karşılandı: Y4 ONAYLANDI.**
+  - **Düzelt (1.15.0-on'dan önce):**
+    - T3: Ev kuvvet programı. Hikâyenin 2. kartı "haftada 3 gün" diyor; Ölçüm kartı ve Hareketler "1. hafta: haftada 2 gün" diyor. Hikâye programdan okusun: "2 günle başlar, N. haftadan 3 gün".
+    - T4: Araçlar ve ayarlar profil kartı, 360 px. Alt satır üç sütuna kırılıyor ("Günlük / hedef", "1.960 / kcal", "Başlangıç 120,0 / kg"). 360'ta iki satıra böl ya da "Başlangıç" satırını kaldır; etiket ve değer kendi içinde kırılmasın.
+    - T5: Öğünler kahraman kartı, öğrenme haftası. "3 öğün" ortada yüzüyor, "Hedef 2. haftada (≈2.110)" altında sola yaslı. Demo düzeni gibi sağ blokta tek hizada olsun: "3 öğün · Hedef 2. haftada (≈2.110)".
+  - **P2 (Paket 3):**
+    - Açık temada Ölçüm kaydırıcısının rayı neredeyse siyah ve kalın → açık gri.
+    - Bugün ve Öğünler'de yan yana 4 (?) var (Protein, Karbonhidrat, Yağ, Kilo) → makrolar için tek (?).
+    - Kurulumun plan ekranında "x/10" sayacı yok.
+    - Saat seçildikten sonra ekranda markanın adı görünmüyor.
+    - Su bardak çipleri 360'ta solmayla kesik ("300 m") → 4 eşit segment olsun.
+  - **1.15.0-on onayı:** T3–T5 ve Paket 1 düzeltmesi (T1, T2, aksam 2) on/1.15.0'da olunca, kapılar temiz çıkarsa **ONAYLI**. Yalnız etiket, Pre-release. Paket 3 1.15.1'e.
 - **AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR (koordinatör, 5 Aralık 21:00; main 927cde82).** A'nın "PAKET 1 HAZIR" notu, koordinatörün 18:50 teftişinden (hemen altta) önce hazırlanmış görünüyor. Teftişteki iki madde main'de hâlâ açık:
   - **T1 (ENGEL):** `node tools/hikaye-tasma.mjs --a1` koordinatörde 927cde82 üzerinde 12 sorun veriyor; hepsi `rehber-saat #1: viewBox dışında: "saat, köprü uygulaması, …"`.
     - A'nın "1.626 kart temiz" sonucu bu kartı kapsamıyor ya da yazı tipi ölçümü sınırda. Ekran görüntüsünde de alt yazı metin kenar boşluğunun dışına taşıyor.
