@@ -7,7 +7,7 @@ import {
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
   erkenYanit, uykuUyarisi, KURAL,
 } from './koc.js';
-import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa, saatGirdi, saatOku } from './ui.js';
 
 const GUNLER = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
 
@@ -54,7 +54,7 @@ export function egerPlanlariAc({ neden = '' } = {}) {
         <div class="alan"><label>o zaman…</label><input class="girdi" data-o maxlength="120" placeholder="yarım dilim alır, yanına çay içerim" value="${esc(d.o)}"></div>
         <div class="alan"><label>Ne zaman hatırlatayım?</label>
           <div class="cip-sira sarili">${GUNLER.map(([n, ad]) => `<button class="cip" data-gun="${n}" aria-pressed="${d.gunler.includes(n)}">${ad}</button>`).join('')}</div>
-          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)"><input class="girdi" type="time" data-saat value="${d.saat}" style="max-width:150px" aria-label="Saat"><span class="ikincil kucuk">Gün seçmezsen her gün; saat yoksa gün boyu.</span></div></div>
+          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)">${saatGirdi({ deger: d.saat, attr: 'data-saat style="max-width:150px"', etiket: 'Saat' })}<span class="ikincil kucuk">Gün seçmezsen her gün; saat yoksa gün boyu.</span></div></div>
         <div class="alan"><label>Ya da bir duyguya bağla</label>
           <div class="cip-sira sarili"><button class="cip" data-plan-neden="" aria-pressed="${!d.neden}">Yok</button>${NEDENLER.map((n) => `<button class="cip" data-plan-neden="${n.id}" aria-pressed="${d.neden === n.id}">${n.ad}</button>`).join('')}</div>
           <p class="ikincil kucuk">Bağlarsan, bir atıştırmalığa bu nedeni seçtiğinde plan hemen karşına çıkar.</p></div>
@@ -76,7 +76,7 @@ export function egerPlanlariAc({ neden = '' } = {}) {
       const eger = kok.querySelector('[data-eger]').value.trim();
       const o = kok.querySelector('[data-o]').value.trim();
       if (!eger || !o) { bildir('İki alanı da doldur'); return; }
-      egerKaydet({ id: duzenle?.id, eger, o, gunler: d.gunler.sort(), saat: kok.querySelector('[data-saat]').value, neden: d.neden });
+      egerKaydet({ id: duzenle?.id, eger, o, gunler: d.gunler.sort(), saat: saatOku(kok.querySelector('[data-saat]')), neden: d.neden });
       titret(15);
       bildir('Plan kaydedildi');
       duzenle = null;
@@ -254,7 +254,7 @@ export function icgoruKocKarti(ic, a = anahtar(), { sinif = '' } = {}) {
   // Tek cümle: açlık > en sık neden > "neden yedin?" daveti > kayıt özeti
   const cumle = ic.aclikYuksek >= 2 ? `${ic.aclikYuksek} kez çok acıktın; ara öğünü önceden planla.`
     : ic.enSik && ic.etiketli >= 3 ? `En sık neden ${nedenAd(ic.enSik.id).toLocaleLowerCase('tr')}; bir plan yazmayı dene.`
-    : ic.adet >= 3 ? '“Neden yedin?”e dokun, tetikleyiciyi bulalım.'
+    : ic.adet >= 3 ? 'Ara öğün eklerken “Neden yedin?” sorusuna dokun.'
     : ic.adet ? `${ic.adet} kayıt${dilim ? `, çoğu ${dilim}` : ''}.` : 'Yediysen yazmayı unutma.';
   const soru = ayrintiSoru(`icgoru-${a}`, 'Ara öğün içgörüsü', (C) => ic.cumleler.map((m, i) => ({
     gorsel: i === 0 ? C.sayiKart(`${sayi(ic.kcal)} kcal`, `${ic.adet} kayıt, 7 gün`) : i === 1 ? C.tik() : C.saat(16, 0, 'önceden planla'),

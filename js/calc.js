@@ -619,7 +619,7 @@ export function uyarlanabilirHam(bugun = anahtar()) {
   const formul0 = tdeeFormul({ ...p, kilo: ilkKg });
   const formul = tdeeFormul(p);
   const hazirTarih = gunEkle(bas, 28) > bugun ? gunEkle(bas, 28) : gunEkle(bugun, 7);
-  if (!gunler.length) return { tdee: null, guven: 'dusuk', hazirTarih, tamamGun: 0, sure: 0 };
+  if (!gunler.length) return { tdee: null, guven: 'dusuk', hazirTarih, tamamGun: 0, sure: 0, kayitliToplam: 0, sonTartiYeni: true };
   const yag0 = yagDurumu({ ...p, kilo: ilkKg }, null, ilkKg).F;
   const out = kalman(gunler, formul0, yag0);
   const son = out[out.length - 1];
@@ -638,7 +638,27 @@ export function uyarlanabilirHam(bugun = anahtar()) {
     tdee: Math.round(son.T), tdee_sd: Math.round(son.T_sd), ham: Math.round(son.T), formul: Math.round(formul), bekci,
     ortalama: ortalama != null ? Math.round(ortalama) : null, degisim: son.W != null && w28 != null ? son.W - w28 : null, doku: son.W,
     sure: gunler.length, tamamGun, oran: tamamGun / Math.max(1, son28.length), tartiSay: tartilar.length, guven, hazirTarih, olagandisi,
+    kayitliToplam, sonTartiYeni,
   };
+}
+
+// Denetim 8 / C31 (K3): harcamanın öğrenme çubuğu, güvenin gerçek koşuluna bağlı (uyarlanabilirHam): en az
+// TDEE_AYAR.enAzKayitli (7) tamamlanmış gün, son 14 günde tartı ve belirsizlik < 220 kcal (guvenDuzeyi 'orta').
+// Çubuk "Tamamlanan gün n/7"; yalnız güven düşükten çıkınca tam dolar (öncesinde en çok %90). eksik: hangi koşul
+// eksik ('gun' | 'tarti' | 'belirsiz'); etiket ve alt cümle (ogrenmeCumlesi) aynı ölçüyü söyler, takvim tarihi yok.
+export const OGRENME_GUN = TDEE_AYAR.enAzKayitli;
+export function ogrenmeIlerleme(u) {
+  const gun = Math.max(0, Math.min(OGRENME_GUN, u?.kayitliToplam || 0));
+  const tamam = !!u && u.tdee != null && u.guven !== 'dusuk';
+  const eksik = tamam ? null : gun < OGRENME_GUN ? 'gun' : u?.sonTartiYeni === false ? 'tarti' : 'belirsiz';
+  return { gun, toplam: OGRENME_GUN, tamam, eksik, oran: tamam ? 1 : Math.min(gun / OGRENME_GUN, 0.9) };
+}
+export const OGRENME_EKSIK = { tarti: 'Son tartı 14 günden eski', belirsiz: 'Tartılar henüz az' };
+export function ogrenmeCumlesi(og) {
+  if (og.tamam) return 'Hedefin bu harcamaya göre ayarlanıyor.';
+  if (og.eksik === 'gun') return `${og.toplam - og.gun} gün daha tamamlayınca hedefin buna göre ayarlanır.`;
+  if (og.eksik === 'tarti') return 'Yeniden tartılınca hedefin buna göre ayarlanır.';
+  return 'Birkaç gün daha tartılınca hedefin buna göre ayarlanır.';
 }
 
 // ---------- Y2: Sağlık güvenliği (docs/bilim/GEMINI_DEGERLENDIRME.md) ----------
@@ -773,7 +793,7 @@ export function uyarlanabilirTdee(bugun = anahtar()) {
   const s = store.get();
   const onb = s.profil.sonTdee;
   const imza = `${s.tarti.length}|${s.tarti.at(-1)?.t}|${s.tarti.at(-1)?.kg}|${Object.keys(s.gunler).length}`;
-  if (onb && onb.t === bugun && onb.v === TDEE_AYAR.surum && onb.imza === imza) return onb.sonuc;
+  if (onb && onb.t === bugun && onb.v === TDEE_AYAR.surum && onb.imza === imza && (!onb.sonuc || 'kayitliToplam' in onb.sonuc)) return onb.sonuc; // C31: eski önbellekte koşul alanları yok
   const sonuc = uyarlanabilirHam(bugun);
   store.sessiz((d) => {
     // Göç: eski motorun (v2) son harcaması bir kez saklanır; ilk haftalık kontrol hedefi ondan en fazla 150 kcal uzaklaştırır
@@ -891,6 +911,20 @@ export function adimOzeti(bugun = anahtar(), n = 7, s = store.get()) {
   const ort = dolu.length ? Math.round(dolu.reduce((t, x) => t + x.adim, 0) / dolu.length) : 0;
   const enIyi = dolu.reduce((m, x) => (!m || x.adim > m.adim ? x : m), null);
   return { gunler: l, ortalama: ort, enIyi, kayitli: dolu.length };
+}
+
+// İlerleme'nin Hareket kartı (R7, İ-33): son 8 haftanın günlük ortalama adımı, başlangıçtan önceki haftalar yok.
+// Denetim 8 / C30: adım yalnız bu haftadaysa (ilk hafta) tek sütun yerine son 7 günün günlük çubukları ('gunluk');
+// tek dolu hafta geçmişteyse (ör. 9–11 gün önce) haftalık kutular kalır (K3).
+export function hareketGorunumu(bugun = anahtar(), s = store.get()) {
+  const hBas = s.profil?.baslangicTarih || Object.keys(s.gunler || {}).sort()[0] || bugun;
+  const haftalar = Array.from({ length: 8 }, (_, i) => {
+    const sonGun = gunEkle(bugun, -7 * (7 - i));
+    const l = adimGunleri(sonGun, 7, s).filter((x) => x.adim > 0);
+    return { sonGun, ort: l.length ? Math.round(l.reduce((t, x) => t + x.adim, 0) / l.length) : 0, gun: l.length };
+  }).filter((h, i) => i === 7 || h.gun || h.sonGun >= hBas);
+  const dolu = haftalar.filter((h) => h.gun).length;
+  return { tur: !dolu ? 'bos' : dolu === 1 && haftalar.at(-1).gun > 0 ? 'gunluk' : 'haftalik', haftalar, gunler: adimGunleri(bugun, 7, s), hedef: adimHedefi(bugun, s).hedef };
 }
 
 // "Saatinden, 09:40" / "Telefondan, 09:40" / "Elle girildi": kutunun alt satırı

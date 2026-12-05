@@ -1,7 +1,7 @@
 // Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, saatGirdi, saatOku } from './ui.js';
 import { bolgeCizgi, tansiyonGrafigi, tansiyonSinifi, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi, durumYaziRengi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
@@ -373,13 +373,13 @@ function uykuAc() {
         icerik: `
           ${bugunHc ? `<div class="oneri">${ikon('saat')}<div><b>Bu gece saatinden geldi${bugunHc.kaynakAd ? ` (${esc(bugunHc.kaynakAd)})` : ''}</b><p>${bugunHc.yatis}–${bugunHc.kalkis}, ${ondalik(bugunHc.saat)} saat. Yanlışsa düzeltip kaydet.</p></div></div>` : ''}
           <div class="form-izgara">
-            <div class="alan"><label>Yatış</label><input class="girdi" type="time" data-y value="${bugunHc?.yatis || '23:30'}"></div>
-            <div class="alan"><label>Kalkış</label><input class="girdi" type="time" data-k value="${bugunHc?.kalkis || '07:00'}"></div>
+            <div class="alan"><label>Yatış</label>${saatGirdi({ deger: bugunHc?.yatis || '23:30', attr: 'data-y', etiket: 'Yatış saati' })}</div>
+            <div class="alan"><label>Kalkış</label>${saatGirdi({ deger: bugunHc?.kalkis || '07:00', attr: 'data-k', etiket: 'Kalkış saati' })}</div>
           </div>
           <div class="alan"><span class="etiket">Kalite</span><div class="cip-sira sar">${[1, 2, 3, 4, 5].map((n) => `<button class="cip" data-q="${n}" aria-pressed="${n === kalite}">${n}, ${KALITE[n]}</button>`).join('')}</div></div>
           <p class="ikincil" data-sure></p>`,
         bagla: (sayfa) => {
-          const sureYaz = () => { sayfa.querySelector('[data-sure]').textContent = `${ondalik(uykuSaati(sayfa.querySelector('[data-y]').value || '23:30', sayfa.querySelector('[data-k]').value || '07:00'))} saat uyku`; };
+          const sureYaz = () => { sayfa.querySelector('[data-sure]').textContent = `${ondalik(uykuSaati(saatOku(sayfa.querySelector('[data-y]'), '23:30'), saatOku(sayfa.querySelector('[data-k]'), '07:00')))} saat uyku`; };
           sureYaz();
           sayfa.addEventListener('input', sureYaz);
           sayfa.addEventListener('click', (e) => {
@@ -388,7 +388,7 @@ function uykuAc() {
           });
         },
         kaydet: (sayfa) => {
-          const yatis = sayfa.querySelector('[data-y]').value, kalkis = sayfa.querySelector('[data-k]').value;
+          const yatis = saatOku(sayfa.querySelector('[data-y]')), kalkis = saatOku(sayfa.querySelector('[data-k]'));
           if (!yatis || !kalkis) { bildir('Saatleri gir'); return null; }
           const saat = uykuSaati(yatis, kalkis);
           store.guncelle((s) => { s.saglikVeri ??= {}; s.saglikVeri.uyku = (s.saglikVeri.uyku || []).filter((x) => x.t !== anahtar()); });

@@ -24,6 +24,36 @@ document.addEventListener('click', (e) => {
   if (ik) { e.preventDefault(); ipucuKapat(ik.dataset.ipucuKapat); }
 });
 
+// Denetim 8 / C40: (?) düğmesi tek başına alt satıra düşmez; önündeki son kelimeyle birlikte kırılır. CSS Text 3'e göre
+// satır içi düğmenin (atomik öğe) önünde, bölünmez boşluk olsa bile kırılma fırsatı vardır; bu yüzden son kelime ve düğme
+// kırılmayan bir sarmalayıcıya (span.soru-sar, white-space: nowrap) alınır. Esnek/ızgara kapsayıcıda (ör. kart başlığı)
+// satır kırılması yok, dokunulmaz. Bütün (?) düğmeleri (soru(), ayrintiSoru(), elle yazılan class="soru") için tek yer:
+// sayfaya eklenen her düğmeyi gözlemci yakalar.
+export const SORU_SAR = 'soru-sar';
+export const SORU_KELIME_EN_COK = 16; // daha uzun son kelime sarılmaz (dar başlıkta taşmasın)
+export function soruYapistir(kok, esnekMi = (el) => /flex|grid/.test(getComputedStyle(el).display)) {
+  const liste = kok?.matches?.('.soru') ? [kok] : [...(kok?.querySelectorAll?.('.soru') || [])];
+  for (const b of liste) {
+    const ust = b.parentNode;
+    if (!ust || ust.nodeType !== 1 || ust.classList?.contains(SORU_SAR) || esnekMi(ust)) continue;
+    const o = b.previousSibling;
+    const m = o?.nodeType === 3 && o.data.match(/(\S+)(\s*)$/);
+    if (!m || [...m[1]].length > SORU_KELIME_EN_COK) continue; // K3: çok uzun kelime nowrap ile taşmasın
+    const d = b.ownerDocument;
+    const sar = d.createElement('span');
+    sar.className = SORU_SAR;
+    o.data = o.data.slice(0, m.index);
+    ust.insertBefore(sar, b);
+    sar.appendChild(d.createTextNode(m[1] + (m[2] ? ' ' : '')));
+    sar.appendChild(b);
+  }
+}
+if (typeof MutationObserver !== 'undefined' && document.body) {
+  soruYapistir(document.body);
+  new MutationObserver((l) => { for (const m of l) for (const d of m.addedNodes) if (d.nodeType === 1) soruYapistir(d); })
+    .observe(document.body, { childList: true, subtree: true });
+}
+
 // ---------- Tek seferlik ipuçları (K8, İnceleme 3 madde 4c) ----------
 // Öğretici satırlar bir kez gösterilir: kapatılınca (×) ya da ilk görüldüğü günden IPUCU_GUN gün sonra bir daha çıkmaz.
 // Ekran başına en çok bir ipucu: görünüm adayları öncelik sırasıyla verir, ipucuSec ilk uygun olanı döndürür.

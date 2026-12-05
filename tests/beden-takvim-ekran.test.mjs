@@ -445,16 +445,23 @@ test('İlerleme beden geçmişi (bedenGecmisHtml): XL yerine ... yok, ölçüler
   let h = E.bedenGecmisHtml(s);
   assert.match(h, /class="beden-gecmis"/);
   assert.equal((h.match(/class="bg-nokta"/g) || []).length, 4);
-  const kart = T.kartSatiriMetni(hepsi(s).find(([x]) => x.id === 'hm-e-ust')[2]);
-  const satir = coz(h.match(/<p class="kucuk ikincil">([^]*?)<\/p>/)[1]);
-  assert.equal(satir, `H&M üst beden, 2XL yerine XL, ${kart.replace(/, ~.*$/, '')}`);
-  assert.equal(satir.match(/(\d+,\d) cm$/)[1], '10,5');
+  // Denetim 8 / C33: "H&M üst: 2XL yerine XL. L için karın −10,5 cm, …" — kartın ölçüsü ve kalanı satırda aynen var;
+  // sayı ile "cm" bölünmez (U+00A0)
+  const tk = hepsi(s).find(([x]) => x.id === 'hm-e-ust')[2];
+  const kart = T.kartSatiriMetni(tk);
+  const satir = coz(h.match(/<p class="kucuk ikincil"[^>]*>([^]*?)<\/p>/)[1]);
+  assert.match(satir, /^H&M üst: 2XL yerine XL\. L için /);
+  const [, kartOlcu, kartKalan] = kart.match(/^L'e (\S+) (\d+(?:,\d)?) cm/);
+  assert.ok(satir.includes(`${kartOlcu} −${kartKalan} cm`), `${satir} / ${kart}`);
+  assert.equal(kartKalan, '10,5');
+  assert.match(satir, /\.$/);
+  assert.match(h, /−\d+(,\d)? cm/);
   assert.doesNotMatch(h, /NaN|undefined/);
   // Beden düşmüş: ilk ölçüm DENEME tablosunda XL, son ölçüm L → "XL yerine L", kalan M'e
   s = kur({ olcu: { ...DUZ, gogus: GOGUS.aradaBuyuk - 4 }, olcumler: [[-30, 8], [0, 0]], beden: { ozel: [DENEME], favoriler: ['Deneme'] } });
   h = E.bedenGecmisHtml(s);
-  const g = coz(h.match(/<p class="kucuk ikincil">([^]*?)<\/p>/)[1]);
-  assert.match(g, /^Deneme üst beden, XL yerine L, M'e göğüs \d+(,\d)? cm$/);
+  const g = coz(h.match(/<p class="kucuk ikincil"[^>]*>([^]*?)<\/p>/)[1]);
+  assert.match(g, /^Deneme üst: XL yerine L\. M için göğüs −\d+(,\d)? cm\.$/);
   assert.match(h, /aria-label="Deneme üst bedeni: [^"]*XL, [^"]*L"/);
   assert.deepEqual(E.bedenNsv(s), { ad: 'Deneme üst beden', ilk: 'XL', son: 'L' });
   // Favori markada üst tablo yoksa boş

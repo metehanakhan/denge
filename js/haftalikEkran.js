@@ -1,6 +1,7 @@
 // Tarif kütüphanesi, haftalık menü ve alışveriş listesi ekranları.
 import { store, anahtar, gun, uid, OGUNLER, tarihten } from './store.js';
 import { kocKarti } from './kocKarti.js';
+import { simgeKutusu } from './simgeler.js';
 import { plan, gunlukSodyumSiniri } from './calc.js';
 import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
@@ -152,17 +153,20 @@ export function haftalikMenuAc() {
     const p = aktifPlan(bugun);
     const hedef = plan().hedef;
     if (!p) {
-      // Boş durum (Tur 2): 7 günlük ızgaranın soluk önizlemesi + doldur düğmesi + gerçek bir örnek gün (kaydedilmez)
+      // Boş durum: Denetim 8 / C45 — renkli blok önizlemesi (iskelet yükleniyor gibi duruyordu) yerine net boş durum:
+      // simge, "Henüz menü yok", tek cümle ve "Otomatik doldur"; altında gerçek bir örnek gün (kaydedilmez)
       const bas = haftaBasi(bugun);
       const gunler = planGunleri(bas);
       const onizleme = otomatikDoldur(bas, hedef, 0, gunlukSodyumSiniri(store.get().profil));
       const ornekA = gunler.find((a) => a >= bugun) || gunler[0];
       const ornek = onizleme[ornekA] || {};
       kok.innerHTML = `
-        <p class="ikincil">${tarifler().length} hafif tariften 7 günlük menü: her gün ${sayi(hedef)} kcal hedefine ±%5 yakın. Alışveriş listesi kendiliğinden çıkar.</p>
-        <div class="plan-onizleme" aria-hidden="true">${gunler.map((a) => `<div class="po-gun${a === bugun ? ' bugun' : ''}"><b>${GUN_KISA[tarihten(a).getDay()]}</b>
-          ${PLAN_OGUNLER.map((o) => `<i class="po-${o}" style="--w:${Math.min(100, 40 + Math.round(slotKcal(onizleme[a]?.[o] || []) / 9))}%"></i>`).join('')}</div>`).join('')}</div>
-        <button class="dugme tam buyuk-dugme" data-doldur>${ikon('yildiz', 'k')} Bu haftayı otomatik doldur</button>
+        <section class="kart duz menu-bos" data-menu-bos>
+          ${simgeKutusu('haftalik', 56)}
+          <h3>Henüz menü yok</h3>
+          <p class="ikincil">${tarifler().length} hafif tariften 7 günlük menü: her gün ${sayi(hedef)} kcal hedefine ±%5 yakın. Alışveriş listesi kendiliğinden çıkar.</p>
+          <button class="dugme tam buyuk-dugme" data-doldur>${ikon('yildiz', 'k')} Otomatik doldur</button>
+        </section>
         <section class="plan-gun ornek"><div class="satir arasi"><b>Örnek gün, ${gunAdi(ornekA)}</b><span class="rozet notr">${sayi(gunKcal(ornek))} kcal</span></div>
           ${PLAN_OGUNLER.map((o) => `<div class="plan-slot"><div class="plan-slot-ac"><span class="plan-ogun">${OGUN_AD[o]}</span><span class="esnek">${(ornek[o] || []).length ? esc(slotOzet(ornek[o])) : '<i class="ikincil">Boş</i>'}</span><small>${sayi(slotKcal(ornek[o] || []))}</small></div></div>`).join('')}
           <p class="ikincil kucuk">Beğenmediğin öğünü değiştirirsin; plan günü gelince öğünü tek dokunuşla kaydedersin.</p></section>

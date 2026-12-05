@@ -312,6 +312,8 @@ function kiloKutusu(a) {
   return `<div class="ozet-kilo"><div class="ozet-kilo-bas"><span class="etiket">Kilo</span>${kiloCipi(m)}</div>
     <div class="deger">${m.deger} kg</div><div class="ozet-kilo-alt">${m.alt}</div>${grafik}</div>`;
 }
+// Denetim 8 / C44: "Kayıt 7/7 gün" kutusunun altında 7 nokta (kayıtlı gün dolu); kutunun yarısı boş kalmaz
+export const kayitNoktalari = (o) => `<div class="ozet-noktalar" role="img" aria-label="${o.gunler.map((d, i) => `${gunKisa(d)} ${o.kayitGunleri[i] ? 'kayıtlı' : 'kayıt yok'}`).join(', ')}">${o.kayitGunleri.map((k) => `<i${k ? ' class="dolu"' : ''}></i>`).join('')}</div>`;
 export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   const o = haftaOzeti(a);
   const pg = programGunu(a);
@@ -321,7 +323,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
     icerik: `
       <p class="ikincil">${tarihYaz(o.gunler[0], true)} – ${tarihYaz(a, true)}</p>
       <div class="istatistik ozet-kutular">
-        <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div></div>
+        <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div>${kayitNoktalari(o)}</div>
         ${kiloKutusu(a)}
       </div>
       <div class="g-kart haftalik-kalori"><div class="g-bas"><h3 class="g-ad">Kalori, 7 gün</h3><span class="g-donem">hedef ${sayi(o.pl.hedef)} kcal</span></div>

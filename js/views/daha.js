@@ -5,7 +5,7 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
@@ -33,7 +33,8 @@ export function render(kok) {
   if (ortak.parametre('hesap')) setTimeout(hesapAc, 50);
   if (ortak.parametre('kartlar')) setTimeout(kartlarAc, 50);
 
-  // R8: gruplu liste (Profil ve hedef, Hatırlatıcılar, Health Connect, Görünüm, Araçlar, Yedek, Hakkında).
+  // R8: gruplu liste (Profil ve hedef, Uygulama, Araçlar, Yedek, Hakkında). Denetim 8 / C37: tek öğeli Hatırlatıcılar,
+  // Health Connect ve Görünüm bölümleri "Uygulama" altında birleşti.
   // Her satırda konu renginde simge kutusu; grup Gün'de beyaz, Gece'de cam kart.
   // R9b: her satırda "Dolu kutu" simgesi (js/simgeler.js); ikinci değişken simge adı
   const satir = (eylem, simge, baslik, alt) => `<button class="liste-ogesi ds-satir" data-e="${eylem}">${simgeKutusu(simge, 42)}<span class="esnek"><b>${baslik}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`;
@@ -58,8 +59,8 @@ export function render(kok) {
           const tk = trend(s.tarti).at(-1)?.trend ?? p.kilo;
           const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - tk) / (bas - p.hedefKilo))) : 0;
           return `<div class="dp-yol">
-            <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span class="dp-yuzde">%${sayi(yol * 100)}<small>yolun</small></span><span>Hedef<b>${ondalikSabit(p.hedefKilo)}<small>kg</small></b></span></div>
-            <div class="dp-cubuk" role="img" aria-label="Hedefe yolun yüzde ${sayi(yol * 100)}'i tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
+            <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span class="dp-yuzde"><small>yolun</small>${yuzdeIyelik(yol * 100)}</span><span>Hedef<b>${ondalikSabit(p.hedefKilo)}<small>kg</small></b></span></div>
+            <div class="dp-cubuk" role="img" aria-label="Hedefe giden yolun yüzde ${sayi(yol * 100)}'${iyelikEki(yol * 100)} tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
             <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
           </div>`;
         })()}
@@ -70,9 +71,10 @@ export function render(kok) {
         ${satir('modlar', 'modlar', 'Modlar', `${{ kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
         ${satir('program', 'program', 'Başlangıç programı', programOzet(s))}
         ${satir('su', 'su', 'Su ayarları', `Bardak ${p.bardak || 250} ml, hedef ${ondalik(suHedefi(p) / 1000)} L`)}`)}
-      ${grup('Hatırlatıcılar', satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'APK sürümünde', 'kalori'))}
-      ${grup('Health Connect', satir('hc', 'saat', 'Saat ve tartı', !hcDestek() ? 'APK sürümünde otomatik' : hcBagli() ? `Bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'}` : 'Bağlı değil', 'adim'))}
-      ${grup('Görünüm', satir('gorunum', 'gorunum', 'Tema ve simge', `${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']} tema, simge ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`, 'protein'))}
+      ${grup('Uygulama', `
+        ${satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'APK sürümünde')}
+        ${satir('hc', 'saat', 'Health Connect', !hcDestek() ? 'Saat ve tartı, APK sürümünde otomatik' : hcBagli() ? `Saat ve tartı bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—'}` : 'Saat ve tartı bağlı değil')}
+        ${satir('gorunum', 'gorunum', 'Tema ve simge', `${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']} tema, simge ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`)}`, ' data-grup="uygulama"')}
       ${ramazanMi() ? '' : orucKart(s)}
     </div>
     <div class="yigin" style="gap:var(--b-4)">
@@ -150,7 +152,7 @@ export function render(kok) {
       else if (x === 'ortak') ortakAc();
       else if (x === 'hc') hcAc();
       else if (x === 'sil') {
-        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam', tehlike: true })
+        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
           && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { import('../foto.js').then((m) => m.tumunuSil()).catch(() => {}); store.sifirla(); location.hash = '#/bugun'; }
       }
       return;
@@ -522,8 +524,8 @@ async function hatirlatmaAc() {
         <div class="hatirlatma-satir">
           <button class="secenek kutu" data-h="${h.id}" aria-pressed="${ay[h.id].acik}"><span class="isaret"></span><div><b>${h.ad}</b><span>${h.acik}</span></div></button>
           ${h.id === 'su'
-            ? `<div class="satir" style="gap:var(--b-2)"><input class="girdi" type="time" data-su-bas value="${ay.su.bas}" aria-label="Başlangıç"><input class="girdi" type="time" data-su-bit value="${ay.su.bit}" aria-label="Bitiş"><select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
-            : `<input class="girdi saat-girdi" type="time" data-saat="${h.id}" value="${ay[h.id].saat}" aria-label="${h.ad} saati">`}
+            ? `<div class="satir" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
+            : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
         </div>`).join('')}</div>
       <p class="ikincil kucuk">Akıllı susturma: o gün tartın ya da öğün kaydın zaten girildiyse ilgili hatırlatma gelmez.</p>
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
@@ -537,8 +539,8 @@ async function hatirlatmaAc() {
     for (const x of HATIRLATMALAR) {
       const acik = sayfa.querySelector(`[data-h="${x.id}"]`).getAttribute('aria-pressed') === 'true';
       yeni[x.id] = x.id === 'su'
-        ? { acik, bas: sayfa.querySelector('[data-su-bas]').value || '10:00', bit: sayfa.querySelector('[data-su-bit]').value || '20:00', aralik: +sayfa.querySelector('[data-su-aralik]').value || 2 }
-        : { acik, saat: sayfa.querySelector(`[data-saat="${x.id}"]`).value || ay[x.id].saat };
+        ? { acik, bas: saatOku(sayfa.querySelector('[data-su-bas]'), '10:00'), bit: saatOku(sayfa.querySelector('[data-su-bit]'), '20:00'), aralik: +sayfa.querySelector('[data-su-aralik]').value || 2 }
+        : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };
     }
     store.guncelle((s) => { s.hatirlatma = yeni; });
     kapat();
