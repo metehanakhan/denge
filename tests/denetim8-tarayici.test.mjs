@@ -53,15 +53,25 @@ test('D1: "Devam" düğmesi her kurulum ekranında aynı yükseklikte (360 ve 41
   }
 });
 
-test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işaretli, Devam ile geçilir', { skip: atla, timeout: 60000 }, async () => {
+test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işaretli, Devam ile geçilir; ekran yeniden çizilmez', { skip: atla, timeout: 90000 }, async () => {
   await kurulumBasla();
   for (const [ekran, secici, onceki] of [['cinsiyet', '[data-cins="k"]', 'ad'], ['gun', '[data-akt="1.55"]', 'hedef'], ['hiz', '[data-hiz="0.5"]', 'saglik']]) {
     await kurulumaKadar(onceki);
     for (let i = 0; i < 30 && (await ekranAdi()) !== ekran; i++) await bekle(100);
     assert.equal(await ekranAdi(), ekran);
-    await js(`document.querySelector(${JSON.stringify(secici)}).click()`);
+    // K3 (güvenlik): cinsiyet ve gün seçimsiz açılır; dokunmadan Devam geçmez (hızda "önerilen" ön seçimi kalabilir)
+    if (ekran !== 'hiz') {
+      assert.equal(await js(`return document.querySelectorAll('.kurulum [aria-pressed="true"]').length`), 0, `${ekran}: ön seçim olmamalı`);
+      assert.equal(await js(`return document.querySelector('.kurulum [data-ileri]').disabled`), true, `${ekran}: Devam kapalı`);
+      await js(`document.querySelector('.kurulum [data-ileri]').click(); document.querySelector('.kurulum [data-ileri]').dispatchEvent(new MouseEvent('click', { bubbles: true }));`);
+      await bekle(600);
+      assert.equal(await ekranAdi(), ekran, `${ekran}: dokunmadan Devam geçmemeli`);
+    }
+    // Yerinde güncelleme: aynı düğüm kalır, odak seçili kartta, giriş canlandırması yeniden oynamaz
+    await js(`window.__kok = document.querySelector('.kurulum'); window.__kart = document.querySelector(${JSON.stringify(secici)}); window.__kart.focus(); window.__kart.click();`);
     await bekle(800);
     assert.equal(await ekranAdi(), ekran, `${ekran}: seçim ekranı geçirmemeli`);
+    assert.equal(await js(`return window.__kok === document.querySelector('.kurulum') && window.__kart.isConnected && document.activeElement === window.__kart`), true, `${ekran}: ekran yeniden çizildi ya da odak kaçtı`);
     assert.equal(await js(`return document.querySelector(${JSON.stringify(secici)}).getAttribute('aria-pressed')`), 'true', `${ekran}: seçili hâl`);
     assert.equal(await js(`return document.querySelectorAll('.kurulum [aria-pressed="true"]').length`), 1, `${ekran}: tek seçili`);
     assert.equal(await js(`const b = document.querySelector('.kurulum [data-ileri]'); return !!b && !b.disabled`), true, `${ekran}: Devam etkin`);
@@ -70,6 +80,19 @@ test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işa
     await js(`document.querySelector('.kurulum [data-ileri]').click()`);
     for (let i = 0; i < 20 && (await ekranAdi()) === ekran; i++) await bekle(100);
     assert.notEqual(await ekranAdi(), ekran, `${ekran}: Devam geçirmeli`);
+    // Geri dönen kullanıcıda açık seçim korunur (hızdan sonra hesaplama anı geri düğmesizdir, Planın hazır beklenir)
+    if (ekran === 'hiz') for (let i = 0; i < 40 && (await ekranAdi()) !== 'plan'; i++) await bekle(100);
+    await js(`document.querySelector('.kurulum [data-geri]').click()`);
+    for (let i = 0; i < 20 && (await ekranAdi()) !== ekran; i++) await bekle(100);
+    assert.equal(await js(`return document.querySelector(${JSON.stringify(secici)}).getAttribute('aria-pressed')`), 'true', `${ekran}: geri dönünce seçim korunmalı`);
+    assert.equal(await js(`return document.querySelector('.kurulum [data-ileri]').disabled`), false, `${ekran}: geri dönünce Devam açık`);
+    if (ekran === 'cinsiyet') {
+      // Kadın seçen kullanıcı sağlık ekranında hamilelik seçeneğini görür
+      await js(`document.querySelector('.kurulum [data-ileri]').click()`);
+      await kurulumaKadar('gun');
+      for (let i = 0; i < 30 && (await ekranAdi()) !== 'saglik'; i++) await bekle(100);
+      assert.equal(await js(`return !!document.querySelector('[data-saglik="hamile"]')`), true, 'kadında hamilelik seçeneği');
+    }
     await kurulumBasla();
   }
 });

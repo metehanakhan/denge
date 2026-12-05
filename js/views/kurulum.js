@@ -69,10 +69,19 @@ let yon = 1;
 let zaman = null;
 
 function taslakKaydet() { try { localStorage.setItem(TASLAK, JSON.stringify({ adim, ekran: EKRANLAR[adim], t: taslak })); } catch { /* depo yok */ } }
+// K3 (güvenlik): cinsiyet ve gün tipi açık bir seçim ister. Profilin varsayılanı ('e', 1.375) seçili gösterilmez;
+// taslakta secildi bayrağı yoksa seçim yapılmamış sayılır. Eski taslakta bu ekranları geçmiş kullanıcı seçmiştir.
+export const ACIK_SECIM = { cinsiyet: 'cinsiyet', gun: 'aktivite' };
+export function secimBayraklari(t, ekranNo) {
+  const b = { ...(t?.secildi || {}) };
+  for (const [ekran, alan] of Object.entries(ACIK_SECIM)) if (!b[alan] && ekranNo > EKRANLAR.indexOf(ekran) && t?.[alan]) b[alan] = true;
+  return b;
+}
+const secildi = (t, alan) => !!t.secildi?.[alan];
 function taslakYukle() {
   try {
     const v = JSON.parse(localStorage.getItem(TASLAK) || 'null');
-    if (v?.t) { adim = taslakAdimi(v); return v.t; }
+    if (v?.t) { adim = taslakAdimi(v); v.t.secildi = secimBayraklari(v.t, adim); return v.t; }
   } catch { /* bozuk */ }
   return null;
 }
@@ -153,9 +162,9 @@ function govde(t) {
     <p class="k-not">İsteğe bağlı; ana ekranda seni adınla selamlarız.</p>
     ${altDugmeler(devam(), '<button class="metin-dugme" data-atla>Atla</button>')}`;
   if (e === 'cinsiyet') return `${baslik('Cinsiyetin?')}
-    <div class="k-iki">${kart('data-cins="e"', t.cinsiyet === 'e', `${SEKIL.erkek}<b>Erkek</b>`)}${kart('data-cins="k"', t.cinsiyet === 'k', `${SEKIL.kadin}<b>Kadın</b>`)}</div>
+    <div class="k-iki">${kart('data-cins="e"', secildi(t, 'cinsiyet') && t.cinsiyet === 'e', `${SEKIL.erkek}<b>Erkek</b>`)}${kart('data-cins="k"', secildi(t, 'cinsiyet') && t.cinsiyet === 'k', `${SEKIL.kadin}<b>Kadın</b>`)}</div>
     <p class="k-not">Kalori hesabı için gerekiyor.</p>
-    ${altDugmeler(devam(!!t.cinsiyet))}`;
+    ${altDugmeler(devam(secildi(t, 'cinsiyet')))}`;
   if (e === 'yas') return `${baslik('Kaç yaşındasın?')}
     ${cetvel({ id: 'k-yas', birim: 'yaş', min: 15, max: 100, adim: 1, deger: t.yas || 35, yon: 'cark', etiket: 'Yaş' })}
     ${altDugmeler(devam())}`;
@@ -180,8 +189,8 @@ function govde(t) {
     ${altDugmeler(devam())}`;
   }
   if (e === 'gun') return `${baslik('Günün nasıl geçiyor?')}
-    <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, t.aktivite === g.v, `<span class="k-kart-ikon">${simgeKutusu(g.ikon, 52)}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>
-    ${altDugmeler(devam(!!t.aktivite))}`;
+    <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, secildi(t, 'aktivite') && t.aktivite === g.v, `<span class="k-kart-ikon">${simgeKutusu(g.ikon, 52)}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>
+    ${altDugmeler(devam(secildi(t, 'aktivite')))}`;
   if (e === 'saglik') {
     const sorular = SAGLIK_SORULARI.filter((q) => !q.kadin || t.cinsiyet === 'k');
     const hicbiri = !sorular.some((q) => t.saglik?.[q.id]);
@@ -197,7 +206,7 @@ function govde(t) {
       const varis = h.varisGun != null ? (() => { const d = new Date(); d.setDate(d.getDate() + h.varisGun); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
       return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(h.hedef)} kcal</span>${h.sinir ? `<span class="kilit-neden" data-hiz-sinir>${ikon('kilit', 'k')}${h.sinir}</span>` : ''}</span>`);
     }).join('')}</div>
-    ${t.hiz >= 1 ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}
+    <p class="k-not" data-hiz-not${t.hiz >= 1 ? '' : ' hidden'}>Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>
     ${altDugmeler(devam(hizSecenekleri(t).some((h) => !h.kilit && h.v === t.hiz)))}`;
   if (e === 'hesap') return `<div class="k-hesap">
       <h1 class="k-soru">Planın hazırlanıyor</h1>
@@ -243,7 +252,7 @@ function projeksiyon(t) {
 
 export function render(kok) {
   const s = store.get();
-  if (!taslak) taslak = taslakYukle() || { ...s.profil, saglik: { ...(s.profil.saglik || {}) }, nedenler: [] };
+  if (!taslak) taslak = taslakYukle() || { ...s.profil, saglik: { ...(s.profil.saglik || {}) }, nedenler: [], secildi: {} };
   const t = taslak;
   adim = saglikKapisi(adim, t);
   clearTimeout(zaman);
@@ -268,18 +277,24 @@ export function render(kok) {
   kok.querySelector('#k-ad')?.focus?.({ preventScroll: true });
 
   const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
-  // Seçim ilerletmez (D2): seçili kart işaretlenir, Devam etkinleşir
-  const sec = (fn) => { fn(); taslakKaydet(); render(kok); };
+  // Seçim ilerletmez (D2): ekran yeniden çizilmez; aria-pressed ve Devam yerinde güncellenir, odak seçili kartta kalır
+  const yerinde = (secici, secili) => {
+    for (const b of kok.querySelectorAll(secici)) b.setAttribute('aria-pressed', String(b === secili));
+    const d = kok.querySelector('.k-alt-dugmeler [data-ileri]');
+    if (d) d.disabled = false;
+    taslakKaydet();
+  };
 
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
     if (k('[data-geri]')) { adim = Math.max(0, adim - 1); if (EKRANLAR[adim] === 'hesap') adim--; yon = -1; taslakKaydet(); render(kok); return; }
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
-    const c = k('[data-cins]'); if (c) { sec(() => { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; }); return; }
-    const a = k('[data-akt]'); if (a) { sec(() => { t.aktivite = +a.dataset.akt; }); return; }
-    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; sec(() => { t.hiz = +h.dataset.hiz; }); return; }
+    const c = k('[data-cins]'); if (c) { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; t.secildi = { ...t.secildi, cinsiyet: true }; yerinde('[data-cins]', c); return; }
+    const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); return; }
+    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
-    if (k('[data-saglik-yok]')) { sec(() => { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; }); return; }
+    const sy = k('[data-saglik-yok]');
+    if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); return; }
     const sg = k('[data-saglik]');
     if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); return; }
     if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: kurulumPlani(t) } })); return; }
@@ -332,7 +347,7 @@ function topla(kok) {
   if (EKRANLAR.indexOf(e) > EKRANLAR.indexOf('saglik') && !t.saglikSoruldu) return 'Önce sağlık durumunu seç.';
   if (['cinsiyet', 'gun', 'hiz'].includes(e)) {
     const alan = { cinsiyet: 'cinsiyet', gun: 'aktivite', hiz: 'hiz' }[e];
-    if (!t[alan]) return 'Bir seçenek seç.';
+    if (!t[alan] || (ACIK_SECIM[e] && !secildi(t, alan))) return 'Bir seçenek seç.';
   }
   return null;
 }
@@ -340,7 +355,7 @@ function topla(kok) {
 function bitir() {
   const t = taslak;
   document.querySelector('.hikaye:not(.kapaniyor) .hk-kapat')?.click();
-  const { saglikSoruldu, ...profil } = t;
+  const { saglikSoruldu, secildi: _secildi, ...profil } = t;
   store.guncelle((s) => {
     s.profil = { ...s.profil, ...profil, kurulum: true };
     s.profil.baslangicKilo = t.kilo;
