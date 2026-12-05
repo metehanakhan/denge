@@ -55,7 +55,7 @@ export async function hcAc() {
             <div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">Son eşitleme</span><b>${zamanYaz(s.hc?.sonSenk)}</b></div>
             ${v >= 8 ? `<div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">12 aylık geçmiş</span><b>${s.hc?.gecmisIzin ? (s.hc?.gecmisAlindi ? 'alındı' : 'sıradaki eşitlemede') : 'izin yok'}</b></div>` : ''}
             <p class="ikincil kucuk" style="margin-top:var(--b-2)">Uygulama her açılışta ve öne geldiğinde eşitlenir. Köprü uygulaması (ör. Health Sync) saatlik aktarıyorsa veri birkaç saat gecikebilir.</p></div>
-          <div class="satir" style="gap:var(--b-3)"><button class="dugme hayalet esnek" data-kes>Bağlantıyı kes</button><button class="dugme esnek" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
+          <div class="ikili-eylem"><button class="dugme hayalet" data-kes>Bağlantıyı kes</button><button class="dugme" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
         : `<button class="dugme tam" data-baglan>${ikon('kalp', 'k')} Health Connect'e bağlan</button>
            <p class="ikincil kucuk">Android 14 ve üstünde Health Connect telefonda hazırdır; daha eski sürümlerde Play Store'dan “Health Connect” uygulamasını kur. İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin.</p>`}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
