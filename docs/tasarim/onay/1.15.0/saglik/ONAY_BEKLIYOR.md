@@ -20,3 +20,10 @@ Kararlar:
 - Tansiyonda kırmızı yalnız 180/110 ve üstünde ("Çok yüksek" rozeti, Ölçüm'deki acil kartla aynı eşik); acil kart değişmedi.
 - Geçmişte son 3 kayıt açık, kalanı "Daha eski (n)" altında (alt sayfa ≤ 150 kelime).
 - Haftanın özetinde "Güzel bir hafta" kartının tek eylemi "Tamam" (sayfayı kapatır).
+- Sağlık alt sayfalarında tahlil tablosu ve geçmiş rozetlerindeki yüksek değer kırmızı değil mercan (Gece #FF8E7A, Gün #B54A1F, AA karşıtlık); kırmızı yalnız acil rozette (≥ 180/110).
+- Uykunun boş durum simgesi hilal (mevcut `oruc` simgesi); veri yokken düğmeler alt alta, önce birincil "İlk gecemi ekle".
+
+Ölçümler (5 Aralık, son değişiklikten sonra):
+- Alt sayfa kelimesi (390 px, en çok): özet 125 kelime, form 94 kelime, tansiyon 88 kelime, uyku 81 kelime, nabız 67 kelime, tahlil 42 kelime; Ekle alt sayfaları 5–28 kelime. Hepsi ≤ 150 kelime.
+- K8, saat 08:00, 13:00 ve 20:00, 360 / 390 / 412 px: demo en çok Bugün 118, Öğünler 169, İlerleme 282, Ölçüm 212, Ayarlar 210 kelime; aşım yok.
+- Koordinatörün sabah Öğünler'de ölçtüğü 210 kelime yeniden üretilemedi: demo, bugünün öğünleri boş, yalnız kahvaltı ve hepsi dolu durumlarında üç saatte de en çok 169 kelime (yeni profilde 175 kelime).

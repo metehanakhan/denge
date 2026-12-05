@@ -306,7 +306,7 @@ function uykuAc() {
     baslik: 'Uyku', tur: 'uyku',
     icerik: () => {
       const l = veri().uyku || [];
-      if (!l.length) return `${bosDurum('Henüz uyku kaydın yok. Yatış ve kalkış saatini yazman yeter.', 'saat')}${eylemSatiri('uyku', true, { ilk: 'İlk gecemi ekle', nasil: 'Nasıl yazılır?' })}`;
+      if (!l.length) return `${bosDurum('Henüz uyku kaydın yok. Yatış ve kalkış saatini yazman yeter.', 'oruc')}${eylemSatiri('uyku', true, { ilk: 'İlk gecemi ekle', nasil: 'Nasıl yazılır?' })}`;
       const bugun = anahtar(), m = new Map(l.map((x) => [x.t, x.saat]));
       const tl = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6));
       const sonU = l.at(-1), yedi = tl.map((t) => m.get(t)).filter((v) => v != null), uOrt = yedi.length ? yedi.reduce((a, b) => a + b, 0) / yedi.length : null;

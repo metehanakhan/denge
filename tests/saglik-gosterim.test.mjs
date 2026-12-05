@@ -71,6 +71,17 @@ test('Y-07: tahlil şeridinin yeşil bandı TAHLIL hedefiyle aynı; bant içi "i
   assert.ok(!/#E5484D|#FF6B6B|#C62828/.test(ekran.tahlilSeridi('aclikSeker', 140)), 'tahlilde kırmızı yok');
 });
 
+test('Y-06: sağlık alt sayfalarında kırmızı yalnız acil rozette; yüksek değer (tablo, rozet) mercan', () => {
+  const css = oku('css/app.css');
+  assert.match(css, /\.saglik-sayfa \.tahlil-tablo td\.guvenlik[^{]*\{ color: var\(--yuksek-metin\)/);
+  assert.match(css, /\.saglik-sayfa \.rozet\.guvenlik \{[^}]*color: var\(--yuksek-metin\)/);
+  const tanim = css.match(/\.saglik-sayfa \{ --yuksek-metin: (#[0-9A-F]{6})/i)?.[1];
+  assert.equal(tanim, '#FF8E7A', 'Gece: kk-saglik mercanı');
+  const kod = oku('js/saglikEkran.js');
+  assert.match(kod, /g-k-acil/, 'acil rozet korunur');
+  assert.ok(!/#E5484D|#C62828|#FF6B6B/i.test(kod), 'sağlık ekranında satır içi kırmızı yok');
+});
+
 test('Y-08: form testi satırı simge, tek satır ad, geçmiş değer çipi', () => {
   for (const f of FORM) {
     const r = ekran.FORM_SATIR[f.id];
