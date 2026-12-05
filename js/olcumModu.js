@@ -217,15 +217,17 @@ export function olcumAc(id, { liste = null } = {}) {
       <div class="om-alt"><button type="button" class="dugme tam" data-om-kaydet>Kaydet</button></div>`;
     const kg = kok.querySelector('.om-kucuk-gorsel img');
     kg.addEventListener('error', () => { if (kg.dataset.yedekSrc) { kg.src = kg.dataset.yedekSrc; kg.dataset.yedekSrc = ''; } });
-    const bagla = (kutu, n) => cetvelBagla(kutu, (_, v) => { degerler[n - 1] = v; ortGoster(); });
-    bagla(kok.querySelector('[data-cet="1"]'), 1);
+    // Cetvelin geç gelen geri çağrısı sayfa kapandıktan ya da yeniden çizildikten sonra da gelebilir: öğe yoksa sessizce çık.
     const ortGoster = () => {
       const l = degerler.slice(0, ucuncu ? 3 : ikinci ? 2 : 1);
       const el = kok.querySelector('[data-om-ort]');
+      if (!el) return;
       if (l.length < 2) { el.innerHTML = ''; return; }
       const fark = Math.abs(l[0] - l[1]);
       el.innerHTML = `Ortalama <b>${ondalik(ortalama(l))} cm</b>${fark > 1 && !ucuncu ? `. İki ölçüm ${ondalik(fark)} cm farklı; bir kez daha ölçmek iyi olur. <button type="button" class="metin-dugme" data-om-ucuncu>Üçüncüyü ekle</button>` : ''}`;
     };
+    const bagla = (kutu, n) => cetvelBagla(kutu, (_, v) => { degerler[n - 1] = v; ortGoster(); });
+    bagla(kok.querySelector('[data-cet="1"]'), 1);
     const ek = (n) => {
       const kutu = kok.querySelector(`[data-cet="${n}"]`);
       kutu.innerHTML = cet(n, degerler[0]); kutu.hidden = false;

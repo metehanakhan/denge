@@ -115,7 +115,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
       ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p>${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div>` : ''}
       ${sec ? `<button class="dugme tam" data-sec>${ikon('tamam', 'k')} Plana koy</button>` : `
         <div class="kart duz yigin" style="gap:var(--b-3)">
-          <div class="cip-sira">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === hedefOgun}">${o.ad}</button>`).join('')}</div>
+          <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === hedefOgun}">${o.ad}</button>`).join('')}</div>
           <div class="satir arasi">
             <div class="adimlayici"><button class="ikon-dugme" data-mik="-0.5" aria-label="Azalt">−</button><b data-mik-yaz>1 porsiyon</b><button class="ikon-dugme" data-mik="0.5" aria-label="Artır">+</button></div>
             <span class="kucuk"><b data-kcal>${sayi(t.deger.k)}</b> kcal</span>

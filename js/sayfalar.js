@@ -51,7 +51,7 @@ export function hareketAc(tarih = anahtar(), kayit = null) {
   const { sayfa, kapat } = sayfaAc({
     baslik: kayit ? 'Hareketi düzenle' : 'Hareket ekle',
     icerik: `
-      <div class="alan"><span class="etiket">Tür</span><div class="cip-sira" style="flex-wrap:wrap">${HAREKETLER.map((h) => `<button class="cip" data-tip="${h.id}" aria-pressed="${h.id === secili.id}">${h.ad}</button>`).join('')}</div></div>
+      <div class="alan"><span class="etiket">Tür</span><div class="cip-sira sar">${HAREKETLER.map((h) => `<button class="cip" data-tip="${h.id}" aria-pressed="${h.id === secili.id}">${h.ad}</button>`).join('')}</div></div>
       <div class="alan"><span class="etiket">Süre</span>
         <div class="adimlayici">
           <button class="ikon-dugme" data-dk="-5">${ikon('eksi')}</button>

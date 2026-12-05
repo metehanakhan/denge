@@ -605,6 +605,11 @@ await adim('K7 taşma: sekme ve alt sayfalar 360 px, yeni kullanıcı (tam denet
   dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(0, 6).join(' | '));
 });
 
+await adim('Hikâye kartları (Denetim 8 A1, A2): kayma, yazı taşması, çakışma, kontrast; yeni profil, 3 boyut, iki tema (tam: tools/hikaye-tasma.mjs)', async () => {
+  const r = await arac('hikaye-tasma.mjs', '--hizli');
+  dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(0, 6).join(' | '));
+});
+
 await adim('K8 kelime bütçesi: beş sekme, demo ve yeni profil, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
   const r = await arac('kelime-butcesi.mjs', '--genislik', '390');
   dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(-8).join(' | '));

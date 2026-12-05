@@ -110,7 +110,7 @@ test('D8: Planın hazır ekranı A4 dilinde: "kaldı" yok, "1. hafta: sadece yaz
   const r = await js(`const { plan } = await import('/js/calc.js'); const { anahtar } = await import('/js/store.js'); const { sayi } = await import('/js/ui.js');
     const t = JSON.parse(localStorage.getItem('denge.kurulum')).t;
     const N = sayi(plan({ ...t, uyarlanabilir: false, proteinKademe: true, baslangicTarih: anahtar() }).hedef);
-    return { N, metin: document.querySelector('.kurulum').innerText };`);
+    return { N, metin: document.querySelector('.kurulum').innerText.replace(/\\u00a0/g, ' ') };`);
   assert.ok(r.metin.includes(`1. hafta: sadece yaz. 2. haftadan hedefin ≈${r.N} kcal.`), r.metin.slice(0, 300));
   assert.ok(!/kaldı/i.test(r.metin), '1. haftada "kaldı" yok');
   assert.ok(!/günlük hedefin/.test(r.metin), 'rehberli programda 1. hafta "günlük hedefin" denmez');
