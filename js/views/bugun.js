@@ -2,7 +2,7 @@
 import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, kiloKoridoru } from '../calc.js';
-import { enTuzlular, plan, hareketEki, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
+import { enTuzlular, plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis } from '../calc.js';
@@ -12,7 +12,7 @@ import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } f
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc } from '../program.js';
+import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, ogrenmeHedefYazisi, yazilanOgunSayisi } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
@@ -76,16 +76,18 @@ export function render(kok) {
   const pl = plan(p);
   const t = gunToplam(tarih);
   const g = gunOku(tarih);
-  const ek = hareketEki(tarih, pl);
-  const hareketPayi = ek.kcal;
-  const hedef = pl.hedef + hareketPayi;
+  const hedef = gunHedefi(tarih, pl); // Denetim 8 / A4: tek kaynak (calc.js)
+  const hareketPayi = hedef - pl.hedef;
   const kalan = hedef - t.k;
   const suHedef = suHedefi(p, g);
   const bardak = p.bardak || 250;
 
   // ---- Kalori kartı
-  // 1. hafta (öğrenme haftası): hedef soluk, büyük sayı yenen kcal, aşım rengi ve uyarısı yok.
+  // 1. hafta (öğrenme haftası; Denetim 8 / A4 tek kural): merkezde "X kcal yedin", sol altta yazılan öğün sayısı, sağ altta
+  // soluk "Hedef 2. haftada (≈N)". "Kaldı" dili, aşım rengi ve uyarısı yok.
   const ogrenme = ogrenmeHaftasi(tarih);
+  const ogunSay = yazilanOgunSayisi(g);
+  const ogunYazi = ogunSay ? `${ogunSay} öğün` : 'Henüz öğün yok';
   // K8 (İnceleme 3 madde 4c): ekran başına en çok bir tek seferlik ipucu
   const sy0 = sayacDegeri(g);
   const ipucu = bugunMu ? ipucuSec([ogrenme && 'ogrenme', !(sy0.cay || sy0.seker || sy0.ekmek) && 'sayac']) : null;
@@ -93,7 +95,7 @@ export function render(kok) {
   const makrolar = [['Protein', 'protein', t.p, pl.protein, 'var(--protein)'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'var(--karb)'], ['Yağ', 'yag', t.f, pl.yag, 'var(--yag)']];
   // Kimlik "Mezura": kahraman rakam + mezura; kart değil, satır akışı. Halka yok.
   const buyuk = ogrenme ? t.k : Math.abs(kalan);
-  const buyukAd = ogrenme ? 'kcal yendi' : kalan >= 0 ? 'kcal kaldı' : 'kcal fazla';
+  const buyukAd = ogrenme ? 'kcal yedin' : kalan >= 0 ? 'kcal kaldı' : 'kcal fazla';
   // Günün ilk açılışında şerit soldan açılır; öğün eklenince önceki değerden ilerler (100 kcal çentiğinde titreşim)
   let acilis = false, once = null;
   if (bugunMu) {
@@ -110,13 +112,15 @@ export function render(kok) {
         <span class="isilti" style="background:#FF5E62;left:-60px;top:-40px"></span>
         ${yayGosterge(oran, acilis)}
         <div class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd} ${soru('kcal')}</span></div>
-        <div class="kg-ikili"><div><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>yediğin</span></div><div><b>${sayi(hedef)}<span class="birim">kcal</span></b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>
+        ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${ogrenmeHedefYazisi(pl)}</div></div>`
+          : `<div class="kg-ikili"><div><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>yediğin</span></div><div><b>${sayi(hedef)}<span class="birim">kcal</span></b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
       </div>
       <div class="kalori-gun">
-        <small>${ogrenme ? 'Bugün yediğin' : kalan >= 0 ? 'Bugün yiyebileceğin' : 'Hedefin üstünde'}</small>
+        <small>${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Bugün yiyebileceğin' : 'Hedefin üstünde'}</small>
         <b>${sayi(buyuk)}<span class="birim">kcal</span></b>
         ${mezura({ deger: t.k, hedef, acilis, once, yazi: false })}
-        <div class="kgun-alt"><span>${sayi(t.k)} kcal yedin</span><span>Hedef ${sayi(hedef)} kcal</span></div>
+        ${ogrenme ? `<div class="kgun-alt ogrenme"><span>${ogunYazi}</span><span class="kgun-soluk">${ogrenmeHedefYazisi(pl)}</span></div>`
+          : `<div class="kgun-alt"><span>${sayi(t.k)} kcal yedin</span><span>Hedef ${sayi(hedef)} kcal</span></div>`}
       </div>
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}

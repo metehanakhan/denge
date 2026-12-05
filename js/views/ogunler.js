@@ -1,13 +1,13 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi } from '../store.js';
-import { sodyumHedefi, plan, gunToplam, ogunToplam, hareketEki, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
+import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
-import { ogrenmeHaftasi } from '../program.js';
+import { ogrenmeHaftasi, ogrenmeHedefYazisi, yazilanOgunSayisi } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml } from '../tur.js';
 import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
@@ -32,7 +32,7 @@ export function render(kok) {
   const pl = plan(s.profil);
   const t = gunToplam(tarih);
   const g = gunOku(tarih);
-  const hedef = pl.hedef + hareketEki(tarih, pl).kcal;
+  const hedef = gunHedefi(tarih, pl);
   const kalan = hedef - t.k;
   const ogrenme = ogrenmeHaftasi(tarih);
   const butceler = ogunButceleri(hedef, s.profil);
@@ -51,9 +51,10 @@ export function render(kok) {
   const ozet = `
     <section class="kart ogun-ozet" data-tur="ozet">
       <div class="oo-ust">
-        <div><span class="oo-etiket">${ogrenme ? 'Bugün yediğin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'} ${soru('kcal')}</span>
+        <div><span class="oo-etiket">${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'} ${soru('kcal')}</span>
           <b class="oo-sayi">${sayi(ogrenme ? t.k : Math.abs(kalan))}<span class="birim">kcal</span></b></div>
-        <div class="oo-sag"><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>${ogrenme ? `hedef ${sayi(hedef)}, 2. hafta` : `yenen, hedef ${sayi(hedef)}`}</span></div>
+        ${ogrenme ? `<div class="oo-sag ogrenme"><b>${(() => { const n = yazilanOgunSayisi(g); return n ? `${n} öğün` : 'Henüz öğün yok'; })()}</b><span class="oo-soluk">${ogrenmeHedefYazisi(pl)}</span></div>`
+          : `<div class="oo-sag"><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>yenen, hedef ${sayi(hedef)}</span></div>`}
       </div>
       ${mezura({ deger: t.k, hedef, yazi: false })}
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'oo-not') : ''}
@@ -263,7 +264,7 @@ export function menuyuEkle(menu, tarih, hedef, profil) {
 function menuDetayAc(menu, tarih) {
   const s = store.get();
   const pl = plan(s.profil);
-  const hedef = pl.hedef + hareketEki(tarih, pl).kcal;
+  const hedef = gunHedefi(tarih, pl);
   const o = menuOlcekle(menu, hedef, s.profil);
   const mevcut = gunToplam(tarih).kayit;
   const { sayfa, kapat } = sayfaAc({

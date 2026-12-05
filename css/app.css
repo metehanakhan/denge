@@ -1482,6 +1482,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-plan-hedef b { font-size: 4.25rem; line-height: 1; font-weight: var(--sayi-agirlik); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .k-plan-hedef b .birim { font-size: 1.25rem; }
 .k-plan-hedef > span { color: var(--metin-2); margin-top: 6px; }
+.k-plan-hedef .k-yaklasik { font-style: normal; color: var(--metin-2); font-weight: 300; margin-right: 2px; }
+.k-plan-hedef.ogrenme > span { margin-top: 10px; line-height: 1.4; text-wrap: pretty; }
 .k-proj { margin: 22px 0 0; }
 .k-proj svg { width: 100%; height: auto; display: block; }
 .k-proj-bant { fill: var(--mercan); opacity: .14; }
@@ -1619,6 +1621,10 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .kg-ikili > div { text-align: center; }
 .kg-ikili b { display: block; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .kg-ikili > div > span { display: block; font-size: .8125rem; color: var(--metin-2); margin-top: 2px; }
+/* Denetim 8 / A4: öğrenme haftası (sol: öğün sayısı, sağ: soluk "Hedef 2. haftada (≈N)") */
+.kg-ikili.ogrenme { align-items: baseline; gap: 12px; }
+.kg-ikili.ogrenme b { font-size: 1.0625rem; }
+.kg-soluk { font-size: .8125rem; color: var(--soluk); text-align: right; }
 .kalori-gun { position: relative; overflow: hidden; border-radius: var(--r-4); padding: 22px; background: var(--kutu-kalori); color: #FFFFFF; box-shadow: 0 14px 30px -12px rgb(204 65 37 / .55); }
 .kalori-gun::after { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgb(255 255 255 / .12); pointer-events: none; }
 .kalori-gun small { font-size: .9375rem; font-weight: 600; opacity: .95; }
@@ -1629,6 +1635,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .kalori-gun .mezura .cg-dolu { background: #FFFFFF; }
 .kalori-gun .mezura .cg-hedef { display: none; }
 .kgun-alt { display: flex; justify-content: space-between; margin-top: 10px; font-size: .875rem; font-weight: 600; }
+.kgun-alt.ogrenme { gap: 12px; align-items: baseline; }
+.kgun-soluk { font-weight: 500; opacity: .78; text-align: right; }
 .bolum-kalori .ogrenme-not, .bolum-kalori .tuz-not, .bolum-kalori .kotu-gun { margin-top: 12px; }
 
 /* Adım + su yan yana */
@@ -1725,6 +1733,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .oo-sag { text-align: right; }
 .oo-sag b { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oo-sag > span { font-size: .8125rem; color: var(--metin-2); }
+.oo-sag.ogrenme > .oo-soluk { display: block; color: var(--soluk); margin-top: 2px; }
 .oo-not { margin-top: 8px; }
 .oo-makro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
 .oo-makro > div { display: grid; gap: 4px; min-width: 0; }

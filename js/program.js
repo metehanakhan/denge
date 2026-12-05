@@ -1,7 +1,7 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
-import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
+import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER } from './store.js';
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
-import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
+import { plan, gunToplam, gunHedefi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
 import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK } from './charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
@@ -57,6 +57,13 @@ export function ogrenmeHaftasi(a = anahtar()) {
   return !!n && n <= 7;
 }
 
+// Denetim 8 / A4: öğrenme haftasının tek dili. 1. haftada "kaldı" denmez; hedef soluk ve "≈" ile yazılır.
+// Sayı her yerde plan().hedef'ten gelir (kurulumun son ekranı aynı plan() ile, hareket payı olmadan).
+export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
+export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
+// O gün en az bir kalem yazılan öğün sayısı ("3 öğün")
+export const yazilanOgunSayisi = (g) => OGUNLER.filter((o) => g?.ogun?.[o.id]?.length).length;
+
 // Görev kartındaki konular; Öneriler kartı aynı şeyi tekrar etmesin diye.
 export function gorevKonulari(a) {
   const gg = gununGorevleri(a);
@@ -99,7 +106,7 @@ export function gorevTamam(gorev, a) {
   if (k === 'tarti') return s.tarti.some((x) => x.t === a);
   if (k === 'ogunler3') return ['kahvalti', 'ogle', 'aksam'].every((o) => g?.ogun?.[o]?.length);
   if (k === 'tamam') return !!g?.tamam;
-  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= pl.hedef + hareketEki(a, pl).kcal;
+  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= gunHedefi(a, pl);
   if (k === 'protein') return t.p >= pl.protein * 0.8;
   if (k === 'su') return t.su >= suHedefi(s.profil, g);
   if (k === 'sivi') return !!g?.tamam && !sekerliIcecekVar(g);
@@ -182,7 +189,7 @@ export function haftaOzeti(a = anahtar()) {
     const g = gunOku(d);
     if (t.kayit) kayit++;
     // Ortalama ve hedef altı sayımı yalnız biten günlerden (koordinatör denetimi 3 Aralık: yarım bugün ortalamayı düşürüyordu)
-    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (t.k <= pl.hedef + hareketEki(d, pl).kcal) hedefAlti++; }
+    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (t.k <= gunHedefi(d, pl)) hedefAlti++; }
     if (tamamlanmis(d)) tamam++;
     su += t.su;
     if (g?.adim) { adim += g.adim; adimGun++; }

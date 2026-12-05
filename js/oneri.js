@@ -1,7 +1,7 @@
 // Akıllı öneriler: günün verisine bakıp kısa, uygulanabilir tavsiyeler üretir.
 import { FOODS } from './foods.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki } from './store.js';
-import { plan, gunToplam, suHedefi, haftalikHiz, hareketKcal, sonOlcumler, trend, hareketEki, SU_AYAR, proteinOnerisiKapali } from './calc.js';
+import { plan, gunToplam, suHedefi, haftalikHiz, hareketKcal, sonOlcumler, trend, gunHedefi, SU_AYAR, proteinOnerisiKapali } from './calc.js';
 import { sayi, ondalik, sade } from './ui.js';
 import { ogrenmeHaftasi, gorevKonulari } from './program.js';
 import { tansiyonUyari, kisaUyku, formZamani, veri as saglikVeri } from './saglik.js';
@@ -86,7 +86,7 @@ export function gunOnerileri(tarih = anahtar()) {
   const liste = [];
   const ekle = (o) => liste.push(o);
 
-  const hedefK = pl.hedef + hareketEki(tarih, pl).kcal;
+  const hedefK = gunHedefi(tarih, pl);
   const kalan = hedefK - t.k;
   const gunOrani = Math.min(1, Math.max(0, (saat - 7) / 15)); // 07:00–22:00
 
