@@ -13,7 +13,7 @@ export const HAREKETLER_K = {
   'tezgah-sinav': { ad: 'Tezgâh şınavı', tur: 'tekrar', kas: 'Göğüs, omuz, kol',
     teknik: ['Ellerini mutfak tezgâhına ya da sağlam bir masaya omuz genişliğinde koy.', 'Ayaklarını geri al; vücudun düz bir çizgi olsun, kalça sarkmasın.', 'Göğsünü tezgâha indir, iterek kalk.'],
     agri: { omuz: 'Zorlanırsan duvar şınavına dön; sorun yok.', bel: 'Belin çöküyorsa karnını sık ve ayaklarını biraz yaklaştır.' } },
-  'otur-kalk': { ad: 'Sandalyeye otur-kalk', tur: 'tekrar', kas: 'Bacak, kalça',
+  'otur-kalk': { ad: 'Sandalyeye otur ve kalk', tur: 'tekrar', kas: 'Bacak, kalça',
     teknik: ['Sağlam, duvara dayalı bir sandalyenin önünde, ayaklar kalça genişliğinde dur.', 'Kalçanı geriye iterek yavaşça otur; dizler ayak uçlarını geçmesin.', 'Topuklardan iterek kalk. İlk haftalarda kollarla destek alabilirsin.'],
     agri: { diz: 'Dizinde ağrı varsa sandalyeye yastık koyarak yüksekliği artır ve kollarla destek al; hareketi yarıda bırakmak da olur.' } },
   'kalca-kopru': { ad: 'Kalça köprüsü', tur: 'tekrar', kas: 'Kalça, arka bacak, bel',

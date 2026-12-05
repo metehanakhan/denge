@@ -76,7 +76,7 @@ export function kisaUyku(s = store.get()) {
 
 // ---------- Form testi (aylık) ----------
 export const FORM = [
-  { id: 'oturKalk', ad: '30 sn otur-kalk', birim: 'kez', iyi: 'artis', nasil: 'Kolları göğsünde çaprazla, sandalyeden 30 saniyede kaç kez tam kalkıp oturabildiğini say.' },
+  { id: 'oturKalk', ad: '30 sn otur ve kalk', birim: 'kez', iyi: 'artis', nasil: 'Kolları göğsünde çaprazla, sandalyeden 30 saniyede kaç kez tam kalkıp oturabildiğini say.' },
   { id: 'yuruyusDk', ad: '1 km yürüyüş', birim: 'dk', iyi: 'azalis', ondalik: true, nasil: 'Bildiğin 1 km\'lik yolu (ya da telefonun ölçtüğü 1 km\'yi) tempolu yürü, süreyi yaz.' },
   { id: 'kat', ad: 'Nefes nefese kalmadan kat', birim: 'kat', iyi: 'artis', nasil: 'Durmadan ve nefesin konuşamayacak kadar kesilmeden kaç kat çıkabildiğin.' },
   { id: 'beden', ad: 'Pantolon bedeni', birim: 'beden', iyi: 'azalis', nasil: 'Rahat giydiğin pantolonun bedeni (ör. 46).' },

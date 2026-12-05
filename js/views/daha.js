@@ -5,7 +5,7 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
@@ -199,7 +199,7 @@ function orucKart(s) {
     return `<section class="kart" data-oruc-kart>
       <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç</h2></div>
       <p class="ikincil">Son öğününü bitirince başlat; isteğe bağlı. <button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
-      <div class="cip-sira" style="margin:var(--b-3) 0">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
+      <div class="cip-sira" style="margin-block:var(--b-3)">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
       <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
       ${son ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son oruç: ${ondalik(son.saat)} saat (${tarihYaz(son.t, true)})${o.gecmis.length > 1 ? `, toplam ${o.gecmis.length} oruç` : ''}</p>` : ''}
     </section>`;
@@ -354,9 +354,9 @@ function hesapAc() {
         ${[25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalikSabit(bkiKilo(x, p.boy))} kg`, `${ondalikSabit(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
       </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.</p></div>
       <div><p class="bolum-baslik">Enerji</p><div class="liste">
-        ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `Mifflin-St Jeor: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
+        ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `${tire("Mifflin-St Jeor")}: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
         ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
-        ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${pl.uyarlanabilir.guven}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
+        ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${guvenAdi(pl.uyarlanabilir.guven)}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
         ${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
         ${satir('Günlük açık', `${sayi(pl.acik)} kcal`, `Haftada ~${ondalik(pl.haftalikKg)} kg (1 kg yağ ≈ 7.700 kcal)`)}
         ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}
@@ -445,7 +445,7 @@ function hakkindaAc() {
       <p>Kalori, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, reklamsız ve hesapsız açık kaynak sağlık uygulaması.</p>
       <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
       <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
-      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: Mifflin-St Jeor (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
+      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: ${tire("Mifflin-St Jeor")} (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
       <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>

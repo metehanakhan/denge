@@ -1,13 +1,13 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi } from '../store.js';
-import { sodyumHedefi, plan, gunToplam, ogunToplam, hareketEki, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
+import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
-import { ogrenmeHaftasi } from '../program.js';
+import { ogrenmeHaftasi, ogrenmeHedefYazisi, yazilanOgunSayisi, gostergeHedefi } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml } from '../tur.js';
 import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
@@ -32,10 +32,11 @@ export function render(kok) {
   const pl = plan(s.profil);
   const t = gunToplam(tarih);
   const g = gunOku(tarih);
-  const hedef = pl.hedef + hareketEki(tarih, pl).kcal;
+  const hedef = gunHedefi(tarih, pl);
   const kalan = hedef - t.k;
   const ogrenme = ogrenmeHaftasi(tarih);
-  const butceler = ogunButceleri(hedef, s.profil);
+  const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı ölçek (K3)
+  const butceler = ogunButceleri(olcek, s.profil);
   const p = ortak.parametre('oneri');
   if (p) { oneriOgun = p; oneriAcik = true; }
   if (ortak.parametre('ekle')) setTimeout(() => yemekEkleAc({ tarih }), 50);
@@ -51,11 +52,12 @@ export function render(kok) {
   const ozet = `
     <section class="kart ogun-ozet" data-tur="ozet">
       <div class="oo-ust">
-        <div><span class="oo-etiket">${ogrenme ? 'Bugün yediğin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'} ${soru('kcal')}</span>
+        <div><span class="oo-etiket">${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'} ${soru('kcal')}</span>
           <b class="oo-sayi">${sayi(ogrenme ? t.k : Math.abs(kalan))}<span class="birim">kcal</span></b></div>
-        <div class="oo-sag"><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>${ogrenme ? `hedef ${sayi(hedef)}, 2. hafta` : `yenen, hedef ${sayi(hedef)}`}</span></div>
+        ${ogrenme ? `<div class="oo-sag ogrenme"><b>${(() => { const n = yazilanOgunSayisi(g); return n ? `${n} öğün` : 'Henüz öğün yok'; })()}</b><span class="oo-soluk">${ogrenmeHedefYazisi(pl)}</span></div>`
+          : `<div class="oo-sag"><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>yenen, hedef ${sayi(hedef)}</span></div>`}
       </div>
-      ${mezura({ deger: t.k, hedef, yazi: false })}
+      ${mezura({ deger: t.k, hedef: olcek, yazi: false })}
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'oo-not') : ''}
       <div class="oo-makro">
         ${makro.map(([ad, id, v, h, konu]) => `
@@ -120,7 +122,7 @@ export function render(kok) {
     <details class="kart genis ayrinti-kart" data-oneri-kart${oneriAcik ? ' open' : ''}>
       <summary class="kart-bas">${ikon('ampul')}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `Kalan ${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
       ${oneriVar ? `
-        <div class="cip-sira" style="margin-bottom:var(--b-2)">${OGUNLER.map((o) => `<button class="cip" data-oneri-ogun="${o.id}" aria-pressed="${o.id === aktifOneri}">${o.ad}</button>`).join('')}</div>
+        <div class="bolumlu ogun-secici" role="group" aria-label="Öğün" style="margin-bottom:var(--b-2)">${OGUNLER.map((o) => `<button class="cip" data-oneri-ogun="${o.id}" aria-pressed="${o.id === aktifOneri}">${o.ad}</button>`).join('')}</div>
         <div class="liste">${oneriler.length ? oneriler.map((a) => `
           <button class="liste-ogesi" data-oneri="${a.b.id}">
             <span class="esnek"><b>${esc(a.b.ad)}</b><span>${esc(a.porAd)}, ${a.protein} g protein</span></span>
@@ -190,9 +192,9 @@ export function render(kok) {
   };
 
   kok.querySelector('[data-oneri-kart]')?.addEventListener('toggle', (e) => { oneriAcik = e.target.open; });
-  // Seçili gün şeridin ortasına gelsin (sayfa dikey kaymasın)
-  const ser = kok.querySelector('.gun-seridi'), sec = ser?.querySelector('[aria-current]');
-  if (ser && sec) ser.scrollLeft = sec.offsetLeft - ser.clientWidth / 2 + sec.offsetWidth / 2;
+  // Denetim 8 / A7: şerit en sağa kayar; son gün (bugün ya da seçili günün 3 gün sonrası) en sağda, seçili gün görünür
+  const ser = kok.querySelector('.gun-seridi');
+  if (ser) ser.scrollLeft = ser.scrollWidth;
   if (tarih === anahtar()) turKontrol('ogunler');
 }
 
@@ -215,12 +217,13 @@ export function gunSeridi(tarih, n = 14) {
 export function menuListesiAc(tarih) {
   const s = store.get();
   const pl = plan(s.profil);
+  const hedef = gunHedefi(tarih, pl); // menü detayıyla aynı hedef (K3)
   let tur = 'hepsi';
   const { sayfa } = sayfaAc({
     baslik: 'Hazır menüler',
     sinif: 'tam-boy',
     icerik: `
-      <p class="ikincil">Her menü senin günlük hedefine (${sayi(pl.hedef)} kcal) ve öğün bütçelerine göre ölçeklenir. Yemediğini ekledikten sonra silebilir, porsiyonu değiştirebilirsin.</p>
+      <p class="ikincil">Her menü senin günlük hedefine (${sayi(hedef)} kcal) ve öğün bütçelerine göre ölçeklenir. Yemediğini ekledikten sonra silebilir, porsiyonu değiştirebilirsin.</p>
       <div class="cip-sira" data-turler></div>
       <div class="yigin" data-liste></div>`,
   });
@@ -228,7 +231,7 @@ export function menuListesiAc(tarih) {
     sayfa.querySelector('[data-turler]').innerHTML = [['hepsi', 'Hepsi'], ...MENU_TURLERI.map((x) => [x.id, x.ad])]
       .map(([id, ad]) => `<button class="cip" data-tur-sec="${id}" aria-pressed="${id === tur}">${ad}</button>`).join('');
     sayfa.querySelector('[data-liste]').innerHTML = MENULER.filter((m) => tur === 'hepsi' || m.tur === tur).map((m) => {
-      const o = menuOlcekle(m, pl.hedef, s.profil);
+      const o = menuOlcekle(m, hedef, s.profil);
       return `<button class="menu-kart" data-menu-ac="${m.id}">
         <span class="rozet notr">${esc(MENU_TURLERI.find((x) => x.id === m.tur).ad)}</span>
         <b>${esc(m.ad)}</b>
@@ -263,7 +266,7 @@ export function menuyuEkle(menu, tarih, hedef, profil) {
 function menuDetayAc(menu, tarih) {
   const s = store.get();
   const pl = plan(s.profil);
-  const hedef = pl.hedef + hareketEki(tarih, pl).kcal;
+  const hedef = gunHedefi(tarih, pl);
   const o = menuOlcekle(menu, hedef, s.profil);
   const mevcut = gunToplam(tarih).kayit;
   const { sayfa, kapat } = sayfaAc({

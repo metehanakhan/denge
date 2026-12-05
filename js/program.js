@@ -1,8 +1,8 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
-import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
+import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER } from './store.js';
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
-import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
-import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK } from './charts.js';
+import { plan, gunToplam, gunHedefi, kaloriBandi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
+import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK, bolge } from './charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
@@ -57,6 +57,19 @@ export function ogrenmeHaftasi(a = anahtar()) {
   return !!n && n <= 7;
 }
 
+// Denetim 8 / A4: öğrenme haftasının tek dili. 1. haftada "kaldı" denmez; hedef soluk ve "≈" ile yazılır.
+// Sayı her yerde plan().hedef'ten gelir (kurulumun son ekranı aynı plan() ile, hareket payı olmadan).
+// Dar yerde yalnız parantezden önce kırılır ("Hedef 2. haftada" bölünmez)
+export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
+export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
+// Göstergenin (yay, mezura, öğün bütçeleri) ölçeği: 1. haftada sağ alttaki "≈N" ile aynı sayı (plan hedefi, hareket payı
+// yok); sonra günün hedefi (hareket dahil). K3: hareketli günde gösterge 2.407'ye, yazı ≈2.120'ye bakıyordu.
+export function gostergeHedefi(a, pl = plan()) {
+  return ogrenmeHaftasi(a) ? pl.hedef : gunHedefi(a, pl);
+}
+// O gün en az bir kalem yazılan öğün sayısı ("3 öğün")
+export const yazilanOgunSayisi = (g) => OGUNLER.filter((o) => g?.ogun?.[o.id]?.length).length;
+
 // Görev kartındaki konular; Öneriler kartı aynı şeyi tekrar etmesin diye.
 export function gorevKonulari(a) {
   const gg = gununGorevleri(a);
@@ -99,7 +112,7 @@ export function gorevTamam(gorev, a) {
   if (k === 'tarti') return s.tarti.some((x) => x.t === a);
   if (k === 'ogunler3') return ['kahvalti', 'ogle', 'aksam'].every((o) => g?.ogun?.[o]?.length);
   if (k === 'tamam') return !!g?.tamam;
-  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= pl.hedef + hareketEki(a, pl).kcal;
+  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= gunHedefi(a, pl);
   if (k === 'protein') return t.p >= pl.protein * 0.8;
   if (k === 'su') return t.su >= suHedefi(s.profil, g);
   if (k === 'sivi') return !!g?.tamam && !sekerliIcecekVar(g);
@@ -177,12 +190,13 @@ export function haftaOzeti(a = anahtar()) {
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(a, i - 6));
   let kayit = 0, ortGun = 0, tamam = 0, k = 0, p = 0, su = 0, adim = 0, adimGun = 0, gorevToplam = 0, gorevBiten = 0, hedefAlti = 0;
   const bugun = anahtar();
+  const bant = kaloriBandi(pl.hedef); // grafikle aynı ölçüt (A5)
   for (const d of gunler) {
     const t = gunToplam(d);
     const g = gunOku(d);
     if (t.kayit) kayit++;
     // Ortalama ve hedef altı sayımı yalnız biten günlerden (koordinatör denetimi 3 Aralık: yarım bugün ortalamayı düşürüyordu)
-    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (t.k <= pl.hedef + hareketEki(d, pl).kcal) hedefAlti++; }
+    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (bolge(t.k, bant.alt, bant.ust) !== 'ust') hedefAlti++; }
     if (tamamlanmis(d)) tamam++;
     su += t.su;
     if (g?.adim) { adim += g.adim; adimGun++; }
@@ -192,7 +206,7 @@ export function haftaOzeti(a = anahtar()) {
   const tr = trend();
   const t1 = trendTarihte(tr, a), t0 = trendTarihte(tr, gunEkle(a, -7));
   return {
-    gunler, kayit, ortGun, tamam, hedefAlti,
+    gunler, kayit, ortGun, tamam, hedefAlti, bant,
     ortK: ortGun ? k / ortGun : 0, ortP: ortGun ? p / ortGun : 0, ortSu: su / 7, ortAdim: adimGun ? adim / adimGun : 0,
     degisim: t1 != null && t0 != null ? t1 - t0 : null,
     gorevToplam, gorevBiten, pl,
@@ -205,7 +219,7 @@ function kocNotu(o, programGun) {
   if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
   if (o.ortP < o.pl.protein * 0.7 && !proteinOnerisiKapali()) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
   if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz, su ve hormonlar trendi kısa süre oynatabilir. Kayıtlarını eksiksiz tutmaya devam et; iki hafta üst üste yükselirse porsiyonlarını el ölçüsüyle yeniden kontrol et.' };
-  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
+  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
 }
 
 // Haftalık özette kilo (İnceleme 3, madde 3; Bugün kilo kartıyla aynı kural, calc.js kiloOzeti): büyük sayı haftanın son
@@ -240,7 +254,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
       <div class="oneri">${ikon('ampul')}<div><b>${esc(not.baslik)}</b><p>${esc(not.metin)}</p></div></div>
       ${(() => { const ic = haftalikIcgoru(a); return ic ? `<div class="oneri">${ikon('yildiz')}<div><b>Ara öğün içgörüsü</b>${ic.cumleler.map((c) => `<p>${esc(c)}</p>`).join('')}</div></div>` : ''; })()}
       <div class="liste">
-        ${satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.ortGun} biten günden; ${o.hedefAlti} gün hedefin altında` : 'Biten gün yok')}
+        ${satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın` : 'Biten gün yok')}
         ${satir('Ortalama protein', `${o.ortGun ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
         ${satir('Ortalama su', `${ondalik(o.ortSu / 1000)} L<small>hedef ${ondalik(o.pl.su / 1000)} L</small>`)}
         ${satir('Ortalama adım', `${o.ortAdim ? sayi(o.ortAdim) : '—'}<small>${o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : ''}</small>`)}
@@ -249,7 +263,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
       </div>`,
   });
   const kal = o.gunler.map((d) => { const t = gunToplam(d); return t.kayit ? t.k : NaN; });
-  grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: { alt: Math.round(o.pl.hedef * 0.93), ust: Math.round(o.pl.hedef * 1.07) },
+  grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: o.bant,
     etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
   const kOz = kiloOzeti(store.get(), { bugun: a });
   if (kOz?.ilkHafta) grafikYerlestir(sayfa.querySelector('[data-ozet-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 52, etiket: kiloMetinleri(kOz).etiket }));

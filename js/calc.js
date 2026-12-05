@@ -228,7 +228,7 @@ export function haftalikButce(a, pl = plan()) {
     const t = gunToplam(d);
     if (!t.kayit) continue;
     yenen += t.k;
-    butce += pl.hedef + hareketEki(d, pl).kcal;
+    butce += gunHedefi(d, pl);
     gunSay++;
   }
   return { pazartesi, yenen, butce, gunSay, gunSayisi, fark: butce - yenen };
@@ -756,6 +756,22 @@ export function uyarlanabilirTdee(bugun = anahtar()) {
     d.profil.sonTdee = { t: bugun, v: TDEE_AYAR.surum, imza, sonuc };
   });
   return sonuc;
+}
+
+// ---------- Günün kalori hedefi (Denetim 8 / A4: tek kaynak) ----------
+// Bugün, Öğünler, öneriler, görev ve haftalık bütçe aynı sayıyı buradan alır: plan hedefi + o günün hareket payı.
+// Kurulumun son ekranı ve öğrenme haftasındaki "≈N" ise hareket payı olmadan plan().hedef'i gösterir (günden bağımsız).
+// Not: plan() profilin son kilosuyla ve son ölçülerle (yağ oranı → kg başına enerji) hesaplanır; tartı ya da ölçü
+// girildikçe hedef 10 kcal oynayabilir (ör. 120 kg → 119,1 kg: 2.120 → 2.110). Bu yüzden 1. haftada sayı "≈" ile yazılır.
+export function gunHedefi(a, pl = plan()) {
+  return pl.hedef + hareketEki(a, pl).kcal;
+}
+
+// Kalori bandı (Denetim 8 / A5, K3): grafiklerdeki "Hedefte (±%7)" bandı ve haftanın özetindeki "hedefi aşmadın" sayımı
+// aynı ölçütü kullanır. Aşmadın = bandın üstünde olmayan gün (charts.js bolge() ile 'ust' değil).
+export const KALORI_BANT_ORAN = 0.07;
+export function kaloriBandi(hedef) {
+  return { alt: Math.round(hedef * (1 - KALORI_BANT_ORAN)), ust: Math.round(hedef * (1 + KALORI_BANT_ORAN)) };
 }
 
 // ---------- Hareketin hedefe eklenmesi ----------

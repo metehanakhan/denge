@@ -60,6 +60,14 @@ export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Denetim 8 / A8: Onest'in tire glifi geniş (458/1000, iki yanında boşluk); iki harf arasındaki "-" daraltılmış span olur.
+// Yalnız metin içeriğine uygulanır (öznitelik, aria-label ya da SVG <text> içine değil). Girdi düz metinse önce kaçırılır.
+export const tire = (s, { kacir = true } = {}) => (kacir ? esc(s) : String(s ?? '')).replace(/(\p{L})-(?=\p{L})/gu, '$1<span class="tire">-</span>');
+
+// Denetim 8 / A3: anahtar → arayüz etiketi. Ham anahtar ("yuksek") hiçbir yerde metne basılmaz.
+export const GUVEN_AD = { yuksek: 'yüksek', orta: 'orta', dusuk: 'düşük' };
+export const guvenAdi = (k) => GUVEN_AD[k] ?? '—';
+
 const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
 const nf1s = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });

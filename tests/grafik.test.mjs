@@ -87,10 +87,10 @@ test('gunDagilimi: üç satır, gün sayıları, boşta boş', () => {
   assert.equal(gunDagilimi({ degerler: [], alt: 1, ust: 2 }), '');
 });
 
-test('dengeSeridi: −1.000…+500, düğme sınırda kalır, eksi işareti U+2212', () => {
+test('dengeSeridi: en az −1.500…+500 (Denetim 8 / A6), düğme sınırda kalır, eksi işareti U+2212', () => {
   const s = dengeSeridi({ alinan: 1860, harcanan: 2434, plan: -560 });
   NaNYok(s, 'denge');
-  assert.match(s, />−1\.000</);
+  assert.match(s, />−1\.500</);
   assert.match(s, />\+500</);
   assert.match(s, /aria-label="Dünkü enerji dengesi −574 kcal/);
   const asiri = dengeSeridi({ alinan: 500, harcanan: 3500, genislik: 328 });
