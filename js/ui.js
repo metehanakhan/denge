@@ -275,7 +275,7 @@ export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = n
   const d = yuzde(deger);
   const onceY = once != null && once < (deger || 0) ? yuzde(once) : null;
   const sinif = ['mezura', 'konu-' + konu, acilis ? 'acilis' : '', onceY != null ? 'ilerle' : '', asim && deger > hedef ? 'asim' : ''].filter(Boolean).join(' ');
-  const ad = etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`;
+  const ad = (etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`) + (asim && deger > hedef ? ', hedefin üstünde' : '');
   return `<div class="${sinif}" role="img" aria-label="${esc(ad)}"><div class="cg-iz"><span class="cg-dolu" style="width:${d}%${onceY != null ? `;--cg-once:${onceY}%` : ''}"></span></div>${yazi ? `<span class="cg-yazi">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</span>` : ''}</div>`;
 }
 // Küçük halka (adım, su kutuları): oran 0–1; renk CSS ile (.kh-iz, .kh-dolu). yazi: ortadaki değer (C6: "%88")

@@ -65,6 +65,13 @@ export const SAHNELER = [
       s.ipucu = { ...(s.ipucu || {}), ogrenme: { kapandi: true } }; delete s.ipucu.sablonOner;
     });` },
   { id: 'C19-menu', rota: 'ogunler', hedef: '.menu-tanitim' },
+  // K3: C20 dar ekranda 4 haneli kalan (program 10. gün, yalnız kahvaltı 411 kcal) ve C12/C13 aşım dolgusu (ara öğün 1.200 kcal)
+  { id: 'C20-dar', rota: 'ogunler', hedef: '.ogun-ozet .oo-makro', once: `const m = await import('/js/store.js'); const a = m.anahtar(); m.store.guncelle((s) => {
+    s.program = { isaret: {}, kutlanan: {}, ...(s.program || {}), aktif: true, baslangic: m.gunEkle(a, -9) };
+    const g = m.gun(a); g.ogun = { kahvalti: [{ id: 'k4', fid: null, ad: 'Kahvaltı', g: 0, por: 'hızlı', mik: 1, k: 411, p: 20, c: 40, f: 15, l: 2, s: 300 }], ogle: [], aksam: [], ara: [] }; g.tamam = false; });` },
+  { id: 'C13-asim', rota: 'ogunler', hedef: '.ogun-ozet .oo-makro', once: `const m = await import('/js/store.js'); const a = m.anahtar(); m.store.guncelle((s) => {
+    s.program = { isaret: {}, kutlanan: {}, ...(s.program || {}), aktif: true, baslangic: m.gunEkle(a, -20) };
+    m.gun(a).ogun.ara = [{ id: 'z9', fid: null, ad: 'Tatlı', g: 0, por: 'hızlı', mik: 1, k: 1200, p: 10, c: 150, f: 55, l: 0, s: 100 }]; });` },
 ];
 const PROFIL = ['yeni', 'demo', 'tarti-3', 'ozet-sinir'].filter((x) => !sProfil || x === sProfil);
 const GENISLIK = [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));

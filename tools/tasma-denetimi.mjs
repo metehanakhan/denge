@@ -8,6 +8,7 @@
 //   3. Kesilen metin: overflow gizli, metni sığmıyor ve üç nokta (text-overflow: ellipsis) yok
 //   4. Büzüşen grafik: görünür grafik ya da halka SVG'si 20 px'ten küçük
 //   5. Kesik çip (Denetim 8 / A7): taşan yatay çip satırında kenar soluklaştırma maskesi yok
+//   6. Karttan taşan yazı (Denetim 8 K3 / C20): yaprak yazı kartın iç kenarını aşıyor (ekran içinde kalsa da)
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 
@@ -43,6 +44,11 @@ export const YERLER = [
   ['olcum-bel', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('bel')")],
   ['olcum-kol', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('kol')")],
   ['rapor', 'daha', ac('/js/raporEkran.js', 'm.raporAc()')],
+  // Denetim 8 K3 (C20): 4 haneli kalan. Program 10. gün (öğrenme haftası bitti), yalnız kahvaltı 411 kcal yazılmış:
+  // "1.699 kcal | 411 yenen · 2.110 hedef". Durumu değiştirdiği için listenin sonunda (sonraki yerlere sızmaz).
+  ...['ogunler', 'bugun'].map((r) => [`${r}-4-haneli-kalan`, r, ac('/js/store.js', `m.store.guncelle((s) => {
+    s.program = { isaret: {}, kutlanan: {}, ...(s.program || {}), aktif: true, baslangic: m.gunEkle(a, -9) };
+    const g = m.gun(a); g.ogun = { kahvalti: [{ id: 'k4', fid: null, ad: 'Kahvaltı', g: 0, por: 'hızlı', mik: 1, k: 411, p: 20, c: 40, f: 15, l: 2, s: 300 }], ogle: [], aksam: [], ara: [] }; g.tamam = false; })`)]),
 ];
 const GENISLIK = HIZLI ? [[360, 780]] : [[360, 780], [390, 844], [412, 915]];
 const PROFIL = HIZLI ? ['yeni'] : ['yeni', 'demo'];
@@ -71,6 +77,18 @@ const OLC = `return (() => {
       const ks = getComputedStyle(k), kr = k.getBoundingClientRect();
       const kayar = /auto|scroll/.test(ks.overflowX);
       if (!kayar && (r.right > kr.right + 1 || r.left < kr.left - 1) && kr.width > 40) sorun.push({ tur: 'kirpilan', ayrinti: ad(e) + ' kutu ' + Math.round(kr.left) + '–' + Math.round(kr.right) + ', yazı ' + Math.round(r.left) + '–' + Math.round(r.right) });
+    }
+    // 6. karttan taşan yazı (Denetim 8 K3 / C20): öğenin kendi yazısı (doğrudan metin düğümleri) kartın iç kenarını
+    // (dolgu hariç) aşıyor; arada kaydıran ya da kırpan ata yoksa. Ekran içinde kalan taşmalar 2. denetime görünmez.
+    const metinler = [...e.childNodes].filter((d) => d.nodeType === 3 && d.textContent.trim());
+    const kart = metinler.length ? e.closest('.kart, .kutu') : null;
+    if (kart && kok.contains(kart) && (!k || !kart.contains(k) || k === kart)) {
+      const kr = kart.getBoundingClientRect(), ks = getComputedStyle(kart);
+      const ic = [kr.left + parseFloat(ks.paddingLeft) - 2, kr.right - parseFloat(ks.paddingRight) + 2];
+      for (const d of metinler) {
+        const rg = document.createRange(); rg.selectNodeContents(d); const tr = rg.getBoundingClientRect();
+        if (tr.width && (tr.right > ic[1] || tr.left < ic[0])) { sorun.push({ tur: 'karttan-tasan', ayrinti: ad(e) + ' iç ' + Math.round(ic[0]) + '–' + Math.round(ic[1]) + ', yazı ' + Math.round(tr.left) + '–' + Math.round(tr.right) }); break; }
+      }
     }
     // 4. büzüşen grafik (koordinatör denetimi 6): görünür grafik ya da halka SVG'si 20 px'ten küçük olamaz
     if (e.tagName === 'svg' && (e.classList.contains('kutu-halka') || e.classList.contains('g-svg')) && (r.width < 20 || r.height < 20))

@@ -1,5 +1,5 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
-import { simgeKutusu, simgeGlif } from '../simgeler.js';
+import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, kiloKoridoru } from '../calc.js';
 import { enTuzlular, plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
@@ -40,7 +40,7 @@ function adimKutusu(tarih = anahtar()) {
   else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
     <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span></div>
-    <div class="kutu-ana"><div class="kutu-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)} adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
+    <div class="kutu-ana"><div class="kutu-deger kutu-adim-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)}</span><span class="gizli-metin"> adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
     ${alt}
   </section>`;
 }
@@ -48,8 +48,8 @@ function adimKutusu(tarih = anahtar()) {
 // Denetim 8 / C6: halka adım ilerlemesini gösterir, içinde yüzde ("%88"); hedef aşılınca da gerçek oran ("%108")
 export const adimYuzdesi = (adim, hedef) => `%${hedef > 0 ? Math.round((adim / hedef) * 100) : 0}`;
 
-// Kutu başlığı simgesi (R9b): Gece 28 px koyu kutu, Gün'de konu renginde çip içinde beyaz glif (C2; CSS biri gösterir)
-const kutuSimgesi = (ad) => `<span class="kb-simge">${simgeKutusu(ad, 28)}${simgeGlif(ad, 20, '#FFFFFF')}</span>`;
+// Kutu başlığı simgesi (R9b; Denetim 8 / C2, K3): iki temada ortak simge kutusu (Protein ve Kilo kartlarıyla aynı kalıp)
+const kutuSimgesi = (ad) => simgeKutusu(ad, 28);
 
 // Kalori göstergesi (Denetim 8 / C1: iki temada da aynı bileşen; Gün'de beyaz kart, yay turuncu): 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
 let yayNo = 0;
@@ -120,7 +120,7 @@ export function render(kok) {
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${ogrenmeHedefYazisi(pl)}</div></div>`
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
       </div>
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'ogrenme-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
       ${t.s > pl.sodyum ? `<p class="tuz-not">${ikon('bilgi', 'k')}<span>Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg. En çok: ${enTuzlular(tarih).map((x) => `${esc(x.ad)} (${sayi(x.s)} mg)`).join(', ')}. Yarın tartı biraz su tutabilir. <button class="hikaye-bag" data-hikaye="neden-sicrama">Neden?</button></span></p>` : ''}
     </section>

@@ -68,7 +68,7 @@ export function render(kok) {
           : `<div class="oo-sag oo-ikili"><span><b>${sayi(t.k)}</b> yenen</span><span class="oo-ayrac" aria-hidden="true">·</span><span><b>${sayi(hedef)}</b> hedef</span></div>`}
       </div>
       ${mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'oo-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'oo-not') : ''}
       <div class="oo-makro">
         ${makro.map(([ad, id, v, h, konu]) => `
           <div>${makroEtiket(ad, id, `var(--${konu})`)}

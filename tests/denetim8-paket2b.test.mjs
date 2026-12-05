@@ -66,10 +66,17 @@ test('C1: kalori göstergesi iki temada aynı yay bileşeni; Gün temasında giz
   assert.match(CSS, /:root\[data-tema="acik"\] \.kalori-gosterge \{[^}]*background: var\(--kart-zemin\)/, 'Gün: beyaz kart');
 });
 
-test('C2: Gün temasında Adım ve Su doygun renkli blok değil; beyaz kart ve renkli simge çipi', () => {
+test('C2 (K3): Gün temasında Adım ve Su beyaz kart; başlık simgesi Protein ve Kilo ile aynı ortak simge kutusu', async () => {
   assert.ok(!/:root\[data-tema="acik"\] \.kutu-(adim|su) \{[^}]*background: var\(--kutu-/.test(CSS), 'renkli blok zemini yok');
   assert.ok(!/:root\[data-tema="acik"\] \.kutu \{[^}]*color: var\(--kutu-yazi\)/.test(CSS), 'beyaz yazı yok');
-  assert.match(CSS, /:root\[data-tema="acik"\] \.kutu-adim \.kb-simge, :root\[data-tema="acik"\] \.kutu-su \.kb-simge \{[^}]*background: var\(--sk-murekkep\)/, 'renkli simge çipi');
+  assert.ok(!/kb-simge|--sk-murekkep: var\(--kutu-/.test(CSS), 'ayrı dolu çip kalıbı yok (C36 ile tek kalıp)');
+  await profil('demo');
+  const h = ciz(bugun);
+  for (const k of ['class="kutu kutu-adim"', 'class="kutu kutu-su', 'class="kart protein-kart"']) {
+    const bas = /class="(?:kutu-bas|pk-bas)">([\s\S]*?)<\/(?:div|h2)>/.exec(parca(h, k))[1];
+    assert.match(bas, /<svg class="simge-kutu /, k);
+    assert.ok(!/simge-glif/.test(bas), k + ': ikinci glif yok');
+  }
 });
 
 test('C3 + A4: 1. haftada sayı bir kez (merkezde), sol altta öğün sayısı; sonra merkezde kalan, solda yenen; "kaldı" yok', async () => {
@@ -106,6 +113,7 @@ test('C5: tarih satırı "‹ Cumartesi, 5 Aralık ›"; bugünse › devre dı�
   assert.match(h, /data-gun="1" aria-label="Sonraki gün" disabled/);
   assert.ok(!/disabled/.test(ui.tarihSatiri('2026-12-04', b)), 'dün: › etkin');
   assert.match(CSS, /\.bb-ok\[disabled\] \{ opacity: \.3; \}/);
+  assert.match(CSS, /\.bb-ok \{ width: 44px; height: 44px;/, 'K3: dokunma alanı 44 px');
 });
 
 test('C6: hareket halkası adım yüzdesini gösterir ("%88"); kcal ikincil satırda', async () => {
@@ -118,6 +126,8 @@ test('C6: hareket halkası adım yüzdesini gösterir ("%88"); kcal ikincil sat�
   const g = store.get().gunler[anahtar()];
   assert.match(kutu, new RegExp(`class="kh-yazi"[^>]*>${bugun.adimYuzdesi(g.adim, calc.adimHedefi(anahtar()).hedef)}<`));
   assert.match(kutu, /kcal hareket/);
+  // K3: değer Su gibi tek satır "4.380 / 5.000" (birim başlıkta; ekran okuyucuya "adım")
+  assert.match(kutu, new RegExp(`class="kutu-deger kutu-adim-deger">${ui.sayi(g.adim).replace('.', '\\.')}<wbr><span class="birim">/ [\\d.]+</span><span class="gizli-metin"> adım</span>`));
 });
 
 test('C7: su ayar düğmesinin görünür etiketi ve erişilebilir adı var (yalnız ☼ simgesi değil)', async () => {
@@ -191,7 +201,7 @@ test('C12: öğün kartında çubuk yok; "408 / 490 kcal" yazısı, bütçe aş�
   // Bütçeyi aşan öğün
   store.guncelle(() => { gun(anahtar()).ogun.ara = [{ id: 'z', fid: null, ad: 'Tatlı', g: 0, por: 'hızlı', mik: 1, k: 900, p: 5, c: 120, f: 40, l: 0, s: 0 }]; });
   h = ciz(ogunler);
-  assert.match(parca(h, 'data-ogun-kart="ara"'), /class="ok-top asim"/);
+  assert.match(parca(h, 'data-ogun-kart="ara"'), /class="ok-top asim"[^>]*aria-label="[^"]*bütçenin üstünde"/);
   assert.match(parca(h, 'data-ogun-kart="kahvalti"'), /class="ok-top"/);
   await profil('yeni');
   store.guncelle(() => { gun(anahtar()).ogun.ara = [{ id: 'z', fid: null, ad: 'Tatlı', g: 0, por: 'hızlı', mik: 1, k: 900, p: 5, c: 120, f: 40, l: 0, s: 0 }]; });
@@ -203,6 +213,10 @@ test('C13: hiçbir çubukta lejantsız çentik yok (kahraman, makro, hafta, prot
   assert.ok(!/cg-hedef/.test(ciz(ogunler)));
   assert.ok(!/cg-hedef/.test(ciz(bugun)));
   assert.ok(!/\.cg-hedef/.test(CSS), 'çentik stili de kalktı');
+  // K3: aşım ekran okuyucuya da söylenir; aşım dolgusu mercandan desenle ayrılır
+  assert.match(ui.mezura({ deger: 2300, hedef: 2000, asim: true }), /aria-label="2\.300 \/ 2\.000 kcal, hedefin üstünde"/);
+  assert.match(CSS, /\.mezura\.asim \.cg-dolu \{ background: repeating-linear-gradient/);
+  assert.ok(!/\.terim\b/.test(CSS), 'kullanılmayan .terim stilleri temizlendi');
 });
 
 test('C14: öğün satırında kcal tek satır, birim küçük (alt satıra düşen <small> yok)', async () => {
@@ -237,18 +251,24 @@ test('C17: açlık kaydırıcısında yetim "–" yok; dokununca adla yazılır 
   store.guncelle(() => { gun(anahtar()).ogun.ara.push({ id: 'n1', fid: null, ad: 'Elma', g: 150, por: 'hızlı', mik: 1, k: 78, p: 0, c: 21, f: 0, l: 4, s: 2 }); });
   const b = koc.nedenBlok(anahtar());
   assert.match(b, /<b data-aclik-yaz><\/b>/, 'seçilene kadar boş');
+  assert.match(b, /aria-valuetext="seçilmedi" data-secilmedi>/, 'K3: başparmak soluk, ekran okuyucuya "seçilmedi"');
   assert.ok(!/–<\/b>/.test(b));
-  assert.deepEqual([1, 3, 5, 7, 10].map(koc.aclikAdi), ['Tok', 'Az aç', 'Orta', 'Aç', 'Çok aç']);
+  assert.deepEqual([1, 3, 5, 7, 8, 10].map(koc.aclikAdi), ['Tok', 'Az aç', 'Orta', 'Aç', 'Çok aç', 'Çok aç']);
+  // "Çok aç" koçun "çok acıktın" eşiğiyle aynı yerden başlar
+  const { ACLIK_YUKSEK } = await import('../js/koc.js');
+  assert.equal(koc.aclikAdi(ACLIK_YUKSEK), 'Çok aç');
+  assert.equal(koc.aclikAdi(ACLIK_YUKSEK - 1), 'Aç');
   // Kaydırıcıya dokunma (input olayı): değer adı yazılır, "dokunuldu" işaretlenir
   const yaz = { textContent: '', a: {}, setAttribute(k, v) { this.a[k] = v; } };
-  const kaydirici = { value: '5', a: {}, setAttribute(k, v) { this.a[k] = v; }, closest: (s) => (s === '[data-neden-kalem]' ? { querySelector: () => yaz } : kaydirici) };
+  const kaydirici = { value: '5', a: { 'data-secilmedi': '' }, setAttribute(k, v) { this.a[k] = v; }, removeAttribute(k) { delete this.a[k]; }, closest: (s) => (s === '[data-neden-kalem]' ? { querySelector: () => yaz } : kaydirici) };
   assert.equal(koc.kocGirdi({ target: { closest: () => kaydirici } }, anahtar()), true);
   assert.equal(yaz.textContent, 'Orta');
   assert.ok('data-dokunuldu' in yaz.a);
   assert.equal(kaydirici.a['aria-valuetext'], '5, Orta');
+  assert.ok(!('data-secilmedi' in kaydirici.a), 'dokununca soluk hâl kalkar');
   // Kayıtlı açlık değeri varsa adı baştan yazılı
-  store.guncelle(() => { gun(anahtar()).ogun.ara.at(-1).aclik = 8; });
-  assert.match(koc.nedenBlok(anahtar()), /<b data-aclik-yaz data-dokunuldu>Aç<\/b>/);
+  store.guncelle(() => { gun(anahtar()).ogun.ara.at(-1).aclik = 7; });
+  assert.match(koc.nedenBlok(anahtar()), /aria-valuetext="7, Aç"><b data-aclik-yaz data-dokunuldu>Aç<\/b>/);
 });
 
 test('C18: şablon önerisi ilgili öğün kartının içinde, öğün adıyla ("Öğle menünü şablon yap")', async () => {
@@ -270,7 +290,10 @@ test('C19: "Haftalık menü" ve "Hafif tarifler" tek satır (nowrap)', async () 
   assert.match(CSS, /\.menu-ikili \.dugme \{ white-space: nowrap;/);
 });
 
-test('C20: Öğünler kahraman kartının sağ bloğu "992 yenen · 1.960 hedef" (tek satır)', async () => {
+test('C20 (K3): sağ blok "992 yenen · 1.960 hedef"; dar ekranda alta iner (taşmaz)', async () => {
+  assert.match(CSS, /\.ogun-ozet \.oo-ust \{ display: flex; flex-wrap: wrap;/);
+  assert.match(CSS, /\.oo-sag\.oo-ikili \{[^}]*margin-left: auto/);
+  assert.match(readFileSync(join(KOK, 'tools', 'tasma-denetimi.mjs'), 'utf8'), /4-haneli-kalan/, 'taşma denetiminde 4 haneli kalan senaryosu');
   await profil('demo');
   const h = ciz(ogunler);
   const pl = calc.plan();

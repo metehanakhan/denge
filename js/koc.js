@@ -12,6 +12,8 @@ export const NEDENLER = [
 ];
 export const nedenAd = (id) => NEDENLER.find((n) => n.id === id)?.ad || id;
 export const ICGORU_GUN = 7;
+// Açlık 1–10; bu değer ve üstü "çok acıktın" (içgörü, uyarı ve kaydırıcının "Çok aç" adı; Denetim 8 K3 / C17)
+export const ACLIK_YUKSEK = 8;
 
 const DILIMLER = [
   { id: 'sabah', ad: 'öğleden önce', bas: 0, bit: 12 },
@@ -66,7 +68,7 @@ export function haftalikIcgoru(a = anahtar()) {
     dilimK[d.id] = (dilimK[d.id] || 0) + (k.k || 0);
   }
   const enDilim = Object.entries(dilimK).sort((x, y) => y[1] - x[1])[0];
-  const aclikYuksek = kalemler.filter((k) => k.aclik >= 8).length;
+  const aclikYuksek = kalemler.filter((k) => k.aclik >= ACLIK_YUKSEK).length;
   const cumleler = [];
   if (!kalemler.length) cumleler.push('Bu hafta ara öğün yazmadın. Ara öğün yemiyorsan sorun yok; yediysen yazmayı unutma.');
   else {
@@ -85,7 +87,7 @@ export function haftalikIcgoru(a = anahtar()) {
 export function aclikUyarisi(a = anahtar()) {
   for (let i = 0; i < 3; i++) {
     const g = gunOku(gunEkle(a, -i));
-    for (const l of Object.values(g?.ogun || {})) if (l.some((k) => k.aclik >= 8)) return true;
+    for (const l of Object.values(g?.ogun || {})) if (l.some((k) => k.aclik >= ACLIK_YUKSEK)) return true;
   }
   return false;
 }
