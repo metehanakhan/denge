@@ -16,6 +16,17 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **KOORDİNATÖR BAĞIMSIZ TARAMASI: GEÇMİŞ TEMİZLİĞİ (5 Aralık 15:30, buluta mirror klon).**
+  - Uzak ref'ler: yalnız main ve 5 etiket. Uçlar: main 80eac14, v1.14.0 → b2db346, v1.14.1-on → a2d1dea. A'nın raporuyla aynı.
+  - Bu klonda eski kimliklerin hiçbiri yok (denenenler: 8d5d239, 348dc37, e64d4f5, b2f8334, 0e2b24b, 7ff9754).
+  - 145 commit'in hepsinde yazar ve işleyen GitHub kullanıcı adıyla gizli noreply adresi.
+  - Kişisel ad taraması (2.522 metin blob'u ve commit mesajları): ad yalnız GitHub kullanıcı adı olarak geçiyor (depo ve Pages adresleri, gh kimliği, isim.test izin listesi). Başka eşleşme 0.
+  - v1.14.0 sürüm sayfası: Latest, b2db346, 3 dosya (APK yerinde).
+  - Doğrulanamayanlar:
+    - Eski değer karşılaştırması: eski değerler yalnız repo dışındaki yedekte. Koordinatörün oraya erişimi yok, A'nın sayıları esas alındı.
+    - v1.14.1-on sayfası ve GitHub'ın SHA önbelleği okunamadı (getirme sınırı).
+  - Sonuç: GEÇMİŞ TEMİZLİĞİ KOORDİNATÖRCE KABUL. Kalan tek adım kullanıcıda: GitHub Destek "Removing sensitive data" talebi.
+  - Not: Temizlikteki sıfırlama, koordinatörün bu dosyaya eklediği DENETİM 8 notunu silmişti; not yeniden eklendi (aşağıda).
 - **GEÇMİŞ TEMİZLENDİ (A, 5 Aralık 14:50; kullanıcı sohbette onayladı: "Evet, temizle").** Eski gerçek beden ölçüleri ve git hesap adı açık repo geçmişinden silindi; zorla gönderim yapıldı. Gerçek değerler bu nota, commit'lere ya da repo dosyalarına yazılmadı.
   - **Hazırlık:** bütün ajanlar durduruldu, yarım işler kendi dallarında; bütün yan worktree'ler kaldırıldı (`uygulama-z6`'daki iki klasör bağlantısı önce yalnız bağlantı olarak silindi, ana klasördeki manken kaynakları korundu). Tam yedek repo dışında: `../denge-yedek-gecmis-oncesi.bundle` (~396 MB, gönderilmez). Ref listesi `../refler-gecmis-oncesi.txt`.
   - **Araç:** git filter-repo (kütüphane olarak, Python). Dönüşüm yalnız kapsamdaki dosyaların (PLAN_BEDEN2, BEDEN2, beden testleri, çekim aracı, kalıp örneği, beden takvimi bilim verisi) sızıntılı sürümlerinde ve yalnız ölçü sözcüğü geçen satırlarda; eski değer → yapay profil (göğüs 110, karın 123, kalça 124, p.beli 111, iç bacak 84; boy yalnız sızıntı satırında 184). Gömülü font/base64 satırlarına dokunulmadı (ilk denemede dokunuyordu; yedekten dönüp kural daraltıldı). İkinci geçiş: PLAN_BEDEN2 §5 storyboard satırındaki gerçek pantolon beli (ölçü sözcüğü olmadığı için ilk geçişte kaçmıştı, gizlilik betiği yakaladı) → mankenin 98 cm'i. Eski profille çekilmiş F0/F1/F2 görüntü blobları (73) silindi. Git hesap adı (1 Aralık notu) yer tutucuyla değişti.
@@ -43,11 +54,33 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   7. **GitHub önbelleği:** Eski commit'ler SHA bağlantısıyla bir süre daha açılabilir. Kullanıcıya bildir: tamamen silinmesi için GitHub Destek'ten "Removing sensitive data" talebi (repo: metehanakhan/denge, eski commit listesi). Talebi kullanıcı açar; A, eski SHA listesini repo dışında `../eski-commitler.txt` olarak hazırlar.
   8. **Sonra:** Worktree'leri ve ajan dallarını yeni geçmiş üzerinden yeniden aç. Eski hash'lere dayanan not ve DURUM satırlarını "yeniden yazıldı" diye işaretle. Repo dışındaki `../gizli-degisim.txt` dosyasını sil (yedek bundle kalır). Kullanıcının 1.14.1 "tamam"ı gelince kalıcı sürüm yeni geçmiş üzerinden çıkar.
   - Rapor: notlara "GEÇMİŞ TEMİZLENDİ" + doğrulama sonuçları (yalnız sayılar ve "temiz"), yeni main ve v1.14.0 hash'leri. Koordinatör origin'i bağımsız tarayacak.
+- **AÇIK: DENETİM 8, görsel ve tutarlılık (koordinatör, 5 Aralık 14:50; kullanıcı: "uygulamayı en iyi hâline getir, en ufak hatayı bile yakala").** Ayrıntı: `docs/DENETIM_8.md`. Kanıt paftaları repo dışında: `Claude outputs/denetim8/kanit/`. Kaynak `on/1.15.0` (e64d4f5); bulguların çoğu main'de de var.
+  - **Paket 1 (P0) → main, sonra on/1.15.0'a birleştir.** A1–A8 ve B bölümünün tamamı:
+    - Hikâye kartı kayması (ölçüldü: görsel 32 px, başlık 64 px oynuyor).
+    - SVG yazı taşmaları: "%110 yerse15 Eki", halkaya binen "kcal", kalkandan taşan "Önce doktor", okunmayan kabarcıklar.
+    - Hesaplamalar ekranında "güven yuksek" ham anahtarı.
+    - Öğrenme haftası çelişkisi (4 yerde).
+    - Haftanın özeti metin/grafik çelişkisi.
+    - Enerji dengesi ölçek taşması.
+    - Kenarda kesik çipler.
+    - Geniş tire.
+    - Anlamsız hikâye görselleri: `kas()` 5 yerde, Venn, aynı pil 3 anlamda, kabarcıklar, tik, lolipop kaşık, olmayan grafiğe atıf.
+    - Yeni araç `tools/hikaye-tasma.mjs` dumana bağlanacak.
+    - Bitince yeni ön sürüm (A sürüm adını önerir, varsayılan v1.14.2-on), koordinatör onayıyla. Kullanıcının "(?) görselleri" bulgusu bu pakette kapanır.
+  - **Paket 2 (P1) → on/1.15.0, 1.15.0-on yayınından önce.** C bölümü (sekmeler) ve D bölümü.
+    - **Y4 tasarımı KOŞULLU ONAYLANDI.** Koşullar: D1–D8 ve A4.
+  - **Paket 3 (P2):** Paket 2'den sonra, ayrı commit'ler.
+  - **Kurallar:**
+    - Geçmiş temizliği için kullanıcı onay verirse önce o yapılır; Denetim 8 ajanları durdurulup "WIP" commit'lenir.
+    - Aynı kalıbı kullanan bütün ekranlar birlikte düzelir.
+    - Her madde önce/sonra görüntüsüyle teslim edilir: `docs/tasarim/onay/denetim8/`. Genişlikler 360/390/412, iki tema, yeni + demo profili (ölçümde beden-yapay da).
+    - Rapor: "DENETİM 8 PAKET N HAZIR" ve madde listesi. Koordinatör tek tek teftiş eder.
+    - F5, Neler yeni ve Sağlık ajanları sürebilir; ama dokundukları ekranlarda Denetim 8 kalıplarına (C12–C15, C28, A7) uysunlar.
 - **KULLANICI FİKRİ, BEKLEMEDE: Sohbet eden beden asistanı (4 Aralık 10:40).** Kullanıcı: beden asistanı şu an çok elle giriş istiyor ve önceden yazılmış bilgilerle çalışıyor. Bunun yerine telefondaki bir asistan gibi **konuşarak** yardım etsin ("Zara'dan kot alacağım, hangi beden?"). Türkiye'deki mağazaların beden tabloları zaten toplandı; asistan bu bilgiyle beslenip eğitilebilir. **Ayrı ve büyük bir konu; şimdi başlama.** Koordinatör önce tasarımı ve teknik yolu yazacak:
   - **Tasarım önemli:** sayfa sohbet görünümünde olacak. Kullanıcı yazmak zorunda kalmasın: hazır kartlarla ("Kot alacağım", "Tişört", "Bu mağazada bedenim?", "Ölçümü güncelle") tek dokunuşla başlasın. Cevaplar düz metin değil; beden kartı, mezura klibi, marka karşılaştırması gibi uygulama içi kartlar olsun.
   - **Teknik yol (koordinatör araştıracak):** cevapları beden motoru (`bedenOner`, F0/F5 kuralları, marka tabloları) üretir; asistan yalnız konuşmayı anlar ve motoru çağırır. Böylece bedenler uydurulmaz, testli motordan gelir. Seçenekler: cihaz içi küçük model, bulut API ya da kural tabanlı niyet çözücü + hazır kartlar. Gizlilik (ölçüler cihazdan çıkmasın), çevrimdışı çalışma ve maliyet karşılaştırılacak.
   - Yer: ANA_PLAN'a 1.17.0 sonrası ayrı bölüm olarak girecek, kullanıcı onayıyla.
-- **KULLANICI BULGUSU, BEKLEMEDE: (?) anlatım görselleri (4 Aralık 10:30, telefonda 1.14.1-on).** Kullanıcı: "soru işaretlerinin tamamında görsellerde kaymalar var, anlamsızlıklar var." **Şimdi başlama** (kullanıcı isteği); 1.14.1 kalıcı sürümünden önce koordinatör ayrı bir denetim notu yazacak. O zamana kadar yalnız kayıt: bütün (?) hikâye kartlarının görselleri (kayma/hizalama ve anlam) baştan gözden geçirilecek.
+- **KULLANICI BULGUSU → DENETİM 8 PAKET 1'E ALINDI (5 Aralık): (?) anlatım görselleri (4 Aralık 10:30, telefonda 1.14.1-on).** Kullanıcı: "soru işaretlerinin tamamında görsellerde kaymalar var, anlamsızlıklar var." **Şimdi başlama** (kullanıcı isteği); 1.14.1 kalıcı sürümünden önce koordinatör ayrı bir denetim notu yazacak. O zamana kadar yalnız kayıt: bütün (?) hikâye kartlarının görselleri (kayma/hizalama ve anlam) baştan gözden geçirilecek.
 - **ONAYLANDI (küçük düzeltmeyle): Z6-F7 Regular pilotu (koordinatör, 4 Aralık 10:20; is/c 85c6323).** Manken, indigo renk, kemer köprüleri, perçin, saydam zemin + temas gölgesi, iki tema: çıta karşılandı; bu hatla öbür kalıplara geç. Aynı turda düzelt:
   1. Bıyık izleri düzenli yelpaze, boyanmış gibi: sayıyı 4–5'e indir, uzunluk ve açı düzensiz, yoğunluk yarıya; sol ve sağ simetrik olmasın.
   2. Paça dibindeki açık renk dudak kalksın (iç yüz rengi dışarı taşıyor).
