@@ -1,6 +1,6 @@
 # Durum tablosu (A günceller; ANA_PLAN §7)
 
-Son güncelleme: 5 Aralık 2026, A devam ediyor (kullanıcı: "pencerelere görevlerini bildir, geliştiriyoruz"). Üç ajan yeniden görevde: F5, Neler yeni, sağlık paketi. 1.14.1-on yayında; 1.15.0-on yayın adımlarının ortasında; geçmiş temizliği kullanıcının sohbette açık onayını bekliyor.
+Son güncelleme: 5 Aralık 2026, A. **GEÇMİŞ TEMİZLENDİ** (zorla gönderim; ayrıntı KOORDINATOR_NOTLARI). Bu tablodaki commit kimlikleri temizlikten ÖNCEKİ geçmişe aittir, yeniden yazıldı. Uzak main 80eac14, v1.14.0 b2db346, v1.14.1-on a2d1dea. 1.15.0 işleri yerel `on/1.15.0` dalında; ajan dalları yerel, worktree'leri yeniden açılacak.
 
 | Madde | Sürüm | Durum | Dal | Kapılar | Not |
 |---|---|---|---|---|---|
