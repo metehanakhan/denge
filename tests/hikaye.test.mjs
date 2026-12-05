@@ -250,5 +250,6 @@ test('Koordinatör T2: adım hedefi ortalamaya ~eşitse tek çizgi ve "hedefin �
   assert.equal((esit.match(/stroke-dasharray/g) || []).length, 1, 'tek kesikli çizgi');
   const fark = C.adimHedef({ gunler, ortalama: 7000, hedef: 7500 }, 500);
   assert.match(fark, /\+500/);
+  assert.match(C.adimHedef({ gunler, ortalama: 7680, hedef: 8000 }, 500), />\+300</, 'etiket gerçek farkı yazar');
   assert.equal((fark.match(/stroke-dasharray/g) || []).length, 2);
 });
