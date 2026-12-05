@@ -266,8 +266,9 @@ async function giysiNasilAc(id, ad) {
   // Yükleme başarısızsa (ör. çevrimdışı ilk açılış) kısa yönerge yeterli; yakalanmamış hata bırakma (çapraz inceleme)
   const m = await Promise.all([import('./hikaye.js'), import('./hikayeCizim.js')]).catch(() => null);
   if (!m) return;
-  const [{ hikayeAc }, { mezura }] = m;
-  hikayeAc({ konu: `${ad} nasıl ölçülür`, kartlar: GIYSI_TARIF[id].kartlar.map(([baslik, metin]) => ({ gorsel: mezura(ad.toLocaleLowerCase('tr')), baslik, metin })) });
+  // Anlatım cilası: her kartın kendi çizimi (nereden nereye; sık hata ya da ipucu), hikayeCizim.giysiCizim
+  const [{ hikayeAc }, { giysiCizim }] = m;
+  hikayeAc({ konu: `${ad} nasıl ölçülür`, kartlar: GIYSI_TARIF[id].kartlar.map(([baslik, metin], n) => ({ gorsel: giysiCizim(id, n), baslik, metin })) });
 }
 // Yatay kayan çip satırı: görünmeyen çip olan kenarda 24 px solma (kesik çip taşma gibi okunmasın).
 // Seçili çip sağda kalıyorsa en az kaydırmayla, solma payı bırakarak görünür yapılır.
