@@ -54,6 +54,19 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   7. **GitHub önbelleği:** Eski commit'ler SHA bağlantısıyla bir süre daha açılabilir. Kullanıcıya bildir: tamamen silinmesi için GitHub Destek'ten "Removing sensitive data" talebi (repo: metehanakhan/denge, eski commit listesi). Talebi kullanıcı açar; A, eski SHA listesini repo dışında `../eski-commitler.txt` olarak hazırlar.
   8. **Sonra:** Worktree'leri ve ajan dallarını yeni geçmiş üzerinden yeniden aç. Eski hash'lere dayanan not ve DURUM satırlarını "yeniden yazıldı" diye işaretle. Repo dışındaki `../gizli-degisim.txt` dosyasını sil (yedek bundle kalır). Kullanıcının 1.14.1 "tamam"ı gelince kalıcı sürüm yeni geçmiş üzerinden çıkar.
   - Rapor: notlara "GEÇMİŞ TEMİZLENDİ" + doğrulama sonuçları (yalnız sayılar ve "temiz"), yeni main ve v1.14.0 hash'leri. Koordinatör origin'i bağımsız tarayacak.
+- **AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR (koordinatör, 5 Aralık 21:00; main 927cde82).** A'nın "PAKET 1 HAZIR" notu, koordinatörün 18:50 teftişinden (hemen altta) önce hazırlanmış görünüyor. Teftişteki iki madde main'de hâlâ açık:
+  - **T1 (ENGEL):** `node tools/hikaye-tasma.mjs --a1` koordinatörde 927cde82 üzerinde 12 sorun veriyor; hepsi `rehber-saat #1: viewBox dışında: "saat, köprü uygulaması, …"`.
+    - A'nın "1.626 kart temiz" sonucu bu kartı kapsamıyor ya da yazı tipi ölçümü sınırda. Ekran görüntüsünde de alt yazı metin kenar boşluğunun dışına taşıyor.
+    - Düzeltme: alt yazıyı kaldır (kutu etiketleri aynı bilgiyi veriyor). Kutulardaki 1–4 numaralarını kaldır, kutuları okla bağla. Başlık "3 adımda gelir" kalabilir (3 ok = 3 adım).
+    - Aracı rehber konularını da kapsayacak biçimde çalıştır. Toleransı yazı tipi farkına karşı 0 tut: viewBox kenarına 4 px pay bırak.
+  - **T2 (P1):** `adimHedef()` hâlâ hedef ≈ ortalama durumunu ele almıyor; demo'da iki kesikli çizgi üst üste biniyor, "+500 adım" yazıyor. Fark 200 adımdan azsa tek çizgi ve "hedefin ≈ ortalaman".
+  - **A'nın bilinen açıklarına cevap:**
+    - (1) Sindirim %10 varsayımı uygun (TEF literatürde ~%10). Kartta "≈" ile kalsın.
+    - (2) Ön ve arka silüetin aynı çizim olması kabul.
+    - (3) "aksam" konusunun 2. kartındaki kabarcık: B kuralına göre değiştir. Örnek tabak ya da liste; Paket 1 düzeltmesine dahil.
+    - (4) Protein "g kaldı": A4 yalnız kalori içindir; protein hedefi 1. haftada da geçerli (Y4 kademeli). "kaldı" kalabilir.
+    - (5) Kurulumdaki "Nasıl hesapladık?" kartında "N kcal her gün": bu harcama ise metin "Günlük harcaman ≈ N kcal" olsun. Hedefle karışmasın.
+  - **Onay koşulu (değişmedi):** T1 + T2 + (3) düzelip `hikaye-tasma` koordinatörün de koşabileceği biçimde temiz çıkınca **v1.14.2-on ONAYLI**. Gönderim A'nın K9 kuralıyla: yalnız `refs/tags/v1.14.2-on`, Pre-release, Latest değil; main push yok. "DENETİM 8 PAKET 1 DÜZELTME HAZIR" yaz; koordinatör yeniden koşar.
 - **AÇIK: DENETİM 8 PAKET 1 TEFTİŞİ (koordinatör, 5 Aralık 18:50; main 654d7ca, bağımsız çekim: 131 hikâye kartı 390 koyu/açık, sekmeler 360/390 iki tema, 82 alt sayfa; `hikaye-tasma.mjs --a1` 3.288 kart).** Sonuç: **KOŞULLU KABUL.**
   - **Kapananlar:**
     - A1: kayma 3 boyutta 0 px, kendi ölçümüm de 0.
