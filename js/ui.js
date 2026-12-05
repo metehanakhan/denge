@@ -68,6 +68,24 @@ export const tire = (s, { kacir = true } = {}) => (kacir ? esc(s) : String(s ?? 
 export const GUVEN_AD = { yuksek: 'yüksek', orta: 'orta', dusuk: 'düşük' };
 export const guvenAdi = (k) => GUVEN_AD[k] ?? '—';
 
+// Denetim 8 / C39: yüzdeye iyelik eki, okunuşa göre ("yolun %1'i", "%2'si", "%40'ı", "%100'ü"). n yuvarlanır.
+const BIRLER = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+function sonOkunus(n) {
+  if (n === 0) return 'sıfır';
+  if (n % 10) return BIRLER[n % 10];
+  if (n % 100) return ONLAR[(n % 100) / 10];
+  if (n % 1000) return 'yüz';
+  return n % 1e6 ? 'bin' : 'milyon';
+}
+export function iyelikEki(n) {
+  const o = sonOkunus(Math.abs(Math.round(n)));
+  const unlu = [...o].reverse().find((c) => 'aeıioöuü'.includes(c));
+  const ek = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[unlu];
+  return ('aeıioöuü'.includes(o.at(-1)) ? 's' : '') + ek;
+}
+export const yuzdeIyelik = (n) => `%${sayi(n)}'${iyelikEki(n)}`;
+
 const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
 const nf1s = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -103,6 +121,42 @@ export function gunAdi(a) {
 }
 export function tarihNesne(d) {
   return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ---------- Saat girişi (Denetim 8 / C47) ----------
+// Saatler her cihazda 24 saatlik "08:00" yazılır; tarayıcının yerel saat seçicisi (ör. "08:00 AM") kullanılmaz.
+// saatDuzelt: "8" → "08:00", "830" → "08:30", "0830" / "8:30" / "8.30" → "08:30"; geçersizse null, boşsa ''.
+const iki0 = (n) => String(n).padStart(2, '0');
+export function saatDuzelt(v) {
+  const m = String(v ?? '').trim();
+  if (!m) return '';
+  const a = m.match(/^(\d{1,2})[:.](\d{2})$/);
+  let s, d;
+  if (a && +a[1] < 24) [s, d] = [+a[1], +a[2]];
+  else {
+    const r = m.replace(/\D/g, '');
+    if (!r || r.length > 4) return null;
+    [s, d] = r.length <= 2 ? [+r, 0] : r.length === 3 ? [+r[0], +r.slice(1)] : [+r.slice(0, 2), +r.slice(2)];
+  }
+  return s <= 23 && d <= 59 ? `${iki0(s)}:${iki0(d)}` : null;
+}
+// Girdi: sayısal klavye, 5 karakter; yazarken iki rakamdan sonra ":" kendiliğinden gelir, çıkarken saatDuzelt uygulanır
+export const saatGirdi = ({ deger = '', attr = '', etiket = '', sinif = '' } = {}) =>
+  `<input class="girdi saat-24${sinif ? ' ' + sinif : ''}" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ss:dd" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" value="${esc(saatDuzelt(deger) || '')}" data-saat-24${attr ? ' ' + attr : ''}${etiket ? ` aria-label="${esc(etiket)}"` : ''}>`;
+// Kaydederken okuma: geçersiz ya da boşsa yedek
+export const saatOku = (el, yedek = '') => saatDuzelt(el?.value) || yedek;
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', (e) => {
+    const g = e.target?.closest?.('[data-saat-24]');
+    if (!g || e.inputType?.startsWith('delete')) return;
+    const r = g.value.replace(/\D/g, '').slice(0, 4);
+    g.value = r.length > 2 ? `${r.slice(0, 2)}:${r.slice(2)}` : r;
+  }, true);
+  document.addEventListener('focusout', (e) => {
+    const g = e.target?.closest?.('[data-saat-24]');
+    if (!g) return;
+    g.value = saatDuzelt(g.value) ?? g.defaultValue; // geçersizse açılıştaki değere döner
+  });
 }
 
 // Türkçe arama için harf sadeleştirme.

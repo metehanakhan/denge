@@ -12,7 +12,7 @@ import { rozetKontrol } from './rozet.js';
 import { GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik } from './giysiOlcu.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani } from './ui.js';
 import { grafikYerlestir } from './charts.js';
-import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
+import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, sonrakiHedefler, kisaAd, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
 
 export const UYARI = 'Kalıp ve kumaş markaya ve ürüne göre değişir; ürün sayfasındaki tabloyu da kontrol et.';
 const VARSAYILAN_FAVORI = ['H&M', 'LC Waikiki', 'Nike'];
@@ -534,23 +534,49 @@ export function bedenGecmisVerisi(s = store.get()) {
   const g = bedenGecmisi(t, s.olcum, { profilBoy: s.profil.boy, hepsi: true });
   return g.length ? { marka: m, tablo: t, gecmis: g } : null;
 }
-export function bedenGecmisHtml(s = store.get()) {
+// Denetim 8 / C33: eksende her tarih bir kez ve bugünden sonrası yok (aynı günün ölçümleri tek nokta, sonuncusu)
+export function bedenGecmisNoktalari(gecmis, bugun = anahtar()) {
+  const m = new Map();
+  for (const g of gecmis) if (g.t <= bugun) { m.delete(g.t); m.set(g.t, g); }
+  return [...m.values()].sort((a, b) => a.t.localeCompare(b.t));
+}
+// Tarih etiketleri birbirine binmez: ilk ve son her zaman, aradakiler en az `ara` birim boşlukla (viewBox 320)
+export function bedenTarihEtiketleri(xler, ara = 44) {
+  const l = [];
+  xler.forEach((x, i) => { if (!l.length || x - xler[l.at(-1)] >= ara) l.push(i); });
+  const son = xler.length - 1;
+  if (son > 0 && l.at(-1) !== son) { if (l.length > 1 && xler[son] - xler[l.at(-1)] < ara) l.pop(); l.push(son); }
+  return new Set(l);
+}
+// Satır: "H&M üst: 2XL. XL için göğüs −5,5 cm, bel −13,5 cm." (sayı ile birim bölünmez; kalanı olan bütün birincil ölçüler)
+export function bedenGecmisMetni(marka, gecmis, hedefler = []) {
+  const ilk = gecmis[0], son = gecmis.at(-1);
+  const bas = `${marka} üst: ${son.i < ilk.i ? `${ilk.beden} yerine ${son.beden}` : son.beden}.`;
+  const l = hedefler.filter((h) => h.kalan > 0);
+  if (!l.length) return bas;
+  return `${bas} ${kisaAd(l[0].beden)} için ${l.map((h) => `${OLCU_AD[h.bolge]} −${ondalik(h.kalan)}\u00A0cm`).join(', ')}.`;
+}
+export function bedenGecmisHtml(s = store.get(), bugun = anahtar()) {
   const v = bedenGecmisVerisi(s);
   if (!v) return '';
-  const { gecmis, marka, tablo } = v;
+  const { marka, tablo } = v;
+  const gecmis = bedenGecmisNoktalari(v.gecmis, bugun);
+  if (!gecmis.length) return '';
   const r = oner(tablo, s);
-  const alt = r.i != null ? kalanHedefi(s, tablo, r, olculer(s).olcu) : null;
+  const hedefler = r.i != null ? sonrakiHedefler(tablo, r, olculer(s).olcu) : [];
   const n = tablo.bedenler.length + 1;
   const w = 320, h = 110, p = 16;
   const x = (i) => (gecmis.length < 2 ? w / 2 : p + (i / (gecmis.length - 1)) * (w - 2 * p));
+  const etiketli = bedenTarihEtiketleri(gecmis.map((_, i) => x(i)));
+  const capa = (i) => (gecmis.length < 2 ? 'middle' : i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start');
   const y = (idx) => p + 6 + ((n - 1 - idx) / Math.max(1, n - 1)) * (h - 2 * p - 18);
   const yol = gecmis.map((g, i) => `${i ? 'H' : 'M'}${x(i).toFixed(1)} ${i ? '' : y(g.i).toFixed(1)}${i ? `V${y(g.i).toFixed(1)}` : ''}`).join(' ');
   return `<div class="beden-gecmis">
     <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(marka)} üst bedeni: ${gecmis.map((g) => `${tarihYaz(g.t, true)} ${g.beden}`).join(', ')}">
       ${gecmis.length > 1 ? `<path d="${yol}" class="bg-cizgi"/>` : ''}
-      ${gecmis.map((g, i) => `<circle cx="${x(i)}" cy="${y(g.i)}" r="4" class="bg-nokta"/>${!i || g.i !== gecmis[i - 1].i ? `<text x="${x(i)}" y="${y(g.i) - 8}" text-anchor="${i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start'}" class="bg-yazi">${esc(g.beden)}</text>` : ''}<text x="${x(i)}" y="${h - 2}" text-anchor="${i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start'}" class="bg-tarih">${tarihYaz(g.t, true)}</text>`).join('')}
+      ${gecmis.map((g, i) => `<circle cx="${x(i)}" cy="${y(g.i)}" r="4" class="bg-nokta"/>${!i || g.i !== gecmis[i - 1].i ? `<text x="${x(i)}" y="${y(g.i) - 8}" text-anchor="${i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start'}" class="bg-yazi">${esc(g.beden)}</text>` : ''}${etiketli.has(i) ? `<text x="${x(i)}" y="${h - 2}" text-anchor="${capa(i)}" class="bg-tarih">${tarihYaz(g.t, true)}</text>` : ''}`).join('')}
     </svg>
-    <p class="kucuk ikincil">${esc(marka)} üst beden, ${gecmis.at(-1).i < gecmis[0].i ? `${esc(gecmis[0].beden)} yerine ${esc(gecmis.at(-1).beden)}` : `${gecmis.length > 1 ? 'hâlâ' : 'şimdilik'} ${esc(gecmis.at(-1).beden)}`}${alt?.kalan > 0 ? `, ${esc(kalanMetni(alt))}` : ''}</p>
+    <p class="kucuk ikincil" data-beden-gecmis-metin>${esc(bedenGecmisMetni(marka, gecmis, hedefler))}</p>
   </div>`;
 }
 // Kilo dışı ilerleme kartı satırı: beden düştüyse

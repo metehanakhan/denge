@@ -2121,6 +2121,49 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .hizli-secenek .simge-kutu { margin-bottom: 4px; }
 .secenek.kutu .simge-kutu { margin-right: 2px; }
 .ds-satir .simge-kutu { margin-right: 2px; }
+/* Denetim 8 Paket 2c — C36: Gün'de simge kutusu siyah kare değil; zemin simge renginin %12 tonu (js/simgeler.js simgeTonu),
+   ışıltı yok, glif r2 → koyusu. C38: yıkıcı düğmeler (Tüm verileri sil, Sil, onay penceresinin "Kalıcı olarak sil") kırmızı yazı ve çizgi. */
+:root[data-tema="acik"] .simge-kutu { --sk-murekkep: var(--sk-ton, #14201B); }
+:root[data-tema="acik"] .simge-kutu .sk-isilti { display: none; }
+:root[data-tema="acik"] .simge-kutu .sk-cerceve { stroke: var(--sk-g1, #fff); stroke-opacity: .16; }
+:root[data-tema="acik"] .simge-kutu .sk-d1 { stop-color: var(--sk-g1); }
+:root[data-tema="acik"] .simge-kutu .sk-d2 { stop-color: var(--sk-g2); }
+.dugme.tehlike { color: var(--tehlike-metin); border: 1px solid currentColor; }
+.dugme.tehlike .ikon { color: inherit; }
+/* C30: ilk haftanın günlük adım çubuklarında kesikli hedef çizgisinin lejantı */
+.g-lejant .g-lj-kesikli { width: 16px; height: 0; border-radius: 0; border-top: 1.5px dashed var(--g-etiket-guclu); background: none; }
+/* C35: kilo lejantı iki sütunlu ızgara (tek kalan öğe olmaz) */
+.g-lejant.g-lejant-izgara { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; }
+/* C31: harcamanın öğrenme günü çubuğu ("Öğrenme 3/14 gün") */
+.ogrenme-cubuk { display: grid; gap: 6px; margin-top: var(--b-3); }
+.oc-ust { display: flex; justify-content: space-between; align-items: baseline; font-size: .8125rem; color: var(--metin-2); }
+.oc-ust b { color: var(--metin); font-weight: 650; font-variant-numeric: tabular-nums; }
+.oc-cubuk { height: 8px; border-radius: 99px; background: rgb(var(--k-metin) / .08); overflow: hidden; }
+.oc-cubuk i { display: block; height: 100%; border-radius: inherit; background: var(--g-bant); }
+/* C42: Hareketler kartında çizim üstte ortada, başlık altında tam genişlik */
+.hk-tam .hk-cizim { display: block; width: min(100%, 200px); height: auto; margin: 0 auto; }
+.hk-tam .hc-cift.hk-cizim { display: flex; width: min(100%, 240px); }
+.hk-tam .hc-cift.hk-cizim .hareket-cizim { width: 50%; height: auto; }
+.hk-baslik { display: grid; gap: 2px; }
+/* C43: "Nasıl yapılır?" açılır satırında uygulamanın ok simgesi (tarayıcının ▶ işareti yok) */
+.teknik-kutu summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b-2); list-style: none; min-height: var(--dokun); margin-block: calc(-1 * var(--b-2)); }
+.teknik-kutu summary::-webkit-details-marker { display: none; }
+.teknik-kutu .tk-ok { flex: none; width: 18px; height: 18px; color: var(--metin-2); transform: rotate(90deg); transition: transform .2s; }
+.teknik-kutu[open] .tk-ok { transform: rotate(-90deg); }
+/* C44: haftanın özetinde "Kayıt 7/7 gün" altındaki 7 nokta (Gün'ün renkli kutusunda beyaz) */
+.ozet-noktalar { display: flex; gap: 6px; margin-top: 10px; }
+.ozet-noktalar i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgb(var(--k-metin) / .3); }
+.ozet-noktalar i.dolu { background: var(--g-aralik); border-color: var(--g-aralik); }
+:root[data-tema="acik"] .ozet-kutular .ozet-noktalar i { border-color: rgb(255 255 255 / .6); }
+:root[data-tema="acik"] .ozet-kutular .ozet-noktalar i.dolu { background: #FFFFFF; border-color: #FFFFFF; }
+/* C45: haftalık menünün net boş durumu */
+.menu-bos { display: grid; justify-items: center; gap: var(--b-2); text-align: center; padding: var(--b-5) var(--b-4); }
+.menu-bos h3 { margin: var(--b-1) 0 0; font-size: 1.125rem; }
+.menu-bos p { max-width: 34ch; }
+.menu-bos .dugme { margin-top: var(--b-2); }
+/* C47: 24 saatlik saat girişi (js/ui.js saatGirdi) */
+.saat-24 { font-variant-numeric: tabular-nums; }
+.satir > .saat-24 { flex: 0 0 6.5em; min-width: 0; text-align: center; }
 .k-saglik-cip { display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
 /* Daha: profil başlığı (kullanıcı, 3 Aralık: "diğeri gibi kaliteli") — harf kutusu, ışıltı, hedefe yolculuk */
 .ds-profil { position: relative; overflow: hidden; display: grid; gap: 18px; padding: 20px; }
@@ -2140,7 +2183,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .dp-sayilar b small { font-size: .75rem; color: var(--metin-2); margin-left: 3px; font-weight: 500; }
 .dp-yuzde { text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--mercan); font-variant-numeric: tabular-nums; line-height: 1; }
 :root[data-tema="acik"] .dp-yuzde { color: var(--vurgu-yazi); }
-.dp-yuzde small { display: block; font-size: .6875rem; font-weight: 600; color: var(--metin-2); margin-top: 2px; }
+.dp-yuzde small { display: block; font-size: .6875rem; font-weight: 600; color: var(--metin-2); margin-bottom: 4px; } /* C39: "yolun" üstte, "%1'i" altta */
 .dp-cubuk { height: 10px; border-radius: 99px; background: rgb(var(--k-metin) / .08); margin-top: 10px; overflow: hidden; }
 .dp-cubuk i { display: block; height: 100%; border-radius: inherit; background: var(--kalori-dolgu); }
 :root:not([data-tema="acik"]) .dp-cubuk i { box-shadow: 0 0 12px rgb(255 94 98 / .55); }

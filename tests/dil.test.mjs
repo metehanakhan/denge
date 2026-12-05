@@ -31,7 +31,9 @@ test('dil: yasaklı sözcük denetimi gerçekten yakalıyor', () => {
   assert.ok(!YASAKLI.test('iyimser ya da kötümser'));
 });
 
-// Kırmızı belirteçler ve tonları yalnızca .guvenlik seçicilerinde
+// Kırmızı belirteçler ve tonları yalnızca .guvenlik seçicilerinde. Tek istisna yıkıcı düğme (.dugme.tehlike: "Tüm verileri
+// sil", "Sil", onayın "Kalıcı olarak sil"; Denetim 8 / C38 koordinatör kararı): kırmızı yazı ve çizgi, dolgu yok.
+const YIKICI = (secici) => secici.split(',').every((x) => /^\.dugme\.tehlike\b/.test(x.trim()));
 const KIRMIZI = /var\(--risk(?:-metin)?\)|var\(--tehlike-metin\)|rgb\(239 68 68|#EF4444|#F87171|#FCA5A5|#C22B2B|#B42323|#A61E1E/i;
 test('dil: kırmızı renk yalnızca .guvenlik sınıfında', () => {
   const css = oku('css/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -39,7 +41,7 @@ test('dil: kırmızı renk yalnızca .guvenlik sınıfında', () => {
   for (const k of css.split('}')) {
     const [secici, govde = ''] = k.split('{');
     if (!govde || [':root', ':root[data-tema="acik"]'].includes(secici.trim())) continue; // belirteç tanımları
-    if (KIRMIZI.test(govde) && !secici.includes('guvenlik')) kotu.push(secici.trim().slice(-60));
+    if (KIRMIZI.test(govde) && !secici.includes('guvenlik') && !YIKICI(secici)) kotu.push(secici.trim().slice(-60));
   }
   assert.deepEqual(kotu, []);
 });

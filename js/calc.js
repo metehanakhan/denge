@@ -641,6 +641,11 @@ export function uyarlanabilirHam(bugun = anahtar()) {
   };
 }
 
+// Denetim 8 / C31: harcamanın öğrenme günü. İlk tartıdan bu yana geçen gün (dün dahil), en çok su dönemi kadar (14 gün;
+// bu dönemin tartıları yüksek gürültüyle girer). İlerleme'deki "Öğrenme 3/14 gün" çubuğu.
+export const OGRENME_GUN = TDEE_AYAR.suDonemi;
+export const ogrenmeIlerleme = (u) => ({ gun: Math.max(0, Math.min(OGRENME_GUN, u?.sure || 0)), toplam: OGRENME_GUN });
+
 // ---------- Y2: Sağlık güvenliği (docs/bilim/GEMINI_DEGERLENDIRME.md) ----------
 // Tansiyon kuralları saglik.js'te, değişmedi. Kırmızı renk yalnız bu uyarılarda; metinler suçlamasız, "tanı değil".
 export const SAGLIK_SINIR = {
@@ -891,6 +896,19 @@ export function adimOzeti(bugun = anahtar(), n = 7, s = store.get()) {
   const ort = dolu.length ? Math.round(dolu.reduce((t, x) => t + x.adim, 0) / dolu.length) : 0;
   const enIyi = dolu.reduce((m, x) => (!m || x.adim > m.adim ? x : m), null);
   return { gunler: l, ortalama: ort, enIyi, kayitli: dolu.length };
+}
+
+// İlerleme'nin Hareket kartı (R7, İ-33): son 8 haftanın günlük ortalama adımı, başlangıçtan önceki haftalar yok.
+// Denetim 8 / C30: adım yalnız bu haftadaysa (ilk hafta) tek sütun yerine son 7 günün günlük çubukları ('gunluk').
+export function hareketGorunumu(bugun = anahtar(), s = store.get()) {
+  const hBas = s.profil?.baslangicTarih || Object.keys(s.gunler || {}).sort()[0] || bugun;
+  const haftalar = Array.from({ length: 8 }, (_, i) => {
+    const sonGun = gunEkle(bugun, -7 * (7 - i));
+    const l = adimGunleri(sonGun, 7, s).filter((x) => x.adim > 0);
+    return { sonGun, ort: l.length ? Math.round(l.reduce((t, x) => t + x.adim, 0) / l.length) : 0, gun: l.length };
+  }).filter((h, i) => i === 7 || h.gun || h.sonGun >= hBas);
+  const dolu = haftalar.filter((h) => h.gun).length;
+  return { tur: !dolu ? 'bos' : dolu < 2 ? 'gunluk' : 'haftalik', haftalar, gunler: adimGunleri(bugun, 7, s), hedef: adimHedefi(bugun, s).hedef };
 }
 
 // "Saatinden, 09:40" / "Telefondan, 09:40" / "Elle girildi": kutunun alt satırı

@@ -24,6 +24,29 @@ document.addEventListener('click', (e) => {
   if (ik) { e.preventDefault(); ipucuKapat(ik.dataset.ipucuKapat); }
 });
 
+// Denetim 8 / C40: (?) düğmesi tek başına alt satıra düşmez; önündeki son kelimeyle birlikte kırılır. Satır içi akışta
+// düğmeden önceki boşluk bölünmez boşluğa (U+00A0) çevrilir, boşluk yoksa araya kelime birleştirici (U+2060) girer.
+// Esnek/ızgara kapsayıcıda (ör. kart başlığı) satır kırılması yok, dokunulmaz. Bütün (?) düğmeleri (soru(), ayrintiSoru(),
+// elle yazılan class="soru") için tek yer: sayfaya eklenen her düğmeyi gözlemci yakalar.
+export const SORU_BOSLUK = ' ', SORU_BIRLESTIR = '⁠';
+export function soruYapistir(kok, esnekMi = (el) => /flex|grid/.test(getComputedStyle(el).display)) {
+  const liste = kok?.matches?.('.soru') ? [kok] : [...(kok?.querySelectorAll?.('.soru') || [])];
+  for (const b of liste) {
+    if (!b.parentNode || b.parentNode.nodeType !== 1 || esnekMi(b.parentNode)) continue;
+    const o = b.previousSibling;
+    if (!o) continue;
+    if (o.nodeType === 3) {
+      if (/[ ⁠]$/.test(o.data)) continue;
+      o.data = /\s$/.test(o.data) ? o.data.replace(/\s+$/, SORU_BOSLUK) : o.data + SORU_BIRLESTIR;
+    } else if (o.nodeType === 1) b.parentNode.insertBefore(b.ownerDocument.createTextNode(SORU_BIRLESTIR), b);
+  }
+}
+if (typeof MutationObserver !== 'undefined' && document.body) {
+  soruYapistir(document.body);
+  new MutationObserver((l) => { for (const m of l) for (const d of m.addedNodes) if (d.nodeType === 1) soruYapistir(d); })
+    .observe(document.body, { childList: true, subtree: true });
+}
+
 // ---------- Tek seferlik ipuçları (K8, İnceleme 3 madde 4c) ----------
 // Öğretici satırlar bir kez gösterilir: kapatılınca (×) ya da ilk görüldüğü günden IPUCU_GUN gün sonra bir daha çıkmaz.
 // Ekran başına en çok bir ipucu: görünüm adayları öncelik sırasıyla verir, ipucuSec ilk uygun olanı döndürür.
