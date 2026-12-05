@@ -386,6 +386,17 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### DENETİM 8 PAKET 1 (A3–A8) K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket1b`)
+- **ENGEL A5 kapandı:** "aşmadın" sayımı ile haftalık grafik aynı ölçütü kullanıyor: `calc.js kaloriBandi(hedef)` (±%7) + `charts.js bolge()`. Aşmadın = biten günlerden grafikte "Üstünde" olmayanlar. İlerleme'nin kalori bandı da `kaloriBandi()`. Senaryo (hedef 2.120; 2.220, 2.240, 2.070, 1.820, 2.370 + 16.000 adım, 2.200) birim testinde; geçici profil `ozet-sinir` (`tools/profiller.mjs`). Önce/sonra görüntüsü: `A5-sinir-<once|sonra>-…-ozet-sinir.png` ("önce" eski commit'in kod ağacından `--kok` ile çekildi; "2/6" hatası görünüyor, sonra "5/6").
+- **1.** `program.js gostergeHedefi()`: 1. haftada yay, mezura ve öğün bütçeleri `pl.hedef`'e (sağ alttaki ≈N ile aynı sayı), sonra `gunHedefi`'ne bakıyor. Test var.
+- **2.** Hazır menüler listesi `gunHedefi` ile ölçekleniyor (detayla aynı).
+- **3.** Öğün seçici segmentinde yazı `min(var(--y-14), 4.7cqi)` (kap birimi; normal boyda değişmiyor) ve sarma yedeği; %100/%115/%130 kök yazıda segmentte taşma yok.
+- **4–5.** `dengeSeridi` NaN korumalı (değer ve plan); `charts.js dengeOlcegi(fark)` dışa aktarıldı (Paket 1a'nın hikâye kartı birleşmede kullanacak; `hikayeler.js`'e dokunulmadı).
+- **6.** Testteki "yeni" profil tartı ve ölçüleri `profiller.mjs`'ten (`YENI_TARTI`, `YENI_OLCU`).
+- **7.** `tasma-denetimi` kesik-cip ölçütü çocuk türüne bakmıyor (yatay flex satırı ya da sütun akışlı ızgara). Yalancı bulgu yok (tam koşu temiz); maskesi elle kaldırılan gün şeridi ve çip satırı yakalanıyor.
+- **Yeniden çekilen görüntüler:** A4-bugun, A4-ogunler, A5-ozet, A5-sinir (yeni), A7-porsiyon, A7-porsiyon-ogun (sonra; 3 genişlik × 2 tema).
+- **Kapılar** (son kod commit'i 4836b01'den sonra): `node --test` 347/347 · duman 27/27 (tek başına; taşma/K8 ile aynı anda koşulan ilk denemede `olcumModu.js:225` konsol hatası bir kez göründü; bu dosyaya dokunulmadı, cetvel geri çağrısı kapanmış sayfada yarışıyor olabilir) · taşma yok · K8 bütçe tamam.
+
 ### DENETİM 8 PAKET 1 (A3–A8) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket1b`, main'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 - **A3.** Hesaplamalar "güven yuksek" → "güven yüksek". Ortak `guvenAdi()` (ui.js: yüksek / orta / düşük); İlerleme'deki harcama rozeti de onu kullanıyor. `js/` taraması (statik grep + ekran metni taraması, iki profil, bütün sekmeler ve Daha alt sayfaları): başka ham anahtar basan yer çıkmadı. bedenEkran'ın kendi `GUVEN_AD` eşlemesi zaten vardı.
 - **A4.** Öğrenme haftası tek kuralı. Bugün (Gece yay ve Gün kartı): merkezde "X kcal yedin", sol altta "N öğün" (yoksa "Henüz öğün yok"), sağ altta soluk "Hedef 2. haftada (≈N)". Öğünler kahraman kartı aynı. Kurulumun son ekranı (rehberli program): "≈N kcal" ve "1. hafta: sadece yaz. 2. haftadan hedefin ≈N kcal."; deneyimli kullanıcı (program kapalı) eskisi gibi "günlük hedefin". 1. haftada "kaldı" yok.
