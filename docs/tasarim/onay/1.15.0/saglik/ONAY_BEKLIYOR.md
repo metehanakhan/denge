@@ -23,6 +23,14 @@ Kararlar:
 - Sağlık alt sayfalarında tahlil tablosu ve geçmiş rozetlerindeki yüksek değer kırmızı değil mercan (Gece #FF8E7A, Gün #B54A1F, AA karşıtlık); kırmızı yalnız acil rozette (≥ 180/110).
 - Uykunun boş durum simgesi hilal (mevcut `oruc` simgesi); veri yokken düğmeler alt alta, önce birincil "İlk gecemi ekle".
 
+K3 düzeltmeleri (koordinatörün engeli, 5 Aralık):
+- Gün temasında karşıtlık: tahlil Ekle şeridi sınıftan boyanır (`th-iyi` #1B7F4B, `th-uyari` #9A5B00, `th-guvenlik` #B54A1F; Gece #2DB872, #F4A63B, #FF8E7A). Tansiyon başlığındaki "Yüksek" yazısı `--g-saglik-yazi` #B54A1F; sağlık alt sayfalarında ve Ekle'de "Normal" yeşili #1B7F4B. Hepsi beyaz zeminde ≥ 4,5:1 (test hesaplar).
+- Yeni görüntüler: `tansiyon-tansiyon-yuksek-*` (144/91 mmHg, "Yüksek (1. evre)"), `tansiyon-tansiyon-acil-*` (184/112 mmHg, "Çok yüksek" acil rozet), `olcum-saglik-tansiyon-*` (Ölçüm > Sağlık kartları ve acil kart). Değerler geçici ve uydurma (`tools/profiller.mjs` `tansiyon-yuksek`, `tansiyon-acil`).
+- Tansiyon Ekle: Büyük ve Küçük girdilerinin yanında mmHg, nabız ayrı satırda atım/dk (iki sütun).
+- Ölçülü dil: "iştahı artırabilir", "genelde düşer"; son tansiyon 140/90 ve üstündeyse "Yüksek çıktıysa doktorunun önerdiği sıklıkta ölç." ("Haftada bir ölçmen yeter." yerine).
+- Tahlil sınıfı ekranda görünen yuvarlanmış değere göre (HDL 39,5 → "40 mg/dL, Normal"; açlık şekeri 99,6 → "100 mg/dL, Prediyabet").
+- Uyku süresi "7 sa 60" yazmaz, saate taşınır.
+
 Ölçümler (5 Aralık, son değişiklikten sonra):
 - Alt sayfa kelimesi (390 px, en çok): özet 125 kelime, form 94 kelime, tansiyon 88 kelime, uyku 81 kelime, nabız 67 kelime, tahlil 42 kelime; Ekle alt sayfaları 5–28 kelime. Hepsi ≤ 150 kelime.
 - K8, saat 08:00, 13:00 ve 20:00, 360 / 390 / 412 px: demo en çok Bugün 118, Öğünler 169, İlerleme 282, Ölçüm 212, Ayarlar 210 kelime; aşım yok.

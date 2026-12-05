@@ -12,9 +12,12 @@ export const RENK = {
   // Durum yazıları: turuncu yazı Gün'de koyulaşır (#9A5B00, koordinatör 18:40 kararı a); dolgu ve nokta `ust` kalır.
   // metin: nötr durum yazısı (İnceleme 1, madde 8). Rapor kendi :root'unda --g-ust-yazi vermezse --g-ust'a düşer.
   ustYazi: 'var(--g-ust-yazi, var(--g-ust))', metin: 'var(--metin)',
+  // K3 (1.15.0): mercan yazı Gün'de koyulaşır (--g-saglik-yazi #B54A1F, AA). Yeşil yazı yalnız sağlık alt sayfalarında
+  // koyulaşır (--g-aralik-yazi orada tanımlı); başka ekranlarda --g-aralik'a düşer.
+  saglikYazi: 'var(--g-saglik-yazi, var(--g-saglik))', aralikYazi: 'var(--g-aralik-yazi, var(--g-aralik))',
 };
-// Durum yazısının rengi: turuncu bölge yazıda ustYazi'yi kullanır
-export const durumYaziRengi = (b) => (b === 'ust' ? RENK.ustYazi : RENK[b] || b);
+// Durum yazısının rengi: turuncu ve mercan bölge yazıda koyu yazı tonunu kullanır
+export const durumYaziRengi = (b) => (b === 'ust' ? RENK.ustYazi : b === 'saglik' ? RENK.saglikYazi : b === 'aralik' ? RENK.aralikYazi : RENK[b] || b);
 export const DURUM_AD = { aralik: 'Aralıkta', ust: 'Üstünde', alt: 'Altında' };
 const ESC = (s) => esc(String(s));
 

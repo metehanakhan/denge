@@ -48,7 +48,11 @@ function durumKarti({ e, ad, deger, birim, durum, b, mini, acil = false }) {
     <div class="g-k-deger">${deger != null ? `${deger}<small>${birim}</small>` : '<span class="sk-bos">Gir</span>'}</div>
     ${durum ? satir : ''}${mini || ''}</button>`;
 }
-const saatYaz = (h) => { const sa = Math.floor(h), dk = Math.round((h - sa) * 60); return dk ? `${sa} sa ${dk}` : `${sa}`; };
+// Uyku süresi: önce dakikaya yuvarlanır, 60 dakika saate taşınır (7,999 sa → "8", "7 sa 60" değil). Birim ayrı:
+// dakika varsa "7 sa 30" + "dk", tam saatte "8" + "sa".
+const toplamDk = (h) => Math.round(h * 60);
+export const saatYaz = (h) => { const t = toplamDk(h), sa = Math.floor(t / 60), dk = t % 60; return dk ? `${sa} sa ${dk}` : `${sa}`; };
+export const saatBirim = (h) => (toplamDk(h) % 60 ? 'dk' : 'sa');
 
 const KALITE = ['', 'Çok huzursuz', 'Huzursuz', 'Orta', 'İyi', 'Çok iyi'];
 // Health Connect'ten gelen kaydın kaynak rozeti (ör. Huawei Health)
@@ -62,7 +66,7 @@ export function saglikKarti() {
   const uyari = tansiyonUyari(s);
   const spo2 = spo2Dusuk(s);
   const yt = v.yagTarti?.at(-1);
-  const thSorun = th ? Object.keys(TAHLIL).filter((k) => th[k] != null && tahlilDegerlendir(k, th[k], s.profil.cinsiyet)?.renk !== 'iyi').length : 0;
+  const thSorun = th ? Object.keys(TAHLIL).filter((k) => th[k] != null && tahlilSinifi(k, th[k], s.profil.cinsiyet)?.renk !== 'iyi').length : 0;
   const satir = (e, ik, ad, alt, sag = '') => `<button class="liste-ogesi" data-saglik-ac="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${sag}${ikon('sag', 'k')}</button>`;
   return `
     <section class="kart" data-tur="saglik">
@@ -95,10 +99,10 @@ export function saglikKarti() {
         return [
           durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
             mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
-          durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= 5,
-            durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= 5 ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
+          durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE,
+            durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
             mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
-          durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy && uy.saat % 1 ? 'dk' : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
+          durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy ? saatBirim(uy.saat) : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
             mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
           durumKarti({ e: 'adim', ad: 'Adım', deger: sayi(ab), birim: 'adım', durum: ab >= ah.hedef ? 'Hedefte' : 'Hedefin altında', b: ab >= ah.hedef ? 'aralik' : 'ust',
             mini: al.filter(Boolean).length >= 2 ? miniBolge(al, { bant: [ah.hedef, Math.max(ah.hedef * 1.3, ...al)], renk: '#2DB872', genislik: 128, yukseklik: 40 }) : '' }),
@@ -158,13 +162,14 @@ function ekleSayfasi({ baslik, icerik, kaydet, yenile, bagla }) {
 }
 
 // Geçmiş: son 3 kayıt açık, kalanı "Daha eski" altında (alt sayfa ≤ 150 kelime, K8a)
-function gecmisListesi(tur, satirFn) {
+export const GECMIS_ACIK = 3;
+export function gecmisListesi(tur, satirFn) {
   const l = veri()[tur] || [];
   if (!l.length) return '';
   const satirlar = [...l].map((x, i) => [x, i]).reverse().slice(0, 30).map(([x, i]) => `
     <div class="liste-ogesi">${satirFn(x)}<button class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`);
-  return `<div><p class="bolum-baslik">Geçmiş</p><div class="liste">${satirlar.slice(0, 3).join('')}</div>
-    ${satirlar.length > 3 ? `<details class="sg-tumu"><summary>Daha eski (${satirlar.length - 3})</summary><div class="liste">${satirlar.slice(3).join('')}</div></details>` : ''}</div>`;
+  return `<div><p class="bolum-baslik">Geçmiş</p><div class="liste">${satirlar.slice(0, GECMIS_ACIK).join('')}</div>
+    ${satirlar.length > GECMIS_ACIK ? `<details class="sg-tumu"><summary>Daha eski (${satirlar.length - GECMIS_ACIK})</summary><div class="liste">${satirlar.slice(GECMIS_ACIK).join('')}</div></details>` : ''}</div>`;
 }
 
 // Tansiyon kartı (Apple Sağlık düzeni): başta dönemin büyük ve küçük aralığı, grafik, altta kategori özeti
@@ -203,16 +208,21 @@ function tansiyonGrafikKart(sayfa, l) {
 }
 
 const tansiyonSatiri = (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}${rozetTam(tansiyonSinif(x.buyuk, x.kucuk))}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`;
+// Tansiyon durumu (üst kart): son ölçüm ve sınıfı. Yazı rengi sınıfa göre (Normal yeşil, Sınırda amber, 140/90 üstü
+// mercan; Gün temasında koyu tonlar). Kırmızı yalnız acil düzeyde (≥ 180/110, seviye 5; Ölçüm'deki acil kartla aynı eşik).
+export const TANSIYON_ACIL_SEVIYE = 5;
+export function tansiyonBasi(sn) {
+  const sf = tansiyonSinif(sn.buyuk, sn.kucuk), acil = sf.seviye >= TANSIYON_ACIL_SEVIYE;
+  return durumBasi({ baslik: 'Son ölçüm', deger: `${sn.buyuk}/${sn.kucuk}`, birim: 'mmHg', aciklama: `${tarihYaz(sn.t, true)}${sn.zaman ? `, ${sn.zaman}` : ''}`,
+    durum: acil ? null : esc(sf.ad), durumRenk: tansiyonBolge(sn.buyuk, sn.kucuk), sag: acil ? '<span class="rozet tek g-k-acil">Çok yüksek</span>' : '' });
+}
 function tansiyonAc() {
   saglikSayfasi({
     baslik: 'Tansiyon', tur: 'tansiyon',
     icerik: () => {
       const l = veri().tansiyon || [];
       if (!l.length) return `${bosDurum('Henüz tansiyon kaydın yok. Haftada bir, sabah ölçmen yeter.', 'tansiyon')}${eylemSatiri('tansiyon', true)}`;
-      // Durum: son ölçüm ve sınıfı. Kırmızı yalnız acil düzeyde (≥ 180/110, Ölçüm'deki acil kartla aynı eşik).
-      const sn = l.at(-1), sf = tansiyonSinif(sn.buyuk, sn.kucuk), acil = sf.seviye >= 5;
-      return `${durumBasi({ baslik: 'Son ölçüm', deger: `${sn.buyuk}/${sn.kucuk}`, birim: 'mmHg', aciklama: `${tarihYaz(sn.t, true)}${sn.zaman ? `, ${sn.zaman}` : ''}`,
-        durum: acil ? null : esc(sf.ad), durumRenk: tansiyonBolge(sn.buyuk, sn.kucuk), sag: acil ? '<span class="rozet tek g-k-acil">Çok yüksek</span>' : '' })}
+      return `${tansiyonBasi(l.at(-1))}
         <div class="grafik-kutu" data-g></div>
         ${eylemSatiri('tansiyon', false)}
         ${gecmisListesi('tansiyon', tansiyonSatiri)}`;
@@ -220,10 +230,10 @@ function tansiyonAc() {
     ciz: (sayfa) => { const l = veri().tansiyon || []; if (l.length) tansiyonGrafikKart(sayfa, l); },
     ekle: (yenile) => ekleSayfasi({
       baslik: 'Tansiyon ekle', yenile,
-      icerik: `<div class="form-izgara" style="grid-template-columns:repeat(3,1fr)">
-        <div class="alan"><label>Büyük</label><input class="girdi" inputmode="numeric" data-b placeholder="ör. 120"></div>
-        <div class="alan"><label>Küçük</label><input class="girdi" inputmode="numeric" data-k placeholder="ör. 80"></div>
-        <div class="alan"><label>Nabız</label><input class="girdi" inputmode="numeric" data-n placeholder="—"></div>
+      icerik: `<div class="form-izgara" style="grid-template-columns:repeat(2,1fr)">
+        <div class="alan"><label for="tn-b">Büyük</label><div class="girdi-birim"><input id="tn-b" class="girdi" inputmode="numeric" data-b placeholder="ör. 120"><span>mmHg</span></div></div>
+        <div class="alan"><label for="tn-k">Küçük</label><div class="girdi-birim"><input id="tn-k" class="girdi" inputmode="numeric" data-k placeholder="ör. 80"><span>mmHg</span></div></div>
+        <div class="alan tam"><label for="tn-n">Nabız (isteğe bağlı)</label><div class="girdi-birim"><input id="tn-n" class="girdi" inputmode="numeric" data-n placeholder="ör. 72"><span>atım/dk</span></div></div>
         <div class="alan tam"><label>Tarih</label>${tarihAlani({ deger: anahtar(), max: anahtar() })}</div>
       </div>`,
       kaydet: (sayfa) => {
@@ -315,8 +325,8 @@ function uykuAc() {
       const seyrek = yedi.length < 4;
       const otuz = l.filter((x) => x.t >= gunEkle(bugun, -29) && x.t <= bugun);
       const n = seyrek ? otuz.length : 7, o = seyrek ? (otuz.length ? otuz.reduce((t, x) => t + x.saat, 0) / otuz.length : null) : uOrt;
-      return `${durumBasi({ baslik: 'Uyku', donem: seyrek ? 'son 30 gün' : 'son 7 gece', deger: saatYaz(sonU.saat), birim: sonU.saat % 1 ? 'dk' : 'sa', aciklama: `${tarihYaz(sonU.t, true)}${sonU.yatis ? `, ${sonU.yatis}–${sonU.kalkis}` : ''}`,
-        durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: o != null ? `${n} gece ort. ${saatYaz(o)}${o % 1 ? ' dk' : ' sa'}` : '' })}
+      return `${durumBasi({ baslik: 'Uyku', donem: seyrek ? 'son 30 gün' : 'son 7 gece', deger: saatYaz(sonU.saat), birim: saatBirim(sonU.saat), aciklama: `${tarihYaz(sonU.t, true)}${sonU.yatis ? `, ${sonU.yatis}–${sonU.kalkis}` : ''}`,
+        durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: o != null ? `${n} gece ort. ${saatYaz(o)} ${saatBirim(o)}` : '' })}
         <div class="grafik-kutu" data-g></div>
         ${seyrek ? lejant([{ tur: 'bant', renk: RENK.aralik, ad: 'Yeterli 7–9 saat' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.alt, ad: 'Kısa' }])
           : lejant([{ tur: 'kutu', ad: 'Kutu boyu 9 saat' }, { tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: 'Hedef 7 saat' }])}${degerlerBag()}
@@ -332,10 +342,10 @@ function uykuAc() {
       const otuz = l.filter((x) => x.t >= gunEkle(bugun, -29) && x.t <= bugun);
       if (seyrek) {
         grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: otuz.map((x) => ({ t: x.t, y: x.saat })), bant: { alt: 7, ust: 9 }, tur: 'dogrusal', r: 3.4, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170,
-          baslangic: gunEkle(bugun, -29), bitis: bugun, sonEtiket: 'Bugün', bos: 'Trend için 2 gece gerekir.', deger: (v) => `${saatYaz(v)}${v % 1 ? ' dk' : ' sa'}`,
+          baslangic: gunEkle(bugun, -29), bitis: bugun, sonEtiket: 'Bugün', bos: 'Trend için 2 gece gerekir.', deger: (v) => `${saatYaz(v)} ${saatBirim(v)}`,
           durumAdlari: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }, etiket: `Son 30 günün uykusu, ${otuz.length} gece; yeterli aralık 7–9 saat` }));
       } else {
-        grafikCiz(sayfa, (w) => hedefKutulari({ degerler: tl.map((t) => m.get(t) ?? NaN), hedef: 7, kutu: 9, etiketler: tl.map((t, i) => (i === 6 ? 'Bugün' : gunKisa(t))), bugun: m.has(bugun) ? 6 : null, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170, tarihler: tl, etiket: 'Son 7 gecenin uykusu; hedef 7 saat', deger: (v) => `${saatYaz(v)}${v % 1 ? ' dk' : ' sa'}` }));
+        grafikCiz(sayfa, (w) => hedefKutulari({ degerler: tl.map((t) => m.get(t) ?? NaN), hedef: 7, kutu: 9, etiketler: tl.map((t, i) => (i === 6 ? 'Bugün' : gunKisa(t))), bugun: m.has(bugun) ? 6 : null, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170, tarihler: tl, etiket: 'Son 7 gecenin uykusu; hedef 7 saat', deger: (v) => `${saatYaz(v)} ${saatBirim(v)}` }));
       }
     },
     ekle: (yenile) => {
@@ -390,12 +400,17 @@ export function tahlilBandi(k, cinsiyet = 'e') {
     alt: { bant: [0, kadin ? 32 : 40], enAz: 0, enCok: 100, olcek: [kadin ? 32 : 40] },
   }[k] || null;
 }
-const TAHLIL_RENK = { iyi: '#2DB872', uyari: '#F4A63B', guvenlik: '#FF8E7A' };
-export function tahlilSeridi(k, deger, cinsiyet = 'e') {
-  const t = TAHLIL[k], b = tahlilBandi(k, cinsiyet), d = tahlilDegerlendir(k, deger, cinsiyet);
+// Yuvarlama çelişkisi olmasın (K3): sınıf ekranda görünen değere göre verilir. Ondalıklı (HbA1c) 1 basamak, diğerleri
+// tam sayı; HDL 39,5 → "40 mg/dL, Normal" (ekranda 40 görünüp "Düşük" demez), açlık şekeri 99,6 → "100, Prediyabet".
+export const tahlilGorunen = (k, v) => (v == null || !(v > 0) ? v : TAHLIL[k]?.ondalik ? Math.round(v * 10) / 10 : Math.round(v));
+export const tahlilSinifi = (k, v, cinsiyet = 'e') => (v == null ? null : tahlilDegerlendir(k, tahlilGorunen(k, v), cinsiyet));
+// Şerit rengi sınıftan (th-iyi / th-uyari / th-guvenlik); tonlar CSS'te, Gün temasında AA (≥ 4,5:1) koyu tonlar.
+export function tahlilSeridi(k, ham, cinsiyet = 'e') {
+  const deger = tahlilGorunen(k, ham);
+  const t = TAHLIL[k], b = tahlilBandi(k, cinsiyet), d = tahlilSinifi(k, deger, cinsiyet);
   if (!t || !b || !d || !(deger > 0)) return '';
   const yaz = (v) => `${t.ondalik ? ondalik(v) : sayi(v)} ${t.birim}`;
-  return `<div class="th-serit" style="--kk-renk:${TAHLIL_RENK[d.renk] || TAHLIL_RENK.iyi}">${aralikSeridi({ deger, enAz: b.enAz, enCok: Math.max(b.enCok, deger * 1.1), bant: b.bant, olcek: b.olcek, yaz,
+  return `<div class="th-serit th-${['uyari', 'guvenlik'].includes(d.renk) ? d.renk : 'iyi'}">${aralikSeridi({ deger, enAz: b.enAz, enCok: Math.max(b.enCok, deger * 1.1), bant: b.bant, olcek: b.olcek, yaz,
     sen: `${yaz(deger)}, ${d.ad}`, etiket: `${t.ad}: hedef ${t.aralik} ${t.birim}; ${yaz(deger)}, ${d.ad}` })}</div>`;
 }
 
@@ -407,7 +422,7 @@ function tahlilAc() {
       const l = veri().tahlil || [];
       if (!l.length) return `${bosDurum('Henüz tahlil kaydın yok. Başlangıçta bir check-up önerilir.', 'rapor')}${eylemSatiri('tahlil', true, { ilk: 'İlk tahlilimi ekle', nasil: 'Nasıl yaptırılır?' })}`;
       const th = l.at(-1), girilen = Object.keys(TAHLIL).filter((k) => th[k] != null);
-      const takip = girilen.filter((k) => tahlilDegerlendir(k, th[k], p.cinsiyet)?.renk !== 'iyi').length;
+      const takip = girilen.filter((k) => tahlilSinifi(k, th[k], p.cinsiyet)?.renk !== 'iyi').length;
       return `${durumBasi({ baslik: 'Son tahlil', deger: `${girilen.length - takip}/${girilen.length}`, birim: 'değer hedefte',
         durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) })}
         <div>${tahlilTablosu(p.cinsiyet)}</div>
@@ -440,7 +455,7 @@ function tahlilTablosu(cinsiyet) {
   const l = veri().tahlil || [];
   const son = l.slice(-4);
   return `<div class="tahlil-tablo"><table><thead><tr><th></th>${son.map((x) => `<th>${tarihYaz(x.t, true)}</th>`).join('')}</tr></thead><tbody>
-    ${Object.entries(TAHLIL).map(([k, t]) => `<tr><th>${t.ad} <small>${t.birim}</small></th>${son.map((x) => { const d = x[k] != null ? tahlilDegerlendir(k, x[k], cinsiyet) : null; return `<td class="${d?.renk || ''}">${x[k] != null ? (t.ondalik ? ondalik(x[k]) : sayi(x[k])) : '—'}</td>`; }).join('')}</tr>`).join('')}
+    ${Object.entries(TAHLIL).map(([k, t]) => `<tr><th>${t.ad} <small>${t.birim}</small></th>${son.map((x) => { const d = tahlilSinifi(k, x[k], cinsiyet); return `<td class="${d?.renk || ''}">${x[k] != null ? (t.ondalik ? ondalik(x[k]) : sayi(x[k])) : '—'}</td>`; }).join('')}</tr>`).join('')}
   </tbody></table></div>`;
 }
 

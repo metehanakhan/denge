@@ -5,10 +5,14 @@
 //   yeni    : 4 gün, 3 tartı (120,0 → 119,6 → 119,1 kg), tek eksik ölçü (yalnız boyun ve bel), sağlık kaydı yok
 //   tarti-N : N tartı (1, 3, 6, 7, 30), her gün bir tartı, demo kilo eğrisiyle; N = 1 ise tek gün
 //   demo    : 45 günlük demo (js/demo.js)
+//   tansiyon-yuksek : demo; son iki tansiyon 1. evre (146/92, 144/91 mmHg; geçici, uydurma veri, kişinin değeri değil)
+//   tansiyon-acil   : demo; son tansiyon 184/112 mmHg (≥ 180/110, acil rozet ve acil kart; geçici, uydurma veri)
 //   beden-yapay : "yeni" gibi 4 gün ve 3 tartı; tek ölçü kaydında yapay beden profili (BEDEN_YAPAY, koordinatör
 //             kararları 4; kişinin gerçek ölçüleri değil), giysi ölçülerinden omuz genişliği ve kol boyu dolu, dış bacak boş
 // Hepsi aynı tohumla üretilir; tarihler bugüne göre kayar. Tur kartları kapalıdır, "demo" bayrağı yalnız demo profilinde.
-export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay'];
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil'];
+// K3 onay görüntüleri için geçici tansiyon değerleri (mmHg): son kayıtlar demo geçmişinin sonuna eklenir
+export const TANSIYON_EK = { 'tansiyon-yuksek': [[-1, 146, 92], [0, 144, 91]], 'tansiyon-acil': [[-1, 146, 92], [0, 184, 112]] };
 // Yapay beden profili (cm): göbek kuralı (karın ≥ göğüs + 8) ve bel yüksekliği notu (karın ≥ pantolon beli + 8) tetiklenir
 export const BEDEN_YAPAY = { gogus: 110, karin: 123, kalca: 124, pantolonBel: 111, icBacak: 84, boyun: 44, bel: 118, uyluk: 70, kol: 37 };
 export const BEDEN_YAPAY_BOY = 184;
@@ -24,6 +28,12 @@ export function profilKodu(ad, tema = null) {
     let v;
     if (ad === 'demo') {
       v = D.demoVeri();
+    } else if (ad.startsWith('tansiyon-')) {
+      v = D.demoVeri();
+      const son = Object.keys(v.gunler).sort().at(-1);
+      const gun = (n) => { const d = new Date(son + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      const ek = ${JSON.stringify(TANSIYON_EK)}[ad].map(([n, buyuk, kucuk]) => ({ t: gun(n), zaman: '08:10', buyuk, kucuk }));
+      v.saglikVeri.tansiyon = [...(v.saglikVeri.tansiyon || []).filter((x) => x.t < ek[0].t), ...ek];
     } else {
       const beden = ad === 'beden-yapay';
       const yeni = ad === 'yeni' || beden;

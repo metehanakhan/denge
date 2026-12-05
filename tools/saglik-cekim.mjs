@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 1.15.0 Y-05–Y-08 onay görüntüleri: haftalık özet koç kartları; nabız, tansiyon, uyku, tahlil ve form alt sayfaları
 // (veri yok ve demo); "Ekle" alt sayfaları; "Nasıl ölçülür?" kart pencereleri; İlerleme'deki ara öğün koç kartı.
-// Profiller: tools/profiller.mjs 'yeni' ve 'demo'. 360 ve 412 px, Gece ve Gün.
+// Profiller: tools/profiller.mjs 'yeni' ve 'demo'; tansiyon durumları için 'tansiyon-yuksek' ve 'tansiyon-acil'. 360 ve 412 px, Gece ve Gün.
 //   node tools/saglik-cekim.mjs [yer]   → docs/tasarim/onay/1.15.0/saglik/<yer>-<profil>-<genislik>-<gece|gun>.png
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -22,7 +22,9 @@ const YERLER = [
   { id: 'ozet-protein', profil: ['demo'], once: PROTEIN, ac: `(await import('/js/program.js')).haftaOzetiAc(undefined, { isaretle: false })`, kaydir: '.ozet-notlar' },
   { id: 'ilerleme-icgoru', profil: ['demo'], rota: 'ilerleme', ac: `document.querySelector('[data-icgoru]')?.scrollIntoView({ block: 'center' })` },
   { id: 'nabiz', ac: SG('nabiz') },
-  { id: 'tansiyon', ac: SG('tansiyon') },
+  { id: 'tansiyon', profil: ['yeni', 'demo', 'tansiyon-yuksek', 'tansiyon-acil'], ac: SG('tansiyon') },
+  // K3: 1. evre ve acil (≥ 180/110) durumları, Ölçüm > Sağlık kartlarıyla (geçici profiller, tools/profiller.mjs)
+  { id: 'olcum-saglik', profil: ['tansiyon-yuksek', 'tansiyon-acil'], ac: `document.querySelector('.g-durumlar')?.scrollIntoView({ block: 'center' })` },
   { id: 'uyku', ac: SG('uyku') },
   { id: 'tahlil', ac: SG('tahlil') },
   { id: 'form', ac: SG('form') },
@@ -39,8 +41,8 @@ const YUKSEKLIK = { 360: 780, 412: 915 };
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
 const { js, git, boyut } = t;
 let n = 0;
-for (const tema of ['koyu', 'acik']) for (const profil of ['yeni', 'demo']) {
-  for (const y of YERLER.filter((x) => (!process.argv[2] || x.id === process.argv[2]) && (!x.profil || x.profil.includes(profil)))) for (const g of GENISLIK) {
+for (const tema of ['koyu', 'acik']) for (const profil of ['yeni', 'demo', 'tansiyon-yuksek', 'tansiyon-acil']) {
+  for (const y of YERLER.filter((x) => (!process.argv[2] || x.id === process.argv[2]) && (x.profil || ['yeni', 'demo']).includes(profil))) for (const g of GENISLIK) {
     await boyut(g, YUKSEKLIK[g], 2, true);
     await git(`/?h=${++n}#/daha`); await bekle(400);
     await profilYukle(js, profil, tema);
