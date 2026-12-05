@@ -178,7 +178,7 @@ export function gunOnerileri(tarih = anahtar()) {
   if (tu) ekle({ konu: 'tansiyon', tur: 'uyari', ikon: 'kalp', baslik: tu.acil ? 'Tansiyonun çok yüksek' : 'Tansiyon için doktora görün', metin: tu.metin, eylem: { ad: 'Tansiyon geçmişi', rota: 'vucut?saglik=tansiyon' }, puan: tu.acil ? 100 : 85 });
   if (bugunMu && kisaUyku(s)) ekle({ konu: 'uyku', tur: 'bilgi', ikon: 'saat', baslik: 'Üç gecedir 6 saatin altında uyuyorsun', metin: 'Az uyku açlık hormonunu artırır, tokluk hormonunu azaltır. Bu gece 30 dakika erken yat; yatmadan bir saat önce ekranı bırak.', puan: 45 });
   const fz = formZamani(s);
-  if (bugunMu && !fz.ilk && fz.gun === 0) ekle({ konu: 'form', tur: 'bilgi', ikon: 'adim', baslik: 'Bu ayın form testi zamanı', metin: '5 dakika: 30 sn otur-kalk, 1 km yürüyüş süresi, merdiven, pantolon bedeni. İlk testinle karşılaştırılır.', eylem: { ad: 'Teste başla', rota: 'vucut?saglik=form' }, puan: 25 });
+  if (bugunMu && !fz.ilk && fz.gun === 0) ekle({ konu: 'form', tur: 'bilgi', ikon: 'adim', baslik: 'Bu ayın form testi zamanı', metin: '5 dakika: 30 sn otur ve kalk, 1 km yürüyüş süresi, merdiven, pantolon bedeni. İlk testinle karşılaştırılır.', eylem: { ad: 'Teste başla', rota: 'vucut?saglik=form' }, puan: 25 });
 
   // Görev kartında zaten olan konuyu tekrar etme.
   const gorev = gorevKonulari(tarih);

@@ -105,7 +105,7 @@ export function saglikKarti() {
       })()}</div>
       <div class="liste">
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
-        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç check-up\'ı önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
+        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç kontrolü önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
         ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
       </div>
     </section>`;

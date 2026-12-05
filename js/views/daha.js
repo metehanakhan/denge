@@ -354,7 +354,7 @@ function hesapAc() {
         ${[25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalikSabit(bkiKilo(x, p.boy))} kg`, `${ondalikSabit(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
       </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.</p></div>
       <div><p class="bolum-baslik">Enerji</p><div class="liste">
-        ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `Mifflin-St Jeor: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
+        ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `${tire("Mifflin-St Jeor")}: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
         ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
         ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${guvenAdi(pl.uyarlanabilir.guven)}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
         ${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
@@ -445,7 +445,7 @@ function hakkindaAc() {
       <p>Kalori, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, reklamsız ve hesapsız açık kaynak sağlık uygulaması.</p>
       <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
       <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
-      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: Mifflin-St Jeor (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
+      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: ${tire("Mifflin-St Jeor")} (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
       <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>

@@ -146,7 +146,7 @@ export function render(kok) {
         <div class="sayac-hucre"><span class="sayac-ad">${ikon('kupa')}Çay</span>${adim('cay', sy.cay, 'Bir çay', 'bardak')}</div>
         <div class="sayac-hucre"><span class="sayac-ad ${sy.seker ? 'uyari' : ''}">${ikon('kup')}Şeker</span>${adim('seker', sy.seker, 'Bir küp şeker', 'küp')}</div>
         <div class="sayac-hucre"><span class="sayac-ad">${ikon('ekmek')}Ekmek <button class="cip ekmek-tur" data-ekmek-tur aria-label="Ekmek türünü değiştir">${ekmekTur.ad}</button></span>${adim('ekmek', sy.ekmek, 'Bir dilim ekmek', 'dilim')}</div>
-        <div class="sayac-hucre"><span class="sayac-ad">${ikon('yaprak')}Sebze-meyve <small>${ondalik(sm.toplam)}/${SAYAC.sebzeHedef} porsiyon</small></span><div class="sm-kutular" title="Öğün kayıtlarından kendiliğinden dolar; boş kutuya dokunarak elle ekle">${kutular}</div></div>
+        <div class="sayac-hucre"><span class="sayac-ad">${ikon('yaprak')}Sebze ve meyve <small>${ondalik(sm.toplam)}/${SAYAC.sebzeHedef} porsiyon</small></span><div class="sm-kutular" title="Öğün kayıtlarından kendiliğinden dolar; boş kutuya dokunarak elle ekle">${kutular}</div></div>
       </div>
       ${ipucu === 'sayac' ? ipucuHtml('sayac', 'Her çay, küp şeker ve dilim için bir dokunuş.') : ''}
     </section>`;
