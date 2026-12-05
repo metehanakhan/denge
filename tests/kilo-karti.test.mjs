@@ -13,7 +13,7 @@ globalThis.CustomEvent = class {};
 const { store, anahtar, gunEkle } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const { kiloOzeti, trend, KILO_Y_EN_AZ } = await import('../js/calc.js');
-const { kiloMetinleri, kiloCipi, tartiNoktalari, miniBolge, bolgeCizgi, KILO_ILK_HAFTA_NOT } = await import('../js/charts.js');
+const { kiloMetinleri, kiloCipi, tartiNoktalari, miniBolge, bolgeCizgi, KILO_ILK_HAFTA_NOT, yaziGenisligi } = await import('../js/charts.js');
 
 // tools/profiller.mjs profilKodu ile aynı veri (tarayıcısız)
 function profil(ad) {
@@ -65,11 +65,15 @@ test('yeni kullanıcı (120,0 → 119,6 → 119,1 kg): büyük sayı 119,1 kg, "
   // Y aralığı en az 1,5 kg; üç nokta da içinde
   assert.ok(o.yAralik[1] - o.yAralik[0] >= KILO_Y_EN_AZ - 1e-9);
   for (const x of o.noktalar) assert.ok(x.kg >= o.yAralik[0] && x.kg <= o.yAralik[1]);
-  // Çizim: üç nokta, değerleri yazılı, çizgi ve bant yok
+  // Çizim (Denetim 8 / C8): üç nokta ince çizgiyle bağlı, ilk tartı hizasında kesikli taban; yalnız son değer yazılı, bant yok
   const svg = tartiNoktalari(o.noktalar, { yAralik: o.yAralik, genislik: 300, etiket: m.etiket });
   assert.equal((svg.match(/<circle/g) || []).length, 3);
-  for (const t of ['120,0 kg', '119,6 kg', '119,1 kg']) assert.ok(svg.includes(`>${t}<`), t);
-  assert.ok(!/<path|<line|g-koridor|g-mini-bant/.test(svg));
+  assert.equal((svg.match(/<text/g) || []).length, 1, 'yalnız son değer');
+  assert.ok(svg.includes('>119,1 kg<'));
+  for (const t of ['120,0 kg', '119,6 kg']) assert.ok(!svg.includes(`>${t}<`), t + ' noktanın üstünde yazmaz');
+  assert.match(svg, /<polyline class="g-tarti-cizgi"/);
+  assert.match(svg, /<line class="g-taban"/);
+  assert.ok(!/g-koridor|g-mini-bant/.test(svg));
   assert.ok(!/NaN/.test(svg));
   assert.match(m.etiket, /120,0 kg, 119,6 kg, 119,1 kg/);
 });
@@ -89,9 +93,9 @@ test('7 tartı: 10 günden kısa sürede hâlâ ilk hafta; ≥ 10 günde trend g
   const sekiz = kiloOzeti(durum(dizi([120, 119.8, 119.6, 119.5, 119.3, 119.2, 119.0, 118.9], 4)));
   assert.equal(sekiz.ilkHafta, true);
   assert.equal(kiloMetinleri(sekiz).not, 'Trend 10. günden sonra belirginleşir (4/10)');
-  // 8 noktada yalnız ilk ve son tartının değeri yazılır
+  // 8 noktada da yalnız son tartının değeri yazılır (C8)
   const svg = tartiNoktalari(sekiz.noktalar, { yAralik: sekiz.yAralik, genislik: 300 });
-  assert.equal((svg.match(/<text/g) || []).length, 2);
+  assert.equal((svg.match(/<text/g) || []).length, 1);
   // 6 tartı uzun sürede bile ilk hafta (7'den az)
   assert.equal(kiloOzeti(durum(dizi([120, 119.5, 119, 118.6, 118.2, 117.9], 40))).ilkHafta, true);
 });
@@ -195,16 +199,20 @@ test('haftalık özet aynı kural: geçmiş bir haftanın sonunda o güne kadark
   assert.equal(ilk.noktalar.length, 6);
 });
 
-test('tartı noktaları: kalabalıkta etiketler üst üste binmez (sıralı ya da yalnız uçlar), NaN yok', () => {
+test('tartı noktaları (C8): tek etiket son noktanın sağında ve çizimin içinde; noktalar etiketin solunda; NaN yok', () => {
   const n = Array.from({ length: 9 }, (_, i) => ({ t: gunEkle(anahtar(), i - 8), kg: 120 - i * 0.2 }));
   for (const w of [110, 160, 300]) {
     const svg = tartiNoktalari(n, { yAralik: [118, 120.5], genislik: w });
     assert.ok(!/NaN/.test(svg));
-    const x = [...svg.matchAll(/<text class="g-ekb?" x="([\d.]+)" y="([\d.]+)"/g)].map((m) => ({ x: +m[1], y: +m[2] }));
-    assert.ok(x.length >= 2, w + ': en az ilk ve son');
-    for (let i = 1; i < x.length; i++) for (let j = 0; j < i; j++) {
-      if (Math.abs(x[i].y - x[j].y) < 12) assert.ok(Math.abs(x[i].x - x[j].x) >= 30, `${w}: etiketler binişiyor`);
-    }
+    const t = [...svg.matchAll(/<text class="g-ekb" x="([\d.]+)" y="([\d.]+)" text-anchor="start">([^<]+)</g)];
+    assert.equal(t.length, 1, w + ': tek etiket');
+    const tx = +t[0][1];
+    const cx = [...svg.matchAll(/<circle class="g-(?:nokta|son)" cx="([\d.]+)"/g)].map((m) => +m[1]);
+    assert.ok(Math.max(...cx) < tx, w + ': etiket son noktanın sağında');
+    assert.ok(tx + yaziGenisligi(t[0][3], 11, 600) <= w + 0.5, w + ': etiket çizimden taşmaz');
   }
+  // Tek tartı: çizgi yok, taban ve etiket var
+  const tek = tartiNoktalari(n.slice(0, 1), { yAralik: [118, 120.5], genislik: 300 });
+  assert.ok(!/polyline/.test(tek) && /g-taban/.test(tek) && /<text/.test(tek));
   assert.equal(tartiNoktalari([], {}), '');
 });

@@ -266,7 +266,7 @@ export function render(kok) {
   const cipKaydir = () => { const c = kok.querySelector('[data-olcu-cipler] [aria-pressed="true"]'), sira = c?.parentElement; if (c && sira && sira.offsetParent) sira.scrollLeft = c.offsetLeft - sira.offsetLeft - 16; };
   cipKaydir();
   const y = (sel, fn) => grafikYerlestir(kok.querySelector(sel), fn);
-  if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 120, etiket: kMet.etiket }));
+  if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 72, etiket: kMet.etiket }));
   else y('[data-kilo-grafik]', (w) => bolgeCizgi({ noktalar: kNok, koridor: kor, tur: 'dogrusal', r: 2.6, birim: 'kg', genislik: w, yukseklik: 200, baslangic: kp.bas, bitis: kp.bit,
     trend: kOz?.noktalar.map((x) => ({ t: x.t, y: x.trend })), yAralik: kOz?.yAralik,
     sonEtiket: kp.bit === bugun ? 'Bugün' : null, etiket: kiloAriaOzeti(kNok, kDurum), bos: '2 tartıdan sonra çizgi burada belirecek.', durumAdlari: { aralik: 'Beklenen aralıkta', ust: 'Beklenenden yavaş', alt: 'Beklenenden hızlı' } }));

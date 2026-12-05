@@ -515,33 +515,33 @@ export function zamanSeridi({ simdiki = '', gecisler = [], ufuk = null, genislik
 }
 
 /**
- * İlk hafta (İnceleme 3, madde 3): tartı noktaları yan yana, tarih sırasıyla, eşit aralıkla; değerleri küçük ve birimiyle.
- * Çizgi ve bant yok. Yükseklik değere göre (yAralik, en az 1,5 kg; calc.js kiloOzeti). Son nokta dolu.
- * Etiketler sığmazsa sırayla üstte / altta; o da sığmazsa yalnız ilk ve son.
+ * İlk hafta (İnceleme 3, madde 3; Denetim 8 / C8): tartı noktaları tarih sırasıyla, eşit aralıkla; noktaları ince bir çizgi
+ * bağlar, ilk tartının hizasında hedef yönüne (sağa) uzanan kesikli taban çizgisi durur: noktalar onun altına inerse
+ * kilo hedef yönünde gidiyordur. Etiket noktaların üstünde değil; yalnız son değer, son noktanın sağında.
+ * Yükseklik değere göre (yAralik, en az 1,5 kg; calc.js kiloOzeti). Son nokta dolu. Bant yok.
  */
-export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)', genislik = 300, yukseklik = 72, etiket = '', basamak = 1, birim = 'kg' } = {}) {
+export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)', genislik = 300, yukseklik = 44, etiket = '', basamak = 1, birim = 'kg' } = {}) {
   const N = (noktalar || []).filter((p) => Number.isFinite(p.kg));
   const W = Math.max(80, Math.round(genislik)), H = yukseklik;
   if (!N.length) return '';
   const yaz = (v) => `${sayiYaz(v, basamak)}${birim ? ' ' + birim : ''}`;
-  const ew = Math.max(...N.map((p) => yaziGenisligi(yaz(p.kg), 11, 600)));
-  const pay = Math.ceil(ew / 2) + 2;
-  const xs = N.length === 1 ? [W / 2] : N.map((_, i) => pay + (i / (N.length - 1)) * (W - 2 * pay));
-  const ara = N.length > 1 ? xs[1] - xs[0] : Infinity;
-  // 6 ve daha çok noktada yalnız ilk ve son tartının değeri yazılır (koordinatör denetimi 5: zikzak etiket kalabalığı)
-  const kip = N.length >= 6 ? 'uclar' : ara >= ew + 6 ? 'ust' : ara * 2 >= ew + 6 ? 'sira' : 'uclar';
+  const sonYazi = yaz(N.at(-1).kg);
+  const sag = W - Math.ceil(yaziGenisligi(sonYazi, 11, 600)) - 12; // son noktanın sağında etiket payı
+  const sol = 6;
+  const xs = N.length === 1 ? [sol] : N.map((_, i) => sol + (i / (N.length - 1)) * (sag - sol));
   const [mn, mx] = yAralik || [Math.min(...N.map((p) => p.kg)) - 0.75, Math.max(...N.map((p) => p.kg)) + 0.75];
-  const ust = 18, alt = H - (kip === 'sira' ? 18 : 8);
+  const ust = 7, alt = H - 7;
   const y = (v) => alt - ((Math.max(mn, Math.min(mx, v)) - mn) / (mx - mn || 1)) * (alt - ust);
+  const y0 = y(N[0].kg);
   let s = `<svg class="g-svg g-tartilar" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">`;
+  s += `<line class="g-taban" x1="${f1(sol)}" y1="${f1(y0)}" x2="${f1(sag)}" y2="${f1(y0)}"/>`;
+  if (N.length > 1) s += `<polyline class="g-tarti-cizgi" points="${N.map((p, i) => `${f1(xs[i])},${f1(y(p.kg))}`).join(' ')}" style="stroke:${renk}"/>`;
   N.forEach((p, i) => {
-    const cx = xs[i], cy = y(p.kg), sonMu = i === N.length - 1;
-    s += sonMu ? `<circle class="g-son" cx="${f1(cx)}" cy="${f1(cy)}" r="4.5" style="fill:${renk}"/>` : `<circle class="g-nokta" cx="${f1(cx)}" cy="${f1(cy)}" r="3" style="stroke:${renk}"/>`;
-    if (kip === 'uclar' && i && !sonMu) return;
-    const asagi = kip === 'sira' && i % 2 === 1;
-    s += `<text class="${sonMu ? 'g-ekb' : 'g-ek'}" x="${f1(cx)}" y="${f1(asagi ? cy + 17 : cy - 9)}" text-anchor="middle">${ESC(yaz(p.kg))}</text>`;
+    const cx = xs[i], cy = y(p.kg);
+    s += i === N.length - 1 ? `<circle class="g-son" cx="${f1(cx)}" cy="${f1(cy)}" r="4.5" style="fill:${renk}"/>` : `<circle class="g-nokta" cx="${f1(cx)}" cy="${f1(cy)}" r="3" style="stroke:${renk}"/>`;
   });
-  return s + '</svg>';
+  const sx = xs.at(-1) + 9, sy = Math.max(11, Math.min(H - 3, y(N.at(-1).kg) + 4));
+  return s + `<text class="g-ekb" x="${f1(sx)}" y="${f1(sy)}" text-anchor="start">${ESC(sonYazi)}</text></svg>`;
 }
 
 /**

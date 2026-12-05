@@ -460,7 +460,7 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
     await new Promise((r) => setTimeout(r, 400));
     const k = document.querySelector('[data-adim-kutu]');
     return { metin: k?.textContent.replace(/\s+/g, ' ').trim(), saatlik: store.get().gunler[anahtar()]?.adimSaatlik?.slice(7, 10) };`);
-  dogrula(/6\.842 ?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
+  dogrula(/6\.842 ?(\/ [\d.]+ )?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
   dogrula(JSON.stringify(sonuc.saatlik) === '[1200,2642,3000]', 'saatlik: ' + JSON.stringify(sonuc.saatlik));
   await js(`document.querySelector('[data-adim-detay]').click()`); await bekle(600);
   dogrula(await js(`return !!document.querySelector('.sayfa [data-saatlik-g] .g-ince') && !!document.querySelector('.sayfa [data-adim-donem-g] .g-kutular') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
@@ -569,8 +569,12 @@ await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz say�
     dogrula(!kotu.length, `${r}: birimsiz sayı: ${kotu.join(' | ')}`);
   }
   await git('/?kimlik=m#/bugun'); await bekle(900);
-  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 2`), 'Bugün: halka var ya da mezura yok');
-  dogrula(await js(`return /\\d+ \\/ [\\d.]+ kcal/.test(document.querySelector('[data-tur="kalori"] .mezura').getAttribute('aria-label'))`), 'mezura aria-label');
+  // Denetim 8 / C1: kalori iki temada da yay göstergesi (merkezde birimli sayı); protein çubuğu sürer
+  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 1`), 'Bugün: halka var ya da çubuk yok');
+  for (const tema of ['koyu', 'acik']) {
+    await js(`document.documentElement.dataset.tema = '${tema}'`); await bekle(100);
+    dogrula(await js(`const y = document.querySelector('[data-tur="kalori"] svg.yay'); return !!y && y.getBoundingClientRect().width > 100 && /^[\\d.]+$/.test(document.querySelector('[data-tur="kalori"] .kg-orta b').textContent) && /kcal/.test(document.querySelector('[data-tur="kalori"] .kg-orta span').textContent)`), `kalori yay göstergesi (${tema})`);
+  }
 });
 
 await adim('Ad Kiloa: belge başlığı, yan menü ve Hakkında', async () => {

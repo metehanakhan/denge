@@ -61,21 +61,24 @@ globalThis.addEventListener ??= () => {};
 globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, documentElement: { dataset: {} }, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 const ui = await import('../js/ui.js');
 
-test('çubuk: konu rengi, erişilebilir etiket, doluluk, hedef işareti ve birimli hedef yazısı, nötr aşım', () => {
+test('çubuk: konu rengi, erişilebilir etiket, doluluk, çentiksiz (Denetim 8 / C13), birimli hedef yazısı, nötr aşım', () => {
   const m = ui.mezura({ deger: 918, hedef: 2120 });
   assert.match(m, /role="img"/);
   assert.match(m, /aria-label="918 \/ 2\.120 kcal"/);
   assert.match(m, /class="mezura konu-kalori/);
   const dolu = +m.match(/class="cg-dolu"[^>]*style="width:([\d.]+)%/)[1];
-  assert.ok(Math.abs(dolu - (918 / (2120 * 1.08)) * 100) < 0.1, 'doluluk ' + dolu);
-  assert.match(m, /class="cg-hedef" style="left:[\d.]+%"/);
+  assert.ok(Math.abs(dolu - (918 / 2120) * 100) < 0.1, 'doluluk: dolu çubuk = hedef ' + dolu);
+  assert.ok(!/cg-hedef/.test(m), 'C13: lejantsız çentik yok');
   assert.match(m, />hedef 2\.120 kcal</);
   assert.match(ui.mezura({ deger: 50, hedef: 153, birim: 'g protein', konu: 'protein' }), /konu-protein[\s\S]*>hedef 153 g</);
   assert.ok(!/cg-yazi/.test(ui.mezura({ deger: 89, hedef: 153, yazi: false, birim: 'g' })));
-  // Aşım: en fazla hedefin %8 ötesi, kırmızı yok
+  // Aşım: çubuk dolu, kırmızı yok; turuncu yalnız asim isteyen çubukta (protein gibi alt sınırda değil)
   const a = ui.mezura({ deger: 5000, hedef: 2000 });
   assert.equal(+a.match(/class="cg-dolu"[^>]*style="width:([\d.]+)%/)[1], 100);
   assert.ok(!/risk|#EF4444/.test(a));
+  assert.ok(!/ asim/.test(a), 'asim verilmezse turuncu yok');
+  assert.match(ui.mezura({ deger: 5000, hedef: 2000, asim: true }), /class="mezura konu-kalori asim"/);
+  assert.ok(!/ asim/.test(ui.mezura({ deger: 1900, hedef: 2000, asim: true })), 'hedefin altında turuncu yok');
   assert.match(ui.mezura({ deger: 900, hedef: 2000, once: 600 }), /class="mezura konu-kalori ilerle"[\s\S]*--cg-once:/);
   assert.match(ui.mezura({ deger: 900, hedef: 2000, acilis: true }), /class="mezura konu-kalori acilis"/);
   assert.equal(ui.mezura({ deger: 1, hedef: 0 }), '');

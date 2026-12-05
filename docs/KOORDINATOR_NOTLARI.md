@@ -430,6 +430,95 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### DENETİM 8 PAKET 2b K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2b`; gönderilmedi, etiket/APK yok)
+- **Birleşme:** `git merge on/1.15.0` (64ba77c: Paket 2a ve main'in Paket 1'i), commit 29ceeaf. Çakışma yalnız bu dosyada; iki rapor da kaldı. Birleşmeden sonra `node --test` 497/497.
+- **ENGEL 1 (C20) kapandı:** `.oo-ust` sarıyor, sağ blok (`margin-left: auto`) dar ekranda alta, sağa iniyor. Ölçüm (yeni, program 10. gün, yalnız kahvaltı, "1.696 kcal | 414 yenen · 2.110 hedef", 360 px): önce sağ blok Gece'de 343, Gün'de 356 px'te bitiyordu (iç kenar 327/328); sonra 327/328, `scrollWidth = clientWidth`.
+  - `tools/tasma-denetimi.mjs`'e 6. denetim eklendi: "karttan-tasan". Ekranın içinde kalsa da kartın iç kenarını aşan yazıyı yakalıyor.
+  - Aynı araca 4 haneli kalan senaryosu eklendi (`ogunler-4-haneli-kalan`, `bugun-4-haneli-kalan`). Yeni ve demo profilinde koşuyor; `--hizli`'de de var.
+  - Eski CSS'te denetim taşmayı yakaladı ("2.110 hedef" iç 30–330, yazı 308–343). Bütün yerlerde yalancı bulgu yok.
+- **ENGEL 2 (C2 ↔ C36) kapandı:** Adım ve Su başlığı Protein ve Kilo gibi ortak `simgeKutusu()`. `.kb-simge` dolu çipi ve kutuya özel `--sk-murekkep` kuralları silindi; 2c'nin %12 ton kalıbı birleşince hepsine uyar.
+- **dil testi:** izinli parça (`` `Bugünün görevi · ${sira}/${n}` `` tam dizge, `oo-ayrac` span'ı) dizgeden çıkarılıp sonra "·" aranıyor (`araNoktaKalir`). Mutasyon: program.js'e "· bugün" eklenince test düştü. Ek birim testi de var.
+  - Bilinen sınır: `dizgeler()` iç içe şablonlarda bazı bölgeleri taramıyor (eski davranış). `oo-ayrac` satırı bu yüzden zaten taranmıyordu; istisna birim testiyle sınanıyor.
+- **C17:** dokunulmamışken başparmak soluk (`data-secilmedi`: soluk renk, opaklık .55) ve `aria-valuetext="seçilmedi"`.
+  - Adlar: 1–2 Tok, 3–4 Az aç, 5–6 Orta, 7 Aç, 8–10 Çok aç.
+  - Eşik koçla tek kaynakta: `koc.js ACLIK_YUKSEK = 8`. İçgörü ve uyarı da bunu kullanıyor.
+- **C5:** tarih okları 44×44 px (negatif kenar boşluğuyla görünür yer aynı); 360/390/412 ölçüldü.
+- **C6:** adım değeri Su gibi tek satır: "4.380 / 5.000". "adım" birimi başlıkta görünür, ekran okuyucuya gizli metinle okunuyor; yazı `clamp` ile küçülüyor. 360/390/412, iki tema, yeni ve demo'da tek satır ölçüldü. 5 haneli değerde hedef alta kırılabilir (`<wbr>`).
+- **C12/C13:**
+  - Aşım dolgusu amber ve çapraz çizgili: Gece #F5B83D/#C98A1A, Gün #B45309/#8A3F06. Mercan dolgudan hem renkle hem desenle ayrılıyor.
+  - Çubuğun `aria-label`'ına ", hedefin üstünde" eklendi. Öğün başlığındaki `aria-label` zaten "bütçenin üstünde" diyordu.
+  - `.terim` stilleri silindi (grep: js'te kullanım yok).
+- **K8:** öğrenme ipucu "Öğrenme haftası: sadece yaz." oldu (Bugün ve Öğünler). "Hedef 2. haftada (≈N)" hemen üstte yazdığı için tekrarı kalktı. C6'daki "adım" da gitti.
+  - Yeni profil Bugün 124 → 120, demo 119–120.
+  - Yeni profilde 4 kelime tebrik satırından ("İlk tam gün rozeti") geliyor ve yalnız rozet günü görünüyor.
+- **Testler:** `denetim8-paket2b` C2, C5, C6, C12, C13, C17 ve C20 testleri K3'e göre genişledi. K3 öncesi kodda (HEAD kopyası) 6 test düşüyor: C2, C5, C6, C13, C17, C20.
+- **Görüntüler (yeniden çekildi):** C1-bugun, C2-kutular, C8-kilo, C9-protein, C10-gorev, C12-ogunler, C13-ozet, C17-aclik, C17-secili.
+  - Yeni sahneler: `C20-dar` (4 haneli kalan) ve `C13-asim` (ara öğün 1.200 kcal, aşım dolgusu). İkisinin "önce"si 28aae67 ağacından.
+  - Yol: `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-<genişlik>-<gece|gun>-<profil>.png`.
+- **Kapılar** (son kod commit'i 5cb0c5a'dan sonra): `node --test` 498/498 · duman 28/28 · `tasma-denetimi` taşma yok (42 yer × 3 genişlik × 2 profil, 4 haneli kalan ve karttan-taşan denetimi dahil) · `kelime-butcesi` tamam (Bugün demo 118–119, yeni 120) · `hikaye-tasma --hizli` sorun yok (1.734 kart).
+
+### DENETİM 8 PAKET 2b (C1–C20) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2b`, `on/1.15.0` 28aae67'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Bugün**
+  - **C1.** Gün temasında da aynı 240° yay göstergesi (eski kırmızı kart ve çubuk kalktı): beyaz kart, sıcak krem iz, turuncu yay, topun turuncu kenarı. Tek bileşen `.kalori-gosterge`.
+  - **C2.** Adım ve Su Gün temasında beyaz kart; başlıkta konu renginde çip içinde beyaz glif. Doygun yeşil/mavi blok yok.
+  - **C3.** A4 düzeni denetlendi: 1. haftada sayı yalnız merkezde, sol altta "3 öğün", sağ altta soluk "Hedef 2. haftada (≈N)". Tekrar Gün kartındaydı; kart kalkınca o da gitti.
+  - **C4.** Tek söz "yedin" ("yediğin" kalktı).
+  - **C5.** Tarih satırı "‹ Cumartesi, 5 Aralık ›" (360 px'te "‹ Cmt, 5 Ara ›"); bugünse › soluk ve devre dışı. Ortak `ui.tarihSatiri()`.
+  - **C6.** Hareket halkasının içinde adım yüzdesi ("%88", hedef aşılınca "%108"); "203 kcal hareket" alt satırda.
+  - **C7.** ☼ simgesi yerine yazılı "Ayarla" düğmesi; erişilebilir adı "Su ayarları: bardak boyu ve günlük hedef".
+  - **C8.** 7 tartıdan azsa noktaları ince çizgi bağlıyor, ilk tartının hizasında kesikli taban var (noktalar onun altına inerse hedef yönünde). Etiket yalnız son değer, sağda. Yükseklik küçüldü: Bugün 64→44, İlerleme 120→72, haftanın özeti 52→40. Kalıp tamiri: üç ekran aynı `tartiNoktalari()`.
+  - **C9.** Makro adı renkli nokta ve düz yazı, (?) ayrı düğme (Bugün protein kartı ve Öğünler özeti). Ortak `tur.makroEtiket()`. Öğünler'de üç makro üç satır oldu (ad · çubuk · değer). 360 px'te üç sütuna "Karbonhidrat (?)" sığmıyordu.
+  - **C10.** Üst satır her profilde "Bugünün görevi · 2/3": program haftası, rutin ve "Koçun seni tanısın" sorusu.
+  - **C11.** "Tebrikler, Deniz" altında "★ İlk tam gün rozeti ›" satırı var; dokununca rozet penceresi açılıyor. Aynı gün birden çok rozet varsa "…, +1 rozet".
+- **Öğünler**
+  - **C12.** Öğün kartlarındaki çubuk kalktı, yalnız "408 / 490 kcal" yazısı var. Bütçe aşılınca yazı turuncu oluyor, 1. haftada olmuyor (A4).
+  - **C13.** Çentiğin lejantı yoktu, bütün çubuklardan kalktı (ortak `mezura()`: kahraman, makro, hafta, protein; İlerleme ve Ölçüm'deki çubuklar da). Dolu çubuk = hedef. Kahraman ve haftalık bütçe çubuğu hedefi aşınca turuncu oluyor, protein ve makro çubukları olmuyor.
+  - **C14.** "89 kcal" tek satır, birim küçük. Öneri listesinde de aynı. Uzun yemek adı artık kesilmiyor, alt satıra geçiyor.
+  - **C15.** "+ ekle" yerine "Kahvaltıya ekle / Öğle yemeğine ekle / Akşam yemeğine ekle / Ara öğüne ekle" (Sahura, İftara). Tonlu ikincil düğme, yeni sınıf `.dugme.tonlu`. `.ikincil-d`'ye ve Paket 2a'nın C28 kalıbına dokunulmadı.
+  - **C16.** Boş öğünde tek söz "bütçe" (1. haftada da; "önerilen" kalktı).
+  - **C17.** Açlık kaydırıcısında değer dokunulana kadar boş. Dokununca adla yazılıyor: Tok, Az aç, Orta, Aç, Çok aç. Etiket üstte tek satır. Kayıt mantığı aynı (`data-dokunuldu`).
+  - **C18.** Şablon önerisi artık öğünler arasında ayrı kart değil, ilgili öğün kartının içinde tek satır: "☆ Öğle menünü şablon yap ×". Ekran başına tek ipucu kuralı aynı.
+  - **C19.** "Haftalık menü" ve "Hafif tarifler" tek satır (nowrap, 16 px simge); 360 px'te sığıyor.
+  - **C20.** Sağ blok "992 yenen · 1.960 hedef", tek satır.
+- **Görüntüler:** `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png`. "Önce" görüntüleri 28aae67'nin kod ağacından `--kok` ile çekildi. Sahne → madde:
+  - `C1-bugun`: C1, C3, C4, C5, C11
+  - `C2-kutular`: C2, C6, C7
+  - `C8-kilo`, `C8-ilerleme`: C8 (`tarti-3` profili de var)
+  - `C9-protein`: C9 Bugün
+  - `C10-gorev`: C10
+  - `C13-ozet`: C9 Öğünler, C13, C20
+  - `C12-ogunler`: C12, C14, C15
+  - `C16-bos`: C16
+  - `C17-aclik`: C17. Ek olarak yalnız "sonra": `C17-secili` (dokunulmuş hâl)
+  - `C18-sablon`: C18
+  - `C19-menu`: C19
+  - Araç: `node tools/d8-cekim.mjs <once|sonra> C1-bugun …`
+- **Testler:** `tests/denetim8-paket2b.test.mjs` 20 davranış testi (C1–C20). Profiller `profiller.mjs`'in sayfa kodu düğümde çalıştırılarak yüklendi, görünümler sahte DOM'la çizildi. Aynı dosya 28aae67 kod ağacında 20/20 düşüyor.
+  - Güncellenen eski testler: `kimlik` (çentik yok, `asim`), `kilo-karti` (C8), `y5` (C18), `dil`.
+  - `dil` testinde ara nokta istisnası yalnız C10 ve C20 içindir; ikisi de koordinatörün yazdığı biçim.
+  - Duman: kalori yay göstergesi iki temada denetleniyor, adım metni yeni biçimle.
+- **K8 notu (onay gerekli):** demo Bugün zaten 120/120 kelimedeydi; "Ayarla", "Bugünün görevi" ve "%108" bütçeyi 123'e çıkardı. Bütçeyi gevşetmedim, şunları yaptım:
+  - Kalori göstergesinin alt köşelerinden "kcal" kalktı ("992 yedin", "1.960 hedefin"; birim merkezde var). Bu, C20'deki kalıbın aynısı.
+  - Adım değeri Su gibi yazılıyor: "9.200 / 8.500 adım".
+  - Sonuç: 120. Uygun bulmazsan bütçe ya da metin kararı senin.
+- **Kapılar** (son kod commit'i 88a205e'den sonra):
+  - `node --test tests/*.test.mjs` 477/477.
+  - `duman-testi` 28/28 (tek başına). Aynı makinede başka ajanların tarayıcıları çalışırken koşulan ilk denemede "Yedek al" ve "Haftalık kontrol" adımları zaman aşımıyla düştü (yük). Bu dosyalara dokunulmadı; tek başına tekrarda geçti.
+  - `tasma-denetimi` taşma yok (40 yer × 3 genişlik × 2 profil).
+  - `kelime-butcesi` bütçe tamam (demo Bugün 119–120, Öğünler 170).
+  - `hikaye-tasma --hizli` sorun yok (1.734 kart).
+- **Bilinen açıklar / birleşme notları:**
+  - Haftanın özetindeki `ozet-kutular` Gün temasında hâlâ doygun yeşil/kırmızı. C2 kalıbı ama alt sayfada; dokunulmadı.
+  - Protein ve Kilo kartlarındaki simge kutuları Gün'de koyu; bu C36, Paket 2c'de (K3: Adım ve Su da artık aynı ortak `.simge-kutu`).
+  - `ayar` simgesi (☼'e benziyor) başka ekranlarda sürüyor.
+  - Bugün'deki öğün listesinin "+" düğmeleri C15 kapsamında değil, değişmedi.
+  - C8'deki "hedef yönünde kesikli taban"ı ilk tartı hizasında yatay çizgi olarak yorumladım. Plan eğimi isteniyorsa ayrı iş.
+  - Paket 2a ile olası çakışmalar:
+    - `css/app.css`: farklı satırlar.
+    - `tools/d8-cekim.mjs`: SAHNELER listesinin sonuna iki dal da ekliyor.
+    - `tools/duman-testi.mjs`: Kimlik adımı.
+  - Kurulum ve Ölçüm dosyalarına dokunulmadı.
+
 ### DENETİM 8 PAKET 2c K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2c`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 - **Birleşme:** `git merge on/1.15.0` (64ba77c; Paket 2a ve Paket 1) → 2378f23. Çakışma yalnız bu notlarda; iki rapor da kaldı.
 - **ENGEL C31 kapandı:** çubuk takvim gününü değil güvenin gerçek koşulunu gösteriyor: "Tamamlanan gün n/7" (`kayitliToplam` / `TDEE_AYAR.enAzKayitli`). Yalnız güven düşükten çıkınca tam doluyor (öncesinde en çok %90). Gün yeterli ama güven düşükse eksik koşul yazılıyor: "Son tartı 14 günden eski" ya da "Tartılar henüz az". Alt cümle aynı ölçüyle: "4 gün daha tamamlayınca hedefin buna göre ayarlanır." / "Yeniden tartılınca …"; "~30 Ara" tarihi kalktı. Tek yer `calc.js ogrenmeIlerleme()` + `ogrenmeCumlesi()`; `uyarlanabilirHam` artık `kayitliToplam` ve `sonTartiYeni` döndürüyor (eski günlük önbellek bu alanlar yoksa yeniden hesaplanıyor). Senaryo testleri: tartı var ama gün tamamlanmamış (0/7, boş), tam kayıt (7/7, güven orta+, tam), eski tartı (7/7, "Son tartı 14 günden eski", dolmuyor), belirsizlik yüksek.
