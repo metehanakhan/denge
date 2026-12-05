@@ -206,3 +206,12 @@ test('K3 / A6: dengeOlcegi dışa aktarılır, NaN değerde şerit çökmez', ()
     assert.ok(!/NaN|undefined|Infinity/.test(s), `NaN yok: ${a}, ${h}, ${p}`);
   }
 });
+
+test('Son K3 / A4: 1. haftada adım kartı "hedefine eklendi" demez (gösterge hareket payını katmaz)', () => {
+  const k = readFileSync(join(JS, 'views', 'bugun.js'), 'utf8');
+  const satir = k.split('\n').find((l) => /const eklendi =/.test(l));
+  assert.ok(satir && /!ogrenmeHaftasi\(tarih\)/.test(satir), 'eklendi öğrenme haftasında yanlış olmalı');
+  const h = readFileSync(join(JS, 'hikayeler.js'), 'utf8');
+  assert.ok(/b\.ogrenme \? `2\. haftadan bütçen/.test(h), 'kalori bilgi kartı 1. haftada "2. haftadan" der');
+  assert.ok(/b\.ogrenme\s*\?\s*\['Halka bugün yediğin'/.test(h), 'gorev-hedef 1. haftada kaldı demez');
+});

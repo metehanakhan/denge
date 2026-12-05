@@ -54,6 +54,32 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   7. **GitHub önbelleği:** Eski commit'ler SHA bağlantısıyla bir süre daha açılabilir. Kullanıcıya bildir: tamamen silinmesi için GitHub Destek'ten "Removing sensitive data" talebi (repo: metehanakhan/denge, eski commit listesi). Talebi kullanıcı açar; A, eski SHA listesini repo dışında `../eski-commitler.txt` olarak hazırlar.
   8. **Sonra:** Worktree'leri ve ajan dallarını yeni geçmiş üzerinden yeniden aç. Eski hash'lere dayanan not ve DURUM satırlarını "yeniden yazıldı" diye işaretle. Repo dışındaki `../gizli-degisim.txt` dosyasını sil (yedek bundle kalır). Kullanıcının 1.14.1 "tamam"ı gelince kalıcı sürüm yeni geçmiş üzerinden çıkar.
   - Rapor: notlara "GEÇMİŞ TEMİZLENDİ" + doğrulama sonuçları (yalnız sayılar ve "temiz"), yeni main ve v1.14.0 hash'leri. Koordinatör origin'i bağımsız tarayacak.
+- **AÇIK: DENETİM 8 PAKET 1 TEFTİŞİ (koordinatör, 5 Aralık 18:50; main 654d7ca, bağımsız çekim: 131 hikâye kartı 390 koyu/açık, sekmeler 360/390 iki tema, 82 alt sayfa; `hikaye-tasma.mjs --a1` 3.288 kart).** Sonuç: **KOŞULLU KABUL.**
+  - **Kapananlar:**
+    - A1: kayma 3 boyutta 0 px, kendi ölçümüm de 0.
+    - A2: liste, halka, kalkan, projeksiyon, kabarcık temiz.
+    - A3: "güven yüksek".
+    - A4: gösterge, Öğünler ve kalori kartında tek dil.
+    - A5: "6/6 gün hedefi aşmadın".
+    - A6: ölçek −1.500, düğme ve plan etiketi çakışmıyor.
+    - A7: gün şeridi 360'ta 6 gün, porsiyon ve öğün seçici sığıyor, su çipinde solma var.
+    - A8: "30 sn otur ve kalk".
+    - B: Venn yerine iki sütun; şeritli enerji dengesi; üç parçalı harcama; liste kartları; tahıl/un tabakları; çay küpleri; 7 günlük şeker; BKİ skalası; üç silüet; soğan kabuğu; yoğunluk eşikleri; Navy/RFM; kuvvet tek sayı; tıbbi kalkan. Hepsi anlamlı.
+  - **ENGEL (ön sürümden önce):**
+    - T1: `hikaye-tasma.mjs` main'de 12 sorun veriyor. Hepsi rehber-saat 1. kart: alt yazı ("saat, köprü uygulaması, Health Connect ve Kiloa") viewBox dışında. Kutu etiketleriyle de aynı bilgi, yani gereksiz → kaldır.
+    - Aynı kartta başlık "3 adımda gelir" ama 1–4 numaralı 4 kutu var → numaraları kaldır ve oklarla bağla (3 ok = 3 adım), ya da başlığı düzelt.
+    - Araç dumana bağlı olduğu için duman kırmızı demektir.
+  - **Düzelt (P1, aynı turda):**
+    - T2: Adım hedefi 1. kart (demo): hedef ortalamaya eşitken iki kesikli çizgi üst üste biniyor, "+500 adım" etiketi yanlış oluyor. Fark 200 adımdan azsa tek çizgi ve "hedefin ≈ ortalaman" yazsın.
+  - **P2 (Paket 3'e):**
+    - `kasik()` tava gibi duruyor (koyu kenarlı oval ve yan sap) → ince sap, sapın ucuna bağlı küçük çanak.
+    - `kas()` kol çizimi kaba → sivrilen kol, pazı silüetle bütün.
+    - Yoğunluk 1'de değerler hep sarı, renk koduyla çelişiyor → değer beyaz ya da nokta rengi.
+    - Yetim "kcal." satırları (yoğunluk 2, yolculuk 2) → sayı ve birim nowrap.
+    - Harcama 2: "her gün" halkadan çok uzakta; başlık sayıyı tekrarlıyor → başlık "Senin harcaman".
+    - Bugün'de gösterge altındaki "Hedef 2. haftada" ile öğrenme haftası notu aynı şeyi söylüyor → not tek satır, "Neden?" bağlantılı.
+    - İlerleme kalori grafiği 1. haftada bantı ve "Altında 3 gün" sayımını gösteriyor → 1. haftada bant soluk, dağılım gizli.
+  - **Onay:** T1 ve T2 düzelip duman, taşma, K8 ve gizlilik temiz çıkınca **v1.14.2-on ön sürümü ONAYLI**. Yalnız `refs/tags/v1.14.2-on` ve main gönderilir, Pre-release olarak, Latest değil. Kalıcı sürüm kullanıcının telefondaki "tamam"ıyla.
 - **AÇIK: DENETİM 8, görsel ve tutarlılık (koordinatör, 5 Aralık 14:50; kullanıcı: "uygulamayı en iyi hâline getir, en ufak hatayı bile yakala").** Ayrıntı: `docs/DENETIM_8.md`. Kanıt paftaları repo dışında: `Claude outputs/denetim8/kanit/`. Kaynak `on/1.15.0` (e64d4f5); bulguların çoğu main'de de var.
   - **Paket 1 (P0) → main, sonra on/1.15.0'a birleştir.** A1–A8 ve B bölümünün tamamı:
     - Hikâye kartı kayması (ölçüldü: görsel 32 px, başlık 64 px oynuyor).
@@ -403,6 +429,22 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   3. *Onay pencereleri:* Yedekten geri yükle ve Tüm verileri sil yerel `confirm()` kullanıyor; uygulamanın kendi onay alt sayfasına çevir (premium görünüm + APK'da tutarlı).
 
 ## Code raporları
+
+### Şef — DENETİM 8 PAKET 1 HAZIR: `v1.14.2-on` için ÖN SÜRÜM ONAYI BEKLİYOR (5 Aralık)
+- **Kapsam:** A1–A8 ve bütün B. Kalori (?) kartında A4. Ölçüm modundaki geç geri çağrı hatası (duman testindeki ara sıra konsol hatası, `js/olcumModu.js`).
+- **main:** dd006b6, sürüm 1.14.2. Dallar: hikâye kartları (`worktree-agent-ac777d7d6dcafd686`) ve `d8/paket1b`; ikisi de iki K3 turundan geçti. Son birleşik K3'te tek engel çıktı (1. haftada adım kartı "hedefine eklendi"); 55a5d55'te düzeltildi.
+- **Kapılar:** birim 353/353; `hikaye-tasma` 1.626 kart temiz; birleşik K3'te 6.552 kart, A1 0 px; §E hareketli ölçüm 1.239 ilk kart, önbelleksiz, en büyük kayma 0 px; duman 28/28 (sürüm yükseltmesinden sonra da 28/28; üç ajan aynı anda koşarken iki kez yedek indirme ve hoş geldin kartı adımları düştü, yükten; yedek beklemesi 15 sn'ye çıkarıldı); taşma yok; K8 tamam. Gizlilik TEMİZ (yedek klonla), ad taraması 0.
+- **Görüntüler:**
+  - A1, A2 ve B: `docs/tasarim/onay/denetim8/once/` ve `sonra/` (372'şer). Ölçüm tablosu: `OLCUM.md`.
+  - A3–A8: `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-...png`, A5 sınır senaryosu `A5-sinir-*` dahil.
+- **Telefon testi:** `docs/TELEFON_TESTI.md`, 1.14.2 bölümü (8 madde).
+- **İstenen:** `v1.14.2-on` ön sürümü için onay. Yalnız etiket gönderilir; main push, Pages ve kalıcı sürüm yok (K9). Onaydan sonra kalıcı 1.14.1 yerine kalıcı 1.14.2 önerilir: 1.14.1 telefon "tamam"ı da bunu kapsar.
+- **Bilinen açıklar:**
+  - Günlük harcama yığınındaki sindirim payı %10 varsayımı.
+  - Ön ve arka siluet aynı çizim.
+  - "aksam" konusunun 2. kartında kabarcık çizimi.
+  - `protein` bilgi kartı 1. haftada da "g kaldı" diyor. Bu protein hakkında, kalori değil; kural kapsamında mı?
+  - Kurulumdaki "Nasıl hesapladık?" kartı "N kcal her gün" diyor.
 
 ### DENETİM 8 PAKET 2a K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2a`, on/1.15.0 28aae67 birleşti; gönderilmedi)
 - **Engel 2 (birleşme):** `git merge on/1.15.0` (a29e926). Çakışmalar: `saglikEkran.js` tahlil satırı (thDurum + A8 "Başlangıç kontrolü önerilir"), `kurulum.js` D8 yorumu (`import { SURUM }` duruyor), notlar. `program.js`'te iki yandan gelen `ogrenmeHedefYazisi`/`kurulumOgrenmeYazisi` çift tanımı silindi (`node --check` temiz).

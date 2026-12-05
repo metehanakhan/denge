@@ -14,6 +14,16 @@ APK'yı kurduktan sonra telefonda sırayla dene. Her satıra **Tamam** ya da **S
 - [ ] **Pantolon beli klibi:** Ölçüm > Pantolon beli > "Nasıl ölçülür?": klip oynuyor, mezuranın metal ucu 98 çizgisinde, 5. kartta W numaran çipte (ölçüsüzsen "Ölçünce W numaran burada görünür").
 - [ ] **APK derlemesi ilk kez yerli kod içeriyor:** uygulama açılıyor, çökme yok; Ayarlar > Görünüm'de simge değişince kısayollar duruyor.
 
+## 1.14.2'de dene (8 madde; ön sürüm `kiloa-1.14.2-on.apk`, 1.14.1'in üstüne kurulur, veriler korunur)
+- [ ] **(?) kartları kaymıyor:** Herhangi bir (?) anlatımını aç, kartları kaydır: resim ve başlık her kartta aynı yerde duruyor; ilk açılışta zıplama yok (ölçü konularında manken resmi dahil).
+- [ ] **(?) görselleri anlamlı:** Kalori, enerji dengesi, protein, BKİ, adım hedefi, şeker kartlarındaki çizimler kendi sayılarını gösteriyor; yazılar dairelerin, kutuların içinde ve okunur.
+- [ ] **1. hafta tek dil:** Kurulumdan sonraki ilk 7 gün Bugün, Öğünler ve (?) kartlarında "kaldı" yazmıyor; "X kcal yedin" ve soluk "Hedef 2. haftada (≈N)" görünüyor, sayı her yerde aynı.
+- [ ] **Haftanın özeti:** "N/N gün hedefi aşmadın" sayısı grafikteki turuncu (Üstünde) olmayan günlerle uyuşuyor.
+- [ ] **Enerji dengesi:** İlerleme > Dünkü enerji dengesi: düğme kenara kırpılmıyor, "plan" yazısıyla üst üste binmiyor.
+- [ ] **Kesik çipler:** Öğünler gün şeridi, porsiyon çipleri, su ve oruç ayarlarında kenardaki çipler yarım kesik değil, soluklaşarak bitiyor; porsiyon sayfasında öğün seçici dört eşit parça.
+- [ ] **Hesaplamalar:** Ayarlar > Hesaplamalar'da "güven yüksek/orta/düşük" (ham "yuksek" yok).
+- [ ] **Tire:** "Sebze ve meyve", "Başlangıç kontrolü" gibi metinlerde geniş tire yok.
+
 ## 1.14.1'de dene (8 madde; ön sürüm `kiloa-1.14.1-on.apk`, 1.14.0'ın üstüne kurulur, veriler korunur)
 - [ ] **Kilo kartı az tartı:** 1–6 tartıda büyük sayı son tartı, altında "ilk tartıdan … kg", noktalar ve "(3/7)" sayacı; düz çizgi ya da koyu bant yok.
 - [ ] **Ölçüm modu kaymıyor:** Ölçüm > bir bölge > Bul / Sar / Oku: sayfa aşağı kaymıyor, etiketler görselin içinde.

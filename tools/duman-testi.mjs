@@ -134,7 +134,7 @@ await adim('Haftalık menü: otomatik doldur → 7 gün → alışveriş listesi
 await adim('Yedek al (dosya iner)', async () => {
   await git('/#/daha');
   await js(`(await import('/js/sayfalar.js')).yedekAl();`);
-  for (let i = 0; i < 30 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
+  for (let i = 0; i < 75 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
   dogrula(yedekDosyasi, 'yedek dosyası inmedi');
   const y = JSON.parse(await readFile(join(indirme, yedekDosyasi), 'utf8'));
   dogrula(y.uygulama === 'denge' && y.veri.v === 3 && y.veri.olcum.length && y.veri.giysiOlcu && typeof y.veri.giysiOlcu === 'object', 'yedek içeriği eksik');

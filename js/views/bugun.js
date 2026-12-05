@@ -30,7 +30,8 @@ function adimKutusu(tarih = anahtar()) {
   const { hedef } = adimHedefi(tarih);
   const kaynak = adimKaynagi(tarih);
   const kcal = adimKcal(adim, s.profil);
-  const eklendi = adim && hareketEki(tarih, plan()).kcal > 0;
+  // A4: 1. haftada gösterge hareket payını hedefe katmaz (gostergeHedefi); "hedefine eklendi" yalnız 2. haftadan
+  const eklendi = adim && !ogrenmeHaftasi(tarih) && hareketEki(tarih, plan()).kcal > 0;
   const saatSecili = s.profil.saat && s.profil.saat !== 'yok';
   const bagli = !!s.hc?.bagli;
   let alt;
