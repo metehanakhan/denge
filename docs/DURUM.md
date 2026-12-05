@@ -17,7 +17,7 @@ Son güncelleme: 5 Aralık 2026, A. GEÇMİŞ TEMİZLENDİ (koordinatörce kabul
 | Denetim 8 Paket 2: C ve D (Y4 koşulları) | 1.15.0 | Sırada | | | 1.15.0-on'dan önce |
 | Z6-F7 kalan 6 kalıp + 4 düzeltme | 1.15.0 | Sırada (Regular pilotu onaylandı) | `is/c` | | |
 | Z1: ses ve kısayollar | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (a185605) | K2, K3 (engel düzeltildi), K4, K7, K8 | Yerli Java (`sesPaketi`) ilk kez CI'da derlenecek |
-| F5: beden takvimi ekranı | 1.15.0 | K3 düzeltmeleri bitti, ikinci K3 bekliyor | `devam-f5` (4ab169c) | K2 410/410, duman 27/27, K7, K8 | |
+| F5: beden takvimi ekranı | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (1e344d9) | K2 428/428, duman 27/27, K3 iki tur (engeller kapandı) | Tasarım onayı bekliyor; en geç geçen ölçü izlenir
 | Y4: kurulum 10 ekran, ilk günlerin soruları, kademeli protein | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (6b7e25d) | K2, K3 (engel düzeltildi), K4, K7, K8 | K1: protein vektörü koordinatörde; tasarım onayı bekliyor |
 | İ-08 seyrek uyku | 1.14.1 | Bitti | main (5c18fe7) | K4 | Son 30 günün noktaları ve 7–9 saat bandı |
 | Ö-08 nokta rengi satırı | 1.14.1 | Gerek yok | | | Zaten bir kez kapatılınca çıkmıyor |
@@ -28,9 +28,9 @@ Son güncelleme: 5 Aralık 2026, A. GEÇMİŞ TEMİZLENDİ (koordinatörce kabul
 | K8 kelime bütçesi dumana | 1.14.1 | Bitti | main (4feac26) | | |
 | K9 ön sürüm akışı | 1.14.1 | Çalıştı: v1.14.1-on Pre-release | main (feb8f9b) | | Kullanıcı telefonda deniyor |
 | Z6-F2 pantolon beli klibi | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (bff48f2) | Gizlilik TEMİZ, birim 397/397 | 5. kartta W yalnız çipte |
-| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | Yeni ajan devam ediyor (bitiş, sonra K3) | `devam-saglik` (taban `worktree-agent-a57b39e7242d0e520`) | | |
+| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | K3 ENGELLİ (Gün teması karşıtlığı), ajan düzeltiyor | `devam-saglik` (3d8f79a) | K2 402/402, duman 27/27 | Tıbbi eşikler doğru |
 | Z6-F7 kalıp render | 1.15.0 | Regular pilotu ONAY BEKLİYOR (ikinci RED sonrası) | `is/c` (85c6323) | K2 (izdüşüm testi) | Bıyık izleri ve kırışık zayıf (A'nın notu) |
-| Denetim 8 Paket 1: A1, A2, B (hikâye kartları) + A4 kalori kartı | 1.14.2 | Ajan çalışıyor | `main` tabanlı | | Sonra `on/1.15.0`a |
-| Denetim 8 Paket 1: A3–A8 | 1.14.2 | Ajan çalışıyor | `d8/paket1b` (main tabanlı) | | Sonra `on/1.15.0`a |
+| Denetim 8 Paket 1: A1, A2, B (hikâye kartları) + A4 kalori kartı | 1.14.2 | Bitti, K3 sürüyor | `worktree-agent-ac777d7d6dcafd686` (068a1ef) | K2 338/338, duman 28/28, hikaye-tasma temiz | Sonra `on/1.15.0`a |
+| Denetim 8 Paket 1: A3–A8 | 1.14.2 | Bitti, K3 sürüyor | `d8/paket1b` (56484c0) | K2 343/343, duman 27/27, K7, K8 | Sonra `on/1.15.0`a |
 | is/b | | Tamamı birleşmiş | | | |
 | İyileştirme listesi | 1.14.1–1.18.0 | Onaylandı (değişikliklerle) | main | | ANA_PLAN sürüm bölümlerine işlendi |
