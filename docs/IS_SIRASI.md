@@ -123,6 +123,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [ ] ajan a62b6 · `is/c` · "Z6-F7 kalan altı kalıp (Skinny, Slim, Slim Tapered, Athletic, Relaxed, Baggy) önden + kart, Regular 3/4; koordinatörün dört düzeltmesi (bıyık, paça dudağı, kırılma, kart ölçü çizgileri)" · Sıra 5 (çalışıyor; son commit f41abf9)
 - [HAZIR rapor] ajan a3c93 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "Amaca hizmet denetimi: yeni başlayanın ilk 30 günü, kadın ve erkek, gerçek tarayıcıda; eksik listesi" · Kullanıcı görevi 5 Aralık 23:20 (Sıra 3). Sonuç notlarda.
 - [ ] ajan a23c3 · `sira2/115-duzeltme` (taban on/1.15.0 64964e9) · "T3 kuvvet hikâyesi programdan, T4 360 px profil kartı, T5=E3 Öğünler öğrenme hizası, E1 saat girişi üç rakam ve işaret, E2 öğrenme cümlesi gerçek koşul; önce/sonra görüntüleri docs/tasarim/onay/sira2/" · Sıra 2
+- [ ] ajan acd17 · `sira0/hamilelik` (main) ve `sira0/hamilelik-115` (on/1.15.0) · "Hamilelik/emzirme: plan() açık vermez (hedef = harcama), hedef/aşma/kaldı/hız/yolculuk gösterilmez, kurulumda hız atlanır, plan ekranında hedef koymuyoruz cümlesi; hamile profili; testler 1/2/5. hafta; önce/sonra docs/tasarim/onay/sira0/" · Sıra 0
 
 
 ## Gönderim
