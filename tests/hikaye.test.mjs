@@ -136,28 +136,40 @@ test('birim: hikâye çizimlerindeki büyük sayıların yanında birim var', ()
   assert.deepEqual(kotu, []);
 });
 
-// Denetim 8 A4: öğrenme haftasında kalori (?) kartı "kaldı" demez; hedef Bugün göstergesiyle aynı kaynaktan (plan + hareket payı)
-test('A4: kalori (?) kartı 1. haftada "sadece yaz" ve ≈hedef, "kaldı" yok', async () => {
+
+// Düzenli ifade için kaçış (sayılardaki nokta)
+const rx = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const tr = (n) => n.toLocaleString('tr-TR');
+const programGun = async (geri) => {
   const { anahtar, gunEkle } = await import('../js/store.js');
-  const { hareketEki } = await import('../js/calc.js');
+  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(anahtar(), -geri), isaret: {}, kutlanan: {} }; });
+};
+
+// Denetim 8 A4: 1. haftada "kaldı" dili yok; ≈N hareket payı olmadan plan hedefi (Bugün göstergesiyle aynı karar).
+// 2. haftadan sonra "kaldı" sayısı hareket payı dahil hedeften.
+test('A4: kalori (?) kartı 1. haftada "sadece yaz" ve ≈plan hedefi, "kaldı" yok', async () => {
   ornekProfil();
-  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(anahtar(), -2), isaret: {}, kutlanan: {} }; });
-  const hedef = plan().hedef + hareketEki(anahtar()).kcal;
-  const k = konular()['sozluk-kcal'].kartlar[2];
+  await programGun(2);
+  const hedef = plan().hedef;
+  const l = konular();
+  const k = l['sozluk-kcal'].kartlar[2];
   assert.equal(k.baslik, '1. hafta: sadece yaz');
-  assert.match(k.metin, new RegExp(`2\. haftada.*≈${hedef.toLocaleString('tr-TR').replace('.', '\.')} kcal`));
-  assert.ok(!/kaldı/i.test(k.baslik + k.metin + k.gorsel), '1. haftada "kaldı" dili');
+  assert.match(k.metin, new RegExp(`2\\. haftada.*≈${rx(tr(hedef))} kcal`));
+  assert.ok(!/kald[ıi]|kalan/i.test(k.baslik + k.metin + k.gorsel), '1. haftada "kaldı" dili');
+  // Hoş geldin ve kalori bilgi kartı da 1. haftada "kalan" demez
+  for (const c of [...l.hosgeldin.kartlar, ...l.kalori.kartlar]) assert.ok(!/kald[ıi]ğ|kaldı|kalan/i.test(c.baslik + c.metin), `1. hafta: ${c.baslik}`);
+  assert.match(l.hosgeldin.kartlar[1].gorsel, new RegExp(`≈${rx(tr(hedef))}`));
 });
 
-test('A4: kalori (?) kartı 2. haftada kalan bütçeyi söyler', async () => {
-  const { anahtar, gunEkle } = await import('../js/store.js');
+test('A4: kalori (?) kartı 2. haftada kalan bütçeyi hareket payı dahil hedeften söyler', async () => {
+  const { anahtar } = await import('../js/store.js');
   const { hareketEki } = await import('../js/calc.js');
   ornekProfil();
-  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(anahtar(), -9), isaret: {}, kutlanan: {} }; });
+  await programGun(9);
   const hedef = plan().hedef + hareketEki(anahtar()).kcal;
   const k = konular()['sozluk-kcal'].kartlar[2];
-  assert.equal(k.baslik, `Bugün ${hedef.toLocaleString('tr-TR')} kcal kaldı`);
-  assert.match(k.metin, /Günlük bütçen/);
+  assert.equal(k.baslik, `Bugün ${tr(hedef)} kcal kaldı`);
+  assert.match(k.metin, new RegExp(`Günlük bütçen ${rx(tr(hedef))} kcal`));
 });
 
 // Denetim 8 B: görsel metnin anlattığını gösterir; kişisel sayılar mevcut hesaplardan; görselde olmayana atıf yok
@@ -165,20 +177,58 @@ test('Denetim 8 B: BKİ skalası, enerji yığını, kuvvet gün sayısı ve at�
   const { bki } = await import('../js/calc.js');
   const { haftaPlani, antrenmanHaftasi } = await import('../js/antrenman.js');
   ornekProfil();
+  const p = store.get().profil;
   const l = konular();
   const pl = plan();
-  const b = bki(120, 188).toFixed(1).replace('.', ',');
-  assert.match(l['sozluk-bki'].kartlar[1].gorsel, new RegExp(`sen ${b}`), 'BKİ ▼ kişinin değeri');
-  const bmr = pl.bmr.toLocaleString('tr-TR').replace('.', '\.');
-  assert.match(l['sozluk-harcama'].kartlar[0].gorsel, new RegExp(`${bmr} kcal`), 'günlük harcama yığını BMR ile');
+  const b = (Math.round(bki(p.kilo, p.boy) * 10) / 10).toFixed(1).replace('.', ',');
+  assert.match(l['sozluk-bki'].kartlar[1].gorsel, new RegExp(`sen ${rx(b)}`), 'BKİ ▼ kişinin değeri');
+  assert.match(l['sozluk-harcama'].kartlar[0].gorsel, new RegExp(`${rx(tr(pl.bmr))} kcal`), 'günlük harcama yığını BMR ile');
   assert.match(l['kurulum-hesap'].kartlar[0].gorsel, /dinlenme/);
   const gun = haftaPlani(antrenmanHaftasi() || 1).gun;
   const k = l['sozluk-kuvvet'].kartlar[1];
   assert.equal(k.baslik, `Haftada ${gun} gün, ~20 dakika`);
   assert.match(k.gorsel, new RegExp(`haftada ${gun} gün`));
   const tum = Object.values(l).flatMap((x) => x.kartlar);
-  assert.ok(!tum.some((c) => /Grafikteki|Şeritteki üçgen/.test(c.metin) && !/<polygon|g-denge-plan|stroke-dasharray/.test(c.gorsel)), 'görselde olmayan şeye atıf');
-  // Pil (yakıt) çizimi kalktı; Venn (giren/harcanan daireleri) kalktı
+  assert.ok(!tum.some((c) => /Grafikteki|Şeritteki üçgen/.test(c.metin) && !/g-denge-plan|stroke-dasharray/.test(c.gorsel)), 'görselde olmayan şeye atıf');
   assert.ok(!tum.some((c) => /hk-p2/.test(c.gorsel)), 'Venn şeması kaldı');
   assert.ok(!l['sozluk-vucutyagi'].kartlar[0].metin.includes('göbek'), 'tek terim: karın');
+});
+
+test('Denetim 8 B: şeker ve adım çubukları kişinin verisi; veri yoksa "örnek hafta", nötr renk', async () => {
+  const { anahtar, gunEkle } = await import('../js/store.js');
+  const { eklenenSeker } = await import('../js/calc.js');
+  ornekProfil();
+  store.guncelle((s) => { s.gunler = {}; });
+  let l = konular();
+  assert.match(l['sozluk-seker'].kartlar[1].gorsel, /örnek hafta/);
+  assert.ok(!/hk-m|hk-i"/.test(l['sozluk-seker'].kartlar[1].gorsel), 'örnek haftada sınırı aşan renk yok');
+  assert.match(l['sozluk-adimhedef'].kartlar[0].gorsel, /örnek hafta/);
+  // Gerçek gün: 2 küp şekerli çay sayacı ve adımlar
+  const dun = gunEkle(anahtar(), -1);
+  store.guncelle((s) => {
+    for (let i = 1; i <= 4; i++) s.gunler[gunEkle(anahtar(), -i)] = { ogun: {}, adim: 6000 + i * 100 };
+    s.gunler[dun].ogun = { aksam: [{ id: 'x', fid: 'seker', g: 40, k: 160, p: 0, c: 40, f: 0 }] };
+  });
+  l = konular();
+  const g = l['sozluk-seker'].kartlar[1].gorsel;
+  assert.match(g, /son 7 gün, eklenen şeker/);
+  assert.ok(eklenenSeker(dun) >= 40 && /hk-m/.test(g), 'sınırı aşan gerçek gün renkli');
+  assert.match(l['sozluk-adimhedef'].kartlar[0].gorsel, /son 7 gün/);
+});
+
+test('Denetim 8 tutarlılık: besin sayıları tek kaynaktan (foods.js), ekmek her yerde aynı', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { besin } = await import('../js/hikayeler.js');
+  for (const [id, g, a] of [['beyaz-ekmek', 25, 'k'], ['kola', 330, 'k'], ['haslanmis-yumurta', 50, 'k'], ['haslanmis-yumurta', 50, 'p'], ['tavuk-gogsu-izgara', 100, 'p'], ['suzme-yogurt', 150, 'p'], ['salatalik', 100, 'k'], ['findik', 100, 'k'], ['pirinc-pilavi', 200, 'k'], ['patates-haslanmis', 150, 'k']]) {
+    assert.ok(besin(id, g, a) > 0, `besin ${id} bulunamadı`);
+  }
+  ornekProfil();
+  const ekmek = besin('beyaz-ekmek', 25, 'k');
+  const metin = readFileSync(new URL('../js/content.js', import.meta.url), 'utf8') + JSON.stringify(Object.values(konular()).flatMap((k) => k.kartlar.map((c) => c.baslik + c.metin + c.gorsel)));
+  for (const m of metin.matchAll(/dilim ekmek[^0-9]{0,12}(\d+)/g)) assert.equal(+m[1], ekmek, 'ekmek: ' + m[0]);
+  const l = konular();
+  const p = l['gorev-protein'].kartlar[1].metin, s = JSON.stringify(l['sozluk-protein'].kartlar[1].gorsel);
+  for (const n of [besin('tavuk-gogsu-izgara', 100, 'p'), besin('suzme-yogurt', 150, 'p'), besin('haslanmis-yumurta', 50, 'p')]) {
+    assert.ok(p.includes(`~${n} g`) && s.includes(`≈ ${n} g`), `protein ${n} g iki kartta aynı`);
+  }
 });

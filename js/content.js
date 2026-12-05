@@ -161,7 +161,7 @@ export const BILGI_KARTLARI = [
   { id: 'uyku', baslik: 'Az uyku iştahı açar', metin: '6 saatin altında uyku açlık hormonunu (grelin) artırır, tokluk hormonunu (leptin) azaltır. 7–8 saat uyumak diyetin parçasıdır.' },
   { id: 'olcu', baslik: 'Tartı durunca mezura konuşur', metin: 'Özellikle egzersize başladığında kilo durabilir ama bel küçülmeye devam eder. İki haftada bir ölçü almak motivasyonu korur. Ölçüm sekmesindeki mankene dokun.' },
   { id: 'tabak', baslik: 'Tabak kuralı', metin: 'Tabağın yarısı sebze ya da salata, dörtte biri protein, dörtte biri tahıl ya da baklagil olsun. Kalori saymadan da porsiyonu dengeler.' },
-  { id: 'ekmek', baslik: 'Ekmeği sayılabilir yap', metin: 'Bir dilim ekmek ~70 kcal. Yemeğin yanında 3–4 dilim farkında olmadan 250 kcal eder. Tam buğday ya da çavdar seç, dilim sayısını önceden belirle.' },
+  { id: 'ekmek', baslik: 'Ekmeği sayılabilir yap', metin: 'Bir dilim ekmek ~66 kcal. Yemeğin yanında 3–4 dilim farkında olmadan 250 kcal eder. Tam buğday ya da çavdar seç, dilim sayısını önceden belirle.' },
   { id: 'su-aclik', baslik: 'Susuzluk açlık gibi hissettirir', metin: 'Atıştırmak istediğinde önce bir bardak su iç ve 10 dakika bekle. Yemekten önce iki bardak su içmek öğünde daha az yemeyi sağlar.' },
   { id: 'hafta-sonu', baslik: 'Hafta sonu dengesi', metin: 'Hafta içi kazanılan açık iki serbest günde kapanabilir. Hafta sonu da kayıt tut; amaç kısıtlamak değil, farkındalık.' },
   { id: 'plato', baslik: 'Plato normaldir', metin: 'Kilo verdikçe harcaman da düşer. Kiloa son 4 haftadaki gerçek verinle harcamanı yeniden hesaplar ve hedefini kendisi ayarlar. 2–3 haftalık duraklama sorun değil.' },
@@ -174,7 +174,7 @@ export const BILGI_KARTLARI = [
 
 // ---------- Terimler sözlüğü: ekranlardaki (?) düğmeleri ----------
 export const SOZLUK = {
-  kcal: { baslik: 'Kalori (kcal)', metin: 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü. Vücudun her gün belli bir enerji harcar; bundan azını yersen eksik kalan yağ depolarından karşılanır ve kilo verirsin. Bir dilim ekmek ~70, bir yumurta ~75, bir kutu kola ~140 kcal.' },
+  kcal: { baslik: 'Kalori (kcal)', metin: 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü. Vücudun her gün belli bir enerji harcar; bundan azını yersen eksik kalan yağ depolarından karşılanır ve kilo verirsin. Bir dilim ekmek ~66, bir yumurta ~78, bir kutu kola ~139 kcal.' },
   protein: { baslik: 'Protein', metin: 'Kasları korur ve en uzun tok tutan besindir. Et, tavuk, balık, yumurta, süt ürünleri ve baklagillerde bulunur. Kilo verirken yeterli protein, verilen kilonun yağdan gitmesini sağlar.' },
   karbonhidrat: { baslik: 'Karbonhidrat', metin: 'Vücudun hızlı enerji kaynağı: ekmek, pilav, makarna, patates, meyve ve şeker. Hepsi yenebilir; tam tahıllı olanlar ve sebze-meyve daha uzun tok tutar. Şeker ve beyaz unu azaltmak kalori bütçesini rahatlatır.' },
   yag: { baslik: 'Yağ', metin: 'Gerekli bir besin ama en yoğun olanı: 1 gram yağ 9 kcal, protein ve karbonhidrat 4 kcal. Bir yemek kaşığı yağ ~90 kcal eder; bu yüzden küçük miktarlar bile bütçeyi hızla doldurur.' },
@@ -187,9 +187,9 @@ export const SOZLUK = {
   seker: { baslik: 'Eklenen şeker', metin: 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır; bir küp şeker yaklaşık 4 g. Dünya Sağlık Örgütü (DSÖ) eklenen şekerin günde 25 g’ın altında kalmasını önerir; grafikteki çizgi bu sınır.' },
   suhedef: { baslik: 'Su hedefi', metin: 'Boş bırakırsan hedefe yakın referans kilona göre hesaplanır (35 ml/kg, 2–3,5 L) ve hareket ettiğin günlerde artar. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.' },
   adimhedef: { baslik: 'Adım hedefi', metin: 'Adım hedefin son haftanın ortalamasından biraz fazlası; 3 gün kayıttan sonra sana göre ayarlanır. Küçük artışlar kalıcı olur.' },
-  vucutyagi: { baslik: 'Vücut yağı', metin: 'ABD Donanması formülüyle boyun ve göbek hizası (kadınlarda boyun, bel ve kalça) ölçülerinden hesaplanır. ±3–4 puan sapabilir; değişimi izlemek için idealdir. Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.' },
+  vucutyagi: { baslik: 'Vücut yağı', metin: 'ABD Donanması formülüyle boyun ve karın (kadınlarda boyun, bel ve kalça) ölçülerinden hesaplanır. ±3–4 puan sapabilir; değişimi izlemek için idealdir. Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.' },
   foto: { baslik: 'İlerleme fotoğrafları', metin: 'Tartı durduğunda en güçlü motivasyon aynadaki değişimdir. İki haftada bir ön, yan ve arkadan çek; önceki fotoğraf kamerada yarı saydam görünür, aynı pozu kolayca yakalarsın. Fotoğraflar yalnızca bu telefonda durur, hiçbir yere gönderilmez.' },
-  kuvvet: { baslik: 'Ev kuvvet programı', metin: 'Kilo verirken kasını korumak için ekipmansız, eklem dostu 7 hareket. Haftada 2–3 gün, yaklaşık 20 dakika. Rehberli programın 3. haftasında başlar; istersen hemen başlayabilirsin.' },
+  kuvvet: { baslik: 'Ev kuvvet programı', metin: 'Kilo verirken kasını korumak için ekipmansız, eklem dostu 7 hareket. İlk iki hafta haftada 2, sonra 3 gün; yaklaşık 20 dakika. Rehberli programın 3. haftasında başlar; istersen hemen başlayabilirsin.' },
   tibbi: { baslik: 'Tıbbi uyarı', metin: 'Kiloa tıbbi bir cihaz değildir ve tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir. Kronik hastalığın, hamileliğin ya da düzenli ilacın varsa beslenme değişikliğini doktorunla planla.' },
   belboy: { baslik: 'Bel / boy oranı', metin: 'Bel çevrenin boyuna bölümü. 0,5\'in altı sağlıklı sayılır: belin boyunun yarısından ince olmalı. Karın bölgesindeki yağı gösterdiği için kalp ve şeker riskini BKİ\'den daha iyi tahmin eder.' },
 };
@@ -224,7 +224,7 @@ const yuru = (dk) => ({ id: 'yuruyus', metin: dk <= 10 ? 'Yemekten sonra 10 daki
 export const PROGRAM = [
   { baslik: 'Başlangıç günü', not: 'Bugün sadece mevcut durumu kaydediyoruz: kilon, ölçülerin ve ne yediğin. Hedef yok, yargı yok.', gorevler: [G.tarti, G.olcu, G.yaz] },
   { baslik: 'Kalori nedir?', gorevler: [kart('kalori', '“Kalori nedir?” kartını oku'), G.yaz, G.tarti] },
-  { baslik: 'Gizli kaloriler', not: 'Çoğu insan yediğinin bir kısmını yazmayı unutur: yağ, şeker, ekmek, atıştırmalık.', gorevler: [{ id: 'gizli', metin: 'Salata yağını, çaydaki şekeri ve ekmeği de yaz', kontrol: null, nasil: 'Bir yemek kaşığı yağ ~90 kcal, bir küp şeker ~20 kcal, bir dilim ekmek ~70 kcal. Ev yemeklerindeki pişirme yağı Kiloa’daki değerlere zaten dahil; ama salataya döktüğün yağı ve çaya attığın şekeri ayrıca yaz.' }, G.yaz, G.tamam] },
+  { baslik: 'Gizli kaloriler', not: 'Çoğu insan yediğinin bir kısmını yazmayı unutur: yağ, şeker, ekmek, atıştırmalık.', gorevler: [{ id: 'gizli', metin: 'Salata yağını, çaydaki şekeri ve ekmeği de yaz', kontrol: null, nasil: 'Bir yemek kaşığı yağ ~90 kcal, bir küp şeker ~20 kcal, bir dilim ekmek ~66 kcal. Ev yemeklerindeki pişirme yağı Kiloa’daki değerlere zaten dahil; ama salataya döktüğün yağı ve çaya attığın şekeri ayrıca yaz.' }, G.yaz, G.tamam] },
   { baslik: 'Tartı neden oynar?', gorevler: [kart('trend', '“Tartı neden oynar?” kartını oku'), G.tarti, G.yaz] },
   { baslik: 'Gözle porsiyon', gorevler: [kart('porsiyon', '“El ölçüsü” kartını oku'), G.yaz, G.tamam] },
   { baslik: 'Hafta sonu da yaz', gorevler: [kart('hafta-sonu', '“Hafta sonu dengesi” kartını oku'), G.yaz, { id: 'checkup', metin: 'Başlangıç check-up tahlili için randevu al (isteğe bağlı)', kontrol: null, eylem: 'tahlil', nasil: 'Aile hekiminden isteyebilirsin: açlık şekeri, HbA1c, kolesterol (LDL, HDL, trigliserit) ve ALT. Sonuçları Ölçüm > Sağlık > Kan tahlili’ne yaz; üç ay sonra tekrarlatınca kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün. Randevuyu aldıysan ya da istemiyorsan işaretle.' }] },

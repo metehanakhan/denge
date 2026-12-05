@@ -1,7 +1,7 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
-import { plan, gunToplam, hareketEki, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
+import { plan, gunToplam, hareketEki, ogrenmeHaftasi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
 import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK } from './charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
@@ -49,13 +49,8 @@ export function gununGorevleri(a) {
   return { gunNo: n, hafta: null, baslik: r.baslik, not: null, gorevler: r.gorevler, rutin: true };
 }
 
-// 1. hafta (öğrenme haftası): kalori hedefi gösterilmez, yalnızca yenen yazılır.
-export function ogrenmeHaftasi(a = anahtar()) {
-  const s = store.get();
-  if (!s.program?.aktif) return false;
-  const n = programGunu(a);
-  return !!n && n <= 7;
-}
+// 1. hafta (öğrenme haftası): kalori hedefi gösterilmez, yalnızca yenen yazılır (işlev calc.js'te, yaprak).
+export { ogrenmeHaftasi };
 
 // Görev kartındaki konular; Öneriler kartı aynı şeyi tekrar etmesin diye.
 export function gorevKonulari(a) {

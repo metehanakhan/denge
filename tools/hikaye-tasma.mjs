@@ -8,8 +8,11 @@
 //       üstüne başka şekil binmez, bir çizgiyle (stroke) kesişmez
 //   (b) iki <text> kesişmez
 //   (c) yazı ile zemini arasındaki kontrast ≥ 4,5 (18 px ve üstü yazıda ≥ 3)
-//   (d) A1: bir konunun bütün kartlarında SVG'nin ve başlığın (h2) pencere içindeki konumu aynı (fark 0 px)
+//   (d) A1: bir konunun bütün kartlarında görselin (svg, resim, video) ve başlığın (h2) pencere içindeki konumu aynı
+//       (fark 0 px); resimler önbelleksiz yüklenir, ilk kart yüklenmeden önce ve sonra ölçülür (resim zıplaması)
 //   (e) kartın metni ve düğmesi pencerenin içinde biter
+//   (f) görünmez yazı (saydamlık ≈ 0) ve 11 px'ten küçük yazı yok
+// Kayıtlı konulara ek olarak başka modüllerin hikayeAc ile açtıkları da taranır (EK_KONULAR: beden asistanı).
 // Yazı kutusu: satır satır (karakter konumlarından), dikeyde mürekkep payı (taban çizgisinin 0,74 em üstü, 0,2 em altı).
 // Sorun varsa listelenir, çıkış kodu 1. --a1 konum tablosunu da yazar.
 import { fileURLToPath } from 'node:url';
@@ -28,8 +31,10 @@ export const OLC_KODU = `
   const kart = pen.querySelector('.hk-kart:not(.once):not(.sonra)');
   const pr = pen.getBoundingClientRect();
   const svg = kart.querySelector('.hk-gorsel > svg');
+  const medyaEl = kart.querySelector('.hk-gorsel > *');
   const h2 = kart.querySelector('.hk-metin h2');
-  const sonuc = { svgTop: svg ? +(svg.getBoundingClientRect().top - pr.top).toFixed(2) : null, h2Top: +(h2.getBoundingClientRect().top - pr.top).toFixed(2), sorun };
+  const mr0 = medyaEl ? medyaEl.getBoundingClientRect() : null;
+  const sonuc = { svgTop: mr0 ? +(mr0.top - pr.top).toFixed(2) : null, medyaH: mr0 ? +mr0.height.toFixed(2) : null, h2Top: +(h2.getBoundingClientRect().top - pr.top).toFixed(2), sorun };
   // (e) metin ve düğme pencerenin içinde
   const altSinir = pr.bottom - 4;
   for (const el of kart.querySelectorAll('.hk-metin > *')) {
@@ -63,7 +68,8 @@ export const OLC_KODU = `
   const kutular = [];
   for (const t of svg.querySelectorAll('text')) {
     const yazi = t.textContent.trim();
-    if (!yazi || !gorunur(t)) continue;
+    if (!yazi || getComputedStyle(t).display === 'none') continue;
+    if (!gorunur(t)) { sorun.push('görünmez yazı: "' + yazi.slice(0, 24) + '"'); continue; }
     const fs = parseFloat(getComputedStyle(t).fontSize);
     const tm = t.getScreenCTM();
     const ek = (x, yy) => new DOMPoint(x, yy).matrixTransform(tm);
@@ -112,6 +118,10 @@ export const OLC_KODU = `
     const px = fs * olcek;
     const esik = px >= 18 ? 3 : 4.5;
     for (const el of [t, ...t.querySelectorAll('tspan')]) {
+      const epx = parseFloat(getComputedStyle(el).fontSize) * olcek;
+      if (epx < 11 - 0.05) { sorun.push('yazı çok küçük ' + epx.toFixed(1) + ' px: "' + el.textContent.trim().slice(0, 24) + '"'); break; }
+    }
+    for (const el of [t, ...t.querySelectorAll('tspan')]) {
       const c = dolgu(el);
       if (!c) continue;
       const k = kontrast(ust(c, z), z);
@@ -129,6 +139,18 @@ export const OLC_KODU = `
   return sonuc;
 `;
 
+// Kayıtlı olmayan, başka modüllerin hikayeAc ile açtığı hikâyeler: [ad, açan kod (window.__hk'yi kurar)]
+export const EK_KONULAR = [
+  ['beden-kaynak', `const E = await import('/js/bedenEkran.js'); const C = await import('/js/hikayeCizim.js');
+    const t = E.tumTablolar().find((x) => x.marka === 'H&M') || E.tumTablolar()[0];
+    window.__hk = (await import('/js/hikaye.js')).hikayeAc({ konu: t.marka + ' tablosu', kartlar: E.kaynakKartlari(t, E.oner(t), 3, () => {}, C.liste) });`],
+  ...['omuzGenisligi', 'kolBoyu', 'disBacak'].map((g) => [`beden-giysi-${g}`, `const E = await import('/js/bedenEkran.js'); E.giysiOlcuAc('${g}');
+    await new Promise((r) => setTimeout(r, 120)); document.querySelector('[data-giysi-nasil]').click();
+    const H = await import('/js/hikaye.js'); for (let i = 0; i < 40 && !H.acikHikaye(); i++) await new Promise((r) => setTimeout(r, 50));
+    window.__hk = H.acikHikaye();`]),
+];
+const KAPAT = `window.__hk?.kapat(); window.__hk = null; (await import('/js/ui.js')).tumSayfalariKapat?.(); return true;`;
+
 const medya = (koyu) => [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: koyu ? 'dark' : 'light' }];
 
 /**
@@ -137,6 +159,8 @@ const medya = (koyu) => [{ name: 'prefers-reduced-motion', value: 'reduce' }, { 
  */
 export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYUTLAR, temalar = ['koyu', 'acik'], konular = null, ayrinti = false } = {}) {
   const { js, git, boyut, cdp } = t;
+  await cdp('Network.enable').catch(() => {});
+  await cdp('Network.setCacheDisabled', { cacheDisabled: true }).catch(() => {});
   const sorunlar = [], a1 = [];
   let sayi = 0;
   for (const profil of profiller) {
@@ -146,19 +170,27 @@ export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYU
       await git('/?hikaye-tasma#/daha'); await bekle(300);
       await profilYukle(js, profil, tema);
       await git('/?hikaye-tasma=2#/bugun'); await bekle(500);
-      const tum = await js(`return Object.entries((await import('/js/hikayeler.js')).konular()).map(([id, k]) => [id, k.kartlar.length])`);
+      const kayitli = await js(`return Object.keys((await import('/js/hikayeler.js')).konular())`);
+      const tum = [...kayitli.map((id) => [id, `window.__hk = await (await import('/js/hikaye.js')).hikayeAcId(${JSON.stringify(id)});`]), ...EK_KONULAR];
       const liste = konular?.length ? tum.filter(([id]) => konular.includes(id)) : tum;
       for (const [g, y] of boyutlar) {
         await boyut(g, y, 1, true); await bekle(200);
-        for (const [id, n] of liste) {
-          await js(`window.__hk = await (await import('/js/hikaye.js')).hikayeAcId(${JSON.stringify(id)}); return true;`);
+        for (const [id, acKod] of liste) {
+          await js(`${acKod} return true;`);
           await bekle(60);
+          const n = await js(`return document.querySelectorAll('.hikaye .hk-kart').length`);
+          // Resim zıplaması: ilk kart, resimler yüklenmeden (önbelleksiz) ve yüklendikten sonra
+          const ilk = await js(OLC_KODU);
+          await js(`await Promise.all([...document.querySelectorAll('.hikaye img')].map((i) => i.decode().catch(() => {}))); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
           const konum = [];
           for (let i = 0; i < n; i++) {
             await js(`window.__hk.goster(${i}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
             const r = await js(OLC_KODU);
             sayi++;
             konum.push(r);
+            if (i === 0 && ilk.svgTop != null && (Math.abs(ilk.svgTop - r.svgTop) > 0.5 || Math.abs(ilk.medyaH - r.medyaH) > 0.5 || Math.abs(ilk.h2Top - r.h2Top) > 0.5)) {
+              sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: 1, sorun: `A1: resim yüklenince kayıyor (görsel ${ilk.svgTop}→${r.svgTop}, yükseklik ${ilk.medyaH}→${r.medyaH}, başlık ${ilk.h2Top}→${r.h2Top})` });
+            }
             for (const s of r.sorun) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: i + 1, sorun: s });
             if (ayrinti) console.log(`  ${profil} ${tema} ${g}×${y} ${id} #${i + 1}: svg ${r.svgTop ?? '-'} h2 ${r.h2Top}${r.sorun.length ? ' · ' + r.sorun.join('; ') : ''}`);
           }
@@ -167,9 +199,9 @@ export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYU
           const fark = (l) => (l.length ? Math.max(...l) - Math.min(...l) : 0);
           const fs = fark(svgler), fh = fark(h2ler);
           a1.push({ profil, tema, boyut: `${g}×${y}`, konu: id, svg: +fs.toFixed(2), h2: +fh.toFixed(2) });
-          if (fs > 0.5) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: '-', sorun: `A1: svg konumu kartlar arasında ${fs.toFixed(1)} px oynuyor` });
+          if (fs > 0.5) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: '-', sorun: `A1: görsel konumu kartlar arasında ${fs.toFixed(1)} px oynuyor` });
           if (fh > 0.5) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: '-', sorun: `A1: başlık konumu kartlar arasında ${fh.toFixed(1)} px oynuyor` });
-          await js(`window.__hk?.kapat(); window.__hk = null; return true;`);
+          await js(KAPAT);
           await bekle(80);
         }
       }

@@ -1,14 +1,12 @@
 # Denetim 8 Paket 1: hikâye kartları (A1, A2, B) ölçüm ve görüntü dizini
 
-Görüntüler: `once/` (değişiklikten önce) ve `sonra/` (değişiklikten sonra). Ad biçimi `<madde>-<genişlik>-<gece|gun>-<profil>.png`; yalnız kart penceresi kırpılır, "Animasyonları azalt" açık (son hâl).
-- A maddeleri: 360, 390 ve 412 px; gece ve gün; `yeni` ve `demo` profili.
-- B maddeleri: 412 px; gece ve gün; `yeni` ve `demo` profili.
+Görüntüler: `once/` (eff6325, değişiklikten önce) ve `sonra/` (K3 düzeltmeleri dahil). Ad biçimi `<madde>-<genişlik>-<gece|gun>-<profil>.png`; yalnız kart penceresi kırpılır, "Animasyonları azalt" açık (son hâl). A ve B maddelerinin hepsi 360, 390 ve 412 px; gece ve gün; `yeni` ve `demo` profili.
 
-## A1: kart konumu (svg.top ve h2.top, pencereye göre)
+## A1: kart konumu (görsel ve h2, pencereye göre)
 
-Bir konunun bütün kartları arasındaki en büyük fark. Ölçen: `node tools/hikaye-tasma.mjs --a1` (bütün konular, iki profil, iki tema).
+Bir konunun bütün kartları arasındaki en büyük fark. Ölçen: `node tools/hikaye-tasma.mjs --a1` (bütün kayıtlı konular ve beden asistanının hikâyeleri, iki profil, iki tema, önbelleksiz). Görsel: svg, resim ya da video; ilk kart resim yüklenmeden önce ve sonra da ölçülür.
 
-| Boyut | Önce: svg | Önce: h2 | Sonra: svg | Sonra: h2 |
+| Boyut | Önce: görsel | Önce: h2 | Sonra: görsel | Sonra: h2 |
 |---|---|---|---|---|
 | 360×640 | 53,6 px (gorev-tamam) | 143,4 px (kontrol) | 0 px | 0 px |
 | 390×844 | 58,5 px (rehber-saat) | 116,9 px (rehber-saat) | 0 px | 0 px |
@@ -16,14 +14,16 @@ Bir konunun bütün kartları arasındaki en büyük fark. Ölçen: `node tools/
 
 Koordinatörün örnek konuları (yeni profil, gece, önce → sonra):
 
-| Konu | 360×640 svg / h2 | 390×844 svg / h2 | 412×915 svg / h2 |
+| Konu | 360×640 görsel / h2 | 390×844 görsel / h2 | 412×915 görsel / h2 |
 |---|---|---|---|
 | sozluk-adimhedef | 16,9 / 64,0 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px |
 | sozluk-kuvvet | 28,1 / 64,0 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px |
 | sozluk-belboy | 28,1 / 64,0 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px | 43,2 / 86,5 px → 0 / 0 px |
 | kalori | 41,3 / 90,4 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px | 32,0 / 64,0 px → 0 / 0 px |
 
-Hareketli mod (animasyon açık), ilk kart 0,15 sn ve 1,2 sn'de: altı konu, üç boyut, görsel, başlık ve pencere konumu farkı 0 px.
+- Hareketli mod (animasyon açık), ilk kart 0,15 sn ve 1,2 sn'de: altı konu, üç boyut, görsel, başlık ve pencere konumu farkı 0 px.
+- Resim kutusu sabit (yükseklik görsel alanı, en-boy 4:3): ölçü konularında manken resmi yüklenince kayma 0 px.
+- Pencere yüksekliği konu başına: görsel alanı + 88 px pay + o konunun en uzun kartının metni. Kısa konularda boşluk kalmaz, konu içinde kayma 0 px.
 
 ## Görüntü dizini (B)
 

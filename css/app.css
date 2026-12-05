@@ -1128,7 +1128,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 :root[data-tema="acik"] .hk-krem { fill: #EBD8B2; }
 .hk-v { fill: var(--mezura); } .hk-v2 { fill: #F7D468; } .hk-i { fill: var(--iyi); } .hk-k { fill: var(--karb); } .hk-y { fill: var(--yag); } .hk-s { fill: var(--su); }
 .hk-p { fill: var(--orta); } .hk-p2 { fill: rgb(var(--k-yuzey)); } .hk-z { fill: var(--zemin); } .hk-u { fill: var(--cizgi); }
-.hk-yazi { fill: var(--metin-guclu); } .hk-koyu { fill: #152238; } .hk-soluk, .hk-alt { fill: var(--soluk); } .hk-alt { font-size: 14px; font-weight: 600; }
+.hk-yazi { fill: var(--metin-guclu); } .hk-soluk, .hk-alt { fill: var(--soluk); } .hk-alt { font-size: 14px; font-weight: 600; }
 .hk-v-t { fill: var(--mezura); } .hk-i-t { fill: var(--iyi); } .hk-soluk-d { fill: var(--soluk); opacity: .7; } .hk-koyu-d { fill: #152238; opacity: .6; }
 .hk-iz { stroke: var(--orta); } .hk-iz-c { stroke: var(--cizgi); }
 .hk-cv { stroke: var(--mezura); } .hk-ci { stroke: var(--iyi); } .hk-ck { stroke: var(--karb); } .hk-cy { stroke: var(--yag); } .hk-cs { stroke: var(--soluk); } .hk-cz { stroke: #152238; }
@@ -1157,7 +1157,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hikaye-onizleme .hk-mini * { animation: none !important; opacity: 1 !important; }
 .hikaye-onizleme .hk-mini .hk-dol { stroke-dashoffset: var(--son, 0); }
 .hikaye-onizleme b { display: block; color: var(--metin-guclu); }
-:root[data-tema="acik"] .hk-p { fill: #E8ECF4; } :root[data-tema="acik"] .hk-u { fill: #A9B2CE; } :root[data-tema="acik"] .hk-iz { stroke: #D3D9EA; }
+:root[data-tema="acik"] .hk-p { fill: #D3D9EA; } :root[data-tema="acik"] .hk-soluk, :root[data-tema="acik"] .hk-alt, :root[data-tema="acik"] .hk-birim { fill: #4A5652; } :root[data-tema="acik"] .hk-u { fill: #A9B2CE; } :root[data-tema="acik"] .hk-iz { stroke: #D3D9EA; }
 .hikaye-onizleme > .esnek { display: grid; gap: 2px; min-width: 0; }
 .hikaye-onizleme .hikaye-bag { min-height: 0; margin-top: var(--b-1); }
 
@@ -1218,14 +1218,14 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hikaye { display: grid; place-items: center; padding: 18px; background: rgb(5 8 18 / .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); touch-action: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hikaye { background: rgb(5 8 18 / .7); } }
 :root[data-tema="acik"] .hikaye { background: rgb(14 20 48 / .38); }
-.hk-pencere { position: relative; width: 100%; max-width: 420px; --hk-gorsel: clamp(180px, 34vh, 260px); height: min(calc(var(--hk-gorsel) + 88px + 240px), calc(100vh - 36px)); height: min(calc(var(--hk-gorsel) + 88px + 240px), calc(100dvh - 36px)); background: var(--zemin); border: 1px solid var(--cizgi); border-radius: var(--r-4); overflow: hidden; animation: hk-buyu .32s var(--egri); }
+.hk-pencere { position: relative; width: 100%; max-width: 420px; --hk-gorsel: clamp(180px, 34vh, 260px); height: min(calc(var(--hk-gorsel) + 88px + var(--hk-metin, 240px)), calc(100vh - 36px)); height: min(calc(var(--hk-gorsel) + 88px + var(--hk-metin, 240px)), calc(100dvh - 36px)); background: var(--zemin); border: 1px solid var(--cizgi); border-radius: var(--r-4); overflow: hidden; animation: hk-buyu .32s var(--egri); }
 @keyframes hk-buyu { from { opacity: 0; } }
 .hikaye.kapaniyor .hk-pencere { transform: scale(.96); transition: transform 200ms var(--egri); }
 .hk-pencere .hk-serit { top: 14px; left: 18px; right: 18px; max-width: none; margin: 0; }
 .hk-pencere .hk-ust { top: 30px; left: 20px; max-width: calc(100% - 80px); }
 .hk-pencere .hk-kapat { top: 20px; right: 10px; }
 .hk-pencere .hk-kart { padding: 66px 22px 22px; max-width: none; }
-.hk-pencere .hk-resim { width: auto; max-width: 100%; max-height: 100%; }
+.hk-pencere .hk-resim { height: 100%; width: auto; max-width: 100%; max-height: none; aspect-ratio: 4 / 3; object-fit: cover; }
 .hk-pencere .hk-metin h2 { font-size: 23px; margin: var(--b-2) 0 var(--b-2); }
 .hk-pencere .hk-metin p { font-size: 15.5px; }
 .hk-pencere .hk-dokun { top: 60px; bottom: 110px; }
@@ -1309,7 +1309,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .rozet.tamam { border-color: var(--nane); color: var(--metin-guclu); }
 
 /* A2 penceresi (kimlik): açık temada sarı yazı okunur tonla */
-:root[data-tema="acik"] .hk-v-t { fill: #8A5C00; }
+:root[data-tema="acik"] .hk-v-t { fill: #7A5000; }
 
 /* Tablet ve masaüstü (kimlik): yan menüde seçili işaret solda dikey mezura çizgisi; mezura rakamları büyümesin */
 .yan-menu .menu-ogesi[aria-current="page"]::before { top: 50%; left: 0; width: 3px; height: 28px; margin: -14px 0 0; border-radius: 0 3px 3px 0; }
