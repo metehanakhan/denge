@@ -26,6 +26,7 @@ const E = await import('../js/bedenEkran.js');
 const T = await import('../js/bedenTakvimEkran.js');
 const { araliklar, tabloSutunu } = await import('../js/beden.js');
 const { zamanSeridi, yaziGenisligi } = await import('../js/charts.js');
+const { bedenTakvimi, gunlukTrend } = await import('../js/bedenTakvim.js');
 const { BEDEN_YAPAY } = await import('../tools/profiller.mjs');
 
 const coz = (h) => h.replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<\/?(b|i|small)(?=[\s>])[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -146,48 +147,125 @@ test('tek kaynak: kart cm = köprü cm = sonrakiHedef (önerinin değeri − (al
   assert.equal(T.kopruMetni(hm), "XL'den L'e karında 10,5 cm kaldı");
 });
 
-test('ilk geçiş her zaman önerilen bedenin bir altı: arada (büyük komşu seçilse de), rahat kalıp, geri bildirim sapması', () => {
-  let arada = 0;
-  for (const kurucu of [() => kur(), () => kur({ olcu: DUZ })]) {
-    for (const [t, r, tk] of hepsi(kurucu())) {
-      if (!tk) continue;
-      assert.equal(tk.hedef.beden, t.bedenler[r.i - 1].ad, `${t.id}: hedef r.i − 1`);
-      if (tk.durum === 'tamam') {
-        assert.equal(tk.gecisler[0].beden, t.bedenler[r.i - 1].ad, `${t.id}: ilk geçiş`);
-        if (r.arada) arada++;
-      }
-      if (tk.durum === 'sinirda') assert.ok(tk.hedef.kalan <= 0);
-    }
-  }
-  assert.ok(arada >= 3, `arada önerisinde ${arada} takvim`);
-  // Adidas üst 2XL (arada, yapay profil): takvim L'ye atlamaz; ölçü XL hedefinin altında → sınırda, tarih yok
-  const ad = hepsi(kur()).find(([t]) => t.id === 'adidas-e-ust');
-  assert.equal(ad[1].beden, '2XL');
-  assert.equal(ad[2].durum, 'sinirda');
-  assert.equal(ad[2].hedef.beden, 'XL');
-  assert.equal(T.sinirdaMetni(ad[2]), 'Sınırdasın; XL de olabilir');
-  assert.equal(T.kartSatiri(ad[2]), '', '"arada" açıklaması zaten yazıyor');
-  // Kendi tablosu: göğüs 112,6 cm XL aralığının üst %30'unda
-  const DENEME = { id: 'ozel-deneme', marka: 'Deneme', tur: 'ust', cins: 'e', ozel: true, bedenler: [{ ad: 'M', gogus: [96, 102] }, { ad: 'L', gogus: [102, 108] }, { ad: 'XL', gogus: [108, 114] }, { ad: 'XXL', gogus: [114, 120] }] };
+// Kendi tablosu (yapay): yalnız göğüs sütunu; L/XL sınırı 108 cm
+const DENEME = { id: 'ozel-deneme', marka: 'Deneme', tur: 'ust', cins: 'e', ozel: true, bedenler: [{ ad: 'M', gogus: [96, 102] }, { ad: 'L', gogus: [102, 108] }, { ad: 'XL', gogus: [108, 114] }, { ad: 'XXL', gogus: [114, 120] }] };
+const deneme = (s) => { const t = E.tumTablolar(s).find((x) => x.id === 'ozel-deneme'); const r = E.oner(t, s); return [t, r, T.turTakvimi(s, t, r, E.olculer(s).olcu)]; };
+// Motor şimdiki beden verilmeden (eski davranış: c0'ı içeren beden) ilk geçişi neyi gösterirdi
+const motorEski = (s, t) => bedenTakvimi(s, 'gogus', t).gecisler?.[0]?.beden ?? null;
+
+test('ilk geçiş önerinin bir altı (gerçek senaryolar): arada büyük seçilince, arada küçük seçilince, rahat kalıp, geri bildirim', () => {
+  // 1) Arada, kumaş "bilmiyorum" → büyük komşu XL. Göğüs 107,8 cm L hedefinin (107,5) 0,3 cm üstünde.
+  //    Eski davranış L'yi "şimdiki" sayıp ilk geçişi M yazardı; şimdi ilk geçiş L, kalan 0,3 cm.
+  let s = kur({ olcu: { ...DUZ, gogus: 107.8 }, beden: { ozel: [DENEME] } });
+  let [t, r, tk] = deneme(s);
+  assert.equal(r.durum, 'arada');
+  assert.equal(r.beden, 'XL');
+  assert.equal(motorEski(s, t), 'M', 'senaryo gerçek: eski hesap bir beden atlardı');
+  assert.equal(tk.durum, 'tamam');
+  assert.equal(tk.hedef.kalan, 0.3);
+  assert.equal(tk.gecisler[0].beden, 'L');
+  assert.match(T.kartSatiri(tk), /data-takvim-ac="ust"/, 'arada da olsa tarih satırı');
+  assert.match(T.kartSatiriMetni(tk), /^L'e göğüs 0,3 cm, ~\d+ \S+$/);
+  // 2) Arada, kumaş "esnek" → küçük komşu L. Eski hesap XL'yi "şimdiki" sayıp ilk geçişi L yazardı (önerilen beden!).
+  s = kur({ olcu: { ...DUZ, gogus: 108.6 }, beden: { ozel: [DENEME], kumasTur: { ust: 'esnek' } } });
+  [t, r, tk] = deneme(s);
+  assert.equal(r.beden, 'L');
+  assert.equal(motorEski(s, t), 'L', 'senaryo gerçek: eski hesap önerilen bedeni hedef gösterirdi');
+  assert.equal(tk.durum, 'tamam');
+  assert.equal(tk.hedef.beden, 'M');
+  assert.equal(tk.hedef.kalan, 7.1);
+  assert.equal(tk.gecisler[0].beden, 'M');
+  // 3) Normal kalıp, göğüs 112,6 cm: XL, ilk geçiş L
   const olcu = { ...DUZ, gogus: 112.6 };
-  const bul = (s) => { const t = E.tumTablolar(s).find((x) => x.id === 'ozel-deneme'); const r = E.oner(t, s); return [t, r, T.turTakvimi(s, t, r, E.olculer(s).olcu)]; };
-  // Normal kalıp: XL, ilk geçiş L
-  const [, r0, tk0] = bul(kur({ olcu, beden: { ozel: [DENEME] } }));
+  const [, r0, tk0] = deneme(kur({ olcu, beden: { ozel: [DENEME] } }));
   assert.equal(r0.beden, 'XL');
   assert.equal(tk0.gecisler[0].beden, 'L');
-  // Rahat kalıp: XXL önerilir; ölçü XL hedefinin (113,5 cm) altında → "Sınırdasın; XL de olabilir"
-  const [, r1, tk1] = bul(kur({ olcu, beden: { ozel: [DENEME], kalipTur: { ust: 'rahat' } } }));
+  // 4) Rahat kalıp: XXL önerilir; ölçü XL hedefinin (113,5 cm) altında → tarih yerine "Sınırdasın; XL de olabilir"
+  const [, r1, tk1] = deneme(kur({ olcu, beden: { ozel: [DENEME], kalipTur: { ust: 'rahat' } } }));
   assert.equal(r1.beden, 'XXL');
   assert.equal(tk1.durum, 'sinirda');
   assert.equal(T.kartSatiriMetni(tk1), 'Sınırdasın; XL de olabilir');
-  // Geri bildirim "dar" (+2 cm): XXL; kalan 114,6 − 113,5 = 1,1 cm, ilk geçiş XL (atlamaz), takvim sapmayı bilir
-  const [, r2, tk2] = bul(kur({ olcu, beden: { ozel: [DENEME], geribildirim: [{ marka: 'Deneme', tur: 'ust', beden: 'XL', his: 'dar', t: anahtar() }] } }));
+  assert.match(coz(T.takvimSayfaHtml([{ tur: 'ust', marka: 'Deneme', tk: tk1 }])), /Sınırdasın; XL de olabilir/);
+  // 5) Geri bildirim "dar" (+2 cm): XXL; kalan 114,6 − 113,5 = 1,1 cm, ilk geçiş XL (atlamaz), takvim sapmayı bilir
+  const [, r2, tk2] = deneme(kur({ olcu, beden: { ozel: [DENEME], geribildirim: [{ marka: 'Deneme', tur: 'ust', beden: 'XL', his: 'dar', t: anahtar() }] } }));
   assert.equal(r2.sapma, 2);
   assert.equal(r2.beden, 'XXL');
   assert.equal(tk2.hedef.kalan, 1.1);
   assert.equal(tk2.durum, 'tamam');
   assert.equal(tk2.gecisler[0].beden, 'XL');
   assert.ok(tk2.gecisler[0].gun < tk0.gecisler[0].gun, 'XL geçişi L geçişinden önce');
+  // 6) Gerçek tablo: Adidas üst 2XL (arada, yapay profil) → XL hedefinin altında, sınırda; "arada" açıklaması yazdığından satır yok
+  const ad = hepsi(kur()).find(([x]) => x.id === 'adidas-e-ust');
+  assert.equal(ad[1].beden, '2XL');
+  assert.equal(ad[2].durum, 'sinirda');
+  assert.equal(ad[2].hedef.beden, 'XL');
+  assert.equal(T.sinirdaMetni(ad[2]), 'Sınırdasın; XL de olabilir');
+  assert.equal(T.kartSatiri(ad[2]), '');
+});
+
+test('kart = takvim: motorun geçiş eşiği kartın hedefiyle aynı (0,5 cm pay ikisinde de); eksi cm hiçbir kartta yok', () => {
+  let n = 0;
+  for (const kurucu of [() => kur(), () => kur({ olcu: DUZ }), () => kur({ beden: { kalipTur: { ust: 'rahat', pantolon: 'rahat', jean: 'rahat' } } }),
+    () => kur({ beden: { kumasTur: { ust: 'esnek', pantolon: 'esnek', jean: 'esnek' } } }), () => kur({ sil: ['pantolonBel'], beden: { kalipTur: { pantolon: 'rahat', jean: 'rahat' } } })]) {
+    const s = kurucu();
+    for (const [t, , tk] of hepsi(s)) {
+      if (!tk) continue;
+      const m = T.kartSatiriMetni(tk);
+      assert.doesNotMatch(m, /-\d|−\d/, `${t.id}: ${m}`);
+      assert.ok(m.length <= 60, `${t.id}: ${m}`);
+      if (tk.durum !== 'tamam') continue;
+      assert.equal(tk.gecisler[0].hedefCm, Math.round((tk.hedef.hedef - tk.hedef.kayma) * 100) / 100, `${t.id}: eşik`);
+      n++;
+    }
+  }
+  assert.ok(n >= 10, `${n} takvimde eşik denetlendi`);
+});
+
+test('uzak (bir yıl), 11–12 ay sonrası (yıllı tarih) ve hata: projeksiyon elle verilerek', () => {
+  const s = kur();
+  const { olcu } = E.olculer(s);
+  const t = E.tumTablolar(s).find((x) => x.id === 'hm-e-ust');
+  const r = E.oner(t, s);
+  const kg0 = gunlukTrend(s.tarti, 0, anahtar())[0];
+  const dogru = (hiz) => Array.from({ length: 365 }, (_, d) => [d + 1, kg0 - hiz * (d + 1)]);
+  const baglam = (hiz, ek = {}) => ({ var: true, hiz: -hiz * 7, sabit: false, hedefeVarir: false, projeksiyon: { iyi: dogru(hiz * 1.1), orta: dogru(hiz), kotu: dogru(hiz * 0.9) }, ...ek });
+  const normal = T.turTakvimi(s, t, r, olcu);
+  // ~330. günde geçiş: L'e kalan kg = kalan cm ÷ etkin oran
+  const tk = T.turTakvimi(s, t, r, olcu, { baglam: baglam(normal.hedef.kalan / normal.oran / 330) });
+  assert.equal(tk.durum, 'tamam');
+  assert.ok(Math.abs(tk.gecisler[0].gun - 330) <= 2, `${tk.gecisler[0].gun}. gün`);
+  const kart = T.kartSatiriMetni(tk);
+  assert.match(kart, /^L'e karın 10,5 cm, ~\d+ \S+ 20\d\d$/, kart);
+  assert.ok(kart.length <= 60, kart);
+  assert.match(svgMetni(T.seritHtml(tk, 370)), / 20\d\d/, 'şeritte de yıl');
+  // Bir yılda geçiş yok, hedefe de varılmıyor → "bir yıl içinde bu bedendesin"
+  const uzak = T.turTakvimi(s, t, r, olcu, { baglam: baglam(0.02) });
+  assert.equal(uzak.neden, 'yil');
+  assert.equal(T.kartSatiriMetni(uzak), "L'e karın 10,5 cm; bir yıl içinde bu bedendesin");
+  assert.match(coz(T.takvimSayfaHtml([{ tur: 'ust', marka: 'H&M', tk: uzak }])), /Bir yıl içinde bu bedende kalıyorsun/);
+  // Aynı projeksiyon hedefe varıyorsa → "hedef kilonda da bu bedendesin"
+  assert.equal(T.turTakvimi(s, t, r, olcu, { baglam: baglam(0.02, { hedefeVarir: true }) }).neden, 'hedefte');
+  // Hata: kartta yalnız beden yolu (cm), takvim yazısı yok; alt sayfada o tür hiç yazılmaz
+  const hata = T.turTakvimi(s, t, r, olcu, { baglam: { var: false, hata: true } });
+  assert.equal(hata.neden, 'hata');
+  assert.equal(T.kartSatiriMetni(hata), "L'e karın 10,5 cm");
+  const sayfa = T.takvimSayfaHtml([{ tur: 'ust', marka: 'H&M', tk: hata }, { tur: 'jean', marka: 'H&M', tk: normal }]);
+  assert.doesNotMatch(sayfa, /data-takvim-tur="ust"/);
+  assert.doesNotMatch(coz(sayfa), /Ölçtükçe/);
+});
+
+test('sabit kilo eşiği: son 21 günde |hız| < 0,1 kg/hafta gizli, üstü değil; 7 günden kısa tartıda karar yok', () => {
+  const hizla = (kgHafta, gun = 50) => {
+    kur();
+    store.guncelle((d) => { d.tarti = Array.from({ length: gun }, (_, i) => ({ t: gunEkle(anahtar(), -gun + 1 + i), kg: 118 - (i * kgHafta) / 7 })); });
+    return T.takvimBaglami(store.get());
+  };
+  for (const [h, sabit] of [[0, true], [0.05, true], [0.08, true], [0.15, false], [0.5, false]]) {
+    const b = hizla(h);
+    assert.equal(b.sabit, sabit, `${h} kg/hafta: hız ${b.hiz}`);
+  }
+  assert.equal(hizla(0, 5).sabit, false, '5 günlük tartı: sabit denmez');
+  assert.equal(hizla(0, 5).hiz, null);
 });
 
 test('gizleme: veri yok ve kilo artıyor "ölçtükçe takvim belirir"; sabit kilo (50 gün); hedefte; satırlar ≤ 60', () => {
@@ -276,8 +354,15 @@ test('kutlama köprüsü (gecisKontrol): "Bir beden küçüldün!" tek ikincil s
   assert.ok(ikincil[0].length <= 60);
   const kart = T.kartSatiriMetni(hepsi(store.get()).find(([x]) => x.id === 'hm-e-ust')[2]);
   assert.equal(sayiAl(kart), sayiAl(ikincil[0]), 'kart ve kutlama aynı cm');
-  // Bir alt beden yoksa (ya da sınırdaysa) köprü yerine kısa kutlama metni (≤ 60)
+  // En küçük bedene inilince (bir alt beden yok) köprü yerine kısa kutlama metni (≤ 60), yine gecisKontrol üzerinden
   assert.ok(E.KUTLAMA_METNI.length <= 60);
+  kur({ olcu: { ...DUZ, gogus: 99 }, beden: { ozel: [DENEME], favoriler: ['Deneme'], gecis: { 'ozel-deneme': 1 }, gecisSurum: E.GECIS_SURUM } });
+  acilan = '';
+  const inen2 = E.gecisKontrol();
+  assert.equal(inen2[0].sonra, 'M');
+  const ikincil2 = [...acilan.matchAll(/<p class="ikincil"[^>]*>([^]*?)<\/p>/g)].map((m) => coz(m[1]));
+  assert.deepEqual(ikincil2, [E.KUTLAMA_METNI]);
+  assert.doesNotMatch(acilan, /data-takvim-kopru/);
 });
 
 test('zaman şeridi: etiketler genişlikte, kesilmez ve binmez; NaN yok; geç tahmin yoksa bant sona uzar', () => {

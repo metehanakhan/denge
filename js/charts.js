@@ -470,7 +470,8 @@ export function zamanSeridi({ simdiki = '', gecisler = [], ufuk = null, genislik
   };
   const oncelik = (bugun, f) => { const l = gecisler.map((g) => [x(g.gun), f(g)]); return [...l.slice(0, 1), [x(0), bugun], ...l.slice(1)]; };
   s += sira(oncelik(simdiki, (g) => g.beden), 14, 'g-ekb');
-  s += sira(oncelik('Bugün', (g) => (g.tarih ? kisaTarih(g.tarih) : '')), 56, 'g-ek');
+  // g.tarihYazi verilmişse o yazılır (beden takvimi: uzak tarihte yıl, geçmiş tarih boş)
+  s += sira(oncelik('Bugün', (g) => g.tarihYazi ?? (g.tarih ? kisaTarih(g.tarih) : '')), 56, 'g-ek');
   return s + '</svg>';
 }
 

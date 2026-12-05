@@ -15,7 +15,7 @@ import { ALT_GIYIM, OLCU_AD, turBul, araliklar, tabloSutunu, yonelmeEki, ayrilma
 import { anahtar, gunFarki } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { zamanSeridi, lejant } from './charts.js';
-import { esc, ondalik, ondalikSabit, ikon, AYLAR } from './ui.js';
+import { esc, ondalik, ondalikSabit, ikon, tarihYaz, AYLAR } from './ui.js';
 
 // Takvim gösterilen türler ve alt sayfadaki sıraları
 export const TAKVIM_TURLERI = ['ust', 'pantolon', 'jean'];
@@ -97,16 +97,19 @@ export function turTakvimi(s, tablo, r, olcu, { bugun = anahtar(), baglam = null
   const hedef = sonrakiHedef(tablo, r, olcu);
   if (!hedef) return null;
   const temel = { tur: tablo.tur, marka: tablo.marka, simdiki: r.beden, arada: !!r.arada, hedef };
+  // Ölçü zaten alt bedenin hedefinde: tarih yerine bilgi (eksi cm hiçbir yerde yazılmaz)
+  if (hedef.kalan <= 0) return { ...temel, durum: 'sinirda' };
   // Denetim 7: pantolon beli yoksa pantolon ve jean takvim göstermez (doğal bel yedek değil); kalan cm satırı kalır
   if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null) return { ...temel, durum: 'gizli', neden: 'pantolonBel' };
-  if (hedef.kalan <= 0) return { ...temel, durum: 'sinirda' };
   const b = baglam || takvimBaglami(s, bugun);
   if (!b.var) return { ...temel, durum: 'gizli', neden: b.hata ? 'hata' : 'veri' };
   if (b.sabit) return { ...temel, durum: 'gizli', neden: 'sabit' };
   let t;
   try { t = bedenTakvimi(s, hedef.bolge, motorTablosu(tablo, hedef), { bugun, projeksiyon: b.projeksiyon, simdikiAd: r.beden }); } catch { return { ...temel, durum: 'gizli', neden: 'hata' }; }
   if (t.durum === 'uzak') return { ...temel, durum: 'gizli', neden: b.hedefeVarir ? 'hedefte' : 'yil' };
-  if (t.durum !== 'tamam' || t.gecisler[0]?.beden !== hedef.beden) return { ...temel, durum: 'gizli', neden: t.neden || t.durum };
+  if (t.durum !== 'tamam') return { ...temel, durum: 'gizli', neden: t.neden || t.durum };
+  // Motorun ilk geçişi önerinin bir altı değilse (olmamalı) yanlış tarih yazılmaz: hata gibi, takvim yazısı yok
+  if (t.gecisler[0]?.beden !== hedef.beden) return { ...temel, durum: 'gizli', neden: 'hata' };
   return { ...temel, durum: 'tamam', gecisler: t.gecisler, oran: t.oran, kisisel: t.oranKisisel != null, olcumSayisi: t.olcumSayisi };
 }
 
@@ -119,6 +122,12 @@ export function tarihUzun(t, bugun = anahtar()) {
   if (fark < 1) return null;
   const [y, m, g] = t.split('-').map(Number);
   return `${g} ${AYLAR[m - 1]}${fark > YIL_GUN ? ` ${y}` : ''}`;
+}
+// Şeritteki kısa tarih: "20 Eki"; YIL_GUN günden uzaksa "4 Kas 2027"; geçmiş ve bugün boş
+export function kisaTarihYazisi(t, bugun = anahtar()) {
+  const fark = gunFarki(bugun, t);
+  if (fark < 1) return '';
+  return `${tarihYaz(t, true)}${fark > YIL_GUN ? ` ${t.slice(0, 4)}` : ''}`;
 }
 // Geçişin tarih yazıları: { orta: "~14 Şubat", aralik: "2 Şubat – 9 Mart" | "en erken 2 Şubat" | "" }
 export function tarihYazisi(x, bugun = anahtar()) {
@@ -187,13 +196,15 @@ export function ortakUfuk(takvimler) {
   const son = Math.max(0, ...takvimler.filter((t) => t?.durum === 'tamam').flatMap((t) => t.gecisler.map((x) => x.gec ?? x.gun)));
   return Math.max(EN_AZ_UFUK, Math.ceil((son * 1.08) / 7) * 7);
 }
-export function seritHtml(tk, ufuk, genislik = 328) {
-  const yazilar = tk.gecisler.map((x) => { const { orta, aralik } = tarihYazisi(x); return `${yonelmeEki(kisaAd(x.beden))} ${orta}${aralik ? ` (${aralik})` : ''}`; });
-  return zamanSeridi({ simdiki: kisaAd(tk.simdiki), gecisler: tk.gecisler.map((x) => ({ ...x, beden: kisaAd(x.beden) })), ufuk, genislik, etiket: `${TUR_AD[tk.tur]}, ${tk.marka}: bugün ${tk.simdiki}; ${yazilar.join('; ')}` });
+export function seritHtml(tk, ufuk, genislik = 328, bugun = anahtar()) {
+  const yazilar = tk.gecisler.map((x) => { const { orta, aralik } = tarihYazisi(x, bugun); return `${yonelmeEki(kisaAd(x.beden))} ${orta}${aralik ? ` (${aralik})` : ''}`; });
+  const gecisler = tk.gecisler.map((x) => ({ ...x, beden: kisaAd(x.beden), tarihYazi: x.tarih ? kisaTarihYazisi(x.tarih, bugun) : '' }));
+  return zamanSeridi({ simdiki: kisaAd(tk.simdiki), gecisler, ufuk, genislik, etiket: `${TUR_AD[tk.tur]}, ${tk.marka}: bugün ${tk.simdiki}; ${yazilar.join('; ')}` });
 }
 // bloklar: [{ tur, marka, tk }] (bedenEkran.takvimBloklari). Saf; şeritler verilen genişlikte çizilir, sayfa açılınca
-// kapsayıcının gerçek genişliğinde yeniden çizilir.
-export function takvimSayfaHtml(bloklar, genislik = 328) {
+// kapsayıcının gerçek genişliğinde yeniden çizilir. Hesap hatası olan tür hiç yazılmaz (yanıltıcı "ölçtükçe" yok).
+export function takvimSayfaHtml(bloklarHam, genislik = 328) {
+  const bloklar = bloklarHam.filter((b) => b.tk?.neden !== 'hata');
   const tks = bloklar.map((b) => b.tk);
   const ufuk = ortakUfuk(tks);
   const kart = (b) => {
