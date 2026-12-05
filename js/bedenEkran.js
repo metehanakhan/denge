@@ -12,7 +12,7 @@ import { rozetKontrol } from './rozet.js';
 import { GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik } from './giysiOlcu.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani } from './ui.js';
 import { grafikYerlestir } from './charts.js';
-import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
+import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
 
 export const UYARI = 'Kalıp ve kumaş markaya ve ürüne göre değişir; ürün sayfasındaki tabloyu da kontrol et.';
 const VARSAYILAN_FAVORI = ['H&M', 'LC Waikiki', 'Nike'];
@@ -512,7 +512,7 @@ export function gecisKontrol() {
   let kopru = '';
   try {
     const r = ilkInen && oner(ilkInen);
-    const h = r && sonrakiHedef(ilkInen, r, olculer().olcu);
+    const h = r && kalanHedefi(store.get(), ilkInen, r, olculer().olcu);
     kopru = h ? kopruMetni({ simdiki: r.beden, hedef: h }, { kisa: true }) : '';
   } catch { kopru = ''; }
   sayfaAc({
@@ -539,7 +539,7 @@ export function bedenGecmisHtml(s = store.get()) {
   if (!v) return '';
   const { gecmis, marka, tablo } = v;
   const r = oner(tablo, s);
-  const alt = r.i != null ? sonrakiHedef(tablo, r, olculer(s).olcu) : null;
+  const alt = r.i != null ? kalanHedefi(s, tablo, r, olculer(s).olcu) : null;
   const n = tablo.bedenler.length + 1;
   const w = 320, h = 110, p = 16;
   const x = (i) => (gecmis.length < 2 ? w / 2 : p + (i / (gecmis.length - 1)) * (w - 2 * p));

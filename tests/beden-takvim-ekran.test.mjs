@@ -27,7 +27,8 @@ const T = await import('../js/bedenTakvimEkran.js');
 const { araliklar, tabloSutunu } = await import('../js/beden.js');
 const { zamanSeridi, yaziGenisligi } = await import('../js/charts.js');
 const { bedenTakvimi, gunlukTrend } = await import('../js/bedenTakvim.js');
-const { BEDEN_YAPAY } = await import('../tools/profiller.mjs');
+const { BEDEN_YAPAY, BEDEN_YAPAY_KISI, BEDEN_DUZ: DUZ, BEDEN_DENEME } = await import('../tools/profiller.mjs');
+const DENEME = BEDEN_DENEME.tablo, GOGUS = BEDEN_DENEME.gogus;
 
 const coz = (h) => h.replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<\/?(b|i|small)(?=[\s>])[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const KELIME = /[\p{L}\p{N}][\p{L}\p{N}'’.,%-]*/gu;
@@ -39,11 +40,10 @@ const sayiAl = (m) => +m.match(/(\d+(?:,\d)?) cm/)[1].replace(',', '.');
 const OLCU_GUN = [[-45, 4.5], [-30, 3], [-15, 1.5], [0, 0]];
 const KAT = { karin: 1.1, gogus: 0.8, pantolonBel: 0.9 };
 const SABIT = ['icBacak', 'boyun', 'kol'];
-const DUZ = { gogus: 104, karin: 100, bel: 98, pantolonBel: 99, kalca: 108, icBacak: 84, boyun: 41 }; // göbek kuralı yok
 function kur({ olcu = BEDEN_YAPAY, olcumler = OLCU_GUN, tarti = 'iniyor', sil = [], profil = {}, beden = null } = {}) {
   store.sifirla();
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 184, kilo: 118, hedefKilo: 95, ...profil });
+    Object.assign(s.profil, { kurulum: true, ...BEDEN_YAPAY_KISI, ...profil });
     const b = anahtar();
     const kg = { iniyor: (i) => 124 - i * 0.12, artiyor: (i) => (i < 28 ? 124 - i * 0.12 : 120.6 + (i - 28) * 0.15), sabit: () => 118 }[tarti];
     s.tarti = kg ? Array.from({ length: 50 }, (_, i) => ({ t: gunEkle(b, -49 + i), kg: kg(i) })) : [];
@@ -147,8 +147,7 @@ test('tek kaynak: kart cm = köprü cm = sonrakiHedef (önerinin değeri − (al
   assert.equal(T.kopruMetni(hm), "XL'den L'e karında 10,5 cm kaldı");
 });
 
-// Kendi tablosu (yapay): yalnız göğüs sütunu; L/XL sınırı 108 cm
-const DENEME = { id: 'ozel-deneme', marka: 'Deneme', tur: 'ust', cins: 'e', ozel: true, bedenler: [{ ad: 'M', gogus: [96, 102] }, { ad: 'L', gogus: [102, 108] }, { ad: 'XL', gogus: [108, 114] }, { ad: 'XXL', gogus: [114, 120] }] };
+// Kendi tablosu (yapay, tools/profiller.mjs BEDEN_DENEME): yalnız göğüs sütunu; L/XL sınırı 108 cm
 const deneme = (s) => { const t = E.tumTablolar(s).find((x) => x.id === 'ozel-deneme'); const r = E.oner(t, s); return [t, r, T.turTakvimi(s, t, r, E.olculer(s).olcu)]; };
 // Motor şimdiki beden verilmeden (eski davranış: c0'ı içeren beden) ilk geçişi neyi gösterirdi
 const motorEski = (s, t) => bedenTakvimi(s, 'gogus', t).gecisler?.[0]?.beden ?? null;
@@ -156,7 +155,7 @@ const motorEski = (s, t) => bedenTakvimi(s, 'gogus', t).gecisler?.[0]?.beden ?? 
 test('ilk geçiş önerinin bir altı (gerçek senaryolar): arada büyük seçilince, arada küçük seçilince, rahat kalıp, geri bildirim', () => {
   // 1) Arada, kumaş "bilmiyorum" → büyük komşu XL. Göğüs 107,8 cm L hedefinin (107,5) 0,3 cm üstünde.
   //    Eski davranış L'yi "şimdiki" sayıp ilk geçişi M yazardı; şimdi ilk geçiş L, kalan 0,3 cm.
-  let s = kur({ olcu: { ...DUZ, gogus: 107.8 }, beden: { ozel: [DENEME] } });
+  let s = kur({ olcu: { ...DUZ, gogus: GOGUS.aradaBuyuk }, beden: { ozel: [DENEME] } });
   let [t, r, tk] = deneme(s);
   assert.equal(r.durum, 'arada');
   assert.equal(r.beden, 'XL');
@@ -167,7 +166,7 @@ test('ilk geçiş önerinin bir altı (gerçek senaryolar): arada büyük seçil
   assert.match(T.kartSatiri(tk), /data-takvim-ac="ust"/, 'arada da olsa tarih satırı');
   assert.match(T.kartSatiriMetni(tk), /^L'e göğüs 0,3 cm, ~\d+ \S+$/);
   // 2) Arada, kumaş "esnek" → küçük komşu L. Eski hesap XL'yi "şimdiki" sayıp ilk geçişi L yazardı (önerilen beden!).
-  s = kur({ olcu: { ...DUZ, gogus: 108.6 }, beden: { ozel: [DENEME], kumasTur: { ust: 'esnek' } } });
+  s = kur({ olcu: { ...DUZ, gogus: GOGUS.aradaKucuk }, beden: { ozel: [DENEME], kumasTur: { ust: 'esnek' } } });
   [t, r, tk] = deneme(s);
   assert.equal(r.beden, 'L');
   assert.equal(motorEski(s, t), 'L', 'senaryo gerçek: eski hesap önerilen bedeni hedef gösterirdi');
@@ -176,7 +175,7 @@ test('ilk geçiş önerinin bir altı (gerçek senaryolar): arada büyük seçil
   assert.equal(tk.hedef.kalan, 7.1);
   assert.equal(tk.gecisler[0].beden, 'M');
   // 3) Normal kalıp, göğüs 112,6 cm: XL, ilk geçiş L
-  const olcu = { ...DUZ, gogus: 112.6 };
+  const olcu = { ...DUZ, gogus: GOGUS.normal };
   const [, r0, tk0] = deneme(kur({ olcu, beden: { ozel: [DENEME] } }));
   assert.equal(r0.beden, 'XL');
   assert.equal(tk0.gecisler[0].beden, 'L');
@@ -356,13 +355,110 @@ test('kutlama köprüsü (gecisKontrol): "Bir beden küçüldün!" tek ikincil s
   assert.equal(sayiAl(kart), sayiAl(ikincil[0]), 'kart ve kutlama aynı cm');
   // En küçük bedene inilince (bir alt beden yok) köprü yerine kısa kutlama metni (≤ 60), yine gecisKontrol üzerinden
   assert.ok(E.KUTLAMA_METNI.length <= 60);
-  kur({ olcu: { ...DUZ, gogus: 99 }, beden: { ozel: [DENEME], favoriler: ['Deneme'], gecis: { 'ozel-deneme': 1 }, gecisSurum: E.GECIS_SURUM } });
+  kur({ olcu: { ...DUZ, gogus: GOGUS.enKucuk }, beden: { ozel: [DENEME], favoriler: ['Deneme'], gecis: { 'ozel-deneme': 1 }, gecisSurum: E.GECIS_SURUM } });
   acilan = '';
   const inen2 = E.gecisKontrol();
   assert.equal(inen2[0].sonra, 'M');
   const ikincil2 = [...acilan.matchAll(/<p class="ikincil"[^>]*>([^]*?)<\/p>/g)].map((m) => coz(m[1]));
   assert.deepEqual(ikincil2, [E.KUTLAMA_METNI]);
   assert.doesNotMatch(acilan, /data-takvim-kopru/);
+});
+
+test('takvimsiz türler (gömlek, dış giyim, takım): yalnız kalan cm, "takvim belirir" yazmaz', () => {
+  const s = kur();
+  const { olcu } = E.olculer(s);
+  let n = 0;
+  for (const t of E.tumTablolar(s).filter((x) => !T.TAKVIM_TURLERI.includes(x.tur) && x.cins === 'e')) {
+    const h = E.kartHtml(t, s);
+    assert.doesNotMatch(h, /takvim belirir|data-takvim-ac/, t.id);
+    const r = E.oner(t, s);
+    const hd = T.sonrakiHedef(t, r, olcu);
+    if (hd && hd.kalan > 0) { assert.match(coz(h), new RegExp(T.kalanMetni(hd).replace(/[()]/g, '\\$&')), t.id); n++; }
+  }
+  assert.ok(n >= 3, `${n} takvimsiz kartta cm satırı`);
+  for (const id of ['koton-e-gomlek', 'tr-e-takim']) {
+    const t = E.tumTablolar(s).find((x) => x.id === id);
+    if (t) assert.doesNotMatch(coz(E.kartHtml(t, s)), /ölçtükçe/i, id);
+  }
+  assert.deepEqual(T.GIZLI.takvimsiz, ['', '']);
+});
+
+test('ölçü seçimi: her birincil ölçünün geçiş tarihi ayrı, en geç olan izlenir (koton-e-pantolon); tarihsizde en büyük kalan', () => {
+  const s = kur();
+  const { olcu } = E.olculer(s);
+  const baglam = T.takvimBaglami(s);
+  // Bağımsız: her ölçü için motor tarihi
+  const tarihler = (t, r) => T.sonrakiHedefler(t, r, olcu).filter((h) => h.kalan > 0)
+    .map((h) => ({ h, gun: bedenTakvimi(s, h.bolge, T.motorTablosu(t, h), { projeksiyon: baglam.projeksiyon, simdikiAd: r.beden }).gecisler?.[0]?.gun }));
+  let coklu = 0, farkli = 0;
+  for (const [t, r, tk] of hepsi(s)) {
+    if (tk?.durum !== 'tamam') continue;
+    const l = tarihler(t, r);
+    const enGec = Math.max(...l.map((x) => x.gun));
+    assert.equal(tk.gecisler[0].gun, enGec, `${t.id}: en geç ölçü`);
+    if (l.length > 1) coklu++;
+    if (l.length > 1 && tk.hedef.m !== T.sonrakiHedef(t, r, olcu).m) farkli++;
+  }
+  assert.ok(coklu >= 1, `${coklu} tabloda birden çok ölçü`);
+  assert.ok(farkli >= 1, 'en az bir tabloda en geç ölçü, kalanı en büyük ölçü değil');
+  // Koton pantolon: pantolon beli 5,5 cm daha çok kalsa da kalça 4,5 cm daha geç iner; kart kalçayı ve geç tarihi yazar
+  const [t, r, tk] = hepsi(s).find(([x]) => x.id === 'koton-e-pantolon');
+  const l = tarihler(t, r);
+  const bel = l.find((x) => x.h.m === 'pantolonBel'), kalca = l.find((x) => x.h.m === 'kalca');
+  assert.equal(bel.h.kalan, 5.5);
+  assert.equal(kalca.h.kalan, 4.5);
+  assert.ok(kalca.gun > bel.gun + 7, `kalça ${kalca.gun}. gün, bel ${bel.gun}. gün`);
+  assert.equal(tk.hedef.m, 'kalca');
+  assert.equal(tk.gecisler[0].gun, kalca.gun);
+  assert.match(T.kartSatiriMetni(tk), /^\S+ kalça 4,5 cm, ~/);
+  assert.match(T.kopruMetni(tk), / kalçada 4,5 cm kaldı$/);
+  // Takvim yokken (sabit kilo) tarih bilinmez: kalanı en büyük ölçü (pantolon beli 5,5 cm)
+  const s2 = kur({ tarti: 'sabit' });
+  const k2 = hepsi(s2).find(([x]) => x.id === 'koton-e-pantolon')[2];
+  assert.equal(k2.neden, 'sabit');
+  assert.equal(k2.hedef.m, 'pantolonBel');
+  assert.match(T.kartSatiriMetni(k2), /pantolon beli 5,5 cm; kilo verdikçe/);
+});
+
+test('sabit kilo yanlış pozitifi: son tartı 14 günden eskiyse neden "veri" (ölçtükçe takvim belirir)', () => {
+  const eskiTarti = (gun) => {
+    kur({ tarti: 'sabit' });
+    store.guncelle((d) => { d.tarti = d.tarti.map((x) => ({ ...x, t: gunEkle(x.t, -gun) })); });
+    return store.get();
+  };
+  const tk = (s) => hepsi(s).find(([x]) => x.id === 'hm-e-ust')[2];
+  assert.equal(T.ESKI_TARTI_GUN, 14);
+  const taze = tk(eskiTarti(14));
+  assert.equal(taze.neden, 'sabit', '14 gün: henüz eski değil');
+  const eski = tk(eskiTarti(15));
+  assert.equal(eski.neden, 'veri');
+  assert.equal(T.kartSatiriMetni(eski), "L'e karın 10,5 cm; ölçtükçe takvim belirir");
+  // 30 gün tartısız iniş: trend düz uzar, yine "sabit" değil "veri"
+  kur();
+  store.guncelle((d) => { d.tarti = d.tarti.map((x) => ({ ...x, t: gunEkle(x.t, -30) })); });
+  assert.equal(tk(store.get()).neden, 'veri');
+});
+
+test('İlerleme beden geçmişi (bedenGecmisHtml): XL yerine ... yok, ölçüler indikçe tarihli noktalar ve kart ile aynı kalan cm', () => {
+  // Yapay profil: dört ölçüm (45 günde), H&M üstte 2XL → XL; satırın sonu kartın kalan cm'i
+  let s = kur({ beden: { favoriler: ['H&M'] } });
+  let h = E.bedenGecmisHtml(s);
+  assert.match(h, /class="beden-gecmis"/);
+  assert.equal((h.match(/class="bg-nokta"/g) || []).length, 4);
+  const kart = T.kartSatiriMetni(hepsi(s).find(([x]) => x.id === 'hm-e-ust')[2]);
+  const satir = coz(h.match(/<p class="kucuk ikincil">([^]*?)<\/p>/)[1]);
+  assert.equal(satir, `H&M üst beden, 2XL yerine XL, ${kart.replace(/, ~.*$/, '')}`);
+  assert.equal(satir.match(/(\d+,\d) cm$/)[1], '10,5');
+  assert.doesNotMatch(h, /NaN|undefined/);
+  // Beden düşmüş: ilk ölçüm DENEME tablosunda XL, son ölçüm L → "XL yerine L", kalan M'e
+  s = kur({ olcu: { ...DUZ, gogus: GOGUS.aradaBuyuk - 4 }, olcumler: [[-30, 8], [0, 0]], beden: { ozel: [DENEME], favoriler: ['Deneme'] } });
+  h = E.bedenGecmisHtml(s);
+  const g = coz(h.match(/<p class="kucuk ikincil">([^]*?)<\/p>/)[1]);
+  assert.match(g, /^Deneme üst beden, XL yerine L, M'e göğüs \d+(,\d)? cm$/);
+  assert.match(h, /aria-label="Deneme üst bedeni: [^"]*XL, [^"]*L"/);
+  assert.deepEqual(E.bedenNsv(s), { ad: 'Deneme üst beden', ilk: 'XL', son: 'L' });
+  // Favori markada üst tablo yoksa boş
+  assert.equal(E.bedenGecmisHtml(kur({ beden: { favoriler: ['Yokmarka'] } })), '');
 });
 
 test('zaman şeridi: etiketler genişlikte, kesilmez ve binmez; NaN yok; geç tahmin yoksa bant sona uzar', () => {

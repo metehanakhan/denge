@@ -31,12 +31,15 @@ export const GIZLI = {
   yil: ['Bir yıl içinde bu bedende kalıyorsun', 'bir yıl içinde bu bedendesin'],
   pantolonBel: ['Pantolon belini ölçünce takvim belirir', ''],
   hata: ['', ''],
+  takvimsiz: ['', ''], // gömlek, dış giyim, takım: takvim hiç çıkmaz, yalnız kalan cm
 };
 export const GIZLI_METIN = GIZLI.veri[0];
 export const PANTOLON_METIN = GIZLI.pantolonBel[0];
 const gizliAnahtar = (neden) => (GIZLI[neden] ? neden : 'veri'); // kilo artıyor, veri yok → "Ölçtükçe takvim belirir"
 // Sabit kilo eşiği: son 21 günde trend hızı |kg/hafta| bunun altındaysa takvim gösterilmez (en az 7 günlük trendle)
 export const SABIT_HIZ = 0.1;
+// Son tartı bundan eskiyse trend düz uzar ve "sabit" yanlış çıkar: o zaman neden 'veri' ("ölçtükçe takvim belirir")
+export const ESKI_TARTI_GUN = 14;
 // Şeritlerin ortak ekseni en az 8 hafta (yakın geçiş tek noktaya sıkışmasın)
 const EN_AZ_UFUK = 56;
 // Bu kadar günden uzak tarihlerde yıl yazılır
@@ -58,16 +61,17 @@ export function takvimBaglami(s, bugun = anahtar()) {
     const hiz = -bas >= 7 ? ((tr[0] - tr[bas]) / -bas) * 7 : null;
     const projeksiyon = hallProjeksiyonu(s.profil, tr[0]);
     const hk = s.profil.hedefKilo;
-    return { var: true, projeksiyon, hiz, sabit: hiz != null && Math.abs(hiz) < SABIT_HIZ, hedefeVarir: hk != null && projeksiyon.orta.at(-1)[1] <= hk + 0.3 };
+    const eski = gunFarki(tarti.map((x) => x.t).sort().at(-1), bugun) > ESKI_TARTI_GUN;
+    return { var: true, projeksiyon, hiz, eski, sabit: hiz != null && Math.abs(hiz) < SABIT_HIZ, hedefeVarir: hk != null && projeksiyon.orta.at(-1)[1] <= hk + 0.3 };
   } catch { return { var: false, hata: true }; }
 }
 
-// Bir alt bedene kalan (tek kaynak). r: bedenOner sonucu. Döner: null (alt beden yok) ya da
-// { beden, bolge (ölçüm bölgesi), m (tablo ölçüsü), sut, kayma (önerinin değeri − ölçü), hedef (cm, önerinin ölçeğinde), kalan (cm) }
-export function sonrakiHedef(tablo, r, olcu) {
-  if (!tablo || !r || r.i == null || r.i <= 0 || !['tamam', 'arada'].includes(r.durum)) return null;
+// Bir alt bedene kalan, birincil ölçü başına. r: bedenOner sonucu. Döner: [] (alt beden yok) ya da
+// [{ beden, bolge (ölçüm bölgesi), m (tablo ölçüsü), sut, kayma (önerinin değeri − ölçü), hedef (cm, önerinin ölçeğinde), kalan (cm) }]
+export function sonrakiHedefler(tablo, r, olcu) {
+  if (!tablo || !r || r.i == null || r.i <= 0 || !['tamam', 'arada'].includes(r.durum)) return [];
   const sapma = r.sapma || 0;
-  let en = null;
+  const liste = [];
   for (const m of tablo.birincil || turBul(tablo.tur).birincil) {
     if (olcu[m] == null) continue;
     const gobek = m === 'gogus' && r.gobek && r.gobek.deger > olcu.gogus;
@@ -78,14 +82,18 @@ export function sonrakiHedef(tablo, r, olcu) {
     const a = sut && araliklar(tablo, sut)?.[r.i - 1];
     if (!a) continue;
     const hedef = a[1] - PAY;
-    const x = { beden: tablo.bedenler[r.i - 1].ad, bolge, m, sut, kayma: etkin - olcu[bolge], hedef, kalan: Math.round((etkin - hedef) * 10) / 10 };
-    if (!en || x.kalan > en.kalan) en = x;
+    liste.push({ beden: tablo.bedenler[r.i - 1].ad, bolge, m, sut, kayma: etkin - olcu[bolge], hedef, kalan: Math.round((etkin - hedef) * 10) / 10 });
   }
-  return en;
+  return liste;
+}
+// Tarihsiz seçim (takvimsiz türler, takvim gizliyken): kalanı en büyük ölçü. Takvim çıkınca turTakvimi en geç geçen
+// ölçüyü seçer; kart, köprü, kutlama ve İlerleme `kalanHedefi` ile ikisinden aynı sonucu alır.
+export function sonrakiHedef(tablo, r, olcu) {
+  return sonrakiHedefler(tablo, r, olcu).reduce((en, x) => (!en || x.kalan > en.kalan ? x : en), null);
 }
 
 // Motorun tablosu: ölçünün sütunu (bölgenin adıyla) önerinin ölçeğinden ölçü ölçeğine kaydırılır
-function motorTablosu(tablo, h) {
+export function motorTablosu(tablo, h) {
   const sutun = tabloSutunu(tablo, h.bolge) || h.bolge;
   return { ...tablo, bedenler: tablo.bedenler.map((b) => ({ ...b, [sutun]: b[h.sut] ? b[h.sut].map((v) => v - h.kayma) : undefined })) };
 }
@@ -103,14 +111,29 @@ export function turTakvimi(s, tablo, r, olcu, { bugun = anahtar(), baglam = null
   if (ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null) return { ...temel, durum: 'gizli', neden: 'pantolonBel' };
   const b = baglam || takvimBaglami(s, bugun);
   if (!b.var) return { ...temel, durum: 'gizli', neden: b.hata ? 'hata' : 'veri' };
-  if (b.sabit) return { ...temel, durum: 'gizli', neden: 'sabit' };
-  let t;
-  try { t = bedenTakvimi(s, hedef.bolge, motorTablosu(tablo, hedef), { bugun, projeksiyon: b.projeksiyon, simdikiAd: r.beden }); } catch { return { ...temel, durum: 'gizli', neden: 'hata' }; }
-  if (t.durum === 'uzak') return { ...temel, durum: 'gizli', neden: b.hedefeVarir ? 'hedefte' : 'yil' };
-  if (t.durum !== 'tamam') return { ...temel, durum: 'gizli', neden: t.neden || t.durum };
-  // Motorun ilk geçişi önerinin bir altı değilse (olmamalı) yanlış tarih yazılmaz: hata gibi, takvim yazısı yok
-  if (t.gecisler[0]?.beden !== hedef.beden) return { ...temel, durum: 'gizli', neden: 'hata' };
-  return { ...temel, durum: 'tamam', gecisler: t.gecisler, oran: t.oran, kisisel: t.oranKisisel != null, olcumSayisi: t.olcumSayisi };
+  if (b.sabit) return { ...temel, durum: 'gizli', neden: b.eski ? 'veri' : 'sabit' };
+  // Alt bedene geçiş bütün birincil ölçüler hedefin altına inince: her ölçünün tarihi ayrı hesaplanır, EN GEÇ olan izlenir
+  // (kalanı en büyük ölçü en geç geçen olmayabilir: oranlar farklı). Bir ölçü bir yılda inmiyorsa takvim yok.
+  const sonuclar = [];
+  for (const h of sonrakiHedefler(tablo, r, olcu).filter((x) => x.kalan > 0)) {
+    let t;
+    try { t = bedenTakvimi(s, h.bolge, motorTablosu(tablo, h), { bugun, projeksiyon: b.projeksiyon, simdikiAd: r.beden }); } catch { return { ...temel, durum: 'gizli', neden: 'hata' }; }
+    if (t.durum === 'uzak') return { ...temel, hedef: h, durum: 'gizli', neden: b.hedefeVarir ? 'hedefte' : 'yil' };
+    if (t.durum !== 'tamam') return { ...temel, durum: 'gizli', neden: t.neden || t.durum };
+    // Motorun ilk geçişi önerinin bir altı değilse (olmamalı) yanlış tarih yazılmaz: hata gibi, takvim yazısı yok
+    if (t.gecisler[0]?.beden !== h.beden) return { ...temel, durum: 'gizli', neden: 'hata' };
+    sonuclar.push({ h, t });
+  }
+  if (!sonuclar.length) return { ...temel, durum: 'gizli', neden: 'hata' };
+  const { h, t } = sonuclar.reduce((en, x) => (x.t.gecisler[0].gun > en.t.gecisler[0].gun || (x.t.gecisler[0].gun === en.t.gecisler[0].gun && x.h.kalan > en.h.kalan) ? x : en));
+  return { ...temel, hedef: h, durum: 'tamam', gecisler: t.gecisler, oran: t.oran, kisisel: t.oranKisisel != null, olcumSayisi: t.olcumSayisi };
+}
+
+// Kartta, kutlamada ve İlerleme'de yazılan "kalan" (tek kaynak): takvim türlerinde turTakvimi'nin seçtiği ölçü, öbür
+// türlerde kalanı en büyük ölçü. Döner: sonrakiHedef biçimi ya da null.
+export function kalanHedefi(s, tablo, r, olcu, secenek = {}) {
+  if (TAKVIM_TURLERI.includes(tablo?.tur)) return turTakvimi(s, tablo, r, olcu, secenek)?.hedef ?? null;
+  return sonrakiHedef(tablo, r, olcu);
 }
 
 // ---------- Yazım ----------
