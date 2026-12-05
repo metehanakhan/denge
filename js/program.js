@@ -205,7 +205,7 @@ function kocNotu(o, programGun) {
   if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
   if (o.ortP < o.pl.protein * 0.7 && !proteinOnerisiKapali()) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
   if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz, su ve hormonlar trendi kısa süre oynatabilir. Kayıtlarını eksiksiz tutmaya devam et; iki hafta üst üste yükselirse porsiyonlarını el ölçüsüyle yeniden kontrol et.' };
-  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefin altındaydın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
+  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
 }
 
 // Haftalık özette kilo (İnceleme 3, madde 3; Bugün kilo kartıyla aynı kural, calc.js kiloOzeti): büyük sayı haftanın son
@@ -240,7 +240,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
       <div class="oneri">${ikon('ampul')}<div><b>${esc(not.baslik)}</b><p>${esc(not.metin)}</p></div></div>
       ${(() => { const ic = haftalikIcgoru(a); return ic ? `<div class="oneri">${ikon('yildiz')}<div><b>Ara öğün içgörüsü</b>${ic.cumleler.map((c) => `<p>${esc(c)}</p>`).join('')}</div></div>` : ''; })()}
       <div class="liste">
-        ${satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.ortGun} biten günden; ${o.hedefAlti} gün hedefin altında` : 'Biten gün yok')}
+        ${satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın` : 'Biten gün yok')}
         ${satir('Ortalama protein', `${o.ortGun ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
         ${satir('Ortalama su', `${ondalik(o.ortSu / 1000)} L<small>hedef ${ondalik(o.pl.su / 1000)} L</small>`)}
         ${satir('Ortalama adım', `${o.ortAdim ? sayi(o.ortAdim) : '—'}<small>${o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : ''}</small>`)}
