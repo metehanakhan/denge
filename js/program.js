@@ -1,8 +1,8 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER } from './store.js';
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
-import { plan, gunToplam, gunHedefi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
-import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK } from './charts.js';
+import { plan, gunToplam, gunHedefi, kaloriBandi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
+import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK, bolge } from './charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
@@ -62,6 +62,11 @@ export function ogrenmeHaftasi(a = anahtar()) {
 // Dar yerde yalnız parantezden önce kırılır ("Hedef 2. haftada" bölünmez)
 export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
 export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
+// Göstergenin (yay, mezura, öğün bütçeleri) ölçeği: 1. haftada sağ alttaki "≈N" ile aynı sayı (plan hedefi, hareket payı
+// yok); sonra günün hedefi (hareket dahil). K3: hareketli günde gösterge 2.407'ye, yazı ≈2.120'ye bakıyordu.
+export function gostergeHedefi(a, pl = plan()) {
+  return ogrenmeHaftasi(a) ? pl.hedef : gunHedefi(a, pl);
+}
 // O gün en az bir kalem yazılan öğün sayısı ("3 öğün")
 export const yazilanOgunSayisi = (g) => OGUNLER.filter((o) => g?.ogun?.[o.id]?.length).length;
 
@@ -185,12 +190,13 @@ export function haftaOzeti(a = anahtar()) {
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(a, i - 6));
   let kayit = 0, ortGun = 0, tamam = 0, k = 0, p = 0, su = 0, adim = 0, adimGun = 0, gorevToplam = 0, gorevBiten = 0, hedefAlti = 0;
   const bugun = anahtar();
+  const bant = kaloriBandi(pl.hedef); // grafikle aynı ölçüt (A5)
   for (const d of gunler) {
     const t = gunToplam(d);
     const g = gunOku(d);
     if (t.kayit) kayit++;
     // Ortalama ve hedef altı sayımı yalnız biten günlerden (koordinatör denetimi 3 Aralık: yarım bugün ortalamayı düşürüyordu)
-    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (t.k <= gunHedefi(d, pl)) hedefAlti++; }
+    if (t.kayit && (d < bugun || tamamlanmis(d))) { ortGun++; k += t.k; p += t.p; if (bolge(t.k, bant.alt, bant.ust) !== 'ust') hedefAlti++; }
     if (tamamlanmis(d)) tamam++;
     su += t.su;
     if (g?.adim) { adim += g.adim; adimGun++; }
@@ -200,7 +206,7 @@ export function haftaOzeti(a = anahtar()) {
   const tr = trend();
   const t1 = trendTarihte(tr, a), t0 = trendTarihte(tr, gunEkle(a, -7));
   return {
-    gunler, kayit, ortGun, tamam, hedefAlti,
+    gunler, kayit, ortGun, tamam, hedefAlti, bant,
     ortK: ortGun ? k / ortGun : 0, ortP: ortGun ? p / ortGun : 0, ortSu: su / 7, ortAdim: adimGun ? adim / adimGun : 0,
     degisim: t1 != null && t0 != null ? t1 - t0 : null,
     gorevToplam, gorevBiten, pl,
@@ -257,7 +263,7 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
       </div>`,
   });
   const kal = o.gunler.map((d) => { const t = gunToplam(d); return t.kayit ? t.k : NaN; });
-  grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: { alt: Math.round(o.pl.hedef * 0.93), ust: Math.round(o.pl.hedef * 1.07) },
+  grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: o.bant,
     etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
   const kOz = kiloOzeti(store.get(), { bugun: a });
   if (kOz?.ilkHafta) grafikYerlestir(sayfa.querySelector('[data-ozet-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 52, etiket: kiloMetinleri(kOz).etiket }));

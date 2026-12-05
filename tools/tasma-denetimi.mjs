@@ -71,7 +71,9 @@ const OLC = `return (() => {
       sorun.push({ tur: 'kesik-metin', ayrinti: ad(e) });
     // 5. kenarda kesik çip (Denetim 8 / A7): taşan yatay çip satırında kenar soluklaştırma maskesi şart
     const mk = s.maskImage || s.webkitMaskImage || 'none';
-    if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.children.length > 1 && [...e.children].every((c) => /^(BUTTON|A)$/.test(c.tagName)) && mk === 'none')
+    // Satır = yatay dizilen çocuklar (flex satırı ya da sütun akışlı ızgara); çocuk türüne bakılmaz (K3)
+    const satirDizim = /flex/.test(s.display) ? !/column/.test(s.flexDirection) : /grid/.test(s.display) && /column/.test(s.gridAutoFlow);
+    if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1 && e.children.length > 1 && satirDizim && mk === 'none')
       sorun.push({ tur: 'kesik-cip', ayrinti: ad(e) });
   }
   return sorun;

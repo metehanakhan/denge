@@ -767,6 +767,13 @@ export function gunHedefi(a, pl = plan()) {
   return pl.hedef + hareketEki(a, pl).kcal;
 }
 
+// Kalori bandı (Denetim 8 / A5, K3): grafiklerdeki "Hedefte (±%7)" bandı ve haftanın özetindeki "hedefi aşmadın" sayımı
+// aynı ölçütü kullanır. Aşmadın = bandın üstünde olmayan gün (charts.js bolge() ile 'ust' değil).
+export const KALORI_BANT_ORAN = 0.07;
+export function kaloriBandi(hedef) {
+  return { alt: Math.round(hedef * (1 - KALORI_BANT_ORAN)), ust: Math.round(hedef * (1 + KALORI_BANT_ORAN)) };
+}
+
 // ---------- Hareketin hedefe eklenmesi ----------
 // Hareket katsayısı zaten belli bir günlük adımı içerir; yalnızca bunun üstü sayılır.
 export const ADIM_TABANI = { 1.2: 3000, 1.375: 6000, 1.55: 9000, 1.725: 12000 };

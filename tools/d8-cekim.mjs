@@ -2,6 +2,8 @@
 // Denetim 8 Paket 1 (A3–A8) önce/sonra görüntüleri. Profiller yalnız tools/profiller.mjs'ten (gerçek ölçü yok).
 //   node tools/d8-cekim.mjs <once|sonra> [sahne...] [--profil yeni|demo] [--genislik 360|390|412] [--tema gece|gun]
 //   → docs/tasarim/onay/denetim8/<sahne>-<evre>-<genişlik>-<gece|gun>-<profil>.png   (sahne: A3-hesap, A7-porsiyon …)
+//   --kok <klasör>: başka bir kod ağacını sun (ör. eski commit'in git archive çıktısı; önce görüntüsü için)
+//   A5-sinir sahnesi yalnız geçici 'ozet-sinir' profiliyle çekilir (K3: bant sınırı senaryosu)
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -10,7 +12,7 @@ import { kurulumuGec } from './kurulum-gec.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sProfil, sGenislik, sTema] = ['profil', 'genislik', 'tema'].map(bayrak);
+const [sProfil, sGenislik, sTema, sKok] = ['profil', 'genislik', 'tema', 'kok'].map(bayrak);
 const [evre = 'sonra', ...secili] = argv;
 if (!['once', 'sonra'].includes(evre)) { console.error('Kullanım: node tools/d8-cekim.mjs <once|sonra> [sahne...]'); process.exit(2); }
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'denetim8');
@@ -26,6 +28,7 @@ export const SAHNELER = [
   { id: 'A4-bugun', rota: 'bugun' },
   { id: 'A4-ogunler', rota: 'ogunler' },
   { id: 'A5-ozet', rota: 'bugun', hazirla: `(await import('/js/program.js')).haftaOzetiAc((await import('/js/store.js')).anahtar(), { isaretle: false });`, metin: 'hedef', icinde: '.sayfa' },
+  { id: 'A5-sinir', profil: 'ozet-sinir', rota: 'bugun', hazirla: `(await import('/js/program.js')).haftaOzetiAc((await import('/js/store.js')).anahtar(), { isaretle: false });`, hedef: '.sayfa .haftalik-kalori' },
   { id: 'A6-denge', rota: 'ilerleme', hedef: '[data-tur="denge"]' },
   { id: 'A7-gunseridi', rota: 'ogunler' },
   { id: 'A7-porsiyon', rota: 'ogunler', hazirla: PORSIYON },
@@ -35,16 +38,17 @@ export const SAHNELER = [
   { id: 'A7-oruc', rota: 'daha', hedef: '[data-oruc-kart]' },
   { id: 'A8-sayac', rota: 'bugun', hedef: '.sayac-kart' },
 ];
-const PROFIL = ['yeni', 'demo'].filter((x) => !sProfil || x === sProfil);
+const PROFIL = ['yeni', 'demo', 'ozet-sinir'].filter((x) => !sProfil || x === sProfil);
 const GENISLIK = [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const YUKSEKLIK = { 360: 780, 390: 844, 412: 915 };
 const KURULUM = !secili.length || secili.includes('A4-kurulum');
 
-const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
+const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2, kok: sKok });
 const { js, git, boyut, kapat } = t;
 let n = 0, sayi = 0;
 const sahneler = SAHNELER.filter((e) => !secili.length || secili.includes(e.id));
+const profilSahneleri = (profil) => sahneler.filter((e) => (e.profil || null) === (profil === 'ozet-sinir' ? 'ozet-sinir' : null));
 const dosya = (id, g, tema, profil) => join(CIKTI, `${id}-${evre}-${g}-${tema}-${profil}.png`);
 async function ortala(e) {
   if (e.hedef) {
@@ -59,10 +63,11 @@ async function ortala(e) {
   await bekle(400);
 }
 for (const profil of PROFIL) for (const tema of TEMA) for (const g of GENISLIK) {
+  if (!profilSahneleri(profil).length) continue;
   await boyut(g, YUKSEKLIK[g], 2, true);
   await git(`/?hazirla=${++n}#/daha`); await bekle(400);
   await profilYukle(js, profil, tema === 'gece' ? 'koyu' : 'acik');
-  for (const e of sahneler) {
+  for (const e of profilSahneleri(profil)) {
     await git(`/?c=${++n}#/${e.rota}`); await bekle(800);
     if (e.hazirla) { await js(e.hazirla); await bekle(900); }
     await ortala(e);

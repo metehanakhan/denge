@@ -17,7 +17,8 @@ const { store, anahtar, gunEkle, gun } = await import('../js/store.js');
 const calc = await import('../js/calc.js');
 const pr = await import('../js/program.js');
 const ui = await import('../js/ui.js');
-const { dengeSeridi } = await import('../js/charts.js');
+const { dengeSeridi, dengeOlcegi, bolge } = await import('../js/charts.js');
+const { YENI_TARTI, YENI_OLCU, OZET_SINIR_KCAL, OZET_SINIR_ADIM } = await import('../tools/profiller.mjs');
 
 const JS = join(import.meta.dirname, '..', 'js');
 const kaynaklar = [...readdirSync(JS).map((f) => join(JS, f)), ...readdirSync(join(JS, 'views')).map((f) => join(JS, 'views', f))]
@@ -80,7 +81,7 @@ test('A4: kurulumun son ekranı ile Bugün aynı sayıyı gösterir; 2.110/2.120
   assert.equal(pr.ogrenmeHedefYazisi(calc.plan()).replace(/ /g, ' '), 'Hedef 2. haftada (≈2.120)');
   assert.equal(pr.kurulumOgrenmeYazisi(calc.plan({ ...TASLAK, uyarlanabilir: false })).replace(/ /g, ' '),'1. hafta: sadece yaz. 2. haftadan hedefin ≈2.120 kcal.');
   // "yeni" profili: 3 tartı (120 → 119,1) ve boyun/bel ölçüsü → hedef 10 kcal düşer; bu yüzden 1. haftada "≈"
-  store.guncelle((s) => { s.profil.kilo = 119.1; s.olcum = [{ t: bugun, boyun: 44.5, bel: 124 }]; });
+  store.guncelle((s) => { s.profil.kilo = YENI_TARTI.at(-1); s.olcum = [{ t: bugun, ...YENI_OLCU }]; });
   assert.equal(calc.plan().hedef, 2110);
 });
 
@@ -135,5 +136,73 @@ test('A8: tire() harf arasındaki "-" işaretini daraltılmış span yapar, metn
     if (f.endsWith('hikayeler.js')) continue; // Paket 1a'nın dosyası
     for (const s of ['Sebze-meyve', 'check-up', "'Sandalyeye otur-kalk'", '30 sn otur-kalk', 'Tahin-pekmez']) assert.ok(!k.includes(s), `${f}: "${s}"`);
     assert.ok(!/(?<!tire\(["'])Mifflin-St Jeor/.test(k.replace(/\/\/.*$/gm, '')), `${f}: Mifflin-St Jeor tire() ile yazılmalı`);
+  }
+});
+
+// ---------- K3 düzeltmeleri ----------
+test('K3 / A5: "hedefi aşmadın" sayımı grafiğin bandıyla aynı ölçüt (bant sınırı + hareketli gün)', () => {
+  const bugun = anahtar();
+  kurulumuBitir(gunEkle(bugun, -20));
+  store.guncelle((s) => { s.profil.uyarlanabilir = false; s.gunler = {}; });
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6));
+  store.guncelle(() => {
+    gunler.forEach((t, i) => {
+      const g = gun(t);
+      g.ogun.kahvalti = [{ id: 'k' + i, ad: 'Örnek', k: i < 6 ? OZET_SINIR_KCAL[i] : 900, p: 50, c: 200, f: 60 }];
+      g.tamam = i < 6;
+      g.adim = OZET_SINIR_ADIM[i] ?? 5000;
+    });
+  });
+  const pl = calc.plan();
+  assert.equal(pl.hedef, 2120);
+  // Hareketli günde günün hedefi plan hedefinden büyük; sayım bu günü de grafikteki bantla değerlendirir
+  const hareketli = calc.gunHedefi(gunler[4], pl);
+  assert.ok(hareketli > pl.hedef, `16.000 adımlı gün hareketli: ${hareketli}`);
+  // Eski ölçüt (k <= gunHedefi) grafikle çelişiyordu: grafikte Üstünde olan günü de "aşmadın" sayabiliyordu
+  const eski = OZET_SINIR_KCAL.filter((k, i) => k <= calc.gunHedefi(gunler[i], pl)).length;
+  assert.notEqual(eski, OZET_SINIR_KCAL.length - 1, `eski sayım (${eski}) bu senaryoda grafikle uyuşmuyordu`);
+  const o = pr.haftaOzeti(bugun);
+  const bant = calc.kaloriBandi(pl.hedef);
+  assert.deepEqual(o.bant, bant, 'grafik özetin bandını kullanır');
+  assert.deepEqual(bant, { alt: 1972, ust: 2268 });
+  const ustunde = OZET_SINIR_KCAL.filter((k) => bolge(k, bant.alt, bant.ust) === 'ust').length;
+  assert.equal(ustunde, 1, 'grafikte yalnız 1 gün Üstünde');
+  assert.equal(o.ortGun, 6);
+  assert.equal(o.hedefAlti, o.ortGun - ustunde, 'aşmadın = grafikte Üstünde olmayan biten gün');
+  assert.equal(o.hedefAlti, 5);
+  // Grafik ve sayım aynı yardımcıdan: program.js bandı elle yazmaz
+  const k = readFileSync(join(JS, 'program.js'), 'utf8') + readFileSync(join(JS, 'views', 'ilerleme.js'), 'utf8');
+  assert.ok(!/0\.93|1\.07/.test(k), 'bant oranı yalnız calc.js kaloriBandi()');
+});
+
+test('K3 / A4: 1. haftada gösterge ölçeği sağ alttaki ≈N ile aynı; sonra günün hedefi', () => {
+  const bugun = anahtar();
+  kurulumuBitir(gunEkle(bugun, -3)); // program 4. gün
+  store.guncelle((s) => { s.profil.uyarlanabilir = false; gun(bugun).adim = 16000; });
+  const pl = calc.plan();
+  assert.ok(pr.ogrenmeHaftasi(bugun));
+  assert.ok(calc.gunHedefi(bugun, pl) > pl.hedef, 'hareketli gün');
+  assert.equal(pr.gostergeHedefi(bugun, pl), pl.hedef, '1. haftada hareket payı yok');
+  assert.ok(pr.ogrenmeHedefYazisi(pl).includes(`≈${ui.sayi(pr.gostergeHedefi(bugun, pl))}`), 'gösterge ve yazı aynı sayı');
+  store.guncelle((s) => { s.program.baslangic = gunEkle(bugun, -10); });
+  assert.equal(pr.ogrenmeHaftasi(bugun), false);
+  assert.equal(pr.gostergeHedefi(bugun, pl), calc.gunHedefi(bugun, pl), '2. haftadan itibaren hareket dahil');
+  for (const ad of ['bugun.js', 'ogunler.js']) assert.match(readFileSync(join(JS, 'views', ad), 'utf8'), /gostergeHedefi\(tarih, pl\)/, `${ad}: gösterge ölçeği`);
+});
+
+test('K3: menü listesi ve menü detayı aynı hedefle ölçeklenir (gunHedefi)', () => {
+  const k = readFileSync(join(JS, 'views', 'ogunler.js'), 'utf8');
+  assert.ok(!/menuOlcekle\([^,]+, pl\.hedef/.test(k), 'menü pl.hedef ile ölçeklenmez');
+  assert.equal((k.match(/gunHedefi\(tarih, pl\)/g) || []).length >= 3, true);
+});
+
+test('K3 / A6: dengeOlcegi dışa aktarılır, NaN değerde şerit çökmez', () => {
+  assert.deepEqual(dengeOlcegi(-1250), { alt: -1500, ust: 500 });
+  assert.deepEqual(dengeOlcegi(-1400), { alt: -2000, ust: 500 });
+  assert.deepEqual(dengeOlcegi(800), { alt: -1500, ust: 1500 });
+  assert.deepEqual(dengeOlcegi(NaN), { alt: -1500, ust: 500 });
+  for (const [a, h, p] of [[NaN, 2000, -800], [1800, undefined, -800], [1800, 2600, NaN]]) {
+    const s = dengeSeridi({ alinan: a, harcanan: h, plan: p });
+    assert.ok(!/NaN|undefined|Infinity/.test(s), `NaN yok: ${a}, ${h}, ${p}`);
   }
 });

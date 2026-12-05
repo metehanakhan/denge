@@ -8,7 +8,7 @@ import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit, guvenAdi } from '../ui.js';
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler } from '../charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from '../charts.js';
-import { kiloOzeti } from '../calc.js';
+import { kiloOzeti, kaloriBandi } from '../calc.js';
 import { tartiAc } from '../sayfalar.js';
 import { soru, turKontrol } from '../tur.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
@@ -151,7 +151,7 @@ export function render(kok) {
     const t = gunToplam(a);
     if (t.kayit && !store.get().gunler[a]?.tahmini) kalGun.push({ t: a, y: t.k });
   }
-  const kBant = { alt: Math.round(pl.hedef * 0.93), ust: Math.round(pl.hedef * 1.07) };
+  const kBant = kaloriBandi(pl.hedef);
   const kalOrt = kalGun.length ? kalGun.reduce((t, x) => t + x.y, 0) / kalGun.length : null;
   const kaloriKart = `
     <section class="kart genis g-kart" data-tur="kalori">

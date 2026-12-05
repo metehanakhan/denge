@@ -12,7 +12,7 @@ import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } f
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, ogrenmeHedefYazisi, yazilanOgunSayisi } from '../program.js';
+import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, ogrenmeHedefYazisi, yazilanOgunSayisi, gostergeHedefi } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler } from '../store.js';
@@ -105,7 +105,8 @@ export function render(kok) {
   sonKalori = { t: tarih, k: t.k };
   const makroSatir = ([ad, id, v, h]) => `<div><b>${sayi(v)}<small> / ${h} g</small></b><button type="button" class="terim" data-soru="${id}" aria-label="${ad}: nedir?">${ad.toLocaleLowerCase('tr')}</button></div>`;
   // R4: Gece 240° yay göstergesi (ışıltılı), Gün mercan dolu kart. İkisi de çizilir, tema birini gösterir.
-  const oran = hedef > 0 ? Math.max(0, Math.min(1, t.k / hedef)) : 0;
+  const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı (K3)
+  const oran = olcek > 0 ? Math.max(0, Math.min(1, t.k / olcek)) : 0;
   const kaloriKart = `
     <section class="bolum-kalori" data-tur="kalori">
       <div class="kalori-gece">
@@ -118,7 +119,7 @@ export function render(kok) {
       <div class="kalori-gun">
         <small>${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Bugün yiyebileceğin' : 'Hedefin üstünde'}</small>
         <b>${sayi(buyuk)}<span class="birim">kcal</span></b>
-        ${mezura({ deger: t.k, hedef, acilis, once, yazi: false })}
+        ${mezura({ deger: t.k, hedef: olcek, acilis, once, yazi: false })}
         ${ogrenme ? `<div class="kgun-alt ogrenme"><span>${ogunYazi}</span><span class="kgun-soluk">${ogrenmeHedefYazisi(pl)}</span></div>`
           : `<div class="kgun-alt"><span>${sayi(t.k)} kcal yedin</span><span>Hedef ${sayi(hedef)} kcal</span></div>`}
       </div>

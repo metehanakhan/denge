@@ -246,11 +246,19 @@ export function gunDagilimi({ degerler, alt, ust, birim = 'kcal', baslik = null,
  * Denetim 8 / A6: ölçek dinamik. Alt uç min(−1.500, değer − 250), üst uç max(+500, değer + 250); ikisi de 500'ün katına
  * yuvarlanır (etiketler düz kalsın). Düğme şeridin içinde kalır (kenar payı yarıçap + halka). "plan" etiketi düğmeyle
  * yatayda çakışırsa düğmenin üstüne alınır; üçgen ile düğme arasında dikeyde her zaman boşluk vardır.
+ * dengeOlcegi(fark): ölçeğin uçları { alt, ust }; enerji dengesinin her kopyası (ör. hikâye kartı) bunu kullanır.
  */
+export function dengeOlcegi(fark) {
+  const f = Number.isFinite(fark) ? fark : 0;
+  return { alt: Math.floor(Math.min(-1500, f - 250) / 500) * 500, ust: Math.ceil(Math.max(500, f + 250) / 500) * 500 };
+}
 export function dengeSeridi({ alinan, harcanan, plan = null, genislik = 328, enAz = null, enCok = null }) {
-  const fark = alinan - harcanan;
-  const ucAlt = enAz ?? Math.floor(Math.min(-1500, fark - 250) / 500) * 500;
-  const ucUst = enCok ?? Math.ceil(Math.max(500, fark + 250) / 500) * 500;
+  const ham = alinan - harcanan;
+  const fark = Number.isFinite(ham) ? ham : 0; // eksik veride NaN düğme/ölçek çizilmez (K3)
+  if (!Number.isFinite(plan)) plan = null;
+  const oc = dengeOlcegi(fark);
+  const ucAlt = enAz ?? oc.alt;
+  const ucUst = enCok ?? oc.ust;
   const R = 9, HALKA = 3, PAY = R + HALKA / 2 + 1; // düğme kenara kırpılmasın
   const W = Math.max(240, Math.round(genislik)), x0 = PAY, x1 = W - PAY;
   const x = (v) => x0 + ((Math.max(ucAlt, Math.min(ucUst, v)) - ucAlt) / (ucUst - ucAlt)) * (x1 - x0);
