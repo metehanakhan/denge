@@ -50,9 +50,12 @@ test('neler yeni: kartlar görselli, hikâye bileşeniyle (3 kart)', async () =>
   const k = await N.nelerYeniKartlari(N.nelerYeniNotu(null, '1.15.0'));
   assert.equal(k.length, 3);
   for (const x of k) assert.ok(x.gorsel.startsWith('<svg') && x.baslik && x.metin);
-  // 1. kartın görseli kurulumun gerçek numaralı ekran sayısı (kurulum.js NUMARALI, "1 / 10" sayacı)
-  const { NUMARALI } = await import('../js/views/kurulum.js');
-  assert.match(k[0].gorsel, new RegExp(`>${NUMARALI.length}<tspan[^>]*>ekran<`));
+  // 1. kartın görseli kurulumdaki gerçek soru ekranı sayısı, EKRANLAR'dan sayılır (hoş geldin, hesap, plan soru değil)
+  const { EKRANLAR, SORU_EKRANLARI } = await import('../js/views/kurulum.js');
+  const soruSayisi = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e)).length;
+  assert.equal(SORU_EKRANLARI.length, soruSayisi);
+  assert.equal(soruSayisi, 9, 'ad, cinsiyet, yaş, boy, kilo, hedef, gün, sağlık, hız');
+  assert.match(k[0].gorsel, new RegExp(`>${soruSayisi}<tspan[^>]*>soru<`));
   assert.match(oku('js/surumNotlari.js'), /hikayeAc\(\{ konu: NELER_YENI_AD, kartlar \}\)/);
 });
 
@@ -235,8 +238,8 @@ test('sorun bildir: Ayarlar > Hakkında satırı ve gizlilik politikasında tek 
   const pp = oku('privacypolicy.html');
   const cumle = pp.split('\n').filter((x) => x.includes('Sorun bildir'));
   assert.equal(cumle.length, 1);
-  assert.match(cumle[0], /kişisel veri içermemesi için kısaltılıp son 50 kayıt olarak yalnızca bu cihazda/);
-  assert.match(cumle[0], /göndermeden önce göz at/);
+  assert.match(cumle[0], /son 50 kayıt olarak yalnızca bu cihazda/);
+  assert.match(cumle[0], /kişisel veri içermemesi için kısaltıldı; göndermeden önce göz at/);
   assert.ok(!/kişisel (veri|bilgi) içermez|kişisel veri yok/.test(daha + oku('js/sorunBildir.js') + pp), 'kesin içermez iddiası yok');
 });
 
@@ -260,6 +263,15 @@ test('hata günlüğü: çapraz inceleme iletileri (tırnak, ters tırnak, ad=de
     ['TypeError: x is not iterable at https://kisi.github.io/denge/js/a.js?kilo=112&ad=Deniz:10:5', 'TypeError: x is not iterable at a.js:10:5'],
     [`Error: 'Ali' ve 'Veli'`, `Error: '…' ve '…'`],
     ['Error: `Deniz` tanımsız', 'Error: `…` tanımsız'],
+    ['Error: `Deniz`', 'Error: `…`'],
+    [`(reading 'Deniz')`, `(reading '…')`],
+    // reading kalıbında yalnız küçük harfle başlayan kısa ASCII özellik adı kalır; büyük harfli ad kişi adı olabilir
+    [`TypeError: Cannot read properties of undefined (reading 'Deniz')`, `TypeError: Cannot read properties of undefined (reading '…')`],
+    [`TypeError: Cannot read properties of null (reading 'Ayşe')`, `TypeError: Cannot read properties of null (reading '…')`],
+    [`TypeError: x is 'deniz'`, `TypeError: x is '…'`],
+    ['Error: aranan?q=mercimek&ad=Deniz bulunamadı', 'Error: aranan bulunamadı'],
+    ['Error: data:text/plain;charset=utf-8,Deniz%20Yilmaz', 'Error: [adres]'],
+    ['Error: yol /ara/Mercimek%20%C3%A7orbas%C4%B1 yok', 'Error: yol [kodlu] yok'],
     ['Error: ne oldu? bilinmiyor', 'Error: ne oldu? bilinmiyor'],
   ];
   for (const [girdi, beklenen] of ornek) assert.equal(S.hataKirp(girdi), beklenen, girdi);
@@ -286,6 +298,13 @@ test('sorun bildir: mailto ≤ 1.800 karakter, en eski kayıtlar düşer, yüzde
   assert.match(satirlar[0], /hata t /, 'en yeni kayıt kaldı ve üstte');
   assert.ok(!govde.includes('hata a '), 'en eski kayıt düştü');
   assert.ok(govde.includes(`Son hatalar (${satirlar.length} kayıt, en yeni üstte):`));
+  // En kötü durum: 20 kayıt, her biri HATA_UZUNLUK ve Türkçe harfle dolu (her harf 6 karakterlik yüzde kodu)
+  for (const harf of ['a', 'ç', 'ğ', 'ı', '%']) {
+    const dolu = Array.from({ length: 20 }, () => ({ t: '2026-12-04', v: '1.15.0', n: 99, m: `E ${harf.repeat(25)} `.repeat(8) }));
+    const a = B.sorunAdresi({ ...o, hatalar: dolu });
+    assert.ok(a.length <= B.MAILTO_SINIR, `${harf}: mailto ${a.length} karakter`);
+    assert.doesNotThrow(() => decodeURIComponent(a.split('body=')[1]), `${harf}: yüzde kodu bölünmedi`);
+  }
   // Az kayıtla hepsi girer
   const kisa = decodeURIComponent(B.sorunAdresi({ ...o, hatalar: hatalar.slice(0, 2).map((h) => ({ ...h, m: 'RangeError: kısa' })) }).split('body=')[1]);
   assert.ok(kisa.includes('Son hatalar (2 kayıt, en yeni üstte):'));

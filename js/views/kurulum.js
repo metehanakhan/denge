@@ -51,6 +51,8 @@ export const GUN_TIPI = [
 // devamıdır; numara almaz. Neden, akıllı saat, deneyim ve bildirim izni ilk günlerde Bugün'de sorulur (js/tanis.js).
 export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'hesap', 'plan'];
 export const NUMARALI = EKRANLAR.slice(0, EKRANLAR.indexOf('hiz') + 1);
+// Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz); Neler yeni 1. kartı bu sayıyı gösterir
+export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e));
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
 export function ilerleme(i) {
   const s = NUMARALI.indexOf(EKRANLAR[i]);

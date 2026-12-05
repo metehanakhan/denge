@@ -53,13 +53,14 @@ export const HATA_UZUNLUK = 200;
 
 // Kırpma sırası: e-posta "[e-posta]"; şemalı adres yalnız dosya adına (js/html) ya da "[adres]"; data: adresi "[adres]";
 // "?" sonrası sorgu her yerde atılır; yüzde kodlu dizi "[kodlu]". Hata yeri (dosya.js:satır:sütun) korunur; aradaki
-// metinde çift, köşeli ve ters tırnak içi "…", tek tırnak içi "'…'" (yalnız V8'in "(reading 'kg')" kalıbındaki kısa
-// özellik adı kalır), ad=değer çiftinde değer "…", boşluksuz uzun dizi "[uzun]", sayı dizileri (kilo, ölçü, tarih) "#".
+// metinde çift, köşeli ve ters tırnak içi "…", tek tırnak içi "'…'" (yalnız V8'in "(reading 'kg')" kalıbındaki küçük
+// harfle başlayan kısa ASCII özellik adı kalır; 'Deniz' gibi büyük harfli ad kişi adı olabilir), ad=değer çiftinde
+// değer "…", boşluksuz uzun dizi "[uzun]", sayı dizileri (kilo, ölçü, tarih) "#".
 const HATA_YERI = /[\w.-]+\.(?:m?js|html)(?::\d+){1,2}/g;
 const araKirp = (t) => t
   .replace(/(["“«])[^"”»]*(["”»])/g, '$1…$2')
   .replace(/`[^`]*`/g, '`…`')
-  .replace(/(reading )?'([^']*)'/g, (m, okuma, ic) => (okuma && /^[A-Za-z_$][\w$]{0,23}$/.test(ic) ? m : `${okuma || ''}'…'`))
+  .replace(/(reading )?'([^']*)'/g, (m, okuma, ic) => (okuma && /^[a-z_$][\w$]{0,23}$/.test(ic) ? m : `${okuma || ''}'…'`))
   .replace(/([\p{L}\w.-]+)=[^\s&;,)]*/gu, '$1=…')
   .replace(/[^\s"'`“”«»()[\]{},;]{31,}/g, '[uzun]')
   .replace(/\d+(?:[.,:/-]\d+)*/g, '#');

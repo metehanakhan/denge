@@ -14,7 +14,8 @@ import { SURUM, surumKarsilastir } from './surum.js';
 export const NOT_KELIME = 40;
 export const NELER_YENI_AD = 'Neler yeni';
 
-// Görsel türleri: numara (kurulumun numaralı ekran sayısı, kurulum.js NUMARALI: "10 ekran"), telefon (yaz ve ekle), mikrofon
+// Görsel türleri: numara (kurulumdaki soru ekranı sayısı, EKRANLAR'dan sayılır: kurulum.js SORU_EKRANLARI,
+// "9 soru"), telefon (yaz ve ekle), mikrofon
 export const SURUM_NOTLARI = {
   '1.15.0': [
     { gorsel: 'numara', baslik: 'Daha kısa kurulum', metin: 'Koçun ilk günlerde günde bir soruyla seni tanır.' },
@@ -58,8 +59,8 @@ const mikrofonCizim = () => `<svg class="hk-svg" viewBox="0 0 300 240" aria-hidd
   <g class="hk-belir" style="--g:.3s"><path class="hk-cv" d="M250 82a40 40 0 0 1 0 60M50 82a40 40 0 0 0 0 60" fill="none" stroke-width="8" stroke-linecap="round" opacity=".55"/></g></svg>`;
 
 export async function nelerYeniKartlari(not) {
-  const [C, { NUMARALI }] = await Promise.all([import('./hikayeCizim.js'), import('./views/kurulum.js')]);
-  const gorsel = { numara: () => C.sayiKart(`${NUMARALI.length} ekran`), telefon: () => C.telefon(), mikrofon: mikrofonCizim };
+  const [C, { SORU_EKRANLARI }] = await Promise.all([import('./hikayeCizim.js'), import('./views/kurulum.js')]);
+  const gorsel = { numara: () => C.sayiKart(`${SORU_EKRANLARI.length} soru`), telefon: () => C.telefon(), mikrofon: mikrofonCizim };
   return not.maddeler.map((m) => ({ gorsel: (gorsel[m.gorsel] || C.tik)(), baslik: m.baslik, metin: m.metin }));
 }
 
