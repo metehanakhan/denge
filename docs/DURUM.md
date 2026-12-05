@@ -29,11 +29,11 @@ Son güncelleme: 5 Aralık 2026, A. GEÇMİŞ TEMİZLENDİ (koordinatörce kabul
 | K9 ön sürüm akışı | 1.14.1 | Çalıştı: v1.14.1-on Pre-release | main (feb8f9b) | | Kullanıcı telefonda deniyor |
 | Z6-F2 pantolon beli klibi | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (bff48f2) | Gizlilik TEMİZ, birim 397/397 | 5. kartta W yalnız çipte |
 | Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (be7d760) | K2 440/440, duman 27/27, K3 (karşıtlık engeli düzeltildi) | Tasarım onayı bekliyor; tansiyon 1. evre ve acil görüntüleri eklendi |
-| Z6-F7 kalıp render | 1.15.0 | Regular pilotu ONAY BEKLİYOR (ikinci RED sonrası) | `is/c` (85c6323) | K2 (izdüşüm testi) | Bıyık izleri ve kırışık zayıf (A'nın notu) |
+| Z6-F7 kalıp render | 1.15.0 | Regular onaylandı; kalan altı kalıp ve kartlar ajanda | `is/c` | | Dört düzeltmeyle |
 | Denetim 8 Paket 1: A1, A2, B (hikâye kartları) + A4 kalori kartı | 1.14.2 | Bitti; son K3 düzeltildi; ÖN SÜRÜM ONAYI BEKLİYOR | main (927cde8, sürüm 1.14.2), `on/1.15.0` (b42a86f) | K2 353/353, duman 28/28, hikaye-tasma, K7, K8, gizlilik TEMİZ | `v1.14.2-on` koordinatör onayıyla |
 | Denetim 8 Paket 1: A3–A8 | 1.14.2 | Bitti; ÖN SÜRÜM ONAYI BEKLİYOR | main, `on/1.15.0` | (yukarıyla aynı) | |
 | Denetim 8 Paket 2a: D1–D8 (Y4 koşulları), C21–C29 (Ölçüm) | 1.15.0 | Birleşti (K3: D2 güvenlik engeli düzeltildi) | `on/1.15.0` (64ba77c) | K2 477/477, duman 28/28, K7, K8, hikaye-tasma | Mezura dalgası ve yağ oranı alt sayfası onay bekliyor; C21 yan bakışta 4 px binme açık |
-| Denetim 8 Paket 2b: C1–C20 (Bugün, Öğünler) | 1.15.0 | K3 ENGELLİ (360 px 4 haneli taşma, simge kalıbı), ajan düzeltiyor | `d8/paket2b` | K2 477/477, duman 28/28 | |
-| Denetim 8 Paket 2c: C30–C47 (İlerleme, Araçlar, alt sayfalar) | 1.15.0 | K3 ENGELLİ (öğrenme çubuğu gerçek koşulla çelişiyor; saat girişi tuzağı), ajan düzeltiyor | `d8/paket2c` | K2 475/475, duman 28/28 | C38 kırmızı istisnası koordinatör onayı ister |
+| Denetim 8 Paket 2b: C1–C20 (Bugün, Öğünler) | 1.15.0 | Birleşti (K3 engelleri düzeltildi) | `on/1.15.0` (d5ffdca) | K2 518/518, duman 28/28, K7 42 yer, K8, hikaye-tasma 3504 kart 0 px, gizlilik TEMİZ | Son bütünleşik K3 sürüyor |
+| Denetim 8 Paket 2c: C30–C47 (İlerleme, Araçlar, alt sayfalar) | 1.15.0 | Birleşti (K3 engelleri düzeltildi) | `on/1.15.0` (9017e08) | (yukarıyla aynı) | C38 kırmızı istisnası koordinatör onayı ister |
 | is/b | | Tamamı birleşmiş | | | |
 | İyileştirme listesi | 1.14.1–1.18.0 | Onaylandı (değişikliklerle) | main | | ANA_PLAN sürüm bölümlerine işlendi |
