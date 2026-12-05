@@ -385,9 +385,9 @@ export function programAc() {
               <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
           }).join('')}</div>
         </div>`).join('')}
-      <div class="satir" style="gap:var(--b-3)">
-        <button class="dugme hayalet esnek" data-yeniden>Bugünden yeniden başlat</button>
-        <button class="dugme ikincil-d esnek" data-kapat-prog>${s.program.aktif ? 'Görev kartını gizle' : 'Görev kartını göster'}</button>
+      <div class="ikili-eylem">
+        <button class="dugme hayalet" data-yeniden>Baştan başlat</button>
+        <button class="dugme ikincil-d" data-kapat-prog>${s.program.aktif ? 'Görev kartını gizle' : 'Görev kartını göster'}</button>
       </div>`,
   });
   sayfa.addEventListener('click', async (e) => {

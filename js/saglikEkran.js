@@ -40,12 +40,15 @@ const UYARI_SVG = (r) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-h
 // Küçük durum kartı: ad, değer + birim, durum (simge + metin, durum renginde), mini bölge çizgisi. Kartın zemini her
 // durumda nötr; durum yalnız bu satırla anlatılır (İnceleme 2, madde 11). acil: tehlikeli değer (tansiyon ≥ 180/110,
 // acil koç kartıyla aynı eşik) → kırmızı zemin + beyaz yazı rozet; kırmızı yalnız burada (UYARI_KARTLARI kuralı).
+// Denetim 8 / C27: değer yokken durum satırı bir ipucudur ("Sabah, kalkmadan"); yeşil tik "tamamlandı" sanılıyordu,
+// yerine soluk saat simgesi. Boş değer "Ekle" der.
 function durumKarti({ e, ad, deger, birim, durum, b, mini, acil = false }) {
   const r = RENK[b] || RENK.aralik;
   const satir = acil ? `<div class="g-k-durum"><span class="rozet tek g-k-acil">${durum}</span></div>`
+    : deger == null ? `<div class="g-k-durum g-k-ipucu">${ikon('saat', 'k')}${durum}</div>`
     : `<div class="g-k-durum" style="color:${durumYaziRengi(b)}">${b === 'aralik' ? IYI_SVG(r) : UYARI_SVG(r)}${durum}</div>`;
   return `<button class="g-kucuk" data-saglik-ac="${e}"><div class="g-k-ad">${ad}</div>
-    <div class="g-k-deger">${deger != null ? `${deger}<small>${birim}</small>` : '<span class="sk-bos">Gir</span>'}</div>
+    <div class="g-k-deger">${deger != null ? `${deger}<small>${birim}</small>` : '<span class="sk-bos">Ekle</span>'}</div>
     ${durum ? satir : ''}${mini || ''}</button>`;
 }
 // Uyku süresi: önce dakikaya yuvarlanır, 60 dakika saate taşınır (7,999 sa → "8", "7 sa 60" değil). Birim ayrı:
@@ -59,6 +62,19 @@ const KALITE = ['', 'Çok huzursuz', 'Huzursuz', 'Orta', 'İyi', 'Çok iyi'];
 const kaynak = (x) => (x?.kaynak === 'hc' ? ` <span class="rozet notr hc" title="Health Connect">${esc(x.kaynakAd || 'HC')}</span>` : '');
 const uykuAlt = (x) => (x.kalite ? KALITE[x.kalite] : x.derin != null ? `derin %${x.derin}, REM %${x.rem}` : 'saatten');
 
+// Denetim 8 / C29: kan tahlili satırı rozetsiz; durumu yazıyla söyler ("2 değer yüksek", "1 değer düşük", "değerler iyi")
+export function tahlilOzeti(th, cinsiyet = 'e') {
+  if (!th) return '';
+  let yuksek = 0, dusuk = 0;
+  for (const k of Object.keys(TAHLIL)) {
+    const c = th[k] != null ? tahlilSinifi(k, th[k], cinsiyet) : null;
+    if (!c || c.renk === 'iyi') continue;
+    if (/düşük/i.test(c.ad) && !/yüksek/i.test(c.ad)) dusuk++; else yuksek++;
+  }
+  if (!yuksek && !dusuk) return 'değerler iyi';
+  return [yuksek ? `${yuksek} değer yüksek` : '', dusuk ? `${dusuk} değer düşük` : ''].filter(Boolean).join(', ');
+}
+
 export function saglikKarti() {
   const s = store.get();
   const v = veri(s);
@@ -66,7 +82,7 @@ export function saglikKarti() {
   const uyari = tansiyonUyari(s);
   const spo2 = spo2Dusuk(s);
   const yt = v.yagTarti?.at(-1);
-  const thSorun = th ? Object.keys(TAHLIL).filter((k) => th[k] != null && tahlilSinifi(k, th[k], s.profil.cinsiyet)?.renk !== 'iyi').length : 0;
+  const thDurum = tahlilOzeti(th, s.profil.cinsiyet);
   const satir = (e, ik, ad, alt, sag = '') => `<button class="liste-ogesi" data-saglik-ac="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${sag}${ikon('sag', 'k')}</button>`;
   return `
     <section class="kart" data-tur="saglik">
@@ -110,7 +126,7 @@ export function saglikKarti() {
       })()}</div>
       <div class="liste">
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
-        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}${thSorun ? `, ${thSorun} değer takipte` : ', değerler iyi'}` : 'Başlangıç kontrolü önerilir', thSorun ? `<span class="rozet uyari">${thSorun}</span>` : '')}
+        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}, ${thDurum}` : 'Başlangıç kontrolü önerilir')}
         ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
       </div>
     </section>`;
