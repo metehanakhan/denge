@@ -21,14 +21,44 @@ export function sutunlar(tum, arka = false) {
   if (!tum) return { sag: TEMEL_SAG, sol: TEMEL_SOL };
   return arka ? { sag: SOL_SUTUN, sol: SAG_SUTUN } : { sag: SAG_SUTUN, sol: SOL_SUTUN };
 }
+// Halkanın tamamı gövde ortasının öbür yanında mı (yan bakışta öne sarkan kol). merkez: bel halkasının ortası (px).
+export const ortaninOtesinde = (sol, y, merkez) => (sol ? y.sol.x > merkez : y.sag.x < merkez);
+// Bütün etiketlerin düzeni: { sol: [[etiket, sira, uc, dikey]], sag: [...] }. halka: [{ b, y: elipsYolu sonucu, sol, ...ek }].
+// Önce olağan sütunlar; iki sütunun çizgileri çakışırsa ortanın ötesindeki halkanın etiketi öbür sütuna geçer (yalnız
+// çakışma azalıyorsa). Yan bakışta gövdenin önündeki bilek çizgisi karın çizgisinin üstüne binmesin diye (Denetim 8 / C21).
+export function etiketDuzeni(halka, { H, W, sutun = ETIKET_SUTUN, merkez }) {
+  const diz = (solda) => {
+    const g = { sol: [], sag: [] };
+    for (const h of halka) { const s0 = solda(h); g[s0 ? 'sol' : 'sag'].push({ ...h, ankor: s0 ? h.y.sol : h.y.sag }); }
+    const yer = { sol: etiketYerlesimi(g.sol, H, { kenar: sutun, sol: true }), sag: etiketYerlesimi(g.sag, H, { kenar: W - sutun, sol: false }) };
+    const yol = (sol) => yer[sol ? 'sol' : 'sag'].map(([e, sira, uc, d]) => ({ e, p: yolParcalari(etiketCizgisi(e.ankor, e.y, sol ? sutun : W - sutun, sol, sira, uc, d)) }));
+    const a = yol(true), b = yol(false), cakisan = new Set();
+    let n = 0;
+    for (const x of a) for (const z of b) if (x.p.some((u) => z.p.some((v) => parcaCakisir(u, v)))) { n++; cakisan.add(x.e.b); cakisan.add(z.e.b); }
+    for (const l of [a, b]) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (l[i].p.some((u) => l[j].p.some((v) => parcaCakisir(u, v)))) n++;
+    return { yer, n, cakisan };
+  };
+  let en = diz((h) => h.sol);
+  const tasinan = new Set();
+  while (en.n) {
+    const aday = halka.find((h) => !tasinan.has(h.b) && en.cakisan.has(h.b) && ortaninOtesinde(h.sol, h.y, merkez));
+    if (!aday) break;
+    tasinan.add(aday.b);
+    const yeni = diz((h) => (tasinan.has(h.b) ? !h.sol : h.sol));
+    if (yeni.n >= en.n) break;
+    en = yeni;
+  }
+  return en.yer;
+}
 export const arkaMi = (kam, kare) => Math.cos((kam.acilar[kare] * Math.PI) / 180) < -0.01;
 // Etiket çizgisi: halkanın ucundan önce yatay olarak dışarı, sonra dikey, sonra etikete.
 // Çapraz çizgi gövdenin üstünden geçerdi; yatay kol halkanın hizasında kalır.
 // sira: sütundaki dirsekli çizginin sırası; dikey parçalar iç içe kayar, birbirinin üstüne binmez.
 // uc: halkanın ucundan dikey parçaya en az uzaklık (iki halkanın ucu üst üste geldiğinde 0 olur, bkz. etiketYerlesimi).
-export function etiketCizgisi(ankor, y, kenar, sol, sira = 0, uc = 6) {
+// dikey: dikey parçanın x'i verilirse sira/uc yerine o kullanılır (etiketYerlesimi iç içe dizer).
+export function etiketCizgisi(ankor, y, kenar, sol, sira = 0, uc = 6, dikey = null) {
   const pay = 9 + 7 * sira;
-  const dis = sol ? Math.min(ankor.x - uc, kenar + pay) : Math.max(ankor.x + uc, kenar - pay);
+  const dis = dikey ?? (sol ? Math.min(ankor.x - uc, kenar + pay) : Math.max(ankor.x + uc, kenar - pay));
   const f = (n) => n.toFixed(1);
   if (Math.abs(y - ankor.y) < 1) return `M${f(ankor.x)},${f(ankor.y)} L${f(kenar)},${f(y)}`;
   return `M${f(ankor.x)},${f(ankor.y)} L${f(dis)},${f(ankor.y)} L${f(dis)},${f(y)} L${f(kenar)},${f(y)}`;
@@ -74,9 +104,13 @@ export function sahneOlcusu(kam, W) {
   return { imgW, imgH, ox, oy, H, zKonum };
 }
 // Etiketlerin dikey yerleşimi (çakışmasız): istenen y = halkanın ucu; aralık ≥ ETIKET_ARA (etiket 30 + 16 boşluk).
-// Dönüş: [etiket, sira] (sira: dirsekli çizginin sütundaki sırası, etiketCizgisi'ne verilir; dikey parçalar iç içe kayar).
-// Denetim 8 / C21: halkanın ucu sütunun dış kenarına çok yakınsa (ör. arkadan bakışta bilek) yukarıdan aşağı sıra
-// kesişme üretebilir; o zaman kesişen iki etiketin yuvası yer değiştirir. kenar ve sol verilmezse kesişme denetlenmez.
+// Dönüş: [etiket, sira, uc] (sira: dirsekli çizginin sütundaki sırası; uc: halkanın ucundan dikey parçaya pay; ikisi de
+// etiketCizgisi'ne verilir). kenar ve sol verilmezse kesişme denetlenmez.
+// Denetim 8 / C21 (K3): çizgiler kesişmez ve üst üste binmez (parcaCakisir). Çakışma olursa sırasıyla: (1) üstteki
+// etiket alttakinin halka ucunun üstüne kaydırılır (üstündekiler de birlikte yukarı itilir); (2) halka uçları
+// ETIKET_YAKIN px'ten yakınsa (ör. eğik bakışta ön kol ve bilek) iki etiket yer değiştirir. Etiket sırası anatomiye
+// ters çevrilmez: uçları daha uzak iki etiket (ör. Karın ve Kalça) asla yer değiştirmez.
+export const ETIKET_YAKIN = 12;
 export function etiketYerlesimi(l, H, { ara = ETIKET_ARA, kenar = null, sol = true } = {}) {
   l.sort((a, c) => a.ankor.y - c.ankor.y);
   let onceki = -Infinity;
@@ -85,25 +119,54 @@ export function etiketYerlesimi(l, H, { ara = ETIKET_ARA, kenar = null, sol = tr
   for (let i = l.length - 1; i >= 0; i--) { l[i].y = Math.min(l[i].y, sonraki); sonraki = l[i].y - ara; }
   // Dirsek sırası etiket yuvasının sırasıyla (yukarıdan aşağı): üstteki yuvanın dikey parçası dışta kalır
   const siralar = () => { let n = 0; const s = new Map([...l].sort((a, c) => a.y - c.y).map((e) => [e, Math.abs(e.y - e.ankor.y) < 1 ? 0 : n++])); return l.map((e) => [e, s.get(e)]); };
-  if (kenar == null) return siralar();
+  if (kenar == null) return siralar().map(([e, sira]) => [e, sira, 6]);
   const ilk = l.map((e) => e.y);
-  // Önce olağan uç payıyla, kesişme kalırsa sıfır payla (dikey parça halkanın ucundan iner) denenir
+  const UST = 17;
+  // i. etiketi en çok hedef y'ye çeker, üstündekileri aralığı koruyarak iter; tepeye sığmazsa değişmez
+  const yukari = (i, hedef) => {
+    const y = l.map((e) => e.y);
+    y[i] = Math.min(y[i], hedef);
+    for (let k = i - 1; k >= 0; k--) y[k] = Math.min(y[k], y[k + 1] - ara);
+    if (y[0] < UST || y.every((v, k) => v === l[k].y)) return false;
+    l.forEach((e, k) => { e.y = y[k]; });
+    return true;
+  };
+  // Aşağı inen dirsekler iç içe: alttaki yuvanın dikey parçası içte (gövdeye yakın), aralarında en az 3 px. Alttaki halkanın
+  // ucu dışarıdaysa (kadında kalça, karından geniş) üsttekiler dışa kayar; böylece dikey parçalar üst üste binmez.
+  const dikeyler = (uc) => {
+    const asagi = l.filter((e) => e.y - e.ankor.y >= 1).sort((a, c) => a.y - c.y);
+    const m = new Map();
+    let sonraki = null;
+    for (let k = asagi.length - 1; k >= 0; k--) {
+      const e = asagi[k], pay = 9 + 7 * k;
+      let x = sol ? Math.min(kenar + pay, e.ankor.x - uc) : Math.max(kenar - pay, e.ankor.x + uc);
+      if (sonraki != null) x = sol ? Math.min(x, sonraki - 3) : Math.max(x, sonraki + 3);
+      x = sol ? Math.max(x, kenar + 2) : Math.min(x, kenar - 2);
+      m.set(e, x); sonraki = x;
+    }
+    return m;
+  };
   for (const uc of [6, 0]) {
     l.forEach((e, i) => { e.y = ilk[i]; });
-    for (let tur = 0; tur <= l.length * l.length; tur++) {
-      const yer = siralar().map(([e, sira]) => [e, sira, uc]);
-      const parca = yer.map(([e, sira]) => yolParcalari(etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc)));
+    const degisen = new Set();
+    for (let tur = 0; tur <= 4 * l.length * l.length; tur++) {
+      const dk = dikeyler(uc);
+      const yer = siralar().map(([e, sira]) => [e, sira, uc, dk.get(e) ?? null]);
+      const parca = yer.map(([e, sira, , d]) => yolParcalari(etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc, d)));
       let bulundu = null;
       for (let i = 0; i < yer.length && !bulundu; i++) for (let j = i + 1; j < yer.length && !bulundu; j++) {
-        if (parca[i].some((a) => parca[j].some((b) => parcaKesisir(a, b)))) bulundu = [i, j];
+        if (parca[i].some((a) => parca[j].some((b) => parcaCakisir(a, b)))) bulundu = [i, j];
       }
       if (!bulundu) return yer;
-      const [i, j] = bulundu;
-      [l[i].y, l[j].y] = [l[j].y, l[i].y];
+      const [i, j] = bulundu; // l ankor sırasında: i üstte
+      if (l[j].ankor.y - 3 < l[i].y && yukari(i, l[j].ankor.y - 3)) continue;
+      if (l[j].ankor.y - l[i].ankor.y < ETIKET_YAKIN && !degisen.has(`${i},${j}`)) { degisen.add(`${i},${j}`); [l[i].y, l[j].y] = [l[j].y, l[i].y]; continue; }
+      break;
     }
   }
   l.forEach((e, i) => { e.y = ilk[i]; });
-  return siralar();
+  const dk = dikeyler(6);
+  return siralar().map(([e, sira]) => [e, sira, 6, dk.get(e) ?? null]);
 }
 // SVG yolu (yalnız M/L) → doğru parçaları; iki parça uç noktada değmeden kesişiyor mu
 export function yolParcalari(yol) {
@@ -115,6 +178,15 @@ export function parcaKesisir([a, b], [c, d]) {
   const d1 = yon(c, d, a), d2 = yon(c, d, b), d3 = yon(a, b, c), d4 = yon(a, b, d);
   const e = 1e-6;
   return ((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e));
+}
+// Kesişme ya da binme: aynı yönde iki parça 2 px'ten yakın ve 1 px'ten uzun ortak aralıkta (K3: dikey parçalar 0,6 px arayla)
+export function parcaCakisir(a, b) {
+  if (parcaKesisir(a, b)) return true;
+  const [p, q] = a, [r, t] = b;
+  const ortak = (u1, u2, v1, v2) => Math.min(Math.max(u1, u2), Math.max(v1, v2)) - Math.max(Math.min(u1, u2), Math.min(v1, v2));
+  const dik = (u, v) => Math.abs(u.x - v.x) < 0.05, yatay = (u, v) => Math.abs(u.y - v.y) < 0.05;
+  if (dik(p, q) && dik(r, t) && Math.abs(p.x - r.x) < 2 && ortak(p.y, q.y, r.y, t.y) > 1) return true;
+  return yatay(p, q) && yatay(r, t) && Math.abs(p.y - r.y) < 2 && ortak(p.x, q.x, r.x, t.x) > 1;
 }
 
 // Sıralı dizide x'in kesirli sırası (0 … n-1), uçlarda sınırlanır.
@@ -433,8 +505,9 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   // ---- halkalar ve etiketler
   function halkalar(pp, k, olcu, fark, tahmini = false) {
     const satirlar = [];
-    const etiket = { sol: [], sag: [] };
     const sut = sutunlar(hal.tum, arkaMi(kam, k));
+    const merkez = elipsYolu(kam, elipsKaris(liste, pp, 'bel'), k, imgW, imgH, ox, oy).merkez.x;
+    const halka = [];
     // Seçili halka en üstte çizilir (parlak, kalın); diğerleri soluk
     for (const b of [...sut.sag, ...sut.sol].sort((a, c) => (a === hal.secili) - (c === hal.secili))) {
       const y = elipsYolu(kam, elipsKaris(liste, pp, b), k, imgW, imgH, ox, oy);
@@ -443,23 +516,23 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
       const renk = f == null || Math.abs(f) < 0.5 ? '' : f < 0 ? ' iyi' : ' artti';
       satirlar.push(`<g class="m3-halka${renk}${b === hal.secili ? ' secili' : ''}" data-bolge="${b}">
         <path class="arka" d="${y.arka}"/><path class="on" d="${y.on}"/><path class="hedef" d="${y.on}${y.arka}"/></g>`);
-      etiket[sol ? 'sol' : 'sag'].push({ b, ankor: sol ? y.sol : y.sag, deger: olcu[b], f, tahmini });
+      halka.push({ b, y, sol, deger: olcu[b], f, tahmini });
     }
-    const yerSol = etiketYerlesimi(etiket.sol, H, { kenar: SUTUN, sol: true }), yerSag = etiketYerlesimi(etiket.sag, H, { kenar: W - SUTUN, sol: false });
-    const etiketCiz = (e, sol, sira, uc) => {
+    const { sol: yerSol, sag: yerSag } = etiketDuzeni(halka, { H, W, sutun: SUTUN, merkez });
+    const etiketCiz = (e, sol, sira, uc, dikey) => {
       const x = sol ? 2 : W - 2;
       const kenar = sol ? SUTUN : W - SUTUN;
-      const deger = e.deger != null ? `${e.tahmini ? '≈ ' + Math.round(e.deger) : fmt(e.deger)} cm` : 'Gir';
+      const deger = e.deger != null ? `${e.tahmini ? '≈ ' + Math.round(e.deger) : fmt(e.deger)} cm` : 'Ekle';
       const farkS = e.f != null && Math.abs(e.f) >= 0.1 ? `<tspan class="${e.f < 0 ? 'iyi' : 'artti'}" dx="4">${farkYaz(e.f)}</tspan>` : '';
-      const cz = etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc);
-      return `<g class="m3-etiket${e.deger == null ? ' bos' : ''}${e.b === hal.secili ? ' secili' : ''}" data-bolge="${e.b}" role="button" tabindex="0" aria-label="${adlar[e.b]}: ${e.deger != null ? fmt(e.deger) + ' santimetre' : 'ölçü yok, girmek için dokun'}">
+      const cz = etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc, dikey);
+      return `<g class="m3-etiket${e.deger == null ? ' bos' : ''}${e.b === hal.secili ? ' secili' : ''}" data-bolge="${e.b}" role="button" tabindex="0" aria-label="${adlar[e.b]}: ${e.deger != null ? fmt(e.deger) + ' santimetre' : 'ölçü yok, eklemek için dokun'}">
         <path class="cizgi-alt" d="${cz}"/><path class="cizgi" d="${cz}"/>
         <circle class="uc" cx="${e.ankor.x.toFixed(1)}" cy="${e.ankor.y.toFixed(1)}" r="2.5"/>
         <rect class="zemin" x="${sol ? 0 : W - SUTUN}" y="${(e.y - 17).toFixed(1)}" width="${SUTUN}" height="34" rx="9"/>
         <text x="${x + (sol ? 6 : -6)}" y="${(e.y - 3).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="ad">${adlar[e.b]}</text>
         <text x="${x + (sol ? 6 : -6)}" y="${(e.y + 12).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="deger">${deger}${farkS}</text></g>`;
     };
-    svg.innerHTML = `<g data-siluet></g>${satirlar.join('')}${yerSol.map(([e, i, uc]) => etiketCiz(e, true, i, uc)).join('')}${yerSag.map(([e, i, uc]) => etiketCiz(e, false, i, uc)).join('')}`;
+    svg.innerHTML = `<g data-siluet></g>${satirlar.join('')}${yerSol.map(([e, i, uc, d]) => etiketCiz(e, true, i, uc, d)).join('')}${yerSag.map(([e, i, uc, d]) => etiketCiz(e, false, i, uc, d)).join('')}`;
   }
 
   // ---- karşılaştırma silueti: ilk hâlin şerit karesinden alfa sınırı (yürüyen kareler), kesikli çizgi
