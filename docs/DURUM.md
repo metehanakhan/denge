@@ -1,6 +1,6 @@
 # Durum tablosu (A günceller; ANA_PLAN §7)
 
-Son güncelleme: 4 Aralık 2026 öğle, A **DURDU** (kullanıcı isteği; öğleden sonra devam). 1.14.1-on yayında; 1.15.0-on yayın adımlarının ortasında (kapılar yarıda); geçmiş temizliği kullanıcı onayı bekliyor. Ayrıntı KOORDINATOR_NOTLARI "A DURDU".
+Son güncelleme: 5 Aralık 2026, A devam ediyor (kullanıcı: "pencerelere görevlerini bildir, geliştiriyoruz"). Üç ajan yeniden görevde: F5, Neler yeni, sağlık paketi. 1.14.1-on yayında; 1.15.0-on yayın adımlarının ortasında; geçmiş temizliği kullanıcının sohbette açık onayını bekliyor.
 
 | Madde | Sürüm | Durum | Dal | Kapılar | Not |
 |---|---|---|---|---|---|
@@ -11,9 +11,9 @@ Son güncelleme: 4 Aralık 2026 öğle, A **DURDU** (kullanıcı isteği; öğle
 | Z6-F1 düzeltmeleri ve yeniden çekim | 1.14.1 | Birleşti | main (0e2b24b) | K3, K4, K6, K7 | Geri tuşu katman sırası düzeltildi |
 | Denetim 7: pantolon beli yokken öneri yok (ENGEL), ek eki, Y-19 güven çipi, 360 px ızgara ve tablo | 1.14.1 | Birleşti, ONAY BEKLİYOR | main (b2f8334) | K2, K3, K4, K6, K7, K8 | Kalça tabloları ve sahte kutlama düzeltildi |
 | Y5: şablonlar, hızlı kalori, halk ağzı | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (0108c82) | K2, K3 (engel düzeltildi), K4, K7, K8 | Listede olmayan birleşik adlarda ad sözcüğü ayrı kalem + 'anlaşılamadı' |
-| Neler yeni ve Sorun bildir (§2.8) | 1.15.0 | YARIM: K3 engeli düzeltmesi yarıda | `worktree-agent-aa9ff06856ef4454a` (99e525b) | | |
+| Neler yeni ve Sorun bildir (§2.8) | 1.15.0 | Ajan devam ediyor (K3 düzeltmeleri) | `worktree-agent-aa9ff06856ef4454a` (99e525b) | | |
 | Z1: ses ve kısayollar | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (a185605) | K2, K3 (engel düzeltildi), K4, K7, K8 | Yerli Java (`sesPaketi`) ilk kez CI'da derlenecek |
-| F5: beden takvimi ekranı | 1.15.0 | YARIM: K3 düzeltmeleri commit'li, kapılar koşulmadı | `worktree-agent-a1dced5330fe8ee3a` (0e521fc) | | |
+| F5: beden takvimi ekranı | 1.15.0 | Ajan devam ediyor (kapılar ve görüntüler) | `worktree-agent-a1dced5330fe8ee3a` (0e521fc) | | |
 | Y4: kurulum 10 ekran, ilk günlerin soruları, kademeli protein | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (6b7e25d) | K2, K3 (engel düzeltildi), K4, K7, K8 | K1: protein vektörü koordinatörde; tasarım onayı bekliyor |
 | İ-08 seyrek uyku | 1.14.1 | Bitti | main (5c18fe7) | K4 | Son 30 günün noktaları ve 7–9 saat bandı |
 | Ö-08 nokta rengi satırı | 1.14.1 | Gerek yok | | | Zaten bir kez kapatılınca çıkmıyor |
@@ -24,7 +24,7 @@ Son güncelleme: 4 Aralık 2026 öğle, A **DURDU** (kullanıcı isteği; öğle
 | K8 kelime bütçesi dumana | 1.14.1 | Bitti | main (4feac26) | | |
 | K9 ön sürüm akışı | 1.14.1 | Çalıştı: v1.14.1-on Pre-release | main (feb8f9b) | | Kullanıcı telefonda deniyor |
 | Z6-F2 pantolon beli klibi | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (bff48f2) | Gizlilik TEMİZ, birim 397/397 | 5. kartta W yalnız çipte |
-| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | YARIM: K3 yapılmadı | `worktree-agent-a57b39e7242d0e520` (c037edb) | | |
+| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | Ajan devam ediyor (bitiş, sonra K3) | `worktree-agent-a57b39e7242d0e520` (c037edb) | | |
 | Z6-F7 kalıp render | 1.15.0 | Regular pilotu ONAY BEKLİYOR (ikinci RED sonrası) | `is/c` (85c6323) | K2 (izdüşüm testi) | Bıyık izleri ve kırışık zayıf (A'nın notu) |
 | is/b | | Tamamı birleşmiş | | | |
 | İyileştirme listesi | 1.14.1–1.18.0 | Onaylandı (değişikliklerle) | main | | ANA_PLAN sürüm bölümlerine işlendi |
