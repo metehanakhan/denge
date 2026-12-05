@@ -7,6 +7,7 @@ import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiK
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
+import { SURUM } from '../surum.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
 export const SAGLIK_SORULARI = [
@@ -50,6 +51,8 @@ export const GUN_TIPI = [
 // devamıdır; numara almaz. Neden, akıllı saat, deneyim ve bildirim izni ilk günlerde Bugün'de sorulur (js/tanis.js).
 export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'hesap', 'plan'];
 export const NUMARALI = EKRANLAR.slice(0, EKRANLAR.indexOf('hiz') + 1);
+// Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz); Neler yeni 1. kartı bu sayıyı gösterir
+export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e));
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
 export function ilerleme(i) {
   const s = NUMARALI.indexOf(EKRANLAR[i]);
@@ -318,6 +321,8 @@ function bitir() {
     // Eski profillerde bu alanlar yok: onlara soru sorulmaz, protein tam hedefle sürer.
     s.profil.tanis = tanisBaslangici(t);
     s.profil.proteinKademe = true;
+    // 1.15.0 §2.8: kurulumu yeni bitiren bu sürümle tanışmış sayılır, "Neler yeni" kartları çıkmaz
+    s.gorulenSurum = SURUM;
     // Rehberli programla başlanır; "Daha önce kalori saydın mı?" sorusuna "Evet" (taslakta ya da ilk günlerde) denirse
     // program kapanır; kapatan 'deneyim' olduğu için kalan sorular yine gelir (program.js gununGorevleri).
     const deneyimli = t.deneyim === 'var';

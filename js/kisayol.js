@@ -56,6 +56,10 @@ export async function kisayollariKur({ eklentiAl = eklenti } = {}) {
 }
 
 const dinlenen = new WeakSet();
+// Bu açılışta bir kısayol geldi mi (1.15.0 §2.8): "Neler yeni" soğuk başlatmada kısayolla açıldıysa ertelenir
+// (açılırsa kısayol "açık pencere" diye yok sayılırdı). js/surumNotlari.js nelerYeniKontrol okur.
+let kisayolGeldiMi = false;
+export const kisayolGeldi = () => kisayolGeldiMi;
 // Açılışta bir kez (js/app.js, yalnız APK)
 export async function kisayolBaslat({ eklentiAl = eklenti, konum = globalThis.location, simdi, acikKatman, bildir } = {}) {
   const ks = eklentiAl('AppShortcuts');
@@ -69,6 +73,6 @@ export async function kisayolBaslat({ eklentiAl = eklenti, konum = globalThis.lo
   }
   const isle = kisayolIsleyici({ konum, simdi, acikKatman, bildir });
   dinlenen.add(ks);
-  try { await ks.addListener('click', (e) => isle(e?.shortcutId)); } catch { dinlenen.delete(ks); }
+  try { await ks.addListener('click', (e) => { kisayolGeldiMi = true; isle(e?.shortcutId); }); } catch { dinlenen.delete(ks); }
   return true;
 }
