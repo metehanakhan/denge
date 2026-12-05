@@ -237,9 +237,9 @@ function slotDuzenleAc(a, o, sonra) {
         </div>`;
       }).join('') || '<div class="bos-durum">Boş</div>'}</div>
       <p class="ikincil kucuk">Gün toplamı ${sayi(gk)} / ${sayi(hedef)} kcal${Math.abs(gk - hedef) > hedef * TOLERANS ? ', hedeften %5\'ten fazla uzak' : ''}</p>
-      <div class="satir" style="gap:var(--b-2)">
-        <button class="dugme ikincil-d esnek" data-ekle>${ikon('arti', 'k')} Tarif ekle</button>
-        ${s.length ? `<button class="dugme hayalet esnek" data-ana>Ana tarifi değiştir</button>` : ''}
+      <div class="ikili-eylem">
+        <button class="dugme ikincil-d" data-ekle>${ikon('arti', 'k')} Tarif ekle</button>
+        ${s.length ? `<button class="dugme hayalet" data-ana>Ana tarifi değiştir</button>` : ''}
       </div>
       <button class="dugme tam" data-kapat>${ikon('tamam', 'k')} Tamam</button>`;
   };
