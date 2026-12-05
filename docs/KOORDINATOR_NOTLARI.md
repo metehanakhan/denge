@@ -412,6 +412,22 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — DENETİM 8 PAKET 1 HAZIR: `v1.14.2-on` için ÖN SÜRÜM ONAYI BEKLİYOR (5 Aralık)
+- **Kapsam:** A1–A8 ve bütün B. Kalori (?) kartında A4. Ölçüm modundaki geç geri çağrı hatası (duman testindeki ara sıra konsol hatası, `js/olcumModu.js`).
+- **main:** dd006b6, sürüm 1.14.2. Dallar: hikâye kartları (`worktree-agent-ac777d7d6dcafd686`) ve `d8/paket1b`; ikisi de iki K3 turundan geçti. Son birleşik K3'te tek engel çıktı (1. haftada adım kartı "hedefine eklendi"); 55a5d55'te düzeltildi.
+- **Kapılar:** birim 353/353; `hikaye-tasma` 1.626 kart temiz; birleşik K3'te 6.552 kart, A1 0 px; §E hareketli ölçüm 1.239 ilk kart, önbelleksiz, en büyük kayma 0 px; duman 28/28; taşma yok; K8 tamam. Gizlilik TEMİZ (yedek klonla), ad taraması 0.
+- **Görüntüler:**
+  - A1, A2 ve B: `docs/tasarim/onay/denetim8/once/` ve `sonra/` (372'şer). Ölçüm tablosu: `OLCUM.md`.
+  - A3–A8: `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-...png`, A5 sınır senaryosu `A5-sinir-*` dahil.
+- **Telefon testi:** `docs/TELEFON_TESTI.md`, 1.14.2 bölümü (8 madde).
+- **İstenen:** `v1.14.2-on` ön sürümü için onay. Yalnız etiket gönderilir; main push, Pages ve kalıcı sürüm yok (K9). Onaydan sonra kalıcı 1.14.1 yerine kalıcı 1.14.2 önerilir: 1.14.1 telefon "tamam"ı da bunu kapsar.
+- **Bilinen açıklar:**
+  - Günlük harcama yığınındaki sindirim payı %10 varsayımı.
+  - Ön ve arka siluet aynı çizim.
+  - "aksam" konusunun 2. kartında kabarcık çizimi.
+  - `protein` bilgi kartı 1. haftada da "g kaldı" diyor. Bu protein hakkında, kalori değil; kural kapsamında mı?
+  - Kurulumdaki "Nasıl hesapladık?" kartı "N kcal her gün" diyor.
+
 ### DENETİM 8 PAKET 1 (A1, A2, B) — ONAY BEKLİYOR (5 Aralık; dal `worktree-agent-ac777d7d6dcafd686`, yerel, gönderilmedi)
 - **A1 kart kayması:** görsel alanı sabit (`clamp(180px, 34vh, 260px)`), metin üst hizalı, düğme altta; pencere yüksekliği konu başına (görsel + 88 px + o konunun en uzun metni, `hikaye.js` ölçer). Süzülme kalktı, belirme yalnız saydamlık. Manken resmi sabit kutuda (yüklenince kayma yok).
 - **A1 ölçüm:** önce en çok görsel 58,5 px, başlık 143,4 px; sonra 360×640, 390×844, 412×915'te 0 px (bütün konular, yeni ve demo, iki tema, önbelleksiz). Hareketli modda 0,15 sn / 1,2 sn farkı 0 px. Tablo: `docs/tasarim/onay/denetim8/OLCUM.md`.
