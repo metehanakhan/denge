@@ -28,9 +28,10 @@ Son güncelleme: 5 Aralık 2026, A. GEÇMİŞ TEMİZLENDİ (koordinatörce kabul
 | K8 kelime bütçesi dumana | 1.14.1 | Bitti | main (4feac26) | | |
 | K9 ön sürüm akışı | 1.14.1 | Çalıştı: v1.14.1-on Pre-release | main (feb8f9b) | | Kullanıcı telefonda deniyor |
 | Z6-F2 pantolon beli klibi | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (bff48f2) | Gizlilik TEMİZ, birim 397/397 | 5. kartta W yalnız çipte |
-| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | K3 ENGELLİ (Gün teması karşıtlığı), ajan düzeltiyor | `devam-saglik` (3d8f79a) | K2 402/402, duman 27/27 | Tıbbi eşikler doğru |
+| Y-05–Y-08 sağlık ve koç gösterimleri, K8 üç saat | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (be7d760) | K2 440/440, duman 27/27, K3 (karşıtlık engeli düzeltildi) | Tasarım onayı bekliyor; tansiyon 1. evre ve acil görüntüleri eklendi |
 | Z6-F7 kalıp render | 1.15.0 | Regular pilotu ONAY BEKLİYOR (ikinci RED sonrası) | `is/c` (85c6323) | K2 (izdüşüm testi) | Bıyık izleri ve kırışık zayıf (A'nın notu) |
-| Denetim 8 Paket 1: A1, A2, B (hikâye kartları) + A4 kalori kartı | 1.14.2 | Bitti, K3 sürüyor | `worktree-agent-ac777d7d6dcafd686` (068a1ef) | K2 338/338, duman 28/28, hikaye-tasma temiz | Sonra `on/1.15.0`a |
-| Denetim 8 Paket 1: A3–A8 | 1.14.2 | Bitti, K3 sürüyor | `d8/paket1b` (56484c0) | K2 343/343, duman 27/27, K7, K8 | Sonra `on/1.15.0`a |
+| Denetim 8 Paket 1: A1, A2, B (hikâye kartları) + A4 kalori kartı | 1.14.2 | K3 ENGELLİ (uydurma şeker haftası, 1. haftada "kaldı"), ajan düzeltiyor | `worktree-agent-ac777d7d6dcafd686` | K2 338/338, duman 28/28 | A1 0 px bağımsız doğrulandı |
+| Denetim 8 Paket 1: A3–A8 | 1.14.2 | K3 ENGELLİ (A5 sayımı grafikle çelişebilir), ajan düzeltiyor | `d8/paket1b` | K2 343/343, duman 27/27 | A4 tek kaynak gerilemesiz doğrulandı |
+| Denetim 8 Paket 2a: D1–D8 (Y4 koşulları), C21–C29 (Ölçüm) | 1.15.0 | Ajan çalışıyor | `d8/paket2a` (on/1.15.0 tabanlı) | | Paket 2 kalanı (Bugün, Öğünler, İlerleme, Araçlar, alt sayfalar) Paket 1 birleşince |
 | is/b | | Tamamı birleşmiş | | | |
 | İyileştirme listesi | 1.14.1–1.18.0 | Onaylandı (değişikliklerle) | main | | ANA_PLAN sürüm bölümlerine işlendi |
