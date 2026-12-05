@@ -26,7 +26,7 @@ const ARA_ETIKETSIZ = `const { store, anahtar, gunEkle } = await import('/js/sto
 const DAHA_TIKLA = (e) => `document.querySelector('[data-e="${e}"]')?.click();`;
 export const SAHNELER = [
   { id: 'C30-hareket', rota: 'ilerleme', hedef: '[data-tur="hareket"]' },
-  { id: 'C31-harcama', rota: 'ilerleme', metin: 'Gerçek harcaman', profiller: ['yeni', 'demo', 'tarti-7'] },
+  { id: 'C31-harcama', rota: 'ilerleme', hedef: '[data-harcama]', metin: 'Gerçek harcaman', profiller: ['yeni', 'demo', 'tarti-7'] },
   { id: 'C32-kocnot', rota: 'ilerleme', hazirlaOnce: ARA_ETIKETSIZ, hedef: '[data-icgoru]', profiller: ['yeni', 'demo', 'tarti-30'] },
   { id: 'C33-beden', rota: 'ilerleme', hedef: '[data-beden-gecmis]', profiller: ['yeni', 'demo', 'beden-yapay'] },
   { id: 'C34-kalori', rota: 'ilerleme', hedef: '[data-tur="kalori"]' },
@@ -63,7 +63,7 @@ async function ortala(e) {
     await js(`document.querySelector(${JSON.stringify(e.hedef)})?.scrollIntoView({ block: 'center' })`);
   } else if (e.metin) {
     await js(`const k = document.querySelector(${JSON.stringify(e.icinde || '#icerik')}); if (!k) return false;
-      const el = [...k.querySelectorAll('b, span, p, li, div, h2')].find((x) => !x.children.length && x.textContent.includes(${JSON.stringify(e.metin)}));
+      const el = [...k.querySelectorAll('b, span, p, li, div, h2')].filter((x) => x.textContent.includes(${JSON.stringify(e.metin)})).at(-1); // en içteki (C40 sarmalayıcısıyla da)
       if (el) el.scrollIntoView({ block: 'center' }); return !!el;`);
   }
   await bekle(450);

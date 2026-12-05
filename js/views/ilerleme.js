@@ -1,7 +1,7 @@
 // İlerleme: kilo trendi, tahmin, uyarlanabilir harcama, kalori geçmişi, ölçü grafikleri.
 import { store, anahtar, gunEkle, gunFarki } from '../store.js';
 import { kocKarti } from '../kocKarti.js';
-import { sayacDegeri, eklenenSeker, hareketGorunumu, ogrenmeIlerleme } from '../calc.js';
+import { sayacDegeri, eklenenSeker, hareketGorunumu, ogrenmeIlerleme, ogrenmeCumlesi, OGRENME_EKSIK } from '../calc.js';
 import { plan, trend, haftalikHiz, tahmin, uyarlanabilirTdee, gunToplam, tdeeFormul, sonOlcumler, hallYolu, tamamlanmis, kiloKoridoru, hizliKayip } from '../calc.js';
 import { BOLGELER } from '../content.js';
 import { ortak } from '../ortak.js';
@@ -108,13 +108,16 @@ export function render(kok) {
   } else if (u.bekci) {
     tdeeIcerik = kocKarti({ seviye: 'bilgi', simge: 'hesap', ust: 'Harcama', baslik: 'Kayıtlarında bir şey eksik olabilir', kompakt: true, metin: `Hesaplanan harcama (~<b>${sayi(u.tdee)} kcal</b>) formülden çok uzak; hedefini değiştirmedik.`, eylemler: [{ ad: 'Birlikte bakalım', attr: 'data-hikaye="neden-bekci"' }] });
   } else if (u.guven === 'dusuk') {
-    // Denetim 8 / C31: anlamsız boş mezura yerine öğrenme günü çubuğu ("Öğrenme 3/14 gün"; ilk 14 gün, calc.js)
+    // Denetim 8 / C31 (K3): boş mezura yerine güvenin gerçek koşulu: "Tamamlanan gün n/7"; gün yeterli olup güven
+    // düşükse eksik koşul yazılır; alt cümle aynı ölçüyle (calc.js ogrenmeIlerleme, ogrenmeCumlesi)
     const og = ogrenmeIlerleme(u);
+    const ek = og.eksik && og.eksik !== 'gun' ? OGRENME_EKSIK[og.eksik] : '';
     tdeeIcerik = `<p>Öğreniyor: şu an ~<b>${sayi(u.tdee)} kcal</b> (± ${sayi(u.tdee_sd)} kcal)</p>
-      <div class="ogrenme-cubuk" data-ogrenme role="progressbar" aria-valuemin="0" aria-valuemax="${og.toplam}" aria-valuenow="${og.gun}" aria-label="Öğrenme ${og.gun}/${og.toplam} gün">
-        <div class="oc-ust"><span>Öğrenme</span><b>${og.gun}/${og.toplam} gün</b></div>
-        <div class="oc-cubuk"><i style="width:${((og.gun / og.toplam) * 100).toFixed(1)}%"></i></div></div>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Hedefin ${u.hazirTarih ? `~${tarihYaz(u.hazirTarih, true)}` : 'güven orta olunca'} buna göre ayarlanır. ${nasil}</p>`;
+      <div class="ogrenme-cubuk" data-ogrenme role="progressbar" aria-valuemin="0" aria-valuemax="${og.toplam}" aria-valuenow="${og.gun}" aria-label="Tamamlanan gün ${og.gun}/${og.toplam}${ek ? `, ${ek.toLocaleLowerCase('tr')}` : ''}">
+        <div class="oc-ust"><span>Tamamlanan gün</span><b>${og.gun}/${og.toplam}</b></div>
+        <div class="oc-cubuk"><i style="width:${(og.oran * 100).toFixed(1)}%"></i></div>
+        ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
   } else {
     const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal, formülle yarı yarıya.` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `

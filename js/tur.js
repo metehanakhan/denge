@@ -30,6 +30,7 @@ document.addEventListener('click', (e) => {
 // satır kırılması yok, dokunulmaz. Bütün (?) düğmeleri (soru(), ayrintiSoru(), elle yazılan class="soru") için tek yer:
 // sayfaya eklenen her düğmeyi gözlemci yakalar.
 export const SORU_SAR = 'soru-sar';
+export const SORU_KELIME_EN_COK = 16; // daha uzun son kelime sarılmaz (dar başlıkta taşmasın)
 export function soruYapistir(kok, esnekMi = (el) => /flex|grid/.test(getComputedStyle(el).display)) {
   const liste = kok?.matches?.('.soru') ? [kok] : [...(kok?.querySelectorAll?.('.soru') || [])];
   for (const b of liste) {
@@ -37,7 +38,7 @@ export function soruYapistir(kok, esnekMi = (el) => /flex|grid/.test(getComputed
     if (!ust || ust.nodeType !== 1 || ust.classList?.contains(SORU_SAR) || esnekMi(ust)) continue;
     const o = b.previousSibling;
     const m = o?.nodeType === 3 && o.data.match(/(\S+)(\s*)$/);
-    if (!m) continue;
+    if (!m || [...m[1]].length > SORU_KELIME_EN_COK) continue; // K3: çok uzun kelime nowrap ile taşmasın
     const d = b.ownerDocument;
     const sar = d.createElement('span');
     sar.className = SORU_SAR;

@@ -2,7 +2,7 @@
 import { store, anahtar, ramazanMi, gunFarki } from './store.js';
 import { plan } from './calc.js';
 import { MOD, MODLAR, modDurumu, bakimaGec, kayibaDon, molaBaslat, bakimOnerisi, geriKazanim, molaOnerisi, ertele, ramazanAyar } from './mod.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit, saatGirdi, saatDuzelt } from './ui.js';
 
 export function modKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
@@ -74,8 +74,8 @@ export function modlarAc() {
         <div class="form-izgara">
           <div class="alan"><label>Başlangıç</label>${tarihAlani({ deger: r.bas, veri: 'data-rz="bas"', etiket: 'Başlangıç' })}</div>
           <div class="alan"><label>Bitiş</label>${tarihAlani({ deger: r.bit, veri: 'data-rz="bit"', etiket: 'Bitiş' })}</div>
-          <div class="alan"><label>Sahur (imsak)</label><input class="girdi" type="time" data-rz="sahur" value="${r.sahur}"></div>
-          <div class="alan"><label>İftar</label><input class="girdi" type="time" data-rz="iftar" value="${r.iftar}"></div>
+          <div class="alan"><label>Sahur (imsak)</label>${saatGirdi({ deger: r.sahur, attr: 'data-rz="sahur"', etiket: 'Sahur saati' })}</div>
+          <div class="alan"><label>İftar</label>${saatGirdi({ deger: r.iftar, attr: 'data-rz="iftar"', etiket: 'İftar saati' })}</div>
         </div>
         ${ramazanMi() ? '<span class="rozet">Bugün Ramazan modu etkin</span>' : ''}
       </div>`;
@@ -100,6 +100,7 @@ export function modlarAc() {
     store.guncelle((s) => {
       const r = { ...ramazanAyar(s.profil) };
       if (rz.matches('[data-rz-acik]')) r.acik = rz.checked;
+      else if (rz.matches('[data-saat-24]')) { const v = saatDuzelt(rz.value); if (v) r[rz.dataset.rz] = v; } // C47: 24 saat
       else if (rz.value) r[rz.dataset.rz] = rz.value;
       if (r.bit < r.bas) r.bit = r.bas;
       s.profil.ramazan = r;

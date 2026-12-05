@@ -23,6 +23,7 @@ const { soruYapistir, SORU_SAR } = await import('../js/tur.js');
 const { icgoruKocKarti } = await import('../js/kocEkran.js');
 const { kayitNoktalari } = await import('../js/program.js');
 const E = await import('../js/bedenEkran.js');
+const { YENI_TARTI } = await import('../tools/profiller.mjs');
 
 const KOK = join(import.meta.dirname, '..');
 const oku = (y) => readFileSync(join(KOK, y), 'utf8');
@@ -55,6 +56,12 @@ test('C30: ilk haftada Hareket kartı 7 günlük çubuk + kesikli hedef ve "Hede
   assert.equal(g.hedef, 5000, 'varsayılan hedef (3 günden az geçmiş)');
   kur([0, 1, 2, 9, 10]);
   assert.equal(calc.hareketGorunumu(bugun).tur, 'haftalik', 'iki haftada adım: haftalık kutular');
+  // K3: tek dolu hafta geçmişteyse (adım yalnız 9–11 gün önce) günlük çubuk yok; başlık ve grafik aynı haftayı gösterir
+  kur([9, 10, 11]);
+  const gecmis = calc.hareketGorunumu(bugun);
+  assert.equal(gecmis.tur, 'haftalik', 'yalnız geçmiş haftada adım: haftalık kutular');
+  assert.equal(gecmis.haftalar.at(-1).gun, 0);
+  assert.ok(gecmis.haftalar.some((h) => h.gun === 3));
   // Çizim: 7 çubuk (16 px), kesikli hedef çizgisi
   const svg = charts.inceCubuklar({ degerler: g.gunler.map((x) => x.adim), hedef: g.hedef, etiketler: ['a', 'b', 'Bugün'], enGenis: 16, genislik: 320 });
   assert.equal((svg.match(/class="g-cubuk/g) || []).length, 4);
@@ -68,16 +75,55 @@ test('C30: ilk haftada Hareket kartı 7 günlük çubuk + kesikli hedef ve "Hede
   assert.equal(ui.sayi(5000), '5.000');
 });
 
-test('C31: öğrenirken boş mezura yok; "Öğrenme 3/14 gün" ilerleme çubuğu', () => {
-  assert.equal(calc.OGRENME_GUN, 14);
-  assert.deepEqual(calc.ogrenmeIlerleme({ sure: 3 }), { gun: 3, toplam: 14 });
-  assert.deepEqual(calc.ogrenmeIlerleme({ sure: 40 }), { gun: 14, toplam: 14 });
-  assert.deepEqual(calc.ogrenmeIlerleme(null), { gun: 0, toplam: 14 });
+// C31 senaryoları: tartılar "yeni" profilinin ilk tartısından (YENI_TARTI) günde 0,1 kg iner; öğün kaydı yapay
+function senaryoC31({ gun = 28, tamam = true, tartiYok = 0 } = {}) {
+  const bugun = anahtar();
+  store.sifirla();
+  store.guncelle((s) => {
+    Object.assign(s.profil, { cinsiyet: 'e', yas: 35, boy: 188, kilo: YENI_TARTI[0], hedefKilo: 95, aktivite: 1.375, hiz: 0.75, saglik: {}, uyarlanabilir: true, kurulum: true });
+    for (let i = gun; i >= 1; i--) {
+      const t = gunEkle(bugun, -i);
+      if (i > tartiYok) s.tarti.push({ t, kg: Math.round((YENI_TARTI[0] - (gun - i) * 0.1) * 10) / 10 });
+      if (tamam) s.gunler[t] = { tamam: true, ogun: { kahvalti: [{ id: 'c31-' + i, ad: 'Örnek öğün', k: 2100, p: 110, c: 230, f: 70 }], ogle: [], aksam: [], ara: [] } };
+    }
+  });
+  return calc.uyarlanabilirHam(bugun);
+}
+test('C31: "Tamamlanan gün n/7" güvenin gerçek koşuluna bağlı; çubuk yalnız güven düşükten çıkınca tam; cümle aynı ölçü', () => {
+  assert.equal(calc.OGRENME_GUN, calc.TDEE_AYAR.enAzKayitli);
+  // 1) Tartı var, hiç gün tamamlanmamış: 0/7, çubuk boş, takvim günü sayılmaz (28 gün geçse de)
+  let u = senaryoC31({ tamam: false });
+  let og = calc.ogrenmeIlerleme(u);
+  assert.equal(u.guven, 'dusuk');
+  assert.deepEqual([og.gun, og.toplam, og.tamam, og.eksik, og.oran], [0, 7, false, 'gun', 0]);
+  assert.equal(calc.ogrenmeCumlesi(og), '7 gün daha tamamlayınca hedefin buna göre ayarlanır.');
+  // 2) Tam kayıt (28 gün tamam, her gün tartı): güven düşükten çıkar, çubuk tam
+  u = senaryoC31();
+  og = calc.ogrenmeIlerleme(u);
+  assert.notEqual(u.guven, 'dusuk', `güven ${u.guven}, sd ${u.tdee_sd}`);
+  assert.deepEqual([og.gun, og.tamam, og.eksik, og.oran], [7, true, null, 1]);
+  assert.equal(calc.ogrenmeCumlesi(og), 'Hedefin bu harcamaya göre ayarlanıyor.');
+  // 3) Eski tartı (son 20 günde tartı yok): gün yeterli ama güven düşük; eksik koşul yazılır, çubuk dolmaz
+  u = senaryoC31({ tartiYok: 20 });
+  og = calc.ogrenmeIlerleme(u);
+  assert.equal(u.guven, 'dusuk');
+  assert.equal(u.sonTartiYeni, false);
+  assert.deepEqual([og.gun, og.tamam, og.eksik], [7, false, 'tarti']);
+  assert.ok(og.oran < 1, 'güven düşükken çubuk dolu değil');
+  assert.equal(calc.OGRENME_EKSIK.tarti, 'Son tartı 14 günden eski');
+  assert.equal(calc.ogrenmeCumlesi(og), 'Yeniden tartılınca hedefin buna göre ayarlanır.');
+  // 4) Gün ve tartı tamam, belirsizlik yüksek: "Tartılar henüz az"
+  og = calc.ogrenmeIlerleme({ tdee: 2800, guven: 'dusuk', kayitliToplam: 9, sonTartiYeni: true });
+  assert.deepEqual([og.gun, og.eksik, og.oran], [7, 'belirsiz', 0.9]);
+  // Kart: mezura yok, takvim tarihi yok, etiket ve cümle calc.js'ten
   const il = oku('js/views/ilerleme.js');
   const dal = il.slice(il.indexOf("u.guven === 'dusuk'"), il.indexOf('} else {', il.indexOf("u.guven === 'dusuk'")));
   assert.ok(!/mezura\(/.test(dal), 'öğrenme dalında mezura yok');
+  assert.ok(!/hazirTarih/.test(dal), 'öğrenme dalında takvim tarihi yok');
   assert.match(dal, /role="progressbar"/);
-  assert.match(dal, /<span>Öğrenme<\/span><b>\$\{og\.gun\}\/\$\{og\.toplam\} gün<\/b>/);
+  assert.match(dal, /<span>Tamamlanan gün<\/span><b>\$\{og\.gun\}\/\$\{og\.toplam\}<\/b>/);
+  assert.match(dal, /width:\$\{\(og\.oran \* 100\)\.toFixed\(1\)\}%/);
+  assert.match(dal, /\$\{ogrenmeCumlesi\(og\)\}/);
 });
 
 test('C32: koçun notunda tırnak eke yapışmaz: "Ara öğün eklerken “Neden yedin?” sorusuna dokun."', () => {
@@ -125,9 +171,12 @@ test('C35: kilo lejantı iki sütunlu ızgara; son değer balonu noktaları ört
   assert.equal(yukari.by, 30);
   // Kilo grafiği: trend ve noktalar inen, son nokta en altta (demo biçimi); balon dikdörtgeninde nokta yok
   const bugun = anahtar();
-  const noktalar = Array.from({ length: 40 }, (_, i) => ({ t: gunEkle(bugun, i - 39), y: 120 - i * 0.18 + (i % 4 ? 0 : 0.6) }));
-  const trend = noktalar.map((p, i) => ({ t: p.t, y: 120 - i * 0.16 }));
-  const svg = charts.bolgeCizgi({ noktalar, trend, yAralik: [112, 121], birim: 'kg', genislik: 296, yukseklik: 200, bitis: bugun });
+  // Eğri tools/profiller.mjs'ten: "yeni" profilinin üç tartısı (YENI_TARTI) aynı eğimle 40 güne uzatılır, her 4. gün su
+  const egim = (YENI_TARTI[2] - YENI_TARTI[0]) / 3;
+  const noktalar = Array.from({ length: 40 }, (_, i) => ({ t: gunEkle(bugun, i - 39), y: YENI_TARTI[0] + i * egim + (i % 4 ? 0 : 0.6) }));
+  const trend = noktalar.map((p, i) => ({ t: p.t, y: YENI_TARTI[0] + i * egim * 0.9 }));
+  const yAralik = [Math.floor(Math.min(...noktalar.map((p) => p.y))) - 1, Math.ceil(YENI_TARTI[0]) + 1];
+  const svg = charts.bolgeCizgi({ noktalar, trend, yAralik, birim: 'kg', genislik: 296, yukseklik: 200, bitis: bugun });
   const [, bx, by] = svg.match(/<g class="g-balon" transform="translate\(([\d.]+) ([\d.-]+)\)"><rect width="(\d+)"/).map(Number);
   const bw = +svg.match(/<g class="g-balon"[^>]*><rect width="(\d+)"/)[1];
   const daireler = [...svg.matchAll(/<circle class="g-nokta[^"]*" data-i="\d+" cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => [+m[1], +m[2]]);
@@ -174,6 +223,9 @@ test('C39: yüzdeye iyelik eki okunuşa göre: "yolun %1\'i"', () => {
   const d = oku('js/views/daha.js');
   assert.match(d, /<span class="dp-yuzde"><small>yolun<\/small>\$\{yuzdeIyelik\(yol \* 100\)\}<\/span>/);
   assert.ok(!/%\$\{sayi\(yol \* 100\)\}<small>yolun/.test(d));
+  // Ekran okuyucu "yolun yüzde 24'ü" der ("%24'ü" yüzde işaretini okumayabilir)
+  assert.match(d, /aria-label="Hedefe giden yolun yüzde \$\{sayi\(yol \* 100\)\}'\$\{iyelikEki\(yol \* 100\)\} tamamlandı"/);
+  assert.equal(`yüzde ${ui.sayi(24)}'${ui.iyelikEki(24)}`, "yüzde 24'ü");
   assert.ok(!oku('js/views/ilerleme.js').includes('</b><span>yolun tamamlandı'), 'İlerleme: "%24 yolun tamamlandı" yok');
 });
 
@@ -203,6 +255,8 @@ test('C40: (?) düğmesi son kelimeyle kırılmayan sarmalayıcıda; esnek kapsa
   assert.equal(p.yazi, '[Kilo(?)]', 'boşluksuz kelime de');
   p = kur('Protein ', 'flex'); soruYapistir(p, esnek);
   assert.equal(p.yazi, 'Protein (?)', 'esnek kapsayıcı değişmez');
+  p = kur('Kişiselleştirilmişhedeflerimizden '); soruYapistir(p, esnek);
+  assert.equal(p.yazi, 'Kişiselleştirilmişhedeflerimizden (?)', 'çok uzun son kelime sarılmaz (dar başlıkta taşmasın)');
   p = kur('\n   '); soruYapistir(p, esnek);
   assert.equal(p.yazi, '\n   (?)', 'önünde kelime yoksa dokunmaz');
   assert.equal(SORU_SAR, 'soru-sar');
@@ -265,21 +319,31 @@ test('C46: tansiyonda Nabız alanı da örnek değer gösterir ("ör. 72")', () 
   assert.equal((form.match(/placeholder="ör\. \d+"/g) || []).length, 3, 'büyük, küçük, nabız');
 });
 
-test('C47: saat girişleri 24 saatlik ("08:00"), tarayıcının yerel biçimi (ör. "08:00 AM") yok', () => {
-  const d = { '8': '08:00', '830': '08:30', '0830': '08:30', '8:30': '08:30', '8.30': '08:30', '23:59': '23:59', '0000': '00:00', '83:0': '08:30', '': '' };
+test('C47: saat girişleri 24 saatlik ("08:00"); yarım saat ve AM/PM geçersiz; imleç ortada kalır; ipucu; type="time" yok', () => {
+  const d = { '8': '08:00', '830': '08:30', '0830': '08:30', '8:30': '08:30', '8.30': '08:30', '23:59': '23:59', '0000': '00:00', '': '' };
   for (const [g, c] of Object.entries(d)) assert.equal(ui.saatDuzelt(g), c, g);
-  for (const g of ['24:00', '2460', '12:75', '12345', 'abc']) assert.equal(ui.saatDuzelt(g), null, g);
+  // K3: ":" varsa iki yanı tam; yarım saat gece 02:15 / 01:23 olmaz; AM/PM ve harf reddedilir
+  for (const g of ['24:00', '2460', '12:75', '12345', 'abc', '12:3', '21:5', '83:0', '8:30 PM', '8:30PM', '08:30 am', '7 öö', ':30', '8:']) assert.equal(ui.saatDuzelt(g), null, g);
+  // Yazarken: imleç sondaysa ":" kendiliğinden; ortadan düzeltmede dokunulmaz (imleç sona atlamaz)
+  assert.equal(ui.saatYaziyor('083', 3), '08:3');
+  assert.equal(ui.saatYaziyor('0830', 4), '08:30');
+  assert.equal(ui.saatYaziyor('08:530', 3), null, 'ortada düzeltme: değer yeniden yazılmaz');
   const h = ui.saatGirdi({ deger: '7:05', attr: 'data-saat="kahvalti"', etiket: 'Kahvaltı saati', sinif: 'saat-girdi' });
   assert.match(h, /type="text" inputmode="numeric"/);
   assert.match(h, /value="07:05"/);
-  assert.match(h, /data-saat-24 data-saat="kahvalti" aria-label="Kahvaltı saati"/);
+  const ip = h.match(/aria-describedby="([^"]+)"/)[1];
+  assert.match(h, new RegExp(`<span class="sr-only" id="${ip}">24 saat, ör\\. 08:30</span>`));
+  assert.match(h, /data-saat-24 aria-describedby="[^"]+" data-saat="kahvalti" aria-label="Kahvaltı saati"/);
+  assert.notEqual(ui.saatGirdi().match(/aria-describedby="([^"]+)"/)[1], ip, 'her girişin ipucu kimliği ayrı');
   assert.equal(ui.saatOku({ value: '930' }), '09:30');
-  assert.equal(ui.saatOku({ value: '99:99' }, '08:00'), '08:00');
-  // Hatırlatma, Eğer–o ve uyku girişleri kendi seçicide; type="time" yalnız henüz birleşmemiş modEkran.js'te (d8/paket2a)
-  const zaman = kaynaklar.filter(({ k }) => /type="time"/.test(k)).map(({ f }) => f);
-  assert.deepEqual(zaman, ['js/modEkran.js']);
+  assert.equal(ui.saatOku({ value: '12:3' }, '08:00'), '08:00');
+  // Yapıştırma dinleyicisi saatDuzelt'ten geçmeyeni yazmaz
+  assert.match(oku('js/ui.js'), /addEventListener\('paste', [^]*?e\.preventDefault\(\);[^]*?saatDuzelt\(e\.clipboardData/);
+  // Bütün saat girişleri kendi seçicide (modEkran sahur/iftar dahil); type="time" hiçbir yerde yok
+  assert.deepEqual(kaynaklar.filter(({ k }) => /type="time"/.test(k)).map(({ f }) => f), []);
+  assert.match(oku('js/modEkran.js'), /saatGirdi\(\{ deger: r\.sahur[^]*saatGirdi\(\{ deger: r\.iftar/);
+  assert.match(oku('js/modEkran.js'), /rz\.matches\('\[data-saat-24\]'\)\) \{ const v = saatDuzelt\(rz\.value\)/);
   assert.match(oku('js/views/daha.js'), /saatGirdi\(\{ deger: ay\[h\.id\]\.saat/);
   assert.match(oku('js/kocEkran.js'), /saatGirdi\(\{ deger: d\.saat/);
-  // Saat yazıları da 24 saat (Health Connect son eşitleme)
   assert.match(oku('js/views/daha.js'), /hourCycle: 'h23'/);
 });

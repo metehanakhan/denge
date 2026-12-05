@@ -5,7 +5,7 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, saatGirdi, saatOku } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
@@ -60,7 +60,7 @@ export function render(kok) {
           const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - tk) / (bas - p.hedefKilo))) : 0;
           return `<div class="dp-yol">
             <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span class="dp-yuzde"><small>yolun</small>${yuzdeIyelik(yol * 100)}</span><span>Hedef<b>${ondalikSabit(p.hedefKilo)}<small>kg</small></b></span></div>
-            <div class="dp-cubuk" role="img" aria-label="Hedefe giden yolun ${yuzdeIyelik(yol * 100)} tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
+            <div class="dp-cubuk" role="img" aria-label="Hedefe giden yolun yüzde ${sayi(yol * 100)}'${iyelikEki(yol * 100)} tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
             <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
           </div>`;
         })()}
@@ -152,7 +152,7 @@ export function render(kok) {
       else if (x === 'ortak') ortakAc();
       else if (x === 'hc') hcAc();
       else if (x === 'sil') {
-        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam', tehlike: true })
+        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
           && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { import('../foto.js').then((m) => m.tumunuSil()).catch(() => {}); store.sifirla(); location.hash = '#/bugun'; }
       }
       return;

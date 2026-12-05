@@ -2175,6 +2175,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .oc-ust b { color: var(--metin); font-weight: 650; font-variant-numeric: tabular-nums; }
 .oc-cubuk { height: 8px; border-radius: 99px; background: rgb(var(--k-metin) / .08); overflow: hidden; }
 .oc-cubuk i { display: block; height: 100%; border-radius: inherit; background: var(--g-bant); }
+.oc-eksik { font-size: .8125rem; color: var(--g-ust-yazi); }
 /* C42: Hareketler kartında çizim üstte ortada, başlık altında tam genişlik */
 .hk-tam .hk-cizim { display: block; width: min(100%, 200px); height: auto; margin: 0 auto; }
 .hk-tam .hc-cift.hk-cizim { display: flex; width: min(100%, 240px); }
