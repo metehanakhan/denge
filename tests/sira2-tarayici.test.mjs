@@ -29,10 +29,16 @@ async function hatirlatmaAc(tema = 'koyu') {
   await git(`/?c=${++n}#/daha`);
   await js(`document.querySelector('[data-e="hatirlatma"]').click();`);
   for (let i = 0; i < 40 && !(await js(`return !!document.querySelector(${JSON.stringify(ALAN)})`)); i++) await bekle(100);
+  await bekle(500); // alt sayfanın açılış hareketi bitsin (yük altında odak kaçmasın)
 }
 // Gerçek tuşlama (Android sayısal klavyesi gibi tek tek): alanı seç, eskisini sil, karakterleri bas
 async function tusla(metin, { sec = true } = {}) {
-  if (sec) await js(`const g = document.querySelector(${JSON.stringify(ALAN)}); g.focus(); g.select();`);
+  if (sec) {
+    for (let i = 0; i < 20; i++) {
+      if (await js(`const g = document.querySelector(${JSON.stringify(ALAN)}); g.focus(); g.select(); return document.activeElement === g && g.selectionEnd - g.selectionStart === g.value.length;`)) break;
+      await bekle(100);
+    }
+  }
   for (const c of metin) {
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: c, text: c, unmodifiedText: c });
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: c });
