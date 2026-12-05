@@ -27,7 +27,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Seçenek main'de (1.14.x) de varsa düzeltme main'e girer ve v1.14.2'ye dahil olur; yoksa yalnız on/1.15.0.
    - Birim testleri: hamile, emziren ve ikisi birden; 1., 2. ve 5. hafta.
    - Kabul: hiçbir ekranda bu kullanıcıya açık, "kaldı", "aşma" ya da kilo hedefi görünmez. Önce/sonra görüntüsü bu profil için (profiller.mjs'e `hamile` profili eklenir).
-1. [ ] **v1.14.2 düzeltmeleri (main):** T1, T2 ve "aksam" 2. kart. Not: "AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR".
+1. [HAZIR 3f09a65] **v1.14.2 düzeltmeleri (main):** T1, T2 ve "aksam" 2. kart. Not: "AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR".
    - T1: rehber-saat 1. kartında alt yazıyı kaldır; numaralar yerine oklar.
    - T2: adım hedefi kartında hedef ≈ ortalamaysa tek çizgi ve "hedefin ≈ ortalaman".
    - "aksam" 2. kart: kabarcık yerine B kuralına uyan çizim.
@@ -64,6 +64,22 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
 10. [ ] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
 11. [ ] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
 12. [ ] **Ajan görevleri teftişi (koordinatör):** "Ajan görevleri" bölümündeki her işin kapsamı ve sonucu.
+
+### Sonraki dalga (koordinatör planı, 6 Aralık 01:55): Sıra 12'den sonra ya da boşta kalan ajanlar için
+Sıra boşalmasın diye eklendi. Bir ajan boştaysa ve yukarıdaki maddeler başka ajanlarda sürüyorsa buradan, aynı dosyalara dokunmayan bir iş al. Her biri ANA_PLAN'daki tasarımıyla yapılır; tasarım onayı koordinatörde.
+
+13. [ ] **1.16.0 Z2, İlerleme sekmeleri** (ANA_PLAN §3.1 ve §3.1a): Özet / Kilo / Beslenme / Vücut; sekme başına ≤ 220 kelime.
+14. [ ] **1.16.0 Y6, dışarıda ya da misafirlikte yemek** (§3.2). Koç paketi dersi 8 ("Dışarıda yemek") ile aynı veriyi kullanır.
+15. [ ] **1.16.0 Y7, bakımda +2 kg erken uyarı** (§3.3).
+16. [ ] **1.16.0 Z4a, adım eğilimiyle hızlanan harcama** (§3.7). Koordinatör girdisi (`referans.py` ve vektör) gelene kadar yalnız arayüz iskeleti ve testler.
+17. [ ] **1.16.0 Z6-F2, kalan 11 gövde ölçüsü klibi** (§3.5).
+18. [ ] **1.16.0 Z6-F4, ürüne göre beden** (§3.4).
+19. [ ] **1.16.0 Z5, yemek listesi +150** (§3.6). Koordinatör `docs/besin/LISTE_Z5.md`'yi teslim edince başlar; o zamana kadar bekler.
+
+Kurallar:
+- Gece çalışırken kullanıcıya soru sorulmaz. Karar gerekirse en güvenli seçenek yapılır ve gerekçesi rapora yazılır.
+- Push, etiket ve APK yok; yalnız "GÖNDER" satırıyla.
+- Aynı anda en çok 3 kod ajanı çalışır (makine yükü duman testini kırıyor).
 
 ## Kullanıcı görevleri
 (A buraya kullanıcının verdiği görevleri tarih, saat ve kullanıcının sözleriyle yazar. Bu akşam açılan `claude/anlatim-cilasi-e6d14b` çalışma kopyasının görevi de buraya yazılsın.)

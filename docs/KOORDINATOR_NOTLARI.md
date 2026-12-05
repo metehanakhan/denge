@@ -447,6 +447,16 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — DENETİM 8 PAKET 1 DÜZELTME HAZIR (İş sırası 1; main 3f09a65, on/1.15.0'a birleşti 64964e9) — v1.14.2-on onayı için
+- **T1:** rehber-saat 1. kart: alt yazı kalktı; kutularda numara yerine simge (saat, eşitleme, kalp, K); 3 ok = 3 adım. `hikaye-tasma` viewBox kenarına 4 px iç pay; eski kart bu payla yakalanıyor (sınandı), yenisi temiz.
+- **T2:** adım hedefi: fark < 200 adımsa tek çizgi + "hedefin ≈ ortalaman", başlık "Hedefin ortalamana yakın"; aksi hâlde etiket gerçek fark (hedef − ortalama, 100'e yuvarlı), sabit "+500" değil.
+- **(3) aksam 2:** kabarcık yerine besin tablosundan protein listesi (2 yumurta, 100 g tavuk, 1 kase süzme).
+- **(5):** kurulum "Nasıl hesapladık?" hedef kartı ve plan özeti 1. kart programlı kullanıcıda "≈N, 2. haftadan"; harcama kartı başlığı "Senin harcaman" (sayı tekrarı yok).
+- **Ek:** pazar günü demo Bugün 121 kelime oluyordu ("Pazar hazırlığı (~45 dakika)"): süre "Nasıl?"a taşındı. Duman testinde iki saat/yük bağımlılığı giderildi (hoş geldin yarışı; gece yarısı saatlik adım verisi).
+- **Kapılar:** birim 355/355; `hikaye-tasma --a1` 3.288 kart 0 px; duman 28/28; taşma yok; K8 tamam; gizlilik TEMİZ (yedek klonla).
+- **Görüntüler:** `docs/tasarim/onay/d8-duzeltme/<konu>-<kart>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png` (rehber-saat 1, sozluk-adimhedef 1, aksam 2, kurulum-hesap 3, plan-ozet 1). Önce görüntüleri 105d055 ağacından. Araç: `node tools/hikaye-cekim.mjs <once|sonra> <klasör> <konu:kart>… [--kok]`.
+- **İstenen:** koordinatör `hikaye-tasma`yı yeniden koşup onaylarsa İş sırası'na "GÖNDER: v1.14.2-on" yazması. A yalnız `refs/tags/v1.14.2-on` gönderir.
+
 ### Şef — Paket 2 birleşik son K3 (on/1.15.0 d5ffdca): ENGELLİ, Sıra 2'ye eklendi (6 Aralık)
 - **E1 (C47):** "830", "930", "8:30" yazarken "83:0" olup alandan çıkınca sessizce eski saate dönüyor; hatırlatma eski saatte kuruluyor. Yalnız dört rakam çalışıyor. Yapıştırılan "123" ise 01:23 kabul ediliyor (tutarsız).
 - **E2 (C31):** "1 gün daha tamamlayınca hedefin ayarlanır" sözü tutmuyor; 7/7'den sonra güven (sd < 220) ~20 gün daha bekliyor.
