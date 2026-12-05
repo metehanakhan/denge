@@ -19,7 +19,7 @@ const calc = await import('../js/calc.js');
 const ui = await import('../js/ui.js');
 const charts = await import('../js/charts.js');
 const { simgeKutusu, harfKutusu, simgeTonu, SIMGELER } = await import('../js/simgeler.js');
-const { soruYapistir, SORU_BOSLUK, SORU_BIRLESTIR } = await import('../js/tur.js');
+const { soruYapistir, SORU_SAR } = await import('../js/tur.js');
 const { icgoruKocKarti } = await import('../js/kocEkran.js');
 const { kayitNoktalari } = await import('../js/program.js');
 const E = await import('../js/bedenEkran.js');
@@ -177,25 +177,36 @@ test('C39: yüzdeye iyelik eki okunuşa göre: "yolun %1\'i"', () => {
   assert.ok(!oku('js/views/ilerleme.js').includes('</b><span>yolun tamamlandı'), 'İlerleme: "%24 yolun tamamlandı" yok');
 });
 
-test('C40: (?) düğmesi son kelimeyle birlikte kırılır (bölünmez boşluk / kelime birleştirici); esnek kapsayıcıya dokunulmaz', () => {
-  const metin = (data) => ({ nodeType: 3, data });
-  const kap = (display = 'block') => ({ nodeType: 1, display, children: [] });
-  const dugme = (onceki, ust = kap()) => ({ nodeType: 1, previousSibling: onceki, parentNode: ust, ownerDocument: { createTextNode: (d) => metin(d) }, matches: (s) => s === '.soru' });
-  const esnek = (el) => /flex|grid/.test(el.display);
-  const t1 = metin('Hareket '); soruYapistir(dugme(t1), esnek);
-  assert.equal(t1.data, 'Hareket' + SORU_BOSLUK);
-  const t2 = metin('belirle.\n      '); soruYapistir(dugme(t2), esnek);
-  assert.equal(t2.data, 'belirle.' + SORU_BOSLUK);
-  const t3 = metin('Kilo'); soruYapistir(dugme(t3), esnek);
-  assert.equal(t3.data, 'Kilo' + SORU_BIRLESTIR, 'boşluksuz: kelime birleştirici');
-  const t4 = metin('Protein '); soruYapistir(dugme(t4, kap('flex')), esnek);
-  assert.equal(t4.data, 'Protein ', 'esnek kapsayıcı değişmez');
-  soruYapistir(dugme(t1), esnek); assert.equal(t1.data, 'Hareket' + SORU_BOSLUK, 'ikinci kez dokunmaz');
-  // Önünde öğe varsa araya birleştirici düğüm girer
-  const eklenen = [];
-  const ust = { ...kap(), insertBefore: (n) => eklenen.push(n) };
-  soruYapistir({ ...dugme({ nodeType: 1 }, ust) }, esnek);
-  assert.deepEqual(eklenen.map((n) => n.data), [SORU_BIRLESTIR]);
+test('C40: (?) düğmesi son kelimeyle kırılmayan sarmalayıcıda; esnek kapsayıcıya dokunulmaz; gözlemci bütün sayfada', () => {
+  // En küçük DOM: düğüm ağacı, previousSibling, insertBefore/appendChild, querySelectorAll('.soru')
+  class D {
+    constructor(tip, x = '') { this.nodeType = tip; this.childNodes = []; this.parentNode = null; if (tip === 3) this.data = x; else this.className = x; }
+    get previousSibling() { const l = this.parentNode?.childNodes; const i = l ? l.indexOf(this) : -1; return i > 0 ? l[i - 1] : null; }
+    get classList() { return { contains: (c) => this.className.split(' ').includes(c) }; }
+    get ownerDocument() { return belge; }
+    matches(s) { return this.nodeType === 1 && s === '.soru' && this.classList.contains('soru'); }
+    querySelectorAll(s) { return this.childNodes.flatMap((c) => (c.nodeType === 1 ? [...(c.matches(s) ? [c] : []), ...c.querySelectorAll(s)] : [])); }
+    cikar() { if (this.parentNode) this.parentNode.childNodes.splice(this.parentNode.childNodes.indexOf(this), 1); this.parentNode = null; }
+    appendChild(n) { n.cikar(); n.parentNode = this; this.childNodes.push(n); return n; }
+    insertBefore(n, ref) { n.cikar(); n.parentNode = this; this.childNodes.splice(this.childNodes.indexOf(ref), 0, n); return n; }
+    get yazi() { return this.nodeType === 3 ? this.data : this.className === 'soru' ? '(?)' : this.className === 'soru-sar' ? `[${this.childNodes.map((c) => c.yazi).join('')}]` : this.childNodes.map((c) => c.yazi).join(''); }
+  }
+  const belge = { createElement: () => new D(1, ''), createTextNode: (x) => new D(3, x) };
+  const kur = (metin, display = 'block') => { const p = new D(1, display); p.appendChild(new D(3, metin)); p.appendChild(new D(1, 'soru')); return p; };
+  const esnek = (el) => /flex|grid/.test(el.className);
+  let p = kur('Böbrek ya da kalp hastalığında hedefi doktorunla belirle. ');
+  soruYapistir(p, esnek);
+  assert.equal(p.yazi, 'Böbrek ya da kalp hastalığında hedefi doktorunla [belirle. (?)]');
+  soruYapistir(p, esnek);
+  assert.equal(p.yazi, 'Böbrek ya da kalp hastalığında hedefi doktorunla [belirle. (?)]', 'ikinci kez sarmaz');
+  p = kur('Kilo'); soruYapistir(p, esnek);
+  assert.equal(p.yazi, '[Kilo(?)]', 'boşluksuz kelime de');
+  p = kur('Protein ', 'flex'); soruYapistir(p, esnek);
+  assert.equal(p.yazi, 'Protein (?)', 'esnek kapsayıcı değişmez');
+  p = kur('\n   '); soruYapistir(p, esnek);
+  assert.equal(p.yazi, '\n   (?)', 'önünde kelime yoksa dokunmaz');
+  assert.equal(SORU_SAR, 'soru-sar');
+  assert.match(kural('.soru-sar'), /white-space:\s*nowrap/);
   // Gözlemci bütün sayfaya bağlı (soru(), ayrintiSoru() ve elle yazılan class="soru" düğmeleri)
   assert.match(oku('js/tur.js'), /new MutationObserver\([^]*soruYapistir\(d\)[^]*\.observe\(document\.body, \{ childList: true, subtree: true \}\)/);
 });

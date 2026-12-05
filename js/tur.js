@@ -24,21 +24,27 @@ document.addEventListener('click', (e) => {
   if (ik) { e.preventDefault(); ipucuKapat(ik.dataset.ipucuKapat); }
 });
 
-// Denetim 8 / C40: (?) düğmesi tek başına alt satıra düşmez; önündeki son kelimeyle birlikte kırılır. Satır içi akışta
-// düğmeden önceki boşluk bölünmez boşluğa (U+00A0) çevrilir, boşluk yoksa araya kelime birleştirici (U+2060) girer.
-// Esnek/ızgara kapsayıcıda (ör. kart başlığı) satır kırılması yok, dokunulmaz. Bütün (?) düğmeleri (soru(), ayrintiSoru(),
-// elle yazılan class="soru") için tek yer: sayfaya eklenen her düğmeyi gözlemci yakalar.
-export const SORU_BOSLUK = ' ', SORU_BIRLESTIR = '⁠';
+// Denetim 8 / C40: (?) düğmesi tek başına alt satıra düşmez; önündeki son kelimeyle birlikte kırılır. CSS Text 3'e göre
+// satır içi düğmenin (atomik öğe) önünde, bölünmez boşluk olsa bile kırılma fırsatı vardır; bu yüzden son kelime ve düğme
+// kırılmayan bir sarmalayıcıya (span.soru-sar, white-space: nowrap) alınır. Esnek/ızgara kapsayıcıda (ör. kart başlığı)
+// satır kırılması yok, dokunulmaz. Bütün (?) düğmeleri (soru(), ayrintiSoru(), elle yazılan class="soru") için tek yer:
+// sayfaya eklenen her düğmeyi gözlemci yakalar.
+export const SORU_SAR = 'soru-sar';
 export function soruYapistir(kok, esnekMi = (el) => /flex|grid/.test(getComputedStyle(el).display)) {
   const liste = kok?.matches?.('.soru') ? [kok] : [...(kok?.querySelectorAll?.('.soru') || [])];
   for (const b of liste) {
-    if (!b.parentNode || b.parentNode.nodeType !== 1 || esnekMi(b.parentNode)) continue;
+    const ust = b.parentNode;
+    if (!ust || ust.nodeType !== 1 || ust.classList?.contains(SORU_SAR) || esnekMi(ust)) continue;
     const o = b.previousSibling;
-    if (!o) continue;
-    if (o.nodeType === 3) {
-      if (/[ ⁠]$/.test(o.data)) continue;
-      o.data = /\s$/.test(o.data) ? o.data.replace(/\s+$/, SORU_BOSLUK) : o.data + SORU_BIRLESTIR;
-    } else if (o.nodeType === 1) b.parentNode.insertBefore(b.ownerDocument.createTextNode(SORU_BIRLESTIR), b);
+    const m = o?.nodeType === 3 && o.data.match(/(\S+)(\s*)$/);
+    if (!m) continue;
+    const d = b.ownerDocument;
+    const sar = d.createElement('span');
+    sar.className = SORU_SAR;
+    o.data = o.data.slice(0, m.index);
+    ust.insertBefore(sar, b);
+    sar.appendChild(d.createTextNode(m[1] + (m[2] ? ' ' : '')));
+    sar.appendChild(b);
   }
 }
 if (typeof MutationObserver !== 'undefined' && document.body) {

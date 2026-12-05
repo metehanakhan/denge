@@ -2130,6 +2130,8 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 :root[data-tema="acik"] .simge-kutu .sk-d2 { stop-color: var(--sk-g2); }
 .dugme.tehlike { color: var(--tehlike-metin); border: 1px solid currentColor; }
 .dugme.tehlike .ikon { color: inherit; }
+/* C40: (?) düğmesi son kelimeyle birlikte kırılır (js/tur.js soruYapistir) */
+.soru-sar { white-space: nowrap; }
 /* C30: ilk haftanın günlük adım çubuklarında kesikli hedef çizgisinin lejantı */
 .g-lejant .g-lj-kesikli { width: 16px; height: 0; border-radius: 0; border-top: 1.5px dashed var(--g-etiket-guclu); background: none; }
 /* C35: kilo lejantı iki sütunlu ızgara (tek kalan öğe olmaz) */
@@ -2162,8 +2164,8 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .menu-bos p { max-width: 34ch; }
 .menu-bos .dugme { margin-top: var(--b-2); }
 /* C47: 24 saatlik saat girişi (js/ui.js saatGirdi) */
-.saat-24 { font-variant-numeric: tabular-nums; }
-.satir > .saat-24 { flex: 0 0 6.5em; min-width: 0; text-align: center; }
+.saat-24 { font-variant-numeric: tabular-nums; padding-right: 44px; background-repeat: no-repeat; background-position: right 16px center; background-size: 18px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A94A6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.satir > .saat-24 { flex: 0 0 6.5em; min-width: 0; text-align: center; padding-right: 0; background-image: none; }
 .k-saglik-cip { display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
 /* Daha: profil başlığı (kullanıcı, 3 Aralık: "diğeri gibi kaliteli") — harf kutusu, ışıltı, hedefe yolculuk */
 .ds-profil { position: relative; overflow: hidden; display: grid; gap: 18px; padding: 20px; }
