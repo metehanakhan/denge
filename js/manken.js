@@ -15,21 +15,107 @@ export const SAG_SUTUN = ['boyun', 'omuz', 'gogus', 'bel', 'karin', 'kalca'];
 // böylece her etiket kendi halkasının hizasında kalır ve çizgiler yatay gider.
 export const TEMEL_SAG = ['boyun', 'karin'];
 export const TEMEL_SOL = ['bel', 'kalca'];
-export function sutunlar(tum) {
-  return tum ? { sag: SAG_SUTUN, sol: SOL_SUTUN } : { sag: TEMEL_SAG, sol: TEMEL_SOL };
+// arka: manken arkasını dönmüşse (Tümü'nde kol ve bacak halkaları görüntünün öbür yanına geçer) sütunlar yer değiştirir;
+// yoksa sol koldan çıkan çizgi gövdenin üstünden geçip sağ sütundaki çizgileri keser (Denetim 8 / C21).
+export function sutunlar(tum, arka = false) {
+  if (!tum) return { sag: TEMEL_SAG, sol: TEMEL_SOL };
+  return arka ? { sag: SOL_SUTUN, sol: SAG_SUTUN } : { sag: SAG_SUTUN, sol: SOL_SUTUN };
 }
+export const arkaMi = (kam, kare) => Math.cos((kam.acilar[kare] * Math.PI) / 180) < -0.01;
 // Etiket çizgisi: halkanın ucundan önce yatay olarak dışarı, sonra dikey, sonra etikete.
 // Çapraz çizgi gövdenin üstünden geçerdi; yatay kol halkanın hizasında kalır.
 // sira: sütundaki dirsekli çizginin sırası; dikey parçalar iç içe kayar, birbirinin üstüne binmez.
-export function etiketCizgisi(ankor, y, kenar, sol, sira = 0) {
+// uc: halkanın ucundan dikey parçaya en az uzaklık (iki halkanın ucu üst üste geldiğinde 0 olur, bkz. etiketYerlesimi).
+export function etiketCizgisi(ankor, y, kenar, sol, sira = 0, uc = 6) {
   const pay = 9 + 7 * sira;
-  const dis = sol ? Math.min(ankor.x - 6, kenar + pay) : Math.max(ankor.x + 6, kenar - pay);
+  const dis = sol ? Math.min(ankor.x - uc, kenar + pay) : Math.max(ankor.x + uc, kenar - pay);
   const f = (n) => n.toFixed(1);
   if (Math.abs(y - ankor.y) < 1) return `M${f(ankor.x)},${f(ankor.y)} L${f(kenar)},${f(y)}`;
   return `M${f(ankor.x)},${f(ankor.y)} L${f(dis)},${f(ankor.y)} L${f(dis)},${f(y)} L${f(kenar)},${f(y)}`;
 }
 
 const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Denetim 8 / C21: üretim verisinde (tools/manken/geometri.py, kalça = kasık ile göbek arası en geniş yatay kesit) iri
+// erkek varyantlarında (e08–e15) karın sarkması en geniş kesit sayılmış; kalça halkası göbek hizasına (karın halkasının
+// 3,5 cm altı) çıkmış. Halka kalçanın en geniş yerinde olmalı: karın halkasına KALCA_PAY cm'den yakın kalça halkası,
+// en yakın düzgün varyantın kalça halkasıyla (aynı yükseklik ve derinlik) değiştirilir; eksenler çevre oranında ölçeklenir.
+// Çevre verisi (seviye bulma) değişmez; yalnız çizilen halka düzelir.
+export const KALCA_PAY = 8;
+const duzeltilmis = new WeakMap();
+export function kalcaDuzelt(liste) {
+  if (duzeltilmis.has(liste)) return duzeltilmis.get(liste);
+  const iyi = (v) => v.elips?.kalca && v.elips?.karin && v.elips.kalca[1] <= v.elips.karin[1] - KALCA_PAY;
+  const sonuc = liste.map((v, i) => {
+    if (!v.elips?.kalca || iyi(v)) return v;
+    let j = -1;
+    for (let d = 1; d < liste.length && j < 0; d++) { if (i - d >= 0 && iyi(liste[i - d])) j = i - d; else if (i + d < liste.length && iyi(liste[i + d])) j = i + d; }
+    if (j < 0) return v;
+    const t = liste[j].elips.kalca, o = (v.cevre?.kalca && liste[j].cevre?.kalca) ? v.cevre.kalca / liste[j].cevre.kalca : 1;
+    return { ...v, elips: { ...v.elips, kalca: [t[0], t[1], t[2], ...t.slice(3).map((x) => x * o)] } };
+  });
+  duzeltilmis.set(liste, sonuc);
+  return sonuc;
+}
+
+// Manken sahnesinin ölçüsü (W: kart içi genişlik, css px): görüntü kutusu ortada, etiket sütunları iki yanda.
+export const ETIKET_SUTUN = 70;
+export const ETIKET_ARA = 46;
+export function sahneOlcusu(kam, W) {
+  const imgW = Math.min(W - 2 * 30, 440);
+  const imgH = imgW * kam.boy / kam.en;
+  // Dikey boşluk kırpılır: başın üstü ile zemin arası + pay (kadraj kolların genişliğine göre seçildiği için üstte boşluk kalır)
+  const boyCm = (kam.merkez[2] / 0.505) * 100;
+  const zKonum = -kam.merkez[1] * 100;
+  const tepeY = Math.min(...[0, 3, 6, 9].map((k) => izdus(kam, [0, boyCm, zKonum], k).y));
+  const zeminY = izdus(kam, [0, 0, zKonum], 0).y;
+  const ox = (W - imgW) / 2, oy = 14 - tepeY * imgH;
+  const H = Math.round((zeminY - tepeY) * imgH + 40);
+  return { imgW, imgH, ox, oy, H, zKonum };
+}
+// Etiketlerin dikey yerleşimi (çakışmasız): istenen y = halkanın ucu; aralık ≥ ETIKET_ARA (etiket 30 + 16 boşluk).
+// Dönüş: [etiket, sira] (sira: dirsekli çizginin sütundaki sırası, etiketCizgisi'ne verilir; dikey parçalar iç içe kayar).
+// Denetim 8 / C21: halkanın ucu sütunun dış kenarına çok yakınsa (ör. arkadan bakışta bilek) yukarıdan aşağı sıra
+// kesişme üretebilir; o zaman kesişen iki etiketin yuvası yer değiştirir. kenar ve sol verilmezse kesişme denetlenmez.
+export function etiketYerlesimi(l, H, { ara = ETIKET_ARA, kenar = null, sol = true } = {}) {
+  l.sort((a, c) => a.ankor.y - c.ankor.y);
+  let onceki = -Infinity;
+  for (const e of l) { e.y = Math.max(e.ankor.y, onceki + ara); onceki = e.y; }
+  let sonraki = H - 18;
+  for (let i = l.length - 1; i >= 0; i--) { l[i].y = Math.min(l[i].y, sonraki); sonraki = l[i].y - ara; }
+  // Dirsek sırası etiket yuvasının sırasıyla (yukarıdan aşağı): üstteki yuvanın dikey parçası dışta kalır
+  const siralar = () => { let n = 0; const s = new Map([...l].sort((a, c) => a.y - c.y).map((e) => [e, Math.abs(e.y - e.ankor.y) < 1 ? 0 : n++])); return l.map((e) => [e, s.get(e)]); };
+  if (kenar == null) return siralar();
+  const ilk = l.map((e) => e.y);
+  // Önce olağan uç payıyla, kesişme kalırsa sıfır payla (dikey parça halkanın ucundan iner) denenir
+  for (const uc of [6, 0]) {
+    l.forEach((e, i) => { e.y = ilk[i]; });
+    for (let tur = 0; tur <= l.length * l.length; tur++) {
+      const yer = siralar().map(([e, sira]) => [e, sira, uc]);
+      const parca = yer.map(([e, sira]) => yolParcalari(etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc)));
+      let bulundu = null;
+      for (let i = 0; i < yer.length && !bulundu; i++) for (let j = i + 1; j < yer.length && !bulundu; j++) {
+        if (parca[i].some((a) => parca[j].some((b) => parcaKesisir(a, b)))) bulundu = [i, j];
+      }
+      if (!bulundu) return yer;
+      const [i, j] = bulundu;
+      [l[i].y, l[j].y] = [l[j].y, l[i].y];
+    }
+  }
+  l.forEach((e, i) => { e.y = ilk[i]; });
+  return siralar();
+}
+// SVG yolu (yalnız M/L) → doğru parçaları; iki parça uç noktada değmeden kesişiyor mu
+export function yolParcalari(yol) {
+  const n = [...yol.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((m) => ({ x: +m[1], y: +m[2] }));
+  return n.slice(1).map((p, i) => [n[i], p]);
+}
+export function parcaKesisir([a, b], [c, d]) {
+  const yon = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = yon(c, d, a), d2 = yon(c, d, b), d3 = yon(a, b, c), d4 = yon(a, b, d);
+  const e = 1e-6;
+  return ((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e));
+}
 
 // Sıralı dizide x'in kesirli sırası (0 … n-1), uçlarda sınırlanır.
 function kesirliSira(degerler, x) {
@@ -197,6 +283,24 @@ export function zamanCizelgesi(s, bugun) {
   return [...g].sort();
 }
 
+// Denetim 8 / C22: kaydırıcının ekseni kilo. Sol uç ilk kayıttaki kilo (ve tarihi), sağ uç hedef kilo; her durağın konumu
+// o günkü kilonun yolda geldiği yer (0 … 1). Kilo geri çıkarsa başparmak geri gitmez (konumlar artan; aynı konumda son gün).
+// Hedef yoksa eksen yine günlerdir (eşit aralık). Dönüş: duraklar kadar konum (hedef varsa sonuncusu 1).
+export function zamanKonumlari(s, gunler, hedefVar) {
+  if (!hedefVar) return gunler.map((_, i) => (gunler.length > 1 ? i / (gunler.length - 1) : 1));
+  const kg0 = durum(s, gunler[0]).kg, yol = kg0 - s.profil.hedefKilo;
+  let enCok = 0;
+  const k = gunler.map((g) => (enCok = Math.max(enCok, yol > 0 ? sinirla((kg0 - durum(s, g).kg) / yol, 0, 1) : 0)));
+  return [...k, 1];
+}
+// Kaydırıcı değeri (0 … 1) → en yakın durak; eşitlikte sonraki gün (bugün ve hedef öncelikli)
+export function enYakinDurak(konumlar, v) {
+  let en = 0;
+  konumlar.forEach((k, i) => { if (Math.abs(k - v) <= Math.abs(konumlar[en] - v) + 1e-9) en = i; });
+  return en;
+}
+export const ZAMAN_OLCEK = 1000;
+
 // ---------- Görünüm ----------
 let veriSoz = null;
 export function mankenVeri() {
@@ -242,7 +346,7 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   try { veri = await mankenVeri(); } catch { el.innerHTML = '<p class="ikincil kucuk">Manken yüklenemedi. İnternet yoksa ve uygulama yeni güncellendiyse bir kez çevrimiçi aç.</p>'; return; }
   if (!el.isConnected) return;
   const cins = s.profil.cinsiyet === 'k' ? 'k' : 'e';
-  const liste = veri.varyantlar[cins];
+  const liste = kalcaDuzelt(veri.varyantlar[cins]);
   const kam = veri.kamera[cins];
   const gunler = zamanCizelgesi(s, bugun);
   const hedefP = hedefSeviye(liste, s, bugun);
@@ -250,6 +354,7 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   const sonDurak = gunler.length - 1 + (hedefVar ? 1 : 0);
   const zamanIndeks = () => (hal.zamanTarih === 'hedef' && hedefVar ? gunler.length : hal.zamanTarih && gunler.includes(hal.zamanTarih) ? gunler.indexOf(hal.zamanTarih) : gunler.length - 1);
   hal.zaman = zamanIndeks();
+  const konumlar = zamanKonumlari(s, gunler, hedefVar);
   const hareketYok = azHareket();
   const ilkGun = gunler[0];
   const olcuVar = s.olcum.length > 0;
@@ -268,8 +373,8 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
       <button class="cip" data-m3-aci="0">Ön</button><button class="cip" data-m3-aci="3">Yan</button><button class="cip" data-m3-aci="6">Arka</button></div>` : ''}
     ${gunler.length > 1 || hedefVar ? `<div class="m3-zaman">
       <p class="m3-zaman-et" data-m3-tarih aria-live="polite"></p>
-      <input type="range" min="0" max="${sonDurak}" step="1" value="${hal.zaman}" data-m3-zaman aria-label="Zaman: ilk kayıttan bugüne${hedefVar ? ' ve hedefe' : ''}">
-      <div class="satir arasi m3-zaman-uc"><span>${kisaTarih(ilkGun)}</span><span>${hedefVar ? `Hedef ${fmt(s.profil.hedefKilo)} kg` : 'Bugün'}</span></div>
+      <input type="range" min="0" max="${ZAMAN_OLCEK}" step="1" value="${Math.round(konumlar[hal.zaman] * ZAMAN_OLCEK)}" data-m3-zaman aria-label="Zaman: ilk kayıttan bugüne${hedefVar ? ' ve hedefe' : ''}">
+      <div class="satir arasi m3-zaman-uc"><span>${fmt(durum(s, ilkGun).kg)} kg · ${kisaTarih(ilkGun)}</span><span>${hedefVar ? `${fmt(s.profil.hedefKilo)} kg hedef` : 'Bugün'}</span></div>
     </div>` : ''}`;
   // R6 (OLCUM.md): anahtar satırları yerine mankenin üstünde iki küçük bölmeli seçici
   el.insertAdjacentHTML('afterbegin', `<div class="m3-secim">
@@ -286,16 +391,8 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
 
   // Yerleşim: görüntü kutusu ortada, etiket sütunları iki yanda (görüntünün boş kenarlarıyla örtüşebilir)
   const W = sahne.clientWidth || 320;
-  const SUTUN = 70;
-  const imgW = Math.min(W - 2 * 30, 440);
-  const imgH = imgW * kam.boy / kam.en;
-  // Dikey boşluk kırpılır: başın üstü ile zemin arası + pay (kadraj kolların genişliğine göre seçildiği için üstte boşluk kalır)
-  const boyCm = (kam.merkez[2] / 0.505) * 100;
-  const zKonum = -kam.merkez[1] * 100;
-  const tepeY = Math.min(...[0, 3, 6, 9].map((k) => izdus(kam, [0, boyCm, zKonum], k).y));
-  const zeminY = izdus(kam, [0, 0, zKonum], 0).y;
-  const ox = (W - imgW) / 2, oy = 14 - tepeY * imgH;
-  const H = Math.round((zeminY - tepeY) * imgH + 40);
+  const SUTUN = ETIKET_SUTUN;
+  const { imgW, imgH, ox, oy, H, zKonum } = sahneOlcusu(kam, W);
   sahne.style.height = `${H}px`;
   for (const k of katman) Object.assign(k.style, { left: `${ox}px`, top: `${oy}px`, width: `${imgW}px`, height: `${imgH}px` });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -337,7 +434,7 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   function halkalar(pp, k, olcu, fark, tahmini = false) {
     const satirlar = [];
     const etiket = { sol: [], sag: [] };
-    const sut = sutunlar(hal.tum);
+    const sut = sutunlar(hal.tum, arkaMi(kam, k));
     // Seçili halka en üstte çizilir (parlak, kalın); diğerleri soluk
     for (const b of [...sut.sag, ...sut.sol].sort((a, c) => (a === hal.secili) - (c === hal.secili))) {
       const y = elipsYolu(kam, elipsKaris(liste, pp, b), k, imgW, imgH, ox, oy);
@@ -348,22 +445,13 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
         <path class="arka" d="${y.arka}"/><path class="on" d="${y.on}"/><path class="hedef" d="${y.on}${y.arka}"/></g>`);
       etiket[sol ? 'sol' : 'sag'].push({ b, ankor: sol ? y.sol : y.sag, deger: olcu[b], f, tahmini });
     }
-    // Çakışmasız dikey yerleşim: istenen y = halkanın ucu; aralık ≥ 46 px (etiket 30 + 16 boşluk)
-    const ARA = 46;
-    const yerlestir = (l) => {
-      l.sort((a, c) => a.ankor.y - c.ankor.y);
-      let onceki = -Infinity;
-      for (const e of l) { e.y = Math.max(e.ankor.y, onceki + ARA); onceki = e.y; }
-      let sonraki = H - 18;
-      for (let i = l.length - 1; i >= 0; i--) { l[i].y = Math.min(l[i].y, sonraki); sonraki = l[i].y - ARA; }
-    };
-    yerlestir(etiket.sol); yerlestir(etiket.sag);
-    const etiketCiz = (e, sol, sira) => {
+    const yerSol = etiketYerlesimi(etiket.sol, H, { kenar: SUTUN, sol: true }), yerSag = etiketYerlesimi(etiket.sag, H, { kenar: W - SUTUN, sol: false });
+    const etiketCiz = (e, sol, sira, uc) => {
       const x = sol ? 2 : W - 2;
       const kenar = sol ? SUTUN : W - SUTUN;
       const deger = e.deger != null ? `${e.tahmini ? '≈ ' + Math.round(e.deger) : fmt(e.deger)} cm` : 'Gir';
       const farkS = e.f != null && Math.abs(e.f) >= 0.1 ? `<tspan class="${e.f < 0 ? 'iyi' : 'artti'}" dx="4">${farkYaz(e.f)}</tspan>` : '';
-      const cz = etiketCizgisi(e.ankor, e.y, kenar, sol, sira);
+      const cz = etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc);
       return `<g class="m3-etiket${e.deger == null ? ' bos' : ''}${e.b === hal.secili ? ' secili' : ''}" data-bolge="${e.b}" role="button" tabindex="0" aria-label="${adlar[e.b]}: ${e.deger != null ? fmt(e.deger) + ' santimetre' : 'ölçü yok, girmek için dokun'}">
         <path class="cizgi-alt" d="${cz}"/><path class="cizgi" d="${cz}"/>
         <circle class="uc" cx="${e.ankor.x.toFixed(1)}" cy="${e.ankor.y.toFixed(1)}" r="2.5"/>
@@ -371,9 +459,7 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
         <text x="${x + (sol ? 6 : -6)}" y="${(e.y - 3).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="ad">${adlar[e.b]}</text>
         <text x="${x + (sol ? 6 : -6)}" y="${(e.y + 12).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="deger">${deger}${farkS}</text></g>`;
     };
-    // Dirsekli çizgiler yukarıdan aşağı sıralanır: aşağı inen çizgiler iç içe geçer, kesişmez
-    const sirala = (l) => { let n = 0; return l.map((e) => [e, Math.abs(e.y - e.ankor.y) < 1 ? 0 : n++]); };
-    svg.innerHTML = `<g data-siluet></g>${satirlar.join('')}${sirala(etiket.sol).map(([e, i]) => etiketCiz(e, true, i)).join('')}${sirala(etiket.sag).map(([e, i]) => etiketCiz(e, false, i)).join('')}`;
+    svg.innerHTML = `<g data-siluet></g>${satirlar.join('')}${yerSol.map(([e, i, uc]) => etiketCiz(e, true, i, uc)).join('')}${yerSag.map(([e, i, uc]) => etiketCiz(e, false, i, uc)).join('')}`;
   }
 
   // ---- karşılaştırma silueti: ilk hâlin şerit karesinden alfa sınırı (yürüyen kareler), kesikli çizgi
@@ -529,11 +615,24 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   }
 
   // ---- zaman kaydırıcısı ve karşılaştırma
-  zamanG?.addEventListener('input', () => {
-    hal.zaman = +zamanG.value;
-    hal.zamanTarih = hal.zaman >= gunler.length ? 'hedef' : hal.zaman === gunler.length - 1 ? null : gunler[hal.zaman];
-    p = pTarih(hal.zaman);
-    ciz();
+  // Kilo ekseni (C22): sürüklerken en yakın durak gösterilir, bırakınca başparmak o durağa oturur; oklar durak durak gider
+  const durakSec = (i, oturt = false) => {
+    if (i !== hal.zaman) {
+      hal.zaman = i;
+      hal.zamanTarih = i >= gunler.length ? 'hedef' : i === gunler.length - 1 ? null : gunler[i];
+      p = pTarih(i);
+      ciz();
+    }
+    if (oturt) zamanG.value = Math.round(konumlar[i] * ZAMAN_OLCEK);
+    zamanG.setAttribute('aria-valuetext', i >= gunler.length ? 'Hedef' : kisaTarih(gunler[i]));
+  };
+  zamanG?.addEventListener('input', () => durakSec(enYakinDurak(konumlar, +zamanG.value / ZAMAN_OLCEK)));
+  zamanG?.addEventListener('change', () => durakSec(hal.zaman, true));
+  zamanG?.addEventListener('keydown', (e) => {
+    const i = { ArrowLeft: hal.zaman - 1, ArrowDown: hal.zaman - 1, ArrowRight: hal.zaman + 1, ArrowUp: hal.zaman + 1, Home: 0, End: sonDurak }[e.key];
+    if (i == null) return;
+    e.preventDefault();
+    durakSec(sinirla(i, 0, sonDurak), true);
   });
   const secimIsaretle = (ad, v) => el.querySelectorAll(`[${ad}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(ad) === (v ? '1' : '0'))));
   el.querySelectorAll('[data-m3-kars-sec]').forEach((b) => b.addEventListener('click', () => { hal.karsilastir = b.dataset.m3KarsSec === '1'; secimIsaretle('data-m3-kars-sec', hal.karsilastir); ciz({ zorla: true }); }));
