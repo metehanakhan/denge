@@ -101,6 +101,11 @@ export function ogrenmeHaftasi(a = anahtar()) {
   return !!n && n <= 7;
 }
 
+// Denetim 8 / A4: öğrenme haftasının tek dili. 1. haftada "kaldı" denmez; hedef soluk ve "≈" ile yazılır.
+// Sayı her yerde plan().hedef'ten gelir (kurulumun son ekranı aynı plan() ile, hareket payı olmadan).
+export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
+export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
+
 // Görev kartındaki konular; Öneriler kartı aynı şeyi tekrar etmesin diye.
 export function gorevKonulari(a) {
   const gg = gununGorevleri(a);
@@ -376,9 +381,9 @@ export function programAc() {
               <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
           }).join('')}</div>
         </div>`).join('')}
-      <div class="satir" style="gap:var(--b-3)">
-        <button class="dugme hayalet esnek" data-yeniden>Bugünden yeniden başlat</button>
-        <button class="dugme ikincil-d esnek" data-kapat-prog>${s.program.aktif ? 'Görev kartını gizle' : 'Görev kartını göster'}</button>
+      <div class="ikili-eylem">
+        <button class="dugme hayalet" data-yeniden>Bugünden yeniden başlat</button>
+        <button class="dugme ikincil-d" data-kapat-prog>${s.program.aktif ? 'Görev kartını gizle' : 'Görev kartını göster'}</button>
       </div>`,
   });
   sayfa.addEventListener('click', async (e) => {
