@@ -159,3 +159,26 @@ test('A4: kalori (?) kartı 2. haftada kalan bütçeyi söyler', async () => {
   assert.equal(k.baslik, `Bugün ${hedef.toLocaleString('tr-TR')} kcal kaldı`);
   assert.match(k.metin, /Günlük bütçen/);
 });
+
+// Denetim 8 B: görsel metnin anlattığını gösterir; kişisel sayılar mevcut hesaplardan; görselde olmayana atıf yok
+test('Denetim 8 B: BKİ skalası, enerji yığını, kuvvet gün sayısı ve atıflar', async () => {
+  const { bki } = await import('../js/calc.js');
+  const { haftaPlani, antrenmanHaftasi } = await import('../js/antrenman.js');
+  ornekProfil();
+  const l = konular();
+  const pl = plan();
+  const b = bki(120, 188).toFixed(1).replace('.', ',');
+  assert.match(l['sozluk-bki'].kartlar[1].gorsel, new RegExp(`sen ${b}`), 'BKİ ▼ kişinin değeri');
+  const bmr = pl.bmr.toLocaleString('tr-TR').replace('.', '\.');
+  assert.match(l['sozluk-harcama'].kartlar[0].gorsel, new RegExp(`${bmr} kcal`), 'günlük harcama yığını BMR ile');
+  assert.match(l['kurulum-hesap'].kartlar[0].gorsel, /dinlenme/);
+  const gun = haftaPlani(antrenmanHaftasi() || 1).gun;
+  const k = l['sozluk-kuvvet'].kartlar[1];
+  assert.equal(k.baslik, `Haftada ${gun} gün, ~20 dakika`);
+  assert.match(k.gorsel, new RegExp(`haftada ${gun} gün`));
+  const tum = Object.values(l).flatMap((x) => x.kartlar);
+  assert.ok(!tum.some((c) => /Grafikteki|Şeritteki üçgen/.test(c.metin) && !/<polygon|g-denge-plan|stroke-dasharray/.test(c.gorsel)), 'görselde olmayan şeye atıf');
+  // Pil (yakıt) çizimi kalktı; Venn (giren/harcanan daireleri) kalktı
+  assert.ok(!tum.some((c) => /hk-p2/.test(c.gorsel)), 'Venn şeması kaldı');
+  assert.ok(!l['sozluk-vucutyagi'].kartlar[0].metin.includes('göbek'), 'tek terim: karın');
+});

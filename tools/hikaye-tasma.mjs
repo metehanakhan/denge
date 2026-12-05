@@ -10,7 +10,7 @@
 //   (c) yazı ile zemini arasındaki kontrast ≥ 4,5 (18 px ve üstü yazıda ≥ 3)
 //   (d) A1: bir konunun bütün kartlarında SVG'nin ve başlığın (h2) pencere içindeki konumu aynı (fark 0 px)
 //   (e) kartın metni ve düğmesi pencerenin içinde biter
-// Yazı kutusu: yatayda getBBox, dikeyde mürekkep payı (taban çizgisinin 0,74 em üstü, 0,2 em altı).
+// Yazı kutusu: satır satır (karakter konumlarından), dikeyde mürekkep payı (taban çizgisinin 0,74 em üstü, 0,2 em altı).
 // Sorun varsa listelenir, çıkış kodu 1. --a1 konum tablosunu da yazar.
 import { fileURLToPath } from 'node:url';
 import { tarayiciAc, bekle } from './tarayici.mjs';
@@ -64,22 +64,40 @@ export const OLC_KODU = `
   for (const t of svg.querySelectorAll('text')) {
     const yazi = t.textContent.trim();
     if (!yazi || !gorunur(t)) continue;
-    const bb = t.getBBox();
     const fs = parseFloat(getComputedStyle(t).fontSize);
-    const y = t.y.baseVal.length ? t.y.baseVal[0].value : bb.y + bb.height * 0.8;
     const tm = t.getScreenCTM();
     const ek = (x, yy) => new DOMPoint(x, yy).matrixTransform(tm);
-    const x0 = bb.x + 0.5, x1 = bb.x + bb.width - 0.5, y0 = y - fs * 0.74, y1 = y + fs * 0.2;
-    const noktalar = [];
-    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 2; j++) noktalar.push(ek(x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * j / 2));
-    const a = ek(x0, y0), b = ek(x1, y1);
-    const kutu = { l: Math.min(a.x, b.x), r: Math.max(a.x, b.x), t: Math.min(a.y, b.y), b: Math.max(a.y, b.y) };
+    // Satırlar: her karakterin taban noktası ve genişliği (x ya da dy'li tspan alt satıra geçer); satır başına mürekkep kutusu
+    const boylar = [];
+    const yuru = (el) => { for (const c of el.childNodes) { if (c.nodeType === 3) { const f = parseFloat(getComputedStyle(el).fontSize); for (const _ of c.textContent) boylar.push(f); } else if (c.nodeType === 1) yuru(c); } };
+    yuru(t);
+    const n = t.getNumberOfChars();
+    const satir = new Map();
+    for (let i = 0; i < n; i++) {
+      const sp = t.getStartPositionOfChar(i), ex = t.getExtentOfChar(i);
+      if (!ex.width) continue;
+      const k = Math.round(sp.y);
+      const o = satir.get(k) || { x0: Infinity, x1: -Infinity, y: sp.y, fs: 0 };
+      o.x0 = Math.min(o.x0, ex.x); o.x1 = Math.max(o.x1, ex.x + ex.width); o.fs = Math.max(o.fs, boylar.length === n ? boylar[i] : fs);
+      satir.set(k, o);
+    }
+    const noktalar = [], satirKutu = [];
+    for (const o of satir.values()) {
+      const x0 = o.x0 + 0.5, x1 = o.x1 - 0.5, y0 = o.y - o.fs * 0.74, y1 = o.y + o.fs * 0.2;
+      if (x1 <= x0) continue;
+      for (let i = 0; i <= 6; i++) for (let j = 0; j <= 2; j++) noktalar.push(ek(x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * j / 2));
+      const a = ek(x0, y0), b = ek(x1, y1);
+      satirKutu.push({ l: Math.min(a.x, b.x), r: Math.max(a.x, b.x), t: Math.min(a.y, b.y), b: Math.max(a.y, b.y), orta: ek((x0 + x1) / 2, (y0 + y1) / 2) });
+    }
+    if (!satirKutu.length) continue;
     const ad = '"' + yazi.slice(0, 24) + '"';
-    kutular.push({ ad, kutu });
-    // (a) viewBox
-    if (kutu.l < vbA.x - PAY || kutu.r > vbB.x + PAY || kutu.t < vbA.y - PAY || kutu.b > vbB.y + PAY) sorun.push('viewBox dışında: ' + ad);
-    // Kendi şekli: yazıdan önce çizilen, yazının ortasını içeren en üstteki dolu şekil
-    const orta = ek((x0 + x1) / 2, (y0 + y1) / 2);
+    const kimlik = kutular.length;
+    for (const kutu of satirKutu) {
+      kutular.push({ ad, kutu, kimlik });
+      if (kutu.l < vbA.x - PAY || kutu.r > vbB.x + PAY || kutu.t < vbA.y - PAY || kutu.b > vbB.y + PAY) sorun.push('viewBox dışında: ' + ad);
+    }
+    const orta = satirKutu[0].orta;
+    // Kendi şekli: yazıdan önce çizilen, yazının (ilk satırının) ortasını içeren en üstteki dolu şekil
     const oncekiler = sekiller.filter((e) => once(e, t));
     const zemin = oncekiler.filter((e) => dolgu(e) && icinde(e, orta)).at(-1) || null;
     if (zemin && noktalar.some((p) => !icinde(zemin, p))) sorun.push('kendi şeklinden taşıyor: ' + ad);
@@ -103,6 +121,7 @@ export const OLC_KODU = `
   }
   // (b) iki yazı kesişmez
   for (let i = 0; i < kutular.length; i++) for (let j = i + 1; j < kutular.length; j++) {
+    if (kutular[i].kimlik === kutular[j].kimlik) continue;
     const a = kutular[i].kutu, b = kutular[j].kutu;
     const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
     if (w > PAY && h > PAY) sorun.push('yazılar çakışıyor: ' + kutular[i].ad + ' / ' + kutular[j].ad);

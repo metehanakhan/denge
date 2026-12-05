@@ -89,7 +89,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
       el.classList.toggle('once', j < n);
       el.classList.toggle('sonra', j > n);
       el.setAttribute('aria-hidden', String(j !== n));
-      if (j === n) for (const x of el.querySelectorAll('.hk-belir, .hk-dol, .hk-yuz')) { x.style.animation = 'none'; void x.getBoundingClientRect(); x.style.animation = ''; }
+      if (j === n) for (const x of el.querySelectorAll('.hk-belir, .hk-dol')) { x.style.animation = 'none'; void x.getBoundingClientRect(); x.style.animation = ''; }
     });
     const sonSure = n === son && !sondaBekle() && !hareketsiz;
     seritler.forEach((sp, j) => { sp.className = j < n ? 'bitti' : j === n ? (hareketsiz || sondaBekle() ? 'bitti' : sonSure ? 'simdi son' : 'simdi') : ''; });
