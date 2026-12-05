@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Eski (gerçek) beden profili denetimi. Değerler betikte yazılı değil: yerel eski commit'teki PLAN_BEDEN2 satırından okunur
-# (8d5d239, satır 83). O commit yoksa (temiz klon, geçmiş temizlenmiş) denetim sessizce geçmez, hata verir.
+# (8d5d239, satır 83). 5 Aralık'taki geçmiş temizliğinden sonra bu commit depoda YOK; değerler yalnız repo dışındaki
+# yedekte (denge-yedek-gecmis-oncesi.bundle). Denetim için yedeği açıp yolunu ESKI_DEPO ile ver:
+#   git clone -q ../denge-yedek-gecmis-oncesi.bundle ../denge-eski && ESKI_DEPO=../denge-eski bash tools/beden-gizlilik-denetimi.sh
+# Değerler okunamazsa denetim sessizce geçmez, hata verir (çıkış 2). Açılan kopyayı işin sonunda sil.
 #   bash tools/beden-gizlilik-denetimi.sh [depo=.] [ref=HEAD]   → çıkış 0 temiz, 1 eşleşme var, 2 denetlenemedi
 # Denetlenen: 1) ilk 5 değerin sıralı dizisi; 2) herhangi iki değerin en çok 40 karakter arayla aynı satırda geçmesi;
 # 3) PLAN_BEDEN2 §5 (storyboard) içinde tek değer. "124", "124.0" ve "124,0" eşleşir; "124,5" eşleşmez.
 # İzinli (çapraz incelemede bağımsız doğrulandı, profille ilgisiz): demo ölçü serisi, 3B manken doğrulama tablosu, SVG koordinatları.
 cd "${1:-.}" || exit 2
 REF="${2:-HEAD}"
-V=$(git show 8d5d239:docs/PLAN_BEDEN2.md 2>/dev/null | sed -n 83p | grep -oE '[0-9]+' | head -6)
+V=$(git ${ESKI_DEPO:+-C "$ESKI_DEPO"} show 8d5d239:docs/PLAN_BEDEN2.md 2>/dev/null | sed -n 83p | grep -oE '[0-9]+' | head -6)
 if [ "$(echo "$V" | grep -c .)" -lt 5 ]; then
-  echo "DENETLENEMEDİ: eski commit 8d5d239 bu depoda yok ya da satır biçimi değişti; değerler okunamadı." >&2
+  echo "DENETLENEMEDİ: eski değerler okunamadı. Yedeği açıp ESKI_DEPO ile ver (betiğin başındaki açıklama)." >&2
   exit 2
 fi
 SAYI() { echo "(?<!\\d)(?<!\\d[.,])$1(?![0-9]|[.,][1-9])"; }
