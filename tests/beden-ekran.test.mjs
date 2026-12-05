@@ -83,7 +83,8 @@ test('asistan, pantolon beli girilince çağrı kalkar, kartlar ve tablo gelir; 
   const h = E.asistanHtml(s, 'jean', 'Mavi');
   assert.doesNotMatch(h, /data-pantolon-cagri/);
   assert.match(h, /class="beden-tablo"/);
-  assert.match(h, /W42(&#39;|')ye pantolon beli 2,5 cm/);
+  // F5 tek kaynak: kalan cm, alt bedenin üst sınırı − 0,5 cm payıyla (takvimle aynı kural; önceden 2,5 cm)
+  assert.match(h, /W42(&#39;|')ye pantolon beli 3 cm/);
 });
 
 test('Y-19: kartın meta satırında yalnız güven çipi ve (?); kaynak, tarih, not ve "Tabloyu düzelt" (?) hikâyesinde', () => {

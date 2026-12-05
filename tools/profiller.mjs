@@ -13,6 +13,17 @@ export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 't
 export const BEDEN_YAPAY = { gogus: 110, karin: 123, kalca: 124, pantolonBel: 111, icBacak: 84, boyun: 44, bel: 118, uyluk: 70, kol: 37 };
 export const BEDEN_YAPAY_BOY = 184;
 export const BEDEN_YAPAY_GIYSI = { omuzGenisligi: 50, kolBoyu: 65 };
+// Testlerin yapay beden senaryoları (Denetim 8: ölçüler yalnız burada; BEDEN_YAPAY'dan türetilir, kimsenin değil)
+//   BEDEN_YAPAY_KISI : testlerdeki profil (boy BEDEN_YAPAY_BOY)
+//   BEDEN_DUZ        : göbek kuralı tetiklenmeyen yapay ölçüler (karın < göğüs + 8)
+//   BEDEN_DENEME     : yalnız göğüs sütunlu kendi tablosu (L/XL sınırı 108 cm) ve senaryo göğüsleri:
+//                      aradaBuyuk 107,8 (L hedefinin 0,3 cm üstü), aradaKucuk 108,6, normal 112,6 (XL), enKucuk 99 (M)
+export const BEDEN_YAPAY_KISI = { cinsiyet: 'e', yas: 35, boy: BEDEN_YAPAY_BOY, kilo: 118, hedefKilo: 95 };
+export const BEDEN_DUZ = { ...BEDEN_YAPAY, gogus: 104, karin: 100, bel: 98, pantolonBel: 99, kalca: 108, boyun: 41 };
+export const BEDEN_DENEME = {
+  tablo: { id: 'ozel-deneme', marka: 'Deneme', tur: 'ust', cins: 'e', ozel: true, bedenler: [{ ad: 'M', gogus: [96, 102] }, { ad: 'L', gogus: [102, 108] }, { ad: 'XL', gogus: [108, 114] }, { ad: 'XXL', gogus: [114, 120] }] },
+  gogus: { aradaBuyuk: 107.8, aradaKucuk: 108.6, normal: 112.6, enKucuk: 99 },
+};
 
 // Sayfada çalışan kod (js() içine verilir). ad: PROFILLER'dan biri.
 export function profilKodu(ad, tema = null) {

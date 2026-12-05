@@ -433,6 +433,49 @@ export function miniBolge(degerler, { bant = null, koridor = null, renk = 'var(-
 }
 
 /**
+ * Zaman şeridi (Z6-F5 beden takvimi): yatay gün ekseni, solda bugün noktası, beden geçiş noktaları ve her geçişin
+ * belirsizlik aralığı soluk bant (beklenen yol bandının rengi, `g-koridor`). Etiketler: noktanın üstünde beden, altında
+ * tarih ("Bugün", "14 Şub"); çakışan etiket düşer, hiçbiri kesilmez. Etkileşim yok (bilgi şeridi).
+ * simdiki: bugünkü beden adı; gecisler: [{ beden, gun, erken, gec, tarih }] (gün: bugünden sonraki gün; gec null → bant
+ * eksenin sonuna uzar); ufuk: eksenin son günü (şeritler arası ortak ölçek için dışarıdan verilir).
+ */
+export function zamanSeridi({ simdiki = '', gecisler = [], ufuk = null, genislik = 328, etiket = 'Zaman şeridi' }) {
+  const W = Math.max(200, Math.round(genislik)), H = 62, x0 = 8, x1 = W - 8, yS = 30;
+  const son = Math.max(1, ...gecisler.map((g) => g.gec ?? g.gun));
+  const D = ufuk || son;
+  const x = (g) => x0 + (Math.max(0, Math.min(D, g)) / D) * (x1 - x0);
+  let s = `<svg class="g-svg g-zaman" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">`;
+  s += `<line class="g-zaman-yol" x1="${x0}" x2="${x1}" y1="${yS}" y2="${yS}"/>`;
+  for (const g of gecisler) {
+    const a = x(g.erken ?? g.gun), b = g.gec != null ? x(g.gec) : x1 + 4;
+    const sol = Math.min(a, x(g.gun) - 5), sag = Math.max(b, x(g.gun) + 5);
+    s += `<rect class="g-koridor" x="${f1(sol)}" y="${yS - 9}" width="${f1(sag - sol)}" height="18" rx="9"/>`;
+  }
+  // Noktalar: bugün metin renginde, geçişler beklenen yol renginde; ikisi de "son nokta" halkasıyla
+  s += `<circle class="g-son" cx="${f1(x(0))}" cy="${yS}" r="5" style="fill:var(--metin)"/>`;
+  for (const g of gecisler) s += `<circle class="g-son" cx="${f1(x(g.gun))}" cy="${yS}" r="5" style="fill:var(--g-bant)"/>`;
+  // Etiketler öncelik sırasıyla yerleşir: ilk geçiş, bugün, sonraki geçişler. Kenarda sola/sağa yaslanır; yerleşmiş
+  // bir etikete binen düşer (yakın ilk geçiş bugünün etiketini düşürür; bugün noktası lejantta da var)
+  const sira = (liste, y, sinif) => {
+    const yer = [];
+    for (const [xx, yazi] of liste) {
+      if (!yazi) continue;
+      const w = yaziGenisligi(yazi, 11, sinif === 'g-ekb' ? 600 : 400);
+      let sol = xx - w / 2, cap = 'middle', tx = xx;
+      if (sol < 0) { sol = 0; cap = 'start'; tx = 0; } else if (xx + w / 2 > W) { sol = W - w; cap = 'end'; tx = W; }
+      if (yer.some((e) => sol < e.sag + 6 && sol + w > e.sol - 6)) continue;
+      yer.push({ sol, sag: sol + w, html: `<text class="${sinif}" x="${f1(tx)}" y="${y}" text-anchor="${cap}">${ESC(yazi)}</text>` });
+    }
+    return yer.sort((a, b) => a.sol - b.sol).map((e) => e.html).join('');
+  };
+  const oncelik = (bugun, f) => { const l = gecisler.map((g) => [x(g.gun), f(g)]); return [...l.slice(0, 1), [x(0), bugun], ...l.slice(1)]; };
+  s += sira(oncelik(simdiki, (g) => g.beden), 14, 'g-ekb');
+  // g.tarihYazi verilmişse o yazılır (beden takvimi: uzak tarihte yıl, geçmiş tarih boş)
+  s += sira(oncelik('Bugün', (g) => g.tarihYazi ?? (g.tarih ? kisaTarih(g.tarih) : '')), 56, 'g-ek');
+  return s + '</svg>';
+}
+
+/**
  * İlk hafta (İnceleme 3, madde 3): tartı noktaları yan yana, tarih sırasıyla, eşit aralıkla; değerleri küçük ve birimiyle.
  * Çizgi ve bant yok. Yükseklik değere göre (yAralik, en az 1,5 kg; calc.js kiloOzeti). Son nokta dolu.
  * Etiketler sığmazsa sırayla üstte / altta; o da sığmazsa yalnız ilk ve son.

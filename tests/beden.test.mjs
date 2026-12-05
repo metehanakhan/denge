@@ -413,3 +413,15 @@ test('Denetim 7 (2) ve çapraz inceleme 5–6: yönelme ve bulunma eki tek okunu
   // Motor metninde bulunma eki: kalça tablosunda olmayan büyük beden notu markanın okunuşuyla
   assert.equal(B.bulunmaEki(tablo('nike-e-pantolon').marka), "Nike'ta");
 });
+test('Z6-F5 ayrılma eki aynı okunuştan: bulunma ekinin "n" almış hâli (XL\'den, W40\'tan, Nike\'tan)', () => {
+  for (const [ad, , , bul] of EK_TABLOSU) {
+    if (!bul || /markasında$/.test(bul)) continue;
+    assert.equal(B.ayrilmaEki(ad), bul.replace(/(['’][dt][ae])/, '$1n'), `${JSON.stringify(ad)} ayrılma`);
+  }
+  const ORNEK = [['XL', "XL'den"], ['L', "L'den"], ['M', "M'den"], ['S', "S'den"], ['XXL', "XXL'den"], ['W40', "W40'tan"], ['W42', "W42'den"],
+    ['W44', "W44'ten"], ['W36', "W36'dan"], ['60', "60'tan"], ['XL (54)', "XL'den (54)"], ['Nike', "Nike'tan"], ['H&M', "H&M'den"], ['Zara', "Zara'dan"],
+    ["Levi's", "Levi's markasından"], ['', '']];
+  for (const [ad, beklenen] of ORNEK) assert.equal(B.ayrilmaEki(ad), beklenen, `${JSON.stringify(ad)} ayrılma`);
+  // Kutlama köprüsünün kalıbı (tasarımdaki "L'ye", denetim 7'nin okunuş kuralıyla "L'e": L "el" okunur)
+  assert.equal(`${B.ayrilmaEki('XL')} ${B.yonelmeEki('L')} 1,5 cm kaldı`, "XL'den L'e 1,5 cm kaldı");
+});
