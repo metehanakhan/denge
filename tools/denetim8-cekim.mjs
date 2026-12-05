@@ -128,8 +128,10 @@ if (iste('D2')) for (const [tema, tad] of TEMALAR) for (const g of GENISLIK) for
   const parca = [];
   for (const e of ['cinsiyet', 'gun', 'hiz']) {
     const d = await kurulumAc(profil, tema, g, e);
+    // K3: sonra kodunda cinsiyet ve gün seçimsiz açılır (Devam kapalı); önce açılış, sonra seçili hâl
+    if (hal === 'sonra' && e !== 'hiz') parca.push({ png: await ekran(), ad: `${e} (açılış)` });
     if (hal === 'sonra') { await js(`document.querySelector(${JSON.stringify(SECIM[e](d))})?.click()`); await bekle(500); }
-    parca.push({ png: await ekran(), ad: e });
+    parca.push({ png: await ekran(), ad: hal === 'sonra' && e !== 'hiz' ? `${e} (seçili)` : e });
   }
   await yaz(ad('D2', g, tad, profil), await birlestir(parca, { olcek: 1 / 1.5 * 0.75 }));
 }
@@ -171,6 +173,17 @@ if (olcumMaddeleri.length || iste('C28')) {
       const png = await oge(OLCUM[m]);
       if (png) await yaz(ad(m, g, tad, profil), png);
     }
+    // C21 (K3): kadın + Tümü görünümü (aynı profil, cinsiyet kadın, Tümü seçili). C28 birleştirmesinden önce: o sayfadan çıkar
+    if (iste('C21')) {
+      await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.cinsiyet = 'k'; }); localStorage.setItem('denge.manken.tum', '1');`);
+      await git(`/?t=${++n}#/vucut`); await bekle(900);
+      await mankenBekle();
+      const png = await oge('.manken-kart');
+      if (png) await yaz(ad('C21', g, tad, profil, 'kadin-tumu'), png);
+      await js(`localStorage.setItem('denge.manken.tum', '0');`);
+      // Kadın profili geri alınır (C28 erkek profiliyle çekilir)
+      if (iste('C28')) { await profilAc(profil, tema, g, 'vucut'); await mankenBekle(); }
+    }
     if (iste('C28')) {
       // Kart altı ikili kalıp: Bedenim, Ev kuvvet programı, İlerleme fotoğrafları yan yana
       await bekle(600);
@@ -180,15 +193,6 @@ if (olcumMaddeleri.length || iste('C28')) {
         if (png) parca.push({ png, ad: a });
       }
       await yaz(ad('C28', g, tad, profil), await birlestir(parca, { olcek: 0.5 }));
-    }
-    // C21 (K3): kadın + Tümü görünümü (aynı profil, cinsiyet kadın, Tümü seçili)
-    if (iste('C21')) {
-      await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.cinsiyet = 'k'; }); localStorage.setItem('denge.manken.tum', '1');`);
-      await git(`/?t=${++n}#/vucut`); await bekle(900);
-      await mankenBekle();
-      const png = await oge('.manken-kart');
-      if (png) await yaz(ad('C21', g, tad, profil, 'kadin-tumu'), png);
-      await js(`localStorage.setItem('denge.manken.tum', '0');`);
     }
   }
 }
