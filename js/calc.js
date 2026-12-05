@@ -644,21 +644,22 @@ export function uyarlanabilirHam(bugun = anahtar()) {
 
 // Denetim 8 / C31 (K3): harcamanın öğrenme çubuğu, güvenin gerçek koşuluna bağlı (uyarlanabilirHam): en az
 // TDEE_AYAR.enAzKayitli (7) tamamlanmış gün, son 14 günde tartı ve belirsizlik < 220 kcal (guvenDuzeyi 'orta').
-// Çubuk "Tamamlanan gün n/7"; yalnız güven düşükten çıkınca tam dolar (öncesinde en çok %90). eksik: hangi koşul
-// eksik ('gun' | 'tarti' | 'belirsiz'); etiket ve alt cümle (ogrenmeCumlesi) aynı ölçüyü söyler, takvim tarihi yok.
+// Sıra 2 / E2: çubuk etiketle aynı ölçüyü gösterir ("Tamamlanan gün n/7" → dolum n/7; 7/7 tam dolu). eksik: hangi koşul
+// eksik ('gun' | 'tarti' | 'belirsiz'). Alt cümle (ogrenmeCumlesi) gerçek koşulu söyler: 7 gün dolunca hedef hemen
+// değişmez, belirsizlik düşene kadar tartılar gerekir; bu yüzden gün ya da tarih sözü verilmez.
 export const OGRENME_GUN = TDEE_AYAR.enAzKayitli;
 export function ogrenmeIlerleme(u) {
   const gun = Math.max(0, Math.min(OGRENME_GUN, u?.kayitliToplam || 0));
   const tamam = !!u && u.tdee != null && u.guven !== 'dusuk';
   const eksik = tamam ? null : gun < OGRENME_GUN ? 'gun' : u?.sonTartiYeni === false ? 'tarti' : 'belirsiz';
-  return { gun, toplam: OGRENME_GUN, tamam, eksik, oran: tamam ? 1 : Math.min(gun / OGRENME_GUN, 0.9) };
+  return { gun, toplam: OGRENME_GUN, tamam, eksik, oran: tamam ? 1 : gun / OGRENME_GUN };
 }
 export const OGRENME_EKSIK = { tarti: 'Son tartı 14 günden eski', belirsiz: 'Tartılar henüz az' };
 export function ogrenmeCumlesi(og) {
   if (og.tamam) return 'Hedefin bu harcamaya göre ayarlanıyor.';
-  if (og.eksik === 'gun') return `${og.toplam - og.gun} gün daha tamamlayınca hedefin buna göre ayarlanır.`;
-  if (og.eksik === 'tarti') return 'Yeniden tartılınca hedefin buna göre ayarlanır.';
-  return 'Birkaç gün daha tartılınca hedefin buna göre ayarlanır.';
+  if (og.eksik === 'gun') return `${og.toplam - og.gun} gün daha tamamla; sonra tartıldıkça hedefin buna göre ayarlanır.`;
+  if (og.eksik === 'tarti') return 'Yeniden tartıl; tartıldıkça hedefin buna göre ayarlanır.';
+  return 'Harcaman netleşiyor; tartıldıkça hedefin buna göre ayarlanır.';
 }
 
 // ---------- Y2: Sağlık güvenliği (docs/bilim/GEMINI_DEGERLENDIRME.md) ----------

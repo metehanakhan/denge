@@ -1837,7 +1837,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .oo-sag { text-align: right; }
 .oo-sag b { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oo-sag > span { font-size: .8125rem; color: var(--metin-2); }
-.oo-sag.ogrenme > .oo-soluk { display: block; color: var(--soluk); margin-top: 2px; }
+.oo-sag.ogrenme > .oo-soluk { color: var(--soluk); } /* Sıra 2 / T5: öğrenme haftasında da oo-ikili: "3 öğün · Hedef 2. haftada (≈N)" tek satır, sağda */
 /* C20: "992 yenen · 1.960 hedef" tek satır */
 .oo-sag.oo-ikili { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; margin-left: auto; font-size: .8125rem; color: var(--metin-2); }
 .oo-sag.oo-ikili b { display: inline; font-size: 1.0625rem; color: var(--metin); }
@@ -2202,6 +2202,14 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 /* C47: 24 saatlik saat girişi (js/ui.js saatGirdi) */
 .saat-24 { font-variant-numeric: tabular-nums; padding-right: 44px; background-repeat: no-repeat; background-position: right 16px center; background-size: 18px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A94A6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
 .satir > .saat-24 { flex: 0 0 6.5em; min-width: 0; text-align: center; padding-right: 0; background-image: none; }
+/* Sıra 2 / E1: geçersiz saat işareti kırmızı değil (amber kenar) ve kısa ipucu "Saat 08:30 gibi yazılır"; aria-invalid ile */
+.saat-24[aria-invalid="true"] { border-color: var(--uyari); box-shadow: 0 0 0 1px var(--uyari); }
+.saat-24[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgb(251 191 36 / .28); }
+.saat-ipucu.goster { display: block; font-size: var(--y-12); font-weight: 600; color: var(--uyari); line-height: 1.3; }
+.hatirlatma-satir > .saat-ipucu.goster { justify-self: end; }
+.satir:has(> .saat-ipucu.goster) { flex-wrap: wrap; }
+.satir > .saat-ipucu.goster { order: 9; flex-basis: 100%; }
+.satir > .saat-ipucu.goster ~ .saat-ipucu.goster { display: none; } /* iki saat birden geçersizse tek ipucu */
 .k-saglik-cip { display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
 /* Daha: profil başlığı (kullanıcı, 3 Aralık: "diğeri gibi kaliteli") — harf kutusu, ışıltı, hedefe yolculuk */
 .ds-profil { position: relative; overflow: hidden; display: grid; gap: 18px; padding: 20px; }
@@ -2225,8 +2233,10 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .dp-cubuk { height: 10px; border-radius: 99px; background: rgb(var(--k-metin) / .08); margin-top: 10px; overflow: hidden; }
 .dp-cubuk i { display: block; height: 100%; border-radius: inherit; background: var(--kalori-dolgu); }
 :root:not([data-tema="acik"]) .dp-cubuk i { box-shadow: 0 0 12px rgb(255 94 98 / .55); }
-.dp-alt { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: .8125rem; color: var(--metin-2); }
+.dp-alt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; margin-top: 12px; font-size: .8125rem; color: var(--metin-2); }
+.dp-alt > span { white-space: nowrap; } /* Sıra 2 / T4: etiket ve değer kendi içinde kırılmaz; sığmazsa satır ikiye bölünür */
 .dp-alt > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 374px) { .dp-alt > span:last-child { flex-basis: 100%; padding-left: 32px; } } /* 360: "Başlangıç" ikinci satırda, "Günlük hedef" yazısıyla aynı hizada */
 .dp-alt b { color: var(--metin); font-weight: 600; }
 
 /* =====================================================================================================

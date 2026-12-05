@@ -138,6 +138,10 @@ export function tarihNesne(d) {
 // K3: ":" (ya da ".") varsa iki yanı tam olmalı ("12:3", "21:5" yarım: geçersiz, gece 02:15'e dönmez); rakam ve ayraç
 // dışında bir şey (AM/PM, harf) varsa geçersiz ("8:30 PM" 08:30 olmaz).
 const iki0 = (n) => String(n).padStart(2, '0');
+// Sıra 2 / E1: saat girişinin TEK kuralı. Yazıp alandan çıkınca da, yapıştırınca da yalnız bu işlev karar verir.
+//   Yalnız rakam: 1–2 rakam saat ("7" → 07:00, "21" → 21:00); 3 rakam S:DD ("830" → 08:30, "123" → 01:23);
+//   4 rakam SS:DD ("0830" → 08:30, "2130" → 21:30). ":" ya da "." varsa iki yanı ("8:30" → 08:30; dakika iki rakam).
+//   Geçersiz (null): "21:5", "2400", "99", "8:30 PM", 5+ rakam, harf. Boş: ''. Kayıt biçimi "SS:DD" (bildirim.js).
 export function saatDuzelt(v) {
   const m = String(v ?? '').trim();
   if (!m) return '';
@@ -153,40 +157,67 @@ export function saatDuzelt(v) {
   }
   return s <= 23 && d <= 59 ? `${iki0(s)}:${iki0(d)}` : null;
 }
-// Yazarken: imleç sondaysa iki rakamdan sonra ":" kendiliğinden gelir; ortadan düzeltmede değer ve imleç olduğu gibi kalır
+// Yazarken: yalnız dört rakam (belirsizlik yok) "SS:DD" olur; üç rakam ("830") alandan çıkınca saatDuzelt'le karar
+// verilir ("83:0" gibi yanlış bölme yok). ":" kullanıcı yazdıysa ya da imleç ortadaysa değer olduğu gibi kalır.
 export function saatYaziyor(deger, imlec) {
-  if (imlec !== deger.length) return null;
-  const r = deger.replace(/\D/g, '').slice(0, 4);
-  return r.length > 2 ? `${r.slice(0, 2)}:${r.slice(2)}` : r;
+  if (imlec !== deger.length || !/^\d{4}$/.test(deger)) return null;
+  return `${deger.slice(0, 2)}:${deger.slice(2)}`;
 }
 export const SAAT_IPUCU = '24 saat, ör. 08:30';
+export const SAAT_HATA = 'Saat 08:30 gibi yazılır';
 let saatNo = 0;
-// Girdi: sayısal klavye, 5 karakter, ekran okuyucuya "24 saat, ör. 08:30" ipucu (aria-describedby)
+// Girdi: sayısal klavye, 5 karakter, ekran okuyucuya "24 saat, ör. 08:30" ipucu (aria-describedby).
+// Geçersizse (saatIsaretle) aynı ipucu görünür olur: "Saat 08:30 gibi yazılır", girdi aria-invalid ve amber kenar (kırmızı değil).
 export const saatGirdi = ({ deger = '', attr = '', etiket = '', sinif = '' } = {}) => {
   const ip = `saat-ipucu-${++saatNo}`;
-  return `<input class="girdi saat-24${sinif ? ' ' + sinif : ''}" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ss:dd" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" value="${esc(saatDuzelt(deger) || '')}" data-saat-24 aria-describedby="${ip}"${attr ? ' ' + attr : ''}${etiket ? ` aria-label="${esc(etiket)}"` : ''}><span class="sr-only" id="${ip}">${SAAT_IPUCU}</span>`;
+  return `<input class="girdi saat-24${sinif ? ' ' + sinif : ''}" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ss:dd" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" value="${esc(saatDuzelt(deger) || '')}" data-saat-24 aria-describedby="${ip}"${attr ? ' ' + attr : ''}${etiket ? ` aria-label="${esc(etiket)}"` : ''}><span class="sr-only saat-ipucu" id="${ip}">${SAAT_IPUCU}</span>`;
 };
+// Geçersiz işareti: aria-invalid ve görünür ipucu; geçerli olunca ikisi de kalkar
+export function saatIsaretle(g, gecersiz) {
+  if (!g) return;
+  const ip = g.getAttribute('aria-describedby') && g.ownerDocument.getElementById(g.getAttribute('aria-describedby'));
+  if (gecersiz) g.setAttribute('aria-invalid', 'true'); else g.removeAttribute('aria-invalid');
+  if (ip) { ip.textContent = gecersiz ? SAAT_HATA : SAAT_IPUCU; ip.classList.toggle('sr-only', !gecersiz); ip.classList.toggle('goster', !!gecersiz); }
+}
 // Kaydederken okuma: geçersiz ya da boşsa yedek
 export const saatOku = (el, yedek = '') => saatDuzelt(el?.value) || yedek;
+// Kaydetmeden önce: kök içindeki ilk geçersiz saat girişi (işaretlenir ve odaklanır); hepsi geçerliyse null
+export function saatGecersiz(kok) {
+  const g = [...(kok?.querySelectorAll('[data-saat-24]') || [])].find((x) => saatDuzelt(x.value) === null);
+  if (g) { saatIsaretle(g, true); g.focus(); }
+  return g || null;
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('input', (e) => {
     const g = e.target?.closest?.('[data-saat-24]');
-    if (!g || e.inputType?.startsWith('delete')) return;
-    const y = saatYaziyor(g.value, g.selectionStart);
-    if (y != null && y !== g.value) g.value = y;
+    if (!g) return;
+    if (!e.inputType?.startsWith('delete')) {
+      const y = saatYaziyor(g.value, g.selectionStart);
+      if (y != null && y !== g.value) g.value = y;
+    }
+    // Düzeltirken işaret, değer geçerli olur olmaz kalkar (yazarken yeni işaret konmaz; karar alandan çıkınca)
+    if (g.hasAttribute('aria-invalid') && saatDuzelt(g.value) !== null) saatIsaretle(g, false);
   }, true);
-  // Yapıştırma: geçerli bir saatse düzeltilmiş hâli, değilse (ör. "8:30 PM") hiçbir şey yazılmaz
+  // Yapıştırma: aynı kural (saatDuzelt). Geçerliyse düzeltilmiş hâli; değilse yapıştırılan yazı görünür kalır ve
+  // işaretlenir (ör. "8:30 PM": sessizce yutulmaz, maxlength'e kırpılıp yanlışlıkla geçerli de olmaz)
   document.addEventListener('paste', (e) => {
     const g = e.target?.closest?.('[data-saat-24]');
     if (!g) return;
     e.preventDefault();
-    const d = saatDuzelt(e.clipboardData?.getData('text'));
-    if (d) g.value = d;
+    const ham = String(e.clipboardData?.getData('text') ?? '').trim();
+    const d = saatDuzelt(ham);
+    g.value = d ?? (saatYaziyor(ham, ham.length) ?? ham).slice(0, 16); // geçersiz de yazılmış gibi görünür ("2400" → "24:00")
+    saatIsaretle(g, d === null);
+    if (d) g.dispatchEvent(new Event('change', { bubbles: true }));
   }, true);
+  // Alandan çıkınca: geçerliyse "SS:DD"; geçersizse değer kalır, işaret ve ipucu görünür (sessiz geri dönüş yok)
   document.addEventListener('focusout', (e) => {
     const g = e.target?.closest?.('[data-saat-24]');
     if (!g) return;
-    g.value = saatDuzelt(g.value) ?? g.defaultValue; // geçersizse açılıştaki değere döner
+    const d = saatDuzelt(g.value);
+    if (d === null) { saatIsaretle(g, true); return; }
+    if (d !== g.value) g.value = d;
+    saatIsaretle(g, false);
   });
 }
 

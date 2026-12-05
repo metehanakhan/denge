@@ -89,32 +89,31 @@ function senaryoC31({ gun = 28, tamam = true, tartiYok = 0 } = {}) {
   });
   return calc.uyarlanabilirHam(bugun);
 }
-test('C31: "Tamamlanan gün n/7" güvenin gerçek koşuluna bağlı; çubuk yalnız güven düşükten çıkınca tam; cümle aynı ölçü', () => {
+test('C31: "Tamamlanan gün n/7" güvenin gerçek koşuluna bağlı; çubuk etiketle aynı ölçü; cümle gerçek koşulu söyler', () => {
   assert.equal(calc.OGRENME_GUN, calc.TDEE_AYAR.enAzKayitli);
   // 1) Tartı var, hiç gün tamamlanmamış: 0/7, çubuk boş, takvim günü sayılmaz (28 gün geçse de)
   let u = senaryoC31({ tamam: false });
   let og = calc.ogrenmeIlerleme(u);
   assert.equal(u.guven, 'dusuk');
   assert.deepEqual([og.gun, og.toplam, og.tamam, og.eksik, og.oran], [0, 7, false, 'gun', 0]);
-  assert.equal(calc.ogrenmeCumlesi(og), '7 gün daha tamamlayınca hedefin buna göre ayarlanır.');
+  assert.equal(calc.ogrenmeCumlesi(og), '7 gün daha tamamla; sonra tartıldıkça hedefin buna göre ayarlanır.');
   // 2) Tam kayıt (28 gün tamam, her gün tartı): güven düşükten çıkar, çubuk tam
   u = senaryoC31();
   og = calc.ogrenmeIlerleme(u);
   assert.notEqual(u.guven, 'dusuk', `güven ${u.guven}, sd ${u.tdee_sd}`);
   assert.deepEqual([og.gun, og.tamam, og.eksik, og.oran], [7, true, null, 1]);
   assert.equal(calc.ogrenmeCumlesi(og), 'Hedefin bu harcamaya göre ayarlanıyor.');
-  // 3) Eski tartı (son 20 günde tartı yok): gün yeterli ama güven düşük; eksik koşul yazılır, çubuk dolmaz
+  // 3) Eski tartı (son 20 günde tartı yok): gün yeterli ama güven düşük; eksik koşul yazılır
   u = senaryoC31({ tartiYok: 20 });
   og = calc.ogrenmeIlerleme(u);
   assert.equal(u.guven, 'dusuk');
   assert.equal(u.sonTartiYeni, false);
-  assert.deepEqual([og.gun, og.tamam, og.eksik], [7, false, 'tarti']);
-  assert.ok(og.oran < 1, 'güven düşükken çubuk dolu değil');
+  assert.deepEqual([og.gun, og.tamam, og.eksik, og.oran], [7, false, 'tarti', 1]);
   assert.equal(calc.OGRENME_EKSIK.tarti, 'Son tartı 14 günden eski');
-  assert.equal(calc.ogrenmeCumlesi(og), 'Yeniden tartılınca hedefin buna göre ayarlanır.');
-  // 4) Gün ve tartı tamam, belirsizlik yüksek: "Tartılar henüz az"
+  assert.equal(calc.ogrenmeCumlesi(og), 'Yeniden tartıl; tartıldıkça hedefin buna göre ayarlanır.');
+  // 4) Gün ve tartı tamam, belirsizlik yüksek: "Tartılar henüz az"; 7/7 yazan çubuk tam dolu (etiket = dolum)
   og = calc.ogrenmeIlerleme({ tdee: 2800, guven: 'dusuk', kayitliToplam: 9, sonTartiYeni: true });
-  assert.deepEqual([og.gun, og.eksik, og.oran], [7, 'belirsiz', 0.9]);
+  assert.deepEqual([og.gun, og.eksik, og.oran], [7, 'belirsiz', 1]);
   // Kart: mezura yok, takvim tarihi yok, etiket ve cümle calc.js'ten
   const il = oku('js/views/ilerleme.js');
   const dal = il.slice(il.indexOf("u.guven === 'dusuk'"), il.indexOf('} else {', il.indexOf("u.guven === 'dusuk'")));
@@ -124,6 +123,38 @@ test('C31: "Tamamlanan gün n/7" güvenin gerçek koşuluna bağlı; çubuk yaln
   assert.match(dal, /<span>Tamamlanan gün<\/span><b>\$\{og\.gun\}\/\$\{og\.toplam\}<\/b>/);
   assert.match(dal, /width:\$\{\(og\.oran \* 100\)\.toFixed\(1\)\}%/);
   assert.match(dal, /\$\{ogrenmeCumlesi\(og\)\}/);
+});
+
+// Sıra 2 / E2: "1 gün daha tamamlayınca hedefin ayarlanır" sözü tutmuyordu (7/7'den sonra güven ~20 gün daha bekler).
+// Senaryolar gerçek Kalman hesabıyla (uyarlanabilirHam): 6. gün, 7. gün güven düşük, güven yüksek.
+test('E2 (C31): öğrenme cümlesi gerçek koşulu söyler; 6. gün, 7. gün güven düşük, güven yüksek', () => {
+  const soz = /\d+ gün (daha )?(tamamlayınca|sonra)|yarın|tarih/i;
+  // 6. gün: 6 tamamlanmış gün, her gün tartı → "1 gün daha tamamla"; hedefin o gün değişeceği sözü yok
+  let u = senaryoC31({ gun: 6 });
+  let og = calc.ogrenmeIlerleme(u);
+  assert.equal(u.guven, 'dusuk');
+  assert.deepEqual([og.gun, og.tamam, og.eksik], [6, false, 'gun']);
+  assert.equal(og.oran, 6 / 7, 'çubuk 6/7');
+  let c = calc.ogrenmeCumlesi(og);
+  assert.equal(c, '1 gün daha tamamla; sonra tartıldıkça hedefin buna göre ayarlanır.');
+  assert.ok(!/tamamlayınca hedefin/.test(c), 'gün dolunca hedef ayarlanır sözü yok');
+  // 7. gün: 7/7 tamam ama belirsizlik ≥ 220 kcal (güven düşük) → gün ya da tarih sözü yok
+  u = senaryoC31({ gun: 7 });
+  og = calc.ogrenmeIlerleme(u);
+  assert.equal(u.guven, 'dusuk', `7. günde güven ${u.guven}, sd ${u.tdee_sd}`);
+  assert.ok(u.tdee_sd >= 220, `sd ${u.tdee_sd}`);
+  assert.deepEqual([og.gun, og.tamam, og.eksik, og.oran], [7, false, 'belirsiz', 1]);
+  c = calc.ogrenmeCumlesi(og);
+  assert.equal(c, 'Harcaman netleşiyor; tartıldıkça hedefin buna göre ayarlanır.');
+  assert.ok(!soz.test(c), `gün/tarih sözü: ${c}`);
+  // Güven yüksek (28 gün): hedef harcamaya göre
+  u = senaryoC31({ gun: 28 });
+  og = calc.ogrenmeIlerleme(u);
+  assert.notEqual(u.guven, 'dusuk');
+  assert.deepEqual([og.tamam, og.oran], [true, 1]);
+  assert.equal(calc.ogrenmeCumlesi(og), 'Hedefin bu harcamaya göre ayarlanıyor.');
+  // Hiçbir durumda gün ya da tarih sözü verilmez (yalnız eksik gün sayısı "N gün daha tamamla")
+  for (const x of [{ eksik: 'tarti' }, { eksik: 'belirsiz' }, { tamam: true }]) assert.ok(!soz.test(calc.ogrenmeCumlesi({ toplam: 7, gun: 7, ...x })));
 });
 
 test('C32: koçun notunda tırnak eke yapışmaz: "Ara öğün eklerken “Neden yedin?” sorusuna dokun."', () => {
@@ -325,20 +356,23 @@ test('C47: saat girişleri 24 saatlik ("08:00"); yarım saat ve AM/PM geçersiz;
   // K3: ":" varsa iki yanı tam; yarım saat gece 02:15 / 01:23 olmaz; AM/PM ve harf reddedilir
   for (const g of ['24:00', '2460', '12:75', '12345', 'abc', '12:3', '21:5', '83:0', '8:30 PM', '8:30PM', '08:30 am', '7 öö', ':30', '8:']) assert.equal(ui.saatDuzelt(g), null, g);
   // Yazarken: imleç sondaysa ":" kendiliğinden; ortadan düzeltmede dokunulmaz (imleç sona atlamaz)
-  assert.equal(ui.saatYaziyor('083', 3), '08:3');
+  // Sıra 2 / E1: üç rakam yazarken bölünmez ("830" → "83:0" değil); karar alandan çıkınca (saatDuzelt)
+  assert.equal(ui.saatYaziyor('083', 3), null);
+  assert.equal(ui.saatYaziyor('830', 3), null);
   assert.equal(ui.saatYaziyor('0830', 4), '08:30');
+  assert.equal(ui.saatYaziyor('2130', 4), '21:30');
   assert.equal(ui.saatYaziyor('08:530', 3), null, 'ortada düzeltme: değer yeniden yazılmaz');
   const h = ui.saatGirdi({ deger: '7:05', attr: 'data-saat="kahvalti"', etiket: 'Kahvaltı saati', sinif: 'saat-girdi' });
   assert.match(h, /type="text" inputmode="numeric"/);
   assert.match(h, /value="07:05"/);
   const ip = h.match(/aria-describedby="([^"]+)"/)[1];
-  assert.match(h, new RegExp(`<span class="sr-only" id="${ip}">24 saat, ör\\. 08:30</span>`));
+  assert.match(h, new RegExp(`<span class="sr-only saat-ipucu" id="${ip}">24 saat, ör\\. 08:30</span>`));
   assert.match(h, /data-saat-24 aria-describedby="[^"]+" data-saat="kahvalti" aria-label="Kahvaltı saati"/);
   assert.notEqual(ui.saatGirdi().match(/aria-describedby="([^"]+)"/)[1], ip, 'her girişin ipucu kimliği ayrı');
   assert.equal(ui.saatOku({ value: '930' }), '09:30');
   assert.equal(ui.saatOku({ value: '12:3' }, '08:00'), '08:00');
-  // Yapıştırma dinleyicisi saatDuzelt'ten geçmeyeni yazmaz
-  assert.match(oku('js/ui.js'), /addEventListener\('paste', [^]*?e\.preventDefault\(\);[^]*?saatDuzelt\(e\.clipboardData/);
+  // Yapıştırma dinleyicisi aynı kuraldan (saatDuzelt) geçer; Sıra 2 / E1: geçersiz yazı işaretlenir (davranış: sira2-tarayici)
+  assert.match(oku('js/ui.js'), /addEventListener\('paste', [^]*?e\.preventDefault\(\);[^]*?saatDuzelt\(ham\)/);
   // Bütün saat girişleri kendi seçicide (modEkran sahur/iftar dahil); type="time" hiçbir yerde yok
   assert.deepEqual(kaynaklar.filter(({ k }) => /type="time"/.test(k)).map(({ f }) => f), []);
   assert.match(oku('js/modEkran.js'), /saatGirdi\(\{ deger: r\.sahur[^]*saatGirdi\(\{ deger: r\.iftar/);

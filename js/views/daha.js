@@ -5,7 +5,7 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatGecersiz } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
@@ -535,6 +535,7 @@ async function hatirlatmaAc() {
     if (h) { h.setAttribute('aria-pressed', h.getAttribute('aria-pressed') !== 'true'); return; }
     if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
     if (!e.target.closest('[data-kaydet]')) return;
+    if (saatGecersiz(sayfa)) return; // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
     const yeni = {};
     for (const x of HATIRLATMALAR) {
       const acik = sayfa.querySelector(`[data-h="${x.id}"]`).getAttribute('aria-pressed') === 'true';
