@@ -96,7 +96,7 @@ test('C31: "Tamamlanan gün n/7" güvenin gerçek koşuluna bağlı; çubuk etik
   let og = calc.ogrenmeIlerleme(u);
   assert.equal(u.guven, 'dusuk');
   assert.deepEqual([og.gun, og.toplam, og.tamam, og.eksik, og.oran], [0, 7, false, 'gun', 0]);
-  assert.equal(calc.ogrenmeCumlesi(og), '7 gün daha tamamla; sonra tartıldıkça hedefin buna göre ayarlanır.');
+  assert.equal(calc.ogrenmeCumlesi(og), '7 gün daha tamamla; hedefin tartıldıkça ayarlanır.');
   // 2) Tam kayıt (28 gün tamam, her gün tartı): güven düşükten çıkar, çubuk tam
   u = senaryoC31();
   og = calc.ogrenmeIlerleme(u);
@@ -110,7 +110,7 @@ test('C31: "Tamamlanan gün n/7" güvenin gerçek koşuluna bağlı; çubuk etik
   assert.equal(u.sonTartiYeni, false);
   assert.deepEqual([og.gun, og.tamam, og.eksik, og.oran], [7, false, 'tarti', 1]);
   assert.equal(calc.OGRENME_EKSIK.tarti, 'Son tartı 14 günden eski');
-  assert.equal(calc.ogrenmeCumlesi(og), 'Yeniden tartıl; tartıldıkça hedefin buna göre ayarlanır.');
+  assert.equal(calc.ogrenmeCumlesi(og), 'Yeniden tartıl; hedefin tartıldıkça ayarlanır.');
   // 4) Gün ve tartı tamam, belirsizlik yüksek: "Tartılar henüz az"; 7/7 yazan çubuk tam dolu (etiket = dolum)
   og = calc.ogrenmeIlerleme({ tdee: 2800, guven: 'dusuk', kayitliToplam: 9, sonTartiYeni: true });
   assert.deepEqual([og.gun, og.eksik, og.oran], [7, 'belirsiz', 1]);
@@ -136,7 +136,7 @@ test('E2 (C31): öğrenme cümlesi gerçek koşulu söyler; 6. gün, 7. gün gü
   assert.deepEqual([og.gun, og.tamam, og.eksik], [6, false, 'gun']);
   assert.equal(og.oran, 6 / 7, 'çubuk 6/7');
   let c = calc.ogrenmeCumlesi(og);
-  assert.equal(c, '1 gün daha tamamla; sonra tartıldıkça hedefin buna göre ayarlanır.');
+  assert.equal(c, '1 gün daha tamamla; hedefin tartıldıkça ayarlanır.');
   assert.ok(!/tamamlayınca hedefin/.test(c), 'gün dolunca hedef ayarlanır sözü yok');
   // 7. gün: 7/7 tamam ama belirsizlik ≥ 220 kcal (güven düşük) → gün ya da tarih sözü yok
   u = senaryoC31({ gun: 7 });
@@ -145,7 +145,7 @@ test('E2 (C31): öğrenme cümlesi gerçek koşulu söyler; 6. gün, 7. gün gü
   assert.ok(u.tdee_sd >= 220, `sd ${u.tdee_sd}`);
   assert.deepEqual([og.gun, og.tamam, og.eksik, og.oran], [7, false, 'belirsiz', 1]);
   c = calc.ogrenmeCumlesi(og);
-  assert.equal(c, 'Harcaman netleşiyor; tartıldıkça hedefin buna göre ayarlanır.');
+  assert.equal(c, 'Harcaman netleşiyor; hedefin tartıldıkça ayarlanır.');
   assert.ok(!soz.test(c), `gün/tarih sözü: ${c}`);
   // Güven yüksek (28 gün): hedef harcamaya göre
   u = senaryoC31({ gun: 28 });

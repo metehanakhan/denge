@@ -657,9 +657,9 @@ export function ogrenmeIlerleme(u) {
 export const OGRENME_EKSIK = { tarti: 'Son tartı 14 günden eski', belirsiz: 'Tartılar henüz az' };
 export function ogrenmeCumlesi(og) {
   if (og.tamam) return 'Hedefin bu harcamaya göre ayarlanıyor.';
-  if (og.eksik === 'gun') return `${og.toplam - og.gun} gün daha tamamla; sonra tartıldıkça hedefin buna göre ayarlanır.`;
-  if (og.eksik === 'tarti') return 'Yeniden tartıl; tartıldıkça hedefin buna göre ayarlanır.';
-  return 'Harcaman netleşiyor; tartıldıkça hedefin buna göre ayarlanır.';
+  if (og.eksik === 'gun') return `${og.toplam - og.gun} gün daha tamamla; hedefin tartıldıkça ayarlanır.`;
+  if (og.eksik === 'tarti') return 'Yeniden tartıl; hedefin tartıldıkça ayarlanır.';
+  return 'Harcaman netleşiyor; hedefin tartıldıkça ayarlanır.';
 }
 
 // ---------- Y2: Sağlık güvenliği (docs/bilim/GEMINI_DEGERLENDIRME.md) ----------
