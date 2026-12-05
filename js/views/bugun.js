@@ -40,7 +40,7 @@ function adimKutusu(tarih = anahtar()) {
   else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
     <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span></div>
-    <div class="kutu-ana"><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">/ ${sayi(hedef)} adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
+    <div class="kutu-ana"><div class="kutu-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)} adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
     ${alt}
   </section>`;
 }
