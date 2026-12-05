@@ -7,6 +7,9 @@ export async function kurulumuGec({ js, bekle }, d = {}) {
   for (let i = 0; i < 40 && !(await js('return !!document.querySelector(".kurulum")')); i++) await bekle(100);
   const ekran = () => js(`return [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir'))?.slice(2) || null`);
   const tikla = async (s) => { await js(`document.querySelector(${JSON.stringify(s)})?.click()`); await bekle(380); };
+  // Denetim 8 / D2: seçimli ekranlarda (cinsiyet, gün, hız, sağlıkta "Hiçbiri") seçim artık ilerletmez; Devam düğmesine basılır.
+  // Eski kodda (seçim kendiliğinden ilerletir) ekran değişmiş olur ve Devam'a basılmaz.
+  const secVeDevam = async (s, e) => { await tikla(s); if ((await ekran()) === e) await tikla('[data-ileri]'); };
   const girdi = async (s, v) => { await js(`const e = document.querySelector(${JSON.stringify(s)}); e.value = ${JSON.stringify(String(v))}; e.dispatchEvent(new Event('input', { bubbles: true }));`); await bekle(80); };
   // Klavyesiz giriş: cetvel penceresini kaydırır (kaydırma olayı), ekranda okunan değeri döndürür
   const kaydir = async (v) => js(`const c = document.querySelector('[data-cetvel]'); const p = c.querySelector('.ct-pencere'); const { kayma, ARALIK } = await import('/js/cetvel.js');
@@ -20,14 +23,14 @@ export async function kurulumuGec({ js, bekle }, d = {}) {
     if (deger.once?.[e]) await deger.once[e](); // ekran işlenmeden önce (ör. görüntü al)
     if (e === 'hosgeldin') await tikla('[data-ileri]');
     else if (e === 'ad') { await girdi('#k-ad', deger.ad); await tikla('[data-ileri]'); }
-    else if (e === 'cinsiyet') await tikla(`[data-cins="${deger.cins}"]`);
+    else if (e === 'cinsiyet') await secVeDevam(`[data-cins="${deger.cins}"]`, e);
     else if (e === 'yas') { await girdi('#k-yas', deger.yas); await tikla('[data-ileri]'); }
     else if (e === 'boy') { sonuc.cetvel.boy = await kaydir(deger.boy); await tikla('[data-ileri]'); }
     else if (e === 'kilo') { sonuc.cetvel.kilo = await kaydir(deger.kilo); await tikla('[data-ileri]'); }
     else if (e === 'hedef') { await girdi('#k-hedef', deger.hedef); await tikla('[data-ileri]'); }
-    else if (e === 'gun') await tikla(`[data-akt="${deger.akt}"]`);
-    else if (e === 'saglik') { if (deger.saglik?.length) { for (const x of deger.saglik) await tikla(`[data-saglik="${x}"]`); await tikla('[data-ileri]'); } else await tikla('[data-saglik-yok]'); }
-    else if (e === 'hiz') await tikla(`[data-hiz="${deger.hiz}"]`);
+    else if (e === 'gun') await secVeDevam(`[data-akt="${deger.akt}"]`, e);
+    else if (e === 'saglik') { if (deger.saglik?.length) { for (const x of deger.saglik) await tikla(`[data-saglik="${x}"]`); await tikla('[data-ileri]'); } else await secVeDevam('[data-saglik-yok]', e); }
+    else if (e === 'hiz') await secVeDevam(`[data-hiz="${deger.hiz}"]`, e);
     else if (e === 'hesap') await bekle(200);
     else if (e === 'plan') { if (deger.planda) await deger.planda(); await tikla('[data-ileri]'); }
     else break;

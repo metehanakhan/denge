@@ -1348,6 +1348,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .ogun-bag b { display: block; font-weight: 600; color: var(--metin-guclu); }
 .ogun-bag span { display: block; font-size: .84375rem; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .liste-ogesi .sag-deger.bos { color: var(--metin-2); font-weight: 500; }
+.liste-ogesi .olc-bag { flex: none; white-space: nowrap; min-height: 44px; } /* Denetim 8 / C26: "—" yerine eksik ölçüye bağlantı */
 .su-kart .bolum-ust .ikon-dugme { margin-left: auto; width: 40px; height: 40px; }
 .su-kart .bolum-ust { align-items: center; }
 .gizli-metin { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1417,7 +1418,11 @@ h1, h2, h3, h4 { font-weight: var(--baslik-agirlik); letter-spacing: -.015em; }
 .dugme { background: var(--birincil-zemin); color: var(--birincil-yazi); border-radius: var(--r-2); min-height: 56px; font-weight: 650; letter-spacing: -.01em; border: 0; }
 .dugme.kucuk-d { min-height: 44px; border-radius: var(--r-1); }
 .dugme.ikincil-d { background: var(--yuzey-2); color: var(--metin); border: var(--kart-cerceve); }
-:root[data-tema="acik"] .dugme.ikincil-d { background: #FFFFFF; box-shadow: var(--kart-golge); }
+:root[data-tema="acik"] .dugme.ikincil-d { background: rgb(var(--k-metin) / .08); box-shadow: none; border-color: transparent; } /* Denetim 8 / C28: beyaz kart üstünde gri dolgu ("Ölçü günü başlat" gibi) */
+/* Denetim 8 / C28: kart altı ikili kalıp (bağlantı + düğme). Genişlik içeriğe göre, tek satır; bağlantı solda, düğme sağda */
+.ikili-eylem { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--b-2) var(--b-3); }
+.ikili-eylem > .dugme { flex: none; width: auto; white-space: nowrap; padding-left: var(--b-4); padding-right: var(--b-4); }
+.ikili-eylem > .dugme.hayalet { order: -1; margin-right: auto; padding-left: var(--b-1); padding-right: var(--b-1); }
 .dugme.hayalet { background: none; color: var(--metin); }
 .dugme.tehlike { background: transparent; color: var(--metin); border: 1px solid var(--ince); }
 .ikon-dugme { border-radius: 14px; }
@@ -1496,7 +1501,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 :root[data-tema="acik"] .k-ilerle { background: #D9E2DE; }
 :root[data-tema="acik"] .k-ilerle i { background: #14201B; }
 .k-sayac { min-width: 44px; text-align: right; color: var(--metin-2); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.k-govde { flex: 1; display: flex; flex-direction: column; padding-top: 40px; }
+.k-govde { flex: 1; display: flex; flex-direction: column; padding-top: 40px; padding-bottom: 20px; } /* K3: kısa ekranda (360×640) son içerik Devam alanının altında kalmasın */
 .k-ustyazi { color: var(--vurgu-yazi); font-size: .875rem; font-weight: 600; margin-bottom: 8px; }
 .k-soru { font-size: 2.125rem; line-height: 1.1; font-weight: var(--baslik-agirlik); letter-spacing: -.02em; }
 .k-soru.karsilama { font-size: 1.875rem; }
@@ -1509,6 +1514,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-alt-dugmeler { position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 0 calc(24px + var(--alt-guvenli)); background: linear-gradient(180deg, rgb(var(--k-zemin) / 0), var(--zemin) 30%); }
 .k-alt-dugmeler .dugme { width: 100%; max-width: 512px; min-height: 60px; font-size: 1.0625rem; }
 .k-alt-dugmeler .metin-dugme { min-height: 40px; }
+/* Denetim 8 / D1: alt bağlantı satırı her ekranda yer tutar; Devam hep aynı yükseklikte */
+.k-alt-dugmeler .metin-dugme, .k-alt-bag { display: flex; align-items: center; justify-content: center; height: 40px; min-height: 40px; padding-top: 0; padding-bottom: 0; }
 .k-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
 .k-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
 .k-liste { display: grid; gap: 12px; margin-top: 28px; }
@@ -1518,6 +1525,12 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
   background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); border-radius: var(--r-3); -webkit-backdrop-filter: var(--kart-bulanik); backdrop-filter: var(--kart-bulanik); outline: 2px solid transparent; transition: outline-color 150ms, transform 150ms; }
 .k-kart:active { transform: scale(.98); }
 .k-kart[aria-pressed="true"] { outline: 2px solid var(--metin); }
+/* Denetim 8 / D2: seçim ilerletmez; seçili kartın köşesinde onay işareti */
+.k-kart { position: relative; }
+.kurulum .k-kart[aria-pressed="true"]::after { content: ''; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--metin) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 20px no-repeat; }
+:root:not([data-tema="acik"]) .kurulum .k-kart[aria-pressed="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.kurulum .k-hicbiri[aria-pressed="true"]::after { top: 50%; margin-top: -10px; right: 16px; }
 .k-kart b { font-weight: 650; font-size: 1.0625rem; }
 .k-iki .k-kart { flex-direction: column; justify-content: center; min-height: 150px; gap: 12px; text-align: center; }
 .k-izgara .k-kart { flex-direction: column; justify-content: center; min-height: 96px; gap: 8px; text-align: center; }
@@ -1527,6 +1540,17 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-oneri { font-style: normal; font-size: .75rem; font-weight: 700; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: rgb(var(--k-metin) / .1); vertical-align: 2px; }
 .k-hicbiri { margin-top: 28px; justify-content: center; min-height: 72px; }
 .k-hos { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; }
+/* Denetim 8 / D3: marka görseli (kayan mezura dalgası) üstte, içerik dikeyde ortada */
+.k-hosgeldin .k-govde { justify-content: center; padding-top: 12px; }
+.k-hosgeldin .k-hos { padding-top: 0; }
+.k-dalga { margin: 0 -24px 18px; overflow: hidden; }
+.k-dalga svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 1; }
+.k-dalga-serit { fill: none; stroke: var(--mercan); stroke-width: 24; stroke-linecap: round; }
+.k-dalga-centik { fill: none; stroke: #FFFFFF; stroke-width: 9; stroke-dasharray: 1.6 10.4; opacity: .85; }
+.k-dalga-centik.uzun { stroke-width: 15; stroke-dasharray: 1.6 58.4; }
+.k-dalga-kay { animation: k-dalga 9s linear infinite; }
+@keyframes k-dalga { to { transform: translateX(240px); } }
+@media (prefers-reduced-motion: reduce) { .k-dalga-kay { animation: none; } }
 .k-logo { width: 72px; height: 72px; border-radius: 22px; margin-bottom: 18px; }
 .k-maddeler { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 14px; }
 .k-maddeler li { display: flex; gap: 12px; align-items: center; font-size: 1.0625rem; }
@@ -1555,6 +1579,10 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 :root[data-tema="acik"] .k-gorsel { background: #FFE3DB; }
 .k-bki { position: relative; height: 10px; border-radius: 10px; overflow: hidden; margin: 14px 8px 0; background: rgb(var(--k-metin) / .08); }
 .k-bki i { position: absolute; top: 0; bottom: 0; }
+.k-bki-kap { position: relative; margin: 14px 8px 0; padding-top: 14px; }
+.k-bki-kap .k-bki { margin: 0; }
+/* Denetim 8 / D4: seçili hedef kilonun işaretçisi */
+.k-bki-isaret { position: absolute; top: 0; transform: translateX(-50%); color: var(--metin); line-height: 0; transition: left 120ms linear; }
 .k-bki .d { background: #7CC4FF; } .k-bki .s { background: #5BE49B; } .k-bki .f { background: #FFC857; } .k-bki .o { background: #FF8D6A; }
 .k-gir-sag .k-govde { animation: k-gir-sag 320ms var(--egri) both; }
 .k-gir-sol .k-govde { animation: k-gir-sol 320ms var(--egri) both; }
@@ -1565,6 +1593,11 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .tanis .tanis-soru { font-size: 1.5rem; line-height: 1.2; font-weight: var(--baslik-agirlik); letter-spacing: -.01em; }
 .tanis .k-liste, .tanis .k-izgara, .tanis .k-cipler, .tanis .k-alan, .tanis .k-ipucu { margin-top: 18px; }
 .tanis .k-izgara .k-kart { min-height: 84px; }
+/* Denetim 8 / D5–D7: simgesiz saat kutuları, son kutu tam genişlik; "Saatim yok" ızgaranın altında metin düğmesi */
+.tanis .k-izgara .k-kart { min-height: 60px; padding: 12px; }
+.tanis .k-izgara .k-kart:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tanis .tanis-saat-yok { display: block; margin: 10px auto 0; min-height: 44px; }
+.tanis textarea, .k-alan textarea { resize: none; }
 .tanis-dugmeler { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 20px; }
 .tanis-dugmeler .metin-dugme { min-height: 44px; }
 /* Y4: protein çubuğunun altındaki kademe satırı (kartın tek ikincil satırı) */
@@ -2410,6 +2443,8 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .g-kucuk .g-k-deger { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .g-kucuk .g-k-deger small { font-size: 12px; color: var(--soluk); font-weight: 500; margin-left: 3px; letter-spacing: 0; }
 .g-kucuk .g-k-durum { display: flex; align-items: center; gap: 5px; font-size: 12px; margin-top: 3px; }
+.g-kucuk .g-k-ipucu { color: var(--metin-2); } /* Denetim 8 / C27: veri yokken ipucu, tik değil saat */
+.g-kucuk .g-k-ipucu .ikon { width: 14px; height: 14px; flex: none; }
 .g-kucuk .g-mini { margin-top: 10px; width: 100%; }
 .g-alt-satir { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
 .g-koc-bag { display: inline-block; font-size: 13px; color: var(--g-alt); margin: -4px 0 4px; }

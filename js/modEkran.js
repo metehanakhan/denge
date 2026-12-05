@@ -11,25 +11,25 @@ export function modKarti(a = anahtar()) {
   const md = modDurumu(p, a);
   const pl = plan(p);
   const kart = (sinif, ikonAd, baslik, govde, dugmeler = '') => `<section class="kart genis mod-kart ${sinif}">
-    <div class="kart-bas">${ikon(ikonAd)}<h2>${baslik}</h2></div>${govde}${dugmeler ? `<div class="satir sar" style="gap:var(--b-2);margin-top:var(--b-3)">${dugmeler}</div>` : ''}</section>`;
+    <div class="kart-bas">${ikon(ikonAd)}<h2>${baslik}</h2></div>${govde}${dugmeler ? `<div class="ikili-eylem" style="margin-top:var(--b-3)">${dugmeler}</div>` : ''}</section>`;
   const gk = geriKazanim(s);
   if (gk) return kart('uyari', 'terazi', `Trend ${ondalik(gk.fark)} kg yukarıda`,
     `<p>Bakıma başladığın ${ondalikSabit(p.bakimKilo)} kg'dan bu yana trend ${ondalik(gk.fark)} kg arttı. Erken fark etmek en kolayı: birkaç hafta yeniden hafif bir açıkla dönebilirsin.</p>`,
-    `<button class="dugme esnek" data-mod-eylem="kayip">Kilo vermeye dön</button><button class="dugme hayalet esnek" data-mod-eylem="bakimKal">Bakımda kal</button>`);
+    `<button class="dugme" data-mod-eylem="kayip">Kilo vermeye dön</button><button class="dugme hayalet" data-mod-eylem="bakimKal">Bakımda kal</button>`);
   if (bakimOnerisi(s)) return kart('basari', 'kupa', 'Hedefine ulaştın!',
     `<p>Trendin ${ondalikSabit(p.hedefKilo)} kg hedefinin altında. Şimdi en önemli dönem başlıyor: kiloyu korumak. Bakım modunda kalori ${MOD.bakimHafta} haftada kademeli olarak harcamana (~${sayi(pl.tdee)} kcal) çıkar; tartı haftada bir, ölçü ayda bir.</p>`,
-    `<button class="dugme esnek" data-mod-eylem="bakim">Bakım moduna geç</button><button class="dugme hayalet esnek" data-mod-eylem="devam">Biraz daha vereceğim</button>`);
+    `<button class="dugme" data-mod-eylem="bakim">Bakım moduna geç</button><button class="dugme hayalet" data-mod-eylem="devam">Biraz daha vereceğim</button>`);
   if (md.mod === 'bakim' && !md.gecisBitti) return kart('', 'terazi', `Bakıma geçiş, ${md.gecisHaftasi}/${md.hafta}. hafta`,
     `<p>Günlük hedefin bu hafta ${sayi(pl.hedef)} kcal; geçiş bitince harcaman olan ~${sayi(pl.tdee)} kcal'e oturacak. Kademeli artış kilonun ani geri gelmesini önler. İlk hafta tartı 0,5–1 kg artabilir: bu su ve glikojen, yağ değil.</p>`);
   if (md.mod === 'mola') return kart('', 'yaprak', `Diyet molası, ${md.kalanGun} gün kaldı`,
     `<p>Bu günlerde harcaman kadar ye: ${sayi(pl.hedef)} kcal. Tartı biraz artabilir (su ve glikojen), mola bitince birkaç günde geri iner. Proteini ve hareketi bırakma.</p>`,
-    `<button class="dugme hayalet esnek" data-mod-eylem="molaBitir">Molayı bitir</button>`);
+    `<button class="dugme hayalet" data-mod-eylem="molaBitir">Molayı bitir</button>`);
   if (md.molaBitti && p.modBitis && gunFarki(p.modBitis, a) <= 3) return kart('', 'yildiz', 'Mola bitti, yeniden kilo veriyorsun',
     `<p>Günlük hedefin yeniden ${sayi(pl.hedef)} kcal. Dinlenmiş bir zihinle devam etmek uzun vadede daha çok kilo verdirir.</p>`);
   const mo = molaOnerisi(s, a);
   if (mo) return kart('', 'yaprak', mo.neden === 'aclik' ? 'Son günlerde çok acıktın' : `${mo.hafta} haftadır kilo veriyorsun`,
     `<p>İstersen 1–2 hafta diyet molası ver: harcaman kadar ye${plan().tdee ? ` (~${sayi(plan().tdee)} kcal)` : ''}, sonra kilo vermeye kendiliğinden dön. Tamamen isteğe bağlı. <button class="hikaye-bag" data-hikaye="neden-mola">Neden?</button></p>`,
-    `<button class="dugme esnek" data-mod-eylem="mola1">1 hafta mola</button><button class="dugme ikincil-d esnek" data-mod-eylem="mola2">2 hafta</button><button class="dugme hayalet esnek" data-mod-eylem="molaErtele">Şimdi değil</button>`);
+    `<button class="dugme" data-mod-eylem="mola1">1 hafta mola</button><button class="dugme ikincil-d" data-mod-eylem="mola2">2 hafta</button><button class="dugme hayalet" data-mod-eylem="molaErtele">Şimdi değil</button>`);
   if (ramazanMi(a)) {
     const r = ramazanAyar(p);
     return kart('', 'saat', 'Ramazan modu',

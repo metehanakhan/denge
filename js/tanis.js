@@ -7,6 +7,7 @@ import { sayfaAc, esc, bildir } from './ui.js';
 import { izinIste } from './bildirim.js';
 import { TANIS_SORULARI } from './program.js';
 
+// Kayıtta küçük harf (cümle içinde "sağlık, enerji" diye yazılır); çipte cümle düzeniyle gösterilir (Denetim 8 / D6)
 export const KILO_NEDENLERI = ['sağlık', 'enerji', 'kıyafetler', 'çocuklarımla oynamak', 'kendimi iyi hissetmek', 'doktor önerdi'];
 export const SAATLER = [
   { id: 'huawei', ad: 'Huawei' }, { id: 'samsung', ad: 'Samsung / Galaxy' }, { id: 'xiaomi', ad: 'Xiaomi' },
@@ -21,6 +22,7 @@ export function tanisKaydet(id, fn) {
   });
 }
 
+export const cumleDuzeni = (m) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
 const kart = (veri, ic) => `<button class="k-kart" ${veri} aria-pressed="false">${ic}</button>`;
 const yazi = (b, alt) => `<span class="k-kart-yazi"><b>${b}</b><span>${alt}</span></span>`;
 
@@ -34,7 +36,7 @@ function govde(id, durum = {}) {
     <p class="k-not">Sabah tartı, öğle ve akşam kaydı için günde en fazla üç kısa hatırlatma; istediğin zaman kapatırsın.</p>
     <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-izin="evet">Evet, hatırlat</button><button class="metin-dugme" data-tanis-izin="hayir">Şimdilik hayır</button></div>`;
   if (id === 'neden') return `${bas}
-    <div class="k-cipler">${KILO_NEDENLERI.map((n) => `<button class="cip" data-tanis-neden="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('')}</div>
+    <div class="k-cipler">${KILO_NEDENLERI.map((n) => `<button class="cip" data-tanis-neden="${esc(n)}" aria-pressed="false">${esc(cumleDuzeni(n))}</button>`).join('')}</div>
     <div class="k-alan"><textarea id="tanis-neden" class="girdi" rows="2" maxlength="160" placeholder="Kendi cümlen (isteğe bağlı)" aria-label="Kendi nedenin"></textarea></div>
     <p class="k-not">Zorlandığın günlerde koçun bunu sana hatırlatır.</p>
     <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-neden-kaydet>Kaydet</button></div>`;
@@ -42,8 +44,10 @@ function govde(id, durum = {}) {
     if (durum.secili && durum.secili !== 'yok') return `${bas}
       <div class="k-ipucu">${simgeKutusu('saat', 32)}<span>Adımlarını ve uykunu saatten alırız.</span></div>
       <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-saat-bagla>Şimdi bağla</button><button class="metin-dugme" data-kapat>Sonra bağlarım</button></div>`;
+    // Denetim 8 / D5: markalar simgesiz yazı kutuları; "Saatim yok" ızgaranın altında metin düğmesi
     return `${bas}
-    <div class="k-izgara">${SAATLER.map((x) => kart(`data-tanis-saat="${x.id}"`, `${x.id === 'yok' ? '' : simgeKutusu('saat', 44)}<b>${x.ad}</b>`)).join('')}</div>`;
+    <div class="k-izgara">${SAATLER.filter((x) => x.id !== 'yok').map((x) => kart(`data-tanis-saat="${x.id}"`, `<b>${x.ad}</b>`)).join('')}</div>
+    <button class="metin-dugme tanis-saat-yok" data-tanis-saat="yok">${SAATLER.find((x) => x.id === 'yok').ad}</button>`;
   }
   return '';
 }
