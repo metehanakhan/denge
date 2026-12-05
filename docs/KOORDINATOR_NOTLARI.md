@@ -415,7 +415,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 ### Şef — DENETİM 8 PAKET 1 HAZIR: `v1.14.2-on` için ÖN SÜRÜM ONAYI BEKLİYOR (5 Aralık)
 - **Kapsam:** A1–A8 ve bütün B. Kalori (?) kartında A4. Ölçüm modundaki geç geri çağrı hatası (duman testindeki ara sıra konsol hatası, `js/olcumModu.js`).
 - **main:** dd006b6, sürüm 1.14.2. Dallar: hikâye kartları (`worktree-agent-ac777d7d6dcafd686`) ve `d8/paket1b`; ikisi de iki K3 turundan geçti. Son birleşik K3'te tek engel çıktı (1. haftada adım kartı "hedefine eklendi"); 55a5d55'te düzeltildi.
-- **Kapılar:** birim 353/353; `hikaye-tasma` 1.626 kart temiz; birleşik K3'te 6.552 kart, A1 0 px; §E hareketli ölçüm 1.239 ilk kart, önbelleksiz, en büyük kayma 0 px; duman 28/28; taşma yok; K8 tamam. Gizlilik TEMİZ (yedek klonla), ad taraması 0.
+- **Kapılar:** birim 353/353; `hikaye-tasma` 1.626 kart temiz; birleşik K3'te 6.552 kart, A1 0 px; §E hareketli ölçüm 1.239 ilk kart, önbelleksiz, en büyük kayma 0 px; duman 28/28 (sürüm yükseltmesinden sonra da 28/28; üç ajan aynı anda koşarken iki kez yedek indirme ve hoş geldin kartı adımları düştü, yükten; yedek beklemesi 15 sn'ye çıkarıldı); taşma yok; K8 tamam. Gizlilik TEMİZ (yedek klonla), ad taraması 0.
 - **Görüntüler:**
   - A1, A2 ve B: `docs/tasarim/onay/denetim8/once/` ve `sonra/` (372'şer). Ölçüm tablosu: `OLCUM.md`.
   - A3–A8: `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-...png`, A5 sınır senaryosu `A5-sinir-*` dahil.
