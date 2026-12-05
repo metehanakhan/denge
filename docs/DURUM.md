@@ -1,6 +1,6 @@
 # Durum tablosu (A günceller; ANA_PLAN §7)
 
-Son güncelleme: 5 Aralık 2026, A. **GEÇMİŞ TEMİZLENDİ** (zorla gönderim; ayrıntı KOORDINATOR_NOTLARI). Bu tablodaki commit kimlikleri temizlikten ÖNCEKİ geçmişe aittir, yeniden yazıldı. Uzak main 80eac14, v1.14.0 b2db346, v1.14.1-on a2d1dea. 1.15.0 işleri yerel `on/1.15.0` dalında; ajan dalları yerel, worktree'leri yeniden açılacak.
+Son güncelleme: 5 Aralık 2026, A. GEÇMİŞ TEMİZLENDİ (koordinatörce kabul; kalan: kullanıcının GitHub Destek talebi). **Denetim 8 açık:** Paket 1 (main, v1.14.2-on) ve Paket 2 (on/1.15.0) 1.15.0-on'dan önce. 1.15.0-on bu yüzden bekliyor (on/1.15.0 sürüm 1.15.0'a yükseltildi, Neler yeni birleşti).
 
 | Madde | Sürüm | Durum | Dal | Kapılar | Not |
 |---|---|---|---|---|---|
@@ -11,7 +11,11 @@ Son güncelleme: 5 Aralık 2026, A. **GEÇMİŞ TEMİZLENDİ** (zorla gönderim;
 | Z6-F1 düzeltmeleri ve yeniden çekim | 1.14.1 | Birleşti | main (0e2b24b) | K3, K4, K6, K7 | Geri tuşu katman sırası düzeltildi |
 | Denetim 7: pantolon beli yokken öneri yok (ENGEL), ek eki, Y-19 güven çipi, 360 px ızgara ve tablo | 1.14.1 | Birleşti, ONAY BEKLİYOR | main (b2f8334) | K2, K3, K4, K6, K7, K8 | Kalça tabloları ve sahte kutlama düzeltildi |
 | Y5: şablonlar, hızlı kalori, halk ağzı | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (0108c82) | K2, K3 (engel düzeltildi), K4, K7, K8 | Listede olmayan birleşik adlarda ad sözcüğü ayrı kalem + 'anlaşılamadı' |
-| Neler yeni ve Sorun bildir (§2.8) | 1.15.0 | Yeni ajan devam ediyor (K3 düzeltmeleri) | `devam-nelery` (taban `worktree-agent-aa9ff06856ef4454a`) | | |
+| Neler yeni ve Sorun bildir (§2.8) | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` | K2, K3 (engel düzeltildi), K7, K8 | 1. kart "9 soru" |
+| Denetim 8 Paket 1a: hikâye kartları (A1, A2, B) | 1.14.2 | Ajan çalışıyor | ajan worktree (taban main) | | `tools/hikaye-tasma.mjs` |
+| Denetim 8 Paket 1b: A3–A8 | 1.14.2 | Sırada (ajan yeri boşalınca) | | | |
+| Denetim 8 Paket 2: C ve D (Y4 koşulları) | 1.15.0 | Sırada | | | 1.15.0-on'dan önce |
+| Z6-F7 kalan 6 kalıp + 4 düzeltme | 1.15.0 | Sırada (Regular pilotu onaylandı) | `is/c` | | |
 | Z1: ses ve kısayollar | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (a185605) | K2, K3 (engel düzeltildi), K4, K7, K8 | Yerli Java (`sesPaketi`) ilk kez CI'da derlenecek |
 | F5: beden takvimi ekranı | 1.15.0 | Yeni ajan devam ediyor (K3 düzeltmeleri, kapılar) | `devam-f5` (taban `worktree-agent-a1dced5330fe8ee3a`) | | |
 | Y4: kurulum 10 ekran, ilk günlerin soruları, kademeli protein | 1.15.0 | Birleşti (entegrasyon dalı) | `on/1.15.0` (6b7e25d) | K2, K3 (engel düzeltildi), K4, K7, K8 | K1: protein vektörü koordinatörde; tasarım onayı bekliyor |
