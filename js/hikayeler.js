@@ -2,7 +2,8 @@
 // hoş geldin ve koç "Neden?" hikâyeleri. Kural: başlık ≤ 7 kelime, metin ≤ 140 karakter (en çok 2 kısa cümle), küçük not
 // ≤ 1 cümle, konu başına 2–5 kart, her kartta görsel. Kişisel sayılar kullanıcının kendi planından gelir (baglam()).
 import { store, anahtar, gunEkle } from './store.js';
-import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul } from './calc.js';
+import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul, hareketEki } from './calc.js';
+import { ogrenmeHaftasi } from './program.js';
 import { sayi, ondalik, tarihYaz } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js';
 import * as C from './hikayeCizim.js';
@@ -14,9 +15,13 @@ export function baglam(ozel = {}) {
   const p = ozel.p || s.profil;
   const pl = ozel.pl || plan(p);
   const t = ozel.pl ? { k: 0, p: 0 } : gunToplam(anahtar());
+  // Bugünün hedefi Bugün göstergesiyle aynı kaynaktan: plan hedefi + hareket payı (views/bugun.js)
+  const hedefBugun = ozel.pl ? pl.hedef : pl.hedef + hareketEki(anahtar(), pl).kcal;
   return {
     p, pl, hedef: pl.hedef, tdee: pl.tdee, bmr: pl.bmr, acik: pl.acik, protein: pl.protein, su: pl.su, sodyum: pl.sodyum,
-    haftalikKg: pl.haftalikKg, kalanK: Math.max(0, pl.hedef - Math.round(t.k)), bugunP: Math.round(t.p), kalanP: Math.max(0, pl.protein - Math.round(t.p)),
+    haftalikKg: pl.haftalikKg, hedefBugun, kalanK: Math.max(0, hedefBugun - Math.round(t.k)), bugunP: Math.round(t.p), kalanP: Math.max(0, pl.protein - Math.round(t.p)),
+    // A4: 1. hafta (öğrenme haftası) "kaldı" dili kullanılmaz
+    ogrenme: !ozel.pl && ogrenmeHaftasi(anahtar()),
     cins: p.cinsiyet === 'k' ? 'k' : 'e', kilo: p.kilo, aktivite: p.aktivite,
   };
 }
@@ -149,7 +154,9 @@ function sozluk(b) {
     kcal: [
       v(C.yakit(), 'Kalori: yiyeceğin enerjisi', 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü kcal.'),
       v(C.liste([['1 dilim ekmek', '~70'], ['1 yumurta', '~75'], ['1 kutu kola', '~140']]), 'Gündelik örnekler', 'Sayıları ezberlemen gerekmez; Kiloa her kayıtta hesaplar.'),
-      v(C.halka(b.hedef ? (b.hedef - b.kalanK) / b.hedef : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı'), `Bugün ${sayi(b.kalanK)} kcal kaldı`, `Günlük bütçen ${sayi(b.hedef)} kcal. Bundan azını yersen eksik yağdan karşılanır.`),
+      b.ogrenme
+        ? v(C.sayiKart(`≈${sayi(b.hedefBugun)} kcal`, '2. haftadan günlük hedefin'), '1. hafta: sadece yaz', `Hedefin 2. haftada başlar: günde ≈${sayi(b.hedefBugun)} kcal. Şimdilik yediğini yaz, Kiloa seni tanısın.`)
+        : v(C.halka(b.hedefBugun ? (b.hedefBugun - b.kalanK) / b.hedefBugun : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı'), `Bugün ${sayi(b.kalanK)} kcal kaldı`, `Günlük bütçen ${sayi(b.hedefBugun)} kcal. Bundan azını yersen eksik yağdan karşılanır.`),
     ],
     protein: [
       v(C.kas(), 'Protein kasını korur', 'Kilo verirken yeterli protein, kilonun yağdan gitmesini sağlar.'),
@@ -241,7 +248,7 @@ function gorev(b) {
       ['Bulamazsan en yakını seç', 'Yaklaşık doğru, hiç yazmamaktan iyidir.', C.tik()]], E.yemek()),
     tamam: adimlar([['Öğünler ekranına git', 'İlk kartta “Günü tamamla” düğmesi var.', C.telefon()], ['Dokun ve günü kapat', 'Bu, o günün eksiksiz yazıldığını söyler.', C.tik()],
       ['Gerçek harcaman buradan çıkar', 'Harcaman yalnızca tamamlanmış günlerden hesaplanır.', C.halka(0.7, 'i', `${sayi(b.tdee)} kcal`, 'harcaman')]], { ad: 'Öğünlere git', calistir: () => { location.hash = '#/ogunler'; } }),
-    hedef: adimlar([['Halka senin bütçen', `Bugünkü hedefin ${sayi(b.hedef)} kcal.`, C.halka(b.hedef ? (b.hedef - b.kalanK) / b.hedef : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı')],
+    hedef: adimlar([['Halka senin bütçen', `Bugünkü hedefin ${sayi(b.hedefBugun)} kcal.`, C.halka(b.hedefBugun ? (b.hedefBugun - b.kalanK) / b.hedefBugun : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı')],
       ['Akşama kadar taşırma', 'Akşam yemeğini kalana göre seç.'], ['Gün sonunda tamamla', '“Günü tamamla” deyince görev kendiliğinden işaretlenir.', C.tik()]], E.yemek()),
     protein: adimlar([['Her öğüne avuç içi kadar', 'Yumurta, tavuk, balık, köfte, süzme yoğurt, lor, baklagil.', C.el('avuc-ici')],
       ['Ne kadar protein?', '100 g tavuk ~30 g, 200 g süzme yoğurt ~20 g, bir yumurta ~6 g.', C.cubuklar([['Tavuk 100 g', 30, 'v'], ['Süzme 200 g', 20, 'k'], ['Yumurta', 6, 'y']], ' g')],

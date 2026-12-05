@@ -135,3 +135,27 @@ test('birim: hikâye çizimlerindeki büyük sayıların yanında birim var', ()
   }
   assert.deepEqual(kotu, []);
 });
+
+// Denetim 8 A4: öğrenme haftasında kalori (?) kartı "kaldı" demez; hedef Bugün göstergesiyle aynı kaynaktan (plan + hareket payı)
+test('A4: kalori (?) kartı 1. haftada "sadece yaz" ve ≈hedef, "kaldı" yok', async () => {
+  const { anahtar, gunEkle } = await import('../js/store.js');
+  const { hareketEki } = await import('../js/calc.js');
+  ornekProfil();
+  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(anahtar(), -2), isaret: {}, kutlanan: {} }; });
+  const hedef = plan().hedef + hareketEki(anahtar()).kcal;
+  const k = konular()['sozluk-kcal'].kartlar[2];
+  assert.equal(k.baslik, '1. hafta: sadece yaz');
+  assert.match(k.metin, new RegExp(`2\. haftada.*≈${hedef.toLocaleString('tr-TR').replace('.', '\.')} kcal`));
+  assert.ok(!/kaldı/i.test(k.baslik + k.metin + k.gorsel), '1. haftada "kaldı" dili');
+});
+
+test('A4: kalori (?) kartı 2. haftada kalan bütçeyi söyler', async () => {
+  const { anahtar, gunEkle } = await import('../js/store.js');
+  const { hareketEki } = await import('../js/calc.js');
+  ornekProfil();
+  store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(anahtar(), -9), isaret: {}, kutlanan: {} }; });
+  const hedef = plan().hedef + hareketEki(anahtar()).kcal;
+  const k = konular()['sozluk-kcal'].kartlar[2];
+  assert.equal(k.baslik, `Bugün ${hedef.toLocaleString('tr-TR')} kcal kaldı`);
+  assert.match(k.metin, /Günlük bütçen/);
+});

@@ -1,0 +1,190 @@
+#!/usr/bin/env node
+// Hikâye kartı denetimi (Denetim 8, A1 ve A2; duman testine bağlı).
+//   node tools/hikaye-tasma.mjs                 → yeni ve demo profili, 360×640 / 390×844 / 412×915, koyu ve açık tema
+//   node tools/hikaye-tasma.mjs --hizli         → yalnız yeni profil (duman testi için)
+//   node tools/hikaye-tasma.mjs --konu kalori --konu sozluk-bki --ayrinti --a1
+// Bütün (?) konularını ve kartlarını açar ("Animasyonları azalt" açık, son hâl) ve şunları denetler:
+//   (a) her <text> kutusu SVG viewBox'ının ve kendi şeklinin (yazının altındaki rect, circle, path) içinde;
+//       üstüne başka şekil binmez, bir çizgiyle (stroke) kesişmez
+//   (b) iki <text> kesişmez
+//   (c) yazı ile zemini arasındaki kontrast ≥ 4,5 (18 px ve üstü yazıda ≥ 3)
+//   (d) A1: bir konunun bütün kartlarında SVG'nin ve başlığın (h2) pencere içindeki konumu aynı (fark 0 px)
+//   (e) kartın metni ve düğmesi pencerenin içinde biter
+// Yazı kutusu: yatayda getBBox, dikeyde mürekkep payı (taban çizgisinin 0,74 em üstü, 0,2 em altı).
+// Sorun varsa listelenir, çıkış kodu 1. --a1 konum tablosunu da yazar.
+import { fileURLToPath } from 'node:url';
+import { tarayiciAc, bekle } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
+
+export const BOYUTLAR = [[360, 640], [390, 844], [412, 915]];
+const PAY = 0.75;
+
+// Sayfada çalışır: açık hikâyenin görünen kartını ölçer
+export const OLC_KODU = `
+  const PAY = ${PAY};
+  const sorun = [];
+  const pen = document.querySelector('.hikaye .hk-pencere');
+  if (!pen) return { sorun: ['hikâye açık değil'] };
+  const kart = pen.querySelector('.hk-kart:not(.once):not(.sonra)');
+  const pr = pen.getBoundingClientRect();
+  const svg = kart.querySelector('.hk-gorsel > svg');
+  const h2 = kart.querySelector('.hk-metin h2');
+  const sonuc = { svgTop: svg ? +(svg.getBoundingClientRect().top - pr.top).toFixed(2) : null, h2Top: +(h2.getBoundingClientRect().top - pr.top).toFixed(2), sorun };
+  // (e) metin ve düğme pencerenin içinde
+  const altSinir = pr.bottom - 4;
+  for (const el of kart.querySelectorAll('.hk-metin > *')) {
+    const r = el.getBoundingClientRect();
+    if (r.height && r.bottom > altSinir + PAY) sorun.push('metin pencereden taşıyor: ' + el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : '') + ' ' + Math.round(r.bottom - altSinir) + ' px');
+  }
+  const gr = kart.querySelector('.hk-gorsel').getBoundingClientRect();
+  const mr = kart.querySelector('.hk-metin').getBoundingClientRect();
+  if (gr.bottom > mr.top + PAY) sorun.push('görsel metnin üstüne biniyor: ' + Math.round(gr.bottom - mr.top) + ' px');
+  if (!svg) return sonuc;
+
+  // ---------- Renk ve kontrast
+  const rgb = (s) => { const m = /rgba?\\(([^)]+)\\)/.exec(s || ''); if (!m) return null; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
+  const ust = (a, b) => { const al = a[3]; return [a[0] * al + b[0] * (1 - al), a[1] * al + b[1] * (1 - al), a[2] * al + b[2] * (1 - al), 1]; };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const opak = (el) => { let o = 1; for (let e = el; e && e !== svg.parentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
+  const penZemin = rgb(getComputedStyle(pen).backgroundColor);
+  const gorunur = (el) => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && opak(el) > 0.05; };
+  const dolgu = (el) => { const s = getComputedStyle(el); const c = rgb(s.fill); if (!c || s.fill === 'none') return null; c[3] *= +s.fillOpacity * opak(el); return c[3] > 0.05 ? c : null; };
+  const cizgi = (el) => { const s = getComputedStyle(el); const c = rgb(s.stroke); return !!c && s.stroke !== 'none' && parseFloat(s.strokeWidth) > 0 && +s.strokeOpacity * opak(el) > 0.05; };
+
+  // ---------- Geometri (ekran koordinatı)
+  const ctm = svg.getScreenCTM(), vb = svg.viewBox.baseVal, olcek = ctm.a;
+  const vbA = new DOMPoint(vb.x, vb.y).matrixTransform(ctm), vbB = new DOMPoint(vb.x + vb.width, vb.y + vb.height).matrixTransform(ctm);
+  const sekiller = [...svg.querySelectorAll('rect, circle, ellipse, path, polygon, polyline, line')].filter((e) => !e.closest('defs') && gorunur(e));
+  const yerel = (el, p) => new DOMPoint(p.x, p.y).matrixTransform(el.getScreenCTM().inverse());
+  const icinde = (el, p) => el.isPointInFill(yerel(el, p));
+  const cizgide = (el, p) => el.isPointInStroke(yerel(el, p));
+  const once = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const kutular = [];
+  for (const t of svg.querySelectorAll('text')) {
+    const yazi = t.textContent.trim();
+    if (!yazi || !gorunur(t)) continue;
+    const bb = t.getBBox();
+    const fs = parseFloat(getComputedStyle(t).fontSize);
+    const y = t.y.baseVal.length ? t.y.baseVal[0].value : bb.y + bb.height * 0.8;
+    const tm = t.getScreenCTM();
+    const ek = (x, yy) => new DOMPoint(x, yy).matrixTransform(tm);
+    const x0 = bb.x + 0.5, x1 = bb.x + bb.width - 0.5, y0 = y - fs * 0.74, y1 = y + fs * 0.2;
+    const noktalar = [];
+    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 2; j++) noktalar.push(ek(x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * j / 2));
+    const a = ek(x0, y0), b = ek(x1, y1);
+    const kutu = { l: Math.min(a.x, b.x), r: Math.max(a.x, b.x), t: Math.min(a.y, b.y), b: Math.max(a.y, b.y) };
+    const ad = '"' + yazi.slice(0, 24) + '"';
+    kutular.push({ ad, kutu });
+    // (a) viewBox
+    if (kutu.l < vbA.x - PAY || kutu.r > vbB.x + PAY || kutu.t < vbA.y - PAY || kutu.b > vbB.y + PAY) sorun.push('viewBox dışında: ' + ad);
+    // Kendi şekli: yazıdan önce çizilen, yazının ortasını içeren en üstteki dolu şekil
+    const orta = ek((x0 + x1) / 2, (y0 + y1) / 2);
+    const oncekiler = sekiller.filter((e) => once(e, t));
+    const zemin = oncekiler.filter((e) => dolgu(e) && icinde(e, orta)).at(-1) || null;
+    if (zemin && noktalar.some((p) => !icinde(zemin, p))) sorun.push('kendi şeklinden taşıyor: ' + ad);
+    // Üstüne binen dolu şekil (zeminden sonra çizilen ya da yazının üstündeki)
+    const binen = sekiller.find((e) => e !== zemin && dolgu(e) && (!once(e, t) || !zemin || once(zemin, e)) && noktalar.some((p) => icinde(e, p)));
+    if (binen) sorun.push('başka şekle biniyor: ' + ad + ' / ' + binen.tagName + '.' + (binen.getAttribute('class') || '').split(' ')[0]);
+    const kesen = sekiller.find((e) => cizgi(e) && noktalar.some((p) => cizgide(e, p)));
+    if (kesen) sorun.push('çizgiyle kesişiyor: ' + ad + ' / ' + kesen.tagName + '.' + (kesen.getAttribute('class') || '').split(' ')[0]);
+    // (c) kontrast: yazı ve her tspan, zeminin üstünde
+    let z = penZemin;
+    if (zemin) z = ust(dolgu(zemin), penZemin);
+    const px = fs * olcek;
+    const esik = px >= 18 ? 3 : 4.5;
+    for (const el of [t, ...t.querySelectorAll('tspan')]) {
+      const c = dolgu(el);
+      if (!c) continue;
+      const k = kontrast(ust(c, z), z);
+      const esikEl = el === t ? esik : (parseFloat(getComputedStyle(el).fontSize) * olcek >= 18 ? 3 : 4.5);
+      if (k < esikEl) sorun.push('kontrast ' + k.toFixed(2) + ' < ' + esikEl + ': ' + (el === t ? ad : '"' + el.textContent.trim() + '"'));
+    }
+  }
+  // (b) iki yazı kesişmez
+  for (let i = 0; i < kutular.length; i++) for (let j = i + 1; j < kutular.length; j++) {
+    const a = kutular[i].kutu, b = kutular[j].kutu;
+    const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    if (w > PAY && h > PAY) sorun.push('yazılar çakışıyor: ' + kutular[i].ad + ' / ' + kutular[j].ad);
+  }
+  return sonuc;
+`;
+
+const medya = (koyu) => [{ name: 'prefers-reduced-motion', value: 'reduce' }, { name: 'prefers-color-scheme', value: koyu ? 'dark' : 'light' }];
+
+/**
+ * Tarayıcı açıkken bütün konu × kart × boyut × tema birleşimlerini denetler.
+ * Dönen: { sorunlar: [{ profil, tema, boyut, konu, kart, sorun }], a1: [{ profil, tema, boyut, konu, svg, h2 }], sayi }
+ */
+export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYUTLAR, temalar = ['koyu', 'acik'], konular = null, ayrinti = false } = {}) {
+  const { js, git, boyut, cdp } = t;
+  const sorunlar = [], a1 = [];
+  let sayi = 0;
+  for (const profil of profiller) {
+    for (const tema of temalar) {
+      await cdp('Emulation.setEmulatedMedia', { features: medya(tema === 'koyu') });
+      await boyut(412, 915, 1, true);
+      await git('/?hikaye-tasma#/daha'); await bekle(300);
+      await profilYukle(js, profil, tema);
+      await git('/?hikaye-tasma=2#/bugun'); await bekle(500);
+      const tum = await js(`return Object.entries((await import('/js/hikayeler.js')).konular()).map(([id, k]) => [id, k.kartlar.length])`);
+      const liste = konular?.length ? tum.filter(([id]) => konular.includes(id)) : tum;
+      for (const [g, y] of boyutlar) {
+        await boyut(g, y, 1, true); await bekle(200);
+        for (const [id, n] of liste) {
+          await js(`window.__hk = await (await import('/js/hikaye.js')).hikayeAcId(${JSON.stringify(id)}); return true;`);
+          await bekle(60);
+          const konum = [];
+          for (let i = 0; i < n; i++) {
+            await js(`window.__hk.goster(${i}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
+            const r = await js(OLC_KODU);
+            sayi++;
+            konum.push(r);
+            for (const s of r.sorun) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: i + 1, sorun: s });
+            if (ayrinti) console.log(`  ${profil} ${tema} ${g}×${y} ${id} #${i + 1}: svg ${r.svgTop ?? '-'} h2 ${r.h2Top}${r.sorun.length ? ' · ' + r.sorun.join('; ') : ''}`);
+          }
+          // (d) A1: konum farkı
+          const svgler = konum.map((k) => k.svgTop).filter((v) => v != null), h2ler = konum.map((k) => k.h2Top);
+          const fark = (l) => (l.length ? Math.max(...l) - Math.min(...l) : 0);
+          const fs = fark(svgler), fh = fark(h2ler);
+          a1.push({ profil, tema, boyut: `${g}×${y}`, konu: id, svg: +fs.toFixed(2), h2: +fh.toFixed(2) });
+          if (fs > 0.5) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: '-', sorun: `A1: svg konumu kartlar arasında ${fs.toFixed(1)} px oynuyor` });
+          if (fh > 0.5) sorunlar.push({ profil, tema, boyut: `${g}×${y}`, konu: id, kart: '-', sorun: `A1: başlık konumu kartlar arasında ${fh.toFixed(1)} px oynuyor` });
+          await js(`window.__hk?.kapat(); window.__hk = null; return true;`);
+          await bekle(80);
+        }
+      }
+    }
+  }
+  return { sorunlar, a1, sayi };
+}
+
+// Komut satırı
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const argv = process.argv.slice(2);
+  const coklu = (ad) => { const l = []; let i; while ((i = argv.indexOf('--' + ad)) >= 0) { l.push(argv[i + 1]); argv.splice(i, 2); } return l; };
+  const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return false; argv.splice(i, 1); return true; };
+  const hizli = bayrak('hizli'), ayrinti = bayrak('ayrinti'), a1Tablo = bayrak('a1');
+  const konular = coklu('konu'), sP = coklu('profil'), sT = coklu('tema'), sG = coklu('genislik').map(Number);
+  const profiller = sP.length ? sP : hizli ? ['yeni'] : ['yeni', 'demo'];
+  const temalar = sT.length ? sT : ['koyu', 'acik'];
+  const boyutlar = BOYUTLAR.filter(([g]) => !sG.length || sG.includes(g));
+  const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 1 });
+  let kod = 0;
+  try {
+    const { sorunlar, a1, sayi } = await denetle(t, { profiller, boyutlar, temalar, konular, ayrinti });
+    if (a1Tablo) {
+      const enCok = {};
+      for (const x of a1) { const k = `${x.boyut}`; enCok[k] ??= { svg: 0, h2: 0, svgKonu: '', h2Konu: '' }; if (x.svg > enCok[k].svg) Object.assign(enCok[k], { svg: x.svg, svgKonu: x.konu }); if (x.h2 > enCok[k].h2) Object.assign(enCok[k], { h2: x.h2, h2Konu: x.konu }); }
+      console.log('A1 en büyük konum farkı (bütün konular, profiller, temalar):');
+      for (const [b, v] of Object.entries(enCok)) console.log(`  ${b}: svg ${v.svg} px${v.svgKonu ? ' (' + v.svgKonu + ')' : ''}, h2 ${v.h2} px${v.h2Konu ? ' (' + v.h2Konu + ')' : ''}`);
+    }
+    if (sorunlar.length) {
+      kod = 1;
+      console.log(`Hikâye denetimi: ${sorunlar.length} sorun (${sayi} kart)`);
+      for (const s of sorunlar) console.log(`  ✗ ${s.profil} ${s.tema} ${s.boyut} ${s.konu} #${s.kart}: ${s.sorun}`);
+    } else console.log(`Hikâye denetimi: sorun yok (${sayi} kart)`);
+    if (t.hatalar.length) { kod = 1; console.log('Konsol hataları:\n  ' + [...new Set(t.hatalar)].slice(0, 8).join('\n  ')); }
+  } finally { await t.kapat(); }
+  process.exit(kod);
+}
