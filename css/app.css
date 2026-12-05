@@ -1623,13 +1623,15 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .kutu-ana { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
 .kutu-ana > .kutu-halka { flex: none; width: clamp(28px, 13vw, 64px); height: auto; }
 .kutu-deger { font-size: 1.75rem; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.kutu-deger .birim { font-size: .8125rem; margin-left: 4px; }
+.kutu-deger .birim { font-size: .8125rem; margin-left: 4px; white-space: nowrap; }
 .kutu-not { display: flex; align-items: center; gap: 5px; font-size: .75rem; color: var(--metin-2); margin-top: 4px; }
 .kutu-eylem { margin-top: 10px; min-height: 36px; padding: 0 14px; border-radius: var(--r-tam); border: 0; background: rgb(var(--k-metin) / .08); color: var(--metin); font: inherit; font-size: .8125rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 .kutu-halka .kh-iz { stroke: rgb(var(--k-metin) / .08); }
 .kutu-halka .kh-dolu { stroke: var(--nane); transition: stroke-dasharray 700ms var(--egri); }
 /* Denetim 8 / C2: Gün'de de beyaz kart (Gece gibi) ve renkli simge çipi; doygun renkli blok yok */
 :root[data-tema="acik"] .kutu .kutu-bas { font-size: .9375rem; font-weight: 700; }
+:root[data-tema="acik"] .kutu-adim .kutu-bas { color: var(--kutu-adim); }
+:root[data-tema="acik"] .kutu-su .kutu-bas { color: var(--kutu-su); }
 :root[data-tema="acik"] .kutu .kutu-deger { font-weight: 800; font-size: 1.875rem; }
 .kutu-halka .kh-yazi { font-size: 15px; font-weight: 700; fill: var(--metin); font-variant-numeric: tabular-nums; } /* C6: "%88" */
 /* Adım detayı */
@@ -1833,6 +1835,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .ok-bas .ikon-dugme { width: 36px; height: 36px; margin-right: -8px; }
 .ok-liste .liste-ogesi { padding-block: 12px; }
 .ok-liste .liste-ogesi .sag-deger { font-size: 1.0625rem; }
+.ok-liste .liste-ogesi .esnek b { white-space: normal; } /* C14: kcal tek satır olunca uzun yemek adı kesilmez, alt satıra geçer */
 /* C15: "Kahvaltıya ekle" tonlu ikincil düğme (vurgu renginin açık tonu; .ikincil-d'den ayrı sınıf) */
 .dugme.tonlu { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: var(--r-2); background: rgb(255 122 92 / .14); color: var(--vurgu-yazi); font-size: .9375rem; box-shadow: none; }
 :root[data-tema="acik"] .dugme.tonlu { background: rgb(184 57 28 / .08); color: var(--vurgu-yazi); }

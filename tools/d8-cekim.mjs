@@ -51,6 +51,10 @@ export const SAHNELER = [
   { id: 'C16-bos', rota: 'ogunler', hedef: '.ogun-kart.bos, [data-ogun-kart="ara"]' }, // C16 "bütçe"
   { id: 'C17-aclik', rota: 'ogunler', hedef: '.neden-blok', once: `const { store, anahtar, gun } = await import('/js/store.js');
     store.guncelle(() => { gun(anahtar()).ogun.ara.push({ id: 'd8n', fid: null, ad: 'Elma', g: 150, por: 'hızlı', mik: 1, k: 78, p: 0, c: 21, f: 0, l: 4, s: 2 }); });` },
+  // C17 ek (yalnız sonra): kaydırıcıya dokunulmuş hâl, değer adla ("Aç")
+  { id: 'C17-secili', rota: 'ogunler', hedef: '.neden-blok', once: `const { store, anahtar, gun } = await import('/js/store.js');
+    store.guncelle(() => { gun(anahtar()).ogun.ara.push({ id: 'd8n', fid: null, ad: 'Elma', g: 150, por: 'hızlı', mik: 1, k: 78, p: 0, c: 21, f: 0, l: 4, s: 2 }); });`,
+    hazirla: `const a = document.querySelector('[data-aclik]'); a.value = 7; a.dispatchEvent(new Event('input', { bubbles: true }));` },
   { id: 'C18-sablon', rota: 'ogunler', hedef: '[data-ipucu="sablonOner"]', once: `const { store, anahtar, gun, gunEkle } = await import('/js/store.js');
     const o = 'kahvalti';
     store.guncelle((s) => {

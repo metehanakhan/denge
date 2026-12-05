@@ -40,7 +40,7 @@ function adimKutusu(tarih = anahtar()) {
   else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
     <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span></div>
-    <div class="kutu-ana"><div><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">adım</span></div><div class="kutu-not">/ ${sayi(hedef)} adım</div></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
+    <div class="kutu-ana"><div class="kutu-deger">${adim ? sayi(adim) : '0'}<span class="birim">/ ${sayi(hedef)} adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
     ${alt}
   </section>`;
 }
@@ -48,7 +48,7 @@ function adimKutusu(tarih = anahtar()) {
 // Denetim 8 / C6: halka adım ilerlemesini gösterir, içinde yüzde ("%88"); hedef aşılınca da gerçek oran ("%108")
 export const adimYuzdesi = (adim, hedef) => `%${hedef > 0 ? Math.round((adim / hedef) * 100) : 0}`;
 
-// Kutu başlığı simgesi (R9b): Gece 28 px koyu kutu, Gün'ün renkli kutusunda kutusuz beyaz glif (CSS biri gösterir)
+// Kutu başlığı simgesi (R9b): Gece 28 px koyu kutu, Gün'de konu renginde çip içinde beyaz glif (C2; CSS biri gösterir)
 const kutuSimgesi = (ad) => `<span class="kb-simge">${simgeKutusu(ad, 28)}${simgeGlif(ad, 20, '#FFFFFF')}</span>`;
 
 // Kalori göstergesi (Denetim 8 / C1: iki temada da aynı bileşen; Gün'de beyaz kart, yay turuncu): 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
@@ -107,7 +107,8 @@ export function render(kok) {
   sonKalori = { t: tarih, k: t.k };
   // C9: makro adı renkli nokta ve düz yazı; açıklama (?) ayrı düğme
   const makroSatir = ([ad, id, v, h, renk]) => `<div class="pk-makro">${makroEtiket(ad, id, renk)}<b>${sayi(v)}<small> / ${h} g</small></b></div>`;
-  // R4 + Denetim 8 / C1: iki temada tek bileşen, 240° yay göstergesi (Gece ışıltılı, Gün beyaz kart)
+  // R4 + Denetim 8 / C1: iki temada tek bileşen, 240° yay göstergesi (Gece ışıltılı, Gün beyaz kart). Alt köşeler
+  // Öğünler'deki gibi birimsiz ("992 yedin", "1.960 hedefin"; birim merkezde, C20 ile aynı kalıp; K8 bütçesi)
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı (K3)
   const oran = olcek > 0 ? Math.max(0, Math.min(1, t.k / olcek)) : 0;
   const kaloriKart = `
@@ -117,7 +118,7 @@ export function render(kok) {
         <div class="kg-yay">${yayGosterge(oran, acilis)}
           <div class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd} ${soru('kcal')}</span></div></div>
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${ogrenmeHedefYazisi(pl)}</div></div>`
-          : `<div class="kg-ikili"><div><b>${sayi(t.k)}<span class="birim">kcal</span></b><span>yedin</span></div><div><b>${sayi(hedef)}<span class="birim">kcal</span></b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
+          : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
       </div>
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz, hedef 2. haftada başlar.', 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
