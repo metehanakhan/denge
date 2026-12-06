@@ -182,9 +182,10 @@ test('kurulum: hamilelikte hız ekranı atlanır; plan ekranı "hedef koymuyoruz
   assert.equal(kur.atlanir('hiz', hamile), true);
   assert.equal(kur.atlanir('hiz', { cinsiyet: 'k', saglik: {} }), false);
   assert.equal(kur.atlanir('saglik', hamile), false);
+  // Sıra 0b (H5): hedef kilo da atlanır → "n / 8"; sağlık hedef kilodan önce, gün ekranı son numaralı soru
   const i = kur.EKRANLAR.indexOf('saglik');
-  assert.equal(kur.ilerleme(i, hamile).toplam, kur.ilerleme(i).toplam - 1);
-  assert.equal(kur.ilerleme(i, hamile).no, kur.ilerleme(i, hamile).toplam, 'sağlık son numaralı soru');
+  assert.equal(kur.ilerleme(i, hamile).toplam, kur.ilerleme(i).toplam - 2);
+  assert.equal(kur.ilerleme(kur.EKRANLAR.indexOf('gun'), hamile).no, kur.ilerleme(i, hamile).toplam, 'gün son numaralı soru');
   assert.match(k, /adim\+\+; if \(atlanir\(EKRANLAR\[adim\], t\)\) adim\+\+;/, 'ileri giderken hız atlanır');
   assert.match(k, /if \(atlanir\(EKRANLAR\[adim\], t\)\) adim--;/, 'geri dönerken hız atlanır');
   assert.match(k, /if \(pl\.kayit\) return `<h1 class="k-soru karsilama">Planın hazır<\/h1>[\s\S]*?\$\{KAYIT\.cumle\}[\s\S]*?Başlayalım<\/button>'\)\}`;/);
@@ -315,4 +316,48 @@ test('0b H4: KAYIT_DISI_KARTLAR yağ oranı, bel hedefi ve oruç kartlarını i�
   for (const id of ['hafta-sonu', 'plato', 'kucuk', 'kotu-gun', 'olcu', 'zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy']) assert.ok(set.includes(`'${id}'`), id);
   assert.match(d, /Object\.entries\(SOZLUK\)\.filter\(\(\[id\]\) => !\(kayitModu\(\) && KAYIT_DISI_KARTLAR\.has\('sozluk-' \+ id\)\)\)/);
   for (const id of ['zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy', 'olcu']) assert.equal(ulasilir(id), false, id);
+});
+
+// ---------- Sıra 0b H5 (1.15.0): kurulumda sağlık sorusu hedef kilodan önce; hamilelikte hedef kilo ekranı yok ----------
+test('0b H5: sağlık sorusu hedef kilo ve gün ekranlarından önce; hamilelikte hedef kilo ve hız atlanır, sayaç 1–8 tutarlı', async () => {
+  const kur = await import('../js/views/kurulum.js');
+  const E = kur.EKRANLAR;
+  assert.ok(E.indexOf('saglik') < E.indexOf('hedef'), 'sağlık hedef kilodan önce');
+  assert.ok(E.indexOf('saglik') < E.indexOf('gun'));
+  assert.ok(E.indexOf('cinsiyet') < E.indexOf('saglik'), 'hamilelik seçeneği cinsiyete bağlı: cinsiyet önce');
+  assert.ok(!E.includes('neden'), '"neden" kurulumda değil (ilk günlerde, kayıt modunda hiç sorulmaz)');
+  const hamile = { cinsiyet: 'k', saglik: { hamile: true } };
+  const normal = { cinsiyet: 'k', saglik: {} };
+  assert.equal(kur.atlanir('hedef', hamile), true, 'hamilelikte hedef kilo ekranı açılmaz');
+  assert.equal(kur.atlanir('hedef', normal), false);
+  assert.equal(kur.atlanir('gun', hamile), false);
+  // Ekran ekran sayaç: atlanan ekran numara almaz, numaralar ardışık
+  const gez = (t) => {
+    const l = [];
+    for (let i = 0; i < E.length; i++) { if (kur.atlanir(E[i], t)) continue; const il = kur.ilerleme(i, t); if (il.no) l.push(`${E[i]} ${il.no}/${il.toplam}`); }
+    return l;
+  };
+  assert.deepEqual(gez(hamile), ['hosgeldin 1/8', 'ad 2/8', 'cinsiyet 3/8', 'yas 4/8', 'boy 5/8', 'kilo 6/8', 'saglik 7/8', 'gun 8/8']);
+  assert.deepEqual(gez(normal).map((x) => x.split(' ')[1]), Array.from({ length: 10 }, (_, i) => `${i + 1}/10`));
+  // Sağlık görülmeden hedef kilo, gün ve sonrası açılmaz (taslaktan dönüşte de)
+  for (const e of ['hedef', 'gun', 'hiz', 'plan']) assert.equal(E[kur.saglikKapisi(E.indexOf(e), {})], 'saglik', e);
+  assert.equal(E[kur.taslakAdimi({ ekran: 'hedef', t: { saglikSoruldu: true } })], 'hedef');
+  const k = oku('views/kurulum.js');
+  // Sağlık seçimi ekranı yeniden çizmeden sayaç ve çubuğu günceller (D2: seçim ilerletmez)
+  assert.match(k, /sy\.setAttribute\('aria-pressed', 'true'\); taslakKaydet\(\); sayacTazele\(\); return; \}/);
+  assert.match(k, /\?\.setAttribute\('aria-pressed', 'false'\); taslakKaydet\(\); sayacTazele\(\); return; \}/);
+  // D1/D2 korunur: cinsiyet ve gün seçimsiz açılır
+  assert.match(k, /export const ACIK_SECIM = \{ cinsiyet: 'cinsiyet', gun: 'aktivite' \};/);
+  // Hamilelikte profilde varsayılan hedef kilo kalmaz
+  assert.match(k, /if \(kayitModu\(t\)\) s\.profil\.hedefKilo = t\.kilo;/);
+});
+
+test('0b H6: hamilelikte ve emzirmede Öğünler özetinde harcamaya ölçekli kalori çubuğu yok; yalnız soluk "Harcaman ≈N kcal"', () => {
+  const o = oku('views/ogunler.js');
+  assert.match(o, /kayit \? '' : mezura\(\{ deger: t\.k, hedef: olcek, yazi: false, asim: !ogrenme \}\)/);
+  assert.match(o, /<span class="oo-soluk">\$\{soluHedefYazisi\(pl, s\.profil\)\}<\/span>/, 'soluk harcama yazısı kalır');
+  const { bugun } = kur('hamile', 10);
+  const pl = calc.plan();
+  assert.equal(pr.soluHedefYazisi(pl, store.get().profil), `Harcaman ≈${pl.hedef.toLocaleString('tr-TR')} kcal`);
+  assert.equal(pr.sadeceKayit(bugun), true);
 });

@@ -35,7 +35,8 @@ const cevapla = (id, tarih = anahtar(), ek = {}) => store.guncelle((s) => { s.pr
 
 test('kurulum: 10 numaralı ekran, ilerleme "n / 10", her ekranda tek soru', () => {
   assert.equal(k.NUMARALI.length, 10);
-  assert.deepEqual(k.NUMARALI, ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz']);
+  // Sıra 0b (H5): sağlık sorusu hedef kilodan önce
+  assert.deepEqual(k.NUMARALI, ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz']);
   k.NUMARALI.forEach((e, i) => {
     const il = k.ilerleme(k.EKRANLAR.indexOf(e));
     assert.equal(`${il.no} / ${il.toplam}`, `${i + 1} / 10`, e);
@@ -158,7 +159,8 @@ test('1.14 taslağı: eski adım 0–15 doğru ekrana döner, sağlık ekranı h
   // eski ekran → yeni ekran (sağlık görülmemiş / görülmüş)
   const beklenen = {
     hosgeldin: ['hosgeldin', 'hosgeldin'], ad: ['ad', 'ad'], cinsiyet: ['cinsiyet', 'cinsiyet'], yas: ['yas', 'yas'], boy: ['boy', 'boy'],
-    kilo: ['kilo', 'kilo'], hedef: ['hedef', 'hedef'], neden: ['gun', 'gun'], gun: ['gun', 'gun'], saat: ['saglik', 'saglik'],
+    // Sıra 0b (H5): sağlık hedef kilodan önce; görülmediyse hedef ve gün de sağlığa yönlenir
+    kilo: ['kilo', 'kilo'], hedef: ['saglik', 'hedef'], neden: ['saglik', 'gun'], gun: ['saglik', 'gun'], saat: ['saglik', 'saglik'],
     deneyim: ['saglik', 'saglik'], saglik: ['saglik', 'saglik'], hiz: ['saglik', 'hiz'], hesap: ['saglik', 'hiz'], plan: ['saglik', 'hiz'], izin: ['saglik', 'hiz'],
   };
   assert.equal(k.ESKI_EKRANLAR.length, 16);
