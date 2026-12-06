@@ -456,6 +456,66 @@
       ],
       "ek": false,
       "alt": "Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten"
+    },
+    {
+      "id": "pirinc-pilavi",
+      "kaynak": "pexels-30635681",
+      "url": "https://images.pexels.com/photos/30635681/pexels-photo-30635681.jpeg",
+      "daire": [
+        0.4913,
+        0.3308,
+        0.306
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede pirinç pilavı, yeşil soğanla, tam üstten"
+    },
+    {
+      "id": "firin-tavuk-sebzeli",
+      "kaynak": "pexels-36480176",
+      "url": "https://images.pexels.com/photos/36480176/pexels-photo-36480176.jpeg",
+      "daire": [
+        0.4778,
+        0.572,
+        0.3804
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta sebzeli fırın tavuk, tam üstten"
+    },
+    {
+      "id": "sosisli-sandvic",
+      "kaynak": "pexels-4113467",
+      "url": "https://images.pexels.com/photos/4113467/pexels-photo-4113467.jpeg",
+      "daire": [
+        0.5415,
+        0.8071,
+        0.4049
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta iki sosisli sandviç, tam üstten"
+    },
+    {
+      "id": "et-sote",
+      "kaynak": "pexels-27588093",
+      "url": "https://images.pexels.com/photos/27588093/pexels-photo-27588093.jpeg",
+      "daire": [
+        0.4988,
+        0.3278,
+        0.2666
+      ],
+      "ek": false,
+      "alt": "Desenli tabakta biberli et sote, tam üstten"
+    },
+    {
+      "id": "durum-doner-tavuk",
+      "kaynak": "pexels-32538756",
+      "url": "https://images.pexels.com/photos/32538756/pexels-photo-32538756.jpeg",
+      "daire": [
+        0.513,
+        0.338,
+        0.282
+      ],
+      "ek": false,
+      "alt": "Tabakta tavuk dürüm ve patates kızartması, tam üstten"
     }
   ]
 }

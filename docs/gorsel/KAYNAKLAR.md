@@ -69,6 +69,18 @@ Hepsi Pexels License. Elenenler: tavuk şiş adayı (25856528, başlığı "chic
 | `img/yemek/muhallebi.webp` | `muhallebi` | https://www.pexels.com/photo/top-view-of-creamy-desserts-with-pistachios-20692141/ | Zehra Yılmaz | Pexels License | Kâsede fıstıklı muhallebi, tam üstten |
 | `img/yemek/tavuk-suyu-corba.webp` | `tavuk-suyu-corba` | https://www.pexels.com/photo/noodles-with-soup-in-a-bowl-9044318/ | Rafał Nawrocki | Pexels License | Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten |
 
+## G4 parti 3, indirme tarihi 6 Aralık 2026
+
+Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozuluyor).
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/pirinc-pilavi.webp` | `pirinc-pilavi` | https://www.pexels.com/photo/white-rice-in-bowl-with-green-onions-top-view-30635681/ | IARA MELO | Pexels License | Beyaz kâsede pirinç pilavı, yeşil soğanla, tam üstten |
+| `img/yemek/firin-tavuk-sebzeli.webp` | `firin-tavuk-sebzeli` | https://www.pexels.com/photo/roasted-chicken-leg-with-vegetables-on-a-plate-36480176/ | Masuma Rahaman | Pexels License | Beyaz tabakta sebzeli fırın tavuk, tam üstten (temsilî: kayıt tavuk göğsü, fotoğraf but) |
+| `img/yemek/sosisli-sandvic.webp` | `sosisli-sandvic` | https://www.pexels.com/photo/hot-dogs-on-ceramic-plate-4113467/ | alleksana | Pexels License | Beyaz tabakta iki sosisli sandviç, tam üstten |
+| `img/yemek/et-sote.webp` | `et-sote` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | Desenli tabakta biberli et sote, tam üstten |
+| `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-wrap-with-fries-on-plate-32538756/ | Cristhian David Duarte | Pexels License | Tabakta tavuk dürüm ve patates kızartması, tam üstten |
+
 ## Zeminler
 
 `img/yemek/zemin-koyu.webp` (gece: sıcak koyu taş) ve `img/yemek/zemin-acik.webp` (gün: keten) fotoğraf değil; `tools/gorsel-hazirla.py` sabit tohumlu gürültüden üretir. Lisans gerekmez. Koordinatör onayı bekliyor.

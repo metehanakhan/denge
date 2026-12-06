@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (102)
+## Fotoğraf bekleyen tarifli kayıtlar (97)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -42,7 +42,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `gozleme-patatesli`: Gözleme (patatesli)
 - `gozleme-ispanakli`: Gözleme (ıspanaklı)
 - `pisi`: Pişi
-- `pirinc-pilavi`: Pirinç pilavı (tereyağlı)
 - `bulgur-pilavi`: Bulgur pilavı
 - `eriste`: Erişte (haşlanmış, tereyağlı)
 - `izgara-kofte`: Izgara köfte
@@ -65,7 +64,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `etli-sarma`: Etli yaprak sarma
 - `biber-dolma`: Biber dolma (etli)
 - `musakka`: Musakka (patlıcan)
-- `firin-tavuk-sebzeli`: Fırında tavuk göğsü (sebzeli, az yağlı)
 - `firin-tavuk-patates`: Fırında tavuk patates
 - `etli-nohut`: Etli nohut
 - `ispanak-kiymali`: Ispanak yemeği (kıymalı)
@@ -78,7 +76,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `hunkar-begendi`: Hünkar beğendi
 - `iskender`: İskender kebap
 - `tas-kebabi`: Tas kebabı
-- `et-sote`: Et sote
 - `sulu-kofte`: Sulu köfte (patatesli)
 - `patlican-kizartmasi`: Patlıcan kızartması
 - `icli-kofte`: İçli köfte (kızartma)
@@ -102,14 +99,12 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `pide-kiymali`: Pide (kıymalı)
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
-- `durum-doner-tavuk`: Dürüm döner (tavuk)
 - `nohutlu-tavuklu-pilav`: Nohutlu tavuklu pilav (sokak)
 - `cheeseburger`: Cheeseburger
 - `tavuk-burger`: Tavuk burger
 - `islak-hamburger`: Islak hamburger
 - `tost-kasarli`: Kaşarlı tost
 - `kumpir`: Kumpir (karışık)
-- `sosisli-sandvic`: Sosisli sandviç
 - `cig-kofte-durum`: Çiğ köfte dürüm
 - `balik-ekmek`: Balık ekmek
 - `tantuni`: Tantuni (dürüm)
