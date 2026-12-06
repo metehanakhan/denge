@@ -151,6 +151,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [ ] ajan ab51e · `sira0b/hamilelik-ek` (main) ve `sira0b/hamilelik-ek-115` (on/1.15.0) · "H1 oruç kartı ve Ramazan kayıt modunda kapalı, H2 yağ oranı ve bel hedefleri gizli, H3 kuvvet programı öncesi doktor satırı, H4 KAYIT_DISI_KARTLAR ve hamile-yasak listesi; 1.15.0'da H5 sağlık sorusu önce, H6 Öğünler harcama çizgisi kalkar; önce/sonra docs/tasarim/onay/sira0b/" · Sıra 0b
 - [HAZIR 690dd6e] ajan aff13 · `sira6/planim` (taban on/1.16.0 8cec856 + on/1.15.0 birleşimi) · "Koç paketi 2 Planım: planGunu() yaprak işlev (öğün, su, adım, hareket şablonu, ölçüm, uyku), güvenlik kuralları §2.3, 30 gün ekranı, Bugün'de plan satırı en son (Sıra 4'ten sonra), 30 gün birim testleri; önce/sonra docs/tasarim/onay/sira6/" · Sıra 6
 - [ ] ajan ac4ab · `sira7/dersler` (taban on/1.16.0 8cec856) · "Koç paketi 3: 15 ders js/dersler.js (sayılar foods.js'ten hesaplanır), §5.4'e göre hikâye kartı değil tarif ve alt sayfalarda kısa bilgi kutusu, tarif-ders eşlemesi, gununDersi() dışa aktarılır (plana bağlamayı şef Sıra 6 birleşince yapar); önce/sonra docs/tasarim/onay/sira7/" · Sıra 7
+- [ ] ajan a264b · `sira9/yolculuk-p1` (taban on/1.15.0 82d7991) · "30 günlük denetim P1 (12 madde, her biri ayrı commit): önce adım hedefi tek kaynak ve ölçü günü tek işlev, sonra program bitişi kutlaması, hafta geçişleri, tartı sıçraması, plato, hedef görevi bandı, 1. hafta özeti, dönüş, harcama tutarlılığı, sağlık evet olanlar, günü tamamla, bildirimler; önce/sonra docs/tasarim/onay/sira9/" · Sıra 9
 
 
 ## Gönderim
