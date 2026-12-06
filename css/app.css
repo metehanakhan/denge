@@ -2603,3 +2603,9 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .am-metin { font-size: 1.5rem; line-height: 1.4; font-weight: 600; color: var(--metin-guclu); }
 .am-eylem { margin-top: auto; justify-content: space-between; }
 .am-eylem > .dugme { flex: 1 1 0; }
+
+/* Sıra 9b (K8): bütünüyle dokunulabilir koç kartı (hafta başlangıcı); başlığın sonunda soluk ok, metin yok */
+.koc-kart.kk-dokun { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.koc-kart.kk-dokun h3::after { content: 'A'; margin-left: .35em; color: var(--soluk); font-weight: 400; }
+.koc-kart.kk-dokun:active { transform: scale(.99); }
+.koc-kart.kk-dokun:focus-visible { outline: 2px solid var(--vurgu, currentColor); outline-offset: 2px; }

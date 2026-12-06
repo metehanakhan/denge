@@ -313,6 +313,8 @@ export function render(kok) {
     </div>`;
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);
+  // Hafta başlangıç kartı bütünüyle düğme (role="button"): klavyede Enter ve boşluk da açar; içteki X kendi işini yapar
+  kok.querySelector('[data-hafta-baslangic]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });
   // Kilo kartı, ilk hafta: tartı noktaları kartın genişliğinde
   if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: km.etiket }));
 
