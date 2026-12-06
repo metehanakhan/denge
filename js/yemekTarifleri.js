@@ -802,7 +802,7 @@ export const YEMEK_TARIFLERI = {
       m('patates-cig', 150, '1 orta patates'),
       m('domates', 200, '1 büyük domates'),
       m('domates-salcasi', 15, '1 yemek kaşığı'),
-      m('zeytinyagi', 80, '1 çay bardağına yakın (6 yemek kaşığı)'),
+      m('zeytinyagi', 80, '6 yemek kaşığı (1 çay bardağına yakın)'),
       m('seker', 5, '1 çay kaşığı'),
     ],
     adimlar: [
@@ -1342,7 +1342,7 @@ export const YEMEK_TARIFLERI = {
       m('sogan', 200, '2 orta soğan'),
       m('ceviz', 60, '1 çay bardağı, iri kırılmış'),
       m('biber-salcasi', 20, '1 yemek kaşığı'),
-      m('ayicek-yagi', 135, '1 yemek kaşığı iç için + kızartma yağından çekilen ~9 yemek kaşığı'),
+      m('ayicek-yagi', 135, '~10 yemek kaşığı (1 kaşığı iç için, kalanı kızartmadan çekilen)'),
     ],
     adimlar: [
       { m: 'Bulguru 350 ml ılık suyla ıslat, 20 dakika beklet.', dk: 20, mal: ['bulgur-cig'] },

@@ -116,6 +116,15 @@ test('ölçü metni porsiyonla ölçeklenir (G2b-c: bardak ¼ altı → yemek ka
   assert.equal(olcuOlcekle('3 orta kabak', 0.5), '1½ orta kabak');
   assert.equal(olcuOlcekle('2 litre', 1 / 8), '250 ml');
   assert.equal(olcuOlcekle('1 limonun suyu', 1 / 8), '', '±%15 tutmayan adet ölçüsü yazılmaz, gram görünür');
+  // Denetim (6 Aralık gece): kesir, çay bardağı, sayılı açıklama ve sondaki ölçü
+  assert.equal(olcuOlcekle('3/4 su bardağı', 1 / 6), '2 yemek kaşığı', '"3/4" okunur, "3/" artığı kalmaz');
+  assert.equal(olcuOlcekle('1 çay bardağı + 3 yemek kaşığı', 1 / 6), '2 yemek kaşığı', 'çay bardağı = 8 yemek kaşığı');
+  assert.equal(olcuOlcekle('kızartma yağından çekilen, ~3,5 yemek kaşığı', 1 / 4), '1 yemek kaşığı, kızartma yağından çekilen', '"~" ve virgül artığı yok');
+  assert.equal(olcuOlcekle('~600 g (1 kuzu kellesi ve 4 paça)', 1 / 5), '~120 g', 'sayılı açıklama ölçekte düşer');
+  assert.equal(olcuOlcekle('1,5 su bardağı (1 su bardağı + 2 yemek kaşığı hamur, kalanı krema)', 1 / 12), '2 yemek kaşığı', 'açıklamadaki ölçü toplama girmez');
+  assert.equal(olcuOlcekle('3/4 su bardağı (kek) + 7 yemek kaşığı (karamel)', 1 / 8), '2,5 yemek kaşığı', 'parça etiketleri toplamda düşer');
+  assert.equal(olcuOlcekle('120 g pudra şekeri (hamur) + 2 su bardağı (şerbet)', 1 / 8), '', 'gram ve kaşık karışık: yalnız gram');
+  assert.equal(olcuOlcekle('2 yemek kaşığı (eritilmiş)', 1 / 2), '1 yemek kaşığı (eritilmiş)', 'sayısız açıklama kalır');
 });
 
 test('G2b-c: ölçeklenen ev ölçüsü gram karşılığına ±%15 (1, 2 ve tam tarif porsiyonu, bütün tarifler)', async () => {
