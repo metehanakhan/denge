@@ -2,7 +2,7 @@
 // K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede (İlerleme'nin dört alt sekmesi ayrı) görünür kelime,
 // kart başına ikincil satır ve ipucu sayısı.
 //   node tools/kelime-butcesi.mjs --sekme ilerleme-ozet   → yalnız İlerleme Özet sekmesi
-//   node tools/kelime-butcesi.mjs                     → demo, yeni ve yolculuk-15 profili, 360 / 390 / 412 px, saat 08, 13 ve 20
+//   node tools/kelime-butcesi.mjs                     → demo, yeni, yolculuk-15 (ve tarti-30 Bugün), 360 / 390 / 412 px, saat 08, 13 ve 20
 //   node tools/kelime-butcesi.mjs --profil demo --genislik 390 --ayrinti   → kart kart metin dökümü
 //   node tools/kelime-butcesi.mjs --saat 8           → yalnız sabah 08:00 (virgülle birden çok: --saat 8,13,20)
 // Saat: ekranlar günün saatine göre değişir (sabah kahvaltı kartı, akşam öğün önerisi). Sayfa açılmadan önce sayfanın
@@ -28,7 +28,10 @@ export const IKINCIL_SINIR = { satir: 1, karakter: 60 };
 export const SAATLER = [8, 13, 20];
 // Kelime bütçesinin denetlendiği profiller. demo: beş sekme. yolculuk-15 (Sıra 6b, K8 kararı): 30 günlük planın 15. günündeki
 // dolu kullanıcı; Bugün'de görev, "Bugünün planı" satırı ve plan kartları birlikte göründüğü için Bugün ≤ 120 burada da.
-export const BUTCE_PROFILLERI = { demo: SEKMELER, 'yolculuk-15': ['bugun'] };
+// tarti-30 (Sıra 16, 6b raporu): programın 30. günü; yedek, haftalık kontrol, ilk ay ve program bitişi kartları aynı gün
+// çıkar, Bugün yalnız birini kısa hâlde gösterir (koc.js kocSirasiSec). Bu profil yalnız bütçeli sekmelerinde ölçülür.
+export const BUTCE_PROFILLERI = { demo: SEKMELER, 'yolculuk-15': ['bugun'], 'tarti-30': ['bugun'] };
+const TUM_SEKME_PROFILLERI = ['demo', 'yeni', 'yolculuk-15'];
 
 // Sayfa içi sahte Date: bugünün tarihinde, verilen saatten başlayıp gerçek zamanla akar (new Date(), Date.now()).
 // Argümanlı new Date(...) ve Date.UTC / Date.parse değişmez.
@@ -151,7 +154,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
   const argv = process.argv.slice(2);
   const bayrak = (ad) => { const i = argv.indexOf('--' + ad); return i < 0 ? null : argv[i + 1]; };
   const AYRINTI = argv.includes('--ayrinti');
-  const PROFIL = bayrak('profil') ? [bayrak('profil')] : ['demo', 'yeni', 'yolculuk-15'];
+  const PROFIL = bayrak('profil') ? [bayrak('profil')] : [...new Set([...TUM_SEKME_PROFILLERI, ...Object.keys(BUTCE_PROFILLERI)])];
   const GENISLIK = bayrak('genislik') ? [Number(bayrak('genislik'))] : [360, 390, 412];
   const SEKME = bayrak('sekme') ? [bayrak('sekme')] : SEKMELER;
   const SAAT = bayrak('saat') ? bayrak('saat').split(',').map(Number).filter((h) => h >= 0 && h <= 23) : SAATLER;
@@ -166,7 +169,8 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
         await t.boyut(g, 800, 1, true);
         await t.git('/?hazirla#/daha'); await bekle(400);
         await profilYukle(t.js, profil);
-        for (const sekme of SEKME) {
+        const sekmeler = bayrak('sekme') || TUM_SEKME_PROFILLERI.includes(profil) ? SEKME : SEKME.filter((x) => BUTCE_PROFILLERI[profil]?.includes(x));
+        for (const sekme of sekmeler) {
           const r = await sekmeOlc(t, sekme);
           (tablo[`${saatYaz(saat)} ${profil} ${g} px`] ??= {})[sekme] = `${r.kelime}${r.ipucu.length ? ` (${r.ipucu.length} ipucu)` : ''}`;
           asimlar.push(...denetle(r, { profil, genislik: g, sekme, saat }));

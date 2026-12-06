@@ -205,21 +205,28 @@ function ekYe(ad) {
 
 // ---------- Koçluk kuralları (BILIM_PLANI §2.6): tek kart, önce sağlık uyarısı, sonra erken yanıt ve uyku ----------
 export function kuralKarti(a = anahtar()) {
-  if (a !== anahtar()) return '';
+  return kuralSec(a)?.html || '';
+}
+// Sıra 16 / K8: kartın türüyle birlikte. Sağlık ve ilaç uyarıları (guvenlik: true) Bugün'ün tek koç kartı sırasına girmez,
+// her zaman görünür; erken yanıt ve uyku kartı sıraya girer (bugun.js, koc.js kocSirasiSec). Dönen: { tur, guvenlik, html,
+// secenek (sıradaki kartların kocKarti seçenekleri; kısa hâl bundan çizilir) } ya da null.
+const kuralSonuc = (tur, secenek) => ({ tur, secenek, html: kocKarti(secenek) });
+export function kuralSec(a = anahtar()) {
+  if (a !== anahtar()) return null;
   const sk = saglikKarti(a);
-  if (sk) return sk;
+  if (sk) return { tur: 'saglik', guvenlik: true, html: sk };
   // Sıra 9 / P1-10: %5 kayıpta ilaç dozu (bir kez, kapatılabilir)
   const ilac = ilacDozuUyarisi(a);
-  if (ilac) return kocKarti({
+  if (ilac) return { tur: 'ilac', guvenlik: true, html: kocKarti({
     seviye: 'saglik', simge: ilac.seker ? 'sekerIlac' : 'tansiyon', sinif: 'kural-kart', veri: 'data-kural="ilac"', kapatilabilir: 'data-kural-kapat="ilac"',
     baslik: 'İlaç dozunu doktorunla konuş', // eşik ILAC_DOZ_YUZDE (%5); başlık 2 satıra sığsın, sayı metinde
     metin: 'Başlangıç kilonun %5’ini verdin. Kilo verdikçe şeker ve tansiyon ilaçlarının dozu fazla gelebilir; kontrolünü öne al, dozu kendin değiştirme.',
     not: ilac.seker ? 'Titreme, terleme ya da baş dönmesi olursa şekerini ölç.' : 'Baş dönmesi ya da halsizlik olursa tansiyonunu ölç.',
     eylemler: [{ ad: 'Anladım', birincil: true, attr: 'data-kural-kapat="ilac"' }],
-  });
+  }) };
   const e = erkenYanit(a);
   const yz = (x) => x.toFixed(1).replace('.', ',');
-  if (e) return kocKarti({
+  if (e) return kuralSonuc('erken', {
     seviye: e.iyi ? 'bilgi' : 'dikkat', simge: 'kilo', ust: 'İlk ayın', sinif: 'kural-kart', veri: 'data-kural="erken"', kapatilabilir: 'data-kural-kapat="erken"',
     baslik: e.iyi ? 'İlk ayın harika geçti' : 'İlk ayın değerlendirmesi',
     // Sıra 3 / P0-5: kıyas planın beklediği kayıpla (koc.js beklenenKayip); cümle de o sayıyı söyler
@@ -228,13 +235,13 @@ export function kuralKarti(a = anahtar()) {
     eylemler: [{ ad: 'Neden önemli?', attr: `data-hikaye="${e.iyi ? 'erken-iyi' : 'erken-dusuk'}"` }],
   });
   const u = uykuUyarisi(a);
-  if (u) return kocKarti({
+  if (u) return kuralSonuc('uyku', {
     seviye: 'dikkat', simge: 'oruc', ust: 'Koçundan', sinif: 'kural-kart', veri: 'data-kural="uyku"', kapatilabilir: 'data-kural-kapat="uyku"',
     baslik: 'Uykun kısa',
     metin: `Son ${u.gece} gecede ortalama <b>${yz(u.ort)} saat</b> uyudun. Uykuyu uzatanlar günde ~270 kcal daha az yedi.${u.yatis ? ` Bu hafta hedef yatış: <b>${u.yatis}</b>.` : ''}`,
     eylemler: [{ ad: 'Neden önemli?', attr: 'data-hikaye="uyku-kalori"' }],
   });
-  return '';
+  return null;
 }
 function kuralKapat(tur, a = anahtar()) {
   store.guncelle((s) => {
