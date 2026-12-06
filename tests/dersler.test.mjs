@@ -25,7 +25,7 @@ const SAYI = /\d+(?:[.,]\d+)*/g;
 const BELGE = {
   1: { ykKcal: 119, fark: 107 },
   2: { patlicanKizartma: 330, patlicanKozlenmis: 53, patatesKizartma: 374, patatesHaslanmis: 131 },
-  3: { kupKcal: 15, gunluk: 186, yil: 68000 },
+  3: { kupKcal: 11, gunluk: 130, yil: 47000 }, // küp şeker 2,8 g (6 Aralık birleşme kararı; Bugün sayacıyla aynı)
   4: { tavukP: 31, suzmeP: 15, yumurtaP: 13, mercimekP: 17, mercimekL: 15 },
   5: { beyazK: 66, tamK: 74, lifKat: 3, bulgurKat: 10 },
   6: { tuzNa: 2000, peynirNa: 660, zeytinNa: 620, simitNa: 570 },
