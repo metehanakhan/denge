@@ -30,7 +30,8 @@ echo "== ikili =="
 n=0
 for a in $V; do for b in $V; do
   [ "$a" = "$b" ] && continue
-  out=$(git grep -n -P "$(SAYI "$a")\\D{1,40}$(SAYI "$b")" "$REF" -- . "${HARIC[@]}" 2>/dev/null | grep -vP "$IZIN")
+  # Ardından "kcal" gelen sayı kalori değeridir, beden ölçüsü değil (ölçüler hiçbir yerde kcal ile yazılmaz): ikili kontrolde sayılmaz
+  out=$(git grep -n -P "$(SAYI "$a")(?!\\s*kcal)\\D{1,40}$(SAYI "$b")(?!\\s*kcal)" "$REF" -- . "${HARIC[@]}" 2>/dev/null | grep -vP "$IZIN")
   if [ -n "$out" ]; then echo "$out" | cut -d: -f2,3; n=$((n+1)); fi
 done; done
 echo "izin listesi dışında eşleşen çift: $n"
