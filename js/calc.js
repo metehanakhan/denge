@@ -72,9 +72,16 @@ export function proteinKademesi(p, a = anahtar()) {
   const k = PROTEIN_KADEME.find((x) => hafta <= x.sonHafta);
   return k ? { gKg: k.gKg, hafta, artacak: k.sonHafta } : { ...tam, hafta };
 }
+// Sıra 0 (P0-1, güvenlik): hamilelik ya da emzirme seçiliyse Kiloa yalnız kayıt aracıdır. Kalori açığı önerilmez:
+// hedef = formülle günlük harcama (TDEE), açık 0; kilo hedefi, hız, varış tahmini ve "kaldı / aşma" dili gösterilmez.
+// Bu dönemde tartı artışı beklenir (gebelik) ya da kilo değişimi emzirmeye bağlıdır; uyarlanabilir harcama (tartı trendinden)
+// yanıltır ve hedefi düşürebilir. Bu yüzden yalnız formül kullanılır, haftalık kontrol ve modlar (bakım, mola) devre dışı.
+// Kaynak: ACOG Committee Opinion 548 (2013) ve IOM 2009, gebelikte kilo verme diyeti önerilmez; ihtiyaç doktorla belirlenir.
+export const kayitModu = (p = store.get().profil) => !!p?.saglik?.hamile;
 
 export function plan(p = store.get().profil) {
   const formul = tdeeFormul(p);
+  if (kayitModu(p)) return kayitPlani(p, formul);
   const uyar = p.uyarlanabilir ? uyarlanabilirTdee() : null;
   // Güvene göre harmanla: düşük → formül, orta → yarı yarıya, yüksek → tamamen veri.
   let tdee = formul;
@@ -140,6 +147,25 @@ export function plan(p = store.get().profil) {
     insulin,
     mod: md,
     kontrol,
+  };
+}
+
+// Kayıt modu (hamilelik / emzirme): hedef = harcama, açık 0. Taban yine geçerli (harcama tabanın altına inmez);
+// protein ve diğer hedefler plan() ile aynı kurallardan.
+function kayitPlani(p, formul) {
+  const taban = p.cinsiyet === 'k' ? 1200 : 1500;
+  const hedef = Math.round(Math.max(taban, formul) / 10) * 10;
+  const ref = referansKilo({ ...p, hedefKilo: null });
+  const protein = p.saglik?.bobrek
+    ? Math.round(p.proteinElle > 0 ? p.proteinElle : ref * SAGLIK_SINIR.bobrekProtein)
+    : Math.round(ref * 1.6);
+  const yag = Math.round((hedef * 0.28) / 9);
+  return {
+    bmr: Math.round(bmr(p)), tdeeFormul: Math.round(formul), tdee: Math.round(formul), tdeeKaynak: 'formul', uyarlanabilir: null,
+    acik: 0, hedef, haftalikKg: 0, kgEnerji: Math.round(kgEnerjisi(p)), protein, yag,
+    karb: Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4)), lif: Math.round((hedef / 1000) * 14),
+    su: suHedefi(p), sodyum: p.saglik?.tansiyon ? 1500 : SAYAC.sodyumHedef, tabanaTakildi: false, insulin: !!p.saglik?.insulin,
+    mod: null, kontrol: null, kayit: true,
   };
 }
 
@@ -480,7 +506,7 @@ export function hallYolu(p, baslangicKg, oran = 1, { gun = 1095, yag = null } = 
 // en çok ±2 kg. Model yoksa hedef hızıyla doğrusal yol. Gün gün [{ t, alt, ust }] (uzun dönemde seyreltilir).
 export function kiloKoridoru(p, s, bas, bit) {
   const ilk = s.tarti[0];
-  if (!ilk) return null;
+  if (!ilk || kayitModu(p)) return null; // Sıra 0: kayıt modunda kilo verme yolu çizilmez
   const toplam = gunFarki(ilk.t, bit);
   if (toplam < 1) return null;
   let kgAt;
@@ -552,7 +578,7 @@ export function tahmin() {
   const s = store.get();
   const p = s.profil;
   const tr = trend();
-  if (!tr.length || !p.hedefKilo) return null;
+  if (!tr.length || !p.hedefKilo || kayitModu(p)) return null; // Sıra 0: kayıt modunda varış tahmini yok
   const simdi = tr[tr.length - 1].trend;
   const kalan = simdi - p.hedefKilo;
   if (kalan <= 0) return { ulasti: true };
@@ -714,6 +740,7 @@ export const INSULIN_NOTU = 'Kilo verirken şeker ilacının dozunun ayarlanmas�
 // Hızlı kayıp: ilk tartıdan 14 gün sonra başlayan, art arda 3 haftanın her birinde trend kilonun %1,5'inden fazla
 // düştüyse { haftalar: [% …] }, yoksa null.
 export function hizliKayip(bugun = anahtar(), s = store.get()) {
+  if (kayitModu(s.profil)) return null; // Sıra 0: hız yok; kilo değişimini doktor izler
   const tr = trend(s.tarti);
   if (tr.length < 2) return null;
   const ilk = s.tarti[0].t;
@@ -954,4 +981,6 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
    yeni kurulumda 1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg; "daha önce saydım" diyen tam hedefe geçer.
    Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
+ - ACOG Committee Opinion No. 548, Obstet Gynecol 2013 ve IOM 2009 (Weight Gain During Pregnancy): gebelikte kilo verme
+   diyeti önerilmez; emzirmede ihtiyaç bireyseldir. Kayıt modu (Sıra 0): açık 0, hedef = formülle harcama
 */

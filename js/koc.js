@@ -1,7 +1,7 @@
 // Koçluk katmanı (KOORDINASYON §13): "neden yedim?" ve açlık ölçeği, haftalık içgörü, eğer–o zaman planları,
 // gerçekçi beklenti (hedef tarihi aralığı) ve plato yardımcısı. Saf hesaplar burada; ekranlar görünümlerde.
 import { store, anahtar, gunEkle, gunFarki, gunOku, gun, uid, tarihten } from './store.js';
-import { trend, uyarlanabilirTdee, plan } from './calc.js';
+import { trend, uyarlanabilirTdee, plan, kayitModu } from './calc.js';
 
 export const NEDENLER = [
   { id: 'aclik', ad: 'Açlık', oneri: 'Gerçekten acıkıyorsan öğünlerine protein ve lif ekle; ara öğünü önceden planla.' },
@@ -133,7 +133,7 @@ function trendDegeri(tr, t) {
 export function beklentiAraligi(bugun = anahtar(), s = store.get()) {
   const p = s.profil;
   const tr = trend(s.tarti);
-  if (!tr.length || !p.hedefKilo) return null;
+  if (!tr.length || !p.hedefKilo || kayitModu(p)) return null; // Sıra 0: kayıt modunda hedef tarihi yok
   const son = tr[tr.length - 1];
   const kalan = son.trend - p.hedefKilo;
   if (kalan <= 0) return { ulasti: true };
@@ -157,7 +157,7 @@ export function beklentiAraligi(bugun = anahtar(), s = store.get()) {
 }
 // İlk 2 hafta: hızlı düşüşün çoğu su ve glikojen
 export function suAciklamasi(bugun = anahtar(), s = store.get()) {
-  if (!s.tarti.length) return null;
+  if (!s.tarti.length || kayitModu(s.profil)) return null;
   const gunSay = gunFarki(s.tarti[0].t, bugun);
   if (gunSay > 14) return null;
   const kayip = s.tarti[0].kg - s.tarti[s.tarti.length - 1].kg;
@@ -175,7 +175,7 @@ export function baslangicGunu(s = store.get()) {
 }
 export function erkenYanit(a = anahtar(), s = store.get()) {
   const p = s.profil;
-  if (p.erkenGoruldu || (p.mod || 'kayip') !== 'kayip') return null;
+  if (p.erkenGoruldu || (p.mod || 'kayip') !== 'kayip' || kayitModu(p)) return null; // Sıra 0: kilo kaybı değerlendirilmez
   const bas = baslangicGunu(s);
   if (!bas) return null;
   const gun = gunFarki(bas, a);
@@ -210,7 +210,7 @@ export function uykuUyarisi(a = anahtar(), s = store.get()) {
 
 export const PLATO = { gun: 14, esik: 0.25, enAzGun: 28, enAzTarti: 6 };
 export function plato(bugun = anahtar(), s = store.get()) {
-  if (s.profil.mod === 'bakim' || s.profil.mod === 'mola') return null;
+  if (s.profil.mod === 'bakim' || s.profil.mod === 'mola' || kayitModu(s.profil)) return null;
   const tr = trend(s.tarti);
   if (tr.length < 2 || gunFarki(tr[0].t, bugun) < PLATO.enAzGun) return null;
   const son = tr[tr.length - 1];

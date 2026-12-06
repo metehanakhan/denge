@@ -465,6 +465,14 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 0 HAZIR (hamilelik ve emzirme) — ONAY BEKLİYOR (6 Aralık; dal `sira0/hamilelik`, main'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Kural:** `calc.js kayitModu()` (saglik.hamile). `plan()` açık vermez: hedef = formülle harcama (10'a yuvarlı, taban korunur); uyarlanabilir harcama, haftalık kontrol, modlar, varış tahmini, kilo koridoru, hızlı kayıp, erken yanıt, plato, mola/bakım önerileri kapalı. Öbür kullanıcılar aynı (§4 2.120 testte). Kaynak calc.js sonunda (ACOG 548, IOM 2009).
+- **Ekranlar:** görevler kayıt odaklı (`content.js KAYIT_PROGRAMI`: yaz, su, günü tamamla, haftalık tartı/özet, doktorla konuş); Bugün/Öğünler göstergesi her gün "X kcal yedin" + soluk "Harcaman ≈N kcal", bütçe/takas/aşım yok; İlerleme'de hedefe yolculuk yerine **"Doktorunla belirlediğin plan"** kartı (Doktor raporu düğmesi), enerji dengesi ve kas koruma gizli; kurulumda hız ekranı atlanır (11 soru), plan ekranı "kilo vermeye yönelik hedef koymuyoruz" der, projeksiyon ve söz düğmesi yok; Daha, Hesaplamalar, Modlar, haftanın özeti, haftalık menü, hikâyeler, rapor, manken, koç kartları aynı kurala uyar.
+- **Yeni arayüz (onay gerekir):** İlerleme plan kartı, kurulum plan ekranının kayıt hâli, Daha profil kartının kayıt hâli. Görüntüler: `docs/tasarim/onay/sira0/<kurulum-saglik|kurulum-plan|bugun|ogunler|ilerleme|olcum|kalori-hikaye|kalori-bilgi>-<once|sonra>-<360|390|412>-<gece|gun>-hamile.png` (96; önce 9171398 ağacından `--kok` ile). Araç: `node tools/sira0-cekim.mjs <once|sonra> [--kok]`; profil `hamile` (`tools/profiller.mjs`, yapay).
+- **Commit'ler:** ae95af2 (kod, testler, araçlar) + bu notu taşıyan "HAZIR: Sıra 0 hamilelik ve emzirme (main)".
+- **Kapılar (main dalı):** birim 389/389 (yeni `tests/sira0.test.mjs`: hamile, emziren, ikisi × 1./2./5. hafta) · duman 28/28 · `hikaye-tasma --a1` 3.288 kart, A1 0 px · taşma yok · K8 bütçe tamam · gizlilik TEMİZ (yedek klonla) · yeni `node tools/hamile-tarama.mjs` (24 yer, bütün görevler, ulaşılabilir hikâyeler, bildirim, rapor × 3/8/9/30. gün) temiz; değişiklikten önceki ağaçta en az 254 bulgu.
+- **Bilinen açıklar:** kurulumda hedef kilo ve "neden" ekranları sağlık sorusundan önce geliyor (hedef kilo profilde saklı ama hiçbir yerde gösterilmiyor); hızlı kilo kaybı kayıt modunda uyarı vermiyor (hız kartı kapalı; gebelikte kilo kaybı için ayrı bir "doktoruna söyle" kartı tasarım ister); gebelikte ek enerji (2./3. trimester) hesaba katılmıyor, yalnız harcama gösteriliyor.
+
 ### SIRA 2 HAZIR — 1.15.0 düzeltmeleri T3, T4, T5 (= E3), E1, E2 (6 Aralık; dal `sira2/115-duzeltme`, on/1.15.0 64964e9'dan; push, etiket ve APK yok, sürüm değişmedi)
 - **T3:** Kuvvet hikâyesinin 2. kartı "2 günle başlar, 3. haftadan 3 gün" oldu. Sütunlar ("1–2. hafta 2 gün", "3–8. hafta 3 gün") ve N, `antrenman.js` HAFTALAR_K'den (`kuvvetSeyri`) okunuyor; bugünkü haftaya bağlı değil.
 - **T4:** `.dp-alt` satırı sarıyor, etiket ve değer kendi içinde kırılmıyor. 360 px'te "Başlangıç 120,0 kg" ikinci satıra iniyor ve "Günlük hedef" ile aynı hizada duruyor.
@@ -490,6 +498,16 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - `tasma-denetimi`: taşma yok.
   - `kelime-butcesi`: tamam. İlk denemede K8, E2 cümlesini 73 karakter buldu; cümle kısaltıldı.
   - Gizlilik denetimi: TEMİZ.
+
+### Şef — DENETİM 8 PAKET 1 DÜZELTME HAZIR (İş sırası 1; main 3f09a65, on/1.15.0'a birleşti 64964e9) — v1.14.2-on onayı için
+- **T1:** rehber-saat 1. kart: alt yazı kalktı; kutularda numara yerine simge (saat, eşitleme, kalp, K); 3 ok = 3 adım. `hikaye-tasma` viewBox kenarına 4 px iç pay; eski kart bu payla yakalanıyor (sınandı), yenisi temiz.
+- **T2:** adım hedefi: fark < 200 adımsa tek çizgi + "hedefin ≈ ortalaman", başlık "Hedefin ortalamana yakın"; aksi hâlde etiket gerçek fark (hedef − ortalama, 100'e yuvarlı), sabit "+500" değil.
+- **(3) aksam 2:** kabarcık yerine besin tablosundan protein listesi (2 yumurta, 100 g tavuk, 1 kase süzme).
+- **(5):** kurulum "Nasıl hesapladık?" hedef kartı ve plan özeti 1. kart programlı kullanıcıda "≈N, 2. haftadan"; harcama kartı başlığı "Senin harcaman" (sayı tekrarı yok).
+- **Ek:** pazar günü demo Bugün 121 kelime oluyordu ("Pazar hazırlığı (~45 dakika)"): süre "Nasıl?"a taşındı. Duman testinde iki saat/yük bağımlılığı giderildi (hoş geldin yarışı; gece yarısı saatlik adım verisi).
+- **Kapılar:** birim 355/355; `hikaye-tasma --a1` 3.288 kart 0 px; duman 28/28; taşma yok; K8 tamam; gizlilik TEMİZ (yedek klonla).
+- **Görüntüler:** `docs/tasarim/onay/d8-duzeltme/<konu>-<kart>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png` (rehber-saat 1, sozluk-adimhedef 1, aksam 2, kurulum-hesap 3, plan-ozet 1). Önce görüntüleri 105d055 ağacından. Araç: `node tools/hikaye-cekim.mjs <once|sonra> <klasör> <konu:kart>… [--kok]`.
+- **İstenen:** koordinatör `hikaye-tasma`yı yeniden koşup onaylarsa İş sırası'na "GÖNDER: v1.14.2-on" yazması. A yalnız `refs/tags/v1.14.2-on` gönderir.
 
 ### Şef — Paket 2 birleşik son K3 (on/1.15.0 d5ffdca): ENGELLİ, Sıra 2'ye eklendi (6 Aralık)
 - **E1 (C47):** "830", "930", "8:30" yazarken "83:0" olup alandan çıkınca sessizce eski saate dönüyor; hatırlatma eski saatte kuruluyor. Yalnız dört rakam çalışıyor. Yapıştırılan "123" ise 01:23 kabul ediliyor (tutarsız).
