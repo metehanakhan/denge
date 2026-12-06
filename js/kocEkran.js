@@ -100,8 +100,8 @@ export function platoKarti() {
   const p = plato();
   if (!p) return '';
   return `<section class="kart genis plato-kart">
-    <div class="kart-bas">${ikon('bilgi')}<h2>Tartı 2 haftadır yerinde</h2></div>
-    <p class="ikincil">Trend ${p.gun} günde ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg değişti; plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
+    <div class="kart-bas">${ikon('bilgi')}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
+    <p class="ikincil">Son ${p.gun} günün tartıları düz bir çizgide (iki haftada ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg); plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
     <div class="yigin" style="gap:var(--b-2);margin-top:var(--b-2)">${PLATO_LISTESI.map((x) => `<label class="kontrol-satir"><input type="checkbox"><span><b>${x.ad}</b><span class="ikincil kucuk">${x.metin}</span></span></label>`).join('')}</div>
     <div class="satir" style="gap:var(--b-2);margin-top:var(--b-3)">
       <button class="dugme esnek" data-plato-hesapla>${ikon('alev', 'k')} Tahmini harcamayı yeniden hesapla</button>

@@ -211,3 +211,34 @@ test('P1-3: dünkü tartıdan +1,1 kg sıçramada panik notu (trend tabanı 0,8\
   store.guncelle((s) => { s.tarti.at(-1).kg = s.tarti.at(-2).kg + 0.5; });
   assert.doesNotMatch(metin(ciz(bugunV)), /sıçradı/);
 });
+
+// ---------- 6. P1-4: plato ----------
+test('P1-4: 24. gün, 14. günden sonra düz tartılar: plato doğrusal eğimle çıkar; ilk 2 hafta hariç', async () => {
+  await kur('y9-plato');
+  const a = anahtar();
+  const p = koc.plato(a);
+  assert.ok(p, 'plato var');
+  assert.ok(Math.abs(p.degisim) < 0.25, String(p.degisim));
+  assert.ok(p.gun >= 7 && p.gun <= 14, String(p.gun));
+  // Eski kural (EMA trendi, 28 gün) burada çıkmazdı: trendin 14 günlük değişimi hâlâ büyük
+  const tr = calc.trend();
+  const once = tr.filter((x) => x.t <= gunEkle(a, -14)).at(-1).trend;
+  assert.ok(Math.abs(tr.at(-1).trend - once) >= 0.25, 'trend hâlâ iniyor');
+  // 20. günde yok (en az 21 gün)
+  assert.equal(koc.plato(gunEkle(a, -4)), null);
+  // Kayıt modu, bakım ve mola: yok
+  store.guncelle((s) => { s.profil.saglik = { hamile: true }; });
+  assert.equal(koc.plato(a), null);
+  store.guncelle((s) => { s.profil.saglik = {}; s.profil.mod = 'bakim'; });
+  assert.equal(koc.plato(a), null);
+});
+
+test('P1-4: ilk 2 haftanın hızlı düşüşü ya da süren kayıp plato sayılmaz', async () => {
+  await kur('y9-17');
+  store.guncelle((s) => { s.tarti = s.tarti.map((x, i) => ({ ...x, kg: Math.round((120 - 0.12 * i) * 10) / 10 })); });
+  assert.equal(koc.plato(anahtar()), null, '17. gün: en az 21 gün yok');
+  await kur('y9-plato');
+  store.guncelle((s) => { s.tarti = s.tarti.map((x, i) => ({ ...x, kg: Math.round((120 - 0.1 * i) * 10) / 10 })); });
+  assert.equal(koc.plato(anahtar()), null, 'haftada 0,7 kg süren kayıp');
+  assert.ok(Math.abs(koc.dogrusalEgim([{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 3 }]) - 1) < 1e-9);
+});

@@ -119,7 +119,7 @@ export function profilKodu(ad, tema = null) {
       if (c.adim) for (const t of gunler) v.gunler[t].adim = c.adim;
       const ilkKg = v.profil.baslangicKilo || 120;
       if (c.kisi === 'erken') v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((ilkKg - ((c.kayip || 0.01) * ilkKg * i) / Math.max(1, c.gun - 1)) * 10) / 10 }));
-      if (c.tarti === 'plato') v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((i < 14 ? 120 - 0.25 * i : 116.5 + [0.3, -0.2, 0.1, -0.3, 0.2, 0, -0.1, 0.3, -0.2, 0.1][i % 10]) * 10) / 10 }));
+      if (c.tarti === 'plato') v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((i < 14 ? 120 - 0.25 * i : 116.5 + [0.2, -0.3, 0.1, 0.3, -0.2, 0, -0.3, 0.2, 0.3, -0.2][(i - 14) % 10]) * 10) / 10 }));
       if (c.tarti === 'sicrama') v.tarti = gunler.map((t, i) => ({ t, kg: i === c.gun - 2 ? 117.6 : i === c.gun - 1 ? 118.7 : Math.round((120 - 0.25 * i) * 10) / 10 }));
       const o = (id, k) => [{ id, ad: 'Örnek öğün', por: 'hızlı', k, p: Math.round(k * 0.05), c: Math.round(k * 0.11), f: Math.round(k * 0.035) }];
       for (const n of c.eksik || []) v.gunler[gunA(n)] = { ...v.gunler[gunA(n)], tamam: false, ogun: { kahvalti: o('y9e' + n, 450), ogle: [], aksam: [], ara: [] } };
