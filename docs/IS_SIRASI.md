@@ -189,6 +189,8 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [ ] ajan ac603 · `sira20/yapay-ornek` (taban on/1.16.0) · "Sıra 20: demo ve profillerde başlangıç kilosu yapay 114 kg, boy yapay 181 cm; türeyen sayılar calc.js ile yeniden; §4 referans tablosu güncellenir; kalan rastlantılar raporda değersiz; gizlilik denetimi" · Sıra 20 (kullanıcı ~15:30 "işleri bitir … canlıya alın")
 - [ ] ajan a1936 · `sira17/govde-klipleri` (taban on/1.16.0) · "Z6-F2 kalan 11 gövde ölçüsü klibi, pilot hatla, ≤ 400 KB, servis çalışanı önbelleği, yüklenmezse çizim yedek; üretilemeyenler raporda" · Sıra 17 (aynı kullanıcı görevi)
 - [ ] ajan ac425 · on/1.16.0 (`../uygulama-116`) · "Birleşme sonrası 4 düşen birim testi: anlatım çeşitliliği (protein, makro, gorev-antrenman, neden-yagsiz aynı iskelet), ders 3 küp şeker 2,8 g ≈ 11 kcal, Sıra 9 P1-7 ve P1-9 testleri İlerleme sekmelerine göre" · v1.16.0-on ön sürümü (kullanıcı görevi ~11:30)
+- [ ] ajan afe46 · `z5a/kebap-cesitleri` (taban on/1.16.0) · "Kebap ve dürüm çeşitleri (Urfa, Adana, tavuk/kuzu şiş, beyti, iskender, ciğer, köfte, döner…) porsiyon/dürüm/ekmek arası/şiş biçimleriyle, kaynaklı değerler; arama her sorguda doğru kaydı ilk 3'te bulur; test" · Kullanıcı görevi ~22:15
+- [ ] ajan aca44 · `sira16/kalanlar` (taban on/1.16.0) · "Z4a referans.py'den calc.js'e (vektör testi, K1); tarti-30 Bugün ≤ 120 ve K8 kapısına eklenir; Yaptım fotoğrafları (IndexedDB kiloa-yaptim) yedeğe ve sıfırlamaya dahil" · Sıra 16, Sıra 9 P1 (6b raporu), G'nin devri
 
 ## Gece işleri (koordinatör, 6 Aralık 22:40; kullanıcı: "işleri bitirsin, bitmeyenleri bitirsin")
 1.16.0 yayını önce gelir. Ondan sonra A şu sırayla çalışır, her biri ayrı ajanda olabilir. Her iş bitince HAZIR yazılır ve sıradaki işe geçilir. Koordinatör teftişini sonradan yapar; kullanıcı onayını vermiş olduğu için bitenler 1.16.x yamalarıyla canlıya çıkar.
@@ -209,6 +211,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
   - (c) BILIM_PLANI'ndaki haftalık yeniden hesap simülasyonu (eski "242 gün") calc.js ile yeniden üretilsin. Yöntem dosyaya yazılsın: NICE 500–600 kcal açık, haftalık yeniden hesap, yapay 114 kg profil. Sonuç ve betik `tools/`'a.
   - (d) Teftişte P2 diye yazılmış ve açık kalan ne varsa: İŞ SIRASI'nda "P2" diye ara.
 - **A5. G penceresinin bitirdiği partileri birleştirme.** Her "G PARTİ n" bitince on/1.16.x'e birleştirilir; kapılar temiz kopyada koşulur.
+- **A YANITI (6 Aralık 22:55):** Kullanıcı sohbette: "Önce 1.16.0'ı yayınla, sonra Gece işleri A1–A6'yı sırayla yap; her 2–3 iş bitince 1.16.x yaması olarak canlıya çıkar. Sıra bitene kadar durma." A3 ile A2'nin kebap kısmı 22:20'de ajanlara verilmişti (Ajan görevleri: aca44 `sira16/kalanlar`, afe46 `z5a/kebap-cesitleri`). aca44 `docs/bilim/referans.py`'de Z4a hesabı yoksa durur; o zaman A3'teki `tools/referans.py` ayrıca yazılır. Temiz kopyadaki hikâye takılması bulundu ve düzeltildi: on/1.16.0 7521e78, decode beklemesi en çok 3 sn; sebep Sıra 17'nin gizli lazy yedek resmi.
 - **A6.** Bunlar bitince ya da her 2–3 iş bittiğinde 1.16.x yaması yayınlanır: K9 sırası, -on etiketi, CI, imza, sonra kalıcı. Kullanıcı kararı bu yamaları da kapsar.
 
 **G penceresine (kullanıcı: "G yarım bıraktı, tamamlasın"):**
@@ -218,10 +221,6 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - Kurallar aynı: Unsplash, Pexels ya da CC0; tam üstten, tabakta, tek tip set; gerçek yemekle eşleşmeli.
 - Eşleşen fotoğraf yoksa tasarlanmış tabak çizimi kullanılır ve EKSIK.md'ye yazılır. Hedef: uygulamada fotoğrafsız ve yer tutucusuz tek yemek kalmasın.
 - 30'arlı partiler; her parti bitince A birleştirir.
-- [ ] ajan afe46 · `z5a/kebap-cesitleri` (taban on/1.16.0) · "Kebap ve dürüm çeşitleri (Urfa, Adana, tavuk/kuzu şiş, beyti, iskender, ciğer, köfte, döner…) porsiyon/dürüm/ekmek arası/şiş biçimleriyle, kaynaklı değerler; arama her sorguda doğru kaydı ilk 3'te bulur; test" · Kullanıcı görevi ~22:15
-- [ ] ajan aca44 · `sira16/kalanlar` (taban on/1.16.0) · "Z4a referans.py'den calc.js'e (vektör testi, K1); tarti-30 Bugün ≤ 120 ve K8 kapısına eklenir; Yaptım fotoğrafları (IndexedDB kiloa-yaptim) yedeğe ve sıfırlamaya dahil" · Sıra 16, Sıra 9 P1 (6b raporu), G'nin devri
-
-## Gönderim
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
