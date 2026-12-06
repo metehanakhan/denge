@@ -9,6 +9,8 @@ Her tema için (gece koyu zemin, gun açık zemin; pilotla aynı renkler):
   medya/beden/<ad>-<tema>.jpg       poster: uçlar buluşmuş, değer balonu
   medya/beden/<ad>-<tema>-bul.jpg   ölçüm modu "Bul" adımı: kamera yerinde, şerit yok (kare 17)
   medya/beden/<ad>-<tema>-oku.jpg   ölçüm modu "Oku" adımı: 0 ucunun yakın çekimi (kesit çevresi çizgisinin üstünde)
+  medya/beden/<ad>-<tema>-sonuc.jpg cetvel ekranının küçük görseli: uçlar buluşmuş, balonsuz (mankenin sayısı
+                                    kullanıcının kendi ölçüsünün üstünde görünmesin)
 Balon: mankenin kesit çevresi; tam sayıya 0,05 cm'den uzaksa bir ondalık ("17,8 cm"), mezurada okunan sayıyla aynı.
 Okuma noktası denetimi (pilotla aynı yöntem, render pikselinden): 0 ucunun solundaki son 5 tam santimetre çizgisi;
 balondan 0,15 cm'den büyük sapmada hata. Sonuç cikti/klip/e-<bölge>/okuma.json; özet (nirengi noktaları, kesit
@@ -112,9 +114,10 @@ def main():
                 print(f'{ad}-{tema}.{tur}: {boy / 1024:.0f} KB (crf {crf})')
             ham[P.SONUC + 1].save(f'{yol}.jpg', quality=84, optimize=True, progressive=True)
             temiz[kap['bul_kare']].save(f'{yol}-bul.jpg', quality=84, optimize=True, progressive=True)
+            temiz[P.SONUC].save(f'{yol}-sonuc.jpg', quality=84, optimize=True, progressive=True)
             oku = P.zemine(os.path.join(klasor, 'oku.png'), tema).convert('RGB')
             oku.save(f'{yol}-oku.jpg', quality=88, optimize=True, progressive=True)
-            for ek in ('.jpg', '-bul.jpg', '-oku.jpg'):
+            for ek in ('.jpg', '-bul.jpg', '-oku.jpg', '-sonuc.jpg'):
                 ozet[b]['kb'][f'{tema}{ek}'] = round(os.path.getsize(yol + ek) / 1024)
             if serit:
                 os.makedirs(ONAY, exist_ok=True)

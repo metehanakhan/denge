@@ -226,7 +226,7 @@ export function olcumAc(id, { liste = null } = {}) {
       hayalet: son?.y, hayaletYazi: son ? `geçen sefer ${ondalik(son.y)}` : '' });
     degerler = [bas];
     kok.innerHTML = `${ust()}
-      <div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${g.sar.poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>
+      <div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${(g.olc || g.sar).poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>
       <h2 class="om-soru">${SAHIP[r.id] || r.ad} kaç cm?</h2>
       <button type="button" class="metin-dugme om-nasil" data-om-nasil>Nasıl ölçülür?</button>
       <div class="om-cetvel" data-cet="1">${cet(1, bas)}</div>

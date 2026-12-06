@@ -42,7 +42,7 @@ test('medya: iki tema, WebM + MP4 ≤ 150 KB, poster, Bul ve Oku görselleri', (
       const kb = statSync(y).size / 1024;
       assert.ok(kb <= 150 && kb > 15, `${id} ${tema}${ek}: ${kb.toFixed(0)} KB`);
     }
-    for (const ek of ['.jpg', '-bul.jpg', '-oku.jpg']) {
+    for (const ek of ['.jpg', '-bul.jpg', '-oku.jpg', '-sonuc.jpg']) {
       const y = medya(id, tema, ek);
       assert.ok(existsSync(y), `${id} ${tema}${ek} yok`);
       assert.ok(statSync(y).size < 120 * 1024, `${id} ${tema}${ek} büyük`);
@@ -57,6 +57,7 @@ test('ölçüm modu: erkekte Bul (şeritsiz kare), Sar (klip), Oku (yakın çeki
     assert.equal(g.sar.poster, bedenMedya(id, tema, '.jpg'));
     assert.equal(g.oku.poster, bedenMedya(id, tema, '-oku.jpg'));
     assert.ok(!g.bul.video && g.sar.video && !g.oku.video);
+    assert.equal(g.olc.poster, bedenMedya(id, tema, '-sonuc.jpg'), 'cetvel ekranında balonsuz kare');
     assert.deepEqual(g.sar.bolum, BEDEN_BOLUM.sar);
     assert.deepEqual(['bul', 'sar', 'oku'].map((k) => g[k].yedekKirp), ['bul', 'sar', 'oku']);
   }

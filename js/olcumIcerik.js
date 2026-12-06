@@ -74,6 +74,8 @@ export function adimGorselleri(cins, id, tema = 'gece') {
       bul: { poster: bedenMedya(id, tema, '-bul.jpg'), video: false, yedekKirp: 'bul' },
       sar: { poster: bedenMedya(id, tema, '.jpg'), video: true, bolum: BEDEN_BOLUM.sar, yedekKirp: 'sar' },
       oku: { poster: bedenMedya(id, tema, '-oku.jpg'), video: false, yedekKirp: 'oku' },
+      // Cetvel ekranının küçük görseli: balonsuz (mankenin sayısı kullanıcının ölçüsünün üstünde görünmesin)
+      olc: { poster: bedenMedya(id, tema, '-sonuc.jpg') },
     };
   }
   if (KLIPLI.includes(id)) {
