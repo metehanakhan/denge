@@ -7,7 +7,7 @@ import {
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
   erkenYanit, uykuUyarisi, KURAL, ACLIK_YUKSEK,
 } from './koc.js';
-import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa, saatGirdi, saatOku } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa, saatGirdi, saatOku, saatGecersiz } from './ui.js';
 
 const GUNLER = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
 
@@ -79,6 +79,7 @@ export function egerPlanlariAc({ neden = '' } = {}) {
       const eger = kok.querySelector('[data-eger]').value.trim();
       const o = kok.querySelector('[data-o]').value.trim();
       if (!eger || !o) { bildir('İki alanı da doldur'); return; }
+      if (saatGecersiz(kok)) return; // Sıra 2 / E1
       egerKaydet({ id: duzenle?.id, eger, o, gunler: d.gunler.sort(), saat: saatOku(kok.querySelector('[data-saat]')), neden: d.neden });
       titret(15);
       bildir('Plan kaydedildi');

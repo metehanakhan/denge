@@ -184,10 +184,19 @@ test('Denetim 8 B: BKİ skalası, enerji yığını, kuvvet gün sayısı ve at�
   assert.match(l['sozluk-bki'].kartlar[1].gorsel, new RegExp(`sen ${rx(b)}`), 'BKİ ▼ kişinin değeri');
   assert.match(l['sozluk-harcama'].kartlar[0].gorsel, new RegExp(`${rx(tr(pl.bmr))} kcal`), 'günlük harcama yığını BMR ile');
   assert.match(l['kurulum-hesap'].kartlar[0].gorsel, /dinlenme/);
-  const gun = haftaPlani(antrenmanHaftasi() || 1).gun;
+  // Sıra 2 / T3: hikâye program tablosundan okur; 1. hafta Hareketler ve Ölçüm kartıyla aynı gün sayısı
+  const { kuvvetSeyri, HAFTALAR_K } = await import('../js/antrenman.js');
+  const sy = kuvvetSeyri();
+  assert.deepEqual(sy, [{ bas: 1, son: 2, gun: 2 }, { bas: 3, son: 8, gun: 3 }], 'seyir HAFTALAR_K ile aynı');
+  assert.equal(sy.reduce((t, x) => t + x.son - x.bas + 1, 0), HAFTALAR_K.length);
+  const gerek = HAFTALAR_K.findIndex(([g]) => g !== HAFTALAR_K[0][0]) + 1;
   const k = l['sozluk-kuvvet'].kartlar[1];
-  assert.equal(k.baslik, `Haftada ${gun} gün, ~20 dakika`);
-  assert.match(k.gorsel, new RegExp(`haftada ${gun} gün`));
+  assert.equal(k.baslik, `${haftaPlani(1).gun} günle başlar, ${gerek}. haftadan ${haftaPlani(8).gun} gün`);
+  assert.equal(k.baslik, '2 günle başlar, 3. haftadan 3 gün');
+  assert.match(k.gorsel, /1–2\. hafta[^]*3–8\. hafta/);
+  assert.match(k.gorsel, />2 gün<[^]*>3 gün</);
+  assert.ok(!/haftada 3 gün/i.test(k.baslik + k.metin), 'hikâye 1. haftaya 3 gün demez');
+  assert.equal(antrenmanHaftasi(), antrenmanHaftasi(), 'seyir bugünkü haftadan bağımsız');
   const tum = Object.values(l).flatMap((x) => x.kartlar);
   assert.ok(!tum.some((c) => /Grafikteki|Şeritteki üçgen/.test(c.metin) && !/g-denge-plan|stroke-dasharray/.test(c.gorsel)), 'görselde olmayan şeye atıf');
   assert.ok(!tum.some((c) => /hk-p2/.test(c.gorsel)), 'Venn şeması kaldı');

@@ -46,10 +46,19 @@ export const HAFTALAR_K = [
 ];
 export const DINLENME = { set: 45, hareket: 60 };
 
+// Sıra 2 / T3: programın gün sayısı seyri HAFTALAR_K'den (hikâye ve kartlar aynı kaynaktan okur).
+// Ardışık aynı gün sayılı haftalar birleşir: [{ bas: 1, son: 2, gun: 2 }, { bas: 3, son: 8, gun: 3 }]
+export function kuvvetSeyri() {
+  const l = [];
+  HAFTALAR_K.forEach(([gun], i) => { const son = l.at(-1); if (son && son.gun === gun) son.son = i + 1; else l.push({ bas: i + 1, son: i + 1, gun }); });
+  return l;
+}
+// Rehberli programda kuvvet programı kaç gün sonra kendiliğinden açılır (14 → programın 15. günü, 3. hafta)
+export const KUVVET_ACILIS = 14;
 // Programın başlangıcı: elle başlatıldıysa o gün; değilse rehberli programın 3. haftası (15. gün).
 export function antrenmanBaslangici(s = store.get()) {
   if (s.antrenman?.baslangic) return s.antrenman.baslangic;
-  if (s.program?.aktif && s.program?.baslangic) return gunEkle(s.program.baslangic, 14);
+  if (s.program?.aktif && s.program?.baslangic) return gunEkle(s.program.baslangic, KUVVET_ACILIS);
   return null;
 }
 

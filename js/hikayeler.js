@@ -4,7 +4,7 @@
 import { store, anahtar, gunEkle } from './store.js';
 import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul, gunHedefi, bki, yagDurumu, ADIM, ogrenmeHaftasi, eklenenSeker, adimGunleri, adimHedefi } from './calc.js';
 import { FOODS } from './foods.js';
-import { haftaPlani, antrenmanHaftasi } from './antrenman.js';
+import { kuvvetSeyri, KUVVET_ACILIS } from './antrenman.js';
 import { sayi, ondalik, tarihYaz, esc } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER } from './content.js';
 import * as C from './hikayeCizim.js';
@@ -28,13 +28,21 @@ export function baglam(ozel = {}) {
     // Denetim 8 B: çizimlerdeki kişisel sayılar mevcut hesaplardan
     bki: p.kilo && p.boy ? bki(p.kilo, p.boy) : null,
     dun: ozel.pl ? null : dunDengesi(p),
-    kuvvetGun: haftaPlani(antrenmanHaftasi() || 1).gun,
+    // Sıra 2 / T3: kuvvet programının gün seyri tablodan (2 günle başlar, N. haftadan 3 gün)
+    kuvvetSeyri: kuvvetSeyri(),
     seker7: ozel.pl ? null : sekerHaftasi(),
     adim7: ozel.pl ? null : adimHaftasi(),
     cins: p.cinsiyet === 'k' ? 'k' : 'e', kilo: p.kilo, aktivite: p.aktivite,
   };
 }
 const kg = (x) => ondalik(Math.round(x * 10) / 10);
+// Sıra 2 / T3: kuvvet programının haftalara göre gün sayısı; sütunlar ve başlık antrenman.js HAFTALAR_K'den
+function kuvvetSeyriKarti(sy) {
+  const ilk = sy[0], son = sy.at(-1), enCok = Math.max(...sy.map((x) => x.gun));
+  const baslik = sy.length > 1 ? `${ilk.gun} günle başlar, ${son.bas}. haftadan ${son.gun} gün` : `Haftada ${ilk.gun} gün, ~20 dakika`;
+  const sutun = sy.map((x) => ({ ad: x.bas === x.son ? `${x.bas}. hafta` : `${x.bas}–${x.son}. hafta`, h: x.gun / enCok, renk: 'v', ust: `${x.gun} gün` }));
+  return { gorsel: C.sutunlar(sutun), baslik, metin: `Her antrenman ~20 dakika; rehberli programın ${KUVVET_ACILIS + 1}. gününde açılır, istersen hemen başlayabilirsin.`, eylem: E.antrenman('Ev antrenmanı') };
+}
 // Dünkü enerji dengesi, İlerleme'deki kartla aynı kaynak: alınan = dünün kaydı, harcanan = ölçülen harcama (yoksa formül)
 function dunDengesi(p) {
   const t = gunToplam(gunEkle(anahtar(), -1));
@@ -261,7 +269,7 @@ function sozluk(b) {
     ],
     kuvvet: [
       v(C.kas(), 'Kasını korumak için 7 hareket', 'Ekipmansız, eklem dostu 7 hareket. Kilo verirken kasını korur.'),
-      v(C.hafta(['', 'v', '', 'v', '', 'v', ''].map((d, i) => (d && [1, 3, 5].indexOf(i) < b.kuvvetGun ? d : '')), `haftada ${b.kuvvetGun} gün`), `Haftada ${b.kuvvetGun} gün, ~20 dakika`, 'Rehberli programın 3. haftasında başlar; istersen hemen başlayabilirsin.', { eylem: E.antrenman('Ev antrenmanı') }),
+      kuvvetSeyriKarti(b.kuvvetSeyri),
     ],
     tibbi: [
       v(C.kalkan('arti', 'tanı ve tedavi doktorunda'), 'Kiloa tıbbi bir cihaz değildir', 'Tanı koymaz. Hesaplamalar bilimsel formüllere dayanan tahminlerdir.'),
