@@ -12,7 +12,7 @@ import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } f
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, ogrenmeHedefYazisi, yazilanOgunSayisi, gostergeHedefi } from '../program.js';
+import { gorevSatiri, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
@@ -31,7 +31,7 @@ function adimKutusu(tarih = anahtar()) {
   const kaynak = adimKaynagi(tarih);
   const kcal = adimKcal(adim, s.profil);
   // A4: 1. haftada gösterge hareket payını hedefe katmaz (gostergeHedefi); "hedefine eklendi" yalnız 2. haftadan
-  const eklendi = adim && !ogrenmeHaftasi(tarih) && hareketEki(tarih, plan()).kcal > 0;
+  const eklendi = adim && !sadeceKayit(tarih) && hareketEki(tarih, plan()).kcal > 0;
   const saatSecili = s.profil.saat && s.profil.saat !== 'yok';
   const bagli = !!s.hc?.bagli;
   let alt;
@@ -88,12 +88,14 @@ export function render(kok) {
   // ---- Kalori kartı
   // 1. hafta (öğrenme haftası; Denetim 8 / A4 tek kural): merkezde "X kcal yedin", sol altta yazılan öğün sayısı, sağ altta
   // soluk "Hedef 2. haftada (≈N)". "Kaldı" dili, aşım rengi ve uyarısı yok.
-  const ogrenme = ogrenmeHaftasi(tarih);
+  // Sıra 0: hamilelik / emzirmede (kayıt modu) gösterge her gün bu sade hâlde; sağ altta "Harcaman ≈N kcal" (soluHedefYazisi)
+  const ogrenme = sadeceKayit(tarih);
+  const yalnizOgrenme = ogrenmeHaftasi(tarih) && !pl.kayit;
   const ogunSay = yazilanOgunSayisi(g);
   const ogunYazi = ogunSay ? `${ogunSay} öğün` : 'Henüz öğün yok';
   // K8 (İnceleme 3 madde 4c): ekran başına en çok bir tek seferlik ipucu
   const sy0 = sayacDegeri(g);
-  const ipucu = bugunMu ? ipucuSec([ogrenme && 'ogrenme', !(sy0.cay || sy0.seker || sy0.ekmek) && 'sayac']) : null;
+  const ipucu = bugunMu ? ipucuSec([yalnizOgrenme && 'ogrenme', !(sy0.cay || sy0.seker || sy0.ekmek) && 'sayac']) : null;
   const asim = !ogrenme && t.k > hedef * 1.05;
   const makrolar = [['Protein', 'protein', t.p, pl.protein, 'var(--protein)'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'var(--karb)'], ['Yağ', 'yag', t.f, pl.yag, 'var(--yag)']];
   // Kimlik "Mezura": kahraman rakam + mezura; kart değil, satır akışı. Halka yok.
@@ -118,7 +120,7 @@ export function render(kok) {
         <span class="isilti" style="background:#FF5E62;left:-60px;top:-40px"></span>
         <div class="kg-yay">${yayGosterge(oran, acilis)}
           <div class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd} ${soru('kcal')}</span></div></div>
-        ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${ogrenmeHedefYazisi(pl)}</div></div>`
+        ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${soluHedefYazisi(pl, p)}</div></div>`
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
       </div>
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'ogrenme-not') : ''}
@@ -292,7 +294,7 @@ export function render(kok) {
     sayac: () => document.querySelector('[data-tur="sayac"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
   };
   kutlamaKontrol(tarih);
-  if (bugunMu) { turKontrol('bugun', { ogrenme }); rozetKutla(); }
+  if (bugunMu) { turKontrol('bugun', { ogrenme: yalnizOgrenme }); rozetKutla(); }
 
   kok.onclick = (e) => {
     // Haftalık kontrol kartı: kapat ya da Neden? → bu kontrol görüldü

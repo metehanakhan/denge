@@ -1,6 +1,6 @@
 // Doktor/diyetisyen raporu (A4, tek sayfa, yazdır → PDF) ve CSV dışa aktarma (Türkçe Excel: UTF-8 BOM, noktalı virgül).
 import { store, anahtar, gunEkle, gunFarki, gunOku } from './store.js';
-import { plan, trend, gunToplam, tamamlanmis, bki, belBoy, vucutYagi, kiloKoridoru } from './calc.js';
+import { plan, trend, gunToplam, tamamlanmis, bki, belBoy, vucutYagi, kiloKoridoru, kayitModu } from './calc.js';
 import { bolgeCizgi } from './charts.js';
 import { BOLGELER } from './content.js';
 import { veri, TAHLIL, tahlilDegerlendir, tansiyonSinif } from './saglik.js';
@@ -54,8 +54,9 @@ export function raporVerisi(ay = 1, bugun = anahtar(), s = store.get()) {
   const pl = plan(p);
   return {
     ay, bas, bit: bugun, gunSay,
-    kisi: { ad: p.ad || '', cinsiyet: p.cinsiyet, yas: p.yas, boy: p.boy, hedefKilo: p.hedefKilo, mod: modDurumu(p, bugun).mod },
-    kilo, olculer, belBoy: bel ? belBoy(bel, p.boy) : null, yag: vucutYagi(p, sonOlcu),
+    // Sıra 0: hamilelik / emzirmede (kayıt modu) hedef kilo, mod, vücut yağı ve bel/boy (bu dönemde yanıltıcı) yazılmaz
+    kisi: { ad: p.ad || '', cinsiyet: p.cinsiyet, yas: p.yas, boy: p.boy, hedefKilo: kayitModu(p) ? null : p.hedefKilo, mod: modDurumu(p, bugun).mod, kayit: kayitModu(p) },
+    kilo, olculer, belBoy: bel && !kayitModu(p) ? belBoy(bel, p.boy) : null, yag: kayitModu(p) ? null : vucutYagi(p, sonOlcu),
     tansiyon, tahlil, uyku: uykuL.length ? ort(uykuL) : null, nabiz: nabizL.length ? ort(nabizL) : null,
     beslenme: kaynak.length ? { gun: kaynak.length, tamamlanmis: kaynak === tamamGun, k: ort(kaynak.map((x) => x.t.k)), p: ort(kaynak.map((x) => x.t.p)), l: ort(kaynak.map((x) => x.t.l)), s: ort(kaynak.map((x) => x.t.s)), su: ort(kaynak.map((x) => x.t.su)) } : null,
     uyum: { kayitGun: gunler.length, tamamGun: tamamGun.length, oran: gunler.length / gunSay },
@@ -69,6 +70,8 @@ function trendSvg(seri) {
   if (seri.length < 2) return '<p class="r-bos">Bu dönemde grafik için yeterli tartı yok.</p>';
   const s = store.get();
   const kor = kiloKoridoru(s.profil, s, seri[0].t, seri.at(-1).t);
+  if (kayitModu(s.profil)) return bolgeCizgi({ noktalar: seri, renk: 'var(--g-aralik)', tur: 'dogrusal', r: 2.2, birim: 'kg', genislik: 320, yukseklik: 140, sonBalon: false, statik: true,
+    etiket: `Kilo, ${virgul(seri[0].y)} kg ve ${virgul(seri.at(-1).y)} kg arası` });
   return bolgeCizgi({ noktalar: seri, koridor: kor, tur: 'dogrusal', r: 2.2, birim: 'kg', genislik: 320, yukseklik: 140, sonBalon: false, statik: true,
     etiket: `Kilo, ${virgul(seri[0].y)} kg'dan ${virgul(seri.at(-1).y)} kg'a`, durumAdlari: { aralik: 'Beklenen aralıkta', ust: 'Beklenenden yavaş', alt: 'Beklenenden hızlı' } })
     + '<p class="r-lejant"><i class="b"></i>Modelin beklediği yol <i class="a"></i>Aralıkta <i class="u"></i>Üstünde <i class="l"></i>Altında</p>';
@@ -80,7 +83,7 @@ export function raporHtml(r) {
   const satir = (ad, deger, not = '') => `<tr><th>${ad}</th><td>${deger}</td><td class="r-not">${not}</td></tr>`;
   return `<article class="rapor">
     <header class="r-bas"><div><h1>Kiloa, sağlık özeti</h1><p>${tarihTR(r.bas)} – ${tarihTR(r.bit)} (${r.ay === 1 ? 'son 1 ay' : 'son 3 ay'})</p></div>
-      <p class="r-kisi">${r.kisi.ad ? `<b>${esc(r.kisi.ad)}</b>, ` : ''}${r.kisi.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${r.kisi.yas} yaş, ${r.kisi.boy} cm<br>Hedef ${virgul(r.kisi.hedefKilo)} kg, ${{ kayip: 'kilo verme', bakim: 'bakım', mola: 'diyet molası' }[r.kisi.mod]}</p></header>
+      <p class="r-kisi">${r.kisi.ad ? `<b>${esc(r.kisi.ad)}</b>, ` : ''}${r.kisi.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${r.kisi.yas} yaş, ${r.kisi.boy} cm<br>${r.kisi.kayit ? 'Hamilelik ya da emzirme dönemi: kilo verme hedefi yok, yalnız kayıt' : `Hedef ${virgul(r.kisi.hedefKilo)} kg, ${{ kayip: 'kilo verme', bakim: 'bakım', mola: 'diyet molası' }[r.kisi.mod]}`}</p></header>
     <section><h2>Kilo</h2>
       <div class="r-iki"><table>${satir('Trend (dönem başı – sonu)', k.bas != null ? `${virgul(k.bas)} – ${virgul(k.son)} kg` : '—', k.degisim != null ? `${k.degisim <= 0 ? '' : '+'}${virgul(k.degisim)} kg` : '')}
         ${satir('BKİ', virgul(k.bkiSon), '')}${satir('Tartı sayısı', k.tartiSay, `${r.gunSay} günde`)}
@@ -89,7 +92,7 @@ export function raporHtml(r) {
     ${r.olculer.length ? `<section><h2>Çevre ölçüleri (cm)</h2><table class="r-olcu"><tr>${r.olculer.map((o) => `<th>${esc(o.ad.replace(/ \(.*\)/, ''))}</th>`).join('')}</tr>
       <tr>${r.olculer.map((o) => `<td>${virgul(o.bas)} – ${virgul(o.son)}</td>`).join('')}</tr></table></section>` : ''}
     <section class="r-iki"><div><h2>Beslenme (günlük ortalama)</h2><table>
-      ${r.beslenme ? `${satir('Kalori', `${virgul(r.beslenme.k, 0)} kcal`, `hedef ${virgul(r.hedef.kcal, 0)}`)}${satir('Protein', `${virgul(r.beslenme.p, 0)} g`, `hedef ${r.hedef.protein}`)}${satir('Lif', `${virgul(r.beslenme.l, 0)} g`, `hedef ${r.hedef.lif}`)}${satir('Sodyum', `${virgul(r.beslenme.s, 0)} mg`, `üst sınır ${virgul(r.hedef.sodyum, 0)}`)}${satir('Su', `${virgul(r.beslenme.su / 1000)} L`, '')}`
+      ${r.beslenme ? `${satir('Kalori', `${virgul(r.beslenme.k, 0)} kcal`, r.kisi.kayit ? `harcama ~${virgul(r.hedef.tdee, 0)}` : `hedef ${virgul(r.hedef.kcal, 0)}`)}${satir('Protein', `${virgul(r.beslenme.p, 0)} g`, `hedef ${r.hedef.protein}`)}${satir('Lif', `${virgul(r.beslenme.l, 0)} g`, `hedef ${r.hedef.lif}`)}${satir('Sodyum', `${virgul(r.beslenme.s, 0)} mg`, `üst sınır ${virgul(r.hedef.sodyum, 0)}`)}${satir('Su', `${virgul(r.beslenme.su / 1000)} L`, '')}`
         : '<tr><td colspan="3">Bu dönemde öğün kaydı yok.</td></tr>'}
       ${satir('Kayıt uyumu', `%${Math.round(r.uyum.oran * 100)}`, `${r.uyum.kayitGun}/${r.gunSay} gün kayıt, ${r.uyum.tamamGun} tamamlanmış`)}</table>
       ${r.beslenme ? `<p class="r-not">${r.beslenme.tamamlanmis ? 'Ortalamalar tamamlanmış günlerden.' : 'Az tamamlanmış gün var; ortalamalar kayıt girilen tüm günlerden, eksik kayıt içerebilir.'} Tahmini harcama ~${virgul(r.hedef.tdee, 0)} kcal.</p>` : ''}</div>

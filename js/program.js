@@ -1,7 +1,7 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER } from './store.js';
-import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI } from './content.js';
-import { plan, gunToplam, gunHedefi, kaloriBandi, ogrenmeHaftasi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru } from './calc.js';
+import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI, KAYIT_PROGRAMI, KAYIT_HAFTALARI, kayitRutini } from './content.js';
+import { plan, gunToplam, gunHedefi, kaloriBandi, ogrenmeHaftasi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru, kayitModu } from './calc.js';
 import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK, bolge } from './charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
@@ -50,6 +50,7 @@ export const TANIS_SORULARI = [
 ];
 // Sorular 1. günden başlar, günde bir tane; cevapsız kalan ertesi gün yine gelir. 7. günden sonra sorulmaz.
 export const TANIS_SON_GUN = 7;
+const KAYIT_DISI_TANIS = new Set(['deneyim', 'neden']);
 
 // a gününün sorusu: { id, metin, tamam } ya da null.
 //  - O gün cevaplanan soru varsa o (tamam: true): günde en çok bir soru.
@@ -64,13 +65,18 @@ export function tanisSorusu(a = anahtar(), s = store.get(), { bildirim = bildiri
   const cevaplanan = TANIS_SORULARI.find((q) => p.tanis[q.id] === a);
   if (cevaplanan) return { id: cevaplanan.id, metin: cevaplanan.metin, tamam: true };
   if (a !== anahtar()) return null;
-  const q = TANIS_SORULARI.find((x) => !(x.id in p.tanis) && (!x.yalnizBildirim || bildirim));
+  // Sıra 0: hamilelik / emzirmede (kayıt modu) "Neden kilo vermek istiyorsun?" ve "Daha önce kalori saydın mı?" sorulmaz
+  // (kilo verme dili; "Evet" cevabı kayıt programını kapatırdı)
+  const q = TANIS_SORULARI.find((x) => !(x.id in p.tanis) && (!x.yalnizBildirim || bildirim) && !(kayitModu(p) && KAYIT_DISI_TANIS.has(x.id)));
   return q ? { id: q.id, metin: q.metin, tamam: false } : null;
 }
 export const tanisCevaplandi = (id, s = store.get()) => !!s.profil?.tanis && id in s.profil.tanis;
 
 // Görev listesine giren biçim (gorevTamam 'tanis:' kontrolünü, calistir 'tanis:' eylemini tanır)
 export const tanisGorevi = (q) => ({ id: 'tanis-' + q.id, metin: q.metin, kontrol: 'tanis:' + q.id, eylem: 'tanis:' + q.id, tanis: true });
+
+// Sıra 0: hamilelik / emzirmede (kayıt modu) aynı 28 günlük takvim, kayıt odaklı görevlerle (content.js KAYIT_PROGRAMI)
+export const programIcerigi = (p = store.get().profil) => (kayitModu(p) ? { PROGRAM: KAYIT_PROGRAMI, HAFTALAR: KAYIT_HAFTALARI } : { PROGRAM, HAFTALAR });
 
 // a gününün görev listesi: { gunNo, hafta, baslik, not, gorevler, rutin }
 // Y4: ilk günlerde "Koçun seni tanısın" sorusu (js/tanis.js) görevlerin başına girer, günde en çok bir tane.
@@ -84,6 +90,14 @@ export function gununGorevleri(a) {
   // Kullanıcı "Görev kartını gizle" dediyse soru da görünmez; yalnız "Evet, saydım" cevabının kapattığı programda gelir
   if (!s.program?.aktif) return tq && !tq.tamam && s.program?.kapatan === 'deneyim' ? { gunNo: n, hafta: null, baslik: 'Koçun seni tanısın', not: null, gorevler: tg, rutin: true } : null;
   if (!n) return null;
+  if (kayitModu(s.profil)) {
+    if (n <= PROGRAM_GUN) {
+      const g = KAYIT_PROGRAMI[n - 1];
+      return { gunNo: n, hafta: KAYIT_HAFTALARI[Math.floor((n - 1) / 7)], haftaGunu: ((n - 1) % 7) + 1, baslik: g.baslik, not: g.not || null, gorevler: [...tg, ...g.gorevler], rutin: false };
+    }
+    const r = kayitRutini(n);
+    return { gunNo: n, hafta: null, baslik: r.baslik, not: null, gorevler: [...tg, ...r.gorevler], rutin: true };
+  }
   if (n <= PROGRAM_GUN) {
     const g = PROGRAM[n - 1];
     const hafta = HAFTALAR[Math.floor((n - 1) / 7)];
@@ -104,8 +118,13 @@ export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan h
 // Göstergenin (yay, mezura, öğün bütçeleri) ölçeği: 1. haftada sağ alttaki "≈N" ile aynı sayı (plan hedefi, hareket payı
 // yok); sonra günün hedefi (hareket dahil). K3: hareketli günde gösterge 2.407'ye, yazı ≈2.120'ye bakıyordu.
 export function gostergeHedefi(a, pl = plan()) {
-  return ogrenmeHaftasi(a) ? pl.hedef : gunHedefi(a, pl);
+  return sadeceKayit(a) ? pl.hedef : gunHedefi(a, pl);
 }
+// Sıra 0 (kayıt modu, hamilelik / emzirme): gösterge her gün öğrenme haftası gibi yalnız yeneni yazar; "kaldı" ve "hedef" yok.
+// Sağ alttaki soluk yazı harcamayı söyler (hedef = harcama, açık 0). sadeceKayit: göstergenin "yalnız yenen" hâli.
+export const sadeceKayit = (a, p = store.get().profil) => kayitModu(p) || ogrenmeHaftasi(a);
+export const kayitHedefYazisi = (pl = plan()) => `Harcaman ≈${sayi(pl.hedef)} kcal`;
+export const soluHedefYazisi = (pl = plan(), p = store.get().profil) => (kayitModu(p) ? kayitHedefYazisi(pl) : ogrenmeHedefYazisi(pl));
 // O gün en az bir kalem yazılan öğün sayısı ("3 öğün")
 export const yazilanOgunSayisi = (g) => OGUNLER.filter((o) => g?.ogun?.[o.id]?.length).length;
 
@@ -257,6 +276,10 @@ export function haftaOzeti(a = anahtar()) {
 }
 
 function kocNotu(o, programGun) {
+  // Sıra 0: kayıt modunda hedef karşılaştırması yok; yalnız kayıt düzeni
+  if (kayitModu()) return o.kayit < 4
+    ? { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az kayıt var. Önümüzdeki hafta her gün yazmayı dene: yemekten hemen sonra, en yakın yemeği seçerek.' }
+    : { baslik: 'Düzenli kayıt', metin: `${o.kayit} gün yazdın. Bu kayıtlar doktorunla ya da diyetisyeninle konuşurken işine yarar; raporu Daha › Doktor raporu’ndan alabilirsin.` };
   if (o.kayit < 4) return { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az kayıt var. Önümüzdeki hafta tek hedefin her gün yazmak olsun: yemekten hemen sonra, en yakın yemeği seçerek. Mükemmel kayıt gerekmez, düzenli kayıt gerekir.' };
   if (programGun && programGun <= 7) return { baslik: 'İlk haftayı bitirdin', metin: `${o.kayit} gün yazdın ve ortalama ${sayi(o.ortK)} kcal yediğini gördün. Hedefin ${sayi(o.pl.hedef)} kcal; aradaki farkı gelecek hafta yavaş yavaş kapatacağız. Bu hafta kilo hızlı düştüyse çoğu sudur, şaşırma.` };
   if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
@@ -287,6 +310,9 @@ export function kocNotuKarti(o, programGun, a = anahtar()) {
       eylem: { ad: 'Kahvaltıya yumurta ekle', attr: yemek('kahvalti', 'yumurta') }, cizim: (C) => C.el('avuc-ici') },
     'Trend bu hafta yukarı': { seviye: 'bilgi', simge: 'kilo', cumle: 'Kısa süreli oynama olağan; kaydı sürdür.',
       gorsel: () => '', eylem: { ad: 'Porsiyonu el ölçüsüyle', attr: 'data-hikaye="porsiyon"' }, cizim: (C) => C.zigzag() },
+    // Sıra 0: kayıt modunun notu (hedef karşılaştırması yok)
+    'Düzenli kayıt': { seviye: 'bilgi', simge: 'takvimOnay', cumle: 'Kayıtların doktorunla konuşurken işine yarar.',
+      gorsel: () => gunNokta(o.kayitGunleri, `Bu hafta ${o.kayit} gün kayıt var`), eylem: { ad: 'Tamam', attr: 'data-kapat' }, cizim: (C) => C.tik() },
     'Güzel bir hafta': { seviye: 'bilgi', simge: 'takvimOnay', cumle: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}; aynı şekilde devam.`,
       gorsel: () => gunNokta(o.hedefGunleri, `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın`), eylem: { ad: 'Tamam', attr: 'data-kapat' }, cizim: (C) => C.tik() },
   }[not.baslik];
@@ -317,6 +343,8 @@ export const kayitNoktalari = (o) => `<div class="ozet-noktalar" role="img" aria
 export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   const o = haftaOzeti(a);
   const pg = programGunu(a);
+  // Sıra 0: kayıt modunda kalori grafiği hedef çizgisi ve bant olmadan; "hedef" yerine harcama, "aşmadın" sayımı yok
+  const kayit = kayitModu();
   const satir = (et, deger, alt = '') => `<div class="liste-ogesi"><span class="esnek"><b>${et}</b>${alt ? `<span>${alt}</span>` : ''}</span><span class="sag-deger">${deger}</span></div>`;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Haftanın özeti',
@@ -326,22 +354,23 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
         <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div>${kayitNoktalari(o)}</div>
         ${kiloKutusu(a)}
       </div>
-      <div class="g-kart haftalik-kalori"><div class="g-bas"><h3 class="g-ad">Kalori, 7 gün</h3><span class="g-donem">hedef ${sayi(o.pl.hedef)} kcal</span></div>
+      <div class="g-kart haftalik-kalori"><div class="g-bas"><h3 class="g-ad">Kalori, 7 gün</h3><span class="g-donem">${kayit ? `harcaman ≈${sayi(o.pl.hedef)} kcal` : `hedef ${sayi(o.pl.hedef)} kcal`}</span></div>
         <div class="g-cizim" data-hafta-kalori></div>
-        ${lejant([{ renk: RENK.aralik, ad: 'Hedefte (±%7)' }, { renk: RENK.alt, ad: 'Altında' }, { renk: RENK.ust, ad: 'Üstünde' }])}</div>
+        ${kayit ? '' : lejant([{ renk: RENK.aralik, ad: 'Hedefte (±%7)' }, { renk: RENK.alt, ad: 'Altında' }, { renk: RENK.ust, ad: 'Üstünde' }])}</div>
       <div class="yigin ozet-notlar">${kocNotuKarti(o, pg, a)}${icgoruKocKarti(haftalikIcgoru(a), a)}</div>
       <div class="liste">
-        ${satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın` : 'Biten gün yok')}
+        ${kayit ? satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>harcaman ≈${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.ortGun} biten günden` : 'Biten gün yok')
+          : satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın` : 'Biten gün yok')}
         ${satir('Ortalama protein', `${o.ortGun ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
         ${satir('Ortalama su', `${ondalik(o.ortSu / 1000)} L<small>hedef ${ondalik(o.pl.su / 1000)} L</small>`)}
         ${satir('Ortalama adım', `${o.ortAdim ? sayi(o.ortAdim) : '—'}<small>${o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : ''}</small>`)}
-        ${satir('Tamamlanmış gün', `${o.tamam}/7`, 'Gerçek harcaman bu günlerden hesaplanır')}
+        ${satir('Tamamlanmış gün', `${o.tamam}/7`, kayit ? 'Özet ve doktor raporu bu günlerden' : 'Gerçek harcaman bu günlerden hesaplanır')}
         ${o.gorevToplam ? satir('Görevler', `${o.gorevBiten}/${o.gorevToplam}`) : ''}
       </div>`,
   });
   const kal = o.gunler.map((d) => { const t = gunToplam(d); return t.kayit ? t.k : NaN; });
-  grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: o.bant,
-    etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
+  grafikYerlestir(sayfa.querySelector('[data-hafta-kalori]'), (w) => hedefKutulari({ degerler: kal, hedef: o.pl.hedef, bant: kayit ? null : o.bant, durumsuz: kayit,
+    etiketler: o.gunler.map((d) => (d === anahtar() ? 'Bugün' : gunKisa(d))), bugun: o.gunler.at(-1) === anahtar() && Number.isFinite(kal.at(-1)) ? 6 : null, devam: o.gunler.at(-1) === anahtar() && !tamamlanmis(anahtar()) ? 6 : null, tarihler: o.gunler, birim: 'kcal', genislik: w, yukseklik: 160, etiket: kayit ? `Bu haftanın kalorisi, harcaman ≈${sayi(o.pl.hedef)} kcal` : `Bu haftanın kalorisi, hedef ${sayi(o.pl.hedef)} kcal` }));
   const kOz = kiloOzeti(store.get(), { bugun: a });
   if (kOz?.ilkHafta) grafikYerlestir(sayfa.querySelector('[data-ozet-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 40, etiket: kiloMetinleri(kOz).etiket }));
   grafikBagla(sayfa);
@@ -367,16 +396,19 @@ export function programAc() {
   const s = store.get();
   const bugun = anahtar();
   const n = programGunu(bugun);
+  const { PROGRAM: GUNLER, HAFTALAR: HAFTA_L } = programIcerigi(s.profil);
+  const giris = kayitModu(s.profil) ? 'Dört hafta boyunca kayıt alışkanlığı: ne yediğin, su ve haftada bir tartı. Kilo vermeye yönelik görev yok.'
+    : 'Dört haftada kalori saymayı, porsiyon tahminini, suyu ve yürüyüşü alışkanlık hâline getiren günlük görevler.';
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Başlangıç programı',
     sinif: 'tam-boy',
     icerik: `
-      <p class="ikincil">Dört haftada kalori saymayı, porsiyon tahminini, suyu ve yürüyüşü alışkanlık hâline getiren günlük görevler. ${n && n <= PROGRAM_GUN ? `Bugün ${n}. gün.` : n ? 'Programı bitirdin; şimdi haftalık rutindesin.' : ''}</p>
-      ${HAFTALAR.map((h, hi) => `
+      <p class="ikincil">${giris} ${n && n <= PROGRAM_GUN ? `Bugün ${n}. gün.` : n ? 'Programı bitirdin; şimdi haftalık rutindesin.' : ''}</p>
+      ${HAFTA_L.map((h, hi) => `
         <div>
           <p class="bolum-baslik">${h.no}. hafta, ${h.ad}</p>
           <p class="ikincil kucuk" style="margin:calc(-1 * var(--b-1)) var(--b-1) var(--b-2)">${esc(h.amac)}</p>
-          <div class="liste">${PROGRAM.slice(hi * 7, hi * 7 + 7).map((g, i) => {
+          <div class="liste">${GUNLER.slice(hi * 7, hi * 7 + 7).map((g, i) => {
             const no = hi * 7 + i + 1;
             const a = s.program.baslangic ? gunEkle(s.program.baslangic, no - 1) : null;
             const gecmis = a && a <= bugun;

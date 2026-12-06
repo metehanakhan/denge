@@ -247,7 +247,7 @@ export function adimHedef(veri = null, artis = 500) {
   return S(`${cubuk}<line class="hk-cs" x1="16" x2="176" y1="${yo.toFixed(1)}" y2="${yo.toFixed(1)}" stroke-width="2.5" stroke-dasharray="5 5"/>
     <line class="hk-cv" x1="16" x2="176" y1="${yh.toFixed(1)}" y2="${yh.toFixed(1)}" stroke-width="3" stroke-dasharray="7 5"/>${ok}
     ${yazi(206, lo.toFixed(1), 'ortalama', { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}${yazi(206, lh.toFixed(1), 'hedef', { sinif: 'hk-v-t', boy: 14, agirlik: 800, hiza: 'start' })}
-    ${sayiYazi(100, 40, `+${sayi(artis)} adım`, { boy: 24 })}`, { alt: ornek ? 'örnek hafta' : 'son 7 gün' });
+    ${sayiYazi(100, 40, `+${sayi(ornek ? artis : Math.max(100, Math.round((hed - ort) / 100) * 100))} adım`, { boy: 24 })}`, { alt: ornek ? 'örnek hafta' : 'son 7 gün' }); // T2: etiket gerçek fark (hedef − ortalama)
 }
 
 // Mezura (şerit)
