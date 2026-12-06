@@ -1420,7 +1420,8 @@ test('adım hedefi (R3): son 7 gün ortalaması + 500, 500e yuvarlı, 3.000–10
   const bugun = anahtar();
   const yaz = (l) => store.guncelle((s) => { s.gunler = {}; l.forEach((a, i) => { gun(gunEkle(bugun, -1 - i)).adim = a; }); });
   yaz([]);
-  assert.deepEqual(calc.adimHedefi(bugun), { hedef: 5000, ortalama: null, uyarlandi: false });
+  // Sıra 9 / P1-5: dönüşte kaynak ve yaşa göre üst sınır da var (program kapalı: 'ortalama')
+  assert.deepEqual((({ hedef, ortalama, uyarlandi }) => ({ hedef, ortalama, uyarlandi }))(calc.adimHedefi(bugun)), { hedef: 5000, ortalama: null, uyarlandi: false });
   yaz([6000, 6400, 6200, 5800, 6100, 6300, 6200]);
   assert.equal(calc.adimHedefi(bugun).hedef, 6500);
   yaz([12000, 13000, 12500]);

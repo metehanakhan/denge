@@ -6,7 +6,8 @@ import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK, b
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
-import { antrenmanYapildi, yuruyusHedefi } from './antrenman.js';
+import { antrenmanYapildi } from './antrenman.js';
+import { adimHedefi } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa } from './ui.js';
 import { hikayeAcId } from './hikaye.js';
 import { haftalikIcgoru } from './koc.js';
@@ -179,7 +180,7 @@ export function gorevTamam(gorev, a) {
   if (k === 'olcu4') { const o = s.olcum.find((x) => x.t === a); return !!(o && o.boyun && o.bel && o.karin && o.kalca); }
   if (k === 'ozet') return !!isaretli;
   if (k === 'antrenman') return antrenmanYapildi(a, s);
-  if (k === 'adimHedef') return (g?.adim || 0) >= yuruyusHedefi(a, s).hedef;
+  if (k === 'adimHedef') return (g?.adim || 0) >= adimHedefi(a, s).hedef; // Sıra 9 / P1-5: Bugün'deki kutuyla aynı sayı
   if (k === 'cayseker') {
     const sy = g?.sayac || {};
     if (!g?.tamam || !(sy.cay > 0)) return false;
@@ -199,7 +200,7 @@ function gorulmeTarihi(id) {
 
 // Görev metni: adım hedefi gibi güne göre değişenler burada hesaplanır.
 export function gorevMetni(g, a) {
-  if (g.kontrol === 'adimHedef') return `${yuruyusHedefi(a).hedef.toLocaleString('tr-TR')} adım at (bu haftanın hedefi)`;
+  if (g.kontrol === 'adimHedef') return `${adimHedefi(a).hedef.toLocaleString('tr-TR')} adım at (bu haftanın hedefi)`;
   return g.metin;
 }
 

@@ -62,7 +62,7 @@ function sekerHaftasi() {
 function adimHaftasi() {
   const h = adimHedefi();
   if (!h.uyarlandi) return null;
-  return { gunler: adimGunleri(gunEkle(anahtar(), -1), 7).map((x) => ({ a: x.t, adim: x.adim })), ortalama: h.ortalama, hedef: h.hedef };
+  return { gunler: adimGunleri(gunEkle(anahtar(), -1), 7).map((x) => ({ a: x.t, adim: x.adim })), ortalama: h.ortalama, hedef: h.hedef, program: h.kaynak === 'program' };
 }
 // Besin tablosundan (js/foods.js) porsiyon değeri: alan 'p' protein g, 'k' kcal
 export const besin = (id, gram, alan) => Math.round(((FOODS.find((f) => f.id === id)?.[alan] || 0) * gram) / 100);
@@ -261,7 +261,9 @@ function sozluk(b) {
       v(C.sayiKart('+ su', 'hareketli günde'), 'Hareket ettiğin gün artar', 'Yürüyüş ya da antrenman yazdığın günlerde hedef biraz yükselir. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.'),
     ],
     adimhedef: [
-      b.adim7 && Math.abs(b.adim7.hedef - b.adim7.ortalama) < 200
+      // Sıra 9 / P1-5: program sürerken hedef programdan (ilk hafta + 1.000/hafta), Bugün'deki kutuyla aynı
+      b.adim7?.program ? v(C.adimHedef(b.adim7, ADIM.artis), 'Hedef programla artar', 'Program sürerken hedefin ilk haftanın ortalamasından başlar, her hafta 1.000 adım artar.')
+      : b.adim7 && Math.abs(b.adim7.hedef - b.adim7.ortalama) < 200
         ? v(C.adimHedef(b.adim7, ADIM.artis), 'Hedefin ortalamana yakın', 'Ortalaman hedefe ulaştı. Bu tempoyu korumak yeterli.')
         : v(C.adimHedef(b.adim7, ADIM.artis), 'Hedef ortalamandan biraz fazla', 'Adım hedefin son haftanın ortalamasından biraz fazlası. Küçük artışlar kalıcı olur.'),
       v(C.hafta(['i', 'i', 'i', '', '', '', ''], '3 gün'), 'Üç gün kayıttan sonra sana göre', 'İlk günlerde hedef sabittir. Üç gün adım kaydından sonra senin temponla ayarlanır.', { eylem: E.adim() }),

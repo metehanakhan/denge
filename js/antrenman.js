@@ -2,7 +2,8 @@
 // Kanıt: diyet sırasında direnç egzersizi yağsız kütle kaybını azaltır (sistematik derleme 2025, PMC12406911);
 // ev tabanlı program bile kas fonksiyonunu korur (EXCEL pilot RKÇ, PMC12323239).
 // Antrenman kalori hedefini değiştirmez; görev ve rozet sistemine bağlanır.
-import { store, anahtar, gunEkle, gunFarki, gunOku } from './store.js';
+import { store, anahtar, gunEkle, gunFarki } from './store.js';
+import { programAdimHedefi } from './calc.js';
 
 // Hareket çizimleri: js/hareketCizim.js (dolgulu siluet, iki poz, yumuşak geçiş).
 
@@ -96,13 +97,7 @@ export function simdiBaslat() {
   store.guncelle((s) => { s.antrenman = { ...(s.antrenman || { gecmis: [] }), baslangic: anahtar() }; });
 }
 
-// ---------- Yürüyüş: ilk 7 günün ortalaması taban, her hafta +1.000 (en fazla 10.000) ----------
-export const YURUYUS = { artis: 1000, ust: 10000, varsayilanTaban: 5000 };
-export function yuruyusHedefi(a = anahtar(), s = store.get()) {
-  const bas = s.program?.baslangic || s.profil.baslangicTarih || a;
-  const ilk = [];
-  for (let i = 0; i < 7; i++) { const g = gunOku(gunEkle(bas, i)); if (g?.adim > 0) ilk.push(g.adim); }
-  const taban = ilk.length ? Math.round(ilk.reduce((x, y) => x + y, 0) / ilk.length / 500) * 500 : YURUYUS.varsayilanTaban;
-  const hafta = Math.max(0, Math.floor(gunFarki(bas, a) / 7));
-  return { taban, hafta: hafta + 1, hedef: Math.min(YURUYUS.ust, Math.max(taban, taban + hafta * YURUYUS.artis)), tabanOlculdu: ilk.length > 0 };
-}
+// ---------- Yürüyüş: ilk 7 günün ortalaması taban, her hafta +1.000 ----------
+// Sıra 9 / P1-5: hesap calc.js'te (programAdimHedefi; üst sınır yaşa göre, adimUstSiniri). Eski adlar uyum için durur.
+export { YURUYUS } from './calc.js';
+export const yuruyusHedefi = (a = anahtar(), s = store.get()) => programAdimHedefi(a, s);
