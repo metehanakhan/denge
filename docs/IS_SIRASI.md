@@ -27,7 +27,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Seçenek main'de (1.14.x) de varsa düzeltme main'e girer ve v1.14.2'ye dahil olur; yoksa yalnız on/1.15.0.
    - Birim testleri: hamile, emziren ve ikisi birden; 1., 2. ve 5. hafta.
    - Kabul: hiçbir ekranda bu kullanıcıya açık, "kaldı", "aşma" ya da kilo hedefi görünmez. Önce/sonra görüntüsü bu profil için (profiller.mjs'e `hamile` profili eklenir).
-1. [HAZIR 3f09a65] **v1.14.2 düzeltmeleri (main):** T1, T2 ve "aksam" 2. kart. Not: "AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR".
+1. [HAZIR 3f09a65] [KABUL 03:40, koordinatör: main 0509b155 üzerinde hikaye-tasma 3.288 kart temiz; rehber-saat oklu ve alt yazısız; akşam 2. kartı liste; adım hedefi demoda fark 500 adım, iki çizgi doğru] **v1.14.2 düzeltmeleri (main):** T1, T2 ve "aksam" 2. kart. Not: "AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR".
    - T1: rehber-saat 1. kartında alt yazıyı kaldır; numaralar yerine oklar.
    - T2: adım hedefi kartında hedef ≈ ortalamaysa tek çizgi ve "hedefin ≈ ortalaman".
    - "aksam" 2. kart: kabarcık yerine B kuralına uyan çizim.
@@ -128,6 +128,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
+- **v1.14.2-on: BEKLİYOR (03:40).** Sıra 1 kabul edildi. Hamilelik seçeneği main'de (1.14.x kurulumunda) de var, bu yüzden Sıra 0 main'e girmeden ön sürüm çıkmaz. Sıra 0 main'e birleşip koordinatörce kabul edilince buraya "GÖNDER: yalnız refs/tags/v1.14.2-on, Pre-release" yazılır.
 
 ### Kalıcı sürüm yetkisi (kullanıcı kararı, 6 Aralık 00:39)
 Kullanıcı: "bu uygulamaya uyarsan sorunsuz çalışıyor, kilo verirsin dediğin anda canlıya alabilirsin."
