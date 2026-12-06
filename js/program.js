@@ -394,6 +394,39 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   if (isaretle) isaretDegistir(a, 'ozet', true);
 }
 
+// ---------- Haftalık geçiş (Sıra 9 / P1-1) ----------
+// Programın 2., 3. ve 4. haftasının ilk günü (8., 15., 22. gün) Bugün'ün üstünde bir kez "… haftası başlıyor" kartı:
+// haftanın amacı ve "Haftanın planı" (gorevKarti: hafta tanıtımı, günün görevleri, haftanın noktaları). Kapatılınca o
+// hafta için bir daha çıkmaz (program.haftaGoruldu). 1. hafta kurulumla ve tanıtım turuyla başlar, kart yok.
+export function haftaBaslangici(a = anahtar(), s = store.get()) {
+  if (a !== anahtar() || !s.program?.aktif) return null;
+  const gg = gununGorevleri(a);
+  if (!gg || gg.rutin || !gg.hafta || gg.haftaGunu !== 1 || gg.hafta.no < 2) return null;
+  if (s.program.haftaGoruldu?.[gg.hafta.no]) return null;
+  return gg.hafta;
+}
+export function haftaBaslangicKarti(a = anahtar()) {
+  const h = haftaBaslangici(a);
+  if (!h) return '';
+  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, metin: esc(h.amac),
+    kapatilabilir: `data-hafta-kapat="${h.no}"`, eylemler: [{ ad: 'Haftanın planı', birincil: true, attr: `data-hafta-plan="${h.no}"` }], veri: 'data-hafta-baslangic' });
+}
+export function haftaGoruldu(no) {
+  store.guncelle((d) => { d.program.haftaGoruldu = { ...(d.program.haftaGoruldu || {}), [no]: anahtar() }; });
+}
+// Haftanın planı: tam görev kartı (hafta tanıtımı, görevler, haftanın noktaları) alt sayfada; dokunuşlar Bugün'deki gibi
+export function haftaPlaniAc(a, eylemler) {
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Bu hafta', icerik: '<div data-hafta-plan-ic></div>' });
+  const ic = sayfa.querySelector('[data-hafta-plan-ic]');
+  const ciz = () => { ic.innerHTML = gorevKarti(a); };
+  ciz();
+  sayfa.addEventListener('click', (e) => {
+    const eylem = e.target.closest('[data-gorev-eylem], [data-gorev-nasil], [data-program]');
+    if (eylem && !e.target.closest('[data-gorev-nasil]')) kapat();
+    if (gorevTiklama(e, a, eylemler)) setTimeout(() => { if (ic.isConnected) ciz(); }, 60);
+  });
+}
+
 // ---------- Program bitişi (Sıra 9 / P1-2, KOORDINASYON §8.9) ----------
 // 28. günün görevleri bitince (ya da 29.–35. günde, kapatılana kadar) Bugün'ün üstünde bir kez "Programı bitirdin" kartı
 // ve "Bir ayda ne değişti": trend kilo (programın ilk tartısından bugüne), bel (programdaki ilk ölçüden son ölçüye), kayıt
@@ -592,7 +625,7 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
   return `<section class="kart gorev-kart gorev-satir">
     <span class="gs-simge">${simgeKutusu(gorevSimgesi(g), 32)}</span>
     <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
-    ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
+    ${g.nasil || gg.not ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
     <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
   </section>`;
 }
@@ -633,12 +666,14 @@ export function gorevTiklama(e, a, eylemler) {
   if (nasil) {
     const g = gg.gorevler[+nasil.dataset.gorevNasil];
     // Adım adım hikâye; son kartın düğmesi görevi başlatır. Hikâyesi olmayan görevde eski kısa açıklama.
+    // Sıra 9 / P1-1: günün notu ("Bugünün amacı") bu katmanda: hikâyenin ilk kartında ya da kısa açıklamanın başında
+    const not = gg.not ? `Bugünün amacı: ${gg.not}` : null;
     const sonEylem = g.eylem ? { ad: 'Hadi başla', calistir: () => calistir(g, a, eylemler) } : null;
-    hikayeAcId('gorev-' + g.id, { sonEylem }).catch(() => null).then((h) => {
+    (g.nasil ? hikayeAcId('gorev-' + g.id, { sonEylem, ilkNot: not }) : Promise.resolve(null)).catch(() => null).then((h) => {
       if (h) return;
       const { sayfa, kapat } = sayfaAc({
         baslik: gorevMetni(g, a),
-        icerik: `<p>${esc(g.nasil)}</p>${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
+        icerik: `${not ? `<p class="gorev-amac"><b>Bugünün amacı:</b> ${esc(gg.not)}</p>` : ''}${g.nasil ? `<p>${esc(g.nasil)}</p>` : ''}${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
       });
       sayfa.querySelector('[data-git]')?.addEventListener('click', () => { kapat(); setTimeout(() => calistir(g, a, eylemler), 250); });
     });

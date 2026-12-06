@@ -167,3 +167,29 @@ test('P1-2: 28. gün görevler bitmeden kart yok; 29.–35. günde var, 36. gün
   assert.match(metin(kart), /28 günün 28 gününde yazdın/);
   assert.doesNotMatch(metin(kart), /trend|bel\b|kg/i);
 });
+
+// ---------- 4. P1-1: haftalık geçişler ----------
+test('P1-1: haftanın 1. günü bir kez "… haftası başlıyor"; gün notu "Nasıl?" katmanında', async () => {
+  await kur('yolculuk-8', 13);
+  const a = anahtar();
+  assert.equal(pr.programGunu(a), 8);
+  assert.equal(pr.haftaBaslangici(a)?.no, 2);
+  let html = ciz(bugunV);
+  assert.match(metin(html), /Bütçe haftası başlıyor/);
+  assert.match(html, /data-hafta-plan="2"/);
+  // Haftanın planı: tam görev kartı (hafta tanıtımı)
+  assert.match(pr.gorevKarti(a), /hafta-tanitim/);
+  // 13:00'te sıradaki görev kart okuma (kendi "Nasıl?" metni yok); gün notu olduğu için "Nasıl?" var
+  const gg = pr.gununGorevleri(a);
+  assert.ok(gg.not);
+  const satir = pr.gorevSatiri(a, 13);
+  assert.match(satir, /data-gorev-nasil=/, 'gün notu Nasıl? katmanına girer');
+  // Görüldü: bir daha yok
+  pr.haftaGoruldu(2);
+  html = ciz(bugunV);
+  assert.doesNotMatch(metin(html), /Bütçe haftası başlıyor/);
+  // 9. gün ve 1. hafta yok
+  assert.equal(pr.haftaBaslangici(gunEkle(a, 1)), null);
+  await kur('y9-7');
+  assert.equal(pr.haftaBaslangici(gunNo(1)), null);
+});

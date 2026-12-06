@@ -198,12 +198,14 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
 // Kayıtlı konuyu id ile aç (içerik js/hikayeler.js'te, tembel)
 // secenek: baglam (kurulumdaki gibi henüz kaydedilmemiş plan), eylemsiz (son kartta düğme olmasın),
 // sonEylem (son kartta düğme yoksa bu eklenir, ör. görevin "Hadi başla"sı), onBitir, onKapat
-export async function hikayeAcId(id, { baglam, eylemsiz, sonEylem, ...secenek } = {}) {
+// ilkNot (Sıra 9 / P1-1): ilk kartın altına küçük satır (ör. görevin "Nasıl?" katmanında günün amacı)
+export async function hikayeAcId(id, { baglam, eylemsiz, sonEylem, ilkNot, ...secenek } = {}) {
   const { konuBul } = await import('./hikayeler.js');
   const k = konuBul(id, { ...(baglam || {}), eylemsiz });
   if (!k) return null;
   let kartlar = eylemsiz ? k.kartlar.map(({ eylem, ...x }) => x) : k.kartlar;
   if (sonEylem && !kartlar.at(-1).eylem) kartlar = [...kartlar.slice(0, -1), { ...kartlar.at(-1), eylem: sonEylem }];
+  if (ilkNot) kartlar = [{ ...kartlar[0], kucuk: kartlar[0].kucuk ? `${ilkNot} ${kartlar[0].kucuk}` : ilkNot }, ...kartlar.slice(1)];
   return hikayeAc({ id, konu: k.ad, tur: k.tur === 'rehber' ? 'rehber' : 'bilgi', kartlar, ...secenek });
 }
 
