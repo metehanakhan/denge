@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **KOORDİNATÖR TEFTİŞİ: SIRA 2, 3, 4 ve 5 (6 Aralık 07:15).**
+  - on/1.15.0 82d7991 bulutta temiz kopyada: birim 584/586. Düşenlerden biri .git olmadığı için düştü (android mipmap testi). Öbürü gerçek: **C28 program alt sayfası 360'ta düğmeler ayrı satırda**, 1 px taşma; ayrıntı Sıra 4b'de. `hikaye-tasma --a1` 3.504 kart, 0 px.
+  - Sıra 2, 3 ve 4 KABUL. Sıra 4 Bugün çekimi: 360×640 ve 412×915, yeni/demo/tarti-7, koyu ve açık; görev satırı doğru yerde.
+  - Sıra 5 (on/1.16.0 8cec856) KABUL. Tablo birebir, kartlar dürüst. P2: açık temada "1 porsiyon" kutusu kırılıyor.
+  - Gizlilik betiğinin kcal kuralı (46bab7c / 2279087) **onaylandı**: ardından "kcal" gelen sayı vücut ölçüsü olamaz.
+  - 1.15.0 kalıcı sürüm için kalanlar: Sıra 0b KABUL, Sıra 4b, koordinatörün tam bağımsız teftişi (30 günlük yolculuk dahil), ön sürüm ve CI imzası.
 - **KOORDİNATÖR TEFTİŞİ: SIRA 0 (6 Aralık 05:20; main 7130a3d çalışma ağacı) → KABUL + Sıra 0b DÜZELT.**
   - Birim: sira0 34/34. Ortamdan kaynaklı 8 düşüş dışında (kopyada capacitor.config, docs/bilim vektörleri ve .git yoktu) hepsi geçti. `hamile-tarama` temiz.
   - Bağımsız çekim, hamile profili, 360 ve 412, koyu ve açık, 5 sekme: açık, "kaldı", "aşma", kilo hedefi, hız ve varış yok. "Doktorunla belirlediğin plan" kartı, Daha profil kartı ve "Harcaman ≈1.980" doğru. Kabul ölçütü sağlandı.
@@ -452,6 +458,15 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   3. *Onay pencereleri:* Yedekten geri yükle ve Tüm verileri sil yerel `confirm()` kullanıyor; uygulamanın kendi onay alt sayfasına çevir (premium görünüm + APK'da tutarlı).
 
 ## Code raporları
+
+### SIRA 6 HAZIR — ONAY BEKLİYOR: Koç paketi 2, Planım (6 Aralık; dal `sira6/planim`, on/1.16.0 8cec856 + on/1.15.0 82d7991; push, etiket ve APK yok, sürüm değişmedi) — on/1.16.0 bu commit'e ilerledi (690dd6e)
+- **Mantık:** `calc.js planGunu(tarih)` / `planGunleri()` (yaprak; yeni ilk yükleme modülü yok, 30/30). Gün 1 = program başlangıcı; şablon planın kendi haftasına göre (kuvvet 1, 4, 8, 11, 15, 18, 22, 25, 29. gün = programın antrenman görevleriyle aynı). Yürüyüş 10–15 → 20 → 25 → 30 dk, uzun 1,5 kat, orta hareketliyse bir basamak yukarı; adım 1. hafta "ölç", sonra +500, 60 yaş üstü 8.000; su = suHedefi + plan hareketi; ölçü 1/14/28/29, fotoğraf 1/29, uyku 7–9 sa ve kalkış − 8 sa. Günün dersi `null` (Sıra 7).
+- **Güvenlik (§2.3):** kayıt modunda hedef yok, hareket "Doktorunla belirlediğin", tartı haftalık, ölçü/fotoğraf yok; BKİ ≥ 40, kalp, şeker ilacı, tansiyon: tek seferlik doktor kartı (30 gün ekranı), tempo hep rahat, her kuvvet gününde dur uyarısı. Atlama/koşu yok.
+- **Ekranlar (yeni arayüz, onay gerekir):** Araçlar > Planım; "30 gün" (5 satır, hafta başlıkları, bugün halkalı, geçmiş nane tonlu); gün sayfası (öğünler, hareket, su, adım, ölçüm, uyku); Bugün'de görev kartının hemen altında 5 sütunlu "Bugünün planı" satırı (Sıra 4 birleşiminden sonra).
+- **Görüntüler:** `docs/tasarim/onay/sira6/<bugun|araclar|30gun|gun>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo|hamile|tarti-30>.png` (önceler 8cec856 ağacından `--kok`; 30gun ve gun yalnız sonra). Araç `node tools/sira6-cekim.mjs <once|sonra>`.
+- **Kapılar** (son kod commit'i 0b04e54'ten sonra): `node --test` 601/601 (yeni `tests/sira6.test.mjs` 10 test; sira4 iki testi plan satırını görev ile Adım/Su arasında kabul edecek biçimde dar güncellendi) · duman 28/28 · `hikaye-tasma --a1` 3.504 kart, A1 0 px · `tasma-denetimi` taşma yok (44 yer, Planım iki sayfası eklendi) · `kelime-butcesi` tamam (demo Bugün 118–119, Daha 218/220) · `hamile-tarama` temiz (26 yer, Planım dahil) · gizlilik TEMİZ.
+- **Açıklar:** demo 46. günde: plan 30 günle sınırlı, satır görünmüyor (K8 demo kapısı bu yüzden satırı ölçmüyor). Satır 8 kelime ekler: yeni 122 → 130, tarti-30 181 (ölçülmeyen profiller; demo benzeri bir 1.–30. gün kullanıcısında 120 aşılır, koordinatör kararı gerekir). 60 yaş üstünde plan 8.000 adım derken Adım kartı adimHedefi'nin 10.000'ini gösterebilir; 1. haftada satır "Ölç" derken Adım kartı 5.000 der (P1 tutarlılık maddesi). 29. gün ölçü günü 28'in ertesi (program rutinindeki gibi). Riskli kişi görüntüsü yok (profiller.mjs'te 30 gün içinde riskli profil yok; birim testinde).
+- **Şef notu, koordinatör kararı gerekiyor (K8):** Bugün'deki plan satırı 8 kelime ekliyor; demo 46. günde olduğu için K8 demo kapısı satırı görmüyor. 1.–30. gündeki dolu bir kullanıcıda Bugün 120'yi aşar (yeni 122 → 130, tarti-30 181). Seçenekler: satırı simge + sayıya indirmek ya da program süresince Bugün bütçesini ayrı tanımlamak.
 
 ### Şef — Sıra 7 biçim kararı (6 Aralık)
 - KOC_PAKETI §3 dersleri "hikâye konusu, 2–3 kart" olarak tarif ediyor; daha sonra yazılan §5.4 "dersler hikâye kartı olarak değil, tarif ve plan ekranlarında kısa bilgi kutuları" diyor. Yeni olan §5.4 uygulandı (ayrıca `hikayeler.js` anlatım oturumunda). Koordinatör aksini isterse ders verisi (`js/dersler.js`) hikâyeye de bağlanabilir.

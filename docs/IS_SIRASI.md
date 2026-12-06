@@ -39,23 +39,27 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - T2: adım hedefi kartında hedef ≈ ortalamaysa tek çizgi ve "hedefin ≈ ortalaman".
    - "aksam" 2. kart: kabarcık yerine B kuralına uyan çizim.
    - Sonra main'i on/1.15.0'a birleştir.
-2. [HAZIR 7c7bd3e, birleşme 97f9e4b] **1.15.0 düzeltmeleri (on/1.15.0):** T3, T4 ve T5. Not: "AÇIK: DENETİM 8 PAKET 2 TEFTİŞİ".
+2. [HAZIR 7c7bd3e, birleşme 97f9e4b] [KABUL 07:15, koordinatör: on/1.15.0 82d7991 bulutta; sira2-tarayici E1 tuşlama ve T4/T5 yerleşimi yeşil, E2 senaryoları yeşil] **1.15.0 düzeltmeleri (on/1.15.0):** T3, T4 ve T5. Not: "AÇIK: DENETİM 8 PAKET 2 TEFTİŞİ".
    - T3: kuvvet hikâyesi gün sayısı programdan okunsun.
    - T4: 360 px'te profil kartının alt satırı.
    - T5: Öğünler'de öğrenme haftası hizası.
    - (A ekledi, Paket 2 birleşik K3 engelleri) E1: C47 saat girişi "830" gibi üç rakamı kabul etsin, sessiz geri dönüş yerine işaret; yazma ve yapıştırma aynı kural. E2: C31 öğrenme cümlesi gerçek güven koşuluna göre (yanlış "1 gün daha" sözü yok). E3 = T5.
-3. [HAZIR cf76d1e, birleşme faf9df8] **30 günlük yolculuk P0-2, P0-4, P0-5 (on/1.15.0):**
+3. [HAZIR cf76d1e, birleşme faf9df8] [KABUL 07:15, koordinatör: sira3 testleri yeşil; Bugün görev satırı tarti-7 ve demo profillerinde saatle doğru] **30 günlük yolculuk P0-2, P0-4, P0-5 (on/1.15.0):**
    - P0-2: Görevler saate göre sıralansın. Gün sonu görevi sabah görevini saklamasın: sabah 05–11 arası tartı önce, akşam görevi 17'den sonra.
    - P0-4: Haftalık bütçe öğrenme haftası günlerini saymasın. Bütçe haftası 2. haftanın ilk günü başlar.
    - P0-5: `erkenYanit` eşiği planın beklediği hıza göre olsun (beklenen kaybın %50'si); sabit %2 kalksın. Şeker ilaçlı ve yumuşak açıklı kullanıcıda yanlış uyarı çıkmasın.
    - Her biri için birim testi ve sahte tarihli senaryo.
-4. [HAZIR 0f96ca4, birleşme 82d7991] **P0-3, Bugün düzeni (tasarım kararı verildi):** "Bugünün görevi" kartı göstergenin hemen altına, Adım/Su kartlarının üstüne gelir. Kart tek satırlık ince tasarım: simge, görev, sağda işaret. Tamamlanınca 2 sn içinde kendiliğinden küçülür. Önce/sonra 360/390/412, iki tema.
-5. [HAZIR 8cec856, on/1.16.0] [A'DA KALIYOR, 05:20 koordinatör: ajan aa8a0 `sira5/hafif-tarifler`de zaten çalışıyor; veri ve tarif işi onda biter. G penceresi bu 19 tarife yalnız fotoğraf ve görsel sayfa ekler (G3)] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
+4b. [ ] **[DÜZELT 07:15] C28 program alt sayfası, 360 px (on/1.15.0).** Koordinatörün temiz bulut koşusunda `denetim8-tarayici` C28 düştü: "yeni koyu 360: program alt sayfasında düğmeler ayrı sırada (64)". Ölçü: "Baştan başlat" 117 px, "Görev kartını gizle" 182 px, kap 310 px. Aradaki boşlukla birlikte 1 px taşıyor; sonuç yazı tipi ölçüsüne göre değişiyor, A'nın makinesinde geçiyor. Ekranda "Baştan başlat" solda yalnız bağlantı, düğme bir alt satırda sağda kalıyor.
+   - Düzeltme: iki eylem her yazı tipinde aynı satıra sığsın, en az 16 px pay kalsın. Öneri: "Görev kartını gizle" yerine "Kartı gizle", ya da ikincil eylemi metin bağlantısı yapıp iki öğeyi `space-between` dizmek.
+   - Test, yazı tipinden bağımsız payı da denetlesin (`toplam genişlik ≤ kap − 16`).
+   - Önce/sonra: 360/390/412, iki tema, yeni ve demo.
+4. [HAZIR 0f96ca4, birleşme 82d7991] [KABUL 07:15, koordinatör: 360×640 ve 412×915, yeni/demo/tarti-7, iki temada Bugün çekildi; görev satırı göstergenin hemen altında, Adım/Su'nun üstünde, tek satır ve işaretli. P2 (Sıra 10'a): Gün teması 360×640 yeni profilde kartın alt 26 px'i menü altında] **P0-3, Bugün düzeni (tasarım kararı verildi):** "Bugünün görevi" kartı göstergenin hemen altına, Adım/Su kartlarının üstüne gelir. Kart tek satırlık ince tasarım: simge, görev, sağda işaret. Tamamlanınca 2 sn içinde kendiliğinden küçülür. Önce/sonra 360/390/412, iki tema.
+5. [HAZIR 8cec856, on/1.16.0] [KABUL 07:15, koordinatör: koc-paketi testi 5/5; 19 tarifin kcal ve makrosu KOC_PAKETI §1 tablosuyla birebir; asma yaprağı FDC 169393 lif ve sodyum doğrulaması yerinde; dürüm ve lahmacun kartları iki temada çekildi, karşılaştırma dürüst ("hafif değil: 20 kcal fazla"). P2: açık temada 360 px'te "Tarif 1 porsiyon" kutusu iki satıra kırılıyor, koyu temada kırılmıyor] [A'DA KALIYOR, 05:20 koordinatör: ajan aa8a0 `sira5/hafif-tarifler`de zaten çalışıyor; veri ve tarif işi onda biter. G penceresi bu 19 tarife yalnız fotoğraf ve görsel sayfa ekler (G3)] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
    - 4 yeni malzeme (USDA, kaynaklı) ve 19 tarif.
    - Tarif kartında "neden hafif" satırı ve karşılaştırma.
    - Birim testi: her tarifin porsiyon kcal'i belgedeki tablonun ±2 kcal içinde.
    - Haftalık menü yeni tarifleri de kullanır.
-6. [ ] **KOÇ PAKETİ 2, Planım (30 günlük rutin)** (§2).
+6. [HAZIR 690dd6e, on/1.16.0] **KOÇ PAKETİ 2, Planım (30 günlük rutin)** (§2).
    - `planGunu()`: öğün, su, adım, hareket (kuvvet / yürüyüş / dinlenme, dakika), ölçüm, uyku, günün dersi.
    - Bugün'de "Bugünün planı" satırı ve "30 gün" takvim ekranı.
    - Güvenlik kuralları §2.3.
@@ -145,7 +149,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR 8cec856] ajan aa8a0 · `sira5/hafif-tarifler` (taban on/1.16.0 = on/1.15.0 97f9e4b) · "Koç paketi 1: 4 yeni malzeme (USDA), 19 tarif tarifler.js'e, kartta neden hafif + karşılaştırma (dürüst), ±2 kcal testi, haftalık menü yeni tarifler; §5 görsel kapsam dışı; önce/sonra docs/tasarim/onay/sira5/" · Sıra 5
 - [HAZIR 0f96ca4] ajan aa23a · `sira4/bugun-duzeni` (taban on/1.15.0 faf9df8) · "P0-3: Bugünün görevi kartı göstergenin hemen altına, Adım/Su üstüne; tek satır ince tasarım (simge, görev, işaret); tamamlanınca 2 sn içinde küçülür; kıvrım ölçümü; önce/sonra docs/tasarim/onay/sira4/" · Sıra 4
 - [ ] ajan ab51e · `sira0b/hamilelik-ek` (main) ve `sira0b/hamilelik-ek-115` (on/1.15.0) · "H1 oruç kartı ve Ramazan kayıt modunda kapalı, H2 yağ oranı ve bel hedefleri gizli, H3 kuvvet programı öncesi doktor satırı, H4 KAYIT_DISI_KARTLAR ve hamile-yasak listesi; 1.15.0'da H5 sağlık sorusu önce, H6 Öğünler harcama çizgisi kalkar; önce/sonra docs/tasarim/onay/sira0b/" · Sıra 0b
-- [ ] ajan aff13 · `sira6/planim` (taban on/1.16.0 8cec856 + on/1.15.0 birleşimi) · "Koç paketi 2 Planım: planGunu() yaprak işlev (öğün, su, adım, hareket şablonu, ölçüm, uyku), güvenlik kuralları §2.3, 30 gün ekranı, Bugün'de plan satırı en son (Sıra 4'ten sonra), 30 gün birim testleri; önce/sonra docs/tasarim/onay/sira6/" · Sıra 6
+- [HAZIR 690dd6e] ajan aff13 · `sira6/planim` (taban on/1.16.0 8cec856 + on/1.15.0 birleşimi) · "Koç paketi 2 Planım: planGunu() yaprak işlev (öğün, su, adım, hareket şablonu, ölçüm, uyku), güvenlik kuralları §2.3, 30 gün ekranı, Bugün'de plan satırı en son (Sıra 4'ten sonra), 30 gün birim testleri; önce/sonra docs/tasarim/onay/sira6/" · Sıra 6
 - [ ] ajan ac4ab · `sira7/dersler` (taban on/1.16.0 8cec856) · "Koç paketi 3: 15 ders js/dersler.js (sayılar foods.js'ten hesaplanır), §5.4'e göre hikâye kartı değil tarif ve alt sayfalarda kısa bilgi kutusu, tarif-ders eşlemesi, gununDersi() dışa aktarılır (plana bağlamayı şef Sıra 6 birleşince yapar); önce/sonra docs/tasarim/onay/sira7/" · Sıra 7
 
 
