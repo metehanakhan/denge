@@ -92,11 +92,13 @@ test('hikâye: erkekte ilk kart gövde klibi, yüklenemezse yakın çekim; kadı
       assert.equal(ilk.includes(`medya/beden/${BEDEN_KLIP[id]}-`), beklenen, `${cins} ${id}`);
       if (beklenen) {
         assert.match(ilk, /<video/);
-        assert.match(ilk, new RegExp(`class="klip-yedek" src="img/manken/yakin/e-${id}-dogru\\.webp"`));
+        assert.match(ilk, new RegExp(`data-klip-yedek="img/manken/yakin/e-${id}-dogru\\.webp"`));
+        assert.ok(!/<img/.test(ilk), 'yedek görsel baştan DOM\'da değil (gizli tembel resim decode beklemesini kilitler)');
       }
     }
   }
   assert.equal(bedenKlipHtml('boyun', { tema: 'gun', azalt: false }).includes('klip-yedek'), false, 'yedek verilmezse yok');
+  assert.match(oku('js/manken.js'), /f\.dataset\.klipYedek/, 'klip yüklenemeyince yedek görsel eklenir');
 });
 
 test('servis çalışanı: gövde klipleri ilk yükte inmez, ilk izlemede kalıcı medya önbelleğine girer (pilotla aynı)', () => {
