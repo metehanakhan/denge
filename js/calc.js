@@ -2,6 +2,7 @@
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER, ramazanMi } from './store.js';
 import { modDurumu, modAcigi, RAMAZAN_DAGILIM } from './mod.js';
 import { FOODS } from './foods.js';
+import { PROGRAM } from './content.js'; // yalnız program uzunluğu (bütçe haftası); content.js içe aktarım yapmaz
 
 import { yagOrani, kgEnerji, kalman, guvenDuzeyi, Hall } from './enerji.js';
 export const KCAL_KG = 7700; // yedek: yağ kütlesi bilinmiyorsa. Enerji 2.0'da kg başına enerji yağ oranına bağlı: kgEnerjisi()
@@ -242,21 +243,36 @@ export function ogunButceleri(hedef, p = store.get().profil) {
   return b;
 }
 
-// Haftalık bütçe: pazartesiden a gününe kadar kayıt girilen günlerin toplamı, aynı günlerin hedefleriyle karşılaştırılır.
+// Bütçe haftasının ilk günü (Sıra 3 / P0-4, 30 günlük yolculuk denetimi). Program sürerken (1–28. gün) "bu hafta" program
+// haftasıdır: 2. haftanın ilk günü (8. gün) yeni hafta başlar, öğrenme haftasının günleri hiç sayılmaz. Program kapalıysa
+// (deneyimli kullanıcı, gizlenen görev kartı) ya da bittiyse takvim haftası (pazartesi), eski davranış.
+// Dönüş: { bas, programHaftasi: 1–4 | null }
+export function butceHaftasi(a, s = store.get()) {
+  const pb = s.program?.aktif && s.program?.baslangic;
+  const n = pb ? gunFarki(pb, a) + 1 : 0;
+  if (n >= 1 && n <= PROGRAM.length) {
+    const hafta = Math.floor((n - 1) / 7) + 1;
+    return { bas: gunEkle(pb, (hafta - 1) * 7), programHaftasi: hafta };
+  }
+  return { bas: gunEkle(a, -((tarihten(a).getDay() + 6) % 7)), programHaftasi: null };
+}
+
+// Haftalık bütçe: bütçe haftasının ilk gününden (butceHaftasi) a gününe kadar kayıt girilen günlerin toplamı, aynı günlerin
+// hedefleriyle karşılaştırılır. pazartesi: eski ad, bas ile aynı (program haftasında pazartesi olmayabilir).
 export function haftalikButce(a, pl = plan()) {
-  const g = tarihten(a);
-  const pazartesi = gunEkle(a, -((g.getDay() + 6) % 7));
+  const { bas, programHaftasi } = butceHaftasi(a);
+  const pazartesi = bas;
   let yenen = 0, butce = 0, gunSay = 0;
-  const gunSayisi = gunFarki(pazartesi, a) + 1;
+  const gunSayisi = gunFarki(bas, a) + 1;
   for (let i = 0; i < gunSayisi; i++) {
-    const d = gunEkle(pazartesi, i);
+    const d = gunEkle(bas, i);
     const t = gunToplam(d);
     if (!t.kayit) continue;
     yenen += t.k;
     butce += gunHedefi(d, pl);
     gunSay++;
   }
-  return { pazartesi, yenen, butce, gunSay, gunSayisi, fark: butce - yenen };
+  return { bas, pazartesi, programHaftasi, yenen, butce, gunSay, gunSayisi, fark: butce - yenen };
 }
 
 // ---------- Türkiye sayaçları: çay, şeker, ekmek, sebze-meyve ----------
