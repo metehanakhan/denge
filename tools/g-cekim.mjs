@@ -10,6 +10,9 @@
 //   hazirlanis  Ayrıntı sayfası, hazırlanış ve hafif hâli kutusu.
 //   tencere     "Tarifin tamamı" dokunuşu: porsiyon 6, malzemeler ve kcal ölçeklenmiş.
 //   adim        Adım adım pişir, 3. adım.
+//   kutuphane   G3: Hafif tarifler ızgarası (fotoğraf ya da tabak çizimi).
+//   tarif       G3: hafif tarif sayfası kapak fotoğrafıyla (fırın sütlaç).
+//   tarif-adim  G3: hafif tarifte adım adım pişir.
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -35,9 +38,12 @@ const SAHNELER = {
   malzeme: [ac('kisir'), kaydir('#ba-malz')],
   hazirlanis: [ac('kisir'), kaydir('#ba-haz')],
   tencere: [ac('kisir'), `document.querySelector('[data-tencere]').click(); return 'tencere';`, kaydir('.ba-olcek')],
+  kutuphane: [`(await import('/js/haftalikEkran.js')).kutuphaneAc({}); return 'kütüphane';`],
+  tarif: [`(await import('/js/haftalikEkran.js')).tarifDetayAc('firin-sutlac-az-sekerli', {}); return 'tarif';`],
+  'tarif-adim': [`(await import('/js/haftalikEkran.js')).tarifDetayAc('firin-sutlac-az-sekerli', {}); return 'tarif';`, `document.querySelector('[data-adim-adim]').click(); return 'adım';`],
   adim: [ac('kisir'), `document.querySelector('[data-adim-adim]').click(); return 'adım';`, `document.querySelector('[data-sonraki]').click(); return '2';`, `document.querySelector('[data-sonraki]').click(); return '3';`],
 };
-const secili = argv.length ? argv : Object.keys(SAHNELER);
+const secili = argv.length ? argv : Object.keys(SAHNELER).filter((s) => !['kutuphane', 'tarif', 'tarif-adim'].includes(s) || true);
 const galeri = secili.includes('galeri');
 const PROFILLER = ['yeni', 'demo'].filter((x) => !sProfil || x === sProfil);
 const GENISLIK = galeri ? [390] : [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));

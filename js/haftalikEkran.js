@@ -8,6 +8,7 @@ import {
   haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
 import { tarifDersKutusu } from './dersler.js';
+import { tarifGorseli, TABAK_CIZIMI } from './yemekGorsel.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, devami, onayla, GUN_KISA } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
@@ -73,11 +74,17 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
       .filter((t) => !ogun || !sec || t.ogun.includes(ogun))
       .filter((t) => !filtreEtiket || t.etiket.includes(filtreEtiket))
       .filter((t) => !q || t.ad.toLocaleLowerCase('tr').includes(q) || t.malzemeler.some((x) => x.fid.includes(q)));
-    liste.innerHTML = l.length ? l.map((t) => `
-      <button class="liste-ogesi" data-tarif="${t.id}">
-        <span class="esnek"><b>${esc(t.ad)}</b><span>${sure(t)}, ${ondalik(t.deger.p)} g protein, ${ondalik(t.deger.l)} g lif${t.etiket.includes('protein') ? ', <span class="rozet kucuk-rozet">protein</span>' : ''}</span></span>
-        <span class="sag-deger">${sayi(t.deger.k)}<small>kcal/porsiyon</small></span>
-      </button>`).join('') : '<div class="bos-durum">Bu filtrede tarif yok.</div>';
+    // KOC_PAKETI §5.1: iki sütunlu ızgara, 4:3 fotoğraf, köşede kcal; fotoğrafı olmayan tarifte tabak çizimi
+    liste.className = l.length ? 'tarif-izgara' : 'liste';
+    liste.innerHTML = l.length ? l.map((t) => {
+      const g = tarifGorseli(t.id);
+      return `
+      <button class="tarif-kart" data-tarif="${t.id}">
+        <span class="tk-foto${g ? '' : ' bos'}">${g ? `<img src="${g.kucuk}" alt="${esc(g.alt)}" width="400" height="400" loading="lazy" decoding="async">` : TABAK_CIZIMI}<span class="tk-kcal">${sayi(t.deger.k)} kcal</span></span>
+        <b>${esc(t.ad)}</b>
+        <span class="tk-alt">${sure(t)}, ${ondalik(t.deger.p)} g protein</span>
+      </button>`;
+    }).join('') : '<div class="bos-durum">Bu filtrede tarif yok.</div>';
   };
   sayfa.addEventListener('input', (e) => { if (e.target.matches('[data-ara]')) { ara = e.target.value.trim(); ciz(); } });
   sayfa.addEventListener('click', (e) => {
@@ -103,12 +110,18 @@ function hafifKarti(t) {
 export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } = {}) {
   const t = tarifBul(id);
   if (!t) return;
+  const gorsel = tarifGorseli(t.id);
   let mik = 1;
   let hedefOgun = ogun || (t.ogun.includes('aksam') ? (new Date().getHours() < 15 ? 'ogle' : 'aksam') : t.ogun[0]);
   const { sayfa, kapat } = sayfaAc({
     baslik: t.ad,
     sinif: 'tam-boy',
     icerik: `
+      ${gorsel ? `<figure class="ba-kapak">
+        <img src="${gorsel.kapak}" alt="${esc(gorsel.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
+        ${gorsel.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
+        ${gorsel.foto ? `<figcaption>Fotoğraf: ${esc(gorsel.foto)}, Pexels</figcaption>` : ''}
+      </figure>` : ''}
       <div class="tarif-ust">
         <div><span class="buyuk-sayi">${ondalik(t.deger.p)}</span><span class="birim">g protein / porsiyon</span></div>
         <div class="istatistik">
@@ -124,7 +137,8 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
       <div><p class="bolum-baslik">Malzemeler (${t.porsiyon} porsiyon)</p>
         <ul class="malzeme-liste">${t.malzemeler.map((x) => `<li><span>${esc(x.o || '')}</span><b>${esc(besinAdi(x.fid))}</b><small>${sayi(x.g)} g</small></li>`).join('')}</ul>
         <p class="ikincil kucuk">1 porsiyon ≈ ${sayi(t.porsiyonG)} g (çiğ malzeme ağırlığı; pişince su kaybı/kazancı olur).</p></div>
-      ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p>${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div>` : ''}
+      ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p>${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}
+        <button class="dugme ikincil-d tam" data-adim-adim style="margin-top:var(--b-3)">${ikon('kitap', 'k')} Adım adım pişir</button></div>` : ''}
       ${tarifDersKutusu(t.id)}
       ${sec ? `<button class="dugme tam" data-sec>${ikon('tamam', 'k')} Plana koy</button>` : `
         <div class="kart duz yigin" style="gap:var(--b-3)">
@@ -138,6 +152,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
   });
   sayfa.addEventListener('click', async (e) => {
     if (e.target.closest('[data-sec]')) { kapat(); sec(t.id); return; }
+    if (e.target.closest('[data-adim-adim]')) { (await import('./besinAyrinti.js')).tarifAdimAdimAc(t, mik); return; }
     const o = e.target.closest('[data-ogun]');
     if (o) { hedefOgun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((b) => b.setAttribute('aria-pressed', b === o)); return; }
     const mk = e.target.closest('[data-mik]');

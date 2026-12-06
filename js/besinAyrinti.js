@@ -221,3 +221,12 @@ export function adimAdimAc(besin, t, n = 1) {
   ciz();
   return { kapat };
 }
+
+// Hafif tarif (tarifler.js) için adım adım: adımlar düz metin; süre metinden okunur ("15 dakika", "8–9 dakika" → üst sınır).
+// Adımın malzemesi tarifte yazılı değil; adı metinde geçen malzemeler gösterilir.
+export function tarifAdimAdimAc(t, n = 1) {
+  const dakika = (m) => { const x = m.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*dakika/); const d = x ? +(x[2] || x[1]) : null; return d && d <= 60 ? d : null; };
+  const kok = (fid) => malzemeAdi(fid).toLocaleLowerCase('tr').split(/\s+/)[0].slice(0, 5);
+  const adimlar = t.adimlar.map((m) => ({ m, dk: dakika(m), mal: t.malzemeler.filter((x) => m.toLocaleLowerCase('tr').includes(kok(x.fid))).map((x) => x.fid) }));
+  return adimAdimAc({ ad: t.ad }, { ...t, adimlar }, n);
+}
