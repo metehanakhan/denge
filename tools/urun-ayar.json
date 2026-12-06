@@ -120,6 +120,62 @@
     {
       "id": "kirmizi-mercimek-cig",
       "malzeme": "kirmizi-mercimek-cig"
+    },
+    {
+      "id": "beyaz-ekmek",
+      "malzeme": "beyaz-ekmek",
+      "alt": "Dilimlenmiş beyaz ekmek"
+    },
+    {
+      "id": "makarna-cig",
+      "malzeme": "makarna-cig",
+      "alt": "Çiğ spagetti demeti"
+    },
+    {
+      "id": "tam-bugday-ekmek",
+      "no": 8599727,
+      "slug": "two-slices-of-brown-bread-on-a-white-surface",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "İki dilim tam buğday ekmeği"
+    },
+    {
+      "id": "cavdar-ekmek",
+      "no": 8599726,
+      "slug": "a-brown-bread-on-white-surface",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Bir dilim çavdar ekmeği",
+      "oran": 0.6
+    },
+    {
+      "id": "kepekli-ekmek",
+      "no": 8599724,
+      "slug": "slices-of-brown-bread-on-white-surface",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Dilimlenmiş kepekli ekmek"
+    },
+    {
+      "id": "bazlama",
+      "no": 17991832,
+      "slug": "stack-of-bread",
+      "foto": "Ana Palade",
+      "mod": "nesne",
+      "alt": "Üst üste bazlamalar"
+    },
+    {
+      "id": "pirinc-haslanmis",
+      "no": 8923092,
+      "slug": "a-bowl-of-cooked-rice",
+      "foto": "Robert Moutongoh",
+      "mod": "daire",
+      "alt": "Kâsede haşlanmış pirinç, tam üstten",
+      "daire": [
+        0.5033,
+        0.3398,
+        0.2299
+      ]
     }
   ]
 }

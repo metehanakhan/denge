@@ -182,6 +182,13 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/mantar.webp` | `mantar` | https://www.pexels.com/photo/mushrooms-in-clear-glass-bowl-5950414/ | alleksana | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/ispanak-cig.webp` | `ispanak-cig` | https://www.pexels.com/photo/spinach-leaves-on-a-gray-surface-4506881/ | Bogdan Krupin | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/kirmizi-mercimek-cig.webp` | `kirmizi-mercimek-cig` | https://www.pexels.com/photo/red-lentils-in-white-ceramic-bowl-8108209/ | MART PRODUCTION | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/beyaz-ekmek.webp` | `beyaz-ekmek` | https://www.pexels.com/photo/stack-of-bread-slices-19953729/ | Tika Sofyan | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/makarna-cig.webp` | `makarna-cig` | https://www.pexels.com/photo/uncooked-spaghetti-noodles-on-white-surface-4518806/ | Polina Tankilevitch | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/tam-bugday-ekmek.webp` | `tam-bugday-ekmek` | https://www.pexels.com/photo/two-slices-of-brown-bread-on-a-white-surface-8599727/ | Polina Tankilevitch | Pexels License | İki dilim tam buğday ekmeği |
+| `img/yemek/cavdar-ekmek.webp` | `cavdar-ekmek` | https://www.pexels.com/photo/a-brown-bread-on-white-surface-8599726/ | Polina Tankilevitch | Pexels License | Bir dilim çavdar ekmeği |
+| `img/yemek/kepekli-ekmek.webp` | `kepekli-ekmek` | https://www.pexels.com/photo/slices-of-brown-bread-on-white-surface-8599724/ | Polina Tankilevitch | Pexels License | Dilimlenmiş kepekli ekmek |
+| `img/yemek/bazlama.webp` | `bazlama` | https://www.pexels.com/photo/stack-of-bread-17991832/ | Ana Palade | Pexels License | Üst üste bazlamalar |
+| `img/yemek/pirinc-haslanmis.webp` | `pirinc-haslanmis` | https://www.pexels.com/photo/a-bowl-of-cooked-rice-8923092/ | Robert Moutongoh | Pexels License | Kâsede haşlanmış pirinç, tam üstten |
 
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
@@ -219,6 +226,8 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/malzeme/mantar.webp` | `mantar` | https://www.pexels.com/photo/mushrooms-in-clear-glass-bowl-5950414/ | alleksana | Pexels License |
 | `img/malzeme/ispanak-cig.webp` | `ispanak-cig` | https://www.pexels.com/photo/spinach-leaves-on-a-gray-surface-4506881/ | Bogdan Krupin | Pexels License |
 | `img/malzeme/kirmizi-mercimek-cig.webp` | `kirmizi-mercimek-cig` | https://www.pexels.com/photo/red-lentils-in-white-ceramic-bowl-8108209/ | MART PRODUCTION | Pexels License |
+| `img/malzeme/beyaz-ekmek.webp` | `beyaz-ekmek` | https://www.pexels.com/photo/stack-of-bread-slices-19953729/ | Tika Sofyan | Pexels License |
+| `img/malzeme/makarna-cig.webp` | `makarna-cig` | https://www.pexels.com/photo/uncooked-spaghetti-noodles-on-white-surface-4518806/ | Polina Tankilevitch | Pexels License |
 
 ## Zeminler
 

@@ -75,17 +75,17 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
-| `beyaz-ekmek` | Beyaz ekmek | fotoğraflı | — | foto bekliyor |
-| `tam-bugday-ekmek` | Tam buğday ekmeği | fotoğraflı | — | foto bekliyor |
-| `cavdar-ekmek` | Çavdar ekmeği | fotoğraflı | — | foto bekliyor |
-| `kepekli-ekmek` | Kepekli ekmek | fotoğraflı | — | foto bekliyor |
+| `beyaz-ekmek` | Beyaz ekmek | fotoğraflı | — | foto ✓ |
+| `tam-bugday-ekmek` | Tam buğday ekmeği | fotoğraflı | — | foto ✓ |
+| `cavdar-ekmek` | Çavdar ekmeği | fotoğraflı | — | foto ✓ |
+| `kepekli-ekmek` | Kepekli ekmek | fotoğraflı | — | foto ✓ |
 | `yulaf-ekmek` | Yulaf ekmeği | fotoğraflı | — | foto bekliyor |
 | `lavas` | Lavaş | fotoğraflı | — | foto bekliyor |
-| `bazlama` | Bazlama | fotoğraflı | — | foto bekliyor |
+| `bazlama` | Bazlama | fotoğraflı | — | foto ✓ |
 | `pide-ekmegi` | Pide ekmeği (Ramazan pidesi) | fotoğraflı | — | foto bekliyor |
 | `galeta` | Galeta | fotoğraflı | — | foto bekliyor |
 | `pirinc-pilavi` | Pirinç pilavı (tereyağlı) | tarifli | — | tarif ✓, foto ✓ |
-| `pirinc-haslanmis` | Pirinç (haşlanmış, yağsız) | fotoğraflı | — | foto bekliyor |
+| `pirinc-haslanmis` | Pirinç (haşlanmış, yağsız) | fotoğraflı | — | foto ✓ |
 | `bulgur-pilavi` | Bulgur pilavı | tarifli | `bulgur-pilavi` | tarif ✓, foto bekliyor |
 | `makarna-sade` | Makarna (haşlanmış, sade) | fotoğraflı | — | foto bekliyor |
 | `makarna-salcali` | Makarna (salçalı, yağlı) | tarifli | — | tarif ✓, foto ✓ |
@@ -100,7 +100,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `granola` | Granola | fotoğraflı | — | foto bekliyor |
 | `pirinc-cig` | Pirinç (çiğ) | fotoğraflı | — | foto ✓ |
 | `bulgur-cig` | Bulgur (çiğ, pilavlık) | fotoğraflı | — | foto bekliyor |
-| `makarna-cig` | Makarna (çiğ, kuru) | fotoğraflı | — | foto bekliyor |
+| `makarna-cig` | Makarna (çiğ, kuru) | fotoğraflı | — | foto ✓ |
 | `bugday-unu` | Buğday unu (beyaz) | fotoğraflı | — | foto ✓ |
 | `misir-nisastasi` | Mısır nişastası | fotoğraflı | — | foto bekliyor |
 | `tam-bugday-unu` | Tam buğday unu | fotoğraflı | — | foto bekliyor |

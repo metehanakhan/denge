@@ -188,6 +188,13 @@ export const YEMEK_GORSELLERI = {
   mantar: { alt: 'Mantar (çiğ/haşlanmış), tek ürün', foto: 'alleksana', urun: true },
   'ispanak-cig': { alt: 'Ispanak (çiğ), tek ürün', foto: 'Bogdan Krupin', urun: true },
   'kirmizi-mercimek-cig': { alt: 'Kırmızı mercimek (çiğ, kuru), tek ürün', foto: 'MART PRODUCTION', urun: true },
+  'beyaz-ekmek': { alt: 'Dilimlenmiş beyaz ekmek', foto: 'Tika Sofyan', urun: true },
+  'makarna-cig': { alt: 'Çiğ spagetti demeti', foto: 'Polina Tankilevitch', urun: true },
+  'tam-bugday-ekmek': { alt: 'İki dilim tam buğday ekmeği', foto: 'Polina Tankilevitch', urun: true },
+  'cavdar-ekmek': { alt: 'Bir dilim çavdar ekmeği', foto: 'Polina Tankilevitch', urun: true },
+  'kepekli-ekmek': { alt: 'Dilimlenmiş kepekli ekmek', foto: 'Polina Tankilevitch', urun: true },
+  bazlama: { alt: 'Üst üste bazlamalar', foto: 'Ana Palade', urun: true },
+  'pirinc-haslanmis': { alt: 'Kâsede haşlanmış pirinç, tam üstten', foto: 'Robert Moutongoh', urun: true },
   // Ürün seti sonu
 };
 
@@ -281,4 +288,4 @@ export async function fotoKaynaklariAc() {
 
 // Malzeme fotoğrafı ortak seti (G5; img/malzeme/<id>.webp, 128 px): bir soğan bütün tariflerde aynı soğan.
 // Listede olmayan malzemede (ve ikame malzemede) baş harfli yuvarlak kalır. Kaynak: tools/malzeme-ayar.json, KAYNAKLAR.md.
-export const MALZEME_FOTOLARI = new Set(['sogan', 'domates', 'zeytinyagi', 'tuz', 'haslanmis-yumurta', 'limon-suyu', 'bugday-unu', 'yesil-biber', 'sarimsak', 'maydanoz', 'patates-cig', 'patlican-cig', 'salatalik', 'kabak', 'kirmizi-biber', 'tereyagi', 'seker', 'dana-kiyma-cig', 'sut-tam-yagli', 'pirinc-cig', 'yogurt-tam-yagli', 'havuc', 'tavuk-gogsu-cig', 'marul', 'dereotu', 'ceviz', 'nohut-cig', 'mantar', 'ispanak-cig', 'kirmizi-mercimek-cig']);
+export const MALZEME_FOTOLARI = new Set(['sogan', 'domates', 'zeytinyagi', 'tuz', 'haslanmis-yumurta', 'limon-suyu', 'bugday-unu', 'yesil-biber', 'sarimsak', 'maydanoz', 'patates-cig', 'patlican-cig', 'salatalik', 'kabak', 'kirmizi-biber', 'tereyagi', 'seker', 'dana-kiyma-cig', 'sut-tam-yagli', 'pirinc-cig', 'yogurt-tam-yagli', 'havuc', 'tavuk-gogsu-cig', 'marul', 'dereotu', 'ceviz', 'nohut-cig', 'mantar', 'ispanak-cig', 'kirmizi-mercimek-cig', 'beyaz-ekmek', 'makarna-cig']);

@@ -20,7 +20,7 @@ ORAN = 0.72
 
 
 def kaydet(im, yol, sinir):
-    for q in (86, 82, 76, 70, 64, 58, 52, 46):
+    for q in (86, 82, 76, 70, 64, 58, 52, 46, 40, 34, 28):
         im.save(yol, 'WEBP', quality=q, method=6, alpha_quality=70)
         if os.path.getsize(yol) <= sinir:
             return q
@@ -33,7 +33,7 @@ def hazirla(m):
     ys, xs = np.where(a > 0.5)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     uzun = max(x1 - x0, y1 - y0)
-    olcek = ORAN * S / uzun
+    olcek = m.get('oran', ORAN) * S / uzun  # dokusu çok ayrıntılı üründe (120 KB sınırı) ayardan küçültülebilir
     rgba = Image.fromarray(np.dstack([np.asarray(im), (a * 255).astype(np.uint8)]), 'RGBA')
     kes = rgba.crop((x0, y0, x1 + 1, y1 + 1)).resize((max(1, round((x1 - x0 + 1) * olcek)), max(1, round((y1 - y0 + 1) * olcek))), Image.LANCZOS)
     tuval = Image.new('RGBA', (S, S), (0, 0, 0, 0))
