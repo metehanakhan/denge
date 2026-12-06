@@ -11,6 +11,7 @@ import * as C from './hikayeCizim.js';
 import { klipHtml, KLIPLI, bedenKlipHtml, bedenMedya, klipYolu } from './manken.js';
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
+import { disaridaVerisi } from './disarida.js';
 
 // ---------- Kişisel sayılar
 export function baglam(ozel = {}) {
@@ -651,6 +652,7 @@ export function konular(ozel = {}) {
   for (const [id, kartlar] of Object.entries(neden(b))) l[id] = { ad: 'Neden?', kartlar, tur: 'koc' };
   l['zaman-kisitli'].ad = 'Aralıklı oruç';
   for (const [id, kartlar] of Object.entries(saglikNasil())) l['saglik-' + id] = { ad: SAGLIK_NASIL_AD[id], kartlar, tur: 'gorev' };
+  l['disarida-aksam'] = { ad: 'Dışarıda yemek', kartlar: disaridaRehberi(b), tur: 'rehber' };
   return l;
 }
 export function konuBul(id, ozel = {}) {
@@ -659,4 +661,28 @@ export function konuBul(id, ozel = {}) {
     return r ? { ad: `${r.ad} nasıl ölçülür`, kartlar: bolgeHikayesi(r, baglam(ozel), { eylem: false }), tur: 'vucut' } : null;
   }
   return konular(ozel)[id] || null;
+}
+
+// ---------- Y6: dışarıda ya da misafirlikte yemek rehberi (ANA_PLAN §3.2; "+" menüsündeki "Bugün dışarıda yiyeceğim")
+// 3 kart: tabağın yarısı salata ve et, tatlıdan küçük tadım, ertesi sabah tartıdaki su. Sayılar disarida.js'ten (foods.js,
+// Koç paketi ders 8 ile aynı veri). Kayıt modunda (hamilelik / emzirme) tatlı ve tartı kartları nötr; öğrenme haftasında
+// bütçe dili yok. Ertesi gün telafi yok: haftanın toplamı dili. Sayı ile birimi arasında bölünmez boşluk (U+00A0, dar ekranda "151 / kcal" kırılmasın).
+function disaridaRehberi(b) {
+  const v = disaridaVerisi();
+  const cizgi = `Tartı ${sayi(v.tartiSicrama)} kg artarsa çizgi yalnız ${ondalik(v.cizgi)} kg kıpırdar.`;
+  return [
+    { gorsel: C.cubuklar([['Pilav üstü', Math.round(v.doner), 'y'], ['Et ve salata', Math.round(v.etSalata), 'i']], ' kcal'), baslik: 'Tabağın yarısı salata, yanında et',
+      metin: `Pilav üstü döner ${sayi(v.doner)} kcal. Pilavsız bir porsiyon et ve bir kase salata ${sayi(v.etSalata)} kcal.` },
+    b.kayit
+      ? { gorsel: C.cubuklar([[`${v.baklavaAdet} dilim`, Math.round(v.baklavaPorsiyon), 'y'], ['1 dilim', Math.round(v.baklavaDilim), 'i']], ' kcal'), baslik: 'Tatlının da yeri var',
+        metin: `Tatlıyı yemeğin sonunda, keyifle ye. Bir dilim baklava ${sayi(v.baklavaDilim)} kcal; yazarken dilim sayısını seçmen yeter.` }
+      : { gorsel: C.cubuklar([[`${v.baklavaAdet} dilim`, Math.round(v.baklavaPorsiyon), 'y'], ['1 dilim', Math.round(v.baklavaDilim), 'i']], ' kcal'), baslik: 'Tatlıdan küçük bir tadım',
+        metin: `${v.baklavaAdet} dilim baklava ${sayi(v.baklavaPorsiyon)} kcal, tek dilim ${sayi(v.baklavaDilim)} kcal. Tadına bakmak keyfi korur; paylaşmak da olur.` },
+    b.kayit
+      ? { gorsel: C.cubuklar([['Tartı', v.tartiSicrama, 's'], ['Çizgi', v.cizgi, 'v']], ' kg'), baslik: 'Ertesi sabah tartı oynayabilir',
+        metin: `Tuzlu yemek su tutar: pilav üstü dönerde ${sayi(v.donerNa)} mg sodyum var. Bu oynama su; değişimi doktorun izler.`, kucuk: 'Yarın her zamanki gibi yaz.' }
+      : { gorsel: C.cubuklar([['Tartı', v.tartiSicrama, 's'], ['Çizgi', v.cizgi, 'v']], ' kg'), baslik: 'Ertesi sabah tartıdaki su normal',
+        metin: `Pilav üstü dönerde ${sayi(v.donerNa)} mg sodyum var; tuz su tutar. ${cizgi}`,
+        kucuk: b.ogrenme ? 'Yarın her zamanki gibi yaz.' : 'Yarın normal planın: telafi yok, haftanın toplamı belirler.' },
+  ];
 }

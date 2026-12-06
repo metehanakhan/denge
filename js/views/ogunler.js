@@ -1,6 +1,7 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi } from '../store.js';
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
+import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { ortak } from '../ortak.js';
@@ -23,6 +24,8 @@ let oneriAcik = false; // K8: öneriler kapalı ayrıntı kartı; açılınca ot
 const OGUN_YONELME = { Kahvaltı: 'Kahvaltıya', Sahur: 'Sahura', Öğle: 'Öğle yemeğine', Akşam: 'Akşam yemeğine', İftar: 'İftara', 'Ara öğün': 'Ara öğüne' };
 export const ekleYazisi = (ad) => `${OGUN_YONELME[ad] || ad} ekle`;
 export const sablonYazisi = (ad) => `${ad} menünü şablon yap`;
+// Y6 ertesi gün (ANA_PLAN §3.2): telafi kısıtlaması yok, haftalık bütçe dili (haftalık bütçe satırının altında)
+export const ERTESI_GUN = 'Dünkü akşam haftanın içinde; bugün normal planın, telafi yok.';
 
 // "1 kase" × 1,5 → "1,5 kase"
 export function porYaz(mik, por) {
@@ -42,7 +45,8 @@ export function render(kok) {
   const ogrenme = sadeceKayit(tarih);
   const kayit = !!pl.kayit;
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı ölçek (K3)
-  const butceler = kayit ? {} : ogunButceleri(olcek, s.profil);
+  const disarida = disaridaGunu(tarih);
+  const butceler = kayit ? {} : ogunButceleri(olcek, s.profil, { disarida });
   const p = ortak.parametre('oneri');
   if (p) { oneriOgun = p; oneriAcik = true; }
   if (ortak.parametre('ekle')) setTimeout(() => yemekEkleAc({ tarih }), 50);
@@ -83,7 +87,8 @@ export function render(kok) {
         <div class="haftalik-butce">
           <div class="satir arasi"><span class="ikincil kucuk">${hb.programHaftasi ? `${hb.programHaftasi}. hafta` : 'Bu hafta'} (${hb.gunSay} gün kayıt)</span><b>${sayi(hb.yenen)} / ${sayi(hb.butce)} kcal</b></div>
           ${mezura({ deger: hb.yenen, hedef: Math.max(1, hb.butce), yazi: false, birim: 'kcal bu hafta', asim: true })}
-          ${butceAsim ? `<span class="ikincil kucuk">Haftada ${sayi(-hb.fark)} kcal üstünde; normal planına dön, aç kalma.</span>` : ''}
+          ${butceAsim ? `<span class="ikincil kucuk">Haftada ${sayi(-hb.fark)} kcal üstünde; normal planına dön, aç kalma.</span>`
+            : disaridaGunu(gunEkle(tarih, -1)) ? `<span class="ikincil kucuk" data-disarida-ertesi>${ERTESI_GUN}</span>` : ''}
         </div>` : ''}
       ${t.kayit ? (g?.tamam
         ? `<button class="dugme ikincil-d tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Gün tamamlandı, geri al</button>`
@@ -130,7 +135,7 @@ export function render(kok) {
       </div>
     </section>`;
 
-  const oneriler = yemekOnerileri({ kalan: ogrenme ? Math.max(kalan, 500) : kalan, proteinAcik: t.p < pl.protein * 0.6, ogun: aktifOneri, tarih });
+  const oneriler = yemekOnerileri({ kalan: ogrenme ? Math.max(kalan, 500) : kalan, proteinAcik: t.p < pl.protein * 0.6, ogun: aktifOneri, tarih, disarida });
   const oneriVar = ogrenme || kalan > 80;
   // K8: öneriler kapalı ayrıntı kartı (Bugün'den ?oneri= ile gelinirse açık); açıklama paragrafı yok
   const oneriKart = `

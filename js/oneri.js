@@ -47,8 +47,11 @@ function tohum(str) {
   return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
 }
 
-export function yemekOnerileri({ kalan, proteinAcik, ogun, adet = 6, tarih = anahtar() }) {
+// Y6: dışarıda yemek günü (calc.disaridaGunu) kahvaltı ve öğle önerileri protein ağırlıklı (protein açığı gibi ağırlık);
+// böbrek nedeniyle protein önerisi kapalıysa (proteinOnerisiKapali) bu ağırlık da yok.
+export function yemekOnerileri({ kalan, proteinAcik, ogun, adet = 6, tarih = anahtar(), disarida = false }) {
   if (kalan < 80) return [];
+  const proteinAgir = proteinAcik || (disarida && (ogun === 'kahvalti' || ogun === 'ogle'));
   const rnd = tohum(tarih + ogun);
   const ust = Math.min(kalan, ogun === 'ara' ? 300 : 750);
   const adaylar = [];
@@ -59,7 +62,7 @@ export function yemekOnerileri({ kalan, proteinAcik, ogun, adet = 6, tarih = ana
     if (kcal < 50 || kcal > ust) continue;
     const proteinYog = (b.p * 4) / Math.max(b.k, 1); // protein kalorisi oranı
     const lifYog = (b.l || 0) / Math.max(b.k, 1) * 100;
-    let puan = proteinYog * (proteinOnerisiKapali() ? 0 : proteinAcik ? 3 : 1.5) + lifYog * 0.08 + (b.k <= 120 ? 0.25 : b.k <= 250 ? 0.1 : -0.1) + rnd() * 0.35;
+    let puan = proteinYog * (proteinOnerisiKapali() ? 0 : proteinAgir ? 3 : 1.5) + lifYog * 0.08 + (b.k <= 120 ? 0.25 : b.k <= 250 ? 0.1 : -0.1) + rnd() * 0.35;
     adaylar.push({ b, porAd, g, kcal: Math.round(kcal), protein: Math.round((b.p * g) / 100), puan });
   }
   adaylar.sort((a, b) => b.puan - a.puan);

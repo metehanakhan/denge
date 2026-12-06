@@ -15,6 +15,7 @@ import { kuvvetSeyri, HAFTALAR_K } from './antrenman.js';
 import { elOlculeri } from './ayristir.js';
 import { UYKU_BANDI, UYKU_KISA } from './saglik.js';
 import { store } from './store.js';
+import { disaridaVerisi } from './disarida.js';
 import { ikon, esc, sayi, ondalik } from './ui.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
@@ -129,11 +130,9 @@ const TANIM = [
     };
   } },
   { no: 8, id: 'disarida', baslik: 'Dışarıda yemek', hesap() {
-    const doner = deger('pilav-ustu-doner', por('pilav-ustu-doner', /porsiyon/).g).k;
-    const iskender = deger('iskender', por('iskender', /^1 porsiyon/).g).k;
+    // Y6 (dışarıda yemek rehberi) ile aynı veri: disarida.js
+    const { doner, iskender, cigDurum, cigPorsiyon } = disaridaVerisi();
     const evDurum = tarif('ev-tavuk-durum').deger.k;
-    const cigDurum = deger('cig-kofte-durum', por('cig-kofte-durum', /adet/).g).k;
-    const cigPorsiyon = deger('cig-kofte', por('cig-kofte', /porsiyon/).g).k;
     return {
       veri: { doner, iskender, evDurum, cigDurum, cigPorsiyon },
       metin: `Pilav üstü döner ${sayi(doner)} kcal, İskender ${sayi(iskender)} kcal, evde tavuk dürüm ${sayi(evDurum)} kcal. Çiğ köfte dürüm ${sayi(cigDurum)} kcal; marula sarılı porsiyon ${sayi(cigPorsiyon)} kcal.`,
