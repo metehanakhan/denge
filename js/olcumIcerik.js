@@ -12,6 +12,7 @@ export const BEDEN_BUL = {
   boyun: { isaret: [['Âdem elması', 0.5694, 0.4467]], cizgi: [0.2674, 0.5068, 0.6768] },
   omuz: { isaret: [['Omuz başı', 0.0655, 0.5025]], cizgi: [0.0654, 0.5248, 0.9345] },
   gogus: { isaret: [['Meme ucu hizası', 0.3828, 0.5391]], cizgi: [0.1003, 0.5397, 0.8997] },
+  kol: { isaret: [['Omuz ile dirseğin ortası', 0.618, 0.5247]], cizgi: [0.3556, 0.4716, 0.6501] },
   karin: { isaret: [['Göbek deliği', 0.4573, 0.5445]], cizgi: [0.1004, 0.5453, 0.9] },
   kalca: { isaret: [['Kalçanın en çıkıntılı yeri', 0.1003, 0.5097]], cizgi: [0.1001, 0.535, 0.8997] },
 };
