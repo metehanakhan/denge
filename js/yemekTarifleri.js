@@ -1548,8 +1548,9 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'iskembe-corbasi': {
-    porsiyon: 6, sure: 150, pismisG: 1950,
-    gerekce: '2,5 litre suda işkembe uzun süre haşlanırken yaklaşık 1,4 litre su buharlaşır.',
+    // [D] düdüklüde 1 saat ~100 g, açık tencerede 15 dk ~360 g: 890 + 1500 − 460 = 1930. İşkembenin [U] %30 haşlama kaybı suya geçer, toplam değişmez.
+    porsiyon: 6, sure: 150, pismisG: 1930,
+    gerekce: 'Düdüklü kapalı olduğu için 1 saatte yalnız ~100 g su kaybolur; çorba açık tencerede 15 dakika kaynarken ~360 g daha buharlaşır.',
     malzemeler: [
       m('dana-kusbasi-cig', 500, '500 g', 'Temizlenmiş işkembe'),
       m('tereyagi', 40, '3 yemek kaşığı'),
@@ -1560,7 +1561,7 @@ export const YEMEK_TARIFLERI = {
       m('sarimsak', 20, '4 diş'),
     ],
     adimlar: [
-      { m: 'İşkembeyi iyice yıka, düdüklü tencerede 2,5 litre suyla haşla; düdük ötmeye başlayınca kısık ateşte 60 dakika pişir.', dk: 60, mal: ['dana-kusbasi-cig'] },
+      { m: 'İşkembeyi iyice yıka, düdüklü tencerede 1,5 litre suyla haşla; düdük ötmeye başlayınca kısık ateşte 60 dakika pişir.', dk: 60, mal: ['dana-kusbasi-cig'] },
       { m: 'İşkembeyi çıkar, ince şeritler hâlinde doğra; suyunu ayır.' },
       { m: 'Tereyağında unu 2 dakika kavur, haşlama suyunu çırparak ekle, işkembeyi koyup 15 dakika kaynat.', dk: 15, mal: ['tereyagi', 'bugday-unu'] },
       { m: 'Yumurta, süt ve limon suyunu çırp; çorbadan 2 kepçe ekleyip ılıştır, tencereye dök ve 2 dakika karıştır.', mal: ['haslanmis-yumurta', 'sut-tam-yagli', 'limon-suyu'] },
@@ -1645,8 +1646,9 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'kelle-paca': {
-    porsiyon: 5, sure: 200, pismisG: 1510,
-    gerekce: '3 litre suda kelle ve paça saatlerce kaynarken suyun yarıdan fazlası buharlaşır.',
+    // [D] düdüklüde 2 saat ~200 g, açık tencerede 10 dk ~240 g: 720 + 1250 − 440 = 1530. Kemikler malzeme gramında yok.
+    porsiyon: 5, sure: 200, pismisG: 1530,
+    gerekce: 'Düdüklü kapalı olduğu için 2 saatte yalnız ~200 g su kaybolur; çorba açık tencerede 10 dakika kaynarken ~240 g daha buharlaşır.',
     malzemeler: [
       m('dana-kusbasi-cig', 600, '~600 g (1 kuzu kellesi ve 4 paça)', 'Kelle ve paça eti'),
       m('tereyagi', 50, '3,5 yemek kaşığı'),
@@ -1654,7 +1656,7 @@ export const YEMEK_TARIFLERI = {
       m('limon-suyu', 40, '1 limonun suyu'),
     ],
     adimlar: [
-      { m: 'Kelle ve paçaları iyice yıka, düdüklü tencerede 3 litre suyla haşla; düdük ötmeye başlayınca kısık ateşte 60 dakika pişir.', dk: 60, mal: ['dana-kusbasi-cig'] },
+      { m: 'Kelle ve paçaları iyice yıka, düdüklü tencerede 1,25 litre suyla haşla; düdük ötmeye başlayınca kısık ateşte 60 dakika pişir.', dk: 60, mal: ['dana-kusbasi-cig'] },
       { m: 'Düdüklüyü açmadan 60 dakika daha kısık ateşte tut. Kemikleri çıkar, etleri ayıkla; suyunu süz.', dk: 60 },
       { m: 'Etleri süzülmüş suya geri koy, 10 dakika kaynat ve tuzla.', dk: 10 },
       { m: 'Tereyağını erit, dövülmüş sarımsağı ekleyip 1 dakika çevir, çorbanın üstüne dök.', mal: ['tereyagi', 'sarimsak'] },
