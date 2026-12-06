@@ -2828,7 +2828,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
   background: rgb(var(--k-metin) / .07); color: var(--metin-guclu); font-size: .8125rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 :root[data-tema="acik"] .bm-mono { background: #EEF2F0; }
 .beden-k .beden-sonuc { gap: var(--b-4); align-items: center; }
-.beden-k .beden-dev { min-width: 84px; padding: var(--b-3) var(--b-2); border-radius: var(--r-2); font-size: 2.5rem; font-weight: 800; letter-spacing: -.04em; line-height: 1;
+.beden-k .beden-dev, .ub-sonuc .beden-dev { min-width: 84px; padding: var(--b-3) var(--b-2); border-radius: var(--r-2); font-size: 2.5rem; font-weight: 800; letter-spacing: -.04em; line-height: 1;
   background: linear-gradient(160deg, rgb(255 122 92 / .2), rgb(255 122 92 / .05)); color: var(--vurgu-yazi); }
 .beden-k .beden-dev.uzun { font-size: 1.5rem; letter-spacing: -.02em; }
 .beden-k .beden-dev.yok { background: rgb(var(--k-metin) / .06); color: var(--soluk); font-size: 1.5rem; }

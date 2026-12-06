@@ -151,8 +151,8 @@ export function bedenKartiDoldur(kok) {
 }
 
 // ---------- Beden cilası: sunum parçaları (saf; hesap motoru beden.js'te, burada yalnız gösterim) ----------
-// Marka adının baş harfleri (logo değil, yalnız tipografi): "H&M", "LC", "EN" olduğu gibi; öbürleri ilk iki harf ("Za").
-// Harf olmayan ikinci karakter (H&M) atlanır: "H".
+// Marka adının baş harfleri (logo değil, yalnız tipografi): çok kelimeli adın kısa ilk kelimesi olduğu gibi ("LC", "EN");
+// öbürleri ilk iki harf ("Za", "As"); harf olmayan ikinci karakter atlanır ("H&M" → "H").
 export function markaMonogram(m) {
   const kelimeler = String(m || '').trim().split(/\s+/);
   const ilk = kelimeler[0] || '';
