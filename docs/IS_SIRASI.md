@@ -27,7 +27,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Seçenek main'de (1.14.x) de varsa düzeltme main'e girer ve v1.14.2'ye dahil olur; yoksa yalnız on/1.15.0.
    - Birim testleri: hamile, emziren ve ikisi birden; 1., 2. ve 5. hafta.
    - Kabul: hiçbir ekranda bu kullanıcıya açık, "kaldı", "aşma" ya da kilo hedefi görünmez. Önce/sonra görüntüsü bu profil için (profiller.mjs'e `hamile` profili eklenir).
-0b. [HAZIR main c93c739 → birleşme 0854d25; on/1.15.0 2640723 → birleşme 39d8629] **[DÜZELT 05:20] GÜVENLİK EKİ, hamile ve emziren kullanıcı (main; sonra on/1.15.0'a birleştir).** Koordinatörün hamile profili çekiminde bulundu. v1.14.2-on bunu bekler.
+0b. [HAZIR main c93c739 → birleşme 0854d25; on/1.15.0 2640723 → birleşme 39d8629] [KABUL 08:50, koordinatör: main 0854d25 bulutta; sira0 41/41, hamile-tarama temiz; hamile profili 360/412 iki temada: oruç kartı yerine gerekçe satırı, Ölçüm'de yağ oranı ve bel hedefleri yerine "geçerli değil" satırı, İlerleme'de bel kartı yok, kuvvet programında "Başlamadan önce doktorunla konuş." H5/H6 on/1.15.0'da, tam teftişte bakılacak] **[DÜZELT 05:20] GÜVENLİK EKİ, hamile ve emziren kullanıcı (main; sonra on/1.15.0'a birleştir).** Koordinatörün hamile profili çekiminde bulundu. v1.14.2-on bunu bekler.
    - H1 (engelleyici): Daha'daki **Aralıklı oruç** kartı kayıt modunda gösterilmez (hamilelikte ve emzirmede oruç önerilmez). Yerine tek satır: "Hamilelik ve emzirmede aralıklı oruç önerilmez." Oruç sürüyorsa kayıt moduna geçişte durdurulur. Ramazan modu da aynı kurala uyar; Modlar'da Ramazan seçeneği kayıt modunda kapalı ve gerekçeli.
    - H2: Ölçüm'de **Vücut kompozisyonu** (yağ oranı), "Bel / boy oranı 0,5'in altı hedef" ve "Bel / kalça oranı 0,85 altı hedef" kayıt modunda gizlenir. Yerine: "Hamilelikte bel ve yağ oranı ölçütleri geçerli değil." İlerleme'deki "Ölçü değişimi: Bel" kartı da gizlenir. Ölçü girişi açık kalır.
    - H3: **Ev kuvvet programı** "Şimdi başla" öncesi kayıt modunda bilgi satırı: "Başlamadan önce doktorunla konuş." Program kendiliğinden başlamaz; görevlerde kuvvet günü yoktur.
@@ -59,18 +59,24 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Tarif kartında "neden hafif" satırı ve karşılaştırma.
    - Birim testi: her tarifin porsiyon kcal'i belgedeki tablonun ±2 kcal içinde.
    - Haftalık menü yeni tarifleri de kullanır.
-6. [HAZIR 690dd6e, on/1.16.0] **KOÇ PAKETİ 2, Planım (30 günlük rutin)** (§2).
+6b. [ ] **[DÜZELT 09:05] Planım ekleri (on/1.16.0).**
+   - (a) **Tek kaynak adım hedefi:** 60 yaş üstünde plan 8.000 adım derken Adım kartı 10.000 gösteriyor. Adım kartı, görev ve plan aynı `adimHedefi()`'nden okusun; 60 yaş üstünde 8.000 (Paluch 2022: 60 yaş üstü 6.000–8.000). Testte 59 ve 61 yaş.
+   - (b) **K8 kararı:** Bugün'deki plan satırı simge ve sayıya iner, en çok 4 kelime (ör. yürüyüş simgesi "30 dk", su simgesi "2,5 L"); 120 kelime sınırı değişmez. K8 kapısına 1.–30. gündeki dolu bir kullanıcı profili eklenir (ör. `yolculuk-15`); o profil de ≤ 120. `tarti-30` 181 ayrı sorun, Sıra 9'a P1 olarak eklenir.
+   - (c) 30 gün takviminde ay geçişinde ay adı ("23 Eki", "1 Kas"). Lejanda "yapıldı / yapılmadı / bugün" anahtarı.
+   - (d) Plan bittikten sonra (demo 46. gün) gün sayfası çağrısı sessizce hiçbir şey yapmıyor. "30 gün tamam" sayfasını açsın.
+   - Önce/sonra: 360/390/412, iki tema, demo/yeni/hamile/60+.
+6. [HAZIR 690dd6e, on/1.16.0] [KABUL 09:05, koordinatör: sira6 ve dersler 20/20; 30 gün takvimi, gün sayfası (yeni, hamile) ve Bugün 360 px'te çekildi. Hafta adları, su ve uyku satırları, hamilede "Doktorunla belirlediğin yürüyüş" ve kuvvet yok: doğru. Ekler 6b'de] **KOÇ PAKETİ 2, Planım (30 günlük rutin)** (§2).
    - `planGunu()`: öğün, su, adım, hareket (kuvvet / yürüyüş / dinlenme, dakika), ölçüm, uyku, günün dersi.
    - Bugün'de "Bugünün planı" satırı ve "30 gün" takvim ekranı.
    - Güvenlik kuralları §2.3.
    - 30 günün birim testleri.
    - Önce/sonra: yeni, demo, hamile ve tarti-30 profilleri.
-7. [HAZIR cbb26a0, on/1.16.0 ffc3152 + plan bağlantısı 0de9cf2] **KOÇ PAKETİ 3, mutfak ve beslenme dersleri** (§3).
+7. [HAZIR cbb26a0, on/1.16.0 ffc3152 + plan bağlantısı 0de9cf2] [KABUL 09:05, koordinatör: "Porsiyon gözü" ve "Ekmek ve pilav" dersleri gün sayfasında; sayılar foods.js ile tutarlı (avuç ızgara tavuk 110 g 182 kcal, yumruk bulgur pilavı 150 g 225 kcal), "Bugün dene" satırı tek ve yapılabilir] **KOÇ PAKETİ 3, mutfak ve beslenme dersleri** (§3).
    - 15 ders; sayılar foods.js'ten hesaplanır.
    - `hikaye-tasma` temiz olmalı.
    - Planın "günün dersi" alanına bağlanır.
    - Sürüm: Koç paketi 1.16.0'a girer, 1.15.0 kalıcı sürümünü bekletmez.
-8. [HAZIR d8104cd, dal claude/anlatim-cilasi-e6d14b] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
+8. [HAZIR d8104cd, dal claude/anlatim-cilasi-e6d14b] [TEFTİŞ BEKLİYOR 09:55, koordinatör: dal eski on/1.15.0 tabanında (d5ffdca7; Sıra 2, 3, 4 ve 0b yok). Önce on/1.15.0 39d8629 ve sonrasına birleştirilsin; hikayeCizim, hikayeler ve views/* çakışmaları anlatım tarafı korunarak, güvenlik (KAYIT_DISI_KARTLAR, hamile-yasak) tarafı ezilmeden çözülsün. Birleşmeden sonra hamile taraması, hikaye-tasma --a1 ve K8 koşulsun. Koordinatör kart kart teftişi birleşmiş uçta yapar. Veri düzeltmeleri (küp şeker 2,8 g, yemek kaşığı yağ 13,5 g) uygun] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
 9. [ ] **30 günlük yolculuk P1 (12 madde):** Denetim notundaki sırayla, ayrı commit'ler. Önce aynı ekranda iki adım hedefi ve ölçü gününün üç yerde farklı olması (tutarlılık), sonra kalanlar.
 10. [ ] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
 11. [HAZIR ff3a574 (is/c)] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
@@ -84,7 +90,7 @@ Sıra boşalmasın diye eklendi. Bir ajan boştaysa ve yukarıdaki maddeler baş
 15. [ ] **1.16.0 Y7, bakımda +2 kg erken uyarı** (§3.3).
 16. [ ] **1.16.0 Z4a, adım eğilimiyle hızlanan harcama** (§3.7). Koordinatör girdisi (`referans.py` ve vektör) gelene kadar yalnız arayüz iskeleti ve testler.
 17. [ ] **1.16.0 Z6-F2, kalan 11 gövde ölçüsü klibi** (§3.5).
-18. [ ] **1.16.0 Z6-F4, ürüne göre beden** (§3.4).
+18. [HAZIR 884b69c, on/1.16.0 7eb7e6a] **1.16.0 Z6-F4, ürüne göre beden** (§3.4).
 19. [ ] **1.16.0 Z5, yemek listesi +150** (§3.6). Koordinatör `docs/besin/LISTE_Z5.md`'yi teslim edince başlar; o zamana kadar bekler.
 20. [ ] **1.15.1 Gizlilik, yapay örnek kilolar (koordinatör kararı, gerekçe yalnız koordinatörde):** `js/demo.js`, `tools/profiller.mjs` ve testlerdeki 120 kg başlangıç kilosu yerine yapay 114 kg kullanılır; §4 referans değerleri, beklenen test sayıları ve önce/sonra görüntüleri buna göre yeniden üretilir. Yeni değer de gerçek bir kişiye ait olmamalı. 1.15.0 kalıcı sürümünü bekletmez.
 
@@ -152,13 +158,18 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR 690dd6e] ajan aff13 · `sira6/planim` (taban on/1.16.0 8cec856 + on/1.15.0 birleşimi) · "Koç paketi 2 Planım: planGunu() yaprak işlev (öğün, su, adım, hareket şablonu, ölçüm, uyku), güvenlik kuralları §2.3, 30 gün ekranı, Bugün'de plan satırı en son (Sıra 4'ten sonra), 30 gün birim testleri; önce/sonra docs/tasarim/onay/sira6/" · Sıra 6
 - [HAZIR cbb26a0] ajan ac4ab · `sira7/dersler` (taban on/1.16.0 8cec856) · "Koç paketi 3: 15 ders js/dersler.js (sayılar foods.js'ten hesaplanır), §5.4'e göre hikâye kartı değil tarif ve alt sayfalarda kısa bilgi kutusu, tarif-ders eşlemesi, gununDersi() dışa aktarılır (plana bağlamayı şef Sıra 6 birleşince yapar); önce/sonra docs/tasarim/onay/sira7/" · Sıra 7
 - [ ] ajan a264b · `sira9/yolculuk-p1` (taban on/1.15.0 82d7991) · "30 günlük denetim P1 (12 madde, her biri ayrı commit): önce adım hedefi tek kaynak ve ölçü günü tek işlev, sonra program bitişi kutlaması, hafta geçişleri, tartı sıçraması, plato, hedef görevi bandı, 1. hafta özeti, dönüş, harcama tutarlılığı, sağlık evet olanlar, günü tamamla, bildirimler; önce/sonra docs/tasarim/onay/sira9/" · Sıra 9
-- [ ] ajan a25c9 · `sira18/urune-gore-beden` (taban on/1.16.0 690dd6e) · "Z6-F4: Bu ürüne bak (2 sayı, en/çevre, sonuç satırları, paçadan kalıp kartı), metin yapıştır, referans kıyafetlerim; ekran görüntüsü sekmesi (ML Kit, yerel eklenti) bu gece kapsam dışı; önce/sonra docs/tasarim/onay/sira18/" · Sıra 18 (Sonraki dalga; 9–17 başka ajanlarla aynı dosyalara dokunduğu ya da Blender yükü getirdiği için atlandı)
+- [HAZIR 884b69c] ajan a25c9 · `sira18/urune-gore-beden` (taban on/1.16.0 690dd6e) · "Z6-F4: Bu ürüne bak (2 sayı, en/çevre, sonuç satırları, paçadan kalıp kartı), metin yapıştır, referans kıyafetlerim; ekran görüntüsü sekmesi (ML Kit, yerel eklenti) bu gece kapsam dışı; önce/sonra docs/tasarim/onay/sira18/" · Sıra 18 (Sonraki dalga; 9–17 başka ajanlarla aynı dosyalara dokunduğu ya da Blender yükü getirdiği için atlandı)
 - [ ] ajan aaf18 · `sira14/disarida-yemek` (taban on/1.16.0 0de9cf2) · "Y6: Bugün dışarıda yiyeceğim çipi (+ menüsü, Bugün öğleden önce), akşama %45–50 bütçe ve tek satır, protein ağırlıklı öneriler, 3 kartlık rehber (ders 8 verisi), ertesi gün telafi yok; öğrenme haftası ve kayıt modunda bütçe ayırma yok; önce/sonra docs/tasarim/onay/sira14/" · Sıra 14 (Sonraki dalga; 10, 13, 15, 16 Sıra 9 ile aynı dosyalara dokunduğu, 17 Blender yükü getirdiği için atlandı)
 
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
-- **v1.14.2-on: BEKLİYOR (05:20).** Sıra 0 main'de KABUL edildi. Kalan tek koşul **Sıra 0b** (H1–H4) main'e girip kabul edilmesi; o zaman burada "GÖNDER: yalnız refs/tags/v1.14.2-on, Pre-release" yazar.
+- **GÖNDER (08:50, koordinatör): yalnız `refs/tags/v1.14.2-on`, Pre-release.**
+  - Etiket main'deki 0854d25'e ya da ondan sonraki, js/ ve sw.js farkı olmayan bir main ucuna konur. SURUM 1.14.2, package.json 1.14.2.
+  - `--all`, `--tags` ve main push yok. `yerel-gecmis` gönderilmez. Etiketi göndermeden önce gizlilik ve ad taraması bir kez daha koşulur.
+  - CI bitince notlara: Actions koşusu, APK imza SHA-256'sının eskisiyle aynı olduğu, sürüm sayfasının "Pre-release" olduğu ve "Latest" olmadığı yazılır.
+
+- **1.15.0 KALICI için kalanlar (09:55, koordinatör):** (1) v1.14.2-on gönderilip CI ve imza doğrulaması notlara yazılsın; (2) Sıra 4b KABUL; (3) Sıra 8 anlatım cilası on/1.15.0'a birleşip KABUL, ya da 1.15.1'e ertelenmesi koordinatör kararıyla; (4) koordinatörün on/1.15.0 ucunda tam bağımsız teftişi (bütün sekmeler, 5 profil, 3 genişlik, iki tema, 30 günlük yolculuk); (5) on/1.15.0'dan v1.15.0-on ön sürümü ve CI. Bunlar tamamlanmadan "KALICI GÖNDER" yazılmaz.
 
 ### Kalıcı sürüm yetkisi (kullanıcı kararı, 6 Aralık 00:39)
 Kullanıcı: "bu uygulamaya uyarsan sorunsuz çalışıyor, kilo verirsin dediğin anda canlıya alabilirsin."
