@@ -255,6 +255,9 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
   border-radius: var(--r-tam); padding: var(--b-2) var(--b-4); font-size: var(--y-14); font-weight: 600; white-space: nowrap;
 }
 .cip[aria-pressed="true"] { background: var(--metin); color: var(--zemin); border-color: var(--metin); }
+/* Sıra 10: Su ayarlarında bardak boyu 4 eşit parça (kaymaz, kesilmez; 360 px'te de tam) */
+.bardak-segment { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b-2); padding-top: var(--b-1); }
+.bardak-segment .cip { padding-inline: 0; text-align: center; min-height: 44px; }
 .secenekler { display: grid; gap: var(--b-2); }
 /* Bölümlü denetim (tek seçim): kategori çiplerinden görsel olarak ayrışır */
 .bolumlu { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-2); background: rgb(var(--k-zemin) / .6); border: 1px solid rgb(var(--k-cizgi) / .7); }
