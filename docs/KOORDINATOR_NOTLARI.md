@@ -453,6 +453,9 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — Sıra 7 biçim kararı (6 Aralık)
+- KOC_PAKETI §3 dersleri "hikâye konusu, 2–3 kart" olarak tarif ediyor; daha sonra yazılan §5.4 "dersler hikâye kartı olarak değil, tarif ve plan ekranlarında kısa bilgi kutuları" diyor. Yeni olan §5.4 uygulandı (ayrıca `hikayeler.js` anlatım oturumunda). Koordinatör aksini isterse ders verisi (`js/dersler.js`) hikâyeye de bağlanabilir.
+
 ### SIRA 4 HAZIR — ONAY BEKLİYOR: P0-3 Bugün düzeni (6 Aralık; dal `sira4/bugun-duzeni`, on/1.15.0 faf9df8'den; push, etiket ve APK yok, sürüm değişmedi) — on/1.15.0'a birleşti (82d7991; birleşme sonrası birim 586/586, duman 28/28, hamile taraması, hikâye, taşma, K8 temiz)
 - **Yer:** "Bugünün görevi" göstergenin hemen altında, Adım/Su'nun üstünde (aynı `--sira:1`, DOM sırası). Eski yerinde (sağ blok, `--sira:5`) kopya yok.
 - **Görünüm:** İnce tek satır. Solda görevin konusuna göre ortak `simgeKutusu` (32 px; tartı → kilo, kart → kartlar, bilinmeyen → program), ortada "Bugünün görevi · 2/3 tamam" ve görev, sağda işaret dairesi. "Nasıl?" görev ile işaret arasında. Dokunma davranışı aynı: metin görevin işini açar, "Nasıl?" anlatımı, rozet programı.
