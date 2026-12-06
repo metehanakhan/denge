@@ -402,7 +402,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `kunefe` | Künefe | tarifli | — | tarif ✓, foto ✓ |
 | `kadayif` | Tel kadayıf (cevizli) | tarifli | — | tarif ✓, foto bekliyor |
 | `sekerpare` | Şekerpare | tarifli | — | tarif ✓, foto bekliyor |
-| `tulumba` | Tulumba tatlısı | tarifli | — | tarif ✓, foto bekliyor |
+| `tulumba` | Tulumba tatlısı | tarifli | — | tarif ✓, foto ✓ |
 | `revani` | Revani | tarifli | — | tarif ✓, foto bekliyor |
 | `sutlac` | Sütlaç | tarifli | `firin-sutlac-az-sekerli`* | tarif ✓, foto ✓ |
 | `kazandibi` | Kazandibi | tarifli | — | tarif ✓, foto bekliyor |

@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (97)
+## Fotoğraf bekleyen tarifli kayıtlar (96)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -113,7 +113,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `durum-tavuk-sis`: Tavuk şiş dürüm
 - `kadayif`: Tel kadayıf (cevizli)
 - `sekerpare`: Şekerpare
-- `tulumba`: Tulumba tatlısı
 - `revani`: Revani
 - `kazandibi`: Kazandibi
 - `puding`: Puding (çikolatalı)

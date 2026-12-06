@@ -47,6 +47,7 @@ export const YEMEK_GORSELLERI = {
   'sosisli-sandvic': { alt: 'Beyaz tabakta iki sosisli sandviç, tam üstten', foto: 'alleksana' },
   'et-sote': { alt: 'Desenli tabakta biberli et sote, tam üstten', foto: 'Collab Media' },
   'durum-doner-tavuk': { alt: 'Tabakta tavuk dürüm ve patates kızartması, tam üstten', foto: 'Cristhian David Duarte' },
+  tulumba: { alt: 'Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten', foto: 'elif tekkaya' },
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
   'omlet-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'omlet-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -135,7 +136,6 @@ export const YEMEK_GORSELLERI = {
   'durum-tavuk-sis': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kadayif: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   sekerpare: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  tulumba: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   revani: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kazandibi: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   puding: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },

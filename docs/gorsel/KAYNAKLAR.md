@@ -81,6 +81,14 @@ Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozu
 | `img/yemek/et-sote.webp` | `et-sote` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | Desenli tabakta biberli et sote, tam üstten |
 | `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-wrap-with-fries-on-plate-32538756/ | Cristhian David Duarte | Pexels License | Tabakta tavuk dürüm ve patates kızartması, tam üstten |
 
+## G4 parti 4, indirme tarihi 6 Aralık 2026
+
+Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumba, şekerpare, revani, kazandibi, ezogelin, yoğurt çorbası). Eşleşen ve tam üstten tabakta olan yalnız tulumba; diğerleri eğik, çoklu kapta ya da başlığı belirsiz.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/tulumba.webp` | `tulumba` | https://www.pexels.com/photo/brown-cookies-on-white-ceramic-plate-5939293/ | elif tekkaya | Pexels License | Pexels başlığı otomatik ("cookies"); fotoğraf tulumba, fıstık sosuyla |
+
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
 `img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).

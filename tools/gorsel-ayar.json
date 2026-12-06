@@ -516,6 +516,18 @@
       ],
       "ek": false,
       "alt": "Tabakta tavuk dürüm ve patates kızartması, tam üstten"
+    },
+    {
+      "id": "tulumba",
+      "kaynak": "pexels-5939293",
+      "url": "https://images.pexels.com/photos/5939293/pexels-photo-5939293.jpeg",
+      "daire": [
+        0.4933,
+        0.6933,
+        0.4356
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten"
     }
   ]
 }
