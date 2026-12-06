@@ -43,6 +43,22 @@ test('hassasiyet: tarifin 100 g değeri kaydın 100 g kcal değerinin ±%10 içi
   }
 });
 
+test('tarif sayısal kararları (7 Aralık): kadayıf kendi kaydıyla, kazandibi tepsi şekeri hesapta, düdüklüde litrelerce buharlaşma yok', () => {
+  for (const id of ['kunefe', 'kadayif']) {
+    const fidler = YEMEK_TARIFLERI[id].malzemeler.map((x) => x.fid);
+    assert.ok(fidler.includes('tel-kadayif') && !fidler.includes('bugday-unu'), id + ': tel kadayıf undan hesaplanmamalı');
+  }
+  const kd = YEMEK_TARIFLERI.kazandibi;
+  assert.ok(kd.adimlar.some((a) => /şeker/.test(a.m) && /tepsi/.test(a.m) && a.mal?.includes('seker')), 'kazandibi: tepsi şekeri adımda malzeme olarak');
+  // Düdüklüde haşlanan çorbalar: pişmiş ağırlık, malzeme + adımdaki su − en çok %25 (kapalı kapta buharlaşma az)
+  for (const id of ['iskembe-corbasi', 'kelle-paca']) {
+    const t = YEMEK_TARIFLERI[id];
+    const litre = Number(/([\d,]+) litre/.exec(t.adimlar[0].m)[1].replace(',', '.'));
+    const ham = t.malzemeler.reduce((a, x) => a + x.g, 0) + litre * 1000;
+    assert.ok(t.pismisG >= ham * 0.75, `${id}: ${t.pismisG} g < ${ham} g'ın %75'i`);
+  }
+});
+
 test('malzemeler foods.js\'te var, gram ve ev ölçüsü dolu; pişmiş ağırlığın gerekçesi yazılı', () => {
   for (const [id, t] of Object.entries(YEMEK_TARIFLERI)) {
     assert.ok(t.gerekce?.length > 10, id + ': pismisG gerekçesi');
