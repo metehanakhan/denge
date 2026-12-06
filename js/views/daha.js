@@ -485,6 +485,7 @@ function hakkindaAc() {
       <p>Kalori, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, reklamsız ve hesapsız açık kaynak sağlık uygulaması.</p>
       <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
       <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
+      <button class="dugme hayalet tam" data-foto-kaynak>Fotoğraf kaynakları</button>
       <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: ${tire("Mifflin-St Jeor")} (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
       <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
@@ -494,7 +495,8 @@ function hakkindaAc() {
           <button class="dugme hayalet tam" data-demo="ilk">İlk gün durumuna getir</button>
           <button class="dugme tehlike tam" data-demo="temizle">Demo veriyi temizle</button>
         </div></div>` : ''}`,
-    onAc: (sayfa, kapat) => sayfa.addEventListener('click', (e) => {
+    onAc: (sayfa, kapat) => sayfa.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-foto-kaynak]')) { (await import('../yemekGorsel.js')).fotoKaynaklariAc(); return; }
       const d = e.target.closest('[data-demo]');
       if (d) demoUygula(d.dataset.demo, kapat);
     }),

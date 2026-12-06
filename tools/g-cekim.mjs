@@ -48,6 +48,7 @@ const SAHNELER = {
   'g2b-baklava-ust': [ac('baklava')], 'g2b-fasulye-ust': [ac('zeytinyagli-taze-fasulye')],
   // G4: fotoğrafsız tarifli kayıt (tabak çizimi) ve ikame malzemeli tarif
   'g4-kunefe': [ac('kunefe')], 'g4-kunefe-malz': [ac('kunefe'), kaydir('#ba-malz')],
+  'foto-kaynak': [`(await import('/js/yemekGorsel.js')).fotoKaynaklariAc(); return 'kaynaklar';`],
   adim: [ac('kisir'), `document.querySelector('[data-adim-adim]').click(); return 'adım';`, `document.querySelector('[data-sonraki]').click(); return '2';`, `document.querySelector('[data-sonraki]').click(); return '3';`],
 };
 const secili = argv.length ? argv : Object.keys(SAHNELER).filter((s) => !s.startsWith('g2b-') && !s.startsWith('g4-'));

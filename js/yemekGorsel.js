@@ -188,3 +188,19 @@ export function tarifGorseli(id) {
 
 // Fotoğrafı olmayan yemekte yer tutucu: tasarımlı tabak çizimi (KOC_PAKETI §5.2; uydurma görsel yok).
 export const TABAK_CIZIMI = '<svg class="tabak-cizim" viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="50" r="34" class="tc-dis"/><circle cx="60" cy="50" r="23" class="tc-ic"/><path d="M12 24v52M8 24v10a4 4 0 0 0 8 0V24M108 24c-5 4-6 12-6 18h6v34" class="tc-catal"/></svg>';
+
+// Ayarlar > Hakkında > Fotoğraf kaynakları (KOC_PAKETI §5.2): fotoğrafçılara teşekkür. Tam kayıt docs/gorsel/KAYNAKLAR.md.
+export async function fotoKaynaklariAc() {
+  const [{ sayfaAc, esc }, { FOODS }] = await Promise.all([import('./ui.js'), import('./foods.js')]);
+  const ad = new Map(FOODS.map((f) => [f.id, f.ad]));
+  const kisi = new Map();
+  for (const [id, g] of Object.entries(YEMEK_GORSELLERI)) if (!g.eksik && g.foto) kisi.set(g.foto, [...(kisi.get(g.foto) || []), ad.get(id) || id]);
+  const satirlar = [...kisi.entries()].sort((a, b) => a[0].localeCompare(b[0], 'tr'))
+    .map(([k, l]) => `<div class="liste-ogesi"><span class="esnek"><b>${esc(k)}</b><span>${esc(l.join(', '))}</span></span></div>`).join('');
+  sayfaAc({
+    baslik: 'Fotoğraf kaynakları',
+    icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten, Pexels Lisansı ile alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Fotoğrafçılara teşekkürler.</p>
+      <div class="liste">${satirlar}</div>
+      <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>`,
+  });
+}
