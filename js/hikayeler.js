@@ -274,7 +274,7 @@ function sozluk(b) {
       v(b.tartilar ? C.tartiMini(b.tartilar) : C.trend(), 'Trend gürültüyü süzer', 'Tartı bir gün 1 kg artsa da trend yalnızca biraz kıpırdar. Yönüne bak.', b.kayit ? {} : { kucuk: 'İlk 2 haftada tartı 2–4 kg hızlı düşebilir; bunun çoğu su ve glikojen.' }),
     ],
     bki: [
-      v(b.bki && boyM ? C.denklem([`${kg(b.kilo)} kg`, 'kilon'], '÷', [`${String(Math.round(boyM * boyM * 100) / 100).replace('.', ',')} m²`, `boyunun karesi (${String(boyM).replace(".", ",")} m)`], [`${ondalik(Math.round(b.bki * 10) / 10)} kg/m²`, 'senin BKİ’n']) : C.sayiKart('kg ÷ boy²', 'beden kitle indeksi'), 'Kilonun boyuna göre ölçüsü', 'Kilonun, metre cinsinden boyunun karesine bölümü.'),
+      v(b.bki && boyM ? C.denklem([`${kg(b.kilo)} kg`, 'kilon'], '÷', [`${String(Math.round(boyM * boyM * 100) / 100).replace('.', ',')} m²`, 'boyunun karesi'], [`${ondalik(Math.round(b.bki * 10) / 10)} kg/m²`, 'senin BKİ’n']) : C.sayiKart('kg ÷ boy²', 'beden kitle indeksi'), 'Kilonun boyuna göre ölçüsü', 'Kilonun, metre cinsinden boyunun karesine bölümü.'),
       v(C.bkiSkala(b.bki), 'Sınırlar: 25 ve 30', '18,5–24,9 normal, 25–29,9 fazla kilolu, 30 ve üstü obezite.', { kucuk: 'Kas ile yağı ayırmaz, bu yüzden bel ölçüsüyle birlikte değerlendirilir.' }),
     ],
     yogunluk: [

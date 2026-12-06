@@ -773,7 +773,7 @@ export function telefonEkran(tur = 'liste', { metin = '', sayi1 = '', satirlar =
     oneri: `${baslik('Akşam için')}${satirlar.slice(0, 3).map(([a, d], i) => satir(64 + i * 36, a, d, { g: 0.15 * i })).join('')}${yazi(150, 196, 'kalan bütçene göre', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`,
     hafta: `${yazi(X0, 52, 'Cumartesi', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(60, 'Menemen', '', { g: 0.1 })}${satir(94, 'Lahmacun', '', { g: 0.2 })}${yazi(X0, 146, 'Pazar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(154, 'Mangal', '', { g: 0.3 })}`,
   }[tur] || '';
-  return S(`<rect class="hk-tel" x="80" y="10" width="140" height="${metin ? 208 : 220}" rx="24"/><rect class="hk-z" x="88" y="22" width="124" height="${metin ? 188 : 200}" rx="14"/>${kutu(136, 14, 28, 5, 2.5, 'hk-u')}${ekran}${metin ? yazi(150, 234, metin, { sinif: 'hk-soluk', boy: 13, agirlik: 600 }) : ''}`);
+  return S(`<rect class="hk-tel" x="80" y="10" width="140" height="${metin ? 208 : 220}" rx="24"/><rect class="hk-z" x="88" y="22" width="124" height="${metin ? 188 : 200}" rx="14"/>${kutu(136, 14, 28, 5, 2.5, 'hk-u')}${ekran}${metin ? yazi(150, 230, metin, { sinif: 'hk-soluk', boy: 13, agirlik: 600 }) : ''}`);
 }
 
 // Arama kutusu ve sonuçlar (en yakın yemeği seç)
