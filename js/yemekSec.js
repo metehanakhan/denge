@@ -323,7 +323,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const b = e.target.closest('[data-besin]');
     if (b) {
       const besin = besinBul(b.dataset.besin) || cevrimiciOnbellek.get(b.dataset.besin);
-      if (besin) porsiyonAc(besin, { tarih, ogun, onBitti: () => { aramaGirdi.value = ''; sorgu = ''; sekmeCiz(); listeCiz(); } });
+      const onBitti = () => { aramaGirdi.value = ''; sorgu = ''; sekmeCiz(); listeCiz(); };
+      // Tarifli ya da fotoğraflı yemekte önce ayrıntı sayfası (KOC_PAKETI §5.5); diğerlerinde doğrudan porsiyon.
+      if (!besin) return;
+      // Ayrıntı modülleri ilk yüklemede yok (tarifler.js'i çeker); küçük görsel kaydı dokununca, ayrıntı yalnız gerekirse yüklenir.
+      import('./yemekGorsel.js')
+        .then((G) => (G.AYRINTILI.has(besin.id) && FOODS.includes(besin) ? import('./besinAyrinti.js').then((B) => B.besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc })) : porsiyonAc(besin, { tarih, ogun, onBitti })))
+        .catch(() => porsiyonAc(besin, { tarih, ogun, onBitti }));
       return;
     }
     if (e.target.closest('[data-hizli]')) { hizliEkleAc({ tarih, ogun }); return; }

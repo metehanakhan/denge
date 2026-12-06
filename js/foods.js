@@ -389,6 +389,11 @@ export const FOODS = [
   { id: "pirinc-cig", ad: "Pirinç (çiğ)", kat: "Ekmek & Tahıl", k: 365, p: 7.1, c: 80, f: 0.7, l: 1.3, s: 5, por: [["1 su bardağı", 180], ["1 yemek kaşığı", 13]] },
   { id: "bulgur-cig", ad: "Bulgur (çiğ, pilavlık)", kat: "Ekmek & Tahıl", k: 342, p: 12.3, c: 75.9, f: 1.3, l: 18.3, s: 17, por: [["1 su bardağı", 160], ["1 yemek kaşığı", 11]] },
   { id: "makarna-cig", ad: "Makarna (çiğ, kuru)", kat: "Ekmek & Tahıl", k: 371, p: 13, c: 74.7, f: 1.5, l: 3.2, s: 6, por: [["1 paket", 500], ["1 su bardağı", 100]] },
+  // G penceresi (görsel tarifler) malzemeleri, USDA FoodData Central SR Legacy.
+  // FDC 168936 "Wheat flour, white, all-purpose, enriched, bleached".
+  { id: "bugday-unu", ad: "Buğday unu (beyaz)", kat: "Ekmek & Tahıl", k: 364, p: 10.3, c: 76.3, f: 1, l: 2.7, s: 2, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 120]] },
+  // FDC 169698 "Cornstarch".
+  { id: "misir-nisastasi", ad: "Mısır nişastası", kat: "Ekmek & Tahıl", k: 381, p: 0.3, c: 91.3, f: 0.1, l: 0.9, s: 9, por: [["1 yemek kaşığı", 8], ["1 su bardağı", 130]] },
   { id: "dana-kiyma-cig", ad: "Dana kıyma (çiğ, orta yağlı)", kat: "Et, Tavuk & Balık", k: 215, p: 18.6, c: 0, f: 15, l: 0, s: 66, por: [["250 g paket", 250], ["500 g paket", 500]] },
   { id: "dana-kusbasi-cig", ad: "Dana kuşbaşı (çiğ)", kat: "Et, Tavuk & Balık", k: 158, p: 21, c: 0, f: 8.2, l: 0, s: 62, por: [["250 g paket", 250], ["500 g paket", 500]] },
   { id: "tavuk-gogsu-cig", ad: "Tavuk göğsü (çiğ, derisiz)", kat: "Et, Tavuk & Balık", k: 120, p: 22.5, c: 0, f: 2.6, l: 0, s: 45, por: [["1 adet (yarım göğüs)", 170], ["500 g paket", 500]] },

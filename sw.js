@@ -1,7 +1,8 @@
 // Denge servis çalışanı: uygulama kabuğunu önbelleğe alır, internet olmadan açılmasını sağlar.
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
-// aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır).
+// aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
+// zeminler önceden, her yemeğin fotoğrafı ilk açılışta.
 const SURUM = 'denge-v1.15.0';
 const DOSYALAR = [
   './',
@@ -103,6 +104,11 @@ const DOSYALAR = [
   './privacypolicy.html',
   './js/sayfalar.js',
   './js/yemekSec.js',
+  './js/yemekGorsel.js',
+  './js/yemekTarifleri.js',
+  './js/besinAyrinti.js',
+  './img/yemek/zemin-koyu.webp',
+  './img/yemek/zemin-acik.webp',
   './js/views/bugun.js',
   './js/views/ogunler.js',
   './js/views/vucut.js',

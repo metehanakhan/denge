@@ -2675,3 +2675,47 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .uclu-ist .deger { font-size: 1.25rem; line-height: 1.2; }
 .uclu-ist .deger small { display: block; font-size: .75rem; font-weight: 500; color: var(--metin-2); }
 .bh-paylas { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--b-2); }
+/* ---------- Besin ayrıntı ve adım adım pişir (G penceresi; KOC_PAKETI §5.1, §5.5) ---------- */
+/* Yemek fotoğrafı saydam (tabak + gölge); zemin temaya göre: gece sıcak koyu taş, gün keten. Tek dosya iki temada. */
+.ba-kapak { position: relative; margin: 0 calc(-1 * var(--b-5)); aspect-ratio: 16 / 10; overflow: hidden; background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
+:root[data-tema="acik"] .ba-kapak { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
+.ba-kapak img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.ba-kapak figcaption { position: absolute; right: var(--b-3); bottom: var(--b-2); font-size: .6875rem; color: rgb(255 255 255 / .72); text-shadow: 0 1px 2px rgb(0 0 0 / .6); }
+:root[data-tema="acik"] .ba-kapak figcaption { color: rgb(40 32 24 / .7); text-shadow: none; }
+.ba-temsili { position: absolute; left: var(--b-3); bottom: var(--b-2); font-size: .6875rem; font-weight: 600; padding: 2px var(--b-2); border-radius: var(--r-tam); background: rgb(0 0 0 / .45); color: #fff; }
+.ba-baslik .ikincil { margin-top: var(--b-1); }
+.ba-kutular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b-2); }
+.ba-kutu { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: var(--b-3) var(--b-2); border-radius: var(--r-1); background: var(--yuzey-2); border: var(--kart-cerceve); }
+.ba-kutu .deger { font-size: 1.125rem; font-weight: 760; font-stretch: var(--rakam); color: var(--metin-guclu); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-kutu.ana .deger { font-size: 1.375rem; }
+.ba-kutu .etiket { display: flex; align-items: center; gap: 4px; font-size: .75rem; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ba-kutu .etiket i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.ba-olcek { display: flex; align-items: center; justify-content: space-between; gap: var(--b-3); }
+.ba-olcek .etiket { font-weight: 650; color: var(--metin-guclu); }
+.ba-olcek .adimlayici b { min-width: 7.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.ba-malzeme { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--b-1); }
+.ba-malzeme li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: var(--b-3); padding: var(--b-1) 0; }
+.ba-mf { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 760; font-size: 1.25rem; color: var(--metin-2); background: var(--yuzey-2); border: var(--kart-cerceve); }
+.ba-mm { display: flex; flex-direction: column; min-width: 0; }
+.ba-mm b { font-weight: 640; color: var(--metin-guclu); }
+.ba-mm span { font-size: var(--y-14); color: var(--soluk); }
+.ba-malzeme small { font-size: var(--y-14); color: var(--metin-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ba-adimlar { margin: 0 0 var(--b-2); padding: 0; list-style: none; counter-reset: adim; display: grid; gap: var(--b-3); }
+.ba-adimlar li { counter-increment: adim; position: relative; padding-left: 38px; }
+.ba-adimlar li::before { content: counter(adim); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ince); display: grid; place-items: center; font-weight: 800; font-size: var(--y-12); color: var(--metin); }
+.ba-adimlar li .rozet { margin-top: var(--b-1); }
+.ba-hafif { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ust ok" "ad ok"; align-items: center; gap: 2px var(--b-3); width: 100%; text-align: left; padding: var(--b-3) var(--b-4); border-radius: var(--r-kucuk); background: rgb(var(--k-zemin) / .45); border: 1px solid rgb(var(--k-cizgi) / .7); color: var(--metin); }
+.ba-hafif-ust { grid-area: ust; } .ba-hafif-ust b { color: var(--nane); }
+.ba-hafif-ad { grid-area: ad; font-size: var(--y-14); color: var(--metin-2); }
+.ba-hafif .ikon { grid-area: ok; color: var(--soluk); }
+.ba-baska { align-self: center; }
+.ba-malz-ust { margin: calc(-1 * var(--b-2)) var(--b-1) var(--b-1); flex-wrap: wrap; gap: 0 var(--b-3); }
+/* Adım adım */
+.adim-modu .sayfa-govde { gap: var(--b-4); }
+.am-ilerleme { height: 4px; margin: 0; border-radius: var(--r-tam); background: var(--yuzey-2); overflow: hidden; flex: none; }
+.am-ilerleme i { display: block; height: 100%; width: 0; background: var(--mercan); transition: width var(--s-orta) var(--egri); }
+.am-govde { display: flex; flex-direction: column; gap: var(--b-4); min-height: 100%; }
+.am-no { font-weight: 650; color: var(--metin-2); }
+.am-metin { font-size: 1.5rem; line-height: 1.4; font-weight: 600; color: var(--metin-guclu); }
+.am-eylem { margin-top: auto; justify-content: space-between; }
+.am-eylem > .dugme { flex: 1 1 0; }
