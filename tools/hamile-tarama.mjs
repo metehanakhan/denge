@@ -35,6 +35,11 @@ const YERLER = [
   // Sıra 6: Planım (30 gün takvimi ve bugünün gün sayfası)
   ['planim-30gun', 'daha', ac('/js/planEkran.js', 'm.planAc()')],
   ['planim-gun', 'daha', ac('/js/planEkran.js', 'await m.gunSayfasiAc(a)')],
+  // Sıra 18 (Z6-F4): beden asistanı hamilelikte açık kalır; "Bu ürüne bak" ve sonucunda kilo dili olmamalı
+  ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
+  ['beden-urune-bak', 'daha', ac('/js/bedenEkran.js', `m.bedenAsistaniAc(); await new Promise((r) => setTimeout(r, 400));
+    document.querySelector('[data-urune-bak]').click(); await new Promise((r) => setTimeout(r, 600));
+    for (const [sec, v] of [['[data-ub-a]', '53'], ['[data-ub-b]', '72']]) { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }`)],
 ];
 const GUNLER = [3, 8, 9, 30];
 

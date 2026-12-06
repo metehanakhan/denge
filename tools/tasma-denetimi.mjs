@@ -39,6 +39,17 @@ export const YERLER = [
   ...['omuzGenisligi', 'kolBoyu', 'disBacak'].map((g) => [`beden-giysi-${g}`, 'daha', ac('/js/bedenEkran.js', `m.giysiOlcuAc('${g}')`)]),
   // Z6-F5: "Beden takvimi" alt sayfası (tür başına zaman şeridi; yeni profilde şeritler gizli)
   ['beden-takvim', 'daha', ac('/js/bedenEkran.js', 'm.bedenTakvimiAc()')],
+  // Sıra 18 (Z6-F4): "Bu ürüne bak" 2 sayı (dolu, sonuçlu), metin yapıştır (tablo önizlemesi), kalıp kartı, kıyafet ekle
+  ...[
+    ['beden-urune-bak', `yaz('[data-ub-a]', '53'); yaz('[data-ub-b]', '72');`],
+    ['beden-urune-bak-metin', `document.querySelector('[data-ub-sekme="metin"]').click(); await bekle(300);
+      yaz('[data-ub-metin]', ['Beden Göğüs (cm) Boy (cm)', 'S 50 70', 'M 53 72', 'L 56 74', 'XL 59 76'].join(String.fromCharCode(10)));`],
+    ['beden-urune-bak-kalip', `document.querySelector('[data-ub-tur="pantolon"]').click(); await bekle(300);
+      yaz('[data-ub-a]', '57'); yaz('[data-ub-b]', '82'); yaz('[data-ub-paca]', '19'); await bekle(200); document.querySelector('[data-ub-kalip]').click();`],
+  ].map(([ad, f]) => [ad, 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+    const yaz = (sec, v) => { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+    m.bedenAsistaniAc(); await bekle(400); document.querySelector('[data-urune-bak]').click(); await bekle(600); ${f}`)]),
+  ['beden-kiyafet-ekle', 'daha', ac('/js/bedenUrunEkran.js', "m.referansEkleAc({ grup: 'pantolon' })")],
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form'].map((t) => [t, 'vucut', ac('/js/saglikEkran.js', `m.saglikAc('${t}')`)]),
