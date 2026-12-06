@@ -495,6 +495,26 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — DURUM (7 Aralık 02:20): 1.16.0 yayını DURDU (kullanıcı: "bir olmadı durdur")
+- **Canlı:** v1.14.2 (main dcf113a, Pages ve Latest). Uzak depoda 1.16 etiketi yok, yarım yayın yok.
+- **Yerel main:** 1.16.0 birleşik (3914589e, gönderilmedi; uygulama kodu on/1.16.0 239190de ile aynı). Yerel `v1.16.0-on` etiketi duruyor.
+- **Ne oldu:**
+  - (1) İlk v1.16.0-on CI koşusu (47708458079) C28'de düştü. Linux'ta düğmeler Onest yazı tipi yüklenmeden, yedek yazı tipiyle ölçülüyordu. `tools/tarayici.mjs` artık `document.fonts.ready`'yi bekliyor (239190de); koordinatörün 8b taşmalarının kaynağı da muhtemelen bu.
+  - (2) Yeniden gönderim, makine (%100 işlemci, 4 ajan + G) ve ağ (GitHub TLS zaman aşımı) yükü yüzünden bitmedi; kullanıcı durdurdu.
+  - (3) Temiz kopya kapıları yükten tamamlanamadı. Bilinen gerçek açık: K8 yolculuk-15 Bugün 122/120.
+- **Ajanlar:**
+  - **HAZIR:**
+    - Z5a kebap ve dürüm (`z5a/kebap-cesitleri` 821673bd): 28 kayıt, Urfa dahil; 30 sorgu ilk 3'te.
+    - Tarif sayısal kararları (`gorsel/anlatim` 43a1e7e1): 12 tarif, tel kadayıf kaydı, kaynaklar [B] Bognár, [U] USDA yields, [D].
+  - **Sürüyor:** Sıra 16 kalanlar (`sira16/kalanlar`), beden cilası (`beden/cila`).
+  - **Bitmiş:** Sıra 17 ajanının son raporu gelmedi; işi birleşti.
+- **Koordinatöre (tarif ajanı):** kaynaksız ya da tahmine dayanan yerler:
+  - kızartıp fırınlanan patlıcan verimi 0,60;
+  - gavurdağı domates suyu ~%20;
+  - işkembe ve kelle paçada su azaltıldı (1,25 L kelleyi örtüyor mu?);
+  - iki çorbada işkembe ve kelle eti yerine dana kuşbaşı (kalori fazla gösteriyor).
+- **G:** gorsel/tarifler 917ed5a (12 salata, 70/152 fotoğraflı), sürüyor.
+
 ### A — DURUM (6 Aralık 22:20): koordinatör maddelerinden bitenler ve kalanlar; 1.16.0 yayını G'yi bekliyor
 - **Kullanıcı kararı (~22:10):** "g penceresi bitirmeden yayın yok". 1.16.0 kalıcı yayını G'yi bekliyor: 140 yemeğin fotoğrafı, tarif anlatımları, ayrıntı ve tarif sayfası görünüşü. main'de yerel birleşme 0b22d1d hazır, gönderilmedi.
 - **A'da biten (bugün):**
