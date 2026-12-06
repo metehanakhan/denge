@@ -17,6 +17,9 @@ const SECENEK = [
   { id: 'tarti', ad: 'Tartı', alt: 'Sabah, aç karnına', simge: 'kilo' },
   { id: 'olcu', ad: 'Ölçü', alt: 'Boyun, bel, karın, kalça', simge: 'olcu' },
   { id: 'egzersiz', ad: 'Egzersiz', alt: 'Yürüyüş, antrenman', simge: 'alev' },
+  // Beden cilası: kayıt değil araç; tek dokunuşla "Bu ürüne bak" (ürüne göre beden). Hamilelik ve emzirmede de açık
+  // (asistanda kilo ve hedef dili yok; hamile-tarama denetler).
+  { id: 'beden', ad: 'Bu ürüne bak', alt: 'Ürünün ölçüsüyle bedenini bul', simge: 'aski', ton: { r1: '#FF9A6B', r2: '#FF5E62' } },
 ];
 
 export function hizliEkleAc() {
@@ -25,7 +28,7 @@ export function hizliEkleAc() {
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
     icerik: `${tarih === anahtar() ? `<div class="cip-sira hizli-plan"><button class="cip" data-disarida aria-pressed="${disaridaSecili(tarih) && !yalnizRehber(tarih)}">${ikon('ogun', 'k')}${DISARIDA_CIP}</button></div>` : ''}
-      <div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek" data-hizli="${x.id}">${simgeKutusu(x.simge, 48)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>
+      <div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek${x.id === 'beden' ? ' hizli-arac' : ''}" data-hizli="${x.id}">${simgeKutusu(x.simge, 48, x.ton)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>
       <p class="hizli-baslik">Hızlı ekle</p>
       <div class="cip-sira hizli-kcal" role="group" aria-label="Hızlı kalori">${hizliCipleri()}</div>`,
   });
@@ -46,6 +49,7 @@ export function hizliEkleAc() {
     else if (ne === 'tarti') (await import('./sayfalar.js')).tartiAc(tarih);
     else if (ne === 'olcu') { const m = await import('./views/vucut.js'); m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER }); }
     else if (ne === 'egzersiz') (await import('./sayfalar.js')).hareketAc(tarih);
+    else if (ne === 'beden') (await import('./bedenEkran.js')).urunBakAc('ust');
   });
 }
 
