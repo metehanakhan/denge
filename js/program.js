@@ -506,8 +506,10 @@ export function haftaBaslangici(a = anahtar(), s = store.get()) {
 export function haftaBaslangicKarti(a = anahtar()) {
   const h = haftaBaslangici(a);
   if (!h) return '';
-  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, metin: esc(h.amac),
-    kapatilabilir: `data-hafta-kapat="${h.no}"`, eylemler: [{ ad: 'Haftanın planı', birincil: true, attr: `data-hafta-plan="${h.no}"` }], veri: 'data-hafta-baslangic' });
+  // K8 (Bugün ≤ 120 kelime, yolculuk-15 = 3. haftanın ilk günü): haftanın amacı Bugün'de yazılmaz, "Haftanın planı" alt
+  // sayfasında (gorevKarti) tam yazar. Kartın tamamı dokunulabilir; X en yakın öğe olduğu için kapatma ayrı kalır.
+  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, sinif: 'kk-dokun',
+    kapatilabilir: `data-hafta-kapat="${h.no}"`, veri: `data-hafta-baslangic data-hafta-plan="${h.no}" role="button" tabindex="0" aria-label="${esc(h.ad)}: haftanın planı"` });
 }
 export function haftaGoruldu(no) {
   store.guncelle((d) => { d.program.haftaGoruldu = { ...(d.program.haftaGoruldu || {}), [no]: anahtar() }; });
