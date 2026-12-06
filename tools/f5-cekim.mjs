@@ -20,7 +20,7 @@ await mkdir(CIKTI, { recursive: true });
 const KISISEL = `
   const ilk = s.olcum[0].t, Y = s.olcum[0];
   const ekTarti = [];
-  for (let g = 60; g >= 1; g--) ekTarti.push({ t: st.gunEkle(ilk, -g), kg: Math.round((120 + g * 0.075) * 10) / 10 });
+  for (let g = 60; g >= 1; g--) ekTarti.push({ t: st.gunEkle(ilk, -g), kg: Math.round((114 + g * 0.075) * 10) / 10 });
   s.tarti = [...ekTarti, ...s.tarti];
   const oran = { gogus: 0.8, karin: 1.1, pantolonBel: 0.9, kalca: 0.7, bel: 0.9 };
   s.olcum = [[-56, 4.2], [-35, 2.6], [-14, 1.1]].map(([g, kg]) => {

@@ -58,7 +58,7 @@ await adim('Kurulum (Y4): 10 ekran "n / 10", her ekranda tek soru, cetvel klavye
   dogrula(await js('return location.hash.startsWith("#/bugun")'), 'kurulum sonunda Bugün açılmadı');
   await bekle(400);
   const v = await veri();
-  dogrula(v.profil?.kurulum === true && v.profil.kilo === 120 && v.tarti?.[0]?.kg === 120, 'profil ya da ilk tartı kaydedilmedi');
+  dogrula(v.profil?.kurulum === true && v.profil.kilo === 114 && v.tarti?.[0]?.kg === 114, 'profil ya da ilk tartı kaydedilmedi');
   await turlariKapat();
   await ekranGoruntusu('bugun');
 });
@@ -80,11 +80,11 @@ await adim('Yemek ekle (arama → porsiyon → kaydet)', async () => {
 });
 
 await adim('Tartı gir', async () => {
-  await js(`const st = await import('/js/store.js'); (await import('/js/sayfalar.js')).tartiAc(st.anahtar(), 120);`);
+  await js(`const st = await import('/js/store.js'); (await import('/js/sayfalar.js')).tartiAc(st.anahtar(), 114);`);
   await bekle(400);
-  await yaz('.sayfa [data-kg]', '119,4'); await tikla('.sayfa [data-kaydet]'); await bekle(400);
+  await yaz('.sayfa [data-kg]', '113,4'); await tikla('.sayfa [data-kaydet]'); await bekle(400);
   const v = await veri();
-  dogrula(v.tarti.at(-1).kg === 119.4, 'tartı güncellenmedi: ' + JSON.stringify(v.tarti.at(-1)));
+  dogrula(v.tarti.at(-1).kg === 113.4, 'tartı güncellenmedi: ' + JSON.stringify(v.tarti.at(-1)));
 });
 
 // R6 (OLCUM.md kabul): bel → Bul/Sar/Oku (3 farklı görsel) → cetvelle 117,5 → Kaydet → sonuç −1,0 cm; klavye açılmaz
