@@ -50,7 +50,10 @@ for (const profil of PROFIL) for (const tema of TEMA) for (const g of GENISLIK) 
       if (olc) { await js(`document.querySelector('[data-om-nasil]').click()`); await bekle(400); }
       await js(`document.querySelector('[data-om-adim="${e.adim}"]')?.click()`); await bekle(500);
       if (e.adim === 1) {
-        await js(`const v = document.querySelector('.olcum-modu video'); if (v) { v.pause(); v.currentTime = 2.2; await new Promise((r) => { v.onseeked = r; setTimeout(r, 1500); }); if (v.readyState >= 2) document.querySelector('[data-om-medya]').classList.add('oynuyor'); }`);
+        // Başsız tarayıcıda duraklatılmış videonun karesi her zaman boyanmıyor (ilk kare kalıyordu): görüntüde poster
+        // (klibin son karesi) görünür; videonun gerçekten yüklenip oynadığı rapora yazılır.
+        const v = await js(`const v = document.querySelector('.olcum-modu video'); if (!v) return 'video yok'; await new Promise((r) => { if (v.readyState >= 2) r(); else { v.onloadeddata = r; setTimeout(r, 2500); } }); const d = v.currentTime; await new Promise((r) => setTimeout(r, 600)); const s = v.currentSrc.split('/').pop() + ' hazır ' + v.readyState + ' süre ' + (v.duration || 0).toFixed(2) + ' ilerledi ' + (v.currentTime !== d); v.pause(); document.querySelector('[data-om-medya]').classList.remove('oynuyor'); return s;`);
+        raporlar.push(`${e.id} ${profil} ${g} ${tema} video: ${v}`);
       }
     }
     // Görseller yüklensin (poster ya da yedek yakın çekim)
@@ -63,5 +66,5 @@ for (const profil of PROFIL) for (const tema of TEMA) for (const g of GENISLIK) 
   process.stdout.write(`  ${profil} · ${tema} · ${g} ✓\n`);
 }
 console.log(`${adet} görüntü → docs/tasarim/onay/sira17/ · konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 6).join('\n  ') : ''}`);
-console.log('Denetim:\n  ' + raporlar.filter((r) => / 390 gece:/.test(r)).join('\n  '));
+console.log('Denetim:\n  ' + raporlar.filter((r) => / 390 gece/.test(r)).join('\n  '));
 await kapat();
