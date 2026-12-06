@@ -61,7 +61,8 @@ async function profil(ad) {
 }
 const GUN = '2026-12-09';
 const kur = async (ad, saat = 13) => { SAHTE = { tarih: GUN, saat }; await profil(ad); };
-const ciz = (gorunum) => { ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] }; gorunum.render(kok); return kok.innerHTML; };
+// Sıra 13: İlerleme dört sekme; kalori kartı Beslenme sekmesinde (js/ilerlemeSekme.js SEKME_KARTLARI). Seçim store'da.
+const ciz = (gorunum, sekme) => { if (sekme) store.sessiz((s) => { s.ilerlemeSekme = sekme; }); ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] }; gorunum.render(kok); return kok.innerHTML; };
 function parca(html, bas) {
   const i = html.indexOf(bas);
   if (i < 0) return '';
@@ -104,7 +105,7 @@ test('P1-6: öğrenme haftası notu tek satır ve "Neden?" bağlantılı (Bugün
 
 test('P1-7: İlerleme kalori kartı 1. haftada bant soluk, noktalar tek renk, dağılım yok; 2. haftadan eski hâli', async () => {
   await kur('yeni');
-  let k = parca(ciz(ilerlemeV), 'data-tur="kalori"');
+  let k = parca(ciz(ilerlemeV, 'beslenme'), 'data-tur="kalori"');
   assert.match(k, /data-ilk-hafta/);
   assert.match(k, /Hedef 2\. haftada \(≈[\d.]+\)/);
   assert.ok(!/g-dagilim|Altında/.test(k), 'dağılım ("Altında 3 gün") yok');
@@ -113,7 +114,7 @@ test('P1-7: İlerleme kalori kartı 1. haftada bant soluk, noktalar tek renk, da
   assert.ok(!/var\(--g-ust\)|var\(--g-aralik\)/.test(svg.replace(/class="g-hedef-bant[^"]*"/g, '')), 'noktalar bölge rengi almaz');
   assert.match(CSS, /\.g-hedef-bant\.g-soluk-bant \{ opacity: calc\(var\(--g-hedef-op\) \* \.5\); \}/);
   await kur('demo');
-  k = parca(ciz(ilerlemeV), 'data-tur="kalori"');
+  k = parca(ciz(ilerlemeV, 'beslenme'), 'data-tur="kalori"');
   assert.ok(!/data-ilk-hafta/.test(k));
   assert.match(k, /g-dagilim/, '2. haftadan dağılım yerinde');
 });

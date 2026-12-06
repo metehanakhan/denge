@@ -330,7 +330,8 @@ test('P1-8: 3 gün ve altı yoklukta teklif yok; tek boş gün "dünü hatırlı
 });
 
 // ---------- 10. P1-9: harcama Bugün ve İlerleme ----------
-const zenginCiz = (gorunum) => { ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] }; gorunum.render(kok); return kok.innerHTML; };
+// Sıra 13: İlerleme dört sekme; harcama kartı Kilo sekmesinde (js/ilerlemeSekme.js SEKME_KARTLARI). Seçim store'da (s.ilerlemeSekme).
+const zenginCiz = (gorunum, sekme) => { if (sekme) store.sessiz((s) => { s.ilerlemeSekme = sekme; }); ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] }; gorunum.render(kok); return kok.innerHTML; };
 test('P1-9: karışık (orta güven) harcama Bugün\'de "hesapta kullanılan" diye adlandırılır; İlerleme aynı adı kullanır', async () => {
   await kur('demo');
   assert.equal(bugunV.harcamaAdi({ guven: 'orta' }, 'Harcaman'), 'Hesapta kullanılan harcama');
@@ -342,7 +343,7 @@ test('P1-9: karışık (orta güven) harcama Bugün\'de "hesapta kullanılan" di
     assert.match(metin(ciz(bugunV)), /Hesapta kullanılan harcama ~/);
   }
   const ilerleme = await import('../js/views/ilerleme.js');
-  if (pl.tdeeKaynak === 'karma') assert.match(metin(zenginCiz(ilerleme)), /Hesapta kullanılan harcama ~/);
+  if (pl.tdeeKaynak === 'karma') assert.match(metin(zenginCiz(ilerleme, 'kilo')),/Hesapta kullanılan harcama ~/);
 });
 
 test('P1-9: kayıt modunda Bugün ve İlerleme aynı harcama sayısı', async () => {
@@ -351,7 +352,9 @@ test('P1-9: kayıt modunda Bugün ve İlerleme aynı harcama sayısı', async ()
   const n = pl.hedef.toLocaleString('tr-TR');
   assert.match(metin(ciz(bugunV)), new RegExp(`Harcaman ≈${n.replace('.', '\\.')} kcal`));
   const ilerleme = await import('../js/views/ilerleme.js');
-  assert.match(metin(zenginCiz(ilerleme)), new RegExp(`Formülle tahmini harcaman: ≈${n.replace('.', '\\.')} kcal`));
+  const { SEKME_KARTLARI } = await import('../js/ilerlemeSekme.js');
+  assert.ok(SEKME_KARTLARI.kilo.includes('harcama'), 'harcama kartı Kilo sekmesinde');
+  assert.match(metin(zenginCiz(ilerleme, 'kilo')), new RegExp(`Formülle tahmini harcaman: ≈${n.replace('.', '\\.')} kcal`));
 });
 
 // ---------- 11. P1-10: sağlık sorusu evet olanlar ----------
