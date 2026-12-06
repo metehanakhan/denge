@@ -162,7 +162,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `kuru-fasulye` | Kuru fasulye yemeği (etsiz) | tarifli | `kuru-fasulye` | tarif ✓, foto ✓ |
-| `kuru-fasulye-etli` | Etli kuru fasulye | tarifli | — | tarif ✓, foto bekliyor |
+| `kuru-fasulye-etli` | Etli kuru fasulye | tarifli | — | tarif ✓, foto ✓ |
 | `nohut-yemegi` | Nohut yemeği (etsiz) | tarifli | `nohut-yemegi` | tarif ✓, foto bekliyor |
 | `yesil-mercimek-yemegi` | Yeşil mercimek yemeği | tarifli | `yesil-mercimek` | tarif ✓, foto ✓ |
 | `barbunya` | Barbunya (zeytinyağlı) | tarifli | `barbunya-pilaki` | tarif ✓, foto bekliyor |
@@ -223,7 +223,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `mercimek-corbasi` | Mercimek çorbası | tarifli | `mercimek-corbasi` | tarif ✓, foto ✓ |
-| `ezogelin` | Ezogelin çorbası | tarifli | `ezogelin-hafif`* | tarif ✓, foto bekliyor |
+| `ezogelin` | Ezogelin çorbası | tarifli | `ezogelin-hafif`* | tarif ✓, foto ✓ |
 | `yayla-corbasi` | Yayla çorbası | tarifli | `yayla-corbasi` | tarif ✓, foto bekliyor |
 | `tarhana` | Tarhana çorbası | tarifli | — | tarif ✓, foto bekliyor |
 | `domates-corbasi` | Domates çorbası | tarifli | — | tarif ✓, foto ✓ |
@@ -373,12 +373,12 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `pilav-ustu-doner` | Pilav üstü döner | fotoğraflı (döner şişi evde yapılmaz) | — | foto bekliyor |
 | `nohutlu-tavuklu-pilav` | Nohutlu tavuklu pilav (sokak) | tarifli | — | tarif ✓, foto bekliyor |
 | `hamburger` | Hamburger | tarifli | — | tarif ✓, foto ✓ |
-| `cheeseburger` | Cheeseburger | tarifli | — | tarif ✓, foto bekliyor |
+| `cheeseburger` | Cheeseburger | tarifli | — | tarif ✓, foto ✓ |
 | `tavuk-burger` | Tavuk burger | tarifli | — | tarif ✓, foto bekliyor |
 | `islak-hamburger` | Islak hamburger | tarifli | — | tarif ✓, foto bekliyor |
 | `pizza-karisik` | Pizza (karışık) | tarifli | — | tarif ✓, foto ✓ |
 | `pizza-margarita` | Pizza (margarita) | tarifli | — | tarif ✓, foto ✓ |
-| `tost-kasarli` | Kaşarlı tost | tarifli | `peynirli-tost` | tarif ✓, foto bekliyor |
+| `tost-kasarli` | Kaşarlı tost | tarifli | `peynirli-tost` | tarif ✓, foto ✓ |
 | `tost-karisik` | Karışık tost | tarifli | — | tarif ✓, foto ✓ |
 | `kumpir` | Kumpir (karışık) | tarifli | — | tarif ✓, foto bekliyor |
 | `patates-kizartmasi` | Patates kızartması | tarifli | — | tarif ✓, foto ✓ |
@@ -392,7 +392,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `tantuni` | Tantuni (dürüm) | tarifli | — | tarif ✓, foto bekliyor |
 | `kofte-ekmek` | Köfte ekmek | tarifli | — | tarif ✓, foto bekliyor |
 | `simit-tost` | Kaşarlı simit tost | tarifli | — | tarif ✓, foto bekliyor |
-| `durum-tavuk-sis` | Tavuk şiş dürüm | tarifli | `ev-tavuk-durum`* | tarif ✓, foto bekliyor |
+| `durum-tavuk-sis` | Tavuk şiş dürüm | tarifli | `ev-tavuk-durum`* | tarif ✓, foto ✓ |
 
 ## Tatlılar (27: 19 tarifli, 8 fotoğraflı)
 

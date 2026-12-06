@@ -83,7 +83,7 @@ test('fotoğraf: her tarifli pilot yemeğin kapağı ve küçüğü var, boyut s
 });
 
 test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğrafçı ve lisansla', () => {
-  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik)) {
+  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya)) {
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
@@ -97,9 +97,18 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
   assert.match(KAYNAKLAR, /indirme tarihi 6 Aralık 2026/);
 });
 
+test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etiket temsilî', () => {
+  for (const [id, g] of Object.entries(YEMEK_GORSELLERI).filter(([, x]) => x.dosya)) {
+    const h = YEMEK_GORSELLERI[g.dosya];
+    assert.ok(h && !h.eksik && !h.dosya, id + ': paylaşılan dosya fotoğraflı ve kendisi paylaşım değil');
+    const y = yemekGorseli(id);
+    assert.ok(y.temsili && y.kapak === `img/yemek/${g.dosya}.webp` && y.foto === h.foto, id + ': temsilî ve aynı künye');
+  }
+});
+
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
-  assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik).sort());
+  assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya).sort());
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });
 

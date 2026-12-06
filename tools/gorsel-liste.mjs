@@ -79,7 +79,7 @@ const TARIF_ID = new Set(TARIF.map((t) => t.id));
 
 // Pilot (G2): yemek kaydına tarif ve fotoğraf eklenenler
 const PILOT = new Set(['kisir', 'mucver', 'zeytinyagli-sarma', 'zeytinyagli-taze-fasulye', 'tavuk-sote', 'mercimek-corbasi', 'domates-corbasi', 'sutlac', 'baklava', 'lahmacun']);
-const foto = (id) => existsSync(join(KOK, 'img', 'yemek', id + '.webp'));
+const foto = (id) => existsSync(join(KOK, 'img', 'yemek', (YEMEK_GORSELLERI[id]?.dosya || id) + '.webp'));
 
 const durum = (f) => [YEMEK_TARIFLERI[f.id] ? 'tarif ✓' : (tur(f) === 'tarifli' ? 'tarif —' : ''), YEMEK_GORSELLERI[f.id] && !YEMEK_GORSELLERI[f.id].eksik && foto(f.id) ? 'foto ✓' : 'foto bekliyor'].filter(Boolean).join(', ');
 const tur = (f) => (HEP_TARIFLI.has(f.kat) || TARIFLI.has(f.id) ? 'tarifli' : 'fotoğraflı');

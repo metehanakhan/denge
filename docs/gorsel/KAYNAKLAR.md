@@ -111,6 +111,18 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/sucuklu-yumurta.webp` | `sucuklu-yumurta` | https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg | E4024 | CC BY-SA 4.0 | Sahanda sucuklu yumurta, tam üstten |
 | `img/yemek/su-boregi.webp` | `su-boregi` | https://commons.wikimedia.org/wiki/File:SuboregiTR.jpg | E4024 | CC BY-SA 3.0 | Yuvarlak tepside su böreği, tam üstten |
 
+## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
+
+Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğrafını "temsilî" etiketle paylaşır (`yemekGorsel.js` `dosya` alanı); künye o fotoğrafın satırındadır.
+
+| Yemek | Paylaşılan fotoğraf | Fark |
+|---|---|---|
+| `cheeseburger` | `img/yemek/hamburger.webp` | fotoğrafta peynir yok |
+| `kuru-fasulye-etli` | `img/yemek/kuru-fasulye.webp` | fotoğrafta et görünmüyor |
+| `tost-kasarli` | `img/yemek/tost-karisik.webp` | fotoğraf karışık tost |
+| `durum-tavuk-sis` | `img/yemek/durum-doner-tavuk.webp` | fotoğraf döner dürüm |
+| `ezogelin` | `img/yemek/mercimek-corbasi.webp` | ezogelin bulgurlu ve naneli |
+
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
 `img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).

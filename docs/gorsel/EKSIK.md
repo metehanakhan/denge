@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (88)
+## Fotoğraf bekleyen tarifli kayıtlar (83)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -46,7 +46,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `haslama-et`: Haşlama et (sebzeli)
 - `kavurma`: Kavurma
 - `hamsi-tava`: Hamsi tava
-- `kuru-fasulye-etli`: Etli kuru fasulye
 - `nohut-yemegi`: Nohut yemeği (etsiz)
 - `barbunya`: Barbunya (zeytinyağlı)
 - `fava`: Fava
@@ -78,7 +77,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `lahana-sarmasi`: Lahana sarması (etli)
 - `bamya-etli`: Etli bamya
 - `tavuklu-pilav-ev`: Tavuklu pilav
-- `ezogelin`: Ezogelin çorbası
 - `yayla-corbasi`: Yayla çorbası
 - `tarhana`: Tarhana çorbası
 - `iskembe-corbasi`: İşkembe çorbası
@@ -92,17 +90,14 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
 - `nohutlu-tavuklu-pilav`: Nohutlu tavuklu pilav (sokak)
-- `cheeseburger`: Cheeseburger
 - `tavuk-burger`: Tavuk burger
 - `islak-hamburger`: Islak hamburger
-- `tost-kasarli`: Kaşarlı tost
 - `kumpir`: Kumpir (karışık)
 - `cig-kofte-durum`: Çiğ köfte dürüm
 - `balik-ekmek`: Balık ekmek
 - `tantuni`: Tantuni (dürüm)
 - `kofte-ekmek`: Köfte ekmek
 - `simit-tost`: Kaşarlı simit tost
-- `durum-tavuk-sis`: Tavuk şiş dürüm
 - `kadayif`: Tel kadayıf (cevizli)
 - `sekerpare`: Şekerpare
 - `revani`: Revani

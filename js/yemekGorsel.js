@@ -73,7 +73,7 @@ export const YEMEK_GORSELLERI = {
   'haslama-et': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kavurma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'hamsi-tava': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'kuru-fasulye-etli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'kuru-fasulye-etli': { dosya: 'kuru-fasulye' }, // temsilî: fotoğrafta et görünmüyor
   'nohut-yemegi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   barbunya: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   fava: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -106,7 +106,7 @@ export const YEMEK_GORSELLERI = {
   'lahana-sarmasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'bamya-etli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'tavuklu-pilav-ev': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  ezogelin: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  ezogelin: { dosya: 'mercimek-corbasi' }, // temsilî: fotoğraf mercimek çorbası; ezogelin bulgurlu ve naneli
   'yayla-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   tarhana: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'iskembe-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -123,17 +123,17 @@ export const YEMEK_GORSELLERI = {
   'pide-kasarli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pide-kusbasili': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'nohutlu-tavuklu-pilav': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  cheeseburger: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  cheeseburger: { dosya: 'hamburger' }, // temsilî: fotoğraf peynirsiz hamburger
   'tavuk-burger': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'islak-hamburger': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'tost-kasarli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'tost-kasarli': { dosya: 'tost-karisik' }, // temsilî: fotoğraf karışık tost
   kumpir: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'cig-kofte-durum': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'balik-ekmek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   tantuni: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'kofte-ekmek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'simit-tost': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'durum-tavuk-sis': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'durum-tavuk-sis': { dosya: 'durum-doner-tavuk' }, // temsilî: fotoğraf döner dürüm
   kadayif: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   sekerpare: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   revani: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -146,10 +146,15 @@ export const YEMEK_GORSELLERI = {
   trilece: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
 };
 
+// dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
+// (kullanıcı kararı 6 Aralık: benzer yemek, temsilî). Alt metin ve fotoğrafçı o dosyanınki.
 export const yemekGorseli = (id) => {
   const g = YEMEK_GORSELLERI[id];
   if (!g) return null;
-  return g.eksik ? { ...g, kapak: null, kucuk: null } : { ...g, kapak: `img/yemek/${id}.webp`, kucuk: `img/yemek/k/${id}.webp` };
+  if (g.eksik) return { ...g, kapak: null, kucuk: null };
+  const d = g.dosya || id;
+  const k = g.dosya ? { ...YEMEK_GORSELLERI[d], ...g, temsili: true } : g;
+  return { ...k, kapak: `img/yemek/${d}.webp`, kucuk: `img/yemek/k/${d}.webp` };
 };
 // Ayrıntı sayfası olan kayıtlar: her tarifli kaydın görsel kaydı da var (fotoğraf yoksa ileride yer tutucu; test denetler).
 export const AYRINTILI = new Set(Object.keys(YEMEK_GORSELLERI));
@@ -178,6 +183,12 @@ export const TARIF_GORSELLERI = {
   'ev-tavuk-durum': { foto: 'durum-doner-tavuk' },
   'firin-tavuk': { foto: 'firin-tavuk-sebzeli', temsili: true },
   'yan-pirinc': { foto: 'pirinc-pilavi' },
+  // G3 kalanlar (6 Aralık gece): birebir fotoğraf yok, görünüşü aynı yemek "temsilî"
+  'firin-borek-ispanak': { foto: 'ispanakli-borek', temsili: true }, // lorlu, fırında; fotoğraf peynirli sarma börek
+  'biber-dolma-etli': { foto: 'biber-dolma' },
+  'ezogelin-hafif': { foto: 'mercimek-corbasi', temsili: true }, // ezogelin bulgurlu; fotoğraf mercimek çorbası
+  'firin-mucver': { foto: 'mucver', temsili: true }, // fırında; fotoğraf tavada
+  'peynirli-tost': { foto: 'tost-karisik', temsili: true }, // tam buğday, yalnız peynir
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];
