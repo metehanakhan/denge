@@ -98,6 +98,5 @@ export function simdiBaslat() {
 }
 
 // ---------- Yürüyüş: ilk 7 günün ortalaması taban, her hafta +1.000 ----------
-// Sıra 9 / P1-5: hesap calc.js'te (programAdimHedefi; üst sınır yaşa göre, adimUstSiniri). Eski adlar uyum için durur.
-export { YURUYUS } from './calc.js';
+// Sıra 9 / P1-5: hesap calc.js'te (programAdimHedefi; üst sınır yaşa göre, adimUstSiniri). Eski ad uyum için durur.
 export const yuruyusHedefi = (a = anahtar(), s = store.get()) => programAdimHedefi(a, s);
