@@ -116,6 +116,12 @@ Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumb
 | `img/malzeme/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License |
 | `img/malzeme/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License |
 | `img/malzeme/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License |
+| `img/malzeme/havuc.webp` | `havuc` | https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Dziana Hasanbekava | Pexels License |
+| `img/malzeme/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | https://www.pexels.com/photo/raw-chicken-on-white-ceramic-plate-5769381/ | Leeloo The First | Pexels License |
+| `img/malzeme/marul.webp` | `marul` | https://www.pexels.com/photo/fresh-green-lettuce-in-a-white-square-bowl-11287049/ | This Life's Illusions | Pexels License |
+| `img/malzeme/dereotu.webp` | `dereotu` | https://www.pexels.com/photo/green-vegetable-on-white-surface-8599714/ | Polina Tankilevitch | Pexels License |
+| `img/malzeme/ceviz.webp` | `ceviz` | https://www.pexels.com/photo/brown-nuts-on-the-bowl-6958720/ | kaboompics | Pexels License |
+| `img/malzeme/nohut-cig.webp` | `nohut-cig` | https://www.pexels.com/photo/chickpeas-in-a-bowl-7090130/ | Paula Berken | Pexels License |
 
 ## Zeminler
 
