@@ -1,7 +1,7 @@
 // Ayar ve uygulama yönlendirmeleri (A2): rehber kartlarının "asıl eylemi" buradan geçer. Tek yer.
 // APK'da yerel AyarAc eklentisi (tools/android_hazirla.py'nin kurduğu AyarAcPlugin.java: intent başlat, paket yüklü mü,
 // uygulamayı aç); web'de açıklayıcı bildirim. Kullanıcı ayardan dönünce (uygulama öne gelince) durum yeniden denetlenir;
-// izin verildiyse "Bağlandı ✓" bildirimi ve rehber bir daha önerilmez (s.rehber[konu] = 'tamam').
+// izin verildiyse "Bağlandı" bildirimi ve rehber bir daha önerilmez (s.rehber[konu] = 'tamam').
 import { store } from './store.js';
 import { eklenti } from './surum.js';
 import { bildir } from './ui.js';
@@ -84,7 +84,7 @@ if (typeof document !== 'undefined') {
     try {
       if (await DENETIM[konu]()) {
         store.guncelle((s) => { s.rehber = { ...(s.rehber || {}), [konu]: 'tamam' }; });
-        bildir('Bağlandı ✓');
+        bildir('Bağlandı');
       }
     } catch {}
   });

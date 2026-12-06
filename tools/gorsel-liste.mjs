@@ -10,6 +10,8 @@ globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalTh
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
 const { tarifler } = await import('../js/tarifler.js');
+const { YEMEK_TARIFLERI } = await import('../js/yemekTarifleri.js');
+const { YEMEK_GORSELLERI } = await import('../js/yemekGorsel.js');
 const TARIF = tarifler();
 
 // Hep tarifli kategoriler (§5.5: Ev Yemekleri, Çorbalar)
@@ -79,6 +81,7 @@ const TARIF_ID = new Set(TARIF.map((t) => t.id));
 const PILOT = new Set(['kisir', 'mucver', 'zeytinyagli-sarma', 'zeytinyagli-taze-fasulye', 'tavuk-sote', 'mercimek-corbasi', 'domates-corbasi', 'sutlac', 'baklava', 'lahmacun']);
 const foto = (id) => existsSync(join(KOK, 'img', 'yemek', id + '.webp'));
 
+const durum = (f) => [YEMEK_TARIFLERI[f.id] ? 'tarif ✓' : (tur(f) === 'tarifli' ? 'tarif —' : ''), YEMEK_GORSELLERI[f.id] && !YEMEK_GORSELLERI[f.id].eksik && foto(f.id) ? 'foto ✓' : 'foto bekliyor'].filter(Boolean).join(', ');
 const tur = (f) => (HEP_TARIFLI.has(f.kat) || TARIFLI.has(f.id) ? 'tarifli' : 'fotoğraflı');
 for (const id of [...TARIFLI, ...Object.keys(HAFIF)]) if (!FOODS.some((f) => f.id === id)) throw new Error('foods.js\'te yok: ' + id);
 for (const [fid, tid] of Object.entries(HAFIF)) if (!TARIF_ID.has(tid) && !YENI_ID.has(tid)) throw new Error('tarif yok: ' + fid + ' → ' + tid);
@@ -89,10 +92,10 @@ sat.push('`tools/gorsel-liste.mjs` üretir; elle düzenleme. Kural: `docs/besin/
 sat.push('- **tarifli:** fotoğraf + malzemeler + hazırlanış + ±%10 hassasiyet testi (tarifin 100 g değeri kaydın 100 g değerine).');
 sat.push('- **fotoğraflı:** tek malzeme ya da hazır ürün; yalnız fotoğraf (malzeme seti, G5). Tarif yok.');
 sat.push('- **hafif tarif:** kaydın hafif hâli; ayrıntı sayfasında "Hafif hâli: −N kcal" kutusu bu tarife bağlanır. `*` KOÇ PAKETİ 1 tarifi (A\'nın Sıra 5 dalı; G3 o dal birleşince bağlanır).');
-sat.push('- **durum:** ✓ fotoğraf ve tarif hazır (pilot), `—` bekliyor.', '');
+sat.push('- **durum:** tarif ✓ (uygulamada, ±%10 testli), foto ✓ (lisanslı, tek tip set) ya da foto bekliyor (tabak çizimi; `EKSIK.md`).', '');
 const say = { tarifli: 0, 'fotoğraflı': 0 };
 for (const f of FOODS) say[tur(f)]++;
-sat.push(`Toplam ${FOODS.length} kayıt: ${say.tarifli} tarifli, ${say['fotoğraflı']} fotoğraflı. Hafif tarif: ${TARIF.length} mevcut (bu dalda) + 19 yeni (KOÇ PAKETİ 1). Pilot: ${PILOT.size} yemek.`, '');
+sat.push(`Toplam ${FOODS.length} kayıt: ${say.tarifli} tarifli (${FOODS.filter((f) => YEMEK_TARIFLERI[f.id]).length} tarifi yazılı), ${say['fotoğraflı']} fotoğraflı. Hafif tarif: ${TARIF.length} (${YENI19.filter(([id]) => TARIF_ID.has(id)).length}'u KOÇ PAKETİ 1).`, '');
 sat.push('## Pilot (G2)', '');
 sat.push('Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).', '');
 sat.push('| id | Ad | Kategori | Hafif tarif |', '|---|---|---|---|');
@@ -106,7 +109,7 @@ for (const k of KATEGORILER) {
   for (const f of fs) {
     const h = HAFIF[f.id];
     const not = NEDEN[f.id] ? ` (${NEDEN[f.id]})` : '';
-    sat.push(`| \`${f.id}\` | ${f.ad} | ${tur(f)}${not} | ${h ? '`' + h + '`' + (YENI_ID.has(h) ? '*' : '') : '—'} | ${PILOT.has(f.id) && foto(f.id) ? '✓' : '—'} |`);
+    sat.push(`| \`${f.id}\` | ${f.ad} | ${tur(f)}${not} | ${h ? '`' + h + '`' + (YENI_ID.has(h) ? '*' : '') : '—'} | ${durum(f)} |`);
   }
   sat.push('');
 }
@@ -114,8 +117,18 @@ sat.push('## Hafif tarifler (kapak fotoğrafı, G3/G4)', '');
 sat.push('Tarif kendisi zaten tarifli; yalnız kapak fotoğrafı gerekir. Aynı yemeğin kaydıyla aynı fotoğraf kullanılabilir (ör. `kisir` tarifi ve `kisir` kaydı).', '');
 sat.push('| Tarif id | Ad | Tür | Kayıt bağı | Durum |', '|---|---|---|---|---|');
 const bag = (tid) => Object.entries(HAFIF).filter(([, t]) => t === tid).map(([f]) => '`' + f + '`').join(', ') || '—';
-for (const t of TARIF) sat.push(`| \`${t.id}\` | ${t.ad} | ${t.tur} | ${bag(t.id)} | — |`);
-for (const [id, ad] of YENI19) sat.push(`| \`${id}\`* | ${ad} | yeni | ${bag(id)} | — |`);
+const { tarifGorseli } = await import('../js/yemekGorsel.js');
+for (const t of TARIF) sat.push(`| \`${t.id}\`${YENI_ID.has(t.id) ? '*' : ''} | ${t.ad} | ${t.tur} | ${bag(t.id)} | ${tarifGorseli(t.id) ? 'foto ✓' : 'foto bekliyor'} |`);
+for (const [id, ad] of YENI19.filter(([id]) => !TARIF_ID.has(id))) sat.push(`| \`${id}\`* | ${ad} | yeni (bu dalda yok) | ${bag(id)} | — |`);
 sat.push('');
 writeFileSync(join(KOK, 'docs', 'gorsel', 'LISTE.md'), sat.join('\n'));
-console.log(`LISTE.md: ${FOODS.length} kayıt, ${say.tarifli} tarifli, ${say['fotoğraflı']} fotoğraflı; ${TARIF.length}+19 hafif tarif`);
+
+// EKSIK.md'nin otomatik bölümü: tarifli olup fotoğrafı bekleyen kayıtlar
+const eksik = FOODS.filter((f) => YEMEK_GORSELLERI[f.id]?.eksik);
+const ep = join(KOK, 'docs', 'gorsel', 'EKSIK.md');
+const BAS = '<!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->', SON = '<!-- otomatik:son -->';
+let e = readFileSync(ep, 'utf8');
+const blok = `${BAS}\n## Fotoğraf bekleyen tarifli kayıtlar (${eksik.length})\n\nAyrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.\n\n${eksik.map((f) => `- \`${f.id}\`: ${f.ad}`).join('\n')}\n${SON}`;
+e = e.includes(BAS) ? e.slice(0, e.indexOf(BAS)) + blok + e.slice(e.indexOf(SON) + SON.length) : e.trimEnd() + '\n\n' + blok + '\n';
+writeFileSync(ep, e);
+console.log(`LISTE.md: ${FOODS.length} kayıt, ${say.tarifli} tarifli, ${say['fotoğraflı']} fotoğraflı; ${TARIF.length} hafif tarif; fotoğraf bekleyen tarifli ${eksik.length}`);

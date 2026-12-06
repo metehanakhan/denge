@@ -7,7 +7,7 @@ import { store, gun, uid, OGUNLER, saatEk } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
-import { TABAK_CIZIMI } from './yemekGorsel.js';
+import { TABAK_CIZIMI, MALZEME_FOTOLARI } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
@@ -93,7 +93,16 @@ export function olcuOlcekleAyrinti(metin, oran) {
 }
 export const olcuOlcekle = (metin, oran) => olcuOlcekleAyrinti(metin, oran).metin;
 
-const monogram = (fid) => esc(malzemeAdi(fid).charAt(0).toLocaleUpperCase('tr'));
+// Malzeme satırı: veritabanında karşılığı olmayan malzemede gerçek adı (x.ad) gösterilir, hesabın hangi kayıtla yapıldığı yazılır.
+const malzemeSatiri = (x, oran) => {
+  const ad = x.ad || malzemeAdi(x.fid);
+  const olcu = olcuOlcekle(x.o, oran);
+  const not = x.ad ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
+  const foto = !x.ad && MALZEME_FOTOLARI.has(x.fid);
+  return `<li><span class="ba-mf${foto ? ' foto' : ''}" aria-hidden="true">${foto ? `<img src="img/malzeme/${x.fid}.webp" alt="" width="56" height="56" loading="lazy" decoding="async">` : esc(ad.charAt(0).toLocaleUpperCase('tr'))}</span>
+        <span class="ba-mm"><b>${esc(ad)}</b><span>${esc([olcu, not].filter(Boolean).join(', '))}</span></span>
+        <small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`;
+};
 
 export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {}) {
   const t = yemekTarifi(besin.id);
@@ -114,10 +123,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;
-    return t.malzemeler.map((x) => `
-      <li><span class="ba-mf" aria-hidden="true">${monogram(x.fid)}</span>
-        <span class="ba-mm"><b>${esc(malzemeAdi(x.fid))}</b><span>${esc(olcuOlcekle(x.o, oran))}</span></span>
-        <small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`).join('');
+    return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('');
   };
   const porYazi = () => `${guzelSayi(n)} porsiyon`;
   const hafifKutu = () => {
@@ -246,7 +252,7 @@ export function adimAdimAc(besin, t, n = 1) {
     govde.innerHTML = `
       <p class="am-no">Adım ${i + 1} / ${t.adimlar.length}</p>
       <p class="am-metin">${esc(a.m)}</p>
-      ${(a.mal || []).length ? `<ul class="ba-malzeme am-malz">${a.mal.map((f) => { const x = malz.get(f); return `<li><span class="ba-mf" aria-hidden="true">${monogram(f)}</span><span class="ba-mm"><b>${esc(malzemeAdi(f))}</b><span>${esc(olcuOlcekle(x.o, oran))}</span></span><small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`; }).join('')}</ul>` : ''}
+      ${(a.mal || []).length ? `<ul class="ba-malzeme am-malz">${a.mal.map((f) => malzemeSatiri(malz.get(f), oran)).join('')}</ul>` : ''}
       ${a.dk ? `<button class="dugme ikincil-d tam" data-sayac>${ikon('saat', 'k')} <span data-sayac-yaz>${sayac ? dk(kalan) : `${a.dk} dakikalık zamanlayıcı`}</span></button>` : ''}
       <div class="ikili-eylem am-eylem">
         <button class="dugme ikincil-d" data-onceki ${i === 0 ? 'disabled' : ''}>${ikon('sol', 'k')} Önceki</button>
@@ -284,4 +290,13 @@ export function adimAdimAc(besin, t, n = 1) {
   }, { passive: true });
   ciz();
   return { kapat };
+}
+
+// Hafif tarif (tarifler.js) için adım adım: adımlar düz metin; süre metinden okunur ("15 dakika", "8–9 dakika" → üst sınır).
+// Adımın malzemesi tarifte yazılı değil; adı metinde geçen malzemeler gösterilir.
+export function tarifAdimAdimAc(t, n = 1) {
+  const dakika = (m) => { const x = m.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*dakika/); const d = x ? +(x[2] || x[1]) : null; return d && d <= 60 ? d : null; };
+  const kok = (fid) => malzemeAdi(fid).toLocaleLowerCase('tr').split(/\s+/)[0].slice(0, 5);
+  const adimlar = t.adimlar.map((m) => ({ m, dk: dakika(m), mal: t.malzemeler.filter((x) => m.toLocaleLowerCase('tr').includes(kok(x.fid))).map((x) => x.fid) }));
+  return adimAdimAc({ ad: t.ad }, { ...t, adimlar }, n);
 }
