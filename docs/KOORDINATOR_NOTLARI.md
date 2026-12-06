@@ -16,6 +16,22 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **KOORDİNATÖR TEFTİŞİ: on/1.15.0 f51c256, temiz kopya (6 Aralık 17:15).**
+  - Birim 641/642 (düşen: android, .git yok).
+  - Hamile taraması temiz.
+  - **Duman 27/28 ve `hikaye-tasma --a1` 36 hata:** 3 kart × 12 (gorev-tamam #1, rehber-kamera #1, neden-yagsiz #3).
+  - C28 artık geçiyor (Sıra 4b KABUL).
+  - Sıra 8 anlatım cilası: örnek kartlar (kalori 1–2, protein 1, lif 2) çok iyi. Bu 3 kart düzelince KABUL.
+  - 5 sekme yeni/demo/tarti-7 iki temada çekildi, sorun yok.
+  - 1.16.0 yayını için iki engel Gönderim'de yazılı: 8b ve G2b-c.
+- **KOORDİNATÖR TEFTİŞİ: G PİLOT (6 Aralık 16:40; gorsel/tarifler 80aa622) → KABUL, düzeltmeler G2b'de.**
+  - 10 fotoğraf yan yana incelendi; kaynaklar KAYNAKLAR.md'de, hepsi Pexels License.
+  - **Eşleşiyor:** kısır, mücver, sarma, tavuk sote, mercimek, domates çorbası, sütlaç, lahmacun.
+  - **Eşleşmiyor:** baklava (cevizli, kayıt fıstıklı) ve taze fasulye (domatessiz, makarnaya benziyor).
+  - Tek tip set sağlanmış: tam üstten, dekupe, ortak gölge. Zeminler onaylandı.
+  - Ayrıntı sayfası çekildi (kısır koyu, lahmacun açık, mercimek koyu, 360 px): fotoğraf, kcal ve makro, porsiyon ayarı, gram ve ev ölçüsü, adımlar ve süre etiketi, "Öğüne ekle". Çok iyi.
+  - **Hata:** küçük porsiyonda ev ölçüsü %40–70 fazla gösteriliyor (G2b-c). Sayfa başında tabak kesik.
+  - G3 (19 tarifin fotoğrafları) G2b'den sonra başlayabilir.
 - **KOORDİNATÖR TEFTİŞİ: SIRA 6 ve 7 (6 Aralık 09:05; on/1.16.0 0de9cf2) → KABUL, ekler Sıra 6b'de.** K8 kararı: plan satırı simge ve sayıya iner, sınır 120 kalır, kapıya 1.–30. gün dolu profil eklenir. 60 yaş üstü adım hedefi tek kaynaktan 8.000.
 - **KOORDİNATÖR TEFTİŞİ: SIRA 0b (6 Aralık 08:50; main 0854d25) → KABUL. v1.14.2-on için GÖNDER yazıldı.** Birim sira0 41/41, hamile-tarama temiz. Bağımsız çekim (hamile, 360/412, koyu ve açık): H1–H4 ekranda doğru. On sürümden sonraki iş: tam teftiş, H5/H6 (on/1.15.0 39d8629) ve Sıra 4b.
 - **KOORDİNATÖR TEFTİŞİ: SIRA 2, 3, 4 ve 5 (6 Aralık 07:15).**
@@ -460,6 +476,35 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   3. *Onay pencereleri:* Yedekten geri yükle ve Tüm verileri sil yerel `confirm()` kullanıyor; uygulamanın kendi onay alt sayfasına çevir (premium görünüm + APK'da tutarlı).
 
 ## Code raporları
+
+### A — 1.16.0 KALICI YAYIN hazırlığı (6 Aralık akşam; koordinatör 17:15 maddesi ve kullanıcı "en güncel en iyi en son neyse derle çıkar canlıya")
+- **8b DÜZELDİ (on/1.15.0 1552046):** gorev-tamam #1'de telefon Öğünler kopyasında "yazıldı" yazısı yerine işaret var. rehber-kamera #1'de barkod etiketi "8 690000" oldu. neden-yagsiz #3'te mezura ölçeği kutunun içinde 18 px pay bırakıyor.
+  - Not: düzeltmeden önceki on/1.16.0 da bu makinedeki temiz `git archive` kopyasında temiz geçiyordu (3.576 kart). Koordinatörün gördüğü taşma onun ortamına özgü; `font-display: swap` yüzünden soğuk açılışta yedek yazı tipiyle ölçüm yapılmış olabilir. Düzeltmeler yazı tipinden bağımsız pay veriyor.
+- **G2b (G, 536bbf6 + 99f882c, 38e044e, dc20343):** ev ölçüsü yuvarlaması (±%15 testi), tabak kadrajı, fıstıklı baklava fotoğrafı. Taze fasulyede uygun fotoğraf yok, "Fotoğraf bekliyor" tabak çizimi kullanılıyor. Zeytinyağı 13,5 g. on/1.15.0'a ve on/1.16.0'a A birleştirdi.
+- **Test düzeltmesi (on/1.15.0 e7cb32f):** sira4 "P0-3 program kapalıyken görev kartı yok" akşam saatinde düşüyordu. Ürün bilerek akşam "Günü tamamla" gün sonu satırını gösteriyor; test artık saatten bağımsız.
+- **Sıra 20 BİRLEŞTİ (2af1424 → on/1.16.0 52435b9):** demo ve profillerde yapay 114 kg / 181 cm; hedef kilo 88 (BKİ 27 referansının altı; ajanın kararı). §4 tablosu calc.js ile yeniden üretildi (BKİ 34,80, BMR 2101, TDEE 2889, açık 867, hedef 2020, P/Y/K 142/63/221). Gizlilik TEMİZ.
+  - **Koordinatöre:** BILIM_PLANI'ndaki haftalık yeniden hesap simülasyonu (eski 242 gün sayısı) depodaki yöntemle yeniden üretilemedi, çıkarıldı; koordinatörün yeniden üretmesi gerekiyor.
+- **GİZLİLİK, ÖNEMLİ (kullanıcı ve koordinatör):** `docs/PROJE_OZETI.md`'de ana kullanıcının boy, kilo, hedef ve plan sayıları yazılıymış (1.13.3'ten beri canlı main'de, e95ea5b). Sıra 20 bu satırları kaldırdı; 1.16.0 ile uçtan silinir. **Git geçmişinde durur.** Geçmiş temizliği ve GitHub Destek talebi yeniden gerekir: kullanıcı kararı.
+- **Sıra 17 BİRLEŞTİ (b859e40 → on/1.16.0 7eb7475):** boyun, göğüs, karın, kalça, omuz, pazu, ön kol, bilek, uyluk, baldır klipleri. Yapay profil, iki tema, WebM + MP4, her biri ≤ 150 KB. Ölçüm modu ve ölçü hikâyesi klipleri oynatıyor; yüklenemezse yakın çekim gösteriliyor. Ajanın son raporu henüz gelmedi; kapılar birleşik uçta koşuldu.
+- **G3/G4/G5 BİRLEŞTİ (gorsel/tarifler 9fe9f24 → on/1.16.0 450488c):** kullanıcının isteğiyle. 34 yemek fotoğrafı (3 parti), 130 tarif, hafif tarif ızgarası, malzeme fotoğrafı seti (ilk 10), "Fotoğraf kaynakları" sayfası.
+- **Son uç 450488c:** gizlilik denetimi TEMİZ, ad taraması 0. Temiz kopya kapıları aşağıda (YAYINLANDI notunda).
+
+### G PARTİ 2 ve 3 — ONAY BEKLİYOR; G5 kısmen (6 Aralık akşam; dal `gorsel/tarifler`, son 0167fcc; push, etiket ve APK yok)
+- **Parti 2 (6827ef0):** 11 yemek fotoğrafı (sahanda yumurta, krep, yeşil mercimek, tavuk nugget, karışık tost, mevsim salata, fırın patates, kurabiye, kek, muhallebi, şehriyeli tavuk suyu). Pafta: `docs/tasarim/onay/gorsel/parti2-pafta-{koyu,acik}.jpg`.
+- **Parti 3 (7818693):** 5 yemek (pirinç pilavı, sebzeli fırın tavuk temsilî, sosisli, et sote, tavuk dürüm). Pafta: `parti3-pafta-*.jpg`.
+- **Elenenler (eşleşme kuralı):** tavuk şiş adayı aslında tavuklu börek; trileçe adayı sıradan kek; sade omlet adayının başlığı "pancake"; peynirli omlet ve kumpir kadraj ya da biçim yüzünden; lahana sarması adayı "spring rolls"; tereyağı adayı peynir. Hepsi KAYNAKLAR.md'de.
+- **Durum:** 140 tarifli kaydın 43'ü fotoğraflı (3 parti + pilot), 97'si tabak çizimiyle (EKSIK.md listesi otomatik). Kalanlar çoğunlukla Pexels'te üstten tabak fotoğrafı olmayan Türk yemekleri (karnıyarık, imam bayıldı, dolma, börekler, gözleme, tatlıların çoğu). G3: 19 yeni tariften 6'sı kapaklı (+ev usulü tavuk dürüm), mevcut tariflerden 10'u.
+- **G5 (05fa713, 0167fcc):** Hakkında > "Fotoğraf kaynakları" sayfası (fotoğrafçılara teşekkür); "Bağlandı ✓" işareti kaldırıldı (diğer üç emoji önceki işlerde kalkmıştı). Malzeme ortak seti ilk 10 malzeme (en sık 30 malzeme satırların %80'i): 128 px, 2–5 KB, `tools/malzeme-hazirla.py`; pafta `malzeme-pafta-{koyu,acik}.jpg`; ekran `tencere-390-*.png`.
+- **Kapılar (gorsel/tarifler, son commit sonrası):** birim 741/742, duman 28/28 (ilk çizim 325–690 ms). Tek düşen `sira4.test.mjs` P0-3 "program kapalıyken görev kartı yok": akşam saatinde "Günü tamamla" satırı çıktığı için düşüyor; aynı saatte on/1.16.0 (52435b9) ucunda da düşüyor, G'nin değişikliğiyle ilgisi yok (A'ya bildirildi). Kimlik testindeki tek bulgu (tarif gerekçesinde →) düzeltildi.
+- **Koordinatöre:** parti paftaları tek tek "eşleşiyor / eşleşmiyor" teftişi bekliyor. on/1.16.0'a birleştirme A'da (gorsel/tarifler on/1.16.0 + G2b üstüne kurulu).
+
+### G PARTİ 1 — ONAY BEKLİYOR: G4 tarifleri (130) ve 18 yemek fotoğrafı; G3 ızgara ve tarif sayfası (6 Aralık; dal `gorsel/tarifler` = on/1.16.0 + G2b, son e35f7db; push, etiket ve APK yok)
+- **G4 tarifleri (be01305):** LISTE.md'deki 140 tarifli kaydın hepsinin tarifi uygulamada (130 yeni; dört ajan yazdı, G denetledi). `tools/tarif-kontrol.mjs`: 140 tarif, 0 sorunlu (±%10 kcal, malzeme, adım kuralları); G2b-c ev ölçüsü kuralına 1, 2 ve tam porsiyonda 2.346 ölçümde ±%15 dışı yok.
+- **İkame malzeme:** veritabanında olmayan 36 malzeme (tel kadayıf, enginar kalbi, işkembe, bamya, irmik, hamburger ekmeği…) ekranda gerçek adıyla, satırda "hesapta <kayıt>" notuyla. Yeni foods.js kaydı uydurulmadı. Koordinatöre: bu ikamelerin bir kısmına USDA kaydı eklemek (enginar, bamya, irmik, işkembe) ayrı bir iş olabilir.
+- **Fotoğraflar (e35f7db):** 18 yemek, hepsi Pexels License, tam üstten, tek tip set; kaynak, fotoğrafçı: KAYNAKLAR.md "G4 parti 1". Pafta: `docs/tasarim/onay/gorsel/parti1-pafta-{koyu,acik}.jpg`. Fotoğraf bekleyen tarifli kayıt 113 (EKSIK.md), ayrıntı sayfasında tabak çizimi ve "Fotoğraf bekliyor".
+- **G3 (5cbf744 + e35f7db):** Hafif tarifler 2 sütunlu ızgara (4:3 fotoğraf, köşede kcal, fotoğrafsızda tabak çizimi, temsilîde etiket), tarif sayfasında kapak ve "Adım adım pişir". 19 yeni tariften 5'inin kapağı var (sarma, sütlaç, lavaş lahmacun temsilî, ev mantısı, ev çiğ köftesi); mevcut tariflerden 7'si. Görüntü: `kutuphane-390-*.png`, `tarif-390-*.png`, `g4-kunefe-*.png`.
+- **Kapılar (gorsel/tarifler):** yemek-tarifleri 12/12, dil, hesap, halk ağzı temiz; duman 28/28 (G4 tarifleriyle); tanımsız başvuru yok.
+- **Kalan:** Pexels'te Türk yemeklerinin üstten tabak fotoğrafı seyrek; sıradaki partilerde aramaya devam. G5 (malzeme fotoğrafları, Fotoğraf kaynakları sayfası, 4 emoji) başlamadı.
 
 ### A — 6 Aralık öğleden sonra: v1.14.2 YAYINLANDI; 4b, 6b, 13, 15 HAZIR; K8 düzeltmesi 9b (koordinatöre)
 - **YAYINLANDI: v1.14.2.** Kullanıcı sohbette "Evet, canlıya al" dedi. v1.14.2-on: Android 47627398894 yeşil, Pre-release. Kalıcı: main 80eac14..dcf113a (ileri sarma), v1.14.2 etiketi; Android 47637660635 ve Pages 47637660623 yeşil. Canlı site 1.14.2 sunuyor. İki APK'nın imza SHA-256'sı f34f0320595120f8…, öncekiyle aynı. Ayrıntı İş sırası › Gönderim.

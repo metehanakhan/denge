@@ -104,7 +104,7 @@ Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sı
 - Dal: `gorsel/tarifler`. Taban: `on/1.15.0`'ın son ucu; her gün bir kez on/1.15.0'dan alır. Dokunduğu dosyalar: `foods.js` (yalnız yeni malzemeler ve görsel alanları), `tarifler.js`, tarif ve besin ayrıntı ekranları, `img/yemek/`, `img/malzeme/`, `docs/gorsel/`.
 - G1. [HAZIR 4aee4da] Liste: `docs/gorsel/LISTE.md` (tarifli ve fotoğraflı kayıtlar). Fotoğraf kaynak kuralları: KOC_PAKETI §5.2.
 - G2. [KABUL 16:40, koordinatör: 8/10 fotoğraf eşleşiyor, set tek tip, zeminler onaylı, ayrıntı sayfası çok iyi; düzeltmeler G2b'de] [HAZIR 67174de, on/1.15.0'a birleşti 1997562 (kullanıcı "uygula artık"); G PİLOT — ONAY BEKLİYOR, rapor notlarda] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
-- G2b. [ ] **[DÜZELT 16:40] Pilot düzeltmeleri (gorsel/tarifler, sonra on/1.15.0'a birleştir).**
+- G2b. [HAZIR 536bbf6, on/1.15.0'a birleşti baf67e6 (A); on/1.16.0'a A alıyor. (a)(b) fotoğraf bulunamadı → tabak çizimi, EKSIK.md; (c) ev ölçüsü kuralı + ±%15 testi 1/2/tam porsiyon; (d) tabak kadrajın %92'si; zeytinyağı 13,5 g/yk. Önce/sonra: `docs/tasarim/onay/gorsel/g2b/` (gorsel/g2b'de, ayrı commit)] **[DÜZELT 16:40] Pilot düzeltmeleri (gorsel/tarifler, sonra on/1.15.0'a birleştir).**
   - (a) **Eşleşmiyor: baklava.** Fotoğraf cevizli tek dilim, kayıt fıstıklı. Fıstıklı baklava fotoğrafı bul (üstten, tabakta, yeşil fıstık görünür). Bulunamazsa EKSIK.md'ye yaz ve tasarlanmış yer tutucu kullan.
   - (b) **Eşleşmiyor: zeytinyağlı taze fasulye.** Fotoğrafta domates ve soğan yok, koyu yeşil ve otlu; makarnaya ya da pesto soslu fasulyeye benziyor (Pexels başlığı da "pasta"). Türk usulü fotoğraf gerekiyor: domates ve soğanla, kırmızımsı sosla, yassı fasulye. Bulunamazsa EKSIK.md.
   - (c) **Ev ölçüsü yuvarlaması yanlış.** `olcuOlcekle` küçük kesirleri ¼'e yuvarlıyor. Örnekler (1 porsiyon): Kısır'da bulgur 33 g için "¼ su bardağı + ¾ yemek kaşığı" yazıyor; bu ≈ 47 g, %40 fazla. Mercimek çorbasında mercimek 31 g için "¼ su bardağı + ½ yemek kaşığı" yazıyor; bu ≈ 54 g, %70 fazla. Kural:
@@ -115,9 +115,9 @@ Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sı
   - (d) **Sayfa başında tabak kesiliyor.** 16:10 kırpmada kısır ve mercimek tabağının üstü ve altı kesik. Sayfa başında tabak bütün görünsün: tabak yüksekliği kadrajın en çok %92'si, kalan alan zemin dokusuyla dolsun. Kare küçük resim aynı kalır.
   - (e) Malzeme satırlarındaki harf daireleri ("B", "D") G5'e kadar kalır, sorun değil.
   - Önce/sonra: 3 tarif, 360/412, iki tema.
-- G3. [ ] KOÇ PAKETİ 1'in 19 tarifine fotoğraf ve görsel tarif sayfası. **Tarif ve malzeme verisini A'nın Sıra 5 ajanı (`sira5/hafif-tarifler`) yazıyor; G veriyi yeniden yazmaz.** O dal birleşince üstüne kurulur. Fotoğraflar §5.2 "tek tip set" kuralına uyar.
-- G4. [ ] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
-- G5. [ ] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
+- G3. [KISMEN 0167fcc: ızgara, kapak, adım adım; 19 tariften 6'sı fotoğraflı; kalan 13 için uygun fotoğraf henüz bulunmadı] KOÇ PAKETİ 1'in 19 tarifine fotoğraf ve görsel tarif sayfası. **Tarif ve malzeme verisini A'nın Sıra 5 ajanı (`sira5/hafif-tarifler`) yazıyor; G veriyi yeniden yazmaz.** O dal birleşince üstüne kurulur. Fotoğraflar §5.2 "tek tip set" kuralına uyar.
+- G4. [KISMEN: 140/140 tarif; G PARTİ 1–3 (34 fotoğraf) e35f7db, 6827ef0, 7818693 — ONAY BEKLİYOR; fotoğraf bekleyen 97, EKSIK.md] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
+- G5. [KISMEN 0167fcc: Fotoğraf kaynakları sayfası, emoji, malzeme seti 10/109] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
 
 ## Kullanıcı görevleri
 (A buraya kullanıcının verdiği görevleri tarih, saat ve kullanıcının sözleriyle yazar. Bu akşam açılan `claude/anlatim-cilasi-e6d14b` çalışma kopyasının görevi de buraya yazılsın.)
@@ -189,6 +189,15 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
+- **KOORDİNATÖR, 1.16.0 kalıcı yayını (17:15).** Kullanıcının 15:30 kararı geçerli: 1.16.0 kalıcı olarak canlıya alınır; koordinatör onayı beklenmez. Koordinatörün temiz kopyadaki teftişinde (on/1.15.0 f51c256, `git archive`; birim 641/642, düşen yalnız .git'siz android testi; hamile taraması temiz; 5 sekme yeni/demo/tarti-7 iki temada sorunsuz) yayından önce kapatılması gereken **iki hata** çıktı. Bunlar düzelmeden yayın yapılmaz:
+  1. **8b. Üç hikâye kartı taşıyor, duman 27/28.** `hikaye-tasma --a1` 36 hata veriyor; aynı 3 kart her genişlik, tema ve profilde:
+     - `gorev-tamam #1`: "Kahvaltı" ile "yazıldı" çakışıyor;
+     - `rehber-kamera #1`: barkod rakamları "8 690000 123" etiketten taşıyor;
+     - `neden-yagsiz #3`: "100" şeklinden taşıyor.
+
+     Düzelt, sonra kapıları **temiz `git archive` kopyasında** koş: çalışma klasörünün kendisinde değil, `node_modules` bağlantısıyla. A'nın klasöründe geçip temiz kopyada düşmesi, kapının yanlış ağaçta koşulduğunu gösteriyor.
+  2. **G2b-c. Ev ölçüsü yuvarlaması** (yemek ayrıntı sayfası, G2 pilotu; on/1.15.0 ve on/1.16.0'da). 1 porsiyonda ev ölçüsü %40–70 fazla çıkıyor; kullanıcı fazla koyar. Kural ve test G2b'de. G penceresi yapmadıysa yayın için A yapar. Ayrıca **G2b-a/b**: baklava ve taze fasulye fotoğrafı yemekle eşleşmiyor. Doğrusu bulunmadıysa yayında o ikisinin fotoğrafı yerine yer tutucu gösterilir.
+  - Yayından sonra notlara: koşu numaraları, imza SHA-256'sı, Pages'te SURUM 1.16.0. Koordinatör canlıyı ayrıca doğrular.
 - **KALICI GÖNDER: v1.14.2 (11:25, koordinatör; kullanıcı "artık canlıda bir şeyler görmek istiyorum").** Önce yapılır, başka iş araya girmez.
   - **Gerekçe:** Canlıdaki 1.14.0'da hamilelik ve emzirme güvenliği yok; o sürüm böyle bir kullanıcıya kalori açığı veriyor. 1.14.2'de güvenlik (Sıra 0 ve 0b), Denetim 8 Paket 1 ve Sıra 1 var, hepsi koordinatör KABUL'lü. 30 günlük yolculuk P0-2…5 1.14.0'da da açık, 1.14.2 bunları kötüleştirmiyor; 1.15.0'da gelir. Yani 1.14.2 canlıdakinden her yönden daha iyi ve daha güvenli. "Kalıcı sürüm yetkisi"nin 2. koşulu yalnız 1.15.0 için aranır.
   - **Adımlar, sırayla:**
