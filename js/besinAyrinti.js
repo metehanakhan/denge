@@ -139,9 +139,11 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       </button>`;
   };
 
+  let yaptimBirak = null;
   const { sayfa, kapat } = sayfaAc({
     baslik: besin.ad,
     sinif: 'tam-boy besin-ayrinti',
+    onKapat: () => yaptimBirak?.(),
     icerik: `
       ${g?.eksik ? `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>` : ''}
       ${g && !g.eksik ? `<figure class="ba-kapak">
@@ -179,6 +181,10 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       ${porsiyonAc ? '<button class="metin-dugme kucuk ba-baska" data-baska>Gramla ya da elle ölçerek ekle</button>' : ''}
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>${ikon('arti', 'k')} <span data-ekle-yaz>Öğüne ekle (${sayi(besinDeger(besin, porsiyonG).k)} kcal)</span></button></div>`,
   });
+
+  // "Yaptım" fotoğrafı (§5.1): kullanıcının kendi fotoğrafı varsa sayfa başında o görünür
+  const kapakEl = sayfa.querySelector('.ba-kapak');
+  if (kapakEl) import('./yaptim.js').then((Y) => { yaptimBirak = Y.yaptimBagla(kapakEl, 'y:' + besin.id); }).catch(() => {});
 
   function guncelle() {
     sayfa.querySelector('[data-kutular]').innerHTML = kutular();

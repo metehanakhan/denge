@@ -107,6 +107,7 @@ const DOSYALAR = [
   './js/yemekGorsel.js',
   './js/yemekTarifleri.js',
   './js/besinAyrinti.js',
+  './js/yaptim.js',
   './img/yemek/zemin-koyu.webp',
   './img/yemek/zemin-acik.webp',
   './js/views/bugun.js',

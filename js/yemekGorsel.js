@@ -47,6 +47,7 @@ export const YEMEK_GORSELLERI = {
   'sosisli-sandvic': { alt: 'Beyaz tabakta iki sosisli sandviç, tam üstten', foto: 'alleksana' },
   'et-sote': { alt: 'Desenli tabakta biberli et sote, tam üstten', foto: 'Collab Media' },
   'durum-doner-tavuk': { alt: 'Tabakta tavuk dürüm ve patates kızartması, tam üstten', foto: 'Cristhian David Duarte' },
+  tulumba: { alt: 'Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten', foto: 'elif tekkaya' },
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
   'omlet-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'omlet-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -56,7 +57,7 @@ export const YEMEK_GORSELLERI = {
   'pogaca-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   acma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'su-boregi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'ispanakli-borek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'ispanakli-borek': { alt: 'Tepside ıspanaklı peynirli sarma börek, tam üstten', foto: 'Nur Tok' },
   'kiymali-borek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'patatesli-borek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'sigara-boregi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -67,7 +68,7 @@ export const YEMEK_GORSELLERI = {
   'bulgur-pilavi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   eriste: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'izgara-kofte': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'tavuk-kofte': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'tavuk-kofte': { alt: 'Beyaz tabakta köfte ve ızgara sebze, tam üstten', foto: 'Polina Tankilevitch', temsili: true },
   'tavuk-sis': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'haslama-et': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kavurma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -111,14 +112,14 @@ export const YEMEK_GORSELLERI = {
   'iskembe-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'dugun-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'coban-salata': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'coban-salata': { alt: 'Beyaz tabakta çoban salata, limonla, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'patlican-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'izgara-sebze': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   cacik: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   haydari: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'acili-ezme': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'pide-kiymali': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
   'pide-kasarli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pide-kusbasili': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'nohutlu-tavuklu-pilav': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -135,7 +136,6 @@ export const YEMEK_GORSELLERI = {
   'durum-tavuk-sis': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kadayif: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   sekerpare: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  tulumba: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   revani: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kazandibi: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   puding: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -207,4 +207,4 @@ export async function fotoKaynaklariAc() {
 
 // Malzeme fotoğrafı ortak seti (G5; img/malzeme/<id>.webp, 128 px): bir soğan bütün tariflerde aynı soğan.
 // Listede olmayan malzemede (ve ikame malzemede) baş harfli yuvarlak kalır. Kaynak: tools/malzeme-ayar.json, KAYNAKLAR.md.
-export const MALZEME_FOTOLARI = new Set(['sogan', 'domates', 'zeytinyagi', 'tuz', 'haslanmis-yumurta', 'limon-suyu', 'bugday-unu', 'yesil-biber', 'sarimsak', 'maydanoz']);
+export const MALZEME_FOTOLARI = new Set(['sogan', 'domates', 'zeytinyagi', 'tuz', 'haslanmis-yumurta', 'limon-suyu', 'bugday-unu', 'yesil-biber', 'sarimsak', 'maydanoz', 'patates-cig', 'patlican-cig', 'salatalik', 'kabak', 'kirmizi-biber', 'tereyagi', 'seker', 'dana-kiyma-cig', 'sut-tam-yagli', 'pirinc-cig', 'yogurt-tam-yagli', 'havuc', 'tavuk-gogsu-cig', 'marul', 'dereotu', 'ceviz', 'nohut-cig', 'mantar', 'ispanak-cig', 'kirmizi-mercimek-cig']);

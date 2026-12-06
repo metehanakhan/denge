@@ -2777,3 +2777,8 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .ba-mf.foto { overflow: hidden; background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
 :root[data-tema="acik"] .ba-mf.foto { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
 .ba-mf.foto img { width: 100%; height: 100%; display: block; }
+/* "Yaptım" fotoğrafı (§5.1): kullanıcının fotoğrafı kadrajı doldurur, stok fotoğraf ve tabak çizimi gizlenir */
+.ba-kapak img.yaptim { position: absolute; inset: 0; width: 100%; height: 100%; transform: none; object-fit: cover; }
+.ba-kapak.kullanici > img:not(.yaptim), .ba-kapak.kullanici > .tabak-cizim, .ba-kapak.kullanici > figcaption, .ba-kapak.kullanici > .ba-temsili { display: none; }
+.ba-yaptim { display: flex; align-items: center; justify-content: space-between; gap: var(--b-2); flex-wrap: wrap; margin-top: calc(-1 * var(--b-1)); }
+.ba-yaptim .metin-dugme { display: inline-flex; align-items: center; gap: var(--b-1); }

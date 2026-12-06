@@ -186,7 +186,7 @@ export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYU
           const n = await js(`return document.querySelectorAll('.hikaye .hk-kart').length`);
           // Resim zıplaması: ilk kart, resimler yüklenmeden (önbelleksiz) ve yüklendikten sonra
           const ilk = await js(OLC_KODU);
-          await js(`await Promise.all([...document.querySelectorAll('.hikaye img')].map((i) => i.decode().catch(() => {}))); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
+          await js(`await Promise.all([...document.querySelectorAll('.hikaye img')].map((i) => Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]))); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
           const konum = [];
           for (let i = 0; i < n; i++) {
             await js(`window.__hk.goster(${i}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true;`);
