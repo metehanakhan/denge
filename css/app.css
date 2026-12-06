@@ -2580,3 +2580,4 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .ps-30 i { color: var(--vurgu-yazi); }
 @keyframes ps-vurgu { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px var(--su); } }
 .ps-vurgu { animation: ps-vurgu 1.4s var(--egri); }
+.plan-gun-sayfa .ds-satir .esnek b { white-space: normal; overflow: visible; text-overflow: clip; }

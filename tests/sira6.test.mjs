@@ -204,6 +204,8 @@ test('Planım: su (hareket eki), ölçüm günleri, uyku ve doluluk', () => {
   assert.deepEqual(gunler[0].uyku, { alt: 7, ust: 9, kalkis: '07:00', yatis: '23:00', varsayilan: true });
   store.guncelle((s) => { s.saglikVeri = { ...(s.saglikVeri || {}), uyku: [{ t: gunEkle(anahtar(), -1), yatis: '00:10', kalkis: '06:40', saat: 6.5 }, { t: anahtar(), yatis: '23:50', kalkis: '06:50', saat: 7 }] }; });
   assert.deepEqual(calc.planGunu().uyku, { alt: 7, ust: 9, kalkis: '06:45', yatis: '22:45', varsayilan: false });
+  assert.equal(E.gunSatirlari(calc.planGunu()).at(-1).alt, "Ortalama kalkışın 06:45: 22:45'te yat.");
+  assert.deepEqual(['23:00', '07:00', '06:30', '21:40', '06:50', '10:00', '00:00'].map(E.saatEkli), ["23:00'te", "07:00'de", "06:30'da", "21:40'ta", "06:50'de", "10:00'da", "00:00'da"]);
   // Doluluk: bugün tartı + su hedefi + adım → oran; gelecek günde durum yok
   store.guncelle((s) => { s.tarti = [{ t: anahtar(), kg: 119.5 }]; s.gunler[anahtar()] = { ...(s.gunler[anahtar()] || {}), su: 4000, adim: 4000 }; });
   const d = calc.planGunu().durum;

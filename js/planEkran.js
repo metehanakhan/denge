@@ -39,8 +39,17 @@ export function gunSatirlari(pg) {
   if (o.olcu) l.push({ id: 'olcu', simge: 'olcu', baslik: 'Ölçü günü', alt: 'Boyun, bel, karın, kalça.' });
   if (o.foto) l.push({ id: 'foto', simge: 'takvimOnay', baslik: 'Fotoğraf günü', alt: 'Önden, yandan ve arkadan.' });
   const u = pg.uyku;
-  l.push({ id: 'uyku', simge: 'oruc', baslik: `${u.alt}–${u.ust} saat uyku`, alt: u.varsayilan ? `${u.kalkis}'de kalkıyorsan ${u.yatis}'te yat.` : `Ortalama kalkışın ${u.kalkis}: ${u.yatis}'te yat.` });
+  l.push({ id: 'uyku', simge: 'oruc', baslik: `${u.alt}–${u.ust} saat uyku`, alt: u.varsayilan ? `${saatEkli(u.kalkis)} kalkıyorsan ${saatEkli(u.yatis)} yat.` : `Ortalama kalkışın ${u.kalkis}: ${saatEkli(u.yatis)} yat.` });
   return l;
+}
+
+// "23:00'te", "07:00'de", "22:45'te", "06:30'da": bulunma eki saatin okunan son sayısına göre (dakika 00 ise saat)
+const EK_BIRLER = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+const EK_ONLAR = { 1: 'da', 2: 'de', 3: 'da', 4: 'ta', 5: 'de' };
+export function saatEkli(s) {
+  const [h, m] = s.split(':').map(Number);
+  const n = m ? m : h;
+  return `${s}'${n % 10 || !n ? EK_BIRLER[n % 10] : EK_ONLAR[n / 10]}`;
 }
 
 // Öğünler bölümü (haftalık menüden). Tarif adları için tarifler.js gerekir; yalnız gün sayfası açılınca yüklenir.
@@ -163,5 +172,5 @@ export function planAc() {
 export function planOzeti(s = store.get(), bugun = anahtar()) {
   const pg = planGunu(bugun, s);
   if (pg) return `${pg.gun}. gün, ${haftaBasligi(pg.hafta)}`;
-  return bugun > planBaslangici(s) ? '30 gün tamam' : '30 günlük rutin';
+  return bugun > planBaslangici(s) ? 'Tamamlandı' : '30 günlük rutin';
 }
