@@ -1802,6 +1802,10 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .hizli-baslik { font-size: .8125rem; font-weight: 700; color: var(--metin-2); margin: var(--b-4) 2px 0; }
 .hizli-kcal { flex-wrap: wrap; overflow: visible; }
 .hizli-kcal .cip { min-height: 44px; }
+/* Y6: sayfanın en üstünde tek çip "Bugün dışarıda yiyeceğim" (ızgaranın üstünde; altta ekran dışında kalıyordu) */
+.hizli-plan { margin-top: 0; padding-top: 0; padding-bottom: 4px; margin-bottom: 0; }
+.hizli-plan .cip { min-height: 44px; gap: 8px; }
+.hizli-plan .cip .ikon { width: 18px; height: 18px; flex: none; }
 /* Y5a: şablon satırı (ad, içerik, toplam kcal, Ekle) */
 .sablon-satir .esnek { min-width: 0; }
 .sablon-satir .esnek > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

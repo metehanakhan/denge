@@ -59,6 +59,7 @@ async function profil(ad) {
   await new (Object.getPrototypeOf(async () => {}).constructor)(kod)();
 }
 const ciz = (gorunum) => { ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null }; gorunum.render(kok); return kok.innerHTML; };
+const nb = (s) => s.replace(/ /g, ' ');
 const metin = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 const sec = (a = anahtar()) => store.guncelle(() => { gun(a).disarida = true; });
 const toplam = (b) => Object.values(b).reduce((t, v) => t + v, 0);
@@ -178,7 +179,7 @@ test('rehber: 3 kart, sayılar disarida.js (foods.js) verisinden; ders 8 ile ayn
   const k = konuBul('disarida-aksam');
   assert.equal(k.ad, 'Dışarıda yemek');
   assert.equal(k.kartlar.length, 3);
-  const [tabak, tatli, tarti] = k.kartlar;
+  const [tabak, tatli, tarti] = k.kartlar.map((c) => ({ ...c, metin: nb(c.metin) }));
   assert.match(tabak.baslik, /yarısı salata/);
   assert.match(tatli.baslik, /tadım/);
   assert.match(tarti.baslik, /tartı/);
@@ -189,6 +190,8 @@ test('rehber: 3 kart, sayılar disarida.js (foods.js) verisinden; ders 8 ile ayn
   assert.ok(tatli.metin.includes(sayi(v.baklavaPorsiyon)) && tatli.metin.includes(sayi(v.baklavaDilim)) && tatli.metin.includes(`${v.baklavaAdet} dilim`));
   assert.ok(tarti.metin.includes(sayi(v.donerNa)));
   assert.match(tarti.metin, /0,1 kg/, 'çizgi tepkisi trend()\'den');
+  // Dar ekranda sayı ile birimi ayrılmaz (bölünmez boşluk)
+  for (const c of k.kartlar) assert.ok(!/\d (kcal|mg|kg)\b/.test(c.metin), `bölünmez boşluk: ${c.metin}`);
   assert.match(tarti.kucuk, /telafi yok, haftanın toplamı/, 'ertesi gün haftalık dil');
   // Ders 8 aynı veriyi kullanır
   const d8 = dersHesapla(8, { kayit: false });
@@ -198,7 +201,7 @@ test('rehber: 3 kart, sayılar disarida.js (foods.js) verisinden; ders 8 ile ayn
   const eski = f.k;
   f.k = eski + 20;
   try {
-    const yeni = konuBul('disarida-aksam').kartlar[0].metin;
+    const yeni = nb(konuBul('disarida-aksam').kartlar[0].metin);
     assert.ok(yeni.includes(sayi(((eski + 20) * 350) / 100)), yeni);
   } finally { f.k = eski; }
 });
@@ -229,7 +232,7 @@ test('Bugün\'de "Bugün dışarıda yiyeceğim" çipi yok: sabah da öğleden s
   assert.ok(!/dışarıda yiyeceğim/i.test(oku('js/views/bugun.js')));
   // "+" menüsü: çip bugün için var (saat sınırı yok), başka gün yok
   const h = oku('js/hizliEkle.js');
-  assert.match(h, /tarih === anahtar\(\) \? `<p class="hizli-baslik">Akşam<\/p>/);
+  assert.match(h, /tarih === anahtar\(\) \? `<div class="cip-sira hizli-plan">/);
   assert.match(h, /data-disarida aria-pressed=/);
 });
 

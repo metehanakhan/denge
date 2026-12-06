@@ -1,12 +1,12 @@
 // Hızlı ekle (Prompt R4): alt gezinmenin ortasındaki (+) düğmesi. Öğün, su, tartı, ölçü, egzersiz tek dokunuşla.
 // Y5b: altta "Hızlı ekle" çipleri (300 / 500 / 800 kcal, "Dışarıda yemek") hızlı kalori alt sayfasını dolu açar.
-// Y6 (ANA_PLAN §3.2): en altta "Bugün dışarıda yiyeceğim" çipi (yalnız bugün için). Seçince akşama günlük bütçenin
+// Y6 (ANA_PLAN §3.2): en üstte "Bugün dışarıda yiyeceğim" çipi (yalnız bugün için; altta kalırsa 390 px'te bile görünmüyordu). Seçince akşama günlük bütçenin
 // %45–50'si ayrılır ve 3 kartlık rehber açılır; yeniden dokununca ayırma kalkar. Öğrenme haftasında ve kayıt modunda
 // (hamilelik / emzirme) bütçe dili yok: çip yalnız rehberi açar. Bugün'de çip yok (K8: Bugün 120 kelime; gerekçe
 // docs/KOORDINATOR_NOTLARI.md, Sıra 14).
 import { store, anahtar, gun } from './store.js';
 import { ortak } from './ortak.js';
-import { sayfaAc, bildir, sayi } from './ui.js';
+import { sayfaAc, bildir, sayi, ikon } from './ui.js';
 import { disaridaSecili, aksamAyrilan, kayitModu, ogrenmeHaftasi } from './calc.js';
 import { simgeKutusu } from './simgeler.js';
 import { hizliCipleri, DISARIDA, hizliEkleAc as hizliKaloriAc, yemekEkleAc } from './yemekSec.js';
@@ -24,11 +24,10 @@ export function hizliEkleAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
-    icerik: `<div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek" data-hizli="${x.id}">${simgeKutusu(x.simge, 48)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>
+    icerik: `${tarih === anahtar() ? `<div class="cip-sira hizli-plan"><button class="cip" data-disarida aria-pressed="${disaridaSecili(tarih) && !yalnizRehber(tarih)}">${ikon('ogun', 'k')}${DISARIDA_CIP}</button></div>` : ''}
+      <div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek" data-hizli="${x.id}">${simgeKutusu(x.simge, 48)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>
       <p class="hizli-baslik">Hızlı ekle</p>
-      <div class="cip-sira hizli-kcal" role="group" aria-label="Hızlı kalori">${hizliCipleri()}</div>
-      ${tarih === anahtar() ? `<p class="hizli-baslik">Akşam</p>
-      <div class="cip-sira"><button class="cip" data-disarida aria-pressed="${disaridaSecili(tarih) && !yalnizRehber(tarih)}">${DISARIDA_CIP}</button></div>` : ''}`,
+      <div class="cip-sira hizli-kcal" role="group" aria-label="Hızlı kalori">${hizliCipleri()}</div>`,
   });
   sayfa.addEventListener('click', async (e) => {
     const hk = e.target.closest('[data-hazir-k], [data-hazir-ad]');
