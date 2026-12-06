@@ -465,6 +465,14 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 0 HAZIR (hamilelik ve emzirme, on/1.15.0) — ONAY BEKLİYOR (6 Aralık; dal `sira0/hamilelik-115`, on/1.15.0 97f9e4b'den + `sira0/hamilelik` birleşti; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Commit'ler:** 8dcd639 (birleştirme, 12 çakışma 1.15.0 yapısıyla çözüldü) + bu notu taşıyan "HAZIR: Sıra 0 hamilelik ve emzirme (on/1.15.0)". main tarafı: ae95af2, 4fbc5d6 (aşağıdaki not).
+- **1.15.0'a özgü:** kurulum Y4'te hız ekranı atlanır, sayaç "n / 9" (`ilerleme(i, t)`, `atlanir` dışa açık); plan ekranının kayıt hâli; "Koçun seni tanısın" kayıt modunda deneyim ve "neden kilo vermek istiyorsun" sorularını sormaz (bildirim ve saat kalır); haftanın notu kartında "Düzenli kayıt"; öğrenme haftası/2. hafta dili ve Bugün göstergesi `sadeceKayit` + "Harcaman ≈N kcal"; kademeli protein kayıt planında yok (protein kilodan, "Tam hedefle başla" gizli).
+- **Görüntüler:** `docs/tasarim/onay/sira0/115/<ekran>-<once|sonra>-<360|390|412>-<gece|gun>-hamile.png` (96; önce 97f9e4b ağacından `--kok`). Araç: `node tools/sira0-cekim.mjs <once|sonra> --klasor 115 [--kok]`.
+- **Kapılar (bu dal):** birim 563/563 (sira0 35 test, tanış testi dahil) · duman 28/28 · `hikaye-tasma --a1` 3.504 kart, A1 0 px · taşma yok (42 yer) · K8 bütçe tamam · `hamile-tarama` temiz · gizlilik TEMİZ.
+- **Not:** birleştirme main'deki `docs/IS_SIRASI.md` satırını (şefin, 0509b15) bu dala da taşıdı; dosyaya elle dokunulmadı.
+- **Bilinen açıklar:** main notundakiler; ayrıca sağlık ekranında hamilelik seçilince sayaç ("9 / 10") ekran yeniden çizilene kadar güncellenmiyor (sonraki ekran doğrudan plan).
+
 ### SIRA 0 HAZIR (hamilelik ve emzirme) — ONAY BEKLİYOR (6 Aralık; dal `sira0/hamilelik`, main'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 - **Kural:** `calc.js kayitModu()` (saglik.hamile). `plan()` açık vermez: hedef = formülle harcama (10'a yuvarlı, taban korunur); uyarlanabilir harcama, haftalık kontrol, modlar, varış tahmini, kilo koridoru, hızlı kayıp, erken yanıt, plato, mola/bakım önerileri kapalı. Öbür kullanıcılar aynı (§4 2.120 testte). Kaynak calc.js sonunda (ACOG 548, IOM 2009).
 - **Ekranlar:** görevler kayıt odaklı (`content.js KAYIT_PROGRAMI`: yaz, su, günü tamamla, haftalık tartı/özet, doktorla konuş); Bugün/Öğünler göstergesi her gün "X kcal yedin" + soluk "Harcaman ≈N kcal", bütçe/takas/aşım yok; İlerleme'de hedefe yolculuk yerine **"Doktorunla belirlediğin plan"** kartı (Doktor raporu düğmesi), enerji dengesi ve kas koruma gizli; kurulumda hız ekranı atlanır (11 soru), plan ekranı "kilo vermeye yönelik hedef koymuyoruz" der, projeksiyon ve söz düğmesi yok; Daha, Hesaplamalar, Modlar, haftanın özeti, haftalık menü, hikâyeler, rapor, manken, koç kartları aynı kurala uyar.
