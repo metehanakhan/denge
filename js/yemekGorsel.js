@@ -190,16 +190,25 @@ export function tarifGorseli(id) {
 export const TABAK_CIZIMI = '<svg class="tabak-cizim" viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="50" r="34" class="tc-dis"/><circle cx="60" cy="50" r="23" class="tc-ic"/><path d="M12 24v52M8 24v10a4 4 0 0 0 8 0V24M108 24c-5 4-6 12-6 18h6v34" class="tc-catal"/></svg>';
 
 // Ayarlar > Hakkında > Fotoğraf kaynakları (KOC_PAKETI §5.2): fotoğrafçılara teşekkür. Tam kayıt docs/gorsel/KAYNAKLAR.md.
+// Sayfa başındaki fotoğrafçı yazısı (çok küçük ve silik; lisans gereği adı ve kaynağı yazılır).
+// lisans alanı yoksa fotoğraf Pexels'tendir; Wikimedia Commons fotoğraflarında lisans kısa adı yazılır (ör. "CC BY-SA 4.0").
+export const fotoAltyazi = (g) => (g?.foto ? `Fotoğraf: ${g.foto}, ${g.lisans ? `Wikimedia, ${g.lisans}` : 'Pexels'}` : '');
+
 export async function fotoKaynaklariAc() {
   const [{ sayfaAc, esc }, { FOODS }] = await Promise.all([import('./ui.js'), import('./foods.js')]);
   const ad = new Map(FOODS.map((f) => [f.id, f.ad]));
   const kisi = new Map();
-  for (const [id, g] of Object.entries(YEMEK_GORSELLERI)) if (!g.eksik && g.foto) kisi.set(g.foto, [...(kisi.get(g.foto) || []), ad.get(id) || id]);
+  // Anahtar: fotoğrafçı + kaynak; Commons fotoğraflarında lisans adı da yazılır (CC BY-SA atıf koşulu).
+  for (const [id, g] of Object.entries(YEMEK_GORSELLERI)) {
+    if (g.eksik || !g.foto) continue;
+    const k = `${g.foto}|${g.lisans ? `Wikimedia Commons, ${g.lisans}` : 'Pexels'}`;
+    kisi.set(k, [...(kisi.get(k) || []), ad.get(id) || id]);
+  }
   const satirlar = [...kisi.entries()].sort((a, b) => a[0].localeCompare(b[0], 'tr'))
-    .map(([k, l]) => `<div class="liste-ogesi"><span class="esnek"><b>${esc(k)}</b><span>${esc(l.join(', '))}</span></span></div>`).join('');
+    .map(([k, l]) => { const [f, kay] = k.split('|'); return `<div class="liste-ogesi"><span class="esnek"><b>${esc(f)}</b><span>${esc(l.join(', '))}</span><span class="ikincil kucuk">${esc(kay)}</span></span></div>`; }).join('');
   sayfaAc({
     baslik: 'Fotoğraf kaynakları',
-    icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten, Pexels Lisansı ile alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Fotoğrafçılara teşekkürler.</p>
+    icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten (Pexels Lisansı) ve Wikimedia Commons'tan (yanında yazan Creative Commons lisansıyla) alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Fotoğrafçılara teşekkürler.</p>
       <div class="liste">${satirlar}</div>
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>`,
   });

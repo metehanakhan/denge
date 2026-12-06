@@ -8,7 +8,7 @@ import {
   haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
 import { tarifDersKutusu } from './dersler.js';
-import { tarifGorseli, TABAK_CIZIMI } from './yemekGorsel.js';
+import { tarifGorseli, TABAK_CIZIMI, fotoAltyazi } from './yemekGorsel.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, devami, onayla, GUN_KISA } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
@@ -125,7 +125,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
       ${gorsel ? `<figure class="ba-kapak">
         <img src="${gorsel.kapak}" alt="${esc(gorsel.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${gorsel.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
-        ${gorsel.foto ? `<figcaption>Fotoğraf: ${esc(gorsel.foto)}, Pexels</figcaption>` : ''}
+        ${gorsel.foto ? `<figcaption>${esc(fotoAltyazi(gorsel))}</figcaption>` : ''}
       </figure>` : ''}
       <div class="tarif-ust">
         <div><span class="buyuk-sayi">${ondalik(t.deger.p)}</span><span class="birim">g protein / porsiyon</span></div>

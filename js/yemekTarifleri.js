@@ -12,6 +12,7 @@ export { YEMEK_GORSELLERI, yemekGorseli };
 const m = (fid, g, o = '', ad = null) => (ad ? { fid, g, o, ad } : { fid, g, o });
 
 // adim: { m: metin, dk?: zamanlayıcı dakikası, mal?: o adımda kullanılan malzeme id'leri }
+// ayrica: hesaba girmeyen küçük malzemeler (maya, kabartma tozu, vanilin, isot; porsiyon başına 1–5 kcal), tarifin tamamı için.
 export const YEMEK_TARIFLERI = {
   kisir: {
     porsiyon: 6, sure: 30, pismisG: 900, // bulgur sıcak suyu tamamen çeker; ~%4 buharlaşma
@@ -268,6 +269,7 @@ export const YEMEK_TARIFLERI = {
   },
   'pogaca-peynirli': {
     porsiyon: 12, sure: 50, pismisG: 912,
+    ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Fırında hamur yaklaşık %11 su kaybeder.',
     malzemeler: [
       m('bugday-unu', 500, '4 su bardağı'),
@@ -287,6 +289,7 @@ export const YEMEK_TARIFLERI = {
   },
   'pogaca-sade': {
     porsiyon: 12, sure: 50, pismisG: 850,
+    ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Fırında hamur yaklaşık %12 su kaybeder.',
     malzemeler: [
       m('bugday-unu', 500, '4 su bardağı'),
@@ -306,6 +309,7 @@ export const YEMEK_TARIFLERI = {
   },
   acma: {
     porsiyon: 10, sure: 120, pismisG: 900,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Mayalı hamur fırında yaklaşık %9 su kaybeder.',
     malzemeler: [
       m('bugday-unu', 500, '4 su bardağı'),
@@ -493,6 +497,7 @@ export const YEMEK_TARIFLERI = {
   },
   pisi: {
     porsiyon: 16, sure: 75, pismisG: 780,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Kızarırken hamur yaklaşık 120 g su kaybeder, 100 g yağ çeker.',
     malzemeler: [
       m('bugday-unu', 500, '4 su bardağı'),
@@ -613,7 +618,7 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Yulaf sütü ve suyu çeker; kaynarken yaklaşık 30 g su buharlaşır.',
     malzemeler: [
       m('yulaf-ezmesi', 40, '4 yemek kaşığı'),
-      m('sut-tam-yagli', 150, '0,75 su bardağı'),
+      m('sut-tam-yagli', 150, '¾ su bardağı'),
     ],
     adimlar: [
       { m: 'Sütü ve yarım su bardağı suyu küçük bir tencerede kaynat.', mal: ['sut-tam-yagli'] },
@@ -997,7 +1002,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('yesil-biber', 500, '10 dolmalık biber', 'Dolmalık biber'),
       m('dana-kiyma-cig', 250, '250 g orta yağlı kıyma'),
-      m('pirinc-cig', 150, '3/4 su bardağı pirinç'),
+      m('pirinc-cig', 150, '¾ su bardağı pirinç'),
       m('sogan', 150, '2 orta soğan'),
       m('domates', 200, '1 büyük domates'),
       m('domates-salcasi', 30, '2 yemek kaşığı'),
@@ -1785,6 +1790,7 @@ export const YEMEK_TARIFLERI = {
   },
   'acili-ezme': {
     porsiyon: 7, sure: 20, pismisG: 595,
+    ayrica: ['1 tatlı kaşığı isot'],
     gerekce: 'Pişirme yok; doğranan domatesin yaklaşık 80 g suyu süzülür.',
     malzemeler: [
       m('domates', 300, '2 büyük domates'),
@@ -1806,6 +1812,7 @@ export const YEMEK_TARIFLERI = {
   },
   'pide-kiymali': {
     porsiyon: 4, sure: 90, pismisG: 1330,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Fırında hamur nem kaybeder, kıyma yaklaşık %30 fire verir, sebzelerin suyu buharlaşır.',
     malzemeler: [
       m('bugday-unu', 550, '5 su bardağı'),
@@ -1826,6 +1833,7 @@ export const YEMEK_TARIFLERI = {
   },
   'pide-kasarli': {
     porsiyon: 3, sure: 80, pismisG: 915,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Fırında hamur yaklaşık %8 nem kaybeder.',
     malzemeler: [
       m('bugday-unu', 450, '4 su bardağı'),
@@ -1843,6 +1851,7 @@ export const YEMEK_TARIFLERI = {
   },
   'pide-kusbasili': {
     porsiyon: 4, sure: 100, pismisG: 1335,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Et sotelenirken ve fırında fire verir, sebzelerin suyu buharlaşır, hamur nem kaybeder.',
     malzemeler: [
       m('bugday-unu', 550, '5 su bardağı'),
@@ -1871,7 +1880,7 @@ export const YEMEK_TARIFLERI = {
       m('domates-salcasi', 15, '1 yemek kaşığı'),
       m('lavas', 360, '4 büyük dürümlük lavaş'),
       m('domates', 100, '1 orta domates'),
-      m('marul', 60, '4 yaprak'),
+      m('marul', 60, '6 yaprak'),
       m('sogan', 60, '1 küçük soğan'),
       m('tursu', 60, '4 küçük kornişon'),
       m('mayonez', 50, '3,5 yemek kaşığı'),
@@ -1888,36 +1897,36 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Pirinç yaklaşık 2,9 katına, nohut 2,2 katına çıkar; tavuk haşlanınca yaklaşık %25 fire verir.',
     malzemeler: [
       m('pirinc-cig', 400, '2 su bardağı'),
-      m('nohut-cig', 100, '0,5 su bardağı, akşamdan ıslatılmış'),
+      m('nohut-cig', 100, 'yarım su bardağı, akşamdan ıslatılmış'),
       m('tavuk-gogsu-cig', 300, '1 büyük yarım göğüs'),
-      m('tereyagi', 40, '2 yemek kaşığı'),
+      m('tereyagi', 40, '2,5 yemek kaşığı'),
       m('ayicek-yagi', 20, '1,5 yemek kaşığı'),
     ],
     adimlar: [
-      { m: 'Islatılmış nohudu düdüklüde 25 dakika haşla, süz.', dk: 25, mal: ['nohut-cig'] },
+      { m: 'Islatılmış nohudu düdüklü tencerede 25 dakika haşla, süz.', dk: 25, mal: ['nohut-cig'] },
       { m: 'Tavuğu 1,5 litre suda 30 dakika haşla, didikle; suyunu ayır.', dk: 30, mal: ['tavuk-gogsu-cig'] },
       { m: 'Yıkanmış pirinci tereyağı ve yağda 3 dakika kavur, nohudu ekle.', dk: 3, mal: ['pirinc-cig', 'tereyagi', 'ayicek-yagi'] },
       { m: '3,5 su bardağı sıcak tavuk suyu ekle, kısık ateşte suyunu çekene kadar 15 dakika pişir.', dk: 15 },
-      { m: '10 dakika demlendir; pilavı tabağa al, tavuğu üstüne koy, karabiberle ver.', dk: 10 },
+      { m: 'Ocağı kapat, kapağı kapalı 10 dakika demlendir; pilavı tabağa al, tavuğu üstüne koy, karabiberle ver.', dk: 10 },
     ],
   },
   hamburger: {
     porsiyon: 4, sure: 30, pismisG: 915,
     gerekce: 'Köfteler pişerken yaklaşık %25 fire verir; ekmek ve garnitür pişmeden eklenir.',
     malzemeler: [
-      m('dana-kiyma-cig', 500, '4 köftelik, 125 g\'lık'),
+      m('dana-kiyma-cig', 500, '500 g (125 g\'lık 4 köfte)'),
       m('beyaz-ekmek', 320, '4 hamburger ekmeği', 'Hamburger ekmeği'),
       m('ayicek-yagi', 10, '2 tatlı kaşığı'),
-      m('domates', 60, '1 küçük domates'),
+      m('domates', 60, 'yarım orta domates'),
       m('marul', 30, '4 yaprak'),
-      m('sogan', 30, '0,5 küçük soğan'),
+      m('sogan', 30, 'yarım küçük soğan'),
       m('tursu', 30, '2 kornişon'),
       m('ketcap', 40, '2,5 yemek kaşığı'),
       m('mayonez', 30, '2 yemek kaşığı'),
     ],
     adimlar: [
-      { m: 'Kıymayı tuz ve karabiberle hafifçe yoğur, 4 eşit yassı köfte yap. Ortasına parmakla çukur aç.', mal: ['dana-kiyma-cig'] },
-      { m: 'Kızgın tavayı yağla, köfteleri her yüzünü 3–4 dakika pişir.', dk: 4, mal: ['ayicek-yagi'] },
+      { m: 'Kıymayı tuz ve karabiberle hafifçe yoğur, 4 eşit yassı köfte yap. Ortalarına parmakla çukur aç.', mal: ['dana-kiyma-cig'] },
+      { m: 'Kızgın tavayı yağla, köfteleri her yüzü 3–4 dakika pişir.', dk: 4, mal: ['ayicek-yagi'] },
       { m: 'Ekmekleri ikiye kes, iç yüzlerini tavada 1 dakika kızart.', mal: ['beyaz-ekmek'] },
       { m: 'Domatesi ve soğanı halka, turşuyu ince dilimle.', mal: ['domates', 'sogan', 'tursu'] },
       { m: 'Ekmeğe ketçap ve mayonez sür; marul, köfte ve sebzeleri dizip kapat.', mal: ['ketcap', 'mayonez', 'marul'] },
@@ -1927,20 +1936,20 @@ export const YEMEK_TARIFLERI = {
     porsiyon: 4, sure: 30, pismisG: 995,
     gerekce: 'Köfteler pişerken yaklaşık %25 fire verir; ekmek, peynir ve garnitür pişmeden eklenir.',
     malzemeler: [
-      m('dana-kiyma-cig', 500, '4 köftelik, 125 g\'lık'),
+      m('dana-kiyma-cig', 500, '500 g (125 g\'lık 4 köfte)'),
       m('beyaz-ekmek', 320, '4 hamburger ekmeği', 'Hamburger ekmeği'),
       m('kasar-peyniri', 80, '4 dilim', 'Çedar ya da kaşar'),
       m('ayicek-yagi', 10, '2 tatlı kaşığı'),
-      m('domates', 60, '1 küçük domates'),
+      m('domates', 60, 'yarım orta domates'),
       m('marul', 30, '4 yaprak'),
-      m('sogan', 30, '0,5 küçük soğan'),
+      m('sogan', 30, 'yarım küçük soğan'),
       m('tursu', 30, '2 kornişon'),
       m('ketcap', 40, '2,5 yemek kaşığı'),
       m('mayonez', 30, '2 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Kıymayı tuz ve karabiberle hafifçe yoğur, 4 eşit yassı köfte yap.', mal: ['dana-kiyma-cig'] },
-      { m: 'Kızgın tavayı yağla, köfteleri bir yüzünü 4 dakika pişirip çevir.', dk: 4, mal: ['ayicek-yagi'] },
+      { m: 'Kızgın tavayı yağla, köftelerin bir yüzünü 4 dakika pişirip çevir.', dk: 4, mal: ['ayicek-yagi'] },
       { m: 'Her köftenin üstüne 1 dilim peynir koy, tavanın kapağını kapatıp 3 dakika daha pişir.', dk: 3, mal: ['kasar-peyniri'] },
       { m: 'Ekmekleri ikiye kes, iç yüzlerini tavada 1 dakika kızart. Domatesi, soğanı, turşuyu dilimle.', mal: ['beyaz-ekmek', 'domates', 'sogan', 'tursu'] },
       { m: 'Ekmeğe ketçap ve mayonez sür; marul, peynirli köfte ve sebzeleri dizip kapat.', mal: ['ketcap', 'mayonez', 'marul'] },
@@ -1957,13 +1966,13 @@ export const YEMEK_TARIFLERI = {
       m('ayicek-yagi', 30, 'kızartma yağından çekilen, ~2,5 yemek kaşığı'),
       m('beyaz-ekmek', 240, '4 hamburger ekmeği', 'Hamburger ekmeği'),
       m('marul', 30, '4 yaprak'),
-      m('domates', 60, '1 küçük domates'),
+      m('domates', 60, 'yarım orta domates'),
       m('mayonez', 30, '2 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Göğüsleri yatay ikiye kesip 4 parça yap, dövecekle 1 cm kalınlığa incelt. Tuz ve karabiberle tatlandır.', mal: ['tavuk-gogsu-cig'] },
       { m: 'Parçaları sırayla una, çırpılmış yumurtaya ve galeta ununa bulayıp kapla.', mal: ['bugday-unu', 'haslanmis-yumurta', 'galeta'] },
-      { m: 'Tavada yarım parmak yağı kızdır, tavukların her yüzünü 4 dakika kızart. Kâğıt havluya al.', dk: 8, mal: ['ayicek-yagi'] },
+      { m: 'Tavada yarım parmak yağı kızdır, tavukların her yüzünü 4 dakika kızart. Kâğıt havluya al.', dk: 4, mal: ['ayicek-yagi'] },
       { m: 'Ekmekleri kesip tavada 1 dakika ısıt, alt yarılarına mayonez sür.', mal: ['beyaz-ekmek', 'mayonez'] },
       { m: 'Marul, tavuk ve domates dilimlerini yerleştir, üst ekmeği kapatıp sıcak servis et.', mal: ['marul', 'domates'] },
     ],
@@ -1983,7 +1992,7 @@ export const YEMEK_TARIFLERI = {
     ],
     adimlar: [
       { m: 'Kıymayı rendelenmiş soğan, galeta unu, tuz ve kimyonla 3 dakika yoğur. 8 ince köfte yap.', mal: ['dana-kiyma-cig', 'sogan', 'galeta'] },
-      { m: 'Köfteleri az yağlı tavada her yüzü 3 dakika pişir.', dk: 6, mal: ['ayicek-yagi'] },
+      { m: 'Köfteleri az yağlı tavada her yüzü 3 dakika pişir.', dk: 3, mal: ['ayicek-yagi'] },
       { m: 'Tereyağını erit; salçayı, ezilmiş sarımsağı ve 1 su bardağı suyu ekleyip 5 dakika kaynat.', dk: 5, mal: ['tereyagi', 'domates-salcasi', 'sarimsak'] },
       { m: 'Ekmekleri kes, içlerini sosa batır, köfteleri koyup kapat. Üstlerine de sos gezdir.', mal: ['beyaz-ekmek'] },
       { m: 'Hamburgerleri kapaklı bir kaba sıkıca diz, buharlı tencerede ya da 120 °C fırında 15 dakika terlet.', dk: 15 },
@@ -1991,6 +2000,7 @@ export const YEMEK_TARIFLERI = {
   },
   'pizza-karisik': {
     porsiyon: 8, sure: 90, pismisG: 900,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Hamur suyunun ve sebzelerin bir kısmı fırında buharlaşır; çiğ toplam yaklaşık %20 hafifler.',
     malzemeler: [
       m('bugday-unu', 300, '2,5 su bardağı'),
@@ -2008,13 +2018,14 @@ export const YEMEK_TARIFLERI = {
     adimlar: [
       { m: 'Unu, şekeri, 1 paket kuru mayayı, tuzu, zeytinyağını ve 1 su bardağı ılık suyu yoğur. Üstü örtülü 45 dakika mayalandır.', dk: 45, mal: ['bugday-unu', 'seker', 'zeytinyagi'] },
       { m: 'Salçayı, rendelenmiş domatesi ve kekiği karıştırıp sos yap.', mal: ['domates-salcasi', 'domates'] },
-      { m: 'Hamuru yağlı tepside ya da tavada 30 cm açıp sosu sür. Peynirin yarısını serp.', mal: ['mozzarella'] },
-      { m: 'Sucuk, sosis, mantar, biber ve zeytini yay; kalan peyniri üstüne serp.', mal: ['sucuk', 'sosis', 'mantar', 'yesil-biber', 'siyah-zeytin'] },
+      { m: 'Hamuru yağlı tepside ya da tavada 30 cm çapında açıp sosu sür. Peynirin yarısını serp.', mal: ['mozzarella'] },
+      { m: 'Sucuğu ve ince dilimlediğin sosisi, mantarı, biberi, zeytini yay; kalan peyniri üstüne serp.', mal: ['sucuk', 'sosis', 'mantar', 'yesil-biber', 'siyah-zeytin'] },
       { m: 'Önceden ısıtılmış 230 °C fırında kenarları kızarana kadar 15 dakika pişir. 8 dilime kes.', dk: 15 },
     ],
   },
   'pizza-margarita': {
     porsiyon: 8, sure: 80, pismisG: 760,
+    ayrica: ['1 paket kuru maya'],
     gerekce: 'Domates sosunun ve hamurun suyu fırında buharlaşır; çiğ toplam yaklaşık %17 hafifler.',
     malzemeler: [
       m('bugday-unu', 300, '2,5 su bardağı'),
@@ -2022,13 +2033,13 @@ export const YEMEK_TARIFLERI = {
       m('seker', 5, '1 çay kaşığı'),
       m('domates', 200, '2 orta domates (rendelenmiş)'),
       m('domates-salcasi', 20, '1 yemek kaşığı (tepeleme)'),
-      m('mozzarella', 180, '1 top taze mozzarella'),
+      m('mozzarella', 180, '180 g taze mozzarella (~1,5 top)'),
     ],
     adimlar: [
-      { m: 'Unu, şekeri, 1 paket kuru mayayı, tuzu, zeytinyağını ve 1 su bardağı ılık suyu yoğur. 45 dakika mayalandır.', dk: 45, mal: ['bugday-unu', 'seker', 'zeytinyagi'] },
+      { m: 'Unu, şekeri, 1 paket kuru mayayı, tuzu, zeytinyağını ve 1 su bardağı ılık suyu yoğur. Üstü örtülü 45 dakika mayalandır.', dk: 45, mal: ['bugday-unu', 'seker', 'zeytinyagi'] },
       { m: 'Rendelenmiş domatesi salçayla tavada 8 dakika koyulaşana kadar pişir, tuzla.', dk: 8, mal: ['domates', 'domates-salcasi'] },
-      { m: 'Hamuru 30 cm ince aç, sosu sür, dilimlenmiş mozzarellayı aralıklı diz.', mal: ['mozzarella'] },
-      { m: '240 °C fırında 12 dakika pişir. Taze fesleğen yaprakları koyup 8 dilime kes.', dk: 12 },
+      { m: 'Hamuru yağlı tepside 30 cm çapında ince aç, sosu sür, dilimlenmiş mozzarellayı aralıklı diz.', mal: ['mozzarella'] },
+      { m: 'Önceden ısıtılmış 240 °C fırında kenarları kızarana kadar 12 dakika pişir. Taze fesleğen yaprakları koyup 8 dilime kes.', dk: 12 },
     ],
   },
   'tost-kasarli': {
@@ -2057,7 +2068,7 @@ export const YEMEK_TARIFLERI = {
     ],
     adimlar: [
       { m: 'Tost makinesini ısıt. Sucuk dilimlerini kuru tavada 1 dakika çevir.', mal: ['sucuk'] },
-      { m: 'Ekmeklerin dışına ince tereyağı sür. İçine kaşar, sucuk ve domatesi diz.', mal: ['beyaz-ekmek', 'tereyagi', 'kasar-peyniri', 'domates'] },
+      { m: 'Ekmeklerin dış yüzüne ince tereyağı sür. İçine kaşar, sucuk ve domatesi diz.', mal: ['beyaz-ekmek', 'tereyagi', 'kasar-peyniri', 'domates'] },
       { m: 'Kaşar eriyene kadar 4 dakika bas, ikiye kesip servis et.', dk: 4 },
     ],
   },
@@ -2067,7 +2078,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('patates-cig', 350, '1 iri patates'),
       m('tereyagi', 20, '1,5 yemek kaşığı'),
-      m('kasar-peyniri', 40, '4 yemek kaşığı rendelenmiş'),
+      m('kasar-peyniri', 40, '6 yemek kaşığı rendelenmiş'),
       m('misir-haslanmis', 30, '2 yemek kaşığı'),
       m('tursu', 20, '2 yemek kaşığı doğranmış'),
       m('sosis', 30, '1 sosis'),
@@ -2083,7 +2094,7 @@ export const YEMEK_TARIFLERI = {
   },
   'patates-kizartmasi': {
     porsiyon: 2, sure: 40, pismisG: 260,
-    gerekce: 'Patates iki kez kızarırken suyunun yarısından fazlasını kaybeder (600 g çiğ patates, yaklaşık 260 g kalır) ve ~40 g yağ çeker.',
+    gerekce: 'Patates iki kez kızarırken suyunun yarısından fazlasını kaybeder ve yaklaşık 40 g yağ çeker; 640 g çiğ malzemeden yaklaşık 260 g kızartma çıkar.',
     malzemeler: [
       m('patates-cig', 600, '3 büyük patates'),
       m('ayicek-yagi', 40, 'kızartma yağından çekilen, ~3 yemek kaşığı'),
@@ -2106,9 +2117,9 @@ export const YEMEK_TARIFLERI = {
       m('ayicek-yagi', 60, 'kızartma yağından çekilen, ~4,5 yemek kaşığı'),
     ],
     adimlar: [
-      { m: 'Tavuğu 30 lokmalık parçaya doğra; tuz, karabiber ve tozbiberle harmanla.', mal: ['tavuk-gogsu-cig'] },
+      { m: 'Tavuğu lokma büyüklüğünde 30 parçaya doğra; tuz, karabiber ve toz biberle harmanla.', mal: ['tavuk-gogsu-cig'] },
       { m: 'Parçaları önce una, sonra çırpılmış yumurtaya, en son galeta ununa bula.', mal: ['bugday-unu', 'haslanmis-yumurta', 'galeta'] },
-      { m: 'Derin tavada 2 parmak yağı 170 °C\'ye ısıt, nuggetları partiler hâlinde 5 dakika kızart.', dk: 5, mal: ['ayicek-yagi'] },
+      { m: 'Derin tavada 2 parmak yağı 170 °C\'ye ısıt, parçaları azar azar atıp altın rengi olana kadar 5 dakika kızart.', dk: 5, mal: ['ayicek-yagi'] },
       { m: 'Kâğıt havluya alıp yağını süz; ketçap ya da yoğurtlu sosla servis et.' },
     ],
   },
@@ -2131,6 +2142,7 @@ export const YEMEK_TARIFLERI = {
   },
   'cig-kofte': {
     porsiyon: 10, sure: 60, pismisG: 1600,
+    ayrica: ['3 yemek kaşığı isot'],
     gerekce: 'Pişmez; ince bulgur yoğururken azar azar eklenen yaklaşık 620 ml suyu çeker, ağırlık kaybı olmaz.',
     malzemeler: [
       m('bulgur-cig', 500, '3 su bardağı çiğ köftelik ince bulgur'),
@@ -2146,13 +2158,14 @@ export const YEMEK_TARIFLERI = {
     adimlar: [
       { m: 'Bulguru geniş kaba al, isot ve 1 su bardağı ılık suyla 10 dakika yoğurup dinlendir.', dk: 10, mal: ['bulgur-cig'] },
       { m: 'Soğanı ve sarımsağı rendele; salçalarla birlikte bulgura ekleyip yoğurmaya devam et.', mal: ['sogan', 'sarimsak', 'biber-salcasi', 'domates-salcasi'] },
-      { m: 'Azar azar su serperek 20 dakika yoğur; bulgur yumuşayıp hamur gibi olsun.', dk: 20 },
+      { m: 'Yaklaşık 2 su bardağı suyu azar azar serperek 20 dakika yoğur; bulgur yumuşayıp hamur gibi olsun.', dk: 20 },
       { m: 'Zeytinyağını, nar ekşisini, limonu ve ince kıyılmış maydanozu ekleyip 5 dakika daha yoğur.', mal: ['zeytinyagi', 'nar-eksisi', 'limon-suyu', 'maydanoz'] },
       { m: 'Avucunla sıkıp şekil ver; marul ve limonla servis et.' },
     ],
   },
   'cig-kofte-durum': {
     porsiyon: 4, sure: 50, pismisG: 900,
+    ayrica: ['2 yemek kaşığı isot'],
     gerekce: 'Pişmez; bulgur yoğururken eklenen yaklaşık 170 ml suyu çeker, ağırlık kaybı olmaz.',
     malzemeler: [
       m('bulgur-cig', 140, '1 su bardağı çiğ köftelik ince bulgur'),
@@ -2169,9 +2182,9 @@ export const YEMEK_TARIFLERI = {
     ],
     adimlar: [
       { m: 'Bulguru isot ve yarım su bardağı ılık suyla 10 dakika yoğur.', dk: 10, mal: ['bulgur-cig'] },
-      { m: 'Rendelenmiş soğanı, sarımsağı ve salçaları ekle; azar azar su serperek 15 dakika daha yoğur.', dk: 15, mal: ['sogan', 'sarimsak', 'biber-salcasi', 'domates-salcasi'] },
-      { m: 'Zeytinyağını ekleyip 2 dakika yoğur, harcı 4 parmak köfteye ayır.', mal: ['zeytinyagi'] },
-      { m: 'Lavaşı ser; köfteyi ezerek yay, marul ve maydanozu koy, nar ekşisi ve limon gezdir.', mal: ['lavas', 'marul', 'maydanoz', 'nar-eksisi', 'limon-suyu'] },
+      { m: 'Rendelenmiş soğanı, sarımsağı ve salçaları ekle; 5 yemek kaşığı suyu azar azar serperek 15 dakika daha yoğur.', dk: 15, mal: ['sogan', 'sarimsak', 'biber-salcasi', 'domates-salcasi'] },
+      { m: 'Zeytinyağını ekleyip 2 dakika yoğur, harcı 4 eşit parçaya böl.', mal: ['zeytinyagi'] },
+      { m: 'Lavaşı ser; köfteyi ezerek yay, marul ve maydanozu koy, nar ekşisi ve limon suyu gezdir.', mal: ['lavas', 'marul', 'maydanoz', 'nar-eksisi', 'limon-suyu'] },
       { m: 'Sıkıca dürüp ikiye kes, hemen servis et.' },
     ],
   },
@@ -2181,32 +2194,33 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('beyaz-ekmek', 120, 'yarım somun ekmek'),
       m('uskumru-izgara', 110, '1 büyük uskumru filetosu (pişmiş)', 'Uskumru filetosu'),
-      m('sogan', 40, 'yarım küçük soğan'),
+      m('sogan', 40, 'yarım orta soğan'),
       m('marul', 30, '3 yaprak'),
       m('limon-suyu', 5, '1 tatlı kaşığı'),
     ],
     adimlar: [
-      { m: 'Uskumru filetoyu kuru, kızgın tavada ya da ızgarada derili yüzünden başlayarak 3 dakika, öbür yüzü 2 dakika pişir.', dk: 5, mal: ['uskumru-izgara'] },
-      { m: 'Soğanı ince halka doğra, tuz ve sumakla ovup 5 dakika beklet.', mal: ['sogan'] },
+      { m: 'Uskumru filetoyu kuru, kızgın tavada ya da ızgarada derili yüzü altta 3 dakika pişir.', dk: 3, mal: ['uskumru-izgara'] },
+      { m: 'Filetoyu çevir, öbür yüzünü 2 dakika pişir.', dk: 2 },
+      { m: 'Soğanı ince halka doğra, tuz ve sumakla ovup 5 dakika beklet.', dk: 5, mal: ['sogan'] },
       { m: 'Ekmeği boyuna aç, tavada iç yüzünü 1 dakika ısıt.', mal: ['beyaz-ekmek'] },
       { m: 'Marulu, balığı ve soğanı yerleştir, limon sıkıp kapat.', mal: ['marul', 'limon-suyu'] },
     ],
   },
   tantuni: {
     porsiyon: 4, sure: 50, pismisG: 880,
-    gerekce: 'Et önce haşlanıp sonra sacda kavrulur; yaklaşık %30 fire verir.',
+    gerekce: 'Et önce haşlanıp sonra tavada kavrulur; yaklaşık %30 fire verir.',
     malzemeler: [
       m('dana-kusbasi-cig', 400, 'yağlıca dana eti, 400 g'),
       m('ayicek-yagi', 40, '3 yemek kaşığı'),
       m('lavas', 320, '4 büyük lavaş'),
       m('domates', 100, '1 orta domates'),
-      m('sogan', 80, '1 küçük soğan'),
+      m('sogan', 80, '1 orta soğan'),
       m('maydanoz', 30, 'yarım demet'),
       m('yesil-biber', 30, '2 sivri biber'),
     ],
     adimlar: [
       { m: 'Eti kibrit çöpü inceliğinde doğra. Tuzlu kaynar suda 15 dakika haşla, süz.', dk: 15, mal: ['dana-kusbasi-cig'] },
-      { m: 'Geniş tavada yağı kızdır, eti pul biberle yüksek ateşte 5 dakika kavur. Arada 2 kaşık su serp.', dk: 5, mal: ['ayicek-yagi'] },
+      { m: 'Geniş tavada yağı kızdır, eti pul biberle yüksek ateşte 5 dakika kavur. Arada 2 yemek kaşığı su serp.', dk: 5, mal: ['ayicek-yagi'] },
       { m: 'Domatesi küp, soğanı ve biberi ince doğra, maydanozu kıy.', mal: ['domates', 'sogan', 'yesil-biber', 'maydanoz'] },
       { m: 'Lavaşı tavadaki yağa bastırıp ısıt. Eti ve sebzeleri koy, sıkıca dürüp servis et.', mal: ['lavas'] },
     ],
@@ -2223,10 +2237,10 @@ export const YEMEK_TARIFLERI = {
       m('yesil-biber', 40, '4 közlemelik sivri biber'),
     ],
     adimlar: [
-      { m: 'Kıymayı yarım rendelenmiş soğan, galeta unu, tuz ve kimyonla 3 dakika yoğur. 20 dakika buzdolabında dinlendir.', dk: 20, mal: ['dana-kiyma-cig', 'galeta'] },
-      { m: 'Harçtan 16 yassı köfte yap; kızgın döküm tavada ya da ızgarada her yüzü 4 dakika pişir.', dk: 8 },
-      { m: 'Biberleri aynı tavada 3 dakika közle; domatesi dilimle, kalan soğanı piyazlık doğra.', dk: 3, mal: ['yesil-biber', 'domates', 'sogan'] },
-      { m: 'Ekmekleri boyuna aç, köfte yağında ısıt. 4 köfte, domates, biber ve soğanla doldur.', mal: ['beyaz-ekmek'] },
+      { m: 'Soğanın yarısını rendele. Kıymayı rendelenmiş soğan, galeta unu, tuz ve kimyonla 3 dakika yoğur, 20 dakika buzdolabında dinlendir.', dk: 20, mal: ['dana-kiyma-cig', 'sogan', 'galeta'] },
+      { m: 'Harçtan 16 yassı köfte yap; kızgın döküm tavada ya da ızgarada her yüzü 4 dakika pişir.', dk: 4 },
+      { m: 'Biberleri aynı tavada 3 dakika közle; domatesi dilimle, kalan soğanı ince yarım ay doğra.', dk: 3, mal: ['yesil-biber', 'domates', 'sogan'] },
+      { m: 'Ekmek yarımlarını boyuna aç, köfte yağında ısıt. Her birini 4 köfte, domates, biber ve soğanla doldur.', mal: ['beyaz-ekmek'] },
     ],
   },
   'simit-tost': {
@@ -2272,13 +2286,14 @@ export const YEMEK_TARIFLERI = {
       m('mozzarella', 200, '200 g tuzsuz künefe peyniri', 'Künefe peyniri'),
       m('seker', 200, '1 su bardağı (şerbet)'),
       m('limon-suyu', 5, '1 tatlı kaşığı (şerbet)'),
-      m('antep-fistigi', 15, '1 yemek kaşığı, toz'),
+      m('antep-fistigi', 15, '2 yemek kaşığı, toz'),
     ],
     adimlar: [
       { m: 'Şerbet: şekeri 1 su bardağı suyla 8 dakika kaynat, limonu ekleyip soğut.', dk: 8, mal: ['seker', 'limon-suyu'] },
       { m: 'Kadayıfı elinle ince ince ayır, eritilmiş tereyağının çoğuyla harmanla.', mal: ['bugday-unu', 'tereyagi'] },
-      { m: 'Künefe tavasına kadayıfın yarısını bastır, peyniri yay, kalan kadayıfla kapat.', mal: ['mozzarella'] },
-      { m: 'Kısık ateşte altı kızarana kadar 10 dakika pişir; tabakla çevir, öbür yüzü 8 dakika pişir.', dk: 18 },
+      { m: 'Künefe tavasını kalan tereyağıyla yağla. Kadayıfın yarısını bastır, peyniri yay, kalan kadayıfla kapat.', mal: ['tereyagi', 'mozzarella'] },
+      { m: 'Kısık ateşte altı kızarana kadar 10 dakika pişir.', dk: 10 },
+      { m: 'Tavaya bir tabak kapatıp künefeyi ters çevir, tavaya geri kaydır. Öbür yüzünü de 8 dakika pişir.', dk: 8 },
       { m: 'Sıcak künefeye soğuk şerbeti dök, fıstık serp ve hemen servis et.', mal: ['antep-fistigi'] },
     ],
   },
@@ -2302,6 +2317,7 @@ export const YEMEK_TARIFLERI = {
   },
   sekerpare: {
     porsiyon: 35, sure: 70, pismisG: 1570,
+    ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Şerbet kaynarken yaklaşık 150 g su buharlaşır; hamur fırında ~90 g nem kaybeder.',
     malzemeler: [
       m('tereyagi', 250, '250 g (oda sıcaklığında)'),
@@ -2312,7 +2328,7 @@ export const YEMEK_TARIFLERI = {
       m('limon-suyu', 10, '2 tatlı kaşığı (şerbet)'),
     ],
     adimlar: [
-      { m: 'Şerbet: 450 g şekeri 2 su bardağı + 1 çay bardağı suyla 15 dakika kaynat, limonu ekle, soğut.', dk: 15, mal: ['limon-suyu'] },
+      { m: 'Şerbet: 2 su bardağı + 3 yemek kaşığı şekeri 2 su bardağı + 1 çay bardağı suyla 15 dakika kaynat. Limonu ekle, soğut.', dk: 15, mal: ['seker', 'limon-suyu'] },
       { m: 'Tereyağını 120 g pudra şekeri ve yumurtayla çırp; un, irmik ve 1 paket kabartma tozunu ekleyip yoğur.', mal: ['tereyagi', 'seker', 'haslanmis-yumurta', 'bugday-unu'] },
       { m: 'Hamurdan ceviz büyüklüğünde 35 parça al, yuvarlayıp yağlı tepsiye diz. Ortalarına birer badem bastır.', mal: ['badem'] },
       { m: '180 °C fırında üstleri kızarana kadar 30 dakika pişir.', dk: 30 },
@@ -2341,6 +2357,7 @@ export const YEMEK_TARIFLERI = {
   },
   revani: {
     porsiyon: 15, sure: 70, pismisG: 1535,
+    ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Şerbet kaynarken yaklaşık 150 g su buharlaşır; kek fırında yaklaşık %12 nem kaybeder.',
     malzemeler: [
       m('haslanmis-yumurta', 200, '4 yumurta'),
@@ -2351,7 +2368,7 @@ export const YEMEK_TARIFLERI = {
       m('limon-suyu', 10, '2 tatlı kaşığı (şerbet)'),
     ],
     adimlar: [
-      { m: 'Şerbet: 450 g şekeri 2 su bardağı + 1 çay bardağı suyla 15 dakika kaynat, limonu ekle, soğut.', dk: 15, mal: ['limon-suyu'] },
+      { m: 'Şerbet: 2 su bardağı + 4 yemek kaşığı şekeri 2 su bardağı + 1 çay bardağı suyla 15 dakika kaynat. Limonu ekle, soğut.', dk: 15, mal: ['seker', 'limon-suyu'] },
       { m: 'Yumurtaları 1 su bardağı şekerle 5 dakika köpük köpük çırp.', dk: 5, mal: ['haslanmis-yumurta', 'seker'] },
       { m: 'Yoğurdu ve yağı ekle; irmik, un ve 1 paket kabartma tozunu kaşıkla yavaşça kat.', mal: ['yogurt-tam-yagli', 'ayicek-yagi', 'bugday-unu'] },
       { m: 'Yağlı tepsiye dök, 180 °C fırında üstü kızarana kadar 35 dakika pişir.', dk: 35 },
@@ -2364,8 +2381,8 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('sut-tam-yagli', 1000, '1 litre'),
       m('seker', 180, '1 su bardağı (silme)'),
-      m('misir-nisastasi', 60, '5 yemek kaşığı'),
-      m('pirinc-cig', 40, '3 yemek kaşığı pirinç unu', 'Pirinç unu'),
+      m('misir-nisastasi', 60, '7 yemek kaşığı'),
+      m('pirinc-cig', 40, '4 yemek kaşığı pirinç unu', 'Pirinç unu'),
       m('tereyagi', 15, '1 yemek kaşığı (tepsi için)'),
     ],
     adimlar: [
@@ -2378,17 +2395,18 @@ export const YEMEK_TARIFLERI = {
   },
   muhallebi: {
     porsiyon: 6, sure: 25, pismisG: 1130,
+    ayrica: ['1 paket vanilin'],
     gerekce: 'Koyulaşana kadar pişerken yaklaşık 80 g su buharlaşır.',
     malzemeler: [
       m('sut-tam-yagli', 1000, '1 litre'),
-      m('seker', 140, '3/4 su bardağı'),
-      m('misir-nisastasi', 40, '3 yemek kaşığı'),
+      m('seker', 140, '¾ su bardağı'),
+      m('misir-nisastasi', 40, '4,5 yemek kaşığı'),
       m('bugday-unu', 30, '3 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Unu ve nişastayı 1 su bardağı soğuk sütle topaksız aç.', mal: ['bugday-unu', 'misir-nisastasi'] },
       { m: 'Kalan sütü şekerle tencereye al; açılmış karışımı ekleyip orta ateşte sürekli karıştırarak kaynat.', mal: ['sut-tam-yagli', 'seker'] },
-      { m: 'Kaynayınca kısık ateşte 8 dakika karıştırarak pişir, vanilini ekle.', dk: 8 },
+      { m: 'Kaynayınca kısık ateşte 8 dakika karıştırarak pişir, 1 paket vanilini ekle.', dk: 8 },
       { m: 'Kâselere paylaştır, soğuyunca buzdolabında 2 saat beklet. Tarçınla servis et.' },
     ],
   },
@@ -2397,15 +2415,15 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Koyulaşana kadar pişerken yaklaşık 70 g su buharlaşır.',
     malzemeler: [
       m('sut-tam-yagli', 1000, '1 litre'),
-      m('seker', 110, '1/2 su bardağı'),
-      m('misir-nisastasi', 40, '3 yemek kaşığı'),
+      m('seker', 110, 'yarım su bardağı'),
+      m('misir-nisastasi', 40, '4,5 yemek kaşığı'),
       m('bugday-unu', 20, '2 yemek kaşığı'),
-      m('cikolata-bitter', 40, '4 kare bitter çikolata'),
+      m('cikolata-bitter', 40, '40 g bitter çikolata (80 g\'lık tabletin yarısı)'),
       m('tereyagi', 10, '2 tatlı kaşığı'),
     ],
     adimlar: [
       { m: 'Unu ve nişastayı 1 su bardağı soğuk sütle topaksız aç.', mal: ['bugday-unu', 'misir-nisastasi'] },
-      { m: 'Kalan sütü şekerle tencereye al, açılmış karışımı ekleyip sürekli karıştırarak kaynat.', mal: ['sut-tam-yagli', 'seker'] },
+      { m: 'Kalan sütü şekerle tencereye al, açılmış karışımı ekleyip orta ateşte sürekli karıştırarak kaynat.', mal: ['sut-tam-yagli', 'seker'] },
       { m: 'Kısık ateşte 6 dakika pişir. Ocaktan alıp doğranmış çikolatayı ve tereyağını eriyene kadar çırp.', dk: 6, mal: ['cikolata-bitter', 'tereyagi'] },
       { m: 'Kâselere paylaştır, üstü streç filmle örtülü buzdolabında 2 saat soğut.' },
     ],
@@ -2418,7 +2436,7 @@ export const YEMEK_TARIFLERI = {
       m('sut-tam-yagli', 1500, '1,5 litre'),
       m('seker', 300, '1,5 su bardağı'),
       m('ceviz', 100, '1 su bardağı, iri çekilmiş'),
-      m('nar', 60, 'yarım nar taneleri'),
+      m('nar', 60, 'yarım narın taneleri'),
     ],
     adimlar: [
       { m: 'Sütü şekerle kaynatıp ocaktan al, ılık olana kadar 10 dakika beklet. İstersen gül suyu ekle.', dk: 10, mal: ['sut-tam-yagli', 'seker'] },
@@ -2440,11 +2458,11 @@ export const YEMEK_TARIFLERI = {
       m('kuru-uzum', 50, '3 yemek kaşığı'),
       m('ceviz', 50, 'yarım su bardağı (süs)'),
       m('findik', 30, '2 yemek kaşığı (süs)'),
-      m('nar', 50, '4 yemek kaşığı tanesi (süs)'),
+      m('nar', 50, '4 yemek kaşığı nar tanesi (süs)'),
     ],
     adimlar: [
       { m: 'Buğdayı, nohudu ve fasulyeyi ayrı kaplarda bir gece suda beklet.', mal: ['bulgur-cig', 'nohut-cig', 'kuru-fasulye-cig'] },
-      { m: 'Buğdayı 3 litre suyla kısık ateşte yumuşayana kadar 60 dakika pişir. Nohut ve fasulyeyi ayrı haşla.', dk: 60 },
+      { m: 'Buğdayı 3 litre suyla kısık ateşte yumuşayana kadar 60 dakika pişir. Bu sırada nohudu ve fasulyeyi ayrı bir tencerede yumuşayana kadar haşla.', dk: 60 },
       { m: 'Haşlanmış nohut ve fasulyeyi, doğranmış kayısı ve inciri, üzümü ekle; 20 dakika pişir.', dk: 20, mal: ['kuru-kayisi', 'kuru-incir', 'kuru-uzum'] },
       { m: 'Şekeri ekleyip 15 dakika daha karıştırarak pişir. Kıvamı koyu ama akışkan olsun.', dk: 15, mal: ['seker'] },
       { m: 'Kâselere paylaştır, soğut. Ceviz, fındık ve nar tanesiyle süsle.', mal: ['ceviz', 'findik', 'nar'] },
@@ -2469,24 +2487,26 @@ export const YEMEK_TARIFLERI = {
   },
   kek: {
     porsiyon: 15, sure: 60, pismisG: 910,
+    ayrica: ['1 paket kabartma tozu', '1 paket vanilin'],
     gerekce: 'Fırında kek yaklaşık %10 nem kaybeder.',
     malzemeler: [
       m('haslanmis-yumurta', 150, '3 yumurta'),
       m('seker', 200, '1 su bardağı'),
-      m('ayicek-yagi', 100, '1/2 su bardağı'),
+      m('ayicek-yagi', 100, 'yarım su bardağı'),
       m('sut-tam-yagli', 200, '1 su bardağı'),
       m('bugday-unu', 360, '3 su bardağı'),
     ],
     adimlar: [
       { m: 'Fırını 180 °C\'ye ısıt. Yumurtaları şekerle 5 dakika köpük köpük çırp.', dk: 5, mal: ['haslanmis-yumurta', 'seker'] },
       { m: 'Yağı ve sütü ekleyip 1 dakika daha çırp.', mal: ['ayicek-yagi', 'sut-tam-yagli'] },
-      { m: 'Unu, 1 paket kabartma tozunu ve vanilini eleyerek ekle; kaşıkla yavaşça karıştır.', mal: ['bugday-unu'] },
-      { m: 'Yağlanmış kek kalıbına dök, 180 °C\'de kürdan kuru çıkana kadar 40 dakika pişir.', dk: 40 },
+      { m: 'Unu, 1 paket kabartma tozunu ve 1 paket vanilini eleyerek ekle; kaşıkla yavaşça karıştır.', mal: ['bugday-unu'] },
+      { m: 'Yağlanmış kek kalıbına dök, 180 °C\'de ortasına batırdığın kürdan kuru çıkana kadar 40 dakika pişir.', dk: 40 },
       { m: 'Kalıpta 10 dakika ılıt, ters çevirip tel ızgarada soğut.' },
     ],
   },
   kurabiye: {
     porsiyon: 37, sure: 45, pismisG: 744,
+    ayrica: ['yarım paket kabartma tozu', '1 paket vanilin'],
     gerekce: 'Fırında kurabiyeler yaklaşık %7 nem kaybeder.',
     malzemeler: [
       m('tereyagi', 200, '200 g (oda sıcaklığında)'),
@@ -2496,9 +2516,9 @@ export const YEMEK_TARIFLERI = {
     ],
     adimlar: [
       { m: 'Tereyağını pudra şekeriyle krema kıvamına gelene kadar 3 dakika çırp.', dk: 3, mal: ['tereyagi', 'seker'] },
-      { m: 'Yumurtayı, vanilini ve yarım paket kabartma tozunu ekle.', mal: ['haslanmis-yumurta'] },
+      { m: 'Yumurtayı, 1 paket vanilini ve yarım paket kabartma tozunu ekleyip karıştır.', mal: ['haslanmis-yumurta'] },
       { m: 'Unu azar azar ekleyerek ele yapışmayan yumuşak bir hamur yoğur.', mal: ['bugday-unu'] },
-      { m: 'Hamuru 1 cm açıp kalıpla 37 kurabiye kes, yağlı kâğıt serili tepsiye diz.' },
+      { m: 'Hamuru 1 cm kalınlığında açıp kalıpla 37 kurabiye kes, yağlı kâğıt serili tepsiye diz.' },
       { m: '170 °C fırında altları hafif kızarana kadar 15 dakika pişir. Tepside soğut.', dk: 15 },
     ],
   },
@@ -2507,37 +2527,38 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Hamur fırında suyunun büyük kısmını kaybeder (~%30); krema pişerken ~50 g su buharlaşır.',
     malzemeler: [
       m('tereyagi', 125, '125 g'),
-      m('bugday-unu', 180, '1,5 su bardağı (1 su bardağı + 2 yemek kaşığı hamur, kalanı krema)'),
+      m('bugday-unu', 180, '1,5 su bardağı (2 yemek kaşığı krema, kalanı hamur)'),
       m('haslanmis-yumurta', 200, '4 yumurta'),
       m('sut-tam-yagli', 500, '2,5 su bardağı (krema)'),
-      m('seker', 100, '1/2 su bardağı (krema)'),
+      m('seker', 100, 'yarım su bardağı (krema)'),
       m('misir-nisastasi', 20, '2 yemek kaşığı (krema)'),
       m('cikolata-bitter', 80, '80 g (sos)'),
       m('krema', 120, '120 ml sıvı krema (sos)'),
     ],
     adimlar: [
-      { m: 'Krema: sütü, şekeri, 2 yemek kaşığı unu ve nişastayı karıştırarak 8 dakika koyulaştır. Üstü örtülü soğut.', dk: 8, mal: ['sut-tam-yagli', 'seker', 'misir-nisastasi'] },
+      { m: 'Krema: sütü, şekeri, 2 yemek kaşığı unu ve nişastayı orta ateşte karıştırarak 8 dakika koyulaşana kadar pişir. Üstü örtülü soğut.', dk: 8, mal: ['sut-tam-yagli', 'seker', 'bugday-unu', 'misir-nisastasi'] },
       { m: '1 su bardağı + 1 çay bardağı suyu tereyağıyla kaynat, kalan unu ekleyip 3 dakika topaklanana kadar karıştır.', dk: 3, mal: ['tereyagi', 'bugday-unu'] },
       { m: 'Hamuru ılıt, yumurtaları tek tek ekleyerek parlak bir hamur elde edene kadar çırp.', mal: ['haslanmis-yumurta'] },
-      { m: 'Ceviz büyüklüğünde sıkıp 200 °C fırında 25 dakika pişir. Fırın kapağını ilk 20 dakika açma.', dk: 25 },
-      { m: 'Soğuyan topları kremayla doldur. Çikolatayı sıcak kremada eritip üstlerine dök.', mal: ['cikolata-bitter', 'krema'] },
+      { m: 'Hamuru yağlı kâğıt serili tepsiye ceviz büyüklüğünde sık. 200 °C fırında kabarıp kızarana kadar 25 dakika pişir; ilk 20 dakika kapağı açma.', dk: 25 },
+      { m: 'Soğuyan topları kremayla doldur. Çikolatayı ısıttığın sıvı kremada eritip üstlerine dök.', mal: ['cikolata-bitter', 'krema'] },
     ],
   },
   trilece: {
     porsiyon: 9, sure: 70, pismisG: 1420,
+    ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Kek fırında yaklaşık %12 nem kaybeder; sütlü karışımın tamamını çeker.',
     malzemeler: [
       m('haslanmis-yumurta', 200, '4 yumurta'),
-      m('seker', 330, '3/4 su bardağı (kek) + 1/2 su bardağı (süt) + 7 yemek kaşığı (karamel)'),
+      m('seker', 330, '¾ su bardağı (kek) + yarım su bardağı (süt) + 7 yemek kaşığı (karamel)'),
       m('bugday-unu', 150, '1 su bardağı + 3 yemek kaşığı'),
       m('sut-tam-yagli', 600, '3 su bardağı'),
       m('krema', 200, '200 ml sıvı krema'),
     ],
     adimlar: [
-      { m: 'Yumurtaları 150 g şekerle 5 dakika çırp, unu ve kabartma tozunu kat. Yağlı tepside 180 °C\'de 25 dakika pişir.', dk: 25, mal: ['haslanmis-yumurta', 'bugday-unu'] },
-      { m: '500 ml sütü, kremayı ve 100 g şekeri ılık olana kadar ısıt.', mal: ['sut-tam-yagli', 'krema'] },
+      { m: 'Yumurtaları ¾ su bardağı şekerle 5 dakika çırp; unu ve 1 paket kabartma tozunu kat. Yağlı tepside 180 °C\'de 25 dakika pişir.', dk: 25, mal: ['haslanmis-yumurta', 'seker', 'bugday-unu'] },
+      { m: '2,5 su bardağı sütü, kremayı ve yarım su bardağı şekeri ılık olana kadar ısıt.', mal: ['sut-tam-yagli', 'krema', 'seker'] },
       { m: 'Ilık keki çatalla delik delik et, sütlü karışımı yavaş yavaş dök. 2 saat buzdolabında beklet.' },
-      { m: 'Karamel: kalan şekeri tavada kehribar rengi olana kadar erit, kalan 100 ml sıcak sütü ekleyip 2 dakika karıştır.', dk: 2, mal: ['seker'] },
+      { m: 'Karamel: kalan şekeri tavada kehribar rengi olana kadar erit. Ayırdığın yarım su bardağı sütü ısıtıp ekle, 2 dakika karıştır.', dk: 2, mal: ['seker'] },
       { m: 'Karameli kekin üstüne yay, 1 saat daha soğutup 9 dilime kes.' },
     ],
   },
@@ -2548,7 +2569,7 @@ export const YEMEK_TARIFLERI = {
       m('biskuvi', 200, '1 paket yulafsız sade bisküvi'),
       m('tereyagi', 80, '80 g (eritilmiş)'),
       m('labne', 600, '3 kutu labne'),
-      m('seker', 190, '3/4 su bardağı (dolgu) + 3 yemek kaşığı (sos)'),
+      m('seker', 190, '¾ su bardağı (dolgu) + 3 yemek kaşığı (sos)'),
       m('haslanmis-yumurta', 150, '3 yumurta'),
       m('krema', 200, '200 ml sıvı krema'),
       m('bugday-unu', 20, '2 yemek kaşığı'),
@@ -2556,15 +2577,16 @@ export const YEMEK_TARIFLERI = {
       m('cilek', 200, '1 su bardağı dolusu (~10 adet)'),
     ],
     adimlar: [
-      { m: 'Bisküviyi robotta un gibi çek, eritilmiş tereyağıyla karıştır. Kelepçeli kalıbın tabanına bastır, 10 dakika dolapta beklet.', dk: 10, mal: ['biskuvi', 'tereyagi'] },
-      { m: 'Labneyi 150 g şekerle çırp; yumurtaları tek tek, sonra kremayı, unu ve limonu ekleyip pürüzsüz karıştır.', mal: ['labne', 'seker', 'haslanmis-yumurta', 'krema', 'bugday-unu', 'limon-suyu'] },
+      { m: 'Bisküviyi robotta un gibi çek, eritilmiş tereyağıyla karıştır. Kelepçeli kalıbın tabanına bastır, 10 dakika buzdolabında beklet.', dk: 10, mal: ['biskuvi', 'tereyagi'] },
+      { m: 'Labneyi ¾ su bardağı şekerle çırp; yumurtaları tek tek, sonra kremayı, unu ve limonu ekleyip pürüzsüz karıştır.', mal: ['labne', 'seker', 'haslanmis-yumurta', 'krema', 'bugday-unu', 'limon-suyu'] },
       { m: 'Kalıba dök, 160 °C fırında ortası hafif titreyecek kıvama gelene kadar 55 dakika pişir.', dk: 55 },
-      { m: 'Fırın kapağı aralık 1 saat ılıt, sonra buzdolabında en az 6 saat soğut.' },
-      { m: 'Sos: doğranmış çileği kalan şekerle 8 dakika kaynat, soğuyunca üstüne yay.', dk: 8, mal: ['cilek'] },
+      { m: 'Fırını kapat, kapağı aralık bırakıp içinde 1 saat ılıt. Sonra buzdolabında en az 6 saat soğut.' },
+      { m: 'Sos: doğranmış çileği kalan şekerle 8 dakika kaynat, soğuyunca üstüne yay.', dk: 8, mal: ['cilek', 'seker'] },
     ],
   },
   waffle: {
     porsiyon: 4, sure: 40, pismisG: 1050,
+    ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Hamur waffle makinesinde suyunun bir kısmını kaybeder (~%20); meyve ve sos pişmeden eklenir.',
     malzemeler: [
       m('bugday-unu', 250, '2 su bardağı'),
@@ -2576,7 +2598,7 @@ export const YEMEK_TARIFLERI = {
       m('cikolata-sutlu', 60, '1 küçük tablet (eritilmiş)'),
       m('muz', 120, '1 muz'),
       m('cilek', 80, '5 çilek'),
-      m('antep-fistigi', 30, '2 yemek kaşığı, toz'),
+      m('antep-fistigi', 30, '4 yemek kaşığı, toz'),
     ],
     adimlar: [
       { m: 'Yumurtaları şekerle çırp; süt, eritilmiş tereyağı, un ve 1 paket kabartma tozunu ekleyip akışkan bir hamur yap.', mal: ['haslanmis-yumurta', 'seker', 'sut-tam-yagli', 'tereyagi', 'bugday-unu'] },

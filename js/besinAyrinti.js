@@ -7,7 +7,7 @@ import { store, gun, uid, OGUNLER, saatEk } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
-import { TABAK_CIZIMI, MALZEME_FOTOLARI } from './yemekGorsel.js';
+import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
@@ -95,7 +95,8 @@ export function olcuOlcekleAyrinti(metin, oran) {
       let v = parseFloat(s.replace(',', '.')) * oran, birim = b.toLowerCase();
       if (birim === 'kg' && v < 1) { v *= 1000; birim = 'g'; }
       if (birim === 'litre' && v < 1) { v *= 1000; birim = 'ml'; }
-      const r = birim === 'g' || birim === 'ml' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 4) / 4;
+      // Gram, sağdaki gram sütunuyla aynı yuvarlanır (88 g ile "90 g" yan yana durmasın); ml 5'lik adımla.
+      const r = birim === 'g' ? Math.max(1, Math.round(v)) : birim === 'ml' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 4) / 4;
       return `${birim === 'g' || birim === 'ml' ? sayi(r) : guzelSayi(r)} ${birim}`;
     });
     return { metin: yaz.replace(/(^|\s)yarım(?=\s)/gi, (_, b2) => `${b2}${guzelSayi(0.5 * oran)}`), sapma: 0 };
@@ -144,7 +145,9 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;
-    return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('');
+    // Hesaba girmeyen küçük malzemeler (maya, kabartma tozu): alışveriş için listede görünür, ölçeklenmez.
+    const ayrica = t.ayrica?.length ? `<li class="ba-ayrica"><span>Ayrıca, tarifin tamamı için: ${esc(t.ayrica.join(', '))}</span></li>` : '';
+    return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('') + ayrica;
   };
   const porYazi = () => `${guzelSayi(n)} porsiyon`;
   const hafifKutu = () => {
@@ -170,7 +173,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       ${g && !g.eksik ? `<figure class="ba-kapak">
         <img src="${g.kapak}" alt="${esc(g.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${g.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
-        ${g.foto ? `<figcaption>Fotoğraf: ${esc(g.foto)}, Pexels</figcaption>` : ''}
+        ${g.foto ? `<figcaption>${esc(fotoAltyazi(g))}</figcaption>` : ''}
       </figure>` : ''}
       <div class="ba-baslik">
         <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. 1 porsiyon ≈ ${sayi(porsiyonG)} g</p>
