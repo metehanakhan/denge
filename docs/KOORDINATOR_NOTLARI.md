@@ -495,6 +495,27 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — DURUM (6 Aralık 22:20): koordinatör maddelerinden bitenler ve kalanlar; 1.16.0 yayını G'yi bekliyor
+- **Kullanıcı kararı (~22:10):** "g penceresi bitirmeden yayın yok". 1.16.0 kalıcı yayını G'yi bekliyor: 140 yemeğin fotoğrafı, tarif anlatımları, ayrıntı ve tarif sayfası görünüşü. main'de yerel birleşme 0b22d1d hazır, gönderilmedi.
+- **A'da biten (bugün):**
+  - v1.14.2 canlıda.
+  - 4b, 6b, 8 (birleşti, kart kart teftiş bekliyor), 9b (K8 hafta kartı), 10, 13, 15, 17, 20.
+  - 8b (üç hikâye kartı), G2b birleşmeleri, birleşme testleri, sira4 saat testi, gizlilik çizim kaydırması.
+  - on/1.16.0 ucu 6399e69: G'nin 1e1efc7'ye kadarki işleri dahil.
+- **A'da kalan, ajanlarda:**
+  - (1) Kullanıcı isteği: kebap ve dürüm çeşitleri ile arama (Urfa yok; "her seçenek aradım mı bulmalıyım"). Z5'in kebap kısmı öne alındı. LISTE_Z5.md hâlâ yok; kalan Z5 koordinatör listesini bekliyor.
+  - (2) Sıra 16 Z4a: `docs/bilim/referans.py` ve `enerji-vektor.json` depoda bulundu, uygulanıyor. Referans Z4a hesabını içermiyorsa ajan durup raporlayacak.
+  - (3) tarti-30 Bugün K8 (177 → ≤ 120) ve K8 kapısına eklenmesi.
+  - (4) "Yaptım" fotoğrafları (IndexedDB kiloa-yaptim) yedeğe ve sıfırlamaya dahil edilecek.
+- **A'da açık sorun:** bu makinede temiz `git archive` kopyasında `hikaye-tasma` takılıyor (iki konuluk koşu 5 dk'da çıktı vermedi). Aynı koşu 52435b9'da temiz bitmişti. 450488c ile Sıra 17 klipleri ve G sayfaları girdi; inceleniyor. Yayından önce çözülecek.
+- **Koordinatör kararı bekleyenler:**
+  - Planım ileri haftalarda +1.000/hafta mı, §2.1'deki +500 mü (6b)?
+  - BILIM_PLANI haftalık yeniden hesap simülasyonu yeniden üretilecek (Sıra 20).
+  - **PROJE_OZETI gizlilik bulgusu:** ana kullanıcının boy ve kilo satırları 1.13.3'ten beri canlı main geçmişinde; geçmiş temizliği kullanıcı kararı.
+  - Sıra 8 kart kart teftişi.
+  - Bütün yeni arayüzlerin tasarım onayı. Bu sürümde kullanıcı kararıyla onaysız çıkıyor.
+- **Koordinatörün kendi maddeleri:** 12 (ajan görevleri teftişi), 19 (LISTE_Z5.md).
+
 ### ANLATIM CİLASI 2: AÇIK KALANLAR KAPANDI, ÇELİŞEN VERİ DÜZELDİ — ONAY BEKLİYOR (6 Aralık; aynı dal `claude/anlatim-cilasi-e6d14b`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt; çelişkili veri varsa güncel ve doğru olsun."
 - **Küp şeker (çelişki: sayaç 4 g, şekerli çay 3,2 g, metin "~20 kcal").** Araştırma: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet → bir küp 2,5–2,8 g. Karar: **2,8 g ≈ 11 kcal.**
@@ -522,6 +543,15 @@ Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt;
 - **Sıra 17 BİRLEŞTİ (b859e40 → on/1.16.0 7eb7475):** boyun, göğüs, karın, kalça, omuz, pazu, ön kol, bilek, uyluk, baldır klipleri. Yapay profil, iki tema, WebM + MP4, her biri ≤ 150 KB. Ölçüm modu ve ölçü hikâyesi klipleri oynatıyor; yüklenemezse yakın çekim gösteriliyor. Ajanın son raporu henüz gelmedi; kapılar birleşik uçta koşuldu.
 - **G3/G4/G5 BİRLEŞTİ (gorsel/tarifler 9fe9f24 → on/1.16.0 450488c):** kullanıcının isteğiyle. 34 yemek fotoğrafı (3 parti), 130 tarif, hafif tarif ızgarası, malzeme fotoğrafı seti (ilk 10), "Fotoğraf kaynakları" sayfası.
 - **Son uç 450488c:** gizlilik denetimi TEMİZ, ad taraması 0. Temiz kopya kapıları aşağıda (YAYINLANDI notunda).
+
+### G PARTİ 4 ve 5, Yaptım, malzeme seti 30 — ONAY BEKLİYOR (6 Aralık gece; dal `gorsel/tarifler`, 9fe9f24'ten sonra 7 commit, son 1e1efc7; push, etiket ve APK yok; 1.16.0'a birleştirme A'da)
+- **Parti 4 (debf9cd):** tulumba. Tatlılar ve çorbalar Türkçe adlarla da tarandı (aşure, irmik helvası, şekerpare, revani, kazandibi, ezogelin, yoğurt çorbası); diğerleri eğik, çoklu kapta ya da başlığı belirsiz.
+- **Parti 5 (1e1efc7):** çoban salata, kıymalı pide, tavuk köfte (temsilî: köftenin eti belirtilmemiş), ıspanaklı peynirli börek. Pafta `parti5-pafta-{koyu,acik}.jpg`. Elenenler: biber dolma (eğik, tabak elips), nohut yemeği (kâse kadraj dışı), bulgur pilavı (45°).
+- **Durum:** 140 tarifli kaydın 48'i fotoğraflı, 92'si tabak çizimiyle (EKSIK.md otomatik).
+- **Yaptım (d52dc20, KOC_PAKETI §5.1):** yemek ayrıntısı ve hafif tarif sayfasında "Yaptım: fotoğrafını ekle". Fotoğraf yalnız cihazda, IndexedDB `kiloa-yaptim` (kapak 1200, küçük 400, JPEG); tarif ızgarasında stok fotoğrafın ya da tabak çiziminin yerine geçer. Fotoğrafı olmayan 92 yemeği kullanıcı kendi doldurabilir. **A'ya:** bu depo yedeğe ve "verileri sıfırla"ya henüz dahil değil (A'nın alanı).
+- **G5 malzeme seti (b17cf94, 5e64054, 607c300, a9d8344):** 30 malzeme (soğan, domates, zeytinyağı, tuz, yumurta, limon, un, sivri biber, sarımsak, maydanoz, patates, patlıcan, salatalık, kabak, kapya; tereyağı, şeker, kıyma, süt, pirinç, yoğurt; havuç, tavuk göğsü, marul, dereotu, ceviz, nohut; mantar, ıspanak, kırmızı mercimek). 128 px, 2–6 KB. Pafta `malzeme-pafta-{koyu,acik}.jpg`. Ayçiçek yağı (46 tarifte), salçalar, kuşbaşı, bulgur, beyaz peynir ve kaşar için markasız, temiz aday bulunamadı; harf dairesiyle kalıyor.
+- **Kapılar (main 0b22d1d + gorsel/tarifler 1e1efc7 geçici birleşimi):** KAPI_SONUCU
+- **Koordinatöre:** parti 4–5 ve malzeme paftaları "eşleşiyor / eşleşmiyor" teftişi bekliyor.
 
 ### G PARTİ 2 ve 3 — ONAY BEKLİYOR; G5 kısmen (6 Aralık akşam; dal `gorsel/tarifler`, son 0167fcc; push, etiket ve APK yok)
 - **Parti 2 (6827ef0):** 11 yemek fotoğrafı (sahanda yumurta, krep, yeşil mercimek, tavuk nugget, karışık tost, mevsim salata, fırın patates, kurabiye, kek, muhallebi, şehriyeli tavuk suyu). Pafta: `docs/tasarim/onay/gorsel/parti2-pafta-{koyu,acik}.jpg`.

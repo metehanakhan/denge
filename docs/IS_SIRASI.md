@@ -88,11 +88,11 @@ Sıra boşalmasın diye eklendi. Bir ajan boştaysa ve yukarıdaki maddeler baş
 13. [HAZIR 6d3e877, on/1.16.0 birleşme 63a2904] **1.16.0 Z2, İlerleme sekmeleri** (ANA_PLAN §3.1 ve §3.1a): Özet / Kilo / Beslenme / Vücut; sekme başına ≤ 220 kelime.
 14. [HAZIR f0fa62b, on/1.16.0 77b8468] **1.16.0 Y6, dışarıda ya da misafirlikte yemek** (§3.2). Koç paketi dersi 8 ("Dışarıda yemek") ile aynı veriyi kullanır.
 15. [HAZIR ce11a10, on/1.16.0 birleşme 50c03b1; son commit'te HAZIR yazısı yok, ajan raporu notlarda] **1.16.0 Y7, bakımda +2 kg erken uyarı** (§3.3).
-16. [ ] **1.16.0 Z4a, adım eğilimiyle hızlanan harcama** (§3.7). Koordinatör girdisi (`referans.py` ve vektör) gelene kadar yalnız arayüz iskeleti ve testler.
-17. [ ] **1.16.0 Z6-F2, kalan 11 gövde ölçüsü klibi** (§3.5).
+16. [ ] **[A YAPAR, 22:40: koordinatör girdisini A hazırlar, aşağıdaki "Gece işleri" A3] 1.16.0 Z4a, adım eğilimiyle hızlanan harcama** (§3.7). Koordinatör girdisi (`referans.py` ve vektör) gelene kadar yalnız arayüz iskeleti ve testler.
+17. [BİRLEŞTİ b859e40 → on/1.16.0 7eb7475] **1.16.0 Z6-F2, kalan 11 gövde ölçüsü klibi** (§3.5).
 18. [HAZIR 884b69c, on/1.16.0 7eb7e6a] **1.16.0 Z6-F4, ürüne göre beden** (§3.4).
-19. [ ] **1.16.0 Z5, yemek listesi +150** (§3.6). Koordinatör `docs/besin/LISTE_Z5.md`'yi teslim edince başlar; o zamana kadar bekler.
-20. [ ] **1.15.1 Gizlilik, yapay örnek kilolar (koordinatör kararı, gerekçe yalnız koordinatörde):** `js/demo.js`, `tools/profiller.mjs` ve testlerdeki 120 kg başlangıç kilosu yerine yapay 114 kg kullanılır; §4 referans değerleri, beklenen test sayıları ve önce/sonra görüntüleri buna göre yeniden üretilir. Yeni değer de gerçek bir kişiye ait olmamalı. 1.15.0 kalıcı sürümünü bekletmez.
+19. [ ] **[A YAPAR, 22:40: listeyi A hazırlar, "Gece işleri" A2] 1.16.0 Z5, yemek listesi +150** (§3.6). Koordinatör `docs/besin/LISTE_Z5.md`'yi teslim edince başlar; o zamana kadar bekler.
+20. [BİRLEŞTİ 2af1424 → on/1.16.0 52435b9] **1.15.1 Gizlilik, yapay örnek kilolar (koordinatör kararı, gerekçe yalnız koordinatörde):** `js/demo.js`, `tools/profiller.mjs` ve testlerdeki 120 kg başlangıç kilosu yerine yapay 114 kg kullanılır; §4 referans değerleri, beklenen test sayıları ve önce/sonra görüntüleri buna göre yeniden üretilir. Yeni değer de gerçek bir kişiye ait olmamalı. 1.15.0 kalıcı sürümünü bekletmez.
 
 Kurallar:
 - Gece çalışırken kullanıcıya soru sorulmaz. Karar gerekirse en güvenli seçenek yapılır ve gerekçesi rapora yazılır.
@@ -116,8 +116,8 @@ Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sı
   - (e) Malzeme satırlarındaki harf daireleri ("B", "D") G5'e kadar kalır, sorun değil.
   - Önce/sonra: 3 tarif, 360/412, iki tema.
 - G3. [KISMEN 0167fcc: ızgara, kapak, adım adım; 19 tariften 6'sı fotoğraflı; kalan 13 için uygun fotoğraf henüz bulunmadı] KOÇ PAKETİ 1'in 19 tarifine fotoğraf ve görsel tarif sayfası. **Tarif ve malzeme verisini A'nın Sıra 5 ajanı (`sira5/hafif-tarifler`) yazıyor; G veriyi yeniden yazmaz.** O dal birleşince üstüne kurulur. Fotoğraflar §5.2 "tek tip set" kuralına uyar.
-- G4. [KISMEN: 140/140 tarif; G PARTİ 1–3 (34 fotoğraf) e35f7db, 6827ef0, 7818693 — ONAY BEKLİYOR; fotoğraf bekleyen 97, EKSIK.md] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
-- G5. [KISMEN 0167fcc: Fotoğraf kaynakları sayfası, emoji, malzeme seti 10/109] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
+- G4. [KISMEN: 140/140 tarif; G PARTİ 1–5 (48 fotoğraflı) e35f7db, 6827ef0, 7818693, debf9cd, 1e1efc7 — ONAY BEKLİYOR; fotoğraf bekleyen 92, EKSIK.md; "Yaptım" d52dc20 ile kullanıcı kendi fotoğrafını ekleyebilir] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
+- G5. [KISMEN a9d8344: Fotoğraf kaynakları sayfası, emoji, malzeme seti 30/109 (en sık malzemelerin çoğu; ayçiçek yağı, salçalar, peynirler, bulgur için temiz aday yok)] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
 
 ## Kullanıcı görevleri
 (A buraya kullanıcının verdiği görevleri tarih, saat ve kullanıcının sözleriyle yazar. Bu akşam açılan `claude/anlatim-cilasi-e6d14b` çalışma kopyasının görevi de buraya yazılsın.)
@@ -142,6 +142,9 @@ Saatler Türkiye saati (sohbet kaydının zaman damgasından).
 - [ ] **6 Aralık ~11:30** · "kanka bir yeni sürüm canlıya alsana ne var ne yok göreyim bir tüm gece çalıştın neler değiştir görmek istiyorum canlıda" → A sordu; kullanıcı seçti: "Hepsi, ön sürüm APK" (on/1.15.0 + on/1.16.0 birleşik, v1.16.0-on Pre-release; main ve canlı site değişmez). Sonra koordinatörün KALICI GÖNDER v1.14.2 maddesi için de kullanıcı "Evet, canlıya al" dedi → v1.14.2 yayınlandı (Gönderim). **v1.16.0-on, koordinatör onayından geçmemiş arayüz içerir; kullanıcının açık isteğiyle yalnız ön sürüm olarak çıkar.**
 - [ ] **6 Aralık ~13:15** · "geliştirmeye devam ediyormuyuz" → durum verildi; iş sürüyor.
 - [ ] **6 Aralık ~15:30** · "artık işleri bitir baba öyle haberdar et canlıya alınca iş kalmasın canlıya Alın" → **Kullanıcı kararı: 1.16.0 kalıcı sürüm olarak canlıya alınır** (main, Pages, Latest); "koordinatör onayı olmadan canlıya çıkmaz" kuralını bu sürüm için kullanıcı kendisi kaldırdı. Önce kalan A işleri: Sıra 17 (Z6-F2 klipleri) ve 20 (yapay örnek kilo ve boy) ajanlarda; birleşme testleri. Sonra v1.16.0-on (K9), CI ve imza; ardından kalıcı v1.16.0. A'da olmayanlar canlıdan sonraya kalır: 12 (koordinatör teftişi), 16 (`referans.py` bekliyor), 19 (`LISTE_Z5.md` bekliyor), G3–G5 (G penceresi).
+
+- [ ] **6 Aralık ~22:10** · "g penceresi bitirmeden yayın yok sende koordinatör yazdıklarının hangilerini bitirdin hangileri kaldı bilgi ver kordinatörüne kalanlarıda bitir" → **1.16.0 yayını G bitene kadar bekler** (G'ye kullanıcı: 140 yemeğin hepsine fotoğraf, tarif anlatımları ve sayfa görünüşü, tek tip). A: durum notlara; kalan A işleri ajanlara (aşağıda).
+- [ ] **6 Aralık ~22:15** · "adana var urfa yok yemek çeşitlerini düzgün yaz tavuk şiş dürüm porsiyon her seçenek aradımmı bulmalıyım" → yemek araması: kebap ve dürüm çeşitleri (Urfa, Adana, tavuk şiş, beyti, iskender…) her biçimde (porsiyon, dürüm, lavaş, pide/ekmek arası, şiş) kaynaklı değerlerle ve eş anlamlı aramalarla; arama testi. Z5'in kebap kısmı öne alındı.
 
 - [ ] **6 Aralık 00:40** · "lütfen popüler tarifleri diyet için gerçek verileri büyük hassasiyet ile araştır bana öğretici bilgi dolu uygulama yap … yazdığın uygulama benim koçum olsun hayatım değişsin" → koordinatör araştırdı ve yazdı: `docs/besin/KOC_PAKETI.md`; Sıra 5 ve 7.
 - [ ] **6 Aralık 00:41** · "1 haftalık besinim yanı sıra 1 aylık rutinimi içmem gereken suyu atmam gereken adımı spor gitmem gereken günü dinlenmem gereken herşeyi mükemmeliyetlikle hazırlat" → `KOC_PAKETI.md` §2; Sıra 6.
@@ -186,6 +189,39 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [ ] ajan ac603 · `sira20/yapay-ornek` (taban on/1.16.0) · "Sıra 20: demo ve profillerde başlangıç kilosu yapay 114 kg, boy yapay 181 cm; türeyen sayılar calc.js ile yeniden; §4 referans tablosu güncellenir; kalan rastlantılar raporda değersiz; gizlilik denetimi" · Sıra 20 (kullanıcı ~15:30 "işleri bitir … canlıya alın")
 - [ ] ajan a1936 · `sira17/govde-klipleri` (taban on/1.16.0) · "Z6-F2 kalan 11 gövde ölçüsü klibi, pilot hatla, ≤ 400 KB, servis çalışanı önbelleği, yüklenmezse çizim yedek; üretilemeyenler raporda" · Sıra 17 (aynı kullanıcı görevi)
 - [ ] ajan ac425 · on/1.16.0 (`../uygulama-116`) · "Birleşme sonrası 4 düşen birim testi: anlatım çeşitliliği (protein, makro, gorev-antrenman, neden-yagsiz aynı iskelet), ders 3 küp şeker 2,8 g ≈ 11 kcal, Sıra 9 P1-7 ve P1-9 testleri İlerleme sekmelerine göre" · v1.16.0-on ön sürümü (kullanıcı görevi ~11:30)
+
+## Gece işleri (koordinatör, 6 Aralık 22:40; kullanıcı: "işleri bitirsin, bitmeyenleri bitirsin")
+1.16.0 yayını önce gelir. Ondan sonra A şu sırayla çalışır, her biri ayrı ajanda olabilir. Her iş bitince HAZIR yazılır ve sıradaki işe geçilir. Koordinatör teftişini sonradan yapar; kullanıcı onayını vermiş olduğu için bitenler 1.16.x yamalarıyla canlıya çıkar.
+- **A1. Geçmiş temizliği (kullanıcı onayı: 22:35 "olur").** `docs/PROJE_OZETI.md`'deki gerçek ölçü satırları git geçmişinden silinir.
+  - Yöntem 5 Aralık temizliğiyle aynı: önce repo dışına yedek bundle; `git filter-repo --replace-text` ile yalnız o satırların değerleri; gizlilik betiği ve ad taraması bütün geçmişte (`--all` okuma) TEMİZ olmalı.
+  - Sonra yalnız main ve bilinen sürüm etiketleri zorla gönderilir; `yerel-gecmis` yine gönderilmez. Pages ve Releases çalışıyor mu bakılır.
+  - Notlara: eski ve yeni main SHA'sı, temizlenen dosya ve satır sayısı (değerlerin kendisi YAZILMAZ). Kullanıcıya GitHub Support "Removing sensitive data" talebi için hazır metin bırakılır: depo adı, eski SHA'lar, dosya yolu.
+- **A2. Sıra 19, LISTE_Z5 (150 yeni yemek).** Listeyi A hazırlar, koordinatör örneklem teftişi yapar.
+  - Kural: foods.js'de olmayan, Türkiye'de sık yenen 150 yemek ya da besin: ev yemekleri, sokak yemekleri, kahvaltılıklar, içecekler, paketli temel ürünler.
+  - Değerler yalnız TürKomp (kayıt kodu) ya da USDA FDC'den (FDC numarası) alınır. Karışık yemeklerde tarif hesabı `tarifHesapla` ile yapılır, malzemeler foods.js ya da yeni listeden gelir.
+  - Her satırda kaynak kimliği ve 100 g değerleri (kcal, P, Y, K, lif, sodyum); bilinmeyen alan 0 değil "?" yazılır ve uygulamada gösterilmez. Porsiyon ve ev ölçüsü de verilir.
+  - Liste `docs/besin/LISTE_Z5.md`'ye yazılır, sonra Sıra 19 uygulanır.
+  - Koordinatör rastgele 15 satırı kaynağından doğrular; ±%5 dışı varsa DÜZELT.
+- **A3. Sıra 16, Z4a referansı.** `tools/referans.py` A tarafından yazılır: adım eğilimine göre harcama (adım başına kcal = kilo ve adım uzunluğuyla; kaynaklar dosya başında, ACSM yürüme denklemi ya da eşdeğeri). Sonra Sıra 16 uygulanır. Koordinatör formülü ve 3 örnek hesabı doğrular.
+- **A4. Küçük düzeltmeler (1.16.1):**
+  - (a) Açık temada 360 px'te tarif kartında "1 porsiyon" iki satıra kırılıyor.
+  - (b) Gün teması 360×640'ta yeni profilde görev kartının altı menü altında kalıyor.
+  - (c) BILIM_PLANI'ndaki haftalık yeniden hesap simülasyonu (eski "242 gün") calc.js ile yeniden üretilsin. Yöntem dosyaya yazılsın: NICE 500–600 kcal açık, haftalık yeniden hesap, yapay 114 kg profil. Sonuç ve betik `tools/`'a.
+  - (d) Teftişte P2 diye yazılmış ve açık kalan ne varsa: İŞ SIRASI'nda "P2" diye ara.
+- **A5. G penceresinin bitirdiği partileri birleştirme.** Her "G PARTİ n" bitince on/1.16.x'e birleştirilir; kapılar temiz kopyada koşulur.
+- **A6.** Bunlar bitince ya da her 2–3 iş bittiğinde 1.16.x yaması yayınlanır: K9 sırası, -on etiketi, CI, imza, sonra kalıcı. Kullanıcı kararı bu yamaları da kapsar.
+
+**G penceresine (kullanıcı: "G yarım bıraktı, tamamlasın"):**
+- **G3:** 19 hafif tariften kalan 13'ünün fotoğrafı.
+- **G4:** fotoğrafsız 92 yemek.
+- **G5:** kalan 79 malzeme fotoğrafı.
+- Kurallar aynı: Unsplash, Pexels ya da CC0; tam üstten, tabakta, tek tip set; gerçek yemekle eşleşmeli.
+- Eşleşen fotoğraf yoksa tasarlanmış tabak çizimi kullanılır ve EKSIK.md'ye yazılır. Hedef: uygulamada fotoğrafsız ve yer tutucusuz tek yemek kalmasın.
+- 30'arlı partiler; her parti bitince A birleştirir.
+- [ ] ajan afe46 · `z5a/kebap-cesitleri` (taban on/1.16.0) · "Kebap ve dürüm çeşitleri (Urfa, Adana, tavuk/kuzu şiş, beyti, iskender, ciğer, köfte, döner…) porsiyon/dürüm/ekmek arası/şiş biçimleriyle, kaynaklı değerler; arama her sorguda doğru kaydı ilk 3'te bulur; test" · Kullanıcı görevi ~22:15
+- [ ] ajan aca44 · `sira16/kalanlar` (taban on/1.16.0) · "Z4a referans.py'den calc.js'e (vektör testi, K1); tarti-30 Bugün ≤ 120 ve K8 kapısına eklenir; Yaptım fotoğrafları (IndexedDB kiloa-yaptim) yedeğe ve sıfırlamaya dahil" · Sıra 16, Sıra 9 P1 (6b raporu), G'nin devri
+
+## Gönderim
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
