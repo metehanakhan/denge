@@ -108,7 +108,9 @@ test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etike
 
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
-  assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya).sort());
+  const urun = JSON.parse(readFileSync(join(KOK, 'tools', 'urun-ayar.json'), 'utf8')).urunler.map((u) => u.id);
+  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya).sort());
+  for (const id of urun) assert.ok(YEMEK_GORSELLERI[id].urun, id + ': ürün seti kaydı urun: true');
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });
 

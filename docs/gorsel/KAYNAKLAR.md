@@ -146,6 +146,43 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `durum-tavuk-sis` | `img/yemek/durum-doner-tavuk.webp` | fotoğraf döner dürüm |
 | `ezogelin` | `img/yemek/mercimek-corbasi.webp` | ezogelin bulgurlu ve naneli |
 
+## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
+
+Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme setiyle aynı dilde: arka planı silinmiş ürün, ortada, ortak gölge, uygulamanın zemininde (`tools/urun-hazirla.py`). Malzeme setinden gelenler aynı fotoğraftır.
+
+| Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/sogan.webp` | `sogan` | https://www.pexels.com/photo/food-vegetables-cooking-onions-12296935/ | Paul Seling | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/domates.webp` | `domates` | https://www.pexels.com/photo/closeup-of-one-tomato-on-the-vine-15143967/ | Frank Schrader | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/zeytinyagi.webp` | `zeytinyagi` | https://www.pexels.com/photo/photo-of-olives-on-a-bowl-4109912/ | Polina Tankilevitch | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/tuz.webp` | `tuz` | https://www.pexels.com/photo/wooden-brush-with-bowl-of-salt-on-shabby-surface-6621190/ | Monstera Production | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/haslanmis-yumurta.webp` | `haslanmis-yumurta` | https://www.pexels.com/photo/eggs-over-white-surface-7333136/ | Evgeniy Alekseyev | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/limon-suyu.webp` | `limon-suyu` | https://www.pexels.com/photo/fresh-lemons-on-white-background-34543890/ | Yiğit Can Özay | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/bugday-unu.webp` | `bugday-unu` | https://www.pexels.com/photo/a-bowl-of-flour-on-the-table-7110178/ | Tara Winstead | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/yesil-biber.webp` | `yesil-biber` | https://www.pexels.com/photo/green-chili-pepper-20088835/ | Munawar Hussain | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/sarimsak.webp` | `sarimsak` | https://www.pexels.com/photo/close-up-shot-of-a-garlic-5973583/ | Татьяна Довгополик | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/maydanoz.webp` | `maydanoz` | https://www.pexels.com/photo/close-up-photo-of-parsley-4113888/ | alleksana | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/patates-cig.webp` | `patates-cig` | https://www.pexels.com/photo/close-up-of-potatoes-on-a-black-surface-11037935/ | Bruno Scramgnon | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/patlican-cig.webp` | `patlican-cig` | https://www.pexels.com/photo/white-and-purple-eggplant-1340856/ | Burak The Weekender | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/salatalik.webp` | `salatalik` | https://www.pexels.com/photo/green-cucumber-on-white-surface-4203056/ | kaboompics | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/kabak.webp` | `kabak` | https://www.pexels.com/photo/three-white-squash-are-sitting-on-a-white-surface-26926784/ | Rahime Gül | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/havuc.webp` | `havuc` | https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Dziana Hasanbekava | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | https://www.pexels.com/photo/raw-chicken-on-white-ceramic-plate-5769381/ | Leeloo The First | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/marul.webp` | `marul` | https://www.pexels.com/photo/fresh-green-lettuce-in-a-white-square-bowl-11287049/ | This Life's Illusions | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/dereotu.webp` | `dereotu` | https://www.pexels.com/photo/green-vegetable-on-white-surface-8599714/ | Polina Tankilevitch | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/ceviz.webp` | `ceviz` | https://www.pexels.com/photo/brown-nuts-on-the-bowl-6958720/ | kaboompics | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/nohut-cig.webp` | `nohut-cig` | https://www.pexels.com/photo/chickpeas-in-a-bowl-7090130/ | Paula Berken | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/mantar.webp` | `mantar` | https://www.pexels.com/photo/mushrooms-in-clear-glass-bowl-5950414/ | alleksana | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/ispanak-cig.webp` | `ispanak-cig` | https://www.pexels.com/photo/spinach-leaves-on-a-gray-surface-4506881/ | Bogdan Krupin | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/kirmizi-mercimek-cig.webp` | `kirmizi-mercimek-cig` | https://www.pexels.com/photo/red-lentils-in-white-ceramic-bowl-8108209/ | MART PRODUCTION | Pexels License | malzeme setiyle aynı fotoğraf |
+
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
 `img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).

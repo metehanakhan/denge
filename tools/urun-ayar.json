@@ -1,0 +1,125 @@
+{
+  "_aciklama": "Tek ürün fotoğrafları (tools/urun-hazirla.py). 'malzeme' alanı malzeme setindeki kaynağı kullanır; kaynak ve lisans: docs/gorsel/KAYNAKLAR.md.",
+  "urunler": [
+    {
+      "id": "sogan",
+      "malzeme": "sogan"
+    },
+    {
+      "id": "domates",
+      "malzeme": "domates"
+    },
+    {
+      "id": "zeytinyagi",
+      "malzeme": "zeytinyagi"
+    },
+    {
+      "id": "tuz",
+      "malzeme": "tuz"
+    },
+    {
+      "id": "haslanmis-yumurta",
+      "malzeme": "haslanmis-yumurta"
+    },
+    {
+      "id": "limon-suyu",
+      "malzeme": "limon-suyu"
+    },
+    {
+      "id": "bugday-unu",
+      "malzeme": "bugday-unu"
+    },
+    {
+      "id": "yesil-biber",
+      "malzeme": "yesil-biber"
+    },
+    {
+      "id": "sarimsak",
+      "malzeme": "sarimsak"
+    },
+    {
+      "id": "maydanoz",
+      "malzeme": "maydanoz"
+    },
+    {
+      "id": "patates-cig",
+      "malzeme": "patates-cig"
+    },
+    {
+      "id": "patlican-cig",
+      "malzeme": "patlican-cig"
+    },
+    {
+      "id": "salatalik",
+      "malzeme": "salatalik"
+    },
+    {
+      "id": "kabak",
+      "malzeme": "kabak"
+    },
+    {
+      "id": "kirmizi-biber",
+      "malzeme": "kirmizi-biber"
+    },
+    {
+      "id": "tereyagi",
+      "malzeme": "tereyagi"
+    },
+    {
+      "id": "seker",
+      "malzeme": "seker"
+    },
+    {
+      "id": "dana-kiyma-cig",
+      "malzeme": "dana-kiyma-cig"
+    },
+    {
+      "id": "sut-tam-yagli",
+      "malzeme": "sut-tam-yagli"
+    },
+    {
+      "id": "pirinc-cig",
+      "malzeme": "pirinc-cig"
+    },
+    {
+      "id": "yogurt-tam-yagli",
+      "malzeme": "yogurt-tam-yagli"
+    },
+    {
+      "id": "havuc",
+      "malzeme": "havuc"
+    },
+    {
+      "id": "tavuk-gogsu-cig",
+      "malzeme": "tavuk-gogsu-cig"
+    },
+    {
+      "id": "marul",
+      "malzeme": "marul"
+    },
+    {
+      "id": "dereotu",
+      "malzeme": "dereotu"
+    },
+    {
+      "id": "ceviz",
+      "malzeme": "ceviz"
+    },
+    {
+      "id": "nohut-cig",
+      "malzeme": "nohut-cig"
+    },
+    {
+      "id": "mantar",
+      "malzeme": "mantar"
+    },
+    {
+      "id": "ispanak-cig",
+      "malzeme": "ispanak-cig"
+    },
+    {
+      "id": "kirmizi-mercimek-cig",
+      "malzeme": "kirmizi-mercimek-cig"
+    }
+  ]
+}
