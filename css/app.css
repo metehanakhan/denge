@@ -2612,6 +2612,15 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .p30-cip.bugun i { box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--vurgu); }
 .p30-cip.bugun small { color: var(--metin); font-weight: 700; }
 :root[data-tema="acik"] .p30-cip.ton-3 i { color: #FFFFFF; }
+/* Sıra 6b: plan bitince "30 gün tamam" alt sayfası */
+.ikili-rakam.uclu { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; margin-top: var(--b-4); }
+.plan-tamam-dugmeler { display: grid; justify-items: center; gap: var(--b-1); margin-top: var(--b-4); }
+/* Sıra 6b: ay geçişinde çipin altında ay adı ("1 Kas"); lejandın ikinci satırı durum anahtarı (yapıldı / yapılmadı / bugün) */
+.p30-cip small.p30-ay { color: var(--metin); font-weight: 650; white-space: nowrap; }
+.p30-anahtar { margin-top: -8px; }
+.p30-ornek { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); }
+.p30-ornek.ton-3 { background: var(--nane); border-color: transparent; }
+.p30-ornek.bugun { background: transparent; border: 0; box-shadow: inset 0 0 0 2px var(--vurgu); }
 .pg-hafta { margin: 0; padding: 4px 6px 0; }
 .pg-ust { font-weight: 500; }
 .pg-tamam { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--nane); color: var(--zemin); }
@@ -2619,17 +2628,19 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .pg-dur { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-1); background: color-mix(in srgb, var(--vurgu) 14%, transparent); color: var(--metin); font-size: .8125rem; line-height: 1.4; }
 .pg-dur .ikon { color: var(--vurgu-yazi); }
 .pg-dur .ikon { flex: none; margin-top: 1px; }
-/* Sıra 6: Bugün'de "Bugünün planı" satırı (görev kartının hemen altı). 5 eşit sütun: su, adım, hareket, ölçü, 30 gün;
-   üstte daire içinde çizgi simge, altında yalnız değer ya da tek kelime. Tamamlanan göstergenin dairesi nane. */
-.plan-satir { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 10px 6px; border-style: solid; }
-.ps-g { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 2px 0; background: none; border: 0; color: var(--metin); font: inherit; cursor: pointer; }
-.ps-g i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); }
+/* Sıra 6: Bugün'de "Bugünün planı" satırı (görev kartının hemen altı). Sıra 6b (K8): simge ve sayı, en çok 4 kelime.
+   Değerli göstergeler (hareket, su) simge + sayı hap; adım ve ölçü yalnız simge; 30 gün sağa yaslı simge.
+   Tamamlanan göstergenin dairesi nane. */
+.kart.plan-satir { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-style: solid; } /* .kart: Öğünler'deki menü satırı (.plan-satir) etkilenmesin */
+.ps-g { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 12px 0 4px; background: none; border: 0; border-radius: 999px; color: var(--metin); font: inherit; cursor: pointer; }
+.ps-g.ps-simge { padding: 0 4px; }
+.ps-g i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); }
 .ps-g i .ikon { width: 18px; height: 18px; }
-.ps-g b { max-width: 100%; font-size: .8125rem; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.ps-g b { font-size: .9375rem; font-weight: 650; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .ps-g.tamam i { background: var(--nane); border-color: transparent; color: var(--zemin); }
 :root[data-tema="acik"] .ps-g.tamam i { color: #FFFFFF; }
-.ps-30 b { color: var(--vurgu-yazi); }
-.ps-30 i { color: var(--vurgu-yazi); }
+.ps-30 { margin-left: auto; }
+.ps-30 i { color: var(--vurgu-yazi); background: color-mix(in srgb, var(--vurgu) 12%, transparent); border-color: transparent; }
 @keyframes ps-vurgu { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px var(--su); } }
 .ps-vurgu { animation: ps-vurgu 1.4s var(--egri); }
 .plan-gun-sayfa .ds-satir .esnek b { white-space: normal; overflow: visible; text-overflow: clip; }

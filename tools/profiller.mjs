@@ -18,7 +18,11 @@
 //   erken-seker : Sıra 3 (P0-5). 30. gün; yapay kadın (ERKEN_KISI), şeker ilacı (insülin) ve tansiyon, açık güvenlik
 //             sınırıyla yumuşak; 30 günde ERKEN_KAYIP kadar doğrusal tartı (trendle ≈ %1,9: planın önünde)
 //   erken-yavas : Sıra 3 (P0-5). Aynı yapay kişi ilaçsız ("Dengeli"); trend kaybı ≈ %0,6 (gerçekten yavaş)
-export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile'];
+//   yolculuk-15 : Sıra 6b (K8). Dolu bir yolculuk: 30 günlük planın 15. günü (3. hafta), demo öğünleri, tartıları,
+//             yürüyüşleri ve antrenmanları; bugün kahvaltı ve öğle. Bugün sınırından sonraki kayıtlar (ölçü, form) yok.
+//   yas-61  : Sıra 6b (a). yolculuk-15 ile aynı gün ve veri, yaş 61 (yapay); adımlar YAS61_ADIM bandında (≈ 9.000),
+//             böylece 60 yaş üstü 8.000 adım sınırı görünür. Kişinin gerçek bilgisi değil.
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile', 'yolculuk-15', 'yas-61'];
 // Sıra 3 yapay senaryoları (uydurma veri, kimsenin ölçüsü değil)
 export const YOLCULUK_FAZLA = 2900;
 export const ERKEN_KISI = { cinsiyet: 'k', yas: 46, boy: 164, kilo: 94, hedefKilo: 76, aktivite: 1.2, hiz: 0.75 };
@@ -53,6 +57,10 @@ export const YENI_OLCU = { boyun: 44.5, bel: 124 };
 export const HAMILE_PROFIL = { cinsiyet: 'k', yas: 31, boy: 165, hedefKilo: 64, aktivite: 1.375, hiz: 0.75, deneyim: 'yok', saglik: { hamile: true } };
 export const HAMILE_TARTI = [72, 72.3, 72.5];
 export const HAMILE_GUN = 9;
+// Sıra 6b yapay senaryoları (uydurma veri)
+export const YOLCULUK_GUN = 15;
+export const YAS61 = { yas: 61 };
+export const YAS61_ADIM = [8600, 9400];
 
 // Sayfada çalışan kod (js() içine verilir). ad: PROFILLER'dan biri.
 export function profilKodu(ad, tema = null) {
@@ -98,6 +106,23 @@ export function profilKodu(ad, tema = null) {
         if (!v.tarti.length) v.tarti = [{ t: gunler[0], kg: 120 }];
         v.tarti[0].kg = 120;
         v.profil.kilo = v.tarti.at(-1).kg;
+      }
+    } else if (ad === 'yolculuk-15' || ad === 'yas-61') {
+      v = D.demoVeri({ gun: ${YOLCULUK_GUN} });
+      const gunler = Object.keys(v.gunler).sort();
+      const bugunA = gunler.at(-1);
+      // Demo 45 güne göre kurulu; bugünden sonraki kayıtlar (22. gün ölçüsü, 33. gün form testi, ileri rozetler) atılır
+      v.olcum = v.olcum.filter((o) => o.t < bugunA);
+      for (const k of Object.keys(v.saglikVeri)) v.saglikVeri[k] = (v.saglikVeri[k] || []).filter((x) => x.t <= bugunA);
+      v.rozetler = {};
+      v.program = { aktif: true, baslangic: gunler[0], isaret: {}, kutlanan: v.program.kutlanan };
+      v.profil.baslangicTarih = gunler[0];
+      // sonYedek demodaki gibi 2 gün önce: düzenli kullanıcı yedek almış (yedeksizde "Verilerini yedekle" kartı +27 kelime)
+      delete v.demo;
+      if (ad === 'yas-61') {
+        Object.assign(v.profil, ${JSON.stringify(YAS61)});
+        const [alt, ust] = ${JSON.stringify(YAS61_ADIM)};
+        gunler.forEach((t, i) => { if (t < bugunA) v.gunler[t].adim = alt + ((i * 370) % (ust - alt)); });
       }
     } else {
       const beden = ad === 'beden-yapay';

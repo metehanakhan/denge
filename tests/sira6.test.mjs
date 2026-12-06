@@ -115,19 +115,24 @@ test('Planım: öğrenme haftasında hedef dili yok; 2. haftadan kalori ve adım
     assert.deepEqual(g.ogunler.bant, { alt: Math.round(pl.hedef * 0.95), ust: Math.round(pl.hedef * 1.05) });
     assert.ok(g.adim.hedef >= 3000 && g.adim.hedef <= 10000);
   }
-  // Adım ileri haftalarda haftada +500 (veri yok: 5.000'den)
-  assert.deepEqual([2, 3, 4, 5].map((h) => gunler.find((g) => g.hafta === h).adim.hedef), [5000, 5500, 6000, 6500]);
+  // Sıra 6b (tek kaynak): rehberli program açıkken ileri haftalar programın basamağı, +1.000/hafta (veri yok: 5.000
+  // taban); 29–30. gün düşmez. Program kapalıysa son 7 gün + 500, haftada +500.
+  assert.deepEqual([2, 3, 4, 5].map((h) => gunler.find((g) => g.hafta === h).adim.hedef), [6000, 7000, 8000, 9000]);
+  assert.ok(gunler.slice(7).every((g) => g.adim.kaynak === 'program' && g.adim.artis === 1000));
+  store.guncelle((s) => { s.program.aktif = false; });
+  assert.deepEqual([2, 3, 4, 5].map((h) => calc.planGunleri().find((g) => g.hafta === h).adim.hedef), [5000, 5500, 6000, 6500]);
+  store.guncelle((s) => { s.program.aktif = true; });
   // Dinlenme günü adım hedefini düşürmez
   for (const g of gunler.slice(7)) assert.equal(g.adim.hedef, gunler.find((x) => x.hafta === g.hafta).adim.hedef);
 });
 
-test('Planım: adım üst sınırı yaşa göre (60 altı 10.000, 60 ve üstü 8.000)', () => {
-  const doldur = () => store.guncelle((s) => { for (let i = 1; i <= 7; i++) s.gunler[gunEkle(anahtar(), -i)] = { adim: 12000 }; });
+test('Planım: adım üst sınırı yaşa göre (60 altı 10.000, 60 ve üstü 8.000); plan ve adimHedefi aynı sayı', () => {
+  const doldur = () => store.guncelle((s) => { for (let i = 1; i <= 19; i++) s.gunler[gunEkle(anahtar(), -i)] = { adim: 12000 }; });
   kur({ gunOnce: 19 }); doldur();
   assert.equal(calc.adimHedefi().hedef, 10000);
   assert.equal(calc.planGunu().adim.hedef, 10000);
   kur({ gunOnce: 19, ek: { yas: 64 } }); doldur();
-  assert.equal(calc.adimHedefi().hedef, 10000, 'adimHedefi değişmedi');
+  assert.equal(calc.adimHedefi().hedef, 8000, 'Sıra 6b: adimHedefi de 60 yaş üstünde 8.000 (tek kaynak)');
   assert.equal(calc.planGunu().adim.hedef, 8000, 'plan 60 yaş üstünde 8.000');
   assert.ok(calc.planGunleri().every((g) => g.adim.hedef == null || g.adim.hedef <= 8000));
 });
@@ -238,12 +243,14 @@ test('Bugün: "Bugünün planı" görev kartının hemen altında; 4 gösterge v
   assert.ok(gorev > 0 && plan > gorev && plan < adim, `sıra: görev ${gorev}, plan ${plan}, adım ${adim}`);
   assert.doesNotMatch(h.slice(h.indexOf('</section>', gorev), h.indexOf('<section class="kart plan-satir"')), /<section/, 'görev kartı ile plan satırı arasında başka kart yok');
   const s = satirOf(h);
-  assert.deepEqual([...s.matchAll(/data-plan="([a-z0-9]+)"/g)].map((m) => m[1]), ['su', 'adim', 'hareket', 'olcum', '30']);
+  // Sıra 6b (K8 kararı): hareket ve su simge + sayı; adım, ölçü ve 30 gün yalnız simge (en çok 4 kelime, sira6b.test.mjs)
+  assert.deepEqual([...s.matchAll(/data-plan="([a-z0-9]+)"/g)].map((m) => m[1]), ['hareket', 'su', 'adim', 'olcum', '30']);
   const yazilar = [...s.matchAll(/<b>([^<]*)<\/b>/g)].map((m) => m[1]);
   const pg = calc.planGunu();
-  assert.equal(yazilar[0], `${String(pg.su.ml / 1000).replace('.', ',')} L`);
-  assert.equal(yazilar[1], pg.adim.hedef.toLocaleString('tr-TR'));
-  assert.equal(yazilar.at(-1), '30 gün');
+  assert.equal(yazilar.length, 2);
+  assert.equal(yazilar[1], `${String(pg.su.ml / 1000).replace('.', ',')} L`);
+  assert.match(s, new RegExp(`data-plan="adim" aria-label="Adım: ${pg.adim.hedef.toLocaleString('tr-TR').replace('.', '\\.')}`));
+  assert.match(s, /data-plan="30" aria-label="30 günlük planı aç"/);
   for (const y of yazilar) assert.ok(y.split(/\s+/).length <= 2, `"${y}" değer ve tek kelimeden uzun`);
   assert.match(s, /aria-label="Bugünün planı"/);
   // Plan 30 günle sınırlı: 31. günde satır yok
