@@ -465,6 +465,16 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 5 HAZIR — Koç paketi 1, 19 hafif tarif (6 Aralık; dal `sira5/hafif-tarifler`, on/1.16.0 = 97f9e4b'den; ONAY BEKLİYOR: yeni kart görünümü; push, etiket ve APK yok, sürüm değişmedi)
+- **Tarifler (KOC_PAKETI §1):** ıspanaklı lorlu börek, lavaş gözleme, hafif çılbır, lavaş lahmacun, ev mantısı, zeytinyağlı sarma, etli biber dolması, etli lahana sarması, fırında imam bayıldı, ezogelin, ev tavuk dürüm, hafif hünkâr beğendi, fırında İzmir köfte, patatesli tas kebabı, fırında musakka, ev çiğ köftesi, az şekerli fırın sütlaç, az şekerli kabak tatlısı, fırında tarçınlı elma. Değerler `tarifHesapla`'dan; 19'u da tablodaki kcal ve makroyla birebir (fark 0).
+- **Malzemeler:** asma yaprağı FDC 169393 (lif 9,9 g, sodyum 2.850 mg; FDC API'sinden doğrulandı), yufka 172791, lahana 169975, bal kabağı 168448. Sarmanın lifi 1,1 değil 3,6 g; sodyumu ~810 mg.
+- **Kart:** "Dükkândakinden 205 kcal az: tavuk yağsız marine edildi" satırı ve aynı veriden hesaplanan karşılaştırma. Ev lahmacunu "Dükkândakinden hafif değil: 20 kcal fazla", ev çiğ köftesi "kalorisi aynı" diyor; yeşil görünüm almıyor, ders adet ve dürüme bağlı.
+- **Tuz:** varsayılan yarım çay kaşığı (tarifin tamamı), tatlılara yok. Tek porsiyonluk tariflerde sodyum yükseliyor (gözleme ~1.360 mg). Bu yüzden lahmacun kartındaki "daha az tuz" sözünü çıkardım.
+- **Menü:** Tansiyon sınırında iki tuzlu ana yemek aynı güne düşünce planlayıcı başka bir çift deniyor. 2.800 günlük stres denemesinde hedef dışı gün 60'tan 3'e indi; 3'ü de tansiyon + 3.400 kcal üstü.
+- **Testler:** `tests/koc-paketi.test.mjs`: ±2 kcal, ±1 g makro ve lif, tuz, dürüstlük, menü. Birim testi 533/533. Kütüphane sınırı 40–60'tan 40–80'e çıktı.
+- **Görüntüler:** `docs/tasarim/onay/sira5/<liste|liste-ana|kart>-<once|sonra>-…` ve yalnız sonra: `kart-lahmacun`, `kart-cigkofte`, `kart-borek`, `kart-durum` (360/390/412, gece/gün, yeni/demo). Önce görüntüleri 97f9e4b ağacından; araç `tools/sira5-cekim.mjs`.
+- **Not:** G penceresindeki G3 aynı 19 tarifi görsel düzende istiyor. Bu dal veri ve kartı kuruyor; G3 bunun üstüne kurulmalı.
+
 ### SIRA 2 HAZIR — 1.15.0 düzeltmeleri T3, T4, T5 (= E3), E1, E2 (6 Aralık; dal `sira2/115-duzeltme`, on/1.15.0 64964e9'dan; push, etiket ve APK yok, sürüm değişmedi)
 - **T3:** Kuvvet hikâyesinin 2. kartı "2 günle başlar, 3. haftadan 3 gün" oldu. Sütunlar ("1–2. hafta 2 gün", "3–8. hafta 3 gün") ve N, `antrenman.js` HAFTALAR_K'den (`kuvvetSeyri`) okunuyor; bugünkü haftaya bağlı değil.
 - **T4:** `.dp-alt` satırı sarıyor, etiket ve değer kendi içinde kırılmıyor. 360 px'te "Başlangıç 120,0 kg" ikinci satıra iniyor ve "Günlük hedef" ile aynı hizada duruyor.
