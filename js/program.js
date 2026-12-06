@@ -135,6 +135,9 @@ export function gostergeHedefi(a, pl = plan()) {
 // Sıra 0 (kayıt modu, hamilelik / emzirme): gösterge her gün öğrenme haftası gibi yalnız yeneni yazar; "kaldı" ve "hedef" yok.
 // Sağ alttaki soluk yazı harcamayı söyler (hedef = harcama, açık 0). sadeceKayit: göstergenin "yalnız yenen" hâli.
 export const sadeceKayit = (a, p = store.get().profil) => kayitModu(p) || ogrenmeHaftasi(a);
+// Sıra 10 (30 günlük yolculuk denetimi, P2): kötü gün, Bugün göstergesindeki aşım ve "kötü gün" kartıyla aynı ölçüt
+// (öğrenme haftası ve kayıt modu değil, yenen > gün hedefi × 1,05). O gün selam "Tebrikler" olmaz (app.js selamlama).
+export const kotuGunMu = (a = anahtar()) => !sadeceKayit(a) && gunToplam(a).k > gunHedefi(a, plan()) * 1.05;
 export const kayitHedefYazisi = (pl = plan()) => `Harcaman ≈${sayi(pl.hedef)} kcal`;
 export const soluHedefYazisi = (pl = plan(), p = store.get().profil) => (kayitModu(p) ? kayitHedefYazisi(pl) : ogrenmeHedefYazisi(pl));
 // O gün en az bir kalem yazılan öğün sayısı ("3 öğün")

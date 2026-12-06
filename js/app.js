@@ -3,7 +3,7 @@ import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
 import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
-import { programHazirla } from './program.js';
+import { programHazirla, kotuGunMu } from './program.js';
 import { platform, yerel, hataDinle } from './surum.js';
 import { seriDurumu } from './calc.js';
 import { sekmeSimgesi, harfKutusu } from './simgeler.js';
@@ -74,11 +74,14 @@ export function selamlama(s = store.get(), simdi = new Date()) {
   let soz = h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
   // Denetim 8 / C11: tebrikin nedeni (o gün kazanılan rozetler) selamın altında yazılır
   const rozetler = bugunkuRozetler(s, bugunA);
-  if (rozetler.length) soz = 'Tebrikler';
-  else if (seriDurumu(bugunA, s).donus && s.profil.donusGoruldu !== seriDurumu(bugunA, s).donus.sonKayit) soz = 'Tekrar hoş geldin';
+  // Sıra 10 (30 günlük yolculuk denetimi, P2): kötü günde (aşım kartı açıkken) "Tebrikler" yok; selam saate göre kalır,
+  // kazanılan rozetin satırı yine görünür (rozet gerçek, yalnız ton değişir)
+  const kotu = rozetler.length && kotuGunMu(bugunA);
+  if (rozetler.length && !kotu) soz = 'Tebrikler';
+  else if (!rozetler.length && seriDurumu(bugunA, s).donus && s.profil.donusGoruldu !== seriDurumu(bugunA, s).donus.sonKayit) soz = 'Tekrar hoş geldin';
   // Koordinatör denetimi 6: yalnız ilk ad; ad yarıda kesilmez (sığmazsa selamSigdir yalnız selamı bırakır)
   const ad = (s.profil.ad || '').trim().split(/\s+/)[0] || '';
-  const ek = { soz, rozetler: soz === 'Tebrikler' ? rozetler : [] };
+  const ek = { soz, rozetler: soz === 'Tebrikler' || kotu ? rozetler : [] };
   return ad ? { satir1: soz + ',', satir2: ad, metin: `${soz}, ${ad}`, ...ek } : { satir1: soz, satir2: '', metin: soz, ...ek };
 }
 // Selam tek satıra sığmazsa yazı en çok %20 küçülür; yine sığmazsa yalnız selam kalır. Üç nokta yok.
