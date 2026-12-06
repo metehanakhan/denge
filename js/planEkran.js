@@ -99,9 +99,14 @@ export async function gunSayfasiAc(tarih = anahtar()) {
       <section class="ds-grup"><p class="ds-baslik">Hareket</p><div class="kart ds-kart"><div class="liste">${satirHtml(hareket)}</div>
         ${hareket.uyari ? `<p class="pg-dur" role="note">${ikon('bilgi', 'k')}<span>${esc(hareket.uyari)}</span></p>` : ''}</div></section>
       <section class="ds-grup"><p class="ds-baslik">Gün boyu</p><div class="kart ds-kart"><div class="liste">${diger.map(satirHtml).join('')}</div></div></section>
+      <section class="ds-grup" data-pg-ders></section>
     </div>`,
   });
   sayfa.querySelector('[data-pg-ogun]').innerHTML = await ogunBolumu(pg);
+  // Günün dersi (Koç paketi 3, Sıra 7): dersler.js tembel yüklenir; kayıt modunda nötr metin
+  const { gununDersi, dersKutusu } = await import('./dersler.js');
+  const dk = dersKutusu(gununDersi(pg.gun, { kayit: kayitModu() }));
+  if (dk) sayfa.querySelector('[data-pg-ders]').innerHTML = `<p class="ds-baslik">Günün dersi</p>${dk}`;
   sayfa.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-pg]');
     if (!b) return;

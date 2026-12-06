@@ -10,7 +10,7 @@
 import { FOODS } from './foods.js';
 import { tarifBul } from './tarifler.js';
 import { ykGram } from './tarif.js';
-import { SAYAC, trend } from './calc.js';
+import { SAYAC, trend, kayitModu } from './calc.js';
 import { kuvvetSeyri, HAFTALAR_K } from './antrenman.js';
 import { elOlculeri } from './ayristir.js';
 import { UYKU_BANDI, UYKU_KISA } from './saglik.js';
@@ -38,7 +38,8 @@ const tarif = (id) => {
 };
 
 // Kayıt modu: calc.js kayitModu ile aynı koşul (Sıra 0, main'de). Bu dalın tabanında henüz yok; birleşince oradan alınabilir.
-export const kayitProfili = (p = store.get().profil) => !!p?.saglik?.hamile;
+// Kayıt modu (hamilelik ve emzirme) tek kaynaktan: calc.kayitModu (Sıra 0)
+export const kayitProfili = (p = store.get().profil) => kayitModu(p);
 
 // Senaryo sayıları (besin verisi değil, dersin örneği): belgedeki örneklerle aynı.
 export const SENARYO = { cayBardak: 6, cayKup: 2, peynirDilim: 2, yumurtaAdet: 2, ekmekDilim: 2, lahmacunAdet: 3, tartiSicrama: 1, ekranDk: 30 };

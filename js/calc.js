@@ -1030,7 +1030,7 @@ const haftaNo = (n) => Math.ceil(n / 7);
 //            modunda null: hedef dili yok), bant ±%5 }
 //   su: { ml, ekMl } · adim: { hedef (1. haftada null: "şu anki ortalaman"), ortalama, ust }
 //   hareket: { tur: kuvvet | yuruyus | dinlenme, uzun, dk, aralik, tempo, doktor, dur, kuvvetGun, antrenmanHaftasi }
-//   olcum: { tarti, olcu, foto } · uyku: { alt, ust, kalkis, yatis, varsayilan } · ders: null (Sıra 7 bağlayacak)
+//   olcum: { tarti, olcu, foto } · uyku: { alt, ust, kalkis, yatis, varsayilan } · ders: null (günün dersi planEkran'da dersler.gununDersi(gun) ile, tembel)
 //   durum: bugün ve geçmiş günlerde dört göstergenin tamamlanması ve oran; gelecekte null
 export function planGunu(tarih = anahtar(), s = store.get(), { pl = null, bugun = anahtar() } = {}) {
   const p = s.profil || {};
