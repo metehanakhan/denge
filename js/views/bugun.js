@@ -20,6 +20,8 @@ import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { egerKarti, kocTiklama, kuralKarti, saglikKontrolleri } from '../kocEkran.js';
 import { modKarti, modTiklama } from '../modEkran.js';
 
+// Sıra 9 / P1-9: haftalık kontrolün harcaması orta güvende karışık (veri + formül) değer: adı ayrı
+export const harcamaAdi = (ko, ad) => (ko?.guven === 'orta' ? 'Hesapta kullanılan harcama' : ad);
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
 // Adım kutusu (Prompt R3): sayı ve hedef, halka, kaynak ve son eşitleme saati, hareketten gelen kcal.
 // Boş durum: saat seçili ama bağlı değilse "Saatini bağla" (A2 rehberi); değilse elle gir.
@@ -271,9 +273,11 @@ export function render(kok) {
   const kontrolKart = ko && bugunMu && !ko.goruldu ? kocKarti({
     seviye: 'bilgi', simge: 'takvimOnay', ust: 'Haftalık kontrol', veri: 'data-kontrol-kart', sinif: 'kontrol-kart', kapatilabilir: 'data-kontrol-kapat',
     baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
-    metin: ko.onceki == null ? `Harcaman ~<b>${sayi(ko.tdee)} kcal</b>, hedefin <b>${sayi(ko.hedef)} kcal</b>.`
+    // Sıra 9 / P1-9: orta güvende hedef ölçülen harcamayla formülün ortasından; bu karışık sayı İlerleme'deki "Gerçek harcaman"
+    // ile karışmasın diye "hesapta kullanılan harcama" diye adlandırılır (İlerleme'de aynı adla yazılır)
+    metin: ko.onceki == null ? `${harcamaAdi(ko, 'Harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>, hedefin <b>${sayi(ko.hedef)} kcal</b>.`
       : ko.yetersiz ? `Son 7 günde <b>${ko.yetersiz.gun} gün</b> tam kayıt ve <b>${ko.yetersiz.tarti} tartı</b> var. Hesabı güncellemek için en az ${YETERLILIK.gun} gün ve ${YETERLILIK.tarti} tartı gerekiyor.`
-      : `Bu hafta harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
+      : `${harcamaAdi(ko, 'Bu hafta harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
     gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
     eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı gör', attr: 'data-hikaye="kontrol"' }],
   }) : '';

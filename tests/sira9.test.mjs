@@ -328,3 +328,28 @@ test('P1-8: 3 gün ve altı yoklukta teklif yok; tek boş gün "dünü hatırlı
   assert.equal(calc.seriDurumu(a).donus, null);
   assert.match(metin(ciz(bugunV)), /Dünü hatırlıyor musun/);
 });
+
+// ---------- 10. P1-9: harcama Bugün ve İlerleme ----------
+const zenginCiz = (gorunum) => { ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] }; gorunum.render(kok); return kok.innerHTML; };
+test('P1-9: karışık (orta güven) harcama Bugün\'de "hesapta kullanılan" diye adlandırılır; İlerleme aynı adı kullanır', async () => {
+  await kur('demo');
+  assert.equal(bugunV.harcamaAdi({ guven: 'orta' }, 'Harcaman'), 'Hesapta kullanılan harcama');
+  assert.equal(bugunV.harcamaAdi({ guven: 'yuksek' }, 'Harcaman'), 'Harcaman');
+  const pl = calc.plan();
+  assert.ok(pl.kontrol, 'demo profilinde haftalık kontrol var');
+  if (pl.kontrol) {
+    store.guncelle((s) => { const k = s.kontroller.at(-1); k.goruldu = false; k.guven = 'orta'; });
+    assert.match(metin(ciz(bugunV)), /Hesapta kullanılan harcama ~/);
+  }
+  const ilerleme = await import('../js/views/ilerleme.js');
+  if (pl.tdeeKaynak === 'karma') assert.match(metin(zenginCiz(ilerleme)), /Hesapta kullanılan harcama ~/);
+});
+
+test('P1-9: kayıt modunda Bugün ve İlerleme aynı harcama sayısı', async () => {
+  await kur('hamile');
+  const pl = calc.plan();
+  const n = pl.hedef.toLocaleString('tr-TR');
+  assert.match(metin(ciz(bugunV)), new RegExp(`Harcaman ≈${n.replace('.', '\\.')} kcal`));
+  const ilerleme = await import('../js/views/ilerleme.js');
+  assert.match(metin(zenginCiz(ilerleme)), new RegExp(`Formülle tahmini harcaman: ≈${n.replace('.', '\\.')} kcal`));
+});
