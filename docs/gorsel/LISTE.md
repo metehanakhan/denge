@@ -31,32 +31,32 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `haslanmis-yumurta` | Haşlanmış yumurta | fotoğraflı | — | foto ✓ |
-| `yumurta-beyazi` | Yumurta beyazı (haşlanmış) | fotoğraflı | — | foto bekliyor |
+| `yumurta-beyazi` | Yumurta beyazı (haşlanmış) | fotoğraflı | — | foto ✓ |
 | `sahanda-yumurta` | Sahanda yumurta (yağda) | tarifli | — | tarif ✓, foto ✓ |
 | `omlet-sade` | Omlet (sade) | tarifli | `sebzeli-omlet` | tarif ✓, foto bekliyor |
 | `omlet-peynirli` | Peynirli omlet | tarifli | `sebzeli-omlet` | tarif ✓, foto bekliyor |
 | `menemen` | Menemen | tarifli | `menemen` | tarif ✓, foto ✓ |
 | `sucuklu-yumurta` | Sucuklu yumurta | tarifli | — | tarif ✓, foto ✓ |
 | `mihlama` | Mıhlama / kuymak | tarifli | — | tarif ✓, foto bekliyor |
-| `beyaz-peynir` | Beyaz peynir (tam yağlı) | fotoğraflı | — | foto bekliyor |
-| `beyaz-peynir-light` | Beyaz peynir (az yağlı / light) | fotoğraflı | — | foto bekliyor |
+| `beyaz-peynir` | Beyaz peynir (tam yağlı) | fotoğraflı | — | foto ✓ |
+| `beyaz-peynir-light` | Beyaz peynir (az yağlı / light) | fotoğraflı | — | foto ✓ |
 | `kasar-peyniri` | Kaşar peyniri | fotoğraflı | — | foto bekliyor |
 | `kasar-light` | Light kaşar | fotoğraflı | — | foto bekliyor |
-| `lor-peyniri` | Lor peyniri | fotoğraflı | — | foto bekliyor |
-| `lor-yagsiz` | Yağsız lor | fotoğraflı | — | foto bekliyor |
+| `lor-peyniri` | Lor peyniri | fotoğraflı | — | foto ✓ |
+| `lor-yagsiz` | Yağsız lor | fotoğraflı | — | foto ✓ |
 | `tulum-peyniri` | Tulum peyniri | fotoğraflı | — | foto bekliyor |
 | `dil-peyniri` | Dil peyniri | fotoğraflı | — | foto bekliyor |
 | `labne` | Labne | fotoğraflı | — | foto bekliyor |
-| `siyah-zeytin` | Siyah zeytin | fotoğraflı | — | foto bekliyor |
+| `siyah-zeytin` | Siyah zeytin | fotoğraflı | — | foto ✓ |
 | `yesil-zeytin` | Yeşil zeytin | fotoğraflı | — | foto bekliyor |
-| `bal` | Bal | fotoğraflı | — | foto bekliyor |
+| `bal` | Bal | fotoğraflı | — | foto ✓ |
 | `recel` | Reçel | fotoğraflı | — | foto bekliyor |
-| `pekmez` | Üzüm pekmezi | fotoğraflı | — | foto bekliyor |
+| `pekmez` | Üzüm pekmezi | fotoğraflı | — | foto ✓ |
 | `tahin-pekmez` | Tahin pekmez (karışık) | fotoğraflı | — | foto bekliyor |
 | `kaymak` | Kaymak | fotoğraflı | — | foto bekliyor |
-| `findik-kremasi` | Fındık kreması (kakaolu) | fotoğraflı | — | foto bekliyor |
+| `findik-kremasi` | Fındık kreması (kakaolu) | fotoğraflı | — | foto ✓ |
 | `simit` | Simit | fotoğraflı | — | foto ✓ |
-| `pogaca-peynirli` | Poğaça (peynirli) | tarifli | — | tarif ✓, foto bekliyor |
+| `pogaca-peynirli` | Poğaça (peynirli) | tarifli | — | tarif ✓, foto ✓ |
 | `pogaca-sade` | Poğaça (sade / zeytinli) | tarifli | — | tarif ✓, foto ✓ |
 | `acma` | Açma | tarifli | — | tarif ✓, foto bekliyor |
 | `su-boregi` | Su böreği | tarifli | — | tarif ✓, foto ✓ |
@@ -114,9 +114,9 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `tavuk-kofte` | Tavuk köfte (ızgara) | tarifli | — | tarif ✓, foto ✓ |
 | `tavuk-gogsu-izgara` | Tavuk göğsü (ızgara) | fotoğraflı | — | foto bekliyor |
 | `tavuk-gogsu-haslama` | Tavuk göğsü (haşlama) | fotoğraflı | — | foto bekliyor |
-| `tavuk-but-izgara` | Tavuk but (derisiz, ızgara) | fotoğraflı | — | foto bekliyor |
+| `tavuk-but-izgara` | Tavuk but (derisiz, ızgara) | fotoğraflı | — | foto ✓ |
 | `tavuk-but-derili` | Tavuk but (derili, fırın) | fotoğraflı | — | foto bekliyor |
-| `tavuk-kanat` | Tavuk kanat (ızgara) | fotoğraflı | — | foto bekliyor |
+| `tavuk-kanat` | Tavuk kanat (ızgara) | fotoğraflı | — | foto ✓ |
 | `tavuk-sis` | Tavuk şiş | tarifli | `tavuk-sis` | tarif ✓, foto ✓ |
 | `tavuk-pirzola` | Tavuk pirzola (ızgara) | fotoğraflı | — | foto bekliyor |
 | `hindi-gogsu` | Hindi göğsü (ızgara/haşlama) | fotoğraflı | — | foto bekliyor |
@@ -126,7 +126,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `adana-kebap` | Adana kebap | fotoğraflı | — | foto bekliyor |
 | `dana-kiyma` | Dana kıyma (pişmiş, orta yağlı) | fotoğraflı | — | foto bekliyor |
 | `dana-kiyma-yagsiz` | Dana kıyma (pişmiş, yağsız) | fotoğraflı | — | foto bekliyor |
-| `dana-biftek` | Dana bonfile / biftek (ızgara) | fotoğraflı | — | foto bekliyor |
+| `dana-biftek` | Dana bonfile / biftek (ızgara) | fotoğraflı | — | foto ✓ |
 | `dana-kusbasi` | Dana kuşbaşı (sote/haşlama) | fotoğraflı | — | foto bekliyor |
 | `haslama-et` | Haşlama et (sebzeli) | tarifli | — | tarif ✓, foto bekliyor |
 | `doner-et` | Et döner (porsiyon eti) | fotoğraflı | — | foto bekliyor |
@@ -134,23 +134,23 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `kuzu-ciger` | Ciğer (ızgara/tava) | fotoğraflı | — | foto bekliyor |
 | `kavurma` | Kavurma | tarifli | — | tarif ✓, foto bekliyor |
 | `sucuk` | Sucuk | fotoğraflı | — | foto bekliyor |
-| `pastirma` | Pastırma | fotoğraflı | — | foto bekliyor |
+| `pastirma` | Pastırma | fotoğraflı | — | foto ✓ |
 | `hindi-fume` | Hindi füme | fotoğraflı | — | foto bekliyor |
-| `salam` | Salam (dana) | fotoğraflı | — | foto bekliyor |
-| `sosis` | Sosis (tavuk/dana) | fotoğraflı | — | foto bekliyor |
+| `salam` | Salam (dana) | fotoğraflı | — | foto ✓ |
+| `sosis` | Sosis (tavuk/dana) | fotoğraflı | — | foto ✓ |
 | `hamsi-tava` | Hamsi tava | tarifli | — | tarif ✓, foto bekliyor |
 | `hamsi-izgara` | Hamsi (ızgara/buğulama) | fotoğraflı | — | foto bekliyor |
-| `levrek-izgara` | Levrek (ızgara) | fotoğraflı | — | foto bekliyor |
+| `levrek-izgara` | Levrek (ızgara) | fotoğraflı | — | foto ✓ |
 | `cipura-izgara` | Çipura (ızgara) | fotoğraflı | — | foto bekliyor |
-| `somon-izgara` | Somon (ızgara/fırın) | fotoğraflı | — | foto bekliyor |
+| `somon-izgara` | Somon (ızgara/fırın) | fotoğraflı | — | foto ✓ |
 | `somon-fume` | Somon füme | fotoğraflı | — | foto bekliyor |
 | `alabalik-izgara` | Alabalık (ızgara) | fotoğraflı | — | foto bekliyor |
 | `palamut-izgara` | Palamut (ızgara) | fotoğraflı | — | foto bekliyor |
 | `uskumru-izgara` | Uskumru (ızgara) | fotoğraflı | — | foto bekliyor |
 | `sardalya-izgara` | Sardalya (ızgara) | fotoğraflı | — | foto bekliyor |
-| `ton-baligi-zeytinyagli` | Ton balığı konserve (yağı süzülmüş) | fotoğraflı | — | foto bekliyor |
-| `ton-baligi-suda` | Ton balığı konserve (suda, süzülmüş) | fotoğraflı | — | foto bekliyor |
-| `karides` | Karides (haşlama/ızgara) | fotoğraflı | — | foto bekliyor |
+| `ton-baligi-zeytinyagli` | Ton balığı konserve (yağı süzülmüş) | fotoğraflı | — | foto ✓ |
+| `ton-baligi-suda` | Ton balığı konserve (suda, süzülmüş) | fotoğraflı | — | foto ✓ |
+| `karides` | Karides (haşlama/ızgara) | fotoğraflı | — | foto ✓ |
 | `kalamar-tava` | Kalamar tava | fotoğraflı | — | foto bekliyor |
 | `dana-kiyma-cig` | Dana kıyma (çiğ, orta yağlı) | fotoğraflı | — | foto ✓ |
 | `dana-kusbasi-cig` | Dana kuşbaşı (çiğ) | fotoğraflı | — | foto bekliyor |
@@ -324,17 +324,17 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `sut-tam-yagli` | Süt (tam yağlı) | fotoğraflı | — | foto ✓ |
-| `sut-yarim-yagli` | Süt (yarım yağlı) | fotoğraflı | — | foto bekliyor |
-| `sut-yagsiz` | Süt (yağsız / light) | fotoğraflı | — | foto bekliyor |
+| `sut-yarim-yagli` | Süt (yarım yağlı) | fotoğraflı | — | foto ✓ |
+| `sut-yagsiz` | Süt (yağsız / light) | fotoğraflı | — | foto ✓ |
 | `kakaolu-sut` | Kakaolu süt | fotoğraflı | — | foto bekliyor |
 | `proteinli-sut` | Yüksek proteinli süt içeceği | fotoğraflı | — | foto bekliyor |
 | `yogurt-tam-yagli` | Yoğurt (tam yağlı) | fotoğraflı | — | foto ✓ |
-| `yogurt-light` | Yoğurt (light / az yağlı) | fotoğraflı | — | foto bekliyor |
+| `yogurt-light` | Yoğurt (light / az yağlı) | fotoğraflı | — | foto ✓ |
 | `suzme-yogurt` | Süzme yoğurt (tam yağlı) | fotoğraflı | — | foto bekliyor |
 | `suzme-yogurt-yagsiz` | Süzme yoğurt (yağsız / proteinli) | fotoğraflı | — | foto bekliyor |
-| `ayran` | Ayran | fotoğraflı | — | foto bekliyor |
-| `ayran-light` | Ayran (light) | fotoğraflı | — | foto bekliyor |
-| `kefir` | Kefir (sade) | fotoğraflı | — | foto bekliyor |
+| `ayran` | Ayran | fotoğraflı | — | foto ✓ |
+| `ayran-light` | Ayran (light) | fotoğraflı | — | foto ✓ |
+| `kefir` | Kefir (sade) | fotoğraflı | — | foto ✓ |
 | `cacik` | Cacık | tarifli | `cacik` | tarif ✓, foto ✓ |
 | `haydari` | Haydari | tarifli | — | tarif ✓, foto bekliyor |
 | `krem-peynir` | Krem peynir | fotoğraflı | — | foto bekliyor |
@@ -346,29 +346,29 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
-| `cay-sekersiz` | Çay (şekersiz) | fotoğraflı | — | foto bekliyor |
-| `cay-sekerli` | Çay (1 küp şekerli) | fotoğraflı | — | foto bekliyor |
-| `turk-kahvesi-sade` | Türk kahvesi (sade) | fotoğraflı | — | foto bekliyor |
-| `turk-kahvesi-sekerli` | Türk kahvesi (orta şekerli) | fotoğraflı | — | foto bekliyor |
-| `filtre-kahve` | Filtre kahve / americano (sade) | fotoğraflı | — | foto bekliyor |
-| `latte` | Latte (tam yağlı süt) | fotoğraflı | — | foto bekliyor |
-| `latte-yagsiz` | Latte (yağsız süt) | fotoğraflı | — | foto bekliyor |
-| `kola` | Kola | fotoğraflı | — | foto bekliyor |
-| `kola-zero` | Kola (zero / light) | fotoğraflı | — | foto bekliyor |
+| `cay-sekersiz` | Çay (şekersiz) | fotoğraflı | — | foto ✓ |
+| `cay-sekerli` | Çay (1 küp şekerli) | fotoğraflı | — | foto ✓ |
+| `turk-kahvesi-sade` | Türk kahvesi (sade) | fotoğraflı | — | foto ✓ |
+| `turk-kahvesi-sekerli` | Türk kahvesi (orta şekerli) | fotoğraflı | — | foto ✓ |
+| `filtre-kahve` | Filtre kahve / americano (sade) | fotoğraflı | — | foto ✓ |
+| `latte` | Latte (tam yağlı süt) | fotoğraflı | — | foto ✓ |
+| `latte-yagsiz` | Latte (yağsız süt) | fotoğraflı | — | foto ✓ |
+| `kola` | Kola | fotoğraflı | — | foto ✓ |
+| `kola-zero` | Kola (zero / light) | fotoğraflı | — | foto ✓ |
 | `gazoz` | Gazoz / portakallı gazlı içecek | fotoğraflı | — | foto bekliyor |
-| `meyve-suyu` | Meyve suyu (nektar) | fotoğraflı | — | foto bekliyor |
-| `portakal-suyu` | Portakal suyu (taze sıkılmış) | fotoğraflı | — | foto bekliyor |
-| `soda` | Soda / maden suyu (sade) | fotoğraflı | — | foto bekliyor |
-| `meyveli-soda` | Meyveli soda | fotoğraflı | — | foto bekliyor |
+| `meyve-suyu` | Meyve suyu (nektar) | fotoğraflı | — | foto ✓ |
+| `portakal-suyu` | Portakal suyu (taze sıkılmış) | fotoğraflı | — | foto ✓ |
+| `soda` | Soda / maden suyu (sade) | fotoğraflı | — | foto ✓ |
+| `meyveli-soda` | Meyveli soda | fotoğraflı | — | foto ✓ |
 | `salgam` | Şalgam suyu | fotoğraflı | — | foto bekliyor |
-| `limonata` | Limonata (şekerli) | fotoğraflı | — | foto bekliyor |
-| `buzlu-cay` | Soğuk çay (hazır, şekerli) | fotoğraflı | — | foto bekliyor |
+| `limonata` | Limonata (şekerli) | fotoğraflı | — | foto ✓ |
+| `buzlu-cay` | Soğuk çay (hazır, şekerli) | fotoğraflı | — | foto ✓ |
 | `enerji-icecegi` | Enerji içeceği | fotoğraflı | — | foto bekliyor |
-| `salep` | Salep (sütlü, şekerli) | fotoğraflı | — | foto bekliyor |
+| `salep` | Salep (sütlü, şekerli) | fotoğraflı | — | foto ✓ |
 | `boza` | Boza | fotoğraflı | — | foto bekliyor |
-| `bira` | Bira | fotoğraflı | — | foto bekliyor |
+| `bira` | Bira | fotoğraflı | — | foto ✓ |
 | `raki` | Rakı | fotoğraflı | — | foto bekliyor |
-| `sarap-kirmizi` | Şarap (kırmızı) | fotoğraflı | — | foto bekliyor |
+| `sarap-kirmizi` | Şarap (kırmızı) | fotoğraflı | — | foto ✓ |
 | `sarap-beyaz` | Şarap (beyaz) | fotoğraflı | — | foto bekliyor |
 
 ## Fast Food & Dışarıda (30: 25 tarifli, 5 fotoğraflı)
@@ -442,25 +442,25 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
-| `findik` | Fındık | fotoğraflı | — | foto bekliyor |
+| `findik` | Fındık | fotoğraflı | — | foto ✓ |
 | `ceviz` | Ceviz içi | fotoğraflı | — | foto ✓ |
-| `badem` | Badem | fotoğraflı | — | foto bekliyor |
-| `antep-fistigi` | Antep fıstığı (kavrulmuş, tuzlu) | fotoğraflı | — | foto bekliyor |
+| `badem` | Badem | fotoğraflı | — | foto ✓ |
+| `antep-fistigi` | Antep fıstığı (kavrulmuş, tuzlu) | fotoğraflı | — | foto ✓ |
 | `yer-fistigi` | Yer fıstığı (kavrulmuş, tuzlu) | fotoğraflı | — | foto bekliyor |
 | `kaju` | Kaju | fotoğraflı | — | foto bekliyor |
-| `karisik-kuruyemis` | Karışık kuruyemiş | fotoğraflı | — | foto bekliyor |
+| `karisik-kuruyemis` | Karışık kuruyemiş | fotoğraflı | — | foto ✓ |
 | `leblebi` | Leblebi (çifte kavrulmuş, tuzsuz) | fotoğraflı | — | foto bekliyor |
 | `leblebi-tuzlu` | Leblebi (tuzlu kavrulmuş) | fotoğraflı | — | foto bekliyor |
 | `ay-cekirdegi` | Ay çekirdeği (tuzlu, içi) | fotoğraflı | — | foto bekliyor |
-| `kabak-cekirdegi` | Kabak çekirdeği (içi) | fotoğraflı | — | foto bekliyor |
-| `cips` | Patates cipsi | fotoğraflı | — | foto bekliyor |
+| `kabak-cekirdegi` | Kabak çekirdeği (içi) | fotoğraflı | — | foto ✓ |
+| `cips` | Patates cipsi | fotoğraflı | — | foto ✓ |
 | `kraker` | Kraker (tuzlu) | fotoğraflı | — | foto bekliyor |
-| `biskuvi` | Bisküvi (sade/petibör) | fotoğraflı | — | foto bekliyor |
+| `biskuvi` | Bisküvi (sade/petibör) | fotoğraflı | — | foto ✓ |
 | `gofret` | Gofret (çikolatalı) | fotoğraflı | — | foto bekliyor |
 | `cikolatali-bar` | Çikolatalı bar (karamelli, fıstıklı) | fotoğraflı | — | foto bekliyor |
-| `protein-bar` | Protein bar | fotoğraflı | — | foto bekliyor |
+| `protein-bar` | Protein bar | fotoğraflı | — | foto ✓ |
 | `whey-protein` | Whey protein tozu | fotoğraflı | — | foto bekliyor |
-| `pirinc-patlagi` | Pirinç patlağı | fotoğraflı | — | foto bekliyor |
+| `pirinc-patlagi` | Pirinç patlağı | fotoğraflı | — | foto ✓ |
 | `patlamis-misir` | Patlamış mısır (yağlı, tuzlu) | fotoğraflı | — | foto bekliyor |
 | `patlamis-misir-sade` | Patlamış mısır (yağsız, sade) | fotoğraflı | — | foto bekliyor |
 

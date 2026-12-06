@@ -1059,6 +1059,94 @@
       "ek": false,
       "alt": "Beyaz tabakta simit, tam üstten",
       "duzeltme": 0.923
+    },
+    {
+      "id": "tavuk-but-izgara",
+      "kaynak": "pexels-32986476",
+      "url": "https://images.pexels.com/photos/32986476/pexels-photo-32986476.jpeg",
+      "daire": [
+        0.446,
+        0.55,
+        0.3253
+      ],
+      "ek": false,
+      "alt": "Desenli tabakta pilav üstünde ızgara tavuk, tam üstten"
+    },
+    {
+      "id": "tavuk-kanat",
+      "kaynak": "pexels-12365244-duz",
+      "url": "https://images.pexels.com/photos/12365244/pexels-photo-12365244.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4608
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta soslu tavuk kanat, tam üstten",
+      "duzeltme": 0.995
+    },
+    {
+      "id": "dana-biftek",
+      "kaynak": "pexels-9659596-duz",
+      "url": "https://images.pexels.com/photos/9659596/pexels-photo-9659596.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta biftek ve sebze, tam üstten",
+      "duzeltme": 0.799
+    },
+    {
+      "id": "levrek-izgara",
+      "kaynak": "pexels-19615790",
+      "url": "https://images.pexels.com/photos/19615790/pexels-photo-19615790.jpeg",
+      "daire": [
+        0.4968,
+        0.7087,
+        0.4864
+      ],
+      "ek": false,
+      "alt": "Turkuaz tabakta ızgara balık ve sebze, tam üstten"
+    },
+    {
+      "id": "somon-izgara",
+      "kaynak": "pexels-16064365-duz",
+      "url": "https://images.pexels.com/photos/16064365/pexels-photo-16064365.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta ızgara somon, tam üstten",
+      "duzeltme": 0.969
+    },
+    {
+      "id": "karides",
+      "kaynak": "pexels-19725436",
+      "url": "https://images.pexels.com/photos/19725436/pexels-photo-19725436.jpeg",
+      "daire": [
+        0.51,
+        0.334,
+        0.2268
+      ],
+      "ek": false,
+      "alt": "Tabakta buz üstünde karides, tam üstten"
+    },
+    {
+      "id": "salam",
+      "kaynak": "pexels-39718934-duz",
+      "url": "https://images.pexels.com/photos/39718934/pexels-photo-39718934.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4608
+      ],
+      "ek": false,
+      "alt": "Tabakta dilim salam, tam üstten",
+      "duzeltme": 0.985
     }
   ]
 }

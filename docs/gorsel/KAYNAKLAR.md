@@ -134,6 +134,18 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/avokadolu-salata.webp` | `avokadolu-salata` | https://www.pexels.com/photo/avocado-on-lettuce-surrounded-by-tomatoes-5115057/ | Lisa Fotios | Pexels License | Beyaz tabakta avokadolu yeşil salata, tam üstten |
 | `img/yemek/gavurdagi-salatasi.webp` | `gavurdagi-salatasi` | https://www.pexels.com/photo/red-tomatoes-on-mixed-vegetables-salad-and-nuts-in-a-glass-bowl-11638556/ | Levent Tatli | Pexels License | temsilî: domatesler bütün; gavurdağı ince kıyılır |
 
+## G4 parti 9: et ve balık (tabakta), indirme tarihi 7 Aralık 2026
+
+| Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/tavuk-but-izgara.webp` | `tavuk-but-izgara` | https://www.pexels.com/photo/grilled-chicken-biryani-on-decorative-plate-32986476/ | J KREATOR | Pexels License | temsilî: fotoğrafta pilavlı tavuk |
+| `img/yemek/tavuk-kanat.webp` | `tavuk-kanat` | https://www.pexels.com/photo/top-view-of-bbq-chicken-dish-on-table-12365244/ | Sharan Pagadala | Pexels License | temsilî: barbekü soslu |
+| `img/yemek/dana-biftek.webp` | `dana-biftek` | https://www.pexels.com/photo/food-on-the-plate-9659596/ | Alberta Studios | Pexels License | Beyaz tabakta biftek ve sebze, tam üstten |
+| `img/yemek/levrek-izgara.webp` | `levrek-izgara` | https://www.pexels.com/photo/top-view-of-a-fish-with-cooked-vegetables-dish-on-a-turquoise-plate-19615790/ | Valeria Boltneva | Pexels License | temsilî: balığın türü fotoğraftan kesin değil |
+| `img/yemek/somon-izgara.webp` | `somon-izgara` | https://www.pexels.com/photo/salmon-on-plate-16064365/ | Nadin Sh | Pexels License | Beyaz tabakta ızgara somon, tam üstten |
+| `img/yemek/karides.webp` | `karides` | https://www.pexels.com/photo/shrimps-in-ice-on-plate-19725436/ | Roken Manases | Pexels License | Tabakta buz üstünde karides, tam üstten |
+| `img/yemek/salam.webp` | `salam` | https://www.pexels.com/photo/artistic-plate-of-salami-on-red-background-39718934/ | Valentin Ivantsov | Pexels License | Tabakta dilim salam, tam üstten |
+
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
 Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğrafını "temsilî" etiketle paylaşır (`yemekGorsel.js` `dosya` alanı); künye o fotoğrafın satırındadır.
@@ -145,6 +157,21 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `tost-kasarli` | `img/yemek/tost-karisik.webp` | fotoğraf karışık tost |
 | `durum-tavuk-sis` | `img/yemek/durum-doner-tavuk.webp` | fotoğraf döner dürüm |
 | `ezogelin` | `img/yemek/mercimek-corbasi.webp` | ezogelin bulgurlu ve naneli |
+| `sut-yarim-yagli` | `img/yemek/sut-tam-yagli.webp` | aynı görünüş |
+| `sut-yagsiz` | `img/yemek/sut-tam-yagli.webp` | aynı görünüş |
+| `yogurt-light` | `img/yemek/yogurt-tam-yagli.webp` | aynı görünüş |
+| `beyaz-peynir-light` | `img/yemek/beyaz-peynir.webp` | aynı görünüş |
+| `lor-yagsiz` | `img/yemek/lor-peyniri.webp` | aynı görünüş |
+| `yumurta-beyazi` | `img/yemek/haslanmis-yumurta.webp` | fotoğrafta bütün yumurta |
+| `ayran` | `img/yemek/kefir.webp` | bardakta beyaz içecek |
+| `ayran-light` | `img/yemek/kefir.webp` | bardakta beyaz içecek |
+| `cay-sekerli` | `img/yemek/cay-sekersiz.webp` | aynı görünüş |
+| `turk-kahvesi-sekerli` | `img/yemek/turk-kahvesi-sade.webp` | aynı görünüş |
+| `latte-yagsiz` | `img/yemek/latte.webp` | aynı görünüş |
+| `kola-zero` | `img/yemek/kola.webp` | aynı görünüş |
+| `pogaca-peynirli` | `img/yemek/pogaca-sade.webp` | fotoğrafta sade poğaça |
+| `portakal-suyu` | `img/yemek/meyve-suyu.webp` | fotoğrafta sarı meyve suyu |
+| `ton-baligi-zeytinyagli` | `img/yemek/ton-baligi-suda.webp` | aynı görünüş |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
@@ -208,6 +235,38 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/nar.webp` | `nar` | https://www.pexels.com/photo/pomegranate-on-white-surface-7156059/ | Gustavo Fring | Pexels License | Nar, tek ürün |
 | `img/yemek/hurma.webp` | `hurma` | https://www.pexels.com/photo/dates-in-a-glass-20632754/ | Ebru DOĞAN | Pexels License | Hurma, tek ürün |
 | `img/yemek/kuru-incir.webp` | `kuru-incir` | https://www.pexels.com/photo/stack-of-dried-figs-on-wooden-surface-39059584/ | Vural Yavas | Pexels License | Kuru incir, tek ürün |
+| `img/yemek/findik.webp` | `findik` | https://www.pexels.com/photo/hazelnut-seeds-in-close-up-shot-5425021/ | Engin Akyurt | Pexels License | Fındık, tek ürün |
+| `img/yemek/badem.webp` | `badem` | https://www.pexels.com/photo/almonds-on-white-surface-3939170/ | Gantas Vaičiulėnas | Pexels License | Badem, tek ürün |
+| `img/yemek/antep-fistigi.webp` | `antep-fistigi` | https://www.pexels.com/photo/pistachios-1799307/ | paul wence | Pexels License | Antep fıstığı (kavrulmuş, tuzlu), tek ürün |
+| `img/yemek/karisik-kuruyemis.webp` | `karisik-kuruyemis` | https://www.pexels.com/photo/assorted-mixed-nuts-in-clear-bowl-on-white-background-38727565/ | Ilona Jurtschenko-Roelofs | Pexels License | Karışık kuruyemiş, tek ürün |
+| `img/yemek/kabak-cekirdegi.webp` | `kabak-cekirdegi` | https://www.pexels.com/photo/roasted-pumpkin-seeds-7420424/ | Vie Studio | Pexels License | Kabak çekirdeği (içi), tek ürün |
+| `img/yemek/cips.webp` | `cips` | https://www.pexels.com/photo/potato-chips-479628/ | icon0 com | Pexels License | Patates cipsi, tek ürün |
+| `img/yemek/biskuvi.webp` | `biskuvi` | https://www.pexels.com/photo/star-shaped-cookies-on-white-surface-9421572/ | Леся Терехова | Pexels License | temsilî: fotoğrafta yıldız kurabiye |
+| `img/yemek/pirinc-patlagi.webp` | `pirinc-patlagi` | https://www.pexels.com/photo/rice-wafers-stack-17453032/ | Mari M | Pexels License | Pirinç patlağı, tek ürün |
+| `img/yemek/protein-bar.webp` | `protein-bar` | https://www.pexels.com/photo/close-up-photo-of-chocolate-with-nuts-13111782/ | Towfiqu barbhuiya | Pexels License | temsilî: fotoğrafta fındıklı çikolata |
+| `img/yemek/kefir.webp` | `kefir` | https://www.pexels.com/photo/a-glass-of-fresh-milk-on-a-white-surface-4324320/ | Engin Akyurt | Pexels License | temsilî: bardakta süt görünümü |
+| `img/yemek/beyaz-peynir.webp` | `beyaz-peynir` | https://www.pexels.com/photo/dairy-food-cubes-on-plate-19460144/ | Patrick | Pexels License | Beyaz peynir (tam yağlı), tek ürün |
+| `img/yemek/lor-peyniri.webp` | `lor-peyniri` | https://www.pexels.com/photo/bowl-with-healthy-food-in-kitchen-4198171/ | kaboompics | Pexels License | Lor peyniri, tek ürün |
+| `img/yemek/siyah-zeytin.webp` | `siyah-zeytin` | https://www.pexels.com/photo/kalamata-olives-in-white-bowl-on-marble-surface-34874684/ | Rene Strgar | Pexels License | Siyah zeytin, tek ürün |
+| `img/yemek/bal.webp` | `bal` | https://www.pexels.com/photo/studio-shot-of-honey-with-wooden-stirring-tool-5634205/ | Adonyi Gábor | Pexels License | Bal, tek ürün |
+| `img/yemek/pekmez.webp` | `pekmez` | https://www.pexels.com/photo/close-up-photo-of-a-honey-syrup-in-glass-jar-12833199/ | Jvalenciazz Jhon | Pexels License | temsilî: fotoğrafta bal şurubu (pekmez daha koyu) |
+| `img/yemek/findik-kremasi.webp` | `findik-kremasi` | https://www.pexels.com/photo/bread-nuts-and-sweet-cream-24377088/ | Fatih Doğrul | Pexels License | Fındık kreması (kakaolu), tek ürün |
+| `img/yemek/cay-sekersiz.webp` | `cay-sekersiz` | https://www.pexels.com/photo/elegant-tea-setup-with-lemons-on-white-table-33168165/ | Zulfugar Karimov | Pexels License | Çay (şekersiz), tek ürün |
+| `img/yemek/turk-kahvesi-sade.webp` | `turk-kahvesi-sade` | https://www.pexels.com/photo/coffee-and-candy-23894811/ | Ayşegül | Pexels License | Türk kahvesi (sade), tek ürün |
+| `img/yemek/filtre-kahve.webp` | `filtre-kahve` | https://www.pexels.com/photo/cup-of-coffee-on-white-background-25482738/ | Márcio Carvalho | Pexels License | Filtre kahve / americano (sade), tek ürün |
+| `img/yemek/latte.webp` | `latte` | https://www.pexels.com/photo/minimalist-latte-art-in-white-cup-37029786/ | Kunal Lakhotia | Pexels License | Latte (tam yağlı süt), tek ürün |
+| `img/yemek/kola.webp` | `kola` | https://www.pexels.com/photo/a-glass-of-iced-cola-8879617/ | Ron Lach | Pexels License | Kola, tek ürün |
+| `img/yemek/meyve-suyu.webp` | `meyve-suyu` | https://www.pexels.com/photo/refreshing-glass-of-yellow-fruit-juice-isolated-35020135/ | César O'neill | Pexels License | Meyve suyu (nektar), tek ürün |
+| `img/yemek/soda.webp` | `soda` | https://www.pexels.com/photo/glass-of-drink-with-ice-12987476/ | Srattha Nualsate | Pexels License | Soda / maden suyu (sade), tek ürün |
+| `img/yemek/meyveli-soda.webp` | `meyveli-soda` | https://www.pexels.com/photo/a-glass-of-soda-with-sliced-limes-9996446/ | Engin Akyurt | Pexels License | Meyveli soda, tek ürün |
+| `img/yemek/limonata.webp` | `limonata` | https://www.pexels.com/photo/glass-of-lemonade-with-lemon-slices-on-a-cutting-board-21574959/ | Laura Chouette | Pexels License | Limonata (şekerli), tek ürün |
+| `img/yemek/buzlu-cay.webp` | `buzlu-cay` | https://www.pexels.com/photo/a-clear-drinking-glass-with-brown-liquid-6176530/ | Deybson Mallony | Pexels License | Soğuk çay (hazır, şekerli), tek ürün |
+| `img/yemek/salep.webp` | `salep` | https://www.pexels.com/photo/cozy-autumn-coffee-with-cinnamon-sticks-30707095/ | elif tas | Pexels License | temsilî: fotoğrafta tarçınlı sıcak içecek |
+| `img/yemek/bira.webp` | `bira` | https://www.pexels.com/photo/a-mug-of-beer-in-close-up-shot-13031239/ | Adonyi Gábor | Pexels License | Bira, tek ürün |
+| `img/yemek/sarap-kirmizi.webp` | `sarap-kirmizi` | https://www.pexels.com/photo/glass-of-wine-in-white-background-7597560/ | Alexandru Molnar | Pexels License | Şarap (kırmızı), tek ürün |
+| `img/yemek/pastirma.webp` | `pastirma` | https://www.pexels.com/photo/close-up-of-pastirma-beef-26857766/ | Osman Arabacı | Pexels License | Pastırma, tek ürün |
+| `img/yemek/sosis.webp` | `sosis` | https://www.pexels.com/photo/close-up-of-hot-dogs-on-ice-14062146/ | Deane Bayas | Pexels License | temsilî: fotoğrafta sosis (hot dog) |
+| `img/yemek/ton-baligi-suda.webp` | `ton-baligi-suda` | https://www.pexels.com/photo/canned-tuna-12001951/ | Towfiqu barbhuiya | Pexels License | Ton balığı konserve (suda, süzülmüş), tek ürün |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 

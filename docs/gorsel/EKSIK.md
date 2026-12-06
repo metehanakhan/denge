@@ -22,14 +22,13 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (61)
+## Fotoğraf bekleyen tarifli kayıtlar (60)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
 - `omlet-sade`: Omlet (sade)
 - `omlet-peynirli`: Peynirli omlet
 - `mihlama`: Mıhlama / kuymak
-- `pogaca-peynirli`: Poğaça (peynirli)
 - `acma`: Açma
 - `kiymali-borek`: Kıymalı börek
 - `patatesli-borek`: Patatesli börek

@@ -53,7 +53,7 @@ export const YEMEK_GORSELLERI = {
   'omlet-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'sucuklu-yumurta': { alt: 'Sahanda sucuklu yumurta, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   mihlama: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'pogaca-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'pogaca-peynirli': { dosya: 'pogaca-sade' }, // temsilî: sade poğaça
   'pogaca-sade': { alt: 'Beyaz tabakta poğaçalar, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   acma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'su-boregi': { alt: 'Yuvarlak tepside su böreği, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 3.0' },
@@ -214,8 +214,61 @@ export const YEMEK_GORSELLERI = {
   nar: { alt: 'Nar, tek ürün', foto: 'Gustavo Fring', urun: true },
   hurma: { alt: 'Hurma, tek ürün', foto: 'Ebru DOĞAN', urun: true },
   'kuru-incir': { alt: 'Kuru incir, tek ürün', foto: 'Vural Yavas', urun: true },
+  findik: { alt: 'Fındık, tek ürün', foto: 'Engin Akyurt', urun: true },
+  badem: { alt: 'Badem, tek ürün', foto: 'Gantas Vaičiulėnas', urun: true },
+  'antep-fistigi': { alt: 'Antep fıstığı (kavrulmuş, tuzlu), tek ürün', foto: 'paul wence', urun: true },
+  'karisik-kuruyemis': { alt: 'Karışık kuruyemiş, tek ürün', foto: 'Ilona Jurtschenko-Roelofs', urun: true },
+  'kabak-cekirdegi': { alt: 'Kabak çekirdeği (içi), tek ürün', foto: 'Vie Studio', urun: true },
+  cips: { alt: 'Patates cipsi, tek ürün', foto: 'icon0 com', urun: true },
+  biskuvi: { alt: 'Bisküvi (sade/petibör), tek ürün', foto: 'Леся Терехова', urun: true, temsili: true },
+  'pirinc-patlagi': { alt: 'Pirinç patlağı, tek ürün', foto: 'Mari M', urun: true },
+  'protein-bar': { alt: 'Protein bar, tek ürün', foto: 'Towfiqu barbhuiya', urun: true, temsili: true },
+  kefir: { alt: 'Kefir (sade), tek ürün', foto: 'Engin Akyurt', urun: true, temsili: true },
+  'beyaz-peynir': { alt: 'Beyaz peynir (tam yağlı), tek ürün', foto: 'Patrick', urun: true },
+  'lor-peyniri': { alt: 'Lor peyniri, tek ürün', foto: 'kaboompics', urun: true },
+  'siyah-zeytin': { alt: 'Siyah zeytin, tek ürün', foto: 'Rene Strgar', urun: true },
+  bal: { alt: 'Bal, tek ürün', foto: 'Adonyi Gábor', urun: true },
+  pekmez: { alt: 'Üzüm pekmezi, tek ürün', foto: 'Jvalenciazz Jhon', urun: true, temsili: true },
+  'findik-kremasi': { alt: 'Fındık kreması (kakaolu), tek ürün', foto: 'Fatih Doğrul', urun: true },
+  'cay-sekersiz': { alt: 'Çay (şekersiz), tek ürün', foto: 'Zulfugar Karimov', urun: true },
+  'turk-kahvesi-sade': { alt: 'Türk kahvesi (sade), tek ürün', foto: 'Ayşegül', urun: true },
+  'filtre-kahve': { alt: 'Filtre kahve / americano (sade), tek ürün', foto: 'Márcio Carvalho', urun: true },
+  latte: { alt: 'Latte (tam yağlı süt), tek ürün', foto: 'Kunal Lakhotia', urun: true },
+  kola: { alt: 'Kola, tek ürün', foto: 'Ron Lach', urun: true },
+  'meyve-suyu': { alt: 'Meyve suyu (nektar), tek ürün', foto: 'César O\'neill', urun: true },
+  soda: { alt: 'Soda / maden suyu (sade), tek ürün', foto: 'Srattha Nualsate', urun: true },
+  'meyveli-soda': { alt: 'Meyveli soda, tek ürün', foto: 'Engin Akyurt', urun: true },
+  limonata: { alt: 'Limonata (şekerli), tek ürün', foto: 'Laura Chouette', urun: true },
+  'buzlu-cay': { alt: 'Soğuk çay (hazır, şekerli), tek ürün', foto: 'Deybson Mallony', urun: true },
+  salep: { alt: 'Salep (sütlü, şekerli), tek ürün', foto: 'elif tas', urun: true, temsili: true },
+  bira: { alt: 'Bira, tek ürün', foto: 'Adonyi Gábor', urun: true },
+  'sarap-kirmizi': { alt: 'Şarap (kırmızı), tek ürün', foto: 'Alexandru Molnar', urun: true },
+  pastirma: { alt: 'Pastırma, tek ürün', foto: 'Osman Arabacı', urun: true },
+  sosis: { alt: 'Sosis (tavuk/dana), tek ürün', foto: 'Deane Bayas', urun: true, temsili: true },
+  'ton-baligi-suda': { alt: 'Ton balığı konserve (suda, süzülmüş), tek ürün', foto: 'Towfiqu barbhuiya', urun: true },
   // Ürün seti sonu
   simit: { alt: 'Beyaz tabakta simit, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
+  'tavuk-but-izgara': { alt: 'Desenli tabakta pilav üstünde ızgara tavuk, tam üstten', foto: 'J KREATOR', temsili: true },
+  'tavuk-kanat': { alt: 'Beyaz tabakta soslu tavuk kanat, tam üstten', foto: 'Sharan Pagadala', temsili: true },
+  'dana-biftek': { alt: 'Beyaz tabakta biftek ve sebze, tam üstten', foto: 'Alberta Studios' },
+  'levrek-izgara': { alt: 'Turkuaz tabakta ızgara balık ve sebze, tam üstten', foto: 'Valeria Boltneva', temsili: true },
+  'somon-izgara': { alt: 'Beyaz tabakta ızgara somon, tam üstten', foto: 'Nadin Sh' },
+  karides: { alt: 'Tabakta buz üstünde karides, tam üstten', foto: 'Roken Manases' },
+  salam: { alt: 'Tabakta dilim salam, tam üstten', foto: 'Valentin Ivantsov' },
+  'sut-yarim-yagli': { dosya: 'sut-tam-yagli' }, // temsilî: aynı görünüş
+  'sut-yagsiz': { dosya: 'sut-tam-yagli' }, // temsilî: aynı görünüş
+  'yogurt-light': { dosya: 'yogurt-tam-yagli' }, // temsilî: aynı görünüş
+  'beyaz-peynir-light': { dosya: 'beyaz-peynir' }, // temsilî: aynı görünüş
+  'lor-yagsiz': { dosya: 'lor-peyniri' }, // temsilî: aynı görünüş
+  'yumurta-beyazi': { dosya: 'haslanmis-yumurta' }, // temsilî: bütün yumurta
+  ayran: { dosya: 'kefir' }, // temsilî: aynı görünüş
+  'ayran-light': { dosya: 'kefir' }, // temsilî: aynı görünüş
+  'cay-sekerli': { dosya: 'cay-sekersiz' }, // temsilî: aynı görünüş
+  'turk-kahvesi-sekerli': { dosya: 'turk-kahvesi-sade' }, // temsilî: aynı görünüş
+  'latte-yagsiz': { dosya: 'latte' }, // temsilî: aynı görünüş
+  'kola-zero': { dosya: 'kola' }, // temsilî: aynı görünüş
+  'portakal-suyu': { dosya: 'meyve-suyu' }, // temsilî: aynı görünüş
+  'ton-baligi-zeytinyagli': { dosya: 'ton-baligi-suda' }, // temsilî: aynı görünüş
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
