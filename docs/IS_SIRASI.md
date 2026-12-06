@@ -19,7 +19,7 @@ Bu dosyayı koordinatör yönetir. A buradan okur ve sırayla yapar. Ayrıntı h
 ## Sıra
 Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 güvenlik sorunu olduğu için en başa alındı. Kalan P0'lar 1.15.0'dan önce, P1'ler anlatım cilasından sonra yapılır.
 
-0. [ ] **GÜVENLİK, P0-1: hamilelik ve emzirme.** Not: "Şef — 30 GÜNLÜK YOLCULUK DENETİMİ".
+0. [HAZIR ae95af2, main birleşme 7130a3d] [KABUL 05:20, koordinatör: main çalışma ağacında sira0 34/34, hamile-tarama temiz; hamile profili 360/412 iki temada 5 sekme çekildi: açık, "kaldı", "aşma", kilo hedefi, hız, varış yok; "Doktorunla belirlediğin plan" kartı ve Daha profil kartı doğru. Ek bulgular 0b'de] **GÜVENLİK, P0-1: hamilelik ve emzirme.** Not: "Şef — 30 GÜNLÜK YOLCULUK DENETİMİ".
    - Hamilelik ya da emzirme seçiliyse `plan()` kalori açığı vermez: hedef = harcama.
    - "Hedefi aşma" türü görevler, kilo hedefi ve hız seçimi gösterilmez; görevler kayıt odaklı olur.
    - Hedefe yolculuk ve tahmini varış gizlenir, yerine "Doktorunla belirlediğin plan" satırı gelir.
@@ -27,6 +27,13 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Seçenek main'de (1.14.x) de varsa düzeltme main'e girer ve v1.14.2'ye dahil olur; yoksa yalnız on/1.15.0.
    - Birim testleri: hamile, emziren ve ikisi birden; 1., 2. ve 5. hafta.
    - Kabul: hiçbir ekranda bu kullanıcıya açık, "kaldı", "aşma" ya da kilo hedefi görünmez. Önce/sonra görüntüsü bu profil için (profiller.mjs'e `hamile` profili eklenir).
+0b. [ ] **[DÜZELT 05:20] GÜVENLİK EKİ, hamile ve emziren kullanıcı (main; sonra on/1.15.0'a birleştir).** Koordinatörün hamile profili çekiminde bulundu. v1.14.2-on bunu bekler.
+   - H1 (engelleyici): Daha'daki **Aralıklı oruç** kartı kayıt modunda gösterilmez (hamilelikte ve emzirmede oruç önerilmez). Yerine tek satır: "Hamilelik ve emzirmede aralıklı oruç önerilmez." Oruç sürüyorsa kayıt moduna geçişte durdurulur. Ramazan modu da aynı kurala uyar; Modlar'da Ramazan seçeneği kayıt modunda kapalı ve gerekçeli.
+   - H2: Ölçüm'de **Vücut kompozisyonu** (yağ oranı), "Bel / boy oranı 0,5'in altı hedef" ve "Bel / kalça oranı 0,85 altı hedef" kayıt modunda gizlenir. Yerine: "Hamilelikte bel ve yağ oranı ölçütleri geçerli değil." İlerleme'deki "Ölçü değişimi: Bel" kartı da gizlenir. Ölçü girişi açık kalır.
+   - H3: **Ev kuvvet programı** "Şimdi başla" öncesi kayıt modunda bilgi satırı: "Başlamadan önce doktorunla konuş." Program kendiliğinden başlamaz; görevlerde kuvvet günü yoktur.
+   - H4: Hikâyeler ve bilgi kartlarında yağ oranı, bel hedefi ve oruç konulu kartlar `KAYIT_DISI_KARTLAR`'a eklenir. `hamile-yasak.mjs` listesine "oruç", "16:8", "yağ oranı", "bel / boy" eklenir ve tarama yeniden temiz çıkar.
+   - Testler: sira0.test.mjs'e H1–H4; önce/sonra görüntüleri hamile profili, 360/390/412, iki tema (`docs/tasarim/onay/sira0b/`).
+   - (1.15.0'a, engelleyici değil) H5: Kurulumda sağlık sorusu hedef kilo ve "neden" ekranlarından önce sorulsun; hamilelikte hedef kilo ekranı hiç açılmasın. H6: Hamilelikte ve emzirmede Öğünler çubuğundaki harcama çizgisi "sınır" gibi okunuyor; çizgi kalksın, yalnız soluk "Harcaman ≈N kcal" yazısı kalsın.
 1. [HAZIR 3f09a65] [KABUL 03:40, koordinatör: main 0509b155 üzerinde hikaye-tasma 3.288 kart temiz; rehber-saat oklu ve alt yazısız; akşam 2. kartı liste; adım hedefi demoda fark 500 adım, iki çizgi doğru] **v1.14.2 düzeltmeleri (main):** T1, T2 ve "aksam" 2. kart. Not: "AÇIK — v1.14.2-on ONAYI BEKLETİLİYOR".
    - T1: rehber-saat 1. kartında alt yazıyı kaldır; numaralar yerine oklar.
    - T2: adım hedefi kartında hedef ≈ ortalamaysa tek çizgi ve "hedefin ≈ ortalaman".
@@ -43,7 +50,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - P0-5: `erkenYanit` eşiği planın beklediği hıza göre olsun (beklenen kaybın %50'si); sabit %2 kalksın. Şeker ilaçlı ve yumuşak açıklı kullanıcıda yanlış uyarı çıkmasın.
    - Her biri için birim testi ve sahte tarihli senaryo.
 4. [ ] **P0-3, Bugün düzeni (tasarım kararı verildi):** "Bugünün görevi" kartı göstergenin hemen altına, Adım/Su kartlarının üstüne gelir. Kart tek satırlık ince tasarım: simge, görev, sağda işaret. Tamamlanınca 2 sn içinde kendiliğinden küçülür. Önce/sonra 360/390/412, iki tema.
-5. [G PENCERESİNE DEVREDİLDİ, 03:45] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
+5. [A'DA KALIYOR, 05:20 koordinatör: ajan aa8a0 `sira5/hafif-tarifler`de zaten çalışıyor; veri ve tarif işi onda biter. G penceresi bu 19 tarife yalnız fotoğraf ve görsel sayfa ekler (G3)] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
    - 4 yeni malzeme (USDA, kaynaklı) ve 19 tarif.
    - Tarif kartında "neden hafif" satırı ve karşılaştırma.
    - Birim testi: her tarifin porsiyon kcal'i belgedeki tablonun ±2 kcal içinde.
@@ -75,6 +82,7 @@ Sıra boşalmasın diye eklendi. Bir ajan boştaysa ve yukarıdaki maddeler baş
 17. [ ] **1.16.0 Z6-F2, kalan 11 gövde ölçüsü klibi** (§3.5).
 18. [ ] **1.16.0 Z6-F4, ürüne göre beden** (§3.4).
 19. [ ] **1.16.0 Z5, yemek listesi +150** (§3.6). Koordinatör `docs/besin/LISTE_Z5.md`'yi teslim edince başlar; o zamana kadar bekler.
+20. [ ] **1.15.1 Gizlilik, yapay örnek kilolar (koordinatör kararı, gerekçe yalnız koordinatörde):** `js/demo.js`, `tools/profiller.mjs` ve testlerdeki 120 kg başlangıç kilosu yerine yapay 114 kg kullanılır; §4 referans değerleri, beklenen test sayıları ve önce/sonra görüntüleri buna göre yeniden üretilir. Yeni değer de gerçek bir kişiye ait olmamalı. 1.15.0 kalıcı sürümünü bekletmez.
 
 Kurallar:
 - Gece çalışırken kullanıcıya soru sorulmaz. Karar gerekirse en güvenli seçenek yapılır ve gerekçesi rapora yazılır.
@@ -86,7 +94,7 @@ Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sı
 - Dal: `gorsel/tarifler`. Taban: `on/1.15.0`'ın son ucu; her gün bir kez on/1.15.0'dan alır. Dokunduğu dosyalar: `foods.js` (yalnız yeni malzemeler ve görsel alanları), `tarifler.js`, tarif ve besin ayrıntı ekranları, `img/yemek/`, `img/malzeme/`, `docs/gorsel/`.
 - G1. [ ] Liste: `docs/gorsel/LISTE.md` (tarifli ve fotoğraflı kayıtlar). Fotoğraf kaynak kuralları: KOC_PAKETI §5.2.
 - G2. [ ] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
-- G3. [ ] KOÇ PAKETİ 1: 19 yeni hafif tarif ve 4 yeni malzeme (§1), aynı görsel düzende.
+- G3. [ ] KOÇ PAKETİ 1'in 19 tarifine fotoğraf ve görsel tarif sayfası. **Tarif ve malzeme verisini A'nın Sıra 5 ajanı (`sira5/hafif-tarifler`) yazıyor; G veriyi yeniden yazmaz.** O dal birleşince üstüne kurulur. Fotoğraflar §5.2 "tek tip set" kuralına uyar.
 - G4. [ ] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
 - G5. [ ] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
 
@@ -140,7 +148,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
-- **v1.14.2-on: BEKLİYOR (03:40).** Sıra 1 kabul edildi. Hamilelik seçeneği main'de (1.14.x kurulumunda) de var, bu yüzden Sıra 0 main'e girmeden ön sürüm çıkmaz. Sıra 0 main'e birleşip koordinatörce kabul edilince buraya "GÖNDER: yalnız refs/tags/v1.14.2-on, Pre-release" yazılır.
+- **v1.14.2-on: BEKLİYOR (05:20).** Sıra 0 main'de KABUL edildi. Kalan tek koşul **Sıra 0b** (H1–H4) main'e girip kabul edilmesi; o zaman burada "GÖNDER: yalnız refs/tags/v1.14.2-on, Pre-release" yazar.
 
 ### Kalıcı sürüm yetkisi (kullanıcı kararı, 6 Aralık 00:39)
 Kullanıcı: "bu uygulamaya uyarsan sorunsuz çalışıyor, kilo verirsin dediğin anda canlıya alabilirsin."

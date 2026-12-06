@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **KOORDİNATÖR TEFTİŞİ: SIRA 0 (6 Aralık 05:20; main 7130a3d çalışma ağacı) → KABUL + Sıra 0b DÜZELT.**
+  - Birim: sira0 34/34. Ortamdan kaynaklı 8 düşüş dışında (kopyada capacitor.config, docs/bilim vektörleri ve .git yoktu) hepsi geçti. `hamile-tarama` temiz.
+  - Bağımsız çekim, hamile profili, 360 ve 412, koyu ve açık, 5 sekme: açık, "kaldı", "aşma", kilo hedefi, hız ve varış yok. "Doktorunla belirlediğin plan" kartı, Daha profil kartı ve "Harcaman ≈1.980" doğru. Kabul ölçütü sağlandı.
+  - Ek bulgular (Sıra 0b): **H1 Aralıklı oruç (16:8, 18:6, 20:4 ve "Orucu başlat") hamile kullanıcıya açık; engelleyici.** H2 Ölçüm'de yağ oranı ile bel/boy ve bel/kalça "hedef" satırları, İlerleme'de "Ölçü değişimi: Bel". H3 Ev kuvvet programında "Şimdi başla" uyarısız. H4 ilgili hikâye kartları ve tarama listesi. H5/H6 1.15.0'a.
+  - v1.14.2-on yalnız 0b'yi bekliyor.
+- **KOORDİNATÖR KARARI: Sıra 5 ile G3 çakışması (05:20).** A'nın aa8a0 ajanı `sira5/hafif-tarifler`de Koç paketi 1'i (19 tarif ve 4 malzeme) yazıyor. Bu iş A'da kalır. G penceresi aynı tariflere yalnız fotoğraf ve görsel sayfa ekler, veriyi yeniden yazmaz.
 - **KOORDİNATÖR BAĞIMSIZ TARAMASI: GEÇMİŞ TEMİZLİĞİ (5 Aralık 15:30, buluta mirror klon).**
   - Uzak ref'ler: yalnız main ve 5 etiket. Uçlar: main 80eac14, v1.14.0 → b2db346, v1.14.1-on → a2d1dea. A'nın raporuyla aynı.
   - Bu klonda eski kimliklerin hiçbiri yok (denenenler: 8d5d239, 348dc37, e64d4f5, b2f8334, 0e2b24b, 7ff9754).
