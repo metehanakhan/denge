@@ -4,6 +4,7 @@ import { store, anahtar } from './store.js';
 import { HAREKETLER_K, DINLENME, haftaPlani, antrenmanHaftasi, antrenmanKaydet, haftaninAntrenmani, simdiBaslat } from './antrenman.js';
 import { hareketSvg } from './hareketCizim.js';
 import { sayfaAc, ikon, esc, bildir, titret } from './ui.js';
+import { kocKarti } from './kocKarti.js';
 
 export const cizim = (id, cls = '') => hareketSvg(id, cls);
 
@@ -30,7 +31,29 @@ export function hareketKartlariAc(hafta = 1) {
 }
 
 // Oturumu başlat. a: tarih (bugün).
+// Sıra 9 / P1-10: başlamadan önce sağlık kapısı. Kalp hastalığında bir kez "Doktorumdan onay aldım" (profil.kalpOnay);
+// şeker ilacında her antrenmandan önce şeker notu (ADA 2024 §5: egzersiz öncesi < 90 mg/dL ise 15–30 g karbonhidrat).
+export function antrenmanKapisi(p = store.get().profil) {
+  const sg = p?.saglik || {};
+  return { kalp: !!sg.kalp && !p.kalpOnay, seker: !!sg.insulin };
+}
 export function antrenmanAc(a = anahtar()) {
+  const k = antrenmanKapisi();
+  if (!k.kalp && !k.seker) return antrenmanBaslat(a);
+  const notlar = [
+    k.kalp ? kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Önce doktorunun onayı', metin: 'Kalp hastalığında egzersize başlamadan önce doktorunun onayını al. Göğüs ağrısı, nefes darlığı ya da baş dönmesi olursa hemen dur.' }) : '',
+    k.seker ? kocKarti({ seviye: 'saglik', simge: 'sekerIlac', baslik: 'Önce şekerini ölç', metin: '90 mg/dL’nin altındaysa başlamadan bir meyve ya da bir dilim ekmek ye.', not: 'Titreme, terleme ya da baş dönmesi olursa dur ve şekerini ölç.' }) : '',
+  ].join('');
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Başlamadan önce', icerik: `<div class="yigin" style="gap:var(--b-3)">${notlar}</div>
+    <div class="ikili-eylem" style="margin-top:var(--b-4)"><button class="dugme hayalet" data-kapat>Şimdilik değil</button>
+      <button class="dugme" data-kapi-gec>${k.kalp ? 'Doktorumdan onay aldım' : 'Şekerimi ölçtüm'}</button></div>` });
+  sayfa.querySelector('[data-kapi-gec]')?.addEventListener('click', () => {
+    if (k.kalp) store.guncelle((s) => { s.profil.kalpOnay = anahtar(); });
+    kapat();
+    setTimeout(() => antrenmanBaslat(a), 260);
+  });
+}
+function antrenmanBaslat(a = anahtar()) {
   let hafta = antrenmanHaftasi(a);
   if (!hafta) { simdiBaslat(); hafta = 1; }
   const plan = haftaPlani(hafta);

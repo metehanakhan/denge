@@ -48,6 +48,27 @@ function adimKutusu(tarih = anahtar()) {
   </section>`;
 }
 
+// Sıra 9 / P1-10: sağlık sorusunda "evet" diyen kullanıcıya kurulumdan sonra Bugün'de "Başlamadan önce doktoruna danış"
+// kartı. Kurulum günü dahil ilk 3 gün, kapatılana kadar (gece kurup ertesi gün açan da görsün); kapatınca bir daha yok.
+// Notlar kurulumun plan ekranıyla aynı kaynaktan (kurulum.js doktorNotlari); modül yalnız gerekince yüklenir (ilk yük artmaz).
+export const DOKTOR_KART_GUN = 3;
+export function doktorKartiGerekli(p, tarih = anahtar()) {
+  if (tarih !== anahtar() || !p?.kurulum || p.doktorKartKapandi || !p.baslangicTarih) return false;
+  const sg = p.saglik || {};
+  if (!Object.values(sg).some(Boolean)) return false;
+  const g = gunFarki(p.baslangicTarih, tarih);
+  return g >= 0 && g < DOKTOR_KART_GUN;
+}
+const doktorKartiYeri = (p, tarih) => (doktorKartiGerekli(p, tarih) ? '<div data-doktor-kart-yeri></div>' : '');
+export const doktorKartiHtml = (notlar, insulin) => kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Başlamadan önce doktoruna danış',
+  metin: [...(insulin ? ['Şeker ilacın için açığın en fazla <b>500 kcal</b>. Kilo verirken ilacının dozu değişebilir; başlamadan doktoruna söyle.'] : []), ...notlar].join('</p><p class="kk-metin">'),
+  not: insulin ? 'Titreme, terleme, baş dönmesi olursa şekerini ölç.' : '', kapatilabilir: 'data-doktor-kapat', veri: 'data-doktor-kart' });
+function doktorKartiDoldur(kok, p) {
+  const yer = kok.querySelector?.('[data-doktor-kart-yeri]');
+  if (!yer) return;
+  import('./kurulum.js').then((m) => { if (yer.isConnected !== false) yer.outerHTML = doktorKartiHtml(m.doktorNotlari(p).map(esc), !!p.saglik?.insulin && !p.saglik?.hamile); }).catch(() => {});
+}
+
 // Denetim 8 / C6: halka adım ilerlemesini gösterir, içinde yüzde ("%88"); hedef aşılınca da gerçek oran ("%108")
 export const adimYuzdesi = (adim, hedef) => `%${hedef > 0 ? Math.round((adim / hedef) * 100) : 0}`;
 
@@ -287,10 +308,11 @@ export function render(kok) {
   kok.innerHTML = `
     <div class="bugun-izgara">
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, yedekKart)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, haftaBaslangicKarti(tarih))}${k(1, programBitisKarti(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, haftaBaslangicKarti(tarih))}${k(1, programBitisKarti(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
+  doktorKartiDoldur(kok, p);
   // Kilo kartı, ilk hafta: tartı noktaları kartın genişliğinde
   if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: km.etiket }));
 
@@ -304,6 +326,7 @@ export function render(kok) {
     tamamla: () => ortak.git('ogunler'),
     oneri: () => ortak.git('ogunler?oneri=' + (new Date().getHours() < 15 ? 'ogle' : 'aksam')),
     tahlil: () => import('../saglikEkran.js').then((m) => m.saglikAc('tahlil')),
+    tansiyon: () => import('../saglikEkran.js').then((m) => m.saglikAc('tansiyon')),
     antrenman: () => import('../antrenmanEkran.js').then((m) => m.antrenmanAc(tarih)),
     haftalikMenu: () => import('../haftalikEkran.js').then((m) => m.haftalikMenuAc()),
     sayac: () => document.querySelector('[data-tur="sayac"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
@@ -353,6 +376,7 @@ export function render(kok) {
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }
     if (e.target.closest('[data-yedek]')) { yedekAl(); return; }
     if (e.target.closest('[data-tarti]')) { tartiAc(tarih, bugunTarti?.kg ?? null); return; }
+    if (e.target.closest('[data-doktor-kapat]')) { store.guncelle((x) => { x.profil.doktorKartKapandi = anahtar(); }); return; }
     // Sıra 9 / P1-1: hafta başlangıç kartı (bir kez): kapat ya da "Haftanın planı" (görüldü sayılır)
     const hk = e.target.closest('[data-hafta-kapat], [data-hafta-plan]');
     if (hk) { const no = hk.dataset.haftaKapat || hk.dataset.haftaPlan; if (hk.dataset.haftaPlan) haftaPlaniAc(tarih, eylemler); haftaGoruldu(no); return; }

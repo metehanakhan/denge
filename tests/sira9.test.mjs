@@ -353,3 +353,61 @@ test('P1-9: kayıt modunda Bugün ve İlerleme aynı harcama sayısı', async ()
   const ilerleme = await import('../js/views/ilerleme.js');
   assert.match(metin(zenginCiz(ilerleme)), new RegExp(`Formülle tahmini harcaman: ≈${n.replace('.', '\\.')} kcal`));
 });
+
+// ---------- 11. P1-10: sağlık sorusu evet olanlar ----------
+test('P1-10: doktor kartı ilk günlerde Bugün\'de, kapatılabilir; tansiyon görevi haftada bir', async () => {
+  await kur('y9-saglik', 9);
+  const a = anahtar(), p = store.get().profil;
+  assert.equal(pr.programGunu(a), 1);
+  assert.equal(bugunV.doktorKartiGerekli(p, a), true);
+  assert.match(ciz(bugunV), /data-doktor-kart-yeri/);
+  const kurulum = await import('../js/views/kurulum.js');
+  const kart = bugunV.doktorKartiHtml(kurulum.doktorNotlari(p), true);
+  assert.match(metin(kart), /Başlamadan önce doktoruna danış/);
+  assert.match(metin(kart), /500 kcal/);
+  assert.match(kart, /data-doktor-kapat/);
+  assert.equal(bugunV.doktorKartiGerekli(p, gunEkle(a, 3)), false, '4. günde yok');
+  store.guncelle((s) => { s.profil.doktorKartKapandi = a; });
+  assert.equal(bugunV.doktorKartiGerekli(store.get().profil, a), false, 'kapatınca yok');
+  // Tansiyon: programın her haftasının 2. günü
+  for (const n of [2, 9, 16, 23, 30]) assert.ok(pr.gununGorevleri(gunNo(n)).gorevler.some((g) => g.id === 'tansiyon'), `${n}. gün`);
+  for (const n of [1, 3, 8]) assert.ok(!pr.gununGorevleri(gunNo(n)).gorevler.some((g) => g.id === 'tansiyon'), `${n}. gün yok`);
+  const g = pr.gununGorevleri(gunNo(2)).gorevler.find((x) => x.id === 'tansiyon');
+  assert.equal(pr.gorevTamam(g, gunNo(2)), false);
+  store.guncelle((s) => { s.saglikVeri.tansiyon.push({ t: gunNo(2), zaman: '08:00', buyuk: 128, kucuk: 82 }); });
+  assert.equal(pr.gorevTamam(g, gunNo(2)), true, 'tansiyon kaydıyla kendiliğinden');
+  // Sağlık sorusu "hayır": kart ve görev yok
+  store.guncelle((s) => { s.profil.saglik = {}; s.profil.doktorKartKapandi = null; });
+  assert.equal(bugunV.doktorKartiGerekli(store.get().profil, a), false);
+  assert.ok(!pr.gununGorevleri(gunNo(2)).gorevler.some((x) => x.id === 'tansiyon'));
+});
+
+test('P1-10: antrenman kapısı (kalpte doktor onayı, şeker ilacında şeker notu) ve %5 kayıpta ilaç dozu kartı', async () => {
+  const ae = await import('../js/antrenmanEkran.js');
+  await kur('y9-saglik', 9);
+  assert.deepEqual(ae.antrenmanKapisi(), { kalp: true, seker: true });
+  store.guncelle((s) => { s.profil.kalpOnay = anahtar(); });
+  assert.deepEqual(ae.antrenmanKapisi(), { kalp: false, seker: true }, 'onay bir kez');
+  assert.equal(koc.ilacDozuUyarisi(anahtar()), null, '1. günde kayıp yok');
+  await kur('y9-saglik-25', 9);
+  const u = koc.ilacDozuUyarisi(anahtar());
+  assert.ok(u && u.yuzde >= 5 && u.seker, JSON.stringify(u));
+  const kk = kocEkran.kuralKarti(anahtar());
+  assert.match(metin(kk), /ilaç dozunu doktorunla konuş/);
+  store.guncelle((s) => { s.profil.ilacDozGoruldu = anahtar(); });
+  assert.equal(koc.ilacDozuUyarisi(anahtar()), null, 'bir kez');
+  store.guncelle((s) => { s.profil.ilacDozGoruldu = null; s.profil.saglik = { hamile: true, insulin: true }; });
+  assert.equal(koc.ilacDozuUyarisi(anahtar()), null, 'kayıt modunda kilo kaybı değerlendirilmez');
+});
+
+test('P1-10: kayıt modunda (hamile + tansiyon) tansiyon görevi var, kilo verme dili yok; insülin notu yok', async () => {
+  await kur('hamile', 9);
+  store.guncelle((s) => { s.profil.saglik = { hamile: true, tansiyon: true }; });
+  const gg = pr.gununGorevleri(anahtar());
+  assert.equal(gg.gunNo, 9);
+  assert.ok(gg.gorevler.some((g) => g.id === 'tansiyon'));
+  for (const g of gg.gorevler) assert.doesNotMatch(`${g.metin} ${g.nasil || ''}`, /kalori hedef|aşma|kilo ver|açık/i);
+  const kurulum = await import('../js/views/kurulum.js');
+  const kart = bugunV.doktorKartiHtml(kurulum.doktorNotlari(store.get().profil), false);
+  assert.doesNotMatch(metin(kart), /500 kcal|açığın/);
+});

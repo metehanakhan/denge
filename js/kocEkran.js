@@ -5,7 +5,7 @@ import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
-  erkenYanit, uykuUyarisi, KURAL, ACLIK_YUKSEK,
+  erkenYanit, uykuUyarisi, KURAL, ACLIK_YUKSEK, ilacDozuUyarisi,
 } from './koc.js';
 import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa, saatGirdi, saatOku, saatGecersiz } from './ui.js';
 
@@ -208,6 +208,15 @@ export function kuralKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
   const sk = saglikKarti(a);
   if (sk) return sk;
+  // Sıra 9 / P1-10: %5 kayıpta ilaç dozu (bir kez, kapatılabilir)
+  const ilac = ilacDozuUyarisi(a);
+  if (ilac) return kocKarti({
+    seviye: 'saglik', simge: ilac.seker ? 'sekerIlac' : 'tansiyon', sinif: 'kural-kart', veri: 'data-kural="ilac"', kapatilabilir: 'data-kural-kapat="ilac"',
+    baslik: 'Kilonun %5’ini verdin: ilaç dozunu doktorunla konuş', // eşik ILAC_DOZ_YUZDE; ek sayıya göre değişmesin
+    metin: 'Kilo verdikçe şeker ve tansiyon ilaçlarının dozu fazla gelebilir. Kontrolünü öne al; dozu kendin değiştirme.',
+    not: ilac.seker ? 'Titreme, terleme ya da baş dönmesi olursa şekerini ölç.' : 'Baş dönmesi ya da halsizlik olursa tansiyonunu ölç.',
+    eylemler: [{ ad: 'Anladım', birincil: true, attr: 'data-kural-kapat="ilac"' }],
+  });
   const e = erkenYanit(a);
   const yz = (x) => x.toFixed(1).replace('.', ',');
   if (e) return kocKarti({
@@ -232,6 +241,7 @@ function kuralKapat(tur, a = anahtar()) {
     if (tur === 'hizli' && s.profil.hizYavasla) s.profil.hizYavasla.kapandi = true;
     if (tur === 'kisitlama' && s.profil.kisitlama) s.profil.kisitlama.kapandi = true;
     if (tur === 'erken') s.profil.erkenGoruldu = a;
+    if (tur === 'ilac') s.profil.ilacDozGoruldu = a;
     if (tur === 'uyku') s.profil.uykuErtele = gunEkle(a, KURAL.uykuErteleGun);
   });
 }

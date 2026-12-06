@@ -212,6 +212,20 @@ export function erkenYanit(a = anahtar(), s = store.get()) {
   const beklenenYuzde = (beklenen / ilk) * 100;
   return { gun, yuzde, kg: ilk - son, beklenen, beklenenYuzde, esikYuzde: beklenenYuzde * KURAL.erkenOran, iyi: ilk - son >= beklenen * KURAL.erkenOran };
 }
+// Sıra 9 / P1-10: şeker ya da tansiyon ilacı (ya da düzenli ilaç) kullanan, başlangıç kilosunun %5'ini (trend) verince bir
+// kez "ilaç dozunu doktorunla konuş" kartı. Kilo verdikçe bu ilaçların dozu fazla gelebilir (hipoglisemi, düşük tansiyon;
+// ADA Standards of Care 2024 §8, ESH 2023). Kayıt modunda (hamilelik / emzirme) kilo kaybı değerlendirilmez.
+export const ILAC_DOZ_YUZDE = 5;
+export function ilacDozuUyarisi(a = anahtar(), s = store.get()) {
+  const p = s.profil, sg = p.saglik || {};
+  if (kayitModu(p) || p.ilacDozGoruldu || !(sg.insulin || sg.diyabet || sg.tansiyon || sg.ilac)) return null;
+  const tr = trend(s.tarti.filter((x) => x.t <= a));
+  if (tr.length < 2) return null;
+  const ilk = p.baslangicKilo && Math.abs(p.baslangicKilo - tr[0].trend) < 3 ? p.baslangicKilo : tr[0].trend;
+  const yuzde = ((ilk - tr.at(-1).trend) / ilk) * 100;
+  if (yuzde < ILAC_DOZ_YUZDE) return null;
+  return { yuzde, seker: !!(sg.insulin || sg.diyabet), tansiyon: !!sg.tansiyon };
+}
 // Uyku (Tasali 2022 JAMA Intern Med): son 14 gecenin ortalaması < 6,5 saatse kart
 export function uykuUyarisi(a = anahtar(), s = store.get()) {
   const p = s.profil;

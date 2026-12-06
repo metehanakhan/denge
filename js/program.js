@@ -1,6 +1,6 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER } from './store.js';
-import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI, KAYIT_PROGRAMI, KAYIT_HAFTALARI, kayitRutini } from './content.js';
+import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI, KAYIT_PROGRAMI, KAYIT_HAFTALARI, kayitRutini, TANSIYON_GOREVI } from './content.js';
 import { plan, gunToplam, gunHedefi, kaloriBandi, ogrenmeHaftasi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru, kayitModu } from './calc.js';
 import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK, bolge } from './charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
@@ -85,6 +85,15 @@ export const programIcerigi = (p = store.get().profil) => (kayitModu(p) ? { PROG
 // Program "Evet, saydım" cevabıyla kapandıysa (kapatan: 'deneyim') bekleyen soru tek görev olarak gelir; kullanıcı görev
 // kartını gizlediyse (kapatan: 'kullanici') soru da gelmez.
 export function gununGorevleri(a) {
+  const gg = gununGorevleriHam(a);
+  // Sıra 9 / P1-10: yüksek tansiyonda programın her haftasının 2. günü (2., 9., 16. … gün) "Tansiyonunu ölç"
+  const n = gg?.gunNo;
+  if (gg && n && (n - 1) % 7 === 1 && store.get().profil?.saglik?.tansiyon && !gg.gorevler.some((g) => g.id === TANSIYON_GOREVI.id)) {
+    return { ...gg, gorevler: [...gg.gorevler, TANSIYON_GOREVI] };
+  }
+  return gg;
+}
+function gununGorevleriHam(a) {
   const s = store.get();
   const n = programGunu(a);
   const tq = n ? tanisSorusu(a, s) : null;
@@ -179,6 +188,7 @@ export function gorevTamam(gorev, a) {
   if (k === 'protein') return t.p >= pl.protein * 0.8;
   if (k === 'su') return t.su >= suHedefi(s.profil, g);
   if (k === 'sivi') return !!g?.tamam && !sekerliIcecekVar(g);
+  if (k === 'tansiyon') return (s.saglikVeri?.tansiyon || []).some((x) => x.t === a);
   if (k === 'olcu4') { const o = s.olcum.find((x) => x.t === a); return !!(o && o.boyun && o.bel && o.karin && o.kalca); }
   if (k === 'ozet') return !!isaretli;
   if (k === 'antrenman') return antrenmanYapildi(a, s);
@@ -558,7 +568,7 @@ export function gorevKarti(a) {
   const yarin = gununGorevleri(gunEkle(a, 1));
   const eylemAd = {
     tarti: 'Tartı gir', yemek: 'Yemek ekle', olcu: 'Ölçü al', su: 'Su ekle', adim: 'Adım gir', hareket: 'Yürüyüş ekle',
-    tamamla: 'Öğünlere git', oneri: 'Önerilere bak', ozet: 'Özeti aç', sayac: 'Çay sayacı', antrenman: 'Antrenmanı başlat', tahlil: 'Tahlil gir', haftalikMenu: 'Menüyü aç',
+    tamamla: 'Öğünlere git', oneri: 'Önerilere bak', ozet: 'Özeti aç', sayac: 'Çay sayacı', antrenman: 'Antrenmanı başlat', tahlil: 'Tahlil gir', haftalikMenu: 'Menüyü aç', tansiyon: 'Tansiyon gir',
   };
   return `
     <section class="kart gorev-kart genis ${hepsi ? 'bitti' : ''}">
@@ -603,7 +613,7 @@ const GUN_SONU = new Set(['hedef', 'sivi', 'cayseker']);
 export const gorevKacti = (g, a, tamam = gorevTamam(g, a)) => !tamam && GUN_SONU.has(g?.kontrol) && !!gunOku(a)?.tamam;
 export function gorevGrubu(g) {
   const k = g?.kontrol || '';
-  if (k === 'tarti') return 'sabah';
+  if (k === 'tarti' || k === 'tansiyon') return 'sabah';
   if (k === 'tamam') return 'aksam';
   if (GUN_SONU.has(k)) return 'gunSonu';
   return 'gun';
@@ -671,7 +681,7 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
 const GOREV_SIMGE = {
   tarti: 'kilo', yemek: 'ogun', tamamla: 'ogun', oneri: 'tarif', olcu: 'olcu', su: 'su', adim: 'adim', hareket: 'adim',
   ozet: 'takvimOnay', sayac: 'tencere', antrenman: 'spor', tahlil: 'rapor', haftalikMenu: 'haftalik',
-  ogunler3: 'ogun', hedef: 'ogun', protein: 'protein', sivi: 'su', olcu4: 'olcu', adimHedef: 'adim', cayseker: 'tencere',
+  ogunler3: 'ogun', hedef: 'ogun', protein: 'protein', sivi: 'su', olcu4: 'olcu', adimHedef: 'adim', cayseker: 'tencere', tansiyon: 'tansiyon',
 };
 export function gorevSimgesi(g) {
   const tur = (x) => (x?.startsWith('kart:') ? 'kartlar' : x?.startsWith('tanis:') ? 'yardim' : GOREV_SIMGE[x]);

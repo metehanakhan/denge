@@ -31,7 +31,7 @@ export const Y9 = {
   // P1-10: 1. gün; yapay kadın (ERKEN_KISI), tansiyon, şeker ilacı ve kalp
   'y9-saglik': { gun: 1, kisi: 'erken', saglik: { tansiyon: true, insulin: true, kalp: true } },
   // P1-10: aynı kişi 25. günde, %5'ten fazla kayıp (insülin ve tansiyon)
-  'y9-saglik-25': { gun: 25, kisi: 'erken', saglik: { tansiyon: true, insulin: true }, kayip: 0.075 },
+  'y9-saglik-25': { gun: 25, kisi: 'erken', saglik: { tansiyon: true, insulin: true }, kayip: 0.09 },
   // P1-8: 13. gün; 8.–12. günler boş (5 gün yokluk), bugün henüz kayıt yok
   'y9-donus': { gun: 13, bos: [8, 9, 10, 11, 12, 13] },
   // P1-7: 7. gün; 2. ve 4. gün yalnız kahvaltı (tamamlanmamış), bugün özet günü
