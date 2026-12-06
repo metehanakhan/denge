@@ -2,7 +2,7 @@
 import { store, anahtar, gun, uid, OGUNLER, tarihten } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { simgeKutusu } from './simgeler.js';
-import { plan, gunlukSodyumSiniri, kayitModu } from './calc.js';
+import { plan, gunlukSodyumSiniri, kayitModu, ogrenmeHaftasi } from './calc.js';
 import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
   haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
@@ -164,6 +164,8 @@ export function haftalikMenuAc() {
   const ciz = () => {
     const p = aktifPlan(bugun);
     const hedef = plan().hedef;
+    // Sıra 10 (Paket 2 K3 önerisi, "1. hafta tonu"; A4): öğrenme haftasında hedef 2. haftada başlar, menü ≈N ile anlatılır
+    const ilkHafta = !kayitModu() && ogrenmeHaftasi(bugun);
     if (!p) {
       // Boş durum: Denetim 8 / C45 — renkli blok önizlemesi (iskelet yükleniyor gibi duruyordu) yerine net boş durum:
       // simge, "Henüz menü yok", tek cümle ve "Otomatik doldur"; altında gerçek bir örnek gün (kaydedilmez)
@@ -176,7 +178,7 @@ export function haftalikMenuAc() {
         <section class="kart duz menu-bos" data-menu-bos>
           ${simgeKutusu('haftalik', 56)}
           <h3>Henüz menü yok</h3>
-          <p class="ikincil">${tarifler().length} hafif tariften 7 günlük menü: her gün ${sayi(hedef)} kcal ${kayitModu() ? 'harcamana' : 'hedefine'} ±%5 yakın. Alışveriş listesi kendiliğinden çıkar.</p>
+          <p class="ikincil">${tarifler().length} hafif tariften 7 günlük menü: her gün ${kayitModu() ? `${sayi(hedef)} kcal harcamana` : ilkHafta ? `≈${sayi(hedef)} kcal, 2. haftadaki hedefine` : `${sayi(hedef)} kcal hedefine`} ±%5 yakın. Alışveriş listesi kendiliğinden çıkar.</p>
           <button class="dugme tam buyuk-dugme" data-doldur>${ikon('yildiz', 'k')} Otomatik doldur</button>
         </section>
         <section class="plan-gun ornek"><div class="satir arasi"><b>Örnek gün, ${gunAdi(ornekA)}</b><span class="rozet notr">${sayi(gunKcal(ornek))} kcal</span></div>
@@ -187,7 +189,7 @@ export function haftalikMenuAc() {
     }
     const gunler = planGunleri(p.bas);
     kok.innerHTML = `
-      <div class="satir arasi"><span class="ikincil">${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, ${kayitModu() ? 'harcama' : 'hedef'} ${sayi(p.hedef)} kcal/gün</span></div>
+      <div class="satir arasi"><span class="ikincil">${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, ${kayitModu() ? `harcama ${sayi(p.hedef)}` : ilkHafta ? `2. haftadan hedef ≈${sayi(p.hedef)}` : `hedef ${sayi(p.hedef)}`} kcal/gün</span></div>
       ${Math.abs(p.hedef - hedef) > hedef * TOLERANS ? kocKarti({ seviye: 'bilgi', simge: 'takvimOnay', ust: 'Menü', baslik: kayitModu() ? `Harcaman ${sayi(hedef)} kcal oldu` : `Hedefin ${sayi(hedef)} kcal oldu`, kompakt: true, metin: kayitModu() ? 'Menüyü yeni harcamana göre yeniden doldurabilirsin.' : 'Menüyü yeni hedefe göre yeniden doldurabilirsin.' }) : ''}
       <div class="satir" style="gap:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-doldur>${ikon('yenile', 'k')} Yenile</button>

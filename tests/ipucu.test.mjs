@@ -43,7 +43,11 @@ test('ipucu satırı: data-ipucu, kapat düğmesi aria-label ve ≤ 60 karakter 
   assert.match(h, /data-ipucu="x"/);
   assert.match(h, /data-ipucu-kapat="x" aria-label="İpucunu kapat"/);
   const metinler = [...['js/views/bugun.js', 'js/views/ogunler.js'].flatMap((f) => [...oku(f).matchAll(/ipucuHtml\('[a-z]+', '([^']+)'/g)].map((m) => m[1]))];
-  assert.ok(metinler.length >= 3, 'ipucu metni bulunamadı');
+  // Sıra 10: öğrenme haftası notu sabit (tur.js OGRENME_NOTU, "Neden?" bağlantılı); görünen metni sayılır
+  const og = /export const OGRENME_NOTU = '(.+)';/.exec(oku('js/tur.js'))?.[1];
+  assert.ok(og, 'OGRENME_NOTU yok');
+  metinler.push(og.replace(/<[^>]+>/g, ''));
+  assert.ok(metinler.length >= 2, 'ipucu metni bulunamadı'); // Bugün ve Öğünler'deki iki "ogrenme" satırı artık tek sabit
   for (const m of metinler) assert.ok(m.length <= 60, `ipucu ${m.length} karakter: ${m}`);
 });
 

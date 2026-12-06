@@ -22,7 +22,7 @@
   --metin-guclu: #F2F4F8;
   --metin-2: #9AA3B8;
   --k-cizgi: 42 50 70; --k-orta: 32 40 58; --k-soluk: 154 163 184; --k-yuzey: 22 28 45; --k-zemin: 14 19 34; --k-metin: 242 244 248; --k-sayfa: 22 28 45; --k-menu: 20 26 44;
-  --sayfa-1: #161C2D; --sayfa-2: #161C2D; --risk-metin: #F87171; --tehlike-metin: #FCA5A5; --su-metin: #A9D2F8;
+  --sayfa-1: #161C2D; --sayfa-2: #161C2D; --risk-metin: #F87171; --tehlike-metin: #FF96B4; --su-metin: #A9D2F8;
   /* Konu renkleri: kalori mercan, adım yeşil, su mavi, protein mor, kilo ve ilerleme sarı */
   --mercan: #FF7A5C;
   --vurgu: #FF7A5C;
@@ -255,6 +255,9 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
   border-radius: var(--r-tam); padding: var(--b-2) var(--b-4); font-size: var(--y-14); font-weight: 600; white-space: nowrap;
 }
 .cip[aria-pressed="true"] { background: var(--metin); color: var(--zemin); border-color: var(--metin); }
+/* Sıra 10: Su ayarlarında bardak boyu 4 eşit parça (kaymaz, kesilmez; 360 px'te de tam) */
+.bardak-segment { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b-2); padding-top: var(--b-1); }
+.bardak-segment .cip { padding-inline: 0; text-align: center; min-height: 44px; }
 .secenekler { display: grid; gap: var(--b-2); }
 /* Bölümlü denetim (tek seçim): kategori çiplerinden görsel olarak ayrışır */
 .bolumlu { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: var(--r-2); background: rgb(var(--k-zemin) / .6); border: 1px solid rgb(var(--k-cizgi) / .7); }
@@ -470,6 +473,14 @@ button.liste-ogesi { background: none; border: 0; border-bottom: 1px solid rgb(v
 @keyframes m3-ucan { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 .m3-zaman { display: grid; gap: var(--b-1); padding: 0 var(--b-1); }
 .m3-zaman input[type="range"] { width: 100%; min-height: var(--dokun); accent-color: var(--mezura); margin: 0; }
+/* Sıra 10 (Denetim 8 Paket 2 teftişi, P2): bütün kaydırıcılar tek kalıp. Tarayıcının rayı açık temada neredeyse siyah ve
+   kalındı; ray 4 px ve çizgi renginde (Gün açık gri), başparmak kendi rengi (--bas; varsayılan mezura). */
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; --bas: var(--mezura); --ray: var(--cizgi); }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--ray); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--ray); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--bas); border: 3px solid var(--sayfa-1); box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--bas); border: 3px solid var(--sayfa-1); box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
+input[type="range"]:focus-visible { outline: 2px solid var(--bas); outline-offset: 4px; border-radius: 4px; }
 .m3-zaman-uc { font-size: var(--y-12); color: var(--metin-2); }
 .m3-zaman-et { text-align: center; font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
 .m3-anahtar { gap: var(--b-3); padding: var(--b-2) var(--b-1) 0; cursor: pointer; }
@@ -866,8 +877,8 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .neden-blok .ikon-dugme { width: 44px; height: 44px; margin: calc(-1 * var(--b-2)) calc(-1 * var(--b-2)) calc(-1 * var(--b-2)) 0; }
 .aclik-olcek { display: grid; grid-template-columns: 1fr 3.5rem; align-items: center; gap: var(--b-1) var(--b-3); }
 .aclik-olcek > span { grid-column: 1 / -1; } /* C17: etiket üstte tek satır, kaydırıcı ve değer altta */
-.aclik-olcek input { accent-color: var(--karb); }
-.aclik-olcek input[data-secilmedi] { accent-color: var(--soluk); opacity: .55; } /* C17 K3: dokunulana kadar başparmak soluk */
+.aclik-olcek input { accent-color: var(--karb); --bas: var(--karb); }
+.aclik-olcek input[data-secilmedi] { accent-color: var(--soluk); --bas: var(--soluk); opacity: .55; } /* C17 K3: dokunulana kadar başparmak soluk */
 .aclik-olcek b { text-align: center; font-size: var(--y-14); white-space: nowrap; } /* C17: seçilene kadar boş, sonra "Orta" gibi ad */
 .eger-kart .eger-satir { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--b-3); padding: var(--b-2) 0; border-top: 1px solid rgb(var(--k-soluk) / .15); flex-wrap: wrap; }
 .eger-kart .eger-satir:first-of-type { border-top: 0; }
@@ -909,7 +920,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
   --metin-guclu: #14201B;
   --metin-2: #5E6B66;
   --k-cizgi: 211 220 216; --k-orta: 230 236 233; --k-soluk: 94 107 102; --k-yuzey: 255 255 255; --k-zemin: 239 243 241; --k-metin: 20 32 27; --k-sayfa: 255 255 255; --k-menu: 255 255 255;
-  --sayfa-1: #FFFFFF; --sayfa-2: #FFFFFF; --risk-metin: #B42323; --tehlike-metin: #A61E1E; --su-metin: #1E5A99;
+  --sayfa-1: #FFFFFF; --sayfa-2: #FFFFFF; --risk-metin: #B42323; --tehlike-metin: #B0153F; --su-metin: #1E5A99;
   --mercan: #FF6B4A;
   --vurgu: #FF6B4A;
   --vurgu-yazi: #B8391C;
@@ -1839,7 +1850,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .ozet-kilo-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
 .ozet-kilo-alt { font-size: .75rem; color: var(--metin-2); margin: 2px 0 6px; }
 .ozet-kilo-noktalar { margin-top: 2px; }
-:root[data-tema="acik"] .ozet-kutular .ozet-kilo-alt { color: rgb(255 255 255 / .92); }
 
 
 /* Bugün yerleşimi */
@@ -2214,10 +2224,8 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
    R9 — Kart pencere ve haftalık özet: Gece cam, Gün beyaz; özet kutuları Gün'de paylaşım görseliyle aynı renkli kutular
    ===================================================================================================== */
 .ozet-kutular > div { border-radius: var(--r-3); }
-:root[data-tema="acik"] .ozet-kutular > div { border: 0; box-shadow: none; color: #FFFFFF; }
-:root[data-tema="acik"] .ozet-kutular > div:first-child { background: var(--kutu-adim); }
-:root[data-tema="acik"] .ozet-kutular > div:last-child { background: var(--kutu-kalori); }
-:root[data-tema="acik"] .ozet-kutular .etiket, :root[data-tema="acik"] .ozet-kutular .deger { color: #FFFFFF; }
+/* Sıra 10 (Paket 2 K3 önerisi, C2 kalıbı): Gün'deki doygun yeşil ve amber kutular kalktı; iki temada da beyaz / cam kart,
+   renk yalnız noktalarda ve kilo çizgisinde (Bugün'deki Adım/Su kartlarıyla aynı kalıp) */
 .hk-klip video { object-fit: cover; }
 
 /* =====================================================================================================
@@ -2275,8 +2283,6 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .ozet-noktalar { display: flex; gap: 6px; margin-top: 10px; }
 .ozet-noktalar i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgb(var(--k-metin) / .3); }
 .ozet-noktalar i.dolu { background: var(--g-aralik); border-color: var(--g-aralik); }
-:root[data-tema="acik"] .ozet-kutular .ozet-noktalar i { border-color: rgb(255 255 255 / .6); }
-:root[data-tema="acik"] .ozet-kutular .ozet-noktalar i.dolu { background: #FFFFFF; border-color: #FFFFFF; }
 /* C45: haftalık menünün net boş durumu */
 .menu-bos { display: grid; justify-items: center; gap: var(--b-2); text-align: center; padding: var(--b-5) var(--b-4); }
 .menu-bos h3 { margin: var(--b-1) 0 0; font-size: 1.125rem; }
@@ -2432,6 +2438,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .g-ekb { font-size: 11px; font-weight: 600; fill: var(--g-etiket-guclu); }
 .g-izgara { stroke: var(--g-izgara); stroke-width: 1; }
 .g-hedef-bant { fill: var(--g-aralik); opacity: var(--g-hedef-op); }
+.g-hedef-bant.g-soluk-bant { opacity: calc(var(--g-hedef-op) * .5); } /* Sıra 10: 1. hafta, hedef henüz yok */
 .g-koridor { fill: var(--g-bant); opacity: var(--g-bant-op); }
 .g-koridor-kenar { fill: none; stroke: var(--g-bant); stroke-opacity: .45; stroke-dasharray: 2 4; stroke-width: 1; }
 .g-cizgi { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -2589,15 +2596,6 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 /* Bitmemiş gün: taralı, nötr (İnceleme 2, madde 10) */
 .g-tarama-zemin { fill: var(--g-kutu); }
 .g-tarama { stroke: var(--g-etiket); stroke-width: 2; }
-/* Haftanın özeti (İnceleme 2, madde 9): kilo kutusu kırmızı değil, kilo kimlik rengi (Gün: koyu amber, beyaz yazı 5,4:1) */
-:root[data-tema="acik"] .ozet-kutular > div:last-child { background: #9A5B00; }
-:root[data-tema="acik"] .ozet-kutular .g-mini-cizgi { stroke: #FFFFFF !important; }
-:root[data-tema="acik"] .ozet-kutular .g-mini-son { fill: #FFFFFF !important; stroke: #9A5B00; }
-:root[data-tema="acik"] .ozet-kutular .g-mini-bant { fill: #FFFFFF !important; opacity: .22; }
-:root[data-tema="acik"] .ozet-kutular .g-mini-nokta { fill: #FFFFFF !important; }
-:root[data-tema="acik"] .ozet-kutular .g-tartilar .g-nokta { stroke: #FFFFFF !important; fill: #9A5B00; }
-:root[data-tema="acik"] .ozet-kutular .g-tartilar .g-son { fill: #FFFFFF !important; stroke: #9A5B00; }
-:root[data-tema="acik"] .ozet-kutular .g-tartilar text { fill: #FFFFFF; }
 
 /* Z6-F2: anlatım kartında seviye etiketi (koç kartı renkleri; Gün'de amber yazı #9A5B00) */
 /* A1 (Denetim 8): seviye etiketi başlığın altında; başlık her kartta aynı yerde kalır */
@@ -2740,6 +2738,13 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 
 /* Sıra 9b (K8): bütünüyle dokunulabilir koç kartı (hafta başlangıcı); başlığın sonunda soluk ok, metin yok */
 .koc-kart.kk-dokun { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.koc-kart.kk-dokun h3::after { content: 'A'; margin-left: .35em; color: var(--soluk); font-weight: 400; }
+.koc-kart.kk-dokun h3::after { content: '\203A'; margin-left: .35em; color: var(--soluk); font-weight: 400; }
 .koc-kart.kk-dokun:active { transform: scale(.99); }
 .koc-kart.kk-dokun:focus-visible { outline: 2px solid var(--vurgu, currentColor); outline-offset: 2px; }
+/* Sıra 10 (Paket 2 K3 önerisi): Hatırlatmalar › Su satırı 360–390 px'te "2 saatte b" diye kesiliyordu. İki saat yan yana,
+   aralık seçici altta tam genişlik */
+.satir.su-araligi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.satir.su-araligi select { grid-column: 1 / -1; }
+/* Sıra 10: ipucu satırındaki "Neden?" bağlantısı satırı büyütmez (yazı boyu satırınki); dokunma alanı 44 px, negatif
+   payla (Bugün 360×640'ta görev satırı kıvrımın üstünde kalır) */
+.ipucu-satir .hikaye-bag { min-height: 0; font-size: inherit; padding-block: 12px; margin-block: -12px; }

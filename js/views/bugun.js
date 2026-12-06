@@ -12,10 +12,10 @@ import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
-import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
+import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisKarti, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
-import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket } from '../tur.js';
+import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
@@ -134,7 +134,8 @@ export function render(kok) {
   }
   sonKalori = { t: tarih, k: t.k };
   // C9: makro adı renkli nokta ve düz yazı; açıklama (?) ayrı düğme
-  const makroSatir = ([ad, id, v, h, renk]) => `<div class="pk-makro">${makroEtiket(ad, id, renk)}<b>${sayi(v)}<small> / ${h} g</small></b></div>`;
+  // Sıra 10: makrolar için tek (?), protein başlığında ('makro'); karbonhidrat ve yağ satırı (?)'sız
+  const makroSatir = ([ad, , v, h, renk]) => `<div class="pk-makro">${makroEtiket(ad, null, renk)}<b>${sayi(v)}<small> / ${h} g</small></b></div>`;
   // R4 + Denetim 8 / C1: iki temada tek bileşen, 240° yay göstergesi (Gece ışıltılı, Gün beyaz kart). Alt köşeler
   // Öğünler'deki gibi birimsiz ("992 yedin", "1.960 hedefin"; birim merkezde, C20 ile aynı kalıp; K8 bütçesi)
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı (K3)
@@ -150,14 +151,14 @@ export function render(kok) {
         ${(() => { const n = aksamAyrilan(tarih, pl); return n ? `<button class="kg-disarida" data-hikaye="disarida-aksam">${ikon('ogun', 'k')}<span>Akşama ${sayi(n)} kcal ayrıldı</span></button>` : ''; })()}
         ${toparlanmaSatiri(tarih)}
       </div>
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'ogrenme-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', OGRENME_NOTU, 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
       ${t.s > pl.sodyum ? `<p class="tuz-not">${ikon('bilgi', 'k')}<span>Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg. En çok: ${enTuzlular(tarih).map((x) => `${esc(x.ad)} (${sayi(x.s)} mg)`).join(', ')}. Yarın tartı biraz su tutabilir. <button class="hikaye-bag" data-hikaye="neden-sicrama">Neden?</button></span></p>` : ''}
     </section>
     `;
   const proteinKart = `
     <section class="kart protein-kart">
-      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
+      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ${soru('makro')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
       ${pl.proteinArtacak ? `<p class="ikincil kucuk pk-kademe">Hedef ${pl.proteinArtacak}. haftadan sonra artacak</p>` : ''}
       <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
@@ -265,10 +266,13 @@ export function render(kok) {
   const yedekGun = bugunMu ? yedekGecikmesi() : 0;
   const apk = !!window.Capacitor?.isNativePlatform?.();
   const otoTaze = !!s.sonOtoYedek && gunFarki(s.sonOtoYedek, anahtar()) < 8;
-  const yedekKart = !otoTaze && yedekGun >= (apk ? 7 : 14) ? kocKarti({
+  // Sıra 10 (30 günlük yolculuk denetimi, P2): kart kapatılabilir (×); kapatılınca YEDEK_ERTELE gün çıkmaz. Paylaşım
+  // penceresi kapatılınca (yedek alınmadı) kart kalıyor ve kapatılamıyordu.
+  const ertelendi = !!s.yedekErtele && gunFarki(s.yedekErtele, anahtar()) < YEDEK_ERTELE;
+  const yedekKart = !otoTaze && !ertelendi && yedekGun >= (apk ? 7 : 14) ? kocKarti({
     seviye: 'dikkat', simge: 'yedekOnay', ust: 'Yedek', baslik: store.get().sonYedek ? `${yedekGun} gündür yedek almadın` : 'Verilerini yedekle',
     metin: "Tüm kayıtların yalnızca bu telefonda. Telefon değişirse ya da veriler temizlenirse kaybolur; bir dokunuşla Drive'a ya da WhatsApp'tan kendine gönder.",
-    eylemler: [{ ad: 'Şimdi yedekle', birincil: true, attr: 'data-yedek' }], sinif: 'genis' }) : '';
+    eylemler: [{ ad: 'Şimdi yedekle', birincil: true, attr: 'data-yedek' }], kapatilabilir: 'data-yedek-kapat', sinif: 'genis' }) : '';
 
   // Unutulan gün: dün hiç kayıt yoksa sabah sor.
   const dun = gunEkle(tarih, -1);
@@ -285,9 +289,9 @@ export function render(kok) {
       </div>
       <p class="bolum-baslik" style="margin-top:var(--b-4)">Tahmini gir</p>
       <div class="ikili">
-        <button class="dugme ikincil-d" data-dun="0.8">Hafif<small>${sayi(pl.hedef * 0.8)}</small></button>
-        <button class="dugme ikincil-d" data-dun="1">Normal<small>${sayi(pl.hedef)}</small></button>
-        <button class="dugme ikincil-d" data-dun="1.3">Ağır<small>${sayi(pl.hedef * 1.3)}</small></button>
+        ${(() => { const h = hafifOrani(pl, p); return h < 1 ? `<button class="dugme ikincil-d" data-dun="${h}">Hafif<small>${sayi(tahminiKcal(pl, h))}</small></button>` : ''; })()}
+        <button class="dugme ikincil-d" data-dun="1">Normal<small>${sayi(tahminiKcal(pl, 1))}</small></button>
+        <button class="dugme ikincil-d" data-dun="1.3">Ağır<small>${sayi(tahminiKcal(pl, 1.3))}</small></button>
       </div>
       <button class="metin-dugme soluk-d" style="margin-top:var(--b-2)" data-dun="bos">Boş bırak</button>
     </section>` : '';
@@ -383,6 +387,7 @@ export function render(kok) {
       return;
     }
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }
+    if (e.target.closest('[data-yedek-kapat]')) { store.guncelle((d) => { d.yedekErtele = anahtar(); }); return; }
     if (e.target.closest('[data-yedek]')) { yedekAl(); return; }
     if (e.target.closest('[data-tarti]')) { tartiAc(tarih, bugunTarti?.kg ?? null); return; }
     if (e.target.closest('[data-doktor-kapat]')) { store.guncelle((x) => { x.profil.doktorKartKapandi = anahtar(); }); return; }
@@ -414,6 +419,15 @@ export function render(kok) {
   if (ortak.parametre('ozet')) setTimeout(() => haftaOzetiAc(tarih), 80);
 }
 
+// "Tahmini gir" (dün kayıt yoksa): planın hedefinin oranı, 10'a yuvarlı; düğmede yazan sayı ile kaydedilen aynı.
+// Sıra 10 (30 günlük yolculuk denetimi, P2): "Hafif" kalori tabanının (calc.js plan: K 1.200 / E 1.500) altına inmez;
+// hedef zaten tabandaysa "Hafif" düğmesi yok (Normal ile aynı olurdu).
+export const tahminiKcal = (pl, oran) => Math.round((pl.hedef * oran) / 10) * 10;
+export function hafifOrani(pl, p) {
+  const taban = p?.cinsiyet === 'k' ? 1200 : 1500;
+  const o = Math.max(0.8, taban / Math.max(1, pl.hedef));
+  return o >= 0.995 ? 1 : Math.round(o * 1000) / 1000;
+}
 function dunuDoldur(secim, dun, pl) {
   if (secim === 'yaz') { ortak.gun = dun; ortak.git('ogunler'); return; }
   if (secim === 'bos') { store.guncelle(() => { gunAl(dun).bosBirak = true; }); return; }
@@ -435,7 +449,7 @@ function dunuDoldur(secim, dun, pl) {
     return;
   }
   const oran = +secim;
-  const k = Math.round((pl.hedef * oran) / 10) * 10;
+  const k = tahminiKcal(pl, oran);
   // Makrolar planın oranlarıyla bölünür.
   const p = Math.round((pl.protein * oran));
   const f = Math.round((pl.yag * oran));

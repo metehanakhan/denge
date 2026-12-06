@@ -9,7 +9,7 @@ import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, ta
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
 import { ogrenmeHaftasi, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
-import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket } from '../tur.js';
+import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
@@ -45,8 +45,11 @@ export function render(kok) {
   const ogrenme = sadeceKayit(tarih);
   const kayit = !!pl.kayit;
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı ölçek (K3)
+  // Sıra 10 (30 günlük yolculuk denetimi, P2; A4 tek kural): öğrenme haftasında da öğün bütçesi yok ("408 / 528", "528 bütçe"
+  // hedef gibi okunuyordu); öğün başlığında yalnız yazılan kcal. Bütçeler 2. haftadan (C16 "bütçe" sözü orada sürer).
+  // Y6: dışarıda yeme günü akşama pay ayırır (kayıt modunda ve öğrenme haftasında bütçe yok).
   const disarida = disaridaGunu(tarih);
-  const butceler = kayit ? {} : ogunButceleri(olcek, s.profil, { disarida });
+  const butceler = kayit || ogrenme ? {} : ogunButceleri(olcek, s.profil, { disarida });
   const p = ortak.parametre('oneri');
   if (p) { oneriOgun = p; oneriAcik = true; }
   if (ortak.parametre('ekle')) setTimeout(() => yemekEkleAc({ tarih }), 50);
@@ -75,10 +78,10 @@ export function render(kok) {
       </div>
       ${/* Sıra 0b (H6): hamilelik / emzirmede çubuğun sonu harcamaya denk geldiği için "sınır" gibi okunuyordu; çubuk yok,
         yalnız soluk "Harcaman ≈N kcal" yazısı */ kayit ? '' : mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'oo-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', OGRENME_NOTU, 'oo-not') : ''}
       <div class="oo-makro">
-        ${makro.map(([ad, id, v, h, konu]) => `
-          <div>${makroEtiket(ad, id, `var(--${konu})`)}
+        ${makro.map(([ad, id, v, h, konu], i) => `
+          <div>${makroEtiket(ad, i === 0 ? 'makro' : null, `var(--${konu})`)}
             ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}
             <span class="oo-deger"><b>${sayi(v)}</b> / ${h} g</span></div>`).join('')}
       </div>
@@ -228,7 +231,11 @@ export function gunSeridi(tarih, n = 14) {
   const ileri = gunEkle(tarih, 3);
   const son = ileri > bugun ? bugun : ileri;
   const s = store.get();
-  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)));
+  // Sıra 10 (30 günlük yolculuk denetimi, P2): başlangıçtan önceki günler şeritte yok (boş, kaydı olmayan günler); kaydı
+  // olan eski gün (ör. yedekten) kalır. Daha eskisi üstteki takvimden.
+  const bas = s.profil.baslangicTarih;
+  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)))
+    .filter((t) => !bas || t >= bas || Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length));
   return `<nav class="gun-seridi" aria-label="Gün seç">${gunler.map((t) => {
     const d = new Date(t + 'T12:00:00');
     const kayit = Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length);

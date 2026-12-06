@@ -282,6 +282,8 @@ function sozluk(b) {
       v(C.liste([['Salatalık', `${besin('salatalik', 100, 'k')} kcal`, 'yy'], ['Tavuk', `${besin('tavuk-gogsu-izgara', 100, 'k')} kcal`, 'ys'], ['Fındık', `${besin('findik', 100, 'k')} kcal`, 'yt']]), 'Nokta: 100 gramdaki kalori', 'Yeşil 100 g’da 100 kcal’ye kadar, sarı 240’a kadar, turuncu daha fazlası.'),
       v(C.liste([['Yeşil', '≤ 100 kcal', 'yy'], ['Sarı', '101–240 kcal', 'ys'], ['Turuncu', '> 240 kcal', 'yt']]), 'Yeşilden bol, turuncudan ölçülü', 'Yeşiller az kaloriyle doyurur. Turuncular da yenir; porsiyonu küçük tut.', { kucuk: 'İçeceklerde eşik daha düşük: 20 ve 60 kcal.' }),
     ],
+    // Sıra 10: makrolar için tek (?) → üç terimin ilk kartı (kartlar o terimlerden okunur; ayrı metin yok)
+    get makro() { return [this.protein[0], this.karbonhidrat[0], this.yag[0]]; },
     // K8 metin diyeti: ekranlardan taşınan açıklamalar
     yolculuk: (() => {
       const th = tahmin();

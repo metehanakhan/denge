@@ -164,7 +164,10 @@ test('C9: makro adları renkli nokta ve düz yazı; (?) ayrı düğme; noktalı 
   for (const [ad, h, n] of [['Bugün', pk, 2], ['Öğünler', oz, 3]]) {
     assert.equal((h.match(/class="makro-nokta"/g) || []).length, n, ad);
     assert.ok(!/class="terim"/.test(h), ad + ': terim yok');
-    assert.match(h, /class="makro-ad">.*?Karbonhidrat<button type="button" class="soru" data-soru="karbonhidrat"/, ad);
+    // Sıra 10 (Paket 2 teftişi P2): makrolar için tek (?) ('makro'); karbonhidrat ve yağ adı (?)'sız
+    assert.match(h, /class="makro-ad"><i class="makro-nokta"[^>]*><\/i>Karbonhidrat<\/span>/, ad);
+    assert.equal((h.match(/data-soru="(protein|karbonhidrat|yag|makro)"/g) || []).length, 1, ad + ': makrolar için tek (?)');
+    assert.match(h, /data-soru="makro"/, ad);
   }
   assert.ok(!/\.makro-ad[^{]*\{[^}]*underline/.test(CSS));
 });
@@ -238,11 +241,18 @@ test('C15: "Kahvaltıya ekle" tonlu ikincil düğme; her öğünün yönelme bi�
   assert.ok(!/class="dugme ikincil-d[^"]*ok-ekle/.test(h), 'C28 ile çakışmaz: ikincil-d değil');
 });
 
-test('C16: boş öğünde bütçe için tek söz "bütçe" (1. haftada da)', async () => {
+// Sıra 10 (30 günlük yolculuk denetimi P2): öğrenme haftasında öğün bütçesi gösterilmez (A4); "bütçe" sözü 2. haftadan
+test('C16: boş öğünde bütçe için tek söz "bütçe" (2. haftadan; 1. haftada bütçe yok)', async () => {
+  await profil('demo');
+  store.guncelle(() => { gun(anahtar()).ogun.ara = []; });
+  let h = ciz(ogunler);
+  assert.match(parca(h, 'data-ogun-kart="ara"'), /<small>bütçe<\/small>/);
+  assert.ok(!/önerilen/.test(h));
   await profil('yeni');
   store.guncelle(() => { gun(anahtar()).ogun.ara = []; });
-  const h = ciz(ogunler);
-  assert.match(parca(h, 'data-ogun-kart="ara"'), /<small>bütçe<\/small>/);
+  h = ciz(ogunler);
+  assert.ok(!/<small>bütçe<\/small>/.test(h), '1. haftada öğün bütçesi yok');
+  assert.ok(!/ \/ \d[\d.]*<span class="birim">kcal/.test(parca(h, 'data-ogun-kart="kahvalti"')), '1. haftada "408 / 528" yok');
   assert.ok(!/önerilen/.test(h));
 });
 
