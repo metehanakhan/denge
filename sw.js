@@ -130,6 +130,8 @@ self.addEventListener('activate', (e) => {
 });
 
 // Z6-F2: beden klipleri ve posterleri ayrı, kalıcı önbellekte (uygulama güncellenince yeniden inmesin).
+// Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~5 MB) DOSYALAR'da değil; ilk yükü
+// şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
 const MEDYA = 'kiloa-medya-1';
 
 self.addEventListener('fetch', (e) => {

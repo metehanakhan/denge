@@ -1,8 +1,17 @@
 // Ölçüm modunun saf içeriği (OLCUM.md): adım metinleri ve her adımın görseli. Tarayıcıya bağlı değil (testler).
-import { klipYolu, KLIPLI, yakinYol } from './manken.js';
+import { klipYolu, KLIPLI, yakinYol, bedenKlipVar, bedenMedya } from './manken.js';
 
 // Adım bölümleri (saniye): klip 72 kare, 24 kare/sn
 export const BOLUM = { sar: [0.58, 2.08], oku: [2.08, 2.96] };
+// Sıra 17 gövde klipleri (klip_olcu.py, 96 kare, 30 kare/sn): şerit 0,6 sn'de açılır, 2,8 sn'de uçlar buluşur ve balon
+// çıkar; son 0,2 sn ilk kareye karışır (döngü). "Sar" adımı açılıştan balona kadar döner.
+export const BEDEN_BOLUM = { sar: [0.5, 2.98] };
+// "Bul" karesinin nirengi noktaları [ad, x, y] (0–1, kare görselde) ve kesitin ekrandaki yatay uzanımı [x1, y, x2];
+// klip_olcu_paketle.py → cikti/klip/ozet.json'dan aktarıldı (render kamerasının izdüşümü, elle konum yok).
+export const BEDEN_BUL = {
+  boyun: { isaret: [['Âdem elması', 0.5694, 0.4467]], cizgi: [0.2674, 0.5068, 0.6768] },
+  gogus: { isaret: [['Meme ucu hizası', 0.3828, 0.5391]], cizgi: [0.1003, 0.5397, 0.8997] },
+};
 export const SAHIP = { boyun: 'Boynun', omuz: 'Omuzların', gogus: 'Göğsün', kol: 'Kolun', onkol: 'Ön kolun', bilek: 'Bileğin', bel: 'Belin', karin: 'Karnın', kalca: 'Kalçan', uyluk: 'Uyluğun', baldir: 'Baldırın' };
 export const ORTA_AD = { bel: 'Tam ortası', karin: 'Göbek hizası', kalca: 'En geniş yer', boyun: 'Ölçü hizası' };
 
@@ -58,6 +67,15 @@ export function kutuIcineIt(kutu, oge, pay = 6) {
 
 // Her adımın görseli (test: temel bölgelerde üçü birbirinden farklı)
 export function adimGorselleri(cins, id, tema = 'gece') {
+  // Sıra 17: Bul = şeritsiz kare (nirengi noktaları kaplamada), Sar = klip, Oku = 0 ucunun yakın çekimi (durağan).
+  // Görsel yüklenemezse ölçüm modu yakın çekime (mevcut çizim) döner; kırpma adımın adıyla (yedek).
+  if (bedenKlipVar(id, cins)) {
+    return {
+      bul: { poster: bedenMedya(id, tema, '-bul.jpg'), video: false, yedekKirp: 'bul' },
+      sar: { poster: bedenMedya(id, tema, '.jpg'), video: true, bolum: BEDEN_BOLUM.sar, yedekKirp: 'sar' },
+      oku: { poster: bedenMedya(id, tema, '-oku.jpg'), video: false, yedekKirp: 'oku' },
+    };
+  }
   if (KLIPLI.includes(id)) {
     return {
       bul: { poster: klipYolu(cins, id, tema, 'webp').replace('.webp', '-bul.webp'), video: false },
