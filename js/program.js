@@ -14,6 +14,7 @@ import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import { icgoruKocKarti, ayrintiSoru } from './kocEkran.js';
 import { modDurumu } from './mod.js';
 import { bildirimDestegi } from './bildirim.js';
+import { simgeKutusu } from './simgeler.js';
 
 export const PROGRAM_GUN = PROGRAM.length;
 
@@ -495,9 +496,12 @@ export function siradakiGorev(gg, a, durumlar = gg.gorevler.map((g) => gorevTama
   return gorevSirasi(gg.gorevler, { saat, bugun: a === anahtar() }).find((i) => !durumlar[i]) ?? -1;
 }
 
-// Bugün (R4): günün görevi tek satır, tek dokunuş. Sıradaki yapılmamış görev (P0-2: saate göre); daireye dokun işaretle,
-// metne dokun ilgili işi aç; "Nasıl?" anlatımı. Hepsi bittiyse kısa kutlama satırı. Program ayrıntısı rozetten.
-export function gorevSatiri(a, saat = new Date().getHours()) {
+// Bugün (R4): günün görevi tek satır, tek dokunuş. Sıradaki yapılmamış görev (P0-2: saate göre); metne dokun ilgili işi
+// aç; "Nasıl?" anlatımı; sağdaki daireye dokun işaretle. Hepsi bittiyse kısa kutlama satırı. Program ayrıntısı rozetten.
+// Sıra 4 / P0-3 (koordinatörün tasarım kararı): kart göstergenin hemen altında, ince tek satır: solda simge (görevin
+// konusu, ortak simgeKutusu), ortada görev, sağda işaret. Hepsi bitince kart 2 sn içinde kendiliğinden küçülür
+// (gorevKuculBaslat); azaltılmış harekette animasyon yok, küçük hâli doğrudan gelir.
+export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(), azHareket = azaltilmisHareket() } = {}) {
   const gg = gununGorevleri(a);
   if (!gg) return '';
   const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
@@ -506,16 +510,44 @@ export function gorevSatiri(a, saat = new Date().getHours()) {
   const etiket = gg.rutin ? 'Günün görevi' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`;
   if (i < 0) {
     const yarin = gununGorevleri(gunEkle(a, 1));
-    return `<section class="kart gorev-kart gorev-satir bitti"><span class="gorev-isaret" aria-hidden="true">${ikon('tamam', 'k')}</span>
-      <div class="esnek"><b>${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}</b><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></div>
-      <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
+    // İlk bitti çiziminin anı gün başına tutulur: yeniden çizimde (su ekleme vb.) süre baştan başlamaz
+    if (!BITTI_ANI.has(a)) BITTI_ANI.set(a, simdi);
+    const kucuk = azHareket || simdi - BITTI_ANI.get(a) >= GOREV_KUCULME.bekle;
+    return `<section class="kart gorev-kart gorev-satir bitti${kucuk ? ' kucuk' : ''}" ${kucuk ? '' : `data-kucul="${GOREV_KUCULME.bekle - (simdi - BITTI_ANI.get(a))}"`}>
+      <span class="gs-simge">${simgeKutusu('program', 32)}</span>
+      <div class="esnek"><b>${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></span></div>
+      <button class="rozet" data-program style="border:0">${etiket}</button>
+      <span class="gorev-isaret" aria-hidden="true">${ikon('tamam', 'k')}</span></section>`;
   }
   const g = gg.gorevler[i];
   return `<section class="kart gorev-kart gorev-satir">
-    <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
+    <span class="gs-simge">${simgeKutusu(gorevSimgesi(g), 32)}</span>
     <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
     ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
+    <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
   </section>`;
+}
+
+// Sıra 4 / P0-3: görevin konusuna göre sol simge (yalnız görünüm; görev metni ve sırası değişmez). Bilinmeyen tür: program.
+const GOREV_SIMGE = {
+  tarti: 'kilo', yemek: 'ogun', tamamla: 'ogun', oneri: 'tarif', olcu: 'olcu', su: 'su', adim: 'adim', hareket: 'adim',
+  ozet: 'takvimOnay', sayac: 'tencere', antrenman: 'spor', tahlil: 'rapor', haftalikMenu: 'haftalik',
+  ogunler3: 'ogun', hedef: 'ogun', protein: 'protein', sivi: 'su', olcu4: 'olcu', adimHedef: 'adim', cayseker: 'tencere',
+};
+export function gorevSimgesi(g) {
+  const tur = (x) => (x?.startsWith('kart:') ? 'kartlar' : x?.startsWith('tanis:') ? 'yardim' : GOREV_SIMGE[x]);
+  return tur(g?.eylem) || tur(g?.kontrol) || 'program';
+}
+
+// Tamamlanınca küçülme: 1,2 sn tam hâl ("tamam" okunur), sonra .kucuk (geçiş 0,45 sn) → 2 sn içinde biter.
+export const GOREV_KUCULME = { bekle: 1200, gecis: 450 };
+const BITTI_ANI = new Map();
+const azaltilmisHareket = () => typeof matchMedia === 'function' && !!matchMedia('(prefers-reduced-motion: reduce)')?.matches;
+// Bugün çizildikten sonra çağrılır: data-kucul taşıyan kartı süresi dolunca küçültür.
+export function gorevKuculBaslat(kok) {
+  const el = kok?.querySelector?.('.gorev-satir[data-kucul]');
+  if (!el) return;
+  setTimeout(() => { el.classList.add('kucuk'); el.removeAttribute('data-kucul'); }, Math.max(0, +el.dataset.kucul || 0));
 }
 
 // Denetim 8 / C10: görev kartının üst satırı her profilde tek biçim (program haftası, rutin ve tanışma sorusu dahil).
