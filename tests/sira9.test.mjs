@@ -132,3 +132,38 @@ test('P1-2: program sürerken ölçü günleri programdan (1, 14, 28); ölçü a
   store.guncelle((s) => { s.program.aktif = false; });
   assert.equal(calc.sonrakiOlcuGunu(a), gunNo(29), '1. gündeki ölçüden 14 günde bir: 15, 29');
 });
+
+// ---------- 3. P1-2: program bitişi ----------
+test('P1-2: 28. günün görevleri bitince "Programı bitirdin" ve "Bir ayda ne değişti" bir kez', async () => {
+  await kur('y9-28');
+  const a = anahtar();
+  assert.equal(pr.programGunu(a), 28);
+  assert.ok(pr.gunTamamMi(a), '28. günün görevleri bitti (ölçü, özet, tartı)');
+  const b = pr.programBitisi(a);
+  assert.ok(b && b.kilo < 0 && b.bel === 0, JSON.stringify(b));
+  let html = ciz(bugunV);
+  assert.match(metin(html), /Programı bitirdin/);
+  assert.match(metin(html), /Bir ayda ne değişti/);
+  assert.match(html, /data-program-bitti-kapat/);
+  // Kapatınca bir daha yok
+  store.guncelle((s) => { s.program.bitisGoruldu = a; });
+  html = ciz(bugunV);
+  assert.doesNotMatch(metin(html), /Programı bitirdin/);
+});
+
+test('P1-2: 28. gün görevler bitmeden kart yok; 29.–35. günde var, 36. günde yok; kayıt modunda kilo yok', async () => {
+  await kur('y9-28');
+  store.guncelle((s) => { s.olcum = s.olcum.filter((o) => o.t !== anahtar()); });
+  assert.equal(pr.gunTamamMi(anahtar()), false);
+  assert.equal(pr.programBitisi(anahtar()), null);
+  await kur('y9-29');
+  assert.ok(pr.programBitisi(anahtar()));
+  assert.equal(pr.programBitisi(gunNo(36)), null);
+  store.guncelle((s) => { s.profil.saglik = { hamile: true }; });
+  const b = pr.programBitisi(anahtar());
+  assert.equal(b.kayitModu, true);
+  assert.equal(b.kilo, null);
+  const kart = /data-program-bitis[\s\S]*?<\/section>/.exec(ciz(bugunV))?.[0] || '';
+  assert.match(metin(kart), /28 günün 28 gününde yazdın/);
+  assert.doesNotMatch(metin(kart), /trend|bel\b|kg/i);
+});

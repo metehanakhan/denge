@@ -394,6 +394,41 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   if (isaretle) isaretDegistir(a, 'ozet', true);
 }
 
+// ---------- Program bitişi (Sıra 9 / P1-2, KOORDINASYON §8.9) ----------
+// 28. günün görevleri bitince (ya da 29.–35. günde, kapatılana kadar) Bugün'ün üstünde bir kez "Programı bitirdin" kartı
+// ve "Bir ayda ne değişti": trend kilo (programın ilk tartısından bugüne), bel (programdaki ilk ölçüden son ölçüye), kayıt
+// ve tamamlanan gün sayısı. Kayıt modunda (hamilelik / emzirme) kilo ve bel yok, yalnız kayıt.
+export const PROGRAM_BITIS_SON_GUN = 35;
+export function programBitisi(a = anahtar(), s = store.get()) {
+  const bas = s.program?.baslangic;
+  const n = programGunu(a);
+  if (!bas || !s.program.aktif || !n || n < PROGRAM_GUN || n > PROGRAM_BITIS_SON_GUN || s.program.bitisGoruldu) return null;
+  if (n === PROGRAM_GUN && !gunTamamMi(a)) return null;
+  const gunler = Array.from({ length: PROGRAM_GUN }, (_, i) => gunEkle(bas, i));
+  const kayit = gunler.filter((d) => gunToplam(d).kayit > 0).length;
+  const tamam = gunler.filter((d) => tamamlanmis(d)).length;
+  if (kayitModu(s.profil)) return { kayit, tamam, kilo: null, bel: null, kayitModu: true };
+  const tr = trend().filter((x) => x.t >= bas);
+  const kilo = tr.length >= 2 ? Math.round((tr.at(-1).trend - tr[0].trend) * 10) / 10 : null;
+  const bl = (s.olcum || []).filter((o) => o.t >= bas && o.bel != null && o.bel !== '');
+  const bel = bl.length >= 2 ? Math.round((bl.at(-1).bel - bl[0].bel) * 10) / 10 : null;
+  return { kayit, tamam, kilo, bel, kayitModu: false };
+}
+export function programBitisKarti(a = anahtar()) {
+  if (a !== anahtar()) return '';
+  const b = programBitisi(a);
+  if (!b) return '';
+  const rakam = (deger, birim, ad) => `<div><b>${deger}<small> ${birim}</small></b>${ad}</div>`;
+  const kutular = b.kayitModu ? [rakam(b.kayit, '/ 28 gün', 'kayıt'), rakam(b.tamam, 'gün', 'tamamlandı')]
+    : [b.kilo != null ? rakam(isaretli(b.kilo), 'kg', 'trend') : rakam(b.kayit, '/ 28 gün', 'kayıt'),
+      b.bel != null ? rakam(isaretli(b.bel), 'cm', 'bel') : rakam(b.tamam, 'gün', 'tamamlandı')];
+  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: 'Bir ayda ne değişti', baslik: 'Programı bitirdin', sinif: 'program-bitis',
+    metin: b.kayitModu ? `28 günün ${b.kayit} gününde yazdın. Kayıtların doktorunla konuşurken işine yarar.`
+      : `28 günün ${b.kayit} gününde yazdın. Bundan sonra haftalık rutin: her gün tartı ve kayıt, iki haftada bir ölçü.`,
+    gorsel: `<div class="ikili-rakam kucuk">${kutular.join('')}</div>`, kapatilabilir: 'data-program-bitti-kapat',
+    eylemler: [{ ad: 'Tamam', birincil: true, attr: 'data-program-bitti-kapat' }], veri: 'data-program-bitis' });
+}
+
 // ---------- Program genel görünümü ----------
 export function programAc() {
   const s = store.get();
