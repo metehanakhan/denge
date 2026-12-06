@@ -1804,14 +1804,25 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .kutu-alt .kutu-not { min-width: 0; }
 .kutu-su .kutu-alt .kutu-eylem { width: 32px; height: 32px; min-height: 32px; }
 
-/* Günün görevi: tek satır */
-.gorev-satir { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-style: solid; }
-.gorev-satir .gs-metin { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: none; border: 0; padding: 0; color: var(--metin); font: inherit; min-width: 0; }
+/* Günün görevi: tek satır. Sıra 4 / P0-3: göstergenin hemen altında ince satır; solda simge, ortada görev, sağda işaret.
+   Hepsi bitince 1,2 sn sonra .kucuk (0,45 sn geçiş): simge ve "Yarın" satırı kapanır, kart incelir. Azaltılmış harekette
+   JS küçük hâli doğrudan çizer, genel kural geçişi de kapatır. */
+.gorev-satir { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 10px; border-style: solid; transition: padding var(--gs-gecis) var(--egri), gap var(--gs-gecis) var(--egri); --gs-gecis: .45s; }
+.gorev-satir .gs-simge { flex: none; width: 32px; display: grid; place-items: center; overflow: hidden; transition: width var(--gs-gecis) var(--egri), opacity .3s var(--egri), margin var(--gs-gecis) var(--egri); }
+.gorev-satir .gs-metin { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; background: none; border: 0; padding: 0; color: var(--metin); font: inherit; min-width: 0; }
 .gorev-satir .gs-metin span, .gorev-satir .esnek > span { font-size: .75rem; color: var(--metin-2); }
-.gorev-satir .gs-metin b, .gorev-satir .esnek > b { font-weight: 600; }
-.gorev-satir .metin-dugme { flex: none; }
+.gorev-satir .gs-metin b, .gorev-satir .esnek > b { font-weight: 600; line-height: 1.3; }
+.gorev-satir .metin-dugme { flex: none; min-height: 36px; padding: 0 2px; font-size: .8125rem; }
+.gorev-satir .gorev-isaret { width: 30px; height: 30px; transition: width var(--gs-gecis) var(--egri), height var(--gs-gecis) var(--egri), background var(--gecis), border-color var(--gecis); }
 .gorev-satir.bitti .gorev-isaret { background: var(--nane); border-color: var(--nane); color: var(--zemin); }
 .gorev-satir .esnek { display: flex; flex-direction: column; min-width: 0; }
+.gorev-satir .rozet { flex: none; }
+.gorev-satir .gs-alt { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--gs-gecis) var(--egri), opacity .3s var(--egri); }
+.gorev-satir .gs-alt > span { min-height: 0; overflow: hidden; }
+.gorev-satir.kucuk { gap: 8px; padding-block: 6px; }
+.gorev-satir.kucuk .gs-simge { width: 0; opacity: 0; margin-right: -8px; }
+.gorev-satir.kucuk .gs-alt { grid-template-rows: 0fr; opacity: 0; }
+.gorev-satir.kucuk .gorev-isaret { width: 24px; height: 24px; }
 
 /* =====================================================================================================
    R5 — Öğünler ve yemek ekle
