@@ -107,7 +107,7 @@ for (const profil of PROFIL) for (const tema of TEMA) for (const g of GENISLIK) 
     }
     if (e.sonra) { await js(e.sonra); await bekle(e.bekle || 600); }
     const bulunan = await ortala(e);
-    const yazi = await js(`const x = document.querySelector(${JSON.stringify(bulunan)}); return x ? x.innerText.replace(/\\s+/g, ' ').slice(0, 170) : '(yok)'`);
+    const yazi = bulunan === '(yok)' ? '(hedef yok)' : await js(`const x = document.querySelector(${JSON.stringify(bulunan)}); return x ? x.innerText.replace(/\\s+/g, ' ').slice(0, 170) : '(yok)'`);
     raporlar.push(`${e.id} ${profil} [${bulunan}]: ${yazi}`);
     await writeFile(dosya(e.id, g, tema, profil), await t.goruntu()); sayi++;
     await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier });
