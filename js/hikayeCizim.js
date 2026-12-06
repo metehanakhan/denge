@@ -269,9 +269,10 @@ export function liste(satirlar, arti = false) {
   const g = l.map(([ad, deger, renk], i) => {
     const y = bas + i * (yuk + ara);
     const n = renk ? `<circle class="${RENK[renk] || 'hk-v'}" cx="60" cy="${y + yuk / 2}" r="10"/>` : '';
+    const ds = renk ? 'hk-yazi' : 'hk-v-t'; // Sıra 10: renk noktalı satırda değer nötr (yoğunluk: sarı değer yeşil noktayla çelişiyordu)
     const yazilar = tek
-      ? yazi(x0, y + 32, ad, { boy: 16, agirlik: 700, hiza: 'start' }) + yazi(x1, y + 32, deger, { sinif: 'hk-v-t', boy: 16, hiza: 'end' })
-      : yazi(x0, y + 25, ad, { boy: sigdir(ad, 15, en), agirlik: 700, hiza: 'start' }) + yazi(x0, y + 46, deger, { sinif: 'hk-v-t', boy: sigdir(deger, 15, en), hiza: 'start' });
+      ? yazi(x0, y + 32, ad, { boy: 16, agirlik: 700, hiza: 'start' }) + yazi(x1, y + 32, deger, { sinif: ds, boy: 16, hiza: 'end' })
+      : yazi(x0, y + 25, ad, { boy: sigdir(ad, 15, en), agirlik: 700, hiza: 'start' }) + yazi(x0, y + 46, deger, { sinif: ds, boy: sigdir(deger, 15, en), hiza: 'start' });
     return `<g ${B(i * 0.3)}><rect class="hk-p" x="36" y="${y}" width="228" height="${yuk}" rx="16"/>${n}${yazilar}</g>`;
   }).join('');
   const sonY = bas + l.length * (yuk + ara) - ara;
