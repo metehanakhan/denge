@@ -453,3 +453,33 @@ test('P1-11: yarın için tek öneri kuralları; 1. hafta ve kayıt modunda kalo
   store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'kullanici'; });
   assert.match(pr.gorevSatiri(anahtar(), 21), /data-gunu-tamamla/);
 });
+
+// ---------- 13. P1-12: bildirimler ----------
+const planGunleri = (kod, gun = 7, simdi = new Date()) => bildirim.bildirimPlani(simdi, gun).filter((x) => Math.floor(x.id / 100) === kod).map((x) => anahtar(x.zaman));
+test('P1-12: haftalık bildirim program sürerken programın özet gününde; ölçü günü tek işlevden', async () => {
+  await kur('y9-17', 6);
+  const a = anahtar(); // 17. gün
+  assert.deepEqual(planGunleri(4), [gunNo(21)], 'program haftasının özet günü (21.), pazartesi değil');
+  assert.deepEqual(planGunleri(5), [], 'ölçü 28. gün, 7 günlük planın dışında');
+  assert.equal(calc.sonrakiOlcuGunu(a), gunNo(28));
+  // Program bittikten sonra rutinin pazartesisi
+  await kur('y9-29', 6);
+  const pzt = planGunleri(4);
+  assert.equal(pzt.length, 1);
+  assert.equal(tarihten(pzt[0]).getDay(), 1);
+});
+
+test('P1-12: 3. ve 7. günde dönüş hatırlatması; akşam bildirimi kendiliğinden tamamlanan günde gelmez', async () => {
+  await kur('y9-donus', 6);
+  const a = anahtar(); // 13. gün, son kayıt 7. gün (6 gün önce)
+  assert.deepEqual(planGunleri(8), [gunNo(14)], '7. gün (son kayıt + 7); 3. gün geçti');
+  assert.ok(!planGunleri(3).includes(gunNo(14)), 'o gün olağan akşam bildirimi yok');
+  // Bugün üç ana öğün yazıldı (tamamlanmış sayılır): bugünün akşam bildirimi gelmez
+  await kur('y9-9', 6);
+  const b = anahtar();
+  assert.equal(calc.tamamlanmis(b), true);
+  assert.equal(store.get().gunler[b].tamam, false);
+  assert.ok(!planGunleri(3).includes(b), 'kendiliğinden tamamlanmış gün');
+  assert.ok(planGunleri(3).includes(gunEkle(b, 1)));
+  assert.deepEqual(planGunleri(8), [gunEkle(b, 3), gunEkle(b, 7)]);
+});

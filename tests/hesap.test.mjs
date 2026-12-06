@@ -447,8 +447,9 @@ test('hatırlatmalar: 7 günlük plan, akıllı susturma, pazartesi ve ölçü g
   const tur = (kod) => plan.filter((x) => Math.floor(x.id / 100) === kod);
   assert.equal(tur(1).length, 7, 'her gün tartı');
   assert.equal(tur(2).length, 7);
-  assert.equal(tur(4).length, 1, 'haftada bir pazartesi');
-  assert.equal(new Date(tur(4)[0].zaman).getDay(), 1);
+  // Sıra 9 / P1-12: program sürerken haftalık değerlendirme programın özet gününde (11. gün → 14. gün)
+  assert.equal(tur(4).length, 1, 'haftada bir');
+  assert.equal(anahtar(new Date(tur(4)[0].zaman)), gunEkle(bugun, 3), 'programın 14. günü (özet)');
   assert.equal(tur(5).length, 1, 'tek ölçü günü');
   assert.equal(anahtar(new Date(tur(5)[0].zaman)), gunEkle(bugun, 3), 'programın 14. günü (Sıra 9 / P1-2: ölçü günü programdan, calc.js sonrakiOlcuGunu)');
   assert.equal(tur(6).length, 0, 'su varsayılan kapalı');
@@ -459,7 +460,9 @@ test('hatırlatmalar: 7 günlük plan, akıllı susturma, pazartesi ve ölçü g
   plan = b.bildirimPlani(simdi);
   assert.equal(tur(1).length, 6);
   assert.equal(tur(2).length, 6);
-  assert.equal(tur(3).length, 6);
+  // Sıra 9 / P1-12: son kayıt bugün; 3. ve 7. gün akşam bildirimi yerine bir kez dönüş hatırlatması
+  assert.equal(tur(3).length, 5);
+  assert.deepEqual(tur(8).map((x) => anahtar(new Date(x.zaman))), [gunEkle(bugun, 3), gunEkle(bugun, 7)]);
   // Geçmiş saatler planlanmaz
   const aksam = new Date(); aksam.setHours(23, 30, 0, 0);
   assert.ok(b.bildirimPlani(aksam).every((x) => x.zaman > aksam));
