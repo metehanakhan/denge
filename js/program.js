@@ -461,14 +461,48 @@ export function gorevKarti(a) {
     </section>`;
 }
 
-// Bugün (R4): günün görevi tek satır, tek dokunuş. Sıradaki yapılmamış görev; daireye dokun işaretle,
+// Sıra 3 / P0-2 (30 günlük yolculuk denetimi): görevler günün saatine göre sıralanır. Gruplar görevin kontrolünden:
+//   sabah  : tartı (aç karnına; 05:00–11:59 arasında en öne)
+//   aksam  : "Günü tamamla" (17:00'den sonra en öne)
+//   gunSonu: yalnız gün tamamlanınca işaretlenebilen görevler (hedef, şekerli içecek, çay şekeri): hiçbir saatte sıradakini
+//            engellemez, hep en sonda; başka açık görev kalmayınca görünür
+//   gun    : gerisi (kart, yazma, su, adım, ölçü, özet, tanışma sorusu…)
+// Aynı gruptaki görevler PROGRAM'daki (content.js) sırayla gelir; program listesi ve görev kartı o sırayı korur.
+export const GOREV_SAAT = { sabahBas: 5, sabahBit: 12, aksamBas: 17 };
+const GUN_SONU = new Set(['hedef', 'sivi', 'cayseker']);
+export function gorevGrubu(g) {
+  const k = g?.kontrol || '';
+  if (k === 'tarti') return 'sabah';
+  if (k === 'tamam') return 'aksam';
+  if (GUN_SONU.has(k)) return 'gunSonu';
+  return 'gun';
+}
+// Saate göre grup sırası (küçük önce). Gece yarısından sabah 5'e kadar akşam sayılır (gün henüz kapanmadı).
+function grupSirasi(saat) {
+  if (saat >= GOREV_SAAT.sabahBas && saat < GOREV_SAAT.sabahBit) return { sabah: 0, gun: 1, aksam: 2, gunSonu: 3 };
+  if (saat >= GOREV_SAAT.sabahBit && saat < GOREV_SAAT.aksamBas) return { gun: 0, sabah: 1, aksam: 2, gunSonu: 3 };
+  return { aksam: 0, gun: 1, sabah: 2, gunSonu: 3 };
+}
+// Görev dizinlerinin gösterim sırası (gununGorevleri().gorevler içindeki dizinler). Bugün değilse PROGRAM sırası.
+export function gorevSirasi(gorevler, { saat = new Date().getHours(), bugun = true } = {}) {
+  const dizin = gorevler.map((_, i) => i);
+  if (!bugun) return dizin;
+  const s = grupSirasi(saat);
+  return dizin.sort((x, y) => s[gorevGrubu(gorevler[x])] - s[gorevGrubu(gorevler[y])] || x - y);
+}
+// Sıradaki açık görevin dizini (yoksa -1)
+export function siradakiGorev(gg, a, durumlar = gg.gorevler.map((g) => gorevTamam(g, a)), saat = new Date().getHours()) {
+  return gorevSirasi(gg.gorevler, { saat, bugun: a === anahtar() }).find((i) => !durumlar[i]) ?? -1;
+}
+
+// Bugün (R4): günün görevi tek satır, tek dokunuş. Sıradaki yapılmamış görev (P0-2: saate göre); daireye dokun işaretle,
 // metne dokun ilgili işi aç; "Nasıl?" anlatımı. Hepsi bittiyse kısa kutlama satırı. Program ayrıntısı rozetten.
-export function gorevSatiri(a) {
+export function gorevSatiri(a, saat = new Date().getHours()) {
   const gg = gununGorevleri(a);
   if (!gg) return '';
   const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
   const biten = durumlar.filter(Boolean).length, n = gg.gorevler.length;
-  const i = durumlar.findIndex((x) => !x);
+  const i = siradakiGorev(gg, a, durumlar, saat);
   const etiket = gg.rutin ? 'Günün görevi' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`;
   if (i < 0) {
     const yarin = gununGorevleri(gunEkle(a, 1));
@@ -479,13 +513,15 @@ export function gorevSatiri(a) {
   const g = gg.gorevler[i];
   return `<section class="kart gorev-kart gorev-satir">
     <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
-    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten + 1, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
+    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
     ${g.nasil ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
   </section>`;
 }
 
-// Denetim 8 / C10: görev kartının üst satırı her profilde tek biçim (program haftası, rutin ve tanışma sorusu dahil)
-export const gorevUstSatiri = (sira, n) => `Bugünün görevi · ${sira}/${n}`;
+// Denetim 8 / C10: görev kartının üst satırı her profilde tek biçim (program haftası, rutin ve tanışma sorusu dahil).
+// Sıra 3 / P0-2: sayaç biten görev sayısı ("1/3 tamam"). Eskiden sıradaki görevin numarasıydı; son açık görev listenin
+// başındayken "4/4" yazıyordu.
+export const gorevUstSatiri = (biten, n) => `Bugünün görevi · ${biten}/${n} tamam`;
 
 // Bugün ekranındaki tıklamaları karşılar; işlediyse true döner.
 export function gorevTiklama(e, a, eylemler) {

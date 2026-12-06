@@ -78,9 +78,9 @@ test('onay: js/ içinde yerel confirm() ve alert() çağrısı yok', () => {
 });
 
 // Kimlik kuralı: "A · B · C" biçiminde ara noktayla birleştirilmiş meta yazı yok (virgül ya da ayrı satır)
-// İstisna (koordinatör kararı, Denetim 8): C10 görev üst satırı "Bugünün görevi · 2/3" ve C20 Öğünler özeti "992 yenen · 1.960 hedef"
+// İstisna (koordinatör kararı, Denetim 8): C10 görev üst satırı "Bugünün görevi · 1/3 tamam" (Sıra 3 / P0-2 sayacı) ve C20 Öğünler özeti "992 yenen · 1.960 hedef"
 // Yalnız izinli parça dizgeden çıkarılır; dizgenin geri kalanında "·" varsa yine yakalanır (K3: dar istisna)
-const ARA_NOKTA_IZINLI = [/^`Bugünün görevi · \$\{sira\}\/\$\{n\}`$/g, /<span class="oo-ayrac" aria-hidden="true">·<\/span>/g];
+const ARA_NOKTA_IZINLI = [/^`Bugünün görevi · \$\{biten\}\/\$\{n\} tamam`$/g, /<span class="oo-ayrac" aria-hidden="true">·<\/span>/g];
 export const araNoktaKalir = (d) => ARA_NOKTA_IZINLI.reduce((x, r) => x.replace(r, ''), d).includes('·');
 test('dil: kullanıcı metinlerinde ara nokta (·) ile birleştirme yok', () => {
   const kotu = [];
@@ -88,8 +88,9 @@ test('dil: kullanıcı metinlerinde ara nokta (·) ile birleştirme yok', () => 
   assert.deepEqual(kotu, []);
 });
 test('dil: ara nokta istisnası dar; izinli parça dışındaki "·" yakalanır (K3)', () => {
-  assert.equal(araNoktaKalir('`Bugünün görevi · ${sira}/${n}`'), false);
-  assert.equal(araNoktaKalir('`Bugünün görevi · ${sira}/${n} · bugün`'), true);
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${biten}/${n} tamam`'), false);
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${sira}/${n}`'), true, 'eski sayaç biçimi artık izinli değil');
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${biten}/${n} tamam · bugün`'), true);
   assert.equal(araNoktaKalir('<span class="oo-ayrac" aria-hidden="true">·</span><span>hedef</span>'), false);
   assert.equal(araNoktaKalir('<span class="oo-ayrac" aria-hidden="true">·</span><span>hedef · bugün</span>'), true);
   assert.equal(araNoktaKalir('`Bugünün görevi · ${x}`'), true, 'başka biçim izinli değil');
