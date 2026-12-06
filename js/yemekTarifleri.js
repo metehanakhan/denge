@@ -2082,7 +2082,7 @@ export const YEMEK_TARIFLERI = {
   },
   'patates-kizartmasi': {
     porsiyon: 2, sure: 40, pismisG: 260,
-    gerekce: 'Patates iki kez kızarırken suyunun yarısından fazlasını kaybeder (600 g → ~260 g) ve ~40 g yağ çeker.',
+    gerekce: 'Patates iki kez kızarırken suyunun yarısından fazlasını kaybeder (600 g çiğ patates, yaklaşık 260 g kalır) ve ~40 g yağ çeker.',
     malzemeler: [
       m('patates-cig', 600, '3 büyük patates'),
       m('ayicek-yagi', 40, 'kızartma yağından çekilen, ~3 yemek kaşığı'),
