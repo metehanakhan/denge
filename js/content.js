@@ -144,6 +144,17 @@ export const GIYIM_BOLGELERI = [
     ],
   },
 ];
+// Sıra 0b (H2/H4, güvenlik): hamilelikte ve emzirmede (kayıt modu) bel ve yağ oranı ölçütleri geçerli değil. Bu dört
+// bölgenin "Neden önemli?" metni (ölçü hikâyesinin son kartı ve bölge kartı) kayıt modunda değişir; ölçü girişi açık.
+// Kayıt modu sorgusu calc.js'ten kurulur (content.js bağımlılıksız kalır; sorgu yoksa kilo verme metni).
+let kayitSorgusu = () => false;
+export const kayitSorgusuKur = (f) => { kayitSorgusu = f; };
+export const OLCU_NEDEN_KAYIT = 'Hamilelikte bel ve yağ oranı ölçütleri geçerli değil. Ölçünü yine yazabilir, değişimi doktorunla konuşabilirsin.';
+for (const r of BOLGELER.filter((x) => ['boyun', 'bel', 'karin', 'kalca'].includes(x.id))) {
+  const { neden, onem } = r;
+  Object.defineProperty(r, 'neden', { enumerable: true, get: () => (kayitSorgusu() ? OLCU_NEDEN_KAYIT : neden) });
+  Object.defineProperty(r, 'onem', { enumerable: true, get: () => (kayitSorgusu() ? OLCU_NEDEN_KAYIT : onem) });
+}
 export const TUM_BOLGELER = [...BOLGELER, ...GIYIM_BOLGELERI];
 
 // Kısa dersler. Bugün ekranında her gün biri gösterilir.
@@ -312,6 +323,11 @@ export const KAYIT = {
   cumle: 'Hamilelik ve emzirme döneminde kilo vermeye yönelik hedef koymuyoruz.',
   not: 'Ne kadar yiyeceğini ve kilo değişimini doktorunla ya da diyetisyeninle belirle; Kiloa kayıtlarını tutar.',
   harcama: 'günlük harcaman',
+  // Sıra 0b (H1–H3): kapanan kartların yerine gelen satırlar
+  oruc: 'Hamilelik ve emzirmede aralıklı oruç önerilmez.',
+  ramazan: 'Hamilelik ve emzirmede oruç önerilmez, bu yüzden Ramazan modu kapalı. Oruç tutmayı düşünüyorsan önce doktorunla konuş.',
+  olcut: 'Hamilelikte bel ve yağ oranı ölçütleri geçerli değil.',
+  kuvvet: 'Başlamadan önce doktorunla konuş.',
 };
 export const KAYIT_HAFTALARI = [1, 2, 3, 4].map((no) => ({
   no, ad: no === 1 ? 'Kayıt haftası' : `${no}. kayıt haftası`,

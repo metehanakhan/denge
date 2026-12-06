@@ -2,7 +2,7 @@
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER, ramazanMi } from './store.js';
 import { modDurumu, modAcigi, RAMAZAN_DAGILIM } from './mod.js';
 import { FOODS } from './foods.js';
-import { PROGRAM } from './content.js'; // yalnız program uzunluğu (bütçe haftası); content.js içe aktarım yapmaz
+import { PROGRAM, kayitSorgusuKur } from './content.js'; // program uzunluğu (bütçe haftası) ve Sıra 0b kayıt sorgusu; content.js içe aktarım yapmaz
 
 import { yagOrani, kgEnerji, kalman, guvenDuzeyi, Hall } from './enerji.js';
 export const KCAL_KG = 7700; // yedek: yağ kütlesi bilinmiyorsa. Enerji 2.0'da kg başına enerji yağ oranına bağlı: kgEnerjisi()
@@ -79,6 +79,8 @@ export function proteinKademesi(p, a = anahtar()) {
 // yanıltır ve hedefi düşürebilir. Bu yüzden yalnız formül kullanılır, haftalık kontrol ve modlar (bakım, mola) devre dışı.
 // Kaynak: ACOG Committee Opinion 548 (2013) ve IOM 2009, gebelikte kilo verme diyeti önerilmez; ihtiyaç doktorla belirlenir.
 export const kayitModu = (p = store.get().profil) => !!p?.saglik?.hamile;
+// Sıra 0b: ölçü bölgelerinin "Neden önemli?" metni (content.js) kayıt modunu buradan sorar
+kayitSorgusuKur(() => kayitModu());
 
 export function plan(p = store.get().profil) {
   const formul = tdeeFormul(p);

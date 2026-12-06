@@ -884,6 +884,8 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .anahtar-dugme input:checked + span { background: var(--nane); }
 .anahtar-dugme input:checked + span::after { transform: translateX(22px); }
 .anahtar-dugme input:focus-visible + span { outline: 2px solid var(--metin); outline-offset: 2px; }
+.anahtar-dugme input:disabled { cursor: not-allowed; }
+.anahtar-dugme input:disabled + span { opacity: 0.45; }
 .mod-kart.basari { border-color: rgb(52 211 153 / .5); }
 .mod-kart.uyari { border-color: rgb(251 191 36 / .5); }
 

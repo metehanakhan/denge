@@ -209,7 +209,8 @@ export function render(kok) {
   // Kilo dışı ilerleme (form testi + bel) ve kas koruma
   const ff = formFarki(s);
   const { son: sonOl, ilk: ilkOl } = sonOlcumler();
-  const belFark = sonOl.bel != null && ilkOl.bel != null ? sonOl.bel - ilkOl.bel : null;
+  // Sıra 0b (H2): hamilelikte bel değişimi ilerleme ölçütü değil; kayıt modunda bel satırı yok
+  const belFark = !kayit && sonOl.bel != null && ilkOl.bel != null ? sonOl.bel - ilkOl.bel : null;
   const fz = formZamani(s);
   const nd = nabizDususu(s, bugun);
   const nsvSatir = (ad, ilk, son, fark, birim, iyi) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${ondalik(ilk)} – ${ondalik(son)} ${birim}</span></span><span class="sag-deger ${iyi ? 'iyi' : iyi === false ? 'uyari' : ''}">${isaretli(fark)}${birim ? `<span class="birim">${birim}</span>` : ''}</span></div>`;
@@ -248,7 +249,8 @@ export function render(kok) {
   const oBas = tumO[0] && oBasHam < tumO[0].t ? tumO[0].t : oBasHam;
   const olcuNoktalar = tumO.filter((x) => x.t >= oBas && x.t <= oBit);
   const oFark = tumO.length >= 2 ? tumO.at(-1).y - tumO[0].y : null;
-  const olcuKart = ayrintiKart('olcu', { ikonAd: 'mezura', baslik: `Ölçü değişimi: ${esc(bolgeAd)} <span class="g-donem">(cm)</span>`, deger: oFark != null ? `${sayiYaz(oFark, 1)} cm` : '', sinif: 'g-kart', veri: 'data-tur="olcu"' }, `
+  // Sıra 0b (H2): kayıt modunda (hamilelik / emzirme) "Ölçü değişimi" kartı yok; ölçü girişi Ölçüm'de açık
+  const olcuKart = kayit ? '' : ayrintiKart('olcu', { ikonAd: 'mezura', baslik: `Ölçü değişimi: ${esc(bolgeAd)} <span class="g-donem">(cm)</span>`, deger: oFark != null ? `${sayiYaz(oFark, 1)} cm` : '', sinif: 'g-kart', veri: 'data-tur="olcu"' }, `
       <div class="g-bas"><span></span><a class="metin-dugme" href="#/vucut">Manken</a></div>
       <div class="cip-sira" data-olcu-cipler style="margin-block:var(--b-2) var(--b-1)">${BOLGELER.filter((r) => sonO[r.id] != null || r.id === 'bel').map((r) => `<button class="cip" data-olcu="${r.id}" aria-pressed="${r.id === olcuBolge}">${r.ad}</button>`).join('')}</div>
       <div class="g-ana"><div class="g-ana-sol"><div class="g-deger" data-g-deger>${tumO.length ? ondalikSabit(tumO.at(-1).y) : '—'}<small>cm</small></div><div class="g-aciklama" data-g-alt>${tumO.length ? `${tarihYaz(tumO.at(-1).t, true)}, son ölçü` : 'Henüz ölçü yok'}</div></div>

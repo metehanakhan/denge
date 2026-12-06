@@ -221,3 +221,98 @@ test('İlerleme: hedefe yolculuk yerine "Doktorunla belirlediğin plan"; enerji 
   assert.match(k, /const kasKart = !kasIc \|\| kayit \?/);
   assert.equal(KAYIT.baslik, 'Doktorunla belirlediğin plan');
 });
+
+// ---------- Sıra 0b: hamilelik / emzirme güvenlik eki (H1–H4) ----------
+const { antrenmanBaslangici, antrenmanHaftasi } = await import('../js/antrenman.js');
+const { TUM_BOLGELER, OLCU_NEDEN_KAYIT } = await import('../js/content.js');
+const { ramazanMi, kayitDuzelt } = await import('../js/store.js');
+
+test('0b H4: yasak listesi oruç, 16:8, yağ oranı ve bel / boy yakalar; gerekçe satırları serbest', () => {
+  for (const x of ['Aralıklı oruç', '16:8', 'Orucu başlat', 'Hesaptaki yağ oranı', 'Vücut yağı nedir?', 'Bel / boy oranı', 'Bel / kalça oranı 0,85 altı hedef', 'Bel hedefi'])
+    assert.notDeepEqual(tara(x), [], x);
+  for (const x of [KAYIT.oruc, KAYIT.ramazan, KAYIT.olcut, KAYIT.kuvvet, OLCU_NEDEN_KAYIT]) assert.deepEqual(tara(x), [], x);
+  assert.equal(KAYIT.oruc, 'Hamilelik ve emzirmede aralıklı oruç önerilmez.');
+  assert.equal(KAYIT.olcut, 'Hamilelikte bel ve yağ oranı ölçütleri geçerli değil.');
+  assert.equal(KAYIT.kuvvet, 'Başlamadan önce doktorunla konuş.');
+});
+
+test('0b H1: kayıt moduna geçişte süren oruç durur, Ramazan modu kapanır ve etkin olmaz; öbür kullanıcıda aynı', () => {
+  const bugun = anahtar();
+  const ramazan = { acik: true, bas: gunEkle(bugun, -3), bit: gunEkle(bugun, 20), sahur: '04:30', iftar: '19:30' };
+  // Hamile değil: oruç sürer, Ramazan bugün etkin
+  store.sifirla();
+  store.guncelle((s) => { s.profil = { ...s.profil, ...PROFILLER.emziren, saglik: {}, ramazan }; s.oruc.baslangic = Date.now() - 3600000; });
+  assert.ok(store.get().oruc.baslangic, 'hamile olmayanın orucu sürer');
+  assert.equal(ramazanMi(bugun), true);
+  // Profilde "Hamileyim ya da emziriyorum" seçilir (Daha > Profil ve kurulum store.guncelle ile yazar)
+  store.guncelle((s) => { s.profil.saglik = { hamile: true }; });
+  assert.equal(store.get().oruc.baslangic, null, 'oruç durduruldu');
+  assert.equal(store.get().profil.ramazan.acik, false, 'Ramazan modu kapandı');
+  assert.equal(store.get().profil.ramazan.bas, ramazan.bas, 'tarihleri saklı');
+  // Elle açılmaya çalışılsa da (eski yedek, doğrudan yazım) Ramazan modu etkin olmaz
+  store.get().profil.ramazan.acik = true;
+  assert.equal(ramazanMi(bugun), false, 'kayıt modunda Ramazan yok');
+  // Yedekten dönüşte de
+  const v = kayitDuzelt({ profil: { saglik: { hamile: true }, ramazan: { ...ramazan } }, oruc: { baslangic: 123, gecmis: [] } });
+  assert.equal(v.oruc.baslangic, null);
+  assert.equal(v.profil.ramazan.acik, false);
+});
+
+test('0b H1: Daha\'da oruç kartı yerine tek satır; Modlar\'da Ramazan kapalı ve gerekçeli', () => {
+  const d = oku('views/daha.js');
+  assert.match(d, /\$\{kayitModu\(p\) \? ORUC_KAYIT : ramazanMi\(\) \? '' : orucKart\(s\)\}/);
+  assert.match(d, /const ORUC_KAYIT = `<section[^`]*data-oruc-kayit>[^`]*\$\{KAYIT\.oruc\}/);
+  const m = oku('modEkran.js');
+  assert.match(m, /\$\{pl\.kayit \? `<div class="kart duz yigin"[^`]*data-rz-kayit>[\s\S]*?<input type="checkbox" disabled[\s\S]*?\$\{KAYIT\.ramazan\}/);
+  assert.match(oku('store.js'), /guncelle\(fn\) \{\s*fn\(durum\);\s*kayitDuzelt\(durum\);/, 'her yazımda kayıt kuralı');
+});
+
+test('0b H2: Ölçüm\'de vücut kompozisyonu ve bel hedefleri yok, tek satır; İlerleme\'de bel kartı ve bel satırı yok', () => {
+  const v = oku('views/vucut.js');
+  assert.match(v, /const gosterge = kayitModu\(p\) \? OLCUT_KAYIT : `\s*<section class="kart" data-tur="kompozisyon">/);
+  assert.match(v, /const OLCUT_KAYIT = `<section[^`]*data-olcut-kayit>[^`]*\$\{KAYIT\.olcut\}/);
+  const i = oku('views/ilerleme.js');
+  assert.match(i, /const olcuKart = kayit \? '' : ayrintiKart\('olcu'/);
+  assert.match(i, /const belFark = !kayit && /);
+  const o = oku('olcumModu.js');
+  assert.match(o, /const bb = son\.bel && !kayit \?/);
+  assert.match(o, /const yd = \(son\.bel \|\| son\.karin\) && !kayit \?/);
+  // Ölçü girişi açık: Ölçülerim listesi ve manken kayıt modunda da çiziliyor
+  assert.match(v, /\$\{liste\}\$\{gosterge\}/);
+});
+
+test('0b H2/H4: ölçü hikâyelerinin "Neden önemli?" metni kayıt modunda bel ve yağ oranı hedefi söylemez', () => {
+  kur('hamile', 10);
+  for (const id of ['boyun', 'bel', 'karin', 'kalca']) {
+    assert.equal(TUM_BOLGELER.find((x) => x.id === id).neden, OLCU_NEDEN_KAYIT, id);
+    assert.deepEqual(tara(konular()['olcu-' + id].kartlar.map(kartMetni).join('\n')), [], id);
+  }
+  // Öbür kullanıcı: metin aynı
+  store.sifirla();
+  assert.match(TUM_BOLGELER.find((x) => x.id === 'bel').neden, /bel\/boy oranı 0,5/);
+});
+
+test('0b H3: kayıt modunda ev kuvvet programı kendiliğinden başlamaz, görevlerde kuvvet günü yok, doktor satırı var', () => {
+  const { bugun } = kur('hamile', 20); // kilo verme programında 15. gün antrenman başlardı
+  assert.equal(antrenmanBaslangici(), null, 'kendiliğinden başlamaz');
+  assert.equal(antrenmanHaftasi(bugun), 0);
+  const b = store.get().program.baslangic;
+  for (let i = 0; i < 35; i++) {
+    for (const g of pr.gununGorevleri(gunEkle(b, i))?.gorevler || []) assert.notEqual(g.kontrol, 'antrenman', `${i + 1}. gün`);
+  }
+  // Elle başlatılırsa ("Şimdi başla") program o günden sayılır
+  store.guncelle((s) => { s.antrenman = { baslangic: bugun, gecmis: [] }; });
+  assert.equal(antrenmanHaftasi(bugun), 1);
+  // Öbür kullanıcı: rehberli programın 3. haftasında başlar (değişmedi)
+  store.guncelle((s) => { s.profil.saglik = {}; s.antrenman = { baslangic: null, gecmis: [] }; });
+  assert.equal(antrenmanBaslangici(), gunEkle(b, 14));
+  assert.match(oku('views/vucut.js'), /\$\{kayitModu\(\) \? `<p[^`]*data-kuvvet-doktor>[^`]*\$\{KAYIT\.kuvvet\}<\/b><\/p>` : ''\}\s*<div class="ikili-eylem"[^>]*>\s*<button class="dugme hayalet" data-kuvvet-hareketler>/, 'doktor satırı düğmelerden önce');
+});
+
+test('0b H4: KAYIT_DISI_KARTLAR yağ oranı, bel hedefi ve oruç kartlarını içerir; Yardım sözlüğü de süzülür', () => {
+  const d = oku('views/daha.js');
+  const set = /export const KAYIT_DISI_KARTLAR = new Set\(\[([\s\S]*?)\]\)/.exec(d)[1];
+  for (const id of ['hafta-sonu', 'plato', 'kucuk', 'kotu-gun', 'olcu', 'zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy']) assert.ok(set.includes(`'${id}'`), id);
+  assert.match(d, /Object\.entries\(SOZLUK\)\.filter\(\(\[id\]\) => !\(kayitModu\(\) && KAYIT_DISI_KARTLAR\.has\('sozluk-' \+ id\)\)\)/);
+  for (const id of ['zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy', 'olcu']) assert.equal(ulasilir(id), false, id);
+});
