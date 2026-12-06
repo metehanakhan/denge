@@ -189,6 +189,8 @@ test('bilgi kutusu: başlık, metin, "Bugün dene"; eşlenmeyende boş; kaçış
   assert.equal(D.tarifDersKutusu('menemen'), '');
   assert.match(D.besinDersKutusu(by.get('kola'), { kayit: false }), /data-ders="7"/);
   assert.equal(D.dersKutusu(null), '');
+  assert.match(h, /846 kcal/, 'sayı ile birim arasında bölünmez boşluk');
+  assert.ok(!/\d kcal/.test(D.tarifDersKutusu('firin-sutlac-az-sekerli', { kayit: false })), 'tatlı kutusunda "241 kcal" bölünmez');
   assert.match(D.dersKutusu({ no: 1, baslik: '<x>', metin: 'a&b', dene: 'c.' }), /&lt;x&gt;.*a&amp;b/s);
 });
 

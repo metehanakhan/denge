@@ -38,6 +38,9 @@ export const YERLER = [
   ['beden-takvim', 'daha', ac('/js/bedenEkran.js', 'm.bedenTakvimiAc()')],
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
+  // Sıra 7: mutfak dersi kutusu tarif kartında (lahmacun) ve porsiyon alt sayfasında (kola)
+  ['tarif-kart-ders', 'daha', ac('/js/haftalikEkran.js', "m.tarifDetayAc('lavas-lahmacun')")],
+  ['porsiyon-ders', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('kola'), { tarih: a, ogun: 'ogle' })")],
   ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form'].map((t) => [t, 'vucut', ac('/js/saglikEkran.js', `m.saglikAc('${t}')`)]),
   ['adim', 'bugun', ac('/js/adimEkran.js', 'm.adimDetayAc(a)')],
   ['antrenman', 'vucut', ac('/js/antrenmanEkran.js', 'm.antrenmanAc(a)')],

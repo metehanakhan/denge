@@ -288,10 +288,12 @@ export function gununDersi(programGunu, secenek) {
 
 // ---------- Bilgi kutusu ----------
 // Tek, küçük kutu: başlık, 1–2 cümle, "Bugün dene: …". Sekme ana ekranlarında değil; tarif ve alt sayfalarda.
+// Sayı ile birimi arasında bölünmez boşluk: dar ekranda "241 / kcal" diye kırılmasın (Sıra 5 hafifSatiri ile aynı kural).
+const bolunmez = (s) => s.replace(/(\d) (kcal|mg|g|kg|saat|dk|hafta|gün|lahmacun|bardak|dilim|yeşil)(?=[\s.,;:]|$)/g, '$1 $2');
 export function dersKutusu(d) {
   if (!d) return '';
   return `<aside class="oneri ders-kutu" data-ders="${d.no}" aria-label="Mutfak dersi: ${esc(d.baslik)}">${ikon('kitap')}<div>
-    <b>${esc(d.baslik)}</b><p>${esc(d.metin)}</p><p class="ders-dene"><span>Bugün dene:</span> ${esc(d.dene)}</p></div></aside>`;
+    <b>${esc(d.baslik)}</b><p>${bolunmez(esc(d.metin))}</p><p class="ders-dene"><span>Bugün dene:</span> ${bolunmez(esc(d.dene))}</p></div></aside>`;
 }
 export const tarifDersKutusu = (id, secenek) => dersKutusu(tarifDersi(id) ? ders(tarifDersi(id), secenek) : null);
 export const besinDersKutusu = (b, secenek) => dersKutusu(besinDersi(b) ? ders(besinDersi(b), secenek) : null);
