@@ -45,7 +45,7 @@ export const Y9 = {
   // P1-6: 9. gün, gün tamamlandı, kcal bandın üstünde (hedef görevi kaçtı)
   'y9-9-asim': { gun: 9, bugunKcal: 'asim', bugunTamam: true },
 };
-export const Y9_OLCU = { boyun: 44.5, bel: 124, karin: 128, kalca: 126 };
+export const Y9_OLCU = { boyun: 43.1, bel: 117.3, karin: 121.7, kalca: 119.9 }; // yapay, ondalıklı (kimsenin ölçüsü değil)
 export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile', ...Object.keys(Y9)];
 // Sıra 3 yapay senaryoları (uydurma veri, kimsenin ölçüsü değil)
 export const YOLCULUK_FAZLA = 2900;
