@@ -47,8 +47,10 @@ export const HAFTALAR_K = [
 export const DINLENME = { set: 45, hareket: 60 };
 
 // Programın başlangıcı: elle başlatıldıysa o gün; değilse rehberli programın 3. haftası (15. gün).
+// Sıra 0b (H3): hamilelikte ve emzirmede (kayıt modu, saglik.hamile) program kendiliğinden başlamaz; yalnız elle.
 export function antrenmanBaslangici(s = store.get()) {
   if (s.antrenman?.baslangic) return s.antrenman.baslangic;
+  if (s.profil?.saglik?.hamile) return null;
   if (s.program?.aktif && s.program?.baslangic) return gunEkle(s.program.baslangic, 14);
   return null;
 }
