@@ -233,6 +233,8 @@ export function yedekGecikmesi() {
 
 // Daha > "Yedekle ve taşı" satırı (UYARI_KARTLARI): en yeni yedek (elle ya da otomatik), yaşı ve durum
 export const YEDEK_ESKI_GUN = 14;
+// Sıra 10: Bugün'deki yedek kartı kapatılınca bu kadar gün çıkmaz (s.yedekErtele = kapatıldığı gün)
+export const YEDEK_ERTELE = 7;
 export function yedekDurumu(s = store.get(), bugun = anahtar()) {
   const adaylar = [
     s.sonOtoYedek && { tur: 'oto', t: s.sonOtoYedek, z: s.sonOtoYedekZaman },
