@@ -36,7 +36,8 @@ function aramaDizini() {
   return dizin.liste;
 }
 
-// Sorgunun her sözü için puan: adın ana sözüyle tam eşleşme > ana sözün başı > parantez içi > adın içinde > arama anahtarı.
+// Sorgunun her sözü için puan: adın ana sözüyle tam eşleşme (6) > ana sözün başı ya da parantez içi söz (4) > arama anahtarı
+// sözü ya da parantez içi söz başı (3) > adın içinde geçme ya da anahtar söz başı (2).
 // Yalnız kategoride geçen söz eler ama puan vermez. Ad sorguyla başlıyorsa ve son kullanılanlarda ise ek puan; kısa ad önde.
 // Tam söz: iyelik ekli hali de sayılır ("pilav" → "pilavı", "kebap" → "kebabı", "köfte" → "köftesi").
 const YUMUSAMA = { p: 'b', t: 'd', k: 'g' };
