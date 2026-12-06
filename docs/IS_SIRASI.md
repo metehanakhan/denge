@@ -103,7 +103,18 @@ Kurallar:
 Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sırasına dokunmaz. Döngü, gizlilik ve gönderim kuralları yukarıdakilerle aynı. Rapor notlara "G —" başlığıyla yazılır.
 - Dal: `gorsel/tarifler`. Taban: `on/1.15.0`'ın son ucu; her gün bir kez on/1.15.0'dan alır. Dokunduğu dosyalar: `foods.js` (yalnız yeni malzemeler ve görsel alanları), `tarifler.js`, tarif ve besin ayrıntı ekranları, `img/yemek/`, `img/malzeme/`, `docs/gorsel/`.
 - G1. [HAZIR 4aee4da] Liste: `docs/gorsel/LISTE.md` (tarifli ve fotoğraflı kayıtlar). Fotoğraf kaynak kuralları: KOC_PAKETI §5.2.
-- G2. [HAZIR 67174de, on/1.15.0'a birleşti 1997562 (kullanıcı "uygula artık"); G PİLOT — ONAY BEKLİYOR, rapor notlarda] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
+- G2. [KABUL 16:40, koordinatör: 8/10 fotoğraf eşleşiyor, set tek tip, zeminler onaylı, ayrıntı sayfası çok iyi; düzeltmeler G2b'de] [HAZIR 67174de, on/1.15.0'a birleşti 1997562 (kullanıcı "uygula artık"); G PİLOT — ONAY BEKLİYOR, rapor notlarda] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
+- G2b. [ ] **[DÜZELT 16:40] Pilot düzeltmeleri (gorsel/tarifler, sonra on/1.15.0'a birleştir).**
+  - (a) **Eşleşmiyor: baklava.** Fotoğraf cevizli tek dilim, kayıt fıstıklı. Fıstıklı baklava fotoğrafı bul (üstten, tabakta, yeşil fıstık görünür). Bulunamazsa EKSIK.md'ye yaz ve tasarlanmış yer tutucu kullan.
+  - (b) **Eşleşmiyor: zeytinyağlı taze fasulye.** Fotoğrafta domates ve soğan yok, koyu yeşil ve otlu; makarnaya ya da pesto soslu fasulyeye benziyor (Pexels başlığı da "pasta"). Türk usulü fotoğraf gerekiyor: domates ve soğanla, kırmızımsı sosla, yassı fasulye. Bulunamazsa EKSIK.md.
+  - (c) **Ev ölçüsü yuvarlaması yanlış.** `olcuOlcekle` küçük kesirleri ¼'e yuvarlıyor. Örnekler (1 porsiyon): Kısır'da bulgur 33 g için "¼ su bardağı + ¾ yemek kaşığı" yazıyor; bu ≈ 47 g, %40 fazla. Mercimek çorbasında mercimek 31 g için "¼ su bardağı + ½ yemek kaşığı" yazıyor; bu ≈ 54 g, %70 fazla. Kural:
+    - su bardağı kesri ¼'ün altındaysa yemek kaşığına çevir (1 su bardağı = 16 yemek kaşığı);
+    - yemek kaşığı ½'nin altındaysa tatlı kaşığına çevir;
+    - sonuç ½'lik adımlarla yazılsın, ör. "2,5 yemek kaşığı".
+    - Test: her malzemede, ölçeklenen ev ölçüsünün gram karşılığı gram sütununa ±%15 içinde olsun. 1, 2 ve tam tarif porsiyonlarında bütün pilot tarifler denetlensin.
+  - (d) **Sayfa başında tabak kesiliyor.** 16:10 kırpmada kısır ve mercimek tabağının üstü ve altı kesik. Sayfa başında tabak bütün görünsün: tabak yüksekliği kadrajın en çok %92'si, kalan alan zemin dokusuyla dolsun. Kare küçük resim aynı kalır.
+  - (e) Malzeme satırlarındaki harf daireleri ("B", "D") G5'e kadar kalır, sorun değil.
+  - Önce/sonra: 3 tarif, 360/412, iki tema.
 - G3. [ ] KOÇ PAKETİ 1'in 19 tarifine fotoğraf ve görsel tarif sayfası. **Tarif ve malzeme verisini A'nın Sıra 5 ajanı (`sira5/hafif-tarifler`) yazıyor; G veriyi yeniden yazmaz.** O dal birleşince üstüne kurulur. Fotoğraflar §5.2 "tek tip set" kuralına uyar.
 - G4. [ ] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
 - G5. [ ] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
@@ -130,6 +141,7 @@ Saatler Türkiye saati (sohbet kaydının zaman damgasından).
 
 - [ ] **6 Aralık ~11:30** · "kanka bir yeni sürüm canlıya alsana ne var ne yok göreyim bir tüm gece çalıştın neler değiştir görmek istiyorum canlıda" → A sordu; kullanıcı seçti: "Hepsi, ön sürüm APK" (on/1.15.0 + on/1.16.0 birleşik, v1.16.0-on Pre-release; main ve canlı site değişmez). Sonra koordinatörün KALICI GÖNDER v1.14.2 maddesi için de kullanıcı "Evet, canlıya al" dedi → v1.14.2 yayınlandı (Gönderim). **v1.16.0-on, koordinatör onayından geçmemiş arayüz içerir; kullanıcının açık isteğiyle yalnız ön sürüm olarak çıkar.**
 - [ ] **6 Aralık ~13:15** · "geliştirmeye devam ediyormuyuz" → durum verildi; iş sürüyor.
+- [ ] **6 Aralık ~15:30** · "artık işleri bitir baba öyle haberdar et canlıya alınca iş kalmasın canlıya Alın" → **Kullanıcı kararı: 1.16.0 kalıcı sürüm olarak canlıya alınır** (main, Pages, Latest); "koordinatör onayı olmadan canlıya çıkmaz" kuralını bu sürüm için kullanıcı kendisi kaldırdı. Önce kalan A işleri: Sıra 17 (Z6-F2 klipleri) ve 20 (yapay örnek kilo ve boy) ajanlarda; birleşme testleri. Sonra v1.16.0-on (K9), CI ve imza; ardından kalıcı v1.16.0. A'da olmayanlar canlıdan sonraya kalır: 12 (koordinatör teftişi), 16 (`referans.py` bekliyor), 19 (`LISTE_Z5.md` bekliyor), G3–G5 (G penceresi).
 
 - [ ] **6 Aralık 00:40** · "lütfen popüler tarifleri diyet için gerçek verileri büyük hassasiyet ile araştır bana öğretici bilgi dolu uygulama yap … yazdığın uygulama benim koçum olsun hayatım değişsin" → koordinatör araştırdı ve yazdı: `docs/besin/KOC_PAKETI.md`; Sıra 5 ve 7.
 - [ ] **6 Aralık 00:41** · "1 haftalık besinim yanı sıra 1 aylık rutinimi içmem gereken suyu atmam gereken adımı spor gitmem gereken günü dinlenmem gereken herşeyi mükemmeliyetlikle hazırlat" → `KOC_PAKETI.md` §2; Sıra 6.
@@ -171,6 +183,8 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 
 - [HAZIR a107ebc] ajan a086e · `sira6b/planim-ekleri` (taban on/1.16.0 77b8468) · "Sıra 6b: (a) tek kaynak adım hedefi, 60+ 8.000; (b) Bugünün planı simge + sayı, en çok 4 kelime, K8'e yolculuk-15; (c) 30 gün takviminde ay adı ve durum anahtarı; (d) plan bitince 30 gün tamam sayfası; önce/sonra docs/tasarim/onay/sira6b/" · Sıra 6b
 - [HAZIR a718721, 25bd08c, a3f723e] ajan a057f · on/1.15.0 (`../uygulama-115`) · "Sıra 8: claude/anlatim-cilasi-e6d14b'yi on/1.15.0'a birleştir; anlatım tarafı korunur, güvenlik (KAYIT_DISI_KARTLAR, hamile-yasak) ve Sıra 1/2/9 mantığı ezilmez; küp şeker 2,8 g tek değer; bütün kapılar" · Sıra 8
+- [ ] ajan ac603 · `sira20/yapay-ornek` (taban on/1.16.0) · "Sıra 20: demo ve profillerde başlangıç kilosu yapay 114 kg, boy yapay 181 cm; türeyen sayılar calc.js ile yeniden; §4 referans tablosu güncellenir; kalan rastlantılar raporda değersiz; gizlilik denetimi" · Sıra 20 (kullanıcı ~15:30 "işleri bitir … canlıya alın")
+- [ ] ajan a1936 · `sira17/govde-klipleri` (taban on/1.16.0) · "Z6-F2 kalan 11 gövde ölçüsü klibi, pilot hatla, ≤ 400 KB, servis çalışanı önbelleği, yüklenmezse çizim yedek; üretilemeyenler raporda" · Sıra 17 (aynı kullanıcı görevi)
 - [ ] ajan ac425 · on/1.16.0 (`../uygulama-116`) · "Birleşme sonrası 4 düşen birim testi: anlatım çeşitliliği (protein, makro, gorev-antrenman, neden-yagsiz aynı iskelet), ders 3 küp şeker 2,8 g ≈ 11 kcal, Sıra 9 P1-7 ve P1-9 testleri İlerleme sekmelerine göre" · v1.16.0-on ön sürümü (kullanıcı görevi ~11:30)
 
 ## Gönderim
