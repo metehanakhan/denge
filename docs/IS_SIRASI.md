@@ -70,7 +70,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - `hikaye-tasma` temiz olmalı.
    - Planın "günün dersi" alanına bağlanır.
    - Sürüm: Koç paketi 1.16.0'a girer, 1.15.0 kalıcı sürümünü bekletmez.
-8. [ ] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
+8. [HAZIR d8104cd, dal claude/anlatim-cilasi-e6d14b] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
 9. [ ] **30 günlük yolculuk P1 (12 madde):** Denetim notundaki sırayla, ayrı commit'ler. Önce aynı ekranda iki adım hedefi ve ölçü gününün üç yerde farklı olması (tutarlılık), sonra kalanlar.
 10. [ ] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
 11. [HAZIR ff3a574 (is/c)] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
