@@ -96,6 +96,18 @@
       ],
       "ek": false,
       "alt": "Yuvarlak tahtada dilimlenmiş lahmacun, limon ve maydanozla, tam üstten"
+    },
+    {
+      "id": "baklava",
+      "kaynak": "pexels-20202751",
+      "url": "https://images.pexels.com/photos/20202751/pexels-photo-20202751.jpeg",
+      "daire": [
+        0.652,
+        0.366,
+        0.288
+      ],
+      "ek": false,
+      "alt": "Yeşil tabakta dört dilim fıstıklı havuç dilimi baklava, tam üstten"
     }
   ]
 }
