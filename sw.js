@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta.
-const SURUM = 'denge-v1.15.0';
+const SURUM = 'denge-v1.16.0';
 const DOSYALAR = [
   './',
   './index.html',

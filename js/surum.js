@@ -1,6 +1,6 @@
 // Sürüm, depo ve platform bilgisi tek yerde.
 // SURUM, sw.js'deki önbellek sürümüyle aynı tutulur (APK'nın versionName'i sw.js'den okunur).
-export const SURUM = '1.15.0';
+export const SURUM = '1.16.0';
 
 // GitHub deposu "kullanici/depo". GitHub Actions derlerken bunu çalıştığı deponun adıyla değiştirir;
 // yerelde kendi deponu yazabilirsin. Güncelleme denetimi bu depo üzerinden yapılır.
