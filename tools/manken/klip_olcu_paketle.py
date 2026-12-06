@@ -77,7 +77,9 @@ def main():
         kap = json.load(open(os.path.join(klasor, 'kaplama.json'), encoding='utf-8'))
         hedef = kap['cevre_tam']
         son = math.ceil(hedef) - 1                       # 0 ucunun solundaki en büyük tam santimetre çizgisi
-        cizgiler = range(son - 4, son + 1)
+        # Son 3 çizgi (2 cm): uzuvlarda şerit yakın çekimde kıvrılır; 4–5 çizgiye doğru uydurmak ön kolda 1,6 mm
+        # sapma veriyordu (geometri değil ölçüm yöntemi). Gövdede de aynı yöntem.
+        cizgiler = range(son - 2, son + 1)
         okuma = {'kesit_cevresi_cm': hedef, 'balon': balon_yazi(hedef)}
         for ad, png, olc in (('yakin_cekim', 'oku.png', 'olcum_oku'), ('kare_2_95', f'{P.SONUC:04d}.png', 'olcum_kare')):
             try:
@@ -95,6 +97,9 @@ def main():
         if 'hata' in okuma['yakin_cekim']:
             raise SystemExit(f'{b}: yakın çekimde okuma noktası ölçülemedi')
         json.dump(okuma, open(os.path.join(klasor, 'okuma.json'), 'w', encoding='utf-8', newline=''), ensure_ascii=False, indent=1)
+        if '--okuma' in arg:                             # yalnız okuma denetimi (kodlama yok)
+            ozet.setdefault(b, {})['okuma'] = {k: v.get('okunan_cm') for k, v in okuma.items() if isinstance(v, dict)}
+            continue
         ad = AD[b]
         ozet[b] = {'ad': ad, 'cevre': round(hedef, 2), 'balon': okuma['balon'], 'isaret': kap.get('isaret', []),
                    'cizgi': kap.get('cizgi'), 'okuma': {k: v.get('okunan_cm') for k, v in okuma.items() if isinstance(v, dict)},
@@ -125,7 +130,8 @@ def main():
                 P.serit_yap(tema, ham, oku, s)
                 print('şerit', os.path.relpath(s, os.path.join(KOK, '..', '..')))
         json.dump(ozet, open(ozet_yol, 'w', encoding='utf-8', newline=''), ensure_ascii=False, indent=1)
-    js_yaz(ozet)
+    if '--okuma' not in arg:
+        js_yaz(ozet)
 
 
 if __name__ == '__main__':
