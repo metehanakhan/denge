@@ -219,7 +219,7 @@ function bilgi(b) {
     ],
     lif: [
       v(C.lifTabagi([['brokoli', 'sebze'], ['elma', 'meyve'], ['baklagil', 'baklagil'], ['tamekmek', 'tam tahıl']]), 'Lif: tokluğun gizli kahramanı', 'Sebze, meyve, baklagil ve tam tahıl midede hacim yapar.'),
-      v(C.lifToplam(lifP.map(([s, g]) => [s, g, s]), b.lif), `Günde ${b.lif} g lif hedefle`, 'Bu dört porsiyon seni hedefe yaklaştırır. Lif kan şekerini dengeler, uzun süre tok tutar.'),
+      v(C.lifToplam(lifP.map(([s, g]) => [s, g, s]), b.lif), `Günde ${b.lif} g lif hedefle`, 'Her porsiyon lif hedefine bir parça ekler. Lif kan şekerini dengeler, uzun süre tok tutar.'),
     ],
     aksam: [
       v(C.aclikEgrisi(), 'Akşam açlığına plan', 'Gün boyu az yiyip akşam aşırı yemek çok yaygındır.'),
@@ -461,10 +461,13 @@ function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
 // ölçü değişimi (kayıt yoksa örnek)
 function bolgeNedenCizim(r, b) {
   const navyE = ['boyun', 'karın', 'boy'], navyK = ['boyun', 'bel', 'kalça', 'boy'];
-  if (r.id === 'boyun') return C.formulParca(b.cins === 'k' ? navyK : navyE, 'boyun', { ust0: `${b.cins === 'k' ? 'kadında' : 'erkekte'} Navy formülü` });
-  if (r.id === 'karin') return C.formulParca(navyE, 'karın', { ust0: 'erkekte Navy formülü' });
-  if (r.id === 'kalca') return C.formulParca(navyK, 'kalça', { ust0: 'kadında Navy formülü' });
-  if (r.id === 'bel') return C.oranGosterge(b.belBoy);
+  // Sıra 0b H2/H4: kayıt modunda (hamilelik / emzirme) yağ oranı formülü ve bel / boy göstergesi çizilmez; yalnız ölçü seyri
+  if (!b.kayit) {
+    if (r.id === 'boyun') return C.formulParca(b.cins === 'k' ? navyK : navyE, 'boyun', { ust0: `${b.cins === 'k' ? 'kadında' : 'erkekte'} Navy formülü` });
+    if (r.id === 'karin') return C.formulParca(navyE, 'karın', { ust0: 'erkekte Navy formülü' });
+    if (r.id === 'kalca') return C.formulParca(navyK, 'kalça', { ust0: 'kadında Navy formülü' });
+    if (r.id === 'bel') return C.oranGosterge(b.belBoy);
+  }
   const l = b.olcumler.map((o) => o[r.id]).filter((v) => v > 0);
   return C.olcuDegisim(l, { duz: r.id === 'bilek' });
 }

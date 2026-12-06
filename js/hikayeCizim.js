@@ -455,7 +455,7 @@ export function zincir(adlar = ['Huawei Health', 'Health Sync', 'Health Connect'
     const ad2 = b.length ? `${yazi(x(n) + 29, 156, a, { boy: 13, agirlik: 700 })}${yazi(x(n) + 29, 173, b.join(' '), { boy: 13, agirlik: 700 })}` : yazi(x(n) + 29, 156, a, { boy: 13, agirlik: 700 });
     return `<g ${B(n * 0.25)}><rect class="${RENK[renkler[n]] || 'hk-p'}" x="${x(n)}" y="70" width="58" height="58" rx="16"/>${simge(n)}${ad2}</g>`;
   }).join('');
-  const oklar = adlar.slice(1).map((_, n) => `<path class="hk-cs" d="M${x(n) + 60} 99 h9 M${x(n) + 65} 94 l5 5 l-5 5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const oklar = adlar.slice(1).map((_, n) => `<path class="hk-dol hk-cs" style="--uz:24;--son:0" d="M${x(n) + 60} 99 h9 M${x(n) + 65} 94 l5 5 l-5 5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
   return S(kutu + oklar);
 }
 // Android ayar ekranı (geniş telefon): başlıkta Kiloa; soluk satırlar arasında açılacak anahtar(lar) ve dokunma halkası.
