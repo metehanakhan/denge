@@ -212,8 +212,8 @@ export function kuralKarti(a = anahtar()) {
   const ilac = ilacDozuUyarisi(a);
   if (ilac) return kocKarti({
     seviye: 'saglik', simge: ilac.seker ? 'sekerIlac' : 'tansiyon', sinif: 'kural-kart', veri: 'data-kural="ilac"', kapatilabilir: 'data-kural-kapat="ilac"',
-    baslik: 'Kilonun %5’ini verdin: ilaç dozunu doktorunla konuş', // eşik ILAC_DOZ_YUZDE; ek sayıya göre değişmesin
-    metin: 'Kilo verdikçe şeker ve tansiyon ilaçlarının dozu fazla gelebilir. Kontrolünü öne al; dozu kendin değiştirme.',
+    baslik: 'İlaç dozunu doktorunla konuş', // eşik ILAC_DOZ_YUZDE (%5); başlık 2 satıra sığsın, sayı metinde
+    metin: 'Başlangıç kilonun %5’ini verdin. Kilo verdikçe şeker ve tansiyon ilaçlarının dozu fazla gelebilir; kontrolünü öne al, dozu kendin değiştirme.',
     not: ilac.seker ? 'Titreme, terleme ya da baş dönmesi olursa şekerini ölç.' : 'Baş dönmesi ya da halsizlik olursa tansiyonunu ölç.',
     eylemler: [{ ad: 'Anladım', birincil: true, attr: 'data-kural-kapat="ilac"' }],
   });

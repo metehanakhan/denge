@@ -393,7 +393,8 @@ test('P1-10: antrenman kapısı (kalpte doktor onayı, şeker ilacında şeker n
   const u = koc.ilacDozuUyarisi(anahtar());
   assert.ok(u && u.yuzde >= 5 && u.seker, JSON.stringify(u));
   const kk = kocEkran.kuralKarti(anahtar());
-  assert.match(metin(kk), /ilaç dozunu doktorunla konuş/);
+  assert.match(metin(kk), /İlaç dozunu doktorunla konuş/);
+  assert.match(metin(kk), /%5’ini verdin/);
   store.guncelle((s) => { s.profil.ilacDozGoruldu = anahtar(); });
   assert.equal(koc.ilacDozuUyarisi(anahtar()), null, 'bir kez');
   store.guncelle((s) => { s.profil.ilacDozGoruldu = null; s.profil.saglik = { hamile: true, insulin: true }; });
