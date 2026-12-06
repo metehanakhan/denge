@@ -16,6 +16,10 @@ const KAPANMA = 4000;
 let acik = null;
 
 export const okundu = (id, s = store.get()) => !!s.okunanHikayeler?.[id];
+// Sıra 10 (Denetim 8 Paket 1 teftişi, P2): sayı ile ölçü birimi bölünmez boşlukla bağlanır; "kcal." satırda tek kalmaz
+// (yoğunluk 2. kart "20 ve 60 kcal.", yolculuk 2. kart "≈ 2.345 kcal."). Bütün kartların başlık, metin ve küçük notunda.
+const BIRIM_BAG = /(\d)[ \t]+(kcal|kg|g|cm|mg|ml|L)(?=[\s.,;:!?)’”]|$)/g;
+export const birimBagla = (m) => String(m ?? '').replace(BIRIM_BAG, '$1 $2');
 // Açık hikâyenin denetimi (tools/hikaye-tasma.mjs; başka modülün açtığı hikâyeler için)
 export const acikHikaye = () => acik;
 
@@ -47,7 +51,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
       <div class="hk-sahne">${kartlar.map((k, n) => `
         <article class="hk-kart" aria-hidden="${n !== baslangic}">
           <div class="hk-gorsel">${k.gorsel || ''}</div>
-          <div class="hk-metin"><h2>${esc(k.baslik)}</h2>${k.seviye ? `<span class="hk-seviye kk-${k.seviye}">${esc(k.ust || '')}</span>` : ''}<p>${esc(k.metin)}</p>${k.kucuk ? `<p class="hk-kucuk">${esc(k.kucuk)}</p>` : ''}${eylemHtml(k, n)}</div>
+          <div class="hk-metin"><h2>${esc(birimBagla(k.baslik))}</h2>${k.seviye ? `<span class="hk-seviye kk-${k.seviye}">${esc(k.ust || '')}</span>` : ''}<p>${esc(birimBagla(k.metin))}</p>${k.kucuk ? `<p class="hk-kucuk">${esc(birimBagla(k.kucuk))}</p>` : ''}${eylemHtml(k, n)}</div>
         </article>`).join('')}</div>
       <div class="hk-dokun sol" aria-hidden="true"></div><div class="hk-dokun sag" aria-hidden="true"></div>
       <div class="hk-erisim"><button class="sr-only" data-hk-geri>Önceki kart</button><button class="sr-only" data-hk-ileri>Sonraki kart</button></div>
