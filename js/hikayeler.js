@@ -11,7 +11,7 @@ import { sayi, ondalik, tarihYaz, esc } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER, KAYIT } from './content.js';
 import * as C from './hikayeCizim.js';
 import { hareketPozSvg } from './hareketCizim.js';
-import { klipHtml, KLIPLI, bedenKlipHtml, bedenMedya, klipYolu } from './manken.js';
+import { klipHtml, KLIPLI, bedenKlipHtml, bedenKlipVar, bedenMedya, klipYolu } from './manken.js';
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
 import { disaridaVerisi } from './disarida.js';
@@ -482,7 +482,10 @@ function bolgeNedenCizim(r, b) {
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
   if (r.id === 'pantolonBel') return pantolonBeliKartlari(r, b, { eylem });
   const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
-  const ilk = !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
+  // Sıra 17: gövde klibi (erkek manken; yüklenemezse yakın çekim yerine geçer), yoksa eski temel klip ya da yakın çekim
+  const ilk = !r.giyim && bedenKlipVar(r.id, b.cins)
+    ? bedenKlipHtml(r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip', yedek: yakin(b.cins, r.id, 'dogru') })
+    : !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
   const k = [{ gorsel: ilk, baslik: `${r.ad}: doğru yer`, metin: r.adimlar[1] || r.adimlar[0] }];
   k.push({ gorsel: res('dogru', `${r.ad} duruş`), baslik: 'Duruş ve mezura', metin: r.adimlar[0], ...(r.adimlar[2] ? { kucuk: r.adimlar[2] } : {}) });
   if (r.adimlar[3]) k.push({ gorsel: res('dogru', `${r.ad} ölçüm`), baslik: 'Son adım', metin: r.adimlar[3] });

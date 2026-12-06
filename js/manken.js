@@ -755,15 +755,25 @@ export function klipHtml(cins, bolge, { etiket = '', azalt = azaltilmis(), tema 
 // Z6-F2 animasyonlu ölçü kartları (docs/PLAN_BEDEN2.md F2): Pages'ten medya/beden/<ölçü>-<tema>.webm|mp4|jpg.
 // WebM (VP9) önce, MP4 (H.264) yedek; servis çalışanı ilk izlemede kalıcı medya önbelleğine alır, sonra internetsiz
 // oynar. Azaltılmış harekette ya da veri tasarrufunda kendiliğinden oynamaz: poster ve "Oynat" düğmesi.
-export const BEDEN_KLIP = { pantolonBel: 'pantolon-beli' };
+// Sıra 17 (ANA_PLAN §3.5): kalan gövde ölçüleri aynı hattan (tools/manken/klip_olcu.py). Her biri ayrıca
+// <ad>-<tema>-bul.jpg (ölçüm modu "Bul": şerit yok) ve <ad>-<tema>-oku.jpg (0 ucunun yakın çekimi). Yalnız erkek
+// manken (koordinatör KARARLAR 4 (e): kadın manken 1.17.0 F3 ile); kadın kullanıcıda bu bölgelerde eski görseller kalır.
+export const BEDEN_KLIP = {
+  pantolonBel: 'pantolon-beli',
+  boyun: 'boyun', omuz: 'omuz', gogus: 'gogus', kol: 'pazu', onkol: 'on-kol', bilek: 'bilek',
+  karin: 'karin', kalca: 'kalca', uyluk: 'uyluk', baldir: 'baldir',
+};
+export const bedenKlipVar = (olcu, cins = 'e') => !!BEDEN_KLIP[olcu] && (olcu === 'pantolonBel' || cins === 'e');
 export const bedenMedya = (olcu, tema, ek) => `./medya/beden/${BEDEN_KLIP[olcu]}-${tema}${ek}`;
 const veriTasarrufu = () => typeof navigator !== 'undefined' && !!navigator.connection?.saveData;
-export function bedenKlipHtml(olcu, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), tema = temaAdi(), sinif = '' } = {}) {
+// yedek: klip yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) gösterilen mevcut çizim (yakın çekim görseli)
+export function bedenKlipHtml(olcu, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), tema = temaAdi(), sinif = '', yedek = '' } = {}) {
   if (!BEDEN_KLIP[olcu]) return '';
   const y = (ek) => bedenMedya(olcu, tema, ek);
   return `<figure class="klip ${sinif}" data-klip>
     <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('.jpg')}" width="720" height="720" aria-label="${etiket}">
       <source src="${y('.webm')}" type="video/webm"><source src="${y('.mp4')}" type="video/mp4"></video>
+    ${yedek ? `<img class="klip-yedek" src="${yedek}" alt="" decoding="async" loading="lazy">` : ''}
     <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
   </figure>`;
 }
