@@ -100,6 +100,8 @@ const EKMEK = () => besin('beyaz-ekmek', 25, 'k'); // 1 dilim
 const KOLA = () => besin('kola', 330, 'k'); // 1 kutu
 const YAG_KASIK = () => Math.round(besin('zeytinyagi', por('zeytinyagi', 1), 'k') / 10) * 10; // 1 yemek kaşığı (13,5 g, USDA) ≈ 120 kcal; content.js ve tarif hesabıyla aynı
 const SEKER_KUP = () => besin('seker', SAYAC.sekerKupG, 'k'); // 1 küp (Bugün sayacıyla aynı gram)
+// Kilo kaybının bileşimi (yağ payı): az ve yeterli protein; protein konusu ve protein terimi aynı satırları çizer
+const KAYIP_BILESIM = [['az protein', 0.62], ['yeterli protein', 0.9]];
 const PROTEIN = () => ({ tavuk: besin('tavuk-gogsu-izgara', 100, 'p'), yumurta: besin('haslanmis-yumurta', 50, 'p'), suzme: besin('suzme-yogurt', 150, 'p') });
 const yakin = (cins, bolge, hal) => `img/manken/yakin/${cins}-${bolge}-${hal}.webp`;
 const ogunSimdi = () => { const h = new Date().getHours(); return h < 11 ? 'kahvalti' : h < 16 ? 'ogle' : h < 21 ? 'aksam' : 'ara'; };
@@ -165,7 +167,7 @@ function bilgi(b) {
     ],
     protein: [
       b.kayit ? v(C.kas(), 'Protein kasını korur', 'Kaslar, kan ve dokular için gerekir. Her gün yeterli almak önemli.')
-        : v(C.kayipBilesimi([['az protein', 0.62], ['yeterli protein', 0.9]]), 'Kilo verirken kası koru', 'Diyette vücut kas da yakabilir. Yeterli protein bunu frenler.'),
+        : v(C.kayipBilesimi(KAYIP_BILESIM), 'Kilo verirken kası koru', 'Diyette vücut kas da yakabilir. Yeterli protein bunu frenler.'),
       v(C.ogunProtein([['kahvaltı', 'yumurta', `≈ ${2 * PROTEIN().yumurta} g`], ['öğle', 'tavuk', `≈ ${besin('tavuk-gogsu-izgara', 120, 'p')} g`], ['akşam', 'balik', `≈ ${besin('levrek-izgara', 110, 'p')} g`]]), 'Her öğüne bir avuç içi', 'Yumurta, tavuk, balık, yoğurt, lor, baklagil. Uzun süre tok tutar.'),
       v(!b.kayit && b.pl.proteinGKg && b.refKilo && !b.p.saglik?.bobrek
         ? C.denklem([`${sayi(Math.round(b.refKilo))} kg`, 'hedefe yakın kilo'], '×', [`${String(b.pl.proteinGKg).replace('.', ',')} g`, 'kilo başına'], [`${sayi(b.protein)} g`, 'günlük hedefin'], { renk: 'pr' })
@@ -252,7 +254,10 @@ function sozluk(b) {
         : v(C.halka(b.hedefBugun ? (b.hedefBugun - b.kalanK) / b.hedefBugun : 0, 'v', `${sayi(b.kalanK)} kcal`, 'kaldı'), `Bugün ${sayi(b.kalanK)} kcal kaldı`, `Günlük bütçen ${sayi(b.hedefBugun)} kcal. Bundan azını yersen eksik yağdan karşılanır.`),
     ],
     protein: [
-      v(C.kas(), 'Protein kasını korur', b.kayit ? 'Kaslar, kan ve dokular için gerekir; en uzun tok tutan besindir.' : 'Kilo verirken yeterli protein, kilonun yağdan gitmesine yardım eder.'),
+      // Birleşme (on/1.16.0): makro (?) bu kartı okur; kas çizimi dördüncü konuya yayılmasın diye kilo verirken protein
+      // konusunun kayıp bileşimi (aynı veri, KAYIP_BILESIM). Kayıt modunda kilo kaybı anlatılmaz: kas.
+      b.kayit ? v(C.kas(), 'Protein kasını korur', 'Kaslar, kan ve dokular için gerekir; en uzun tok tutan besindir.')
+        : v(C.kayipBilesimi(KAYIP_BILESIM), 'Protein kasını korur', 'Kilo verirken yeterli protein, kilonun yağdan gitmesine yardım eder.'),
       v(C.porsiyonlar([{ ik: 'tavuk', ad: '100 g tavuk', deger: `≈ ${PROTEIN().tavuk} g` }, { ik: 'yumurta', ad: '1 yumurta', deger: `≈ ${PROTEIN().yumurta} g` }, { ik: 'yogurt', ad: '1 kase süzme', deger: `≈ ${PROTEIN().suzme} g` }], { renk: 'pr', alt: 'protein' }), 'Nerelerde bulunur?', 'Et, tavuk, balık, yumurta, süt ürünleri ve baklagiller.', { kucuk: `Senin hedefin günde ${sayi(b.protein)} g.` }),
     ],
     karbonhidrat: [
