@@ -25,3 +25,6 @@ keystore.properties
 
 # Yeniden tasarım taslak görselleri (kişisel ad içerir; yalnızca yerel referans)
 docs/tasarim/yeni/*.png
+
+# Görsel kaynak fotoğrafları (lisans kaydı docs/gorsel/KAYNAKLAR.md; betik yoksa yeniden indirir)
+gorsel-kaynak/

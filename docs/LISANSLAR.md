@@ -50,3 +50,11 @@ Yalnız Android APK'ya derlenir; web sürümü bu paketleri yüklemez (eklenti y
 - **MPL-2.0:** dosya düzeyinde copyleft. Eklentiyi değiştirmeden kullanıyoruz; kaynak: https://github.com/Cap-go/capacitor-speech-recognition
 - **MIT:** https://github.com/capawesome-team/capacitor-plugins (paket `app-shortcuts`).
 - Kısayol simgeleri projenin kendi simge setinden (`js/simgeler.js`) `tools/android_hazirla.py` ile üretilir.
+
+## Yemek fotoğrafları — Pexels License (G penceresi)
+
+Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pexels'ten indirildi ve `tools/gorsel-hazirla.py` ile tek tip sete çevrildi (tabak dekupesi, ortak ölçek, gölge, hafif renk eşitlemesi; içerik değişmedi).
+
+- **Lisans:** Pexels License (https://www.pexels.com/license/). Ücretsiz; atıf zorunlu değil, düzenlemeye izin verir. Biz yine de her fotoğrafçıyı adıyla yazıyoruz.
+- **Tam kayıt:** `docs/gorsel/KAYNAKLAR.md` (dosya, kaynak sayfa, fotoğrafçı, lisans, indirme tarihi).
+- **Zeminler** (`img/yemek/zemin-*.webp`) bu projede üretildi.
