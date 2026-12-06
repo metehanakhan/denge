@@ -59,7 +59,7 @@ export function toparlanmaSatiri(a = anahtar()) {
   if (md.mod !== 'bakim') return '';
   const satir = (simge, yazi) => `<p class="kg-disarida kg-toparlanma" role="status">${ikon(simge, 'k')}<span>${yazi}</span></p>`;
   if (md.toparlanma) return satir('yaprak', md.toparlanma.kalanGun === 1 ? 'Mini toparlanmanın son günü' : `Mini toparlanma, ${md.toparlanma.kalanGun} gün kaldı`);
-  if (md.toparlanmaBitti) return satir('tamam', `Mini toparlanma bitti, hedefin yine ${sayi(plan(p).hedef)} kcal`);
+  if (md.toparlanmaBitti) return satir('tamam', 'Mini toparlanma bitti, yeniden bakımdasın');
   return '';
 }
 

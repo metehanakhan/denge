@@ -146,7 +146,7 @@ test('kabul: 14 gün hedef bakım kalorisinin 300 kcal altı, 15. gün kendiliğ
     assert.equal(calc.plan().hedef, bakim, `${i + 1}. gün bakım`);
     assert.ok(!calc.plan().mod.toparlanma);
     const b = metin(ciz());
-    assert.ok(b.includes(`Mini toparlanma bitti, hedefin yine ${sayi(bakim)} kcal`), `${i + 1}. gün dönüş satırı`);
+    assert.ok(b.includes('Mini toparlanma bitti, yeniden bakımdasın'), `${i + 1}. gün dönüş satırı`);
     assert.ok(!b.includes(KART));
   }
   gunAyarla(gunEkle(GUN, 17));
