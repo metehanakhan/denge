@@ -6,10 +6,10 @@ Eşleşen, lisanslı (Unsplash / Pexels / CC0), tam üstten ve tabakta bir foto�
 
 Koordinatör teftişi (16:40, G2b) iki fotoğrafı "eşleşmiyor" diye işaretledi; ikisi uygulamadan çıkarıldı, yerine tabak çizimi:
 
-- `baklava` (Baklava, fıstıklı): fotoğraf cevizli tek dilimdi. Aranan: üstten, tabakta, yeşil fıstığı görünen baklava.
+- ~~`baklava`~~: aynı akşam bulundu (Pexels 20202751, fıstıklı, üstten), `KAYNAKLAR.md`.
 - `zeytinyagli-taze-fasulye`: fotoğrafta domates ve soğan yoktu, koyu yeşil ve otluydu. Aranan: Türk usulü, domatesli ve soğanlı, kırmızımsı soslu yassı fasulye, üstten ve tabakta.
 
-Yeni arama 6 Aralık akşamı yapılamadı: makinedeki ağır iş yüzünden Pexels arama sayfası tarayıcıyı donduruyor. G4 partisinde yeniden aranacak.
+Taze fasulye için 6 Aralık akşamı Pexels'te "green beans tomato olive oil" ve "taze fasulye" tarandı: üstten, tabakta, domatesli Türk usulü bir fotoğraf yok. G4 partilerinde yeniden aranacak.
 
 ## Aramada zor çıkanlar (G4 için not)
 
