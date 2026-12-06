@@ -7,6 +7,7 @@ import { store, gun, uid, OGUNLER, saatEk } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
+import { TABAK_CIZIMI } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
@@ -14,7 +15,13 @@ const malzemeAdi = (fid) => (besinBy.get(fid)?.ad || fid).replace(/\s*\(.*\)$/, 
 
 export const ayrintiVar = (besin) => !!besin && besinBy.get(besin.id) === besin && !!(yemekTarifi(besin.id) || yemekGorseli(besin.id));
 
-// "3 orta kabak" × 0,5 → "1½ orta kabak". Sayılar ve "yarım" ölçeklenir; oran 1 ise metin aynen kalır.
+// Ev ölçüsünü porsiyonla ölçekler (koordinatör G2b-c). Tarifin kendi ev ölçüsü (oran 1) aynen kalır; ölçek değişince:
+// - Kaşık ve bardak (¼ çay kaşığından azsa yalnız gram): ölçünün tamamı yemek kaşığına çevrilir (1 su bardağı = 16 yemek kaşığı, 1 yemek kaşığı = 2 tatlı kaşığı,
+//   1 tatlı kaşığı = 2 çay kaşığı), oranlanır ve ±%15 içinde kalan en büyük birimle yazılır. Su bardağı ¼'ün altındaysa
+//   yemek kaşığı, yemek kaşığı ½'nin altındaysa tatlı kaşığı; kaşıklar ½'lik, bardak ¼'lük adımla ("2,5 yemek kaşığı").
+// - Adet (kabak, yumurta, demet) ¼'lük adımla; ±%15 tutmazsa ev ölçüsü yazılmaz, yalnız gram görünür.
+// - Gram ve hacim ("300 g", "2 litre") aynen oranlanır.
+// olcuOlcekleAyrinti → { metin, sapma }: sapma, yazılan miktarın gerçek miktara oranından 1 çıkarılmış hâli (test için).
 const KESIR = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 function guzelSayi(x) {
   if (x >= 10) return sayi(Math.round(x));
@@ -23,12 +30,68 @@ function guzelSayi(x) {
   const tam = Math.floor(r), kalan = +(r - tam).toFixed(2);
   return kalan ? `${tam || ''}${KESIR[kalan]}` : String(tam);
 }
-export function olcuOlcekle(metin, oran) {
-  if (!metin || Math.abs(oran - 1) < 1e-6) return metin || '';
-  return metin
-    .replace(/(^|\s)yarım(?=\s)/gi, (_, b) => `${b}${guzelSayi(0.5 * oran)}`)
-    .replace(/\d+(?:,\d+)?/g, (s) => guzelSayi(parseFloat(s.replace(',', '.')) * oran));
+const virgul = (x) => String(x).replace('.', ',');
+const BIRIM_YK = [['su bardağı', 16], ['yemek kaşığı', 1], ['tatlı kaşığı', 0.5], ['çay kaşığı', 0.25]];
+const SAYI = String.raw`(\d+(?:,\d+)?|yarım)`;
+const sayiOku = (s) => (s.toLocaleLowerCase('tr') === 'yarım' ? 0.5 : parseFloat(s.replace(',', '.')));
+const KASIK_RE = new RegExp(String.raw`${SAYI}\s*(su bardağı|yemek kaşığı|tatlı kaşığı|çay kaşığı)`, 'gi');
+const KUTLE_RE = /(\d+(?:,\d+)?)\s*(kg|g|litre|ml)\b/gi;
+
+function kasikYaz(yk) {
+  // En büyük birimden başla; ±%15 içinde ilk tutan birimi seç. Bardak ¼'lük, kaşık ½'lik adım.
+  for (const [ad, kat] of BIRIM_YK) {
+    const v = yk / kat;
+    if (ad === 'su bardağı' && v < 0.25) continue;
+    if (ad === 'yemek kaşığı' && v < 0.5) continue;
+    if (ad === 'tatlı kaşığı' && v < 0.5) continue;
+    // Bardak ve çay kaşığı ¼'lük, diğer kaşıklar ½'lik adım ("¾ çay kaşığı" ölçülebilir en küçük miktar)
+    const adim = ad === 'su bardağı' || ad === 'çay kaşığı' ? 0.25 : 0.5;
+    const r = Math.round(v / adim) * adim;
+    const sapma = r ? r / v - 1 : -1;
+    if (r && Math.abs(sapma) <= 0.15) {
+      const metin = ad === 'su bardağı' || (ad === 'çay kaşığı' && r < 1) ? `${guzelSayi(r)} ${ad}` : `${r === 0.5 ? 'yarım' : virgul(r)} ${ad}`;
+      return { metin, sapma };
+    }
+  }
+  return null; // çay kaşığının çeyreğinden de az: ev ölçüsü yazılmaz, gram görünür
 }
+
+export function olcuOlcekleAyrinti(metin, oran) {
+  if (!metin || Math.abs(oran - 1) < 1e-6) return { metin: metin || '', sapma: 0 };
+  // 1) Kaşık ve bardak ölçüleri
+  const kasiklar = [...metin.matchAll(KASIK_RE)];
+  if (kasiklar.length) {
+    const yk = kasiklar.reduce((a, m) => a + sayiOku(m[1]) * BIRIM_YK.find(([ad]) => ad === m[2].toLocaleLowerCase('tr'))[1], 0) * oran;
+    const k = kasikYaz(yk);
+    if (!k) return { metin: '', sapma: 0 };
+    const kalan = metin.replace(KASIK_RE, '').replace(/\s*\+\s*/g, ' ').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim().replace(/^[,\s]+/, '');
+    return { metin: kalan ? `${k.metin} ${kalan}` : k.metin, sapma: k.sapma };
+  }
+  // 2) Kütle ve hacim
+  if (KUTLE_RE.test(metin)) {
+    KUTLE_RE.lastIndex = 0;
+    const yaz = metin.replace(KUTLE_RE, (_, s, b) => {
+      let v = parseFloat(s.replace(',', '.')) * oran, birim = b.toLowerCase();
+      if (birim === 'kg' && v < 1) { v *= 1000; birim = 'g'; }
+      if (birim === 'litre' && v < 1) { v *= 1000; birim = 'ml'; }
+      const r = birim === 'g' || birim === 'ml' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 4) / 4;
+      return `${birim === 'g' || birim === 'ml' ? sayi(r) : guzelSayi(r)} ${birim}`;
+    });
+    return { metin: yaz.replace(/(^|\s)yarım(?=\s)/gi, (_, b2) => `${b2}${guzelSayi(0.5 * oran)}`), sapma: 0 };
+  }
+  // 3) Adet: ¼'lük adım; en kötü sapma ±%15'i aşarsa ev ölçüsü yazılmaz
+  let enKotu = 0;
+  const yaz = metin.replace(new RegExp(String.raw`(^|[\s~(])${SAYI}`, 'gi'), (_, on, s) => {
+    const v = sayiOku(s) * oran;
+    const r = Math.round(v * 4) / 4;
+    const sapma = r ? r / v - 1 : -1;
+    if (Math.abs(sapma) > Math.abs(enKotu)) enKotu = sapma;
+    return `${on}${guzelSayi(Math.max(r, 0.25))}`;
+  });
+  if (yaz === metin) return { metin: '', sapma: 0 }; // sayısız ölçü ("bir tutam") ölçeklenemez
+  return Math.abs(enKotu) <= 0.15 ? { metin: yaz, sapma: enKotu } : { metin: '', sapma: 0 };
+}
+export const olcuOlcekle = (metin, oran) => olcuOlcekleAyrinti(metin, oran).metin;
 
 const monogram = (fid) => esc(malzemeAdi(fid).charAt(0).toLocaleUpperCase('tr'));
 
@@ -74,7 +137,8 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     baslik: besin.ad,
     sinif: 'tam-boy besin-ayrinti',
     icerik: `
-      ${g ? `<figure class="ba-kapak">
+      ${g?.eksik ? `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>` : ''}
+      ${g && !g.eksik ? `<figure class="ba-kapak">
         <img src="${g.kapak}" alt="${esc(g.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${g.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
         ${g.foto ? `<figcaption>Fotoğraf: ${esc(g.foto)}, Pexels</figcaption>` : ''}

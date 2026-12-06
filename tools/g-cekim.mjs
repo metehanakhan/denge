@@ -17,7 +17,8 @@ import { profilYukle } from './profiller.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sProfil, sGenislik, sTema] = ['profil', 'genislik', 'tema'].map(bayrak);
+const [sProfil, sGenislik, sTema, sKok, sEvre] = ['profil', 'genislik', 'tema', 'kok', 'evre'].map(bayrak);
+// --kok <klasör>: başka bir kod ağacını sun (önce görüntüsü için); --evre once|sonra: dosya adına eklenir (g2b/ altına)
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'gorsel');
 await mkdir(CIKTI, { recursive: true });
 const PILOT = ['kisir', 'mucver', 'zeytinyagli-sarma', 'zeytinyagli-taze-fasulye', 'tavuk-sote', 'mercimek-corbasi', 'domates-corbasi', 'sutlac', 'baklava', 'lahmacun'];
@@ -35,16 +36,20 @@ const SAHNELER = {
   malzeme: [ac('kisir'), kaydir('#ba-malz')],
   hazirlanis: [ac('kisir'), kaydir('#ba-haz')],
   tencere: [ac('kisir'), `document.querySelector('[data-tencere]').click(); return 'tencere';`, kaydir('.ba-olcek')],
+  // G2b önce/sonra: üç tarif, sayfa başı (tabak bütün mü) ve malzemeler (1 porsiyon ev ölçüsü)
+  'g2b-kisir-ust': [ac('kisir')], 'g2b-kisir-malz': [ac('kisir'), kaydir('#ba-malz')],
+  'g2b-mercimek-ust': [ac('mercimek-corbasi')], 'g2b-mercimek-malz': [ac('mercimek-corbasi'), kaydir('#ba-malz')],
+  'g2b-baklava-ust': [ac('baklava')], 'g2b-fasulye-ust': [ac('zeytinyagli-taze-fasulye')],
   adim: [ac('kisir'), `document.querySelector('[data-adim-adim]').click(); return 'adım';`, `document.querySelector('[data-sonraki]').click(); return '2';`, `document.querySelector('[data-sonraki]').click(); return '3';`],
 };
-const secili = argv.length ? argv : Object.keys(SAHNELER);
+const secili = argv.length ? argv : Object.keys(SAHNELER).filter((s) => !s.startsWith('g2b-'));
 const galeri = secili.includes('galeri');
 const PROFILLER = ['yeni', 'demo'].filter((x) => !sProfil || x === sProfil);
 const GENISLIK = galeri ? [390] : [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const YUKSEKLIK = { 360: 640, 390: 844, 412: 915 };
 
-const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
+const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2, kok: sKok ? (await import('node:path')).resolve(sKok) : null });
 const { js, git, boyut, kapat } = t;
 let n = 0, sayi = 0;
 const rapor = [];
@@ -64,7 +69,9 @@ for (const profil of galeri ? ['demo'] : PROFILLER) for (const tema of TEMA) for
       const tasan = [...s.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 && getComputedStyle(e).position !== 'fixed').map((e) => e.className || e.tagName).slice(0, 4);
       return { tasma: gv ? gv.scrollWidth - gv.clientWidth : null, tasan, foto: img ? (img.complete && img.naturalWidth > 0) : null };`);
     rapor.push(`${ad}: ${iz.join(' → ')} · taşma ${o.tasma ?? '-'} px${o.tasan?.length ? ' (' + o.tasan.join(', ') + ')' : ''} · foto ${o.foto ?? '-'}`);
-    await writeFile(join(CIKTI, ad + '.png'), await t.goruntu()); sayi++;
+    const hedef = sEvre ? join(CIKTI, 'g2b', ad.replace(/^(g2b-[a-z]+-[a-z]+)-/, `$1-${sEvre}-`) + '.png') : join(CIKTI, ad + '.png');
+    if (sEvre) await mkdir(join(CIKTI, 'g2b'), { recursive: true });
+    await writeFile(hedef, await t.goruntu()); sayi++;
   }
   process.stdout.write(`  ${profil} · ${tema} · ${g} ✓\n`);
 }
