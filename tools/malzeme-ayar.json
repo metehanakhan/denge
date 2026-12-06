@@ -209,6 +209,27 @@
         0.262,
         0.142
       ]
+    },
+    {
+      "id": "mantar",
+      "no": 5950414,
+      "slug": "mushrooms-in-clear-glass-bowl",
+      "foto": "alleksana",
+      "mod": "nesne"
+    },
+    {
+      "id": "ispanak-cig",
+      "no": 4506881,
+      "slug": "spinach-leaves-on-a-gray-surface",
+      "foto": "Bogdan Krupin",
+      "mod": "nesne"
+    },
+    {
+      "id": "kirmizi-mercimek-cig",
+      "no": 8108209,
+      "slug": "red-lentils-in-white-ceramic-bowl",
+      "foto": "MART PRODUCTION",
+      "mod": "nesne"
     }
   ]
 }
