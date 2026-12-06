@@ -282,9 +282,9 @@ export function render(kok) {
       </div>
       <p class="bolum-baslik" style="margin-top:var(--b-4)">Tahmini gir</p>
       <div class="ikili">
-        <button class="dugme ikincil-d" data-dun="0.8">Hafif<small>${sayi(pl.hedef * 0.8)}</small></button>
-        <button class="dugme ikincil-d" data-dun="1">Normal<small>${sayi(pl.hedef)}</small></button>
-        <button class="dugme ikincil-d" data-dun="1.3">Ağır<small>${sayi(pl.hedef * 1.3)}</small></button>
+        ${(() => { const h = hafifOrani(pl, p); return h < 1 ? `<button class="dugme ikincil-d" data-dun="${h}">Hafif<small>${sayi(tahminiKcal(pl, h))}</small></button>` : ''; })()}
+        <button class="dugme ikincil-d" data-dun="1">Normal<small>${sayi(tahminiKcal(pl, 1))}</small></button>
+        <button class="dugme ikincil-d" data-dun="1.3">Ağır<small>${sayi(tahminiKcal(pl, 1.3))}</small></button>
       </div>
       <button class="metin-dugme soluk-d" style="margin-top:var(--b-2)" data-dun="bos">Boş bırak</button>
     </section>` : '';
@@ -407,6 +407,15 @@ export function render(kok) {
   if (ortak.parametre('ozet')) setTimeout(() => haftaOzetiAc(tarih), 80);
 }
 
+// "Tahmini gir" (dün kayıt yoksa): planın hedefinin oranı, 10'a yuvarlı; düğmede yazan sayı ile kaydedilen aynı.
+// Sıra 10 (30 günlük yolculuk denetimi, P2): "Hafif" kalori tabanının (calc.js plan: K 1.200 / E 1.500) altına inmez;
+// hedef zaten tabandaysa "Hafif" düğmesi yok (Normal ile aynı olurdu).
+export const tahminiKcal = (pl, oran) => Math.round((pl.hedef * oran) / 10) * 10;
+export function hafifOrani(pl, p) {
+  const taban = p?.cinsiyet === 'k' ? 1200 : 1500;
+  const o = Math.max(0.8, taban / Math.max(1, pl.hedef));
+  return o >= 0.995 ? 1 : Math.round(o * 1000) / 1000;
+}
 function dunuDoldur(secim, dun, pl) {
   if (secim === 'yaz') { ortak.gun = dun; ortak.git('ogunler'); return; }
   if (secim === 'bos') { store.guncelle(() => { gunAl(dun).bosBirak = true; }); return; }
@@ -428,7 +437,7 @@ function dunuDoldur(secim, dun, pl) {
     return;
   }
   const oran = +secim;
-  const k = Math.round((pl.hedef * oran) / 10) * 10;
+  const k = tahminiKcal(pl, oran);
   // Makrolar planın oranlarıyla bölünür.
   const p = Math.round((pl.protein * oran));
   const f = Math.round((pl.yag * oran));
