@@ -227,6 +227,66 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - Eşleşen fotoğraf yoksa tasarlanmış tabak çizimi kullanılır ve EKSIK.md'ye yazılır. Hedef: uygulamada fotoğrafsız ve yer tutucusuz tek yemek kalmasın.
 - 30'arlı partiler; her parti bitince A birleştirir.
 
+## İ penceresi: İlerleme ekranı, baştan sona premium elden geçirme (kullanıcı, 6 Aralık 23:35)
+Kullanıcının isteği: "İlerleme ekranının var olan kısımlarını A'dan Z'ye elden geçirsin; son hâli incelesin; daha akıcı, daha güzel, son kullanıcıya dost, daha premium. Her şey en iyisi olana kadar iş yapacak."
+
+**Kapsam:** Yalnız İlerleme sekmesi ve ondan açılan alt sayfalar: dört sekme (Özet, Kilo, Beslenme, Vücut), grafikler, kartlar, boş ve az veri durumları, kilo girişi ve tartı ayrıntısı, haftalık rapor girişi. Başka sekmeye dokunulmaz. Ortak bileşen (ui.js, charts.js, app.css) değişecekse yalnız İlerleme'ye özgü sınıfla ya da geriye uyumlu biçimde.
+
+**Dal:** `ilerleme/premium`, taban on/1.16.0'ın o anki ucu. Her tur sonunda on/1.16.0'ı içeri al (merge). Çakışmada A'nın işi korunur, İ kendi tarafını uyarlar.
+
+**Çalışma döngüsü:** Bitene kadar durmadan tekrarlanır.
+1. **İncele:** 360/390/412 px, iki tema, profiller yeni / demo / tarti-7 / tarti-30 / hamile / beden-yapay. Her ekranın tam sayfa görüntüsünü al (`tools/` içinde `ilerleme-cekim.mjs` yaz). Görüntülere kendin bak. `docs/tasarim/ilerleme/BULGULAR.md`'ye ekran ekran yaz: ne rahatsız ediyor, neden, öneri. Ölçütler aşağıda.
+2. **Öneri seti:** En çok etki edecek 5–8 değişiklik, önce/sonra taslağıyla. Kullanıcıya sormadan uygula; kullanıcı "en iyisi olana kadar" yetki verdi.
+3. **Uygula,** sonra kapıları temiz `git archive` kopyasında koş: birim, duman, hikaye-tasma, tasma-denetimi, K8 kelime bütçesi, gizlilik, hamile-tarama. Önce/sonra görüntüleri `docs/tasarim/onay/ilerleme/turN/`'e koy.
+4. **Tur raporu:** Notlara "İ TUR n — HAZIR" başlığıyla 5–10 satır ve görüntü yolları. Sonra 1. adıma dön. Bir turda kayda değer bulgu kalmayınca "İ — SON TUR, ONAY BEKLİYOR" yaz.
+
+**Premium ölçütleri (koordinatörün beklentisi):**
+- **İlk bakışta tek mesaj:** Özet'in ilk ekranı "nerede duruyorum, doğru yolda mıyım" sorusunu 3 saniyede yanıtlasın. Büyük tek sayı (trend kilo ya da bu haftaki değişim), altında tek cümle ve tek grafik. Kart yığını değil, hiyerarşi.
+- **Grafikler:**
+  - Gerçek ölçekte çizilsin; eksen ve etiket çakışmasın. 360 px'te kısaltılmış etiketler.
+  - Trend çizgisi ham tartılardan ayırt edilsin; dokunulunca değer gösterilsin.
+  - Boş, 1, 3 ve 7 noktada da güzel görünsün.
+  - Renkler temadan gelsin, iki temada kontrast AA.
+- **Boş ve az veri:** Yeni kullanıcı utanç verici bir boş ekran görmesin. Ne zaman ne görüneceği ve ilk adım gösterilsin. Örnek veri gösterilecekse "örnek" etiketiyle.
+- **Dil:** Kısa, insanca, suçlamasız. "Kilo almışsın" değil, eğilim ve bağlam. Sayılar birimli, Türkçe biçimli (1.980 kcal, 0,4 kg). Her sayı bir kez gösterilsin; aynı bilgi iki kartta tekrarlanmasın.
+- **Akıcılık:**
+  - Sekmeler arasında kayma ya da zıplama olmasın, yüklenirken iskelet gösterilsin.
+  - Geçişler 150–250 ms; `prefers-reduced-motion`'da kapalı.
+  - 60 fps kaydırma; yapışkan segment titremesin.
+- **Dokunma:** 44 px hedefler, tek elle erişim, alt menüyle çakışma yok (güvenli alan).
+- **Tutarlılık:** Aralıklar 4/8 ızgarasında. Kart köşe, gölge ve başlık stili diğer sekmelerle aynı aile. Simgeler ortak setten; emoji yok.
+- **Güvenlik:** Hamile ve emziren kullanıcıda (kayıt modunda) kilo hedefi, hız, "kaldı" ya da açık yok (`hamile-yasak`). Gerçek kişisel ölçüler hiçbir dosyaya yazılmaz; yalnız yapay profiller.
+- **Performans:** İlk çizim ≤ 300 ms (orta seviye telefon benzetimi, 4× CPU yavaşlatma), sekme geçişi ≤ 100 ms.
+
+**Kurallar:**
+- Push, etiket ve APK yok.
+- A'nın sırasına dokunulmaz; G'nin işine dokunulmaz.
+- Biten turlar A tarafından on/1.16.x'e birleştirilir ve 1.16.x yamasıyla canlıya çıkar.
+- Koordinatör her "İ TUR n — HAZIR" notunu teftiş eder; [DÜZELT] gelirse sonraki tur ondan başlar.
+
+## Ö penceresi: Ölçüm sekmesi, baştan sona elden geçirme (kullanıcı, 6 Aralık 23:42)
+Kullanıcının isteği: "Ölçüm kısmını baştan sona değerlendirip daha iyi hâle getirsin. Çok yazı var, özensiz. Sayfa sayfa gideceğim." İ penceresiyle aynı döngü ve aynı premium ölçütleri geçerli (yukarıda), şu farklarla:
+
+**Kapsam:** Ölçüm sekmesi ve ondan açılan her şey: manken ve ölçü etiketleri, zaman kaydırıcısı, Ölçülerim, ölçü günü ve ölçüm modu, Vücut kompozisyonu, Bedenim ve Beden asistanı, Sağlık kartları, Kan tahlili, Form testi, Ev kuvvet programı girişi. Dosyalar: `views/vucut.js`, `manken.js`, `olcumModu.js`, `olcumIcerik.js`, `bedenEkran.js`, `bedenUrunEkran.js`, `saglikEkran.js`, ilgili CSS. İlerleme sekmesine (İ penceresi) ve Bugün'e dokunulmaz.
+
+**Dal:** `olcum/premium`, taban on/1.16.0. Her tur sonunda on/1.16.0 içeri alınır.
+
+**Koordinatörün başlangıç bulguları** (on/1.15.0 f51c256, 360 px; yeni, demo ve tarti-7 profilleri, iki tema). İlk tur bunlardan başlar; ilk incelemede bunları doğrula ve yenilerini ekle:
+1. **Bilgi mimarisi:** Sayfa 2.400 px'i aşıyor. Ölçüm sekmesinde vücut ölçüleri, risk oranları, mağaza bedenleri, uyku ve horlama sorusu, nabız, tansiyon, uyku, adım, kan tahlili, form testi ve kuvvet programı bir arada. Öneri: sekmenin üstünde tek segment, **Ölçüler · Beden · Sağlık**. Kuvvet programı ve form testi Sağlık'a (ya da Hareket'e) gider. İlk ekranda yalnız ölçüler kalır.
+2. **Üst üste iki segment** ("Temel 4 / Tümü" ve "Bugün / İlk ölçüm") kafa karıştırıyor. Tek denetime insin: ör. karşılaştırma bir anahtar ("İlk ölçümle karşılaştır"), ölçü sayısı etiket listesinden.
+3. **Manken etiketleri:** Yeşil fark çipleri ("Boyun −0,8 cm", "Omuz −1 cm", "Göğüs…") gövdenin üstüne biniyor; beyaz kutularla yeşil çipler iki ayrı stil. Etiketler gövdenin dışında, iki sütunda ve kılavuz çizgili dursun; değer ile fark aynı etikette olsun ("Bel 118,5 · −6,5"). 360 px'te çakışma sıfır olmalı (test).
+4. **Zaman kaydırıcısı** ("120 kg · 23 Eki … 95 kg hedef") ilerleme çubuğu gibi okunuyor, kaydırılabildiği anlaşılmıyor. Ya açıkça bir zaman çizelgesine dönüşsün (tarih noktaları, tutamaç, seçili tarih büyük), ya da kaldırılsın ve karşılaştırma anahtarı yetsin. "Çevirmek için sürükle" ipucu ilk kullanımdan sonra kaybolsun.
+5. **"Ölçü günü başlat"** ana eylem ama 360×640'ta alt menünün altında kalıyor; "Ölçülerim" ise kapalı akordeon. Ana eylem ilk ekranda görünür ve belirgin olsun. Sıradaki ölçü günü tek satırda yazsın.
+6. **Vücut kompozisyonu:** İnce ve büyük "%33,8" diğer sayılarla aynı ailede değil. Dört risk satırı (yağ oranı, bel/boy, bel/kalça, bel hedefi) "bel"i üç kez tekrarlıyor. Tek kart olsun: bir ana gösterge (bel/boy, en güvenilir olan), diğerleri "Ayrıntı"da. Renk ve rozet dili tek tip, "Yüksek risk" yerine yumuşak ve yol gösteren dil.
+7. **Boş durum gürültüsü:** Yeni kullanıcıda dört büyük "Ekle" kutusu (nabız, tansiyon, uyku, adım) var. Tek satırlık "Sağlık verilerini bağla ya da ekle" girişine insin.
+8. **Metin yükü:** Alt yazılar azaltılsın ("Sabah, kalkmadan", "Haftada bir, sabah", "Bir kez soruyoruz; bu bir tanı değil." vb.); ayrıntılar "?" bilgi baloncuğuna. Ölçüm sekmesine K8 kelime bütçesi uygulanır: ilk ekran ≤ 60 kelime, sekmenin tamamı ≤ 180.
+9. **Bedenim:** Marka listesi ve iki düğme ("Mağazadayım", "Beden asistanı") her profilde tekrar ediyor. Tek "Bedenim" kartı, içinde en çok kullanılan 3 marka ve bir "Tümü" bağlantısı olsun.
+10. **Kayıt modu (hamile):** Bel ve yağ hedefleri gizli kalmalı (Sıra 0b). Yeni düzende de korunsun; hamile-tarama yeşil.
+
+**Çıktı:** Her turda `docs/tasarim/olcum/BULGULAR.md` ve önce/sonra görüntüleri `docs/tasarim/onay/olcum/turN/`, notlara "Ö TUR n — HAZIR". Kayda değer bulgu kalmayınca "Ö — SON TUR, ONAY BEKLİYOR". Push, etiket ve APK yok; A birleştirir ve 1.16.x yamasıyla canlıya çıkarır. Koordinatör her turu teftiş eder.
+
+**Sayfa sayfa plan (kullanıcı):** Ölçüm'den sonra sırayla Bugün, Öğünler ve Daha gelir. Her biri ayrı pencerede ya da aynı Ö penceresinde, bir önceki "SON TUR" kabul edildikten sonra açılır. Koordinatör her sayfa için başlangıç bulgularını bu bölüme yazar.
+
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
 - **KOORDİNATÖR, 1.16.0 kalıcı yayını (17:15).** Kullanıcının 15:30 kararı geçerli: 1.16.0 kalıcı olarak canlıya alınır; koordinatör onayı beklenmez. Koordinatörün temiz kopyadaki teftişinde (on/1.15.0 f51c256, `git archive`; birim 641/642, düşen yalnız .git'siz android testi; hamile taraması temiz; 5 sekme yeni/demo/tarti-7 iki temada sorunsuz) yayından önce kapatılması gereken **iki hata** çıktı. Bunlar düzelmeden yayın yapılmaz:
