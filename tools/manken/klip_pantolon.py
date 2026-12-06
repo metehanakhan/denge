@@ -65,7 +65,7 @@ def yumusak(x):
     return x * x * (3 - 2 * x)
 
 
-def serit_pantolon(s, k, ileri, mez, met, govde):
+def serit_pantolon(s, k, ileri, mez, met, govde, isin=0.08, yuz=False):
     """Pantolon beli şeridi: 0 ucu önde ve ÜSTTE, alttaki turun kesit çevresi çizgisinin (98) tam üstünde.
 
     Ölçek: doku u koordinatı kesit yolunun kendi yay uzunluğundan verilir ve tam tur kesit çevresine eşitlenir
@@ -78,6 +78,8 @@ def serit_pantolon(s, k, ileri, mez, met, govde):
     Gövdeye oturma: kesit düzlemine dik 2 cm'lik şeridin üst kenarı karnın eğiminde gövdenin içinde kalıyordu
     (çizgiler örtülüyordu). Her enine satır (alt, orta, üst) gövde yüzeyine dışarıdan ışın atılarak yalnız dışa
     doğru itilir: şerit karna yatar, içbükey yerlerde (bel çukuru) yine köprü kurar; uzunluk ölçeği değişmez.
+    Uzuvlar (Sıra 17, klip_olcu.py): isin ışının dışarıdan başladığı mesafe (m); yuz=True ise yalnız dışa bakan yüzey
+    sayılır (uyluk iç yanında öbür uyluğun, kol iç yanında gövdenin içi şeridi itmesin). Varsayılanlar pilotunkiyle aynı.
     Dönüş: (şerit, metal uç, bilgi); bilgi['nokta'](cm, alt) şeritte u = cm olan noktanın dünya konumu."""
     yol = [bl(p) for p in k['yol']]
     n = (bl(k['normal']) - bl([0, 0, 0])).normalized()
@@ -116,8 +118,10 @@ def serit_pantolon(s, k, ileri, mez, met, govde):
 
     def otur(o_, d):
         """o_ noktasından d yönünde gövde yüzeyi o_'nun ne kadar dışında (≤ 0: içeride ya da köprü)."""
-        hit = agac.ray_cast(o_ + d * 0.08, -d, 0.16)
-        return 0.0 if hit[0] is None else max(0.0, 0.08 - hit[3])
+        hit = agac.ray_cast(o_ + d * isin, -d, isin * 2)
+        if hit[0] is None or (yuz and hit[1].dot(d) <= 0):
+            return 0.0
+        return max(0.0, isin - hit[3])
 
     itme = [[otur(yol[i % N] + n * (YARI * e), disa(i)) for e in ENINE] for i in range(M)]
     # İtme miktarı (yalnız dışa doğru sayı) boyuna yumuşatılır, konum değil: konumu yumuşatmak uçları şerit

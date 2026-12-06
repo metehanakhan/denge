@@ -128,16 +128,18 @@ def _metal(px):
     return max(r, g, b) - min(r, g, b) < 28 and _isik(px) > 95
 
 
-def okuma_olc(im, olcum):
-    """Görüntüde 0 ucunun hangi cm çizgisine denk geldiğini ölçer. olcum: kaplama.json izdüşümleri (0–1)."""
+def okuma_olc(im, olcum, hedef=98, cizgiler=range(90, 98)):
+    """Görüntüde 0 ucunun hangi cm çizgisine denk geldiğini ölçer. olcum: kaplama.json izdüşümleri (0–1).
+    hedef: kesit çevresi (cm); cizgiler: 0 ucunun solunda görünen alttaki tur çizgileri (Sıra 17 öbür bölgeler)."""
     W, H = im.size
     px = im.load()
     iz = {int(k): (v[0] * W, v[1] * H) for k, v in olcum['cizgi'].items()}
     ux, uy = olcum['uc'][0] * W, olcum['uc'][1] * H
-    cm_px = (iz[97][0] - iz[93][0]) / 4
+    c0, c1 = cizgiler[-1] - 4, cizgiler[-1]
+    cm_px = abs(iz[c1][0] - iz[c0][0]) / 4
     pen = max(3, int(cm_px * 0.25))
     bulunan = {}
-    for cm in range(90, 98):                         # 0 ucunun solunda görünen alttaki tur çizgileri
+    for cm in cizgiler:                              # 0 ucunun solunda görünen alttaki tur çizgileri
         x0, y0 = iz[cm]
         if not (pen < x0 < W - pen):
             continue
@@ -165,8 +167,8 @@ def okuma_olc(im, olcum):
     b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
     a = my - b * mx
     okunan = (kenar - a) / b
-    return {'okunan_cm': round(okunan, 3), 'cizgi_98_px': round(a + b * 98, 2), 'uc_kenari_px': round(kenar, 2),
-            'cm_px': round(b, 2), 'sapma_mm': round((okunan - 98) * 10, 2),
+    return {'okunan_cm': round(okunan, 3), 'hedef_cizgi_px': round(a + b * hedef, 2), 'uc_kenari_px': round(kenar, 2),
+            'cm_px': round(b, 2), 'sapma_mm': round((okunan - hedef) * 10, 2),
             'cizgiler_px': {str(c): round(bulunan[c], 2) for c in sorted(bulunan)}}
 
 
@@ -201,7 +203,7 @@ def main():
         json.dump(okuma, open(os.path.join(klasor, 'okuma.json'), 'w', encoding='utf-8', newline=''), ensure_ascii=False, indent=1)
         for ad, o in okuma.items():
             if isinstance(o, dict):
-                print(f"okuma {ad}: 0 ucu {o['okunan_cm']} cm çizgisinde (98 çizgisi {o['cizgi_98_px']} px, uç kenarı "
+                print(f"okuma {ad}: 0 ucu {o['okunan_cm']} cm çizgisinde (98 çizgisi {o['hedef_cizgi_px']} px, uç kenarı "
                       f"{o['uc_kenari_px']} px, 1 cm = {o['cm_px']} px, sapma {o['sapma_mm']} mm)")
                 if abs(o['okunan_cm'] - kap['cevre']) > 0.1 + abs(kap['cevre_tam'] - kap['cevre']):
                     raise SystemExit(f'okuma noktası kaymış: {ad} {o["okunan_cm"]} cm, balon {kap["cevre"]} cm')
