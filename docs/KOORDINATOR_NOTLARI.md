@@ -453,6 +453,26 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 4 HAZIR — ONAY BEKLİYOR: P0-3 Bugün düzeni (6 Aralık; dal `sira4/bugun-duzeni`, on/1.15.0 faf9df8'den; push, etiket ve APK yok, sürüm değişmedi) — on/1.15.0'a birleşti (82d7991; birleşme sonrası birim 586/586, duman 28/28, hamile taraması, hikâye, taşma, K8 temiz)
+- **Yer:** "Bugünün görevi" göstergenin hemen altında, Adım/Su'nun üstünde (aynı `--sira:1`, DOM sırası). Eski yerinde (sağ blok, `--sira:5`) kopya yok.
+- **Görünüm:** İnce tek satır. Solda görevin konusuna göre ortak `simgeKutusu` (32 px; tartı → kilo, kart → kartlar, bilinmeyen → program), ortada "Bugünün görevi · 2/3 tamam" ve görev, sağda işaret dairesi. "Nasıl?" görev ile işaret arasında. Dokunma davranışı aynı: metin görevin işini açar, "Nasıl?" anlatımı, rozet programı.
+  - Yeni kelime yok (K8: demo Bugün 118–119, yeni 122; Sıra 3 ile aynı). Görev metinleri ve `plan()` değişmedi.
+- **Küçülme:** Hepsi bitince kart 1,2 sn tam kalır, sonra `.kucuk` gelir (0,45 sn geçiş; toplam < 2 sn). Simge ve "Yarın" satırı kapanır, kart ~44 px'e iner. Süre gün başına tutulur, yeniden çizim baştan başlatmaz. Azaltılmış harekette küçük hâl doğrudan çizilir, geçiş yok.
+  - Kalıp: görev satırı yalnız Bugün'de; haftanın özeti ve program sayfası ayrı bileşen (`gorevKarti`), dokunulmadı.
+- **Kıvrım** (ilk ekran, kartın üstü / altı / alt menünün üstü; önce 1.483–1.599 px):
+  - 360×640: yeni 476/558/558 Gece, 508/588/562 Gün; demo 431/493 Gece, 463/523 Gün.
+  - 390×844: yeni 478 Gece, 510 Gün; demo 433 Gece, 465 Gün. Tamamı görünüyor.
+  - 412×915: yeni 480 Gece, 512 Gün; demo 435 Gece, 467 Gün. Tamamı görünüyor.
+  - Hepsinde y < pencere. Tek dar durum: yeni, Gün, 360×640 (rozet satırı, öğrenme ipucu ve iki satırlı görev metni olan gün). Kartın alt 26 px'i alt menünün altında kalıyor; sayaç ve görevin ilk satırı görünüyor.
+- **Görüntüler:** `docs/tasarim/onay/sira4/<ilk|tamam|gorevsiz>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png` (72 dosya). Önceler faf9df8 ağacından (`--kok`), 360 için pencere 640. Araç: `node tools/sira4-cekim.mjs <once|sonra>`; saat 13:15'e sabit, kıvrım ölçümünü de yazar.
+- **Testler:**
+  - `tests/sira4.test.mjs` (sahte DOM; faf9df8 kodunda 7 testten 6'sı düşüyor).
+  - `tests/sira4-tarayici.test.mjs` (gerçek tarayıcı): göstergeden hemen sonra ve Adım/Su'dan önce, kıvrım (3 boyut × 2 profil × 2 tema), küçülme sınıfı 2 sn içinde, azaltılmış harekette geçiş 0 ve doğrudan küçük, dokunma davranışı.
+- **Kapılar** (son kod commit'i ec768d6'dan sonra):
+  - `node --test` 551/551 · duman 28/28 · `hikaye-tasma --a1` sorun yok (3.504 kart, 0 px).
+  - `tasma-denetimi` taşma yok (42 × 3 × 2) · `kelime-butcesi` tamam · gizlilik TEMİZ.
+  - Not: birim testleri görüntü çekimiyle aynı anda koşunca bir kez Sıra 2'nin E1 tarayıcı testi yükten düştü; tek başına koşuda 551/551.
+
 ### SIRA 5 HAZIR — Koç paketi 1, 19 hafif tarif (6 Aralık; dal `sira5/hafif-tarifler`, on/1.16.0 = 97f9e4b'den; ONAY BEKLİYOR: yeni kart görünümü; push, etiket ve APK yok, sürüm değişmedi) — on/1.16.0 bu commit'e ilerledi (8cec856)
 - **Tarifler (KOC_PAKETI §1):** ıspanaklı lorlu börek, lavaş gözleme, hafif çılbır, lavaş lahmacun, ev mantısı, zeytinyağlı sarma, etli biber dolması, etli lahana sarması, fırında imam bayıldı, ezogelin, ev tavuk dürüm, hafif hünkâr beğendi, fırında İzmir köfte, patatesli tas kebabı, fırında musakka, ev çiğ köftesi, az şekerli fırın sütlaç, az şekerli kabak tatlısı, fırında tarçınlı elma. Değerler `tarifHesapla`'dan; 19'u da tablodaki kcal ve makroyla birebir (fark 0).
 - **Malzemeler:** asma yaprağı FDC 169393 (lif 9,9 g, sodyum 2.850 mg; FDC API'sinden doğrulandı), yufka 172791, lahana 169975, bal kabağı 168448. Sarmanın lifi 1,1 değil 3,6 g; sodyumu ~810 mg.
