@@ -402,6 +402,24 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   if (isaretle) isaretDegistir(a, 'ozet', true);
 }
 
+// ---------- Uzun yokluktan dönüş (Sıra 9 / P1-8) ----------
+// 3 günden uzun yoklukta program kendiliğinden durmaz; dönüş kartı "Kaldığın günden devam et" seçeneği sunar. Seçilirse
+// programın başlangıcı yoklukta geçen gün kadar ileri alınır: bugün, son kayıt gününün ertesi program günü olur (ör. 7. günde
+// bırakıp 13. gün dönen 8. günden, "Bütçe haftası başlıyor"dan sürer). Kayıtlar ve işaretler tarihe bağlı, silinmez.
+// Neden kendiliğinden duraklatma değil: başlangıç tarihi bütçe haftasını, öğrenme haftasını ve tanışma sorularını da
+// belirler; kullanıcı haberi olmadan takvimin kaymasını istemeyebilir. Seçim kullanıcıda, varsayılan eski davranış.
+export const DONUS_ESIK = 3;
+export function donusTeklifi(donus, a = anahtar(), s = store.get()) {
+  if (!donus || donus.bosGun <= DONUS_ESIK || !s.program?.aktif || !s.program?.baslangic) return null;
+  const son = programGunu(donus.sonKayit), simdi = programGunu(a);
+  if (!son || son >= PROGRAM_GUN || !simdi || simdi <= son + 1) return null;
+  return { son, simdi, devam: son + 1, kaydir: simdi - son - 1 };
+}
+export function programiKaydir(gun) {
+  if (!(gun > 0)) return;
+  store.guncelle((d) => { d.program.baslangic = gunEkle(d.program.baslangic, gun); });
+}
+
 // ---------- Haftalık geçiş (Sıra 9 / P1-1) ----------
 // Programın 2., 3. ve 4. haftasının ilk günü (8., 15., 22. gün) Bugün'ün üstünde bir kez "… haftası başlıyor" kartı:
 // haftanın amacı ve "Haftanın planı" (gorevKarti: hafta tanıtımı, günün görevleri, haftanın noktaları). Kapatılınca o

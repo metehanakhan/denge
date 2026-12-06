@@ -294,3 +294,37 @@ test('P1-7: 1. hafta özeti yargılamaz; tamamlanmamış günler sayım ve ortal
   assert.doesNotMatch(kart, /kk-aralik/, 'renkli şerit yok');
   assert.match(kart, /kk-noktalar/, 'yalnız kayıt günleri');
 });
+
+// ---------- 9. P1-8: uzun yokluktan dönüş ----------
+test('P1-8: dönüş kartı varken "Dünü hatırlıyor musun?" yok; 3 günden uzun yoklukta "kaldığın günden devam"', async () => {
+  await kur('y9-donus', 9);
+  const a = anahtar();
+  assert.equal(pr.programGunu(a), 13);
+  const sd = calc.seriDurumu(a);
+  assert.equal(sd.donus?.bosGun, 5);
+  const html = ciz(bugunV);
+  assert.match(metin(html), /Tekrar hoş geldin/);
+  assert.doesNotMatch(metin(html), /Dünü hatırlıyor musun/, 'çelişen soru yok');
+  assert.match(metin(html), /Program sen yokken 13\. güne geldi/);
+  assert.match(html, /data-donus-devam="5"/);
+  const t = pr.donusTeklifi(sd.donus, a);
+  assert.deepEqual(t, { son: 7, simdi: 13, devam: 8, kaydir: 5 });
+  pr.programiKaydir(t.kaydir);
+  assert.equal(pr.programGunu(a), 8, 'kaldığı yerden: 8. gün');
+  assert.equal(pr.gununGorevleri(a).baslik, 'Bütçe haftası başlıyor');
+  assert.equal(calc.ogrenmeHaftasi(a), false);
+});
+
+test('P1-8: 3 gün ve altı yoklukta teklif yok; tek boş gün "dünü hatırlıyor musun" sorusu kalır', async () => {
+  await kur('y9-donus', 9);
+  const a = anahtar();
+  // Yalnız 11.–13. gün boş (3 gün): kart var, teklif yok
+  store.guncelle((s) => { for (const n of [8, 9, 10]) { const d = gunEkle(s.program.baslangic, n - 1); s.gunler[d].su = 1500; } });
+  const sd = calc.seriDurumu(a);
+  assert.equal(sd.donus?.bosGun, 2);
+  assert.equal(pr.donusTeklifi(sd.donus, a), null);
+  // Yalnız dün boş: dönüş kartı yok, unutulan gün sorusu var
+  store.guncelle((s) => { const d = gunEkle(s.program.baslangic, 10); s.gunler[d].su = 1500; });
+  assert.equal(calc.seriDurumu(a).donus, null);
+  assert.match(metin(ciz(bugunV)), /Dünü hatırlıyor musun/);
+});

@@ -12,7 +12,7 @@ import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } f
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisKarti, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc } from '../program.js';
+import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisKarti, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
@@ -224,11 +224,15 @@ export function render(kok) {
   const sd = seriDurumu();
   const seriGun = sd.gun;
   // Seri bozulunca suçlamayan dönüş kartı (bir kez; kapatınca o boşluk için bir daha çıkmaz)
+  // Sıra 9 / P1-8: 3 günden uzun yoklukta program sürerken "Kaldığın günden devam et" seçeneği (program.js donusTeklifi)
+  const teklif = bugunMu && sd.donus ? donusTeklifi(sd.donus, tarih) : null;
   const donusKart = bugunMu && sd.donus && p.donusGoruldu !== sd.donus.sonKayit ? `
     <section class="kart donus-kart">
       <div class="kart-bas">${ikon('yaprak')}<h2>Tekrar hoş geldin</h2><button class="ikon-dugme sag" data-donus-kapat="${sd.donus.sonKayit}" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
       <p>Kaldığın yerden devam ediyoruz. Ara vermek yolculuğun parçası; önceki ${sd.donus.oncekiSeri} günlük emeğin tartında ve kayıtlarında duruyor.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bugün tek bir şey yaz: bir öğün, bir bardak su ya da tartı. Seri yeniden başlar.</p>
+      ${teklif ? `<p class="ikincil kucuk" style="margin-top:var(--b-2)">Program sen yokken ${teklif.simdi}. güne geldi. İstersen ${teklif.son}. günde kaldığın yerden sürer.</p>
+      <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-donus-devam="${teklif.kaydir}">${teklif.devam}. günden devam et</button>` : ''}
     </section>` : '';
   // Y1: APK'da otomatik dosya yedeği tazeyse hatırlatma yok; web'de 14 günde bir
   const yedekGun = bugunMu ? yedekGecikmesi() : 0;
@@ -242,7 +246,8 @@ export function render(kok) {
   // Unutulan gün: dün hiç kayıt yoksa sabah sor.
   const dun = gunEkle(tarih, -1);
   const dunVeri = gunOku(dun);
-  const unutulan = bugunMu && p.baslangicTarih && p.baslangicTarih <= dun && !gunToplam(dun).kayit && !dunVeri?.bosBirak;
+  // Sıra 9 / P1-8: uzun yokluktan dönüşte (seri 2+ boş günle bittiyse) "dünü hatırlıyor musun" sorulmaz; dönüş kartı konuşur
+  const unutulan = bugunMu && !sd.donus && p.baslangicTarih && p.baslangicTarih <= dun && !gunToplam(dun).kayit && !dunVeri?.bosBirak;
   const unutulanKart = unutulan ? `
     <section class="kart genis unutulan-kart">
       <div class="kart-bas">${ikon('saat')}<h2>Dünü hatırlıyor musun?</h2></div>
@@ -349,6 +354,8 @@ export function render(kok) {
     if (hk) { const no = hk.dataset.haftaKapat || hk.dataset.haftaPlan; if (hk.dataset.haftaPlan) haftaPlaniAc(tarih, eylemler); haftaGoruldu(no); return; }
     // Sıra 9 / P1-2: program bitiş kartı bir kez (kapat ya da Tamam)
     if (e.target.closest('[data-program-bitti-kapat]')) { store.guncelle((x) => { x.program.bitisGoruldu = anahtar(); }); return; }
+    const dd = e.target.closest('[data-donus-devam]');
+    if (dd) { programiKaydir(+dd.dataset.donusDevam); store.guncelle((x) => { x.profil.donusGoruldu = sd.donus?.sonKayit || null; }); bildir('Program kaldığın günden sürüyor'); return; }
     const dk = e.target.closest('[data-donus-kapat]');
     if (dk) { store.guncelle((x) => { x.profil.donusGoruldu = dk.dataset.donusKapat; }); return; }
     const tk = e.target.closest('[data-tekrar]');
