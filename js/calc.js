@@ -374,7 +374,7 @@ export function haftalikButce(a, pl = plan()) {
 
 // ---------- Türkiye sayaçları: çay, şeker, ekmek, sebze-meyve ----------
 export const SAYAC = {
-  sekerKupG: 4, // bir küp şeker ≈ 4 g ≈ 16 kcal
+  sekerKupG: 2.8, // bir küp şeker ≈ 2,8 g ≈ 11 kcal (1 kg pakette 360 küp; kaynak dosya sonunda)
   sodyumHedef: 2000,
   ekmekTurleri: [
     { id: 'beyaz-ekmek', ad: 'Beyaz' },
@@ -1257,4 +1257,8 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
  - Y6 dışarıda yemek (ANA_PLAN §3.2): akşam payı %45–50 koordinatör tasarımı; esnek, haftalık bakış ve telafi
    kısıtlaması olmaması: Smith CF ve ark. Appetite 1999;32:295 (katı kısıtlama yerine esnek kontrol daha az aşırı
    yeme ve daha düşük BKİ ile ilişkili). Günlük hedef ve güvenlik sınırları değişmez.
+ - Küp şeker: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet; bir küp 2,5–2,8 g, sayaçta
+   2,8 g (387 kcal/100 g ile ≈ 11 kcal). Eski 4 g değeri ithal küp ölçüsüydü (Aralık 2026, anlatım cilası).
+ - Yemek kaşığı sıvı yağ: USDA FoodData Central, Oil, olive, salad or cooking: 1 tbsp = 13,5 g = 119 kcal
+   (foods.js zeytinyağı ve ayçiçek yağı porsiyonu; tarif hesabının varsayılanı da 13,5 g).
 */

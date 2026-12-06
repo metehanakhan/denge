@@ -277,7 +277,7 @@ export function icgoruKocKarti(ic, a = anahtar(), { sinif = '' } = {}) {
     : ic.adet >= 3 ? 'Ara öğün eklerken “Neden yedin?” sorusuna dokun.'
     : ic.adet ? `${ic.adet} kayıt${dilim ? `, çoğu ${dilim}` : ''}.` : 'Yediysen yazmayı unutma.';
   const soru = ayrintiSoru(`icgoru-${a}`, 'Ara öğün içgörüsü', (C) => ic.cumleler.map((m, i) => ({
-    gorsel: i === 0 ? C.sayiKart(`${sayi(ic.kcal)} kcal`, `${ic.adet} kayıt, 7 gün`) : i === 1 ? C.tik() : C.saat(16, 0, 'önceden planla'),
+    gorsel: i === 0 ? C.sayiKart(`${sayi(ic.kcal)} kcal`, `${ic.adet} kayıt, 7 gün`) : /açlığın/i.test(m) ? C.aclikOlcegi(8) : C.egerO(),
     baslik: ['Son 7 günün ara öğünleri', 'Koçun önerisi', 'Açlığın'][i] || 'Koçun önerisi', metin: m,
   })));
   return kocKarti({

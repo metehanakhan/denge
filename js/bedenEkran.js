@@ -87,30 +87,36 @@ export function kaynakAdi(t) {
 async function kaynakAc(t, r, yas, duzelt) {
   const m = await Promise.all([import('./hikaye.js'), import('./hikayeCizim.js')]).catch(() => null);
   if (!m) return;
-  const [{ hikayeAc }, { liste }] = m;
-  hikayeAc({ konu: `${t.marka} tablosu`, kartlar: kaynakKartlari(t, r, yas, duzelt, liste) });
+  // Anlatım cilası: güven etkenleri, kaynak penceresi ve tablo karşılaştırması (hikayeCizim)
+  const [{ hikayeAc }, C] = m;
+  hikayeAc({ konu: `${t.marka} tablosu`, kartlar: kaynakKartlari(t, r, yas, duzelt, C) });
 }
-// (?) hikâyesinin kartları (saf; liste = hikayeCizim.liste). Güven nedeni, kaynak + tarih + not, "Tabloyu düzelt".
-export function kaynakKartlari(t, r, yas, duzelt, liste) {
+// (?) hikâyesinin kartları (saf). Güven nedeni, kaynak + tarih + not, "Tabloyu düzelt".
+// cizim: hikayeCizim modülü (guvenUclu, kaynakKarti, tabloKarsilastir) ya da yalnız liste işlevi (eski çağrı, testler)
+export function kaynakKartlari(t, r, yas, duzelt, cizim) {
+  const C = typeof cizim === 'function' ? { liste: cizim } : cizim;
+  const liste = C.liste;
   const url = t.kaynak && /^https?:/.test(t.kaynak) ? t.kaynak : null;
   const kaynakAd = kaynakAdi(t);
   const kartlar = [];
   if (r.guven) {
     kartlar.push({
-      gorsel: liste([['Tablo', t.dogrulandi ? 'resmî' : 'yaklaşık'], ['Ölçün', yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} gün`], ['Beden', r.arada ? 'arada' : 'tam']].map(([a, b]) => [esc(a), esc(b)])),
+      gorsel: C.guvenUclu
+        ? C.guvenUclu([['Tablo', esc(t.dogrulandi ? 'resmî' : 'yaklaşık'), !!t.dogrulandi], ['Ölçün', esc(yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} gün`), yas == null || yas <= TAZE_GUN], ['Beden', esc(r.arada ? 'arada' : 'tam'), !r.arada]])
+        : liste([['Tablo', t.dogrulandi ? 'resmî' : 'yaklaşık'], ['Ölçün', yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} gün`], ['Beden', r.arada ? 'arada' : 'tam']].map(([a, b]) => [esc(a), esc(b)])),
       baslik: GUVEN_AD[r.guven],
       metin: 'Güven üç şeye bakar: tablo resmî mi, ölçün taze mi, iki bedenin arasında mısın.',
     });
   }
   kartlar.push({
-    gorsel: liste([['Kaynak', esc(kaynakAd.length > 16 ? `${kaynakAd.slice(0, 15)}…` : kaynakAd)], ['Tarih', esc(tarihYaz(t.tarih, true))]]),
+    gorsel: C.kaynakKarti ? C.kaynakKarti(esc(kaynakAd.length > 22 ? `${kaynakAd.slice(0, 21)}…` : kaynakAd), esc(tarihYaz(t.tarih, true))) : liste([['Kaynak', esc(kaynakAd.length > 16 ? `${kaynakAd.slice(0, 15)}…` : kaynakAd)], ['Tarih', esc(tarihYaz(t.tarih, true))]]),
     baslik: 'Tablonun kaynağı',
     metin: t.not || (t.ozel ? 'Bu tabloyu sen yazdın.' : 'Markanın beden rehberindeki vücut ölçüleri.'),
     kucuk: `${kaynakAd}, ${tarihYaz(t.tarih, true)}`,
     ...(url ? { eylem: { ad: 'Kaynağı aç', calistir: () => window.open(url, '_blank', 'noopener') } } : {}),
   });
   kartlar.push({
-    gorsel: liste([['Ürün sayfası', 'bak'], ['Farklıysa', 'düzelt']]),
+    gorsel: C.tabloKarsilastir ? C.tabloKarsilastir() : liste([['Ürün sayfası', 'bak'], ['Farklıysa', 'düzelt']]),
     baslik: 'Tablo yanlışsa',
     metin: 'Ürün sayfasındaki tabloyla karşılaştır; farklıysa kendi değerlerini yaz.',
     eylem: { ad: 'Tabloyu düzelt', calistir: duzelt },
@@ -273,8 +279,9 @@ async function giysiNasilAc(id, ad) {
   // Yükleme başarısızsa (ör. çevrimdışı ilk açılış) kısa yönerge yeterli; yakalanmamış hata bırakma (çapraz inceleme)
   const m = await Promise.all([import('./hikaye.js'), import('./hikayeCizim.js')]).catch(() => null);
   if (!m) return;
-  const [{ hikayeAc }, { mezura }] = m;
-  hikayeAc({ konu: `${ad} nasıl ölçülür`, kartlar: GIYSI_TARIF[id].kartlar.map(([baslik, metin]) => ({ gorsel: mezura(ad.toLocaleLowerCase('tr')), baslik, metin })) });
+  // Anlatım cilası: her kartın kendi çizimi (nereden nereye; sık hata ya da ipucu), hikayeCizim.giysiCizim
+  const [{ hikayeAc }, { giysiCizim }] = m;
+  hikayeAc({ konu: `${ad} nasıl ölçülür`, kartlar: GIYSI_TARIF[id].kartlar.map(([baslik, metin], n) => ({ gorsel: giysiCizim(id, n), baslik, metin })) });
 }
 // Yatay kayan çip satırı: görünmeyen çip olan kenarda 24 px solma (kesik çip taşma gibi okunmasın).
 // Seçili çip sağda kalıyorsa en az kaydırmayla, solma payı bırakarak görünür yapılır.

@@ -146,9 +146,11 @@ export const OLC_KODU = `
 export const EK_KONULAR = [
   ['beden-kaynak', `const E = await import('/js/bedenEkran.js'); const C = await import('/js/hikayeCizim.js');
     const t = E.tumTablolar().find((x) => x.marka === 'H&M') || E.tumTablolar()[0];
-    window.__hk = (await import('/js/hikaye.js')).hikayeAc({ konu: t.marka + ' tablosu', kartlar: E.kaynakKartlari(t, E.oner(t), 3, () => {}, C.liste) });`],
+    window.__hk = (await import('/js/hikaye.js')).hikayeAc({ konu: t.marka + ' tablosu', kartlar: E.kaynakKartlari(t, E.oner(t), 3, () => {}, C) });`],
   ...['omuzGenisligi', 'kolBoyu', 'disBacak'].map((g) => [`beden-giysi-${g}`, `const E = await import('/js/bedenEkran.js'); E.giysiOlcuAc('${g}');
-    await new Promise((r) => setTimeout(r, 120)); document.querySelector('[data-giysi-nasil]').click();
+    await new Promise((r) => setTimeout(r, 120));
+    // Önceki konunun kapanan sayfası DOM'da kalabilir: son açılan sayfanın düğmesi
+    [...document.querySelectorAll('[data-giysi-nasil]')].at(-1).click();
     const H = await import('/js/hikaye.js'); for (let i = 0; i < 40 && !H.acikHikaye(); i++) await new Promise((r) => setTimeout(r, 50));
     window.__hk = H.acikHikaye();`]),
 ];

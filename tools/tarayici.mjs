@@ -52,6 +52,7 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
   let no = 0;
   const bekleyen = new Map();
   const olaylar = [];
+  const dinleyici = new Map(); // CDP olayı → işlev (ör. Fetch.requestPaused; tools/anlatim-cekim.mjs)
   const hatalar = [];
   ws.addEventListener('message', (m) => {
     const x = JSON.parse(m.data);
@@ -84,6 +85,7 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
   // confirm/alert pencerelerini kabul et; hataları topla
   const dongu = setInterval(() => {
     for (const o of olaylar.splice(0)) {
+      dinleyici.get(o.method)?.(o.params);
       if (o.method === 'Page.javascriptDialogOpening') cdp('Page.handleJavaScriptDialog', { accept: true });
       if (o.method === 'Runtime.exceptionThrown') hatalar.push(o.params.exceptionDetails.exception?.description || o.params.exceptionDetails.text);
       if (o.method === 'Runtime.consoleAPICalled' && o.params.type === 'error') hatalar.push(o.params.args.map((a) => a.value ?? a.description).join(' '));
@@ -102,5 +104,6 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
     const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
     return Buffer.from(data, 'base64');
   }
-  return { ADRES, chrome, cdp, js, git, boyut, tema, goruntu, kapat, hatalar, indirme };
+  const olaylarDinle = (method, fn) => dinleyici.set(method, fn);
+  return { ADRES, chrome, cdp, js, git, boyut, tema, goruntu, kapat, hatalar, indirme, olaylarDinle };
 }

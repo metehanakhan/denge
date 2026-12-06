@@ -1261,6 +1261,22 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hikaye-onizleme .hk-mini .hk-dol { stroke-dashoffset: var(--son, 0); }
 .hikaye-onizleme b { display: block; color: var(--metin-guclu); }
 :root[data-tema="acik"] .hk-p { fill: #D3D9EA; } :root[data-tema="acik"] .hk-soluk, :root[data-tema="acik"] .hk-alt, :root[data-tema="acik"] .hk-birim { fill: #4A5652; } :root[data-tema="acik"] .hk-u { fill: #A9B2CE; } :root[data-tema="acik"] .hk-iz { stroke: #D3D9EA; }
+/* Anlatım cilası: konu renkleri (protein moru, gece laciverti, kâğıt), renkli yazılar ve çizgiler; açık temada kontrast ≥ 4,5 */
+.hk-parla { fill: #fff; opacity: .35; }
+.hk-pr { fill: var(--protein); } .hk-sd { fill: var(--su); } .hk-gece { fill: #2E3A6B; } .hk-gece2 { fill: #5566B0; }
+.hk-kagit { fill: #F4EDDD; stroke: #CDBFA3; stroke-width: 1.5; } .hk-on-kagit { fill: #1B2333; } .hk-kagit-soluk { fill: #5A5246; }
+.hk-kagit-cizgi { fill: #CDBFA3; } .hk-kagit-kutu { fill: none; stroke: #B7A98C; stroke-width: 1.5; }
+.hk-t-v { fill: var(--mezura); } .hk-t-pr { fill: var(--protein); } .hk-t-s { fill: var(--su); } .hk-t-m { fill: var(--mercan); } .hk-t-i { fill: var(--iyi); }
+.hk-cm { stroke: var(--mercan); } .hk-cuy { stroke: var(--uyari); } .hk-cyazi { stroke: var(--metin-guclu); } .hk-cgece { stroke: #8C9CFF; }
+.hk-iz-d { fill: var(--cizgi); } .hk-cz-d { fill: #152238; } :root[data-tema="acik"] .hk-cz-d { fill: #fff; }
+.hk-ten { fill: #C6CEE4; } .hk-ten2 { fill: #8E99B9; } .hk-c-ten2 { stroke: #8E99B9; } .hk-c-ten { stroke: #C6CEE4; } .hk-metal { fill: #D5DBE8; } .hk-metal2 { fill: #9AA4BC; }
+:root[data-tema="acik"] .hk-ten { fill: #66739A; } :root[data-tema="acik"] .hk-ten2 { fill: #A3ADCB; } :root[data-tema="acik"] .hk-c-ten2 { stroke: #A3ADCB; } :root[data-tema="acik"] .hk-c-ten { stroke: #66739A; } :root[data-tema="acik"] .hk-metal { fill: #8E99B9; } :root[data-tema="acik"] .hk-metal2 { fill: #C3CADB; } .hk-tel { fill: var(--cizgi); } :root[data-tema="acik"] .hk-tel { fill: #B9C1D9; } .hk-ciz-u { stroke: var(--cizgi); } :root[data-tema="acik"] .hk-ciz-u { stroke: #A9B2CE; }
+:root text.hk-on .hk-birim, :root[data-tema] text.hk-on .hk-birim { fill: inherit; }
+.hk-on-gece, .hk-on-gece .hk-on-ic { fill: #F2F4F8; } .hk-on-ic { fill: #152238; } .hk-c-on { stroke: #152238; } .hk-on-gece .hk-c-on { stroke: #F2F4F8; }
+:root[data-tema="acik"] .hk-pr { fill: #7C4DEB; } :root[data-tema="acik"] .hk-sd { fill: #1F5FC4; } :root[data-tema="acik"] .hk-on-sd { fill: #fff; } :root[data-tema="acik"] .hk-gece2 { fill: #4A5AA8; } :root[data-tema="acik"] .hk-cgece { stroke: #3D4FA8; }
+:root[data-tema="acik"] .hk-t-v { fill: #7A5000; } :root[data-tema="acik"] .hk-t-pr { fill: #5B2BBF; } :root[data-tema="acik"] .hk-t-s { fill: #1F55B0; } :root[data-tema="acik"] .hk-t-m { fill: #9A3208; } :root[data-tema="acik"] .hk-t-i { fill: #0B5E39; }
+:root[data-tema="acik"] .hk-iz-d { fill: #A9B2CE; }
+:root[data-tema="acik"] .hk-on-pr, :root[data-tema="acik"] :is(.hk-on-i, .hk-on-s, .hk-on-pr) .hk-on-ic { fill: #fff; } :root[data-tema="acik"] :is(.hk-on-i, .hk-on-s, .hk-on-pr) .hk-c-on { stroke: #fff; }
 .hikaye-onizleme > .esnek { display: grid; gap: 2px; min-width: 0; }
 .hikaye-onizleme .hikaye-bag { min-height: 0; margin-top: var(--b-1); }
 
@@ -2721,3 +2737,9 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .am-metin { font-size: 1.5rem; line-height: 1.4; font-weight: 600; color: var(--metin-guclu); }
 .am-eylem { margin-top: auto; justify-content: space-between; }
 .am-eylem > .dugme { flex: 1 1 0; }
+
+/* Sıra 9b (K8): bütünüyle dokunulabilir koç kartı (hafta başlangıcı); başlığın sonunda soluk ok, metin yok */
+.koc-kart.kk-dokun { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.koc-kart.kk-dokun h3::after { content: 'A'; margin-left: .35em; color: var(--soluk); font-weight: 400; }
+.koc-kart.kk-dokun:active { transform: scale(.99); }
+.koc-kart.kk-dokun:focus-visible { outline: 2px solid var(--vurgu, currentColor); outline-offset: 2px; }

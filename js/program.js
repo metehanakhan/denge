@@ -329,13 +329,13 @@ export function kocNotuKarti(o, programGun, a = anahtar()) {
     'Düzenli kayıt': { seviye: 'bilgi', simge: 'takvimOnay', cumle: 'Kayıtların doktorunla konuşurken işine yarar.',
       gorsel: () => gunNokta(o.kayitGunleri, `Bu hafta ${o.kayit} gün kayıt var`), eylem: { ad: 'Tamam', attr: 'data-kapat' }, cizim: (C) => C.tik() },
     'Güzel bir hafta': { seviye: 'bilgi', simge: 'takvimOnay', cumle: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}; aynı şekilde devam.`,
-      gorsel: () => gunNokta(o.hedefGunleri, `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın`), eylem: { ad: 'Tamam', attr: 'data-kapat' }, cizim: (C) => C.tik() },
+      gorsel: () => gunNokta(o.hedefGunleri, `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın`), eylem: { ad: 'Tamam', attr: 'data-kapat' }, cizim: (C) => C.haftaSimge(['i', 'i', 'i', 'i', 'i', 'i', 'i'], 'tikIc', 'güzel bir hafta') },
   }[not.baslik];
   // Uzun metin cümle cümle kart pencerede (her kartta en çok 2 cümle)
   const cumleler = not.metin.split(/(?<=[.!?])\s+/);
   const parcalar = [];
   for (let i = 0; i < cumleler.length; i += 2) parcalar.push(cumleler.slice(i, i + 2).join(' '));
-  const soru = ayrintiSoru(`ozet-${a}`, not.baslik, (C) => parcalar.map((m, i) => ({ gorsel: i === 0 ? KART.cizim(C) : C.tik(), baslik: i === 0 ? not.baslik : 'Ne yapabilirsin?', metin: m })));
+  const soru = ayrintiSoru(`ozet-${a}`, not.baslik, (C) => parcalar.map((m, i) => ({ gorsel: i === 0 ? KART.cizim(C) : C.hedefTahta(), baslik: i === 0 ? not.baslik : 'Ne yapabilirsin?', metin: m })));
   return kocKarti({ seviye: KART.seviye, simge: KART.simge, ust: 'Haftanın notu', baslik: `${not.baslik} ${soru}`, metin: esc(KART.cumle), gorsel: KART.gorsel(),
     eylemler: [{ ...KART.eylem, birincil: true }], veri: 'data-ozet-not', sinif: 'ozet-koc' });
 }
@@ -506,8 +506,10 @@ export function haftaBaslangici(a = anahtar(), s = store.get()) {
 export function haftaBaslangicKarti(a = anahtar()) {
   const h = haftaBaslangici(a);
   if (!h) return '';
-  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, metin: esc(h.amac),
-    kapatilabilir: `data-hafta-kapat="${h.no}"`, eylemler: [{ ad: 'Haftanın planı', birincil: true, attr: `data-hafta-plan="${h.no}"` }], veri: 'data-hafta-baslangic' });
+  // K8 (Bugün ≤ 120 kelime, yolculuk-15 = 3. haftanın ilk günü): haftanın amacı Bugün'de yazılmaz, "Haftanın planı" alt
+  // sayfasında (gorevKarti) tam yazar. Kartın tamamı dokunulabilir; X en yakın öğe olduğu için kapatma ayrı kalır.
+  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, sinif: 'kk-dokun',
+    kapatilabilir: `data-hafta-kapat="${h.no}"`, veri: `data-hafta-baslangic data-hafta-plan="${h.no}" role="button" tabindex="0" aria-label="${esc(h.ad)}: haftanın planı"` });
 }
 export function haftaGoruldu(no) {
   store.guncelle((d) => { d.program.haftaGoruldu = { ...(d.program.haftaGoruldu || {}), [no]: anahtar() }; });
