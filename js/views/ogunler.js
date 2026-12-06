@@ -42,7 +42,9 @@ export function render(kok) {
   const ogrenme = sadeceKayit(tarih);
   const kayit = !!pl.kayit;
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı ölçek (K3)
-  const butceler = kayit ? {} : ogunButceleri(olcek, s.profil);
+  // Sıra 10 (30 günlük yolculuk denetimi, P2; A4 tek kural): öğrenme haftasında da öğün bütçesi yok ("408 / 528", "528 bütçe"
+  // hedef gibi okunuyordu); öğün başlığında yalnız yazılan kcal. Bütçeler 2. haftadan (C16 "bütçe" sözü orada sürer).
+  const butceler = ogrenme ? {} : ogunButceleri(olcek, s.profil);
   const p = ortak.parametre('oneri');
   if (p) { oneriOgun = p; oneriAcik = true; }
   if (ortak.parametre('ekle')) setTimeout(() => yemekEkleAc({ tarih }), 50);
@@ -223,7 +225,11 @@ export function gunSeridi(tarih, n = 14) {
   const ileri = gunEkle(tarih, 3);
   const son = ileri > bugun ? bugun : ileri;
   const s = store.get();
-  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)));
+  // Sıra 10 (30 günlük yolculuk denetimi, P2): başlangıçtan önceki günler şeritte yok (boş, kaydı olmayan günler); kaydı
+  // olan eski gün (ör. yedekten) kalır. Daha eskisi üstteki takvimden.
+  const bas = s.profil.baslangicTarih;
+  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)))
+    .filter((t) => !bas || t >= bas || Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length));
   return `<nav class="gun-seridi" aria-label="Gün seç">${gunler.map((t) => {
     const d = new Date(t + 'T12:00:00');
     const kayit = Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length);

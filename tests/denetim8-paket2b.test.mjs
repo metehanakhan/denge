@@ -241,11 +241,18 @@ test('C15: "Kahvaltıya ekle" tonlu ikincil düğme; her öğünün yönelme bi�
   assert.ok(!/class="dugme ikincil-d[^"]*ok-ekle/.test(h), 'C28 ile çakışmaz: ikincil-d değil');
 });
 
-test('C16: boş öğünde bütçe için tek söz "bütçe" (1. haftada da)', async () => {
+// Sıra 10 (30 günlük yolculuk denetimi P2): öğrenme haftasında öğün bütçesi gösterilmez (A4); "bütçe" sözü 2. haftadan
+test('C16: boş öğünde bütçe için tek söz "bütçe" (2. haftadan; 1. haftada bütçe yok)', async () => {
+  await profil('demo');
+  store.guncelle(() => { gun(anahtar()).ogun.ara = []; });
+  let h = ciz(ogunler);
+  assert.match(parca(h, 'data-ogun-kart="ara"'), /<small>bütçe<\/small>/);
+  assert.ok(!/önerilen/.test(h));
   await profil('yeni');
   store.guncelle(() => { gun(anahtar()).ogun.ara = []; });
-  const h = ciz(ogunler);
-  assert.match(parca(h, 'data-ogun-kart="ara"'), /<small>bütçe<\/small>/);
+  h = ciz(ogunler);
+  assert.ok(!/<small>bütçe<\/small>/.test(h), '1. haftada öğün bütçesi yok');
+  assert.ok(!/ \/ \d[\d.]*<span class="birim">kcal/.test(parca(h, 'data-ogun-kart="kahvalti"')), '1. haftada "408 / 528" yok');
   assert.ok(!/önerilen/.test(h));
 });
 
