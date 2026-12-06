@@ -11,6 +11,7 @@ export const BEDEN_BOLUM = { sar: [0.5, 2.98] };
 export const BEDEN_BUL = {
   boyun: { isaret: [['Âdem elması', 0.5694, 0.4467]], cizgi: [0.2674, 0.5068, 0.6768] },
   gogus: { isaret: [['Meme ucu hizası', 0.3828, 0.5391]], cizgi: [0.1003, 0.5397, 0.8997] },
+  karin: { isaret: [['Göbek deliği', 0.4573, 0.5445]], cizgi: [0.1004, 0.5453, 0.9] },
 };
 export const SAHIP = { boyun: 'Boynun', omuz: 'Omuzların', gogus: 'Göğsün', kol: 'Kolun', onkol: 'Ön kolun', bilek: 'Bileğin', bel: 'Belin', karin: 'Karnın', kalca: 'Kalçan', uyluk: 'Uyluğun', baldir: 'Baldırın' };
 export const ORTA_AD = { bel: 'Tam ortası', karin: 'Göbek hizası', kalca: 'En geniş yer', boyun: 'Ölçü hizası' };
