@@ -219,6 +219,8 @@ function sozluk(b) {
       v(C.cubuklar([['Yağ', 9, 'y'], ['Protein', 4, 'v'], ['Karb.', 4, 'k']], ' kcal/g'), 'Gramı en yoğun besin', '1 g yağ 9 kcal; protein ve karbonhidrat 4 kcal.'),
       v(C.kasik(1, '~90 kcal'), b.kayit ? 'Küçük miktar, çok kalori' : 'Bir kaşık bütçeyi hızla doldurur', 'Gerekli bir besin ama küçük miktarlar bile çok kalori eder.'),
     ],
+    // Sıra 10: makrolar için tek (?) → üç terimin ilk kartı (kartlar o terimlerden okunur; ayrı metin yok)
+    get makro() { return [this.protein[0], this.karbonhidrat[0], this.yag[0]]; },
     harcama: [
       v(C.enerjiYigini(b.bmr, b.tdee), 'Vücudunun bir günde yaktığı', 'Dinlenirken, yürürken, sindirirken harcadığın toplam enerji.'),
       v(C.halka(0.6, 'i', `≈${sayi(b.tdee)} kcal`, 'günlük harcama'), 'Senin harcaman', b.kayit ? 'Formülle tahmin edilir. Bu dönemde tartıdan ölçülmez; ihtiyacını doktorunla belirle.' : 'Önce formülle tahmin edilir. Birkaç hafta sonra tartın ve kayıtlarından ölçülür.'),

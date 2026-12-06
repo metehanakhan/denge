@@ -2553,3 +2553,6 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .hk-w-cip small { font-size: 12px; font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
 .hk-w-cip b { font-size: 30px; font-weight: 850; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .hk-w-cip.uzun b { font-size: 21px; line-height: 1.2; }
+/* Sıra 10: ipucu satırındaki "Neden?" bağlantısı satırı büyütmez (yazı boyu satırınki); dokunma alanı 44 px, negatif
+   payla (Bugün 360×640'ta görev satırı kıvrımın üstünde kalır) */
+.ipucu-satir .hikaye-bag { min-height: 0; font-size: inherit; padding-block: 12px; margin-block: -12px; }

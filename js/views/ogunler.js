@@ -8,7 +8,7 @@ import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, ta
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
 import { ogrenmeHaftasi, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
-import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket } from '../tur.js';
+import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
@@ -71,10 +71,10 @@ export function render(kok) {
       </div>
       ${/* Sıra 0b (H6): hamilelik / emzirmede çubuğun sonu harcamaya denk geldiği için "sınır" gibi okunuyordu; çubuk yok,
         yalnız soluk "Harcaman ≈N kcal" yazısı */ kayit ? '' : mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'oo-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', OGRENME_NOTU, 'oo-not') : ''}
       <div class="oo-makro">
-        ${makro.map(([ad, id, v, h, konu]) => `
-          <div>${makroEtiket(ad, id, `var(--${konu})`)}
+        ${makro.map(([ad, id, v, h, konu], i) => `
+          <div>${makroEtiket(ad, i === 0 ? 'makro' : null, `var(--${konu})`)}
             ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}
             <span class="oo-deger"><b>${sayi(v)}</b> / ${h} g</span></div>`).join('')}
       </div>

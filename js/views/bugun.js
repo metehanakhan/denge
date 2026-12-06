@@ -13,7 +13,7 @@ import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisKarti, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
-import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket } from '../tur.js';
+import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
@@ -132,7 +132,8 @@ export function render(kok) {
   }
   sonKalori = { t: tarih, k: t.k };
   // C9: makro adı renkli nokta ve düz yazı; açıklama (?) ayrı düğme
-  const makroSatir = ([ad, id, v, h, renk]) => `<div class="pk-makro">${makroEtiket(ad, id, renk)}<b>${sayi(v)}<small> / ${h} g</small></b></div>`;
+  // Sıra 10: makrolar için tek (?), protein başlığında ('makro'); karbonhidrat ve yağ satırı (?)'sız
+  const makroSatir = ([ad, , v, h, renk]) => `<div class="pk-makro">${makroEtiket(ad, null, renk)}<b>${sayi(v)}<small> / ${h} g</small></b></div>`;
   // R4 + Denetim 8 / C1: iki temada tek bileşen, 240° yay göstergesi (Gece ışıltılı, Gün beyaz kart). Alt köşeler
   // Öğünler'deki gibi birimsiz ("992 yedin", "1.960 hedefin"; birim merkezde, C20 ile aynı kalıp; K8 bütçesi)
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı (K3)
@@ -146,14 +147,14 @@ export function render(kok) {
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${soluHedefYazisi(pl, p)}</div></div>`
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
       </div>
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'ogrenme-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', OGRENME_NOTU, 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
       ${t.s > pl.sodyum ? `<p class="tuz-not">${ikon('bilgi', 'k')}<span>Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg. En çok: ${enTuzlular(tarih).map((x) => `${esc(x.ad)} (${sayi(x.s)} mg)`).join(', ')}. Yarın tartı biraz su tutabilir. <button class="hikaye-bag" data-hikaye="neden-sicrama">Neden?</button></span></p>` : ''}
     </section>
     `;
   const proteinKart = `
     <section class="kart protein-kart">
-      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ${soru('protein')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
+      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ${soru('makro')}</h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
       ${pl.proteinArtacak ? `<p class="ikincil kucuk pk-kademe">Hedef ${pl.proteinArtacak}. haftadan sonra artacak</p>` : ''}
       <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>

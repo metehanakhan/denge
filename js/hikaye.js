@@ -213,10 +213,11 @@ export async function hikayeAcId(id, { baglam, eylemsiz, sonEylem, ilkNot, ...se
   return hikayeAc({ id, konu: k.ad, tur: k.tur === 'rehber' ? 'rehber' : 'bilgi', kartlar, ...secenek });
 }
 
-// Ekranlarda "Neden?" / "Nasıl?" / (?) düğmesi: data-hikaye="konu-id"
+// Ekranlarda "Neden?" / "Nasıl?" / (?) düğmesi: data-hikaye="konu-id"; data-hikaye-kart="n" verilirse n. karttan açılır
 document.addEventListener('click', (e) => {
   const d = e.target.closest('[data-hikaye]');
   if (!d) return;
   e.preventDefault();
-  hikayeAcId(d.dataset.hikaye);
+  const n = Number(d.dataset.hikayeKart) || 0;
+  hikayeAcId(d.dataset.hikaye, n > 1 ? { baslangic: n - 1 } : {});
 });

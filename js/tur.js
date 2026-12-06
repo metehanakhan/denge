@@ -10,9 +10,10 @@ export function soru(id) {
   if (!t) return '';
   return `<button type="button" class="soru" data-soru="${id}" aria-label="${esc(t.baslik)} nedir?">?</button>`;
 }
-// Denetim 8 / C9: makro adı (Bugün protein kartı, Öğünler özeti): renkli nokta ve düz yazı, açıklama (?) ayrı düğme
+// Denetim 8 / C9: makro adı (Bugün protein kartı, Öğünler özeti): renkli nokta ve düz yazı, açıklama (?) ayrı düğme.
+// Sıra 10 (Paket 2 teftişi, P2): makrolar için tek (?) ('makro': protein, karbonhidrat, yağ bir arada); id null → (?) yok
 export function makroEtiket(ad, id, renk) {
-  return `<span class="makro-ad"><i class="makro-nokta" style="background:${renk}" aria-hidden="true"></i>${esc(ad)}${soru(id)}</span>`;
+  return `<span class="makro-ad"><i class="makro-nokta" style="background:${renk}" aria-hidden="true"></i>${esc(ad)}${id ? soru(id) : ''}</span>`;
 }
 // (?) → 2–3 kartlık mini hikâye; hikâye yüklenemezse (ör. çevrimdışı ilk açılış) eski kısa metin
 export async function soruAc(id) {
@@ -80,6 +81,9 @@ export function ipucuSec(adaylar) {
 export function ipucuKapat(id) {
   store.guncelle((s) => { s.ipucu ??= {}; s.ipucu[id] = { ...(s.ipucu[id] || {}), kapandi: true }; });
 }
+// Sıra 10 (Denetim 8 Paket 1 teftişi, P2): öğrenme haftası notu göstergenin altındaki "Hedef 2. haftada"yı tekrarlamaz;
+// tek satır ve "Neden?" (kcal terimi, "1. hafta: sadece yaz" kartı) bağlantılı. Bugün ve Öğünler aynı satırı kullanır.
+export const OGRENME_NOTU = 'Öğrenme haftası: sadece yaz. <button type="button" class="hikaye-bag" data-hikaye="sozluk-kcal" data-hikaye-kart="3">Neden?</button>';
 // Tek satır ipucu: metin ≤ 60 karakter, sağda kapat düğmesi
 export function ipucuHtml(id, metin, sinif = '') {
   return `<p class="ipucu-satir${sinif ? ' ' + sinif : ''}" data-ipucu="${id}"><span>${metin}</span><button type="button" class="ipucu-x" data-ipucu-kapat="${id}" aria-label="İpucunu kapat">${ikon('kapat', 'k')}</button></p>`;

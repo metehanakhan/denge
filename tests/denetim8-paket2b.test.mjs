@@ -164,7 +164,10 @@ test('C9: makro adları renkli nokta ve düz yazı; (?) ayrı düğme; noktalı 
   for (const [ad, h, n] of [['Bugün', pk, 2], ['Öğünler', oz, 3]]) {
     assert.equal((h.match(/class="makro-nokta"/g) || []).length, n, ad);
     assert.ok(!/class="terim"/.test(h), ad + ': terim yok');
-    assert.match(h, /class="makro-ad">.*?Karbonhidrat<button type="button" class="soru" data-soru="karbonhidrat"/, ad);
+    // Sıra 10 (Paket 2 teftişi P2): makrolar için tek (?) ('makro'); karbonhidrat ve yağ adı (?)'sız
+    assert.match(h, /class="makro-ad"><i class="makro-nokta"[^>]*><\/i>Karbonhidrat<\/span>/, ad);
+    assert.equal((h.match(/data-soru="(protein|karbonhidrat|yag|makro)"/g) || []).length, 1, ad + ': makrolar için tek (?)');
+    assert.match(h, /data-soru="makro"/, ad);
   }
   assert.ok(!/\.makro-ad[^{]*\{[^}]*underline/.test(CSS));
 });
