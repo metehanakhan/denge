@@ -81,6 +81,25 @@ Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozu
 | `img/yemek/et-sote.webp` | `et-sote` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | Desenli tabakta biberli et sote, tam üstten |
 | `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-wrap-with-fries-on-plate-32538756/ | Cristhian David Duarte | Pexels License | Tabakta tavuk dürüm ve patates kızartması, tam üstten |
 
+## G4 parti 4, indirme tarihi 6 Aralık 2026
+
+Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumba, şekerpare, revani, kazandibi, ezogelin, yoğurt çorbası). Eşleşen ve tam üstten tabakta olan yalnız tulumba; diğerleri eğik, çoklu kapta ya da başlığı belirsiz.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/tulumba.webp` | `tulumba` | https://www.pexels.com/photo/brown-cookies-on-white-ceramic-plate-5939293/ | elif tekkaya | Pexels License | Pexels başlığı otomatik ("cookies"); fotoğraf tulumba, fıstık sosuyla |
+
+## G4 parti 5, indirme tarihi 6 Aralık 2026
+
+Yeni aramalar: dolma, çoban salata, köfte, nohut, ızgara sebze, börek, gözleme, pide. Biber dolma (28584242) eğik çekildiği, nohut (9287039) kâsesi kadraj dışına taştığı, bulgur pilavı (35578778) 45° olduğu için elendi.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/coban-salata.webp` | `coban-salata` | https://www.pexels.com/photo/fresh-turkish-salad-with-vibrant-vegetables-37206681/ | Mavi Yıldız Restoran Cumalıkızık Bursa | Pexels License | Pexels açıklaması: Türk salatası, domates, salatalık, biber, soğan, limon |
+| `img/yemek/pide-kiymali.webp` | `pide-kiymali` | https://www.pexels.com/photo/traditional-turkish-pide-on-glass-plate-37067042/ | Tuba Şen | Pexels License | Pideler cam tabaktan biraz taşıyor; daire tabaktan |
+| `img/yemek/tavuk-kofte.webp` | `tavuk-kofte` | https://www.pexels.com/photo/meatballs-and-roasted-vegetables-on-a-plate-5419345/ | Polina Tankilevitch | Pexels License | temsilî: köftenin eti belirtilmemiş, açık renkli yuvarlak köfte |
+| `img/yemek/ispanakli-borek.webp` | `ispanakli-borek` | https://www.pexels.com/photo/freshly-baked-spiral-savory-pie-with-seeds-36070856/ | Nur Tok | Pexels License | Aynı fotoğrafçının ıspanaklı peynirli börek serisi (36070855); tepsi kenarı kadraj dışı, daire börekten |
+
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
 `img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).
@@ -97,6 +116,26 @@ Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozu
 | `img/malzeme/yesil-biber.webp` | `yesil-biber` | https://www.pexels.com/photo/green-chili-pepper-20088835/ | Munawar Hussain | Pexels License |
 | `img/malzeme/sarimsak.webp` | `sarimsak` | https://www.pexels.com/photo/close-up-shot-of-a-garlic-5973583/ | Татьяна Довгополик | Pexels License |
 | `img/malzeme/maydanoz.webp` | `maydanoz` | https://www.pexels.com/photo/close-up-photo-of-parsley-4113888/ | alleksana | Pexels License |
+| `img/malzeme/patates-cig.webp` | `patates-cig` | https://www.pexels.com/photo/close-up-of-potatoes-on-a-black-surface-11037935/ | Bruno Scramgnon | Pexels License |
+| `img/malzeme/patlican-cig.webp` | `patlican-cig` | https://www.pexels.com/photo/white-and-purple-eggplant-1340856/ | Burak The Weekender | Pexels License |
+| `img/malzeme/salatalik.webp` | `salatalik` | https://www.pexels.com/photo/green-cucumber-on-white-surface-4203056/ | kaboompics | Pexels License |
+| `img/malzeme/kabak.webp` | `kabak` | https://www.pexels.com/photo/three-white-squash-are-sitting-on-a-white-surface-26926784/ | Rahime Gül | Pexels License |
+| `img/malzeme/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License |
+| `img/malzeme/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License |
+| `img/malzeme/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License |
+| `img/malzeme/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License |
+| `img/malzeme/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License |
+| `img/malzeme/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License |
+| `img/malzeme/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License |
+| `img/malzeme/havuc.webp` | `havuc` | https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Dziana Hasanbekava | Pexels License |
+| `img/malzeme/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | https://www.pexels.com/photo/raw-chicken-on-white-ceramic-plate-5769381/ | Leeloo The First | Pexels License |
+| `img/malzeme/marul.webp` | `marul` | https://www.pexels.com/photo/fresh-green-lettuce-in-a-white-square-bowl-11287049/ | This Life's Illusions | Pexels License |
+| `img/malzeme/dereotu.webp` | `dereotu` | https://www.pexels.com/photo/green-vegetable-on-white-surface-8599714/ | Polina Tankilevitch | Pexels License |
+| `img/malzeme/ceviz.webp` | `ceviz` | https://www.pexels.com/photo/brown-nuts-on-the-bowl-6958720/ | kaboompics | Pexels License |
+| `img/malzeme/nohut-cig.webp` | `nohut-cig` | https://www.pexels.com/photo/chickpeas-in-a-bowl-7090130/ | Paula Berken | Pexels License |
+| `img/malzeme/mantar.webp` | `mantar` | https://www.pexels.com/photo/mushrooms-in-clear-glass-bowl-5950414/ | alleksana | Pexels License |
+| `img/malzeme/ispanak-cig.webp` | `ispanak-cig` | https://www.pexels.com/photo/spinach-leaves-on-a-gray-surface-4506881/ | Bogdan Krupin | Pexels License |
+| `img/malzeme/kirmizi-mercimek-cig.webp` | `kirmizi-mercimek-cig` | https://www.pexels.com/photo/red-lentils-in-white-ceramic-bowl-8108209/ | MART PRODUCTION | Pexels License |
 
 ## Zeminler
 

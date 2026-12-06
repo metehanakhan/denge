@@ -49,9 +49,15 @@ const SAHNELER = {
   // G4: fotoğrafsız tarifli kayıt (tabak çizimi) ve ikame malzemeli tarif
   'g4-kunefe': [ac('kunefe')], 'g4-kunefe-malz': [ac('kunefe'), kaydir('#ba-malz')],
   'foto-kaynak': [`(await import('/js/yemekGorsel.js')).fotoKaynaklariAc(); return 'kaynaklar';`],
+  // Yaptım (§5.1): fotoğrafsız kayıt (karnıyarık) önce; sonra sayfada üretilen deneme fotoğrafı kaydedilip açılır
+  'yaptim-once': [ac('karniyarik')],
+  'yaptim-sonra': [`const c = document.createElement('canvas'); c.width = 900; c.height = 700; const x = c.getContext('2d');
+    x.fillStyle = '#6b4a2f'; x.fillRect(0, 0, 900, 700); x.fillStyle = '#f4f1ea'; x.beginPath(); x.arc(450, 350, 300, 0, 7); x.fill();
+    x.fillStyle = '#3c2a5a'; x.beginPath(); x.ellipse(450, 350, 210, 90, 0.3, 0, 7); x.fill(); x.fillStyle = '#c0392b'; x.beginPath(); x.ellipse(450, 345, 150, 50, 0.3, 0, 7); x.fill();
+    const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9)); const Y = await import('/js/yaptim.js'); await Y.yaptimKaydet('y:karniyarik', b); return 'kaydedildi';`, ac('karniyarik')],
   adim: [ac('kisir'), `document.querySelector('[data-adim-adim]').click(); return 'adım';`, `document.querySelector('[data-sonraki]').click(); return '2';`, `document.querySelector('[data-sonraki]').click(); return '3';`],
 };
-const secili = argv.length ? argv : Object.keys(SAHNELER).filter((s) => !s.startsWith('g2b-') && !s.startsWith('g4-'));
+const secili = argv.length ? argv : Object.keys(SAHNELER).filter((s) => !s.startsWith('g2b-') && !s.startsWith('g4-') && !s.startsWith('yaptim'));
 const galeri = secili.includes('galeri');
 const PROFILLER = ['yeni', 'demo'].filter((x) => !sProfil || x === sProfil);
 const GENISLIK = galeri ? [390] : [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));

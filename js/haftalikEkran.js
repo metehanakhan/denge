@@ -85,6 +85,8 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
         <span class="tk-alt">${sure(t)}, ${ondalik(t.deger.p)} g protein</span>
       </button>`;
     }).join('') : '<div class="bos-durum">Bu filtrede tarif yok.</div>';
+    // "Yaptım" fotoğrafı olan tarifte kartta kullanıcının fotoğrafı
+    if (l.length) import('./yaptim.js').then((Y) => Y.yaptimKartlari(liste)).catch(() => {});
   };
   sayfa.addEventListener('input', (e) => { if (e.target.matches('[data-ara]')) { ara = e.target.value.trim(); ciz(); } });
   sayfa.addEventListener('click', (e) => {
@@ -113,10 +115,13 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
   const gorsel = tarifGorseli(t.id);
   let mik = 1;
   let hedefOgun = ogun || (t.ogun.includes('aksam') ? (new Date().getHours() < 15 ? 'ogle' : 'aksam') : t.ogun[0]);
+  let yaptimBirak = null;
   const { sayfa, kapat } = sayfaAc({
     baslik: t.ad,
     sinif: 'tam-boy',
+    onKapat: () => yaptimBirak?.(),
     icerik: `
+      ${gorsel ? '' : `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>`}
       ${gorsel ? `<figure class="ba-kapak">
         <img src="${gorsel.kapak}" alt="${esc(gorsel.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${gorsel.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
@@ -150,6 +155,8 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
           <button class="dugme tam" data-ekle>${ikon('arti', 'k')} Öğüne ekle</button>
         </div>`}`,
   });
+  const kapakEl = sayfa.querySelector('.ba-kapak');
+  if (kapakEl) import('./yaptim.js').then((Y) => { yaptimBirak = Y.yaptimBagla(kapakEl, 't:' + t.id); }).catch(() => {});
   sayfa.addEventListener('click', async (e) => {
     if (e.target.closest('[data-sec]')) { kapat(); sec(t.id); return; }
     if (e.target.closest('[data-adim-adim]')) { (await import('./besinAyrinti.js')).tarifAdimAdimAc(t, mik); return; }

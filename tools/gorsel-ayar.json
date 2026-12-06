@@ -516,6 +516,66 @@
       ],
       "ek": false,
       "alt": "Tabakta tavuk dürüm ve patates kızartması, tam üstten"
+    },
+    {
+      "id": "tulumba",
+      "kaynak": "pexels-5939293",
+      "url": "https://images.pexels.com/photos/5939293/pexels-photo-5939293.jpeg",
+      "daire": [
+        0.4933,
+        0.6933,
+        0.4356
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten"
+    },
+    {
+      "id": "coban-salata",
+      "kaynak": "pexels-37206681",
+      "url": "https://images.pexels.com/photos/37206681/pexels-photo-37206681.jpeg",
+      "daire": [
+        0.496,
+        0.34,
+        0.229
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta çoban salata, limonla, tam üstten"
+    },
+    {
+      "id": "pide-kiymali",
+      "kaynak": "pexels-37067042",
+      "url": "https://images.pexels.com/photos/37067042/pexels-photo-37067042.jpeg",
+      "daire": [
+        0.5,
+        0.723,
+        0.488
+      ],
+      "ek": false,
+      "alt": "Cam tabakta kıymalı pideler, tam üstten"
+    },
+    {
+      "id": "tavuk-kofte",
+      "kaynak": "pexels-5419345",
+      "url": "https://images.pexels.com/photos/5419345/pexels-photo-5419345.jpeg",
+      "daire": [
+        0.396,
+        0.331,
+        0.271
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta köfte ve ızgara sebze, tam üstten"
+    },
+    {
+      "id": "ispanakli-borek",
+      "kaynak": "pexels-36070856",
+      "url": "https://images.pexels.com/photos/36070856/pexels-photo-36070856.jpeg",
+      "daire": [
+        0.5,
+        0.848,
+        0.455
+      ],
+      "ek": false,
+      "alt": "Tepside ıspanaklı peynirli sarma börek, tam üstten"
     }
   ]
 }
