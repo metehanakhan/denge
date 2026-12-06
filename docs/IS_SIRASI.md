@@ -145,6 +145,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR 8cec856] ajan aa8a0 · `sira5/hafif-tarifler` (taban on/1.16.0 = on/1.15.0 97f9e4b) · "Koç paketi 1: 4 yeni malzeme (USDA), 19 tarif tarifler.js'e, kartta neden hafif + karşılaştırma (dürüst), ±2 kcal testi, haftalık menü yeni tarifler; §5 görsel kapsam dışı; önce/sonra docs/tasarim/onay/sira5/" · Sıra 5
 - [ ] ajan aa23a · `sira4/bugun-duzeni` (taban on/1.15.0 faf9df8) · "P0-3: Bugünün görevi kartı göstergenin hemen altına, Adım/Su üstüne; tek satır ince tasarım (simge, görev, işaret); tamamlanınca 2 sn içinde küçülür; kıvrım ölçümü; önce/sonra docs/tasarim/onay/sira4/" · Sıra 4
 - [ ] ajan ab51e · `sira0b/hamilelik-ek` (main) ve `sira0b/hamilelik-ek-115` (on/1.15.0) · "H1 oruç kartı ve Ramazan kayıt modunda kapalı, H2 yağ oranı ve bel hedefleri gizli, H3 kuvvet programı öncesi doktor satırı, H4 KAYIT_DISI_KARTLAR ve hamile-yasak listesi; 1.15.0'da H5 sağlık sorusu önce, H6 Öğünler harcama çizgisi kalkar; önce/sonra docs/tasarim/onay/sira0b/" · Sıra 0b
+- [ ] ajan aff13 · `sira6/planim` (taban on/1.16.0 8cec856 + on/1.15.0 birleşimi) · "Koç paketi 2 Planım: planGunu() yaprak işlev (öğün, su, adım, hareket şablonu, ölçüm, uyku), güvenlik kuralları §2.3, 30 gün ekranı, Bugün'de plan satırı en son (Sıra 4'ten sonra), 30 gün birim testleri; önce/sonra docs/tasarim/onay/sira6/" · Sıra 6
 
 
 ## Gönderim
