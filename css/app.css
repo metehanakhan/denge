@@ -1221,7 +1221,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hk-kagit-cizgi { fill: #CDBFA3; } .hk-kagit-kutu { fill: none; stroke: #B7A98C; stroke-width: 1.5; }
 .hk-t-v { fill: var(--mezura); } .hk-t-pr { fill: var(--protein); } .hk-t-s { fill: var(--su); } .hk-t-m { fill: var(--mercan); } .hk-t-i { fill: var(--iyi); }
 .hk-cm { stroke: var(--mercan); } .hk-cuy { stroke: var(--uyari); } .hk-cyazi { stroke: var(--metin-guclu); } .hk-cgece { stroke: #8C9CFF; }
-.hk-iz-d { fill: var(--cizgi); }
+.hk-iz-d { fill: var(--cizgi); } .hk-cz-d { fill: #152238; } :root[data-tema="acik"] .hk-cz-d { fill: #fff; }
 .hk-ten { fill: #C6CEE4; } .hk-ten2 { fill: #8E99B9; } .hk-c-ten2 { stroke: #8E99B9; } .hk-c-ten { stroke: #C6CEE4; } .hk-metal { fill: #D5DBE8; } .hk-metal2 { fill: #9AA4BC; }
 :root[data-tema="acik"] .hk-ten { fill: #66739A; } :root[data-tema="acik"] .hk-ten2 { fill: #A3ADCB; } :root[data-tema="acik"] .hk-c-ten2 { stroke: #A3ADCB; } :root[data-tema="acik"] .hk-c-ten { stroke: #66739A; } :root[data-tema="acik"] .hk-metal { fill: #8E99B9; } :root[data-tema="acik"] .hk-metal2 { fill: #C3CADB; } .hk-tel { fill: var(--cizgi); } :root[data-tema="acik"] .hk-tel { fill: #B9C1D9; } .hk-ciz-u { stroke: var(--cizgi); } :root[data-tema="acik"] .hk-ciz-u { stroke: #A9B2CE; }
 :root text.hk-on .hk-birim, :root[data-tema] text.hk-on .hk-birim { fill: inherit; }

@@ -1411,3 +1411,82 @@ export function kaynakHedef(kaynak = 'Huawei Health', hedef = 'Health Connect') 
   return S(`<rect class="hk-tel" x="66" y="10" width="168" height="220" rx="24"/><rect class="hk-z" x="74" y="22" width="152" height="200" rx="14"/>${kutu(136, 14, 28, 5, 2.5, 'hk-u')}
     ${kutu(X0, 34, 14, 14, 4, 'hk-v2')}${yazi(X0 + 20, 46, 'Health Sync', { boy: 14, agirlik: 800, hiza: 'start' })}${blok(78, 'Kaynak', kaynak, 0.2)}${ok(150, 128, 150, 142, 'hk-cs', 0.35)}${blok(162, 'Hedef', hedef, 0.5)}`);
 }
+
+// Formülün parçaları: ölçüler çip olarak (vurgulanan bu bölge), altta sonuç; ust0: kimin formülü
+export function formulParca(parcalar, vurgu, { sonuc = 'vücut yağı %', ust0 = '' } = {}) {
+  const w = parcalar.map((p) => Math.max(58, gen(p, 15) + 22)), ara = 22, top = w.reduce((a, b) => a + b, 0) + ara * (parcalar.length - 1);
+  const s = Math.min(1, 280 / top);
+  let x = 150 - (top * s) / 2;
+  const cip = parcalar.map((p, i) => { const ww = w[i] * s, v = p === vurgu; const g = `<g ${B(i * 0.12)}>${kutu(x, 84, ww, 40, 20, v ? 'hk-v' : 'hk-p')}${yazi(f1(x + ww / 2), 109, p, { sinif: v ? ust('v') : 'hk-yazi', boy: sigdir(p, 15, ww - 10), agirlik: v ? 800 : 700 })}</g>${i < parcalar.length - 1 ? yazi(f1(x + ww + (ara * s) / 2), 110, '+', { sinif: 'hk-soluk', boy: 16, agirlik: 800 }) : ''}`; x += ww + ara * s; return g; }).join('');
+  return S(`${ust0 ? yazi(150, 60, ust0, { sinif: 'hk-soluk', boy: 14, agirlik: 700 }) : ''}${cip}${ok(150, 136, 150, 160, 'hk-cs', 0.5)}
+    <g ${B(0.6)}>${kutu(80, 168, 140, 40, 14, 'hk-i')}${yazi(150, 193, sonuc, { sinif: ust('i'), boy: 15, agirlik: 800 })}</g>`, { alt: '' });
+}
+
+// Bölge ölçüsünün değişimi: kişinin kayıtları (cm); yoksa örnek ve nötr. duz: genelde değişmeyen ölçü
+export function olcuDegisim(degerler, { duz = false } = {}) {
+  const ornek = !degerler || degerler.length < 2;
+  const l = ornek ? (duz ? [17, 17, 17, 17, 17] : [42, 41.6, 41.2, 40.9, 40.4]) : degerler.slice(-8);
+  const lo = Math.min(...l) - 1, hi = Math.max(...l) + 1;
+  const x = (i) => 40 + (i / (l.length - 1)) * 220, y = (v) => 62 + ((hi - v) / (hi - lo)) * 110;
+  const d = l.map((v, i) => `${i ? 'L' : 'M'}${f1(x(i))} ${f1(y(v))}`).join(' ');
+  const r = ornek ? 'hk-cs' : 'hk-cv', n = ornek ? 'hk-u' : 'hk-v';
+  return S(`<line class="hk-iz-c" x1="24" y1="196" x2="276" y2="196" stroke-width="2"/><path class="hk-dol ${r}" style="--uz:340;--son:0" d="${d}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${l.map((v, i) => `<circle class="${n}" cx="${f1(x(i))}" cy="${f1(y(v))}" r="5.5"/>`).join('')}
+    ${ornek ? '' : `${yazi(40, f1(y(l[0]) - 16), `${ondalikYaz(l[0])} cm`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}${yazi(260, f1(Math.min(222, y(l.at(-1)) + 28)), `${ondalikYaz(l.at(-1))} cm`, { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'end' })}`}`,
+    { alt: ornek ? (duz ? 'örnek: genelde değişmez' : 'örnek: zamanla incelir') : 'senin ölçülerin' });
+}
+
+// İç bacak boyu (beden asistanı): 0 doğru yer (kitap ve dik çizgi), 1 duruş (duvar, çıplak ayak), 2 sık hata (ayakkabı), 3 neden (jean boyu L)
+export function icBacakCizim(n = 0) {
+  const cx = 150, u = 16, s = 1.1;
+  const cizgi = (d, g = 0.3) => `<path ${B(g, 'hk-cv')} d="${d}" fill="none" stroke-width="5" stroke-linecap="round"/>`;
+  const uc = (x, y) => `<circle class="hk-v" cx="${f1(x)}" cy="${f1(y)}" r="6"/>`;
+  const kasik = u + 102 * s, yer = u + 170 * s;
+  const kitap = `${kutu(cx - 22, kasik - 10, 44, 10, 2, 'hk-k')}`;
+  if (n === 0) return S(`${siluet(cx, u, { s })}${kitap}${cizgi(`M${cx} ${f1(kasik)} V${f1(yer)}`)}${uc(cx, kasik)}${uc(cx, yer)}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>`, { alt: 'kitabın üst kenarından yere, dik' });
+  if (n === 1) return S(`${kutu(70, 10, 18, yer - 6, 3, 'hk-p')}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>${siluet(cx, u, { s })}<g class="hk-ten"><ellipse cx="${cx - 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/><ellipse cx="${cx + 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/></g>${yazi(79, 120, 'duvar', { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}`, { alt: 'çıplak ayak, sırt duvara' });
+  if (n === 2) {
+    const k = (x, ayakkabi, g) => `<g ${B(g)}>${siluet(x, u + 6, { s: 0.92 })}${ayakkabi ? `<g>${kutu(x - 25, u + 6 + 170 * 0.92 - 9, 24, 13, 5, 'hk-k')}${kutu(x + 1, u + 6 + 170 * 0.92 - 9, 24, 13, 5, 'hk-k')}</g>` : ''}</g>`;
+    return S(`${k(84, true, 0)}${isaretCarpi(130, 40, 11)}${k(216, false, 0.3)}${isaretTik(262, 40, 11)}<rect class="hk-iz-d" x="24" y="${f1(u + 6 + 172 * 0.92 + 4)}" width="252" height="3"/>`, { alt: 'ayakkabıyla değil, çıplak ayakla' });
+  }
+  return S(`<path class="hk-s" d="M104 30 H196 L204 206 H162 L150 92 L138 206 H96Z"/><rect class="hk-sd" x="104" y="30" width="92" height="14" rx="3"/>
+    ${cizgi('M150 96 L162 200', 0.3)}${uc(150, 96)}${uc(162, 200)}<rect class="hk-iz-d" x="40" y="208" width="220" height="3"/>
+    <g ${B(0.5)}>${kutu(214, 120, 64, 34, 17, 'hk-v')}${yazi(246, 143, 'boy L', { sinif: ust('v'), boy: 15, agirlik: 800 })}</g>`, { alt: 'jeanin boyu (L) bu ölçüden' });
+}
+
+// Beden önerisinin güveni üç etkene bakar: [[ad, değer, iyi mi]]; iyi olan yeşil tik, olmayan sarı ünlem
+export function guvenUclu(etkenler) {
+  return S(etkenler.slice(0, 3).map(([a, d, iyi], i) => { const y = 30 + i * 62;
+    const isaret = iyi ? isaretTik(54, y + 26, 13) : `<circle class="hk-uy" cx="54" cy="${y + 26}" r="13"/><rect class="hk-cz-d" x="52" y="${y + 17}" width="4" height="11" rx="2"/><circle class="hk-cz-d" cx="54" cy="${y + 33}" r="2.4"/>`;
+    return `<g ${B(i * 0.2)}>${kutu(24, y, 252, 52, 16, 'hk-p')}${isaret}${yazi(80, y + 32, a, { boy: 15, agirlik: 700, hiza: 'start' })}${yazi(260, y + 32, d, { sinif: iyi ? 'hk-t-i' : 'hk-t-v', boy: sigdir(d, 15, 110), agirlik: 800, hiza: 'end' })}</g>`; }).join(''), { alt: 'üçü de yeşilse güven yüksek' });
+}
+
+// Tablonun kaynağı: tarayıcı penceresinde site adı, beden tablosu ve tarih çipi
+export function kaynakKarti(site, tarih) {
+  return S(`${kutu(30, 24, 240, 170, 16, 'hk-p')}${kutu(30, 24, 240, 34, 16, 'hk-tel')}<rect class="hk-tel" x="30" y="44" width="240" height="14"/>
+    ${[0, 1, 2].map((i) => `<circle class="${['hk-m', 'hk-uy', 'hk-i'][i]}" cx="${46 + i * 14}" cy="41" r="4.5"/>`).join('')}${kutu(96, 32, 162, 18, 9, 'hk-z')}${yazi(106, 46, site, { sinif: 'hk-yazi', boy: sigdir(site, 13, 144), agirlik: 700, hiza: 'start' })}
+    ${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => kutu(46 + c * 70, 70 + r * 24, 64, 18, 4, r === 0 ? 'hk-u' : 'hk-z')).join('')).join('')}
+    <g ${B(0.4)}>${kutu(150, 172, 112, 34, 17, 'hk-v')}${yazi(206, 194, tarih, { sinif: ust('v'), boy: sigdir(tarih, 14, 100), agirlik: 800 })}</g>`, { alt: '' });
+}
+
+// Tablo yanlışsa: ürün sayfası ve Kiloa'daki tablo yan yana, farklı hücre işaretli, kalemle düzelt
+export function tabloKarsilastir() {
+  const tablo = (x, ad, fark, g) => `<g ${B(g)}>${yazi(x + 60, 46, ad, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}${kutu(x, 56, 120, 132, 12, 'hk-p')}
+    ${[0, 1, 2, 3].map((r) => [0, 1].map((c) => kutu(x + 10 + c * 52, 66 + r * 28, 48, 22, 5, fark && r === 2 && c === 1 ? 'hk-uy' : r === 0 ? 'hk-u' : 'hk-z')).join('')).join('')}</g>`;
+  return S(`${tablo(16, 'ürün sayfası', false, 0)}${tablo(164, 'Kiloa', true, 0.3)}${ok(140, 122, 160, 122, 'hk-cs', 0.2)}
+    <g ${B(0.6)} transform="translate(258 160)">${IK.kalem}</g>`, { alt: 'farklıysa kendi değerini yaz' });
+}
+
+// Açlık ölçeği 1–10 (Öğünler'deki kaydırıcıyla aynı adlar): 8 ve üstü "çok aç" bölgesi vurgulu
+export function aclikOlcegi(esik = 8) {
+  const x = (n) => 22 + (n - 1) * 26;
+  const renk = (n) => (n >= esik ? 'hk-m' : n >= 5 ? 'hk-uy' : 'hk-i');
+  return S(`${Array.from({ length: 10 }, (_, i) => { const n = i + 1; return `<g ${B(i * 0.04)}>${kutu(x(n), n >= esik ? 92 : 100, 22, n >= esik ? 52 : 36, 6, renk(n))}${yazi(x(n) + 11, 168, n, { sinif: n >= esik ? 'hk-yazi' : 'hk-soluk', boy: 13, agirlik: n >= esik ? 800 : 650 })}</g>`; }).join('')}
+    ${yazi(22, 74, 'tok', { sinif: 'hk-t-i', boy: 14, agirlik: 800, hiza: 'start' })}<g ${B(0.5)}><path class="hk-cm" d="M${x(esik)} 80 H${x(10) + 22}" stroke-width="3" stroke-linecap="round"/>${yazi(x(10) + 22, 70, 'çok aç', { sinif: 'hk-t-m', boy: 14, agirlik: 800, hiza: 'end' })}</g>`, { alt: 'çok acıkmadan ara öğün planla' });
+}
+
+// Eğer–o zaman planı (Koç ekranındaki planlar): tetik ve yapılacak iki satır, ok
+export function egerO(eger = 'Acıkırsam', o = 'önce su içerim') {
+  const sat = (y, et, d, r, g) => `<g ${B(g)}>${kutu(30, y, 240, 56, 16, 'hk-p')}${kutu(42, y + 14, 82, 28, 14, RENK[r])}${yazi(83, y + 33, et, { sinif: ust(r), boy: 14, agirlik: 800 })}${yazi(136, y + 34, d, { boy: sigdir(d, 15, 128), agirlik: 750, hiza: 'start' })}</g>`;
+  return S(`${sat(48, 'Eğer', eger, 'v2', 0)}${ok(150, 110, 150, 126, 'hk-cs', 0.3)}${sat(132, 'O zaman', o, 'i', 0.5)}`, { alt: 'önceden verilen karar' });
+}

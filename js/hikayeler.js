@@ -55,6 +55,7 @@ export function baglam(ozel = {}) {
     nabizlar: (sv.nabiz || []).map((x) => x.deger ?? x.nabiz).filter((x) => x > 0).slice(-10),
     tahlilSon: (sv.tahlil || []).at(-1) || null,
     orucPlan: s.oruc?.plan || 16,
+    olcumler: kayitli ? s.olcum || [] : [],
     belBoy: (() => { const o = kayitli ? (s.olcum || []).filter((x) => x.bel || x.karin).at(-1) : null; const bel = o ? (p.cinsiyet === 'k' ? o.bel ?? o.karin : o.karin ?? o.bel) : null; return bel && p.boy ? bel / p.boy : null; })(),
   };
 }
@@ -431,6 +432,17 @@ function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
       ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) },
   ];
 }
+// "Neden önemli?" çizimi bölgenin gerekçesini gösterir: yağ formülündeki yeri, bel/boy riski ya da kişinin o bölgedeki
+// ölçü değişimi (kayıt yoksa örnek)
+function bolgeNedenCizim(r, b) {
+  const navyE = ['boyun', 'karın', 'boy'], navyK = ['boyun', 'bel', 'kalça', 'boy'];
+  if (r.id === 'boyun') return C.formulParca(b.cins === 'k' ? navyK : navyE, 'boyun', { ust0: `${b.cins === 'k' ? 'kadında' : 'erkekte'} Navy formülü` });
+  if (r.id === 'karin') return C.formulParca(navyE, 'karın', { ust0: 'erkekte Navy formülü' });
+  if (r.id === 'kalca') return C.formulParca(navyK, 'kalça', { ust0: 'kadında Navy formülü' });
+  if (r.id === 'bel') return C.oranGosterge(b.belBoy);
+  const l = b.olcumler.map((o) => o[r.id]).filter((v) => v > 0);
+  return C.olcuDegisim(l, { duz: r.id === 'bilek' });
+}
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
   if (r.id === 'pantolonBel') return pantolonBeliKartlari(r, b, { eylem });
   const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
@@ -440,7 +452,9 @@ function bolgeHikayesi(r, b, { eylem = true } = {}) {
   if (r.adimlar[3]) k.push({ gorsel: res('dogru', `${r.ad} ölçüm`), baslik: 'Son adım', metin: r.adimlar[3] });
   k.push({ gorsel: res('yanlis', `${r.ad} yanlış ölçüm`), baslik: 'Sık yapılan hata', metin: r.hata });
   if (r.id === 'bel' && !r.giyim) k.push({ gorsel: res('yanlis2', 'Karın içe çekilmiş'), baslik: 'Nefesini tutma', metin: 'Karnı içe çekmek ölçüyü olduğundan küçük gösterir. Normal nefes ver, sonra ölç.' });
-  k.push({ gorsel: r.id === 'boyun' || r.id === 'bel' ? C.kalp() : C.mezura(), baslik: 'Neden önemli?', metin: r.neden || r.onem, ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) });
+  k.push({ gorsel: bolgeNedenCizim(r, b), baslik: 'Neden önemli?', metin: r.neden || r.onem, ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) });
+  // İç bacak (giyim ölçüsü, manken yok): her kartın kendi çizimi (doğru yer, duruş, hata, neden)
+  if (r.id === 'icBacak') k.forEach((c, i) => { c.gorsel = C.icBacakCizim(i); });
   return k.slice(0, 5);
 }
 
