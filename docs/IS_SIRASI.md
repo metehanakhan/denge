@@ -37,7 +37,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - T4: 360 px'te profil kartının alt satırı.
    - T5: Öğünler'de öğrenme haftası hizası.
    - (A ekledi, Paket 2 birleşik K3 engelleri) E1: C47 saat girişi "830" gibi üç rakamı kabul etsin, sessiz geri dönüş yerine işaret; yazma ve yapıştırma aynı kural. E2: C31 öğrenme cümlesi gerçek güven koşuluna göre (yanlış "1 gün daha" sözü yok). E3 = T5.
-3. [ ] **30 günlük yolculuk P0-2, P0-4, P0-5 (on/1.15.0):**
+3. [HAZIR cf76d1e, birleşme faf9df8] **30 günlük yolculuk P0-2, P0-4, P0-5 (on/1.15.0):**
    - P0-2: Görevler saate göre sıralansın. Gün sonu görevi sabah görevini saklamasın: sabah 05–11 arası tartı önce, akşam görevi 17'den sonra.
    - P0-4: Haftalık bütçe öğrenme haftası günlerini saymasın. Bütçe haftası 2. haftanın ilk günü başlar.
    - P0-5: `erkenYanit` eşiği planın beklediği hıza göre olsun (beklenen kaybın %50'si); sabit %2 kalksın. Şeker ilaçlı ve yumuşak açıklı kullanıcıda yanlış uyarı çıkmasın.
@@ -133,7 +133,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR rapor] ajan a3c93 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "Amaca hizmet denetimi: yeni başlayanın ilk 30 günü, kadın ve erkek, gerçek tarayıcıda; eksik listesi" · Kullanıcı görevi 5 Aralık 23:20 (Sıra 3). Sonuç notlarda.
 - [HAZIR 7c7bd3e] ajan a23c3 · `sira2/115-duzeltme` (taban on/1.15.0 64964e9) · "T3 kuvvet hikâyesi programdan, T4 360 px profil kartı, T5=E3 Öğünler öğrenme hizası, E1 saat girişi üç rakam ve işaret, E2 öğrenme cümlesi gerçek koşul; önce/sonra görüntüleri docs/tasarim/onay/sira2/" · Sıra 2
 - [ ] ajan acd17 · `sira0/hamilelik` (main) ve `sira0/hamilelik-115` (on/1.15.0) · "Hamilelik/emzirme: plan() açık vermez (hedef = harcama), hedef/aşma/kaldı/hız/yolculuk gösterilmez, kurulumda hız atlanır, plan ekranında hedef koymuyoruz cümlesi; hamile profili; testler 1/2/5. hafta; önce/sonra docs/tasarim/onay/sira0/" · Sıra 0
-- [ ] ajan aca46 · `sira3/yolculuk-p0` (taban on/1.15.0 97f9e4b) · "P0-2 görevler saate göre ve dürüst sayaç, P0-4 haftalık bütçe program haftası (öğrenme haftası sayılmaz), P0-5 erkenYanit eşiği beklenen kaybın %50'si; senaryo testleri; önce/sonra docs/tasarim/onay/sira3/" · Sıra 3
+- [HAZIR cf76d1e] ajan aca46 · `sira3/yolculuk-p0` (taban on/1.15.0 97f9e4b) · "P0-2 görevler saate göre ve dürüst sayaç, P0-4 haftalık bütçe program haftası (öğrenme haftası sayılmaz), P0-5 erkenYanit eşiği beklenen kaybın %50'si; senaryo testleri; önce/sonra docs/tasarim/onay/sira3/" · Sıra 3
 - [ ] ajan aa8a0 · `sira5/hafif-tarifler` (taban on/1.16.0 = on/1.15.0 97f9e4b) · "Koç paketi 1: 4 yeni malzeme (USDA), 19 tarif tarifler.js'e, kartta neden hafif + karşılaştırma (dürüst), ±2 kcal testi, haftalık menü yeni tarifler; §5 görsel kapsam dışı; önce/sonra docs/tasarim/onay/sira5/" · Sıra 5
 
 

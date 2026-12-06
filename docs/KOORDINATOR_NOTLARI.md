@@ -447,6 +447,15 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 3 HAZIR — 30 günlük yolculuk P0-2, P0-4, P0-5 — ONAY BEKLİYOR (6 Aralık; dal `sira3/yolculuk-p0`, on/1.15.0 97f9e4b'den; push, etiket ve APK yok, sürüm değişmedi) — on/1.15.0'a birleşti (faf9df8)
+- **P0-2:** Bugün görev satırı saate göre: 05–11 tartı öne, 17'den sonra "Günü tamamla" öne; hedef, şekerli içecek ve çay şekeri (yalnız gün sonunda işaretlenir) hiçbir saatte sıradakini engellemiyor (`program.js gorevGrubu/gorevSirasi`; PROGRAM sırası değişmedi). Sayaç "Bugünün görevi · 2/3 tamam" (eskiden "3/3" yazıyordu). dil testi istisnası yeni kalıba dar.
+- **P0-4:** `calc.js butceHaftasi()`: program sürerken (1–28. gün) bütçe haftası program haftası, 8. günde başlıyor; program kapalı/bitmişse takvim haftası. Öğünler "2. hafta (1 gün kayıt)". `plan()`'a dokunulmadı.
+- **P0-5:** `erkenYanit` eşiği beklenen kaybın %50'si (`KURAL.erkenOran`); beklenen kayıp `koc.js beklenenKayip()` = `hallYolu` (insülin sınırı dahil), hedef kilo yoksa açık / kg enerjisi; kayıp beklenmeyen planda kart yok. Kart "planın ≈%1,4 bekliyordu" diyor. İnsülinli yapay kişi %1,9 → "İlk ayın harika geçti".
+- **Testler:** `tests/sira3.test.mjs` (sahte tarih: 07/13/21; Çarşamba başlayan 8. gün; insülinli, Rahat, normal, yavaş). 97f9e4b kodunda 10 testten 9'u düşüyor. Yapay profiller `yolculuk-8`, `erken-seker`, `erken-yavas` (`tools/profiller.mjs`).
+- **Görüntüler:** `docs/tasarim/onay/sira3/<P0-2-07|P0-2-13|P0-2-21|P0-4|P0-5>-<once|sonra>-<360|390|412>-<gece|gun>-<profil>.png` (72; önceler 97f9e4b ağacından `--kok`). Araç: `node tools/sira3-cekim.mjs <once|sonra>`.
+- **Kapılar** (son kod commit'inden sonra): `node --test` 538/538 · duman 28/28 · `hikaye-tasma --a1` sorun yok (3.504 kart, 0 px) · taşma yok (42 × 3 × 2) · kelime bütçesi tamam (demo Bugün 118–119; yeni 122, sınırsız profil, "tamam" +1) · gizlilik TEMİZ.
+- **Açıklar:** `hikayeler.js` "erken-iyi" kartı hâlâ "%2'sinden fazlasını verdin" diyor (yumuşak açıklı kullanıcıda yanlış; dosya başka oturumun). Tartı açık kalırsa akşam da "Sabah aç karnına tartıl" görünüyor (artık gün boyu saklanmıyor; metin değişmedi). Tam görev kartı (`gorevKarti`) PROGRAM sırasıyla kalıyor.
+
 ### Z6-F7 KALAN ALTI KALIP — ONAY BEKLİYOR (C'nin ajanı, 6 Aralık; is/c) (dal is/c, ff3a574; görüntüler is/c'de docs/tasarim/onay/beden/)
 Regular pilotu onayındaki (4 Aralık 10:20) dört düzeltme bütün kalıplarda yapıldı. Kalan altı kalıp önden ve kartları çekildi, Regular önden ve 3/4 yeniden çekildi. Yayın yok (push, etiket, APK yok).
 - **Görüntüler** (`docs/tasarim/onay/beden/`, 720×1080; manken e10 = mevcut render ayarındaki yapay BKİ 34 gövdesi):
