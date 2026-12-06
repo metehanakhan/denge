@@ -56,8 +56,10 @@ export function kuvvetSeyri() {
 // Rehberli programda kuvvet programı kaç gün sonra kendiliğinden açılır (14 → programın 15. günü, 3. hafta)
 export const KUVVET_ACILIS = 14;
 // Programın başlangıcı: elle başlatıldıysa o gün; değilse rehberli programın 3. haftası (15. gün).
+// Sıra 0b (H3): hamilelikte ve emzirmede (kayıt modu, saglik.hamile) program kendiliğinden başlamaz; yalnız elle.
 export function antrenmanBaslangici(s = store.get()) {
   if (s.antrenman?.baslangic) return s.antrenman.baslangic;
+  if (s.profil?.saglik?.hamile) return null;
   if (s.program?.aktif && s.program?.baslangic) return gunEkle(s.program.baslangic, KUVVET_ACILIS);
   return null;
 }

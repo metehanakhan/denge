@@ -182,9 +182,10 @@ test('kurulum: hamilelikte hız ekranı atlanır; plan ekranı "hedef koymuyoruz
   assert.equal(kur.atlanir('hiz', hamile), true);
   assert.equal(kur.atlanir('hiz', { cinsiyet: 'k', saglik: {} }), false);
   assert.equal(kur.atlanir('saglik', hamile), false);
+  // Sıra 0b (H5): hedef kilo da atlanır → "n / 8"; sağlık hedef kilodan önce, gün ekranı son numaralı soru
   const i = kur.EKRANLAR.indexOf('saglik');
-  assert.equal(kur.ilerleme(i, hamile).toplam, kur.ilerleme(i).toplam - 1);
-  assert.equal(kur.ilerleme(i, hamile).no, kur.ilerleme(i, hamile).toplam, 'sağlık son numaralı soru');
+  assert.equal(kur.ilerleme(i, hamile).toplam, kur.ilerleme(i).toplam - 2);
+  assert.equal(kur.ilerleme(kur.EKRANLAR.indexOf('gun'), hamile).no, kur.ilerleme(i, hamile).toplam, 'gün son numaralı soru');
   assert.match(k, /adim\+\+; if \(atlanir\(EKRANLAR\[adim\], t\)\) adim\+\+;/, 'ileri giderken hız atlanır');
   assert.match(k, /if \(atlanir\(EKRANLAR\[adim\], t\)\) adim--;/, 'geri dönerken hız atlanır');
   assert.match(k, /if \(pl\.kayit\) return `<h1 class="k-soru karsilama">Planın hazır<\/h1>[\s\S]*?\$\{KAYIT\.cumle\}[\s\S]*?Başlayalım<\/button>'\)\}`;/);
@@ -220,4 +221,143 @@ test('İlerleme: hedefe yolculuk yerine "Doktorunla belirlediğin plan"; enerji 
   assert.match(k, /const dengeKart = dunT\.kayit && !kayit \?/);
   assert.match(k, /const kasKart = !kasIc \|\| kayit \?/);
   assert.equal(KAYIT.baslik, 'Doktorunla belirlediğin plan');
+});
+
+// ---------- Sıra 0b: hamilelik / emzirme güvenlik eki (H1–H4) ----------
+const { antrenmanBaslangici, antrenmanHaftasi } = await import('../js/antrenman.js');
+const { TUM_BOLGELER, OLCU_NEDEN_KAYIT } = await import('../js/content.js');
+const { ramazanMi, kayitDuzelt } = await import('../js/store.js');
+
+test('0b H4: yasak listesi oruç, 16:8, yağ oranı ve bel / boy yakalar; gerekçe satırları serbest', () => {
+  for (const x of ['Aralıklı oruç', '16:8', 'Orucu başlat', 'Hesaptaki yağ oranı', 'Vücut yağı nedir?', 'Bel / boy oranı', 'Bel / kalça oranı 0,85 altı hedef', 'Bel hedefi'])
+    assert.notDeepEqual(tara(x), [], x);
+  for (const x of [KAYIT.oruc, KAYIT.ramazan, KAYIT.olcut, KAYIT.kuvvet, OLCU_NEDEN_KAYIT]) assert.deepEqual(tara(x), [], x);
+  assert.equal(KAYIT.oruc, 'Hamilelik ve emzirmede aralıklı oruç önerilmez.');
+  assert.equal(KAYIT.olcut, 'Hamilelikte bel ve yağ oranı ölçütleri geçerli değil.');
+  assert.equal(KAYIT.kuvvet, 'Başlamadan önce doktorunla konuş.');
+});
+
+test('0b H1: kayıt moduna geçişte süren oruç durur, Ramazan modu kapanır ve etkin olmaz; öbür kullanıcıda aynı', () => {
+  const bugun = anahtar();
+  const ramazan = { acik: true, bas: gunEkle(bugun, -3), bit: gunEkle(bugun, 20), sahur: '04:30', iftar: '19:30' };
+  // Hamile değil: oruç sürer, Ramazan bugün etkin
+  store.sifirla();
+  store.guncelle((s) => { s.profil = { ...s.profil, ...PROFILLER.emziren, saglik: {}, ramazan }; s.oruc.baslangic = Date.now() - 3600000; });
+  assert.ok(store.get().oruc.baslangic, 'hamile olmayanın orucu sürer');
+  assert.equal(ramazanMi(bugun), true);
+  // Profilde "Hamileyim ya da emziriyorum" seçilir (Daha > Profil ve kurulum store.guncelle ile yazar)
+  store.guncelle((s) => { s.profil.saglik = { hamile: true }; });
+  assert.equal(store.get().oruc.baslangic, null, 'oruç durduruldu');
+  assert.equal(store.get().profil.ramazan.acik, false, 'Ramazan modu kapandı');
+  assert.equal(store.get().profil.ramazan.bas, ramazan.bas, 'tarihleri saklı');
+  // Elle açılmaya çalışılsa da (eski yedek, doğrudan yazım) Ramazan modu etkin olmaz
+  store.get().profil.ramazan.acik = true;
+  assert.equal(ramazanMi(bugun), false, 'kayıt modunda Ramazan yok');
+  // Yedekten dönüşte de
+  const v = kayitDuzelt({ profil: { saglik: { hamile: true }, ramazan: { ...ramazan } }, oruc: { baslangic: 123, gecmis: [] } });
+  assert.equal(v.oruc.baslangic, null);
+  assert.equal(v.profil.ramazan.acik, false);
+});
+
+test('0b H1: Daha\'da oruç kartı yerine tek satır; Modlar\'da Ramazan kapalı ve gerekçeli', () => {
+  const d = oku('views/daha.js');
+  assert.match(d, /\$\{kayitModu\(p\) \? ORUC_KAYIT : ramazanMi\(\) \? '' : orucKart\(s\)\}/);
+  assert.match(d, /const ORUC_KAYIT = `<section[^`]*data-oruc-kayit>[^`]*\$\{KAYIT\.oruc\}/);
+  const m = oku('modEkran.js');
+  assert.match(m, /\$\{pl\.kayit \? `<div class="kart duz yigin"[^`]*data-rz-kayit>[\s\S]*?<input type="checkbox" disabled[\s\S]*?\$\{KAYIT\.ramazan\}/);
+  assert.match(oku('store.js'), /guncelle\(fn\) \{\s*fn\(durum\);\s*kayitDuzelt\(durum\);/, 'her yazımda kayıt kuralı');
+});
+
+test('0b H2: Ölçüm\'de vücut kompozisyonu ve bel hedefleri yok, tek satır; İlerleme\'de bel kartı ve bel satırı yok', () => {
+  const v = oku('views/vucut.js');
+  assert.match(v, /const gosterge = kayitModu\(p\) \? OLCUT_KAYIT : `\s*<section class="kart" data-tur="kompozisyon">/);
+  assert.match(v, /const OLCUT_KAYIT = `<section[^`]*data-olcut-kayit>[^`]*\$\{KAYIT\.olcut\}/);
+  const i = oku('views/ilerleme.js');
+  assert.match(i, /const olcuKart = kayit \? '' : ayrintiKart\('olcu'/);
+  assert.match(i, /const belFark = !kayit && /);
+  const o = oku('olcumModu.js');
+  assert.match(o, /const bb = son\.bel && !kayit \?/);
+  assert.match(o, /const yd = \(son\.bel \|\| son\.karin\) && !kayit \?/);
+  // Ölçü girişi açık: Ölçülerim listesi ve manken kayıt modunda da çiziliyor
+  assert.match(v, /\$\{liste\}\$\{gosterge\}/);
+});
+
+test('0b H2/H4: ölçü hikâyelerinin "Neden önemli?" metni kayıt modunda bel ve yağ oranı hedefi söylemez', () => {
+  kur('hamile', 10);
+  for (const id of ['boyun', 'bel', 'karin', 'kalca']) {
+    assert.equal(TUM_BOLGELER.find((x) => x.id === id).neden, OLCU_NEDEN_KAYIT, id);
+    assert.deepEqual(tara(konular()['olcu-' + id].kartlar.map(kartMetni).join('\n')), [], id);
+  }
+  // Öbür kullanıcı: metin aynı
+  store.sifirla();
+  assert.match(TUM_BOLGELER.find((x) => x.id === 'bel').neden, /bel\/boy oranı 0,5/);
+});
+
+test('0b H3: kayıt modunda ev kuvvet programı kendiliğinden başlamaz, görevlerde kuvvet günü yok, doktor satırı var', () => {
+  const { bugun } = kur('hamile', 20); // kilo verme programında 15. gün antrenman başlardı
+  assert.equal(antrenmanBaslangici(), null, 'kendiliğinden başlamaz');
+  assert.equal(antrenmanHaftasi(bugun), 0);
+  const b = store.get().program.baslangic;
+  for (let i = 0; i < 35; i++) {
+    for (const g of pr.gununGorevleri(gunEkle(b, i))?.gorevler || []) assert.notEqual(g.kontrol, 'antrenman', `${i + 1}. gün`);
+  }
+  // Elle başlatılırsa ("Şimdi başla") program o günden sayılır
+  store.guncelle((s) => { s.antrenman = { baslangic: bugun, gecmis: [] }; });
+  assert.equal(antrenmanHaftasi(bugun), 1);
+  // Öbür kullanıcı: rehberli programın 3. haftasında başlar (değişmedi)
+  store.guncelle((s) => { s.profil.saglik = {}; s.antrenman = { baslangic: null, gecmis: [] }; });
+  assert.equal(antrenmanBaslangici(), gunEkle(b, 14));
+  assert.match(oku('views/vucut.js'), /\$\{kayitModu\(\) \? `<p[^`]*data-kuvvet-doktor>[^`]*\$\{KAYIT\.kuvvet\}<\/b><\/p>` : ''\}\s*<div class="ikili-eylem"[^>]*>\s*<button class="dugme hayalet" data-kuvvet-hareketler>/, 'doktor satırı düğmelerden önce');
+});
+
+test('0b H4: KAYIT_DISI_KARTLAR yağ oranı, bel hedefi ve oruç kartlarını içerir; Yardım sözlüğü de süzülür', () => {
+  const d = oku('views/daha.js');
+  const set = /export const KAYIT_DISI_KARTLAR = new Set\(\[([\s\S]*?)\]\)/.exec(d)[1];
+  for (const id of ['hafta-sonu', 'plato', 'kucuk', 'kotu-gun', 'olcu', 'zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy']) assert.ok(set.includes(`'${id}'`), id);
+  assert.match(d, /Object\.entries\(SOZLUK\)\.filter\(\(\[id\]\) => !\(kayitModu\(\) && KAYIT_DISI_KARTLAR\.has\('sozluk-' \+ id\)\)\)/);
+  for (const id of ['zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy', 'olcu']) assert.equal(ulasilir(id), false, id);
+});
+
+// ---------- Sıra 0b H5 (1.15.0): kurulumda sağlık sorusu hedef kilodan önce; hamilelikte hedef kilo ekranı yok ----------
+test('0b H5: sağlık sorusu hedef kilo ve gün ekranlarından önce; hamilelikte hedef kilo ve hız atlanır, sayaç 1–8 tutarlı', async () => {
+  const kur = await import('../js/views/kurulum.js');
+  const E = kur.EKRANLAR;
+  assert.ok(E.indexOf('saglik') < E.indexOf('hedef'), 'sağlık hedef kilodan önce');
+  assert.ok(E.indexOf('saglik') < E.indexOf('gun'));
+  assert.ok(E.indexOf('cinsiyet') < E.indexOf('saglik'), 'hamilelik seçeneği cinsiyete bağlı: cinsiyet önce');
+  assert.ok(!E.includes('neden'), '"neden" kurulumda değil (ilk günlerde, kayıt modunda hiç sorulmaz)');
+  const hamile = { cinsiyet: 'k', saglik: { hamile: true } };
+  const normal = { cinsiyet: 'k', saglik: {} };
+  assert.equal(kur.atlanir('hedef', hamile), true, 'hamilelikte hedef kilo ekranı açılmaz');
+  assert.equal(kur.atlanir('hedef', normal), false);
+  assert.equal(kur.atlanir('gun', hamile), false);
+  // Ekran ekran sayaç: atlanan ekran numara almaz, numaralar ardışık
+  const gez = (t) => {
+    const l = [];
+    for (let i = 0; i < E.length; i++) { if (kur.atlanir(E[i], t)) continue; const il = kur.ilerleme(i, t); if (il.no) l.push(`${E[i]} ${il.no}/${il.toplam}`); }
+    return l;
+  };
+  assert.deepEqual(gez(hamile), ['hosgeldin 1/8', 'ad 2/8', 'cinsiyet 3/8', 'yas 4/8', 'boy 5/8', 'kilo 6/8', 'saglik 7/8', 'gun 8/8']);
+  assert.deepEqual(gez(normal).map((x) => x.split(' ')[1]), Array.from({ length: 10 }, (_, i) => `${i + 1}/10`));
+  // Sağlık görülmeden hedef kilo, gün ve sonrası açılmaz (taslaktan dönüşte de)
+  for (const e of ['hedef', 'gun', 'hiz', 'plan']) assert.equal(E[kur.saglikKapisi(E.indexOf(e), {})], 'saglik', e);
+  assert.equal(E[kur.taslakAdimi({ ekran: 'hedef', t: { saglikSoruldu: true } })], 'hedef');
+  const k = oku('views/kurulum.js');
+  // Sağlık seçimi ekranı yeniden çizmeden sayaç ve çubuğu günceller (D2: seçim ilerletmez)
+  assert.match(k, /sy\.setAttribute\('aria-pressed', 'true'\); taslakKaydet\(\); sayacTazele\(\); return; \}/);
+  assert.match(k, /\?\.setAttribute\('aria-pressed', 'false'\); taslakKaydet\(\); sayacTazele\(\); return; \}/);
+  // D1/D2 korunur: cinsiyet ve gün seçimsiz açılır
+  assert.match(k, /export const ACIK_SECIM = \{ cinsiyet: 'cinsiyet', gun: 'aktivite' \};/);
+  // Hamilelikte profilde varsayılan hedef kilo kalmaz
+  assert.match(k, /if \(kayitModu\(t\)\) s\.profil\.hedefKilo = t\.kilo;/);
+});
+
+test('0b H6: hamilelikte ve emzirmede Öğünler özetinde harcamaya ölçekli kalori çubuğu yok; yalnız soluk "Harcaman ≈N kcal"', () => {
+  const o = oku('views/ogunler.js');
+  assert.match(o, /kayit \? '' : mezura\(\{ deger: t\.k, hedef: olcek, yazi: false, asim: !ogrenme \}\)/);
+  assert.match(o, /<span class="oo-soluk">\$\{soluHedefYazisi\(pl, s\.profil\)\}<\/span>/, 'soluk harcama yazısı kalır');
+  const { bugun } = kur('hamile', 10);
+  const pl = calc.plan();
+  assert.equal(pr.soluHedefYazisi(pl, store.get().profil), `Harcaman ≈${pl.hedef.toLocaleString('tr-TR')} kcal`);
+  assert.equal(pr.sadeceKayit(bugun), true);
 });

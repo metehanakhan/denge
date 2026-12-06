@@ -69,7 +69,8 @@ export function render(kok) {
         ${ogrenme ? `<div class="oo-sag oo-ikili ogrenme"><span>${(() => { const n = yazilanOgunSayisi(g); return n ? `<b>${n}</b> öğün` : 'Henüz öğün yok'; })()}</span><span class="oo-ayrac" aria-hidden="true">·</span><span class="oo-soluk">${soluHedefYazisi(pl, s.profil)}</span></div>`
           : `<div class="oo-sag oo-ikili"><span><b>${sayi(t.k)}</b> yenen</span><span class="oo-ayrac" aria-hidden="true">·</span><span><b>${sayi(hedef)}</b> hedef</span></div>`}
       </div>
-      ${mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
+      ${/* Sıra 0b (H6): hamilelik / emzirmede çubuğun sonu harcamaya denk geldiği için "sınır" gibi okunuyordu; çubuk yok,
+        yalnız soluk "Harcaman ≈N kcal" yazısı */ kayit ? '' : mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'oo-not') : ''}
       <div class="oo-makro">
         ${makro.map(([ad, id, v, h, konu]) => `

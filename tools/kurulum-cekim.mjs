@@ -7,7 +7,7 @@ import { kurulumuGec } from './kurulum-gec.mjs';
 
 const tema = process.argv[2] || 'koyu';
 const istenen = process.argv.slice(3);
-const SIRA = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'hesap', 'plan'];
+const SIRA = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz', 'hesap', 'plan']; // js/views/kurulum.js EKRANLAR (Sıra 0b H5)
 const hedefler = istenen.length ? istenen : SIRA.filter((e) => e !== 'hesap');
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1.15.0', 'y4');
 await mkdir(CIKTI, { recursive: true });
