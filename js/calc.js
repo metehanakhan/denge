@@ -263,11 +263,40 @@ export function ogunDagilimi(p = store.get().profil) {
   const top = Object.values(d).reduce((a, b) => a + b, 0);
   return top === 100 ? d : OGUN_DAGILIM;
 }
-export function ogunButceleri(hedef, p = store.get().profil) {
+export function ogunButceleri(hedef, p = store.get().profil, { disarida = false } = {}) {
   const d = ogunDagilimi(p);
+  if (disarida && d.aksam != null) return disaridaButceleri(hedef, d);
   const b = {};
   for (const k of Object.keys(d)) b[k] = Math.round((hedef * d[k]) / 100);
   return b;
+}
+
+// ---------- Y6: dışarıda ya da misafirlikte yemek (ANA_PLAN §3.2) ----------
+// Gün, "Bugün dışarıda yiyeceğim" seçilince akşam bütçesi günlük bütçenin %45–50'si olur (varsayılan %47,5; kişinin kendi
+// akşam payı bu aralıktaysa o kalır). Kalan öğünler kalanı kendi paylarıyla bölüşür; toplam günlük hedefe tam eşittir.
+// Günlük hedef ve güvenlik sınırları değişmez: yalnız öğünler arasındaki paylaşım değişir. Ertesi gün telafi yok.
+// Öğrenme haftası (A4) ve kayıt modu (hamilelik / emzirme) bütçe dili kullanmaz: orada ayırma hiç yapılmaz.
+export const DISARIDA_AKSAM = { alt: 0.45, ust: 0.5, varsayilan: 0.475 };
+function disaridaButceleri(hedef, d) {
+  const kendi = d.aksam / 100;
+  const pay = kendi >= DISARIDA_AKSAM.alt ? Math.min(DISARIDA_AKSAM.ust, kendi) : DISARIDA_AKSAM.varsayilan;
+  // Yuvarlama da aralığın içinde kalır (%45 ≤ akşam ≤ %50)
+  const b = { aksam: Math.min(Math.floor(hedef * DISARIDA_AKSAM.ust), Math.max(Math.ceil(hedef * DISARIDA_AKSAM.alt), Math.round(hedef * pay))) };
+  const digerler = Object.keys(d).filter((k) => k !== 'aksam');
+  const digerPay = digerler.reduce((t, k) => t + d[k], 0);
+  for (const k of digerler) b[k] = digerPay > 0 ? Math.round(((hedef - b.aksam) * d[k]) / digerPay) : 0;
+  // Yuvarlama artığı en büyük diğer öğüne: toplam = hedef
+  const artik = Math.round(hedef) - Object.values(b).reduce((t, v) => t + v, 0);
+  const en = digerler.reduce((m, k) => (b[k] > (b[m] ?? -1) ? k : m), digerler[0]);
+  if (artik && en) b[en] += artik;
+  return b;
+}
+// Seçim günün kaydında (gunler[a].disarida); ayırma yalnız bütçe dili olan günlerde geçerli
+export const disaridaSecili = (a, s = store.get()) => !!s.gunler?.[a]?.disarida;
+export const disaridaGunu = (a, s = store.get()) => disaridaSecili(a, s) && !kayitModu(s.profil) && !ogrenmeHaftasi(a, s);
+// Akşama ayrılan kcal (Bugün'deki "Akşama N kcal ayrıldı"): günün hedefinden (gunHedefi, hareket payı dahil). Ayırma yoksa 0.
+export function aksamAyrilan(a, pl = plan()) {
+  return disaridaGunu(a) ? ogunButceleri(gunHedefi(a, pl), store.get().profil, { disarida: true }).aksam : 0;
 }
 
 // Bütçe haftasının ilk günü (Sıra 3 / P0-4, 30 günlük yolculuk denetimi). Program sürerken (1–28. gün) "bu hafta" program
@@ -1144,4 +1173,7 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    tansiyon) yürüyüş rahat tempoda ve kuvvet günlerinde "dur" uyarısı (ACSM katılım öncesi tarama, 2015)
  - ACOG Committee Opinion No. 548, Obstet Gynecol 2013 ve IOM 2009 (Weight Gain During Pregnancy): gebelikte kilo verme
    diyeti önerilmez; emzirmede ihtiyaç bireyseldir. Kayıt modu (Sıra 0): açık 0, hedef = formülle harcama
+ - Y6 dışarıda yemek (ANA_PLAN §3.2): akşam payı %45–50 koordinatör tasarımı; esnek, haftalık bakış ve telafi
+   kısıtlaması olmaması: Smith CF ve ark. Appetite 1999;32:295 (katı kısıtlama yerine esnek kontrol daha az aşırı
+   yeme ve daha düşük BKİ ile ilişkili). Günlük hedef ve güvenlik sınırları değişmez.
 */

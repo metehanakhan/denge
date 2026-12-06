@@ -7,6 +7,7 @@ import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis } from '../calc.js';
 import { planGunu } from '../calc.js'; // Sıra 6: Bugünün planı satırı
+import { aksamAyrilan } from '../calc.js'; // Y6: "+" menüsünde dışarıda yemek seçilince göstergenin altında tek satır
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
@@ -123,6 +124,7 @@ export function render(kok) {
           <div class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd} ${soru('kcal')}</span></div></div>
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${soluHedefYazisi(pl, p)}</div></div>`
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
+        ${(() => { const n = aksamAyrilan(tarih, pl); return n ? `<button class="kg-disarida" data-hikaye="disarida-aksam">${ikon('ogun', 'k')}<span>Akşama ${sayi(n)} kcal ayrıldı</span></button>` : ''; })()}
       </div>
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}
