@@ -28,7 +28,9 @@ export function giysiNormalize(g) {
 }
 
 // Ramazan modunda öğün adları değişir (Sahur / İftar); veri anahtarları aynı kalır, geçmiş kayıtlar etkilenmez.
+// Sıra 0b (H1): hamilelikte ve emzirmede (kayıt modu) oruç önerilmez; Ramazan modu hiçbir tarihte etkin olmaz.
 export function ramazanMi(a = anahtar()) {
+  if (durum?.profil?.saglik?.hamile) return false;
   const r = durum?.profil?.ramazan;
   return !!(r?.acik && r.bas && r.bit && a >= r.bas && a <= r.bit);
 }
@@ -76,7 +78,7 @@ function varsayilan() {
 
 // Y1: açılıştaki hâl. 'bos' ya da 'bozuk' ise app.js IndexedDB aynasından kurtarmayı dener (aynadanKurtar).
 let yuklemeHali = 'tamam';
-let durum = yukle();
+let durum = kayitDuzelt(yukle());
 const dinleyiciler = new Set();
 
 function yukle() {
@@ -121,6 +123,16 @@ export function goc(veri) {
   veri.giysiOlcu = giysiNormalize(veri.giysiOlcu);
   veri.v = SURUM_VERI;
   return veri;
+}
+
+// Sıra 0b (H1, güvenlik): hamilelik ya da emzirme (saglik.hamile, calc.js kayitModu) seçiliyse aralıklı oruç ve
+// Ramazan modu kapalıdır. Kayıt moduna geçişte (profil formu, kurulum, yedekten dönüş, açılış) süren oruç durdurulur
+// (geçmişe yazılmaz) ve Ramazan modu kapanır; tarihleri ve saatleri saklı kalır.
+export function kayitDuzelt(v) {
+  if (!v?.profil?.saglik?.hamile) return v;
+  if (v.oruc?.baslangic) v.oruc.baslangic = null;
+  if (v.profil.ramazan?.acik) v.profil.ramazan = { ...v.profil.ramazan, acik: false };
+  return v;
 }
 
 // Yeni sürümde eklenen alanlar eski yedeklerde eksik kalmasın.
@@ -210,7 +222,7 @@ export async function aynadanKurtar() {
     let veri;
     try { veri = JSON.parse(k.json); } catch { return false; }
     if (!veri?.profil) return false;
-    durum = birlestir(varsayilan(), goc(veri));
+    durum = kayitDuzelt(birlestir(varsayilan(), goc(veri)));
     yuklemeHali = 'tamam';
     try { localStorage.setItem(KEY, JSON.stringify(durum)); } catch { /* aşağıda yeniden denenir */ }
     dinleyiciler.forEach((d) => d(durum));
@@ -225,6 +237,7 @@ export const store = {
   // Durumu değiştir, kaydet ve ekranı yenile.
   guncelle(fn) {
     fn(durum);
+    kayitDuzelt(durum);
     kaydet();
     dinleyiciler.forEach((d) => d(durum));
   },
@@ -244,7 +257,7 @@ export const store = {
     const obj = JSON.parse(metin);
     const veri = obj && obj.uygulama === 'denge' ? obj.veri : obj;
     if (!veri || typeof veri !== 'object' || !veri.profil) throw new Error('Bu dosya bir Kiloa yedeği değil.');
-    durum = birlestir(varsayilan(), goc(veri));
+    durum = kayitDuzelt(birlestir(varsayilan(), goc(veri)));
     kaydet();
     dinleyiciler.forEach((d) => d(durum));
   },

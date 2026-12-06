@@ -5,7 +5,7 @@
 // Diğer bölgelerde yakın çekim durağanı; adımlar kırpma ve kaplamayla ayrışır.
 import { store, anahtar } from './store.js';
 import { TUM_BOLGELER } from './content.js';
-import { sonOlcumler, belBoy, yagDurumu } from './calc.js';
+import { sonOlcumler, belBoy, yagDurumu, kayitModu } from './calc.js';
 import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket } from './ui.js';
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
@@ -308,8 +308,10 @@ export function olcumAc(id, { liste = null } = {}) {
     const s = store.get();
     const p = s.profil;
     const { son } = sonOlcumler();
-    const bb = son.bel ? belBoy(son.bel, p.boy) : null;
-    const yd = son.bel || son.karin ? yagDurumu(p, son) : null;
+    // Sıra 0b (H2): hamilelikte ve emzirmede (kayıt modu) bel / boy, yağ oranı ve bel kutlaması yok; ölçüler yazılır
+    const kayit = kayitModu(p);
+    const bb = son.bel && !kayit ? belBoy(son.bel, p.boy) : null;
+    const yd = (son.bel || son.karin) && !kayit ? yagDurumu(p, son) : null;
     const temel = gun.liste.length === TEMEL_BOLGELER.length && gun.liste.every((x) => TEMEL_BOLGELER.includes(x));
     const satirlar = gun.liste.filter((b) => gun.sonuclar[b] != null).map((b) => {
       const g = gecmisi(b), d = g.length > 1 ? g.at(-1).y - g.at(-2).y : null;
@@ -324,7 +326,7 @@ export function olcumAc(id, { liste = null } = {}) {
       <div class="om-sonuc-govde">
         <div class="om-onay" aria-hidden="true">${ikon('tamam')}</div>
         <h1 class="karsilama om-baslik">Ölçü günü tamam</h1>
-        ${belToplam <= -5 ? `<p class="om-kutlama">${ikon('kupa', 'k')} Belinden toplam ${ondalik(-belToplam)} cm gitti</p>` : ''}
+        ${belToplam <= -5 && !kayit ? `<p class="om-kutlama">${ikon('kupa', 'k')} Belinden toplam ${ondalik(-belToplam)} cm gitti</p>` : ''}
       </div>
       <div class="liste om-ozet-liste">${satirlar}
         ${bb ? `<div class="liste-ogesi"><span class="esnek"><b>Bel / boy oranı</b><span>0,5'in altı hedef</span></span><span class="sag-deger" data-birimsiz="oran"><span class="${bb.renk}">${iki(bb.v)}</span><small>${bb.ad}</small></span></div>` : ''}

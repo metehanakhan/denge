@@ -459,6 +459,16 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 0b HAZIR (hamilelik ve emzirme güvenlik eki, main) — ONAY BEKLİYOR (6 Aralık; dal `sira0b/hamilelik-ek`, main 7b57694'ten; push, etiket ve APK yok, sürüm değişmedi)
+- **H1:** Daha'da Aralıklı oruç kartı yerine tek satır "Hamilelik ve emzirmede aralıklı oruç önerilmez." `store.js kayitDuzelt` her yazımda, açılışta ve yedekten dönüşte süren orucu durdurur (geçmişe yazılmaz), Ramazan modunu kapatır (tarihler saklı); `ramazanMi` kayıt modunda hep false. Modlar'da Ramazan anahtarı kapalı (soluk) ve gerekçeli; profil kaydında oruç durduysa bildirim.
+- **H2:** Ölçüm'de Vücut kompozisyonu, bel/boy ve bel/kalça hedefleri yerine "Hamilelikte bel ve yağ oranı ölçütleri geçerli değil."; İlerleme'de "Ölçü değişimi" kartı ve kilo dışı ilerlemedeki bel satırı yok; ölçü günü özetinde bel/boy, yağ oranı ve bel kutlaması yok. Ölçülerim, manken ve ölçü günü açık. Ek (aynı kural): Hesaplamalar'da BKİ sınırı "kg uzakta" satırları yok; boyun/bel/karın/kalça "Neden önemli?" metni kayıt modunda değişir (`content.js`; `hikayeler.js` kart içeriğine dokunulmadı).
+- **H3:** Ev kuvvet programı kayıt modunda kendiliğinden başlamaz (`antrenman.js`); kartta "Şimdi başla"dan önce "Başlamadan önce doktorunla konuş." Görevlerde kuvvet günü yok (35 gün test).
+- **H4:** `KAYIT_DISI_KARTLAR` (`views/daha.js`; `hikayeler.js`'te değil) + olcu, zaman-kisitli, yag-orani, sözlük vücut yağı/bel-boy/yolculuk/denge; Yardım > Terimler de süzülür (Sıra 0'da "Hedefe yolculuk" terimi oradan açılıyordu). `hamile-yasak.mjs` + oruç, 16:8, yağ oranı, bel / boy (gerekçe satırları, kaynak atfı ve HC'deki "Vücut yağı (tartı)" hariç); taramaya Yardım eklendi.
+- **Testler:** `tests/sira0.test.mjs` +7 (0b H1–H4). main'in js/ ağacıyla 7'si de ve yeni yasak listesiyle eski 9 test düşüyor (16 düşen), geri alınınca 41/41.
+- **Görüntüler:** `docs/tasarim/onay/sira0b/<daha|modlar|olcum|ilerleme|kuvvet>-<once|sonra>-<360|390|412>-<gece|gun>-hamile.png` (60; önceler main 7b57694 `git archive` + `--kok`). Araç: `node tools/sira0b-cekim.mjs <once|sonra> [--kok]`.
+- **Kapılar:** birim 396/396 · hamile taraması temiz (25 yer) · duman 28/28 · `hikaye-tasma --a1` sorun yok (3.288 kart, A1 0 px) · taşma yok (35 yer × 3 × 2) · kelime bütçesi tamam · gizlilik TEMİZ (yedek klonla, sonra silindi).
+- **Açıklar:** Kurulumda sağlık sorusu hedef kiloyu izliyor (H5, 1.15.0'da); gebelikte kilo kaybı uyarısı ve trimester ek enerjisi yok (Sıra 0'dan).
+
 ### Şef — Sıra 8 (anlatım cilası) HAZIR: dal `claude/anlatim-cilasi-e6d14b` (son d8104cd), on/1.15.0'a henüz birleştirilmedi; koordinatörün kart kart teftişini bekliyor. Oturumun notları aşağıda (dalından taşındı):
 ### ANLATIM CİLASI 2: AÇIK KALANLAR KAPANDI, ÇELİŞEN VERİ DÜZELDİ — ONAY BEKLİYOR (6 Aralık; aynı dal `claude/anlatim-cilasi-e6d14b`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt; çelişkili veri varsa güncel ve doğru olsun."

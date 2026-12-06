@@ -1,6 +1,6 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
 import { store, anahtar } from '../store.js';
-import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL } from '../content.js';
+import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu } from '../calc.js';
 import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
 import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
@@ -259,7 +259,9 @@ export function render(kok) {
   const ydSatir = yd && yd.rfm != null ? `
         <div class="liste-ogesi" data-yag-durumu><span class="esnek"><b class="ad-ekli"><span class="ad">Hesaptaki yağ oranı</span><button type="button" class="soru" data-hikaye="yag-orani" aria-label="Yağ oranı nasıl hesaplanır?">?</button></b><span>${yd.navy != null ? `Navy %${ondalik(yd.navy)}, ` : ''}RFM %${ondalik(yd.rfm)}${yd.ayrisma ? ', ayrıştı, ölçünü kontrol et' : ''}</span></span>
           <span class="sag-deger">%${ondalik(yd.oran)}<small>${yd.yontem === 'ortalama' ? 'ortalama' : 'RFM'}</small></span></div>` : '';
-  const gosterge = `
+  // Sıra 0b (H2, güvenlik): hamilelikte ve emzirmede (kayıt modu) vücut kompozisyonu (yağ oranı), bel / boy ve
+  // bel / kalça hedefleri gösterilmez; yerine tek satır. Ölçü girişi (Ölçülerim, manken) açık kalır.
+  const gosterge = kayitModu(p) ? OLCUT_KAYIT : `
     <section class="kart" data-tur="kompozisyon">
       <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${soru('vucutyagi')}</h2></div>
       ${yag != null ? `
@@ -274,7 +276,7 @@ export function render(kok) {
           <span class="sag-deger" data-birimsiz="oran">${bb ? `<span class="${bb.renk}">${iki(bb.v)}</span><small>${bb.ad}</small>` : '—'}</span></div>
         <div class="liste-ogesi"><span class="esnek"><b>Bel / kalça oranı</b><span>${p.cinsiyet === 'k' ? '0,85' : '0,90'} altı hedef</span></span>
           <span class="sag-deger" data-birimsiz="oran">${bk ? `<span class="${bk.renk}">${iki(bk.v)}</span><small>${bk.ad}</small>` : '—'}</span></div>
-        ${son.bel && !kayitModu(p) ? `<div class="liste-ogesi"><span class="esnek"><b>Bel hedefi</b><span>Boyunun yarısı</span></span><span class="sag-deger">${sayi(p.boy / 2)}<small>cm, ${son.bel > p.boy / 2 ? ondalik(son.bel - p.boy / 2) + ' cm kaldı' : 'ulaştın'}</small></span></div>` : ''}
+        ${son.bel ? `<div class="liste-ogesi"><span class="esnek"><b>Bel hedefi</b><span>Boyunun yarısı</span></span><span class="sag-deger">${sayi(p.boy / 2)}<small>cm, ${son.bel > p.boy / 2 ? ondalik(son.bel - p.boy / 2) + ' cm kaldı' : 'ulaştın'}</small></span></div>` : ''}
       </div>
     </section>`;
 
@@ -321,7 +323,11 @@ export function render(kok) {
   };
 }
 
+const OLCUT_KAYIT = `<section class="kart satir" style="gap:var(--b-3)" data-olcut-kayit>${ikon('kalp')}<p class="ikincil esnek">${KAYIT.olcut}</p></section>`;
+
 // Ev kuvvet programı kartı (8 hafta, haftada 2–3 gün, ~20 dk).
+// Sıra 0b (H3): kayıt modunda program kendiliğinden başlamaz (antrenman.js antrenmanBaslangici), "Şimdi başla"dan
+// önce doktor satırı çıkar; görevlerde kuvvet günü yok (content.js KAYIT_PROGRAMI).
 function kuvvetKarti() {
   const a = anahtar();
   const h = antrenmanHaftasi(a);
@@ -334,6 +340,7 @@ function kuvvetKarti() {
       ${h ? `<div class="satir arasi"><span class="ikincil kucuk">Bu hafta</span><b>${bitti}/${p.gun} antrenman</b></div>
         <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
         : `<p class="ikincil">7 hareket, haftada ${p.gun} gün, ~20 dakika${bas ? `; ${tarihYaz(bas, true)} başlar` : ''}.</p>`}
+      ${kayitModu() ? `<p class="satir" style="gap:var(--b-2);margin-top:var(--b-2)" data-kuvvet-doktor>${ikon('kalp', 'k')}<b>${KAYIT.kuvvet}</b></p>` : ''}
       <div class="satir" style="gap:var(--b-3);margin-top:var(--b-3)">
         <button class="dugme hayalet esnek" data-kuvvet-hareketler>Hareketler</button>
         <button class="dugme ikincil-d esnek" data-kuvvet-basla>${h ? 'Antrenmanı başlat' : 'Şimdi başla'}</button>
