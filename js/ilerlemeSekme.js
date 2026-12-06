@@ -1,0 +1,202 @@
+// Z2 (ANA_PLAN §3.1): İlerleme sekmeleri. Sekme çubuğu (Özet, Kilo, Beslenme, Vücut), seçimin hatırlanması, hangi kartın
+// hangi sekmede durduğu ve yalnız sekmelerle gelen yeni kartlar: Özet'in kilo kartı (Bugün kartı kuralı), hedefe yolculuk
+// şeridi (Y-01), "Bu hafta" üç kutu, Beslenme'nin protein ortalaması, Vücut'un ölçü değişim rozeti (Ö-07) ve paylaşılabilir
+// hafta kartı (Ö-05). Var olan kartların içeriği js/views/ilerleme.js'te kalır; bu dosya yalnız yerleşim ve yeni kartlar.
+import { store, anahtar, gunEkle } from './store.js';
+import { kiloOzeti, gunToplam, trend } from './calc.js';
+import { kiloMetinleri, kiloCipi, miniBolge, tartiNoktalari, grafikYerlestir } from './charts.js';
+import { simgeKutusu } from './simgeler.js';
+import { soru } from './tur.js';
+import { BOLGELER } from './content.js';
+import { ikon, esc, sayi, ondalikSabit, mezura, isaretli, sayfaAc } from './ui.js';
+
+export const SEKMELER = [
+  { id: 'ozet', ad: 'Özet' },
+  { id: 'kilo', ad: 'Kilo' },
+  { id: 'beslenme', ad: 'Beslenme' },
+  { id: 'vucut', ad: 'Vücut' },
+];
+const IDLER = SEKMELER.map((x) => x.id);
+export const sekmeGecerli = (id) => IDLER.includes(id);
+
+// Seçim küçük JSON olarak store'da durur (s.ilerlemeSekme); bozuk ya da eski değer Özet'e döner
+export const sekmeOku = (s = store.get()) => (sekmeGecerli(s?.ilerlemeSekme) ? s.ilerlemeSekme : 'ozet');
+export function sekmeYaz(id) {
+  if (!sekmeGecerli(id) || store.get().ilerlemeSekme === id) return false;
+  store.sessiz((s) => { s.ilerlemeSekme = id; });
+  return true;
+}
+
+// Yapışkan segment: ortak .bolumlu bileşeni (mevcut segment), sekme rolleriyle
+export function sekmeCubugu(secili) {
+  return `<div class="ilerleme-sekmeler" data-ilerleme-sekmeler>
+    <div class="bolumlu" role="tablist" aria-label="İlerleme bölümleri">${SEKMELER.map((x) => `<button type="button" class="cip" role="tab" id="il-sekme-${x.id}" aria-controls="il-panel" data-ilerleme-sekme="${x.id}" aria-selected="${x.id === secili}" aria-pressed="${x.id === secili}">${x.ad}</button>`).join('')}</div>
+  </div>`;
+}
+
+// Hangi kart hangi sekmede (sıra ANA_PLAN §3.1). k: { adı: html }; boş kart atlanır.
+// Özet'te koçun notu en çok bir tanedir: plato varsa o, yoksa haftalık içgörü; plato Özet'i aldıysa içgörü Beslenme'ye iner.
+export const SEKME_KARTLARI = {
+  ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'rozet'],
+  kilo: ['kilo', 'harcama', 'tarti'],
+  beslenme: ['kalori', 'denge', 'protein', 'icgoruBeslenme', 'cay'],
+  vucut: ['olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
+};
+export function sekmeIcerigi(sekme, k) {
+  return (SEKME_KARTLARI[sekme] || SEKME_KARTLARI.ozet).map((ad) => k[ad] || '').join('');
+}
+export function kocNotlari(plato, icgoru) {
+  return plato ? { kocNotu: plato, icgoruBeslenme: icgoru } : { kocNotu: icgoru, icgoruBeslenme: '' };
+}
+
+// ---------- Özet: kilo kartı (Bugün kartı kuralı, İnceleme 3 madde 3; ortak kural calc.js kiloOzeti) ----------
+// İlk hafta tartı noktaları ve "ilk tartıdan" farkı; sonra büyük sayı, haftalık değişim çipi ve son 30 günün küçük çizgisi.
+// "Grafik" Kilo sekmesine geçer.
+export function kiloOzetKarti(s = store.get(), bugun = anahtar()) {
+  const kOz = kiloOzeti(s, { bugun });
+  const km = kiloMetinleri(kOz);
+  const bugunTarti = s.tarti.find((x) => x.t === bugun);
+  const mini = () => {
+    const l = kOz.noktalar, kor = kOz.koridor && new Map(kOz.koridor.map((x) => [x.t, [x.alt, x.ust]]));
+    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
+  };
+  return `
+    <section class="kart kilo-kart ozet-kilo${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-ozet">
+      <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo ${soru('trend')}</h2><button type="button" class="metin-dugme" data-ilerleme-sekme="kilo">Grafik</button></div>
+      ${kOz ? `
+        <div class="kilo-ana">
+          <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>
+            <div class="kutu-not">${km.alt}</div></div>
+          ${kOz.ilkHafta ? '' : `<div class="kilo-sag">${kiloCipi(km)}${mini()}</div>`}
+        </div>
+        ${kOz.ilkHafta ? `<div class="kilo-noktalar" data-ozet-noktalar></div><p class="ikincil kucuk kilo-not">${km.not}</p>` : ''}` : '<p class="ikincil">İlk tartını gir; trend 7 tartıdan sonra belirginleşir.</p>'}
+      <button type="button" class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
+    </section>`;
+}
+export function kiloOzetCiz(kok, s = store.get(), bugun = anahtar()) {
+  const el = kok.querySelector?.('[data-ozet-noktalar]');
+  if (!el) return;
+  const kOz = kiloOzeti(s, { bugun });
+  if (kOz?.ilkHafta) grafikYerlestir(el, (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: kiloMetinleri(kOz).etiket }));
+}
+
+// ---------- Özet: hedefe yolculuk (Y-01) ----------
+// Başlangıç → şimdi → hedef ilerleme şeridi (hedefKutulari dili: soluk kutu = yolun tamamı, içinde dolum, "şimdi" işareti)
+// ve tek satır tarih. Şelale çubuk yok. Ayrıntı (senaryolar, bakım kalorisi) (?) kartında (sozluk-yolculuk).
+export function yolculukKarti({ bas, simdi, hedef, tarihMetni }) {
+  const yol = bas && hedef < bas;
+  const oran = yol && simdi != null ? Math.max(0, Math.min(1, (bas - simdi) / (bas - hedef))) : 0;
+  const yuzde = (oran * 100).toFixed(1);
+  return `
+    <section class="kart yolculuk-kart" data-tur="yolculuk">
+      <div class="kart-bas"><h2>Hedefe yolculuk ${soru('yolculuk')}</h2>${yol ? `<span class="sag yol-oran"><b>%${sayi(oran * 100)}</b></span>` : ''}</div>
+      ${yol ? `
+      <div class="yol-serit" role="img" aria-label="Başlangıç ${ondalikSabit(bas)} kg, şimdi ${simdi != null ? ondalikSabit(simdi) : '—'} kg, hedef ${ondalikSabit(hedef)} kg; yolun yüzde ${sayi(oran * 100)}'i">
+        <div class="ys-kutu"><i class="ys-dolu" style="width:${yuzde}%"></i><span class="ys-simdi" style="left:${yuzde}%"></span></div>
+        <div class="ys-uclar" aria-hidden="true">
+          <span>Başlangıç<b>${ondalikSabit(bas)} kg</b></span>
+          <span class="ys-orta">Şimdi<b>${simdi != null ? ondalikSabit(simdi) : '—'} kg</b></span>
+          <span class="ys-son">Hedef<b>${ondalikSabit(hedef)} kg</b></span>
+        </div>
+      </div>` : ''}
+      <p class="yol-varis">${tarihMetni}</p>
+    </section>`;
+}
+
+// ---------- Özet: "Bu hafta" üç kutu ----------
+// Pencere: bugün dahil son 7 gün. Kayıt günü 7 günün hepsinden sayılır; ortalamalara biten günler girer (bugün, günü
+// tamamlamadıysan girmez; yarım gün ortalamayı düşürmesin). Tahmini (sonradan doldurulan) günler kaloriye girmez.
+export function buHaftaVerisi(s = store.get(), bugun = anahtar()) {
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6));
+  const bitti = (a) => a !== bugun || !!s.gunler[a]?.tamam;
+  const kayitGun = gunler.filter((a) => gunToplam(a).kayit > 0).length;
+  const kal = gunler.filter((a) => bitti(a) && gunToplam(a).kayit > 0 && !s.gunler[a]?.tahmini).map((a) => gunToplam(a).k);
+  const adim = gunler.filter((a) => bitti(a) && (s.gunler[a]?.adim || 0) > 0).map((a) => s.gunler[a].adim);
+  const ort = (l) => (l.length ? l.reduce((t, x) => t + x, 0) / l.length : null);
+  return { kayitGun, kalori: ort(kal), kaloriGun: kal.length, adim: ort(adim), adimGun: adim.length };
+}
+export function buHaftaKarti(v, { paylas = true } = {}) {
+  const kutu = (etiket, deger, birim) => `<div><div class="etiket">${etiket}</div><div class="deger">${deger}${deger !== '—' ? `<small>${birim}</small>` : ''}</div></div>`;
+  return `
+    <section class="kart genis bu-hafta" data-tur="bu-hafta">
+      <div class="kart-bas"><h2>Bu hafta</h2><span class="sag ikincil kucuk">son 7 gün</span></div>
+      <div class="istatistik uclu-ist">
+        ${kutu('Ortalama kalori', v.kalori != null ? sayi(v.kalori) : '—', 'kcal')}
+        ${kutu('Ortalama adım', v.adim != null ? sayi(v.adim) : '—', 'adım')}
+        ${kutu('Kayıt günü', `${v.kayitGun}/7`, 'gün')}
+      </div>
+      ${paylas ? `<button type="button" class="metin-dugme bh-paylas" data-hafta-paylas>${ikon('paylas', 'k')} Haftayı paylaş</button>` : ''}
+    </section>`;
+}
+
+// ---------- Beslenme: protein ortalaması ----------
+// Son 7 günün kayıtlı günleri (bugün hariç, günü tamamlamadıysan); hedef plan() proteini.
+export function proteinOrtalamasi(s = store.get(), bugun = anahtar()) {
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6)).filter((a) => (a !== bugun || s.gunler[a]?.tamam) && gunToplam(a).kayit > 0 && !s.gunler[a]?.tahmini);
+  return { ort: gunler.length ? gunler.reduce((t, a) => t + gunToplam(a).p, 0) / gunler.length : null, gun: gunler.length };
+}
+export function proteinKarti({ ort, gun }, hedef) {
+  return `
+    <section class="kart protein-kart" data-tur="protein-ort">
+      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ortalaması ${soru('protein')}</h2>${ort != null ? `<span class="mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g</span>` : ''}</div>
+      ${ort != null ? `${mezura({ deger: ort, hedef, yazi: false, birim: 'g protein', konu: 'protein', etiketAd: `Günlük protein ortalaması ${sayi(ort)} g, hedef ${sayi(hedef)} g` })}
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Son 7 günde ${gun} kayıtlı günün ortalaması</p>` : '<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
+    </section>`;
+}
+
+// ---------- Vücut: ölçü değişim rozeti (Ö-07) ----------
+// İkinci ölçüsü olan her bölge: ad, son 4 ölçünün küçük çizgisi ve "ilk ölçümden" farkı (çip). Satıra dokununca alttaki
+// ölçü değişimi grafiği o bölgeye geçer. Kayıt modunda (hamilelik / emzirme) gösterilmez: bel ve karın büyümesi beklenir.
+export function olcuDegisimleri(s = store.get()) {
+  return BOLGELER.map((r) => {
+    const l = (s.olcum || []).filter((o) => o[r.id] != null).map((o) => o[r.id]);
+    return l.length >= 2 ? { id: r.id, ad: r.ad, fark: Math.round((l.at(-1) - l[0]) * 10) / 10, son4: l.slice(-4) } : null;
+  }).filter(Boolean);
+}
+// K8: önce en çok değişen 4 bölge, tamamı "Tümü" ile (sıra yine bölge sırası)
+export const OLCU_ROZET_KISA = 4;
+export function olcuRozetKarti(tumListe, { tum = false } = {}) {
+  if (!tumListe.length) return '';
+  const secili = new Set([...tumListe].sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark)).slice(0, OLCU_ROZET_KISA).map((x) => x.id));
+  const liste = tum ? tumListe : tumListe.filter((x) => secili.has(x.id));
+  return `
+    <section class="kart olcu-rozet-kart" data-tur="olcu-rozet">
+      <div class="kart-bas">${ikon('mezura')}<h2>İlk ölçümden bu yana</h2></div>
+      <div class="liste">${liste.map((x) => `<button type="button" class="liste-ogesi olcu-satir" data-olcu-sec="${x.id}" aria-label="${esc(x.ad)}: ilk ölçümden ${isaretli(x.fark)} cm">
+        <span class="esnek"><b>${esc(x.ad)}</b></span>
+        ${miniBolge(x.son4, { renk: 'var(--g-bant)', genislik: 56, yukseklik: 22 })}
+        <span class="rozet ${x.fark < 0 ? '' : 'notr'}">${x.fark ? `${isaretli(x.fark)} cm` : 'değişmedi'}</span></button>`).join('')}</div>
+      ${tumListe.length > OLCU_ROZET_KISA ? `<button type="button" class="metin-dugme" style="margin-top:var(--b-1)" data-olcu-rozet-tum>${tum ? 'Daha az' : `Tümü (${tumListe.length})`}</button>` : ''}
+    </section>`;
+}
+
+// ---------- Paylaşılabilir hafta kartı (Ö-05) ----------
+// Mevcut paylaşım görseli (js/paylas.js ozetGorseli). Kilo trendi ve bel varsayılan olarak gizli; kullanıcı açarsa girer.
+export function haftaPaylasVerisi(s = store.get(), bugun = anahtar(), pl = null) {
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, -1 - i)).reverse();
+  const top = gunler.map((a) => gunToplam(a)).filter((t) => t.kayit > 0);
+  const tr = trend(s.tarti.filter((x) => x.t <= bugun));
+  const trDeger = (a) => { const l = tr.filter((x) => x.t <= a); return l.length ? l.at(-1).trend : null; };
+  const t1 = trDeger(gunEkle(bugun, -1)), t0 = trDeger(gunEkle(bugun, -8));
+  const bel = (s.olcum || []).filter((o) => o.bel);
+  const adim = gunler.map((a) => s.gunler[a]?.adim || 0).filter((x) => x > 0);
+  const tarih = (a) => new Date(a + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  return {
+    aralik: `${tarih(gunler[0])} – ${tarih(gunler[6])}`, kayit: top.length,
+    protein: top.length ? top.reduce((t, x) => t + x.p, 0) / top.length : 0, proteinHedef: pl?.protein || 0, hedef: pl?.hedef || 0,
+    trend: t1 != null && t0 != null ? t1 - t0 : null, bel: bel.length >= 2 ? bel.at(-1).bel - bel[0].bel : null,
+    adim: adim.length ? adim.reduce((t, x) => t + x, 0) / adim.length : null,
+  };
+}
+export function haftaPaylasAc(veri) {
+  sayfaAc({
+    baslik: 'Haftayı paylaş',
+    icerik: `<p class="ikincil">Görselde son 7 günün kaydı, protein ortalaman ve günlük hedefin olur. Yemek ayrıntısı olmaz.</p>
+      <label class="kontrol-satir" style="margin-top:var(--b-4)"><input type="checkbox" data-paylas-kilo><span><b>Kilo trendini ve beli göster</b><span class="ikincil kucuk">Kapalıysa görselde kilo yok</span></span></label>
+      <button type="button" class="dugme tam" style="margin-top:var(--b-4)" data-paylas-git>${ikon('paylas', 'k')} Görseli paylaş</button>`,
+    onAc: (sayfa, kapat) => sayfa.querySelector('[data-paylas-git]').addEventListener('click', () => {
+      const goster = sayfa.querySelector('[data-paylas-kilo]').checked;
+      import('./paylas.js').then((m) => m.ozetPaylas({ ...veri, kiloGizli: !goster, ...(goster ? {} : { trend: null, bel: null }) })).finally(() => kapat());
+    }),
+  });
+}

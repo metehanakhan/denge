@@ -16,12 +16,16 @@ import { formFarki, kasKoruma, formZamani } from '../saglik.js';
 import { nabizDususu } from '../hcVeri.js';
 import { platoKarti, icgoruKarti, kocTiklama } from '../kocEkran.js';
 import { beklentiAraligi } from '../koc.js';
+// Z2: sekmeler ve sekmelerle gelen yeni kartlar (yerleşim burada değil, js/ilerlemeSekme.js'te)
+import { sekmeOku, sekmeYaz, sekmeGecerli, sekmeCubugu, sekmeIcerigi, kocNotlari, SEKMELER, kiloOzetKarti, kiloOzetCiz, yolculukKarti, buHaftaVerisi, buHaftaKarti,
+  proteinOrtalamasi, proteinKarti, olcuDegisimleri, olcuRozetKarti, haftaPaylasVerisi, haftaPaylasAc } from '../ilerlemeSekme.js';
 
 let kiloDonem = '3A', kiloKaydir = 0;
 let olcuDonem = '6A', olcuKaydir = 0;
 let olcuBolge = 'bel';
 let tumListe = false;
 let tumNsv = false;
+let tumOlcuRozet = false; // Z2 / Ö-07: ölçü değişim rozetinde bütün bölgeler
 const TARTI_KISA = 10;
 const NSV_KISA = 3;
 // K8 metin diyeti: ayrıntı kartları (çay ve ekmek, ölçü değişimi, tartı geçmişi) kapalı gelir; açılanlar oturum boyunca açık kalır
@@ -40,6 +44,10 @@ export function render(kok) {
   const tr = trend();
   const bugun = anahtar();
   if (ortak.parametre('tarti')) setTimeout(() => tartiAc(bugun, s.tarti.find((x) => x.t === bugun)?.kg ?? null), 50);
+  // Z2: #/ilerleme?sekme=kilo doğrudan o sekmeyi açar ve seçimi hatırlar
+  const pSekme = ortak.parametre('sekme');
+  if (sekmeGecerli(pSekme)) sekmeYaz(pSekme);
+  const sekme = sekmeOku(s);
 
   const son = tr[tr.length - 1];
   const bas = p.baslangicKilo || s.tarti[0]?.kg;
@@ -87,23 +95,13 @@ export function render(kok) {
   else if (th.ulasti) tahminMetin = 'Hedefine ulaştın. Yeni hedef: Daha › Profil ve hedefler.';
   else if (!th.tarih) tahminMetin = 'Bu hızla 3 yıl içinde görünmüyor; hızını gözden geçir.';
   else tahminMetin = `Tahmini varış <b>~${tarihYaz(anahtar(th.tarih), true)} ${th.tarih.getFullYear()}</b>`;
-  const yuzde = bas && son && p.hedefKilo < bas ? Math.max(0, Math.min(1, (bas - son.trend) / (bas - p.hedefKilo))) : 0;
   const tahminKart = kayit ? `
     <section class="kart kayit-plan" data-tur="yolculuk">
       <div class="kart-bas">${ikon('kalp')}<h2>${KAYIT.baslik}</h2></div>
       <p>${KAYIT.cumle}</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${KAYIT.not}</p>
       <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-rapor>${ikon('kitap', 'k')} Doktor raporu</button>
-    </section>` : `
-    <section class="kart" data-tur="yolculuk">
-      <div class="kart-bas"><h2>Hedefe yolculuk ${soru('yolculuk')}</h2></div>
-      ${bas && p.hedefKilo < bas ? `
-      <div class="yol-ust"><b class="yol-yuzde">%${sayi(yuzde * 100)}</b><span>tamamlandı<br>${son ? `${ondalikSabit(Math.max(0, son.trend - p.hedefKilo))} kg kaldı` : ''}</span></div>
-      ${mezura({ deger: son ? Math.max(0, bas - son.trend) : 0, hedef: bas - p.hedefKilo, konu: 'kilo', birim: 'kg', yazi: false, etiketAd: `Başlangıç ${ondalikSabit(bas)} kg, şimdi ${son ? ondalikSabit(son.trend) : '—'} kg, hedef ${ondalikSabit(p.hedefKilo)} kg` })}
-      <div class="yol-uclar"><span>${ondalikSabit(bas)} kg</span><span>Hedef ${ondalikSabit(p.hedefKilo)} kg</span></div>` : ''}
-      <p class="yol-varis" style="margin-top:var(--b-3)">${tahminMetin}</p>
-      ${bas && p.hedefKilo < bas ? `<div class="satir sar" style="gap:var(--b-2);margin-top:var(--b-3)">${[0.05, 0.1, 0.15].map((o) => { const k = bas * (1 - o); const ok = son && son.trend <= k; return `<span class="rozet ${ok ? 'tamam' : 'notr'}">${ok ? '✓ ' : ''}%${o * 100}: ${ondalik(k)} kg</span>`; }).join('')}</div>` : ''}
-    </section>`;
+    </section>` : yolculukKarti({ bas, simdi: son?.trend ?? null, hedef: p.hedefKilo, tarihMetni: tahminMetin }); // Z2 / Y-01: başlangıç → şimdi → hedef şeridi + tek satır tarih
 
   const u = uyarlanabilirTdee();
   const formul = Math.round(tdeeFormul(p));
@@ -214,7 +212,8 @@ export function render(kok) {
   const nd = nabizDususu(s, bugun);
   const nsvSatir = (ad, ilk, son, fark, birim, iyi) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${ondalik(ilk)} – ${ondalik(son)} ${birim}</span></span><span class="sag-deger ${iyi ? 'iyi' : iyi === false ? 'uyari' : ''}">${isaretli(fark)}${birim ? `<span class="birim">${birim}</span>` : ''}</span></div>`;
   // K8: önce 3 satır (bel ve en son form testi), tamamı "Tümü" ile
-  const nsvSatirlar = [...(belFark ? [nsvSatir('Bel', ilkOl.bel, sonOl.bel, belFark, 'cm', belFark < 0)] : []), ...(ff || []).map((f) => nsvSatir(f.ad, f.ilk, f.son, f.fark, f.birim, f.iyi))];
+  // Z2 (Sıra 0 kuralı): kayıt modunda bel ölçütü yok; hamilelikte bel büyümesi beklenir, "iyi / uyarı" rengi yanlış olur
+  const nsvSatirlar = [...(belFark && !kayit ? [nsvSatir('Bel', ilkOl.bel, sonOl.bel, belFark, 'cm', belFark < 0)] : []), ...(ff || []).map((f) => nsvSatir(f.ad, f.ilk, f.son, f.fark, f.birim, f.iyi))];
   const nsvKart = `
     <section class="kart" data-tur="nsv">
       <div class="kart-bas">${ikon('yildiz')}<h2>Kilo dışı ilerleme</h2></div>
@@ -271,7 +270,21 @@ export function render(kok) {
       }).join('') : '<div class="bos-durum">Henüz tartı yok.</div>'}</div>
       ${tartilar.length > TARTI_KISA ? `<button class="dugme hayalet tam" style="margin-top:var(--b-3)" data-tum>${tumListe ? 'Daha az göster' : `Tümünü göster (${tartilar.length})`}</button>` : ''}`);
 
-  kok.innerHTML = `<div class="izgara iki">${platoKarti()}${kiloKart}${tahminKart}${icgoruKarti(bugun)}${tdeeKart}${hareketKart}${rozetRafi()}${nsvKart}<section class="kart" data-beden-gecmis hidden><div class="kart-bas">${ikon('aski')}<h2>Beden geçmişi</h2><button class="metin-dugme sag" data-beden-ac>Asistan</button></div><div data-beden-gecmis-ic></div></section>${kasKart}${kaloriKart}${dengeKart}${cayKart}${olcuKart}${listeKart}</div>`;
+  // Z2: dört sekme (js/ilerlemeSekme.js SEKME_KARTLARI). Yalnız seçili sekmenin kartları çizilir.
+  const kartlar = {
+    kiloOzet: kiloOzetKarti(s, bugun), yolculuk: tahminKart, ...kocNotlari(platoKarti(), icgoruKarti(bugun)),
+    buHafta: buHaftaKarti(buHaftaVerisi(s, bugun), { paylas: !kayit }), rozet: rozetRafi({ son: 3 }),
+    kilo: kiloKart, harcama: tdeeKart, tarti: listeKart,
+    kalori: kaloriKart, denge: dengeKart, protein: proteinKarti(proteinOrtalamasi(s, bugun), pl.protein), cay: cayKart,
+    olcuRozet: kayit ? '' : olcuRozetKarti(olcuDegisimleri(s), { tum: tumOlcuRozet }), olcu: olcuKart, nsv: nsvKart, kas: kasKart,
+    beden: `<section class="kart" data-beden-gecmis hidden><div class="kart-bas">${ikon('aski')}<h2>Beden geçmişi</h2><button class="metin-dugme sag" data-beden-ac>Asistan</button></div><div data-beden-gecmis-ic></div></section>`,
+    hareket: hareketKart,
+  };
+  kok.innerHTML = `${sekmeCubugu(sekme)}<div class="izgara iki ilerleme-panel" id="il-panel" role="tabpanel" aria-labelledby="il-sekme-${sekme}" data-ilerleme-panel="${sekme}">${sekmeIcerigi(sekme, kartlar)}</div>`;
+  // Yapışkan sekme çubuğu başlığın hemen altında durur (başlık yüksekliği güvenli alana göre değişir)
+  const ub = document.querySelector('.ust-bar');
+  if (ub && kok.style?.setProperty) kok.style.setProperty('--sekme-ust', `${ub.offsetHeight}px`);
+  kiloOzetCiz(kok, s, bugun);
 
   for (const d of kok.querySelectorAll('[data-ayrinti]')) d.addEventListener('toggle', () => { if (d.open) { acikAyrinti.add(d.dataset.ayrinti); cipKaydir(); } else acikAyrinti.delete(d.dataset.ayrinti); });
   // Etkin ölçü çipi görünür alana kayar (koordinatör denetimi 3 Aralık: Bel seçiliydi ama görünmüyordu)
@@ -292,7 +305,7 @@ export function render(kok) {
   y('[data-ekmek-grafik]', (w) => inceCubuklar({ degerler: yedi.map((x) => x.ekmek), hedef: null, tamSayi: true, etiketler: [gunKisa(yedi[0].a), gunKisa(yedi[3].a), 'Bugün'], birim: 'dilim', renk: 'var(--karb)', genislik: w, yukseklik: 96, etiket: 'Son 7 gün ekmek dilimi', bos: 'Bu hafta ekmek sayacı boş.', noktaEtiket: (i) => tarihYaz(yedi[i].a, true) }));
   turKontrol('ilerleme');
   // Beden geçmişi ve kilo dışı ilerlemedeki beden satırı (tablolar tembel yüklenir)
-  if (s.olcum.some((o) => o.gogus != null)) import('../bedenEkran.js').then((m) => {
+  if (sekme === 'vucut' && s.olcum.some((o) => o.gogus != null)) import('../bedenEkran.js').then((m) => {
     const k = kok.querySelector('[data-beden-gecmis]');
     const html = m.bedenGecmisHtml();
     if (k && html) { k.querySelector('[data-beden-gecmis-ic]').innerHTML = html; k.hidden = false; }
@@ -305,7 +318,34 @@ export function render(kok) {
     etiket: `${bolgeAd} çevresi, ${olcuNoktalar.length} ölçü`, bos: 'İkinci ölçüden sonra çizgi burada belirir.' }));
   grafikBagla(kok);
 
+  // Sekme değiştir: seçimi kaydet, yeniden çiz; sayfa aşağıdaysa yeni sekmenin başına dön, odak seçili sekmede kalsın
+  const sekmeGec = (id, odakla = false) => {
+    if (!sekmeYaz(id)) return;
+    render(kok);
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    if (odakla) kok.querySelector(`#il-sekme-${id}`)?.focus({ preventScroll: true });
+  };
+  // Klavye: sekme çubuğunda sol / sağ ok, Home / End (WAI-ARIA sekme kalıbı)
+  kok.onkeydown = (e) => {
+    const b = e.target.closest?.('[role="tab"][data-ilerleme-sekme]');
+    if (!b) return;
+    const i = SEKMELER.findIndex((x) => x.id === b.dataset.ilerlemeSekme);
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: SEKMELER.length - 1 }[e.key];
+    if (j == null) return;
+    e.preventDefault();
+    sekmeGec(SEKMELER[(j + SEKMELER.length) % SEKMELER.length].id, true);
+  };
   kok.onclick = (e) => {
+    const sk = e.target.closest('[data-ilerleme-sekme]');
+    if (sk) { sekmeGec(sk.dataset.ilerlemeSekme, sk.getAttribute('role') === 'tab'); return; }
+    if (e.target.closest('[data-hafta-paylas]')) { haftaPaylasAc(haftaPaylasVerisi(s, bugun, pl)); return; }
+    // Ö-07: ölçü değişim satırı alttaki ölçü grafiğini o bölgeye geçirir ve açar
+    const os = e.target.closest('[data-olcu-sec]');
+    if (os) {
+      olcuBolge = os.dataset.olcuSec; olcuKaydir = 0; acikAyrinti.add('olcu'); render(kok);
+      kok.querySelector('[data-tur="olcu"]')?.scrollIntoView({ block: 'start', behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     if (kocTiklama(e, bugun)) return;
     if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenAsistaniAc()); return; }
     if (e.target.closest('[data-rozet-tum]')) { rozetlerAc(); return; }
@@ -324,6 +364,7 @@ export function render(kok) {
     if (td) { tartiAc(td.dataset.tartiDuz, s.tarti.find((x) => x.t === td.dataset.tartiDuz).kg); return; }
     if (e.target.closest('[data-rapor]')) { import('../raporEkran.js').then((m) => m.raporAc()); return; }
     if (e.target.closest('[data-form]')) { import('../saglikEkran.js').then((m) => m.saglikAc('form')); return; }
+    if (e.target.closest('[data-olcu-rozet-tum]')) { tumOlcuRozet = !tumOlcuRozet; render(kok); return; }
     if (e.target.closest('[data-nsv-tum]')) { tumNsv = !tumNsv; render(kok); return; }
     if (e.target.closest('[data-tum]')) { tumListe = !tumListe; render(kok); }
   };

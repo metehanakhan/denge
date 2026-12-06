@@ -16,7 +16,11 @@ const HIZLI = process.argv.includes('--hizli');
 const ac = (m, f) => `const m = await import('${m}'); const st = await import('/js/store.js'); const a = st.anahtar(); ${f};`;
 const tikla = (e) => `document.querySelector('[data-e="${e}"]')?.click()`;
 export const YERLER = [
-  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['ilerleme', 'ilerleme'], ['daha', 'daha'],
+  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['daha', 'daha'],
+  // Z2: İlerleme'nin dört sekmesi ayrı yer; Vücut'ta ölçü değişim rozetinin tamamı ve "Haftayı paylaş" alt sayfası
+  ...['ozet', 'kilo', 'beslenme', 'vucut'].map((x) => [`ilerleme-${x}`, `ilerleme?sekme=${x}`]),
+  ['ilerleme-olcu-rozet-tum', 'ilerleme?sekme=vucut', "document.querySelector('[data-olcu-rozet-tum]')?.click()"],
+  ['ilerleme-hafta-paylas', 'ilerleme?sekme=ozet', "document.querySelector('[data-hafta-paylas]')?.click()"],
   ['yemek-ekle', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'ogle' })")],
   ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
   // Y5: Şablonlarım listesi (yeni profilde boş durum), "+" menüsündeki Hızlı ekle çipleri, çiple açılan hızlı kalori

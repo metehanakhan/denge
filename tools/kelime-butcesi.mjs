@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede görünür kelime, kart başına ikincil satır ve ipucu sayısı.
+// K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede (İlerleme'nin dört alt sekmesi ayrı) görünür kelime,
+// kart başına ikincil satır ve ipucu sayısı.
+//   node tools/kelime-butcesi.mjs --sekme ilerleme-ozet   → yalnız İlerleme Özet sekmesi
 //   node tools/kelime-butcesi.mjs                     → demo ve yeni profil, 360 / 390 / 412 px, saat 08, 13 ve 20
 //   node tools/kelime-butcesi.mjs --profil demo --genislik 390 --ayrinti   → kart kart metin dökümü
 //   node tools/kelime-butcesi.mjs --saat 8           → yalnız sabah 08:00 (virgülle birden çok: --saat 8,13,20)
@@ -16,8 +18,12 @@
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 
-export const BUTCE = { bugun: 120, ogunler: 200, ilerleme: 300, vucut: 220, daha: 220 };
+// Z2 (ANA_PLAN §3.1): İlerleme dört sekmeye bölündü; her sekme ayrı ölçülür, sekme başına ≤ 220 kelime.
+// "ilerleme-<sekme>" adı #/ilerleme?sekme=<sekme> rotasıyla açılır (sekmeRotasi).
+export const ILERLEME_SEKMELERI = ['ozet', 'kilo', 'beslenme', 'vucut'];
+export const BUTCE = { bugun: 120, ogunler: 200, ...Object.fromEntries(ILERLEME_SEKMELERI.map((x) => [`ilerleme-${x}`, 220])), vucut: 220, daha: 220 };
 export const SEKMELER = Object.keys(BUTCE);
+export const sekmeRotasi = (sekme) => (sekme.startsWith('ilerleme-') ? `ilerleme?sekme=${sekme.slice(9)}` : sekme);
 export const IKINCIL_SINIR = { satir: 1, karakter: 60 };
 export const SAATLER = [8, 13, 20];
 
@@ -118,7 +124,7 @@ export function sayfaOlcumu() {
 }
 
 export async function sekmeOlc(t, sekme) {
-  await t.git(`/?k=${Date.now()}#/${sekme}`); await bekle(900);
+  await t.git(`/?k=${Date.now()}#/${sekmeRotasi(sekme)}`); await bekle(900);
   // Açık hikâye ya da pencere kalmasın (rozet kutlaması, tanıtım)
   await t.js(`document.querySelector('.hk-kapat')?.click(); for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return true;`);
   await bekle(300);

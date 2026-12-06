@@ -20,7 +20,9 @@ const ac = (m, f) => `const m = await import('${m}'); const st = await import('/
 const tikla = (e) => `document.querySelector('[data-e="${e}"]')?.click()`;
 // tools/tasma-denetimi.mjs YERLER ile aynı yerler (orada dışa açık değil, modül yüklenince koşuyor)
 const YERLER = [
-  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['ilerleme', 'ilerleme'], ['daha', 'daha'],
+  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['daha', 'daha'],
+  // Z2: İlerleme'nin dört sekmesi ayrı ayrı (kayıt modunda yolculuk, enerji dengesi, kas koruma ve bel ölçütleri gizli)
+  ...['ozet', 'kilo', 'beslenme', 'vucut'].map((x) => [`ilerleme-${x}`, `ilerleme?sekme=${x}`]),
   ['yemek-ekle', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'ogle' })")],
   ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
   ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
