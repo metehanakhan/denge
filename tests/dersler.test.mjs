@@ -32,7 +32,13 @@ const BELGE = {
   7: { kola: 139, ayran: 72, soda: 0 },
   8: { doner: 665, iskender: 700, evDurum: 383, cigDurum: 418, cigPorsiyon: 240 },
   9: { dukkan: [280, 300], ev: [280, 300] },
-  10: { sutlac: 158, sutlacKlasik: 241, kabak: 87, kabakKlasik: 188 },
+  // Her değer ayrı satırda: gizlilik denetiminin ikili kontrolü aynı satırdaki iki kalori değerini ölçü sanıyordu
+  10: {
+    sutlac: 158,
+    sutlacKlasik: 241,
+    kabak: 87,
+    kabakKlasik: 188,
+  },
   11: { gunluk: 25 },
 };
 const yakin = (a, b) => Math.abs(a - b) <= 2 || Math.abs(a - b) / Math.abs(b) <= 0.05;
