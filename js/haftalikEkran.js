@@ -5,7 +5,7 @@ import { simgeKutusu } from './simgeler.js';
 import { plan, gunlukSodyumSiniri } from './calc.js';
 import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
-  haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni,
+  haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, devami, onayla, GUN_KISA } from './ui.js';
 
@@ -62,7 +62,7 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
       <div class="cip-sira" data-turler>${[{ id: 'hepsi', ad: 'Tümü' }, ...TURLER].map((t) => `<button class="cip" data-tarif-tur="${t.id}" aria-pressed="${t.id === filtreTur}">${t.ad}</button>`).join('')}</div>
       <div class="cip-sira" data-etiketler>${ETIKETLER.map((e) => `<button class="cip" data-etiket="${e.id}" aria-pressed="false">${e.ad}</button>`).join('')}</div>
       <div class="liste" data-liste></div>
-      <p class="ikincil kucuk">Değerler malzemelerden tarif hesaplayıcıyla hesaplandı; tencereye giren yağ dahil. Tuz ve baharat eklenmedi.</p>`,
+      <p class="ikincil kucuk">Değerler malzemelerden tarif hesaplayıcıyla hesaplandı; tencereye giren yağ dahil. Tuz malzemede yazan kadar; baharat eklenmedi.</p>`,
   });
   const liste = sayfa.querySelector('[data-liste]');
   const ciz = () => {
@@ -90,6 +90,15 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
   ciz();
 }
 
+// Koç paketi 1: "neden hafif" satırı ve aynı veriden hesaplanan karşılaştırma. Hafif olmayan tarifte
+// (ev lahmacunu, ev çiğ köftesi) kart bunu açıkça söyler; yeşil "hafif" görünümü almaz.
+function hafifKarti(t) {
+  const h = hafifSatiri(t);
+  if (!h) return '';
+  const alt = h.kiyas ? `<p class="ikincil kucuk">${esc(h.kiyas)} Aynı besin verisinden hesaplandı.${h.varsayim ? ' ' + esc(h.varsayim) : ''}</p>` : '';
+  return `<div class="oneri${h.hafif ? ' basari' : ''}" data-hafif="${h.hafif ? 'evet' : 'hayir'}">${ikon(h.hafif ? 'ampul' : 'bilgi')}<div><b>${esc(h.baslik)}</b><p>${esc(h.metin)}</p>${alt}</div></div>`;
+}
+
 export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } = {}) {
   const t = tarifBul(id);
   if (!t) return;
@@ -109,6 +118,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
         </div>
       </div>
       ${t.etiket.length ? `<div class="satir" style="gap:var(--b-2);flex-wrap:wrap">${t.etiket.map((e) => `<span class="rozet notr">${etiketAd(e)}</span>`).join('')}</div>` : ''}
+      ${hafifKarti(t)}
       ${t.not ? `<div class="oneri basari">${ikon('ampul')}<div><p>${esc(t.not)}</p></div></div>` : ''}
       <div><p class="bolum-baslik">Malzemeler (${t.porsiyon} porsiyon)</p>
         <ul class="malzeme-liste">${t.malzemeler.map((x) => `<li><span>${esc(x.o || '')}</span><b>${esc(besinAdi(x.fid))}</b><small>${sayi(x.g)} g</small></li>`).join('')}</ul>

@@ -403,4 +403,13 @@ export const FOODS = [
   { id: "patlican-cig", ad: "Patlıcan (çiğ)", kat: "Sebze", k: 25, p: 1, c: 5.9, f: 0.2, l: 3, s: 2, por: [["1 adet (orta)", 250]] },
   { id: "taze-fasulye-cig", ad: "Taze fasulye (çiğ)", kat: "Sebze", k: 31, p: 1.8, c: 7, f: 0.2, l: 2.7, s: 6, por: [["1 kg", 1000], ["1 avuç", 60]] },
   { id: "tam-bugday-unu", ad: "Tam buğday unu", kat: "Ekmek & Tahıl", k: 340, p: 13.2, c: 72, f: 2.5, l: 10.7, s: 2, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 120]] },
+  // Koç paketi 1 (KOC_PAKETI §1) malzemeleri, USDA FoodData Central SR Legacy; değerler 6 Aralık 2026'da FDC API'sinden doğrulandı.
+  // FDC 169393 "Grape leaves, canned": salamura yaprak; lif 9,9 g ve sodyum 2.850 mg kayıttan (yıkamak sodyumu bir miktar azaltır, hesap yıkanmamış değerle).
+  { id: "asma-yapragi-salamura", ad: "Asma yaprağı (salamura, süzülmüş)", kat: "Sebze", k: 69, p: 4.27, c: 11.7, f: 1.97, l: 9.9, s: 2850, por: [["10 yaprak", 40], ["1 kavanoz (süzülmüş)", 300]] },
+  // FDC 172791 "Phyllo dough": yufkaya en yakın kayıt.
+  { id: "yufka", ad: "Yufka (taze)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["1 yufka", 120], ["Yarım yufka", 60]] },
+  // FDC 169975 "Cabbage, raw".
+  { id: "lahana-cig", ad: "Beyaz lahana (çiğ)", kat: "Sebze", k: 25, p: 1.28, c: 5.8, f: 0.1, l: 2.5, s: 18, por: [["1 yaprak", 30], ["1 orta lahana", 900]] },
+  // FDC 168448 "Pumpkin, raw".
+  { id: "balkabagi-cig", ad: "Bal kabağı (çiğ)", kat: "Sebze", k: 26, p: 1, c: 6.5, f: 0.1, l: 0.5, s: 1, por: [["1 dilim", 150], ["1 kase (küp)", 120]] },
 ];

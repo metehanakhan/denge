@@ -88,7 +88,7 @@ export const HALK_AGZI = {
   'orta sekerli': 'turk-kahvesi-sekerli',
   // Ekmek, hamur işi
   somun: 'beyaz-ekmek', francala: 'beyaz-ekmek', 'koy ekmegi': 'beyaz-ekmek', 'tam bugday': 'tam-bugday-ekmek',
-  kepekli: 'kepekli-ekmek', cavdar: 'cavdar-ekmek', yufka: 'lavas',
+  kepekli: 'kepekli-ekmek', cavdar: 'cavdar-ekmek', yufka: 'yufka',
   // Sokak ve dışarıda
   'yarim ekmek arasi doner': 'yarim-ekmek-doner', 'ekmek arasi doner': 'yarim-ekmek-doner', 'yarim doner': 'yarim-ekmek-doner',
   'doner ekmek': 'yarim-ekmek-doner', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',

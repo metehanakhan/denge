@@ -818,13 +818,13 @@ test('fotoğraf: ölçekleme, iki haftalık zaman, setler; modül ağa dokunmaz'
   }
 });
 
-test('tarif kütüphanesi: 40–60 tarif, tüm malzemeler veritabanında, değerler hesaplayıcıdan', async () => {
+test('tarif kütüphanesi: 40–80 tarif, tüm malzemeler veritabanında, değerler hesaplayıcıdan', async () => {
   const T = await import('../js/tarifler.js');
   const { FOODS } = await import('../js/foods.js');
   const { tarifHesapla } = await import('../js/tarif.js');
   const ids = new Set(FOODS.map((f) => f.id));
   const tarifSay = T.anaTarifler().length;
-  assert.ok(tarifSay >= 40 && tarifSay <= 60, `tarif sayısı ${tarifSay}`);
+  assert.ok(tarifSay >= 40 && tarifSay <= 80, `tarif sayısı ${tarifSay}`);
   for (const t of T.tarifler()) {
     for (const x of t.malzemeler) assert.ok(ids.has(x.fid), `${t.id}: ${x.fid} yok`);
     assert.deepEqual(t.deger, tarifHesapla({ malzemeler: t.malzemeler, porsiyon: t.porsiyon }).porsiyonDeger);
