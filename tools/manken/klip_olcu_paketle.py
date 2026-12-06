@@ -12,7 +12,7 @@ Her tema için (gece koyu zemin, gun açık zemin; pilotla aynı renkler):
 Balon: mankenin kesit çevresi; tam sayıya 0,05 cm'den uzaksa bir ondalık ("17,8 cm"), mezurada okunan sayıyla aynı.
 Okuma noktası denetimi (pilotla aynı yöntem, render pikselinden): 0 ucunun solundaki son 5 tam santimetre çizgisi;
 balondan 0,15 cm'den büyük sapmada hata. Sonuç cikti/klip/e-<bölge>/okuma.json; özet (nirengi noktaları, kesit
-çizgisi, okuma) cikti/klip/ozet.json (js/olcumIcerik.js BEDEN_BUL bu dosyadan elle aktarılır).
+çizgisi, okuma) cikti/klip/ozet.json; js/olcumIcerik.js BEDEN_BUL bloğu bu özetten yeniden yazılır (elle konum yok).
 --serit: onay kare şeridi docs/tasarim/onay/sira17/klip-<ad>-<gece|gun>.png (0,30 / 1,20 / 2,20 / 2,95 sn + yakın çekim).
 Gerekenler: Pillow, imageio-ffmpeg.
 """
@@ -41,6 +41,26 @@ def kareler(klasor, tema, kap):
     """Pilotun kareler()'i; balon yazısı ondalıklı olabilir."""
     kap = {**kap, 'cevre': balon_yazi(kap['cevre_tam']).removesuffix(' cm')}
     return P.kareler(klasor, tema, kap)
+
+
+def js_yaz(ozet):
+    """js/olcumIcerik.js'teki BEDEN_BUL bloğunu özetten yazar (bölge sırası AD ile aynı)."""
+    yol = os.path.normpath(os.path.join(KOK, '..', '..', 'js', 'olcumIcerik.js'))
+    s = open(yol, encoding='utf-8').read()
+    bas = s.index('export const BEDEN_BUL = {') + len('export const BEDEN_BUL = {')
+    son = s.index('\n};', bas)
+    sayi = lambda x: f'{x:.4f}'.rstrip('0').rstrip('.')
+    satirlar = []
+    for b in AD:
+        if b not in ozet:
+            continue
+        o = ozet[b]
+        isr = ', '.join(f"['{ad}', {sayi(x)}, {sayi(y)}]" for ad, x, y in o['isaret'])
+        cz = f"[{', '.join(sayi(x) for x in o['cizgi'])}]" if o.get('cizgi') else 'null'
+        satirlar.append(f'  {b}: {{ isaret: [{isr}], cizgi: {cz} }},')
+    s = s[:bas] + '\n' + '\n'.join(satirlar) + s[son:]
+    open(yol, 'w', encoding='utf-8', newline='').write(s)
+    print('BEDEN_BUL', len(satirlar), 'bölge: js/olcumIcerik.js')
 
 
 def main():
@@ -102,6 +122,7 @@ def main():
                 P.serit_yap(tema, ham, oku, s)
                 print('şerit', os.path.relpath(s, os.path.join(KOK, '..', '..')))
         json.dump(ozet, open(ozet_yol, 'w', encoding='utf-8', newline=''), ensure_ascii=False, indent=1)
+    js_yaz(ozet)
 
 
 if __name__ == '__main__':
