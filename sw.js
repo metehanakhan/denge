@@ -91,7 +91,6 @@ const DOSYALAR = [
   './js/bedenAyristir.js',
   './js/bedenEslestir.js',
   './js/pantolonKalip.js',
-  './js/bedenReferans.js',
   './js/bedenUrun.js',
   './js/bedenUrunEkran.js',
   './js/rapor.js',

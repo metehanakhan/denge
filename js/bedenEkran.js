@@ -9,8 +9,9 @@ import {
   bulunmaEki, ALT_GIYIM,
 } from './beden.js';
 import { rozetKontrol } from './rozet.js';
-import { GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik } from './giysiOlcu.js';
-import { referanslar, referansOzet, referansSil, ubGrup } from './bedenReferans.js';
+import {
+  GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik, referanslar, referansOzet, referansSil, ubGrup,
+} from './giysiOlcu.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani } from './ui.js';
 import { grafikYerlestir } from './charts.js';
 import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, sonrakiHedefler, kisaAd, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';

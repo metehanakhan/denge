@@ -8,11 +8,11 @@ import { YARIM_ESIK, tabloAyristir } from './bedenAyristir.js';
 import { ikiSayi, karsilastir, referansEslestir, vucuttanReferans, farkSatirlari, BOLLUK_UST, BOLLUK_PANTOLON_BEL } from './bedenEslestir.js';
 import { pacadanKalip } from './pantolonKalip.js';
 
-// Referans kıyafet saklama, tür eşlemesi ve hata metinleri bağımlılıksız js/bedenReferans.js'te (beden asistanı onu
-// doğrudan yükler; hikâyelerin bedenEkran zinciri ayrıştırıcıyı ve eşleştiriciyi yüklemesin). Burada yeniden dışa aktarılır.
+// Referans kıyafet saklama, tür eşlemesi ve hata metinleri js/giysiOlcu.js'te (beden asistanı onu zaten yükler;
+// hikâyelerin bedenEkran zinciri ayrıştırıcıyı ve eşleştiriciyi yüklemesin). Burada yeniden dışa aktarılır.
 import {
   UB_TURLER, ubGrup, HATA_METNI, REF_SINIR, AD_SINIR, REF_ALANLAR, referansNormalize, referanslar, referansEkle, referansSil, referansOzet,
-} from './bedenReferans.js';
+} from './giysiOlcu.js';
 
 export { UB_TURLER, ubGrup, HATA_METNI, REF_SINIR, AD_SINIR, REF_ALANLAR, referansNormalize, referanslar, referansEkle, referansSil, referansOzet };
 
