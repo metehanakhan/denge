@@ -17,7 +17,7 @@ import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, o
 import { grafikYerlestir } from './charts.js';
 import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, sonrakiHedefler, kisaAd, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
 
-export const UYARI = 'Kalıp ve kumaş markaya ve ürüne göre değişir; ürün sayfasındaki tabloyu da kontrol et.';
+export const UYARI = 'Kalıp ve kumaş ürüne göre değişir; ürünün kendi tablosuna da bak.';
 const VARSAYILAN_FAVORI = ['H&M', 'LC Waikiki', 'Nike'];
 // Boş ölçü kutusu: tire yerine artı (dokununca ölçü alınır); yazı yok
 const BOS_OLCU = `<b class="bos-arti" aria-label="ölçülmedi">${ikon('arti', 'k')}</b>`;
@@ -121,7 +121,7 @@ export function kaynakKartlari(t, r, yas, duzelt, cizim) {
   kartlar.push({
     gorsel: C.tabloKarsilastir ? C.tabloKarsilastir() : liste([['Ürün sayfası', 'bak'], ['Farklıysa', 'düzelt']]),
     baslik: 'Tablo yanlışsa',
-    metin: 'Ürün sayfasındaki tabloyla karşılaştır; farklıysa kendi değerlerini yaz.',
+    metin: 'Ürün sayfasındaki tabloyla karşılaştır. Farklıysa düzelt; tek bir ürün içinse “Bu ürüne bak”ı kullan.',
     eylem: { ad: 'Tabloyu düzelt', calistir: duzelt },
   });
   return kartlar;
@@ -160,7 +160,7 @@ export function markaMonogram(m) {
   const ikinci = /\p{L}/u.test(ilk[1] || '') ? ilk[1].toLocaleLowerCase('tr') : '';
   return ilk.slice(0, 1).toLocaleUpperCase('tr') + ikinci;
 }
-const monogram = (m) => `<span class="bm-mono" aria-hidden="true">${esc(markaMonogram(m))}</span>`;
+const monogram = (m) => `<span class="bm-mono" aria-hidden="true" data-harf="${esc(markaMonogram(m))}"></span>`;
 // Mezura şeridi: tablonun belirleyici sütunundaki beden aralıkları cetvel üzerinde, kullanıcının ölçüsü iğneyle.
 // Veri: bedenOner sonucu (r.olcu, r.deger, r.i, r.arada) ve beden.araliklar; yeni hesap yok. Uçlar 5 cm'ye yuvarlanır
 // (büyük çentikler 5 cm'de bir hizalı dursun).
@@ -174,10 +174,11 @@ export function mezuraHtml(t, r) {
   const hi = Math.ceil((Math.max(dolu.at(-1).hi, r.deger) + 2) / 5) * 5;
   const yuzde = (v) => Math.round(((v - lo) / (hi - lo)) * 1000) / 10;
   const komsu = r.arada ? [r.arada.kucuk, r.arada.buyuk].filter((x) => x !== r.beden) : [];
-  // Beden adları şeridin üstünde (iğneyle çakışmasın); dar dilimlerin adı yalnız seçili ya da komşuysa yazılır
+  // Beden adları şeridin üstünde (iğneyle çakışmasın): yalnız seçili beden ve arada kalınan komşu; sığmayan ölçüde en yakın uç
   const siniflar = dolu.map((d) => {
     const g = yuzde(d.hi) - yuzde(d.lo);
-    return r.durum !== 'yok' && d.i === r.i ? 'sec' : komsu.includes(d.ad) ? 'komsu' : g < Math.max(9, d.ad.length * 2.6) ? 'dar' : '';
+    const yakin = r.durum === 'yok' ? d.i === (r.yon === 'kucuk' ? dolu[0].i : dolu.at(-1).i) : false;
+    return r.durum !== 'yok' && d.i === r.i ? 'sec' : komsu.includes(d.ad) ? 'komsu' : !yakin || g < Math.max(9, d.ad.length * 2.6) ? 'dar' : '';
   });
   const dilimler = dolu.map((d, k) => `<i class="bm-dilim ${siniflar[k]}" style="left:${yuzde(d.lo)}%;width:${Math.round((yuzde(d.hi) - yuzde(d.lo)) * 10) / 10}%"></i>`).join('');
   const adlar = dolu.map((d, k) => (siniflar[k] === 'dar' ? '' : `<span class="${siniflar[k]}" style="left:${Math.round((yuzde(d.lo) + yuzde(d.hi)) * 5) / 10}%">${esc(d.ad)}</span>`)).join('');
@@ -187,7 +188,7 @@ export function mezuraHtml(t, r) {
   return `<div class="bm-mezura${r.durum === 'yok' ? ' disarida' : ''}" role="img" aria-label="${esc(etiket)}" style="--cm:${Math.round(10000 / (hi - lo)) / 100}%">
     <div class="bm-adlar" aria-hidden="true">${adlar}</div>
     <div class="bm-serit">${dilimler}<b class="bm-igne" style="left:${n}%"></b></div>
-    <div class="bm-olcek" aria-hidden="true">${n >= 24 ? `<span class="bm-uc sol">${lo}</span>` : ''}<span class="bm-sen" style="${senStil}">sen ${ondalik(r.deger)}</span>${n <= 76 ? `<span class="bm-uc sag">${hi}</span>` : ''}</div>
+    <div class="bm-olcek" aria-hidden="true"><span class="bm-sen" style="${senStil}">sen ${ondalik(r.deger)}</span></div>
   </div>`;
 }
 // Kalıp ve kumaş tercihi: tek satırlık özet, dokununca açılır (asistan yeniden çizilince açık kalır)
@@ -249,7 +250,6 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
       ${pantolonBekler ? pantolonCagrisi() : ''}
       ${olcuBekler ? hazirMarkalar(liste, t) : `
       <section class="bm-bolum" data-marka-kartlari>
-        <div class="bm-bolum-bas"><p class="bolum-baslik">Markalarda bedenin</p></div>
         <label class="bm-ara">${ikon('ara', 'k')}<input class="girdi" type="search" data-ara placeholder="Marka ara: Zara, Mango, Koton…" aria-label="Marka ara" value="${esc(ara)}"></label>
         ${tercihHtml(t, kalip, kumas, tercihAcik)}
         ${pantolonBekler && !kartlar.length ? '' : `<div class="yigin bm-kartlar">${kartlar.length ? kartlar.map((x) => kartHtml(x, s, sonuclar.get(x), turTakvimi(s, x, sonuclar.get(x), olcu, { baglam }))).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${tl} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: listeden yıldızla seç.'}</div>`}</div>`}
@@ -262,7 +262,7 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
           <td class="bt-aralik ikincil">${r.aralik ? `${ondalik(r.aralik[0])}–${ondalik(r.aralik[1])}` : r.durum === 'yok' ? 'sığmıyor' : ''}</td>
           <td class="bt-yildiz"><button class="ikon-dugme yildiz-dugme" data-favori="${esc(x.marka)}" aria-pressed="${favs.includes(x.marka)}" aria-label="${esc(x.marka)} favori">${ikon('yildiz', 'k')}</button></td></tr>`; }).join('')}
         </tbody></table></div></section>` : ''}`}
-      <section class="bc-olculer"><p class="bolum-baslik">Vücut ölçülerim <span class="kucuk ikincil">cm</span></p>
+      <section class="bc-olculer"><p class="bolum-baslik">Vücut ölçülerim</p>
         <div class="beden-olculer">${OLCU_SIRA.map((m) => `<button class="beden-olcu ${olcu[m] == null ? 'bos' : ''}" data-olcu-al="${m}"><span>${OLCU_AD[m].replace(/^./, (c) => c.toLocaleUpperCase('tr'))}</span>${olcu[m] != null ? `<b>${ondalik(olcu[m])}</b>` : BOS_OLCU}</button>`).join('')}</div></section>
       ${giysiBolumu(s)}
       <button class="dugme ikincil-d tam bc-tablo-ekle" data-tablo-ekle>${ikon('kalem', 'k')} Kendi tablonu ekle</button>
@@ -474,7 +474,7 @@ export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
       <div class="beden-his"><span class="kucuk ikincil">${esc(r.beden)} aldım, nasıl oldu?</span><div class="bolumlu kucuk-b" role="group" aria-label="${esc(r.beden)} nasıl oldu">${['dar', 'tam', 'bol'].map((h) => `<button type="button" class="cip" data-his="${h}" data-marka="${esc(t.marka)}" data-tur="${t.tur}" data-beden="${esc(r.beden)}">${{ dar: 'Dar', tam: 'Tam', bol: 'Bol' }[h]}</button>`).join('')}</div></div>`;
   }
   return `<article class="kart duz beden-k">
-    <header class="bm-bas">${monogram(t.marka)}<h3>${esc(t.marka)}</h3><span class="bm-etiket">${t.ozel ? 'Kendi tablon' : t.dogrulandi ? 'Resmî tablo' : 'Yaklaşık'}</span></header>
+    <header class="bm-bas">${monogram(t.marka)}<h3>${esc(t.marka)}</h3>${t.ozel || t.dogrulandi ? `<span class="bm-etiket">${t.ozel ? 'Kendi tablon' : 'Resmî tablo'}</span>` : ''}</header>
     ${govde}
     <p class="beden-meta">${r.guven ? `<span class="rozet ${GUVEN_SINIF[r.guven]}">${GUVEN_AD[r.guven]}</span>` : '<span class="kucuk ikincil">Kaynak</span>'}<button type="button" class="soru" data-beden-kaynak="${esc(t.id)}" aria-label="${esc(t.marka)} tablosunun güveni ve kaynağı">?</button></p>
   </article>`;

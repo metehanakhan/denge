@@ -2824,6 +2824,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .bm-bas { display: flex; align-items: center; gap: var(--b-3); }
 .bm-bas h3 { flex: 1; min-width: 0; font-size: 1.125rem; font-weight: 760; letter-spacing: -.02em; line-height: 1.2; }
 .bm-etiket { flex: none; font-size: var(--y-12); font-weight: 600; color: var(--metin-2); }
+.bm-mono::before { content: attr(data-harf); }
 .bm-mono { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
   background: rgb(var(--k-metin) / .07); color: var(--metin-guclu); font-size: .8125rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 :root[data-tema="acik"] .bm-mono { background: #EEF2F0; }
