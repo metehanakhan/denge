@@ -2,7 +2,7 @@
 import { store, anahtar, gun, uid, OGUNLER, tarihten } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { simgeKutusu } from './simgeler.js';
-import { plan, gunlukSodyumSiniri } from './calc.js';
+import { plan, gunlukSodyumSiniri, kayitModu } from './calc.js';
 import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
   haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
@@ -174,7 +174,7 @@ export function haftalikMenuAc() {
         <section class="kart duz menu-bos" data-menu-bos>
           ${simgeKutusu('haftalik', 56)}
           <h3>Henüz menü yok</h3>
-          <p class="ikincil">${tarifler().length} hafif tariften 7 günlük menü: her gün ${sayi(hedef)} kcal hedefine ±%5 yakın. Alışveriş listesi kendiliğinden çıkar.</p>
+          <p class="ikincil">${tarifler().length} hafif tariften 7 günlük menü: her gün ${sayi(hedef)} kcal ${kayitModu() ? 'harcamana' : 'hedefine'} ±%5 yakın. Alışveriş listesi kendiliğinden çıkar.</p>
           <button class="dugme tam buyuk-dugme" data-doldur>${ikon('yildiz', 'k')} Otomatik doldur</button>
         </section>
         <section class="plan-gun ornek"><div class="satir arasi"><b>Örnek gün, ${gunAdi(ornekA)}</b><span class="rozet notr">${sayi(gunKcal(ornek))} kcal</span></div>
@@ -185,8 +185,8 @@ export function haftalikMenuAc() {
     }
     const gunler = planGunleri(p.bas);
     kok.innerHTML = `
-      <div class="satir arasi"><span class="ikincil">${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, hedef ${sayi(p.hedef)} kcal/gün</span></div>
-      ${Math.abs(p.hedef - hedef) > hedef * TOLERANS ? kocKarti({ seviye: 'bilgi', simge: 'takvimOnay', ust: 'Menü', baslik: `Hedefin ${sayi(hedef)} kcal oldu`, kompakt: true, metin: 'Menüyü yeni hedefe göre yeniden doldurabilirsin.' }) : ''}
+      <div class="satir arasi"><span class="ikincil">${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, ${kayitModu() ? 'harcama' : 'hedef'} ${sayi(p.hedef)} kcal/gün</span></div>
+      ${Math.abs(p.hedef - hedef) > hedef * TOLERANS ? kocKarti({ seviye: 'bilgi', simge: 'takvimOnay', ust: 'Menü', baslik: kayitModu() ? `Harcaman ${sayi(hedef)} kcal oldu` : `Hedefin ${sayi(hedef)} kcal oldu`, kompakt: true, metin: kayitModu() ? 'Menüyü yeni harcamana göre yeniden doldurabilirsin.' : 'Menüyü yeni hedefe göre yeniden doldurabilirsin.' }) : ''}
       <div class="satir" style="gap:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-doldur>${ikon('yenile', 'k')} Yenile</button>
         <button class="dugme esnek" data-alisveris>${ikon('liste', 'k')} Alışveriş</button>
@@ -250,7 +250,7 @@ function slotDuzenleAc(a, o, sonra) {
           <div class="adimlayici"><button class="ikon-dugme" data-m="${i}|-0.5" aria-label="Azalt">−</button><b>${ondalik(x.m)}<span class="birim">porsiyon</span></b><button class="ikon-dugme" data-m="${i}|0.5" aria-label="Artır">+</button></div>
         </div>`;
       }).join('') || '<div class="bos-durum">Boş</div>'}</div>
-      <p class="ikincil kucuk">Gün toplamı ${sayi(gk)} / ${sayi(hedef)} kcal${Math.abs(gk - hedef) > hedef * TOLERANS ? ', hedeften %5\'ten fazla uzak' : ''}</p>
+      <p class="ikincil kucuk">Gün toplamı ${sayi(gk)} / ${sayi(hedef)} kcal${Math.abs(gk - hedef) > hedef * TOLERANS ? (kayitModu() ? ', harcamandan %5\'ten fazla uzak' : ', hedeften %5\'ten fazla uzak') : ''}</p>
       <div class="ikili-eylem">
         <button class="dugme ikincil-d" data-ekle>${ikon('arti', 'k')} Tarif ekle</button>
         ${s.length ? `<button class="dugme hayalet" data-ana>Ana tarifi değiştir</button>` : ''}

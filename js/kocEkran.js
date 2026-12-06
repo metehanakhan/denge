@@ -1,6 +1,6 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
 import { anahtar, store, gunEkle, gunFarki, gunOku } from './store.js';
-import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis } from './calc.js';
+import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis, kayitModu } from './calc.js';
 import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
@@ -143,6 +143,10 @@ export function saglikKontrolleri(a = anahtar()) {
 const hizAd = (v) => HIZLAR.find((h) => h.v === v)?.ad || '';
 const virgul = (v, b = 1) => (Math.round(v * 10 ** b) / 10 ** b).toLocaleString('tr-TR');
 // Kartın "Neden önemli?" pencereleri
+// Sıra 0: hamilelik / emzirmede (kayıt modu) az yeme uyarısı kilo vermeyle değil sağlıkla gerekçelendirilir; hız yok
+const NEDEN_KAYIT = {
+  kisitlama: { baslik: 'Az yemek neden önemli?', metin: '<p>Hamilelik ve emzirme döneminde vücudun her gün yeterli enerji ve besin ister. Çok az yemek seni de bebeğini de etkileyebilir.</p><p>Birkaç gündür az yiyorsan bunu doktorunla ya da diyetisyeninle konuş.</p>' },
+};
 const NEDEN = {
   hizli: { baslik: 'Hız neden önemli?', metin: '<p>Haftada kilonun %0,5–1\'i kadar vermek güvenli aralıktır. Bundan hızlı kayıpta verilen kilonun daha büyük kısmı kastan gelir, safra kesesi taşı riski artar ve kilo daha kolay geri alınır.</p><p>Hızını bir basamak yavaşlattık; günlük hedefin biraz yükseldi. İstersen geri alabilirsin, ama 4 hafta "Hızlı" seçeneği kapalı kalır.</p>' },
   kisitlama: { baslik: 'Az yemek neden önemli?', metin: '<p>Tabanın çok altında yemek ilk günlerde hızlı sonuç gibi görünür, ama vücut harcamasını düşürür, kas kaybı artar ve sonunda kilo geri gelir.</p><p>Günlük hedefine yakın yemek uzun vadede daha çok kilo verdirir. Zorlanıyorsan hedefini birlikte yumuşatabiliriz: Daha › Profil ve hedefler › Hız.</p>' },
@@ -150,7 +154,7 @@ const NEDEN = {
 function saglikKarti(a) {
   const p = store.get().profil;
   const hy = p.hizYavasla;
-  if (hy && !hy.kapandi && gunFarki(hy.tarih, a) < 7) {
+  if (hy && !hy.kapandi && gunFarki(hy.tarih, a) < 7 && !kayitModu(p)) { // Sıra 0: kayıt modunda hız kartı yok
     const kg = hy.kg ?? (p.kilo * hy.yuzde) / 100;
     const degisti = hy.yeni !== hy.once;
     return kocKarti({
@@ -179,7 +183,8 @@ function saglikKarti(a) {
     });
     return kocKarti({
       seviye: 'dikkat', simge: 'kalpAcil', baslik: 'Bu hafta çok az yedin', veri: 'data-kural="kisitlama"', kapatilabilir: 'data-kural-kapat="kisitlama"',
-      metin: `Son 5 günde ortalama <b>${sayi(k.ortalama)} kcal</b> yazdın; bu, güvenli tabanın epey altında. Hedefine yakın yemek uzun vadede daha çok kilo verdirir.`,
+      metin: kayitModu(p) ? `Son 5 günde ortalama <b>${sayi(k.ortalama)} kcal</b> yazdın; bu dönem için çok az. Bunu doktorunla konuş.`
+        : `Son 5 günde ortalama <b>${sayi(k.ortalama)} kcal</b> yazdın; bu, güvenli tabanın epey altında. Hedefine yakın yemek uzun vadede daha çok kilo verdirir.`,
       gorsel: gunNoktalari(gunler, `Tabanın altında kalan günler: ${gunler.filter((g) => g.dolu).map((g) => g.ad).join(', ') || 'yok'}`),
       eylemler: [{ ad: 'Neden önemli?', attr: 'data-kk-neden="kisitlama"' }],
       not: 'Bu bir tanı değil.',
@@ -208,8 +213,9 @@ export function kuralKarti(a = anahtar()) {
   if (e) return kocKarti({
     seviye: e.iyi ? 'bilgi' : 'dikkat', simge: 'kilo', ust: 'İlk ayın', sinif: 'kural-kart', veri: 'data-kural="erken"', kapatilabilir: 'data-kural-kapat="erken"',
     baslik: e.iyi ? 'İlk ayın harika geçti' : 'İlk ayın değerlendirmesi',
-    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>). Erken başarı, uzun vadeyi en iyi öngören işaret.`
-      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
+    // Sıra 3 / P0-5: kıyas planın beklediği kayıpla (koc.js beklenenKayip); cümle de o sayıyı söyler
+    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>); planın ≈%${yz(e.beklenenYuzde)} bekliyordu. Erken başarı, uzun vadeyi en iyi öngören işaret.`
+      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin; planın ≈%${yz(e.beklenenYuzde)} bekliyordu. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
     eylemler: [{ ad: 'Neden önemli?', attr: `data-hikaye="${e.iyi ? 'erken-iyi' : 'erken-dusuk'}"` }],
   });
   const u = uykuUyarisi(a);
@@ -306,7 +312,7 @@ export function kocTiklama(e, tarih) {
     return true;
   }
   const kn = e.target.closest('[data-kk-neden]');
-  if (kn && NEDEN[kn.dataset.kkNeden]) { const n = NEDEN[kn.dataset.kkNeden]; sayfaAc({ baslik: n.baslik, icerik: `${n.metin}<button class="dugme tam" data-kapat>Tamam</button>` }); return true; }
+  if (kn && NEDEN[kn.dataset.kkNeden]) { const n = (kayitModu() && NEDEN_KAYIT[kn.dataset.kkNeden]) || NEDEN[kn.dataset.kkNeden]; sayfaAc({ baslik: n.baslik, icerik: `${n.metin}<button class="dugme tam" data-kapat>Tamam</button>` }); return true; }
   const kk = e.target.closest('[data-kural-kapat]');
   if (kk) { kuralKapat(kk.dataset.kuralKapat); return true; }
   return false;

@@ -87,13 +87,15 @@ test('A4: kurulumun son ekranı ile Bugün aynı sayıyı gösterir; 2.110/2.120
 
 test('A4: öğrenme haftası metinlerinde "kaldı" yok; öğün sayısı yazılan öğünlerden', () => {
   assert.ok(!/kald/i.test(pr.ogrenmeHedefYazisi({ hedef: 2110 })));
+  assert.equal(pr.soluHedefYazisi({ hedef: 2110 }, { saglik: {} }), pr.ogrenmeHedefYazisi({ hedef: 2110 }), 'kayıt modu dışında öğrenme yazısı');
   assert.ok(!/kald/i.test(pr.kurulumOgrenmeYazisi({ hedef: 2120 })));
   assert.equal(pr.yazilanOgunSayisi(null), 0);
   assert.equal(pr.yazilanOgunSayisi({ ogun: { kahvalti: [{ k: 1 }], ogle: [], aksam: [{ k: 2 }], ara: [{ k: 3 }] } }), 3);
   // Bugün ve Öğünler kahraman kartı öğrenme haftasında aynı yardımcıları kullanır
   for (const ad of ['bugun.js', 'ogunler.js']) {
     const k = readFileSync(join(JS, 'views', ad), 'utf8');
-    assert.match(k, /ogrenmeHedefYazisi\(pl\)/, `${ad}: ortak "Hedef 2. haftada (≈N)"`);
+    // Sıra 0: soluk yazı ortak yardımcıdan (öğrenme haftasında "Hedef 2. haftada (≈N)", kayıt modunda "Harcaman ≈N kcal")
+    assert.match(k, /soluHedefYazisi\(pl, /, `${ad}: ortak "Hedef 2. haftada (≈N)"`);
     assert.match(k, /yazilanOgunSayisi\(g\)/, `${ad}: öğün sayısı`);
     assert.ok(!/hedef \$\{sayi\(hedef\)\}, 2\. hafta/.test(k), `${ad}: eski "hedef N, 2. hafta" kalmamalı`);
   }
@@ -210,7 +212,9 @@ test('K3 / A6: dengeOlcegi dışa aktarılır, NaN değerde şerit çökmez', ()
 test('Son K3 / A4: 1. haftada adım kartı "hedefine eklendi" demez (gösterge hareket payını katmaz)', () => {
   const k = readFileSync(join(JS, 'views', 'bugun.js'), 'utf8');
   const satir = k.split('\n').find((l) => /const eklendi =/.test(l));
-  assert.ok(satir && /!ogrenmeHaftasi\(tarih\)/.test(satir), 'eklendi öğrenme haftasında yanlış olmalı');
+  // Sıra 0: sadeceKayit = öğrenme haftası ya da kayıt modu (hamilelik / emzirme)
+  assert.ok(satir && /!sadeceKayit\(tarih\)/.test(satir), 'eklendi öğrenme haftasında yanlış olmalı');
+  assert.match(readFileSync(join(JS, 'program.js'), 'utf8'), /export const sadeceKayit = \(a, p = store\.get\(\)\.profil\) => kayitModu\(p\) \|\| ogrenmeHaftasi\(a\);/);
   const h = readFileSync(join(JS, 'hikayeler.js'), 'utf8');
   assert.ok(/b\.ogrenme \? `2\. haftadan bütçen/.test(h), 'kalori bilgi kartı 1. haftada "2. haftadan" der');
   assert.ok(/b\.ogrenme\s*\?\s*\['Halka bugün yediğin'/.test(h), 'gorev-hedef 1. haftada kaldı demez');

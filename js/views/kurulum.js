@@ -4,7 +4,8 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiKademeler } from '../calc.js';
+import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiKademeler, kayitModu } from '../calc.js';
+import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
@@ -26,6 +27,16 @@ export const SAGLIK_SORULARI = [
 export function doktorNotlari(p) {
   const s = p.saglik || {};
   const n = [];
+  // Sıra 0: hamilelik / emzirmede (kayıt modu) kilo verme gerekçeli notlar yok; açık, hedef ve hız dili kullanılmaz
+  if (kayitModu(p)) {
+    n.push('Hamilelik ve emzirme döneminde kilo vermeye yönelik diyet önerilmez. Beslenmeni doktorun ya da diyetisyeninle planla; Kiloa bu dönemde yalnızca kayıt aracıdır.');
+    if (s.diyabet || s.insulin) n.push('Şeker hastalığında ya da şeker ilacı kullanırken bu dönemin beslenmesi doktor takibiyle planlanır. Titreme, terleme, baş dönmesi olursa şekerini ölç.');
+    if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Tansiyonunu doktorunla izle.');
+    if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Kiloa’nın önerdiği protein ve su miktarını doktorunla kontrol et.');
+    if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
+    if (s.ilac) n.push('Bazı ilaçlar iştahı, kiloyu ya da tansiyonu etkiler. Beslenme değişikliğini doktoruna söyle.');
+    return n;
+  }
   if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Kiloa şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
   if (s.diyabet && !s.insulin) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
   if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Kilo verdikçe tansiyon düşebilir; ilacının dozunu doktorun ayarlamalı.');
@@ -56,9 +67,12 @@ export const NUMARALI = EKRANLAR.slice(0, EKRANLAR.indexOf('hiz') + 1);
 // Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz); Neler yeni 1. kartı bu sayıyı gösterir
 export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e));
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
-export function ilerleme(i) {
-  const s = NUMARALI.indexOf(EKRANLAR[i]);
-  return { no: s >= 0 ? s + 1 : null, toplam: NUMARALI.length, oran: s >= 0 ? (s + 1) / NUMARALI.length : 1 };
+// Sıra 0: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hız ekranı atlanır; sayaç "n / 9"
+export const atlanir = (e, t) => e === 'hiz' && kayitModu(t || {});
+export function ilerleme(i, t = null) {
+  const N = NUMARALI.filter((e) => !atlanir(e, t));
+  const s = N.indexOf(EKRANLAR[i]);
+  return { no: s >= 0 ? s + 1 : null, toplam: N.length, oran: s >= 0 ? (s + 1) / N.length : 1 };
 }
 const TASLAK = 'denge.kurulum';
 const azHareket = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -121,8 +135,8 @@ const SEKIL = {
 export const hedefKonum = (kg, alt, ust_) => Math.round(Math.max(0, Math.min(100, ((kg - alt) / Math.max(1, ust_ - alt)) * 100)) * 10) / 10;
 const ISARET = '<svg width="14" height="10" viewBox="0 0 14 10"><path d="M1 1h12L7 9z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
-function ust(i) {
-  const { no, toplam, oran } = ilerleme(i);
+function ust(i, t = null) {
+  const { no, toplam, oran } = ilerleme(i, t);
   return `<div class="k-ust">
     ${i > 0 && EKRANLAR[i] !== 'hesap' ? `<button class="k-geri" data-geri aria-label="Geri">${ikon('sol')}</button>` : '<span class="k-geri bos"></span>'}
     <div class="k-ilerle" role="progressbar" aria-label="Kurulum" aria-valuemin="0" aria-valuemax="${toplam}" aria-valuenow="${no ?? toplam}"><i style="width:${Math.round(oran * 100)}%"></i></div>
@@ -210,10 +224,22 @@ function govde(t) {
     ${altDugmeler(devam(hizSecenekleri(t).some((h) => !h.kilit && h.v === t.hiz)))}`;
   if (e === 'hesap') return `<div class="k-hesap">
       <h1 class="k-soru">Planın hazırlanıyor</h1>
-      <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
+      <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', kayitModu(t) ? 'Sağlık durumunu dikkate alıyoruz' : 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
   if (e === 'plan') {
     const pl = kurulumPlani(t);
     const notlar = doktorNotlari(t);
+    // Sıra 0: hamilelik / emzirme. Hedef = harcama (açık yok), projeksiyon ve "söz" yok; plan cümlesi
+    if (pl.kayit) return `<h1 class="k-soru karsilama">Planın hazır</h1>
+    <div class="k-plan-hedef ogrenme kayit"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${KAYIT.harcama}</span></div>
+    <p class="k-not k-kayit-not">${KAYIT.cumle} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
+    <div class="grup k-plan-satirlar">
+      <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
+    </div>
+    ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
+    <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
+    ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>')}`;
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
     ${t.deneyim === 'var' ? `<div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>`
       // Denetim 8 / A4, D8: rehberli programda 1. hafta öğrenme haftası, "kaldı" yok. Sayı hareket payı olmadan plan().hedef
@@ -256,11 +282,12 @@ export function render(kok) {
   const t = taslak;
   adim = saglikKapisi(adim, t);
   clearTimeout(zaman);
+  if (atlanir(EKRANLAR[adim], t)) adim++; // taslaktan hız ekranında dönüldüyse (Sıra 0)
   // Alt düğmeler canlandırılan gövdenin dışında, akışın en altında (dönüşüm sabit konumu bozmasın)
   const g = govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;
@@ -276,7 +303,7 @@ export function render(kok) {
   if (EKRANLAR[adim] === 'hesap') hesapla(kok);
   kok.querySelector('#k-ad')?.focus?.({ preventScroll: true });
 
-  const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
+  const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { adim++; if (atlanir(EKRANLAR[adim], t)) adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
   // Seçim ilerletmez (D2): ekran yeniden çizilmez; aria-pressed ve Devam yerinde güncellenir, odak seçili kartta kalır
   const yerinde = (secici, secili) => {
     for (const b of kok.querySelectorAll(secici)) b.setAttribute('aria-pressed', String(b === secili));
@@ -287,7 +314,7 @@ export function render(kok) {
 
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
-    if (k('[data-geri]')) { adim = Math.max(0, adim - 1); if (EKRANLAR[adim] === 'hesap') adim--; yon = -1; taslakKaydet(); render(kok); return; }
+    if (k('[data-geri]')) { adim = Math.max(0, adim - 1); if (EKRANLAR[adim] === 'hesap') adim--; if (atlanir(EKRANLAR[adim], t)) adim--; yon = -1; taslakKaydet(); render(kok); return; }
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
     const c = k('[data-cins]'); if (c) { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; t.secildi = { ...t.secildi, cinsiyet: true }; yerinde('[data-cins]', c); return; }
     const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); return; }
