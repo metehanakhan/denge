@@ -219,8 +219,6 @@ function sozluk(b) {
       v(C.cubuklar([['Yağ', 9, 'y'], ['Protein', 4, 'v'], ['Karb.', 4, 'k']], ' kcal/g'), 'Gramı en yoğun besin', '1 g yağ 9 kcal; protein ve karbonhidrat 4 kcal.'),
       v(C.kasik(1, '~90 kcal'), b.kayit ? 'Küçük miktar, çok kalori' : 'Bir kaşık bütçeyi hızla doldurur', 'Gerekli bir besin ama küçük miktarlar bile çok kalori eder.'),
     ],
-    // Sıra 10: makrolar için tek (?) → üç terimin ilk kartı (kartlar o terimlerden okunur; ayrı metin yok)
-    get makro() { return [this.protein[0], this.karbonhidrat[0], this.yag[0]]; },
     harcama: [
       v(C.enerjiYigini(b.bmr, b.tdee), 'Vücudunun bir günde yaktığı', 'Dinlenirken, yürürken, sindirirken harcadığın toplam enerji.'),
       v(C.halka(0.6, 'i', `≈${sayi(b.tdee)} kcal`, 'günlük harcama'), 'Senin harcaman', b.kayit ? 'Formülle tahmin edilir. Bu dönemde tartıdan ölçülmez; ihtiyacını doktorunla belirle.' : 'Önce formülle tahmin edilir. Birkaç hafta sonra tartın ve kayıtlarından ölçülür.'),
@@ -238,6 +236,8 @@ function sozluk(b) {
       v(C.liste([['Salatalık', `${besin('salatalik', 100, 'k')} kcal`, 'yy'], ['Tavuk', `${besin('tavuk-gogsu-izgara', 100, 'k')} kcal`, 'ys'], ['Fındık', `${besin('findik', 100, 'k')} kcal`, 'yt']]), 'Nokta: 100 gramdaki kalori', 'Yeşil 100 g’da 100 kcal’ye kadar, sarı 240’a kadar, turuncu daha fazlası.'),
       v(C.liste([['Yeşil', '≤ 100 kcal', 'yy'], ['Sarı', '101–240 kcal', 'ys'], ['Turuncu', '> 240 kcal', 'yt']]), 'Yeşilden bol, turuncudan ölçülü', 'Yeşiller az kaloriyle doyurur. Turuncular da yenir; porsiyonu küçük tut.', { kucuk: 'İçeceklerde eşik daha düşük: 20 ve 60 kcal.' }),
     ],
+    // Sıra 10: makrolar için tek (?) → üç terimin ilk kartı (kartlar o terimlerden okunur; ayrı metin yok)
+    get makro() { return [this.protein[0], this.karbonhidrat[0], this.yag[0]]; },
     // K8 metin diyeti: ekranlardan taşınan açıklamalar
     yolculuk: (() => {
       const th = tahmin();
