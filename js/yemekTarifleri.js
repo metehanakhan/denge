@@ -1703,8 +1703,10 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'gavurdagi-salatasi': {
-    porsiyon: 5, sure: 20, pismisG: 705,
-    gerekce: 'Pişirme yok; doğranan sebzelere ceviz ve sos eklenir.',
+    // 705 g çiğ − ~70 g çekirdekli domates suyu (350 g domatesin ~%20'si; tahmin). Acılı ezmede doğranmış domatesin tamamı
+    // süzülür (300 g'da 80 g); burada yalnız çekirdekli iç ayrıldığı için daha az alındı. Az kayıp: porsiyon gramı küçülmez.
+    porsiyon: 5, sure: 20, pismisG: 635,
+    gerekce: 'Pişirme yok; domatesin çekirdekli suyu (yaklaşık 70 g) ayrılır, kalan sebzelere ceviz ve sos eklenir.',
     malzemeler: [
       m('domates', 350, '3 orta domates'),
       m('yesil-biber', 100, '5 sivri biber'),
@@ -2206,11 +2208,13 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'balik-ekmek': {
-    porsiyon: 1, sure: 15, pismisG: 300,
-    gerekce: 'Balık pişmiş ağırlığıyla yazıldı; ekmek ve sebze pişmediği için toplam değişmez.',
+    // Hesap pişmiş balıkla (uskumru-izgara 260 kcal, USDA "Mackerel, Atlantic, cooked, dry heat" 262'ye denk); [B] balık filetosu tava/ızgara 0,80:
+    // 140 g çiğ fileto → 112 g. Ekmek ve sebze pişmez: 120 + 110 + 40 + 30 + 5 = 305
+    porsiyon: 1, sure: 15, pismisG: 305,
+    gerekce: 'Balık pişmiş ağırlığıyla hesaplandı: ~140 g çiğ fileto tavada suyunun bir kısmını kaybedip ~110 g olur. Ekmek ve sebze pişmez.',
     malzemeler: [
       m('beyaz-ekmek', 120, 'yarım somun ekmek'),
-      m('uskumru-izgara', 110, '1 büyük uskumru filetosu (pişmiş)', 'Uskumru filetosu'),
+      m('uskumru-izgara', 110, '1 büyük uskumru filetosu (çiğ ~140 g, pişince ~110 g)', 'Uskumru filetosu'),
       m('sogan', 40, 'yarım orta soğan'),
       m('marul', 30, '3 yaprak'),
       m('limon-suyu', 5, '1 tatlı kaşığı'),
