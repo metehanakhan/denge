@@ -23,6 +23,11 @@ export function tanisKaydet(id, fn) {
 }
 
 export const cumleDuzeni = (m) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
+// Saat seçildikten sonraki cümle: marka adıyla ("Adımlarını ve uykunu Huawei saatinden alırız."); "Başka bir saat"te adsız
+export function saatCumlesi(id) {
+  const s = SAATLER.find((x) => x.id === id);
+  return `Adımlarını ve uykunu ${s && id !== 'diger' ? `<b>${esc(s.ad)}</b> saatinden` : 'saatinden'} alırız.`;
+}
 const kart = (veri, ic) => `<button class="k-kart" ${veri} aria-pressed="false">${ic}</button>`;
 const yazi = (b, alt) => `<span class="k-kart-yazi"><b>${b}</b><span>${alt}</span></span>`;
 
@@ -41,8 +46,9 @@ function govde(id, durum = {}) {
     <p class="k-not">Zorlandığın günlerde koçun bunu sana hatırlatır.</p>
     <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-neden-kaydet>Kaydet</button></div>`;
   if (id === 'saat') {
+    // Sıra 10 (Denetim 8 Paket 2 teftişi, P2): seçilen markanın adı ekranda kalır ("Huawei saatinden")
     if (durum.secili && durum.secili !== 'yok') return `${bas}
-      <div class="k-ipucu">${simgeKutusu('saat', 32)}<span>Adımlarını ve uykunu saatten alırız.</span></div>
+      <div class="k-ipucu">${simgeKutusu('saat', 32)}<span>${saatCumlesi(durum.secili)}</span></div>
       <div class="tanis-dugmeler"><button class="dugme tam" data-tanis-saat-bagla>Şimdi bağla</button><button class="metin-dugme" data-kapat>Sonra bağlarım</button></div>`;
     // Denetim 8 / D5: markalar simgesiz yazı kutuları; "Saatim yok" ızgaranın altında metin düğmesi
     return `${bas}
