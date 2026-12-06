@@ -447,10 +447,11 @@ test('hatırlatmalar: 7 günlük plan, akıllı susturma, pazartesi ve ölçü g
   const tur = (kod) => plan.filter((x) => Math.floor(x.id / 100) === kod);
   assert.equal(tur(1).length, 7, 'her gün tartı');
   assert.equal(tur(2).length, 7);
-  assert.equal(tur(4).length, 1, 'haftada bir pazartesi');
-  assert.equal(new Date(tur(4)[0].zaman).getDay(), 1);
+  // Sıra 9 / P1-12: program sürerken haftalık değerlendirme programın özet gününde (11. gün → 14. gün)
+  assert.equal(tur(4).length, 1, 'haftada bir');
+  assert.equal(anahtar(new Date(tur(4)[0].zaman)), gunEkle(bugun, 3), 'programın 14. günü (özet)');
   assert.equal(tur(5).length, 1, 'tek ölçü günü');
-  assert.equal(anahtar(new Date(tur(5)[0].zaman)), gunEkle(bugun, 4), 'program başından 14 gün sonra');
+  assert.equal(anahtar(new Date(tur(5)[0].zaman)), gunEkle(bugun, 3), 'programın 14. günü (Sıra 9 / P1-2: ölçü günü programdan, calc.js sonrakiOlcuGunu)');
   assert.equal(tur(6).length, 0, 'su varsayılan kapalı');
   assert.equal(new Set(plan.map((x) => x.id)).size, plan.length, 'kimlikler benzersiz');
   assert.ok(plan.every((x) => x.zaman > simdi && x.rota));
@@ -459,7 +460,9 @@ test('hatırlatmalar: 7 günlük plan, akıllı susturma, pazartesi ve ölçü g
   plan = b.bildirimPlani(simdi);
   assert.equal(tur(1).length, 6);
   assert.equal(tur(2).length, 6);
-  assert.equal(tur(3).length, 6);
+  // Sıra 9 / P1-12: son kayıt bugün; 3. ve 7. gün akşam bildirimi yerine bir kez dönüş hatırlatması
+  assert.equal(tur(3).length, 5);
+  assert.deepEqual(tur(8).map((x) => anahtar(new Date(x.zaman))), [gunEkle(bugun, 3), gunEkle(bugun, 7)]);
   // Geçmiş saatler planlanmaz
   const aksam = new Date(); aksam.setHours(23, 30, 0, 0);
   assert.ok(b.bildirimPlani(aksam).every((x) => x.zaman > aksam));
@@ -911,7 +914,7 @@ test('pazar günü hazırlık görevi', async () => {
   const { rutinGorevleri } = await import('../js/content.js');
   assert.ok(rutinGorevleri(20, 0).gorevler.some((g) => g.id === 'hazirlik'));
   assert.ok(!rutinGorevleri(20, 3).gorevler.some((g) => g.id === 'hazirlik'));
-  assert.equal(rutinGorevleri(15, 0).baslik, 'Ölçü günü', 'ölçü günü öncelikli');
+  assert.equal(rutinGorevleri(15, 0, { olcuGunu: true }).baslik, 'Ölçü günü', 'ölçü günü öncelikli (Sıra 9: gün calc.js olcuGunuMu)');
 });
 
 test('koç: ara öğün içgörüsü 7 günlük veriden önce gizli, sonra en sık neden ve saat dilimi', async () => {
@@ -1420,7 +1423,8 @@ test('adım hedefi (R3): son 7 gün ortalaması + 500, 500e yuvarlı, 3.000–10
   const bugun = anahtar();
   const yaz = (l) => store.guncelle((s) => { s.gunler = {}; l.forEach((a, i) => { gun(gunEkle(bugun, -1 - i)).adim = a; }); });
   yaz([]);
-  assert.deepEqual(calc.adimHedefi(bugun), { hedef: 5000, ortalama: null, uyarlandi: false });
+  // Sıra 9 / P1-5: dönüşte kaynak ve yaşa göre üst sınır da var (program kapalı: 'ortalama')
+  assert.deepEqual((({ hedef, ortalama, uyarlandi }) => ({ hedef, ortalama, uyarlandi }))(calc.adimHedefi(bugun)), { hedef: 5000, ortalama: null, uyarlandi: false });
   yaz([6000, 6400, 6200, 5800, 6100, 6300, 6200]);
   assert.equal(calc.adimHedefi(bugun).hedef, 6500);
   yaz([12000, 13000, 12500]);

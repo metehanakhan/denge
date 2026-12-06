@@ -87,7 +87,8 @@ for (const ad of Object.keys(PROFILLER)) {
 
     test(`${ad}, ${hafta}. hafta: görevler kayıt odaklı; "hedefi aşma" yok`, () => {
       const { bugun } = kur(ad, gunNo);
-      const izinli = new Set(['tarti', 'yaz', 'tamam', 'su', 'ozet', 'doktor']);
+      // Sıra 9 / P1-10: yüksek tansiyonda haftalık tansiyon ölçümü de kayıt görevidir (kilo verme görevi değil)
+      const izinli = new Set(['tarti', 'yaz', 'tamam', 'su', 'ozet', 'doktor', 'tansiyon']);
       for (let i = 0; i < 7; i++) {
         const a = gunEkle(bugun, i);
         const gg = pr.gununGorevleri(a);

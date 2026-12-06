@@ -1,7 +1,7 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
-import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu } from '../calc.js';
+import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
 import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
 import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
 import { soru, turKontrol } from '../tur.js';
@@ -222,15 +222,18 @@ export function render(kok) {
   const bk = son.bel && son.kalca ? belKalca(p, son.bel, son.kalca) : null;
   const doluSay = BOLGELER.filter((r) => son[r.id]).length;
 
-  // Son ölçü günü 14 günden eskiyse "Ölçü günü başlat" vurgulu (OLCUM.md)
+  // Son ölçü günü 14 günden eskiyse ya da bugün ölçü günüyse "Ölçü günü başlat" vurgulu (OLCUM.md).
+  // Sıra 9 / P1-2: "sıradaki ölçü günü" rutin görev ve bildirimle aynı günden (calc.js sonrakiOlcuGunu, tek kaynak)
   const sonOlcuGunu = s.olcum.filter((o) => TEMEL_BOLGELER.some((b) => o[b] != null)).at(-1)?.t;
   const gunFark = sonOlcuGunu ? Math.round((new Date(anahtar()) - new Date(sonOlcuGunu)) / 864e5) : null;
-  const vakit = gunFark == null || gunFark >= 14;
+  const sonraki = sonrakiOlcuGunu(anahtar(), s);
+  const kalanGun = sonraki ? Math.round((new Date(sonraki) - new Date(anahtar())) / 864e5) : null;
+  const vakit = gunFark == null || gunFark >= OLCU_ARALIK || kalanGun === 0;
   const mankenKart = `
     <section class="kart manken-kart">
       <div class="m3" data-manken3d><div class="m3-sahne m3-bekle" aria-label="Manken yükleniyor"></div></div>
       <button class="dugme tam olcu-gunu-d${vakit ? ' vurgulu' : ''}" data-sihirbaz>${ikon('mezura', 'k')} Ölçü günü başlat</button>
-      <p class="olcu-gunu-not">${gunFark == null ? '4 temel ölçü, yaklaşık 5 dakika' : vakit ? `Son ölçü günün ${gunFark} gün önceydi; zamanı geldi` : `Sıradaki ölçü günü ${14 - gunFark} gün sonra`}</p>
+      <p class="olcu-gunu-not">${gunFark == null ? '4 temel ölçü, yaklaşık 5 dakika' : kalanGun === 0 ? 'Bugün ölçü günü; yaklaşık 5 dakika' : vakit ? `Son ölçü günün ${gunFark} gün önceydi; zamanı geldi` : kalanGun ? `Sıradaki ölçü günü ${kalanGun} gün sonra` : ''}</p>
     </section>`;
 
   // Ölçülerim: bölge adı, son tarih, değer + birim, değişim, küçük çizgi; boşsa "Ölç"

@@ -5,7 +5,7 @@ import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
-  erkenYanit, uykuUyarisi, KURAL, ACLIK_YUKSEK,
+  erkenYanit, uykuUyarisi, KURAL, ACLIK_YUKSEK, ilacDozuUyarisi,
 } from './koc.js';
 import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa, saatGirdi, saatOku, saatGecersiz } from './ui.js';
 
@@ -100,8 +100,8 @@ export function platoKarti() {
   const p = plato();
   if (!p) return '';
   return `<section class="kart genis plato-kart">
-    <div class="kart-bas">${ikon('bilgi')}<h2>Tartı 2 haftadır yerinde</h2></div>
-    <p class="ikincil">Trend ${p.gun} günde ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg değişti; plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
+    <div class="kart-bas">${ikon('bilgi')}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
+    <p class="ikincil">Son ${p.gun} günün tartıları düz bir çizgide (iki haftada ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg); plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
     <div class="yigin" style="gap:var(--b-2);margin-top:var(--b-2)">${PLATO_LISTESI.map((x) => `<label class="kontrol-satir"><input type="checkbox"><span><b>${x.ad}</b><span class="ikincil kucuk">${x.metin}</span></span></label>`).join('')}</div>
     <div class="satir" style="gap:var(--b-2);margin-top:var(--b-3)">
       <button class="dugme esnek" data-plato-hesapla>${ikon('alev', 'k')} Tahmini harcamayı yeniden hesapla</button>
@@ -208,6 +208,15 @@ export function kuralKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
   const sk = saglikKarti(a);
   if (sk) return sk;
+  // Sıra 9 / P1-10: %5 kayıpta ilaç dozu (bir kez, kapatılabilir)
+  const ilac = ilacDozuUyarisi(a);
+  if (ilac) return kocKarti({
+    seviye: 'saglik', simge: ilac.seker ? 'sekerIlac' : 'tansiyon', sinif: 'kural-kart', veri: 'data-kural="ilac"', kapatilabilir: 'data-kural-kapat="ilac"',
+    baslik: 'İlaç dozunu doktorunla konuş', // eşik ILAC_DOZ_YUZDE (%5); başlık 2 satıra sığsın, sayı metinde
+    metin: 'Başlangıç kilonun %5’ini verdin. Kilo verdikçe şeker ve tansiyon ilaçlarının dozu fazla gelebilir; kontrolünü öne al, dozu kendin değiştirme.',
+    not: ilac.seker ? 'Titreme, terleme ya da baş dönmesi olursa şekerini ölç.' : 'Baş dönmesi ya da halsizlik olursa tansiyonunu ölç.',
+    eylemler: [{ ad: 'Anladım', birincil: true, attr: 'data-kural-kapat="ilac"' }],
+  });
   const e = erkenYanit(a);
   const yz = (x) => x.toFixed(1).replace('.', ',');
   if (e) return kocKarti({
@@ -232,6 +241,7 @@ function kuralKapat(tur, a = anahtar()) {
     if (tur === 'hizli' && s.profil.hizYavasla) s.profil.hizYavasla.kapandi = true;
     if (tur === 'kisitlama' && s.profil.kisitlama) s.profil.kisitlama.kapandi = true;
     if (tur === 'erken') s.profil.erkenGoruldu = a;
+    if (tur === 'ilac') s.profil.ilacDozGoruldu = a;
     if (tur === 'uyku') s.profil.uykuErtele = gunEkle(a, KURAL.uykuErteleGun);
   });
 }

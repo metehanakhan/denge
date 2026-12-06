@@ -113,7 +113,8 @@ export function render(kok) {
   const nasil = '<button class="hikaye-bag" data-hikaye="harcama-nasil">Nasıl?</button>';
   if (kayit) {
     // Kayıt modunda harcama tartı trendinden öğrenilmez (gebelikte tartı artışı beklenir); yalnız formül
-    tdeeIcerik = `<p>Formülle tahmini: <b>${sayi(formul)} kcal</b>.</p>
+    // Sıra 9 / P1-9: Bugün'deki "Harcaman ≈N kcal" ile aynı sayı (kayıt planının hedefi = formülle harcama, 10'a yuvarlı)
+    tdeeIcerik = `<p>Formülle tahmini harcaman: <b>≈${sayi(pl.hedef)} kcal</b>.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Hamilelik ve emzirmede ihtiyaç değişir; ne kadar yiyeceğini doktorunla belirle.</p>`;
   } else if (!u || u.tdee == null) {
     tdeeIcerik = `<p>İlk tartından sonra öğrenmeye başlar. Formül: <b>${sayi(formul)} kcal</b>. ${nasil}</p>`;
@@ -131,7 +132,7 @@ export function render(kok) {
         ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
   } else {
-    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal, formülle yarı yarıya.` : 'Hedef şimdilik formülle hesaplanıyor.';
+    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal. Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal (bununla formülün ortası).` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>

@@ -234,13 +234,14 @@ function govde(t) {
     // Sıra 0: hamilelik / emzirme. Hedef = harcama (açık yok), projeksiyon ve "söz" yok; plan cümlesi
     if (pl.kayit) return `<h1 class="k-soru karsilama">Planın hazır</h1>
     <div class="k-plan-hedef ogrenme kayit"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${KAYIT.harcama}</span></div>
+    ${/* Sıra 9 / P1-10: doktor kartı yukarıda (sağlık sorusunda evet diyen ilk bunu görsün) */ ''}
+    ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
     <p class="k-not k-kayit-not">${KAYIT.cumle} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
     <div class="grup k-plan-satirlar">
       <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
-    ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
     <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>')}`;
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
@@ -248,13 +249,14 @@ function govde(t) {
       // Denetim 8 / A4, D8: rehberli programda 1. hafta öğrenme haftası, "kaldı" yok. Sayı hareket payı olmadan plan().hedef
       // (kurulumPlani); Bugün ve Öğünler'deki "≈N" ile aynı kaynak.
       : `<div class="k-plan-hedef ogrenme"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${kurulumOgrenmeYazisi(pl)}</span></div>`}
+    ${/* Sıra 9 / P1-10: doktor kartı hedefin hemen altında, projeksiyondan önce */ ''}
+    ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
       <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}. haftada ${String(k.gKg).replace('.', ',')} g/kg`).join(', ')}</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
-    ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
     ${altDugmeler('<button class="dugme tam" data-ileri>Hedefime söz veriyorum</button>')}`;
   }

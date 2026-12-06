@@ -242,6 +242,44 @@ export function sonOlcumler() {
   return { son, ilk, tarih };
 }
 
+// ---------- Ölçü günü (Sıra 9 / P1-2, 30 günlük yolculuk denetimi): TEK kaynak ----------
+// Eskiden üç yer üç ayrı gün söylüyordu: rutin "programGunu % 14 === 1" (29. ve 43. gün; 28. günün ertesi yine ölçü),
+// bildirim son ölçü + 14 (42. gün), Ölçüm ekranı "14 gün sonra". Artık rutin görev, bildirim ve Ölçüm ekranı buradan:
+//   - Program sürerken (açık, 1–28. gün, kayıt modu değil): programın ölçü günleri (content.js PROGRAM'da 4 temel ölçü
+//     görevi olan günler: 1, 14, 28)
+//   - Bakım modunda: ayın 1'i (rutinGorevleri ile aynı)
+//   - Sonra: son temel ölçüden (boyun, bel, karın, kalça) 14 günde bir; hiç ölçü yoksa programın 28. gününden
+//     (program yoksa başlangıçtan) 14 günde bir. Ölçü kaçarsa gün kaymaz: bir sonraki 14. gün (her gün sormaz);
+//     ölçü alınınca sayaç o günden yeniden başlar. Programı 28. günde ölçüyle bitiren için 42., 56. … gün.
+export const OLCU_ARALIK = 14;
+export const PROGRAM_OLCU_GUNLERI = PROGRAM.map((g, i) => (g.gorevler.some((x) => x.kontrol === 'olcu4') ? i + 1 : 0)).filter(Boolean);
+const TEMEL_OLCU = ['boyun', 'bel', 'karin', 'kalca'];
+// a gününden önceki (a hariç) son temel ölçünün tarihi
+function sonTemelOlcu(a, s) {
+  let t = null;
+  for (const o of s.olcum || []) if (o.t < a && TEMEL_OLCU.some((b) => o[b] != null && o[b] !== '')) t = !t || o.t > t ? o.t : t;
+  return t;
+}
+export function olcuGunuMu(a, s = store.get(), { bakim } = {}) {
+  const pb = s.program?.aktif && s.program?.baslangic;
+  const n = pb ? gunFarki(pb, a) + 1 : 0;
+  if (pb && !kayitModu(s.profil) && n >= 1 && n <= PROGRAM.length) return PROGRAM_OLCU_GUNLERI.includes(n);
+  if (bakim ?? modDurumu(s.profil, a)?.mod === 'bakim') return tarihten(a).getDate() === 1;
+  const son = sonTemelOlcu(a, s);
+  const programSonu = pb && !kayitModu(s.profil) ? gunEkle(pb, PROGRAM.length - 1) : null;
+  const taban = son && (!programSonu || son >= programSonu || a <= programSonu) ? son
+    : programSonu || s.program?.baslangic || s.profil?.baslangicTarih;
+  if (!taban) return false;
+  const f = gunFarki(taban, a);
+  return f > 0 && f % OLCU_ARALIK === 0;
+}
+// bugun ya da sonrasındaki ilk ölçü günü. Bugün ölçü alındıysa bugünden sonraki (ölçüyü yapan için sıradaki gün).
+export function sonrakiOlcuGunu(bugun = anahtar(), s = store.get()) {
+  const bugunOlcu = (s.olcum || []).some((o) => o.t === bugun && TEMEL_OLCU.some((b) => o[b] != null && o[b] !== ''));
+  for (let i = bugunOlcu ? 1 : 0; i < 400; i++) { const d = gunEkle(bugun, i); if (olcuGunuMu(d, s)) return d; }
+  return null;
+}
+
 // ---------- Enerji 2.0: yağ oranı ve kilo değişiminin enerji karşılığı (docs/bilim/BILIM_PLANI.md §2.1–2.2)
 // Ölçü varsa Navy ile RFM ortalaması (6 puandan çok ayrışırsa RFM), yoksa Deurenberg. Erkekte Navy ve RFM karın
 // (göbek hizası) çevresini kullanır; kadında Navy bel + kalça.
@@ -942,13 +980,49 @@ export function adimGunleri(bugun = anahtar(), n = 30, s = store.get()) {
   });
 }
 
-export function adimHedefi(bugun = anahtar(), s = store.get()) {
+// Sıra 9 / P1-5 (30 günlük yolculuk denetimi): adım hedefinin TEK kaynağı. Eskiden Bugün'deki kutu son 7 günün
+// ortalamasını (+500), aynı ekrandaki program görevi ise ilk haftanın ortalamasını (+1.000/hafta) gösteriyordu.
+//   - Program sürerken (rehberli program açık, 1–28. gün, kayıt modu değil): program hedefi (programAdimHedefi)
+//   - Değilse: son 7 günün ortalaması + 500 (ortalamaAdimHedefi)
+// Üst sınır her yerde yaşa göre (adimUstSiniri): 60 yaş altı 10.000, 60 ve üstü 8.000 (Paluch 2022). Kutu, adım
+// ayrıntısı, görev, İlerleme'nin Hareket kartı, Sağlık ve hikâyeler buradan okur; Planım (1.16.0) da buna bağlanır.
+export const ADIM_UST_60 = 8000;
+export const adimUstSiniri = (p = store.get().profil) => ((p?.yas || 0) >= 60 ? ADIM_UST_60 : ADIM.ust);
+// Programın yürüyüş basamağı: ilk 7 günün (kayıtlı günler) ortalaması taban, her hafta +1.000
+export const YURUYUS = { artis: 1000, varsayilanTaban: 5000 };
+export function programAdimHedefi(a = anahtar(), s = store.get()) {
+  const bas = s.program?.baslangic || s.profil.baslangicTarih || a;
+  const ilk = [];
+  // Bugün ve sonrası sayılmaz: süren günün yarım adımı 1. haftanın tabanını oynatmasın (ortalamaAdimHedefi gibi)
+  const bugunA = anahtar();
+  for (let i = 0; i < 7; i++) { const d = gunEkle(bas, i); if (d >= bugunA) break; const g = s.gunler?.[d] ?? gunOku(d); if (g?.adim > 0) ilk.push(g.adim); }
+  const taban = ilk.length ? Math.round(ilk.reduce((x, y) => x + y, 0) / ilk.length / 500) * 500 : YURUYUS.varsayilanTaban;
+  const hafta = Math.max(0, Math.floor(gunFarki(bas, a) / 7));
+  const ust = adimUstSiniri(s.profil);
+  return { taban, hafta: hafta + 1, hedef: Math.min(ust, Math.max(taban, taban + hafta * YURUYUS.artis)), tabanOlculdu: ilk.length > 0, ust };
+}
+export function ortalamaAdimHedefi(bugun = anahtar(), s = store.get()) {
+  const ust = adimUstSiniri(s.profil);
   // Bugün sayılmaz (gün bitmedi); dünden geriye son 7 gün, kaydı olan günler
   const l = adimGunleri(gunEkle(bugun, -1), ADIM.gun, s).filter((x) => x.adim > 0);
-  if (l.length < 3) return { hedef: ADIM.varsayilan, ortalama: null, uyarlandi: false };
+  if (l.length < 3) return { hedef: Math.min(ust, ADIM.varsayilan), ortalama: null, uyarlandi: false, ust };
   const ort = l.reduce((t, x) => t + x.adim, 0) / l.length;
-  const hedef = Math.max(ADIM.alt, Math.min(ADIM.ust, Math.round((ort + ADIM.artis) / 500) * 500));
-  return { hedef, ortalama: Math.round(ort), uyarlandi: true };
+  const hedef = Math.max(ADIM.alt, Math.min(ust, Math.round((ort + ADIM.artis) / 500) * 500));
+  return { hedef, ortalama: Math.round(ort), uyarlandi: true, ust };
+}
+// Program sürüyor mu (adım hedefi için): açık program, 1–28. gün, kayıt modu değil
+export function adimProgramda(a = anahtar(), s = store.get()) {
+  if (!s.program?.aktif || !s.program?.baslangic || kayitModu(s.profil)) return false;
+  const n = gunFarki(s.program.baslangic, a) + 1;
+  return n >= 1 && n <= PROGRAM.length;
+}
+// Dönüş: { hedef, kaynak: 'program' | 'ortalama', ortalama, uyarlandi, ust, hafta?, taban? }
+// ortalama: son 7 günün ortalaması (programda da hesaplanır; adım hikâyesi çizer)
+export function adimHedefi(bugun = anahtar(), s = store.get()) {
+  const o = ortalamaAdimHedefi(bugun, s);
+  if (!adimProgramda(bugun, s)) return { ...o, kaynak: 'ortalama' };
+  const p = programAdimHedefi(bugun, s);
+  return { hedef: p.hedef, kaynak: 'program', ortalama: o.ortalama, uyarlandi: o.uyarlandi, ust: p.ust, hafta: p.hafta, taban: p.taban, tabanOlculdu: p.tabanOlculdu };
 }
 
 export function adimOzeti(bugun = anahtar(), n = 7, s = store.get()) {
