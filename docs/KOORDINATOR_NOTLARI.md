@@ -453,6 +453,11 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — SIRA 0 birleşmeleri ve gizlilik kuralı (6 Aralık)
+- Sıra 0 main'e 7130a3d, on/1.15.0'a a4a7119 ile birleşti (1.15.0'da koc.js ve profiller.mjs çakışması Sıra 3 ile iki taraf korunarak çözüldü). on/1.15.0: birim 573/573, hamile taraması temiz, duman 28/28, hikâye 1.734 kart, taşma ve K8 temiz.
+- Gizlilik denetimi main'de ilk koşuda "EŞLEŞME VAR": `docs/besin/KOC_PAKETI.md` 239. satırdaki iki kalori değeri eski iki ölçüyle 40 karakter içinde rastlantıyla örtüşüyordu (ölçü değil). Betiğe dar kural (46bab7c, on/1.15.0'da 2279087): ardından "kcal" gelen sayı ikili kontrolde sayılmaz. main TEMİZ; eski geçmişte (8d5d239) hâlâ 11 çift yakalanıyor. Kural koordinatörün onayına.
+- Sıra 0b (H1–H4 main, H5–H6 on/1.15.0) ajana verildi.
+
 ### SIRA 0 HAZIR (hamilelik ve emzirme) — ONAY BEKLİYOR (6 Aralık; dal `sira0/hamilelik`, main'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 - **Kural:** `calc.js kayitModu()` (saglik.hamile). `plan()` açık vermez: hedef = formülle harcama (10'a yuvarlı, taban korunur); uyarlanabilir harcama, haftalık kontrol, modlar, varış tahmini, kilo koridoru, hızlı kayıp, erken yanıt, plato, mola/bakım önerileri kapalı. Öbür kullanıcılar aynı (§4 2.120 testte). Kaynak calc.js sonunda (ACOG 548, IOM 2009).
 - **Ekranlar:** görevler kayıt odaklı (`content.js KAYIT_PROGRAMI`: yaz, su, günü tamamla, haftalık tartı/özet, doktorla konuş); Bugün/Öğünler göstergesi her gün "X kcal yedin" + soluk "Harcaman ≈N kcal", bütçe/takas/aşım yok; İlerleme'de hedefe yolculuk yerine **"Doktorunla belirlediğin plan"** kartı (Doktor raporu düğmesi), enerji dengesi ve kas koruma gizli; kurulumda hız ekranı atlanır (11 soru), plan ekranı "kilo vermeye yönelik hedef koymuyoruz" der, projeksiyon ve söz düğmesi yok; Daha, Hesaplamalar, Modlar, haftanın özeti, haftalık menü, hikâyeler, rapor, manken, koç kartları aynı kurala uyar.
