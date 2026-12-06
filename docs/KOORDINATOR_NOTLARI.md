@@ -514,6 +514,11 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - işkembe ve kelle paçada su azaltıldı (1,25 L kelleyi örtüyor mu?);
   - iki çorbada işkembe ve kelle eti yerine dana kuşbaşı (kalori fazla gösteriyor).
 - **G:** gorsel/tarifler 917ed5a (12 salata, 70/152 fotoğraflı), sürüyor.
+- **Sıra 17 son rapor (`sira17/govde-klipleri` fde3a8a0):** 10 klip (boyun, göğüs, karın, kalça, omuz, pazu, ön kol, bilek, uyluk, baldır), her biri ≤ 150 KB, 0 ucu ±0,15 cm.
+  - **İç bacak üretilmedi:** doğrusal ölçü; kitap ve dikey mezura sahnesi için koordinatör storyboard'u gerekiyor.
+  - **Liste farkı:** PLAN_BEDEN2'de boy, omuz genişliği ve dış bacak var; TUM_BOLGELER'de ön kol, bilek ve baldır var. Hangisinin geçerli olduğu koordinatör kararı.
+  - on/1.16.0'da olmayan iki commit: 6ed06462 (yedek görsel yalnız klip yüklenemeyince sayfaya girer) ve fde3a8a0 (açıklama). 1.16.x'e alınacak.
+  - Kapılar ajan tabanında: birim 745/745, hikâye 3.576 kart temiz, taşma, hamile ve gizlilik temiz.
 
 ### A — DURUM (6 Aralık 22:20): koordinatör maddelerinden bitenler ve kalanlar; 1.16.0 yayını G'yi bekliyor
 - **Kullanıcı kararı (~22:10):** "g penceresi bitirmeden yayın yok". 1.16.0 kalıcı yayını G'yi bekliyor: 140 yemeğin fotoğrafı, tarif anlatımları, ayrıntı ve tarif sayfası görünüşü. main'de yerel birleşme 0b22d1d hazır, gönderilmedi.
