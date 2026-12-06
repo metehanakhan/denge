@@ -304,6 +304,40 @@ export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu
   return { baslik: 'Günlük rutin', gorevler: [G.tarti, G.hedef, programGunu % 2 ? G.su : G.adimHedef] };
 }
 
+// ---------- Sıra 0 (P0-1, güvenlik): hamilelik ya da emzirme (kayıt modu) ----------
+// Kalori açığı önerilmez; Kiloa yalnız kayıt aracıdır. Görevler kayıt odaklı: yaz, günü tamamla, su, haftalık tartı ve özet.
+// Kilo verme dili (hedef, bütçe, aşma, hız, varış) yok. Metinler her ekranda aynı (calc.js kayitModu).
+export const KAYIT = {
+  baslik: 'Doktorunla belirlediğin plan',
+  cumle: 'Hamilelik ve emzirme döneminde kilo vermeye yönelik hedef koymuyoruz.',
+  not: 'Ne kadar yiyeceğini ve kilo değişimini doktorunla ya da diyetisyeninle belirle; Kiloa kayıtlarını tutar.',
+  harcama: 'günlük harcaman',
+};
+export const KAYIT_HAFTALARI = [1, 2, 3, 4].map((no) => ({
+  no, ad: no === 1 ? 'Kayıt haftası' : `${no}. kayıt haftası`,
+  amac: no === 1 ? 'Yediğini ve içtiğini yaz. Kayıtların doktorunla konuşurken işine yarar.' : 'Yazmaya devam: düzenli kayıt, doktoruna götüreceğin en net bilgi.',
+}));
+const K = {
+  doktor: { id: 'doktor', metin: 'Beslenme planını doktorunla ya da diyetisyeninle konuş', kontrol: null, eylem: null, nasil: 'Bu dönemde ne kadar yiyeceğin ve kilo değişimin kişiye özeldir. Bir sonraki kontrolünde sor; Kiloa’daki kayıtların ve doktor raporun (Daha › Doktor raporu) bu konuşmayı kolaylaştırır. Konuştuysan işaretle.' },
+  tartiHafta: { ...G.tarti, metin: 'Haftalık tartı: sabah aç karnına', nasil: 'Haftada bir, aynı gün ve aynı saatte tartılman yeterli. Tuvaletten sonra, kahvaltıdan önce, aynı kıyafetle. Kilo değişimini doktorun izler; Kiloa yalnızca kaydeder.' },
+  ozet: { ...G.ozet, nasil: 'Bu hafta kaç gün yazdın, ortalama ne yedin, ne kadar su içtin? Özet kayıtlarını bir arada gösterir.' },
+  tamam: { ...G.tamam, nasil: 'Öğünler ekranındaki ilk kartta. Bu, Kiloa’ya o günün eksiksiz yazıldığını söyler; haftanın özeti ve doktor raporu tamamlanmış günlerden hesaplanır.' },
+};
+function kayitGunu(haftaGunu, hafta) {
+  if (haftaGunu === 1) return hafta === 1
+    ? { baslik: 'Başlangıç günü', not: 'Bugün yalnızca kayıt: ne yediğini yaz, istersen tartıl. Hedef yok, yargı yok.', gorevler: [K.tartiHafta, G.yaz, K.doktor] }
+    : { baslik: 'Haftalık tartı', gorevler: [K.tartiHafta, G.yaz, G.su] };
+  if (haftaGunu === 7) return { baslik: 'Haftanın özeti', gorevler: [K.ozet, G.yaz, K.tamam] };
+  return { baslik: 'Kayıt günü', gorevler: [G.yaz, G.su, K.tamam] };
+}
+export const KAYIT_PROGRAMI = Array.from({ length: 28 }, (_, i) => kayitGunu((i % 7) + 1, Math.floor(i / 7) + 1));
+// Program bittikten sonra: haftanın ilk günü (programın 7'li döngüsüne göre) tartı ve özet, diğer günler kayıt
+export function kayitRutini(programGunu) {
+  const g = ((programGunu - 1) % 7) + 1;
+  if (g === 1) return { baslik: 'Haftalık kayıt', gorevler: [K.tartiHafta, K.ozet, G.yaz] };
+  return { baslik: 'Kayıt günü', gorevler: [G.yaz, G.su, K.tamam] };
+}
+
 export const ORUC_EVRELER = [
   { saat: 0, ad: 'Sindirim', metin: 'Vücut son öğünü sindiriyor, kan şekeri yükseliyor.' },
   { saat: 4, ad: 'Düşüş', metin: 'İnsülin düşmeye başlıyor, vücut depolardan enerji kullanıyor.' },

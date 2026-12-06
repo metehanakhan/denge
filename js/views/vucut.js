@@ -1,7 +1,7 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL } from '../content.js';
-import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu } from '../calc.js';
+import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu } from '../calc.js';
 import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
 import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
 import { soru, turKontrol } from '../tur.js';
@@ -274,7 +274,7 @@ export function render(kok) {
           <span class="sag-deger" data-birimsiz="oran">${bb ? `<span class="${bb.renk}">${iki(bb.v)}</span><small>${bb.ad}</small>` : '—'}</span></div>
         <div class="liste-ogesi"><span class="esnek"><b>Bel / kalça oranı</b><span>${p.cinsiyet === 'k' ? '0,85' : '0,90'} altı hedef</span></span>
           <span class="sag-deger" data-birimsiz="oran">${bk ? `<span class="${bk.renk}">${iki(bk.v)}</span><small>${bk.ad}</small>` : '—'}</span></div>
-        ${son.bel ? `<div class="liste-ogesi"><span class="esnek"><b>Bel hedefi</b><span>Boyunun yarısı</span></span><span class="sag-deger">${sayi(p.boy / 2)}<small>cm, ${son.bel > p.boy / 2 ? ondalik(son.bel - p.boy / 2) + ' cm kaldı' : 'ulaştın'}</small></span></div>` : ''}
+        ${son.bel && !kayitModu(p) ? `<div class="liste-ogesi"><span class="esnek"><b>Bel hedefi</b><span>Boyunun yarısı</span></span><span class="sag-deger">${sayi(p.boy / 2)}<small>cm, ${son.bel > p.boy / 2 ? ondalik(son.bel - p.boy / 2) + ' cm kaldı' : 'ulaştın'}</small></span></div>` : ''}
       </div>
     </section>`;
 

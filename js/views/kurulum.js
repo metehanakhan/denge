@@ -3,7 +3,8 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri } from '../calc.js';
+import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, kayitModu } from '../calc.js';
+import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, simgeYolu, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
@@ -24,6 +25,16 @@ export const SAGLIK_SORULARI = [
 export function doktorNotlari(p) {
   const s = p.saglik || {};
   const n = [];
+  // Sıra 0: hamilelik / emzirmede (kayıt modu) kilo verme gerekçeli notlar yok; açık, hedef ve hız dili kullanılmaz
+  if (kayitModu(p)) {
+    n.push('Hamilelik ve emzirme döneminde kilo vermeye yönelik diyet önerilmez. Beslenmeni doktorun ya da diyetisyeninle planla; Kiloa bu dönemde yalnızca kayıt aracıdır.');
+    if (s.diyabet || s.insulin) n.push('Şeker hastalığında ya da şeker ilacı kullanırken bu dönemin beslenmesi doktor takibiyle planlanır. Titreme, terleme, baş dönmesi olursa şekerini ölç.');
+    if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Tansiyonunu doktorunla izle.');
+    if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Kiloa’nın önerdiği protein ve su miktarını doktorunla kontrol et.');
+    if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
+    if (s.ilac) n.push('Bazı ilaçlar iştahı, kiloyu ya da tansiyonu etkiler. Beslenme değişikliğini doktoruna söyle.');
+    return n;
+  }
   if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Kiloa şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
   if (s.diyabet && !s.insulin) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
   if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Kilo verdikçe tansiyon düşebilir; ilacının dozunu doktorun ayarlamalı.');
@@ -55,7 +66,9 @@ export const SAATLER = [
 // Ekran sırası. soru: true olanlar "x / 12" sayacına girer.
 export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'neden', 'gun', 'saat', 'deneyim', 'saglik', 'hiz', 'hesap', 'plan', 'izin'];
 const SORU = new Set(['ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'neden', 'gun', 'saat', 'deneyim', 'saglik', 'hiz']);
-const SORULAR = EKRANLAR.filter((e) => SORU.has(e));
+// Sıra 0: hamilelik / emzirme seçiliyse (kayıt modu) hız ekranı atlanır; sayaç da ona göre ("x / 11")
+const atlanir = (e, t) => e === 'hiz' && kayitModu(t);
+const sorular = (t) => EKRANLAR.filter((e) => SORU.has(e) && !(t && atlanir(e, t)));
 const TASLAK = 'denge.kurulum';
 const azHareket = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,7 +90,8 @@ const SEKIL = {
   tik: svg('<path d="M5 12l5 5 9-10"/>', 18),
 };
 
-function ust(i) {
+function ust(i, t = null) {
+  const SORULAR = sorular(t);
   const s = SORULAR.indexOf(EKRANLAR[i]);
   const oran = s >= 0 ? (s + 1) / SORULAR.length : i > EKRANLAR.indexOf('hiz') ? 1 : 0;
   return `<div class="k-ust">
@@ -165,10 +179,22 @@ function govde(t) {
     ${t.hiz >= 1 && t.deneyim !== 'var' ? '<p class="k-not">Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>' : ''}`;
   if (e === 'hesap') return `<div class="k-hesap">
       <h1 class="k-soru">Planın hazırlanıyor</h1>
-      <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
+      <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', kayitModu(t) ? 'Sağlık durumunu dikkate alıyoruz' : 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
   if (e === 'plan') {
     const pl = plan({ ...t, uyarlanabilir: false });
     const notlar = doktorNotlari(t);
+    // Sıra 0: hamilelik / emzirme. Hedef = harcama (açık yok), projeksiyon ve "söz" yok; plan cümlesi
+    if (pl.kayit) return `<h1 class="k-soru karsilama">Planın hazır</h1>
+    <div class="k-plan-hedef ogrenme kayit"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${KAYIT.harcama}</span></div>
+    <p class="k-not k-kayit-not">${KAYIT.cumle} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
+    <div class="grup k-plan-satirlar">
+      <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
+    </div>
+    ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
+    <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
+    <div class="k-alt-dugmeler"><button class="dugme tam" data-ileri>Başlayalım</button></div>`;
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
     ${t.deneyim === 'var' ? `<div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>`
       // Denetim 8 / A4: rehberli programda 1. hafta öğrenme haftası; sayı Bugün ve Öğünler'deki "≈N" ile aynı plan()'dan
@@ -213,11 +239,12 @@ export function render(kok) {
   if (!taslak) taslak = taslakYukle() || { ...s.profil, saglik: { ...(s.profil.saglik || {}) }, deneyim: s.profil.deneyim || null, nedenler: [] };
   const t = taslak;
   clearTimeout(zaman);
+  if (atlanir(EKRANLAR[adim], t)) adim++; // taslaktan hız ekranında dönüldüyse (Sıra 0)
   // Alt düğmeler canlandırılan gövdenin dışında, akışın en altında (dönüşüm sabit konumu bozmasın)
   const g = govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;
@@ -228,12 +255,12 @@ export function render(kok) {
   if (EKRANLAR[adim] === 'hesap') hesapla(kok);
   kok.querySelector('#k-ad')?.focus?.({ preventScroll: true });
 
-  const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
+  const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { adim++; if (atlanir(EKRANLAR[adim], t)) adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
   const sec = (fn) => { fn(); taslakKaydet(); render(kok); ilerle(300); };
 
   kok.onclick = async (e) => {
     const k = (sec_) => e.target.closest(sec_);
-    if (k('[data-geri]')) { adim = Math.max(0, adim - 1); if (EKRANLAR[adim] === 'hesap') adim--; yon = -1; taslakKaydet(); render(kok); return; }
+    if (k('[data-geri]')) { adim = Math.max(0, adim - 1); if (EKRANLAR[adim] === 'hesap') adim--; if (atlanir(EKRANLAR[adim], t)) adim--; yon = -1; taslakKaydet(); render(kok); return; }
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
     const c = k('[data-cins]'); if (c) { sec(() => { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; }); return; }
     const a = k('[data-akt]'); if (a) { sec(() => { t.aktivite = +a.dataset.akt; }); return; }

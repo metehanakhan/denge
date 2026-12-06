@@ -2,8 +2,8 @@
 import { simgeKutusu, harfKutusu } from '../simgeler.js';
 import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
 import { store, anahtar, ramazanMi } from '../store.js';
-import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI } from '../calc.js';
-import { BILGI_KARTLARI, ORUC_EVRELER } from '../content.js';
+import { plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
+import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
@@ -56,6 +56,11 @@ export function render(kok) {
           const bas = p.baslangicKilo || s.tarti[0]?.kg || p.kilo;
           // Yüzde ve "Trend" trendden (koordinatör denetimi 3 Aralık: İlerleme ile aynı sayı)
           const tk = trend(s.tarti).at(-1)?.trend ?? p.kilo;
+          // Sıra 0: hamilelik / emzirmede (kayıt modu) hedef kilo ve yol yüzdesi yok; harcama ve "Doktorunla belirlediğin plan"
+          if (kayitModu(p)) return `<div class="dp-yol dp-kayit">
+            <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span></span><span>Harcama<b>≈${sayi(pl.hedef)}<small>kcal</small></b></span></div>
+            <div class="dp-alt"><span>${simgeKutusu('bebek', 24)}${KAYIT.baslik}</span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
+          </div>`;
           const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - tk) / (bas - p.hedefKilo))) : 0;
           return `<div class="dp-yol">
             <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span class="dp-yuzde">%${sayi(yol * 100)}<small>yolun</small></span><span>Hedef<b>${ondalikSabit(p.hedefKilo)}<small>kg</small></b></span></div>
@@ -67,7 +72,7 @@ export function render(kok) {
       ${grup('Profil ve hedef', `
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
         ${satir('hesap', 'hesap', 'Hesaplamalar', 'BKİ, harcama ve makrolar')}
-        ${satir('modlar', 'modlar', 'Modlar', `${{ kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
+        ${satir('modlar', 'modlar', 'Modlar', `${kayitModu(p) ? 'Kayıt (hamilelik ya da emzirme)' : { kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
         ${satir('program', 'program', 'Başlangıç programı', programOzet(s))}
         ${satir('su', 'su', 'Su ayarları', `Bardak ${p.bardak || 250} ml, hedef ${ondalik(suHedefi(p) / 1000)} L`)}`)}
       ${grup('Hatırlatıcılar', satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'APK sürümünde', 'kalori'))}
@@ -85,7 +90,7 @@ export function render(kok) {
         ${satir('magaza', 'canta', 'Mağazadayım', 'Bedenlerim, büyük yazıyla')}
         ${satir('eger', 'eger', 'Eğer–o zaman planlarım', `${(s.egerPlanlari || []).length} plan, zor anlar için`)}
         ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Açık${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}, haftalık özet paylaşılır` : 'Kapalı')}
-        ${satir('kartlar', 'kartlar', 'Bilgi kartları', `${BILGI_KARTLARI.length} kısa ders`)}`)}
+        ${satir('kartlar', 'kartlar', 'Bilgi kartları', `${bilgiKartlari().length} kısa ders`)}`)}
       ${grup('Yedek ve veri', `
         ${(() => {
           // Y1 yedek satırı: en yeni yedek ve durum; 14 günden eskiyse amber "Yedek eski", dokununca yedekler
@@ -240,6 +245,9 @@ function orucIslem(x) {
 // ---------- Profil ----------
 function profilAc() {
   const p = { ...store.get().profil, saglik: { ...(store.get().profil.saglik || {}) } };
+  // Sıra 0: hamilelik / emzirmede (kayıt modu) kilo hedefi, hız, uyarlanabilir hedef, kontrol günü, öğün bütçesi ve "neden
+  // kilo vermek istiyorsun?" gizli (alanlar formda kalır, değerleri korunur); sağlık seçimi değişince anında güncellenir
+  const gizle = () => (p.cinsiyet === 'k' && p.saglik.hamile ? ' hidden' : '');
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Profil ve hedefler',
     icerik: `
@@ -250,22 +258,23 @@ function profilAc() {
           <button class="secenek" data-cins="k" aria-pressed="${p.cinsiyet === 'k'}"><span class="isaret"></span><b>Kadın</b></button></div></div>
         <div class="alan"><label>Yaş</label><input class="girdi" inputmode="numeric" data-yas value="${p.yas}"></div>
         <div class="alan"><label>Boy</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-boy value="${p.boy}"><span>cm</span></div></div>
-        <div class="alan"><label>Hedef kilo</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}"><span>kg</span></div></div>
+        <div class="alan" data-kayit-gizle${gizle()}><label>Hedef kilo</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}"><span>kg</span></div></div>
         <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
       </div>
       <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalikSabit(p.kilo)} kg).</p>
-      <div class="alan"><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizKilidi(p, h.v) ? 'disabled aria-disabled="true"' : ''}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span><span class="kilit-neden" data-kilit-neden ${hizKilidi(p, h.v) ? '' : 'hidden'}>${ikon('kilit', 'k')}<span>${hizKilidi(p, h.v) || ''}</span></span></div></button>`).join('')}</div></div>
+      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizKilidi(p, h.v) ? 'disabled aria-disabled="true"' : ''}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span><span class="kilit-neden" data-kilit-neden ${hizKilidi(p, h.v) ? '' : 'hidden'}>${ikon('kilit', 'k')}<span>${hizKilidi(p, h.v) || ''}</span></span></div></button>`).join('')}</div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
-      <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}"><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
-      <div class="alan"><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
+      <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
+      <div class="alan" data-kayit-gizle${gizle()}><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
         <span class="ikincil kucuk">Hedefin bu gün yeniden hesaplanır; hafta içinde sabit kalır.</span></div>
-      <div class="alan"><span class="etiket">Öğün bütçesi (%, toplam 100)</span>
+      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Öğün bütçesi (%, toplam 100)</span>
         <div class="form-izgara" style="grid-template-columns:repeat(4,1fr)">${[['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam'], ['ara', 'Ara']].map(([id, ad]) => `
           <div class="alan"><label>${ad}</label><input class="girdi" inputmode="numeric" data-dag="${id}" value="${ogunDagilimi(p)[id]}"></div>`).join('')}</div>
         <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
       <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
       <div class="alan" data-protein-alan></div>
-      <div class="alan"><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
+      <p class="ikincil kucuk" data-kayit-not${gizle() ? '' : ' hidden'}>${KAYIT.cumle} ${KAYIT.not}</p>
+      <div class="alan" data-kayit-gizle${gizle()}><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   const sec = (sel, attr, fn) => sayfa.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', fn(x)));
@@ -294,10 +303,15 @@ function profilAc() {
     }
   }
   proteinCiz();
+  function kayitGorunumu() {
+    const k = !!gizle();
+    sayfa.querySelectorAll('[data-kayit-gizle]').forEach((x) => { x.hidden = k; });
+    const n = sayfa.querySelector('[data-kayit-not]'); if (n) n.hidden = !k;
+  }
   sayfa.querySelector('[data-hedef]')?.addEventListener('change', () => { if (proteinSecim === 'denge') proteinCiz(); });
   sayfa.addEventListener('click', (e) => {
     const ps = e.target.closest('[data-protein-secim]'); if (ps) { proteinSecim = ps.dataset.proteinSecim; proteinCiz(); return; }
-    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); return; }
+    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); kayitGorunumu(); return; }
     const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
     const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
@@ -311,6 +325,7 @@ function profilAc() {
         const kn = x.querySelector('[data-kilit-neden]'); kn.hidden = !kilit; kn.lastElementChild.textContent = kilit || '';
       });
       proteinCiz();
+      kayitGorunumu();
       return;
     }
     if (!e.target.closest('[data-kaydet]')) return;
@@ -342,12 +357,13 @@ function profilAc() {
 function hesapAc() {
   const p = store.get().profil;
   const pl = plan(p);
+  const kayit = !!pl.kayit; // Sıra 0: hamilelik / emzirme
   const b = bki(p.kilo, p.boy);
   const satir = (a, b2, c = '') => `<div class="liste-ogesi"><span class="esnek"><b>${a}</b>${c ? `<span>${c}</span>` : ''}</span><span class="sag-deger">${b2}</span></div>`;
   sayfaAc({
     baslik: 'Hesaplamalar',
     icerik: `
-      ${p.saglik?.insulin ? insulinKarti() : ''}
+      ${kayit ? '' : p.saglik?.insulin ? insulinKarti() : ''}
       <div><p class="bolum-baslik">Beden kitle indeksi</p><div class="liste">
         ${satir('BKİ', ondalik(b), `${ondalikSabit(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
         ${satir('Sağlıklı aralık (18,5–24,9)', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
@@ -357,26 +373,29 @@ function hesapAc() {
         ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `${tire("Mifflin-St Jeor")}: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
         ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
         ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${guvenAdi(pl.uyarlanabilir.guven)}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
-        ${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
+        ${kayit ? '' : `${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
         ${satir('Günlük açık', `${sayi(pl.acik)} kcal`, `Haftada ~${ondalik(pl.haftalikKg)} kg (1 kg yağ ≈ 7.700 kcal)`)}
-        ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}
-      </div></div>
+        ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}`}
+      </div>${kayit ? `<p class="ikincil kucuk" style="margin-top:var(--b-2)">${KAYIT.cumle} ${KAYIT.not}</p>` : ''}</div>
       <div><p class="bolum-baslik">Makrolar</p><div class="liste">
         ${satir('Protein', `${pl.protein} g`, `${ondalik(referansKilo(p))} kg referans × 1,6 g, ${sayi(pl.protein * 4)} kcal`)}
         ${satir('Yağ', `${pl.yag} g`, `Kalorinin %28'i, ${sayi(pl.yag * 9)} kcal`)}
-        ${satir('Karbonhidrat', `${pl.karb} g`, `Kalan kalori, ${sayi(pl.karb * 4)} kcal`)}
+        ${satir('Karbonhidrat', `${pl.karb} g`, `${kayit ? 'Protein ve yağ dışındaki kalori' : 'Kalan kalori'}, ${sayi(pl.karb * 4)} kcal`)}
         ${satir('Lif', `${pl.lif} g`, '1.000 kcal başına 14 g')}
         ${satir('Su', `${ondalik(pl.su / 1000)} L`, p.suHedef ? 'Elle belirlendi' : `Referans kilo ${ondalik(referansKilo(p))} kg × 35 ml (2–3,5 L), hareketli günlerde artar`)}
-      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">Protein mevcut kilona değil hedefe yakın bir referans kiloya göre hesaplanır; fazla yağ dokusu ek protein gerektirmez.</p></div>`,
+      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">${kayit ? 'Protein, BKİ 27’ye karşılık gelen kiloyu aşmayan bir referans kiloya göre hesaplanır.' : 'Protein mevcut kilona değil hedefe yakın bir referans kiloya göre hesaplanır; fazla yağ dokusu ek protein gerektirmez.'}</p></div>`,
   });
 }
 
 // ---------- Bilgi kartları ----------
+// Sıra 0: hamilelik / emzirmede kilo vermeye yönelik bilgi kartları listelenmez
+const KAYIT_DISI_KARTLAR = new Set(['hafta-sonu', 'plato', 'kucuk', 'kotu-gun']);
+const bilgiKartlari = () => (kayitModu() ? BILGI_KARTLARI.filter((k) => !KAYIT_DISI_KARTLAR.has(k.id)) : BILGI_KARTLARI);
 function kartlarAc() {
   sayfaAc({
     baslik: 'Bilgi kartları',
     sinif: 'tam-boy',
-    icerik: `<p class="ikincil kucuk">Her konu birkaç kaydırmalı kart: dokun, sağa sola kaydır.</p><div class="liste">${BILGI_KARTLARI.map((k) => `
+    icerik: `<p class="ikincil kucuk">Her konu birkaç kaydırmalı kart: dokun, sağa sola kaydır.</p><div class="liste">${bilgiKartlari().map((k) => `
       <button class="liste-ogesi" data-hikaye="${k.id}">${ikon('kitap')}<span class="esnek"><b>${esc(k.baslik)}</b><span>${esc(k.metin.split(/(?<=\.)\s/)[0])}</span></span>${store.get().okunanHikayeler?.[k.id] ? `<span class="rozet notr">${ikon('tamam', 'k')}</span>` : ''}${ikon('sag', 'k')}</button>`).join('')}</div>`,
   });
 }

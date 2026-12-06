@@ -5,10 +5,12 @@
 //   yeni    : 4 gün, 3 tartı (120,0 → 119,6 → 119,1 kg), tek eksik ölçü (yalnız boyun ve bel), sağlık kaydı yok
 //   tarti-N : N tartı (1, 3, 6, 7, 30), her gün bir tartı, demo kilo eğrisiyle; N = 1 ise tek gün
 //   demo    : 45 günlük demo (js/demo.js)
+//   hamile  : Sıra 0 (P0-1): yapay kadın, "Hamileyim ya da emziriyorum" seçili; 9 gün (rehberli programın 2. haftası),
+//             3 tartı (HAMILE_TARTI), ölçü yok, kişinin gerçek bilgisi değil
 //   beden-yapay : "yeni" gibi 4 gün ve 3 tartı; tek ölçü kaydında yapay beden profili (BEDEN_YAPAY, koordinatör
 //             kararları 4; kişinin gerçek ölçüleri değil), giysi ölçülerinden omuz genişliği ve kol boyu dolu, dış bacak boş
 // Hepsi aynı tohumla üretilir; tarihler bugüne göre kayar. Tur kartları kapalıdır, "demo" bayrağı yalnız demo profilinde.
-export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'ozet-sinir'];
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'ozet-sinir', 'hamile'];
 // Geçici (Denetim 8 K3 / A5): haftanın özetinde bant sınırı senaryosu. Hedef 2.120 (§4 referans, formül), biten 6 gün
 // ve sürmekte olan bugün; bir gün +16.000 adım. Grafikte 1 gün "Üstünde", metin "5/6 gün hedefi aşmadın" demeli.
 export const OZET_SINIR_KCAL = [2220, 2240, 2070, 1820, 2370, 2200];
@@ -20,6 +22,10 @@ export const BEDEN_YAPAY_GIYSI = { omuzGenisligi: 50, kolBoyu: 65 };
 // "yeni" profili: üç tartı ve tek eksik ölçü (testler de buradan okur; elle kopyalanmaz)
 export const YENI_TARTI = [120, 119.6, 119.1];
 export const YENI_OLCU = { boyun: 44.5, bel: 124 };
+// "hamile" profili (Sıra 0): yapay kadın; kurulumda hedef kilo istendiği için profilde bir hedef kilo durur (ekranlarda görünmemeli)
+export const HAMILE_PROFIL = { cinsiyet: 'k', yas: 31, boy: 165, hedefKilo: 64, aktivite: 1.375, hiz: 0.75, deneyim: 'yok', saglik: { hamile: true } };
+export const HAMILE_TARTI = [72, 72.3, 72.5];
+export const HAMILE_GUN = 9;
 
 // Sayfada çalışan kod (js() içine verilir). ad: PROFILLER'dan biri.
 export function profilKodu(ad, tema = null) {
@@ -34,18 +40,19 @@ export function profilKodu(ad, tema = null) {
     } else {
       const beden = ad === 'beden-yapay';
       const sinir = ad === 'ozet-sinir';
+      const hamile = ad === 'hamile';
       const yeni = ad === 'yeni' || beden;
-      const n = yeni ? 3 : sinir ? 1 : Number(ad.split('-')[1]);
-      const gun = yeni ? 4 : sinir ? 21 : Math.max(n, 1);
+      const n = yeni || hamile ? 3 : sinir ? 1 : Number(ad.split('-')[1]);
+      const gun = yeni ? 4 : hamile ? ${HAMILE_GUN} : sinir ? 21 : Math.max(n, 1);
       v = D.demoVeri({ gun });
       const gunler = Object.keys(v.gunler).sort();
-      const kg = yeni ? ${JSON.stringify(YENI_TARTI)} : null;
-      const gunSec = yeni ? [gunler[0], gunler[1], gunler[3]] : gunler.slice(-n);
+      const kg = yeni ? ${JSON.stringify(YENI_TARTI)} : hamile ? ${JSON.stringify(HAMILE_TARTI)} : null;
+      const gunSec = yeni ? [gunler[0], gunler[1], gunler[3]] : hamile ? [gunler[0], gunler[4], gunler.at(-1)] : gunler.slice(-n);
       // Demo tartılarını aynı günlerden al; yeni profilde koordinatörün örneği (120,0 → 119,1)
       const eski = new Map(v.tarti.map((x) => [x.t, x.kg]));
       v.tarti = gunSec.map((t, i) => ({ t, kg: kg ? kg[i] : (eski.get(t) ?? 120 - 0.12 * i) }));
-      v.tarti[0].kg = 120;
-      v.olcum = beden ? [{ t: gunler[0], ...${JSON.stringify(BEDEN_YAPAY)} }]
+      if (!hamile) v.tarti[0].kg = 120;
+      v.olcum = hamile ? [] : beden ? [{ t: gunler[0], ...${JSON.stringify(BEDEN_YAPAY)} }]
         : yeni ? [{ t: gunler[0], ...${JSON.stringify(YENI_OLCU)} }] : v.olcum.filter((o) => o.t >= gunler[0]);
       v.giysiOlcu = beden ? Object.fromEntries(Object.entries(${JSON.stringify(BEDEN_YAPAY_GIYSI)}).map(([k, d]) => [k, [{ t: gunler[0], deger: d }]])) : {};
       if (beden) v.profil.boy = ${BEDEN_YAPAY_BOY};
@@ -58,6 +65,11 @@ export function profilKodu(ad, tema = null) {
       v.profil.baslangicTarih = gunler[0];
       v.sonYedek = null;
       delete v.demo;
+      if (hamile) {
+        Object.assign(v.profil, ${JSON.stringify(HAMILE_PROFIL)}, { kilo: v.tarti.at(-1).kg, baslangicKilo: v.tarti[0].kg, uyarlanabilir: true, mod: 'kayip', neden: '' });
+        v.profil.saglik = { hamile: true };
+        v.program.isaret = {}; v.program.kutlanan = {};
+      }
       if (sinir) {
         const kcal = ${JSON.stringify(OZET_SINIR_KCAL)}, adimlar = ${JSON.stringify(OZET_SINIR_ADIM)};
         const son7 = gunler.slice(-7);
