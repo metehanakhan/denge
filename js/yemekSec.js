@@ -351,6 +351,8 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     }
   });
   setTimeout(() => { if (window.innerWidth >= 900) aramaGirdi.focus(); }, 250);
+  // Ayrıntı sayfası modülleri arkadan önceden yüklensin: yemeğe dokununca sayfa beklemeden açılır (ilk yükleme listesi değişmez).
+  setTimeout(() => { import('./yemekGorsel.js').then(() => import('./besinAyrinti.js')).catch(() => {}); }, 300);
   return { kapat };
 }
 
