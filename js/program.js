@@ -128,7 +128,7 @@ export { ogrenmeHaftasi };
 export const ogrenmeHedefYazisi = (pl = plan()) => `Hedef 2. haftada (≈${sayi(pl.hedef)})`;
 export const kurulumOgrenmeYazisi = (pl) => `1. hafta: sadece yaz. 2. haftadan hedefin ≈${sayi(pl.hedef)} kcal.`;
 // Göstergenin (yay, mezura, öğün bütçeleri) ölçeği: 1. haftada sağ alttaki "≈N" ile aynı sayı (plan hedefi, hareket payı
-// yok); sonra günün hedefi (hareket dahil). K3: hareketli günde gösterge 2.407'ye, yazı ≈2.120'ye bakıyordu.
+// yok); sonra günün hedefi (hareket dahil). K3: hareketli günde gösterge günün hedefine, yazı ≈plan hedefine bakıyordu.
 export function gostergeHedefi(a, pl = plan()) {
   return sadeceKayit(a) ? pl.hedef : gunHedefi(a, pl);
 }

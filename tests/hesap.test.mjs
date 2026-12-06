@@ -268,9 +268,9 @@ test('program: hedef görevi yalnızca gün tamamlanınca ve bütçe içindeyse 
 // ---------- Prompt 0: öğün bütçesi, menüler, el ölçüsü, rozetler ----------
 test('öğün bütçesi: %25/30/30/15, toplam hedefe eşit; geçersiz dağılımda varsayılana döner', () => {
   sifirla();
-  const b = calc.ogunButceleri(2120);
-  assert.deepEqual(b, { kahvalti: 530, ogle: 636, aksam: 636, ara: 318 });
-  assert.equal(Object.values(b).reduce((x, y) => x + y, 0), 2120);
+  const b = calc.ogunButceleri(2020);
+  assert.deepEqual(b, { kahvalti: 505, ogle: 606, aksam: 606, ara: 303 });
+  assert.equal(Object.values(b).reduce((x, y) => x + y, 0), 2020);
   sifirla({ ogunDagilim: { kahvalti: 20, ogle: 40, aksam: 30, ara: 10 } });
   assert.equal(calc.ogunButceleri(2000).ogle, 800);
   sifirla({ ogunDagilim: { kahvalti: 50, ogle: 50, aksam: 50, ara: 0 } });

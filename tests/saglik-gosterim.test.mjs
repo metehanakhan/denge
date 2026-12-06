@@ -93,7 +93,7 @@ test('Y-08: form testi satırı simge, tek satır ad, geçmiş değer çipi', ()
   assert.match(kod, /class="rozet notr tek fs-cip"/);
 });
 
-test('Y-05: haftalık özet koç notu kısa kart: seviye, tek cümle, tek eylem, (?) ayrıntı; Protein geride çubukta 104 / 153 g gibi', () => {
+test('Y-05: haftalık özet koç notu kısa kart: seviye, tek cümle, tek eylem, (?) ayrıntı; Protein geride çubukta 104 / 142 g gibi', () => {
   store.sifirla?.();
   store.guncelle((s) => {
     s.profil = { ...s.profil, ad: 'Deneme', cinsiyet: 'e', yas: 40, boy: 180, kilo: 120, hedefKilo: 95, aktivite: 'az', hiz: 'dengeli', kurulumTamam: true };

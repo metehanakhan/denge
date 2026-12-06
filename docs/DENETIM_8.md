@@ -50,7 +50,7 @@ Her madde şu sırayla yazıldı: **Sorun → Öneri**. Gerekirse **Kabul** öl�
   - Öneri: Birim alt satıra ("kcal her gün"). Yazı boyutu, sayı ve birimin toplam genişliğiyle ayarlansın.
 - `kalkan('Önce doktor')`: Yazı kalkanın dışına taşıyor ("Önce dokto").
   - Öneri: Kalkanın içinde simge (artı ya da stetoskop) olsun. Yazı kalkanın altında, `hk-alt` ile.
-- `projeksiyon()`: "hedef 95 kg" etiketini eğri çizgisi kesiyor.
+- `projeksiyon()`: "hedef 88 kg" etiketini eğri çizgisi kesiyor.
   - Öneri: Etiket kesikli çizginin altına, sağa hizalı.
 - `kabarcik()`: Bazı yazılar okunmuyor.
   - Koyu temada: "patates" kabarcığı `hk-p` (koyu) üstünde koyu yazı.
@@ -69,14 +69,14 @@ Her madde şu sırayla yazıldı: **Sorun → Öneri**. Gerekirse **Kabul** öl�
 
 **A4. Öğrenme haftası çelişkisi (dört yerde).**
 - Sorun: Aynı kullanıcıya aynı gün dört farklı şey söyleniyor:
-  - Bugün ekranında hem "hedef 2. haftada başlar" yazıyor, hem gösterge "2.110 hedefin"e doğru doluyor.
-  - Öğünler'de "hedef 2.110, 2. hafta" yazıyor.
-  - Kurulumun son ekranı "Planın hazır, 2.120 kcal günlük hedefin" diyor.
+  - Bugün ekranında hem "hedef 2. haftada başlar" yazıyor, hem gösterge "2.010 hedefin"e doğru doluyor.
+  - Öğünler'de "hedef 2.010, 2. hafta" yazıyor.
+  - Kurulumun son ekranı "Planın hazır, 2.020 kcal günlük hedefin" diyor.
   - Kalori (?) hikâyesi "Bugün 883 kcal kaldı" diyor.
 - Öneri: Tek kural.
-  - 1. hafta gösterge: merkezde "1.227 yedin", sağ altta soluk "Hedef 2. haftada (≈2.110)", sol altta "3 öğün".
+  - 1. hafta gösterge: merkezde "1.227 yedin", sağ altta soluk "Hedef 2. haftada (≈2.010)", sol altta "3 öğün".
   - "Kaldı" dili 1. haftada hiçbir yerde kullanılmaz.
-  - Kurulum son ekranı: "1. hafta: sadece yaz. 2. haftadan hedefin ≈2.120 kcal."
+  - Kurulum son ekranı: "1. hafta: sadece yaz. 2. haftadan hedefin ≈2.020 kcal."
   - Hikâye kartı ve Öğünler kahraman kartı aynı kuralı izler.
 
 **A5. Haftanın özeti: metin grafikle çelişiyor.**

@@ -548,7 +548,7 @@ export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)
 
 /**
  * Kilo kartlarının ortak metinleri (Bugün, İlerleme, haftalık özet; calc.js kiloOzeti'nden). Her sayıda birim, virgüllü ondalık.
- * deger: son tartı. alt: ilk haftada "ilk tartıdan −0,9 kg" (tek tartıda "ilk tartın"), sonra "trend 119,8 kg".
+ * deger: son tartı. alt: ilk haftada "ilk tartıdan −0,9 kg" (tek tartıda "ilk tartın"), sonra "trend 113,8 kg".
  * not: ilk haftanın tek satırı. cip: haftalık değişim ("−0,6 kg bu hafta"); cipSinif 'iyi' yalnız azalışta (artış ve
  * değişmeme nötr, asla kırmızı). etiket: tartı noktalarının ekran okuyucu özeti.
  */

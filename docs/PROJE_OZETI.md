@@ -90,7 +90,7 @@ Uzun metin yok. Bütün açıklamalar **kart pencere** ile: ekranın ortasında,
 
 **Başlangıç tahmini**
 - Dinlenme harcaması: Mifflin-St Jeor. Günlük harcama: × hareket katsayısı (1,2–1,725).
-- Ana kullanıcı için: dinlenme harcaması 2.205, günlük harcama 3.032 → hedef **2.120 kcal**, protein 153 g (hedef kiloya göre 1,6 g/kg), su ~3,3 L.
+- Örnek profil için (yapay, `docs/KOORDINASYON.md` §4): dinlenme harcaması 2.101, günlük harcama 2.889 → hedef **2.020 kcal**, protein 142 g (referans kiloya göre 1,6 g/kg), su ~3,1 L.
 
 **Güvenlik sınırları (gevşetilmez)**
 - Kalori tabanı: erkek 1.500, kadın 1.200.
@@ -106,7 +106,7 @@ Uzun metin yok. Bütün açıklamalar **kart pencere** ile: ekranın ortasında,
    - Kayıtsız günlerde son 7 günün ortalaması büyük belirsizlikle varsayılır. 4σ dışı tartılar yok sayılır. İlk 14 gün tartı gürültüsü yüksek kabul edilir (su/glikojen).
    - Parametreler: q_T = 18, r = 0,6.
    - Sentetik simülasyonda (20 kullanıcı, 240 gün, %15 eksik yazma, %15 boş gün) eski 28 günlük pencere yöntemine göre ortalama hata 91 → 43 kcal/gün; ilk 2–6 haftada 424 → 154; %30 eksik yazmada 310 → 44.
-4. **Projeksiyon:** Hall ve ark. (Lancet 2011) dinamik kilo modeli (yağ + yağsız kütle + glikojen, uyumsal termogenez, TEF). Haftalık kontrol kuralı model üzerinde simüle edilerek tahmini varış tarihi ve iyimser/kötümser bant çıkarılır. Ana kullanıcı için 95 kg'a ~44 hafta (Ekim 2027), hedefte bakım ~2.690 kcal.
+4. **Projeksiyon:** Hall ve ark. (Lancet 2011) dinamik kilo modeli (yağ + yağsız kütle + glikojen, uyumsal termogenez, TEF). Haftalık kontrol kuralı model üzerinde simüle edilerek tahmini varış tarihi ve iyimser/kötümser bant çıkarılır. Örnek profil için 88 kg'a ~49 hafta (Kasım 2027; `docs/bilim/ornek-profil.md`), hedefte bakım ~2.530 kcal.
 5. **Haftalık kontrol:** Her pazartesi hedef, öğrenilen harcamaya göre yeniden hesaplanır; değişimin nedeni kart pencereyle anlatılır.
 6. **Hareket:** Formül modunda yalnızca taban adımın üstündeki adım ve egzersizin yarısı hedefe eklenir (cihazlar abartır, vücut telafi eder; Pontzer 2016, Careau 2021). Veri modunda hiç eklenmez (harcama zaten tartıdan öğreniliyor).
 

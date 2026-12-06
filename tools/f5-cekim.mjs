@@ -28,14 +28,14 @@ const KISISEL = `
     for (const [k, v] of Object.entries(Y)) if (k !== 't') o[k] = oran[k] ? Math.round((v + kg * oran[k]) * 10) / 10 : v;
     return o;
   }).concat(s.olcum);`;
-// Kilo artıyor: son 30 gün 117,0 → 120,0 kg
+// Kilo artıyor: son 30 gün 111,0 → 113,9 kg
 const ARTIS = `
   const bugun = st.anahtar();
-  s.tarti = Array.from({ length: 30 }, (_, i) => ({ t: st.gunEkle(bugun, -29 + i), kg: Math.round((117 + i * 0.1) * 10) / 10 }));`;
-// Sabit kilo: 50 gün 119,0 kg (kalan cm satırı "kilo verdikçe takvim belirir")
+  s.tarti = Array.from({ length: 30 }, (_, i) => ({ t: st.gunEkle(bugun, -29 + i), kg: Math.round((111 + i * 0.1) * 10) / 10 }));`;
+// Sabit kilo: 50 gün 113,0 kg (kalan cm satırı "kilo verdikçe takvim belirir")
 const SABIT = `
   const bugun = st.anahtar();
-  s.tarti = Array.from({ length: 50 }, (_, i) => ({ t: st.gunEkle(bugun, -49 + i), kg: 119 }));`;
+  s.tarti = Array.from({ length: 50 }, (_, i) => ({ t: st.gunEkle(bugun, -49 + i), kg: 113 }));`;
 const PROFIL = { yapay: ['beden-yapay', KISISEL], yeni: ['yeni', ''], artis: ['beden-yapay', ARTIS], sabit: ['beden-yapay', SABIT] };
 const GENISLIK = [[360, 780], [412, 915]];
 const bekleAc = (f) => `${f}; await new Promise((r) => setTimeout(r, 500));`;
