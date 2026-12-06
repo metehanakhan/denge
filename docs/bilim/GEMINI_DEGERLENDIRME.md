@@ -64,7 +64,7 @@ Kırmızı renk yalnızca bu uyarılarda; metinler suçlamasız, net, "tanı de�
    - Seçiliyse günlük açık en fazla harcamanın %20'si ve en fazla 500 kcal olur. Hız "Hızlı" seçilemez.
    - Plan özetinde ve "Nasıl hesapladık?"ta kalıcı kart: "Kilo verirken şeker ilacının dozunun ayarlanması gerekebilir; başlamadan doktoruna söyle. Titreme, terleme, baş dönmesi olursa şekerini ölç."
 2. **Böbrek hastalığı:**
-   - Protein hedefi 0,8 g/kg (hedef kiloya göre), örneğin 95 kg için 76 g.
+   - Protein hedefi 0,8 g/kg (hedef kiloya göre), örneğin 88 kg için 70 g.
    - Protein satırında "Doktorunun önerdiği miktar farklıysa yaz" alanı; elle girilen değer önceliklidir.
    - Protein önerileri (koç, takas) bu kullanıcıda kapanır.
 3. **Hızlı kayıp:** İlk 14 günden sonra trend, art arda 3 hafta haftada kilonun %1,5'inden fazla düşerse koç kartı: "Beklenenden hızlı veriyorsun; bir doktorla konuşmanı öneririz." Hedef otomatik olarak bir basamak yavaşlatılır (kullanıcı geri alabilir).

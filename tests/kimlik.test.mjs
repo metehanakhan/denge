@@ -45,7 +45,7 @@ const dizgeler = (kaynak) => {
   return [...temiz.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)].map((m) => m[0]);
 };
 const EMOJI = /\p{Emoji_Presentation}/u;
-// İstisna: koç kartının yaptık kutusunda değişim oku ("Günlük hedefin 2.120 → 2.240 kcal", UYARI_KARTLARI, onaylı)
+// İstisna: koç kartının yaptık kutusunda değişim oku ("Günlük hedefin 2.020 → 2.140 kcal", UYARI_KARTLARI, onaylı)
 const DEGISIM_OKU = /^`Günlük hedefin \$\{[^}]+\} → \$\{[^}]+\} kcal`$/;
 test('tasarım: kullanıcı metinlerinde → ve emoji yok', () => {
   const kotu = [];
@@ -62,15 +62,15 @@ globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [],
 const ui = await import('../js/ui.js');
 
 test('çubuk: konu rengi, erişilebilir etiket, doluluk, çentiksiz (Denetim 8 / C13), birimli hedef yazısı, nötr aşım', () => {
-  const m = ui.mezura({ deger: 918, hedef: 2120 });
+  const m = ui.mezura({ deger: 918, hedef: 2020 });
   assert.match(m, /role="img"/);
-  assert.match(m, /aria-label="918 \/ 2\.120 kcal"/);
+  assert.match(m, /aria-label="918 \/ 2\.020 kcal"/);
   assert.match(m, /class="mezura konu-kalori/);
   const dolu = +m.match(/class="cg-dolu"[^>]*style="width:([\d.]+)%/)[1];
-  assert.ok(Math.abs(dolu - (918 / 2120) * 100) < 0.1, 'doluluk: dolu çubuk = hedef ' + dolu);
+  assert.ok(Math.abs(dolu - (918 / 2020) * 100) < 0.1, 'doluluk: dolu çubuk = hedef ' + dolu);
   assert.ok(!/cg-hedef/.test(m), 'C13: lejantsız çentik yok');
-  assert.match(m, />hedef 2\.120 kcal</);
-  assert.match(ui.mezura({ deger: 50, hedef: 153, birim: 'g protein', konu: 'protein' }), /konu-protein[\s\S]*>hedef 153 g</);
+  assert.match(m, />hedef 2\.020 kcal</);
+  assert.match(ui.mezura({ deger: 50, hedef: 142, birim: 'g protein', konu: 'protein' }), /konu-protein[\s\S]*>hedef 142 g</);
   assert.ok(!/cg-yazi/.test(ui.mezura({ deger: 89, hedef: 153, yazi: false, birim: 'g' })));
   // Aşım: çubuk dolu, kırmızı yok; turuncu yalnız asim isteyen çubukta (protein gibi alt sınırda değil)
   const a = ui.mezura({ deger: 5000, hedef: 2000 });

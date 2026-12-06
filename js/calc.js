@@ -181,7 +181,7 @@ export const sodyumHedefi = (p = store.get().profil) => (p?.saglik?.tansiyon ? 1
 export const gunlukSodyumSiniri = (p = store.get().profil) => Math.round(sodyumHedefi(p) * SODYUM_PAY);
 
 // Su: referans kilo × 35 ml, 2–3,5 L arası; o gün yapılan hareket kadar ek.
-// Mevcut kilo değil referans kilo: yağ dokusu su ihtiyacını kilo kadar artırmaz (120 kg → ~3,3 L, 4 L değil).
+// Mevcut kilo değil referans kilo: yağ dokusu su ihtiyacını kilo kadar artırmaz (114 kg → ~3,1 L, 4 L değil).
 export const SU_AYAR = { mlKg: 35, alt: 2000, ust: 3500, tekSeferde: 500 };
 export function suHedefi(p, gunVeri) {
   if (p.suHedef) return p.suHedef;
@@ -922,7 +922,7 @@ export function uyarlanabilirTdee(bugun = anahtar()) {
 // Bugün, Öğünler, öneriler, görev ve haftalık bütçe aynı sayıyı buradan alır: plan hedefi + o günün hareket payı.
 // Kurulumun son ekranı ve öğrenme haftasındaki "≈N" ise hareket payı olmadan plan().hedef'i gösterir (günden bağımsız).
 // Not: plan() profilin son kilosuyla ve son ölçülerle (yağ oranı → kg başına enerji) hesaplanır; tartı ya da ölçü
-// girildikçe hedef 10 kcal oynayabilir (ör. 120 kg → 119,1 kg: 2.120 → 2.110). Bu yüzden 1. haftada sayı "≈" ile yazılır.
+// girildikçe hedef 10 kcal oynayabilir (ör. 114 kg → 113,1 kg: 2.020 → 2.010). Bu yüzden 1. haftada sayı "≈" ile yazılır.
 export function gunHedefi(a, pl = plan()) {
   return pl.hedef + hareketEki(a, pl).kcal;
 }

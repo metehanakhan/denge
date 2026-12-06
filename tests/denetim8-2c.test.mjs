@@ -80,7 +80,7 @@ function senaryoC31({ gun = 28, tamam = true, tartiYok = 0 } = {}) {
   const bugun = anahtar();
   store.sifirla();
   store.guncelle((s) => {
-    Object.assign(s.profil, { cinsiyet: 'e', yas: 35, boy: 188, kilo: YENI_TARTI[0], hedefKilo: 95, aktivite: 1.375, hiz: 0.75, saglik: {}, uyarlanabilir: true, kurulum: true });
+    Object.assign(s.profil, { cinsiyet: 'e', yas: 35, boy: 181, kilo: YENI_TARTI[0], hedefKilo: 88, aktivite: 1.375, hiz: 0.75, saglik: {}, uyarlanabilir: true, kurulum: true });
     for (let i = gun; i >= 1; i--) {
       const t = gunEkle(bugun, -i);
       if (i > tartiYok) s.tarti.push({ t, kg: Math.round((YENI_TARTI[0] - (gun - i) * 0.1) * 10) / 10 });

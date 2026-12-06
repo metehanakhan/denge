@@ -18,11 +18,11 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const { store, anahtar, gunEkle, gun } = await import('../js/store.js');
 const calc = await import('../js/calc.js');
 
-// §4 referans kişi: erkek, 35, 188 cm, 120 kg, az hareketli, %0,75/hafta, hedef 95 kg.
+// §4 referans kişi (Sıra 20, yapay örnek): erkek, 35, 181 cm, 114 kg, az hareketli, %0,75/hafta, hedef 88 kg.
 function sifirla(ek = {}) {
   store.sifirla();
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, ...ek });
+    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, ...ek });
   });
 }
 const yakin = (a, b, tol, mesaj) => assert.ok(Math.abs(a - b) <= tol, `${mesaj}: ${a} ≠ ${b} ± ${tol}`);
@@ -30,16 +30,16 @@ const yakin = (a, b, tol, mesaj) => assert.ok(Math.abs(a - b) <= tol, `${mesaj}:
 test('§4 referans değerler', () => {
   sifirla();
   const p = store.get().profil;
-  yakin(calc.bki(p.kilo, p.boy), 33.95, 0.01, 'BKİ');
+  yakin(calc.bki(p.kilo, p.boy), 34.80, 0.01, 'BKİ');
   assert.equal(calc.bkiSinif(calc.bki(p.kilo, p.boy)).ad, 'Obezite 1. derece');
   const pl = calc.plan();
-  assert.equal(pl.bmr, 2205);
-  assert.equal(pl.tdee, 3032);
-  assert.equal(pl.hedef, 2120);
-  yakin(pl.acik, 910, 5, 'Açık');
-  yakin(calc.referansKilo(p), 95.4, 0.1, 'Referans kilo');
-  assert.deepEqual([pl.protein, pl.yag, pl.karb], [153, 66, 228]);
-  yakin(calc.vucutYagi(p, { boyun: 44, karin: 125 }), 35.4, 0.3, 'Navy yağ %');
+  assert.equal(pl.bmr, 2101);
+  assert.equal(pl.tdee, 2889);
+  assert.equal(pl.hedef, 2020);
+  yakin(pl.acik, 867, 5, 'Açık');
+  yakin(calc.referansKilo(p), 88.5, 0.1, 'Referans kilo');
+  assert.deepEqual([pl.protein, pl.yag, pl.karb], [142, 63, 221]);
+  yakin(calc.vucutYagi(p, { boyun: 44, karin: 125 }), 36.6, 0.3, 'Navy yağ %');
 });
 
 test('güvenlik sınırları: taban 1500/1200, açık ≤ 1000 ve ≤ %30', () => {
@@ -50,8 +50,8 @@ test('güvenlik sınırları: taban 1500/1200, açık ≤ 1000 ve ≤ %30', () =
   assert.ok(pl.acik <= 1000 + 10 && pl.acik <= pl.tdee * 0.3 + 10, `açık ${pl.acik}`);
 });
 
-// Senaryo: gerçek harcama 3030, her gün 2120 kcal, ilk 10 günde 2 kg su kaybı, her gün tartı.
-function senaryo({ gunSay, tamam = () => true, kcal = 2120, gercek = 3030, tartiAraligi = 1 }) {
+// Senaryo: gerçek harcama 2890, her gün 2020 kcal, ilk 10 günde 2 kg su kaybı, her gün tartı.
+function senaryo({ gunSay, tamam = () => true, kcal = 2020, gercek = 2890, tartiAraligi = 1 }) {
   const bugun = anahtar();
   store.guncelle((s) => {
     s.tarti = [];
@@ -61,7 +61,7 @@ function senaryo({ gunSay, tamam = () => true, kcal = 2120, gercek = 3030, tarti
       const a = gunEkle(bugun, -(gunSay - i));
       yag += (gercek - kcal) / 7700;
       const su = Math.min(2, i * 0.2);
-      if (i % tartiAraligi === 0) s.tarti.push({ t: a, kg: +(120 - yag - su).toFixed(2) });
+      if (i % tartiAraligi === 0) s.tarti.push({ t: a, kg: +(114 - yag - su).toFixed(2) });
       if (tamam(i)) {
         const g = gun(a);
         g.ogun.kahvalti = [{ id: 'k' + i, k: kcal * 0.3, p: 40, c: 60, f: 20 }];
@@ -70,7 +70,7 @@ function senaryo({ gunSay, tamam = () => true, kcal = 2120, gercek = 3030, tarti
       }
     }
     s.profil.kilo = s.tarti[s.tarti.length - 1].kg;
-    s.profil.kilo = 120; // formül bandı başlangıç kilosuyla aynı kalsın
+    s.profil.kilo = 114; // formül bandı başlangıç kilosuyla aynı kalsın
     delete s.profil.sonTdee;
   });
   return calc.uyarlanabilirHam(bugun);
@@ -89,10 +89,10 @@ test('uyarlanabilir TDEE (Kalman): su kaybına rağmen gerçek harcamaya yaklaş
   sifirla();
   const u28 = senaryo({ gunSay: 28 });
   assert.equal(u28.guven, 'orta');
-  yakin(u28.tdee, 3030, 250, '28. gün');
+  yakin(u28.tdee, 2890, 250, '28. gün');
   for (const gunSay of [42, 60]) {
     const u = senaryo({ gunSay });
-    yakin(u.tdee, 3030, 80, `${gunSay}. gün TDEE`);
+    yakin(u.tdee, 2890, 80, `${gunSay}. gün TDEE`);
     assert.equal(u.guven, 'yuksek');
   }
 });
@@ -100,7 +100,7 @@ test('uyarlanabilir TDEE (Kalman): su kaybına rağmen gerçek harcamaya yaklaş
 test('uyarlanabilir TDEE (Kalman): yalnızca 4 günde bir kayıtta bile yakınsar ama güven daha geç gelir', () => {
   sifirla();
   const u = senaryo({ gunSay: 45, tamam: (i) => i % 4 === 0 });
-  yakin(u.tdee, 3030, 150, 'seyrek kayıt');
+  yakin(u.tdee, 2890, 150, 'seyrek kayıt');
   assert.notEqual(u.guven, 'yuksek');
 });
 
@@ -113,18 +113,18 @@ test('uyarlanabilir TDEE: bekçi — harcama formülün 0,6–1,5 katı dışın
       s.tarti = []; s.gunler = {}; let yag = 0;
       for (let i = 0; i < 45; i++) {
         const a = gunEkle(bugun, -(45 - i));
-        yag += (3030 - 2120) / 7700;
-        s.tarti.push({ t: a, kg: +(120 - yag).toFixed(2) });
-        const g = gun(a); const k = 2120 * 0.3;
+        yag += (2890 - 2020) / 7700;
+        s.tarti.push({ t: a, kg: +(114 - yag).toFixed(2) });
+        const g = gun(a); const k = 2020 * 0.3;
         g.ogun.kahvalti = [{ id: 'k' + i, k: k * 0.3, p: 10, c: 20, f: 5 }]; g.ogun.ogle = [{ id: 'o' + i, k: k * 0.35, p: 10, c: 20, f: 5 }]; g.ogun.aksam = [{ id: 'a' + i, k: k * 0.35, p: 10, c: 20, f: 5 }];
       }
-      s.profil.kilo = 120; delete s.profil.sonTdee;
+      s.profil.kilo = 114; delete s.profil.sonTdee;
     });
     return calc.uyarlanabilirHam(bugun);
   })();
   assert.ok(u.bekci, `T ${u.tdee}`);
   assert.equal(calc.plan().tdeeKaynak, 'formul');
-  assert.equal(calc.plan().hedef, 2120);
+  assert.equal(calc.plan().hedef, 2020);
 });
 
 test('uyarlanabilir TDEE: günlük önbellek, veri değişince yeniden hesap', () => {
@@ -138,11 +138,11 @@ test('uyarlanabilir TDEE: günlük önbellek, veri değişince yeniden hesap', (
   assert.notEqual(calc.uyarlanabilirTdee(bugun), a, 'yeni tartı → yeniden');
 });
 
-test('enerji 2.0: kg başına enerji yağ kütlesinden; §4 referansında açık yine 910 (TDEE %30 sınırı)', () => {
+test('enerji 2.0: kg başına enerji yağ kütlesinden; §4 referansında açık yine 867 (TDEE %30 sınırı)', () => {
   sifirla();
   const pl = calc.plan();
   assert.ok(pl.kgEnerji > 7700 && pl.kgEnerji < 7950, String(pl.kgEnerji));
-  assert.equal(pl.hedef, 2120);
+  assert.equal(pl.hedef, 2020);
   sifirla({ kilo: 75, boy: 175, hedefKilo: 70, hiz: 0.5 });
   assert.ok(calc.plan().kgEnerji < 7500, 'daha az yağda kg başına enerji düşer');
 });
@@ -208,15 +208,15 @@ test('hareket: uyarlanabilir modda eklenmez, formülde taban üstü adım ve egz
   assert.equal(calc.hareketEki(bugun, { ...pl, tdeeKaynak: 'veri' }).kcal, 0, 'veri modunda eklenmez');
 });
 
-test('su: referans kilo × 35 ml, 2–3,5 L, 120 kg için ≈ 3,3 L', () => {
+test('su: referans kilo × 35 ml, 2–3,5 L, 114 kg için ≈ 3,1 L', () => {
   sifirla();
-  assert.equal(calc.suHedefi(store.get().profil), 3300);
+  assert.equal(calc.suHedefi(store.get().profil), 3100);
   sifirla({ kilo: 55, boy: 160, hedefKilo: 52, cinsiyet: 'k' });
   assert.equal(calc.suHedefi(store.get().profil), 2000);
   sifirla({ kilo: 200, boy: 200, hedefKilo: 110 });
   assert.equal(calc.suHedefi(store.get().profil), 3500);
   sifirla();
-  assert.equal(calc.suHedefi(store.get().profil, { hareket: [{ dk: 60 }] }), 4000, '60 dk hareket +700 ml');
+  assert.equal(calc.suHedefi(store.get().profil, { hareket: [{ dk: 60 }] }), 3800, '60 dk hareket +700 ml');
 });
 
 test('program: 28 gün, her gün 1–3 görev, sonra rutin; görevler veriden işaretlenir', async () => {
@@ -234,7 +234,7 @@ test('program: 28 gün, her gün 1–3 görev, sonra rutin; görevler veriden i�
   assert.deepEqual(g1.gorevler.map((x) => x.id), ['tarti', 'olcu', 'yaz']);
   assert.equal(pr.gunTamamMi(bugun), false);
   store.guncelle((s) => {
-    s.tarti.push({ t: bugun, kg: 120 });
+    s.tarti.push({ t: bugun, kg: 114 });
     s.olcum.push({ t: bugun, boyun: 44, bel: 120, karin: 125, kalca: 117 });
     for (const o of ['kahvalti', 'ogle', 'aksam']) gun(bugun).ogun[o] = [{ id: o, k: 500, p: 30, c: 50, f: 15 }];
   });
@@ -268,9 +268,9 @@ test('program: hedef görevi yalnızca gün tamamlanınca ve bütçe içindeyse 
 // ---------- Prompt 0: öğün bütçesi, menüler, el ölçüsü, rozetler ----------
 test('öğün bütçesi: %25/30/30/15, toplam hedefe eşit; geçersiz dağılımda varsayılana döner', () => {
   sifirla();
-  const b = calc.ogunButceleri(2120);
-  assert.deepEqual(b, { kahvalti: 530, ogle: 636, aksam: 636, ara: 318 });
-  assert.equal(Object.values(b).reduce((x, y) => x + y, 0), 2120);
+  const b = calc.ogunButceleri(2020);
+  assert.deepEqual(b, { kahvalti: 505, ogle: 606, aksam: 606, ara: 303 });
+  assert.equal(Object.values(b).reduce((x, y) => x + y, 0), 2020);
   sifirla({ ogunDagilim: { kahvalti: 20, ogle: 40, aksam: 30, ara: 10 } });
   assert.equal(calc.ogunButceleri(2000).ogle, 800);
   sifirla({ ogunDagilim: { kahvalti: 50, ogle: 50, aksam: 50, ara: 0 } });
@@ -279,7 +279,7 @@ test('öğün bütçesi: %25/30/30/15, toplam hedefe eşit; geçersiz dağılım
 
 test('haftalık bütçe: pazartesiden bugüne kayıtlı günlerin toplamı', () => {
   sifirla({ uyarlanabilir: false });
-  store.guncelle((s) => { s.gunler = {}; s.tarti = [{ t: anahtar(), kg: 120 }]; });
+  store.guncelle((s) => { s.gunler = {}; s.tarti = [{ t: anahtar(), kg: 114 }]; });
   const bugun = anahtar();
   const hb0 = calc.haftalikButce(bugun);
   const gunSayisi = hb0.gunSayisi;
@@ -289,8 +289,8 @@ test('haftalık bütçe: pazartesiden bugüne kayıtlı günlerin toplamı', () 
   const hb = calc.haftalikButce(bugun);
   assert.equal(hb.gunSay, gunSayisi);
   assert.equal(hb.yenen, 2000 * gunSayisi);
-  assert.equal(hb.butce, 2120 * gunSayisi);
-  assert.equal(hb.fark, 120 * gunSayisi);
+  assert.equal(hb.butce, 2020 * gunSayisi);
+  assert.equal(hb.fark, 20 * gunSayisi);
 });
 
 test('tansiyon işaretliyse sodyum hedefi 1.500 mg', () => {
@@ -305,7 +305,7 @@ test('hazır menüler: en az 14 gün, her öğün bütçesinin ±%12, toplam hed
   sifirla();
   assert.ok(m.MENULER.length >= 14);
   assert.deepEqual(new Set(m.MENULER.map((x) => x.tur)), new Set(['ev', 'is', 'disarida', 'misafir', 'hafta-sonu']));
-  for (const hedef of [1500, 2120, 2600]) {
+  for (const hedef of [1500, 2020, 2600]) {
     for (const menu of m.MENULER) {
       const o = m.menuOlcekle(menu, hedef, store.get().profil);
       for (const [og, v] of Object.entries(o.ogunler)) {
@@ -323,8 +323,8 @@ test('hazır menü bugüne eklenince öğün toplamları bütçeleri dolduruyor'
   sifirla();
   const bugun = anahtar();
   store.guncelle((s) => { s.gunler = {}; });
-  menuyuEkle(MENULER[0], bugun, 2120, store.get().profil);
-  const b = calc.ogunButceleri(2120);
+  menuyuEkle(MENULER[0], bugun, 2020, store.get().profil);
+  const b = calc.ogunButceleri(2020);
   const g = store.get().gunler[bugun];
   for (const og of ['kahvalti', 'ogle', 'aksam', 'ara']) {
     const k = calc.ogunToplam(g.ogun[og]).k;
@@ -388,7 +388,7 @@ test('öğrenme haftası ve öneri tekrarı: görevde olan konu önerilerde yok'
 
 test('rozetler: ilk tam gün, 7 gün seri, ilk kg, %5, bel −5 cm', async () => {
   const r = await import('../js/rozet.js');
-  sifirla({ baslangicKilo: 120 });
+  sifirla({ baslangicKilo: 114 });
   const bugun = anahtar();
   store.guncelle((s) => { s.gunler = {}; s.tarti = []; s.olcum = []; s.rozetler = {}; });
   assert.equal(r.rozetDurumu().filter((x) => x.kazanildi).length, 0);
@@ -397,7 +397,7 @@ test('rozetler: ilk tam gün, 7 gün seri, ilk kg, %5, bel −5 cm', async () =>
       const a = gunEkle(bugun, -i);
       for (const o of ['kahvalti', 'ogle', 'aksam']) gun(a).ogun[o] = [{ id: o + i, k: 600, p: 30, c: 60, f: 20 }];
     }
-    for (let i = 0; i < 60; i++) s.tarti.push({ t: gunEkle(bugun, i - 59), kg: 120 - i * 0.12 });
+    for (let i = 0; i < 60; i++) s.tarti.push({ t: gunEkle(bugun, i - 59), kg: 114 - i * 0.12 });
     s.olcum = [{ t: gunEkle(bugun, -40), bel: 120 }, { t: bugun, bel: 114.5 }];
   });
   const d = Object.fromEntries(r.rozetDurumu().map((x) => [x.id, x.kazanildi]));
@@ -418,10 +418,10 @@ test('rozetler: ilk tam gün, 7 gün seri, ilk kg, %5, bel −5 cm', async () =>
 
 test('kurulum: sağlık notları', async () => {
   const k = await import('../js/views/kurulum.js');
-  const p = { kilo: 120, boy: 188, saglik: {} };
-  assert.equal(k.doktorNotlari(p).length, 0, 'BKİ 34, sağlık sorunu yok');
+  const p = { kilo: 114, boy: 181, saglik: {} };
+  assert.equal(k.doktorNotlari(p).length, 0, 'BKİ 34,8, sağlık sorunu yok');
   assert.equal(k.doktorNotlari({ ...p, saglik: { diyabet: true, tansiyon: true } }).length, 2);
-  assert.equal(k.doktorNotlari({ kilo: 130, boy: 188, saglik: {} }).length, 1, 'BKİ 35 ve üstü notu');
+  assert.equal(k.doktorNotlari({ kilo: 130, boy: 181, saglik: {} }).length, 1, 'BKİ 35 ve üstü notu');
 });
 
 test('sürüm: sw.js, js/surum.js ve package.json aynı; karşılaştırma doğru', async () => {
@@ -479,27 +479,27 @@ test('Health Connect birleştirme: elle girilen öncelikli, HC işaretli', async
   const dun = gunEkle(bugun, -1);
   const once = gunEkle(bugun, -2);
   store.guncelle((s) => {
-    s.gunler = {}; s.tarti = [{ t: once, kg: 120 }];
+    s.gunler = {}; s.tarti = [{ t: once, kg: 114 }];
     gun(dun).adim = 4000; // elle
   });
   let n;
   store.guncelle((s) => {
     n = hcBirlestir(s, [{ t: bugun, deger: 8123.4 }, { t: dun, deger: 9000 }], [
-      { t: once, kg: 121.3, zaman: 1 }, { t: dun, kg: 119.84, zaman: 1 }, { t: dun, kg: 119.5, zaman: 2 },
+      { t: once, kg: 115.3, zaman: 1 }, { t: dun, kg: 113.84, zaman: 1 }, { t: dun, kg: 113.5, zaman: 2 },
     ]);
   });
   const s = store.get();
   assert.equal(s.gunler[bugun].adim, 8123);
   assert.equal(s.gunler[bugun].adimKaynak, 'hc');
   assert.equal(s.gunler[dun].adim, 4000, 'elle girilen adım ezilmez');
-  assert.equal(s.tarti.find((x) => x.t === once).kg, 120, 'elle girilen tartı ezilmez');
-  assert.deepEqual(s.tarti.find((x) => x.t === dun), { t: dun, kg: 119.5, kaynak: 'hc' }, 'günün son ölçümü');
-  assert.equal(s.profil.kilo, 119.5);
+  assert.equal(s.tarti.find((x) => x.t === once).kg, 114, 'elle girilen tartı ezilmez');
+  assert.deepEqual(s.tarti.find((x) => x.t === dun), { t: dun, kg: 113.5, kaynak: 'hc' }, 'günün son ölçümü');
+  assert.equal(s.profil.kilo, 113.5);
   assert.ok(n >= 2);
   // Elle tartı HC kaydını ezer ve kaynağı kaldırır
   const { tartiKaydet } = await import('../js/store.js');
-  tartiKaydet(dun, 119.2);
-  assert.deepEqual(store.get().tarti.find((x) => x.t === dun), { t: dun, kg: 119.2 });
+  tartiKaydet(dun, 113.2);
+  assert.deepEqual(store.get().tarti.find((x) => x.t === dun), { t: dun, kg: 113.2 });
 });
 
 test('şablon: kaydet, tek dokunuşla ekle; son günlerde aynı öğün', async () => {
@@ -769,7 +769,7 @@ test('sağlık: form testi farkı ilk teste göre; kas koruma %35 uyarısı', as
   const bugun = anahtar();
   const once = gunEkle(bugun, -28);
   store.guncelle((s) => {
-    s.tarti = []; for (let i = 0; i <= 28; i++) s.tarti.push({ t: gunEkle(once, i), kg: 120 - (4 * i) / 28 });
+    s.tarti = []; for (let i = 0; i <= 28; i++) s.tarti.push({ t: gunEkle(once, i), kg: 114 - (4 * i) / 28 });
     s.olcum = [{ t: once, boyun: 44, karin: 125 }, { t: bugun, boyun: 44, karin: 121 }];
   });
   const k = sg.kasKoruma();
@@ -969,13 +969,13 @@ test('koç: gerçekçi beklenti aralığı ve plato', async () => {
   // 5 hafta: haftalık kayıp 1,2 / 0,4 / 0,8 / 0,6 / 0,9 kg (yeniden eskiye son 4 hafta değişken)
   const kayip = [0.9, 0.6, 0.8, 0.4, 1.2];
   const tarti = [];
-  let kg = 120;
+  let kg = 114;
   for (let d = 35; d >= 0; d--) {
     const hafta = Math.floor(d / 7);
     kg -= (kayip[Math.min(4, hafta)] || 0.8) / 7;
     tarti.push({ t: gunEkle(bugun, -d), kg: Math.round(kg * 10) / 10 });
   }
-  store.guncelle((s) => { s.tarti = tarti; s.profil.hedefKilo = 95; });
+  store.guncelle((s) => { s.tarti = tarti; s.profil.hedefKilo = 88; });
   const b = k.beklentiAraligi(bugun);
   assert.ok(!b.yetersiz && b.hafta === 4);
   assert.ok(b.iyimser.hiz > b.kotumser.hiz, 'aralık var');
@@ -991,7 +991,7 @@ test('koç: gerçekçi beklenti aralığı ve plato', async () => {
   store.guncelle((s) => { s.profil.mod = 'bakim'; });
   assert.equal(k.plato(bugun), null, 'bakım modunda plato uyarısı yok');
   // Kısa veri: yetersiz ve su açıklaması
-  store.guncelle((s) => { s.profil.mod = undefined; s.tarti = [{ t: gunEkle(bugun, -5), kg: 120 }, { t: bugun, kg: 117.6 }]; });
+  store.guncelle((s) => { s.profil.mod = undefined; s.tarti = [{ t: gunEkle(bugun, -5), kg: 114 }, { t: bugun, kg: 111.6 }]; });
   assert.equal(k.beklentiAraligi(bugun).yetersiz, true);
   assert.match(k.suAciklamasi(bugun).metin, /su ve glikojen/);
   assert.equal(k.plato(bugun), null);
@@ -1004,7 +1004,7 @@ test('modlar: bakıma kademeli geçiş, diyet molası ve dönüş; hedef kalori 
   const kayip = calc.plan();
   assert.equal(kayip.mod.mod, 'kayip');
   const tdee = kayip.tdee;
-  const acikK = Math.min((120 * 0.75 * 7700) / 100 / 7, 1000, tdee * 0.3);
+  const acikK = Math.min((114 * 0.75 * 7700) / 100 / 7, 1000, tdee * 0.3);
   yakin(kayip.hedef, Math.round((tdee - acikK) / 10) * 10, 0, 'kilo verme hedefi');
   // Bakım: 3 haftada açık kapanır (1/3, 2/3, tamamı)
   m.bakimaGec(bugun, { hafta: 3, kilo: 96 });
@@ -1107,7 +1107,7 @@ test('CSV: UTF-8 BOM, noktalı virgül, ondalık virgül, kaçış', async () =>
   sifirla();
   const bugun = anahtar();
   store.guncelle((s) => {
-    s.tarti = [{ t: gunEkle(bugun, -1), kg: 120.2 }, { t: bugun, kg: 119.8 }];
+    s.tarti = [{ t: gunEkle(bugun, -1), kg: 114.2 }, { t: bugun, kg: 113.8 }];
     s.olcum = [{ t: bugun, bel: 118.5, boyun: 44 }];
     gun(bugun).ogun.ogle.push({ id: 'a', ad: 'Mercimek çorbası', k: 175, p: 9, c: 25, f: 4, l: 6, s: 600 });
     s.saglikVeri = { tansiyon: [{ t: bugun, buyuk: 132, kucuk: 84, nabiz: 72 }], tahlil: [{ t: bugun, ldl: 142, hba1c: 5.8 }] };
@@ -1116,7 +1116,7 @@ test('CSV: UTF-8 BOM, noktalı virgül, ondalık virgül, kaçış', async () =>
   assert.deepEqual(Object.keys(d), ['kiloa-tarti.csv', 'kiloa-olculer.csv', 'kiloa-gunluk.csv', 'kiloa-saglik.csv', 'kiloa-giysi-olculeri.csv']);
   const satir = (ad) => d[ad].replace('﻿', '').trim().split('\r\n');
   assert.equal(satir('kiloa-tarti.csv').length, 3);
-  assert.match(satir('kiloa-tarti.csv')[2], /^\d{4}-\d\d-\d\d;119,8;/);
+  assert.match(satir('kiloa-tarti.csv')[2], /^\d{4}-\d\d-\d\d;113,8;/);
   assert.ok(satir('kiloa-olculer.csv')[1].includes(';118,5;'));
   assert.match(satir('kiloa-gunluk.csv')[1], new RegExp(`^${bugun};175;9;25;4;6;600;`));
   const sg = satir('kiloa-saglik.csv');
@@ -1130,7 +1130,7 @@ test('rapor: dönem özeti doğru, tek sayfa HTML', async () => {
   sifirla();
   const bugun = anahtar();
   store.guncelle((s) => {
-    for (let i = 0; i < 60; i++) s.tarti.push({ t: gunEkle(bugun, -59 + i), kg: 120 - i * 0.1 });
+    for (let i = 0; i < 60; i++) s.tarti.push({ t: gunEkle(bugun, -59 + i), kg: 114 - i * 0.1 });
     s.olcum = [{ t: gunEkle(bugun, -50), bel: 122, boyun: 45 }, { t: gunEkle(bugun, -20), bel: 119 }, { t: gunEkle(bugun, -2), bel: 117, boyun: 44 }];
     for (let i = 0; i < 10; i++) { const g = gun(gunEkle(bugun, -i)); g.ogun.kahvalti.push({ id: 'k' + i, ad: 'x', k: 600, p: 30, c: 60, f: 20, l: 8, s: 900 }); g.ogun.ogle.push({ id: 'o' + i, ad: 'y', k: 700, p: 40, c: 70, f: 20, l: 10, s: 1000 }); g.ogun.aksam.push({ id: 'a' + i, ad: 'z', k: 700, p: 50, c: 60, f: 20, l: 7, s: 800 }); }
     s.saglikVeri = { tansiyon: [{ t: gunEkle(bugun, -10), buyuk: 140, kucuk: 90 }, { t: gunEkle(bugun, -3), buyuk: 130, kucuk: 80 }, { t: gunEkle(bugun, -45), buyuk: 160, kucuk: 100 }], uyku: [{ t: bugun, saat: 7 }, { t: gunEkle(bugun, -1), saat: 6 }] };
@@ -1315,8 +1315,8 @@ test('koçluk kuralları: 28. gün erken yanıt (≥ %2 kutlama, < %2 kayıt do�
     sifirla();
     store.guncelle((s) => {
       s.program.baslangic = gunEkle(bugun, -gunSay);
-      s.profil.baslangicKilo = 120;
-      s.tarti = Array.from({ length: gunSay + 1 }, (_, i) => ({ t: gunEkle(bugun, -gunSay + i), kg: +(120 - (kayipKg * i) / gunSay).toFixed(2) }));
+      s.profil.baslangicKilo = 114;
+      s.tarti = Array.from({ length: gunSay + 1 }, (_, i) => ({ t: gunEkle(bugun, -gunSay + i), kg: +(114 - (kayipKg * i) / gunSay).toFixed(2) }));
     });
   };
   kur(4); // 30 günde 4 kg → trend ~%2,5+
@@ -1345,8 +1345,8 @@ test('koçluk kuralları: 28. gün erken yanıt (≥ %2 kutlama, < %2 kayıt do�
   sifirla({ uyarlanabilir: false });
   store.guncelle((s) => {
     s.program.baslangic = gunEkle(bugun, -56);
-    for (let i = 0; i < 56; i++) s.tarti.push({ t: gunEkle(bugun, -56 + i), kg: 120 - i * 0.08 });
-    s.profil.kilo = 115.5;
+    for (let i = 0; i < 56; i++) s.tarti.push({ t: gunEkle(bugun, -56 + i), kg: 114 - i * 0.08 });
+    s.profil.kilo = 109.5;
   });
   assert.equal(m.molaOnerisi(store.get(), bugun), false, 'açlık yokken 8. haftada öneri yok');
   store.guncelle(() => { gun(gunEkle(bugun, -1)).ogun.aksam.push({ id: 'a', ad: 'Çorba', k: 200, p: 8, c: 20, f: 6, aclik: 9 }); });
@@ -1388,7 +1388,7 @@ test('seri: kayıt günü (öğün, su ya da tartı); haftada 1 dondurma; 2 gün
 
 test('uyku apnesi sorusu: boyun ≥ 43 (E) / ≥ 41 (K) ve BKİ ≥ 30; tek seferlik soru, evetse doktor kartı', async () => {
   const sg = await import('../js/saglik.js');
-  sifirla({ uyarlanabilir: false }); // 188 cm, 120 kg: BKİ 34
+  sifirla({ uyarlanabilir: false }); // 181 cm, 114 kg: BKİ 34,8
   store.guncelle((s) => { s.olcum = [{ t: anahtar(), boyun: 42.5 }]; });
   assert.equal(sg.apneDurumu(), null, 'boyun 42,5: sorulmaz');
   store.guncelle((s) => { s.olcum.push({ t: anahtar(), boyun: 43 }); });
@@ -1446,7 +1446,7 @@ test('haftalık kontrol: yeterlilik kapısı (4 tamamlanmış gün, 3 tartı)', 
       s.gunler = {}; s.tarti = [];
       s.kontroller = [{ t: gunEkle(kg, -7), hedef: 2200 }];
       for (let i = 1; i <= gunSay; i++) gun(gunEkle(kg, -i)).tamam = true;
-      for (let i = 1; i <= tartiSay; i++) s.tarti.push({ t: gunEkle(kg, -i), kg: 120 - i * 0.1 });
+      for (let i = 1; i <= tartiSay; i++) s.tarti.push({ t: gunEkle(kg, -i), kg: 114 - i * 0.1 });
       s.tarti.sort((a, b) => a.t.localeCompare(b.t));
     });
   };
@@ -1468,7 +1468,7 @@ test('haftalık kontrol: yeterlilik kapısı (4 tamamlanmış gün, 3 tartı)', 
 test('enerji günleri: her güne hafta sonu bilgisi (hs) eklenir', () => {
   sifirla();
   const b = anahtar();
-  store.guncelle((s) => { s.tarti = Array.from({ length: 14 }, (_, i) => ({ t: gunEkle(b, i - 14), kg: 120 })); });
+  store.guncelle((s) => { s.tarti = Array.from({ length: 14 }, (_, i) => ({ t: gunEkle(b, i - 14), kg: 114 })); });
   const { gunler } = calc.enerjiGunleri(b);
   assert.equal(gunler.length, 14);
   for (const g of gunler) { const d = new Date(g.t + 'T12:00:00').getDay(); assert.equal(g.hs, d === 0 || d === 6, g.t); }

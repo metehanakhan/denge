@@ -19,7 +19,7 @@ const bellekAyna = () => {
   const a = { kayit: null, yazim: 0, oku: async () => a.kayit, yaz: async (k) => { a.kayit = k; a.yazim++; }, sil: async () => { a.kayit = null; } };
   return a;
 };
-const iyiVeri = (ad = 'Deniz') => ({ v: 2, profil: { ad, kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 112.2, hedefKilo: 95 }, tarti: [{ t: '2026-11-01', kg: 115 }, { t: '2026-12-01', kg: 112.2 }], gunler: {}, olcum: [{ t: '2026-11-20', bel: 118.5 }] });
+const iyiVeri = (ad = 'Deniz') => ({ v: 2, profil: { ad, kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 112.2, hedefKilo: 88 }, tarti: [{ t: '2026-11-01', kg: 115 }, { t: '2026-12-01', kg: 112.2 }], gunler: {}, olcum: [{ t: '2026-11-20', bel: 118.5 }] });
 let no = 0;
 // Her senaryo kendi store örneğiyle (açılıştaki localStorage hâli farklı)
 async function yeniStore(ham) {

@@ -26,7 +26,7 @@ function profil({ yeni = true, gun = 0, ...ek } = {}) {
   const bas = gunEkle(anahtar(), -gun);
   store.sifirla();
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: false, baslangicTarih: bas, saglik: {}, ...ek });
+    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: false, baslangicTarih: bas, saglik: {}, ...ek });
     if (yeni) { s.profil.tanis = {}; s.profil.proteinKademe = true; }
     s.program = { aktif: true, baslangic: bas, isaret: {}, kutlanan: {} };
   });
@@ -113,31 +113,31 @@ test('ilk günlerin soruları: "Evet, saydım" programı kapatır, sorular süre
 });
 
 test('kademeli protein: 1., 3., 5. hafta; böbrek; tam hedefle başla; deneyimli', () => {
-  const ref = 95.44; // §4 referans kilo (bkiKilo 27, 188 cm)
+  const ref = 88.45; // §4 referans kilo (bkiKilo 27, 181 cm; Sıra 20 yapay örnek)
   // Yeni kurulumda varsayılan kademe: deneyim cevabı gelmeden de (null) ve "Hayır, ilk kez" (yok) aynı
   const pro = (ek) => { profil({ deneyim: null, ...ek }); return calc.plan(); };
   let pl = pro({ gun: 0 });
   assert.equal(pl.protein, Math.round(calc.referansKilo(store.get().profil) * 1.2));
-  assert.equal(pl.protein, 115, '1. hafta 1,2 × 95,4 kg');
+  assert.equal(pl.protein, 106, '1. hafta 1,2 × 88,5 kg');
   assert.deepEqual([pl.proteinGKg, pl.proteinArtacak], [1.2, 2]);
-  assert.equal(pro({ gun: 13 }).protein, 115, '2. haftanın son günü hâlâ 1,2');
+  assert.equal(pro({ gun: 13 }).protein, 106, '2. haftanın son günü hâlâ 1,2');
   pl = pro({ gun: 14 });
   assert.deepEqual([pl.protein, pl.proteinGKg, pl.proteinArtacak], [Math.round(ref * 1.4), 1.4, 4], '3. hafta 1,4');
-  assert.equal(pro({ gun: 27 }).protein, 134);
+  assert.equal(pro({ gun: 27 }).protein, 124);
   pl = pro({ gun: 28 });
-  assert.deepEqual([pl.protein, pl.proteinGKg, pl.proteinArtacak], [153, 1.6, null], '5. hafta 1,6 (§4: 153 g)');
+  assert.deepEqual([pl.protein, pl.proteinGKg, pl.proteinArtacak], [142, 1.6, null], '5. hafta 1,6 (§4: 142 g)');
   // Böbrek her zaman önce: 0,8 g/kg hedef kilo, kademe aşamaz
   pl = pro({ gun: 0, saglik: { bobrek: true } });
-  assert.equal(pl.protein, Math.round(95 * 0.8));
+  assert.equal(pl.protein, Math.round(88 * 0.8));
   assert.equal(pl.proteinArtacak, null);
-  assert.equal(pro({ gun: 28, saglik: { bobrek: true } }).protein, 76);
+  assert.equal(pro({ gun: 28, saglik: { bobrek: true } }).protein, 70);
   assert.equal(pro({ gun: 0, saglik: { bobrek: true }, proteinElle: 60 }).protein, 60, 'doktorun değeri');
   // "Tam hedefle başla"
-  assert.equal(pro({ gun: 0, proteinTam: true }).protein, 153);
+  assert.equal(pro({ gun: 0, proteinTam: true }).protein, 142);
   // "Hayır, ilk kez" bir şey değiştirmez; "Evet, saydım" tam hedefe çıkarır (hedef düşmez, yalnız artar)
-  assert.equal(pro({ gun: 0, deneyim: 'yok' }).protein, 115);
-  assert.equal(pro({ gun: 0, deneyim: 'var' }).protein, 153);
-  assert.equal(pro({ gun: 14, deneyim: 'var' }).protein, 153);
+  assert.equal(pro({ gun: 0, deneyim: 'yok' }).protein, 106);
+  assert.equal(pro({ gun: 0, deneyim: 'var' }).protein, 142);
+  assert.equal(pro({ gun: 14, deneyim: 'var' }).protein, 142);
   // Satır metni ≤ 60 karakter; Ayarlar seçeneği var
   const b = oku('js/views/bugun.js');
   const m = b.match(/>(Hedef \$\{pl\.proteinArtacak\}\. haftadan sonra artacak)</);
@@ -165,8 +165,8 @@ test('1.14 taslağı: eski adım 0–15 doğru ekrana döner, sağlık ekranı h
   };
   assert.equal(k.ESKI_EKRANLAR.length, 16);
   k.ESKI_EKRANLAR.forEach((eski, adim) => {
-    const yok = k.EKRANLAR[k.taslakAdimi({ adim, t: { kilo: 120 } })];
-    const var_ = k.EKRANLAR[k.taslakAdimi({ adim, t: { kilo: 120, saglikSoruldu: true } })];
+    const yok = k.EKRANLAR[k.taslakAdimi({ adim, t: { kilo: 114 } })];
+    const var_ = k.EKRANLAR[k.taslakAdimi({ adim, t: { kilo: 114, saglikSoruldu: true } })];
     assert.deepEqual([yok, var_], beklenen[eski], `eski adım ${adim} (${eski})`);
     assert.ok(k.EKRANLAR.indexOf(yok) <= S, `eski adım ${adim}: sağlık atlanmadı`);
   });
@@ -190,12 +190,12 @@ test('1.14 taslak kalıntısı: cevabı olan soru yeniden sorulmaz', () => {
   cevapla('deneyim', 'kurulum', { deneyim: 'var' });
   store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'deneyim'; });
   assert.equal(pr.tanisSorusu(anahtar(), store.get(), { bildirim: false }).id, 'neden', 'deneyim sorulmaz; kurulumdaki cevap bugünün sorusu sayılmaz');
-  assert.equal(calc.plan().protein, 153, 'taslakta "Evet" diyen tam hedefle başlar');
+  assert.equal(calc.plan().protein, 142, 'taslakta "Evet" diyen tam hedefle başlar');
 });
 
 test('eski profil göç etmez: 1.14 yedeği tam protein, soru yok', () => {
   profil({ yeni: false, gun: 2, deneyim: 'yok', saat: 'yok', neden: 'sağlık' });
-  assert.equal(calc.plan().protein, 153, 'deneyim yok ama proteinKademe alanı yok: tam hedef');
+  assert.equal(calc.plan().protein, 142, 'deneyim yok ama proteinKademe alanı yok: tam hedef');
   assert.equal(pr.tanisSorusu(anahtar(), store.get(), { bildirim: true }), null, 'eski profile soru sorulmaz');
   assert.ok(!pr.gununGorevleri(anahtar()).gorevler.some((g) => g.tanis));
   // Yedekten içe aktarma (göç) da alan eklemez
@@ -205,10 +205,10 @@ test('eski profil göç etmez: 1.14 yedeği tam protein, soru yok', () => {
   assert.equal(g.profil.proteinKademe, undefined);
   assert.equal(g.profil.tanis, undefined);
   store.iceAktar(JSON.stringify(v));
-  assert.equal(calc.plan().protein, 153);
+  assert.equal(calc.plan().protein, 142);
   // §4 referans değerleri korunur
   const pl = calc.plan();
-  assert.deepEqual([pl.bmr, pl.tdee, pl.hedef, pl.protein], [2205, 3032, 2120, 153]);
+  assert.deepEqual([pl.bmr, pl.tdee, pl.hedef, pl.protein], [2101, 2889, 2020, 142]);
 });
 
 test('kademeli protein sınırları (koordinatör kararları 9): geçiş günleri, kilo düşerken hedef inmez, Ramazan ve insülin', () => {
@@ -221,7 +221,7 @@ test('kademeli protein sınırları (koordinatör kararları 9): geçiş günler
   // Kilo düşerken (günde 0,12 kg, 60 gün) gram hedefi önceki günden aşağı inmez
   let once = 0;
   for (let g = 0; g <= 60; g++) {
-    const p = pro({ gun: g, kilo: 120 - 0.12 * g });
+    const p = pro({ gun: g, kilo: 114 - 0.12 * g });
     assert.ok(p.protein >= once, `gün ${g}: ${p.protein} g < önceki ${once} g`);
     once = p.protein;
   }

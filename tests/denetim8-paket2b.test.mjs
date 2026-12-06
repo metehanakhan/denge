@@ -150,7 +150,7 @@ test('C8: 7 tartıdan azsa noktalar ince çizgiyle bağlı, kesikli taban; yaln�
   const ilk = /<circle class="g-nokta" cx="[\d.]+" cy="([\d.]+)"/.exec(svg)[1];
   assert.equal(taban[1], ilk, 'taban ilk tartının hizasında');
   assert.equal((svg.match(/<text/g) || []).length, 1);
-  assert.match(svg, />119,\d kg<\/text>/);
+  assert.match(svg, />113,\d kg<\/text>/);
   // Kalıp: Bugün, İlerleme ve haftanın özeti aynı çizimi kullanır, eski yükseklikler (64/120/52) küçüldü
   for (const [f, y] of [['js/views/bugun.js', 44], ['js/views/ilerleme.js', 72], ['js/program.js', 40]]) {
     assert.match(readFileSync(join(KOK, f), 'utf8'), new RegExp(`tartiNoktalari\\(kOz\\.noktalar, \\{ yAralik: kOz\\.yAralik, genislik: w, yukseklik: ${y},`), f);

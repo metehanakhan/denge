@@ -22,7 +22,7 @@ const { store, anahtar, gunEkle, gun } = await import('../js/store.js');
 test('1: haftalık özet ortalaması yarım bugünü saymaz', async () => {
   const { haftaOzeti } = await import('../js/program.js');
   store.sifirla();
-  store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75 }); });
+  store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75 }); });
   const b = anahtar();
   const yaz = (a, k) => store.guncelle(() => { gun(a).ogun.ogle = [{ id: 'x' + a, ad: 'x', k, p: 0, c: 0, f: 0 }]; });
   // Sıra 9 / P1-7: "biten" gün = tamamlanmış gün (geçmişte yalnız bir öğün yazılan gün de sayılmaz)

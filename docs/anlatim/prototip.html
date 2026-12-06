@@ -60,7 +60,7 @@ h1{color:var(--guclu);font-size:20px;font-weight:700}
   <div class="ekran"><h3 class="eb">Daha</h3>
 <div class="satir"><b>Health Connect</b><span>Bağlı değil</span><i data-ac="saat">?</i></div>
 <div class="satir"><b>Bildirimler</b><span>Kapalı</span><i data-ac="bildirim">?</i></div>
-<div class="satir"><b>Günlük kalori hedefi</b><span>2.120 kcal</span><i data-ac="kalori">?</i></div>
+<div class="satir"><b>Günlük kalori hedefi</b><span>2.020 kcal</span><i data-ac="kalori">?</i></div>
 <div class="satir"><b>Tema</b><span>Koyu</span></div><div class="satir"><b>Yedekle</b><span></span></div></div>
   <div class="hikaye" id="hk">
    <div class="pencere">
@@ -98,8 +98,8 @@ const KONULAR = {
       h: 'Kalori, vücudunun yakıtı', p: 'Yediğin her şey enerji verir. Bu enerjinin birimi kalori (kcal).' },
     { g: `<svg viewBox="0 0 300 260"><g transform="translate(150 130)"><circle r="92" fill="#1A2547"/><g class="belir"><circle cx="-40" cy="-26" r="40" fill="#FF7A59"/><text x="-40" y="-21" text-anchor="middle" fill="#101833" font-weight="800" font-size="14">GİREN</text></g><g class="belir" style="animation-delay:.4s"><circle cx="34" cy="26" r="54" fill="#34D399"/><text x="34" y="31" text-anchor="middle" fill="#101833" font-weight="800" font-size="14">HARCANAN</text></g></g></svg>`,
       h: 'Giren < harcanan = kilo verirsin', p: 'Gün boyu harcadığından biraz azını yediğinde vücut eksiği yağ deposundan tamamlar.' },
-    { g: halka(.7, '#FF7A59', '<text x="110" y="104" text-anchor="middle" fill="#fff" font-size="34" font-weight="800" class="sayac">2.120</text><text x="110" y="130" text-anchor="middle" fill="#8A95BC" font-size="14">günlük hedefin</text>'),
-      h: 'Senin günlük bütçen: 2.120 kcal', p: 'Harcaman yaklaşık 3.030 kcal. Aradaki ~900 kcal, haftada ~0,8 kg yağ demek.', k: 'Hedef, tartı trendine göre kendini ayarlar.' },
+    { g: halka(.7, '#FF7A59', '<text x="110" y="104" text-anchor="middle" fill="#fff" font-size="34" font-weight="800" class="sayac">2.020</text><text x="110" y="130" text-anchor="middle" fill="#8A95BC" font-size="14">günlük hedefin</text>'),
+      h: 'Senin günlük bütçen: 2.020 kcal', p: 'Harcaman yaklaşık 2.890 kcal. Aradaki ~870 kcal, haftada ~0,8 kg yağ demek.', k: 'Hedef, tartı trendine göre kendini ayarlar.' },
     { g: `<svg viewBox="0 0 300 260"><g class="belir"><rect x="40" y="60" width="220" height="56" rx="16" fill="#22305A"/><text x="62" y="94" fill="#fff" font-size="17" font-weight="700">Menemen</text><text x="238" y="94" fill="#FF7A59" font-size="17" font-weight="800" text-anchor="end">263</text></g><g class="belir" style="animation-delay:.35s"><rect x="40" y="128" width="220" height="56" rx="16" fill="#22305A"/><text x="62" y="162" fill="#fff" font-size="17" font-weight="700">1 simit</text><text x="238" y="162" fill="#FF7A59" font-size="17" font-weight="800" text-anchor="end">330</text></g><circle cx="248" cy="214" r="22" fill="#FF7A59" class="belir" style="animation-delay:.7s"/><text x="248" y="221" text-anchor="middle" fill="#101833" font-size="24" font-weight="800" class="belir" style="animation-delay:.7s">+</text></svg>`,
       h: 'Sen sadece yaz, hesabı Denge yapar', p: 'Yediğini yazman yeter: kaloriyi, proteini ve kalan bütçeni anında görürsün.', e: 'Bir öğün ekle' },
   ]},
@@ -117,7 +117,7 @@ const KONULAR = {
     { g: `<svg viewBox="0 0 300 240"><g class="belir"><circle cx="80" cy="110" r="44" fill="#FF7A59"/><text x="80" y="116" text-anchor="middle" fill="#101833" font-weight="800" font-size="15">YUMURTA</text></g><g class="belir" style="animation-delay:.3s"><circle cx="160" cy="80" r="38" fill="#FF9877"/><text x="160" y="86" text-anchor="middle" fill="#101833" font-weight="800" font-size="14">TAVUK</text></g><g class="belir" style="animation-delay:.6s"><circle cx="228" cy="140" r="40" fill="#A78BFA"/><text x="228" y="146" text-anchor="middle" fill="#101833" font-weight="800" font-size="14">YOĞURT</text></g></svg>`,
       h: 'Her öğüne bir avuç içi', p: 'Yumurta, tavuk, balık, yoğurt, baklagil. Uzun süre tok tutar.' },
     { g: halka(.58, '#FF7A59', '<text x="110" y="104" text-anchor="middle" fill="#fff" font-size="32" font-weight="800">89</text><text x="110" y="130" text-anchor="middle" fill="#8A95BC" font-size="14">/ 153 g</text>'),
-      h: 'Hedefin: günde 153 g', p: 'Kilona değil, hedef kilona göre hesaplandı. Bugün 64 g kaldı.', e: 'Protein öner' },
+      h: 'Hedefin: günde 142 g', p: 'Kilona değil, hedef kilona göre hesaplandı. Bugün 53 g kaldı.', e: 'Protein öner' },
   ]},
 };
 const hk = document.getElementById('hk'), sahne = document.getElementById('sahne'), serit = document.getElementById('serit');

@@ -49,7 +49,7 @@ Koordinatör testi (cae4188): görev kartı çok iyi, akış hatasız. Bulunan k
 Görev: KOORDINASYON §8'in kalanını bitir ve testte bulunan tutarsızlıkları düzelt.
 
 Düzeltmeler:
-1. Öğrenme haftası çelişkisi: 1. haftada görev kartı "hedefe uymaya çalışma" derken Kalori kartı "2.120 kcal kaldı" diyor. 1. hafta boyunca Kalori kartı "Yenen" modunda olsun: büyük sayı yenen kcal, hedef soluk ve "Hedef 2. hafta başlıyor" notuyla; aşım rengi/uyarısı yok.
+1. Öğrenme haftası çelişkisi: 1. haftada görev kartı "hedefe uymaya çalışma" derken Kalori kartı "2.020 kcal kaldı" diyor. 1. hafta boyunca Kalori kartı "Yenen" modunda olsun: büyük sayı yenen kcal, hedef soluk ve "Hedef 2. hafta başlıyor" notuyla; aşım rengi/uyarısı yok.
 2. "Bugün sadece fotoğraf çekiyoruz" cümlesi yanıltıcı (fotoğraf özelliği yok) → "Bugün sadece mevcut durumu kaydediyoruz".
 3. Öneriler kartı, o gün görev kartında olan şeyi tekrar etmesin (ör. "Ölçülerini kaydet" görevi varken aynı öneri gizlensin).
 4. "Karb." → her yerde "Karbonhidrat" (dar alanda "Karbonhidrat" sığmıyorsa satır kırılsın, kısaltma yok).
@@ -293,7 +293,7 @@ PREMIUM ÖLÇÜTLERİ (her ekranda uygula)
 - Yükleme: modül/veri gelirken iskelet (shimmer) kartlar; ekran zıplaması (layout shift) sıfır.
 - Dokunma: tüm hedefler ≥ 44 px, basılı/odak/devre dışı durumları görünür; su bardakları gibi küçük dizilerde aralık ≥ 8 px.
 - Android: geri tuşu açık alt sayfayı/turu/modalı kapatır, ana ekranda ikinci basışta çıkar (Capacitor App backButton). Klavye açılınca giriş alanı ve "Kaydet" görünür kalır.
-- Metin: sade, sıcak, kısa Türkçe; aynı şeye her yerde aynı ad; sayı/tarih biçimleri tutarlı (2.120 kcal, 3,3 L, 30 Kas).
+- Metin: sade, sıcak, kısa Türkçe; aynı şeye her yerde aynı ad; sayı/tarih biçimleri tutarlı (2.020 kcal, 3,1 L, 30 Kas).
 - Açık ve koyu tema eşit kalitede; kontrast ≥ 4,5.
 - Akıcılık: kaydırmada 60 fps (uzun listelerde content-visibility: auto), yeniden çizimde kaydırma konumu korunur, gereksiz tam ekran yeniden çizim yok.
 
@@ -516,7 +516,7 @@ Referans prototip: `docs/anlatim/prototip.html` (tarayıcıda aç). Görünüş 
 - 6 sn'de kendiliğinden ilerler; basılı tutunca durur; son kartta durur, otomatik kapanmaz. Kart geçişi 450 ms transform; `azHareket()` açıksa animasyon ve otomatik ilerleme yok, sadece geçiş.
 - Her kartın çizimi kart göründüğünde yeniden oynar (halka dolar, öğeler sırayla belirir).
 - Erişilebilirlik: `role="dialog"`, `aria-modal`, `aria-live="polite"` ile "Kart 2 / 4: başlık", odak × düğmesine; ekran okuyucuda ileri/geri düğmeleri görünür (görsel olarak gizli olabilir).
-- Metin kuralı: başlık en çok 7 kelime, metin en çok 2 kısa cümle (~140 karakter), `kucuk` en çok 1 cümle. Bir konu 2–5 kart. Kişisel sayılar (2.120 kcal, 153 g protein, bugünkü kalan) **kullanıcının kendi planından** gelsin, sabit yazılmasın.
+- Metin kuralı: başlık en çok 7 kelime, metin en çok 2 kısa cümle (~140 karakter), `kucuk` en çok 1 cümle. Bir konu 2–5 kart. Kişisel sayılar (2.020 kcal, 142 g protein, bugünkü kalan) **kullanıcının kendi planından** gelsin, sabit yazılmasın.
 - Son kartta çoğu zaman tek bir eylem düğmesi (ör. "Bir öğün ekle", "Bugünkü tartıyı gir", "Ölçü al").
 - Okunan konular `durum.okunanHikayeler` içine kaydedilir (program görevleri "kartı oku" görevini bununla işaretler).
 
@@ -536,7 +536,7 @@ Referans prototip: `docs/anlatim/prototip.html` (tarayıcıda aç). Görünüş 
 - Hareket ölçülü: halka dolması, sırayla belirme, hafif süzülme. Yanıp sönme yok.
 
 **4. Test ve teslim**
-- `tests/hikaye.test.mjs`: her konuda 2–5 kart, başlık ≤7 kelime, metin ≤140 karakter, her kartta görsel var, kişisel sayılar plandan geliyor (Deniz profiliyle 2.120 / 153 g).
+- `tests/hikaye.test.mjs`: her konuda 2–5 kart, başlık ≤7 kelime, metin ≤140 karakter, her kartta görsel var, kişisel sayılar plandan geliyor (Deniz profiliyle 2.020 / 142 g; Sıra 20 yapay örnek).
 - Duman testine: Bugün → (?) kcal → 3 kart kaydır → kapat; Program görevi "Nasıl?" → hikâye; Vücut → bel → nasıl ölçülür hikâyesi; reduced-motion ile otomatik ilerleme yok.
 - Ekran görüntüleri `docs/tasarim/anlatim/` altına (her konu türünden 1, açık ve koyu tema).
 - Sürüm 1.7.0 (S 1.6.0 alırsa), `SURUM` güncelle, test zinciri yeşil, commit "Prompt A: görsel anlatım dili ve 1.7.0". Raporunu KOORDINATOR_NOTLARI.md'ye ekle.
@@ -595,7 +595,7 @@ Bu, sabah 05:30'da (Türkiye saati) ya da sıradaki her şey bitince yapılır; 
 1. **Testler:** `node --test` hepsi yeşil; `tools/tanimsiz.mjs` temiz; duman testi tam geçer. `--ekran` ile `docs/ekran/` yenilenir.
 2. **Tıklama turu:** Her ekranda her düğmeye bir kez basılır; tarayıcı konsolunda hata olmamalı. Açık ve koyu tema, %200 yazı, tablet genişliği.
 3. **Deniz senaryosu (uçtan uca):**
-   - Kurulum: 120 kg, 188 cm, 35 yaş, erkek, az hareketli, hedef 95 kg, dengeli hız.
+   - Kurulum: 114 kg, 181 cm, 35 yaş, erkek, az hareketli, hedef 88 kg, dengeli hız (Sıra 20: yapay örnek).
    - 3 öğün yaz, su, tartı. Ölçü: boyun 43, bel 118,5, karın 122, kalça 123.
    - Rakamlar `docs/bilim/ornek-profil.md` ile tutmalı; tutmuyorsa düzelt.
 4. **Performans:** İlk yük boyutu ve açılış süresi, önceki sürümle karşılaştırmalı.

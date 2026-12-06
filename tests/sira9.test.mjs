@@ -238,7 +238,7 @@ test('P1-4: ilk 2 haftanın hızlı düşüşü ya da süren kayıp plato sayıl
   store.guncelle((s) => { s.tarti = s.tarti.map((x, i) => ({ ...x, kg: Math.round((120 - 0.12 * i) * 10) / 10 })); });
   assert.equal(koc.plato(anahtar()), null, '17. gün: en az 21 gün yok');
   await kur('y9-plato');
-  store.guncelle((s) => { s.tarti = s.tarti.map((x, i) => ({ ...x, kg: Math.round((120 - 0.1 * i) * 10) / 10 })); });
+  store.guncelle((s) => { s.tarti = s.tarti.map((x, i) => ({ ...x, kg: Math.round((114 - 0.1 * i) * 10) / 10 })); });
   assert.equal(koc.plato(anahtar()), null, 'haftada 0,7 kg süren kayıp');
   assert.ok(Math.abs(koc.dogrusalEgim([{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 3 }]) - 1) < 1e-9);
 });
@@ -432,7 +432,7 @@ test('P1-11: akşam 20:00\'den sonra öne çıkan satır "Günü tamamla"; gün 
   digerleriniBitir();
   // Özet ve öneri
   const oz = pr.gunOzetiHtml(a);
-  assert.match(metin(oz), /Kalori 2\.2\d\d kcal hedef 2\.\d{3}/);
+  assert.match(metin(oz), /Kalori 2\.1\d\d kcal hedef 2\.\d{3}/);
   assert.match(metin(oz), /Yarın için tek öneri/);
   assert.match(metin(oz), /Yarın: Sıvı kaloriyi bırak/);
   assert.equal(pr.yarinOnerisi(a), 'Yarın yanında bir şişe su taşı.');

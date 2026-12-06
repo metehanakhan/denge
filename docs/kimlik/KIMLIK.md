@@ -63,9 +63,9 @@ Mevcut `css/app.css` değişkenleri bu tabloya eşlenir. Eski ad → yeni ad eş
   - SVG, tam genişlik.
   - Çentikler: yarım adımda kısa, adımda orta, etikette uzun + rakam (Archivo 70 genişlik).
   - Dolu kısım sarı, üstünde lacivert çentikler. Boş kısımda `ince` renkli çentikler.
-  - Hedef çizgisi mercan; altında "hedef 2.120" yazısı, sağa hizalı.
+  - Hedef çizgisi mercan; altında "hedef 2.020" yazısı, sağa hizalı.
   - Şerit hedefin %8 ötesine kadar uzar. Aşım nötr gösterilir: sarı devam eder, kırmızı yok.
-  - Erişilebilirlik: `role="img"` ve `aria-label="918 / 2.120 kcal"`.
+  - Erişilebilirlik: `role="img"` ve `aria-label="918 / 2.020 kcal"`.
   - `halka()` kullanılan her yer mezuraya geçer: kalori, makrolar, hedef kilo, haftalık bütçe. Halka kalırsa, yalnızca gerçekten döngüsel olan bir şey için (ör. oruç saati).
 - **Düğmeler:**
   - *Birincil:* 54 px yükseklik, köşe 14, mercan zemin, #152238 yazı, 700, genişlik 94. Gölge yok. Basınca 1 px aşağı iner ve %8 koyulaşır. Bir ekranda en fazla bir tane.

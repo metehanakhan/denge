@@ -3,7 +3,7 @@
 // Döndürür: { ekranlar: [{ ekran, soru, sayac }], cetvel: { kilo, boy } }  (soru = ekrandaki soru başlığı sayısı; sayac = "n / 10";
 // cetvel = kaydırmayla, klavye kullanmadan girilen değerin ekranda okunan hâli)
 export async function kurulumuGec({ js, bekle }, d = {}) {
-  const deger = { ad: 'Deniz', cins: 'e', yas: 35, boy: 188, kilo: 120, hedef: 95, akt: '1.375', hiz: '0.75', ...d };
+  const deger = { ad: 'Deniz', cins: 'e', yas: 35, boy: 181, kilo: 114, hedef: 88, akt: '1.375', hiz: '0.75', ...d };
   for (let i = 0; i < 40 && !(await js('return !!document.querySelector(".kurulum")')); i++) await bekle(100);
   const ekran = () => js(`return [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir'))?.slice(2) || null`);
   const tikla = async (s) => { await js(`document.querySelector(${JSON.stringify(s)})?.click()`); await bekle(380); };

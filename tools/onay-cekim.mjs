@@ -13,7 +13,7 @@ const CIKTI = join(KOK, 'docs', 'tasarim', 'onay');
 await mkdir(CIKTI, { recursive: true });
 
 // Tarayıcıda çalışan ortak hazırlık: s = store taslağı, a = bugün, ge = gunEkle
-const HIZ = `s.profil.hiz = 0.75; s.profil.hizYavasla = { tarih: a, once: 1, yeni: 0.75, yuzde: 1.6, kg: 1.8, hedefOnce: 2120, hedefSonra: 2240 };`;
+const HIZ = `s.profil.hiz = 0.75; s.profil.hizYavasla = { tarih: a, once: 1, yeni: 0.75, yuzde: 1.6, kg: 1.8, hedefOnce: 2020, hedefSonra: 2140 };`;
 const KONTROL_GORULDU = `const k = s.kontroller?.at(-1); if (k) k.goruldu = true;`;
 const AZ_YEDI = `for (let i = 1; i <= 7; i++) { const t = ge(a, -i); const g = (s.gunler[t] ??= { ogun: {} }); if (i <= 5) { g.ogun = { kahvalti: [{ id: 'k' + i, ad: 'Peynir, domates', k: 260, p: 14, c: 8, f: 18 }], ogle: [{ id: 'o' + i, ad: 'Salata', k: 410, p: 12, c: 30, f: 22 }], aksam: [{ id: 'a' + i, ad: 'Çorba', k: 380, p: 15, c: 40, f: 14 }] }; g.tamam = true; } }`;
 

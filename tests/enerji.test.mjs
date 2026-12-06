@@ -8,14 +8,14 @@ const V = JSON.parse(readFileSync(new URL('../docs/bilim/enerji-vektor.json', im
 const yakin = (a, b, tol, ad) => assert.ok(Math.abs(a - b) <= tol, `${ad}: ${a} ≠ ${b} (±${tol})`);
 
 test('beden: Navy, RFM, Deurenberg, enerji yoğunluğu referansla aynı', () => {
-  yakin(navy(true, 188, 118.5, 43), V.beden.navy, 0.01, 'navy');
-  yakin(rfm(true, 188, 118.5), V.beden.rfm, 0.01, 'rfm');
-  yakin(deurenberg(120 / 1.88 ** 2, 35, true), V.beden.deurenberg, 0.01, 'deurenberg');
+  yakin(navy(true, 181, 118.5, 43), V.beden.navy, 0.01, 'navy');
+  yakin(rfm(true, 181, 118.5), V.beden.rfm, 0.01, 'rfm');
+  yakin(deurenberg(114 / 1.81 ** 2, 35, true), V.beden.deurenberg, 0.01, 'deurenberg');
   yakin(kgEnerji(38.9), V.beden.kg_enerji_38_9, 0.01, 'kgEnerji(38,9)');
   yakin(kgEnerji(20), V.beden.kg_enerji_20, 0.01, 'kgEnerji(20)');
 });
 
-test('Hall projeksiyonu: Deniz, günde 2.120 kcal', () => {
+test('Hall projeksiyonu: Deniz (Sıra 20 yapay örnek), günde 2.020 kcal', () => {
   const g = V.hall.girdi;
   const h = new Hall({ kilo: g.kg, boy: g.boy, yas: g.yas, erkek: g.erkek, pal: g.pal, yagYuzde: g.yag_yuzde });
   const hedef = new Map(V.hall.cikti.map((c) => [c.gun, c]));
@@ -51,22 +51,22 @@ test('Kalman hafta sonu: 120 günlük vektörde referansla aynı (±1 kcal), esk
 test('Kalman: tartı yoksa formül döner; 4σ dışı tartı filtreye girmez', () => {
   const bos = kalman(Array.from({ length: 30 }, () => ({ yazilan: 2000, tarti: null })), 3000, 39);
   assert.equal(bos.at(-1).T, 3000);
-  const gunler = Array.from({ length: 40 }, (_, i) => ({ yazilan: 2500, tarti: 120 - i * 0.05 }));
+  const gunler = Array.from({ length: 40 }, (_, i) => ({ yazilan: 2500, tarti: 114 - i * 0.05 }));
   const temiz = kalman(gunler, 3000, 39);
-  const bozuk = kalman(gunler.map((g, i) => (i === 30 ? { ...g, tarti: 131 } : g)), 3000, 39);
+  const bozuk = kalman(gunler.map((g, i) => (i === 30 ? { ...g, tarti: 125 } : g)), 3000, 39);
   assert.ok(Math.abs(bozuk[30].yenilik) > 4);
   yakin(bozuk[30].T, temiz[29].T, 40, 'olağandışı tartı T\'yi sıçratmaz');
 });
 
 test('Kalman: sürekli %25 eksik yazan kullanıcıda bile harcama yazılan kaloriye göre doğru öğrenilir', () => {
   // Gerçek alım 2.600, yazılan 1.950; Hall modeli gerçeği üretir. Beklenen T ≈ gerçek harcama − 650.
-  const h = new Hall({ kilo: 120, boy: 188, yas: 35, erkek: true, pal: 1.375, yagYuzde: 32.4 });
+  const h = new Hall({ kilo: 114, boy: 181, yas: 35, erkek: true, pal: 1.375, yagYuzde: 33.6 });
   const gunler = [], gercekT = [];
   for (let d = 0; d < 120; d++) {
     const once = h.kilo; h.gun(2600, 1100); gercekT.push(2600 - (h.kilo - once) * kgEnerji(h.F));
     gunler.push({ yazilan: 1950, tarti: h.kilo + 0.4 * Math.sin(d * 1.7) });
   }
-  const out = kalman(gunler, 3032, 38.9);
+  const out = kalman(gunler, 2889, 38.3);
   const beklenen = gercekT.slice(-28).reduce((a, b) => a + b, 0) / 28 - 650;
   yakin(out.at(-1).T, beklenen, 120, 'eksik yazmaya rağmen T');
   assert.equal(guvenDuzeyi(out.at(-1).T_sd), 'yuksek');
@@ -111,8 +111,8 @@ test('Kalman hafta sonu (Y3): hafta içi %10, hafta sonu %40 boş günde sapma |
 });
 
 test('yağ oranı seçimi: ortalama, ayrışmada RFM, ölçü yoksa Deurenberg', () => {
-  const o = yagOrani({ erkek: true, boy: 188, kilo: 120, yas: 35, bel: 118.5, boyun: 43 });
+  const o = yagOrani({ erkek: true, boy: 181, kilo: 114, yas: 35, bel: 118.5, boyun: 43 });
   assert.equal(o.yontem, 'ortalama'); yakin(o.oran, (V.beden.navy + V.beden.rfm) / 2, 0.01, 'ortalama');
-  assert.equal(yagOrani({ erkek: true, boy: 188, kilo: 120, yas: 35, bel: 118.5, boyun: 60 }).yontem, 'rfm');
-  assert.equal(yagOrani({ erkek: true, boy: 188, kilo: 120, yas: 35 }).yontem, 'deurenberg');
+  assert.equal(yagOrani({ erkek: true, boy: 181, kilo: 114, yas: 35, bel: 118.5, boyun: 60 }).yontem, 'rfm');
+  assert.equal(yagOrani({ erkek: true, boy: 181, kilo: 114, yas: 35 }).yontem, 'deurenberg');
 });

@@ -98,8 +98,8 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
   const isaret = {};
 
   // Kilo: ilk iki hafta su ve glikojenle hızlı düşüş, sonra haftada ~0,85 kg (planın %0,75/hafta açığıyla uyumlu:
-  // uyarlanabilir TDEE − alınan ≈ plan açığı, böylece günlük hedef alınan kaloriye yakın çıkar). 120 → ~112,7.
-  const kiloGun = (n) => 120 - 2.1 * (1 - Math.exp(-n / 6)) - 0.12 * n;
+  // uyarlanabilir TDEE − alınan ≈ plan açığı, böylece günlük hedef alınan kaloriye yakın çıkar). 114 → ~106,7.
+  const kiloGun = (n) => 114 - 2.1 * (1 - Math.exp(-n / 6)) - 0.12 * n;
 
   for (let n = 0; n < gun; n++) {
     const d = gunKaydir(bas, n);
@@ -156,7 +156,7 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
       tarti.push({ t: a, kg: yuvarla(kiloGun(n) + (r() - 0.5) * 0.9 + sicrama) });
     }
   }
-  tarti[0].kg = 120;
+  tarti[0].kg = 114;
 
   // 3 ölçü günü: 1., 22. ve 43. gün
   const olcuGunleri = [0, 21, Math.min(42, gun - 1)];
@@ -212,9 +212,9 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
   return {
     v: 3,
     profil: {
-      kurulum: true, ad, cinsiyet: 'e', yas: 35, boy: 188, kilo: tarti[tarti.length - 1].kg, hedefKilo: 95,
+      kurulum: true, ad, cinsiyet: 'e', yas: 35, boy: 181, kilo: tarti[tarti.length - 1].kg, hedefKilo: 88,
       aktivite: 1.375, hiz: 0.75, suHedef: null, uyarlanabilir: true, bardak: 250, deneyim: 'yok', saglik: {},
-      baslangicKilo: 120, baslangicTarih: basA, kurulumZaman: bas.getTime() + 9 * 3600e3, mod: 'kayip', ekmekTur: 'tam-bugday-ekmek',
+      baslangicKilo: 114, baslangicTarih: basA, kurulumZaman: bas.getTime() + 9 * 3600e3, mod: 'kayip', ekmekTur: 'tam-bugday-ekmek',
       neden: 'Merdiven çıkarken nefes nefese kalmamak',
     },
     gunler, tarti, olcum, giysiOlcu,
@@ -267,8 +267,8 @@ export function ilkGunVeri({ bugun = new Date(), ad = 'Deniz' } = {}) {
   const a = anahtarYap(bugun);
   return {
     ...v,
-    profil: { ...v.profil, kilo: 120, baslangicTarih: a },
-    gunler: {}, tarti: [{ t: a, kg: 120 }], olcum: [], favori: [], son: [], sonYedek: null,
+    profil: { ...v.profil, kilo: 114, baslangicTarih: a },
+    gunler: {}, tarti: [{ t: a, kg: 114 }], olcum: [], favori: [], son: [], sonYedek: null,
     program: { aktif: true, baslangic: a, isaret: {}, kutlanan: {} },
     saglikVeri: {}, antrenman: { baslangic: null, gecmis: [] }, rozetler: {}, sablonlar: [],
   };

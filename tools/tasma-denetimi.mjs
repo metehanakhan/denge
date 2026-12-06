@@ -66,7 +66,7 @@ export const YERLER = [
   ['olcum-kol', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('kol')")],
   ['rapor', 'daha', ac('/js/raporEkran.js', 'm.raporAc()')],
   // Denetim 8 K3 (C20): 4 haneli kalan. Program 10. gün (öğrenme haftası bitti), yalnız kahvaltı 411 kcal yazılmış:
-  // "1.699 kcal | 411 yenen · 2.110 hedef". Durumu değiştirdiği için listenin sonunda (sonraki yerlere sızmaz).
+  // "1.599 kcal | 411 yenen · 2.010 hedef". Durumu değiştirdiği için listenin sonunda (sonraki yerlere sızmaz).
   ...['ogunler', 'bugun'].map((r) => [`${r}-4-haneli-kalan`, r, ac('/js/store.js', `m.store.guncelle((s) => {
     s.program = { isaret: {}, kutlanan: {}, ...(s.program || {}), aktif: true, baslangic: m.gunEkle(a, -9) };
     const g = m.gun(a); g.ogun = { kahvalti: [{ id: 'k4', fid: null, ad: 'Kahvaltı', g: 0, por: 'hızlı', mik: 1, k: 411, p: 20, c: 40, f: 15, l: 2, s: 300 }], ogle: [], aksam: [], ara: [] }; g.tamam = false; })`)]),

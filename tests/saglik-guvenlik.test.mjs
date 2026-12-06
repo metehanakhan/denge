@@ -17,7 +17,7 @@ const calc = await import('../js/calc.js');
 function sifirla(ek = {}, saglik = {}) {
   store.sifirla();
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: false, saglik, ...ek });
+    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: false, saglik, ...ek });
   });
 }
 
@@ -48,14 +48,14 @@ test('insülin + Hızlı: açık ≤ TDEE %20 ve ≤ 500 kcal; Hızlı seçileme
   assert.ok(k.hedef >= 1200);
 });
 
-test('böbrek + hedef 95 kg → protein 76 g; doktorun önerdiği değer önceliklidir; protein önerileri kapalı', () => {
+test('böbrek + hedef 88 kg → protein 70 g; doktorun önerdiği değer önceliklidir; protein önerileri kapalı', () => {
   sifirla({}, { bobrek: true });
-  assert.equal(calc.plan().protein, 76);
+  assert.equal(calc.plan().protein, 70);
   assert.equal(calc.proteinOnerisiKapali(), true);
   store.guncelle((s) => { s.profil.proteinElle = 60; });
   assert.equal(calc.plan().protein, 60);
   sifirla();
-  assert.equal(calc.plan().protein, 153, 'böbreksiz: referans kilo × 1,6');
+  assert.equal(calc.plan().protein, 142, 'böbreksiz: referans kilo × 1,6');
   assert.equal(calc.proteinOnerisiKapali(), false);
   // Koç ve öneri kodu böbrekte protein önermiyor
   assert.match(readFileSync(new URL('../js/oneri.js', import.meta.url), 'utf8'), /!proteinOnerisiKapali\(\)/);
@@ -64,7 +64,7 @@ test('böbrek + hedef 95 kg → protein 76 g; doktorun önerdiği değer önceli
 });
 
 // Günlük tartı: kilo her hafta yuzde% düşer (bileşik)
-function tartilar(gunSay, yuzde, bas = 120) {
+function tartilar(gunSay, yuzde, bas = 114) {
   const bugun = anahtar();
   return Array.from({ length: gunSay }, (_, i) => ({ t: gunEkle(bugun, i - gunSay + 1), kg: Math.round(bas * (1 - yuzde / 100) ** (i / 7) * 10) / 10 }));
 }
