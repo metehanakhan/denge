@@ -63,7 +63,8 @@ for (const ad of ['yeni', 'demo']) {
     assert.ok(gosterge > -1 && gorev > -1 && adimSu > -1, 'üç parça da çizildi');
     assert.ok(gosterge < gorev && gorev < adimSu, 'sıra: gösterge → görev → Adım/Su');
     // Arada başka kart yok: göstergenin kabından sonraki ilk .bk görev kartı, ondan sonraki Adım/Su
-    const bk = [...h.matchAll(/<div class="bk( kutu-ikili)?" style="--sira:(\d+)">\s*(<section class="[^"]*")?/g)].map((m) => ({ sira: +m[2], ne: m[1] ? 'adimSu' : /bolum-kalori/.test(m[3] || '') ? 'gosterge' : /gorev-satir/.test(m[3] || '') ? 'gorev' : 'diger' }));
+    const bk = [...h.matchAll(/<div class="bk( kutu-ikili)?" style="--sira:(\d+)">\s*(<section class="[^"]*")?/g)].map((m) => ({ sira: +m[2], ne: m[1] ? 'adimSu' : /bolum-kalori/.test(m[3] || '') ? 'gosterge' : /gorev-satir/.test(m[3] || '') ? 'gorev' : /plan-satir/.test(m[3] || '') ? 'plan' : 'diger' }))
+      .filter((x) => x.ne !== 'plan'); // Sıra 6: "Bugünün planı" satırı görev kartının hemen altında (tests/sira6.test.mjs)
     const i = bk.findIndex((x) => x.ne === 'gosterge');
     assert.deepEqual(bk.slice(i, i + 3).map((x) => x.ne), ['gosterge', 'gorev', 'adimSu']);
     assert.deepEqual(bk.slice(i, i + 3).map((x) => x.sira), [1, 1, 1], 'aynı --sira: telefonda DOM sırası geçerli');

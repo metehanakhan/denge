@@ -224,3 +224,33 @@ test('Planım: haftalık menüden öğünler; menü yoksa boş', () => {
   assert.deepEqual(calc.planGunu().ogunler.slotlar, slot);
   assert.equal(calc.planGunu(gunEkle(bas, 12)).ogunler.slotlar, null);
 });
+
+test('Bugün: "Bugünün planı" görev kartının hemen altında; 4 gösterge ve 30 gün, yazı değer ya da tek kelime', async () => {
+  const { ortak } = await import('../js/ortak.js');
+  const bugunV = await import('../js/views/bugun.js');
+  const ciz = () => { ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null }; bugunV.render(kok); return kok.innerHTML; };
+  const satirOf = (h) => /<section class="kart plan-satir"[\s\S]*?<\/section>/.exec(h)?.[0] || '';
+  kur({ gunOnce: 10 });
+  const h = ciz();
+  const gorev = h.indexOf('gorev-satir'), plan = h.indexOf('plan-satir'), adim = h.indexOf('kutu-adim');
+  assert.ok(gorev > 0 && plan > gorev && plan < adim, `sıra: görev ${gorev}, plan ${plan}, adım ${adim}`);
+  assert.doesNotMatch(h.slice(h.indexOf('</section>', gorev), h.indexOf('<section class="kart plan-satir"')), /<section/, 'görev kartı ile plan satırı arasında başka kart yok');
+  const s = satirOf(h);
+  assert.deepEqual([...s.matchAll(/data-plan="([a-z0-9]+)"/g)].map((m) => m[1]), ['su', 'adim', 'hareket', 'olcum', '30']);
+  const yazilar = [...s.matchAll(/<b>([^<]*)<\/b>/g)].map((m) => m[1]);
+  const pg = calc.planGunu();
+  assert.equal(yazilar[0], `${String(pg.su.ml / 1000).replace('.', ',')} L`);
+  assert.equal(yazilar[1], pg.adim.hedef.toLocaleString('tr-TR'));
+  assert.equal(yazilar.at(-1), '30 gün');
+  for (const y of yazilar) assert.ok(y.split(/\s+/).length <= 2, `"${y}" değer ve tek kelimeden uzun`);
+  assert.match(s, /aria-label="Bugünün planı"/);
+  // Plan 30 günle sınırlı: 31. günde satır yok
+  kur({ gunOnce: 30 });
+  assert.equal(satirOf(ciz()), '');
+  // Hamilelik: hareket "Doktorla", yasak kalıp yok (görünür yazı ve ekran okuyucu etiketleri)
+  kur({ ek: { cinsiyet: 'k', yas: 31, boy: 165, kilo: 72, hedefKilo: 64 }, saglik: { hamile: true }, gunOnce: 8 });
+  const hs = satirOf(ciz());
+  if (calc.planGunu().hareket.tur !== 'dinlenme') assert.match(hs, /<b>Doktorla<\/b>/);
+  assert.deepEqual(tara(hs.replace(/<[^>]+>/g, '\n')), []);
+  assert.deepEqual(tara([...hs.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]).join('\n')), []);
+});

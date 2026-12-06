@@ -2560,9 +2560,23 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .p30-cip.bugun i { box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--vurgu); }
 .p30-cip.bugun small { color: var(--metin); font-weight: 700; }
 :root[data-tema="acik"] .p30-cip.ton-3 i { color: #FFFFFF; }
-.pg-hafta { margin: 0; padding: 0 6px; }
+.pg-hafta { margin: 0; padding: 4px 6px 0; }
 .pg-ust { font-weight: 500; }
 .pg-tamam { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--nane); color: var(--zemin); }
 .pg-tamam .ikon { width: 14px; height: 14px; }
-.pg-dur { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-1); background: color-mix(in srgb, var(--risk) 12%, transparent); color: var(--risk-metin); font-size: .8125rem; line-height: 1.4; }
+.pg-dur { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-1); background: color-mix(in srgb, var(--vurgu) 14%, transparent); color: var(--metin); font-size: .8125rem; line-height: 1.4; }
+.pg-dur .ikon { color: var(--vurgu-yazi); }
 .pg-dur .ikon { flex: none; margin-top: 1px; }
+/* Sıra 6: Bugün'de "Bugünün planı" satırı (görev kartının hemen altı). 5 eşit sütun: su, adım, hareket, ölçü, 30 gün;
+   üstte daire içinde çizgi simge, altında yalnız değer ya da tek kelime. Tamamlanan göstergenin dairesi nane. */
+.plan-satir { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 10px 6px; border-style: solid; }
+.ps-g { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 2px 0; background: none; border: 0; color: var(--metin); font: inherit; cursor: pointer; }
+.ps-g i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); }
+.ps-g i .ikon { width: 18px; height: 18px; }
+.ps-g b { max-width: 100%; font-size: .8125rem; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.ps-g.tamam i { background: var(--nane); border-color: transparent; color: var(--zemin); }
+:root[data-tema="acik"] .ps-g.tamam i { color: #FFFFFF; }
+.ps-30 b { color: var(--vurgu-yazi); }
+.ps-30 i { color: var(--vurgu-yazi); }
+@keyframes ps-vurgu { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px var(--su); } }
+.ps-vurgu { animation: ps-vurgu 1.4s var(--egri); }

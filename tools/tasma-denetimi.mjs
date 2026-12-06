@@ -28,6 +28,9 @@ export const YERLER = [
     { id: 'x2', fid: 'ayran', ad: 'Ayran', g: 200, por: '1 su bardağı', mik: 1, k: 76, p: 4, c: 6, f: 4, l: 0, s: 90 }];
     m.store.guncelle((s) => { for (const i of [0, 1, 2]) m.gun(m.gunEkle(a, -i)).ogun.kahvalti = K.map((x) => ({ ...x, id: x.id + i })); s.sablonlar = []; s.ipucu = { ...(s.ipucu || {}) }; delete s.ipucu.sablonOner; })`)],
   ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
+  // Sıra 6: Planım, 30 gün takvimi ve bugünün gün sayfası
+  ['planim-30gun', 'daha', ac('/js/planEkran.js', 'm.planAc()')],
+  ['planim-gun', 'daha', ac('/js/planEkran.js', 'await m.gunSayfasiAc(a)')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],

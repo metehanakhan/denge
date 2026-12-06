@@ -6,6 +6,7 @@ import { enTuzlular, plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedef
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis } from '../calc.js';
+import { planGunu } from '../calc.js'; // Sıra 6: Bugünün planı satırı
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
@@ -274,7 +275,7 @@ export function render(kok) {
   kok.innerHTML = `
     <div class="bugun-izgara">
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, yedekKart)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
@@ -305,6 +306,8 @@ export function render(kok) {
     if (e.target.closest('[data-adim-detay]') && !e.target.closest('button')) { import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); return; }
     if (kocTiklama(e, tarih) || modTiklama(e)) return;
     if (e.target.closest('[data-magaza]')) { import('../bedenEkran.js').then((m) => m.magazaAc()); return; }
+    const pe = e.target.closest('[data-plan]');
+    if (pe) { planTikla(pe.dataset.plan, tarih, eylemler); return; }
     if (gorevTiklama(e, tarih, eylemler)) return;
     const sc = e.target.closest('[data-sayac]');
     if (sc) { const [ad, d] = sc.dataset.sayac.split(':'); sayacDegistir(tarih, ad, +d, p); return; }
@@ -413,4 +416,47 @@ function sayacDegistir(tarih, ad, d, p) {
     }
   });
   import('../ui.js').then(({ titret }) => titret(8));
+}
+
+// ---------- Sıra 6 (Koç paketi 2): "Bugünün planı" satırı ----------
+// "Bugünün görevi"nin hemen altında 4 küçük gösterge (su, adım, hareket, ölçü) ve "30 gün" bağlantısı (KOC_PAKETI §2.4).
+// Yazı yalnız değer ya da tek kelime (K8). Değerler calc.js planGunu()'dan; 30 günlük plan bitince satır yok.
+// Gösterge tamamlanınca dairesi nane tonuna döner (30 gün takvimindeki çiplerle aynı dil).
+export function planSatiri(tarih = anahtar()) {
+  const pg = planGunu(tarih);
+  if (!pg) return '';
+  const h = pg.hareket, o = pg.olcum, d = pg.durum || {};
+  const dk = h.aralik && h.aralik[0] !== h.aralik[1] ? `${h.aralik[0]}–${h.aralik[1]} dk` : `${h.dk} dk`;
+  const hDeger = h.tur === 'dinlenme' ? 'Dinlen' : h.doktor ? 'Doktorla' : dk;
+  const hAd = h.tur === 'kuvvet' ? 'ev antrenmanı' : h.tur === 'yuruyus' ? (h.uzun ? 'uzun yürüyüş' : 'yürüyüş') : 'dinlenme günü';
+  const hEtiket = h.doktor ? `Hareket: doktorunla belirlediğin ${h.tur === 'kuvvet' ? 'kuvvet hareketleri' : 'yürüyüş'}` : `Hareket: ${hAd}${h.dk ? `, ${dk.replace('dk', 'dakika')}` : ''}`;
+  const su = ondalik(pg.su.ml / 1000);
+  const g = (id, simge, deger, etiket, tamam) => `<button class="ps-g${tamam ? ' tamam' : ''}" data-plan="${id}" aria-label="${esc(etiket)}${tamam ? ', tamam' : ''}"><i>${ikon(simge, 'k')}</i><b>${deger}</b></button>`;
+  return `<section class="kart plan-satir" aria-label="Bugünün planı">
+    ${g('su', 'damla', `${su} L`, `Su: ${su} litre`, d.su)}
+    ${g('adim', 'adim', pg.adim.hedef ? sayi(pg.adim.hedef) : 'Ölç', pg.adim.hedef ? `Adım: ${sayi(pg.adim.hedef)}` : 'Adım: bu hafta ortalamanı ölç', d.adim)}
+    ${g('hareket', h.tur === 'kuvvet' ? 'kuvvet' : h.tur === 'yuruyus' ? 'yuruyus' : 'nefes', hDeger, hEtiket, h.tur !== 'dinlenme' && d.hareket)}
+    ${g('olcum', o.olcu ? 'mezura' : 'terazi', o.olcu ? 'Ölçü' : o.tarti ? 'Tartı' : '—', o.olcu ? 'Ölçüm: ölçü günü' : o.tarti ? 'Ölçüm: sabah tartı' : 'Ölçüm: bugün yok', d.olcum)}
+    <button class="ps-g ps-30" data-plan="30" aria-label="30 günlük planı aç"><i>${ikon('takvim', 'k')}</i><b>30 gün</b></button>
+  </section>`;
+}
+function planTikla(id, tarih, eylemler) {
+  const pg = planGunu(tarih);
+  const ekran = () => import('../planEkran.js');
+  if (id === '30' || !pg) { ekran().then((m) => m.planAc()); return; }
+  if (id === 'su') {
+    const el = document.querySelector('.su-kart');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.classList.add('ps-vurgu');
+    setTimeout(() => el?.classList.remove('ps-vurgu'), 1400);
+  } else if (id === 'adim') {
+    if (store.get().gunler?.[tarih]?.adim) import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); else eylemler.adim();
+  } else if (id === 'hareket') {
+    const h = pg.hareket;
+    if (h.tur === 'kuvvet' && !h.doktor) eylemler.antrenman();
+    else if (h.tur === 'yuruyus' && !h.doktor) eylemler.hareket();
+    else ekran().then((m) => m.gunSayfasiAc(tarih));
+  } else if (id === 'olcum') {
+    if (pg.olcum.olcu) eylemler.olcu(); else if (pg.olcum.tarti) eylemler.tarti(); else ekran().then((m) => m.gunSayfasiAc(tarih));
+  }
 }

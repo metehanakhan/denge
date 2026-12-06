@@ -64,7 +64,7 @@ async function ogunBolumu(pg) {
     const ad = slot.map((x) => `${esc((T.tarifBul(x.t)?.ad || x.t).replace(/ \(.*\)$/, ''))}${x.m !== 1 ? ` ×${ondalik(x.m)}` : ''}`).join(' + ');
     return `<div class="liste-ogesi ds-satir"><span class="esnek"><b>${o.ad}</b><span>${ad}</span></span><span class="sag-deger">${sayi(T.slotKcal(slot))}<span class="birim">kcal</span></span></div>`;
   };
-  return `<p class="ds-baslik">Öğünler <span class="pg-ust">· ${ust}</span></p><div class="kart ds-kart"><div class="liste">${OGUNLER.map(satir).join('')}
+  return `<p class="ds-baslik">Öğünler <span class="pg-ust">(${ust})</span></p><div class="kart ds-kart"><div class="liste">${OGUNLER.map(satir).join('')}
     <button class="liste-ogesi ds-satir" data-pg="menu">${simgeKutusu('haftalik', 42)}<span class="esnek"><b>Haftalık menü</b><span>Değiştir ya da alışveriş listesi</span></span>${ikon('sag', 'k')}</button></div></div>`;
 }
 

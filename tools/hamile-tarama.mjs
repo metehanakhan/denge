@@ -32,6 +32,9 @@ const YERLER = [
   ['antrenman', 'vucut', ac('/js/antrenmanEkran.js', 'm.antrenmanAc(a)')],
   ['rapor', 'daha', ac('/js/raporEkran.js', 'm.raporAc()')],
   ['oneri-aksam', 'ogunler?oneri=aksam'],
+  // Sıra 6: Planım (30 gün takvimi ve bugünün gün sayfası)
+  ['planim-30gun', 'daha', ac('/js/planEkran.js', 'm.planAc()')],
+  ['planim-gun', 'daha', ac('/js/planEkran.js', 'await m.gunSayfasiAc(a)')],
 ];
 const GUNLER = [3, 8, 9, 30];
 
