@@ -398,7 +398,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
-| `baklava` | Baklava (fıstıklı) | tarifli | — | tarif ✓, foto bekliyor |
+| `baklava` | Baklava (fıstıklı) | tarifli | — | tarif ✓, foto ✓ |
 | `kunefe` | Künefe | tarifli | — | tarif ✓, foto bekliyor |
 | `kadayif` | Tel kadayıf (cevizli) | tarifli | — | tarif ✓, foto bekliyor |
 | `sekerpare` | Şekerpare | tarifli | — | tarif ✓, foto bekliyor |

@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (132)
+## Fotoğraf bekleyen tarifli kayıtlar (131)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -139,7 +139,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `kofte-ekmek`: Köfte ekmek
 - `simit-tost`: Kaşarlı simit tost
 - `durum-tavuk-sis`: Tavuk şiş dürüm
-- `baklava`: Baklava (fıstıklı)
 - `kunefe`: Künefe
 - `kadayif`: Tel kadayıf (cevizli)
 - `sekerpare`: Şekerpare
