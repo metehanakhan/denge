@@ -253,7 +253,7 @@ export const FOODS = [
 
   // ---------- İçecekler ----------
   { id: "cay-sekersiz", ad: "Çay (şekersiz)", kat: "İçecekler", k: 1, p: 0, c: 0.2, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100], ["1 kupa", 250]] },
-  { id: "cay-sekerli", ad: "Çay (1 küp şekerli)", kat: "İçecekler", k: 13, p: 0, c: 3.2, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100]] },
+  { id: "cay-sekerli", ad: "Çay (1 küp şekerli)", kat: "İçecekler", k: 12, p: 0, c: 3, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100]] },
   { id: "turk-kahvesi-sade", ad: "Türk kahvesi (sade)", kat: "İçecekler", k: 4, p: 0.2, c: 0.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
   { id: "turk-kahvesi-sekerli", ad: "Türk kahvesi (orta şekerli)", kat: "İçecekler", k: 20, p: 0.2, c: 4.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
   { id: "filtre-kahve", ad: "Filtre kahve / americano (sade)", kat: "İçecekler", k: 2, p: 0.1, c: 0.3, f: 0, l: 0, s: 2, por: [["1 kupa", 250], ["1 bardak (orta)", 350]] },
@@ -362,8 +362,8 @@ export const FOODS = [
   { id: "patlamis-misir-sade", ad: "Patlamış mısır (yağsız, sade)", kat: "Kuruyemiş & Atıştırmalık", k: 387, p: 13, c: 64, f: 4.5, l: 14.5, s: 8, por: [["1 kase", 25]] },
 
   // ---------- Yağ, Sos & Ek ----------
-  { id: "zeytinyagi", ad: "Zeytinyağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 2, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13]] },
-  { id: "ayicek-yagi", ad: "Ayçiçek yağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 0, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13]] },
+  { id: "zeytinyagi", ad: "Zeytinyağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 2, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13.5]] },
+  { id: "ayicek-yagi", ad: "Ayçiçek yağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 0, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13.5]] },
   { id: "tereyagi", ad: "Tereyağı", kat: "Yağ, Sos & Ek", k: 717, p: 0.9, c: 0.1, f: 81, l: 0, s: 11, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
   { id: "margarin", ad: "Margarin", kat: "Yağ, Sos & Ek", k: 720, p: 0.2, c: 0.7, f: 80, l: 0, s: 500, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
   { id: "mayonez", ad: "Mayonez", kat: "Yağ, Sos & Ek", k: 680, p: 1, c: 0.6, f: 75, l: 0, s: 600, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
@@ -371,7 +371,7 @@ export const FOODS = [
   { id: "ketcap", ad: "Ketçap", kat: "Yağ, Sos & Ek", k: 101, p: 1, c: 23, f: 0.1, l: 0.3, s: 900, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 15]] },
   { id: "hardal", ad: "Hardal", kat: "Yağ, Sos & Ek", k: 66, p: 4, c: 5.8, f: 3.3, l: 3.3, s: 1100, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 15]] },
   { id: "soya-sosu", ad: "Soya sosu", kat: "Yağ, Sos & Ek", k: 53, p: 8, c: 4.9, f: 0.6, l: 0.8, s: 5500, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 16]] },
-  { id: "seker", ad: "Şeker (toz/küp)", kat: "Yağ, Sos & Ek", k: 387, p: 0, c: 100, f: 0, l: 0, s: 1, por: [["1 küp", 4], ["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 12]] },
+  { id: "seker", ad: "Şeker (toz/küp)", kat: "Yağ, Sos & Ek", k: 387, p: 0, c: 100, f: 0, l: 0, s: 1, por: [["1 küp", 2.8], ["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 12]] },
   { id: "tahin", ad: "Tahin", kat: "Yağ, Sos & Ek", k: 595, p: 17, c: 21, f: 54, l: 9.3, s: 115, por: [["1 tatlı kaşığı", 7], ["1 yemek kaşığı", 15]] },
   { id: "fistik-ezmesi", ad: "Fıstık ezmesi", kat: "Yağ, Sos & Ek", k: 588, p: 25, c: 20, f: 50, l: 6, s: 350, por: [["1 tatlı kaşığı", 8], ["1 yemek kaşığı", 16]] },
   { id: "nar-eksisi", ad: "Nar ekşisi", kat: "Yağ, Sos & Ek", k: 290, p: 0.5, c: 72, f: 0, l: 0, s: 30, por: [["1 tatlı kaşığı", 7], ["1 yemek kaşığı", 15]] },
