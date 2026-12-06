@@ -39,6 +39,18 @@ def balon_yazi(c):
     return f'{round(c)} cm' if abs(c - round(c)) < 0.05 else f'{c:.1f}'.replace('.', ',') + ' cm'
 
 
+def egri_okuma(o, olcum, W):
+    """o: okuma_olc sonucu (bulunan çizgiler ve uç kenarı, px); olcum: kaplama izdüşümleri (0–1)."""
+    iz = sorted((int(k), v[0] * W) for k, v in olcum['cizgi'].items())
+    bul = {int(k): v for k, v in o['cizgiler_px'].items()}
+    kayma = sum(bul[c] - x for c, x in iz if c in bul) / len(bul)
+    kenar = o['uc_kenari_px'] - kayma
+    for (c0, x0), (c1, x1) in zip(iz, iz[1:]):
+        if x0 <= kenar <= x1:
+            return {'egri_okunan_cm': round(c0 + (kenar - x0) / (x1 - x0), 3), 'cizgi_kaymasi_px': round(kayma, 2)}
+    raise RuntimeError('uç kenarı izdüşüm çizgilerinin dışında')
+
+
 def kareler(klasor, tema, kap):
     """Pilotun kareler()'i; balon yazısı ondalıklı olabilir."""
     kap = {**kap, 'cevre': balon_yazi(kap['cevre_tam']).removesuffix(' cm')}
@@ -92,6 +104,15 @@ def main():
                 continue
             print(f"{b} okuma {ad}: 0 ucu {o['okunan_cm']} cm çizgisinde (hedef {hedef:.2f}; 1 cm = {o['cm_px']} px, "
                   f"sapma {o['sapma_mm']} mm)")
+            if abs(o['okunan_cm'] - hedef) > TOLERANS:
+                # Dar kıvrımda (bilek) çizgi aralığı uca doğru büyür; doğruya uydurma uçta sapar. Eğri yöntem: bulunan
+                # çizgilerin render pikseli ile Blender izdüşümü arasındaki kayma ölçülür (≤ 1,5 px olmalı: çizgiler
+                # geometrinin dediği yerde), uç kenarı izdüşümü çizgileri arasında parça parça doğrusal okunur.
+                e = egri_okuma(o, kap[olc], 720)
+                o.update(e)
+                print(f"{b} okuma {ad} (eğri): {e['egri_okunan_cm']} cm, çizgi kayması {e['cizgi_kaymasi_px']} px")
+                if abs(e['cizgi_kaymasi_px']) <= 1.5 and abs(e['egri_okunan_cm'] - hedef) <= TOLERANS:
+                    continue
             if abs(o['okunan_cm'] - hedef) > TOLERANS:
                 raise SystemExit(f'{b}: okuma noktası kaymış: {ad} {o["okunan_cm"]} cm, balon {okuma["balon"]}')
         if 'hata' in okuma['yakin_cekim']:
