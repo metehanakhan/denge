@@ -49,7 +49,7 @@ function kasikYaz(yk) {
     const r = Math.round(v / adim) * adim;
     const sapma = r ? r / v - 1 : -1;
     if (r && Math.abs(sapma) <= 0.15) {
-      const metin = ad === 'su bardağı' || (ad === 'çay kaşığı' && r < 1) ? `${guzelSayi(r)} ${ad}` : `${r === 0.5 ? 'yarım' : virgul(r)} ${ad}`;
+      const metin = ad === 'su bardağı' || ad === 'çay kaşığı' ? `${guzelSayi(r)} ${ad}` : `${r === 0.5 ? 'yarım' : virgul(r)} ${ad}`;
       return { metin, sapma };
     }
   }
