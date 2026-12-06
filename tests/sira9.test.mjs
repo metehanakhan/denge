@@ -193,3 +193,21 @@ test('P1-1: haftanın 1. günü bir kez "… haftası başlıyor"; gün notu "Na
   await kur('y9-7');
   assert.equal(pr.haftaBaslangici(gunNo(1)), null);
 });
+
+// ---------- 5. P1-3: tartı sıçraması ----------
+test('P1-3: dünkü tartıdan +1,1 kg sıçramada panik notu (trend tabanı 0,8\'i geçmese de); kayıt modunda yok', async () => {
+  await kur('y9-sicrama');
+  const tr = calc.trend();
+  const son = tr.at(-1), once = tr.at(-2);
+  assert.ok(son.kg - once.trend <= 0.8, `trend tabanı ${son.kg - once.trend} (eski kural tetiklenmez)`);
+  assert.ok(son.kg - once.kg > 0.8, 'önceki tartıya göre sıçrama');
+  let html = ciz(bugunV);
+  assert.match(metin(html), /Tartı 1,1 kg sıçradı/);
+  store.guncelle((s) => { s.profil.saglik = { hamile: true }; });
+  html = ciz(bugunV);
+  assert.doesNotMatch(metin(html), /sıçradı/, 'kayıt modunda not yok');
+  // 0,8 ve altı: not yok
+  await kur('y9-sicrama');
+  store.guncelle((s) => { s.tarti.at(-1).kg = s.tarti.at(-2).kg + 0.5; });
+  assert.doesNotMatch(metin(ciz(bugunV)), /sıçradı/);
+});

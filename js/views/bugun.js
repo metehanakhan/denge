@@ -196,8 +196,12 @@ export function render(kok) {
   const kOz = kiloOzeti(s);
   const km = kiloMetinleri(kOz);
   const bugunTarti = s.tarti.find((x) => x.t === tarih);
-  // Tartı paniği koruması: son tartı önceki trendin 0,8 kg'dan fazla üstündeyse.
-  const panik = tr.length >= 3 && son.kg - tr[tr.length - 2].trend > 0.8 ? son.kg - tr[tr.length - 2].trend : 0;
+  // Tartı paniği koruması (Sıra 9 / P1-3): sıçrama = max(son − önceki tartı, son − önceki trend) > 0,8 kg. Eskiden yalnız
+  // trende bakıyordu; trend yavaş izlediği için dünkü tartı trendin altındayken +1 kg'lık sıçrama notu çıkmıyordu.
+  // Son tartı bugün ya da dün olmalı (eski sıçrama günlerce durmasın). Kayıt modunda (hamilelik / emzirme) not yok: ani
+  // artışı "su ve tuz" diye geçiştirmek uygun değil; kilo değişimini doktor izler.
+  const sicrama = !pl.kayit && tr.length >= 2 && gunFarki(son.t, tarih) <= 1 ? Math.max(son.kg - tr[tr.length - 2].kg, son.kg - tr[tr.length - 2].trend) : 0;
+  const panik = sicrama > 0.8 ? sicrama : 0;
   const kiloMini = () => {
     const l = kOz.noktalar, kor = kOz.koridor && new Map(kOz.koridor.map((k) => [k.t, [k.alt, k.ust]]));
     return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
