@@ -824,6 +824,241 @@
       ],
       "ek": false,
       "alt": "Cam kâsede cevizli, domatesli salata, tam üstten"
+    },
+    {
+      "id": "pogaca-sade",
+      "kaynak": "commons-three-po-a-as-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Three_po%C4%9Fa%C3%A7as.jpg",
+      "daire": [
+        0.41,
+        0.342,
+        0.3464
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta poğaçalar, tam üstten"
+    },
+    {
+      "id": "pisi",
+      "kaynak": "commons-i-krama-haz-r-pi-i-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:%C4%B0krama_haz%C4%B1r_pi%C5%9Fi.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta pişiler, tam üstten",
+      "duzeltme": 0.76
+    },
+    {
+      "id": "piyaz",
+      "kaynak": "commons-piyaz-01-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Piyaz_01.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4609
+      ],
+      "ek": false,
+      "alt": "Tabakta piyaz, tam üstten",
+      "duzeltme": 0.701
+    },
+    {
+      "id": "borulce-salatasi",
+      "kaynak": "commons-mendocino-county-foodies-potluck-and-cookbook-exchange-march",
+      "url": "https://commons.wikimedia.org/wiki/File:Mendocino_County_Foodies_Potluck_and_Cookbook_Exchange_-_March_2024_-_Sarah_Stierch_06.jpg",
+      "daire": [
+        0.4585,
+        0.419,
+        0.321
+      ],
+      "ek": false,
+      "alt": "Kâsede fasulyeli salata, tam üstten"
+    },
+    {
+      "id": "firin-tavuk-patates",
+      "kaynak": "commons-liat-portal-for-foodie-disorder-homemade-roasted-chicken-wit",
+      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Roasted_Chicken_with_Vegetables.jpg",
+      "daire": [
+        0.523,
+        0.6345,
+        0.5035
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta fırında tavuk ve patates, tam üstten"
+    },
+    {
+      "id": "zeytinyagli-pirasa",
+      "kaynak": "commons-pirasa-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:PIRASA.jpg",
+      "daire": [
+        0.4085,
+        0.2825,
+        0.2725
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta zeytinyağlı pırasa, tam üstten"
+    },
+    {
+      "id": "zeytinyagli-enginar",
+      "kaynak": "commons-enginar-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Enginar.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4609
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta zeytinyağlı enginar, tam üstten",
+      "duzeltme": 0.777
+    },
+    {
+      "id": "firin-sebze",
+      "kaynak": "commons-chicken-and-vegetables-roasted-massachusetts-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg",
+      "daire": [
+        0.4993,
+        0.49,
+        0.4775
+      ],
+      "ek": false,
+      "alt": "Tabakta fırında sebze ve tavuk, tam üstten"
+    },
+    {
+      "id": "lahana-sarmasi",
+      "kaynak": "commons-liat-portal-for-foodie-disorder-stuffed-cabbage-homemade-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Stuffed_cabbage_(homemade).jpg",
+      "daire": [
+        0.5,
+        0.546,
+        0.49
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede lahana sarması, tam üstten"
+    },
+    {
+      "id": "tavuklu-pilav-ev",
+      "kaynak": "commons-arroz-con-pollo-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Arroz-con-Pollo.jpg",
+      "daire": [
+        0.4353,
+        0.4207,
+        0.3665
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta tavuklu pilav, tam üstten"
+    },
+    {
+      "id": "izgara-sebze",
+      "kaynak": "commons-liat-portal-for-foodie-disorder-grilled-chicken-with-zucchin",
+      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Grilled_chicken_with_zucchini_and_root_vegetable_mash.jpg",
+      "daire": [
+        0.5237,
+        0.8366,
+        0.4523
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta ızgara sebze, tam üstten"
+    },
+    {
+      "id": "acili-ezme",
+      "kaynak": "commons-ezme-plate-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Ezme_plate.jpg",
+      "daire": [
+        0.4127,
+        0.302,
+        0.3085
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta acılı ezme, tam üstten"
+    },
+    {
+      "id": "nohutlu-tavuklu-pilav",
+      "kaynak": "commons-muhallebici-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Muhallebici.jpg",
+      "daire": [
+        0.5,
+        0.362,
+        0.352
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta tavuklu pilav, tam üstten"
+    },
+    {
+      "id": "kadayif",
+      "kaynak": "commons-cevizli-kadaif-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Cevizli_kadaif.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta fıstıklı kadayıf, tam üstten",
+      "duzeltme": 0.75
+    },
+    {
+      "id": "sulu-kofte",
+      "kaynak": "commons-izmir-k-fte-meatballs-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg",
+      "daire": [
+        0.488,
+        0.374,
+        0.364
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta İzmir köfte, tam üstten"
+    },
+    {
+      "id": "musakka",
+      "kaynak": "commons-patatesli-patl-can-oturtma-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Patatesli_patl%C4%B1can_oturtma.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4612
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta musakka, tam üstten",
+      "duzeltme": 0.948
+    },
+    {
+      "id": "nohut-salatasi",
+      "kaynak": "commons-chickpea-chop-salad-9484308160-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede nohut salatası, tam üstten",
+      "duzeltme": 0.96
+    },
+    {
+      "id": "yesil-mercimek-salatasi",
+      "kaynak": "commons-mediterranean-lentil-salad-2-28981797105-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mediterranean_Lentil_Salad_2_(28981797105).jpg",
+      "daire": [
+        0.5,
+        0.243,
+        0.233
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta yeşil mercimek salatası, tam üstten"
+    },
+    {
+      "id": "simit",
+      "kaynak": "commons-simit-rectangular-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Simit_(rectangular).jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4609
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta simit, tam üstten",
+      "duzeltme": 0.923
     }
   ]
 }

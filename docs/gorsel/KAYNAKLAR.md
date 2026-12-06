@@ -189,6 +189,51 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kepekli-ekmek.webp` | `kepekli-ekmek` | https://www.pexels.com/photo/slices-of-brown-bread-on-white-surface-8599724/ | Polina Tankilevitch | Pexels License | Dilimlenmiş kepekli ekmek |
 | `img/yemek/bazlama.webp` | `bazlama` | https://www.pexels.com/photo/stack-of-bread-17991832/ | Ana Palade | Pexels License | Üst üste bazlamalar |
 | `img/yemek/pirinc-haslanmis.webp` | `pirinc-haslanmis` | https://www.pexels.com/photo/a-bowl-of-cooked-rice-8923092/ | Robert Moutongoh | Pexels License | Kâsede haşlanmış pirinç, tam üstten |
+| `img/yemek/elma.webp` | `elma` | https://www.pexels.com/photo/red-and-orange-apple-fruit-102104/ | mali maeder | Pexels License | Elma, tek ürün |
+| `img/yemek/muz.webp` | `muz` | https://www.pexels.com/photo/banana-on-white-background-19811296/ | wutthichai charoenburi | Pexels License | Muz, tek ürün |
+| `img/yemek/portakal.webp` | `portakal` | https://www.pexels.com/photo/orange-fruit-on-a-white-table-7214901/ | Hanna Pad | Pexels License | Portakal, tek ürün |
+| `img/yemek/mandalina.webp` | `mandalina` | https://www.pexels.com/photo/stack-of-fresh-mandarins-on-white-background-36547518/ | Daniel Lee | Pexels License | Mandalina, tek ürün |
+| `img/yemek/greyfurt.webp` | `greyfurt` | https://www.pexels.com/photo/close-up-photo-of-a-grapefruit-7557003/ | Liana Horodetska | Pexels License | Greyfurt, tek ürün |
+| `img/yemek/karpuz.webp` | `karpuz` | https://www.pexels.com/photo/top-view-photo-of-sliced-watermelons-3429784/ | Rodion Kutsaiev | Pexels License | Karpuz, tek ürün |
+| `img/yemek/kavun.webp` | `kavun` | https://www.pexels.com/photo/photo-of-sliced-melon-4038747/ | kaboompics | Pexels License | Kavun, tek ürün |
+| `img/yemek/uzum.webp` | `uzum` | https://www.pexels.com/photo/green-grapes-on-white-surface-3987386/ | ready made | Pexels License | Üzüm, tek ürün |
+| `img/yemek/cilek.webp` | `cilek` | https://www.pexels.com/photo/photo-of-strawberries-4038801/ | kaboompics | Pexels License | Çilek, tek ürün |
+| `img/yemek/kiraz.webp` | `kiraz` | https://www.pexels.com/photo/red-cherry-fruit-109274/ | Lisa Fotios | Pexels License | Kiraz, tek ürün |
+| `img/yemek/visne.webp` | `visne` | https://www.pexels.com/photo/cherries-in-white-bowl-on-wicker-tray-12358523/ | Veronika Kozlova | Pexels License | temsilî: fotoğrafta kiraz |
+| `img/yemek/armut.webp` | `armut` | https://www.pexels.com/photo/three-fresh-pears-with-brown-stems-7636169/ | Evgeniy Alekseyev | Pexels License | Armut, tek ürün |
+| `img/yemek/incir.webp` | `incir` | https://www.pexels.com/photo/close-up-photo-of-figs-5475169/ | Tijana Drndarski | Pexels License | İncir (taze), tek ürün |
+| `img/yemek/kayisi.webp` | `kayisi` | https://www.pexels.com/photo/fresh-ripe-apricots-served-on-table-with-white-flowers-4397722/ | kaboompics | Pexels License | Kayısı (taze), tek ürün |
+| `img/yemek/erik.webp` | `erik` | https://www.pexels.com/photo/photo-of-plums-in-a-white-bowl-4828583/ | Polina Tankilevitch | Pexels License | Erik, tek ürün |
+| `img/yemek/kivi.webp` | `kivi` | https://www.pexels.com/photo/brown-round-kiwi-fruits-on-white-surface-6411505/ | César Guel | Pexels License | Kivi, tek ürün |
+| `img/yemek/nar.webp` | `nar` | https://www.pexels.com/photo/pomegranate-on-white-surface-7156059/ | Gustavo Fring | Pexels License | Nar, tek ürün |
+| `img/yemek/hurma.webp` | `hurma` | https://www.pexels.com/photo/dates-in-a-glass-20632754/ | Ebru DOĞAN | Pexels License | Hurma, tek ürün |
+| `img/yemek/kuru-incir.webp` | `kuru-incir` | https://www.pexels.com/photo/stack-of-dried-figs-on-wooden-surface-39059584/ | Vural Yavas | Pexels License | Kuru incir, tek ürün |
+
+## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
+
+Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedia Commons'tan CC BY / CC BY-SA ya da kamu malı fotoğraf alınır. Atıf koşulu: fotoğrafçı ve lisans kapakta (silik yazı) ve Hakkında > Fotoğraf kaynakları sayfasında yazılır. Uyarlama: yalnız kırpma, ölçek, beyaz dengesi ve parlaklık; tabak ortak zemine alındı. CC BY-SA uyarlamalar aynı lisansla paylaşılır.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/pogaca-sade.webp` | `pogaca-sade` | https://commons.wikimedia.org/wiki/File:Three_po%C4%9Fa%C3%A7as.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta poğaçalar, tam üstten |
+| `img/yemek/pisi.webp` | `pisi` | https://commons.wikimedia.org/wiki/File:%C4%B0krama_haz%C4%B1r_pi%C5%9Fi.jpg | Honacan at Turkish Wikipedia | CC BY-SA 3.0 | Beyaz tabakta pişiler, tam üstten |
+| `img/yemek/piyaz.webp` | `piyaz` | https://commons.wikimedia.org/wiki/File:Piyaz_01.jpg | Chapultepec | Kamu malı | Tabakta piyaz, tam üstten |
+| `img/yemek/zeytinyagli-enginar.webp` | `zeytinyagli-enginar` | https://commons.wikimedia.org/wiki/File:Enginar.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta zeytinyağlı enginar, tam üstten |
+| `img/yemek/firin-sebze.webp` | `firin-sebze` | https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg | Daderot | CC0 | temsilî: fotoğrafta tavuk da var |
+| `img/yemek/tavuklu-pilav-ev.webp` | `tavuklu-pilav-ev` | https://commons.wikimedia.org/wiki/File:Arroz-con-Pollo.jpg | Kobako | CC BY-SA 2.5 | Beyaz tabakta tavuklu pilav, tam üstten |
+| `img/yemek/izgara-sebze.webp` | `izgara-sebze` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Grilled_chicken_with_zucchini_and_root_vegetable_mash.jpg | HaJunkiyada | CC BY-SA 4.0 | temsilî: fotoğrafta tavuk ve humus da var |
+| `img/yemek/acili-ezme.webp` | `acili-ezme` | https://commons.wikimedia.org/wiki/File:Ezme_plate.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta acılı ezme, tam üstten |
+| `img/yemek/kadayif.webp` | `kadayif` | https://commons.wikimedia.org/wiki/File:Cevizli_kadaif.jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraftaki fıstıklı |
+| `img/yemek/musakka.webp` | `musakka` | https://commons.wikimedia.org/wiki/File:Patatesli_patl%C4%B1can_oturtma.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta musakka, tam üstten |
+| `img/yemek/nohut-salatasi.webp` | `nohut-salatasi` | https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg | Cajsa Lilliehook from Portland | CC BY-SA 2.0 | Beyaz kâsede nohut salatası, tam üstten |
+| `img/yemek/simit.webp` | `simit` | https://commons.wikimedia.org/wiki/File:Simit_(rectangular).jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta simit, tam üstten |
+| `img/yemek/firin-tavuk-patates.webp` | `firin-tavuk-patates` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Roasted_Chicken_with_Vegetables.jpg | HaJunkiyada | CC BY-SA 4.0 | Beyaz tabakta fırında tavuk ve patates, tam üstten |
+| `img/yemek/lahana-sarmasi.webp` | `lahana-sarmasi` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Stuffed_cabbage_(homemade).jpg | HaJunkiyada | CC BY-SA 4.0 | Beyaz kâsede lahana sarması, tam üstten |
+| `img/yemek/borulce-salatasi.webp` | `borulce-salatasi` | https://commons.wikimedia.org/wiki/File:Mendocino_County_Foodies_Potluck_and_Cookbook_Exchange_-_March_2024_-_Sarah_Stierch_06.jpg | Missvain | CC BY 4.0 | temsilî: fotoğrafta karışık fasulye salatası |
+| `img/yemek/zeytinyagli-pirasa.webp` | `zeytinyagli-pirasa` | https://commons.wikimedia.org/wiki/File:PIRASA.jpg | E4024 | CC BY-SA 4.0 | tabak kadraj kenarında; daire iç tabaktan |
+| `img/yemek/nohutlu-tavuklu-pilav.webp` | `nohutlu-tavuklu-pilav` | https://commons.wikimedia.org/wiki/File:Muhallebici.jpg | E4024 | CC BY-SA 4.0 | temsilî: nohut görünmüyor |
+| `img/yemek/sulu-kofte.webp` | `sulu-kofte` | https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda) |
+| `img/yemek/yesil-mercimek-salatasi.webp` | `yesil-mercimek-salatasi` | https://commons.wikimedia.org/wiki/File:Mediterranean_Lentil_Salad_2_(28981797105).jpg | Sharon Chen from Austin, United States | CC BY 2.0 | Beyaz tabakta yeşil mercimek salatası, tam üstten |
 
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 

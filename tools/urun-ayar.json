@@ -176,6 +176,141 @@
         0.3398,
         0.2299
       ]
+    },
+    {
+      "id": "elma",
+      "no": 102104,
+      "slug": "red-and-orange-apple-fruit",
+      "foto": "mali maeder",
+      "mod": "nesne"
+    },
+    {
+      "id": "muz",
+      "no": 19811296,
+      "slug": "banana-on-white-background",
+      "foto": "wutthichai charoenburi",
+      "mod": "nesne"
+    },
+    {
+      "id": "portakal",
+      "no": 7214901,
+      "slug": "orange-fruit-on-a-white-table",
+      "foto": "Hanna Pad",
+      "mod": "nesne"
+    },
+    {
+      "id": "mandalina",
+      "no": 36547518,
+      "slug": "stack-of-fresh-mandarins-on-white-background",
+      "foto": "Daniel Lee",
+      "mod": "nesne"
+    },
+    {
+      "id": "greyfurt",
+      "no": 7557003,
+      "slug": "close-up-photo-of-a-grapefruit",
+      "foto": "Liana Horodetska",
+      "mod": "nesne"
+    },
+    {
+      "id": "karpuz",
+      "no": 3429784,
+      "slug": "top-view-photo-of-sliced-watermelons",
+      "foto": "Rodion Kutsaiev",
+      "mod": "nesne"
+    },
+    {
+      "id": "kavun",
+      "no": 4038747,
+      "slug": "photo-of-sliced-melon",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "uzum",
+      "no": 3987386,
+      "slug": "green-grapes-on-white-surface",
+      "foto": "ready made",
+      "mod": "nesne"
+    },
+    {
+      "id": "cilek",
+      "no": 4038801,
+      "slug": "photo-of-strawberries",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "kiraz",
+      "no": 109274,
+      "slug": "red-cherry-fruit",
+      "foto": "Lisa Fotios",
+      "mod": "nesne"
+    },
+    {
+      "id": "visne",
+      "no": 12358523,
+      "slug": "cherries-in-white-bowl-on-wicker-tray",
+      "foto": "Veronika Kozlova",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta kiraz"
+    },
+    {
+      "id": "armut",
+      "no": 7636169,
+      "slug": "three-fresh-pears-with-brown-stems",
+      "foto": "Evgeniy Alekseyev",
+      "mod": "nesne"
+    },
+    {
+      "id": "incir",
+      "no": 5475169,
+      "slug": "close-up-photo-of-figs",
+      "foto": "Tijana Drndarski",
+      "mod": "nesne"
+    },
+    {
+      "id": "kayisi",
+      "no": 4397722,
+      "slug": "fresh-ripe-apricots-served-on-table-with-white-flowers",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "erik",
+      "no": 4828583,
+      "slug": "photo-of-plums-in-a-white-bowl",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne"
+    },
+    {
+      "id": "kivi",
+      "no": 6411505,
+      "slug": "brown-round-kiwi-fruits-on-white-surface",
+      "foto": "César Guel",
+      "mod": "nesne"
+    },
+    {
+      "id": "nar",
+      "no": 7156059,
+      "slug": "pomegranate-on-white-surface",
+      "foto": "Gustavo Fring",
+      "mod": "nesne"
+    },
+    {
+      "id": "hurma",
+      "no": 20632754,
+      "slug": "dates-in-a-glass",
+      "foto": "Ebru DOĞAN",
+      "mod": "nesne"
+    },
+    {
+      "id": "kuru-incir",
+      "no": 39059584,
+      "slug": "stack-of-dried-figs-on-wooden-surface",
+      "foto": "Vural Yavas",
+      "mod": "nesne"
     }
   ]
 }

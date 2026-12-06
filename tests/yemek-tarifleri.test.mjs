@@ -87,7 +87,7 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
-    assert.match(satir, /Pexels License|Unsplash License|CC0|Kamu malı|CC BY(-SA)? [1-4]\.0/, id + ': lisans adı');
+    assert.match(satir, /Pexels License|Unsplash License|CC0|Kamu malı|CC BY(-SA)? [1-4]\.[05]/, id + ': lisans adı');
     // Commons fotoğrafı (kullanıcı kararı 6 Aralık): uygulamadaki lisans adı KAYNAKLAR satırıyla aynı, atıf kapakta görünür
     if (satir.includes('commons.wikimedia.org')) {
       assert.ok(YEMEK_GORSELLERI[id].lisans && satir.includes(`| ${YEMEK_GORSELLERI[id].lisans} |`), id + ': Commons lisansı görsel kaydında');

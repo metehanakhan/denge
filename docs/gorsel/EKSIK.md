@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (79)
+## Fotoğraf bekleyen tarifli kayıtlar (61)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -30,7 +30,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `omlet-peynirli`: Peynirli omlet
 - `mihlama`: Mıhlama / kuymak
 - `pogaca-peynirli`: Poğaça (peynirli)
-- `pogaca-sade`: Poğaça (sade / zeytinli)
 - `acma`: Açma
 - `kiymali-borek`: Kıymalı börek
 - `patatesli-borek`: Patatesli börek
@@ -38,7 +37,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `gozleme-peynirli`: Gözleme (peynirli)
 - `gozleme-patatesli`: Gözleme (patatesli)
 - `gozleme-ispanakli`: Gözleme (ıspanaklı)
-- `pisi`: Pişi
 - `bulgur-pilavi`: Bulgur pilavı
 - `eriste`: Erişte (haşlanmış, tereyağlı)
 - `izgara-kofte`: Izgara köfte
@@ -48,47 +46,33 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `nohut-yemegi`: Nohut yemeği (etsiz)
 - `barbunya`: Barbunya (zeytinyağlı)
 - `fava`: Fava
-- `piyaz`: Piyaz
-- `borulce-salatasi`: Börülce salatası (zeytinyağlı)
 - `zeytinyagli-taze-fasulye`: Zeytinyağlı taze fasulye
 - `etli-taze-fasulye`: Etli taze fasulye
 - `karniyarik`: Karnıyarık
 - `imam-bayildi`: İmam bayıldı
 - `turlu`: Türlü (etli)
-- `musakka`: Musakka (patlıcan)
-- `firin-tavuk-patates`: Fırında tavuk patates
 - `etli-nohut`: Etli nohut
 - `ispanak-kiymali`: Ispanak yemeği (kıymalı)
 - `ispanak-zeytinyagli`: Ispanak yemeği (zeytinyağlı, pirinçli)
-- `zeytinyagli-pirasa`: Zeytinyağlı pırasa
-- `zeytinyagli-enginar`: Zeytinyağlı enginar
 - `zeytinyagli-kabak`: Kabak yemeği (zeytinyağlı)
 - `kiymali-bezelye`: Kıymalı bezelye
 - `kiymali-patates`: Patates yemeği (kıymalı)
 - `hunkar-begendi`: Hünkar beğendi
 - `iskender`: İskender kebap
 - `tas-kebabi`: Tas kebabı
-- `sulu-kofte`: Sulu köfte (patatesli)
 - `patlican-kizartmasi`: Patlıcan kızartması
 - `icli-kofte`: İçli köfte (kızartma)
-- `firin-sebze`: Fırında sebze (zeytinyağlı)
-- `lahana-sarmasi`: Lahana sarması (etli)
 - `bamya-etli`: Etli bamya
-- `tavuklu-pilav-ev`: Tavuklu pilav
 - `yayla-corbasi`: Yayla çorbası
 - `iskembe-corbasi`: İşkembe çorbası
 - `dugun-corbasi`: Düğün çorbası
 - `kelle-paca`: Kelle paça çorbası
-- `nohut-salatasi`: Nohut salatası
-- `yesil-mercimek-salatasi`: Yeşil mercimek salatası
 - `semizotu-salatasi`: Yoğurtlu semizotu salatası
 - `patates-salatasi`: Patates salatası (zeytinyağlı)
 - `makarna-salatasi`: Makarna salatası (ton balıklı)
-- `izgara-sebze`: Izgara/közlenmiş sebze (zeytinyağlı)
 - `haydari`: Haydari
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
-- `nohutlu-tavuklu-pilav`: Nohutlu tavuklu pilav (sokak)
 - `tavuk-burger`: Tavuk burger
 - `islak-hamburger`: Islak hamburger
 - `kumpir`: Kumpir (karışık)
@@ -97,12 +81,10 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `tantuni`: Tantuni (dürüm)
 - `kofte-ekmek`: Köfte ekmek
 - `simit-tost`: Kaşarlı simit tost
-- `kadayif`: Tel kadayıf (cevizli)
 - `puding`: Puding (çikolatalı)
 - `guellac`: Güllaç
 - `asure`: Aşure
 - `irmik-helvasi`: İrmik helvası
 - `profiterol`: Profiterol
 - `trilece`: Trileçe
-- `acili-ezme`: Acılı ezme
 <!-- otomatik:son -->
