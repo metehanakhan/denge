@@ -40,19 +40,23 @@ export function farkEtiketi(olcu, d) {
   return Math.abs(d) <= 4 ? `biraz ${sifat}` : sifat;
 }
 
-const sayiYaz = (d) => {
+export const farkSayisi = (d) => {
   const r = Math.round(d * 10) / 10;
   const m = String(Math.abs(r)).replace('.', ',');
   return r > 0 ? `+${m}` : r < 0 ? `−${m}` : '0';
 };
 
-// "göğüs +1 cm (tam olur), boy −2 cm (biraz kısa)"
-export function farkMetni(farklar, tur = 'ust') {
+// Z6-F4 sonuç satırları: ağırlığa göre sıralı { olcu, ad, fark, sayi, etiket }; metin "göğüs +1 cm (tam olur)"
+export function farkSatirlari(farklar, tur = 'ust') {
   const w = AGIRLIK[grup(tur)];
   return Object.entries(farklar)
     .sort((a, b) => (w[b[0]] || 0) - (w[a[0]] || 0))
-    .map(([k, d]) => `${AD[k] || k} ${sayiYaz(d)} cm (${farkEtiketi(k, d)})`)
-    .join(', ');
+    .map(([k, d]) => ({ olcu: k, ad: AD[k] || k, fark: d, sayi: farkSayisi(d), etiket: farkEtiketi(k, d), metin: `${AD[k] || k} ${farkSayisi(d)} cm (${farkEtiketi(k, d)})` }));
+}
+
+// "göğüs +1 cm (tam olur), boy −2 cm (biraz kısa)"
+export function farkMetni(farklar, tur = 'ust') {
+  return farkSatirlari(farklar, tur).map((x) => x.metin).join(', ');
 }
 
 // Tek satır ↔ referans: farklar (ürün − referans) ve ağırlıklı uzaklık (cm)
