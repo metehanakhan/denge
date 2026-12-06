@@ -7,7 +7,7 @@
 - **hafif tarif:** kaydın hafif hâli; ayrıntı sayfasında "Hafif hâli: −N kcal" kutusu bu tarife bağlanır. `*` KOÇ PAKETİ 1 tarifi (A'nın Sıra 5 dalı; G3 o dal birleşince bağlanır).
 - **durum:** tarif ✓ (uygulamada, ±%10 testli), foto ✓ (lisanslı, tek tip set) ya da foto bekliyor (tabak çizimi; `EKSIK.md`).
 
-Toplam 379 kayıt: 140 tarifli (140 tarifi yazılı), 239 fotoğraflı. Hafif tarif: 83 (19'u KOÇ PAKETİ 1).
+Toplam 391 kayıt: 152 tarifli (152 tarifi yazılı), 239 fotoğraflı. Hafif tarif: 83 (19'u KOÇ PAKETİ 1).
 
 ## Pilot (G2)
 
@@ -235,15 +235,27 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `mantar-corbasi` | Mantar çorbası (kremalı) | tarifli | — | tarif ✓, foto ✓ |
 | `kelle-paca` | Kelle paça çorbası | tarifli | — | tarif ✓, foto bekliyor |
 
-## Sebze (39: 6 tarifli, 33 fotoğraflı)
+## Sebze (51: 18 tarifli, 33 fotoğraflı)
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `coban-salata` | Çoban salata (zeytinyağlı) | tarifli | `coban-salata` | tarif ✓, foto ✓ |
 | `mevsim-salata` | Mevsim salata (zeytinyağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `mevsim-salata-sossuz` | Mevsim salata (sossuz) | fotoğraflı | — | foto bekliyor |
+| `sezar-salata` | Sezar salata (tavuklu) | tarifli | — | tarif ✓, foto ✓ |
+| `ton-balikli-salata` | Ton balıklı salata | tarifli | — | tarif ✓, foto ✓ |
+| `tavuklu-salata` | Izgara tavuklu salata | tarifli | — | tarif ✓, foto ✓ |
+| `akdeniz-salatasi` | Akdeniz salatası (beyaz peynirli) | tarifli | — | tarif ✓, foto ✓ |
+| `kinoa-salatasi` | Kinoa salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `nohut-salatasi` | Nohut salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `yesil-mercimek-salatasi` | Yeşil mercimek salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `roka-salatasi` | Roka salatası (cevizli, peynirli) | tarifli | — | tarif ✓, foto ✓ |
+| `semizotu-salatasi` | Yoğurtlu semizotu salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `patates-salatasi` | Patates salatası (zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
+| `avokadolu-salata` | Avokadolu yeşil salata | tarifli | — | tarif ✓, foto bekliyor |
+| `makarna-salatasi` | Makarna salatası (ton balıklı) | tarifli | — | tarif ✓, foto bekliyor |
 | `gavurdagi-salatasi` | Gavurdağı salatası | tarifli | — | tarif ✓, foto bekliyor |
-| `patlican-salatasi` | Patlıcan salatası (közlenmiş, zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
+| `patlican-salatasi` | Patlıcan salatası (közlenmiş, zeytinyağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `roka` | Roka | fotoğraflı | — | foto bekliyor |
 | `marul` | Marul / yeşillik | fotoğraflı | — | foto bekliyor |
 | `domates` | Domates | fotoğraflı | — | foto bekliyor |
@@ -323,7 +335,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `ayran` | Ayran | fotoğraflı | — | foto bekliyor |
 | `ayran-light` | Ayran (light) | fotoğraflı | — | foto bekliyor |
 | `kefir` | Kefir (sade) | fotoğraflı | — | foto bekliyor |
-| `cacik` | Cacık | tarifli | `cacik` | tarif ✓, foto bekliyor |
+| `cacik` | Cacık | tarifli | `cacik` | tarif ✓, foto ✓ |
 | `haydari` | Haydari | tarifli | — | tarif ✓, foto bekliyor |
 | `krem-peynir` | Krem peynir | fotoğraflı | — | foto bekliyor |
 | `krem-peynir-light` | Krem peynir (light) | fotoğraflı | — | foto bekliyor |
@@ -501,12 +513,12 @@ Tarif kendisi zaten tarifli; yalnız kapak fotoğrafı gerekir. Aynı yemeğin k
 | `mercimek-koftesi` | Mercimek köftesi | ana | `mercimek-koftesi` | foto ✓ |
 | `firin-kofte` | Fırında köfte ve sebze | ana | `izgara-kofte` | foto bekliyor |
 | `tavuklu-bulgur` | Tavuklu bulgur pilavı | ana | `tavuklu-pilav-ev` | foto bekliyor |
-| `ton-salata` | Ton balıklı nohutlu salata | ana | — | foto bekliyor |
+| `ton-salata` | Ton balıklı nohutlu salata | ana | — | foto ✓ |
 | `firin-tavuk` | Fırında tavuk ve sebze | ana | `firin-tavuk-sebzeli`, `firin-tavuk-patates` | foto ✓ |
 | `nohut-yemegi` | Nohut yemeği (etsiz) | ana | `nohut-yemegi` | foto bekliyor |
 | `kuru-fasulye` | Kuru fasulye (az yağlı) | ana | `kuru-fasulye` | foto ✓ |
 | `yesil-mercimek` | Bulgurlu yeşil mercimek | ana | `yesil-mercimek-yemegi` | foto ✓ |
-| `tavuk-salata` | Izgara tavuklu salata | ana | — | foto bekliyor |
+| `tavuk-salata` | Izgara tavuklu salata | ana | — | foto ✓ |
 | `firin-somon` | Fırında somon ve brokoli | ana | — | foto bekliyor |
 | `levrek-bugulama` | Levrek buğulama | ana | — | foto bekliyor |
 | `kiymali-ispanak` | Kıymalı ıspanak (az yağlı) | ana | `ispanak-kiymali` | foto bekliyor |
@@ -545,7 +557,7 @@ Tarif kendisi zaten tarifli; yalnız kapak fotoğrafı gerekir. Aynı yemeğin k
 | `yan-ekmek` | Tam buğday ekmeği (1 dilim) | yan | — | foto bekliyor |
 | `bulgur-pilavi` | Bulgur pilavı (az yağlı) | yan | `bulgur-pilavi` | foto bekliyor |
 | `coban-salata` | Çoban salata (1 tatlı kaşığı yağ) | yan | `coban-salata` | foto ✓ |
-| `cacik` | Cacık | yan | `cacik` | foto bekliyor |
+| `cacik` | Cacık | yan | `cacik` | foto ✓ |
 | `yogurt-kase` | Yoğurt (1 kase, light) | yan | — | foto bekliyor |
 | `yesil-salata` | Limonlu yeşil salata | yan | — | foto ✓ |
 | `semizotu` | Yoğurtlu semizotu | yan | — | foto bekliyor |

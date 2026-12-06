@@ -114,9 +114,9 @@ export const YEMEK_GORSELLERI = {
   'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'coban-salata': { alt: 'Beyaz tabakta çoban salata, limonla, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'patlican-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
   'izgara-sebze': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  cacik: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  cacik: { alt: 'Beyaz kâsede cacık, fesleğenle, tam üstten', foto: 'Shameel mukkath' },
   haydari: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'acili-ezme': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
@@ -144,6 +144,19 @@ export const YEMEK_GORSELLERI = {
   'irmik-helvasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   profiterol: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   trilece: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  // Salatalar (6 Aralık gece)
+  'sezar-salata': { alt: 'Beyaz tabakta tavuklu Sezar salata, krutonlu, tam üstten', foto: 'Alejandro Aznar' },
+  'ton-balikli-salata': { alt: 'Tabakta mısırlı ton balıklı salata, tam üstten', foto: 'Aida Shukuhi' },
+  'tavuklu-salata': { alt: 'Kâsede ızgara tavuklu salata, tam üstten', foto: 'stino .co' },
+  'akdeniz-salatasi': { alt: 'Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten', foto: 'Christina Petsos' },
+  'kinoa-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'nohut-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'yesil-mercimek-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'roka-salatasi': { alt: 'Beyaz tabakta roka salatası, tam üstten', foto: 'Anna Tukhfatullina Food Photographer/Stylist', temsili: true },
+  'semizotu-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'patates-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'avokadolu-salata': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'makarna-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
@@ -193,6 +206,10 @@ export const TARIF_GORSELLERI = {
   'yan-sogus': { foto: 'coban-salata', temsili: true }, // yalnız domates ve salatalık
   'tavuk-sis': { foto: 'tavuk-sis', temsili: true }, // yoğurtlu, fırında
   'mercimek-koftesi': { foto: 'mercimek-koftesi' },
+  // Salatalar (7 Aralık)
+  'ton-salata': { foto: 'ton-balikli-salata', temsili: true }, // nohutlu
+  'tavuk-salata': { foto: 'tavuklu-salata' },
+  cacik: { foto: 'cacik' },
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];

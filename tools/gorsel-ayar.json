@@ -700,6 +700,93 @@
       "ek": false,
       "alt": "Beyaz tabakta kazandibi, tam üstten",
       "duzeltme": 0.817
+    },
+    {
+      "id": "sezar-salata",
+      "kaynak": "pexels-12557610-duz",
+      "url": "https://images.pexels.com/photos/12557610/pexels-photo-12557610.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4608
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta tavuklu Sezar salata, krutonlu, tam üstten",
+      "duzeltme": 0.957
+    },
+    {
+      "id": "ton-balikli-salata",
+      "kaynak": "pexels-20272474",
+      "url": "https://images.pexels.com/photos/20272474/pexels-photo-20272474.jpeg",
+      "daire": [
+        0.5485,
+        0.3338,
+        0.2305
+      ],
+      "ek": false,
+      "alt": "Tabakta mısırlı ton balıklı salata, tam üstten"
+    },
+    {
+      "id": "tavuklu-salata",
+      "kaynak": "pexels-31245925",
+      "url": "https://images.pexels.com/photos/31245925/pexels-photo-31245925.jpeg",
+      "daire": [
+        0.4956,
+        0.7314,
+        0.4757
+      ],
+      "ek": false,
+      "alt": "Kâsede ızgara tavuklu salata, tam üstten"
+    },
+    {
+      "id": "akdeniz-salatasi",
+      "kaynak": "pexels-14016727-duz",
+      "url": "https://images.pexels.com/photos/14016727/pexels-photo-14016727.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten",
+      "duzeltme": 0.991
+    },
+    {
+      "id": "roka-salatasi",
+      "kaynak": "pexels-2750558",
+      "url": "https://images.pexels.com/photos/2750558/pexels-photo-2750558.jpeg",
+      "daire": [
+        0.5405,
+        0.6075,
+        0.341
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta roka salatası, tam üstten"
+    },
+    {
+      "id": "cacik",
+      "kaynak": "pexels-6271878-duz",
+      "url": "https://images.pexels.com/photos/6271878/pexels-photo-6271878.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4608
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede cacık, tam üstten",
+      "duzeltme": 0.921
+    },
+    {
+      "id": "patlican-salatasi",
+      "kaynak": "pexels-4768983",
+      "url": "https://images.pexels.com/photos/4768983/pexels-photo-4768983.jpeg",
+      "daire": [
+        0.315,
+        0.3178,
+        0.272
+      ],
+      "ek": false,
+      "alt": "Tavada narlı patlıcan salatası, tam üstten"
     }
   ]
 }
