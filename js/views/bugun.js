@@ -20,7 +20,7 @@ import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { egerKarti, kocTiklama, kuralKarti, saglikKontrolleri } from '../kocEkran.js';
-import { modKarti, modTiklama } from '../modEkran.js';
+import { modKarti, modTiklama, toparlanmaSatiri } from '../modEkran.js';
 
 // Sıra 9 / P1-9: haftalık kontrolün harcaması orta güvende karışık (veri + formül) değer: adı ayrı
 export const harcamaAdi = (ko, ad) => (ko?.guven === 'orta' ? 'Hesapta kullanılan harcama' : ad);
@@ -148,6 +148,7 @@ export function render(kok) {
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${soluHedefYazisi(pl, p)}</div></div>`
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
         ${(() => { const n = aksamAyrilan(tarih, pl); return n ? `<button class="kg-disarida" data-hikaye="disarida-aksam">${ikon('ogun', 'k')}<span>Akşama ${sayi(n)} kcal ayrıldı</span></button>` : ''; })()}
+        ${toparlanmaSatiri(tarih)}
       </div>
       ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'ogrenme-not') : ''}
       ${asim ? (() => { const kg = kotuGun(t.k - hedef, p); return `<div class="kotu-gun"><b>${esc(kg.baslik)}</b><p>${esc(kg.metin)}</p></div>`; })() : ''}

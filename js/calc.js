@@ -103,9 +103,10 @@ export function plan(p = store.get().profil) {
   let acik = (haftalikKg * kE) / 7;
   acik = Math.min(acik, 1000, tdee * 0.3); // günde en fazla 1000 kcal ve TDEE'nin %30'u
   // Bakım (kademeli geçiş) ve diyet molası: açık yalnızca küçülür, güvenlik sınırları aynı kalır.
+  // Y7 mini toparlanma (bakımda 14 gün −300 kcal) açığı büyütür: yine en çok 1000 kcal ve TDEE'nin %30'u, taban aşağıda.
   const md = modDurumu(p);
   const ma = modAcigi(Math.min((p.kilo * hiz * kE) / 100 / 7, 1000, tdee * 0.3), md);
-  if (ma != null) acik = ma;
+  if (ma != null) acik = Math.min(ma, 1000, tdee * 0.3);
   if (insulin) acik = Math.min(acik, tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst);
   const taban = p.cinsiyet === 'k' ? 1200 : 1500;
   // İnsülinde yukarı yuvarlanır: 10'a yuvarlama açığı sınırın (500 kcal / %20) üstüne taşımasın
