@@ -127,6 +127,8 @@ test('P0-3: program kapalıyken görev kartı yok, Bugün düzeni bozulmuyor', a
   await profil('yeni');
   store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'kullanici'; });
   const h = ciz();
-  assert.doesNotMatch(h, /gorev-satir/);
+  // Görev kartı yok. Akşam (GUN_SONU_SAAT sonrası) program kapalıyken de "Günü tamamla" gün sonu satırı çıkar (bilerek,
+  // program.js gorevSatiri: gg yoksa gunSonuOnerisi); o satır görev kartı sayılmaz, test saatten bağımsız
+  assert.doesNotMatch(h.replace(/<section class="kart gorev-kart gorev-satir gun-sonu"[^]*?<\/section>/g, ''), /gorev-satir/);
   assert.ok(h.indexOf('bolum-kalori') < h.indexOf('kutu-ikili'));
 });
