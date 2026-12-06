@@ -626,6 +626,80 @@
       "ek": false,
       "alt": "Beyaz tabakta etli biber dolması, tam üstten",
       "duzeltme": 0.734
+    },
+    {
+      "id": "tarhana",
+      "kaynak": "commons-rk-1905-1680846-tarhana-suppe-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:RK_1905_1680846_Tarhana-Suppe.jpg",
+      "daire": [
+        0.4992,
+        0.3727,
+        0.3256
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta tarhana çorbası, tam üstten"
+    },
+    {
+      "id": "tavuk-sis",
+      "kaynak": "commons-raw-shish-taouk-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Raw_Shish_Taouk.JPG",
+      "daire": [
+        0.499,
+        0.5065,
+        0.4487
+      ],
+      "ek": false,
+      "alt": "Yuvarlak tepside şiş kebaplar, tam üstten",
+      "duzeltme": 0.972
+    },
+    {
+      "id": "mercimek-koftesi",
+      "kaynak": "commons-mercimekkoftesi-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg",
+      "daire": [
+        0.5272,
+        0.3873,
+        0.3809
+      ],
+      "ek": false,
+      "alt": "Yuvarlak tabakta mercimek köftesi, tam üstten"
+    },
+    {
+      "id": "sekerpare",
+      "kaynak": "commons-ekerpare-mit-mandel-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:%C5%9Eekerpare_mit_Mandel.jpg",
+      "daire": [
+        0.4863,
+        0.6161,
+        0.45
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta bademli şekerpare, tam üstten"
+    },
+    {
+      "id": "revani",
+      "kaynak": "commons-revani-from-turkey-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg",
+      "daire": [
+        0.5447,
+        0.3127,
+        0.3131
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta hindistancevizli revani, tam üstten"
+    },
+    {
+      "id": "kazandibi",
+      "kaynak": "commons-kazandibi-dessert-of-turkey-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Kazandibi_dessert_of_Turkey.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta kazandibi, tam üstten",
+      "duzeltme": 0.817
     }
   ]
 }

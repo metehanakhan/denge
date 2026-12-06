@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (83)
+## Fotoğraf bekleyen tarifli kayıtlar (77)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -42,7 +42,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `bulgur-pilavi`: Bulgur pilavı
 - `eriste`: Erişte (haşlanmış, tereyağlı)
 - `izgara-kofte`: Izgara köfte
-- `tavuk-sis`: Tavuk şiş
 - `haslama-et`: Haşlama et (sebzeli)
 - `kavurma`: Kavurma
 - `hamsi-tava`: Hamsi tava
@@ -72,13 +71,11 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `sulu-kofte`: Sulu köfte (patatesli)
 - `patlican-kizartmasi`: Patlıcan kızartması
 - `icli-kofte`: İçli köfte (kızartma)
-- `mercimek-koftesi`: Mercimek köftesi
 - `firin-sebze`: Fırında sebze (zeytinyağlı)
 - `lahana-sarmasi`: Lahana sarması (etli)
 - `bamya-etli`: Etli bamya
 - `tavuklu-pilav-ev`: Tavuklu pilav
 - `yayla-corbasi`: Yayla çorbası
-- `tarhana`: Tarhana çorbası
 - `iskembe-corbasi`: İşkembe çorbası
 - `dugun-corbasi`: Düğün çorbası
 - `kelle-paca`: Kelle paça çorbası
@@ -99,9 +96,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `kofte-ekmek`: Köfte ekmek
 - `simit-tost`: Kaşarlı simit tost
 - `kadayif`: Tel kadayıf (cevizli)
-- `sekerpare`: Şekerpare
-- `revani`: Revani
-- `kazandibi`: Kazandibi
 - `puding`: Puding (çikolatalı)
 - `guellac`: Güllaç
 - `asure`: Aşure

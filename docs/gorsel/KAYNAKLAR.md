@@ -110,6 +110,12 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/etli-sarma.webp` | `etli-sarma` | https://commons.wikimedia.org/wiki/File:Etli_yaprak_sarma_and_yogurt.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
 | `img/yemek/sucuklu-yumurta.webp` | `sucuklu-yumurta` | https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg | E4024 | CC BY-SA 4.0 | Sahanda sucuklu yumurta, tam üstten |
 | `img/yemek/su-boregi.webp` | `su-boregi` | https://commons.wikimedia.org/wiki/File:SuboregiTR.jpg | E4024 | CC BY-SA 3.0 | Yuvarlak tepside su böreği, tam üstten |
+| `img/yemek/tavuk-sis.webp` | `tavuk-sis` | https://commons.wikimedia.org/wiki/File:Raw_Shish_Taouk.JPG | Miansari66 | CC0 | temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor |
+| `img/yemek/tarhana.webp` | `tarhana` | https://commons.wikimedia.org/wiki/File:RK_1905_1680846_Tarhana-Suppe.jpg | Reinhard Kraasch | CC BY-SA 4.0 | Beyaz tabakta tarhana çorbası, tam üstten |
+| `img/yemek/mercimek-koftesi.webp` | `mercimek-koftesi` | https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg | Ahzaryamed | CC BY-SA 4.0 | Yuvarlak tabakta mercimek köftesi, tam üstten |
+| `img/yemek/revani.webp` | `revani` | https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta hindistancevizli revani, tam üstten |
+| `img/yemek/kazandibi.webp` | `kazandibi` | https://commons.wikimedia.org/wiki/File:Kazandibi_dessert_of_Turkey.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
+| `img/yemek/sekerpare.webp` | `sekerpare` | https://commons.wikimedia.org/wiki/File:%C5%9Eekerpare_mit_Mandel.jpg | August.Kollmann | CC BY-SA 4.0 | Beyaz tabakta bademli şekerpare, tam üstten |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 

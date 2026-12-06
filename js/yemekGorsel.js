@@ -69,7 +69,7 @@ export const YEMEK_GORSELLERI = {
   eriste: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'izgara-kofte': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'tavuk-kofte': { alt: 'Beyaz tabakta köfte ve ızgara sebze, tam üstten', foto: 'Polina Tankilevitch', temsili: true },
-  'tavuk-sis': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'tavuk-sis': { alt: 'Yuvarlak tepside şiş kebaplar, tam üstten', foto: 'Miansari66', lisans: 'CC0', temsili: true }, // temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor
   'haslama-et': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kavurma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'hamsi-tava': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -101,14 +101,14 @@ export const YEMEK_GORSELLERI = {
   'sulu-kofte': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'patlican-kizartmasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'icli-kofte': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'mercimek-koftesi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'mercimek-koftesi': { alt: 'Yuvarlak tabakta mercimek köftesi, tam üstten', foto: 'Ahzaryamed', lisans: 'CC BY-SA 4.0' },
   'firin-sebze': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'lahana-sarmasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'bamya-etli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'tavuklu-pilav-ev': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   ezogelin: { dosya: 'mercimek-corbasi' }, // temsilî: fotoğraf mercimek çorbası; ezogelin bulgurlu ve naneli
   'yayla-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  tarhana: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  tarhana: { alt: 'Beyaz tabakta tarhana çorbası, tam üstten', foto: 'Reinhard Kraasch', lisans: 'CC BY-SA 4.0' },
   'iskembe-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'dugun-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -135,9 +135,9 @@ export const YEMEK_GORSELLERI = {
   'simit-tost': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'durum-tavuk-sis': { dosya: 'durum-doner-tavuk' }, // temsilî: fotoğraf döner dürüm
   kadayif: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  sekerpare: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  revani: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  kazandibi: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  sekerpare: { alt: 'Beyaz tabakta bademli şekerpare, tam üstten', foto: 'August.Kollmann', lisans: 'CC BY-SA 4.0' },
+  revani: { alt: 'Beyaz tabakta hindistancevizli revani, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
+  kazandibi: { alt: 'Beyaz tabakta kazandibi, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
   puding: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   guellac: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   asure: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -189,6 +189,10 @@ export const TARIF_GORSELLERI = {
   'ezogelin-hafif': { foto: 'mercimek-corbasi', temsili: true }, // ezogelin bulgurlu; fotoğraf mercimek çorbası
   'firin-mucver': { foto: 'mucver', temsili: true }, // fırında; fotoğraf tavada
   'peynirli-tost': { foto: 'tost-karisik', temsili: true }, // tam buğday, yalnız peynir
+  'coban-salata': { foto: 'coban-salata' },
+  'yan-sogus': { foto: 'coban-salata', temsili: true }, // yalnız domates ve salatalık
+  'tavuk-sis': { foto: 'tavuk-sis', temsili: true }, // yoğurtlu, fırında
+  'mercimek-koftesi': { foto: 'mercimek-koftesi' },
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];
