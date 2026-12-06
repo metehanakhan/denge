@@ -991,7 +991,9 @@ export const YURUYUS = { artis: 1000, varsayilanTaban: 5000 };
 export function programAdimHedefi(a = anahtar(), s = store.get()) {
   const bas = s.program?.baslangic || s.profil.baslangicTarih || a;
   const ilk = [];
-  for (let i = 0; i < 7; i++) { const g = s.gunler?.[gunEkle(bas, i)] ?? gunOku(gunEkle(bas, i)); if (g?.adim > 0) ilk.push(g.adim); }
+  // Bugün ve sonrası sayılmaz: süren günün yarım adımı 1. haftanın tabanını oynatmasın (ortalamaAdimHedefi gibi)
+  const bugunA = anahtar();
+  for (let i = 0; i < 7; i++) { const d = gunEkle(bas, i); if (d >= bugunA) break; const g = s.gunler?.[d] ?? gunOku(d); if (g?.adim > 0) ilk.push(g.adim); }
   const taban = ilk.length ? Math.round(ilk.reduce((x, y) => x + y, 0) / ilk.length / 500) * 500 : YURUYUS.varsayilanTaban;
   const hafta = Math.max(0, Math.floor(gunFarki(bas, a) / 7));
   const ust = adimUstSiniri(s.profil);
