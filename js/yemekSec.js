@@ -395,8 +395,12 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       <div class="satir" style="gap:var(--b-3)">
         ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet>${kayit ? 'Kaydet' : 'Ekle'}</button>
-      </div>`,
+      </div>
+      <div data-ders-yer></div>`,
   });
+  // Koç paketi 3: ilgili mutfak dersi (çay, içecek, döner…) düğmelerin altında kısa bilgi kutusu. Ders modülü tembel yüklenir
+  // (ilk yükleme sınırı); kutu en altta olduğu için geç gelmesi hiçbir şeyi kaydırmaz.
+  import('./dersler.js').then((d) => { const yer = sayfa.querySelector('[data-ders-yer]'); if (yer) yer.outerHTML = d.besinDersKutusu(besin); }).catch(() => {});
 
   const porKutu = sayfa.querySelector('[data-porlar]');
   const miktarG = sayfa.querySelector('[data-miktar]');

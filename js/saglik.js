@@ -61,6 +61,9 @@ export function tahlilDegerlendir(anahtarAd, deger, cinsiyet = 'e') {
 }
 
 // ---------- Uyku ----------
+// Yeterli uyku bandı (yetişkin 7–9 saat; Sağlık ekranının grafik bandı) ve kısa gece sınırı. Mutfak dersi 13 buradan okur.
+export const UYKU_BANDI = { alt: 7, ust: 9 };
+export const UYKU_KISA = { saat: 6, gece: 3 };
 export function uykuSaati(yatis, kalkis) {
   const [yh, ym] = yatis.split(':').map(Number);
   const [kh, km] = kalkis.split(':').map(Number);
@@ -70,8 +73,8 @@ export function uykuSaati(yatis, kalkis) {
 }
 // Son üç gecenin hepsi 6 saatin altında mı?
 export function kisaUyku(s = store.get()) {
-  const l = (veri(s).uyku || []).slice(-3);
-  return l.length === 3 && l.every((x) => x.saat < 6) ? l : null;
+  const l = (veri(s).uyku || []).slice(-UYKU_KISA.gece);
+  return l.length === UYKU_KISA.gece && l.every((x) => x.saat < UYKU_KISA.saat) ? l : null;
 }
 
 // ---------- Form testi (aylık) ----------

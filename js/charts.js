@@ -149,7 +149,7 @@ const svgAc = (W, H, etiket, sinif = '') => `<svg class="g-svg ${sinif}" width="
  */
 export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = 'dogrusal', renk = null, r = 2.6, sonBalon = true, birim = '', basamak = 1,
   genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null, yEnCok = birim === '%' ? 100 : null,
-  trend = null, yAralik = null } = {}) {
+  trend = null, yAralik = null, soluBant = false } = {}) {
   const N = noktalar.filter((p) => Number.isFinite(p.y));
   if (N.length < 2) return azVeri(bos, { yukseklik: Math.min(yukseklik, 140) });
   const W = Math.max(200, Math.round(genislik)), H = yukseklik;
@@ -169,7 +169,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   // trend: [{ t, y }] verilirse noktalar soluk, trend çizgisi üstte (İnceleme 3, madde 3). yAralik: [alt, üst] verilirse
   // y ekseni yalnız bundan (veriden) kurulur; bant ve koridor ekseni genişletemez, çizim alanına kırpılır.
   const TR = trend?.filter((p) => Number.isFinite(p.y) && p.t >= bas && p.t <= bit) || null;
-  const ys = yAralik ? [...yAralik] : N.map((p) => p.y).concat(bant && !renk ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : [], TR ? TR.map((p) => p.y) : []);
+  const ys = yAralik ? [...yAralik] : N.map((p) => p.y).concat(bant && (!renk || soluBant) ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : [], TR ? TR.map((p) => p.y) : []);
   let mn = Math.min(...ys), mx = Math.max(...ys);
   const pay = yAralik ? 0 : (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1;
   // Yüzde ekseni en çok %100 (İnceleme 1, madde 4: SpO2 ekseni %102 gösteriyordu); yEnCok ile başka tavan da verilir
@@ -195,9 +195,10 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   if (yCizgiler) for (const v of yCizgiler) svg += `<text class="g-ek" x="${gx1 + 2}" y="${f1(y(v) + 4)}">${ESC(sayiYaz(v))}</text>`;
   else { const cz = g.cizgiler.slice(0, 5), et = tekilEtiketler(cz, yaz); cz.forEach((v, i) => { svg += `<line class="g-izgara" x1="${gx0}" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>${et[i] == null ? '' : `<text class="g-ek" x="${gx1 + 8}" y="${f1(y(v) + 4)}">${ESC(et[i])}</text>`}`; }); }
   // Bant ya da koridor
-  if (bant && !renk && !kor?.length) {
+  // Sıra 10: soluBant, tek renkli (renk) çizgide bandı soluk çizer (İlerleme kalori kartı, 1. hafta: noktalar bölge rengi almaz)
+  if (bant && (!renk || soluBant) && !kor?.length) {
     // Denetim 8 / C34: bant çizim alanının tamamı (son noktanın ötesine, y etiketlerine kadar); son noktadan önce bitmez
-    svg += `<rect class="g-hedef-bant" x="${gx0}" y="${f1(y(bant.ust))}" width="${gx1 - gx0}" height="${f1(Math.max(2, y(bant.alt) - y(bant.ust)))}" rx="6"/>`;
+    svg += `<rect class="g-hedef-bant${soluBant ? ' g-soluk-bant' : ''}" x="${gx0}" y="${f1(y(bant.ust))}" width="${gx1 - gx0}" height="${f1(Math.max(2, y(bant.alt) - y(bant.ust)))}" rx="6"/>`;
   }
   if (kor?.length >= 2) {
     const ustY = kor.map((k) => `${f1(x(k.t))} ${f1(y(k.ust))}`), altY = kor.map((k) => `${f1(x(k.t))} ${f1(y(k.alt))}`);

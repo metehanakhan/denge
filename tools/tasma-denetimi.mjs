@@ -16,7 +16,11 @@ const HIZLI = process.argv.includes('--hizli');
 const ac = (m, f) => `const m = await import('${m}'); const st = await import('/js/store.js'); const a = st.anahtar(); ${f};`;
 const tikla = (e) => `document.querySelector('[data-e="${e}"]')?.click()`;
 export const YERLER = [
-  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['ilerleme', 'ilerleme'], ['daha', 'daha'],
+  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['daha', 'daha'],
+  // Z2: İlerleme'nin dört sekmesi ayrı yer; Vücut'ta ölçü değişim rozetinin tamamı ve "Haftayı paylaş" alt sayfası
+  ...['ozet', 'kilo', 'beslenme', 'vucut'].map((x) => [`ilerleme-${x}`, `ilerleme?sekme=${x}`]),
+  ['ilerleme-olcu-rozet-tum', 'ilerleme?sekme=vucut', "document.querySelector('[data-olcu-rozet-tum]')?.click()"],
+  ['ilerleme-hafta-paylas', 'ilerleme?sekme=ozet', "document.querySelector('[data-hafta-paylas]')?.click()"],
   ['yemek-ekle', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'ogle' })")],
   ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
   // Y5: Şablonlarım listesi (yeni profilde boş durum), "+" menüsündeki Hızlı ekle çipleri, çiple açılan hızlı kalori
@@ -28,6 +32,9 @@ export const YERLER = [
     { id: 'x2', fid: 'ayran', ad: 'Ayran', g: 200, por: '1 su bardağı', mik: 1, k: 76, p: 4, c: 6, f: 4, l: 0, s: 90 }];
     m.store.guncelle((s) => { for (const i of [0, 1, 2]) m.gun(m.gunEkle(a, -i)).ogun.kahvalti = K.map((x) => ({ ...x, id: x.id + i })); s.sablonlar = []; s.ipucu = { ...(s.ipucu || {}) }; delete s.ipucu.sablonOner; })`)],
   ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
+  // Sıra 6: Planım, 30 gün takvimi ve bugünün gün sayfası
+  ['planim-30gun', 'daha', ac('/js/planEkran.js', 'm.planAc()')],
+  ['planim-gun', 'daha', ac('/js/planEkran.js', 'await m.gunSayfasiAc(a)')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
@@ -36,8 +43,22 @@ export const YERLER = [
   ...['omuzGenisligi', 'kolBoyu', 'disBacak'].map((g) => [`beden-giysi-${g}`, 'daha', ac('/js/bedenEkran.js', `m.giysiOlcuAc('${g}')`)]),
   // Z6-F5: "Beden takvimi" alt sayfası (tür başına zaman şeridi; yeni profilde şeritler gizli)
   ['beden-takvim', 'daha', ac('/js/bedenEkran.js', 'm.bedenTakvimiAc()')],
+  // Sıra 18 (Z6-F4): "Bu ürüne bak" 2 sayı (dolu, sonuçlu), metin yapıştır (tablo önizlemesi), kalıp kartı, kıyafet ekle
+  ...[
+    ['beden-urune-bak', `yaz('[data-ub-a]', '53'); yaz('[data-ub-b]', '72');`],
+    ['beden-urune-bak-metin', `document.querySelector('[data-ub-sekme="metin"]').click(); await bekle(300);
+      yaz('[data-ub-metin]', ['Beden Göğüs (cm) Boy (cm)', 'S 50 70', 'M 53 72', 'L 56 74', 'XL 59 76'].join(String.fromCharCode(10)));`],
+    ['beden-urune-bak-kalip', `document.querySelector('[data-ub-tur="pantolon"]').click(); await bekle(300);
+      yaz('[data-ub-a]', '57'); yaz('[data-ub-b]', '82'); yaz('[data-ub-paca]', '19'); await bekle(200); document.querySelector('[data-ub-kalip]').click();`],
+  ].map(([ad, f]) => [ad, 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+    const yaz = (sec, v) => { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+    m.bedenAsistaniAc(); await bekle(400); document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await bekle(100); ${f}`)]),
+  ['beden-kiyafet-ekle', 'daha', ac('/js/bedenUrunEkran.js', "m.referansEkleAc({ grup: 'pantolon' })")],
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
+  // Sıra 7: mutfak dersi kutusu tarif kartında (lahmacun) ve porsiyon alt sayfasında (kola)
+  ['tarif-kart-ders', 'daha', ac('/js/haftalikEkran.js', "m.tarifDetayAc('lavas-lahmacun')")],
+  ['porsiyon-ders', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('kola'), { tarih: a, ogun: 'ogle' })")],
   ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form'].map((t) => [t, 'vucut', ac('/js/saglikEkran.js', `m.saglikAc('${t}')`)]),
   ['adim', 'bugun', ac('/js/adimEkran.js', 'm.adimDetayAc(a)')],
   ['antrenman', 'vucut', ac('/js/antrenmanEkran.js', 'm.antrenmanAc(a)')],

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede görünür kelime, kart başına ikincil satır ve ipucu sayısı.
-//   node tools/kelime-butcesi.mjs                     → demo ve yeni profil, 360 / 390 / 412 px, saat 08, 13 ve 20
+// K8 metin bütçesi (ANA_PLAN §0.3, İnceleme 3 madde 4): beş sekmede (İlerleme'nin dört alt sekmesi ayrı) görünür kelime,
+// kart başına ikincil satır ve ipucu sayısı.
+//   node tools/kelime-butcesi.mjs --sekme ilerleme-ozet   → yalnız İlerleme Özet sekmesi
+//   node tools/kelime-butcesi.mjs                     → demo, yeni ve yolculuk-15 profili, 360 / 390 / 412 px, saat 08, 13 ve 20
 //   node tools/kelime-butcesi.mjs --profil demo --genislik 390 --ayrinti   → kart kart metin dökümü
 //   node tools/kelime-butcesi.mjs --saat 8           → yalnız sabah 08:00 (virgülle birden çok: --saat 8,13,20)
 // Saat: ekranlar günün saatine göre değişir (sabah kahvaltı kartı, akşam öğün önerisi). Sayfa açılmadan önce sayfanın
@@ -16,10 +18,17 @@
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 
-export const BUTCE = { bugun: 120, ogunler: 200, ilerleme: 300, vucut: 220, daha: 220 };
+// Z2 (ANA_PLAN §3.1): İlerleme dört sekmeye bölündü; her sekme ayrı ölçülür, sekme başına ≤ 220 kelime.
+// "ilerleme-<sekme>" adı #/ilerleme?sekme=<sekme> rotasıyla açılır (sekmeRotasi).
+export const ILERLEME_SEKMELERI = ['ozet', 'kilo', 'beslenme', 'vucut'];
+export const BUTCE = { bugun: 120, ogunler: 200, ...Object.fromEntries(ILERLEME_SEKMELERI.map((x) => [`ilerleme-${x}`, 220])), vucut: 220, daha: 220 };
 export const SEKMELER = Object.keys(BUTCE);
+export const sekmeRotasi = (sekme) => (sekme.startsWith('ilerleme-') ? `ilerleme?sekme=${sekme.slice(9)}` : sekme);
 export const IKINCIL_SINIR = { satir: 1, karakter: 60 };
 export const SAATLER = [8, 13, 20];
+// Kelime bütçesinin denetlendiği profiller. demo: beş sekme. yolculuk-15 (Sıra 6b, K8 kararı): 30 günlük planın 15. günündeki
+// dolu kullanıcı; Bugün'de görev, "Bugünün planı" satırı ve plan kartları birlikte göründüğü için Bugün ≤ 120 burada da.
+export const BUTCE_PROFILLERI = { demo: SEKMELER, 'yolculuk-15': ['bugun'] };
 
 // Sayfa içi sahte Date: bugünün tarihinde, verilen saatten başlayıp gerçek zamanla akar (new Date(), Date.now()).
 // Argümanlı new Date(...) ve Date.UTC / Date.parse değişmez.
@@ -118,7 +127,7 @@ export function sayfaOlcumu() {
 }
 
 export async function sekmeOlc(t, sekme) {
-  await t.git(`/?k=${Date.now()}#/${sekme}`); await bekle(900);
+  await t.git(`/?k=${Date.now()}#/${sekmeRotasi(sekme)}`); await bekle(900);
   // Açık hikâye ya da pencere kalmasın (rozet kutlaması, tanıtım)
   await t.js(`document.querySelector('.hk-kapat')?.click(); for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return true;`);
   await bekle(300);
@@ -128,7 +137,7 @@ export async function sekmeOlc(t, sekme) {
 export function denetle(sonuc, { profil, genislik, sekme, saat }) {
   const asim = [];
   const yer = `${saat != null ? saatYaz(saat) + ' ' : ''}${profil} ${genislik} px ${sekme}`;
-  if (profil === 'demo' && sonuc.kelime > BUTCE[sekme]) asim.push(`${yer}: ${sonuc.kelime} kelime > ${BUTCE[sekme]} kelime`);
+  if (BUTCE_PROFILLERI[profil]?.includes(sekme) && sonuc.kelime > BUTCE[sekme]) asim.push(`${yer}: ${sonuc.kelime} kelime > ${BUTCE[sekme]} kelime`);
   for (const k of sonuc.kartlar) {
     if (k.ikincil.length > IKINCIL_SINIR.satir) asim.push(`${yer}: "${k.baslik}" kartında ${k.ikincil.length} ikincil satır: ${k.ikincil.map((x) => `"${x.slice(0, 50)}"`).join(', ')}`);
     for (const x of k.ikincil) if (x.length > IKINCIL_SINIR.karakter) asim.push(`${yer}: "${k.baslik}" ikincil satır ${x.length} karakter > ${IKINCIL_SINIR.karakter}: "${x.slice(0, 70)}…"`);
@@ -142,7 +151,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
   const argv = process.argv.slice(2);
   const bayrak = (ad) => { const i = argv.indexOf('--' + ad); return i < 0 ? null : argv[i + 1]; };
   const AYRINTI = argv.includes('--ayrinti');
-  const PROFIL = bayrak('profil') ? [bayrak('profil')] : ['demo', 'yeni'];
+  const PROFIL = bayrak('profil') ? [bayrak('profil')] : ['demo', 'yeni', 'yolculuk-15'];
   const GENISLIK = bayrak('genislik') ? [Number(bayrak('genislik'))] : [360, 390, 412];
   const SEKME = bayrak('sekme') ? [bayrak('sekme')] : SEKMELER;
   const SAAT = bayrak('saat') ? bayrak('saat').split(',').map(Number).filter((h) => h >= 0 && h <= 23) : SAATLER;

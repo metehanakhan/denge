@@ -13,6 +13,7 @@ import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
 import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi } from '../calc.js';
+import { planAc, planOzeti } from '../planEkran.js'; // Sıra 6: Araçlar > Planım
 
 import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
@@ -84,6 +85,7 @@ export function render(kok) {
     </div>
     <div class="yigin" style="gap:var(--b-4)">
       ${grup('Araçlar', `
+        ${satir('planim', 'takvimOnay', 'Planım', planOzeti(s))}
         ${satir('haftalik', 'haftalik', 'Haftalık menü', '7 gün, alışveriş listesiyle')}
         ${satir('kutuphane', 'tencere', 'Hafif tarifler', 'Porsiyon değerleriyle')}
         ${satir('tarifler', 'tarif', 'Tariflerim', `${(s.tarifler || []).length} tarif`)}
@@ -138,6 +140,7 @@ export function render(kok) {
       else if (x === 'magaza') import('../bedenEkran.js').then((m) => m.magazaAc());
       else if (x === 'modlar') import('../modEkran.js').then((m) => m.modlarAc());
       else if (x === 'eger') import('../kocEkran.js').then((m) => m.egerPlanlariAc());
+      else if (x === 'planim') planAc();
       else if (x === 'haftalik') import('../haftalikEkran.js').then((m) => m.haftalikMenuAc());
       else if (x === 'kutuphane') import('../haftalikEkran.js').then((m) => m.kutuphaneAc());
       else if (x === 'tarifler') import('../tarifEkran.js').then((m) => m.tariflerimAc());
@@ -552,7 +555,7 @@ async function hatirlatmaAc() {
         <div class="hatirlatma-satir">
           <button class="secenek kutu" data-h="${h.id}" aria-pressed="${ay[h.id].acik}"><span class="isaret"></span><div><b>${h.ad}</b><span>${h.acik}</span></div></button>
           ${h.id === 'su'
-            ? `<div class="satir" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
+            ? `<div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
             : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
         </div>`).join('')}</div>
       <p class="ikincil kucuk">Akıllı susturma: o gün tartın ya da öğün kaydın zaten girildiyse ilgili hatırlatma gelmez.</p>

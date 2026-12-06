@@ -139,13 +139,16 @@ export function suEkle(tarih, ml) {
   if (once < hedef && simdi >= hedef) bildir('Su hedefi tamamlandı');
 }
 
+// Sıra 10 (Denetim 8 Paket 2 teftişi, P2): bardak boyu 4 eşit parça (360 px'te kayan şerit "300 m" diye kesiliyordu).
+// Su bardağı, büyük bardak, küçük şişe, pet şişe. Listede olmayan eski seçim (150, 300) dokunulmadıkça korunur.
+export const BARDAKLAR = [200, 250, 330, 500];
 export function suAyarAc() {
   const p = store.get().profil;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Su ayarları',
     icerik: `
       <div class="alan"><label>Bardak boyu</label>
-        <div class="cip-sira">${[150, 200, 250, 300, 330, 500].map((m) => `<button class="cip" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${m} ml</button>`).join('')}</div></div>
+        <div class="bardak-segment" role="group" aria-label="Bardak boyu">${BARDAKLAR.map((m) => `<button class="cip" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${m} ml</button>`).join('')}</div></div>
       <div class="alan"><label>Günlük hedef</label>
         <div class="girdi-birim"><input class="girdi" inputmode="numeric" data-hedef value="${p.suHedef || ''}" placeholder="Otomatik: ${sayi(suHedefi({ ...p, suHedef: null }))}"><span>ml</span></div>
         <span class="ikincil kucuk">Böbrek ya da kalp hastalığında hedefi doktorunla belirle. ${soru('suhedef')}</span></div>
@@ -230,6 +233,8 @@ export function yedekGecikmesi() {
 
 // Daha > "Yedekle ve taşı" satırı (UYARI_KARTLARI): en yeni yedek (elle ya da otomatik), yaşı ve durum
 export const YEDEK_ESKI_GUN = 14;
+// Sıra 10: Bugün'deki yedek kartı kapatılınca bu kadar gün çıkmaz (s.yedekErtele = kapatıldığı gün)
+export const YEDEK_ERTELE = 7;
 export function yedekDurumu(s = store.get(), bugun = anahtar()) {
   const adaylar = [
     s.sonOtoYedek && { tur: 'oto', t: s.sonOtoYedek, z: s.sonOtoYedekZaman },

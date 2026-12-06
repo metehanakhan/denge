@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta.
-const SURUM = 'denge-v1.15.0';
+const SURUM = 'denge-v1.16.0';
 const DOSYALAR = [
   './',
   './index.html',
@@ -78,6 +78,8 @@ const DOSYALAR = [
   './js/manken.js',
   './img/manken/manken.json',
   './js/tarifler.js',
+  './js/dersler.js',
+  './js/disarida.js',
   './js/takas.js',
   './js/koc.js',
   './js/kocEkran.js',
@@ -89,9 +91,15 @@ const DOSYALAR = [
   './js/bedenTakvim.js',
   './js/bedenTakvimEkran.js',
   './js/giysiOlcu.js',
+  './js/bedenAyristir.js',
+  './js/bedenEslestir.js',
+  './js/pantolonKalip.js',
+  './js/bedenUrun.js',
+  './js/bedenUrunEkran.js',
   './js/rapor.js',
   './js/raporEkran.js',
   './js/haftalikEkran.js',
+  './js/planEkran.js',
   './js/fotoEkran.js',
   './privacypolicy.html',
   './js/sayfalar.js',

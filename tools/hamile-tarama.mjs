@@ -20,7 +20,9 @@ const ac = (m, f) => `const m = await import('${m}'); const st = await import('/
 const tikla = (e) => `document.querySelector('[data-e="${e}"]')?.click()`;
 // tools/tasma-denetimi.mjs YERLER ile aynı yerler (orada dışa açık değil, modül yüklenince koşuyor)
 const YERLER = [
-  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['ilerleme', 'ilerleme'], ['daha', 'daha'],
+  ['bugun', 'bugun'], ['ogunler', 'ogunler'], ['vucut', 'vucut'], ['daha', 'daha'],
+  // Z2: İlerleme'nin dört sekmesi ayrı ayrı (kayıt modunda yolculuk, enerji dengesi, kas koruma ve bel ölçütleri gizli)
+  ...['ozet', 'kilo', 'beslenme', 'vucut'].map((x) => [`ilerleme-${x}`, `ilerleme?sekme=${x}`]),
   ['yemek-ekle', 'ogunler', ac('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'ogle' })")],
   ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
   ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
@@ -32,6 +34,14 @@ const YERLER = [
   ['antrenman', 'vucut', ac('/js/antrenmanEkran.js', 'm.antrenmanAc(a)')],
   ['rapor', 'daha', ac('/js/raporEkran.js', 'm.raporAc()')],
   ['oneri-aksam', 'ogunler?oneri=aksam'],
+  // Sıra 6: Planım (30 gün takvimi ve bugünün gün sayfası)
+  ['planim-30gun', 'daha', ac('/js/planEkran.js', 'm.planAc()')],
+  ['planim-gun', 'daha', ac('/js/planEkran.js', 'await m.gunSayfasiAc(a)')],
+  // Sıra 18 (Z6-F4): beden asistanı hamilelikte açık kalır; "Bu ürüne bak" ve sonucunda kilo dili olmamalı
+  ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
+  ['beden-urune-bak', 'daha', ac('/js/bedenEkran.js', `m.bedenAsistaniAc(); await new Promise((r) => setTimeout(r, 400));
+    document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await new Promise((r) => setTimeout(r, 100));
+    for (const [sec, v] of [['[data-ub-a]', '53'], ['[data-ub-b]', '72']]) { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }`)],
 ];
 const GUNLER = [3, 8, 9, 30];
 

@@ -50,6 +50,9 @@ const yol = {
   paylas: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   tema: '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7Z"/>',
   hesap: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1M8.5 15h.1M12 15h.1M15.5 15h.1M8.5 18h.1M12 18h3.5"/>',
+  // Sıra 6 (Planım): kuvvet = dambıl, yürüyüş = yürüyen kişi (adım sayısının ayak izinden ayrı)
+  kuvvet: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  yuruyus: '<circle cx="13.5" cy="4.5" r="2"/><path d="m10.5 21 2.2-6.2-2.4-2.6 1.4-4.2 3 3.2h3.3"/><path d="m10.3 12.3-3 1.6-1.1 3"/><path d="m12.7 14.8 2.6 2.2 1 4"/>',
 };
 
 export function ikon(ad, cls = '') {

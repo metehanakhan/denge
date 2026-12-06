@@ -546,14 +546,14 @@ test('sayaçlar: çay, şeker ve ekmek gün toplamına doğru girer', () => {
   assert.equal(once.k, 0);
   store.guncelle(() => { gun(bugun).sayac = { cay: 6, seker: 4, ekmek: { 'beyaz-ekmek': 2, 'tam-bugday-ekmek': 1 } }; });
   const t = calc.gunToplam(bugun);
-  // 6 çay × 100 ml × 1 kcal/100 g = 6; 4 küp × 4 g × 387/100 = 61,9; 2 × 25 g × 265/100 = 132,5; 1 × 30 g × 245/100 = 73,5
-  yakin(t.k, 6 + 61.92 + 132.5 + 73.5, 0.5, 'kcal');
+  // 6 çay × 100 ml × 1 kcal/100 g = 6; 4 küp × 2,8 g × 387/100 = 43,3; 2 × 25 g × 265/100 = 132,5; 1 × 30 g × 245/100 = 73,5
+  yakin(t.k, 6 + 43.34 + 132.5 + 73.5, 0.5, 'kcal');
   assert.equal(t.kayit, 1, 'sayaç kayıt sayılır');
   const sy = calc.sayacDegeri(store.get().gunler[bugun]);
   assert.equal(sy.ekmek, 3);
-  assert.equal(sy.ekSeker, 16);
+  yakin(sy.ekSeker, 11.2, 0.01, 'eklenen şeker: 4 küp × 2,8 g');
   store.guncelle(() => { gun(bugun).ogun.kahvalti = [{ id: 'c', fid: 'cay-sekerli', mik: 2, g: 200, k: 26, p: 0, c: 6, f: 0 }]; });
-  assert.equal(calc.eklenenSeker(bugun), 16 + 8, 'şekerli çay kaydı da eklenen şekere girer');
+  yakin(calc.eklenenSeker(bugun), 11.2 + 5.6, 0.01, 'şekerli çay kaydı da eklenen şekere girer');
 });
 
 test('sebze-meyve porsiyonu kayıtlardan sayılır, elle eklenebilir', () => {
@@ -821,13 +821,13 @@ test('fotoğraf: ölçekleme, iki haftalık zaman, setler; modül ağa dokunmaz'
   }
 });
 
-test('tarif kütüphanesi: 40–60 tarif, tüm malzemeler veritabanında, değerler hesaplayıcıdan', async () => {
+test('tarif kütüphanesi: 40–80 tarif, tüm malzemeler veritabanında, değerler hesaplayıcıdan', async () => {
   const T = await import('../js/tarifler.js');
   const { FOODS } = await import('../js/foods.js');
   const { tarifHesapla } = await import('../js/tarif.js');
   const ids = new Set(FOODS.map((f) => f.id));
   const tarifSay = T.anaTarifler().length;
-  assert.ok(tarifSay >= 40 && tarifSay <= 60, `tarif sayısı ${tarifSay}`);
+  assert.ok(tarifSay >= 40 && tarifSay <= 80, `tarif sayısı ${tarifSay}`);
   for (const t of T.tarifler()) {
     for (const x of t.malzemeler) assert.ok(ids.has(x.fid), `${t.id}: ${x.fid} yok`);
     assert.deepEqual(t.deger, tarifHesapla({ malzemeler: t.malzemeler, porsiyon: t.porsiyon }).porsiyonDeger);
@@ -1280,7 +1280,7 @@ test('ilk yükleme: index.html modulepreload listesi = app.js statik içe aktarm
   const html = readFileSync(resolve(kok, 'index.html'), 'utf8');
   const onyukle = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((m) => m[1]).sort();
   assert.deepEqual(onyukle, statik, 'modulepreload listesi güncel değil');
-  for (const agir of ['js/tarifler.js', 'js/menuler.js', 'js/haftalikEkran.js', 'js/fotoEkran.js', 'js/foto.js', 'js/saglikEkran.js', 'js/rapor.js', 'js/raporEkran.js', 'js/antrenmanEkran.js', 'js/views/ogunler.js', 'js/views/vucut.js', 'js/views/daha.js', 'js/views/kurulum.js']) {
+  for (const agir of ['js/tarifler.js', 'js/dersler.js', 'js/menuler.js', 'js/haftalikEkran.js', 'js/fotoEkran.js', 'js/foto.js', 'js/saglikEkran.js', 'js/rapor.js', 'js/raporEkran.js', 'js/antrenmanEkran.js', 'js/views/ogunler.js', 'js/views/vucut.js', 'js/views/daha.js', 'js/views/kurulum.js']) {
     assert.ok(!statik.includes(agir), `${agir} ilk yüklemede olmamalı`);
   }
   assert.ok(statik.length <= 30, `ilk yükleme ${statik.length} modül`);

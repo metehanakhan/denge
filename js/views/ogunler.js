@@ -1,6 +1,7 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi } from '../store.js';
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
+import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { ortak } from '../ortak.js';
@@ -8,7 +9,7 @@ import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, ta
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
 import { ogrenmeHaftasi, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
-import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket } from '../tur.js';
+import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { FOODS } from '../foods.js';
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
@@ -23,6 +24,8 @@ let oneriAcik = false; // K8: öneriler kapalı ayrıntı kartı; açılınca ot
 const OGUN_YONELME = { Kahvaltı: 'Kahvaltıya', Sahur: 'Sahura', Öğle: 'Öğle yemeğine', Akşam: 'Akşam yemeğine', İftar: 'İftara', 'Ara öğün': 'Ara öğüne' };
 export const ekleYazisi = (ad) => `${OGUN_YONELME[ad] || ad} ekle`;
 export const sablonYazisi = (ad) => `${ad} menünü şablon yap`;
+// Y6 ertesi gün (ANA_PLAN §3.2): telafi kısıtlaması yok, haftalık bütçe dili (haftalık bütçe satırının altında)
+export const ERTESI_GUN = 'Dünkü akşam haftanın içinde; bugün normal planın, telafi yok.';
 
 // "1 kase" × 1,5 → "1,5 kase"
 export function porYaz(mik, por) {
@@ -42,7 +45,11 @@ export function render(kok) {
   const ogrenme = sadeceKayit(tarih);
   const kayit = !!pl.kayit;
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı ölçek (K3)
-  const butceler = kayit ? {} : ogunButceleri(olcek, s.profil);
+  // Sıra 10 (30 günlük yolculuk denetimi, P2; A4 tek kural): öğrenme haftasında da öğün bütçesi yok ("408 / 528", "528 bütçe"
+  // hedef gibi okunuyordu); öğün başlığında yalnız yazılan kcal. Bütçeler 2. haftadan (C16 "bütçe" sözü orada sürer).
+  // Y6: dışarıda yeme günü akşama pay ayırır (kayıt modunda ve öğrenme haftasında bütçe yok).
+  const disarida = disaridaGunu(tarih);
+  const butceler = kayit || ogrenme ? {} : ogunButceleri(olcek, s.profil, { disarida });
   const p = ortak.parametre('oneri');
   if (p) { oneriOgun = p; oneriAcik = true; }
   if (ortak.parametre('ekle')) setTimeout(() => yemekEkleAc({ tarih }), 50);
@@ -71,10 +78,10 @@ export function render(kok) {
       </div>
       ${/* Sıra 0b (H6): hamilelik / emzirmede çubuğun sonu harcamaya denk geldiği için "sınır" gibi okunuyordu; çubuk yok,
         yalnız soluk "Harcaman ≈N kcal" yazısı */ kayit ? '' : mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', 'Öğrenme haftası: sadece yaz.', 'oo-not') : ''}
+      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', OGRENME_NOTU, 'oo-not') : ''}
       <div class="oo-makro">
-        ${makro.map(([ad, id, v, h, konu]) => `
-          <div>${makroEtiket(ad, id, `var(--${konu})`)}
+        ${makro.map(([ad, id, v, h, konu], i) => `
+          <div>${makroEtiket(ad, i === 0 ? 'makro' : null, `var(--${konu})`)}
             ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}
             <span class="oo-deger"><b>${sayi(v)}</b> / ${h} g</span></div>`).join('')}
       </div>
@@ -84,7 +91,8 @@ export function render(kok) {
         <div class="haftalik-butce">
           <div class="satir arasi"><span class="ikincil kucuk">${hb.programHaftasi ? `${hb.programHaftasi}. hafta` : 'Bu hafta'} (${hb.gunSay} gün kayıt)</span><b>${sayi(hb.yenen)} / ${sayi(hb.butce)} kcal</b></div>
           ${mezura({ deger: hb.yenen, hedef: Math.max(1, hb.butce), yazi: false, birim: 'kcal bu hafta', asim: true })}
-          ${butceAsim ? `<span class="ikincil kucuk">Haftada ${sayi(-hb.fark)} kcal üstünde; normal planına dön, aç kalma.</span>` : ''}
+          ${butceAsim ? `<span class="ikincil kucuk">Haftada ${sayi(-hb.fark)} kcal üstünde; normal planına dön, aç kalma.</span>`
+            : disaridaGunu(gunEkle(tarih, -1)) ? `<span class="ikincil kucuk" data-disarida-ertesi>${ERTESI_GUN}</span>` : ''}
         </div>` : ''}
       ${t.kayit ? (g?.tamam
         ? `<button class="dugme ikincil-d tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Gün tamamlandı, geri al</button>`
@@ -131,7 +139,7 @@ export function render(kok) {
       </div>
     </section>`;
 
-  const oneriler = yemekOnerileri({ kalan: ogrenme ? Math.max(kalan, 500) : kalan, proteinAcik: t.p < pl.protein * 0.6, ogun: aktifOneri, tarih });
+  const oneriler = yemekOnerileri({ kalan: ogrenme ? Math.max(kalan, 500) : kalan, proteinAcik: t.p < pl.protein * 0.6, ogun: aktifOneri, tarih, disarida });
   const oneriVar = ogrenme || kalan > 80;
   // K8: öneriler kapalı ayrıntı kartı (Bugün'den ?oneri= ile gelinirse açık); açıklama paragrafı yok
   const oneriKart = `
@@ -223,7 +231,11 @@ export function gunSeridi(tarih, n = 14) {
   const ileri = gunEkle(tarih, 3);
   const son = ileri > bugun ? bugun : ileri;
   const s = store.get();
-  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)));
+  // Sıra 10 (30 günlük yolculuk denetimi, P2): başlangıçtan önceki günler şeritte yok (boş, kaydı olmayan günler); kaydı
+  // olan eski gün (ör. yedekten) kalır. Daha eskisi üstteki takvimden.
+  const bas = s.profil.baslangicTarih;
+  const gunler = Array.from({ length: n }, (_, i) => gunEkle(son, i - (n - 1)))
+    .filter((t) => !bas || t >= bas || Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length));
   return `<nav class="gun-seridi" aria-label="Gün seç">${gunler.map((t) => {
     const d = new Date(t + 'T12:00:00');
     const kayit = Object.values(s.gunler[t]?.ogun || {}).some((l) => l?.length);
