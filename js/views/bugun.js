@@ -323,7 +323,8 @@ export function render(kok) {
     su: () => suEkle(tarih, bardak),
     adim: () => adimAc(tarih),
     hareket: () => hareketAc(tarih),
-    tamamla: () => ortak.git('ogunler'),
+    // Sıra 9 / P1-11: "Günü tamamla" gün özetini ve yarın için tek öneriyi açar (düğme alt sayfada)
+    tamamla: () => import('../program.js').then((m) => m.gunuTamamlaAc(tarih)),
     oneri: () => ortak.git('ogunler?oneri=' + (new Date().getHours() < 15 ? 'ogle' : 'aksam')),
     tahlil: () => import('../saglikEkran.js').then((m) => m.saglikAc('tahlil')),
     tansiyon: () => import('../saglikEkran.js').then((m) => m.saglikAc('tansiyon')),

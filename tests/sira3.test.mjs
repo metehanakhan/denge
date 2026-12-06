@@ -103,11 +103,14 @@ test('P0-2 senaryo: 8. gün 07, 13 ve 21; hedef görevi sabah tartısını sakla
   assert.equal(gorevAdi(h), '“Bir kaşık yağ = 90 kcal” kartını oku');
   assert.equal(ustSatir(h), 'Bugünün görevi · 1/3 tamam');
   // 21:15, kart da okundu, gün tamamlanmadı: kalan tek görev hedef; sayaç "2/3" (eskiden "3/3" yazıyordu)
-  saatAyarla(CARSAMBA, 21);
+  // Sıra 9 / P1-11: 20:00'den önce kalan tek görev hedef; 20:00'den sonra öne çıkan satır "Günü tamamla" önerisi
+  saatAyarla(CARSAMBA, 19);
   store.guncelle((s) => { s.gorulenKart.push('yag'); s.gorulenKartTarih = { ...(s.gorulenKartTarih || {}), yag: bugun }; gun(bugun).ogun.aksam = [{ id: 'y8a', ad: 'Örnek öğün', k: 520, p: 30, c: 50, f: 18 }]; });
   h = pr.gorevSatiri(bugun);
   assert.equal(gorevAdi(h), 'Günlük kalori hedefini aşma');
   assert.equal(ustSatir(h), 'Bugünün görevi · 2/3 tamam');
+  saatAyarla(CARSAMBA, 21);
+  assert.equal(gorevAdi(pr.gorevSatiri(bugun)), 'Günü tamamla: bugünün özeti');
   // Günü tamamla: hepsi bitti
   store.guncelle(() => { gun(bugun).tamam = true; });
   assert.match(pr.gorevSatiri(bugun), /gorev-satir bitti/);

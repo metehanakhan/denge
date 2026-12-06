@@ -161,7 +161,8 @@ export function render(kok) {
     if (e.target.closest('[data-tamam]')) {
       const yeni = !g?.tamam;
       store.guncelle(() => { gun(tarih).tamam = yeni; });
-      if (yeni) bildir('Gün tamamlandı');
+      // Sıra 9 / P1-11: tamamlayınca gün özeti ve yarın için tek öneri
+      if (yeni) { bildir('Gün tamamlandı'); import('../program.js').then((m) => m.gunuTamamlaAc(tarih)); }
       return;
     }
     if (e.target.closest('[data-menuler]')) { menuListesiAc(tarih); return; }

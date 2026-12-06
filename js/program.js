@@ -1,5 +1,5 @@
 // Rehberli program: günün görevleri, otomatik işaretleme, haftalık özet, program genel görünümü.
-import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER } from './store.js';
+import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER, gun } from './store.js';
 import { PROGRAM, HAFTALAR, rutinGorevleri, BILGI_KARTLARI, KAYIT_PROGRAMI, KAYIT_HAFTALARI, kayitRutini, TANSIYON_GOREVI } from './content.js';
 import { plan, gunToplam, gunHedefi, kaloriBandi, ogrenmeHaftasi, suHedefi, tamamlanmis, trend, adimKm, proteinOnerisiKapali, kiloKoridoru, kayitModu } from './calc.js';
 import { hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, lejant, RENK, bolge } from './charts.js';
@@ -412,6 +412,68 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   if (isaretle) isaretDegistir(a, 'ozet', true);
 }
 
+// ---------- Günü tamamla (Sıra 9 / P1-11, KOORDINASYON §8.5) ----------
+// "Günü tamamla" artık gün özeti ve yarın için tek öneri gösterir (alt sayfa). Akşam (20:00'den sonra) Bugün'de, gün
+// tamamlanmamışsa ve kayıt varsa, öne çıkan satır (görev satırı) "Günü tamamla" önerisine döner (Ö-09: yalnız en üstteki
+// öne çıkan kart değişir, ekran sırası değişmez). Açık görev varsa önce o; yalnız gün sonu görevleri (hedef, şekerli
+// içecek, çay şekeri; tamamlanınca işaretlenir) ya da hiç görev kalmadıysa öneri gelir.
+export const GUN_SONU_SAAT = 20;
+// Yarın için tek öneri: ilk uyan kural (kayıt eksikse önce kayıt; 1. hafta ve kayıt modunda kalori yargısı yok)
+export function yarinOnerisi(a = anahtar()) {
+  const s = store.get(), pl = plan(), t = gunToplam(a), g = gunOku(a);
+  const yalin = sadeceKayit(a, s.profil);
+  if (!['kahvalti', 'ogle', 'aksam'].every((o) => g?.ogun?.[o]?.length)) return 'Yarın üç ana öğünü de yaz; yemekten hemen sonra yazmak en kolayı.';
+  if (!yalin && t.k > kaloriBandi(gunHedefi(a, pl)).ust) return 'Yarın normal planına dön; telafi için aç kalma.';
+  if (!proteinOnerisiKapali() && t.p < pl.protein * 0.8) return 'Yarın kahvaltıya yumurta ya da lor ekle.';
+  if (t.su < suHedefi(s.profil, g)) return 'Yarın yanında bir şişe su taşı.';
+  if ((g?.adim || 0) < adimHedefi(a, s).hedef * 0.7) return 'Yarın yemekten sonra 10 dakika yürü.';
+  return 'Bugün dengeliydi; yarın aynı düzen.';
+}
+export function gunOzetiHtml(a = anahtar()) {
+  const s = store.get(), pl = plan(), t = gunToplam(a), g = gunOku(a);
+  const kayit = kayitModu(s.profil), yalin = sadeceKayit(a, s.profil);
+  const gg = gununGorevleri(a), yarin = gununGorevleri(gunEkle(a, 1));
+  const biten = gg ? gg.gorevler.filter((x) => gorevTamam(x, a)).length : 0;
+  const satir = (et, deger, alt = '') => `<div class="liste-ogesi"><span class="esnek"><b>${et}</b></span><span class="sag-deger">${deger}${alt ? `<small>${alt}</small>` : ''}</span></div>`;
+  return `<div class="liste" data-gun-ozeti>
+      ${satir('Kalori', `${sayi(t.k)} kcal`, kayit ? `harcaman ≈${sayi(pl.hedef)}` : yalin ? '' : `hedef ${sayi(gunHedefi(a, pl))}`)}
+      ${satir('Protein', `${sayi(t.p)} g`, `hedef ${sayi(pl.protein)}`)}
+      ${satir('Su', `${ondalik(t.su / 1000)} L`, `hedef ${ondalik(suHedefi(s.profil, g) / 1000)}`)}
+      ${g?.adim ? satir('Adım', sayi(g.adim)) : ''}
+      ${gg ? satir('Görevler', `${biten}/${gg.gorevler.length}`) : ''}
+    </div>
+    <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Yarın için tek öneri</b><p data-yarin-oneri>${esc(yarinOnerisi(a))}</p></div></div>
+    ${yarin ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Yarın: ${esc(yarin.baslik)}</p>` : ''}`;
+}
+export function gunuTamamlaAc(a = anahtar()) {
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Günün özeti', icerik: '<div data-gun-sonu></div>' });
+  const ic = sayfa.querySelector('[data-gun-sonu]');
+  const ciz = () => {
+    const tamam = !!gunOku(a)?.tamam;
+    ic.innerHTML = `${gunOzetiHtml(a)}<button class="dugme tam" style="margin-top:var(--b-4)" ${tamam ? 'data-kapat' : 'data-gun-sonu-tamam'}>${tamam ? 'Tamam' : `${ikon('tamam', 'k')} Günü tamamla`}</button>`;
+  };
+  ciz();
+  sayfa.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-gun-sonu-tamam]')) return;
+    store.guncelle(() => { gun(a).tamam = true; });
+    bildir('Gün tamamlandı');
+    ciz();
+  });
+  return { kapat };
+}
+// Akşam satırı gerekli mi? (gorevSatiri çağırır)
+export function gunSonuOnerisi(a, saat, gg, i) {
+  if (a !== anahtar() || saat < GUN_SONU_SAAT) return false;
+  const g = gunOku(a);
+  if (g?.tamam || !gunToplam(a).kayit) return false;
+  return !gg || i < 0 || gorevGrubu(gg.gorevler[i]) === 'gunSonu';
+}
+const gunSonuSatiri = (a, etiket) => `<section class="kart gorev-kart gorev-satir gun-sonu" data-gun-sonu-satir>
+    <span class="gs-simge">${simgeKutusu('ogun', 32)}</span>
+    <button class="esnek gs-metin" data-gunu-tamamla><span>Akşam</span><b>Günü tamamla: bugünün özeti</b></button>
+    ${etiket ? `<button class="rozet" data-program style="border:0">${etiket}</button>` : ''}
+  </section>`;
+
 // ---------- Uzun yokluktan dönüş (Sıra 9 / P1-8) ----------
 // 3 günden uzun yoklukta program kendiliğinden durmaz; dönüş kartı "Kaldığın günden devam et" seçeneği sunar. Seçilirse
 // programın başlangıcı yoklukta geçen gün kadar ileri alınır: bugün, son kayıt gününün ertesi program günü olur (ör. 7. günde
@@ -643,11 +705,13 @@ export function siradakiGorev(gg, a, durumlar = gg.gorevler.map((g) => gorevTama
 // (gorevKuculBaslat); azaltılmış harekette animasyon yok, küçük hâli doğrudan gelir.
 export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(), azHareket = azaltilmisHareket() } = {}) {
   const gg = gununGorevleri(a);
-  if (!gg) return '';
+  if (!gg) return gunSonuOnerisi(a, saat, null, -1) ? gunSonuSatiri(a, '') : '';
   const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
   const biten = durumlar.filter(Boolean).length, n = gg.gorevler.length;
   const i = siradakiGorev(gg, a, durumlar, saat);
   const etiket = gg.rutin ? 'Günün görevi' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`;
+  // Sıra 9 / P1-11: akşam, gün tamamlanmadıysa öne çıkan satır "Günü tamamla" önerisi (açık görev varsa önce o)
+  if (gunSonuOnerisi(a, saat, gg, i)) return gunSonuSatiri(a, etiket);
   if (i < 0) {
     const yarin = gununGorevleri(gunEkle(a, 1));
     // İlk bitti çiziminin anı gün başına tutulur: yeniden çizimde (su ekleme vb.) süre baştan başlamaz
@@ -707,6 +771,7 @@ export const gorevUstSatiri = (biten, n) => `Bugünün görevi · ${biten}/${n} 
 // Bugün ekranındaki tıklamaları karşılar; işlediyse true döner.
 export function gorevTiklama(e, a, eylemler) {
   if (e.target.closest('[data-program]')) { programAc(); return true; }
+  if (e.target.closest('[data-gunu-tamamla]')) { gunuTamamlaAc(a); return true; }
   const gg = gununGorevleri(a);
   if (!gg) return false;
   const nasil = e.target.closest('[data-gorev-nasil]');

@@ -411,3 +411,45 @@ test('P1-10: kayıt modunda (hamile + tansiyon) tansiyon görevi var, kilo verme
   const kart = bugunV.doktorKartiHtml(kurulum.doktorNotlari(store.get().profil), false);
   assert.doesNotMatch(metin(kart), /500 kcal|açığın/);
 });
+
+// ---------- 12. P1-11: günü tamamla ----------
+test('P1-11: akşam 20:00\'den sonra öne çıkan satır "Günü tamamla"; gün özeti ve yarın için tek öneri', async () => {
+  await kur('y9-9', 21);
+  const a = anahtar();
+  digerleriniBitir();
+  // Yalnız gün sonu görevi (hedef) kaldı: akşam önerisi
+  let satir = pr.gorevSatiri(a, 21);
+  assert.match(satir, /data-gunu-tamamla/);
+  assert.match(metin(satir), /Günü tamamla: bugünün özeti/);
+  assert.doesNotMatch(pr.gorevSatiri(a, 19), /data-gunu-tamamla/, '20:00\'den önce yok');
+  // Açık görev varsa önce o
+  store.guncelle((s) => { s.gorulenKart = s.gorulenKart.filter((x) => x !== 'protein'); });
+  assert.doesNotMatch(pr.gorevSatiri(a, 21), /data-gunu-tamamla/);
+  digerleriniBitir();
+  // Özet ve öneri
+  const oz = pr.gunOzetiHtml(a);
+  assert.match(metin(oz), /Kalori 2\.2\d\d kcal hedef 2\.\d{3}/);
+  assert.match(metin(oz), /Yarın için tek öneri/);
+  assert.match(metin(oz), /Yarın: Sıvı kaloriyi bırak/);
+  assert.equal(pr.yarinOnerisi(a), 'Yarın yanında bir şişe su taşı.');
+  // Gün tamamlanınca öneri satırı gider; görevler bitti (hedef bantta)
+  store.guncelle((s) => { s.gunler[a].tamam = true; });
+  satir = pr.gorevSatiri(a, 21);
+  assert.doesNotMatch(satir, /data-gunu-tamamla/);
+  assert.match(satir, /gorev-satir bitti/);
+});
+
+test('P1-11: yarın için tek öneri kuralları; 1. hafta ve kayıt modunda kalori yargısı yok', async () => {
+  await kur('y9-9-asim', 21);
+  const a = anahtar();
+  assert.equal(pr.yarinOnerisi(a), 'Yarın normal planına dön; telafi için aç kalma.');
+  store.guncelle((s) => { s.profil.saglik = { hamile: true }; });
+  assert.notEqual(pr.yarinOnerisi(a), 'Yarın normal planına dön; telafi için aç kalma.');
+  assert.match(metin(pr.gunOzetiHtml(a)), /harcaman ≈/);
+  await kur('y9-7', 21);
+  store.guncelle((s) => { s.gunler[anahtar()].ogun.aksam = [{ id: 'x', ad: 'Örnek öğün', k: 3000, p: 200, c: 1, f: 1 }]; });
+  assert.notEqual(pr.yarinOnerisi(anahtar()), 'Yarın normal planına dön; telafi için aç kalma.', '1. hafta: kalori yargısı yok');
+  // Program yokken de akşam önerisi
+  store.guncelle((s) => { s.program.aktif = false; s.program.kapatan = 'kullanici'; });
+  assert.match(pr.gorevSatiri(anahtar(), 21), /data-gunu-tamamla/);
+});
