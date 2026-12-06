@@ -113,7 +113,7 @@ export const YEMEK_GORSELLERI = {
   'dugun-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'coban-salata': { alt: 'Beyaz tabakta çoban salata, limonla, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
-  'gavurdagi-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
   'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
   'izgara-sebze': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   cacik: { alt: 'Beyaz kâsede cacık, fesleğenle, tam üstten', foto: 'Shameel mukkath' },
@@ -149,13 +149,13 @@ export const YEMEK_GORSELLERI = {
   'ton-balikli-salata': { alt: 'Tabakta mısırlı ton balıklı salata, tam üstten', foto: 'Aida Shukuhi' },
   'tavuklu-salata': { alt: 'Kâsede ızgara tavuklu salata, tam üstten', foto: 'stino .co' },
   'akdeniz-salatasi': { alt: 'Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten', foto: 'Christina Petsos' },
-  'kinoa-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'kinoa-salatasi': { alt: 'Beyaz kâsede nohutlu kinoa salatası, tam üstten', foto: 'Mohammed-Ali Hamadache', temsili: true },
   'nohut-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'yesil-mercimek-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'roka-salatasi': { alt: 'Beyaz tabakta roka salatası, tam üstten', foto: 'Anna Tukhfatullina Food Photographer/Stylist', temsili: true },
   'semizotu-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'patates-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'avokadolu-salata': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'avokadolu-salata': { alt: 'Beyaz tabakta avokadolu yeşil salata, tam üstten', foto: 'Lisa Fotios' },
   'makarna-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
 };
 
@@ -210,6 +210,7 @@ export const TARIF_GORSELLERI = {
   'ton-salata': { foto: 'ton-balikli-salata', temsili: true }, // nohutlu
   'tavuk-salata': { foto: 'tavuklu-salata' },
   cacik: { foto: 'cacik' },
+  'ton-makarna': { foto: 'ton-balikli-salata', temsili: true }, // makarnalı
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];

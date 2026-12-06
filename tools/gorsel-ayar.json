@@ -787,6 +787,43 @@
       ],
       "ek": false,
       "alt": "Tavada narlı patlıcan salatası, tam üstten"
+    },
+    {
+      "id": "kinoa-salatasi",
+      "kaynak": "pexels-38499046-duz",
+      "url": "https://images.pexels.com/photos/38499046/pexels-photo-38499046.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede nohutlu kinoa salatası, tam üstten",
+      "duzeltme": 0.93
+    },
+    {
+      "id": "avokadolu-salata",
+      "kaynak": "pexels-5115057",
+      "url": "https://images.pexels.com/photos/5115057/pexels-photo-5115057.jpeg",
+      "daire": [
+        0.5004,
+        0.6924,
+        0.4738
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta avokadolu yeşil salata, tam üstten"
+    },
+    {
+      "id": "gavurdagi-salatasi",
+      "kaynak": "pexels-11638556",
+      "url": "https://images.pexels.com/photos/11638556/pexels-photo-11638556.jpeg",
+      "daire": [
+        0.4993,
+        0.346,
+        0.2854
+      ],
+      "ek": false,
+      "alt": "Cam kâsede cevizli, domatesli salata, tam üstten"
     }
   ]
 }

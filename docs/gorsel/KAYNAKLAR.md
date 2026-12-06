@@ -119,7 +119,7 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 
 ## G4 parti 7: salatalar ve mezeler, indirme tarihi 7 Aralık 2026
 
-Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri.js). Pexels'te tam üstten, tabağı bütün adaylar seçildi; eğik ya da köşeli kaplı olanlar (kinoa, nohut, mercimek, patates, avokadolu, makarna salatası; haydari, piyaz, börülce) şimdilik tabak çiziminde.
+Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri.js). Pexels'te tam üstten, tabağı bütün adaylar seçildi; eğik, köşeli ya da kadraj dışı kaplı olanlar (nohut, mercimek, patates, makarna salatası; haydari, piyaz, börülce, acılı ezme) şimdilik tabak çiziminde.
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
@@ -130,6 +130,9 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/roka-salatasi.webp` | `roka-salatasi` | https://www.pexels.com/photo/photo-of-salad-on-plate-2750558/ | Anna Tukhfatullina Food Photographer/Stylist | Pexels License | temsilî: fotoğrafta peynir ve ceviz görünmüyor |
 | `img/yemek/cacik.webp` | `cacik` | https://www.pexels.com/photo/overhead-shot-of-tzatziki-in-a-bowl-6271878/ | Shameel mukkath | Pexels License | Pexels başlığı tzatziki (cacığın Yunan karşılığı) |
 | `img/yemek/patlican-salatasi.webp` | `patlican-salatasi` | https://www.pexels.com/photo/close-up-photo-of-eggplant-salad-and-appetizer-4768983/ | Denys Gromov | Pexels License | tava kenarı kadraj dışı; daire salatanın çevresinden |
+| `img/yemek/kinoa-salatasi.webp` | `kinoa-salatasi` | https://www.pexels.com/photo/healthy-quinoa-salad-with-chickpeas-on-wooden-table-38499046/ | Mohammed-Ali Hamadache | Pexels License | temsilî: fotoğrafta nohutlu ve peynirli |
+| `img/yemek/avokadolu-salata.webp` | `avokadolu-salata` | https://www.pexels.com/photo/avocado-on-lettuce-surrounded-by-tomatoes-5115057/ | Lisa Fotios | Pexels License | Beyaz tabakta avokadolu yeşil salata, tam üstten |
+| `img/yemek/gavurdagi-salatasi.webp` | `gavurdagi-salatasi` | https://www.pexels.com/photo/red-tomatoes-on-mixed-vegetables-salad-and-nuts-in-a-glass-bowl-11638556/ | Levent Tatli | Pexels License | temsilî: domatesler bütün; gavurdağı ince kıyılır |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 

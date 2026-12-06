@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (82)
+## Fotoğraf bekleyen tarifli kayıtlar (79)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -79,14 +79,11 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `iskembe-corbasi`: İşkembe çorbası
 - `dugun-corbasi`: Düğün çorbası
 - `kelle-paca`: Kelle paça çorbası
-- `kinoa-salatasi`: Kinoa salatası
 - `nohut-salatasi`: Nohut salatası
 - `yesil-mercimek-salatasi`: Yeşil mercimek salatası
 - `semizotu-salatasi`: Yoğurtlu semizotu salatası
 - `patates-salatasi`: Patates salatası (zeytinyağlı)
-- `avokadolu-salata`: Avokadolu yeşil salata
 - `makarna-salatasi`: Makarna salatası (ton balıklı)
-- `gavurdagi-salatasi`: Gavurdağı salatası
 - `izgara-sebze`: Izgara/közlenmiş sebze (zeytinyağlı)
 - `haydari`: Haydari
 - `pide-kasarli`: Pide (kaşarlı)

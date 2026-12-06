@@ -246,15 +246,15 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `ton-balikli-salata` | Ton balıklı salata | tarifli | — | tarif ✓, foto ✓ |
 | `tavuklu-salata` | Izgara tavuklu salata | tarifli | — | tarif ✓, foto ✓ |
 | `akdeniz-salatasi` | Akdeniz salatası (beyaz peynirli) | tarifli | — | tarif ✓, foto ✓ |
-| `kinoa-salatasi` | Kinoa salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `kinoa-salatasi` | Kinoa salatası | tarifli | — | tarif ✓, foto ✓ |
 | `nohut-salatasi` | Nohut salatası | tarifli | — | tarif ✓, foto bekliyor |
 | `yesil-mercimek-salatasi` | Yeşil mercimek salatası | tarifli | — | tarif ✓, foto bekliyor |
 | `roka-salatasi` | Roka salatası (cevizli, peynirli) | tarifli | — | tarif ✓, foto ✓ |
 | `semizotu-salatasi` | Yoğurtlu semizotu salatası | tarifli | — | tarif ✓, foto bekliyor |
 | `patates-salatasi` | Patates salatası (zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
-| `avokadolu-salata` | Avokadolu yeşil salata | tarifli | — | tarif ✓, foto bekliyor |
+| `avokadolu-salata` | Avokadolu yeşil salata | tarifli | — | tarif ✓, foto ✓ |
 | `makarna-salatasi` | Makarna salatası (ton balıklı) | tarifli | — | tarif ✓, foto bekliyor |
-| `gavurdagi-salatasi` | Gavurdağı salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `gavurdagi-salatasi` | Gavurdağı salatası | tarifli | — | tarif ✓, foto ✓ |
 | `patlican-salatasi` | Patlıcan salatası (közlenmiş, zeytinyağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `roka` | Roka | fotoğraflı | — | foto bekliyor |
 | `marul` | Marul / yeşillik | fotoğraflı | — | foto bekliyor |
@@ -527,7 +527,7 @@ Tarif kendisi zaten tarifli; yalnız kapak fotoğrafı gerekir. Aynı yemeğin k
 | `tavuk-sis` | Yoğurtlu tavuk şiş (fırın) | ana | `tavuk-sis` | foto ✓ |
 | `etli-turlu` | Etli türlü (hafif) | ana | `turlu` | foto bekliyor |
 | `tavuklu-sebze-corbasi` | Tavuklu sebze çorbası | ana | `sebze-corbasi` | foto ✓ |
-| `ton-makarna` | Ton balıklı makarna salatası | ana | — | foto bekliyor |
+| `ton-makarna` | Ton balıklı makarna salatası | ana | — | foto ✓ |
 | `yayla-corbasi` | Yayla çorbası (light) | ana | `yayla-corbasi` | foto bekliyor |
 | `barbunya-pilaki` | Barbunya pilaki | ana | `barbunya` | foto bekliyor |
 | `lavas-lahmacun`* | Lavaş lahmacun (ev usulü) | ana | `lahmacun` | foto ✓ |
