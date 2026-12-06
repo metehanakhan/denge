@@ -112,6 +112,7 @@ test('ölçü metni porsiyonla ölçeklenir (G2b-c: bardak ¼ altı → yemek ka
   assert.equal(olcuOlcekle('5 yemek kaşığı', 1 / 6), '1,5 tatlı kaşığı');
   assert.equal(olcuOlcekle('1 yemek kaşığı', 1 / 8), '½ çay kaşığı');
   assert.equal(olcuOlcekle('1 yemek kaşığı', 1 / 50), '', 'ölçülemeyecek kadar az: yalnız gram');
+  assert.equal(olcuOlcekle('2 yemek kaşığı', 1 / 6), '1¼ çay kaşığı', 'çay kaşığı kesirle (1,25 değil)');
   assert.equal(olcuOlcekle('3 orta kabak', 0.5), '1½ orta kabak');
   assert.equal(olcuOlcekle('2 litre', 1 / 8), '250 ml');
   assert.equal(olcuOlcekle('1 limonun suyu', 1 / 8), '', '±%15 tutmayan adet ölçüsü yazılmaz, gram görünür');
