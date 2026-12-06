@@ -50,9 +50,10 @@ for (const profil of PROFIL) for (const tema of TEMA) for (const g of GENISLIK) 
     await git(`/?c=${++n}#/daha`); await bekle(800);
     await js(e.hazirla); await bekle(900);
     if (e.kaydir) { await js(e.kaydir); await bekle(400); }
-    // Yatay taşma denetimi (sayfa içinde)
+    // Yatay taşma denetimi (sayfa içinde). Yatay kaydırılan şeritlerin (çip sıraları) içi sayılmaz.
     const tasma = await js(`const s = document.querySelector('.sayfa:last-of-type') || document.body;
-      return [...s.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > innerWidth + 1 && x.offsetParent).length`);
+      const kayan = (x) => { for (let e = x.parentElement; e && e !== s; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
+      return [...s.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > innerWidth + 1 && x.offsetParent && !kayan(x)).length`);
     if (tasma) denetim.push(`${e.id} ${profil} ${tema} ${g}: ${tasma} öğe yatay taşıyor`);
     if (e.id.startsWith('kart-') && g === 360 && tema === 'gece' && profil === 'yeni') {
       denetim.push(`${e.id}: ${await js(`return document.querySelector('[data-hafif]')?.innerText.replace(/\\s+/g, ' ')`)}`);
