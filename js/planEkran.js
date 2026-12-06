@@ -164,8 +164,8 @@ export async function gunSayfasiAc(tarih = anahtar()) {
   return { sayfa, kapat };
 }
 
-// Lejandın ikinci satırı: çip tonlarının anahtarı (Sıra 6b)
-export const DURUM_ANAHTARI = [['ton-3', 'yapıldı'], ['ton-0', 'yapılmadı'], ['bugun', 'bugün']];
+// Lejandın ikinci satırı: çip tonlarının anahtarı (Sıra 6b). "yapıldı" üç tonlu: ne kadar çoğu yapıldıysa o kadar koyu
+export const DURUM_ANAHTARI = [[['ton-1', 'ton-2', 'ton-3'], 'yapıldı'], [['ton-0'], 'yapılmadı'], [['bugun'], 'bugün']];
 // Takvim çipi: içinde hareket simgesi; bugün halkalı; geçmiş günler doluluk oranına göre tonlu (0–3), gelecek soluk
 export const tonu = (pg) => (!pg.durum || pg.gelecek ? null : pg.durum.oran >= 1 ? 3 : pg.durum.oran >= 0.5 ? 2 : pg.durum.oran > 0 ? 1 : 0);
 // Çipin altındaki gün: planın ilk günü ve ayın 1'i ay adıyla ("23 Eki", "1 Kas"), diğerleri yalnız sayı (Sıra 6b)
@@ -201,7 +201,7 @@ export function planAc() {
       <div data-p30-ust>${ustKart()}</div>
       ${bitti ? `<div class="kart ds-kart"><div class="liste"><button class="liste-ogesi ds-satir" data-p30-tamam>${simgeKutusu('takvimOnay', 42)}<span class="esnek"><b>${PLAN_TAMAM.baslik}</b><span>Ne yaptın, sırada ne var</span></span>${ikon('sag', 'k')}</button></div></div>` : ''}
       <div class="p30-lejant" aria-hidden="true">${['kuvvet', 'yuruyus', 'dinlenme'].map((t) => `<span>${hareketSimgesi(t)}${HAREKET_AD[t]}</span>`).join('')}</div>
-      <div class="p30-lejant p30-anahtar" aria-hidden="true">${DURUM_ANAHTARI.map(([s, ad]) => `<span><i class="p30-ornek ${s}"></i>${ad}</span>`).join('')}</div>
+      <div class="p30-lejant p30-anahtar" aria-hidden="true">${DURUM_ANAHTARI.map(([l, ad]) => `<span><b class="p30-ornekler">${l.map((s) => `<i class="p30-ornek ${s}"></i>`).join('')}</b>${ad}</span>`).join('')}</div>
       ${haftalar.map((l, i) => `<section class="p30-hafta"><h3>${haftaBasligi(i + 1)}</h3><div class="p30-gunler">${l.map(cip).join('')}</div></section>`).join('')}
     </div>`,
   });

@@ -10,6 +10,8 @@ const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" st
 // Sıra 9 / P1-5: hedefin nereden geldiği (calc.js adimHedefi, tek kaynak) ve yaşa göre üst sınır
 export function adimHedefMetni(h) {
   const ust = `en çok ${sayi(h.ust || 10000)} adım`;
+  // Sıra 6b: hedef üst sınıra dayandıysa artış sözü yerine "koru" (60 yaş ve üstünde nedeniyle)
+  if (h.hedef >= (h.ust || 10000)) return `Hedefin ${sayi(h.hedef)} adım, ${ust}.${(h.ust || 10000) < 10000 ? ' 60 yaş ve üstünde fayda bu sayıda dengelenir.' : ''} Bu tempoyu koru.`;
   if (h.kaynak === 'program') return `${h.hafta}. program haftası: hedefin ${sayi(h.hedef)} adım. ${h.tabanOlculdu ? `İlk haftanın ortalaması ${sayi(h.taban)} adımdı;` : 'İlk hafta ölçülene kadar 5.000 adım;'} her hafta 1.000 artar, ${ust}.`;
   return `${h.uyarlandi ? `Son 7 gün ortalaman ${sayi(h.ortalama)} adım; bu hafta hedefin ${sayi(h.hedef)} adım.` : `İlk hafta hedefin ${sayi(h.hedef)} adım.`} Her hafta ortalamanın 500 adım üstünü hedefleriz, ${ust}.`;
 }

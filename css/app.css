@@ -2619,6 +2619,10 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .p30-cip small.p30-ay { color: var(--metin); font-weight: 650; white-space: nowrap; }
 .p30-anahtar { margin-top: -8px; }
 .p30-ornek { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); }
+.p30-ornekler { display: inline-flex; }
+.p30-ornekler .p30-ornek + .p30-ornek { margin-left: -3px; box-shadow: 0 0 0 1.5px var(--sayfa-2, var(--zemin)); }
+.p30-ornek.ton-1 { background: color-mix(in srgb, var(--nane) 22%, transparent); border-color: transparent; }
+.p30-ornek.ton-2 { background: color-mix(in srgb, var(--nane) 48%, transparent); border-color: transparent; }
 .p30-ornek.ton-3 { background: var(--nane); border-color: transparent; }
 .p30-ornek.bugun { background: transparent; border: 0; box-shadow: inset 0 0 0 2px var(--vurgu); }
 .pg-hafta { margin: 0; padding: 4px 6px 0; }

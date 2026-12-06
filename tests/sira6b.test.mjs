@@ -97,7 +97,10 @@ test('6b/a: Adım ekranındaki "en çok … adım" yaşa göre doğru sayı', ()
     assert.match(m, /en çok 8\.000 adım/, `${yas} yaş`);
     assert.doesNotMatch(m, /10\.000/);
     kur({ yas, adim: 9500 });
-    assert.match(adimEkran.adimHedefMetni(calc.adimHedefi()), /en çok 8\.000 adım/, `${yas} yaş, program`);
+    const mp = adimEkran.adimHedefMetni(calc.adimHedefi());
+    assert.match(mp, /en çok 8\.000 adım/, `${yas} yaş, program`);
+    assert.match(mp, /60 yaş ve üstünde fayda bu sayıda dengelenir\. Bu tempoyu koru\./, 'sınırdayken artış sözü yok');
+    assert.doesNotMatch(mp, /artar/);
   }
 });
 
@@ -143,6 +146,8 @@ test('6b/c: takvim çipinde planın ilk günü ve ayın 1\'i ay adıyla; anahtar
   assert.equal(E.cipGunu('2027-01-01'), '1 Oca');
   assert.equal(E.cipGunu('2026-12-31'), '31');
   assert.deepEqual(E.DURUM_ANAHTARI.map((x) => x[1]), ['yapıldı', 'yapılmadı', 'bugün']);
+  // Anahtarın örnekleri takvimdeki çip sınıflarıyla aynı (ton-1…3, ton-0, bugün)
+  assert.deepEqual(E.DURUM_ANAHTARI.flatMap((x) => x[0]), ['ton-1', 'ton-2', 'ton-3', 'ton-0', 'bugun']);
 });
 
 // ---------- (d) Plan bitti ----------
