@@ -110,6 +110,12 @@ Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumb
 | `img/malzeme/salatalik.webp` | `salatalik` | https://www.pexels.com/photo/green-cucumber-on-white-surface-4203056/ | kaboompics | Pexels License |
 | `img/malzeme/kabak.webp` | `kabak` | https://www.pexels.com/photo/three-white-squash-are-sitting-on-a-white-surface-26926784/ | Rahime Gül | Pexels License |
 | `img/malzeme/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License |
+| `img/malzeme/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License |
+| `img/malzeme/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License |
+| `img/malzeme/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License |
+| `img/malzeme/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License |
+| `img/malzeme/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License |
+| `img/malzeme/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License |
 
 ## Zeminler
 
