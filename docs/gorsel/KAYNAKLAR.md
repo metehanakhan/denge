@@ -81,6 +81,23 @@ Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozu
 | `img/yemek/et-sote.webp` | `et-sote` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | Desenli tabakta biberli et sote, tam üstten |
 | `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-wrap-with-fries-on-plate-32538756/ | Cristhian David Duarte | Pexels License | Tabakta tavuk dürüm ve patates kızartması, tam üstten |
 
+## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
+
+`img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).
+
+| Dosya | Malzeme (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans |
+|---|---|---|---|---|
+| `img/malzeme/sogan.webp` | `sogan` | https://www.pexels.com/photo/food-vegetables-cooking-onions-12296935/ | Paul Seling | Pexels License |
+| `img/malzeme/domates.webp` | `domates` | https://www.pexels.com/photo/closeup-of-one-tomato-on-the-vine-15143967/ | Frank Schrader | Pexels License |
+| `img/malzeme/zeytinyagi.webp` | `zeytinyagi` | https://www.pexels.com/photo/photo-of-olives-on-a-bowl-4109912/ | Polina Tankilevitch | Pexels License |
+| `img/malzeme/tuz.webp` | `tuz` | https://www.pexels.com/photo/wooden-brush-with-bowl-of-salt-on-shabby-surface-6621190/ | Monstera Production | Pexels License |
+| `img/malzeme/haslanmis-yumurta.webp` | `haslanmis-yumurta` | https://www.pexels.com/photo/eggs-over-white-surface-7333136/ | Evgeniy Alekseyev | Pexels License |
+| `img/malzeme/limon-suyu.webp` | `limon-suyu` | https://www.pexels.com/photo/fresh-lemons-on-white-background-34543890/ | Yiğit Can Özay | Pexels License |
+| `img/malzeme/bugday-unu.webp` | `bugday-unu` | https://www.pexels.com/photo/a-bowl-of-flour-on-the-table-7110178/ | Tara Winstead | Pexels License |
+| `img/malzeme/yesil-biber.webp` | `yesil-biber` | https://www.pexels.com/photo/green-chili-pepper-20088835/ | Munawar Hussain | Pexels License |
+| `img/malzeme/sarimsak.webp` | `sarimsak` | https://www.pexels.com/photo/close-up-shot-of-a-garlic-5973583/ | Татьяна Довгополик | Pexels License |
+| `img/malzeme/maydanoz.webp` | `maydanoz` | https://www.pexels.com/photo/close-up-photo-of-parsley-4113888/ | alleksana | Pexels License |
+
 ## Zeminler
 
 `img/yemek/zemin-koyu.webp` (gece: sıcak koyu taş) ve `img/yemek/zemin-acik.webp` (gün: keten) fotoğraf değil; `tools/gorsel-hazirla.py` sabit tohumlu gürültüden üretir. Lisans gerekmez. Koordinatör onayı bekliyor.

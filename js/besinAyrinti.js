@@ -7,7 +7,7 @@ import { store, gun, uid, OGUNLER, saatEk } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
-import { TABAK_CIZIMI } from './yemekGorsel.js';
+import { TABAK_CIZIMI, MALZEME_FOTOLARI } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
@@ -98,7 +98,8 @@ const malzemeSatiri = (x, oran) => {
   const ad = x.ad || malzemeAdi(x.fid);
   const olcu = olcuOlcekle(x.o, oran);
   const not = x.ad ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
-  return `<li><span class="ba-mf" aria-hidden="true">${esc(ad.charAt(0).toLocaleUpperCase('tr'))}</span>
+  const foto = !x.ad && MALZEME_FOTOLARI.has(x.fid);
+  return `<li><span class="ba-mf${foto ? ' foto' : ''}" aria-hidden="true">${foto ? `<img src="img/malzeme/${x.fid}.webp" alt="" width="56" height="56" loading="lazy" decoding="async">` : esc(ad.charAt(0).toLocaleUpperCase('tr'))}</span>
         <span class="ba-mm"><b>${esc(ad)}</b><span>${esc([olcu, not].filter(Boolean).join(', '))}</span></span>
         <small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`;
 };

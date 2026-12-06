@@ -2769,3 +2769,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .tabak-cizim .tc-ic { fill: none; stroke: rgb(0 0 0 / .1); stroke-width: 1.2; }
 .tabak-cizim .tc-catal { stroke: rgb(255 255 255 / .55); stroke-width: 2.2; }
 :root[data-tema="acik"] .tabak-cizim .tc-catal { stroke: rgb(60 48 36 / .45); }
+/* G5: malzeme fotoğrafı (ortak set) yuvarlakta, yemek setiyle aynı zemin */
+.ba-mf.foto { overflow: hidden; background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
+:root[data-tema="acik"] .ba-mf.foto { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
+.ba-mf.foto img { width: 100%; height: 100%; display: block; }

@@ -138,3 +138,14 @@ test('hafif tarif kapakları: anahtar gerçek bir tarif, fotoğraf dosyası var'
     assert.ok(g && existsSync(join(KOK, g.kapak)) && existsSync(join(KOK, g.kucuk)), 'kapak yok: ' + id);
   }
 });
+
+test('malzeme seti (G5): dosya var, ≤ 8 KB, KAYNAKLAR.md satırı', async () => {
+  const { MALZEME_FOTOLARI } = await import('../js/yemekGorsel.js');
+  assert.ok(MALZEME_FOTOLARI.size >= 10);
+  for (const id of MALZEME_FOTOLARI) {
+    assert.ok(besin.has(id), 'foods.js: ' + id);
+    const yol = join(KOK, 'img', 'malzeme', id + '.webp');
+    assert.ok(existsSync(yol) && statSync(yol).size <= 8 * 1024, id);
+    assert.ok(KAYNAKLAR.includes(`img/malzeme/${id}.webp`), 'KAYNAKLAR: ' + id);
+  }
+});

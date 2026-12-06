@@ -1,0 +1,90 @@
+{
+  "_aciklama": "Malzeme fotoğrafı ortak seti (KOC_PAKETI §5.3, G5). mod 'nesne': beyaz zeminde tek ürün, rembg ile dekupe; mod 'daire': kâsede ya da tabakta, daire [cx, cy, r] kaynak genişliğine oranla (yoksa Hough ile bulunur). Kaynak ve lisans: docs/gorsel/KAYNAKLAR.md.",
+  "malzemeler": [
+    {
+      "id": "sogan",
+      "no": 12296935,
+      "slug": "food-vegetables-cooking-onions",
+      "foto": "Paul Seling",
+      "mod": "nesne"
+    },
+    {
+      "id": "domates",
+      "no": 15143967,
+      "slug": "closeup-of-one-tomato-on-the-vine",
+      "foto": "Frank Schrader",
+      "mod": "nesne"
+    },
+    {
+      "id": "zeytinyagi",
+      "no": 4109912,
+      "slug": "photo-of-olives-on-a-bowl",
+      "foto": "Polina Tankilevitch",
+      "mod": "daire",
+      "daire": [
+        0.5093,
+        0.2708,
+        0.2216
+      ]
+    },
+    {
+      "id": "tuz",
+      "no": 6621190,
+      "slug": "wooden-brush-with-bowl-of-salt-on-shabby-surface",
+      "foto": "Monstera Production",
+      "mod": "daire",
+      "daire": [
+        0.3341,
+        0.6761,
+        0.2163
+      ]
+    },
+    {
+      "id": "haslanmis-yumurta",
+      "no": 7333136,
+      "slug": "eggs-over-white-surface",
+      "foto": "Evgeniy Alekseyev",
+      "mod": "nesne"
+    },
+    {
+      "id": "limon-suyu",
+      "no": 34543890,
+      "slug": "fresh-lemons-on-white-background",
+      "foto": "Yiğit Can Özay",
+      "mod": "nesne"
+    },
+    {
+      "id": "bugday-unu",
+      "no": 7110178,
+      "slug": "a-bowl-of-flour-on-the-table",
+      "foto": "Tara Winstead",
+      "mod": "daire",
+      "daire": [
+        0.5303,
+        0.3833,
+        0.2516
+      ]
+    },
+    {
+      "id": "yesil-biber",
+      "no": 20088835,
+      "slug": "green-chili-pepper",
+      "foto": "Munawar Hussain",
+      "mod": "nesne"
+    },
+    {
+      "id": "sarimsak",
+      "no": 5973583,
+      "slug": "close-up-shot-of-a-garlic",
+      "foto": "Татьяна Довгополик",
+      "mod": "nesne"
+    },
+    {
+      "id": "maydanoz",
+      "no": 4113888,
+      "slug": "close-up-photo-of-parsley",
+      "foto": "alleksana",
+      "mod": "nesne"
+    }
+  ]
+}
