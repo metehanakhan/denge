@@ -43,7 +43,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - P0-5: `erkenYanit` eşiği planın beklediği hıza göre olsun (beklenen kaybın %50'si); sabit %2 kalksın. Şeker ilaçlı ve yumuşak açıklı kullanıcıda yanlış uyarı çıkmasın.
    - Her biri için birim testi ve sahte tarihli senaryo.
 4. [ ] **P0-3, Bugün düzeni (tasarım kararı verildi):** "Bugünün görevi" kartı göstergenin hemen altına, Adım/Su kartlarının üstüne gelir. Kart tek satırlık ince tasarım: simge, görev, sağda işaret. Tamamlanınca 2 sn içinde kendiliğinden küçülür. Önce/sonra 360/390/412, iki tema.
-5. [ ] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
+5. [G PENCERESİNE DEVREDİLDİ, 03:45] **KOÇ PAKETİ 1, popüler hafif tarifler** (`docs/besin/KOC_PAKETI.md` §1; dal `on/1.16.0`, ayrı ajanla paralel başlanabilir).
    - 4 yeni malzeme (USDA, kaynaklı) ve 19 tarif.
    - Tarif kartında "neden hafif" satırı ve karşılaştırma.
    - Birim testi: her tarifin porsiyon kcal'i belgedeki tablonun ±2 kcal içinde.
@@ -80,6 +80,15 @@ Kurallar:
 - Gece çalışırken kullanıcıya soru sorulmaz. Karar gerekirse en güvenli seçenek yapılır ve gerekçesi rapora yazılır.
 - Push, etiket ve APK yok; yalnız "GÖNDER" satırıyla.
 - Aynı anda en çok 3 kod ajanı çalışır (makine yükü duman testini kırıyor).
+
+## G penceresi: Görsel tarifler (ayrı Claude Code oturumu, kullanıcı 6 Aralık 03:36'da açtı)
+Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sırasına dokunmaz. Döngü, gizlilik ve gönderim kuralları yukarıdakilerle aynı. Rapor notlara "G —" başlığıyla yazılır.
+- Dal: `gorsel/tarifler`. Taban: `on/1.15.0`'ın son ucu; her gün bir kez on/1.15.0'dan alır. Dokunduğu dosyalar: `foods.js` (yalnız yeni malzemeler ve görsel alanları), `tarifler.js`, tarif ve besin ayrıntı ekranları, `img/yemek/`, `img/malzeme/`, `docs/gorsel/`.
+- G1. [ ] Liste: `docs/gorsel/LISTE.md` (tarifli ve fotoğraflı kayıtlar). Fotoğraf kaynak kuralları: KOC_PAKETI §5.2.
+- G2. [ ] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
+- G3. [ ] KOÇ PAKETİ 1: 19 yeni hafif tarif ve 4 yeni malzeme (§1), aynı görsel düzende.
+- G4. [ ] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
+- G5. [ ] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
 
 ## Kullanıcı görevleri
 (A buraya kullanıcının verdiği görevleri tarih, saat ve kullanıcının sözleriyle yazar. Bu akşam açılan `claude/anlatim-cilasi-e6d14b` çalışma kopyasının görevi de buraya yazılsın.)
@@ -124,6 +133,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR rapor] ajan a3c93 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "Amaca hizmet denetimi: yeni başlayanın ilk 30 günü, kadın ve erkek, gerçek tarayıcıda; eksik listesi" · Kullanıcı görevi 5 Aralık 23:20 (Sıra 3). Sonuç notlarda.
 - [HAZIR 7c7bd3e] ajan a23c3 · `sira2/115-duzeltme` (taban on/1.15.0 64964e9) · "T3 kuvvet hikâyesi programdan, T4 360 px profil kartı, T5=E3 Öğünler öğrenme hizası, E1 saat girişi üç rakam ve işaret, E2 öğrenme cümlesi gerçek koşul; önce/sonra görüntüleri docs/tasarim/onay/sira2/" · Sıra 2
 - [ ] ajan acd17 · `sira0/hamilelik` (main) ve `sira0/hamilelik-115` (on/1.15.0) · "Hamilelik/emzirme: plan() açık vermez (hedef = harcama), hedef/aşma/kaldı/hız/yolculuk gösterilmez, kurulumda hız atlanır, plan ekranında hedef koymuyoruz cümlesi; hamile profili; testler 1/2/5. hafta; önce/sonra docs/tasarim/onay/sira0/" · Sıra 0
+- [ ] ajan aca46 · `sira3/yolculuk-p0` (taban on/1.15.0 97f9e4b) · "P0-2 görevler saate göre ve dürüst sayaç, P0-4 haftalık bütçe program haftası (öğrenme haftası sayılmaz), P0-5 erkenYanit eşiği beklenen kaybın %50'si; senaryo testleri; önce/sonra docs/tasarim/onay/sira3/" · Sıra 3
 
 
 ## Gönderim
