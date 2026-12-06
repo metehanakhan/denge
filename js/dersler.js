@@ -267,7 +267,7 @@ export const BESIN_DERS = {
   'beyaz-ekmek': 5, 'pirinc-pilavi': 5,
   'beyaz-peynir': 6, 'yesil-zeytin': 6, 'siyah-zeytin': 6, simit: 6,
   'doner-et': 8, 'doner-tavuk': 8, 'durum-doner-et': 8, 'durum-doner-tavuk': 8, 'yarim-ekmek-doner': 8, 'pilav-ustu-doner': 8,
-  iskender: 8, 'cig-kofte': 8, 'cig-kofte-durum': 8,
+  iskender: 8, 'cig-kofte': 8, 'cig-kofte-durum': 8, 'tavuk-iskender': 8, 'yarim-ekmek-tavuk-doner': 8, 'pilav-ustu-tavuk-doner': 8,
   lahmacun: 9,
 };
 export const KATEGORI_DERS = { 'İçecekler': 7, 'Tatlılar': 10 };
