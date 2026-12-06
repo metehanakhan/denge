@@ -68,7 +68,9 @@ await adim('Yemek ekle (arama → porsiyon → kaydet)', async () => {
   await bekle(400);
   await yaz('.sayfa [data-ara]', 'mercimek çorbası'); await bekle(400);
   await js(`const b = [...document.querySelectorAll('.sayfa [data-besin], .sayfa [data-id], .sayfa .liste-ogesi')].find((x) => /Mercimek çorbası/.test(x.textContent)); if (!b) throw new Error('arama sonucu yok'); b.click();`);
-  await bekle(400);
+  // Porsiyon ya da ayrıntı sayfası (G: tarifli yemekte, modül tembel yüklenir) açılana kadar bekle, en çok 5 sn
+  for (let i = 0; i < 50 && !(await js(`const s = document.querySelectorAll('.sayfa'); return s.length > 1 && !!s[s.length - 1].querySelector('[data-kaydet]');`)); i++) await bekle(100);
+  await bekle(200);
   await js(`const s = [...document.querySelectorAll('.sayfa')].pop(); (s.querySelector('[data-kaydet]') || [...s.querySelectorAll('button')].find((b) => /Ekle|Kaydet/.test(b.textContent))).click();`);
   await bekle(400);
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
