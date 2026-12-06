@@ -2299,10 +2299,11 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   kunefe: {
+    // 770 g malzeme + 200 g şerbet suyu − 50 − 60 = 860
     porsiyon: 5, sure: 45, pismisG: 860,
-    gerekce: 'Şerbet kaynarken yaklaşık 50 g su buharlaşır; tavada kadayıf ve peynir ~60 g nem kaybeder.',
+    gerekce: 'Şerbetin 1 su bardağı suyundan kaynarken yaklaşık 50 g buharlaşır; tavada kadayıf ve peynir ~60 g nem kaybeder.',
     malzemeler: [
-      m('bugday-unu', 170, '250 g tel kadayıf', 'Tel kadayıf'),
+      m('tel-kadayif', 250, '250 g'),
       m('tereyagi', 100, '100 g (eritilmiş)'),
       m('mozzarella', 200, '200 g tuzsuz künefe peyniri', 'Künefe peyniri'),
       m('seker', 200, '1 su bardağı (şerbet)'),
@@ -2311,7 +2312,7 @@ export const YEMEK_TARIFLERI = {
     ],
     adimlar: [
       { m: 'Şerbet: şekeri 1 su bardağı suyla 8 dakika kaynat, limonu ekleyip soğut.', dk: 8, mal: ['seker', 'limon-suyu'] },
-      { m: 'Kadayıfı elinle ince ince ayır, eritilmiş tereyağının çoğuyla harmanla.', mal: ['bugday-unu', 'tereyagi'] },
+      { m: 'Kadayıfı elinle ince ince ayır, eritilmiş tereyağının çoğuyla harmanla.', mal: ['tel-kadayif', 'tereyagi'] },
       { m: 'Künefe tavasını kalan tereyağıyla yağla. Kadayıfın yarısını bastır, peyniri yay, kalan kadayıfla kapat.', mal: ['tereyagi', 'mozzarella'] },
       { m: 'Kısık ateşte altı kızarana kadar 10 dakika pişir.', dk: 10 },
       { m: 'Tavaya bir tabak kapatıp künefeyi ters çevir, tavaya geri kaydır. Öbür yüzünü de 8 dakika pişir.', dk: 8 },
@@ -2319,10 +2320,11 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   kadayif: {
+    // 1460 g malzeme + 500 g şerbet suyu − 200 − 80 = 1680
     porsiyon: 20, sure: 75, pismisG: 1680,
-    gerekce: 'Şerbet kaynarken yaklaşık 200 g su buharlaşır; kadayıf fırında ~80 g nem kaybeder.',
+    gerekce: 'Şerbetin 2,5 su bardağı suyundan kaynarken yaklaşık 200 g buharlaşır; kadayıf fırında ~80 g nem kaybeder.',
     malzemeler: [
-      m('bugday-unu', 340, '500 g tel kadayıf', 'Tel kadayıf'),
+      m('tel-kadayif', 500, '500 g'),
       m('tereyagi', 200, '200 g (eritilmiş)'),
       m('ceviz', 150, '1,5 su bardağı, iri çekilmiş'),
       m('seker', 600, '3 su bardağı (şerbet)'),
@@ -2330,7 +2332,7 @@ export const YEMEK_TARIFLERI = {
     ],
     adimlar: [
       { m: 'Şerbet: şekeri 2,5 su bardağı suyla 15 dakika kaynat, limonu ekleyip tamamen soğut.', dk: 15, mal: ['seker', 'limon-suyu'] },
-      { m: 'Kadayıfı elinle ince ince ayır, eritilmiş tereyağıyla iyice harmanla.', mal: ['bugday-unu', 'tereyagi'] },
+      { m: 'Kadayıfı elinle ince ince ayır, eritilmiş tereyağıyla iyice harmanla.', mal: ['tel-kadayif', 'tereyagi'] },
       { m: 'Yarısını tepsiye bastırarak yay, cevizi serp, kalanını üstüne kapatıp bastır.', mal: ['ceviz'] },
       { m: '180 °C fırında altı ve üstü kızarana kadar 40 dakika pişir.', dk: 40 },
       { m: 'Sıcak kadayıfa soğuk şerbeti dök, 2 saat şerbetini çeksin. 20 dilime kes.' },
