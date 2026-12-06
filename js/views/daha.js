@@ -7,7 +7,7 @@ import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatGecersiz } from '../ui.js';
 import { ozelYemekAc } from '../yemekSec.js';
-import { suAyarAc, yedekAl, yedekDurumu } from '../sayfalar.js';
+import { suAyarAc, yedekAl, yedekDurumu, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
@@ -161,7 +161,7 @@ export function render(kok) {
       else if (x === 'hc') hcAc();
       else if (x === 'sil') {
         if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
-          && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { import('../foto.js').then((m) => m.tumunuSil()).catch(() => {}); store.sifirla(); location.hash = '#/bugun'; }
+          && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { await tumVerileriSil(); location.hash = '#/bugun'; }
       }
       return;
     }
@@ -175,12 +175,9 @@ export function render(kok) {
     try {
       const metin = await f.text();
       if (!(await onayla('Yedekteki veriler mevcut verilerin yerine geçecek.', { baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle' }))) return;
-      store.iceAktar(metin);
-      const fotolar = JSON.parse(metin).fotolar;
-      if (Array.isArray(fotolar) && fotolar.length) {
-        const n = await (await import('../foto.js')).yedektenYukle(fotolar);
-        bildir(`Yedek geri yüklendi, ${n} fotoğraf`);
-      } else bildir('Yedek geri yüklendi');
+      // Sıra 16: ilerleme ve Yaptım fotoğrafları birlikte (sayfalar.js yedektenGeriYukle)
+      const n = await yedektenGeriYukle(metin);
+      bildir(n ? `Yedek geri yüklendi, ${n} fotoğraf` : 'Yedek geri yüklendi');
     } catch (err) {
       bildir('Yedek okunamadı: ' + err.message);
     }

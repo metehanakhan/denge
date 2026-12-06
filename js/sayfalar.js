@@ -178,8 +178,7 @@ export function ogunKopyala(kaynak, hedef, ogunId) {
 // ---------- Yedek ----------
 // Android'de paylaşım menüsüyle doğrudan Google Drive / WhatsApp / e-postaya gider; olmazsa indirir.
 export async function yedekAl() {
-  const { yedekBoyutu } = await import('./foto.js');
-  const f = await yedekBoyutu().catch(() => ({ adet: 0 }));
+  const f = await fotoBoyutu();
   if (!f.adet) return yedekPaylas(false);
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yedek al',
@@ -192,14 +191,43 @@ export async function yedekAl() {
 }
 const boyutYazi = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
+// Sıra 16: ilerleme fotoğrafları (foto.js) ve "Yaptım" fotoğrafları (yaptim.js, IndexedDB kiloa-yaptim) birlikte sayılır
+async function fotoBoyutu() {
+  const bos = { adet: 0, bayt: 0 };
+  const [a, b] = await Promise.all([import('./foto.js').then((m) => m.yedekBoyutu()).catch(() => bos), import('./yaptim.js').then((m) => m.yaptimYedekBoyutu()).catch(() => bos)]);
+  return { adet: a.adet + b.adet, bayt: (a.bayt || 0) + (b.bayt || 0) };
+}
+// Yedek dosyasının metni. Fotoğraflar seçildiyse ilerleme fotoğrafları "fotolar", Yaptım fotoğrafları "yaptim" alanında
+// (data: URL). Fotoğraflar hiçbir zaman localStorage'a yazılmaz; yalnız bu dosyada ve IndexedDB'de.
+export async function yedekMetni(fotolarla = false) {
+  const metin = store.disaAktar();
+  if (!fotolarla) return metin;
+  const obj = JSON.parse(metin);
+  obj.fotolar = await (await import('./foto.js')).yedekIcin();
+  obj.yaptim = await (await import('./yaptim.js')).yaptimYedekIcin();
+  return JSON.stringify(obj);
+}
+// Yedekten geri yükleme: veriler, sonra fotoğraflar (aynı kimlikle). Dönen: geri gelen fotoğraf sayısı.
+export async function yedektenGeriYukle(metin) {
+  store.iceAktar(metin);
+  const { fotolar, yaptim } = JSON.parse(metin);
+  let n = 0;
+  if (Array.isArray(fotolar) && fotolar.length) n += await (await import('./foto.js')).yedektenYukle(fotolar);
+  if (Array.isArray(yaptim) && yaptim.length) n += await (await import('./yaptim.js')).yaptimYedektenYukle(yaptim);
+  return n;
+}
+// "Tüm verileri sil": veriler, ilerleme fotoğrafları ve Yaptım fotoğrafları (sıfırlama bir depo hata verse de sürer)
+export async function tumVerileriSil() {
+  await Promise.all([
+    import('./foto.js').then((m) => m.tumunuSil()).catch(() => {}),
+    import('./yaptim.js').then((m) => m.yaptimTumunuSil()).catch(() => {}),
+  ]);
+  store.sifirla();
+}
+
 async function yedekPaylas(fotolarla) {
-  let metin = store.disaAktar();
-  if (fotolarla) {
-    bildir('Fotoğraflar hazırlanıyor…');
-    const obj = JSON.parse(metin);
-    obj.fotolar = await (await import('./foto.js')).yedekIcin();
-    metin = JSON.stringify(obj);
-  }
+  if (fotolarla) bildir('Fotoğraflar hazırlanıyor…');
+  const metin = await yedekMetni(fotolarla);
   const ad = `kiloa-yedek-${anahtar()}.json`;
   const dosya = new File([metin], ad, { type: 'application/json' });
   const tamam = () => store.guncelle((s) => { s.sonYedek = anahtar(); s.sonYedekZaman = Date.now(); });
