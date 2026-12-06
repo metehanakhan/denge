@@ -135,6 +135,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [ ] ajan acd17 · `sira0/hamilelik` (main) ve `sira0/hamilelik-115` (on/1.15.0) · "Hamilelik/emzirme: plan() açık vermez (hedef = harcama), hedef/aşma/kaldı/hız/yolculuk gösterilmez, kurulumda hız atlanır, plan ekranında hedef koymuyoruz cümlesi; hamile profili; testler 1/2/5. hafta; önce/sonra docs/tasarim/onay/sira0/" · Sıra 0
 - [HAZIR cf76d1e] ajan aca46 · `sira3/yolculuk-p0` (taban on/1.15.0 97f9e4b) · "P0-2 görevler saate göre ve dürüst sayaç, P0-4 haftalık bütçe program haftası (öğrenme haftası sayılmaz), P0-5 erkenYanit eşiği beklenen kaybın %50'si; senaryo testleri; önce/sonra docs/tasarim/onay/sira3/" · Sıra 3
 - [ ] ajan aa8a0 · `sira5/hafif-tarifler` (taban on/1.16.0 = on/1.15.0 97f9e4b) · "Koç paketi 1: 4 yeni malzeme (USDA), 19 tarif tarifler.js'e, kartta neden hafif + karşılaştırma (dürüst), ±2 kcal testi, haftalık menü yeni tarifler; §5 görsel kapsam dışı; önce/sonra docs/tasarim/onay/sira5/" · Sıra 5
+- [ ] ajan aa23a · `sira4/bugun-duzeni` (taban on/1.15.0 faf9df8) · "P0-3: Bugünün görevi kartı göstergenin hemen altına, Adım/Su üstüne; tek satır ince tasarım (simge, görev, işaret); tamamlanınca 2 sn içinde küçülür; kıvrım ölçümü; önce/sonra docs/tasarim/onay/sira4/" · Sıra 4
 
 
 ## Gönderim
