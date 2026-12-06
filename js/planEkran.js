@@ -3,7 +3,7 @@
 // "30 gün" bağlantısıyla açılır. Metinler gunSatirlari()'nda (saf işlev; birim testleri buradan okur).
 import { store, anahtar, gunEkle, OGUNLER } from './store.js';
 import { planGunu, planGunleri, planBaslangici, PLAN, kayitModu, planRiski } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, tarihYaz, gunAdi, bildir } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, tarihYaz, gunAdi, bildir, AYLAR_K } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { kocKarti } from './kocKarti.js';
 
@@ -32,7 +32,7 @@ export function gunSatirlari(pg) {
   l.push({ id: 'su', simge: 'su', baslik: `${ondalik(pg.su.ml / 1000)} L su`, alt: pg.su.ekMl ? `Hareket için +${sayi(pg.su.ekMl)} ml dahil.` : 'Gün boyuna yay; hepsini birden içme.', tamam: pg.durum?.su });
   const a = pg.adim;
   l.push(a.hedef
-    ? { id: 'adim', simge: 'adim', baslik: `${sayi(a.hedef)} adım`, alt: h.tur === 'dinlenme' ? 'Dinlenme günü de adım günü.' : 'Her hafta 500 adım artar.', tamam: pg.durum?.adim }
+    ? { id: 'adim', simge: 'adim', baslik: `${sayi(a.hedef)} adım`, alt: h.tur === 'dinlenme' ? 'Dinlenme günü de adım günü.' : a.hedef >= a.ust ? `En çok ${sayi(a.ust)} adım: bu tempoyu koru.` : `Her hafta ${sayi(a.artis || 500)} adım artar.`, tamam: pg.durum?.adim }
     : { id: 'adim', simge: 'adim', baslik: 'Adımını ölç', alt: a.ortalama ? `Şu anki ortalaman ${sayi(a.ortalama)} adım.` : 'Bu hafta ne kadar yürüdüğünü görelim.', tamam: pg.durum?.adim });
   const o = pg.olcum;
   if (o.tarti) l.push({ id: 'tarti', simge: 'kilo', baslik: pg.kayit ? 'Haftalık tartı' : 'Sabah aç karnına tartıl', alt: 'Tuvaletten sonra, kahvaltıdan önce.', tamam: pg.durum ? pg.durum.olcum : undefined });
@@ -77,9 +77,45 @@ async function ogunBolumu(pg) {
     <button class="liste-ogesi ds-satir" data-pg="menu">${simgeKutusu('haftalik', 42)}<span class="esnek"><b>Haftalık menü</b><span>Değiştir ya da alışveriş listesi</span></span>${ikon('sag', 'k')}</button></div></div>`;
 }
 
+// ---------- Sıra 6b: plan bitti, "30 gün tamam" ----------
+// Plan bittikten sonra gün sayfası çağrısı (ör. demo 46. gün) sessiz kalmaz, bu alt sayfayı açar: kısa kutlama, 30 günde
+// ne yaptığı (kayıtlı gün, hareket günü, tartı; "tam gün" değil: dört göstergenin hepsi zor, 0 göstermek moral bozar) ve
+// sonra ne olacağı. Kayıt modunda da aynı dil (kilo ve hedef sözü yok).
+export const planBittiMi = (s = store.get(), bugun = anahtar()) => bugun > gunEkle(planBaslangici(s), PLAN.gun - 1);
+export function planOzetSayilari(s = store.get(), { bugun = anahtar() } = {}) {
+  const l = planGunleri(s, { bugun }).filter((g) => g && g.durum);
+  const bas = planBaslangici(s), son = gunEkle(bas, PLAN.gun - 1);
+  const kayitli = (t) => { const g = s.gunler?.[t]; return !!(g && (g.tamam || Object.values(g.ogun || {}).some((x) => x?.length))); };
+  return {
+    kayitli: l.filter((g) => kayitli(g.tarih)).length,
+    hareket: l.filter((g) => g.hareket.tur !== 'dinlenme' && g.durum.hareket).length,
+    tarti: new Set((s.tarti || []).filter((x) => x.t >= bas && x.t <= son).map((x) => x.t)).size,
+  };
+}
+export const PLAN_TAMAM = {
+  baslik: '30 gün tamam',
+  metin: 'Bir ayı geride bıraktın. Asıl kazanç bu ritim.',
+  sonra: 'Bundan sonra Bugün’deki görev her gün tek bir adım söyler; haftalık özet yönünü gösterir.',
+};
+export function planTamamAc() {
+  const o = planOzetSayilari();
+  const r = (n, ad) => `<div><b>${sayi(n)}</b>${ad}</div>`;
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Planım',
+    sinif: 'plan-tamam-sayfa',
+    icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk">${ikon('takvim', 'b')}<span class="kivilcim"></span></div>
+        <h3>${PLAN_TAMAM.baslik}</h3><p class="ikincil">${PLAN_TAMAM.metin}</p></div>
+      <div class="ikili-rakam uclu" data-plan-tamam-sayi>${r(o.kayitli, 'kayıtlı gün')}${r(o.hareket, 'hareket günü')}${r(o.tarti, 'tartı')}</div>
+      <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Sırada ne var?</b><p>${PLAN_TAMAM.sonra}</p></div></div>
+      <div class="plan-tamam-dugmeler"><button class="dugme tam" data-kapat>Devam</button><button class="metin-dugme" data-plan-tamam-30>30 günü gör</button></div>`,
+  });
+  sayfa.addEventListener('click', (e) => { if (e.target.closest('[data-plan-tamam-30]')) { kapat(); planAc(); } });
+  return { sayfa, kapat };
+}
+
 export async function gunSayfasiAc(tarih = anahtar()) {
   const pg = planGunu(tarih);
-  if (!pg) return null;
+  if (!pg) return tarih > gunEkle(planBaslangici(), PLAN.gun - 1) ? planTamamAc() : null;
   const bugunMu = pg.bugun;
   const satirlar = gunSatirlari(pg);
   const eylemli = new Set(bugunMu ? ['hareket', 'su', 'adim', 'tarti', 'olcu', 'foto'] : []);
@@ -128,21 +164,28 @@ export async function gunSayfasiAc(tarih = anahtar()) {
   return { sayfa, kapat };
 }
 
+// Lejandın ikinci satırı: çip tonlarının anahtarı (Sıra 6b). "yapıldı" üç tonlu: ne kadar çoğu yapıldıysa o kadar koyu
+export const DURUM_ANAHTARI = [[['ton-1', 'ton-2', 'ton-3'], 'yapıldı'], [['ton-0'], 'yapılmadı'], [['bugun'], 'bugün']];
 // Takvim çipi: içinde hareket simgesi; bugün halkalı; geçmiş günler doluluk oranına göre tonlu (0–3), gelecek soluk
 export const tonu = (pg) => (!pg.durum || pg.gelecek ? null : pg.durum.oran >= 1 ? 3 : pg.durum.oran >= 0.5 ? 2 : pg.durum.oran > 0 ? 1 : 0);
+// Çipin altındaki gün: planın ilk günü ve ayın 1'i ay adıyla ("23 Eki", "1 Kas"), diğerleri yalnız sayı (Sıra 6b)
+export function cipGunu(tarih, ilk = false) {
+  const g = Number(tarih.slice(8));
+  return ilk || g === 1 ? `${g} ${AYLAR_K[Number(tarih.slice(5, 7)) - 1]}` : String(g);
+}
 function cip(pg) {
   const t = tonu(pg);
   const durum = pg.gelecek ? '' : `, ${t === 3 ? 'hepsi tamam' : `%${Math.round((pg.durum?.oran || 0) * 100)} tamam`}`;
   const etiket = `${pg.gun}. gün, ${tarihYaz(pg.tarih, true)}, ${HAREKET_AD[pg.hareket.tur]}${pg.hareket.uzun ? ' (uzun)' : ''}${durum}`;
   return `<button class="p30-cip${pg.bugun ? ' bugun' : ''}${pg.gelecek ? ' gelecek' : ` ton-${t}`}" data-p30="${pg.tarih}" aria-label="${esc(etiket)}"${pg.bugun ? ' aria-current="date"' : ''}>
-    <i>${hareketSimgesi(pg.hareket.tur)}</i><small>${Number(pg.tarih.slice(8))}</small></button>`;
+    <i>${hareketSimgesi(pg.hareket.tur)}</i><small${pg.gun === 1 || pg.tarih.endsWith('-01') ? ' class="p30-ay"' : ''}>${cipGunu(pg.tarih, pg.gun === 1)}</small></button>`;
 }
 
 export function planAc() {
   const s = store.get();
   const gunler = planGunleri(s);
   const bugun = anahtar();
-  const bitti = bugun > gunEkle(planBaslangici(s), PLAN.gun - 1);
+  const bitti = planBittiMi(s, bugun);
   const kayit = kayitModu(s.profil);
   const ustKart = () => {
     const st = store.get();
@@ -156,8 +199,9 @@ export function planAc() {
     sinif: 'tam-boy plan-sayfa',
     icerik: `<div class="yigin" style="gap:var(--b-4)">
       <div data-p30-ust>${ustKart()}</div>
-      ${bitti ? '<p class="ikincil">30 gün tamam. Günün görevi rutini sürdürür.</p>' : ''}
+      ${bitti ? `<div class="kart ds-kart"><div class="liste"><button class="liste-ogesi ds-satir" data-p30-tamam>${simgeKutusu('takvimOnay', 42)}<span class="esnek"><b>${PLAN_TAMAM.baslik}</b><span>Ne yaptın, sırada ne var</span></span>${ikon('sag', 'k')}</button></div></div>` : ''}
       <div class="p30-lejant" aria-hidden="true">${['kuvvet', 'yuruyus', 'dinlenme'].map((t) => `<span>${hareketSimgesi(t)}${HAREKET_AD[t]}</span>`).join('')}</div>
+      <div class="p30-lejant p30-anahtar" aria-hidden="true">${DURUM_ANAHTARI.map(([l, ad]) => `<span><b class="p30-ornekler">${l.map((s) => `<i class="p30-ornek ${s}"></i>`).join('')}</b>${ad}</span>`).join('')}</div>
       ${haftalar.map((l, i) => `<section class="p30-hafta"><h3>${haftaBasligi(i + 1)}</h3><div class="p30-gunler">${l.map(cip).join('')}</div></section>`).join('')}
     </div>`,
   });
@@ -167,6 +211,7 @@ export function planAc() {
       sayfa.querySelector('[data-p30-ust]').innerHTML = ustKart();
       return;
     }
+    if (e.target.closest('[data-p30-tamam]')) { planTamamAc(); return; }
     const c = e.target.closest('[data-p30]');
     if (c) gunSayfasiAc(c.dataset.p30);
   });

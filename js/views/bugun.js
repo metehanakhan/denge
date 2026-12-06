@@ -466,25 +466,31 @@ function sayacDegistir(tarih, ad, d, p) {
 }
 
 // ---------- Sıra 6 (Koç paketi 2): "Bugünün planı" satırı ----------
-// "Bugünün görevi"nin hemen altında 4 küçük gösterge (su, adım, hareket, ölçü) ve "30 gün" bağlantısı (KOC_PAKETI §2.4).
-// Yazı yalnız değer ya da tek kelime (K8). Değerler calc.js planGunu()'dan; 30 günlük plan bitince satır yok.
+// "Bugünün görevi"nin hemen altında 4 küçük gösterge (hareket, su, adım, ölçü) ve "30 gün" bağlantısı (KOC_PAKETI §2.4).
+// Sıra 6b (K8 kararı): satır simge ve sayıya iner, en çok 4 kelime. Yazı yalnız hareket ("30 dk", "Dinlen") ve suda
+// ("2,5 L"); adım, ölçü ve 30 gün yalnız simge (adımın sayısı hemen alttaki Adım kartında, aynı adimHedefi'nden).
+// Her göstergenin ekran okuyucu etiketi tam cümle. Değerler calc.js planGunu()'dan; 30 günlük plan bitince satır yok.
 // Gösterge tamamlanınca dairesi nane tonuna döner (30 gün takvimindeki çiplerle aynı dil).
+export const PLAN_SATIRI_KELIME = 4;
 export function planSatiri(tarih = anahtar()) {
   const pg = planGunu(tarih);
   if (!pg) return '';
   const h = pg.hareket, o = pg.olcum, d = pg.durum || {};
-  const dk = h.aralik && h.aralik[0] !== h.aralik[1] ? `${h.aralik[0]}–${h.aralik[1]} dk` : `${h.dk} dk`;
+  const dk = `${h.dk} dk`;
   const hDeger = h.tur === 'dinlenme' ? 'Dinlen' : h.doktor ? 'Doktorla' : dk;
   const hAd = h.tur === 'kuvvet' ? 'ev antrenmanı' : h.tur === 'yuruyus' ? (h.uzun ? 'uzun yürüyüş' : 'yürüyüş') : 'dinlenme günü';
-  const hEtiket = h.doktor ? `Hareket: doktorunla belirlediğin ${h.tur === 'kuvvet' ? 'kuvvet hareketleri' : 'yürüyüş'}` : `Hareket: ${hAd}${h.dk ? `, ${dk.replace('dk', 'dakika')}` : ''}`;
+  const hAralik = h.aralik && h.aralik[0] !== h.aralik[1] ? `${h.aralik[0]}–${h.aralik[1]} dakika` : `${h.dk} dakika`;
+  const hEtiket = h.doktor ? `Hareket: doktorunla belirlediğin ${h.tur === 'kuvvet' ? 'kuvvet hareketleri' : 'yürüyüş'}` : `Hareket: ${hAd}${h.dk ? `, ${hAralik}` : ''}`;
   const su = ondalik(pg.su.ml / 1000);
-  const g = (id, simge, deger, etiket, tamam) => `<button class="ps-g${tamam ? ' tamam' : ''}" data-plan="${id}" aria-label="${esc(etiket)}${tamam ? ', tamam' : ''}"><i>${ikon(simge, 'k')}</i><b>${deger}</b></button>`;
+  // deger yoksa yalnız simge (yuvarlak düğme); etiket her zaman tam
+  const g = (id, simge, deger, etiket, tamam, sinif = '') => `<button class="ps-g${deger ? '' : ' ps-simge'}${sinif}${tamam ? ' tamam' : ''}" data-plan="${id}" aria-label="${esc(etiket)}${tamam ? ', tamam' : ''}"><i>${ikon(simge, 'k')}</i>${deger ? `<b>${deger}</b>` : ''}</button>`;
+  const olcumVar = o.olcu || o.tarti;
   return `<section class="kart plan-satir" aria-label="Bugünün planı">
-    ${g('su', 'damla', `${su} L`, `Su: ${su} litre`, d.su)}
-    ${g('adim', 'adim', pg.adim.hedef ? sayi(pg.adim.hedef) : 'Ölç', pg.adim.hedef ? `Adım: ${sayi(pg.adim.hedef)}` : 'Adım: bu hafta ortalamanı ölç', d.adim)}
     ${g('hareket', h.tur === 'kuvvet' ? 'kuvvet' : h.tur === 'yuruyus' ? 'yuruyus' : 'nefes', hDeger, hEtiket, h.tur !== 'dinlenme' && d.hareket)}
-    ${g('olcum', o.olcu ? 'mezura' : 'terazi', o.olcu ? 'Ölçü' : o.tarti ? 'Tartı' : '—', o.olcu ? 'Ölçüm: ölçü günü' : o.tarti ? 'Ölçüm: sabah tartı' : 'Ölçüm: bugün yok', d.olcum)}
-    <button class="ps-g ps-30" data-plan="30" aria-label="30 günlük planı aç"><i>${ikon('takvim', 'k')}</i><b>30 gün</b></button>
+    ${g('su', 'damla', `${su} L`, `Su: ${su} litre`, d.su)}
+    ${g('adim', 'adim', '', pg.adim.hedef ? `Adım: ${sayi(pg.adim.hedef)}` : 'Adım: bu hafta ortalamanı ölç', d.adim)}
+    ${olcumVar ? g('olcum', o.olcu ? 'mezura' : 'terazi', '', o.olcu ? 'Ölçüm: ölçü günü' : 'Ölçüm: sabah tartı', d.olcum) : ''}
+    ${g('30', 'takvim', '', '30 günlük planı aç', false, ' ps-30')}
   </section>`;
 }
 function planTikla(id, tarih, eylemler) {

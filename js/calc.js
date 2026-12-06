@@ -1107,7 +1107,6 @@ export const PLAN = {
   kuvvetDk: 20,
   ortaTempoBasamak: 3, // "orta tempo: konuşabilir ama şarkı söyleyemez" yalnız 30 dk basamağında (4. hafta)
   hareketliAktivite: 1.55, // orta ve çok hareketli: bir basamak yukarıdan başlar
-  adimUst60: 8000, // Paluch 2022: 60 yaş üstünde fayda 6.000–8.000 adımda düzleşir (adimHedefi'nin 10.000 sınırı değişmez)
   ogunPay: 0.05, // menü günün hedefine ±%5 (tarifler.js TOLERANS)
   uyku: { alt: 7, ust: 9, once: 8, kalkis: '07:00', gece: 14 },
   riskBki: 40,
@@ -1174,23 +1173,27 @@ export function planGunu(tarih = anahtar(), s = store.get(), { pl = null, bugun 
   const ml = suHedefi(p, gelecek ? { hareket: hareket.dk ? [{ dk: hareket.dk }] : [] } : g);
   const su = { ml, ekMl: Math.max(0, ml - suHedefi(p, null)) };
 
-  // Adım: 1. hafta ölçülür ("şu anki ortalaman"); sonra adimHedefi (son 7 gün + 500), ileri haftalarda haftada +500.
-  // Üst sınır yaşa göre: 60 altı 10.000, 60 ve üstü 8.000. Dinlenme günü düşürmez.
-  const ust = (p.yas || 0) >= 60 ? PLAN.adimUst60 : ADIM.ust;
+  // Adım: 1. hafta ölçülür ("şu anki ortalaman"); sonra adimHedefi, Bugün'deki Adım kartı ve görevle aynı sayı (Sıra 6b,
+  // tek kaynak). İleri günler: rehberli program açıksa programın o haftası (+1.000/hafta; 29–30. gün aynı basamakla
+  // sürer, düşmez), değilse bugünkü hedef + 500/hafta.
+  // Üst sınır adimUstSiniri'nden (60 altı 10.000, 60 ve üstü 8.000; Paluch 2022). Dinlenme günü düşürmez.
+  const ust = adimUstSiniri(p);
   const referans = tarih < bugun ? tarih : bugun;
   const ortL = adimGunleri(gunEkle(referans, -1), ADIM.gun, s).filter((x) => x.adim > 0 && x.t >= bas);
   const ortalama = ortL.length ? Math.round(ortL.reduce((t, x) => t + x.adim, 0) / ortL.length) : null;
-  let adimH = null;
+  let adimH = null, adimKaynak = null;
   if (hafta > 1) {
-    const sinirla = (v) => Math.max(ADIM.alt, Math.min(ust, v));
-    if (!gelecek) adimH = sinirla(adimHedefi(tarih, s).hedef);
+    if (!gelecek) ({ hedef: adimH, kaynak: adimKaynak } = adimHedefi(tarih, s));
+    else if (s.program?.aktif && s.program?.baslangic && !kayit) { adimH = programAdimHedefi(tarih, s).hedef; adimKaynak = 'program'; }
     else {
+      adimKaynak = 'ortalama';
       const bn = gunFarki(bas, bugun) + 1;
       const bugunHafta = bn >= 1 ? haftaNo(bn) : 1;
-      adimH = sinirla(adimHedefi(bugun, s).hedef + ADIM.artis * (hafta - Math.max(2, bugunHafta)));
+      adimH = Math.max(ADIM.alt, Math.min(ust, adimHedefi(bugun, s).hedef + ADIM.artis * (hafta - Math.max(2, bugunHafta))));
     }
   }
-  const adim = { hedef: adimH, ortalama, ust };
+  // artis: gün sayfasındaki "her hafta … artar" (program 1.000, son 7 gün ortalaması 500)
+  const adim = { hedef: adimH, ortalama, ust, kaynak: adimKaynak, artis: adimKaynak === 'program' ? YURUYUS.artis : ADIM.artis };
 
   // Öğünler: haftalık menüden (kayıtlı plan o günü kapsıyorsa). Hedef dili yalnız 2. haftadan ve kayıt modu dışında.
   const ogrenme = ogrenmeHaftasi(tarih, s);
@@ -1244,7 +1247,8 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
  - Planım (Sıra 6, docs/besin/KOC_PAKETI.md §0 ve §2): DSÖ 2020 hareket rehberi (haftada 150–300 dk orta şiddette
    aerobik, en az 2 gün kas güçlendirme; yürüyüş 10–15 → 30 dk); Paluch AE ve ark. Lancet Public Health 2022;7:e219
-   (günlük adım faydası 60 yaş altında 8.000–10.000, 60 ve üstünde 6.000–8.000 adımda düzleşir: planın 8.000 üst sınırı);
+   (günlük adım faydası 60 yaş altında 8.000–10.000, 60 ve üstünde 6.000–8.000 adımda düzleşir: adimUstSiniri,
+   60 ve üstünde 8.000; Adım kartı, görev, yürüyüş programı ve plan aynı sınırı kullanır, Sıra 6b);
    iki kuvvet günü arasında 48 saat (DSÖ 2020, ACSM); EFSA 2010 (su). Yüksek riskte (BKİ ≥ 40, kalp, şeker ilacı,
    tansiyon) yürüyüş rahat tempoda ve kuvvet günlerinde "dur" uyarısı (ACSM katılım öncesi tarama, 2015)
  - ACOG Committee Opinion No. 548, Obstet Gynecol 2013 ve IOM 2009 (Weight Gain During Pregnancy): gebelikte kilo verme

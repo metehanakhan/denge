@@ -619,7 +619,7 @@ await adim('Hikâye kartları (Denetim 8 A1, A2): kayma, yazı taşması, çakı
   dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(0, 6).join(' | '));
 });
 
-await adim('K8 kelime bütçesi: beş sekme, demo ve yeni profil, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
+await adim('K8 kelime bütçesi: beş sekme, demo, yeni ve yolculuk-15 profili, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
   const r = await arac('kelime-butcesi.mjs', '--genislik', '390');
   dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(-8).join(' | '));
 });
