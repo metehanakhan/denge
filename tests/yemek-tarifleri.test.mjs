@@ -18,10 +18,18 @@ const { YEMEK_TARIFLERI, YEMEK_GORSELLERI, yemekTarifHesabi, yemekGorseli } = aw
 const besin = new Map(FOODS.map((f) => [f.id, f]));
 const KAYNAKLAR = readFileSync(join(KOK, 'docs', 'gorsel', 'KAYNAKLAR.md'), 'utf8');
 
-test('pilot: 10 yemek, kategori dağılımı §5.5 (Ev 5, Çorba 2, Tatlı 2, Fast Food 1)', () => {
-  const say = {};
-  for (const id of Object.keys(YEMEK_TARIFLERI)) say[besin.get(id).kat] = (say[besin.get(id).kat] || 0) + 1;
-  assert.deepEqual(say, { 'Ev Yemekleri': 5, 'Çorbalar': 2, 'Tatlılar': 2, 'Fast Food & Dışarıda': 1 });
+test('kapsam: LISTE.md içindeki her tarifli kaydın tarifi var (G2 pilotu + G4)', () => {
+  const liste = readFileSync(join(KOK, 'docs', 'gorsel', 'LISTE.md'), 'utf8');
+  const tarifli = [...liste.matchAll(/^\| `([a-z0-9-]+)` \| [^|]+ \| tarifli/gm)].map((m) => m[1]);
+  assert.ok(tarifli.length >= 140, 'tarifli kayıt: ' + tarifli.length);
+  assert.deepEqual(tarifli.filter((id) => !YEMEK_TARIFLERI[id]), []);
+});
+
+test('ikame malzeme: gösterilen ad var, hesap gerçek bir kayıtla', () => {
+  for (const [id, t] of Object.entries(YEMEK_TARIFLERI)) for (const x of t.malzemeler) if (x.ad) {
+    assert.ok(besin.has(x.fid) && x.ad.length > 2, `${id}: ${x.fid}`);
+    assert.notEqual(x.ad, besin.get(x.fid).ad, `${id}: ikame adı kaydın adıyla aynı`);
+  }
 });
 
 test('hassasiyet: tarifin 100 g değeri kaydın 100 g kcal değerinin ±%10 içinde', () => {

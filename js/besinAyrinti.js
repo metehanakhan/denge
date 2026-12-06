@@ -93,7 +93,15 @@ export function olcuOlcekleAyrinti(metin, oran) {
 }
 export const olcuOlcekle = (metin, oran) => olcuOlcekleAyrinti(metin, oran).metin;
 
-const monogram = (fid) => esc(malzemeAdi(fid).charAt(0).toLocaleUpperCase('tr'));
+// Malzeme satırı: veritabanında karşılığı olmayan malzemede gerçek adı (x.ad) gösterilir, hesabın hangi kayıtla yapıldığı yazılır.
+const malzemeSatiri = (x, oran) => {
+  const ad = x.ad || malzemeAdi(x.fid);
+  const olcu = olcuOlcekle(x.o, oran);
+  const not = x.ad ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
+  return `<li><span class="ba-mf" aria-hidden="true">${esc(ad.charAt(0).toLocaleUpperCase('tr'))}</span>
+        <span class="ba-mm"><b>${esc(ad)}</b><span>${esc([olcu, not].filter(Boolean).join(', '))}</span></span>
+        <small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`;
+};
 
 export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {}) {
   const t = yemekTarifi(besin.id);
@@ -114,10 +122,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;
-    return t.malzemeler.map((x) => `
-      <li><span class="ba-mf" aria-hidden="true">${monogram(x.fid)}</span>
-        <span class="ba-mm"><b>${esc(malzemeAdi(x.fid))}</b><span>${esc(olcuOlcekle(x.o, oran))}</span></span>
-        <small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`).join('');
+    return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('');
   };
   const porYazi = () => `${guzelSayi(n)} porsiyon`;
   const hafifKutu = () => {
@@ -246,7 +251,7 @@ export function adimAdimAc(besin, t, n = 1) {
     govde.innerHTML = `
       <p class="am-no">Adım ${i + 1} / ${t.adimlar.length}</p>
       <p class="am-metin">${esc(a.m)}</p>
-      ${(a.mal || []).length ? `<ul class="ba-malzeme am-malz">${a.mal.map((f) => { const x = malz.get(f); return `<li><span class="ba-mf" aria-hidden="true">${monogram(f)}</span><span class="ba-mm"><b>${esc(malzemeAdi(f))}</b><span>${esc(olcuOlcekle(x.o, oran))}</span></span><small>${sayi(Math.max(1, Math.round(x.g * oran)))} g</small></li>`; }).join('')}</ul>` : ''}
+      ${(a.mal || []).length ? `<ul class="ba-malzeme am-malz">${a.mal.map((f) => malzemeSatiri(malz.get(f), oran)).join('')}</ul>` : ''}
       ${a.dk ? `<button class="dugme ikincil-d tam" data-sayac>${ikon('saat', 'k')} <span data-sayac-yaz>${sayac ? dk(kalan) : `${a.dk} dakikalık zamanlayıcı`}</span></button>` : ''}
       <div class="ikili-eylem am-eylem">
         <button class="dugme ikincil-d" data-onceki ${i === 0 ? 'disabled' : ''}>${ikon('sol', 'k')} Önceki</button>
