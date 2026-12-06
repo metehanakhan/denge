@@ -100,7 +100,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('kirmizi-mercimek-cig', 250, '1 su bardağı + 4 yemek kaşığı'), m('sogan', 100, '1 orta soğan'), m('havuc', 100, '1 orta havuç'),
       m('patates-cig', 100, '1 küçük patates'), m('bugday-unu', 15, '1,5 yemek kaşığı'), m('domates-salcasi', 15, '1 yemek kaşığı'),
-      m('zeytinyagi', 15, '1 yemek kaşığı'), m('tereyagi', 20, '1 yemek kaşığı (sos)'),
+      m('zeytinyagi', 13.5, '1 yemek kaşığı'), m('tereyagi', 20, '1,5 yemek kaşığı (sos)'),
     ],
     adimlar: [
       { m: 'Soğanı, havucu ve patatesi küp doğra. Zeytinyağında 5 dakika kavur.', dk: 5, mal: ['sogan', 'havuc', 'patates-cig', 'zeytinyagi'] },
@@ -164,7 +164,7 @@ export const YEMEK_TARIFLERI = {
       m('bugday-unu', 400, '3 su bardağı + 4 yemek kaşığı'), m('dana-kiyma-cig', 300, 'orta yağlı, 300 g'), m('sogan', 150, '2 orta soğan'),
       m('domates', 200, '2 orta domates'), m('yesil-biber', 100, '5 sivri biber'), m('maydanoz', 40, '1 küçük demet'),
       m('sarimsak', 10, '2 diş'), m('biber-salcasi', 30, '2 yemek kaşığı'), m('domates-salcasi', 15, '1 yemek kaşığı'),
-      m('zeytinyagi', 15, '1 yemek kaşığı'),
+      m('zeytinyagi', 13.5, '1 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Unu, 1 tatlı kaşığı tuzu ve 1 su bardağı ılık suyu yoğurup yumuşak bir hamur yap. 30 dakika dinlendir.', dk: 30, mal: ['bugday-unu'] },

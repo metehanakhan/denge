@@ -66,6 +66,7 @@ test('fotoğraf: her tarifli pilot yemeğin kapağı ve küçüğü var, boyut s
     const g = yemekGorseli(id);
     assert.ok(g, id + ': görsel kaydı yok');
     assert.ok(g.alt.length > 10, id + ': alt metni');
+    if (g.eksik) { assert.match(readFileSync(join(KOK, 'docs', 'gorsel', 'EKSIK.md'), 'utf8'), new RegExp('`' + id + '`'), id + ': EKSIK.md'); continue; }
     const kapak = join(KOK, g.kapak), kucuk = join(KOK, g.kucuk);
     assert.ok(existsSync(kapak) && existsSync(kucuk), id + ': dosya yok');
     assert.ok(statSync(kapak).size <= 120 * 1024, `${id}: kapak ${statSync(kapak).size} B > 120 KB`);
@@ -74,7 +75,7 @@ test('fotoğraf: her tarifli pilot yemeğin kapağı ve küçüğü var, boyut s
 });
 
 test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğrafçı ve lisansla', () => {
-  for (const id of Object.keys(YEMEK_GORSELLERI)) {
+  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik)) {
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
@@ -85,7 +86,7 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
 
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
-  assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).sort());
+  assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik).sort());
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\//);
 });
 
@@ -95,11 +96,25 @@ test('her tarifli kaydın görsel kaydı var (ayrıntı sayfası AYRINTILI küme
   for (const id of AYRINTILI) assert.ok(besin.has(id), id + ' foods.js\'te yok');
 });
 
-test('ölçü metni porsiyonla ölçeklenir (sayılar, "yarım", kesirler)', async () => {
+test('ölçü metni porsiyonla ölçeklenir (G2b-c: bardak ¼ altı → yemek kaşığı, yemek kaşığı ½ altı → tatlı/çay kaşığı, ½ adım)', async () => {
   const { olcuOlcekle } = await import('../js/besinAyrinti.js');
-  assert.equal(olcuOlcekle('3 orta kabak', 1), '3 orta kabak');
+  assert.equal(olcuOlcekle('3 orta kabak', 1), '3 orta kabak', 'tarifin kendi ölçüsü aynen');
+  assert.equal(olcuOlcekle('1 su bardağı + 4 yemek kaşığı ince bulgur', 1 / 6), '3,5 yemek kaşığı ince bulgur', 'kısır, 1 porsiyon: 33 g');
+  assert.equal(olcuOlcekle('1 su bardağı + 4 yemek kaşığı', 1 / 8), '2,5 yemek kaşığı', 'mercimek, 1 porsiyon: 31 g');
+  assert.equal(olcuOlcekle('5 yemek kaşığı', 1 / 6), '1,5 tatlı kaşığı');
+  assert.equal(olcuOlcekle('1 yemek kaşığı', 1 / 8), '½ çay kaşığı');
+  assert.equal(olcuOlcekle('1 yemek kaşığı', 1 / 50), '', 'ölçülemeyecek kadar az: yalnız gram');
   assert.equal(olcuOlcekle('3 orta kabak', 0.5), '1½ orta kabak');
-  assert.equal(olcuOlcekle('yarım demet', 0.5), '¼ demet');
-  assert.equal(olcuOlcekle('1 su bardağı + 4 yemek kaşığı', 2), '2 su bardağı + 8 yemek kaşığı');
-  assert.equal(olcuOlcekle('2 litre', 1 / 8), '¼ litre');
+  assert.equal(olcuOlcekle('2 litre', 1 / 8), '250 ml');
+  assert.equal(olcuOlcekle('1 limonun suyu', 1 / 8), '', '±%15 tutmayan adet ölçüsü yazılmaz, gram görünür');
+});
+
+test('G2b-c: ölçeklenen ev ölçüsü gram karşılığına ±%15 (1, 2 ve tam tarif porsiyonu, bütün tarifler)', async () => {
+  const { olcuOlcekleAyrinti } = await import('../js/besinAyrinti.js');
+  const kotu = [];
+  for (const [id, t] of Object.entries(YEMEK_TARIFLERI)) for (const n of [1, 2, t.porsiyon]) for (const x of t.malzemeler) {
+    const { metin, sapma } = olcuOlcekleAyrinti(x.o, n / t.porsiyon);
+    if (Math.abs(sapma) > 0.15) kotu.push(`${id} ${n} porsiyon ${x.fid}: "${metin}" %${(sapma * 100).toFixed(0)}`);
+  }
+  assert.deepEqual(kotu, []);
 });
