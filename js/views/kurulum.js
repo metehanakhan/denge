@@ -77,6 +77,9 @@ export function ilerleme(i, t = null) {
   const s = N.indexOf(EKRANLAR[i]);
   return { no: s >= 0 ? s + 1 : null, toplam: N.length, oran: s >= 0 ? (s + 1) / N.length : 1 };
 }
+// Sıra 10 (Denetim 8 Paket 2 teftişi, P2): numarasız ekranlarda (hesaplama anı, "Planın hazır") sayaç boş kalmaz; çubuk
+// dolu, sayaç "10 / 10" (kayıt modunda "8 / 8")
+export const sayacYazisi = (no, toplam) => `${no ?? toplam} / ${toplam}`;
 const TASLAK = 'denge.kurulum';
 const azHareket = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -143,7 +146,7 @@ function ust(i, t = null) {
   return `<div class="k-ust">
     ${i > 0 && EKRANLAR[i] !== 'hesap' ? `<button class="k-geri" data-geri aria-label="Geri">${ikon('sol')}</button>` : '<span class="k-geri bos"></span>'}
     <div class="k-ilerle" role="progressbar" aria-label="Kurulum" aria-valuemin="0" aria-valuemax="${toplam}" aria-valuenow="${no ?? toplam}"><i style="width:${Math.round(oran * 100)}%"></i></div>
-    <span class="k-sayac">${no ? `${no} / ${toplam}` : ''}</span>
+    <span class="k-sayac">${sayacYazisi(no, toplam)}</span>
   </div>`;
 }
 // Alt alan (D1): ana düğme + alt bağlantı satırı. Bağlantı yoksa satır boş yer tutar; Devam her ekranda aynı yükseklikte.
@@ -321,7 +324,7 @@ export function render(kok) {
   const sayacTazele = () => {
     const { no, toplam, oran } = ilerleme(adim, t);
     const sy = kok.querySelector('.k-sayac'), cb = kok.querySelector('.k-ilerle');
-    if (sy) sy.textContent = no ? `${no} / ${toplam}` : '';
+    if (sy) sy.textContent = sayacYazisi(no, toplam);
     if (cb) { cb.setAttribute('aria-valuemax', toplam); cb.setAttribute('aria-valuenow', no ?? toplam); cb.querySelector('i')?.style.setProperty('width', `${Math.round(oran * 100)}%`); }
   };
 
