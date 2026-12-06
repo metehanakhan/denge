@@ -51,6 +51,24 @@ Hepsi Pexels License; kaynak sayfa adresleri açılıp "Free Stock Photo / Ücre
 | `img/yemek/brokoli-corbasi.webp` | `brokoli-corbasi` | https://www.pexels.com/photo/delicious-broccoli-cream-soup-served-in-bowl-4190977/ | Javier Disabato | Pexels License | Beyaz kâsede brokoli çorbası, tam üstten |
 | `img/yemek/sebze-corbasi.webp` | `sebze-corbasi` | https://www.pexels.com/photo/a-soup-with-mushrooms-served-in-a-restaurant-16077409/ | AV Phina | Pexels License | Beyaz kâsede sebze çorbası, tam üstten |
 
+## G4 parti 2, indirme tarihi 6 Aralık 2026
+
+Hepsi Pexels License. Elenenler: tavuk şiş adayı (25856528, başlığı "chicken rolls": börek), trileçe adayı (26341195, sıradan kek), sade omlet adayı (15481458, başlığı "pancake"), peynirli omlet (5840304, tabak kadraj dışında).
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/sahanda-yumurta.webp` | `sahanda-yumurta` | https://www.pexels.com/photo/sunny-side-up-egg-on-black-frying-pan-8586051/ | Александр Трубицын | Pexels License | Siyah tavada iki sahanda yumurta, tam üstten |
+| `img/yemek/krep.webp` | `krep` | https://www.pexels.com/photo/crepes-on-white-ceramic-plate-6758325/ | alleksana | Pexels License | Beyaz tabakta katlanmış krep ve bal, tam üstten |
+| `img/yemek/yesil-mercimek-yemegi.webp` | `yesil-mercimek-yemegi` | https://www.pexels.com/photo/hearty-lentil-dish-with-fresh-vegetables-35763746/ | Vural Yavas | Pexels License | Siyah tabakta yeşil mercimek yemeği, tam üstten |
+| `img/yemek/tavuk-nugget.webp` | `tavuk-nugget` | https://www.pexels.com/photo/fried-meat-with-a-bowl-of-dipping-sauce-20535805/ | Nadin Sh | Pexels License | Siyah tabakta tavuk nugget ve ketçap, tam üstten |
+| `img/yemek/tost-karisik.webp` | `tost-karisik` | https://www.pexels.com/photo/toasted-sandwich-with-cheese-and-ham-on-a-plate-4394139/ | Rulo Davila | Pexels License | Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten |
+| `img/yemek/mevsim-salata.webp` | `mevsim-salata` | https://www.pexels.com/photo/green-vegetable-salad-on-black-ceramic-plate-11485200/ | Rahul Sapra | Pexels License | Siyah tabakta yeşil mevsim salata, tam üstten |
+| `img/yemek/firin-patates.webp` | `firin-patates` | https://www.pexels.com/photo/close-up-shot-of-potato-wedges-on-a-plate-9862291/ | Markus Winkler | Pexels License | Beyaz tabakta fırın patates, tam üstten |
+| `img/yemek/kurabiye.webp` | `kurabiye` | https://www.pexels.com/photo/chocolate-chips-cookies-on-a-glass-plate-8189338/ | Judy Lai | Pexels License | Cam tabakta çikolatalı kurabiyeler, tam üstten |
+| `img/yemek/kek.webp` | `kek` | https://www.pexels.com/photo/close-up-of-slice-of-iced-pound-cake-on-plate-33309797/ | James Collington | Pexels License | Tabakta bir dilim kek, tam üstten |
+| `img/yemek/muhallebi.webp` | `muhallebi` | https://www.pexels.com/photo/top-view-of-creamy-desserts-with-pistachios-20692141/ | Zehra Yılmaz | Pexels License | Kâsede fıstıklı muhallebi, tam üstten |
+| `img/yemek/tavuk-suyu-corba.webp` | `tavuk-suyu-corba` | https://www.pexels.com/photo/noodles-with-soup-in-a-bowl-9044318/ | Rafał Nawrocki | Pexels License | Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten |
+
 ## Zeminler
 
 `img/yemek/zemin-koyu.webp` (gece: sıcak koyu taş) ve `img/yemek/zemin-acik.webp` (gün: keten) fotoğraf değil; `tools/gorsel-hazirla.py` sabit tohumlu gürültüden üretir. Lisans gerekmez. Koordinatör onayı bekliyor.

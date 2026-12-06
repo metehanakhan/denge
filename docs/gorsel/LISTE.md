@@ -32,7 +32,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 |---|---|---|---|---|
 | `haslanmis-yumurta` | Haşlanmış yumurta | fotoğraflı | — | foto bekliyor |
 | `yumurta-beyazi` | Yumurta beyazı (haşlanmış) | fotoğraflı | — | foto bekliyor |
-| `sahanda-yumurta` | Sahanda yumurta (yağda) | tarifli | — | tarif ✓, foto bekliyor |
+| `sahanda-yumurta` | Sahanda yumurta (yağda) | tarifli | — | tarif ✓, foto ✓ |
 | `omlet-sade` | Omlet (sade) | tarifli | `sebzeli-omlet` | tarif ✓, foto bekliyor |
 | `omlet-peynirli` | Peynirli omlet | tarifli | `sebzeli-omlet` | tarif ✓, foto bekliyor |
 | `menemen` | Menemen | tarifli | `menemen` | tarif ✓, foto ✓ |
@@ -67,7 +67,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `gozleme-peynirli` | Gözleme (peynirli) | tarifli | `lavas-gozleme`* | tarif ✓, foto bekliyor |
 | `gozleme-patatesli` | Gözleme (patatesli) | tarifli | — | tarif ✓, foto bekliyor |
 | `gozleme-ispanakli` | Gözleme (ıspanaklı) | tarifli | `lavas-gozleme`* | tarif ✓, foto bekliyor |
-| `krep` | Krep (sade) | tarifli | — | tarif ✓, foto bekliyor |
+| `krep` | Krep (sade) | tarifli | — | tarif ✓, foto ✓ |
 | `pisi` | Pişi | tarifli | — | tarif ✓, foto bekliyor |
 | `yulafli-kahvalti-kasesi` | Yulaflı kahvaltı kasesi (süt, meyve) | tarifli | `yulaf-lapasi` | tarif ✓, foto ✓ |
 
@@ -164,7 +164,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `kuru-fasulye` | Kuru fasulye yemeği (etsiz) | tarifli | `kuru-fasulye` | tarif ✓, foto ✓ |
 | `kuru-fasulye-etli` | Etli kuru fasulye | tarifli | — | tarif ✓, foto bekliyor |
 | `nohut-yemegi` | Nohut yemeği (etsiz) | tarifli | `nohut-yemegi` | tarif ✓, foto bekliyor |
-| `yesil-mercimek-yemegi` | Yeşil mercimek yemeği | tarifli | `yesil-mercimek` | tarif ✓, foto bekliyor |
+| `yesil-mercimek-yemegi` | Yeşil mercimek yemeği | tarifli | `yesil-mercimek` | tarif ✓, foto ✓ |
 | `barbunya` | Barbunya (zeytinyağlı) | tarifli | `barbunya-pilaki` | tarif ✓, foto bekliyor |
 | `nohut-haslanmis` | Nohut (haşlanmış) | fotoğraflı | — | foto bekliyor |
 | `kuru-fasulye-haslanmis` | Kuru fasulye (haşlanmış) | fotoğraflı | — | foto bekliyor |
@@ -227,7 +227,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `yayla-corbasi` | Yayla çorbası | tarifli | `yayla-corbasi` | tarif ✓, foto bekliyor |
 | `tarhana` | Tarhana çorbası | tarifli | — | tarif ✓, foto bekliyor |
 | `domates-corbasi` | Domates çorbası | tarifli | — | tarif ✓, foto ✓ |
-| `tavuk-suyu-corba` | Tavuk suyu çorbası (şehriyeli) | tarifli | — | tarif ✓, foto bekliyor |
+| `tavuk-suyu-corba` | Tavuk suyu çorbası (şehriyeli) | tarifli | — | tarif ✓, foto ✓ |
 | `iskembe-corbasi` | İşkembe çorbası | tarifli | — | tarif ✓, foto bekliyor |
 | `sebze-corbasi` | Sebze çorbası | tarifli | `tavuklu-sebze-corbasi` | tarif ✓, foto ✓ |
 | `dugun-corbasi` | Düğün çorbası | tarifli | — | tarif ✓, foto bekliyor |
@@ -240,7 +240,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `coban-salata` | Çoban salata (zeytinyağlı) | tarifli | `coban-salata` | tarif ✓, foto bekliyor |
-| `mevsim-salata` | Mevsim salata (zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
+| `mevsim-salata` | Mevsim salata (zeytinyağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `mevsim-salata-sossuz` | Mevsim salata (sossuz) | fotoğraflı | — | foto bekliyor |
 | `gavurdagi-salatasi` | Gavurdağı salatası | tarifli | — | tarif ✓, foto bekliyor |
 | `patlican-salatasi` | Patlıcan salatası (közlenmiş, zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
@@ -262,7 +262,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `bezelye` | Bezelye (haşlanmış) | fotoğraflı | — | foto bekliyor |
 | `misir-haslanmis` | Mısır (haşlanmış koçan) | fotoğraflı | — | foto bekliyor |
 | `patates-haslanmis` | Patates (haşlanmış) | fotoğraflı | — | foto bekliyor |
-| `firin-patates` | Fırın patates (az yağlı) | tarifli | — | tarif ✓, foto bekliyor |
+| `firin-patates` | Fırın patates (az yağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `izgara-sebze` | Izgara/közlenmiş sebze (zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
 | `pancar` | Pancar (haşlanmış) | fotoğraflı | — | foto bekliyor |
 | `tursu` | Turşu (karışık) | fotoğraflı | — | foto bekliyor |
@@ -379,10 +379,10 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `pizza-karisik` | Pizza (karışık) | tarifli | — | tarif ✓, foto ✓ |
 | `pizza-margarita` | Pizza (margarita) | tarifli | — | tarif ✓, foto ✓ |
 | `tost-kasarli` | Kaşarlı tost | tarifli | `peynirli-tost` | tarif ✓, foto bekliyor |
-| `tost-karisik` | Karışık tost | tarifli | — | tarif ✓, foto bekliyor |
+| `tost-karisik` | Karışık tost | tarifli | — | tarif ✓, foto ✓ |
 | `kumpir` | Kumpir (karışık) | tarifli | — | tarif ✓, foto bekliyor |
 | `patates-kizartmasi` | Patates kızartması | tarifli | — | tarif ✓, foto ✓ |
-| `tavuk-nugget` | Tavuk nugget | tarifli | — | tarif ✓, foto bekliyor |
+| `tavuk-nugget` | Tavuk nugget | tarifli | — | tarif ✓, foto ✓ |
 | `sosisli-sandvic` | Sosisli sandviç | tarifli | — | tarif ✓, foto bekliyor |
 | `cig-kofte` | Çiğ köfte (etsiz) | tarifli | `cig-kofte-ev`* | tarif ✓, foto ✓ |
 | `cig-kofte-durum` | Çiğ köfte dürüm | tarifli | `cig-kofte-ev`* | tarif ✓, foto bekliyor |
@@ -406,7 +406,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `revani` | Revani | tarifli | — | tarif ✓, foto bekliyor |
 | `sutlac` | Sütlaç | tarifli | `firin-sutlac-az-sekerli`* | tarif ✓, foto ✓ |
 | `kazandibi` | Kazandibi | tarifli | — | tarif ✓, foto bekliyor |
-| `muhallebi` | Muhallebi | tarifli | — | tarif ✓, foto bekliyor |
+| `muhallebi` | Muhallebi | tarifli | — | tarif ✓, foto ✓ |
 | `puding` | Puding (çikolatalı) | tarifli | — | tarif ✓, foto bekliyor |
 | `proteinli-puding` | Proteinli puding (ambalaj) | fotoğraflı | — | foto bekliyor |
 | `guellac` | Güllaç | tarifli | — | tarif ✓, foto bekliyor |
@@ -419,8 +419,8 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `dondurma-meyveli` | Dondurma (meyveli sorbe) | fotoğraflı | — | foto bekliyor |
 | `cikolata-sutlu` | Çikolata (sütlü) | fotoğraflı | — | foto bekliyor |
 | `cikolata-bitter` | Çikolata (bitter %70) | fotoğraflı | — | foto bekliyor |
-| `kek` | Kek (sade) | tarifli | — | tarif ✓, foto bekliyor |
-| `kurabiye` | Kurabiye | tarifli | — | tarif ✓, foto bekliyor |
+| `kek` | Kek (sade) | tarifli | — | tarif ✓, foto ✓ |
+| `kurabiye` | Kurabiye | tarifli | — | tarif ✓, foto ✓ |
 | `profiterol` | Profiterol | tarifli | — | tarif ✓, foto bekliyor |
 | `trilece` | Trileçe | tarifli | — | tarif ✓, foto bekliyor |
 | `cheesecake` | Cheesecake | tarifli | — | tarif ✓, foto ✓ |

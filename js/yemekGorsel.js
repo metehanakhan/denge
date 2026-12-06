@@ -31,8 +31,18 @@ export const YEMEK_GORSELLERI = {
   'mantar-corbasi': { alt: 'Beyaz kâsede kremalı mantar çorbası, tam üstten', foto: 'Polina Tankilevitch' },
   'brokoli-corbasi': { alt: 'Beyaz kâsede brokoli çorbası, tam üstten', foto: 'Javier Disabato' },
   'sebze-corbasi': { alt: 'Beyaz kâsede sebze çorbası, tam üstten', foto: 'AV Phina' },
+  'sahanda-yumurta': { alt: 'Siyah tavada iki sahanda yumurta, tam üstten', foto: 'Александр Трубицын' },
+  krep: { alt: 'Beyaz tabakta katlanmış krep ve bal, tam üstten', foto: 'alleksana' },
+  'yesil-mercimek-yemegi': { alt: 'Siyah tabakta yeşil mercimek yemeği, tam üstten', foto: 'Vural Yavas' },
+  'tavuk-nugget': { alt: 'Siyah tabakta tavuk nugget ve ketçap, tam üstten', foto: 'Nadin Sh' },
+  'tost-karisik': { alt: 'Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten', foto: 'Rulo Davila' },
+  'mevsim-salata': { alt: 'Siyah tabakta yeşil mevsim salata, tam üstten', foto: 'Rahul Sapra' },
+  'firin-patates': { alt: 'Beyaz tabakta fırın patates, tam üstten', foto: 'Markus Winkler' },
+  kurabiye: { alt: 'Cam tabakta çikolatalı kurabiyeler, tam üstten', foto: 'Judy Lai' },
+  kek: { alt: 'Tabakta bir dilim kek, tam üstten', foto: 'James Collington' },
+  muhallebi: { alt: 'Kâsede fıstıklı muhallebi, tam üstten', foto: 'Zehra Yılmaz' },
+  'tavuk-suyu-corba': { alt: 'Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten', foto: 'Rafał Nawrocki' },
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
-  'sahanda-yumurta': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'omlet-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'omlet-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'sucuklu-yumurta': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -48,7 +58,6 @@ export const YEMEK_GORSELLERI = {
   'gozleme-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'gozleme-patatesli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'gozleme-ispanakli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  krep: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   pisi: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pirinc-pilavi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'bulgur-pilavi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -61,7 +70,6 @@ export const YEMEK_GORSELLERI = {
   'hamsi-tava': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'kuru-fasulye-etli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'nohut-yemegi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'yesil-mercimek-yemegi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   barbunya: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   fava: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   piyaz: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -98,15 +106,12 @@ export const YEMEK_GORSELLERI = {
   ezogelin: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'yayla-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   tarhana: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'tavuk-suyu-corba': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'iskembe-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'dugun-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'coban-salata': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'mevsim-salata': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'gavurdagi-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'patlican-salatasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'firin-patates': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'izgara-sebze': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   cacik: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   haydari: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -120,9 +125,7 @@ export const YEMEK_GORSELLERI = {
   'tavuk-burger': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'islak-hamburger': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'tost-kasarli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'tost-karisik': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kumpir: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'tavuk-nugget': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'sosisli-sandvic': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'cig-kofte-durum': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'balik-ekmek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -135,13 +138,10 @@ export const YEMEK_GORSELLERI = {
   tulumba: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   revani: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kazandibi: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  muhallebi: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   puding: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   guellac: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   asure: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'irmik-helvasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  kek: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  kurabiye: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   profiterol: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   trilece: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
 };
@@ -170,6 +170,10 @@ export const TARIF_GORSELLERI = {
   'yulaf-lapasi': { foto: 'yulaf-lapasi', temsili: true }, // muzlu cevizli; fotoğraf çilekli
   'tavuk-sote': { foto: 'tavuk-sote', temsili: true }, // mantarlı; fotoğrafta mantar yok
   'humus-havuc': { foto: 'humus', temsili: true }, // havuç çubukları fotoğrafta yok
+  // parti 2
+  'yesil-salata': { foto: 'mevsim-salata', temsili: true }, // limonlu yeşil salata
+  'yesil-mercimek': { foto: 'yesil-mercimek-yemegi', temsili: true }, // bulgurlu
+  'tavuklu-sebze-corbasi': { foto: 'sebze-corbasi', temsili: true }, // fotoğrafta tavuk görünmüyor
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];
