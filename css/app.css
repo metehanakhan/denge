@@ -22,7 +22,7 @@
   --metin-guclu: #F2F4F8;
   --metin-2: #9AA3B8;
   --k-cizgi: 42 50 70; --k-orta: 32 40 58; --k-soluk: 154 163 184; --k-yuzey: 22 28 45; --k-zemin: 14 19 34; --k-metin: 242 244 248; --k-sayfa: 22 28 45; --k-menu: 20 26 44;
-  --sayfa-1: #161C2D; --sayfa-2: #161C2D; --risk-metin: #F87171; --tehlike-metin: #FCA5A5; --su-metin: #A9D2F8;
+  --sayfa-1: #161C2D; --sayfa-2: #161C2D; --risk-metin: #F87171; --tehlike-metin: #FF96B4; --su-metin: #A9D2F8;
   /* Konu renkleri: kalori mercan, adım yeşil, su mavi, protein mor, kilo ve ilerleme sarı */
   --mercan: #FF7A5C;
   --vurgu: #FF7A5C;
@@ -916,7 +916,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
   --metin-guclu: #14201B;
   --metin-2: #5E6B66;
   --k-cizgi: 211 220 216; --k-orta: 230 236 233; --k-soluk: 94 107 102; --k-yuzey: 255 255 255; --k-zemin: 239 243 241; --k-metin: 20 32 27; --k-sayfa: 255 255 255; --k-menu: 255 255 255;
-  --sayfa-1: #FFFFFF; --sayfa-2: #FFFFFF; --risk-metin: #B42323; --tehlike-metin: #A61E1E; --su-metin: #1E5A99;
+  --sayfa-1: #FFFFFF; --sayfa-2: #FFFFFF; --risk-metin: #B42323; --tehlike-metin: #B0153F; --su-metin: #1E5A99;
   --mercan: #FF6B4A;
   --vurgu: #FF6B4A;
   --vurgu-yazi: #B8391C;
