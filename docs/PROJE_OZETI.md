@@ -10,7 +10,7 @@ Tarih: 3 Aralık 2026 · Sürüm: 1.12.2 (yayında), 1.13.0 (yeniden tasarım, b
 
 Denge, **hiç diyet yapmamış, kalori saymamış, ölçü almamış** bir yetişkini adım adım kilo verdirmeye götüren, Türkçe, kişisel bir sağlık uygulaması. Bir takip aracı değil, bir **koç** gibi davranır: her gün ne yapacağını söyler, her kavramı sade dille ve görsellerle anlatır.
 
-- **İlk ve asıl kullanıcı:** Uygulamanın sahibi; 35 yaşında, 188 cm, yaklaşık 120 kg (BKİ ≈ 34) bir erkek. Hedefi 95 kg. Huawei Watch GT 4 kullanıyor, verileri Google Health / Health Connect'te.
+- **İlk ve asıl kullanıcı:** Uygulamanın sahibi; kilo vermek isteyen yetişkin bir erkek (kişisel ölçüler belgelere yazılmaz; örnekler ve testler yapay profili kullanır: `docs/KOORDINASYON.md` §4). Huawei Watch GT 4 kullanıyor, verileri Google Health / Health Connect'te.
 - **Platform:** Android telefon ve tablet. Hem web uygulaması (PWA) hem imzalı APK.
 - **Dil:** Arayüz, kod tanımlayıcıları ve belgeler Türkçe.
 - **Gizlilik:** Hesap yok, bulut yok, sunucu yok. Bütün veriler telefonda kalır (localStorage + IndexedDB). Yedek dosya olarak dışa aktarılır.

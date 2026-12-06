@@ -64,19 +64,19 @@ Seçilen yol (bağımlılıksız, vanilla JS, PWA, GitHub Pages) Deniz'in hedefi
 
 ## 4. Referans değerler (test vakası — Deniz)
 
-Erkek, 35 yaş (varsayılan; kurulumda gerçek yaş sorulmalı), 188 cm, 120 kg, az hareketli (1,375), hız %0,75/hafta, hedef 95 kg.
+Erkek, 35 yaş (varsayılan; kurulumda gerçek yaş sorulmalı), 181 cm, 114 kg, az hareketli (1,375), hız %0,75/hafta, hedef 88 kg. (6 Aralık, Sıra 20: yapay örnek 114 kg / 181 cm; hedef BKİ 27 referans kilosunun altındaki tam sayı. Formüller aynı, değerler `js/calc.js` ile yeniden üretildi; kimsenin gerçek ölçüsü değil.)
 
 | Değer | Beklenen |
 |---|---|
-| BKİ | 33,95 → Obezite 1. derece |
-| BMR (Mifflin) | 2205 kcal |
-| TDEE (formül) | 3032 kcal |
-| Günlük açık | 910 kcal (TDEE'nin %30 sınırına takılır) |
-| Hedef kalori | 2120 kcal |
-| Referans kilo (BKİ 27) | 95,4 kg |
-| Protein / Yağ / Karb. | 153 g / 66 g / 228 g |
-| Navy yağ % (boyun 44, karın 125) | ≈ %35,4 |
-| Su (öneri 6 sonrası) | ≈ 3,3 L |
+| BKİ | 34,80 → Obezite 1. derece |
+| BMR (Mifflin) | 2101 kcal |
+| TDEE (formül) | 2889 kcal |
+| Günlük açık | 867 kcal (TDEE'nin %30 sınırına takılır; 10'a yuvarlanmış hedefle 869) |
+| Hedef kalori | 2020 kcal |
+| Referans kilo (BKİ 27) | 88,5 kg |
+| Protein / Yağ / Karb. | 142 g / 63 g / 221 g |
+| Navy yağ % (boyun 44, karın 125) | ≈ %36,6 |
+| Su (öneri 6 sonrası) | ≈ 3,1 L |
 
 ## 5. GitHub ve kurulum (yayın kontrol listesi)
 

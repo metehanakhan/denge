@@ -44,7 +44,7 @@ await adim('Kurulum (Y4): 10 ekran "n / 10", her ekranda tek soru, cetvel klavye
   await bekle(500);
   await git('/?taslak=1'); await bekle(900);
   const don = await js(`return { ekran: [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir')), kilo: JSON.parse(localStorage.getItem('denge.kurulum') || '{}').t?.kilo }`);
-  dogrula(don.ekran === 'k-saglik' && don.kilo === 120, 'taslaktan dönüş: ' + JSON.stringify(don));
+  dogrula(don.ekran === 'k-saglik' && don.kilo === 114, 'taslaktan dönüş: ' + JSON.stringify(don));
   const r2 = await kurulumuGec({ js, bekle }, { ad: 'Duman' });
   const r = { ekranlar: [...r1.ekranlar, ...r2.ekranlar], cetvel: { ...r1.cetvel, ...r2.cetvel } };
   const ekranlar = r.ekranlar.map((x) => x.ekran);
@@ -54,7 +54,7 @@ await adim('Kurulum (Y4): 10 ekran "n / 10", her ekranda tek soru, cetvel klavye
   dogrula(sayaclar.every((x, i) => x === `${i + 1} / 10`), 'ilerleme: ' + sayaclar.join(', '));
   const cokSoru = r.ekranlar.filter((x) => x.soru !== 1);
   dogrula(!cokSoru.length, 'tek soru değil: ' + JSON.stringify(cokSoru));
-  dogrula(r.cetvel.kilo === '120,0' && r.cetvel.boy === '188', 'cetvel: ' + JSON.stringify(r.cetvel));
+  dogrula(r.cetvel.kilo === '114,0' && r.cetvel.boy === '181', 'cetvel: ' + JSON.stringify(r.cetvel));
   dogrula(await js('return location.hash.startsWith("#/bugun")'), 'kurulum sonunda Bugün açılmadı');
   await bekle(400);
   const v = await veri();

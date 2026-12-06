@@ -595,7 +595,7 @@ Bu, sabah 05:30'da (Türkiye saati) ya da sıradaki her şey bitince yapılır; 
 1. **Testler:** `node --test` hepsi yeşil; `tools/tanimsiz.mjs` temiz; duman testi tam geçer. `--ekran` ile `docs/ekran/` yenilenir.
 2. **Tıklama turu:** Her ekranda her düğmeye bir kez basılır; tarayıcı konsolunda hata olmamalı. Açık ve koyu tema, %200 yazı, tablet genişliği.
 3. **Deniz senaryosu (uçtan uca):**
-   - Kurulum: 120 kg, 188 cm, 35 yaş, erkek, az hareketli, hedef 95 kg, dengeli hız.
+   - Kurulum: 114 kg, 181 cm, 35 yaş, erkek, az hareketli, hedef 88 kg, dengeli hız (Sıra 20: yapay örnek).
    - 3 öğün yaz, su, tartı. Ölçü: boyun 43, bel 118,5, karın 122, kalça 123.
    - Rakamlar `docs/bilim/ornek-profil.md` ile tutmalı; tutmuyorsa düzelt.
 4. **Performans:** İlk yük boyutu ve açılış süresi, önceki sürümle karşılaştırmalı.

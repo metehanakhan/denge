@@ -165,7 +165,7 @@ Kural: **Metin neyi anlatıyorsa görsel onu gösterir.** Aynı çizim farklı a
 
 ### Ölçüm
 - **C21.** Manken etiket çizgileri: Bel ve Kalça çizgileri birleşiyor. Kalça çizgisi bel hizasını gösteriyor. → Kalça çizgisi kalçanın en geniş yerine gitsin; çizgiler kesişmesin. beden-yapay ve demo ile çekilsin.
-- **C22.** Kaydırıcının iki ucu farklı eksen: solda "2 Ara" (tarih), sağda "Hedef 95 kg" (kilo). Başparmak gerçek ilerlemeyi göstermiyor (yeni kullanıcıda %65'te). → Solda "120 kg · 2 Ara", sağda "95 kg hedef", başparmak bugünkü kiloda.
+- **C22.** Kaydırıcının iki ucu farklı eksen: solda "2 Ara" (tarih), sağda "Hedef 88 kg" (kilo). Başparmak gerçek ilerlemeyi göstermiyor (yeni kullanıcıda %65'te). → Solda "114 kg · 2 Ara", sağda "88 kg hedef", başparmak bugünkü kiloda. (Sıra 20: örnek sayılar yapay profile göre.)
 - **C23.** "Ölçülerim 2/11, 2 Ara" tarih gibi okunuyor. → "2/11 ölçü · 2 Ara".
 - **C24.** Aynı ekranda iki ayrı yağ oranı var: %34,6 ve "Hesaptaki yağ oranı %34,2". → Tek sayı gösterilsin; Navy ve RFM ayrıntısı (?) içinde.
 - **C25.** "Bel hedefi 94" yazıyor, birim alt satıra düşmüş: "cm, 30 cm kaldı". → "94 cm", altında "30 cm kaldı".

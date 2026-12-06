@@ -19,7 +19,7 @@ const C = await import('../js/hikayeCizim.js');
 
 function ornekProfil(ek = {}) {
   store.sifirla();
-  store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, ...ek }); });
+  store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, ...ek }); });
 }
 const tr = (n) => n.toLocaleString('tr-TR');
 const ond = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -114,9 +114,9 @@ test('küçük adımlar: yıllık birikim calc.adimKcal ve kgEnerji ile; metinde
 test('tartı: giriş kartı son tartıyı ve düne göre farkı gösterir; tartı yoksa boş alan', () => {
   ornekProfil();
   assert.match(kart(konular(), 'gorev-tarti', 4).gorsel, /—,—/);
-  store.guncelle((s) => { s.tarti = [{ t: gunEkle(anahtar(), -1), kg: 119.6 }, { t: anahtar(), kg: 119.1 }]; });
+  store.guncelle((s) => { s.tarti = [{ t: gunEkle(anahtar(), -1), kg: 113.6 }, { t: anahtar(), kg: 113.1 }]; });
   const g = kart(konular(), 'gorev-tarti', 4).gorsel;
-  assert.match(g, />119,1<tspan/);
+  assert.match(g, />113,1<tspan/);
   assert.ok(g.includes('düne göre −0,5 kg'));
 });
 

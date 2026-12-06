@@ -6,13 +6,13 @@ import { FOODS } from '../js/foods.js';
 
 const BUGUN = new Date(2026, 10, 30);
 
-test('demo: 45 gün, 120 → ~114 kg, 3 ölçü günü, antrenman ve sağlık kayıtları', () => {
+test('demo: 45 gün, 114 → ~107 kg, 3 ölçü günü, antrenman ve sağlık kayıtları', () => {
   const v = demoVeri({ bugun: BUGUN });
   const gunler = Object.keys(v.gunler).sort();
   assert.equal(gunler.length, 45);
   assert.equal(gunler.at(-1), '2026-11-30');
-  assert.equal(v.tarti[0].kg, 120);
-  assert.ok(v.tarti.at(-1).kg > 112.5 && v.tarti.at(-1).kg < 115.5, 'son tartı ~114: ' + v.tarti.at(-1).kg);
+  assert.equal(v.tarti[0].kg, 114);
+  assert.ok(v.tarti.at(-1).kg > 105.5 && v.tarti.at(-1).kg < 108.5, 'son tartı ~107: ' + v.tarti.at(-1).kg);
   assert.deepEqual(v.tarti.map((x) => x.t), [...v.tarti.map((x) => x.t)].sort(), 'tartılar sıralı');
   assert.equal(v.olcum.length, 3);
   assert.ok(v.olcum[0].bel - v.olcum[2].bel >= 5, 'bel en az 5 cm inmeli (rozet tutarlılığı)');
@@ -42,7 +42,7 @@ test('demo: öğün kalemleri tabloda var ve değerleri tutarlı; günlük ortal
 test('demo: aynı tohum aynı veriyi verir; ilk gün durumu yalnızca tek tartı içerir', () => {
   assert.deepEqual(demoVeri({ bugun: BUGUN }), demoVeri({ bugun: BUGUN }));
   const i = ilkGunVeri({ bugun: BUGUN });
-  assert.deepEqual(i.tarti, [{ t: '2026-11-30', kg: 120 }]);
+  assert.deepEqual(i.tarti, [{ t: '2026-11-30', kg: 114 }]);
   assert.deepEqual(i.gunler, {});
   assert.equal(i.profil.baslangicTarih, '2026-11-30');
 });

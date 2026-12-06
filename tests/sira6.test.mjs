@@ -24,13 +24,13 @@ const calc = await import('../js/calc.js');
 const E = await import('../js/planEkran.js');
 const { tara } = await import('../tools/hamile-yasak.mjs');
 
-// §4 referans kişisi (erkek, 35, 188 cm, 120 kg, az hareketli); program bugünden gunOnce gün önce başladı
+// §4 referans kişisi (Sıra 20 yapay örnek: erkek, 35, 181 cm, 114 kg, az hareketli); program bugünden gunOnce gün önce başladı
 function kur({ ek = {}, saglik = {}, gunOnce = 3, antrenman = null } = {}) {
   store.sifirla();
   const bugun = anahtar();
   const bas = gunEkle(bugun, -gunOnce);
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, baslangicTarih: bas, ...ek, saglik });
+    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, baslangicTarih: bas, ...ek, saglik });
     s.program = { aktif: true, baslangic: bas, isaret: {}, kutlanan: {} };
     s.antrenman = antrenman == null ? { baslangic: null, gecmis: [] } : { baslangic: gunEkle(bas, antrenman), gecmis: [] };
   });
@@ -184,8 +184,8 @@ test('Planım güvenliği: BKİ ≥ 40, kalp, şeker ilacı ve tansiyon: doktor 
   assert.ok(gunler.every((g) => !g.hareket.dur));
   assert.equal(gunler.find((g) => g.hafta === 4 && g.hareket.tur === 'yuruyus').hareket.tempo, 'orta');
   // BKİ 39,9: risk değil (sınır 40)
-  kur({ ek: { kilo: 141 } });
-  assert.ok(calc.bki(141, 188) < 40 && !calc.planRiski());
+  kur({ ek: { kilo: 130.7 } });
+  assert.ok(calc.bki(130.7, 181) < 40 && !calc.planRiski());
 });
 
 test('Planım: su (hareket eki), ölçüm günleri, uyku ve doluluk', () => {
@@ -212,7 +212,7 @@ test('Planım: su (hareket eki), ölçüm günleri, uyku ve doluluk', () => {
   assert.equal(E.gunSatirlari(calc.planGunu()).at(-1).alt, "Ortalama kalkışın 06:45: 22:45'te yat.");
   assert.deepEqual(['23:00', '07:00', '06:30', '21:40', '06:50', '10:00', '00:00'].map(E.saatEkli), ["23:00'te", "07:00'de", "06:30'da", "21:40'ta", "06:50'de", "10:00'da", "00:00'da"]);
   // Doluluk: bugün tartı + su hedefi + adım → oran; gelecek günde durum yok
-  store.guncelle((s) => { s.tarti = [{ t: anahtar(), kg: 119.5 }]; s.gunler[anahtar()] = { ...(s.gunler[anahtar()] || {}), su: 4000, adim: 4000 }; });
+  store.guncelle((s) => { s.tarti = [{ t: anahtar(), kg: 113.5 }]; s.gunler[anahtar()] = { ...(s.gunler[anahtar()] || {}), su: 4000, adim: 4000 }; });
   const d = calc.planGunu().durum;
   assert.equal(d.su, true); assert.equal(d.olcum, true); assert.equal(d.adim, true, '1. hafta: adım girmek yeter');
   assert.equal(calc.planGunu(gunEkle(bas, 10)).durum, null);
@@ -227,7 +227,7 @@ test('Planım: haftalık menüden öğünler; menü yoksa boş', () => {
   const { bas } = kur({ gunOnce: 10 });
   assert.equal(calc.planGunu().ogunler.slotlar, null);
   const slot = { kahvalti: [{ t: 'menemen', m: 1 }], ogle: [], aksam: [], ara: [] };
-  store.guncelle((s) => { s.haftalikPlan = { bas: anahtar(), tohum: 0, hedef: 2120, gunler: { [anahtar()]: slot }, kayit: {}, isaret: {} }; });
+  store.guncelle((s) => { s.haftalikPlan = { bas: anahtar(), tohum: 0, hedef: 2020, gunler: { [anahtar()]: slot }, kayit: {}, isaret: {} }; });
   assert.deepEqual(calc.planGunu().ogunler.slotlar, slot);
   assert.equal(calc.planGunu(gunEkle(bas, 12)).ogunler.slotlar, null);
 });

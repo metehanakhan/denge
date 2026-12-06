@@ -268,9 +268,9 @@ test('P0-5: eski senaryolar korunur (§4 kişisi: 30 günde 4 kg kutlama, 1 kg k
   await profil('erken-yavas');
   const bugun = anahtar();
   const kur = (kayipKg) => store.guncelle((s) => {
-    Object.assign(s.profil, { cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, saglik: {}, baslangicKilo: 120 });
+    Object.assign(s.profil, { cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, saglik: {}, baslangicKilo: 114 });
     s.program.baslangic = gunEkle(bugun, -30);
-    s.tarti = Array.from({ length: 31 }, (_, i) => ({ t: gunEkle(bugun, -30 + i), kg: +(120 - (kayipKg * i) / 30).toFixed(2) }));
+    s.tarti = Array.from({ length: 31 }, (_, i) => ({ t: gunEkle(bugun, -30 + i), kg: +(114 - (kayipKg * i) / 30).toFixed(2) }));
   });
   kur(4);
   assert.equal(koc.erkenYanit(bugun).iyi, true);

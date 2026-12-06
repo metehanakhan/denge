@@ -158,10 +158,10 @@ test('kayıt programı 28 gün, her gün kayıt görevi; kilo verme programıyla
   assert.match(KAYIT.cumle, /kilo vermeye yönelik hedef koymuyoruz/);
 });
 
-test('öbür kullanıcıların hesabı değişmez: §4 referans 2.120, kadın taban 1.200, açık tavanları', () => {
+test('öbür kullanıcıların hesabı değişmez: §4 referans 2.020, kadın taban 1.200, açık tavanları', () => {
   store.sifirla();
-  const ref = { cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: false, saglik: {} };
-  assert.equal(calc.plan(ref).hedef, 2120);
+  const ref = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: false, saglik: {} };
+  assert.equal(calc.plan(ref).hedef, 2020);
   assert.equal(calc.plan(ref).kayit, undefined);
   // Aynı kişi hamilelik seçerse hedef harcamaya çıkar, açık 0
   const h = calc.plan({ ...ref, cinsiyet: 'k', saglik: { hamile: true } });

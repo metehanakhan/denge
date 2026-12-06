@@ -193,7 +193,7 @@ test('hata günlüğü: window.onerror ve reddedilen sözler dinlenir; yedeğe g
 test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata; kişisel veri yok; alıcı boş', () => {
   store.sifirla();
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, ad: 'Deniz Yılmaz', kilo: 112.2, boy: 188 });
+    Object.assign(s.profil, { kurulum: true, ad: 'Deniz Yılmaz', kilo: 112.2, boy: 181 });
     s.tarti = [{ t: '2026-12-01', kg: 112.2 }];
     s.olcum = [{ t: '2026-12-01', bel: 118.5 }];
     s.gunler['2026-12-01'] = { ogun: { kahvalti: [{ ad: 'Mercimek çorbası', k: 180 }] } };
@@ -215,7 +215,7 @@ test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata
   assert.equal(hataSatiri.length, 20);
   assert.match(hataSatiri[0], /^\? \?: bel # cm \[e-posta\]$/, 'en yeni kayıt üstte');
   assert.match(govde, /Teknik bilgi \(kişisel veri içermemesi için kısaltıldı; göndermeden önce göz at\)/);
-  for (const yasak of ['Deniz', 'deniz', 'Yılmaz', '112', '118', 'Mercimek', '@', 'SM-A525F', 'UP1A', '188']) assert.ok(!govde.includes(yasak), `taslakta "${yasak}" var`);
+  for (const yasak of ['Deniz', 'deniz', 'Yılmaz', '112', '118', 'Mercimek', '@', 'SM-A525F', 'UP1A', '181']) assert.ok(!govde.includes(yasak), `taslakta "${yasak}" var`);
   const adres = B.sorunAdresi({ platformAd: 'Web', sistem: 'Android 14, Chrome 131', ekran: '412 x 915 px' });
   assert.ok(adres.startsWith('mailto:?subject='), 'alıcı boş: kullanıcı yazar');
   assert.equal(B.SORUN_ADRESI, '');

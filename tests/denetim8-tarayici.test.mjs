@@ -179,14 +179,14 @@ const olcumAc = async (profil, tema = 'koyu', g = 412) => {
   await profilAc(profil, 'vucut', tema, g);
   for (let i = 0; i < 50 && !(await js(`return !!document.querySelector('.m3-svg .m3-etiket')`)); i++) await bekle(100);
 };
-test('C22: kaydırıcı kilo ekseninde: solda "120 kg · tarih", sağda "95 kg hedef", başparmak bugünkü kiloda', { skip: atla }, async () => {
+test('C22: kaydırıcı kilo ekseninde: solda "114 kg · tarih", sağda "88 kg hedef", başparmak bugünkü kiloda', { skip: atla }, async () => {
   await olcumAc('yeni');
   const r = await js(`const z = document.querySelector('[data-m3-zaman]'); const u = [...document.querySelectorAll('.m3-zaman-uc span')].map((x) => x.textContent.trim());
     return { u, oran: (+z.value - +z.min) / (+z.max - +z.min) };`);
-  assert.match(r.u[0], /^120 kg · \d+ \S+$/);
-  assert.equal(r.u[1], '95 kg hedef');
-  // yeni: 120 → 119,1 kg, hedef 95 → yolun %3,6'sı
-  assert.ok(Math.abs(r.oran - 0.9 / 25) < 0.01, `başparmak ${r.oran}`);
+  assert.match(r.u[0], /^114 kg · \d+ \S+$/);
+  assert.equal(r.u[1], '88 kg hedef');
+  // yeni: 114 → 113,1 kg, hedef 88 → yolun %3,5'i
+  assert.ok(Math.abs(r.oran - 0.9 / 26) < 0.01, `başparmak ${r.oran}`);
   // Sürükleyip bırakınca hedefe, okla bir durak geriye
   await js(`const z = document.querySelector('[data-m3-zaman]'); z.value = z.max; z.dispatchEvent(new Event('input')); z.dispatchEvent(new Event('change'));`);
   // Çizim eşzamansız (şerit çözülür): yük altında da geçsin diye yoklanır
@@ -222,11 +222,11 @@ test('C24: kartta tek yağ oranı (hesaptaki); Navy ve RFM ayrıntısı (?) içi
   assert.match(kadin, /kalça ölçüsü yok/);
   assert.ok(!/boyun ölçüsü yok/.test(kadin), kadin);
 });
-test('C25: Bel hedefi "94 cm", altında "30 cm kaldı"', { skip: atla }, async () => {
+test('C25: Bel hedefi "91 cm" (boyun yarısı 90,5), altında "33,5 cm kaldı"', { skip: atla }, async () => {
   await olcumAc('yeni');
   const r = await js(`const d = document.querySelector('[data-bel-hedefi]'); return { satir1: d.firstChild.textContent + d.querySelector('.birim').textContent, alt: d.querySelector('small').textContent, birimAltta: !!d.querySelector('small .birim') || /cm,/.test(d.querySelector('small').textContent) };`);
-  assert.equal(r.satir1, '94cm');
-  assert.equal(r.alt, '30 cm kaldı');
+  assert.equal(r.satir1, '91cm');
+  assert.equal(r.alt, '33,5 cm kaldı');
   assert.ok(!r.birimAltta);
 });
 test('C26: kalça ölçüsü yokken bel/kalça oranı "—" değil "Kalçanı ölç"; verisi olmayan kullanıcıda aynı bağlantı iki kez yok', { skip: atla }, async () => {

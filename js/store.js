@@ -51,9 +51,9 @@ function varsayilan() {
       ad: '',
       cinsiyet: 'e',
       yas: 35,
-      boy: 188,
-      kilo: 120,
-      hedefKilo: 95,
+      boy: 181,
+      kilo: 114,
+      hedefKilo: 88,
       aktivite: 1.375,
       hiz: 0.75, // haftada kilonun yüzdesi
       suHedef: null, // null = otomatik

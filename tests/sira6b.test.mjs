@@ -36,7 +36,7 @@ function kur({ yas = 35, ek = {}, saglik = {}, gunOnce = 21, adim = null, progra
   const bugun = anahtar();
   const bas = gunEkle(bugun, -gunOnce);
   store.guncelle((s) => {
-    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, baslangicTarih: bas, ...ek, saglik });
+    Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, baslangicTarih: bas, ...ek, saglik });
     s.program = { aktif: program, baslangic: bas, isaret: {}, kutlanan: {} };
     s.antrenman = { baslangic: null, gecmis: [] };
     if (adim) for (let i = 0; i < gunOnce; i++) s.gunler[gunEkle(bas, i)] = { adim };
@@ -155,7 +155,7 @@ test('6b/d: plan bitince gün sayfası "30 gün tamam" alt sayfasını açar; sa
   const { bas } = kur({ gunOnce: 45, adim: 6000 });
   assert.equal(calc.planGunu(), null, '46. gün plan dışı');
   assert.equal(E.planBittiMi(), true);
-  store.guncelle((s) => { s.tarti = [{ t: bas, kg: 120 }, { t: gunEkle(bas, 1), kg: 119.8 }, { t: gunEkle(bas, 40), kg: 116 }]; });
+  store.guncelle((s) => { s.tarti = [{ t: bas, kg: 114 }, { t: gunEkle(bas, 1), kg: 113.8 }, { t: gunEkle(bas, 40), kg: 110 }]; });
   const o = E.planOzetSayilari();
   assert.equal(o.tarti, 2, 'yalnız planın 30 günündeki tartılar');
   assert.ok(o.hareket >= 0 && o.kayitli >= 0 && o.kayitli <= 30);
