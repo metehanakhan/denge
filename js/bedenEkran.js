@@ -9,7 +9,9 @@ import {
   bulunmaEki, ALT_GIYIM,
 } from './beden.js';
 import { rozetKontrol } from './rozet.js';
-import { GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik } from './giysiOlcu.js';
+import {
+  GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik, referanslar, referansOzet, referansSil, ubGrup,
+} from './giysiOlcu.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani } from './ui.js';
 import { grafikYerlestir } from './charts.js';
 import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, sonrakiHedefler, kisaAd, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
@@ -168,6 +170,7 @@ export function asistanHtml(s, secTur, ara = '') {
         metin: `Ölçülerin <b>${yas} gün</b> önce alınmış. Kilo verdikçe beden değişir; eski ölçüyle öneri bir beden büyük çıkabilir.`,
         eylemler: [{ ad: 'Ölç', birincil: true, attr: `data-olcu-al="${t.birincil[0]}"` }] }) : ''}
       ${olcuSeridi(t, tm, pantolonBekler)}
+      ${urunBakGirisi()}
       <div class="beden-olculer">${OLCU_SIRA.map((m) => `<button class="beden-olcu ${olcu[m] == null ? 'bos' : ''}" data-olcu-al="${m}"><span>${OLCU_AD[m].replace(/^./, (c) => c.toLocaleUpperCase('tr'))}</span><b>${olcu[m] != null ? `${ondalik(olcu[m])}` : '—'}</b></button>`).join('')}</div>
       ${giysiBolumu(s)}
       <input class="girdi" type="search" data-ara placeholder="Marka ara (ör. Zara, LC Waikiki)" aria-label="Marka ara" value="${esc(ara)}">
@@ -227,6 +230,10 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
     if (x('[data-takvim-ac]')) { const b = x('[data-takvim-ac]'); bedenTakvimiAc({ tur: b.dataset.takvimAc, marka: b.dataset.marka }); return; }
     if (x('[data-tablo-ekle]')) { tabloDuzenleAc({ id: null, marka: ara.trim(), tur: secTur, cins: cins(), bedenler: [] }, ciz); return; }
     if (x('[data-giysi-al]')) { giysiOlcuAc(x('[data-giysi-al]').dataset.giysiAl); return; }
+    // Z6-F4: "Bu ürüne bak" ve Referans kıyafetlerim (ekranlar tembel yüklenir)
+    if (x('[data-urune-bak]')) { import('./bedenUrunEkran.js').then((m) => m.urunBakAc({ tur: secTur, baglam: urunBaglami })); return; }
+    if (x('[data-ref-ekle]')) { import('./bedenUrunEkran.js').then((m) => m.referansEkleAc({ grup: ubGrup(secTur) })); return; }
+    if (x('[data-ref-sil]')) { referansSilOnay(x('[data-ref-sil]').dataset.refSil); return; }
     if (x('[data-olcu-al]')) { const id = x('[data-olcu-al]').dataset.olcuAl; import('./views/vucut.js').then((m) => m.bolgeAc(id)); }
   });
   // Ölçü girilince (bolgeAc kapanınca) yeniden çiz
@@ -290,7 +297,30 @@ function giysiBolumu(s) {
   const dugme = (id, ad, attr) => `<button class="beden-olcu ${g[id] ? '' : 'bos'}" ${attr}><span>${ad}</span><b>${g[id] ? `${ondalik(g[id].deger)}` : '—'}</b></button>`;
   return `<section class="giysi-olculer"><p class="bolum-baslik">Giysi ölçülerim <span class="kucuk ikincil">cm</span></p>
     <div class="beden-olculer">${GIYSI_ALANLARI.map((a) => dugme(a.id, a.ad, `data-giysi-al="${a.id}"`)).join('')}
-      ${dugme('uyluk', 'Uyluk', `data-olcu-al="${ORTAK_ALANLAR.uyluk}"`)}${dugme('pazu', 'Pazu', `data-olcu-al="${ORTAK_ALANLAR.pazu}"`)}</div></section>`;
+      ${dugme('uyluk', 'Uyluk', `data-olcu-al="${ORTAK_ALANLAR.uyluk}"`)}${dugme('pazu', 'Pazu', `data-olcu-al="${ORTAK_ALANLAR.pazu}"`)}</div>
+    ${referansBolumu(s)}</section>`;
+}
+
+// ---------- Z6-F4: "Bu ürüne bak" girişi ve Referans kıyafetlerim ----------
+const urunBakGirisi = () => `<button type="button" class="ub-giris" data-urune-bak>${ikon('aski')}<span class="ub-giris-yazi"><b>Bu ürüne bak</b><span>Ürün sayfasındaki ölçüyle bedenini bul</span></span>${ikon('sag', 'k')}</button>`;
+// Giysi ölçülerim altında liste; ekleme 4 sayı + ad (bedenUrunEkran.referansEkleAc)
+export function referansBolumu(s = store.get()) {
+  const l = referanslar(s);
+  const TUR_AD = { ust: 'Üst', pantolon: 'Pantolon' };
+  return `<div class="ref-kiyafetler" data-ref-liste><p class="bolum-baslik">Referans kıyafetlerim</p>
+    ${l.length ? `<div class="liste">${l.map((r) => `<div class="liste-ogesi"><span class="esnek"><b>${esc(r.ad)}</b><span>${TUR_AD[r.tur]}: ${esc(referansOzet(r))}</span></span><button type="button" class="ikon-dugme" data-ref-sil="${esc(r.id)}" aria-label="${esc(r.ad)} sil">${ikon('sil', 'k')}</button></div>`).join('')}</div>`
+      : '<p class="ikincil kucuk">Sevdiğin kıyafeti ölç; yeni ürünü onunla karşılaştırırım.</p>'}
+    <button type="button" class="dugme hayalet tam" data-ref-ekle>${ikon('arti', 'k')} Kıyafet ekle</button></div>`;
+}
+async function referansSilOnay(id) {
+  const r = referanslar(store.get()).find((x) => x.id === id);
+  if (!r || !(await onayla(`${r.ad} listeden silinsin mi?`, { evet: 'Sil' }))) return;
+  store.guncelle((s) => referansSil(s, id));
+}
+// "Bu ürüne bak" için vücut ölçüleri ve türün kalıp/kumaş tercihi (ekran bedenEkran'ı içe aktarmaz)
+function urunBaglami(grup) {
+  const a = ayar();
+  return { vucut: olculer().olcu, kalip: a.kalipTur[grup] || a.kalip, esnek: (a.kumasTur[grup] || 'bilmiyorum') === 'esnek' };
 }
 export function giysiOlcuAc(id) {
   const a = GIYSI_ALANLARI.find((x) => x.id === id);
