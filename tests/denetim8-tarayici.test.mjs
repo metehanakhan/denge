@@ -265,8 +265,12 @@ test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık
     }
     // Program alt sayfasında da iki düğme aynı sırada
     await js(`(await import('/js/program.js')).programAc(); await new Promise((r) => setTimeout(r, 600));`);
-    const pr = await js(`const k = [...document.querySelectorAll('.sayfa .ikili-eylem')].at(-1); const u = [...k.querySelectorAll('.dugme')].map((x) => x.getBoundingClientRect().top); return Math.max(...u) - Math.min(...u);`);
-    assert.ok(pr < 2, `${profil} ${tema} ${g}: program alt sayfasında düğmeler ayrı sırada (${pr})`);
+    const pr = await js(`const k = [...document.querySelectorAll('.sayfa .ikili-eylem')].at(-1); const d = [...k.querySelectorAll('.dugme')]; const u = d.map((x) => x.getBoundingClientRect().top);
+      const cs = getComputedStyle(k); const kap = k.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { fark: Math.max(...u) - Math.min(...u), toplam: Math.round(d.reduce((t, x) => t + x.getBoundingClientRect().width, 0) + parseFloat(cs.columnGap || 0) * (d.length - 1)), kap: Math.round(kap) };`);
+    assert.ok(pr.fark < 2, `${profil} ${tema} ${g}: program alt sayfasında düğmeler ayrı sırada (${JSON.stringify(pr)})`);
+    // Sıra 4b: yazı tipinden bağımsız pay; iki eylem ve aradaki boşluk kabın en az 16 px gerisinde kalır
+    assert.ok(pr.toplam <= pr.kap - 16, `${profil} ${tema} ${g}: program alt sayfasında pay 16 px'ten az (${JSON.stringify(pr)})`);
   }
 });
 test('C29: kan tahlili satırında sayı rozeti yok; durum yazıyla ("N değer yüksek")', { skip: atla }, async () => {
