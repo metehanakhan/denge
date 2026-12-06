@@ -25,7 +25,7 @@ const YERLER = [
   ['porsiyon', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('mercimek-corbasi'), { tarih: a, ogun: 'ogle' })")],
   ['haftalik-ozet', 'bugun', ac('/js/program.js', 'm.haftaOzetiAc(a, { isaretle: false })')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
-  ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
+  ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum', 'yardim'].map((e) => [e, 'daha', tikla(e)]),
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   ['adim', 'bugun', ac('/js/adimEkran.js', 'm.adimDetayAc(a)')],

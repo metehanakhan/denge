@@ -57,6 +57,8 @@ export function modTiklama(e) {
 }
 
 // ---------- Daha > Modlar ----------
+// Sıra 0b (H1, güvenlik): hamilelikte ve emzirmede (kayıt modu) Ramazan modu kapalı ve açılamaz (store.js ramazanMi,
+// kayitDuzelt); yerine gerekçe (content.js KAYIT.ramazan).
 export function modlarAc() {
   const { sayfa } = sayfaAc({ baslik: 'Modlar', sinif: 'tam-boy', icerik: '<div class="yigin" data-m></div>' });
   const kok = sayfa.querySelector('[data-m]');
@@ -72,7 +74,11 @@ export function modlarAc() {
       <div class="liste">${MODLAR.map((m) => `<button class="liste-ogesi" data-mod-sec="${m.id}" aria-pressed="${md.mod === m.id}">
         <span class="radyo ${md.mod === m.id ? 'secili' : ''}"></span><span class="esnek"><b>${m.ad}</b><span>${m.metin}</span></span></button>`).join('')}</div>
       <p class="ikincil kucuk">Şu an günlük hedefin ${sayi(pl.hedef)} kcal (harcaman ~${sayi(pl.tdee)} kcal). Mod değiştirmek geçmiş kayıtlarını değiştirmez.</p>`}
-      <div class="kart duz yigin" style="gap:var(--b-3)">
+      ${pl.kayit ? `<div class="kart duz yigin" style="gap:var(--b-3)" data-rz-kayit>
+        <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
+          <label class="anahtar-dugme"><input type="checkbox" disabled aria-label="Ramazan modu kapalı"><span></span></label></div>
+        <p class="ikincil kucuk">${KAYIT.ramazan}</p>
+      </div>` : `<div class="kart duz yigin" style="gap:var(--b-3)">
         <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
           <label class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''}><span></span></label></div>
         <p class="ikincil kucuk">Öğünler Sahur / İftar / Ara olur, su iftar–sahur arasına bölünür, bildirimler kayar, aralıklı oruç zamanlayıcısı gizlenir, tartı iftardan önce önerilir. Tarihleri Diyanet takvimine göre kontrol et.</p>
@@ -83,7 +89,7 @@ export function modlarAc() {
           <div class="alan"><label>İftar</label>${saatGirdi({ deger: r.iftar, attr: 'data-rz="iftar"', etiket: 'İftar saati' })}</div>
         </div>
         ${ramazanMi() ? '<span class="rozet">Bugün Ramazan modu etkin</span>' : ''}
-      </div>`;
+      </div>`}`;
   };
   kok.addEventListener('click', async (e) => {
     const m = e.target.closest('[data-mod-sec]');

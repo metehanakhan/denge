@@ -313,7 +313,7 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, durum
   const liste = [], yazilar = [];
   degerler.forEach((v, i) => {
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
-    const suruyor = i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez
+    const suruyor = Array.isArray(devam) ? devam.includes(i) : i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez (Sıra 9: dizi de olur)
     const b = bant && Number.isFinite(v) && !suruyor ? bolge(v, bant.alt, bant.ust) : null;
     // durumsuz (Sıra 0, kayıt modu): kutu boyu yalnız ölçek; tik, "Hedefte" ve hedef çizgisi yok
     const tam = !durumsuz && Number.isFinite(v) && !suruyor && (bant ? b === 'aralik' : v >= hedef);

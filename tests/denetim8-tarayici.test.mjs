@@ -55,7 +55,7 @@ test('D1: "Devam" düğmesi her kurulum ekranında aynı yükseklikte (360 ve 41
 
 test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işaretli, Devam ile geçilir; ekran yeniden çizilmez', { skip: atla, timeout: 90000 }, async () => {
   await kurulumBasla();
-  for (const [ekran, secici, onceki] of [['cinsiyet', '[data-cins="k"]', 'ad'], ['gun', '[data-akt="1.55"]', 'hedef'], ['hiz', '[data-hiz="0.5"]', 'saglik']]) {
+  for (const [ekran, secici, onceki] of [['cinsiyet', '[data-cins="k"]', 'ad'], ['gun', '[data-akt="1.55"]', 'hedef'], ['hiz', '[data-hiz="0.5"]', 'gun']]) {
     await kurulumaKadar(onceki);
     for (let i = 0; i < 30 && (await ekranAdi()) !== ekran; i++) await bekle(100);
     assert.equal(await ekranAdi(), ekran);
@@ -89,7 +89,7 @@ test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işa
     if (ekran === 'cinsiyet') {
       // Kadın seçen kullanıcı sağlık ekranında hamilelik seçeneğini görür
       await js(`document.querySelector('.kurulum [data-ileri]').click()`);
-      await kurulumaKadar('gun');
+      await kurulumaKadar('kilo'); // Sıra 0b (H5): sağlık kilonun ardından
       for (let i = 0; i < 30 && (await ekranAdi()) !== 'saglik'; i++) await bekle(100);
       assert.equal(await js(`return !!document.querySelector('[data-saglik="hamile"]')`), true, 'kadında hamilelik seçeneği');
     }
@@ -98,7 +98,7 @@ test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işa
 });
 
 test('K3: 360×640 ekranda Devam son içeriği örtmez (Hedef, Gün, Sağlık; sona kaydırınca arada boşluk)', { skip: atla, timeout: 90000 }, async () => {
-  for (const [ekran, onceki] of [['hedef', 'kilo'], ['gun', 'hedef'], ['saglik', 'gun']]) {
+  for (const [ekran, onceki] of [['hedef', 'saglik'], ['gun', 'hedef'], ['saglik', 'kilo']]) {
     await kurulumBasla(360, 640);
     await kurulumaKadar(onceki);
     for (let i = 0; i < 30 && (await ekranAdi()) !== ekran; i++) await bekle(100);
@@ -123,7 +123,7 @@ test('D3: Hoş geldin ekranında marka görseli (mezura dalgası) var, içerik d
 
 test('D4: Hedef ekranında BKİ bantının üstünde seçili kilonun ▼ işaretçisi; cetvelle birlikte kayar', { skip: atla }, async () => {
   await kurulumBasla();
-  await kurulumaKadar('kilo');
+  await kurulumaKadar('saglik'); // Sıra 0b (H5): hedef sağlığın ardından
   for (let i = 0; i < 30 && (await ekranAdi()) !== 'hedef'; i++) await bekle(100);
   const konum = () => js(`const i = document.querySelector('[data-bki-isaret]'), b = document.querySelector('.k-bki'); if (!i) return null; const r = i.getBoundingClientRect(), q = b.getBoundingClientRect();
     const c = document.querySelector('[data-cetvel]'); return { oran: (r.left + r.width / 2 - q.left) / q.width, ust: r.bottom <= q.top + 1, min: +c.dataset.min, max: +c.dataset.max, deger: parseFloat(c.querySelector('[data-ct-deger]').textContent.replace(',', '.')) };`);

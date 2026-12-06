@@ -62,13 +62,16 @@ export const GUN_TIPI = [
 ];
 // Ekran sırası (Y4, 1.15.0): 10 numaralı ekran, ilerleme "n / 10". Hesaplama anı ve "Planın hazır" 10. ekranın (hız)
 // devamıdır; numara almaz. Neden, akıllı saat, deneyim ve bildirim izni ilk günlerde Bugün'de sorulur (js/tanis.js).
-export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'hesap', 'plan'];
+// Sıra 0b (H5, güvenlik): sağlık sorusu hedef kilodan önce (kilonun hemen ardından); hamilelik ya da emzirme seçilirse
+// hedef kilo ekranı hiç açılmaz. "Neden" sorusu kurulumda değil, ilk günlerde ve kayıt modunda hiç sorulmaz (program.js).
+export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz', 'hesap', 'plan'];
 export const NUMARALI = EKRANLAR.slice(0, EKRANLAR.indexOf('hiz') + 1);
 // Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz); Neler yeni 1. kartı bu sayıyı gösterir
 export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e));
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
-// Sıra 0: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hız ekranı atlanır; sayaç "n / 9"
-export const atlanir = (e, t) => e === 'hiz' && kayitModu(t || {});
+// Sıra 0 / 0b: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hedef kilo ve hız ekranları atlanır; sayaç "n / 8"
+export const KAYIT_ATLANAN = ['hedef', 'hiz'];
+export const atlanir = (e, t) => KAYIT_ATLANAN.includes(e) && kayitModu(t || {});
 export function ilerleme(i, t = null) {
   const N = NUMARALI.filter((e) => !atlanir(e, t));
   const s = N.indexOf(EKRANLAR[i]);
@@ -231,13 +234,14 @@ function govde(t) {
     // Sıra 0: hamilelik / emzirme. Hedef = harcama (açık yok), projeksiyon ve "söz" yok; plan cümlesi
     if (pl.kayit) return `<h1 class="k-soru karsilama">Planın hazır</h1>
     <div class="k-plan-hedef ogrenme kayit"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${KAYIT.harcama}</span></div>
+    ${/* Sıra 9 / P1-10: doktor kartı yukarıda (sağlık sorusunda evet diyen ilk bunu görsün) */ ''}
+    ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
     <p class="k-not k-kayit-not">${KAYIT.cumle} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
     <div class="grup k-plan-satirlar">
       <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
-    ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
     <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>')}`;
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
@@ -245,13 +249,14 @@ function govde(t) {
       // Denetim 8 / A4, D8: rehberli programda 1. hafta öğrenme haftası, "kaldı" yok. Sayı hareket payı olmadan plan().hedef
       // (kurulumPlani); Bugün ve Öğünler'deki "≈N" ile aynı kaynak.
       : `<div class="k-plan-hedef ogrenme"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${kurulumOgrenmeYazisi(pl)}</span></div>`}
+    ${/* Sıra 9 / P1-10: doktor kartı hedefin hemen altında, projeksiyondan önce */ ''}
+    ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
       <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}. haftada ${String(k.gKg).replace('.', ',')} g/kg`).join(', ')}</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
-    ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
     ${altDugmeler('<button class="dugme tam" data-ileri>Hedefime söz veriyorum</button>')}`;
   }
@@ -311,6 +316,14 @@ export function render(kok) {
     if (d) d.disabled = false;
     taslakKaydet();
   };
+  // Sıra 0b (H5): sağlık ekranında hamilelik seçilince ya da kaldırılınca sayaç ve çubuk yerinde güncellenir
+  // (hedef kilo ve hız atlanır: "7 / 8" ↔ "7 / 10"); ekran yeniden çizilmez (D2)
+  const sayacTazele = () => {
+    const { no, toplam, oran } = ilerleme(adim, t);
+    const sy = kok.querySelector('.k-sayac'), cb = kok.querySelector('.k-ilerle');
+    if (sy) sy.textContent = no ? `${no} / ${toplam}` : '';
+    if (cb) { cb.setAttribute('aria-valuemax', toplam); cb.setAttribute('aria-valuenow', no ?? toplam); cb.querySelector('i')?.style.setProperty('width', `${Math.round(oran * 100)}%`); }
+  };
 
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
@@ -321,9 +334,9 @@ export function render(kok) {
     const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
     const sy = k('[data-saglik-yok]');
-    if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); return; }
+    if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); sayacTazele(); return; }
     const sg = k('[data-saglik]');
-    if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); return; }
+    if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); sayacTazele(); return; }
     if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: kurulumPlani(t) } })); return; }
     if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
     if (k('[data-ileri]')) {
@@ -386,6 +399,9 @@ function bitir() {
   store.guncelle((s) => {
     s.profil = { ...s.profil, ...profil, kurulum: true };
     s.profil.baslangicKilo = t.kilo;
+    // Sıra 0b (H5): hamilelikte hedef kilo sorulmadı; profilde varsayılan ya da eski bir hedef kalmasın (hedef = şimdiki kilo,
+    // açık doğurmaz; kayıt modu bitince Profil'den belirlenir)
+    if (kayitModu(t)) s.profil.hedefKilo = t.kilo;
     s.profil.baslangicTarih = anahtar();
     s.profil.kurulumZaman = Date.now();
     // Y4: ilk günlerin soruları (js/tanis.js) ve kademeli protein (calc.js proteinKademesi) yalnız bu kurulumdan sonra.

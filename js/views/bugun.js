@@ -14,7 +14,7 @@ import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } f
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
+import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisKarti, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
@@ -22,6 +22,8 @@ import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { egerKarti, kocTiklama, kuralKarti, saglikKontrolleri } from '../kocEkran.js';
 import { modKarti, modTiklama } from '../modEkran.js';
 
+// Sıra 9 / P1-9: haftalık kontrolün harcaması orta güvende karışık (veri + formül) değer: adı ayrı
+export const harcamaAdi = (ko, ad) => (ko?.guven === 'orta' ? 'Hesapta kullanılan harcama' : ad);
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
 // Adım kutusu (Prompt R3): sayı ve hedef, halka, kaynak ve son eşitleme saati, hareketten gelen kcal.
 // Boş durum: saat seçili ama bağlı değilse "Saatini bağla" (A2 rehberi); değilse elle gir.
@@ -46,6 +48,27 @@ function adimKutusu(tarih = anahtar()) {
     <div class="kutu-ana"><div class="kutu-deger kutu-adim-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)}</span><span class="gizli-metin"> adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>
     ${alt}
   </section>`;
+}
+
+// Sıra 9 / P1-10: sağlık sorusunda "evet" diyen kullanıcıya kurulumdan sonra Bugün'de "Başlamadan önce doktoruna danış"
+// kartı. Kurulum günü dahil ilk 3 gün, kapatılana kadar (gece kurup ertesi gün açan da görsün); kapatınca bir daha yok.
+// Notlar kurulumun plan ekranıyla aynı kaynaktan (kurulum.js doktorNotlari); modül yalnız gerekince yüklenir (ilk yük artmaz).
+export const DOKTOR_KART_GUN = 3;
+export function doktorKartiGerekli(p, tarih = anahtar()) {
+  if (tarih !== anahtar() || !p?.kurulum || p.doktorKartKapandi || !p.baslangicTarih) return false;
+  const sg = p.saglik || {};
+  if (!Object.values(sg).some(Boolean)) return false;
+  const g = gunFarki(p.baslangicTarih, tarih);
+  return g >= 0 && g < DOKTOR_KART_GUN;
+}
+const doktorKartiYeri = (p, tarih) => (doktorKartiGerekli(p, tarih) ? '<div data-doktor-kart-yeri></div>' : '');
+export const doktorKartiHtml = (notlar, insulin) => kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Başlamadan önce doktoruna danış',
+  metin: [...(insulin ? ['Şeker ilacın için açığın en fazla <b>500 kcal</b>. Kilo verirken ilacının dozu değişebilir; başlamadan doktoruna söyle.'] : []), ...notlar].join('</p><p class="kk-metin">'),
+  not: insulin ? 'Titreme, terleme, baş dönmesi olursa şekerini ölç.' : '', kapatilabilir: 'data-doktor-kapat', veri: 'data-doktor-kart' });
+function doktorKartiDoldur(kok, p) {
+  const yer = kok.querySelector?.('[data-doktor-kart-yeri]');
+  if (!yer) return;
+  import('./kurulum.js').then((m) => { if (yer.isConnected !== false) yer.outerHTML = doktorKartiHtml(m.doktorNotlari(p).map(esc), !!p.saglik?.insulin && !p.saglik?.hamile); }).catch(() => {});
 }
 
 // Denetim 8 / C6: halka adım ilerlemesini gösterir, içinde yüzde ("%88"); hedef aşılınca da gerçek oran ("%108")
@@ -199,8 +222,12 @@ export function render(kok) {
   const kOz = kiloOzeti(s);
   const km = kiloMetinleri(kOz);
   const bugunTarti = s.tarti.find((x) => x.t === tarih);
-  // Tartı paniği koruması: son tartı önceki trendin 0,8 kg'dan fazla üstündeyse.
-  const panik = tr.length >= 3 && son.kg - tr[tr.length - 2].trend > 0.8 ? son.kg - tr[tr.length - 2].trend : 0;
+  // Tartı paniği koruması (Sıra 9 / P1-3): sıçrama = max(son − önceki tartı, son − önceki trend) > 0,8 kg. Eskiden yalnız
+  // trende bakıyordu; trend yavaş izlediği için dünkü tartı trendin altındayken +1 kg'lık sıçrama notu çıkmıyordu.
+  // Son tartı bugün ya da dün olmalı (eski sıçrama günlerce durmasın). Kayıt modunda (hamilelik / emzirme) not yok: ani
+  // artışı "su ve tuz" diye geçiştirmek uygun değil; kilo değişimini doktor izler.
+  const sicrama = !pl.kayit && tr.length >= 2 && gunFarki(son.t, tarih) <= 1 ? Math.max(son.kg - tr[tr.length - 2].kg, son.kg - tr[tr.length - 2].trend) : 0;
+  const panik = sicrama > 0.8 ? sicrama : 0;
   const kiloMini = () => {
     const l = kOz.noktalar, kor = kOz.koridor && new Map(kOz.koridor.map((k) => [k.t, [k.alt, k.ust]]));
     return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
@@ -223,11 +250,15 @@ export function render(kok) {
   const sd = seriDurumu();
   const seriGun = sd.gun;
   // Seri bozulunca suçlamayan dönüş kartı (bir kez; kapatınca o boşluk için bir daha çıkmaz)
+  // Sıra 9 / P1-8: 3 günden uzun yoklukta program sürerken "Kaldığın günden devam et" seçeneği (program.js donusTeklifi)
+  const teklif = bugunMu && sd.donus ? donusTeklifi(sd.donus, tarih) : null;
   const donusKart = bugunMu && sd.donus && p.donusGoruldu !== sd.donus.sonKayit ? `
     <section class="kart donus-kart">
       <div class="kart-bas">${ikon('yaprak')}<h2>Tekrar hoş geldin</h2><button class="ikon-dugme sag" data-donus-kapat="${sd.donus.sonKayit}" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
       <p>Kaldığın yerden devam ediyoruz. Ara vermek yolculuğun parçası; önceki ${sd.donus.oncekiSeri} günlük emeğin tartında ve kayıtlarında duruyor.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bugün tek bir şey yaz: bir öğün, bir bardak su ya da tartı. Seri yeniden başlar.</p>
+      ${teklif ? `<p class="ikincil kucuk" style="margin-top:var(--b-2)">Program sen yokken ${teklif.simdi}. güne geldi. İstersen ${teklif.son}. günde kaldığın yerden sürer.</p>
+      <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-donus-devam="${teklif.kaydir}">${teklif.devam}. günden devam et</button>` : ''}
     </section>` : '';
   // Y1: APK'da otomatik dosya yedeği tazeyse hatırlatma yok; web'de 14 günde bir
   const yedekGun = bugunMu ? yedekGecikmesi() : 0;
@@ -241,7 +272,8 @@ export function render(kok) {
   // Unutulan gün: dün hiç kayıt yoksa sabah sor.
   const dun = gunEkle(tarih, -1);
   const dunVeri = gunOku(dun);
-  const unutulan = bugunMu && p.baslangicTarih && p.baslangicTarih <= dun && !gunToplam(dun).kayit && !dunVeri?.bosBirak;
+  // Sıra 9 / P1-8: uzun yokluktan dönüşte (seri 2+ boş günle bittiyse) "dünü hatırlıyor musun" sorulmaz; dönüş kartı konuşur
+  const unutulan = bugunMu && !sd.donus && p.baslangicTarih && p.baslangicTarih <= dun && !gunToplam(dun).kayit && !dunVeri?.bosBirak;
   const unutulanKart = unutulan ? `
     <section class="kart genis unutulan-kart">
       <div class="kart-bas">${ikon('saat')}<h2>Dünü hatırlıyor musun?</h2></div>
@@ -265,9 +297,11 @@ export function render(kok) {
   const kontrolKart = ko && bugunMu && !ko.goruldu ? kocKarti({
     seviye: 'bilgi', simge: 'takvimOnay', ust: 'Haftalık kontrol', veri: 'data-kontrol-kart', sinif: 'kontrol-kart', kapatilabilir: 'data-kontrol-kapat',
     baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
-    metin: ko.onceki == null ? `Harcaman ~<b>${sayi(ko.tdee)} kcal</b>, hedefin <b>${sayi(ko.hedef)} kcal</b>.`
+    // Sıra 9 / P1-9: orta güvende hedef ölçülen harcamayla formülün ortasından; bu karışık sayı İlerleme'deki "Gerçek harcaman"
+    // ile karışmasın diye "hesapta kullanılan harcama" diye adlandırılır (İlerleme'de aynı adla yazılır)
+    metin: ko.onceki == null ? `${harcamaAdi(ko, 'Harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>, hedefin <b>${sayi(ko.hedef)} kcal</b>.`
       : ko.yetersiz ? `Son 7 günde <b>${ko.yetersiz.gun} gün</b> tam kayıt ve <b>${ko.yetersiz.tarti} tartı</b> var. Hesabı güncellemek için en az ${YETERLILIK.gun} gün ve ${YETERLILIK.tarti} tartı gerekiyor.`
-      : `Bu hafta harcaman ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
+      : `${harcamaAdi(ko, 'Bu hafta harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
     gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
     eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı gör', attr: 'data-hikaye="kontrol"' }],
   }) : '';
@@ -277,10 +311,11 @@ export function render(kok) {
   kok.innerHTML = `
     <div class="bugun-izgara">
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, yedekKart)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, haftaBaslangicKarti(tarih))}${k(1, programBitisKarti(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
+  doktorKartiDoldur(kok, p);
   // Kilo kartı, ilk hafta: tartı noktaları kartın genişliğinde
   if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: km.etiket }));
 
@@ -291,9 +326,11 @@ export function render(kok) {
     su: () => suEkle(tarih, bardak),
     adim: () => adimAc(tarih),
     hareket: () => hareketAc(tarih),
-    tamamla: () => ortak.git('ogunler'),
+    // Sıra 9 / P1-11: "Günü tamamla" gün özetini ve yarın için tek öneriyi açar (düğme alt sayfada)
+    tamamla: () => import('../program.js').then((m) => m.gunuTamamlaAc(tarih)),
     oneri: () => ortak.git('ogunler?oneri=' + (new Date().getHours() < 15 ? 'ogle' : 'aksam')),
     tahlil: () => import('../saglikEkran.js').then((m) => m.saglikAc('tahlil')),
+    tansiyon: () => import('../saglikEkran.js').then((m) => m.saglikAc('tansiyon')),
     antrenman: () => import('../antrenmanEkran.js').then((m) => m.antrenmanAc(tarih)),
     haftalikMenu: () => import('../haftalikEkran.js').then((m) => m.haftalikMenuAc()),
     sayac: () => document.querySelector('[data-tur="sayac"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
@@ -345,6 +382,14 @@ export function render(kok) {
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }
     if (e.target.closest('[data-yedek]')) { yedekAl(); return; }
     if (e.target.closest('[data-tarti]')) { tartiAc(tarih, bugunTarti?.kg ?? null); return; }
+    if (e.target.closest('[data-doktor-kapat]')) { store.guncelle((x) => { x.profil.doktorKartKapandi = anahtar(); }); return; }
+    // Sıra 9 / P1-1: hafta başlangıç kartı (bir kez): kapat ya da "Haftanın planı" (görüldü sayılır)
+    const hk = e.target.closest('[data-hafta-kapat], [data-hafta-plan]');
+    if (hk) { const no = hk.dataset.haftaKapat || hk.dataset.haftaPlan; if (hk.dataset.haftaPlan) haftaPlaniAc(tarih, eylemler); haftaGoruldu(no); return; }
+    // Sıra 9 / P1-2: program bitiş kartı bir kez (kapat ya da Tamam)
+    if (e.target.closest('[data-program-bitti-kapat]')) { store.guncelle((x) => { x.program.bitisGoruldu = anahtar(); }); return; }
+    const dd = e.target.closest('[data-donus-devam]');
+    if (dd) { programiKaydir(+dd.dataset.donusDevam); store.guncelle((x) => { x.profil.donusGoruldu = sd.donus?.sonKayit || null; }); bildir('Program kaldığın günden sürüyor'); return; }
     const dk = e.target.closest('[data-donus-kapat]');
     if (dk) { store.guncelle((x) => { x.profil.donusGoruldu = dk.dataset.donusKapat; }); return; }
     const tk = e.target.closest('[data-tekrar]');

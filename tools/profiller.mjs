@@ -18,7 +18,35 @@
 //   erken-seker : Sıra 3 (P0-5). 30. gün; yapay kadın (ERKEN_KISI), şeker ilacı (insülin) ve tansiyon, açık güvenlik
 //             sınırıyla yumuşak; 30 günde ERKEN_KAYIP kadar doğrusal tartı (trendle ≈ %1,9: planın önünde)
 //   erken-yavas : Sıra 3 (P0-5). Aynı yapay kişi ilaçsız ("Dengeli"); trend kaybı ≈ %0,6 (gerçekten yavaş)
-export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile'];
+//   y9-*        : Sıra 9 (30 günlük yolculuk P1). Demo öğünleriyle N. program günü; ayrıntı Y9 tablosunda (uydurma veri).
+export const Y9 = {
+  // P1-5: 17. gün (3. hafta, adım görevi); demo adımları (~4.500 → ~6.000)
+  'y9-17': { gun: 17 },
+  // P1-5: 65 yaş, her gün 7.500 adım: program 9.500'e, ortalama 8.000'e çıkardı; üst sınır 8.000
+  'y9-17-yasli': { gun: 17, kisi: { yas: 65 }, adim: 7500 },
+  // P1-2: 28. gün, 1., 14. ve 28. günde ölçü; bugünün görevleri bitti (ölçü, özet, tartı)
+  'y9-28': { gun: 28, olcu: [1, 14, 28], isaretBugun: ['ozet'] },
+  // P1-2: 29. gün (rutinin ilk günü), aynı ölçüler
+  'y9-29': { gun: 29, olcu: [1, 14, 28] },
+  // P1-10: 1. gün; yapay kadın (ERKEN_KISI), tansiyon, şeker ilacı ve kalp
+  'y9-saglik': { gun: 1, kisi: 'erken', saglik: { tansiyon: true, insulin: true, kalp: true } },
+  // P1-10: aynı kişi 25. günde, %5'ten fazla kayıp (insülin ve tansiyon)
+  'y9-saglik-25': { gun: 25, kisi: 'erken', saglik: { tansiyon: true, insulin: true }, kayip: 0.09 },
+  // P1-8: 13. gün; 8.–12. günler boş (5 gün yokluk), bugün henüz kayıt yok
+  'y9-donus': { gun: 13, bos: [8, 9, 10, 11, 12, 13] },
+  // P1-7: 7. gün; 2. ve 4. gün yalnız kahvaltı (tamamlanmamış), bugün özet günü
+  'y9-7': { gun: 7, eksik: [2, 4] },
+  // P1-4: 24. gün; ilk 14 gün kayıp, sonra düz (±0,4 kg)
+  'y9-plato': { gun: 24, tarti: 'plato' },
+  // P1-3: 10. gün; dünkü tartı trendin altında, bugünkü +1,1 kg
+  'y9-sicrama': { gun: 10, tarti: 'sicrama' },
+  // P1-6, P1-11: 9. gün, akşam; bugün üç öğün (kcal bantta, hedefin üstünde), gün tamamlanmadı
+  'y9-9': { gun: 9, bugunKcal: 'bant' },
+  // P1-6: 9. gün, gün tamamlandı, kcal bandın üstünde (hedef görevi kaçtı)
+  'y9-9-asim': { gun: 9, bugunKcal: 'asim', bugunTamam: true },
+};
+export const Y9_OLCU = { boyun: 43.1, bel: 117.3, karin: 121.7, kalca: 119.9 }; // yapay, ondalıklı (kimsenin ölçüsü değil)
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile', ...Object.keys(Y9)];
 // Sıra 3 yapay senaryoları (uydurma veri, kimsenin ölçüsü değil)
 export const YOLCULUK_FAZLA = 2900;
 export const ERKEN_KISI = { cinsiyet: 'k', yas: 46, boy: 164, kilo: 94, hedefKilo: 76, aktivite: 1.2, hiz: 0.75 };
@@ -70,6 +98,40 @@ export function profilKodu(ad, tema = null) {
       const gun = (n) => { const d = new Date(son + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
       const ek = ${JSON.stringify(TANSIYON_EK)}[ad].map(([n, buyuk, kucuk]) => ({ t: gun(n), zaman: '08:10', buyuk, kucuk }));
       v.saglikVeri.tansiyon = [...(v.saglikVeri.tansiyon || []).filter((x) => x.t < ek[0].t), ...ek];
+    } else if (ad.startsWith('y9-')) {
+      const c = ${JSON.stringify(Y9)}[ad];
+      v = D.demoVeri({ gun: c.gun });
+      const gunler = Object.keys(v.gunler).sort();
+      const bugunA = gunler.at(-1), gunA = (n) => gunler[n - 1];
+      v.saglikVeri = { tansiyon: [], nabiz: [], uyku: [], tahlil: [], form: [] };
+      v.antrenman = { baslangic: null, gecmis: [] };
+      v.rozetler = {};
+      v.sablonlar = [];
+      v.giysiOlcu = {};
+      v.sonYedek = bugunA;
+      v.program = { aktif: true, baslangic: gunler[0], isaret: {}, kutlanan: {} };
+      v.profil.baslangicTarih = gunler[0];
+      delete v.demo;
+      v.olcum = (c.olcu || [1]).filter((n) => n <= c.gun).map((n) => ({ t: gunA(n), ...${JSON.stringify(Y9_OLCU)} }));
+      if (c.kisi === 'erken') Object.assign(v.profil, ${JSON.stringify(ERKEN_KISI)}, { baslangicKilo: ${ERKEN_KISI.kilo}, neden: '' });
+      else if (c.kisi) Object.assign(v.profil, c.kisi);
+      v.profil.saglik = c.saglik || {};
+      if (c.adim) for (const t of gunler) v.gunler[t].adim = c.adim;
+      const ilkKg = v.profil.baslangicKilo || 120;
+      if (c.kisi === 'erken') v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((ilkKg - ((c.kayip || 0.01) * ilkKg * i) / Math.max(1, c.gun - 1)) * 10) / 10 }));
+      if (c.tarti === 'plato') v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((i < 14 ? 120 - 0.25 * i : 116.5 + [0.2, -0.3, 0.1, 0.3, -0.2, 0, -0.3, 0.2, 0.3, -0.2][(i - 14) % 10]) * 10) / 10 }));
+      if (c.tarti === 'sicrama') v.tarti = gunler.map((t, i) => ({ t, kg: i === c.gun - 2 ? 117.6 : i === c.gun - 1 ? 118.7 : Math.round((120 - 0.25 * i) * 10) / 10 }));
+      const o = (id, k) => [{ id, ad: 'Örnek öğün', por: 'hızlı', k, p: Math.round(k * 0.05), c: Math.round(k * 0.11), f: Math.round(k * 0.035) }];
+      for (const n of c.eksik || []) v.gunler[gunA(n)] = { ...v.gunler[gunA(n)], tamam: false, ogun: { kahvalti: o('y9e' + n, 450), ogle: [], aksam: [], ara: [] } };
+      for (const n of c.bos || []) { v.gunler[gunA(n)] = { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, adim: 0, hareket: [], sayac: {} }; v.tarti = v.tarti.filter((x) => x.t !== gunA(n)); }
+      if (c.bugunKcal) {
+        const k = c.bugunKcal === 'asim' ? 1300 : 900; // 3 öğün: 600 + 700 + k = 2.200 (hedefin üstü, bantta) ya da 2.600 (bandın üstü)
+        v.gunler[bugunA] = { ...v.gunler[bugunA], tamam: !!c.bugunTamam, adim: 4000, hareket: [], ogun: { kahvalti: o('y9k', 600), ogle: o('y9o', 700), aksam: o('y9a', k), ara: [] } };
+        Object.assign(v.profil, { uyarlanabilir: false, kilo: 120, hiz: 0.75, aktivite: 1.375, hedefKilo: 95, boy: 188, yas: 35, cinsiyet: 'e' });
+      }
+      for (const id of c.isaretBugun || []) v.program.isaret[bugunA] = [...(v.program.isaret[bugunA] || []), id];
+      if (!v.tarti.length) v.tarti = [{ t: gunler[0], kg: ilkKg }];
+      v.profil.kilo = v.tarti.at(-1).kg;
     } else if (ad === 'yolculuk-8' || ad.startsWith('erken-')) {
       const erken = ad.startsWith('erken-');
       v = D.demoVeri({ gun: erken ? 31 : 8 });

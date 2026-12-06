@@ -144,6 +144,17 @@ export const GIYIM_BOLGELERI = [
     ],
   },
 ];
+// Sıra 0b (H2/H4, güvenlik): hamilelikte ve emzirmede (kayıt modu) bel ve yağ oranı ölçütleri geçerli değil. Bu dört
+// bölgenin "Neden önemli?" metni (ölçü hikâyesinin son kartı ve bölge kartı) kayıt modunda değişir; ölçü girişi açık.
+// Kayıt modu sorgusu calc.js'ten kurulur (content.js bağımlılıksız kalır; sorgu yoksa kilo verme metni).
+let kayitSorgusu = () => false;
+export const kayitSorgusuKur = (f) => { kayitSorgusu = f; };
+export const OLCU_NEDEN_KAYIT = 'Hamilelikte bel ve yağ oranı ölçütleri geçerli değil. Ölçünü yine yazabilir, değişimi doktorunla konuşabilirsin.';
+for (const r of BOLGELER.filter((x) => ['boyun', 'bel', 'karin', 'kalca'].includes(x.id))) {
+  const { neden, onem } = r;
+  Object.defineProperty(r, 'neden', { enumerable: true, get: () => (kayitSorgusu() ? OLCU_NEDEN_KAYIT : neden) });
+  Object.defineProperty(r, 'onem', { enumerable: true, get: () => (kayitSorgusu() ? OLCU_NEDEN_KAYIT : onem) });
+}
 export const TUM_BOLGELER = [...BOLGELER, ...GIYIM_BOLGELERI];
 
 // Kısa dersler. Bugün ekranında her gün biri gösterilir.
@@ -186,7 +197,7 @@ export const SOZLUK = {
   denge: { baslik: 'Enerji dengesi', metin: 'Dün aldığın ile harcadığın kalori arasındaki fark. Şeridin sol tarafı açık (kilo verdirir), sağ tarafı fazla. Üçgen, planındaki günlük açık.' },
   seker: { baslik: 'Eklenen şeker', metin: 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır; bir küp şeker yaklaşık 4 g. Dünya Sağlık Örgütü (DSÖ) eklenen şekerin günde 25 g’ın altında kalmasını önerir; grafikteki çizgi bu sınır.' },
   suhedef: { baslik: 'Su hedefi', metin: 'Boş bırakırsan hedefe yakın referans kilona göre hesaplanır (35 ml/kg, 2–3,5 L) ve hareket ettiğin günlerde artar. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.' },
-  adimhedef: { baslik: 'Adım hedefi', metin: 'Adım hedefin son haftanın ortalamasından biraz fazlası; 3 gün kayıttan sonra sana göre ayarlanır. Küçük artışlar kalıcı olur.' },
+  adimhedef: { baslik: 'Adım hedefi', metin: 'Rehberli program sürerken hedefin ilk haftanın ortalamasından başlar ve her hafta 1.000 artar. Sonra son haftanın ortalamasından biraz fazlası olur; 3 gün kayıttan sonra sana göre ayarlanır. En çok 10.000, 60 yaş ve üstünde 8.000 adım.' },
   vucutyagi: { baslik: 'Vücut yağı', metin: 'ABD Donanması formülüyle boyun ve karın (kadınlarda boyun, bel ve kalça) ölçülerinden hesaplanır. ±3–4 puan sapabilir; değişimi izlemek için idealdir. Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.' },
   foto: { baslik: 'İlerleme fotoğrafları', metin: 'Tartı durduğunda en güçlü motivasyon aynadaki değişimdir. İki haftada bir ön, yan ve arkadan çek; önceki fotoğraf kamerada yarı saydam görünür, aynı pozu kolayca yakalarsın. Fotoğraflar yalnızca bu telefonda durur, hiçbir yere gönderilmez.' },
   kuvvet: { baslik: 'Ev kuvvet programı', metin: 'Kilo verirken kasını korumak için ekipmansız, eklem dostu 7 hareket. İlk iki hafta haftada 2, sonra 3 gün; yaklaşık 20 dakika. Rehberli programın 3. haftasında başlar; istersen hemen başlayabilirsin.' },
@@ -216,7 +227,10 @@ const G = {
   ozet: { id: 'ozet', metin: 'Haftanın özetine bak', kontrol: 'ozet', eylem: 'ozet', nasil: 'Bu hafta kaç gün yazdın, ortalama ne kadar yedin, kilonun yönü ne? Özet sana bir sonraki hafta için tek bir öneri verir.' },
 };
 G.antrenman = { id: 'antrenman', metin: 'Ev antrenmanı (~20 dakika)', kontrol: 'antrenman', eylem: 'antrenman', nasil: 'Sandalye, duvar, basamak ve su şişeli bir çantayla 7 hareket. Ekran seni adım adım yönlendirir, setler arasında dinlenme sayar. Ağrı olursa her hareketin kolay alternatifi var. Antrenman kalori hedefini artırmaz; amacı kilo verirken kasını korumak.' };
-G.adimHedef = { id: 'adim', metin: 'Bu haftanın adım hedefine ulaş', kontrol: 'adimHedef', eylem: 'adim', nasil: 'Hedef ilk haftaki ortalama adımından başlar ve her hafta 1.000 artar (en fazla 10.000). Telefonundaki sağlık uygulamasındaki adımı akşam buraya yaz ya da Health Connect bağlıysa kendiliğinden gelir. Hava uygun değilse evde: koridorda tempolu yürü, yerinde yürü, merdiven in-çık.' };
+G.adimHedef = { id: 'adim', metin: 'Bu haftanın adım hedefine ulaş', kontrol: 'adimHedef', eylem: 'adim', nasil: 'Hedef ilk haftaki ortalama adımından başlar ve her hafta 1.000 artar (en fazla 10.000; 60 yaş ve üstünde 8.000). Bugün’deki adım kutusu aynı hedefi gösterir. Telefonundaki sağlık uygulamasındaki adımı akşam buraya yaz ya da Health Connect bağlıysa kendiliğinden gelir. Hava uygun değilse evde: koridorda tempolu yürü, yerinde yürü, merdiven in-çık.' };
+// Sıra 9 / P1-10: yüksek tansiyonda haftada bir ölçüm görevi (programın her haftasının 2. günü, sonra da aynı döngü;
+// program.js gununGorevleri ekler). Hamilelik ve emzirmede de geçerli (kilo verme görevi değil).
+export const TANSIYON_GOREVI = { id: 'tansiyon', metin: 'Tansiyonunu ölç (haftada bir)', kontrol: 'tansiyon', eylem: 'tansiyon', nasil: 'Sabah, kahvaltıdan ve ilaçtan önce ölç. 5 dakika oturup dinlen, kolun kalp hizasında olsun, konuşma. Bir dakika arayla iki kez ölç, ikisini de yaz. İki ölçümde de 140/90 ve üstü çıkarsa Kiloa doktora görünmeni söyler.' };
 const kart = (id, metin) => ({ id: 'kart-' + id, metin, kontrol: 'kart:' + id, eylem: 'kart:' + id });
 const adim = (n) => ({ id: 'adim', metin: `${n.toLocaleString('tr-TR')} adım at`, kontrol: `adim:${n}`, eylem: 'adim', nasil: 'Telefonundaki sağlık uygulamasında günlük adımına bak, akşam buraya yaz. Adımı artırmanın kolay yolları: telefonla konuşurken yürü, bir durak önce in, asansör yerine merdiven, yemekten sonra kısa tur.' });
 const yuru = (dk) => ({ id: 'yuruyus', metin: dk <= 10 ? 'Yemekten sonra 10 dakika yürü' : `${dk} dakika tempolu yürü`, kontrol: `yuruyus:${dk}`, eylem: 'hareket', nasil: 'Konuşabileceğin ama şarkı söyleyemeyeceğin hızda yürü. Bölebilirsin: üç kez 10 dakika da sayılır. “Hareket ekle”den yürüyüşü seç; Kiloa kaç kalori yaktığını hesaplar.' });
@@ -288,7 +302,9 @@ export const TAKASLAR = [
   { kaynak: ['cikolata-sutlu'], yerine: 'cikolata-bitter', olcu: 'ayni', neden: 'bitter çikolata', lif: true },
 ];
 
-export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu = 0 } = {}) {
+// Sıra 9 / P1-2: ölçü günü dışarıdan gelir (calc.js olcuGunuMu, tek kaynak; bildirim ve Ölçüm ekranıyla aynı gün).
+// Eskiden "programGunu % 14 === 1" idi: programın 28. günündeki ölçünün ertesi günü (29.) yine ölçü günüydü.
+export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu = 0, olcuGunu = false } = {}) {
   // Bakım: haftalık tartı (pazartesi), aylık ölçü (ayın ilk günü); her gün tartı ve ölçü yükü yok.
   if (bakim) {
     if (ayinGunu === 1) return { baslik: 'Aylık ölçü', gorevler: [G.olcu, G.hedef] };
@@ -296,7 +312,7 @@ export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu
     if ([2, 4, 6].includes(haftaGunu)) return { baslik: 'Antrenman günü', gorevler: [G.antrenman, G.hedef] };
     return { baslik: 'Bakım günü', gorevler: [G.hedef, haftaGunu === 0 ? G.hazirlik : G.su] };
   }
-  if (programGunu % 14 === 1) return { baslik: 'Ölçü günü', gorevler: [G.tarti, G.olcu, G.hedef] };
+  if (olcuGunu) return { baslik: 'Ölçü günü', gorevler: [G.tarti, G.olcu, G.hedef] };
   if (haftaGunu === 1) return { baslik: 'Haftalık değerlendirme', gorevler: [G.tarti, G.ozet, G.hedef] };
   // Salı, perşembe, cumartesi ev antrenmanı (haftada 3).
   if ([2, 4, 6].includes(haftaGunu)) return { baslik: 'Antrenman günü', gorevler: [G.tarti, G.antrenman, G.hedef] };
@@ -312,6 +328,11 @@ export const KAYIT = {
   cumle: 'Hamilelik ve emzirme döneminde kilo vermeye yönelik hedef koymuyoruz.',
   not: 'Ne kadar yiyeceğini ve kilo değişimini doktorunla ya da diyetisyeninle belirle; Kiloa kayıtlarını tutar.',
   harcama: 'günlük harcaman',
+  // Sıra 0b (H1–H3): kapanan kartların yerine gelen satırlar
+  oruc: 'Hamilelik ve emzirmede aralıklı oruç önerilmez.',
+  ramazan: 'Hamilelik ve emzirmede oruç önerilmez, bu yüzden Ramazan modu kapalı. Oruç tutmayı düşünüyorsan önce doktorunla konuş.',
+  olcut: 'Hamilelikte bel ve yağ oranı ölçütleri geçerli değil.',
+  kuvvet: 'Başlamadan önce doktorunla konuş.',
 };
 export const KAYIT_HAFTALARI = [1, 2, 3, 4].map((no) => ({
   no, ad: no === 1 ? 'Kayıt haftası' : `${no}. kayıt haftası`,

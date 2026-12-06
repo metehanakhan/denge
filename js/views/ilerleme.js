@@ -113,7 +113,8 @@ export function render(kok) {
   const nasil = '<button class="hikaye-bag" data-hikaye="harcama-nasil">Nasıl?</button>';
   if (kayit) {
     // Kayıt modunda harcama tartı trendinden öğrenilmez (gebelikte tartı artışı beklenir); yalnız formül
-    tdeeIcerik = `<p>Formülle tahmini: <b>${sayi(formul)} kcal</b>.</p>
+    // Sıra 9 / P1-9: Bugün'deki "Harcaman ≈N kcal" ile aynı sayı (kayıt planının hedefi = formülle harcama, 10'a yuvarlı)
+    tdeeIcerik = `<p>Formülle tahmini harcaman: <b>≈${sayi(pl.hedef)} kcal</b>.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Hamilelik ve emzirmede ihtiyaç değişir; ne kadar yiyeceğini doktorunla belirle.</p>`;
   } else if (!u || u.tdee == null) {
     tdeeIcerik = `<p>İlk tartından sonra öğrenmeye başlar. Formül: <b>${sayi(formul)} kcal</b>. ${nasil}</p>`;
@@ -131,7 +132,7 @@ export function render(kok) {
         ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
   } else {
-    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal, formülle yarı yarıya.` : 'Hedef şimdilik formülle hesaplanıyor.';
+    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal. Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal (bununla formülün ortası).` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>
@@ -209,7 +210,8 @@ export function render(kok) {
   // Kilo dışı ilerleme (form testi + bel) ve kas koruma
   const ff = formFarki(s);
   const { son: sonOl, ilk: ilkOl } = sonOlcumler();
-  const belFark = sonOl.bel != null && ilkOl.bel != null ? sonOl.bel - ilkOl.bel : null;
+  // Sıra 0b (H2): hamilelikte bel değişimi ilerleme ölçütü değil; kayıt modunda bel satırı yok
+  const belFark = !kayit && sonOl.bel != null && ilkOl.bel != null ? sonOl.bel - ilkOl.bel : null;
   const fz = formZamani(s);
   const nd = nabizDususu(s, bugun);
   const nsvSatir = (ad, ilk, son, fark, birim, iyi) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${ondalik(ilk)} – ${ondalik(son)} ${birim}</span></span><span class="sag-deger ${iyi ? 'iyi' : iyi === false ? 'uyari' : ''}">${isaretli(fark)}${birim ? `<span class="birim">${birim}</span>` : ''}</span></div>`;
@@ -248,7 +250,8 @@ export function render(kok) {
   const oBas = tumO[0] && oBasHam < tumO[0].t ? tumO[0].t : oBasHam;
   const olcuNoktalar = tumO.filter((x) => x.t >= oBas && x.t <= oBit);
   const oFark = tumO.length >= 2 ? tumO.at(-1).y - tumO[0].y : null;
-  const olcuKart = ayrintiKart('olcu', { ikonAd: 'mezura', baslik: `Ölçü değişimi: ${esc(bolgeAd)} <span class="g-donem">(cm)</span>`, deger: oFark != null ? `${sayiYaz(oFark, 1)} cm` : '', sinif: 'g-kart', veri: 'data-tur="olcu"' }, `
+  // Sıra 0b (H2): kayıt modunda (hamilelik / emzirme) "Ölçü değişimi" kartı yok; ölçü girişi Ölçüm'de açık
+  const olcuKart = kayit ? '' : ayrintiKart('olcu', { ikonAd: 'mezura', baslik: `Ölçü değişimi: ${esc(bolgeAd)} <span class="g-donem">(cm)</span>`, deger: oFark != null ? `${sayiYaz(oFark, 1)} cm` : '', sinif: 'g-kart', veri: 'data-tur="olcu"' }, `
       <div class="g-bas"><span></span><a class="metin-dugme" href="#/vucut">Manken</a></div>
       <div class="cip-sira" data-olcu-cipler style="margin-block:var(--b-2) var(--b-1)">${BOLGELER.filter((r) => sonO[r.id] != null || r.id === 'bel').map((r) => `<button class="cip" data-olcu="${r.id}" aria-pressed="${r.id === olcuBolge}">${r.ad}</button>`).join('')}</div>
       <div class="g-ana"><div class="g-ana-sol"><div class="g-deger" data-g-deger>${tumO.length ? ondalikSabit(tumO.at(-1).y) : '—'}<small>cm</small></div><div class="g-aciklama" data-g-alt>${tumO.length ? `${tarihYaz(tumO.at(-1).t, true)}, son ölçü` : 'Henüz ölçü yok'}</div></div>

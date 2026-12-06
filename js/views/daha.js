@@ -81,7 +81,7 @@ export function render(kok) {
         ${satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length + ' hatırlatma açık' : 'APK sürümünde')}
         ${satir('hc', 'saat', 'Health Connect', !hcDestek() ? 'Saat ve tartı, APK sürümünde otomatik' : hcBagli() ? `Saat ve tartı bağlı, son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—'}` : 'Saat ve tartı bağlı değil')}
         ${satir('gorunum', 'gorunum', 'Tema ve simge', `${({ koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' })[p.tema || 'koyu']} tema, simge ${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}`)}`, ' data-grup="uygulama"')}
-      ${ramazanMi() ? '' : orucKart(s)}
+      ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
     </div>
     <div class="yigin" style="gap:var(--b-4)">
       ${grup('Araçlar', `
@@ -203,6 +203,9 @@ function programOzet(s) {
 }
 
 // ---------- Oruç ----------
+// Sıra 0b (H1, güvenlik): hamilelikte ve emzirmede (kayıt modu) aralıklı oruç kartı yok, yerine tek satır.
+// Süren oruç kayıt moduna geçişte durdurulur (store.js kayitDuzelt).
+const ORUC_KAYIT = `<section class="kart satir" style="gap:var(--b-3)" data-oruc-kayit>${ikon('saat')}<p class="ikincil esnek">${KAYIT.oruc}</p></section>`;
 function orucKart(s) {
   const o = s.oruc;
   const plan = o.plan || 16;
@@ -349,6 +352,7 @@ function profilAc() {
     sayfa.querySelectorAll('[data-dag]').forEach((x) => { dag[x.dataset.dag] = parseInt(x.value, 10) || 0; });
     const dagTop = Object.values(dag).reduce((a, b) => a + b, 0);
     if (dagTop !== 100 || Object.values(dag).some((x) => x < 0)) { bildir(`Öğün yüzdelerinin toplamı 100 olmalı (şu an ${dagTop})`); return; }
+    const orucSuruyordu = !!store.get().oruc?.baslangic;
     store.guncelle((s) => {
       s.profil.ogunDagilim = dag;
       s.profil.saglik = { ...p.saglik, hamile: p.cinsiyet === 'k' && !!p.saglik.hamile };
@@ -360,7 +364,8 @@ function profilAc() {
       s.profil.proteinElle = p.saglik.bobrek && proteinSecim === 'doktor' && proteinDeger >= 20 && proteinDeger <= 250 ? proteinDeger : null;
       if (kademeVar) s.profil.proteinTam = !!p.proteinTam;
     });
-    bildir('Profil güncellendi');
+    // Sıra 0b (H1): kayıt moduna geçişte süren oruç durdurulur (store.js kayitDuzelt); kullanıcıya söylenir
+    bildir(orucSuruyordu && !store.get().oruc?.baslangic ? 'Profil güncellendi. Aralıklı oruç durduruldu: hamilelik ve emzirmede önerilmez.' : 'Profil güncellendi');
     kapat();
   });
 }
@@ -379,8 +384,8 @@ function hesapAc() {
       <div><p class="bolum-baslik">Beden kitle indeksi</p><div class="liste">
         ${satir('BKİ', ondalik(b), `${ondalikSabit(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
         ${satir('Sağlıklı aralık (18,5–24,9)', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
-        ${[25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalikSabit(bkiKilo(x, p.boy))} kg`, `${ondalikSabit(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
-      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.</p></div>
+        ${kayit ? '' : [25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalikSabit(bkiKilo(x, p.boy))} kg`, `${ondalikSabit(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
+      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">${kayit ? `BKİ kas kütlesini ayırmaz. ${KAYIT.olcut}` : 'BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.'}</p></div>
       <div><p class="bolum-baslik">Enerji</p><div class="liste">
         ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `${tire("Mifflin-St Jeor")}: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
         ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
@@ -401,7 +406,11 @@ function hesapAc() {
 
 // ---------- Bilgi kartları ----------
 // Sıra 0: hamilelik / emzirmede kilo vermeye yönelik bilgi kartları listelenmez
-const KAYIT_DISI_KARTLAR = new Set(['hafta-sonu', 'plato', 'kucuk', 'kotu-gun']);
+// Sıra 0b (H4): yağ oranı, bel hedefi ve oruç konulu kartlar da (bilgi kartı "olcu": "bel küçülmeye devam eder";
+// hikâyeler aralıklı oruç, yağ oranı, sözlükte vücut yağı ve bel / boy). Sözlük terimleri Yardım'da da süzülür.
+// Sözlükteki "Hedefe yolculuk" ve "Enerji dengesi" de (Sıra 0'da hamile-yasak.mjs'te ulaşılmaz sayılıyordu; Yardım'dan açılıyordu).
+export const KAYIT_DISI_KARTLAR = new Set(['hafta-sonu', 'plato', 'kucuk', 'kotu-gun',
+  'olcu', 'zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy', 'sozluk-yolculuk', 'sozluk-denge']);
 const bilgiKartlari = () => (kayitModu() ? BILGI_KARTLARI.filter((k) => !KAYIT_DISI_KARTLAR.has(k.id)) : BILGI_KARTLARI);
 function kartlarAc() {
   sayfaAc({
@@ -588,7 +597,7 @@ function yardimAc() {
     icerik: `
       <button class="dugme tam" data-tur-yeniden>${ikon('ampul', 'k')} Tanıtım turunu yeniden başlat</button>
       <p class="ikincil kucuk">Bugün, Öğünler, Ölçüm ve İlerleme ekranlarını ilk açtığında kısa bir tur yeniden gösterilir.</p>
-      <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).map(([id, t]) => `
+      <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).filter(([id]) => !(kayitModu() && KAYIT_DISI_KARTLAR.has('sozluk-' + id))).map(([id, t]) => `
         <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b><span>${esc(t.metin.slice(0, 70))}…</span></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
   });
   sayfa.addEventListener('click', (e) => {

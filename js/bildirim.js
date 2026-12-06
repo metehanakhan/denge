@@ -3,7 +3,8 @@
 // her açılışta ve veri değişince yeniden planlanır.
 import { store, anahtar, gunEkle, gunFarki, tarihten, gunOku, ramazanMi } from './store.js';
 import { modDurumu, ramazanSaatleri } from './mod.js';
-import { suHedefi, sonOlcumler } from './calc.js';
+import { suHedefi, sonrakiOlcuGunu, tamamlanmis, kayitGunu } from './calc.js';
+import { gununGorevleri } from './program.js';
 import { eklenti, yerel } from './surum.js';
 
 export const HATIRLATMA_VARSAYILAN = {
@@ -18,9 +19,9 @@ export const HATIRLATMA_VARSAYILAN = {
 export const HATIRLATMALAR = [
   { id: 'tarti', kod: 1, ad: 'Sabah tartısı', acik: 'Her gün, tuvaletten sonra ve kahvaltıdan önce.' },
   { id: 'ogle', kod: 2, ad: 'Öğle kaydı', acik: 'Öğle yemeğini yazmayı hatırlat. Öğle zaten yazıldıysa gelmez.' },
-  { id: 'aksam', kod: 3, ad: 'Akşam kaydı ve günü tamamla', acik: 'Gün tamamlandıysa gelmez.' },
-  { id: 'haftalik', kod: 4, ad: 'Haftalık değerlendirme', acik: 'Her pazartesi.' },
-  { id: 'olcu', kod: 5, ad: 'Ölçü günü', acik: 'Son ölçünden iki hafta sonra.' },
+  { id: 'aksam', kod: 3, ad: 'Akşam kaydı ve günü tamamla', acik: 'Gün tamamlandıysa gelmez. Birkaç gün yazmazsan 3. ve 7. günde bir kez hatırlatır.' },
+  { id: 'haftalik', kod: 4, ad: 'Haftalık değerlendirme', acik: 'Programda haftanın özet gününde, sonra her pazartesi.' },
+  { id: 'olcu', kod: 5, ad: 'Ölçü günü', acik: 'Programın ölçü günlerinde, sonra son ölçünden iki hafta sonra.' },
   { id: 'su', kod: 6, ad: 'Su', acik: 'Gün içinde aralıklarla. Hedefe ulaşınca susar.' },
 ];
 
@@ -48,10 +49,17 @@ export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()
     if (zaman <= simdi) return;
     plan.push({ id: kod * 100 + gunNo * 10 + slot, baslik, metin, zaman, rota });
   };
-  // Ölçü günü: son ölçüden (yoksa programın başından) 14 gün sonra; gecikmişse en yakın gün.
-  const sonOlcu = Object.values(sonOlcumler().tarih).sort().pop() || s.program?.baslangic || s.profil.baslangicTarih || bugun;
-  let olcuGunu = gunEkle(sonOlcu, 14);
-  if (olcuGunu < bugun) olcuGunu = bugun;
+  // Ölçü günü (Sıra 9 / P1-2): rutin görev ve Ölçüm ekranıyla aynı gün (calc.js sonrakiOlcuGunu, tek kaynak)
+  const olcuGunu = sonrakiOlcuGunu(bugun, s);
+  // Sıra 9 / P1-12: haftalık değerlendirme o günün görevlerinde "Haftanın özetine bak" varsa (program sürerken 7., 14., 21.,
+  // 28. gün; sonra rutinin pazartesisi, bakımda pazartesi). Program kapalıysa pazartesi.
+  const haftalikGun = (a) => { const gg = s.program?.aktif ? gununGorevleri(a) : null; return gg ? gg.gorevler.some((g) => g.kontrol === 'ozet') : tarihten(a).getDay() === 1; };
+  // Sıra 9 / P1-12: dönüş hatırlatması. Son kayıt gününden sonra 3. ve 7. gün (hiç kayıt yoksa), akşam saatinde bir kez;
+  // o gün olağan akşam bildirimi gelmez. Uygulama açılınca ve veri değişince yeniden planlanır (kayıt girilince kalkar).
+  let sonKayit = null;
+  for (let i = 0; i < 60 && !sonKayit; i++) { const d = gunEkle(bugun, -i); if (kayitGunu(d, s)) sonKayit = d; }
+  const donusGunleri = sonKayit && ay.aksam.acik ? [3, 7].map((n) => ({ n, a: gunEkle(sonKayit, n) })).filter((x) => x.a >= bugun && gunFarki(bugun, x.a) <= gunSayisi) : [];
+  for (const d of donusGunleri) ekle(8, d.n, 0, d.a, ay.aksam.saat, 'Kaldığın yerden devam', 'Bugün tek bir öğün yazman yeter; seri yeniden başlar.', 'bugun');
 
   for (let i = 0; i < gunSayisi; i++) {
     const a = gunEkle(bugun, i);
@@ -63,8 +71,9 @@ export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()
     const tartiGunu = !bakim || tarihten(a).getDay() === 1;
     if (ay.tarti.acik && !tartildi && tartiGunu) ekle(1, i, 0, a, rz ? rz.tarti : ay.tarti.saat, 'Tartı zamanı', rz ? 'İftardan önce, her gün aynı saatte tartıl.' : bakim ? 'Haftalık bakım tartısı: tuvaletten sonra, kahvaltıdan önce.' : 'Tuvaletten sonra, kahvaltıdan önce tartıl. Bir dakika sürer.', 'bugun?tarti=1');
     if (!rz && ay.ogle.acik && !(g?.ogun?.ogle?.length)) ekle(2, i, 0, a, ay.ogle.saat, 'Öğle yemeğini yazdın mı?', 'Yemekten hemen sonra yazmak en kolayı.', 'ogunler?ekle=1');
-    if (ay.aksam.acik && !g?.tamam) ekle(3, i, 0, a, rz ? rz.gunuTamamla : ay.aksam.saat, 'Günü tamamla', rz ? 'İftarı ve gece yediklerini yaz, “Günü tamamla”ya dokun. Sahuru yarın sabaha yazarsın.' : 'Akşam yemeğini yaz ve “Günü tamamla”ya dokun.', 'ogunler');
-    if (ay.haftalik.acik && tarihten(a).getDay() === 1) ekle(4, i, 0, a, rz ? rz.haftalik : ay.haftalik.saat, 'Haftalık değerlendirme', 'Geçen haftana bir bak: ne iyi gitti, neyi değiştireceksin?', 'bugun?ozet=1');
+    // Sıra 9 / P1-12: üç ana öğün yazıldıysa gün kendiliğinden tamamlanmış sayılır (calc.js tamamlanmis): akşam bildirimi gelmez
+    if (ay.aksam.acik && !g?.tamam && !tamamlanmis(a) && !donusGunleri.some((d) => d.a === a)) ekle(3, i, 0, a, rz ? rz.gunuTamamla : ay.aksam.saat, 'Günü tamamla', rz ? 'İftarı ve gece yediklerini yaz, “Günü tamamla”ya dokun. Sahuru yarın sabaha yazarsın.' : 'Akşam yemeğini yaz ve “Günü tamamla”ya dokun.', 'ogunler');
+    if (ay.haftalik.acik && haftalikGun(a)) ekle(4, i, 0, a, rz ? rz.haftalik : ay.haftalik.saat, 'Haftalık değerlendirme', 'Geçen haftana bir bak: ne iyi gitti, neyi değiştireceksin?', 'bugun?ozet=1');
     if (ay.olcu.acik && a === olcuGunu) ekle(5, i, 0, a, rz ? rz.olcu : ay.olcu.saat, 'Ölçü günü', 'Mezurayı al: boyun, bel, karın, kalça. Beş dakika.', 'vucut?olcu=1');
     // Eğer–o zaman planları: saati olanlar o gün o saatte hatırlatılır (en fazla 10)
     (s.egerPlanlari || []).filter((p) => p.saat && !p.neden && (!p.gunler.length || p.gunler.includes(tarihten(a).getDay()))).slice(0, 10)
