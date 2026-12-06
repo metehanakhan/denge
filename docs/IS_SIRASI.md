@@ -49,7 +49,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - P0-4: Haftalık bütçe öğrenme haftası günlerini saymasın. Bütçe haftası 2. haftanın ilk günü başlar.
    - P0-5: `erkenYanit` eşiği planın beklediği hıza göre olsun (beklenen kaybın %50'si); sabit %2 kalksın. Şeker ilaçlı ve yumuşak açıklı kullanıcıda yanlış uyarı çıkmasın.
    - Her biri için birim testi ve sahte tarihli senaryo.
-4b. [ ] **[DÜZELT 07:15] C28 program alt sayfası, 360 px (on/1.15.0).** Koordinatörün temiz bulut koşusunda `denetim8-tarayici` C28 düştü: "yeni koyu 360: program alt sayfasında düğmeler ayrı sırada (64)". Ölçü: "Baştan başlat" 117 px, "Görev kartını gizle" 182 px, kap 310 px. Aradaki boşlukla birlikte 1 px taşıyor; sonuç yazı tipi ölçüsüne göre değişiyor, A'nın makinesinde geçiyor. Ekranda "Baştan başlat" solda yalnız bağlantı, düğme bir alt satırda sağda kalıyor.
+4b. [HAZIR c9023d0, on/1.15.0 birleşme 25514b9, on/1.16.0 7e599cb] **[DÜZELT 07:15] C28 program alt sayfası, 360 px (on/1.15.0).** Koordinatörün temiz bulut koşusunda `denetim8-tarayici` C28 düştü: "yeni koyu 360: program alt sayfasında düğmeler ayrı sırada (64)". Ölçü: "Baştan başlat" 117 px, "Görev kartını gizle" 182 px, kap 310 px. Aradaki boşlukla birlikte 1 px taşıyor; sonuç yazı tipi ölçüsüne göre değişiyor, A'nın makinesinde geçiyor. Ekranda "Baştan başlat" solda yalnız bağlantı, düğme bir alt satırda sağda kalıyor.
    - Düzeltme: iki eylem her yazı tipinde aynı satıra sığsın, en az 16 px pay kalsın. Öneri: "Görev kartını gizle" yerine "Kartı gizle", ya da ikincil eylemi metin bağlantısı yapıp iki öğeyi `space-between` dizmek.
    - Test, yazı tipinden bağımsız payı da denetlesin (`toplam genişlik ≤ kap − 16`).
    - Önce/sonra: 360/390/412, iki tema, yeni ve demo.
@@ -59,7 +59,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Tarif kartında "neden hafif" satırı ve karşılaştırma.
    - Birim testi: her tarifin porsiyon kcal'i belgedeki tablonun ±2 kcal içinde.
    - Haftalık menü yeni tarifleri de kullanır.
-6b. [ ] **[DÜZELT 09:05] Planım ekleri (on/1.16.0).**
+6b. [HAZIR a107ebc, on/1.16.0 birleşme ff33847] **[DÜZELT 09:05] Planım ekleri (on/1.16.0).**
    - (a) **Tek kaynak adım hedefi:** 60 yaş üstünde plan 8.000 adım derken Adım kartı 10.000 gösteriyor. Adım kartı, görev ve plan aynı `adimHedefi()`'nden okusun; 60 yaş üstünde 8.000 (Paluch 2022: 60 yaş üstü 6.000–8.000). Testte 59 ve 61 yaş.
    - (b) **K8 kararı:** Bugün'deki plan satırı simge ve sayıya iner, en çok 4 kelime (ör. yürüyüş simgesi "30 dk", su simgesi "2,5 L"); 120 kelime sınırı değişmez. K8 kapısına 1.–30. gündeki dolu bir kullanıcı profili eklenir (ör. `yolculuk-15`); o profil de ≤ 120. `tarti-30` 181 ayrı sorun, Sıra 9'a P1 olarak eklenir.
    - (c) 30 gün takviminde ay geçişinde ay adı ("23 Eki", "1 Kas"). Lejanda "yapıldı / yapılmadı / bugün" anahtarı.
@@ -76,18 +76,18 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - `hikaye-tasma` temiz olmalı.
    - Planın "günün dersi" alanına bağlanır.
    - Sürüm: Koç paketi 1.16.0'a girer, 1.15.0 kalıcı sürümünü bekletmez.
-8. [HAZIR d8104cd, dal claude/anlatim-cilasi-e6d14b] [TEFTİŞ BEKLİYOR 09:55, koordinatör: dal eski on/1.15.0 tabanında (d5ffdca7; Sıra 2, 3, 4 ve 0b yok). Önce on/1.15.0 39d8629 ve sonrasına birleştirilsin; hikayeCizim, hikayeler ve views/* çakışmaları anlatım tarafı korunarak, güvenlik (KAYIT_DISI_KARTLAR, hamile-yasak) tarafı ezilmeden çözülsün. Birleşmeden sonra hamile taraması, hikaye-tasma --a1 ve K8 koşulsun. Koordinatör kart kart teftişi birleşmiş uçta yapar. Veri düzeltmeleri (küp şeker 2,8 g, yemek kaşığı yağ 13,5 g) uygun] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
+8. [BİRLEŞTİ on/1.15.0 a718721 + düzeltmeler 25bd08c, a3f723e; on/1.16.0 a8a2a05; kart kart teftiş bekliyor] [HAZIR d8104cd, dal claude/anlatim-cilasi-e6d14b] [TEFTİŞ BEKLİYOR 09:55, koordinatör: dal eski on/1.15.0 tabanında (d5ffdca7; Sıra 2, 3, 4 ve 0b yok). Önce on/1.15.0 39d8629 ve sonrasına birleştirilsin; hikayeCizim, hikayeler ve views/* çakışmaları anlatım tarafı korunarak, güvenlik (KAYIT_DISI_KARTLAR, hamile-yasak) tarafı ezilmeden çözülsün. Birleşmeden sonra hamile taraması, hikaye-tasma --a1 ve K8 koşulsun. Koordinatör kart kart teftişi birleşmiş uçta yapar. Veri düzeltmeleri (küp şeker 2,8 g, yemek kaşığı yağ 13,5 g) uygun] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
 9. [HAZIR 8841f01, birleşme e90c985] **30 günlük yolculuk P1 (12 madde):** Denetim notundaki sırayla, ayrı commit'ler. Önce aynı ekranda iki adım hedefi ve ölçü gününün üç yerde farklı olması (tutarlılık), sonra kalanlar.
-10. [ ] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
+10. [HAZIR 7ceaacf; yalnız on/1.16.0'a birleşti 26e4680, on/1.15.0'a girmedi (hedef 1.15.1)] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
 11. [HAZIR ff3a574 (is/c)] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
 12. [ ] **Ajan görevleri teftişi (koordinatör):** "Ajan görevleri" bölümündeki her işin kapsamı ve sonucu.
 
 ### Sonraki dalga (koordinatör planı, 6 Aralık 01:55): Sıra 12'den sonra ya da boşta kalan ajanlar için
 Sıra boşalmasın diye eklendi. Bir ajan boştaysa ve yukarıdaki maddeler başka ajanlarda sürüyorsa buradan, aynı dosyalara dokunmayan bir iş al. Her biri ANA_PLAN'daki tasarımıyla yapılır; tasarım onayı koordinatörde.
 
-13. [ ] **1.16.0 Z2, İlerleme sekmeleri** (ANA_PLAN §3.1 ve §3.1a): Özet / Kilo / Beslenme / Vücut; sekme başına ≤ 220 kelime.
+13. [HAZIR 6d3e877, on/1.16.0 birleşme 63a2904] **1.16.0 Z2, İlerleme sekmeleri** (ANA_PLAN §3.1 ve §3.1a): Özet / Kilo / Beslenme / Vücut; sekme başına ≤ 220 kelime.
 14. [HAZIR f0fa62b, on/1.16.0 77b8468] **1.16.0 Y6, dışarıda ya da misafirlikte yemek** (§3.2). Koç paketi dersi 8 ("Dışarıda yemek") ile aynı veriyi kullanır.
-15. [ ] **1.16.0 Y7, bakımda +2 kg erken uyarı** (§3.3).
+15. [HAZIR ce11a10, on/1.16.0 birleşme 50c03b1; son commit'te HAZIR yazısı yok, ajan raporu notlarda] **1.16.0 Y7, bakımda +2 kg erken uyarı** (§3.3).
 16. [ ] **1.16.0 Z4a, adım eğilimiyle hızlanan harcama** (§3.7). Koordinatör girdisi (`referans.py` ve vektör) gelene kadar yalnız arayüz iskeleti ve testler.
 17. [ ] **1.16.0 Z6-F2, kalan 11 gövde ölçüsü klibi** (§3.5).
 18. [HAZIR 884b69c, on/1.16.0 7eb7e6a] **1.16.0 Z6-F4, ürüne göre beden** (§3.4).
@@ -102,8 +102,8 @@ Kurallar:
 ## G penceresi: Görsel tarifler (ayrı Claude Code oturumu, kullanıcı 6 Aralık 03:36'da açtı)
 Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sırasına dokunmaz. Döngü, gizlilik ve gönderim kuralları yukarıdakilerle aynı. Rapor notlara "G —" başlığıyla yazılır.
 - Dal: `gorsel/tarifler`. Taban: `on/1.15.0`'ın son ucu; her gün bir kez on/1.15.0'dan alır. Dokunduğu dosyalar: `foods.js` (yalnız yeni malzemeler ve görsel alanları), `tarifler.js`, tarif ve besin ayrıntı ekranları, `img/yemek/`, `img/malzeme/`, `docs/gorsel/`.
-- G1. [ ] Liste: `docs/gorsel/LISTE.md` (tarifli ve fotoğraflı kayıtlar). Fotoğraf kaynak kuralları: KOC_PAKETI §5.2.
-- G2. [ ] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
+- G1. [HAZIR 4aee4da] Liste: `docs/gorsel/LISTE.md` (tarifli ve fotoğraflı kayıtlar). Fotoğraf kaynak kuralları: KOC_PAKETI §5.2.
+- G2. [HAZIR 67174de, on/1.15.0'a birleşti 1997562 (kullanıcı "uygula artık"); G PİLOT — ONAY BEKLİYOR, rapor notlarda] Pilot 10 yemek: fotoğraf, malzeme, hazırlanış, ±%10 hassasiyet testi, yeni besin ayrıntı sayfası (§5.1, §5.5). "G PİLOT — ONAY BEKLİYOR".
 - G3. [ ] KOÇ PAKETİ 1'in 19 tarifine fotoğraf ve görsel tarif sayfası. **Tarif ve malzeme verisini A'nın Sıra 5 ajanı (`sira5/hafif-tarifler`) yazıyor; G veriyi yeniden yazmaz.** O dal birleşince üstüne kurulur. Fotoğraflar §5.2 "tek tip set" kuralına uyar.
 - G4. [ ] Kalan yemekler 30'arlı partilerle, her parti "G PARTİ n — ONAY BEKLİYOR".
 - G5. [ ] Tek malzeme fotoğrafları (ortak set) ve "Fotoğraf kaynakları" sayfası; 4 emojinin değiştirilmesi.
@@ -112,6 +112,7 @@ Kullanıcı önceliği. Yalnız bu iş. A bu maddelere dokunmaz; G de A'nın sı
 (A buraya kullanıcının verdiği görevleri tarih, saat ve kullanıcının sözleriyle yazar. Bu akşam açılan `claude/anlatim-cilasi-e6d14b` çalışma kopyasının görevi de buraya yazılsın.)
 
 Saatler Türkiye saati (sohbet kaydının zaman damgasından).
+- [HAZIR 1997562] **6 Aralık (G penceresi)** · "projeye uyguladın mı resimleri ? uygulamadıysan uygula artık" → `gorsel/tarifler` (G1, G2 pilotu) on/1.15.0'a birleştirildi. Push, etiket ve APK yok; yayın koordinatörün GÖNDER satırını bekler. Koordinatör 1.15.0 teftişinde bu ekranı da görür; reddederse birleşme geri alınır.
 - [HAZIR] **5 Aralık 14:05** · "pencerelere görevlerini bildir geliştiryoruz" → çalışan ajanlara görevleri bildirildi; iş devam etti.
 - [HAZIR] **5 Aralık 14:07** · "Evet, temizle" (geçmiş temizliği ve force push onayı) → yapıldı; koordinatör "GEÇMİŞ TEMİZLİĞİ KABUL" yazdı. Kullanıcıya kalan: GitHub Destek talebi (`../eski-commitler.txt`).
 - [ ] **5 Aralık 23:14** · "ne durumdayız geliştirme var mı hintler gitti yerini daha profesyonel anlatılar aldı mı tüm anlatımlar aynı gözüküyor herbizi özel olmalı konuyla alakalı olmalı özen gösterelim görev ver bir pencereye işi sadece o olsun detayları mükemmeleştirmek olsun amacı"
@@ -125,7 +126,10 @@ Saatler Türkiye saati (sohbet kaydının zaman damgasından).
 - [HAZIR] **6 Aralık ~00:30** · "diğer pencere ne alemde sen ne bitirdin ne kaldı bana özet vermeni istiyorum" → özet verildi.
 - [HAZIR] **6 Aralık 00:34** · "docs/IS_SIRASI.md dosyasını oku, bundan sonra işlerini oradan al ve \"Döngü\" kurallarına uy. … Sıra boşalırsa dur ve \"SIRA BOŞ\" yaz." → bu bölüm ve Ajan görevleri yazıldı; Sıra 1'den devam.
 - [ ] **6 Aralık ~00:50** · "başına denetmen koydum ben yatıyorum durmak yok yarın sabah kontrol edicem denetmen Ne derse yap ara ara kontrol et gerekirse böl görevlere işleri ama eksiksiz yap bilgilendir ki denetmen de yapılan işleri görsün ve yeni iş versin" → A gece boyunca Sıra'yı Döngü kurallarıyla sürdürür, bu dosyayı ara ara yeniden okur, her işten sonra notlara rapor yazar.
-- [ ] **6 Aralık ~10:00** · "docs/IS_SIRASI.md'yi oku: Gönderim'deki v1.14.2-on GÖNDER maddesini uygula, sonra 4b ve 6b'yi ajanlara ver, Sıra 8'i on/1.15.0'a birleştir; döngüye devam et. ediceksin ama önce clear atmam lazım sohbete" → sohbet temizlenmeden önce devir notu yazıldı: `docs/SEF_DEVIR.md`. Temizlikten sonra bu sırayla yapılır.
+- [HAZIR v1.14.2-on, 4b, 6b; Sıra 8 birleşmesi ajanda] **6 Aralık ~10:00** · "docs/IS_SIRASI.md'yi oku: Gönderim'deki v1.14.2-on GÖNDER maddesini uygula, sonra 4b ve 6b'yi ajanlara ver, Sıra 8'i on/1.15.0'a birleştir; döngüye devam et. ediceksin ama önce clear atmam lazım sohbete" → sohbet temizlenmeden önce devir notu yazıldı: `docs/SEF_DEVIR.md`. Temizlikten sonra bu sırayla yapılır.
+
+- [ ] **6 Aralık ~11:30** · "kanka bir yeni sürüm canlıya alsana ne var ne yok göreyim bir tüm gece çalıştın neler değiştir görmek istiyorum canlıda" → A sordu; kullanıcı seçti: "Hepsi, ön sürüm APK" (on/1.15.0 + on/1.16.0 birleşik, v1.16.0-on Pre-release; main ve canlı site değişmez). Sonra koordinatörün KALICI GÖNDER v1.14.2 maddesi için de kullanıcı "Evet, canlıya al" dedi → v1.14.2 yayınlandı (Gönderim). **v1.16.0-on, koordinatör onayından geçmemiş arayüz içerir; kullanıcının açık isteğiyle yalnız ön sürüm olarak çıkar.**
+- [ ] **6 Aralık ~13:15** · "geliştirmeye devam ediyormuyuz" → durum verildi; iş sürüyor.
 
 - [ ] **6 Aralık 00:40** · "lütfen popüler tarifleri diyet için gerçek verileri büyük hassasiyet ile araştır bana öğretici bilgi dolu uygulama yap … yazdığın uygulama benim koçum olsun hayatım değişsin" → koordinatör araştırdı ve yazdı: `docs/besin/KOC_PAKETI.md`; Sıra 5 ve 7.
 - [ ] **6 Aralık 00:41** · "1 haftalık besinim yanı sıra 1 aylık rutinimi içmem gereken suyu atmam gereken adımı spor gitmem gereken günü dinlenmem gereken herşeyi mükemmeliyetlikle hazırlat" → `KOC_PAKETI.md` §2; Sıra 6.
@@ -161,13 +165,25 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR 8841f01] ajan a264b · `sira9/yolculuk-p1` (taban on/1.15.0 82d7991) · "30 günlük denetim P1 (12 madde, her biri ayrı commit): önce adım hedefi tek kaynak ve ölçü günü tek işlev, sonra program bitişi kutlaması, hafta geçişleri, tartı sıçraması, plato, hedef görevi bandı, 1. hafta özeti, dönüş, harcama tutarlılığı, sağlık evet olanlar, günü tamamla, bildirimler; önce/sonra docs/tasarim/onay/sira9/" · Sıra 9
 - [HAZIR 884b69c] ajan a25c9 · `sira18/urune-gore-beden` (taban on/1.16.0 690dd6e) · "Z6-F4: Bu ürüne bak (2 sayı, en/çevre, sonuç satırları, paçadan kalıp kartı), metin yapıştır, referans kıyafetlerim; ekran görüntüsü sekmesi (ML Kit, yerel eklenti) bu gece kapsam dışı; önce/sonra docs/tasarim/onay/sira18/" · Sıra 18 (Sonraki dalga; 9–17 başka ajanlarla aynı dosyalara dokunduğu ya da Blender yükü getirdiği için atlandı)
 - [HAZIR f0fa62b] ajan aaf18 · `sira14/disarida-yemek` (taban on/1.16.0 0de9cf2) · "Y6: Bugün dışarıda yiyeceğim çipi (+ menüsü, Bugün öğleden önce), akşama %45–50 bütçe ve tek satır, protein ağırlıklı öneriler, 3 kartlık rehber (ders 8 verisi), ertesi gün telafi yok; öğrenme haftası ve kayıt modunda bütçe ayırma yok; önce/sonra docs/tasarim/onay/sira14/" · Sıra 14 (Sonraki dalga; 10, 13, 15, 16 Sıra 9 ile aynı dosyalara dokunduğu, 17 Blender yükü getirdiği için atlandı)
-- [ ] ajan a6b84 · `sira13/ilerleme-sekmeleri` (taban on/1.16.0 7eb7e6a) · "Z2: İlerleme yapışkan sekmeleri Özet/Kilo/Beslenme/Vücut, seçim hatırlanır, sekme başına ≤ 220 kelime; Y-01 hedefe yolculuk şeridi; §3.1a'dan sığanlar; kayıt modu kuralları; kart içerikleri değişmez (Sıra 9 ile çakışmasın); önce/sonra docs/tasarim/onay/sira13/" · Sıra 13
-- [ ] ajan a5958 · `sira10/paket3-p2` (taban on/1.15.0 e90c985) · "Denetim 8 Paket 3: DENETIM_8 P2 maddeleri, iki teftiş notunun P2 listeleri, 30 günlük denetimin P2'leri ve son K3 önerileri; liste docs/tasarim/onay/sira10/LISTE.md (yapıldı, zaten kapalı, anlatım dalında); hedef 1.15.1; önce/sonra docs/tasarim/onay/sira10/" · Sıra 10
-- [ ] ajan affd4 · `sira15/bakim-erken-uyari` (taban on/1.16.0 77b8468) · "Y7: bakımda trend hedef + 2 kg → mini toparlanma kartı; kabulde 14 gün −300 kcal (güvenlik tabanı korunur), sonra otomatik bakıma dönüş; redde 30 gün sessizlik; kayıt modunda yok; önce/sonra docs/tasarim/onay/sira15/" · Sıra 15
+- [HAZIR 6d3e877] ajan a6b84 · `sira13/ilerleme-sekmeleri` (taban on/1.16.0 7eb7e6a) · "Z2: İlerleme yapışkan sekmeleri Özet/Kilo/Beslenme/Vücut, seçim hatırlanır, sekme başına ≤ 220 kelime; Y-01 hedefe yolculuk şeridi; §3.1a'dan sığanlar; kayıt modu kuralları; kart içerikleri değişmez (Sıra 9 ile çakışmasın); önce/sonra docs/tasarim/onay/sira13/" · Sıra 13
+- [HAZIR 7ceaacf] ajan a5958 · `sira10/paket3-p2` (taban on/1.15.0 e90c985) · "Denetim 8 Paket 3: DENETIM_8 P2 maddeleri, iki teftiş notunun P2 listeleri, 30 günlük denetimin P2'leri ve son K3 önerileri; liste docs/tasarim/onay/sira10/LISTE.md (yapıldı, zaten kapalı, anlatım dalında); hedef 1.15.1; önce/sonra docs/tasarim/onay/sira10/" · Sıra 10
+- [HAZIR ce11a10] ajan affd4 · `sira15/bakim-erken-uyari` (taban on/1.16.0 77b8468) · "Y7: bakımda trend hedef + 2 kg → mini toparlanma kartı; kabulde 14 gün −300 kcal (güvenlik tabanı korunur), sonra otomatik bakıma dönüş; redde 30 gün sessizlik; kayıt modunda yok; önce/sonra docs/tasarim/onay/sira15/" · Sıra 15
 
+- [HAZIR a107ebc] ajan a086e · `sira6b/planim-ekleri` (taban on/1.16.0 77b8468) · "Sıra 6b: (a) tek kaynak adım hedefi, 60+ 8.000; (b) Bugünün planı simge + sayı, en çok 4 kelime, K8'e yolculuk-15; (c) 30 gün takviminde ay adı ve durum anahtarı; (d) plan bitince 30 gün tamam sayfası; önce/sonra docs/tasarim/onay/sira6b/" · Sıra 6b
+- [HAZIR a718721, 25bd08c, a3f723e] ajan a057f · on/1.15.0 (`../uygulama-115`) · "Sıra 8: claude/anlatim-cilasi-e6d14b'yi on/1.15.0'a birleştir; anlatım tarafı korunur, güvenlik (KAYIT_DISI_KARTLAR, hamile-yasak) ve Sıra 1/2/9 mantığı ezilmez; küp şeker 2,8 g tek değer; bütün kapılar" · Sıra 8
+- [ ] ajan ac425 · on/1.16.0 (`../uygulama-116`) · "Birleşme sonrası 4 düşen birim testi: anlatım çeşitliliği (protein, makro, gorev-antrenman, neden-yagsiz aynı iskelet), ders 3 küp şeker 2,8 g ≈ 11 kcal, Sıra 9 P1-7 ve P1-9 testleri İlerleme sekmelerine göre" · v1.16.0-on ön sürümü (kullanıcı görevi ~11:30)
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
+- **KALICI GÖNDER: v1.14.2 (11:25, koordinatör; kullanıcı "artık canlıda bir şeyler görmek istiyorum").** Önce yapılır, başka iş araya girmez.
+  - **Gerekçe:** Canlıdaki 1.14.0'da hamilelik ve emzirme güvenliği yok; o sürüm böyle bir kullanıcıya kalori açığı veriyor. 1.14.2'de güvenlik (Sıra 0 ve 0b), Denetim 8 Paket 1 ve Sıra 1 var, hepsi koordinatör KABUL'lü. 30 günlük yolculuk P0-2…5 1.14.0'da da açık, 1.14.2 bunları kötüleştirmiyor; 1.15.0'da gelir. Yani 1.14.2 canlıdakinden her yönden daha iyi ve daha güvenli. "Kalıcı sürüm yetkisi"nin 2. koşulu yalnız 1.15.0 için aranır.
+  - **Adımlar, sırayla:**
+    1. Gizlilik ve ad taraması main ucunda (SEF_DEVIR komutları) → TEMİZ ve 0 satır. `git diff 0854d25 main -- js sw.js css index.html` boş.
+    2. `git push origin refs/tags/v1.14.2-on` (main ucuna, Pre-release). Android CI yeşil olmalı ve APK imza SHA-256'sı eskisiyle aynı olmalı.
+    3. CI yeşilse: `git push origin main` (Pages yayınlanır), sonra `git tag -a v1.14.2` ve `git push origin refs/tags/v1.14.2` (Latest).
+    4. Pages adresini açıp sürümün 1.14.2 olduğunu doğrula, Latest sürüm sayfasında APK'yı kontrol et. Sonucu notlara "YAYINLANDI: v1.14.2" diye yaz: koşu numaraları ve imza.
+  - `--all`, `--tags` ve `--mirror` yok, `yerel-gecmis` asla gönderilmez. CI kırmızıysa 3. adıma geçilmez; notlara yaz ve dur.
+  - **YAYINLANDI: v1.14.2 (6 Aralık 13:20, A; kullanıcı sohbette onayladı: "Evet, canlıya al").** Adım 1: ad taraması 0 satır, gizlilik TEMİZ, `git diff 0854d25 main -- js sw.js css index.html` boş. Adım 2: `refs/tags/v1.14.2-on` → Android koşusu 47627398894 yeşil (3 dk 32 sn), Pre-release, Latest değil; `kiloa-1.14.2-on.apk` imza SHA-256 f34f0320595120f8… (eskisiyle aynı). Adım 3: `git push origin refs/heads/main:refs/heads/main` (80eac14..dcf113a, ileri sarma), `refs/tags/v1.14.2` → Android koşusu 47637660635 yeşil, Pages koşusu 47637660623 yeşil. Adım 4: https://metehanakhan.github.io/denge/js/surum.js ve sw.js 1.14.2 sunuyor; sürüm sayfası v1.14.2 Latest, `kiloa-1.14.2.apk` (38.400.642 bayt) imza f34f0320595120f8…, aynı.
 - **GÖNDER (08:50, koordinatör): yalnız `refs/tags/v1.14.2-on`, Pre-release.**
   - Etiket main'deki 0854d25'e ya da ondan sonraki, js/ ve sw.js farkı olmayan bir main ucuna konur. SURUM 1.14.2, package.json 1.14.2.
   - `--all`, `--tags` ve main push yok. `yerel-gecmis` gönderilmez. Etiketi göndermeden önce gizlilik ve ad taraması bir kez daha koşulur.

@@ -13,7 +13,7 @@ Yeni koordinatör oturumu önce bunu, sonra `docs/ANA_PLAN.md`, `docs/DURUM.md` 
 - Her görünür arayüz koordinatör onayından geçer.
 - Onay yalnız demo görüntüsüyle verilmez. Kontrol iki profille yapılır: yeni kullanıcı (`tools/profiller.mjs`: yeni, tarti-N, beden-yapay) ve demo. Genişlikler 360/390/412 px, iki tema.
 - Kalite kapıları K1–K9 ANA_PLAN §0'da. K7 taşma, K8 kelime bütçesi, K9 ön sürüm (`-on`).
-- Push, etiket ve APK yalnız koordinatör onayıyla. Kalıcı sürüm yalnız kullanıcının telefonda "tamam"ıyla.
+- Push, etiket ve APK yalnız koordinatör onayıyla. **Kalıcı sürüm (6 Aralık kullanıcı kararı):** koordinatör, IS_SIRASI.md "Kalıcı sürüm yetkisi" koşulları sağlanınca "KALICI GÖNDER" yazar; telefon "tamam"ı beklenmez. İş akışı artık `docs/IS_SIRASI.md` üzerinden.
 - `yerel-gecmis` dalı asla gönderilmez. `--all` ve `--tags` kullanılmaz. Anahtar deposu commit'lenmez.
 - Kullanıcının kişisel adı ve e-postası açık repoya girmez.
 - Kullanıcının gerçek beden ölçüleri hiçbir dosyaya, teste, demoya, görüntüye ya da nota yazılmaz. Yerine yapay profil kullanılır (`BEDEN_YAPAY`, profiller.mjs).

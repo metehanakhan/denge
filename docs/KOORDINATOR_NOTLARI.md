@@ -461,6 +461,64 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — 6 Aralık öğleden sonra: v1.14.2 YAYINLANDI; 4b, 6b, 13, 15 HAZIR; K8 düzeltmesi 9b (koordinatöre)
+- **YAYINLANDI: v1.14.2.** Kullanıcı sohbette "Evet, canlıya al" dedi. v1.14.2-on: Android 47627398894 yeşil, Pre-release. Kalıcı: main 80eac14..dcf113a (ileri sarma), v1.14.2 etiketi; Android 47637660635 ve Pages 47637660623 yeşil. Canlı site 1.14.2 sunuyor. İki APK'nın imza SHA-256'sı f34f0320595120f8…, öncekiyle aynı. Ayrıntı İş sırası › Gönderim.
+- **Kullanıcı isteği (~11:30):** "bir tüm gece çalıştın neler değiştir görmek istiyorum canlıda". Kullanıcı seçti: birleşik **v1.16.0-on ön sürüm APK** (on/1.15.0 + on/1.16.0). Main ve canlı site değişmez. Bu ön sürümde koordinatör onayı bekleyen arayüzler var; kullanıcının açık isteğiyle yalnız `-on` olarak çıkar. Kalıcı sürüm kuralı aynen geçerli.
+- **4b HAZIR (c9023d0; on/1.15.0 25514b9, on/1.16.0 7e599cb):**
+  - "Görev kartını gizle/göster" yerine "Kartı gizle/göster".
+  - 360 px'te pay önce 9–13 px idi, şimdi 71–75 px (yeni/demo, iki tema).
+  - C28 testi yazı tipinden bağımsız ölçüyor: `toplam ≤ kap − 16`. Sonuç 1/1.
+  - Görüntüler: `docs/tasarim/onay/sira4b/` (24 adet: önce on/1.15.0 ağacından, sonra), araç `tools/sira4b-cekim.mjs`.
+- **6b HAZIR (a107ebc → on/1.16.0 ff33847):** ajan raporu özeti.
+  - (a) Adım hedefi tek kaynak (`adimHedefi`/`adimUstSiniri`): 60+ için 8.000. Sıra 9 P1-5 commit'leri birebir taşındı. Program açıkken ileri haftalar +1.000/hafta artıyor; bu KOC_PAKETI §2.1'deki "+500" ile çelişiyor → **koordinatör kararı**.
+  - (b) Plan satırı simge + sayı (≤ 4 kelime). K8'e `yolculuk-15` eklendi: 6b dalında 115 kelime. `tarti-30` 177 kelime → **Sıra 9'a P1**.
+  - (c) Takvimde ay adı ve durum anahtarı.
+  - (d) "30 gün tamam" sayfası.
+  - Ek: `.plan-satir` CSS'i Öğünler menü satırını bozuyordu, daraltıldı.
+  - Görüntüler: `docs/tasarim/onay/sira6b/` (240).
+- **13 HAZIR (6d3e877 → on/1.16.0 63a2904):** İlerleme dört sekmeli (Özet/Kilo/Beslenme/Vücut).
+  - Demo kelime sayıları 95/64/85/113 (sınır 220).
+  - Birim 635/635, hikâye 3.504 kart temiz, taşma yok, hamile taraması temiz.
+  - Ö-01, Y-02, Y-03, Ö-09 yapılmadı (gerekçe ajan raporunda, on/1.16.0 notlarında "SIRA 13 HAZIR — ONAY BEKLİYOR").
+  - Görüntüler: `docs/tasarim/onay/sira13/` (90).
+- **15 HAZIR (ce11a10 → on/1.16.0 50c03b1):** Y7 bakımda +2 kg mini toparlanma.
+  - Ajan ayrıca araçlardaki bir oynaklığı düzeltti: hamile-tarama ve tasma-denetimi "Bu ürüne bak" alt sayfasını 600 ms yerine öğe görünene kadar (en çok 4 sn) bekliyor.
+  - Duman testinde açılış süresi ve yedek adımı yük altında düştü. Taban da aynı ölçüde yavaştı; birleşik uçta yeniden koşulacak.
+  - Görüntüler: `docs/tasarim/onay/sira15/` (36).
+- **K8, birleşik on/1.16.0 (on/1.15.0 + 6b):** yolculuk-15 Bugün 141 kelime (sınır 120).
+  - Neden: 15. gün 3. haftanın ilk günü, Sıra 9 P1-1'in "Hareket haftası başlıyor" kartı 19 kelimelik amaç metni ve düğmeyle çıkıyor.
+  - **9b (454f5ca, dal `sira9b/hafta-karti-k8`):** kart Bugün'de metinsiz. "3. hafta · Hareket haftası başlıyor ›" kalıyor, kartın tamamı "Haftanın planı"nı açıyor (amaç orada tam yazıyor). role=button, Enter/boşluk ile açılıyor, X ayrı.
+  - sira9 testi 24/24. **Yeni görünüm koordinatör onayı bekliyor.**
+- **Sıra 8 BİRLEŞTİ (on/1.15.0 a718721, düzeltmeler 25bd08c ve a3f723e; on/1.16.0 a8a2a05):**
+  - Kapılar on/1.15.0'da: birim 642/642, duman 28/28, hikâye 3.504 kart temiz, taşma, K8, hamile taraması ve ad taraması temiz.
+  - Çakışmalar:
+    - rehber-saat 1. kart: anlatım simgeleri alındı, T1 (ok, numara yok, alt yazı yok) korundu, sabit 4'lü varsayım kalktı.
+    - Kayıt modunda açık ya da bütçe gösteren dört anlatım çizimi yerine HEAD çizimi kullanıldı.
+    - Adım hedefi (P1-5, T2) ve kuvvet 2. kart (T3) HEAD'den.
+    - Kayıt modunda boyun/karın/kalça hikâyelerinde yağ oranı formülü, belde bel/boy göstergesi çizilmiyor (H2/H4).
+    - Lif kartından kilo hedefi dili çıktı.
+  - Küp şeker her yerde 2,8 g (content.js sözlüğü dahil). on/1.16.0'daki dersler.js ders 3 hâlâ 15 kcal → birleşmede test düştü, düzeltiliyor.
+  - **G'ye not:** `js/yemekTarifleri.js` bir yerde 1 yemek kaşığı zeytinyağını 15 g sayıyor; tek değer 13,5 g.
+  - **Teftiş listesi (ajan):** rehber-saat 1; bilgi kalori, protein, hafta-sonu, akşam; sözlük yağ, harcama, bki, adımhedef, kuvvet; görev tartı, yaz, tamam, hedef; kurulum-hesap 3, hoş geldin, plan özeti 1; hamile profilinde ölçü boyun/bel/karın/kalça "Neden önemli?"; telefon alt yazılı rehberler.
+- **GİZLİLİK (koordinatöre):**
+  - (1) on/1.15.0'da anlatım cilasının `kapidanOnce` çizimindeki SVG koordinatları beden gizlilik betiğinin ikili kuralına takıldı (çizim konumu, ölçü değil). Simgeler 2 px kaydırıldı (on/1.15.0 commit'i, sonra on/1.16.0 c3a11bd). Betik iki dalda da TEMİZ.
+  - (2) Sıra 8 ajanının bulgusu: demo profilinin boyu (1,88 m) kullanıcının gerçek boyu olabilir. Etiketten çıktı, ama `js/demo.js`'te değer duruyor. Bu değer main'de (canlı) zaten var. **Sıra 20'nin kapsamına boy da eklenmeli** (yapay kilo ile birlikte yapay boy).
+- **Sıra 10 HAZIR (7ceaacf):** 360 görüntü `docs/tasarim/onay/sira10/`, madde durumları LISTE.md'de. Hedef 1.15.1 olduğu için yalnız on/1.16.0'a birleşti (26e4680). Çakışmalar: Öğünler'de öğrenme haftası + kayıt modu + dışarıda yemek bütçe kuralı birleştirildi; CSS iki taraf da tutuldu.
+- **v1.16.0-on hazırlığı (on/1.16.0):** sürüm 1.16.0 (7976bf6). Birleşik uçta duman 28/28, hikâye 3.576 kart, taşma (55 yer), K8 (yolculuk-15 Bugün 120), hamile ve ad taramaları temiz; birim 734/738. Düşen 4 test birleşme kaynaklı, ajan düzeltiyor. "Neler yeni" 1.16.0 için yeni not yok: 1.15.0 notları gösterilir (yeni not metni koordinatör onayı ister).
+
+### G PİLOT — ONAY BEKLİYOR: görsel tarifler G1 ve G2 (6 Aralık; dal `gorsel/tarifler`, on/1.15.0 e90c985'ten, çalışma kopyası `../uygulama-gorsel`, son commit 0ff4eff; push, etiket ve APK yok, sürüm değişmedi)
+- **G1 (4aee4da):** `docs/gorsel/LISTE.md` (`tools/gorsel-liste.mjs` üretir): 373 kayıt, 140 tarifli, 233 fotoğraflı; her kayda hafif tarif bağı (64 mevcut + 19 KOÇ PAKETİ 1).
+- **Fotoğraflar (3c27daf):** 10 yemek, hepsi Pexels License, tam üstten ve tabakta. Tek tip set `tools/gorsel-hazirla.py`: tabak daireyle dekupe, çap kadrajın %78'i, ortak gölge (sol üstten ışık), beyaz dengesi yalnız tabak gibi nötr alandan, parlaklık ±%15; saydam WebP, zemin CSS'te (tek dosya iki tema). Kapak 53–119 KB, küçük 12–24 KB. Lisans kaydı %100: `docs/gorsel/KAYNAKLAR.md` (kaynak sayfa, fotoğrafçı, lisans, 6 Aralık indirme tarihi; 11 sayfa açılıp "ücretsiz" görüldü). Depo kimliksiz `ls-remote`'a açık → herkese açık; yalnız lisanslı kaynak kullanıldı.
+- **"Tek set mi" paftaları:** `docs/tasarim/onay/gorsel/pilot-pafta-koyu.jpg`, `pilot-pafta-acik.jpg`. Ayrıntı sayfası galerisi: `pilot-ayrinti-gece.jpg`, `pilot-ayrinti-gun.jpg`.
+- **Tarifler ve ±%10 (d9bf779):** `js/yemekTarifleri.js`, kendi yazımız, en çok 6 adım, pişmiş ağırlık gerekçeli. Test `tests/yemek-tarifleri.test.mjs`. Fark: kısır −3,0, mücver +7,1, sarma −2,4, taze fasulye −5,3, tavuk sote −3,0, mercimek 0, domates +3,6, sütlaç −3,2, baklava −2,3, lahmacun −2,1 (%). Yeni malzeme: `bugday-unu` (FDC 168936), `misir-nisastasi` (FDC 169698).
+- **Ekran (67174de):** `js/besinAyrinti.js`, §5.5 sırasıyla; yemek eklerken pilot yemeğe dokununca açılır, diğerleri eski porsiyon sayfası. Porsiyon ölçekleyici (yarım dahil, gram, ev ölçüsü ve kcal canlı), hafif hâli kutusu, altta sabit "Öğüne ekle", adım adım pişir (zamanlayıcı, Wake Lock). Önce/sonra: `docs/tasarim/onay/gorsel/{once,akis,malzeme,hazirlanis,tencere,adim}-<360|390|412>-<gece|gun>-<yeni|demo>.png`.
+- **Kapılar:** birim 635/635, duman 28/28 (K7 taşma, hikâye, K8 dahil), tam taşma denetimi 0 (42 yer × 3 genişlik × 2 profil), tanımsız başvuru yok, ad taraması 0.
+- **Koordinatörün kararı gereken:** (1) iki zemin (gece sıcak koyu taş, gün keten; üretilmiş doku, lisans gerekmez); (2) baklava fotoğrafı cevizli, kayıt fıstıklı → "temsilî" etiketiyle kondu; (3) tavuk sote ve sarma desenli tabakta (beyaz tabaklı üstten fotoğraf yoktu); (4) malzeme fotoğrafları G5'e kadar baş harfli yuvarlak.
+- **Birleşme:** `foods.js`'teki A'nın dört malzemesi ve `ayristir.js` "yufka" satırı on/1.16.0 ile birebir aynı; o tarafla birleşmede tek yeni çakışma `css/app.css` sonu (iki taraf da sona ekledi). Sarma, lahmacun ve sütlaçta hafif kutusu on/1.16.0'daki 19 tarif gelince kendiliğinden görünür.
+- **Kullanıcı kararı ("uygula artık"):** `gorsel/tarifler` on/1.15.0'a birleştirildi (1997562; birleşme ağacı testlerin geçtiği dalla aynı). Push yok; 1.15.0 teftişinde bu ekran da var. Reddedilirse `git revert -m 1 1997562`.
+- **Ek düzeltme (80aa622 → on/1.15.0 2d86355):** yükteki makinede ayrıntı sayfası ilk dokunuşta 400 ms'de açılmıyordu (duman "Yemek ekle" düştü). Yemek ekle açılınca modüller arkadan önceden yüklenir; duman testi sayfanın açılmasını en çok 5 sn bekler. Dalda "Yemek ekle" geçti; aynı koşuda düşen yedek indirme, sıfırla, haftalık kontrol hikâyesi ve açılış süresi (1,9–2,9 sn; boş makinede 0,43 sn) bu değişikliğin dokunmadığı yerler, makine o sırada çok yüklüydü. Boş makinede tam duman koşusu önerilir. on/1.15.0 ucunda (Sıra 8 dahil) ilgili birim testleri 102/102.
+- **Sıradaki:** onay gelince G3 (19 tarife fotoğraf, on/1.16.0 birleşimiyle) ve G4 partileri. Zor çıkanlar: `docs/gorsel/EKSIK.md`.
+
 ### SIRA 14 HAZIR — ONAY BEKLİYOR: Y6 dışarıda ya da misafirlikte yemek (6 Aralık; dal `sira14/disarida-yemek`, on/1.16.0 = 0de9cf2'den; yeni çip, satır ve rehber onay bekliyor; push, etiket ve APK yok, sürüm değişmedi) — on/1.16.0'a birleşti (77b8468; birleşme sonrası birim 634/635, düşen sira4 tarayıcı testi yükten, tek başına 6/6)
 - **Başlatma:** Çip ("Bugün dışarıda yiyeceğim") yalnız "+" sayfasında, en üstte ve yalnız bugün için. **Bugün'de çip yok.** Gerekçe K8: demo Bugün 08:00'de 118/120 kelime. Üç kelimelik çip 121 eder. İki kelimelik "Dışarıda yiyeceğim" sınırda 120 olur ve Sıra 9 Bugün'e girince aşılır. Çip "+" sayfasının altında 390 px'te bile ekran dışında kalıyordu, bu yüzden üste alındı (360 px'te "Hızlı ekle"nin ikinci satırı artık kaydırınca görünüyor).
 - **Seçince:** `calc.ogunButceleri(…, { disarida })` akşamı günlük bütçenin %45–50'si yapar (varsayılan %47,5; 2.000 kcal'de 950). Kişinin kendi akşam payı aralıktaysa korunur, %50'nin üstündeyse %50'ye iner. Diğer öğünler kendi oranlarıyla küçülür, toplam günlük hedefe tam eşit. `plan()`, günlük hedef ve güvenlik sınırları değişmez. Bugün'de göstergenin altında "Akşama N kcal ayrıldı" çıkar (N `gunHedefi`'nden, hareket payı dahil); dokununca rehber açılır. Kahvaltı ve öğle önerileri protein ağırlıklı (böbrekte yok). Yeniden dokununca seçim kalkar, bildirimde "Geri al" var.
