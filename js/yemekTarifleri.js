@@ -5,6 +5,8 @@
 // etin firesi hesaba katıldı; her tarifte gerekçesi yazılı. Hazırlanış metinleri bu proje için yazıldı.
 // Fotoğraf kaynakları: docs/gorsel/KAYNAKLAR.md. Dosya: img/yemek/<id>.webp (kapak), img/yemek/k/<id>.webp (küçük).
 import { tarifHesapla } from './tarif.js';
+import { YEMEK_GORSELLERI, yemekGorseli } from './yemekGorsel.js';
+export { YEMEK_GORSELLERI, yemekGorseli };
 
 const m = (fid, g, o = '') => ({ fid, g, o });
 
@@ -175,22 +177,16 @@ export const YEMEK_TARIFLERI = {
   },
 };
 
-// Fotoğraflı kayıtlar: img/yemek/<id>.webp. alt: Türkçe açıklama; temsili: fotoğraf yemeği birebir göstermiyorsa.
-export const YEMEK_GORSELLERI = {
-  kisir: { alt: 'Beyaz tabakta kısır, tam üstten' },
-  mucver: { alt: 'Tabakta halka hâlinde mücver, ortada yoğurt kâsesi, tam üstten' },
-  'zeytinyagli-sarma': { alt: 'Desenli tabakta limonlu zeytinyağlı yaprak sarma, tam üstten' },
-  'zeytinyagli-taze-fasulye': { alt: 'Açık renk tabakta zeytinyağlı taze fasulye, tam üstten' },
-  'tavuk-sote': { alt: 'Desenli tabakta biberli tavuk sote, tam üstten' },
-  'mercimek-corbasi': { alt: 'Yeşil tabakta kırmızı mercimek çorbası, tam üstten' },
-  'domates-corbasi': { alt: 'Yeşil kâsede domates çorbası, tam üstten' },
-  sutlac: { alt: 'Toprak kâsede fırın sütlaç, üstünde fındık, tam üstten' },
-  baklava: { alt: 'Beyaz tabakta iki dilim baklava, tam üstten', temsili: true }, // fotoğraf cevizli, kayıt fıstıklı
-  lahmacun: { alt: 'Yuvarlak tahtada dilimlenmiş lahmacun, limon ve maydanozla, tam üstten' },
+
+// Kaydın hafif hâli (tarifler.js). KOÇ PAKETİ 1 tarifleri (sarma, lahmacun, sütlaç) A'nın Sıra 5 dalı birleşince görünür;
+// o zamana kadar tarifBul() boş döner ve kutu gösterilmez.
+export const HAFIF_BAG = {
+  kisir: 'kisir', mucver: 'firin-mucver', 'zeytinyagli-taze-fasulye': 'taze-fasulye', 'tavuk-sote': 'tavuk-sote',
+  'mercimek-corbasi': 'mercimek-corbasi', 'zeytinyagli-sarma': 'zeytinyagli-sarma-hafif', lahmacun: 'lavas-lahmacun',
+  sutlac: 'firin-sutlac-az-sekerli',
 };
 
 export const yemekTarifi = (id) => YEMEK_TARIFLERI[id] || null;
-export const yemekGorseli = (id) => (YEMEK_GORSELLERI[id] ? { ...YEMEK_GORSELLERI[id], kapak: `img/yemek/${id}.webp`, kucuk: `img/yemek/k/${id}.webp` } : null);
 
 // Tarifin hesabı (tarif.js ile aynı yol): porsiyon, 100 g ve toplam.
 export function yemekTarifHesabi(id) {

@@ -88,3 +88,18 @@ test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).sort());
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\//);
 });
+
+test('her tarifli kaydın görsel kaydı var (ayrıntı sayfası AYRINTILI kümesinden açılır)', async () => {
+  const { AYRINTILI } = await import('../js/yemekGorsel.js');
+  for (const id of Object.keys(YEMEK_TARIFLERI)) assert.ok(AYRINTILI.has(id), id);
+  for (const id of AYRINTILI) assert.ok(besin.has(id), id + ' foods.js\'te yok');
+});
+
+test('ölçü metni porsiyonla ölçeklenir (sayılar, "yarım", kesirler)', async () => {
+  const { olcuOlcekle } = await import('../js/besinAyrinti.js');
+  assert.equal(olcuOlcekle('3 orta kabak', 1), '3 orta kabak');
+  assert.equal(olcuOlcekle('3 orta kabak', 0.5), '1½ orta kabak');
+  assert.equal(olcuOlcekle('yarım demet', 0.5), '¼ demet');
+  assert.equal(olcuOlcekle('1 su bardağı + 4 yemek kaşığı', 2), '2 su bardağı + 8 yemek kaşığı');
+  assert.equal(olcuOlcekle('2 litre', 1 / 8), '¼ litre');
+});
