@@ -4,7 +4,12 @@ Eşleşen, lisanslı (Unsplash / Pexels / CC0), tam üstten ve tabakta bir foto�
 
 ## Pilot (G2), 6 Aralık 2026
 
-Eksik yok: 10 yemeğin onu için eşleşen üstten tabak fotoğrafı bulundu (`KAYNAKLAR.md`).
+Koordinatör teftişi (16:40, G2b) iki fotoğrafı "eşleşmiyor" diye işaretledi; ikisi uygulamadan çıkarıldı, yerine tabak çizimi:
+
+- `baklava` (Baklava, fıstıklı): fotoğraf cevizli tek dilimdi. Aranan: üstten, tabakta, yeşil fıstığı görünen baklava.
+- `zeytinyagli-taze-fasulye`: fotoğrafta domates ve soğan yoktu, koyu yeşil ve otluydu. Aranan: Türk usulü, domatesli ve soğanlı, kırmızımsı soslu yassı fasulye, üstten ve tabakta.
+
+Yeni arama 6 Aralık akşamı yapılamadı: makinedeki ağır iş yüzünden Pexels arama sayfası tarayıcıyı donduruyor. G4 partisinde yeniden aranacak.
 
 ## Aramada zor çıkanlar (G4 için not)
 

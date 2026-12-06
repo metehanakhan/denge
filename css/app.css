@@ -2695,7 +2695,8 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 /* Yemek fotoğrafı saydam (tabak + gölge); zemin temaya göre: gece sıcak koyu taş, gün keten. Tek dosya iki temada. */
 .ba-kapak { position: relative; margin: 0 calc(-1 * var(--b-5)); aspect-ratio: 16 / 10; overflow: hidden; background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
 :root[data-tema="acik"] .ba-kapak { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
-.ba-kapak img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+/* G2b-d: tabak bütün görünsün. Fotoğraf kare, tabak karenin %78'i; resim kadraj yüksekliğinin %118'i → tabak kadrajın %92'si, yanlar zemin dokusu */
+.ba-kapak img { position: absolute; left: 50%; top: 50%; height: 118%; width: auto; aspect-ratio: 1; max-width: none; transform: translate(-50%, -50%); }
 .ba-kapak figcaption { position: absolute; right: var(--b-3); bottom: var(--b-2); font-size: .6875rem; color: rgb(255 255 255 / .72); text-shadow: 0 1px 2px rgb(0 0 0 / .6); }
 :root[data-tema="acik"] .ba-kapak figcaption { color: rgb(40 32 24 / .7); text-shadow: none; }
 .ba-temsili { position: absolute; left: var(--b-3); bottom: var(--b-2); font-size: .6875rem; font-weight: 600; padding: 2px var(--b-2); border-radius: var(--r-tam); background: rgb(0 0 0 / .45); color: #fff; }
@@ -2759,7 +2760,11 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .tarif-kart b { font-weight: 640; color: var(--metin-guclu); font-size: var(--y-14); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tk-alt { font-size: .75rem; color: var(--metin-2); }
 .tk-foto.bos { display: grid; place-items: center; }
-.tabak-cizim { width: 66%; height: auto; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tabak-cizim { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tk-foto .tabak-cizim { width: 66%; height: auto; }
+/* G2b-a/b: fotoğrafı bekleyen yemekte sayfa başında tabak çizimi (zemin dokusu aynı) */
+.ba-kapak.bos { display: grid; place-items: center; }
+.ba-kapak .tabak-cizim { width: auto; height: 78%; }
 .tabak-cizim .tc-dis { fill: rgb(255 255 255 / .9); stroke: rgb(0 0 0 / .08); stroke-width: 1; filter: drop-shadow(2px 3px 3px rgb(0 0 0 / .35)); }
 .tabak-cizim .tc-ic { fill: none; stroke: rgb(0 0 0 / .1); stroke-width: 1.2; }
 .tabak-cizim .tc-catal { stroke: rgb(255 255 255 / .55); stroke-width: 2.2; }

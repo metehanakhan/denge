@@ -38,18 +38,6 @@
       "alt": "Desenli tabakta limonlu zeytinyağlı yaprak sarma, tam üstten"
     },
     {
-      "id": "zeytinyagli-taze-fasulye",
-      "kaynak": "pexels-16497892",
-      "url": "https://images.pexels.com/photos/16497892/pexels-photo-16497892.jpeg",
-      "daire": [
-        0.515,
-        0.7396,
-        0.298
-      ],
-      "ek": false,
-      "alt": "Açık renk tabakta zeytinyağlı taze fasulye, tam üstten"
-    },
-    {
       "id": "tavuk-sote",
       "kaynak": "pexels-27588097",
       "url": "https://images.pexels.com/photos/27588097/pexels-photo-27588097.jpeg",
@@ -96,18 +84,6 @@
       ],
       "ek": false,
       "alt": "Toprak kâsede fırın sütlaç, üstünde fındık, tam üstten"
-    },
-    {
-      "id": "baklava",
-      "kaynak": "pexels-8635161",
-      "url": "https://images.pexels.com/photos/8635161/pexels-photo-8635161.jpeg",
-      "daire": [
-        0.4823,
-        0.3427,
-        0.231
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta iki dilim cevizli baklava, tam üstten"
     },
     {
       "id": "lahmacun",
