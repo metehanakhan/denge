@@ -450,7 +450,7 @@ test('hatırlatmalar: 7 günlük plan, akıllı susturma, pazartesi ve ölçü g
   assert.equal(tur(4).length, 1, 'haftada bir pazartesi');
   assert.equal(new Date(tur(4)[0].zaman).getDay(), 1);
   assert.equal(tur(5).length, 1, 'tek ölçü günü');
-  assert.equal(anahtar(new Date(tur(5)[0].zaman)), gunEkle(bugun, 4), 'program başından 14 gün sonra');
+  assert.equal(anahtar(new Date(tur(5)[0].zaman)), gunEkle(bugun, 3), 'programın 14. günü (Sıra 9 / P1-2: ölçü günü programdan, calc.js sonrakiOlcuGunu)');
   assert.equal(tur(6).length, 0, 'su varsayılan kapalı');
   assert.equal(new Set(plan.map((x) => x.id)).size, plan.length, 'kimlikler benzersiz');
   assert.ok(plan.every((x) => x.zaman > simdi && x.rota));
