@@ -453,6 +453,16 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 5 HAZIR — Koç paketi 1, 19 hafif tarif (6 Aralık; dal `sira5/hafif-tarifler`, on/1.16.0 = 97f9e4b'den; ONAY BEKLİYOR: yeni kart görünümü; push, etiket ve APK yok, sürüm değişmedi) — on/1.16.0 bu commit'e ilerledi (8cec856)
+- **Tarifler (KOC_PAKETI §1):** ıspanaklı lorlu börek, lavaş gözleme, hafif çılbır, lavaş lahmacun, ev mantısı, zeytinyağlı sarma, etli biber dolması, etli lahana sarması, fırında imam bayıldı, ezogelin, ev tavuk dürüm, hafif hünkâr beğendi, fırında İzmir köfte, patatesli tas kebabı, fırında musakka, ev çiğ köftesi, az şekerli fırın sütlaç, az şekerli kabak tatlısı, fırında tarçınlı elma. Değerler `tarifHesapla`'dan; 19'u da tablodaki kcal ve makroyla birebir (fark 0).
+- **Malzemeler:** asma yaprağı FDC 169393 (lif 9,9 g, sodyum 2.850 mg; FDC API'sinden doğrulandı), yufka 172791, lahana 169975, bal kabağı 168448. Sarmanın lifi 1,1 değil 3,6 g; sodyumu ~810 mg.
+- **Kart:** "Dükkândakinden 205 kcal az: tavuk yağsız marine edildi" satırı ve aynı veriden hesaplanan karşılaştırma. Ev lahmacunu "Dükkândakinden hafif değil: 20 kcal fazla", ev çiğ köftesi "kalorisi aynı" diyor; yeşil görünüm almıyor, ders adet ve dürüme bağlı.
+- **Tuz:** varsayılan yarım çay kaşığı (tarifin tamamı), tatlılara yok. Tek porsiyonluk tariflerde sodyum yükseliyor (gözleme ~1.360 mg). Bu yüzden lahmacun kartındaki "daha az tuz" sözünü çıkardım.
+- **Menü:** Tansiyon sınırında iki tuzlu ana yemek aynı güne düşünce planlayıcı başka bir çift deniyor. 2.800 günlük stres denemesinde hedef dışı gün 60'tan 3'e indi; 3'ü de tansiyon + 3.400 kcal üstü.
+- **Testler:** `tests/koc-paketi.test.mjs`: ±2 kcal, ±1 g makro ve lif, tuz, dürüstlük, menü. Birim testi 533/533. Kütüphane sınırı 40–60'tan 40–80'e çıktı.
+- **Görüntüler:** `docs/tasarim/onay/sira5/<liste|liste-ana|kart>-<once|sonra>-…` ve yalnız sonra: `kart-lahmacun`, `kart-cigkofte`, `kart-borek`, `kart-durum` (360/390/412, gece/gün, yeni/demo). Önce görüntüleri 97f9e4b ağacından; araç `tools/sira5-cekim.mjs`.
+- **Not:** G penceresindeki G3 aynı 19 tarifi görsel düzende istiyor. Bu dal veri ve kartı kuruyor; G3 bunun üstüne kurulmalı.
+
 ### Şef — SIRA 0 birleşmeleri ve gizlilik kuralı (6 Aralık)
 - Sıra 0 main'e 7130a3d, on/1.15.0'a a4a7119 ile birleşti (1.15.0'da koc.js ve profiller.mjs çakışması Sıra 3 ile iki taraf korunarak çözüldü). on/1.15.0: birim 573/573, hamile taraması temiz, duman 28/28, hikâye 1.734 kart, taşma ve K8 temiz.
 - Gizlilik denetimi main'de ilk koşuda "EŞLEŞME VAR": `docs/besin/KOC_PAKETI.md` 239. satırdaki iki kalori değeri eski iki ölçüyle 40 karakter içinde rastlantıyla örtüşüyordu (ölçü değil). Betiğe dar kural (46bab7c, on/1.15.0'da 2279087): ardından "kcal" gelen sayı ikili kontrolde sayılmaz. main TEMİZ; eski geçmişte (8d5d239) hâlâ 11 çift yakalanıyor. Kural koordinatörün onayına.
