@@ -105,6 +105,11 @@ Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumb
 | `img/malzeme/yesil-biber.webp` | `yesil-biber` | https://www.pexels.com/photo/green-chili-pepper-20088835/ | Munawar Hussain | Pexels License |
 | `img/malzeme/sarimsak.webp` | `sarimsak` | https://www.pexels.com/photo/close-up-shot-of-a-garlic-5973583/ | Татьяна Довгополик | Pexels License |
 | `img/malzeme/maydanoz.webp` | `maydanoz` | https://www.pexels.com/photo/close-up-photo-of-parsley-4113888/ | alleksana | Pexels License |
+| `img/malzeme/patates-cig.webp` | `patates-cig` | https://www.pexels.com/photo/close-up-of-potatoes-on-a-black-surface-11037935/ | Bruno Scramgnon | Pexels License |
+| `img/malzeme/patlican-cig.webp` | `patlican-cig` | https://www.pexels.com/photo/white-and-purple-eggplant-1340856/ | Burak The Weekender | Pexels License |
+| `img/malzeme/salatalik.webp` | `salatalik` | https://www.pexels.com/photo/green-cucumber-on-white-surface-4203056/ | kaboompics | Pexels License |
+| `img/malzeme/kabak.webp` | `kabak` | https://www.pexels.com/photo/three-white-squash-are-sitting-on-a-white-surface-26926784/ | Rahime Gül | Pexels License |
+| `img/malzeme/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License |
 
 ## Zeminler
 
