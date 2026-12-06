@@ -7,7 +7,7 @@ import { tartiNoktalari, kiloMetinleri, kiloCipi } from './charts.js';
 import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
 import { antrenmanYapildi } from './antrenman.js';
-import { adimHedefi } from './calc.js';
+import { adimHedefi, olcuGunuMu } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa } from './ui.js';
 import { hikayeAcId } from './hikaye.js';
 import { haftalikIcgoru } from './koc.js';
@@ -105,7 +105,8 @@ export function gununGorevleri(a) {
     const hafta = HAFTALAR[Math.floor((n - 1) / 7)];
     return { gunNo: n, hafta, haftaGunu: ((n - 1) % 7) + 1, baslik: g.baslik, not: g.not || null, gorevler: [...tg, ...g.gorevler], rutin: false };
   }
-  const r = rutinGorevleri(n, tarihten(a).getDay(), { bakim: modDurumu(s.profil, a).mod === 'bakim', ayinGunu: tarihten(a).getDate() });
+  const bakim = modDurumu(s.profil, a).mod === 'bakim';
+  const r = rutinGorevleri(n, tarihten(a).getDay(), { bakim, ayinGunu: tarihten(a).getDate(), olcuGunu: olcuGunuMu(a, s, { bakim }) });
   return { gunNo: n, hafta: null, baslik: r.baslik, not: null, gorevler: [...tg, ...r.gorevler], rutin: true };
 }
 

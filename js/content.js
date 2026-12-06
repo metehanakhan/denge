@@ -288,7 +288,9 @@ export const TAKASLAR = [
   { kaynak: ['cikolata-sutlu'], yerine: 'cikolata-bitter', olcu: 'ayni', neden: 'bitter çikolata', lif: true },
 ];
 
-export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu = 0 } = {}) {
+// Sıra 9 / P1-2: ölçü günü dışarıdan gelir (calc.js olcuGunuMu, tek kaynak; bildirim ve Ölçüm ekranıyla aynı gün).
+// Eskiden "programGunu % 14 === 1" idi: programın 28. günündeki ölçünün ertesi günü (29.) yine ölçü günüydü.
+export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu = 0, olcuGunu = false } = {}) {
   // Bakım: haftalık tartı (pazartesi), aylık ölçü (ayın ilk günü); her gün tartı ve ölçü yükü yok.
   if (bakim) {
     if (ayinGunu === 1) return { baslik: 'Aylık ölçü', gorevler: [G.olcu, G.hedef] };
@@ -296,7 +298,7 @@ export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu
     if ([2, 4, 6].includes(haftaGunu)) return { baslik: 'Antrenman günü', gorevler: [G.antrenman, G.hedef] };
     return { baslik: 'Bakım günü', gorevler: [G.hedef, haftaGunu === 0 ? G.hazirlik : G.su] };
   }
-  if (programGunu % 14 === 1) return { baslik: 'Ölçü günü', gorevler: [G.tarti, G.olcu, G.hedef] };
+  if (olcuGunu) return { baslik: 'Ölçü günü', gorevler: [G.tarti, G.olcu, G.hedef] };
   if (haftaGunu === 1) return { baslik: 'Haftalık değerlendirme', gorevler: [G.tarti, G.ozet, G.hedef] };
   // Salı, perşembe, cumartesi ev antrenmanı (haftada 3).
   if ([2, 4, 6].includes(haftaGunu)) return { baslik: 'Antrenman günü', gorevler: [G.tarti, G.antrenman, G.hedef] };

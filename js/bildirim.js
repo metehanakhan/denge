@@ -3,7 +3,7 @@
 // her açılışta ve veri değişince yeniden planlanır.
 import { store, anahtar, gunEkle, gunFarki, tarihten, gunOku, ramazanMi } from './store.js';
 import { modDurumu, ramazanSaatleri } from './mod.js';
-import { suHedefi, sonOlcumler } from './calc.js';
+import { suHedefi, sonrakiOlcuGunu } from './calc.js';
 import { eklenti, yerel } from './surum.js';
 
 export const HATIRLATMA_VARSAYILAN = {
@@ -20,7 +20,7 @@ export const HATIRLATMALAR = [
   { id: 'ogle', kod: 2, ad: 'Öğle kaydı', acik: 'Öğle yemeğini yazmayı hatırlat. Öğle zaten yazıldıysa gelmez.' },
   { id: 'aksam', kod: 3, ad: 'Akşam kaydı ve günü tamamla', acik: 'Gün tamamlandıysa gelmez.' },
   { id: 'haftalik', kod: 4, ad: 'Haftalık değerlendirme', acik: 'Her pazartesi.' },
-  { id: 'olcu', kod: 5, ad: 'Ölçü günü', acik: 'Son ölçünden iki hafta sonra.' },
+  { id: 'olcu', kod: 5, ad: 'Ölçü günü', acik: 'Programın ölçü günlerinde, sonra son ölçünden iki hafta sonra.' },
   { id: 'su', kod: 6, ad: 'Su', acik: 'Gün içinde aralıklarla. Hedefe ulaşınca susar.' },
 ];
 
@@ -48,10 +48,8 @@ export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()
     if (zaman <= simdi) return;
     plan.push({ id: kod * 100 + gunNo * 10 + slot, baslik, metin, zaman, rota });
   };
-  // Ölçü günü: son ölçüden (yoksa programın başından) 14 gün sonra; gecikmişse en yakın gün.
-  const sonOlcu = Object.values(sonOlcumler().tarih).sort().pop() || s.program?.baslangic || s.profil.baslangicTarih || bugun;
-  let olcuGunu = gunEkle(sonOlcu, 14);
-  if (olcuGunu < bugun) olcuGunu = bugun;
+  // Ölçü günü (Sıra 9 / P1-2): rutin görev ve Ölçüm ekranıyla aynı gün (calc.js sonrakiOlcuGunu, tek kaynak)
+  const olcuGunu = sonrakiOlcuGunu(bugun, s);
 
   for (let i = 0; i < gunSayisi; i++) {
     const a = gunEkle(bugun, i);

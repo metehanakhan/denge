@@ -94,3 +94,41 @@ test('P1-5: 60 yaş ve üstünde üst sınır her yerde 8.000', async () => {
   assert.equal(calc.adimHedefi(a).hedef, 9500, '60 yaş altında program basamağı');
   assert.equal(calc.ortalamaAdimHedefi(a).hedef, 8000, 'ortalama 7.500 + 500');
 });
+
+// ---------- 2. P1-2 (parça): ölçü günü tek işlevden ----------
+test('P1-2: ölçü günü rutin, bildirim ve Ölçüm ekranında aynı gün; 29. gün yeniden ölçü yok', async () => {
+  await kur('y9-29');
+  const a = anahtar();
+  assert.equal(pr.programGunu(a), 29);
+  assert.notEqual(pr.gununGorevleri(a).baslik, 'Ölçü günü', '28. günün ertesi ölçü günü değil');
+  assert.equal(calc.olcuGunuMu(a), false);
+  const sonraki = calc.sonrakiOlcuGunu(a);
+  assert.equal(sonraki, gunNo(42), '28. gündeki ölçüden 14 gün sonra');
+  assert.equal(pr.gununGorevleri(gunNo(42)).baslik, 'Ölçü günü', 'rutin aynı gün');
+  for (const n of [30, 41, 43, 44]) assert.notEqual(pr.gununGorevleri(gunNo(n)).baslik, 'Ölçü günü', `${n}. gün`);
+  const olcuB = bildirim.bildirimPlani(new Date(), 14).filter((b) => b.baslik === 'Ölçü günü');
+  assert.deepEqual(olcuB.map((b) => anahtar(b.zaman)), [gunNo(42)], 'bildirim aynı gün');
+  const vucut = await import('../js/views/vucut.js');
+  ortak.ortak.gun = anahtar();
+  const kok = { innerHTML: '', querySelector: () => ogeYap(), querySelectorAll: () => [] };
+  vucut.render(kok);
+  assert.match(metin(kok.innerHTML), /Sıradaki ölçü günü 13 gün sonra/, 'Ölçüm ekranı aynı gün');
+});
+
+test('P1-2: program sürerken ölçü günleri programdan (1, 14, 28); ölçü alınınca sayaç yeniden başlar', async () => {
+  await kur('y9-17');
+  const a = anahtar(); // 17. gün, yalnız 1. günde ölçü
+  assert.deepEqual(calc.PROGRAM_OLCU_GUNLERI, [1, 14, 28]);
+  assert.equal(calc.sonrakiOlcuGunu(a), gunNo(28), 'program içinde sıradaki ölçü 28. gün');
+  assert.equal(calc.olcuGunuMu(gunNo(14)), true);
+  // Program bitti, 28. gün ölçü alınmadı: 28. günden 14 günde bir (42), her gün değil
+  assert.equal(calc.olcuGunuMu(gunNo(29)), false);
+  assert.equal(calc.olcuGunuMu(gunNo(42)), true);
+  // 45. günde ölçü alınırsa sıradaki 59. gün
+  store.guncelle((s) => { s.olcum.push({ t: gunNo(45), boyun: 44, bel: 120, karin: 125, kalca: 124 }); });
+  assert.equal(calc.olcuGunuMu(gunNo(56)), false);
+  assert.equal(calc.olcuGunuMu(gunNo(59)), true);
+  // Program kapalıysa son ölçüden
+  store.guncelle((s) => { s.program.aktif = false; });
+  assert.equal(calc.sonrakiOlcuGunu(a), gunNo(29), '1. gündeki ölçüden 14 günde bir: 15, 29');
+});

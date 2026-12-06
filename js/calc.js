@@ -240,6 +240,44 @@ export function sonOlcumler() {
   return { son, ilk, tarih };
 }
 
+// ---------- Ölçü günü (Sıra 9 / P1-2, 30 günlük yolculuk denetimi): TEK kaynak ----------
+// Eskiden üç yer üç ayrı gün söylüyordu: rutin "programGunu % 14 === 1" (29. ve 43. gün; 28. günün ertesi yine ölçü),
+// bildirim son ölçü + 14 (42. gün), Ölçüm ekranı "14 gün sonra". Artık rutin görev, bildirim ve Ölçüm ekranı buradan:
+//   - Program sürerken (açık, 1–28. gün, kayıt modu değil): programın ölçü günleri (content.js PROGRAM'da 4 temel ölçü
+//     görevi olan günler: 1, 14, 28)
+//   - Bakım modunda: ayın 1'i (rutinGorevleri ile aynı)
+//   - Sonra: son temel ölçüden (boyun, bel, karın, kalça) 14 günde bir; hiç ölçü yoksa programın 28. gününden
+//     (program yoksa başlangıçtan) 14 günde bir. Ölçü kaçarsa gün kaymaz: bir sonraki 14. gün (her gün sormaz);
+//     ölçü alınınca sayaç o günden yeniden başlar. Programı 28. günde ölçüyle bitiren için 42., 56. … gün.
+export const OLCU_ARALIK = 14;
+export const PROGRAM_OLCU_GUNLERI = PROGRAM.map((g, i) => (g.gorevler.some((x) => x.kontrol === 'olcu4') ? i + 1 : 0)).filter(Boolean);
+const TEMEL_OLCU = ['boyun', 'bel', 'karin', 'kalca'];
+// a gününden önceki (a hariç) son temel ölçünün tarihi
+function sonTemelOlcu(a, s) {
+  let t = null;
+  for (const o of s.olcum || []) if (o.t < a && TEMEL_OLCU.some((b) => o[b] != null && o[b] !== '')) t = !t || o.t > t ? o.t : t;
+  return t;
+}
+export function olcuGunuMu(a, s = store.get(), { bakim } = {}) {
+  const pb = s.program?.aktif && s.program?.baslangic;
+  const n = pb ? gunFarki(pb, a) + 1 : 0;
+  if (pb && !kayitModu(s.profil) && n >= 1 && n <= PROGRAM.length) return PROGRAM_OLCU_GUNLERI.includes(n);
+  if (bakim ?? modDurumu(s.profil, a)?.mod === 'bakim') return tarihten(a).getDate() === 1;
+  const son = sonTemelOlcu(a, s);
+  const programSonu = pb && !kayitModu(s.profil) ? gunEkle(pb, PROGRAM.length - 1) : null;
+  const taban = son && (!programSonu || son >= programSonu || a <= programSonu) ? son
+    : programSonu || s.program?.baslangic || s.profil?.baslangicTarih;
+  if (!taban) return false;
+  const f = gunFarki(taban, a);
+  return f > 0 && f % OLCU_ARALIK === 0;
+}
+// bugun ya da sonrasındaki ilk ölçü günü. Bugün ölçü alındıysa bugünden sonraki (ölçüyü yapan için sıradaki gün).
+export function sonrakiOlcuGunu(bugun = anahtar(), s = store.get()) {
+  const bugunOlcu = (s.olcum || []).some((o) => o.t === bugun && TEMEL_OLCU.some((b) => o[b] != null && o[b] !== ''));
+  for (let i = bugunOlcu ? 1 : 0; i < 400; i++) { const d = gunEkle(bugun, i); if (olcuGunuMu(d, s)) return d; }
+  return null;
+}
+
 // ---------- Enerji 2.0: yağ oranı ve kilo değişiminin enerji karşılığı (docs/bilim/BILIM_PLANI.md §2.1–2.2)
 // Ölçü varsa Navy ile RFM ortalaması (6 puandan çok ayrışırsa RFM), yoksa Deurenberg. Erkekte Navy ve RFM karın
 // (göbek hizası) çevresini kullanır; kadında Navy bel + kalça.

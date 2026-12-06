@@ -911,7 +911,7 @@ test('pazar günü hazırlık görevi', async () => {
   const { rutinGorevleri } = await import('../js/content.js');
   assert.ok(rutinGorevleri(20, 0).gorevler.some((g) => g.id === 'hazirlik'));
   assert.ok(!rutinGorevleri(20, 3).gorevler.some((g) => g.id === 'hazirlik'));
-  assert.equal(rutinGorevleri(15, 0).baslik, 'Ölçü günü', 'ölçü günü öncelikli');
+  assert.equal(rutinGorevleri(15, 0, { olcuGunu: true }).baslik, 'Ölçü günü', 'ölçü günü öncelikli (Sıra 9: gün calc.js olcuGunuMu)');
 });
 
 test('koç: ara öğün içgörüsü 7 günlük veriden önce gizli, sonra en sık neden ve saat dilimi', async () => {
