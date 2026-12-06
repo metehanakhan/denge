@@ -3,6 +3,13 @@
 // Hassasiyet kuralı: malzemelerden hesaplanan 100 g değeri (pişmiş ağırlığa göre), kaydın 100 g değerinin ±%10 içinde
 // (tests/yemek-tarifleri.test.mjs). Pişmiş ağırlık (pismisG) tahmindir: buharlaşma, pirinç ve bulgurun su çekmesi,
 // etin firesi hesaba katıldı; her tarifte gerekçesi yazılı. Hazırlanış metinleri bu proje için yazıldı.
+// Ağırlık kaybı kaynakları (satır sonu notlarında kısaltmayla):
+//   [B] Bognár A. (2002) Tables on weight yield of food and retention factors, BFE-R--02-03, Karlsruhe. Oranlar eklenen
+//       pişirme suyu hariç çiğ malzemeye göredir; kapaklı tencerede kaynarken ~10 g/dk buharlaşma (risotto örneği).
+//   [U] USDA Table of Cooking Yields for Meat and Poultry (2014): tavuk göğsü fırın %72, tavuk but fırın %69,
+//       orta yağlı kıyma tavada %67, işkembe haşlama %70.
+//   [D] Düdüklü ve açık tencere buharlaşması: America's Test Kitchen düdüklü testi (1 saatte ~60 ml), Hip Pressure Cooking
+//       (açık tencere ~240 ml / 10 dk, düdüklü ~15 ml / 10 dk). Saatte ~100 g düdüklü, dakikada ~24 g açık kaynama alındı.
 // Fotoğraf kaynakları: docs/gorsel/KAYNAKLAR.md. Dosya: img/yemek/<id>.webp (kapak), img/yemek/k/<id>.webp (küçük).
 import { tarifHesapla } from './tarif.js';
 import { YEMEK_GORSELLERI, yemekGorseli } from './yemekGorsel.js';
@@ -913,8 +920,10 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   karniyarik: {
-    porsiyon: 6, sure: 75, pismisG: 1250,
-    gerekce: 'Kızartılan patlıcan suyunun üçte birini kaybeder, kıyma fire verir; fırında harç biraz daha suyunu bırakır.',
+    // Patlıcan kızartma + fırın: tabloda yok; [B] tavada kızartılan sebze ~0,75 × patlıcan yahnisi 0,80 ≈ 0,60 → 1200 g'dan −480.
+    // [U] kıyma %67 → −83; [B] soğan 0,83, domates 0,76, biber 0,74 → −100; yarım su bardağı su fırında buharlaşır
+    porsiyon: 6, sure: 75, pismisG: 1360,
+    gerekce: 'Patlıcan kızarıp fırında pişerken ağırlığının yaklaşık %40\'ını (~480 g) kaybeder; kıyma ~80 g, soğan, domates ve biber ~100 g su kaybeder; eklenen su buharlaşır.',
     malzemeler: [
       m('patlican-cig', 1200, '6 orta boy kemer patlıcan'),
       m('ayicek-yagi', 90, 'kızartma ve kavurmadan çekilen, ~7 yemek kaşığı'),
@@ -997,8 +1006,10 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'biber-dolma': {
-    porsiyon: 5, sure: 80, pismisG: 1220,
-    gerekce: 'Pirinç yaklaşık 2,5 katı su çeker, kıyma fire verir; biberler pişerken suyunun bir kısmını kaybeder.',
+    // [B] "Paprika, filled, with tomato sauce, stewed": 1,00 (çiğ malzemeye göre). Sağlaması: pirinç [B] 2,94 kat → +291 g su çeker;
+    // biber 0,74 (−130), [U] kıyma %67 (−83), soğan 0,83 (−26), domates 0,76 (−48) → −286; eklenen suyun kalanı buharlaşır
+    porsiyon: 5, sure: 80, pismisG: 1330,
+    gerekce: 'Pirinç eklenen sudan ~290 g çeker; biber, kıyma, soğan ve domates aşağı yukarı aynı miktar su kaybeder, suyun kalanı buharlaşır. Yemek çiğ malzemeyle aynı ağırlıkta kalır.',
     malzemeler: [
       m('yesil-biber', 500, '10 dolmalık biber', 'Dolmalık biber'),
       m('dana-kiyma-cig', 250, '250 g orta yağlı kıyma'),
@@ -1018,8 +1029,10 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   musakka: {
-    porsiyon: 5, sure: 80, pismisG: 1250,
-    gerekce: 'Kızartılan patlıcan suyunun üçte birini kaybeder, kıyma fire verir; sos fırında koyulaşır.',
+    // Patlıcan kızartma + fırın ≈ 0,60 (karnıyarıktaki gibi) → 1000 g'dan −400; [U] kıyma %67 → −99;
+    // [B] soğan 0,83, domates 0,76, biber 0,74 → −124; 1 su bardağı su fırında buharlaşır, sos koyulaşır
+    porsiyon: 5, sure: 80, pismisG: 1325,
+    gerekce: 'Patlıcan kızarıp fırında pişerken ağırlığının yaklaşık %40\'ını (~400 g) kaybeder; kıyma ~100 g, soğan, domates ve biber ~125 g su kaybeder; eklenen su buharlaşıp sos koyulaşır.',
     malzemeler: [
       m('patlican-cig', 1000, '5 orta boy patlıcan'),
       m('ayicek-yagi', 80, 'kızartmadan çekilen ve kavurma için, ~6 yemek kaşığı'),
@@ -1038,8 +1051,9 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'firin-tavuk-sebzeli': {
-    porsiyon: 4, sure: 60, pismisG: 1070,
-    gerekce: 'Tavuk göğsü fırında yaklaşık %25 fire verir; sebzeler suyunun yaklaşık dörtte birini buharla kaybeder.',
+    // [U] tavuk göğsü fırın %72 → 550 g'dan −154; [B] kabak 0,73, kapya 0,74, mantar 0,82, domates 0,76, soğan 0,83 → 1050 g'dan −243
+    porsiyon: 4, sure: 60, pismisG: 1250,
+    gerekce: 'Tavuk göğsü fırında ağırlığının yaklaşık %28\'ini (~155 g) kaybeder; sebzeler suyunun yaklaşık dörtte birini (~240 g) buharla kaybeder.',
     malzemeler: [
       m('tavuk-gogsu-cig', 550, '2 büyük tavuk göğsü'),
       m('kabak', 300, '2 orta kabak'),
@@ -1047,7 +1061,7 @@ export const YEMEK_TARIFLERI = {
       m('sogan', 150, '2 orta soğan'),
       m('mantar', 200, '1 kutu kültür mantarı'),
       m('domates', 200, '2 orta domates'),
-      m('zeytinyagi', 30, '2 yemek kaşığı'),
+      m('zeytinyagi', 45, '3,5 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Tavuğu kuşbaşı doğra; zeytinyağı, tuz, kekik ve pul biberle 15 dakika marine et.', dk: 15, mal: ['tavuk-gogsu-cig', 'zeytinyagi'] },
@@ -1057,8 +1071,9 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'firin-tavuk-patates': {
-    porsiyon: 5, sure: 75, pismisG: 1500,
-    gerekce: 'Tavuk yaklaşık %25 fire verir, patates ve sebzeler fırında suyunun beşte birini kaybeder.',
+    // [U] tavuk but fırın %69 → 800 g'dan −248; [B] fırın patates 0,77 (−184), soğan 0,83, biber 0,74, domates 0,76 (−100); eklenen su buharlaşır
+    porsiyon: 5, sure: 75, pismisG: 1610,
+    gerekce: 'Tavuk but fırında ağırlığının yaklaşık %30\'unu (~250 g) kaybeder; patates ve sebzeler ~280 g su kaybeder, eklenen yarım su bardağı su da buharlaşır.',
     malzemeler: [
       m('tavuk-but-cig', 800, '5 derisiz but (kemiksiz ağırlık)'),
       m('patates-cig', 800, '5 orta patates'),
