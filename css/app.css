@@ -1781,6 +1781,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 /* Y6: dışarıda yemek günü, göstergenin altında tek satır "Akşama N kcal ayrıldı" (dokununca rehber) */
 .kg-disarida { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 12px; padding: 0 14px; border: 0; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .07); color: var(--metin-2); font: inherit; font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
 .kg-disarida .ikon { width: 16px; height: 16px; flex: none; color: var(--soluk); }
+/* Y7: bakımda mini toparlanma satırı (kalan gün; bitince 3 gün dönüş satırı). Aynı hap, dokunulmaz */
+.kg-toparlanma { cursor: default; }
 
 /* Adım + su yan yana */
 .kutu-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

@@ -1,8 +1,10 @@
 // Mod kartları (Bugün) ve Daha > Modlar ekranı.
-import { store, anahtar, ramazanMi, gunFarki } from './store.js';
+import { store, anahtar, ramazanMi, gunFarki, gunEkle } from './store.js';
 import { plan, kayitModu } from './calc.js';
 import { KAYIT } from './content.js';
 import { MOD, MODLAR, modDurumu, bakimaGec, kayibaDon, molaBaslat, bakimOnerisi, geriKazanim, molaOnerisi, ertele, ramazanAyar } from './mod.js';
+import { TOPARLANMA, toparlanmaBaslat, toparlanmaReddet } from './mod.js';
+import { kocKarti } from './kocKarti.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit, saatGirdi, saatDuzelt } from './ui.js';
 
 export function modKarti(a = anahtar()) {
@@ -16,9 +18,16 @@ export function modKarti(a = anahtar()) {
   // Sıra 0: hamilelik / emzirmede (kayıt modu) bakım, mola ve hedef kartları yok; yalnız Ramazan kartı (aşağıda)
   const kayit = kayitModu(p);
   const gk = !kayit && geriKazanim(s);
-  if (gk) return kart('uyari', 'terazi', `Trend ${ondalik(gk.fark)} kg yukarıda`,
-    `<p>Bakıma başladığın ${ondalikSabit(p.bakimKilo)} kg'dan bu yana trend ${ondalik(gk.fark)} kg arttı. Erken fark etmek en kolayı: birkaç hafta yeniden hafif bir açıkla dönebilirsin.</p>`,
-    `<button class="dugme" data-mod-eylem="kayip">Kilo vermeye dön</button><button class="dugme hayalet" data-mod-eylem="bakimKal">Bakımda kal</button>`);
+  // Y7: bakımda trend koruduğun kilonun 2,0 kg üstünde → "Koçundan" kartı (dikkat); kabul 14 gün −300 kcal, red 30 gün sessiz
+  if (gk) {
+    const yeni = plan({ ...p, toparlanma: { bas: a, bit: gunEkle(a, TOPARLANMA.gun - 1) } }).hedef;
+    return kocKarti({
+      seviye: 'dikkat', simge: 'kilo', sinif: 'genis toparlanma-kart', veri: 'data-toparlanma-kart',
+      baslik: `${TOPARLANMA.gun / 7} haftalık mini toparlanma ister misin?`,
+      metin: `Trendin koruduğun ${ondalikSabit(gk.referans)} kg'ın <b>${ondalik(gk.fark)} kg</b> üstünde; bu sık olur, erken fark etmek en kolayı. ${TOPARLANMA.gun} gün hedefin <b>${sayi(yeni)} kcal</b> olur, sonra bakıma kendiliğinden dönersin.`,
+      eylemler: [{ ad: 'Şimdi değil', attr: 'data-mod-eylem="toparlanmaRed"' }, { ad: 'Başlayalım', birincil: true, attr: 'data-mod-eylem="toparlanma"' }],
+    });
+  }
   if (bakimOnerisi(s)) return kart('basari', 'kupa', 'Hedefine ulaştın!',
     `<p>Trendin ${ondalikSabit(p.hedefKilo)} kg hedefinin altında. Şimdi en önemli dönem başlıyor: kiloyu korumak. Bakım modunda kalori ${MOD.bakimHafta} haftada kademeli olarak harcamana (~${sayi(pl.tdee)} kcal) çıkar; tartı haftada bir, ölçü ayda bir.</p>`,
     `<button class="dugme" data-mod-eylem="bakim">Bakım moduna geç</button><button class="dugme hayalet" data-mod-eylem="devam">Biraz daha vereceğim</button>`);
@@ -41,6 +50,19 @@ export function modKarti(a = anahtar()) {
   return '';
 }
 
+// Y7: Bugün'de kalori göstergesinin altında tek satır. Toparlanma sürerken kalan gün; bitince 3 gün dönüş satırı.
+export function toparlanmaSatiri(a = anahtar()) {
+  if (a !== anahtar()) return '';
+  const p = store.get().profil;
+  if (kayitModu(p)) return '';
+  const md = modDurumu(p, a);
+  if (md.mod !== 'bakim') return '';
+  const satir = (simge, yazi) => `<p class="kg-disarida kg-toparlanma" role="status">${ikon(simge, 'k')}<span>${yazi}</span></p>`;
+  if (md.toparlanma) return satir('yaprak', md.toparlanma.kalanGun === 1 ? 'Mini toparlanmanın son günü' : `Mini toparlanma, ${md.toparlanma.kalanGun} gün kaldı`);
+  if (md.toparlanmaBitti) return satir('tamam', `Mini toparlanma bitti, hedefin yine ${sayi(plan(p).hedef)} kcal`);
+  return '';
+}
+
 export function modTiklama(e) {
   const b = e.target.closest('[data-mod-eylem]');
   if (!b) return false;
@@ -48,7 +70,8 @@ export function modTiklama(e) {
   const x = b.dataset.modEylem;
   if (x === 'bakim') { bakimaGec(a); titret([20, 40, 20]); bildir('Bakım modu açık. Tebrikler!'); }
   else if (x === 'kayip') { kayibaDon(a); bildir('Kilo verme moduna döndün'); }
-  else if (x === 'bakimKal') ertele('geriErtele', a, 14);
+  else if (x === 'toparlanma') { toparlanmaBaslat(a); bildir(`Mini toparlanma başladı: ${TOPARLANMA.gun} gün`); }
+  else if (x === 'toparlanmaRed') toparlanmaReddet(a);
   else if (x === 'devam') store.guncelle((s) => { s.profil.bakimErtele = true; });
   else if (x === 'mola1' || x === 'mola2') { const bit = molaBaslat(a, x === 'mola2' ? 2 : 1); bildir(`Diyet molası ${tarihYaz(bit, true)} tarihine kadar`); }
   else if (x === 'molaBitir') kayibaDon(a);

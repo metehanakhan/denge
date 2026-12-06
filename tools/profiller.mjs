@@ -18,7 +18,15 @@
 //   erken-seker : Sıra 3 (P0-5). 30. gün; yapay kadın (ERKEN_KISI), şeker ilacı (insülin) ve tansiyon, açık güvenlik
 //             sınırıyla yumuşak; 30 günde ERKEN_KAYIP kadar doğrusal tartı (trendle ≈ %1,9: planın önünde)
 //   erken-yavas : Sıra 3 (P0-5). Aynı yapay kişi ilaçsız ("Dengeli"); trend kaybı ≈ %0,6 (gerçekten yavaş)
-export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile'];
+//   bakim-uyari : Sıra 15 (Y7). Yapay erkek (BAKIM_KISI), BAKIM_GUN gündür bakımda (koruduğu kilo = hedef kilo); her gün
+//             tartı, koruduğu kilodan BAKIM_ARTIS kadar doğrusal artış (trend ≈ +2,2 kg: "mini toparlanma" kartı)
+//   bakim-toparlanma : aynı kişi; mini toparlanmanın 5. günü (10 gün kaldı)
+//   bakim-donus : aynı kişi; mini toparlanma dün bitti (15. gün: dönüş satırı), son 14 günde tartı biraz indi
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas', 'hamile', 'bakim-uyari', 'bakim-toparlanma', 'bakim-donus'];
+// Sıra 15 yapay bakım senaryosu (uydurma veri, kimsenin ölçüsü değil)
+export const BAKIM_KISI = { cinsiyet: 'e', yas: 41, boy: 178, hedefKilo: 82, aktivite: 1.375, hiz: 0.5 };
+export const BAKIM_GUN = 60;
+export const BAKIM_ARTIS = 2.8;
 // Sıra 3 yapay senaryoları (uydurma veri, kimsenin ölçüsü değil)
 export const YOLCULUK_FAZLA = 2900;
 export const ERKEN_KISI = { cinsiyet: 'k', yas: 46, boy: 164, kilo: 94, hedefKilo: 76, aktivite: 1.2, hiz: 0.75 };
@@ -98,6 +106,31 @@ export function profilKodu(ad, tema = null) {
         if (!v.tarti.length) v.tarti = [{ t: gunler[0], kg: 120 }];
         v.tarti[0].kg = 120;
         v.profil.kilo = v.tarti.at(-1).kg;
+      }
+    } else if (ad.startsWith('bakim-')) {
+      // Sıra 15 (Y7): bakımda kilo geri geliyor; tarihler bugüne göre
+      v = D.demoVeri({ gun: ${BAKIM_GUN} });
+      const gunler = Object.keys(v.gunler).sort();
+      const kisi = ${JSON.stringify(BAKIM_KISI)}, artis = ${BAKIM_ARTIS}, son = gunler.length - 1;
+      const donus = ad === 'bakim-donus';
+      // Doğrusal artış ve küçük sabit dalga; dönüşte son 14 günde (toparlanma) 0,6 kg iniş
+      v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((kisi.hedefKilo - 0.2 + (artis * Math.min(i, donus ? son - 14 : son)) / son - (donus && i > son - 14 ? (0.6 * (i - son + 14)) / 14 : 0) + (((i * 7) % 5) - 2) * 0.08) * 100) / 100 }));
+      v.saglikVeri = { tansiyon: [], nabiz: [], uyku: [], tahlil: [], form: [] };
+      v.antrenman = { baslangic: null, gecmis: [] };
+      v.rozetler = {};
+      v.sablonlar = [];
+      v.olcum = [];
+      v.giysiOlcu = {};
+      v.sonYedek = null;
+      v.program = { aktif: false, baslangic: gunler[0], isaret: {}, kutlanan: {} };
+      delete v.demo;
+      Object.assign(v.profil, kisi, { kilo: v.tarti.at(-1).kg, baslangicKilo: 96, baslangicTarih: gunler[0], saglik: {}, uyarlanabilir: false,
+        mod: 'bakim', modBaslangic: gunler[0], bakimHafta: 3, bakimKilo: kisi.hedefKilo, erkenGoruldu: gunler[0], hizYavasla: null, kisitlama: null });
+      delete v.profil.geriErtele; delete v.profil.toparlanma;
+      if (ad !== 'bakim-uyari') {
+        const bas = gunler[donus ? son - 14 : son - 4];
+        const d = new Date(bas + 'T12:00:00'); d.setDate(d.getDate() + 13);
+        v.profil.toparlanma = { bas, bit: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
       }
     } else {
       const beden = ad === 'beden-yapay';
