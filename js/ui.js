@@ -50,6 +50,9 @@ const yol = {
   paylas: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
   tema: '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7Z"/>',
   hesap: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1M8.5 15h.1M12 15h.1M15.5 15h.1M8.5 18h.1M12 18h3.5"/>',
+  // Sıra 6 (Planım): kuvvet = dambıl, yürüyüş = yürüyen kişi (adım sayısının ayak izinden ayrı)
+  kuvvet: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  yuruyus: '<circle cx="13.5" cy="4.5" r="2"/><path d="m10.5 21 2.2-6.2-2.4-2.6 1.4-4.2 3 3.2h3.3"/><path d="m10.3 12.3-3 1.6-1.1 3"/><path d="m12.7 14.8 2.6 2.2 1 4"/>',
 };
 
 export function ikon(ad, cls = '') {
@@ -68,6 +71,24 @@ export const tire = (s, { kacir = true } = {}) => (kacir ? esc(s) : String(s ?? 
 export const GUVEN_AD = { yuksek: 'yüksek', orta: 'orta', dusuk: 'düşük' };
 export const guvenAdi = (k) => GUVEN_AD[k] ?? '—';
 
+// Denetim 8 / C39: yüzdeye iyelik eki, okunuşa göre ("yolun %1'i", "%2'si", "%40'ı", "%100'ü"). n yuvarlanır.
+const BIRLER = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+function sonOkunus(n) {
+  if (n === 0) return 'sıfır';
+  if (n % 10) return BIRLER[n % 10];
+  if (n % 100) return ONLAR[(n % 100) / 10];
+  if (n % 1000) return 'yüz';
+  return n % 1e6 ? 'bin' : 'milyon';
+}
+export function iyelikEki(n) {
+  const o = sonOkunus(Math.abs(Math.round(n)));
+  const unlu = [...o].reverse().find((c) => 'aeıioöuü'.includes(c));
+  const ek = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' }[unlu];
+  return ('aeıioöuü'.includes(o.at(-1)) ? 's' : '') + ek;
+}
+export const yuzdeIyelik = (n) => `%${sayi(n)}'${iyelikEki(n)}`;
+
 const nf0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
 const nf1s = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -84,7 +105,7 @@ export function okuSayi(v) {
   return parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
 }
 
-const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+export const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const AYLAR_K = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 export function tarihYaz(a, kisa = false) {
@@ -93,6 +114,15 @@ export function tarihYaz(a, kisa = false) {
 }
 // Tek kısaltma seti (koordinatör denetimi 3 Aralık): Pzt Sal Çar Per Cum Cmt Paz; iki harfli kısaltma yok
 export const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+// Denetim 8 / C5: Bugün başlığının tarih satırı "‹ Cumartesi, 5 Aralık ›" (dar ekranda "‹ Cmt, 5 Ara ›");
+// bugünse › soluk ve devre dışı (yetim "<" yok)
+export function tarihSatiri(g, bugunA) {
+  const gd = new Date(g + 'T12:00:00');
+  const bas = (x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
+  const uzun = bas(`${gd.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${gd.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`);
+  const kisa = bas(`${gunKisa(g)}, ${gd.getDate()} ${AYLAR_K[gd.getMonth()]}`);
+  return `<div class="bb-tarih"><button class="ikon-dugme bb-ok" data-gun="-1" aria-label="Önceki gün">${ikon('sol', 'k')}</button><button class="tarih-yazi" data-gun-sec aria-label="Tarih seç: ${esc(uzun)}"><span class="tarih-uzun">${esc(uzun)}</span><span class="tarih-kisa" aria-hidden="true">${esc(kisa)}</span></button><button class="ikon-dugme bb-ok" data-gun="1" aria-label="Sonraki gün"${g < bugunA ? '' : ' disabled'}>${ikon('sag', 'k')}</button></div>`;
+}
 export function gunKisa(a) {
   const [y, m, g] = a.split('-').map(Number);
   return GUN_KISA[new Date(y, m - 1, g).getDay()];
@@ -103,6 +133,95 @@ export function gunAdi(a) {
 }
 export function tarihNesne(d) {
   return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ---------- Saat girişi (Denetim 8 / C47) ----------
+// Saatler her cihazda 24 saatlik "08:00" yazılır; tarayıcının yerel saat seçicisi (ör. "08:00 AM") kullanılmaz.
+// saatDuzelt: "8" → "08:00", "830" → "08:30", "0830" / "8:30" / "8.30" → "08:30"; boşsa ''; geçersizse null.
+// K3: ":" (ya da ".") varsa iki yanı tam olmalı ("12:3", "21:5" yarım: geçersiz, gece 02:15'e dönmez); rakam ve ayraç
+// dışında bir şey (AM/PM, harf) varsa geçersiz ("8:30 PM" 08:30 olmaz).
+const iki0 = (n) => String(n).padStart(2, '0');
+// Sıra 2 / E1: saat girişinin TEK kuralı. Yazıp alandan çıkınca da, yapıştırınca da yalnız bu işlev karar verir.
+//   Yalnız rakam: 1–2 rakam saat ("7" → 07:00, "21" → 21:00); 3 rakam S:DD ("830" → 08:30, "123" → 01:23);
+//   4 rakam SS:DD ("0830" → 08:30, "2130" → 21:30). ":" ya da "." varsa iki yanı ("8:30" → 08:30; dakika iki rakam).
+//   Geçersiz (null): "21:5", "2400", "99", "8:30 PM", 5+ rakam, harf. Boş: ''. Kayıt biçimi "SS:DD" (bildirim.js).
+export function saatDuzelt(v) {
+  const m = String(v ?? '').trim();
+  if (!m) return '';
+  if (/[^\d:.]/.test(m)) return null;
+  let s, d;
+  if (/[:.]/.test(m)) {
+    const a = m.match(/^(\d{1,2})[:.](\d{2})$/);
+    if (!a) return null;
+    [s, d] = [+a[1], +a[2]];
+  } else {
+    if (m.length > 4) return null;
+    [s, d] = m.length <= 2 ? [+m, 0] : m.length === 3 ? [+m[0], +m.slice(1)] : [+m.slice(0, 2), +m.slice(2)];
+  }
+  return s <= 23 && d <= 59 ? `${iki0(s)}:${iki0(d)}` : null;
+}
+// Yazarken: yalnız dört rakam (belirsizlik yok) "SS:DD" olur; üç rakam ("830") alandan çıkınca saatDuzelt'le karar
+// verilir ("83:0" gibi yanlış bölme yok). ":" kullanıcı yazdıysa ya da imleç ortadaysa değer olduğu gibi kalır.
+export function saatYaziyor(deger, imlec) {
+  if (imlec !== deger.length || !/^\d{4}$/.test(deger)) return null;
+  return `${deger.slice(0, 2)}:${deger.slice(2)}`;
+}
+export const SAAT_IPUCU = '24 saat, ör. 08:30';
+export const SAAT_HATA = 'Saat 08:30 gibi yazılır';
+let saatNo = 0;
+// Girdi: sayısal klavye, 5 karakter, ekran okuyucuya "24 saat, ör. 08:30" ipucu (aria-describedby).
+// Geçersizse (saatIsaretle) aynı ipucu görünür olur: "Saat 08:30 gibi yazılır", girdi aria-invalid ve amber kenar (kırmızı değil).
+export const saatGirdi = ({ deger = '', attr = '', etiket = '', sinif = '' } = {}) => {
+  const ip = `saat-ipucu-${++saatNo}`;
+  return `<input class="girdi saat-24${sinif ? ' ' + sinif : ''}" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ss:dd" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" value="${esc(saatDuzelt(deger) || '')}" data-saat-24 aria-describedby="${ip}"${attr ? ' ' + attr : ''}${etiket ? ` aria-label="${esc(etiket)}"` : ''}><span class="sr-only saat-ipucu" id="${ip}">${SAAT_IPUCU}</span>`;
+};
+// Geçersiz işareti: aria-invalid ve görünür ipucu; geçerli olunca ikisi de kalkar
+export function saatIsaretle(g, gecersiz) {
+  if (!g) return;
+  const ip = g.getAttribute('aria-describedby') && g.ownerDocument.getElementById(g.getAttribute('aria-describedby'));
+  if (gecersiz) g.setAttribute('aria-invalid', 'true'); else g.removeAttribute('aria-invalid');
+  if (ip) { ip.textContent = gecersiz ? SAAT_HATA : SAAT_IPUCU; ip.classList.toggle('sr-only', !gecersiz); ip.classList.toggle('goster', !!gecersiz); }
+}
+// Kaydederken okuma: geçersiz ya da boşsa yedek
+export const saatOku = (el, yedek = '') => saatDuzelt(el?.value) || yedek;
+// Kaydetmeden önce: kök içindeki ilk geçersiz saat girişi (işaretlenir ve odaklanır); hepsi geçerliyse null
+export function saatGecersiz(kok) {
+  const g = [...(kok?.querySelectorAll('[data-saat-24]') || [])].find((x) => saatDuzelt(x.value) === null);
+  if (g) { saatIsaretle(g, true); g.focus(); }
+  return g || null;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', (e) => {
+    const g = e.target?.closest?.('[data-saat-24]');
+    if (!g) return;
+    if (!e.inputType?.startsWith('delete')) {
+      const y = saatYaziyor(g.value, g.selectionStart);
+      if (y != null && y !== g.value) g.value = y;
+    }
+    // Düzeltirken işaret, değer geçerli olur olmaz kalkar (yazarken yeni işaret konmaz; karar alandan çıkınca)
+    if (g.hasAttribute('aria-invalid') && saatDuzelt(g.value) !== null) saatIsaretle(g, false);
+  }, true);
+  // Yapıştırma: aynı kural (saatDuzelt). Geçerliyse düzeltilmiş hâli; değilse yapıştırılan yazı görünür kalır ve
+  // işaretlenir (ör. "8:30 PM": sessizce yutulmaz, maxlength'e kırpılıp yanlışlıkla geçerli de olmaz)
+  document.addEventListener('paste', (e) => {
+    const g = e.target?.closest?.('[data-saat-24]');
+    if (!g) return;
+    e.preventDefault();
+    const ham = String(e.clipboardData?.getData('text') ?? '').trim();
+    const d = saatDuzelt(ham);
+    g.value = d ?? (saatYaziyor(ham, ham.length) ?? ham).slice(0, 16); // geçersiz de yazılmış gibi görünür ("2400" → "24:00")
+    saatIsaretle(g, d === null);
+    if (d) g.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
+  // Alandan çıkınca: geçerliyse "SS:DD"; geçersizse değer kalır, işaret ve ipucu görünür (sessiz geri dönüş yok)
+  document.addEventListener('focusout', (e) => {
+    const g = e.target?.closest?.('[data-saat-24]');
+    if (!g) return;
+    const d = saatDuzelt(g.value);
+    if (d === null) { saatIsaretle(g, true); return; }
+    if (d !== g.value) g.value = d;
+    saatIsaretle(g, false);
+  });
 }
 
 // Türkçe arama için harf sadeleştirme.
@@ -258,21 +377,22 @@ export function halka({ oran, boyut = 160, kalinlik = 14, renk = 'var(--vurgu)',
 // Yuvarlak çubuk: konu renginde dolgu (Gece degrade, Gün düz), hedef işareti, altında birimli hedef yazısı.
 // Dolgu hedefin %8 ötesine kadar uzar; aşım nötr (kırmızı yok). once: önceki değerden ilerleme; acilis: soldan dolma.
 // konu: kalori | protein | su | adim | kilo | karb | yag
-export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = null, acilis = false, hedefYazi = null, etiketAd = null, konu = 'kalori' }) {
+// Denetim 8 / C13: çubukta çentik yok (lejantsız anlamı belirsizdi); dolu çubuk = hedef. asim: hedef aşılınca turuncu
+// (yalnız "aşma" kötü olan çubuklarda; protein gibi alt sınırlarda verilmez).
+export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = null, acilis = false, hedefYazi = null, etiketAd = null, konu = 'kalori', asim = false }) {
   if (!(hedef > 0)) return '';
-  const uc = hedef * 1.08;
-  const yuzde = (v) => +((Math.max(0, Math.min(v || 0, uc)) / uc) * 100).toFixed(2);
+  const yuzde = (v) => +((Math.max(0, Math.min(v || 0, hedef)) / hedef) * 100).toFixed(2);
   const d = yuzde(deger);
   const onceY = once != null && once < (deger || 0) ? yuzde(once) : null;
-  const sinif = ['mezura', 'konu-' + konu, acilis ? 'acilis' : '', onceY != null ? 'ilerle' : ''].filter(Boolean).join(' ');
-  const ad = etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`;
-  return `<div class="${sinif}" role="img" aria-label="${esc(ad)}"><div class="cg-iz"><span class="cg-dolu" style="width:${d}%${onceY != null ? `;--cg-once:${onceY}%` : ''}"></span><span class="cg-hedef" style="left:${yuzde(hedef)}%"></span></div>${yazi ? `<span class="cg-yazi">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</span>` : ''}</div>`;
+  const sinif = ['mezura', 'konu-' + konu, acilis ? 'acilis' : '', onceY != null ? 'ilerle' : '', asim && deger > hedef ? 'asim' : ''].filter(Boolean).join(' ');
+  const ad = (etiketAd ?? `${sayi(deger || 0)} / ${sayi(hedef)} ${birim}`) + (asim && deger > hedef ? ', hedefin üstünde' : '');
+  return `<div class="${sinif}" role="img" aria-label="${esc(ad)}"><div class="cg-iz"><span class="cg-dolu" style="width:${d}%${onceY != null ? `;--cg-once:${onceY}%` : ''}"></span></div>${yazi ? `<span class="cg-yazi">${hedefYazi ?? `hedef ${sayi(hedef)} ${birim.split(' ')[0]}`}</span>` : ''}</div>`;
 }
-// Küçük halka (adım, su kutuları): oran 0–1; renk CSS ile (.kh-iz, .kh-dolu)
-export function halkaSvg(oran, { r = 26, k = 6, sinif = '' } = {}) {
+// Küçük halka (adım, su kutuları): oran 0–1; renk CSS ile (.kh-iz, .kh-dolu). yazi: ortadaki değer (C6: "%88")
+export function halkaSvg(oran, { r = 26, k = 6, sinif = '', yazi = '' } = {}) {
   const c = 2 * Math.PI * r, o = Math.max(0, Math.min(1, oran || 0)), b = (r + k) * 2;
   return `<svg class="kutu-halka ${sinif}" width="${b}" height="${b}" viewBox="0 0 ${b} ${b}" aria-hidden="true"><circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-iz" stroke-width="${k}" fill="none"/>
-    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/></svg>`;
+    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/>${yazi ? `<text class="kh-yazi" x="${b / 2}" y="${b / 2}" text-anchor="middle" dominant-baseline="central">${esc(yazi)}</text>` : ''}</svg>`;
 }
 
 // Bir öğün eklenince: şerit önceki değerden ilerlesin ve her 100 kcal çentiğinde hafif titreşim (en fazla 5).

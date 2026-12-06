@@ -13,7 +13,7 @@ globalThis.CustomEvent = class {};
 const { store, anahtar, gunEkle } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const { kiloOzeti, trend, KILO_Y_EN_AZ } = await import('../js/calc.js');
-const { kiloMetinleri, kiloCipi, tartiNoktalari, miniBolge, bolgeCizgi, KILO_ILK_HAFTA_NOT } = await import('../js/charts.js');
+const { kiloMetinleri, kiloCipi, tartiNoktalari, miniBolge, bolgeCizgi, KILO_ILK_HAFTA_NOT, yaziGenisligi } = await import('../js/charts.js');
 
 // tools/profiller.mjs profilKodu ile aynı veri (tarayıcısız)
 function profil(ad) {
@@ -21,11 +21,11 @@ function profil(ad) {
   const n = yeni ? 3 : Number(ad.split('-')[1]);
   const v = D.demoVeri({ gun: yeni ? 4 : Math.max(n, 1) });
   const gunler = Object.keys(v.gunler).sort();
-  const kg = yeni ? [120, 119.6, 119.1] : null;
+  const kg = yeni ? [114, 113.6, 113.1] : null;
   const gunSec = yeni ? [gunler[0], gunler[1], gunler[3]] : gunler.slice(-n);
   const eski = new Map(v.tarti.map((x) => [x.t, x.kg]));
-  v.tarti = gunSec.map((t, i) => ({ t, kg: kg ? kg[i] : (eski.get(t) ?? 120 - 0.12 * i) }));
-  v.tarti[0].kg = 120;
+  v.tarti = gunSec.map((t, i) => ({ t, kg: kg ? kg[i] : (eski.get(t) ?? 114 - 0.12 * i) }));
+  v.tarti[0].kg = 114;
   v.program.baslangic = gunler[0];
   v.profil.kilo = v.tarti.at(-1).kg;
   v.profil.baslangicTarih = gunler[0];
@@ -55,45 +55,49 @@ test('ilk hafta: 1, 3, 6 tartı (ve yeni kullanıcı) → tartı noktaları, çi
   }
 });
 
-test('yeni kullanıcı (120,0 → 119,6 → 119,1 kg): büyük sayı 119,1 kg, "ilk tartıdan −0,9 kg"; trend değil', () => {
+test('yeni kullanıcı (114,0 → 113,6 → 113,1 kg): büyük sayı 113,1 kg, "ilk tartıdan −0,9 kg"; trend değil', () => {
   const o = kiloOzeti(profil('yeni'));
   const m = kiloMetinleri(o);
-  assert.equal(m.deger, '119,1');
+  assert.equal(m.deger, '113,1');
   assert.equal(m.alt, 'ilk tartıdan −0,9 kg');
   assert.equal(yuv(o.ilkFark), -0.9);
   assert.ok(!/toplam|trend/.test(m.alt));
   // Y aralığı en az 1,5 kg; üç nokta da içinde
   assert.ok(o.yAralik[1] - o.yAralik[0] >= KILO_Y_EN_AZ - 1e-9);
   for (const x of o.noktalar) assert.ok(x.kg >= o.yAralik[0] && x.kg <= o.yAralik[1]);
-  // Çizim: üç nokta, değerleri yazılı, çizgi ve bant yok
+  // Çizim (Denetim 8 / C8): üç nokta ince çizgiyle bağlı, ilk tartı hizasında kesikli taban; yalnız son değer yazılı, bant yok
   const svg = tartiNoktalari(o.noktalar, { yAralik: o.yAralik, genislik: 300, etiket: m.etiket });
   assert.equal((svg.match(/<circle/g) || []).length, 3);
-  for (const t of ['120,0 kg', '119,6 kg', '119,1 kg']) assert.ok(svg.includes(`>${t}<`), t);
-  assert.ok(!/<path|<line|g-koridor|g-mini-bant/.test(svg));
+  assert.equal((svg.match(/<text/g) || []).length, 1, 'yalnız son değer');
+  assert.ok(svg.includes('>113,1 kg<'));
+  for (const t of ['114,0 kg', '113,6 kg']) assert.ok(!svg.includes(`>${t}<`), t + ' noktanın üstünde yazmaz');
+  assert.match(svg, /<polyline class="g-tarti-cizgi"/);
+  assert.match(svg, /<line class="g-taban"/);
+  assert.ok(!/g-koridor|g-mini-bant/.test(svg));
   assert.ok(!/NaN/.test(svg));
-  assert.match(m.etiket, /120,0 kg, 119,6 kg, 119,1 kg/);
+  assert.match(m.etiket, /114,0 kg, 113,6 kg, 113,1 kg/);
 });
 
 test('7 tartı: 10 günden kısa sürede hâlâ ilk hafta; ≥ 10 günde trend görünümü', () => {
   assert.equal(kiloOzeti(profil('tarti-7')).ilkHafta, true, 'tarti-7 profili 7 günde: ilk tartıdan bu yana 10 günden kısa');
-  const s = durum(dizi([120, 119.8, 119.5, 119.6, 119.2, 119.0, 118.8], 12));
+  const s = durum(dizi([114, 113.8, 113.5, 113.6, 113.2, 113.0, 112.8], 12));
   const o = kiloOzeti(s);
   assert.equal(o.ilkHafta, false);
-  assert.equal(o.son.kg, 118.8, 'büyük sayı son tartı');
+  assert.equal(o.son.kg, 112.8, 'büyük sayı son tartı');
   const m = kiloMetinleri(o);
-  assert.equal(m.deger, '118,8');
+  assert.equal(m.deger, '112,8');
   assert.match(m.alt, /^trend \d{3},\d kg$/);
   assert.equal(m.not, null);
   assert.ok(o.yAralik[1] - o.yAralik[0] >= KILO_Y_EN_AZ - 1e-9, 'y aralığı ≥ 1,5 kg');
   // 8 tartı ama 10 günden kısa: not tartıyı değil günü söyler (koordinatör denetimi 5)
-  const sekiz = kiloOzeti(durum(dizi([120, 119.8, 119.6, 119.5, 119.3, 119.2, 119.0, 118.9], 4)));
+  const sekiz = kiloOzeti(durum(dizi([114, 113.8, 113.6, 113.5, 113.3, 113.2, 113.0, 112.9], 4)));
   assert.equal(sekiz.ilkHafta, true);
   assert.equal(kiloMetinleri(sekiz).not, 'Trend 10. günden sonra belirginleşir (4/10)');
-  // 8 noktada yalnız ilk ve son tartının değeri yazılır
+  // 8 noktada da yalnız son tartının değeri yazılır (C8)
   const svg = tartiNoktalari(sekiz.noktalar, { yAralik: sekiz.yAralik, genislik: 300 });
-  assert.equal((svg.match(/<text/g) || []).length, 2);
+  assert.equal((svg.match(/<text/g) || []).length, 1);
   // 6 tartı uzun sürede bile ilk hafta (7'den az)
-  assert.equal(kiloOzeti(durum(dizi([120, 119.5, 119, 118.6, 118.2, 117.9], 40))).ilkHafta, true);
+  assert.equal(kiloOzeti(durum(dizi([114, 113.5, 113, 112.6, 112.2, 111.9], 40))).ilkHafta, true);
 });
 
 test('30 tartı: soluk noktalar + trend; büyük sayı son tartı, altında trend; y yalnız veriden, en az 1,5 kg', () => {
@@ -113,7 +117,7 @@ test('30 tartı: soluk noktalar + trend; büyük sayı son tartı, altında tren
 });
 
 test('koridor y eksenini genişletmez: kilo artarken model düşüş bekliyor, bant aralığın dışında kalır ve kırpılır', () => {
-  const kgler = Array.from({ length: 20 }, (_, i) => 120 + i * 0.05);
+  const kgler = Array.from({ length: 20 }, (_, i) => 114 + i * 0.05);
   const s = durum(dizi(kgler, 20));
   s.profil = { ...s.profil, hedefKilo: 90, hiz: 1 };
   const o = kiloOzeti(s);
@@ -146,13 +150,13 @@ test('haftalık çip: azalışta yeşil, artışta ve değişmezken nötr; asla 
   assert.equal(ma.cipSinif, 'iyi');
   assert.match(kiloCipi(ma), /class="rozet kilo-hafta iyi"/);
 
-  const art = kiloOzeti(durum(dizi(Array.from({ length: 14 }, (_, i) => 118 + i * 0.1), 14)));
+  const art = kiloOzeti(durum(dizi(Array.from({ length: 14 }, (_, i) => 112 + i * 0.1), 14)));
   assert.equal(art.yon, 'artis');
   const mr = kiloMetinleri(art);
   assert.match(mr.cip, /^\+\d+,\d kg bu hafta$/);
   assert.equal(mr.cipSinif, '');
 
-  const sabit = kiloOzeti(durum(dizi(Array(14).fill(118), 14)));
+  const sabit = kiloOzeti(durum(dizi(Array(14).fill(112), 14)));
   assert.equal(sabit.yon, 'sabit');
   const ms = kiloMetinleri(sabit);
   assert.equal(ms.cip, '±0,0 kg bu hafta');
@@ -165,9 +169,9 @@ test('haftalık çip: azalışta yeşil, artışta ve değişmezken nötr; asla 
 
 test('uzun ara: 60 gün tartısızlıktan sonra "bu hafta" çipi yok; grafik boş kalmaz; sırasız tartılar sıralanır', () => {
   const b = anahtar();
-  const eski = Array.from({ length: 30 }, (_, i) => ({ t: gunEkle(b, -90 + i), kg: 120 - i * 0.1 }));
+  const eski = Array.from({ length: 30 }, (_, i) => ({ t: gunEkle(b, -90 + i), kg: 114 - i * 0.1 }));
   // 60 gün ara, bugün tek tartı
-  const o1 = kiloOzeti(durum([...eski, { t: b, kg: 112 }]));
+  const o1 = kiloOzeti(durum([...eski, { t: b, kg: 106 }]));
   assert.equal(o1.haftalik, null);
   assert.ok(!kiloMetinleri(o1).cip, 'uzun aradan sonra haftalık çip çıkmamalı');
   assert.ok(o1.noktalar.length >= 7, 'seyrek tartıda en az son 7 tartı çizilir');
@@ -176,9 +180,9 @@ test('uzun ara: 60 gün tartısızlıktan sonra "bu hafta" çipi yok; grafik bo�
   assert.equal(o2.haftalik, null);
   assert.ok(o2.noktalar.length >= 7);
   // Sırasız dizi: büyük sayı ve fark tarih sırasına göre
-  const s3 = [{ t: b, kg: 118 }, { t: gunEkle(b, -5), kg: 120 }, { t: gunEkle(b, -2), kg: 119 }];
+  const s3 = [{ t: b, kg: 112 }, { t: gunEkle(b, -5), kg: 114 }, { t: gunEkle(b, -2), kg: 113 }];
   const o3 = kiloOzeti(durum(s3));
-  assert.equal(o3.son.kg, 118);
+  assert.equal(o3.son.kg, 112);
   assert.equal(yuv(o3.ilkFark), -2);
 });
 
@@ -195,16 +199,20 @@ test('haftalık özet aynı kural: geçmiş bir haftanın sonunda o güne kadark
   assert.equal(ilk.noktalar.length, 6);
 });
 
-test('tartı noktaları: kalabalıkta etiketler üst üste binmez (sıralı ya da yalnız uçlar), NaN yok', () => {
-  const n = Array.from({ length: 9 }, (_, i) => ({ t: gunEkle(anahtar(), i - 8), kg: 120 - i * 0.2 }));
+test('tartı noktaları (C8): tek etiket son noktanın sağında ve çizimin içinde; noktalar etiketin solunda; NaN yok', () => {
+  const n = Array.from({ length: 9 }, (_, i) => ({ t: gunEkle(anahtar(), i - 8), kg: 114 - i * 0.2 }));
   for (const w of [110, 160, 300]) {
-    const svg = tartiNoktalari(n, { yAralik: [118, 120.5], genislik: w });
+    const svg = tartiNoktalari(n, { yAralik: [112, 114.5], genislik: w });
     assert.ok(!/NaN/.test(svg));
-    const x = [...svg.matchAll(/<text class="g-ekb?" x="([\d.]+)" y="([\d.]+)"/g)].map((m) => ({ x: +m[1], y: +m[2] }));
-    assert.ok(x.length >= 2, w + ': en az ilk ve son');
-    for (let i = 1; i < x.length; i++) for (let j = 0; j < i; j++) {
-      if (Math.abs(x[i].y - x[j].y) < 12) assert.ok(Math.abs(x[i].x - x[j].x) >= 30, `${w}: etiketler binişiyor`);
-    }
+    const t = [...svg.matchAll(/<text class="g-ekb" x="([\d.]+)" y="([\d.]+)" text-anchor="start">([^<]+)</g)];
+    assert.equal(t.length, 1, w + ': tek etiket');
+    const tx = +t[0][1];
+    const cx = [...svg.matchAll(/<circle class="g-(?:nokta|son)" cx="([\d.]+)"/g)].map((m) => +m[1]);
+    assert.ok(Math.max(...cx) < tx, w + ': etiket son noktanın sağında');
+    assert.ok(tx + yaziGenisligi(t[0][3], 11, 600) <= w + 0.5, w + ': etiket çizimden taşmaz');
   }
+  // Tek tartı: çizgi yok, taban ve etiket var
+  const tek = tartiNoktalari(n.slice(0, 1), { yAralik: [112, 114.5], genislik: 300 });
+  assert.ok(!/polyline/.test(tek) && /g-taban/.test(tek) && /<text/.test(tek));
   assert.equal(tartiNoktalari([], {}), '');
 });

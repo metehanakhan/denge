@@ -31,7 +31,15 @@ test('dil: yasaklı sözcük denetimi gerçekten yakalıyor', () => {
   assert.ok(!YASAKLI.test('iyimser ya da kötümser'));
 });
 
-// Kırmızı belirteçler ve tonları yalnızca .guvenlik seçicilerinde
+// Kırmızı belirteçler ve tonları yalnızca .guvenlik seçicilerinde. Tek istisna yıkıcı düğme (.dugme.tehlike: "Tüm verileri
+// sil", "Sil", onayın "Kalıcı olarak sil"; Denetim 8 / C38 koordinatör kararı): kırmızı yazı ve çizgi, dolgu yok.
+// Dar: yalnız ".dugme.tehlike", isteğe bağlı sözde sınıf(lar) ve " .ikon"; ".dugme.tehlike-x", alt/kardeş seçici geçmez
+const YIKICI_SECICI = /^\.dugme\.tehlike(?![\w-])(:[\w-]+)*( \.ikon)?$/;
+const YIKICI = (secici) => secici.split(',').every((x) => YIKICI_SECICI.test(x.trim()));
+test('dil: yıkıcı düğme istisnası dar', () => {
+  for (const s of ['.dugme.tehlike', '.dugme.tehlike:hover', '.dugme.tehlike .ikon']) assert.ok(YIKICI(s), s);
+  for (const s of ['.dugme.tehlike-x', '.dugme.tehlike > b', '.dugme.tehlike + .kart', '.dugme.tehlike ~ p', '.dugme.tehlike .kart', '.kart .dugme.tehlike', '.dugme.tehlikeli']) assert.ok(!YIKICI(s), s);
+});
 const KIRMIZI = /var\(--risk(?:-metin)?\)|var\(--tehlike-metin\)|rgb\(239 68 68|#EF4444|#F87171|#FCA5A5|#C22B2B|#B42323|#A61E1E/i;
 test('dil: kırmızı renk yalnızca .guvenlik sınıfında', () => {
   const css = oku('css/app.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -39,7 +47,7 @@ test('dil: kırmızı renk yalnızca .guvenlik sınıfında', () => {
   for (const k of css.split('}')) {
     const [secici, govde = ''] = k.split('{');
     if (!govde || [':root', ':root[data-tema="acik"]'].includes(secici.trim())) continue; // belirteç tanımları
-    if (KIRMIZI.test(govde) && !secici.includes('guvenlik')) kotu.push(secici.trim().slice(-60));
+    if (KIRMIZI.test(govde) && !secici.includes('guvenlik') && !YIKICI(secici)) kotu.push(secici.trim().slice(-60));
   }
   assert.deepEqual(kotu, []);
 });
@@ -70,8 +78,20 @@ test('onay: js/ içinde yerel confirm() ve alert() çağrısı yok', () => {
 });
 
 // Kimlik kuralı: "A · B · C" biçiminde ara noktayla birleştirilmiş meta yazı yok (virgül ya da ayrı satır)
+// İstisna (koordinatör kararı, Denetim 8): C10 görev üst satırı "Bugünün görevi · 1/3 tamam" (Sıra 3 / P0-2 sayacı) ve C20 Öğünler özeti "992 yenen · 1.960 hedef"
+// Yalnız izinli parça dizgeden çıkarılır; dizgenin geri kalanında "·" varsa yine yakalanır (K3: dar istisna)
+const ARA_NOKTA_IZINLI = [/^`Bugünün görevi · \$\{biten\}\/\$\{n\} tamam`$/g, /<span class="oo-ayrac" aria-hidden="true">·<\/span>/g];
+export const araNoktaKalir = (d) => ARA_NOKTA_IZINLI.reduce((x, r) => x.replace(r, ''), d).includes('·');
 test('dil: kullanıcı metinlerinde ara nokta (·) ile birleştirme yok', () => {
   const kotu = [];
-  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if (d.includes('·')) kotu.push(`${f}: ${d.slice(Math.max(0, d.indexOf('·') - 30), d.indexOf('·') + 30)}`);
+  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if (araNoktaKalir(d)) kotu.push(`${f}: ${d.slice(Math.max(0, d.indexOf('·') - 30), d.indexOf('·') + 30)}`);
   assert.deepEqual(kotu, []);
+});
+test('dil: ara nokta istisnası dar; izinli parça dışındaki "·" yakalanır (K3)', () => {
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${biten}/${n} tamam`'), false);
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${sira}/${n}`'), true, 'eski sayaç biçimi artık izinli değil');
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${biten}/${n} tamam · bugün`'), true);
+  assert.equal(araNoktaKalir('<span class="oo-ayrac" aria-hidden="true">·</span><span>hedef</span>'), false);
+  assert.equal(araNoktaKalir('<span class="oo-ayrac" aria-hidden="true">·</span><span>hedef · bugün</span>'), true);
+  assert.equal(araNoktaKalir('`Bugünün görevi · ${x}`'), true, 'başka biçim izinli değil');
 });

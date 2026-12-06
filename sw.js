@@ -1,8 +1,9 @@
 // Denge servis çalışanı: uygulama kabuğunu önbelleğe alır, internet olmadan açılmasını sağlar.
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
-// aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır).
-const SURUM = 'denge-v1.14.2';
+// aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
+// zeminler önceden, her yemeğin fotoğrafı ilk açılışta.
+const SURUM = 'denge-v1.16.0';
 const DOSYALAR = [
   './',
   './index.html',
@@ -16,6 +17,10 @@ const DOSYALAR = [
   './js/otoYedek.js',
   './js/adimEkran.js',
   './js/hizliEkle.js',
+  './js/ses.js',
+  './js/kisayol.js',
+  './js/surumNotlari.js',
+  './js/sorunBildir.js',
   './fonts/onest-latin.woff2',
   './fonts/onest-latin-ext.woff2',
   './fonts/unbounded-600-latin.woff2',
@@ -62,6 +67,7 @@ const DOSYALAR = [
   './js/ayristir.js',
   './js/simgeler.js',
   './js/tarif.js',
+  './js/tanis.js',
   './js/tarifEkran.js',
   './js/antrenman.js',
   './js/antrenmanEkran.js',
@@ -72,6 +78,8 @@ const DOSYALAR = [
   './js/manken.js',
   './img/manken/manken.json',
   './js/tarifler.js',
+  './js/dersler.js',
+  './js/disarida.js',
   './js/takas.js',
   './js/koc.js',
   './js/kocEkran.js',
@@ -81,14 +89,26 @@ const DOSYALAR = [
   './js/beden-tablolari.js',
   './js/bedenEkran.js',
   './js/bedenTakvim.js',
+  './js/bedenTakvimEkran.js',
   './js/giysiOlcu.js',
+  './js/bedenAyristir.js',
+  './js/bedenEslestir.js',
+  './js/pantolonKalip.js',
+  './js/bedenUrun.js',
+  './js/bedenUrunEkran.js',
   './js/rapor.js',
   './js/raporEkran.js',
   './js/haftalikEkran.js',
+  './js/planEkran.js',
   './js/fotoEkran.js',
   './privacypolicy.html',
   './js/sayfalar.js',
   './js/yemekSec.js',
+  './js/yemekGorsel.js',
+  './js/yemekTarifleri.js',
+  './js/besinAyrinti.js',
+  './img/yemek/zemin-koyu.webp',
+  './img/yemek/zemin-acik.webp',
   './js/views/bugun.js',
   './js/views/ogunler.js',
   './js/views/vucut.js',
@@ -109,11 +129,22 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Z6-F2: beden klipleri ve posterleri ayrı, kalıcı önbellekte (uygulama güncellenince yeniden inmesin).
+// Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
+// şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
+const MEDYA = 'kiloa-medya-1';
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
   // 3B klipler (R6): ilk açılışta indirilmez; açılınca bir kez tamamı alınıp önbelleğe yazılır, parça (Range) istekleri
   // önbellekten 206 ile karşılanır (206 yanıtı önbelleğe yazılamaz).
+  if (url.pathname.includes('/medya/')) {
+    // İlk izlemede tamamı alınır, sonra internetsiz; video parça (Range) istekleri 206 ile karşılanır
+    e.respondWith(caches.open(MEDYA).then((c) => (/\.(mp4|webm)$/.test(url.pathname) ? videoYanit(e.request, c)
+      : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
+    return;
+  }
   if (/\.(mp4|webm)$/.test(url.pathname)) {
     e.respondWith(caches.open(SURUM).then((c) => videoYanit(e.request, c)).catch(() => fetch(e.request)));
     return;

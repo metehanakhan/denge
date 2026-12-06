@@ -302,13 +302,13 @@ Ek (telefon · koyu · dolu): vucut-olcu-gunu: [önce](tasarim/vucut-olcu-gunu-o
 **Bulunan sorunlar**
 - Kritik — Tek tartıda grafik neredeyse boş: 90–130 ekseninde sol kenarda tek nokta.
 - Kritik — "3 ay" seçiliyken eksen geleceğe uzanan bir hafta (30 Kas – 6 Ara).
-- Orta — Hedef (95 kg) veriden uzakken ekseni 90–130'a açıyor; 45 günlük trend üst şeride eziliyor.
+- Orta — Hedef (88 kg) veriden uzakken ekseni hedefe kadar açıyor; 45 günlük trend üst şeride eziliyor.
 - Cila — Tek tartıda "Noktalar tartıların, çizgi trend" açıklaması anlamsız.
 
 **Yapılan değişiklikler**
 - Tek ölçümde nokta ortada, dar eksen (±2 kg), değer etiketi ve altında "2–3 tartıdan sonra trend çizgin oluşur." Ölçü grafiği de aynı.
 - Eksen bugünde biter; kısa veride geriye (geçmişe) uzar, geleceğe değil.
-- Hedef verinin uzağındaysa eksene katılmaz; sağ altta "Hedef 95 kg ↓" etiketi. Trend artık grafiğin tamamını kullanıyor.
+- Hedef verinin uzağındaysa eksene katılmaz; sağ altta "Hedef 88 kg ↓" etiketi. Trend artık grafiğin tamamını kullanıyor.
 - Açıklama yalnızca en az 2 tartı varken.
 
 **Önce / sonra**

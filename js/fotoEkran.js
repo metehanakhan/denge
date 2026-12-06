@@ -26,9 +26,9 @@ export function fotoKarti() {
   return `<section class="kart" data-tur="foto">
     <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları ${soru('foto')}</h2></div>
     <div data-foto-ozet><p class="ikincil kucuk">Yükleniyor…</p></div>
-    <div class="satir" style="gap:var(--b-3);margin-top:var(--b-3)">
-      <button class="dugme hayalet esnek" data-foto="karsilastir">Karşılaştır</button>
-      <button class="dugme ikincil-d esnek" data-foto="cek">${ikon('kamera', 'k')} Çek</button>
+    <div class="ikili-eylem" style="margin-top:var(--b-3)">
+      <button class="dugme hayalet" data-foto="karsilastir">Karşılaştır</button>
+      <button class="dugme ikincil-d" data-foto="cek">${ikon('kamera', 'k')} Çek</button>
     </div>
   </section>`;
 }
@@ -241,7 +241,7 @@ export async function olcuGunuFotoOner() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Son adım: fotoğraf',
     icerik: `<div class="oneri">${ikon('kamera')}<div><b>${meta.length ? 'İki hafta oldu' : 'Başlangıç fotoğrafı'}</b><p>Ön, yan ve arkadan üç fotoğraf; haftalar sonra farkı en net bunlar gösterir. Yalnızca bu telefonda saklanır.</p></div></div>
-      <div class="satir" style="gap:var(--b-3)"><button class="dugme hayalet esnek" data-sonra>Sonra</button><button class="dugme esnek" data-cek>${ikon('kamera', 'k')} Fotoğraf çek</button></div>`,
+      <div class="ikili-eylem"><button class="dugme hayalet" data-sonra>Sonra</button><button class="dugme" data-cek>${ikon('kamera', 'k')} Fotoğraf çek</button></div>`,
   });
   sayfa.addEventListener('click', (e) => {
     if (e.target.closest('[data-sonra]')) kapat();

@@ -91,8 +91,8 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
     const geri = adim > 0 ? '<button class="dugme hayalet" data-geri>Geri</button>' : '';
     const ileri = adim < 3
       ? `<button class="dugme esnek" data-ileri>${adim === 1 ? 'Yağ, salça ve tuzu girdim' : 'Devam'}</button>`
-      : `<button class="dugme hayalet esnek" data-kaydet>Kaydet</button><button class="dugme esnek" data-kaydet-ekle>Kaydet ve ekle</button>`;
-    govde.innerHTML = `${ust}${ic}<div class="yapiskan-alt"><div class="satir" style="gap:var(--b-3)">${geri}${ileri}</div>
+      : `<button class="dugme hayalet" data-kaydet>Kaydet</button><button class="dugme" data-kaydet-ekle>Kaydet ve ekle</button>`;
+    govde.innerHTML = `${ust}${ic}<div class="yapiskan-alt"><div class="${adim < 3 ? 'satir' : 'ikili-eylem'}" style="gap:var(--b-3)">${geri}${ileri}</div>
       ${duzenle && adim === 3 ? '<button class="metin-dugme soluk-d" data-sil style="margin-top:var(--b-2)">Tarifi sil</button>' : ''}</div>`;
   }
 

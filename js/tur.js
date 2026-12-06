@@ -10,6 +10,11 @@ export function soru(id) {
   if (!t) return '';
   return `<button type="button" class="soru" data-soru="${id}" aria-label="${esc(t.baslik)} nedir?">?</button>`;
 }
+// Denetim 8 / C9: makro adı (Bugün protein kartı, Öğünler özeti): renkli nokta ve düz yazı, açıklama (?) ayrı düğme.
+// Sıra 10 (Paket 2 teftişi, P2): makrolar için tek (?) ('makro': protein, karbonhidrat, yağ bir arada); id null → (?) yok
+export function makroEtiket(ad, id, renk) {
+  return `<span class="makro-ad"><i class="makro-nokta" style="background:${renk}" aria-hidden="true"></i>${esc(ad)}${id ? soru(id) : ''}</span>`;
+}
 // (?) → 2–3 kartlık mini hikâye; hikâye yüklenemezse (ör. çevrimdışı ilk açılış) eski kısa metin
 export async function soruAc(id) {
   const t = SOZLUK[id];
@@ -23,6 +28,36 @@ document.addEventListener('click', (e) => {
   const ik = e.target.closest('[data-ipucu-kapat]');
   if (ik) { e.preventDefault(); ipucuKapat(ik.dataset.ipucuKapat); }
 });
+
+// Denetim 8 / C40: (?) düğmesi tek başına alt satıra düşmez; önündeki son kelimeyle birlikte kırılır. CSS Text 3'e göre
+// satır içi düğmenin (atomik öğe) önünde, bölünmez boşluk olsa bile kırılma fırsatı vardır; bu yüzden son kelime ve düğme
+// kırılmayan bir sarmalayıcıya (span.soru-sar, white-space: nowrap) alınır. Esnek/ızgara kapsayıcıda (ör. kart başlığı)
+// satır kırılması yok, dokunulmaz. Bütün (?) düğmeleri (soru(), ayrintiSoru(), elle yazılan class="soru") için tek yer:
+// sayfaya eklenen her düğmeyi gözlemci yakalar.
+export const SORU_SAR = 'soru-sar';
+export const SORU_KELIME_EN_COK = 16; // daha uzun son kelime sarılmaz (dar başlıkta taşmasın)
+export function soruYapistir(kok, esnekMi = (el) => /flex|grid/.test(getComputedStyle(el).display)) {
+  const liste = kok?.matches?.('.soru') ? [kok] : [...(kok?.querySelectorAll?.('.soru') || [])];
+  for (const b of liste) {
+    const ust = b.parentNode;
+    if (!ust || ust.nodeType !== 1 || ust.classList?.contains(SORU_SAR) || esnekMi(ust)) continue;
+    const o = b.previousSibling;
+    const m = o?.nodeType === 3 && o.data.match(/(\S+)(\s*)$/);
+    if (!m || [...m[1]].length > SORU_KELIME_EN_COK) continue; // K3: çok uzun kelime nowrap ile taşmasın
+    const d = b.ownerDocument;
+    const sar = d.createElement('span');
+    sar.className = SORU_SAR;
+    o.data = o.data.slice(0, m.index);
+    ust.insertBefore(sar, b);
+    sar.appendChild(d.createTextNode(m[1] + (m[2] ? ' ' : '')));
+    sar.appendChild(b);
+  }
+}
+if (typeof MutationObserver !== 'undefined' && document.body) {
+  soruYapistir(document.body);
+  new MutationObserver((l) => { for (const m of l) for (const d of m.addedNodes) if (d.nodeType === 1) soruYapistir(d); })
+    .observe(document.body, { childList: true, subtree: true });
+}
 
 // ---------- Tek seferlik ipuçları (K8, İnceleme 3 madde 4c) ----------
 // Öğretici satırlar bir kez gösterilir: kapatılınca (×) ya da ilk görüldüğü günden IPUCU_GUN gün sonra bir daha çıkmaz.
@@ -46,6 +81,9 @@ export function ipucuSec(adaylar) {
 export function ipucuKapat(id) {
   store.guncelle((s) => { s.ipucu ??= {}; s.ipucu[id] = { ...(s.ipucu[id] || {}), kapandi: true }; });
 }
+// Sıra 10 (Denetim 8 Paket 1 teftişi, P2): öğrenme haftası notu göstergenin altındaki "Hedef 2. haftada"yı tekrarlamaz;
+// tek satır ve "Neden?" (kcal terimi, "1. hafta: sadece yaz" kartı) bağlantılı. Bugün ve Öğünler aynı satırı kullanır.
+export const OGRENME_NOTU = 'Öğrenme haftası: sadece yaz. <button type="button" class="hikaye-bag" data-hikaye="sozluk-kcal" data-hikaye-kart="3">Neden?</button>';
 // Tek satır ipucu: metin ≤ 60 karakter, sağda kapat düğmesi
 export function ipucuHtml(id, metin, sinif = '') {
   return `<p class="ipucu-satir${sinif ? ' ' + sinif : ''}" data-ipucu="${id}"><span>${metin}</span><button type="button" class="ipucu-x" data-ipucu-kapat="${id}" aria-label="İpucunu kapat">${ikon('kapat', 'k')}</button></p>`;
@@ -70,7 +108,8 @@ const TURLAR = {
     { s: '[data-sihirbaz]', m: '“Ölçü günü” sırayla ölçüleri sorar. İki haftada bir yeterli.' },
   ],
   ilerleme: [
-    { s: '[data-tur="kilo"]', m: 'Noktalar tartıların, çizgi trend. Günlük oynamalara değil çizginin yönüne bak.' },
+    // Z2: İlerleme Özet sekmesiyle açılır; kilo kartı Özet'te (kilo-ozet), büyük grafik Kilo sekmesinde (kilo)
+    { s: '[data-tur="kilo-ozet"], [data-tur="kilo"]', m: 'Noktalar tartıların, çizgi trend. Günlük oynamalara değil çizginin yönüne bak.' },
   ],
 };
 

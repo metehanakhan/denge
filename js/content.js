@@ -166,8 +166,8 @@ export const BILGI_KARTLARI = [
   { id: 'misafir', baslik: 'Misafirlikte ve davetlerde', metin: 'Gitmeden önce hafif ve proteinli bir şey ye; aç gitmek ikram karşısında direnci kırar. Tabağına önce salata ve et koy, hamur işi ve tatlıdan küçük bir tadım al. “Teşekkürler, çok doydum” demek ayıp değil. Eve dönünce tahminle de olsa yaz.' },
   { id: 'trend', baslik: 'Tartı yalan söylemez ama abartır', metin: 'Tuz, su ve bağırsak içeriği tartıyı bir günde 1–2 kg oynatabilir. Kiloa günlük sayıya değil, dalgalanmayı yumuşatan trend çizgisine bakar. Haftada en az 3 kez, sabah aç karnına tartıl.' },
   { id: 'protein', baslik: 'Protein seni tok tutar, kasını korur', metin: 'Kilo verirken yeterli protein kas kaybını azaltır ve en doyurucu besindir. Her öğüne avuç içi kadar bir protein ekle: yumurta, tavuk, balık, yoğurt, lor, baklagil.' },
-  { id: 'sivi-kalori', baslik: 'İçilen kalori sayılmaz sanılır', metin: 'Bir kutu kola ~140 kcal, bir şekerli çay ~20 kcal, bir latte ~150 kcal. Günde birkaç tane, haftada bir öğün eder. Su, sade çay, sade kahve ve zero içecekler kalorisizdir.' },
-  { id: 'yag', baslik: 'Bir kaşık yağ = 90 kcal', metin: 'Zeytinyağı sağlıklıdır ama yoğundur. Ev yemeklerinin kalorisinin büyük kısmı tencereye giren yağdan gelir. Kaşıkla ölçerek koymak kolay bir kazançtır.' },
+  { id: 'sivi-kalori', baslik: 'İçilen kalori sayılmaz sanılır', metin: 'Bir kutu kola ~140 kcal, bir şekerli çay ~12 kcal, bir latte ~150 kcal. Günde birkaç tane, haftada bir öğün eder. Su, sade çay, sade kahve ve zero içecekler kalorisizdir.' },
+  { id: 'yag', baslik: 'Bir kaşık yağ ≈ 120 kcal', metin: 'Zeytinyağı sağlıklıdır ama yoğundur. Ev yemeklerinin kalorisinin büyük kısmı tencereye giren yağdan gelir. Kaşıkla ölçerek koymak kolay bir kazançtır.' },
   { id: 'yuruyus', baslik: 'En güçlü egzersiz: yürüyüş', metin: '120 kg bir yetişkin tempolu 30 dakikalık yürüyüşte yaklaşık 200 kcal yakar ve eklemlerini zorlamaz. Günde 2.000 adım artırarak başla, her hafta biraz daha ekle.' },
   { id: 'uyku', baslik: 'Az uyku iştahı açar', metin: '6 saatin altında uyku açlık hormonunu (grelin) artırır, tokluk hormonunu (leptin) azaltır. 7–8 saat uyumak diyetin parçasıdır.' },
   { id: 'olcu', baslik: 'Tartı durunca mezura konuşur', metin: 'Özellikle egzersize başladığında kilo durabilir ama bel küçülmeye devam eder. İki haftada bir ölçü almak motivasyonu korur. Ölçüm sekmesindeki mankene dokun.' },
@@ -188,16 +188,18 @@ export const SOZLUK = {
   kcal: { baslik: 'Kalori (kcal)', metin: 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü. Vücudun her gün belli bir enerji harcar; bundan azını yersen eksik kalan yağ depolarından karşılanır ve kilo verirsin. Bir dilim ekmek ~66, bir yumurta ~78, bir kutu kola ~139 kcal.' },
   protein: { baslik: 'Protein', metin: 'Kasları korur ve en uzun tok tutan besindir. Et, tavuk, balık, yumurta, süt ürünleri ve baklagillerde bulunur. Kilo verirken yeterli protein, verilen kilonun yağdan gitmesini sağlar.' },
   karbonhidrat: { baslik: 'Karbonhidrat', metin: 'Vücudun hızlı enerji kaynağı: ekmek, pilav, makarna, patates, meyve ve şeker. Hepsi yenebilir; tam tahıllı olanlar, sebze ve meyve daha uzun tok tutar. Şeker ve beyaz unu azaltmak kalori bütçesini rahatlatır.' },
-  yag: { baslik: 'Yağ', metin: 'Gerekli bir besin ama en yoğun olanı: 1 gram yağ 9 kcal, protein ve karbonhidrat 4 kcal. Bir yemek kaşığı yağ ~90 kcal eder; bu yüzden küçük miktarlar bile bütçeyi hızla doldurur.' },
+  yag: { baslik: 'Yağ', metin: 'Gerekli bir besin ama en yoğun olanı: 1 gram yağ 9 kcal, protein ve karbonhidrat 4 kcal. Bir yemek kaşığı yağ ~120 kcal eder; bu yüzden küçük miktarlar bile bütçeyi hızla doldurur.' },
   harcama: { baslik: 'Günlük harcama', metin: 'Vücudunun bir günde yaktığı toplam enerji: dinlenirken harcadığın, yürüdüğün, sindirdiğin her şey. Bundan az yersen kilo verirsin. Kiloa önce formülle tahmin eder, birkaç hafta sonra tartı ve kayıtlarından gerçek değerini hesaplar.' },
+  // Sıra 10 (Denetim 8 Paket 2 teftişi, P2): Bugün ve Öğünler'de makrolar için tek (?); üç terimin ilk kartı bir arada
+  makro: { baslik: 'Protein, karbonhidrat ve yağ', metin: 'Yediklerindeki üç ana besin. Protein kası korur ve tok tutar; karbonhidrat hızlı enerji verir; yağ gereklidir ama gramı en yoğun olanıdır (9 kcal).' },
   trend: { baslik: 'Trend', metin: 'Tartıdaki günlük oynamaları (su, tuz, bağırsak) süzen ortalama çizgi. Tartı bir gün 1 kg artsa bile trend yalnızca biraz kıpırdar. Kararlarını günlük sayıya değil trendin yönüne göre ver.' },
   bki: { baslik: 'Beden kitle indeksi (BKİ)', metin: 'Kilonun boyunun karesine bölümü. 18,5–24,9 normal, 25–29,9 fazla kilolu, 30 ve üstü obezite sayılır. Kas ile yağı ayırmaz; bu yüzden bel ölçüsüyle birlikte değerlendirilir.' },
   // K8 metin diyeti (İnceleme 3 madde 4): ekranlardan kaldırılan açıklamalar burada ve hikâye kartlarında yaşar
   yolculuk: { baslik: 'Hedefe yolculuk', metin: 'Tahmini varış, hedefini her hafta güncelleyen enerji modeliyle hesaplanır. Hedefin %90’ını yersen daha erken, %110’unu yersen daha geç varırsın; kilo verdikçe hız doğal olarak yavaşlar. İlk haftaların hızlı düşüşünün çoğu su. Başlangıç kilonun %5–10’unu vermek bile tansiyon, kan şekeri ve eklem ağrısında ölçülebilir iyileşme sağlar.' },
   denge: { baslik: 'Enerji dengesi', metin: 'Dün aldığın ile harcadığın kalori arasındaki fark. Şeridin sol tarafı açık (kilo verdirir), sağ tarafı fazla. Üçgen, planındaki günlük açık.' },
-  seker: { baslik: 'Eklenen şeker', metin: 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır; bir küp şeker yaklaşık 4 g. Dünya Sağlık Örgütü (DSÖ) eklenen şekerin günde 25 g’ın altında kalmasını önerir; grafikteki çizgi bu sınır.' },
+  seker: { baslik: 'Eklenen şeker', metin: 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır; bir küp şeker yaklaşık 2,8 g (≈ 11 kcal). Dünya Sağlık Örgütü (DSÖ) eklenen şekerin günde 25 g’ın altında kalmasını önerir; grafikteki çizgi bu sınır.' },
   suhedef: { baslik: 'Su hedefi', metin: 'Boş bırakırsan hedefe yakın referans kilona göre hesaplanır (35 ml/kg, 2–3,5 L) ve hareket ettiğin günlerde artar. Böbrek ya da kalp hastalığın varsa hedefi doktorunla belirle.' },
-  adimhedef: { baslik: 'Adım hedefi', metin: 'Adım hedefin son haftanın ortalamasından biraz fazlası; 3 gün kayıttan sonra sana göre ayarlanır. Küçük artışlar kalıcı olur.' },
+  adimhedef: { baslik: 'Adım hedefi', metin: 'Rehberli program sürerken hedefin ilk haftanın ortalamasından başlar ve her hafta 1.000 artar. Sonra son haftanın ortalamasından biraz fazlası olur; 3 gün kayıttan sonra sana göre ayarlanır. En çok 10.000, 60 yaş ve üstünde 8.000 adım.' },
   vucutyagi: { baslik: 'Vücut yağı', metin: 'ABD Donanması formülüyle boyun ve karın (kadınlarda boyun, bel ve kalça) ölçülerinden hesaplanır. ±3–4 puan sapabilir; değişimi izlemek için idealdir. Yağsız kütlenin korunması, verdiğin kilonun yağdan gittiğini gösterir.' },
   foto: { baslik: 'İlerleme fotoğrafları', metin: 'Tartı durduğunda en güçlü motivasyon aynadaki değişimdir. İki haftada bir ön, yan ve arkadan çek; önceki fotoğraf kamerada yarı saydam görünür, aynı pozu kolayca yakalarsın. Fotoğraflar yalnızca bu telefonda durur, hiçbir yere gönderilmez.' },
   kuvvet: { baslik: 'Ev kuvvet programı', metin: 'Kilo verirken kasını korumak için ekipmansız, eklem dostu 7 hareket. İlk iki hafta haftada 2, sonra 3 gün; yaklaşık 20 dakika. Rehberli programın 3. haftasında başlar; istersen hemen başlayabilirsin.' },
@@ -227,7 +229,10 @@ const G = {
   ozet: { id: 'ozet', metin: 'Haftanın özetine bak', kontrol: 'ozet', eylem: 'ozet', nasil: 'Bu hafta kaç gün yazdın, ortalama ne kadar yedin, kilonun yönü ne? Özet sana bir sonraki hafta için tek bir öneri verir.' },
 };
 G.antrenman = { id: 'antrenman', metin: 'Ev antrenmanı (~20 dakika)', kontrol: 'antrenman', eylem: 'antrenman', nasil: 'Sandalye, duvar, basamak ve su şişeli bir çantayla 7 hareket. Ekran seni adım adım yönlendirir, setler arasında dinlenme sayar. Ağrı olursa her hareketin kolay alternatifi var. Antrenman kalori hedefini artırmaz; amacı kilo verirken kasını korumak.' };
-G.adimHedef = { id: 'adim', metin: 'Bu haftanın adım hedefine ulaş', kontrol: 'adimHedef', eylem: 'adim', nasil: 'Hedef ilk haftaki ortalama adımından başlar ve her hafta 1.000 artar (en fazla 10.000). Telefonundaki sağlık uygulamasındaki adımı akşam buraya yaz ya da Health Connect bağlıysa kendiliğinden gelir. Hava uygun değilse evde: koridorda tempolu yürü, yerinde yürü, merdiven in-çık.' };
+G.adimHedef = { id: 'adim', metin: 'Bu haftanın adım hedefine ulaş', kontrol: 'adimHedef', eylem: 'adim', nasil: 'Hedef ilk haftaki ortalama adımından başlar ve her hafta 1.000 artar (en fazla 10.000; 60 yaş ve üstünde 8.000). Bugün’deki adım kutusu aynı hedefi gösterir. Telefonundaki sağlık uygulamasındaki adımı akşam buraya yaz ya da Health Connect bağlıysa kendiliğinden gelir. Hava uygun değilse evde: koridorda tempolu yürü, yerinde yürü, merdiven in-çık.' };
+// Sıra 9 / P1-10: yüksek tansiyonda haftada bir ölçüm görevi (programın her haftasının 2. günü, sonra da aynı döngü;
+// program.js gununGorevleri ekler). Hamilelik ve emzirmede de geçerli (kilo verme görevi değil).
+export const TANSIYON_GOREVI = { id: 'tansiyon', metin: 'Tansiyonunu ölç (haftada bir)', kontrol: 'tansiyon', eylem: 'tansiyon', nasil: 'Sabah, kahvaltıdan ve ilaçtan önce ölç. 5 dakika oturup dinlen, kolun kalp hizasında olsun, konuşma. Bir dakika arayla iki kez ölç, ikisini de yaz. İki ölçümde de 140/90 ve üstü çıkarsa Kiloa doktora görünmeni söyler.' };
 const kart = (id, metin) => ({ id: 'kart-' + id, metin, kontrol: 'kart:' + id, eylem: 'kart:' + id });
 const adim = (n) => ({ id: 'adim', metin: `${n.toLocaleString('tr-TR')} adım at`, kontrol: `adim:${n}`, eylem: 'adim', nasil: 'Telefonundaki sağlık uygulamasında günlük adımına bak, akşam buraya yaz. Adımı artırmanın kolay yolları: telefonla konuşurken yürü, bir durak önce in, asansör yerine merdiven, yemekten sonra kısa tur.' });
 const yuru = (dk) => ({ id: 'yuruyus', metin: dk <= 10 ? 'Yemekten sonra 10 dakika yürü' : `${dk} dakika tempolu yürü`, kontrol: `yuruyus:${dk}`, eylem: 'hareket', nasil: 'Konuşabileceğin ama şarkı söyleyemeyeceğin hızda yürü. Bölebilirsin: üç kez 10 dakika da sayılır. “Hareket ekle”den yürüyüşü seç; Kiloa kaç kalori yaktığını hesaplar.' });
@@ -235,15 +240,15 @@ const yuru = (dk) => ({ id: 'yuruyus', metin: dk <= 10 ? 'Yemekten sonra 10 daki
 export const PROGRAM = [
   { baslik: 'Başlangıç günü', not: 'Bugün sadece mevcut durumu kaydediyoruz: kilon, ölçülerin ve ne yediğin. Hedef yok, yargı yok.', gorevler: [G.tarti, G.olcu, G.yaz] },
   { baslik: 'Kalori nedir?', gorevler: [kart('kalori', '“Kalori nedir?” kartını oku'), G.yaz, G.tarti] },
-  { baslik: 'Gizli kaloriler', not: 'Çoğu insan yediğinin bir kısmını yazmayı unutur: yağ, şeker, ekmek, atıştırmalık.', gorevler: [{ id: 'gizli', metin: 'Salata yağını, çaydaki şekeri ve ekmeği de yaz', kontrol: null, nasil: 'Bir yemek kaşığı yağ ~90 kcal, bir küp şeker ~20 kcal, bir dilim ekmek ~66 kcal. Ev yemeklerindeki pişirme yağı Kiloa’daki değerlere zaten dahil; ama salataya döktüğün yağı ve çaya attığın şekeri ayrıca yaz.' }, G.yaz, G.tamam] },
+  { baslik: 'Gizli kaloriler', not: 'Çoğu insan yediğinin bir kısmını yazmayı unutur: yağ, şeker, ekmek, atıştırmalık.', gorevler: [{ id: 'gizli', metin: 'Salata yağını, çaydaki şekeri ve ekmeği de yaz', kontrol: null, nasil: 'Bir yemek kaşığı yağ ~120 kcal, bir küp şeker ~11 kcal, bir dilim ekmek ~66 kcal. Ev yemeklerindeki pişirme yağı Kiloa’daki değerlere zaten dahil; ama salataya döktüğün yağı ve çaya attığın şekeri ayrıca yaz.' }, G.yaz, G.tamam] },
   { baslik: 'Tartı neden oynar?', gorevler: [kart('trend', '“Tartı neden oynar?” kartını oku'), G.tarti, G.yaz] },
   { baslik: 'Gözle porsiyon', gorevler: [kart('porsiyon', '“El ölçüsü” kartını oku'), G.yaz, G.tamam] },
   { baslik: 'Hafta sonu da yaz', gorevler: [kart('hafta-sonu', '“Hafta sonu dengesi” kartını oku'), G.yaz, { id: 'checkup', metin: 'Başlangıç kontrolü için kan tahlili randevusu al (isteğe bağlı)', kontrol: null, eylem: 'tahlil', nasil: 'Aile hekiminden isteyebilirsin: açlık şekeri, HbA1c, kolesterol (LDL, HDL, trigliserit) ve ALT. Sonuçları Ölçüm > Sağlık > Kan tahlili’ne yaz; üç ay sonra tekrarlatınca kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün. Randevuyu aldıysan ya da istemiyorsan işaretle.' }] },
   { baslik: 'İlk haftanın özeti', not: 'İlk hafta kilo hızlı düşebilir; bunun çoğu su. Hızın yavaşlaması normal.', gorevler: [G.ozet, G.tarti, G.tamam] },
 
-  { baslik: 'Bütçe haftası başlıyor', not: 'Halka artık senin bütçen. Bugün ilk kez hedefi aşmamayı deniyoruz.', gorevler: [G.hedef, kart('yag', '“Bir kaşık yağ = 90 kcal” kartını oku'), G.tarti] },
+  { baslik: 'Bütçe haftası başlıyor', not: 'Halka artık senin bütçen. Bugün ilk kez hedefi aşmamayı deniyoruz.', gorevler: [G.hedef, kart('yag', '“Bir kaşık yağ ≈ 120 kcal” kartını oku'), G.tarti] },
   { baslik: 'Her öğüne protein', gorevler: [kart('protein', '“Protein” kartını oku'), G.protein, G.hedef] },
-  { baslik: 'Sıvı kaloriyi bırak', gorevler: [{ id: 'sivi', metin: 'Şekerli içecek içme (kola, meyve suyu, şekerli çay)', kontrol: 'sivi', eylem: 'kart:sivi-kalori', nasil: 'Yerine su, soda, sade çay ya da kahve, ayran veya zero içecek. Gün sonunda “Günü tamamla” dediğinde kayıtlarına bakılarak işaretlenir.' }, { id: 'cayseker', metin: 'Çay şekerini yarıya indir', kontrol: 'cayseker', eylem: 'sayac', nasil: 'Bugün ekranındaki çay sayacına her bardağı ve her küp şekeri işaretle. Geçen hafta ortalaman kaç küpse bugün en fazla yarısı. Sayaç geçmişin yoksa: iki bardağa en fazla bir küp. Günde 8 çay × 2 şeker ≈ 260 kcal; yarıya indirmek ayda ~1 kg yağ eder.' }, G.hedef] },
+  { baslik: 'Sıvı kaloriyi bırak', gorevler: [{ id: 'sivi', metin: 'Şekerli içecek içme (kola, meyve suyu, şekerli çay)', kontrol: 'sivi', eylem: 'kart:sivi-kalori', nasil: 'Yerine su, soda, sade çay ya da kahve, ayran veya zero içecek. Gün sonunda “Günü tamamla” dediğinde kayıtlarına bakılarak işaretlenir.' }, { id: 'cayseker', metin: 'Çay şekerini yarıya indir', kontrol: 'cayseker', eylem: 'sayac', nasil: 'Bugün ekranındaki çay sayacına her bardağı ve her küp şekeri işaretle. Geçen hafta ortalaman kaç küpse bugün en fazla yarısı. Sayaç geçmişin yoksa: iki bardağa en fazla bir küp. Günde 8 çay × 2 şeker ≈ 170 kcal; yarıya indirmek ayda ~2.600 kcal eder.' }, G.hedef] },
   { baslik: 'Ekmeği say', gorevler: [kart('ekmek', '“Ekmeği sayılabilir yap” kartını oku'), { id: 'ekmek', metin: 'Her öğünden önce kaç dilim ekmek yiyeceğine karar ver', kontrol: null, nasil: 'Dilimleri baştan tabağına al, ekmek sepetini masada bırakma. İki dilim yeterli; tam buğday ya da çavdar daha uzun tok tutar.' }, G.hedef] },
   { baslik: 'Akşamı planla', gorevler: [{ id: 'plan', metin: 'Akşam yemeğini öğleden planla', kontrol: null, eylem: 'oneri', nasil: 'Öğünler ekranında “Kalan kalori için öneriler”e bak; akşam ne yiyeceğini önceden seçmek, acıkınca rastgele yemeyi önler.' }, G.protein, G.tarti] },
   { baslik: 'Dışarıda yemek', gorevler: [kart('disarida', '“Dışarıda yemek” kartını oku'), G.hedef, G.tarti] },
@@ -299,7 +304,9 @@ export const TAKASLAR = [
   { kaynak: ['cikolata-sutlu'], yerine: 'cikolata-bitter', olcu: 'ayni', neden: 'bitter çikolata', lif: true },
 ];
 
-export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu = 0 } = {}) {
+// Sıra 9 / P1-2: ölçü günü dışarıdan gelir (calc.js olcuGunuMu, tek kaynak; bildirim ve Ölçüm ekranıyla aynı gün).
+// Eskiden "programGunu % 14 === 1" idi: programın 28. günündeki ölçünün ertesi günü (29.) yine ölçü günüydü.
+export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu = 0, olcuGunu = false } = {}) {
   // Bakım: haftalık tartı (pazartesi), aylık ölçü (ayın ilk günü); her gün tartı ve ölçü yükü yok.
   if (bakim) {
     if (ayinGunu === 1) return { baslik: 'Aylık ölçü', gorevler: [G.olcu, G.hedef] };
@@ -307,7 +314,7 @@ export function rutinGorevleri(programGunu, haftaGunu, { bakim = false, ayinGunu
     if ([2, 4, 6].includes(haftaGunu)) return { baslik: 'Antrenman günü', gorevler: [G.antrenman, G.hedef] };
     return { baslik: 'Bakım günü', gorevler: [G.hedef, haftaGunu === 0 ? G.hazirlik : G.su] };
   }
-  if (programGunu % 14 === 1) return { baslik: 'Ölçü günü', gorevler: [G.tarti, G.olcu, G.hedef] };
+  if (olcuGunu) return { baslik: 'Ölçü günü', gorevler: [G.tarti, G.olcu, G.hedef] };
   if (haftaGunu === 1) return { baslik: 'Haftalık değerlendirme', gorevler: [G.tarti, G.ozet, G.hedef] };
   // Salı, perşembe, cumartesi ev antrenmanı (haftada 3).
   if ([2, 4, 6].includes(haftaGunu)) return { baslik: 'Antrenman günü', gorevler: [G.tarti, G.antrenman, G.hedef] };

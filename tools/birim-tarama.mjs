@@ -13,7 +13,7 @@ export const TARAMA_JS = `(() => {
     const k = e.nextElementSibling?.matches('.birim') ? ' ' + e.nextElementSibling.textContent : '';
     const t = (e.textContent + k).replace(/\\s+/g, ' ').trim();
     if (!/\\d/.test(t)) continue;
-    // Her sayı grubunun ardından birim gelmeli ("1.112 kcal", "89 / 153 g", "%34,4", "7/7 gün")
+    // Her sayı grubunun ardından birim gelmeli ("1.112 kcal", "89 / 142 g", "%34,4", "7/7 gün")
     const parcalar = t.match(/[+−-]?%?[\\d.,]+(\\s*[\\/–]\\s*[\\d.,]+)?[^\\d]*/g) || [];
     const birimsiz = parcalar.filter((p) => !/^%/.test(p) && !BIRIM.test(p) && !/^[\\d.,]+\\s*:/.test(p));
     if (birimsiz.length && !BAS.test(t)) kotu.push((e.className || e.tagName).toString().split(' ')[0] + ': ' + t.slice(0, 70));

@@ -9,7 +9,8 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
-import { profilYukle } from './profiller.mjs';
+import { profilYukle, HAMILE_PROFIL, HAMILE_TARTI } from './profiller.mjs';
+import { kurulumuGec } from './kurulum-gec.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
@@ -19,7 +20,10 @@ if (!['once', 'sonra'].includes(evre)) { console.error('Kullanım: node tools/si
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'sira0b', ...(sCikti ? [sCikti] : []));
 await mkdir(CIKTI, { recursive: true });
 
-const EKRANLAR = ['daha', 'modlar', 'olcum', 'ilerleme', 'kuvvet'].filter((e) => !secili.length || secili.includes(e));
+// 1.15.0 (H5, H6) ekranları yalnız adıyla istenince: kurulum-saglik (sağlık ekranı, hamilelik seçili; sayaç),
+// kurulum-sonraki (sağlıktan sonra açılan ekran; hamilelikte hedef kilo atlanır), ogunler (Öğünler özet kartı, kırpılmış)
+const EK = ['kurulum-saglik', 'kurulum-sonraki', 'ogunler'];
+const EKRANLAR = (secili.length ? secili : ['daha', 'modlar', 'olcum', 'ilerleme', 'kuvvet']).filter((e) => ['daha', 'modlar', 'olcum', 'ilerleme', 'kuvvet', ...EK].includes(e));
 const GENISLIK = [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const YUKSEKLIK = { 360: 780, 390: 844, 412: 915 };
@@ -47,13 +51,34 @@ async function kirp(sec, pay = 12) {
   return Buffer.from(data, 'base64');
 }
 const temaKodu = (tema) => (tema === 'gece' ? 'koyu' : 'acik');
-const ROTA = { daha: 'daha', olcum: 'vucut', ilerleme: 'ilerleme', kuvvet: 'vucut', modlar: 'daha' };
+const ROTA = { daha: 'daha', olcum: 'vucut', ilerleme: 'ilerleme', kuvvet: 'vucut', modlar: 'daha', ogunler: 'ogunler' };
+// Kurulum yanıtları: "hamile" profiliyle aynı yapay kişi
+const KURULUM = { ad: 'Deniz', cins: 'k', yas: HAMILE_PROFIL.yas, boy: HAMILE_PROFIL.boy, kilo: HAMILE_TARTI[0], hedef: HAMILE_PROFIL.hedefKilo, akt: String(HAMILE_PROFIL.aktivite) };
+const ekranAdi = () => js(`return [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir'))?.slice(2) || null`);
 
 for (const tema of TEMA) for (const g of GENISLIK) {
   await boyut(g, YUKSEKLIK[g], 2, true);
+  // Kurulum: sağlık ekranında "Hamileyim ya da emziriyorum" seçilir; görüntü (ve sonraki ekran) alınır, geçiş durdurulur
+  for (const e of EKRANLAR.filter((x) => x.startsWith('kurulum-'))) {
+    await git(`/?c=${++n}#/`);
+    await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${temaKodu(tema)}'; }); try { localStorage.removeItem('denge.kurulum'); } catch {}`);
+    await git(`/?c=${++n}#/`);
+    const DUR = new Error('dur');
+    let png = null;
+    const saglikta = async () => {
+      await js(`document.querySelector('[data-saglik="hamile"]')?.click()`); await bekle(500);
+      if (e === 'kurulum-saglik') { png = await tamSayfa(g); throw DUR; }
+      await js(`document.querySelector('.kurulum [data-ileri]')?.click()`);
+      for (let i = 0; i < 30 && (await ekranAdi()) === 'saglik'; i++) await bekle(100);
+      await bekle(700); png = await tamSayfa(g); throw DUR;
+    };
+    await kurulumuGec({ js, bekle }, { ...KURULUM, once: { saglik: saglikta } }).catch((x) => { if (x !== DUR) throw x; });
+    if (png) { await writeFile(dosya(e, g, tema), png); sayi++; }
+  }
+  if (!EKRANLAR.some((x) => !x.startsWith('kurulum-'))) { process.stdout.write(`  ${tema} · ${g} ✓\n`); continue; }
   await git(`/?hazirla=${++n}#/daha`); await bekle(400);
   await profilYukle(js, 'hamile', temaKodu(tema));
-  for (const e of EKRANLAR) {
+  for (const e of EKRANLAR.filter((x) => !x.startsWith('kurulum-'))) {
     await git(`/?c=${++n}#/${ROTA[e]}`); await bekle(1400);
     let png;
     if (e === 'modlar') {
@@ -62,6 +87,8 @@ for (const tema of TEMA) for (const g of GENISLIK) {
       png = await tamSayfa(g, `(() => { const s = [...document.querySelectorAll('.sayfa')].at(-1); const b = s?.querySelector('.sayfa-govde'); return s ? s.offsetTop + (b ? b.scrollHeight : 0) + 120 : 0; })()`);
     } else if (e === 'kuvvet') {
       png = await kirp('[data-tur="kuvvet"]');
+    } else if (e === 'ogunler') {
+      png = await kirp('.ogun-ozet');
     } else png = await tamSayfa(g);
     if (!png) { console.log(`  ${e}: bulunamadı`); continue; }
     await writeFile(dosya(e, g, tema), png); sayi++;

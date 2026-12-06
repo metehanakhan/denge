@@ -39,7 +39,8 @@ function cubuk(c, x, y, w, h, deger, hedef, R) {
   c.fillStyle = R.metin; yuvarlak(c, hx - 3, y - 10, 6, h + 20, 3); c.fill();
 }
 
-// ozet: { aralik, trend (kg, işaretli), kayit, protein, proteinHedef, hedef, bel }
+// ozet: { aralik, trend (kg, işaretli), kayit, protein, proteinHedef, hedef, bel, kiloGizli?, adim? }
+// Ö-05 (Z2): kiloGizli ise büyük sayı kayıt günü olur, sol kutu günlük ortalama adım; kilo ve bel görselde yer almaz.
 export async function ozetGorseli(ozet) {
   await yaziHazir();
   const R = temaPaleti();
@@ -54,12 +55,14 @@ export async function ozetGorseli(ozet) {
   yaz('Kiloa', 90, 140, { boy: 40, agirlik: 700, renk: R.soluk });
   yaz('Haftanın özeti', 90, 236, { boy: 70, agirlik: 600, aile: KARSILAMA });
   yaz(ozet.aralik, 90, 296, { boy: 36, renk: R.soluk });
-  // Kilo trendi: büyük rakam, birim aynı satırda küçük ve soluk
-  const t = ozet.trend;
-  const sayiYazi = t == null ? '—' : `${t > 0 ? '+' : t < 0 ? '−' : ''}${ondalik(Math.abs(t))}`;
+  // Kilo trendi: büyük rakam, birim aynı satırda küçük ve soluk (kilo gizliyse kayıt günü)
+  const gizli = !!ozet.kiloGizli;
+  const t = gizli ? null : ozet.trend;
+  const sayiYazi = gizli ? `${ozet.kayit}/7` : t == null ? '—' : `${t > 0 ? '+' : t < 0 ? '−' : ''}${ondalik(Math.abs(t))}`;
   const sw = yaz(sayiYazi, 84, 540, { boy: 210, agirlik: R.sayi, renk: t != null && t < 0 ? R.iyi : R.metin });
-  if (t != null) yaz('kg', 84 + sw + 18, 540, { boy: 56, agirlik: 600, renk: R.soluk });
-  yaz('kilo trendin bu hafta', 90, 604, { boy: 38, renk: R.soluk });
+  if (gizli) yaz('gün', 84 + sw + 18, 540, { boy: 56, agirlik: 600, renk: R.soluk });
+  else if (t != null) yaz('kg', 84 + sw + 18, 540, { boy: 56, agirlik: 600, renk: R.soluk });
+  yaz(gizli ? 'bu hafta kayıt tuttun' : 'kilo trendin bu hafta', 90, 604, { boy: 38, renk: R.soluk });
   // Protein
   yaz('Protein ortalaması', 90, 716, { boy: 36, agirlik: 600, renk: R.soluk });
   const hw = yaz(` / ${sayi(ozet.proteinHedef)} g`, W - 90, 716, { boy: 36, renk: R.soluk, hiza: 'right' });
@@ -74,10 +77,11 @@ export async function ozetGorseli(ozet) {
     yaz(birim, x + 40 + w + 10, 990, { boy: 36, agirlik: 600, renk: R.kutuSoluk });
     yaz(alt, x + 40, 1060, { boy: 34, agirlik: 500, renk: R.kutuSoluk });
   };
-  kutu(90, R.kutu1, `${ozet.kayit}/7`, 'gün', 'kayıt tuttun');
+  if (gizli) kutu(90, R.kutu1, ozet.adim != null ? sayi(ozet.adim) : '—', ozet.adim != null ? 'adım' : '', 'günlük ortalama');
+  else kutu(90, R.kutu1, `${ozet.kayit}/7`, 'gün', 'kayıt tuttun');
   kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu2, sayi(ozet.hedef), 'kcal', 'yeni günlük hedef');
   c.fillStyle = R.cizgi; c.fillRect(90, 1180, W - 180, 2);
-  yaz(ozet.bel != null ? `Belim başlangıçtan ${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))} cm.` : 'Yavaş ama düzenli. Gelecek hafta da birlikte.', 90, 1250, { boy: 36, renk: R.soluk });
+  yaz(!gizli && ozet.bel != null ? `Belim başlangıçtan ${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))} cm.` : 'Yavaş ama düzenli. Gelecek hafta da birlikte.', 90, 1250, { boy: 36, renk: R.soluk });
   return new Promise((ok) => tuval.toBlob((b) => ok(b), 'image/png'));
 }
 

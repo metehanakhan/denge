@@ -1,0 +1,324 @@
+{
+ "yeni": {
+  "360": {
+   "hosgeldin": {
+    "ust": 650,
+    "alt": 710,
+    "yazi": "Başlayalım",
+    "vh": 780
+   },
+   "ad": {
+    "ust": 650,
+    "alt": 710,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "cinsiyet": null,
+   "yas": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "boy": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "kilo": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "hedef": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "gun": null,
+   "saglik": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "hiz": null,
+   "plan": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Hedefime söz veriyorum",
+    "vh": 780
+   }
+  },
+  "390": {
+   "hosgeldin": {
+    "ust": 714,
+    "alt": 774,
+    "yazi": "Başlayalım",
+    "vh": 844
+   },
+   "ad": {
+    "ust": 714,
+    "alt": 774,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "cinsiyet": null,
+   "yas": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "boy": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "kilo": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "hedef": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "gun": null,
+   "saglik": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "hiz": null,
+   "plan": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Hedefime söz veriyorum",
+    "vh": 844
+   }
+  },
+  "412": {
+   "hosgeldin": {
+    "ust": 785,
+    "alt": 845,
+    "yazi": "Başlayalım",
+    "vh": 915
+   },
+   "ad": {
+    "ust": 785,
+    "alt": 845,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "cinsiyet": null,
+   "yas": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "boy": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "kilo": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "hedef": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "gun": null,
+   "saglik": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "hiz": null,
+   "plan": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Hedefime söz veriyorum",
+    "vh": 915
+   }
+  }
+ },
+ "demo": {
+  "360": {
+   "hosgeldin": {
+    "ust": 650,
+    "alt": 710,
+    "yazi": "Başlayalım",
+    "vh": 780
+   },
+   "ad": {
+    "ust": 650,
+    "alt": 710,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "cinsiyet": null,
+   "yas": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "boy": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "kilo": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "hedef": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "gun": null,
+   "saglik": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Devam",
+    "vh": 780
+   },
+   "hiz": null,
+   "plan": {
+    "ust": 696,
+    "alt": 756,
+    "yazi": "Hedefime söz veriyorum",
+    "vh": 780
+   }
+  },
+  "390": {
+   "hosgeldin": {
+    "ust": 714,
+    "alt": 774,
+    "yazi": "Başlayalım",
+    "vh": 844
+   },
+   "ad": {
+    "ust": 714,
+    "alt": 774,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "cinsiyet": null,
+   "yas": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "boy": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "kilo": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "hedef": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "gun": null,
+   "saglik": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Devam",
+    "vh": 844
+   },
+   "hiz": null,
+   "plan": {
+    "ust": 760,
+    "alt": 820,
+    "yazi": "Hedefime söz veriyorum",
+    "vh": 844
+   }
+  },
+  "412": {
+   "hosgeldin": {
+    "ust": 785,
+    "alt": 845,
+    "yazi": "Başlayalım",
+    "vh": 915
+   },
+   "ad": {
+    "ust": 785,
+    "alt": 845,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "cinsiyet": null,
+   "yas": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "boy": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "kilo": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "hedef": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "gun": null,
+   "saglik": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Devam",
+    "vh": 915
+   },
+   "hiz": null,
+   "plan": {
+    "ust": 831,
+    "alt": 891,
+    "yazi": "Hedefime söz veriyorum",
+    "vh": 915
+   }
+  }
+ }
+}

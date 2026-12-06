@@ -4,6 +4,7 @@ import { store, anahtar } from './store.js';
 import { HAREKETLER_K, DINLENME, haftaPlani, antrenmanHaftasi, antrenmanKaydet, haftaninAntrenmani, simdiBaslat } from './antrenman.js';
 import { hareketSvg } from './hareketCizim.js';
 import { sayfaAc, ikon, esc, bildir, titret } from './ui.js';
+import { kocKarti } from './kocKarti.js';
 
 export const cizim = (id, cls = '') => hareketSvg(id, cls);
 
@@ -11,6 +12,8 @@ function agriMetni(h) {
   return Object.entries(h.agri || {}).map(([yer, m]) => `<p><b>${{ diz: 'Dizinde', bel: 'Belinde', omuz: 'Omzunda' }[yer]} ağrı varsa:</b> ${esc(m.replace(/^(Dizinde|Belinde|Omzunda) ağrı varsa /, ''))}</p>`).join('');
 }
 
+// Denetim 8 / C42: çizim(ler) üstte ortada, başlık ve alt yazı altında tam genişlik (dar sütuna sıkışmaz).
+// C43: "Nasıl yapılır?" satırı tarayıcının ▶ işareti yerine uygulamanın kendi ok simgesiyle açılır.
 export function hareketKartlariAc(hafta = 1) {
   const p = haftaPlani(hafta);
   sayfaAc({
@@ -18,9 +21,9 @@ export function hareketKartlariAc(hafta = 1) {
     sinif: 'tam-boy',
     icerik: `<p class="ikincil">${hafta}. hafta: haftada ${p.gun} gün, her hareketten ${p.set} set. Hepsi ekipmansız; sandalye, duvar, basamak ve su şişeli bir çanta yeter.</p>
       ${p.hareketler.map((h) => `
-        <div class="kart duz hareket-kart">
-          <div class="satir" style="gap:var(--b-3);align-items:flex-start">${cizim(h.id)}
-            <div class="esnek"><b>${esc(h.ad)}</b><p class="ikincil kucuk">${esc(h.kas)}, ${h.tur === 'sure' ? `${h.hedef} sn` : `${h.hedef} tekrar${h.ciftTaraf ? ' (her taraf)' : ''}`}</p></div></div>
+        <div class="kart duz hareket-kart hk-tam" data-hareket-karti>
+          ${cizim(h.id, 'hk-cizim')}
+          <div class="hk-baslik"><b>${esc(h.ad)}</b><p class="ikincil kucuk">${esc(h.kas)}, ${h.tur === 'sure' ? `${h.hedef} sn` : `${h.hedef} tekrar${h.ciftTaraf ? ' (her taraf)' : ''}`}</p></div>
           <ol class="teknik">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
           <div class="agri">${agriMetni(h)}</div>
         </div>`).join('')}`,
@@ -28,7 +31,29 @@ export function hareketKartlariAc(hafta = 1) {
 }
 
 // Oturumu başlat. a: tarih (bugün).
+// Sıra 9 / P1-10: başlamadan önce sağlık kapısı. Kalp hastalığında bir kez "Doktorumdan onay aldım" (profil.kalpOnay);
+// şeker ilacında her antrenmandan önce şeker notu (ADA 2024 §5: egzersiz öncesi < 90 mg/dL ise 15–30 g karbonhidrat).
+export function antrenmanKapisi(p = store.get().profil) {
+  const sg = p?.saglik || {};
+  return { kalp: !!sg.kalp && !p.kalpOnay, seker: !!sg.insulin };
+}
 export function antrenmanAc(a = anahtar()) {
+  const k = antrenmanKapisi();
+  if (!k.kalp && !k.seker) return antrenmanBaslat(a);
+  const notlar = [
+    k.kalp ? kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Önce doktorunun onayı', metin: 'Kalp hastalığında egzersize başlamadan önce doktorunun onayını al. Göğüs ağrısı, nefes darlığı ya da baş dönmesi olursa hemen dur.' }) : '',
+    k.seker ? kocKarti({ seviye: 'saglik', simge: 'sekerIlac', baslik: 'Önce şekerini ölç', metin: '90 mg/dL’nin altındaysa başlamadan bir meyve ya da bir dilim ekmek ye.', not: 'Titreme, terleme ya da baş dönmesi olursa dur ve şekerini ölç.' }) : '',
+  ].join('');
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Başlamadan önce', icerik: `<div class="yigin" style="gap:var(--b-3)">${notlar}</div>
+    <div class="ikili-eylem" style="margin-top:var(--b-4)"><button class="dugme hayalet" data-kapat>Şimdilik değil</button>
+      <button class="dugme" data-kapi-gec>${k.kalp ? 'Doktorumdan onay aldım' : 'Şekerimi ölçtüm'}</button></div>` });
+  sayfa.querySelector('[data-kapi-gec]')?.addEventListener('click', () => {
+    if (k.kalp) store.guncelle((s) => { s.profil.kalpOnay = anahtar(); });
+    kapat();
+    setTimeout(() => antrenmanBaslat(a), 260);
+  });
+}
+function antrenmanBaslat(a = anahtar()) {
   let hafta = antrenmanHaftasi(a);
   if (!hafta) { simdiBaslat(); hafta = 1; }
   const plan = haftaPlani(hafta);
@@ -99,7 +124,7 @@ export function antrenmanAc(a = anahtar()) {
           : `<button class="dugme tam buyuk-dugme" data-basla>${ikon('saat', 'k')} Başlat</button>`)
         : `<div class="tekrar-sec"><button class="ikon-dugme dev" data-tekrar="-1" aria-label="Bir eksik">${ikon('eksi', 'b')}</button><div class="dev-sayi">${tekrar}</div><button class="ikon-dugme dev" data-tekrar="1" aria-label="Bir fazla">${ikon('arti', 'b')}</button></div>
            <button class="dugme tam buyuk-dugme" data-bitti>${ikon('tamam', 'k')} Seti bitirdim</button>`}
-      <details class="teknik-kutu"><summary>Nasıl yapılır? Ağrı varsa</summary><ol class="teknik">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="agri">${agriMetni(h)}</div></details>
+      <details class="teknik-kutu"><summary><span>Nasıl yapılır? Ağrı varsa</span>${ikon('sag', 'k tk-ok')}</summary><ol class="teknik">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="agri">${agriMetni(h)}</div></details>
       <button class="metin-dugme soluk-d" data-atla>Bu hareketi atla</button>`;
   }
 

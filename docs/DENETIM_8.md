@@ -50,7 +50,7 @@ Her madde şu sırayla yazıldı: **Sorun → Öneri**. Gerekirse **Kabul** öl�
   - Öneri: Birim alt satıra ("kcal her gün"). Yazı boyutu, sayı ve birimin toplam genişliğiyle ayarlansın.
 - `kalkan('Önce doktor')`: Yazı kalkanın dışına taşıyor ("Önce dokto").
   - Öneri: Kalkanın içinde simge (artı ya da stetoskop) olsun. Yazı kalkanın altında, `hk-alt` ile.
-- `projeksiyon()`: "hedef 95 kg" etiketini eğri çizgisi kesiyor.
+- `projeksiyon()`: "hedef 88 kg" etiketini eğri çizgisi kesiyor.
   - Öneri: Etiket kesikli çizginin altına, sağa hizalı.
 - `kabarcik()`: Bazı yazılar okunmuyor.
   - Koyu temada: "patates" kabarcığı `hk-p` (koyu) üstünde koyu yazı.
@@ -69,14 +69,14 @@ Her madde şu sırayla yazıldı: **Sorun → Öneri**. Gerekirse **Kabul** öl�
 
 **A4. Öğrenme haftası çelişkisi (dört yerde).**
 - Sorun: Aynı kullanıcıya aynı gün dört farklı şey söyleniyor:
-  - Bugün ekranında hem "hedef 2. haftada başlar" yazıyor, hem gösterge "2.110 hedefin"e doğru doluyor.
-  - Öğünler'de "hedef 2.110, 2. hafta" yazıyor.
-  - Kurulumun son ekranı "Planın hazır, 2.120 kcal günlük hedefin" diyor.
+  - Bugün ekranında hem "hedef 2. haftada başlar" yazıyor, hem gösterge "2.010 hedefin"e doğru doluyor.
+  - Öğünler'de "hedef 2.010, 2. hafta" yazıyor.
+  - Kurulumun son ekranı "Planın hazır, 2.020 kcal günlük hedefin" diyor.
   - Kalori (?) hikâyesi "Bugün 883 kcal kaldı" diyor.
 - Öneri: Tek kural.
-  - 1. hafta gösterge: merkezde "1.227 yedin", sağ altta soluk "Hedef 2. haftada (≈2.110)", sol altta "3 öğün".
+  - 1. hafta gösterge: merkezde "1.227 yedin", sağ altta soluk "Hedef 2. haftada (≈2.010)", sol altta "3 öğün".
   - "Kaldı" dili 1. haftada hiçbir yerde kullanılmaz.
-  - Kurulum son ekranı: "1. hafta: sadece yaz. 2. haftadan hedefin ≈2.120 kcal."
+  - Kurulum son ekranı: "1. hafta: sadece yaz. 2. haftadan hedefin ≈2.020 kcal."
   - Hikâye kartı ve Öğünler kahraman kartı aynı kuralı izler.
 
 **A5. Haftanın özeti: metin grafikle çelişiyor.**
@@ -165,7 +165,7 @@ Kural: **Metin neyi anlatıyorsa görsel onu gösterir.** Aynı çizim farklı a
 
 ### Ölçüm
 - **C21.** Manken etiket çizgileri: Bel ve Kalça çizgileri birleşiyor. Kalça çizgisi bel hizasını gösteriyor. → Kalça çizgisi kalçanın en geniş yerine gitsin; çizgiler kesişmesin. beden-yapay ve demo ile çekilsin.
-- **C22.** Kaydırıcının iki ucu farklı eksen: solda "2 Ara" (tarih), sağda "Hedef 95 kg" (kilo). Başparmak gerçek ilerlemeyi göstermiyor (yeni kullanıcıda %65'te). → Solda "120 kg · 2 Ara", sağda "95 kg hedef", başparmak bugünkü kiloda.
+- **C22.** Kaydırıcının iki ucu farklı eksen: solda "2 Ara" (tarih), sağda "Hedef 88 kg" (kilo). Başparmak gerçek ilerlemeyi göstermiyor (yeni kullanıcıda %65'te). → Solda "114 kg · 2 Ara", sağda "88 kg hedef", başparmak bugünkü kiloda. (Sıra 20: örnek sayılar yapay profile göre.)
 - **C23.** "Ölçülerim 2/11, 2 Ara" tarih gibi okunuyor. → "2/11 ölçü · 2 Ara".
 - **C24.** Aynı ekranda iki ayrı yağ oranı var: %34,6 ve "Hesaptaki yağ oranı %34,2". → Tek sayı gösterilsin; Navy ve RFM ayrıntısı (?) içinde.
 - **C25.** "Bel hedefi 94" yazıyor, birim alt satıra düşmüş: "cm, 30 cm kaldı". → "94 cm", altında "30 cm kaldı".

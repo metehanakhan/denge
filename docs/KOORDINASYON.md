@@ -30,7 +30,7 @@ Seçilen yol (bağımlılıksız, vanilla JS, PWA, GitHub Pages) Deniz'in hedefi
    - Uyarlanabilir TDEE devredeyken harcama zaten tartı trendinden ölçülüyor; hareket eklemek ikinci kez saymak olur (MacroFactor de bu yüzden eklemez).
    - **Düzeltme:** `plan().uyarlanabilir?.guven` `orta`/`yuksek` ise `hareketPayi = 0` ve küçük not: "Harcaman tartı trendinden ölçülüyor, hareket ayrıca eklenmez." Formül modundaysa adımda yalnızca katsayının varsaydığı tabanın **üstündeki** adımları say (1,2→3000; 1,375→6000; 1,55→9000; 1,725→12000), egzersizin %50'si kalsın.
 
-3. **Uyarlanabilir TDEE'nin ilk haftaları şişkin.** 120 kg'da diyetin ilk 10 gününde 1–3 kg su/glikojen gider. Simülasyon (gerçek TDEE 3030, yenen 2120, 2 kg su kaybı): algoritma 14. günde ~3210, 28. günde ~3207 kcal buluyor → hedef ~180 kcal fazla çıkıyor.
+3. **Uyarlanabilir TDEE'nin ilk haftaları şişkin.** Büyük bedende diyetin ilk 10 gününde 1–3 kg su/glikojen gider. Simülasyon (o günkü örnek profil, gerçek TDEE formüle eşit, yenen = hedef, 2 kg su kaybı): algoritma 14. ve 28. günde harcamayı ~180 kcal fazla buluyor → hedef ~180 kcal fazla çıkıyor. (Sıra 20: örnek sayıları çıkarıldı; yeni yapay örnek §4'te.)
    - **Düzeltme:** ilk tartıdan sonraki 14 günü pencereden çıkar; en az 21 gün veri iste; sonucu formül TDEE'nin ±%20'siyle sınırla; haftalık değişimi ±150 kcal ile sınırla (önceki değeri `profil.sonTdee` olarak sakla); güvene göre formülle harmanla (`dusuk`: formül, `orta`: %50/%50, `yuksek`: %100 uyarlanabilir).
 
 4. **Veri kaybı riski.** Her şey `localStorage`'da. Chrome'da "site verilerini temizle" veya uzun süre kullanılmama durumunda hepsi gider.
@@ -43,9 +43,9 @@ Seçilen yol (bağımlılıksız, vanilla JS, PWA, GitHub Pages) Deniz'in hedefi
 
 5. **Hedefler ham tartıya bağlı.** `tartiKaydet` `profil.kilo`'yu son ham tartıya eşitliyor; `plan()` BMR'yi buradan hesaplıyor. Günlük ±1 kg dalgalanma hedef kaloriyi her gün oynatır. BMR, protein, su ve BKİ için **son trend değerini** kullan (tartı yoksa profil kilosu).
 
-6. **Su hedefi büyük bedende yüksek.** 120 kg × 33 ml = 3,96 L. Yağ dokusu su ihtiyacını kilo kadar artırmaz. `referansKilo(p) × 35 ml`, alt sınır 2,0 L, üst sınır 3,5 L + hareket eki öner. (Deniz için ≈ 3,3 L.)
+6. **Su hedefi büyük bedende yüksek.** 114 kg × 33 ml = 3,76 L. Yağ dokusu su ihtiyacını kilo kadar artırmaz. `referansKilo(p) × 35 ml`, alt sınır 2,0 L, üst sınır 3,5 L + hareket eki öner. (Deniz örneği için ≈ 3,1 L; Sıra 20 yapay örnek.)
 
-7. **Ara hedefler.** 120 → 95 kg uzak bir hedef. Kurulumda ve İlerleme'de otomatik kilometre taşları: başlangıç kilosunun %5'i (114 kg) ve %10'u (108 kg) — klinik olarak anlamlı ilk eşikler — sonra her 5 kg. Ulaşınca kutlama kartı.
+7. **Ara hedefler.** 114 → 88 kg uzak bir hedef (Sıra 20 yapay örnek). Kurulumda ve İlerleme'de otomatik kilometre taşları: başlangıç kilosunun %5'i (108,3 kg) ve %10'u (102,6 kg) — klinik olarak anlamlı ilk eşikler — sonra her 5 kg. Ulaşınca kutlama kartı.
 
 8. **Haftalık check-in ekranı** (MacroFactor tarzı): her pazartesi Bugün'ün en üstünde; trend değişimi, kayıt yapılan gün sayısı, ortalama kalori/protein, yeni hedef ve gerekçesi.
 
@@ -64,19 +64,19 @@ Seçilen yol (bağımlılıksız, vanilla JS, PWA, GitHub Pages) Deniz'in hedefi
 
 ## 4. Referans değerler (test vakası — Deniz)
 
-Erkek, 35 yaş (varsayılan; kurulumda gerçek yaş sorulmalı), 188 cm, 120 kg, az hareketli (1,375), hız %0,75/hafta, hedef 95 kg.
+Erkek, 35 yaş (varsayılan; kurulumda gerçek yaş sorulmalı), 181 cm, 114 kg, az hareketli (1,375), hız %0,75/hafta, hedef 88 kg. (6 Aralık, Sıra 20: yapay örnek 114 kg / 181 cm; hedef BKİ 27 referans kilosunun altındaki tam sayı. Formüller aynı, değerler `js/calc.js` ile yeniden üretildi; kimsenin gerçek ölçüsü değil.)
 
 | Değer | Beklenen |
 |---|---|
-| BKİ | 33,95 → Obezite 1. derece |
-| BMR (Mifflin) | 2205 kcal |
-| TDEE (formül) | 3032 kcal |
-| Günlük açık | 910 kcal (TDEE'nin %30 sınırına takılır) |
-| Hedef kalori | 2120 kcal |
-| Referans kilo (BKİ 27) | 95,4 kg |
-| Protein / Yağ / Karb. | 153 g / 66 g / 228 g |
-| Navy yağ % (boyun 44, karın 125) | ≈ %35,4 |
-| Su (öneri 6 sonrası) | ≈ 3,3 L |
+| BKİ | 34,80 → Obezite 1. derece |
+| BMR (Mifflin) | 2101 kcal |
+| TDEE (formül) | 2889 kcal |
+| Günlük açık | 867 kcal (TDEE'nin %30 sınırına takılır; 10'a yuvarlanmış hedefle 869) |
+| Hedef kalori | 2020 kcal |
+| Referans kilo (BKİ 27) | 88,5 kg |
+| Protein / Yağ / Karb. | 142 g / 63 g / 221 g |
+| Navy yağ % (boyun 44, karın 125) | ≈ %36,6 |
+| Su (öneri 6 sonrası) | ≈ 3,1 L |
 
 ## 5. GitHub ve kurulum (yayın kontrol listesi)
 

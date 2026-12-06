@@ -7,6 +7,15 @@ import { inceCubuklar, hedefKutulari, grafikYerlestir, grafikBagla, lejant, dege
 
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
 
+// Sıra 9 / P1-5: hedefin nereden geldiği (calc.js adimHedefi, tek kaynak) ve yaşa göre üst sınır
+export function adimHedefMetni(h) {
+  const ust = `en çok ${sayi(h.ust || 10000)} adım`;
+  // Sıra 6b: hedef üst sınıra dayandıysa artış sözü yerine "koru" (60 yaş ve üstünde nedeniyle)
+  if (h.hedef >= (h.ust || 10000)) return `Hedefin ${sayi(h.hedef)} adım, ${ust}.${(h.ust || 10000) < 10000 ? ' 60 yaş ve üstünde fayda bu sayıda dengelenir.' : ''} Bu tempoyu koru.`;
+  if (h.kaynak === 'program') return `${h.hafta}. program haftası: hedefin ${sayi(h.hedef)} adım. ${h.tabanOlculdu ? `İlk haftanın ortalaması ${sayi(h.taban)} adımdı;` : 'İlk hafta ölçülene kadar 5.000 adım;'} her hafta 1.000 artar, ${ust}.`;
+  return `${h.uyarlandi ? `Son 7 gün ortalaman ${sayi(h.ortalama)} adım; bu hafta hedefin ${sayi(h.hedef)} adım.` : `İlk hafta hedefin ${sayi(h.hedef)} adım.`} Her hafta ortalamanın 500 adım üstünü hedefleriz, ${ust}.`;
+}
+
 export function adimDetayAc(tarih = anahtar()) {
   const s = store.get();
   const g = s.gunler?.[tarih];
@@ -32,7 +41,7 @@ export function adimDetayAc(tarih = anahtar()) {
         ${degerlerBag()}
       </div>
       <div class="ikili-rakam" style="margin-top:var(--b-3)"><div><b>${sayi(oz.ortalama)}<span class="birim">adım</span></b>ortalama</div><div><b>${oz.enIyi ? sayi(oz.enIyi.adim) : '0'}<span class="birim">adım</span></b>${oz.enIyi ? 'en iyi gün, ' + new Date(oz.enIyi.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : 'en iyi gün'}</div></div>
-      <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Hedefin kademeli artar</b><p>${h.uyarlandi ? `Son 7 gün ortalaman ${sayi(h.ortalama)} adım; bu hafta hedefin ${sayi(h.hedef)} adım.` : `İlk hafta hedefin ${sayi(h.hedef)} adım.`} Her hafta ortalamanın 500 adım üstünü hedefleriz, en çok 10.000 adım.</p></div></div>`;
+      <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Hedefin kademeli artar</b><p>${adimHedefMetni(h)}</p></div></div>`;
     const yer = (sec, fn) => grafikYerlestir(kok.querySelector(sec), fn);
     if (g?.adimSaatlik) yer('[data-saatlik-g]', (w) => inceCubuklar({ degerler: g.adimSaatlik.map((v, i) => (simdi != null && i > simdi ? NaN : v)), simdi, etiketler: ['00', '12', '23'], birim: 'adım', genislik: w, yukseklik: 130, etiket: `Bugün saat saat adım, toplam ${sayi(g?.adim || 0)}`, noktaEtiket: (i) => `${String(i).padStart(2, '0')}:00–${String(i + 1).padStart(2, '0')}:00` }));
     const gl = oz.gunler;

@@ -13,7 +13,7 @@ globalThis.CustomEvent = class {};
 const calc = await import('../js/calc.js');
 
 test('İnceleme 1/1: her hız seçeneğinin kcal ve varış tarihi aynı hesaptan, aynı kcal iki seçenekte görünmez', () => {
-  const temel = { cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75 };
+  const temel = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75 };
   const profiller = [];
   for (const saglik of [{}, { insulin: true }]) for (const ek of [{}, { cinsiyet: 'k', boy: 165, kilo: 90, hedefKilo: 70 }, { kilo: 150, hedefKilo: 100 }, { kilo: 95, hedefKilo: 85, aktivite: 1.2 }]) profiller.push({ ...temel, ...ek, saglik });
   for (const t of profiller) {
@@ -36,7 +36,7 @@ test('İnceleme 1/1: her hız seçeneğinin kcal ve varış tarihi aynı hesapta
 });
 
 test('İnceleme 1/1: şeker ilacında Rahat ve Dengeli aynı kcal → tek seçenek, "İlacın nedeniyle hız sınırlı"', () => {
-  const t = { cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, saglik: { insulin: true } };
+  const t = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, saglik: { insulin: true } };
   const l = calc.hizSecenekleri(t);
   const acik = l.filter((x) => !x.kilit);
   assert.equal(acik.length, 1);
@@ -188,7 +188,7 @@ test('İnceleme 2/11: Sağlık kartları nötr zemin; durum rozetle, kırmızı 
   const kur = (tansiyon) => {
     store.sifirla();
     store.guncelle((s) => {
-      Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75 });
+      Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75 });
       s.saglikVeri = { tansiyon: [{ t: anahtar(), ...tansiyon }], nabiz: [{ t: anahtar(), deger: 73 }] };
     });
   };

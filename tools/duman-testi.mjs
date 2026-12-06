@@ -37,25 +37,28 @@ const turlariKapat = () => js(`const { store } = await import('/js/store.js'); s
 console.log(`Kiloa duman testi · ${ADRES} · ${chrome.split(/[\\/]/).pop()}`);
 await git('/');
 
-await adim('Kurulum (R2): 16 ekran, her ekranda tek soru, cetvel klavyesiz değer girer, taslak saklanır', async () => {
+await adim('Kurulum (Y4): 10 ekran "n / 10", her ekranda tek soru, cetvel klavyesiz değer girer, taslak saklanır', async () => {
   const { kurulumuGec } = await import('./kurulum-gec.mjs');
   // Kilo sorusundan sonra uygulama kapanırsa (yeniden yükleme) taslaktan aynı yere döner
   const r1 = await kurulumuGec({ js, bekle }, { ad: 'Duman', dur: 'kilo' });
   await bekle(500);
   await git('/?taslak=1'); await bekle(900);
   const don = await js(`return { ekran: [...(document.querySelector('.kurulum')?.classList || [])].find((c) => c.startsWith('k-') && !c.startsWith('k-gir')), kilo: JSON.parse(localStorage.getItem('denge.kurulum') || '{}').t?.kilo }`);
-  dogrula(don.ekran === 'k-hedef' && don.kilo === 120, 'taslaktan dönüş: ' + JSON.stringify(don));
+  dogrula(don.ekran === 'k-saglik' && don.kilo === 114, 'taslaktan dönüş: ' + JSON.stringify(don));
   const r2 = await kurulumuGec({ js, bekle }, { ad: 'Duman' });
   const r = { ekranlar: [...r1.ekranlar, ...r2.ekranlar], cetvel: { ...r1.cetvel, ...r2.cetvel } };
   const ekranlar = r.ekranlar.map((x) => x.ekran);
-  dogrula(ekranlar.length === 16, 'ekranlar: ' + ekranlar.join(', '));
+  // 10 numaralı ekran (hoş geldin … hız), ardından hesaplama anı ve "Planın hazır" (numarasız)
+  dogrula(ekranlar.join() === 'hosgeldin,ad,cinsiyet,yas,boy,kilo,saglik,hedef,gun,hiz,hesap,plan', 'ekranlar: ' + ekranlar.join(', '));
+  const sayaclar = r.ekranlar.slice(0, 10).map((x) => x.sayac);
+  dogrula(sayaclar.every((x, i) => x === `${i + 1} / 10`), 'ilerleme: ' + sayaclar.join(', '));
   const cokSoru = r.ekranlar.filter((x) => x.soru !== 1);
   dogrula(!cokSoru.length, 'tek soru değil: ' + JSON.stringify(cokSoru));
-  dogrula(r.cetvel.kilo === '120,0' && r.cetvel.boy === '188', 'cetvel: ' + JSON.stringify(r.cetvel));
+  dogrula(r.cetvel.kilo === '114,0' && r.cetvel.boy === '181', 'cetvel: ' + JSON.stringify(r.cetvel));
   dogrula(await js('return location.hash.startsWith("#/bugun")'), 'kurulum sonunda Bugün açılmadı');
   await bekle(400);
   const v = await veri();
-  dogrula(v.profil?.kurulum === true && v.profil.kilo === 120 && v.tarti?.[0]?.kg === 120, 'profil ya da ilk tartı kaydedilmedi');
+  dogrula(v.profil?.kurulum === true && v.profil.kilo === 114 && v.tarti?.[0]?.kg === 114, 'profil ya da ilk tartı kaydedilmedi');
   await turlariKapat();
   await ekranGoruntusu('bugun');
 });
@@ -65,7 +68,9 @@ await adim('Yemek ekle (arama → porsiyon → kaydet)', async () => {
   await bekle(400);
   await yaz('.sayfa [data-ara]', 'mercimek çorbası'); await bekle(400);
   await js(`const b = [...document.querySelectorAll('.sayfa [data-besin], .sayfa [data-id], .sayfa .liste-ogesi')].find((x) => /Mercimek çorbası/.test(x.textContent)); if (!b) throw new Error('arama sonucu yok'); b.click();`);
-  await bekle(400);
+  // Porsiyon ya da ayrıntı sayfası (G: tarifli yemekte, modül tembel yüklenir) açılana kadar bekle, en çok 5 sn
+  for (let i = 0; i < 50 && !(await js(`const s = document.querySelectorAll('.sayfa'); return s.length > 1 && !!s[s.length - 1].querySelector('[data-kaydet]');`)); i++) await bekle(100);
+  await bekle(200);
   await js(`const s = [...document.querySelectorAll('.sayfa')].pop(); (s.querySelector('[data-kaydet]') || [...s.querySelectorAll('button')].find((b) => /Ekle|Kaydet/.test(b.textContent))).click();`);
   await bekle(400);
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
@@ -75,11 +80,11 @@ await adim('Yemek ekle (arama → porsiyon → kaydet)', async () => {
 });
 
 await adim('Tartı gir', async () => {
-  await js(`const st = await import('/js/store.js'); (await import('/js/sayfalar.js')).tartiAc(st.anahtar(), 120);`);
+  await js(`const st = await import('/js/store.js'); (await import('/js/sayfalar.js')).tartiAc(st.anahtar(), 114);`);
   await bekle(400);
-  await yaz('.sayfa [data-kg]', '119,4'); await tikla('.sayfa [data-kaydet]'); await bekle(400);
+  await yaz('.sayfa [data-kg]', '113,4'); await tikla('.sayfa [data-kaydet]'); await bekle(400);
   const v = await veri();
-  dogrula(v.tarti.at(-1).kg === 119.4, 'tartı güncellenmedi: ' + JSON.stringify(v.tarti.at(-1)));
+  dogrula(v.tarti.at(-1).kg === 113.4, 'tartı güncellenmedi: ' + JSON.stringify(v.tarti.at(-1)));
 });
 
 // R6 (OLCUM.md kabul): bel → Bul/Sar/Oku (3 farklı görsel) → cetvelle 117,5 → Kaydet → sonuç −1,0 cm; klavye açılmaz
@@ -315,22 +320,25 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   dogrula(await js(`return /Uykun kısa/.test(document.querySelector('.kural-kart[data-kural="uyku"]')?.textContent || '')`), 'uyku kartı yok');
   await js(`document.querySelector('[data-kural-kapat="uyku"]').click()`); await bekle(500);
   dogrula(await js(`return !document.querySelector('.kural-kart')`), 'uyku kartı kapanmadı');
-  // Ölçüm: hesapta kullanılan yağ oranı (Navy · RFM → ortalama), (?) yağ oranı hikâyesini açar
+  // Ölçüm: kartta tek yağ oranı (hesaptaki, Denetim 8 / C24); (?) Navy · RFM ayrıntısını açar, oradan yağ oranı hikâyesi
   await git('/?kontrol=3#/vucut'); await bekle(900);
   const yd = await js(`return document.querySelector('[data-yag-durumu]')?.textContent.replace(/\s+/g, ' ') || ''`);
-  dogrula(/RFM %/.test(yd), 'yağ oranı satırı yok: ' + yd);
-  await js(`document.querySelector('[data-yag-durumu] [data-hikaye]').click()`); await bekle(900);
+  dogrula(/%\d/.test(yd) && !/RFM/.test(yd), 'yağ oranı satırı yok: ' + yd);
+  await js(`document.querySelector('[data-tur="kompozisyon"] [data-yag-ayrinti]').click()`); await bekle(700);
+  const ay = await js(`return document.querySelector('.yag-ayrinti')?.innerText || ''`);
+  dogrula(/Navy/.test(ay) && /RFM/.test(ay) && /%\d/.test(ay), 'Navy · RFM ayrıntısı yok: ' + ay);
+  await js(`document.querySelector('.yag-ayrinti [data-hikaye]').click()`); await bekle(900);
   dogrula(await js(`return !!document.querySelector('.hikaye .hk-pencere')`), 'yağ oranı hikâyesi açılmadı');
   await js(`document.querySelector('.hk-kapat')?.click()`); await bekle(300);
 });
 
 await adim('Tek tartıda grafik boş kalmaz: ilk hafta tartı noktası ve "7 tartıdan sonra" metni', async () => {
   await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tarti = [s.tarti.at(-1)]; });`);
-  await git('/?tek=1#/ilerleme'); await bekle(500);
+  await git('/?tek=1#/ilerleme?sekme=kilo'); await bekle(500); // Z2: büyük kilo grafiği Kilo sekmesinde
   dogrula(await js('return !!document.querySelector("[data-kilo-grafik] .g-tartilar circle") && /7 tartıdan sonra/.test(document.querySelector("[data-tur=\\"kilo\\"]").textContent)'), 'ilk hafta görünümü yok');
 });
 
-await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim', async () => {
+await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label dolu, 390 px taşma yok, dokununca seçim; tansiyon Ekle → Kaydet → sayfa yenilenir', async () => {
   await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.profil.tema = 'koyu'; store.iceAktar(JSON.stringify(v));`);
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const denetle = async (ad, kok = 'document') => {
@@ -339,10 +347,23 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
     dogrula(r.n > 0, `${ad}: grafik yok`); dogrula(!r.etiketsiz, `${ad}: aria-label boş (${r.etiketsiz})`); dogrula(!r.tasan && !r.yatay, `${ad}: yatay taşma`); dogrula(!r.nan, `${ad}: NaN`);
     return r.n;
   };
-  await git('/?g=1#/ilerleme'); await bekle(900);
-  const n = await denetle('İlerleme');
-  dogrula(n >= 5, `İlerleme'de ${n} grafik`);
-  dogrula(await js(`return !!document.querySelector('[data-tur="denge"] .g-denge') && !!document.querySelector('[data-tur="kalori"] .g-dagilim') && !!document.querySelector('[data-kilo-grafik] .g-koridor')`), 'denge, dağılım ya da koridor yok');
+  // Z2: İlerleme dört sekme; grafikler sekmelere dağıldı (Beslenme: kalori, denge, çay ve ekmek; Vücut: ölçü, hareket; Kilo: kilo)
+  let n = 0;
+  for (const sk of ['ozet', 'beslenme', 'vucut', 'kilo']) {
+    await git(`/?g=${sk}#/ilerleme?sekme=${sk}`); await bekle(900);
+    if (sk === 'beslenme') {
+      dogrula(await js(`return !!document.querySelector('[data-tur="denge"] .g-denge') && !!document.querySelector('[data-tur="kalori"] .g-dagilim')`), 'Beslenme: denge ya da dağılım yok');
+      // Klavye ve Değerler tablosu (kalori grafiği)
+      await js(`const svg = document.querySelector('[data-kalori-grafik] svg'); svg.focus(); svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));`);
+      dogrula(await js(`return document.querySelector('[data-kalori-grafik] svg').classList.contains('g-secili')`), 'klavye ile seçim yok');
+      await js(`document.querySelector('[data-tur="kalori"] [data-g-tablo]').click()`); await bekle(500);
+      dogrula(await js(`return document.querySelectorAll('.sayfa .g-tablo tbody tr').length >= 5`), 'Değerler tablosu yok');
+      await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
+    }
+    n += await denetle(`İlerleme ${sk}`);
+  }
+  dogrula(n >= 5, `İlerleme sekmelerinde ${n} grafik`);
+  dogrula(await js(`return !!document.querySelector('[data-kilo-grafik] .g-koridor')`), 'Kilo: koridor yok');
   // Dokun: seçilen günün değeri kartın ana değerine yazılır, 1,5 sn sonra geri döner
   const once = await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`);
   await js(`const svg = document.querySelector('[data-kilo-grafik] svg'); const r = svg.querySelector('.g-isabet'); const b = r.getBoundingClientRect(); svg.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + b.width / 2, clientY: b.top + 20, bubbles: true, pointerType: 'touch' })); svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));`);
@@ -351,12 +372,6 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   dogrula(secili.s && secili.b && secili.d !== once, 'seçim: ' + JSON.stringify(secili));
   await bekle(1700);
   dogrula(await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`) === once, 'seçim 1,5 sn sonra dönmedi');
-  // Klavye ve Değerler tablosu
-  await js(`const svg = document.querySelector('[data-kalori-grafik] svg'); svg.focus(); svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));`);
-  dogrula(await js(`return document.querySelector('[data-kalori-grafik] svg').classList.contains('g-secili')`), 'klavye ile seçim yok');
-  await js(`document.querySelector('[data-tur="kalori"] [data-g-tablo]').click()`); await bekle(500);
-  dogrula(await js(`return document.querySelectorAll('.sayfa .g-tablo tbody tr').length >= 5`), 'Değerler tablosu yok');
-  await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
   // Dönem seçici
   await js(`document.querySelector('[data-g-donem="1A"]').click()`); await bekle(500);
   dogrula(await js(`return document.querySelector('[data-g-donem="1A"]').getAttribute('aria-pressed') === 'true'`), 'dönem seçici');
@@ -365,6 +380,17 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   dogrula(await js(`return document.querySelectorAll('.g-durumlar .g-kucuk').length === 4`), 'Sağlık 2×2 durum kartları');
   await js(`(await import('/js/saglikEkran.js')).saglikAc('tansiyon')`); await bekle(700);
   await denetle('Tansiyon', "document.querySelector('.sayfa')");
+  // Y-06 (K3): tansiyon Ekle → Kaydet → Ekle alt sayfası kapanır, ana sayfa yenilenir (üst durum ve geçmiş yeni ölçümle)
+  const tnOnce = await js(`return document.querySelector('.saglik-sayfa [data-g-deger]')?.textContent.trim()`);
+  await js(`document.querySelector('.saglik-sayfa [data-saglik-ekle]').click()`); await bekle(600);
+  dogrula(await js(`return !!document.querySelector('.saglik-ekle [data-b]') && /mmHg/.test(document.querySelector('.saglik-ekle').textContent)`), 'Tansiyon ekle alt sayfası ya da mmHg yok');
+  await js(`const s = document.querySelector('.saglik-ekle'); const yaz = (k, v) => { const g = s.querySelector(k); g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); }; yaz('[data-b]', '126'); yaz('[data-k]', '82'); s.querySelector('[data-kaydet]').click();`);
+  await bekle(700);
+  const tnSonra = await js(`return { ekle: !!document.querySelector('.saglik-ekle'), deger: document.querySelector('.saglik-sayfa [data-g-deger]')?.textContent.trim(), ilk: document.querySelector('.saglik-sayfa .liste .liste-ogesi b')?.textContent.trim() }`);
+  dogrula(!tnSonra.ekle && /^126\/82/.test(tnSonra.deger || '') && /^126\/82/.test(tnSonra.ilk || ''), `Kaydet sonrası sayfa yenilenmedi: önce ${tnOnce}, sonra ${JSON.stringify(tnSonra)}`);
+  // Geri al: yeni kaydı sil, durum eskiye döner
+  await js(`document.querySelector('.saglik-sayfa .liste [data-sil]').click()`); await bekle(500);
+  dogrula(await js(`return document.querySelector('.saglik-sayfa [data-g-deger]')?.textContent.trim()`) === tnOnce, 'silince durum geri dönmedi');
   await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
   await git('/?g=3#/bugun'); await bekle(700);
   await js(`(await import('/js/adimEkran.js')).adimDetayAc()`); await bekle(700);
@@ -383,23 +409,48 @@ await adim('Açık tema ve %200 yazı: taşma yok', async () => {
   await js(`document.documentElement.style.fontSize = ''; (await import('/js/store.js')).store.guncelle((s) => { s.profil.tema = 'koyu'; });`);
 });
 
-// Prompt D (BILIM_PLANI §3.2): tekrar eden öğün ≤ 2 dokunuş, aramayla yeni yemek ≤ 4 dokunuş; dokunuşları say
-await adim('Kayıt hızı: dünkü kahvaltı Bugün\'den 1 dokunuş, aramayla yeni yemek 4 dokunuş', async () => {
-  await js(`const { store, anahtar } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v)); store.guncelle((s) => { const g = s.gunler[anahtar()]; if (g) { g.ogun.kahvalti = []; g.ogun.ogle = []; } });`);
+// Prompt D (BILIM_PLANI §3.2) ve Y5 (ANA_PLAN §2.2): tekrar eden öğün ≤ 2 dokunuş, aramayla yeni yemek ≤ 4 dokunuş.
+// Dokunuş sayfada sayılır: belge düzeyinde her "click" olayı (uygulamanın kendi tetiklediği tıklamalar dahil).
+await adim('Kayıt hızı (Y5): Dünkü gibi 1, şablonla kahvaltı 2, aramayla yeni yemek 4, + menüsünden 300 kcal 3 dokunuş', async () => {
+  await js(`const { store, anahtar } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; store.iceAktar(JSON.stringify(v)); store.guncelle((s) => { const g = s.gunler[anahtar()]; if (g) { g.ogun.kahvalti = []; g.ogun.ogle = []; g.ogun.aksam = []; g.ogun.ara = []; } });`);
   await git('/?hiz=1#/bugun'); await bekle(900);
-  let dokunus = 0;
-  const dokun = async (sec) => { dokunus++; const ok = await js(`const el = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); if (!el) return false; el.focus?.(); el.click(); return true;`); dogrula(ok, 'bulunamadı: ' + sec); await bekle(450); };
+  await js(`window.__dokunus = 0; if (!window.__dokunusSayaci) { window.__dokunusSayaci = true; document.addEventListener('click', () => { window.__dokunus++; }, true); }`);
+  const sayac = async () => js('const n = window.__dokunus; window.__dokunus = 0; return n;');
+  const dokun = async (sec) => { const ok = await js(`const el = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); if (!el) return false; el.focus?.(); el.click(); return true;`); dogrula(ok, 'bulunamadı: ' + sec); await bekle(450); };
   const ogun = (o) => js(`const { store, anahtar } = await import('/js/store.js'); return store.get().gunler[anahtar()]?.ogun?.['${o}']?.length || 0`);
-  await dokun('[data-tekrar][data-ogun="kahvalti"]');
-  dogrula(await ogun('kahvalti') > 0 && dokunus <= 2, `kahvaltı tekrarı: ${dokunus} dokunuş, ${await ogun('kahvalti')} kalem`);
-  dokunus = 0;
+  // 1) Bugün'de "Dünkü gibi": tek dokunuş
+  await dokun('[data-tekrar][data-ogun="aksam"]');
+  let n = await sayac();
+  dogrula(await ogun('aksam') > 0 && n === 1, `Dünkü gibi: ${n} dokunuş, akşam ${await ogun('aksam')} kalem`);
+  // 2) Şablon: yemek ekle "Şablonlarım" seçili açılır (çip sırası Şablonlarım, Son yediklerin, Favoriler), "Ekle"
+  await dokun('.satir-eylem[data-ogun="kahvalti"]');
+  const cipler = await js(`return [...document.querySelectorAll('.sayfa [data-sekme]')].slice(0, 3).map((x) => x.textContent + ':' + x.getAttribute('aria-pressed')).join()`);
+  dogrula(cipler === 'Şablonlarım:true,Son yediklerin:false,Favoriler:false', 'çip sırası ya da seçili çip: ' + cipler);
+  const sablonKalem = await js(`const { store } = await import('/js/store.js'); return store.get().sablonlar.find((t) => t.ogun === 'kahvalti')?.kalemler.length || 0`);
+  await dokun('.sayfa [data-sablon-ekle]');
+  n = await sayac();
+  dogrula(sablonKalem > 0 && await ogun('kahvalti') === sablonKalem && n <= 2, `şablonla kahvaltı: ${n} dokunuş, ${await ogun('kahvalti')} / ${sablonKalem} kalem`);
+  dogrula(!(await js(`return !!document.querySelector('.sayfa [data-sablon-ekle]')`)), 'şablon eklenince yemek ekle kapanmadı');
+  // 3) Arama: öğle "+", arama kutusu, sonuç, Ekle (şablonu olmayan öğünde ilk sekme Son yediklerin)
   await dokun('.satir-eylem[data-ogun="ogle"]');
+  dogrula(await js(`return document.querySelector('.sayfa [data-sekme="son"]')?.getAttribute('aria-pressed')`) === 'true', 'şablonu olmayan öğünde ilk sekme Son yediklerin değil');
   await dokun('.sayfa [data-ara]');
   await js(`const g = [...document.querySelectorAll('.sayfa [data-ara]')].at(-1); g.value = 'mercimek'; g.dispatchEvent(new Event('input', { bubbles: true }));`); await bekle(500);
   await dokun('.sayfa [data-besin]');
   await dokun('.sayfa [data-kaydet]');
-  dogrula(await ogun('ogle') === 1 && dokunus <= 4, `arama ile ekleme: ${dokunus} dokunuş, öğle ${await ogun('ogle')} kalem`);
+  n = await sayac();
+  dogrula(await ogun('ogle') === 1 && n <= 4, `arama ile ekleme: ${n} dokunuş, öğle ${await ogun('ogle')} kalem`);
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
+  await sayac();
+  // 4) Hızlı kalori: "+", "300 kcal" (alt sayfa dolu açılır), "Ekle"
+  const once = await js(`const { store, anahtar } = await import('/js/store.js'); return Object.values(store.get().gunler[anahtar()].ogun).flat().filter((x) => x.por === 'hızlı').length`);
+  await dokun('[data-hizli-ekle]');
+  await dokun('.sayfa [data-hazir-k="300"]');
+  dogrula(await js(`return [...document.querySelectorAll('.sayfa [data-k]')].at(-1)?.value`) === '300', 'çip alt sayfayı 300 kcal ile açmadı');
+  await dokun('.sayfa [data-kaydet]');
+  n = await sayac();
+  const hizli = await js(`const { store, anahtar } = await import('/js/store.js'); return Object.values(store.get().gunler[anahtar()].ogun).flat().filter((x) => x.por === 'hızlı').map((x) => x.k)`);
+  dogrula(hizli.length === once + 1 && hizli.at(-1) === 300 && n === 3, `hızlı kalori: ${n} dokunuş, kayıtlar ${JSON.stringify(hizli)}`);
 });
 
 // Prompt R3: sahte Health Connect 8.x eklentisiyle gerçek eşitleme; 6.842 adım Bugün'deki adım kutusunda görünür
@@ -423,7 +474,7 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
     await new Promise((r) => setTimeout(r, 400));
     const k = document.querySelector('[data-adim-kutu]');
     return { metin: k?.textContent.replace(/\s+/g, ' ').trim(), saatlik: store.get().gunler[anahtar()]?.adimSaatlik?.slice(saatler[0], H + 1), beklenen: degerler };`);
-  dogrula(/6\.842 ?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
+  dogrula(/6\.842 ?(\/ [\d.]+ )?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
   dogrula(JSON.stringify(sonuc.saatlik) === JSON.stringify(sonuc.beklenen), 'saatlik: ' + JSON.stringify(sonuc.saatlik));
   await js(`document.querySelector('[data-adim-detay]').click()`); await bekle(600);
   dogrula(await js(`return !!document.querySelector('.sayfa [data-saatlik-g] .g-ince') && !!document.querySelector('.sayfa [data-adim-donem-g] .g-kutular') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
@@ -469,8 +520,9 @@ await adim('Veri koruma: localStorage silinince ve bozulunca IndexedDB aynasınd
 await adim('Görünüm: ana ekranlarda yazılar üst üste binmez, yatay taşma yok', async () => {
   const { BINME_JS } = await import('./binme-tarama.mjs');
   const sorunlar = [];
-  for (const r of ['bugun', 'ogunler', 'vucut', 'ilerleme', 'daha']) {
-    await git(`/?binme=${r}#/${r}`); await bekle(900);
+  // Z2: İlerleme'nin dört sekmesi ayrı ayrı
+  for (const r of ['bugun', 'ogunler', 'vucut', ...['ozet', 'kilo', 'beslenme', 'vucut'].map((x) => `ilerleme?sekme=${x}`), 'daha']) {
+    await git(`/?binme=${encodeURIComponent(r)}#/${r}`); await bekle(900);
     for (const x of await js(`return ${BINME_JS}`)) sorunlar.push(`${r}: ${x}`);
   }
   dogrula(!sorunlar.length, sorunlar.slice(0, 5).join(' | '));
@@ -532,8 +584,12 @@ await adim('Kimlik: her ana ekranda en fazla bir birincil düğme, birimsiz say�
     dogrula(!kotu.length, `${r}: birimsiz sayı: ${kotu.join(' | ')}`);
   }
   await git('/?kimlik=m#/bugun'); await bekle(900);
-  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 2`), 'Bugün: halka var ya da mezura yok');
-  dogrula(await js(`return /\\d+ \\/ [\\d.]+ kcal/.test(document.querySelector('[data-tur="kalori"] .mezura').getAttribute('aria-label'))`), 'mezura aria-label');
+  // Denetim 8 / C1: kalori iki temada da yay göstergesi (merkezde birimli sayı); protein çubuğu sürer
+  dogrula(await js(`return !document.querySelector('#icerik .halka') && document.querySelectorAll('#icerik .mezura').length >= 1`), 'Bugün: halka var ya da çubuk yok');
+  for (const tema of ['koyu', 'acik']) {
+    await js(`document.documentElement.dataset.tema = '${tema}'`); await bekle(100);
+    dogrula(await js(`const y = document.querySelector('[data-tur="kalori"] svg.yay'); return !!y && y.getBoundingClientRect().width > 100 && /^[\\d.]+$/.test(document.querySelector('[data-tur="kalori"] .kg-orta b').textContent) && /kcal/.test(document.querySelector('[data-tur="kalori"] .kg-orta span').textContent)`), `kalori yay göstergesi (${tema})`);
+  }
 });
 
 await adim('Ad Kiloa: belge başlığı, yan menü ve Hakkında', async () => {
@@ -573,7 +629,7 @@ await adim('Hikâye kartları (Denetim 8 A1, A2): kayma, yazı taşması, çakı
   dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(0, 6).join(' | '));
 });
 
-await adim('K8 kelime bütçesi: beş sekme, demo ve yeni profil, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
+await adim('K8 kelime bütçesi: beş sekme, demo, yeni ve yolculuk-15 profili, 390 px (tam: tools/kelime-butcesi.mjs)', async () => {
   const r = await arac('kelime-butcesi.mjs', '--genislik', '390');
   dogrula(r.kod === 0, r.cikti.trim().split(/\r?\n/).slice(-8).join(' | '));
 });

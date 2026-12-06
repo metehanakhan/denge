@@ -2,9 +2,10 @@
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER, ramazanMi } from './store.js';
 import { modDurumu, modAcigi, RAMAZAN_DAGILIM } from './mod.js';
 import { FOODS } from './foods.js';
-import { kayitSorgusuKur } from './content.js';
+import { PROGRAM, kayitSorgusuKur } from './content.js'; // program uzunluğu (bütçe haftası) ve Sıra 0b kayıt sorgusu; content.js içe aktarım yapmaz
 
 import { yagOrani, kgEnerji, kalman, guvenDuzeyi, Hall } from './enerji.js';
+import { antrenmanHaftasi, haftaPlani, antrenmanYapildi } from './antrenman.js'; // yalnız store'a bağlı; ilk yükleme ağacında zaten var (Sıra 6, planGunu)
 export const KCAL_KG = 7700; // yedek: yağ kütlesi bilinmiyorsa. Enerji 2.0'da kg başına enerji yağ oranına bağlı: kgEnerjisi()
 
 export const AKTIVITE = [
@@ -53,6 +54,26 @@ export function referansKilo(p) {
   return Math.min(p.kilo, Math.max(p.hedefKilo || ust, Math.min(ust, p.kilo)));
 }
 
+// Y4 (1.15.0) kademeli protein: yalnız bu sürümle kurulan kullanıcıda (p.proteinKademe), varsayılan olarak (deneyim
+// sorusu ilk günlerde sorulur; cevap gelene kadar da kademe geçerli, hedef hiç düşmez, yalnız artar). Kurulum gününden
+// sayılır: 1.–2. hafta 1,2 g/kg, 3.–4. hafta 1,4 g/kg, sonra 1,6 g/kg (referans kilo). "Daha önce saydım" (p.deneyim
+// === 'var') ve "Tam hedefle başla" (p.proteinTam) tam hedefe çıkarır. Böbrekte kademe yok: böbrek sınırı her zaman önce.
+// Eski profillerde proteinKademe alanı yok; onlar göç etmeden tam hedefle sürer.
+export const PROTEIN_TAM = 1.6;
+export const PROTEIN_KADEME = [{ sonHafta: 2, gKg: 1.2 }, { sonHafta: 4, gKg: 1.4 }];
+// Koordinatör kararları 9: "Planın hazır" bugünkü kademeyi gösterir, sonraki kademeler küçük yazıyla ("3. haftada 1,4 g/kg")
+export function proteinSonrakiKademeler(hafta) {
+  if (hafta == null) return [];
+  const l = PROTEIN_KADEME.filter((x) => x.sonHafta >= hafta).map((x, i, d) => ({ hafta: x.sonHafta + 1, gKg: d[i + 1]?.gKg ?? PROTEIN_TAM }));
+  return l;
+}
+export function proteinKademesi(p, a = anahtar()) {
+  const tam = { gKg: PROTEIN_TAM, hafta: null, artacak: null };
+  if (!p?.proteinKademe || p.proteinTam || p.deneyim === 'var' || p.saglik?.bobrek || !p.baslangicTarih) return tam;
+  const hafta = Math.floor(Math.max(0, gunFarki(p.baslangicTarih, a)) / 7) + 1;
+  const k = PROTEIN_KADEME.find((x) => hafta <= x.sonHafta);
+  return k ? { gKg: k.gKg, hafta, artacak: k.sonHafta } : { ...tam, hafta };
+}
 // Sıra 0 (P0-1, güvenlik): hamilelik ya da emzirme seçiliyse Kiloa yalnız kayıt aracıdır. Kalori açığı önerilmez:
 // hedef = formülle günlük harcama (TDEE), açık 0; kilo hedefi, hız, varış tahmini ve "kaldı / aşma" dili gösterilmez.
 // Bu dönemde tartı artışı beklenir (gebelik) ya da kilo değişimi emzirmeye bağlıdır; uyarlanabilir harcama (tartı trendinden)
@@ -82,9 +103,10 @@ export function plan(p = store.get().profil) {
   let acik = (haftalikKg * kE) / 7;
   acik = Math.min(acik, 1000, tdee * 0.3); // günde en fazla 1000 kcal ve TDEE'nin %30'u
   // Bakım (kademeli geçiş) ve diyet molası: açık yalnızca küçülür, güvenlik sınırları aynı kalır.
+  // Y7 mini toparlanma (bakımda 14 gün −300 kcal) açığı büyütür: yine en çok 1000 kcal ve TDEE'nin %30'u, taban aşağıda.
   const md = modDurumu(p);
   const ma = modAcigi(Math.min((p.kilo * hiz * kE) / 100 / 7, 1000, tdee * 0.3), md);
-  if (ma != null) acik = ma;
+  if (ma != null) acik = Math.min(ma, 1000, tdee * 0.3);
   if (insulin) acik = Math.min(acik, tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst);
   const taban = p.cinsiyet === 'k' ? 1200 : 1500;
   // İnsülinde yukarı yuvarlanır: 10'a yuvarlama açığı sınırın (500 kcal / %20) üstüne taşımasın
@@ -99,10 +121,12 @@ export function plan(p = store.get().profil) {
   // Y2 güvenlik sınırı haftalık yumuşatmadan önce gelir: insülinde açık hiçbir zaman %20 / 500 kcal'i aşmaz
   if (insulin) hedef = Math.max(hedef, Math.ceil((tdee - Math.min(tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst)) / 10) * 10);
   const ref = referansKilo(p);
-  // Y2: böbrek hastalığında hedef kiloya göre 0,8 g/kg; doktorun önerdiği değer yazıldıysa o geçerli
+  // Y2: böbrek hastalığında hedef kiloya göre 0,8 g/kg; doktorun önerdiği değer yazıldıysa o geçerli.
+  // Y4: böbrek yoksa kademeli protein (yalnız yeni kurulum + "ilk kez"), yoksa 1,6 g/kg.
+  const pk = proteinKademesi(p);
   const protein = p.saglik?.bobrek
     ? Math.round(p.proteinElle > 0 ? p.proteinElle : (p.hedefKilo || ref) * SAGLIK_SINIR.bobrekProtein)
-    : Math.round(ref * 1.6);
+    : Math.round(ref * pk.gKg);
   const yag = Math.round((hedef * 0.28) / 9);
   const karb = Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4));
   const lif = Math.round((hedef / 1000) * 14);
@@ -117,6 +141,8 @@ export function plan(p = store.get().profil) {
     haftalikKg: ((tdee - hedef) * 7) / kE,
     kgEnerji: Math.round(kE),
     protein,
+    proteinGKg: p.saglik?.bobrek ? null : pk.gKg,
+    proteinArtacak: p.saglik?.bobrek ? null : pk.artacak, // kademede: hedefin artacağı haftanın sonu (2 ya da 4)
     yag,
     karb,
     lif,
@@ -155,7 +181,7 @@ export const sodyumHedefi = (p = store.get().profil) => (p?.saglik?.tansiyon ? 1
 export const gunlukSodyumSiniri = (p = store.get().profil) => Math.round(sodyumHedefi(p) * SODYUM_PAY);
 
 // Su: referans kilo × 35 ml, 2–3,5 L arası; o gün yapılan hareket kadar ek.
-// Mevcut kilo değil referans kilo: yağ dokusu su ihtiyacını kilo kadar artırmaz (120 kg → ~3,3 L, 4 L değil).
+// Mevcut kilo değil referans kilo: yağ dokusu su ihtiyacını kilo kadar artırmaz (114 kg → ~3,1 L, 4 L değil).
 export const SU_AYAR = { mlKg: 35, alt: 2000, ust: 3500, tekSeferde: 500 };
 export function suHedefi(p, gunVeri) {
   if (p.suHedef) return p.suHedef;
@@ -218,6 +244,44 @@ export function sonOlcumler() {
   return { son, ilk, tarih };
 }
 
+// ---------- Ölçü günü (Sıra 9 / P1-2, 30 günlük yolculuk denetimi): TEK kaynak ----------
+// Eskiden üç yer üç ayrı gün söylüyordu: rutin "programGunu % 14 === 1" (29. ve 43. gün; 28. günün ertesi yine ölçü),
+// bildirim son ölçü + 14 (42. gün), Ölçüm ekranı "14 gün sonra". Artık rutin görev, bildirim ve Ölçüm ekranı buradan:
+//   - Program sürerken (açık, 1–28. gün, kayıt modu değil): programın ölçü günleri (content.js PROGRAM'da 4 temel ölçü
+//     görevi olan günler: 1, 14, 28)
+//   - Bakım modunda: ayın 1'i (rutinGorevleri ile aynı)
+//   - Sonra: son temel ölçüden (boyun, bel, karın, kalça) 14 günde bir; hiç ölçü yoksa programın 28. gününden
+//     (program yoksa başlangıçtan) 14 günde bir. Ölçü kaçarsa gün kaymaz: bir sonraki 14. gün (her gün sormaz);
+//     ölçü alınınca sayaç o günden yeniden başlar. Programı 28. günde ölçüyle bitiren için 42., 56. … gün.
+export const OLCU_ARALIK = 14;
+export const PROGRAM_OLCU_GUNLERI = PROGRAM.map((g, i) => (g.gorevler.some((x) => x.kontrol === 'olcu4') ? i + 1 : 0)).filter(Boolean);
+const TEMEL_OLCU = ['boyun', 'bel', 'karin', 'kalca'];
+// a gününden önceki (a hariç) son temel ölçünün tarihi
+function sonTemelOlcu(a, s) {
+  let t = null;
+  for (const o of s.olcum || []) if (o.t < a && TEMEL_OLCU.some((b) => o[b] != null && o[b] !== '')) t = !t || o.t > t ? o.t : t;
+  return t;
+}
+export function olcuGunuMu(a, s = store.get(), { bakim } = {}) {
+  const pb = s.program?.aktif && s.program?.baslangic;
+  const n = pb ? gunFarki(pb, a) + 1 : 0;
+  if (pb && !kayitModu(s.profil) && n >= 1 && n <= PROGRAM.length) return PROGRAM_OLCU_GUNLERI.includes(n);
+  if (bakim ?? modDurumu(s.profil, a)?.mod === 'bakim') return tarihten(a).getDate() === 1;
+  const son = sonTemelOlcu(a, s);
+  const programSonu = pb && !kayitModu(s.profil) ? gunEkle(pb, PROGRAM.length - 1) : null;
+  const taban = son && (!programSonu || son >= programSonu || a <= programSonu) ? son
+    : programSonu || s.program?.baslangic || s.profil?.baslangicTarih;
+  if (!taban) return false;
+  const f = gunFarki(taban, a);
+  return f > 0 && f % OLCU_ARALIK === 0;
+}
+// bugun ya da sonrasındaki ilk ölçü günü. Bugün ölçü alındıysa bugünden sonraki (ölçüyü yapan için sıradaki gün).
+export function sonrakiOlcuGunu(bugun = anahtar(), s = store.get()) {
+  const bugunOlcu = (s.olcum || []).some((o) => o.t === bugun && TEMEL_OLCU.some((b) => o[b] != null && o[b] !== ''));
+  for (let i = bugunOlcu ? 1 : 0; i < 400; i++) { const d = gunEkle(bugun, i); if (olcuGunuMu(d, s)) return d; }
+  return null;
+}
+
 // ---------- Enerji 2.0: yağ oranı ve kilo değişiminin enerji karşılığı (docs/bilim/BILIM_PLANI.md §2.1–2.2)
 // Ölçü varsa Navy ile RFM ortalaması (6 puandan çok ayrışırsa RFM), yoksa Deurenberg. Erkekte Navy ve RFM karın
 // (göbek hizası) çevresini kullanır; kadında Navy bel + kalça.
@@ -240,33 +304,77 @@ export function ogunDagilimi(p = store.get().profil) {
   const top = Object.values(d).reduce((a, b) => a + b, 0);
   return top === 100 ? d : OGUN_DAGILIM;
 }
-export function ogunButceleri(hedef, p = store.get().profil) {
+export function ogunButceleri(hedef, p = store.get().profil, { disarida = false } = {}) {
   const d = ogunDagilimi(p);
+  if (disarida && d.aksam != null) return disaridaButceleri(hedef, d);
   const b = {};
   for (const k of Object.keys(d)) b[k] = Math.round((hedef * d[k]) / 100);
   return b;
 }
 
-// Haftalık bütçe: pazartesiden a gününe kadar kayıt girilen günlerin toplamı, aynı günlerin hedefleriyle karşılaştırılır.
+// ---------- Y6: dışarıda ya da misafirlikte yemek (ANA_PLAN §3.2) ----------
+// Gün, "Bugün dışarıda yiyeceğim" seçilince akşam bütçesi günlük bütçenin %45–50'si olur (varsayılan %47,5; kişinin kendi
+// akşam payı bu aralıktaysa o kalır). Kalan öğünler kalanı kendi paylarıyla bölüşür; toplam günlük hedefe tam eşittir.
+// Günlük hedef ve güvenlik sınırları değişmez: yalnız öğünler arasındaki paylaşım değişir. Ertesi gün telafi yok.
+// Öğrenme haftası (A4) ve kayıt modu (hamilelik / emzirme) bütçe dili kullanmaz: orada ayırma hiç yapılmaz.
+export const DISARIDA_AKSAM = { alt: 0.45, ust: 0.5, varsayilan: 0.475 };
+function disaridaButceleri(hedef, d) {
+  const kendi = d.aksam / 100;
+  const pay = kendi >= DISARIDA_AKSAM.alt ? Math.min(DISARIDA_AKSAM.ust, kendi) : DISARIDA_AKSAM.varsayilan;
+  // Yuvarlama da aralığın içinde kalır (%45 ≤ akşam ≤ %50)
+  const b = { aksam: Math.min(Math.floor(hedef * DISARIDA_AKSAM.ust), Math.max(Math.ceil(hedef * DISARIDA_AKSAM.alt), Math.round(hedef * pay))) };
+  const digerler = Object.keys(d).filter((k) => k !== 'aksam');
+  const digerPay = digerler.reduce((t, k) => t + d[k], 0);
+  for (const k of digerler) b[k] = digerPay > 0 ? Math.round(((hedef - b.aksam) * d[k]) / digerPay) : 0;
+  // Yuvarlama artığı en büyük diğer öğüne: toplam = hedef
+  const artik = Math.round(hedef) - Object.values(b).reduce((t, v) => t + v, 0);
+  const en = digerler.reduce((m, k) => (b[k] > (b[m] ?? -1) ? k : m), digerler[0]);
+  if (artik && en) b[en] += artik;
+  return b;
+}
+// Seçim günün kaydında (gunler[a].disarida); ayırma yalnız bütçe dili olan günlerde geçerli
+export const disaridaSecili = (a, s = store.get()) => !!s.gunler?.[a]?.disarida;
+export const disaridaGunu = (a, s = store.get()) => disaridaSecili(a, s) && !kayitModu(s.profil) && !ogrenmeHaftasi(a, s);
+// Akşama ayrılan kcal (Bugün'deki "Akşama N kcal ayrıldı"): günün hedefinden (gunHedefi, hareket payı dahil). Ayırma yoksa 0.
+export function aksamAyrilan(a, pl = plan()) {
+  return disaridaGunu(a) ? ogunButceleri(gunHedefi(a, pl), store.get().profil, { disarida: true }).aksam : 0;
+}
+
+// Bütçe haftasının ilk günü (Sıra 3 / P0-4, 30 günlük yolculuk denetimi). Program sürerken (1–28. gün) "bu hafta" program
+// haftasıdır: 2. haftanın ilk günü (8. gün) yeni hafta başlar, öğrenme haftasının günleri hiç sayılmaz. Program kapalıysa
+// (deneyimli kullanıcı, gizlenen görev kartı) ya da bittiyse takvim haftası (pazartesi), eski davranış.
+// Dönüş: { bas, programHaftasi: 1–4 | null }
+export function butceHaftasi(a, s = store.get()) {
+  const pb = s.program?.aktif && s.program?.baslangic;
+  const n = pb ? gunFarki(pb, a) + 1 : 0;
+  if (n >= 1 && n <= PROGRAM.length) {
+    const hafta = Math.floor((n - 1) / 7) + 1;
+    return { bas: gunEkle(pb, (hafta - 1) * 7), programHaftasi: hafta };
+  }
+  return { bas: gunEkle(a, -((tarihten(a).getDay() + 6) % 7)), programHaftasi: null };
+}
+
+// Haftalık bütçe: bütçe haftasının ilk gününden (butceHaftasi) a gününe kadar kayıt girilen günlerin toplamı, aynı günlerin
+// hedefleriyle karşılaştırılır. pazartesi: eski ad, bas ile aynı (program haftasında pazartesi olmayabilir).
 export function haftalikButce(a, pl = plan()) {
-  const g = tarihten(a);
-  const pazartesi = gunEkle(a, -((g.getDay() + 6) % 7));
+  const { bas, programHaftasi } = butceHaftasi(a);
+  const pazartesi = bas;
   let yenen = 0, butce = 0, gunSay = 0;
-  const gunSayisi = gunFarki(pazartesi, a) + 1;
+  const gunSayisi = gunFarki(bas, a) + 1;
   for (let i = 0; i < gunSayisi; i++) {
-    const d = gunEkle(pazartesi, i);
+    const d = gunEkle(bas, i);
     const t = gunToplam(d);
     if (!t.kayit) continue;
     yenen += t.k;
     butce += gunHedefi(d, pl);
     gunSay++;
   }
-  return { pazartesi, yenen, butce, gunSay, gunSayisi, fark: butce - yenen };
+  return { bas, pazartesi, programHaftasi, yenen, butce, gunSay, gunSayisi, fark: butce - yenen };
 }
 
 // ---------- Türkiye sayaçları: çay, şeker, ekmek, sebze-meyve ----------
 export const SAYAC = {
-  sekerKupG: 4, // bir küp şeker ≈ 4 g ≈ 16 kcal
+  sekerKupG: 2.8, // bir küp şeker ≈ 2,8 g ≈ 11 kcal (1 kg pakette 360 küp; kaynak dosya sonunda)
   sodyumHedef: 2000,
   ekmekTurleri: [
     { id: 'beyaz-ekmek', ad: 'Beyaz' },
@@ -624,7 +732,7 @@ export function uyarlanabilirHam(bugun = anahtar()) {
   const formul0 = tdeeFormul({ ...p, kilo: ilkKg });
   const formul = tdeeFormul(p);
   const hazirTarih = gunEkle(bas, 28) > bugun ? gunEkle(bas, 28) : gunEkle(bugun, 7);
-  if (!gunler.length) return { tdee: null, guven: 'dusuk', hazirTarih, tamamGun: 0, sure: 0 };
+  if (!gunler.length) return { tdee: null, guven: 'dusuk', hazirTarih, tamamGun: 0, sure: 0, kayitliToplam: 0, sonTartiYeni: true };
   const yag0 = yagDurumu({ ...p, kilo: ilkKg }, null, ilkKg).F;
   const out = kalman(gunler, formul0, yag0);
   const son = out[out.length - 1];
@@ -643,7 +751,28 @@ export function uyarlanabilirHam(bugun = anahtar()) {
     tdee: Math.round(son.T), tdee_sd: Math.round(son.T_sd), ham: Math.round(son.T), formul: Math.round(formul), bekci,
     ortalama: ortalama != null ? Math.round(ortalama) : null, degisim: son.W != null && w28 != null ? son.W - w28 : null, doku: son.W,
     sure: gunler.length, tamamGun, oran: tamamGun / Math.max(1, son28.length), tartiSay: tartilar.length, guven, hazirTarih, olagandisi,
+    kayitliToplam, sonTartiYeni,
   };
+}
+
+// Denetim 8 / C31 (K3): harcamanın öğrenme çubuğu, güvenin gerçek koşuluna bağlı (uyarlanabilirHam): en az
+// TDEE_AYAR.enAzKayitli (7) tamamlanmış gün, son 14 günde tartı ve belirsizlik < 220 kcal (guvenDuzeyi 'orta').
+// Sıra 2 / E2: çubuk etiketle aynı ölçüyü gösterir ("Tamamlanan gün n/7" → dolum n/7; 7/7 tam dolu). eksik: hangi koşul
+// eksik ('gun' | 'tarti' | 'belirsiz'). Alt cümle (ogrenmeCumlesi) gerçek koşulu söyler: 7 gün dolunca hedef hemen
+// değişmez, belirsizlik düşene kadar tartılar gerekir; bu yüzden gün ya da tarih sözü verilmez.
+export const OGRENME_GUN = TDEE_AYAR.enAzKayitli;
+export function ogrenmeIlerleme(u) {
+  const gun = Math.max(0, Math.min(OGRENME_GUN, u?.kayitliToplam || 0));
+  const tamam = !!u && u.tdee != null && u.guven !== 'dusuk';
+  const eksik = tamam ? null : gun < OGRENME_GUN ? 'gun' : u?.sonTartiYeni === false ? 'tarti' : 'belirsiz';
+  return { gun, toplam: OGRENME_GUN, tamam, eksik, oran: tamam ? 1 : gun / OGRENME_GUN };
+}
+export const OGRENME_EKSIK = { tarti: 'Son tartı 14 günden eski', belirsiz: 'Tartılar henüz az' };
+export function ogrenmeCumlesi(og) {
+  if (og.tamam) return 'Hedefin bu harcamaya göre ayarlanıyor.';
+  if (og.eksik === 'gun') return `${og.toplam - og.gun} gün daha tamamla; hedefin tartıldıkça ayarlanır.`;
+  if (og.eksik === 'tarti') return 'Yeniden tartıl; hedefin tartıldıkça ayarlanır.';
+  return 'Harcaman netleşiyor; hedefin tartıldıkça ayarlanır.';
 }
 
 // ---------- Y2: Sağlık güvenliği (docs/bilim/GEMINI_DEGERLENDIRME.md) ----------
@@ -779,7 +908,7 @@ export function uyarlanabilirTdee(bugun = anahtar()) {
   const s = store.get();
   const onb = s.profil.sonTdee;
   const imza = `${s.tarti.length}|${s.tarti.at(-1)?.t}|${s.tarti.at(-1)?.kg}|${Object.keys(s.gunler).length}`;
-  if (onb && onb.t === bugun && onb.v === TDEE_AYAR.surum && onb.imza === imza) return onb.sonuc;
+  if (onb && onb.t === bugun && onb.v === TDEE_AYAR.surum && onb.imza === imza && (!onb.sonuc || 'kayitliToplam' in onb.sonuc)) return onb.sonuc; // C31: eski önbellekte koşul alanları yok
   const sonuc = uyarlanabilirHam(bugun);
   store.sessiz((d) => {
     // Göç: eski motorun (v2) son harcaması bir kez saklanır; ilk haftalık kontrol hedefi ondan en fazla 150 kcal uzaklaştırır
@@ -793,7 +922,7 @@ export function uyarlanabilirTdee(bugun = anahtar()) {
 // Bugün, Öğünler, öneriler, görev ve haftalık bütçe aynı sayıyı buradan alır: plan hedefi + o günün hareket payı.
 // Kurulumun son ekranı ve öğrenme haftasındaki "≈N" ise hareket payı olmadan plan().hedef'i gösterir (günden bağımsız).
 // Not: plan() profilin son kilosuyla ve son ölçülerle (yağ oranı → kg başına enerji) hesaplanır; tartı ya da ölçü
-// girildikçe hedef 10 kcal oynayabilir (ör. 120 kg → 119,1 kg: 2.120 → 2.110). Bu yüzden 1. haftada sayı "≈" ile yazılır.
+// girildikçe hedef 10 kcal oynayabilir (ör. 114 kg → 113,1 kg: 2.020 → 2.010). Bu yüzden 1. haftada sayı "≈" ile yazılır.
 export function gunHedefi(a, pl = plan()) {
   return pl.hedef + hareketEki(a, pl).kcal;
 }
@@ -882,13 +1011,49 @@ export function adimGunleri(bugun = anahtar(), n = 30, s = store.get()) {
   });
 }
 
-export function adimHedefi(bugun = anahtar(), s = store.get()) {
+// Sıra 9 / P1-5 (30 günlük yolculuk denetimi): adım hedefinin TEK kaynağı. Eskiden Bugün'deki kutu son 7 günün
+// ortalamasını (+500), aynı ekrandaki program görevi ise ilk haftanın ortalamasını (+1.000/hafta) gösteriyordu.
+//   - Program sürerken (rehberli program açık, 1–28. gün, kayıt modu değil): program hedefi (programAdimHedefi)
+//   - Değilse: son 7 günün ortalaması + 500 (ortalamaAdimHedefi)
+// Üst sınır her yerde yaşa göre (adimUstSiniri): 60 yaş altı 10.000, 60 ve üstü 8.000 (Paluch 2022). Kutu, adım
+// ayrıntısı, görev, İlerleme'nin Hareket kartı, Sağlık ve hikâyeler buradan okur; Planım (1.16.0) da buna bağlanır.
+export const ADIM_UST_60 = 8000;
+export const adimUstSiniri = (p = store.get().profil) => ((p?.yas || 0) >= 60 ? ADIM_UST_60 : ADIM.ust);
+// Programın yürüyüş basamağı: ilk 7 günün (kayıtlı günler) ortalaması taban, her hafta +1.000
+export const YURUYUS = { artis: 1000, varsayilanTaban: 5000 };
+export function programAdimHedefi(a = anahtar(), s = store.get()) {
+  const bas = s.program?.baslangic || s.profil.baslangicTarih || a;
+  const ilk = [];
+  // Bugün ve sonrası sayılmaz: süren günün yarım adımı 1. haftanın tabanını oynatmasın (ortalamaAdimHedefi gibi)
+  const bugunA = anahtar();
+  for (let i = 0; i < 7; i++) { const d = gunEkle(bas, i); if (d >= bugunA) break; const g = s.gunler?.[d] ?? gunOku(d); if (g?.adim > 0) ilk.push(g.adim); }
+  const taban = ilk.length ? Math.round(ilk.reduce((x, y) => x + y, 0) / ilk.length / 500) * 500 : YURUYUS.varsayilanTaban;
+  const hafta = Math.max(0, Math.floor(gunFarki(bas, a) / 7));
+  const ust = adimUstSiniri(s.profil);
+  return { taban, hafta: hafta + 1, hedef: Math.min(ust, Math.max(taban, taban + hafta * YURUYUS.artis)), tabanOlculdu: ilk.length > 0, ust };
+}
+export function ortalamaAdimHedefi(bugun = anahtar(), s = store.get()) {
+  const ust = adimUstSiniri(s.profil);
   // Bugün sayılmaz (gün bitmedi); dünden geriye son 7 gün, kaydı olan günler
   const l = adimGunleri(gunEkle(bugun, -1), ADIM.gun, s).filter((x) => x.adim > 0);
-  if (l.length < 3) return { hedef: ADIM.varsayilan, ortalama: null, uyarlandi: false };
+  if (l.length < 3) return { hedef: Math.min(ust, ADIM.varsayilan), ortalama: null, uyarlandi: false, ust };
   const ort = l.reduce((t, x) => t + x.adim, 0) / l.length;
-  const hedef = Math.max(ADIM.alt, Math.min(ADIM.ust, Math.round((ort + ADIM.artis) / 500) * 500));
-  return { hedef, ortalama: Math.round(ort), uyarlandi: true };
+  const hedef = Math.max(ADIM.alt, Math.min(ust, Math.round((ort + ADIM.artis) / 500) * 500));
+  return { hedef, ortalama: Math.round(ort), uyarlandi: true, ust };
+}
+// Program sürüyor mu (adım hedefi için): açık program, 1–28. gün, kayıt modu değil
+export function adimProgramda(a = anahtar(), s = store.get()) {
+  if (!s.program?.aktif || !s.program?.baslangic || kayitModu(s.profil)) return false;
+  const n = gunFarki(s.program.baslangic, a) + 1;
+  return n >= 1 && n <= PROGRAM.length;
+}
+// Dönüş: { hedef, kaynak: 'program' | 'ortalama', ortalama, uyarlandi, ust, hafta?, taban? }
+// ortalama: son 7 günün ortalaması (programda da hesaplanır; adım hikâyesi çizer)
+export function adimHedefi(bugun = anahtar(), s = store.get()) {
+  const o = ortalamaAdimHedefi(bugun, s);
+  if (!adimProgramda(bugun, s)) return { ...o, kaynak: 'ortalama' };
+  const p = programAdimHedefi(bugun, s);
+  return { hedef: p.hedef, kaynak: 'program', ortalama: o.ortalama, uyarlandi: o.uyarlandi, ust: p.ust, hafta: p.hafta, taban: p.taban, tabanOlculdu: p.tabanOlculdu };
 }
 
 export function adimOzeti(bugun = anahtar(), n = 7, s = store.get()) {
@@ -897,6 +1062,20 @@ export function adimOzeti(bugun = anahtar(), n = 7, s = store.get()) {
   const ort = dolu.length ? Math.round(dolu.reduce((t, x) => t + x.adim, 0) / dolu.length) : 0;
   const enIyi = dolu.reduce((m, x) => (!m || x.adim > m.adim ? x : m), null);
   return { gunler: l, ortalama: ort, enIyi, kayitli: dolu.length };
+}
+
+// İlerleme'nin Hareket kartı (R7, İ-33): son 8 haftanın günlük ortalama adımı, başlangıçtan önceki haftalar yok.
+// Denetim 8 / C30: adım yalnız bu haftadaysa (ilk hafta) tek sütun yerine son 7 günün günlük çubukları ('gunluk');
+// tek dolu hafta geçmişteyse (ör. 9–11 gün önce) haftalık kutular kalır (K3).
+export function hareketGorunumu(bugun = anahtar(), s = store.get()) {
+  const hBas = s.profil?.baslangicTarih || Object.keys(s.gunler || {}).sort()[0] || bugun;
+  const haftalar = Array.from({ length: 8 }, (_, i) => {
+    const sonGun = gunEkle(bugun, -7 * (7 - i));
+    const l = adimGunleri(sonGun, 7, s).filter((x) => x.adim > 0);
+    return { sonGun, ort: l.length ? Math.round(l.reduce((t, x) => t + x.adim, 0) / l.length) : 0, gun: l.length };
+  }).filter((h, i) => i === 7 || h.gun || h.sonGun >= hBas);
+  const dolu = haftalar.filter((h) => h.gun).length;
+  return { tur: !dolu ? 'bos' : dolu === 1 && haftalar.at(-1).gun > 0 ? 'gunluk' : 'haftalik', haftalar, gunler: adimGunleri(bugun, 7, s), hedef: adimHedefi(bugun, s).hedef };
 }
 
 // "Saatinden, 09:40" / "Telefondan, 09:40" / "Elle girildi": kutunun alt satırı
@@ -911,6 +1090,148 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
   return 'Elle girildi';
 }
 
+// ---------- Sıra 6 (Koç paketi 2): "Planım", 30 günlük rutin ----------
+// Yeni hesap yok: haftalık menü, suHedefi, adimHedefi, ev kuvvet programı (antrenman.js), başlangıç programındaki ölçü
+// günleri ve uyku bandı tek bir günlük planda toplanır (docs/besin/KOC_PAKETI.md §2). Yaprak işlev: yalnız store, calc ve
+// antrenman.js (ilk yükleme ağacında; yeni modül eklenmez).
+// Gün 1 = başlangıç programının ilk günü (yoksa kurulum günü). Plan 30 gün sürer; sonrasında günün görevi rutini sürer
+// (content.js rutinGorevleri). Haftalık şablon planın kendi haftasına göre kurulur (1. gün = şablonun "Pzt"si): böylece
+// kuvvet günleri başlangıç programının antrenman görevleriyle (15, 18, 22, 25. gün) aynı güne düşer.
+export const PLAN = {
+  gun: 30,
+  hafta: ['tanışma', 'ritim', 'güç', 'alışkanlık'],
+  // Şablon (§2.2): haftanın 1.–7. günü. Kuvvet 2 gün: Pzt, Per; 3 gün (program 3 güne geçince): Pzt, Çar, Cum.
+  sablon: { 2: ['kuvvet', 'yuruyus', 'dinlenme', 'kuvvet', 'yuruyus', 'uzun', 'dinlenme'], 3: ['kuvvet', 'yuruyus', 'kuvvet', 'yuruyus', 'kuvvet', 'uzun', 'dinlenme'] },
+  // Yürüyüş dakikası basamakları: 1. hafta 10–15, 2. hafta 20, 3. hafta 25, 4. hafta 30 (DSÖ 150 dk/hafta alt sınırı)
+  yuruyus: [[10, 15], [20, 20], [25, 25], [30, 30]],
+  uzunKat: 1.5,
+  kuvvetDk: 20,
+  ortaTempoBasamak: 3, // "orta tempo: konuşabilir ama şarkı söyleyemez" yalnız 30 dk basamağında (4. hafta)
+  hareketliAktivite: 1.55, // orta ve çok hareketli: bir basamak yukarıdan başlar
+  ogunPay: 0.05, // menü günün hedefine ±%5 (tarifler.js TOLERANS)
+  uyku: { alt: 7, ust: 9, once: 8, kalkis: '07:00', gece: 14 },
+  riskBki: 40,
+};
+export const planBaslangici = (s = store.get()) => s.program?.baslangic || s.profil?.baslangicTarih || anahtar();
+// Kayıt modu (hamilelik / emzirme) önce gelir. Risk: BKİ ≥ 40, kalp hastalığı, şeker ilacı ya da tansiyon (Y4 sağlık soruları)
+export function planRiski(p = store.get().profil) {
+  if (!p || kayitModu(p)) return false;
+  const sg = p.saglik || {};
+  return !!(sg.kalp || sg.insulin || sg.tansiyon || (p.kilo && p.boy && bki(p.kilo, p.boy) >= PLAN.riskBki));
+}
+const saatDk = (x) => (/^\d\d:\d\d$/.test(x || '') ? +x.slice(0, 2) * 60 + +x.slice(3) : null);
+const dkSaat = (d) => { const m = ((Math.round(d / 15) * 15) % 1440 + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+// Uyku: 7–9 saat bandı; yatış önerisi = kalkış − 8 saat (15 dk'ya yuvarlı). Kalkış son 14 gecenin ortalaması, yoksa 07:00.
+function planUyku(a, s) {
+  const sinir = gunEkle(a, -PLAN.uyku.gece);
+  const k = (s.saglikVeri?.uyku || []).filter((u) => u.t > sinir && u.t <= a).map((u) => saatDk(u.kalkis)).filter((x) => x != null);
+  const kalkisDk = k.length ? k.reduce((t, x) => t + x, 0) / k.length : saatDk(PLAN.uyku.kalkis);
+  return { alt: PLAN.uyku.alt, ust: PLAN.uyku.ust, kalkis: dkSaat(kalkisDk), yatis: dkSaat(kalkisDk - PLAN.uyku.once * 60), varsayilan: !k.length };
+}
+const haftaNo = (n) => Math.ceil(n / 7);
+
+// tarih gününün planı ya da plan dışındaysa (1.–30. gün değil) null.
+//   ogunler: { slotlar (haftalık menüden {kahvalti: [{t, m}], …} ya da null), hedef (kcal; öğrenme haftasında ve kayıt
+//            modunda null: hedef dili yok), bant ±%5 }
+//   su: { ml, ekMl } · adim: { hedef (1. haftada null: "şu anki ortalaman"), ortalama, ust }
+//   hareket: { tur: kuvvet | yuruyus | dinlenme, uzun, dk, aralik, tempo, doktor, dur, kuvvetGun, antrenmanHaftasi }
+//   olcum: { tarti, olcu, foto } · uyku: { alt, ust, kalkis, yatis, varsayilan } · ders: null (günün dersi planEkran'da dersler.gununDersi(gun) ile, tembel)
+//   durum: bugün ve geçmiş günlerde dört göstergenin tamamlanması ve oran; gelecekte null
+export function planGunu(tarih = anahtar(), s = store.get(), { pl = null, bugun = anahtar() } = {}) {
+  const p = s.profil || {};
+  const bas = planBaslangici(s);
+  const n = gunFarki(bas, tarih) + 1;
+  if (!(n >= 1 && n <= PLAN.gun)) return null;
+  const hafta = haftaNo(n);
+  const kayit = kayitModu(p);
+  const risk = planRiski(p);
+  const gecmis = tarih < bugun, buGun = tarih === bugun, gelecek = tarih > bugun;
+  const g = s.gunler?.[tarih] || null;
+
+  // Hareket (§2.2): kuvvet gün sayısı haftanın ilk günündeki program haftasından (2 → 3 hafta içinde değişmez; boşluk korunur)
+  const haftaBasi = gunEkle(bas, (hafta - 1) * 7);
+  const ah = antrenmanHaftasi(haftaBasi, s);
+  const kuvvetGun = ah ? haftaPlani(ah).gun : 2;
+  const slot = PLAN.sablon[kuvvetGun === 3 ? 3 : 2][(n - 1) % 7];
+  const tur = slot === 'uzun' ? 'yuruyus' : slot;
+  const uzun = slot === 'uzun';
+  const basamak = Math.min(PLAN.yuruyus.length - 1, hafta - 1 + ((p.aktivite || 0) >= PLAN.hareketliAktivite ? 1 : 0));
+  let aralik = null, dk = null, tempo = null;
+  if (!kayit && tur === 'yuruyus') {
+    aralik = PLAN.yuruyus[basamak].map((x) => (uzun ? Math.round(x * PLAN.uzunKat) : x));
+    dk = aralik[1];
+    tempo = risk || basamak < PLAN.ortaTempoBasamak ? 'rahat' : 'orta';
+  }
+  if (!kayit && tur === 'kuvvet') dk = PLAN.kuvvetDk;
+  const hareket = {
+    tur, uzun, dk, aralik, tempo,
+    doktor: kayit && tur !== 'dinlenme', // hamilelik / emzirme: "doktorunla belirlediğin"
+    dur: risk && tur === 'kuvvet', // göğüs ağrısı, nefes darlığı, baş dönmesi: dur (her kuvvet gününde)
+    kuvvetGun, antrenmanHaftasi: tur === 'kuvvet' ? Math.max(1, antrenmanHaftasi(tarih, s)) : null,
+  };
+
+  // Su: suHedefi + hareket eki. Bugün ve geçmişte yapılan hareketle (Bugün'deki su kartıyla aynı sayı), gelecekte planla.
+  const ml = suHedefi(p, gelecek ? { hareket: hareket.dk ? [{ dk: hareket.dk }] : [] } : g);
+  const su = { ml, ekMl: Math.max(0, ml - suHedefi(p, null)) };
+
+  // Adım: 1. hafta ölçülür ("şu anki ortalaman"); sonra adimHedefi, Bugün'deki Adım kartı ve görevle aynı sayı (Sıra 6b,
+  // tek kaynak). İleri günler: rehberli program açıksa programın o haftası (+1.000/hafta; 29–30. gün aynı basamakla
+  // sürer, düşmez), değilse bugünkü hedef + 500/hafta.
+  // Üst sınır adimUstSiniri'nden (60 altı 10.000, 60 ve üstü 8.000; Paluch 2022). Dinlenme günü düşürmez.
+  const ust = adimUstSiniri(p);
+  const referans = tarih < bugun ? tarih : bugun;
+  const ortL = adimGunleri(gunEkle(referans, -1), ADIM.gun, s).filter((x) => x.adim > 0 && x.t >= bas);
+  const ortalama = ortL.length ? Math.round(ortL.reduce((t, x) => t + x.adim, 0) / ortL.length) : null;
+  let adimH = null, adimKaynak = null;
+  if (hafta > 1) {
+    if (!gelecek) ({ hedef: adimH, kaynak: adimKaynak } = adimHedefi(tarih, s));
+    else if (s.program?.aktif && s.program?.baslangic && !kayit) { adimH = programAdimHedefi(tarih, s).hedef; adimKaynak = 'program'; }
+    else {
+      adimKaynak = 'ortalama';
+      const bn = gunFarki(bas, bugun) + 1;
+      const bugunHafta = bn >= 1 ? haftaNo(bn) : 1;
+      adimH = Math.max(ADIM.alt, Math.min(ust, adimHedefi(bugun, s).hedef + ADIM.artis * (hafta - Math.max(2, bugunHafta))));
+    }
+  }
+  // artis: gün sayfasındaki "her hafta … artar" (program 1.000, son 7 gün ortalaması 500)
+  const adim = { hedef: adimH, ortalama, ust, kaynak: adimKaynak, artis: adimKaynak === 'program' ? YURUYUS.artis : ADIM.artis };
+
+  // Öğünler: haftalık menüden (kayıtlı plan o günü kapsıyorsa). Hedef dili yalnız 2. haftadan ve kayıt modu dışında.
+  const ogrenme = ogrenmeHaftasi(tarih, s);
+  const hp = s.haftalikPlan;
+  const slotlar = hp?.gunler?.[tarih] && Object.values(hp.gunler[tarih]).some((x) => x?.length) ? hp.gunler[tarih] : null;
+  let hedef = null;
+  if (!kayit && !ogrenme) { const pp = pl || plan(p); hedef = gelecek ? pp.hedef : gunHedefi(tarih, pp); }
+  const ogunler = { slotlar, hedef, bant: hedef ? { alt: Math.round(hedef * (1 - PLAN.ogunPay)), ust: Math.round(hedef * (1 + PLAN.ogunPay)) } : null, ogrenme };
+
+  // Ölçüm: her sabah tartı (kayıt modunda haftada bir); ölçü günü başlangıç programındaki gün (1, 14, 28; sonra 14 günde bir);
+  // fotoğraf ayda bir (1. ve 29. gün; ölçü gününe denk). Kayıt modunda ölçü ve fotoğraf günü yok (kayıt programıyla aynı).
+  const olcuGunu = n <= PROGRAM.length ? PROGRAM[n - 1].gorevler.some((x) => x.id === 'olcu') : n % 14 === 1;
+  const olcum = kayit ? { tarti: (n - 1) % 7 === 0, olcu: false, foto: false } : { tarti: true, olcu: olcuGunu, foto: (n - 1) % 28 === 0 };
+
+  // Bugün ve geçmiş: göstergelerin tamamlanması (fotoğraf IndexedDB'de; sayılmaz)
+  let durum = null;
+  if (!gelecek) {
+    const hDk = (g?.hareket || []).reduce((t, h) => t + (h.dk || 0), 0);
+    const d = {
+      su: (g?.su || 0) >= su.ml,
+      adim: adim.hedef ? (g?.adim || 0) >= adim.hedef : (g?.adim || 0) > 0,
+      hareket: tur === 'dinlenme' ? true : tur === 'kuvvet' && !hareket.doktor ? antrenmanYapildi(tarih, s) || hDk >= PLAN.kuvvetDk : hDk >= (aralik ? aralik[0] : 1),
+    };
+    if (olcum.tarti || olcum.olcu) d.olcum = (!olcum.tarti || s.tarti.some((x) => x.t === tarih)) && (!olcum.olcu || (s.olcum || []).some((x) => x.t === tarih));
+    const l = Object.values(d);
+    durum = { ...d, oran: l.filter(Boolean).length / l.length };
+  }
+  return { tarih, gun: n, hafta, haftaAdi: PLAN.hafta[hafta - 1] || null, baslangic: bas, bugun: buGun, gecmis, gelecek, kayit, risk,
+    ogunler, su, adim, hareket, olcum, uyku: planUyku(referans, s), ders: null, durum };
+}
+// 30 günün hepsi (takvim ekranı): plan() bir kez hesaplanır
+export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
+  const bas = planBaslangici(s);
+  const pl = plan(s.profil);
+  return Array.from({ length: PLAN.gun }, (_, i) => planGunu(gunEkle(bas, i), s, { pl, bugun }));
+}
+
 /* Kaynaklar
  - Mifflin MD ve ark. Am J Clin Nutr 1990;51:241–7 (BMR)
  - Hodgdon JA, Beckett MB. Naval Health Research Center 1984 (vücut yağı)
@@ -918,7 +1239,26 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
  - DSÖ 2008, Waist circumference and waist–hip ratio (bel/kalça)
  - Ainsworth BE ve ark. Med Sci Sports Exerc 2011 (MET)
  - Morton RW ve ark. Br J Sports Med 2018 (protein 1,6 g/kg)
+ - Jäger R ve ark. J Int Soc Sports Nutr 2017;14:20, ISSN protein görüşü (1,4–2,0 g/kg aralığı; Y4 kademesinin
+   1,4 → 1,6 g/kg basamağı bu aralıkta kalır)
+ - Leidy HJ ve ark. Am J Clin Nutr 2015;101:1320S (1,2–1,6 g/kg tokluk ve kas koruma; 1,2 g/kg alt basamak)
+ - Y4 uyum gerekçesi (docs/bilim/GEMINI_DEGERLENDIRME.md): ilk kez sayan kişide 1,6 g/kg ilk haftalarda zor tutulur;
+   yeni kurulumda 1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg; "daha önce saydım" diyen tam hedefe geçer.
+   Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
+ - Planım (Sıra 6, docs/besin/KOC_PAKETI.md §0 ve §2): DSÖ 2020 hareket rehberi (haftada 150–300 dk orta şiddette
+   aerobik, en az 2 gün kas güçlendirme; yürüyüş 10–15 → 30 dk); Paluch AE ve ark. Lancet Public Health 2022;7:e219
+   (günlük adım faydası 60 yaş altında 8.000–10.000, 60 ve üstünde 6.000–8.000 adımda düzleşir: adimUstSiniri,
+   60 ve üstünde 8.000; Adım kartı, görev, yürüyüş programı ve plan aynı sınırı kullanır, Sıra 6b);
+   iki kuvvet günü arasında 48 saat (DSÖ 2020, ACSM); EFSA 2010 (su). Yüksek riskte (BKİ ≥ 40, kalp, şeker ilacı,
+   tansiyon) yürüyüş rahat tempoda ve kuvvet günlerinde "dur" uyarısı (ACSM katılım öncesi tarama, 2015)
  - ACOG Committee Opinion No. 548, Obstet Gynecol 2013 ve IOM 2009 (Weight Gain During Pregnancy): gebelikte kilo verme
    diyeti önerilmez; emzirmede ihtiyaç bireyseldir. Kayıt modu (Sıra 0): açık 0, hedef = formülle harcama
+ - Y6 dışarıda yemek (ANA_PLAN §3.2): akşam payı %45–50 koordinatör tasarımı; esnek, haftalık bakış ve telafi
+   kısıtlaması olmaması: Smith CF ve ark. Appetite 1999;32:295 (katı kısıtlama yerine esnek kontrol daha az aşırı
+   yeme ve daha düşük BKİ ile ilişkili). Günlük hedef ve güvenlik sınırları değişmez.
+ - Küp şeker: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet; bir küp 2,5–2,8 g, sayaçta
+   2,8 g (387 kcal/100 g ile ≈ 11 kcal). Eski 4 g değeri ithal küp ölçüsüydü (Aralık 2026, anlatım cilası).
+ - Yemek kaşığı sıvı yağ: USDA FoodData Central, Oil, olive, salad or cooking: 1 tbsp = 13,5 g = 119 kcal
+   (foods.js zeytinyağı ve ayçiçek yağı porsiyonu; tarif hesabının varsayılanı da 13,5 g).
 */

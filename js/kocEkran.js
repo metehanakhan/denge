@@ -1,17 +1,20 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
-import { anahtar, store, gunEkle, gunFarki } from './store.js';
+import { anahtar, store, gunEkle, gunFarki, gunOku } from './store.js';
 import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis, kayitModu } from './calc.js';
 import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
-  erkenYanit, uykuUyarisi, KURAL,
+  erkenYanit, uykuUyarisi, KURAL, ACLIK_YUKSEK, ilacDozuUyarisi,
 } from './koc.js';
-import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, bildir, titret, onayla, gunKisa, saatGirdi, saatOku, saatGecersiz } from './ui.js';
 
 const GUNLER = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
 
 // ---------- Neden yedim? (Öğünler → Ara öğün) ----------
+// Denetim 8 / C17: açlık kaydırıcısının değeri adla yazılır ("Orta"); dokunulana kadar boş (yetim "–" yok), başparmak
+// soluk ve ekran okuyucuya "seçilmedi". "Çok aç" koçun eşiğiyle aynı yerden başlar (koc.js: açlık ≥ 8 "çok acıktın").
+export const aclikAdi = (n) => (!(n >= 1) ? '' : n <= 2 ? 'Tok' : n <= 4 ? 'Az aç' : n <= 6 ? 'Orta' : n < ACLIK_YUKSEK ? 'Aç' : 'Çok aç');
 export function nedenBlok(tarih) {
   const k = nedenBekleyen(tarih);
   if (!k) return '';
@@ -20,7 +23,7 @@ export function nedenBlok(tarih) {
       <button class="ikon-dugme" data-neden-gec aria-label="Sorma">${ikon('kapat', 'k')}</button></div>
     <div class="cip-sira sarili">${NEDENLER.map((n) => `<button class="cip" data-neden="${n.id}">${n.ad}</button>`).join('')}</div>
     <label class="aclik-olcek"><span class="ikincil kucuk">Yemeden önce açlığın</span>
-      <input type="range" min="1" max="10" step="1" value="${k.aclik || 5}" data-aclik aria-label="Açlık 1 ile 10 arası"><b data-aclik-yaz>${k.aclik || '–'}</b></label>
+      <input type="range" min="1" max="10" step="1" value="${k.aclik || 5}" data-aclik aria-label="Açlık 1 ile 10 arası" aria-valuetext="${k.aclik ? `${k.aclik}, ${aclikAdi(k.aclik)}` : 'seçilmedi'}"${k.aclik ? '' : ' data-secilmedi'}><b data-aclik-yaz${k.aclik ? ' data-dokunuldu' : ''}>${aclikAdi(k.aclik)}</b></label>
   </div>`;
 }
 
@@ -54,7 +57,7 @@ export function egerPlanlariAc({ neden = '' } = {}) {
         <div class="alan"><label>o zaman…</label><input class="girdi" data-o maxlength="120" placeholder="yarım dilim alır, yanına çay içerim" value="${esc(d.o)}"></div>
         <div class="alan"><label>Ne zaman hatırlatayım?</label>
           <div class="cip-sira sarili">${GUNLER.map(([n, ad]) => `<button class="cip" data-gun="${n}" aria-pressed="${d.gunler.includes(n)}">${ad}</button>`).join('')}</div>
-          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)"><input class="girdi" type="time" data-saat value="${d.saat}" style="max-width:150px" aria-label="Saat"><span class="ikincil kucuk">Gün seçmezsen her gün; saat yoksa gün boyu.</span></div></div>
+          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)">${saatGirdi({ deger: d.saat, attr: 'data-saat style="max-width:150px"', etiket: 'Saat' })}<span class="ikincil kucuk">Gün seçmezsen her gün; saat yoksa gün boyu.</span></div></div>
         <div class="alan"><label>Ya da bir duyguya bağla</label>
           <div class="cip-sira sarili"><button class="cip" data-plan-neden="" aria-pressed="${!d.neden}">Yok</button>${NEDENLER.map((n) => `<button class="cip" data-plan-neden="${n.id}" aria-pressed="${d.neden === n.id}">${n.ad}</button>`).join('')}</div>
           <p class="ikincil kucuk">Bağlarsan, bir atıştırmalığa bu nedeni seçtiğinde plan hemen karşına çıkar.</p></div>
@@ -76,7 +79,8 @@ export function egerPlanlariAc({ neden = '' } = {}) {
       const eger = kok.querySelector('[data-eger]').value.trim();
       const o = kok.querySelector('[data-o]').value.trim();
       if (!eger || !o) { bildir('İki alanı da doldur'); return; }
-      egerKaydet({ id: duzenle?.id, eger, o, gunler: d.gunler.sort(), saat: kok.querySelector('[data-saat]').value, neden: d.neden });
+      if (saatGecersiz(kok)) return; // Sıra 2 / E1
+      egerKaydet({ id: duzenle?.id, eger, o, gunler: d.gunler.sort(), saat: saatOku(kok.querySelector('[data-saat]')), neden: d.neden });
       titret(15);
       bildir('Plan kaydedildi');
       duzenle = null;
@@ -96,8 +100,8 @@ export function platoKarti() {
   const p = plato();
   if (!p) return '';
   return `<section class="kart genis plato-kart">
-    <div class="kart-bas">${ikon('bilgi')}<h2>Tartı 2 haftadır yerinde</h2></div>
-    <p class="ikincil">Trend ${p.gun} günde ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg değişti; plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
+    <div class="kart-bas">${ikon('bilgi')}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
+    <p class="ikincil">Son ${p.gun} günün tartıları düz bir çizgide (iki haftada ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg); plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
     <div class="yigin" style="gap:var(--b-2);margin-top:var(--b-2)">${PLATO_LISTESI.map((x) => `<label class="kontrol-satir"><input type="checkbox"><span><b>${x.ad}</b><span class="ikincil kucuk">${x.metin}</span></span></label>`).join('')}</div>
     <div class="satir" style="gap:var(--b-2);margin-top:var(--b-3)">
       <button class="dugme esnek" data-plato-hesapla>${ikon('alev', 'k')} Tahmini harcamayı yeniden hesapla</button>
@@ -204,13 +208,23 @@ export function kuralKarti(a = anahtar()) {
   if (a !== anahtar()) return '';
   const sk = saglikKarti(a);
   if (sk) return sk;
+  // Sıra 9 / P1-10: %5 kayıpta ilaç dozu (bir kez, kapatılabilir)
+  const ilac = ilacDozuUyarisi(a);
+  if (ilac) return kocKarti({
+    seviye: 'saglik', simge: ilac.seker ? 'sekerIlac' : 'tansiyon', sinif: 'kural-kart', veri: 'data-kural="ilac"', kapatilabilir: 'data-kural-kapat="ilac"',
+    baslik: 'İlaç dozunu doktorunla konuş', // eşik ILAC_DOZ_YUZDE (%5); başlık 2 satıra sığsın, sayı metinde
+    metin: 'Başlangıç kilonun %5’ini verdin. Kilo verdikçe şeker ve tansiyon ilaçlarının dozu fazla gelebilir; kontrolünü öne al, dozu kendin değiştirme.',
+    not: ilac.seker ? 'Titreme, terleme ya da baş dönmesi olursa şekerini ölç.' : 'Baş dönmesi ya da halsizlik olursa tansiyonunu ölç.',
+    eylemler: [{ ad: 'Anladım', birincil: true, attr: 'data-kural-kapat="ilac"' }],
+  });
   const e = erkenYanit(a);
   const yz = (x) => x.toFixed(1).replace('.', ',');
   if (e) return kocKarti({
     seviye: e.iyi ? 'bilgi' : 'dikkat', simge: 'kilo', ust: 'İlk ayın', sinif: 'kural-kart', veri: 'data-kural="erken"', kapatilabilir: 'data-kural-kapat="erken"',
     baslik: e.iyi ? 'İlk ayın harika geçti' : 'İlk ayın değerlendirmesi',
-    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>). Erken başarı, uzun vadeyi en iyi öngören işaret.`
-      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
+    // Sıra 3 / P0-5: kıyas planın beklediği kayıpla (koc.js beklenenKayip); cümle de o sayıyı söyler
+    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>); planın ≈%${yz(e.beklenenYuzde)} bekliyordu. Erken başarı, uzun vadeyi en iyi öngören işaret.`
+      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin; planın ≈%${yz(e.beklenenYuzde)} bekliyordu. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
     eylemler: [{ ad: 'Neden önemli?', attr: `data-hikaye="${e.iyi ? 'erken-iyi' : 'erken-dusuk'}"` }],
   });
   const u = uykuUyarisi(a);
@@ -227,26 +241,55 @@ function kuralKapat(tur, a = anahtar()) {
     if (tur === 'hizli' && s.profil.hizYavasla) s.profil.hizYavasla.kapandi = true;
     if (tur === 'kisitlama' && s.profil.kisitlama) s.profil.kisitlama.kapandi = true;
     if (tur === 'erken') s.profil.erkenGoruldu = a;
+    if (tur === 'ilac') s.profil.ilacDozGoruldu = a;
     if (tur === 'uyku') s.profil.uykuErtele = gunEkle(a, KURAL.uykuErteleGun);
   });
 }
 
 // ---------- Haftalık içgörü ----------
-export function icgoruKarti(a = anahtar()) {
-  const ic = haftalikIcgoru(a);
+// Y-05 (1.15.0): koç içgörüleri kısa kart. Simge, renk bandı (kocKarti seviyesi), tek cümle, tek eylem; rakamlar küçük
+// bir çubukta ya da gün noktalarında; uzun açıklama (?) kart penceresinde (ayrintiSoru).
+const AYRINTI = new Map();
+/** (?) düğmesi: dokununca kart pencere açılır. kartlar: (C = hikayeCizim) => [{ gorsel, baslik, metin }] */
+export function ayrintiSoru(id, konu, kartlar) {
+  AYRINTI.set(id, { konu, kartlar });
+  return `<button type="button" class="soru" data-kk-ayrinti="${id}" aria-label="${esc(konu)}: ayrıntı">?</button>`;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', async (e) => {
+    const d = e.target.closest('[data-kk-ayrinti]');
+    const a = d && AYRINTI.get(d.dataset.kkAyrinti);
+    if (!a) return;
+    e.preventDefault();
+    const [C, { hikayeAc }] = await Promise.all([import('./hikayeCizim.js'), import('./hikaye.js')]);
+    hikayeAc({ konu: a.konu, kartlar: a.kartlar(C) });
+  });
+}
+const DILIM_AD = { sabah: 'öğleden önce', oglen: 'öğleden sonra', aksam: 'akşam', gece: '21:00 sonrası' };
+/** Ara öğün içgörüsü kısa kartı (İlerleme ve Haftanın özeti). Gün noktaları: ara öğün yazılan günler. */
+export function icgoruKocKarti(ic, a = anahtar(), { sinif = '' } = {}) {
   if (!ic) return '';
-  // K8 metin diyeti: iki satır. 1) son 7 günün özeti, 2) tek kısa öneri (açlık > en sık neden > "neden yedin?" daveti)
-  const dilim = ic.enDilim && ic.enDilim.kcal >= ic.kcal * 0.4 ? { sabah: 'öğleden önce', oglen: 'öğleden sonra', aksam: 'akşam', gece: '21:00 sonrası' }[ic.enDilim.id] : '';
-  const satir1 = ic.adet ? `Son 7 günde ara öğün: ${sayi(ic.kcal)} kcal, ${ic.adet} kayıt${dilim ? `, çoğu ${dilim}` : ''}.` : 'Bu hafta ara öğün yazmadın; yediysen yaz.';
-  const satir2 = ic.aclikYuksek >= 2 ? `${ic.aclikYuksek} kez çok acıktın; ara öğünü önceden planla.`
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(a, i - 6));
+  const dilim = ic.enDilim && ic.enDilim.kcal >= ic.kcal * 0.4 ? DILIM_AD[ic.enDilim.id] : '';
+  // Tek cümle: açlık > en sık neden > "neden yedin?" daveti > kayıt özeti
+  const cumle = ic.aclikYuksek >= 2 ? `${ic.aclikYuksek} kez çok acıktın; ara öğünü önceden planla.`
     : ic.enSik && ic.etiketli >= 3 ? `En sık neden ${nedenAd(ic.enSik.id).toLocaleLowerCase('tr')}; bir plan yazmayı dene.`
-    : ic.adet >= 3 ? '“Neden yedin?”e dokun, tetikleyiciyi bulalım.' : '';
-  return `<section class="kart genis">
-    <div class="kart-bas">${ikon('ampul')}<h2>Koçun notu, ara öğünler</h2></div>
-    <p style="margin-top:var(--b-2)">${esc(satir1)}</p>
-    ${satir2 ? `<p class="ikincil kucuk" style="margin-top:var(--b-1)">${esc(satir2)}</p>` : ''}
-    <button class="metin-dugme" style="margin-top:var(--b-3)" data-eger-ac>${ikon('arti', 'k')} Plan yaz</button>
-  </section>`;
+    : ic.adet >= 3 ? 'Ara öğün eklerken “Neden yedin?” sorusuna dokun.'
+    : ic.adet ? `${ic.adet} kayıt${dilim ? `, çoğu ${dilim}` : ''}.` : 'Yediysen yazmayı unutma.';
+  const soru = ayrintiSoru(`icgoru-${a}`, 'Ara öğün içgörüsü', (C) => ic.cumleler.map((m, i) => ({
+    gorsel: i === 0 ? C.sayiKart(`${sayi(ic.kcal)} kcal`, `${ic.adet} kayıt, 7 gün`) : /açlığın/i.test(m) ? C.aclikOlcegi(8) : C.egerO(),
+    baslik: ['Son 7 günün ara öğünleri', 'Koçun önerisi', 'Açlığın'][i] || 'Koçun önerisi', metin: m,
+  })));
+  return kocKarti({
+    seviye: 'bilgi', simge: 'ogun', ust: 'Koçun notu', sinif: `genis icgoru-kart${sinif ? ' ' + sinif : ''}`, veri: 'data-icgoru',
+    baslik: `${ic.adet ? `Ara öğünden ${sayi(ic.kcal)} kcal` : 'Bu hafta ara öğün yok'} ${soru}`,
+    metin: esc(cumle),
+    gorsel: gunNoktalari(gunler.map((t) => ({ ad: t === anahtar() ? 'Bugün' : gunKisa(t), dolu: (gunOku(t)?.ogun?.ara || []).length > 0 })), `Son 7 gün: ${ic.adet} ara öğün kaydı, ${sayi(ic.kcal)} kcal`),
+    eylemler: [{ ad: 'Plan yaz', attr: 'data-eger-ac' }],
+  });
+}
+export function icgoruKarti(a = anahtar()) {
+  return icgoruKocKarti(haftalikIcgoru(a), a);
 }
 export { haftalikIcgoru, ICGORU_GUN, veriGunu };
 
@@ -259,7 +302,7 @@ export function kocTiklama(e, tarih) {
     const n = e.target.closest('[data-neden]');
     if (n) {
       const aclik = +nb.querySelector('[data-aclik]').value;
-      const dokunuldu = nb.querySelector('[data-aclik-yaz]').textContent !== '–';
+      const dokunuldu = nb.querySelector('[data-aclik-yaz]').hasAttribute('data-dokunuldu');
       nedenKaydet(tarih, 'ara', id, { neden: n.dataset.neden, ...(dokunuldu ? { aclik } : {}) });
       titret(10);
       const pl = nedenPlanlari(n.dataset.neden)[0];
@@ -289,7 +332,11 @@ export function kocGirdi(e, tarih) {
   const a = e.target.closest('[data-aclik]');
   if (!a) return false;
   const nb = a.closest('[data-neden-kalem]');
-  nb.querySelector('[data-aclik-yaz]').textContent = a.value;
+  const yaz = nb.querySelector('[data-aclik-yaz]');
+  yaz.textContent = aclikAdi(+a.value);
+  yaz.setAttribute('data-dokunuldu', '');
+  a.setAttribute('aria-valuetext', `${a.value}, ${aclikAdi(+a.value)}`);
+  a.removeAttribute?.('data-secilmedi');
   return true;
 }
 export function kocDegisim(e, tarih) {

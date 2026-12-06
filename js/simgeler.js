@@ -73,30 +73,38 @@ function glif(s, boya, kalin = s.kalin || 1.9) {
   return `<g fill="${boya}">${s.govde || ''}</g><g class="sk-oyuk">${s.detay || ''}</g><g fill="none" stroke="${boya}" stroke-width="${kalin}" stroke-linecap="round" stroke-linejoin="round">${s.cizgi || ''}</g>`;
 }
 
+// Denetim 8 / C36: Gün'de kutu siyah kare değil; zemin simge renginin (r2) beyaz üstünde %12 tonu, ışıltı yok, glif
+// r2 → r2'nin koyusu (açık tonda okunsun). Değerler SVG'ye CSS değişkeni olarak yazılır; Gece aynı kalır (css/app.css).
+const onaltili = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+export const renkKaris = (a, b, oran) => '#' + onaltili(a).map((v, i) => Math.round(v * oran + onaltili(b)[i] * (1 - oran)).toString(16).padStart(2, '0')).join('').toUpperCase();
+export const SIMGE_TON_ORAN = 0.12;
+export const simgeTonu = (r2) => ({ zemin: renkKaris(r2, '#FFFFFF', SIMGE_TON_ORAN), g1: r2, g2: renkKaris(r2, '#000000', 0.78) });
+const tonStili = (r2) => { const t = simgeTonu(r2); return `--sk-ton:${t.zemin};--sk-g1:${t.g1};--sk-g2:${t.g2}`; };
+
 // Koyu kutu + ışıltı + degrade glif. boy: 42 (liste), 28 (küçük), 84 (büyük)
 export function simgeKutusu(ad, boy = 42, { sinif = '', r1, r2 } = {}) {
   const s0 = SIMGELER[ad];
   const s = s0 && (r1 || r2) ? { ...s0, r1: r1 || s0.r1, r2: r2 || s0.r2 } : s0;
   if (!s) return '';
   const id = `sk${++no}`;
-  return `<svg class="simge-kutu ${sinif}" width="${boy}" height="${boy}" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><defs>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${s.r1}"/><stop offset="1" stop-color="${s.r2}"/></linearGradient>
+  return `<svg class="simge-kutu ${sinif}" width="${boy}" height="${boy}" viewBox="0 0 42 42" style="${tonStili(s.r2)}" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop class="sk-d1" offset="0" stop-color="${s.r1}"/><stop class="sk-d2" offset="1" stop-color="${s.r2}"/></linearGradient>
     <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
     <clipPath id="${id}c"><rect width="42" height="42" rx="13"/></clipPath></defs>
-    <g clip-path="url(#${id}c)"><rect class="sk-zemin" width="42" height="42"/><circle cx="36" cy="38" r="13" fill="${s.r1}" opacity=".45" filter="url(#${id}b)"/></g>
-    <rect x=".5" y=".5" width="41" height="41" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".08"/>
+    <g clip-path="url(#${id}c)"><rect class="sk-zemin" width="42" height="42"/><circle class="sk-isilti" cx="36" cy="38" r="13" fill="${s.r1}" opacity=".45" filter="url(#${id}b)"/></g>
+    <rect class="sk-cerceve" x=".5" y=".5" width="41" height="41" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".08"/>
     <g transform="translate(9 9)">${glif(s, `url(#${id}g)`)}</g></svg>`;
 }
 
 // Profil harfi (R9b, kullanıcı: "diğeri gibi kaliteli"): koyu mürekkep kutu, ışıltı, mercan degrade harf
 export function harfKutusu(harf, boy = 42) {
   const id = `sk${++no}`;
-  return `<svg class="simge-kutu harf-kutu" width="${boy}" height="${boy}" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><defs>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB08F"/><stop offset="1" stop-color="#F2553A"/></linearGradient>
+  return `<svg class="simge-kutu harf-kutu" width="${boy}" height="${boy}" viewBox="0 0 42 42" style="${tonStili('#F2553A')}" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop class="sk-d1" offset="0" stop-color="#FFB08F"/><stop class="sk-d2" offset="1" stop-color="#F2553A"/></linearGradient>
     <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
     <clipPath id="${id}c"><rect width="42" height="42" rx="13"/></clipPath></defs>
-    <g clip-path="url(#${id}c)"><rect class="sk-zemin" width="42" height="42"/><circle cx="36" cy="38" r="14" fill="#FF7A5C" opacity=".5" filter="url(#${id}b)"/><circle cx="4" cy="2" r="9" fill="#B48CFF" opacity=".22" filter="url(#${id}b)"/></g>
-    <rect x=".5" y=".5" width="41" height="41" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
+    <g clip-path="url(#${id}c)"><rect class="sk-zemin" width="42" height="42"/><circle class="sk-isilti" cx="36" cy="38" r="14" fill="#FF7A5C" opacity=".5" filter="url(#${id}b)"/><circle class="sk-isilti" cx="4" cy="2" r="9" fill="#B48CFF" opacity=".22" filter="url(#${id}b)"/></g>
+    <rect class="sk-cerceve" x=".5" y=".5" width="41" height="41" rx="12.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
     <text x="21" y="28.6" text-anchor="middle" font-family="Onest, system-ui, sans-serif" font-weight="700" font-size="20" fill="url(#${id}g)">${String(harf).replace(/[<&"]/g, '')}</text></svg>`;
 }
 

@@ -37,3 +37,24 @@ Kullanılan dosyalar (`makehuman/data/` altında):
 Render aracı: Blender 4.2 LTS (GPL; yalnızca derlemede kullanılan program, çıktılarına lisans yüklemez).
 
 Mezura şeridi dokusu, kıyafet maskesi ve ışık düzeni bu projede üretildi.
+
+## APK eklentileri: sesle yazma ve simge kısayolları (1.15.0, Z1a ve Z1b)
+
+Yalnız Android APK'ya derlenir; web sürümü bu paketleri yüklemez (eklenti yoksa eski yol çalışır). Sürümler `package-lock.json`'da sabit.
+
+| Paket | Sürüm | Lisans | Ne için |
+|---|---|---|---|
+| `@capgo/capacitor-speech-recognition` | 8.6.0 | MPL-2.0 | Tek satırda yaz kutusundaki mikrofon (`js/ses.js`) |
+| `@capawesome/capacitor-app-shortcuts` | 8.0.3 | MIT | Simgeye uzun basınca dört kısayol (`js/kisayol.js`) |
+
+- **MPL-2.0:** dosya düzeyinde copyleft. Eklentiyi değiştirmeden kullanıyoruz; kaynak: https://github.com/Cap-go/capacitor-speech-recognition
+- **MIT:** https://github.com/capawesome-team/capacitor-plugins (paket `app-shortcuts`).
+- Kısayol simgeleri projenin kendi simge setinden (`js/simgeler.js`) `tools/android_hazirla.py` ile üretilir.
+
+## Yemek fotoğrafları — Pexels License (G penceresi)
+
+Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pexels'ten indirildi ve `tools/gorsel-hazirla.py` ile tek tip sete çevrildi (tabak dekupesi, ortak ölçek, gölge, hafif renk eşitlemesi; içerik değişmedi).
+
+- **Lisans:** Pexels License (https://www.pexels.com/license/). Ücretsiz; atıf zorunlu değil, düzenlemeye izin verir. Biz yine de her fotoğrafçıyı adıyla yazıyoruz.
+- **Tam kayıt:** `docs/gorsel/KAYNAKLAR.md` (dosya, kaynak sayfa, fotoğrafçı, lisans, indirme tarihi).
+- **Zeminler** (`img/yemek/zemin-*.webp`) bu projede üretildi.

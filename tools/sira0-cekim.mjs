@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sıra 0 (P0-1, hamilelik ve emzirme) önce/sonra görüntüleri. Profil yalnız tools/profiller.mjs'teki yapay "hamile".
-//   node tools/sira0-cekim.mjs <once|sonra> [ekran…] [--kok <kod ağacı>] [--genislik 360|390|412] [--tema gece|gun]
+//   node tools/sira0-cekim.mjs <once|sonra> [ekran…] [--kok <kod ağacı>] [--klasor <alt>] [--genislik 360|390|412] [--tema gece|gun]
 //   → docs/tasarim/onay/sira0/<ekran>-<evre>-<genişlik>-<gece|gun>-hamile.png
 // Ekranlar: kurulum-saglik, kurulum-plan, bugun, ogunler, ilerleme, olcum (tam sayfa) ve kalori-hikaye (Kalori (?)
 // hikâyesinin kişisel kartı), kalori-bilgi ("Kalori nedir?" bilgi kartının kişisel kartı).
@@ -13,10 +13,11 @@ import { kurulumuGec } from './kurulum-gec.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sKok, sGenislik, sTema] = ['kok', 'genislik', 'tema'].map(bayrak);
+const [sKok, sGenislik, sTema, sKlasor] = ['kok', 'genislik', 'tema', 'klasor'].map(bayrak);
 const [evre = 'sonra', ...secili] = argv;
 if (!['once', 'sonra'].includes(evre)) { console.error('Kullanım: node tools/sira0-cekim.mjs <once|sonra> [ekran…] [--kok <ağaç>]'); process.exit(2); }
-const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'sira0');
+// --klasor: alt klasör (ör. 115 → docs/tasarim/onay/sira0/115/, on/1.15.0 dalının görüntüleri)
+const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'sira0', ...(sKlasor ? [sKlasor] : []));
 await mkdir(CIKTI, { recursive: true });
 
 const EKRANLAR = ['kurulum-saglik', 'kurulum-plan', 'bugun', 'ogunler', 'ilerleme', 'olcum', 'kalori-hikaye', 'kalori-bilgi'].filter((e) => !secili.length || secili.includes(e));
@@ -51,10 +52,13 @@ for (const tema of TEMA) for (const g of GENISLIK) {
     await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${temaKodu(tema)}'; }); try { localStorage.removeItem('denge.kurulum'); } catch {}`);
     await git(`/?c=${++n}#/`);
     if (e === 'kurulum-saglik') {
-      await kurulumuGec({ js, bekle }, { ...KURULUM, dur: 'deneyim' });
-      for (let i = 0; i < 30 && !(await js('return !!document.querySelector(\'[data-saglik="hamile"]\')')); i++) await bekle(100);
-      await js(`document.querySelector('[data-saglik="hamile"]')?.click()`); await bekle(500);
-      await writeFile(dosya(e, g, tema), await tamSayfa(g)); sayi++;
+      // Sağlık ekranına gelince "Hamileyim ya da emziriyorum" seçilir, görüntü alınır ve geçiş durdurulur (1.14 ve 1.15 akışı)
+      const DUR = new Error('dur');
+      await kurulumuGec({ js, bekle }, { ...KURULUM, once: { saglik: async () => {
+        await js(`document.querySelector('[data-saglik="hamile"]')?.click()`); await bekle(500);
+        await writeFile(dosya(e, g, tema), await tamSayfa(g)); sayi++;
+        throw DUR;
+      } } }).catch((x) => { if (x !== DUR) throw x; });
     } else {
       await kurulumuGec({ js, bekle }, { ...KURULUM, saglik: ['hamile'], hiz: '0.75', dur: 'plan', once: { plan: async () => { await bekle(2400); await writeFile(dosya(e, g, tema), await tamSayfa(g)); sayi++; } } });
     }

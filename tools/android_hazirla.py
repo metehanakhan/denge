@@ -15,6 +15,12 @@ Yaptıkları:
   - seçilebilir uygulama simgesi: icons/simgeler.json'daki her simge için mipmap seti ve uyarlanabilir ikon,
     ana activity yerine üç activity-alias (varsayılan F6 açık, diğerleri kapalı) ve AppIcon eklentisi
     (PackageManager.setComponentEnabledSetting ile seçileni açar, diğerlerini kapatır; DONT_KILL_APP)
+  - sesle yazma (Z1a, @capgo/capacitor-speech-recognition): RECORD_AUDIO izni ve <queries> içinde
+    android.speech.RecognitionService (Android 11+ tanıma hizmetini görmeden "yok" der)
+  - simge kısayolları (Z1b, @capawesome/capacitor-app-shortcuts): js/simgeler.js'teki glif setinden uyarlanabilir
+    kısayol simgeleri (res/drawable-anydpi-v26/ks_*.xml). Soğuk başlatmada ek kod gerekmez: Capacitor 8
+    BridgeActivity.load() başlangıç intent'ini onNewIntent ile eklentiye iletir, eklenti olayı JS dinleyene dek saklar.
+  - AyarAc.sesPaketi(): Türkçe çevrimdışı ses paketi kurulu mu (Android 13+; js/ses.js yalnız kuruluysa cihaz üstü tanır)
 Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
 """
 import argparse, json, os, re, shutil, sys
@@ -46,6 +52,8 @@ KULLANILAN_IZINLER = [
     'android.permission.health.READ_BLOOD_PRESSURE',
     'android.permission.health.READ_HEALTH_DATA_HISTORY',
     'android.permission.health.WRITE_NUTRITION',
+    # Z1a sesle yazma (@capgo/capacitor-speech-recognition 8.6.0); izin yalnız mikrofona ilk dokunuşta istenir
+    'android.permission.RECORD_AUDIO',
 ]
 # Sağlık eklentisinin kendi manifestiyle gelen ama Denge'nin kullanmadığı izinler.
 KULLANILMAYAN_SAGLIK = [
@@ -147,11 +155,16 @@ def manifest():
     meta = '        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />\n    </application>'
     s, n = re.subn(r'\s*</application>', '\n' + meta, s, count=1)
     sart(n == 1, '</application> bulunamadı')
-    # Android 11+ paket görünürlüğü: rehberlerin "yüklü mü / aç" denetlediği uygulamalar (A2, AyarAcPlugin)
+    # Android 11+ paket görünürlüğü: rehberlerin "yüklü mü / aç" denetlediği uygulamalar (A2, AyarAcPlugin) ve
+    # Z1a: SpeechRecognizer, tanıma hizmetini (RecognitionService) göremezse "yok" der; eklentinin manifestinde yok.
     if '<queries>' not in s:
         sorgu = '    <queries>\n' + ''.join(f'        <package android:name="{x}" />\n' for x in SORGU_PAKETLERI) + '    </queries>\n</manifest>'
         s, n = re.subn(r'\s*</manifest>\s*$', '\n' + sorgu + '\n', s, count=1)
         sart(n == 1, '</manifest> bulunamadı')
+    if SORGU_SES not in s:
+        niyet = f'        <intent>\n            <action android:name="{SORGU_SES}" />\n        </intent>\n    </queries>'
+        s, n = re.subn(r'\s*</queries>', '\n' + niyet, s, count=1)
+        sart(n == 1, '</queries> bulunamadı (tanıma hizmeti sorgusu)')
     yaz(MANIFEST, s)
     for i in KULLANILAN_IZINLER:
         sart(i in s, i + ' eklenemedi')
@@ -159,6 +172,96 @@ def manifest():
 
 def kaynaklar():
     yaz(os.path.join(RES, 'drawable', 'ic_stat_denge.xml'), BILDIRIM_SIMGESI)
+    kisayol_simgeleri()
+
+
+# ---------- Z1b simge kısayolları: uyarlanabilir kısayol simgeleri ----------
+# Kaynak: js/simgeler.js "Dolu kutu" glif seti (tek yer). Kısayol simgesi → glif; js/kisayol.js KISAYOLLAR ile aynı
+# (tests/kisayol.test.mjs denetler). Koyu mürekkep zemin, sağ altta konu renginde ışıltı, degrade glif; oyulan
+# ayrıntılar zemin renginde. 108 dp tuvalin görünen 72 dp'si simgeKutusu'nun 42 birimlik kutusuna denk gelir.
+SIMGELER_JS = os.path.join('js', 'simgeler.js')
+KISAYOL_SIMGELERI = {'ks_tarti': 'kilo', 'ks_su': 'su', 'ks_yemek': 'ogun', 'ks_magaza': 'canta'}
+KS_MUREKKEP = '#1A2340'
+
+
+def glif_oku(ad):
+    s = oku(SIMGELER_JS)
+    m = re.search(r'^\s*' + re.escape(ad) + r': \{(.*)\},?\s*$', s, re.M)
+    sart(m, f'js/simgeler.js içinde "{ad}" simgesi yok')
+    return dict(re.findall(r"(\w+): '([^']*)'", m.group(1)))
+
+
+def _yol(etiket, a):
+    """SVG şekli → VectorDrawable pathData (rect, circle, path)."""
+    if etiket == 'path':
+        return a['d']
+    if etiket == 'circle':
+        cx, cy, r = float(a['cx']), float(a['cy']), float(a['r'])
+        return f'M{cx - r:g},{cy:g}a{r:g},{r:g} 0 1,0 {2 * r:g},0a{r:g},{r:g} 0 1,0 {-2 * r:g},0z'
+    x, y, w, h = (float(a[k]) for k in ('x', 'y', 'width', 'height'))
+    r = min(float(a.get('rx', '0')), w / 2, h / 2)
+    if not r:
+        return f'M{x:g},{y:g}h{w:g}v{h:g}h{-w:g}z'
+    return (f'M{x + r:g},{y:g}h{w - 2 * r:g}a{r:g},{r:g} 0 0,1 {r:g},{r:g}v{h - 2 * r:g}a{r:g},{r:g} 0 0,1 {-r:g},{r:g}'
+            f'h{-(w - 2 * r):g}a{r:g},{r:g} 0 0,1 {-r:g},{-r:g}v{-(h - 2 * r):g}a{r:g},{r:g} 0 0,1 {r:g},{-r:g}z')
+
+
+def _sekiller(parca):
+    for etiket, govde in re.findall(r'<(rect|circle|path)\b([^>]*?)/?>', parca or ''):
+        a = dict(re.findall(r'([\w-]+)="([^"]*)"', govde))
+        sart('transform' not in a, 'kısayol simgesi: transform desteklenmiyor')
+        yield etiket, a
+
+
+def _degrade(nitelik, r1, r2):
+    return (f'<aapt:attr name="{nitelik}"><gradient android:type="linear" android:startX="0" android:startY="0" '
+            f'android:endX="24" android:endY="24" android:startColor="{r1}" android:endColor="{r2}" /></aapt:attr>')
+
+
+def kisayol_on_plan(ad):
+    g = glif_oku(ad)
+    r1, r2 = g['r1'], g['r2']
+    kalin = g.get('kalin', '1.9')
+    satir = []
+    # govde: degrade dolgu; detay: zemin renginde (oyuk); cizgi: degrade çizgi
+    for etiket, a in _sekiller(g.get('govde')):
+        tur = ' android:fillType="evenOdd"' if a.get('fill-rule') == 'evenodd' else ''
+        satir.append(f'        <path android:pathData="{_yol(etiket, a)}"{tur}>\n            {_degrade("android:fillColor", r1, r2)}\n        </path>')
+    for etiket, a in _sekiller(g.get('detay')):
+        if a.get('fill') == 'none':
+            satir.append(f'        <path android:pathData="{_yol(etiket, a)}" android:strokeColor="{KS_MUREKKEP}" '
+                         f'android:strokeWidth="{a.get("stroke-width", "1.6")}" android:strokeLineCap="{a.get("stroke-linecap", "butt")}" '
+                         f'android:strokeLineJoin="{a.get("stroke-linejoin", "miter")}" />')
+        else:
+            satir.append(f'        <path android:pathData="{_yol(etiket, a)}" android:fillColor="{KS_MUREKKEP}" />')
+    for etiket, a in _sekiller(g.get('cizgi')):
+        satir.append(f'        <path android:pathData="{_yol(etiket, a)}" android:strokeWidth="{kalin}" android:strokeLineCap="round" '
+                     f'android:strokeLineJoin="round">\n            {_degrade("android:strokeColor", r1, r2)}\n        </path>')
+    olcek = 72 / 42
+    kay = 18 + 9 * olcek
+    ix, iy = 18 + 36 * olcek, 18 + 38 * olcek
+    return f'''<?xml version="1.0" encoding="utf-8"?>
+<!-- Kiloa kısayol simgesi ön planı: js/simgeler.js "{ad}" glifi (tools/android_hazirla.py üretir). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M{ix - 34:.2f},{iy:.2f}a34,34 0 1,0 68,0a34,34 0 1,0 -68,0z">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="{ix:.2f}" android:centerY="{iy:.2f}" android:gradientRadius="34" android:startColor="#73{r1[1:]}" android:endColor="#00{r1[1:]}" /></aapt:attr>
+    </path>
+    <group android:translateX="{kay:.3f}" android:translateY="{kay:.3f}" android:scaleX="{olcek:.4f}" android:scaleY="{olcek:.4f}">
+''' + '\n'.join(satir) + '''
+    </group>
+</vector>
+'''
+
+
+def kisayol_simgeleri():
+    for ks, ad in KISAYOL_SIMGELERI.items():
+        yaz(os.path.join(RES, 'drawable', f'{ks}_on.xml'), kisayol_on_plan(ad))
+        yaz(os.path.join(RES, 'drawable-anydpi-v26', f'{ks}.xml'),
+            '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+            f'    <background android:drawable="@color/ks_zemin" />\n    <foreground android:drawable="@drawable/{ks}_on" />\n</adaptive-icon>\n')
+    yaz(os.path.join(RES, 'values', 'kisayol_renkler.xml'),
+        f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ks_zemin">{KS_MUREKKEP}</color>\n</resources>\n')
 
 
 def simge_ayar():
@@ -285,20 +388,30 @@ public class AppIconPlugin extends Plugin {{
 
 # Rehberlerin yönlendirdiği uygulamalar (js/yonlendir.js PAKET ile aynı)
 SORGU_PAKETLERI = ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health']
+# Z1a sesle yazma: tanıma hizmeti görünürlüğü
+SORGU_SES = 'android.speech.RecognitionService'
 
 AYARAC_JAVA = '''package {paket};
 
+import android.annotation.TargetApi;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.speech.RecognitionSupport;
+import android.speech.RecognitionSupportCallback;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Denge: rehberlerin ayar ve uygulama yönlendirmeleri (js/yonlendir.js). Intent başlatır, paket yüklü mü bakar, uygulamayı açar. */
 @CapacitorPlugin(name = "AyarAc")
@@ -342,6 +455,69 @@ public class AyarAcPlugin extends Plugin {{
         JSObject r = new JSObject();
         r.put("sdk", Build.VERSION.SDK_INT);
         r.put("paket", getContext().getPackageName());
+        call.resolve(r);
+    }}
+
+    /** Z1a: istenen dilin çevrimdışı ses paketi KURULU mu (Android 13+). Yalnız kuruluysa cihaz üstü tanıma kullanılır;
+     *  "desteklenen / indirilebilir" durumda kullanılmaz, böylece kullanıcı onayı olmadan model indirmesi başlamaz. */
+    @PluginMethod
+    public void sesPaketi(PluginCall call) {{
+        String dil = call.getString("dil", "tr-TR");
+        if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {{
+            sesPaketiSonuc(call, false);
+            return;
+        }}
+        getActivity().runOnUiThread(() -> sesPaketiDenetle(call, dil));
+    }}
+
+    @TargetApi(33)
+    private void sesPaketiDenetle(PluginCall call, String dil) {{
+        final AtomicBoolean bitti = new AtomicBoolean(false);
+        final SpeechRecognizer sr;
+        try {{
+            sr = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+        }} catch (RuntimeException e) {{
+            sesPaketiSonuc(call, false);
+            return;
+        }}
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, dil);
+        try {{
+            sr.checkRecognitionSupport(i, getContext().getMainExecutor(), new RecognitionSupportCallback() {{
+                @Override
+                public void onSupportResult(RecognitionSupport destek) {{
+                    if (bitti.compareAndSet(false, true)) {{
+                        sr.destroy();
+                        sesPaketiSonuc(call, dilVar(dil, destek.getInstalledOnDeviceLanguages()));
+                    }}
+                }}
+
+                @Override
+                public void onError(int hata) {{
+                    if (bitti.compareAndSet(false, true)) {{
+                        sr.destroy();
+                        sesPaketiSonuc(call, false);
+                    }}
+                }}
+            }});
+        }} catch (RuntimeException e) {{
+            if (bitti.compareAndSet(false, true)) {{
+                sr.destroy();
+                sesPaketiSonuc(call, false);
+            }}
+        }}
+    }}
+
+    private static boolean dilVar(String dil, List<String> diller) {{
+        if (diller == null) return false;
+        String d = dil.replace('_', '-').toLowerCase(Locale.US);
+        for (String x : diller) if (x != null && x.replace('_', '-').toLowerCase(Locale.US).equals(d)) return true;
+        return false;
+    }}
+
+    private void sesPaketiSonuc(PluginCall call, boolean kurulu) {{
+        JSObject r = new JSObject();
+        r.put("kurulu", kurulu);
         call.resolve(r);
     }}
 }}
@@ -394,7 +570,8 @@ def main():
     simge_manifest()
     simge_eklentisi()
     print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
-          f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]})')
+          f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]}), '
+          f'{len(KISAYOL_SIMGELERI)} kısayol simgesi')
 
 
 if __name__ == '__main__':

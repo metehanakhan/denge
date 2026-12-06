@@ -1,7 +1,7 @@
 // Koçluk katmanı (KOORDINASYON §13): "neden yedim?" ve açlık ölçeği, haftalık içgörü, eğer–o zaman planları,
 // gerçekçi beklenti (hedef tarihi aralığı) ve plato yardımcısı. Saf hesaplar burada; ekranlar görünümlerde.
 import { store, anahtar, gunEkle, gunFarki, gunOku, gun, uid, tarihten } from './store.js';
-import { trend, uyarlanabilirTdee, plan, kayitModu } from './calc.js';
+import { trend, uyarlanabilirTdee, plan, hallYolu, KCAL_KG, kayitModu } from './calc.js';
 
 export const NEDENLER = [
   { id: 'aclik', ad: 'Açlık', oneri: 'Gerçekten acıkıyorsan öğünlerine protein ve lif ekle; ara öğünü önceden planla.' },
@@ -12,6 +12,8 @@ export const NEDENLER = [
 ];
 export const nedenAd = (id) => NEDENLER.find((n) => n.id === id)?.ad || id;
 export const ICGORU_GUN = 7;
+// Açlık 1–10; bu değer ve üstü "çok acıktın" (içgörü, uyarı ve kaydırıcının "Çok aç" adı; Denetim 8 K3 / C17)
+export const ACLIK_YUKSEK = 8;
 
 const DILIMLER = [
   { id: 'sabah', ad: 'öğleden önce', bas: 0, bit: 12 },
@@ -66,7 +68,7 @@ export function haftalikIcgoru(a = anahtar()) {
     dilimK[d.id] = (dilimK[d.id] || 0) + (k.k || 0);
   }
   const enDilim = Object.entries(dilimK).sort((x, y) => y[1] - x[1])[0];
-  const aclikYuksek = kalemler.filter((k) => k.aclik >= 8).length;
+  const aclikYuksek = kalemler.filter((k) => k.aclik >= ACLIK_YUKSEK).length;
   const cumleler = [];
   if (!kalemler.length) cumleler.push('Bu hafta ara öğün yazmadın. Ara öğün yemiyorsan sorun yok; yediysen yazmayı unutma.');
   else {
@@ -85,7 +87,7 @@ export function haftalikIcgoru(a = anahtar()) {
 export function aclikUyarisi(a = anahtar()) {
   for (let i = 0; i < 3; i++) {
     const g = gunOku(gunEkle(a, -i));
-    for (const l of Object.values(g?.ogun || {})) if (l.some((k) => k.aclik >= 8)) return true;
+    for (const l of Object.values(g?.ogun || {})) if (l.some((k) => k.aclik >= ACLIK_YUKSEK)) return true;
   }
   return false;
 }
@@ -162,14 +164,34 @@ export function suAciklamasi(bugun = anahtar(), s = store.get()) {
   return { gun: gunSay, kayip, metin: kayip > 1 ? `İlk ${gunSay || 1} günde ${kayip.toFixed(1).replace('.', ',')} kg düştün. Bunun büyük kısmı su ve glikojen (karbonhidrat deposu); yağ kaybı haftada ~0,5–1 kg hızla sürer. Hız düşünce moralini bozma, bu beklenen bir şey.` : 'İlk iki haftada tartı su ve glikojen yüzünden dalgalı gider. Tek tartıya değil, trend çizgisine bak.' };
 }
 
-// ---------- Plato ----------
-// Trend 14 gündür düzse (|değişim| < 0,25 kg), hedefe ulaşılmamışken ve en az 4 haftalık veriyle.
+// ---------- Plato: aşağıda (PLATO, plato) ----------
 // ---------- Koçluk kuralları (BILIM_PLANI §2.6) ----------
-// Erken yanıt (Unick 2014/2015; Look AHEAD): 28. günde trend kaybı < %2 ise suçlamadan "kayıt doğruluğu haftası",
-// ≥ %2 ise kutlama. 28–42. günler arasında bir kez gösterilir.
-export const KURAL = { erkenGun: 28, erkenSon: 42, erkenEsik: 2, erkenEnAzTarti: 8, uykuGece: 14, uykuEnAzGece: 7, uykuEsik: 6.5, uykuErteleGun: 14 };
+// Erken yanıt (Unick 2014/2015; Look AHEAD): 28. günde trend kaybı planın beklediğinin yarısından azsa suçlamadan
+// "kayıt doğruluğu haftası", en az yarısıysa kutlama. 28–42. günler arasında bir kez gösterilir.
+// Sıra 3 / P0-5 (30 günlük yolculuk denetimi): eşik eskiden sabit %2'ydi. Açığı güvenlik için yumuşatılmış kullanıcı (şeker
+// ilacı: açık ≤ %20 ve ≤ 500 kcal, ör. 379 kcal) planın önündeyken (%1,9) "ilk ay düşük" kartı alıyordu. Artık eşik
+// beklenen kaybın oranı (erkenOran = 0,5); beklenen kayıp plandan: beklenenKayip().
+export const KURAL = { erkenGun: 28, erkenSon: 42, erkenOran: 0.5, erkenEnAzTarti: 8, uykuGece: 14, uykuEnAzGece: 7, uykuEsik: 6.5, uykuErteleGun: 14 };
 export function baslangicGunu(s = store.get()) {
   return s.program?.baslangic || s.profil.baslangicTarih || s.tarti[0]?.t || null;
+}
+// Planın gun günde beklediği kayıp (kg), ilkKg'den başlayarak. Kurulumdaki tarih ve kilo koridoruyla aynı model
+// (calc.hallYolu: aynı hız, aynı güvenlik sınırları; insülinde açık ≤ %20 ve ≤ 500 kcal); haftalık noktalar arası
+// doğrusal. Hedef kilo yoksa ya da ilk kilonun altında değilse plan açığı / kg enerjisi (plan().acik × gün / kgEnerji).
+// Kayıp beklenmiyorsa 0.
+export function beklenenKayip(p, ilkKg, gun) {
+  if (!(gun > 0) || !Number.isFinite(ilkKg)) return 0;
+  if (p.hedefKilo && p.hedefKilo < ilkKg - 0.5) {
+    const { yol, varis } = hallYolu(p, ilkKg, 1, { gun: gun + 7 });
+    let kg = varis != null && varis <= gun ? p.hedefKilo : yol.at(-1).kg;
+    for (let i = 1; i < yol.length; i++) {
+      if (yol[i].g >= gun) { const a = yol[i - 1], b = yol[i]; kg = a.kg + ((b.kg - a.kg) * (gun - a.g)) / (b.g - a.g); break; }
+    }
+    return Math.max(0, ilkKg - kg);
+  }
+  // Hedef 10 kcal'e yuvarlandığı için kayıp beklenmeyen planda da açık birkaç kcal çıkabilir; 50 kcal altı açık sayılmaz
+  const pl = plan(p);
+  return pl.acik >= 50 ? (pl.acik * gun) / (pl.kgEnerji || KCAL_KG) : 0;
 }
 export function erkenYanit(a = anahtar(), s = store.get()) {
   const p = s.profil;
@@ -184,7 +206,25 @@ export function erkenYanit(a = anahtar(), s = store.get()) {
   const ilk = s.profil.baslangicKilo && Math.abs(s.profil.baslangicKilo - tr[0].trend) < 3 ? s.profil.baslangicKilo : tr[0].trend;
   const son = tr[tr.length - 1].trend;
   const yuzde = ((ilk - son) / ilk) * 100;
-  return { gun, yuzde, kg: ilk - son, iyi: yuzde >= KURAL.erkenEsik };
+  // Plan kayıp beklemiyorsa (hedef yok, açık yok) erken yanıt kartı da yok: kıyas yapılacak bir hız yok
+  const beklenen = beklenenKayip(p, ilk, gun);
+  if (!(beklenen > 0)) return null;
+  const beklenenYuzde = (beklenen / ilk) * 100;
+  return { gun, yuzde, kg: ilk - son, beklenen, beklenenYuzde, esikYuzde: beklenenYuzde * KURAL.erkenOran, iyi: ilk - son >= beklenen * KURAL.erkenOran };
+}
+// Sıra 9 / P1-10: şeker ya da tansiyon ilacı (ya da düzenli ilaç) kullanan, başlangıç kilosunun %5'ini (trend) verince bir
+// kez "ilaç dozunu doktorunla konuş" kartı. Kilo verdikçe bu ilaçların dozu fazla gelebilir (hipoglisemi, düşük tansiyon;
+// ADA Standards of Care 2024 §8, ESH 2023). Kayıt modunda (hamilelik / emzirme) kilo kaybı değerlendirilmez.
+export const ILAC_DOZ_YUZDE = 5;
+export function ilacDozuUyarisi(a = anahtar(), s = store.get()) {
+  const p = s.profil, sg = p.saglik || {};
+  if (kayitModu(p) || p.ilacDozGoruldu || !(sg.insulin || sg.diyabet || sg.tansiyon || sg.ilac)) return null;
+  const tr = trend(s.tarti.filter((x) => x.t <= a));
+  if (tr.length < 2) return null;
+  const ilk = p.baslangicKilo && Math.abs(p.baslangicKilo - tr[0].trend) < 3 ? p.baslangicKilo : tr[0].trend;
+  const yuzde = ((ilk - tr.at(-1).trend) / ilk) * 100;
+  if (yuzde < ILAC_DOZ_YUZDE) return null;
+  return { yuzde, seker: !!(sg.insulin || sg.diyabet), tansiyon: !!sg.tansiyon };
 }
 // Uyku (Tasali 2022 JAMA Intern Med): son 14 gecenin ortalaması < 6,5 saatse kart
 export function uykuUyarisi(a = anahtar(), s = store.get()) {
@@ -206,21 +246,40 @@ export function uykuUyarisi(a = anahtar(), s = store.get()) {
   return { ort, gece: geceler.length, yatis };
 }
 
-export const PLATO = { gun: 14, esik: 0.25, enAzGun: 28, enAzTarti: 6 };
+// Sıra 9 / P1-4 (30 günlük yolculuk denetimi): plato tartıların doğrusal eğimiyle ölçülür. Eskiden EMA trendinin 14 günlük
+// değişimine bakıyordu (en az 28 gün): trend ilk haftaların hızlı düşüşünü geç bıraktığı için 30 günde plato çıkmıyordu.
+// Şimdi: son 14 günün tartılarına en küçük kareler doğrusu; ilk 2 hafta (glikojen ve su kaybı, calc TDEE_AYAR.suDonemi)
+// pencereye girmez. En az 21 gün veri, pencerede en az 6 tartı ve 7 gün; eğimin 14 güne karşılığı |Δ| < 0,25 kg.
+// Bakım, mola ve kayıt modunda (hamilelik / emzirme) yok.
+export const PLATO = { gun: 14, esik: 0.25, enAzGun: 21, enAzTarti: 6, enAzPencere: 7, suDonemi: 14 };
+// En küçük kareler eğimi (kg/gün): noktalar [{ x: gün, y: kg }]
+export function dogrusalEgim(l) {
+  const n = l.length;
+  if (n < 2) return null;
+  const mx = l.reduce((t, p) => t + p.x, 0) / n, my = l.reduce((t, p) => t + p.y, 0) / n;
+  const pay = l.reduce((t, p) => t + (p.x - mx) * (p.y - my), 0), payda = l.reduce((t, p) => t + (p.x - mx) ** 2, 0);
+  return payda > 0 ? pay / payda : null;
+}
 export function plato(bugun = anahtar(), s = store.get()) {
   if (s.profil.mod === 'bakim' || s.profil.mod === 'mola' || kayitModu(s.profil)) return null;
-  const tr = trend(s.tarti);
-  if (tr.length < 2 || gunFarki(tr[0].t, bugun) < PLATO.enAzGun) return null;
-  const son = tr[tr.length - 1];
+  const tarti = s.tarti.filter((x) => x.t <= bugun);
+  if (tarti.length < 2) return null;
+  const ilk = tarti[0].t, son = tarti.at(-1);
+  if (gunFarki(ilk, bugun) < PLATO.enAzGun - 1) return null;
   if (gunFarki(son.t, bugun) > 3) return null;
-  const bas = gunEkle(son.t, -PLATO.gun);
-  if (s.tarti.filter((x) => x.t > bas).length < PLATO.enAzTarti) return null;
-  const once = trendDegeri(tr, bas);
-  if (once == null || (s.profil.hedefKilo && son.trend <= s.profil.hedefKilo)) return null;
-  const degisim = son.trend - once;
+  const basP = [gunEkle(son.t, -(PLATO.gun - 1)), gunEkle(ilk, PLATO.suDonemi)].sort().at(-1); // son 14 gün, ilk 2 hafta hariç
+  const pencere = tarti.filter((x) => x.t >= basP);
+  if (pencere.length < PLATO.enAzTarti) return null;
+  const gun = gunFarki(pencere[0].t, son.t) + 1;
+  if (gun < PLATO.enAzPencere) return null;
+  const egim = dogrusalEgim(pencere.map((x) => ({ x: gunFarki(basP, x.t), y: x.kg })));
+  if (egim == null) return null;
+  const tr = trend(s.tarti);
+  if (s.profil.hedefKilo && tr.at(-1).trend <= s.profil.hedefKilo) return null;
+  const degisim = egim * PLATO.gun;
   if (Math.abs(degisim) >= PLATO.esik) return null;
   if (s.platoGizli && gunFarki(s.platoGizli, bugun) < 7) return null;
-  return { degisim, gun: PLATO.gun };
+  return { degisim, gun, egim };
 }
 export const PLATO_LISTESI = [
   { id: 'kayit', ad: 'Kayıt doğruluğu', metin: 'Yediklerinin hepsini yazıyor musun? Tadımlar, çay şekeri, ikramlar sayılır. Porsiyonları birkaç gün tartıyla kontrol et.' },

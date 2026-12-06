@@ -25,7 +25,7 @@ const kaynaklar = [...readdirSync(JS).map((f) => join(JS, f)), ...readdirSync(jo
   .filter((f) => f.endsWith('.js')).map((f) => ({ f, k: readFileSync(f, 'utf8') }));
 
 // §4 referans kişi (kurulum taslağıyla aynı alanlar)
-const TASLAK = { cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, deneyim: 'yok', saglik: {} };
+const TASLAK = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, deneyim: 'yok', saglik: {} };
 function kurulumuBitir(bugun) {
   store.sifirla();
   store.guncelle((s) => {
@@ -72,23 +72,23 @@ test('A4: hedef tek kaynaktan: gunHedefi = plan hedefi + hareket payı; ekranlar
   }
 });
 
-test('A4: kurulumun son ekranı ile Bugün aynı sayıyı gösterir; 2.110/2.120 farkı tartı ve ölçüden gelir', () => {
+test('A4: kurulumun son ekranı ile Bugün aynı sayıyı gösterir; 2.010/2.020 farkı tartı ve ölçüden gelir', () => {
   const bugun = anahtar();
   const kurulum = calc.plan({ ...TASLAK, uyarlanabilir: false }).hedef; // kurulum.js 'plan' ekranı
   kurulumuBitir(bugun);
-  assert.equal(kurulum, 2120);
+  assert.equal(kurulum, 2020);
   assert.equal(calc.plan().hedef, kurulum, 'kurulum biter bitmez Bugün aynı plan hedefini görür');
-  assert.equal(pr.ogrenmeHedefYazisi(calc.plan()).replace(/ /g, ' '), 'Hedef 2. haftada (≈2.120)');
-  assert.equal(pr.kurulumOgrenmeYazisi(calc.plan({ ...TASLAK, uyarlanabilir: false })).replace(/ /g, ' '),'1. hafta: sadece yaz. 2. haftadan hedefin ≈2.120 kcal.');
-  // "yeni" profili: 3 tartı (120 → 119,1) ve boyun/bel ölçüsü → hedef 10 kcal düşer; bu yüzden 1. haftada "≈"
+  assert.equal(pr.ogrenmeHedefYazisi(calc.plan()).replace(/ /g, ' '), 'Hedef 2. haftada (≈2.020)');
+  assert.equal(pr.kurulumOgrenmeYazisi(calc.plan({ ...TASLAK, uyarlanabilir: false })).replace(/ /g, ' '),'1. hafta: sadece yaz. 2. haftadan hedefin ≈2.020 kcal.');
+  // "yeni" profili: 3 tartı (114 → 113,1) ve boyun/bel ölçüsü → hedef 10 kcal düşer; bu yüzden 1. haftada "≈"
   store.guncelle((s) => { s.profil.kilo = YENI_TARTI.at(-1); s.olcum = [{ t: bugun, ...YENI_OLCU }]; });
-  assert.equal(calc.plan().hedef, 2110);
+  assert.equal(calc.plan().hedef, 2010);
 });
 
 test('A4: öğrenme haftası metinlerinde "kaldı" yok; öğün sayısı yazılan öğünlerden', () => {
-  assert.ok(!/kald/i.test(pr.ogrenmeHedefYazisi({ hedef: 2110 })));
-  assert.equal(pr.soluHedefYazisi({ hedef: 2110 }, { saglik: {} }), pr.ogrenmeHedefYazisi({ hedef: 2110 }), 'kayıt modu dışında öğrenme yazısı');
-  assert.ok(!/kald/i.test(pr.kurulumOgrenmeYazisi({ hedef: 2120 })));
+  assert.ok(!/kald/i.test(pr.ogrenmeHedefYazisi({ hedef: 2010 })));
+  assert.equal(pr.soluHedefYazisi({ hedef: 2010 }, { saglik: {} }), pr.ogrenmeHedefYazisi({ hedef: 2010 }), 'kayıt modu dışında öğrenme yazısı');
+  assert.ok(!/kald/i.test(pr.kurulumOgrenmeYazisi({ hedef: 2020 })));
   assert.equal(pr.yazilanOgunSayisi(null), 0);
   assert.equal(pr.yazilanOgunSayisi({ ogun: { kahvalti: [{ k: 1 }], ogle: [], aksam: [{ k: 2 }], ara: [{ k: 3 }] } }), 3);
   // Bugün ve Öğünler kahraman kartı öğrenme haftasında aynı yardımcıları kullanır
@@ -156,7 +156,7 @@ test('K3 / A5: "hedefi aşmadın" sayımı grafiğin bandıyla aynı ölçüt (b
     });
   });
   const pl = calc.plan();
-  assert.equal(pl.hedef, 2120);
+  assert.equal(pl.hedef, 2020);
   // Hareketli günde günün hedefi plan hedefinden büyük; sayım bu günü de grafikteki bantla değerlendirir
   const hareketli = calc.gunHedefi(gunler[4], pl);
   assert.ok(hareketli > pl.hedef, `16.000 adımlı gün hareketli: ${hareketli}`);
@@ -166,7 +166,7 @@ test('K3 / A5: "hedefi aşmadın" sayımı grafiğin bandıyla aynı ölçüt (b
   const o = pr.haftaOzeti(bugun);
   const bant = calc.kaloriBandi(pl.hedef);
   assert.deepEqual(o.bant, bant, 'grafik özetin bandını kullanır');
-  assert.deepEqual(bant, { alt: 1972, ust: 2268 });
+  assert.deepEqual(bant, { alt: 1879, ust: 2161 });
   const ustunde = OZET_SINIR_KCAL.filter((k) => bolge(k, bant.alt, bant.ust) === 'ust').length;
   assert.equal(ustunde, 1, 'grafikte yalnız 1 gün Üstünde');
   assert.equal(o.ortGun, 6);

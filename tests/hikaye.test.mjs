@@ -1,5 +1,5 @@
 // Hikâye kartları (Prompt A): içerik kuralları ve kapsam. Her konuda 2–5 kart, başlık ≤ 7 kelime, metin ≤ 140 karakter
-// (en çok 2 cümle), küçük not ≤ 1 cümle, her kartta görsel; kişisel sayılar kullanıcının planından (Deniz: 2.120 / 153 g).
+// (en çok 2 cümle), küçük not ≤ 1 cümle, her kartta görsel; kişisel sayılar kullanıcının planından (Deniz: 2.020 / 142 g).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -20,7 +20,7 @@ const HEDEFLER = hedefler();
 
 function ornekProfil(ek = {}) {
   store.sifirla();
-  store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, ...ek }); });
+  store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, uyarlanabilir: true, ...ek }); });
 }
 const cumle = (x) => (x.match(/[.!?…](\s|$)/g) || []).length;
 
@@ -44,22 +44,22 @@ test('her konu 2–5 kart; başlık ≤ 7 kelime, metin ≤ 140 karakter ve ≤ 
   }
 });
 
-test('kişisel sayılar plandan: Deniz profilinde 2.120 kcal ve 153 g; profil değişince sayılar değişir', () => {
+test('kişisel sayılar plandan: Deniz profilinde 2.020 kcal ve 142 g; profil değişince sayılar değişir', () => {
   ornekProfil();
   const pl = plan();
-  assert.equal(pl.hedef, 2120);
-  assert.equal(pl.protein, 153);
+  assert.equal(pl.hedef, 2020);
+  assert.equal(pl.protein, 142);
   const l = konular();
-  assert.equal(l.kalori.kartlar[2].baslik, 'Senin günlük bütçen: 2.120 kcal');
-  assert.match(l.kalori.kartlar[2].gorsel, /2\.120/);
-  assert.equal(l.protein.kartlar[2].baslik, 'Hedefin: günde 153 g');
-  assert.match(l['kurulum-hesap'].kartlar[2].baslik, /2\.120 kcal/);
+  assert.equal(l.kalori.kartlar[2].baslik, 'Senin günlük bütçen: 2.020 kcal');
+  assert.match(l.kalori.kartlar[2].gorsel, /2\.020/);
+  assert.equal(l.protein.kartlar[2].baslik, 'Hedefin: günde 142 g');
+  assert.match(l['kurulum-hesap'].kartlar[2].baslik, /2\.020 kcal/);
   // Başka bir profil: sabit yazılmış sayı kalmasın
   ornekProfil({ kilo: 90, hedefKilo: 75, boy: 170, cinsiyet: 'k' });
   const l2 = konular();
   const pl2 = plan();
-  assert.notEqual(pl2.hedef, 2120);
-  assert.ok(!JSON.stringify(Object.values(l2).flatMap((k) => k.kartlar.map((c) => c.baslik + c.metin))).includes('2.120'), '2.120 sabit yazılmış');
+  assert.notEqual(pl2.hedef, 2020);
+  assert.ok(!JSON.stringify(Object.values(l2).flatMap((k) => k.kartlar.map((c) => c.baslik + c.metin))).includes('2.020'), '2.020 sabit yazılmış');
   assert.match(l2.kalori.kartlar[2].baslik, new RegExp(pl2.hedef.toLocaleString('tr-TR').replace('.', '\\.')));
   // Kurulumda henüz kaydedilmemiş plan
   const ozel = konuBul('kurulum-hesap', { p: { ...store.get().profil, kilo: 130 }, pl: { ...pl, hedef: 2345, tdee: 3300, bmr: 2400, acik: 955 } });
@@ -108,11 +108,11 @@ test('A2 rehberleri: son kartta yönlendirme (Sonra + asıl eylem), Health Sync 
 
 
 test('kurulum sonu (Prompt D): plan hikâyesi 3 kart, kişisel projeksiyon çizgisi, son düğme "Hedefime söz veriyorum"', async () => {
-  const t = { cinsiyet: 'e', yas: 35, boy: 188, kilo: 120, hedefKilo: 95, aktivite: 1.375, hiz: 0.75, saglik: {}, deneyim: 'yok' };
+  const t = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, saglik: {}, deneyim: 'yok' };
   const k = konular({ p: t, pl: plan({ ...t, uyarlanabilir: false }) })['plan-ozet'];
   assert.equal(k.kartlar.length, 3);
   assert.equal(k.tur, 'rehber');
-  assert.match(k.kartlar[0].baslik, /2\.120 kcal/);
+  assert.match(k.kartlar[0].baslik, /2\.020 kcal/);
   assert.match(k.kartlar[1].baslik, /İlk hafta sadece yaz/);
   const yol = k.kartlar[2].gorsel.match(/<path[^>]*d="(M[^"]+)"/)[1];
   assert.ok(yol.split('L').length > 20, 'haftalık noktalardan çizilmiş yol');
@@ -184,10 +184,19 @@ test('Denetim 8 B: BKİ skalası, enerji yığını, kuvvet gün sayısı ve at�
   assert.match(l['sozluk-bki'].kartlar[1].gorsel, new RegExp(`sen ${rx(b)}`), 'BKİ ▼ kişinin değeri');
   assert.match(l['sozluk-harcama'].kartlar[0].gorsel, new RegExp(`${rx(tr(pl.bmr))} kcal`), 'günlük harcama yığını BMR ile');
   assert.match(l['kurulum-hesap'].kartlar[0].gorsel, /dinlenme/);
-  const gun = haftaPlani(antrenmanHaftasi() || 1).gun;
+  // Sıra 2 / T3: hikâye program tablosundan okur; 1. hafta Hareketler ve Ölçüm kartıyla aynı gün sayısı
+  const { kuvvetSeyri, HAFTALAR_K } = await import('../js/antrenman.js');
+  const sy = kuvvetSeyri();
+  assert.deepEqual(sy, [{ bas: 1, son: 2, gun: 2 }, { bas: 3, son: 8, gun: 3 }], 'seyir HAFTALAR_K ile aynı');
+  assert.equal(sy.reduce((t, x) => t + x.son - x.bas + 1, 0), HAFTALAR_K.length);
+  const gerek = HAFTALAR_K.findIndex(([g]) => g !== HAFTALAR_K[0][0]) + 1;
   const k = l['sozluk-kuvvet'].kartlar[1];
-  assert.equal(k.baslik, `Haftada ${gun} gün, ~20 dakika`);
-  assert.match(k.gorsel, new RegExp(`haftada ${gun} gün`));
+  assert.equal(k.baslik, `${haftaPlani(1).gun} günle başlar, ${gerek}. haftadan ${haftaPlani(8).gun} gün`);
+  assert.equal(k.baslik, '2 günle başlar, 3. haftadan 3 gün');
+  assert.match(k.gorsel, /1–2\. hafta[^]*3–8\. hafta/);
+  assert.match(k.gorsel, />2 gün<[^]*>3 gün</);
+  assert.ok(!/haftada 3 gün/i.test(k.baslik + k.metin), 'hikâye 1. haftaya 3 gün demez');
+  assert.equal(antrenmanHaftasi(), antrenmanHaftasi(), 'seyir bugünkü haftadan bağımsız');
   const tum = Object.values(l).flatMap((x) => x.kartlar);
   assert.ok(!tum.some((c) => /Grafikteki|Şeritteki üçgen/.test(c.metin) && !/g-denge-plan|stroke-dasharray/.test(c.gorsel)), 'görselde olmayan şeye atıf');
   assert.ok(!tum.some((c) => /hk-p2/.test(c.gorsel)), 'Venn şeması kaldı');

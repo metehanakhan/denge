@@ -6,7 +6,7 @@ Koordinatör, 1 Aralık 2026 gecesi. Bu dosya Prompt M (enerji motoru), Prompt D
 
 | Konu | Şu an | Sorun |
 |---|---|---|
-| Kilo ↔ enerji | Sabit 7.700 kcal/kg | Enerji yoğunluğu yağ oranına bağlı. Deniz'de (yağ ≈ 39 kg) 7.830, 20 kg yağda 6.830 kcal/kg. Kilo verdikçe sabit sayı açığı olduğundan büyük gösterir. |
+| Kilo ↔ enerji | Sabit 7.700 kcal/kg | Enerji yoğunluğu yağ oranına bağlı. Deniz örneğinde (yağ ≈ 38 kg) 7.810, 20 kg yağda 6.830 kcal/kg. Kilo verdikçe sabit sayı açığı olduğundan büyük gösterir. |
 | Uyarlanabilir harcama | 28 günlük pencerede tartı eğimi; formülün ±%20'si ile kırpılır; haftada ±150 kcal | İlk ~5 hafta hiç öğrenmez (diyetin ilk 14 günü + 21 gün). Kırpma bandı, kaloriyi %30 eksik yazan kullanıcıda tahmini yanlış yere kilitler. |
 | Projeksiyon | Son 3 haftanın doğrusal hızı | Metabolik uyumu ve yavaşlamayı hesaba katmaz. Hedef tarihi iyimser çıkar. |
 | Yağ oranı | Navy (boyun + bel) | Tek yöntem. RFM (boy/bel) obez bireylerde DXA'ya yakın ve daha kararlı. |
@@ -29,13 +29,13 @@ Not: Sentetik veri, aynı fizyoloji ailesinden üretildiği için iyimserdir. Yi
 
 ### Deniz için projeksiyon (Hall modeli)
 
-120 kg, 188 cm, 35 yaş, hareket 1,375, yağ %32,4, günde 2.120 kcal sabit:
+Yapay örnek (6 Aralık, Sıra 20; kimsenin ölçüsü değil): 114 kg, 181 cm, 35 yaş, hareket 1,375, yağ %33,6, günde 2.020 kcal sabit (`js/enerji.js` Hall modeli, `docs/bilim/enerji-vektor.json` ile aynı girdi):
 
-- 3 ay sonra 112,0 kg
-- 6 ay sonra 105,4 kg
-- 12 ay sonra 94,2 kg
+- 3 ay sonra 106,3 kg
+- 6 ay sonra 100,0 kg
+- 12 ay sonra 89,4 kg
 
-Sabit 7.700 kuralı aynı sürede 109,2 / 98,4 / 76,8 kg diyor; bu abartılı. 95 kg'a sabit hedefle 351 günde varılıyor. **Hedef her hafta yeniden hesaplanırsa (%0,75/hafta) 242 günde** varılıyor: başlangıçta 2.058, 32. haftada ~1.710 kcal. Uygulamanın asıl değeri bu haftalık uyarlama; kullanıcıya bunu göstermek gerekiyor.
+Sabit 7.700 kuralı aynı sürede 103,7 / 93,5 / 72,8 kg diyor; bu abartılı. 88 kg'a sabit hedefle 395 günde varılıyor. **Hedef her hafta yeniden hesaplanırsa (%0,75/hafta) varış belirgin biçimde öne geliyor;** eski örnekte sabit hedefe göre üçte bir kadar kısaydı. Bu haftalık simülasyonun yöntemi depoda yok; yeni yapay örnek için gün ve kcal sayıları koordinatörün simülasyonuyla yeniden üretilmeli. Uygulamanın asıl değeri bu haftalık uyarlama; kullanıcıya bunu göstermek gerekiyor.
 
 ## 2. Enerji motoru 2.0 (Prompt M)
 

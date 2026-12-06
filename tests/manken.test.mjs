@@ -76,7 +76,7 @@ test('zaman: demo veride 45 günde manken incelir; hedefteki sen daha ince', () 
   const yalin = { ...s, olcum: [] };
   assert.ok(Math.abs(seviye(l, yalin, '2026-11-30') - seviyeBki(l, durum(s, '2026-11-30').bki)) < 1e-9);
   // Tartıdan önceki bir tarihte ilk tartı kullanılır
-  assert.equal(durum(s, '2000-01-01').kg, 120);
+  assert.equal(durum(s, '2000-01-01').kg, 114);
 });
 
 test('kontur: yürüyen kareler bir diskin sınırını tek kapalı çizgi olarak verir', () => {

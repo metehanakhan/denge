@@ -19,9 +19,9 @@ test('cetvel: kilo 0,1 adım; kaydırma ↔ değer gidiş dönüş aynı, sını
 
 test('cetvel: boy 1 cm dikey, yaş çarkı; HTML gizli girdi ve "Elle yaz" içerir', () => {
   const b = { min: 120, max: 230, adim: 1 };
-  assert.equal(degerden(b, kayma(b, 188, ARALIK.dikey), ARALIK.dikey), 188);
-  const h = cetvel({ id: 'k-kilo', birim: 'kg', min: 35, max: 250, adim: 0.1, deger: 120, yon: 'yatay', etiket: 'Kilo' });
-  assert.match(h, /data-ct-deger>120,0</);
+  assert.equal(degerden(b, kayma(b, 181, ARALIK.dikey), ARALIK.dikey), 181);
+  const h = cetvel({ id: 'k-kilo', birim: 'kg', min: 35, max: 250, adim: 0.1, deger: 114, yon: 'yatay', etiket: 'Kilo' });
+  assert.match(h, /data-ct-deger>114,0</);
   assert.match(h, /<input id="k-kilo"[^>]*aria-label="Kilo"/);
   assert.match(h, /data-ct-elle>Elle yaz</);
   assert.match(h, /class="ct-imlec"/);

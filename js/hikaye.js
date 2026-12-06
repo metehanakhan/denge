@@ -16,6 +16,10 @@ const KAPANMA = 4000;
 let acik = null;
 
 export const okundu = (id, s = store.get()) => !!s.okunanHikayeler?.[id];
+// Sıra 10 (Denetim 8 Paket 1 teftişi, P2): sayı ile ölçü birimi bölünmez boşlukla bağlanır; "kcal." satırda tek kalmaz
+// (yoğunluk 2. kart "20 ve 60 kcal.", yolculuk 2. kart "≈ 2.345 kcal."). Bütün kartların başlık, metin ve küçük notunda.
+const BIRIM_BAG = /(\d)[ \t]+(kcal|kg|g|cm|mg|ml|L)(?=[\s.,;:!?)’”]|$)/g;
+export const birimBagla = (m) => String(m ?? '').replace(BIRIM_BAG, '$1 $2');
 // Açık hikâyenin denetimi (tools/hikaye-tasma.mjs; başka modülün açtığı hikâyeler için)
 export const acikHikaye = () => acik;
 
@@ -47,7 +51,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
       <div class="hk-sahne">${kartlar.map((k, n) => `
         <article class="hk-kart" aria-hidden="${n !== baslangic}">
           <div class="hk-gorsel">${k.gorsel || ''}</div>
-          <div class="hk-metin"><h2>${esc(k.baslik)}</h2><p>${esc(k.metin)}</p>${k.kucuk ? `<p class="hk-kucuk">${esc(k.kucuk)}</p>` : ''}${eylemHtml(k, n)}</div>
+          <div class="hk-metin"><h2>${esc(birimBagla(k.baslik))}</h2>${k.seviye ? `<span class="hk-seviye kk-${k.seviye}">${esc(k.ust || '')}</span>` : ''}<p>${esc(birimBagla(k.metin))}</p>${k.kucuk ? `<p class="hk-kucuk">${esc(birimBagla(k.kucuk))}</p>` : ''}${eylemHtml(k, n)}</div>
         </article>`).join('')}</div>
       <div class="hk-dokun sol" aria-hidden="true"></div><div class="hk-dokun sag" aria-hidden="true"></div>
       <div class="hk-erisim"><button class="sr-only" data-hk-geri>Önceki kart</button><button class="sr-only" data-hk-ileri>Sonraki kart</button></div>
@@ -198,19 +202,22 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
 // Kayıtlı konuyu id ile aç (içerik js/hikayeler.js'te, tembel)
 // secenek: baglam (kurulumdaki gibi henüz kaydedilmemiş plan), eylemsiz (son kartta düğme olmasın),
 // sonEylem (son kartta düğme yoksa bu eklenir, ör. görevin "Hadi başla"sı), onBitir, onKapat
-export async function hikayeAcId(id, { baglam, eylemsiz, sonEylem, ...secenek } = {}) {
+// ilkNot (Sıra 9 / P1-1): ilk kartın altına küçük satır (ör. görevin "Nasıl?" katmanında günün amacı)
+export async function hikayeAcId(id, { baglam, eylemsiz, sonEylem, ilkNot, ...secenek } = {}) {
   const { konuBul } = await import('./hikayeler.js');
   const k = konuBul(id, { ...(baglam || {}), eylemsiz });
   if (!k) return null;
   let kartlar = eylemsiz ? k.kartlar.map(({ eylem, ...x }) => x) : k.kartlar;
   if (sonEylem && !kartlar.at(-1).eylem) kartlar = [...kartlar.slice(0, -1), { ...kartlar.at(-1), eylem: sonEylem }];
+  if (ilkNot) kartlar = [{ ...kartlar[0], kucuk: kartlar[0].kucuk ? `${ilkNot} ${kartlar[0].kucuk}` : ilkNot }, ...kartlar.slice(1)];
   return hikayeAc({ id, konu: k.ad, tur: k.tur === 'rehber' ? 'rehber' : 'bilgi', kartlar, ...secenek });
 }
 
-// Ekranlarda "Neden?" / "Nasıl?" / (?) düğmesi: data-hikaye="konu-id"
+// Ekranlarda "Neden?" / "Nasıl?" / (?) düğmesi: data-hikaye="konu-id"; data-hikaye-kart="n" verilirse n. karttan açılır
 document.addEventListener('click', (e) => {
   const d = e.target.closest('[data-hikaye]');
   if (!d) return;
   e.preventDefault();
-  hikayeAcId(d.dataset.hikaye);
+  const n = Number(d.dataset.hikayeKart) || 0;
+  hikayeAcId(d.dataset.hikaye, n > 1 ? { baslangic: n - 1 } : {});
 });

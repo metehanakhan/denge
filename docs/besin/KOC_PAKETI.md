@@ -229,7 +229,7 @@ Mevcut parçalar zaten var: haftalık menü, `suHedefi`, `adimHedefi` (+500 art�
 |---|---|---|---|
 | 1 | Yağ kaşığı | 1 yemek kaşığı zeytinyağı ≈ 13,5 g ≈ 119 kcal. Yarım su bardağı yağlı sarma ile 2 kaşıklı sarma arasındaki fark porsiyon başına ~107 kcal. | Yağı şişeden değil kaşıkla dök. |
 | 2 | Kızartma ve fırın | Patlıcan kızartması 150 g ≈ 330 kcal; közlenmiş 150 g ≈ 53 kcal. Patates kızartması 120 g ≈ 374 kcal; haşlanmış 150 g ≈ 131 kcal. | Bugün kızartacağını fırına ver. |
-| 3 | Çaydaki şeker | 1 küp (4 g) ≈ 15 kcal. Günde 6 bardak × 2 küp ≈ 186 kcal, yılda ~68.000 kcal. | Bir bardağı şekersiz iç. |
+| 3 | Çaydaki şeker | 1 küp (2,8 g) ≈ 11 kcal. Günde 6 bardak × 2 küp ≈ 130 kcal, yılda ~47.000 kcal. (küp şeker 2,8 g, 6 Aralık birleşme kararı) | Bir bardağı şekersiz iç. |
 | 4 | Protein tabağı | 100 g ızgara tavuk 31 g protein; 1 kase yağsız süzme 15 g; 2 yumurta 13 g; 1 su bardağı haşlanmış mercimek 17 g ve 15 g lif. | Her öğüne bir avuç protein. |
 | 5 | Ekmek ve pilav | 1 dilim beyaz ekmek ≈ 66 kcal, tam buğday ≈ 74 kcal: kalori benzer, lif üç katı. Bulgur pilavında pirinç pilavından 10 kat lif var. | Pilav yerine bulgur. |
 | 6 | Tuz | 5 g tuz ≈ 2.000 mg sodyum. 2 dilim beyaz peynir ≈ 660 mg; 10 yeşil zeytin ≈ 620 mg; 1 simit ≈ 570 mg. | Peyniri suda beklet, zeytini 5'e indir. |

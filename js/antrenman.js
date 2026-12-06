@@ -2,7 +2,8 @@
 // Kanıt: diyet sırasında direnç egzersizi yağsız kütle kaybını azaltır (sistematik derleme 2025, PMC12406911);
 // ev tabanlı program bile kas fonksiyonunu korur (EXCEL pilot RKÇ, PMC12323239).
 // Antrenman kalori hedefini değiştirmez; görev ve rozet sistemine bağlanır.
-import { store, anahtar, gunEkle, gunFarki, gunOku } from './store.js';
+import { store, anahtar, gunEkle, gunFarki } from './store.js';
+import { programAdimHedefi } from './calc.js';
 
 // Hareket çizimleri: js/hareketCizim.js (dolgulu siluet, iki poz, yumuşak geçiş).
 
@@ -46,12 +47,21 @@ export const HAFTALAR_K = [
 ];
 export const DINLENME = { set: 45, hareket: 60 };
 
+// Sıra 2 / T3: programın gün sayısı seyri HAFTALAR_K'den (hikâye ve kartlar aynı kaynaktan okur).
+// Ardışık aynı gün sayılı haftalar birleşir: [{ bas: 1, son: 2, gun: 2 }, { bas: 3, son: 8, gun: 3 }]
+export function kuvvetSeyri() {
+  const l = [];
+  HAFTALAR_K.forEach(([gun], i) => { const son = l.at(-1); if (son && son.gun === gun) son.son = i + 1; else l.push({ bas: i + 1, son: i + 1, gun }); });
+  return l;
+}
+// Rehberli programda kuvvet programı kaç gün sonra kendiliğinden açılır (14 → programın 15. günü, 3. hafta)
+export const KUVVET_ACILIS = 14;
 // Programın başlangıcı: elle başlatıldıysa o gün; değilse rehberli programın 3. haftası (15. gün).
 // Sıra 0b (H3): hamilelikte ve emzirmede (kayıt modu, saglik.hamile) program kendiliğinden başlamaz; yalnız elle.
 export function antrenmanBaslangici(s = store.get()) {
   if (s.antrenman?.baslangic) return s.antrenman.baslangic;
   if (s.profil?.saglik?.hamile) return null;
-  if (s.program?.aktif && s.program?.baslangic) return gunEkle(s.program.baslangic, 14);
+  if (s.program?.aktif && s.program?.baslangic) return gunEkle(s.program.baslangic, KUVVET_ACILIS);
   return null;
 }
 
@@ -89,13 +99,6 @@ export function simdiBaslat() {
   store.guncelle((s) => { s.antrenman = { ...(s.antrenman || { gecmis: [] }), baslangic: anahtar() }; });
 }
 
-// ---------- Yürüyüş: ilk 7 günün ortalaması taban, her hafta +1.000 (en fazla 10.000) ----------
-export const YURUYUS = { artis: 1000, ust: 10000, varsayilanTaban: 5000 };
-export function yuruyusHedefi(a = anahtar(), s = store.get()) {
-  const bas = s.program?.baslangic || s.profil.baslangicTarih || a;
-  const ilk = [];
-  for (let i = 0; i < 7; i++) { const g = gunOku(gunEkle(bas, i)); if (g?.adim > 0) ilk.push(g.adim); }
-  const taban = ilk.length ? Math.round(ilk.reduce((x, y) => x + y, 0) / ilk.length / 500) * 500 : YURUYUS.varsayilanTaban;
-  const hafta = Math.max(0, Math.floor(gunFarki(bas, a) / 7));
-  return { taban, hafta: hafta + 1, hedef: Math.min(YURUYUS.ust, Math.max(taban, taban + hafta * YURUYUS.artis)), tabanOlculdu: ilk.length > 0 };
-}
+// ---------- Yürüyüş: ilk 7 günün ortalaması taban, her hafta +1.000 ----------
+// Sıra 9 / P1-5: hesap calc.js'te (programAdimHedefi; üst sınır yaşa göre, adimUstSiniri). Eski ad uyum için durur.
+export const yuruyusHedefi = (a = anahtar(), s = store.get()) => programAdimHedefi(a, s);

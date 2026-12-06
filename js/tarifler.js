@@ -2,7 +2,7 @@
 // Besin değerleri elle yazılmaz: her tarif, tarif hesaplayıcıdan (tarif.js → tarifHesapla) malzemelerinden hesaplanır.
 // Yağ miktarları "hafif" sürümlerdir: tencereye giren yağ ölçülüdür (ör. menemen 1 tatlı kaşığı, taze fasulye 2 yemek kaşığı).
 import { FOODS } from './foods.js';
-import { tarifHesapla, ykGram } from './tarif.js';
+import { tarifHesapla, ykGram, TUZ_CK } from './tarif.js';
 import { gunEkle, tarihten } from './store.js';
 
 // Malzeme: [besin id, gram, ev ölçüsü (gösterim)]
@@ -23,6 +23,139 @@ export const TURLER = [
 ];
 // Hangi tür hangi öğüne konabilir
 const TUR_OGUN = { kahvalti: ['kahvalti'], ana: ['ogle', 'aksam'], ara: ['ara'] };
+
+// ---------- Koç paketi 1: popüler hafif tarifler (docs/besin/KOC_PAKETI.md §1) ----------
+// Malzeme, ölçü, adım ve porsiyon belgedeki "Tarif ayrıntıları"ndan. Değerler burada da elle yazılmaz.
+// hafif: kartın "neden hafif" satırı.
+//   neden   belgedeki açıklama (kartta paragraf)
+//   kisa    tek satırın gerekçe kısmı ("Dükkândakinden 205 kcal az: <kisa>")
+//   kiyas   karşılaştırılan şeyin ayrılma hâli ("Dükkândakinden", "Klasik tariften")
+//   klasik  karşılaştırılan sürüm: aynı besin verisinden hesaplanır (malzemeler + porsiyon)
+//   varsayim  klasik sürümün dayandığı varsayım (kartta küçük yazı)
+// Ev lahmacunu ve ev çiğ köftesi dükkândakinden hafif değil; kart bunu sayıyla söyler (hafifSatiri).
+const klasik = (ad, malzemeler, porsiyon = 1) => ({ ad, malzemeler, porsiyon });
+const KOC1_KAHVALTI = [
+  { id: 'firin-borek-ispanak', ad: 'Fırında ıspanaklı lorlu börek', tur: 'kahvalti', sure: 45, porsiyon: 8, etiket: ['ise', 'misafir'],
+    malzemeler: [m('yufka', 240, '2 yufka'), m('ispanak-cig', 400, '1 bağ'), m('lor-yagsiz', 200, '1 kase'), m('haslanmis-yumurta', 100, '2 yumurta'), m('sut-yarim-yagli', 150, '3/4 su bardağı'), m('zeytinyagi', 15, '1 yemek kaşığı')],
+    adimlar: ['Ispanağı doğra, suyunu sık; lor ve tuzla karıştır.', 'Yumurta, süt ve yağı çırp.', 'Yufkaları kat kat sosla sür, harcı arasına yay; 180 °C fırında 35 dakika pişir.'],
+    hafif: { kiyas: 'Klasik tariften', kisa: 'peynir yerine yağsız lor, yağ fırçayla',
+      neden: 'Yağ sosa değil fırçayla sürülür; peynirin yerine yağsız lor girer. Yağ 4 kaşıktan 1 kaşığa iner.',
+      klasik: klasik('klasik tarif, 4–5 yemek kaşığı yağ ve tam yağlı peynirle', [m('yufka', 240), m('ispanak-cig', 400), m('beyaz-peynir', 200), m('haslanmis-yumurta', 100), m('sut-tam-yagli', 150), m('ayicek-yagi', 60)], 8) } },
+  { id: 'lavas-gozleme', ad: 'Tavada lavaş gözleme (peynirli ıspanaklı)', tur: 'kahvalti', sure: 10, porsiyon: 1, etiket: ['ise'],
+    malzemeler: [m('lavas', 60, '1 lavaş'), m('beyaz-peynir-light', 40, '1 küçük dilim'), m('ispanak-cig', 50, '1 avuç'), m('zeytinyagi', 3, 'birkaç damla')],
+    adimlar: ['Lavaşın yarısına peynir ve doğranmış ıspanağı yay, ikiye katla.', 'Yapışmaz tavada iki yüzünü 2’şer dakika kızart, üstüne birkaç damla yağ sür.'],
+    hafif: { kiyas: 'Pazar gözlemesinden', kisa: 'ince lavaş, tereyağı yok',
+      neden: 'Hazır ince lavaş hamur açmayı ve tereyağını gereksiz kılar; yapışmaz tavada birkaç damla yağ yeter.',
+      klasik: klasik('pazar gözlemesi, kalın hamur ve tereyağıyla', [m('yufka', 120), m('beyaz-peynir', 60), m('ispanak-cig', 50), m('tereyagi', 15)]) } },
+  { id: 'cilbir-hafif', ad: 'Çılbır (hafif)', tur: 'kahvalti', sure: 10, porsiyon: 1, etiket: ['protein'],
+    malzemeler: [m('haslanmis-yumurta', 100, '2 yumurta'), m('yogurt-light', 150, '1 kase'), m('sarimsak', 3, '1 diş'), m('tereyagi', 5, '1 tatlı kaşığı'), m('tam-bugday-ekmek', 30, '1 dilim')],
+    adimlar: ['Sarımsaklı yoğurdu kaseye yay.', 'Yumurtaları sirkeli kaynar suda 3 dakika poşe et, yoğurdun üstüne al.', 'Tereyağını pul biberle erit, üstüne gezdir.'],
+    hafif: { kiyas: 'Klasik çılbırdan', kisa: 'light yoğurt, tek kaşık tereyağı',
+      neden: 'Pul biberli tereyağı lezzetin kendisi, ama bir tatlı kaşığı yeter. Yoğurt light, ekmek tam buğday ve tek dilim.',
+      klasik: klasik('klasik çılbır: tam yağlı yoğurt, 1,5 yemek kaşığı tereyağı, 2 dilim beyaz ekmek', [m('haslanmis-yumurta', 100), m('yogurt-tam-yagli', 150), m('sarimsak', 3), m('tereyagi', 20), m('beyaz-ekmek', 60)]) } },
+];
+const KOC1_ANA = [
+  { id: 'lavas-lahmacun', ad: 'Lavaş lahmacun (ev usulü)', tur: 'ana', sure: 15, porsiyon: 1, etiket: [],
+    malzemeler: [m('lavas', 60, '1 lavaş'), m('dana-kiyma-cig', 50, '2 yemek kaşığı'), m('domates', 40, 'yarım domates'), m('yesil-biber', 20, '1 sivri biber'), m('sogan', 20, 'çeyrek soğan'), m('biber-salcasi', 5, '1 tatlı kaşığı'), m('maydanoz', 10, 'birkaç dal'), m('limon-suyu', 10, 'yarım limon')],
+    adimlar: ['Kıyma, ince doğranmış domates, biber, soğan, salça ve baharatı yoğur.', 'Harcı lavaşın üstüne ince ve eşit sür.', '220 °C fırında 6–8 dakika, kenarlar kızarınca çıkar.'],
+    hafif: { kiyas: 'Dükkândakinden',
+      // Belgedeki "daha az tuz" sözü çıkarıldı: varsayılan yarım çay kaşığı tuzla tek lavaşlık tarifin sodyumu
+      // (≈1.000 mg) dükkân lahmacunundan (≈660 mg) fazla; kart, uygulamanın kendi sayısıyla çelişmesin.
+      neden: 'Kalorisi dükkân lahmacunuyla aynı ama daha fazla protein ve sebze içerir. Asıl ders adette: 3 lahmacun yerine 1 lahmacun ve bir kase cacık.',
+      klasik: klasik('dükkân lahmacunu, 1 adet', [m('lahmacun', 120)]) } },
+  { id: 'ev-mantisi-hafif', ad: 'Ev mantısı (tam buğday, hafif sos)', tur: 'ana', sure: 60, porsiyon: 4, etiket: ['misafir'],
+    malzemeler: [m('tam-bugday-unu', 260, '2 su bardağı'), m('haslanmis-yumurta', 50, '1 yumurta'), m('dana-kiyma-cig', 150, '150 g'), m('sogan', 60, '1 küçük soğan'), m('yogurt-light', 480, '4 kase'), m('sarimsak', 8, '2 diş'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 15, '1 yemek kaşığı')],
+    adimlar: ['Un, yumurta, su ve tuzla sert hamur yoğur, 20 dakika dinlendir.', 'İnce aç, küçük kareler kes; kıyma ve rendelenmiş soğandan harcı koy, kapat.', 'Kaynar tuzlu suda 8–10 dakika haşla; sarımsaklı yoğurt ve salçalı yağla servis et.'],
+    hafif: { kiyas: 'Lokanta mantısından', kisa: 'tam buğday hamur, tereyağsız sos',
+      neden: 'Hamur tam buğday unundan; sos tereyağı yerine bir kaşık zeytinyağı ve salçayla yapılır. Yoğurt bol ve light: porsiyonun yarısı yoğurt.',
+      klasik: klasik('lokanta mantısı, 1 porsiyon', [m('manti', 250)]) } },
+  { id: 'zeytinyagli-sarma-hafif', ad: 'Zeytinyağlı yaprak sarma (2 yk yağ)', tur: 'ana', sure: 90, porsiyon: 6, etiket: ['ise', 'misafir'],
+    malzemeler: [m('asma-yapragi-salamura', 150, 'yaklaşık 40 yaprak'), m('pirinc-cig', 150, '1 kahve fincanından az'), m('sogan', 200, '2 soğan'), m('zeytinyagi', 27, '2 yemek kaşığı'), m('domates', 60, 'yarım domates'), m('limon-suyu', 30, '1 limon'), m('maydanoz', 20, 'yarım demet')],
+    adimlar: ['Yaprakları haşla, salamuranın tuzu için yıka.', 'Soğanı yağda kavur, pirinç, domates, baharat ve maydanozla iç hazırla.', 'İnce sar, tencereye diz; üstüne su ve limon ekle, kısık ateşte 40 dakika pişir.'],
+    hafif: { kiyas: 'Klasik tariften', kisa: 'yarım bardak yerine 2 kaşık yağ',
+      neden: 'Sarmanın kalorisinin büyük kısmı yağdan gelir. 2 kaşık yağ yeterli parlaklığı verir; limon ve bol nane lezzeti taşır.',
+      klasik: klasik('klasik tarif, yarım su bardağı zeytinyağıyla', [m('asma-yapragi-salamura', 150), m('pirinc-cig', 150), m('sogan', 200), m('zeytinyagi', 100), m('domates', 60), m('limon-suyu', 30), m('maydanoz', 20)], 6) } },
+  { id: 'biber-dolma-etli', ad: 'Etli biber dolması (az pirinçli)', tur: 'ana', sure: 60, porsiyon: 5, etiket: ['tencere', 'misafir'],
+    malzemeler: [m('yesil-biber', 500, '10 dolmalık biber'), m('dana-kiyma-cig', 250, '250 g'), m('pirinc-cig', 70, 'yarım çay bardağı'), m('sogan', 100, '1 soğan'), m('domates', 200, '2 domates'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 10, '2 tatlı kaşığı')],
+    adimlar: ['Kıyma, pirinç, rendelenmiş soğan ve domatesi baharatla yoğur.', 'Biberleri doldur, domates dilimiyle kapat.', 'Salçalı su ekle, kısık ateşte 40 dakika pişir.'],
+    hafif: { kiyas: 'Tipik ev dolmasından', kisa: 'iç çoğu et ve domates, pirinç az',
+      neden: 'İçin çoğu et ve domates, pirinç azdır; yağı kıymanın kendi yağı karşılar.',
+      klasik: klasik('tipik ev dolması, 2 adet', [m('biber-dolma', 240)]) } },
+  { id: 'lahana-sarma-etli', ad: 'Etli lahana sarması', tur: 'ana', sure: 75, porsiyon: 5, etiket: ['tencere', 'misafir'],
+    malzemeler: [m('lahana-cig', 600, '1 orta lahana'), m('dana-kiyma-cig', 250, '250 g'), m('pirinc-cig', 70, 'yarım çay bardağı'), m('sogan', 100, '1 soğan'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 10, '2 tatlı kaşığı')],
+    adimlar: ['Lahana yapraklarını kaynar suda yumuşat, kalın damarlarını çıkar.', 'İçi hazırla, yaprakları sar, tencereye diz.', 'Salçalı su ekle, kısık ateşte 45 dakika pişir; yoğurtla servis et.'],
+    hafif: { kiyas: 'Tipik ev sarmasından', kisa: 'hacmin çoğu lahana yaprağı',
+      neden: 'Lahana yaprağı 100 g’da 25 kcal: sarmanın büyük hacmi neredeyse kalorisiz.',
+      klasik: klasik('tipik ev sarması, 1 porsiyon', [m('lahana-sarmasi', 250)]) } },
+  { id: 'imam-bayildi-firin', ad: 'Fırında imam bayıldı (kızartmasız)', tur: 'ana', sure: 60, porsiyon: 4, etiket: ['ise', 'misafir'],
+    malzemeler: [m('patlican-cig', 800, '4 patlıcan'), m('sogan', 200, '2 soğan'), m('domates', 300, '3 domates'), m('sarimsak', 15, '4 diş'), m('zeytinyagi', 30, '2 yemek kaşığı'), m('maydanoz', 20, 'yarım demet')],
+    adimlar: ['Patlıcanları alacalı soy, fırça ile az yağ sürüp 200 °C’de 20 dakika yumuşat.', 'Soğan ve sarımsağı kalan yağda soldur, domates ve maydanozu ekle.', 'Patlıcanları yar, harcı doldur, az suyla 25 dakika daha pişir. Soğuk servis edilir.'],
+    hafif: { kiyas: 'Kızartılmış klasiğinden', kisa: 'patlıcan kızartılmadı, fırında',
+      neden: 'Patlıcan kızartılınca sünger gibi yağ çeker. Fırında yumuşatılan patlıcana yağ yalnız harçtan girer.',
+      klasik: klasik('kızartılmış patlıcanla ev usulü, 1 porsiyon', [m('imam-bayildi', 250)]) } },
+  { id: 'ezogelin-hafif', ad: 'Ezogelin çorbası', tur: 'ana', sure: 40, porsiyon: 6, etiket: ['tencere', 'ise'],
+    malzemeler: [m('kirmizi-mercimek-cig', 150, '1 su bardağı'), m('bulgur-cig', 40, '3 yemek kaşığı'), m('pirinc-cig', 20, '1,5 yemek kaşığı'), m('sogan', 100, '1 soğan'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('biber-salcasi', 10, '1 tatlı kaşığı'), m('zeytinyagi', 15, '1 yemek kaşığı')],
+    adimlar: ['Soğanı yağda soldur, salçaları ekle.', 'Yıkanmış mercimek, bulgur, pirinç ve 1,5 litre sıcak suyu ekle, 30 dakika pişir.', 'Kuru nane ve pul biberle servis et; ezmeden de olur.'],
+    hafif: { kiyas: 'Lokanta kasesinden', kisa: 'naneli yağ yerine kuru nane',
+      neden: 'Mercimek ve bulgur lif ve protein verir: bir kase uzun süre tok tutar. Naneli yağ yerine kuru nane serpilir.',
+      klasik: klasik('lokanta kasesi', [m('ezogelin', 250)]) } },
+  { id: 'ev-tavuk-durum', ad: 'Ev usulü tavuk dürüm', tur: 'ana', sure: 20, porsiyon: 1, etiket: ['protein', 'ise'],
+    malzemeler: [m('tavuk-gogsu-cig', 130, 'yarım göğüs'), m('yogurt-light', 30, '2 yemek kaşığı (marine)'), m('lavas', 60, '1 lavaş'), m('domates', 60, 'yarım domates'), m('marul', 30, '2 yaprak'), m('sogan', 20, 'birkaç halka'), m('zeytinyagi', 3, 'birkaç damla')],
+    adimlar: ['Tavuğu ince şeritle; yoğurt, salça, kimyon ve kekikle 15 dakika marine et.', 'Kızgın tavada az yağla 6–7 dakika pişir.', 'Lavaşa sebzelerle sar.'],
+    hafif: { kiyas: 'Dükkândakinden', kisa: 'tavuk yağsız marine edildi',
+      neden: 'Yoğurtlu baharatlı marine, döner tadını yağsız verir. Sos yerine domates ve sumaklı soğan.',
+      klasik: klasik('dükkân tavuk dürüm, 1 adet', [m('durum-doner-tavuk', 280)]) } },
+  { id: 'hunkar-hafif', ad: 'Hünkâr beğendi (hafif beğendi)', tur: 'ana', sure: 90, porsiyon: 5, etiket: ['protein', 'misafir'],
+    malzemeler: [m('dana-kusbasi-cig', 400, '400 g'), m('sogan', 100, '1 soğan'), m('domates', 200, '2 domates'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 10, '2 tatlı kaşığı'), m('patlican-cig', 1000, '4 büyük patlıcan (közlenecek)'), m('sut-yarim-yagli', 300, '1,5 su bardağı'), m('tam-bugday-unu', 30, '2 yemek kaşığı'), m('kasar-light', 40, '2 dilim'), m('tereyagi', 10, '2 tatlı kaşığı')],
+    adimlar: ['Eti soğanla kendi suyunda pişir; domates, salça ve yağı ekleyip 60 dakika kısık ateşte pişir.', 'Patlıcanları közle, kabuğunu soy, ince doğra.', 'Tereyağında unu kavur, sütü ekle, koyulaşınca patlıcan ve kaşarı karıştır. Beğendinin üstüne et.'],
+    hafif: { kiyas: 'Lokanta porsiyonundan', kisa: 'yarım yağlı süt, light kaşar',
+      neden: 'Beğendi tam yağlı süt, bol tereyağı ve kaşarla yapılır; burada yarım yağlı süt, 2 tatlı kaşığı tereyağı ve light kaşar.',
+      klasik: klasik('lokanta porsiyonu', [m('hunkar-begendi', 300)]) } },
+  { id: 'izmir-kofte-firin', ad: 'Fırında İzmir köfte', tur: 'ana', sure: 60, porsiyon: 5, etiket: ['misafir'],
+    malzemeler: [m('dana-kiyma-cig', 400, '400 g'), m('galeta', 20, '2 yemek kaşığı galeta unu'), m('sogan', 50, 'yarım soğan'), m('patates-cig', 400, '3 patates'), m('yesil-biber', 150, '6 sivri biber'), m('domates', 300, '3 domates'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 10, '2 tatlı kaşığı')],
+    adimlar: ['Kıyma, galeta, rendelenmiş soğan ve baharatla köfte yoğur, parmak köfte yap.', 'Köfte, patates dilimleri ve biberi tepsiye diz.', 'Salçalı domates sosunu dök, 200 °C fırında 40 dakika pişir.'],
+    hafif: { kiyas: 'Kızartmalı klasiğinden', kisa: 'köfte ve patates fırında',
+      neden: 'Köfte ve patates kızartılmaz, fırında pişer. Kalorinin farkı tamamen kızartma yağından gelir.',
+      klasik: klasik('klasik tarif, köfte ve patates kızartılarak', [m('dana-kiyma-cig', 400), m('galeta', 20), m('sogan', 50), m('patates-cig', 400), m('ayicek-yagi', 60), m('yesil-biber', 150), m('domates', 300), m('domates-salcasi', 15)], 5),
+      varsayim: 'Kızartırken köfte ve patatesin yaklaşık 60 g yağ çektiği varsayıldı.' } },
+  { id: 'tas-kebabi-hafif', ad: 'Tas kebabı (patatesli)', tur: 'ana', sure: 90, porsiyon: 4, etiket: ['protein', 'tencere'],
+    malzemeler: [m('dana-kusbasi-cig', 400, '400 g'), m('sogan', 150, '2 soğan'), m('domates', 300, '3 domates'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 10, '2 tatlı kaşığı'), m('patates-cig', 300, '2 patates')],
+    adimlar: ['Eti kendi suyunu çekene kadar kavur, soğanı ekle.', 'Domates, salça ve sıcak suyu ekle, kısık ateşte 60 dakika pişir.', 'Küp patatesi ekle, 20 dakika daha pişir.'],
+    hafif: { kiyas: 'Lokanta porsiyonundan', kisa: 'et kendi suyunda, yağ az',
+      neden: 'Et kendi yağında ve suyunda pişer, yağ eklemeye neredeyse gerek yok. Patates tabağı doyurur.',
+      klasik: klasik('lokanta porsiyonu (patatessiz)', [m('tas-kebabi', 250)]) } },
+  { id: 'musakka-firin', ad: 'Fırında musakka (kızartmasız)', tur: 'ana', sure: 70, porsiyon: 5, etiket: ['misafir'],
+    malzemeler: [m('patlican-cig', 700, '3 patlıcan'), m('dana-kiyma-cig', 300, '300 g'), m('sogan', 100, '1 soğan'), m('domates', 300, '3 domates'), m('yesil-biber', 100, '4 biber'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 15, '1 yemek kaşığı')],
+    adimlar: ['Patlıcanı dilimle, tuzlu suda beklet, kurula, fırça ile az yağ sürüp 200 °C’de 20 dakika pişir.', 'Kıymayı soğan, biber, domates ve salçayla pişir.', 'Patlıcan ve harcı kat kat diz, az suyla 25 dakika fırınla.'],
+    hafif: { kiyas: 'Kızartılmış klasiğinden', kisa: 'patlıcan fırında, kızartma yağı yok',
+      neden: 'Patlıcan dilimleri fırında yumuşatılır; kızartmanın yağını hiç almaz.',
+      klasik: klasik('kızartılmış patlıcanla ev usulü, 1 porsiyon', [m('musakka', 250)]) } },
+  { id: 'cig-kofte-ev', ad: 'Ev yapımı etsiz çiğ köfte', tur: 'ana', sure: 40, porsiyon: 5, etiket: ['ise', 'misafir'],
+    malzemeler: [m('bulgur-cig', 250, '1,5 su bardağı ince bulgur'), m('sogan', 100, '1 soğan'), m('biber-salcasi', 60, '4 yemek kaşığı'), m('domates-salcasi', 20, '1 yemek kaşığı'), m('zeytinyagi', 20, '1,5 yemek kaşığı'), m('nar-eksisi', 15, '1 yemek kaşığı'), m('maydanoz', 40, '1 demet'), m('limon-suyu', 20, 'yarım limon')],
+    adimlar: ['Bulguru az sıcak suyla ıslat, örtüp 10 dakika beklet.', 'Salçalar, rendelenmiş soğan ve baharatla 15 dakika yoğur.', 'Yağ, nar ekşisi, limon ve maydanozu ekle; sıkım yap, marul yaprağıyla ye.'],
+    hafif: { kiyas: 'Dükkândakinden',
+      neden: 'Kalori dükkânınkiyle hemen hemen aynı (bulgur aynı bulgur). Asıl fark sarıldığı şeyde: marul yaprağı neredeyse 0 kcal, dürüm lavaşı ise porsiyona 150–200 kcal ekler.',
+      klasik: klasik('çiğ köfteci, 1 porsiyon (dürümsüz)', [m('cig-kofte', 150)]) } },
+];
+const KOC1_TATLI = [
+  { id: 'firin-sutlac-az-sekerli', ad: 'Fırın sütlaç (az şekerli)', tur: 'ara', sure: 60, porsiyon: 6, etiket: ['misafir'],
+    malzemeler: [m('sut-yarim-yagli', 1000, '5 su bardağı'), m('pirinc-cig', 70, 'yarım çay bardağı'), m('seker', 60, '5 yemek kaşığı')],
+    adimlar: ['Pirinci az suda yumuşayana kadar haşla.', 'Sütü ekle, kısık ateşte karıştırarak 25 dakika pişir; şekeri ekle.', 'Kaselere dök, fırının üst ızgarasında üstü kızarana kadar tut.'],
+    hafif: { kiyas: 'Klasik tariften', kisa: 'şeker yarıdan az, yarım yağlı süt',
+      neden: 'Şeker yarıdan fazla azalır; tarçın ve vanilya tatlılık hissini artırır. Yarım yağlı süt.',
+      klasik: klasik('klasik tarif: tam yağlı süt, 1 su bardağına yakın şeker', [m('sut-tam-yagli', 1000), m('pirinc-cig', 70), m('seker', 150)], 6) } },
+  { id: 'kabak-tatlisi-az-sekerli', ad: 'Kabak tatlısı (az şekerli, cevizli)', tur: 'ara', sure: 50, porsiyon: 6, etiket: ['misafir'],
+    malzemeler: [m('balkabagi-cig', 600, '600 g'), m('seker', 60, '5 yemek kaşığı'), m('ceviz', 20, '4 ceviz içi')],
+    adimlar: ['Kabağı dilimle, şekeri serp, 2 saat ya da bir gece beklet.', 'Kendi suyunda kapağı kapalı 30 dakika pişir.', 'Soğuyunca ceviz serp.'],
+    hafif: { kiyas: 'Klasik tariften', kisa: 'şeker üçte bire indi',
+      neden: 'Kabak kendi suyunda pişip tatlanır; şeker üçte bire iner. Ceviz kıtır ve tokluk verir.',
+      klasik: klasik('klasik tarif: kabağın üçte biri kadar şeker', [m('balkabagi-cig', 600), m('seker', 200), m('ceviz', 30)], 6) } },
+  { id: 'firin-elma', ad: 'Fırında tarçınlı elma', tur: 'ara', sure: 30, porsiyon: 2, etiket: ['misafir'],
+    malzemeler: [m('elma', 360, '2 elma'), m('ceviz', 10, '2 ceviz içi'), m('bal', 5, 'yarım tatlı kaşığı'), m('yogurt-light', 100, '2 yemek kaşığı (yanına)')],
+    adimlar: ['Elmanın çekirdek evini oy.', 'İçine ceviz, tarçın ve balı koy.', '180 °C fırında 25 dakika pişir; yoğurtla servis et.'],
+    // Belgedeki "150 kcal altında" cümlesi hesapla tutmuyor (porsiyon 154 kcal); sayı karttaki hesaplanmış değerden okunur.
+    hafif: { neden: 'Tatlı isteği geldiğinde lifli bir seçenek: elmanın kendi şekeri, tarçın ve yarım tatlı kaşığı bal yeter.' } },
+];
 
 const HAM = [
   // ---------- Kahvaltı ----------
@@ -56,6 +189,7 @@ const HAM = [
   { id: 'yumurtali-durum', ad: 'Yumurtalı lavaş dürüm', tur: 'kahvalti', sure: 10, porsiyon: 1, etiket: ['hizli', 'ise'],
     malzemeler: [m('lavas', 60, '1 lavaş'), m('haslanmis-yumurta', 100, '2 yumurta'), m('domates', 60, 'yarım domates'), m('maydanoz', 10, 'birkaç dal')],
     adimlar: ['Yumurtaları yapışmaz tavada yağsız çırparak pişir.', 'Lavaşa domates ve maydanozla sarıp ikiye kes.'] },
+  ...KOC1_KAHVALTI,
 
   // ---------- Ana yemek ----------
   { id: 'mercimek-corbasi', ad: 'Mercimek çorbası (az yağlı)', tur: 'ana', sure: 35, porsiyon: 6, etiket: ['tencere', 'ise'],
@@ -131,6 +265,7 @@ const HAM = [
   { id: 'barbunya-pilaki', ad: 'Barbunya pilaki', tur: 'ana', sure: 50, porsiyon: 5, etiket: ['ise', 'misafir'],
     malzemeler: [m('barbunya-cig', 300, '1,5 su bardağı (ıslatılmış)'), m('havuc', 140, '2 havuç'), m('patates-cig', 150, '1 patates'), m('sogan', 110, '1 soğan'), m('sarimsak', 10, '2 diş'), m('zeytinyagi', 27, '2 yemek kaşığı'), m('domates', 240, '2 domates')],
     adimlar: ['Barbunyayı düdüklüde 20 dakika haşla.', 'Soğan, sarımsak, havuç ve patatesi yağda çevir, domatesi ekle.', 'Barbunyayı ekleyip 20 dakika pişir; soğuk servis et.'] },
+  ...KOC1_ANA,
 
   // ---------- Ara öğün ----------
   { id: 'elmali-yogurt', ad: 'Tarçınlı elmalı yoğurt', tur: 'ara', sure: 5, porsiyon: 1, etiket: ['hizli', 'ise'],
@@ -157,6 +292,7 @@ const HAM = [
   { id: 'suzme-cevizli', ad: 'Ballı cevizli süzme yoğurt', tur: 'ara', sure: 3, porsiyon: 1, etiket: ['hizli', 'protein', 'ise'],
     malzemeler: [m('suzme-yogurt-yagsiz', 150, '1 kase'), m('ceviz', 10, '2 ceviz içi'), m('bal', 5, 'yarım tatlı kaşığı')],
     adimlar: ['Yoğurdu kaseye al, ceviz ve balı ekle.'] },
+  ...KOC1_TATLI,
 
   // ---------- Yanında ----------
   { id: 'yan-ekmek', ad: 'Tam buğday ekmeği (1 dilim)', tur: 'yan', ogun: ['kahvalti', 'ogle', 'aksam'], sure: 0, porsiyon: 1, etiket: [], malzemeler: [m('tam-bugday-ekmek', 30, '1 dilim')], adimlar: [] },
@@ -197,6 +333,7 @@ const HAM = [
 
 // Tencereye giren tuz (gram, tarifin tamamı için). Ölçü: 1 çay kaşığı ≈ 3 g, 1 tatlı kaşığı ≈ 5 g.
 // Hafif sürüm: ana yemekte porsiyon başına ~0,75–1 g (4 porsiyonluk tencerede ~1 çay kaşığı); kahvaltı ve salatada tutam.
+export const VARSAYILAN_TUZ = TUZ_CK / 2; // çay kaşığının yarısı ≈ 1,5 g
 // Hazır besinlerin (ekmek, peynir, zeytin, ton balığı, humus, leblebi) kendi tuzu zaten veritabanı değerlerinde.
 export const TARIF_TUZ = {
   menemen: 1, 'sebzeli-omlet': 0.5, 'ispanakli-yumurta': 0.5, 'firin-mucver': 2, 'yumurtali-durum': 0.5,
@@ -205,6 +342,9 @@ export const TARIF_TUZ = {
   'tavuk-salata': 0.75, 'firin-somon': 1.5, 'levrek-bugulama': 1.5, 'kiymali-ispanak': 3, 'zeytinyagli-pirasa': 3,
   'karnabahar-nohut': 2, 'tavuk-sis': 3, 'etli-turlu': 4, 'tavuklu-sebze-corbasi': 4, 'ton-makarna': 2, 'yayla-corbasi': 4,
   'barbunya-pilaki': 4, 'bulgur-pilavi': 3, 'coban-salata': 1, cacik: 1.5, 'yesil-salata': 0.5, semizotu: 1.5, kisir: 4,
+  // Koç paketi 1 (KOC_PAKETI §1): belgedeki değerler eklenen tuzu içermez; varsayılan çay kaşığının yarısı (tarifin tamamına).
+  // Tatlılara (sütlaç, kabak tatlısı, fırın elma) tuz eklenmez.
+  ...Object.fromEntries([...KOC1_KAHVALTI, ...KOC1_ANA].map((t) => [t.id, VARSAYILAN_TUZ])),
 };
 export function tuzOlcusu(g) {
   if (g <= 1) return 'bir tutam';
@@ -222,9 +362,28 @@ export function tarifler() {
     const h = tarifHesapla({ malzemeler: t.malzemeler, porsiyon: t.porsiyon });
     // "Hızlı" etiketi süreden türetilir (≤20 dk), elle yazılmaz.
     const etiket = [...(t.sure > 0 && t.sure <= 20 && t.adimlar.length ? ['hizli'] : []), ...t.etiket.filter((e) => e !== 'hizli')];
-    return { ...t, etiket, ogun: t.ogun || TUR_OGUN[t.tur], deger: h.porsiyonDeger, porsiyonG: h.porsiyonG };
+    // Klasik sürüm aynı besin verisinden hesaplanır (karşılaştırma yalnız kaloriyle yapılır; tuz kaloriyi değiştirmez).
+    const hafif = t.hafif && { ...t.hafif, klasikDeger: t.hafif.klasik ? tarifHesapla(t.hafif.klasik).porsiyonDeger : null };
+    return { ...t, ...(hafif ? { hafif } : {}), etiket, ogun: t.ogun || TUR_OGUN[t.tur], deger: h.porsiyonDeger, porsiyonG: h.porsiyonG };
   });
   return _tarifler;
+}
+
+// Tarif kartının tek satırı: "Dükkândakinden 205 kcal az: tavuk yağsız marine edildi".
+// Fark 20 kcal'den azsa ya da tarif daha kalorili ise dürüstçe söyler: "Dükkândakinden hafif değil: 20 kcal fazla".
+export const HAFIF_ESIK = 20;
+export function hafifSatiri(t) {
+  const h = t?.hafif;
+  if (!h) return null;
+  if (!h.klasikDeger) return { hafif: true, baslik: 'Neden hafif', metin: h.neden, fark: null };
+  const fark = h.klasikDeger.k - t.deger.k;
+  // Sayı ile "kcal" arasında bölünmez boşluk: dar ekranda "20 / kcal fazla" diye kırılmasın.
+  const kc = (n) => `${n} kcal`;
+  const kiyas = `Karşılaştırma: ${h.klasik.ad}, ${kc(h.klasikDeger.k)}; bu tarif ${kc(t.deger.k)}.`;
+  if (fark >= HAFIF_ESIK) return { hafif: true, baslik: `${h.kiyas} ${kc(fark)} az: ${h.kisa}`, metin: h.neden, kiyas, varsayim: h.varsayim || '', fark };
+  const baslik = Math.abs(fark) <= 5 ? `${h.kiyas} hafif değil: kalorisi aynı`
+    : fark < 0 ? `${h.kiyas} hafif değil: ${kc(-fark)} fazla` : `${h.kiyas} yalnız ${kc(fark)} az`;
+  return { hafif: false, baslik, metin: h.neden, kiyas, varsayim: h.varsayim || '', fark };
 }
 export const tarifBul = (id) => tarifler().find((t) => t.id === id) || null;
 export const anaTarifler = () => tarifler().filter((t) => t.tur !== 'yan' || t.adimlar.length);
@@ -366,17 +525,28 @@ export function otomatikDoldur(bas, hedef, tohum = 0, naSinir = sodyumSiniri()) 
   const kah = tur('kahvalti'), ana = tur('ana'), ara = tur('ara');
   const gunler = {};
   const kullanim = {};
+  // Ana yemek havuzu: sırayla ikişer alınır; hafta içinde tekrar etmez. Sıradaki çift günü sığdıramazsa
+  // (ör. tansiyonda iki tuzlu ana yemek: lavaş lahmacun + tavuk dürüm) havuzdaki başka bir çift denenir.
+  let havuz = [...ana];
+  const CIFT_SINIRI = 10;
   planGunleri(bas).forEach((a, i) => {
+    if (havuz.length < 2) havuz = ana.filter((t) => !havuz.includes(t)).concat(havuz);
+    const ciftler = [];
+    for (let y = 1; y < havuz.length && ciftler.length < CIFT_SINIRI; y++) for (let x = 0; x < y && ciftler.length < CIFT_SINIRI; x++) ciftler.push([x, y]);
     let en = null;
-    for (let d = 0; d < kah.length * 2; d++) {
-      const k = { ...kullanim };
-      const sec = { kahvalti: kah[(i + d) % kah.length], ogle: ana[(2 * i) % ana.length], aksam: ana[(2 * i + 1) % ana.length], ara: ara[(i + Math.floor(d / 2)) % ara.length] };
-      const g = gunuDoldur(sec, hedef, k, naSinir);
-      if (gunUygun(g, hedef, naSinir)) { en = { g, k }; break; }
-      const puan = Math.abs(gunKcal(g) - hedef) / hedef + Math.max(0, gunNa(g) - naSinir) / naSinir;
-      if (!en || puan < en.puan) en = { g, k, puan };
+    for (const [x, y] of ciftler) {
+      for (let d = 0; d < kah.length * 2; d++) {
+        const k = { ...kullanim };
+        const sec = { kahvalti: kah[(i + d) % kah.length], ogle: havuz[x], aksam: havuz[y], ara: ara[(i + Math.floor(d / 2)) % ara.length] };
+        const g = gunuDoldur(sec, hedef, k, naSinir);
+        if (gunUygun(g, hedef, naSinir)) { en = { g, k, x, y, uygun: true }; break; }
+        const puan = Math.abs(gunKcal(g) - hedef) / hedef + Math.max(0, gunNa(g) - naSinir) / naSinir;
+        if (!en || puan < en.puan) en = { g, k, x, y, puan };
+      }
+      if (en?.uygun) break;
     }
     Object.assign(kullanim, en.k);
+    havuz = havuz.filter((_, j) => j !== en.x && j !== en.y);
     gunler[a] = en.g;
   });
   return gunler;

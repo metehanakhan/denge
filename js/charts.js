@@ -12,9 +12,12 @@ export const RENK = {
   // Durum yazıları: turuncu yazı Gün'de koyulaşır (#9A5B00, koordinatör 18:40 kararı a); dolgu ve nokta `ust` kalır.
   // metin: nötr durum yazısı (İnceleme 1, madde 8). Rapor kendi :root'unda --g-ust-yazi vermezse --g-ust'a düşer.
   ustYazi: 'var(--g-ust-yazi, var(--g-ust))', metin: 'var(--metin)',
+  // K3 (1.15.0): mercan yazı Gün'de koyulaşır (--g-saglik-yazi #B54A1F, AA). Yeşil yazı yalnız sağlık alt sayfalarında
+  // koyulaşır (--g-aralik-yazi orada tanımlı); başka ekranlarda --g-aralik'a düşer.
+  saglikYazi: 'var(--g-saglik-yazi, var(--g-saglik))', aralikYazi: 'var(--g-aralik-yazi, var(--g-aralik))',
 };
-// Durum yazısının rengi: turuncu bölge yazıda ustYazi'yi kullanır
-export const durumYaziRengi = (b) => (b === 'ust' ? RENK.ustYazi : RENK[b] || b);
+// Durum yazısının rengi: turuncu ve mercan bölge yazıda koyu yazı tonunu kullanır
+export const durumYaziRengi = (b) => (b === 'ust' ? RENK.ustYazi : b === 'saglik' ? RENK.saglikYazi : b === 'aralik' ? RENK.aralikYazi : RENK[b] || b);
 export const DURUM_AD = { aralik: 'Aralıkta', ust: 'Üstünde', alt: 'Altında' };
 const ESC = (s) => esc(String(s));
 
@@ -94,11 +97,20 @@ export function bolge(y, alt, ust) {
 }
 
 // Balon (son ya da seçili değer): 22 px, rx 11, 12 px 600; noktaya 1 px kılavuz
-function balon(x, y, yazi, { sol = 0, sag = 1e9, ust = 0 } = {}) {
-  const w = Math.round(yaziGenisligi(yazi, 12, 600) + 22);
+// Denetim 8 / C35: engel ([{ x, y }], ör. tartı noktaları ve trend) verilirse balon onları örtmeyen ilk yere konur:
+// üstte, altta, daha yukarıda, daha aşağıda; hiçbiri boş değilse eski yer (üst, sığmazsa alt).
+export function balonYeri(x, y, w, { sol = 0, sag = 1e9, ust = 0, alt = 1e9, engel = null } = {}) {
   const bx = Math.max(sol, Math.min(sag - w, x - w / 2));
-  const yukarida = y - 46 >= ust;
-  const by = yukarida ? y - 46 : y + 14;
+  const varsayilan = y - 46 >= ust ? y - 46 : y + 14;
+  if (!engel?.length) return { bx, by: varsayilan };
+  const bos = (by) => by >= ust && by + 22 <= alt && !engel.some((p) => p.x >= bx - 5 && p.x <= bx + w + 5 && p.y >= by - 5 && p.y <= by + 27);
+  const by = [y - 46, y + 14, y - 70, y + 38, y - 94].find(bos);
+  return { bx, by: by ?? varsayilan };
+}
+function balon(x, y, yazi, { sol = 0, sag = 1e9, ust = 0, alt = 1e9, engel = null } = {}) {
+  const w = Math.round(yaziGenisligi(yazi, 12, 600) + 22);
+  const { bx, by } = balonYeri(x, y, w, { sol, sag, ust, alt, engel });
+  const yukarida = by < y;
   const kil = yukarida ? `<line class="g-kilavuz" x1="${f1(x)}" x2="${f1(x)}" y1="${f1(by + 24)}" y2="${f1(y - 7)}"/>` : `<line class="g-kilavuz" x1="${f1(x)}" x2="${f1(x)}" y1="${f1(y + 7)}" y2="${f1(by - 2)}"/>`;
   return `${kil}<g class="g-balon" transform="translate(${f1(bx)} ${f1(by)})"><rect width="${w}" height="22" rx="11"/><text x="${w / 2}" y="15" text-anchor="middle">${ESC(yazi)}</text></g>`;
 }
@@ -137,7 +149,7 @@ const svgAc = (W, H, etiket, sinif = '') => `<svg class="g-svg ${sinif}" width="
  */
 export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = 'dogrusal', renk = null, r = 2.6, sonBalon = true, birim = '', basamak = 1,
   genislik = 328, yukseklik = 200, baslangic = null, bitis = null, sonEtiket = null, etiket = 'Grafik', bos = 'Henüz veri yok.', yEtiket = null, yCizgiler = null, durumAdlari = DURUM_AD, statik = false, deger: degerFn = null, yEnCok = birim === '%' ? 100 : null,
-  trend = null, yAralik = null } = {}) {
+  trend = null, yAralik = null, soluBant = false } = {}) {
   const N = noktalar.filter((p) => Number.isFinite(p.y));
   if (N.length < 2) return azVeri(bos, { yukseklik: Math.min(yukseklik, 140) });
   const W = Math.max(200, Math.round(genislik)), H = yukseklik;
@@ -157,7 +169,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   // trend: [{ t, y }] verilirse noktalar soluk, trend çizgisi üstte (İnceleme 3, madde 3). yAralik: [alt, üst] verilirse
   // y ekseni yalnız bundan (veriden) kurulur; bant ve koridor ekseni genişletemez, çizim alanına kırpılır.
   const TR = trend?.filter((p) => Number.isFinite(p.y) && p.t >= bas && p.t <= bit) || null;
-  const ys = yAralik ? [...yAralik] : N.map((p) => p.y).concat(bant && !renk ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : [], TR ? TR.map((p) => p.y) : []);
+  const ys = yAralik ? [...yAralik] : N.map((p) => p.y).concat(bant && (!renk || soluBant) ? [bant.alt, bant.ust] : [], kor ? kor.flatMap((k) => [k.alt, k.ust]) : [], TR ? TR.map((p) => p.y) : []);
   let mn = Math.min(...ys), mx = Math.max(...ys);
   const pay = yAralik ? 0 : (mx - mn) * 0.12 || Math.abs(mx) * 0.05 || 1;
   // Yüzde ekseni en çok %100 (İnceleme 1, madde 4: SpO2 ekseni %102 gösteriyordu); yEnCok ile başka tavan da verilir
@@ -183,8 +195,10 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   if (yCizgiler) for (const v of yCizgiler) svg += `<text class="g-ek" x="${gx1 + 2}" y="${f1(y(v) + 4)}">${ESC(sayiYaz(v))}</text>`;
   else { const cz = g.cizgiler.slice(0, 5), et = tekilEtiketler(cz, yaz); cz.forEach((v, i) => { svg += `<line class="g-izgara" x1="${gx0}" x2="${gx1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>${et[i] == null ? '' : `<text class="g-ek" x="${gx1 + 8}" y="${f1(y(v) + 4)}">${ESC(et[i])}</text>`}`; }); }
   // Bant ya da koridor
-  if (bant && !renk && !kor?.length) {
-    svg += `<rect class="g-hedef-bant" x="${gx0}" y="${f1(y(bant.ust))}" width="${gx1 - gx0 - 6}" height="${f1(Math.max(2, y(bant.alt) - y(bant.ust)))}" rx="6"/>`;
+  // Sıra 10: soluBant, tek renkli (renk) çizgide bandı soluk çizer (İlerleme kalori kartı, 1. hafta: noktalar bölge rengi almaz)
+  if (bant && (!renk || soluBant) && !kor?.length) {
+    // Denetim 8 / C34: bant çizim alanının tamamı (son noktanın ötesine, y etiketlerine kadar); son noktadan önce bitmez
+    svg += `<rect class="g-hedef-bant${soluBant ? ' g-soluk-bant' : ''}" x="${gx0}" y="${f1(y(bant.ust))}" width="${gx1 - gx0}" height="${f1(Math.max(2, y(bant.alt) - y(bant.ust)))}" rx="6"/>`;
   }
   if (kor?.length >= 2) {
     const ustY = kor.map((k) => `${f1(x(k.t))} ${f1(y(k.ust))}`), altY = kor.map((k) => `${f1(x(k.t))} ${f1(y(k.alt))}`);
@@ -218,7 +232,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   const son = P.at(-1);
   veri += `<circle class="g-son" cx="${f1(son.x)}" cy="${f1(son.yy)}" r="5" style="fill:${rk(son.b)}"/>`;
   svg += `<g class="g-veri">${veri}</g>`;
-  if (sonBalon) svg += `<g class="g-son-balon">${balon(son.x, son.yy, dfn(son.y), { sol: 0, sag: gx1 + 6, ust: 0 })}</g>`;
+  if (sonBalon) svg += `<g class="g-son-balon">${balon(son.x, son.yy, dfn(son.y), { sol: 0, sag: gx1 + 6, ust: 0, alt: H - 18, engel: [...P.slice(0, -1).map((p) => ({ x: p.x, y: p.yy })), ...(TR || []).map((p) => ({ x: x(p.t), y: y(p.y) }))] })}</g>`;
   // X etiketleri
   const sonE = sonEtiket || kisaTarih(bit);
   const ortaT = (() => { const n = Math.round(gunTop / 2); const d = new Date(Date.UTC(...bas.split('-').map((v, i) => (i === 1 ? v - 1 : +v)))); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); })();
@@ -300,7 +314,7 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, durum
   const liste = [], yazilar = [];
   degerler.forEach((v, i) => {
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
-    const suruyor = i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez
+    const suruyor = Array.isArray(devam) ? devam.includes(i) : i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez (Sıra 9: dizi de olur)
     const b = bant && Number.isFinite(v) && !suruyor ? bolge(v, bant.alt, bant.ust) : null;
     // durumsuz (Sıra 0, kayıt modu): kutu boyu yalnız ölçek; tik, "Hedefte" ve hedef çizgisi yok
     const tam = !durumsuz && Number.isFinite(v) && !suruyor && (bant ? b === 'aralik' : v >= hedef);
@@ -339,11 +353,12 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, durum
  * ortalama7: 7 günlük kayan ortalama çizgisi (beyaz 2 px). etiketler: üç etiket [ilk, orta, son].
  * Çubuk en çok 10 px (az günde geniş blok olmaz). ustSinir: üst sınır (ör. DSÖ 25 g şeker) kesikli çizgi + "25 g" yazısı;
  * sınırı aşan çubuk üst bölge renginde. tamSayi: ızgara adımı en az 1 (dilim, bardak gibi sayılan birimler).
+ * enGenis: çubuğun en çok genişliği (C30: İlerleme'nin ilk haftasındaki 7 günlük adım çubukları 16 px).
  */
-export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi = false, etiketler = ['', '', ''], simdi = null, ortalama7 = false, birim = 'adım', renk = null, genislik = 328, yukseklik = 150, etiket = 'Grafik', bos = 'Bu dönemde veri yok.', noktaEtiket = (i) => String(i), deger: degerFn = null }) {
+export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi = false, etiketler = ['', '', ''], simdi = null, ortalama7 = false, birim = 'adım', renk = null, genislik = 328, yukseklik = 150, etiket = 'Grafik', bos = 'Bu dönemde veri yok.', noktaEtiket = (i) => String(i), deger: degerFn = null, enGenis = 10 }) {
   const W = Math.max(220, Math.round(genislik)), H = yukseklik, etiketAlani = 34;
   if (!degerler.some((v) => Number.isFinite(v) && v > 0)) return azVeri(bos, { yukseklik: Math.min(yukseklik, 110) });
-  const n = degerler.length, x0 = 0, x1 = W - etiketAlani, slot = (x1 - x0) / n, bw = Math.max(1.5, Math.min(10, slot - 2));
+  const n = degerler.length, x0 = 0, x1 = W - etiketAlani, slot = (x1 - x0) / n, bw = Math.max(1.5, Math.min(enGenis, slot - 2));
   const ust = 12, alt = H - 22;
   const mx = Math.max(hedef || 0, ustSinir || 0, ...degerler.map((v) => (Number.isFinite(v) ? v : 0)), 1);
   let g = guzelAralik(0, mx * 1.08, 3);
@@ -459,38 +474,81 @@ export function miniBolge(degerler, { bant = null, koridor = null, renk = 'var(-
 }
 
 /**
- * İlk hafta (İnceleme 3, madde 3): tartı noktaları yan yana, tarih sırasıyla, eşit aralıkla; değerleri küçük ve birimiyle.
- * Çizgi ve bant yok. Yükseklik değere göre (yAralik, en az 1,5 kg; calc.js kiloOzeti). Son nokta dolu.
- * Etiketler sığmazsa sırayla üstte / altta; o da sığmazsa yalnız ilk ve son.
+ * Zaman şeridi (Z6-F5 beden takvimi): yatay gün ekseni, solda bugün noktası, beden geçiş noktaları ve her geçişin
+ * belirsizlik aralığı soluk bant (beklenen yol bandının rengi, `g-koridor`). Etiketler: noktanın üstünde beden, altında
+ * tarih ("Bugün", "14 Şub"); çakışan etiket düşer, hiçbiri kesilmez. Etkileşim yok (bilgi şeridi).
+ * simdiki: bugünkü beden adı; gecisler: [{ beden, gun, erken, gec, tarih }] (gün: bugünden sonraki gün; gec null → bant
+ * eksenin sonuna uzar); ufuk: eksenin son günü (şeritler arası ortak ölçek için dışarıdan verilir).
  */
-export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)', genislik = 300, yukseklik = 72, etiket = '', basamak = 1, birim = 'kg' } = {}) {
-  const N = (noktalar || []).filter((p) => Number.isFinite(p.kg));
-  const W = Math.max(80, Math.round(genislik)), H = yukseklik;
-  if (!N.length) return '';
-  const yaz = (v) => `${sayiYaz(v, basamak)}${birim ? ' ' + birim : ''}`;
-  const ew = Math.max(...N.map((p) => yaziGenisligi(yaz(p.kg), 11, 600)));
-  const pay = Math.ceil(ew / 2) + 2;
-  const xs = N.length === 1 ? [W / 2] : N.map((_, i) => pay + (i / (N.length - 1)) * (W - 2 * pay));
-  const ara = N.length > 1 ? xs[1] - xs[0] : Infinity;
-  // 6 ve daha çok noktada yalnız ilk ve son tartının değeri yazılır (koordinatör denetimi 5: zikzak etiket kalabalığı)
-  const kip = N.length >= 6 ? 'uclar' : ara >= ew + 6 ? 'ust' : ara * 2 >= ew + 6 ? 'sira' : 'uclar';
-  const [mn, mx] = yAralik || [Math.min(...N.map((p) => p.kg)) - 0.75, Math.max(...N.map((p) => p.kg)) + 0.75];
-  const ust = 18, alt = H - (kip === 'sira' ? 18 : 8);
-  const y = (v) => alt - ((Math.max(mn, Math.min(mx, v)) - mn) / (mx - mn || 1)) * (alt - ust);
-  let s = `<svg class="g-svg g-tartilar" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">`;
-  N.forEach((p, i) => {
-    const cx = xs[i], cy = y(p.kg), sonMu = i === N.length - 1;
-    s += sonMu ? `<circle class="g-son" cx="${f1(cx)}" cy="${f1(cy)}" r="4.5" style="fill:${renk}"/>` : `<circle class="g-nokta" cx="${f1(cx)}" cy="${f1(cy)}" r="3" style="stroke:${renk}"/>`;
-    if (kip === 'uclar' && i && !sonMu) return;
-    const asagi = kip === 'sira' && i % 2 === 1;
-    s += `<text class="${sonMu ? 'g-ekb' : 'g-ek'}" x="${f1(cx)}" y="${f1(asagi ? cy + 17 : cy - 9)}" text-anchor="middle">${ESC(yaz(p.kg))}</text>`;
-  });
+export function zamanSeridi({ simdiki = '', gecisler = [], ufuk = null, genislik = 328, etiket = 'Zaman şeridi' }) {
+  const W = Math.max(200, Math.round(genislik)), H = 62, x0 = 8, x1 = W - 8, yS = 30;
+  const son = Math.max(1, ...gecisler.map((g) => g.gec ?? g.gun));
+  const D = ufuk || son;
+  const x = (g) => x0 + (Math.max(0, Math.min(D, g)) / D) * (x1 - x0);
+  let s = `<svg class="g-svg g-zaman" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">`;
+  s += `<line class="g-zaman-yol" x1="${x0}" x2="${x1}" y1="${yS}" y2="${yS}"/>`;
+  for (const g of gecisler) {
+    const a = x(g.erken ?? g.gun), b = g.gec != null ? x(g.gec) : x1 + 4;
+    const sol = Math.min(a, x(g.gun) - 5), sag = Math.max(b, x(g.gun) + 5);
+    s += `<rect class="g-koridor" x="${f1(sol)}" y="${yS - 9}" width="${f1(sag - sol)}" height="18" rx="9"/>`;
+  }
+  // Noktalar: bugün metin renginde, geçişler beklenen yol renginde; ikisi de "son nokta" halkasıyla
+  s += `<circle class="g-son" cx="${f1(x(0))}" cy="${yS}" r="5" style="fill:var(--metin)"/>`;
+  for (const g of gecisler) s += `<circle class="g-son" cx="${f1(x(g.gun))}" cy="${yS}" r="5" style="fill:var(--g-bant)"/>`;
+  // Etiketler öncelik sırasıyla yerleşir: ilk geçiş, bugün, sonraki geçişler. Kenarda sola/sağa yaslanır; yerleşmiş
+  // bir etikete binen düşer (yakın ilk geçiş bugünün etiketini düşürür; bugün noktası lejantta da var)
+  const sira = (liste, y, sinif) => {
+    const yer = [];
+    for (const [xx, yazi] of liste) {
+      if (!yazi) continue;
+      const w = yaziGenisligi(yazi, 11, sinif === 'g-ekb' ? 600 : 400);
+      let sol = xx - w / 2, cap = 'middle', tx = xx;
+      if (sol < 0) { sol = 0; cap = 'start'; tx = 0; } else if (xx + w / 2 > W) { sol = W - w; cap = 'end'; tx = W; }
+      if (yer.some((e) => sol < e.sag + 6 && sol + w > e.sol - 6)) continue;
+      yer.push({ sol, sag: sol + w, html: `<text class="${sinif}" x="${f1(tx)}" y="${y}" text-anchor="${cap}">${ESC(yazi)}</text>` });
+    }
+    return yer.sort((a, b) => a.sol - b.sol).map((e) => e.html).join('');
+  };
+  const oncelik = (bugun, f) => { const l = gecisler.map((g) => [x(g.gun), f(g)]); return [...l.slice(0, 1), [x(0), bugun], ...l.slice(1)]; };
+  s += sira(oncelik(simdiki, (g) => g.beden), 14, 'g-ekb');
+  // g.tarihYazi verilmişse o yazılır (beden takvimi: uzak tarihte yıl, geçmiş tarih boş)
+  s += sira(oncelik('Bugün', (g) => g.tarihYazi ?? (g.tarih ? kisaTarih(g.tarih) : '')), 56, 'g-ek');
   return s + '</svg>';
 }
 
 /**
+ * İlk hafta (İnceleme 3, madde 3; Denetim 8 / C8): tartı noktaları tarih sırasıyla, eşit aralıkla; noktaları ince bir çizgi
+ * bağlar, ilk tartının hizasında hedef yönüne (sağa) uzanan kesikli taban çizgisi durur: noktalar onun altına inerse
+ * kilo hedef yönünde gidiyordur. Etiket noktaların üstünde değil; yalnız son değer, son noktanın sağında.
+ * Yükseklik değere göre (yAralik, en az 1,5 kg; calc.js kiloOzeti). Son nokta dolu. Bant yok.
+ */
+export function tartiNoktalari(noktalar, { yAralik = null, renk = 'var(--g-bant)', genislik = 300, yukseklik = 44, etiket = '', basamak = 1, birim = 'kg' } = {}) {
+  const N = (noktalar || []).filter((p) => Number.isFinite(p.kg));
+  const W = Math.max(80, Math.round(genislik)), H = yukseklik;
+  if (!N.length) return '';
+  const yaz = (v) => `${sayiYaz(v, basamak)}${birim ? ' ' + birim : ''}`;
+  const sonYazi = yaz(N.at(-1).kg);
+  const sag = W - Math.ceil(yaziGenisligi(sonYazi, 11, 600)) - 12; // son noktanın sağında etiket payı
+  const sol = 6;
+  const xs = N.length === 1 ? [sol] : N.map((_, i) => sol + (i / (N.length - 1)) * (sag - sol));
+  const [mn, mx] = yAralik || [Math.min(...N.map((p) => p.kg)) - 0.75, Math.max(...N.map((p) => p.kg)) + 0.75];
+  const ust = 7, alt = H - 7;
+  const y = (v) => alt - ((Math.max(mn, Math.min(mx, v)) - mn) / (mx - mn || 1)) * (alt - ust);
+  const y0 = y(N[0].kg);
+  let s = `<svg class="g-svg g-tartilar" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}">`;
+  s += `<line class="g-taban" x1="${f1(sol)}" y1="${f1(y0)}" x2="${f1(sag)}" y2="${f1(y0)}"/>`;
+  if (N.length > 1) s += `<polyline class="g-tarti-cizgi" points="${N.map((p, i) => `${f1(xs[i])},${f1(y(p.kg))}`).join(' ')}" style="stroke:${renk}"/>`;
+  N.forEach((p, i) => {
+    const cx = xs[i], cy = y(p.kg);
+    s += i === N.length - 1 ? `<circle class="g-son" cx="${f1(cx)}" cy="${f1(cy)}" r="4.5" style="fill:${renk}"/>` : `<circle class="g-nokta" cx="${f1(cx)}" cy="${f1(cy)}" r="3" style="stroke:${renk}"/>`;
+  });
+  const sx = xs.at(-1) + 9, sy = Math.max(11, Math.min(H - 3, y(N.at(-1).kg) + 4));
+  return s + `<text class="g-ekb" x="${f1(sx)}" y="${f1(sy)}" text-anchor="start">${ESC(sonYazi)}</text></svg>`;
+}
+
+/**
  * Kilo kartlarının ortak metinleri (Bugün, İlerleme, haftalık özet; calc.js kiloOzeti'nden). Her sayıda birim, virgüllü ondalık.
- * deger: son tartı. alt: ilk haftada "ilk tartıdan −0,9 kg" (tek tartıda "ilk tartın"), sonra "trend 119,8 kg".
+ * deger: son tartı. alt: ilk haftada "ilk tartıdan −0,9 kg" (tek tartıda "ilk tartın"), sonra "trend 113,8 kg".
  * not: ilk haftanın tek satırı. cip: haftalık değişim ("−0,6 kg bu hafta"); cipSinif 'iyi' yalnız azalışta (artış ve
  * değişmeme nötr, asla kırmızı). etiket: tartı noktalarının ekran okuyucu özeti.
  */
@@ -523,7 +581,8 @@ export function grafikBasi({ baslik, donem = '', deger = '', birim = '', aciklam
 }
 
 /** Lejant: [{ tur: 'bant'|'nokta'|'kutu'|'cizgi', renk, ad }] */
-export const lejant = (l) => `<div class="g-lejant">${l.map((x) => `<span><i class="g-lj-${x.tur || 'nokta'}" style="${x.tur === 'kutu' ? '' : `background:${x.renk}`}"></i>${x.ad}</span>`).join('')}</div>`;
+// izgara: öğeler iki sütunlu ızgarada (Denetim 8 / C35: 4 öğeli kilo lejantı iki satıra kırılınca "Altında" tek kalıyordu)
+export const lejant = (l, { izgara = false } = {}) => `<div class="g-lejant${izgara ? ' g-lejant-izgara' : ''}">${l.map((x) => `<span><i class="g-lj-${x.tur || 'nokta'}" style="${x.tur === 'kutu' ? '' : `background:${x.renk}`}"></i>${x.ad}</span>`).join('')}</div>`;
 
 /** Dönem seçici: ‹ 1A 3A 6A 1Y › */
 export function donemSecici(secili, { oncekiVar = true, sonrakiVar = false } = {}) {

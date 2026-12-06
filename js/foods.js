@@ -253,7 +253,7 @@ export const FOODS = [
 
   // ---------- İçecekler ----------
   { id: "cay-sekersiz", ad: "Çay (şekersiz)", kat: "İçecekler", k: 1, p: 0, c: 0.2, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100], ["1 kupa", 250]] },
-  { id: "cay-sekerli", ad: "Çay (1 küp şekerli)", kat: "İçecekler", k: 13, p: 0, c: 3.2, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100]] },
+  { id: "cay-sekerli", ad: "Çay (1 küp şekerli)", kat: "İçecekler", k: 12, p: 0, c: 3, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100]] },
   { id: "turk-kahvesi-sade", ad: "Türk kahvesi (sade)", kat: "İçecekler", k: 4, p: 0.2, c: 0.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
   { id: "turk-kahvesi-sekerli", ad: "Türk kahvesi (orta şekerli)", kat: "İçecekler", k: 20, p: 0.2, c: 4.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
   { id: "filtre-kahve", ad: "Filtre kahve / americano (sade)", kat: "İçecekler", k: 2, p: 0.1, c: 0.3, f: 0, l: 0, s: 2, por: [["1 kupa", 250], ["1 bardak (orta)", 350]] },
@@ -362,8 +362,8 @@ export const FOODS = [
   { id: "patlamis-misir-sade", ad: "Patlamış mısır (yağsız, sade)", kat: "Kuruyemiş & Atıştırmalık", k: 387, p: 13, c: 64, f: 4.5, l: 14.5, s: 8, por: [["1 kase", 25]] },
 
   // ---------- Yağ, Sos & Ek ----------
-  { id: "zeytinyagi", ad: "Zeytinyağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 2, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13]] },
-  { id: "ayicek-yagi", ad: "Ayçiçek yağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 0, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13]] },
+  { id: "zeytinyagi", ad: "Zeytinyağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 2, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13.5]] },
+  { id: "ayicek-yagi", ad: "Ayçiçek yağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 0, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13.5]] },
   { id: "tereyagi", ad: "Tereyağı", kat: "Yağ, Sos & Ek", k: 717, p: 0.9, c: 0.1, f: 81, l: 0, s: 11, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
   { id: "margarin", ad: "Margarin", kat: "Yağ, Sos & Ek", k: 720, p: 0.2, c: 0.7, f: 80, l: 0, s: 500, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
   { id: "mayonez", ad: "Mayonez", kat: "Yağ, Sos & Ek", k: 680, p: 1, c: 0.6, f: 75, l: 0, s: 600, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
@@ -371,7 +371,7 @@ export const FOODS = [
   { id: "ketcap", ad: "Ketçap", kat: "Yağ, Sos & Ek", k: 101, p: 1, c: 23, f: 0.1, l: 0.3, s: 900, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 15]] },
   { id: "hardal", ad: "Hardal", kat: "Yağ, Sos & Ek", k: 66, p: 4, c: 5.8, f: 3.3, l: 3.3, s: 1100, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 15]] },
   { id: "soya-sosu", ad: "Soya sosu", kat: "Yağ, Sos & Ek", k: 53, p: 8, c: 4.9, f: 0.6, l: 0.8, s: 5500, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 16]] },
-  { id: "seker", ad: "Şeker (toz/küp)", kat: "Yağ, Sos & Ek", k: 387, p: 0, c: 100, f: 0, l: 0, s: 1, por: [["1 küp", 4], ["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 12]] },
+  { id: "seker", ad: "Şeker (toz/küp)", kat: "Yağ, Sos & Ek", k: 387, p: 0, c: 100, f: 0, l: 0, s: 1, por: [["1 küp", 2.8], ["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 12]] },
   { id: "tahin", ad: "Tahin", kat: "Yağ, Sos & Ek", k: 595, p: 17, c: 21, f: 54, l: 9.3, s: 115, por: [["1 tatlı kaşığı", 7], ["1 yemek kaşığı", 15]] },
   { id: "fistik-ezmesi", ad: "Fıstık ezmesi", kat: "Yağ, Sos & Ek", k: 588, p: 25, c: 20, f: 50, l: 6, s: 350, por: [["1 tatlı kaşığı", 8], ["1 yemek kaşığı", 16]] },
   { id: "nar-eksisi", ad: "Nar ekşisi", kat: "Yağ, Sos & Ek", k: 290, p: 0.5, c: 72, f: 0, l: 0, s: 30, por: [["1 tatlı kaşığı", 7], ["1 yemek kaşığı", 15]] },
@@ -389,6 +389,11 @@ export const FOODS = [
   { id: "pirinc-cig", ad: "Pirinç (çiğ)", kat: "Ekmek & Tahıl", k: 365, p: 7.1, c: 80, f: 0.7, l: 1.3, s: 5, por: [["1 su bardağı", 180], ["1 yemek kaşığı", 13]] },
   { id: "bulgur-cig", ad: "Bulgur (çiğ, pilavlık)", kat: "Ekmek & Tahıl", k: 342, p: 12.3, c: 75.9, f: 1.3, l: 18.3, s: 17, por: [["1 su bardağı", 160], ["1 yemek kaşığı", 11]] },
   { id: "makarna-cig", ad: "Makarna (çiğ, kuru)", kat: "Ekmek & Tahıl", k: 371, p: 13, c: 74.7, f: 1.5, l: 3.2, s: 6, por: [["1 paket", 500], ["1 su bardağı", 100]] },
+  // G penceresi (görsel tarifler) malzemeleri, USDA FoodData Central SR Legacy.
+  // FDC 168936 "Wheat flour, white, all-purpose, enriched, bleached".
+  { id: "bugday-unu", ad: "Buğday unu (beyaz)", kat: "Ekmek & Tahıl", k: 364, p: 10.3, c: 76.3, f: 1, l: 2.7, s: 2, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 120]] },
+  // FDC 169698 "Cornstarch".
+  { id: "misir-nisastasi", ad: "Mısır nişastası", kat: "Ekmek & Tahıl", k: 381, p: 0.3, c: 91.3, f: 0.1, l: 0.9, s: 9, por: [["1 yemek kaşığı", 8], ["1 su bardağı", 130]] },
   { id: "dana-kiyma-cig", ad: "Dana kıyma (çiğ, orta yağlı)", kat: "Et, Tavuk & Balık", k: 215, p: 18.6, c: 0, f: 15, l: 0, s: 66, por: [["250 g paket", 250], ["500 g paket", 500]] },
   { id: "dana-kusbasi-cig", ad: "Dana kuşbaşı (çiğ)", kat: "Et, Tavuk & Balık", k: 158, p: 21, c: 0, f: 8.2, l: 0, s: 62, por: [["250 g paket", 250], ["500 g paket", 500]] },
   { id: "tavuk-gogsu-cig", ad: "Tavuk göğsü (çiğ, derisiz)", kat: "Et, Tavuk & Balık", k: 120, p: 22.5, c: 0, f: 2.6, l: 0, s: 45, por: [["1 adet (yarım göğüs)", 170], ["500 g paket", 500]] },
@@ -403,4 +408,13 @@ export const FOODS = [
   { id: "patlican-cig", ad: "Patlıcan (çiğ)", kat: "Sebze", k: 25, p: 1, c: 5.9, f: 0.2, l: 3, s: 2, por: [["1 adet (orta)", 250]] },
   { id: "taze-fasulye-cig", ad: "Taze fasulye (çiğ)", kat: "Sebze", k: 31, p: 1.8, c: 7, f: 0.2, l: 2.7, s: 6, por: [["1 kg", 1000], ["1 avuç", 60]] },
   { id: "tam-bugday-unu", ad: "Tam buğday unu", kat: "Ekmek & Tahıl", k: 340, p: 13.2, c: 72, f: 2.5, l: 10.7, s: 2, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 120]] },
+  // Koç paketi 1 (KOC_PAKETI §1) malzemeleri, USDA FoodData Central SR Legacy; değerler 6 Aralık 2026'da FDC API'sinden doğrulandı.
+  // FDC 169393 "Grape leaves, canned": salamura yaprak; lif 9,9 g ve sodyum 2.850 mg kayıttan (yıkamak sodyumu bir miktar azaltır, hesap yıkanmamış değerle).
+  { id: "asma-yapragi-salamura", ad: "Asma yaprağı (salamura, süzülmüş)", kat: "Sebze", k: 69, p: 4.27, c: 11.7, f: 1.97, l: 9.9, s: 2850, por: [["10 yaprak", 40], ["1 kavanoz (süzülmüş)", 300]] },
+  // FDC 172791 "Phyllo dough": yufkaya en yakın kayıt.
+  { id: "yufka", ad: "Yufka (taze)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["1 yufka", 120], ["Yarım yufka", 60]] },
+  // FDC 169975 "Cabbage, raw".
+  { id: "lahana-cig", ad: "Beyaz lahana (çiğ)", kat: "Sebze", k: 25, p: 1.28, c: 5.8, f: 0.1, l: 2.5, s: 18, por: [["1 yaprak", 30], ["1 orta lahana", 900]] },
+  // FDC 168448 "Pumpkin, raw".
+  { id: "balkabagi-cig", ad: "Bal kabağı (çiğ)", kat: "Sebze", k: 26, p: 1, c: 6.5, f: 0.1, l: 0.5, s: 1, por: [["1 dilim", 150], ["1 kase (küp)", 120]] },
 ];

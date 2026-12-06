@@ -9,8 +9,8 @@ import { sonOlcumler, belBoy, yagDurumu, kayitModu } from './calc.js';
 import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket } from './ui.js';
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
-import { mankenVeri, klipYolu, KLIPLI, yakinYol, seviyeBki, karisim } from './manken.js';
-import { SAHIP, ORTA_AD, ADIMLAR, ogrenMetni, adimGorselleri, etiketYonu, kutuIcineIt } from './olcumIcerik.js';
+import { mankenVeri, klipYolu, KLIPLI, yakinYol, seviyeBki, karisim, bedenKlipVar, bedenMedya } from './manken.js';
+import { SAHIP, ORTA_AD, ADIMLAR, BEDEN_BUL, ogrenMetni, adimGorselleri, etiketYonu, kutuIcineIt } from './olcumIcerik.js';
 import { olcuKaydet, ortalama, TEMEL_BOLGELER, YANLIS_METIN } from './views/vucut.js';
 
 let konumSoz = null;
@@ -81,7 +81,12 @@ export function olcumAc(id, { liste = null } = {}) {
   function ogrenCiz() {
     const m = ogrenMetni(r, cins);
     const g = adimGorselleri(cins, r.id, tema());
-    const klipli = KLIPLI.includes(r.id);
+    // Sıra 17: gövde klibi (erkek manken) varsa o; yoksa eski temel 4 bölge klibi ya da yakın çekim durağanı
+    const yeniKlip = bedenKlipVar(r.id, cins);
+    const klipli = yeniKlip || KLIPLI.includes(r.id);
+    const kaynaklar = yeniKlip
+      ? `<source src="${bedenMedya(r.id, tema(), '.webm')}" type="video/webm"><source src="${bedenMedya(r.id, tema(), '.mp4')}" type="video/mp4">`
+      : `<source src="${klipYolu(cins, r.id, tema(), 'mp4')}" type="video/mp4"><source src="${klipYolu(cins, r.id, tema(), 'webm')}" type="video/webm">`;
     // Metin alanı bütün vücut bölgelerinin üç adımının en uzununa göre yer ayırır: adım ya da bölge değişince medya boyu
     // zıplamasın, her bölgede medya aynı genişlikte olsun (koordinatör denetimi 5: Omuz 287 px, Pazu 318 px idi)
     const metinler = TUM_BOLGELER.filter((b) => !b.giyim && (b.adimlar || b.id === r.id)).map((b) => ogrenMetni(b, cins));
@@ -89,7 +94,7 @@ export function olcumAc(id, { liste = null } = {}) {
     kok.innerHTML = `${ust()}
       <div class="om-medya-yer"><figure class="om-medya${klipli ? ' klipli' : ''}" data-om-medya>
         ${klipli ? `<video muted playsinline preload="auto" width="720" height="720" aria-hidden="true">
-          <source src="${klipYolu(cins, r.id, tema(), 'mp4')}" type="video/mp4"><source src="${klipYolu(cins, r.id, tema(), 'webm')}" type="video/webm"></video>` : ''}
+          ${kaynaklar}</video>` : ''}
         <img class="om-poster" alt="" decoding="async">
         <div class="om-kaplama" data-om-kaplama></div>
         <button type="button" class="klip-oynat" data-om-oynat aria-label="Oynat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg></button>
@@ -104,7 +109,16 @@ export function olcumAc(id, { liste = null } = {}) {
     const poster = kok.querySelector('.om-poster');
     const kaplama = kok.querySelector('[data-om-kaplama]');
     const oynat = kok.querySelector('[data-om-oynat]');
-    poster.addEventListener('error', () => { if (!poster.dataset.yedek) { poster.dataset.yedek = '1'; poster.src = yakinYol(cins, r.id, 'dogru'); } });
+    // Görsel yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) mevcut çizim: yakın çekim, adımın kırpmasıyla
+    poster.addEventListener('error', () => {
+      if (poster.dataset.yedek) return;
+      poster.dataset.yedek = '1';
+      const medya = kok.querySelector('[data-om-medya]');
+      const k = ADIMLAR[adim][0];
+      if (medya && g[k].yedekKirp) medya.dataset.kirp = g[k].yedekKirp;
+      poster.src = yakinYol(cins, r.id, 'dogru');
+      if (k === 'bul' && yeniKlip && !hataGoster) bulKaplama().then((h) => { if (ADIMLAR[adim][0] === 'bul' && !hataGoster) { kaplama.innerHTML = h; etiketYerlestir(medya); } });
+    });
     let bolum = null;
     const dongu = () => {
       if (!video || !bolum || video.paused) return;
@@ -140,7 +154,16 @@ export function olcumAc(id, { liste = null } = {}) {
       etiketYerlestir(medya);
     };
     const bulKaplama = async () => {
-      if (KLIPLI.includes(r.id)) {
+      // Sıra 17: gövde klibinin "Bul" karesi; nirengi noktaları render'dan (klip_olcu.py). Yedek görselde aşağıdaki yol.
+      const yb = yeniKlip && !poster.dataset.yedek ? BEDEN_BUL[r.id] : null;
+      if (yb) {
+        const nokta = yb.isaret.map(([ad, x, y]) => `<span class="om-nokta" style="left:${x * 100}%;top:${y * 100}%"><i></i><span>${esc(ad)}</span></span>`).join('');
+        if (!yb.cizgi || !ORTA_AD[r.id] || r.id === 'boyun') return nokta;
+        const [x1, y1, x2] = yb.cizgi;
+        return `<svg class="om-cizgi" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y1 * 100}"/></svg>
+          <span class="om-etiket yesil" style="left:${Math.min(x2, 0.97) * 100}%;top:${y1 * 100}%">${ORTA_AD[r.id]}</span>${nokta}`;
+      }
+      if (!yeniKlip && KLIPLI.includes(r.id)) {
         const k = (await klipKonum())[`${cins}-${r.id}`];
         if (!k) return '';
         const [x1, y1, x2] = k.cizgi;
@@ -203,7 +226,7 @@ export function olcumAc(id, { liste = null } = {}) {
       hayalet: son?.y, hayaletYazi: son ? `geçen sefer ${ondalik(son.y)}` : '' });
     degerler = [bas];
     kok.innerHTML = `${ust()}
-      <div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${g.sar.poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>
+      <div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${(g.olc || g.sar).poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>
       <h2 class="om-soru">${SAHIP[r.id] || r.ad} kaç cm?</h2>
       <button type="button" class="metin-dugme om-nasil" data-om-nasil>Nasıl ölçülür?</button>
       <div class="om-cetvel" data-cet="1">${cet(1, bas)}</div>

@@ -178,6 +178,17 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   3. Ayak üstündeki kırılma biraz daha belirgin (Regular'ın tek kırılması görünür olsun); öbür kalıplarda Kararlar 10'daki (ikinci RED, madde 4) düşüş farkları korunur.
   4. **Kart:** ölçü çizgileri tutarsız: uyluk iki bacağın üstünden tek çizgi, diz ve paça her bacakta ayrı. Üçü de yalnız sağ bacakta, aynı biçimde (uç çentikli tek çizgi). "Uyluk / Diz / Paça" etiketleri turuncu değil metin rengi (ikincil); turuncu yalnız çizgide. Etiket çizginin hemen sağında, çizgiyle aynı hizada.
   - Sıra: Skinny, Slim, Slim Tapered, Athletic, Relaxed, Baggy önden + her biri için kart; 3/4 yalnız Regular. Hepsi gelince tek "ONAY BEKLİYOR"; izdüşüm testi yeni çekimlerle.
+
+- **Z6-F5 BEDEN TAKVİMİ EKRANI ONAY BEKLİYOR, çapraz inceleme düzeltmeleriyle (1.15.0, F5 ajanı, 4 Aralık).** Yayın yok (push / etiket / APK yok).
+  - Tek kaynak (engel 1): bir alt bedene kalan cm `sonrakiHedef` ile tek yerde, tek kural: önerinin değeri (sapma; göbek kuralında karın − 6), alt bedenin üst sınırı − 0,5 cm. Kart, alt sayfa köprüsü, kutlama ve İlerleme'deki beden geçmişi satırı aynı sayıyı yazar.
+  - Tür kartı: eski "L'e göğüs 3 cm" satırı ile takvim tek satır: "L'e karın 10,5 cm, ~26 Mart" (dokununca alt sayfa). Gizliyken "L'e karın 10,5 cm; ölçtükçe takvim belirir" / "; kilo verdikçe takvim belirir" (sabit kilo, |hız| < 0,1 kg/hafta) / "; hedef kilonda da bu bedendesin" / "; bir yıl içinde bu bedendesin"; pantolon beli yoksa ve hatada yalnız cm. Hepsi ≤ 60.
+  - İlk geçiş her zaman r.i − 1 (engel 2; motora isteğe bağlı "şimdiki beden" girdisi, vektör birebir). Ölçü hedefin altındaysa "Sınırdasın; XL de olabilir" ("arada" açıklaması varsa satır yok).
+  - Alt sayfa: tavsiye (≤ 28 gün "Pahalı bir şey alacaksan biraz bekle", ≤ 42 gün "Esnek kumaş ya da kolay iade"; 1–6 gün "bu hafta", ≤ 28 en çok "~4 hafta", 29+ "~5 hafta"), tür başına "XL'den L'e karında 10,5 cm kaldı" + zaman şeridi + oran satırı, lejant. 90 kelime. Tarih 300 günden uzaksa yıllı, en erken yarın.
+  - Kutlama: tek ikincil satır "Sonraki beden: L'e karında 10,5 cm kaldı" (yoksa "Tartının göstermediği bir zafer: kıyafetler bol gelecek."), rozet çipte.
+  - Devam turu (5 Aralık): ölçü sınırdaysa pantolon beli eksik olsa da önce "Sınırdasın" (kartta eksi cm yazılmaz); hesap hatasında kartta yalnız cm, alt sayfada o tür hiç yazılmaz (yanıltıcı "Ölçtükçe" yok); motorun ilk geçişi r.i − 1 değilse hata sayılır; şeritteki kısa tarih de 300 günden uzakta yıllı. Testler gerçek senaryoya çevrildi (arada büyük ve küçük seçim, eski hesabın bir beden atladığı gösterilerek), motor eşiği = kart hedefi, uzak / 11–12 ay / hata elle verilen projeksiyonla, sabit kilo eşiği (0,08 / 0,15 kg/hafta), en küçük bedene inişte kutlama. Kapılar koşuldu.
+  - İkinci K3 (5 Aralık): takvimsiz türler (gömlek, dış giyim, takım) yalnız kalan cm yazar, "takvim belirir" yok. Birden çok birincil ölçüde her ölçünün motor tarihi ayrı hesaplanır, en geç olan izlenir (koton-e-pantolon: kalça 4,5 cm pantolon belinden geç iner, kart kalçayı yazar); takvim yokken kalanı en büyük ölçü. Kart, köprü, kutlama ve İlerleme `kalanHedefi` ile aynı ölçüyü yazar. Son tartı 14 günden eskiyse "kilo verdikçe" yerine "ölçtükçe takvim belirir". Testlerin yapay ölçüleri `tools/profiller.mjs`'te (BEDEN_YAPAY_KISI, BEDEN_DUZ, BEDEN_DENEME). Mutasyon denetimi: seçim kuralları ters çevrilince testler düşüyor.
+  - Kararına: şeritte yakın ilk geçiş "Bugün" etiketini düşürür (nokta lejantta); "4XL (60)" takvim metinlerinde "4XL".
+  - Görüntüler `docs/tasarim/onay/1.15.0/f5/f5-<kart-ust|kart-jean|sayfa|sayfa-alt|kutlama>-<yapay|yeni|artis|sabit>-<360|412>-<gece|gun>.png` (40; araç `tools/f5-cekim.mjs`).
 - **ÖN SÜRÜM HAZIR: 1.14.1 (A, 4 Aralık 10:10).** https://github.com/metehanakhan/denge/releases/tag/v1.14.1-on — `kiloa-1.14.1-on.apk` (38,4 MB), GitHub'da **Pre-release**, "Latest" hâlâ v1.14.0 (uygulamanın güncelleme denetimi ön sürümü görmez). Yalnız `refs/tags/v1.14.1-on` gönderildi; main gönderilmedi, Pages değişmedi. Yayın öncesi: gizlilik denetimi TEMİZ, `git log -S` kişisel klasör adı boş, gönderilen 79 commit'in yazar ve işleyeni noreply, içerik ve mesajlarda kişisel yol yok. Kullanıcı telefonda `docs/TELEFON_TESTI.md` "1.14.1'de dene" (8 madde) listesini dener; "tamam" derse kalıcı sürüm (`v1.14.1`, main push, Pages).
 - **Z6-F7 İKİNCİ RED SONRASI REGULAR PİLOTU ONAY BEKLİYOR (A'nın ajanı, 4 Aralık; is/c 85c6323).** Görüntüler `uygulama-c` worktree'sinde: `docs/tasarim/onay/beden/f7-render-regular-on.png` (saydam), `-on-gece.png`, `-on-gun.png`, kart `f7-render-sayfa-{gece,gun}.png` (uyluk, diz, paça çizgileri ve ölçü satırları).
   - Yapılan: F2'nin gri kil mankeni ve ışığı (AgX), kalça hizası 85 mm, göbekten zemine kadraj (bel ağzı kapandı); saydam PNG + temas gölgesi, Gece #1B2030 / Gün #EEF0EE; orta yıkama indigo #2E3F5C → #3A4E70 (ölçülen ~56, 73, 97), uyluk önü açılma, kasıkta 6+6 bıyık izi; 5 kemer köprüsü, perçin, metal düğme, yumuşak J; ayak üstünde tek kırılma ve diz önü sığ kıvrımlar (kumaş benzetimi kırışık üretmedi, elle şekillendirildi). İzdüşüm testi geçiyor (Regular diz 138,9, paça 93,8 px).
@@ -286,6 +297,13 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - **Push neden yok:** F1 "Giysi ölçülerim" görünür arayüz (bedenEkran.js; görüntüler `docs/tasarim/onay/beden/f1-serit-eksik-<gece|gun>.png`, B'nin) ve main'e push Pages'i canlıya çıkarır. **Koordinatöre iki karar:** (a) F1 görüntüleri onaylanırsa 1.14.1 = F0 + F5 + F1 olarak çıkarım; (b) F1 1.15.0'da kalacaksa F1 birleşimini geri alıp (revert) yalnız F0 + F5 ile 1.14.1 çıkarım.
   - **Z6-F2** hâlâ ayrı dalda (`z6/f2` 3da0fda), onay bekliyor (aşağıdaki not). Onaylanınca birleşirken `tools/beden-cekim.mjs` ad çakışması var (B'nin F1 çekim aracı ile A'nın F2 aracı); A'nınki `tools/beden-f2-cekim.mjs` olur.
   - B ve C oturumları kapalı; worktree'leri ve dalları yeni geçmişte. C'nin sırası: F7 renderı koordinatörün 20:40 RED notuna göre yeniden (önce Skinny, Regular, Baggy önden + Regular 3/4).
+- **Z6-F2 ONAY BEKLİYOR, YENİDEN ÇEKİM (A alt ajanı, 3 Aralık; KARARLAR 4 madde 3, RED a–e).** Dal `z6/f2`, main'e girmedi; push, etiket, APK yok.
+  - Görüntüler `docs/tasarim/onay/beden/`: kare şeridi `f2-pantolon-beli-klip-<gece|gun>.png` (0,30 / 1,20 / 2,20 / 2,95 sn + yakın çekim); kartlar 412 px `f2-pantolon-beli-yapay-<1..5>-<gece|gun>.png` (yapay profil) ve `f2-pantolon-beli-yeni-5-<gece|gun>.png` (pantolon beli ölçülmemiş; 1–4 profile bağlı değil). Eski `f2-pantolon-beli-<n>-<tema>.png` silindi.
+  - (a) 0 ucu artık üstte; metal uç alttaki turun 98 çizgisinin üstünde, balon da 98 cm. Kök: doku dışarı itilmiş yolun uzunluğundan veriliyordu (tam tur ~98,9 cm) ve şeridin sonu üstteydi. Şimdi u = kesit yolunun yay uzunluğu, tam tur = kesit çevresi 98,03 cm. Render pikselinden ölçüldü (`klip_pantolon_paketle.py`, `okuma.json`): yakın çekimde 0 ucu 98,07 cm'de (1 cm = 48 px, sapma 0,7 mm), 2,95 sn karesinde 98,02 cm'de. Şerit gövdeye oturtuldu (üst kenar karna gömülmüyor); rakamlar çizgisinin solundaki santimetrede, "98" ucun hemen solunda tam okunur.
+  - (b) Beyaz hap (parmak ipucu kaplaması) ve eski kanca kaldırıldı; yerine ~1 cm nikel metal 0 ucu.
+  - (c) 5. kart: 2,95 sn karesi (balonsuz) + büyük W çipi (#FF8A5B). W yalnız motordan (`bedenEkran.jeanWOzeti`: `bedenOner` + standart jean tablosu); yapay profilde (111 cm) motor "W42 ile W44 arası" diyor. Ölçü yoksa çip yok.
+  - (d) Kart görselleri `.hk-medya` kutusunda (overflow hidden, `--r-3`); 1. kart bütün beden önden.
+  - Klip: WebM 125 / 113 KB, MP4 123 / 114 KB (Gece / Gün). Birim 331/331, duman 27/27. Bilinen açık: 2. kart (video) eski `.hk-klip` kalıbıyla köşesiz tam genişlik; yalnız erkek manken.
 - **Z6-F2 ONAY BEKLİYOR (A, 3 Aralık 21:20): pantolon beli pilot klibi ve 5 kart.** Dal `z6/f2` (3da0fda, main'e girmedi). Görüntüler `docs/tasarim/onay/beden/` (dalda): `f2-pantolon-beli-<1..5>-<gece|gun>.png` ve `f2-pantolon-beli-klip-<gece|gun>.png` (klipten 0,30 / 1,20 / 2,20 / 2,95 sn). Klip `medya/beden/pantolon-beli-<gece|gun>.webm|mp4` (~90–100 KB) + poster.
   - Kesit: göbek hizasının 4 cm altı, önde 8° aşağı eğik (önü arkasından 3,5 cm aşağıda); erkek mankende 98,0 cm.
   - Mezura #FF8A5B, 0–160 cm numaralı (720 px'te okunur). Şerit **izleyicinin sağına** doğru açılır: rakamlar ilerleme yönünde basılı olduğu için öbür yönde ayna görüntüsü çıkıyordu; storyboard'daki "sağ yandan" bu şekilde uygulandı.
@@ -476,6 +494,22 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   3. *Onay pencereleri:* Yedekten geri yükle ve Tüm verileri sil yerel `confirm()` kullanıyor; uygulamanın kendi onay alt sayfasına çevir (premium görünüm + APK'da tutarlı).
 
 ## Code raporları
+
+### ANLATIM CİLASI 2: AÇIK KALANLAR KAPANDI, ÇELİŞEN VERİ DÜZELDİ — ONAY BEKLİYOR (6 Aralık; aynı dal `claude/anlatim-cilasi-e6d14b`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt; çelişkili veri varsa güncel ve doğru olsun."
+- **Küp şeker (çelişki: sayaç 4 g, şekerli çay 3,2 g, metin "~20 kcal").** Araştırma: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet → bir küp 2,5–2,8 g. Karar: **2,8 g ≈ 11 kcal.**
+  - `calc.SAYAC.sekerKupG` 4 → 2,8 (Bugün çay/şeker sayacı, eklenen şeker, DSÖ 25 g çizgisi buradan); `foods.js` "1 küp" 2,8 g; şekerli çay 13 → 12 kcal (sade çay + 1 küp).
+  - Metinler: "küp ~20 kcal" → ~11 kcal; "yaklaşık 4 g" → yaklaşık 3 g; çay şekeri görevi "8 çay × 2 şeker ≈ 260 kcal, ayda ~1 kg" → ≈ 170 kcal, ayda ~2.600 kcal; sıvı kalori kartı "şekerli çay ~20 kcal" → ~12 kcal.
+- **Yemek kaşığı sıvı yağ (çelişki: içerik "90 kcal", koç ve tarif ekranı "≈120 kcal", besin tablosu 13 g).** Kaynak: USDA FoodData Central, olive oil 1 tbsp = 13,5 g = 119 kcal. Karar: **13,5 g ≈ 120 kcal.** `foods.js` zeytinyağı ve ayçiçek yağı 13 → 13,5 g; içerik kartı başlığı, sözlük metni, gizli kaloriler görevi ve 2. hafta görev metni "90" → "≈120". Kaynaklar `calc.js` sonunda.
+- **Tutarlılık testi:** `tests/anlatim.test.mjs` sayaç, foods.js, content.js, koç, tarif ve hikâyelerdeki küp şeker ve yağ kaşığı sayılarını karşılaştırır; biri ayrışırsa test düşer. `hesap` ve `ayristir` testlerinin beklentileri yeni grama göre (4 küp 43 kcal; "2 çay 1 şekerli" 5,6 g şeker).
+- **Bölge hikâyeleri "Neden önemli?":** boyun, karın, kalça → Navy formülündeki yeri (kadın/erkek); bel → bel/boy göstergesi (kişinin oranı); omuz, göğüs, kol, ön kol, uyluk, baldır → kişinin o bölgedeki ölçü değişimi (kayıt yoksa örnek); bilek → "genelde değişmez".
+- **İç bacak boyu:** dört kart dört çizim (kitapla doğru yer, duvar ve çıplak ayak, ayakkabı hatası, jean boyu L); önceden dördü aynı mezura.
+- **Beden asistanı tablo kaynağı:** güven etkenleri (tik/ünlem), site penceresi ve tarih çipi, ürün sayfası ile Kiloa tablosu karşılaştırması.
+- **Koç ayrıntı pencereleri:** ara öğün içgörüsünde açlık ölçeği (1–10, 8+ çok aç) ve eğer–o zaman planı (genel tik ve saat yerine); haftanın notunda hedef tahtası ve tikli hafta.
+- **Araç:** `hikaye-tasma.mjs` giysi hikâyesinde önceki konunun kapanan sayfasındaki düğmeye basıyordu (dış bacak yerine kol boyu açılıyordu); son açılan sayfanın düğmesi.
+- **Görüntüler:** aynı klasör, değişen kartların önce/sonra hâli (bölge hikâyeleri, beden asistanı, yağ ve şeker sayısı geçen kartlar).
+- **Kapılar:** `node --test` 532/532; `hikaye-tasma --a1` sorun yok (3.504 kart, A1 üç boyutta 0 px); `tasma-denetimi` taşma yok; `kelime-butcesi` tamam; `duman-testi` 27/28 (düşen tek adım "Adım (R3) saatlik ayrıntı", `on/1.15.0` d5ffdca'da da düşüyor; haftalık kontrol ve açılış süresi geçti).
+- **Kalan not:** koç ayrıntı pencereleri `konular()` dışında açıldığı için `hikaye-tasma` bunları taramıyor; çizimler önizlemede iki temada denetlendi.
 
 ### A — 1.16.0 KALICI YAYIN hazırlığı (6 Aralık akşam; koordinatör 17:15 maddesi ve kullanıcı "en güncel en iyi en son neyse derle çıkar canlıya")
 - **8b DÜZELDİ (on/1.15.0 1552046):** gorev-tamam #1'de telefon Öğünler kopyasında "yazıldı" yazısı yerine işaret var. rehber-kamera #1'de barkod etiketi "8 690000" oldu. neden-yagsiz #3'te mezura ölçeği kutunun içinde 18 px pay bırakıyor.
@@ -728,6 +762,133 @@ Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuy
   - Koç içgörülerinin (?) ayrıntı pencereleri (`kocEkran.js ayrintiSoru`) bu işin kapsamı dışında kaldı.
   - `hikaye-tasma.mjs` EK_KONULAR'daki "beden-giysi-disBacak" girişi kol boyu hikâyesini açıyor görünüyor (araç; dış bacak çizimi önizlemede denetlendi).
 
+### SIRA 13 HAZIR — ONAY BEKLİYOR: Z2, İlerleme sekmeleri (6 Aralık; dal `sira13/ilerleme-sekmeleri`, on/1.16.0 7eb7e6a'dan; push, etiket ve APK yok, sürüm değişmedi)
+- **Yapılan:** İlerleme başlığının altında yapışkan segment (ortak `.bolumlu`, `role="tablist"`, ok tuşları): **Özet, Kilo, Beslenme, Vücut**. Seçim `s.ilerlemeSekme`'de (küçük JSON) hatırlanır; `#/ilerleme?sekme=kilo` doğrudan açar. Yalnız seçili sekmenin kartları çizilir. Yerleşim ve yeni kartlar `js/ilerlemeSekme.js`'te; var olan kartların içeriği `ilerleme.js`'te olduğu gibi kaldı (sira9 birleşmesi kolay kalsın diye).
+- **Özet:** Bugün kuralıyla kilo kartı ("Grafik" Kilo sekmesine geçer) · Hedefe yolculuk (Y-01: başlangıç → şimdi → hedef şeridi + tek satır tarih; şelale yok, eski %5/%10/%15 çipleri kalktı) · koçun notu en çok bir (plato varsa o, içgörü Beslenme'ye iner) · "Bu hafta" üç kutu (ortalama kalori, ortalama adım, kayıt günü; son 7 gün, yarım bugün ortalamaya girmez) · son kazanılan 3 rozet + "Tümü". **Kilo:** büyük grafik (beklenen yol bandıyla), gerçek harcama, tartı geçmişi. **Beslenme:** kalori + dağılım, dünkü enerji dengesi, protein ortalaması (yeni, son 7 gün), çay ve ekmek. **Vücut:** ölçü değişim rozeti (Ö-07), ölçü değişimi, kilo dışı ilerleme, kas koruma, beden geçmişi, hareket.
+- **§3.1a:** Ö-07 yapıldı ("İlk ölçümden bu yana": bölge, son 4 ölçünün çizgisi, fark çipi; en çok değişen 4 bölge + "Tümü"; satır alttaki grafiği o bölgeye geçirir). Ö-05 kısmen: "Bu hafta" kartında "Haftayı paylaş" (mevcut `paylas.js` görseli; kilo ve bel varsayılan gizli, açılırsa girer); "hafta sonunda bir kez öner" zamanlaması **yapılmadı**. **Yapılmadı:** Ö-01 haftalık kontrol olayı (Bugün'deki "Kontrole 3 gün" halkası sira14'ün dosyasında; hedef geçişi sira9'un harcama işine dokunur), Y-02 son 5 tartı + trend çipi ve Y-03 rozet biçim dili (kart içeriği değişikliği; sira9 birleşmesi sonrasına), Ö-09 (Bugün). Y-09: yeni hareket görseli eklenmedi; Vücut'taki hareket kartı mevcut grafiği kullanıyor.
+- **Kayıt modu:** Özet'te "Doktorunla belirlediğin plan"; yolculuk, enerji dengesi, kas koruma, ölçü rozeti, kilo dışı ilerlemedeki bel satırı ve paylaşım düğmesi (görselde günlük hedef kcal var) gizli. `hamile-tarama`'ya dört sekme ayrı yer olarak eklendi.
+- **Görüntüler:** `docs/tasarim/onay/sira13/<sekme>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo|hamile>.png`, sayfanın tamamı, 1x. Önce: `ilerleme-once-*` (tek uzun sayfa, 7eb7e6a ağacından `--kok`). Sonra: `ozet|kilo|beslenme|vucut-sonra-*`. Araç: `node tools/sira13-cekim.mjs <once|sonra> [--kok]`.
+- **Kapılar** (son kod commit'inden sonra): `node --test` 635/635 (yeni `tests/sira13.test.mjs` 10 test: seçimin hatırlanması, sekme kartları ve sırası, kayıt modu) · duman 27/28, düşen "Açılış süresi" tek başına koşuldu: 893 ms, geçti (tam koşuda yükten 2.092 ms) · `hikaye-tasma --a1` 3.504 kart, sorun yok · `tasma-denetimi` 55 yer × 3 genişlik × 2 profil, taşma yok (dört sekme + Ö-07 "Tümü" + "Haftayı paylaş" ayrı yer) · `kelime-butcesi` tamam (demo: Özet 95, Kilo 64, Beslenme 85, Vücut 113 kelime; bütçe 220) · `hamile-tarama` temiz (31 yer) · gizlilik denetimi TEMİZ (yedek scratchpad'e açıldı, sonra silindi).
+- **Açıklar:** Kilo sekmesi kısa kaldı (tartı geçmişi K8 gereği kapalı); Y-02 ile dolacak. Yolculuk şeridi yeni bir görsel; onay bekliyor.
+
+### SIRA 9 HAZIR — 30 günlük yolculuk P1 (12 madde) — ONAY BEKLİYOR (6 Aralık; dal `sira9/yolculuk-p1`, on/1.15.0 82d7991'den; push, etiket ve APK yok, sürüm değişmedi)
+Sıra denetim notundaki gibi: önce tutarlılık (adım hedefi, ölçü günü), sonra kalanlar; her madde ayrı commit. Sıra 0, 3 ve 4 bu maddelerin hiçbirini kapatmamıştı: hepsi 82d7991'de açıktı (yeni 24 testin 24'ü o ağaçta düşüyor). Tek "zaten kapalı" parça: P1-12'deki web'de APK bilgisi.
+- **1. P1-5 adım hedefi: yapıldı.**
+  - Tek kaynak `calc.js adimHedefi` (dışa açık; Planım buna bağlanır). Program sürerken (açık, 1–28. gün, kayıt modu değil) program hedefi: ilk haftanın ortalaması + haftada 1.000. Program dışında son 7 gün + 500.
+  - Bugün'deki kutu, görev, adım ayrıntısı, İlerleme Hareket, Sağlık ve hikâye aynı sayıyı gösteriyor.
+  - Üst sınır her yerde `adimUstSiniri`: 60 yaş ve üstü 8.000 (Paluch 2022), altı 10.000.
+  - `antrenman.js yuruyusHedefi` calc'a bağlandı. 1. haftanın tabanına süren gün katılmıyor.
+- **2. P1-2 ölçü günü: yapıldı.**
+  - Tek işlev: `calc.js olcuGunuMu` ve `sonrakiOlcuGunu`. Program sürerken programın ölçü günleri (1, 14, 28); sonra son temel ölçüden 14 günde bir (ölçü yoksa 28. günden); bakımda ayın 1'i.
+  - Rutin, bildirim ve Ölçüm ekranı ("Sıradaki ölçü günü N gün sonra") artık aynı günü söylüyor. 29. gün yeniden ölçü günü değil.
+  - Ölçü kaçarsa her gün sorulmuyor; sıradaki 14. gün bekleniyor.
+- **3. P1-2 program bitişi: yapıldı, ONAY BEKLİYOR.**
+  - 28. günün görevleri bitince (ya da 29.–35. günde) görev satırının altında bir kez "Programı bitirdin · Bir ayda ne değişti".
+  - İçerik: trend kilo, bel değişimi, 28 günün kaç gününde yazıldığı ve haftalık rutine geçiş. Kayıt modunda yalnız kayıt sayıları.
+- **4. P1-1 haftalık geçişler: yapıldı, ONAY BEKLİYOR.**
+  - 8., 15. ve 22. gün görev satırının altında bir kez "… haftası başlıyor" (haftanın amacı) ve "Haftanın planı" düğmesi. Düğme hiç çağrılmayan `gorevKarti`'nı (hafta tanıtımıyla) alt sayfada açıyor.
+  - Gün notu ("Bugünün amacı") görev satırının "Nasıl?" katmanında: hikâyenin ilk kartında (`hikaye.js ilkNot`) ya da kısa açıklamanın başında.
+  - Bildirim tarafı 13. maddede.
+- **5. P1-3 tartı sıçraması: yapıldı.**
+  - Kural `max(son − önceki tartı, son − önceki trend) > 0,8 kg`; son tartı bugün ya da dün olmalı.
+  - Kayıt modunda (hamilelik / emzirme) not çıkmıyor. Gerekçe: gebelikte ani artışı "su ve tuz" diye geçiştirmek uygun değil; en güvenli seçenek bu.
+- **6. P1-4 plato: yapıldı.**
+  - Son 14 günün tartılarına doğrusal eğim (`koc.js dogrusalEgim`). İlk 14 gün pencereye girmiyor; en az 21 gün; pencerede en az 6 tartı ve 7 gün; |eğim × 14| < 0,25 kg.
+  - Kayıt modu, bakım ve molada yok. İlerleme kartı "Son N günün tartıları…" diyor.
+- **7. P1-6 "hedef" görevi: yapıldı, ONAY BEKLİYOR (yeni satır hâli).**
+  - `gorevTamam('hedef')` artık bant üst sınırına bakıyor (`kaloriBandi(gunHedefi).ust`).
+  - Gün tamamlandı ama gün sonu görevi kaçtıysa görev satırı "Bugün olmadı, yarın yine · Yarın: …" gösteriyor.
+- **8. P1-7 1. hafta özeti: yapıldı, ONAY BEKLİYOR.**
+  - Sayım ve ortalamalar her hafta yalnız tamamlanmış günlerden; grafikte tamamlanmamış günler renksiz.
+  - 1. haftada grafik bantsız ve lejantsız, başlık "Hedef 2. haftada (≈N)", ortalama satırı "N tamamlanan günden".
+  - Koç notunda renkli şerit ve "aradaki farkı kapatacağız" yerine kayıt günü noktaları ve yalın cümle.
+- **9. P1-8 uzun yokluktan dönüş: yapıldı, ONAY BEKLİYOR.**
+  - Dönüş kartı durumunda "Dünü hatırlıyor musun?" çıkmıyor.
+  - 3 günden uzun yoklukta, program sürerken dönüş kartında "N. günden devam et" düğmesi; seçilirse programın başlangıcı yoklukta geçen gün kadar ileri alınıyor.
+  - Seçim: kendiliğinden duraklatma yerine seçenek. Gerekçe: başlangıç tarihi bütçe haftasını, öğrenme haftasını ve tanışma sorularını da belirliyor; takvim kullanıcının haberi olmadan kaymasın. Varsayılan eski davranış.
+- **10. P1-9 harcama: yapıldı.**
+  - Orta güvendeki karışık değer Bugün'deki haftalık kontrolde "Hesapta kullanılan harcama ~N" diye yazıyor; İlerleme aynı adı ve aynı kaynağı (`plan().tdee`) kullanıyor.
+  - Kayıt modunda İlerleme "Formülle tahmini harcaman: ≈N" ile Bugün'le aynı sayıyı gösteriyor.
+- **11. P1-10 sağlık sorusu evet olanlar: yapıldı, ONAY BEKLİYOR.**
+  - Doktor kartı Bugün'de görev satırının altında: kurulum günü dahil ilk 3 gün, kapatılana kadar. "1. gün" isteğinden bilinçli sapma: gece kurup ertesi gün açan da görsün. Plan ekranında kart hedefin hemen altına alındı.
+  - Yüksek tansiyonda programın her haftasının 2. günü "Tansiyonunu ölç" görevi.
+  - Şeker ilacında her antrenmandan önce şeker notu; kalp hastalığında bir kez "Doktorumdan onay aldım" (`antrenmanEkran.js antrenmanKapisi`).
+  - %5 trend kayıpta bir kez "İlaç dozunu doktorunla konuş" kartı (`koc.js ilacDozuUyarisi`).
+  - Kayıt modu kuralları korunuyor: kilo kaybı kartı ve insülin açık notu yok. Tansiyon görevi kayıt görevi sayıldı (sira0 testinin izin listesine eklendi).
+- **12. P1-11 günü tamamla: yapıldı, ONAY BEKLİYOR.**
+  - "Günü tamamla" (Öğünler düğmesi ve programdaki görev) alt sayfada gün özetini ve yarın için tek öneriyi gösteriyor (`gunuTamamlaAc`, `yarinOnerisi`). 1. hafta ve kayıt modunda kalori yargısı yok.
+  - 20:00'den sonra, gün tamamlanmamış ve kayıt varsa, öne çıkan satır "Günü tamamla: bugünün özeti" oluyor (Ö-09). Açık görev varsa önce o geliyor.
+  - Sıra 3 testinin 21:15 beklentisi buna göre güncellendi.
+- **13. P1-12 bildirimler: yapıldı; web parçası zaten kapalıydı.**
+  - Haftalık değerlendirme o günün görevlerinde özet varsa geliyor: program sürerken 7., 14., 21. ve 28. gün, sonra rutinin pazartesisi.
+  - Ölçü günü 2. maddedeki tek işlevden geliyor.
+  - Son kayıttan sonra 3. ve 7. günde bir kez "Kaldığın yerden devam"; o gün akşam bildirimi gelmiyor.
+  - Akşam bildirimi kendiliğinden tamamlanmış günde (üç ana öğün yazılı) gelmiyor.
+  - Web'deki "hatırlatma için APK" bilgisi Daha › Hatırlatmalar'da ve Daha satırında ("APK sürümünde") zaten vardı.
+- **Görüntüler:** `docs/tasarim/onay/sira9/<madde>-<once|sonra>-<360|390|412>-<gece|gun>-<profil>.png` (336 dosya; 168 önce, 168 sonra).
+  - Önceler 82d7991 ağacından alındı (`git archive` + `--kok`). Araç: `node tools/sira9-cekim.mjs <once|sonra> [sahne] [--kok]`. Sahte tarih 2026-12-09 Çarşamba.
+  - Sahneler: P1-5, P1-5-ayrinti, P1-2-olcum, P1-2-rutin, P1-2-bitis, P1-1-hafta, P1-1-plan, P1-1-nasil, P1-3, P1-4, P1-6, P1-7, P1-7-not, P1-8, P1-9-bugun, P1-9-ilerleme, P1-10-doktor, P1-10-antrenman, P1-10-ilac, P1-10-tansiyon, P1-10-plan (kurulum), P1-11, P1-11-ozet, P1-11-aksam (demo, yeni), P1-12.
+  - Profiller `tools/profiller.mjs`'te: yapay `y9-*` senaryoları (Y9 tablosu) ile yeni, demo, hamile ve yolculuk-8.
+- **ONAY BEKLEYEN yeni öğeler:**
+  - Program bitiş kartı.
+  - Hafta başlangıç kartı ve "Bu hafta" alt sayfası.
+  - "Bugün olmadı, yarın yine" satırı.
+  - 1. hafta özetinin yalın hâli.
+  - Dönüş kartındaki "N. günden devam et" düğmesi.
+  - Bugün'deki doktor kartı, antrenman öncesi "Başlamadan önce" alt sayfası, ilaç dozu kartı ve plan ekranındaki yeni kart sırası.
+  - Akşam "Günü tamamla" satırı ve "Günün özeti" alt sayfası.
+- **Testler:** `tests/sira9.test.mjs` (24 senaryo, sahte tarih ve saat; 82d7991'de 24'ü de düşüyor). Güncellenen testler: hesap (adım, rutin, hatırlatma), sira0 (tansiyon görevi), sira3 (21:15), hatalar (tamamlanmış gün).
+- **Kapılar** (son kod commit'inden sonra): `node --test` 610/610 (ilk tam koşuda Sıra 4'ün tarayıcı testi "Nasıl?" yükten bir kez düştü; tek başına iki ağaçta da geçiyor, ikinci tam koşu 610/610) · duman 28/28 · `hikaye-tasma --a1` sorun yok (3.504 kart, 0 px) · `tasma-denetimi` taşma yok (42 × 3 × 2) · `kelime-butcesi` tamam (demo Bugün 118–119, yeni 122; değişmedi) · `hamile-tarama` temiz · gizlilik TEMİZ (yedek klonla; ilk koşuda y9 profillerinin yapay ölçüleri ikili kurala takıldı, ondalıklı yapay değerlerle değiştirildi; klon silindi).
+- **Bilinen açıklar:**
+  - "Başlamadan önce" alt sayfasında 390 px'te iki düğme alt alta iniyor.
+  - Programın 1. haftasında adım hedefi ölçülen taban (ör. yeni profilde 3.500); eskiden son 7 gün + 500 idi.
+  - Ölçü kaçınca Ölçüm ekranı "zamanı geldi" diyor; rutin ve bildirim ise sıradaki 14. günü bekliyor.
+  - `olcumModu.js`'teki "Bir sonraki ölçü 2 hafta sonra" cümlesi tek işleve bağlanmadı. Dosyanın içe aktarım satırı Sıra 0b'nin değiştirdiği satır; çakışmasın diye dokunulmadı.
+  - Plato 21. günde 7 günlük pencereyle de çıkabiliyor.
+  - `bildirim.js` artık `program.js`'i içe aktarıyor (döngülü içe aktarım; duman testi ve ilk yük temiz).
+  - Sıra 0b ile olası çakışma noktaları: `kurulum.js` plan ekranı (farklı parça), `vucut.js`, `antrenman.js`, `content.js`, `ogunler.js` (farklı satırlar).
+
+### SIRA 0b HAZIR (hamilelik ve emzirme güvenlik eki, on/1.15.0) — ONAY BEKLİYOR (6 Aralık; dal `sira0b/hamilelik-ek-115`, on/1.15.0 82d7991 + `sira0b/hamilelik-ek` (main, c93c739); push, etiket ve APK yok, sürüm değişmedi)
+- **H1–H4:** main'deki gibi (main dalının SIRA 0b notu: oruç satırı ve Ramazan kapalı, `kayitDuzelt`; Vücut kompozisyonu ve bel hedefleri yerine tek satır, "Ölçü değişimi" kartı yok; kuvvet programı kendiliğinden başlamaz, doktor satırı; `KAYIT_DISI_KARTLAR`, Yardım sözlüğü, `hamile-yasak.mjs`). Birleştirme 8cc68f8: 6 çakışma 1.15.0 yapısıyla çözüldü (KUVVET_ACILIS, C24 tek yağ oranı ve `yagAyrintisiAc`, "Uygulama" grubu, `ikili-eylem`, iceAktar `gorulenSurum`); notlar dosyasının 1.15.0 hâli korundu.
+- **H5:** Kurulum sırası kilo → **sağlık** → hedef kilo → gün → hız. Hamilelikte hedef kilo ve hız atlanır, sayaç "1/8 … 8/8" ardışık; sağlık seçimi sayacı ve çubuğu yerinde günceller (Sıra 0'daki "9 / 10" açığı kapandı). Sağlık görülmeden hedef, gün ve sonrası açılmaz (taslaktan dönüşte de). Hamilelikte profilde varsayılan hedef kilo kalmaz (= kilo). "Neden" kurulumda değil; Y4 ilk günlerinde kayıt modunda zaten sorulmuyor. D1/D2 korunur: Devam aynı yerde, cinsiyet ve gün seçimsiz açılır (denetim8-tarayici D1, D2, K3 yeni sırayla yeşil).
+- **H6:** Kayıt modunda Öğünler özetindeki kalori çubuğu yok (1.15.0'da çentik yok ama çubuğun sonu harcamaya denk, "sınır" gibi okunuyordu); soluk "Harcaman ≈N kcal" kalır. Makro çubukları aynı.
+- **Testler:** `tests/sira0.test.mjs` +9 (0b H1–H6); on/1.15.0'ın js/ ağacıyla 9'u da düşüyor. y4, denetim8-tarayici, duman-testi ve kurulum-cekim ekran sırası güncellendi.
+- **Görüntüler:** `docs/tasarim/onay/sira0b/115/<daha|modlar|olcum|ilerleme|kuvvet|kurulum-saglik|kurulum-sonraki|ogunler>-<once|sonra>-<360|390|412>-<gece|gun>-hamile.png` (96; önceler on/1.15.0 82d7991 `git archive` + `--kok`). `kurulum-sonraki` = sağlıktan sonraki ekran (önce: hesaplama anı, sonra: Gün 8/8).
+- **Kapılar** (fb14cbb'den sonra; bu not yalnız belge): birim 594/595, düşen Sıra 4'ün "P0-3: dokununca eski davranış" tarayıcı testi yük altında (10,8 sn); `tests/sira4-tarayici.test.mjs` tek başına 6/6 · hamile taraması temiz (25 yer) · duman 28/28 (kurulum yeni sırayla) · `hikaye-tasma --a1` sorun yok (3.504 kart, A1 0 px) · taşma yok (42 × 3 × 2) · kelime bütçesi tamam · gizlilik TEMİZ (yedek klonla, sonra silindi).
+- **Açıklar:** Bugün'deki 240° yay göstergesi de harcamaya ölçekli (yay dolunca "sınır" gibi okunabilir); `js/views/bugun.js` Sıra 4'ün dosyası olduğu için dokunulmadı, koordinatöre karar. Gebelikte kilo kaybı uyarısı ve trimester ek enerjisi yok (Sıra 0'dan).
+
+### SIRA 14 HAZIR — ONAY BEKLİYOR: Y6 dışarıda ya da misafirlikte yemek (6 Aralık; dal `sira14/disarida-yemek`, on/1.16.0 = 0de9cf2'den; yeni çip, satır ve rehber onay bekliyor; push, etiket ve APK yok, sürüm değişmedi)
+- **Başlatma:** Çip ("Bugün dışarıda yiyeceğim") yalnız "+" sayfasında, en üstte ve yalnız bugün için. **Bugün'de çip yok.** Gerekçe K8: demo Bugün 08:00'de 118/120 kelime. Üç kelimelik çip 121 eder. İki kelimelik "Dışarıda yiyeceğim" sınırda 120 olur ve Sıra 9 Bugün'e girince aşılır. Çip "+" sayfasının altında 390 px'te bile ekran dışında kalıyordu, bu yüzden üste alındı (360 px'te "Hızlı ekle"nin ikinci satırı artık kaydırınca görünüyor).
+- **Seçince:** `calc.ogunButceleri(…, { disarida })` akşamı günlük bütçenin %45–50'si yapar (varsayılan %47,5; 2.000 kcal'de 950). Kişinin kendi akşam payı aralıktaysa korunur, %50'nin üstündeyse %50'ye iner. Diğer öğünler kendi oranlarıyla küçülür, toplam günlük hedefe tam eşit. `plan()`, günlük hedef ve güvenlik sınırları değişmez. Bugün'de göstergenin altında "Akşama N kcal ayrıldı" çıkar (N `gunHedefi`'nden, hareket payı dahil); dokununca rehber açılır. Kahvaltı ve öğle önerileri protein ağırlıklı (böbrekte yok). Yeniden dokununca seçim kalkar, bildirimde "Geri al" var.
+- **Rehber** (`hikayeler.js` yeni konu `disarida-aksam`, mevcut konulara dokunulmadı; ekleme dosyanın sonunda ve `konular()`'da tek satır): tabağın yarısı salata, yanında et (pilav üstü 665, et ve salata 456 kcal); tatlıdan tadım (4 dilim baklava 602, 1 dilim 151); ertesi sabah tartıdaki su (döner 1.925 mg sodyum; 1 kg tartı = 0,1 kg çizgi). Sayılar `js/disarida.js`'ten (foods.js + `trend()`); ders 8 de artık aynı yerden okuyor.
+- **Ertesi gün:** Hedef ve öğün bütçeleri olağan, telafi yok. Öğünler'de haftalık bütçenin altında "Dünkü akşam haftanın içinde; bugün normal planın, telafi yok." çıkar; hafta üstündeyse mevcut cümle kalır.
+- **Öğrenme haftası ve kayıt modu:** Ayırma ve satır yok, çip yalnız rehberi açar. 1. haftada bütçe dili yok. Kayıt modunda tatlı ("Tatlının da yeri var") ve tartı ("değişimi doktorun izler") kartları nötr.
+- **Görüntüler:** `docs/tasarim/onay/sira14/<bugun-sabah|arti-menu|bugun-secili|ogunler-secili>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png` (önce görüntüleri 0de9cf2 ağacından, `git archive` + `--kok`; araç `tools/sira14-cekim.mjs`). Rehber kartları: `disarida-aksam-<1|2|3>-sonra-…png` (`tools/hikaye-cekim.mjs`).
+- **Kapılar (son kod değişikliğinden sonra):** Birim testi 620/621. Düşen tek test `sira4-tarayici` P0-3 (900 ms bekleme). Tek başına 6/6 geçiyor; 0de9cf2 tabanında da tam koşuda aynı yerde düşüyor, yani yük kaynaklı. Yeni `tests/y6.test.mjs` 10 test. Duman testi 28/28 (yüklü koşularda yedek indirme ve haftalık kontrol adımları birer kez düştü, tek başına yeniden koşunca geçti). `hikaye-tasma --a1`: 3.540 kart, sorun yok, A1 0 px. Taşma denetimi temiz (46 yer). K8 tamam (demo Bugün 118/119). Hamile taraması temiz. Gizlilik denetimi temiz.
+- **Açık:** Seçili günde Bugün demo 08:00'de ~122 kelime olur (satır 4 kelime; K8 aracı bu durumu ölçmüyor). Koordinatör isterse satır kısaltılabilir ("Akşama 950 ayrıldı").
+
+### SIRA 18 HAZIR — ONAY BEKLİYOR: Z6-F4, ürüne göre beden ("Bu ürüne bak") (6 Aralık; dal `sira18/urune-gore-beden`, on/1.16.0 690dd6e'den; push, etiket ve APK yok, sürüm değişmedi)
+- **Yapılan:** Beden asistanında "Bu ürüne bak" girişi (Ölçülerim şeridinin altında). Alt sayfada iki sekme var: **2 sayı** ve **Metin yapıştır**. 2 sayı sekmesinde tür çipi (Üst / Pantolon), iki büyük giriş (göğüs ve boy; bel ve iç bacak) ve "En (düz) / Çevre (tam tur)" çipi bulunur. Eşiğin altındaki değer en sayılır ve bir satırla söylenir. Pantolonda isteğe bağlı küçük "Paça eni" alanı var; kalıp tahmini için gerekiyordu.
+- **Sonuç:** Kıyafet seçiliyse onunla, yoksa vücut ölçüsü + bolluk payıyla karşılaştırılır. Satırlar şöyle: "Göğüs +1 cm (tam olur)", "Boy −2 cm (biraz kısa)". Bolluk payı yeni sabit değil: `bedenEslestir.BOLLUK_UST / BOLLUK_PANTOLON_BEL` (BEDEN2 §4 orta değerleri), asistanın kalıp tercihine göre seçilir. Paçadan tahmin edilen kalıbın satırı kalıp kartını açar. Kartta F7 verisinden 4 sütunlu profil, "Kime iyi gelir", "Şuna dikkat" ve "Sana uygun" rozeti var; F7'nin görselli kart bileşeni uygulamada henüz olmadığı için yalnız metin.
+- **Metin yapıştır:** Mevcut ayrıştırıcı (`bedenAyristir`) kullanılıyor. "Bu en mi?" sorusu, okunan tablo önizlemesi, "En yakın" satırı ve aynı sonuç kartı var. Aşırı ya da sıfır değerli satırlar atlanır, 6.000 karakterden uzun metin kesilir.
+- **Referans kıyafetlerim:** Giysi ölçülerim altında liste ve silme var. Ekleme 4 sayı + ad ile: üstte göğüs eni ve boy şart, omuz ve kol isteğe bağlı; pantolonda bel eni ve iç bacak şart, uyluk eni ve paça eni isteğe bağlı. Saklama `s.beden.referans`'ta (küçük JSON, en çok 20, okurken doğrulanır; yardımcılar `js/giysiOlcu.js`'te). Hesaplar `js/bedenUrun.js`'te, ekranlar `js/bedenUrunEkran.js`'te; ikisi de "Bu ürüne bak"a dokununca tembel yüklenir.
+- **Kapsam dışı, yapılmadı: "Ekran görüntüsü" sekmesi.** ML Kit metin tanıma yeni bir Capacitor eklentisi istiyor (Z1c) ve yerel derleme yalnız CI'da doğrulanabiliyor. Sekme hiç eklenmedi; boş ya da "yakında" sekmesi de yok (testle denetleniyor).
+- **Görüntüler:** `docs/tasarim/onay/sira18/<ekran>-<once|sonra>-<360|390|412>-<gece|gun>-beden-yapay.png`. Önce ve sonra olanlar: beden-asistani-girisi, referans-kiyafetlerim (önceler 690dd6e ağacından `--kok` ile). Yalnız sonra olanlar: iki-sayi, sonuc, sonuc-pantolon, metin-yapistir, metin-sonuc, kiyafet-ekle, kalip-karti. Araç: `node tools/sira18-cekim.mjs <once|sonra>`.
+- **Kapılar** (son kod commit'i e68364b'den sonra): `node --test` 615/615 (yeni `tests/sira18.test.mjs` 14 test) · duman 28/28 · `hikaye-tasma --a1` 3.504 kart, sorun yok · `tasma-denetimi` 48 yer × 3 genişlik × 2 profil, taşma yok (4 yeni "Bu ürüne bak" yeri eklendi) · `kelime-butcesi` tamam · `hamile-tarama` temiz · gizlilik denetimi TEMİZ (yedek scratchpad'e açıldı, sonra silindi).
+- **Düzeltilen yan etki:** `hikayeler.js` `bedenEkran.js`'i doğrudan yüklüyor. İlk sürümde asistan ayrıştırıcıyı da çektiği için "Nasıl?" anlatımı yavaşladı ve `sira4-tarayici` P0-3 testi tam koşuda 900 ms'yi üç kez aştı (690dd6e ağacıyla aynı yükte geçiyordu). Referans saklaması `giysiOlcu.js`'e taşındı; artık o dokunuşta yüklenen modüller 690dd6e ile aynı (8 modül).
+- **Açıklar:** Kalıp kartı görselsiz; F7 kart bileşeni gelince bağlantı ona yönlenmeli. Hamilelikte asistan açık kalıyor, metinlerde kilo ya da hedef dili yok (`hamile-tarama`'ya iki beden yeri eklendi).
+
+### SIRA 7 HAZIR — ONAY BEKLİYOR: Koç paketi 3, 15 mutfak dersi (6 Aralık; dal `sira7/dersler`, on/1.16.0 = 8cec856'dan; yeni bilgi kutusu görünümü onay bekliyor; push, etiket ve APK yok, sürüm değişmedi)
+- **Dersler (`js/dersler.js`, tembel yaprak):** 1 Yağ kaşığı · 2 Kızartma ve fırın · 3 Çaydaki şeker · 4 Protein tabağı · 5 Ekmek ve pilav · 6 Tuz · 7 İçecekler · 8 Dışarıda yemek · 9 Lahmacun adedi · 10 Tatlı krizi · 11 Lif ve tokluk · 12 Porsiyon gözü · 13 Uyku ve iştah · 14 Tartı inişli çıkışlı · 15 Kas neden önemli. Her ders: başlık, 1–2 cümle, tek "Bugün dene". Sayılar foods.js ve tarif kütüphanesinden hesaplanıyor; 13 uyku bandına (`saglik.js` UYKU_BANDI/UYKU_KISA, yeni sabit), 14 `trend()`'e, 15 `kuvvetSeyri()`'ne bağlı.
+- **Biçim §5.4:** Hikâye kartı yok. Tarif kartında (yapılıştan sonra) en çok bir kutu var; porsiyon alt sayfasında (çay → 3, içecekler → 7, döner/çiğ köfte → 8, lahmacun → 9, tatlılar → 10 …) düğmelerin altında tembel yüklenen kutu var. Liste, haftalık menü ve sekme ana ekranlarında kutu yok (K8 değişmiyor). Eşleme `TARIF_DERS` / `BESIN_DERS` / `KATEGORI_DERS`; 19 hafif tarifin hepsi bağlı.
+- **Hesap farkları (uygulamanın değeri gösteriliyor):** 1 yk zeytinyağı belgede 13,5 g ≈ 119, uygulamada foods.js'teki 13 g ≈ **115 kcal** (−%3,4). 5 g tuz belgede ≈ 2.000, uygulamada **1.938 mg**. 10 yeşil zeytin 620 → **622**, simit 570 → **572**, ev lahmacunu **302** (belge 280–300 bandının 2 kcal üstünde). Geri kalanların hepsi belgeyle aynı. Veri notu: foods.js "Çay (1 küp şekerli)" 13 kcal, yani ~3 g küp varsayıyor; ders 3 ve SAYAC 4 g küpe göre 15 kcal diyor (aynı alt sayfada 13 ve 15 görünüyor). Lif hedefi belgede 25 g (EFSA), content.js'te "30 g", plan() 14 g/1000 kcal; ders belgeyi izliyor.
+- **Günün dersi:** `gununDersi(programGunu)` dışa aktarıldı. Sıra 14,1,3,12,7,4,13,2,5,11,6,8,9,10,15: 1. gün tartı, 15. gün kas (kuvvet 15. gün açılıyor). 16–30 aynı sıra, 30'dan sonra döngü. Plana bağlanmadı; bağlamayı şef Sıra 6 birleşince yapacak.
+- **Kayıt modu:** Ders 9, 14 ve 15'in nötr metni var (doktor dili, adet/kuvvet yönlendirmesi yok). Koşul calc.js `kayitModu` ile aynı; bu tabanda kayitModu olmadığı için `kayitProfili()` yerel. Birleşince main'deki işleve bağlanabilir.
+- **Görüntüler:** `docs/tasarim/onay/sira7/<kart-lahmacun|kart-borek|kart-imambayildi|kart-tatli|kart-durum|icecek-cay|icecek-kola>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png` (168). Önce görüntüleri 8cec856 ağacından (`git archive` + `--kok`), araç `tools/sira7-cekim.mjs`. Taşma 0; her sahnede tek kutu var.
+- **Kapılar (son kod değişikliğinden sonra):** birim testi 543/543 (yeni `tests/dersler.test.mjs` 10 test: elle sayı yok, besin verisi değişince metin değişiyor, belgeyle ±%5/±2, 30 gün, eşleme, kayıt modu). Duman testi 28/28 (düşen adım olmadı). `hikaye-tasma --a1` sorun yok, A1 0 px. Taşma denetimi temiz (44 yer; ders kutulu tarif kartı ve kola porsiyonu eklendi). K8 bütçesi tamam. `hamile-tarama` bu tabanda yok; kalıpları birim testinde (main'deki `tools/hamile-yasak.mjs` varsa o) uygulandı. Gizlilik denetimi temiz.
+
+### SIRA 6 HAZIR — ONAY BEKLİYOR: Koç paketi 2, Planım (6 Aralık; dal `sira6/planim`, on/1.16.0 8cec856 + on/1.15.0 82d7991; push, etiket ve APK yok, sürüm değişmedi)
+
 ### SIRA 6 HAZIR — ONAY BEKLİYOR: Koç paketi 2, Planım (6 Aralık; dal `sira6/planim`, on/1.16.0 8cec856 + on/1.15.0 82d7991; push, etiket ve APK yok, sürüm değişmedi) — on/1.16.0 bu commit'e ilerledi (690dd6e)
 - **Mantık:** `calc.js planGunu(tarih)` / `planGunleri()` (yaprak; yeni ilk yükleme modülü yok, 30/30). Gün 1 = program başlangıcı; şablon planın kendi haftasına göre (kuvvet 1, 4, 8, 11, 15, 18, 22, 25, 29. gün = programın antrenman görevleriyle aynı). Yürüyüş 10–15 → 20 → 25 → 30 dk, uzun 1,5 kat, orta hareketliyse bir basamak yukarı; adım 1. hafta "ölç", sonra +500, 60 yaş üstü 8.000; su = suHedefi + plan hareketi; ölçü 1/14/28/29, fotoğraf 1/29, uyku 7–9 sa ve kalkış − 8 sa. Günün dersi `null` (Sıra 7).
 - **Güvenlik (§2.3):** kayıt modunda hedef yok, hareket "Doktorunla belirlediğin", tartı haftalık, ölçü/fotoğraf yok; BKİ ≥ 40, kalp, şeker ilacı, tansiyon: tek seferlik doktor kartı (30 gün ekranı), tempo hep rahat, her kuvvet gününde dur uyarısı. Atlama/koşu yok.
@@ -735,6 +896,19 @@ Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuy
 - **Görüntüler:** `docs/tasarim/onay/sira6/<bugun|araclar|30gun|gun>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo|hamile|tarti-30>.png` (önceler 8cec856 ağacından `--kok`; 30gun ve gun yalnız sonra). Araç `node tools/sira6-cekim.mjs <once|sonra>`.
 - **Kapılar** (son kod commit'i 0b04e54'ten sonra): `node --test` 601/601 (yeni `tests/sira6.test.mjs` 10 test; sira4 iki testi plan satırını görev ile Adım/Su arasında kabul edecek biçimde dar güncellendi) · duman 28/28 · `hikaye-tasma --a1` 3.504 kart, A1 0 px · `tasma-denetimi` taşma yok (44 yer, Planım iki sayfası eklendi) · `kelime-butcesi` tamam (demo Bugün 118–119, Daha 218/220) · `hamile-tarama` temiz (26 yer, Planım dahil) · gizlilik TEMİZ.
 - **Açıklar:** demo 46. günde: plan 30 günle sınırlı, satır görünmüyor (K8 demo kapısı bu yüzden satırı ölçmüyor). Satır 8 kelime ekler: yeni 122 → 130, tarti-30 181 (ölçülmeyen profiller; demo benzeri bir 1.–30. gün kullanıcısında 120 aşılır, koordinatör kararı gerekir). 60 yaş üstünde plan 8.000 adım derken Adım kartı adimHedefi'nin 10.000'ini gösterebilir; 1. haftada satır "Ölç" derken Adım kartı 5.000 der (P1 tutarlılık maddesi). 29. gün ölçü günü 28'in ertesi (program rutinindeki gibi). Riskli kişi görüntüsü yok (profiller.mjs'te 30 gün içinde riskli profil yok; birim testinde).
+
+### SIRA 5 HAZIR — Koç paketi 1, 19 hafif tarif (6 Aralık; dal `sira5/hafif-tarifler`, on/1.16.0 = 97f9e4b'den; ONAY BEKLİYOR: yeni kart görünümü; push, etiket ve APK yok, sürüm değişmedi)
+- **Tarifler (KOC_PAKETI §1):** ıspanaklı lorlu börek, lavaş gözleme, hafif çılbır, lavaş lahmacun, ev mantısı, zeytinyağlı sarma, etli biber dolması, etli lahana sarması, fırında imam bayıldı, ezogelin, ev tavuk dürüm, hafif hünkâr beğendi, fırında İzmir köfte, patatesli tas kebabı, fırında musakka, ev çiğ köftesi, az şekerli fırın sütlaç, az şekerli kabak tatlısı, fırında tarçınlı elma. Değerler `tarifHesapla`'dan; 19'u da tablodaki kcal ve makroyla birebir (fark 0).
+- **Malzemeler:** asma yaprağı FDC 169393 (lif 9,9 g, sodyum 2.850 mg; FDC API'sinden doğrulandı), yufka 172791, lahana 169975, bal kabağı 168448. Sarmanın lifi 1,1 değil 3,6 g; sodyumu ~810 mg.
+- **Kart:** "Dükkândakinden 205 kcal az: tavuk yağsız marine edildi" satırı ve aynı veriden hesaplanan karşılaştırma. Ev lahmacunu "Dükkândakinden hafif değil: 20 kcal fazla", ev çiğ köftesi "kalorisi aynı" diyor; yeşil görünüm almıyor, ders adet ve dürüme bağlı.
+- **Tuz:** varsayılan yarım çay kaşığı (tarifin tamamı), tatlılara yok. Tek porsiyonluk tariflerde sodyum yükseliyor (gözleme ~1.360 mg). Bu yüzden lahmacun kartındaki "daha az tuz" sözünü çıkardım.
+- **Menü:** Tansiyon sınırında iki tuzlu ana yemek aynı güne düşünce planlayıcı başka bir çift deniyor. 2.800 günlük stres denemesinde hedef dışı gün 60'tan 3'e indi; 3'ü de tansiyon + 3.400 kcal üstü.
+- **Testler:** `tests/koc-paketi.test.mjs`: ±2 kcal, ±1 g makro ve lif, tuz, dürüstlük, menü. Birim testi 533/533. Kütüphane sınırı 40–60'tan 40–80'e çıktı.
+- **Görüntüler:** `docs/tasarim/onay/sira5/<liste|liste-ana|kart>-<once|sonra>-…` ve yalnız sonra: `kart-lahmacun`, `kart-cigkofte`, `kart-borek`, `kart-durum` (360/390/412, gece/gün, yeni/demo). Önce görüntüleri 97f9e4b ağacından; araç `tools/sira5-cekim.mjs`.
+- **Not:** G penceresindeki G3 aynı 19 tarifi görsel düzende istiyor. Bu dal veri ve kartı kuruyor; G3 bunun üstüne kurulmalı.
+
+### SIRA 4 HAZIR — ONAY BEKLİYOR: P0-3 Bugün düzeni (6 Aralık; dal `sira4/bugun-duzeni`, on/1.15.0 faf9df8'den; push, etiket ve APK yok, sürüm değişmedi)
+
 - **Şef notu, koordinatör kararı gerekiyor (K8):** Bugün'deki plan satırı 8 kelime ekliyor; demo 46. günde olduğu için K8 demo kapısı satırı görmüyor. 1.–30. gündeki dolu bir kullanıcıda Bugün 120'yi aşar (yeni 122 → 130, tarti-30 181). Seçenekler: satırı simge + sayıya indirmek ya da program süresince Bugün bütçesini ayrı tanımlamak.
 
 ### Şef — Sıra 7 biçim kararı (6 Aralık)
@@ -760,6 +934,14 @@ Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuy
   - `tasma-denetimi` taşma yok (42 × 3 × 2) · `kelime-butcesi` tamam · gizlilik TEMİZ.
   - Not: birim testleri görüntü çekimiyle aynı anda koşunca bir kez Sıra 2'nin E1 tarayıcı testi yükten düştü; tek başına koşuda 551/551.
 
+### SIRA 0 HAZIR (hamilelik ve emzirme, on/1.15.0) — ONAY BEKLİYOR (6 Aralık; dal `sira0/hamilelik-115`, on/1.15.0 97f9e4b'den + `sira0/hamilelik` birleşti; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Commit'ler:** 8dcd639 (birleştirme, 12 çakışma 1.15.0 yapısıyla çözüldü) + bu notu taşıyan "HAZIR: Sıra 0 hamilelik ve emzirme (on/1.15.0)". main tarafı: ae95af2, 4fbc5d6 (aşağıdaki not).
+- **1.15.0'a özgü:** kurulum Y4'te hız ekranı atlanır, sayaç "n / 9" (`ilerleme(i, t)`, `atlanir` dışa açık); plan ekranının kayıt hâli; "Koçun seni tanısın" kayıt modunda deneyim ve "neden kilo vermek istiyorsun" sorularını sormaz (bildirim ve saat kalır); haftanın notu kartında "Düzenli kayıt"; öğrenme haftası/2. hafta dili ve Bugün göstergesi `sadeceKayit` + "Harcaman ≈N kcal"; kademeli protein kayıt planında yok (protein kilodan, "Tam hedefle başla" gizli).
+- **Görüntüler:** `docs/tasarim/onay/sira0/115/<ekran>-<once|sonra>-<360|390|412>-<gece|gun>-hamile.png` (96; önce 97f9e4b ağacından `--kok`). Araç: `node tools/sira0-cekim.mjs <once|sonra> --klasor 115 [--kok]`.
+- **Kapılar (bu dal):** birim 563/563 (sira0 35 test, tanış testi dahil) · duman 28/28 · `hikaye-tasma --a1` 3.504 kart, A1 0 px · taşma yok (42 yer) · K8 bütçe tamam · `hamile-tarama` temiz · gizlilik TEMİZ.
+- **Not:** birleştirme main'deki `docs/IS_SIRASI.md` satırını (şefin, 0509b15) bu dala da taşıdı; dosyaya elle dokunulmadı.
+- **Bilinen açıklar:** main notundakiler; ayrıca sağlık ekranında hamilelik seçilince sayaç ("9 / 10") ekran yeniden çizilene kadar güncellenmiyor (sonraki ekran doğrudan plan).
+
 ### SIRA 5 HAZIR — Koç paketi 1, 19 hafif tarif (6 Aralık; dal `sira5/hafif-tarifler`, on/1.16.0 = 97f9e4b'den; ONAY BEKLİYOR: yeni kart görünümü; push, etiket ve APK yok, sürüm değişmedi) — on/1.16.0 bu commit'e ilerledi (8cec856)
 - **Tarifler (KOC_PAKETI §1):** ıspanaklı lorlu börek, lavaş gözleme, hafif çılbır, lavaş lahmacun, ev mantısı, zeytinyağlı sarma, etli biber dolması, etli lahana sarması, fırında imam bayıldı, ezogelin, ev tavuk dürüm, hafif hünkâr beğendi, fırında İzmir köfte, patatesli tas kebabı, fırında musakka, ev çiğ köftesi, az şekerli fırın sütlaç, az şekerli kabak tatlısı, fırında tarçınlı elma. Değerler `tarifHesapla`'dan; 19'u da tablodaki kcal ve makroyla birebir (fark 0).
 - **Malzemeler:** asma yaprağı FDC 169393 (lif 9,9 g, sodyum 2.850 mg; FDC API'sinden doğrulandı), yufka 172791, lahana 169975, bal kabağı 168448. Sarmanın lifi 1,1 değil 3,6 g; sodyumu ~810 mg.
@@ -783,7 +965,7 @@ Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuy
 - **Kapılar (main dalı):** birim 389/389 (yeni `tests/sira0.test.mjs`: hamile, emziren, ikisi × 1./2./5. hafta) · duman 28/28 · `hikaye-tasma --a1` 3.288 kart, A1 0 px · taşma yok · K8 bütçe tamam · gizlilik TEMİZ (yedek klonla) · yeni `node tools/hamile-tarama.mjs` (24 yer, bütün görevler, ulaşılabilir hikâyeler, bildirim, rapor × 3/8/9/30. gün) temiz; değişiklikten önceki ağaçta en az 254 bulgu.
 - **Bilinen açıklar:** kurulumda hedef kilo ve "neden" ekranları sağlık sorusundan önce geliyor (hedef kilo profilde saklı ama hiçbir yerde gösterilmiyor); hızlı kilo kaybı kayıt modunda uyarı vermiyor (hız kartı kapalı; gebelikte kilo kaybı için ayrı bir "doktoruna söyle" kartı tasarım ister); gebelikte ek enerji (2./3. trimester) hesaba katılmıyor, yalnız harcama gösteriliyor.
 
-### SIRA 3 HAZIR — 30 günlük yolculuk P0-2, P0-4, P0-5 — ONAY BEKLİYOR (6 Aralık; dal `sira3/yolculuk-p0`, on/1.15.0 97f9e4b'den; push, etiket ve APK yok, sürüm değişmedi) — on/1.15.0'a birleşti (faf9df8)
+### SIRA 3 HAZIR — 30 günlük yolculuk P0-2, P0-4, P0-5 — ONAY BEKLİYOR (6 Aralık; dal `sira3/yolculuk-p0`, on/1.15.0 97f9e4b'den; push, etiket ve APK yok, sürüm değişmedi)
 - **P0-2:** Bugün görev satırı saate göre: 05–11 tartı öne, 17'den sonra "Günü tamamla" öne; hedef, şekerli içecek ve çay şekeri (yalnız gün sonunda işaretlenir) hiçbir saatte sıradakini engellemiyor (`program.js gorevGrubu/gorevSirasi`; PROGRAM sırası değişmedi). Sayaç "Bugünün görevi · 2/3 tamam" (eskiden "3/3" yazıyordu). dil testi istisnası yeni kalıba dar.
 - **P0-4:** `calc.js butceHaftasi()`: program sürerken (1–28. gün) bütçe haftası program haftası, 8. günde başlıyor; program kapalı/bitmişse takvim haftası. Öğünler "2. hafta (1 gün kayıt)". `plan()`'a dokunulmadı.
 - **P0-5:** `erkenYanit` eşiği beklenen kaybın %50'si (`KURAL.erkenOran`); beklenen kayıp `koc.js beklenenKayip()` = `hallYolu` (insülin sınırı dahil), hedef kilo yoksa açık / kg enerjisi; kayıp beklenmeyen planda kart yok. Kart "planın ≈%1,4 bekliyordu" diyor. İnsülinli yapay kişi %1,9 → "İlk ayın harika geçti".
@@ -792,57 +974,7 @@ Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuy
 - **Kapılar** (son kod commit'inden sonra): `node --test` 538/538 · duman 28/28 · `hikaye-tasma --a1` sorun yok (3.504 kart, 0 px) · taşma yok (42 × 3 × 2) · kelime bütçesi tamam (demo Bugün 118–119; yeni 122, sınırsız profil, "tamam" +1) · gizlilik TEMİZ.
 - **Açıklar:** `hikayeler.js` "erken-iyi" kartı hâlâ "%2'sinden fazlasını verdin" diyor (yumuşak açıklı kullanıcıda yanlış; dosya başka oturumun). Tartı açık kalırsa akşam da "Sabah aç karnına tartıl" görünüyor (artık gün boyu saklanmıyor; metin değişmedi). Tam görev kartı (`gorevKarti`) PROGRAM sırasıyla kalıyor.
 
-### Z6-F7 KALAN ALTI KALIP — ONAY BEKLİYOR (C'nin ajanı, 6 Aralık; is/c) (dal is/c, ff3a574; görüntüler is/c'de docs/tasarim/onay/beden/)
-Regular pilotu onayındaki (4 Aralık 10:20) dört düzeltme bütün kalıplarda yapıldı. Kalan altı kalıp önden ve kartları çekildi, Regular önden ve 3/4 yeniden çekildi. Yayın yok (push, etiket, APK yok).
-- **Görüntüler** (`docs/tasarim/onay/beden/`, 720×1080; manken e10 = mevcut render ayarındaki yapay BKİ 34 gövdesi):
-  - Önden, her kalıp için: `f7-render-<kalip>-on.png` (saydam), `-on-gece.png` (#1B2030), `-on-gun.png` (#EEF0EE). Kalıplar: `skinny`, `slim`, `slim-tapered`, `regular`, `athletic`, `relaxed`, `baggy`.
-  - Kartlar: `f7-render-<kalip>-sayfa-gece.png` / `-gun.png`. Karşılaştırma için yedi kart yan yana: `f7-render-sayfa-gece.png` / `-gun.png`.
-  - 3/4 yalnız Regular'da: `f7-render-regular-34.png`.
-- **1. Bıyık izi:** her yanda 6 çizgilik düzenli yelpaze kalktı. Artık bir yanda 5, öbür yanda 4 çizgi var (hangi yanın 5 olduğu rastgele). Başlangıç noktalarının aralığı düzensiz, açı sırası karışık (2–40°, ±8° sapma), boy 4,5–11 cm. Güç 0,2–0,5 (önceki 0,55–1,0'ın yarısı), çukur kabartması 0,4 → 0,2. İki yan ayrı çekiliyor, simetrik değil.
-- **2. Paça dudağı:** paça önde arkadan yüksek olduğu için, ağzından arka bacağın iç yüzü görünüyordu ve o yüz açık renkliydi. İç yüz artık dış yüzle aynı ışık dengesinde (× 0,42), gölgede kaldığı için biraz daha koyu (× 0,7). Jean'in iç rengi indigo. Yedi kalıbın hiçbirinde açık renkli dudak görünmüyor.
-- **3. Kırılma:** Regular'ın kırılması 2,4 → 3,2 cm'ye çıktı. Kırılmanın sırtı daraldı (σ 1,0 → 0,85), üstündeki çukur derinleşti (0,7 → 0,95); tek kırılma ayağın üstünde gölgesiyle okunuyor. Kararlar 10'daki düşüş farkları korundu:
-  - Skinny bilekte toplanıyor: üç halka kıvrım, gölgelendiricide de çizili.
-  - Slim ayağa değiyor, hafif kırılma.
-  - Slim Tapered bilek üstünde, kırılmasız.
-  - Athletic'te tek kırılma.
-  - Relaxed'te tek-iki kırılma (3,4 → 3,8).
-  - Baggy'de ağır yığılma.
-
-  İkinci RED madde 6 da yapıldı: Skinny uyluğunda 3,5 cm bolluk (Slim +4'e çıktı ki Skinny'den dar kalmasın) ve uyluk önünde yatay gerilme çizgileri var (Skinny'de 4–5, Slim'de 3; düzensiz). Benzetim ağı 8 mm aralıklı olduğu için ağdaki oluklar görünmüyordu; bu yüzden çizgiler gölgelendiricide.
-- **4. Kart:** uyluk, diz ve paça çizgilerinin üçü de yalnız görüntünün sağındaki bacakta (giyenin sol bacağı), aynı biçimde: uçları çentikli tek çizgi. Etiketler ikincil metin renginde ve normal kalınlıkta, çizginin 10 px sağında, çizgiyle aynı hizada. Renkli olan yalnız çizgi: Gece'de mercan #FF8A5B, Gün'de rehber §4'teki lacivert #1F3A6B. Gün'de de turuncu isteniyorsa tek satırlık değişiklik.
-- **İzdüşüm** (`f7-izdusum.json`; önden, px, iki bacak ortalaması; `tests/f7-izdusum.test.mjs` yeşil):
-
-  | Kalıp | Uyluk | Diz | Paça |
-  |---|---|---|---|
-  | Skinny | 201,3 | 127,0 | 79,1 |
-  | Slim Tapered | 201,5 | 128,4 | 87,1 |
-  | Slim | 201,4 | 127,6 | 92,5 |
-  | Athletic | 209,9 | 137,4 | 98,6 |
-  | Regular | 205,5 | 139,4 | 105,3 |
-  | Relaxed | 213,1 | 147,4 | 112,5 |
-  | Baggy | 221,2 | 160,9 | 143,3 |
-  | Regular 3/4 | 235,7 | 137,5 | 120,9 |
-
-  - Paça hedef sırasını izliyor; komşular arasındaki fark +%10,1, +%6,2, +%6,6, +%6,8, +%6,8 ve +%27,4.
-  - Diz tekdüze artıyor. Athletic'in dizi Regular'ınkinin %98,6'sı (sınır %97). Baggy'nin dizi Skinny'ninkinden %26,7 geniş.
-- **Ölçüm ve kalibrasyon (bilmen gereken):**
-  - Paça artık tek alt halkadan değil, paça ağzı bandından (alttan 1,6 cm) ölçülüyor. Alt halka kıvrıkla içe döndüğü için kart çizgisi görünen paçadan kısa kalıyordu.
-  - Yedi kalıp birlikte ölçülünce ayağın üstüne inen paçaların (Regular, Athletic, Relaxed) önden dar göründüğü çıktı: ayağı örtmek için önden arkaya uzuyorlar. Bilek üstündeki Slim Tapered ise yuvarlak kaldığı için geniş görünüyordu.
-  - Bunun için kalıp girdisine "görünür paça" katsayısı (`paca_ayar`) eklendi: Slim 1,03, Slim Tapered 0,95, Regular ve Relaxed 1,135, Athletic 1,10. Athletic'in dizi de +6 → +6,8 oldu (hedef 22 → 22,5).
-  - Karttaki ölçü satırları tablodaki değerler olarak kaldı.
-  - Kalibrasyon render almadan `--olcum` kipiyle yapıldı. Render koşusu aynı değerleri birebir verdi.
-- **Bilinen açıklar:**
-  - (a) İkinci RED madde 7 (3/4'te contrapposto, ağırlık bir bacakta) yapılmadı. Manken tek duruşlu bir OBJ, poz için iskelet gerekiyor. 3/4'te bel bandı yine arkada 5 cm yüksek, manken eli sol üstte kadraja giriyor.
-  - (b) Baggy'nin yığılması belirgin ama ayağı örtmüyor (paça önde 8,4 cm).
-  - (c) Skinny gerilme çizgileri ve bilek kıvrımları yakın bakışta biraz "çizilmiş" görünebilir; yoğunluk tek sayıyla ayarlanabilir.
-  - (d) Diz arkası petek kodda var, ancak 3/4 açısından pek görünmüyor.
-- **Kapılar:**
-  - Birim testleri 328/328 geçti (f7-izdusum dahil).
-  - Duman testi üç koşuda 26/27, 24/27 ve 26/27 verdi. Düşen adımlar her koşuda başkaydı: açılış süresi (1520 ms), adım detayı, yağ oranı hikâyesi. Hepsi zamanlama adımı ve makine o sırada yüklüydü.
-  - Bu dalın değişikliği yalnız `tools/manken/`, `tests/f7-izdusum.test.mjs` ve `docs/` altında; uygulama koduna dokunulmadı.
-  - main'deki 927cde8 (duman beklemesi 15 sn) is/c'de yok.
-
-### SIRA 2 HAZIR — 1.15.0 düzeltmeleri T3, T4, T5 (= E3), E1, E2 (6 Aralık; dal `sira2/115-duzeltme`, on/1.15.0 64964e9'dan; push, etiket ve APK yok, sürüm değişmedi) — on/1.15.0'a birleşti (97f9e4b)
+### SIRA 2 HAZIR — 1.15.0 düzeltmeleri T3, T4, T5 (= E3), E1, E2 (6 Aralık; dal `sira2/115-duzeltme`, on/1.15.0 64964e9'dan; push, etiket ve APK yok, sürüm değişmedi)
 - **T3:** Kuvvet hikâyesinin 2. kartı "2 günle başlar, 3. haftadan 3 gün" oldu. Sütunlar ("1–2. hafta 2 gün", "3–8. hafta 3 gün") ve N, `antrenman.js` HAFTALAR_K'den (`kuvvetSeyri`) okunuyor; bugünkü haftaya bağlı değil.
 - **T4:** `.dp-alt` satırı sarıyor, etiket ve değer kendi içinde kırılmıyor. 360 px'te "Başlangıç 120,0 kg" ikinci satıra iniyor ve "Günlük hedef" ile aynı hizada duruyor.
 - **T5 (E3):** Öğrenme haftasında sağ blok da `oo-ikili` oldu: "3 öğün · Hedef 2. haftada (≈2.110)" tek satır ve sağa yaslı (360/390/412, iki tema).
@@ -897,6 +1029,139 @@ Kadın (tansiyon + şeker ilacı, gece) ve erkek (Deniz, gün) yolculuğu, gerç
 - **İyi çalışanlar:** kötü gün mesajı yargısız; tanıtım turu; rozetler; "neden" cümlesi zor anda; tansiyonda sodyum 1.500; uzun aradan dönüş karşılaması.
 - **Öneri:** P0-1 güvenlik olduğu için Sıra'nın başına alınabilir. A, koordinatör sıraya koymadan başlamaz.
 
+### DENETİM 8 PAKET 2b K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2b`; gönderilmedi, etiket/APK yok)
+- **Birleşme:** `git merge on/1.15.0` (64ba77c: Paket 2a ve main'in Paket 1'i), commit 29ceeaf. Çakışma yalnız bu dosyada; iki rapor da kaldı. Birleşmeden sonra `node --test` 497/497.
+- **ENGEL 1 (C20) kapandı:** `.oo-ust` sarıyor, sağ blok (`margin-left: auto`) dar ekranda alta, sağa iniyor. Ölçüm (yeni, program 10. gün, yalnız kahvaltı, "1.696 kcal | 414 yenen · 2.110 hedef", 360 px): önce sağ blok Gece'de 343, Gün'de 356 px'te bitiyordu (iç kenar 327/328); sonra 327/328, `scrollWidth = clientWidth`.
+  - `tools/tasma-denetimi.mjs`'e 6. denetim eklendi: "karttan-tasan". Ekranın içinde kalsa da kartın iç kenarını aşan yazıyı yakalıyor.
+  - Aynı araca 4 haneli kalan senaryosu eklendi (`ogunler-4-haneli-kalan`, `bugun-4-haneli-kalan`). Yeni ve demo profilinde koşuyor; `--hizli`'de de var.
+  - Eski CSS'te denetim taşmayı yakaladı ("2.110 hedef" iç 30–330, yazı 308–343). Bütün yerlerde yalancı bulgu yok.
+- **ENGEL 2 (C2 ↔ C36) kapandı:** Adım ve Su başlığı Protein ve Kilo gibi ortak `simgeKutusu()`. `.kb-simge` dolu çipi ve kutuya özel `--sk-murekkep` kuralları silindi; 2c'nin %12 ton kalıbı birleşince hepsine uyar.
+- **dil testi:** izinli parça (`` `Bugünün görevi · ${sira}/${n}` `` tam dizge, `oo-ayrac` span'ı) dizgeden çıkarılıp sonra "·" aranıyor (`araNoktaKalir`). Mutasyon: program.js'e "· bugün" eklenince test düştü. Ek birim testi de var.
+  - Bilinen sınır: `dizgeler()` iç içe şablonlarda bazı bölgeleri taramıyor (eski davranış). `oo-ayrac` satırı bu yüzden zaten taranmıyordu; istisna birim testiyle sınanıyor.
+- **C17:** dokunulmamışken başparmak soluk (`data-secilmedi`: soluk renk, opaklık .55) ve `aria-valuetext="seçilmedi"`.
+  - Adlar: 1–2 Tok, 3–4 Az aç, 5–6 Orta, 7 Aç, 8–10 Çok aç.
+  - Eşik koçla tek kaynakta: `koc.js ACLIK_YUKSEK = 8`. İçgörü ve uyarı da bunu kullanıyor.
+- **C5:** tarih okları 44×44 px (negatif kenar boşluğuyla görünür yer aynı); 360/390/412 ölçüldü.
+- **C6:** adım değeri Su gibi tek satır: "4.380 / 5.000". "adım" birimi başlıkta görünür, ekran okuyucuya gizli metinle okunuyor; yazı `clamp` ile küçülüyor. 360/390/412, iki tema, yeni ve demo'da tek satır ölçüldü. 5 haneli değerde hedef alta kırılabilir (`<wbr>`).
+- **C12/C13:**
+  - Aşım dolgusu amber ve çapraz çizgili: Gece #F5B83D/#C98A1A, Gün #B45309/#8A3F06. Mercan dolgudan hem renkle hem desenle ayrılıyor.
+  - Çubuğun `aria-label`'ına ", hedefin üstünde" eklendi. Öğün başlığındaki `aria-label` zaten "bütçenin üstünde" diyordu.
+  - `.terim` stilleri silindi (grep: js'te kullanım yok).
+- **K8:** öğrenme ipucu "Öğrenme haftası: sadece yaz." oldu (Bugün ve Öğünler). "Hedef 2. haftada (≈N)" hemen üstte yazdığı için tekrarı kalktı. C6'daki "adım" da gitti.
+  - Yeni profil Bugün 124 → 120, demo 119–120.
+  - Yeni profilde 4 kelime tebrik satırından ("İlk tam gün rozeti") geliyor ve yalnız rozet günü görünüyor.
+- **Testler:** `denetim8-paket2b` C2, C5, C6, C12, C13, C17 ve C20 testleri K3'e göre genişledi. K3 öncesi kodda (HEAD kopyası) 6 test düşüyor: C2, C5, C6, C13, C17, C20.
+- **Görüntüler (yeniden çekildi):** C1-bugun, C2-kutular, C8-kilo, C9-protein, C10-gorev, C12-ogunler, C13-ozet, C17-aclik, C17-secili.
+  - Yeni sahneler: `C20-dar` (4 haneli kalan) ve `C13-asim` (ara öğün 1.200 kcal, aşım dolgusu). İkisinin "önce"si 28aae67 ağacından.
+  - Yol: `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-<genişlik>-<gece|gun>-<profil>.png`.
+- **Kapılar** (son kod commit'i 5cb0c5a'dan sonra): `node --test` 498/498 · duman 28/28 · `tasma-denetimi` taşma yok (42 yer × 3 genişlik × 2 profil, 4 haneli kalan ve karttan-taşan denetimi dahil) · `kelime-butcesi` tamam (Bugün demo 118–119, yeni 120) · `hikaye-tasma --hizli` sorun yok (1.734 kart).
+
+### DENETİM 8 PAKET 2b (C1–C20) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2b`, `on/1.15.0` 28aae67'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Bugün**
+  - **C1.** Gün temasında da aynı 240° yay göstergesi (eski kırmızı kart ve çubuk kalktı): beyaz kart, sıcak krem iz, turuncu yay, topun turuncu kenarı. Tek bileşen `.kalori-gosterge`.
+  - **C2.** Adım ve Su Gün temasında beyaz kart; başlıkta konu renginde çip içinde beyaz glif. Doygun yeşil/mavi blok yok.
+  - **C3.** A4 düzeni denetlendi: 1. haftada sayı yalnız merkezde, sol altta "3 öğün", sağ altta soluk "Hedef 2. haftada (≈N)". Tekrar Gün kartındaydı; kart kalkınca o da gitti.
+  - **C4.** Tek söz "yedin" ("yediğin" kalktı).
+  - **C5.** Tarih satırı "‹ Cumartesi, 5 Aralık ›" (360 px'te "‹ Cmt, 5 Ara ›"); bugünse › soluk ve devre dışı. Ortak `ui.tarihSatiri()`.
+  - **C6.** Hareket halkasının içinde adım yüzdesi ("%88", hedef aşılınca "%108"); "203 kcal hareket" alt satırda.
+  - **C7.** ☼ simgesi yerine yazılı "Ayarla" düğmesi; erişilebilir adı "Su ayarları: bardak boyu ve günlük hedef".
+  - **C8.** 7 tartıdan azsa noktaları ince çizgi bağlıyor, ilk tartının hizasında kesikli taban var (noktalar onun altına inerse hedef yönünde). Etiket yalnız son değer, sağda. Yükseklik küçüldü: Bugün 64→44, İlerleme 120→72, haftanın özeti 52→40. Kalıp tamiri: üç ekran aynı `tartiNoktalari()`.
+  - **C9.** Makro adı renkli nokta ve düz yazı, (?) ayrı düğme (Bugün protein kartı ve Öğünler özeti). Ortak `tur.makroEtiket()`. Öğünler'de üç makro üç satır oldu (ad · çubuk · değer). 360 px'te üç sütuna "Karbonhidrat (?)" sığmıyordu.
+  - **C10.** Üst satır her profilde "Bugünün görevi · 2/3": program haftası, rutin ve "Koçun seni tanısın" sorusu.
+  - **C11.** "Tebrikler, Deniz" altında "★ İlk tam gün rozeti ›" satırı var; dokununca rozet penceresi açılıyor. Aynı gün birden çok rozet varsa "…, +1 rozet".
+- **Öğünler**
+  - **C12.** Öğün kartlarındaki çubuk kalktı, yalnız "408 / 490 kcal" yazısı var. Bütçe aşılınca yazı turuncu oluyor, 1. haftada olmuyor (A4).
+  - **C13.** Çentiğin lejantı yoktu, bütün çubuklardan kalktı (ortak `mezura()`: kahraman, makro, hafta, protein; İlerleme ve Ölçüm'deki çubuklar da). Dolu çubuk = hedef. Kahraman ve haftalık bütçe çubuğu hedefi aşınca turuncu oluyor, protein ve makro çubukları olmuyor.
+  - **C14.** "89 kcal" tek satır, birim küçük. Öneri listesinde de aynı. Uzun yemek adı artık kesilmiyor, alt satıra geçiyor.
+  - **C15.** "+ ekle" yerine "Kahvaltıya ekle / Öğle yemeğine ekle / Akşam yemeğine ekle / Ara öğüne ekle" (Sahura, İftara). Tonlu ikincil düğme, yeni sınıf `.dugme.tonlu`. `.ikincil-d`'ye ve Paket 2a'nın C28 kalıbına dokunulmadı.
+  - **C16.** Boş öğünde tek söz "bütçe" (1. haftada da; "önerilen" kalktı).
+  - **C17.** Açlık kaydırıcısında değer dokunulana kadar boş. Dokununca adla yazılıyor: Tok, Az aç, Orta, Aç, Çok aç. Etiket üstte tek satır. Kayıt mantığı aynı (`data-dokunuldu`).
+  - **C18.** Şablon önerisi artık öğünler arasında ayrı kart değil, ilgili öğün kartının içinde tek satır: "☆ Öğle menünü şablon yap ×". Ekran başına tek ipucu kuralı aynı.
+  - **C19.** "Haftalık menü" ve "Hafif tarifler" tek satır (nowrap, 16 px simge); 360 px'te sığıyor.
+  - **C20.** Sağ blok "992 yenen · 1.960 hedef", tek satır.
+- **Görüntüler:** `docs/tasarim/onay/denetim8/<sahne>-<once|sonra>-<360|390|412>-<gece|gun>-<yeni|demo>.png`. "Önce" görüntüleri 28aae67'nin kod ağacından `--kok` ile çekildi. Sahne → madde:
+  - `C1-bugun`: C1, C3, C4, C5, C11
+  - `C2-kutular`: C2, C6, C7
+  - `C8-kilo`, `C8-ilerleme`: C8 (`tarti-3` profili de var)
+  - `C9-protein`: C9 Bugün
+  - `C10-gorev`: C10
+  - `C13-ozet`: C9 Öğünler, C13, C20
+  - `C12-ogunler`: C12, C14, C15
+  - `C16-bos`: C16
+  - `C17-aclik`: C17. Ek olarak yalnız "sonra": `C17-secili` (dokunulmuş hâl)
+  - `C18-sablon`: C18
+  - `C19-menu`: C19
+  - Araç: `node tools/d8-cekim.mjs <once|sonra> C1-bugun …`
+- **Testler:** `tests/denetim8-paket2b.test.mjs` 20 davranış testi (C1–C20). Profiller `profiller.mjs`'in sayfa kodu düğümde çalıştırılarak yüklendi, görünümler sahte DOM'la çizildi. Aynı dosya 28aae67 kod ağacında 20/20 düşüyor.
+  - Güncellenen eski testler: `kimlik` (çentik yok, `asim`), `kilo-karti` (C8), `y5` (C18), `dil`.
+  - `dil` testinde ara nokta istisnası yalnız C10 ve C20 içindir; ikisi de koordinatörün yazdığı biçim.
+  - Duman: kalori yay göstergesi iki temada denetleniyor, adım metni yeni biçimle.
+- **K8 notu (onay gerekli):** demo Bugün zaten 120/120 kelimedeydi; "Ayarla", "Bugünün görevi" ve "%108" bütçeyi 123'e çıkardı. Bütçeyi gevşetmedim, şunları yaptım:
+  - Kalori göstergesinin alt köşelerinden "kcal" kalktı ("992 yedin", "1.960 hedefin"; birim merkezde var). Bu, C20'deki kalıbın aynısı.
+  - Adım değeri Su gibi yazılıyor: "9.200 / 8.500 adım".
+  - Sonuç: 120. Uygun bulmazsan bütçe ya da metin kararı senin.
+- **Kapılar** (son kod commit'i 88a205e'den sonra):
+  - `node --test tests/*.test.mjs` 477/477.
+  - `duman-testi` 28/28 (tek başına). Aynı makinede başka ajanların tarayıcıları çalışırken koşulan ilk denemede "Yedek al" ve "Haftalık kontrol" adımları zaman aşımıyla düştü (yük). Bu dosyalara dokunulmadı; tek başına tekrarda geçti.
+  - `tasma-denetimi` taşma yok (40 yer × 3 genişlik × 2 profil).
+  - `kelime-butcesi` bütçe tamam (demo Bugün 119–120, Öğünler 170).
+  - `hikaye-tasma --hizli` sorun yok (1.734 kart).
+- **Bilinen açıklar / birleşme notları:**
+  - Haftanın özetindeki `ozet-kutular` Gün temasında hâlâ doygun yeşil/kırmızı. C2 kalıbı ama alt sayfada; dokunulmadı.
+  - Protein ve Kilo kartlarındaki simge kutuları Gün'de koyu; bu C36, Paket 2c'de (K3: Adım ve Su da artık aynı ortak `.simge-kutu`).
+  - `ayar` simgesi (☼'e benziyor) başka ekranlarda sürüyor.
+  - Bugün'deki öğün listesinin "+" düğmeleri C15 kapsamında değil, değişmedi.
+  - C8'deki "hedef yönünde kesikli taban"ı ilk tartı hizasında yatay çizgi olarak yorumladım. Plan eğimi isteniyorsa ayrı iş.
+  - Paket 2a ile olası çakışmalar:
+    - `css/app.css`: farklı satırlar.
+    - `tools/d8-cekim.mjs`: SAHNELER listesinin sonuna iki dal da ekliyor.
+    - `tools/duman-testi.mjs`: Kimlik adımı.
+  - Kurulum ve Ölçüm dosyalarına dokunulmadı.
+
+### DENETİM 8 PAKET 2c K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; aynı dal `d8/paket2c`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+- **Birleşme:** `git merge on/1.15.0` (64ba77c; Paket 2a ve Paket 1) → 2378f23. Çakışma yalnız bu notlarda; iki rapor da kaldı.
+- **ENGEL C31 kapandı:** çubuk takvim gününü değil güvenin gerçek koşulunu gösteriyor: "Tamamlanan gün n/7" (`kayitliToplam` / `TDEE_AYAR.enAzKayitli`). Yalnız güven düşükten çıkınca tam doluyor (öncesinde en çok %90). Gün yeterli ama güven düşükse eksik koşul yazılıyor: "Son tartı 14 günden eski" ya da "Tartılar henüz az". Alt cümle aynı ölçüyle: "4 gün daha tamamlayınca hedefin buna göre ayarlanır." / "Yeniden tartılınca …"; "~30 Ara" tarihi kalktı. Tek yer `calc.js ogrenmeIlerleme()` + `ogrenmeCumlesi()`; `uyarlanabilirHam` artık `kayitliToplam` ve `sonTartiYeni` döndürüyor (eski günlük önbellek bu alanlar yoksa yeniden hesaplanıyor). Senaryo testleri: tartı var ama gün tamamlanmamış (0/7, boş), tam kayıt (7/7, güven orta+, tam), eski tartı (7/7, "Son tartı 14 günden eski", dolmuyor), belirsizlik yüksek.
+- **Çekim aracı:** C31 artık `[data-harcama]` hedefiyle ortalanıyor; metin araması C40 sarmalayıcısına dayanıklı (en içteki eşleşme). C31 ve C47 "sonra" görüntüleri yeniden çekildi (harcama kartı görünüyor).
+- **C47:** ":" varsa iki yanı tam olmalı ("12:3", "21:5" geçersiz → eski değer; gece 02:15 olmaz); AM/PM ve harf geçersiz ("8:30 PM"); yapıştırma süzülüyor (maxlength kırpmasından önce); imleç sonda değilse yazarken değer yeniden yazılmıyor (ortadan düzeltmede imleç kalır); her girişte `aria-describedby` → "24 saat, ör. 08:30". `modEkran.js` sahur/iftar da `saatGirdi` (change anında `saatDuzelt`); testteki `type="time"` istisnası kalktı (js/'de hiç yok).
+- **C30:** günlük çubuk yalnız tek dolu hafta bu haftaysa (`dolu === 1 && bu hafta > 0`); adım yalnız 9–11 gün önceyse haftalık kutular (test).
+- **C38:** `dil.test` istisnası `/^\.dugme\.tehlike(?![\w-])(:[\w-]+)*( \.ikon)?$/`; `.dugme.tehlike-x`, alt/kardeş seçiciler geçmiyor (test). İlk onaydaki "Devam" artık kırmızı değil (asıl silme ikinci onayda). "Demo veriyi temizle" kırmızı kaldı: `store.sifirla()` ile bütün kayıtları siliyor (yalnız `?demo=1`'de görünür).
+- **C39:** aria-label "Hedefe giden yolun yüzde 24'ü tamamlandı".
+- **C40:** 16 harften uzun son kelime sarılmıyor (dar başlıkta nowrap taşması yok; test).
+- **C35 testi:** kilo eğrisi `tools/profiller.mjs YENI_TARTI`'dan türetiliyor.
+- **Kapılar** (son kod commit'i 14a47aa'den sonra): `node --test` 496/496 · `duman-testi` 28/28 (tek başına) · `tasma-denetimi` taşma yok (40 × 3 × 2) · `kelime-butcesi` bütçe tamam · `hikaye-tasma --hizli` sorun yok (1734 kart) · çekim: 42 görüntü, konsol hatası 0, (?) temiz.
+
+### DENETİM 8 PAKET 2c (C30–C47) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2c`, `on/1.15.0` 28aae67'den; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+**İlerleme**
+- **C30.** Hareket kartı: adım yalnız bu haftadaysa (ilk hafta) tek sütun yerine son 7 günün çubukları (16 px), kesikli hedef çizgisi, lejant "– – Hedef 5.000". İki haftada veri olunca eski haftalık kutular. Karar tek yerde: `calc.js hareketGorunumu()`.
+- **C31.** Gerçek harcaman (güven düşük): boş mezura yerine "Öğrenme 3/14 gün" çubuğu (ilk tartıdan bu yana gün, en çok 14; su dönemi `TDEE_AYAR.suDonemi`). `calc.js ogrenmeIlerleme()`.
+- **C32.** "Ara öğün eklerken “Neden yedin?” sorusuna dokun."
+- **C33.** Beden geçmişi: aynı günün ölçümleri tek nokta (sonuncusu), bugünden sonraki tarih yok; tarih etiketleri binmez (ilk ve son her zaman, aradakiler ≥ 44 birim). Metin "H&M üst: 2XL. XL için göğüs −5,5 cm, bel −13,5 cm." (kalanı olan bütün birincil ölçüler, sayı ile "cm" arasında bölünmez boşluk). Kartın ölçüsü ve kalanı satırda aynen var (test güncellendi). Bizim profillerde çift/gelecek tarih çıkmadı; düzeltme ve test savunma amaçlı.
+- **C34 (P2).** Kalori hedef bandı çizim alanının tamamı (y etiketlerine kadar); son noktanın ötesine uzanır. Kalıp: bant çizen bütün `bolgeCizgi` grafikleri (nabız, SpO2 dahil).
+- **C35 (P2).** Kilo lejantı iki sütunlu ızgara (tek kalan "Altında" yok). Son değer balonu tartı noktalarını ve trendi örtmeyen ilk yere konur (üst, alt, daha yukarı…; `charts.js balonYeri()`); bütün `bolgeCizgi` balonları.
+- **Ek (C39 kalıbı):** İlerleme "Hedefe yolculuk"ta "%24 yolun tamamlandı" → "%24 / tamamlandı".
+
+**Araçlar ve ayarlar**
+- **C36.** Gün temasında simge kutusu zemini simge renginin (r2) beyaz üstünde %12 tonu, ışıltı yok, glif r2 → koyusu; profil harfi de. Gece değişmedi. Kalıp: `simgeKutusu` kullanan her yer (koç kartları, hızlı ekle, sağlık seçenekleri). `simgeler.js simgeTonu()`.
+- **C37 (P2).** Hatırlatıcılar, Health Connect ve Görünüm tek "Uygulama" bölümünde; HC satırının adı "Health Connect", alt yazı "Saat ve tartı …".
+- **C38.** "Tüm verileri sil" kırmızı yazı ve çizgi. Kalıp: bütün `.dugme.tehlike` (Sil düğmeleri, onayın "Kalıcı olarak sil"). `tests/dil.test.mjs` "kırmızı yalnız .guvenlik" kuralına tek istisna olarak yıkıcı düğme eklendi — **koordinatör onayı gerekir.**
+- **C39 (P2).** "yolun %1'i" (üstte "yolun", altta "%1'i"); ek okunuşa göre (`ui.js yuzdeIyelik()`: %2'si, %40'ı, %100'ü). aria-label de.
+- **C40.** (?) düğmesi son kelimeyle birlikte kırılır: CSS Text 3'e göre satır içi düğmenin önünde bölünmez boşluk olsa da kırılma fırsatı var; bu yüzden son kelime ve düğme `span.soru-sar` (nowrap) içine alınır. Tek yer `tur.js soruYapistir()` + gözlemci; `soru()`, `ayrintiSoru()` ve elle yazılan `class="soru"` düğmelerinin hepsi (diğer dalların dosyalarına dokunmadan). Çekim aracının satır denetimi önce `tibbi`, `suhedef`, `kuvvet` düğmelerini 360 px'te yetim buldu; sonra bütün çekimlerde temiz.
+- **C41.** Bu dalda Hakkında "Sürüm 1.15.0". Tek kaynak `js/surum.js SURUM`; test: sw.js ve package.json aynı, Hakkında ve satırlar `${SURUM}`, `js/`'de başka sabit sürüm yazısı yok.
+
+**Alt sayfalar**
+- **C42.** Hareketler: çizim üstte ortada, başlık ve alt yazı altında tam genişlik.
+- **C43 (P2).** "Nasıl yapılır? Ağrı varsa": tarayıcının ▶ işareti yok, uygulamanın ok simgesi (açılınca döner).
+- **C44 (P2).** Haftanın özeti: "Kayıt 7/7 gün" altında 7 nokta (kayıtlı gün dolu; Gün'ün renkli kutusunda beyaz).
+- **C45.** Haftalık menü boş durumu: simge, "Henüz menü yok", tek cümle, "Otomatik doldur"; renkli iskelet bloklar kalktı (örnek gün kaldı). Tarif satırındaki düğmelere dokunulmadı.
+- **C46 (P2).** Bu dalda zaten "ör. 72" (6eafd2a). Yalnız test eklendi.
+- **C47 (P2).** Hatırlatmalar, Eğer–o ve uyku saatleri kendi 24 saatlik girişi (`ui.js saatGirdi/saatDuzelt/saatOku`: sayısal klavye, "830" → "08:30", geçersizse eski değer). **Açık:** `modEkran.js`'teki sahur/iftar saatleri `type="time"` kaldı (d8/paket2a'nın dosyası); birleşmeden sonra aynı yardımcıya geçmeli (test bu tek istisnayı adıyla tutuyor).
+
+- **Görüntüler:** `docs/tasarim/onay/denetim8/<madde>-<once|sonra>-<360|390|412>-<gece|gun>-<profil>.png`. Sahneler: C30-hareket, C31-harcama, C32-kocnot, C33-beden, C34-kalori, C35-kilo, C36-simge, C37-uygulama, C38-sil, C39-yol, C40-su, C41-hakkinda, C42-hareketler, C43-antrenman, C44-ozet, C45-menu, C46-nabiz, C47-hatirlatma, C47-eger. Profiller `yeni` ve `demo` (hepsi); ek olarak C31 `tarti-7`, C32 ve C35 `tarti-30`, C33 `beden-yapay`. "Önce" `on/1.15.0` (28aae67) kod ağacından `--kok` ile. Araç: `node tools/d8c-cekim.mjs <once|sonra> [sahne…]`. `yeni` profilinde C32 (koç notu 7 gün veri ister) ve C33 (göğüs ölçüsü yok) kartları yoktur; boş durum olarak çekildi. C32 sahnesi son 7 günün ara öğünlerinden neden/açlık etiketini siler (yalnız öğün kaydı; ölçü yok).
+- **Davranış testleri:** `tests/denetim8-2c.test.mjs` (18 test, her madde). Bozuk kodda düştüğü denendi (C32 eski cümle, C34 eski bant, C39 eki).
+- **Kapılar** (son kod commit'i e4701be'den sonra): `node --test tests/*.test.mjs` 475/475 · `duman-testi` 28/28 (tek başına; görüntü çekimiyle aynı anda koşulunca "Yedek al" ve açılış süresi adımları düşüyor, `on/1.15.0` ağacında da aynı) · `tasma-denetimi` taşma yok (40 yer × 3 genişlik × 2 profil) · `kelime-butcesi` bütçe tamam · `hikaye-tasma --hizli` sorun yok (1734 kart) · çekim aracı: 252 görüntü, konsol hatası 0, (?) satır denetimi temiz.
+- **Değişen dosyalar:** js/{calc,charts,ui,tur,simgeler,kocEkran,program,bedenEkran,haftalikEkran,antrenmanEkran,saglikEkran}.js, js/views/{ilerleme,daha}.js, css/app.css (yalnız Paket 2c bloğu ve `.dp-yuzde small`), tests/{denetim8-2c (yeni),beden-takvim-ekran,dil}.test.mjs, tools/d8c-cekim.mjs (yeni). d8/paket2a ve 2b'nin dosyalarına (vucut.js, tanis.js, kurulum.js, modEkran.js, bugun.js, ogunler.js) ve `.ikili-eylem` / `.dugme.ikincil-d` kalıbına dokunulmadı.
+- **Birleşmede dikkat:** C36 Gün'deki bütün simge kutularını (Bugün'ün kutuları dahil) %12 tona çeviriyor; 2b'nin C1/C2 yeniden tasarımıyla uyumlu olmalı. C40 gözlemcisi 2b'nin yeni (?) düğmelerini de kendiliğinden sarar.
+
 ### Şef — DENETİM 8 PAKET 1 HAZIR: `v1.14.2-on` için ÖN SÜRÜM ONAYI BEKLİYOR (5 Aralık)
 - **Kapsam:** A1–A8 ve bütün B. Kalori (?) kartında A4. Ölçüm modundaki geç geri çağrı hatası (duman testindeki ara sıra konsol hatası, `js/olcumModu.js`).
 - **main:** dd006b6, sürüm 1.14.2. Dallar: hikâye kartları (`worktree-agent-ac777d7d6dcafd686`) ve `d8/paket1b`; ikisi de iki K3 turundan geçti. Son birleşik K3'te tek engel çıktı (1. haftada adım kartı "hedefine eklendi"); 55a5d55'te düzeltildi.
@@ -912,6 +1177,40 @@ Kadın (tansiyon + şeker ilacı, gece) ve erkek (Deniz, gün) yolculuğu, gerç
   - "aksam" konusunun 2. kartında kabarcık çizimi.
   - `protein` bilgi kartı 1. haftada da "g kaldı" diyor. Bu protein hakkında, kalori değil; kural kapsamında mı?
   - Kurulumdaki "Nasıl hesapladık?" kartı "N kcal her gün" diyor.
+
+### DENETİM 8 PAKET 2a K3 DÜZELTMELERİ — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2a`, on/1.15.0 28aae67 birleşti; gönderilmedi)
+- **Engel 2 (birleşme):** `git merge on/1.15.0` (a29e926). Çakışmalar: `saglikEkran.js` tahlil satırı (thDurum + A8 "Başlangıç kontrolü önerilir"), `kurulum.js` D8 yorumu (`import { SURUM }` duruyor), notlar. `program.js`'te iki yandan gelen `ogrenmeHedefYazisi`/`kurulumOgrenmeYazisi` çift tanımı silindi (`node --check` temiz).
+- **Engel 1 (güvenlik, D2):** taslakta `secildi` bayrağı; Cinsiyet ve Gün seçimsiz açılır, Devam açık seçime kadar `disabled`, `topla` da bayrağı ister. Kadın kullanıcı dokunmadan erkek olarak geçemez. Geri dönen kullanıcıda seçim korunur; eski taslakta bu ekranları geçmiş kullanıcı seçmiş sayılır. Hızdaki "önerilen" ön seçim kalır. `bitir` bayrağı profile yazmaz.
+- **D2 erişilebilirlik:** seçimde ekran yeniden çizilmez; `aria-pressed`, `disabled`, hızlı tempo notu ve "Hiçbiri" yerinde güncellenir; odak kartta kalır, `k-gir-sag` yeniden oynamaz. Test: dokunmadan Devam geçmez, aynı düğüm + odak, geri dönünce seçim, kadında hamilelik seçeneği.
+- **C21:** `parcaCakisir` binmeyi de sayar (aynı yönde < 2 px, > 1 px ortak). Aşağı inen dirsekler iç içe dizilir (`dikeyler`): alttaki halkanın ucu dışarıdaysa (kadında kalça) üsttekiler dışa kayar, aralık ≥ 3 px. Çakışmada önce üstteki etiket yukarı kayar; yer değiştirme yalnız halka uçları 12 px'ten yakınsa (ön kol/bilek): Karın ile Kalça yer değiştirmez. `etiketDuzeni` iki sütunu birlikte denetler. Test 2 cinsiyet × 31 seviye × 12 açı × 3 genişlik, Temel 4 ve Tümü, binme + anatomik sıra. Görüntü: `C21-<once|sonra>-…-<profil>-kadin-tumu.png`. **Açık:** tam yan bakışta (erkek, kare 3) Tümü'de gövdenin önündeki bilek çizgisi karın çizgisinin başına 1 px arayla ~4 px biner (15 durum); test bu açıda yalnız aynı sütunu denetler. Kalıcı çözüm `tools/manken/geometri.py` (kalça aralığı `kasik + 0,015·H … karın − 0,02·H` iri gövdede göbeği yakalıyor; üst sınır kalça kemiğine çekilmeli) — şimdi değiştirilmedi.
+- **Ölçüm:** başlıkta tek (?) (ayrıntı alt sayfası; "Vücut yağı nedir?" ve "Nasıl hesaplanır?" orada). Navy yoksa eksik ölçü yazılır (kadında "kalça ölçüsü yok"). Manken etiketinde "Gir" → "Ekle". C26: verisi olmayan kullanıcıda "Belini ölç" bir kez (bel/kalça satırı "Kalçanı ölç"; kalça varsa soluk "bel de gerekli").
+- **C28:** ikili kalıpta düğme yan boşluğu 16 px; program alt sayfasında "Baştan başlat" (onay penceresiyle aynı söz). 360 px demo'da Ev kuvvet ve program alt sayfasında iki düğme aynı sırada; test yeni + demo ve program alt sayfasını da koşar. Öğünler'deki düğmelere dokunulmadı.
+- **360×640:** kurulum gövdesinin altında 20 px; sona kaydırınca Devam son içeriği örtmez (yeni test: Hedef, Gün, Sağlık).
+- **Test/çekim:** C22 testi yoklar; çekimde alt menü gizlenir (C22/C23 demo); C21 kadın + Tümü eklendi. Bütün "sonra" ve Ölçüm "önce" görüntüleri yeniden çekildi.
+- **Kapılar (son koddan sonra):** `node --test` 477/477; duman 28/28 (boşta; görüntü çekimiyle aynı anda koşunca Bugün tanıtım hikâyesi yarışı ve açılış süresi yüzünden 2–4 adım düşebiliyor, on/1.15.0 kopyasında da açılış süresi düştü); taşma temiz (40 yer × 3 × 2); K8 kelime bütçesi tamam; `hikaye-tasma --hizli` sorun yok (1734 kart).
+
+### DENETİM 8 PAKET 2a (D1–D8, C21–C29) — ONAY BEKLİYOR (5 Aralık; dal `d8/paket2a`, `on/1.15.0` be7d760'tan; gönderilmedi)
+Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasarim/onay/denetim8/<madde>-<once|sonra>-<360|390|412>-<gece|gun>-<profil>.png`; "önce" görüntüleri be7d760'ın kopyasından (`KOK=… node tools/denetim8-cekim.mjs once`), "sonra" bu daldan. Kurulum ve Y4 maddeleri `yeni` ve `demo` (kurulumda girilen değerler profilin kendisinden), Ölçüm maddeleri `yeni`, `demo`, `beden-yapay`. Toplam 522 görüntü (261 önce + 261 sonra).
+
+**Kurulum ve Y4**
+- **D1** Devam her ekranda aynı yerde: alt alan sabit (`altDugmeler`), bağlantı yoksa boş satır yer tutar. Ölçüm (Devam'ın üst kenarı, css px, 11 ekran): önce 360: 650/696 (hoş geldin ve ad 650, diğerleri 696; cinsiyet, gün, hızda Devam yok), 390: 714/760, 412: 785/831. **Sonra her ekranda 360: 650, 390: 714, 412: 785** (iki profil, iki tema). Ham sayılar `d1-olcum-once.json`, `d1-olcum-sonra.json`. Görüntü: 11 ekran yan yana, kesikli çizgi Devam'ın üstü (`D1-…`).
+- **D2** Cinsiyet, Gün, Hız (ve sağlıkta "Hiçbiri") seçimi ilerletmez; seçili kartın köşesinde onay işareti, Devam ile geçilir (`D2-…`, üç ekran yan yana).
+- **D3** Hoş geldin: üstte kayan mezura dalgası (mercan şerit, çentikli; azaltılmış harekette durur), içerik dikeyde ortada; küçük simge kaldırıldı.
+- **D4** Hedef: BKİ bantının üstünde ▼ işaretçi, cetvelle birlikte kayar.
+- **D5** Akıllı saat: simgesiz yazı kutuları (beşinci kutu tam genişlik), "Saatim yok" ızgaranın altında metin düğmesi.
+- **D6** Neden çipleri cümle düzeninde ("Sağlık"); kayıt küçük harf kalır (cümle içinde yazılıyor).
+- **D7** "Kendi cümlen": `resize: none` (görüntüde alan dolu ve odaklı).
+- **D8** Planın hazır (rehberli program): "≈N kcal" ve "1. hafta: sadece yaz. 2. haftadan hedefin ≈N kcal."; N hareket payı olmadan `kurulumPlani().hedef` (main'deki Paket 1b ile aynı metin: `program.js kurulumOgrenmeYazisi`; birleşmede program.js'te aynı satırlar iki yandan gelir). "Evet, saydım" taslağında eski "günlük hedefin" kalır.
+
+**Ölçüm**
+- **C21** Asıl neden veri: `manken.json`'da iri erkek varyantlarında (e08–e15, demo ve beden-yapay bu aralıkta) kalça halkası göbek hizasındaydı (karın halkasının 3,5 cm altı; `tools/manken/geometri.py` en geniş kesiti karın sarkmasında buluyor). `kalcaDuzelt`: karın halkasına 8 cm'den yakın kalça halkası en yakın düzgün varyantın halkasıyla değişir, eksenler çevre oranında; çevre verisi (seviye bulma) değişmedi. Etiket yerleşimi saf fonksiyon oldu: kesişme varsa yuvalar yer değiştirir; Tümü'nde manken arkasını dönünce sütunlar yer değiştirir. Test: 2 cinsiyet × 31 seviye × 12 açı × 3 genişlik, Temel 4 ve Tümü, hiç kesişme yok.
+- **C22** Kaydırıcı kilo ekseninde: solda "120 kg · 2 Ara", sağda "95 kg hedef", başparmak bugünkü kilonun yoldaki yerinde (yeni profilde %3,6). Sürüklerken en yakın durak, bırakınca oturur; ok tuşları durak durak.
+- **C23** "2/11 ölçü · 2 Ara". **C24** Tek yağ oranı (hesaptaki, `yagDurumu`); Navy/RFM (?) ile açılan "Yağ oranın nasıl hesaplandı?" alt sayfasında (yeni küçük alt sayfa; oradan mevcut "yağ oranı" hikâyesi). **C25** "94 cm", altında "30 cm kaldı". **C26** "Kalçanı ölç" (bel yoksa "Belini ölç"; bel/boy satırı da aynı). **C27** Boş kutuda "Ekle" ve soluk saat simgesi. **C29** Tahlil rozeti kaldırıldı; alt satır "2 değer yüksek" / "1 değer düşük" / "değerler iyi".
+- **C28** Kalıp tamiri (`.ikili-eylem`): genişlik içeriğe göre, nowrap, bağlantı solda düğme sağda; açık temada `.dugme.ikincil-d` gri dolgu (`rgb(k-metin / .08)`, gölgesiz; bütün uygulamada). Uygulanan yerler: Ölçüm'de Bedenim, Ev kuvvet, İlerleme fotoğrafları; program genel görünümü (`C28-…-412-…-demo-program.png`), ölçü günü fotoğraf önerisi, haftalık menü tarif satırı, Health Connect, mod kartları (Bugün'de ama `modEkran.js`), tarif sihirbazı son adımı. `bugun.js`, `ogunler.js`, hikâye dosyalarına dokunulmadı.
+
+**Testler ve kapılar:** `tests/denetim8-olcum.test.mjs` (C21 saf), `tests/denetim8-tarayici.test.mjs` (D1–D8, C22–C29 gerçek tarayıcıda; Chrome yoksa atlanır). Bozuk kodda deneme: tarayıcı testleri be7d760 kopyasında (`KOK=`) 16/16 düştü; C21 testleri düzeltme geri alınınca 3/3 düştü. `node --test tests/*.test.mjs` 459/459 geçti (yeni 19 test dahil), duman 27/27, taşma denetimi temiz (40 yer × 3 genişlik × 2 profil), kelime bütçesi tamam. `tools/kurulum-gec.mjs` seçimden sonra Devam'a basar (eski kodda da çalışır); duman testinin yağ oranı adımı yeni düzene göre.
+
+**Bilinen açıklar:** (1) C21'in kalıcı çözümü üretim aracında (`geometri.py` kalça arama aralığı); şimdilik çizimde düzeltiliyor, manken yeniden üretilirse kural yine geçerli. (2) C24'ün alt sayfası ve D3 dalgası yeni görsel öğe: koordinatör onayı gerekli. (3) D2'de varsayılan değerler (Erkek, Ayakta ve yürüyerek, Dengeli) önceden seçili gelir; Devam bu yüzden pratikte hep etkin. (4) C28 açık tema gri dolgusu Bugün ve Öğünler'deki ikincil düğmeleri de etkiler (yalnız CSS); C15 ile çakışırsa birleşmede bakılmalı.
 
 ### DENETİM 8 PAKET 1 (A1, A2, B) — ONAY BEKLİYOR (5 Aralık; dal `worktree-agent-ac777d7d6dcafd686`, yerel, gönderilmedi)
 - **A1 kart kayması:** görsel alanı sabit (`clamp(180px, 34vh, 260px)`), metin üst hizalı, düğme altta; pencere yüksekliği konu başına (görsel + 88 px + o konunun en uzun metni, `hikaye.js` ölçer). Süzülme kalktı, belirme yalnız saydamlık. Manken resmi sabit kutuda (yüklenince kayma yok).

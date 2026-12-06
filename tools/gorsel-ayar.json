@@ -1,0 +1,521 @@
+{
+  "_aciklama": "Yemek fotoğrafı tek tip set ayarları (KOC_PAKETI §5.2). daire: tabağın merkezi ve yarıçapı, kaynak genişliğine oranla [cx, cy, r]. ek: rembg'nin tabağa değen eşlikçilerini (limon gibi) de tut. Kaynak ve lisans: docs/gorsel/KAYNAKLAR.md.",
+  "yemekler": [
+    {
+      "id": "kisir",
+      "kaynak": "pexels-37146143",
+      "url": "https://images.pexels.com/photos/37146143/pexels-photo-37146143.jpeg",
+      "daire": [
+        0.452,
+        0.29,
+        0.255
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta kısır, tam üstten"
+    },
+    {
+      "id": "mucver",
+      "kaynak": "pexels-38163967",
+      "url": "https://images.pexels.com/photos/38163967/pexels-photo-38163967.jpeg",
+      "daire": [
+        0.507,
+        0.7055,
+        0.525
+      ],
+      "ek": false,
+      "alt": "Tabakta halka hâlinde mücver, ortada yoğurt kâsesi, tam üstten"
+    },
+    {
+      "id": "zeytinyagli-sarma",
+      "kaynak": "pexels-31928139",
+      "url": "https://images.pexels.com/photos/31928139/pexels-photo-31928139.jpeg",
+      "daire": [
+        0.5572,
+        0.7689,
+        0.44
+      ],
+      "ek": false,
+      "alt": "Desenli tabakta limonlu zeytinyağlı yaprak sarma, tam üstten"
+    },
+    {
+      "id": "tavuk-sote",
+      "kaynak": "pexels-27588097",
+      "url": "https://images.pexels.com/photos/27588097/pexels-photo-27588097.jpeg",
+      "daire": [
+        0.5093,
+        0.3198,
+        0.25
+      ],
+      "ek": false,
+      "alt": "Desenli tabakta biberli tavuk sote, tam üstten"
+    },
+    {
+      "id": "mercimek-corbasi",
+      "kaynak": "pexels-40135526",
+      "url": "https://images.pexels.com/photos/40135526/pexels-photo-40135526.jpeg",
+      "daire": [
+        0.3795,
+        0.4075,
+        0.24
+      ],
+      "ek": false,
+      "alt": "Yeşil tabakta kırmızı mercimek çorbası, tam üstten"
+    },
+    {
+      "id": "domates-corbasi",
+      "kaynak": "pexels-12338625",
+      "url": "https://images.pexels.com/photos/12338625/pexels-photo-12338625.jpeg",
+      "daire": [
+        0.5107,
+        0.8895,
+        0.383
+      ],
+      "ek": false,
+      "alt": "Yeşil kâsede domates çorbası, tam üstten"
+    },
+    {
+      "id": "sutlac",
+      "kaynak": "pexels-39806860",
+      "url": "https://images.pexels.com/photos/39806860/pexels-photo-39806860.jpeg",
+      "daire": [
+        0.4718,
+        0.362,
+        0.248
+      ],
+      "ek": false,
+      "alt": "Toprak kâsede fırın sütlaç, üstünde fındık, tam üstten"
+    },
+    {
+      "id": "lahmacun",
+      "kaynak": "pexels-37417603",
+      "url": "https://images.pexels.com/photos/37417603/pexels-photo-37417603.jpeg",
+      "daire": [
+        0.4778,
+        0.3248,
+        0.292
+      ],
+      "ek": false,
+      "alt": "Yuvarlak tahtada dilimlenmiş lahmacun, limon ve maydanozla, tam üstten"
+    },
+    {
+      "id": "baklava",
+      "kaynak": "pexels-20202751",
+      "url": "https://images.pexels.com/photos/20202751/pexels-photo-20202751.jpeg",
+      "daire": [
+        0.652,
+        0.366,
+        0.288
+      ],
+      "ek": false,
+      "alt": "Yeşil tabakta dört dilim fıstıklı havuç dilimi baklava, tam üstten"
+    },
+    {
+      "id": "manti",
+      "kaynak": "pexels-8415382",
+      "url": "https://images.pexels.com/photos/8415382/pexels-photo-8415382.jpeg",
+      "daire": [
+        0.5482,
+        0.8994,
+        0.3484
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta yoğurtlu ve soslu mantı, tam üstten"
+    },
+    {
+      "id": "cig-kofte",
+      "kaynak": "pexels-38163965",
+      "url": "https://images.pexels.com/photos/38163965/pexels-photo-38163965.jpeg",
+      "daire": [
+        0.5142,
+        0.5023,
+        0.489
+      ],
+      "ek": false,
+      "alt": "Tabakta çiğ köfte, ortada limon ve nane, tam üstten"
+    },
+    {
+      "id": "kuru-fasulye",
+      "kaynak": "pexels-10468384",
+      "url": "https://images.pexels.com/photos/10468384/pexels-photo-10468384.jpeg",
+      "daire": [
+        0.4823,
+        0.3923,
+        0.2172
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta kuru fasulye, tam üstten"
+    },
+    {
+      "id": "menemen",
+      "kaynak": "pexels-3904924",
+      "url": "https://images.pexels.com/photos/3904924/pexels-photo-3904924.jpeg",
+      "daire": [
+        0.5153,
+        0.3337,
+        0.2054
+      ],
+      "ek": false,
+      "alt": "Çelik sahanda menemen, tam üstten"
+    },
+    {
+      "id": "humus",
+      "kaynak": "pexels-30312756",
+      "url": "https://images.pexels.com/photos/30312756/pexels-photo-30312756.jpeg",
+      "daire": [
+        0.5074,
+        0.6452,
+        0.355
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta nohutlu humus, tam üstten"
+    },
+    {
+      "id": "kunefe",
+      "kaynak": "pexels-36543156",
+      "url": "https://images.pexels.com/photos/36543156/pexels-photo-36543156.jpeg",
+      "daire": [
+        0.5043,
+        0.9237,
+        0.4773
+      ],
+      "ek": false,
+      "alt": "Koyu tabakta fıstıklı künefe, tam üstten"
+    },
+    {
+      "id": "pizza-karisik",
+      "kaynak": "pexels-18637736",
+      "url": "https://images.pexels.com/photos/18637736/pexels-photo-18637736.jpeg",
+      "daire": [
+        0.5099,
+        0.7981,
+        0.4184
+      ],
+      "ek": false,
+      "alt": "Tabakta karışık pizza, tam üstten"
+    },
+    {
+      "id": "patates-kizartmasi",
+      "kaynak": "pexels-32986485",
+      "url": "https://images.pexels.com/photos/32986485/pexels-photo-32986485.jpeg",
+      "daire": [
+        0.5168,
+        0.4943,
+        0.2393
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta patates kızartması, tam üstten"
+    },
+    {
+      "id": "pizza-margarita",
+      "kaynak": "pexels-24786266",
+      "url": "https://images.pexels.com/photos/24786266/pexels-photo-24786266.jpeg",
+      "daire": [
+        0.5053,
+        0.8947,
+        0.4315
+      ],
+      "ek": false,
+      "alt": "Tabakta margarita pizza, tam üstten"
+    },
+    {
+      "id": "hamburger",
+      "kaynak": "pexels-16241419",
+      "url": "https://images.pexels.com/photos/16241419/pexels-photo-16241419.jpeg",
+      "daire": [
+        0.4943,
+        0.4928,
+        0.4262
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta hamburger, tam üstten"
+    },
+    {
+      "id": "makarna-salcali",
+      "kaynak": "pexels-5419339",
+      "url": "https://images.pexels.com/photos/5419339/pexels-photo-5419339.jpeg",
+      "daire": [
+        0.4208,
+        0.3098,
+        0.2678
+      ],
+      "ek": false,
+      "alt": "Kâsede domates soslu penne makarna, tam üstten"
+    },
+    {
+      "id": "yulaf-lapasi",
+      "kaynak": "pexels-7708516",
+      "url": "https://images.pexels.com/photos/7708516/pexels-photo-7708516.jpeg",
+      "daire": [
+        0.486,
+        0.886,
+        0.383
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta çilekli yulaf lapası, tam üstten"
+    },
+    {
+      "id": "yulafli-kahvalti-kasesi",
+      "kaynak": "pexels-9027530",
+      "url": "https://images.pexels.com/photos/9027530/pexels-photo-9027530.jpeg",
+      "daire": [
+        0.5039,
+        0.5024,
+        0.4768
+      ],
+      "ek": false,
+      "alt": "Kâsede kuruyemiş ve meyveli yulaf, tam üstten"
+    },
+    {
+      "id": "cheesecake",
+      "kaynak": "pexels-39398359",
+      "url": "https://images.pexels.com/photos/39398359/pexels-photo-39398359.jpeg",
+      "daire": [
+        0.4987,
+        0.7486,
+        0.483
+      ],
+      "ek": false,
+      "alt": "Tabakta bir dilim vişneli cheesecake, tam üstten"
+    },
+    {
+      "id": "waffle",
+      "kaynak": "pexels-5711390",
+      "url": "https://images.pexels.com/photos/5711390/pexels-photo-5711390.jpeg",
+      "daire": [
+        0.4559,
+        1.0075,
+        0.4803
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta çikolatalı ve çilekli waffle, tam üstten"
+    },
+    {
+      "id": "mantar-corbasi",
+      "kaynak": "pexels-5419047",
+      "url": "https://images.pexels.com/photos/5419047/pexels-photo-5419047.jpeg",
+      "daire": [
+        0.5,
+        0.729,
+        0.37
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede kremalı mantar çorbası, tam üstten"
+    },
+    {
+      "id": "brokoli-corbasi",
+      "kaynak": "pexels-4190977",
+      "url": "https://images.pexels.com/photos/4190977/pexels-photo-4190977.jpeg",
+      "daire": [
+        0.5138,
+        0.3458,
+        0.2397
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede brokoli çorbası, tam üstten"
+    },
+    {
+      "id": "sebze-corbasi",
+      "kaynak": "pexels-16077409",
+      "url": "https://images.pexels.com/photos/16077409/pexels-photo-16077409.jpeg",
+      "daire": [
+        0.505,
+        0.695,
+        0.444
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede sebze çorbası, tam üstten"
+    },
+    {
+      "id": "sahanda-yumurta",
+      "kaynak": "pexels-8586051",
+      "url": "https://images.pexels.com/photos/8586051/pexels-photo-8586051.jpeg",
+      "daire": [
+        0.2733,
+        0.6726,
+        0.2693
+      ],
+      "ek": false,
+      "alt": "Siyah tavada iki sahanda yumurta, tam üstten"
+    },
+    {
+      "id": "krep",
+      "kaynak": "pexels-6758325",
+      "url": "https://images.pexels.com/photos/6758325/pexels-photo-6758325.jpeg",
+      "daire": [
+        0.3353,
+        0.4058,
+        0.2107
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta katlanmış krep ve bal, tam üstten"
+    },
+    {
+      "id": "yesil-mercimek-yemegi",
+      "kaynak": "pexels-35763746",
+      "url": "https://images.pexels.com/photos/35763746/pexels-photo-35763746.jpeg",
+      "daire": [
+        0.5258,
+        0.3713,
+        0.2653
+      ],
+      "ek": false,
+      "alt": "Siyah tabakta yeşil mercimek yemeği, tam üstten"
+    },
+    {
+      "id": "tavuk-nugget",
+      "kaynak": "pexels-20535805",
+      "url": "https://images.pexels.com/photos/20535805/pexels-photo-20535805.jpeg",
+      "daire": [
+        0.5183,
+        0.3563,
+        0.3033
+      ],
+      "ek": false,
+      "alt": "Siyah tabakta tavuk nugget ve ketçap, tam üstten"
+    },
+    {
+      "id": "tost-karisik",
+      "kaynak": "pexels-4394139",
+      "url": "https://images.pexels.com/photos/4394139/pexels-photo-4394139.jpeg",
+      "daire": [
+        0.5918,
+        0.3248,
+        0.257
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten"
+    },
+    {
+      "id": "mevsim-salata",
+      "kaynak": "pexels-11485200",
+      "url": "https://images.pexels.com/photos/11485200/pexels-photo-11485200.jpeg",
+      "daire": [
+        0.5168,
+        0.3203,
+        0.2846
+      ],
+      "ek": false,
+      "alt": "Siyah tabakta yeşil mevsim salata, tam üstten"
+    },
+    {
+      "id": "firin-patates",
+      "kaynak": "pexels-9862291",
+      "url": "https://images.pexels.com/photos/9862291/pexels-photo-9862291.jpeg",
+      "daire": [
+        0.4973,
+        0.3758,
+        0.3524
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta fırın patates, tam üstten"
+    },
+    {
+      "id": "kurabiye",
+      "kaynak": "pexels-8189338",
+      "url": "https://images.pexels.com/photos/8189338/pexels-photo-8189338.jpeg",
+      "daire": [
+        0.505,
+        0.407,
+        0.32
+      ],
+      "ek": false,
+      "alt": "Cam tabakta çikolatalı kurabiyeler, tam üstten"
+    },
+    {
+      "id": "kek",
+      "kaynak": "pexels-33309797",
+      "url": "https://images.pexels.com/photos/33309797/pexels-photo-33309797.jpeg",
+      "daire": [
+        0.5009,
+        0.6941,
+        0.4241
+      ],
+      "ek": false,
+      "alt": "Tabakta bir dilim kek, tam üstten"
+    },
+    {
+      "id": "muhallebi",
+      "kaynak": "pexels-20692141",
+      "url": "https://images.pexels.com/photos/20692141/pexels-photo-20692141.jpeg",
+      "daire": [
+        0.461,
+        0.8723,
+        0.2414
+      ],
+      "ek": false,
+      "alt": "Kâsede fıstıklı muhallebi, tam üstten"
+    },
+    {
+      "id": "tavuk-suyu-corba",
+      "kaynak": "pexels-9044318",
+      "url": "https://images.pexels.com/photos/9044318/pexels-photo-9044318.jpeg",
+      "daire": [
+        0.5,
+        0.676,
+        0.47
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten"
+    },
+    {
+      "id": "pirinc-pilavi",
+      "kaynak": "pexels-30635681",
+      "url": "https://images.pexels.com/photos/30635681/pexels-photo-30635681.jpeg",
+      "daire": [
+        0.4913,
+        0.3308,
+        0.306
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede pirinç pilavı, yeşil soğanla, tam üstten"
+    },
+    {
+      "id": "firin-tavuk-sebzeli",
+      "kaynak": "pexels-36480176",
+      "url": "https://images.pexels.com/photos/36480176/pexels-photo-36480176.jpeg",
+      "daire": [
+        0.4778,
+        0.572,
+        0.3804
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta sebzeli fırın tavuk, tam üstten"
+    },
+    {
+      "id": "sosisli-sandvic",
+      "kaynak": "pexels-4113467",
+      "url": "https://images.pexels.com/photos/4113467/pexels-photo-4113467.jpeg",
+      "daire": [
+        0.5415,
+        0.8071,
+        0.4049
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta iki sosisli sandviç, tam üstten"
+    },
+    {
+      "id": "et-sote",
+      "kaynak": "pexels-27588093",
+      "url": "https://images.pexels.com/photos/27588093/pexels-photo-27588093.jpeg",
+      "daire": [
+        0.4988,
+        0.3278,
+        0.2666
+      ],
+      "ek": false,
+      "alt": "Desenli tabakta biberli et sote, tam üstten"
+    },
+    {
+      "id": "durum-doner-tavuk",
+      "kaynak": "pexels-32538756",
+      "url": "https://images.pexels.com/photos/32538756/pexels-photo-32538756.jpeg",
+      "daire": [
+        0.513,
+        0.338,
+        0.282
+      ],
+      "ek": false,
+      "alt": "Tabakta tavuk dürüm ve patates kızartması, tam üstten"
+    }
+  ]
+}
