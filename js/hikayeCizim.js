@@ -1444,7 +1444,7 @@ export function icBacakCizim(n = 0) {
   const kasik = u + 102 * s, yer = u + 170 * s;
   const kitap = `${kutu(cx - 22, kasik - 10, 44, 10, 2, 'hk-k')}`;
   if (n === 0) return S(`${siluet(cx, u, { s })}${kitap}${cizgi(`M${cx} ${f1(kasik)} V${f1(yer)}`)}${uc(cx, kasik)}${uc(cx, yer)}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>`, { alt: 'kitabın üst kenarından yere, dik' });
-  if (n === 1) return S(`${kutu(70, 10, 18, yer - 6, 3, 'hk-p')}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>${siluet(cx, u, { s })}<g class="hk-ten"><ellipse cx="${cx - 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/><ellipse cx="${cx + 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/></g>${yazi(79, 120, 'duvar', { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}`, { alt: 'çıplak ayak, sırt duvara' });
+  if (n === 1) return S(`${kutu(70, 10, 18, yer - 6, 3, 'hk-p')}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>${siluet(cx, u, { s })}<g class="hk-ten"><ellipse cx="${cx - 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/><ellipse cx="${cx + 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/></g>${yazi(64, 120, 'duvar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'end' })}`, { alt: 'çıplak ayak, sırt duvara' });
   if (n === 2) {
     const k = (x, ayakkabi, g) => `<g ${B(g)}>${siluet(x, u + 6, { s: 0.92 })}${ayakkabi ? `<g>${kutu(x - 25, u + 6 + 170 * 0.92 - 9, 24, 13, 5, 'hk-k')}${kutu(x + 1, u + 6 + 170 * 0.92 - 9, 24, 13, 5, 'hk-k')}</g>` : ''}</g>`;
     return S(`${k(84, true, 0)}${isaretCarpi(130, 40, 11)}${k(216, false, 0.3)}${isaretTik(262, 40, 11)}<rect class="hk-iz-d" x="24" y="${f1(u + 6 + 172 * 0.92 + 4)}" width="252" height="3"/>`, { alt: 'ayakkabıyla değil, çıplak ayakla' });

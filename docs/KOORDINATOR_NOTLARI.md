@@ -430,6 +430,22 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### ANLATIM CİLASI 2: AÇIK KALANLAR KAPANDI, ÇELİŞEN VERİ DÜZELDİ — ONAY BEKLİYOR (6 Aralık; aynı dal `claude/anlatim-cilasi-e6d14b`; gönderilmedi, etiket/APK yok, sürüm değişmedi)
+Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt; çelişkili veri varsa güncel ve doğru olsun."
+- **Küp şeker (çelişki: sayaç 4 g, şekerli çay 3,2 g, metin "~20 kcal").** Araştırma: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet → bir küp 2,5–2,8 g. Karar: **2,8 g ≈ 11 kcal.**
+  - `calc.SAYAC.sekerKupG` 4 → 2,8 (Bugün çay/şeker sayacı, eklenen şeker, DSÖ 25 g çizgisi buradan); `foods.js` "1 küp" 2,8 g; şekerli çay 13 → 12 kcal (sade çay + 1 küp).
+  - Metinler: "küp ~20 kcal" → ~11 kcal; "yaklaşık 4 g" → yaklaşık 3 g; çay şekeri görevi "8 çay × 2 şeker ≈ 260 kcal, ayda ~1 kg" → ≈ 170 kcal, ayda ~2.600 kcal; sıvı kalori kartı "şekerli çay ~20 kcal" → ~12 kcal.
+- **Yemek kaşığı sıvı yağ (çelişki: içerik "90 kcal", koç ve tarif ekranı "≈120 kcal", besin tablosu 13 g).** Kaynak: USDA FoodData Central, olive oil 1 tbsp = 13,5 g = 119 kcal. Karar: **13,5 g ≈ 120 kcal.** `foods.js` zeytinyağı ve ayçiçek yağı 13 → 13,5 g; içerik kartı başlığı, sözlük metni, gizli kaloriler görevi ve 2. hafta görev metni "90" → "≈120". Kaynaklar `calc.js` sonunda.
+- **Tutarlılık testi:** `tests/anlatim.test.mjs` sayaç, foods.js, content.js, koç, tarif ve hikâyelerdeki küp şeker ve yağ kaşığı sayılarını karşılaştırır; biri ayrışırsa test düşer. `hesap` ve `ayristir` testlerinin beklentileri yeni grama göre (4 küp 43 kcal; "2 çay 1 şekerli" 5,6 g şeker).
+- **Bölge hikâyeleri "Neden önemli?":** boyun, karın, kalça → Navy formülündeki yeri (kadın/erkek); bel → bel/boy göstergesi (kişinin oranı); omuz, göğüs, kol, ön kol, uyluk, baldır → kişinin o bölgedeki ölçü değişimi (kayıt yoksa örnek); bilek → "genelde değişmez".
+- **İç bacak boyu:** dört kart dört çizim (kitapla doğru yer, duvar ve çıplak ayak, ayakkabı hatası, jean boyu L); önceden dördü aynı mezura.
+- **Beden asistanı tablo kaynağı:** güven etkenleri (tik/ünlem), site penceresi ve tarih çipi, ürün sayfası ile Kiloa tablosu karşılaştırması.
+- **Koç ayrıntı pencereleri:** ara öğün içgörüsünde açlık ölçeği (1–10, 8+ çok aç) ve eğer–o zaman planı (genel tik ve saat yerine); haftanın notunda hedef tahtası ve tikli hafta.
+- **Araç:** `hikaye-tasma.mjs` giysi hikâyesinde önceki konunun kapanan sayfasındaki düğmeye basıyordu (dış bacak yerine kol boyu açılıyordu); son açılan sayfanın düğmesi.
+- **Görüntüler:** aynı klasör, değişen kartların önce/sonra hâli (bölge hikâyeleri, beden asistanı, yağ ve şeker sayısı geçen kartlar).
+- **Kapılar:** `node --test` 532/532; `hikaye-tasma --a1` sorun yok (3.504 kart, A1 üç boyutta 0 px); `tasma-denetimi` taşma yok; `kelime-butcesi` tamam; `duman-testi` 27/28 (düşen tek adım "Adım (R3) saatlik ayrıntı", `on/1.15.0` d5ffdca'da da düşüyor; haftalık kontrol ve açılış süresi geçti).
+- **Kalan not:** koç ayrıntı pencereleri `konular()` dışında açıldığı için `hikaye-tasma` bunları taramıyor; çizimler önizlemede iki temada denetlendi.
+
 ### ANLATIM CİLASI — ONAY BEKLİYOR (6 Aralık; dal `claude/anlatim-cilasi-e6d14b`, `on/1.15.0` d5ffdca'dan; gönderilmedi, etiket/APK yok, sürüm değişmedi)
 Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuyla alakalı olmalı." Bütün (?) hikâyeleri kart kart elden geçti.
 - **Teşhis** (`docs/tasarim/onay/anlatim/ENVANTER.md`, 295 kart tablosu): aynı saat çizimi 15 konuda, kocaman tik 14 konuda, kalp, halka ve sayı rozeti 7–8'er konuda; görselsiz adımlara sayı dairesi; her kart ortada tek nesne, tek renk (sarı + gri); bazı sayılar uydurma (yağ oranı 32,6/32,3, bekçi 3.000/1.700); tava gibi kaşık, mezar taşı gibi ekmek, yumurta gibi kol.
@@ -446,7 +462,7 @@ Kullanıcı: "tüm anlatımlar aynı gözüküyor, her biri özel olmalı, konuy
 - **Testler:** `tests/anlatim.test.mjs` (13): su, uyku, tansiyon, nabız, adım veri var/yok; protein ve su denklemi plandan; lif, tuz, içecek, yağ foods.js'ten; çay şekeri hesabı; yıllık birikim; tartı girişi; tik ve sayı dairesi yok; aynı çizim iskeleti en çok 3 konuda; açık tema renkleri.
 - **Kapılar (son değişiklikten sonra):** `node --test` 531/531; `hikaye-tasma --a1` sorun yok (3.504 kart; 360×640, 390×844, 412×915 svg 0 px, h2 0 px); `tasma-denetimi` taşma yok; `kelime-butcesi` bütçe tamam; `duman-testi` 26/28. Düşen iki adım: "Adım (R3) saatlik ayrıntı açılmadı" `on/1.15.0` d5ffdca'da da düşüyor (bu daldan bağımsız); "Açılış süresi" makine yükünde oynuyor: aynı koşulda art arda ölçüm yeni 694–986 ms, eski 568–1.466 ms (ikisi de < 1,5 sn). Eski kodda düşen "(?) kcal hikâyesi açılmadı" adımı artık geçiyor (aşağıdaki hız düzeltmesi).
 - **Hız:** `konular()` artık tembel; hikâye açılınca yalnız istenen konunun grubu çizilir (masaüstü ölçüm: değişiklik öncesi 15 ms, tembel 4 ms). Anahtarlar ve sıra eskisiyle aynı.
-- **Açık kalanlar:**
+- **Açık kalanlar** (6 Aralık sonraki turda kapandı; bkz. üstteki "ANLATIM CİLASI 2"):
   - Yağ kaşığı: içerik ve kartlar "1 yemek kaşığı ≈ 90 kcal" (10 g) diyor; foods.js'te yemek kaşığı 13 g (≈115 kcal). Hikâyeler içerikle aynı (90) bırakıldı; foods.js porsiyonu ya da içerik metni birlikte karara bağlanmalı.
   - Şeker küpü: foods.js 4 g ≈ 15 kcal, `content.js` gizli kaloriler metni "~20 kcal". Hikâye foods.js'i kullanıyor.
   - 3B manken bölge hikâyelerinin son kartı ("Neden önemli?") hâlâ kalp ya da mezura; beden asistanının tablo kaynağı kartları (liste) dokunulmadı.
