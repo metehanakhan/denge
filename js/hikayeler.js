@@ -4,7 +4,7 @@
 // Anlatım cilası (Aralık 2026): her konu kendi görsel dilinde (hikayeCizim.js); konu içinde kartlar ne → neden → nasıl →
 // senin durumun sırasını izler. Çizimdeki sayılar uygulamanın hesaplarından ve kayıtlarından; veri yoksa çizim "örnek" der.
 import { store, anahtar, gunEkle } from './store.js';
-import { plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul, gunHedefi, bki, yagDurumu, ADIM, ogrenmeHaftasi, eklenenSeker, adimGunleri, adimHedefi, referansKilo, tamamlanmis, adimKcal, hareketKcal } from './calc.js';
+import { SAYAC, plan, gunToplam, tahmin, hallYolu, trend, INSULIN_NOTU, uyarlanabilirTdee, tdeeFormul, gunHedefi, bki, yagDurumu, ADIM, ogrenmeHaftasi, eklenenSeker, adimGunleri, adimHedefi, referansKilo, tamamlanmis, adimKcal, hareketKcal } from './calc.js';
 import { FOODS } from './foods.js';
 import { haftaPlani, antrenmanHaftasi } from './antrenman.js';
 import { sayi, ondalik, tarihYaz, esc } from './ui.js';
@@ -85,8 +85,8 @@ const por = (id, n = 0) => FOODS.find((f) => f.id === id)?.por?.[n]?.[1] || 100;
 // Kartlarda tekrar eden besin sayıları (tek kaynak)
 const EKMEK = () => besin('beyaz-ekmek', 25, 'k'); // 1 dilim
 const KOLA = () => besin('kola', 330, 'k'); // 1 kutu
-const YAG_KASIK = () => Math.round(besin('zeytinyagi', 10, 'k') / 10) * 10; // 1 yemek kaşığı (10 g, içerikteki “90 kcal” ile aynı)
-const SEKER_KUP = () => besin('seker', 4, 'k'); // 1 küp
+const YAG_KASIK = () => Math.round(besin('zeytinyagi', por('zeytinyagi', 1), 'k') / 10) * 10; // 1 yemek kaşığı (13,5 g, USDA) ≈ 120 kcal; content.js ve tarif hesabıyla aynı
+const SEKER_KUP = () => besin('seker', SAYAC.sekerKupG, 'k'); // 1 küp (Bugün sayacıyla aynı gram)
 const PROTEIN = () => ({ tavuk: besin('tavuk-gogsu-izgara', 100, 'p'), yumurta: besin('haslanmis-yumurta', 50, 'p'), suzme: besin('suzme-yogurt', 150, 'p') });
 const yakin = (cins, bolge, hal) => `img/manken/yakin/${cins}-${bolge}-${hal}.webp`;
 const ogunSimdi = () => { const h = new Date().getHours(); return h < 11 ? 'kahvalti' : h < 16 ? 'ogle' : h < 21 ? 'aksam' : 'ara'; };
@@ -279,7 +279,7 @@ function sozluk(b) {
       v(C.dengeSeridi(b.dun ? b.dun.alinan - b.dun.harcanan : null, -b.acik), 'Sol taraf açık, sağ taraf fazla', `Şeritteki üçgen planındaki açık: günde ~${sayi(b.acik)} kcal. Bir günlük fazla planı bozmaz.`),
     ],
     seker: [
-      v(C.cay(2), 'Çaydan gelen şeker', 'Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır. Bir küp şeker yaklaşık 4 g.'),
+      v(C.cay(2), 'Çaydan gelen şeker', `Bugün ekranındaki çay ve şeker sayaçlarından hesaplanır. Bir küp şeker yaklaşık ${ondalik(SAYAC.sekerKupG)} g.`),
       v(C.sekerHafta(b.seker7, 25), 'DSÖ: günde 25 g’ın altı', 'Dünya Sağlık Örgütü eklenen şekeri günde 25 g’ın altında önerir. Kesikli çizgi bu sınır.'),
     ],
     suhedef: [
@@ -322,7 +322,7 @@ function yagKutleleri(b) {
 // ---------- Program görevleri: "Nasıl?" adım adım (her adımın kendi çizimi)
 function gorev(b) {
   const adimlar = (liste, son) => liste.map(([baslik, metin, gorsel], n) => ({ gorsel: gorsel || C.numara(n + 1, liste.length), baslik, metin, ...(n === liste.length - 1 && son ? { eylem: son } : {}) }));
-  const kup = SEKER_KUP(), gunluk = 8 * 2 * kup, yarim = Math.round(gunluk / 2), ayKg = Math.round(((yarim * 30) / b.kgEnerji) * 10) / 10;
+  const kup = SEKER_KUP(), gunluk = besin('seker', 8 * 2 * SAYAC.sekerKupG, 'k'), yarim = Math.round(gunluk / 2), ayKg = Math.round(((yarim * 30) / b.kgEnerji) * 10) / 10;
   return {
     tarti: adimlar([['Önce tuvalet', 'Sabah kalkınca önce tuvalete git, sonra tartıl.', C.sabahSirasi(1)], ['Aç karnına, aynı kıyafetle', 'Kahvaltıdan önce, hep aynı kıyafetle tartıl.', C.kiyafetAc()],
       ['Aynı tartı, sert zemin', 'Tartıyı halıya değil düz, sert zemine koy.', C.zeminKarsilastir()], ['Sayıyı yaz', 'Düne göre artması normal; Kiloa günlük sayıya değil trende bakar.', C.tartiGiris(b.sonTarti?.kg ?? null, b.sonTarti?.fark ?? null)]], E.tarti()),

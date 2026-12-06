@@ -80,7 +80,7 @@ test('lif, tuz, içecek ve yağ sayıları besin tablosundan (foods.js)', () => 
   assert.equal(kart(l, 'lif', 2).baslik, `Günde ${pl.lif} g lif hedefle`);
   assert.match(kart(l, 'tuz', 2).gorsel, new RegExp(`>${tr(besin('tursu', 50, 's'))}<tspan[^>]*>mg<`), 'turşunun sodyumu');
   assert.ok(kart(l, 'sivi-kalori', 1).gorsel.includes(`>${besin('latte', 350, 'k')}<`), 'latte kalorisi');
-  assert.ok(kart(l, 'yag', 1).baslik.includes(String(Math.round(besin('zeytinyagi', 10, 'k') / 10) * 10)), 'bir yemek kaşığı zeytinyağı (10 g)');
+  assert.ok(kart(l, 'yag', 1).baslik.includes(String(Math.round(besin('zeytinyagi', 13.5, 'k') / 10) * 10)), 'bir yemek kaşığı zeytinyağı (13,5 g, USDA)');
 });
 
 test('su hedefi denklemi: hedefe yakın kilo × 35 ml, sonuç plan.su', () => {
@@ -95,7 +95,7 @@ test('su hedefi denklemi: hedefe yakın kilo × 35 ml, sonuç plan.su', () => {
 test('çay şekeri: aylık kazanç hesaptan (eski "ayda ~1 kg" hatası yok)', () => {
   ornekProfil();
   const pl = plan();
-  const kup = besin('seker', 4, 'k'), yarim = Math.round((8 * 2 * kup) / 2), ay = Math.round(((yarim * 30) / pl.kgEnerji) * 10) / 10;
+  const yarim = Math.round(besin('seker', 8 * 2 * 2.8, 'k') / 2), ay = Math.round(((yarim * 30) / pl.kgEnerji) * 10) / 10;
   const k = kart(konular(), 'gorev-cayseker', 3);
   assert.equal(k.baslik, `Ayda ~${ond(ay)} kg`);
   assert.ok(!/ayda ~1 kg/.test(k.metin) || ay === 1, k.metin);
@@ -167,4 +167,25 @@ test('renk: yeni konu renkleri tanımlı ve açık temada koyulaştırılmış (
   for (const s of ['.hk-pr', '.hk-gece', '.hk-kagit', '.hk-t-pr', '.hk-t-s', '.hk-t-m', '.hk-t-i', '.hk-cgece', '.hk-sd']) assert.ok(css.includes(s + ' {') || css.includes(s + ' ,') || css.includes(s + ','), s);
   for (const s of ['.hk-t-pr { fill: #5B2BBF', '.hk-t-s { fill: #1F55B0', '.hk-t-m { fill: #9A3208', '.hk-pr { fill: #7C4DEB']) assert.ok(css.includes(s), 'açık tema ' + s);
   assert.match(css, /text\.hk-on \.hk-birim[^{]*\{ fill: inherit; \}/, 'renkli zeminde birim sayıyla aynı renk');
+});
+
+// Çelişen veri düzeltmesi (Aralık 2026): küp şeker 2,8 g (TR paketleri 360/kg), yemek kaşığı sıvı yağ 13,5 g (USDA FDC).
+// Sayaç, besin tablosu, içerik metinleri, koç ve tarif ekranı aynı sayıyı söyler.
+test('tutarlılık: küp şeker ve yemek kaşığı yağ her yerde aynı (calc.SAYAC, foods.js, content.js, koç, tarif)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { SAYAC } = await import('../js/calc.js');
+  const { FOODS } = await import('../js/foods.js');
+  const f = (id) => FOODS.find((x) => x.id === id);
+  const por = (id, ad) => f(id).por.find(([a]) => a === ad)[1];
+  assert.equal(por('seker', '1 küp'), SAYAC.sekerKupG, 'foods.js küp = sayaç');
+  assert.ok(SAYAC.sekerKupG >= 2.4 && SAYAC.sekerKupG <= 3, 'TR küp şeker 2,5–2,8 g');
+  const kupKcal = Math.round((f('seker').k * SAYAC.sekerKupG) / 100);
+  assert.ok(Math.abs(f('cay-sekerli').k - (f('cay-sekersiz').k + (f('seker').k * SAYAC.sekerKupG) / 100)) < 1, 'şekerli çay = sade çay + 1 küp');
+  for (const id of ['zeytinyagi', 'ayicek-yagi']) assert.equal(por(id, '1 yemek kaşığı'), 13.5, id + ' yemek kaşığı 13,5 g');
+  const kasik = Math.round((f('zeytinyagi').k * 13.5) / 100 / 10) * 10;
+  const metin = ['js/content.js', 'js/koc.js', 'js/tarifEkran.js', 'js/hikayeler.js'].map((y) => readFileSync(new URL('../' + y, import.meta.url), 'utf8')).join(' ');
+  for (const m of metin.matchAll(/kaş(?:ık|ığı) yağ[^0-9]{0,8}(\d+) kcal/g)) assert.equal(+m[1], kasik, 'yağ kaşığı: ' + m[0]);
+  for (const m of metin.matchAll(/küp şeker[^0-9]{0,8}(\d+) kcal/g)) assert.equal(+m[1], kupKcal, 'küp şeker kcal: ' + m[0]);
+  for (const m of metin.matchAll(/küp şeker yaklaşık (\d+) g/g)) assert.equal(+m[1], Math.round(SAYAC.sekerKupG), 'küp şeker g: ' + m[0]);
+  for (const m of metin.matchAll(/şekerli çay ~(\d+) kcal/g)) assert.equal(+m[1], f('cay-sekerli').k, 'şekerli çay: ' + m[0]);
 });

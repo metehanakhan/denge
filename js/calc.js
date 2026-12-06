@@ -261,7 +261,7 @@ export function haftalikButce(a, pl = plan()) {
 
 // ---------- Türkiye sayaçları: çay, şeker, ekmek, sebze-meyve ----------
 export const SAYAC = {
-  sekerKupG: 4, // bir küp şeker ≈ 4 g ≈ 16 kcal
+  sekerKupG: 2.8, // bir küp şeker ≈ 2,8 g ≈ 11 kcal (1 kg pakette 360 küp; kaynak dosya sonunda)
   sodyumHedef: 2000,
   ekmekTurleri: [
     { id: 'beyaz-ekmek', ad: 'Beyaz' },
@@ -953,4 +953,8 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
    yeni kurulumda 1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg; "daha önce saydım" diyen tam hedefe geçer.
    Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
+ - Küp şeker: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet; bir küp 2,5–2,8 g, sayaçta
+   2,8 g (387 kcal/100 g ile ≈ 11 kcal). Eski 4 g değeri ithal küp ölçüsüydü (Aralık 2026, anlatım cilası).
+ - Yemek kaşığı sıvı yağ: USDA FoodData Central, Oil, olive, salad or cooking: 1 tbsp = 13,5 g = 119 kcal
+   (foods.js zeytinyağı ve ayçiçek yağı porsiyonu; tarif hesabının varsayılanı da 13,5 g).
 */
