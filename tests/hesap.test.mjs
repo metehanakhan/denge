@@ -1277,7 +1277,7 @@ test('ilk yükleme: index.html modulepreload listesi = app.js statik içe aktarm
   const html = readFileSync(resolve(kok, 'index.html'), 'utf8');
   const onyukle = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((m) => m[1]).sort();
   assert.deepEqual(onyukle, statik, 'modulepreload listesi güncel değil');
-  for (const agir of ['js/tarifler.js', 'js/menuler.js', 'js/haftalikEkran.js', 'js/fotoEkran.js', 'js/foto.js', 'js/saglikEkran.js', 'js/rapor.js', 'js/raporEkran.js', 'js/antrenmanEkran.js', 'js/views/ogunler.js', 'js/views/vucut.js', 'js/views/daha.js', 'js/views/kurulum.js']) {
+  for (const agir of ['js/tarifler.js', 'js/dersler.js', 'js/menuler.js', 'js/haftalikEkran.js', 'js/fotoEkran.js', 'js/foto.js', 'js/saglikEkran.js', 'js/rapor.js', 'js/raporEkran.js', 'js/antrenmanEkran.js', 'js/views/ogunler.js', 'js/views/vucut.js', 'js/views/daha.js', 'js/views/kurulum.js']) {
     assert.ok(!statik.includes(agir), `${agir} ilk yüklemede olmamalı`);
   }
   assert.ok(statik.length <= 30, `ilk yükleme ${statik.length} modül`);

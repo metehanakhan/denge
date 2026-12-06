@@ -7,6 +7,7 @@ import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
   haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
+import { tarifDersKutusu } from './dersler.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, devami, onayla, GUN_KISA } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
@@ -124,6 +125,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
         <ul class="malzeme-liste">${t.malzemeler.map((x) => `<li><span>${esc(x.o || '')}</span><b>${esc(besinAdi(x.fid))}</b><small>${sayi(x.g)} g</small></li>`).join('')}</ul>
         <p class="ikincil kucuk">1 porsiyon ≈ ${sayi(t.porsiyonG)} g (çiğ malzeme ağırlığı; pişince su kaybı/kazancı olur).</p></div>
       ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p>${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div>` : ''}
+      ${tarifDersKutusu(t.id)}
       ${sec ? `<button class="dugme tam" data-sec>${ikon('tamam', 'k')} Plana koy</button>` : `
         <div class="kart duz yigin" style="gap:var(--b-3)">
           <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === hedefOgun}">${o.ad}</button>`).join('')}</div>

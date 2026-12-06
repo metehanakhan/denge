@@ -357,6 +357,10 @@ button.liste-ogesi { background: none; border: 0; border-bottom: 1px solid rgb(v
 .oneri b { color: var(--metin-guclu); display: block; margin-bottom: 2px; }
 .oneri p { font-size: var(--y-14); }
 .oneri .eylem { margin-top: var(--b-2); }
+/* Koç paketi 3: mutfak dersi bilgi kutusu (js/dersler.js dersKutusu). .oneri görünümü; "Bugün dene" ayrı satır. */
+.ders-kutu { color: var(--metin); }
+.ders-kutu .ders-dene { margin-top: var(--b-2); }
+.ders-kutu .ders-dene span { font-weight: 600; color: var(--metin-guclu); }
 .bilgi-kart { position: relative; overflow: hidden; }
 .bilgi-kart h3 { font-size: var(--y-16); margin-bottom: var(--b-2); }
 

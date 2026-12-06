@@ -77,6 +77,7 @@ const DOSYALAR = [
   './js/manken.js',
   './img/manken/manken.json',
   './js/tarifler.js',
+  './js/dersler.js',
   './js/takas.js',
   './js/koc.js',
   './js/kocEkran.js',
