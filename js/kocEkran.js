@@ -208,8 +208,9 @@ export function kuralKarti(a = anahtar()) {
   if (e) return kocKarti({
     seviye: e.iyi ? 'bilgi' : 'dikkat', simge: 'kilo', ust: 'İlk ayın', sinif: 'kural-kart', veri: 'data-kural="erken"', kapatilabilir: 'data-kural-kapat="erken"',
     baslik: e.iyi ? 'İlk ayın harika geçti' : 'İlk ayın değerlendirmesi',
-    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>). Erken başarı, uzun vadeyi en iyi öngören işaret.`
-      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
+    // Sıra 3 / P0-5: kıyas planın beklediği kayıpla (koc.js beklenenKayip); cümle de o sayıyı söyler
+    metin: e.iyi ? `${e.gun} günde <b>%${yz(e.yuzde)}</b> verdin (<b>${yz(e.kg)} kg</b>); planın ≈%${yz(e.beklenenYuzde)} bekliyordu. Erken başarı, uzun vadeyi en iyi öngören işaret.`
+      : `${e.gun} günde <b>%${yz(Math.max(0, e.yuzde))}</b> verdin; planın ≈%${yz(e.beklenenYuzde)} bekliyordu. Bu hafta bir “kayıt doğruluğu haftası” yapalım: porsiyon tart, yağı kaşıkla say, içecekleri yaz.`,
     eylemler: [{ ad: 'Neden önemli?', attr: `data-hikaye="${e.iyi ? 'erken-iyi' : 'erken-dusuk'}"` }],
   });
   const u = uykuUyarisi(a);
