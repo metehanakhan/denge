@@ -62,7 +62,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
 8. [ ] **Kullanıcı görevi: anlatım cilası** (`anlatim-cilasi` oturumu). Bitince "ANLATIM CİLASI — ONAY BEKLİYOR"; koordinatör kart kart teftiş eder.
 9. [ ] **30 günlük yolculuk P1 (12 madde):** Denetim notundaki sırayla, ayrı commit'ler. Önce aynı ekranda iki adım hedefi ve ölçü gününün üç yerde farklı olması (tutarlılık), sonra kalanlar.
 10. [ ] **Denetim 8 Paket 3 (P2 cila):** `DENETIM_8.md`'de "(P2)" etiketli maddeler, iki teftiş notundaki P2 listeleri ve 30 günlük denetimin P2'leri. Hedef 1.15.1.
-11. [ ] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
+11. [HAZIR ff3a574 (is/c)] **F7:** Kalan altı kalıp ve kartlar (`is/c`).
 12. [ ] **Ajan görevleri teftişi (koordinatör):** "Ajan görevleri" bölümündeki her işin kapsamı ve sonucu.
 
 ### Sonraki dalga (koordinatör planı, 6 Aralık 01:55): Sıra 12'den sonra ya da boşta kalan ajanlar için
@@ -129,7 +129,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [HAZIR 9017e08] ajan a7c48 · `d8/paket2c` · "Denetim 8 Paket 2c: C30–C47 (İlerleme, Araçlar, alt sayfalar)"; K3 sonrası öğrenme çubuğu gerçek koşul, 24 saat girişi tuzağı · Denetim 8 Paket 2 (on/1.15.0'a birleşti)
 - [HAZIR rapor] K3 inceleyiciler (kod değiştirmez, yalnız rapor): ad880 (F5 ikinci + sağlık ilk), a5c87 (Paket 1a), a307c (Paket 1b), ab40d (Paket 1 birleşik son; tek engel 55a5d55'te düzeltildi), a3606 (Paket 2a), a20e4 (Paket 2b), a3d60 (Paket 2c) · bağlı oldukları paket
 - [HAZIR rapor] ajan a8475 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "K3: Paket 2 birleşik son inceleme (D2 güvenlik, A4 1. hafta dili, kalıp tutarlılığı, öğrenme sayaçları, §E çekimi)" · Sıra 2 (ENGELLİ: E1, E2, E3 → Sıra 2'ye eklendi)
-- [ ] ajan a62b6 · `is/c` · "Z6-F7 kalan altı kalıp (Skinny, Slim, Slim Tapered, Athletic, Relaxed, Baggy) önden + kart, Regular 3/4; koordinatörün dört düzeltmesi (bıyık, paça dudağı, kırılma, kart ölçü çizgileri)" · Sıra 5 (çalışıyor; son commit f41abf9)
+- [HAZIR ff3a574] ajan a62b6 · `is/c` · "Z6-F7 kalan altı kalıp (Skinny, Slim, Slim Tapered, Athletic, Relaxed, Baggy) önden + kart, Regular 3/4; koordinatörün dört düzeltmesi (bıyık, paça dudağı, kırılma, kart ölçü çizgileri)" · Sıra 5 (çalışıyor; son commit f41abf9)
 - [HAZIR rapor] ajan a3c93 · ayrıksız (`on/1.15.0` d5ffdca, detached) · "Amaca hizmet denetimi: yeni başlayanın ilk 30 günü, kadın ve erkek, gerçek tarayıcıda; eksik listesi" · Kullanıcı görevi 5 Aralık 23:20 (Sıra 3). Sonuç notlarda.
 - [HAZIR 7c7bd3e] ajan a23c3 · `sira2/115-duzeltme` (taban on/1.15.0 64964e9) · "T3 kuvvet hikâyesi programdan, T4 360 px profil kartı, T5=E3 Öğünler öğrenme hizası, E1 saat girişi üç rakam ve işaret, E2 öğrenme cümlesi gerçek koşul; önce/sonra görüntüleri docs/tasarim/onay/sira2/" · Sıra 2
 - [ ] ajan acd17 · `sira0/hamilelik` (main) ve `sira0/hamilelik-115` (on/1.15.0) · "Hamilelik/emzirme: plan() açık vermez (hedef = harcama), hedef/aşma/kaldı/hız/yolculuk gösterilmez, kurulumda hız atlanır, plan ekranında hedef koymuyoruz cümlesi; hamile profili; testler 1/2/5. hafta; önce/sonra docs/tasarim/onay/sira0/" · Sıra 0

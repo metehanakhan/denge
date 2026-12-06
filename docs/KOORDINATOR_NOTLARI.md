@@ -447,6 +447,56 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Z6-F7 KALAN ALTI KALIP — ONAY BEKLİYOR (C'nin ajanı, 6 Aralık; is/c) (dal is/c, ff3a574; görüntüler is/c'de docs/tasarim/onay/beden/)
+Regular pilotu onayındaki (4 Aralık 10:20) dört düzeltme bütün kalıplarda yapıldı. Kalan altı kalıp önden ve kartları çekildi, Regular önden ve 3/4 yeniden çekildi. Yayın yok (push, etiket, APK yok).
+- **Görüntüler** (`docs/tasarim/onay/beden/`, 720×1080; manken e10 = mevcut render ayarındaki yapay BKİ 34 gövdesi):
+  - Önden, her kalıp için: `f7-render-<kalip>-on.png` (saydam), `-on-gece.png` (#1B2030), `-on-gun.png` (#EEF0EE). Kalıplar: `skinny`, `slim`, `slim-tapered`, `regular`, `athletic`, `relaxed`, `baggy`.
+  - Kartlar: `f7-render-<kalip>-sayfa-gece.png` / `-gun.png`. Karşılaştırma için yedi kart yan yana: `f7-render-sayfa-gece.png` / `-gun.png`.
+  - 3/4 yalnız Regular'da: `f7-render-regular-34.png`.
+- **1. Bıyık izi:** her yanda 6 çizgilik düzenli yelpaze kalktı. Artık bir yanda 5, öbür yanda 4 çizgi var (hangi yanın 5 olduğu rastgele). Başlangıç noktalarının aralığı düzensiz, açı sırası karışık (2–40°, ±8° sapma), boy 4,5–11 cm. Güç 0,2–0,5 (önceki 0,55–1,0'ın yarısı), çukur kabartması 0,4 → 0,2. İki yan ayrı çekiliyor, simetrik değil.
+- **2. Paça dudağı:** paça önde arkadan yüksek olduğu için, ağzından arka bacağın iç yüzü görünüyordu ve o yüz açık renkliydi. İç yüz artık dış yüzle aynı ışık dengesinde (× 0,42), gölgede kaldığı için biraz daha koyu (× 0,7). Jean'in iç rengi indigo. Yedi kalıbın hiçbirinde açık renkli dudak görünmüyor.
+- **3. Kırılma:** Regular'ın kırılması 2,4 → 3,2 cm'ye çıktı. Kırılmanın sırtı daraldı (σ 1,0 → 0,85), üstündeki çukur derinleşti (0,7 → 0,95); tek kırılma ayağın üstünde gölgesiyle okunuyor. Kararlar 10'daki düşüş farkları korundu:
+  - Skinny bilekte toplanıyor: üç halka kıvrım, gölgelendiricide de çizili.
+  - Slim ayağa değiyor, hafif kırılma.
+  - Slim Tapered bilek üstünde, kırılmasız.
+  - Athletic'te tek kırılma.
+  - Relaxed'te tek-iki kırılma (3,4 → 3,8).
+  - Baggy'de ağır yığılma.
+
+  İkinci RED madde 6 da yapıldı: Skinny uyluğunda 3,5 cm bolluk (Slim +4'e çıktı ki Skinny'den dar kalmasın) ve uyluk önünde yatay gerilme çizgileri var (Skinny'de 4–5, Slim'de 3; düzensiz). Benzetim ağı 8 mm aralıklı olduğu için ağdaki oluklar görünmüyordu; bu yüzden çizgiler gölgelendiricide.
+- **4. Kart:** uyluk, diz ve paça çizgilerinin üçü de yalnız görüntünün sağındaki bacakta (giyenin sol bacağı), aynı biçimde: uçları çentikli tek çizgi. Etiketler ikincil metin renginde ve normal kalınlıkta, çizginin 10 px sağında, çizgiyle aynı hizada. Renkli olan yalnız çizgi: Gece'de mercan #FF8A5B, Gün'de rehber §4'teki lacivert #1F3A6B. Gün'de de turuncu isteniyorsa tek satırlık değişiklik.
+- **İzdüşüm** (`f7-izdusum.json`; önden, px, iki bacak ortalaması; `tests/f7-izdusum.test.mjs` yeşil):
+
+  | Kalıp | Uyluk | Diz | Paça |
+  |---|---|---|---|
+  | Skinny | 201,3 | 127,0 | 79,1 |
+  | Slim Tapered | 201,5 | 128,4 | 87,1 |
+  | Slim | 201,4 | 127,6 | 92,5 |
+  | Athletic | 209,9 | 137,4 | 98,6 |
+  | Regular | 205,5 | 139,4 | 105,3 |
+  | Relaxed | 213,1 | 147,4 | 112,5 |
+  | Baggy | 221,2 | 160,9 | 143,3 |
+  | Regular 3/4 | 235,7 | 137,5 | 120,9 |
+
+  - Paça hedef sırasını izliyor; komşular arasındaki fark +%10,1, +%6,2, +%6,6, +%6,8, +%6,8 ve +%27,4.
+  - Diz tekdüze artıyor. Athletic'in dizi Regular'ınkinin %98,6'sı (sınır %97). Baggy'nin dizi Skinny'ninkinden %26,7 geniş.
+- **Ölçüm ve kalibrasyon (bilmen gereken):**
+  - Paça artık tek alt halkadan değil, paça ağzı bandından (alttan 1,6 cm) ölçülüyor. Alt halka kıvrıkla içe döndüğü için kart çizgisi görünen paçadan kısa kalıyordu.
+  - Yedi kalıp birlikte ölçülünce ayağın üstüne inen paçaların (Regular, Athletic, Relaxed) önden dar göründüğü çıktı: ayağı örtmek için önden arkaya uzuyorlar. Bilek üstündeki Slim Tapered ise yuvarlak kaldığı için geniş görünüyordu.
+  - Bunun için kalıp girdisine "görünür paça" katsayısı (`paca_ayar`) eklendi: Slim 1,03, Slim Tapered 0,95, Regular ve Relaxed 1,135, Athletic 1,10. Athletic'in dizi de +6 → +6,8 oldu (hedef 22 → 22,5).
+  - Karttaki ölçü satırları tablodaki değerler olarak kaldı.
+  - Kalibrasyon render almadan `--olcum` kipiyle yapıldı. Render koşusu aynı değerleri birebir verdi.
+- **Bilinen açıklar:**
+  - (a) İkinci RED madde 7 (3/4'te contrapposto, ağırlık bir bacakta) yapılmadı. Manken tek duruşlu bir OBJ, poz için iskelet gerekiyor. 3/4'te bel bandı yine arkada 5 cm yüksek, manken eli sol üstte kadraja giriyor.
+  - (b) Baggy'nin yığılması belirgin ama ayağı örtmüyor (paça önde 8,4 cm).
+  - (c) Skinny gerilme çizgileri ve bilek kıvrımları yakın bakışta biraz "çizilmiş" görünebilir; yoğunluk tek sayıyla ayarlanabilir.
+  - (d) Diz arkası petek kodda var, ancak 3/4 açısından pek görünmüyor.
+- **Kapılar:**
+  - Birim testleri 328/328 geçti (f7-izdusum dahil).
+  - Duman testi üç koşuda 26/27, 24/27 ve 26/27 verdi. Düşen adımlar her koşuda başkaydı: açılış süresi (1520 ms), adım detayı, yağ oranı hikâyesi. Hepsi zamanlama adımı ve makine o sırada yüklüydü.
+  - Bu dalın değişikliği yalnız `tools/manken/`, `tests/f7-izdusum.test.mjs` ve `docs/` altında; uygulama koduna dokunulmadı.
+  - main'deki 927cde8 (duman beklemesi 15 sn) is/c'de yok.
+
 ### SIRA 2 HAZIR — 1.15.0 düzeltmeleri T3, T4, T5 (= E3), E1, E2 (6 Aralık; dal `sira2/115-duzeltme`, on/1.15.0 64964e9'dan; push, etiket ve APK yok, sürüm değişmedi) — on/1.15.0'a birleşti (97f9e4b)
 - **T3:** Kuvvet hikâyesinin 2. kartı "2 günle başlar, 3. haftadan 3 gün" oldu. Sütunlar ("1–2. hafta 2 gün", "3–8. hafta 3 gün") ve N, `antrenman.js` HAFTALAR_K'den (`kuvvetSeyri`) okunuyor; bugünkü haftaya bağlı değil.
 - **T4:** `.dp-alt` satırı sarıyor, etiket ve değer kendi içinde kırılmıyor. 360 px'te "Başlangıç 120,0 kg" ikinci satıra iniyor ve "Günlük hedef" ile aynı hizada duruyor.
