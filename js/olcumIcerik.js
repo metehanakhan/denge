@@ -18,6 +18,7 @@ export const BEDEN_BUL = {
   karin: { isaret: [['Göbek deliği', 0.4573, 0.5445]], cizgi: [0.1004, 0.5453, 0.9] },
   kalca: { isaret: [['Kalçanın en çıkıntılı yeri', 0.1003, 0.5097]], cizgi: [0.1001, 0.535, 0.8997] },
   uyluk: { isaret: [['Kalça kıvrımının hemen altı', 0.5979, 0.4987]], cizgi: [0.2837, 0.4951, 0.7236] },
+  baldir: { isaret: [['Baldırın en kalın yeri', 0.6022, 0.522]], cizgi: [0.3007, 0.5108, 0.689] },
 };
 export const SAHIP = { boyun: 'Boynun', omuz: 'Omuzların', gogus: 'Göğsün', kol: 'Kolun', onkol: 'Ön kolun', bilek: 'Bileğin', bel: 'Belin', karin: 'Karnın', kalca: 'Kalçan', uyluk: 'Uyluğun', baldir: 'Baldırın' };
 export const ORTA_AD = { bel: 'Tam ortası', karin: 'Göbek hizası', kalca: 'En geniş yer', boyun: 'Ölçü hizası' };
