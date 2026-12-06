@@ -10,7 +10,19 @@
 //   beden-yapay : "yeni" gibi 4 gün ve 3 tartı; tek ölçü kaydında yapay beden profili (BEDEN_YAPAY, koordinatör
 //             kararları 4; kişinin gerçek ölçüleri değil), giysi ölçülerinden omuz genişliği ve kol boyu dolu, dış bacak boş
 // Hepsi aynı tohumla üretilir; tarihler bugüne göre kayar. Tur kartları kapalıdır, "demo" bayrağı yalnız demo profilinde.
-export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir'];
+//   yolculuk-8  : Sıra 3 (P0-2, P0-4). Programın 8. günü ("Bütçe haftası başlıyor"); 1–7. günler demo öğünleri, öğrenme
+//             haftasının son iki günü YOLCULUK_FAZLA kcal (o hafta "sadece yaz"), bugün kahvaltı ve öğle; tartı 1–7. günlerde,
+//             bugün yok. Çekimde tarih bir Çarşamba'ya sabitlenir (program Çarşamba başlamış olur).
+//   erken-seker : Sıra 3 (P0-5). 30. gün; yapay kadın (ERKEN_KISI), şeker ilacı (insülin) ve tansiyon, açık güvenlik
+//             sınırıyla yumuşak; 30 günde ERKEN_KAYIP kadar doğrusal tartı (trendle ≈ %1,9: planın önünde)
+//   erken-yavas : Sıra 3 (P0-5). Aynı yapay kişi ilaçsız ("Dengeli"); trend kaybı ≈ %0,6 (gerçekten yavaş)
+export const PROFILLER = ['yeni', 'tarti-1', 'tarti-3', 'tarti-6', 'tarti-7', 'tarti-30', 'demo', 'beden-yapay', 'tansiyon-yuksek', 'tansiyon-acil', 'ozet-sinir', 'yolculuk-8', 'erken-seker', 'erken-yavas'];
+// Sıra 3 yapay senaryoları (uydurma veri, kimsenin ölçüsü değil)
+export const YOLCULUK_FAZLA = 2900;
+export const ERKEN_KISI = { cinsiyet: 'k', yas: 46, boy: 164, kilo: 94, hedefKilo: 76, aktivite: 1.2, hiz: 0.75 };
+// 30 günlük doğrusal tartı kaybı (kg); trend (calc.trend) gecikmeli izlediği için trend yüzdesi biraz düşük çıkar
+export const ERKEN_KAYIP = { 'erken-seker': 2.5, 'erken-yavas': 0.8 };
+export const ERKEN_SAGLIK = { 'erken-seker': { insulin: true, tansiyon: true }, 'erken-yavas': {} };
 // K3 onay görüntüleri için geçici tansiyon değerleri (mmHg): son kayıtlar demo geçmişinin sonuna eklenir
 export const TANSIYON_EK = { 'tansiyon-yuksek': [[-1, 146, 92], [0, 144, 91]], 'tansiyon-acil': [[-1, 146, 92], [0, 184, 112]] };
 // Geçici (Denetim 8 K3 / A5): haftanın özetinde bant sınırı senaryosu. Hedef 2.120 (§4 referans, formül), biten 6 gün
@@ -52,6 +64,35 @@ export function profilKodu(ad, tema = null) {
       const gun = (n) => { const d = new Date(son + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
       const ek = ${JSON.stringify(TANSIYON_EK)}[ad].map(([n, buyuk, kucuk]) => ({ t: gun(n), zaman: '08:10', buyuk, kucuk }));
       v.saglikVeri.tansiyon = [...(v.saglikVeri.tansiyon || []).filter((x) => x.t < ek[0].t), ...ek];
+    } else if (ad === 'yolculuk-8' || ad.startsWith('erken-')) {
+      const erken = ad.startsWith('erken-');
+      v = D.demoVeri({ gun: erken ? 31 : 8 });
+      const gunler = Object.keys(v.gunler).sort();
+      const bugunA = gunler.at(-1);
+      v.saglikVeri = { tansiyon: [], nabiz: [], uyku: [], tahlil: [], form: [] };
+      v.antrenman = { baslangic: null, gecmis: [] };
+      v.rozetler = {};
+      v.sablonlar = [];
+      v.olcum = [];
+      v.giysiOlcu = {};
+      v.sonYedek = null;
+      v.program = { aktif: true, baslangic: gunler[0], isaret: {}, kutlanan: {} };
+      v.profil.baslangicTarih = gunler[0];
+      delete v.demo;
+      if (erken) {
+        const kisi = ${JSON.stringify(ERKEN_KISI)}, kayip = ${JSON.stringify(ERKEN_KAYIP)}[ad];
+        v.tarti = gunler.map((t, i) => ({ t, kg: Math.round((kisi.kilo - (kayip * i) / 30) * 100) / 100 }));
+        Object.assign(v.profil, kisi, { kilo: v.tarti.at(-1).kg, baslangicKilo: kisi.kilo, saglik: ${JSON.stringify(ERKEN_SAGLIK)}[ad], mod: 'kayip', erkenGoruldu: null, hizYavasla: null, kisitlama: null });
+      } else {
+        // Öğrenme haftasının son iki günü (6. ve 7. gün) "sadece yaz" haftasında fazla; bugün (8. gün) kahvaltı ve öğle
+        const o = (id, k) => [{ id, ad: 'Örnek öğün', por: 'hızlı', k, p: Math.round(k * 0.05), c: Math.round(k * 0.11), f: Math.round(k * 0.035) }];
+        for (const t of gunler.slice(5, 7)) v.gunler[t] = { ...v.gunler[t], tamam: true, ogun: { kahvalti: o('y8k' + t, 700), ogle: o('y8o' + t, 900), aksam: o('y8a' + t, ${YOLCULUK_FAZLA} - 1900), ara: o('y8r' + t, 300) } };
+        v.gunler[bugunA] = { ...v.gunler[bugunA], tamam: false, adim: 0, hareket: [], su: 0, sayac: {}, ogun: { kahvalti: o('y8k', 480), ogle: o('y8o', 640), aksam: [], ara: [] } };
+        v.tarti = v.tarti.filter((x) => x.t >= gunler[0] && x.t < bugunA);
+        if (!v.tarti.length) v.tarti = [{ t: gunler[0], kg: 120 }];
+        v.tarti[0].kg = 120;
+        v.profil.kilo = v.tarti.at(-1).kg;
+      }
     } else {
       const beden = ad === 'beden-yapay';
       const sinir = ad === 'ozet-sinir';
