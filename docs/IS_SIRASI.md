@@ -149,6 +149,8 @@ Saatler Türkiye saati (sohbet kaydının zaman damgasından).
 - [ ] **6 Aralık ~23:00** · "sende durum nedir olmadı g penceresine destek ol bir elin nesi var iki sesin sesi var gibi daha iyi ekip çalışması gerçekleştirirsiniz" → G ile iş bölümü: G anlatımları bitirdi (238 düzeltme, c455b4c); sayısal tarif kararları (karar-00…03) A'ya geçti → ajan a0f55 `gorsel/anlatim`. Fotoğraflar ve sayfa görünüşü G'de.
 - [ ] **6 Aralık ~23:10** · "sende kalan bıraktığı işi bitir direk bu zara mara kıyafet kısımları çok baştan salma olmuş o kısımlara el at hızlı menüne ekle bu kısım daha göze hitap etsin anlatımlar kullanımı güzelleştir elitleştir" → beden/kıyafet (markaya ve ürüne göre beden) ekranlarının görsel ve anlatım cilası, hızlı menüye giriş; ajan `beden/cila`. Hesap ve tablolar değişmez.
 
+- [ ] **6 Aralık ~23:45** · "Son karar: 1.16.0'ı şimdi yayınla, G'yi bekleme. İ ve Ö pencerelerinin turlarını ve G partilerini bittikçe 1.16.x yamalarıyla çıkar." ve **7 Aralık ~00:40** · "gönderim niye durduyorsun gönder" → v1.16.0-on main 041492f'ten gönderildi. Bilinen açık 1.16.1'e kaldı: K8 yolculuk-15 Bugün 122/120 (temiz kopya). Temiz kopyadaki öbür kırmızılar yük kaynaklı: açılış süresi, sira4-tarayici P0-3, sira2 T5 60 sn ve .git'siz android testi.
+
 - [ ] **6 Aralık 00:40** · "lütfen popüler tarifleri diyet için gerçek verileri büyük hassasiyet ile araştır bana öğretici bilgi dolu uygulama yap … yazdığın uygulama benim koçum olsun hayatım değişsin" → koordinatör araştırdı ve yazdı: `docs/besin/KOC_PAKETI.md`; Sıra 5 ve 7.
 - [ ] **6 Aralık 00:41** · "1 haftalık besinim yanı sıra 1 aylık rutinimi içmem gereken suyu atmam gereken adımı spor gitmem gereken günü dinlenmem gereken herşeyi mükemmeliyetlikle hazırlat" → `KOC_PAKETI.md` §2; Sıra 6.
 
