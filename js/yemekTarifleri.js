@@ -2399,19 +2399,20 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   kazandibi: {
-    porsiyon: 8, sure: 50, pismisG: 1195,
+    // 1319 g malzeme − ~100 g (%7,6): [B] muhallebi 0,95, irmik tatlısı 0,88 arası; tepsi altı yakıldığı için muhallebiden fazla
+    porsiyon: 8, sure: 50, pismisG: 1220,
     gerekce: 'Ocakta koyulaşırken ve tepsi altı yakılırken yaklaşık 100 g su buharlaşır.',
     malzemeler: [
       m('sut-tam-yagli', 1000, '1 litre'),
-      m('seker', 180, '1 su bardağı (silme)'),
+      m('seker', 204, '1 su bardağı (muhallebi) + 2 yemek kaşığı (tepsi)'),
       m('misir-nisastasi', 60, '7 yemek kaşığı'),
       m('pirinc-cig', 40, '4 yemek kaşığı pirinç unu', 'Pirinç unu'),
       m('tereyagi', 15, '1 yemek kaşığı (tepsi için)'),
     ],
     adimlar: [
       { m: 'Nişastayı ve pirinç ununu 1 su bardağı sütle pürüzsüzce aç.', mal: ['misir-nisastasi', 'pirinc-cig'] },
-      { m: 'Kalan sütü şekerle kaynat, açılmış karışımı çırparak ekle. Koyulaşana kadar 10 dakika karıştırarak pişir.', dk: 10, mal: ['sut-tam-yagli', 'seker'] },
-      { m: 'Yanmaz tepsiyi tereyağıyla yağla, tabanına 2 yemek kaşığı şeker serp ve muhallebiyi dök.', mal: ['tereyagi'] },
+      { m: 'Şekerden 2 yemek kaşığını tepsi için ayır. Kalan sütü kalan şekerle kaynat, karışımı çırparak ekle; koyulaşana kadar 10 dakika pişir.', dk: 10, mal: ['sut-tam-yagli', 'seker'] },
+      { m: 'Yanmaz tepsiyi tereyağıyla yağla, tabanına ayırdığın 2 yemek kaşığı şekeri serp ve muhallebiyi dök.', mal: ['tereyagi', 'seker'] },
       { m: 'Tepsiyi ocağın üstünde gezdirerek tabanı karamelleşip kızarana kadar 8 dakika yak.', dk: 8 },
       { m: 'Soğut, buzdolabında 3 saat dinlendir. Dilimleyip kızarık yüzü üste gelecek şekilde rulo yap.' },
     ],
