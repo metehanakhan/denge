@@ -2,32 +2,55 @@
 // Ekran açık kalsın diye Wake Lock API (varsa) kullanılır.
 import { store, anahtar } from './store.js';
 import { HAREKETLER_K, DINLENME, haftaPlani, antrenmanHaftasi, antrenmanKaydet, haftaninAntrenmani, simdiBaslat } from './antrenman.js';
-import { hareketSvg } from './hareketCizim.js';
 import { sayfaAc, ikon, esc, bildir, titret } from './ui.js';
 import { kocKarti } from './kocKarti.js';
 
-export const cizim = (id, cls = '') => hareketSvg(id, cls);
-
-function agriMetni(h) {
-  return Object.entries(h.agri || {}).map(([yer, m]) => `<p><b>${{ diz: 'Dizinde', bel: 'Belinde', omuz: 'Omzunda' }[yer]} ağrı varsa:</b> ${esc(m.replace(/^(Dizinde|Belinde|Omzunda) ağrı varsa /, ''))}</p>`).join('');
+// Ö TUR 1: hareket görselleri gerçekçi 3B manken çekimleri (tools/manken/hareket.py; Ölçüm'deki mankenle aynı kil ten
+// ve ışık). Her hareketin başlangıç (a) ve bitiş (b) pozu üst üste; b yumuşak geçişle belirip kaybolur. Animasyonları
+// azalt açıkken iki poz yan yana. Çalışan kas mercan. Kadın kullanıcıda kadın manken.
+const cinsKod = () => (store.get().profil?.cinsiyet === 'k' ? 'k' : 'e');
+export const hareketYolu = (id, poz, c = cinsKod()) => `img/hareket/${c}-${id}-${poz}.webp`;
+export function cizim(id, cls = '', { tembel = true } = {}) {
+  const yukle = tembel ? ' loading="lazy"' : '';
+  return `<figure class="hr-foto ${cls}" data-hareket="${id}">
+    <img class="hr-a" src="${hareketYolu(id, 'a')}" alt="" decoding="async"${yukle}>
+    <img class="hr-b" src="${hareketYolu(id, 'b')}" alt="" decoding="async"${yukle}>
+  </figure>`;
 }
 
-// Denetim 8 / C42: çizim(ler) üstte ortada, başlık ve alt yazı altında tam genişlik (dar sütuna sıkışmaz).
-// C43: "Nasıl yapılır?" satırı tarayıcının ▶ işareti yerine uygulamanın kendi ok simgesiyle açılır.
+const AGRI_YER = { diz: 'Dizinde', bel: 'Belinde', omuz: 'Omzunda' };
+function agriMetni(h) {
+  return Object.entries(h.agri || {}).map(([yer, m]) => `<p><b>${AGRI_YER[yer]} ağrı varsa:</b> ${esc(m.replace(/^(Dizinde|Belinde|Omzunda) ağrı varsa /, ''))}</p>`).join('');
+}
+const miktar = (h) => (h.tur === 'sure' ? `${h.hedef} saniye` : `${h.hedef} tekrar${h.ciftTaraf ? ', her taraf' : ''}`);
+
+// Ö TUR 1 (kullanıcı: "açılır kartlar, bilgiler, anlatılar"): üstte haftanın özeti, altında her hareket açılır kart.
+// Kapalıyken küçük görsel, ad, tekrar ve kas; açılınca canlı görsel, 3 adım ve ağrı alternatifi (yumuşak kutu).
+// İlk kart açık gelir; aynı anda tek kart açık kalır (uzun sayfa olmasın).
 export function hareketKartlariAc(hafta = 1) {
   const p = haftaPlani(hafta);
-  sayfaAc({
-    baslik: 'Hareketler',
-    sinif: 'tam-boy',
-    icerik: `<p class="ikincil">${hafta}. hafta: haftada ${p.gun} gün, her hareketten ${p.set} set. Hepsi ekipmansız; sandalye, duvar, basamak ve su şişeli bir çanta yeter.</p>
-      ${p.hareketler.map((h) => `
-        <div class="kart duz hareket-kart hk-tam" data-hareket-karti>
-          ${cizim(h.id, 'hk-cizim')}
-          <div class="hk-baslik"><b>${esc(h.ad)}</b><p class="ikincil kucuk">${esc(h.kas)}, ${h.tur === 'sure' ? `${h.hedef} sn` : `${h.hedef} tekrar${h.ciftTaraf ? ' (her taraf)' : ''}`}</p></div>
-          <ol class="teknik">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-          <div class="agri">${agriMetni(h)}</div>
-        </div>`).join('')}`,
+  const { sayfa } = sayfaAc({
+    baslik: `${hafta}. hafta hareketleri`,
+    sinif: 'tam-boy hareketler-sayfa',
+    icerik: `<div class="hr-hafta">
+        <div><b>${p.gun}</b><span>gün / hafta</span></div><div><b>${p.set}</b><span>set</span></div><div><b>${p.hareketler.length}</b><span>hareket</span></div><div><b>~20</b><span>dakika</span></div>
+      </div>
+      <p class="ikincil kucuk hr-ekipman">Ekipman gerekmez: sandalye, duvar, basamak ve su şişeli bir çanta yeter. Setler arası 45 sn dinlen.</p>
+      <div class="hr-liste">${p.hareketler.map((h, i) => `
+        <details class="hr-kart" data-hareket-karti${i === 0 ? ' open' : ''}>
+          <summary><img class="hr-kucuk" src="${hareketYolu(h.id, 'b')}" alt="" decoding="async" loading="lazy"><span class="esnek"><b>${esc(h.ad)}</b><span>${miktar(h)} · ${esc(h.kas)}</span></span>${ikon('sag', 'k hr-ok')}</summary>
+          <div class="hr-ic">
+            ${cizim(h.id, 'hr-buyuk')}
+            <p class="bolum-baslik">Nasıl yapılır?</p>
+            <ol class="teknik">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+            <div class="hr-agri">${ikon('bilgi', 'k')}<div class="agri">${agriMetni(h)}</div></div>
+          </div>
+        </details>`).join('')}</div>`,
   });
+  sayfa.addEventListener('toggle', (e) => {
+    if (!e.target.matches?.('details.hr-kart') || !e.target.open) return;
+    for (const d of sayfa.querySelectorAll('details.hr-kart[open]')) if (d !== e.target) d.open = false;
+  }, true);
 }
 
 // Oturumu başlat. a: tarih (bugün).
@@ -109,14 +132,14 @@ function antrenmanBaslat(a = anahtar()) {
     if (durum === 'dinlen') {
       kok.innerHTML = `${ust}
         <div class="dinlenme"><p class="ikincil">Dinlen</p><div class="dev-sayi" data-sayac>${sayac}</div>
-          <p>Sıradaki: <b>${esc(sonraki.h.ad)}</b>, set ${sonraki.set}</p>${cizim(sonraki.h.id, 'kucuk-cizim')}</div>
+          <p>Sıradaki: <b>${esc(sonraki.h.ad)}</b>, set ${sonraki.set}</p>${cizim(sonraki.h.id, 'kucuk-cizim', { tembel: false })}</div>
         <button class="dugme tam buyuk-dugme ikincil-d" data-gec>Dinlenmeyi geç</button>`;
       return;
     }
     const sure = h.tur === 'sure';
     kok.innerHTML = `${ust}
       <h3 class="hareket-adi">${esc(h.ad)}</h3>
-      ${cizim(h.id, 'buyuk-cizim')}
+      ${cizim(h.id, 'buyuk-cizim', { tembel: false })}
       <p class="hedef">Set ${set}/${plan.set}, <b>${sure ? `${h.hedef} saniye` : `${h.hedef} tekrar${h.ciftTaraf ? ' her taraf' : ''}`}</b></p>
       ${sure
         ? (durum === 'geri'

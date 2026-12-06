@@ -179,36 +179,41 @@ const olcumAc = async (profil, tema = 'koyu', g = 412) => {
   await profilAc(profil, 'vucut', tema, g);
   for (let i = 0; i < 50 && !(await js(`return !!document.querySelector('.m3-svg .m3-etiket')`)); i++) await bekle(100);
 };
-test('C22: kaydırıcı kilo ekseninde: solda "114 kg · tarih", sağda "88 kg hedef", başparmak bugünkü kiloda', { skip: atla }, async () => {
+// Ö TUR 1: kilo kaydırıcısı kalktı; tek denetim zaman seçici (İlk · Bugün · Hedef), her durakta gün ve kilo
+test('C22 (Ö TUR 1): zaman seçicide "İlk · Bugün · Hedef" ve kilolar; Hedef dokunuşunda "Hedefteki sen"', { skip: atla }, async () => {
   await olcumAc('yeni');
-  const r = await js(`const z = document.querySelector('[data-m3-zaman]'); const u = [...document.querySelectorAll('.m3-zaman-uc span')].map((x) => x.textContent.trim());
-    return { u, oran: (+z.value - +z.min) / (+z.max - +z.min) };`);
-  assert.match(r.u[0], /^114 kg · \d+ \S+$/);
-  assert.equal(r.u[1], '88 kg hedef');
-  // yeni: 114 → 113,1 kg, hedef 88 → yolun %3,5'i
-  assert.ok(Math.abs(r.oran - 0.9 / 26) < 0.01, `başparmak ${r.oran}`);
-  // Sürükleyip bırakınca hedefe, okla bir durak geriye
-  await js(`const z = document.querySelector('[data-m3-zaman]'); z.value = z.max; z.dispatchEvent(new Event('input')); z.dispatchEvent(new Event('change'));`);
+  const r = await js(`return [...document.querySelectorAll('[data-m3-durak]')].map((b) => ({ ad: b.querySelector('span').textContent, kg: b.querySelector('b').textContent, secili: b.getAttribute('aria-pressed') }))`);
+  assert.equal(r.length, 3, JSON.stringify(r));
+  assert.match(r[0].ad, /^\d+ \S+$/); assert.equal(r[0].kg, '114 kg');
+  assert.equal(r[1].ad, 'Bugün'); assert.equal(r[1].secili, 'true');
+  assert.deepEqual([r[2].ad, r[2].kg], ['Hedef', '88 kg']);
+  assert.ok(!(await js(`return !!document.querySelector('input[data-m3-zaman], .m3-secim, [data-m3-tum-sec]')`)), 'eski kaydırıcı ve iki segment yok');
+  await js(`document.querySelector('[data-m3-durak]:last-child').click()`);
   // Çizim eşzamansız (şerit çözülür): yük altında da geçsin diye yoklanır
   let et = '';
-  for (let i = 0; i < 50 && !/Hedef/.test(et); i++) { await bekle(100); et = await js(`return document.querySelector('[data-m3-tarih]').textContent`); }
-  assert.match(et, /Hedef/);
+  for (let i = 0; i < 50 && !/Hedefteki/.test(et); i++) { await bekle(100); et = await js(`const r = document.querySelector('[data-m3-rozet]'); return r && !r.hidden ? r.textContent : ''`); }
+  assert.match(et, /Hedefteki sen, 88 kg/);
 });
 test('C23: Ölçülerim özeti "2/11 ölçü · tarih"', { skip: atla }, async () => {
   await olcumAc('yeni');
   assert.match(await js(`return document.querySelector('[data-olculer] summary .sag').textContent.trim()`), /^2\/11 ölçü · \d+ \S+$/);
 });
-test('C24: kartta tek yağ oranı (hesaptaki); Navy ve RFM ayrıntısı (?) içinde', { skip: atla }, async () => {
+// Ö TUR 1 (bulgu 6): tek ana gösterge bel / boy oranı; yağ oranı (hesaptaki tek sayı, C24) ve kütleler "Ayrıntı"da
+test('C24 (Ö TUR 1): ana gösterge bel / boy; Ayrıntı içinde tek yağ oranı (hesaptaki), Navy ve RFM (?) içinde', { skip: atla }, async () => {
   for (const profil of ['yeni', 'beden-yapay', 'demo']) {
     await olcumAc(profil);
-    const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const { yagDurumu, sonOlcumler } = await import('/js/calc.js'); const { store } = await import('/js/store.js');
-      const yd = yagDurumu(store.get().profil, sonOlcumler().son);
-      return { yuzde: (k.innerText.match(/%\\s?\\d+([,.]\\d)?/g) || []).length, metin: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru, [data-yag-durumu] .soru').length };`);
-    assert.equal(r.yuzde, 1, `${profil}: tek yüzde: ${r.metin}`);
-    assert.ok(!/Hesaptaki|Navy|RFM/.test(r.metin), profil);
-    assert.equal(r.buyuk, '%' + String(Math.round(r.oran * 10) / 10).replace('.', ','), profil);
+    const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const { yagDurumu, sonOlcumler, belBoy } = await import('/js/calc.js'); const { store } = await import('/js/store.js');
+      const p = store.get().profil, son = sonOlcumler().son; const yd = yagDurumu(p, son);
+      const kapali = k.innerText; k.querySelector('.vk-ayrinti').open = true; await new Promise((r) => setTimeout(r, 50));
+      return { kapali, acik: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, bb: belBoy(son.bel, p.boy).v, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru').length, rozet: !!k.querySelector('.rozet') };`);
+    assert.equal(r.buyuk, r.bb.toFixed(2).replace('.', ','), profil);
+    assert.ok(!/%/.test(r.kapali), `${profil}: kapalıyken yüzde yok: ${r.kapali}`);
+    assert.equal((r.acik.match(/%\s?\d+([,.]\d)?/g) || []).length, 1, `${profil}: tek yüzde: ${r.acik}`);
+    assert.ok(r.acik.includes('%' + String(Math.round(r.oran * 10) / 10).replace('.', ',')), profil);
+    assert.ok(!/Hesaptaki|Navy|RFM|Yüksek risk|Riskli/.test(r.acik), profil);
     assert.ok(r.soru, `${profil}: (?) ayrıntı`);
-    assert.equal(r.ustSoru, 1, `${profil}: başlıkta ve sayıda tek (?)`);
+    assert.equal(r.ustSoru, 1, `${profil}: başlıkta tek (?)`);
+    assert.ok(!r.rozet, `${profil}: risk rozeti yok`);
   }
   await js(`document.querySelector('[data-yag-ayrinti]').click(); await new Promise((r) => setTimeout(r, 500));`);
   const sayfa = await js(`return document.querySelector('.sayfa.yag-ayrinti, .yag-ayrinti')?.innerText || ''`);
@@ -222,16 +227,13 @@ test('C24: kartta tek yağ oranı (hesaptaki); Navy ve RFM ayrıntısı (?) içi
   assert.match(kadin, /kalça ölçüsü yok/);
   assert.ok(!/boyun ölçüsü yok/.test(kadin), kadin);
 });
-test('C25: Bel hedefi "91 cm" (boyun yarısı 90,5), altında "33,5 cm kaldı"', { skip: atla }, async () => {
+test('C25 (Ö TUR 1): bel hedefi tek cümlede: "Hedef 0,5: belin 91 cm. 33,5 cm kaldı."', { skip: atla }, async () => {
   await olcumAc('yeni');
-  const r = await js(`const d = document.querySelector('[data-bel-hedefi]'); return { satir1: d.firstChild.textContent + d.querySelector('.birim').textContent, alt: d.querySelector('small').textContent, birimAltta: !!d.querySelector('small .birim') || /cm,/.test(d.querySelector('small').textContent) };`);
-  assert.equal(r.satir1, '91cm');
-  assert.equal(r.alt, '33,5 cm kaldı');
-  assert.ok(!r.birimAltta);
+  assert.equal(await js(`return document.querySelector('[data-bel-hedefi]').textContent.trim()`), 'Hedef 0,5: belin 91 cm. 33,5 cm kaldı.');
 });
 test('C26: kalça ölçüsü yokken bel/kalça oranı "—" değil "Kalçanı ölç"; verisi olmayan kullanıcıda aynı bağlantı iki kez yok', { skip: atla }, async () => {
   await olcumAc('yeni');
-  const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const b = k.querySelector('[data-bolge="kalca"]'); return { metin: b?.textContent.trim(), tire: k.innerText.includes('—') };`);
+  const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); k.querySelector('.vk-ayrinti').open = true; const b = k.querySelector('[data-bolge="kalca"]'); return { metin: b?.textContent.trim(), tire: k.innerText.includes('—') };`);
   assert.equal(r.metin, 'Kalçanı ölç');
   assert.ok(!r.tire, 'tire kalmadı');
   // Hiç ölçüsü olmayan kullanıcı
@@ -240,24 +242,30 @@ test('C26: kalça ölçüsü yokken bel/kalça oranı "—" değil "Kalçanı ö
   const bag = await js(`return [...document.querySelectorAll('[data-tur="kompozisyon"] .olc-bag')].map((b) => b.textContent.trim())`);
   assert.equal(new Set(bag).size, bag.length, `tekrar: ${JSON.stringify(bag)}`);
 });
-test('C27: veri yokken sağlık kutuları "Ekle" der, ipucunda tik değil saat simgesi', { skip: atla }, async () => {
-  await olcumAc('yeni');
-  const r = await js(`const k = [...document.querySelectorAll('[data-tur="saglik"] .g-kucuk')].filter((b) => b.querySelector('.sk-bos'));
-    return k.map((b) => ({ yazi: b.querySelector('.sk-bos').textContent, saat: !!b.querySelector('.g-k-ipucu .ikon'), renkli: !!b.querySelector('.g-k-durum[style]') }));`);
-  assert.ok(r.length >= 3, JSON.stringify(r));
-  for (const x of r) { assert.equal(x.yazi, 'Ekle'); assert.ok(x.saat && !x.renkli, JSON.stringify(x)); }
+// Ö TUR 1 (bulgu 7): boş sağlık ölçüleri kutu değil, tek "ekle" satırı; verisi olan kutular kalır
+test('C27 (Ö TUR 1): yeni kullanıcıda boş "Ekle" kutusu yok; "Nabız, tansiyon ve uyku ekle" tek satır ve seçim sayfası', { skip: atla }, async () => {
+  await profilAc('yeni', 'vucut?bolum=saglik');
+  const r = await js(`return { bos: document.querySelectorAll('[data-tur="saglik"] .sk-bos').length, satir: document.querySelector('[data-saglik-sec]')?.innerText.trim() }`);
+  assert.equal(r.bos, 0);
+  assert.match(r.satir, /^Nabız, tansiyon ve uyku ekle/);
+  await js(`document.querySelector('[data-saglik-sec]').click(); await new Promise((r) => setTimeout(r, 500));`);
+  assert.deepEqual(await js(`return [...document.querySelectorAll('.sayfa [data-sec]')].map((b) => b.dataset.sec)`), ['nabiz', 'tansiyon', 'uyku']);
 });
 test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık temada ikincil düğme gri dolgulu (yeni ve demo)', { skip: atla, timeout: 120000 }, async () => {
   for (const profil of ['yeni', 'demo']) for (const tema of ['koyu', 'acik']) for (const g of [360, 412]) {
-    await olcumAc(profil, tema, g);
+    // Ö TUR 1: kuvvet kartı Sağlık bölümünde, fotoğraf kartı Ölçüler'de; Bedenim tek eylemli (ikili kalıp yok)
+    const r = [];
+    for (const rota of ['vucut', 'vucut?bolum=saglik']) {
+    await profilAc(profil, rota, tema, g);
     await bekle(400);
-    const r = await js(`return [...document.querySelectorAll('[data-beden-kart] .ikili-eylem, [data-tur="kuvvet"] .ikili-eylem, [data-tur="foto"] .ikili-eylem')].map((k) => {
+    r.push(...await js(`return [...document.querySelectorAll('[data-tur="kuvvet"] .ikili-eylem, [data-tur="foto"] .ikili-eylem')].map((k) => {
       const d = [...k.querySelectorAll('.dugme')]; const ust = d.map((x) => x.getBoundingClientRect().top);
       return { sayi: d.length, tekSatir: d.every((x) => getComputedStyle(x).whiteSpace === 'nowrap' && x.getBoundingClientRect().height <= 60), ayniSira: Math.max(...ust) - Math.min(...ust) < 2,
         genislik: d.map((x) => Math.round(x.getBoundingClientRect().width)), kap: Math.round(k.getBoundingClientRect().width),
         zemin: getComputedStyle(k.querySelector('.ikincil-d')).backgroundColor };
-    });`);
-    assert.equal(r.length, 3, `${tema} ${g}: üç kartta kalıp`);
+    });`));
+    }
+    assert.equal(r.length, 2, `${tema} ${g}: iki kartta kalıp`);
     for (const x of r) {
       assert.ok(x.tekSatir && x.ayniSira, `${profil} ${tema} ${g}: ${JSON.stringify(x)}`);
       assert.ok(x.genislik.every((w) => w < x.kap * 0.5 + 40), `${tema} ${g}: içerik genişliği ${JSON.stringify(x)}`);

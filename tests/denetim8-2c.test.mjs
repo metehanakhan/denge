@@ -311,11 +311,14 @@ test('C41: Hakkında sürümü tek kaynaktan (js/surum.js SURUM); kodda başka s
 });
 
 // ---------- Alt sayfalar ----------
-test('C42: Hareketler kartında çizim üstte, başlık ve alt yazı altında tam genişlik', () => {
+// Ö TUR 1: Hareketler sayfası açılır kartlar; görsel gerçekçi manken (iki poz üst üste), adımlar ve ağrı alternatifi
+test('C42 (Ö TUR 1): Hareketler açılır kartlar; özette küçük görsel, ad ve tekrar; içinde iki pozlu görsel üstte', () => {
   const h = islev('js/antrenmanEkran.js', 'hareketKartlariAc');
-  assert.match(h, /<div class="kart duz hareket-kart hk-tam" data-hareket-karti>\s*\$\{cizim\(h\.id, 'hk-cizim'\)\}\s*<div class="hk-baslik"><b>/);
-  assert.ok(!/class="satir"[^>]*>\$\{cizim/.test(h), 'çizim ile başlık yan yana değil');
-  assert.match(kural('.hk-tam .hk-cizim'), /margin:\s*0 auto/);
+  assert.match(h, /<details class="hr-kart" data-hareket-karti\$\{i === 0 \? ' open' : ''\}>\s*<summary><img class="hr-kucuk"/);
+  assert.match(h, /<div class="hr-ic">\s*\$\{cizim\(h\.id, 'hr-buyuk'\)\}/);
+  assert.match(kural('.hr-kart > summary::-webkit-details-marker'), /display:\s*none/);
+  assert.match(kural('.hr-kart[open] .hr-ok'), /rotate\(-90deg\)/);
+  assert.match(oku('js/antrenmanEkran.js'), /<img class="hr-a" src="\$\{hareketYolu\(id, 'a'\)\}"[^>]*>\s*<img class="hr-b" src="\$\{hareketYolu\(id, 'b'\)\}"/);
 });
 
 test('C43: "Nasıl yapılır?" satırında tarayıcının ▶ işareti yok, uygulamanın ok simgesi var', () => {

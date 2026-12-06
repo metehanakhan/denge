@@ -131,7 +131,7 @@ const eksikCagri = (r) => `${OLCU_BELIRTME[r.eksik?.[0]] || 'ölçülerini'} öl
 export function bedenOzetHtml(s = store.get()) {
   const { olcu } = olculer(s);
   // K8: tek satır (markalar arası beden farkı beden asistanının içinde anlatılır)
-  if (olcu.gogus == null) return '<p class="ikincil">Göğüs ölçünle her markada bedenini söylerim.</p>';
+  if (olcu.gogus == null) return '<p class="ikincil">Göğüs ölçünle her markada bedenini söylerim. <button type="button" class="metin-dugme olc-bag" data-bolge="gogus">Göğsünü ölç</button></p>';
   const satirlar = favoriler(s).slice(0, 3).map((m) => {
     const ust = tabloBul(m, 'ust', s);
     const alt = tabloBul(m, 'pantolon', s) || tabloBul(m, 'jean', s);

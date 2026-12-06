@@ -204,18 +204,17 @@ await adim('Tanıtım turu: balon hedefle çakışmaz, ekranda kalır, geri tuş
   dogrula((await veri()).tur?.vucut === true, 'tur görüldü olarak işaretlenmedi');
 });
 
-await adim('Ölçüm: 3B manken yüklenir, 4 temel halka (Tüm ölçüler → 11), sürükleyince döner, bölge kartı açılır', async () => {
-  await js(`localStorage.removeItem('denge.manken'); localStorage.removeItem('denge.manken.tum')`);
+await adim('Ölçüm: Ölçüler · Beden · Sağlık bölümleri; 3B manken 4 temel halka, zaman seçici, sürükleyince döner, bölge kartı açılır', async () => {
+  await js(`localStorage.removeItem('denge.manken'); localStorage.removeItem('denge.manken.dondu')`);
   await git('/?m3=1#/vucut');
   for (let i = 0; i < 60 && !(await js(`const im = document.querySelector('.m3-katman img'); return !!im && im.complete && im.naturalWidth > 0`)); i++) await bekle(100);
   await bekle(300);
   const say = () => js(`return { halka: document.querySelectorAll('.m3-halka').length, etiket: document.querySelectorAll('.m3-etiket').length, secili: document.querySelectorAll('.m3-halka.secili').length, tr: document.querySelector('.m3-katman img').style.transform }`);
   const d = await say();
   dogrula(d.halka === 4 && d.etiket === 4 && d.secili === 1, `varsayılan: halka ${d.halka}, etiket ${d.etiket}, seçili ${d.secili}`);
-  await js(`document.querySelector('[data-m3-tum-sec="1"]').click()`); await bekle(300);
-  const t = await say();
-  dogrula(t.halka === 11 && t.etiket === 11, `tüm ölçüler: halka ${t.halka}, etiket ${t.etiket}`);
-  await js(`document.querySelector('[data-m3-tum-sec="0"]').click()`); await bekle(300);
+  // Ö TUR 1: tek denetim zaman seçici; "Temel 4 / Tümü" yok (tüm ölçüler Ölçülerim listesinde)
+  const bl = await js(`return { bolum: [...document.querySelectorAll('[data-olcum-bolum]')].map((b) => b.textContent), tum: !!document.querySelector('[data-m3-tum-sec]'), durak: document.querySelectorAll('[data-m3-durak]').length }`);
+  dogrula(bl.bolum.join(',') === 'Ölçüler,Beden,Sağlık' && !bl.tum && bl.durak >= 2, 'bölümler ve zaman seçici: ' + JSON.stringify(bl));
   const r = await js(`const r = document.querySelector('.m3-sahne').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.3 }`);
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.x, y: r.y, button: 'left', clickCount: 1 });
   for (let i = 1; i <= 6; i++) { await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r.x + i * 14, y: r.y, button: 'left', buttons: 1 }); await bekle(30); }
@@ -375,7 +374,7 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   // Dönem seçici
   await js(`document.querySelector('[data-g-donem="1A"]').click()`); await bekle(500);
   dogrula(await js(`return document.querySelector('[data-g-donem="1A"]').getAttribute('aria-pressed') === 'true'`), 'dönem seçici');
-  await git('/?g=2#/vucut'); await bekle(900);
+  await git('/?g=2#/vucut?bolum=saglik'); await bekle(900);
   await denetle('Ölçüm');
   dogrula(await js(`return document.querySelectorAll('.g-durumlar .g-kucuk').length === 4`), 'Sağlık 2×2 durum kartları');
   await js(`(await import('/js/saglikEkran.js')).saglikAc('tansiyon')`); await bekle(700);
