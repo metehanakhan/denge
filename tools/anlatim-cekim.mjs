@@ -67,7 +67,7 @@ try {
       for (const k of liste) {
         await js(`${k.kod} return true;`);
         await bekle(60);
-        await js(`await Promise.all([...document.querySelectorAll('.hikaye img')].map((i) => i.decode().catch(() => {}))); return true;`);
+        await js(`await Promise.all([...document.querySelectorAll('.hikaye img')].map((i) => Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]))); return true;`);
         const n = await js(`return document.querySelectorAll('.hikaye .hk-kart').length`);
         const parcalar = [];
         for (let i = 0; i < n; i++) {
