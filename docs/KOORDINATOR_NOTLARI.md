@@ -465,6 +465,32 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### SIRA 2 HAZIR — 1.15.0 düzeltmeleri T3, T4, T5 (= E3), E1, E2 (6 Aralık; dal `sira2/115-duzeltme`, on/1.15.0 64964e9'dan; push, etiket ve APK yok, sürüm değişmedi)
+- **T3:** Kuvvet hikâyesinin 2. kartı "2 günle başlar, 3. haftadan 3 gün" oldu. Sütunlar ("1–2. hafta 2 gün", "3–8. hafta 3 gün") ve N, `antrenman.js` HAFTALAR_K'den (`kuvvetSeyri`) okunuyor; bugünkü haftaya bağlı değil.
+- **T4:** `.dp-alt` satırı sarıyor, etiket ve değer kendi içinde kırılmıyor. 360 px'te "Başlangıç 120,0 kg" ikinci satıra iniyor ve "Günlük hedef" ile aynı hizada duruyor.
+- **T5 (E3):** Öğrenme haftasında sağ blok da `oo-ikili` oldu: "3 öğün · Hedef 2. haftada (≈2.110)" tek satır ve sağa yaslı (360/390/412, iki tema).
+- **E1 (C47):** Yazma, alandan çıkma ve yapıştırma tek kuralı (`saatDuzelt`) izliyor.
+  - Kabul edilenler: 830 → 08:30, 7 → 07:00, 0830 ve 8:30 → 08:30, 2130 → 21:30, 123 → 01:23. Reddedilenler: "21:5", "2400", "99", "8:30 PM".
+  - Yazarken üç rakam bölünmüyor, dört rakam "SS:DD" oluyor.
+  - Geçersiz değer yerinde kalıyor: `aria-invalid`, amber kenar ve "Saat 08:30 gibi yazılır" ipucu çıkıyor. Kaydet eski saati kurmuyor (hatırlatma, eğer planı, uyku).
+- **E2 (C31):** Cümle gün ya da tarih sözü vermiyor.
+  - 7 gün dolmadan: "N gün daha tamamla; hedefin tartıldıkça ayarlanır."
+  - 7/7 olup güven düşükse: "Harcaman netleşiyor; hedefin tartıldıkça ayarlanır."
+  - Çubuk etiketle aynı ölçüyü gösteriyor (n/7; 7/7'de tam dolu).
+- **Testler:**
+  - `tests/sira2-tarayici.test.mjs`: gerçek tuşlamayla 5 E1 testi (64964e9'da beşi de düşüyor) ve T4/T5 yerleşimi.
+  - E2: `denetim8-2c`'de 6. gün, 7. gün güven düşük (sd ≥ 220) ve güven yüksek senaryoları.
+  - T3: `hikaye.test.mjs`.
+- **Görüntüler:** `docs/tasarim/onay/sira2/<madde>-<once|sonra>-<360|390|412>-<gece|gun>-<profil>.png` (192 dosya; önce görüntüleri 64964e9 ağacından, araç `tools/sira2-cekim.mjs`).
+  - Sahneler: T3-kuvvet, T4-profil, T5-ogunler, E1-yaziyor, E1-830, E1-gecersiz, E2-harcama (tarti-7, tarti-30, demo), E2-yedinci.
+- **Kapılar** (son kod commit'i 712cfbd'den sonra):
+  - `node --test`: 528/528.
+  - Duman: 28/28.
+  - `hikaye-tasma --a1`: 3.504 kart, sorun yok (0 px).
+  - `tasma-denetimi`: taşma yok.
+  - `kelime-butcesi`: tamam. İlk denemede K8, E2 cümlesini 73 karakter buldu; cümle kısaltıldı.
+  - Gizlilik denetimi: TEMİZ.
+
 ### Şef — Paket 2 birleşik son K3 (on/1.15.0 d5ffdca): ENGELLİ, Sıra 2'ye eklendi (6 Aralık)
 - **E1 (C47):** "830", "930", "8:30" yazarken "83:0" olup alandan çıkınca sessizce eski saate dönüyor; hatırlatma eski saatte kuruluyor. Yalnız dört rakam çalışıyor. Yapıştırılan "123" ise 01:23 kabul ediliyor (tutarsız).
 - **E2 (C31):** "1 gün daha tamamlayınca hedefin ayarlanır" sözü tutmuyor; 7/7'den sonra güven (sd < 220) ~20 gün daha bekliyor.
