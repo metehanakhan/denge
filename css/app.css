@@ -2529,3 +2529,29 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .hk-w-cip small { font-size: 12px; font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
 .hk-w-cip b { font-size: 30px; font-weight: 850; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .hk-w-cip.uzun b { font-size: 21px; line-height: 1.2; }
+
+/* Sıra 6 (Koç paketi 2): Planım. "30 gün" takvimi: haftada 7 yuvarlak çip, içinde hareket simgesi; bugün halkalı,
+   geçmiş günler doluluk oranına göre nane tonunda (0–3), gelecek soluk. Gün sayfası Daha'daki satır kalıbıyla. */
+.p30-lejant { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .75rem; color: var(--metin-2); padding: 0 6px; }
+.p30-lejant span { display: inline-flex; align-items: center; gap: 6px; }
+.p30-lejant .ikon { width: 16px; height: 16px; }
+.p30-hafta { display: grid; gap: 8px; }
+.p30-hafta h3 { margin: 0; padding: 0 6px; font-size: .8125rem; font-weight: 700; color: var(--metin-2); }
+.p30-gunler { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.p30-cip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 2px 0; background: none; border: 0; color: var(--metin); font: inherit; cursor: pointer; }
+.p30-cip i { display: grid; place-items: center; width: 40px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); color: var(--metin); }
+.p30-cip i .ikon { width: 18px; height: 18px; }
+.p30-cip small { font-size: .6875rem; line-height: 1; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.p30-cip.ton-1 i { background: color-mix(in srgb, var(--nane) 22%, transparent); border-color: transparent; }
+.p30-cip.ton-2 i { background: color-mix(in srgb, var(--nane) 48%, transparent); border-color: transparent; }
+.p30-cip.ton-3 i { background: var(--nane); border-color: transparent; color: var(--zemin); }
+.p30-cip.gelecek i { background: transparent; border-style: dashed; color: var(--metin-2); }
+.p30-cip.bugun i { box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--vurgu); }
+.p30-cip.bugun small { color: var(--metin); font-weight: 700; }
+:root[data-tema="acik"] .p30-cip.ton-3 i { color: #FFFFFF; }
+.pg-hafta { margin: 0; padding: 0 6px; }
+.pg-ust { font-weight: 500; }
+.pg-tamam { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--nane); color: var(--zemin); }
+.pg-tamam .ikon { width: 14px; height: 14px; }
+.pg-dur { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-1); background: color-mix(in srgb, var(--risk) 12%, transparent); color: var(--risk-metin); font-size: .8125rem; line-height: 1.4; }
+.pg-dur .ikon { flex: none; margin-top: 1px; }

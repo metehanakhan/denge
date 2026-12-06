@@ -91,6 +91,7 @@ const DOSYALAR = [
   './js/rapor.js',
   './js/raporEkran.js',
   './js/haftalikEkran.js',
+  './js/planEkran.js',
   './js/fotoEkran.js',
   './privacypolicy.html',
   './js/sayfalar.js',
