@@ -2368,6 +2368,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .g-svg { display: block; max-width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
 .g-svg:focus { outline: none; }
 .g-svg:focus-visible { outline: 2px solid var(--metin); outline-offset: 4px; border-radius: 8px; }
+.g-hedef-bant.g-soluk-bant { opacity: calc(var(--g-hedef-op) * .5); } /* Sıra 10: 1. hafta, hedef henüz yok */
 .g-svg text { font-family: inherit; }
 .g-ek { font-size: 11px; fill: var(--g-etiket); }
 .g-ekb { font-size: 11px; font-weight: 600; fill: var(--g-etiket-guclu); }
