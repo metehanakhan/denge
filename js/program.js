@@ -174,7 +174,8 @@ export function gorevTamam(gorev, a) {
   if (k.startsWith('tanis:')) return tanisCevaplandi(k.slice(6), s);
   if (k === 'ogunler3') return ['kahvalti', 'ogle', 'aksam'].every((o) => g?.ogun?.[o]?.length);
   if (k === 'tamam') return !!g?.tamam;
-  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= gunHedefi(a, pl);
+  // Sıra 9 / P1-6: grafiklerdeki "Hedefte (±%7)" bandı ve haftanın özetindeki "aşmadın" sayımıyla aynı ölçüt (kaloriBandi üst sınırı)
+  if (k === 'hedef') return tamamlanmis(a) && !!g?.tamam && t.k > 0 && t.k <= kaloriBandi(gunHedefi(a, pl)).ust;
   if (k === 'protein') return t.p >= pl.protein * 0.8;
   if (k === 'su') return t.su >= suHedefi(s.profil, g);
   if (k === 'sivi') return !!g?.tamam && !sekerliIcecekVar(g);
@@ -573,6 +574,8 @@ export function gorevKarti(a) {
 // Aynı gruptaki görevler PROGRAM'daki (content.js) sırayla gelir; program listesi ve görev kartı o sırayı korur.
 export const GOREV_SAAT = { sabahBas: 5, sabahBit: 12, aksamBas: 17 };
 const GUN_SONU = new Set(['hedef', 'sivi', 'cayseker']);
+// Gün tamamlandıysa gün sonu görevinin sonucu kesindir; tamam değilse kaçtı (Sıra 9 / P1-6)
+export const gorevKacti = (g, a, tamam = gorevTamam(g, a)) => !tamam && GUN_SONU.has(g?.kontrol) && !!gunOku(a)?.tamam;
 export function gorevGrubu(g) {
   const k = g?.kontrol || '';
   if (k === 'tarti') return 'sabah';
@@ -622,6 +625,15 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
       <span class="gorev-isaret" aria-hidden="true">${ikon('tamam', 'k')}</span></section>`;
   }
   const g = gg.gorevler[i];
+  // Sıra 9 / P1-6: gün tamamlandı, gün sonu görevi (hedef, şekerli içecek, çay şekeri) kaçtı: işaretlenemeyen görev yerine
+  // suçlamayan tek satır
+  if (gorevKacti(g, a, durumlar[i])) {
+    const yarin = gununGorevleri(gunEkle(a, 1));
+    return `<section class="kart gorev-kart gorev-satir kacti" data-gorev-kacti>
+      <span class="gs-simge">${simgeKutusu('program', 32)}</span>
+      <div class="esnek"><b>Bugün olmadı, yarın yine</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span></span></div>
+      <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
+  }
   return `<section class="kart gorev-kart gorev-satir">
     <span class="gs-simge">${simgeKutusu(gorevSimgesi(g), 32)}</span>
     <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>

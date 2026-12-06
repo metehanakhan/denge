@@ -242,3 +242,36 @@ test('P1-4: ilk 2 haftanın hızlı düşüşü ya da süren kayıp plato sayıl
   assert.equal(koc.plato(anahtar()), null, 'haftada 0,7 kg süren kayıp');
   assert.ok(Math.abs(koc.dogrusalEgim([{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 3 }]) - 1) < 1e-9);
 });
+
+// ---------- 7. P1-6: "hedef" görevi bant üst sınırıyla; kaçınca "bugün olmadı, yarın yine" ----------
+const digerleriniBitir = () => store.guncelle((s) => {
+  const a = anahtar();
+  s.gorulenKart.push('protein'); s.gorulenKartTarih = { ...(s.gorulenKartTarih || {}), protein: a };
+  for (const o of ['kahvalti', 'ogle', 'aksam']) s.gunler[a].ogun[o][0].p = 60;
+});
+test('P1-6: hedefin üstünde ama bantta (≤ +%7) biten gün "hedef" görevini tamamlar', async () => {
+  await kur('y9-9', 21);
+  const a = anahtar();
+  const g = pr.gununGorevleri(a).gorevler.find((x) => x.kontrol === 'hedef');
+  const k = calc.gunToplam(a).k, h = calc.gunHedefi(a), bant = calc.kaloriBandi(h);
+  assert.ok(k > h && k <= bant.ust, `${k} hedef ${h}, üst ${bant.ust}`);
+  assert.equal(pr.gorevTamam(g, a), false, 'gün tamamlanmadan işaretlenmez');
+  store.guncelle((s) => { s.gunler[a].tamam = true; });
+  assert.equal(pr.gorevTamam(g, a), true, 'bant üst sınırı');
+});
+
+test('P1-6: gün tamamlandı, hedef kaçtı: işaret yerine "Bugün olmadı, yarın yine"', async () => {
+  await kur('y9-9-asim', 21);
+  const a = anahtar();
+  digerleriniBitir();
+  const g = pr.gununGorevleri(a).gorevler.find((x) => x.kontrol === 'hedef');
+  assert.equal(pr.gorevTamam(g, a), false);
+  assert.equal(pr.gorevKacti(g, a), true);
+  const satir = pr.gorevSatiri(a, 21);
+  assert.match(metin(satir), /Bugün olmadı, yarın yine/);
+  assert.match(metin(satir), /Yarın: Sıvı kaloriyi bırak/);
+  assert.doesNotMatch(satir, /data-gorev="/, 'işaretlenecek görev yok');
+  // Gün tamamlanmadıysa kaçmış sayılmaz
+  store.guncelle((s) => { s.gunler[a].tamam = false; });
+  assert.equal(pr.gorevKacti(g, a), false);
+});
