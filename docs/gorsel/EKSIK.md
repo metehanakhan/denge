@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (96)
+## Fotoğraf bekleyen tarifli kayıtlar (92)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -34,7 +34,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `pogaca-sade`: Poğaça (sade / zeytinli)
 - `acma`: Açma
 - `su-boregi`: Su böreği
-- `ispanakli-borek`: Ispanaklı börek (tepsi)
 - `kiymali-borek`: Kıymalı börek
 - `patatesli-borek`: Patatesli börek
 - `sigara-boregi`: Sigara böreği (peynirli, kızartma)
@@ -45,7 +44,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `bulgur-pilavi`: Bulgur pilavı
 - `eriste`: Erişte (haşlanmış, tereyağlı)
 - `izgara-kofte`: Izgara köfte
-- `tavuk-kofte`: Tavuk köfte (ızgara)
 - `tavuk-sis`: Tavuk şiş
 - `haslama-et`: Haşlama et (sebzeli)
 - `kavurma`: Kavurma
@@ -90,13 +88,11 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `iskembe-corbasi`: İşkembe çorbası
 - `dugun-corbasi`: Düğün çorbası
 - `kelle-paca`: Kelle paça çorbası
-- `coban-salata`: Çoban salata (zeytinyağlı)
 - `gavurdagi-salatasi`: Gavurdağı salatası
 - `patlican-salatasi`: Patlıcan salatası (közlenmiş, zeytinyağlı)
 - `izgara-sebze`: Izgara/közlenmiş sebze (zeytinyağlı)
 - `cacik`: Cacık
 - `haydari`: Haydari
-- `pide-kiymali`: Pide (kıymalı)
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
 - `nohutlu-tavuklu-pilav`: Nohutlu tavuklu pilav (sokak)

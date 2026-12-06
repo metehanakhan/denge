@@ -60,7 +60,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `pogaca-sade` | Poğaça (sade / zeytinli) | tarifli | — | tarif ✓, foto bekliyor |
 | `acma` | Açma | tarifli | — | tarif ✓, foto bekliyor |
 | `su-boregi` | Su böreği | tarifli | — | tarif ✓, foto bekliyor |
-| `ispanakli-borek` | Ispanaklı börek (tepsi) | tarifli | `firin-borek-ispanak`* | tarif ✓, foto bekliyor |
+| `ispanakli-borek` | Ispanaklı börek (tepsi) | tarifli | `firin-borek-ispanak`* | tarif ✓, foto ✓ |
 | `kiymali-borek` | Kıymalı börek | tarifli | — | tarif ✓, foto bekliyor |
 | `patatesli-borek` | Patatesli börek | tarifli | — | tarif ✓, foto bekliyor |
 | `sigara-boregi` | Sigara böreği (peynirli, kızartma) | tarifli | — | tarif ✓, foto bekliyor |
@@ -111,7 +111,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `izgara-kofte` | Izgara köfte | tarifli | `firin-kofte` | tarif ✓, foto bekliyor |
-| `tavuk-kofte` | Tavuk köfte (ızgara) | tarifli | — | tarif ✓, foto bekliyor |
+| `tavuk-kofte` | Tavuk köfte (ızgara) | tarifli | — | tarif ✓, foto ✓ |
 | `tavuk-gogsu-izgara` | Tavuk göğsü (ızgara) | fotoğraflı | — | foto bekliyor |
 | `tavuk-gogsu-haslama` | Tavuk göğsü (haşlama) | fotoğraflı | — | foto bekliyor |
 | `tavuk-but-izgara` | Tavuk but (derisiz, ızgara) | fotoğraflı | — | foto bekliyor |
@@ -239,7 +239,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
-| `coban-salata` | Çoban salata (zeytinyağlı) | tarifli | `coban-salata` | tarif ✓, foto bekliyor |
+| `coban-salata` | Çoban salata (zeytinyağlı) | tarifli | `coban-salata` | tarif ✓, foto ✓ |
 | `mevsim-salata` | Mevsim salata (zeytinyağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `mevsim-salata-sossuz` | Mevsim salata (sossuz) | fotoğraflı | — | foto bekliyor |
 | `gavurdagi-salatasi` | Gavurdağı salatası | tarifli | — | tarif ✓, foto bekliyor |
@@ -364,7 +364,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
 | `lahmacun` | Lahmacun | tarifli | `lavas-lahmacun`* | tarif ✓, foto ✓ |
-| `pide-kiymali` | Pide (kıymalı) | tarifli | — | tarif ✓, foto bekliyor |
+| `pide-kiymali` | Pide (kıymalı) | tarifli | — | tarif ✓, foto ✓ |
 | `pide-kasarli` | Pide (kaşarlı) | tarifli | — | tarif ✓, foto bekliyor |
 | `pide-kusbasili` | Pide (kuşbaşılı) | tarifli | — | tarif ✓, foto bekliyor |
 | `durum-doner-et` | Dürüm döner (et) | fotoğraflı (döner şişi evde yapılmaz) | — | foto bekliyor |

@@ -89,6 +89,17 @@ Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumb
 |---|---|---|---|---|---|
 | `img/yemek/tulumba.webp` | `tulumba` | https://www.pexels.com/photo/brown-cookies-on-white-ceramic-plate-5939293/ | elif tekkaya | Pexels License | Pexels başlığı otomatik ("cookies"); fotoğraf tulumba, fıstık sosuyla |
 
+## G4 parti 5, indirme tarihi 6 Aralık 2026
+
+Yeni aramalar: dolma, çoban salata, köfte, nohut, ızgara sebze, börek, gözleme, pide. Biber dolma (28584242) eğik çekildiği, nohut (9287039) kâsesi kadraj dışına taştığı, bulgur pilavı (35578778) 45° olduğu için elendi.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/coban-salata.webp` | `coban-salata` | https://www.pexels.com/photo/fresh-turkish-salad-with-vibrant-vegetables-37206681/ | Mavi Yıldız Restoran Cumalıkızık Bursa | Pexels License | Pexels açıklaması: Türk salatası, domates, salatalık, biber, soğan, limon |
+| `img/yemek/pide-kiymali.webp` | `pide-kiymali` | https://www.pexels.com/photo/traditional-turkish-pide-on-glass-plate-37067042/ | Tuba Şen | Pexels License | Pideler cam tabaktan biraz taşıyor; daire tabaktan |
+| `img/yemek/tavuk-kofte.webp` | `tavuk-kofte` | https://www.pexels.com/photo/meatballs-and-roasted-vegetables-on-a-plate-5419345/ | Polina Tankilevitch | Pexels License | temsilî: köftenin eti belirtilmemiş, açık renkli yuvarlak köfte |
+| `img/yemek/ispanakli-borek.webp` | `ispanakli-borek` | https://www.pexels.com/photo/freshly-baked-spiral-savory-pie-with-seeds-36070856/ | Nur Tok | Pexels License | Aynı fotoğrafçının ıspanaklı peynirli börek serisi (36070855); tepsi kenarı kadraj dışı, daire börekten |
+
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
 `img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).
