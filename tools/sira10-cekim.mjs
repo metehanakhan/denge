@@ -63,7 +63,6 @@ export const SAHNELER = [
   { id: 'yedek', rota: 'bugun', saat: 9, hazirla: YEDEKSIZ, hedef: ['.koc-kart:has([data-yedek])'], profiller: ['y9-17'] },
   { id: 'ogun-butce', rota: 'ogunler', hedef: ['.ogun-kart[data-ogun-kart="kahvalti"]'], profiller: ['yeni', 'demo'] },
   { id: 'serit', rota: 'ogunler', hedef: ['.gun-seridi'], profiller: ['yeni'] },
-  { id: 'manken', rota: 'vucut', hedef: ['.manken-kart'], bekle: 2500, profiller: ['yeni', 'hamile'] },
   // Paket 2 birleşik son K3 önerileri
   { id: 'tonlu', rota: 'ogunler', hedef: ['.ogun-kart[data-ogun-kart="kahvalti"]'], profiller: ['demo'] },
   { id: 'tehlike', rota: 'daha', hedef: ['.dugme.tehlike'], profiller: ['demo'] },
