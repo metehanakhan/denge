@@ -20,6 +20,7 @@ Kural: `docs/besin/KOC_PAKETI.md` §5.2. Yalnız Unsplash (ücretsiz "Unsplash L
 | `img/yemek/domates-corbasi.webp` | Domates çorbası (`domates-corbasi`) | https://www.pexels.com/photo/orange-soup-in-green-ceramic-bowl-12338625/ | Özlem | Pexels License | 2592×4608 | Pexels açıklaması "creamy tomato soup" |
 | `img/yemek/sutlac.webp` | Sütlaç (`sutlac`) | https://www.pexels.com/photo/delicious-baked-rice-pudding-dessert-top-view-39806860/ | Cafer Caner Şavli | Pexels License | 6000×4000 | Fırın sütlaç, toprak kâsede; tabak hafif eğik çekildiği için daire kenarın biraz içinden |
 | `img/yemek/lahmacun.webp` | Lahmacun (`lahmacun`) | https://www.pexels.com/photo/traditional-turkish-lahmacun-with-lemon-garnish-37417603/ | Husien Bisky | Pexels License | 3840×2560 | Yuvarlak tahta tabak yerine |
+| `img/yemek/baklava.webp` | Baklava, fıstıklı (`baklava`) | https://www.pexels.com/photo/turkish-tea-and-baklava-20202751/ | Sarah Al-Ameri | Pexels License | 3200×2133 indirildi | G2b-a: fıstıklı havuç dilimi; tabak fotoğrafın altına yakın, daire kenarın biraz içinden. İndirme 6 Aralık 2026 |
 
 Notlar:
 - **Uygulamadan çıkarılanlar (G2b, koordinatör "eşleşmiyor"):** baklava (cevizli; https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/, Stefan Lakic) ve zeytinyağlı taze fasulye (https://www.pexels.com/photo/pasta-dish-with-asparagus-16497892/, Kübra Doğu). Dosyalar silindi; bkz. `EKSIK.md`.
