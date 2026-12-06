@@ -100,6 +100,17 @@ Yeni aramalar: dolma, çoban salata, köfte, nohut, ızgara sebze, börek, gözl
 | `img/yemek/tavuk-kofte.webp` | `tavuk-kofte` | https://www.pexels.com/photo/meatballs-and-roasted-vegetables-on-a-plate-5419345/ | Polina Tankilevitch | Pexels License | temsilî: köftenin eti belirtilmemiş, açık renkli yuvarlak köfte |
 | `img/yemek/ispanakli-borek.webp` | `ispanakli-borek` | https://www.pexels.com/photo/freshly-baked-spiral-savory-pie-with-seeds-36070856/ | Nur Tok | Pexels License | Aynı fotoğrafçının ıspanaklı peynirli börek serisi (36070855); tepsi kenarı kadraj dışı, daire börekten |
 
+## G4 parti 6, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
+
+Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedia Commons'tan CC BY / CC BY-SA ya da kamu malı fotoğraf alınır. Atıf koşulu: fotoğrafçı ve lisans kapakta (silik yazı) ve Hakkında > Fotoğraf kaynakları sayfasında yazılır. Uyarlama: yalnız kırpma, ölçek, beyaz dengesi ve parlaklık; tabak ortak zemine alındı. CC BY-SA uyarlamalar aynı lisansla paylaşılır.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/biber-dolma.webp` | `biber-dolma` | https://commons.wikimedia.org/wiki/File:Etli_biber_dolmas%C4%B1_in_Ankara.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
+| `img/yemek/etli-sarma.webp` | `etli-sarma` | https://commons.wikimedia.org/wiki/File:Etli_yaprak_sarma_and_yogurt.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
+| `img/yemek/sucuklu-yumurta.webp` | `sucuklu-yumurta` | https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg | E4024 | CC BY-SA 4.0 | Sahanda sucuklu yumurta, tam üstten |
+| `img/yemek/su-boregi.webp` | `su-boregi` | https://commons.wikimedia.org/wiki/File:SuboregiTR.jpg | E4024 | CC BY-SA 3.0 | Yuvarlak tepside su böreği, tam üstten |
+
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
 `img/malzeme/<id>.webp`, 128 px, `tools/malzeme-hazirla.py` (tek ürün rembg ile dekupe, kâse daireyle). Hepsi Pexels License. Elenen: tereyağı adayı 17198758 (başlığı "Cheese with Parsley": peynir).

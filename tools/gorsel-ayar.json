@@ -576,6 +576,56 @@
       ],
       "ek": false,
       "alt": "Tepside ıspanaklı peynirli sarma börek, tam üstten"
+    },
+    {
+      "id": "sucuklu-yumurta",
+      "kaynak": "commons-sucuk-with-eggs-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg",
+      "daire": [
+        0.4443,
+        0.3595,
+        0.3633
+      ],
+      "ek": false,
+      "alt": "Sahanda sucuklu yumurta, tam üstten"
+    },
+    {
+      "id": "su-boregi",
+      "kaynak": "commons-suboregitr-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:SuboregiTR.jpg",
+      "daire": [
+        0.4797,
+        0.3325,
+        0.327
+      ],
+      "ek": false,
+      "alt": "Yuvarlak tepside su böreği, tam üstten"
+    },
+    {
+      "id": "etli-sarma",
+      "kaynak": "commons-etli-yaprak-sarma-and-yogurt-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Etli_yaprak_sarma_and_yogurt.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta etli yaprak sarma, yoğurtla, tam üstten",
+      "duzeltme": 0.837
+    },
+    {
+      "id": "biber-dolma",
+      "kaynak": "commons-etli-biber-dolmas-in-ankara-jpg-duz",
+      "url": "https://commons.wikimedia.org/wiki/File:Etli_biber_dolmas%C4%B1_in_Ankara.jpg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4608
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta etli biber dolması, tam üstten",
+      "duzeltme": 0.734
     }
   ]
 }

@@ -36,7 +36,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `omlet-sade` | Omlet (sade) | tarifli | `sebzeli-omlet` | tarif ✓, foto bekliyor |
 | `omlet-peynirli` | Peynirli omlet | tarifli | `sebzeli-omlet` | tarif ✓, foto bekliyor |
 | `menemen` | Menemen | tarifli | `menemen` | tarif ✓, foto ✓ |
-| `sucuklu-yumurta` | Sucuklu yumurta | tarifli | — | tarif ✓, foto bekliyor |
+| `sucuklu-yumurta` | Sucuklu yumurta | tarifli | — | tarif ✓, foto ✓ |
 | `mihlama` | Mıhlama / kuymak | tarifli | — | tarif ✓, foto bekliyor |
 | `beyaz-peynir` | Beyaz peynir (tam yağlı) | fotoğraflı | — | foto bekliyor |
 | `beyaz-peynir-light` | Beyaz peynir (az yağlı / light) | fotoğraflı | — | foto bekliyor |
@@ -59,7 +59,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `pogaca-peynirli` | Poğaça (peynirli) | tarifli | — | tarif ✓, foto bekliyor |
 | `pogaca-sade` | Poğaça (sade / zeytinli) | tarifli | — | tarif ✓, foto bekliyor |
 | `acma` | Açma | tarifli | — | tarif ✓, foto bekliyor |
-| `su-boregi` | Su böreği | tarifli | — | tarif ✓, foto bekliyor |
+| `su-boregi` | Su böreği | tarifli | — | tarif ✓, foto ✓ |
 | `ispanakli-borek` | Ispanaklı börek (tepsi) | tarifli | `firin-borek-ispanak`* | tarif ✓, foto ✓ |
 | `kiymali-borek` | Kıymalı börek | tarifli | — | tarif ✓, foto bekliyor |
 | `patatesli-borek` | Patatesli börek | tarifli | — | tarif ✓, foto bekliyor |
@@ -189,8 +189,8 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `imam-bayildi` | İmam bayıldı | tarifli | `imam-bayildi-firin`* | tarif ✓, foto bekliyor |
 | `turlu` | Türlü (etli) | tarifli | `etli-turlu` | tarif ✓, foto bekliyor |
 | `zeytinyagli-sarma` | Yaprak sarma (zeytinyağlı) | tarifli | `zeytinyagli-sarma-hafif`* | tarif ✓, foto ✓ |
-| `etli-sarma` | Etli yaprak sarma | tarifli | — | tarif ✓, foto bekliyor |
-| `biber-dolma` | Biber dolma (etli) | tarifli | `biber-dolma-etli`* | tarif ✓, foto bekliyor |
+| `etli-sarma` | Etli yaprak sarma | tarifli | — | tarif ✓, foto ✓ |
+| `biber-dolma` | Biber dolma (etli) | tarifli | `biber-dolma-etli`* | tarif ✓, foto ✓ |
 | `musakka` | Musakka (patlıcan) | tarifli | `musakka-firin`* | tarif ✓, foto bekliyor |
 | `tavuk-sote` | Tavuk sote | tarifli | `tavuk-sote` | tarif ✓, foto ✓ |
 | `firin-tavuk-sebzeli` | Fırında tavuk göğsü (sebzeli, az yağlı) | tarifli | `firin-tavuk` | tarif ✓, foto ✓ |

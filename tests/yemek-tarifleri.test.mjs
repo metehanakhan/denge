@@ -87,7 +87,12 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
-    assert.match(satir, /Pexels License|Unsplash License|CC0|Kamu malı/, id + ': lisans adı');
+    assert.match(satir, /Pexels License|Unsplash License|CC0|Kamu malı|CC BY(-SA)? [1-4]\.0/, id + ': lisans adı');
+    // Commons fotoğrafı (kullanıcı kararı 6 Aralık): uygulamadaki lisans adı KAYNAKLAR satırıyla aynı, atıf kapakta görünür
+    if (satir.includes('commons.wikimedia.org')) {
+      assert.ok(YEMEK_GORSELLERI[id].lisans && satir.includes(`| ${YEMEK_GORSELLERI[id].lisans} |`), id + ': Commons lisansı görsel kaydında');
+      assert.ok(YEMEK_GORSELLERI[id].foto && satir.includes(`| ${YEMEK_GORSELLERI[id].foto} |`), id + ': Commons fotoğrafçısı görsel kaydında');
+    }
   }
   assert.match(KAYNAKLAR, /indirme tarihi 6 Aralık 2026/);
 });
@@ -95,7 +100,7 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
   assert.deepEqual(ayar.yemekler.map((y) => y.id).sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik).sort());
-  for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\//);
+  for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });
 
 test('her tarifli kaydın görsel kaydı var (ayrıntı sayfası AYRINTILI kümesinden açılır)', async () => {

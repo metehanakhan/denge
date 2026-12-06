@@ -51,12 +51,12 @@ export const YEMEK_GORSELLERI = {
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
   'omlet-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'omlet-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'sucuklu-yumurta': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'sucuklu-yumurta': { alt: 'Sahanda sucuklu yumurta, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   mihlama: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pogaca-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pogaca-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   acma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'su-boregi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'su-boregi': { alt: 'Yuvarlak tepside su böreği, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 3.0' },
   'ispanakli-borek': { alt: 'Tepside ıspanaklı peynirli sarma börek, tam üstten', foto: 'Nur Tok' },
   'kiymali-borek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'patatesli-borek': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -83,8 +83,8 @@ export const YEMEK_GORSELLERI = {
   karniyarik: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'imam-bayildi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   turlu: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'etli-sarma': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'biber-dolma': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'etli-sarma': { alt: 'Beyaz tabakta etli yaprak sarma, yoğurtla, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
+  'biber-dolma': { alt: 'Beyaz tabakta etli biber dolması, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
   musakka: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'firin-tavuk-patates': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'etli-nohut': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
