@@ -469,6 +469,14 @@ button.liste-ogesi { background: none; border: 0; border-bottom: 1px solid rgb(v
 .m3-zaman-uc { font-size: var(--y-12); color: var(--metin-2); }
 .m3-zaman-et { text-align: center; font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
 .m3-anahtar { gap: var(--b-3); padding: var(--b-2) var(--b-1) 0; cursor: pointer; }
+/* Sıra 10 (Denetim 8 Paket 2 teftişi, P2): bütün kaydırıcılar tek kalıp. Tarayıcının rayı açık temada neredeyse siyah ve
+   kalındı; ray 4 px ve çizgi renginde (Gün açık gri), başparmak kendi rengi (--bas; varsayılan mezura). */
+input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; --bas: var(--mezura); --ray: var(--cizgi); }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--ray); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--ray); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--bas); border: 3px solid var(--sayfa-1); box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--bas); border: 3px solid var(--sayfa-1); box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
+input[type="range"]:focus-visible { outline: 2px solid var(--bas); outline-offset: 4px; border-radius: 4px; }
 .m3-anahtar b { color: var(--metin-guclu); font-size: var(--y-14); }
 .m3-acilar { margin: 0 auto; width: min(100%, 280px); }
 .olcu-satir .degisim { font-size: var(--y-12); font-weight: 700; }
@@ -862,8 +870,8 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .neden-blok .ikon-dugme { width: 44px; height: 44px; margin: calc(-1 * var(--b-2)) calc(-1 * var(--b-2)) calc(-1 * var(--b-2)) 0; }
 .aclik-olcek { display: grid; grid-template-columns: 1fr 3.5rem; align-items: center; gap: var(--b-1) var(--b-3); }
 .aclik-olcek > span { grid-column: 1 / -1; } /* C17: etiket üstte tek satır, kaydırıcı ve değer altta */
-.aclik-olcek input { accent-color: var(--karb); }
-.aclik-olcek input[data-secilmedi] { accent-color: var(--soluk); opacity: .55; } /* C17 K3: dokunulana kadar başparmak soluk */
+.aclik-olcek input { accent-color: var(--karb); --bas: var(--karb); }
+.aclik-olcek input[data-secilmedi] { accent-color: var(--soluk); --bas: var(--soluk); opacity: .55; } /* C17 K3: dokunulana kadar başparmak soluk */
 .aclik-olcek b { text-align: center; font-size: var(--y-14); white-space: nowrap; } /* C17: seçilene kadar boş, sonra "Orta" gibi ad */
 .eger-kart .eger-satir { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--b-3); padding: var(--b-2) 0; border-top: 1px solid rgb(var(--k-soluk) / .15); flex-wrap: wrap; }
 .eger-kart .eger-satir:first-of-type { border-top: 0; }
