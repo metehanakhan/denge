@@ -469,9 +469,6 @@ button.liste-ogesi { background: none; border: 0; border-bottom: 1px solid rgb(v
 @keyframes m3-ucan { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
 .m3-zaman { display: grid; gap: var(--b-1); padding: 0 var(--b-1); }
 .m3-zaman input[type="range"] { width: 100%; min-height: var(--dokun); accent-color: var(--mezura); margin: 0; }
-.m3-zaman-uc { font-size: var(--y-12); color: var(--metin-2); }
-.m3-zaman-et { text-align: center; font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
-.m3-anahtar { gap: var(--b-3); padding: var(--b-2) var(--b-1) 0; cursor: pointer; }
 /* Sıra 10 (Denetim 8 Paket 2 teftişi, P2): bütün kaydırıcılar tek kalıp. Tarayıcının rayı açık temada neredeyse siyah ve
    kalındı; ray 4 px ve çizgi renginde (Gün açık gri), başparmak kendi rengi (--bas; varsayılan mezura). */
 input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; --bas: var(--mezura); --ray: var(--cizgi); }
@@ -480,6 +477,9 @@ input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; backgro
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--bas); border: 3px solid var(--sayfa-1); box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
 input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--bas); border: 3px solid var(--sayfa-1); box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
 input[type="range"]:focus-visible { outline: 2px solid var(--bas); outline-offset: 4px; border-radius: 4px; }
+.m3-zaman-uc { font-size: var(--y-12); color: var(--metin-2); }
+.m3-zaman-et { text-align: center; font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+.m3-anahtar { gap: var(--b-3); padding: var(--b-2) var(--b-1) 0; cursor: pointer; }
 .m3-anahtar b { color: var(--metin-guclu); font-size: var(--y-14); }
 .m3-acilar { margin: 0 auto; width: min(100%, 280px); }
 .olcu-satir .degisim { font-size: var(--y-12); font-weight: 700; }
@@ -2363,12 +2363,12 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .g-svg { display: block; max-width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; }
 .g-svg:focus { outline: none; }
 .g-svg:focus-visible { outline: 2px solid var(--metin); outline-offset: 4px; border-radius: 8px; }
-.g-hedef-bant.g-soluk-bant { opacity: calc(var(--g-hedef-op) * .5); } /* Sıra 10: 1. hafta, hedef henüz yok */
 .g-svg text { font-family: inherit; }
 .g-ek { font-size: 11px; fill: var(--g-etiket); }
 .g-ekb { font-size: 11px; font-weight: 600; fill: var(--g-etiket-guclu); }
 .g-izgara { stroke: var(--g-izgara); stroke-width: 1; }
 .g-hedef-bant { fill: var(--g-aralik); opacity: var(--g-hedef-op); }
+.g-hedef-bant.g-soluk-bant { opacity: calc(var(--g-hedef-op) * .5); } /* Sıra 10: 1. hafta, hedef henüz yok */
 .g-koridor { fill: var(--g-bant); opacity: var(--g-bant-op); }
 .g-koridor-kenar { fill: none; stroke: var(--g-bant); stroke-opacity: .45; stroke-dasharray: 2 4; stroke-width: 1; }
 .g-cizgi { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -2540,6 +2540,10 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .hk-w-cip small { font-size: 12px; font-weight: 700; letter-spacing: .02em; line-height: 1.2; }
 .hk-w-cip b { font-size: 30px; font-weight: 850; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .hk-w-cip.uzun b { font-size: 21px; line-height: 1.2; }
+/* Sıra 10 (Paket 2 K3 önerisi): Hatırlatmalar › Su satırı 360–390 px'te "2 saatte b" diye kesiliyordu. İki saat yan yana,
+   aralık seçici altta tam genişlik */
+.satir.su-araligi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.satir.su-araligi select { grid-column: 1 / -1; }
 /* Sıra 10: ipucu satırındaki "Neden?" bağlantısı satırı büyütmez (yazı boyu satırınki); dokunma alanı 44 px, negatif
    payla (Bugün 360×640'ta görev satırı kıvrımın üstünde kalır) */
 .ipucu-satir .hikaye-bag { min-height: 0; font-size: inherit; padding-block: 12px; margin-block: -12px; }
