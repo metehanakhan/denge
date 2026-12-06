@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (60)
+## Fotoğraf bekleyen tarifli kayıtlar (53)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -30,8 +30,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `omlet-peynirli`: Peynirli omlet
 - `mihlama`: Mıhlama / kuymak
 - `acma`: Açma
-- `kiymali-borek`: Kıymalı börek
-- `patatesli-borek`: Patatesli börek
 - `sigara-boregi`: Sigara böreği (peynirli, kızartma)
 - `gozleme-peynirli`: Gözleme (peynirli)
 - `gozleme-patatesli`: Gözleme (patatesli)
@@ -72,14 +70,9 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `haydari`: Haydari
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
-- `tavuk-burger`: Tavuk burger
-- `islak-hamburger`: Islak hamburger
 - `kumpir`: Kumpir (karışık)
-- `cig-kofte-durum`: Çiğ köfte dürüm
 - `balik-ekmek`: Balık ekmek
-- `tantuni`: Tantuni (dürüm)
 - `kofte-ekmek`: Köfte ekmek
-- `simit-tost`: Kaşarlı simit tost
 - `puding`: Puding (çikolatalı)
 - `guellac`: Güllaç
 - `asure`: Aşure

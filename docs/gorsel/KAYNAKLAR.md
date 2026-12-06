@@ -150,28 +150,42 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 
 Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğrafını "temsilî" etiketle paylaşır (`yemekGorsel.js` `dosya` alanı); künye o fotoğrafın satırındadır.
 
-| Yemek | Paylaşılan fotoğraf | Fark |
+| Kayıt | Paylaşılan fotoğraf | Fark |
 |---|---|---|
-| `cheeseburger` | `img/yemek/hamburger.webp` | fotoğrafta peynir yok |
-| `kuru-fasulye-etli` | `img/yemek/kuru-fasulye.webp` | fotoğrafta et görünmüyor |
-| `tost-kasarli` | `img/yemek/tost-karisik.webp` | fotoğraf karışık tost |
-| `durum-tavuk-sis` | `img/yemek/durum-doner-tavuk.webp` | fotoğraf döner dürüm |
-| `ezogelin` | `img/yemek/mercimek-corbasi.webp` | ezogelin bulgurlu ve naneli |
-| `sut-yarim-yagli` | `img/yemek/sut-tam-yagli.webp` | aynı görünüş |
-| `sut-yagsiz` | `img/yemek/sut-tam-yagli.webp` | aynı görünüş |
-| `yogurt-light` | `img/yemek/yogurt-tam-yagli.webp` | aynı görünüş |
-| `beyaz-peynir-light` | `img/yemek/beyaz-peynir.webp` | aynı görünüş |
-| `lor-yagsiz` | `img/yemek/lor-peyniri.webp` | aynı görünüş |
-| `yumurta-beyazi` | `img/yemek/haslanmis-yumurta.webp` | fotoğrafta bütün yumurta |
-| `ayran` | `img/yemek/kefir.webp` | bardakta beyaz içecek |
-| `ayran-light` | `img/yemek/kefir.webp` | bardakta beyaz içecek |
-| `cay-sekerli` | `img/yemek/cay-sekersiz.webp` | aynı görünüş |
-| `turk-kahvesi-sekerli` | `img/yemek/turk-kahvesi-sade.webp` | aynı görünüş |
-| `latte-yagsiz` | `img/yemek/latte.webp` | aynı görünüş |
-| `kola-zero` | `img/yemek/kola.webp` | aynı görünüş |
-| `pogaca-peynirli` | `img/yemek/pogaca-sade.webp` | fotoğrafta sade poğaça |
-| `portakal-suyu` | `img/yemek/meyve-suyu.webp` | fotoğrafta sarı meyve suyu |
-| `ton-baligi-zeytinyagli` | `img/yemek/ton-baligi-suda.webp` | aynı görünüş |
+| `cheeseburger` | `hamburger` fotoğrafı | fotoğrafta peynir yok |
+| `kuru-fasulye-etli` | `kuru-fasulye` fotoğrafı | fotoğrafta et görünmüyor |
+| `tost-kasarli` | `tost-karisik` fotoğrafı | fotoğraf karışık tost |
+| `durum-tavuk-sis` | `durum-doner-tavuk` fotoğrafı | fotoğraf döner dürüm |
+| `ezogelin` | `mercimek-corbasi` fotoğrafı | ezogelin bulgurlu ve naneli |
+| `sut-yarim-yagli` | `sut-tam-yagli` fotoğrafı | aynı görünüş |
+| `sut-yagsiz` | `sut-tam-yagli` fotoğrafı | aynı görünüş |
+| `yogurt-light` | `yogurt-tam-yagli` fotoğrafı | aynı görünüş |
+| `beyaz-peynir-light` | `beyaz-peynir` fotoğrafı | aynı görünüş |
+| `lor-yagsiz` | `lor-peyniri` fotoğrafı | aynı görünüş |
+| `yumurta-beyazi` | `haslanmis-yumurta` fotoğrafı | fotoğrafta bütün yumurta |
+| `ayran` | `kefir` fotoğrafı | bardakta beyaz içecek |
+| `ayran-light` | `kefir` fotoğrafı | bardakta beyaz içecek |
+| `cay-sekerli` | `cay-sekersiz` fotoğrafı | aynı görünüş |
+| `turk-kahvesi-sekerli` | `turk-kahvesi-sade` fotoğrafı | aynı görünüş |
+| `latte-yagsiz` | `latte` fotoğrafı | aynı görünüş |
+| `kola-zero` | `kola` fotoğrafı | aynı görünüş |
+| `pogaca-peynirli` | `pogaca-sade` fotoğrafı | fotoğrafta sade poğaça |
+| `portakal-suyu` | `meyve-suyu` fotoğrafı | fotoğrafta sarı meyve suyu |
+| `ton-baligi-zeytinyagli` | `ton-baligi-suda` fotoğrafı | aynı görünüş |
+| `kiymali-borek` | `ispanakli-borek` fotoğrafı | aynı görünüş |
+| `patatesli-borek` | `ispanakli-borek` fotoğrafı | aynı görünüş |
+| `tavuk-burger` | `hamburger` fotoğrafı | aynı görünüş |
+| `islak-hamburger` | `hamburger` fotoğrafı | aynı görünüş |
+| `cig-kofte-durum` | `cig-kofte` fotoğrafı | aynı görünüş |
+| `tantuni` | `durum-doner-tavuk` fotoğrafı | aynı görünüş |
+| `simit-tost` | `simit` fotoğrafı | aynı görünüş |
+| `nohut-haslanmis` | `nohut-cig` fotoğrafı | kâsede nohut |
+| `kuru-fasulye-haslanmis` | `kuru-fasulye` fotoğrafı | kuru fasulye yemeği |
+| `tam-bugday-unu` | `bugday-unu` fotoğrafı | beyaz un |
+| `misir-nisastasi` | `bugday-unu` fotoğrafı | beyaz un |
+| `makarna-sade` | `makarna-salcali` fotoğrafı | salçalı makarna |
+| `makarna-tam-bugday` | `makarna-salcali` fotoğrafı | salçalı makarna |
+| `patlamis-misir-sade` | `patlamis-misir` fotoğrafı | aynı görünüş |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
@@ -267,6 +281,30 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/pastirma.webp` | `pastirma` | https://www.pexels.com/photo/close-up-of-pastirma-beef-26857766/ | Osman Arabacı | Pexels License | Pastırma, tek ürün |
 | `img/yemek/sosis.webp` | `sosis` | https://www.pexels.com/photo/close-up-of-hot-dogs-on-ice-14062146/ | Deane Bayas | Pexels License | temsilî: fotoğrafta sosis (hot dog) |
 | `img/yemek/ton-baligi-suda.webp` | `ton-baligi-suda` | https://www.pexels.com/photo/canned-tuna-12001951/ | Towfiqu barbhuiya | Pexels License | Ton balığı konserve (suda, süzülmüş), tek ürün |
+| `img/yemek/roka.webp` | `roka` | https://www.pexels.com/photo/arugula-leaves-4519017/ | Polina Tankilevitch | Pexels License | Roka, tek ürün |
+| `img/yemek/brokoli.webp` | `brokoli` | https://www.pexels.com/photo/green-broccoli-on-white-surface-4564501/ | Sixpath Of Dewa | Pexels License | Brokoli (haşlanmış), tek ürün |
+| `img/yemek/karnabahar.webp` | `karnabahar` | https://www.pexels.com/photo/fresh-organic-cauliflower-on-white-surface-39806542/ | Mustafa Akın | Pexels License | Karnabahar (haşlanmış), tek ürün |
+| `img/yemek/bezelye.webp` | `bezelye` | https://www.pexels.com/photo/bunch-of-green-peas-768098/ | R Khalil | Pexels License | Bezelye (haşlanmış), tek ürün |
+| `img/yemek/misir-haslanmis.webp` | `misir-haslanmis` | https://www.pexels.com/photo/fresh-yellow-corn-cobs-on-white-background-38519270/ | mackling | Pexels License | temsilî: koçanlar çiğ |
+| `img/yemek/patates-haslanmis.webp` | `patates-haslanmis` | https://www.pexels.com/photo/delicious-baked-potatoes-with-greenery-4947359/ | Maria Orlova | Pexels License | temsilî: fotoğrafta fırın patates |
+| `img/yemek/pancar.webp` | `pancar` | https://www.pexels.com/photo/close-up-shot-of-beetroots-on-white-surface-5758605/ | Eva Bronzini | Pexels License | temsilî: pancarlar çiğ |
+| `img/yemek/tursu.webp` | `tursu` | https://www.pexels.com/photo/close-up-photo-of-pickles-on-a-glass-jar-8599636/ | Polina Tankilevitch | Pexels License | Turşu (karışık), tek ürün |
+| `img/yemek/avokado.webp` | `avokado` | https://www.pexels.com/photo/half-of-ripe-avocado-on-white-background-4352093/ | Jessica Lewis thepaintedsquare | Pexels License | Avokado, tek ürün |
+| `img/yemek/pirasa-cig.webp` | `pirasa-cig` | https://www.pexels.com/photo/fresh-organic-leeks-on-white-surface-4965038/ | Larisa P. | Pexels License | Pırasa (çiğ), tek ürün |
+| `img/yemek/taze-fasulye-cig.webp` | `taze-fasulye-cig` | https://www.pexels.com/photo/green-peas-on-white-surface-5202090/ | kaboompics | Pexels License | Pexels başlığı "peas"; fotoğrafta taze fasulye |
+| `img/yemek/lahana-cig.webp` | `lahana-cig` | https://www.pexels.com/photo/a-cabbage-on-the-white-surface-13796758/ | Markus Winkler | Pexels License | Beyaz lahana (çiğ), tek ürün |
+| `img/yemek/balkabagi-cig.webp` | `balkabagi-cig` | https://www.pexels.com/photo/assorted-pumpkins-on-the-table-5447067/ | Leeloo The First | Pexels License | temsilî: küçük kabaklar |
+| `img/yemek/mevsim-salata-sossuz.webp` | `mevsim-salata-sossuz` | https://www.pexels.com/photo/top-view-of-bowl-with-mix-of-salads-placed-on-table-4198041/ | kaboompics | Pexels License | Mevsim salata (sossuz), tek ürün |
+| `img/yemek/ay-cekirdegi.webp` | `ay-cekirdegi` | https://www.pexels.com/photo/a-sunflower-seeds-on-a-bowl-9186961/ | Nivedha Somasundaram | Pexels License | Ay çekirdeği (tuzlu, içi), tek ürün |
+| `img/yemek/kraker.webp` | `kraker` | https://www.pexels.com/photo/stack-of-crispbread-against-wooden-background-36040721/ | Edita Brus | Pexels License | temsilî: gevrek ekmek |
+| `img/yemek/patlamis-misir.webp` | `patlamis-misir` | https://www.pexels.com/photo/a-glass-bowl-filled-with-popcorn-13005062/ | Srattha Nualsate | Pexels License | Patlamış mısır (yağlı, tuzlu), tek ürün |
+| `img/yemek/ayicek-yagi.webp` | `ayicek-yagi` | https://www.pexels.com/photo/clear-glass-with-yellow-liquid-1022403/ | Mareefe | Pexels License | temsilî: bardakta sarı yağ |
+| `img/yemek/ketcap.webp` | `ketcap` | https://www.pexels.com/photo/ketchup-in-cute-ceramic-bowl-10519486/ | Teja J | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/fistik-ezmesi.webp` | `fistik-ezmesi` | https://www.pexels.com/photo/jar-with-peanut-butter-on-table-5149342/ | ROMAN ODINTSOV | Pexels License | Fıstık ezmesi, tek ürün |
+| `img/yemek/cikolata-sutlu.webp` | `cikolata-sutlu` | https://www.pexels.com/photo/brown-chocolate-bars-on-a-white-surface-4113290/ | alleksana | Pexels License | Çikolata (sütlü), tek ürün |
+| `img/yemek/cikolata-bitter.webp` | `cikolata-bitter` | https://www.pexels.com/photo/chocolate-bars-on-white-background-6167331/ | Vie Studio | Pexels License | Çikolata (bitter %70), tek ürün |
+| `img/yemek/yulaf-ezmesi.webp` | `yulaf-ezmesi` | https://www.pexels.com/photo/photo-of-oatmeal-in-a-pot-11112773/ | Karyna Panchenko | Pexels License | Yulaf ezmesi (kuru), tek ürün |
+| `img/yemek/granola.webp` | `granola` | https://www.pexels.com/photo/mixed-cereals-in-glass-bowls-5203504/ | Gilmer Diaz Estela | Pexels License | Granola, tek ürün |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 
@@ -332,6 +370,8 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/malzeme/kirmizi-mercimek-cig.webp` | `kirmizi-mercimek-cig` | https://www.pexels.com/photo/red-lentils-in-white-ceramic-bowl-8108209/ | MART PRODUCTION | Pexels License |
 | `img/malzeme/beyaz-ekmek.webp` | `beyaz-ekmek` | https://www.pexels.com/photo/stack-of-bread-slices-19953729/ | Tika Sofyan | Pexels License |
 | `img/malzeme/makarna-cig.webp` | `makarna-cig` | https://www.pexels.com/photo/uncooked-spaghetti-noodles-on-white-surface-4518806/ | Polina Tankilevitch | Pexels License |
+| `img/malzeme/ketcap.webp` | `ketcap` | https://www.pexels.com/photo/ketchup-in-cute-ceramic-bowl-10519486/ | Teja J | Pexels License |
+| `img/malzeme/ayicek-yagi.webp` | `ayicek-yagi` | https://www.pexels.com/photo/clear-glass-with-yellow-liquid-1022403/ | Mareefe | Pexels License |
 
 ## Zeminler
 
