@@ -762,11 +762,11 @@ export function telefonEkran(tur = 'liste', { metin = '', sayi1 = '', satirlar =
   const dugme = (y, t, renk = 'v', g = 0.5) => `<g ${B(g)}>${kutu(X0 - 2, y, W + 4, 32, 16, RENK[renk])}${yazi(150, y + 21, t, { sinif: ust(renk), boy: sigdir(t, 14, W - 8), agirlik: 800 })}</g>`;
   const ekran = {
     liste: `${baslik('Kahvaltı')}${yazi(X1, 52, 'kcal', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'end' })}${satirlar.slice(0, 3).map(([a, d], i) => satir(66 + i * 36, a, d, { g: 0.15 * i })).join('')}${dugme(176, '+ ekle')}`,
-    ogunler: `${baslik('Öğünler')}${[['Kahvaltı', 'yazıldı'], ['Öğle', 'yazıldı'], ['Akşam', 'yazıldı']].map(([a, d], i) => satir(66 + i * 36, a, d, { g: 0.15 * i })).join('')}${dugme(176, 'Günü tamamla')}`,
+    ogunler: `${baslik('Öğünler')}${['Kahvaltı', 'Öğle', 'Akşam'].map((a, i) => `${satir(66 + i * 36, a, '', { g: 0.15 * i })}<g ${B(0.15 * i)}>${isaretTik(X1 - 10, 81 + i * 36, 7)}</g>`).join('')}${dugme(176, 'Günü tamamla')}`,
     bildirim: `${yazi(150, 54, '08:00', { boy: 22, agirlik: 800 })}${[['hk-v', 'Tartı zamanı'], ['hk-k', 'Öğünü yaz'], ['hk-s', 'Su zamanı']].map(([r, a], i) => `<g ${B(0.2 + i * 0.25)}>${kutu(X0 - 2, 72 + i * 42, W + 4, 34, 10, 'hk-p')}<circle class="${r}" cx="${X0 + 10}" cy="${89 + i * 42}" r="6"/>${yazi(X0 + 22, 94 + i * 42, a, { boy: sigdir(a, 13, W - 26), agirlik: 700, hiza: 'start' })}</g>`).join('')}`,
     gecikme: `${yazi(150, 54, '08:40', { boy: 22, agirlik: 800 })}<g ${B(0.2)}>${kutu(X0 - 2, 72, W + 4, 34, 10, 'hk-p')}<circle class="hk-v" cx="${X0 + 10}" cy="89" r="6"/>${yazi(X0 + 22, 94, 'Tartı zamanı', { boy: 13, agirlik: 700, hiza: 'start' })}</g>
       ${yazi(150, 134, '40 dk geç geldi', { sinif: 'hk-t-m', boy: 13, agirlik: 800 })}<g ${B(0.4)}>${kutu(126, 154, 44, 22, 5, 'hk-u')}${kutu(130, 158, 10, 14, 2, 'hk-m')}${kutu(171, 160, 4, 10, 1.5, 'hk-u')}</g>${yazi(150, 196, 'pil tasarrufu', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`,
-    barkod: `${baslik('Barkod')}${kutu(X0 + 6, 66, W - 12, 70, 8, 'hk-kagit')}${Array.from({ length: 18 }, (_, i) => `<rect class="hk-on-kagit" x="${X0 + 16 + i * 4.6}" y="74" width="${i % 3 ? 2 : 3.2}" height="46"/>`).join('')}${yazi(150, 132, '8 690000 123', { sinif: 'hk-on-kagit', boy: 13, agirlik: 650 })}<rect ${B(0.3, 'hk-m')} x="${X0}" y="98" width="${W}" height="3" rx="1.5"/>${dugme(154, 'kalori geldi', 'i')}`,
+    barkod: `${baslik('Barkod')}${kutu(X0 + 6, 66, W - 12, 70, 8, 'hk-kagit')}${Array.from({ length: 18 }, (_, i) => `<rect class="hk-on-kagit" x="${X0 + 16 + i * 4.6}" y="74" width="${i % 3 ? 2 : 3.2}" height="46"/>`).join('')}${yazi(150, 132, '8 690000', { sinif: 'hk-on-kagit', boy: 13, agirlik: 650 })}<rect ${B(0.3, 'hk-m')} x="${X0}" y="98" width="${W}" height="3" rx="1.5"/>${dugme(154, 'kalori geldi', 'i')}`,
     magaza: `<g ${B(0)}>${kutu(126, 46, 48, 48, 13, 'hk-i')}<path class="hk-c-on" d="M138 76 q12 -18 24 0 M138 76 h24" fill="none" stroke-width="4" stroke-linecap="round"/></g>${yazi(150, 116, 'Health Sync', { boy: 15, agirlik: 800 })}${yazi(150, 136, 'deneme süresi', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(160, 'Yükle', 'i')}`,
     form: `${baslik('Kan tahlili')}${['Şeker', 'HbA1c', 'LDL'].map((a, i) => `<g ${B(0.15 * i)}>${yazi(X0, 76 + i * 34, a, { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${kutu(X1 - 34, 62 + i * 34, 36, 22, 6, 'hk-p')}</g>`).join('')}${dugme(176, 'Kaydet')}`,
     adim: `${baslik('Bugün')}<path class="hk-iz" d="M110 132 a40 40 0 1 1 80 0" fill="none" stroke-width="10" stroke-linecap="round"/><path ${B(0.2, 'hk-ci')} d="M110 132 a40 40 0 0 1 62 -33" fill="none" stroke-width="10" stroke-linecap="round"/>
@@ -1409,7 +1409,8 @@ export function ozetIkili() {
 
 // Ölçüm hatası: mezuranın yakın görünümü; iki okuma 1 cm arayla
 export function mezuraHata() {
-  const x = (cm) => 30 + (cm - 96) * 60;
+  // 8b: ölçek kutunun içinde 18 px pay bırakır ("100" etiketi her yazı tipinde kutuda kalır)
+  const x = (cm) => 36 + (cm - 96) * 57;
   return S(`${kutu(18, 92, 264, 56, 6, 'hk-v2')}${Array.from({ length: 41 }, (_, i) => { const cm = 96 + i / 10, b = i % 10 === 0, o = i % 5 === 0; return `<rect class="hk-on hk-on-v2" x="${f1(x(cm) - 1)}" y="92" width="2" height="${b ? 22 : o ? 15 : 9}"/>`; }).join('')}
     ${[96, 97, 98, 99, 100].map((cm) => yazi(f1(x(cm)), 140, cm, { sinif: ust('v2'), boy: 14, agirlik: 750 })).join('')}
     <g ${B(0.3)}><path class="hk-m" d="M${f1(x(97.6) - 8)} 74 h16 l-8 12z"/>${yazi(f1(x(97.6)), 66, 'bugün', { boy: 13, agirlik: 750 })}</g><g ${B(0.5)}><path class="hk-i" d="M${f1(x(98.6) - 8)} 58 h16 l-8 12z"/>${yazi(f1(x(98.6)), 50, 'geçen sefer', { boy: 13, agirlik: 750 })}</g>
