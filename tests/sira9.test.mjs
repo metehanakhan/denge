@@ -275,3 +275,22 @@ test('P1-6: gün tamamlandı, hedef kaçtı: işaret yerine "Bugün olmadı, yar
   store.guncelle((s) => { s.gunler[a].tamam = false; });
   assert.equal(pr.gorevKacti(g, a), false);
 });
+
+// ---------- 8. P1-7: 1. hafta özeti ----------
+test('P1-7: 1. hafta özeti yargılamaz; tamamlanmamış günler sayım ve ortalamaya girmez', async () => {
+  await kur('y9-7');
+  const a = anahtar();
+  assert.equal(pr.programGunu(a), 7);
+  const o = pr.haftaOzeti(a);
+  const tamamlanan = o.gunler.filter((d) => calc.gunToplam(d).kayit && calc.tamamlanmis(d));
+  assert.equal(o.ortGun, tamamlanan.length, 'yalnız tamamlanan günler');
+  assert.ok(!o.gunler.slice(1, 4).every(calc.tamamlanmis), '2. ve 4. gün eksik');
+  const ort = tamamlanan.reduce((t, d) => t + calc.gunToplam(d).k, 0) / tamamlanan.length;
+  assert.ok(Math.abs(o.ortK - ort) < 1e-6);
+  assert.equal(o.hedefGunleri.filter(Boolean).length <= o.ortGun, true);
+  const kart = pr.kocNotuKarti(o, 7, a);
+  assert.match(metin(kart), /İlk haftayı bitirdin/);
+  assert.doesNotMatch(metin(kart), /aşmadın|farkı|Altında|Üstünde/);
+  assert.doesNotMatch(kart, /kk-aralik/, 'renkli şerit yok');
+  assert.match(kart, /kk-noktalar/, 'yalnız kayıt günleri');
+});
