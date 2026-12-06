@@ -27,7 +27,7 @@ Koordinatör kararı (6 Aralık 00:45): 30 günlük yolculuk denetimindeki P0-1 
    - Seçenek main'de (1.14.x) de varsa düzeltme main'e girer ve v1.14.2'ye dahil olur; yoksa yalnız on/1.15.0.
    - Birim testleri: hamile, emziren ve ikisi birden; 1., 2. ve 5. hafta.
    - Kabul: hiçbir ekranda bu kullanıcıya açık, "kaldı", "aşma" ya da kilo hedefi görünmez. Önce/sonra görüntüsü bu profil için (profiller.mjs'e `hamile` profili eklenir).
-0b. [ ] **[DÜZELT 05:20] GÜVENLİK EKİ, hamile ve emziren kullanıcı (main; sonra on/1.15.0'a birleştir).** Koordinatörün hamile profili çekiminde bulundu. v1.14.2-on bunu bekler.
+0b. [HAZIR main c93c739 → birleşme 0854d25; on/1.15.0 2640723 → birleşme 39d8629] **[DÜZELT 05:20] GÜVENLİK EKİ, hamile ve emziren kullanıcı (main; sonra on/1.15.0'a birleştir).** Koordinatörün hamile profili çekiminde bulundu. v1.14.2-on bunu bekler.
    - H1 (engelleyici): Daha'daki **Aralıklı oruç** kartı kayıt modunda gösterilmez (hamilelikte ve emzirmede oruç önerilmez). Yerine tek satır: "Hamilelik ve emzirmede aralıklı oruç önerilmez." Oruç sürüyorsa kayıt moduna geçişte durdurulur. Ramazan modu da aynı kurala uyar; Modlar'da Ramazan seçeneği kayıt modunda kapalı ve gerekçeli.
    - H2: Ölçüm'de **Vücut kompozisyonu** (yağ oranı), "Bel / boy oranı 0,5'in altı hedef" ve "Bel / kalça oranı 0,85 altı hedef" kayıt modunda gizlenir. Yerine: "Hamilelikte bel ve yağ oranı ölçütleri geçerli değil." İlerleme'deki "Ölçü değişimi: Bel" kartı da gizlenir. Ölçü girişi açık kalır.
    - H3: **Ev kuvvet programı** "Şimdi başla" öncesi kayıt modunda bilgi satırı: "Başlamadan önce doktorunla konuş." Program kendiliğinden başlamaz; görevlerde kuvvet günü yoktur.

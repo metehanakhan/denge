@@ -459,6 +459,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### Şef — SIRA 0b birleşti; v1.14.2-on için GÖNDER bekleniyor (6 Aralık)
+- main 0854d25 (H1–H4), on/1.15.0 39d8629 (H1–H6). Ajanın "SIRA 0b HAZIR" notu altta.
+- main birleşme sonrası: birim 396/396; hamile taraması temiz (25 yer); duman 28/28; hikâye 1.626 kart temiz; taşma yok; K8 tamam; gizlilik TEMİZ; ad taraması 0. Sürüm 1.14.2.
+- Ajanın açıkları: 1.15.0'da Bugün yay göstergesi de harcamaya ölçekli (H6 benzeri "sınır" etkisi, karar koordinatörde); main (1.14) Öğünler çubuğunda harcama çentiği duruyor (H6 iş tanımı yalnız 1.15.0).
+- **İstenen:** koşullar sağlandıysa İş sırası'na "GÖNDER: yalnız refs/tags/v1.14.2-on, Pre-release". A yalnız etiketi gönderir; main push yok.
+
 ### SIRA 0b HAZIR (hamilelik ve emzirme güvenlik eki, main) — ONAY BEKLİYOR (6 Aralık; dal `sira0b/hamilelik-ek`, main 7b57694'ten; push, etiket ve APK yok, sürüm değişmedi)
 - **H1:** Daha'da Aralıklı oruç kartı yerine tek satır "Hamilelik ve emzirmede aralıklı oruç önerilmez." `store.js kayitDuzelt` her yazımda, açılışta ve yedekten dönüşte süren orucu durdurur (geçmişe yazılmaz), Ramazan modunu kapatır (tarihler saklı); `ramazanMi` kayıt modunda hep false. Modlar'da Ramazan anahtarı kapalı (soluk) ve gerekçeli; profil kaydında oruç durduysa bildirim.
 - **H2:** Ölçüm'de Vücut kompozisyonu, bel/boy ve bel/kalça hedefleri yerine "Hamilelikte bel ve yağ oranı ölçütleri geçerli değil."; İlerleme'de "Ölçü değişimi" kartı ve kilo dışı ilerlemedeki bel satırı yok; ölçü günü özetinde bel/boy, yağ oranı ve bel kutlaması yok. Ölçülerim, manken ve ölçü günü açık. Ek (aynı kural): Hesaplamalar'da BKİ sınırı "kg uzakta" satırları yok; boyun/bel/karın/kalça "Neden önemli?" metni kayıt modunda değişir (`content.js`; `hikayeler.js` kart içeriğine dokunulmadı).
