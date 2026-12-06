@@ -127,3 +127,14 @@ test('G2b-c: ölçeklenen ev ölçüsü gram karşılığına ±%15 (1, 2 ve tam
   }
   assert.deepEqual(kotu, []);
 });
+
+test('hafif tarif kapakları: anahtar gerçek bir tarif, fotoğraf dosyası var', async () => {
+  const { tarifler } = await import('../js/tarifler.js');
+  const { TARIF_GORSELLERI, tarifGorseli } = await import('../js/yemekGorsel.js');
+  const ids = new Set(tarifler().map((t) => t.id));
+  for (const id of Object.keys(TARIF_GORSELLERI)) {
+    assert.ok(ids.has(id), 'tarif yok: ' + id);
+    const g = tarifGorseli(id);
+    assert.ok(g && existsSync(join(KOK, g.kapak)) && existsSync(join(KOK, g.kucuk)), 'kapak yok: ' + id);
+  }
+});

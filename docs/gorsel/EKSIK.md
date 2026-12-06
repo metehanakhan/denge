@@ -22,14 +22,13 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (131)
+## Fotoğraf bekleyen tarifli kayıtlar (113)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
 - `sahanda-yumurta`: Sahanda yumurta (yağda)
 - `omlet-sade`: Omlet (sade)
 - `omlet-peynirli`: Peynirli omlet
-- `menemen`: Menemen
 - `sucuklu-yumurta`: Sucuklu yumurta
 - `mihlama`: Mıhlama / kuymak
 - `pogaca-peynirli`: Poğaça (peynirli)
@@ -45,25 +44,19 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `gozleme-ispanakli`: Gözleme (ıspanaklı)
 - `krep`: Krep (sade)
 - `pisi`: Pişi
-- `yulafli-kahvalti-kasesi`: Yulaflı kahvaltı kasesi (süt, meyve)
 - `pirinc-pilavi`: Pirinç pilavı (tereyağlı)
 - `bulgur-pilavi`: Bulgur pilavı
-- `makarna-salcali`: Makarna (salçalı, yağlı)
 - `eriste`: Erişte (haşlanmış, tereyağlı)
-- `manti`: Mantı (yoğurt ve soslu)
-- `yulaf-lapasi`: Yulaf lapası (sütle, şekersiz)
 - `izgara-kofte`: Izgara köfte
 - `tavuk-kofte`: Tavuk köfte (ızgara)
 - `tavuk-sis`: Tavuk şiş
 - `haslama-et`: Haşlama et (sebzeli)
 - `kavurma`: Kavurma
 - `hamsi-tava`: Hamsi tava
-- `kuru-fasulye`: Kuru fasulye yemeği (etsiz)
 - `kuru-fasulye-etli`: Etli kuru fasulye
 - `nohut-yemegi`: Nohut yemeği (etsiz)
 - `yesil-mercimek-yemegi`: Yeşil mercimek yemeği
 - `barbunya`: Barbunya (zeytinyağlı)
-- `humus`: Humus
 - `fava`: Fava
 - `piyaz`: Piyaz
 - `borulce-salatasi`: Börülce salatası (zeytinyağlı)
@@ -102,10 +95,7 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `tarhana`: Tarhana çorbası
 - `tavuk-suyu-corba`: Tavuk suyu çorbası (şehriyeli)
 - `iskembe-corbasi`: İşkembe çorbası
-- `sebze-corbasi`: Sebze çorbası
 - `dugun-corbasi`: Düğün çorbası
-- `brokoli-corbasi`: Brokoli çorbası (sütlü)
-- `mantar-corbasi`: Mantar çorbası (kremalı)
 - `kelle-paca`: Kelle paça çorbası
 - `coban-salata`: Çoban salata (zeytinyağlı)
 - `mevsim-salata`: Mevsim salata (zeytinyağlı)
@@ -120,26 +110,20 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `pide-kusbasili`: Pide (kuşbaşılı)
 - `durum-doner-tavuk`: Dürüm döner (tavuk)
 - `nohutlu-tavuklu-pilav`: Nohutlu tavuklu pilav (sokak)
-- `hamburger`: Hamburger
 - `cheeseburger`: Cheeseburger
 - `tavuk-burger`: Tavuk burger
 - `islak-hamburger`: Islak hamburger
-- `pizza-karisik`: Pizza (karışık)
-- `pizza-margarita`: Pizza (margarita)
 - `tost-kasarli`: Kaşarlı tost
 - `tost-karisik`: Karışık tost
 - `kumpir`: Kumpir (karışık)
-- `patates-kizartmasi`: Patates kızartması
 - `tavuk-nugget`: Tavuk nugget
 - `sosisli-sandvic`: Sosisli sandviç
-- `cig-kofte`: Çiğ köfte (etsiz)
 - `cig-kofte-durum`: Çiğ köfte dürüm
 - `balik-ekmek`: Balık ekmek
 - `tantuni`: Tantuni (dürüm)
 - `kofte-ekmek`: Köfte ekmek
 - `simit-tost`: Kaşarlı simit tost
 - `durum-tavuk-sis`: Tavuk şiş dürüm
-- `kunefe`: Künefe
 - `kadayif`: Tel kadayıf (cevizli)
 - `sekerpare`: Şekerpare
 - `tulumba`: Tulumba tatlısı
@@ -154,7 +138,5 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `kurabiye`: Kurabiye
 - `profiterol`: Profiterol
 - `trilece`: Trileçe
-- `cheesecake`: Cheesecake
-- `waffle`: Waffle (çikolatalı, meyveli)
 - `acili-ezme`: Acılı ezme
 <!-- otomatik:son -->

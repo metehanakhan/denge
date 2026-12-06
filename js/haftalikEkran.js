@@ -80,7 +80,7 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
       const g = tarifGorseli(t.id);
       return `
       <button class="tarif-kart" data-tarif="${t.id}">
-        <span class="tk-foto${g ? '' : ' bos'}">${g ? `<img src="${g.kucuk}" alt="${esc(g.alt)}" width="400" height="400" loading="lazy" decoding="async">` : TABAK_CIZIMI}<span class="tk-kcal">${sayi(t.deger.k)} kcal</span></span>
+        <span class="tk-foto${g ? '' : ' bos'}">${g ? `<img src="${g.kucuk}" alt="${esc(g.alt)}" width="400" height="400" loading="lazy" decoding="async">` : TABAK_CIZIMI}<span class="tk-kcal">${sayi(t.deger.k)} kcal</span>${g?.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}</span>
         <b>${esc(t.ad)}</b>
         <span class="tk-alt">${sure(t)}, ${ondalik(t.deger.p)} g protein</span>
       </button>`;

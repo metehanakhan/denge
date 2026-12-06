@@ -26,6 +26,31 @@ Notlar:
 - **Uygulamadan çıkarılanlar (G2b, koordinatör "eşleşmiyor"):** baklava (cevizli; https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/, Stefan Lakic) ve zeytinyağlı taze fasulye (https://www.pexels.com/photo/pasta-dish-with-asparagus-16497892/, Kübra Doğu). Dosyalar silindi; bkz. `EKSIK.md`.
 - **Çiğ köfte:** Aramada bulunan https://www.pexels.com/photo/traditional-turkish-cig-kofte-platter-with-garnish-38163965/ (Gözde Z., Pexels License) mercimek köftesine çok benziyor ama fotoğrafçı çiğ köfte diyor. Eşleşme kuralı yüzünden mercimek köftesine konmadı; G4'te `cig-kofte` için kullanılacak.
 
+## G4 parti 1, indirme tarihi 6 Aralık 2026
+
+Hepsi Pexels License; kaynak sayfa adresleri açılıp "Free Stock Photo / Ücretsiz Stok Fotoğraf" başlığı görüldü. Başlıklar Pexels'in kendi (çoğu otomatik) başlığıdır; eşleşme fotoğrafa bakılarak yapıldı.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/manti.webp` | `manti` | https://www.pexels.com/photo/dumplings-with-sauce-on-plate-8415382/ | Rumeysa | Pexels License | Beyaz tabakta yoğurtlu ve soslu mantı, tam üstten |
+| `img/yemek/cig-kofte.webp` | `cig-kofte` | https://www.pexels.com/photo/traditional-turkish-cig-kofte-platter-with-garnish-38163965/ | Gözde Z. | Pexels License | Tabakta çiğ köfte, ortada limon ve nane, tam üstten |
+| `img/yemek/kuru-fasulye.webp` | `kuru-fasulye` | https://www.pexels.com/photo/stout-with-beans-in-white-bowl-10468384/ | Jenny Sirimis | Pexels License | Beyaz tabakta kuru fasulye, tam üstten |
+| `img/yemek/menemen.webp` | `menemen` | https://www.pexels.com/photo/food-in-a-stainless-pot-3904924/ | Engin Akyurt | Pexels License | Çelik sahanda menemen, tam üstten |
+| `img/yemek/humus.webp` | `humus` | https://www.pexels.com/photo/creamy-hummus-with-chickpeas-and-crackers-30312756/ | Ruken Kobatan | Pexels License | Beyaz tabakta nohutlu humus, tam üstten |
+| `img/yemek/kunefe.webp` | `kunefe` | https://www.pexels.com/photo/delicious-traditional-kunafa-dessert-slices-36543156/ | Mohamed Olwy | Pexels License | Koyu tabakta fıstıklı künefe, tam üstten |
+| `img/yemek/pizza-karisik.webp` | `pizza-karisik` | https://www.pexels.com/photo/pizza-on-plate-18637736/ | Alper Tunga Danyıldız | Pexels License | Tabakta karışık pizza, tam üstten |
+| `img/yemek/patates-kizartmasi.webp` | `patates-kizartmasi` | https://www.pexels.com/photo/crispy-french-fries-on-white-plate-32986485/ | J KREATOR | Pexels License | Beyaz tabakta patates kızartması, tam üstten |
+| `img/yemek/pizza-margarita.webp` | `pizza-margarita` | https://www.pexels.com/photo/homemade-pizza-against-wooden-boards-24786266/ | Rene Strgar | Pexels License | Tabakta margarita pizza, tam üstten |
+| `img/yemek/hamburger.webp` | `hamburger` | https://www.pexels.com/photo/top-view-of-hamburger-16241419/ | Ardiansyah Putra | Pexels License | Beyaz tabakta hamburger, tam üstten |
+| `img/yemek/makarna-salcali.webp` | `makarna-salcali` | https://www.pexels.com/photo/a-bowl-of-delicious-penne-pasta-topped-with-grated-cheese-5419339/ | Polina Tankilevitch | Pexels License | Kâsede domates soslu penne makarna, tam üstten |
+| `img/yemek/yulaf-lapasi.webp` | `yulaf-lapasi` | https://www.pexels.com/photo/oatmeal-with-sliced-strawberries-7708516/ | Kiro Wang | Pexels License | Beyaz tabakta çilekli yulaf lapası, tam üstten |
+| `img/yemek/yulafli-kahvalti-kasesi.webp` | `yulafli-kahvalti-kasesi` | https://www.pexels.com/photo/an-oatmeal-tops-with-nuts-and-fresh-fruits-9027530/ | I Own My Food Art | Pexels License | Kâsede kuruyemiş ve meyveli yulaf, tam üstten |
+| `img/yemek/cheesecake.webp` | `cheesecake` | https://www.pexels.com/photo/delicious-slice-of-cherry-cheesecake-on-plate-39398359/ | ALHawraa | Pexels License | Tabakta bir dilim vişneli cheesecake, tam üstten |
+| `img/yemek/waffle.webp` | `waffle` | https://www.pexels.com/photo/strawberry-and-banana-on-white-ceramic-plate-5711390/ | Diva Plavalaguna | Pexels License | Beyaz tabakta çikolatalı ve çilekli waffle, tam üstten |
+| `img/yemek/mantar-corbasi.webp` | `mantar-corbasi` | https://www.pexels.com/photo/a-bowl-of-mushroom-soup-5419047/ | Polina Tankilevitch | Pexels License | Beyaz kâsede kremalı mantar çorbası, tam üstten |
+| `img/yemek/brokoli-corbasi.webp` | `brokoli-corbasi` | https://www.pexels.com/photo/delicious-broccoli-cream-soup-served-in-bowl-4190977/ | Javier Disabato | Pexels License | Beyaz kâsede brokoli çorbası, tam üstten |
+| `img/yemek/sebze-corbasi.webp` | `sebze-corbasi` | https://www.pexels.com/photo/a-soup-with-mushrooms-served-in-a-restaurant-16077409/ | AV Phina | Pexels License | Beyaz kâsede sebze çorbası, tam üstten |
+
 ## Zeminler
 
 `img/yemek/zemin-koyu.webp` (gece: sıcak koyu taş) ve `img/yemek/zemin-acik.webp` (gün: keten) fotoğraf değil; `tools/gorsel-hazirla.py` sabit tohumlu gürültüden üretir. Lisans gerekmez. Koordinatör onayı bekliyor.
