@@ -104,7 +104,8 @@ const TURLAR = {
     { s: '[data-sihirbaz]', m: '“Ölçü günü” sırayla ölçüleri sorar. İki haftada bir yeterli.' },
   ],
   ilerleme: [
-    { s: '[data-tur="kilo"]', m: 'Noktalar tartıların, çizgi trend. Günlük oynamalara değil çizginin yönüne bak.' },
+    // Z2: İlerleme Özet sekmesiyle açılır; kilo kartı Özet'te (kilo-ozet), büyük grafik Kilo sekmesinde (kilo)
+    { s: '[data-tur="kilo-ozet"], [data-tur="kilo"]', m: 'Noktalar tartıların, çizgi trend. Günlük oynamalara değil çizginin yönüne bak.' },
   ],
 };
 

@@ -107,17 +107,17 @@ export function rozetAc(id) {
   sayfaAc({ baslik: 'Rozet', icerik: kutlamaIcerik(r, ROZETLER.filter((x) => x.id !== id && gun && s.rozetler?.[x.id] === gun)) });
 }
 
-// K8 metin diyeti: İlerleme'de son kazanılan 2 rozet ve en yakın 1 rozet; tamamı "Tümü" penceresinde
+// K8 metin diyeti: İlerleme'de son kazanılan rozetler (Z2 Özet: 3), yer kalırsa en yakın rozetler; tamamı "Tümü" penceresinde
 const rozetOge = (r) => `
         <div class="rozet-oge ${r.kazanildi ? 'kazanildi' : ''}" title="${esc(r.aciklama)}">
           <div class="rozet-daire" style="--o:${Math.round(r.oran * 100)}">${ikon(r.ikon)}</div>
           <b>${esc(r.ad)}</b>
           <span>${r.kazanildi ? (r.tarih ? tarihYaz(r.tarih, true) : 'Kazanıldı') : esc(r.metin)}</span>
         </div>`;
-export function rozetRafi() {
+export function rozetRafi({ son: sonSayi = 2 } = {}) {
   const l = rozetDurumu();
   const kazanilan = l.filter((r) => r.kazanildi);
-  const son = [...kazanilan].sort((x, y) => String(y.tarih || '').localeCompare(String(x.tarih || ''))).slice(0, 2);
+  const son = [...kazanilan].sort((x, y) => String(y.tarih || '').localeCompare(String(x.tarih || ''))).slice(0, sonSayi);
   const yakin = l.filter((r) => !r.kazanildi).sort((x, y) => y.oran - x.oran).slice(0, 3 - son.length);
   return `
     <section class="kart genis" data-tur="rozet">

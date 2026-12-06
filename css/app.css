@@ -2650,3 +2650,28 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 @keyframes ps-vurgu { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px var(--su); } }
 .ps-vurgu { animation: ps-vurgu 1.4s var(--egri); }
 .plan-gun-sayfa .ds-satir .esnek b { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ---------- Z2: İlerleme sekmeleri (ANA_PLAN §3.1, js/ilerlemeSekme.js) ---------- */
+/* Yapışkan segment başlığın hemen altında; --sekme-ust başlık yüksekliği (ilerleme.js ölçer) */
+.ilerleme-sekmeler { position: sticky; top: var(--sekme-ust, 0px); z-index: 15; margin: calc(-1 * var(--b-2)) calc(-1 * var(--bosluk)) var(--b-3); padding: var(--b-2) var(--bosluk); background: var(--zemin); }
+.ilerleme-sekmeler .bolumlu { max-width: 560px; }
+.ilerleme-sekmeler .cip { font-weight: 600; white-space: nowrap; }
+.ilerleme-panel > * { scroll-margin-top: calc(var(--sekme-ust, 0px) + 64px); }
+/* Özet: hedefe yolculuk şeridi (Y-01): soluk kutu = yolun tamamı, dolum = gelinen yol, dikey çizgi = şimdi */
+.yol-oran b { font-size: 1.25rem; font-weight: var(--sayi-agirlik); color: var(--mezura); font-variant-numeric: tabular-nums; }
+:root[data-tema="acik"] .yol-oran b { color: var(--mezura-kenar); }
+.ys-kutu { position: relative; height: 18px; border-radius: 6px; background: rgb(var(--k-metin) / .08); border: 1px solid rgb(var(--k-cizgi) / .7); }
+.ys-dolu { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--kilo-dolgu); }
+.ys-simdi { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--metin); }
+.ys-uclar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); margin-top: var(--b-2); font-size: .75rem; color: var(--metin-2); }
+.ys-uclar b { display: block; font-size: .875rem; color: var(--metin-guclu); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ys-orta { text-align: center; }
+.ys-son { text-align: right; }
+.yolculuk-kart .yol-varis { margin-top: var(--b-3); }
+/* Özet: "Bu hafta" üç kutu (ortak .istatistik, üç sütun; birim alt satırda) */
+.uclu-ist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); }
+.uclu-ist > div { padding: var(--b-2) var(--b-3); }
+.uclu-ist .etiket { font-size: .75rem; line-height: 1.25; }
+.uclu-ist .deger { font-size: 1.25rem; line-height: 1.2; }
+.uclu-ist .deger small { display: block; font-size: .75rem; font-weight: 500; color: var(--metin-2); }
+.bh-paylas { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--b-2); }
