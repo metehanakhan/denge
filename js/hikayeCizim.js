@@ -891,7 +891,7 @@ export function ikiPorsiyon(oran = 1.5) {
 
 // Kapıdan çıkmadan önce: proteinli bir şey ve kapı
 export function kapidanOnce() {
-  return S(`<g ${B(0)}>${kutu(24, 140, 144, 10, 5, 'hk-u')}${ik('yumurta', 64, 114)}${ik('yogurt', 126, 122)}</g>
+  return S(`<g ${B(0)}>${kutu(24, 140, 144, 10, 5, 'hk-u')}${ik('yumurta', 62, 116)}${ik('yogurt', 128, 118)}</g>
     ${ok(178, 120, 200, 120, 'hk-cs', 0.3)}<g ${B(0.4)}>${kutu(208, 40, 70, 160, 8, 'hk-p')}${kutu(218, 52, 50, 136, 5, 'hk-z')}<circle class="hk-v" cx="258" cy="124" r="5"/></g>
     ${yazi(96, 186, 'çıkmadan önce', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
 }
