@@ -495,6 +495,13 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Fotoğraf zemini: ONAY BEKLİYOR (7 Aralık; dal `g/foto-zemin`, taban main 2e5626fe; push, etiket, APK yok)
+- G, ffc67184: tarif kartı, kapak ve malzeme fotoğraflarının arkasındaki kahve/bej doku kalktı. Yerine tek değişken `--foto-zemin` geldi: koyu temada sayfa laciverti, açık temada beyaz-yeşil gri, ortası hafif açık.
+- G, 7be30b0d: yoğurt fotoğrafında kâsenin arkasındaki peçete parçası silindi (kapak, küçük kart, malzeme simgesi). Araç: `tools/urun-parca-sil.py`.
+- A: `sw.js` önbellek listesinden artık kullanılmayan `img/yemek/zemin-koyu.webp` ve `zemin-acik.webp` çıkarıldı (dosyalar yerinde; `tools/gorsel-hazirla.py` üretiyor).
+- Önce/sonra paftaları: `docs/tasarim/onay/gorsel/foto-zemin-koyu.jpg`, `foto-zemin-acik.jpg`. G'de testler 780/780.
+- Kullanıcı onaylarsa 1.16.2'ye girer; o zamana kadar yayın yok.
+
 ### A — YAYINLANDI: v1.16.1 (7 Aralık ~15:15; kullanıcı: "elindeki iş bitince birlikte yayına göndertirsin")
 
 - **İçerik:** on/1.16.1 (z5a kebap, gorsel/anlatim, sira16, sira17 ekleri, beden/cila, Ö TUR 1, K8 düzeltmesi) + beden/bul (mezurasız "Bedenimi bul", ANSUR II). main 66516185.
