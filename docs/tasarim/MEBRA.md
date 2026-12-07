@@ -1,0 +1,129 @@
+# Mebra — uygulama asistanı (tasarım ve kurallar)
+
+Kiloa'nın internetsiz asistanı. Ad ve top/sohbet tasarımı kullanıcı tarafından 7 Aralık'ta onaylandı; ilk sürüm 1.16.2
+ile canlıya çıktı. Bu belge, kod ve onay görüntüleriyle birlikte tek kaynaktır. Yeni bir Mebra yeteneği eklerken önce
+buraya bakılır, sonra buraya eklenir.
+
+**Vizyon (kullanıcı, 7 Aralık):** Mebra bir "uygulama asistanı"dır; kullanıcı uygulamayı Mebra'dan yönetebilmelidir.
+Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur.
+
+## 1. Temel ilkeler
+
+- **İnternetsiz ve kural tabanlı.** Dil modeli, ağ çağrısı, hesap ya da bulut yoktur. Mebra'yı "eğitmek" demek
+  niyetler, anahtar kelimeler, cevap kalıpları ve senaryolar eklemek demektir (`js/mebra.js`).
+- **Sayı uydurmaz.** Her sayı uygulamanın mevcut hesaplarından gelir (`calc.js`, gün kayıtları, tarif hesapları).
+  Tarifi yoksa tarif yazmaz: "Maalesef lazanya tarifi bizde yok" der ve en yakın üç tarifi gösterir (§5).
+- **Koç dili.** Yeni başlayan biri için sade, suçlamayan ve tek adım öneren cümleler kurar. Aynı cümle art arda
+  gelmez (`X.sec`, her niyetin 2–3 kalıbı vardır).
+- **Güvenlik sınırları.** Kalori tabanı (E 1500 / K 1200) ve açık sınırları gevşetilmez. Yarının menüsü toplamı
+  hiçbir koşulda 1200 kcal'in altına inmez (`MENU_TABAN`). Hamilelik ve emzirmede kayıt modu cümleleri kullanılır.
+  Kriz sözcüklerinde (`kriz` niyeti) yumuşak bir dille 112 ve güvenilen birine ulaşma önerilir, koçluk yapılmaz.
+- **Kendiliğinden yazmaz.** Yazarak kayıtta ("2 yumurta 1 simit yedim") önce onay kartı çıkar; kullanıcı "Ekle"ye
+  dokunmadan hiçbir şey kaydedilmez.
+
+## 2. Top (ana sayfa)
+
+- Sağ altta, alt menünün üstünde durur. Ortadaki + düğmesi kayıt için yerinde kalır.
+- **Açılış:** top rastgele bir yoldan kartları dolaşır ve köşeye yerleşir. Hareket azaltılmışsa doğrudan köşededir.
+- **Boştayken:** 2–5 saniyede bir rastgele hareket yapar (dön, zıpla, takla, yuvarlan, sekiz, gezinti…). Aynı hareket
+  üst üste gelmez. Kullanıcı hareketin çok ve rastgele olmasını istedi.
+- **İpucu balonu:** gerçek veriden kısa öneriler gösterir ("Kahvaltını yazmayı unutma"); cümleler 6,5 saniyede bir döner
+  ve liste bitince balon kaybolur. Günlük sayı ve aralık `IPUCU_GUN` / `IPUCU_ARA_DK` ile sınırlıdır. Kapatılabilir
+  (`s.mebra.ipucuKapali`).
+- Kaynak: `js/mebraTop.js`.
+
+## 3. Sohbet ekranı
+
+- Topun içinden dairesel açılır (`clip-path`). Top başlığa uçar; tek top başlıkta, adın solunda durur. Mesajların
+  yanında top yoktur ("tekrara düşmeye gerek yok").
+- **Karşılama:** saate göre selam, altında kısa durum cümlesi ve en çok dört öneri. Sabah dünün, akşam bugünün kısa
+  özeti gösterilir. "Özetleri kapat" ile kapanır (`s.mebra.ozetKapali`).
+- **Düşünme:** dörtlü, kıvılcım, dalga ve sonsuz animasyonlarından biri rastgele seçilir. Altında adım izi yazar
+  ("Tarif kitabını açtım", "Toplamı 1.800 kcal tuttum"). Cevap bitince işaret küçük yıldıza oturur. Blok
+  "x sn düşündü" diye katlanır. Cevaplarda isim yazmaz; "Düşünüyor" yeterlidir.
+- **Cevap:** kelime kelime, bulanıktan netleşerek akar. Hareket azaltılmışsa cevap hemen tam görünür.
+- **Çipler:** yazı kutusunun üstünde yatay kayar. Kaydırma çubuğu yoktur, kenarlar solar.
+- **Geçmiş:** `s.mebra.sohbet` alanında en çok 40 mesaj tutulur (küçük JSON). "Sohbeti temizle" onay ister.
+- Metinler `textContent` ile basılır; satır içi stil kullanılmaz.
+- Kaynak: `js/mebraEkran.js`.
+
+## 4. Kartlar (cevap içinde, etkileşimli)
+
+Kartlar `js/mebraKart.js` içindedir. Cevap nesnesindeki `w.tip` alanı hangi kartın çizileceğini seçer.
+
+| Kart | Ne yapar |
+|---|---|
+| `tarif` | Fotoğraflı öneri listesi (küçük foto `img/yemek/k/`). "Akşama ekle" ile öğüne yazar. |
+| `tarifDetay` | Malzemeler (dokununca işaretlenir) ve hazırlanış; süreli adımlarda zamanlayıcı; adım adım pişirme. |
+| `ozet` | Günün ya da haftanın özeti, alışkanlıklar, tercih listesi. |
+| `yazKayit` | Yazarak kayıt onayı: kalemler, gramlar, toplam; "Ekle" ve "Düzelt". |
+| `alisveris` | Market reyonlarına göre alışveriş listesi; dokununca üstü çizilir; "Paylaş". |
+| `su` | Bardaklar; dokununca su eklenir. |
+| `tarti` | Kilo eğrisi; dokununca o günün değeri. |
+| `kalori`, `bilgi`, `zafer` | Kalan kalori, kavram açıklaması, kutlama. |
+
+Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…) ilgili ekranı açar.
+
+## 5. Yetenekler (1.16.2'de 13 madde)
+
+1. **Sohbet ve kişilik:** selam, moral, sıkıldım, şaka, kimsin ve gizlilik gibi gündelik niyetler. Toplam 83 niyet
+   vardır (`NIYETLER`).
+2. **Rehber:** uygulamanın her bölümünü anlatır (fotoğraf, hatırlatma, yedek, tartı, öğün, su, hareket, beden).
+3. **Kavramlar:** kalori, kalori açığı, TDEE, BMR, taban, makro, sodyum ve su tutma sade dille açıklanır.
+4. **Gün durumu:** kalan kalori, su, öğünler, protein ve "Bugün ne yapayım?" (sıralı adımlar).
+5. **Kilo:** eğilim, haftalık ortalama, durgunluk ve hedef tarihi.
+6. **Tarifler (219):** öneri, tür ("salata öner"), tarif detayı ve "Başka öner". Tarif yoksa önce en yakın üç tarif
+   gösterilir. Kullanıcı beğenmezse dürüst ve sıcak bir "yok" gelir; yemeğin adı cümlede geçer, uydurma tarif yazılmaz.
+7. **Yazarak kayıt:** "2 yumurta 1 simit yedim" → onay kartı → öğüne yazılır.
+8. **Özetler:** "Bugün nasıldı?", "Haftam nasıl geçti?" ve karşılamadaki sabah/akşam özeti.
+9. **Alışkanlık keşfi:** en az 14 günlük veriyle hafta sonu, su, geç yemek ve kahvaltı örüntüleri. Az veride sessiz
+   kalır.
+10. **Tercih hafızası:** "Bunu sevmem" önerilerden çıkarır, "Beğendim" öne alır; "Tercihlerimi unut" ile silinir.
+    1.16.3'ten beri `s.mebra.tercih` alanındadır; yedeğe, IndexedDB aynasına ve "Tüm verileri sil"e girer. 1.16.2'nin
+    ayrı anahtarı (`kiloa-mebra-tercih`) ilk okumada bir kez taşınır ve silinir.
+11. **Malzemeyle tarif:** "Elimde tavuk, brokoli, yoğurt var" → en çok malzemesi elde olan tarifler ve eksikler.
+12. **Yarının menüsü:** yarının hedefine (±%10) uyan kahvaltı, öğle, ara öğün ve akşam. Kurallar (1.16.3):
+    - Öğün payları kabaca kahvaltı %25, öğle %35, akşam %30; kalanı ara öğündür.
+    - Kahvaltı en çok hedefin %30'u (≤ 550 kcal); öğle ve akşam en çok %40'ı (≤ 700 kcal). Örneğin 639 kcal mıhlama
+      kahvaltı olmaz.
+    - Ara öğün yalnız ara öğün tariflerinden seçilir (yoğurt, kefir, meyve, leblebi…); ana yemek ara öğün olmaz.
+      Bir ara öğün olağandır, iki ara öğün yalnız büyük hedefte çıkar.
+    - Büyük hedefte ana yemek büyütülmez; öğle ve akşamın yanına çorba ya da salata eklenir.
+    - Sıra: kahvaltı, (ara öğün), öğle, ara öğün, akşam. Metinde aynı öğündekiler birlikte yazılır.
+    - Toplam asla 1200 kcal'in altına inmez.
+13. **Alışveriş listesi:** son menünün ya da tarifin malzemeleri, market reyonlarına göre birleştirilmiş olarak.
+
+## 6. Fotoğraflar ve internetsiz kullanım
+
+- Öneri kartları küçük fotoğrafı (`img/yemek/k/<id>.webp`), tarif kartı kapağı (`img/yemek/<id>.webp`) kullanır.
+  Fotoğrafı olmayan tarif temsilî benzer yemeğin fotoğrafını alır (`TEMSILI`, `HAFIF_TERS`).
+- 1.16.3'ten beri yemek fotoğrafları kalıcı önbellektedir (`kiloa-yemek-1`, `js/yemekOnbellek.js`) ve sürüm
+  güncellemesinde silinmez. Mebra ilk açıldığında tarif kartlarının küçük fotoğrafları boşta, dörder dörder iner
+  (yaklaşık 300 dosya, 6 MB). Veri tasarrufu açıksa ya da bağlantı 2G/3G ise indirme yapılmaz.
+
+## 7. Saklanan veriler (`s.mebra`)
+
+| Alan | Ne |
+|---|---|
+| `sohbet` | Son 40 mesaj |
+| `ipucu`, `ipucuKapali` | İpucu balonunun günü ve kapalı olup olmadığı |
+| `ozetKapali` | Karşılama özetleri kapalı mı |
+| `tercih` | `{ sev: [], sevme: [] }`; tarif anahtarları, her biri en çok 40 |
+| `ilk` | İlk karşılamanın günü (ilk kez açılışta tanışma cümlesi) |
+
+Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büyük veri tutulmaz.
+
+## 8. Dosyalar ve testler
+
+- Motor: `js/mebra.js` (niyetler, cevaplar, bağlam). Tarif: `js/mebraTarif.js`. Menü, malzeme ve alışveriş:
+  `js/mebraMenu.js`. Arayüz: `js/mebraEkran.js`, `js/mebraKart.js`, `js/mebraTop.js`. Ad: `js/asistanAd.js`.
+- Testler: `tests/mebra.test.mjs`, `tests/mebra-menu.test.mjs`, `tests/yemek-onbellek.test.mjs`.
+- Onay görüntüleri: `docs/tasarim/onay/mebra/<ekran>-<412|360>-<gece|gun>.png`. Bunlar
+  `node tools/mebra-cekim.mjs [ekran…] [--tema gece|gun] [--genislik 360|412]` ile üretilir; araç taşmayı da denetler.
+- Kapılar: `tools/tasma-denetimi.mjs` Mebra sohbetini `[data-mb-soru]` / `[data-mb-gonder]` seçicileriyle sınar.
+
+## 9. Sıradaki dalga (1.17)
+
+Dışarıda yemek modu, "Neden?" düğmesi, mini dersler, mağaza modu, hedef kıyafet, kutlama anları ve ruh hâli kaydı.
+Yeni arayüzler tasarım onayı kuralına uyar: iki temada görüntü `docs/tasarim/onay/` altına konur, KOORDINATOR_NOTLARI'na
+"ONAY BEKLİYOR" notu yazılır ve onay gelmeden yayın yapılmaz.

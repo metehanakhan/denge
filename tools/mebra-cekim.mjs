@@ -61,7 +61,7 @@ let n = 0, sayi = 0;
 const denetim = [];
 for (const tema of TEMA) for (const g of GENISLIK) {
   for (const e of ekranlar) {
-    if (g !== 412 && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun'].includes(e.id)) continue; // dar ekranda taşma denetimi için birkaçı
+    if (g !== 412 && !sGenislik && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun'].includes(e.id)) continue; // dar ekranda varsayılan birkaçı; --genislik 360 hepsini çeker
     await boyut(g, YUKSEKLIK[g], 2, true);
     await git(`/?hazirla=${++n}#/daha`); await bekle(300);
     await profilYukle(js, 'demo', tema === 'gece' ? 'koyu' : 'acik');
