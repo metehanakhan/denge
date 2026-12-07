@@ -602,11 +602,11 @@ function wDisarida(w, x) {
     if (w.secilen != null) { b.disabled = true; if (w.secilen === s.i) b.classList.add('secili'); else b.classList.add('soluk'); }
     b.addEventListener('click', () => {
       if (k.dataset.secildi || w.secilen != null) return;
+      if (x.sor?.(s.ad, { disaridaSec: { m: w.mekan, i: s.i } }) === false) return; // asistan meşgul: seçim yapılmadı
       k.dataset.secildi = '1';
       satirlar.forEach((z) => { z.disabled = true; z.classList.toggle('secili', z === b); z.classList.toggle('soluk', z !== b); z.setAttribute('aria-pressed', String(z === b)); });
       pop(b);
       x.kaydet?.({ secilen: s.i });
-      x.sor?.(s.ad, { disaridaSec: { m: w.mekan, i: s.i } });
     });
     k.append(b);
     return b;

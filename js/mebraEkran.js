@@ -185,7 +185,8 @@ function kur() {
   const kartBaglam = (id) => ({
     antik: (a) => T.antik(a), cipler: (l) => cipler(l), kaydet: (ek) => id && mesajGuncelle(id, { w: { ...(sohbet().mesajlar.find((m) => m.id === id)?.w || {}), ...ek } }),
     akit: async (p, metin) => { T.yuz('yaziyor'); await akit(p, metin); T.yuz('bos'); kaydir(); },
-    sor: (metin, ek) => sor(metin, ek), pisir: (k, i) => pisir(k, i),
+    // Asistan meşgulken soru kabul edilmez: false döner (kart seçimi işaretlemez)
+    sor: (metin, ek) => { if (mesgul || kapaniyor) return false; sor(metin, ek); return true; }, pisir: (k, i) => pisir(k, i),
     tarifSec: (k) => sohbetYaz((so) => ({ ...so, baglam: { ...(so.baglam || {}), tarif: k } })),
     pisirBitti: () => { pisirDurum = null; kilitBirak(); durumYaz(null); },
   });

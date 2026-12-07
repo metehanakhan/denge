@@ -808,13 +808,13 @@ const CEVAP = {
       ciplar: d.kayit ? ['Başka mekân', 'Bugün ne yedim?'] : ['Başka mekân', 'Kaç kalorim kaldı?'],
     });
   },
-  // Dışarıda yemek kartından seçilen: kalemler foods.js'ten, onay kartıyla ("Kaydet"e dokunulmadan yazılmaz)
+  // Dışarıda yemek kartından seçilen: kalemler foods.js'ten, onay kartıyla (Kaydet düğmesine dokunulmadan yazılmaz)
   disaridaSecim(s, a, X) {
     const x = disaridaSecimi(a.secim.m, a.secim.i);
     if (!x) return C('Bu seçimi bulamadım. Mekânı yeniden seçer misin?', { ciplar: ['Dışarıda ne yesem?'] });
     const ogun = OGUN_SAAT(X.saat);
-    const m = X.sec('disaridaSecim', [`${x.ad}: yaklaşık ${kcal(x.k)}. Doğruysa “Kaydet”e dokun; öğünü değiştirebilirsin.`,
-      `Kayda hazır: ${x.ad}, yaklaşık ${kcal(x.k)}. “Kaydet”e dokunana dek hiçbir şey yazılmaz.`]);
+    const m = X.sec('disaridaSecim', [`${x.ad}: yaklaşık ${kcal(x.k)}. Doğruysa Kaydet düğmesine dokun; öğünü değiştirebilirsin.`,
+      `Kayda hazır: ${x.ad}, yaklaşık ${kcal(x.k)}. Kaydet düğmesine dokunana dek hiçbir şey yazılmaz.`]);
     return C(m, {
       w: { tip: 'yazKayit', kalemler: x.kalemler, su: 0, ogun }, tepki: 'mutlu',
       adimlar: ['Seçimini aldım', `${x.kalemler.length} kalemi besin listesinden hesapladım`, `${buyukBas(OGUN_AD[ogun])} öğününe uygun gördüm`],

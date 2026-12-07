@@ -1760,3 +1760,36 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **9–13 (aynı dal, ayrı commit'ler):** yazarak kayıt (onay kartı, Kaydet ile; 160 cümle %100, soru kayda gitmez) fb1d9c23; özetler (bugün / hafta kartı) 30d0cbc9 + karşılamada sabah/akşam kısa özet, "özetleri kapat / aç" 646651f6; alışkanlık keşfi (28 gün, ≥ 14 kayıtlı gün; yapay üreteç testi) 1e537ca3; tercih hafızası (localStorage küçük JSON, liste, hepsini unut) 1dea4153; menü (elimdeki malzemeyle tarif, yarının menüsü ≥ 1200, alışveriş listesi ve Paylaş; js/mebraMenu.js yardımcı ajandan) d3c60558.
 - **Yan düzeltmeler:** Mebra topu app.js'ten dinamik (ilk yükleme ≤ 30 modül); gün kısaltmaları GUN_KISA; tırnağa ek yapışmaz; hamile taramasında yeni sohbet seçicileri.
 - **Açık sorular:** k/ küçük görseller ilk görüntülemede önbelleğe alınır (ön yükleme yok; APK'da paketli). Ara mesaj kanalı yok (yalnız son rapor); "✅ N bitti" haberleri son raporda toplu.
+
+### 117/yemek — ONAY BEKLİYOR (7 Aralık; dal `117/yemek`, `on/1.16.3` üstünde; push / etiket / APK / sürüm değişikliği yok)
+
+- **1. Dışarıda yemek modu (df1fd1bb):** "Kebapçıdayım", "Dışarıdayım", "Fast food yiyeceğim". Yedi mekân var: kebapçı, pideci/lahmacun, esnaf lokantası, fast food, balıkçı, kafe/pastane, dönerci (`js/mebraDisarida.js`).
+  - Her mekânda en hafiften sıralı 3–4 seçim ve porsiyon ipucu verilir. Kcal ve protein `foods.js` porsiyon gramından hesaplanır.
+  - Rozetler kalan kaloriye göredir: "Sığar", "Biraz aşar" (en çok 250 kcal fazla), "Fazla gelir".
+  - Mekân söylenmezse yedi çiple sorulur. Seçime dokununca `yazKayit` onay kartı gelir; kendiliğinden yazmaz.
+  - Kayıt modunda kalan ve rozet yoktur. Yeni kart: `disarida`.
+- **2. "Neden?" düğmesi (755168dc):** tarif önerisi, yarının menüsü, "Bugün ne yapayım?", bugünün kalan kalorisi ve dışarıda yemek cevabı bir `neden` kaydı bırakır.
+  - Cevabın altında küçük "Neden?" çipi çıkar. Dokununca ya da hemen ardından "neden?" yazınca gerekçe yalnız bu kayıttan yazılır.
+  - Gerekçe yoksa çip çıkmaz. Kayıt modunda kalori sınırı ve taban cümlesi yoktur. Yeni öğe: `.mb-neden` çipi.
+- **3. Mini dersler (45021b9f):** `js/dersler.js`'teki 15 ders Mebra'dan açılır (`js/mebraDers.js`, sw.js `DOSYALAR`'a eklendi).
+  - Tetikleyiciler: "Bana bir şey öğret", "Bugünün dersi", "Mini ders", "Sıradaki ders", "Tuz dersi".
+  - Mesajda dersin ilk cümlesi yazılır. Kartta "Devamı" kalan cümleleri ve "Bugün dene"yi açar.
+  - "Kalori açığı dersi" kavram cevabına bağlanır. "Matematik dersi" ve "dersim var" yakalanmaz.
+  - Görülen dersler `s.mebra.ders` listesinde tutulur (yalnız numaralar). Sıradaki ders Planım sırasında görülmemiş ilk derstir; bugünün dersi Planım ile aynıdır.
+  - Kayıt modunda nötr metinler kullanılır. Yeni kart: `ders`.
+- **Onay görüntüleri** (`docs/tasarim/onay/mebra/`, 412 px, `-gece` ve `-gun`):
+  - Dışarıda: `disarida-sor`, `disarida`, `disarida-secim`.
+  - "Neden?": `neden-cip`, `neden`.
+  - Mini ders: `ders`, `ders-devam`.
+- **Testler:** `tests/mebra-yemek.test.mjs` 14 test. Uçtan uca konuşma ile niyet, kart tipi, sayıların foods.js / gerekçe kaydı / dersler.js'ten gelmesi, "Neden?"in yalnız gerekçe varken çıkması ve kayıt modunda `tara` sınanır.
+- **Belge:** `docs/tasarim/MEBRA.md` §4 (kartlar, "Neden?" çipi), §5 madde 14–16, §7 (`s.mebra.ders`, bağlam), §8 ve §9 güncellendi.
+- **Son düzeltmeler (belge commit'iyle):**
+  - Dışarıda onay metni "“Kaydet”e dokun" yerine "Kaydet düğmesine dokun" oldu (C32: tırnağa ek yapışmaz).
+  - Mebra cevabını bitirmeden bir dışarıda seçimine dokunulursa seçim artık işaretlenmiyor; önceden soru sessizce yutuluyordu.
+- **Doğrulama:**
+  - `node --test --test-timeout=300000`: sira2/sira4-tarayici dışında 713 test geçti, 0 başarısız. Bu iki dosya toplu koşuda asılı kaldı; tek başına sira2 7/7, sira4 6/6 geçti. Kart düzeltmesinden sonra Mebra, beden sohbeti, ders ve denetim8-2c testleri yeniden koşuldu: 84/84.
+  - `kelime-butcesi`: bütçe tamam. `hamile-tarama`: temiz. `tasma-denetimi --hizli`: taşma yok (63 yer).
+- **Açık noktalar:**
+  - `js/mebra.js` içindeki `birimBag`, sayı–birim arasına bölünmez boşluk yerine düz boşluk koyuyor; bu main'de de aynı. Ders kartı kendi bölünmez boşluğunu kullanıyor; genel düzeltmeye dokunmadım.
+  - "Kebapçıda adana yedim" dışarıda moduna düşüyor, yazarak kayda gitmiyor.
+  - "Bana menemen yapmayı öğret" önceden olduğu gibi yapay zekâ niyetine gidiyor.

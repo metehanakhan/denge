@@ -61,13 +61,18 @@ Kartlar `js/mebraKart.js` içindedir. Cevap nesnesindeki `w.tip` alanı hangi ka
 | `su` | Bardaklar; dokununca su eklenir. |
 | `tarti` | Kilo eğrisi; dokununca o günün değeri. |
 | `kalori`, `bilgi`, `zafer` | Kalan kalori, kavram açıklaması, kutlama. |
+| `disarida` (1.17) | Mekânın 3–4 hafif seçimi, en hafiften: kcal, protein, porsiyon ipucu, "Sığar / Biraz aşar / Fazla gelir" rozeti. Dokununca `yazKayit` onay kartı gelir. |
+| `ders` (1.17) | Mini dersin başlığı ve "Ders n / 15". "Devamı" kalan cümleleri ve "Bugün dene" satırını açar; açık kalır. |
+
+"Neden?" çipi (1.17): öneri veren cevabın altında küçük bir düğmedir. Yalnız cevabı üreten fonksiyon gerekçe kaydı
+(`neden`) bıraktıysa çıkar. Dokununca "Neden?" sorulur ve gerekçe o kayıttan yazılır. Bir kez açılır.
 
 Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…) ilgili ekranı açar.
 
-## 5. Yetenekler (1.16.2'de 13 madde)
+## 5. Yetenekler (1.16.2'de 13 madde, 1.17'de 16)
 
-1. **Sohbet ve kişilik:** selam, moral, sıkıldım, şaka, kimsin ve gizlilik gibi gündelik niyetler. Toplam 83 niyet
-   vardır (`NIYETLER`).
+1. **Sohbet ve kişilik:** selam, moral, sıkıldım, şaka, kimsin ve gizlilik gibi gündelik niyetler. Toplam 88 niyet
+   vardır (`NIYETLER`; 1.17'de dışarıda, gerekçe ve ders niyetleriyle 83'ten 88'e çıktı).
 2. **Rehber:** uygulamanın her bölümünü anlatır (fotoğraf, hatırlatma, yedek, tartı, öğün, su, hareket, beden).
 3. **Kavramlar:** kalori, kalori açığı, TDEE, BMR, taban, makro, sodyum ve su tutma sade dille açıklanır.
 4. **Gün durumu:** kalan kalori, su, öğünler, protein ve "Bugün ne yapayım?" (sıralı adımlar).
@@ -92,6 +97,31 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
     - Sıra: kahvaltı, (ara öğün), öğle, ara öğün, akşam. Metinde aynı öğündekiler birlikte yazılır.
     - Toplam asla 1200 kcal'in altına inmez.
 13. **Alışveriş listesi:** son menünün ya da tarifin malzemeleri, market reyonlarına göre birleştirilmiş olarak.
+14. **Dışarıda yemek (1.17, ONAY BEKLİYOR):** "Kebapçıdayım", "Dışarıdayım", "Fast food yiyeceğim". Mekânlar
+    kebapçı, pideci/lahmacun, esnaf lokantası, fast food, balıkçı, kafe/pastane ve dönercidir (`js/mebraDisarida.js`).
+    - Her mekânda 3–4 seçim en hafiften sıralanır. Kalori ve protein `foods.js`'teki porsiyon gramından hesaplanır.
+    - Kalan kaloriye göre rozet: sığar, biraz aşar (en çok 250 kcal fazla), fazla gelir.
+    - Mekân söylenmezse yedi çiple sorulur; sorudan sonra tek kelime ("balık") yeter.
+    - Seçime dokununca onay kartı gelir, kendiliğinden yazılmaz. Kalori ve tarif soruları ("Adana kebap kaç kalori")
+      buraya gelmez.
+    - Kayıt modunda kalan ve rozet yoktur.
+15. **"Neden?" (1.17, ONAY BEKLİYOR):** tarif önerisi, yarının menüsü, "Bugün ne yapayım?", bugünün kalan kalorisi
+    ve dışarıda yemek cevabı bir gerekçe kaydı bırakır (`neden: { tur, … }`). Bu kayıtta yalnız cevabın kullandığı
+    sayılar vardır.
+    - Gerekçe `nedenCumleleri()` ile bu kayıttan yazılır; yeni hesap yapılmaz.
+    - Öneriden hemen sonra yazılan "neden?" de aynı gerekçeyi verir. Gerekçe yoksa (selam, kavram, dünkü kalan,
+      kayıt modunda kalan) çip çıkmaz ve "neden?" beden motorunun niyetine gider.
+    - Kayıt modunda kalori sınırı ve taban cümleleri yazılmaz.
+16. **Mini dersler (1.17, ONAY BEKLİYOR):** `js/dersler.js`'teki 15 ders sohbetten açılır (`js/mebraDers.js`).
+    - Tetikleyiciler: "Bana bir şey öğret", "Bugünün dersi", "Mini ders", "Sıradaki ders", "Tuz dersi". Bir dersin
+      ardından "başka" sıradaki dersi getirir.
+    - Mesajda dersin ilk cümlesi özet olarak yazılır. Kartta "Devamı" kalan cümleleri ve "Bugün dene"yi açar; dersin
+      hemen ardından yazılan "devamı" da aynısını yapar.
+    - Ders olmayan kavramlar ("kalori açığı dersi") kavram cevabına bağlanır. "Matematik dersi" ve "dersim var"
+      yakalanmaz.
+    - Sıradaki ders, Planım'ın sırasında (`GUN_SIRASI`) görülmemiş ilk derstir. Hepsi görüldüyse en eski görülen
+      gelir. Bugünün dersi program günüyle Planım'daki günün dersiyle aynıdır.
+    - Kayıt modunda `dersler({ kayit: true })` nötr metinleri kullanılır.
 
 ## 6. Fotoğraflar ve internetsiz kullanım
 
@@ -110,20 +140,28 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 | `ozetKapali` | Karşılama özetleri kapalı mı |
 | `tercih` | `{ sev: [], sevme: [] }`; tarif anahtarları, her biri en çok 40 |
 | `ilk` | İlk karşılamanın günü (ilk kez açılışta tanışma cümlesi) |
+| `ders` (1.17) | Görülen mini derslerin numaraları, en son görülen sonda; en çok 15 sayı |
+
+Sohbet bağlamında (`sohbet.baglam`) ayrıca son önerinin gerekçe kaydı (`neden`) ve son dersin numarası (`ders`)
+tutulur. Mesajlar da kendi gerekçesini (`neden`), "Neden?" açıldı mı (`nedenAcik`), dışarıda seçimi (`w.secilen`) ve
+ders kartı açık mı (`w.acik`) bilgisini taşır.
 
 Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büyük veri tutulmaz.
 
 ## 8. Dosyalar ve testler
 
 - Motor: `js/mebra.js` (niyetler, cevaplar, bağlam). Tarif: `js/mebraTarif.js`. Menü, malzeme ve alışveriş:
-  `js/mebraMenu.js`. Arayüz: `js/mebraEkran.js`, `js/mebraKart.js`, `js/mebraTop.js`. Ad: `js/asistanAd.js`.
-- Testler: `tests/mebra.test.mjs`, `tests/mebra-menu.test.mjs`, `tests/yemek-onbellek.test.mjs`.
+  `js/mebraMenu.js`. Dışarıda yemek: `js/mebraDisarida.js`. Mini dersler: `js/mebraDers.js` (metinler
+  `js/dersler.js`'ten). Arayüz: `js/mebraEkran.js`, `js/mebraKart.js`, `js/mebraTop.js`. Ad: `js/asistanAd.js`.
+- Testler: `tests/mebra.test.mjs`, `tests/mebra-menu.test.mjs`, `tests/mebra-yemek.test.mjs` (1.17: dışarıda,
+  "Neden?", mini dersler), `tests/yemek-onbellek.test.mjs`.
 - Onay görüntüleri: `docs/tasarim/onay/mebra/<ekran>-<412|360>-<gece|gun>.png`. Bunlar
   `node tools/mebra-cekim.mjs [ekran…] [--tema gece|gun] [--genislik 360|412]` ile üretilir; araç taşmayı da denetler.
 - Kapılar: `tools/tasma-denetimi.mjs` Mebra sohbetini `[data-mb-soru]` / `[data-mb-gonder]` seçicileriyle sınar.
 
 ## 9. Sıradaki dalga (1.17)
 
-Dışarıda yemek modu, "Neden?" düğmesi, mini dersler, mağaza modu, hedef kıyafet, kutlama anları ve ruh hâli kaydı.
+Dışarıda yemek modu, "Neden?" düğmesi ve mini dersler `117/yemek` dalında yapıldı (§5, madde 14–16); onay bekliyor.
+Sırada: mağaza modu, hedef kıyafet, kutlama anları ve ruh hâli kaydı.
 Yeni arayüzler tasarım onayı kuralına uyar: iki temada görüntü `docs/tasarim/onay/` altına konur, KOORDINATOR_NOTLARI'na
 "ONAY BEKLİYOR" notu yazılır ve onay gelmeden yayın yapılmaz.

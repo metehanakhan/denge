@@ -2,7 +2,7 @@
 // ipucu. Kural js/disarida.js ile aynı: her kalori ve protein foods.js'ten HESAPLANIR, metne elle sayı yazılmaz.
 // Seçimin adı ve ipucu elle yazılır (sayısız); kalemler [besin kimliği, porsiyon adı kalıbı, çarpan, etiket] biçimindedir.
 // Çarpan porsiyon gramının kaçının yendiğidir (0,5 = yarısı); etiket kayıt kartında görünen porsiyon adıdır.
-// Saf modül: yalnız okur. Kayıt, sohbetteki onay kartıyla (yazKayit) ve kullanıcı "Kaydet"e dokununca yapılır.
+// Saf modül: yalnız okur. Kayıt, sohbetteki onay kartıyla (yazKayit) ve kullanıcı Kaydet düğmesine dokununca yapılır.
 import { FOODS } from './foods.js';
 import { besinDeger } from './calc.js';
 
