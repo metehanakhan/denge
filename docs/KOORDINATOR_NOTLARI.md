@@ -495,6 +495,15 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — YAYINLANDI: v1.16.1 (7 Aralık ~15:15; kullanıcı: "elindeki iş bitince birlikte yayına göndertirsin")
+
+- **İçerik:** on/1.16.1 (z5a kebap, gorsel/anlatim, sira16, sira17 ekleri, beden/cila, Ö TUR 1, K8 düzeltmesi) + beden/bul (mezurasız "Bedenimi bul", ANSUR II). main 66516185.
+- **Kapılar (temiz git archive kopyası, bb3098e6):** birim: bir tarayıcı testi dosyası (denetim8-tarayici) yük altında 14 dk takıldı, durduruldu; tek başına 17/17 geçti, kalan birimler temiz. Duman 28/28, hikâye 3576 kart sorunsuz, taşma yok (62 yer), K8 bütçe tamam, hamile taraması temiz.
+- **CI:** v1.16.1-on yeşil, imza f34f0320595120f8… doğru; v1.16.1 yeşil, aynı imza; Pages yeşil.
+- **Canlı:** https://metehanakhan.github.io/denge/ (surum.js 1.16.1, sw denge-v1.16.1). APK: https://github.com/metehanakhan/denge/releases/tag/v1.16.1 (kiloa-1.16.1.apk, Latest).
+- **Not:** CDP çağrılarında zaman sınırı yok; makine yüklüyken tarayıcı testi sonsuza dek bekleyebiliyor. tools/tarayici.mjs `cdp()` için zaman aşımı önerisi (ayrı iş).
+- **Sırada (ONAY BEKLİYOR, 1.16.2):** beden/standart (standart beden ile ölçüyle beden hatırlatması; kullanıcı "güzel oldu"), beden/markalar (ajan), beden/sohbet (ajan; kural tabanlı sohbet asistanı).
+
 ### A — Bedenimi bul (mezurasız beden) HAZIR; kullanıcı kararıyla 1.16.1'e girdi (7 Aralık; dal `beden/bul` e81ad997, main b00872a9)
 - **Kullanıcı:**
   - "zaranın … bedenini bul kısmını incele, bize entegre et"
