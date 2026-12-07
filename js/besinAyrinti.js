@@ -7,7 +7,7 @@ import { store, gun, uid, OGUNLER, saatEk } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
-import { TABAK_CIZIMI, MALZEME_FOTOLARI } from './yemekGorsel.js';
+import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
@@ -31,15 +31,27 @@ function guzelSayi(x) {
   return kalan ? `${tam || ''}${KESIR[kalan]}` : String(tam);
 }
 const virgul = (x) => String(x).replace('.', ',');
-const BIRIM_YK = [['su bardağı', 16], ['yemek kaşığı', 1], ['tatlı kaşığı', 0.5], ['çay kaşığı', 0.25]];
+// 1 çay bardağı = yarım su bardağı (100 ml); ölçeklenince bardak ya da kaşık olarak yazılır.
+const BIRIM_YK = [['su bardağı', 16], ['çay bardağı', 8], ['yemek kaşığı', 1], ['tatlı kaşığı', 0.5], ['çay kaşığı', 0.25]];
 const SAYI = String.raw`(\d+(?:,\d+)?|yarım)`;
 const sayiOku = (s) => (s.toLocaleLowerCase('tr') === 'yarım' ? 0.5 : parseFloat(s.replace(',', '.')));
-const KASIK_RE = new RegExp(String.raw`${SAYI}\s*(su bardağı|yemek kaşığı|tatlı kaşığı|çay kaşığı)`, 'gi');
+// Ölçünün önündeki "~" ölçüyle birlikte gider; ekli biçim ("bardağına") ölçü sayılmaz.
+const KASIK_RE = new RegExp(String.raw`~?\s*${SAYI}\s*(su bardağı|çay bardağı|yemek kaşığı|tatlı kaşığı|çay kaşığı)(?![a-zçğıöşü])`, 'gi');
 const KUTLE_RE = /(\d+(?:,\d+)?)\s*(kg|g|litre|ml)\b/gi;
+const BIRIM_KESIR = { '¼': 0.25, '½': 0.5, '¾': 0.75 };
+// "3/4" ve "7½" gibi yazımları ondalığa çevirir ("0,75", "7,5"); ölçekleme bunlar üzerinden yapılır.
+const kesirAc = (s) => s
+  .replace(/(\d+)?\s*([¼½¾])/g, (_, t, k) => virgul(+(t || 0) + BIRIM_KESIR[k]))
+  .replace(/(\d+)\s*\/\s*(\d+)/g, (_, a, b) => virgul(+(a / b).toFixed(2)));
+// İçinde sayı geçen parantez açıklamadır ("(~6 yemek kaşığı)", "(ete 2, beğendiye 3,5)"): ölçek değişince düşer.
+const SAYILI_PARANTEZ = /\s*\([^()]*\d[^()]*\)/g;
+const temizle = (s) => s.replace(/\s*\+\s*/g, ' ').replace(/(^|\s)~(?=\s|$)/g, ' ').replace(/\(\s*\)/g, '')
+  .replace(/\s+/g, ' ').replace(/\s+([,)])/g, '$1').replace(/^[,\s]+|[,\s]+$/g, '').trim();
 
 function kasikYaz(yk) {
   // En büyük birimden başla; ±%15 içinde ilk tutan birimi seç. Bardak ¼'lük, kaşık ½'lik adım.
   for (const [ad, kat] of BIRIM_YK) {
+    if (ad === 'çay bardağı') continue; // yalnız okunur; yazarken su bardağı ve kaşık
     const v = yk / kat;
     if (ad === 'su bardağı' && v < 0.25) continue;
     if (ad === 'yemek kaşığı' && v < 0.5) continue;
@@ -58,14 +70,23 @@ function kasikYaz(yk) {
 
 export function olcuOlcekleAyrinti(metin, oran) {
   if (!metin || Math.abs(oran - 1) < 1e-6) return { metin: metin || '', sapma: 0 };
+  metin = kesirAc(metin).replace(SAYILI_PARANTEZ, '').trim();
   // 1) Kaşık ve bardak ölçüleri
   const kasiklar = [...metin.matchAll(KASIK_RE)];
   if (kasiklar.length) {
+    KUTLE_RE.lastIndex = 0;
+    if (KUTLE_RE.test(metin)) { KUTLE_RE.lastIndex = 0; return { metin: '', sapma: 0 }; } // gram ve kaşık karışık: yalnız gram
     const yk = kasiklar.reduce((a, m) => a + sayiOku(m[1]) * BIRIM_YK.find(([ad]) => ad === m[2].toLocaleLowerCase('tr'))[1], 0) * oran;
     const k = kasikYaz(yk);
     if (!k) return { metin: '', sapma: 0 };
-    const kalan = metin.replace(KASIK_RE, '').replace(/\s*\+\s*/g, ' ').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim().replace(/^[,\s]+/, '');
-    return { metin: kalan ? `${k.metin} ${kalan}` : k.metin, sapma: k.sapma };
+    // Parçalı ölçüde ("1 su bardağı (kek) + 2 su bardağı (şerbet)") parça etiketleri toplamda anlamsızlaşır, düşer.
+    let kalan = metin.replace(KASIK_RE, ' ');
+    if (kasiklar.length > 1) kalan = kalan.replace(/\s*\([^()]*\)/g, '');
+    kalan = temizle(kalan);
+    // Ölçü metnin sonundaysa açıklama virgülle arkaya gelir: "1 yemek kaşığı, kızartma yağından çekilen".
+    const basta = metin.trimStart().search(KASIK_RE) === 0;
+    KASIK_RE.lastIndex = 0;
+    return { metin: kalan ? `${k.metin}${basta ? ' ' : ', '}${kalan}` : k.metin, sapma: k.sapma };
   }
   // 2) Kütle ve hacim
   if (KUTLE_RE.test(metin)) {
@@ -74,7 +95,8 @@ export function olcuOlcekleAyrinti(metin, oran) {
       let v = parseFloat(s.replace(',', '.')) * oran, birim = b.toLowerCase();
       if (birim === 'kg' && v < 1) { v *= 1000; birim = 'g'; }
       if (birim === 'litre' && v < 1) { v *= 1000; birim = 'ml'; }
-      const r = birim === 'g' || birim === 'ml' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 4) / 4;
+      // Gram, sağdaki gram sütunuyla aynı yuvarlanır (88 g ile "90 g" yan yana durmasın); ml 5'lik adımla.
+      const r = birim === 'g' ? Math.max(1, Math.round(v)) : birim === 'ml' ? Math.max(5, Math.round(v / 5) * 5) : Math.round(v * 4) / 4;
       return `${birim === 'g' || birim === 'ml' ? sayi(r) : guzelSayi(r)} ${birim}`;
     });
     return { metin: yaz.replace(/(^|\s)yarım(?=\s)/gi, (_, b2) => `${b2}${guzelSayi(0.5 * oran)}`), sapma: 0 };
@@ -123,7 +145,9 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;
-    return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('');
+    // Hesaba girmeyen küçük malzemeler (maya, kabartma tozu): alışveriş için listede görünür, ölçeklenmez.
+    const ayrica = t.ayrica?.length ? `<li class="ba-ayrica"><span>Ayrıca, tarifin tamamı için: ${esc(t.ayrica.join(', '))}</span></li>` : '';
+    return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('') + ayrica;
   };
   const porYazi = () => `${guzelSayi(n)} porsiyon`;
   const hafifKutu = () => {
@@ -149,7 +173,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       ${g && !g.eksik ? `<figure class="ba-kapak">
         <img src="${g.kapak}" alt="${esc(g.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${g.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
-        ${g.foto ? `<figcaption>Fotoğraf: ${esc(g.foto)}, Pexels</figcaption>` : ''}
+        ${g.foto ? `<figcaption>${esc(fotoAltyazi(g))}</figcaption>` : ''}
       </figure>` : ''}
       <div class="ba-baslik">
         <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. 1 porsiyon ≈ ${sayi(porsiyonG)} g</p>

@@ -1,0 +1,1306 @@
+{
+  "_aciklama": "Tek ürün fotoğrafları (tools/urun-hazirla.py). 'malzeme' alanı malzeme setindeki kaynağı kullanır; kaynak ve lisans: docs/gorsel/KAYNAKLAR.md.",
+  "urunler": [
+    {
+      "id": "sogan",
+      "malzeme": "sogan"
+    },
+    {
+      "id": "domates",
+      "malzeme": "domates"
+    },
+    {
+      "id": "zeytinyagi",
+      "malzeme": "zeytinyagi"
+    },
+    {
+      "id": "tuz",
+      "malzeme": "tuz"
+    },
+    {
+      "id": "haslanmis-yumurta",
+      "malzeme": "haslanmis-yumurta"
+    },
+    {
+      "id": "limon-suyu",
+      "malzeme": "limon-suyu"
+    },
+    {
+      "id": "bugday-unu",
+      "malzeme": "bugday-unu"
+    },
+    {
+      "id": "yesil-biber",
+      "malzeme": "yesil-biber"
+    },
+    {
+      "id": "sarimsak",
+      "malzeme": "sarimsak"
+    },
+    {
+      "id": "maydanoz",
+      "malzeme": "maydanoz"
+    },
+    {
+      "id": "patates-cig",
+      "malzeme": "patates-cig"
+    },
+    {
+      "id": "patlican-cig",
+      "malzeme": "patlican-cig"
+    },
+    {
+      "id": "salatalik",
+      "malzeme": "salatalik"
+    },
+    {
+      "id": "kabak",
+      "malzeme": "kabak"
+    },
+    {
+      "id": "kirmizi-biber",
+      "malzeme": "kirmizi-biber"
+    },
+    {
+      "id": "tereyagi",
+      "malzeme": "tereyagi"
+    },
+    {
+      "id": "seker",
+      "malzeme": "seker"
+    },
+    {
+      "id": "dana-kiyma-cig",
+      "malzeme": "dana-kiyma-cig"
+    },
+    {
+      "id": "sut-tam-yagli",
+      "malzeme": "sut-tam-yagli"
+    },
+    {
+      "id": "pirinc-cig",
+      "malzeme": "pirinc-cig"
+    },
+    {
+      "id": "yogurt-tam-yagli",
+      "malzeme": "yogurt-tam-yagli"
+    },
+    {
+      "id": "havuc",
+      "malzeme": "havuc"
+    },
+    {
+      "id": "tavuk-gogsu-cig",
+      "malzeme": "tavuk-gogsu-cig"
+    },
+    {
+      "id": "marul",
+      "malzeme": "marul"
+    },
+    {
+      "id": "dereotu",
+      "malzeme": "dereotu"
+    },
+    {
+      "id": "ceviz",
+      "malzeme": "ceviz"
+    },
+    {
+      "id": "nohut-cig",
+      "malzeme": "nohut-cig"
+    },
+    {
+      "id": "mantar",
+      "malzeme": "mantar"
+    },
+    {
+      "id": "ispanak-cig",
+      "malzeme": "ispanak-cig"
+    },
+    {
+      "id": "kirmizi-mercimek-cig",
+      "malzeme": "kirmizi-mercimek-cig"
+    },
+    {
+      "id": "beyaz-ekmek",
+      "malzeme": "beyaz-ekmek",
+      "alt": "Dilimlenmiş beyaz ekmek"
+    },
+    {
+      "id": "makarna-cig",
+      "malzeme": "makarna-cig",
+      "alt": "Çiğ spagetti demeti"
+    },
+    {
+      "id": "tam-bugday-ekmek",
+      "no": 8599727,
+      "slug": "two-slices-of-brown-bread-on-a-white-surface",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "İki dilim tam buğday ekmeği"
+    },
+    {
+      "id": "cavdar-ekmek",
+      "no": 8599726,
+      "slug": "a-brown-bread-on-white-surface",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Bir dilim çavdar ekmeği",
+      "oran": 0.6
+    },
+    {
+      "id": "kepekli-ekmek",
+      "no": 8599724,
+      "slug": "slices-of-brown-bread-on-white-surface",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Dilimlenmiş kepekli ekmek"
+    },
+    {
+      "id": "bazlama",
+      "no": 17991832,
+      "slug": "stack-of-bread",
+      "foto": "Ana Palade",
+      "mod": "nesne",
+      "alt": "Üst üste bazlamalar"
+    },
+    {
+      "id": "pirinc-haslanmis",
+      "no": 8923092,
+      "slug": "a-bowl-of-cooked-rice",
+      "foto": "Robert Moutongoh",
+      "mod": "daire",
+      "alt": "Kâsede haşlanmış pirinç, tam üstten",
+      "daire": [
+        0.5033,
+        0.3398,
+        0.2299
+      ]
+    },
+    {
+      "id": "elma",
+      "no": 102104,
+      "slug": "red-and-orange-apple-fruit",
+      "foto": "mali maeder",
+      "mod": "nesne"
+    },
+    {
+      "id": "muz",
+      "no": 19811296,
+      "slug": "banana-on-white-background",
+      "foto": "wutthichai charoenburi",
+      "mod": "nesne"
+    },
+    {
+      "id": "portakal",
+      "no": 7214901,
+      "slug": "orange-fruit-on-a-white-table",
+      "foto": "Hanna Pad",
+      "mod": "nesne"
+    },
+    {
+      "id": "mandalina",
+      "no": 36547518,
+      "slug": "stack-of-fresh-mandarins-on-white-background",
+      "foto": "Daniel Lee",
+      "mod": "nesne"
+    },
+    {
+      "id": "greyfurt",
+      "no": 7557003,
+      "slug": "close-up-photo-of-a-grapefruit",
+      "foto": "Liana Horodetska",
+      "mod": "nesne"
+    },
+    {
+      "id": "karpuz",
+      "no": 3429784,
+      "slug": "top-view-photo-of-sliced-watermelons",
+      "foto": "Rodion Kutsaiev",
+      "mod": "nesne"
+    },
+    {
+      "id": "kavun",
+      "no": 4038747,
+      "slug": "photo-of-sliced-melon",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "uzum",
+      "no": 3987386,
+      "slug": "green-grapes-on-white-surface",
+      "foto": "ready made",
+      "mod": "nesne"
+    },
+    {
+      "id": "cilek",
+      "no": 4038801,
+      "slug": "photo-of-strawberries",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "kiraz",
+      "no": 109274,
+      "slug": "red-cherry-fruit",
+      "foto": "Lisa Fotios",
+      "mod": "nesne"
+    },
+    {
+      "id": "visne",
+      "no": 12358523,
+      "slug": "cherries-in-white-bowl-on-wicker-tray",
+      "foto": "Veronika Kozlova",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta kiraz"
+    },
+    {
+      "id": "armut",
+      "no": 7636169,
+      "slug": "three-fresh-pears-with-brown-stems",
+      "foto": "Evgeniy Alekseyev",
+      "mod": "nesne"
+    },
+    {
+      "id": "incir",
+      "no": 5475169,
+      "slug": "close-up-photo-of-figs",
+      "foto": "Tijana Drndarski",
+      "mod": "nesne"
+    },
+    {
+      "id": "kayisi",
+      "no": 4397722,
+      "slug": "fresh-ripe-apricots-served-on-table-with-white-flowers",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "erik",
+      "no": 4828583,
+      "slug": "photo-of-plums-in-a-white-bowl",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne"
+    },
+    {
+      "id": "kivi",
+      "no": 6411505,
+      "slug": "brown-round-kiwi-fruits-on-white-surface",
+      "foto": "César Guel",
+      "mod": "nesne"
+    },
+    {
+      "id": "nar",
+      "no": 7156059,
+      "slug": "pomegranate-on-white-surface",
+      "foto": "Gustavo Fring",
+      "mod": "nesne"
+    },
+    {
+      "id": "hurma",
+      "no": 20632754,
+      "slug": "dates-in-a-glass",
+      "foto": "Ebru DOĞAN",
+      "mod": "nesne"
+    },
+    {
+      "id": "kuru-incir",
+      "no": 39059584,
+      "slug": "stack-of-dried-figs-on-wooden-surface",
+      "foto": "Vural Yavas",
+      "mod": "nesne"
+    },
+    {
+      "id": "findik",
+      "no": 5425021,
+      "slug": "hazelnut-seeds-in-close-up-shot",
+      "foto": "Engin Akyurt",
+      "mod": "nesne"
+    },
+    {
+      "id": "badem",
+      "no": 3939170,
+      "slug": "almonds-on-white-surface",
+      "foto": "Gantas Vaičiulėnas",
+      "mod": "nesne"
+    },
+    {
+      "id": "antep-fistigi",
+      "no": 1799307,
+      "slug": "pistachios",
+      "foto": "paul wence",
+      "mod": "nesne"
+    },
+    {
+      "id": "karisik-kuruyemis",
+      "no": 38727565,
+      "slug": "assorted-mixed-nuts-in-clear-bowl-on-white-background",
+      "foto": "Ilona Jurtschenko-Roelofs",
+      "mod": "nesne"
+    },
+    {
+      "id": "kabak-cekirdegi",
+      "no": 7420424,
+      "slug": "roasted-pumpkin-seeds",
+      "foto": "Vie Studio",
+      "mod": "nesne"
+    },
+    {
+      "id": "cips",
+      "no": 479628,
+      "slug": "potato-chips",
+      "foto": "icon0 com",
+      "mod": "nesne"
+    },
+    {
+      "id": "biskuvi",
+      "no": 9421572,
+      "slug": "star-shaped-cookies-on-white-surface",
+      "foto": "Леся Терехова",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta yıldız kurabiye"
+    },
+    {
+      "id": "pirinc-patlagi",
+      "no": 17453032,
+      "slug": "rice-wafers-stack",
+      "foto": "Mari M",
+      "mod": "nesne"
+    },
+    {
+      "id": "protein-bar",
+      "no": 13111782,
+      "slug": "close-up-photo-of-chocolate-with-nuts",
+      "foto": "Towfiqu barbhuiya",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta fındıklı çikolata"
+    },
+    {
+      "id": "kefir",
+      "no": 4324320,
+      "slug": "a-glass-of-fresh-milk-on-a-white-surface",
+      "foto": "Engin Akyurt",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: bardakta süt görünümü"
+    },
+    {
+      "id": "beyaz-peynir",
+      "no": 19460144,
+      "slug": "dairy-food-cubes-on-plate",
+      "foto": "Patrick",
+      "mod": "nesne"
+    },
+    {
+      "id": "lor-peyniri",
+      "no": 4198171,
+      "slug": "bowl-with-healthy-food-in-kitchen",
+      "foto": "kaboompics",
+      "mod": "nesne"
+    },
+    {
+      "id": "siyah-zeytin",
+      "no": 34874684,
+      "slug": "kalamata-olives-in-white-bowl-on-marble-surface",
+      "foto": "Rene Strgar",
+      "mod": "nesne"
+    },
+    {
+      "id": "bal",
+      "no": 5634205,
+      "slug": "studio-shot-of-honey-with-wooden-stirring-tool",
+      "foto": "Adonyi Gábor",
+      "mod": "nesne"
+    },
+    {
+      "id": "pekmez",
+      "no": 12833199,
+      "slug": "close-up-photo-of-a-honey-syrup-in-glass-jar",
+      "foto": "Jvalenciazz Jhon",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta bal şurubu (pekmez daha koyu)"
+    },
+    {
+      "id": "findik-kremasi",
+      "no": 24377088,
+      "slug": "bread-nuts-and-sweet-cream",
+      "foto": "Fatih Doğrul",
+      "mod": "nesne"
+    },
+    {
+      "id": "cay-sekersiz",
+      "no": 33168165,
+      "slug": "elegant-tea-setup-with-lemons-on-white-table",
+      "foto": "Zulfugar Karimov",
+      "mod": "nesne"
+    },
+    {
+      "id": "turk-kahvesi-sade",
+      "no": 23894811,
+      "slug": "coffee-and-candy",
+      "foto": "Ayşegül",
+      "mod": "nesne"
+    },
+    {
+      "id": "filtre-kahve",
+      "no": 25482738,
+      "slug": "cup-of-coffee-on-white-background",
+      "foto": "Márcio Carvalho",
+      "mod": "nesne"
+    },
+    {
+      "id": "latte",
+      "no": 37029786,
+      "slug": "minimalist-latte-art-in-white-cup",
+      "foto": "Kunal Lakhotia",
+      "mod": "nesne"
+    },
+    {
+      "id": "kola",
+      "no": 8879617,
+      "slug": "a-glass-of-iced-cola",
+      "foto": "Ron Lach",
+      "mod": "nesne"
+    },
+    {
+      "id": "meyve-suyu",
+      "no": 35020135,
+      "slug": "refreshing-glass-of-yellow-fruit-juice-isolated",
+      "foto": "César O'neill",
+      "mod": "nesne"
+    },
+    {
+      "id": "soda",
+      "no": 12987476,
+      "slug": "glass-of-drink-with-ice",
+      "foto": "Srattha Nualsate",
+      "mod": "nesne"
+    },
+    {
+      "id": "meyveli-soda",
+      "no": 9996446,
+      "slug": "a-glass-of-soda-with-sliced-limes",
+      "foto": "Engin Akyurt",
+      "mod": "nesne"
+    },
+    {
+      "id": "limonata",
+      "no": 21574959,
+      "slug": "glass-of-lemonade-with-lemon-slices-on-a-cutting-board",
+      "foto": "Laura Chouette",
+      "mod": "nesne"
+    },
+    {
+      "id": "buzlu-cay",
+      "no": 6176530,
+      "slug": "a-clear-drinking-glass-with-brown-liquid",
+      "foto": "Deybson Mallony",
+      "mod": "nesne"
+    },
+    {
+      "id": "salep",
+      "no": 30707095,
+      "slug": "cozy-autumn-coffee-with-cinnamon-sticks",
+      "foto": "elif tas",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta tarçınlı sıcak içecek"
+    },
+    {
+      "id": "bira",
+      "no": 13031239,
+      "slug": "a-mug-of-beer-in-close-up-shot",
+      "foto": "Adonyi Gábor",
+      "mod": "nesne"
+    },
+    {
+      "id": "sarap-kirmizi",
+      "no": 7597560,
+      "slug": "glass-of-wine-in-white-background",
+      "foto": "Alexandru Molnar",
+      "mod": "nesne"
+    },
+    {
+      "id": "pastirma",
+      "no": 26857766,
+      "slug": "close-up-of-pastirma-beef",
+      "foto": "Osman Arabacı",
+      "mod": "nesne"
+    },
+    {
+      "id": "sosis",
+      "no": 14062146,
+      "slug": "close-up-of-hot-dogs-on-ice",
+      "foto": "Deane Bayas",
+      "mod": "nesne",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta sosis (hot dog)"
+    },
+    {
+      "id": "ton-baligi-suda",
+      "no": 12001951,
+      "slug": "canned-tuna",
+      "foto": "Towfiqu barbhuiya",
+      "mod": "nesne"
+    },
+    {
+      "id": "roka",
+      "no": 4519017,
+      "slug": "arugula-leaves",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne"
+    },
+    {
+      "id": "brokoli",
+      "no": 4564501,
+      "slug": "green-broccoli-on-white-surface",
+      "foto": "Sixpath Of Dewa",
+      "mod": "nesne"
+    },
+    {
+      "id": "karnabahar",
+      "no": 39806542,
+      "slug": "fresh-organic-cauliflower-on-white-surface",
+      "foto": "Mustafa Akın",
+      "mod": "nesne"
+    },
+    {
+      "id": "bezelye",
+      "no": 768098,
+      "slug": "bunch-of-green-peas",
+      "foto": "R Khalil",
+      "mod": "nesne"
+    },
+    {
+      "id": "misir-haslanmis",
+      "no": 38519270,
+      "slug": "fresh-yellow-corn-cobs-on-white-background",
+      "foto": "mackling",
+      "mod": "nesne",
+      "not": "temsilî: koçanlar çiğ",
+      "temsili": true
+    },
+    {
+      "id": "patates-haslanmis",
+      "no": 4947359,
+      "slug": "delicious-baked-potatoes-with-greenery",
+      "foto": "Maria Orlova",
+      "mod": "nesne",
+      "not": "temsilî: fotoğrafta fırın patates",
+      "temsili": true
+    },
+    {
+      "id": "pancar",
+      "no": 5758605,
+      "slug": "close-up-shot-of-beetroots-on-white-surface",
+      "foto": "Eva Bronzini",
+      "mod": "nesne",
+      "not": "temsilî: pancarlar çiğ",
+      "temsili": true
+    },
+    {
+      "id": "tursu",
+      "no": 8599636,
+      "slug": "close-up-photo-of-pickles-on-a-glass-jar",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne"
+    },
+    {
+      "id": "avokado",
+      "no": 4352093,
+      "slug": "half-of-ripe-avocado-on-white-background",
+      "foto": "Jessica Lewis thepaintedsquare",
+      "mod": "nesne"
+    },
+    {
+      "id": "pirasa-cig",
+      "no": 4965038,
+      "slug": "fresh-organic-leeks-on-white-surface",
+      "foto": "Larisa P.",
+      "mod": "nesne"
+    },
+    {
+      "id": "taze-fasulye-cig",
+      "no": 5202090,
+      "slug": "green-peas-on-white-surface",
+      "foto": "kaboompics",
+      "mod": "nesne",
+      "not": "Pexels başlığı \"peas\"; fotoğrafta taze fasulye"
+    },
+    {
+      "id": "lahana-cig",
+      "no": 13796758,
+      "slug": "a-cabbage-on-the-white-surface",
+      "foto": "Markus Winkler",
+      "mod": "nesne"
+    },
+    {
+      "id": "balkabagi-cig",
+      "no": 5447067,
+      "slug": "assorted-pumpkins-on-the-table",
+      "foto": "Leeloo The First",
+      "mod": "nesne",
+      "not": "temsilî: küçük kabaklar",
+      "temsili": true
+    },
+    {
+      "id": "mevsim-salata-sossuz",
+      "no": 4198041,
+      "slug": "top-view-of-bowl-with-mix-of-salads-placed-on-table",
+      "foto": "kaboompics",
+      "mod": "daire",
+      "daire": [
+        0.5344,
+        0.8134,
+        0.2143
+      ]
+    },
+    {
+      "id": "ay-cekirdegi",
+      "no": 9186961,
+      "slug": "a-sunflower-seeds-on-a-bowl",
+      "foto": "Nivedha Somasundaram",
+      "mod": "daire",
+      "daire": [
+        0.5693,
+        0.3878,
+        0.2934
+      ]
+    },
+    {
+      "id": "kraker",
+      "no": 36040721,
+      "slug": "stack-of-crispbread-against-wooden-background",
+      "foto": "Edita Brus",
+      "mod": "nesne",
+      "not": "temsilî: gevrek ekmek",
+      "temsili": true
+    },
+    {
+      "id": "patlamis-misir",
+      "no": 13005062,
+      "slug": "a-glass-bowl-filled-with-popcorn",
+      "foto": "Srattha Nualsate",
+      "mod": "nesne"
+    },
+    {
+      "id": "ayicek-yagi",
+      "malzeme": "ayicek-yagi",
+      "temsili": true,
+      "not": "temsilî: bardakta sarı yağ"
+    },
+    {
+      "id": "ketcap",
+      "malzeme": "ketcap"
+    },
+    {
+      "id": "fistik-ezmesi",
+      "no": 5149342,
+      "slug": "jar-with-peanut-butter-on-table",
+      "foto": "ROMAN ODINTSOV",
+      "mod": "nesne"
+    },
+    {
+      "id": "cikolata-sutlu",
+      "no": 4113290,
+      "slug": "brown-chocolate-bars-on-a-white-surface",
+      "foto": "alleksana",
+      "mod": "nesne"
+    },
+    {
+      "id": "cikolata-bitter",
+      "no": 6167331,
+      "slug": "chocolate-bars-on-white-background",
+      "foto": "Vie Studio",
+      "mod": "nesne"
+    },
+    {
+      "id": "yulaf-ezmesi",
+      "no": 11112773,
+      "slug": "photo-of-oatmeal-in-a-pot",
+      "foto": "Karyna Panchenko",
+      "mod": "nesne"
+    },
+    {
+      "id": "granola",
+      "no": 5203504,
+      "slug": "mixed-cereals-in-glass-bowls",
+      "foto": "Gilmer Diaz Estela",
+      "mod": "nesne"
+    },
+    {
+      "id": "mercimek-haslanmis",
+      "no": 35763746,
+      "slug": "hearty-lentil-dish-with-fresh-vegetables",
+      "foto": "Vural Yavas",
+      "mod": "daire",
+      "alt": "Siyah tabakta mercimek yemeği, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta sebzeli mercimek yemeği",
+      "daire": [
+        0.5258,
+        0.3713,
+        0.292
+      ]
+    },
+    {
+      "id": "misir-gevregi",
+      "no": 17997905,
+      "slug": "cereal-served-on-breakfast",
+      "foto": "Salah Özil",
+      "mod": "daire",
+      "alt": "Kâsede sütlü mısır gevreği, tam üstten",
+      "daire": [
+        0.526,
+        0.6707,
+        0.243
+      ]
+    },
+    {
+      "id": "dana-kiyma",
+      "no": 30635695,
+      "slug": "delicious-ground-beef-dish-with-garnish",
+      "foto": "IARA MELO",
+      "mod": "daire",
+      "alt": "Kâsede pişmiş kıyma, tam üstten",
+      "daire": [
+        0.4298,
+        0.3398,
+        0.2504
+      ]
+    },
+    {
+      "id": "kalamar-tava",
+      "no": 6036950,
+      "slug": "tasty-calamari-rings-on-plate-surrounded-with-aromatic-seasonings",
+      "foto": "Nikita Krasnov",
+      "mod": "daire",
+      "alt": "Siyah tabakta kalamar tava, tam üstten",
+      "daire": [
+        0.4973,
+        0.7534,
+        0.4334
+      ]
+    },
+    {
+      "id": "pilav-ustu-doner",
+      "no": 6412317,
+      "slug": "meal-on-ceramic-plate-beside-art-cafe-latte",
+      "foto": "A graphics",
+      "mod": "daire",
+      "alt": "Tabakta pilav üstü döner ve patates, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta patatesli döner tabağı",
+      "daire": [
+        0.4369,
+        0.6229,
+        0.2776
+      ]
+    },
+    {
+      "id": "yesil-zeytin",
+      "no": 29204840,
+      "slug": "green-olives-in-white-bowls-on-dark-background",
+      "foto": "Renee B",
+      "mod": "daire",
+      "alt": "Kâsede yeşil zeytin, tam üstten",
+      "daire": [
+        0.4889,
+        0.6529,
+        0.4129
+      ]
+    },
+    {
+      "id": "leblebi",
+      "no": 38731275,
+      "slug": "roasted-chickpeas-with-red-beverage-in-sunlight",
+      "foto": "Mustafa Akın",
+      "mod": "daire",
+      "alt": "Kâsede leblebi, tam üstten",
+      "daire": [
+        0.5903,
+        0.3998,
+        0.3545
+      ]
+    },
+    {
+      "id": "yer-fistigi",
+      "no": 36720927,
+      "slug": "top-view-of-roasted-red-peanuts-in-white-bowl",
+      "foto": "Elizabeth Ntalalai",
+      "mod": "daire",
+      "alt": "Kâsede kavrulmuş yer fıstığı, tam üstten",
+      "daire": [
+        0.497,
+        0.575,
+        0.47
+      ]
+    },
+    {
+      "id": "krem-peynir",
+      "no": 4198021,
+      "slug": "bun-with-creamy-cheese-and-mint",
+      "foto": "kaboompics",
+      "mod": "daire",
+      "alt": "Tabakta krem peynir, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta kraker üstünde krem peynir",
+      "daire": [
+        0.4849,
+        0.7324,
+        0.3855
+      ]
+    },
+    {
+      "id": "mozzarella",
+      "no": 14840767,
+      "slug": "tomatoes-and-cheese-on-a-plate",
+      "foto": "Manuel Mouzo",
+      "mod": "daire",
+      "alt": "Tabakta taze mozzarella ve domates, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta burrata",
+      "daire": [
+        0.5093,
+        0.3158,
+        0.2647
+      ]
+    },
+    {
+      "id": "dondurma",
+      "no": 8104733,
+      "slug": "sweet-ice-cream-on-ceramic-bowl",
+      "foto": "solod_sha Content creator",
+      "mod": "daire",
+      "alt": "Kâsede dondurma ve ahududu, tam üstten",
+      "daire": [
+        0.4989,
+        0.6869,
+        0.4491
+      ]
+    },
+    {
+      "id": "galeta",
+      "no": 10838787,
+      "slug": "snacks-on-a-glass-container",
+      "foto": "Polverini Lian",
+      "mod": "nesne",
+      "alt": "Bardakta susamlı galeta, tek ürün"
+    },
+    {
+      "id": "pide-ekmegi",
+      "no": 7405058,
+      "slug": "persian-flatbread-on-a-wooden-shovel",
+      "foto": "Furkan Tumer",
+      "mod": "nesne",
+      "alt": "Pide ekmeği, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta İran barbarisi, pideye çok benzer"
+    },
+    {
+      "id": "yulaf-ekmek",
+      "no": 1775043,
+      "slug": "sliced-bread-on-gray-surface",
+      "foto": "Mariana Kurnyk",
+      "mod": "nesne",
+      "alt": "Dilimlenmiş yulaflı ekmek, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta dilimli somun ekmek"
+    },
+    {
+      "id": "sardalya-izgara",
+      "no": 34038236,
+      "slug": "appetizing-sardines-with-lemon-on-ceramic-plate",
+      "foto": "HACI HÜSEYİN EROL",
+      "mod": "nesne",
+      "alt": "Desenli tabakta sardalya ve limon, tam üstten"
+    },
+    {
+      "id": "whey-protein",
+      "no": 12625114,
+      "slug": "photo-of-a-white-powder-and-a-scoop-lying-on-the-blue-background",
+      "foto": "Towfiqu barbhuiya",
+      "mod": "nesne",
+      "alt": "Ölçü kaşığında protein tozu, tek ürün"
+    },
+    {
+      "id": "ayva",
+      "no": 14045574,
+      "slug": "yellow-fruit-quince",
+      "foto": "Sylwester Ficek",
+      "mod": "nesne",
+      "alt": "Yapraklı ayva, tek ürün"
+    },
+    {
+      "id": "asma-yapragi-salamura",
+      "no": 5626933,
+      "slug": "pile-of-sarma-near-vine-leaf-on-table",
+      "foto": "tugay aydın",
+      "mod": "nesne",
+      "alt": "Asma yaprağı, tek ürün"
+    },
+    {
+      "id": "lokum",
+      "no": 6184992,
+      "slug": "biscuits-and-sweets-on-brown-wooden-table",
+      "foto": "Mahmood Zaraei",
+      "mod": "nesne",
+      "alt": "Pudra şekerli lokum, tek ürün"
+    },
+    {
+      "id": "lokum-fistikli",
+      "no": 17255815,
+      "slug": "close-up-of-turkish-lokum",
+      "foto": "Ali Dashti",
+      "mod": "nesne",
+      "alt": "Fıstıklı lokum, tek ürün"
+    },
+    {
+      "id": "boza",
+      "no": 22882578,
+      "slug": "milk-cocktail-sprinkled-with-cinnamon",
+      "foto": "Fernando Capetillo",
+      "mod": "nesne",
+      "alt": "Bardakta tarçınlı boza, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta tarçınlı koyu içecek"
+    },
+    {
+      "id": "sarap-beyaz",
+      "no": 30310253,
+      "slug": "dynamic-wine-splash-in-clear-glass",
+      "foto": "Aurelijus U.",
+      "mod": "nesne",
+      "alt": "Kadehte beyaz şarap, tek ürün"
+    },
+    {
+      "id": "alabalik-izgara",
+      "no": 37534678,
+      "slug": "grilled-fish-with-rosemary-and-lime-garnish",
+      "foto": "Masuma Rahaman",
+      "mod": "nesne",
+      "alt": "Tabakta ızgara balık, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
+    },
+    {
+      "id": "cipura-izgara",
+      "no": 36378586,
+      "slug": "grilled-fish-with-herbs-on-white-plate",
+      "foto": "Masuma Rahaman",
+      "mod": "nesne",
+      "alt": "Tabakta ızgara balık, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
+    },
+    {
+      "id": "lavas",
+      "no": 31009742,
+      "slug": "two-corn-tortillas-on-a-striped-background",
+      "foto": "Brunxs",
+      "mod": "daire",
+      "alt": "Tabakta katlanmış lavaş, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta mısır tortillası",
+      "daire": [
+        0.5119,
+        0.7706,
+        0.3898
+      ]
+    },
+    {
+      "id": "adana-kebap",
+      "no": 32986491,
+      "slug": "delicious-plate-of-grilled-kebabs-with-vegetables",
+      "foto": "J KREATOR",
+      "mod": "daire",
+      "alt": "Tabakta Adana kebap, közlenmiş sebze ve patates, tam üstten",
+      "daire": [
+        0.4748,
+        0.5438,
+        0.2507
+      ]
+    },
+    {
+      "id": "doner-tavuk",
+      "no": 32845317,
+      "slug": "delicious-chicken-shawarma-platter-with-sauces",
+      "foto": "Studio D7",
+      "mod": "daire",
+      "alt": "Tabakta tavuk döner, tam üstten",
+      "daire": [
+        0.3869,
+        0.5549,
+        0.3327
+      ]
+    },
+    {
+      "id": "kuzu-pirzola",
+      "no": 13304044,
+      "slug": "close-up-shot-of-delicious-grilled-meat-on-brown-ceramic-plate",
+      "foto": "Razane Adra",
+      "mod": "daire",
+      "alt": "Tabakta ızgara kuzu pirzola, tam üstten",
+      "daire": [
+        0.535,
+        0.475,
+        0.435
+      ]
+    },
+    {
+      "id": "midye-dolma",
+      "no": 20051293,
+      "slug": "bowl-of-oysters-on-plate",
+      "foto": "Роман Нагаевский",
+      "mod": "daire",
+      "alt": "Tabakta midye, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta kremalı midye",
+      "daire": [
+        0.5134,
+        0.6123,
+        0.4085
+      ]
+    },
+    {
+      "id": "recel",
+      "no": 4963718,
+      "slug": "top-view-of-jar-with-jam-on-table",
+      "foto": "kaboompics",
+      "mod": "daire",
+      "alt": "Kavanozda reçel, tam üstten",
+      "daire": [
+        0.3923,
+        0.3233,
+        0.1754
+      ]
+    },
+    {
+      "id": "kuru-kayisi",
+      "no": 34840275,
+      "slug": "vintage-plate-with-dried-apricots-on-white",
+      "foto": "Golboo Maghooli",
+      "mod": "daire",
+      "alt": "Desenli tabakta gün kurusu kayısı, tam üstten",
+      "daire": [
+        0.5119,
+        0.7886,
+        0.4433
+      ]
+    },
+    {
+      "id": "hindi-fume",
+      "no": 5491290,
+      "slug": "sliced-meat-on-white-background",
+      "foto": "Adonyi Gábor",
+      "mod": "nesne",
+      "alt": "Dilimlenmiş füme et, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta dilimli füme et"
+    },
+    {
+      "id": "bulgur-cig",
+      "no": 10487660,
+      "slug": "brown-wooden-spoon-with-bulgur",
+      "foto": "Victoria Bowers",
+      "mod": "nesne",
+      "alt": "Tahta kaşıkta bulgur, tek ürün"
+    },
+    {
+      "id": "kuzu-sis",
+      "no": 6419704,
+      "slug": "kebabs-on-top-of-green-vegetables-and-sliced-tomatoes",
+      "foto": "Polina Tankilevitch",
+      "mod": "daire",
+      "alt": "Tabakta ızgara şiş kebap ve domates, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta şiş kebap, eti belirsiz",
+      "daire": [
+        0.5749,
+        0.9011,
+        0.2955
+      ]
+    },
+    {
+      "id": "sucuk",
+      "no": 7276769,
+      "slug": "cooked-food-on-round-ceramic-plate",
+      "foto": "Ahmed Bhutta",
+      "mod": "daire",
+      "alt": "Tabakta ızgara sucuk, turşu ve domates, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta ızgara ince sucuk/sosis",
+      "daire": [
+        0.503,
+        0.88,
+        0.385
+      ]
+    },
+    {
+      "id": "patlican-kozlenmis",
+      "no": 32128378,
+      "slug": "gourmet-grilled-eggplant-with-pickled-onions",
+      "foto": "Luca Volpe Productions",
+      "mod": "daire",
+      "alt": "Tabakta közlenmiş patlıcan, tam üstten",
+      "daire": [
+        0.5149,
+        0.5969,
+        0.5077
+      ]
+    },
+    {
+      "id": "salgam",
+      "no": 12987518,
+      "slug": "a-purple-colored-drink-with-ice-cubes-in-a-glass",
+      "foto": "Srattha Nualsate",
+      "mod": "daire",
+      "alt": "Bardakta buzlu şalgam, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta mor renkli içecek",
+      "daire": [
+        0.4028,
+        0.3158,
+        0.2649
+      ]
+    },
+    {
+      "id": "kasar-peyniri",
+      "no": 24871698,
+      "slug": "cheese-in-paper",
+      "foto": "Arda Anil",
+      "mod": "nesne",
+      "alt": "Sarı peynir dilimi, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta delikli sarı peynir"
+    },
+    {
+      "id": "raki",
+      "no": 5946641,
+      "slug": "glass-of-hot-drink-with-anise",
+      "foto": "Charlotte May",
+      "mod": "nesne",
+      "alt": "Bardakta anasonlu beyaz içecek, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta anasonlu sıcak içecek"
+    },
+    {
+      "id": "seftali",
+      "no": 38695710,
+      "slug": "freshly-picked-peaches-in-metal-bowl-outdoors",
+      "foto": "Sibel Ö.",
+      "mod": "daire",
+      "alt": "Kâsede şeftali, tam üstten",
+      "daire": [
+        0.4929,
+        0.6489,
+        0.4735
+      ]
+    },
+    {
+      "id": "biber-salcasi",
+      "no": 37079579,
+      "slug": "indonesian-sambal-with-lime-on-wooden-table",
+      "foto": "Wahyu Prabowo",
+      "mod": "daire",
+      "alt": "Kâsede biber ezmesi ve limon, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta acı biber ezmesi (sambal)",
+      "daire": [
+        0.5,
+        0.34,
+        0.298
+      ]
+    },
+    {
+      "id": "yesil-mercimek-cig",
+      "no": 7421306,
+      "slug": "grains-on-the-table",
+      "foto": "Vie Studio",
+      "mod": "daire",
+      "alt": "Kâsede yeşil bakliyat, tam üstten",
+      "daire": [
+        0.69,
+        0.886,
+        0.205
+      ],
+      "temsili": true,
+      "not": "temsilî: fotoğrafta maş fasulyesi"
+    },
+    {
+      "id": "enerji-icecegi",
+      "no": 9462402,
+      "slug": "white-soda-can-on-white-surfance",
+      "foto": "Леся Терехова",
+      "mod": "nesne",
+      "alt": "Etiketsiz içecek kutusu, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta etiketsiz kutu içecek"
+    },
+    {
+      "id": "gofret",
+      "kaynak": "commons-2023-wafle-waniliowe-wawel-bez-dodatku-cukru-2-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:2023_Wafle_waniliowe_Wawel_bez_dodatku_cukru_(2).jpg",
+      "foto": "Jacek Halicki",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Gofret, tek ürün"
+    },
+    {
+      "id": "kakaolu-sut",
+      "kaynak": "commons-chocolate-milk-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Chocolate_milk.JPG",
+      "foto": "stevepb",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Bardakta kakaolu süt, tek ürün",
+      "tek": true,
+      "ac": 31
+    },
+    {
+      "id": "balik-ekmek",
+      "kaynak": "commons-balik-ekmek-galata-bridge-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG",
+      "foto": "Benreis",
+      "lisans": "CC BY 3.0",
+      "mod": "nesne",
+      "alt": "Balık ekmek, tek ürün"
+    },
+    {
+      "id": "hardal",
+      "kaynak": "commons-bitterballen-dijon-kase",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Bitterballen_with_Dijon_mustard_-_Taproom_%E2%80%98t_Blauwe_Theehuis_2024-11-26.jpg",
+      "foto": "Andy Li",
+      "lisans": "CC0",
+      "mod": "daire",
+      "daire": [
+        0.5135,
+        0.537,
+        0.281
+      ],
+      "alt": "Sos kabında Dijon hardalı, tam üstten",
+      "not": "Fotoğraftaki sos kabı kırpıldı, eğik çekim dikeyde esnetildi"
+    },
+    {
+      "id": "kaymak",
+      "kaynak": "commons-cream-tea-scone-highdown-kase",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Cream_tea_scone_at_Highdown_Gardens,_Worthing,_West_Sussex,_England.jpg",
+      "foto": "Acabashi",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "daire": [
+        0.535,
+        0.508,
+        0.385
+      ],
+      "alt": "Kâsede kaymak, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı"
+    }
+  ]
+}

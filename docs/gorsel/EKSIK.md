@@ -21,101 +21,21 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `hunkar-begendi`, `iskender`: tabak kesik ya da yandan.
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
+## Son durum (7 Aralık 2026): tüm kayıtlar fotoğraflı
+
+Tabak çiziminde kalan son dört kayıt parti 17'de tamamlandı (kaynaklar `KAYNAKLAR.md` "G4 parti 17" ve "Ürün seti"):
+
+- `hunkar-begendi`: Unsplash, püre üstünde et yahnisi (temsilî).
+- `profiterol`: Pexels, beyaz tabakta çikolata soslu profiterol.
+- `kaymak`: Commons (CC BY-SA 4.0), kâsede İngiliz kaymağı (temsilî); büyük fotoğraftan kâse kırpıldı.
+- `hardal`: Commons (CC0), sos kabında Dijon hardalı; büyük fotoğraftan kap kırpıldı, eğik çekim esnetildi.
+
+Pinterest'e bakılmadı: oradaki görsellerin lisansı belirsiz, kaynak kuralına (Pexels, Unsplash, Commons) uymuyor.
+
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (92)
+## Fotoğraf bekleyen tarifli kayıtlar (0)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
-- `omlet-sade`: Omlet (sade)
-- `omlet-peynirli`: Peynirli omlet
-- `sucuklu-yumurta`: Sucuklu yumurta
-- `mihlama`: Mıhlama / kuymak
-- `pogaca-peynirli`: Poğaça (peynirli)
-- `pogaca-sade`: Poğaça (sade / zeytinli)
-- `acma`: Açma
-- `su-boregi`: Su böreği
-- `kiymali-borek`: Kıymalı börek
-- `patatesli-borek`: Patatesli börek
-- `sigara-boregi`: Sigara böreği (peynirli, kızartma)
-- `gozleme-peynirli`: Gözleme (peynirli)
-- `gozleme-patatesli`: Gözleme (patatesli)
-- `gozleme-ispanakli`: Gözleme (ıspanaklı)
-- `pisi`: Pişi
-- `bulgur-pilavi`: Bulgur pilavı
-- `eriste`: Erişte (haşlanmış, tereyağlı)
-- `izgara-kofte`: Izgara köfte
-- `tavuk-sis`: Tavuk şiş
-- `haslama-et`: Haşlama et (sebzeli)
-- `kavurma`: Kavurma
-- `hamsi-tava`: Hamsi tava
-- `kuru-fasulye-etli`: Etli kuru fasulye
-- `nohut-yemegi`: Nohut yemeği (etsiz)
-- `barbunya`: Barbunya (zeytinyağlı)
-- `fava`: Fava
-- `piyaz`: Piyaz
-- `borulce-salatasi`: Börülce salatası (zeytinyağlı)
-- `zeytinyagli-taze-fasulye`: Zeytinyağlı taze fasulye
-- `etli-taze-fasulye`: Etli taze fasulye
-- `karniyarik`: Karnıyarık
-- `imam-bayildi`: İmam bayıldı
-- `turlu`: Türlü (etli)
-- `etli-sarma`: Etli yaprak sarma
-- `biber-dolma`: Biber dolma (etli)
-- `musakka`: Musakka (patlıcan)
-- `firin-tavuk-patates`: Fırında tavuk patates
-- `etli-nohut`: Etli nohut
-- `ispanak-kiymali`: Ispanak yemeği (kıymalı)
-- `ispanak-zeytinyagli`: Ispanak yemeği (zeytinyağlı, pirinçli)
-- `zeytinyagli-pirasa`: Zeytinyağlı pırasa
-- `zeytinyagli-enginar`: Zeytinyağlı enginar
-- `zeytinyagli-kabak`: Kabak yemeği (zeytinyağlı)
-- `kiymali-bezelye`: Kıymalı bezelye
-- `kiymali-patates`: Patates yemeği (kıymalı)
-- `hunkar-begendi`: Hünkar beğendi
-- `iskender`: İskender kebap
-- `tas-kebabi`: Tas kebabı
-- `sulu-kofte`: Sulu köfte (patatesli)
-- `patlican-kizartmasi`: Patlıcan kızartması
-- `icli-kofte`: İçli köfte (kızartma)
-- `mercimek-koftesi`: Mercimek köftesi
-- `firin-sebze`: Fırında sebze (zeytinyağlı)
-- `lahana-sarmasi`: Lahana sarması (etli)
-- `bamya-etli`: Etli bamya
-- `tavuklu-pilav-ev`: Tavuklu pilav
-- `ezogelin`: Ezogelin çorbası
-- `yayla-corbasi`: Yayla çorbası
-- `tarhana`: Tarhana çorbası
-- `iskembe-corbasi`: İşkembe çorbası
-- `dugun-corbasi`: Düğün çorbası
-- `kelle-paca`: Kelle paça çorbası
-- `gavurdagi-salatasi`: Gavurdağı salatası
-- `patlican-salatasi`: Patlıcan salatası (közlenmiş, zeytinyağlı)
-- `izgara-sebze`: Izgara/közlenmiş sebze (zeytinyağlı)
-- `cacik`: Cacık
-- `haydari`: Haydari
-- `pide-kasarli`: Pide (kaşarlı)
-- `pide-kusbasili`: Pide (kuşbaşılı)
-- `nohutlu-tavuklu-pilav`: Nohutlu tavuklu pilav (sokak)
-- `cheeseburger`: Cheeseburger
-- `tavuk-burger`: Tavuk burger
-- `islak-hamburger`: Islak hamburger
-- `tost-kasarli`: Kaşarlı tost
-- `kumpir`: Kumpir (karışık)
-- `cig-kofte-durum`: Çiğ köfte dürüm
-- `balik-ekmek`: Balık ekmek
-- `tantuni`: Tantuni (dürüm)
-- `kofte-ekmek`: Köfte ekmek
-- `simit-tost`: Kaşarlı simit tost
-- `durum-tavuk-sis`: Tavuk şiş dürüm
-- `kadayif`: Tel kadayıf (cevizli)
-- `sekerpare`: Şekerpare
-- `revani`: Revani
-- `kazandibi`: Kazandibi
-- `puding`: Puding (çikolatalı)
-- `guellac`: Güllaç
-- `asure`: Aşure
-- `irmik-helvasi`: İrmik helvası
-- `profiterol`: Profiterol
-- `trilece`: Trileçe
-- `acili-ezme`: Acılı ezme
+
 <!-- otomatik:son -->
