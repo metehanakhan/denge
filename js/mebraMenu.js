@@ -141,12 +141,12 @@ export function yarininMenusu({ hedef = 1800, rast = Math.random, gosterilen = [
 }
 
 // ---------- 3. Alışveriş listesi ----------
-export const MARKET_GRUPLARI = ['Sebze-meyve', 'Et-tavuk-balık', 'Süt-yumurta', 'Bakliyat-tahıl', 'Diğer'];
+export const MARKET_GRUPLARI = ['Sebze ve meyve', 'Et, tavuk, balık', 'Süt ve yumurta', 'Bakliyat ve tahıl', 'Diğer'];
 const GRUP_KAT = {
-  'Sebze': 'Sebze-meyve', 'Meyve': 'Sebze-meyve',
-  'Et, Tavuk & Balık': 'Et-tavuk-balık',
-  'Süt Ürünleri': 'Süt-yumurta', 'Kahvaltılık': 'Süt-yumurta',
-  'Baklagil': 'Bakliyat-tahıl', 'Ekmek & Tahıl': 'Bakliyat-tahıl',
+  'Sebze': 'Sebze ve meyve', 'Meyve': 'Sebze ve meyve',
+  'Et, Tavuk & Balık': 'Et, tavuk, balık',
+  'Süt Ürünleri': 'Süt ve yumurta', 'Kahvaltılık': 'Süt ve yumurta',
+  'Baklagil': 'Bakliyat ve tahıl', 'Ekmek & Tahıl': 'Bakliyat ve tahıl',
 };
 // porsiyon: her tarif kaç kez yapılacak (1 = tarifte yazdığı kadar; ölçü metni o zaman aynen kalır)
 export function alisverisListesi(tarifKimlikleri, { porsiyon = 1 } = {}) {
