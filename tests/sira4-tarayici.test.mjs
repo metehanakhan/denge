@@ -120,8 +120,11 @@ test('P0-3: dokununca eski davranış: "Nasıl?" anlatımı, metin görevin işi
   await bugunAc('demo');
   const nasil = await js(`return !!document.querySelector('.gorev-satir [data-gorev-nasil]')`);
   if (nasil) {
-    await js(`document.querySelector('.gorev-satir [data-gorev-nasil]').click()`); await bekle(900);
-    assert.ok(await js(`return !!document.querySelector('.hikaye, .sayfa, [role="dialog"]')`), 'Nasıl? anlatımı açıldı');
+    await js(`document.querySelector('.gorev-satir [data-gorev-nasil]').click()`);
+    // Anlatım tembel yüklenir (hikâye modülü ve resimleri); sabit 900 ms yerine en çok 5 sn beklenir
+    let a = false;
+    for (let i = 0; i < 50 && !(a = await js(`return !!document.querySelector('.hikaye, .sayfa, [role="dialog"]')`)); i++) await bekle(100);
+    assert.ok(a, 'Nasıl? anlatımı açıldı');
   }
   await bugunAc('yeni');
   // Yeni profilde sıradaki görev bir bilgi kartı ("… kartını oku"): metne dokununca kart (hikâye) açılır
