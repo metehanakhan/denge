@@ -5,7 +5,7 @@
 import { store, anahtar, gunEkle, gunFarki } from './store.js';
 import { programAdimHedefi } from './calc.js';
 
-// Hareket çizimleri: js/hareketCizim.js (dolgulu siluet, iki poz, yumuşak geçiş).
+// Hareket görselleri: img/hareket/<cins>-<id>-<a|b>.webp (tools/manken/hareket.py; 3B manken, iki poz).
 
 export const HAREKETLER_K = {
   'duvar-sinav': { ad: 'Duvar şınavı', tur: 'tekrar', kas: 'Göğüs, omuz, kol',

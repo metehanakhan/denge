@@ -653,7 +653,7 @@ test('tarif: çiğ/pişmiş grupları doğru satırlara yönlendirir', async () 
 
 test('ev kuvvet programı: rehberli programın 3. haftasında başlar, haftalara göre ilerler', async () => {
   const an = await import('../js/antrenman.js');
-  const { HAREKET_POZ } = await import('../js/hareketCizim.js');
+  const { existsSync } = await import('node:fs');
   sifirla();
   const bugun = anahtar();
   store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(bugun, -10), isaret: {}, kutlanan: {} }; s.antrenman = { baslangic: null, gecmis: [] }; });
@@ -670,7 +670,7 @@ test('ev kuvvet programı: rehberli programın 3. haftasında başlar, haftalara
     const f = (p) => p.hareketler.find((x) => x.id === id).hedef;
     assert.ok(f(h8) > f(h1), id + ' artmalı');
   }
-  for (const h of h8.hareketler) { assert.equal(h.teknik.length, 3, h.id); assert.ok(Object.keys(h.agri).length, h.id + ' ağrı alternatifi'); assert.ok(HAREKET_POZ[h.id], h.id + ' çizim'); }
+  for (const h of h8.hareketler) { assert.equal(h.teknik.length, 3, h.id); assert.ok(Object.keys(h.agri).length, h.id + ' ağrı alternatifi'); for (const c of ['e', 'k']) for (const p of ['-a', '-b', '']) assert.ok(existsSync(new URL(`../img/hareket/${c}-${h.id}${p}.webp`, import.meta.url)), `${h.id} ${c}${p} görseli`); }
   // Kayıt ve görev
   store.guncelle((s) => { s.antrenman.baslangic = bugun; });
   an.antrenmanKaydet({ t: bugun, hafta: 1, sure: 21, hareketler: [{ id: 'otur-kalk', setler: [8, 8] }] });

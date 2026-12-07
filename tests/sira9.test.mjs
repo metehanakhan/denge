@@ -112,7 +112,7 @@ test('P1-2: ölçü günü rutin, bildirim ve Ölçüm ekranında aynı gün; 29
   ortak.ortak.gun = anahtar();
   const kok = { innerHTML: '', querySelector: () => ogeYap(), querySelectorAll: () => [] };
   vucut.render(kok);
-  assert.match(metin(kok.innerHTML), /Sıradaki ölçü günü 13 gün sonra/, 'Ölçüm ekranı aynı gün');
+  assert.match(metin(kok.innerHTML), /Ölçü günü 13 gün sonra/, 'Ölçüm ekranı aynı gün (Ö TUR 1: tek satır)');
 });
 
 test('P1-2: program sürerken ölçü günleri programdan (1, 14, 28); ölçü alınınca sayaç yeniden başlar', async () => {

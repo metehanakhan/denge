@@ -731,11 +731,6 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .tarif-sonuc .buyuk-sayi { font-size: var(--y-32); }
 
 /* Ev kuvvet programı */
-.hareket-cizim { width: 96px; height: 64px; flex: none; fill: none; stroke: var(--metin); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.hareket-cizim circle { fill: var(--vurgu); stroke: none; }
-.hareket-cizim rect { stroke: var(--soluk); }
-.hareket-cizim.buyuk-cizim { width: min(100%, 320px); height: auto; margin: var(--b-2) auto; display: block; }
-.hareket-cizim.kucuk-cizim { width: 120px; height: 80px; margin: var(--b-2) auto 0; display: block; opacity: .8; }
 .hareket-kart { display: grid; gap: var(--b-2); }
 .hareket-kart b { color: var(--metin-guclu); }
 .teknik { margin: 0; padding-left: var(--b-5); display: grid; gap: var(--b-1); font-size: var(--y-14); }
@@ -1308,19 +1303,6 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 }
 @media (min-width: 900px) { .bugun-sag .sayac-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1500px) { .bugun-sag .sayac-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* Ev antrenmanı çizimleri (js/hareketCizim.js): dolgulu siluet, mercan çalışan kas, ince çizgi nesneler */
-.hareket-cizim.hc { fill: initial; stroke: none; overflow: visible; }
-.hc .hc-nesne { fill: none; stroke: var(--soluk); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.hc .hc-ten { fill: #C6CEE4; } .hc .hc-ten.uzak { fill: #8E99B9; }
-.hc .hc-kas { fill: var(--vurgu); } .hc .hc-kas.uzak { fill: var(--vurgu); opacity: .62; }
-.hc .gizli { display: none; }
-.hc .hc-canta { fill: none; stroke: var(--soluk); stroke-width: 1.4; stroke-linejoin: round; }
-:root[data-tema="acik"] .hc .hc-ten { fill: #66739A; } :root[data-tema="acik"] .hc .hc-ten.uzak { fill: #A3ADCB; }
-.hc-cift { display: flex; gap: var(--b-2); align-items: center; flex: none; }
-.hc-cift .hareket-cizim { width: 50%; }
-.hc-cift.buyuk-cizim { width: min(100%, 360px); margin: var(--b-2) auto; }
-.hc-cift.buyuk-cizim .hareket-cizim { width: 50%; height: auto; margin: 0; }
-.hc-cift.kucuk-cizim { width: 160px; margin: var(--b-2) auto 0; opacity: .8; }
 
 /* Haftalık menü boş durumu: 7 günlük ızgaranın soluk önizlemesi (Tur 2) */
 .plan-onizleme { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; opacity: .55; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
@@ -2274,10 +2256,6 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .oc-cubuk i { display: block; height: 100%; border-radius: inherit; background: var(--g-bant); }
 .oc-eksik { font-size: .8125rem; color: var(--g-ust-yazi); }
 /* C42: Hareketler kartında çizim üstte ortada, başlık altında tam genişlik */
-.hk-tam .hk-cizim { display: block; width: min(100%, 200px); height: auto; margin: 0 auto; }
-.hk-tam .hc-cift.hk-cizim { display: flex; width: min(100%, 240px); }
-.hk-tam .hc-cift.hk-cizim .hareket-cizim { width: 50%; height: auto; }
-.hk-baslik { display: grid; gap: 2px; }
 /* C43: "Nasıl yapılır?" açılır satırında uygulamanın ok simgesi (tarayıcının ▶ işareti yok) */
 .teknik-kutu summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b-2); list-style: none; min-height: var(--dokun); margin-block: calc(-1 * var(--b-2)); }
 .teknik-kutu summary::-webkit-details-marker { display: none; }
@@ -2978,3 +2956,99 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .beden-olcu b.bos-arti { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(var(--k-metin) / .07); color: var(--metin-2); }
 .beden-sayfa .bc-tablo-ekle { background: none; border: 1px solid var(--ince); box-shadow: none; }
 .ub-bekle { padding: var(--b-4); border-radius: var(--r-3); border: 1px dashed rgb(var(--k-metin) / .18); text-align: center; }
+
+/* ---------- Ö TUR 1: Ölçüm sekmesi (bölümler, ölçü günü satırı, zaman seçici, vücut kartı) ---------- */
+/* Bölüm çubuğu: İlerleme'nin yapışkan segmentiyle aynı aile (kendi sınıfı; İlerleme'deki değişiklik buraya taşmaz) */
+.olcum-bolumler { position: sticky; top: var(--sekme-ust, 0px); z-index: 15; margin: calc(-1 * var(--b-2)) calc(-1 * var(--bosluk)) var(--b-3); padding: var(--b-2) var(--bosluk); background: var(--zemin); }
+.olcum-bolumler .bolumlu { max-width: 560px; }
+.olcum-bolumler .cip { font-weight: 600; white-space: nowrap; }
+.olcum-panel > * { scroll-margin-top: calc(var(--sekme-ust, 0px) + 64px); }
+@media (min-width: 900px) { .olcum-panel[data-olcum-panel="olculer"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .olcum-panel[data-olcum-panel="olculer"] > .manken-kart { grid-row: span 4; } }
+/* Ölçü günü: kartın başında tek satır, sağda eylem */
+.manken-kart .olcu-gunu { display: flex; align-items: center; gap: var(--b-3); padding: var(--b-1) var(--b-1) var(--b-3); border-bottom: 1px solid rgb(var(--k-cizgi) / .6); margin-bottom: var(--b-2); }
+.olcu-gunu .esnek { display: grid; gap: 2px; min-width: 0; }
+.olcu-gunu b { font-size: var(--y-16); font-weight: 700; color: var(--metin-guclu); line-height: 1.25; }
+.olcu-gunu .esnek > span { font-size: .8125rem; color: var(--metin-2); }
+.olcu-gunu .esnek > span.iyi { color: var(--iyi); font-weight: 600; }
+.olcu-gunu .dugme { flex: none; min-height: var(--dokun); padding-inline: var(--b-4); white-space: nowrap; }
+/* Zaman seçici (İlk · Bugün · Hedef): iki satırlı bölmeli seçici, gün ve kilo */
+.bolumlu.m3-zaman { padding: 3px; margin: 0 var(--b-1); }
+.bolumlu.m3-zaman .cip { display: grid; gap: 1px; min-height: 48px; padding: 6px 4px; }
+.bolumlu.m3-zaman .cip span { font-size: .75rem; font-weight: 600; opacity: .8; }
+.bolumlu.m3-zaman .cip b { font-size: .875rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.m3-etiket .fark { font-size: 11px; font-weight: 750; }
+.m3-ucan { top: 10px; right: auto; left: 0; }
+/* Vücut kompozisyonu: tek ana gösterge + ölçek + yol gösteren cümle + Ayrıntı */
+.vk-ana { display: flex; align-items: baseline; gap: var(--b-2); margin-top: var(--b-1); }
+.vk-ana .birim { font-size: var(--y-14); color: var(--metin-2); font-weight: 600; }
+.vk-olcek { position: relative; margin: var(--b-4) 0 var(--b-5); }
+.vk-serit { display: flex; height: 8px; border-radius: var(--r-tam); overflow: hidden; gap: 2px; }
+.vk-serit i { display: block; height: 100%; }
+.vk-serit i:nth-child(1) { background: var(--iyi); opacity: .55; }
+.vk-serit i:nth-child(2) { background: var(--mezura); opacity: .55; }
+.vk-serit i:nth-child(3) { flex: 1; background: var(--mercan); opacity: .5; }
+.vk-isaret { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--metin-guclu); border: 3px solid var(--kart-zemin, var(--yuzey)); box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+.vk-hedef { position: absolute; top: 12px; transform: translateX(-50%); font-size: .75rem; font-weight: 600; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.vk-cumle { font-size: var(--y-14); color: var(--metin-2); }
+.vk-cumle b { color: var(--metin-guclu); font-weight: 650; }
+.vk-ayrinti { margin-top: var(--b-3); border-top: 1px solid rgb(var(--k-cizgi) / .6); }
+.vk-ayrinti > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: var(--dokun); font-weight: 600; color: var(--metin); }
+.vk-ayrinti > summary::-webkit-details-marker { display: none; }
+.vk-ayrinti .ayrinti-ok { width: 18px; height: 18px; color: var(--soluk); transform: rotate(90deg); transition: transform .2s; }
+.vk-ayrinti[open] .ayrinti-ok { transform: rotate(-90deg); }
+/* Sağlık: tek sayıda kutu kalırsa son kutu tam genişlik; boş ölçüler tek satır */
+.g-durumlar.tek > :last-child { grid-column: 1 / -1; }
+.sg-ekle-satir > .ikon:first-child { color: var(--vurgu-yazi); }
+.apne-soru b { font-weight: 600; line-height: 1.35; }
+@media (prefers-reduced-motion: reduce) { .vk-ayrinti .ayrinti-ok { transition: none; } }
+/* Ana gösterge sayısı: kartlardaki öbür sayılarla aynı aile (dolgun, dar rakam), ince dev yazı değil */
+.vk-ana .vk-sayi { font-size: 2.25rem; font-weight: 760; font-stretch: var(--rakam); letter-spacing: -.01em; }
+/* Ö TUR 1: ev kuvvet programı, gerçekçi hareket görselleri (img/hareket/*.webp; tools/manken/hareket.py).
+   İlk kare (hr-a) boyutu verir; üstünde 7 karelik şerit adım adım oynar (çift pozlama yok): başlangıçta ve bitişte
+   ~1 sn bekler, ileri-geri. Şerit yüklenmeden ilk kare görünür. Animasyonları azalt: başlangıç ve bitiş yan yana. */
+.hr-foto { position: relative; margin: 0 auto; width: min(100%, 360px); }
+.hr-foto img { display: block; width: 100%; height: auto; }
+.hr-foto .hr-b { display: none; }
+/* İlk kare yalnız boyut verir; görünürse şeridin şeffaf yerlerinden ikinci beden gibi sızar (kullanıcı: "iç içe") */
+.hr-foto .hr-a { visibility: hidden; }
+.hr-film { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 700% 100%; background-position: 0 0; animation: hr-film 3.6s step-end infinite; }
+@keyframes hr-film {
+  0% { background-position-x: 0%; } 27.27% { background-position-x: 16.667%; } 31.82% { background-position-x: 33.333%; }
+  36.36% { background-position-x: 50%; } 40.91% { background-position-x: 66.667%; } 45.45% { background-position-x: 83.333%; }
+  50% { background-position-x: 100%; } 77.27% { background-position-x: 83.333%; } 81.82% { background-position-x: 66.667%; }
+  86.36% { background-position-x: 50%; } 90.91% { background-position-x: 33.333%; } 95.45% { background-position-x: 16.667%; }
+  100% { background-position-x: 0%; }
+}
+.hareketsiz .hr-film { animation: none; }
+:root:not([data-tema="acik"]) :is(.hr-foto img, .hr-film, .hr-kucuk) { filter: brightness(.9) contrast(1.04); }
+@media (prefers-reduced-motion: reduce) {
+  .hr-foto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b-2); width: min(100%, 420px); }
+  .hr-film { display: none; }
+  .hr-foto .hr-a { visibility: visible; }
+  .hr-foto .hr-b { display: block; }
+}
+.hr-foto.buyuk-cizim { width: min(100%, 380px); margin: var(--b-2) auto; }
+.hr-foto.kucuk-cizim { width: 150px; margin: var(--b-2) auto 0; opacity: .9; }
+/* Hareketler sayfası: haftanın özeti + açılır kartlar */
+.hr-hafta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b-2); }
+.hr-hafta > div { display: grid; justify-items: center; gap: 2px; padding: var(--b-3) var(--b-1); border-radius: var(--r-kucuk); background: rgb(var(--k-zemin) / .45); border: 1px solid rgb(var(--k-cizgi) / .6); }
+.hr-hafta b { font-size: var(--y-20); font-weight: 760; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+.hr-hafta span { font-size: .75rem; color: var(--metin-2); text-align: center; }
+.hr-ekipman { margin: var(--b-3) 0; }
+.hr-liste { display: grid; gap: var(--b-2); }
+.hr-kart { border-radius: var(--r-2); background: var(--kart-zemin, var(--yuzey)); border: 1px solid rgb(var(--k-cizgi) / .7); overflow: hidden; }
+.hr-kart > summary { list-style: none; display: flex; align-items: center; gap: var(--b-3); padding: var(--b-2) var(--b-3); min-height: 64px; cursor: pointer; }
+.hr-kart > summary::-webkit-details-marker { display: none; }
+.hr-kart > summary .esnek { display: grid; gap: 2px; min-width: 0; }
+.hr-kart > summary b { color: var(--metin-guclu); font-weight: 650; }
+.hr-kart > summary .esnek > span { font-size: .8125rem; color: var(--metin-2); }
+.hr-kucuk { flex: none; width: 64px; height: 48px; object-fit: contain; border-radius: var(--r-1); background: rgb(var(--k-zemin) / .5); }
+.hr-ok { flex: none; width: 18px; height: 18px; color: var(--soluk); transform: rotate(90deg); transition: transform var(--s-hizli) var(--egri); }
+.hr-kart[open] .hr-ok { transform: rotate(-90deg); }
+.hr-kart[open] > summary .hr-kucuk { visibility: hidden; width: 0; margin-right: calc(-1 * var(--b-3)); }
+.hr-ic { display: grid; gap: var(--b-3); padding: 0 var(--b-4) var(--b-4); }
+.hr-ic .bolum-baslik { margin: 0; }
+.hr-agri { display: flex; gap: var(--b-2); padding: var(--b-3); border-radius: var(--r-kucuk); background: rgb(var(--k-zemin) / .45); }
+.hr-agri > .ikon { flex: none; color: var(--uyari); margin-top: 3px; }
+.hr-agri .agri p:first-child { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .hr-ok { transition: none; } }

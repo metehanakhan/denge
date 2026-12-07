@@ -2,7 +2,7 @@
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
-// zeminler önceden, her yemeğin fotoğrafı ilk açılışta.
+// zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Ev kuvvet programının hareket görselleri (img/hareket/) de öyle.
 const SURUM = 'denge-v1.16.0';
 const DOSYALAR = [
   './',
@@ -71,7 +71,6 @@ const DOSYALAR = [
   './js/tarifEkran.js',
   './js/antrenman.js',
   './js/antrenmanEkran.js',
-  './js/hareketCizim.js',
   './js/saglik.js',
   './js/saglikEkran.js',
   './js/foto.js',

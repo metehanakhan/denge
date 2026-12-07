@@ -90,9 +90,9 @@ export function saglikKarti() {
       ${(() => {
         const ad = apneDurumu(s);
         // K8: kapatılınca (×, profil.apne = 'gec') bir daha sorulmaz
-        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div class="esnek"><div class="satir arasi"><b>Kısa bir soru</b><button type="button" class="ipucu-x" data-apne="gec" aria-label="Soruyu kapat">${ikon('kapat', 'k')}</button></div><p>Uyurken horluyor musun ya da gündüz çok uykulu musun?</p>
-          <div class="satir" style="gap:var(--b-2);margin-top:var(--b-2)"><button class="dugme ikincil-d kucuk-d" data-apne="evet">Evet</button><button class="dugme ikincil-d kucuk-d" data-apne="hayir">Hayır</button></div>
-          <p class="ikincil kucuk" style="margin-top:var(--b-2)">Bir kez soruyoruz; bu bir tanı değil.</p></div></div>`;
+        // Ö TUR 1 (bulgu 8): başlık ve alt not kalktı; soru tek cümle, iki düğme ve kapat
+        if (ad === 'soru') return `<div class="oneri apne-soru" style="margin-bottom:var(--b-2)">${ikon('ay')}<div class="esnek"><div class="satir arasi" style="align-items:flex-start;gap:var(--b-2);flex-wrap:nowrap"><b>Uyurken horluyor musun ya da gündüz çok uykulu musun?</b><button type="button" class="ipucu-x" data-apne="gec" aria-label="Soruyu kapat">${ikon('kapat', 'k')}</button></div>
+          <div class="satir" style="gap:var(--b-2);margin-top:var(--b-2)"><button class="dugme ikincil-d kucuk-d" data-apne="evet">Evet</button><button class="dugme ikincil-d kucuk-d" data-apne="hayir">Hayır</button></div></div></div>`;
         if (ad === 'doktor') return kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Uykun için doktoruna danış', sinif: 'saglik-ici',
           metin: 'Horlama ya da gündüz uykululuğu, boyun ölçün ve kilonla birlikte uyku apnesine işaret edebilir. Aile hekimine söyle; gerekirse uyku testi ister.',
           eylemler: [{ ad: 'Anladım', attr: 'data-apne="kapat"' }], not: 'Bu bir tanı değil. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.' });
@@ -104,7 +104,7 @@ export function saglikKarti() {
         : kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Tansiyonun için doktora görün', metin: esc(uyari.metin), sinif: 'saglik-ici', not: 'Bu bir tanı değil.' })) : ''}
       ${spo2 ? kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Gece oksijen değerin birkaç gecedir düşük', sinif: 'saglik-ici',
         metin: `Saatin son ${spo2.length} gece ortalama <b>%${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')}</b> ölçtü. Horlama ya da gündüz uykululuk da varsa bir doktora danış.`, not: 'Bu bir tanı değil.' }) : ''}
-      <div class="g-durumlar">${(() => {
+      ${(() => {
         const nl = (v.nabiz || []).slice(-14), nbB = nabizBandi(v.nabiz || []);
         const nbB_ = nb ? (nb.deger > nbB.ust ? 'ust' : nb.deger < nbB.alt ? 'alt' : 'aralik') : 'aralik';
         const tl = (v.tansiyon || []).slice(-14);
@@ -112,24 +112,51 @@ export function saglikKarti() {
         const ul = (v.uyku || []).slice(-14);
         const uB = uy ? (uy.saat < 7 ? 'alt' : uy.saat > 9 ? 'ust' : 'aralik') : 'aralik';
         const bugun = anahtar(), ah = adimHedefi(bugun, s), al = adimGunleri(bugun, 14, s).map((x) => x.adim || 0), ab = al.at(-1) || 0;
-        return [
-          durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
+        // Ö TUR 1 (bulgu 7): yalnız verisi olan kutular; boş olanlar tek "ekle" satırına iner (saglikSecAc)
+        const kutular = [
+          nb && durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
             mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
-          durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE,
+          tn && durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE,
             durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
             mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
-          durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy ? saatBirim(uy.saat) : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
+          uy && durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy ? saatBirim(uy.saat) : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
             mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
-          durumKarti({ e: 'adim', ad: 'Adım', deger: sayi(ab), birim: 'adım', durum: ab >= ah.hedef ? 'Hedefte' : 'Hedefin altında', b: ab >= ah.hedef ? 'aralik' : 'ust',
+          al.some(Boolean) && durumKarti({ e: 'adim', ad: 'Adım', deger: sayi(ab), birim: 'adım', durum: ab >= ah.hedef ? 'Hedefte' : 'Hedefin altında', b: ab >= ah.hedef ? 'aralik' : 'ust',
             mini: al.filter(Boolean).length >= 2 ? miniBolge(al, { bant: [ah.hedef, Math.max(ah.hedef * 1.3, ...al)], renk: '#2DB872', genislik: 128, yukseklik: 40 }) : '' }),
-        ].join('');
-      })()}</div>
+        ].filter(Boolean);
+        const eksik = [!nb && 'nabız', !tn && 'tansiyon', !uy && 'uyku'].filter(Boolean);
+        const eksikAd = eksik.join(', ').replace(/, ([^,]*)$/, ' ve $1').replace(/^./, (c) => c.toLocaleUpperCase('tr'));
+        return `${kutular.length ? `<div class="g-durumlar${kutular.length % 2 ? ' tek' : ''}">${kutular.join('')}</div>` : ''}
+          ${eksik.length ? `<div class="liste"><button class="liste-ogesi sg-ekle-satir" data-saglik-sec>${ikon('arti')}<span class="esnek"><b>${eksikAd} ekle</b><span>Elle ya da saatinden</span></span>${ikon('sag', 'k')}</button></div>` : ''}`;
+      })()}
       <div class="liste">
         ${yt ? satir('yag', 'terazi', 'Vücut yağı (tartı)', `%${ondalik(yt.yuzde)}, ${tarihYaz(yt.t, true)}${yt.kaynakAd ? `, ${esc(yt.kaynakAd)}` : ''}`) : ''}
-        ${satir('tahlil', 'hesap', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}, ${thDurum}` : 'Başlangıç kontrolü önerilir')}
-        ${satir('form', 'adim', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
+        ${satir('tahlil', 'damla', 'Kan tahlili', th ? `${tarihYaz(th.t, true)}, ${thDurum}` : 'Başlangıç kontrolü önerilir')}
+        ${satir('form', 'yuruyus', 'Form testi (aylık)', fz.ilk ? 'İlk testini yap: 5 dakika sürer' : fz.gun ? `${fz.gun} gün sonra` : 'Bu ayın testi zamanı', !fz.ilk && !fz.gun ? '<span class="rozet">Zamanı</span>' : '')}
       </div>
     </section>`;
+}
+
+// Ö TUR 1: boş sağlık ölçülerinin tek giriş satırı → hangisini ekleyeceğini seçtiren kısa alt sayfa
+export function saglikSecAc() {
+  const v = veri();
+  const secenek = [
+    ['nabiz', 'kalp', 'Dinlenik nabız', 'Sabah, kalkmadan', !v.nabiz?.length],
+    ['tansiyon', 'kalp', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
+    ['uyku', 'ay', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
+  ].filter((x) => x[4]);
+  const { sayfa, kapat } = sayfaAc({
+    baslik: 'Sağlık verisi ekle',
+    icerik: `<div class="liste">${secenek.map(([e, ik, ad, alt]) => `<button class="liste-ogesi" data-sec="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
+      <button class="dugme hayalet tam" data-hc>${ikon('saat', 'k')} Saatini bağla (Health Connect)</button>`,
+  });
+  sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-hc]')) { kapat(); setTimeout(() => import('./hcEkran.js').then((m) => m.hcAc()), 260); return; }
+    const b = e.target.closest('[data-sec]');
+    if (!b) return;
+    kapat();
+    setTimeout(() => saglikAc(b.dataset.sec), 260);
+  });
 }
 
 export function saglikAc(tur) {
