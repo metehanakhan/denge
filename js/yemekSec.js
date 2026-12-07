@@ -18,27 +18,60 @@ export function besinBul(id) {
   return store.get().ozel.find((b) => b.id === id) || FOODS.find((b) => b.id === id) || null;
 }
 let dizin = null;
+const sozler = (s) => s.split(/[^a-z0-9]+/).filter(Boolean);
+// Her besin için: s (ad + marka + kategori + arama anahtarları; eleme için), ad, adın ana sözleri (parantez dışı),
+// parantez içi sözleri ve ek sözler (foods.js `arama` alanı ve marka: "kasap köfte", "acısız kebap" gibi).
 function aramaDizini() {
   const ozel = store.get().ozel;
   if (!dizin || dizin.ozelSay !== ozel.length) {
-    dizin = { ozelSay: ozel.length, liste: tumBesinler().map((b) => ({ b, s: sade(b.ad + ' ' + (b.marka || '') + ' ' + (b.kat || '')) })) };
+    dizin = {
+      ozelSay: ozel.length,
+      liste: tumBesinler().map((b) => {
+        const ad = sade(b.ad);
+        const ek = sade((b.arama || '') + ' ' + (b.marka || ''));
+        return { b, ad, s: ad + ' ' + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ')), ek: sozler(ek) };
+      }),
+    };
   }
   return dizin.liste;
+}
+
+// Sorgunun her sözü için puan: adın ana sözüyle tam eşleşme (6) > ana sözün başı ya da parantez içi söz (4) > arama anahtarı
+// sözü ya da parantez içi söz başı (3) > adın içinde geçme ya da anahtar söz başı (2).
+// Yalnız kategoride geçen söz eler ama puan vermez. Ad sorguyla başlıyorsa ve son kullanılanlarda ise ek puan; kısa ad önde.
+// Tam söz: iyelik ekli hali de sayılır ("pilav" → "pilavı", "kebap" → "kebabı", "köfte" → "köftesi").
+const YUMUSAMA = { p: 'b', t: 'd', k: 'g' };
+function tamSoz(w, k) {
+  if (w === k || (w.startsWith(k) && /^s?[iu]$/.test(w.slice(k.length)))) return true;
+  const y = YUMUSAMA[k.at(-1)];
+  return !!y && k.length > 2 && (w === k.slice(0, -1) + y + 'i' || w === k.slice(0, -1) + y + 'u');
+}
+function sozPuani(k, x) {
+  if (x.ana.some((w) => tamSoz(w, k))) return 6;
+  if (x.ana.some((w) => w.startsWith(k))) return 4;
+  if (x.ic.includes(k)) return 4;
+  if (x.ic.some((w) => w.startsWith(k))) return 3;
+  if (x.ad.includes(k)) return 2;
+  if (x.ek.includes(k)) return 3;
+  if (x.ek.some((w) => w.startsWith(k))) return 2;
+  return 0;
 }
 
 export function ara(sorgu, sinir = 80) {
   const kelimeler = sade(sorgu).split(/\s+/).filter(Boolean);
   if (!kelimeler.length) return [];
+  const tum = kelimeler.join(' ');
+  const son = store.get().son;
   const sonuc = [];
-  for (const { b, s } of aramaDizini()) {
-    if (!kelimeler.every((k) => s.includes(k))) continue;
-    const ad = sade(b.ad);
+  for (const x of aramaDizini()) {
+    if (!kelimeler.every((k) => x.s.includes(k))) continue;
     let puan = 0;
-    if (ad.startsWith(kelimeler[0])) puan += 10;
-    if (ad.split(' ').some((w) => w.startsWith(kelimeler[0]))) puan += 5;
-    if (store.get().son.includes(b.id)) puan += 3;
-    puan -= ad.length / 40;
-    sonuc.push({ b, puan });
+    for (const k of kelimeler) puan += sozPuani(k, x);
+    if (x.ad.startsWith(tum)) puan += 4;
+    else if (x.ad.startsWith(kelimeler[0])) puan += 2;
+    if (son.includes(x.b.id)) puan += 3;
+    puan -= x.ad.length / 40;
+    sonuc.push({ b: x.b, puan });
   }
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
 }

@@ -103,9 +103,9 @@ export const HALK_AGZI = {
   sarma: 'zeytinyagli-sarma', dolma: 'biber-dolma',
   'lahana dolmasi': 'lahana-sarmasi', bamya: 'bamya-etli', enginar: 'zeytinyagli-enginar',
   'bezelye yemegi': 'kiymali-bezelye', 'izmir kofte': 'sulu-kofte', 'tavuk haslama': 'tavuk-gogsu-haslama', haslama: 'haslama-et',
-  tandir: 'kuzu-tandir', kebap: 'adana-kebap', kebab: 'adana-kebap', adana: 'adana-kebap', urfa: 'adana-kebap',
+  tandir: 'kuzu-tandir', kebap: 'adana-kebap', kebab: 'adana-kebap', adana: 'adana-kebap', urfa: 'urfa-kebap',
   'tavuk kebap': 'tavuk-sis', 'tavuk kebabi': 'tavuk-sis', 'haslama patates': 'patates-haslanmis', 'kahvalti gevregi': 'misir-gevregi',
-  'urfa kebap': 'adana-kebap', 'sis kebap': 'kuzu-sis', pirzola: 'kuzu-pirzola', 'arnavut cigeri': 'kuzu-ciger',
+  'urfa kebap': 'urfa-kebap', beyti: 'beyti-sarma', 'ali nazik': 'ali-nazik', 'sis durum': 'kuzu-sis-durum', 'sis kebap': 'kuzu-sis', pirzola: 'kuzu-pirzola', 'arnavut cigeri': 'kuzu-ciger',
   biftek: 'dana-biftek', bonfile: 'dana-biftek', kiyma: 'dana-kiyma', kusbasi: 'dana-kusbasi', kanat: 'tavuk-kanat',
   'ton baligi': 'ton-baligi-zeytinyagli', spagetti: 'makarna-sade', 'salcali makarna': 'makarna-salcali',
   'sade makarna': 'makarna-sade',
@@ -189,8 +189,8 @@ for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));
 export const HALK_SAYI = Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length
   + HALK_BIRIM.length + Object.keys(KONUSMA_SAYI).length;
 
-// Kebap ve şişte varsayılan restoran porsiyonu (1 porsiyon 180 g, foods.js); tek şiş "1 şiş" denince
-const VARSAYILAN_PORSIYON = new Set(['adana-kebap', 'kuzu-sis', 'tavuk-sis']);
+// Kebap ve şişte varsayılan restoran porsiyonu (kebapta 1 porsiyon 180 g, ciğer şişte 200 g; foods.js); tek şiş "1 şiş" denince
+const VARSAYILAN_PORSIYON = new Set(['adana-kebap', 'urfa-kebap', 'kuzu-sis', 'tavuk-sis', 'ciger-sis']);
 // Yalnız "N adet" etiketi adede bölünür ("10 adet" badem: 20 badem = 2 × 10 adet). "2 yumurtalı", "250 g paket" bölünmez.
 const adetEtiketi = (etiket) => { const m = /^(\d+)\s+adet\b/.exec(norm(etiket)); return m ? +m[1] : 1; };
 
