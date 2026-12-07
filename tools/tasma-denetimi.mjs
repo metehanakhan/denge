@@ -58,6 +58,9 @@ export const YERLER = [
     const yaz = (sec, v) => { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
     m.bedenAsistaniAc(); await bekle(400); document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await bekle(100); ${f}`)]),
   ['beden-kiyafet-ekle', 'daha', ac('/js/bedenUrunEkran.js', "m.referansEkleAc({ grup: 'pantolon' })")],
+  // Mezurasız "Bedenimi bul" (BEDEN_BUL.md): akışın üç adımı (kalıp, şekil, sonuç)
+  ...[1, 2, 3].map((n) => [`beden-bul-${n}`, 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
+    for (let i = 1; i < ${n}; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)]),
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   // Sıra 7: mutfak dersi kutusu tarif kartında (lahmacun) ve porsiyon alt sayfasında (kola)
@@ -69,6 +72,9 @@ export const YERLER = [
   ['olcum-bel', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('bel')")],
   ['olcum-kol', 'vucut', ac('/js/olcumModu.js', "m.olcumAc('kol')")],
   ['rapor', 'daha', ac('/js/raporEkran.js', 'm.raporAc()')],
+  // "Bedenimi bul" kaydedilmiş: asistanda tahmini kartlar ve pantolon tablosu (bul ayarı yazılır: listenin sonuna yakın)
+  ...['ust', 'pantolon'].map((tur) => [`beden-bul-tahmini-${tur}`, 'daha', ac('/js/bedenEkran.js', `st.store.guncelle((s) => { s.beden = { ...(s.beden || {}), bul: { karin: 'orta', gogus: 'bilmiyorum', kalca: 'bilmiyorum' } }; });
+    m.bedenAsistaniAc({ tur: '${tur}' })`)]),
   // Denetim 8 K3 (C20): 4 haneli kalan. Program 10. gün (öğrenme haftası bitti), yalnız kahvaltı 411 kcal yazılmış:
   // "1.599 kcal | 411 yenen · 2.010 hedef". Durumu değiştirdiği için listenin sonunda (sonraki yerlere sızmaz).
   ...['ogunler', 'bugun'].map((r) => [`${r}-4-haneli-kalan`, r, ac('/js/store.js', `m.store.guncelle((s) => {

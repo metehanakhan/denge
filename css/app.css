@@ -2965,10 +2965,14 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .bb-durum > span { flex: 1; min-width: 0; }
 .bb-durum > .ikon { flex: none; color: var(--mezura-kenar, var(--vurgu-yazi)); }
 .bb-durum > b { flex: none; font-weight: 650; color: var(--vurgu-yazi); }
-.rozet.bb-tahmini { background: color-mix(in srgb, var(--mezura) 16%, transparent); border-color: transparent; color: var(--metin-guclu); font-weight: 650; }
+.rozet.bb-tahmini, :root[data-tema="acik"] .rozet.bb-tahmini { background: color-mix(in srgb, var(--mezura) 18%, transparent); border: 0; box-shadow: none; color: var(--metin-guclu); font-weight: 650; }
 .beden-meta .rozet.bb-tahmini { margin-left: var(--b-1); }
 .bm-tum .bt-beden small.bt-tahmini { color: var(--metin-2); font-weight: 600; }
-.bolum-baslik .rozet.bb-tahmini { margin-left: var(--b-1); vertical-align: 2px; }
+.bolum-baslik .rozet.bb-tahmini { margin-left: var(--b-1); vertical-align: 2px; font-stretch: normal; }
+/* Tüm markalar: uzun beden adı ("4XL (60)", "60 (W44)") boşlukta kırılsın, marka adı harf harf bölünmesin */
+.bm-tum .bt-beden { white-space: normal; }
+.bm-tum .bt-beden b { display: block; line-height: 1.15; }
+.bm-tum .bm-marka-ad b { overflow-wrap: break-word; }
 
 .bb-sayfa .sayfa-govde > .yigin { gap: var(--b-4); }
 .bb-ilerleme { display: flex; gap: var(--b-2); }

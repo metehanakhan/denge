@@ -42,6 +42,9 @@ const YERLER = [
   ['beden-urune-bak', 'daha', ac('/js/bedenEkran.js', `m.bedenAsistaniAc(); await new Promise((r) => setTimeout(r, 400));
     document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await new Promise((r) => setTimeout(r, 100));
     for (const [sec, v] of [['[data-ub-a]', '53'], ['[data-ub-b]', '72']]) { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }`)],
+  // "Bedenimi bul": hamilelikte giriş yok, tahmin yapılmaz; akış doğrudan açılsa da sonuç adımı yalnız "mezurayla" der
+  ['beden-bul-sonuc', 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
+    for (let i = 1; i < 3; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)],
 ];
 const GUNLER = [3, 8, 9, 30];
 

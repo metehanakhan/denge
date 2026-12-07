@@ -105,6 +105,8 @@ export function sekilAdimi(s, d) {
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 export const profilSatiri = (p) => [`Boy ${esc(ondalik(p.boy))} cm`, `Kilo ${esc(ondalikSabit(p.kilo))} kg`, `${esc(p.yas)} yaş, profilinden`].map((x) => `<span>${x}</span>`).join(` ${AYRAC} `);
 export const TAHMIN_UYARI = 'Bunlar tahmin; mezurayla ölçersen kesinleşir.';
+// Bütün ölçüler mezurayla girilmişse tahmin kullanılmaz; sonuç yine gösterilir
+export const OLCULU_NOT = 'Ölçülerinin hepsi mezurayla girilmiş; tahmine gerek kalmadı.';
 const hucreHtml = ({ t, r }) => {
   const yok = r.durum === 'yok' || r.durum === 'olcuYok';
   // Hücrede kısa ad ("4XL (58)" → "4XL"); tam ad aria-label'da
@@ -122,10 +124,10 @@ export function sonucAdimi(s, d) {
   const olculer = TAHMIN_OLCULERI.map((m) => `<div class="bb-olcu${tahmini.includes(m) ? ' tahmini' : ''}"><dt>${esc(buyukHarf(OLCU_AD[m]))}</dt><dd>${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])} cm</dd></div>`).join('');
   return `<h3 class="bb-baslik">Bedenin</h3>
     <p class="bb-profil" data-bb-profil>${profilSatiri(p)}</p>
-    <p class="kucuk bb-not" data-bb-uyari>${ikon('bilgi', 'k')}<span>${TAHMIN_UYARI}${tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>
+    <p class="kucuk bb-not" data-bb-uyari>${ikon('bilgi', 'k')}<span>${tahmini.length ? TAHMIN_UYARI : OLCULU_NOT}${tahmini.length && tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>
     ${satirlar.length ? `<div class="kart duz bb-tablo" role="table" aria-label="Giysi türlerinde bedenin">${satirlar.map((x) => `<div class="bb-satir" role="row" data-bb-tur="${x.tur.id}"><span class="bb-tur" role="rowheader">${esc(x.tur.kisa)}</span>${x.hucreler.map(hucreHtml).join('')}</div>`).join('')}</div>`
       : '<div class="bos-durum" data-bb-tablo-yok>Bu bölümde henüz hazır beden tablosu yok. Tahmini ölçülerinle ürünün tablosuna bakabilir ya da kendi tablonu ekleyebilirsin.</div>'}
-    <p class="bolum-baslik">Ölçülerin <span class="kucuk ikincil">≈ tahmini</span></p>
+    <p class="bolum-baslik">Ölçülerin${tahmini.length ? ' <span class="kucuk ikincil">≈ tahmini</span>' : ''}</p>
     <dl class="bb-olculer">${olculer}</dl>`;
 }
 export function bulAdimHtml(s, d) {
