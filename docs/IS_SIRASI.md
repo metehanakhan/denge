@@ -291,6 +291,7 @@ Kullanıcının isteği: "Ölçüm kısmını baştan sona değerlendirip daha i
 
 ## Gönderim
 (Koordinatör onay verince buraya "GÖNDER: …" yazar.)
+- **YAYINLANDI: v1.16.0 (7 Aralık ~09:20, A; kullanıcı sohbette: "en yeni halini gönder", "4 eksik fotoğraf … yayına dahil et").** main 022fad2e (on/1.16.0 + G 391/391). Site https://metehanakhan.github.io/denge/ 1.16.0 sunuyor; APK https://github.com/metehanakhan/denge/releases/tag/v1.16.0 (Latest), imza f34f0320595120f8…, aynı. Koşular: -on 47761667627, APK 47762645343, Pages 47762641696, hepsi yeşil. Ayrıntı KOORDINATOR_NOTLARI "A — YAYINLANDI: v1.16.0".
 - **KOORDİNATÖR, 1.16.0 kalıcı yayını (17:15).** Kullanıcının 15:30 kararı geçerli: 1.16.0 kalıcı olarak canlıya alınır; koordinatör onayı beklenmez. Koordinatörün temiz kopyadaki teftişinde (on/1.15.0 f51c256, `git archive`; birim 641/642, düşen yalnız .git'siz android testi; hamile taraması temiz; 5 sekme yeni/demo/tarti-7 iki temada sorunsuz) yayından önce kapatılması gereken **iki hata** çıktı. Bunlar düzelmeden yayın yapılmaz:
   1. **8b. Üç hikâye kartı taşıyor, duman 27/28.** `hikaye-tasma --a1` 36 hata veriyor; aynı 3 kart her genişlik, tema ve profilde:
      - `gorev-tamam #1`: "Kahvaltı" ile "yazıldı" çakışıyor;

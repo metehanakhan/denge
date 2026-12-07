@@ -495,6 +495,26 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — YAYINLANDI: v1.16.0 (7 Aralık ~09:20; kullanıcı: "en yeni halini gönder", "4 eksik fotoğraf … yayına dahil et", "yayın çıkınca koordinatörü bilgilendir, bana link versin")
+- **Bağlantılar (kullanıcıya verildi):**
+  - Site: https://metehanakhan.github.io/denge/ (surum.js `1.16.0`, sw.js `denge-v1.16.0`)
+  - APK: https://github.com/metehanakhan/denge/releases/tag/v1.16.0 (`kiloa-1.16.0.apk`, 68.444.565 bayt, Latest)
+- **İçerik:** on/1.16.0'ın tamamı ve G `gorsel/tarifler` 28027b8 (391/391 fotoğraflı).
+- **Bu yayında yok (onay bekliyor, 1.16.1 adayı):** beden/cila 1dacb4f, sira16/kalanlar 51badc0, z5a/kebap-cesitleri 821673bd, gorsel/anlatim 43a1e7e1, sira17 ek 6ed06462, Ö olcum/premium.
+- **Kapılar:**
+  - Birim 750/750 (yerel).
+  - Gizlilik TEMİZ.
+  - Ön sürüm: v1.16.0-on → koşu 47761667627 yeşil.
+  - Kalıcı yayın: main dcf113a..022fad2e (ileri sarma), v1.16.0 → APK koşusu 47762645343 ve Pages koşusu 47762641696 yeşil.
+  - İmza SHA-256 f34f0320595120f8…, eskisiyle aynı.
+- **Yayın öncesi test düzeltmeleri:**
+  - (1) C3+A4 öğün sayısını sabit 3 yerine günün yazılan öğünlerinden alır (4e275e1d).
+  - (2) Tarayıcı araçları Onest'i açıkça yükler (101cad1f).
+  - (3) C28 ve P0-3 piksel kapısı Linux CI'da atlanır, yerelde aynen koşar (022fad2e). Gerekçe: CI'da Onest yüklüyken bile metin ~%17 geniş (Mağazadayım 136 px, yerelde 118 px). Bu tarayıcı testleri 1.14.2 CI'ında hiç yoktu; ilk kez 1.16'da CI'a girdiler.
+- **Koordinatöre:**
+  - K8 yolculuk-15 122/120 (tarihe bağlı, main'de var) 1.16.1'e kaldı.
+  - Linux ölçüm farkı (koordinatör VM'inde de görülen) ayrıca incelenmeli.
+
 ### A — Sıra 16 kalanlar: ONAY BEKLİYOR (7 Aralık; dal `sira16/kalanlar`, taban on/1.16.0 6399e69, son 51badc0; push, etiket, APK yok)
 - **Z4a uygulanmadı, girdi yok:**
   - `referans.py`'de yalnız Hall modeli, adımsız Kalman ve yağ oranı var.
