@@ -292,7 +292,7 @@ function wZafer(w) {
   const bas = el('div', 'mb-w-bas');
   // 1.17 kutlama anı: başlık anın adı ("−5 kg", "30 günlük seri"), altında yıldız parıltısı
   if (w.kutlama) { const y = el('span', 'mb-kutlama-isik'); y.setAttribute('aria-hidden', 'true'); k.append(y); }
-  bas.append(el('b', '', w.baslik || (w.seri >= 2 ? `${w.seri} gündür kayıttasın` : 'Bu hafta')), el('span', 'mb-w-deger', 'son 7 gün'));
+  bas.append(el('b', '', w.baslik || (w.seri >= 2 ? `${w.seri} gündür kayıttasın` : 'Bu hafta')), el('span', 'mb-w-deger', w.etiket || 'son 7 gün'));
   const h = el('div', 'mb-hafta');
   for (const g of w.gunler) {
     const d = el('span', `mb-gun${g.dolu ? ' dolu' : ''}${g.bugun ? ' bugun' : ''}`);

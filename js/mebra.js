@@ -1364,7 +1364,7 @@ export function kutlamaCevabi(s, { simdi = new Date() } = {}) {
   const a = anahtar(simdi);
   const an = A.kutlamaBekleyen(s, a, 'm');
   if (!an) return null;
-  return { metin: an.metin, w: { ...zaferWidget(s, a, seri(s, a).gun), baslik: an.baslik, alt: an.metin, kutlama: true }, kayit: A.kutlamaKaydi(an, 'm', a), id: an.id };
+  return { metin: an.metin, w: { ...zaferWidget(s, a, seri(s, a).gun), baslik: an.baslik, etiket: 'son 7 günkü kayıtların', alt: an.metin, kutlama: true }, kayit: A.kutlamaKaydi(an, 'm', a), id: an.id };
 }
 // Sabah (dünün) ve akşam (bugünün) kısa özeti; "özetleri kapat" ile susar
 export function selamOzeti(s, d, simdi = new Date()) {
