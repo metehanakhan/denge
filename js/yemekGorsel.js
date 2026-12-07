@@ -91,11 +91,11 @@ export const YEMEK_GORSELLERI = {
   'ispanak-zeytinyagli': { alt: 'Kâsede ıspanak, pilav ve mercimek, tam üstten', foto: 'Elizabeth Ntalalai', temsili: true },
   'zeytinyagli-pirasa': { alt: 'Beyaz tabakta zeytinyağlı pırasa, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // tabak kadraj kenarında; daire iç tabaktan
   'zeytinyagli-enginar': { alt: 'Beyaz tabakta zeytinyağlı enginar, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
-  'zeytinyagli-kabak': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'zeytinyagli-kabak': { dosya: 'zeytinyagli-pirasa' }, // temsilî: zeytinyağlı pırasa
   'kiymali-bezelye': { alt: 'Kâsede kıymalı bezelye ve patates, tam üstten', foto: 'Laura oliveira' },
   'kiymali-patates': { dosya: 'kiymali-bezelye' }, // temsilî: bezelyeli ve patatesli kıymalı yemek
   'hunkar-begendi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  iskender: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  iskender: { dosya: 'pilav-ustu-doner' }, // temsilî: pilav üstü döner
   'tas-kebabi': { alt: 'Kâsede etli, salçalı yahni, tam üstten', foto: 'Pexels User', temsili: true },
   'sulu-kofte': { alt: 'Beyaz tabakta İzmir köfte, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda)
   'patlican-kizartmasi': { alt: 'Gri tabakta patlıcan kızartması, tam üstten', foto: 'Polina Tankilevitch' },
@@ -384,6 +384,17 @@ export const YEMEK_GORSELLERI = {
   'kuru-fasulye-cig': { alt: 'Tabakta kuru fasulye, tam üstten', foto: 'Valereee', lisans: 'CC BY-SA 4.0' },
   'mayonez-light': { dosya: 'mayonez' }, // temsilî: mayonez
   'yarim-ekmek-doner': { dosya: 'balik-ekmek' }, // temsilî: ekmek arası balık
+  'tahin-pekmez': { dosya: 'pekmez' }, // temsilî: pekmez
+  'nar-eksisi': { dosya: 'pekmez' }, // temsilî: koyu şurup
+  'tavuk-but-cig': { dosya: 'tavuk-gogsu-cig' }, // temsilî: çiğ tavuk göğsü
+  'dana-kusbasi-cig': { dosya: 'dana-kiyma-cig' }, // temsilî: çiğ kıyma
+  'barbunya-cig': { dosya: 'kuru-fasulye-cig' }, // temsilî: kuru fasulye
+  'somon-fume': { dosya: 'somon-izgara' }, // temsilî: ızgara somon
+  kokorec: { dosya: 'balik-ekmek' }, // temsilî: ekmek arası balık
+  krema: { dosya: 'yogurt-tam-yagli' }, // temsilî: kâsede yoğurt
+  tahin: { dosya: 'fistik-ezmesi' }, // temsilî: fıstık ezmesi
+  semizotu: { dosya: 'roka' }, // temsilî: roka
+  gazoz: { dosya: 'meyveli-soda' }, // temsilî: meyveli soda
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır

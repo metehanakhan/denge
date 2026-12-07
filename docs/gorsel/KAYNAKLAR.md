@@ -267,6 +267,19 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `mayonez-light` | `mayonez` fotoğrafı | fotoğrafta mayonez |
 | `kofte-ekmek` | `balik-ekmek` fotoğrafı | fotoğrafta ekmek arası balık |
 | `yarim-ekmek-doner` | `balik-ekmek` fotoğrafı | fotoğrafta ekmek arası balık |
+| `tahin-pekmez` | `pekmez` fotoğrafı | fotoğrafta pekmez |
+| `nar-eksisi` | `pekmez` fotoğrafı | fotoğrafta koyu şurup |
+| `tavuk-but-cig` | `tavuk-gogsu-cig` fotoğrafı | fotoğrafta çiğ tavuk göğsü |
+| `dana-kusbasi-cig` | `dana-kiyma-cig` fotoğrafı | fotoğrafta çiğ kıyma |
+| `barbunya-cig` | `kuru-fasulye-cig` fotoğrafı | fotoğrafta kuru fasulye |
+| `somon-fume` | `somon-izgara` fotoğrafı | fotoğrafta ızgara somon |
+| `kokorec` | `balik-ekmek` fotoğrafı | fotoğrafta ekmek arası balık |
+| `iskender` | `pilav-ustu-doner` fotoğrafı | fotoğrafta pilav üstü döner |
+| `krema` | `yogurt-tam-yagli` fotoğrafı | fotoğrafta kâsede yoğurt |
+| `tahin` | `fistik-ezmesi` fotoğrafı | fotoğrafta fıstık ezmesi |
+| `semizotu` | `roka` fotoğrafı | fotoğrafta roka |
+| `zeytinyagli-kabak` | `zeytinyagli-pirasa` fotoğrafı | fotoğrafta zeytinyağlı pırasa |
+| `gazoz` | `meyveli-soda` fotoğrafı | fotoğrafta meyveli soda |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
