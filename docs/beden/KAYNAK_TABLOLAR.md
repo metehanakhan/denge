@@ -80,7 +80,7 @@ Resmî rehberler otomatik erişimle açılmaya çalışıldı. **Yalnızca Nike 
 | EN 13402 | üst | standart | Bel = göğüs − 12. |
 | Türkiye genel | üst, takım | yaklaşık | Takım: ceket no ≈ göğüs ÷ 2, bel ≈ göğüs − 12. |
 
-Bulunamayan / eklenmeyen: DeFacto, Colin's, Trendyol, Kiğılı, Altınyıldız (tablo yok; takım elbise için "Türkiye genel"), Uniqlo, Massimo Dutti, Puma (yalnızca dönüşüm, cm yok), Pull&Bear (kaynaktaki değerler bozuk), Decathlon (ürüne göre değişiyor). Kadın tabloları bulunamadı; kullanıcı "Kendi tablonu ekle" ile girebilir.
+Bulunamayan / eklenmeyen (30 Kasım durumu; çoğu 7 Aralık'ta eklendi, aşağıya bak): DeFacto, Colin's, Trendyol, Kiğılı, Altınyıldız (tablo yok; takım elbise için "Türkiye genel"), Uniqlo, Massimo Dutti, Puma (yalnızca dönüşüm, cm yok), Pull&Bear (kaynaktaki değerler bozuk), Decathlon (ürüne göre değişiyor). Kadın tabloları bulunamadı; kullanıcı "Kendi tablonu ekle" ile girebilir.
 
 ## Genişletme: kadın tabloları ve yeni markalar (Code, 7 Aralık 2026)
 
@@ -132,4 +132,5 @@ Bulunamayan (7 Aralık):
 - **Türkiye genel kadın jean:** derlemedeki "Kadın Denim" satırı yanlış etiketli (bel değerleri "Boyun" başlığı altında), alınmadı.
 - **Adidas resmî:** tüm bölge siteleri 403; değerler bayi kopyası. Kadın büyük beden 1X–4X (bergfreunde) XL/XXL ile çakıştığı için alınmadı.
 - Kadın takım çoğu markada ayrı değil (üst tablosu); erkek takım yalnız Zara, H&M, ASOS, LCW, Jack & Jones'ta.
+- Davranışa etkisi: H&M (varsayılan favori) artık erkek pantolon tablosu taşıdığı için beden yolculuğu H&M pantolon geçişini de kutlar. Beden takvimi türün bütün markalarını taradığından 22 markada sınıra yakın biri neredeyse hep çıkar; "hedef kilonda da bu bedendesin" mesajı daha seyrek görünür (sınama hedefi 117,9 kg'a çekildi). Takvimi favorilerle sınırlamak ayrı bir tasarım kararı.
 - Gömlek yakası: LCW, Koton, Trendyol, U.S. Polo Assn., H&M, Levi's'te var; Zara (3. taraf), Jack & Jones (dönüşüm) yaklaşık. Uniqlo, DeFacto, Puma, Decathlon'da yok.
