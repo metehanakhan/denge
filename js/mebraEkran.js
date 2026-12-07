@@ -347,7 +347,7 @@ function kur() {
     kaydir();
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
     isaretBitir(mini);
-    if (c.kayit) titret(12);
+    if (c.kayit && c.kayit.tip !== 'ders') titret(12); // görülen ders kaydı veri değil; titreşmez
     if (RUH[c.tepki]) T.antik(RUH[c.tepki]);
     await bekle(650);
     T.yuz('bos'); T.kirp();

@@ -24,6 +24,7 @@ import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni, menuTavanlari } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
+import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -48,7 +49,7 @@ export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', nedenOneri: 'bugun', su: 'bugun', ogunDurum: 'bugun',
   yazKayit: 'yemek', disarida: 'yemek', disaridaSecim: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
-  kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
+  ders: 'kavram', dersDevam: 'kavram', kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
   rehberFoto: 'rehber', rehberHatirlatma: 'rehber', rehberYedek: 'rehber', rehberTarti: 'rehber', rehberOgun: 'rehber', rehberSu: 'rehber', rehberHareket: 'rehber', rehberAyar: 'rehber', rehberBeden: 'rehber',
   olcuGir: 'olcu',
@@ -137,7 +138,7 @@ export const KELIMELER = {
 // Niyetin örnek sorusu: "Bunu mu demek istedin?" çipleri ve öneriler
 export const ORNEK = {
   bugunNe: 'Bugün ne yapayım?', kalanKalori: 'Kaç kalorim kaldı?', su: 'Suyum ne durumda?', ogunDurum: 'Bugün ne yedim?',
-  disarida: 'Dışarıda ne yesem?', tarifOner: 'Ne pişireyim?', tarifDetay: 'Mercimek çorbası tarifi', kacKalori: 'Mercimek çorbası kaç kalori?', protein: 'Protein nereden alırım?', ogunFikri: 'Ara öğün fikri',
+  ders: 'Bana bir şey öğret', disarida: 'Dışarıda ne yesem?', tarifOner: 'Ne pişireyim?', tarifDetay: 'Mercimek çorbası tarifi', kacKalori: 'Mercimek çorbası kaç kalori?', protein: 'Protein nereden alırım?', ogunFikri: 'Ara öğün fikri',
   kiloTrend: 'Kilom nasıl gidiyor?', haftalikOrt: 'Haftalık ortalamam ne?', durgunluk: 'Neden kilo vermiyorum?', suTutma: 'Tartı neden arttı?', hedefTarih: 'Hedefime ne zaman ulaşırım?',
   kavramKalori: 'Kalori nedir?', kaloriAcigi: 'Kalori açığı ne?', tdee: 'TDEE nedir?', bmr: 'BMR nedir?', taban: 'Neden daha az yemiyorum?', makro: 'Makro nedir?', ogrenmeHaftasi: 'Öğrenme haftası ne?', sodyum: 'Tuz neden önemli?',
   seri: 'Serim kaç gün?', zafer: 'Küçük zaferlerim', zorGun: 'Bugün çok yedim',
@@ -180,7 +181,7 @@ const IPUCU = [
 const ZAMAN = [[/(^| )yarin( |$|a|da|ki)/, 'yarin'], [/(^| )dun( |$|ku)/, 'dun'], [/(^| )(bu hafta|haftaya|hafta)( |$)/, 'hafta']];
 // Zamanla tekrar sorulabilen niyetler ("peki ya yarın?")
 const ZAMANLI = new Set(['kalanKalori', 'su', 'ogunDurum', 'bugunNe', 'tarifOner', 'protein', 'kiloTrend']);
-const TEKRARLI = new Set(['saka', 'birSeySoyle', 'tarifOner', 'ogunFikri']);
+const TEKRARLI = new Set(['saka', 'birSeySoyle', 'tarifOner', 'ogunFikri', 'ders']);
 // Öneriden sonra "neden?": son önerinin gerekçesi (bağlamda neden kaydı varsa; yoksa beden motorunun "neden" niyeti)
 const NEDEN_SORU = /^(peki )?(neden|niye|nicin|neden ki|niye ki|neden bunlar|neden bunu|neden bu|niye bunlar|niye bunu|bunlari neden|bunu neden|neden onerdin|niye onerdin|neden bunlari onerdin|neden bunu onerdin|bunu neden onerdin|bunlari neden onerdin|gerekcen ne|gerekce|neden boyle|neden oyle|nedenini acikla|nedenini soyle)$/;
 const ONAY = new Set(['tamam', 'tmm', 'ok', 'okey', 'peki', 'olur', 'evet', 'he', 'hi hi', 'aynen', 'anladim', 'tamamdir', 'oldu', 'iyi', 'guzel', 'super', 'harika']);
@@ -269,6 +270,9 @@ export function anla(metin, baglam = {}, s = store.get()) {
     const r = yazarakKalemler(adsiz);
     if (r.kalemler.length) return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: r };
   }
+  // Mini dersler (js/mebraDers.js): "bana bir şey öğret", "bugünün dersi", "mini ders", "tuz dersi"; dersin ardından "devamı"
+  if (baglam.ders && DERS_DEVAM.test(v.n)) return sonuc_('dersDevam', { takip: false });
+  if (!/(^| )tarif/.test(v.n)) { const di = dersIstegi(v.n); if (di) return sonuc_('ders', { takip: false, ders: di }); }
   // Dışarıda yemek ("kebapçıdayım, ne yesem", "restorandayım", "fast food yiyeceğim"): mekân türüne göre hafif seçimler.
   // Kalori ve tarif soruları buraya gelmez ("Adana kebap kaç kalori", "kebap tarifi"); mekân sorulduysa tek kelime yeter.
   if (!KALORI_SORU.test(v.n) && !TARIF_ISTEK.test(v.n)) {
@@ -635,6 +639,45 @@ export function nedenCumleleri(n) {
 }
 
 const CEVAP = {
+  // Mini ders: dersler.js'teki 15 dersten biri; özet (ilk cümle) mesajda, kalanı ve "Bugün dene" kartta "Devamı" ile.
+  // Görülen dersler s.mebra.ders'e (kayıt { tip: 'ders' }); sıradaki ders görülmemiş ilk ders; kayıt modunda nötr metin.
+  ders(s, a, X) {
+    const di = a.ders || { tur: 'sira' };
+    if (di.tur === 'kavram' && CEVAP[di.kavram]) {
+      const c = CEVAP[di.kavram](s, a, X);
+      return { ...c, metin: `${X.sec('dersKavram', ['Bunun için ayrı bir mini dersim yok; kavramı kısaca anlatayım.', 'Bu konuda mini dersim yok ama kısaca anlatabilirim.'])} ${c.metin}`, ciplar: c.ciplar?.length ? c.ciplar : ['Bana bir şey öğret'] };
+    }
+    const kayit = kayitModu(s.profil);
+    const gorulen = s.mebra?.ders || [];
+    const adim = ['Ders listesine baktım'];
+    let no = null, giris = null;
+    if (di.tur === 'konu') { no = di.no; adim.push('Sorduğun konunun dersini buldum'); }
+    else if (di.tur === 'bugun') {
+      no = bugununDersNo(s, anahtar(X.simdi));
+      if (no) { const d0 = dersParcalari(no, { kayit }); giris = `Bugünün dersi “${d0.baslik}”:`; adim.push('Planındaki günün dersini aldım'); }
+      else adim.push('Planın başlamamış; sıradaki derse geçtim');
+    }
+    let hepsi = false;
+    if (!no) {
+      const r = siradakiDers(gorulen);
+      no = r.no; hepsi = r.hepsi;
+      adim.push(hepsi ? `${DERS_SAYISI} dersin hepsini görmüşsün; en eskisini seçtim` : gorulen.length ? `Gördüğün ${gorulen.length} dersi atladım` : 'İlk dersten başladım');
+    }
+    const d = dersParcalari(no, { kayit });
+    if (!giris) giris = di.tur === 'konu' ? `“${d.baslik}” dersi:` : hepsi ? `${DERS_SAYISI} dersin hepsini gördün; en eskisini tazeleyelim, “${d.baslik}”:` : X.sec('dersSira', [`Sıradaki mini ders “${d.baslik}”:`, `Kısa bir ders: “${d.baslik}”.`]);
+    adim.push('Dersi kısa özetledim');
+    return C(`${giris} ${d.ozet}`, {
+      w: { tip: 'ders', no: d.no, baslik: d.baslik, toplam: DERS_SAYISI, devam: birimBag(d.devam), dene: birimBag(d.dene) },
+      kayit: { tip: 'ders', no: d.no }, dersNo: d.no, adimlar: adim, tepki: 'mutlu',
+      ciplar: ['Sıradaki ders', di.tur === 'bugun' ? 'Bugün ne yapayım?' : 'Bugünün dersi'],
+    });
+  },
+  // Dersin ardından yazılan "devamı": kalan cümleler ve "Bugün dene"
+  dersDevam(s, a, X) {
+    const d = dersParcalari(X.b.ders, { kayit: kayitModu(s.profil) });
+    if (!d) return CEVAP.ders(s, { ...a, ders: { tur: 'sira' } }, X);
+    return C(`${d.devam ? `${d.devam} ` : ''}Bugün dene: ${d.dene}`, { adimlar: ['Dersin kalanını açtım'], ciplar: ['Sıradaki ders', 'Bugün ne yapayım?'] });
+  },
   // "Neden?": son önerinin gerekçesi (öneriyi üreten cevabın bağlama bıraktığı neden kaydından)
   nedenOneri(s, a, X) {
     const n = X.b.nedenZorla || X.b.neden;
@@ -1525,7 +1568,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik'].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
     b: bYeni,
-    niyet: ['belirsiz', 'bilinmeyen', 'selam', 'tesekkur', 'veda', 'nedenOneri'].includes(sonuc.niyet) ? baglam.niyet ?? null : sonuc.niyet,
+    niyet: ['belirsiz', 'bilinmeyen', 'selam', 'tesekkur', 'veda', 'nedenOneri', 'dersDevam'].includes(sonuc.niyet) ? baglam.niyet ?? null : sonuc.niyet,
     alan: ALAN[sonuc.niyet] || (a.motor === 'beden' ? 'beden' : null),
     bekleyen: sonuc.bekleyen || null,
     ardBilinmeyen: sonuc.niyet === 'bilinmeyen' ? (sonuc.baglam?.ardBilinmeyen ?? 1) : 0,
@@ -1536,6 +1579,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     menuK: sonuc.menuK || baglam.menuK || null,
     // Son önerinin gerekçesi: yazarak "neden?" sorulursa buradan; gerekçe yoksa null (çip de çıkmaz)
     neden: sonuc.neden || (sonuc.niyet === 'nedenOneri' ? baglam.neden || null : null),
+    // Son mini ders: hemen ardından yazılan "devamı" için
+    ders: sonuc.dersNo || null,
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
@@ -1622,6 +1667,7 @@ export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 4
 // Mebra ayarı (özetler) ya da beden kaydı
 export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
+  if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   B.kayitUygula(s, k);
 }
 export const sadelestir = B.sadelestir;

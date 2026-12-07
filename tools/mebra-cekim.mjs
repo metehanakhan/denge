@@ -55,6 +55,9 @@ export const EKRANLAR = [
   // 1.17 (ONAY BEKLİYOR): öneri cevabının altındaki "Neden?" çipi ve dokununca gelen gerekçe
   { id: 'neden-cip', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} ${enAlt}` },
   { id: 'neden', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} { const b = ${sonKart('.mb-neden')}; b[b.length - 1]?.click(); } ${ms(5500)} ${enAlt}` },
+  // 1.17 (ONAY BEKLİYOR): mini ders; kısa özet ve kart, "Devamı" ile kalan cümleler ve "Bugün dene"
+  { id: 'ders', hazirla: `${ac} ${sor('Bana bir şey öğret')} ${enAlt}` },
+  { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));

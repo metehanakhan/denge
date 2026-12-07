@@ -616,6 +616,29 @@ function wDisarida(w, x) {
   return k;
 }
 
+// ---------- Mini ders (1.17): başlık, "Ders n / 15"; "Devamı" kalan cümleleri ve "Bugün dene"yi açar (bir kez, kalıcı) ----------
+function wDers(w, x) {
+  if (!w.baslik) return null;
+  const k = el('div', 'mb-w mb-w-ders');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik), el('span', 'mb-w-deger', `Ders ${w.no} / ${w.toplam}`));
+  k.append(bas);
+  const dene = () => { const d = el('p', 'mb-ders-dene'); d.append(el('span', '', 'Bugün dene:'), document.createTextNode(` ${w.dene}`)); return d; };
+  if (w.acik) {
+    if (w.devam) k.append(el('p', 'mb-w-not', w.devam));
+    k.append(dene());
+    return k;
+  }
+  const b = el('button', 'mb-w-ikinci', 'Devamı'); b.type = 'button';
+  k.append(b);
+  b.addEventListener('click', async () => {
+    b.remove();
+    x.kaydet?.({ acik: true });
+    if (w.devam) { const p = el('p', 'mb-w-not'); k.append(p); await x.akit(p, w.devam); }
+    const d = dene(); k.append(d); belirt([d]);
+  });
+  return k;
+}
+
 // ---------- Özet: başlık ve satır satır değerler ----------
 function wOzet(w) {
   if (!w.satirlar?.length) return null;
@@ -655,7 +678,7 @@ function wAlisveris(w, x) {
   return k;
 }
 
-const KARTLAR = { alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, disarida: wDisarida, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+const KARTLAR = { ders: wDers, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, disarida: wDisarida, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

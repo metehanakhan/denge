@@ -230,3 +230,103 @@ test('neden: kayıt modunda (hamilelik) gerekçelerde kilo verme ve kalori sın�
     }
   });
 });
+
+// ---------- 3. Mini dersler ----------
+const Dr = await import('../js/dersler.js');
+const MD = await import('../js/mebraDers.js');
+// Cevap metni birimBag'den geçer (bölünmez boşluk, U+2060 birleştirici); karşılaştırmada düz metin
+const duz = (t) => String(t ?? '').replace(/⁠/g, '').replace(/[  ]/g, ' ');
+const gorulenSifirla = () => store.guncelle((x) => { if (x.mebra) delete x.mebra.ders; });
+// Kart yalnız dersler.js'ten: özet + devam = dersin metni, "Bugün dene" aynı
+function dersTutarli(c, kayit = false) {
+  const d = Dr.ders(c.w.no, { kayit });
+  assert.equal(c.w.tip, 'ders');
+  assert.equal(c.w.baslik, d.baslik);
+  assert.equal(c.w.toplam, Dr.DERS_SAYISI);
+  assert.equal(duz(c.w.dene), duz(d.dene));
+  const ozet = c.metin.slice(c.metin.indexOf(':') + 1).trim().replace(/^“[^”]*”\.\s*/, '');
+  const birlesik = duz(`${c.metin} ${c.w.devam}`);
+  assert.ok(birlesik.includes(duz(d.metin).split(/(?<=[.!?])\s+/)[0]), `özet dersin ilk cümlesi: ${c.metin}`);
+  if (c.w.devam) assert.ok(duz(d.metin).endsWith(duz(c.w.devam)), `devam dersin kalanı: ${c.w.devam}`);
+  assert.ok(ozet.length > 0);
+  return d;
+}
+
+test('ders: tetikleyiciler ders açar; konu derse, kavram kavram cevabına; "matematik dersi" ve tarif istemi ders değil', () => {
+  gorulenSifirla();
+  for (const q of ['Bana bir şey öğret', 'Bugünün dersi', 'Mini ders', 'Sıradaki ders', 'Başka ders', 'Yeni bir şey öğrenmek istiyorum', 'Kısa bir ders ver', 'öğret']) {
+    const [c] = konus([q]);
+    assert.equal(c.niyet, 'ders', q);
+    dersTutarli(c);
+    assert.deepEqual(c.kayit, { tip: 'ders', no: c.w.no }, q);
+  }
+  const KONU = { 'Tuz dersi': 6, 'Protein dersi': 4, 'Lahmacun dersi': 9, 'Çay dersi': 3, 'Bana yağı öğret': 1, 'Uyku dersi': 13, 'Dışarıda yemek dersi': 8, 'Porsiyon dersi': 12, 'Tartı dersi': 14 };
+  for (const [q, no] of Object.entries(KONU)) {
+    const [c] = konus([q]);
+    assert.equal(c.niyet, 'ders', q);
+    assert.equal(c.w.no, no, q);
+    dersTutarli(c);
+  }
+  for (const [q, re] of [['Kalori açığı dersi', /Kalori açığı/], ['Kalori dersi', /Kalori, yediğin/], ['TDEE dersi', /TDEE/]]) {
+    const [c] = konus([q]);
+    assert.equal(c.niyet, 'ders', q);
+    assert.match(c.metin, /mini dersim yok/, q);
+    assert.match(c.metin, re, q);
+    assert.equal(c.kayit, null, `${q}: kavram görülen derse yazılmaz`);
+  }
+  for (const q of ['Matematik dersi', 'Dersim var', 'Ders çalışmam lazım', 'Kısır tarifi öğret', 'Tuz neden önemli?', 'Protein nereden alırım?']) assert.notEqual(konus([q])[0].niyet, 'ders', q);
+});
+
+test('ders: "Devamı" kalan cümleleri ve "Bugün dene"yi verir; "başka" sıradaki ders', () => {
+  gorulenSifirla();
+  const [c, dv, b] = konus(['Bana bir şey öğret', 'Devamı', 'başka']);
+  const d = dersTutarli(c);
+  assert.equal(dv.niyet, 'dersDevam');
+  assert.ok(duz(dv.metin).includes(duz(`Bugün dene: ${d.dene}`)), dv.metin);
+  if (c.w.devam) assert.ok(duz(dv.metin).startsWith(duz(c.w.devam)), dv.metin);
+  assert.equal(b.niyet, 'ders');
+  // "devamı" yalnız dersin hemen ardından
+  assert.notEqual(konus(['Merhaba', 'Devamı'])[1].niyet, 'dersDevam');
+});
+
+test('ders: görülenler s.mebra.ders\'e yazılır; sıradaki görülmemiş ilk ders, hepsi görülünce en eskisi; bugünün dersi planla aynı', () => {
+  gorulenSifirla();
+  const sira = [];
+  for (let i = 0; i < Dr.DERS_SAYISI + 2; i++) {
+    const [c] = konus(['Sıradaki ders']);
+    sira.push(c.w.no);
+    store.guncelle((x) => M.kayitUygula(x, c.kayit));
+  }
+  assert.deepEqual(sira.slice(0, Dr.DERS_SAYISI), Dr.GUN_SIRASI, 'ilk tur planın sırası');
+  assert.equal(new Set(sira.slice(0, Dr.DERS_SAYISI)).size, Dr.DERS_SAYISI, '15 farklı ders');
+  assert.deepEqual(sira.slice(Dr.DERS_SAYISI), Dr.GUN_SIRASI.slice(0, 2), 'hepsi görülünce en eski görülen');
+  const l = s().mebra.ders;
+  assert.ok(Array.isArray(l) && l.length === Dr.DERS_SAYISI && l.every((x) => Number.isInteger(x)), 'küçük liste: yalnız numaralar');
+  assert.ok(JSON.stringify(l).length < 60);
+  // Tekrar görülen sona taşınır
+  assert.deepEqual(MD.gorulenEkle([1, 2, 3], 1), [2, 3, 1]);
+  // Bugünün dersi: Planım ile aynı (program günü → gununDersi)
+  const g = s().program?.baslangic ? Math.round((new Date(anahtar(SIMDI)) - new Date(s().program.baslangic)) / 86400000) + 1 : null;
+  const [bc] = konus(['Bugünün dersi']);
+  assert.equal(bc.w.no, Dr.gununDersi(g).no);
+  assert.match(bc.metin, /^Bugünün dersi/);
+  gorulenSifirla();
+});
+
+test('ders: kayıt modunda (hamilelik) dersler.js\'in nötr metinleri; kilo verme dili yok', () => {
+  gorulenSifirla();
+  kayitModundaIken(() => {
+    for (const no of Dr.GUN_SIRASI) {
+      const q = `${Dr.ders(no, { kayit: true }).baslik} dersi`;
+      const c = M.cevapla('Sıradaki ders', s(), {}, SAAT);
+      store.guncelle((x) => M.kayitUygula(x, c.kayit));
+      assert.equal(c.niyet, 'ders', q);
+      dersTutarli(c, true);
+      const [, dv] = konus(['Bana bir şey öğret', 'Devamı']);
+      assert.deepEqual(tara([c.metin, c.w.devam, c.w.dene, dv.metin, ...c.ciplar].join('\n')), [], `${c.w.no}: ${c.metin} ${c.w.devam}`);
+    }
+    assert.match(konus(['Kas dersi'])[0].w.devam || konus(['Kas dersi'])[0].metin, /doktor/);
+    assert.match(konus(['Kalori açığı dersi'])[0].metin, /doktor/);
+  });
+  gorulenSifirla();
+});
