@@ -48,6 +48,13 @@ export const EKRANLAR = [
   { id: 'menu', hazirla: `${ac} ${sor('Yarının menüsü', 6000)} ${enAlt}` },
   { id: 'alisveris', hazirla: `${ac} ${sor('Yarının menüsü', 6000)} ${sor('Alışveriş listesi')} ${enAlt}` },
   { id: 'aliskanlik', hazirla: `${ac} ${sor('Alışkanlıklarım neler?')} ${enAlt}` },
+  // 1.17 (117/beden): mağaza modu, hedef kıyafet, kutlama, ruh hâli
+  { id: 'magaza', hazirla: `${ac} ${sor("Şu an LCW'deyim")} ${enAlt}` },
+  { id: 'hedef-kiyafet', hazirla: `${ac} ${sor('Hedefim L beden gömlek')} ${ms(900)} ${enAlt}` },
+  { id: 'kutlama', hazirla: `${ac} ${ms(900)}` },
+  { id: 'ruh-hali', hazirla: `${ac} ${sor('Ruh hâlimi kaydet')} ${ms(900)} ${enAlt}` },
+  { id: 'ruh-kaydi', hazirla: `${ac} ${sor('Ruh hâlimi kaydet')} ${ms(900)} { const c = [...document.querySelectorAll('.mb-cip')].find((x) => x.textContent === 'Keyifsiz'); c?.click(); } ${ms(4500)} ${enAlt}` },
+  { id: 'ipucu-kutlama', hazirla: `${kose} { const T = await import('/js/mebraTop.js'); const { store } = await import('/js/store.js'); store.sessiz((s) => { if (s.mebra) delete s.mebra.ipucu; }); await T.ipucuGoster(); } ${ms(900)}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));

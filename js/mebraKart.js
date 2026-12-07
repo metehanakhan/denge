@@ -288,9 +288,11 @@ function wAcik(w, x) {
 
 // ---------- Seri: son 7 gün; kayıt günleri degrade top, bugün kesikli nabız halkası ----------
 function wZafer(w) {
-  const k = el('div', 'mb-w mb-w-zafer');
+  const k = el('div', `mb-w mb-w-zafer${w.kutlama ? ' kutlama' : ''}`);
   const bas = el('div', 'mb-w-bas');
-  bas.append(el('b', '', w.seri >= 2 ? `${w.seri} gündür kayıttasın` : 'Bu hafta'), el('span', 'mb-w-deger', 'son 7 gün'));
+  // 1.17 kutlama anı: başlık anın adı ("−5 kg", "30 günlük seri"), altında yıldız parıltısı
+  if (w.kutlama) { const y = el('span', 'mb-kutlama-isik'); y.setAttribute('aria-hidden', 'true'); k.append(y); }
+  bas.append(el('b', '', w.baslik || (w.seri >= 2 ? `${w.seri} gündür kayıttasın` : 'Bu hafta')), el('span', 'mb-w-deger', w.etiket || 'son 7 gün'));
   const h = el('div', 'mb-hafta');
   for (const g of w.gunler) {
     const d = el('span', `mb-gun${g.dolu ? ' dolu' : ''}${g.bugun ? ' bugun' : ''}`);
@@ -298,7 +300,8 @@ function wZafer(w) {
     d.append(el('i'), el('small', '', g.ad));
     h.append(d);
   }
-  k.append(bas, h, el('span', 'mb-w-alt', w.alt));
+  k.append(bas, h);
+  if (w.alt) k.append(el('span', 'mb-w-alt', w.alt));
   if (!azalt()) h.querySelectorAll('.mb-gun.dolu i').forEach((z, i) => z.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 380, delay: 120 + i * 70, fill: 'backwards', easing: 'ease-out' }));
   return k;
 }
@@ -623,7 +626,29 @@ function wAlisveris(w, x) {
   return k;
 }
 
-const KARTLAR = { alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+// ---------- Hedef kıyafet (1.17, 117/beden): ölçü başına şimdiki → hedef aralık, ilerleme çubuğu ve kalan cm ----------
+// Metinler ve oran js/mebraAnlar.js hedefKarti'nda biçimlenir (motorun aralıkları); kart yalnız basar.
+function wHedefKiyafet(w) {
+  const k = el('div', `mb-w mb-w-hedef${w.ulasti ? ' ulasti' : ''}`);
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik), el('span', 'mb-w-deger', w.alt || ''));
+  k.append(bas);
+  const cubuklar = [];
+  for (const r of w.satirlar || []) {
+    const sat = el('div', 'mb-hk-satir');
+    const ust = el('div', 'mb-hk-ust'); ust.append(el('span', '', r.ad), el('b', '', r.kalan));
+    const il = el('div', 'mb-ilerle'); const i = el('i'); il.append(i);
+    il.setAttribute('role', 'img'); il.setAttribute('aria-label', `${r.ad}: şimdi ${r.simdi}, hedef ${r.hedef}`);
+    sat.append(ust, il, parcali(el('span', 'mb-w-alt'), [`Şimdi ${r.simdi}`, `Hedef ${r.hedef}`]));
+    k.append(sat);
+    cubuklar.push([i, r.oran]);
+  }
+  if (w.eksik?.length) k.append(el('span', 'mb-w-alt', `${w.eksik.join(' ve ')} ölçün yok; ölçünce burada görünür.`));
+  const doldur = () => cubuklar.forEach(([i, o]) => { i.style.width = `${Math.round(Math.max(0.03, o) * 100)}%`; });
+  if (azalt()) doldur(); else requestAnimationFrame(() => requestAnimationFrame(doldur));
+  return k;
+}
+
+const KARTLAR = { hedefKiyafet: wHedefKiyafet, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

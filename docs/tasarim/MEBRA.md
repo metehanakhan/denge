@@ -110,6 +110,11 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 | `ozetKapali` | Karşılama özetleri kapalı mı |
 | `tercih` | `{ sev: [], sevme: [] }`; tarif anahtarları, her biri en çok 40 |
 | `ilk` | İlk karşılamanın günü (ilk kez açılışta tanışma cümlesi) |
+| `hedefKiyafet` | 1.17: `{ tur, beden, marka, tablo, tarih }` (hedef kıyafet; §10) |
+| `kutlanan` | 1.17: `{ [an]: { m: gün, t: gün } }`; kutlama anı Mebra'da (m) ve topta (t) bir kez (en çok 80 an) |
+
+Ruh hâli `s.mebra` altında değil, günün kaydındadır: `gunler[a].ruh = { d: 'harika'|'iyi'|'idare'|'yorgun'|'keyifsiz', saat }`
+(seriyi ve kayıt gününü etkilemez).
 
 Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büyük veri tutulmaz.
 
@@ -127,3 +132,30 @@ Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büy�
 Dışarıda yemek modu, "Neden?" düğmesi, mini dersler, mağaza modu, hedef kıyafet, kutlama anları ve ruh hâli kaydı.
 Yeni arayüzler tasarım onayı kuralına uyar: iki temada görüntü `docs/tasarim/onay/` altına konur, KOORDINATOR_NOTLARI'na
 "ONAY BEKLİYOR" notu yazılır ve onay gelmeden yayın yapılmaz.
+
+## 10. 1.17 beden ve anlar (dal `117/beden`, ONAY BEKLİYOR)
+
+Kod: mağaza modu `js/bedenSohbet.js` (`magaza` niyeti); hedef kıyafet, kutlama ve ruh hâli `js/mebraAnlar.js` (saf; mebra.js
+yalnız bağlar). Testler: `tests/mebra-117.test.mjs`.
+
+1. **Mağaza modu.** "Mağazadayım", "şu an LCW'deyim", "Zara'da hangi bedeni alayım": marka ("-deyim/-dayım" eki dahil) ve
+   tür anlaşılır; o markadaki beden `oner` ile mini kartta, standarttan farklıysa `olcuFarki` cümlesi. Marka yoksa favori
+   markalar. Ölçü yoksa beden söylenmez, eksik ölçünün düğmesi gelir ("Göğüs ölç"). "Mağaza modunu aç" mevcut Mağazadayım
+   ekranını açar. "Peki pantolonda?" aynı markada türü değiştirir.
+2. **Hedef kıyafet.** "Hedefim M beden gömlek", "34 beden pantolona girmek istiyorum", "H&M'de L beden gömleğe girmek
+   istiyorum" → `s.mebra.hedefKiyafet`. Tablo: söylenen marka, yoksa favoriler, sonra genel tablolar (bedeni içeren ilk).
+   Her birincil ölçü için şimdiki değer, hedef bedenin aralığı (`beden.araliklar`) ve kalan cm; ilerleme kartı
+   (`hedefKiyafet`): ilk ölçüden hedef aralığın üst sınırına. "Hedef kıyafetim ne durumda?", "Hedef kıyafetimi kaldır".
+   Kayıt modunda hedef konmaz, nazikçe ertelenir. Kilo hedefi ("hedef kilom 80") karışmaz.
+3. **Kutlama anları.** Gerçek veriden: hedef kıyafete ulaşma, trend kaybı (ilk 1 kg, her 5 kg; `calc.trend`), 30/7 gün
+   seri, son 7 günde kazanılan rozet, haftalık tartı ortalamasının ≥ 0,2 kg düşmesi, 7 gün üst üste su ya da protein.
+   Kimlikler rozetlerle aynıdır (aynı an iki kez kutlanmaz); büyük an küçükleri kapatır (−10 kg kutlanınca −5 ve ilk kg
+   gelmez). Mebra açılınca karşılamada zafer kartı (başlık anın adı, kısa ışık; hareket azaltılmışsa durağan), sohbet
+   geçmişi varsa yeni bir mesaj; topta kutlama hareketi (takla) ve balonda kısa cümle. Kayıt modunda kilo, tartı ortalaması,
+   bel, beden ve hedef kıyafet anları kutlanmaz; yalnız seri, su, protein ve kilo dışı rozetler.
+4. **Ruh hâli.** Beş seçenek kelimeyle: Harika, İyi, İdare eder, Yorgun, Keyifsiz. "Moralim bozuk", "bugün harikayım",
+   "stresliyim", "yorgunum", "iyi değilim" mevcut cevaba bir cümle ekler ve günün kaydına yazar. Akşam (18.00 sonrası,
+   bugün yazılmadıysa) karşılamada soru ve beş çip; çipler `bekleyen: 'ruh'` ile gider ("İyi" onay sayılmaz). "Ruh hâlimi
+   kaydet", "Ruh hâlim nasıl gidiyor?". Günün ve haftanın özetinde satır. Alışkanlık keşfinde ≥ 14 gün ruh hâli + yemek
+   kaydıyla, keyifsiz/yorgun günlerde akşam ≥ 150 kcal fark varsa suçlamadan söylenir ("bu çok olağan"). Kriz sözcükleri
+   her zaman önce: kriz cevabı gelir, ruh hâli yazılmaz.

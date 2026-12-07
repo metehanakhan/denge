@@ -175,6 +175,9 @@ export async function ipucuGoster() {
   if (!ipucuListe.length) return;
   const bugun = anahtar();
   store.sessiz((s) => { const k = s.mebra?.ipucu; s.mebra = { ...(s.mebra || {}), ipucu: { gun: bugun, n: (k?.gun === bugun ? k.n : 0) + 1, son: Date.now() } }; });
+  // 1.17 kutlama anı: balonda bir kez söylenir (s.mebra.kutlanan), top kutlama hareketi yapar (hareket azaltılmışsa yok)
+  const kutlama = ipucuListe.find((x) => x.konu === 'kutlama');
+  if (kutlama) { store.sessiz((s) => M.kayitUygula(s, kutlama.kayit)); setTimeout(() => { if (T.durum === 'kose' && !T.sohbet) antik('takla'); }, 500); }
   ipucuNo = 0;
   ipucuYaz();
   ipucuKonum();

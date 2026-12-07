@@ -126,11 +126,19 @@ function kur() {
     for (const t of l || []) {
       const d = el('button', `mb-cip${yaz ? ' yaz' : ''}`); d.type = 'button';
       if (yaz) d.insertAdjacentHTML('beforeend', IKON.ara);
-      d.append(t);
-      d.addEventListener('click', () => sor(t));
+      d.append(t?.metin ?? t); // 1.17: çip { metin, ek } da olabilir (akşam ruh hâli sorusu: bekleyen 'ruh')
+      d.addEventListener('click', () => sor(t?.metin ?? t, t?.ek || null));
       cp.append(d);
     }
     cp.scrollLeft = 0; cipMaske(); belirt(cp.querySelectorAll('.mb-cip'), 50);
+  }
+
+  // 1.17 akşam ruh hâli sorusunun çipleri: dokununca bekleyen 'ruh' ile gönderilir ("İyi" onay sayılmaz, kayda gider)
+  const ruhCipleri = (k) => (k?.ruhSoru?.secenekler || []).map((metin) => ({ metin, ek: { bekleyen: 'ruh' } }));
+  // 1.17: kutlamayı işaretle (bir kez) ve topu kutlama hareketiyle oynat (hareket azaltılmışsa antik hiç oynamaz)
+  function kutlamaYap(ku) {
+    store.sessiz((d) => M.kayitUygula(d, ku.kayit));
+    setTimeout(() => { if (kok.isConnected && !T.T.mesgul) T.antik('takla'); }, 1900);
   }
 
   // ---------- Karşılama ----------
@@ -143,12 +151,16 @@ function kur() {
     const kar = el('div', 'mb-karsilama');
     kar.append(el('div', 'mb-yer'), el('h2', '', k.selam), el('p', '', k.alt));
     if (k.ozet) kar.append(el('p', 'mb-kar-ozet', M.birimBag(k.ozet)));
+    // 1.17 kutlama anı: zafer kartıyla bir kez (s.mebra.kutlanan); top takla atar
+    if (k.kutlama) { const w = kartCiz(k.kutlama.w, kartBaglam(null)); if (w) { kar.append(w); kutlamaYap(k.kutlama); } }
     const rozet = el('span', 'mb-rozet'); rozet.innerHTML = `<span class="mb-nokta" aria-hidden="true"></span>${DURUM_HTML}`;
     const on = el('div', 'mb-oneriler'); on.setAttribute('role', 'group'); on.setAttribute('aria-label', 'Öneriler');
     for (const o of k.oneriler) { const d = el('button', 'mb-oneri'); d.type = 'button'; d.append(el('b', '', o.baslik), el('span', '', o.alt)); d.addEventListener('click', () => sor(o.soru)); on.append(d); }
+    // 1.17 akşam sorusu: ruh hâli, beş seçenek çip olarak (kelimeyle)
+    if (k.ruhSoru) kar.append(el('p', 'mb-kar-ozet', k.ruhSoru.metin));
     kar.append(rozet, on);
     akisIc.append(kar);
-    cipler([]);
+    cipler(ruhCipleri(k));
   }
 
   // ---------- Mesajlar ----------
@@ -272,10 +284,18 @@ function kur() {
     if (!so.mesajlar.length) { karsilamaCiz(); hedef = 'kahraman'; return; }
     hedef = 'baslik';
     akisIc.replaceChildren();
+    // 1.17 kutlama anı: geçmiş varsa yeni bir asistan mesajı olarak (geçmişe yazılır), bir kez
+    const ku = M.kutlamaCevabi(store.get());
+    if (ku) {
+      const mesaj = { k: 'a', m: ku.metin, niyet: 'zafer', w: { ...ku.w, alt: '' }, id: uid() };
+      sohbetYaz((x) => M.mesajEkle(x, mesaj));
+      so.mesajlar = [...so.mesajlar, mesaj];
+      kutlamaYap(ku);
+    }
     for (const m of so.mesajlar) (m.k === 's' ? kullaniciCiz(m) : asistanCiz(m));
     const sorulan = new Set(so.mesajlar.filter((m) => m.k === 's').map((m) => M.sadelestir(m.m)));
     const c = M.karsilamaVerisi(store.get()).oneriler.map((o) => o.soru).filter((q) => !sorulan.has(M.sadelestir(q)));
-    cipler(c);
+    cipler([...ruhCipleri(M.karsilamaVerisi(store.get())), ...c]);
     requestAnimationFrame(() => { akis.scrollTop = akis.scrollHeight; });
   }
 

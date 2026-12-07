@@ -94,7 +94,8 @@ export const TAKMA_AD = {
   'Türkiye genel': ['turkiye genel', 'turk standardi', 'turkiye standardi', 'genel tablo', 'turk tablosu'],
   'EN 13402 (Avrupa standardı)': ['en 13402', 'en13402', 'avrupa standardi', 'avrupa standart'],
 };
-const KISA_EK = new Set(['da', 'de', 'ta', 'te', 'dan', 'den', 'tan', 'ten', 'a', 'e', 'ya', 'ye', 'in', 'nin', 'un', 'nun', 'i', 'yi', 'u', 'yu', 'la', 'le', 'yla', 'yle', 'ci', 'cu']);
+const KISA_EK = new Set(['da', 'de', 'ta', 'te', 'dan', 'den', 'tan', 'ten', 'a', 'e', 'ya', 'ye', 'in', 'nin', 'un', 'nun', 'i', 'yi', 'u', 'yu', 'la', 'le', 'yla', 'yle', 'ci', 'cu',
+  'dayim', 'deyim', 'tayim', 'teyim']); // 1.17 mağaza modu: "LCW'deyim", "H&M'deyim"
 const MARKA_DISI = new Set(['kotun', 'kotum', 'kotu', 'mavisi']);
 function markaBul(v, tumMarkalar) {
   const bulunan = [];
@@ -236,7 +237,9 @@ export const KELIMELER = {
   standartFark: [['standart', 4], ['boy kiloma', 4], ['boyuma gore', 4], ['kiloma gore', 4], ['standarttan', 5], ['boy ve kilo', 4], ['boy kilo', 4], ['boyuma kiloma', 4], ['farkli', 3], ['farkli cikti', 4], ['normalde', 3], ['hep giyiyorum', 3], ['genelde', 2], ['her zaman', 2], ['tahminden', 3], ['olcuyle', 2], ['olcumle', 2], ['olculerimle', 2], ['neden kucuk', 2]],
   geriBildirim: [['geldi', 3], ['sikti', 4], ['sikiyor', 4], ['sikisti', 4], ['oturmadi', 4], ['oturdu', 3], ['tam oldu', 4], ['tam geldi', 4], ['dar geldi', 5], ['bol geldi', 5], ['kucuk geldi', 5], ['buyuk geldi', 5], ['aldim', 2], ['daraldi', 3], ['sarkti', 4], ['sarkiyor', 4], ['iade', 2], ['patladi', 3], ['denedim', 2]],
   tercih: [['severim', 4], ['seviyorum', 4], ['sevmem', 4], ['sevmiyorum', 4], ['tercih', 4], ['tercihim', 4], ['olsun', 2], ['istiyorum', 2], ['kalip', 2], ['kalibi', 2], ['kalibim', 3], ['ayarla', 3], ['degistir', 3], ['giymeyi', 3], ['hosuma gider', 3], ['kumas esnek', 3], ['kumasi esnek', 3], ['kaydet', 1]],
-  magaza: [['magazadayim', 6], ['magazada', 4], ['magaza', 2], ['deneme kabini', 5], ['kabindeyim', 5], ['kabin', 3], ['reyon', 3], ['avmdeyim', 5], ['avm', 3], ['cartsidayim', 5], ['alisveristeyim', 5]],
+  magaza: [['magazadayim', 6], ['magazada', 4], ['magaza', 2], ['deneme kabini', 5], ['kabindeyim', 5], ['kabin', 3], ['reyon', 3], ['avmdeyim', 5], ['avm', 3], ['cartsidayim', 5], ['alisveristeyim', 5],
+    // 1.17 mağaza modu: "Zara'da hangi bedeni alayım", "mağaza modunu aç"
+    ['magaza modu', 6], ['magaza modunu', 6], ['hangi bedeni alayim', 5], ['hangi beden alayim', 5], ['hangi bedeni alsam', 5], ['hangi bedeni almaliyim', 5], ['kac beden alayim', 5], ['alisverise ciktim', 5], ['alisverisdeyim', 5]],
   olcme: [['nasil olcerim', 5], ['nasil olculur', 5], ['nasil olcmeliyim', 5], ['nasil olcecegim', 5], ['nasil olcuyorum', 5], ['nereden olc', 5], ['nerden olc', 5], ['nereden olculur', 5], ['nereden olcmeli', 5], ['olcu al', 4], ['olcu alma', 4], ['olcuyu nasil', 5], ['olcmek', 2], ['olcerim', 2], ['olculur', 3], ['olcme', 2], ['olcmeyi', 3], ['mezurayi', 2], ['neresi', 3], ['nerede', 2], ['nerden', 2], ['nereden', 2], ['olcmeyi ogret', 5], ['mezura nasil', 4], ['nasil alinir', 4], ['olcusu nasil', 4], ['olcusu nereden', 4]],
   tekBasina: [['tek basima', 7], ['tek basina', 7], ['kendi kendime', 7], ['yalniz basima', 7], ['yalnizim', 3], ['yardimsiz', 4], ['kimse yok', 6], ['kimse olmadan', 6], ['birisi olmadan', 4], ['yardim edecek', 3]],
   mezuraYok: [['mezuram yok', 6], ['mezura yok', 6], ['metre yok', 5], ['metrem yok', 5], ['mezurasiz', 5], ['mezura olmadan', 5], ['olcemiyorum', 4], ['olcmeden', 4], ['olcmek istemiyorum', 5], ['bedenimi bul', 5], ['olcum yok', 3], ['olcum yapmadim', 4], ['olcu almadim', 4], ['olcmedim', 3]],
@@ -297,6 +300,8 @@ export function puanla(v) {
   if (v.kalip || v.kumas) { if (/(ne demek|nedir|farki|fark ne|anlami|ne oluyor)/.test(v.n)) { ekle(v.kumas && !v.kalip ? 'kumasBilgi' : 'kalipBilgi', 3); } }
   if (v.bolge && p.olcme) ekle('olcme', 1);
   if (v.tur && !v.markalar.length) ekle('genelBeden', 1);
+  // 1.17 mağaza modu: "şu an LCW'deyim", "Zara'dayım" (marka + bulunma eki + -yım)
+  if (v.markalar.length && /[a-z](dayim|deyim|tayim|teyim)( |$)/.test(v.n)) ekle('magaza', 5);
   // Aynı kökü paylaşan çiftler: geçmiş zaman "küçüldüm" takvim değil; "takım" tür sözcüğü tek başına düğün niyeti değil
   if (p.kuculdumMu && p.takvim && /kuculdum|kuculmus|indim|dustu/.test(v.n)) p.takvim = Math.max(0, p.takvim - 4);
   if (p.takim && !/(dugun|damatlik|smokin|nisan|kostum|abiye|resmi|is gorusmesi|mezuniyet|davet)/.test(v.n)) p.takim -= 3;
@@ -317,7 +322,7 @@ export function puanla(v) {
   return p;
 }
 // Takip sorusunda önceki niyetin yeniden kullanıldığı niyetler (marka, tür ya da beden değişir)
-const TAKIPLI = new Set(['markaBeden', 'arada', 'neden', 'standartFark', 'takvim', 'simdiMiAlayim', 'markadaYok', 'markalar', 'kiloIleBeden', 'genelBeden', 'spor', 'olcme']);
+const TAKIPLI = new Set(['magaza', 'markaBeden', 'arada', 'neden', 'standartFark', 'takvim', 'simdiMiAlayim', 'markadaYok', 'markalar', 'kiloIleBeden', 'genelBeden', 'spor', 'olcme']);
 // Netleştirme ve "Bunu mu demek istedin?" çiplerindeki örnek sorular
 export const ORNEK = {
   genelBeden: 'Bedenim ne?', markaBeden: 'Zara’da bedenim ne?', markalar: 'Hangi markalarda bedenim var?', markadaYok: 'Bu markada bedenim yok',
@@ -773,8 +778,31 @@ const CEVAP = {
       kayit: { tip: kalip ? 'kalip' : 'kumas', tur, deger: kalip || kumas }, kartlar: yeni ? [kartYap(t, r)] : [], baglam: { tur, marka: t ? marka : a.baglam.marka },
     });
   },
+  // 1.17 mağaza modu: marka ve türü anlar; o markadaki bedeni motordan (oner, olcuFarki) mini kartla verir. Marka yoksa
+  // favori markalar. Ölçü yoksa önce hangi ölçüyü alacağını söyler. "Mağaza modunu aç" mevcut Mağazadayım ekranıdır.
   magaza(s, a, X) {
-    return C(X.sec('magaza', ['Mağazadayım ekranında favori markalarındaki bedenlerin tek sayfada.', 'Hemen açıyorum: favori markalarında üst, gömlek ve pantolon bedenin.', 'Kabinde bakman için bedenlerin tek sayfada hazır.']), { eylemler: [{ tip: 'magaza', ad: 'Mağazadayım' }], ciplar: ['İki beden arasında kaldım', 'Aldığım dar geldi'] });
+    const MAGAZA = { tip: 'magaza', ad: 'Mağaza modunu aç' };
+    const { marka, tur: tur0, yabanci } = hedefSec(s, a.v, a.baglam);
+    const tur = tur0 || 'ust';
+    const ekle = (c) => ({ ...c, eylemler: [...(c.eylemler || []).slice(0, 1), MAGAZA], ciplar: c.ciplar?.length ? c.ciplar : ['İki beden arasında kaldım', 'Aldığım dar geldi'] });
+    if (!marka && yabanci) return ekle(C(`${bulunmaEki(yabanci)} ${cins(s) === 'k' ? 'kadın' : 'erkek'} tablosu bende yok. Mağaza modunda favori markalarındaki bedenlerin hazır.`, { baglam: { tur } }));
+    const t = marka && (tabloBul(s, marka, tur) || markaTurleri(s, marka).map((x) => tabloBul(s, marka, x))[0]);
+    if (t) {
+      const c = bedenCevabi(s, t, X, { on: X.sec('magazaOn', ['Mağazadasın, hemen bakalım. ', 'Kabin için kısa cevap: ', 'Tamam, mağaza modundayız. ']) });
+      const r = oner(t, s);
+      const f = ['tamam', 'arada'].includes(r.durum) ? olcuFarki(t, s, r) : null;
+      return ekle({ ...c, metin: f ? `${c.metin} ${farkMetni(f)}.` : c.metin });
+    }
+    // Marka yok: favori markalarda bu tür; ölçü eksikse ilk tabloda hangi ölçünün alınacağı
+    const l = (marka ? [] : favoriler(s)).map((m) => tabloBul(s, m, tur)).filter(Boolean);
+    const sonuc = l.map((x) => [x, oner(x, s)]);
+    const gecerli = sonuc.filter(([, r]) => r.beden).slice(0, 3);
+    if (!gecerli.length && sonuc.length) return ekle(bedenCevabi(s, sonuc[0][0], X, { on: 'Mağazaya hazırlanalım. ' }));
+    if (!gecerli.length) return C(X.sec('magaza', ['Mağazadayım ekranında favori markalarındaki bedenlerin tek sayfada.', 'Hemen açıyorum: favori markalarında üst, gömlek ve pantolon bedenin.', 'Kabinde bakman için bedenlerin tek sayfada hazır.']), { eylemler: [MAGAZA], ciplar: ['İki beden arasında kaldım', 'Aldığım dar geldi'] });
+    return C(`${X.sec('magazaFav', ['Mağaza modu hazır.', 'Kabinde bakman için hazır.', 'Hemen bakalım.'])} Favori markalarında ${TUR_DIL[tur]} bedenin aşağıda; hangi mağazadaysan adını yaz, o markaya bakayım.`, {
+      kartlar: gecerli.map(([x, r]) => kartYap(x, r)), eylemler: [MAGAZA], baglam: { tur },
+      ciplar: [...gecerli.slice(0, 2).map(([x]) => `${bulunmaEki(x.marka)} pantolon?`), 'İki beden arasında kaldım'],
+    });
   },
   olcme(s, a, X) {
     const m = a.v.bolge || null;

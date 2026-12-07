@@ -3412,6 +3412,18 @@ body.mebra-acik { overflow: hidden; }
 /* Bugünün 3 adımı */
 .mb-ilerle { height: 6px; border-radius: 99px; background: var(--mb-balon); overflow: hidden; }
 .mb-ilerle i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #FF8D6A, #9C7BFF); transition: width .5s cubic-bezier(.3,1.3,.5,1); }
+/* Kutlama anı (1.17, 117/beden): zafer kartı; köşede bir kez yanıp sönen sıcak ışık */
+.mb-w-zafer.kutlama { position: relative; overflow: hidden; border-color: rgb(255 122 92 / .45); }
+.mb-w-zafer.kutlama .mb-w-bas b { font-size: 17px; }
+.mb-w-zafer.kutlama > :not(.mb-kutlama-isik) { position: relative; }
+.mb-kutlama-isik { position: absolute; inset: -40% -30% auto auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(255 141 106 / .35), rgb(156 123 255 / .18) 45%, transparent 70%); pointer-events: none; animation: mb-kutlama-isik 2.4s ease-out 1 both; }
+@keyframes mb-kutlama-isik { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1.1); } 100% { opacity: .7; transform: scale(1); } }
+/* Hedef kıyafet (1.17, 117/beden): ölçü başına satır; kalan cm sağda, altında şimdi · hedef */
+.mb-hk-satir { display: flex; flex-direction: column; gap: 6px; }
+.mb-hk-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; }
+.mb-hk-ust span { color: var(--metin-2); }
+.mb-hk-ust b { color: var(--vurgu-yazi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mb-w-hedef.ulasti .mb-hk-ust b { color: var(--metin-guclu); }
 .mb-madde { display: flex; align-items: center; gap: 12px; min-height: 44px; border: 0; background: none; color: var(--metin); font-size: 14px; text-align: left; cursor: pointer; padding: 0; }
 .mb-kutu { width: 24px; height: 24px; flex: none; border-radius: 8px; border: 2px solid var(--cizgi); display: grid; place-items: center; color: #FFFFFF; transition: background .25s, border-color .25s; box-sizing: border-box; }
 .mb-kutu svg { width: 15px; height: 15px; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1); }
@@ -3507,7 +3519,7 @@ body.mebra-acik { overflow: hidden; }
 /* Ekran görünmüyorken top durur; hareket azaltılmışsa her şey durağan */
 .sekme-gizli .mb-top *, .sekme-gizli .mb-sohbet * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .mb-top *, .mb-is, .mb-is *, .mb-dusunce, .mb-imlec, .mb-tik, .mb-gun i, .mb-zaman, .mb-tarif img { animation: none !important; }
+  .mb-top *, .mb-is, .mb-is *, .mb-dusunce, .mb-imlec, .mb-tik, .mb-gun i, .mb-zaman, .mb-tarif img, .mb-kutlama-isik { animation: none !important; }
   .mb-top, .mb-top-kap, .mb-ipucu, .mb-gozler, .mb-goz, .mb-bardak i, .mb-ilerle i, .mb-kutu svg, .mb-m-yazi::after, .mb-tarif, .mb-d-govde, .mb-oneri, .mb-td-sek button { transition: none !important; }
   .mb-dusunce { color: var(--metin-2); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
   .mb-oneri:hover, .mb-oneri:active, .mb-tarif.soluk { transform: none; }
