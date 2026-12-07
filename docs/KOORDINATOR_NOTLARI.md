@@ -624,6 +624,7 @@ Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt;
   - Yazılı ya da logolu: işkembe kâsesi, rakı ve gazoz şişeleri.
 - **Kapı notu (A'ya iletildi):** Bugün sekmesindeki kelime bütçesi aşımı (yolculuk-15, 122 > 120) G olmadan ana dalda da var.
 - **Paftalar:** `docs/tasarim/onay/gorsel/parti11…parti16-*-{koyu,acik}.jpg`.
+- **G kapısı (geçici birleşim main 71b76d4 + gorsel/tarifler 3f4e160 = 2b00be7):** G kaynaklı düşüş yok. Birim 749 geçti, 1 düştü (C3+A4, main'de de var, saate bağlı). Duman 27/28; tek düşen K8 122/120, main'de de aynı. Hikâye taşma temiz (3.576 kart). Yük altındaki ilk duman koşusu 23/28 vermişti; yük olmadan tekrar koşunca hepsi geçti. **G işi bitti.**
 
 ### G PARTİ 7–12, ürün setleri, temsilî paylaşım — ONAY BEKLİYOR (7 Aralık; dal `gorsel/tarifler`, a2d663b'den sonra 13 commit, son a258b3a; push, etiket ve APK yok; 1.16.x yamalarıyla A)
 - **Kullanıcı istekleri:** "ekmeğe kadar her şey resimli" (tarifli yemekler ve tek ürünler), "diyet salataları, Sezar, ton balıklı, tavuklu… ekle", "arka planı sil, temaya uydur", "ortala, yamuk olmasın", ara ara sayı raporu.
