@@ -23,7 +23,7 @@ const YERLER = [
   { id: 'ust-kart', ac: `m.bedenAsistaniAc({ tur: 'ust' })`, hedef: '.beden-sayfa .beden-k' },
   // Jean: Mavi W44 L34 (resmî boy tablosu) ve bel yüksekliği notu
   { id: 'jean', ac: `m.bedenAsistaniAc({ tur: 'jean', marka: 'Mavi' })`, hedef: '.beden-sayfa .beden-k' },
-  // Zara üst: karına uyan beden yok
+  // Zara üst: karnına uyan beden yok
   { id: 'zara', ac: `m.bedenAsistaniAc({ tur: 'ust', marka: 'Zara' })`, hedef: '.beden-sayfa .beden-k' },
   // Mağazadayım: pantolon oturma ipucu
   { id: 'magaza', ac: `m.magazaAc()`, hedef: '[data-oturma-ipucu]' },

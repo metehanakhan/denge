@@ -173,7 +173,7 @@ const YAKIN = { gogus: 110, karin: 114, kalca: 112, pantolonBel: 104 };
 test('F0 vektörü: göbek büyük → Zara yok, H&M XXL (arada), Nike XL, Adidas 2XL, Koton 3XL, LCW XXL, Mango XXL, ASOS XXL (3XL yok), Mavi W44', () => {
   const z = B.bedenOner(tablo('zara-e-ust'), GOBEK);
   assert.equal(z.durum, 'yok');
-  assert.equal(z.aciklama, "Zara'da karına uyan beden yok, en büyük XXL");
+  assert.equal(z.aciklama, "Zara'da karnına uyan beden yok, en büyük XXL");
   // Göbek değeri 117; resmî H&M erkekte XL 110–118, XXL sınırına 1 cm: arada, esnek olmayan kumaşta büyük
   const hm = B.bedenOner(tablo('hm-e-ust'), GOBEK, { kumas: 'esnekDegil' });
   assert.deepEqual([hm.durum, hm.arada.kucuk, hm.beden], ['arada', 'XL', 'XXL'], 'göbek değeri 117, XL/XXL sınırı 118');

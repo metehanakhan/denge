@@ -227,3 +227,39 @@ test('"Bu ürüne bak": vücut ölçüsü tahminse referans tahmini işaretli', 
   const p = U.ikiSayiSonuc({ tur: 'pantolon', a: '48', b: '82', vucut: { pantolonBel: 93 }, tahmini: ['pantolonBel'] });
   assert.equal(p.ref.tahmini, true);
 });
+
+// Kullanıcı (7 Aralık): "standart kıyafet ölçüsü bu, ama beden ölçümünüz bu"; "sürekli devreye girmesin, aynı beden
+// ölçüsü veya üstünde ise". Standart = boy, kilo ve yaştan tahmin; hatırlatma yalnız ölçüyle beden standarttan küçükse.
+test('standart ve ölçüyle beden: yalnız ölçüyle beden küçükse hatırlatma; aynı ya da büyükse ve tahminde sessiz', () => {
+  const nike = (s) => E.tumTablolar(s).find((x) => x.id === 'nike-e-ust');
+  // Standart (180/85/35): göğüs ≈105; mezura 92 cm → daha küçük beden
+  let s = kur({ olcu: { gogus: 92, karin: 82, bel: 82, pantolonBel: 82 } });
+  const st = E.standartOner(nike(s), s);
+  const r = E.oner(nike(s), s);
+  const f = E.olcuFarki(nike(s), s, r);
+  assert.ok(f, 'ölçüyle beden küçük: hatırlatma var');
+  assert.equal(f.olcu, r.beden);
+  assert.equal(f.standart, st.beden);
+  assert.match(E.farkMetni(f), /^Boy ve kilona göre standart \S+; ölçülerinle \S+$/);
+  assert.ok(E.farkMetni(f).length <= 60, 'tek ikincil satır ≤ 60 karakter');
+  const h = E.asistanHtml(s, 'ust');
+  assert.match(h, /data-olcu-farki/);
+  // Bul akışı sonucu: hücrede "standart X" ve tek not
+  const a3 = B.sonucAdimi(s, { ...B.bulBaslangic(s), adim: 3 });
+  assert.match(a3, /data-bb-standart>standart /);
+  assert.match(a3, /data-bb-fark/);
+  // Ölçü standarda eşit ya da büyük: sessiz
+  for (const g of [105, 118]) {
+    s = kur({ olcu: { gogus: g, karin: 95, bel: 95, pantolonBel: 95 } });
+    assert.equal(E.olcuFarki(nike(s), s), null, `göğüs ${g}: hatırlatma yok`);
+    assert.doesNotMatch(E.asistanHtml(s, 'ust'), /data-olcu-farki/);
+  }
+  // Tahmini sonuçta (mezura yok) karşılaştırma yok
+  s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
+  assert.equal(E.olcuFarki(nike(s), s), null);
+  assert.doesNotMatch(B.sonucAdimi(s, { ...B.bulBaslangic(s), adim: 3 }), /data-bb-fark|data-bb-standart/);
+  // Hamilelikte standart yok
+  s = kur({ olcu: { gogus: 92 }, hamile: true });
+  assert.equal(E.standartOner(nike(s), s), null);
+  assert.equal(E.olcuFarki(nike(s), s), null);
+});

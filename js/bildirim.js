@@ -151,3 +151,32 @@ export function bildirimleriBaslat() {
 }
 
 export const bildirimDestegi = () => yerel() && !!LN();
+
+// Mebra tarif zamanlayıcısı: süre dolunca ekran kapalıysa haber verir. APK'da yerel bildirim (kimlik 2000–2499; hatırlatıcı
+// planı 100–999'u yönetir, bunlara dokunmaz); web'de izin varsa sayfa arka plandayken Notification. Döner: iptal işlevi.
+let zamanNo = 0;
+export async function zamanlayiciBildirimi(saniye, metin) {
+  const ln = LN();
+  const baslik = 'Zamanlayıcı';
+  if (ln) {
+    const id = 2000 + (zamanNo++ % 500);
+    try {
+      const izin = await ln.checkPermissions().catch(() => ({ display: 'denied' }));
+      if (izin.display !== 'granted' && !(await izinIste())) return () => {};
+      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Date.now() + saniye * 1000), allowWhileIdle: true }, smallIcon: 'ic_stat_denge', iconColor: '#F2C230' }] });
+    } catch { return () => {}; }
+    return () => { ln.cancel({ notifications: [{ id }] }).catch(() => {}); };
+  }
+  if (typeof Notification === 'undefined') return () => {};
+  if (Notification.permission === 'default') await Notification.requestPermission().catch(() => {});
+  if (Notification.permission !== 'granted') return () => {};
+  const z = setTimeout(async () => {
+    if (!document.hidden) return;
+    try {
+      const r = await navigator.serviceWorker?.getRegistration?.();
+      if (r?.showNotification) await r.showNotification(baslik, { body: metin, tag: 'mebra-zaman' });
+      else new Notification(baslik, { body: metin, tag: 'mebra-zaman' });
+    } catch { /* bildirim gösterilemedi: sessiz */ }
+  }, saniye * 1000);
+  return () => clearTimeout(z);
+}

@@ -524,6 +524,23 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 - **Canlı:** https://metehanakhan.github.io/denge/ (surum.js 1.16.1, sw denge-v1.16.1). APK: https://github.com/metehanakhan/denge/releases/tag/v1.16.1 (kiloa-1.16.1.apk, Latest).
 - **Not:** CDP çağrılarında zaman sınırı yok; makine yüklüyken tarayıcı testi sonsuza dek bekleyebiliyor. tools/tarayici.mjs `cdp()` için zaman aşımı önerisi (ayrı iş).
 - **Sırada (ONAY BEKLİYOR, 1.16.2):** beden/standart (standart beden ile ölçüyle beden hatırlatması; kullanıcı "güzel oldu"), beden/markalar (ajan), beden/sohbet (ajan; kural tabanlı sohbet asistanı).
+### A — Beden asistanı sohbet: ONAY BEKLİYOR (7 Aralık; dal `beden/sohbet`)
+
+- **Ne:** Kural tabanlı sohbet (dil modeli, ağ yok): 51 niyet, varlık çıkarımı, bağlam belleği, netleştirme, 3–5 cevap kalıbı; her sayı mevcut beden motorundan (`oner`, `olcuFarki`, takvim). Ad tek sabitte (`ASISTAN_ADI`), ekler ünlü uyumuyla; ton sade, ünlemsiz. Tasarım: `docs/tasarim/BEDEN_SOHBET.md` (§8 ad ve ton, §9 karşılama, §10 top ve durum makinesi).
+- **Giriş:** her ana sekmede sağ altta asistan topu (52 px, "+" yerinde); dokununca top karşılamadaki büyük yerine büyüyerek uçar (FLIP, 440 ms), kapanınca köşeye döner. Beden asistanı ve Bedenim kartında "Asistana sor" da kaldı.
+- **Anlama:** ana set %100 (188/188), kör set %97,9 (93/95). Sayı ile birim satır sonunda bölünmez (`birimBag`).
+- **Görüntüler:** `docs/tasarim/onay/beden-sohbet/` (360/390/412 × gece/gün × yeni, beden-yapay; `logo-top-*`, `top-bugun-*`, `top-olcum-*`, `dusunuyor-*`, `yaziyor-*`, `yapay-zeka-*`).
+- **Kapılar:** taşma temiz (63 yer), K8 kelime bütçesi temiz, hamile taraması temiz (34 yer). Tam paket: tek kırmızı C28 (yük altında 120 sn zaman aşımı; tek başına yeniden koşuldu, sonuç Mebra raporunda).
+- **Not:** Bu aşama, kullanıcının onayladığı **Mebra** tasarımıyla (bütün uygulamanın asistanı) aynı dalda sürüyor; top ve sohbet arayüzü Mebra'da yenilenir. Yayın yok (push, etiket, APK yok).
+
+### A — Standart beden ve ölçüyle beden hatırlatması: ONAY BEKLİYOR (7 Aralık; dal `beden/standart`)
+
+- **Kullanıcı:** "o boy kg'dan buluyor, tahmin ediyor, bu kısım böyle çalışmalı; bizim uygulamaya girilen beden bilgisi de hatırlatılmalı: standart kıyafet ölçüsü bu ama beden ölçümünüz bu; bu uyarı sürekli devreye girmesin, aynı beden ölçüsü veya üstünde ise."
+- **Mantık (`bedenEkran.standartOner`, `olcuFarki`):** standart = yalnız boy, kilo, yaş (ve varsa Bedenimi bul şekilleri) ANSUR tahmini, aynı kalıp ve kumaş tercihiyle, geri bildirim kaydırması yok. Mezurayla girilen ölçülere göre beden standarttan **küçükse** hatırlatma çıkar; aynı ya da büyükse, tahmini sonuçta ve hamilelikte sessiz. Yorum: "aynı veya üstünde ise" uyarı yok; yalnız ölçüyle beden küçükse var.
+- **Görünüm:** Beden asistanı marka kartında açıklamanın altında tek satır, mezura simgesiyle: "Boy ve kilona göre standart 2XL; ölçülerinle XL" (≤ 60 karakter). Bedenimi bul sonucunda hücrede ikincil satır "standart 2XL" (tablonun en büyüğünü de aşıyorsa "XXL+") ve üstte tek not "Mezuran, boy ve kilona göre standart bedenden küçük diyor; ölçünle olanı al." (bütün ölçüler mezurayla ise eski "tahmine gerek kalmadı" notunun yerine).
+- **Test:** tests/beden-tahmin.test.mjs yeni test (küçük → var; eşit ve büyük → yok; tahmini ve hamile → yok); dosya 10/10.
+- **Görüntüler:** `docs/tasarim/onay/beden-bul/fark-sonuc-*` ve `fark-asistan-*` (360/390/412, gece/gün, yeni ve beden-yapay). Fark yalnız beden-yapay profilinde görünür (yeni profilde ölçü yok).
+- **Yayın:** onaya kadar yok; 1.16.1'e girmedi.
 
 ### A — Bedenimi bul (mezurasız beden) HAZIR; kullanıcı kararıyla 1.16.1'e girdi (7 Aralık; dal `beden/bul` e81ad997, main b00872a9)
 - **Kullanıcı:**
@@ -1712,3 +1729,15 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **Yayındaki hâlin görüntüleri (iki tema):** `docs/tasarim/onay/yayindaki-1.13.3/` (karşılaştırma için; onay istemiyor, UYARI_KARTLARI ile değişecek).
 - **(Koordinatör 3 Aralık 17:10: kullanıcı onayladı, yukarıdaki "önce UYARI_KARTLARI, sonra GRAFİK" notuna bak.)** `docs/tasarim/onay/UYARI_KARTLARI.md` (kocKarti bileşeni, dört seviye, aralık şeridi, gün noktaları, yaptık kutusu, böbrek bölmeli seçici + cetvel, kilitli hızda neden satırı, yedek "✓ Güvende", tansiyon acil kartı, tests/koc-karti.test.mjs). Kullanıcı Y3'ten sonra durmamı istediği için başlanmadı; kullanıcı onayıyla yapılacak, görüntüler `y-<yer>-<tema>.png` olarak buraya konacak ve **onaylanmadan yayın yok**.
 - **Karar (koordinatör):** 1.13.3 canlıda kalır (işlev doğru, yalnız görünüm eski); yeni tasarım 1.14.0 ile gelir. Eski soru: 1.13.3'ün canlıda kalması mı, yoksa 1.13.0'a geri dönülmesi mi (Release ve APK silinir, Pages 1.13.0'a döner).
+
+### Mebra (asistan topu ve sohbet; tarif anı ve tarif kuralları) — ONAY BEKLİYOR (7 Aralık; dal `beden/sohbet`; push / etiket / APK yok)
+
+- **Commit'ler:** top + sohbet ekranı + uygulama geneli içerik + etkileşimli kartlar + tarif anı (c89b437f); tüm tarifler / tür (salata vb.) / benzerler / nazik "yok" / fotoğraflar (ayrı commit).
+- **Çalışan:** sağ alttaki top ve ipucu balonu; sohbet (düşünme adımları, akış, simge eylemleri, çipler); su, kalori, öneri, tartı, ölçü, açık, bugünün adımları kartları; "X tarifi / nasıl yapılır" → tarif kartı (Malzemeler / Hazırlanış, elimde var, gerçek zamanlı zamanlayıcı ve ekran kapalıyken bildirim), adım adım pişirme (Wake Lock, son adımda porsiyonu öğüne yazar).
+- **Tarif kuralları:** 219 tarifin hepsi kullanılır; öneriler gösterilenleri dışlar; "Salata öner", "çorba tarifleri", "akşama salata" tür listesi; tam ad ("menemen") doğrudan açılır; tarif yoksa uydurulmaz: en yakın 3 → "Bunları beğenmedim" → 3 farklı dürüst "bizde yok" cümlesi → "başka" bir tur daha → tükenince kibar "yok".
+- **Fotoğraf:** öneri ve tür kartı küçük (img/yemek/k/), ayrıntı kapak; yükleninceye dek iskelet, hata ya da fotoğraf yoksa renkli harf kutusu; hafif tarifte aynı adlı yemeğin fotoğrafı. Test: önerilen kartların yolları diskte var.
+- **Testler:** tests/mebra.test.mjs (14 test; tarif adı anlama 74 örnekte %97,3; yazarak kayıt 160 cümlede %100), tests/mebra-menu.test.mjs 7, tests/beden-sohbet.test.mjs 17.
+- **Onay görüntüleri:** `docs/tasarim/onay/mebra/` gece + gün (412; karşılama, cevap, su, tarif eklendi, tarif malzeme / hazırlanış, zamanlayıcı, pişirme).
+- **9–13 (aynı dal, ayrı commit'ler):** yazarak kayıt (onay kartı, Kaydet ile; 160 cümle %100, soru kayda gitmez) fb1d9c23; özetler (bugün / hafta kartı) 30d0cbc9 + karşılamada sabah/akşam kısa özet, "özetleri kapat / aç" 646651f6; alışkanlık keşfi (28 gün, ≥ 14 kayıtlı gün; yapay üreteç testi) 1e537ca3; tercih hafızası (localStorage küçük JSON, liste, hepsini unut) 1dea4153; menü (elimdeki malzemeyle tarif, yarının menüsü ≥ 1200, alışveriş listesi ve Paylaş; js/mebraMenu.js yardımcı ajandan) d3c60558.
+- **Yan düzeltmeler:** Mebra topu app.js'ten dinamik (ilk yükleme ≤ 30 modül); gün kısaltmaları GUN_KISA; tırnağa ek yapışmaz; hamile taramasında yeni sohbet seçicileri.
+- **Açık sorular:** k/ küçük görseller ilk görüntülemede önbelleğe alınır (ön yükleme yok; APK'da paketli). Ara mesaj kanalı yok (yalnız son rapor); "✅ N bitti" haberleri son raporda toplu.

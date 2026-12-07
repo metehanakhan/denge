@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+// Mebra (docs/tasarim/MEBRA.md) onay görüntüleri, iki temada: ana sayfadaki top ve ipucu balonu, karşılama, düşünme,
+// cevap, su bardakları, tarif eklendi, tartı dokunuşu, bugünün adımları, tarif kartı (malzemeler ve hazırlanış),
+// çalışan zamanlayıcı, pişirme adımı. Profil yalnız tools/profiller.mjs'teki yapay "demo". Sorular gerçek arayüzden
+// (yazma alanı + Gönder) sorulur; görüntü akış bittikten sonra alınır. Donmuş kareler için animasyonlar durdurulur.
+//   node tools/mebra-cekim.mjs [ekran...] [--tema gece|gun] [--genislik 360|412]
+//   → docs/tasarim/onay/mebra/<ekran>-<genişlik>-<gece|gun>.png
+import { writeFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
+
+const argv = process.argv.slice(2);
+const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
+const [sTema, sGenislik] = ['tema', 'genislik'].map(bayrak);
+const secili = argv;
+const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'mebra');
+await mkdir(CIKTI, { recursive: true });
+
+const ms = (n) => `await new Promise((r) => setTimeout(r, ${n}));`;
+const dondur = (n) => `${ms(n)} document.getAnimations().forEach((a) => a.pause());`;
+const ac = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 40 && (T.T.durum !== 'kose' || T.T.mesgul); i++) ${ms(100)} await T.sohbetiAc(); ${ms(1300)} }`;
+const yaz = (v) => `{ const g = document.querySelector('[data-mb-soru]'); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true })); }`;
+const sor = (v, bekleMs = 4500) => `${yaz(v)} document.querySelector('[data-mb-gonder]').click(); ${ms(bekleMs)}`;
+const enAlt = `{ const a = document.querySelector('.mb-akis'); a.scrollTop = a.scrollHeight; } ${ms(300)}`;
+const sonKart = (sec) => `document.querySelectorAll('.mb-akis ${sec}')`;
+// Tur: hareket azaltılmış gibi atlanır (köşeye hemen), yoksa ilk açılış turu biter
+const kose = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 60 && T.T.durum !== 'kose'; i++) ${ms(100)} }`;
+
+export const EKRANLAR = [
+  { id: 'top-bugun', hazirla: `${kose} ${ms(400)} document.querySelector('.mb-ipucu')?.setAttribute('hidden', ''); document.querySelector('.mb-ipucu')?.classList.remove('gor');` },
+  { id: 'ipucu', hazirla: `${kose} { const T = await import('/js/mebraTop.js'); const { store } = await import('/js/store.js'); store.sessiz((s) => { if (s.mebra) delete s.mebra.ipucu; }); await T.ipucuGoster(); } ${ms(900)}` },
+  { id: 'karsilama', hazirla: `${ac} ${ms(600)}` },
+  { id: 'dusunuyor', hazirla: `${ac} ${yaz('Bugün ne yapayım?')} document.querySelector('[data-mb-gonder]').click(); ${dondur(1500)}` },
+  { id: 'cevap', hazirla: `${ac} ${sor('Kilom neden durdu?')} ${enAlt}` },
+  { id: 'su', hazirla: `${ac} ${sor('Suyum ne durumda?')} { const b = ${sonKart('.mb-bardak:not(.dolu)')}[0]; b?.click(); } ${ms(900)} ${enAlt}` },
+  { id: 'tarif-eklendi', hazirla: `${ac} ${sor('Akşama ne yesem?')} { const b = ${sonKart('.mb-tarif-ekle')}[0]; b?.click(); } ${ms(1300)} ${enAlt}` },
+  { id: 'tarti-dokunus', hazirla: `${ac} ${sor('Kilom nasıl gidiyor?')} ${ms(1500)} { const k = document.querySelector('.mb-w-tarti'); k?._goster?.(9); } ${ms(300)} ${enAlt}` },
+  { id: 'bugun-adimlar', hazirla: `${ac} ${sor('Bugün ne yapayım?')} { const m = ${sonKart('.mb-madde')}; m[0]?.click(); } ${ms(900)} ${enAlt}` },
+  { id: 'tarif-malzeme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} { const m = ${sonKart('.mb-td-m')}; m[0]?.click(); m[2]?.click(); } ${ms(700)} ${enAlt}` },
+  { id: 'tarif-hazirlanis', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} { const k = document.querySelector('.mb-w-td'); k?._sekme?.(1); } ${ms(700)} ${enAlt}` },
+  { id: 'zamanlayici', hazirla: `${ac} ${sor('Kısır nasıl yapılır?', 8000)} { const k = document.querySelector('.mb-w-td'); k?._sekme?.(1); ${ms(500)} const z = k?.querySelector('.mb-zaman'); z?._baslat?.(161); } ${ms(1200)} { const z = document.querySelector('.mb-w-td .mb-zaman'); z?.scrollIntoView({ block: 'center' }); } ${ms(300)}` },
+  { id: 'salata', hazirla: `${ac} ${sor('Salata öner')} ${ms(1500)} ${enAlt}` },
+  { id: 'tarif-yok', hazirla: `${ac} ${sor('Lazanya tarifi')} ${ms(1500)} ${sor('Bunları beğenmedim')} ${enAlt}` },
+  { id: 'yazarak-kayit', hazirla: `${ac} ${sor('2 yumurta 1 simit yedim')} ${enAlt}` },
+  { id: 'yazarak-kaydedildi', hazirla: `${ac} ${sor('2 yumurta 1 simit yedim')} document.querySelector('.mb-yk-kaydet')?.click(); ${ms(1200)} ${enAlt}` },
+  { id: 'ozet-hafta', hazirla: `${ac} ${sor('Haftam nasıl geçti?')} ${enAlt}` },
+  { id: 'menu', hazirla: `${ac} ${sor('Yarının menüsü', 6000)} ${enAlt}` },
+  { id: 'alisveris', hazirla: `${ac} ${sor('Yarının menüsü', 6000)} ${sor('Alışveriş listesi')} ${enAlt}` },
+  { id: 'aliskanlik', hazirla: `${ac} ${sor('Alışkanlıklarım neler?')} ${enAlt}` },
+  { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
+];
+const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
+const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
+const YUKSEKLIK = { 360: 780, 412: 915 };
+const ekranlar = EKRANLAR.filter((e) => !secili.length || secili.includes(e.id));
+
+const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
+const { js, git, boyut, kapat } = t;
+let n = 0, sayi = 0;
+const denetim = [];
+for (const tema of TEMA) for (const g of GENISLIK) {
+  for (const e of ekranlar) {
+    if (g !== 412 && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun'].includes(e.id)) continue; // dar ekranda taşma denetimi için birkaçı
+    await boyut(g, YUKSEKLIK[g], 2, true);
+    await git(`/?hazirla=${++n}#/daha`); await bekle(300);
+    await profilYukle(js, 'demo', tema === 'gece' ? 'koyu' : 'acik');
+    await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { delete s.mebra; }); return true;`);
+    await git(`/?c=${++n}#/bugun`); await bekle(1200);
+    await js(`document.querySelector('.hk-kapat')?.click(); return true;`); await bekle(200);
+    try { await js(e.hazirla); } catch (x) { denetim.push(`${e.id} ${tema} ${g}: hazırlık ${x.message}`); }
+    await bekle(400);
+    const tasma = await js(`const s = document.querySelector('.mb-sohbet') || document.querySelector('#icerik');
+      const kayan = (x) => { for (let e = x.parentElement; e && e !== s; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
+      const l = [...s.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > innerWidth + 1 && x.getClientRects().length && !kayan(x));
+      return l.length ? l.length + ' öğe yatay taşıyor: ' + l.map((x) => x.tagName.toLowerCase() + '.' + (x.className.baseVal ?? x.className)).slice(0, 3).join(' | ') : ''`);
+    if (tasma) denetim.push(`${e.id} ${tema} ${g}: ${tasma}`);
+    await writeFile(join(CIKTI, `${e.id}-${g}-${tema}.png`), await t.goruntu()); sayi++;
+  }
+  process.stdout.write(`  ${tema} · ${g} ✓\n`);
+}
+console.log(`${sayi} görüntü → docs/tasarim/onay/mebra/ · konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 8).join('\n  ') : ''}`);
+if (denetim.length) console.log('Denetim:\n  ' + denetim.join('\n  '));
+await kapat();
+process.exit(denetim.length || t.hatalar.length ? 1 : 0);

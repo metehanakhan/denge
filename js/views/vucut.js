@@ -328,6 +328,7 @@ export function render(kok) {
     if (fotoTiklama(e)) return;
     if (e.target.closest('[data-yag-ayrinti]')) { e.preventDefault(); yagAyrintisiAc(); return; }
     if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenAsistaniAc()); return; }
+    if (e.target.closest('[data-sohbet-ac]')) { import('../bedenEkran.js').then((m) => m.bedenSohbetiAc()); return; }
     if (e.target.closest('[data-magaza]')) { import('../bedenEkran.js').then((m) => m.magazaAc()); return; }
     if (e.target.closest('[data-bedenimi-bul]')) { import('../bedenEkran.js').then((m) => m.bedenimiBulAc()); return; }
     const b = e.target.closest('[data-bolge]');
@@ -446,11 +447,11 @@ function kuvvetKarti() {
 }
 
 // Bedenim kartı yer tutucusu (içerik bedenEkran.js'ten gelir; yükseklik sabit, ekran zıplamaz).
-// Ö TUR 1 (bulgu 9): tek kart; en çok kullanılan 3 marka, başlıkta "Tümü" (beden asistanı), altta tek eylem "Mağazadayım"
+// Ö TUR 1 (bulgu 9): tek kart; en çok kullanılan 3 marka, başlıkta "Tümü" (beden asistanı), altta iki eşit eylem: "Asistana sor" (sohbet, BEDEN_SOHBET.md §2) ve "Mağazadayım"
 function bedenKartiYer() {
   return `<section class="kart beden-kart" data-beden-kart>
     <div class="kart-bas">${ikon('aski')}<h2>Bedenim</h2><button type="button" class="metin-dugme sag" data-beden-ac>Tümü</button></div>
     <div data-beden-ozet><div class="iskelet-satir"></div><div class="iskelet-satir kisa"></div></div>
-    <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-magaza>${ikon('barkod', 'k')} Mağazadayım</button>
+    <div class="bs-kart-eylem"><button class="dugme ikincil-d" data-sohbet-ac>${ikon('sohbet', 'k')} Asistana sor</button><button class="dugme ikincil-d" data-magaza>${ikon('barkod', 'k')} Mağazadayım</button></div>
   </section>`;
 }
