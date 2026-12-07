@@ -141,10 +141,11 @@ test('tek kaynak: kart cm = köprü cm = sonrakiHedef (önerinin değeri − (al
   }
   assert.ok(n >= 5, `${n} tabloda denetlendi`);
   assert.ok(gobekli >= 3, `göbek kuralı ${gobekli} tabloda`);
-  // H&M üst, yapay profil: kart "L'e karın 10,5 cm, ~…", köprü "XL'den L'e karında 10,5 cm kaldı"
-  const hm = hepsi(kur()).find(([t]) => t.id === 'hm-e-ust')[2];
-  assert.match(T.kartSatiriMetni(hm), /^L'e karın 10,5 cm, ~/);
-  assert.equal(T.kopruMetni(hm), "XL'den L'e karında 10,5 cm kaldı");
+  // LC Waikiki üst, yapay profil: kart "XL'e karın 3,5 cm, ~…", köprü "XXL'den XL'e karında 3,5 cm kaldı" (7 Aralık: H&M resmî
+  // erkek tablosunda yapay profil XL/XXL sınırında, takvimi yok; örnek LC Waikiki'ye geçti)
+  const lcw = hepsi(kur()).find(([t]) => t.id === 'lcw-e-ust')[2];
+  assert.match(T.kartSatiriMetni(lcw), /^XL'e karın 3,5 cm, ~/);
+  assert.equal(T.kopruMetni(lcw), "XXL'den XL'e karında 3,5 cm kaldı");
 });
 
 // Kendi tablosu (yapay, tools/profiller.mjs BEDEN_DENEME): yalnız göğüs sütunu; L/XL sınırı 108 cm
@@ -223,7 +224,7 @@ test('kart = takvim: motorun geçiş eşiği kartın hedefiyle aynı (0,5 cm pay
 test('uzak (bir yıl), 11–12 ay sonrası (yıllı tarih) ve hata: projeksiyon elle verilerek', () => {
   const s = kur();
   const { olcu } = E.olculer(s);
-  const t = E.tumTablolar(s).find((x) => x.id === 'hm-e-ust');
+  const t = E.tumTablolar(s).find((x) => x.id === 'lcw-e-ust');
   const r = E.oner(t, s);
   const kg0 = gunlukTrend(s.tarti, 0, anahtar())[0];
   const dogru = (hiz) => Array.from({ length: 365 }, (_, d) => [d + 1, kg0 - hiz * (d + 1)]);
@@ -234,20 +235,20 @@ test('uzak (bir yıl), 11–12 ay sonrası (yıllı tarih) ve hata: projeksiyon 
   assert.equal(tk.durum, 'tamam');
   assert.ok(Math.abs(tk.gecisler[0].gun - 330) <= 2, `${tk.gecisler[0].gun}. gün`);
   const kart = T.kartSatiriMetni(tk);
-  assert.match(kart, /^L'e karın 10,5 cm, ~\d+ \S+ 20\d\d$/, kart);
+  assert.match(kart, /^XL'e karın 3,5 cm, ~\d+ \S+ 20\d\d$/, kart);
   assert.ok(kart.length <= 60, kart);
   assert.match(svgMetni(T.seritHtml(tk, 370)), / 20\d\d/, 'şeritte de yıl');
   // Bir yılda geçiş yok, hedefe de varılmıyor → "bir yıl içinde bu bedendesin"
-  const uzak = T.turTakvimi(s, t, r, olcu, { baglam: baglam(0.02) });
+  const uzak = T.turTakvimi(s, t, r, olcu, { baglam: baglam(0.005) });
   assert.equal(uzak.neden, 'yil');
-  assert.equal(T.kartSatiriMetni(uzak), "L'e karın 10,5 cm; bir yıl içinde bu bedendesin");
-  assert.match(coz(T.takvimSayfaHtml([{ tur: 'ust', marka: 'H&M', tk: uzak }])), /Bir yıl içinde bu bedende kalıyorsun/);
+  assert.equal(T.kartSatiriMetni(uzak), "XL'e karın 3,5 cm; bir yıl içinde bu bedendesin");
+  assert.match(coz(T.takvimSayfaHtml([{ tur: 'ust', marka: 'LC Waikiki', tk: uzak }])), /Bir yıl içinde bu bedende kalıyorsun/);
   // Aynı projeksiyon hedefe varıyorsa → "hedef kilonda da bu bedendesin"
-  assert.equal(T.turTakvimi(s, t, r, olcu, { baglam: baglam(0.02, { hedefeVarir: true }) }).neden, 'hedefte');
+  assert.equal(T.turTakvimi(s, t, r, olcu, { baglam: baglam(0.005, { hedefeVarir: true }) }).neden, 'hedefte');
   // Hata: kartta yalnız beden yolu (cm), takvim yazısı yok; alt sayfada o tür hiç yazılmaz
   const hata = T.turTakvimi(s, t, r, olcu, { baglam: { var: false, hata: true } });
   assert.equal(hata.neden, 'hata');
-  assert.equal(T.kartSatiriMetni(hata), "L'e karın 10,5 cm");
+  assert.equal(T.kartSatiriMetni(hata), "XL'e karın 3,5 cm");
   const sayfa = T.takvimSayfaHtml([{ tur: 'ust', marka: 'H&M', tk: hata }, { tur: 'jean', marka: 'H&M', tk: normal }]);
   assert.doesNotMatch(sayfa, /data-takvim-tur="ust"/);
   assert.doesNotMatch(coz(sayfa), /Ölçtükçe/);
@@ -268,7 +269,7 @@ test('sabit kilo eşiği: son 21 günde |hız| < 0,1 kg/hafta gizli, üstü değ
 });
 
 test('gizleme: veri yok ve kilo artıyor "ölçtükçe takvim belirir"; sabit kilo (50 gün); hedefte; satırlar ≤ 60', () => {
-  const satir = (s, id = 'hm-e-ust') => hepsi(s).find(([t]) => t.id === id)[2];
+  const satir = (s, id = 'lcw-e-ust') => hepsi(s).find(([t]) => t.id === id)[2];
   for (const [ad, s, neden, ek] of [
     ['tartı yok', kur({ tarti: 'yok' }), 'veri', 'ölçtükçe takvim belirir'],
     ['kilo artıyor', kur({ tarti: 'artiyor' }), 'kilo artiyor', 'ölçtükçe takvim belirir'],
@@ -278,15 +279,17 @@ test('gizleme: veri yok ve kilo artıyor "ölçtükçe takvim belirir"; sabit ki
     const tk = satir(s);
     assert.equal(tk.durum, 'gizli', ad);
     assert.equal(tk.neden, neden, ad);
-    assert.equal(T.kartSatiriMetni(tk), `L'e karın 10,5 cm; ${ek}`, ad);
+    assert.equal(T.kartSatiriMetni(tk), `XL'e karın 3,5 cm; ${ek}`, ad);
     assert.ok(T.kartSatiriMetni(tk).length <= 60, ad);
-    const hm = E.tumTablolar(s).find((x) => x.id === 'hm-e-ust');
+    const hm = E.tumTablolar(s).find((x) => x.id === 'lcw-e-ust');
     assert.doesNotMatch(E.kartHtml(hm, s), /data-takvim-ac/, ad);
     // Hedefe yakın profilde jean (1,5 cm) yine takvim alır; öbür durumlarda hiçbir şerit yok
     if (neden !== 'hedefte') assert.doesNotMatch(T.takvimSayfaHtml(E.takvimBloklari(s)), /g-zaman|data-takvim-tavsiye|g-lejant/, ad);
   }
   assert.match(coz(T.takvimSayfaHtml(E.takvimBloklari(kur({ tarti: 'sabit' })))), /Kilo sabit; takvim kilo verdikçe belirir/);
-  assert.match(coz(T.takvimSayfaHtml(E.takvimBloklari(kur({ profil: { hedefKilo: 117 } })))), /Hedef kilonda da bu bedende kalıyorsun/);
+  // Takvim türün bütün markalarını tarar; 7 Aralık'tan beri 22 markada 117 kg'da bile sınıra 0,5 cm kalan biri
+  // çıkıyor (U.S. Polo üst, Mavi pantolon), bu yüzden hedef 0,1 kg uzakta
+  assert.match(coz(T.takvimSayfaHtml(E.takvimBloklari(kur({ profil: { hedefKilo: 117.9 } })))), /Hedef kilonda da bu bedende kalıyorsun/);
   // Hata ve "bir yıl" metinleri; en uzun cm başıyla da ≤ 60
   const h = { beden: '3XL (58)', bolge: 'pantolonBel', kalan: 10.5 };
   for (const neden of ['veri', 'kilo artiyor', 'sabit', 'hedefte', 'yil', 'hata', 'pantolonBel']) {
@@ -329,7 +332,7 @@ test('takvim çıkan durum: üç türde şerit, kişisel oran, tavsiye, köprü,
   const sayfa = T.takvimSayfaHtml(bl);
   assert.equal((sayfa.match(/class="g-svg g-zaman"/g) || []).length, 3);
   assert.equal((sayfa.match(/data-oran/g) || []).length, 3);
-  assert.match(coz(sayfa), /XL'den L'e karında 10,5 cm kaldı/);
+  assert.match(coz(sayfa), /XXL'den XL'e karında 3,5 cm kaldı/);
   assert.match(coz(sayfa), /Olası aralık/);
   const kelime = kelimeSay(sayfa.replace(/<svg[^]*?<\/svg>/g, ' ')) + kelimeSay(svgMetni(sayfa));
   assert.ok(kelime <= 150, `alt sayfa ${kelime} kelime`);
@@ -339,19 +342,19 @@ test('takvim çıkan durum: üç türde şerit, kişisel oran, tavsiye, köprü,
 
 test('kutlama köprüsü (gecisKontrol): "Bir beden küçüldün!" tek ikincil satır ≤ 60, kart satırıyla aynı cm', () => {
   const s = kur();
-  const t = E.tumTablolar(s).find((x) => x.id === 'hm-e-ust');
+  const t = E.tumTablolar(s).find((x) => x.id === 'lcw-e-ust');
   const r = E.oner(t, s);
-  store.guncelle((d) => { d.beden = { ...(d.beden || {}), gecis: { 'hm-e-ust': r.i + 1 }, gecisSurum: E.GECIS_SURUM }; });
+  store.guncelle((d) => { d.beden = { ...(d.beden || {}), gecis: { 'lcw-e-ust': r.i + 1 }, gecisSurum: E.GECIS_SURUM }; });
   acilan = '';
   const inenler = E.gecisKontrol();
-  assert.equal(inenler[0].marka, 'H&M');
-  assert.equal(inenler[0].sonra, 'XL');
+  assert.equal(inenler[0].marka, 'LC Waikiki');
+  assert.equal(inenler[0].sonra, 'XXL');
   assert.match(acilan, /Bir beden küçüldün!/);
   const ikincil = [...acilan.matchAll(/<p class="ikincil"[^>]*>([^]*?)<\/p>/g)].map((m) => coz(m[1]));
   assert.equal(ikincil.length, 1, 'tek ikincil satır');
-  assert.equal(ikincil[0], "Sonraki beden: L'e karında 10,5 cm kaldı");
+  assert.equal(ikincil[0], "Sonraki beden: XL'e karında 3,5 cm kaldı");
   assert.ok(ikincil[0].length <= 60);
-  const kart = T.kartSatiriMetni(hepsi(store.get()).find(([x]) => x.id === 'hm-e-ust')[2]);
+  const kart = T.kartSatiriMetni(hepsi(store.get()).find(([x]) => x.id === 'lcw-e-ust')[2]);
   assert.equal(sayiAl(kart), sayiAl(ikincil[0]), 'kart ve kutlama aynı cm');
   // En küçük bedene inilince (bir alt beden yok) köprü yerine kısa kutlama metni (≤ 60), yine gecisKontrol üzerinden
   assert.ok(E.KUTLAMA_METNI.length <= 60);
@@ -383,7 +386,7 @@ test('takvimsiz türler (gömlek, dış giyim, takım): yalnız kalan cm, "takvi
   assert.deepEqual(T.GIZLI.takvimsiz, ['', '']);
 });
 
-test('ölçü seçimi: her birincil ölçünün geçiş tarihi ayrı, en geç olan izlenir (koton-e-pantolon); tarihsizde en büyük kalan', () => {
+test('ölçü seçimi: her birincil ölçünün geçiş tarihi ayrı, en geç olan izlenir (decathlon-e-pantolon); tarihsizde en büyük kalan', () => {
   const s = kur();
   const { olcu } = E.olculer(s);
   const baglam = T.takvimBaglami(s);
@@ -401,23 +404,23 @@ test('ölçü seçimi: her birincil ölçünün geçiş tarihi ayrı, en geç ol
   }
   assert.ok(coklu >= 1, `${coklu} tabloda birden çok ölçü`);
   assert.ok(farkli >= 1, 'en az bir tabloda en geç ölçü, kalanı en büyük ölçü değil');
-  // Koton pantolon: pantolon beli 5,5 cm daha çok kalsa da kalça 4,5 cm daha geç iner; kart kalçayı ve geç tarihi yazar
-  const [t, r, tk] = hepsi(s).find(([x]) => x.id === 'koton-e-pantolon');
+  // Decathlon pantolon: pantolon beli 0,2 cm daha çok kalsa da kalça çok daha geç iner; kart kalçayı ve geç tarihi yazar
+  const [t, r, tk] = hepsi(s).find(([x]) => x.id === 'decathlon-e-pantolon');
   const l = tarihler(t, r);
   const bel = l.find((x) => x.h.m === 'pantolonBel'), kalca = l.find((x) => x.h.m === 'kalca');
-  assert.equal(bel.h.kalan, 5.5);
-  assert.equal(kalca.h.kalan, 4.5);
+  assert.equal(bel.h.kalan, 6.6);
+  assert.equal(kalca.h.kalan, 6.4);
   assert.ok(kalca.gun > bel.gun + 7, `kalça ${kalca.gun}. gün, bel ${bel.gun}. gün`);
   assert.equal(tk.hedef.m, 'kalca');
   assert.equal(tk.gecisler[0].gun, kalca.gun);
-  assert.match(T.kartSatiriMetni(tk), /^\S+ kalça 4,5 cm, ~/);
-  assert.match(T.kopruMetni(tk), / kalçada 4,5 cm kaldı$/);
-  // Takvim yokken (sabit kilo) tarih bilinmez: kalanı en büyük ölçü (pantolon beli 5,5 cm)
+  assert.match(T.kartSatiriMetni(tk), /^\S+ kalça 6,4 cm, ~/);
+  assert.match(T.kopruMetni(tk), / kalçada 6,4 cm kaldı$/);
+  // Takvim yokken (sabit kilo) tarih bilinmez: kalanı en büyük ölçü (pantolon beli 6,6 cm)
   const s2 = kur({ tarti: 'sabit' });
-  const k2 = hepsi(s2).find(([x]) => x.id === 'koton-e-pantolon')[2];
+  const k2 = hepsi(s2).find(([x]) => x.id === 'decathlon-e-pantolon')[2];
   assert.equal(k2.neden, 'sabit');
   assert.equal(k2.hedef.m, 'pantolonBel');
-  assert.match(T.kartSatiriMetni(k2), /pantolon beli 5,5 cm; kilo verdikçe/);
+  assert.match(T.kartSatiriMetni(k2), /pantolon beli 6,6 cm; kilo verdikçe/);
 });
 
 test('sabit kilo yanlış pozitifi: son tartı 14 günden eskiyse neden "veri" (ölçtükçe takvim belirir)', () => {
@@ -426,13 +429,13 @@ test('sabit kilo yanlış pozitifi: son tartı 14 günden eskiyse neden "veri" (
     store.guncelle((d) => { d.tarti = d.tarti.map((x) => ({ ...x, t: gunEkle(x.t, -gun) })); });
     return store.get();
   };
-  const tk = (s) => hepsi(s).find(([x]) => x.id === 'hm-e-ust')[2];
+  const tk = (s) => hepsi(s).find(([x]) => x.id === 'lcw-e-ust')[2];
   assert.equal(T.ESKI_TARTI_GUN, 14);
   const taze = tk(eskiTarti(14));
   assert.equal(taze.neden, 'sabit', '14 gün: henüz eski değil');
   const eski = tk(eskiTarti(15));
   assert.equal(eski.neden, 'veri');
-  assert.equal(T.kartSatiriMetni(eski), "L'e karın 10,5 cm; ölçtükçe takvim belirir");
+  assert.equal(T.kartSatiriMetni(eski), "XL'e karın 3,5 cm; ölçtükçe takvim belirir");
   // 30 gün tartısız iniş: trend düz uzar, yine "sabit" değil "veri"
   kur();
   store.guncelle((d) => { d.tarti = d.tarti.map((x) => ({ ...x, t: gunEkle(x.t, -30) })); });
@@ -440,20 +443,21 @@ test('sabit kilo yanlış pozitifi: son tartı 14 günden eskiyse neden "veri" (
 });
 
 test('İlerleme beden geçmişi (bedenGecmisHtml): XL yerine ... yok, ölçüler indikçe tarihli noktalar ve kart ile aynı kalan cm', () => {
-  // Yapay profil: dört ölçüm (45 günde), H&M üstte 2XL → XL; satırın sonu kartın kalan cm'i
-  let s = kur({ beden: { favoriler: ['H&M'] } });
+  // Yapay profil: dört ölçüm (45 günde), LC Waikiki üstte 3XL → XXL; satırın sonu kartın kalan cm'i
+  // (7 Aralık: H&M resmî erkek tablosunda yapay profil XL/XXL sınırında kaldığı için örnek LC Waikiki)
+  let s = kur({ beden: { favoriler: ['LC Waikiki'] } });
   let h = E.bedenGecmisHtml(s);
   assert.match(h, /class="beden-gecmis"/);
   assert.equal((h.match(/class="bg-nokta"/g) || []).length, 4);
-  // Denetim 8 / C33: "H&M üst: 2XL yerine XL. L için karın −10,5 cm, …" — kartın ölçüsü ve kalanı satırda aynen var;
+  // Denetim 8 / C33: "LC Waikiki üst: 3XL yerine XXL. XL için karın −3,5 cm." — kartın ölçüsü ve kalanı satırda aynen var;
   // sayı ile "cm" bölünmez (U+00A0)
-  const tk = hepsi(s).find(([x]) => x.id === 'hm-e-ust')[2];
+  const tk = hepsi(s).find(([x]) => x.id === 'lcw-e-ust')[2];
   const kart = T.kartSatiriMetni(tk);
   const satir = coz(h.match(/<p class="kucuk ikincil"[^>]*>([^]*?)<\/p>/)[1]);
-  assert.match(satir, /^H&M üst: 2XL yerine XL\. L için /);
-  const [, kartOlcu, kartKalan] = kart.match(/^L'e (\S+) (\d+(?:,\d)?) cm/);
+  assert.match(satir, /^LC Waikiki üst: 3XL yerine XXL\. XL için /);
+  const [, kartOlcu, kartKalan] = kart.match(/^XL'e (\S+) (\d+(?:,\d)?) cm/);
   assert.ok(satir.includes(`${kartOlcu} −${kartKalan} cm`), `${satir} / ${kart}`);
-  assert.equal(kartKalan, '10,5');
+  assert.equal(kartKalan, '3,5');
   assert.match(satir, /\.$/);
   assert.match(h, /−\d+(,\d)? cm/);
   assert.doesNotMatch(h, /NaN|undefined/);

@@ -1291,10 +1291,10 @@ test('beden asistanı: kendi tablon hazır tabloyu ezer, yedekte taşınır; ger
   sifirla();
   const bugun = anahtar();
   store.guncelle((s) => { s.olcum = [{ t: bugun, gogus: 116, bel: 104 }]; });
-  const hm = () => E.tumTablolar().find((t) => t.marka === 'H&M' && t.tur === 'ust');
+  const hm = () => E.tumTablolar().find((t) => t.marka === 'H&M' && t.tur === 'ust' && t.cins === 'e');
   assert.equal(E.oner(hm()).beden, 'XL');
   store.guncelle((s) => { s.beden = { geribildirim: [{ marka: 'H&M', tur: 'ust', his: 'dar' }, { marka: 'H&M', tur: 'ust', his: 'dar' }] }; });
-  assert.equal(E.oner(hm()).beden, '2XL', 'iki kez dar geldi → bir üst beden');
+  assert.equal(E.oner(hm()).beden, 'XXL', 'iki kez dar geldi → bir üst beden (resmî H&M: 116 + 4 = 120, XXL 118–126)');
   store.guncelle((s) => { s.beden.ozel = [{ ...hm(), ozel: true, kaynak: 'Kendi tablon', bedenler: [{ ad: 'L', gogus: [100, 110] }, { ad: 'XL', gogus: [110, 124] }, { ad: '2XL', gogus: [124, 136] }] }]; });
   assert.equal(E.tumTablolar().filter((t) => t.id === 'hm-e-ust').length, 1, 'aynı kimlik: yalnızca kendi tablon');
   assert.equal(hm().ozel, true);
