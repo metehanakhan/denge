@@ -266,6 +266,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (baglam.disaridaSec && MEKANLAR[baglam.disaridaSec.m]) return sonuc_('disaridaSecim', { takip: false, secim: baglam.disaridaSec });
   // "Neden?" çipi (cevabın altındaki düğme gerekçeyi getirir) ya da öneriden hemen sonra yazılan "neden?"
   if (baglam.nedenZorla || (baglam.neden && NEDEN_SORU.test(v.n))) return sonuc_('nedenOneri', { takip: false });
+  // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
+  if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   { const x = A.ruhNiyeti(v, baglam); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 1.17 ruh hâli
@@ -276,12 +278,15 @@ export function anla(metin, baglam = {}, s = store.get()) {
   }
   // Mini dersler (js/mebraDers.js): "bana bir şey öğret", "bugünün dersi", "mini ders", "tuz dersi"; dersin ardından "devamı"
   if (baglam.ders && DERS_DEVAM.test(v.n)) return sonuc_('dersDevam', { takip: false });
-  if (!/(^| )tarif/.test(v.n)) { const di = dersIstegi(v.n); if (di) return sonuc_('ders', { takip: false, ders: di }); }
+  if (!/(^| )tarif/.test(v.n) && !TARIF_ISTEK.test(v.n)) { const di = dersIstegi(v.n); if (di) return sonuc_('ders', { takip: false, ders: di }); }
   // Dışarıda yemek ("kebapçıdayım, ne yesem", "restorandayım", "fast food yiyeceğim"): mekân türüne göre hafif seçimler.
   // Kalori ve tarif soruları buraya gelmez ("Adana kebap kaç kalori", "kebap tarifi"); mekân sorulduysa tek kelime yeter.
+  // Geçmiş zaman ("kebapçıda adana yedim"): yemek tanındıysa yukarıda yazarak kayda gitti; tanınmadıysa o mekânın
+  // seçimleri "ne yedin?" diye gösterilir (dokununca onay kartı). Mekânsız geçmiş zaman dışarıda moduna gitmez.
   if (!KALORI_SORU.test(v.n) && !TARIF_ISTEK.test(v.n)) {
+    const gecmis = kayitCumlesi(ham, v.n);
     const mekan = mekanBul(v.n, { gevsek: baglam.bekleyen === 'disarida' && v.t.length <= 3 });
-    if (mekan || disaridaCumlesi(v.n)) return sonuc_('disarida', { mekan, takip: false });
+    if (gecmis ? mekan : (mekan || disaridaCumlesi(v.n))) return sonuc_('disarida', { mekan, takip: false, gecmis });
   }
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
@@ -684,6 +689,9 @@ const CEVAP = {
     return C(`${d.devam ? `${d.devam} ` : ''}Bugün dene: ${d.dene}`, { adimlar: ['Dersin kalanını açtım'], ciplar: ['Sıradaki ders', 'Bugün ne yapayım?'] });
   },
   // "Neden?": son önerinin gerekçesi (öneriyi üreten cevabın bağlama bıraktığı neden kaydından)
+  nedenYok(s, a, X) {
+    return C(X.sec('nedenYok', ['Neyin nedenini merak ettin? Bir öneri verdiğimde altındaki Neden düğmesine dokunursan gerekçesini anlatırım.', 'Hangi konuda “neden” diye soruyorsun? Bir öneriden hemen sonra sorarsan hangi veriye baktığımı adım adım söylerim.']), { ciplar: ['Ne pişireyim?', 'Kaç kalorim kaldı?', 'Bugün ne yapayım?'], adimlar: ['Son mesajlarda gerekçesini sorabileceğin bir öneri yoktu'] });
+  },
   nedenOneri(s, a, X) {
     const n = X.b.nedenZorla || X.b.neden;
     const l = nedenCumleleri(n);
@@ -796,7 +804,8 @@ const CEVAP = {
     const ilk = l[0];
     const say = (t) => l.filter((x) => x.durum === t).length;
     let m;
-    if (d.kayit) m = `${r.bulunma} dengeli birkaç seçim var. ${ilk.ipucu} Birine dokunursan kayda hazırlarım.`;
+    if (a.gecmis) m = X.sec('disaridaGecmis', [`Afiyet olsun! Ne yediğini tam çıkaramadım. ${r.bulunma} şunlardan hangisine yakındı? Dokun, kayda hazırlayayım.`, `Afiyet olsun. Hangisini yediğini seçersen kaydı hazırlarım; değilse adını ve miktarını yaz (ör. “1 porsiyon adana kebap yedim”).`]);
+    else if (d.kayit) m = `${r.bulunma} dengeli birkaç seçim var. ${ilk.ipucu} Birine dokunursan kayda hazırlarım.`;
     else if (d.ogrenme) m = `${r.bulunma} daha hafif seçimler bunlar. Bu hafta sınır yok; yediğini yazman yeter. Birine dokunursan kayda hazırlarım.`;
     else if (kalan <= 0) m = `Bugünkü sayın doldu ama aç kalma. ${r.bulunma} en hafifi: ${ilk.ad}, yaklaşık ${kcal(ilk.k)}. Yarın normal planına dönersin.`;
     else {

@@ -330,3 +330,18 @@ test('ders: kayıt modunda (hamilelik) dersler.js\'in nötr metinleri; kilo verm
   });
   gorulenSifirla();
 });
+
+test('1.17 birleştirme sonrası: geçmiş zaman mekân cümlesi seçim ister, tek başına "neden?" nazik cevap, "yapmayı öğret" tarif açar', () => {
+  const [a] = konus(['Kebapçıda adana yedim']);
+  assert.equal(a.niyet, 'disarida');
+  assert.equal(a.w?.tip, 'disarida');
+  assert.match(a.metin, /Afiyet olsun/);
+  assert.equal(konus(['kebapçıda adana kebap yedim'])[0].niyet, 'yazKayit', 'tanınan yemek doğrudan kayda');
+  assert.notEqual(konus(['dışarıda yürüdüm'])[0].niyet, 'disarida');
+  const [n] = konus(['neden?']);
+  assert.equal(n.niyet, 'nedenYok');
+  assert.ok(!/marka/i.test(n.metin), n.metin);
+  const [t] = konus(['Bana menemen yapmayı öğret']);
+  assert.equal(t.niyet, 'tarifDetay');
+  assert.equal(t.w?.tip, 'tarifDetay');
+});

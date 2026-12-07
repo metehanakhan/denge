@@ -60,7 +60,7 @@ export function tarifEsle(n) {
 }
 export const tarifAdaylari = (n, adet = 3) => tarifAra(n).slice(0, adet);
 // Tarif isteği ifadesi (adlı ya da adsız): "tarifi", "nasıl yapılır", "yapılışı", "hazırlanışı", "nasıl pişirilir"
-export const TARIF_ISTEK = /(^| )(tarifi|tarifini|tarifinin|nasil yapilir|nasil yapilir mi|nasil yaparim|nasil yapabilirim|nasil yapiliyor|yapilisi|yapilisini|yapilis|hazirlanisi|hazirlanisini|hazirlanis|nasil hazirlanir|nasil pisirilir|nasil pisiririm|adim adim)( |$)/;
+export const TARIF_ISTEK = /(^| )(tarifi|tarifini|tarifinin|nasil yapilir|nasil yapilir mi|nasil yaparim|nasil yapabilirim|nasil yapiliyor|yapilisi|yapilisini|yapilis|hazirlanisi|hazirlanisini|hazirlanis|nasil hazirlanir|nasil pisirilir|nasil pisiririm|adim adim|yapmayi ogret|yapmayi ogretir misin|yapmayi ogretsene|pisirmeyi ogret|pisirmeyi ogretir misin|nasil yapildigini ogret)( |$)/;
 export const KALORI_SORU = /(^| )(kac kalori|kalorisi|kalori|kcal|kac kcal|protein|karbonhidrat|kac gram|besin degeri)( |$)/;
 
 // Süre çıkarımı (dakika): "15 dakika" → 15, "4–5 dakika" → 5, "2 saat" → 120, "1,5 saat" → 90, "yarım saat" → 30.
