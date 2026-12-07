@@ -19,7 +19,7 @@ await mkdir(CIKTI, { recursive: true });
 
 const ms = (n) => `await new Promise((r) => setTimeout(r, ${n}));`;
 const dondur = (n) => `${ms(n)} document.getAnimations().forEach((a) => a.pause());`;
-const ac = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 40 && (T.T.durum !== 'kose' || T.T.mesgul); i++) ${ms(100)} await T.sohbetiAc(); ${ms(1300)} }`;
+const ac = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 120 && (T.T.durum !== 'kose' || T.T.mesgul); i++) ${ms(100)} await T.sohbetiAc(); ${ms(1300)} }`;
 const yaz = (v) => `{ const g = document.querySelector('[data-mb-soru]'); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true })); }`;
 const sor = (v, bekleMs = 4500) => `${yaz(v)} document.querySelector('[data-mb-gonder]').click(); ${ms(bekleMs)}`;
 const enAlt = `{ const a = document.querySelector('.mb-akis'); a.scrollTop = a.scrollHeight; } ${ms(300)}`;
