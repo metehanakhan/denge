@@ -44,7 +44,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  yazKayit: 'yemek', ozet: 'gun', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', ozet: 'gun', aliskanlik: 'gun', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -59,6 +59,7 @@ export const ALAN = {
 };
 // [anahtar, puan]: boşluklu anahtar ifade (son kelimeye ek payı), değilse kelime kökü (yazım hatası payıyla); RegExp sade metinde
 export const KELIMELER = {
+  aliskanlik: [['aliskanliklarim', 11], ['aliskanliklarimi', 11], ['aliskanlik', 9], ['aliskanligim', 10], ['oruntu', 9], ['ne fark ettin', 10], ['neler fark ettin', 10], ['huylarim', 9], ['nerede hata yapiyorum', 10], ['nelere dikkat etmeliyim', 9], ['beni tani', 8], ['beni taniyor musun', 9], ['egilimlerim', 9], ['nerede zorlaniyorum', 10]],
   ozet: [['bugun nasildi', 10], ['gunum nasildi', 10], ['gunum nasil gecti', 10], ['bugun nasil gecti', 10], ['bugunum nasil', 9], ['haftam nasil gecti', 11], ['haftam nasildi', 11], ['hafta nasil gecti', 10], ['bu hafta nasil gecti', 11], ['haftami ozetle', 11], ['hafta ozeti', 10], ['haftalik ozet', 10], ['gunun ozeti', 10], ['gunu ozetle', 10], ['ozet ver', 9], ['ozetle', 8], ['ozet', 7], ['gun sonu', 7], ['nasil bir gun gecirdim', 10], ['nasil bir hafta', 9]],
   bugunNe: [['bugun ne yapayim', 7], ['ne yapayim', 5], ['ne yapmaliyim', 5], ['ne yapmam lazim', 5], ['ne yapmam gerek', 5], ['siradaki adim', 6], ['sirada ne var', 6], ['bugunku plan', 5], ['gunun plani', 5], ['bugunun gorevi', 6], ['gorevim', 4], ['simdi ne yapsam', 6], ['ne yapsam', 4], ['yol goster', 5], ['tavsiye ver', 4], ['bir tavsiye', 4], ['bi tavsiye', 4], ['bugun icin', 3], ['koclugun', 4], ['nereden baslayayim', 6], ['nasil baslayayim', 6], ['ne yapacagim', 4], ['naapim', 4], ['napiyim', 5], ['napayim', 5], ['napcam', 4]],
   kalanKalori: [['kalan kalori', 7], ['kac kalori kaldi', 8], ['kalorim kaldi', 7], ['ne kadar kalori', 5], ['ne kadar yiyebilirim', 7], ['daha ne kadar', 4], ['kalori kaldi', 7], ['kalorim', 4], ['kac kcal kaldi', 8], ['kcal kaldi', 7], ['kalan kcal', 7], ['yiyebilir miyim', 4], ['kac kalori yedim', 7], ['ne kadar yedim', 6], ['gunluk kalori', 5], ['kalori hedefim', 7], ['hedefim kac kalori', 8], ['bugun kac kalori', 7], ['hakkim kaldi', 6], ['kalori durumu', 7], ['kalorim ne durumda', 8], ['limitim', 5], ['kaldi mi', 3]],
@@ -506,7 +507,48 @@ export function yazarakKalemler(metin) {
   return { kalemler, su, bilinmeyen, ogun: r.ogun || null };
 }
 
+// ---------- Alışkanlık keşfi: son 28 günden basit örüntüler (en az 14 kayıtlı gün). Saf işlev; yalnız okur ----------
+export const ALISKANLIK = { gun: 28, enAz: 14, haftaSonuFark: 200, suOran: 0.4, gecSaat: 21, gecOran: 0.3, kahvaltiOran: 0.4 };
+export function aliskanliklar(s = store.get(), bugun = anahtar()) {
+  const K = ALISKANLIK;
+  const gunler = [];
+  for (let i = 0; i < K.gun; i++) {
+    const a = gunEkle(bugun, -i);
+    const t = gunToplam(a);
+    if (t.k <= 0) continue;
+    const g = gunOku(a) || {};
+    const hs = [0, 6].includes(new Date(`${a}T12:00:00`).getDay());
+    const gec = ['aksam', 'ara'].some((o) => (g.ogun?.[o] || []).some((e) => e.saat != null && e.saat >= K.gecSaat));
+    gunler.push({ a, k: t.k, su: t.su, suH: suHedefi(s.profil, g), hs, gec, kahvalti: (g.ogun?.kahvalti || []).length > 0 });
+  }
+  const n = gunler.length;
+  if (n < K.enAz) return { yeterli: false, gun: n, bulgular: [] };
+  const ort = (l) => (l.length ? l.reduce((t, x) => t + x, 0) / l.length : 0);
+  const bulgular = [];
+  const hs = gunler.filter((d) => d.hs), hi = gunler.filter((d) => !d.hs);
+  if (hs.length >= 2 && hi.length >= 4) {
+    const fark = Math.round(ort(hs.map((d) => d.k)) - ort(hi.map((d) => d.k)));
+    if (fark >= K.haftaSonuFark) bulgular.push({ id: 'haftaSonu', deger: fark, kisa: 'Hafta sonu', ozet: `+${sayi(fark)} kcal`, metin: `Hafta sonları hafta içine göre günde ortalama ${kcal(fark)} fazla yiyorsun.`, oneri: 'Cumartesi sabahı bir öğünü önceden planlamak bu farkı yarıya indirir.' });
+  }
+  const suAz = gunler.filter((d) => d.suH && d.su < d.suH * 0.6).length;
+  if (suAz / n >= K.suOran) bulgular.push({ id: 'su', deger: suAz, kisa: 'Su az', ozet: `${suAz} / ${n} gün`, metin: `${n} günün ${suAz} gününde suyun hedefin yarısı civarında kalmış.`, oneri: 'Her öğünle bir bardak su, açığı kendiliğinden kapatır.' });
+  const gec = gunler.filter((d) => d.gec).length;
+  if (gec / n >= K.gecOran) bulgular.push({ id: 'gec', deger: gec, kisa: 'Geç yemek', ozet: `${gec} / ${n} gün`, metin: `${n} günün ${gec} gününde saat ${K.gecSaat}.00'den sonra yemişsin.`, oneri: 'Akşam yemeğini biraz öne almak ve gece için hafif bir ara öğün seçmek uykuya da iyi gelir.' });
+  const kahvaltisiz = gunler.filter((d) => !d.kahvalti).length;
+  if (kahvaltisiz / n >= K.kahvaltiOran) bulgular.push({ id: 'kahvalti', deger: kahvaltisiz, kisa: 'Kahvaltı yok', ozet: `${kahvaltisiz} / ${n} gün`, metin: `${n} günün ${kahvaltisiz} gününde kahvaltı yazılmamış.`, oneri: 'Kahvaltı şart değil; ama öğlene çok aç kalıyorsan proteinli küçük bir kahvaltı dengeler.' });
+  return { yeterli: true, gun: n, bulgular };
+}
+
 const CEVAP = {
+  aliskanlik(s, a, X) {
+    const r = aliskanliklar(s, X.gun(0).a);
+    if (!r.yeterli) return C(`Alışkanlıklarını görebilmem için en az ${ALISKANLIK.enAz} gün kayıt lazım; şu an ${r.gun} gün var. Yazmaya devam et, gerisini ben çıkarırım.`, { adimlar: ['Son 28 güne baktım', `${r.gun} kayıtlı gün buldum`], ciplar: ['Bugün ne yapayım?', 'Haftam nasıl geçti?'] });
+    if (!r.bulgular.length) return C(`Son ${r.gun} kayıtlı gününde belirgin bir sorun görmedim: hafta sonu, su, akşam saatleri ve kahvaltı dengeli. Böyle devam.`, { adimlar: ['Son 28 güne baktım', 'Hafta sonu, su, geç yemek ve kahvaltıyı karşılaştırdım'], ciplar: ['Haftam nasıl geçti?'] });
+    const b = r.bulgular.slice(0, 3);
+    const m = `${r.gun} kayıtlı günden fark ettiklerim: ${b.map((x) => x.metin).join(' ')} Küçük bir öneri: ${b[0].oneri}`;
+    return C(m, { w: { tip: 'ozet', baslik: 'Fark ettiklerim', satirlar: b.map((x) => [x.kisa, x.ozet]) }, adimlar: ['Son 28 güne baktım', `${r.gun} kayıtlı gün buldum`, 'Hafta sonu, su, geç yemek ve kahvaltıyı karşılaştırdım'], ciplar: ['Haftam nasıl geçti?', 'Suyum ne durumda?'] });
+  },
+
   // Özet: "bugün nasıldı" → günün özeti; "haftam nasıl geçti" → son 7 gün. Kart: satır satır değerler
   ozet(s, a, X) {
     const hafta = /(^| )(haftam|haftami|hafta|haftalik)( |$)/.test(a.v.n);

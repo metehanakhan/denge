@@ -15,7 +15,8 @@ globalThis.dispatchEvent = () => {};
 globalThis.CustomEvent = class {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 
-const { store } = await import('../js/store.js');
+const St = await import('../js/store.js');
+const { store } = St;
 const D = await import('../js/demo.js');
 const M = await import('../js/mebra.js');
 const T = await import('../js/mebraTarif.js');
@@ -172,4 +173,43 @@ test('özet: "bugün nasıldı" günün, "haftam nasıl geçti" son 7 günün ka
   assert.equal(h.niyet, 'ozet'); assert.equal(h.w.baslik, 'Haftanın özeti');
   assert.ok(h.w.satirlar.some(([a]) => a === 'Kayıtlı gün'));
   for (const c of [g, h]) assert.ok(!/aştın|başarısız|kötü/.test(c.metin));
+});
+
+// Yapay üreteç: N gün; hafta sonu +ek kcal, suOran kadar günde su az, gecOran kadar günde 22.00'de ara öğün
+function yapayGunler(N, { haftaSonuEk = 0, suAz = 0, gec = 0, kahvaltisiz = 0 } = {}) {
+  const { gun, gunEkle, anahtar } = St;
+  const bugun = anahtar();
+  store.sifirla();
+  store.guncelle((x) => {
+    Object.assign(x.profil, { kurulum: true, cinsiyet: 'k', yas: 40, boy: 165, kilo: 80, hedefKilo: 70, aktivite: 1.375, hiz: 0.5 });
+    for (let i = 0; i < N; i++) {
+      const a = gunEkle(bugun, -i);
+      const g = gun(a);
+      const hs = [0, 6].includes(new Date(`${a}T12:00:00`).getDay());
+      const kal = (k, saat) => ({ id: `y${i}${k}${saat}`, fid: 'elma', ad: 'Yapay', g: 100, por: 'gram', mik: 100, k, p: 10, c: 10, f: 5, l: 0, s: 0, saat });
+      if (!(i < N * kahvaltisiz)) g.ogun.kahvalti.push(kal(400, 8));
+      g.ogun.ogle.push(kal(600, 13));
+      g.ogun.aksam.push(kal(600 + (hs ? haftaSonuEk : 0), 19));
+      if (i < N * gec) g.ogun.ara.push(kal(150, 22));
+      g.su = i < N * suAz ? 500 : 2500;
+    }
+  });
+  return store.get();
+}
+
+test('alışkanlık keşfi: 14 günden az veride sessiz; yapay örüntüler (hafta sonu, su, geç yemek, kahvaltı) bulunur', () => {
+  let s2 = yapayGunler(10, { haftaSonuEk: 500 });
+  assert.equal(M.aliskanliklar(s2).yeterli, false);
+  s2 = yapayGunler(28, {});
+  const duz = M.aliskanliklar(s2);
+  assert.equal(duz.yeterli, true); assert.equal(duz.bulgular.length, 0, JSON.stringify(duz.bulgular));
+  s2 = yapayGunler(28, { haftaSonuEk: 500, suAz: 0.5, gec: 0.4, kahvaltisiz: 0.5 });
+  const r = M.aliskanliklar(s2);
+  const id = r.bulgular.map((b) => b.id).sort();
+  assert.deepEqual(id, ['gec', 'haftaSonu', 'kahvalti', 'su']);
+  assert.ok(Math.abs(r.bulgular.find((b) => b.id === 'haftaSonu').deger - 500) <= 40);
+  const [c] = konus(['alışkanlıklarım neler']);
+  assert.equal(c.niyet, 'aliskanlik');
+  assert.equal(c.w?.tip, 'ozet');
+  store.sifirla(); store.guncelle((x) => { Object.assign(x, D.demoVeri()); });
 });
