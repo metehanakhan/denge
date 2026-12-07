@@ -495,6 +495,32 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — 1.16.1 HAZIR, gönderim onayı bekliyor (7 Aralık ~10:45; kullanıcı: "Evet, 1.16.1 hazırla"; dal `on/1.16.1` 4b4ac2e5, çalışma kopyası `../uygulama-1161`; push, etiket, APK yok)
+- **Birleşenler (main 0ea74872 üstüne):**
+  - z5a/kebap-cesitleri 821673bd: 28 kebap ve dürüm, Urfa dahil, arama.
+  - gorsel/anlatim 43a1e7e1: 12 tarifte sayısal düzeltme, tel kadayıf.
+  - sira17/govde-klipleri fde3a8a0: yedek görsel yalnız hata olunca.
+  - sira16/kalanlar 51badc0: Bugün'de tek koç kartı, Yaptım yedeği.
+  - beden/cila 1dacb4f: beden asistanı cilası, hızlı menüde "Bu ürüne bak".
+  - olcum/premium 1c9ff5b8: Ö TUR 1.
+- **Çakışmalar:**
+  - `css/app.css` sonu: beden ve Ö blokları ikisi de kaldı.
+  - `tests/denetim8-tarayici.test.mjs` C28: Ö'nün yeni rotaları korundu, CI koruması eklendi.
+- **A'nın değişiklikleri:**
+  - (1) K8: Kilo kartındaki tartı düğmesi "Bugün 110,9 kg, düzenle" yerine "Düzenle". Değer kartta zaten büyük; tam metin aria-label'da. yolculuk-15 Bugün 122 → 120 altı.
+  - (2) P0-3 "Nasıl?" testinde bekleme en çok 5 sn. Sabit 900 ms yük altında yetmiyordu; ölçülen açılış 80–160 ms.
+  - (3) Sürüm 1.16.1.
+- **Alınmayan:** İ penceresinin `ilerleme/premium` dalı (HAZIR değil, kullanıcıyla tur sürüyor).
+- **Kapılar (10:25, 4b4ac2e5 öncesi f24fbbf0 + test düzeltmesi):**
+  - Birim 771/771.
+  - Duman 28/28.
+  - Taşma yok: 57 yer × 3 genişlik × 2 profil.
+  - K8 tamam.
+  - Hamile taraması temiz.
+  - Hikâye `--a1` sorun yok (3576 kart).
+  - Gizlilik TEMİZ; ad taramasında yalnız `DEPO` sabiti çıktı (canlıda da var).
+- **Tasarım onayı:** beden cilası, Sıra 16 kısa koç kartı ve Ö TUR 1 "ONAY BEKLİYOR" idi. Kullanıcı 1.16.1'i bunlarla hazırlattı; gönderim onayı kullanıcıdan.
+
 ### A — YAYINLANDI: v1.16.0 (7 Aralık ~09:20; kullanıcı: "en yeni halini gönder", "4 eksik fotoğraf … yayına dahil et", "yayın çıkınca koordinatörü bilgilendir, bana link versin")
 - **Bağlantılar (kullanıcıya verildi):**
   - Site: https://metehanakhan.github.io/denge/ (surum.js `1.16.0`, sw.js `denge-v1.16.0`)
