@@ -111,7 +111,7 @@ test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const urun = JSON.parse(readFileSync(join(KOK, 'tools', 'urun-ayar.json'), 'utf8')).urunler.map((u) => u.id);
   assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya).sort());
   for (const id of urun) assert.ok(YEMEK_GORSELLERI[id].urun, id + ': ürün seti kaydı urun: true');
-  for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+  for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/images\.unsplash\.com\/photo-[0-9a-f-]+$|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });
 
 test('her tarifli kaydın görsel kaydı var (ayrıntı sayfası AYRINTILI kümesinden açılır)', async () => {

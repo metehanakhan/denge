@@ -21,22 +21,21 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `hunkar-begendi`, `iskender`: tabak kesik ya da yandan.
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
-## Son durum (7 Aralık 2026): 4 kayıt tabak çiziminde
+## Son durum (7 Aralık 2026): tüm kayıtlar fotoğraflı
 
-Pexels (6 tur, 2.500 aday), Wikimedia Commons (60 kayıt için tarama) ve Türkçe/İngilizce sorgularla arandı; eşleşen, lisanslı, tam üstten ya da düzeltilebilir bir fotoğraf bulunamadı:
+Tabak çiziminde kalan son dört kayıt parti 17'de tamamlandı (kaynaklar `KAYNAKLAR.md` "G4 parti 17" ve "Ürün seti"):
 
-- `hunkar-begendi`: tabaklar kadraj dışında ya da çok eğik; Commons'ta kayıt yok.
-- `profiterol`: üstten tabak yok; olanlar yandan ya da çikolatasız.
-- `kaymak`: Commons'taki rulo kaymak kadrajdan taşıyor; diğerleri marka ambalajı ya da kahvaltı sofrası.
-- `hardal`: yalnız marka kavanozları ve sosisli sandviç; kâsede hardal yok.
+- `hunkar-begendi`: Unsplash, püre üstünde et yahnisi (temsilî).
+- `profiterol`: Pexels, beyaz tabakta çikolata soslu profiterol.
+- `kaymak`: Commons (CC BY-SA 4.0), kâsede İngiliz kaymağı (temsilî); büyük fotoğraftan kâse kırpıldı.
+- `hardal`: Commons (CC0), sos kabında Dijon hardalı; büyük fotoğraftan kap kırpıldı, eğik çekim esnetildi.
 
-Kullanıcı yemeği yapınca "Yaptım" fotoğrafı bu kayıtları doldurur.
+Pinterest'e bakılmadı: oradaki görsellerin lisansı belirsiz, kaynak kuralına (Pexels, Unsplash, Commons) uymuyor.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (2)
+## Fotoğraf bekleyen tarifli kayıtlar (0)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
-- `hunkar-begendi`: Hünkar beğendi
-- `profiterol`: Profiterol
+
 <!-- otomatik:son -->

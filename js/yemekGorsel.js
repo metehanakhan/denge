@@ -94,7 +94,7 @@ export const YEMEK_GORSELLERI = {
   'zeytinyagli-kabak': { dosya: 'zeytinyagli-pirasa' }, // temsilî: zeytinyağlı pırasa
   'kiymali-bezelye': { alt: 'Kâsede kıymalı bezelye ve patates, tam üstten', foto: 'Laura oliveira' },
   'kiymali-patates': { dosya: 'kiymali-bezelye' }, // temsilî: bezelyeli ve patatesli kıymalı yemek
-  'hunkar-begendi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'hunkar-begendi': { alt: 'Tabakta püre üstünde et yahnisi, tam üstten', foto: 'Cosmin Ursea', temsili: true },
   iskender: { dosya: 'pilav-ustu-doner' }, // temsilî: pilav üstü döner
   'tas-kebabi': { alt: 'Kâsede etli, salçalı yahni, tam üstten', foto: 'Pexels User', temsili: true },
   'sulu-kofte': { alt: 'Beyaz tabakta İzmir köfte, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda)
@@ -140,7 +140,7 @@ export const YEMEK_GORSELLERI = {
   guellac: { alt: 'Tabakta narlı güllaç, tam üstten', foto: 'Gözde Z.' },
   asure: { alt: 'Mavi kâsede incirli aşure, tam üstten', foto: 'Rukiye Demir' },
   'irmik-helvasi': { alt: 'Tabakta irmik helvası, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
-  profiterol: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  profiterol: { alt: 'Beyaz tabakta çikolata soslu profiterol, tam üstten', foto: 'Emre Akyol' },
   trilece: { alt: 'Tabakta kare kesilmiş sütlü tatlı, tam üstten', foto: 'Nano Erdozain', temsili: true },
   // Salatalar (6 Aralık gece)
   'sezar-salata': { alt: 'Beyaz tabakta tavuklu Sezar salata, krutonlu, tam üstten', foto: 'Alejandro Aznar' },
@@ -314,6 +314,8 @@ export const YEMEK_GORSELLERI = {
   gofret: { alt: 'Gofret, tek ürün', foto: 'Jacek Halicki', lisans: 'CC BY-SA 4.0', urun: true },
   'kakaolu-sut': { alt: 'Bardakta kakaolu süt, tek ürün', foto: 'stevepb', lisans: 'CC0', urun: true },
   'balik-ekmek': { alt: 'Balık ekmek, tek ürün', foto: 'Benreis', lisans: 'CC BY 3.0', urun: true },
+  hardal: { alt: 'Sos kabında Dijon hardalı, tam üstten', foto: 'Andy Li', lisans: 'CC0', urun: true },
+  kaymak: { alt: 'Kâsede kaymak, tam üstten', foto: 'Acabashi', lisans: 'CC BY-SA 4.0', urun: true, temsili: true },
   // Ürün seti sonu
   simit: { alt: 'Beyaz tabakta simit, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'tavuk-but-izgara': { alt: 'Desenli tabakta pilav üstünde ızgara tavuk, tam üstten', foto: 'J KREATOR', temsili: true },

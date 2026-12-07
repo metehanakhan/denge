@@ -186,6 +186,15 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/ispanak-zeytinyagli.webp` | `ispanak-zeytinyagli` | https://www.pexels.com/photo/delicious-african-meal-with-rice-and-greens-36825575/ | Elizabeth Ntalalai | Pexels License | temsilî: fotoğrafta pilav, mercimek ve pişmiş yeşillik |
 | `img/yemek/puding.webp` | `puding` | https://www.pexels.com/photo/cup-of-yummy-chocolate-dessert-served-on-wooden-surface-4940755/ | Maria Orlova | Pexels License | temsilî: fotoğrafta kapta çikolatalı tatlı |
 
+## G4 parti 17: son dört kayıt, indirme tarihi 7 Aralık 2026
+
+Pexels ve Unsplash'ta yeni sorgularla, Wikimedia Commons'ta İngilizce, Fransızca, Almanca ve Balkan adlarıyla arandı. Pinterest yalnız iz sürmek için düşünüldü; lisanssız olduğu için oradan fotoğraf alınmadı. Hardal ve kaymak ürün setinde (aşağıdaki "Ürün seti" tablosu): ikisinde de büyük fotoğraftaki kâse kırpıldı, hardalın eğik çekimi dikeyde esnetildi.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/profiterol.webp` | `profiterol` | https://www.pexels.com/photo/cream-puffs-with-chocolate-sauce-19963525/ | Emre Akyol | Pexels License | Beyaz tabakta çikolata soslu profiterol, tam üstten |
+| `img/yemek/hunkar-begendi.webp` | `hunkar-begendi` | https://unsplash.com/photos/a-white-plate-topped-with-mashed-potatoes-and-meat-j259XKsLvgI | Cosmin Ursea | Unsplash License | temsilî: fotoğrafta püre üstünde mantarlı et yahnisi |
+
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
 Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğrafını "temsilî" etiketle paylaşır (`yemekGorsel.js` `dosya` alanı); künye o fotoğrafın satırındadır.
@@ -446,6 +455,8 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/gofret.webp` | `gofret` | https://commons.wikimedia.org/wiki/File:2023_Wafle_waniliowe_Wawel_bez_dodatku_cukru_(2).jpg | Jacek Halicki | CC BY-SA 4.0 | Gofret, tek ürün |
 | `img/yemek/kakaolu-sut.webp` | `kakaolu-sut` | https://commons.wikimedia.org/wiki/File:Chocolate_milk.JPG | stevepb | CC0 | Bardakta kakaolu süt, tek ürün |
 | `img/yemek/balik-ekmek.webp` | `balik-ekmek` | https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG | Benreis | CC BY 3.0 | Balık ekmek, tek ürün |
+| `img/yemek/hardal.webp` | `hardal` | https://commons.wikimedia.org/wiki/File:Bitterballen_with_Dijon_mustard_-_Taproom_%E2%80%98t_Blauwe_Theehuis_2024-11-26.jpg | Andy Li | CC0 | Fotoğraftaki sos kabı kırpıldı, eğik çekim dikeyde esnetildi |
+| `img/yemek/kaymak.webp` | `kaymak` | https://commons.wikimedia.org/wiki/File:Cream_tea_scone_at_Highdown_Gardens,_Worthing,_West_Sussex,_England.jpg | Acabashi | CC BY-SA 4.0 | temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 

@@ -1270,6 +1270,37 @@
       "lisans": "CC BY 3.0",
       "mod": "nesne",
       "alt": "Balık ekmek, tek ürün"
+    },
+    {
+      "id": "hardal",
+      "kaynak": "commons-bitterballen-dijon-kase",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Bitterballen_with_Dijon_mustard_-_Taproom_%E2%80%98t_Blauwe_Theehuis_2024-11-26.jpg",
+      "foto": "Andy Li",
+      "lisans": "CC0",
+      "mod": "daire",
+      "daire": [
+        0.5135,
+        0.537,
+        0.281
+      ],
+      "alt": "Sos kabında Dijon hardalı, tam üstten",
+      "not": "Fotoğraftaki sos kabı kırpıldı, eğik çekim dikeyde esnetildi"
+    },
+    {
+      "id": "kaymak",
+      "kaynak": "commons-cream-tea-scone-highdown-kase",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Cream_tea_scone_at_Highdown_Gardens,_Worthing,_West_Sussex,_England.jpg",
+      "foto": "Acabashi",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "daire": [
+        0.535,
+        0.508,
+        0.385
+      ],
+      "alt": "Kâsede kaymak, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı"
     }
   ]
 }

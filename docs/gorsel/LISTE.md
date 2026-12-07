@@ -53,7 +53,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `recel` | Reçel | fotoğraflı | — | foto ✓ |
 | `pekmez` | Üzüm pekmezi | fotoğraflı | — | foto ✓ |
 | `tahin-pekmez` | Tahin pekmez (karışık) | fotoğraflı | — | foto ✓ |
-| `kaymak` | Kaymak | fotoğraflı | — | foto bekliyor |
+| `kaymak` | Kaymak | fotoğraflı | — | foto ✓ |
 | `findik-kremasi` | Fındık kreması (kakaolu) | fotoğraflı | — | foto ✓ |
 | `simit` | Simit | fotoğraflı | — | foto ✓ |
 | `pogaca-peynirli` | Poğaça (peynirli) | tarifli | — | tarif ✓, foto ✓ |
@@ -204,7 +204,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `zeytinyagli-kabak` | Kabak yemeği (zeytinyağlı) | tarifli | — | tarif ✓, foto ✓ |
 | `kiymali-bezelye` | Kıymalı bezelye | tarifli | — | tarif ✓, foto ✓ |
 | `kiymali-patates` | Patates yemeği (kıymalı) | tarifli | — | tarif ✓, foto ✓ |
-| `hunkar-begendi` | Hünkar beğendi | tarifli | `hunkar-hafif`* | tarif ✓, foto bekliyor |
+| `hunkar-begendi` | Hünkar beğendi | tarifli | `hunkar-hafif`* | tarif ✓, foto ✓ |
 | `iskender` | İskender kebap | tarifli | — | tarif ✓, foto ✓ |
 | `tas-kebabi` | Tas kebabı | tarifli | `tas-kebabi-hafif`* | tarif ✓, foto ✓ |
 | `et-sote` | Et sote | tarifli | — | tarif ✓, foto ✓ |
@@ -433,7 +433,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `cikolata-bitter` | Çikolata (bitter %70) | fotoğraflı | — | foto ✓ |
 | `kek` | Kek (sade) | tarifli | — | tarif ✓, foto ✓ |
 | `kurabiye` | Kurabiye | tarifli | — | tarif ✓, foto ✓ |
-| `profiterol` | Profiterol | tarifli | — | tarif ✓, foto bekliyor |
+| `profiterol` | Profiterol | tarifli | — | tarif ✓, foto ✓ |
 | `trilece` | Trileçe | tarifli | — | tarif ✓, foto ✓ |
 | `cheesecake` | Cheesecake | tarifli | — | tarif ✓, foto ✓ |
 | `waffle` | Waffle (çikolatalı, meyveli) | tarifli | — | tarif ✓, foto ✓ |
@@ -475,7 +475,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `mayonez` | Mayonez | fotoğraflı | — | foto ✓ |
 | `mayonez-light` | Mayonez (light) | fotoğraflı | — | foto ✓ |
 | `ketcap` | Ketçap | fotoğraflı | — | foto ✓ |
-| `hardal` | Hardal | fotoğraflı | — | foto bekliyor |
+| `hardal` | Hardal | fotoğraflı | — | foto ✓ |
 | `soya-sosu` | Soya sosu | fotoğraflı | — | foto ✓ |
 | `seker` | Şeker (toz/küp) | fotoğraflı | — | foto ✓ |
 | `tahin` | Tahin | fotoğraflı | — | foto ✓ |
