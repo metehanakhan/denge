@@ -627,6 +627,18 @@ Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt;
 - **G3/G4/G5 BİRLEŞTİ (gorsel/tarifler 9fe9f24 → on/1.16.0 450488c):** kullanıcının isteğiyle. 34 yemek fotoğrafı (3 parti), 130 tarif, hafif tarif ızgarası, malzeme fotoğrafı seti (ilk 10), "Fotoğraf kaynakları" sayfası.
 - **Son uç 450488c:** gizlilik denetimi TEMİZ, ad taraması 0. Temiz kopya kapıları aşağıda (YAYINLANDI notunda).
 
+### G PARTİ 17: son 4, 391/391 — ONAY BEKLİYOR (7 Aralık; dal `gorsel/tarifler` 28027b8; push, etiket, APK yok)
+- **Son dört fotoğraf (kullanıcı isteği):**
+  - Profiterol: Pexels, tam üstten tabak.
+  - Hünkâr beğendi: Unsplash License, temsilî.
+  - Kaymak: Commons CC BY-SA 4.0, kâsede clotted cream, temsilî, kırpıldı.
+  - Hardal: Commons CC0, Dijon, kırpıldı ve dikeyde esnetildi.
+- Pinterest kullanılmadı (lisansı belirsiz).
+- KAYNAKLAR ("G4 parti 17"), EKSIK ve LISTE güncellendi.
+- `tests/yemek-tarifleri` artık Unsplash kaynağını da tanıyor (14/14).
+- Birim testleri: 742 geçti; düşen tek test C3+A4, A'nın 4e275e1d düzeltmesiyle ana dalda giderildi.
+- **Pafta:** `docs/tasarim/onay/gorsel/parti17-son4-{koyu,acik}.jpg`.
+
 ### G PARTİ 13–16 ve son durum: 387/391 fotoğraflı — ONAY BEKLİYOR (7 Aralık; dal `gorsel/tarifler`, a258b3a'dan sonra 12 commit, son 3f4e160; push, etiket ve APK yok; 1.16.x yamalarıyla A)
 - **Sayı:** 391 kaydın 387'si fotoğraflı. Tarifli 150/152, tek ürün 237/239. 156'sı temsilî: 89 kayıt `dosya` ile görünüşü yakın bir kaydın fotoğrafını paylaşıyor (light/şekerli türevler dahil), 67 fotoğraf "temsilî" etiketli. 53 fotoğraf Commons'tan. Hepsi KAYNAKLAR'da.
 - **Tabak çiziminde kalan 4:** hünkâr beğendi, profiterol, kaymak, hardal. Pexels'te 6 tur ve 2.500 aday, Commons'ta 60 kayıt tarandı; eşleşen ve düzeltilebilir fotoğraf yok. Gerekçe EKSIK.md'de ("Son durum").
