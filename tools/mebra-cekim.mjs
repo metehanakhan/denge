@@ -45,8 +45,10 @@ export const EKRANLAR = [
   { id: 'yazarak-kayit', hazirla: `${ac} ${sor('2 yumurta 1 simit yedim')} ${enAlt}` },
   { id: 'yazarak-kaydedildi', hazirla: `${ac} ${sor('2 yumurta 1 simit yedim')} document.querySelector('.mb-yk-kaydet')?.click(); ${ms(1200)} ${enAlt}` },
   { id: 'ozet-hafta', hazirla: `${ac} ${sor('Haftam nasıl geçti?')} ${enAlt}` },
+  { id: 'menu', hazirla: `${ac} ${sor('Yarının menüsü', 6000)} ${enAlt}` },
+  { id: 'alisveris', hazirla: `${ac} ${sor('Yarının menüsü', 6000)} ${sor('Alışveriş listesi')} ${enAlt}` },
   { id: 'aliskanlik', hazirla: `${ac} ${sor('Alışkanlıklarım neler?')} ${enAlt}` },
-  { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi')} document.querySelector('.mb-td-pisir')?.click(); ${ms(4200)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
+  { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
