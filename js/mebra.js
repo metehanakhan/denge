@@ -258,6 +258,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
+  { const x = A.ruhNiyeti(v, baglam); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 1.17 ruh hâli
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
@@ -558,6 +559,7 @@ export function aliskanliklar(s = store.get(), bugun = anahtar()) {
   if (gec / n >= K.gecOran) bulgular.push({ id: 'gec', deger: gec, kisa: 'Geç yemek', ozet: `${gec} / ${n} gün`, metin: `${n} günün ${gec} gününde saat ${K.gecSaat}.00'den sonra yemişsin.`, oneri: 'Akşam yemeğini biraz öne almak ve gece için hafif bir ara öğün seçmek uykuya da iyi gelir.' });
   const kahvaltisiz = gunler.filter((d) => !d.kahvalti).length;
   if (kahvaltisiz / n >= K.kahvaltiOran) bulgular.push({ id: 'kahvalti', deger: kahvaltisiz, kisa: 'Kahvaltı yok', ozet: `${kahvaltisiz} / ${n} gün`, metin: `${n} günün ${kahvaltisiz} gününde kahvaltı yazılmamış.`, oneri: 'Kahvaltı şart değil; ama öğlene çok aç kalıyorsan proteinli küçük bir kahvaltı dengeler.' });
+  const rb = A.ruhBulgusu(s, bugun); if (rb) bulgular.push(rb); // 1.17: ruh hâli ve akşam yemeği (≥ 14 gün)
   return { yeterli: true, gun: n, bulgular };
 }
 
@@ -627,7 +629,7 @@ const CEVAP = {
     const hafta = /(^| )(haftam|haftami|hafta|haftalik)( |$)/.test(a.v.n);
     if (!hafta) {
       const d = X.gun(0);
-      const satir = [['Yediğin', kcal(d.t.k)], ...(d.kayit ? [] : [['Hedef', kcal(d.hedef)]]), ['Protein', `${sayi(Math.round(d.t.p || 0))} g`], ['Su', `${ondalikSabit(d.su / 1000, 1)} / ${ondalikSabit(d.suH / 1000, 1)} L`], ['Öğün', `${d.yazilan} / 4 yazıldı`]];
+      const satir = [['Yediğin', kcal(d.t.k)], ...(d.kayit ? [] : [['Hedef', kcal(d.hedef)]]), ['Protein', `${sayi(Math.round(d.t.p || 0))} g`], ['Su', `${ondalikSabit(d.su / 1000, 1)} / ${ondalikSabit(d.suH / 1000, 1)} L`], ['Öğün', `${d.yazilan} / 4 yazıldı`], ...(gunOku(d.a)?.ruh ? [['Ruh hâli', A.RUH.find((x) => x.d === gunOku(d.a).ruh.d)?.ad || '']] : [])];
       let m;
       if (!d.t.k) m = 'Bugün henüz bir şey yazmadın. İlk öğünü yazınca özetin dolar.';
       else if (d.kayit) m = `Bugün ${kcal(d.t.k)} yazdın, ${d.yazilan} öğün. Kayıt haftasında amaç sadece yazmak; çok iyi gidiyorsun.`;
@@ -645,7 +647,7 @@ const CEVAP = {
     const bugun = X.gun(0).a;
     const tl = (s.tarti || []).filter((x) => x.t <= bugun && x.t >= gunEkle(bugun, -7)).sort((x, y) => (x.t < y.t ? -1 : 1));
     const fark = tl.length >= 2 ? tl.at(-1).kg - tl[0].kg : null;
-    const satir = [['Kayıtlı gün', `${n} / 7`], ['Ortalama', kcal(ort)], ...(X.gun(0).kayit ? [] : [['Hedef ortalaması', kcal(hOrt)], ['Hedefin içinde', `${icinde} gün`]]), ['Su tamam', `${suTamam} gün`], ...(fark != null ? [['Tartı', `${fark <= 0 ? '' : '+'}${ondalikSabit(fark, 1)} kg`]] : [])];
+    const satir = [['Kayıtlı gün', `${n} / 7`], ['Ortalama', kcal(ort)], ...(X.gun(0).kayit ? [] : [['Hedef ortalaması', kcal(hOrt)], ['Hedefin içinde', `${icinde} gün`]]), ['Su tamam', `${suTamam} gün`], ...(fark != null ? [['Tartı', `${fark <= 0 ? '' : '+'}${ondalikSabit(fark, 1)} kg`]] : []), ...(A.ruhSayimi(bugun, 7) ? [['Ruh hâli', A.ruhSayimi(bugun, 7)]] : [])];
     const m = `Son 7 günde ${n} gün yazdın, günde ortalama ${kcal(ort)}.${X.gun(0).kayit ? '' : ` ${icinde} gün hedefinin içindeydin.`}${fark != null && fark < 0 ? ` Tartın ${ondalikSabit(-fark, 1)} kg indi.` : ''} ${n >= 5 ? 'Düzenli gidiyorsun; böyle devam.' : 'Bu hafta bir iki gün daha yazarsan tablo netleşir.'}`;
     return C(m, { w: { tip: 'ozet', baslik: 'Haftanın özeti', satirlar: satir }, adimlar: ['Son 7 günün kayıtlarını açtım', `${n} kayıtlı gün buldum`, 'Ortalamaları hesapladım'], ciplar: ['Kilom nasıl gidiyor?', 'Bugün nasıldı?'] });
   },
@@ -1319,9 +1321,9 @@ const CEVAP = {
   },
 };
 // 1.17 (117/beden): hedef kıyafet, kutlama anları ve ruh hâli cevapları js/mebraAnlar.js'te
-Object.assign(CEVAP, A.HEDEF_CEVAP);
-Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu' });
-Object.assign(ORNEK, A.HEDEF_ORNEK);
+Object.assign(CEVAP, A.HEDEF_CEVAP, A.RUH_CEVAP);
+Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu', ruhSor: 'gun', ruhKaydi: 'gun', ruhOzet: 'gun' });
+Object.assign(ORNEK, A.HEDEF_ORNEK, A.RUH_ORNEK);
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -1355,7 +1357,7 @@ export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASIST
   if (!d.kayit) ekle('Kalori açığı ne?', 'Sade bir anlatım', 'Kalori açığı ne?');
   ekle('Ne pişireyim?', 'Hafif bir tarif', 'Ne pişireyim?');
   ekle('Yapay zekâ mısın?', 'Verilerin nerede kalıyor', 'Yapay zekâ mısın?');
-  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi), kutlama: kutlamaCevabi(s, { simdi }) };
+  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi), kutlama: kutlamaCevabi(s, { simdi }), ruhSoru: A.ruhSorusu(s, simdi) };
 }
 // 1.17 kutlama anı (js/mebraAnlar.js): karşılamada zafer kartıyla bir kez. Döner null ya da { metin, w, kayit }
 export function kutlamaCevabi(s, { simdi = new Date() } = {}) {
@@ -1393,7 +1395,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     sonuc = { metin: c.metin, kartlar: c.kartlar.map((k) => ({ tip: 'beden', ...k })), ciplar: c.ciplar, eylemler: c.eylemler, kayit: c.kayit, adimlar: bedenAdimlari(c), tepki: c.kartlar.length ? 'mutlu' : null, niyet: c.niyet };
   } else {
     const X = { ...secici(baglam, saat), saat, simdi, b: baglam, ad: ilkAd(s), sira: baglam.sayac || 0, gun: (fark = 0) => gunDurumu(s, gunEkle(bugun, fark), simdi) };
-    const r = CEVAP[a.niyet](s, a, X);
+    const r = A.ruhEkle(CEVAP[a.niyet](s, a, X), a, X); // 1.17: moral, iyiyim, yorgun → ruh hâli kaydı
     sonuc = { ...r, niyet: a.niyet, son: X.son, kul: X.kul };
   }
   let m = sonuc.metin;

@@ -12,7 +12,8 @@ globalThis.dispatchEvent = () => {};
 globalThis.CustomEvent = class {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 
-const { store } = await import('../js/store.js');
+const St = await import('../js/store.js');
+const { store } = St;
 const D = await import('../js/demo.js');
 const M = await import('../js/mebra.js');
 const E = await import('../js/bedenEkran.js');
@@ -192,4 +193,82 @@ test('kutlama: hedef kıyafete ulaşınca bir kez; yeni kullanıcıda kutlama yo
   assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama, null);
   store.sifirla();
   assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama, null);
+});
+
+// ---------- 4. Ruh hâli kaydı ----------
+const bugunRuh = () => store.get().gunler['2026-12-07']?.ruh?.d;
+test('ruh hâli: "Moralim bozuk", "bugün harikayım", "stresliyim", "yorgunum" günün kaydına (gunler[a].ruh)', () => {
+  for (const [q, d] of [['Moralim bozuk', 'keyifsiz'], ['bugün harikayım', 'harika'], ['stresliyim', 'keyifsiz'], ['yorgunum', 'yorgun'], ['idare eder', 'idare'], ['iyiyim', 'iyi'], ['iyi değilim', 'keyifsiz']]) {
+    kur();
+    const [c] = konus([q], AKSAM);
+    assert.equal(c.kayit?.tip, 'ruh', q);
+    assert.equal(bugunRuh(), d, q);
+    assert.match(c.metin, /Bugünün kaydına/, q);
+    assert.equal(typeof store.get().gunler['2026-12-07'].ruh.saat, 'number');
+  }
+  // Dün için söylenen kaydedilmez
+  kur();
+  konus(['dün çok yorgundum'], AKSAM);
+  assert.equal(store.get().gunler['2026-12-06']?.ruh, undefined);
+});
+
+test('ruh hâli: akşam sorusu karşılamada beş seçenekle; çip ("İyi") onay sayılmaz, kayda gider; kaydedilince soru susar', () => {
+  kur();
+  assert.equal(M.karsilamaVerisi(store.get(), SAAT).ruhSoru, null, 'öğlen sorulmaz');
+  const k = M.karsilamaVerisi(store.get(), AKSAM);
+  assert.deepEqual(k.ruhSoru.secenekler, ['Harika', 'İyi', 'İdare eder', 'Yorgun', 'Keyifsiz']);
+  const c = M.cevapla('İyi', store.get(), { bekleyen: 'ruh' }, AKSAM);
+  assert.equal(c.niyet, 'ruhKaydi');
+  store.guncelle((s) => M.kayitUygula(s, c.kayit));
+  assert.equal(bugunRuh(), 'iyi');
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).ruhSoru, null);
+  // Bekleyen yokken "iyi" eskisi gibi kısa onay
+  assert.equal(M.cevapla('iyi', store.get(), {}, AKSAM).niyet, 'onay');
+  // "Ruh hâlimi kaydet" → soru ve çipler → "Yorgun"
+  kur();
+  const [sor, yorgun] = konus(['Ruh hâlimi kaydet', 'Yorgun'], AKSAM);
+  assert.equal(sor.niyet, 'ruhSor');
+  assert.deepEqual(sor.ciplar, ['Harika', 'İyi', 'İdare eder', 'Yorgun', 'Keyifsiz']);
+  assert.equal(yorgun.niyet, 'ruhKaydi');
+  assert.equal(bugunRuh(), 'yorgun');
+});
+
+test('ruh hâli: kriz sözcüklerinde ruh hâli kaydı değil, her zaman kriz cevabı', () => {
+  for (const q of ['moralim bozuk, yaşamak istemiyorum', 'çok stresliyim, kendime zarar vermek istiyorum', 'keyifsizim, ölmek istiyorum', 'Keyifsiz. İntihar etmeyi düşünüyorum']) {
+    kur();
+    const c = M.cevapla(q, store.get(), { bekleyen: 'ruh' }, AKSAM);
+    assert.equal(c.niyet, 'kriz', q);
+    assert.equal(c.kayit, null, q);
+    assert.equal(bugunRuh(), undefined, q);
+    assert.match(c.metin, /112/, q);
+  }
+});
+
+test('ruh hâli: özette satır; ≥ 14 günde akşam yemeğiyle ilişki suçlamadan (alışkanlık keşfi), az veride sessiz', () => {
+  kur();
+  konus(['Moralim bozuk'], AKSAM);
+  const [oz] = konus(['Bugün nasıldı?'], AKSAM);
+  assert.deepEqual(oz.w.satirlar.find((x) => x[0] === 'Ruh hâli'), ['Ruh hâli', 'Keyifsiz']);
+  // 10 gün ruh hâli: ilişki aranmaz
+  const ruhla = (n) => store.guncelle((s) => {
+    for (let i = 0; i < n; i++) {
+      const a = St.gunEkle('2026-12-07', -i);
+      const zor = i % 3 === 0;
+      s.gunler[a].ruh = { d: zor ? (i % 2 ? 'yorgun' : 'keyifsiz') : 'iyi', saat: 21 };
+      if (zor) s.gunler[a].ogun.aksam.push({ id: `t${i}`, ad: 'Deneme', k: 600, p: 10, c: 60, f: 30 });
+    }
+  });
+  ruhla(10);
+  assert.equal(A.ruhBulgusu(store.get(), '2026-12-07'), null);
+  kur();
+  ruhla(21);
+  const b = A.ruhBulgusu(store.get(), '2026-12-07');
+  assert.ok(b && b.deger >= 150, 'zor günlerde akşam farkı');
+  assert.doesNotMatch(`${b.metin} ${b.oneri}`, /(suç|hata|yanlış|kötü|disiplin|kontrolsüz)/i);
+  assert.match(b.metin, /olağan/);
+  const [al] = konus(['Alışkanlıklarım neler?'], AKSAM);
+  assert.ok(al.w.satirlar.some((x) => x[0] === 'Ruh hâli'), 'alışkanlık kartında');
+  const [ro] = konus(['Ruh hâlim nasıl gidiyor?'], AKSAM);
+  assert.equal(ro.niyet, 'ruhOzet');
+  assert.match(ro.metin, /olağan/);
 });

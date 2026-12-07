@@ -217,9 +217,114 @@ function kutlamaIsaretle(s, { ids = [], yer = 'm', gun = anahtar() }) {
 // Kutlamanın kayıt nesnesi (arayüz: karşılama ya da top kutlayınca uygular)
 export const kutlamaKaydi = (an, yer, gun = anahtar()) => ({ tip: 'kutlama', ids: [an.id, ...(an.kapsar || [])], yer, gun });
 
+// ---------- 3. Ruh hâli kaydı (günün kaydında küçük alan: gunler[a].ruh = { d, saat }) ----------
+// Beş seçenek, kelimeyle (yüz simgesi yok). Kriz sözcüklerinde ruh hâli kaydı yapılmaz: anla() kriz niyetini önce döndürür.
+export const RUH = [{ d: 'harika', ad: 'Harika' }, { d: 'iyi', ad: 'İyi' }, { d: 'idare', ad: 'İdare eder' }, { d: 'yorgun', ad: 'Yorgun' }, { d: 'keyifsiz', ad: 'Keyifsiz' }];
+export const RUH_CIPLER = RUH.map((x) => x.ad);
+const ruhAd = (d) => RUH.find((x) => x.d === d)?.ad || d;
+const RUH_DESEN = [
+  ['keyifsiz', /(moralim (cok )?(bozuk|yok)|keyifsiz[a-z]*|keyfim yok|uzgunum|mutsuzum|stresliyim|stres altindayim|stresli hissediyorum|gerginim|kotu hissediyorum|canim sikkin|endiseliyim|kaygiliyim|bunaldim|iyi degilim|hic iyi degil)/],
+  ['harika', /(^| )(harikayim|superim|bomba gibiyim|cok iyiyim|mukemmelim|cok mutluyum|mutluyum|keyfim yerinde|harika hissediyorum|harika|super)( |$)/],
+  ['yorgun', /(^| )(yorgunum|yoruldum|bitkinim|tukendim|halsizim|yorgun|cok yorgunum)( |$)/],
+  ['idare', /(idare eder|fena degil|iyi sayilir|soyle boyle|eh iste|orta halli|idare)/],
+  ['iyi', /(^| )(iyiyim|iyi hissediyorum|gayet iyi|iyi)( |$)/],
+];
+export const ruhBul = (n) => RUH_DESEN.find(([, re]) => re.test(n))?.[0] || null;
+const RUH_SOR = /(^| )ruh hal[a-z]*( (kaydet|yaz|gir|sor|not al)[a-z]*)|ruh halimi (kaydet|yaz|gir|not)|bugun nasil hissediyorum (kaydet|yaz)/;
+const RUH_OZET = /(^| )ruh hal(im|lerim|lerimi)? (nasil|ne durumda|nasil gidiyor|ozet)|ruh hallerim|ruh halim nasil/;
+// Mebra niyetleri: anla() hedef kıyafetten sonra çağırır (kriz önce)
+export function ruhNiyeti(v, baglam = {}) {
+  if (RUH_SOR.test(v.n)) return { niyet: 'ruhSor' };
+  if (RUH_OZET.test(v.n)) return { niyet: 'ruhOzet' };
+  if (v.t.length <= 4 && /(^| )(iyi degilim|hic iyi degilim|iyi hissetmiyorum|keyfim yok)( |$)/.test(v.n)) return { niyet: 'moral' }; // beden motoruna kaymasın
+  const d = ruhBul(v.n);
+  // Akşam sorusunun çipi ("İyi", "Harika") ya da tek başına "Keyifsiz", "İdare eder"
+  if (d && v.t.length <= 4 && (baglam.bekleyen === 'ruh' || /^(keyifsiz|keyifsizim|idare eder)$/.test(v.n))) return { niyet: 'ruhKaydi', ruh: d };
+  return null;
+}
+const ruhKaydi = (d, X) => ({ tip: 'ruh', a: anahtar(X.simdi), d, saat: X.simdi.getHours() });
+const RUH_NOT = (d) => `Bugünün kaydına “${ruhAd(d)}” diye not düştüm.`;
+// Gündelik niyetlerde (moral, iyiyim, yorgun) kendiliğinden ruh hâli: cevaba bir cümle ve kayıt eklenir
+const RUH_NIYET = new Set(['moral', 'iyiyim', 'yorgun']);
+export function ruhEkle(r, a, X) {
+  if (!RUH_NIYET.has(a.niyet) || a.zaman === 'dun' || a.zaman === 'yarin' || r.kayit) return r;
+  const d = ruhBul(a.v.n);
+  if (!d) return r;
+  return { ...r, metin: `${r.metin} ${RUH_NOT(d)}`, kayit: ruhKaydi(d, X), adimlar: [...(r.adimlar || []), 'Ruh hâlini günün kaydına ekledim'] };
+}
+// Karşılamadaki akşam sorusu (18.00'den sonra, bugün yazılmadıysa)
+export function ruhSorusu(s, simdi = new Date()) {
+  if (simdi.getHours() < 18 || gunOku(anahtar(simdi))?.ruh) return null;
+  return { metin: 'Akşam sorusu: bugün nasıl hissediyorsun?', secenekler: RUH_CIPLER };
+}
+// Son n günün ruh hâli kayıtları
+function ruhGunleri(bugun, n) {
+  const l = [];
+  for (let i = 0; i < n; i++) { const a = gunEkle(bugun, -i); const r = gunOku(a)?.ruh; if (r?.d) l.push({ a, d: r.d }); }
+  return l;
+}
+export function ruhSayimi(bugun, n = 7) {
+  const l = ruhGunleri(bugun, n);
+  if (!l.length) return null;
+  return RUH.map((x) => [x.ad, l.filter((y) => y.d === x.d).length]).filter(([, k]) => k).map(([ad, k]) => `${k} ${ad.toLocaleLowerCase('tr')}`).join(', ');
+}
+// Alışkanlık keşfi (≥ 14 gün ruh hâli + yemek kaydı): zor günlerde (keyifsiz, yorgun) akşam yemeği farkı. Suçlamadan.
+export const RUH_ALISKANLIK = { gun: 28, enAz: 14, enAzGrup: 3, fark: 150 };
+export function ruhBulgusu(s, bugun = anahtar()) {
+  const K = RUH_ALISKANLIK;
+  const l = ruhGunleri(bugun, K.gun).map((x) => {
+    const g = gunOku(x.a);
+    const aksam = ['aksam', 'ara'].reduce((t, o) => t + (g?.ogun?.[o] || []).reduce((y, e) => y + (e.k || 0), 0), 0);
+    return { ...x, aksam, yemek: gunToplam(x.a).k > 0 };
+  }).filter((x) => x.yemek);
+  if (l.length < K.enAz) return null;
+  const zor = l.filter((x) => x.d === 'keyifsiz' || x.d === 'yorgun'), diger = l.filter((x) => x.d !== 'keyifsiz' && x.d !== 'yorgun');
+  if (zor.length < K.enAzGrup || diger.length < K.enAzGrup) return null;
+  const fark = Math.round(ort(zor.map((x) => x.aksam)) - ort(diger.map((x) => x.aksam)));
+  if (fark < K.fark) return null;
+  return {
+    id: 'ruh', deger: fark, kisa: 'Ruh hâli', ozet: `akşam +${fark} kcal`,
+    metin: `Keyifsiz ya da yorgun günlerinde akşam ortalama ${fark} kcal daha çok yemişsin; bu çok olağan, çoğumuz zor günde yemekle rahatlarız.`,
+    oneri: 'Böyle akşamlar için önceden sevdiğin hafif bir ara öğün planlamak işi kolaylaştırır.',
+  };
+}
+export const RUH_CEVAP = {
+  ruhSor() {
+    return C('Bugün nasıl hissediyorsun? Birini seç, günün kaydına not düşeyim.', { ciplar: RUH_CIPLER, bekleyen: 'ruh', adimlar: ['Ruh hâli sorusunu hazırladım'] });
+  },
+  ruhKaydi(s, a, X) {
+    const d = a.ruh;
+    const m = {
+      harika: X.sec('ruh-harika', ['Buna çok sevindim.', 'Ne güzel; böyle günler enerji verir.']),
+      iyi: X.sec('ruh-iyi', ['Güzel, iyi bir gün.', 'Sevindim.']),
+      idare: X.sec('ruh-idare', ['Her gün parlak geçmez; idare etmek de yeter.', 'Anladım; sakin bir gün olsun.']),
+      yorgun: X.sec('ruh-yorgun', ['Yorgunken kendine yüklenme; erken uyku yarını kolaylaştırır.', 'Yorgun günlerde su ve hafif bir akşam iyi gelir.']),
+      keyifsiz: X.sec('ruh-keyifsiz', ['Böyle günler olur ve geçer; kendine nazik ol.', 'Paylaştığın için teşekkürler. Bugün tek bir küçük şey yapsan yeter.']),
+    }[d];
+    return C(`${m} ${RUH_NOT(d)}`, { kayit: ruhKaydi(d, X), tepki: ['harika', 'iyi'].includes(d) ? 'mutlu' : 'yumusak', adimlar: ['Ruh hâlini günün kaydına ekledim'], ciplar: ['Ruh hâlim nasıl gidiyor?', 'Bugün ne yapayım?'] });
+  },
+  ruhOzet(s, a, X) {
+    const bugun = anahtar(X.simdi);
+    const sayim = ruhSayimi(bugun, 14);
+    if (!sayim) return C('Henüz ruh hâli kaydın yok. Akşamları sorarım; ya da şimdi “Ruh hâlimi kaydet” diyebilirsin.', { ciplar: ['Ruh hâlimi kaydet'], adimlar: ['Son 14 güne baktım'] });
+    const b = ruhBulgusu(s, bugun);
+    const n = ruhGunleri(bugun, 14).length;
+    const m = `Son 14 günde ${n} gün yazdın: ${sayim}.${b ? ` ${b.metin} ${b.oneri}` : n < RUH_ALISKANLIK.enAz ? ' Yemekle bir ilişki var mı diye bakmam için en az 14 günlük kayıt lazım.' : ''}`;
+    return C(m, { w: { tip: 'ozet', baslik: 'Ruh hâlin, son 14 gün', satirlar: RUH.map((x) => [x.ad, ruhGunleri(bugun, 14).filter((y) => y.d === x.d).length]).filter(([, k]) => k).map(([ad, k]) => [ad, `${k} gün`]) }, adimlar: ['Son 14 günün ruh hâli kayıtlarını saydım', ...(b ? ['Akşam yemekleriyle karşılaştırdım'] : [])], ciplar: ['Alışkanlıklarım neler?', 'Haftam nasıl geçti?'] });
+  },
+};
+export const RUH_ORNEK = { ruhSor: 'Ruh hâlimi kaydet', ruhOzet: 'Ruh hâlim nasıl gidiyor?' };
+function ruhYaz(s, k) {
+  if (!k.a || !RUH.some((x) => x.d === k.d)) return;
+  s.gunler ??= {};
+  const g = (s.gunler[k.a] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
+  g.ruh = { d: k.d, saat: k.saat ?? null };
+}
+
 // Kayıt (arayüz store.guncelle içinde; mebra.kayitUygula çağırır)
 export function anlarKayit(s, k) {
   if (k?.tip === 'kutlama') { kutlamaIsaretle(s, k); return true; }
+  if (k?.tip === 'ruh') { ruhYaz(s, k); return true; }
   if (k?.tip === 'hedefKiyafet') {
     const m = { ...(s.mebra || {}) };
     if (k.deger) m.hedefKiyafet = k.deger; else delete m.hedefKiyafet;
