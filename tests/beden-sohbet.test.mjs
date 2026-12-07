@@ -176,7 +176,7 @@ test('cevap motorla aynı bedeni verir: marka kartı, takip soruları ve anlık 
 test('marka çevirisi ve numara: sayılar tablodan', () => {
   kur('duz');
   const [c] = konus(["Zara M ise LCW'de ne"]);
-  assert.match(c.metin, /^Zara M, göğüs 94–98 cm demek; bu LC Waikiki'de \S+ bedenine denk/);
+  assert.match(c.metin, /^Zara M, göğüs 94–98 cm demek; bu LC Waikiki'de (\S+ bedenine|\S+ ile \S+ arasına) denk/); // 7 Aralık resmî LCW: S/M arası
   const [n] = konus(['EU 50 kaç beden']);
   assert.match(n.metin, /üstte 50 = M \(göğüs 100 cm\)/);
   const [w] = konus(['W32 L32 ne demek']);

@@ -3039,7 +3039,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .bb-satir:last-child { border-bottom: 0; }
 .bb-tur { align-self: center; font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); line-height: 1.2; }
 .bb-hucre { display: grid; min-width: 0; line-height: 1.15; }
-.bb-marka { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--y-12); color: var(--metin-2); }
+.bb-marka { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--y-12); color: var(--metin-2); }
 .bb-hucre b { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--vurgu-yazi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-hucre.yok b { color: var(--soluk); font-size: var(--y-16); }
 .bb-ek { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--metin-2); }

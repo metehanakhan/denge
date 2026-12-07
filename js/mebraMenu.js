@@ -120,11 +120,11 @@ export function yarininMenusu({ hedef = 1800, rast = Math.random, gosterilen = [
     const puan = (icinde ? 0 : top >= MENU_TABAN ? 10000 : 20000) + Math.abs(top - hedef) + (parcalar.length - 3) * 25;
     if (!iyi || puan < iyi.puan) iyi = { puan, parcalar, top };
   };
-  dis: for (const k of K) for (const o of O) for (const a of A) {
+  (() => { for (const k of K) for (const o of O) for (const a of A) {
     if (o.a === a.a || k.a === o.a || k.a === a.a) continue;
     const uc = k.kcal + o.kcal + a.kcal;
     dene(uc, [k, o, a]);
-    if (iyi.puan <= 15) break dis; // yeterince yakın: ara öğünsüz, hedefe ±15 kcal
+    if (iyi.puan <= 15) return; // yeterince yakın: ara öğünsüz, hedefe ±15 kcal
     if (uc >= alt) continue;
     for (let i = 0; i < R.length; i++) {
       const r = R[i];
@@ -133,7 +133,7 @@ export function yarininMenusu({ hedef = 1800, rast = Math.random, gosterilen = [
       if (uc + r.kcal >= alt) continue;
       for (let j = i + 1; j < R.length; j++) if (![k.a, o.a, a.a, r.a].includes(R[j].a)) dene(uc + r.kcal + R[j].kcal, [k, o, a, r, R[j]]);
     }
-  }
+  } })();
   if (!iyi) return { ogunler: [], toplam: 0 };
   const ADLAR = ['Kahvaltı', 'Öğle', 'Akşam', 'Ara', 'Ara'];
   const ogunler = iyi.parcalar.map((x, i) => ({ ogun: ADLAR[i], k: x.k, ad: tarifBilgi(x.k).ad, kcal: x.kcal }));
