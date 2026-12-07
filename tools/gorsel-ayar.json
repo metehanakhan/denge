@@ -251,7 +251,8 @@
         0.383
       ],
       "ek": false,
-      "alt": "Çilekli yulaf lapası, tam üstten"
+      "alt": "Çilekli yulaf lapası, tam üstten",
+      "doldur": true
     },
     {
       "id": "yulafli-kahvalti-kasesi",
@@ -275,7 +276,8 @@
         0.483
       ],
       "ek": false,
-      "alt": "Bir dilim vişneli cheesecake, tam üstten"
+      "alt": "Bir dilim vişneli cheesecake, tam üstten",
+      "doldur": true
     },
     {
       "id": "waffle",
@@ -383,7 +385,8 @@
         0.257
       ],
       "ek": false,
-      "alt": "Peynirli ve jambonlu karışık tost, tam üstten"
+      "alt": "Peynirli ve jambonlu karışık tost, tam üstten",
+      "doldur": true
     },
     {
       "id": "mevsim-salata",
@@ -491,7 +494,8 @@
         0.4049
       ],
       "ek": false,
-      "alt": "İki sosisli sandviç, tam üstten"
+      "alt": "İki sosisli sandviç, tam üstten",
+      "doldur": true
     },
     {
       "id": "et-sote",
@@ -527,7 +531,8 @@
         0.4356
       ],
       "ek": false,
-      "alt": "Tulumba tatlısı ve fıstık sosu, tam üstten"
+      "alt": "Tulumba tatlısı ve fıstık sosu, tam üstten",
+      "doldur": true
     },
     {
       "id": "coban-salata",
@@ -674,7 +679,8 @@
         0.45
       ],
       "ek": false,
-      "alt": "Bademli şekerpare, tam üstten"
+      "alt": "Bademli şekerpare, tam üstten",
+      "doldur": true
     },
     {
       "id": "revani",
@@ -687,19 +693,6 @@
       ],
       "ek": false,
       "alt": "Beyaz tabakta hindistancevizli revani, tam üstten"
-    },
-    {
-      "id": "kazandibi",
-      "kaynak": "commons-kazandibi-dessert-of-turkey-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Kazandibi_dessert_of_Turkey.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta kazandibi, tam üstten",
-      "duzeltme": 0.817
     },
     {
       "id": "sezar-salata",
@@ -848,7 +841,8 @@
       ],
       "ek": false,
       "alt": "Pişiler, tam üstten",
-      "duzeltme": 0.76
+      "duzeltme": 0.76,
+      "doldur": true
     },
     {
       "id": "piyaz",
@@ -995,7 +989,8 @@
       ],
       "ek": false,
       "alt": "Fıstıklı kadayıf, tam üstten",
-      "duzeltme": 0.75
+      "duzeltme": 0.75,
+      "doldur": true
     },
     {
       "id": "sulu-kofte",
@@ -1121,7 +1116,8 @@
       ],
       "ek": false,
       "alt": "Izgara somon, limon ve sos, tam üstten",
-      "duzeltme": 0.969
+      "duzeltme": 0.969,
+      "doldur": true
     },
     {
       "id": "karides",
@@ -1207,7 +1203,8 @@
       ],
       "ek": false,
       "alt": "Kare kesilmiş sütlü tatlı, tam üstten",
-      "duzeltme": 0.992
+      "duzeltme": 0.992,
+      "doldur": true
     },
     {
       "id": "guellac",
@@ -1243,7 +1240,8 @@
         0.2349
       ],
       "ek": false,
-      "alt": "Patlıcan kızartması, tam üstten"
+      "alt": "Patlıcan kızartması, tam üstten",
+      "doldur": true
     },
     {
       "id": "barbunya",
@@ -1689,18 +1687,6 @@
       "alt": "Tabakta kuru fasulye, tam üstten"
     },
     {
-      "id": "profiterol",
-      "kaynak": "pexels-19963525",
-      "url": "https://images.pexels.com/photos/19963525/pexels-photo-19963525.jpeg",
-      "daire": [
-        0.4985,
-        0.485,
-        0.289
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta çikolata soslu profiterol, tam üstten"
-    },
-    {
       "id": "hunkar-begendi",
       "kaynak": "unsplash-j259XKsLvgI",
       "url": "https://images.unsplash.com/photo-1690195127088-4c33687723b5",
@@ -1711,6 +1697,20 @@
       ],
       "ek": false,
       "alt": "Tabakta püre üstünde et yahnisi, tam üstten"
+    },
+    {
+      "id": "kazandibi",
+      "kaynak": "commons-kazandibi-2023-jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg",
+      "alt": "Bir dilim kazandibi",
+      "doldur": "commons-kazandibi-2023-jpg"
+    },
+    {
+      "id": "profiterol",
+      "kaynak": "pexels-20545324",
+      "url": "https://images.pexels.com/photos/20545324/pexels-photo-20545324.jpeg",
+      "alt": "Çikolata soslu üç profiterol",
+      "doldur": "pexels-20545324"
     }
   ]
 }

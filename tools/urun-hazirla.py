@@ -70,6 +70,9 @@ def main():
     for u in ayar['urunler']:
         if secili and u['id'] not in secili:
             continue
+        if u.get('doldur'):  # boş tabak düzeltmesi: tools/tabak-doldur.py üretir
+            print(f"{u['id']}: atlandı, tools/tabak-doldur.py ile üretilir")
+            continue
         m = dict(malz[u['malzeme']], id=u['id']) if u.get('malzeme') else u
         q1, q2 = hazirla(m)
         print(f"{u['id']}: kapak {os.path.getsize(os.path.join(CIKTI, u['id'] + '.webp')) // 1024} KB (q{q1}), küçük q{q2}")

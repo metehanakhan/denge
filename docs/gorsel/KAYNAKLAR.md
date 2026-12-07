@@ -114,7 +114,7 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/tarhana.webp` | `tarhana` | https://commons.wikimedia.org/wiki/File:RK_1905_1680846_Tarhana-Suppe.jpg | Reinhard Kraasch | CC BY-SA 4.0 | Beyaz tabakta tarhana çorbası, tam üstten |
 | `img/yemek/mercimek-koftesi.webp` | `mercimek-koftesi` | https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg | Ahzaryamed | CC BY-SA 4.0 | Yuvarlak tabakta mercimek köftesi, tam üstten |
 | `img/yemek/revani.webp` | `revani` | https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta hindistancevizli revani, tam üstten |
-| `img/yemek/kazandibi.webp` | `kazandibi` | https://commons.wikimedia.org/wiki/File:Kazandibi_dessert_of_Turkey.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
+| `img/yemek/kazandibi.webp` | `kazandibi` | https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg | Basak | CC BY-SA 4.0 | Bir dilim kazandibi; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
 | `img/yemek/sekerpare.webp` | `sekerpare` | https://commons.wikimedia.org/wiki/File:%C5%9Eekerpare_mit_Mandel.jpg | August.Kollmann | CC BY-SA 4.0 | Beyaz tabakta bademli şekerpare, tam üstten |
 
 ## G4 parti 7: salatalar ve mezeler, indirme tarihi 7 Aralık 2026
@@ -192,7 +192,7 @@ Pexels ve Unsplash'ta yeni sorgularla, Wikimedia Commons'ta İngilizce, Fransız
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/profiterol.webp` | `profiterol` | https://www.pexels.com/photo/cream-puffs-with-chocolate-sauce-19963525/ | Emre Akyol | Pexels License | Beyaz tabakta çikolata soslu profiterol, tam üstten |
+| `img/yemek/profiterol.webp` | `profiterol` | https://www.pexels.com/photo/plate-with-sweet-snack-with-chocolate-sauce-20545324/ | Nadin Sh | Pexels License | Çikolata soslu üç profiterol; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
 | `img/yemek/hunkar-begendi.webp` | `hunkar-begendi` | https://unsplash.com/photos/a-white-plate-topped-with-mashed-potatoes-and-meat-j259XKsLvgI | Cosmin Ursea | Unsplash License | temsilî: fotoğrafta püre üstünde mantarlı et yahnisi |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
@@ -568,4 +568,6 @@ Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi
 
 `somon-izgara`, `krem-peynir`, `tulumba`, `trilece`, `kadayif`, `tost-karisik`, `cheesecake`, `lavas`, `sosisli-sandvic`, `yulaf-lapasi`, `pisi`, `sekerpare`, `patlican-kizartmasi`, `patlican-kozlenmis`.
 
-Bakılıp değiştirilmeyenler: `kazandibi` (kesimde kaşık da kalıyordu), `profiterol` (sos lekesi dağınık kesiliyor), `dondurma` ve `muhallebi` (kâse zaten dolu).
+`kazandibi` ve `profiterol` eski fotoğraftan temiz kesilemedi (kaşık, dağınık sos); kullanıcı isteğiyle yeni fotoğraf alındı (Commons "Kazandibi 2023", Basak, CC BY-SA 4.0; Pexels 20545324, Nadin Sh). İkisi de hafif eğik çekim, tabak kadraja tam girmediği için yalnız tatlı kesildi. Profiterolde tabak kenarı renkle ayıklandı (`TABAK_AYIKLA`).
+
+Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
