@@ -116,14 +116,18 @@ test('tarif yoksa uydurmaz: lazanya → benzerler → ret (3 farklı cümle) →
   assert.equal(a.w.kler.length, 3);
   assert.ok(a.ciplar.includes('Bunları beğenmedim') && a.ciplar.includes('Başka tür öner'));
   assert.notEqual(a.w.tip, 'tarifDetay', 'uydurma tarif kartı açıldı');
-  for (const r of [r1, r2, r3]) { assert.equal(r.niyet, 'tarifRed'); assert.match(r.metin, /yok/); assert.match(r.metin, /uydur|kafadan/); }
+  for (const r of [r1, r2, r3]) { assert.equal(r.niyet, 'tarifRed'); assert.match(r.metin, /lazanya tarifi (bizde|bende) yok/); assert.match(r.metin, /uydur|kafadan/); }
   assert.equal(new Set([r1.metin, r2.metin, r3.metin]).size, 3, 'ret cümlesi tekrarladı');
   assert.equal(b1.niyet, 'tarifBaska');
   assert.ok(b1.w?.kler?.length, 'bir tur daha gelmedi');
   assert.ok(b1.w.kler.every((k) => !a.w.kler.includes(k)), 'aynı öneri tekrarlandı');
   assert.equal(b2.niyet, 'tarifBaska');
   assert.ok(!b2.w, 'tükenince kart yok');
+  assert.match(b2.metin, /Lazanya/);
   assert.match(b2.metin, /yok|kalmadı/);
+  const [, sr] = konus(['Salata öner', 'Bunları beğenmedim']);
+  assert.equal(sr.niyet, 'tarifRed');
+  assert.ok(!/undefined|null/.test(sr.metin), sr.metin);
   const [e1, e2] = konus(['Lazanya tarifi', 'evet']);
   assert.equal(e2.w?.tip, 'tarifDetay');
   assert.equal(e2.w.k, e1.w.kler[0]);

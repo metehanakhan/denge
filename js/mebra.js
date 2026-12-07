@@ -780,7 +780,7 @@ const CEVAP = {
           const l = yakin.map(tarifBilgi).filter(Boolean);
           return C(`${istek} tarifim yok ama çok yakını var: ${l.map((b) => b.ad).join(', ')}.`, {
             w: { tip: 'tarif', kler: yakin, ekle: false }, adimlar: ['Tarif kitabını açtım', `“${istek}” adında tarif bulamadım`, 'Adı ve malzemesi en yakın olanları seçtim'],
-            gosterilen: yakin, tarifBekleyen: { istek: n, kat, oneriler: yakin, tur: 1, goster: yakin },
+            gosterilen: yakin, tarifBekleyen: { istek: n, ad: istek, kat, oneriler: yakin, tur: 1, goster: yakin },
             ciplar: [`${l[0].ad} tarifi`, 'Bunları beğenmedim', 'Başka tür öner'],
           });
         }
@@ -822,7 +822,13 @@ const CEVAP = {
   // Önerilenler beğenilmedi: sıcak ve dürüst "bizde yok"; tarif uydurulmaz
   tarifRed(s, a, X) {
     const tb = X.b.tarifBekleyen || {};
-    const m = X.sec('tarifRed', [
+    // İstenen yemeğin adı varsa cümlede geçer: "Maalesef lazanya tarifi bizde yok."
+    const ad = tb.ad ? tb.ad.toLocaleLowerCase('tr') : '';
+    const m = ad ? X.sec('tarifRed', [
+      `Maalesef ${ad} tarifi bizde yok. Buradaki her tarif gramıyla ölçülü, kalorisi hesaplı; yanlış kalori yazmamak için tarif uydurmuyorum. Yine de en yakın yemeği seçip öğününe yazabilirsin.`,
+      `Üzgünüm, ${ad} tarifi bende yok. Tarifleri gram gram hesapladığım için bilmediğimi uydurmam; kalorin yanlış çıkar. İstersen en yakın yemeği seçip kaydedebilirsin.`,
+      `Bunu sana dürüstçe söyleyeyim: ${ad} tarifi bende yok. Her tarifin kalorisi ölçüye göre hesaplı, o yüzden yenisini kafadan yazmıyorum. Benzer bir yemeği seçip öğününe ekleyebilirsin.`,
+    ]) : X.sec('tarifRed', [
       'Maalesef bizde yok. Buradaki her tarif gramıyla ölçülü, kalorisi hesaplı; yanlış kalori yazmamak için tarif uydurmuyorum. Yine de en yakın yemeği seçip öğününe yazabilirsin.',
       'Üzgünüm, o tarif bende yok. Tarifleri gram gram hesapladığım için bilmediğimi uydurmam; kalorin yanlış çıkar. İstersen en yakın yemeği seçip kaydedebilirsin.',
       'Bunu sana dürüstçe söyleyeyim: bende yok. Her tarifin kalorisi ölçüye göre hesaplı, o yüzden yenisini kafadan yazmıyorum. Benzer bir yemeği seçip öğününe ekleyebilirsin.',
@@ -835,7 +841,7 @@ const CEVAP = {
     const tb = X.b.tarifBekleyen || {};
     const haric = tb.goster || [];
     const yeni = tb.tur >= 2 ? [] : tb.istek ? benzerler(tb.istek, { kat: tb.kat, haric }) : oneriSec({ kat: tb.kat, gosterilen: [...(X.b.gosterilen || []), ...haric] }).kler.filter((x) => !haric.includes(x));
-    if (!yeni.length) return C(X.sec('tarifBitti', ['Elimdeki en yakın tarifler bunlardı; daha fazlası maalesef yok. Başka bir tür deneyelim mi?', 'Buna yakın başka tarifim kalmadı. İstersen başka bir türden bakalım.']), { ciplar: ['Salata öner', 'Çorba öner', 'Tavuklu öner'] });
+    if (!yeni.length) return C(tb.ad ? X.sec('tarifBitti', [`${tb.ad} için elimdeki en yakın tarifler bunlardı; ${tb.ad.toLocaleLowerCase('tr')} tarifi maalesef bizde yok. Başka bir tür deneyelim mi?`, `${tb.ad} tarifi bende yok, ona yakın başka tarifim de kalmadı. İstersen başka bir türden bakalım.`]) : X.sec('tarifBitti', ['Elimdeki en yakın tarifler bunlardı; daha fazlası maalesef yok. Başka bir tür deneyelim mi?', 'Buna yakın başka tarifim kalmadı. İstersen başka bir türden bakalım.']), { ciplar: ['Salata öner', 'Çorba öner', 'Tavuklu öner'] });
     const l = yeni.map(tarifBilgi).filter(Boolean);
     return C(X.sec('tarifBaska', ['Şunlara da bakalım:', 'Bir tur daha getirdim:', 'Bunlar da yakın:']) + ` ${l.map((b) => b.ad).join(', ')}.`, {
       w: { tip: 'tarif', kler: yeni, ekle: false }, adimlar: ['Tarif kitabını yeniden açtım', 'Gösterdiklerimi dışarıda bıraktım'],
