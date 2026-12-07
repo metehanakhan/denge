@@ -495,6 +495,25 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — YAYINLANDI: v1.16.2 (7 Aralık ~20:00; kullanıcı: "1 saat sonra durup yapılanları birleştirip kontrol edip canlıya çıkar", "Çıkart artık")
+- **İçerik:**
+  - Mebra asistanı, 13 madde (beden/sohbet): top, sohbet, uygulama geneli içerik, kartlar, tarif anı, 219 tarif ve türler, benzer/"yok", yazarak kayıt, özetler, alışkanlık, tercih hafızası, malzeme/menü/alışveriş.
+  - Adım eşitleme düzeltmesi (claude/adim-senkron-b1606a): Health Connect 'day' dilimi yerel gece yarısından.
+  - Fotoğraf zemini, onarımlar, fotoğraflı menüler, boş tabak (g/foto-zemin, g/menu-foto).
+  - Tarih notu (g/tarih-notu).
+  - Resmî H&M/LCW/Koton/Mavi erkek tabloları (beden/markalar).
+  - Standart beden hatırlatması.
+- **Kapılar:**
+  - Birim 828/828 (sira2/sira4 tarayıcı testleri tek başına).
+  - Kelime bütçesi, hamile taraması, hikâye (1770 kart) temiz.
+  - Taşma --hızlı temiz (63 yer); tam taşma ve ikinci duman koşusu kullanıcı kararıyla beklenmedi (ilk duman 27/28; tek kırmızı düzeltilen taşmaydı).
+  - Düzeltilenler: tanımsız başvuru (mebraMenu etiketi), LCW S/M sohbet testi, taşma aracı Mebra seçicileri, "Jack & Jones" 360 px.
+- **CI:** APK v1.16.2 ve v1.16.2-on yeşil. Pages iki kez "artifact bulunamadı" (GitHub geçici); üçüncü denemede yeşil.
+- **Canlı:** https://metehanakhan.github.io/denge/ (surum.js 1.16.2, sw denge-v1.16.2). APK: https://github.com/metehanakhan/denge/releases/tag/v1.16.2 (kiloa-1.16.2.apk).
+- **Sırada:**
+  - 1.16.3 (yayınlanmaz, 1.17 ile birlikte): menü öğün kalori sınırı, "X tarifi bizde yok" adıyla, tercih hafızası yedeğe, k/ görsel önbelleği, 360 görüntüler, MEBRA.md.
+  - 1.17 kullanıcı "başla" deyince.
+
 ### A — Hazır menüler fotoğraflı ve boş tabak düzeltmesi: ONAY BEKLİYOR (7 Aralık; dal `g/menu-foto`, `g/foto-zemin` ucundan 8ace30f6; push, etiket, APK yok)
 - G, 489fca98 (kullanıcı: "menüler resimsiz… daha güzel tasarlarsın"):
   - Menü kartının üstünde kahvaltı, öğle ve akşam tabakları (`--foto-zemin` üstünde), köşede tür ve toplam kcal rozeti var.
