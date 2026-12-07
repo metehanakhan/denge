@@ -54,10 +54,13 @@ const TAMAMLA = `const { store, anahtar } = await import('/js/store.js'); const 
       if (k === 'olcu4') s.olcum.push({ t: a, boyun: 44, bel: 118, karin: 120, kalca: 122 }); } });
   return P.gununGorevleri(a).gorevler.filter((x) => !P.gorevTamam(x, a)).length;`;
 
+// Piksel ölçümleri ürünün yazı tipiyle (Onest) anlamlı; yüklenmemişse (CI'da yedek yazı tipi ~%17 geniş) test atlanır ve nedeni yazılır.
+const onestDurumu = () => js(`return document.fonts.check('400 16px Onest') && document.fonts.check('600 16px Onest') ? '' : [...document.fonts].map((f) => f.family + ':' + f.status).join(', ') || 'yazı tipi yok';`);
 for (const [g, y] of [[360, 640], [390, 844], [412, 915]]) {
-  test(`P0-3 ${g}×${y}: görev kartı göstergeden hemen sonra, Adım/Su'dan önce ve kıvrım üstünde (yeni, demo; iki tema)`, { skip: atla, timeout: 90000 }, async () => {
+  test(`P0-3 ${g}×${y}: görev kartı göstergeden hemen sonra, Adım/Su'dan önce ve kıvrım üstünde (yeni, demo; iki tema)`, { skip: atla, timeout: 90000 }, async (ctx) => {
     for (const profil of ['yeni', 'demo']) for (const tema of ['koyu', 'acik']) {
       await bugunAc(profil, { g, y, tema });
+      const yt = await onestDurumu(); if (yt) { ctx.skip(`Onest yüklenmedi: ${yt}`); return; }
       const { l, pencere, menu } = await yerlesim();
       const i = l.findIndex((x) => x.ad === 'gosterge');
       assert.deepEqual(l.slice(i, i + 3).map((x) => x.ad), ['gosterge', 'gorev', 'adimSu'], `${profil} ${tema}: ${JSON.stringify(l.slice(0, 5))}`);

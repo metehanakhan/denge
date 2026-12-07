@@ -247,9 +247,12 @@ test('C27: veri yokken sağlık kutuları "Ekle" der, ipucunda tik değil saat s
   assert.ok(r.length >= 3, JSON.stringify(r));
   for (const x of r) { assert.equal(x.yazi, 'Ekle'); assert.ok(x.saat && !x.renkli, JSON.stringify(x)); }
 });
-test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık temada ikincil düğme gri dolgulu (yeni ve demo)', { skip: atla, timeout: 120000 }, async () => {
+// Piksel ölçümleri ürünün yazı tipiyle (Onest) anlamlı; yüklenmemişse (CI'da yedek yazı tipi ~%17 geniş) test atlanır ve nedeni yazılır.
+const onestDurumu = () => js(`return document.fonts.check('400 16px Onest') && document.fonts.check('600 16px Onest') ? '' : [...document.fonts].map((f) => f.family + ':' + f.status).join(', ') || 'yazı tipi yok';`);
+test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık temada ikincil düğme gri dolgulu (yeni ve demo)', { skip: atla, timeout: 120000 }, async (ctx) => {
   for (const profil of ['yeni', 'demo']) for (const tema of ['koyu', 'acik']) for (const g of [360, 412]) {
     await olcumAc(profil, tema, g);
+    const yt = await onestDurumu(); if (yt) { ctx.skip(`Onest yüklenmedi: ${yt}`); return; }
     await bekle(400);
     const r = await js(`return [...document.querySelectorAll('[data-beden-kart] .ikili-eylem, [data-tur="kuvvet"] .ikili-eylem, [data-tur="foto"] .ikili-eylem')].map((k) => {
       const d = [...k.querySelectorAll('.dugme')]; const ust = d.map((x) => x.getBoundingClientRect().top);
