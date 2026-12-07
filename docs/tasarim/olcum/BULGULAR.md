@@ -28,7 +28,7 @@ Dal `olcum/premium` (taban on/1.16.0 7521e78). Görüntüler `docs/tasarim/onay/
   - Simgeler: kuvvet kartı çöp adam yerine dambıl; kan tahlili hesap makinesi yerine damla; form testi ayak izi yerine yürüyen kişi.
 
 **Sonraki tura kalan (Tur 2 adayları):**
-- **Beden asistanı** (360 px demo ≈ 3.000 px): marka kartlarından önce 6 blok (ölçü şeridi, "Bu ürüne bak", 6 ölçü kutusu, giysi ölçüleri, referans kıyafet, arama + 3 çip sırası). "Dar / Tam / Bol" geri bildirim çipleri 360 px'te iki satıra kırılıyor; "Orta güven (?)" ve "yaklaşık" her satırda tekrar. Öneri: üstte tek "bedenin" özeti (favori markalar), ölçüler ve tercihler açılır "Ayarlar"a, tablo ayrı sekmede.
+- **Beden asistanı** (A'nın `beden/cila` dalında elden geçiyor; Ö o dal birleşince bakar) (360 px demo ≈ 3.000 px): marka kartlarından önce 6 blok (ölçü şeridi, "Bu ürüne bak", 6 ölçü kutusu, giysi ölçüleri, referans kıyafet, arama + 3 çip sırası). "Dar / Tam / Bol" geri bildirim çipleri 360 px'te iki satıra kırılıyor; "Orta güven (?)" ve "yaklaşık" her satırda tekrar. Öneri: üstte tek "bedenin" özeti (favori markalar), ölçüler ve tercihler açılır "Ayarlar"a, tablo ayrı sekmede.
 - Sağlık alt sayfaları (tansiyon, nabız, uyku, tahlil, form) ve Ölçülerim açık hâli; 390/412 px ve tarti-7 tam çekimi.
 - Antrenman oturum ekranı (set sayacı, dinlenme) yeni görsellerle gözden geçirilmeli.
 - Ölçüm modu (olcumModu.js) ve ölçü günü sihirbazı ekranları bu turda incelenmedi.
