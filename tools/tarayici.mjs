@@ -69,6 +69,9 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
     await cdp('Page.navigate', { url: ADRES + yol });
     // Görünümler tembel yüklenir: yer tutucu gidene kadar bekle
     for (let i = 0; i < 50; i++) { await bekle(100); if (await js('return document.readyState === "complete" && !!document.querySelector("#icerik")?.children.length && !document.querySelector("#icerik > .yukleniyor, #icerik > .iskelet")').catch(() => false)) break; }
+    // Yazı tipi (Onest, font-display: swap) yüklenmeden ölçülürse yedek yazı tipiyle ölçülür: temiz Linux'ta (CI,
+    // koordinatör) yedek çok daha geniş, düğmeler ve hikâye yazıları yanlış "taşıyor" görünür. En çok 3 sn beklenir.
+    await js('await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]); return true;').catch(() => false);
     await bekle(300);
   }
   async function boyut(g, y, o = olcek, m = mobil) {
