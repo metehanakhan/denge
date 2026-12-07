@@ -1546,7 +1546,7 @@ export function kutlamaCevabi(s, { simdi = new Date() } = {}) {
   const a = anahtar(simdi);
   const an = A.kutlamaBekleyen(s, a, 'm');
   if (!an) return null;
-  return { metin: an.metin, w: { ...zaferWidget(s, a, seri(s, a).gun), baslik: an.baslik, etiket: 'son 7 günkü kayıtların', alt: an.metin, kutlama: true }, kayit: A.kutlamaKaydi(an, 'm', a), id: an.id };
+  return { metin: an.metin, w: { ...zaferWidget(s, a, seri(s, a).gun), baslik: an.baslik, etiket: an.etiket ?? 'son 7 günkü kayıtların', alt: an.metin, kutlama: true }, kayit: A.kutlamaKaydi(an, 'm', a), id: an.id };
 }
 // Sabah (dünün) ve akşam (bugünün) kısa özeti; "özetleri kapat" ile susar
 export function selamOzeti(s, d, simdi = new Date()) {
@@ -1560,7 +1560,7 @@ export function selamOzeti(s, d, simdi = new Date()) {
 }
 
 // Sayı ile birim ve aralıklar satır sonunda bölünmesin: bölünmez boşluk (U+00A0) ve tire çevresinde kelime birleştirici
-export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g|mg|ml|L|dk|bardak|gün|adım)(?![\p{L}])/gu, '$1 $2');
+export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g|mg|ml|L|dk|bardak|gün|adım)(?![\p{L}])/gu, '$1\u00A0$2'); // bölünmez boşluk: "622 mg" satır sonunda ayrılmaz
 
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
 export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {

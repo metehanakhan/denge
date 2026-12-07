@@ -173,8 +173,8 @@ export function kutlamaAdaylari(s, bugun = anahtar()) {
       if (kayip >= 5) {
         const k = Math.floor(kayip / 5) * 5;
         const kapsar = ['ilk-kg', ...Array.from({ length: k / 5 }, (_, i) => `kg-${(i + 1) * 5}`)];
-        l.push({ id: `kg-${k}`, kapsar, baslik: `−${k} kg`, metin: `Trend çizgin başladığından beri ${k} kg indi; şu an ${kg(kayip)} aşağıdasın. Tek tek tartılar oynasa da yön belli.`, kisa: `Trend çizgin ${k} kg indi` });
-      } else if (kayip >= 1) l.push({ id: 'ilk-kg', baslik: 'İlk 1 kg', metin: 'Trend çizgin ilk kez 1 kg indi. Bu, tartının günlük oynaması değil, gerçek bir değişim.', kisa: 'Trend çizgin 1 kg indi' });
+        l.push({ id: `kg-${k}`, kapsar, baslik: `${k} kg geride`, etiket: 'başladığından beri', metin: `Trend çizgin başladığından beri ${kg(kayip)} indi; ${k} kg eşiğini geçtin. Tek tek tartılar oynasa da yön belli.`, kisa: `Trend çizgin ${k} kg indi` });
+      } else if (kayip >= 1) l.push({ id: 'ilk-kg', baslik: 'İlk 1 kg', etiket: 'başladığından beri', metin: 'Trend çizgin ilk kez 1 kg indi. Bu, tartının günlük oynaması değil, gerçek bir değişim.', kisa: 'Trend çizgin 1 kg indi' });
     }
   }
   const seri = (() => { try { return seriDurumu(bugun, s).gun; } catch { return 0; } })();

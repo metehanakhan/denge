@@ -204,7 +204,7 @@ test('neden: "neden?" yazınca ya da çipe dokununca son önerinin gerekçesi; s
   // Kalan: metin hesabın kendisini gösterir
   const [k, kn] = konus(['Kaç kalorim kaldı?', 'neden?']);
   const tr = (x) => x.toLocaleString('tr-TR');
-  assert.ok(kn.metin.replace(/ /g, ' ').includes(`${tr(k.neden.hedef)} kcal − ${tr(k.neden.yenen)} kcal = ${tr(k.neden.kalan)} kcal`), kn.metin);
+  assert.ok(kn.metin.replace(/ /g, ' ').includes(`${tr(k.neden.hedef)} kcal − ${tr(k.neden.yenen)} kcal = ${tr(k.neden.kalan)} kcal`), kn.metin);
   // Gerekçeden sonra bir "neden?" daha: aynı kayıt (yeni hesap yok)
   const [, a, b] = konus(['Akşama ne yesem?', 'neden?', 'neden?']);
   assert.equal(b.metin, a.metin);
