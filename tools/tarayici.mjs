@@ -71,7 +71,10 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
     for (let i = 0; i < 50; i++) { await bekle(100); if (await js('return document.readyState === "complete" && !!document.querySelector("#icerik")?.children.length && !document.querySelector("#icerik > .yukleniyor, #icerik > .iskelet")').catch(() => false)) break; }
     // Yazı tipi (Onest, font-display: swap) yüklenmeden ölçülürse yedek yazı tipiyle ölçülür: temiz Linux'ta (CI,
     // koordinatör) yedek çok daha geniş, düğmeler ve hikâye yazıları yanlış "taşıyor" görünür. En çok 3 sn beklenir.
-    await js('await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]); return true;').catch(() => false);
+    // fonts.ready, yükleme henüz başlamamışsa hemen çözülür (CI'da C28 ve P0-3 bu yüzden yedek yazı tipiyle ölçüldü);
+    // bu yüzden Onest'in iki alt kümesi (latin ve Türkçe harfli latin-ext), kullanılan ağırlıklarla açıkça yüklenir.
+    await js(`const y = ['400', '500', '600', '700'].map((w) => document.fonts.load(w + ' 16px Onest', 'Aaışğüöçİ'));
+      await Promise.race([Promise.all(y).then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 5000))]); return true;`).catch(() => false);
     await bekle(300);
   }
   async function boyut(g, y, o = olcek, m = mobil) {
