@@ -444,7 +444,7 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
 | `img/yemek/kuzu-sis.webp` | `kuzu-sis` | https://www.pexels.com/photo/kebabs-on-top-of-green-vegetables-and-sliced-tomatoes-6419704/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta şiş kebap, eti belirsiz |
 | `img/yemek/sucuk.webp` | `sucuk` | https://www.pexels.com/photo/cooked-food-on-round-ceramic-plate-7276769/ | Ahmed Bhutta | Pexels License | temsilî: fotoğrafta ızgara ince sucuk/sosis |
-| `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Tabakta közlenmiş patlıcan, tam üstten |
+| `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Közlenmiş patlıcan, tam üstten |
 | `img/yemek/salgam.webp` | `salgam` | https://www.pexels.com/photo/a-purple-colored-drink-with-ice-cubes-in-a-glass-12987518/ | Srattha Nualsate | Pexels License | temsilî: fotoğrafta mor renkli içecek |
 | `img/yemek/kasar-peyniri.webp` | `kasar-peyniri` | https://www.pexels.com/photo/cheese-in-paper-24871698/ | Arda Anil | Pexels License | temsilî: fotoğrafta delikli sarı peynir |
 | `img/yemek/raki.webp` | `raki` | https://www.pexels.com/photo/glass-of-hot-drink-with-anise-5946641/ | Charlotte May | Pexels License | temsilî: fotoğrafta anasonlu sıcak içecek |
@@ -561,3 +561,11 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 ## Zeminler
 
 `img/yemek/zemin-koyu.webp` (gece: sıcak koyu taş) ve `img/yemek/zemin-acik.webp` (gün: keten) fotoğraf değil; `tools/gorsel-hazirla.py` sabit tohumlu gürültüden üretir. Lisans gerekmez. Koordinatör onayı bekliyor.
+
+## Boş tabak tabanı düzeltmesi (7 Aralık 2026)
+
+Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi görünüyordu. Aşağıdaki 14 görselde yemek tabaktan ayrıldı ve kadrajı dolduracak biçimde büyütüldü (uzun kenar %80, en çok 1,6 kat): `tools/tabak-doldur.py`. Kaynak fotoğraflar, fotoğrafçılar ve lisanslar yukarıdaki satırlarla aynı; uyarlama yalnız kırpma ve ölçek (CC BY-SA olanlar aynı lisansla). Önce/sonra: `docs/tasarim/onay/gorsel/foto-bos-tabak-koyu.jpg`, `foto-bos-tabak-acik.jpg`.
+
+`somon-izgara`, `krem-peynir`, `tulumba`, `trilece`, `kadayif`, `tost-karisik`, `cheesecake`, `lavas`, `sosisli-sandvic`, `yulaf-lapasi`, `pisi`, `sekerpare`, `patlican-kizartmasi`, `patlican-kozlenmis`.
+
+Bakılıp değiştirilmeyenler: `kazandibi` (kesimde kaşık da kalıyordu), `profiterol` (sos lekesi dağınık kesiliyor), `dondurma` ve `muhallebi` (kâse zaten dolu).

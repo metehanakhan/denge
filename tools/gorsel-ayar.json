@@ -251,7 +251,7 @@
         0.383
       ],
       "ek": false,
-      "alt": "Beyaz tabakta çilekli yulaf lapası, tam üstten"
+      "alt": "Çilekli yulaf lapası, tam üstten"
     },
     {
       "id": "yulafli-kahvalti-kasesi",
@@ -275,7 +275,7 @@
         0.483
       ],
       "ek": false,
-      "alt": "Tabakta bir dilim vişneli cheesecake, tam üstten"
+      "alt": "Bir dilim vişneli cheesecake, tam üstten"
     },
     {
       "id": "waffle",
@@ -383,7 +383,7 @@
         0.257
       ],
       "ek": false,
-      "alt": "Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten"
+      "alt": "Peynirli ve jambonlu karışık tost, tam üstten"
     },
     {
       "id": "mevsim-salata",
@@ -491,7 +491,7 @@
         0.4049
       ],
       "ek": false,
-      "alt": "Beyaz tabakta iki sosisli sandviç, tam üstten"
+      "alt": "İki sosisli sandviç, tam üstten"
     },
     {
       "id": "et-sote",
@@ -527,7 +527,7 @@
         0.4356
       ],
       "ek": false,
-      "alt": "Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten"
+      "alt": "Tulumba tatlısı ve fıstık sosu, tam üstten"
     },
     {
       "id": "coban-salata",
@@ -674,7 +674,7 @@
         0.45
       ],
       "ek": false,
-      "alt": "Beyaz tabakta bademli şekerpare, tam üstten"
+      "alt": "Bademli şekerpare, tam üstten"
     },
     {
       "id": "revani",
@@ -847,7 +847,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Beyaz tabakta pişiler, tam üstten",
+      "alt": "Pişiler, tam üstten",
       "duzeltme": 0.76
     },
     {
@@ -994,7 +994,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Beyaz tabakta fıstıklı kadayıf, tam üstten",
+      "alt": "Fıstıklı kadayıf, tam üstten",
       "duzeltme": 0.75
     },
     {
@@ -1120,7 +1120,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Beyaz tabakta ızgara somon, tam üstten",
+      "alt": "Izgara somon, limon ve sos, tam üstten",
       "duzeltme": 0.969
     },
     {
@@ -1206,7 +1206,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Tabakta kare kesilmiş sütlü tatlı, tam üstten",
+      "alt": "Kare kesilmiş sütlü tatlı, tam üstten",
       "duzeltme": 0.992
     },
     {
@@ -1243,7 +1243,7 @@
         0.2349
       ],
       "ek": false,
-      "alt": "Gri tabakta patlıcan kızartması, tam üstten"
+      "alt": "Patlıcan kızartması, tam üstten"
     },
     {
       "id": "barbunya",
