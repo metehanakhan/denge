@@ -146,6 +146,8 @@ const TEMSILI = {
 const HAFIF_TERS = Object.fromEntries(Object.entries(HAFIF_BAG).map(([a, b]) => [b, a]));
 const gorselVar = (id) => { const g = id && yemekGorseli(id); return g?.kucuk ? g : null; };
 const gorselCache = new Map();
+// Önbellek için: bütün tariflerin küçük fotoğrafları (tekrarsız)
+export function kucukGorseller() { return [...new Set(tarifListesi().map((x) => tarifGorsel(x.k)?.kucuk).filter(Boolean))]; }
 export function tarifGorsel(k) {
   if (gorselCache.has(k)) return gorselCache.get(k);
   const [kaynak, id] = String(k || '').split(/:(.*)/s);

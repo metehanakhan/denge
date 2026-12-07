@@ -104,6 +104,7 @@ const DOSYALAR = [
   './js/mebraEkran.js',
   './js/mebraTarif.js',
   './js/mebraMenu.js',
+  './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
   './js/raporEkran.js',
@@ -141,6 +142,9 @@ self.addEventListener('activate', (e) => {
 // Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
 // şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
 const MEDYA = 'kiloa-medya-1';
+// 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
+// değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
+const YEMEK = 'kiloa-yemek-1';
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
@@ -151,6 +155,15 @@ self.addEventListener('fetch', (e) => {
     // İlk izlemede tamamı alınır, sonra internetsiz; video parça (Range) istekleri 206 ile karşılanır
     e.respondWith(caches.open(MEDYA).then((c) => (/\.(mp4|webm)$/.test(url.pathname) ? videoYanit(e.request, c)
       : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
+    return;
+  }
+  if (url.pathname.includes('/img/yemek/')) {
+    e.respondWith(caches.open(YEMEK).then(async (c) => {
+      const v = await c.match(e.request, { ignoreSearch: true });
+      const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);
+      if (v) { e.waitUntil(ag.catch(() => {})); return v; }
+      return ag;
+    }).catch(() => fetch(e.request)));
     return;
   }
   if (/\.(mp4|webm)$/.test(url.pathname)) {

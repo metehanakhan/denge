@@ -9,7 +9,8 @@ import { turBul } from './beden.js';
 import * as M from './mebra.js';
 import * as T from './mebraTop.js';
 import { kartCiz, el, belirt, pop, kaydirilabilir } from './mebraKart.js';
-import { tarifDetayi } from './mebraTarif.js';
+import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
+import { onbellegeAl } from './yemekOnbellek.js';
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -54,6 +55,7 @@ export async function mebraAc({ soru = '' } = {}) {
   ekran = kur();
   await ekran.ac();
   if (soru) ekran.sor(soru);
+  setTimeout(() => onbellegeAl(kucukGorseller()), 3000); // tarif fotoğrafları internetsiz de görünsün (yemekOnbellek.js)
   return ekran;
 }
 
