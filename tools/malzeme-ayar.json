@@ -137,10 +137,15 @@
     },
     {
       "id": "dana-kiyma-cig",
-      "no": 128401,
-      "slug": "grind-meat-in-glass-bowl",
-      "foto": "Angele J",
-      "mod": "nesne"
+      "no": 7284305,
+      "slug": "strands-of-ground-meat",
+      "foto": "Alexas Fotos",
+      "mod": "daire",
+      "daire": [
+        0.5,
+        0.3528,
+        0.33
+      ]
     },
     {
       "id": "sut-tam-yagli",

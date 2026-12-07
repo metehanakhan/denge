@@ -314,7 +314,7 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/strands-of-ground-meat-7284305/ | Alexas Fotos | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License | malzeme setiyle aynı fotoğraf; arkadaki peçete silindi (tools/urun-parca-sil.py) |
@@ -360,7 +360,7 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kabak-cekirdegi.webp` | `kabak-cekirdegi` | https://www.pexels.com/photo/roasted-pumpkin-seeds-7420424/ | Vie Studio | Pexels License | Kabak çekirdeği (içi), tek ürün |
 | `img/yemek/cips.webp` | `cips` | https://www.pexels.com/photo/potato-chips-479628/ | icon0 com | Pexels License | Patates cipsi, tek ürün |
 | `img/yemek/biskuvi.webp` | `biskuvi` | https://www.pexels.com/photo/star-shaped-cookies-on-white-surface-9421572/ | Леся Терехова | Pexels License | temsilî: fotoğrafta yıldız kurabiye |
-| `img/yemek/pirinc-patlagi.webp` | `pirinc-patlagi` | https://www.pexels.com/photo/rice-wafers-stack-17453032/ | Mari M | Pexels License | Pirinç patlağı, tek ürün |
+| `img/yemek/pirinc-patlagi.webp` | `pirinc-patlagi` | https://www.pexels.com/photo/close-up-photograph-of-rice-cakes-6103070/ | Eva Bronzini | Pexels License | Pirinç patlağı, tek ürün |
 | `img/yemek/protein-bar.webp` | `protein-bar` | https://www.pexels.com/photo/close-up-photo-of-chocolate-with-nuts-13111782/ | Towfiqu barbhuiya | Pexels License | temsilî: fotoğrafta fındıklı çikolata |
 | `img/yemek/kefir.webp` | `kefir` | https://www.pexels.com/photo/a-glass-of-fresh-milk-on-a-white-surface-4324320/ | Engin Akyurt | Pexels License | temsilî: bardakta süt görünümü |
 | `img/yemek/beyaz-peynir.webp` | `beyaz-peynir` | https://www.pexels.com/photo/dairy-food-cubes-on-plate-19460144/ | Patrick | Pexels License | Beyaz peynir (tam yağlı), tek ürün |
@@ -537,7 +537,7 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 | `img/malzeme/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License |
 | `img/malzeme/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License |
 | `img/malzeme/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License |
-| `img/malzeme/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License |
+| `img/malzeme/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/strands-of-ground-meat-7284305/ | Alexas Fotos | Pexels License |
 | `img/malzeme/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License |
 | `img/malzeme/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License |
 | `img/malzeme/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License |

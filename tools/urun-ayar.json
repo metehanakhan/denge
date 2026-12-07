@@ -371,11 +371,15 @@
     },
     {
       "id": "pirinc-patlagi",
-      "no": 17453032,
-      "slug": "rice-wafers-stack",
-      "foto": "Mari M",
-      "mod": "nesne",
-      "model": "birefnet-general-lite"
+      "no": 6103070,
+      "slug": "close-up-photograph-of-rice-cakes",
+      "foto": "Eva Bronzini",
+      "mod": "daire",
+      "daire": [
+        0.4875,
+        0.7647,
+        0.355
+      ]
     },
     {
       "id": "protein-bar",
