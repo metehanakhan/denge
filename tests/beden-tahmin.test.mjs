@@ -126,13 +126,16 @@ test('oner(): birincil ölçü tahminse tahmini bayrağı, güven en çok orta; 
   assert.equal(r.tahmini, true);
   assert.ok(['tamam', 'arada'].includes(r.durum));
   assert.notEqual(r.guven, 'yuksek', 'doğrulanmış tablo da olsa en çok orta');
+  assert.equal(r.tahminiOlcu, true);
+  assert.match(r.aciklama, /^Göğsün ≈\d/, 'tahmini sayının önünde ≈');
+  assert.match(E.mezuraHtml(nike, r), /sen ≈/);
   // Pantolon: tahmin varken "pantolon belini ölç" çağrısı yok, öneri var
   const lcw = E.tumTablolar(s).find((x) => x.marka === 'LC Waikiki' && x.tur === 'pantolon');
   assert.notEqual(E.oner(lcw, s).durum, 'olcuYok');
   const h = E.asistanHtml(s, 'pantolon');
   assert.doesNotMatch(h, /data-pantolon-cagri/);
   assert.match(h, /data-tahmini-rozet/, 'marka kartında tahmini rozeti');
-  assert.match(h, /bt-tahmini/, 'tüm markalar tablosunda tahmini');
+  assert.match(h, /data-tum-markalar><p class="bolum-baslik">[^<]*<span class="rozet bb-tahmini"/, 'tüm markalar tablosunda tahmini rozeti');
   assert.match(h, /data-beden-tahmini/);
   assert.doesNotMatch(h, /data-bedenimi-bul[^>]*class="ub-giris/, 'bul varken büyük giriş yok');
   // Aralık dışı: düşük güven
@@ -195,7 +198,7 @@ test('akış HTML: ilerleme, kalıp, şekil siluetleri, sonuç (6 tür, profil s
   // Sonuç
   const s3 = kur();
   const a3 = B.bulAdimHtml(s3, { ...d, adim: 3 });
-  assert.match(gorunur(a3), /Boy 180 cm · Kilo 85 kg · 35 yaş, profilinden/);
+  assert.match(gorunur(a3), /Boy 180 cm · Kilo 85,0 kg · 35 yaş, profilinden/);
   assert.match(a3, /Bunlar tahmin; mezurayla ölçersen kesinleşir/);
   for (const tur of ['ust', 'gomlek', 'pantolon', 'jean', 'dis', 'takim']) assert.match(a3, new RegExp(`data-bb-tur="${tur}"`), tur);
   assert.match(a3, /data-bb-kaydet/);

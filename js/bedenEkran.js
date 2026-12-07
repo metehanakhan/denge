@@ -7,7 +7,7 @@ import { vucutTahmin, TAHMIN_OLCULERI } from './bedenTahmin.js';
 import { TABLOLAR } from './beden-tablolari.js';
 import {
   TURLER, KALIPLAR, KUMASLAR, NOT, OLCU_AD, TAZE_GUN, turBul, bedenOner, sapmaHesapla, olcuYasi, alternatifler, bedenGecmisi,
-  bulunmaEki, ALT_GIYIM, araliklar, tabloSutunu,
+  bulunmaEki, ALT_GIYIM, araliklar, tabloSutunu, OLCU_IYELIK,
 } from './beden.js';
 import { simgeKutusu } from './simgeler.js';
 import { rozetKontrol } from './rozet.js';
@@ -78,7 +78,7 @@ export function bulGirisiGerekli(s = store.get(), tur = 'ust') {
 export const BUL_ALT = 'Mezuran yok mu? Bedenini 2 soruyla bulalım';
 export const bulGirisi = () => `<button type="button" class="ub-giris bb-giris" data-bedenimi-bul>${simgeKutusu('olcu', 44)}<span class="ub-giris-yazi"><b>Bedenimi bul</b><span>${BUL_ALT}</span></span>${ikon('sag', 'k')}</button>`;
 // bul ayarı varken: tahminin kaynağı tek satır, dokununca akış yeniden açılır
-const bulDurumu = () => `<button type="button" class="bb-durum" data-bedenimi-bul>${ikon('mezura', 'k')}<span>Eksik ölçülerin boy ve kilondan tahmin</span><b>Değiştir</b></button>`;
+const bulDurumu = () => `<button type="button" class="bb-durum" data-bedenimi-bul>${ikon('mezura', 'k')}<span>Boy ve kilondan tahmin</span><b>Değiştir</b></button>`;
 export function bulKaydet({ kalip, sekil }) {
   ayarGuncelle((a) => { a.kalip = kalip; a.bul = { ...sekil, tarih: anahtar() }; });
 }
@@ -100,6 +100,9 @@ export function oner(t, s = store.get()) {
   if (tahmin && r.durum !== 'olcuYok' && birincil.some((m) => tahmini.includes(m))) {
     r.tahmini = true;
     r.aralikDisi = tahmin.aralikDisi;
+    // Belirleyici ölçü tahminse sayının önünde "≈" (açıklama ve mezura şeridi): "Göğsün ≈121,5 cm, 2XL aralığında"
+    r.tahminiOlcu = tahmini.includes(r.olcu);
+    if (r.tahminiOlcu && r.aciklama) r.aciklama = r.aciklama.replace(`${OLCU_IYELIK[r.olcu]} `, `${OLCU_IYELIK[r.olcu]} ≈`);
     if (r.guven) r.guven = tahmin.aralikDisi ? 'dusuk' : r.guven === 'yuksek' ? 'orta' : r.guven;
   }
   return r;
@@ -243,7 +246,7 @@ export function mezuraHtml(t, r) {
   return `<div class="bm-mezura${r.durum === 'yok' ? ' disarida' : ''}" role="img" aria-label="${esc(etiket)}" style="--cm:${Math.round(10000 / (hi - lo)) / 100}%">
     <div class="bm-adlar" aria-hidden="true">${adlar}</div>
     <div class="bm-serit">${dilimler}<b class="bm-igne" style="left:${n}%"></b></div>
-    <div class="bm-olcek" aria-hidden="true"><span class="bm-sen" style="${senStil}">sen ${ondalik(r.deger)}</span></div>
+    <div class="bm-olcek" aria-hidden="true"><span class="bm-sen" style="${senStil}">sen ${r.tahminiOlcu ? '≈' : ''}${ondalik(r.deger)}</span></div>
   </div>`;
 }
 // Kalıp ve kumaş tercihi: tek satırlık özet, dokununca açılır (asistan yeniden çizilince açık kalır)
@@ -294,6 +297,7 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
   const kartlar = (q ? liste.filter((x) => x.marka.toLocaleLowerCase('tr').includes(q)) : liste.filter((x) => favs.includes(x.marka)))
     .filter(gosterilir).sort((x, y) => favs.indexOf(x.marka) - favs.indexOf(y.marka));
   const satirlar = liste.filter(gosterilir).sort((x, y) => x.marka.localeCompare(y.marka, 'tr'));
+  const hepsiTahmini = satirlar.length > 0 && satirlar.every((x) => sonuclar.get(x).tahmini);
   // Z6-F5: kartlardaki takvim satırı için projeksiyon ve trend hızı bir kez hesaplanır
   const baglam = TAKVIM_TURLERI.includes(secTur) && kartlar.some((x) => !sonuclar.get(x).tahmini) ? takvimBaglami(s) : null;
   // Bu türde hiçbir tabloya ölçü yetmiyorsa (yeni kullanıcı): kart ve boş tablo yerine hazır markalar
@@ -314,11 +318,11 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
         ${tercihHtml(t, kalip, kumas, tercihAcik)}
         ${pantolonBekler && !kartlar.length ? '' : `<div class="yigin bm-kartlar">${kartlar.length ? kartlar.map((x) => kartHtml(x, s, sonuclar.get(x), sonuclar.get(x).tahmini ? null : turTakvimi(s, x, sonuclar.get(x), olcu, { baglam }))).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${tl} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: listeden yıldızla seç.'}</div>`}</div>`}
       </section>
-      ${satirlar.length ? `<section class="bm-tum" data-tum-markalar><p class="bolum-baslik">Tüm markalarda bedenim, ${tl}</p>
+      ${satirlar.length ? `<section class="bm-tum" data-tum-markalar><p class="bolum-baslik">Tüm markalarda bedenim, ${tl}${hepsiTahmini ? ' <span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span>' : ''}</p>
         <div class="tablo-kap"><table class="beden-tablo"><thead><tr><th>Marka</th><th>Beden</th><th>Aralık</th><th><span class="gizli-metin">Favori</span></th></tr></thead><tbody>
         ${satirlar.map((x) => { const r = sonuclar.get(x); return `<tr class="${r.durum === 'yok' ? 'yok' : ''}">
           <th scope="row"><button type="button" class="bm-marka" data-marka-ac="${esc(x.marka)}">${monogram(x.marka)}<span class="bm-marka-ad"><b>${esc(x.marka)}</b>${x.dogrulandi ? '' : '<small>yaklaşık</small>'}</span></button></th>
-          <td class="bt-beden"><b>${esc(bedenYaz(r))}</b>${r.durum === 'arada' ? '<small>arada</small>' : ''}${r.tahmini ? '<small class="bt-tahmini">tahmini</small>' : ''}</td>
+          <td class="bt-beden"><b>${esc(bedenYaz(r))}</b>${r.durum === 'arada' ? '<small>arada</small>' : ''}${r.tahmini && !hepsiTahmini ? '<small class="bt-tahmini">tahmini</small>' : ''}</td>
           <td class="bt-aralik ikincil">${r.aralik ? `${ondalik(r.aralik[0])}–${ondalik(r.aralik[1])}` : r.durum === 'yok' ? 'sığmıyor' : ''}</td>
           <td class="bt-yildiz"><button class="ikon-dugme yildiz-dugme" data-favori="${esc(x.marka)}" aria-pressed="${favs.includes(x.marka)}" aria-label="${esc(x.marka)} favori">${ikon('yildiz', 'k')}</button></td></tr>`; }).join('')}
         </tbody></table></div></section>` : ''}`}

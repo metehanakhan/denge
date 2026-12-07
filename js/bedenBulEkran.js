@@ -4,9 +4,10 @@
 // Beden asistanından ve Ölçüm > Bedenim kartından tembel yüklenir (bedenEkran.bedenimiBulAc).
 // Siluetler bu dosyada çizildi (yandan karın, önden gövde ve kalça); başka bir sitenin çizimi kullanılmadı.
 import { store } from './store.js';
-import { sayfaAc, ikon, esc, ondalik, titret, bildir } from './ui.js';
+import { sayfaAc, ikon, esc, ondalik, ondalikSabit, titret, bildir } from './ui.js';
 import { KALIPLAR, TURLER, OLCU_AD } from './beden.js';
 import { SEKILLER, BILMIYORUM, sekilSorulari, TAHMIN_OLCULERI } from './bedenTahmin.js';
+import { kisaAd } from './bedenTakvimEkran.js';
 import { oner, tumTablolar, favoriler, cins, bedenAyari, olculerTahminli, profilTahmini, bulKaydet, bulKaldir } from './bedenEkran.js';
 
 export const ADIM_SAYISI = 3;
@@ -21,13 +22,13 @@ export const KARIN_CX = { duz: 26, orta: 30.5, siskin: 35.5 };
 export function karinSiluet(id) {
   const cx = KARIN_CX[id] ?? KARIN_CX.orta;
   const tepe = n((50 + 6 * cx) / 8); // ön eğrinin en dış noktası (t = 0,5; y ≈ 32,5)
-  const govde = `M15 2L21 2C22 6 28 8 28 14C28 18 26 20 26 22C${cx} 26 ${cx} 38 24 46C23 49 24 52 24 56L13 56C11 50 12 44 12 38C11 28 12 16 14 8C15 5 15 3 15 2Z`;
+  const govde = `M15 2L21 2C22 6 27 8 27 14C27 18 26 20 26 22C${cx} 26 ${cx} 38 24 46C23 49 24 52 24 56L13 56C11 50 12 44 12 38C11 28 12 16 14 8C15 5 15 3 15 2Z`;
   return svg(govde, `M12 33Q${n((12 + tepe) / 2)} 37.5 ${tepe} 32.5`, `karin-${id}`);
 }
 // Önden gövde: yarı genişlikler [omuz, göğüs, bel, kalça] (cm değil, çizim birimi)
 export const ON_OLCU = {
-  gogus: { dar: [12, 10.5, 10, 11], orta: [14.5, 13, 11.5, 12.5], genis: [17, 16, 14, 14.5] },
-  kalca: { dar: [12.5, 11, 9.5, 12], orta: [12.5, 11.5, 10, 14.5], genis: [12.5, 11.5, 10.5, 17.5] },
+  gogus: { dar: [11, 9.5, 9, 10.5], orta: [14, 13, 11.5, 12.5], genis: [17.5, 17, 15, 15] },
+  kalca: { dar: [12, 10.5, 9, 11], orta: [12.5, 11.5, 10, 14.5], genis: [13, 12, 11, 18.5] },
 };
 function onGovde([S, C, W, H]) {
   const r = (d) => n(22 + d), l = (d) => n(22 - d);
@@ -100,13 +101,15 @@ export function sekilAdimi(s, d) {
   return `<h3 class="bb-baslik">Vücudun nasıl?</h3>
     <p class="ikincil kucuk bb-not">Aynı boy ve kilodaki insanlara göre. Emin değilsen “Bilmiyorum” de.</p>${sorular}`;
 }
-// Profil satırı: "Boy 180 cm · Kilo 85 kg · 35 yaş, profilinden"
-export const profilSatiri = (p) => `Boy ${ondalik(p.boy)} cm · Kilo ${ondalik(p.kilo)} kg · ${p.yas} yaş, profilinden`;
+// Profil satırı: "Boy 180 cm · Kilo 85,0 kg · 35 yaş, profilinden" (ara nokta yalnız görsel ayraç; kilo bir ondalık)
+const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
+export const profilSatiri = (p) => [`Boy ${esc(ondalik(p.boy))} cm`, `Kilo ${esc(ondalikSabit(p.kilo))} kg`, `${esc(p.yas)} yaş, profilinden`].map((x) => `<span>${x}</span>`).join(` ${AYRAC} `);
 export const TAHMIN_UYARI = 'Bunlar tahmin; mezurayla ölçersen kesinleşir.';
 const hucreHtml = ({ t, r }) => {
   const yok = r.durum === 'yok' || r.durum === 'olcuYok';
-  const ek = r.durum === 'arada' && !r.arada?.yok ? `ya da ${r.arada.kucuk === r.beden ? r.arada.buyuk : r.arada.kucuk}` : r.uzunluk ? `boy ${r.uzunluk}` : '';
-  return `<span class="bb-hucre${yok ? ' yok' : ''}" role="cell"><small class="bb-marka">${esc(t.standart ? 'Genel' : t.marka)}</small><b data-birimsiz="beden harfi">${esc(yok ? 'Yok' : r.beden)}</b>${ek ? `<small class="bb-ek">${esc(ek)}</small>` : ''}</span>`;
+  // Hücrede kısa ad ("4XL (58)" → "4XL"); tam ad aria-label'da
+  const ek = r.durum === 'arada' && !r.arada?.yok ? `ya da ${kisaAd(r.arada.kucuk === r.beden ? r.arada.buyuk : r.arada.kucuk)}` : r.uzunluk ? `boy ${r.uzunluk}` : '';
+  return `<span class="bb-hucre${yok ? ' yok' : ''}" role="cell"><small class="bb-marka">${esc(t.standart ? 'Genel' : t.marka)}</small><b data-birimsiz="beden harfi" aria-label="${esc(yok ? 'Yok' : r.beden)}">${esc(yok ? 'Yok' : kisaAd(r.beden))}</b>${ek ? `<small class="bb-ek">${esc(ek)}</small>` : ''}</span>`;
 };
 export function sonucAdimi(s, d) {
   const p = s.profil || {};
@@ -118,7 +121,7 @@ export function sonucAdimi(s, d) {
   const { olcu, tahmini } = olculerTahminli(s2);
   const olculer = TAHMIN_OLCULERI.map((m) => `<div class="bb-olcu${tahmini.includes(m) ? ' tahmini' : ''}"><dt>${esc(buyukHarf(OLCU_AD[m]))}</dt><dd>${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])} cm</dd></div>`).join('');
   return `<h3 class="bb-baslik">Bedenin</h3>
-    <p class="bb-profil" data-bb-profil>${esc(profilSatiri(p))}</p>
+    <p class="bb-profil" data-bb-profil>${profilSatiri(p)}</p>
     <p class="kucuk bb-not" data-bb-uyari>${ikon('bilgi', 'k')}<span>${TAHMIN_UYARI}${tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>
     ${satirlar.length ? `<div class="kart duz bb-tablo" role="table" aria-label="Giysi türlerinde bedenin">${satirlar.map((x) => `<div class="bb-satir" role="row" data-bb-tur="${x.tur.id}"><span class="bb-tur" role="rowheader">${esc(x.tur.kisa)}</span>${x.hucreler.map(hucreHtml).join('')}</div>`).join('')}</div>`
       : '<div class="bos-durum" data-bb-tablo-yok>Bu bölümde henüz hazır beden tablosu yok. Tahmini ölçülerinle ürünün tablosuna bakabilir ya da kendi tablonu ekleyebilirsin.</div>'}
