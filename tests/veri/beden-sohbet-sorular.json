@@ -1,0 +1,1140 @@
+{
+ "aciklama": "Beden sohbeti anlama oranı için yapay soru seti (yazım hatalı, eksiz, kısaltmalı). Her satır tek başına, bağlamsız sorulur. Beklenen: niyet adı (js/bedenSohbet.js NIYETLER). Gerçek kullanıcı mesajı değildir.",
+ "sorular": [
+  [
+   "merhaba",
+   "selam"
+  ],
+  [
+   "slm",
+   "selam"
+  ],
+  [
+   "Günaydın!",
+   "selam"
+  ],
+  [
+   "mrb nasılsın",
+   "selam"
+  ],
+  [
+   "iyi akşamlar",
+   "selam"
+  ],
+  [
+   "teşekkürler",
+   "tesekkur"
+  ],
+  [
+   "sağol çok yardımcı oldun",
+   "tesekkur"
+  ],
+  [
+   "tşk",
+   "tesekkur"
+  ],
+  [
+   "eyvallah süpersin",
+   "tesekkur"
+  ],
+  [
+   "görüşürüz",
+   "veda"
+  ],
+  [
+   "hoşçakal",
+   "veda"
+  ],
+  [
+   "iyi geceler",
+   "veda"
+  ],
+  [
+   "sen kimsin",
+   "kimsin"
+  ],
+  [
+   "adın ne senin",
+   "kimsin"
+  ],
+  [
+   "kimle konuşuyorum",
+   "kimsin"
+  ],
+  [
+   "neler yapabilirsin",
+   "yardim"
+  ],
+  [
+   "ne sorabilirim sana",
+   "yardim"
+  ],
+  [
+   "yardım",
+   "yardim"
+  ],
+  [
+   "yapay zeka mısın",
+   "yapayZeka"
+  ],
+  [
+   "sen bir robot musun",
+   "yapayZeka"
+  ],
+  [
+   "chatgpt mi bu",
+   "yapayZeka"
+  ],
+  [
+   "yapay zekamısın sen",
+   "yapayZeka"
+  ],
+  [
+   "gerçek insan mısın",
+   "yapayZeka"
+  ],
+  [
+   "verilerim nereye gidiyor",
+   "gizlilik"
+  ],
+  [
+   "ölçülerimi kim görebilir",
+   "gizlilik"
+  ],
+  [
+   "bilgilerimi internete gönderiyor musun",
+   "gizlilik"
+  ],
+  [
+   "verilerim güvende mi",
+   "gizlilik"
+  ],
+  [
+   "hava nasıl bugün",
+   "alakasiz"
+  ],
+  [
+   "bana bir fıkra anlat",
+   "alakasiz"
+  ],
+  [
+   "galatasaray maçı kaç kaç",
+   "alakasiz"
+  ],
+  [
+   "dolar ne kadar",
+   "alakasiz"
+  ],
+  [
+   "bedenim ne",
+   "genelBeden"
+  ],
+  [
+   "kaç beden giyerim",
+   "genelBeden"
+  ],
+  [
+   "hangi bedeni almalıyım",
+   "genelBeden"
+  ],
+  [
+   "pantolon bedenim kaç",
+   "genelBeden"
+  ],
+  [
+   "tişört bedenim ne",
+   "genelBeden"
+  ],
+  [
+   "bedenimi söyle",
+   "genelBeden"
+  ],
+  [
+   "Zara'da bedenim ne?",
+   "markaBeden"
+  ],
+  [
+   "zarada beden kac",
+   "markaBeden"
+  ],
+  [
+   "lcw pantolon bedenim",
+   "markaBeden"
+  ],
+  [
+   "H&M jean kaç beden",
+   "markaBeden"
+  ],
+  [
+   "hm de tişört ne alayım",
+   "markaBeden"
+  ],
+  [
+   "nike eşofman altı bedenim",
+   "markaBeden"
+  ],
+  [
+   "Koton gömlek kaç giyerim",
+   "markaBeden"
+  ],
+  [
+   "mavide kot bedenim ne",
+   "markaBeden"
+  ],
+  [
+   "adidsa sweat beden",
+   "markaBeden"
+  ],
+  [
+   "mango",
+   "markaBeden"
+  ],
+  [
+   "LC Waikiki üst bedenim nedir",
+   "markaBeden"
+  ],
+  [
+   "göğsüm 100 cm zarada ne giyerim",
+   "anlikOlcu"
+  ],
+  [
+   "belim 95 cm pantolon kaç beden",
+   "anlikOlcu"
+  ],
+  [
+   "92 cm göğüs H&M'de kaç",
+   "anlikOlcu"
+  ],
+  [
+   "kalçam 110 cm nike pantolon",
+   "anlikOlcu"
+  ],
+  [
+   "hangi markalarda bedenim var",
+   "markalar"
+  ],
+  [
+   "bedenim hangi markada bulunur",
+   "markalar"
+  ],
+  [
+   "tüm markalarda bedenim",
+   "markalar"
+  ],
+  [
+   "kaç markada beden var bana",
+   "markalar"
+  ],
+  [
+   "hangi mağazalardan alabilirim",
+   "markalar"
+  ],
+  [
+   "Zara'da bedenim yok",
+   "markadaYok"
+  ],
+  [
+   "bu markada bedenimi bulamıyorum",
+   "markadaYok"
+  ],
+  [
+   "mangoda bana beden çıkmıyor",
+   "markadaYok"
+  ],
+  [
+   "hiçbir yerde beden bulamadım",
+   "markadaYok"
+  ],
+  [
+   "iki beden arasında kaldım",
+   "arada"
+  ],
+  [
+   "M mi L mi alayım",
+   "arada"
+  ],
+  [
+   "XL mi XXL mi",
+   "arada"
+  ],
+  [
+   "arada kaldım hangisini alayım",
+   "arada"
+  ],
+  [
+   "karar veremedim iki beden",
+   "arada"
+  ],
+  [
+   "bir büyüğü nasıl olur",
+   "komsu"
+  ],
+  [
+   "bir küçüğünü alsam",
+   "komsu"
+  ],
+  [
+   "XL alsam olur mu",
+   "komsu"
+  ],
+  [
+   "bir üst beden ne olur",
+   "komsu"
+  ],
+  [
+   "Zara M ise LCW'de ne",
+   "markaCevir"
+  ],
+  [
+   "hm de L giyiyorum nike da ne olur",
+   "markaCevir"
+  ],
+  [
+   "Koton XL karşılığı Mango'da ne",
+   "markaCevir"
+  ],
+  [
+   "neden bu bedeni önerdin",
+   "neden"
+  ],
+  [
+   "nasıl hesapladın",
+   "neden"
+  ],
+  [
+   "emin misin bundan",
+   "neden"
+  ],
+  [
+   "hangi tabloya göre",
+   "neden"
+  ],
+  [
+   "neye göre söylüyorsun",
+   "neden"
+  ],
+  [
+   "standart bedenim farklı neden",
+   "standartFark"
+  ],
+  [
+   "boy kiloma göre neden büyük çıkıyor",
+   "standartFark"
+  ],
+  [
+   "normalde hep XXL giyiyorum",
+   "standartFark"
+  ],
+  [
+   "standarttan neden küçük",
+   "standartFark"
+  ],
+  [
+   "aldığım dar geldi",
+   "geriBildirim"
+  ],
+  [
+   "zaradan aldım bol geldi",
+   "geriBildirim"
+  ],
+  [
+   "L aldım sıktı",
+   "geriBildirim"
+  ],
+  [
+   "tam oldu teşekkür",
+   "geriBildirim"
+  ],
+  [
+   "pantolon oturmadı küçük geldi",
+   "geriBildirim"
+  ],
+  [
+   "kazak büyük geldi",
+   "geriBildirim"
+  ],
+  [
+   "rahat kalıp severim",
+   "tercih"
+  ],
+  [
+   "dar kalıp seviyorum",
+   "tercih"
+  ],
+  [
+   "oversize giymeyi severim",
+   "tercih"
+  ],
+  [
+   "kalıp tercihimi değiştir",
+   "tercih"
+  ],
+  [
+   "mağazadayım",
+   "magaza"
+  ],
+  [
+   "kabindeyim şu an",
+   "magaza"
+  ],
+  [
+   "avmdeyim hangi beden",
+   "magaza"
+  ],
+  [
+   "nasıl ölçerim",
+   "olcme"
+  ],
+  [
+   "göğüs nereden ölçülür",
+   "olcme"
+  ],
+  [
+   "pantolon belimi nasıl ölçeceğim",
+   "olcme"
+  ],
+  [
+   "iç bacak nasıl ölçülür",
+   "olcme"
+  ],
+  [
+   "ölçü almayı öğret",
+   "olcme"
+  ],
+  [
+   "kalça nerden olculur",
+   "olcme"
+  ],
+  [
+   "tek başıma nasıl ölçerim",
+   "tekBasina"
+  ],
+  [
+   "kimse yok yardım edecek nasıl ölçeyim",
+   "tekBasina"
+  ],
+  [
+   "kendi kendime ölçebilir miyim",
+   "tekBasina"
+  ],
+  [
+   "mezuram yok",
+   "mezuraYok"
+  ],
+  [
+   "mezura olmadan bedenimi bul",
+   "mezuraYok"
+  ],
+  [
+   "metrem yok ölçemiyorum",
+   "mezuraYok"
+  ],
+  [
+   "ölçülerim değişti mi",
+   "olculerDegisti"
+  ],
+  [
+   "son ölçümü ne zaman yaptım",
+   "olculerDegisti"
+  ],
+  [
+   "kaç cm verdim",
+   "olculerDegisti"
+  ],
+  [
+   "ne kadar inceldim",
+   "olculerDegisti"
+  ],
+  [
+   "ne zaman bir beden küçülürüm",
+   "takvim"
+  ],
+  [
+   "alt bedene ne zaman inerim",
+   "takvim"
+  ],
+  [
+   "kaç cm kaldı küçülmeye",
+   "takvim"
+  ],
+  [
+   "beden takvimim",
+   "takvim"
+  ],
+  [
+   "ne zaman kuculurum",
+   "takvim"
+  ],
+  [
+   "şimdi mi alayım 2 ay sonra mı",
+   "simdiMiAlayim"
+  ],
+  [
+   "kilo verirken kıyafet almalı mıyım",
+   "simdiMiAlayim"
+  ],
+  [
+   "beklesem mi yeni mont için",
+   "simdiMiAlayim"
+  ],
+  [
+   "pahalı bir ceket alacağım beklemeli miyim",
+   "simdiMiAlayim"
+  ],
+  [
+   "100 kiloya inince bedenim ne olur",
+   "kiloIleBeden"
+  ],
+  [
+   "90 kg olursam kaç beden giyerim",
+   "kiloIleBeden"
+  ],
+  [
+   "95 kiloda zarada ne giyerim",
+   "kiloIleBeden"
+  ],
+  [
+   "bir beden küçüldüm mü",
+   "kuculdumMu"
+  ],
+  [
+   "beden düştü mü",
+   "kuculdumMu"
+  ],
+  [
+   "küçüldüm mü acaba",
+   "kuculdumMu"
+  ],
+  [
+   "slim ne demek",
+   "kalipBilgi"
+  ],
+  [
+   "regular fit nedir",
+   "kalipBilgi"
+  ],
+  [
+   "oversize ile normal farkı ne",
+   "kalipBilgi"
+  ],
+  [
+   "tapered ne demek",
+   "kalipBilgi"
+  ],
+  [
+   "likralı kumaş ne demek",
+   "kumasBilgi"
+  ],
+  [
+   "keten esner mi",
+   "kumasBilgi"
+  ],
+  [
+   "yünlü kazak nasıl olur",
+   "kumasBilgi"
+  ],
+  [
+   "pamuklu tişört",
+   "kumasBilgi"
+  ],
+  [
+   "yıkayınca çeker mi",
+   "cekme"
+  ],
+  [
+   "çekme payı var mı",
+   "cekme"
+  ],
+  [
+   "makinede yıkadım küçüldü",
+   "cekme"
+  ],
+  [
+   "EU 44 kaç",
+   "numara"
+  ],
+  [
+   "M kaç numara",
+   "numara"
+  ],
+  [
+   "50 numara hangi beden",
+   "numara"
+  ],
+  [
+   "avrupa bedeni 52 ne",
+   "numara"
+  ],
+  [
+   "W32 L32 ne demek",
+   "wl"
+  ],
+  [
+   "w34 kaç cm",
+   "wl"
+  ],
+  [
+   "jean inç ölçüsü",
+   "wl"
+  ],
+  [
+   "US beden kaç",
+   "usUk"
+  ],
+  [
+   "uk size 10 ne",
+   "usUk"
+  ],
+  [
+   "amerikan beden tablosu",
+   "usUk"
+  ],
+  [
+   "internetten alacağım",
+   "urun"
+  ],
+  [
+   "trendyoldan sipariş vereceğim beden",
+   "urun"
+  ],
+  [
+   "online alırken beden nasıl seçerim",
+   "urun"
+  ],
+  [
+   "ürünün tablosu var bu ürüne bak",
+   "urun"
+  ],
+  [
+   "eşime hediye alacağım",
+   "hediye"
+  ],
+  [
+   "babama tişört hediye",
+   "hediye"
+  ],
+  [
+   "arkadaşıma kazak alacağım bedenini bilmiyorum",
+   "hediye"
+  ],
+  [
+   "çocuğuma mont",
+   "cocuk"
+  ],
+  [
+   "oğlum için beden",
+   "cocuk"
+  ],
+  [
+   "bebek kıyafeti",
+   "cocuk"
+  ],
+  [
+   "düğün için takım elbise",
+   "takim"
+  ],
+  [
+   "damatlık bedenim",
+   "takim"
+  ],
+  [
+   "nişanda giyecek takım",
+   "takim"
+  ],
+  [
+   "spor giyim bedenim",
+   "spor"
+  ],
+  [
+   "koşu için tişört",
+   "spor"
+  ],
+  [
+   "spor salonu için ne alayım",
+   "spor"
+  ],
+  [
+   "mayo bedenim",
+   "mayo"
+  ],
+  [
+   "deniz şortu kaç beden",
+   "mayo"
+  ],
+  [
+   "bikini bedeni",
+   "mayo"
+  ],
+  [
+   "sütyen bedenim ne",
+   "icCamasir"
+  ],
+  [
+   "iç çamaşırı bedeni",
+   "icCamasir"
+  ],
+  [
+   "boxer kaç beden",
+   "icCamasir"
+  ],
+  [
+   "ayakkabı numaram",
+   "ayakkabi"
+  ],
+  [
+   "spor ayakkabı kaç numara",
+   "ayakkabi"
+  ],
+  [
+   "hamileyim beden ne olur",
+   "hamile"
+  ],
+  [
+   "emziriyorum hangi beden",
+   "hamile"
+  ],
+  [
+   "gebelikte beden",
+   "hamile"
+  ],
+  [
+   "kendi tablomu eklemek istiyorum",
+   "tabloEkle"
+  ],
+  [
+   "yeni marka ekle",
+   "tabloEkle"
+  ],
+  [
+   "tablo yanlış düzeltmek istiyorum",
+   "tabloEkle"
+  ],
+  [
+   "mangoyu favorilere ekle",
+   "favori"
+  ],
+  [
+   "favori markalarım",
+   "favori"
+  ],
+  [
+   "nike favorilerimden çıkar",
+   "favori"
+  ],
+  [
+   "tahmini kaldır",
+   "tahminKaldir"
+  ],
+  [
+   "boy kilo tahmini istemiyorum",
+   "tahminKaldir"
+  ],
+  [
+   "sohbeti temizle",
+   "temizle"
+  ],
+  [
+   "geçmişi sil",
+   "temizle"
+  ],
+  [
+   "konuşmayı sil",
+   "temizle"
+  ],
+  [
+   "profilimde ne var",
+   "karsilama"
+  ],
+  [
+   "benim hakkımda ne biliyorsun",
+   "karsilama"
+  ],
+  [
+   "baştan başlayalım",
+   "karsilama"
+  ]
+ ],
+ "kor_aciklama": "Kör set: motor ayarlandıktan sonra yazıldı, üzerine ayar yapılmadı (yalnız açık hata düzeltmesi). Oran ayrı raporlanır.",
+ "kor": [
+  [
+   "selamlar",
+   "selam"
+  ],
+  [
+   "hey selam",
+   "selam"
+  ],
+  [
+   "iyi günler asistan",
+   "selam"
+  ],
+  [
+   "çok sağ ol",
+   "tesekkur"
+  ],
+  [
+   "eline sağlık",
+   "tesekkur"
+  ],
+  [
+   "tamamdır anladım",
+   "tesekkur"
+  ],
+  [
+   "şimdilik bu kadar",
+   "veda"
+  ],
+  [
+   "bye",
+   "veda"
+  ],
+  [
+   "kendini tanıt",
+   "kimsin"
+  ],
+  [
+   "sen nesin",
+   "kimsin"
+  ],
+  [
+   "bana nasıl yardımcı olursun",
+   "yardim"
+  ],
+  [
+   "neler biliyorsun",
+   "yardim"
+  ],
+  [
+   "bot musun",
+   "yapayZeka"
+  ],
+  [
+   "internete bağlı bir yapay zeka mı bu",
+   "yapayZeka"
+  ],
+  [
+   "ai misin",
+   "yapayZeka"
+  ],
+  [
+   "ölçülerim gizli mi",
+   "gizlilik"
+  ],
+  [
+   "konuştuklarımızı kaydediyor musun bir yere",
+   "gizlilik"
+  ],
+  [
+   "film önerir misin",
+   "alakasiz"
+  ],
+  [
+   "bana şaka yap",
+   "alakasiz"
+  ],
+  [
+   "hangi bedeni giymem lazım",
+   "genelBeden"
+  ],
+  [
+   "kazak bedenim ne olmalı",
+   "genelBeden"
+  ],
+  [
+   "jean bedenimi söyler misin",
+   "genelBeden"
+  ],
+  [
+   "koton'da pantolon kaç",
+   "markaBeden"
+  ],
+  [
+   "asos gömlek bedenim",
+   "markaBeden"
+  ],
+  [
+   "nikeda üst",
+   "markaBeden"
+  ],
+  [
+   "LCW'de kaç beden giymeliyim",
+   "markaBeden"
+  ],
+  [
+   "h&m sweatshirt",
+   "markaBeden"
+  ],
+  [
+   "zara mont bedenim",
+   "markaBeden"
+  ],
+  [
+   "göğsüm 105 santim mango ne olur",
+   "anlikOlcu"
+  ],
+  [
+   "pantolon belim 98 cm lcw",
+   "anlikOlcu"
+  ],
+  [
+   "bedenim olan markaları göster",
+   "markalar"
+  ],
+  [
+   "hangi markalara bakayım",
+   "markalar"
+  ],
+  [
+   "adidas'ta bana uygun beden yok",
+   "markadaYok"
+  ],
+  [
+   "zarada hiç sığmıyorum",
+   "markadaYok"
+  ],
+  [
+   "L ile XL arasındayım",
+   "arada"
+  ],
+  [
+   "2XL mi 3XL mi",
+   "arada"
+  ],
+  [
+   "iki beden arası kaldım ne yapayım",
+   "arada"
+  ],
+  [
+   "bir küçük beden nasıl olur",
+   "komsu"
+  ],
+  [
+   "2XL alsam bol gelir mi",
+   "komsu"
+  ],
+  [
+   "Nike L giyiyorsam Adidas'ta ne",
+   "markaCevir"
+  ],
+  [
+   "Mango XL ise Zara'da karşılığı",
+   "markaCevir"
+  ],
+  [
+   "bu bedeni nereden çıkardın",
+   "neden"
+  ],
+  [
+   "doğru mu bu beden",
+   "neden"
+  ],
+  [
+   "boyuma göre standart neden farklı",
+   "standartFark"
+  ],
+  [
+   "genelde XL giyerim ama sen L diyorsun",
+   "standartFark"
+  ],
+  [
+   "mavi kot dar geldi",
+   "geriBildirim"
+  ],
+  [
+   "gömlek bol oldu",
+   "geriBildirim"
+  ],
+  [
+   "koton pantolon tam oturdu",
+   "geriBildirim"
+  ],
+  [
+   "bol kalıp severim",
+   "tercih"
+  ],
+  [
+   "slim fit seviyorum kaydet",
+   "tercih"
+  ],
+  [
+   "şu an mağazadayım yardım",
+   "magaza"
+  ],
+  [
+   "deneme kabinindeyim",
+   "magaza"
+  ],
+  [
+   "boynumu nasıl ölçerim",
+   "olcme"
+  ],
+  [
+   "göğüs ölçüsü nereden alınır",
+   "olcme"
+  ],
+  [
+   "bel ölçüsü nasıl alınır",
+   "olcme"
+  ],
+  [
+   "yalnız başıma ölçebilir miyim",
+   "tekBasina"
+  ],
+  [
+   "mezuram yok bedenimi nasıl bulacağız",
+   "mezuraYok"
+  ],
+  [
+   "ölçmeden beden bul",
+   "mezuraYok"
+  ],
+  [
+   "ölçülerimde değişim var mı",
+   "olculerDegisti"
+  ],
+  [
+   "son ölçümden beri kaç cm gitti",
+   "olculerDegisti"
+  ],
+  [
+   "ne zaman L olurum",
+   "takvim"
+  ],
+  [
+   "bir alt bedene kaç hafta var",
+   "takvim"
+  ],
+  [
+   "yeni kıyafet almak için beklemeli miyim",
+   "simdiMiAlayim"
+  ],
+  [
+   "şimdi alsam mı sonra mı",
+   "simdiMiAlayim"
+  ],
+  [
+   "110 kiloya düşünce bedenim",
+   "kiloIleBeden"
+  ],
+  [
+   "85 kg olsam ne giyerim",
+   "kiloIleBeden"
+  ],
+  [
+   "beden indim mi",
+   "kuculdumMu"
+  ],
+  [
+   "küçülmüş müyüm",
+   "kuculdumMu"
+  ],
+  [
+   "skinny jean ne demek",
+   "kalipBilgi"
+  ],
+  [
+   "relaxed kalıp nedir",
+   "kalipBilgi"
+  ],
+  [
+   "elastanlı pantolon esner mi",
+   "kumasBilgi"
+  ],
+  [
+   "polyester tişört",
+   "kumasBilgi"
+  ],
+  [
+   "kurutma makinesinde çeker mi",
+   "cekme"
+  ],
+  [
+   "48 numara ne demek",
+   "numara"
+  ],
+  [
+   "XL kaç numaraya denk",
+   "numara"
+  ],
+  [
+   "w36 ne demek",
+   "wl"
+  ],
+  [
+   "ingiliz bedeni",
+   "usUk"
+  ],
+  [
+   "hepsiburadadan alacağım bedenim",
+   "urun"
+  ],
+  [
+   "sitedeki tabloya göre beden",
+   "urun"
+  ],
+  [
+   "sevgilime hediye kazak",
+   "hediye"
+  ],
+  [
+   "anneme hediye",
+   "hediye"
+  ],
+  [
+   "kızıma elbise",
+   "cocuk"
+  ],
+  [
+   "mezuniyet için takım",
+   "takim"
+  ],
+  [
+   "smokin bedenim",
+   "takim"
+  ],
+  [
+   "fitness için tayt",
+   "spor"
+  ],
+  [
+   "yoga kıyafeti bedenim",
+   "spor"
+  ],
+  [
+   "havuz için mayo",
+   "mayo"
+  ],
+  [
+   "korse bedeni",
+   "icCamasir"
+  ],
+  [
+   "topuklu ayakkabı numarası",
+   "ayakkabi"
+  ],
+  [
+   "bebek bekliyorum beden değişir mi",
+   "hamile"
+  ],
+  [
+   "tablo eklemek istiyorum",
+   "tabloEkle"
+  ],
+  [
+   "koton'u favoriye ekle",
+   "favori"
+  ],
+  [
+   "tahmini kapat",
+   "tahminKaldir"
+  ],
+  [
+   "mesajları sil",
+   "temizle"
+  ],
+  [
+   "bildiklerin neler benim",
+   "karsilama"
+  ]
+ ]
+}
