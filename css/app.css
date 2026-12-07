@@ -3448,6 +3448,16 @@ body.mebra-acik { overflow: hidden; }
 
 @keyframes mb-don { to { transform: rotate(360deg); } }
 @keyframes mb-parla { to { background-position: -200% 0; } }
+/* Yazarak kayıt onayı */
+.mb-yk-liste { list-style: none; margin: 8px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mb-yk-satir { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.mb-yk-ad { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.mb-yk-satir small { color: var(--metin-2); font-size: 12px; text-align: right; }
+.mb-yk-satir b { min-width: 64px; text-align: right; font-weight: 700; }
+.mb-yk-ogun { display: flex; gap: 6px; margin: 4px 0 12px; flex-wrap: wrap; }
+.mb-yk-ogun button { flex: 1 1 0; min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--cizgi); background: transparent; color: var(--metin-2); font: inherit; font-size: 13px; white-space: nowrap; }
+.mb-yk-ogun button[aria-pressed="true"] { background: var(--mb-balon); color: var(--metin); border-color: transparent; font-weight: 700; }
+.mb-yk-kaydet { width: 100%; }
 @keyframes mb-iskelet { to { background-position: -200% 0; } }
 @keyframes mb-hale { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes mb-imlec { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1.1); opacity: 1; } }

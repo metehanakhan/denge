@@ -144,3 +144,24 @@ test('öneri ve tür kartlarının fotoğraf yolları diskte var (k/ küçük, k
   }
   assert.ok(fotolu / kler.size >= 0.6, `fotoğraflı oranı ${fotolu}/${kler.size}`);
 });
+
+test('yazarak kayıt: ≥ 150 cümle onay kartına gider (kendiliğinden yazılmaz); soru kayıt sayılmaz', () => {
+  const YEMEK = [['yumurta', 'yedim'], ['simit', 'yedim'], ['elma', 'yedim'], ['muz', 'yedim'], ['mercimek çorbası', 'içtim'], ['pilav', 'yedim'], ['tavuk göğsü', 'yedim'], ['yoğurt', 'yedim'], ['ekmek', 'yedim'], ['beyaz peynir', 'yedim'], ['çay', 'içtim'], ['ayran', 'içtim'], ['menemen', 'yedim'], ['kuru fasulye', 'yedim'], ['makarna', 'yedim'], ['portakal', 'yedim']];
+  const KALIP = ['{n} {f} {v}', 'bugün {n} {f} {v}', 'kahvaltıda {n} {f} {v}', '{f} {v}', '{n} {f} ekler misin', '{n} {f} yaz', 'akşam {f} {v}', 'öğlen {n} {f} {v}', '{n} {f} kaydet', 'az önce {f} {v}'];
+  const once = JSON.stringify(store.get().gunler);
+  let dogru = 0, n = 0;
+  const yanlis = [];
+  YEMEK.forEach(([f, v], i) => KALIP.forEach((k) => {
+    const q = k.replace('{n}', String((i % 3) + 1)).replace('{f}', f).replace('{v}', v);
+    n++;
+    const [c] = konus([q]);
+    if (c.niyet === 'yazKayit' && c.w?.tip === 'yazKayit' && c.w.kalemler.length >= 1 && c.w.kalemler.every((a) => a.k >= 0 && a.fid)) dogru++;
+    else yanlis.push(`${q} → ${c.niyet}`);
+  }));
+  assert.ok(n >= 150, `cümle ${n}`);
+  console.log(`  yazarak kayıt anlama: ${dogru}/${n} (%${((dogru / n) * 100).toFixed(1)})`);
+  assert.ok(dogru / n >= 0.95, yanlis.slice(0, 12).join('\n'));
+  assert.equal(JSON.stringify(store.get().gunler), once, 'cevap kendiliğinden kayıt yazdı');
+  const SORU = ['yumurta kaç kalori', 'simit yesem olur mu', '2 yumurta yedim, çok mu?', 'dün ne yedim', 'pilav yedim mi', 'bugün ne yedim', 'elma yemeli miyim', 'muz yedim kilo alır mıyım', 'yumurta yedim sağlıklı mı', 'ekmek yesem mi', 'akşama ne yesem', 'mercimek çorbası tarifi', 'menemen nasıl yapılır', 'simit kaç kalori', 'çay içsem olur mu', 'kaç yumurta yedim', 'yarın ne yiyeyim', 'tavuk yedim mi', 'pilav zararlı mı', 'yoğurt yemeli miyim', 'hangi meyveyi yesem', 'makarna yesem olur mu', 'nasıl kayıt yaparım', 'ekmek yedim neden kilo aldım', 'peynir yedim mi hatırlamıyorum'];
+  for (const q of SORU) assert.notEqual(konus([q])[0].niyet, 'yazKayit', q);
+});

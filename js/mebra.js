@@ -13,13 +13,15 @@ import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, ha
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
-import { sayi, ondalikSabit } from './ui.js';
+import { sayi, ondalikSabit, GUN_KISA } from './ui.js';
 import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from './bedenEkran.js';
 import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
+import { ayristir } from './ayristir.js';
+import { besinDeger } from './calc.js';
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -42,7 +44,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -246,6 +248,11 @@ export function anla(metin, baglam = {}, s = store.get()) {
   let [niyet, puan] = sirali[0] || [null, 0];
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
+  // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
+  if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
+    const r = yazarakKalemler(adsiz);
+    if (r.kalemler.length) return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: r };
+  }
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
@@ -408,7 +415,7 @@ export function haftaOrtalamalari(s, bugun = anahtar()) {
   return { once: o(once), son: o(son), oynama: Math.max(...son) - Math.min(...son) };
 }
 // Son 7 gün: kayıt günü dolu top, bugün kesikli halka
-const KISA_GUN = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+const KISA_GUN = GUN_KISA;
 export function zaferWidget(s, bugun, seriGun) {
   const gunler = [...Array(7).keys()].map((i) => gunEkle(bugun, i - 6)).map((t) => ({ t, ad: KISA_GUN[new Date(`${t}T12:00:00`).getDay()], dolu: kayitGunu(t, s), bugun: t === bugun }));
   return { tip: 'zafer', seri: seriGun, gunler, alt: 'Bir zor gün seriyi bozmaz; yarın kaldığın yerden devam.' };
@@ -471,7 +478,48 @@ const E = {
 };
 const HAMILE_KILO = 'Hamilelikte ve emzirirken Kiloa yalnız kayıt tutar; kilo değişimini ve ne kadar yemen gerektiğini doktorun izler.';
 
+// ---------- Yazarak kayıt: cümle → kalemler (js/ayristir.js); kayıt yalnız onay kartındaki "Kaydet" ile ----------
+const KAYIT_FIIL = /(^| )(yedim|yedik|yemistim|ictim|ictik|icdim|ictim bugun|atistirdim|tukettim|kahvaltida|kahvaltiya|ogle yemeginde|aksam yemeginde|ekle|ekler misin|ekleyebilir misin|yaz|yazar misin|yazabilir misin|kaydet|kaydeder misin|gir|girer misin|isle)( |$)/;
+const KAYIT_SORU = /(^| )(kac|ne|neler|nasil|neden|niye|hangi|hangisi|mi|mu|miyim|muyum|midir|mudur|misin degil|olur mu|zararli|saglikli|gerekir|lazim|yesem|icsem|yiyebilir|icebilir|yemeli|icmeli|dun|yarin)( |$)/;
+const ISTEK_FIIL = /(^| )(ekle|ekler misin|ekleyebilir misin|yaz|yazar misin|yazabilir misin|kaydet|kaydeder misin|gir|girer misin|isle)( |$)/;
+export function kayitCumlesi(ham, n) {
+  if (!KAYIT_FIIL.test(n)) return false;
+  // "yazar mısın" gibi istekler soru biçimli ama soru değil; onları ayırıp soru sözcüğüne bak
+  const yalin = n.replace(/(^| )(ekler|ekleyebilir|yazar|yazabilir|kaydeder|girer) misin( |$)/g, ' ');
+  if (KAYIT_SORU.test(yalin)) return false;
+  if (/\?/.test(ham) && !ISTEK_FIIL.test(n)) return false;
+  return true;
+}
+const OGUN_SAAT = (h) => (h >= 5 && h < 11 ? 'kahvalti' : h >= 11 && h < 16 ? 'ogle' : h >= 16 && h < 22 ? 'aksam' : 'ara');
+export function yazarakKalemler(metin) {
+  const r = ayristir(metin);
+  const kalemler = [];
+  for (const x of r) {
+    if (!x.besin) continue;
+    const g = x.por.ad === 'gram' ? x.mik : x.por.g * x.mik;
+    kalemler.push({ fid: x.besin.id, ad: x.besin.ad, g: Math.round(g), por: x.por.ad, mik: Math.round(x.mik * 100) / 100, ...besinDeger(x.besin, g) });
+  }
+  const su = r.filter((x) => x.su != null).reduce((a, x) => a + x.su, 0);
+  const DOLGU_K = /^(ekler|ekleyebilir|misin|musun|ekle|yaz|yazar|yazabilir|kaydet|kaydeder|gir|girer|isle|lutfen|bugun|simdi|biraz|bir|de|da|ve|yedim|ictim|yedik|ictik|tukettim|atistirdim|yemistim)$/;
+  const bilinmeyen = r.filter((x) => x.bilinmeyen).map((x) => x.metin).filter((m) => !m.split(' ').every((w) => DOLGU_K.test(w)));
+  return { kalemler, su, bilinmeyen, ogun: r.ogun || null };
+}
+
 const CEVAP = {
+  // Yazarak kayıt: anladıklarım, toplam kalori, öğün seçimi ve "Kaydet"; kendiliğinden yazılmaz
+  yazKayit(s, a, X) {
+    const r = a.kayitR || yazarakKalemler(a.v.n);
+    const ogun = r.ogun || OGUN_SAAT(X.saat);
+    const top = r.kalemler.reduce((t, k) => t + k.k, 0);
+    const liste = r.kalemler.map((k) => `${sayi(k.mik)} ${k.por === 'gram' ? 'g' : k.por} ${k.ad.toLocaleLowerCase('tr')}`.replace(/^1 1 /, '1 ')).join(', ');
+    const m = X.sec('yazKayit', [`Şunu anladım: ${r.kalemler.map((k) => k.ad).join(', ')}. Toplam yaklaşık ${kcal(top)}. Doğruysa “Kaydet” düğmesine dokun.`, `${r.kalemler.length} kalem buldum, yaklaşık ${kcal(top)}. Öğünü seç, kaydedeyim.`]);
+    return C(m + (r.bilinmeyen.length ? ` “${r.bilinmeyen.join(', ')}” kısmını anlayamadım; onu öğün ekranından ekleyebilirsin.` : ''), {
+      w: { tip: 'yazKayit', kalemler: r.kalemler, su: r.su, ogun }, tepki: 'mutlu',
+      adimlar: ['Cümleni parçalara ayırdım', `${r.kalemler.length} yiyeceği besin listesinde buldum`, `Porsiyonları ve kaloriyi hesapladım: ${liste}`.slice(0, 120), `${buyukBas(OGUN_AD[ogun])} öğününe uygun gördüm`],
+      eylemler: [E.ogunEkle], ciplar: ['Kaç kalorim kaldı?', 'Suyum ne durumda?'],
+    });
+  },
+
   // ---------- Bugün ve koçluk ----------
   bugunNe(s, a, X) {
     const d = X.gun(a.zaman === 'yarin' ? 1 : 0);
@@ -800,7 +848,7 @@ const CEVAP = {
   },
   bmr(s) {
     const pl = plan(s.profil);
-    return C(`BMR, hiç kıpırdamasan bile vücudunun nefes, kalp atışı ve ısı için yaktığı enerji. Seninki yaklaşık ${kcal(pl.bmr)}; kilo, boy, yaş ve cinsiyetinden Mifflin-St Jeor formülüyle hesaplanır. Günlük harcaman (TDEE) bunun üstüne hareketini ekler.`, { adimlar: ['Profilinden BMR hesapladım'], ciplar: ['TDEE nedir?', 'Neden daha az yemiyorum?'] });
+    return C(`BMR, hiç kıpırdamasan bile vücudunun nefes, kalp atışı ve ısı için yaktığı enerji. Seninki yaklaşık ${kcal(pl.bmr)}; kilo, boy, yaş ve cinsiyetinden Mifflin‑St Jeor formülüyle hesaplanır. Günlük harcaman (TDEE) bunun üstüne hareketini ekler.`, { adimlar: ['Profilinden BMR hesapladım'], ciplar: ['TDEE nedir?', 'Neden daha az yemiyorum?'] });
   },
   taban(s, a) {
     const p = s.profil;
@@ -869,7 +917,7 @@ const CEVAP = {
   },
 
   // ---------- Uygulama rehberi ----------
-  rehberFoto() { return C('Ölçüm sekmesindeki Fotoğraf kartında "Çek"e dokun; önden ve yandan çekersin. Fotoğraflar yalnız bu telefonda kalır. İki tarih seçip "Karşılaştır" ile farkı görürsün; ayda bir çekmek yeterli.', { eylemler: [E.foto, E.olcum], adimlar: ['Fotoğraf rehberini açtım'] }); },
+  rehberFoto() { return C('Ölçüm sekmesindeki Fotoğraf kartında "Çek" düğmesine dokun; önden ve yandan çekersin. Fotoğraflar yalnız bu telefonda kalır. İki tarih seçip "Karşılaştır" ile farkı görürsün; ayda bir çekmek yeterli.', { eylemler: [E.foto, E.olcum], adimlar: ['Fotoğraf rehberini açtım'] }); },
   rehberHatirlatma() { return C('Hatırlatmalar Ayarlar\'da: öğün, su, tartı ve ölçü için saat seçebilirsin. Bildirimler uygulamanın APK sürümünde güvenilir çalışır; tarayıcı sürümünde ayarların saklanır.', { eylemler: [E.hatirlatma], adimlar: ['Hatırlatma rehberini açtım'] }); },
   rehberYedek() { return C('Verilerin yalnız bu telefonda. Yedek almak için Ayarlar\'da "Yedek al"a dokun; bir dosya oluşur. Yeni telefonda aynı yerden "Yedekten geri yükle" ile her şey geri gelir. Arada bir yedek almak iyi olur.', { eylemler: [E.yedek, E.daha], adimlar: ['Yedek rehberini açtım'] }); },
   rehberTarti(s) {

@@ -11,7 +11,9 @@ import { bildirimleriBaslat } from './bildirim.js';
 import { hcBaslat } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
 import { rozetAc, bugunkuRozetler, tebrikNedeni } from './rozet.js';
-import { mebraTopuKur } from './mebraTop.js';
+// Mebra topu ilk yükleme ağacının dışında (≤ 30 modül): ilk çizimde bir kez dinamik yüklenir
+let mebraYukle = null;
+const mebraTop = () => (mebraYukle ||= import('./mebraTop.js'));
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
@@ -154,7 +156,7 @@ function ciz() {
   icerik.onclick = icerik.oninput = icerik.onchange = icerik.onkeydown = null;
   document.body.classList.toggle('kurulumda', !s.profil.kurulum);
   // Mebra topu: her ana sekmede sağ altta; kurulumda yok (alt sayfa açıkken CSS gizler). İlk görünüşte Bugün'de açılış turu
-  mebraTopuKur(!!s.profil.kurulum, { rota: rotaAl() });
+  { const gorunur = !!s.profil.kurulum, rota = rotaAl(); mebraTop().then((m) => m.mebraTopuKur(gorunur, { rota })); }
   if (!s.profil.kurulum) {
     altMenu.hidden = yanMenu.hidden = true;
     ustBar.innerHTML = '';

@@ -2,7 +2,7 @@
 // tartı grafiği, ölçü adımlayıcı, kalori açığı denklemi, seri haftası, bugünün 3 adımı. Ölçüler, eğriler ve süreler
 // prototipten (.claude/taslak/kiloa-top/top.html). Kartlar her dokunuşta store'a yazar (ana sayfa ve öbür ekranlar
 // hemen güncellenir) ve sayıları yeniden store ile calc.js'ten okur; burada hesap uydurulmaz. Metinler textContent.
-import { store, anahtar, gun, uid, gunEkle, gunFarki } from './store.js';
+import { store, anahtar, gun, uid, gunEkle, gunFarki, saatEk } from './store.js';
 import { sayi, ondalik, azHareket, AYLAR_K } from './ui.js';
 import { HAREKETLER, hareketKcal } from './calc.js';
 import { OLCU_AD, yonelmeEki } from './beden.js';
@@ -532,7 +532,59 @@ function wPisir(w, x) {
   return k.children.length ? k : null;
 }
 
-const KARTLAR = { tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+// ---------- Yazarak kayıt onayı: anlaşılan satırlar, toplam, öğün seçimi, "Kaydet"; kaydedince kalan kalori sayarak iner ----------
+const OGUN_KISA = { kahvalti: 'Kahvaltı', ogle: 'Öğle', aksam: 'Akşam', ara: 'Ara öğün' };
+function wYazKayit(w, x) {
+  const kalemler = w.kalemler || [];
+  if (!kalemler.length) return null;
+  const k = el('div', 'mb-w mb-w-yk');
+  const bas = el('div', 'mb-w-bas'); const top = kalemler.reduce((t, a) => t + a.k, 0);
+  bas.append(el('b', '', 'Kayda hazır'), el('span', 'mb-w-deger', `${sayi(top)} kcal`));
+  const liste = el('ul', 'mb-yk-liste');
+  for (const a of kalemler) {
+    const li = el('li', 'mb-yk-satir');
+    const ad = el('span', 'mb-yk-ad', a.ad);
+    const alt = el('small', '', `${sayi(a.mik)} × ${a.por === 'gram' ? 'g' : a.por}`);
+    li.append(ad, alt, el('b', '', `${sayi(a.k)} kcal`));
+    liste.append(li);
+  }
+  if (w.su) { const li = el('li', 'mb-yk-satir'); li.append(el('span', 'mb-yk-ad', 'Su'), el('small', '', `${sayi(w.su)} ml`), el('b', '', '')); liste.append(li); }
+  let ogun = w.ogun || 'aksam';
+  const sec = el('div', 'mb-yk-ogun'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Öğün');
+  const dugme = {};
+  for (const [id, ad] of Object.entries(OGUN_KISA)) {
+    const b = el('button', '', ad); b.type = 'button'; b.setAttribute('aria-pressed', String(id === ogun)); dugme[id] = b;
+    b.addEventListener('click', () => { if (w.yazildi || k.dataset.yazildi) return; ogun = id; for (const [i, d] of Object.entries(dugme)) d.setAttribute('aria-pressed', String(i === ogun)); });
+    sec.append(b);
+  }
+  const not = el('p', 'mb-w-not');
+  const kaydet = el('button', 'mb-w-ana mb-yk-kaydet', w.yazildi ? `✓ ${OGUN_KISA[w.ogun]} yazıldı` : `Kaydet (${sayi(top)} kcal)`); kaydet.type = 'button';
+  if (w.yazildi) { kaydet.classList.add('tamam'); kaydet.disabled = true; sec.querySelectorAll('button').forEach((b) => (b.disabled = true)); }
+  kaydet.addEventListener('click', () => {
+    if (k.dataset.yazildi || w.yazildi) return;
+    k.dataset.yazildi = '1';
+    const tarih = anahtar();
+    const once = durum().kalan;
+    store.guncelle((s) => {
+      const g = gun(tarih);
+      for (const a of kalemler) { g.ogun[ogun].push({ id: uid(), ...a, ...saatEk(tarih) }); s.son = [a.fid, ...(s.son || []).filter((y) => y !== a.fid)].slice(0, 40); }
+      if (w.su) g.su = (g.su || 0) + w.su;
+    });
+    kaydet.textContent = `✓ ${OGUN_KISA[ogun]} yazıldı`; kaydet.classList.add('tamam'); kaydet.disabled = true; pop(kaydet);
+    sec.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    const sonra = durum();
+    if (sonra.kayit || sonra.ogrenme) not.textContent = YAZILDI[ogun];
+    else { const b = el('b'); not.replaceChildren(`${YAZILDI[ogun]} Bugün kalan: `, b); say(b, Math.max(0, once), Math.max(0, sonra.kalan), 800, (n) => `${sayi(n)} kcal`); }
+    k.append(not); belirt([not]);
+    x.antik?.('zipla');
+    x.kaydet?.({ yazildi: true, ogun });
+    x.cipler?.(['Kaç kalorim kaldı?', 'Suyum ne durumda?', 'Akşama ne yesem?']);
+  });
+  k.append(bas, liste, sec, kaydet);
+  return k;
+}
+
+const KARTLAR = { yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];
