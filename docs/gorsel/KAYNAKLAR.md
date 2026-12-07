@@ -237,6 +237,11 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `tulum-peyniri` | `beyaz-peynir` fotoğrafı | fotoğrafta beyaz peynir |
 | `kiymali-patates` | `kiymali-bezelye` fotoğrafı | fotoğrafta bezelyeli ve patatesli kıymalı yemek |
 | `eriste` | `makarna-salcali` fotoğrafı | fotoğrafta salçalı makarna |
+| `etli-nohut` | `nohut-yemegi` fotoğrafı | fotoğrafta nohut yemeği |
+| `pide-kusbasili` | `pide-kiymali` fotoğrafı | fotoğrafta kıymalı pide |
+| `semizotu-salatasi` | `cacik` fotoğrafı | fotoğrafta cacık |
+| `kavurma` | `et-sote` fotoğrafı | fotoğrafta et sote |
+| `karniyarik` | `imam-bayildi` fotoğrafı | fotoğrafta domatesli közlenmiş patlıcan |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 

@@ -132,7 +132,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `doner-et` | Et döner (porsiyon eti) | fotoğraflı | — | foto ✓ |
 | `doner-tavuk` | Tavuk döner (porsiyon eti) | fotoğraflı | — | foto bekliyor |
 | `kuzu-ciger` | Ciğer (ızgara/tava) | fotoğraflı | — | foto bekliyor |
-| `kavurma` | Kavurma | tarifli | — | tarif ✓, foto bekliyor |
+| `kavurma` | Kavurma | tarifli | — | tarif ✓, foto ✓ |
 | `sucuk` | Sucuk | fotoğraflı | — | foto bekliyor |
 | `pastirma` | Pastırma | fotoğraflı | — | foto ✓ |
 | `hindi-fume` | Hindi füme | fotoğraflı | — | foto bekliyor |
@@ -185,7 +185,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 |---|---|---|---|---|
 | `zeytinyagli-taze-fasulye` | Zeytinyağlı taze fasulye | tarifli | `taze-fasulye` | tarif ✓, foto bekliyor |
 | `etli-taze-fasulye` | Etli taze fasulye | tarifli | `taze-fasulye` | tarif ✓, foto bekliyor |
-| `karniyarik` | Karnıyarık | tarifli | `firin-karniyarik` | tarif ✓, foto bekliyor |
+| `karniyarik` | Karnıyarık | tarifli | `firin-karniyarik` | tarif ✓, foto ✓ |
 | `imam-bayildi` | İmam bayıldı | tarifli | `imam-bayildi-firin`* | tarif ✓, foto ✓ |
 | `turlu` | Türlü (etli) | tarifli | `etli-turlu` | tarif ✓, foto ✓ |
 | `zeytinyagli-sarma` | Yaprak sarma (zeytinyağlı) | tarifli | `zeytinyagli-sarma-hafif`* | tarif ✓, foto ✓ |
@@ -195,7 +195,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `tavuk-sote` | Tavuk sote | tarifli | `tavuk-sote` | tarif ✓, foto ✓ |
 | `firin-tavuk-sebzeli` | Fırında tavuk göğsü (sebzeli, az yağlı) | tarifli | `firin-tavuk` | tarif ✓, foto ✓ |
 | `firin-tavuk-patates` | Fırında tavuk patates | tarifli | `firin-tavuk` | tarif ✓, foto ✓ |
-| `etli-nohut` | Etli nohut | tarifli | — | tarif ✓, foto bekliyor |
+| `etli-nohut` | Etli nohut | tarifli | — | tarif ✓, foto ✓ |
 | `kisir` | Kısır | tarifli | `kisir` | tarif ✓, foto ✓ |
 | `ispanak-kiymali` | Ispanak yemeği (kıymalı) | tarifli | `kiymali-ispanak` | tarif ✓, foto bekliyor |
 | `ispanak-zeytinyagli` | Ispanak yemeği (zeytinyağlı, pirinçli) | tarifli | — | tarif ✓, foto bekliyor |
@@ -250,7 +250,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `nohut-salatasi` | Nohut salatası | tarifli | — | tarif ✓, foto ✓ |
 | `yesil-mercimek-salatasi` | Yeşil mercimek salatası | tarifli | — | tarif ✓, foto ✓ |
 | `roka-salatasi` | Roka salatası (cevizli, peynirli) | tarifli | — | tarif ✓, foto ✓ |
-| `semizotu-salatasi` | Yoğurtlu semizotu salatası | tarifli | — | tarif ✓, foto bekliyor |
+| `semizotu-salatasi` | Yoğurtlu semizotu salatası | tarifli | — | tarif ✓, foto ✓ |
 | `patates-salatasi` | Patates salatası (zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
 | `avokadolu-salata` | Avokadolu yeşil salata | tarifli | — | tarif ✓, foto ✓ |
 | `makarna-salatasi` | Makarna salatası (ton balıklı) | tarifli | — | tarif ✓, foto ✓ |
@@ -378,7 +378,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `lahmacun` | Lahmacun | tarifli | `lavas-lahmacun`* | tarif ✓, foto ✓ |
 | `pide-kiymali` | Pide (kıymalı) | tarifli | — | tarif ✓, foto ✓ |
 | `pide-kasarli` | Pide (kaşarlı) | tarifli | — | tarif ✓, foto bekliyor |
-| `pide-kusbasili` | Pide (kuşbaşılı) | tarifli | — | tarif ✓, foto bekliyor |
+| `pide-kusbasili` | Pide (kuşbaşılı) | tarifli | — | tarif ✓, foto ✓ |
 | `durum-doner-et` | Dürüm döner (et) | fotoğraflı (döner şişi evde yapılmaz) | — | foto ✓ |
 | `durum-doner-tavuk` | Dürüm döner (tavuk) | tarifli | `ev-tavuk-durum`* | tarif ✓, foto ✓ |
 | `yarim-ekmek-doner` | Yarım ekmek döner | fotoğraflı (döner şişi evde yapılmaz) | — | foto bekliyor |
