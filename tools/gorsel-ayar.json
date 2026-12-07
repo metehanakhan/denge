@@ -1377,6 +1377,54 @@
         0.74,
         0.41
       ]
+    },
+    {
+      "id": "gozleme-peynirli",
+      "kaynak": "pexels-9026623",
+      "url": "https://images.pexels.com/photos/9026623/pexels-photo-9026623.jpeg",
+      "ek": false,
+      "alt": "Beyaz tabakta peynirli gözleme ve yoğurt, tam üstten",
+      "daire": [
+        0.4978,
+        0.4993,
+        0.4897
+      ]
+    },
+    {
+      "id": "sigara-boregi",
+      "kaynak": "pexels-15648990",
+      "url": "https://images.pexels.com/photos/15648990/pexels-photo-15648990.jpeg",
+      "ek": false,
+      "alt": "Gri tabakta börek ruloları ve sos, tam üstten",
+      "daire": [
+        0.4994,
+        0.7433,
+        0.4317
+      ]
+    },
+    {
+      "id": "dugun-corbasi",
+      "kaynak": "pexels-39851689",
+      "url": "https://images.pexels.com/photos/39851689/pexels-photo-39851689.jpeg",
+      "ek": false,
+      "alt": "Kâsede yumurtalı çorba, tam üstten",
+      "daire": [
+        0.217,
+        0.283,
+        0.16
+      ]
+    },
+    {
+      "id": "yayla-corbasi",
+      "kaynak": "pexels-4669274",
+      "url": "https://images.pexels.com/photos/4669274/pexels-photo-4669274.jpeg",
+      "ek": false,
+      "alt": "Kırmızı kâsede yoğurtlu çorba, tam üstten",
+      "daire": [
+        0.517,
+        0.316,
+        0.272
+      ]
     }
   ]
 }

@@ -997,6 +997,119 @@
       "alt": "Tabakta ızgara balık, tek ürün",
       "temsili": true,
       "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
+    },
+    {
+      "id": "lavas",
+      "no": 31009742,
+      "slug": "two-corn-tortillas-on-a-striped-background",
+      "foto": "Brunxs",
+      "mod": "daire",
+      "alt": "Tabakta katlanmış lavaş, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta mısır tortillası",
+      "daire": [
+        0.5119,
+        0.7706,
+        0.3898
+      ]
+    },
+    {
+      "id": "adana-kebap",
+      "no": 32986491,
+      "slug": "delicious-plate-of-grilled-kebabs-with-vegetables",
+      "foto": "J KREATOR",
+      "mod": "daire",
+      "alt": "Tabakta Adana kebap, közlenmiş sebze ve patates, tam üstten",
+      "daire": [
+        0.4748,
+        0.5438,
+        0.2507
+      ]
+    },
+    {
+      "id": "doner-tavuk",
+      "no": 32845317,
+      "slug": "delicious-chicken-shawarma-platter-with-sauces",
+      "foto": "Studio D7",
+      "mod": "daire",
+      "alt": "Tabakta tavuk döner, tam üstten",
+      "daire": [
+        0.3869,
+        0.5549,
+        0.3327
+      ]
+    },
+    {
+      "id": "kuzu-pirzola",
+      "no": 13304044,
+      "slug": "close-up-shot-of-delicious-grilled-meat-on-brown-ceramic-plate",
+      "foto": "Razane Adra",
+      "mod": "daire",
+      "alt": "Tabakta ızgara kuzu pirzola, tam üstten",
+      "daire": [
+        0.535,
+        0.475,
+        0.435
+      ]
+    },
+    {
+      "id": "midye-dolma",
+      "no": 20051293,
+      "slug": "bowl-of-oysters-on-plate",
+      "foto": "Роман Нагаевский",
+      "mod": "daire",
+      "alt": "Tabakta midye, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta kremalı midye",
+      "daire": [
+        0.5134,
+        0.6123,
+        0.4085
+      ]
+    },
+    {
+      "id": "recel",
+      "no": 4963718,
+      "slug": "top-view-of-jar-with-jam-on-table",
+      "foto": "kaboompics",
+      "mod": "daire",
+      "alt": "Kavanozda reçel, tam üstten",
+      "daire": [
+        0.3923,
+        0.3233,
+        0.1754
+      ]
+    },
+    {
+      "id": "kuru-kayisi",
+      "no": 34840275,
+      "slug": "vintage-plate-with-dried-apricots-on-white",
+      "foto": "Golboo Maghooli",
+      "mod": "daire",
+      "alt": "Desenli tabakta gün kurusu kayısı, tam üstten",
+      "daire": [
+        0.5119,
+        0.7886,
+        0.4433
+      ]
+    },
+    {
+      "id": "hindi-fume",
+      "no": 5491290,
+      "slug": "sliced-meat-on-white-background",
+      "foto": "Adonyi Gábor",
+      "mod": "nesne",
+      "alt": "Dilimlenmiş füme et, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta dilimli füme et"
+    },
+    {
+      "id": "bulgur-cig",
+      "no": 10487660,
+      "slug": "brown-wooden-spoon-with-bulgur",
+      "foto": "Victoria Bowers",
+      "mod": "nesne",
+      "alt": "Tahta kaşıkta bulgur, tek ürün"
     }
   ]
 }

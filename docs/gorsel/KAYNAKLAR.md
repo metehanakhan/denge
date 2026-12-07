@@ -175,6 +175,15 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/icli-kofte.webp` | `icli-kofte` | https://www.pexels.com/photo/fried-kibbeh-on-plate-with-sauce-on-bowl-11842176/ | eat kubba | Pexels License | temsilî: fotoğrafta Orta Doğu usulü kibbeh |
 | `img/yemek/makarna-salatasi.webp` | `makarna-salatasi` | https://www.pexels.com/photo/tuna-salad-on-white-bowl-6896393/ | Eiliv Aceron | Pexels License | Kâsede ton balıklı makarna salatası, tam üstten |
 
+## G4 parti 13, indirme tarihi 7 Aralık 2026
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/gozleme-peynirli.webp` | `gozleme-peynirli` | https://www.pexels.com/photo/food-on-white-ceramic-plate-9026623/ | I Own My Food Art | Pexels License | Beyaz tabakta peynirli gözleme ve yoğurt, tam üstten |
+| `img/yemek/sigara-boregi.webp` | `sigara-boregi` | https://www.pexels.com/photo/meal-on-plate-with-bowl-in-heart-shape-15648990/ | Thiago Matos | Pexels License | temsilî: fotoğrafta börek ruloları |
+| `img/yemek/dugun-corbasi.webp` | `dugun-corbasi` | https://www.pexels.com/photo/top-view-of-three-bowls-of-egg-drop-soup-39851689/ | Jahra Tasfia Reza | Pexels License | temsilî: fotoğrafta yumurtalı çorba |
+| `img/yemek/yayla-corbasi.webp` | `yayla-corbasi` | https://www.pexels.com/photo/hot-soup-on-red-ceramic-bowl-4669274/ | Denys Gromov | Pexels License | Kırmızı kâsede yoğurtlu çorba, tam üstten |
+
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
 Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğrafını "temsilî" etiketle paylaşır (`yemekGorsel.js` `dosya` alanı); künye o fotoğrafın satırındadır.
@@ -242,6 +251,9 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `semizotu-salatasi` | `cacik` fotoğrafı | fotoğrafta cacık |
 | `kavurma` | `et-sote` fotoğrafı | fotoğrafta et sote |
 | `karniyarik` | `imam-bayildi` fotoğrafı | fotoğrafta domatesli közlenmiş patlıcan |
+| `gozleme-patatesli` | `gozleme-peynirli` fotoğrafı | fotoğrafta peynirli gözleme |
+| `gozleme-ispanakli` | `gozleme-peynirli` fotoğrafı | fotoğrafta peynirli gözleme |
+| `yufka` | `lavas` fotoğrafı | fotoğrafta tabakta lavaş |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
@@ -385,6 +397,15 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/sarap-beyaz.webp` | `sarap-beyaz` | https://www.pexels.com/photo/dynamic-wine-splash-in-clear-glass-30310253/ | Aurelijus U. | Pexels License | Kadehte beyaz şarap, tek ürün |
 | `img/yemek/alabalik-izgara.webp` | `alabalik-izgara` | https://www.pexels.com/photo/grilled-fish-with-rosemary-and-lime-garnish-37534678/ | Masuma Rahaman | Pexels License | temsilî: fotoğrafta ızgara balık, türü belirsiz |
 | `img/yemek/cipura-izgara.webp` | `cipura-izgara` | https://www.pexels.com/photo/grilled-fish-with-herbs-on-white-plate-36378586/ | Masuma Rahaman | Pexels License | temsilî: fotoğrafta ızgara balık, türü belirsiz |
+| `img/yemek/lavas.webp` | `lavas` | https://www.pexels.com/photo/two-corn-tortillas-on-a-striped-background-31009742/ | Brunxs | Pexels License | temsilî: fotoğrafta mısır tortillası |
+| `img/yemek/adana-kebap.webp` | `adana-kebap` | https://www.pexels.com/photo/delicious-plate-of-grilled-kebabs-with-vegetables-32986491/ | J KREATOR | Pexels License | Tabakta Adana kebap, közlenmiş sebze ve patates, tam üstten |
+| `img/yemek/doner-tavuk.webp` | `doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-shawarma-platter-with-sauces-32845317/ | Studio D7 | Pexels License | Tabakta tavuk döner, tam üstten |
+| `img/yemek/kuzu-pirzola.webp` | `kuzu-pirzola` | https://www.pexels.com/photo/close-up-shot-of-delicious-grilled-meat-on-brown-ceramic-plate-13304044/ | Razane Adra | Pexels License | Tabakta ızgara kuzu pirzola, tam üstten |
+| `img/yemek/midye-dolma.webp` | `midye-dolma` | https://www.pexels.com/photo/bowl-of-oysters-on-plate-20051293/ | Роман Нагаевский | Pexels License | temsilî: fotoğrafta kremalı midye |
+| `img/yemek/recel.webp` | `recel` | https://www.pexels.com/photo/top-view-of-jar-with-jam-on-table-4963718/ | kaboompics | Pexels License | Kavanozda reçel, tam üstten |
+| `img/yemek/kuru-kayisi.webp` | `kuru-kayisi` | https://www.pexels.com/photo/vintage-plate-with-dried-apricots-on-white-34840275/ | Golboo Maghooli | Pexels License | Desenli tabakta gün kurusu kayısı, tam üstten |
+| `img/yemek/hindi-fume.webp` | `hindi-fume` | https://www.pexels.com/photo/sliced-meat-on-white-background-5491290/ | Adonyi Gábor | Pexels License | temsilî: fotoğrafta dilimli füme et |
+| `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 

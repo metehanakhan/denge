@@ -22,16 +22,12 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (27)
+## Fotoğraf bekleyen tarifli kayıtlar (21)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
 - `mihlama`: Mıhlama / kuymak
 - `acma`: Açma
-- `sigara-boregi`: Sigara böreği (peynirli, kızartma)
-- `gozleme-peynirli`: Gözleme (peynirli)
-- `gozleme-patatesli`: Gözleme (patatesli)
-- `gozleme-ispanakli`: Gözleme (ıspanaklı)
 - `fava`: Fava
 - `zeytinyagli-taze-fasulye`: Zeytinyağlı taze fasulye
 - `etli-taze-fasulye`: Etli taze fasulye
@@ -41,9 +37,7 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `hunkar-begendi`: Hünkar beğendi
 - `iskender`: İskender kebap
 - `bamya-etli`: Etli bamya
-- `yayla-corbasi`: Yayla çorbası
 - `iskembe-corbasi`: İşkembe çorbası
-- `dugun-corbasi`: Düğün çorbası
 - `kelle-paca`: Kelle paça çorbası
 - `patates-salatasi`: Patates salatası (zeytinyağlı)
 - `pide-kasarli`: Pide (kaşarlı)

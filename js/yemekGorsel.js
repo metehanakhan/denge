@@ -60,10 +60,10 @@ export const YEMEK_GORSELLERI = {
   'ispanakli-borek': { alt: 'Tepside ıspanaklı peynirli sarma börek, tam üstten', foto: 'Nur Tok' },
   'kiymali-borek': { dosya: 'ispanakli-borek' }, // temsilî: aynı görünüş
   'patatesli-borek': { dosya: 'ispanakli-borek' }, // temsilî: aynı görünüş
-  'sigara-boregi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'gozleme-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'gozleme-patatesli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'gozleme-ispanakli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'sigara-boregi': { alt: 'Gri tabakta börek ruloları ve sos, tam üstten', foto: 'Thiago Matos', temsili: true },
+  'gozleme-peynirli': { alt: 'Beyaz tabakta peynirli gözleme ve yoğurt, tam üstten', foto: 'I Own My Food Art' },
+  'gozleme-patatesli': { dosya: 'gozleme-peynirli' }, // temsilî: peynirli gözleme
+  'gozleme-ispanakli': { dosya: 'gozleme-peynirli' }, // temsilî: peynirli gözleme
   pisi: { alt: 'Beyaz tabakta pişiler, tam üstten', foto: 'Honacan at Turkish Wikipedia', lisans: 'CC BY-SA 3.0' },
   'bulgur-pilavi': { alt: 'Beyaz tabakta domatesli bulgur, tam üstten', foto: 'Melike', temsili: true },
   eriste: { dosya: 'makarna-salcali' }, // temsilî: salçalı makarna
@@ -107,10 +107,10 @@ export const YEMEK_GORSELLERI = {
   'bamya-etli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'tavuklu-pilav-ev': { alt: 'Beyaz tabakta tavuklu pilav, tam üstten', foto: 'Kobako', lisans: 'CC BY-SA 2.5' },
   ezogelin: { dosya: 'mercimek-corbasi' }, // temsilî: fotoğraf mercimek çorbası; ezogelin bulgurlu ve naneli
-  'yayla-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'yayla-corbasi': { alt: 'Kırmızı kâsede yoğurtlu çorba, tam üstten', foto: 'Denys Gromov' },
   tarhana: { alt: 'Beyaz tabakta tarhana çorbası, tam üstten', foto: 'Reinhard Kraasch', lisans: 'CC BY-SA 4.0' },
   'iskembe-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'dugun-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'dugun-corbasi': { alt: 'Kâsede yumurtalı çorba, tam üstten', foto: 'Jahra Tasfia Reza', temsili: true },
   'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'coban-salata': { alt: 'Beyaz tabakta çoban salata, limonla, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
@@ -294,6 +294,15 @@ export const YEMEK_GORSELLERI = {
   'sarap-beyaz': { alt: 'Kadehte beyaz şarap, tek ürün', foto: 'Aurelijus U.', urun: true },
   'alabalik-izgara': { alt: 'Tabakta ızgara balık, tek ürün', foto: 'Masuma Rahaman', urun: true, temsili: true },
   'cipura-izgara': { alt: 'Tabakta ızgara balık, tek ürün', foto: 'Masuma Rahaman', urun: true, temsili: true },
+  lavas: { alt: 'Tabakta katlanmış lavaş, tam üstten', foto: 'Brunxs', urun: true, temsili: true },
+  'adana-kebap': { alt: 'Tabakta Adana kebap, közlenmiş sebze ve patates, tam üstten', foto: 'J KREATOR', urun: true },
+  'doner-tavuk': { alt: 'Tabakta tavuk döner, tam üstten', foto: 'Studio D7', urun: true },
+  'kuzu-pirzola': { alt: 'Tabakta ızgara kuzu pirzola, tam üstten', foto: 'Razane Adra', urun: true },
+  'midye-dolma': { alt: 'Tabakta midye, tam üstten', foto: 'Роман Нагаевский', urun: true, temsili: true },
+  recel: { alt: 'Kavanozda reçel, tam üstten', foto: 'kaboompics', urun: true },
+  'kuru-kayisi': { alt: 'Desenli tabakta gün kurusu kayısı, tam üstten', foto: 'Golboo Maghooli', urun: true },
+  'hindi-fume': { alt: 'Dilimlenmiş füme et, tek ürün', foto: 'Adonyi Gábor', urun: true, temsili: true },
+  'bulgur-cig': { alt: 'Tahta kaşıkta bulgur, tek ürün', foto: 'Victoria Bowers', urun: true },
   // Ürün seti sonu
   simit: { alt: 'Beyaz tabakta simit, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'tavuk-but-izgara': { alt: 'Desenli tabakta pilav üstünde ızgara tavuk, tam üstten', foto: 'J KREATOR', temsili: true },
@@ -344,6 +353,7 @@ export const YEMEK_GORSELLERI = {
   'palamut-izgara': { dosya: 'alabalik-izgara' }, // temsilî: ızgara balık
   'tavuk-gogsu-izgara': { dosya: 'tavuk-but-izgara' }, // temsilî: ızgara tavuk
   'tulum-peyniri': { dosya: 'beyaz-peynir' }, // temsilî: beyaz peynir
+  yufka: { dosya: 'lavas' }, // temsilî: tabakta lavaş
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
