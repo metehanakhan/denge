@@ -1,0 +1,83 @@
+// Mezurasız "Bedenimi bul": boy, kilo, yaş ve cinsiyetten vücut çevrelerinin tahmini (saf işlevler; store'a dokunmaz).
+// Kaynak: ANSUR II (2012 Anthropometric Survey of U.S. Army Personnel; Gordon CC ve ark. 2014, NATICK/TR-15/007),
+// kamu malı; Penn State Open Design Lab (https://www.openlab.psu.edu/ansur2/). Katsayılar cinsiyete göre en küçük
+// kareler regresyonuyla tools/ansur-katsayi.py'de bir kez hesaplandı (ham veri depoda yok). Ayrıntı: calc.js sonu.
+// Model: ölçü_cm = a + kg·kilo + boy·boy_cm + yas·yaş; sd: artıkların standart sapması (cm).
+// Tahmin yalnız eksik ölçüyü doldurur (bedenEkran.olculerTahminli); gerçek mezura ölçüsü her zaman önce gelir.
+
+export const KATSAYI = {
+  e: {
+    n: 4082,
+    gogus: { a: 98.193, kg: 0.6025, boy: -0.2687, yas: 0.1111, sd: 3.09, r2: 0.875 },
+    // Göbek hizası (ANSUR waistcircumference, omphalion); doğal bel değil
+    karin: { a: 92.756, kg: 0.7587, boy: -0.3961, yas: 0.1985, sd: 4.07, r2: 0.867 },
+    kalca: { a: 83.167, kg: 0.5436, boy: -0.1496, yas: -0.0474, sd: 2.6, r2: 0.885 },
+    boyun: { a: 39.359, kg: 0.1574, boy: -0.0793, yas: 0.0289, sd: 1.46, r2: 0.677 },
+    icBacak: { a: -20.636, kg: -0.0377, boy: 0.6187, yas: -0.0065, sd: 2.34, r2: 0.748 },
+  },
+  k: {
+    n: 1986,
+    gogus: { a: 93.455, kg: 0.6985, boy: -0.3054, yas: 0.1255, sd: 4.14, r2: 0.749 },
+    karin: { a: 96.336, kg: 0.8817, boy: -0.4501, yas: 0.1142, sd: 4.76, r2: 0.773 },
+    kalca: { a: 84.388, kg: 0.6846, boy: -0.1771, yas: 0.0068, sd: 2.95, r2: 0.849 },
+    boyun: { a: 29.687, kg: 0.1434, boy: -0.043, yas: 0.0201, sd: 1.21, r2: 0.606 },
+    icBacak: { a: -19.516, kg: -0.0272, boy: 0.6156, yas: -0.0228, sd: 2.33, r2: 0.727 },
+  },
+};
+// Verinin kapsadığı aralık: dışında doğrusal hesap sürer ama güven düşük olur (kırpılmaz)
+export const ARALIK = {
+  e: { kilo: [39.3, 144.2], boy: [149.1, 199.3], yas: [17, 58] },
+  k: { kilo: [35.8, 119.6], boy: [140.9, 182.9], yas: [17, 58] },
+};
+// Şekil seçenekleri: aynı boy ve kilodaki insanların alt, orta ve üst üçte biri. Kaydırma, normal dağılımda üçte birlik
+// dilimlerin ortalaması: ±1,09·sd (φ(0,431) / (1/3) ≈ 1,09).
+export const UCTE_BIR = 1.09;
+export const SEKILLER = {
+  karin: [{ id: 'duz', ad: 'Düz' }, { id: 'orta', ad: 'Orta' }, { id: 'siskin', ad: 'Şişkin' }],
+  gogus: [{ id: 'dar', ad: 'Dar' }, { id: 'orta', ad: 'Orta' }, { id: 'genis', ad: 'Geniş' }],
+  kalca: [{ id: 'dar', ad: 'Dar' }, { id: 'orta', ad: 'Orta' }, { id: 'genis', ad: 'Geniş' }],
+};
+export const BILMIYORUM = 'bilmiyorum';
+const YON = { duz: -1, dar: -1, orta: 0, siskin: 1, genis: 1, [BILMIYORUM]: 0 };
+// Sorulan şekiller: erkekte karın ve göğüs, kadında karın ve kalça
+export const sekilSorulari = (cins) => (cins === 'k' ? ['karin', 'kalca'] : ['karin', 'gogus']);
+// Hangi şekil hangi tahmini kaydırır (karın pantolon belini de kaydırır: ikisi aynı hizada sayılır)
+const KAYAN = { karin: ['karin', 'pantolonBel'], gogus: ['gogus'], kalca: ['kalca'] };
+export const TAHMIN_OLCULERI = ['gogus', 'karin', 'pantolonBel', 'kalca', 'boyun', 'icBacak'];
+
+export const yarimCm = (x) => Math.round(x * 2) / 2;
+export const kaydirma = (secim, sd) => (YON[secim] ?? 0) * UCTE_BIR * sd;
+
+// Girdiler veri aralığının dışında mı? (sınırlar dahil içeride sayılır)
+export function aralikDisi(cins, { boy, kilo, yas }) {
+  const r = ARALIK[cins === 'k' ? 'k' : 'e'];
+  const dis = (v, [lo, hi]) => v < lo || v > hi;
+  return dis(kilo, r.kilo) || dis(boy, r.boy) || dis(yas, r.yas);
+}
+
+// kisi: { cinsiyet, boy, kilo, yas, hamile }; sekil: { karin, gogus, kalca } ('bilmiyorum' ya da yok = orta)
+// Döner: { durum: 'hamile' } | { durum: 'eksik', eksik } | { durum: 'tamam', olcu, sd, aralikDisi, guven }
+export function vucutTahmin(kisi = {}, sekil = {}) {
+  if (kisi.hamile) return { durum: 'hamile' };
+  const eksik = ['boy', 'kilo', 'yas'].filter((k) => !(Number(kisi[k]) > 0));
+  if (eksik.length) return { durum: 'eksik', eksik };
+  const cins = kisi.cinsiyet === 'k' ? 'k' : 'e';
+  const g = { boy: +kisi.boy, kilo: +kisi.kilo, yas: +kisi.yas };
+  const K = KATSAYI[cins];
+  const ham = {}, sd = {};
+  for (const m of ['gogus', 'karin', 'kalca', 'boyun', 'icBacak']) {
+    const c = K[m];
+    ham[m] = c.a + c.kg * g.kilo + c.boy * g.boy + c.yas * g.yas;
+    sd[m] = c.sd;
+  }
+  // Pantolon beli ANSUR'da yok: göbek hizasındaki karınla aynı alınır (pantolon göbeğe yakın oturur varsayımı, yaklaşık)
+  ham.pantolonBel = ham.karin;
+  sd.pantolonBel = sd.karin;
+  for (const [soru, olculer] of Object.entries(KAYAN)) {
+    if (!sekilSorulari(cins).includes(soru)) continue;
+    for (const m of olculer) ham[m] += kaydirma(sekil[soru], K[soru].sd);
+  }
+  const olcu = Object.fromEntries(TAHMIN_OLCULERI.map((m) => [m, yarimCm(ham[m])]));
+  const disari = aralikDisi(cins, g);
+  return { durum: 'tamam', olcu, sd, aralikDisi: disari, guven: disari ? 'dusuk' : 'orta' };
+}
