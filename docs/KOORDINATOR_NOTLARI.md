@@ -495,6 +495,27 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Sıra 16 kalanlar: ONAY BEKLİYOR (7 Aralık; dal `sira16/kalanlar`, taban on/1.16.0 6399e69, son 51badc0; push, etiket, APK yok)
+- **Z4a uygulanmadı, girdi yok:**
+  - `referans.py`'de yalnız Hall modeli, adımsız Kalman ve yağ oranı var.
+  - `enerji-vektor.json`'da adım girdili `kalman_adim` vektörü yok. `calc.js`'e dokunulmadı.
+  - **Koordinatörden:** PLAN_Z'nin istediği adım girdili referans ve vektör (Gece işleri A3).
+- **K8 tarti-30 (c73be24a):**
+  - Aynı gün birden çok "bir kez" koç kartı (haftalık kontrol, program bitişi, ilk ay, hafta başlangıcı, yedek, uyku) çıkarsa Bugün yalnız birini gösteriyor; diğerleri sonraki günlere kalıyor (`koc.js` `kocSirasiSec`).
+  - Görünen kart kısa hâlde: simge, üst etiket, başlık ›. Dokununca tam hâli açılıyor.
+  - Sağlık ve ilaç uyarıları sıraya girmiyor, hep tam görünüyor.
+  - Bugün kelime sayısı: tarti-30 210 → 119–120 (K8 kapısına eklendi), demo 110–111.
+  - **Karar sorusu:** Seçilen kart kapatılınca o gün başka koç kartı gelmiyor (koordinatörün "ertesi güne kalsın" sözüne göre). "Hemen sıradaki gelsin" denirse `koc.js`'te tek satırlık bir değişiklik yeter.
+- **Yaptım fotoğrafları (ed03342c):**
+  - `kiloa-yaptim` IndexedDB deposu artık yedekte, geri yüklemede ve "Tüm verileri sil"de. Yedekte data: URL olarak duruyor, localStorage'a yazılmıyor.
+  - `tests/yaptim-yedek.test.mjs` 3/3 geçti.
+- **Kapılar:**
+  - Birim 757/758. Kalan sira4-tarayici P0-3 tabanda da kalıyor.
+  - Duman 26/28. Kalanlar: hikâye zaman aşımı (yük) ve K8 yolculuk-15 122 (tabanda da var).
+  - Taşma, hamile ve ad taraması temiz.
+  - `hikaye-tasma --a1` yük yüzünden ölçülemedi. Makine boşalınca yeniden koşulmalı; dal hikâye koduna dokunmuyor.
+- **Görüntüler:** `docs/tasarim/onay/sira16/` (ONAY.md). Yeniden çekmek için: `tools/sira16-cekim.mjs`.
+
 ### Ö TUR 1 — HAZIR: Ölçüm sekmesi bölümlere ayrıldı; ev kuvvet programı gerçekçi görsellerle (7 Aralık; dal `olcum/premium`, on/1.16.0 7521e78'den, son 1c9ff5b; on/1.16.0 239190d içeri alındı (9e960a6); çalışma kopyası `../uygulama-olcum`; push, etiket ve APK yok, sürüm değişmedi)
 - **Bölümler (bulgu 1, 2, 5):** Ölçüm'ün üstünde yapışkan **Ölçüler · Beden · Sağlık**. İlk ekranda manken kartının başında tek satır "Ölçü günü 12 gün sonra" + düğme ("Başlat" zamanı gelince birincil). Demo 360 px Ölçüler bölümü 2.996 → ~1.300 px; görünür kelime demo 201 → 79, yeni 177 → 69 (ilk ekran 33–45). `?saglik=`, `?bolum=`, `?magaza=` doğru bölümü açar.
 - **Manken (2, 3, 4):** "Temel 4 / Tümü", "Bugün / İlk ölçüm" ve kilo kaydırıcısı kalktı; tek denetim zaman seçici (İlk tarih·kilo · Bugün · Hedef). Fark etikette ("Bel −5,5 / 118,5 cm"); gövdenin üstünde uçan bölge çipleri ve kesikli ilk hâl çizgisi yok; "Çevirmek için sürükle" ilk çevirmeden sonra çıkmaz.
