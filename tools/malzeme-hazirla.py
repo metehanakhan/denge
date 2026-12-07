@@ -26,13 +26,16 @@ def kaynak(m):
 
 
 def nesne_maske(im, m):
-    yol = os.path.join(KAYNAK, 'maske', f"pexels-{m['no']}-nesne.png")
+    # model: ayarda 'model' yoksa isnet-general-use; ince dokulu/kırıntılı üründe 'birefnet-general-lite' daha temiz keser
+    model = m.get('model', 'isnet-general-use')
+    ek = '' if model == 'isnet-general-use' else '-' + model
+    yol = os.path.join(KAYNAK, 'maske', f"pexels-{m['no']}-nesne{ek}.png")
     if not os.path.exists(yol):
-        os.environ.setdefault('U2NET_HOME', os.path.expanduser('~/.rembg/models/isnet-general-use'))
+        os.environ['U2NET_HOME'] = os.path.expanduser(f'~/.rembg/models/{model}')
         from rembg import remove, new_session
         os.makedirs(os.path.dirname(yol), exist_ok=True)
         k = im.copy(); k.thumbnail((1600, 1600))
-        remove(k, session=new_session('isnet-general-use'), only_mask=True).save(yol)
+        remove(k, session=new_session(model), only_mask=True).save(yol)
     a = np.asarray(Image.open(yol).convert('L').resize(im.size)) / 255.0
     import cv2
     n, et, st, _ = cv2.connectedComponentsWithStats((a > 0.5).astype(np.uint8))

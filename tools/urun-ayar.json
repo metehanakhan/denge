@@ -163,7 +163,8 @@
       "slug": "stack-of-bread",
       "foto": "Ana Palade",
       "mod": "nesne",
-      "alt": "Üst üste bazlamalar"
+      "alt": "Üst üste bazlamalar",
+      "model": "birefnet-general-lite"
     },
     {
       "id": "pirinc-haslanmis",
@@ -332,7 +333,9 @@
       "no": 1799307,
       "slug": "pistachios",
       "foto": "paul wence",
-      "mod": "nesne"
+      "mod": "nesne",
+      "tek": true,
+      "ac": 9
     },
     {
       "id": "karisik-kuruyemis",
@@ -362,14 +365,17 @@
       "foto": "Леся Терехова",
       "mod": "nesne",
       "temsili": true,
-      "not": "temsilî: fotoğrafta yıldız kurabiye"
+      "not": "temsilî: fotoğrafta yıldız kurabiye",
+      "model": "birefnet-general-lite",
+      "ac": 15
     },
     {
       "id": "pirinc-patlagi",
       "no": 17453032,
       "slug": "rice-wafers-stack",
       "foto": "Mari M",
-      "mod": "nesne"
+      "mod": "nesne",
+      "model": "birefnet-general-lite"
     },
     {
       "id": "protein-bar",
