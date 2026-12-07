@@ -6,14 +6,17 @@ import { sayfaAc, ikon, esc, bildir, titret } from './ui.js';
 import { kocKarti } from './kocKarti.js';
 
 // Ö TUR 1: hareket görselleri gerçekçi 3B manken çekimleri (tools/manken/hareket.py; Ölçüm'deki mankenle aynı kil ten
-// ve ışık). Her hareketin başlangıç (a) ve bitiş (b) pozu üst üste; b yumuşak geçişle belirip kaybolur. Animasyonları
-// azalt açıkken iki poz yan yana. Çalışan kas mercan. Kadın kullanıcıda kadın manken.
+// ve ışık). Kullanıcı (7 Aralık): iki poz üst üste soldurulunca "iç içe geçmiş" görünüyordu; artık a'dan b'ye 7 karelik
+// film şeridi (img/hareket/<cins>-<id>.webp) CSS steps ile oynar: başta ve sonda bekler, ileri-geri gider.
+// İlk kare (hr-a) boyutu verir; şerit üstünde. Animasyonları azalt açıkken şerit yok, başlangıç ve bitiş yan yana.
+// Çalışan kas mercan. Kadın kullanıcıda kadın manken.
 const cinsKod = () => (store.get().profil?.cinsiyet === 'k' ? 'k' : 'e');
-export const hareketYolu = (id, poz, c = cinsKod()) => `img/hareket/${c}-${id}-${poz}.webp`;
+export const hareketYolu = (id, poz, c = cinsKod()) => `img/hareket/${c}-${id}${poz ? `-${poz}` : ''}.webp`;
 export function cizim(id, cls = '', { tembel = true } = {}) {
   const yukle = tembel ? ' loading="lazy"' : '';
   return `<figure class="hr-foto ${cls}" data-hareket="${id}">
     <img class="hr-a" src="${hareketYolu(id, 'a')}" alt="" decoding="async"${yukle}>
+    <span class="hr-film" style="background-image:url('${hareketYolu(id)}')" aria-hidden="true"></span>
     <img class="hr-b" src="${hareketYolu(id, 'b')}" alt="" decoding="async"${yukle}>
   </figure>`;
 }

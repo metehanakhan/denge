@@ -2808,17 +2808,28 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 /* Ana gösterge sayısı: kartlardaki öbür sayılarla aynı aile (dolgun, dar rakam), ince dev yazı değil */
 .vk-ana .vk-sayi { font-size: 2.25rem; font-weight: 760; font-stretch: var(--rakam); letter-spacing: -.01em; }
 /* Ö TUR 1: ev kuvvet programı, gerçekçi hareket görselleri (img/hareket/*.webp; tools/manken/hareket.py).
-   İki poz üst üste: b (bitiş) 3,2 sn döngüde belirip kaybolur. Animasyonları azalt: iki poz yan yana. */
+   İlk kare (hr-a) boyutu verir; üstünde 7 karelik şerit adım adım oynar (çift pozlama yok): başlangıçta ve bitişte
+   ~1 sn bekler, ileri-geri. Şerit yüklenmeden ilk kare görünür. Animasyonları azalt: başlangıç ve bitiş yan yana. */
 .hr-foto { position: relative; margin: 0 auto; width: min(100%, 360px); }
 .hr-foto img { display: block; width: 100%; height: auto; }
-.hr-foto .hr-b { position: absolute; inset: 0; opacity: 0; animation: hr-gecis 4s ease-in-out infinite; }
-/* Kısa geçiş (~0,25 sn): iki poz uzun süre üst üste görünmesin (çift pozlama etkisi) */
-@keyframes hr-gecis { 0%, 42% { opacity: 0; } 48%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
-.hareketsiz .hr-foto .hr-b { animation: none; }
-:root:not([data-tema="acik"]) .hr-foto img, :root:not([data-tema="acik"]) .hr-kucuk { filter: brightness(.9) contrast(1.04); }
+.hr-foto .hr-b { display: none; }
+/* İlk kare yalnız boyut verir; görünürse şeridin şeffaf yerlerinden ikinci beden gibi sızar (kullanıcı: "iç içe") */
+.hr-foto .hr-a { visibility: hidden; }
+.hr-film { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 700% 100%; background-position: 0 0; animation: hr-film 3.6s step-end infinite; }
+@keyframes hr-film {
+  0% { background-position-x: 0%; } 27.27% { background-position-x: 16.667%; } 31.82% { background-position-x: 33.333%; }
+  36.36% { background-position-x: 50%; } 40.91% { background-position-x: 66.667%; } 45.45% { background-position-x: 83.333%; }
+  50% { background-position-x: 100%; } 77.27% { background-position-x: 83.333%; } 81.82% { background-position-x: 66.667%; }
+  86.36% { background-position-x: 50%; } 90.91% { background-position-x: 33.333%; } 95.45% { background-position-x: 16.667%; }
+  100% { background-position-x: 0%; }
+}
+.hareketsiz .hr-film { animation: none; }
+:root:not([data-tema="acik"]) :is(.hr-foto img, .hr-film, .hr-kucuk) { filter: brightness(.9) contrast(1.04); }
 @media (prefers-reduced-motion: reduce) {
   .hr-foto { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b-2); width: min(100%, 420px); }
-  .hr-foto .hr-b { position: static; opacity: 1; animation: none; }
+  .hr-film { display: none; }
+  .hr-foto .hr-a { visibility: visible; }
+  .hr-foto .hr-b { display: block; }
 }
 .hr-foto.buyuk-cizim { width: min(100%, 380px); margin: var(--b-2) auto; }
 .hr-foto.kucuk-cizim { width: 150px; margin: var(--b-2) auto 0; opacity: .9; }

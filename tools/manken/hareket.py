@@ -5,7 +5,10 @@ başlangıç (a) ve bitiş (b) pozu aynı kadrajda çekilir. Çalışan kas böl
 Sandalye, duvar, tezgâh, basamak ve çanta basit, mat açık gri nesneler; zemine yalnız temas gölgesi düşer.
 
 Çalıştır:  blender -b --factory-startup -P tools/manken/hareket.py -- [e09 k09] [--hareket otur-kalk,...] [--ornek 32]
-Çıktı:     tools/manken/cikti/hareket/<cins>-<hareket>-<a|b>.png (720×480); paketleme: hareket_paketle.py
+Çıktı:     tools/manken/cikti/hareket/<cins>-<hareket>-<k>.png (720×480, k = 0 … KARE-1); paketleme: hareket_paketle.py
+
+Kareler (kullanıcı, 7 Aralık: "otur-kalk animasyonu iç içe geçmiş"): iki poz üst üste soldurulmaz; a'dan b'ye KARE
+ara kare çekilir (açılar doğrusal; varsa 'orta' poz t = 0,5'te ara durak), uygulamada film şeridi gibi oynar.
 
 Açılar yan düzlemde (derece): 0 ileri (yüzün baktığı yan), 90 aşağı, -90 yukarı, 180 geri. Uzak taraf (sol) "2" ekiyle.
 """
@@ -39,6 +42,8 @@ HAREKETLER = {
     'otur-kalk': {
         'kas': ['upperleg01.X', 'upperleg02.X', 'pelvis.X'], 'nesne': ['sandalye'],
         'a': {'govde': -66, 'bas': -78, 'kol': 6, 'onkol': 2, 'uyluk': 2, 'baldir': 98, 'ayak': 0, 'sabit': ('foot.R', 'bas'), 'zemin': 0},
+        # Kalkarken gövde öne eğilir (ağırlık ayaklara geçer), sonra dikleşir
+        'orta': {'govde': -42, 'bas': -56, 'kol': 10, 'onkol': 6, 'uyluk': 30, 'baldir': 104, 'ayak': 0, 'sabit': ('foot.R', 'bas'), 'zemin': 0},
         'b': {'govde': -88, 'bas': -90, 'kol': 8, 'onkol': 4, 'uyluk': 90, 'baldir': 90, 'ayak': 0, 'sabit': ('foot.R', 'bas'), 'zemin': 0},
     },
     'duvar-sinav': {
@@ -77,6 +82,31 @@ HAREKETLER = {
         'b': {'govde': -3, 'bas': -12, 'kol': -22, 'onkol': -20, 'kol2': -2, 'onkol2': 0, 'uyluk': 180, 'baldir': 180, 'uyluk2': 192, 'baldir2': 194, 'ayak': 92, 'ayak2': 100, 'sabit': ('root', 'bas'), 'zemin': 0},
     },
 }
+
+
+KARE = 7
+
+
+def ara_poz(h, t, kayit):
+    """t ∈ [0, 1]: a → (orta) → b arası poz. Eksik açı aynı pozun yakın yanından ya da öbür pozdan; el: ilk kare a'nınki,
+    sonrakiler b 'hedef' ise hedefe çözülür. Zemin yüksekliği doğrusal ('basamak' = a'da ölçülen basamak)."""
+    duraklar = [(0.0, h['a'])] + ([(0.5, h['orta'])] if 'orta' in h else []) + [(1.0, h['b'])]
+    for (t0, p0), (t1, p1) in zip(duraklar, duraklar[1:]):
+        if t <= t1:
+            break
+    u = 0.0 if t1 == t0 else (t - t0) / (t1 - t0)
+    zemin = lambda p: kayit.get('basamak_h', 0) if p['zemin'] == 'basamak' else p['zemin']  # noqa: E731
+    deger = lambda p, q, k: p.get(k, p.get(k.rstrip('2'), q.get(k, q.get(k.rstrip('2')))))  # noqa: E731
+    acilar = {k for p in (p0, p1) for k, v in p.items() if isinstance(v, (int, float)) and k != 'zemin'}
+    p = {k: deger(p0, p1, k) + (deger(p1, p0, k) - deger(p0, p1, k)) * u for k in acilar}
+    p['sabit'] = h['a']['sabit']
+    p['zemin'] = zemin(p0) + (zemin(p1) - zemin(p0)) * u
+    if t == 0:
+        if 'el' in h['a']:
+            p['el'] = h['a']['el']
+    elif h['b'].get('el') == 'hedef':
+        p['el'] = 'hedef'
+    return p
 
 
 def argumanlar():
@@ -254,7 +284,7 @@ def poz_uygula(arm, govde, p, kayit, rest_lat, foot_rest):
     pb = arm.pose.bones[kn]
     nokta = dunya(arm, (pb.head if uc == 'bas' else pb.tail).copy())
     hedef_y = kayit.setdefault('sabit_y', nokta.y)
-    zemin = kayit.get('basamak_h', 0) if p['zemin'] == 'basamak' else p['zemin']
+    zemin = kayit.get('basamak_h', 0) if p['zemin'] == 'basamak' else float(p['zemin'])
     # Kollar yerleştirmeden önce (FK) gövdeye göre; el hedefleri dünyada olduğu için yerleştirmeden sonra çözülür
     lat_kol = {'.R': -0.22, '.L': 0.22}
     if p.get('el') != 'hedef':
@@ -397,8 +427,9 @@ def main():
                     nesneler += nesneleri_kur(n, kayit, malz, v_a)
             # 2) iki pozun ortak kadrajı
             noktalar = [v_a]
-            poz_uygula(arm, govde, h['b'], kayit, rest_lat, foot_rest)
-            noktalar.append(govde_noktalari(govde))
+            for t in (0.25, 0.5, 0.75, 1.0):
+                poz_uygula(arm, govde, ara_poz(h, t, kayit), kayit, rest_lat, foot_rest)
+                noktalar.append(govde_noktalari(govde))
             for o in nesneler:
                 noktalar.append(np.array([list(o.matrix_world @ Vector(c)) for c in o.bound_box]))
             P = np.concatenate(noktalar)
@@ -419,12 +450,12 @@ def main():
             co.location += sag * kx * olcek + ust * ky * olcek * H / W
             # 3) çekim
             govde.modifiers['yumusat'].levels = 0
-            for poz in ('a', 'b'):
-                poz_uygula(arm, govde, h[poz], kayit, rest_lat, foot_rest)
+            for k in range(KARE):
+                poz_uygula(arm, govde, ara_poz(h, k / (KARE - 1), kayit), kayit, rest_lat, foot_rest)
                 temizle('n-canta')
                 if 'canta' in h['nesne']:
                     canta_kur(arm, malz)
-                yol = os.path.join(HAREKET, f'{rig["cins"]}-{hid}-{poz}.png')
+                yol = os.path.join(HAREKET, f'{rig["cins"]}-{hid}-{k}.png')
                 cek(s, yol, W, H)
                 print('çekildi', yol)
 

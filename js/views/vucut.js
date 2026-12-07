@@ -274,7 +274,7 @@ export function render(kok) {
   // Sıra 0b (H2, güvenlik): hamilelikte ve emzirmede (kayıt modu) vücut kompozisyonu (yağ oranı), bel / boy ve
   // bel / kalça hedefleri gösterilmez; yerine tek satır. Ölçü girişi (Ölçülerim, manken) açık kalır.
   const gosterge = kayitModu(p) ? OLCUT_KAYIT : `
-    <section class="kart vk-kart" data-tur="kompozisyon">
+    <section class="kart" data-tur="kompozisyon">
       <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${soru('belboy')}</h2></div>
       ${bb ? `
         <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>

@@ -318,7 +318,11 @@ test('C42 (Ö TUR 1): Hareketler açılır kartlar; özette küçük görsel, ad
   assert.match(h, /<div class="hr-ic">\s*\$\{cizim\(h\.id, 'hr-buyuk'\)\}/);
   assert.match(kural('.hr-kart > summary::-webkit-details-marker'), /display:\s*none/);
   assert.match(kural('.hr-kart[open] .hr-ok'), /rotate\(-90deg\)/);
-  assert.match(oku('js/antrenmanEkran.js'), /<img class="hr-a" src="\$\{hareketYolu\(id, 'a'\)\}"[^>]*>\s*<img class="hr-b" src="\$\{hareketYolu\(id, 'b'\)\}"/);
+  // Kullanıcı (7 Aralık): iki poz soldurulunca "iç içe geçmiş" görünüyordu; ilk kare + 7 karelik film şeridi (steps)
+  assert.match(oku('js/antrenmanEkran.js'), /<img class="hr-a" src="\$\{hareketYolu\(id, 'a'\)\}"[^>]*>\s*<span class="hr-film" style="background-image:url\('\$\{hareketYolu\(id\)\}'\)"/);
+  assert.match(kural('.hr-film'), /animation:\s*hr-film [\d.]+s step-end infinite/);
+  assert.match(kural('.hr-film'), /background-size:\s*700% 100%/);
+  assert.match(kural('.hr-foto .hr-a'), /visibility:\s*hidden/, 'ilk kare şeridin altından sızmaz');
 });
 
 test('C43: "Nasıl yapılır?" satırında tarayıcının ▶ işareti yok, uygulamanın ok simgesi var', () => {
