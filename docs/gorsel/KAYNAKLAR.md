@@ -160,6 +160,13 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/patlican-kizartmasi.webp` | `patlican-kizartmasi` | https://www.pexels.com/photo/slices-of-fried-eggplant-on-gray-ceramic-plate-5848465/ | Polina Tankilevitch | Pexels License | Gri tabakta patlıcan kızartması, tam üstten |
 | `img/yemek/barbunya.webp` | `barbunya` | https://www.pexels.com/photo/baked-beans-with-meat-19870148/ | Boryslav Shoot | Pexels License | temsilî: fotoğrafta etli kuru fasulye |
 
+## G4 parti 11, indirme tarihi 7 Aralık 2026
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/bulgur-pilavi.webp` | `bulgur-pilavi` | https://www.pexels.com/photo/healthy-bulgur-salad-on-white-plate-37146143/ | Melike | Pexels License | temsilî: fotoğrafta bulgur salatası |
+| `img/yemek/asure.webp` | `asure` | https://www.pexels.com/photo/soup-with-cinnamon-roll-27349437/ | Rukiye Demir | Pexels License | Mavi kâsede incirli aşure, tam üstten |
+
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
 Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğrafını "temsilî" etiketle paylaşır (`yemekGorsel.js` `dosya` alanı); künye o fotoğrafın satırındadır.
@@ -209,6 +216,17 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `suzme-yogurt` | `yogurt-tam-yagli` fotoğrafı | fotoğrafta kâsede yoğurt |
 | `suzme-yogurt-yagsiz` | `yogurt-tam-yagli` fotoğrafı | fotoğrafta kâsede yoğurt |
 | `hamsi-izgara` | `hamsi-tava` fotoğrafı | fotoğrafta tava hamsi |
+| `dondurma-meyveli` | `dondurma` fotoğrafı | fotoğrafta ahududulu dondurma |
+| `leblebi-tuzlu` | `leblebi` fotoğrafı | fotoğrafta sade leblebi |
+| `dana-kiyma-yagsiz` | `dana-kiyma` fotoğrafı | fotoğrafta orta yağlı kıyma |
+| `krem-peynir-light` | `krem-peynir` fotoğrafı | fotoğrafta krem peynir |
+| `kinoa` | `kinoa-salatasi` fotoğrafı | fotoğrafta kinoa salatası |
+| `cikolatali-bar` | `protein-bar` fotoğrafı | fotoğrafta protein bar |
+| `doner-et` | `pilav-ustu-doner` fotoğrafı | fotoğrafta pilav üstü döner |
+| `uskumru-izgara` | `alabalik-izgara` fotoğrafı | fotoğrafta ızgara balık |
+| `palamut-izgara` | `alabalik-izgara` fotoğrafı | fotoğrafta ızgara balık |
+| `tavuk-gogsu-izgara` | `tavuk-but-izgara` fotoğrafı | fotoğrafta ızgara tavuk |
+| `tulum-peyniri` | `beyaz-peynir` fotoğrafı | fotoğrafta beyaz peynir |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
@@ -328,6 +346,30 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/cikolata-bitter.webp` | `cikolata-bitter` | https://www.pexels.com/photo/chocolate-bars-on-white-background-6167331/ | Vie Studio | Pexels License | Çikolata (bitter %70), tek ürün |
 | `img/yemek/yulaf-ezmesi.webp` | `yulaf-ezmesi` | https://www.pexels.com/photo/photo-of-oatmeal-in-a-pot-11112773/ | Karyna Panchenko | Pexels License | Yulaf ezmesi (kuru), tek ürün |
 | `img/yemek/granola.webp` | `granola` | https://www.pexels.com/photo/mixed-cereals-in-glass-bowls-5203504/ | Gilmer Diaz Estela | Pexels License | Granola, tek ürün |
+| `img/yemek/mercimek-haslanmis.webp` | `mercimek-haslanmis` | https://www.pexels.com/photo/hearty-lentil-dish-with-fresh-vegetables-35763746/ | Vural Yavas | Pexels License | temsilî: fotoğrafta sebzeli mercimek yemeği |
+| `img/yemek/misir-gevregi.webp` | `misir-gevregi` | https://www.pexels.com/photo/cereal-served-on-breakfast-17997905/ | Salah Özil | Pexels License | Kâsede sütlü mısır gevreği, tam üstten |
+| `img/yemek/dana-kiyma.webp` | `dana-kiyma` | https://www.pexels.com/photo/delicious-ground-beef-dish-with-garnish-30635695/ | IARA MELO | Pexels License | Kâsede pişmiş kıyma, tam üstten |
+| `img/yemek/kalamar-tava.webp` | `kalamar-tava` | https://www.pexels.com/photo/tasty-calamari-rings-on-plate-surrounded-with-aromatic-seasonings-6036950/ | Nikita Krasnov | Pexels License | Siyah tabakta kalamar tava, tam üstten |
+| `img/yemek/pilav-ustu-doner.webp` | `pilav-ustu-doner` | https://www.pexels.com/photo/meal-on-ceramic-plate-beside-art-cafe-latte-6412317/ | A graphics | Pexels License | temsilî: fotoğrafta patatesli döner tabağı |
+| `img/yemek/yesil-zeytin.webp` | `yesil-zeytin` | https://www.pexels.com/photo/green-olives-in-white-bowls-on-dark-background-29204840/ | Renee B | Pexels License | Kâsede yeşil zeytin, tam üstten |
+| `img/yemek/leblebi.webp` | `leblebi` | https://www.pexels.com/photo/roasted-chickpeas-with-red-beverage-in-sunlight-38731275/ | Mustafa Akın | Pexels License | Kâsede leblebi, tam üstten |
+| `img/yemek/yer-fistigi.webp` | `yer-fistigi` | https://www.pexels.com/photo/top-view-of-roasted-red-peanuts-in-white-bowl-36720927/ | Elizabeth Ntalalai | Pexels License | Kâsede kavrulmuş yer fıstığı, tam üstten |
+| `img/yemek/krem-peynir.webp` | `krem-peynir` | https://www.pexels.com/photo/bun-with-creamy-cheese-and-mint-4198021/ | kaboompics | Pexels License | temsilî: fotoğrafta kraker üstünde krem peynir |
+| `img/yemek/mozzarella.webp` | `mozzarella` | https://www.pexels.com/photo/tomatoes-and-cheese-on-a-plate-14840767/ | Manuel Mouzo | Pexels License | temsilî: fotoğrafta burrata |
+| `img/yemek/dondurma.webp` | `dondurma` | https://www.pexels.com/photo/sweet-ice-cream-on-ceramic-bowl-8104733/ | solod_sha Content creator | Pexels License | Kâsede dondurma ve ahududu, tam üstten |
+| `img/yemek/galeta.webp` | `galeta` | https://www.pexels.com/photo/snacks-on-a-glass-container-10838787/ | Polverini Lian | Pexels License | Bardakta susamlı galeta, tek ürün |
+| `img/yemek/pide-ekmegi.webp` | `pide-ekmegi` | https://www.pexels.com/photo/persian-flatbread-on-a-wooden-shovel-7405058/ | Furkan Tumer | Pexels License | temsilî: fotoğrafta İran barbarisi, pideye çok benzer |
+| `img/yemek/yulaf-ekmek.webp` | `yulaf-ekmek` | https://www.pexels.com/photo/sliced-bread-on-gray-surface-1775043/ | Mariana Kurnyk | Pexels License | temsilî: fotoğrafta dilimli somun ekmek |
+| `img/yemek/sardalya-izgara.webp` | `sardalya-izgara` | https://www.pexels.com/photo/appetizing-sardines-with-lemon-on-ceramic-plate-34038236/ | HACI HÜSEYİN EROL | Pexels License | Desenli tabakta sardalya ve limon, tam üstten |
+| `img/yemek/whey-protein.webp` | `whey-protein` | https://www.pexels.com/photo/photo-of-a-white-powder-and-a-scoop-lying-on-the-blue-background-12625114/ | Towfiqu barbhuiya | Pexels License | Ölçü kaşığında protein tozu, tek ürün |
+| `img/yemek/ayva.webp` | `ayva` | https://www.pexels.com/photo/yellow-fruit-quince-14045574/ | Sylwester Ficek | Pexels License | Yapraklı ayva, tek ürün |
+| `img/yemek/asma-yapragi-salamura.webp` | `asma-yapragi-salamura` | https://www.pexels.com/photo/pile-of-sarma-near-vine-leaf-on-table-5626933/ | tugay aydın | Pexels License | Asma yaprağı, tek ürün |
+| `img/yemek/lokum.webp` | `lokum` | https://www.pexels.com/photo/biscuits-and-sweets-on-brown-wooden-table-6184992/ | Mahmood Zaraei | Pexels License | Pudra şekerli lokum, tek ürün |
+| `img/yemek/lokum-fistikli.webp` | `lokum-fistikli` | https://www.pexels.com/photo/close-up-of-turkish-lokum-17255815/ | Ali Dashti | Pexels License | Fıstıklı lokum, tek ürün |
+| `img/yemek/boza.webp` | `boza` | https://www.pexels.com/photo/milk-cocktail-sprinkled-with-cinnamon-22882578/ | Fernando Capetillo | Pexels License | temsilî: fotoğrafta tarçınlı koyu içecek |
+| `img/yemek/sarap-beyaz.webp` | `sarap-beyaz` | https://www.pexels.com/photo/dynamic-wine-splash-in-clear-glass-30310253/ | Aurelijus U. | Pexels License | Kadehte beyaz şarap, tek ürün |
+| `img/yemek/alabalik-izgara.webp` | `alabalik-izgara` | https://www.pexels.com/photo/grilled-fish-with-rosemary-and-lime-garnish-37534678/ | Masuma Rahaman | Pexels License | temsilî: fotoğrafta ızgara balık, türü belirsiz |
+| `img/yemek/cipura-izgara.webp` | `cipura-izgara` | https://www.pexels.com/photo/grilled-fish-with-herbs-on-white-plate-36378586/ | Masuma Rahaman | Pexels License | temsilî: fotoğrafta ızgara balık, türü belirsiz |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 

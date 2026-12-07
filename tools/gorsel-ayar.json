@@ -1257,6 +1257,30 @@
       "ek": false,
       "alt": "Desenli tabakta salçalı fasulye, tam üstten",
       "duzeltme": 0.995
+    },
+    {
+      "id": "bulgur-pilavi",
+      "kaynak": "pexels-37146143",
+      "url": "https://images.pexels.com/photos/37146143/pexels-photo-37146143.jpeg",
+      "ek": false,
+      "alt": "Beyaz tabakta domatesli bulgur, tam üstten",
+      "daire": [
+        0.447,
+        0.29,
+        0.262
+      ]
+    },
+    {
+      "id": "asure",
+      "kaynak": "pexels-27349437",
+      "url": "https://images.pexels.com/photos/27349437/pexels-photo-27349437.jpeg",
+      "ek": false,
+      "alt": "Mavi kâsede incirli aşure, tam üstten",
+      "daire": [
+        0.4845,
+        0.6705,
+        0.3715
+      ]
     }
   ]
 }
