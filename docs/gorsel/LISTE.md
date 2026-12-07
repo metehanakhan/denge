@@ -7,7 +7,7 @@
 - **hafif tarif:** kaydın hafif hâli; ayrıntı sayfasında "Hafif hâli: −N kcal" kutusu bu tarife bağlanır. `*` KOÇ PAKETİ 1 tarifi (A'nın Sıra 5 dalı; G3 o dal birleşince bağlanır).
 - **durum:** tarif ✓ (uygulamada, ±%10 testli), foto ✓ (lisanslı, tek tip set) ya da foto bekliyor (tabak çizimi; `EKSIK.md`).
 
-Toplam 391 kayıt: 152 tarifli (152 tarifi yazılı), 239 fotoğraflı. Hafif tarif: 83 (19'u KOÇ PAKETİ 1).
+Toplam 420 kayıt: 152 tarifli (152 tarifi yazılı), 268 fotoğraflı. Hafif tarif: 83 (19'u KOÇ PAKETİ 1).
 
 ## Pilot (G2)
 
@@ -71,7 +71,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `pisi` | Pişi | tarifli | — | tarif ✓, foto ✓ |
 | `yulafli-kahvalti-kasesi` | Yulaflı kahvaltı kasesi (süt, meyve) | tarifli | `yulaf-lapasi` | tarif ✓, foto ✓ |
 
-## Ekmek & Tahıl (30: 6 tarifli, 24 fotoğraflı)
+## Ekmek & Tahıl (31: 6 tarifli, 25 fotoğraflı)
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
@@ -105,8 +105,9 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `misir-nisastasi` | Mısır nişastası | fotoğraflı | — | foto ✓ |
 | `tam-bugday-unu` | Tam buğday unu | fotoğraflı | — | foto ✓ |
 | `yufka` | Yufka (taze) | fotoğraflı | — | foto ✓ |
+| `tel-kadayif` | Tel kadayıf (hamur, çiğ) | fotoğraflı | — | foto bekliyor |
 
-## Et, Tavuk & Balık (46: 6 tarifli, 40 fotoğraflı)
+## Et, Tavuk & Balık (49: 6 tarifli, 43 fotoğraflı)
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
@@ -124,6 +125,8 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `kuzu-tandir` | Kuzu tandır | fotoğraflı | — | foto ✓ |
 | `kuzu-sis` | Kuzu şiş kebap | fotoğraflı | — | foto ✓ |
 | `adana-kebap` | Adana kebap | fotoğraflı | — | foto ✓ |
+| `urfa-kebap` | Urfa kebap | fotoğraflı | — | foto bekliyor |
+| `patlican-kebap` | Patlıcan kebap | fotoğraflı | — | foto bekliyor |
 | `dana-kiyma` | Dana kıyma (pişmiş, orta yağlı) | fotoğraflı | — | foto ✓ |
 | `dana-kiyma-yagsiz` | Dana kıyma (pişmiş, yağsız) | fotoğraflı | — | foto ✓ |
 | `dana-biftek` | Dana bonfile / biftek (ızgara) | fotoğraflı | — | foto ✓ |
@@ -132,6 +135,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `doner-et` | Et döner (porsiyon eti) | fotoğraflı | — | foto ✓ |
 | `doner-tavuk` | Tavuk döner (porsiyon eti) | fotoğraflı | — | foto ✓ |
 | `kuzu-ciger` | Ciğer (ızgara/tava) | fotoğraflı | — | foto ✓ |
+| `ciger-sis` | Ciğer şiş (kuyruk yağlı) | fotoğraflı | — | foto bekliyor |
 | `kavurma` | Kavurma | tarifli | — | tarif ✓, foto ✓ |
 | `sucuk` | Sucuk | fotoğraflı | — | foto ✓ |
 | `pastirma` | Pastırma | fotoğraflı | — | foto ✓ |
@@ -371,7 +375,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `sarap-kirmizi` | Şarap (kırmızı) | fotoğraflı | — | foto ✓ |
 | `sarap-beyaz` | Şarap (beyaz) | fotoğraflı | — | foto ✓ |
 
-## Fast Food & Dışarıda (30: 25 tarifli, 5 fotoğraflı)
+## Fast Food & Dışarıda (55: 25 tarifli, 30 fotoğraflı)
 
 | id | Ad | Tür | Hafif tarif | Durum |
 |---|---|---|---|---|
@@ -405,6 +409,31 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `kofte-ekmek` | Köfte ekmek | tarifli | — | tarif ✓, foto ✓ |
 | `simit-tost` | Kaşarlı simit tost | tarifli | — | tarif ✓, foto ✓ |
 | `durum-tavuk-sis` | Tavuk şiş dürüm | tarifli | `ev-tavuk-durum`* | tarif ✓, foto ✓ |
+| `adana-porsiyon` | Adana kebap porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `adana-porsiyon-pilavli` | Adana kebap porsiyon (pilavlı) | fotoğraflı | — | foto bekliyor |
+| `adana-durum` | Adana dürüm | fotoğraflı | — | foto bekliyor |
+| `adana-ekmek` | Adana ekmek arası (yarım ekmek) | fotoğraflı | — | foto bekliyor |
+| `urfa-porsiyon` | Urfa kebap porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `urfa-porsiyon-pilavli` | Urfa kebap porsiyon (pilavlı) | fotoğraflı | — | foto bekliyor |
+| `urfa-durum` | Urfa dürüm | fotoğraflı | — | foto bekliyor |
+| `urfa-ekmek` | Urfa ekmek arası (yarım ekmek) | fotoğraflı | — | foto bekliyor |
+| `tavuk-sis-porsiyon` | Tavuk şiş porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `tavuk-sis-porsiyon-pilavli` | Tavuk şiş porsiyon (pilavlı) | fotoğraflı | — | foto bekliyor |
+| `tavuk-sis-ekmek` | Tavuk şiş ekmek arası (yarım ekmek) | fotoğraflı | — | foto bekliyor |
+| `kuzu-sis-porsiyon` | Kuzu şiş porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `kuzu-sis-porsiyon-pilavli` | Kuzu şiş porsiyon (pilavlı) | fotoğraflı | — | foto bekliyor |
+| `kuzu-sis-durum` | Kuzu şiş dürüm | fotoğraflı | — | foto bekliyor |
+| `ciger-porsiyon` | Ciğer şiş porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `ciger-durum` | Ciğer dürüm | fotoğraflı | — | foto bekliyor |
+| `kanat-porsiyon` | Tavuk kanat porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `pirzola-porsiyon` | Kuzu pirzola porsiyon (lavaş, köz) | fotoğraflı | — | foto bekliyor |
+| `kofte-porsiyon` | Izgara köfte porsiyon (pilav, köz) | fotoğraflı | — | foto bekliyor |
+| `kofte-durum` | Köfte dürüm | fotoğraflı | — | foto bekliyor |
+| `beyti-sarma` | Beyti sarma (yoğurtlu, domates soslu) | fotoğraflı | — | foto bekliyor |
+| `ali-nazik` | Ali Nazik kebap | fotoğraflı | — | foto bekliyor |
+| `tavuk-iskender` | Tavuk iskender | fotoğraflı | — | foto bekliyor |
+| `yarim-ekmek-tavuk-doner` | Yarım ekmek tavuk döner | fotoğraflı | — | foto bekliyor |
+| `pilav-ustu-tavuk-doner` | Pilav üstü tavuk döner | fotoğraflı | — | foto bekliyor |
 
 ## Tatlılar (27: 19 tarifli, 8 fotoğraflı)
 
@@ -495,84 +524,84 @@ Tarif kendisi zaten tarifli; yalnız kapak fotoğrafı gerekir. Aynı yemeğin k
 |---|---|---|---|---|
 | `menemen` | Menemen (1 tatlı kaşığı yağ) | kahvalti | `menemen` | foto ✓ |
 | `yulaf-lapasi` | Muzlu cevizli yulaf lapası | kahvalti | `yulaf-lapasi`, `yulafli-kahvalti-kasesi` | foto ✓ |
-| `sebzeli-omlet` | Ispanaklı mantarlı omlet | kahvalti | `omlet-sade`, `omlet-peynirli` | foto bekliyor |
-| `lorlu-tabak` | Lorlu kahvaltı tabağı | kahvalti | — | foto bekliyor |
-| `klasik-hafif` | Klasik kahvaltı (hafif) | kahvalti | — | foto bekliyor |
-| `suzme-kase` | Çilekli süzme yoğurt kasesi | kahvalti | — | foto bekliyor |
-| `ispanakli-yumurta` | Ispanaklı yumurta | kahvalti | — | foto bekliyor |
+| `sebzeli-omlet` | Ispanaklı mantarlı omlet | kahvalti | `omlet-sade`, `omlet-peynirli` | foto ✓ |
+| `lorlu-tabak` | Lorlu kahvaltı tabağı | kahvalti | — | foto ✓ |
+| `klasik-hafif` | Klasik kahvaltı (hafif) | kahvalti | — | foto ✓ |
+| `suzme-kase` | Çilekli süzme yoğurt kasesi | kahvalti | — | foto ✓ |
+| `ispanakli-yumurta` | Ispanaklı yumurta | kahvalti | — | foto ✓ |
 | `peynirli-tost` | Tam buğday peynirli tost | kahvalti | `tost-kasarli` | foto ✓ |
 | `firin-mucver` | Fırında mücver | kahvalti | `mucver` | foto ✓ |
-| `yumurtali-durum` | Yumurtalı lavaş dürüm | kahvalti | — | foto bekliyor |
+| `yumurtali-durum` | Yumurtalı lavaş dürüm | kahvalti | — | foto ✓ |
 | `firin-borek-ispanak`* | Fırında ıspanaklı lorlu börek | kahvalti | `ispanakli-borek` | foto ✓ |
-| `lavas-gozleme`* | Tavada lavaş gözleme (peynirli ıspanaklı) | kahvalti | `gozleme-ispanakli`, `gozleme-peynirli` | foto bekliyor |
-| `cilbir-hafif`* | Çılbır (hafif) | kahvalti | — | foto bekliyor |
+| `lavas-gozleme`* | Tavada lavaş gözleme (peynirli ıspanaklı) | kahvalti | `gozleme-ispanakli`, `gozleme-peynirli` | foto ✓ |
+| `cilbir-hafif`* | Çılbır (hafif) | kahvalti | — | foto ✓ |
 | `mercimek-corbasi` | Mercimek çorbası (az yağlı) | ana | `mercimek-corbasi` | foto ✓ |
-| `firin-karniyarik` | Fırında karnıyarık | ana | `karniyarik` | foto bekliyor |
-| `taze-fasulye` | Zeytinyağlı taze fasulye (2 yk yağ) | ana | `zeytinyagli-taze-fasulye`, `etli-taze-fasulye` | foto bekliyor |
+| `firin-karniyarik` | Fırında karnıyarık | ana | `karniyarik` | foto ✓ |
+| `taze-fasulye` | Zeytinyağlı taze fasulye (2 yk yağ) | ana | `zeytinyagli-taze-fasulye`, `etli-taze-fasulye` | foto ✓ |
 | `tavuk-sote` | Mantarlı tavuk sote | ana | `tavuk-sote` | foto ✓ |
 | `mercimek-koftesi` | Mercimek köftesi | ana | `mercimek-koftesi` | foto ✓ |
-| `firin-kofte` | Fırında köfte ve sebze | ana | `izgara-kofte` | foto bekliyor |
-| `tavuklu-bulgur` | Tavuklu bulgur pilavı | ana | `tavuklu-pilav-ev` | foto bekliyor |
+| `firin-kofte` | Fırında köfte ve sebze | ana | `izgara-kofte` | foto ✓ |
+| `tavuklu-bulgur` | Tavuklu bulgur pilavı | ana | `tavuklu-pilav-ev` | foto ✓ |
 | `ton-salata` | Ton balıklı nohutlu salata | ana | — | foto ✓ |
 | `firin-tavuk` | Fırında tavuk ve sebze | ana | `firin-tavuk-sebzeli`, `firin-tavuk-patates` | foto ✓ |
-| `nohut-yemegi` | Nohut yemeği (etsiz) | ana | `nohut-yemegi` | foto bekliyor |
+| `nohut-yemegi` | Nohut yemeği (etsiz) | ana | `nohut-yemegi` | foto ✓ |
 | `kuru-fasulye` | Kuru fasulye (az yağlı) | ana | `kuru-fasulye` | foto ✓ |
 | `yesil-mercimek` | Bulgurlu yeşil mercimek | ana | `yesil-mercimek-yemegi` | foto ✓ |
 | `tavuk-salata` | Izgara tavuklu salata | ana | — | foto ✓ |
-| `firin-somon` | Fırında somon ve brokoli | ana | — | foto bekliyor |
-| `levrek-bugulama` | Levrek buğulama | ana | — | foto bekliyor |
-| `kiymali-ispanak` | Kıymalı ıspanak (az yağlı) | ana | `ispanak-kiymali` | foto bekliyor |
-| `zeytinyagli-pirasa` | Zeytinyağlı pırasa | ana | `zeytinyagli-pirasa` | foto bekliyor |
-| `karnabahar-nohut` | Fırında karnabahar ve nohut | ana | — | foto bekliyor |
+| `firin-somon` | Fırında somon ve brokoli | ana | — | foto ✓ |
+| `levrek-bugulama` | Levrek buğulama | ana | — | foto ✓ |
+| `kiymali-ispanak` | Kıymalı ıspanak (az yağlı) | ana | `ispanak-kiymali` | foto ✓ |
+| `zeytinyagli-pirasa` | Zeytinyağlı pırasa | ana | `zeytinyagli-pirasa` | foto ✓ |
+| `karnabahar-nohut` | Fırında karnabahar ve nohut | ana | — | foto ✓ |
 | `tavuk-sis` | Yoğurtlu tavuk şiş (fırın) | ana | `tavuk-sis` | foto ✓ |
-| `etli-turlu` | Etli türlü (hafif) | ana | `turlu` | foto bekliyor |
+| `etli-turlu` | Etli türlü (hafif) | ana | `turlu` | foto ✓ |
 | `tavuklu-sebze-corbasi` | Tavuklu sebze çorbası | ana | `sebze-corbasi` | foto ✓ |
 | `ton-makarna` | Ton balıklı makarna salatası | ana | — | foto ✓ |
-| `yayla-corbasi` | Yayla çorbası (light) | ana | `yayla-corbasi` | foto bekliyor |
-| `barbunya-pilaki` | Barbunya pilaki | ana | `barbunya` | foto bekliyor |
+| `yayla-corbasi` | Yayla çorbası (light) | ana | `yayla-corbasi` | foto ✓ |
+| `barbunya-pilaki` | Barbunya pilaki | ana | `barbunya` | foto ✓ |
 | `lavas-lahmacun`* | Lavaş lahmacun (ev usulü) | ana | `lahmacun` | foto ✓ |
 | `ev-mantisi-hafif`* | Ev mantısı (tam buğday, hafif sos) | ana | `manti` | foto ✓ |
 | `zeytinyagli-sarma-hafif`* | Zeytinyağlı yaprak sarma (2 yk yağ) | ana | `zeytinyagli-sarma` | foto ✓ |
 | `biber-dolma-etli`* | Etli biber dolması (az pirinçli) | ana | `biber-dolma` | foto ✓ |
-| `lahana-sarma-etli`* | Etli lahana sarması | ana | `lahana-sarmasi` | foto bekliyor |
-| `imam-bayildi-firin`* | Fırında imam bayıldı (kızartmasız) | ana | `imam-bayildi` | foto bekliyor |
+| `lahana-sarma-etli`* | Etli lahana sarması | ana | `lahana-sarmasi` | foto ✓ |
+| `imam-bayildi-firin`* | Fırında imam bayıldı (kızartmasız) | ana | `imam-bayildi` | foto ✓ |
 | `ezogelin-hafif`* | Ezogelin çorbası | ana | `ezogelin` | foto ✓ |
 | `ev-tavuk-durum`* | Ev usulü tavuk dürüm | ana | `durum-doner-tavuk`, `durum-tavuk-sis` | foto ✓ |
-| `hunkar-hafif`* | Hünkâr beğendi (hafif beğendi) | ana | `hunkar-begendi` | foto bekliyor |
+| `hunkar-hafif`* | Hünkâr beğendi (hafif beğendi) | ana | `hunkar-begendi` | foto ✓ |
 | `izmir-kofte-firin`* | Fırında İzmir köfte | ana | — | foto ✓ |
-| `tas-kebabi-hafif`* | Tas kebabı (patatesli) | ana | `tas-kebabi` | foto bekliyor |
-| `musakka-firin`* | Fırında musakka (kızartmasız) | ana | `musakka` | foto bekliyor |
+| `tas-kebabi-hafif`* | Tas kebabı (patatesli) | ana | `tas-kebabi` | foto ✓ |
+| `musakka-firin`* | Fırında musakka (kızartmasız) | ana | `musakka` | foto ✓ |
 | `cig-kofte-ev`* | Ev yapımı etsiz çiğ köfte | ana | `cig-kofte`, `cig-kofte-durum` | foto ✓ |
-| `elmali-yogurt` | Tarçınlı elmalı yoğurt | ara | — | foto bekliyor |
-| `leblebi-mandalina` | Leblebi ve mandalina | ara | — | foto bekliyor |
+| `elmali-yogurt` | Tarçınlı elmalı yoğurt | ara | — | foto ✓ |
+| `leblebi-mandalina` | Leblebi ve mandalina | ara | — | foto ✓ |
 | `humus-havuc` | Humus ve havuç çubukları | ara | — | foto ✓ |
-| `kefir-badem` | Kefir ve badem | ara | — | foto bekliyor |
-| `cilekli-kefir` | Çilekli kefir smoothie | ara | — | foto bekliyor |
-| `peynirli-ekmek` | Peynirli domatesli ekmek | ara | — | foto bekliyor |
-| `yumurta-salatalik` | Haşlanmış yumurta ve salatalık | ara | — | foto bekliyor |
-| `suzme-cevizli` | Ballı cevizli süzme yoğurt | ara | — | foto bekliyor |
+| `kefir-badem` | Kefir ve badem | ara | — | foto ✓ |
+| `cilekli-kefir` | Çilekli kefir smoothie | ara | — | foto ✓ |
+| `peynirli-ekmek` | Peynirli domatesli ekmek | ara | — | foto ✓ |
+| `yumurta-salatalik` | Haşlanmış yumurta ve salatalık | ara | — | foto ✓ |
+| `suzme-cevizli` | Ballı cevizli süzme yoğurt | ara | — | foto ✓ |
 | `firin-sutlac-az-sekerli`* | Fırın sütlaç (az şekerli) | ara | `sutlac` | foto ✓ |
-| `kabak-tatlisi-az-sekerli`* | Kabak tatlısı (az şekerli, cevizli) | ara | — | foto bekliyor |
-| `firin-elma`* | Fırında tarçınlı elma | ara | — | foto bekliyor |
-| `yan-ekmek` | Tam buğday ekmeği (1 dilim) | yan | — | foto bekliyor |
-| `bulgur-pilavi` | Bulgur pilavı (az yağlı) | yan | `bulgur-pilavi` | foto bekliyor |
+| `kabak-tatlisi-az-sekerli`* | Kabak tatlısı (az şekerli, cevizli) | ara | — | foto ✓ |
+| `firin-elma`* | Fırında tarçınlı elma | ara | — | foto ✓ |
+| `yan-ekmek` | Tam buğday ekmeği (1 dilim) | yan | — | foto ✓ |
+| `bulgur-pilavi` | Bulgur pilavı (az yağlı) | yan | `bulgur-pilavi` | foto ✓ |
 | `coban-salata` | Çoban salata (1 tatlı kaşığı yağ) | yan | `coban-salata` | foto ✓ |
 | `cacik` | Cacık | yan | `cacik` | foto ✓ |
-| `yogurt-kase` | Yoğurt (1 kase, light) | yan | — | foto bekliyor |
+| `yogurt-kase` | Yoğurt (1 kase, light) | yan | — | foto ✓ |
 | `yesil-salata` | Limonlu yeşil salata | yan | — | foto ✓ |
-| `semizotu` | Yoğurtlu semizotu | yan | — | foto bekliyor |
+| `semizotu` | Yoğurtlu semizotu | yan | — | foto ✓ |
 | `kisir` | Kısır | yan | `kisir` | foto ✓ |
-| `yan-elma` | Elma (1 adet) | yan | — | foto bekliyor |
-| `yan-mandalina` | Mandalina (1 adet) | yan | — | foto bekliyor |
+| `yan-elma` | Elma (1 adet) | yan | — | foto ✓ |
+| `yan-mandalina` | Mandalina (1 adet) | yan | — | foto ✓ |
 | `yan-sogus` | Domates ve salatalık | yan | — | foto ✓ |
-| `yan-zeytin` | Yeşil zeytin (5 adet) | yan | — | foto bekliyor |
-| `yan-yumurta` | Haşlanmış yumurta (1 adet) | yan | — | foto bekliyor |
-| `yan-peynir` | Beyaz peynir (light, 1 dilim) | yan | — | foto bekliyor |
-| `yan-ayran` | Ayran (1 bardak) | yan | — | foto bekliyor |
+| `yan-zeytin` | Yeşil zeytin (5 adet) | yan | — | foto ✓ |
+| `yan-yumurta` | Haşlanmış yumurta (1 adet) | yan | — | foto ✓ |
+| `yan-peynir` | Beyaz peynir (light, 1 dilim) | yan | — | foto ✓ |
+| `yan-ayran` | Ayran (1 bardak) | yan | — | foto ✓ |
 | `yan-pirinc` | Sade pirinç (az tuzlu haşlama) | yan | — | foto ✓ |
-| `yan-patates` | Haşlanmış patates (1 adet) | yan | — | foto bekliyor |
-| `yan-muz` | Muz (1 adet) | yan | — | foto bekliyor |
-| `yan-sut` | Süt (1 bardak, yarım yağlı) | yan | — | foto bekliyor |
-| `yan-ceviz` | Ceviz (3 adet) | yan | — | foto bekliyor |
-| `yan-kayisi` | Kuru kayısı (4 adet) | yan | — | foto bekliyor |
-| `yan-badem` | Badem (10 adet) | yan | — | foto bekliyor |
+| `yan-patates` | Haşlanmış patates (1 adet) | yan | — | foto ✓ |
+| `yan-muz` | Muz (1 adet) | yan | — | foto ✓ |
+| `yan-sut` | Süt (1 bardak, yarım yağlı) | yan | — | foto ✓ |
+| `yan-ceviz` | Ceviz (3 adet) | yan | — | foto ✓ |
+| `yan-kayisi` | Kuru kayısı (4 adet) | yan | — | foto ✓ |
+| `yan-badem` | Badem (10 adet) | yan | — | foto ✓ |

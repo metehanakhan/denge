@@ -316,6 +316,8 @@ export const YEMEK_GORSELLERI = {
   'balik-ekmek': { alt: 'Balık ekmek, tek ürün', foto: 'Benreis', lisans: 'CC BY 3.0', urun: true },
   hardal: { alt: 'Sos kabında Dijon hardalı, tam üstten', foto: 'Andy Li', lisans: 'CC0', urun: true },
   kaymak: { alt: 'Kâsede kaymak, tam üstten', foto: 'Acabashi', lisans: 'CC BY-SA 4.0', urun: true, temsili: true },
+  'dil-peyniri': { alt: 'Cam kapta katlanmış dil peyniri', foto: 'E4024', lisans: 'CC BY-SA 4.0', urun: true },
+  'tahin-helvasi': { alt: 'Dilimlenmiş tahin helvası', foto: 'E4024', lisans: 'CC BY-SA 4.0', urun: true },
   // Ürün seti sonu
   simit: { alt: 'Beyaz tabakta simit, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'tavuk-but-izgara': { alt: 'Desenli tabakta pilav üstünde ızgara tavuk, tam üstten', foto: 'J KREATOR', temsili: true },
@@ -374,12 +376,10 @@ export const YEMEK_GORSELLERI = {
   'kasar-light': { dosya: 'kasar-peyniri' }, // temsilî: sarı peynir
   'proteinli-puding': { dosya: 'puding' }, // temsilî: çikolatalı puding
   'ispanak-kiymali': { alt: 'Tabakta yoğurtlu ıspanak yemeği, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
-  'dil-peyniri': { alt: 'Tabakta dil peyniri, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   kuskus: { alt: 'Tabakta kuskus, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0' },
   'kuzu-tandir': { alt: 'Tabakta fırın kuzu ve sebze, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta fırında kuzu
   'kuzu-ciger': { alt: 'Tabakta ciğer tava, tam üstten', foto: 'CeeGee', lisans: 'CC BY-SA 4.0' },
   'kuru-uzum': { alt: 'Tabakta kuru üzüm, tam üstten', foto: 'Jacek Halicki', lisans: 'CC BY-SA 4.0' },
-  'tahin-helvasi': { alt: 'Tabakta tahin helvası, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   mayonez: { alt: 'Cam kâsede mayonez, tam üstten', foto: 'Stacy Spensley', lisans: 'CC BY 2.0' },
   'soya-sosu': { alt: 'Cam kâsede soya sosu, tam üstten', foto: '국립국어원', lisans: 'CC BY-SA 2.0 kr' },
   'domates-salcasi': { alt: 'Kâsede domates salçası, tam üstten', foto: 'Lajmmoore', lisans: 'CC BY-SA 4.0' },

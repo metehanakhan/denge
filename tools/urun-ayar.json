@@ -1312,6 +1312,30 @@
       "alt": "Kâsede kaymak, tam üstten",
       "temsili": true,
       "not": "temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı"
+    },
+    {
+      "id": "dil-peyniri",
+      "kaynak": "commons-bal-kesir-dil-peyniri-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "model": "birefnet-general-lite",
+      "tek": true,
+      "alt": "Cam kapta katlanmış dil peyniri",
+      "not": "7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu)"
+    },
+    {
+      "id": "tahin-helvasi",
+      "kaynak": "commons-tahin-helva-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "model": "birefnet-general-lite",
+      "tek": true,
+      "alt": "Dilimlenmiş tahin helvası",
+      "not": "7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu)"
     }
   ]
 }
