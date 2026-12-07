@@ -538,7 +538,7 @@ async function guncellemeDenetle() {
 }
 
 // ---------- Hatırlatmalar ----------
-async function hatirlatmaAc() {
+export async function hatirlatmaAc() {
   const destek = bildirimDestegi();
   const d = destek ? await izinDurumu() : { destek: false };
   const ay = hatirlatmaAyarlari();

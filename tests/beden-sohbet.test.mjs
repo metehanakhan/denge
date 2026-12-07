@@ -304,8 +304,8 @@ test('sayı ile birim ve aralık satır sonunda bölünmez (birimBag): cevap met
 });
 
 test('asistan adı tek sabitte; ekler ünlü uyumuyla, ad değişse de doğru; adıyla seslenmek anlamı değiştirmez', async () => {
-  assert.equal(S.ASISTAN_ADI, 'Kiloa Asistan');
-  assert.equal(S.adEki('yonelme'), "Kiloa Asistan'a");
+  assert.equal(S.ASISTAN_ADI, 'Mebra');
+  assert.equal(S.adEki('yonelme'), "Mebra'ya");
   // Ad değişince metinler bozulmasın: başka adlarla ekler
   for (const [ad, ye, de, den] of [['Terzi', "Terzi'ye", "Terzi'de", "Terzi'den"], ['Mezura', "Mezura'ya", "Mezura'da", "Mezura'dan"], ['Ölçü', "Ölçü'ye", "Ölçü'de", "Ölçü'den"], ['Makas', "Makas'a", "Makas'ta", "Makas'tan"]]) {
     assert.equal(S.adEki('yonelme', ad), ye); assert.equal(S.adEki('bulunma', ad), de); assert.equal(S.adEki('ayrilma', ad), den);
@@ -313,8 +313,8 @@ test('asistan adı tek sabitte; ekler ünlü uyumuyla, ad değişse de doğru; a
     assert.match(S.dusunuyorMetni(ad), new RegExp(`^${ad} düşünüyor…$`));
     assert.match(S.karsilamaVerisi(kur(), { ad, ...SAAT }).alt, new RegExp(`^Ben ${ad}\\. `));
   }
-  // Ad metinlere gömülü değil: sohbet dosyalarında adın düz yazımı yalnız asistanTop.js'teki sabitte
-  for (const f of ['js/bedenSohbet.js', 'js/bedenSohbetEkran.js', 'js/bedenEkran.js']) {
+  // Ad metinlere gömülü değil: sohbet dosyalarında adın düz yazımı yalnız asistanAd.js'teki sabitte
+  for (const f of ['js/bedenSohbet.js', 'js/mebra.js', 'js/mebraEkran.js', 'js/mebraTop.js', 'js/mebraKart.js', 'js/bedenEkran.js']) {
     const kod = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
     assert.ok(!kod.replace(/^\s*\/\/.*$/gm, '').includes(S.ASISTAN_ADI), `${f}: ad düz yazılmış`);
   }

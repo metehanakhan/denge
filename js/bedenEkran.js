@@ -475,7 +475,7 @@ function giysiBolumu(s) {
 // Beden asistanı sohbeti girişi (BEDEN_SOHBET.md §2): asistanın en üstünde; ekran tembel yüklenir
 export const sohbetGirisi = () => `<button type="button" class="ub-giris bs-giris" data-sohbet-ac>${simgeKutusu('yardim', 44)}<span class="ub-giris-yazi"><b>Asistana sor</b><span>“Zara'da bedenim ne?” gibi yaz</span></span>${ikon('sag', 'k')}</button>`;
 export function bedenSohbetiAc(secenek = {}) {
-  return import('./bedenSohbetEkran.js').then((m) => m.bedenSohbetAc(secenek));
+  return import('./mebraTop.js').then((m) => m.sohbetiAc(secenek));
 }
 const urunBakGirisi = () => `<button type="button" class="ub-giris" data-urune-bak>${simgeKutusu('aski', 44, { r1: '#FF9A6B', r2: '#FF5E62' })}<span class="ub-giris-yazi"><b>Bu ürüne bak</b><span>Ürünün ölçüsüyle bedenini bul</span></span>${ikon('sag', 'k')}</button>`;
 // "Bu ürüne bak" alt sayfası (asistan ve hızlı menü aynı yoldan açar; ekran tembel yüklenir)
@@ -582,7 +582,7 @@ export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
 }
 
 // ---------- Kendi tablonu ekle / düzelt ----------
-// Sohbetten (bedenSohbetEkran) "Kendi tablonu ekle": boş tabloyla düzenleyici
+// Sohbetten (mebraEkran) "Kendi tablonu ekle": boş tabloyla düzenleyici
 export const tabloEkleAc = ({ tur = 'ust', marka = '' } = {}, sonra = () => {}) => tabloDuzenleAc({ id: null, marka, tur, cins: cins(), bedenler: [] }, sonra);
 function tabloDuzenleAc(t0, sonra) {
   const t = JSON.parse(JSON.stringify(t0));

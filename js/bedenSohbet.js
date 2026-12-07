@@ -18,9 +18,9 @@ import {
 import { kisaAd, kopruMetni, tarihYazisi, sinirdaMetni, GIZLI, tavsiyeSeviyesi, TAKVIM_TURLERI } from './bedenTakvimEkran.js';
 import { ondalik, ondalikSabit, tarihYaz } from './ui.js';
 
-// Asistanın adı tek yerde: js/asistanTop.js (ASISTAN_ADI). Burada yeniden dışa açılır; ekler ünlü uyumuyla adEki'yle
-// üretilir ("Kiloa Asistan'a"), ad değişince hiçbir metin bozulmaz (tests/beden-sohbet.test.mjs başka adlarla dener).
-import { ASISTAN_ADI } from './asistanTop.js';
+// Asistanın adı tek yerde: js/asistanAd.js (ASISTAN_ADI). Burada yeniden dışa açılır; ekler ünlü uyumuyla adEki'yle
+// üretilir ("Mebra'ya"), ad değişince hiçbir metin bozulmaz (tests/beden-sohbet.test.mjs başka adlarla dener).
+import { ASISTAN_ADI } from './asistanAd.js';
 export { ASISTAN_ADI };
 // tur: 'yonelme' (Kiloa Asistan'a), 'bulunma' (Kiloa Asistan'da), 'ayrilma' (Kiloa Asistan'dan); boş: yalın ad
 export const adEki = (tur = '', ad = ASISTAN_ADI) => ({ yonelme: yonelmeEki, bulunma: bulunmaEki, ayrilma: ayrilmaEki }[tur]?.(ad) ?? ad);
@@ -77,7 +77,7 @@ export function kokEslesir(kelime, kok) {
 const desen = (kalip) => new RegExp(`(?:^| )${kalip.replace(/ /g, ' ')}[a-z]{0,6}(?= |$)`);
 const ifadeVar = (n, ifade) => desen(ifade).test(n);
 // Bir anahtar: boşluklu ise ifade (son kelimeye ek payı), değilse kelime kökü
-function anahtarVar(v, k) {
+export function anahtarVar(v, k) {
   if (k instanceof RegExp) return k.test(v.n);
   if (k.includes(' ')) return ifadeVar(v.n, k);
   return v.t.some((x) => kokEslesir(x, k));
@@ -272,6 +272,8 @@ SOZLUK = [...new Set([
   ...Object.values(TUR_DESEN).flatMap((l) => l.filter((k) => typeof k === 'string' && !k.includes(' '))),
   ...Object.values(TAKMA_AD).flat().filter((k) => !k.includes(' ')), 'zara', 'mango', 'koton', 'asos', 'kilo', 'kiloma', 'boyum', 'boyuma',
 ])];
+// Mebra (js/mebra.js) kendi anahtar köklerini de sözlüğe ekler: bilinen kelimeye hata payı uygulanmaz
+export function sozlugeEkle(l) { SOZLUK = [...new Set([...SOZLUK, ...l.filter((k) => typeof k === 'string' && !k.includes(' '))])]; }
 // Varlıkların niyet puanına katkısı (saf)
 const GELECEK = /(olursam|olunca|inince|dusunce|dusersem|verirsem|indigimde|olsam|olsaydim|kiloda|kiloya|inersem|olacagim zaman)/;
 export function puanla(v) {
