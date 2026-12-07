@@ -2,6 +2,7 @@
 # Kullanım (depo kökünden): python tools/urun-hazirla.py [id ...]
 #   Ayar: tools/urun-ayar.json → {id, no, slug, foto, mod, daire?} (malzeme-ayar ile aynı alanlar) ya da
 #         {id, malzeme: '<malzeme id>'}: malzeme setindeki kaynağı ve kesimi kullanır (bir domates her yerde aynı domates).
+#   Commons kaynağı: {id, kaynak: 'commons-…', sayfa, foto, lisans, mod} (kaynak dosyası gorsel-kaynak/ altında).
 #   mod 'nesne': beyaz zeminde tek ürün, rembg (isnet-general-use) ile dekupe; mod 'daire': kâsede ya da tabakta.
 # Ortak ölçek: ürünün uzun kenarı ya da kâse çapı karenin %72'si, ortada; tabak setiyle aynı yumuşak gölge (sağ alt).
 # Çıktılar: img/yemek/<id>.webp (1200 px, ≤120 KB), img/yemek/k/<id>.webp (400 px, ≤25 KB); zemin CSS'ten (saydam).
@@ -28,8 +29,20 @@ def kaydet(im, yol, sinir):
 
 
 def hazirla(m):
-    im = mh.kaynak(m)
+    if m.get('kaynak'):  # Wikimedia Commons: gorsel-kaynak/<kaynak>.jpg (yemek setiyle aynı indirme), maske adı kaynaktan
+        im = Image.open(os.path.join(KOK, 'gorsel-kaynak', m['kaynak'] + '.jpg')).convert('RGB')
+        m = dict(m, no=m['kaynak'])
+    else:
+        im = mh.kaynak(m)
     a = mh.nesne_maske(im, m) if m['mod'] == 'nesne' else mh.daire_maske(im, m)
+    import cv2
+    if m.get('ac'):  # ince artıkları (kulp gölgesi, tel gibi) morfolojik açmayla sil; değer piksel cinsinden çekirdek
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (m['ac'], m['ac']))
+        a = a * (cv2.morphologyEx((a > 0.5).astype(np.uint8), cv2.MORPH_OPEN, k) > 0)
+    if m.get('tek'):  # yalnız en büyük parça (yanındaki tahta, bıçak gibi artıkları at)
+        n, et, st, _ = cv2.connectedComponentsWithStats((a > 0.5).astype(np.uint8))
+        if n > 2:
+            a = a * (et == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])))
     ys, xs = np.where(a > 0.5)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     uzun = max(x1 - x0, y1 - y0)

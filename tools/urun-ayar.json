@@ -1241,6 +1241,35 @@
       "alt": "Etiketsiz içecek kutusu, tek ürün",
       "temsili": true,
       "not": "temsilî: fotoğrafta etiketsiz kutu içecek"
+    },
+    {
+      "id": "gofret",
+      "kaynak": "commons-2023-wafle-waniliowe-wawel-bez-dodatku-cukru-2-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:2023_Wafle_waniliowe_Wawel_bez_dodatku_cukru_(2).jpg",
+      "foto": "Jacek Halicki",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Gofret, tek ürün"
+    },
+    {
+      "id": "kakaolu-sut",
+      "kaynak": "commons-chocolate-milk-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Chocolate_milk.JPG",
+      "foto": "stevepb",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Bardakta kakaolu süt, tek ürün",
+      "tek": true,
+      "ac": 31
+    },
+    {
+      "id": "balik-ekmek",
+      "kaynak": "commons-balik-ekmek-galata-bridge-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG",
+      "foto": "Benreis",
+      "lisans": "CC BY 3.0",
+      "mod": "nesne",
+      "alt": "Balık ekmek, tek ürün"
     }
   ]
 }

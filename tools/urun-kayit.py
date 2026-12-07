@@ -12,9 +12,11 @@ for u in ayar:
     k = dict(malz[u['malzeme']], **{'id': u['id']}) if u.get('malzeme') else u
     alt = u.get('alt') or f"{ad[u['id']]}, tek ürün"
     anahtar = u['id'] if re.fullmatch(r'[a-z]+', u['id']) else f"'{u['id']}'"
-    satir.append(f"  {anahtar}: {{ alt: '{q(alt)}', foto: '{q(k['foto'])}', urun: true" + (", temsili: true" if u.get('temsili') else '') + " },")
-    sayfa = f"https://www.pexels.com/photo/{k['slug']}-{k['no']}/"
-    tablo.append(f"| `img/yemek/{u['id']}.webp` | `{u['id']}` | {sayfa} | {k['foto']} | Pexels License | {u.get('not') or ('malzeme setiyle aynı fotoğraf' if u.get('malzeme') else alt)} |")
+    lisans = k.get('lisans')  # yalnız Commons kaynaklılarda; Pexels'te alan yok
+    satir.append(f"  {anahtar}: {{ alt: '{q(alt)}', foto: '{q(k['foto'])}'" + (f", lisans: '{q(lisans)}'" if lisans else '') + ", urun: true"
+                 + (", temsili: true" if u.get('temsili') else '') + " },")
+    sayfa = k.get('sayfa') or f"https://www.pexels.com/photo/{k['slug']}-{k['no']}/"
+    tablo.append(f"| `img/yemek/{u['id']}.webp` | `{u['id']}` | {sayfa} | {k['foto']} | {lisans or 'Pexels License'} | {u.get('not') or ('malzeme setiyle aynı fotoğraf' if u.get('malzeme') else alt)} |")
 g = os.path.join(KOK, 'js', 'yemekGorsel.js'); s = open(g, encoding='utf-8').read()
 BAS, SON = '  // Ürün seti (otomatik: tools/urun-kayit.py)\n', '  // Ürün seti sonu\n'
 blok = BAS + '\n'.join(satir) + '\n' + SON
@@ -27,7 +29,8 @@ open(g, 'w', encoding='utf-8', newline='\n').write(s)
 k = os.path.join(KOK, 'docs', 'gorsel', 'KAYNAKLAR.md'); t = open(k, encoding='utf-8').read()
 TB = '## Ürün seti (tek ürünler)'
 metin = (TB + ", indirme tarihi 7 Aralık 2026\n\nEkmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme setiyle aynı dilde: arka planı silinmiş ürün, "
-         "ortada, ortak gölge, uygulamanın zemininde (`tools/urun-hazirla.py`). Malzeme setinden gelenler aynı fotoğraftır.\n\n"
+         "ortada, ortak gölge, uygulamanın zemininde (`tools/urun-hazirla.py`). Malzeme setinden gelenler aynı fotoğraftır. "
+         "Wikimedia Commons kaynaklılar satırdaki CC lisansıyla; uyarlama yalnız dekupe, ölçek ve gölge (CC BY-SA olanlar aynı lisansla).\n\n"
          "| Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |\n|---|---|---|---|---|---|\n" + '\n'.join(tablo) + '\n\n')
 if TB in t:
     i = t.index(TB); j = t.index('\n## ', i + 3) + 1; t = t[:i] + metin + t[j:]

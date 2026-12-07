@@ -262,12 +262,15 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `hindi-gogsu` | `hindi-fume` fotoğrafı | fotoğrafta dilimli füme et |
 | `labne` | `haydari` fotoğrafı | fotoğrafta naneli süzme yoğurt |
 | `kasar-light` | `kasar-peyniri` fotoğrafı | fotoğrafta sarı peynir |
-| `ispanak-kiymali` | `ispanak-zeytinyagli` fotoğrafı | fotoğrafta ıspanaklı tabak |
 | `proteinli-puding` | `puding` fotoğrafı | fotoğrafta çikolatalı puding |
+| `pide-kasarli` | `pide-kiymali` fotoğrafı | fotoğrafta kıymalı pide |
+| `mayonez-light` | `mayonez` fotoğrafı | fotoğrafta mayonez |
+| `kofte-ekmek` | `balik-ekmek` fotoğrafı | fotoğrafta ekmek arası balık |
+| `yarim-ekmek-doner` | `balik-ekmek` fotoğrafı | fotoğrafta ekmek arası balık |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
-Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme setiyle aynı dilde: arka planı silinmiş ürün, ortada, ortak gölge, uygulamanın zemininde (`tools/urun-hazirla.py`). Malzeme setinden gelenler aynı fotoğraftır.
+Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme setiyle aynı dilde: arka planı silinmiş ürün, ortada, ortak gölge, uygulamanın zemininde (`tools/urun-hazirla.py`). Malzeme setinden gelenler aynı fotoğraftır. Wikimedia Commons kaynaklılar satırdaki CC lisansıyla; uyarlama yalnız dekupe, ölçek ve gölge (CC BY-SA olanlar aynı lisansla).
 
 | Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
@@ -426,6 +429,9 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/biber-salcasi.webp` | `biber-salcasi` | https://www.pexels.com/photo/indonesian-sambal-with-lime-on-wooden-table-37079579/ | Wahyu Prabowo | Pexels License | temsilî: fotoğrafta acı biber ezmesi (sambal) |
 | `img/yemek/yesil-mercimek-cig.webp` | `yesil-mercimek-cig` | https://www.pexels.com/photo/grains-on-the-table-7421306/ | Vie Studio | Pexels License | temsilî: fotoğrafta maş fasulyesi |
 | `img/yemek/enerji-icecegi.webp` | `enerji-icecegi` | https://www.pexels.com/photo/white-soda-can-on-white-surfance-9462402/ | Леся Терехова | Pexels License | temsilî: fotoğrafta etiketsiz kutu içecek |
+| `img/yemek/gofret.webp` | `gofret` | https://commons.wikimedia.org/wiki/File:2023_Wafle_waniliowe_Wawel_bez_dodatku_cukru_(2).jpg | Jacek Halicki | CC BY-SA 4.0 | Gofret, tek ürün |
+| `img/yemek/kakaolu-sut.webp` | `kakaolu-sut` | https://commons.wikimedia.org/wiki/File:Chocolate_milk.JPG | stevepb | CC0 | Bardakta kakaolu süt, tek ürün |
+| `img/yemek/balik-ekmek.webp` | `balik-ekmek` | https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG | Benreis | CC BY 3.0 | Balık ekmek, tek ürün |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 
@@ -452,6 +458,34 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/nohutlu-tavuklu-pilav.webp` | `nohutlu-tavuklu-pilav` | https://commons.wikimedia.org/wiki/File:Muhallebici.jpg | E4024 | CC BY-SA 4.0 | temsilî: nohut görünmüyor |
 | `img/yemek/sulu-kofte.webp` | `sulu-kofte` | https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda) |
 | `img/yemek/yesil-mercimek-salatasi.webp` | `yesil-mercimek-salatasi` | https://commons.wikimedia.org/wiki/File:Mediterranean_Lentil_Salad_2_(28981797105).jpg | Sharon Chen from Austin, United States | CC BY 2.0 | Beyaz tabakta yeşil mercimek salatası, tam üstten |
+
+## G4 parti 16 (Commons, Türk mutfağı ve ürünler), indirme tarihi 7 Aralık 2026 (Wikimedia Commons)
+
+Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedia Commons'tan CC BY / CC BY-SA ya da kamu malı fotoğraf alınır. Atıf koşulu: fotoğrafçı ve lisans kapakta (silik yazı) ve Hakkında > Fotoğraf kaynakları sayfasında yazılır. Uyarlama: yalnız kırpma, ölçek, beyaz dengesi ve parlaklık; tabak ortak zemine alındı. CC BY-SA uyarlamalar aynı lisansla paylaşılır.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/mihlama.webp` | `mihlama` | https://commons.wikimedia.org/wiki/File:Kuymak_in_a_sahan.jpg | E4024 | CC BY-SA 4.0 | Sahanda mıhlama, tam üstten |
+| `img/yemek/acma.webp` | `acma` | https://commons.wikimedia.org/wiki/File:A%C3%A7ma_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Tabakta açma, tam üstten |
+| `img/yemek/fava.webp` | `fava` | https://commons.wikimedia.org/wiki/File:Fava_amb_carxofa.jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğrafta enginarlı fava |
+| `img/yemek/zeytinyagli-taze-fasulye.webp` | `zeytinyagli-taze-fasulye` | https://commons.wikimedia.org/wiki/File:Etsiz_taze_fasulye.jpg | E4024 | CC BY-SA 4.0 | Tabakta zeytinyağlı taze fasulye, tam üstten |
+| `img/yemek/etli-taze-fasulye.webp` | `etli-taze-fasulye` | https://commons.wikimedia.org/wiki/File:Etli_taze_fasulye.jpg | E4024 | CC BY-SA 4.0 | Tabakta etli taze fasulye, tam üstten |
+| `img/yemek/ispanak-kiymali.webp` | `ispanak-kiymali` | https://commons.wikimedia.org/wiki/File:Ispanak_dish.jpg | E4024 | CC BY-SA 4.0 | Tabakta yoğurtlu ıspanak yemeği, tam üstten |
+| `img/yemek/bamya-etli.webp` | `bamya-etli` | https://commons.wikimedia.org/wiki/File:Etli_bamya.jpg | E4024 | CC BY-SA 4.0 | Tabakta etli bamya, tam üstten |
+| `img/yemek/iskembe-corbasi.webp` | `iskembe-corbasi` | https://commons.wikimedia.org/wiki/File:Shkembe-chorba.jpg | Kiril Kapustin | CC BY 2.5 | Kâsede işkembe çorbası, tam üstten |
+| `img/yemek/patates-salatasi.webp` | `patates-salatasi` | https://commons.wikimedia.org/wiki/File:German_potato_salad.jpg | jules | CC BY 2.0 | temsilî: fotoğrafta pastırmalı patates salatası |
+| `img/yemek/kumpir.webp` | `kumpir` | https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg | Andy Li | CC0 | temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates |
+| `img/yemek/irmik-helvasi.webp` | `irmik-helvasi` | https://commons.wikimedia.org/wiki/File:Irmik_helvas%C4%B1_in_Ankara.jpg | E4024 | CC BY-SA 4.0 | Tabakta irmik helvası, tam üstten |
+| `img/yemek/dil-peyniri.webp` | `dil-peyniri` | https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg | E4024 | CC BY-SA 4.0 | Tabakta dil peyniri, tam üstten |
+| `img/yemek/kuskus.webp` | `kuskus` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Algerian_dairy_couscous_with_turnips_and_fava_beans.jpg | HaJunkiyada | CC BY-SA 4.0 | Tabakta kuskus, tam üstten |
+| `img/yemek/kuzu-tandir.webp` | `kuzu-tandir` | https://commons.wikimedia.org/wiki/File:Kuzu_f%C4%B1r%C4%B1n_(incik).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğrafta fırında kuzu |
+| `img/yemek/kuzu-ciger.webp` | `kuzu-ciger` | https://commons.wikimedia.org/wiki/File:Ci%C4%9FerTavaEdirne.JPG | CeeGee | CC BY-SA 4.0 | Tabakta ciğer tava, tam üstten |
+| `img/yemek/kuru-uzum.webp` | `kuru-uzum` | https://commons.wikimedia.org/wiki/File:2023_Rodzynki_(1).jpg | Jacek Halicki | CC BY-SA 4.0 | Tabakta kuru üzüm, tam üstten |
+| `img/yemek/tahin-helvasi.webp` | `tahin-helvasi` | https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg | E4024 | CC BY-SA 4.0 | Tabakta tahin helvası, tam üstten |
+| `img/yemek/mayonez.webp` | `mayonez` | https://commons.wikimedia.org/wiki/File:Homemade_mayonnaise_(4059871654).jpg | Stacy Spensley | CC BY 2.0 | Cam kâsede mayonez, tam üstten |
+| `img/yemek/soya-sosu.webp` | `soya-sosu` | https://commons.wikimedia.org/wiki/File:Soy_sauce_2.jpg | 국립국어원 | CC BY-SA 2.0 kr | Cam kâsede soya sosu, tam üstten |
+| `img/yemek/domates-salcasi.webp` | `domates-salcasi` | https://commons.wikimedia.org/wiki/File:Tomato_Industrial_Museum_D._Nomikos_-_Santorini_tomato_paste.jpg | Lajmmoore | CC BY-SA 4.0 | Kâsede domates salçası, tam üstten |
+| `img/yemek/kuru-fasulye-cig.webp` | `kuru-fasulye-cig` | https://commons.wikimedia.org/wiki/File:Dried_sorana_beans.jpg | Valereee | CC BY-SA 4.0 | Tabakta kuru fasulye, tam üstten |
 
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
