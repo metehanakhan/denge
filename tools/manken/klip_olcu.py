@@ -6,6 +6,9 @@ gövdeye oturması ve zaman çizelgesi klip_pantolon.py'den gelir (aynı görsel
 Önce:      python tools/manken/mezura_doku.py   (doku; kesitler geo.json'da, uret.py ile aynı nirengi kuralları)
 Çıktı:     cikti/klip/e-<bölge>/0000.png … 0095.png + oku.png (0 ucunun yakın çekimi) + kaplama.json
 Paketleme: python tools/manken/klip_olcu_paketle.py <bölge> ...
+Sıra 17 üretimi: --ornek 10 (OIDN gürültü gidermeyle 20 örnekten ayırt edilmiyor; 8 çekirdekli CPU'da ~10 sn/kare,
+           bölge başına ~20 dk). KLIP_CERCEVE_KAT ortam değişkeni yalnız denetim içindir (geniş kadraj; çıktının
+           üstüne yazar, sonra bölge yeniden çekilmeli).
 
 Yalnız erkek manken (KARARLAR 4 (e): kadın manken 1.17.0 F3 ile). Ölçü değerleri mankenin kendi kesit çevresidir
 (geo.json, yakin.e.<bölge>.dogru); kullanıcı ölçüsü hiçbir yerde kullanılmaz.

@@ -10,7 +10,9 @@ import { haftaPlani, antrenmanHaftasi, kuvvetSeyri, KUVVET_ACILIS } from './antr
 import { sayi, ondalik, tarihYaz, esc } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER, KAYIT } from './content.js';
 import * as C from './hikayeCizim.js';
-import { hareketPozSvg } from './hareketCizim.js';
+// Ö TUR 1: hikâye kartlarında da gerçekçi hareket görselleri (img/hareket, tools/manken/hareket.py); imza hikayeCizim'in
+// beklediği pozSvg(id, poz, sınıf) ile aynı: <image> taşıyan bir <svg>, kart içinde x/y/genişlik verilerek yerleşir
+const hareketFoto = (id, poz = 'a', cls = '') => `<svg class="${cls}" viewBox="0 0 120 80" aria-hidden="true"><image href="img/hareket/${store.get().profil?.cinsiyet === 'k' ? 'k' : 'e'}-${id}-${poz}.webp" width="120" height="80" preserveAspectRatio="xMidYMid meet"/></svg>`;
 import { klipHtml, KLIPLI, bedenKlipHtml, bedenKlipVar, bedenMedya, klipYolu } from './manken.js';
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
@@ -330,7 +332,7 @@ function sozluk(b) {
       v(C.fotoHizala(), 'Aynı poz, yalnız bu telefonda', 'Önceki fotoğraf kamerada yarı saydam görünür, aynı pozu yakalarsın. Fotoğraflar hiçbir yere gönderilmez.'),
     ],
     kuvvet: [
-      v(C.hareketler(b.kuvvetHareket, hareketPozSvg), `Kasını korumak için ${b.kuvvetHareket.length} hareket`, `Ekipmansız, eklem dostu ${b.kuvvetHareket.length} hareket. Kilo verirken kasını korur.`),
+      v(C.hareketler(b.kuvvetHareket, hareketFoto), `Kasını korumak için ${b.kuvvetHareket.length} hareket`, `Ekipmansız, eklem dostu ${b.kuvvetHareket.length} hareket. Kilo verirken kasını korur.`),
       kuvvetSeyriKarti(b.kuvvetSeyri),
     ],
     tibbi: [
@@ -379,7 +381,7 @@ function gorev(b) {
     ozet: adimlar([['Kaç gün yazdın?', 'Özet haftanı tek ekranda gösterir.', C.haftaSimge(['i', 'i', 'i', '', 'i', 'i', 'v'], 'kalemIc')], ['Ortalama ve yön', 'Ne kadar yediğin ve kilonun hangi yöne gittiği.', C.ozetIkili()],
       ['Tek bir öneri', 'Bir sonraki hafta için yalnızca bir şeye odaklan.', C.hedefTahta()]]),
     antrenman: adimlar([['Sandalye, duvar, basamak', 'Ekipman yok; su şişeli bir çanta yeter.', C.ekipman()], ['Ekran adım adım yönlendirir', `${b.kuvvetHareket.length} hareket, setler arası dinlenmeyi sayar.`, C.kronometre(20, `${b.kuvvetHareket.length} hareket`)],
-      ['Ağrı varsa kolay alternatif', 'Her hareketin daha kolay bir hâli var.', C.ikiHareket(['duvar-sinav', 'kolay: duvarda'], ['tezgah-sinav', 'daha zor: tezgâhta'], hareketPozSvg)], ['Amaç: kası korumak', 'Antrenman kalori hedefini artırmaz; kilo verirken kası korur.', C.kas()]], E.antrenman()),
+      ['Ağrı varsa kolay alternatif', 'Her hareketin daha kolay bir hâli var.', C.ikiHareket(['duvar-sinav', 'kolay: duvarda'], ['tezgah-sinav', 'daha zor: tezgâhta'], hareketFoto)], ['Amaç: kası korumak', 'Antrenman kalori hedefini artırmaz; kilo verirken kası korur.', C.kas()]], E.antrenman()),
     adim: adimlar([['Telefonundaki adımına bak', 'Akşam sağlık uygulamandaki adımı buraya yaz.', C.telefonEkran('adim', { sayi1: b.adimBugun ? sayi(b.adimBugun) : '', metin: b.adimBugun ? 'bugünkü adımın' : 'sağlık uygulaman' })], ['Health Connect bağlıysa otomatik', 'Saat ya da telefon adımı kendiliğinden gelir.', C.saatTelefon(b.adimBugun ? sayi(b.adimBugun) : '—')],
       ['Hava uygun değilse evde', 'Koridorda tempolu yürü, yerinde yürü, merdiven in-çık.', C.merdiven()]], E.adim()),
     yuruyus: adimlar([['Konuşabileceğin hızda', 'Konuşabilir ama şarkı söyleyemezsin: doğru tempo bu.', C.konusma('Konuşabiliyorum,|şarkı söyleyemem')], ['Bölebilirsin', 'Üç kez 10 dakika da sayılır.', C.parcaliSure(3, 10)],
@@ -419,7 +421,7 @@ function saglikNasil(b) {
     nabiz: adimlar([['Sabah, yataktan kalkmadan', 'Uyanınca, yataktan kalkmadan ölç.', C.yatakUyanis()],
       ['30 saniye say, 2 ile çarp', 'Bileğinden ya da boynundan atışları 30 saniye say, sonra 2 ile çarp.', C.bilekNabiz()],
       ['Düşmesi iyiye işaret', 'Kilo verdikçe ve yürüdükçe genelde düşer; kondisyonun iyileştiğinin güzel bir göstergesi.', C.degerCizgisi(b.nabizlar, { birim: 'atım', alt: 'son ölçümlerin' })]]),
-    tansiyon: adimlar([['Sabah, kahvaltıdan önce', '5 dakika oturup dinlen, sonra ölç.', C.oturDinlen(hareketPozSvg, 5), tansiyonSikligi()],
+    tansiyon: adimlar([['Sabah, kahvaltıdan önce', '5 dakika oturup dinlen, sonra ölç.', C.oturDinlen(hareketFoto, 5), tansiyonSikligi()],
       ['Kol kalp hizasında', 'Ayakların yerde olsun; ölçerken konuşma.', C.kolBandi(ts?.buyuk ?? null, ts?.kucuk ?? null)],
       ['İki kez ölç, ortalamayı yaz', '1 dakika arayla iki kez ölç, ortalamasını yaz.', C.ikiOlcum()]]),
     uyku: adimlar([['Yatış ve kalkış saatini yaz', 'Dün gece ne zaman yattın, bu sabah ne zaman kalktın? Süreyi Kiloa hesaplar.', u ? C.geceYayi(u.yatis, u.kalkis) : C.geceYayi('23:30', '07:00', { ornek: true })],
@@ -429,7 +431,7 @@ function saglikNasil(b) {
       ['Başlangıçta ve 3 ayda bir', 'Kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün.', C.aylarSeridi([[0, 'başlangıç'], [3, '3. ay'], [6, '6. ay']])],
       ['Sonuçları yaz', 'Kâğıttaki değerleri gir. Boş bıraktıkların kaydedilmez.', C.telefonEkran('form', { metin: 'Kan tahlili' })]]),
     form: adimlar([['Ayda bir, 5 dakika', 'Tartı yavaşladığında seni tutacak olan bu rakamlar. Yapamadıklarını boş bırak.', C.kronometre(5, 'ayda bir'), 'Daha çok kalkıyor, daha hızlı yürüyor, daha rahat merdiven çıkıyorsun.'],
-      ['Otur-kalk ve merdiven', nasil('oturKalk'), C.ikiHareket(['otur-kalk', '30 sn otur, kalk'], ['basamak', 'merdiven'], hareketPozSvg), `Kat: ${nasil('kat').toLocaleLowerCase('tr')}`],
+      ['Otur-kalk ve merdiven', nasil('oturKalk'), C.ikiHareket(['otur-kalk', '30 sn otur, kalk'], ['basamak', 'merdiven'], hareketFoto), `Kat: ${nasil('kat').toLocaleLowerCase('tr')}`],
       ['Yürüyüş, pantolon ve kemer', nasil('yuruyusDk'), C.kemer(), 'Rahat giydiğin pantolon bedenini ve kemeri kaçıncı delikten taktığını yaz; delik içe doğru arttıkça incelirsin.']]),
   };
 }

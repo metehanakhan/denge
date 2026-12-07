@@ -402,11 +402,14 @@ const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 
 const kisaTarih = (a) => { const [, m, g] = a.split('-').map(Number); return `${g} ${AYLAR[m - 1]}`; };
 
 // Kalıcı görünüm durumu (yeniden çizimde korunur)
-const hal = { kare: 0, zamanTarih: null, karsilastir: false, secili: 'bel', tum: null }; // zamanTarih: null = bugün, 'hedef' ya da 'YYYY-AA-GG'
+// Ö TUR 1: manken yalnız 4 temel bölgeyi gösterir (öbürleri Ölçülerim listesinde); "Temel 4 / Tümü" ve "Bugün / İlk ölçüm"
+// seçicileri ve kilo kaydırıcısı kalktı. Tek denetim: zaman seçici (İlk · Bugün · Hedef). Bugün'de etiket ilk ölçüden farkı da yazar.
+const hal = { kare: 0, zamanTarih: null, secili: 'bel', tum: false }; // zamanTarih: null = bugün, 'hedef' ya da 'YYYY-AA-GG'
 const HAFIZA = 'denge.manken';
-const TUM_ANAHTAR = 'denge.manken.tum';
-function tumOku() { try { return localStorage.getItem(TUM_ANAHTAR) === '1'; } catch { return false; } }
-function tumYaz(x) { try { localStorage.setItem(TUM_ANAHTAR, x ? '1' : '0'); } catch {} }
+// "Çevirmek için sürükle" ipucu: manken bir kez çevrilince bir daha gösterilmez
+const DONDU = 'denge.manken.dondu';
+function donduMu() { try { return localStorage.getItem(DONDU) === '1'; } catch { return false; } }
+function donduYaz() { try { localStorage.setItem(DONDU, '1'); } catch {} }
 function hafiza() { try { return JSON.parse(localStorage.getItem(HAFIZA) || 'null'); } catch { return null; } }
 function hafizaYaz(x) { try { localStorage.setItem(HAFIZA, JSON.stringify(x)); } catch {} }
 
@@ -424,14 +427,17 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   const gunler = zamanCizelgesi(s, bugun);
   const hedefP = hedefSeviye(liste, s, bugun);
   const hedefVar = hedefP != null && s.profil.hedefKilo < durum(s, bugun).kg - 0.5;
-  const sonDurak = gunler.length - 1 + (hedefVar ? 1 : 0);
   const zamanIndeks = () => (hal.zamanTarih === 'hedef' && hedefVar ? gunler.length : hal.zamanTarih && gunler.includes(hal.zamanTarih) ? gunler.indexOf(hal.zamanTarih) : gunler.length - 1);
   hal.zaman = zamanIndeks();
-  const konumlar = zamanKonumlari(s, gunler, hedefVar);
   const hareketYok = azHareket();
   const ilkGun = gunler[0];
   const olcuVar = s.olcum.length > 0;
-  hal.tum ??= tumOku();
+  const ipucu = !hareketYok && !donduMu();
+  // Zaman seçicinin durakları: ilk kayıt, bugün, hedef
+  const duraklar = [...(gunler.length > 1 ? [0] : []), gunler.length - 1, ...(hedefVar ? [gunler.length] : [])];
+  const durakAd = (i) => (i >= gunler.length ? 'Hedef' : i === gunler.length - 1 ? 'Bugün' : kisaTarih(gunler[i]));
+  const durakKg = (i) => `${fmt(i >= gunler.length ? s.profil.hedefKilo : durum(s, gunler[i]).kg)} kg`;
+  if (!duraklar.includes(hal.zaman)) { hal.zaman = gunler.length - 1; hal.zamanTarih = null; }
 
   el.innerHTML = `
     <div class="m3-sahne m3-bekle" data-m3-sahne>
@@ -440,27 +446,16 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
       <div class="m3-katman" data-katman="1"><img alt="" draggable="false"></div>
       <svg class="m3-svg" aria-hidden="false" role="group" aria-label="Ölçü bölgeleri: etikete ya da halkaya dokun"></svg>
       <span class="m3-rozet" data-m3-rozet hidden></span>
-      ${hareketYok ? '' : '<span class="m3-ipucu" data-m3-ipucu>Çevirmek için sürükle</span>'}
+      ${ipucu ? '<span class="m3-ipucu" data-m3-ipucu>Çevirmek için sürükle</span>' : ''}
     </div>
     ${hareketYok ? `<div class="bolumlu m3-acilar" role="group" aria-label="Görünüm">
       <button class="cip" data-m3-aci="0">Ön</button><button class="cip" data-m3-aci="3">Yan</button><button class="cip" data-m3-aci="6">Arka</button></div>` : ''}
-    ${gunler.length > 1 || hedefVar ? `<div class="m3-zaman">
-      <p class="m3-zaman-et" data-m3-tarih aria-live="polite"></p>
-      <input type="range" min="0" max="${ZAMAN_OLCEK}" step="1" value="${Math.round(konumlar[hal.zaman] * ZAMAN_OLCEK)}" data-m3-zaman aria-label="Zaman: ilk kayıttan bugüne${hedefVar ? ' ve hedefe' : ''}">
-      <div class="satir arasi m3-zaman-uc"><span>${fmt(durum(s, ilkGun).kg)} kg · ${kisaTarih(ilkGun)}</span><span>${hedefVar ? `${fmt(s.profil.hedefKilo)} kg hedef` : 'Bugün'}</span></div>
-    </div>` : ''}`;
-  // R6 (OLCUM.md): anahtar satırları yerine mankenin üstünde iki küçük bölmeli seçici
-  el.insertAdjacentHTML('afterbegin', `<div class="m3-secim">
-    <div class="bolumlu kucuk-b" role="group" aria-label="Bölgeler"><button type="button" class="cip" data-m3-tum-sec="0" aria-pressed="${!hal.tum}">Temel 4</button><button type="button" class="cip" data-m3-tum-sec="1" aria-pressed="${!!hal.tum}">Tümü</button></div>
-    ${olcuVar && gunler.length > 1 ? `<div class="bolumlu kucuk-b" role="group" aria-label="Karşılaştır"><button type="button" class="cip" data-m3-kars-sec="0" aria-pressed="${!hal.karsilastir}">Bugün</button><button type="button" class="cip" data-m3-kars-sec="1" aria-pressed="${!!hal.karsilastir}" title="${kisaTarih(ilkGun)} hâlin kesikli çizgiyle">İlk ölçüm</button></div>` : ''}
-  </div>`);
+    ${duraklar.length > 1 ? `<div class="bolumlu m3-zaman" role="group" aria-label="Mankeni hangi günde göster">${duraklar.map((i) => `<button type="button" class="cip" data-m3-durak="${i}" aria-pressed="${i === hal.zaman}"><span>${durakAd(i)}</span><b>${durakKg(i)}</b></button>`).join('')}</div>` : ''}`;
 
   const sahne = el.querySelector('[data-m3-sahne]');
   const katman = [...el.querySelectorAll('.m3-katman')];
   const svg = el.querySelector('.m3-svg');
   const rozet = el.querySelector('[data-m3-rozet]');
-  const tarihEt = el.querySelector('[data-m3-tarih]');
-  const zamanG = el.querySelector('[data-m3-zaman]');
 
   // Yerleşim: görüntü kutusu ortada, etiket sütunları iki yanda (görüntünün boş kenarlarıyla örtüşebilir)
   const W = sahne.clientWidth || 320;
@@ -524,40 +519,17 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
       const x = sol ? 2 : W - 2;
       const kenar = sol ? SUTUN : W - SUTUN;
       const deger = e.deger != null ? `${e.tahmini ? '≈ ' + Math.round(e.deger) : fmt(e.deger)} cm` : 'Ekle';
-      const farkS = e.f != null && Math.abs(e.f) >= 0.1 ? `<tspan class="${e.f < 0 ? 'iyi' : 'artti'}" dx="4">${farkYaz(e.f)}</tspan>` : '';
+      // Değer ve ilk ölçüden fark aynı etikette: ad satırında küçük ve renkli (azalma yeşil, artış nötr)
+      const farkS = e.f != null && Math.abs(e.f) >= 0.1 ? `<tspan class="fark ${e.f < 0 ? 'iyi' : 'artti'}" dx="5">${farkYaz(e.f)}</tspan>` : '';
       const cz = etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc, dikey);
-      return `<g class="m3-etiket${e.deger == null ? ' bos' : ''}${e.b === hal.secili ? ' secili' : ''}" data-bolge="${e.b}" role="button" tabindex="0" aria-label="${adlar[e.b]}: ${e.deger != null ? fmt(e.deger) + ' santimetre' : 'ölçü yok, eklemek için dokun'}">
+      return `<g class="m3-etiket${e.deger == null ? ' bos' : ''}${e.b === hal.secili ? ' secili' : ''}" data-bolge="${e.b}" role="button" tabindex="0" aria-label="${adlar[e.b]}: ${e.deger != null ? fmt(e.deger) + ' santimetre' + (e.f != null && Math.abs(e.f) >= 0.1 ? `, ilk ölçüden ${farkYaz(e.f)}` : '') : 'ölçü yok, eklemek için dokun'}">
         <path class="cizgi-alt" d="${cz}"/><path class="cizgi" d="${cz}"/>
         <circle class="uc" cx="${e.ankor.x.toFixed(1)}" cy="${e.ankor.y.toFixed(1)}" r="2.5"/>
         <rect class="zemin" x="${sol ? 0 : W - SUTUN}" y="${(e.y - 17).toFixed(1)}" width="${SUTUN}" height="34" rx="9"/>
-        <text x="${x + (sol ? 6 : -6)}" y="${(e.y - 3).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="ad">${adlar[e.b]}</text>
-        <text x="${x + (sol ? 6 : -6)}" y="${(e.y + 12).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="deger">${deger}${farkS}</text></g>`;
+        <text x="${x + (sol ? 6 : -6)}" y="${(e.y - 3).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="ad">${adlar[e.b]}${farkS}</text>
+        <text x="${x + (sol ? 6 : -6)}" y="${(e.y + 12).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="deger">${deger}</text></g>`;
     };
     svg.innerHTML = `<g data-siluet></g>${satirlar.join('')}${yerSol.map(([e, i, uc, d]) => etiketCiz(e, true, i, uc, d)).join('')}${yerSag.map(([e, i, uc, d]) => etiketCiz(e, false, i, uc, d)).join('')}`;
-  }
-
-  // ---- karşılaştırma silueti: ilk hâlin şerit karesinden alfa sınırı (yürüyen kareler), kesikli çizgi
-  const siluetOnbellek = new Map();
-  async function siluet(pp, k) {
-    const { i0, i1, t } = karisim(liste, pp);
-    const id = liste[t < 0.5 ? i0 : i1].id;
-    const anah = `${id}:${k}`;
-    if (!siluetOnbellek.has(anah)) {
-      const img = await serit(id);
-      const gw = 96, gh = Math.round(gw * kam.boy / kam.en);
-      const c = document.createElement('canvas');
-      c.width = gw; c.height = gh;
-      const x = c.getContext('2d', { willReadFrequently: true });
-      x.drawImage(img, k * kam.en, 0, kam.en, kam.boy, 0, 0, gw, gh);
-      const a = x.getImageData(0, 0, gw, gh).data;
-      const alfa = new Float32Array(gw * gh);
-      for (let n = 0; n < alfa.length; n++) alfa[n] = a[n * 4 + 3] / 255;
-      const sx = imgW / gw, sy = imgH / gh;
-      const d = konturlar(alfa, gw, gh, 0.45).filter((l) => l.length > 8)
-        .map((l) => 'M' + l.map(([px, py]) => `${(ox + px * sx).toFixed(1)},${(oy + py * sy).toFixed(1)}`).join('L')).join('');
-      siluetOnbellek.set(anah, d);
-    }
-    return siluetOnbellek.get(anah);
   }
 
   async function ciz({ zorla = false } = {}) {
@@ -565,22 +537,18 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
     const i = Math.round(hal.zaman);
     const hedefte = i >= gunler.length;
     const olcu = olcuTarih(i);
-    const fark = hal.karsilastir ? Object.fromEntries(Object.keys(olcu).map((b) => [b, ilkOlcu[b] != null ? olcu[b] - ilkOlcu[b] : null])) : null;
+    // İlk günden sonraki duraklarda ilk ölçüden fark etikette; ilk günde ve hedefte fark yok
+    const karsilastir = olcuVar && !hedefte && s.olcum[0].t < gunler[i];
+    const fark = karsilastir ? Object.fromEntries(Object.keys(olcu).map((b) => [b, ilkOlcu[b] != null ? olcu[b] - ilkOlcu[b] : null])) : null;
     await katmanlar(p);
     if (!el.isConnected) return;
     sahne.classList.toggle('hedefte', hedefte);
     rozet.hidden = !hedefte;
     if (hedefte) rozet.textContent = `Hedefteki sen, ${fmt(s.profil.hedefKilo)} kg, tahmini`;
-    if (tarihEt) tarihEt.textContent = hedefte ? 'Hedefteki sen, tahmini' : i === gunler.length - 1 ? `Bugün, ${fmt(durum(s, gunler[i]).kg)} kg` : `${kisaTarih(gunler[i])}, ${fmt(durum(s, gunler[i]).kg)} kg`;
     // Hedefte: ölçü yok, o hâlin model çevreleri "≈" ile (tahmini)
     const tahmini = hedefte ? (() => { const m = karisim(liste, p); return Object.fromEntries(Object.keys(liste[0].cevre).map((b) => [b, liste[m.i0].cevre[b] + (liste[m.i1].cevre[b] - liste[m.i0].cevre[b]) * m.t])); })() : null;
     halkalar(p, k, hedefte ? tahmini : olcu, fark, hedefte);
     ciziliKare = k;
-    if (hal.karsilastir) {
-      const d = await siluet(seviye(liste, s, ilkGun), k);
-      const g = svg.querySelector('[data-siluet]');
-      if (g) g.innerHTML = `<path class="m3-siluet" d="${d}"/>`;
-    }
   }
 
   // ---- kaydedince incelme animasyonu (çapraz geçiş + daralan halkalar + fark etiketleri)
@@ -616,18 +584,16 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
     };
     requestAnimationFrame(adim);
     try { navigator.vibrate?.(degisim.some(([, f]) => f < 0) || kgFark < 0 ? [12, 40, 12] : 10); } catch {}
-    // Uçan fark etiketleri: küçülme yeşil, artış nötr (yargısız)
-    const ucan = [...degisim.map(([b, f]) => ({ b, metin: `${farkYaz(f)} cm`, iyi: f < 0 }))];
-    if (Math.abs(kgFark) >= 0.1) ucan.unshift({ b: null, metin: `${farkYaz(kgFark)} kg`, iyi: kgFark < 0 });
-    ucan.slice(0, 5).forEach((u, n) => {
+    // Ö TUR 1: bölge farkları gövdenin üstünde uçmaz (etiketler farkı yazar); yalnız kilo farkı, sol üst köşede tek çip.
+    // Küçülme yeşil, artış nötr (yargısız)
+    if (Math.abs(kgFark) >= 0.1) {
       const x = document.createElement('span');
-      x.className = `m3-ucan${u.iyi ? ' iyi' : ''}`;
-      x.textContent = u.b ? `${adlar[u.b]} ${u.metin}` : u.metin;
-      x.style.top = `${14 + n * 30}px`;
-      x.style.animationDelay = `${350 + n * 120}ms`;
+      x.className = `m3-ucan${kgFark < 0 ? ' iyi' : ''}`;
+      x.textContent = `${farkYaz(kgFark)} kg`;
+      x.style.animationDelay = '350ms';
       sahne.appendChild(x);
-      setTimeout(() => x.remove(), 3600 + n * 120);
-    });
+      setTimeout(() => x.remove(), 3600);
+    }
   } else {
     await ciz();
   }
@@ -645,7 +611,7 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
     sahne.addEventListener('pointermove', (e) => {
       if (x0 == null) return;
       const dx = e.clientX - x0;
-      if (!suruklendi && Math.abs(dx) > 6) { suruklendi = true; sahne.setPointerCapture?.(e.pointerId); el.querySelector('[data-m3-ipucu]')?.remove(); }
+      if (!suruklendi && Math.abs(dx) > 6) { suruklendi = true; sahne.setPointerCapture?.(e.pointerId); el.querySelector('[data-m3-ipucu]')?.remove(); donduYaz(); }
       if (!suruklendi) return;
       son.push([e.timeStamp, e.clientX]); if (son.length > 5) son.shift();
       hal.kare = kare0 + dx / PX;
@@ -688,33 +654,16 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
     });
   }
 
-  // ---- zaman kaydırıcısı ve karşılaştırma
-  // Kilo ekseni (C22): sürüklerken en yakın durak gösterilir, bırakınca başparmak o durağa oturur; oklar durak durak gider
-  const durakSec = (i, oturt = false) => {
-    if (i !== hal.zaman) {
-      hal.zaman = i;
-      hal.zamanTarih = i >= gunler.length ? 'hedef' : i === gunler.length - 1 ? null : gunler[i];
-      p = pTarih(i);
-      ciz();
-    }
-    if (oturt) zamanG.value = Math.round(konumlar[i] * ZAMAN_OLCEK);
-    zamanG.setAttribute('aria-valuetext', i >= gunler.length ? 'Hedef' : kisaTarih(gunler[i]));
+  // ---- zaman seçici (İlk · Bugün · Hedef): dokununca manken o güne geçer
+  const durakSec = (i) => {
+    if (i === hal.zaman) return;
+    hal.zaman = i;
+    hal.zamanTarih = i >= gunler.length ? 'hedef' : i === gunler.length - 1 ? null : gunler[i];
+    el.querySelectorAll('[data-m3-durak]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.m3Durak === i)));
+    p = pTarih(i);
+    ciz();
   };
-  zamanG?.addEventListener('input', () => durakSec(enYakinDurak(konumlar, +zamanG.value / ZAMAN_OLCEK)));
-  zamanG?.addEventListener('change', () => durakSec(hal.zaman, true));
-  zamanG?.addEventListener('keydown', (e) => {
-    const i = { ArrowLeft: hal.zaman - 1, ArrowDown: hal.zaman - 1, ArrowRight: hal.zaman + 1, ArrowUp: hal.zaman + 1, Home: 0, End: sonDurak }[e.key];
-    if (i == null) return;
-    e.preventDefault();
-    durakSec(sinirla(i, 0, sonDurak), true);
-  });
-  const secimIsaretle = (ad, v) => el.querySelectorAll(`[${ad}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(ad) === (v ? '1' : '0'))));
-  el.querySelectorAll('[data-m3-kars-sec]').forEach((b) => b.addEventListener('click', () => { hal.karsilastir = b.dataset.m3KarsSec === '1'; secimIsaretle('data-m3-kars-sec', hal.karsilastir); ciz({ zorla: true }); }));
-  el.querySelectorAll('[data-m3-tum-sec]').forEach((b) => b.addEventListener('click', () => {
-    hal.tum = b.dataset.m3TumSec === '1'; tumYaz(hal.tum); secimIsaretle('data-m3-tum-sec', hal.tum);
-    if (!hal.tum && !Object.values(sutunlar(false)).flat().includes(hal.secili)) hal.secili = 'bel';
-    ciz({ zorla: true });
-  }));
+  el.querySelectorAll('[data-m3-durak]').forEach((b) => b.addEventListener('click', () => durakSec(+b.dataset.m3Durak)));
   // Dokunulan bölge seçili olur (bölge kartı kapandığında halkası parlak kalır); tıklama vücut ekranına ulaşır
   svg.addEventListener('click', (e) => {
     const g = e.target.closest?.('[data-bolge]');
@@ -770,10 +719,10 @@ const veriTasarrufu = () => typeof navigator !== 'undefined' && !!navigator.conn
 export function bedenKlipHtml(olcu, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), tema = temaAdi(), sinif = '', yedek = '' } = {}) {
   if (!BEDEN_KLIP[olcu]) return '';
   const y = (ek) => bedenMedya(olcu, tema, ek);
-  return `<figure class="klip ${sinif}" data-klip>
+  // Yedek görsel DOM'a yalnız klip yüklenemeyince girer (gizli tembel <img> hiç yüklenmez; decode() beklenirse takılır)
+  return `<figure class="klip ${sinif}" data-klip${yedek ? ` data-klip-yedek="${yedek}"` : ''}>
     <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('.jpg')}" width="720" height="720" aria-label="${etiket}">
       <source src="${y('.webm')}" type="video/webm"><source src="${y('.mp4')}" type="video/mp4"></video>
-    ${yedek ? `<img class="klip-yedek" src="${yedek}" alt="" decoding="async" loading="lazy">` : ''}
     <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
   </figure>`;
 }
@@ -789,6 +738,14 @@ if (typeof document !== 'undefined') {
   });
   // Video yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) poster kalır; kırık kutu görünmesin.
   document.addEventListener('error', (e) => {
-    if (e.target?.tagName === 'SOURCE' && e.target.parentElement?.closest('[data-klip]') && !e.target.nextElementSibling) e.target.closest('[data-klip]').classList.add('klip-yok');
+    if (e.target?.tagName !== 'SOURCE' || !e.target.parentElement?.closest('[data-klip]') || e.target.nextElementSibling) return;
+    const f = e.target.closest('[data-klip]');
+    f.classList.add('klip-yok');
+    // Sıra 17: mevcut çizim (yakın çekim) yerine geçer
+    if (f.dataset.klipYedek && !f.querySelector('.klip-yedek')) {
+      const i = document.createElement('img');
+      i.className = 'klip-yedek'; i.alt = ''; i.decoding = 'async'; i.src = f.dataset.klipYedek;
+      f.prepend(i);
+    }
   }, true);
 }

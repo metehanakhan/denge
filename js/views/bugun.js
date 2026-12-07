@@ -14,16 +14,24 @@ import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } f
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
 import { yemekEkleAc } from '../yemekSec.js';
-import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisKarti, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
+import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisSecenek, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
-import { egerKarti, kocTiklama, kuralKarti, saglikKontrolleri } from '../kocEkran.js';
+import { egerKarti, kocTiklama, kuralSec, saglikKontrolleri } from '../kocEkran.js';
+import { kocSirasiSec } from '../koc.js';
 import { modKarti, modTiklama, toparlanmaSatiri } from '../modEkran.js';
 
 // Sıra 9 / P1-9: haftalık kontrolün harcaması orta güvende karışık (veri + formül) değer: adı ayrı
 export const harcamaAdi = (ko, ad) => (ko?.guven === 'orta' ? 'Hesapta kullanılan harcama' : ad);
+// Sıra 16 / K8: Bugün'ün tek koç kartının kısa hâli. Metin, görsel ve düğmeler gizli; kart dokunulabilir (data-koc-ac),
+// × kalır. Seçenekler kocKarti'ninkiyle aynı; tam hâl aynı seçeneklerle çizilir.
+export function kisaKocKarti(o, id) {
+  const ad = String(o.baslik || '').replace(/<[^>]+>/g, '');
+  return { ...o, metin: '', gorsel: '', eylemler: [], not: '', yaptik: null, sinif: `${o.sinif || ''} kk-dokun koc-kisa`,
+    veri: `${o.veri || ''} data-koc-ac="${id}" role="button" tabindex="0" aria-label="${esc(ad)}: ayrıntıyı aç"` };
+}
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
 // Adım kutusu (Prompt R3): sayı ve hedef, halka, kaynak ve son eşitleme saati, hareketten gelen kcal.
 // Boş durum: saat seçili ama bağlı değilse "Saatini bağla" (A2 rehberi); değilse elle gir.
@@ -246,7 +254,7 @@ export function render(kok) {
         ${kOz.ilkHafta ? `<div class="kilo-noktalar" data-kilo-noktalar></div><p class="ikincil kucuk kilo-not">${km.not}</p>` : ''}
         ${panik ? kocKarti({ seviye: 'bilgi', simge: 'kilo', ust: 'Tartı', baslik: `Tartı ${ondalik(panik)} kg sıçradı`, kompakt: true, sinif: 'ic-kart',
           metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}` : '<p class="ikincil">İlk tartını gir; trend 7 tartıdan sonra belirginleşir.</p>'}
-      <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
+      <button class="kutu-eylem kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugünkü tartı ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button>
     </section>`;
 
   const sd = seriDurumu();
@@ -269,10 +277,10 @@ export function render(kok) {
   // Sıra 10 (30 günlük yolculuk denetimi, P2): kart kapatılabilir (×); kapatılınca YEDEK_ERTELE gün çıkmaz. Paylaşım
   // penceresi kapatılınca (yedek alınmadı) kart kalıyor ve kapatılamıyordu.
   const ertelendi = !!s.yedekErtele && gunFarki(s.yedekErtele, anahtar()) < YEDEK_ERTELE;
-  const yedekKart = !otoTaze && !ertelendi && yedekGun >= (apk ? 7 : 14) ? kocKarti({
+  const yedekSec = !otoTaze && !ertelendi && yedekGun >= (apk ? 7 : 14) ? {
     seviye: 'dikkat', simge: 'yedekOnay', ust: 'Yedek', baslik: store.get().sonYedek ? `${yedekGun} gündür yedek almadın` : 'Verilerini yedekle',
     metin: "Tüm kayıtların yalnızca bu telefonda. Telefon değişirse ya da veriler temizlenirse kaybolur; bir dokunuşla Drive'a ya da WhatsApp'tan kendine gönder.",
-    eylemler: [{ ad: 'Şimdi yedekle', birincil: true, attr: 'data-yedek' }], kapatilabilir: 'data-yedek-kapat', sinif: 'genis' }) : '';
+    eylemler: [{ ad: 'Şimdi yedekle', birincil: true, attr: 'data-yedek' }], kapatilabilir: 'data-yedek-kapat', sinif: 'genis' } : null;
 
   // Unutulan gün: dün hiç kayıt yoksa sabah sor.
   const dun = gunEkle(tarih, -1);
@@ -299,7 +307,7 @@ export function render(kok) {
   // Haftalık kontrol kartı (Prompt M): yeni kontrol görülmediyse; "Neden?" 4 kartlık hikâye açar
   const ko = pl.kontrol;
   // Kayıt azsa (Y3 yeterlilik kapısı) "Bu hafta hedefin aynı kaldı" + son 7 günün noktaları (UYARI_KARTLARI)
-  const kontrolKart = ko && bugunMu && !ko.goruldu ? kocKarti({
+  const kontrolSec = ko && bugunMu && !ko.goruldu ? {
     seviye: 'bilgi', simge: 'takvimOnay', ust: 'Haftalık kontrol', veri: 'data-kontrol-kart', sinif: 'kontrol-kart', kapatilabilir: 'data-kontrol-kapat',
     baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
     // Sıra 9 / P1-9: orta güvende hedef ölçülen harcamayla formülün ortasından; bu karışık sayı İlerleme'deki "Gerçek harcaman"
@@ -309,19 +317,34 @@ export function render(kok) {
       : `${harcamaAdi(ko, 'Bu hafta harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
     gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
     eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı gör', attr: 'data-hikaye="kontrol"' }],
-  }) : '';
+  } : null;
   // Telefonda tek sütun (sıra --sira ile; aynı sırada DOM sırası). Sıra 4 / P0-3: "Bugünün görevi" göstergenin hemen
   // altında, Adım/Su'nun üstünde (ilk bakışta bugün ne yapılacağı görünür; 30 günlük yolculuk denetimi, KOORDINASYON §8.1)
+  // Sıra 16 / K8 (tarti-30 Bugün ≤ 120 kelime): "bir kez" koç kartlarından bugün yalnız biri (koc.js kocSirasiSec);
+  // diğerleri sonraki günlere kalır. Görünen kart kısa hâlde (simge, üst etiket, başlık ›; hafta başlangıç kartının
+  // Sıra 6b kalıbı): dokununca aynı yerde tam kart açılır (kocSira.acik, o gün açık kalır), × kısa hâlde de kapatır.
+  // Sağlık ve ilaç uyarıları (kural.guvenlik) sıraya girmez ve hep tam görünür.
+  const kural = kuralSec(tarih);
+  const kocSec = { kontrol: kontrolSec, programBitis: programBitisSecenek(tarih), erken: kural?.tur === 'erken' ? kural.secenek : null,
+    haftaBaslangic: haftaBaslangicKarti(tarih), yedek: yedekSec, uyku: kural?.tur === 'uyku' ? kural.secenek : null };
+  const sec = bugunMu ? kocSirasiSec(Object.keys(kocSec).filter((x) => kocSec[x]), s.kocSira, tarih) : null;
+  if (sec && sec.kayit !== s.kocSira) store.sessiz((d) => { d.kocSira = sec.kayit; });
+  const koc = Object.fromEntries(Object.entries(kocSec).map(([id, o]) => {
+    if (!o || (sec && id !== sec.id)) return [id, ''];
+    if (typeof o === 'string') return [id, o]; // hafta başlangıcı: zaten kısa, dokununca "Haftanın planı"
+    return [id, kocKarti(sec && !sec.kayit?.acik ? kisaKocKarti(o, id) : o)];
+  }));
   const k = (sira, html) => (html && html.trim() ? `<div class="bk" style="--sira:${sira}">${html}</div>` : '');
   kok.innerHTML = `
     <div class="bugun-izgara">
-      <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, yedekKart)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, haftaBaslangicKarti(tarih))}${k(1, programBitisKarti(tarih))}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
-      <div class="bugun-sag">${k(4, ogunKart)}${k(4, kontrolKart)}${k(4, kuralKarti(tarih))}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
+      <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);
   // Hafta başlangıç kartı bütünüyle düğme (role="button"): klavyede Enter ve boşluk da açar; içteki X kendi işini yapar
+  kok.querySelector('[data-koc-ac]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });
   kok.querySelector('[data-hafta-baslangic]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });
   // Kilo kartı, ilk hafta: tartı noktaları kartın genişliğinde
   if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: km.etiket }));
@@ -346,6 +369,8 @@ export function render(kok) {
   if (bugunMu) { turKontrol('bugun', { ogrenme: yalnizOgrenme }); rozetKutla(); }
 
   kok.onclick = (e) => {
+    // Sıra 16 / K8: kısa koç kartına dokununca tam hâli aynı yerde açılır (× kendi işini yapar)
+    if (e.target.closest('[data-koc-ac]') && !e.target.closest('button, a')) { store.guncelle((d) => { if (d.kocSira) d.kocSira.acik = true; }); return; }
     // Haftalık kontrol kartı: kapat ya da Neden? → bu kontrol görüldü
     if (e.target.closest('[data-kontrol-kapat], .kontrol-kart [data-hikaye]')) { store.guncelle((d) => { const k = d.kontroller?.at(-1); if (k) k.goruldu = true; }); if (e.target.closest('[data-kontrol-kapat]')) return; }
     if (e.target.closest('[data-adim-gir]')) { import('../sayfalar.js').then((m) => m.adimAc(tarih)); return; }

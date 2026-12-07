@@ -25,7 +25,7 @@ const buyukleriBirak = () => birak((k) => k.endsWith('|buyuk'));
 export function fotoKarti() {
   return `<section class="kart" data-tur="foto">
     <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları ${soru('foto')}</h2></div>
-    <div data-foto-ozet><p class="ikincil kucuk">Yükleniyor…</p></div>
+    <div data-foto-ozet><div class="iskelet-satir"></div></div>
     <div class="ikili-eylem" style="margin-top:var(--b-3)">
       <button class="dugme hayalet" data-foto="karsilastir">Karşılaştır</button>
       <button class="dugme ikincil-d" data-foto="cek">${ikon('kamera', 'k')} Çek</button>

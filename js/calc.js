@@ -1261,4 +1261,10 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    2,8 g (387 kcal/100 g ile ≈ 11 kcal). Eski 4 g değeri ithal küp ölçüsüydü (Aralık 2026, anlatım cilası).
  - Yemek kaşığı sıvı yağ: USDA FoodData Central, Oil, olive, salad or cooking: 1 tbsp = 13,5 g = 119 kcal
    (foods.js zeytinyağı ve ayçiçek yağı porsiyonu; tarif hesabının varsayılanı da 13,5 g).
+ - Mezurasız beden tahmini (js/bedenTahmin.js, "Bedenimi bul"): Gordon CC ve ark. 2014, "2012 Anthropometric Survey
+   of U.S. Army Personnel: Methods and Summary Statistics", NATICK/TR-15/007 (ANSUR II; 4.082 erkek, 1.986 kadın; kamu
+   malı, Penn State Open Design Lab). Göğüs, karın (göbek hizası), kalça, boyun ve iç bacak için cinsiyete göre en küçük
+   kareler regresyonu: ölçü = a + b·kilo + c·boy + d·yaş (tools/ansur-katsayi.py; R² 0,61–0,89, artık sd 1,2–4,8 cm).
+   Şekil seçimi (düz/orta/şişkin, dar/orta/geniş) aynı boy-kilodaki alt/orta/üst üçte biri: ±1,09·sd. Pantolon beli
+   karınla aynı alınır (yaklaşık). Veri aralığı dışında (ör. yaş > 58) güven düşük; hamilelikte tahmin yapılmaz.
 */

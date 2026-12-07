@@ -69,7 +69,7 @@ export const FOODS = [
   { id: "granola", ad: "Granola", kat: "Ekmek & Tahıl", k: 470, p: 10, c: 64, f: 19, l: 7, s: 30, por: [["1 yemek kaşığı", 12], ["1 çay bardağı", 45]] },
 
   // ---------- Et, Tavuk & Balık ----------
-  { id: "izgara-kofte", ad: "Izgara köfte", kat: "Et, Tavuk & Balık", k: 250, p: 18, c: 6, f: 17.5, l: 0.3, s: 550, por: [["1 adet", 25], ["1 porsiyon", 150]] },
+  { id: "izgara-kofte", ad: "Izgara köfte", kat: "Et, Tavuk & Balık", k: 250, p: 18, c: 6, f: 17.5, l: 0.3, s: 550, arama: "kasap köfte", por: [["1 adet", 25], ["1 porsiyon", 150]] },
   { id: "tavuk-kofte", ad: "Tavuk köfte (ızgara)", kat: "Et, Tavuk & Balık", k: 180, p: 20, c: 5, f: 9, l: 0.3, s: 450, por: [["1 adet", 25], ["1 porsiyon", 150]] },
   { id: "tavuk-gogsu-izgara", ad: "Tavuk göğsü (ızgara)", kat: "Et, Tavuk & Balık", k: 165, p: 31, c: 0, f: 3.6, l: 0, s: 250, por: [["1 porsiyon", 150], ["1 adet (yarım göğüs)", 120]] },
   { id: "tavuk-gogsu-haslama", ad: "Tavuk göğsü (haşlama)", kat: "Et, Tavuk & Balık", k: 150, p: 30, c: 0, f: 3.2, l: 0, s: 70, por: [["1 porsiyon", 150], ["1 adet (yarım göğüs)", 120]] },
@@ -83,6 +83,11 @@ export const FOODS = [
   { id: "kuzu-tandir", ad: "Kuzu tandır", kat: "Et, Tavuk & Balık", k: 250, p: 25, c: 0, f: 16.5, l: 0, s: 300, por: [["1 porsiyon", 200]] },
   { id: "kuzu-sis", ad: "Kuzu şiş kebap", kat: "Et, Tavuk & Balık", k: 230, p: 26, c: 1, f: 13.5, l: 0, s: 400, por: [["1 şiş", 90], ["1 porsiyon", 180]] },
   { id: "adana-kebap", ad: "Adana kebap", kat: "Et, Tavuk & Balık", k: 290, p: 18, c: 2, f: 23.5, l: 0.2, s: 650, por: [["1 şiş", 90], ["1 porsiyon", 180]] },
+  // Z5a: Urfa kebap, Adana'nın acısız eşi (aynı kuzu kıyması ve kuyruk yağı; pul ve acı biber yok). adana-kebap'tan biber
+  // çıkarılarak türetildi; USDA FDC 172544 "Lamb, ground, cooked, broiled" (283 kcal, P 24,8, Y 19,6) ile tutarlı.
+  { id: "urfa-kebap", ad: "Urfa kebap", kat: "Et, Tavuk & Balık", k: 287, p: 18, c: 1, f: 23.5, l: 0.1, s: 640, arama: "acısız kebap", por: [["1 şiş", 90], ["1 porsiyon", 180]] },
+  // Patlıcan kebap: şişte %60 kıyma (urfa-kebap) + %40 közlenmiş patlıcan (patlican-kozlenmis, USDA FDC 169229).
+  { id: "patlican-kebap", ad: "Patlıcan kebap", kat: "Et, Tavuk & Balık", k: 186, p: 11.1, c: 3.4, f: 14.2, l: 1.3, s: 390, arama: "patlıcanlı kebap şiş", por: [["1 porsiyon (2 şiş)", 300], ["1 şiş", 150]] },
   { id: "dana-kiyma", ad: "Dana kıyma (pişmiş, orta yağlı)", kat: "Et, Tavuk & Balık", k: 270, p: 26, c: 0, f: 18, l: 0, s: 80, por: [["1 yemek kaşığı", 15], ["1 porsiyon", 100]] },
   { id: "dana-kiyma-yagsiz", ad: "Dana kıyma (pişmiş, yağsız)", kat: "Et, Tavuk & Balık", k: 175, p: 28, c: 0, f: 7, l: 0, s: 70, por: [["1 yemek kaşığı", 15], ["1 porsiyon", 100]] },
   { id: "dana-biftek", ad: "Dana bonfile / biftek (ızgara)", kat: "Et, Tavuk & Balık", k: 220, p: 29, c: 0, f: 11.5, l: 0, s: 300, por: [["1 porsiyon", 150], ["1 dilim", 100]] },
@@ -91,6 +96,9 @@ export const FOODS = [
   { id: "doner-et", ad: "Et döner (porsiyon eti)", kat: "Et, Tavuk & Balık", k: 280, p: 20, c: 3, f: 21, l: 0, s: 800, por: [["1 porsiyon", 120], ["Yarım porsiyon", 60]] },
   { id: "doner-tavuk", ad: "Tavuk döner (porsiyon eti)", kat: "Et, Tavuk & Balık", k: 210, p: 22, c: 3, f: 12.5, l: 0, s: 700, por: [["1 porsiyon", 120], ["Yarım porsiyon", 60]] },
   { id: "kuzu-ciger", ad: "Ciğer (ızgara/tava)", kat: "Et, Tavuk & Balık", k: 190, p: 26, c: 4, f: 7.5, l: 0, s: 300, por: [["1 porsiyon", 150]] },
+  // Z5a: ciğer şiş = %85 kuzu ciğeri (USDA FDC 172532 "Lamb, liver, cooked, braised": 220 kcal) + %15 kuyruk yağı
+  // (FDC 174310 "Lamb, separable fat, cooked": 586 kcal); sodyum tuzlanmış haliyle kuzu-ciger düzeninde.
+  { id: "ciger-sis", ad: "Ciğer şiş (kuyruk yağlı)", kat: "Et, Tavuk & Balık", k: 275, p: 27.8, c: 2.2, f: 16.4, l: 0, s: 350, arama: "ciğer kebap kuzu ciğeri", por: [["1 şiş", 40], ["1 porsiyon (5 şiş)", 200]] },
   { id: "kavurma", ad: "Kavurma", kat: "Et, Tavuk & Balık", k: 350, p: 22, c: 0, f: 29, l: 0, s: 700, por: [["1 yemek kaşığı", 20], ["1 porsiyon", 100]] },
   { id: "sucuk", ad: "Sucuk", kat: "Et, Tavuk & Balık", k: 450, p: 20, c: 2.5, f: 40, l: 0, s: 1600, por: [["1 dilim", 10], ["1 porsiyon", 50]] },
   { id: "pastirma", ad: "Pastırma", kat: "Et, Tavuk & Balık", k: 250, p: 28, c: 2.5, f: 14, l: 0, s: 2400, por: [["1 dilim", 8], ["1 porsiyon", 40]] },
@@ -321,6 +329,61 @@ export const FOODS = [
   { id: "kofte-ekmek", ad: "Köfte ekmek", kat: "Fast Food & Dışarıda", k: 245, p: 11, c: 25, f: 11, l: 1.5, s: 600, por: [["1 adet", 250]] },
   { id: "simit-tost", ad: "Kaşarlı simit tost", kat: "Fast Food & Dışarıda", k: 320, p: 13, c: 42, f: 11, l: 2.2, s: 650, por: [["1 adet", 150]] },
   { id: "durum-tavuk-sis", ad: "Tavuk şiş dürüm", kat: "Fast Food & Dışarıda", k: 195, p: 13, c: 23, f: 5.5, l: 1.5, s: 520, por: [["1 adet", 260]] },
+  // ---- Z5a: kebapçı ve dürümcü menüsü (porsiyon, dürüm, ekmek arası) ----
+  // Bileşik kayıtlar bu dosyadaki TürKomp/USDA kaynaklı bileşenlerden hesaplandı: toplam besin ÷ toplam gram × 100.
+  // Gramajlar (sebze çiğ ağırlıkla): tabak = et + lavaş 60 + köz domates 80 + köz sivri biber 40 + soğan 40 + maydanoz 10;
+  // pilavlı tabak = tabak + pirinç pilavı 100; dürüm = 1 şiş et + dürüm lavaşı 90 + soğan 25 + maydanoz 5 + domates 30;
+  // ekmek arası = 1 şiş et + yarım ekmek 110 + soğan 20 + maydanoz 5 + domates 25. Bileşen gramları her kaydın üstünde.
+  // adana-kebap 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 410 g)
+  { id: "adana-porsiyon", ad: "Adana kebap porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 178, p: 9.7, c: 11, f: 10.7, l: 1.1, s: 360, arama: "tabak", por: [["1 porsiyon (2 şiş)", 410], ["Yarım porsiyon (1 şiş)", 205]] },
+  // adana-kebap 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 + pirinc-pilavi 100 g (toplam 510 g)
+  { id: "adana-porsiyon-pilavli", ad: "Adana kebap porsiyon (pilavlı)", kat: "Fast Food & Dışarıda", k: 177, p: 8.4, c: 14.9, f: 9.5, l: 0.9, s: 350, arama: "tabak lavaş köz", por: [["1 porsiyon (2 şiş)", 510], ["Yarım porsiyon (1 şiş)", 255]] },
+  // adana-kebap 90 + lavas 90 + sogan 25 + maydanoz 5 + domates 30 g (toplam 240 g)
+  { id: "adana-durum", ad: "Adana dürüm", kat: "Fast Food & Dışarıda", k: 219, p: 10.4, c: 22.9, f: 9.6, l: 1.3, s: 430, arama: "adana kebap dürüm lavaş", por: [["1 dürüm", 240]] },
+  // adana-kebap 90 + beyaz-ekmek 110 + sogan 20 + maydanoz 5 + domates 25 g (toplam 250 g)
+  { id: "adana-ekmek", ad: "Adana ekmek arası (yarım ekmek)", kat: "Fast Food & Dışarıda", k: 227, p: 10.5, c: 24.3, f: 9.9, l: 1.6, s: 450, arama: "adana kebap", por: [["1 adet (yarım ekmek)", 250]] },
+  // urfa-kebap 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 410 g)
+  { id: "urfa-porsiyon", ad: "Urfa kebap porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 176, p: 9.7, c: 10.5, f: 10.7, l: 1, s: 360, arama: "tabak acısız", por: [["1 porsiyon (2 şiş)", 410], ["Yarım porsiyon (1 şiş)", 205]] },
+  // urfa-kebap 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 + pirinc-pilavi 100 g (toplam 510 g)
+  { id: "urfa-porsiyon-pilavli", ad: "Urfa kebap porsiyon (pilavlı)", kat: "Fast Food & Dışarıda", k: 176, p: 8.4, c: 14.6, f: 9.5, l: 0.9, s: 350, arama: "tabak lavaş köz acısız", por: [["1 porsiyon (2 şiş)", 510], ["Yarım porsiyon (1 şiş)", 255]] },
+  // urfa-kebap 90 + lavas 90 + sogan 25 + maydanoz 5 + domates 30 g (toplam 240 g)
+  { id: "urfa-durum", ad: "Urfa dürüm", kat: "Fast Food & Dışarıda", k: 218, p: 10.4, c: 22.5, f: 9.6, l: 1.3, s: 430, arama: "urfa kebap dürüm lavaş acısız", por: [["1 dürüm", 240]] },
+  // urfa-kebap 90 + beyaz-ekmek 110 + sogan 20 + maydanoz 5 + domates 25 g (toplam 250 g)
+  { id: "urfa-ekmek", ad: "Urfa ekmek arası (yarım ekmek)", kat: "Fast Food & Dışarıda", k: 226, p: 10.5, c: 24, f: 9.9, l: 1.5, s: 450, arama: "urfa kebap acısız", por: [["1 adet (yarım ekmek)", 250]] },
+  // tavuk-sis 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 410 g)
+  { id: "tavuk-sis-porsiyon", ad: "Tavuk şiş porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 123, p: 13.2, c: 11.2, f: 2.8, l: 1, s: 270, arama: "tavuk kebap tabak", por: [["1 porsiyon (2 şiş)", 410], ["Yarım porsiyon (1 şiş)", 205]] },
+  // tavuk-sis 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 + pirinc-pilavi 100 g (toplam 510 g)
+  { id: "tavuk-sis-porsiyon-pilavli", ad: "Tavuk şiş porsiyon (pilavlı)", kat: "Fast Food & Dışarıda", k: 133, p: 11.2, c: 15.1, f: 3.1, l: 0.9, s: 280, arama: "tavuk kebap tabak lavaş köz", por: [["1 porsiyon (2 şiş)", 510], ["Yarım porsiyon (1 şiş)", 255]] },
+  // tavuk-sis 90 + beyaz-ekmek 110 + sogan 20 + maydanoz 5 + domates 25 g (toplam 250 g)
+  { id: "tavuk-sis-ekmek", ad: "Tavuk şiş ekmek arası (yarım ekmek)", kat: "Fast Food & Dışarıda", k: 182, p: 13.3, c: 24.5, f: 3.4, l: 1.5, s: 380, arama: "tavuk kebap", por: [["1 adet (yarım ekmek)", 250]] },
+  // kuzu-sis 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 410 g)
+  { id: "kuzu-sis-porsiyon", ad: "Kuzu şiş porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 151, p: 13.2, c: 10.5, f: 6.3, l: 1, s: 250, arama: "et şiş kebap tabak", por: [["1 porsiyon (2 şiş)", 410], ["Yarım porsiyon (1 şiş)", 205]] },
+  // kuzu-sis 180 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 + pirinc-pilavi 100 g (toplam 510 g)
+  { id: "kuzu-sis-porsiyon-pilavli", ad: "Kuzu şiş porsiyon (pilavlı)", kat: "Fast Food & Dışarıda", k: 156, p: 11.2, c: 14.6, f: 6, l: 0.9, s: 260, arama: "et şiş kebap tabak lavaş köz", por: [["1 porsiyon (2 şiş)", 510], ["Yarım porsiyon (1 şiş)", 255]] },
+  // kuzu-sis 90 + lavas 90 + sogan 25 + maydanoz 5 + domates 30 g (toplam 240 g)
+  { id: "kuzu-sis-durum", ad: "Kuzu şiş dürüm", kat: "Fast Food & Dışarıda", k: 197, p: 13.4, c: 22.5, f: 5.9, l: 1.2, s: 340, arama: "et şiş kebap dürüm lavaş", por: [["1 dürüm", 240]] },
+  // ciger-sis 200 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 430 g)
+  { id: "ciger-porsiyon", ad: "Ciğer şiş porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 176, p: 14.6, c: 10.7, f: 8, l: 0.9, s: 240, arama: "ciğer kebap tabak", por: [["1 porsiyon (5 şiş)", 430], ["Yarım porsiyon", 215]] },
+  // ciger-sis 120 + lavas 90 + sogan 25 + maydanoz 5 + domates 30 g (toplam 270 g)
+  { id: "ciger-durum", ad: "Ciğer dürüm", kat: "Fast Food & Dışarıda", k: 220, p: 15.6, c: 20.6, f: 8, l: 1.1, s: 320, arama: "ciğer şiş kebap dürüm lavaş", por: [["1 dürüm", 270]] },
+  // tavuk-kanat 240 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 470 g)
+  { id: "kanat-porsiyon", ad: "Tavuk kanat porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 172, p: 13.8, c: 8.8, f: 9, l: 0.8, s: 250, arama: "kanat kebap tabak", por: [["1 porsiyon (8 kanat)", 470], ["Yarım porsiyon", 235]] },
+  // kuzu-pirzola 160 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 390 g)
+  { id: "pirzola-porsiyon", ad: "Kuzu pirzola porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 172, p: 12.1, c: 10.6, f: 9, l: 1, s: 220, arama: "pirzola tabak", por: [["1 porsiyon (4 pirzola)", 390], ["Yarım porsiyon", 195]] },
+  // izgara-kofte 150 + pirinc-pilavi 100 + domates 60 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 400 g)
+  { id: "kofte-porsiyon", ad: "Izgara köfte porsiyon (pilav, köz)", kat: "Fast Food & Dışarıda", k: 147, p: 7.9, c: 11.9, f: 7.8, l: 0.8, s: 280, arama: "kasap köfte tabak", por: [["1 porsiyon (6 köfte)", 400], ["Yarım porsiyon", 200]] },
+  // izgara-kofte 100 + lavas 90 + sogan 25 + maydanoz 5 + domates 30 g (toplam 250 g)
+  { id: "kofte-durum", ad: "Köfte dürüm", kat: "Fast Food & Dışarıda", k: 206, p: 10.7, c: 23.6, f: 7.8, l: 1.3, s: 400, arama: "ızgara köfte kasap köfte lavaş", por: [["1 dürüm", 250]] },
+  // urfa-kebap 180 + lavas 90 + domates 30 + domates-salcasi 10 + yogurt-tam-yagli 100 + tereyagi 10 g (toplam 420 g)
+  { id: "beyti-sarma", ad: "Beyti sarma (yoğurtlu, domates soslu)", kat: "Fast Food & Dışarıda", k: 217, p: 10.7, c: 13.9, f: 13.2, l: 0.7, s: 420, arama: "beyti kebap porsiyon", por: [["1 porsiyon", 420], ["Yarım porsiyon", 210]] },
+  // patlican-kozlenmis 150 + yogurt-tam-yagli 100 + sarimsak 3 + kuzu-sis 120 + tereyagi 10 g (toplam 383 g)
+  { id: "ali-nazik", ad: "Ali Nazik kebap", kat: "Fast Food & Dışarıda", k: 122, p: 9.4, c: 4.5, f: 7.3, l: 1.2, s: 140, arama: "alinazik porsiyon", por: [["1 porsiyon", 380], ["Yarım porsiyon", 190]] },
+  // doner-tavuk 120 + pide-ekmegi 80 + domates 30 + domates-salcasi 10 + yogurt-tam-yagli 80 + tereyagi 15 g (toplam 335 g)
+  { id: "tavuk-iskender", ad: "Tavuk iskender", kat: "Fast Food & Dışarıda", k: 190, p: 11.1, c: 15.6, f: 9.5, l: 0.8, s: 420, arama: "iskender kebap porsiyon tavuk döner", por: [["1 porsiyon", 335], ["Yarım porsiyon", 170]] },
+  // doner-tavuk 120 + beyaz-ekmek 110 + domates 25 + sogan 15 + marul 15 g (toplam 285 g)
+  { id: "yarim-ekmek-tavuk-doner", ad: "Yarım ekmek tavuk döner", kat: "Fast Food & Dışarıda", k: 195, p: 12.8, c: 21.8, f: 6.5, l: 1.3, s: 490, arama: "tavuk döner ekmek arası", por: [["1 adet", 285]] },
+  // doner-tavuk 120 + pirinc-pilavi 200 + domates 20 + yesil-biber 10 g (toplam 350 g)
+  { id: "pilav-ustu-tavuk-doner", ad: "Pilav üstü tavuk döner", kat: "Fast Food & Dışarıda", k: 174, p: 9.3, c: 19, f: 6.9, l: 0.3, s: 410, arama: "tavuk döner porsiyon", por: [["1 porsiyon", 350]] },
 
   // ---------- Tatlılar ----------
   { id: "baklava", ad: "Baklava (fıstıklı)", kat: "Tatlılar", k: 430, p: 6.5, c: 48, f: 24, l: 1.8, s: 250, por: [["1 adet (dilim)", 35], ["1 porsiyon (4 adet)", 140]] },
@@ -426,6 +489,11 @@ export const FOODS = [
   { id: "asma-yapragi-salamura", ad: "Asma yaprağı (salamura, süzülmüş)", kat: "Sebze", k: 69, p: 4.27, c: 11.7, f: 1.97, l: 9.9, s: 2850, por: [["10 yaprak", 40], ["1 kavanoz (süzülmüş)", 300]] },
   // FDC 172791 "Phyllo dough": yufkaya en yakın kayıt.
   { id: "yufka", ad: "Yufka (taze)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["1 yufka", 120], ["Yarım yufka", 60]] },
+  // FDC 172791 "Phyllo dough": tel kadayıf (kataifi, "shredded phyllo") TürKomp'ta ve USDA SR'de ayrı kayıt olarak yok; aynı un-su
+  // hamurundan yapıldığı için en yakın kayıt. Markalı FDC ürünü (Athens Kataifi, etiket 55 g'da 120 kcal ≈ 218 kcal/100 g) daha
+  // nemli; kaloriyi düşük göstermemek için yüksek olan yufka değeri alındı. İlk porsiyon 500 g (~1.500 kcal): öğün önerisi
+  // (oneri.js, ilk porsiyon ≤ 750 kcal) çiğ hamuru akşam yemeği diye önermez.
+  { id: "tel-kadayif", ad: "Tel kadayıf (hamur, çiğ)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["500 g paket", 500], ["250 g paket", 250]] },
   // FDC 169975 "Cabbage, raw".
   { id: "lahana-cig", ad: "Beyaz lahana (çiğ)", kat: "Sebze", k: 25, p: 1.28, c: 5.8, f: 0.1, l: 2.5, s: 18, por: [["1 yaprak", 30], ["1 orta lahana", 900]] },
   // FDC 168448 "Pumpkin, raw".

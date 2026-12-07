@@ -38,8 +38,10 @@ export function sayiOku(ham, olcu) {
   return { durum: 'tamam', deger: Math.round(d * 10) / 10 };
 }
 
-// Referansı seç: kayıtlı kıyafet (ölçüleri çevre) ya da vücut ölçüsü + bolluk payı (BEDEN2 §4, kalıp tercihiyle)
-export function referansSec({ grup, referans = null, vucut = {}, kalip = 'normal' }) {
+// Referansı seç: kayıtlı kıyafet (ölçüleri çevre) ya da vücut ölçüsü + bolluk payı (BEDEN2 §4, kalıp tercihiyle).
+// tahmini: "Bedenimi bul" tahminiyle dolan vücut ölçüsü adları; belirleyici ölçü (üstte göğüs, pantolonda pantolon beli)
+// tahminse referans "tahmini" işaretlenir (sonuç satırında rozet).
+export function referansSec({ grup, referans = null, vucut = {}, kalip = 'normal', tahmini = [] }) {
   if (referans?.olcu && ubGrup(referans.tur) === grup) return { olcu: referans.olcu, kaynak: 'referans', ad: referans.ad };
   const v = vucuttanReferans(vucut, grup, kalip);
   if (!v) return null;
@@ -49,7 +51,9 @@ export function referansSec({ grup, referans = null, vucut = {}, kalip = 'normal
   const pay = grup === 'ust' ? BOLLUK_UST[kalip] ?? BOLLUK_UST.normal : BOLLUK_PANTOLON_BEL[kalip] ?? BOLLUK_PANTOLON_BEL.normal;
   // Pantolonda paça vücuttan gelmez (kalıbın varsayılan paçası); ürün paçasıyla karşılaştırılmaz, kalıp tahminine gider
   if (grup === 'pantolon') delete olcu.paca;
-  return { olcu, kaynak: 'vucut', kalip, pay };
+  const r = { olcu, kaynak: 'vucut', kalip, pay };
+  if (tahmini.includes(grup === 'ust' ? 'gogus' : 'pantolonBel')) r.tahmini = true;
+  return r;
 }
 
 // Özet başlığı: belirleyici genişlik (göğüs ya da bel) önce, sonra uzunluk
@@ -69,7 +73,7 @@ export function ozet(satirlar, grup) {
 // 2 sayı sonucu. a, b: ham girdi (dizge ya da sayı); enMi: null = kendiliğinden (eşiğin altı "en"), true/false = kullanıcı
 // paca: isteğe bağlı yarım paça eni (pantolon), kalıp tahmini için. vucut: { gogus, pantolonBel, uyluk, icBacak }.
 // Döner: { durum: 'bekliyor' | 'hata' | 'referansYok' | 'tamam', hatalar, en, enVarsayildi, urun, ref, satirlar, eksik, ozet, kalip }
-export function ikiSayiSonuc({ tur = 'ust', a, b, enMi = null, paca = null, referans = null, vucut = {}, kalip = 'normal', esnek = false } = {}) {
+export function ikiSayiSonuc({ tur = 'ust', a, b, enMi = null, paca = null, referans = null, vucut = {}, kalip = 'normal', esnek = false, tahmini = [] } = {}) {
   const grup = ubGrup(tur);
   const [[k1], [k2]] = IKI_ALAN[grup];
   const x = sayiOku(a, k1), y = sayiOku(b, k2), p = grup === 'pantolon' ? sayiOku(paca, 'paca') : { durum: 'bos' };
@@ -88,7 +92,7 @@ export function ikiSayiSonuc({ tur = 'ust', a, b, enMi = null, paca = null, refe
   const genislik = urun[k1];
   if (genislik < 50) return { durum: 'hata', ...taban, hatalar: { [k1]: `${String(genislik).replace('.', ',')} cm çevre çok küçük; bu bir en (düz ölçü) olabilir` } };
   if (p.durum === 'tamam') urun.paca = p.deger;
-  const ref = referansSec({ grup, referans, vucut, kalip });
+  const ref = referansSec({ grup, referans, vucut, kalip, tahmini });
   const kalipTahmin = grup === 'pantolon' && urun.paca != null ? pacadanKalip(urun.paca) : null;
   if (!ref) return { durum: 'referansYok', ...taban, urun, kalip: kalipTahmin };
   const { farklar } = karsilastir(urun, ref.olcu, { tur: grup, esnek });
@@ -102,7 +106,7 @@ export function ikiSayiSonuc({ tur = 'ust', a, b, enMi = null, paca = null, refe
 // kararını ezer). Döner: { durum: 'bos' | 'tabloYok' | 'referansYok' | 'ortakYok' | 'tamam', tablo, soru, uyarilar, … }
 export const METIN_SINIR = 6000;      // karakter: daha uzun yapıştırma kesilir (ürün sayfasının tamamı)
 export const DEGER_SINIR = 300;       // cm: bundan büyük ya da sıfır değerli beden satırı atılır
-export function metinSonuc({ metin = '', tur = 'ust', yarimDuzelt = {}, referans = null, vucut = {}, kalip = 'normal', esnek = false } = {}) {
+export function metinSonuc({ metin = '', tur = 'ust', yarimDuzelt = {}, referans = null, vucut = {}, kalip = 'normal', esnek = false, tahmini = [] } = {}) {
   const grup = ubGrup(tur);
   const ham = String(metin ?? '');
   if (!ham.trim()) return { durum: 'bos', grup };
@@ -118,7 +122,7 @@ export function metinSonuc({ metin = '', tur = 'ust', yarimDuzelt = {}, referans
   // Kullanıcının "en mi çevre mi?" cevabı
   for (const c of tablo.sutunlar) if (yarimDuzelt[c.olcu] != null) c.yarim = !!yarimDuzelt[c.olcu];
   const soru = tablo.uyarilar.filter((u) => u.tur === 'en_mi_sor' && yarimDuzelt[u.olcu] == null).map((u) => u.olcu)[0] || null;
-  const ref = referansSec({ grup, referans, vucut, kalip });
+  const ref = referansSec({ grup, referans, vucut, kalip, tahmini });
   if (!ref) return { durum: 'referansYok', grup, tablo, soru, uyarilar };
   const r = referansEslestir(tablo, ref.olcu, { tur: grup, esnek });
   if (!r.en) return { durum: 'ortakYok', grup, tablo, soru, uyarilar, ref };

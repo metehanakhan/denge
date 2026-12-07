@@ -919,7 +919,7 @@ export function kayipBilesimi(satirlar) {
     ${kutu(76, 202, 18, 18, 5, 'hk-y')}${yazi(102, 216, 'yağ', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}${kutu(170, 202, 18, 18, 5, 'hk-pr')}${yazi(196, 216, 'kas', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}`);
 }
 
-// Ev antrenmanının hareketleri: hareketCizim.js'in durağan pozları (ids: antrenman.js HAREKETLER_K)
+// Ev antrenmanının hareketleri: pozSvg (hikayeler.js hareketFoto: gerçekçi manken görseli; ids: antrenman.js HAREKETLER_K)
 export function hareketler(ids, pozSvg) {
   const yer = (i) => (i < 4 ? [10 + i * 72, 26] : [46 + (i - 4) * 72, 112]);
   return S(ids.slice(0, 7).map((id, i) => { const [x, y] = yer(i); return `<g ${B(i * 0.08)}>${kutu(x, y, 66, 78, 12, 'hk-p')}${pozSvg(id, 'a', 'hk-hc').replace('<svg ', `<svg x="${x + 3}" y="${y + 18}" width="60" height="40" `)}</g>`; }).join(''), { alt: `${Math.min(7, ids.length)} hareket, ekipmansız` });
