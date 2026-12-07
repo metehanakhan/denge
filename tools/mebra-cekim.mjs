@@ -71,7 +71,7 @@ for (const tema of TEMA) for (const g of GENISLIK) {
     try { await js(e.hazirla); } catch (x) { denetim.push(`${e.id} ${tema} ${g}: hazırlık ${x.message}`); }
     await bekle(400);
     const tasma = await js(`const s = document.querySelector('.mb-sohbet') || document.querySelector('#icerik');
-      const kayan = (x) => { for (let e = x.parentElement; e && e !== s; e = e.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowX)) return true; return false; };
+      const kayan = (x) => { for (let e = x.parentElement; e && e !== s.parentElement; e = e.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowX)) return true; return false; };
       const l = [...s.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > innerWidth + 1 && x.getClientRects().length && !kayan(x));
       return l.length ? l.length + ' öğe yatay taşıyor: ' + l.map((x) => x.tagName.toLowerCase() + '.' + (x.className.baseVal ?? x.className)).slice(0, 3).join(' | ') : ''`);
     if (tasma) denetim.push(`${e.id} ${tema} ${g}: ${tasma}`);
