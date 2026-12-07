@@ -463,6 +463,8 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 
 Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedia Commons'tan CC BY / CC BY-SA ya da kamu malı fotoğraf alınır. Atıf koşulu: fotoğrafçı ve lisans kapakta (silik yazı) ve Hakkında > Fotoğraf kaynakları sayfasında yazılır. Uyarlama: yalnız kırpma, ölçek, beyaz dengesi ve parlaklık; tabak ortak zemine alındı. CC BY-SA uyarlamalar aynı lisansla paylaşılır.
 
+Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaştırıldı (oran 0,68–0,79; her birinin oranı `tools/gorsel-ayar.json` `duzeltme` alanında). İçerik aynı, yalnız geometri.
+
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/mihlama.webp` | `mihlama` | https://commons.wikimedia.org/wiki/File:Kuymak_in_a_sahan.jpg | E4024 | CC BY-SA 4.0 | Sahanda mıhlama, tam üstten |
