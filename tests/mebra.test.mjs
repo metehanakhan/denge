@@ -243,3 +243,16 @@ test('tercih hafızası: "bunu sevmem" önerilerden dışlar, "beğendim" öne a
   assert.deepEqual(T.tercihOku(), { sev: [], sevme: [] });
   assert.equal(konus(['seni seviyorum'])[0].niyet, 'sevgi');
 });
+
+test('menü: elimdeki malzemeler → tarifler; yarının menüsü (≥ 1200) → alışveriş listesi bağlamdaki menüden', () => {
+  const [m, a] = konus(['Elimde tavuk, brokoli ve yoğurt var', 'alışveriş listesi']);
+  assert.equal(m.niyet, 'malzemeTarif'); assert.equal(m.w.tip, 'tarif'); assert.ok(m.w.kler.length >= 1);
+  assert.equal(a.niyet, 'alisveris'); assert.equal(a.w.tip, 'alisveris'); assert.ok(a.w.gruplar.length >= 1);
+  const [y, l] = konus(['yarının menüsü', 'alışveriş listesi']);
+  assert.equal(y.niyet, 'yarinMenu');
+  assert.equal(l.baglam.menuK.join(), y.w.kler.join(), 'liste menünün tariflerinden');
+  const top = y.w.kler.map((k) => T.tarifBilgi(k).kcal).reduce((t, x) => t + x, 0);
+  assert.ok(top >= 1200, `menü ${top}`);
+  assert.equal(konus(['alışveriş listesi'])[0].w, null, 'menü yokken liste uydurulmaz');
+  assert.equal(konus(['mercimek kaç kalori'])[0].niyet, 'kacKalori');
+});

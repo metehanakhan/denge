@@ -21,6 +21,7 @@ import { ASISTAN_ADI } from './asistanAd.js';
 import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
+import { MENU_ISTEK, malzemeyleTarif, yarininMenusu, alisverisListesi } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
 
 export { ASISTAN_ADI };
@@ -44,7 +45,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  yazKayit: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -268,6 +269,12 @@ export function anla(metin, baglam = {}, s = store.get()) {
     if (/(^| )baska( |$)/.test(v.n) && !kategoriBul(v.n) && tb.oneriler?.length) return sonuc_('tarifBaska');
     if (RED.test(v.n)) return sonuc_('tarifRed');
     if (EVET.test(v.n) && tb.oneriler?.length) return sonuc_('tarifDetay', { ac: tb.oneriler[0] });
+  }
+  // Elimdeki malzemeler, yarının menüsü, alışveriş listesi (js/mebraMenu.js)
+  if (!KALORI_SORU.test(v.n)) {
+    if (MENU_ISTEK.alisveris.test(v.n)) return sonuc_('alisveris', { takip: false });
+    if (MENU_ISTEK.yarin.test(v.n) || (/(^| )(baska menu|baska bir menu)( |$)/.test(v.n) && baglam.niyet === 'yarinMenu')) return sonuc_('yarinMenu', { takip: false });
+    if (MENU_ISTEK.malzeme.test(v.n) && malzemeyleTarif(adsiz).malzemeler.length) return sonuc_('malzemeTarif', { takip: false });
   }
   // Tercih: "bunu sevmem", "mantı sevmem", "bunu beğendim" → hafızaya (sonraki önerilerde dışarıda / önde)
   const sevme = /(^| )(sevmem|sevmiyorum|sevmedim|hoslanmam|hoslanmiyorum|hoslanmadim|yemem|yemiyorum|begenmedim)( |$)/.test(v.n);
@@ -552,6 +559,34 @@ export function aliskanliklar(s = store.get(), bugun = anahtar()) {
 }
 
 const CEVAP = {
+  // Elimdeki malzemelerle: tanınan malzemeler ve onlarla yapılabilecek tarifler (eksikler kartta)
+  malzemeTarif(s, a, X) {
+    const r = malzemeyleTarif(a.ham || a.v.n);
+    if (!r.tarifler.length) return C(`${r.malzemeler.join(', ')} ile yapılabilecek bir tarifim yok. Bir iki malzeme daha söylersen yeniden bakarım.`, { ciplar: ['Salata öner', 'Akşama ne yesem?'] });
+    const kler = r.tarifler.map((t) => t.k);
+    const ilk = r.tarifler[0];
+    const m = `Elindekilerle (${r.malzemeler.join(', ')}) şunlar olur. ${ilk.ad}${ilk.eksik.length ? ` için eksik: ${ilk.eksik.slice(0, 3).join(', ')}.` : ' için her şey elinde.'}`;
+    return C(m, { w: { tip: 'tarif', kler, ekle: false }, tarif: kler[0], gosterilen: kler, menuK: kler, tepki: 'mutlu', adimlar: ['Malzemelerini tarif kitabında aradım', `${r.malzemeler.length} malzemeyi tanıdım`, 'En çok malzemesi elinde olanları öne aldım'], ciplar: [`${ilk.ad} tarifi`, 'Alışveriş listesi'] });
+  },
+  // Yarının menüsü: yarının hedefine (±%10) uyan kahvaltı, öğle, akşam; 1200'ün altı asla
+  yarinMenu(s, a, X) {
+    const d1 = X.gun(1);
+    const hedef = d1.kayit ? Math.round(d1.pl?.tdee || 2000) : d1.hedef;
+    const r = yarininMenusu({ hedef, gosterilen: X.b.gosterilen || [] });
+    if (!r.ogunler.length) return C('Yarın için uygun bir menü kuramadım. Tek tek öğün önerisi isteyebilirsin.', { ciplar: ['Kahvaltıya ne yesem?', 'Akşama ne yesem?'] });
+    const kler = r.ogunler.map((o) => o.k);
+    const m = `Yarın için yaklaşık ${kcal(r.toplam)} bir menü: ${r.ogunler.map((o) => `${o.ogun.toLocaleLowerCase('tr')} ${o.ad.toLocaleLowerCase('tr')}`).join(', ')}.${r.toplam < hedef * 0.9 ? ` Hedefin ${kcal(hedef)}; bu menü ona yakın, aradaki farkı bir ara öğünle kapatabilirsin.` : ''}`;
+    return C(m, { w: { tip: 'tarif', kler, ekle: false }, tarif: kler[0], gosterilen: kler, menuK: kler, adimlar: ['Yarının hedefine baktım', 'Öğünlere uyan tarifleri birleştirdim', `Toplamı ${kcal(r.toplam)} tuttum`], ciplar: ['Alışveriş listesi', 'Başka menü'] });
+  },
+  // Alışveriş listesi: son menü ya da tarifin malzemeleri, market düzeninde; paylaşılabilir
+  alisveris(s, a, X) {
+    const kler = X.b.menuK || (X.b.tarif ? [X.b.tarif] : []);
+    if (!kler.length) return C('Önce bir menü ya da tarif seçelim; malzemelerini market düzeninde listelerim.', { ciplar: ['Yarının menüsü', 'Akşama ne yesem?'] });
+    const gruplar = alisverisListesi(kler);
+    const n = gruplar.reduce((t, g) => t + g.kalemler.length, 0);
+    return C(`${n} malzeme, market düzenine göre. Aldıkça dokun; “Paylaş” ile listeyi gönderebilirsin.`, { w: { tip: 'alisveris', gruplar }, adimlar: [`${kler.length} tarifin malzemelerini topladım`, 'Aynı malzemeleri birleştirdim', 'Market reyonlarına ayırdım'], ciplar: ['Yarının menüsü', 'Kaç kalorim kaldı?'] });
+  },
+
   ozetKapat() { return C('Tamam, karşılamadaki sabah ve akşam özetlerini kapatıyorum. İstediğinde “özetleri aç” demen yeter.', { kayit: { tip: 'ayar', ozetKapali: true }, ciplar: ['Bugün nasıldı?'] }); },
   ozetAc() { return C('Açtım: sabah dünün, akşam bugünün kısa özetini karşılamada görürsün.', { kayit: { tip: 'ayar', ozetKapali: false }, ciplar: ['Bugün nasıldı?'] }); },
 
@@ -1353,6 +1388,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     tarif: sonuc.tarif || baglam.tarif || null,
     gosterilen: [...new Set([...(baglam.gosterilen || []), ...(sonuc.gosterilen || [])])].slice(-80),
     tarifBekleyen: sonuc.tarifBekleyen || null,
+    menuK: sonuc.menuK || baglam.menuK || null,
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, 5);

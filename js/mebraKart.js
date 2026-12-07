@@ -595,7 +595,35 @@ function wOzet(w) {
   return k;
 }
 
-const KARTLAR = { ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+// ---------- Alışveriş listesi: reyon grupları, dokununca alındı; Paylaş (Web Share, yoksa panoya kopyala) ----------
+function wAlisveris(w, x) {
+  if (!w.gruplar?.length) return null;
+  const k = el('div', 'mb-w mb-w-alis');
+  const alindi = new Set(w.alindi || []);
+  for (const g of w.gruplar) {
+    k.append(el('b', 'mb-alis-grup', g.grup));
+    for (const m of g.kalemler) {
+      const r = malzemeSatiri(m.ad, m.miktar);
+      const id = `${g.grup}|${m.ad}`;
+      if (alindi.has(id)) { r.classList.add('tamam'); r.setAttribute('aria-pressed', 'true'); }
+      r.addEventListener('click', () => { const a = r.classList.toggle('tamam'); r.setAttribute('aria-pressed', String(a)); if (a) { alindi.add(id); pop(r.firstChild); } else alindi.delete(id); x.kaydet?.({ alindi: [...alindi] }); });
+      k.append(r);
+    }
+  }
+  const metin = () => w.gruplar.map((g) => `${g.grup}\n${g.kalemler.map((m) => `- ${m.ad}: ${m.miktar}`).join('\n')}`).join('\n\n');
+  const p = el('button', 'mb-w-ana mb-alis-paylas', 'Paylaş'); p.type = 'button';
+  p.addEventListener('click', async () => {
+    const yazi = `Alışveriş listesi\n\n${metin()}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Alışveriş listesi', text: yazi });
+      else { await navigator.clipboard.writeText(yazi); p.textContent = '✓ Kopyalandı'; }
+    } catch { /* paylaşım iptal edildi */ }
+  });
+  k.append(p);
+  return k;
+}
+
+const KARTLAR = { alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];
