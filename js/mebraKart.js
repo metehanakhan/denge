@@ -584,6 +584,38 @@ function wYazKayit(w, x) {
   return k;
 }
 
+// ---------- Dışarıda yemek: mekânın en hafiften 3–4 seçimi; kalori, protein, porsiyon ipucu ve "sığar / biraz aşar".
+// Dokununca kendiliğinden yazmaz: seçim sohbete gider, Mebra onay kartını (yazKayit) getirir. Sayılar foods.js'ten. ----------
+const DURUM_AD = { sigar: 'Sığar', biraz: 'Biraz aşar', fazla: 'Fazla gelir' };
+function wDisarida(w, x) {
+  if (!w.secimler?.length) return null;
+  const k = el('div', 'mb-w mb-w-dis');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.ad || 'Dışarıda'));
+  if (w.kalan != null && w.kalan > 0) bas.append(el('span', 'mb-w-deger', `Bugün kalan ${sayi(w.kalan)} kcal`));
+  k.append(bas);
+  const satirlar = w.secimler.map((s) => {
+    const b = el('button', 'mb-dis-secim'); b.type = 'button';
+    const ust = el('span', 'mb-dis-ust'); ust.append(el('b', 'mb-dis-ad', s.ad));
+    if (s.durum) ust.append(el('span', `mb-dis-rozet ${s.durum}`, DURUM_AD[s.durum]));
+    b.append(ust, parcali(el('span', 'mb-w-alt'), [`${sayi(s.k)} kcal`, `${sayi(s.p)} g protein`]), el('span', 'mb-dis-ipucu', s.ipucu));
+    b.setAttribute('aria-pressed', String(w.secilen === s.i));
+    if (w.secilen != null) { b.disabled = true; if (w.secilen === s.i) b.classList.add('secili'); else b.classList.add('soluk'); }
+    b.addEventListener('click', () => {
+      if (k.dataset.secildi || w.secilen != null) return;
+      k.dataset.secildi = '1';
+      satirlar.forEach((z) => { z.disabled = true; z.classList.toggle('secili', z === b); z.classList.toggle('soluk', z !== b); z.setAttribute('aria-pressed', String(z === b)); });
+      pop(b);
+      x.kaydet?.({ secilen: s.i });
+      x.sor?.(s.ad, { disaridaSec: { m: w.mekan, i: s.i } });
+    });
+    k.append(b);
+    return b;
+  });
+  k.append(el('span', 'mb-w-alt', w.secilen != null ? 'Seçimin kayda hazırlandı.' : 'Birine dokun; kayda hazırlarım, sen onaylarsın.'));
+  belirt(satirlar, 70);
+  return k;
+}
+
 // ---------- Özet: başlık ve satır satır değerler ----------
 function wOzet(w) {
   if (!w.satirlar?.length) return null;
@@ -623,7 +655,7 @@ function wAlisveris(w, x) {
   return k;
 }
 
-const KARTLAR = { alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+const KARTLAR = { alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, disarida: wDisarida, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

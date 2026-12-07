@@ -23,6 +23,7 @@ import * as B from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
+import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -45,7 +46,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  yazKayit: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', disarida: 'yemek', disaridaSecim: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -70,6 +71,7 @@ export const KELIMELER = {
   kalanKalori: [['kalan kalori', 7], ['kac kalori kaldi', 8], ['kalorim kaldi', 7], ['ne kadar kalori', 5], ['ne kadar yiyebilirim', 7], ['daha ne kadar', 4], ['kalori kaldi', 7], ['kalorim', 4], ['kac kcal kaldi', 8], ['kcal kaldi', 7], ['kalan kcal', 7], ['yiyebilir miyim', 4], ['kac kalori yedim', 7], ['ne kadar yedim', 6], ['gunluk kalori', 5], ['kalori hedefim', 7], ['hedefim kac kalori', 8], ['bugun kac kalori', 7], ['hakkim kaldi', 6], ['kalori durumu', 7], ['kalorim ne durumda', 8], ['limitim', 5], ['kaldi mi', 3]],
   su: [['ne kadar su', 7], ['su ic', 5], ['su icmeli', 6], ['su ictim', 6], ['suyum', 7], ['suyumu', 7], ['su durumu', 7], ['su ne durumda', 7], ['suyum ne durumda', 8], ['kac bardak', 6], ['bardak', 3], ['su hedef', 7], ['kac litre', 6], ['litre su', 6], ['yeterince su', 7], ['sivi', 3], ['su', 2]],
   ogunDurum: [['ne yedim', 6], ['bugun ne yedim', 7], ['ogunlerim', 6], ['ogunlerimi', 6], ['ogun durumu', 7], ['ogunlerim ne durumda', 8], ['kahvalti yaptim mi', 6], ['hangi ogunler', 5], ['yemeklerim', 5], ['ne yazdim', 5], ['kayitlarim', 4], ['bugun yediklerim', 7], ['yediklerim', 6], ['ogun yazdim mi', 6]],
+  disarida: [['disaridayim', 9], ['disarida yemek', 9], ['disarida ne yesem', 10], ['restorandayim', 9], ['lokantadayim', 9], ['kebapcidayim', 9], ['pidecideyim', 9], ['donercideyim', 9], ['balikcidayim', 9], ['pastanedeyim', 9], ['kafedeyim', 9], ['fast food', 8], ['yemege ciktik', 8], ['baska mekan', 9]],
   tarifOner: [['ne pisireyim', 8], ['ne pisirsem', 8], ['ne yapsam yemek', 7], ['tarif', 5], ['tarif oner', 8], ['tarif ver', 8], ['yemek oner', 7], ['ne yesem', 6], ['ne yiyeyim', 6], ['ne yiyebilirim', 5], ['aksama ne', 6], ['ogleye ne', 6], ['ogle yemegine', 4], ['aksam yemegine', 5], ['hafif bir sey', 5], ['hafif yemek', 7], ['yemek fikri', 6], ['menu oner', 7], ['pratik yemek', 7], ['ne yemeli', 5], ['aksama', 2], ['yemek tarifi', 8], ['aksam yemegi', 4], ['aksama ne yesem', 8], ['ne yesem aksama', 8], ['bugun ne yesem', 7], ['tarifler', 6], ['ne pisir', 7], ['ne yemek yapsam', 8]],
   kacKalori: [['kac kalori', 6], ['kalorisi', 5], ['kac kcal', 6], ['kalorisi ne', 6], ['kalorisi kac', 7], ['kalori degeri', 6], ['kac kalori var', 7], ['kilo aldirir mi', 5], ['sismanlatir mi', 5], ['kalorili mi', 6], ['kalori iceriyor', 6], ['kac kalori eder', 7], ['ne kadar kalori var', 7]],
   protein: [['protein', 5], ['proteinim', 6], ['protein nereden', 7], ['protein ne kadar', 6], ['protein hedef', 6], ['proteini', 5], ['proteinli', 5], ['protein yetti mi', 7], ['protein nedir', 7], ['kas', 2]],
@@ -135,7 +137,7 @@ export const KELIMELER = {
 // Niyetin örnek sorusu: "Bunu mu demek istedin?" çipleri ve öneriler
 export const ORNEK = {
   bugunNe: 'Bugün ne yapayım?', kalanKalori: 'Kaç kalorim kaldı?', su: 'Suyum ne durumda?', ogunDurum: 'Bugün ne yedim?',
-  tarifOner: 'Ne pişireyim?', tarifDetay: 'Mercimek çorbası tarifi', kacKalori: 'Mercimek çorbası kaç kalori?', protein: 'Protein nereden alırım?', ogunFikri: 'Ara öğün fikri',
+  disarida: 'Dışarıda ne yesem?', tarifOner: 'Ne pişireyim?', tarifDetay: 'Mercimek çorbası tarifi', kacKalori: 'Mercimek çorbası kaç kalori?', protein: 'Protein nereden alırım?', ogunFikri: 'Ara öğün fikri',
   kiloTrend: 'Kilom nasıl gidiyor?', haftalikOrt: 'Haftalık ortalamam ne?', durgunluk: 'Neden kilo vermiyorum?', suTutma: 'Tartı neden arttı?', hedefTarih: 'Hedefime ne zaman ulaşırım?',
   kavramKalori: 'Kalori nedir?', kaloriAcigi: 'Kalori açığı ne?', tdee: 'TDEE nedir?', bmr: 'BMR nedir?', taban: 'Neden daha az yemiyorum?', makro: 'Makro nedir?', ogrenmeHaftasi: 'Öğrenme haftası ne?', sodyum: 'Tuz neden önemli?',
   seri: 'Serim kaç gün?', zafer: 'Küçük zaferlerim', zorGun: 'Bugün çok yedim',
@@ -255,14 +257,22 @@ export function anla(metin, baglam = {}, s = store.get()) {
   let [niyet, puan] = sirali[0] || [null, 0];
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
+  const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
+  // Dışarıda yemek kartında bir seçime dokunuldu: onay kartı (kendiliğinden yazılmaz)
+  if (baglam.disaridaSec && MEKANLAR[baglam.disaridaSec.m]) return sonuc_('disaridaSecim', { takip: false, secim: baglam.disaridaSec });
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
     if (r.kalemler.length) return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: r };
   }
+  // Dışarıda yemek ("kebapçıdayım, ne yesem", "restorandayım", "fast food yiyeceğim"): mekân türüne göre hafif seçimler.
+  // Kalori ve tarif soruları buraya gelmez ("Adana kebap kaç kalori", "kebap tarifi"); mekân sorulduysa tek kelime yeter.
+  if (!KALORI_SORU.test(v.n) && !TARIF_ISTEK.test(v.n)) {
+    const mekan = mekanBul(v.n, { gevsek: baglam.bekleyen === 'disarida' && v.t.length <= 3 });
+    if (mekan || disaridaCumlesi(v.n)) return sonuc_('disarida', { mekan, takip: false });
+  }
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
-  const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
   if (/(^| )baska (tur|cesit)/.test(v.n)) return sonuc_('tarifBaska', { turSor: true });
   // Önerilen tarifler bekleniyordu: "başka" → bir tur daha, "beğenmedim/hayır" → dürüst "yok", "evet/olur" → ilk öneri açılır
   if (tb && v.t.length <= 5 && !KALORI_SORU.test(v.n)) {
@@ -645,6 +655,51 @@ const CEVAP = {
     const satir = [['Kayıtlı gün', `${n} / 7`], ['Ortalama', kcal(ort)], ...(X.gun(0).kayit ? [] : [['Hedef ortalaması', kcal(hOrt)], ['Hedefin içinde', `${icinde} gün`]]), ['Su tamam', `${suTamam} gün`], ...(fark != null ? [['Tartı', `${fark <= 0 ? '' : '+'}${ondalikSabit(fark, 1)} kg`]] : [])];
     const m = `Son 7 günde ${n} gün yazdın, günde ortalama ${kcal(ort)}.${X.gun(0).kayit ? '' : ` ${icinde} gün hedefinin içindeydin.`}${fark != null && fark < 0 ? ` Tartın ${ondalikSabit(-fark, 1)} kg indi.` : ''} ${n >= 5 ? 'Düzenli gidiyorsun; böyle devam.' : 'Bu hafta bir iki gün daha yazarsan tablo netleşir.'}`;
     return C(m, { w: { tip: 'ozet', baslik: 'Haftanın özeti', satirlar: satir }, adimlar: ['Son 7 günün kayıtlarını açtım', `${n} kayıtlı gün buldum`, 'Ortalamaları hesapladım'], ciplar: ['Kilom nasıl gidiyor?', 'Bugün nasıldı?'] });
+  },
+
+  // Dışarıda yemek: mekân türü yoksa çiplerle sorar; varsa en hafiften 3–4 seçim, porsiyon ipucu ve kalan kaloriye göre
+  // "sığar / biraz aşar". Sayılar foods.js'ten (js/mebraDisarida.js). Seçime dokununca onay kartı gelir.
+  disarida(s, a, X) {
+    const d = X.gun(0);
+    if (!a.mekan) {
+      return C(X.sec('disarida-sor', ['Dışarıda da rahat seçebilirsin. Ne tür bir yerdesin? Seç, oradaki daha hafif seçimleri söyleyeyim.', 'Birlikte seçelim. Nerede yiyorsun?']), {
+        ciplar: MEKAN_SIRASI.map((k) => MEKANLAR[k].cip), cipSinir: MEKAN_SIRASI.length, bekleyen: 'disarida', adimlar: ['Dışarıda yiyeceğini anladım', 'Mekânın türünü sormam gerek'],
+      });
+    }
+    const kalan = d.kayit || d.ogrenme ? null : Math.round(d.kalan);
+    const r = disaridaOner(a.mekan, { kalan });
+    const l = r.secimler;
+    const ilk = l[0];
+    const say = (t) => l.filter((x) => x.durum === t).length;
+    let m;
+    if (d.kayit) m = `${r.bulunma} dengeli birkaç seçim var. ${ilk.ipucu} Birine dokunursan kayda hazırlarım.`;
+    else if (d.ogrenme) m = `${r.bulunma} daha hafif seçimler bunlar. Bu hafta sınır yok; yediğini yazman yeter. Birine dokunursan kayda hazırlarım.`;
+    else if (kalan <= 0) m = `Bugünkü sayın doldu ama aç kalma. ${r.bulunma} en hafifi ${ilk.ad.toLocaleLowerCase('tr')}, yaklaşık ${kcal(ilk.k)}. Yarın normal planına dönersin.`;
+    else {
+      const sig = say('sigar'), biraz = say('biraz'), fazla = say('fazla');
+      const durum = sig === l.length ? 'hepsi sığar' : [sig ? `${sig} tanesi sığar` : '', biraz ? `${biraz} tanesi biraz aşar` : '', fazla ? `${fazla} tanesi fazla gelir` : ''].filter(Boolean).join(', ');
+      const ipucu = (l.find((x) => x.durum === 'sigar') || ilk).ipucu;
+      m = X.sec('disarida', [`${r.bulunma} daha hafif seçimler bunlar. Bugün ${kcal(kalan)} yerin var: ${durum}. Küçük ipucu: ${ipucu.charAt(0).toLocaleLowerCase('tr')}${ipucu.slice(1)}`,
+        `${r.bulunma} şunlar iyi gider. Kalan ${kcal(kalan)} için ${durum}. ${ipucu}`]);
+    }
+    return C(m, {
+      w: { tip: 'disarida', mekan: a.mekan, ad: r.ad, kalan, secimler: l.map((x) => ({ i: x.i, ad: x.ad, k: x.k, p: x.p, ipucu: x.ipucu, durum: x.durum })) },
+      adimlar: [`${r.ad} menüsünü açtım`, `${l.length} seçimin kalorisini besin listesinden hesapladım`, kalan != null ? `Kalan kalorinle karşılaştırdım: ${kcal(kalan)}` : 'En hafiften sıraladım', 'Porsiyon ipuçlarını ekledim'],
+      ciplar: d.kayit ? ['Başka mekân', 'Bugün ne yedim?'] : ['Başka mekân', 'Kaç kalorim kaldı?'],
+    });
+  },
+  // Dışarıda yemek kartından seçilen: kalemler foods.js'ten, onay kartıyla ("Kaydet"e dokunulmadan yazılmaz)
+  disaridaSecim(s, a, X) {
+    const x = disaridaSecimi(a.secim.m, a.secim.i);
+    if (!x) return C('Bu seçimi bulamadım. Mekânı yeniden seçer misin?', { ciplar: ['Dışarıda ne yesem?'] });
+    const ogun = OGUN_SAAT(X.saat);
+    const m = X.sec('disaridaSecim', [`${x.ad}: yaklaşık ${kcal(x.k)}. Doğruysa “Kaydet”e dokun; öğünü değiştirebilirsin.`,
+      `Kayda hazır: ${x.ad.toLocaleLowerCase('tr')}, yaklaşık ${kcal(x.k)}. “Kaydet”e dokunana dek hiçbir şey yazılmaz.`]);
+    return C(m, {
+      w: { tip: 'yazKayit', kalemler: x.kalemler, su: 0, ogun }, tepki: 'mutlu',
+      adimlar: ['Seçimini aldım', `${x.kalemler.length} kalemi besin listesinden hesapladım`, `${buyukBas(OGUN_AD[ogun])} öğününe uygun gördüm`],
+      ciplar: ['Kaç kalorim kaldı?', 'Başka mekân'],
+    });
   },
 
   // Yazarak kayıt: anladıklarım, toplam kalori, öğün seçimi ve "Kaydet"; kendiliğinden yazılmaz
@@ -1397,7 +1452,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     menuK: sonuc.menuK || baglam.menuK || null,
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
-  const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, 5);
+  const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
   return {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
@@ -1429,6 +1484,7 @@ export const ORNEKLER = [...new Set([
   'Sen kimsin?', 'Kaç gündür kayıt tutuyorum?', 'Neden 1500\'ün altına inmiyoruz?', 'Hedefime ne zaman ulaşırım?', 'Protein nereden alırım?', 'Ara öğün fikri',
   'Mercimek çorbası kaç kalori?', 'Fotoğraf nasıl eklenir?', 'Hatırlatmaları nasıl açarım?', 'Yedek nasıl alınır?', 'Ne zaman tartılmalıyım?', 'TDEE nedir?', 'BMR nedir?',
   'Tartı neden arttı?', 'Haftalık ortalamam ne?', 'Bugün çok yedim', 'Küçük zaferlerim', 'Verilerim nerede?', 'Neler yapabilirsin?',
+  'Dışarıda ne yesem?', 'Kebapçıdayım, ne yesem?',
 ])];
 const kucuk = (t) => B.sadelestir(t);
 export function ornekBul(yazi, l = ORNEKLER) {
