@@ -83,7 +83,8 @@
     },
     {
       "id": "yogurt-tam-yagli",
-      "malzeme": "yogurt-tam-yagli"
+      "malzeme": "yogurt-tam-yagli",
+      "not": "malzeme setiyle aynı fotoğraf; arkadaki peçete silindi (tools/urun-parca-sil.py)"
     },
     {
       "id": "havuc",
