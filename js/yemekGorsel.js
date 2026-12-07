@@ -300,6 +300,15 @@ export const YEMEK_GORSELLERI = {
   'makarna-sade': { dosya: 'makarna-salcali' }, // temsilî: salçalı makarna
   'makarna-tam-bugday': { dosya: 'makarna-salcali' }, // temsilî: salçalı makarna
   'patlamis-misir-sade': { dosya: 'patlamis-misir' }, // temsilî: aynı görünüş
+  'taze-fasulye-haslanmis': { dosya: 'taze-fasulye-cig' }, // temsilî: çiğ taze fasulye
+  'durum-doner-et': { dosya: 'durum-doner-tavuk' }, // temsilî: tavuk dürüm
+  'tavuk-but-derili': { dosya: 'tavuk-but-izgara' }, // temsilî: ızgara tavuk
+  'tavuk-pirzola': { dosya: 'tavuk-but-izgara' }, // temsilî: ızgara tavuk
+  margarin: { dosya: 'tereyagi' }, // temsilî: tereyağı
+  'proteinli-sut': { dosya: 'sut-tam-yagli' }, // temsilî: süt
+  'suzme-yogurt': { dosya: 'yogurt-tam-yagli' }, // temsilî: kâsede yoğurt
+  'suzme-yogurt-yagsiz': { dosya: 'yogurt-tam-yagli' }, // temsilî: kâsede yoğurt
+  'hamsi-izgara': { dosya: 'hamsi-tava' }, // temsilî: tava hamsi
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır

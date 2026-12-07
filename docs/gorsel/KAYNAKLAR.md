@@ -200,6 +200,15 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `makarna-sade` | `makarna-salcali` fotoğrafı | salçalı makarna |
 | `makarna-tam-bugday` | `makarna-salcali` fotoğrafı | salçalı makarna |
 | `patlamis-misir-sade` | `patlamis-misir` fotoğrafı | aynı görünüş |
+| `taze-fasulye-haslanmis` | `taze-fasulye-cig` fotoğrafı | fotoğrafta çiğ taze fasulye |
+| `durum-doner-et` | `durum-doner-tavuk` fotoğrafı | fotoğrafta tavuk dürüm |
+| `tavuk-but-derili` | `tavuk-but-izgara` fotoğrafı | fotoğrafta ızgara tavuk |
+| `tavuk-pirzola` | `tavuk-but-izgara` fotoğrafı | fotoğrafta ızgara tavuk |
+| `margarin` | `tereyagi` fotoğrafı | fotoğrafta tereyağı |
+| `proteinli-sut` | `sut-tam-yagli` fotoğrafı | fotoğrafta süt |
+| `suzme-yogurt` | `yogurt-tam-yagli` fotoğrafı | fotoğrafta kâsede yoğurt |
+| `suzme-yogurt-yagsiz` | `yogurt-tam-yagli` fotoğrafı | fotoğrafta kâsede yoğurt |
+| `hamsi-izgara` | `hamsi-tava` fotoğrafı | fotoğrafta tava hamsi |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
