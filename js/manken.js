@@ -770,10 +770,10 @@ const veriTasarrufu = () => typeof navigator !== 'undefined' && !!navigator.conn
 export function bedenKlipHtml(olcu, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), tema = temaAdi(), sinif = '', yedek = '' } = {}) {
   if (!BEDEN_KLIP[olcu]) return '';
   const y = (ek) => bedenMedya(olcu, tema, ek);
-  return `<figure class="klip ${sinif}" data-klip>
+  // Yedek görsel DOM'a yalnız klip yüklenemeyince girer (gizli tembel <img> hiç yüklenmez; decode() beklenirse takılır)
+  return `<figure class="klip ${sinif}" data-klip${yedek ? ` data-klip-yedek="${yedek}"` : ''}>
     <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('.jpg')}" width="720" height="720" aria-label="${etiket}">
       <source src="${y('.webm')}" type="video/webm"><source src="${y('.mp4')}" type="video/mp4"></video>
-    ${yedek ? `<img class="klip-yedek" src="${yedek}" alt="" decoding="async" loading="lazy">` : ''}
     <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
   </figure>`;
 }
@@ -789,6 +789,14 @@ if (typeof document !== 'undefined') {
   });
   // Video yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) poster kalır; kırık kutu görünmesin.
   document.addEventListener('error', (e) => {
-    if (e.target?.tagName === 'SOURCE' && e.target.parentElement?.closest('[data-klip]') && !e.target.nextElementSibling) e.target.closest('[data-klip]').classList.add('klip-yok');
+    if (e.target?.tagName !== 'SOURCE' || !e.target.parentElement?.closest('[data-klip]') || e.target.nextElementSibling) return;
+    const f = e.target.closest('[data-klip]');
+    f.classList.add('klip-yok');
+    // Sıra 17: mevcut çizim (yakın çekim) yerine geçer
+    if (f.dataset.klipYedek && !f.querySelector('.klip-yedek')) {
+      const i = document.createElement('img');
+      i.className = 'klip-yedek'; i.alt = ''; i.decoding = 'async'; i.src = f.dataset.klipYedek;
+      f.prepend(i);
+    }
   }, true);
 }
