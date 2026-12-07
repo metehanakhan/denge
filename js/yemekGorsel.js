@@ -453,7 +453,7 @@ export const TARIF_GORSELLERI = {
   cacik: { foto: 'cacik' },
   'izmir-kofte-firin': { foto: 'sulu-kofte', temsili: true }, // fotoğraf İzmir köfte
   'ton-makarna': { foto: 'ton-balikli-salata', temsili: true }, // makarnalı
-  // Eşlemesi unutulan 51 tarif (8 Aralık): fotoğraflar zaten uygulamada, yalnız bağlanmamıştı (boş tabak çizimi çıkıyordu)
+  // Eşlemesi unutulan 51 tarif (7 Aralık): fotoğraflar zaten uygulamada, yalnız bağlanmamıştı (boş tabak çizimi çıkıyordu)
   // Kahvaltı
   'sebzeli-omlet': { foto: 'omlet-sade', temsili: true }, // ıspanaklı mantarlı
   'lorlu-tabak': { foto: 'lor-peyniri', temsili: true }, // tabakta lor, ekmek, sebze

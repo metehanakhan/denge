@@ -178,7 +178,7 @@ test('hafif tarif kapakları: anahtar gerçek bir tarif, fotoğraf dosyası var'
     const g = tarifGorseli(id);
     assert.ok(g && existsSync(join(KOK, g.kapak)) && existsSync(join(KOK, g.kucuk)), 'kapak yok: ' + id);
   }
-  // Her hafif tarifin kapağı olmalı: eşlemesi unutulan tarif listede boş tabak çizimiyle çıkıyordu (8 Aralık, 51 tarif)
+  // Her hafif tarifin kapağı olmalı: eşlemesi unutulan tarif listede boş tabak çizimiyle çıkıyordu (7 Aralık, 51 tarif)
   const bos = [...ids].filter((id) => !TARIF_GORSELLERI[id]);
   assert.deepEqual(bos, [], 'fotoğrafı eşlenmemiş tarif: ' + bos.join(', '));
 });
