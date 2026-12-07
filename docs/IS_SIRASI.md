@@ -197,7 +197,7 @@ Bu akşam ve gün içinde (5 Aralık) açılanlar. Ajan adları sohbet içi kiml
 - [ ] ajan afe46 · `z5a/kebap-cesitleri` (taban on/1.16.0) · "Kebap ve dürüm çeşitleri (Urfa, Adana, tavuk/kuzu şiş, beyti, iskender, ciğer, köfte, döner…) porsiyon/dürüm/ekmek arası/şiş biçimleriyle, kaynaklı değerler; arama her sorguda doğru kaydı ilk 3'te bulur; test" · Kullanıcı görevi ~22:15
 - [ ] ajan aca44 · `sira16/kalanlar` (taban on/1.16.0) · "Z4a referans.py'den calc.js'e (vektör testi, K1); tarti-30 Bugün ≤ 120 ve K8 kapısına eklenir; Yaptım fotoğrafları (IndexedDB kiloa-yaptim) yedeğe ve sıfırlamaya dahil" · Sıra 16, Sıra 9 P1 (6b raporu), G'nin devri
 - [ ] ajan a0f55 · `gorsel/anlatim` (taban gorsel/tarifler c455b4c) · "G'nin karar-00…03: fırın tavuk, karnıyarık, musakka, biber dolması, gavurdağı pismisG; işkembe/kelle paça buharlaşma; balık ekmek uskumru; künefe/kadayıf; kazandibi şeker — kaynaklı hesap, ±%10 testi" · Kullanıcı görevi ~23:00
-- [ ] ajan (beden) · `beden/cila` (taban on/1.16.0) · "Beden ve kıyafet ekranları görsel/anlatım cilası, hızlı menüye 'Bu ürüne bak'; hesap ve tablolar aynı" · Kullanıcı görevi ~23:10
+- [HAZIR 1dacb4f, ONAY BEKLİYOR] ajan a10e9 · `beden/cila` (taban on/1.16.0 7521e78) · "Beden ve kıyafet ekranları görsel/anlatım cilası, hızlı menüye 'Bu ürüne bak'; hesap ve tablolar aynı" · Kullanıcı görevi ~23:10
 
 ## Gece işleri (koordinatör, 6 Aralık 22:40; kullanıcı: "işleri bitirsin, bitmeyenleri bitirsin")
 1.16.0 yayını önce gelir. Ondan sonra A şu sırayla çalışır, her biri ayrı ajanda olabilir. Her iş bitince HAZIR yazılır ve sıradaki işe geçilir. Koordinatör teftişini sonradan yapar; kullanıcı onayını vermiş olduğu için bitenler 1.16.x yamalarıyla canlıya çıkar.

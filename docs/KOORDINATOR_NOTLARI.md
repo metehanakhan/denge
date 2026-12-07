@@ -495,6 +495,30 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Beden cilası: ONAY BEKLİYOR (7 Aralık; dal `beden/cila`, taban on/1.16.0 7521e78, son 1dacb4f; push, etiket, APK yok)
+- **Kullanıcı görevi (~23:10):** "zara mara kıyafet kısımları … göze hitap etsin, hızlı menüne ekle". Hesap motoru, beden tabloları ve eşleştirme değişmedi; yalnız sunum.
+- **Asistan:** yeni sıra şöyle: tür → ölçü şeridi → "Bu ürüne bak" → arama → "Kalıp ve kumaş" (tek satır, açılır) → marka kartları → tüm markalar → ölçülerim. Boş ölçü kutusunda tire yerine "+".
+- **Marka kartı:**
+  - Harf rozeti ("Za", "LC"; logo yok), büyük beden kutusu, tek satır neden.
+  - Mezura şeridi: cm çentikleri, beden dilimleri, "sen 117" iğnesi.
+  - İki beden arasında "L oturan / XL rahat" hapları.
+  - "Yok" durumunda iğne turuncu ve şeridin dışında; altında "Şunlara bak" çipleri.
+- **Yeni kullanıcı:** üç kez tekrarlanan "göğüs ölçüsünü gir" kartı yerine "10 markada üst tablosu hazır" ve marka çipleri.
+- **Bu ürüne bak:**
+  - Üst / Pantolon seçimi üstte.
+  - En / Çevre çiplerinde küçük çizim.
+  - Sonuç satırlarında dar–bol göstergesi; tek giriş hareketi (hareket azaltılmışsa yok).
+- **Kıyafet ekle:** düz serilmiş giysi çizimi; 1–4 numaralı ölçü çizgileri formdaki alanlarla eşleşiyor.
+- **Hızlı menü:** (+) sayfasında beş seçeneğin altında tam genişlik "Bu ürüne bak" satırı (`js/hizliEkle.js`). Hamilelikte de açık, hamile taraması temiz.
+- **Kapılar:**
+  - Birim testleri 753/755. Düşen ikisi: C3+A4 tabanda da düşüyor; K3 yük altında zaman aşımı, tek başına 17/17.
+  - Taşma temiz: 57 yer × 3 genişlik × 2 profil.
+  - Hikâye `--a1` 3576 kart temiz; hamile taraması, gizlilik ve ad taraması temiz.
+  - Duman 26/28. Düşenler: K8 yolculuk-15 122/120 (tabanda da var) ve yük altında "kcal hikâyesi 900 ms".
+- **Görüntüler:** `docs/tasarim/onay/beden-cila/`; `once-*` ve `sonra-*` (144 görüntü, konsol hatası 0). Yeniden çekmek için: `node tools/beden-cila-cekim.mjs <once|sonra>`.
+- **Çakışma notu:** Ö penceresinin `olcum/premium` dalı da `js/bedenEkran.js`'e dokunuyor (2 satır). Birleştirmede küçük bir çakışma beklenir.
+- **Durum:** 1.16.0 yayını kullanıcının "durdur" kararıyla bekliyor. Beden cilası yayına girmeden önce koordinatör ve kullanıcı onayı gerekir.
+
 ### A — DURUM (7 Aralık 02:20): 1.16.0 yayını DURDU (kullanıcı: "bir olmadı durdur")
 - **Canlı:** v1.14.2 (main dcf113a, Pages ve Latest). Uzak depoda 1.16 etiketi yok, yarım yayın yok.
 - **Yerel main:** 1.16.0 birleşik (3914589e, gönderilmedi; uygulama kodu on/1.16.0 239190de ile aynı). Yerel `v1.16.0-on` etiketi duruyor.
@@ -568,6 +592,25 @@ Kullanıcı: "açık kalanları araştır, doğru veriler ışığında düzelt;
 - **Sıra 17 BİRLEŞTİ (b859e40 → on/1.16.0 7eb7475):** boyun, göğüs, karın, kalça, omuz, pazu, ön kol, bilek, uyluk, baldır klipleri. Yapay profil, iki tema, WebM + MP4, her biri ≤ 150 KB. Ölçüm modu ve ölçü hikâyesi klipleri oynatıyor; yüklenemezse yakın çekim gösteriliyor. Ajanın son raporu henüz gelmedi; kapılar birleşik uçta koşuldu.
 - **G3/G4/G5 BİRLEŞTİ (gorsel/tarifler 9fe9f24 → on/1.16.0 450488c):** kullanıcının isteğiyle. 34 yemek fotoğrafı (3 parti), 130 tarif, hafif tarif ızgarası, malzeme fotoğrafı seti (ilk 10), "Fotoğraf kaynakları" sayfası.
 - **Son uç 450488c:** gizlilik denetimi TEMİZ, ad taraması 0. Temiz kopya kapıları aşağıda (YAYINLANDI notunda).
+
+### G PARTİ 13–16 ve son durum: 387/391 fotoğraflı — ONAY BEKLİYOR (7 Aralık; dal `gorsel/tarifler`, a258b3a'dan sonra 12 commit, son 3f4e160; push, etiket ve APK yok; 1.16.x yamalarıyla A)
+- **Sayı:** 391 kaydın 387'si fotoğraflı. Tarifli 150/152, tek ürün 237/239. 156'sı temsilî: 89 kayıt `dosya` ile görünüşü yakın bir kaydın fotoğrafını paylaşıyor (light/şekerli türevler dahil), 67 fotoğraf "temsilî" etiketli. 53 fotoğraf Commons'tan. Hepsi KAYNAKLAR'da.
+- **Tabak çiziminde kalan 4:** hünkâr beğendi, profiterol, kaymak, hardal. Pexels'te 6 tur ve 2.500 aday, Commons'ta 60 kayıt tarandı; eşleşen ve düzeltilebilir fotoğraf yok. Gerekçe EKSIK.md'de ("Son durum").
+- **Parti 13–15 (Pexels):**
+  - Yemekler: gözleme, sigara böreği (temsilî), düğün ve yayla çorbası, ıspanak yemeği, puding.
+  - Ürünler: lavaş, Adana, tavuk döner, kuzu pirzola, midye, reçel, gün kurusu kayısı, füme et, bulgur, kuzu şiş, sucuk, közlenmiş patlıcan, şalgam, kaşar, rakı (temsilî: anasonlu içecek), şeftali, biber ezmesi, yeşil bakliyat, etiketsiz içecek kutusu.
+- **Parti 16 (Commons, 24 fotoğraf, çoğu E4024'ün Türk mutfağı çekimleri, CC BY-SA 4.0):**
+  - Yemekler: mıhlama, açma, fava, zeytinyağlı ve etli taze fasulye, kıymalı ıspanak, etli bamya, işkembe, patates salatası, kumpir, irmik helvası.
+  - Ürünler: dil peyniri, kuskus, kuzu fırın, ciğer tava, kuru üzüm, tahin helvası, mayonez, soya sosu, domates salçası, kuru fasulye, gofret, kakaolu süt, balık ekmek.
+  - Hafif eğik ve kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaştırıldı. Oran 0,68–0,79; değerler ayar dosyasında, notu KAYNAKLAR'da.
+- **Araç:** `tools/urun-hazirla.py` ve `urun-kayit.py` artık Commons kaynağı da alıyor (`kaynak`, `sayfa`, `lisans`). Ürün kapağında da "Wikimedia, CC …" atfı çıkıyor. İnce artık için `ac`, tek parça için `tek` seçenekleri eklendi.
+- **Elenenler (künye ya da kadraj):**
+  - Başlığı tutmayanlar: "dondurulmuş meyve" (salça sanılan), yüz kremi, humus, tzatziki, buzlu kahve, hurma tatlısı, ıspanak salatası, kinoa.
+  - Kesik kadraj: kokoreç, kaşarlı pide, kaymak.
+  - Eğik ya da uyuşmayan: iskender, kabak yemeği.
+  - Yazılı ya da logolu: işkembe kâsesi, rakı ve gazoz şişeleri.
+- **Kapı notu (A'ya iletildi):** Bugün sekmesindeki kelime bütçesi aşımı (yolculuk-15, 122 > 120) G olmadan ana dalda da var.
+- **Paftalar:** `docs/tasarim/onay/gorsel/parti11…parti16-*-{koyu,acik}.jpg`.
 
 ### G PARTİ 7–12, ürün setleri, temsilî paylaşım — ONAY BEKLİYOR (7 Aralık; dal `gorsel/tarifler`, a2d663b'den sonra 13 commit, son a258b3a; push, etiket ve APK yok; 1.16.x yamalarıyla A)
 - **Kullanıcı istekleri:** "ekmeğe kadar her şey resimli" (tarifli yemekler ve tek ürünler), "diyet salataları, Sezar, ton balıklı, tavuklu… ekle", "arka planı sil, temaya uydur", "ortala, yamuk olmasın", ara ara sayı raporu.
