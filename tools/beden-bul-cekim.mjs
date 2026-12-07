@@ -44,6 +44,9 @@ export const EKRANLAR = [
   { id: 'asistan-tahmini-ust', ek: BUL, hazirla: asistan(), kaydir: tepe },
   { id: 'asistan-tahmini-tum', ek: BUL, hazirla: asistan('pantolon'), kaydir: kaydir('[data-tum-markalar]') },
   { id: 'urune-bak-tahmini', ek: BUL, hazirla: `${ubAc} ${yaz('[data-ub-a]', '58')} ${yaz('[data-ub-b]', '72')} ${bekleMs(250)}`, kaydir: kaydir('[data-ub-sonuc]', 'end') },
+  // Standart (boy ve kilodan) ile mezurayla beden farkı (bedenEkran.olcuFarki); yalnız ölçüyle beden küçükse görünür
+  { id: 'fark-sonuc', hazirla: akis(3), kaydir: tepe },
+  { id: 'fark-asistan', hazirla: asistan(), kaydir: kaydir('.beden-k', 'start') },
 ];
 const GENISLIK = [360, 390, 412].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);

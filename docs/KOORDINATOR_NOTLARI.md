@@ -495,6 +495,15 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Standart beden ve ölçüyle beden hatırlatması: ONAY BEKLİYOR (7 Aralık; dal `beden/standart`)
+
+- **Kullanıcı:** "o boy kg'dan buluyor, tahmin ediyor, bu kısım böyle çalışmalı; bizim uygulamaya girilen beden bilgisi de hatırlatılmalı: standart kıyafet ölçüsü bu ama beden ölçümünüz bu; bu uyarı sürekli devreye girmesin, aynı beden ölçüsü veya üstünde ise."
+- **Mantık (`bedenEkran.standartOner`, `olcuFarki`):** standart = yalnız boy, kilo, yaş (ve varsa Bedenimi bul şekilleri) ANSUR tahmini, aynı kalıp ve kumaş tercihiyle, geri bildirim kaydırması yok. Mezurayla girilen ölçülere göre beden standarttan **küçükse** hatırlatma çıkar; aynı ya da büyükse, tahmini sonuçta ve hamilelikte sessiz. Yorum: "aynı veya üstünde ise" uyarı yok; yalnız ölçüyle beden küçükse var.
+- **Görünüm:** Beden asistanı marka kartında açıklamanın altında tek satır, mezura simgesiyle: "Boy ve kilona göre standart 2XL; ölçülerinle XL" (≤ 60 karakter). Bedenimi bul sonucunda hücrede ikincil satır "standart 2XL" (tablonun en büyüğünü de aşıyorsa "XXL+") ve üstte tek not "Mezuran, boy ve kilona göre standart bedenden küçük diyor; ölçünle olanı al." (bütün ölçüler mezurayla ise eski "tahmine gerek kalmadı" notunun yerine).
+- **Test:** tests/beden-tahmin.test.mjs yeni test (küçük → var; eşit ve büyük → yok; tahmini ve hamile → yok); dosya 10/10.
+- **Görüntüler:** `docs/tasarim/onay/beden-bul/fark-sonuc-*` ve `fark-asistan-*` (360/390/412, gece/gün, yeni ve beden-yapay). Fark yalnız beden-yapay profilinde görünür (yeni profilde ölçü yok).
+- **Yayın:** onaya kadar yok; 1.16.1'e girmedi.
+
 ### A — Bedenimi bul (mezurasız beden) HAZIR; kullanıcı kararıyla 1.16.1'e girdi (7 Aralık; dal `beden/bul` e81ad997, main b00872a9)
 - **Kullanıcı:**
   - "zaranın … bedenini bul kısmını incele, bize entegre et"

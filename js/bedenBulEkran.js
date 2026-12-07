@@ -8,7 +8,7 @@ import { sayfaAc, ikon, esc, ondalik, ondalikSabit, titret, bildir } from './ui.
 import { KALIPLAR, TURLER, OLCU_AD } from './beden.js';
 import { SEKILLER, BILMIYORUM, sekilSorulari, TAHMIN_OLCULERI } from './bedenTahmin.js';
 import { kisaAd } from './bedenTakvimEkran.js';
-import { oner, tumTablolar, favoriler, cins, bedenAyari, olculerTahminli, profilTahmini, bulKaydet, bulKaldir } from './bedenEkran.js';
+import { oner, tumTablolar, favoriler, cins, bedenAyari, olculerTahminli, profilTahmini, bulKaydet, bulKaldir, olcuFarki } from './bedenEkran.js';
 
 export const ADIM_SAYISI = 3;
 const buyukHarf = (x) => x.replace(/^./, (c) => c.toLocaleUpperCase('tr'));
@@ -74,7 +74,7 @@ export function bulSonuclari(s, d) {
   const sira = (t) => (favs.includes(t.marka) ? favs.indexOf(t.marka) : t.standart ? 1e4 : 1e3);
   return TURLER.map((tur) => {
     const l = tablolar.filter((t) => t.tur === tur.id).sort((a, b) => sira(a) - sira(b) || a.marka.localeCompare(b.marka, 'tr'));
-    return { tur, hucreler: l.slice(0, 3).map((t) => ({ t, r: oner(t, s2) })) };
+    return { tur, hucreler: l.slice(0, 3).map((t) => { const r = oner(t, s2); return { t, r, f: olcuFarki(t, s2, r) }; }) };
   });
 }
 
@@ -107,11 +107,13 @@ export const profilSatiri = (p) => [`Boy ${esc(ondalik(p.boy))} cm`, `Kilo ${esc
 export const TAHMIN_UYARI = 'Bunlar tahmin; mezurayla ölçersen kesinleşir.';
 // Bütün ölçüler mezurayla girilmişse tahmin kullanılmaz; sonuç yine gösterilir
 export const OLCULU_NOT = 'Ölçülerinin hepsi mezurayla girilmiş; tahmine gerek kalmadı.';
-const hucreHtml = ({ t, r }) => {
+// Mezurayla girilen ölçüye göre beden, boy ve kilodan çıkan standarttan küçükse (bedenEkran.olcuFarki) tek cümle
+export const FARK_NOT = 'Mezuran, boy ve kilona göre standart bedenden küçük diyor; ölçünle olanı al.';
+const hucreHtml = ({ t, r, f }) => {
   const yok = r.durum === 'yok' || r.durum === 'olcuYok';
   // Hücrede kısa ad ("4XL (58)" → "4XL"); tam ad aria-label'da
   const ek = r.durum === 'arada' && !r.arada?.yok ? `ya da ${kisaAd(r.arada.kucuk === r.beden ? r.arada.buyuk : r.arada.kucuk)}` : r.uzunluk ? `boy ${r.uzunluk}` : '';
-  return `<span class="bb-hucre${yok ? ' yok' : ''}" role="cell"><small class="bb-marka">${esc(t.standart ? 'Genel' : t.marka)}</small><b data-birimsiz="beden harfi" aria-label="${esc(yok ? 'Yok' : r.beden)}">${esc(yok ? 'Yok' : kisaAd(r.beden))}</b>${ek ? `<small class="bb-ek">${esc(ek)}</small>` : ''}</span>`;
+  return `<span class="bb-hucre${yok ? ' yok' : ''}" role="cell"><small class="bb-marka">${esc(t.standart ? 'Genel' : t.marka)}</small><b data-birimsiz="beden harfi" aria-label="${esc(yok ? 'Yok' : r.beden)}">${esc(yok ? 'Yok' : kisaAd(r.beden))}</b>${ek ? `<small class="bb-ek">${esc(ek)}</small>` : ''}${f ? `<small class="bb-ek bb-standart" data-bb-standart>standart ${esc(f.standart)}${f.ustu ? '+' : ''}</small>` : ''}</span>`;
 };
 export function sonucAdimi(s, d) {
   const p = s.profil || {};
@@ -121,10 +123,13 @@ export function sonucAdimi(s, d) {
   if (tahmin?.durum !== 'tamam') return '<h3 class="bb-baslik">Profilin eksik</h3><p class="ikincil" data-bb-eksik>Tahmin için profilinde boy, kilo ve yaş olmalı.</p>';
   const satirlar = bulSonuclari(s, d).filter((x) => x.hucreler.length);
   const { olcu, tahmini } = olculerTahminli(s2);
+  const farkVar = satirlar.some((x) => x.hucreler.some((h) => h.f));
+  const yalnizFark = farkVar && !tahmini.length; // bütün ölçüler mezurayla: tek not, fark notu
   const olculer = TAHMIN_OLCULERI.map((m) => `<div class="bb-olcu${tahmini.includes(m) ? ' tahmini' : ''}"><dt>${esc(buyukHarf(OLCU_AD[m]))}</dt><dd>${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])} cm</dd></div>`).join('');
   return `<h3 class="bb-baslik">Bedenin</h3>
     <p class="bb-profil" data-bb-profil>${profilSatiri(p)}</p>
-    <p class="kucuk bb-not" data-bb-uyari>${ikon('bilgi', 'k')}<span>${tahmini.length ? TAHMIN_UYARI : OLCULU_NOT}${tahmini.length && tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>
+    <p class="kucuk bb-not${yalnizFark ? ' bb-fark' : ''}" data-bb-uyari${yalnizFark ? ' data-bb-fark' : ''}>${ikon(yalnizFark ? 'mezura' : 'bilgi', 'k')}<span>${tahmini.length ? TAHMIN_UYARI : farkVar ? FARK_NOT : OLCULU_NOT}${tahmini.length && tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>
+    ${farkVar && tahmini.length ? `<p class="kucuk bb-not bb-fark" data-bb-fark>${ikon('mezura', 'k')}<span>${FARK_NOT}</span></p>` : ''}
     ${satirlar.length ? `<div class="kart duz bb-tablo" role="table" aria-label="Giysi türlerinde bedenin">${satirlar.map((x) => `<div class="bb-satir" role="row" data-bb-tur="${x.tur.id}"><span class="bb-tur" role="rowheader">${esc(x.tur.kisa)}</span>${x.hucreler.map(hucreHtml).join('')}</div>`).join('')}</div>`
       : '<div class="bos-durum" data-bb-tablo-yok>Bu bölümde henüz hazır beden tablosu yok. Tahmini ölçülerinle ürünün tablosuna bakabilir ya da kendi tablonu ekleyebilirsin.</div>'}
     <p class="bolum-baslik">Ölçülerin${tahmini.length ? ' <span class="kucuk ikincil">≈ tahmini</span>' : ''}</p>
