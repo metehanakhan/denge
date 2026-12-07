@@ -1188,6 +1188,59 @@
       "alt": "Bardakta anasonlu beyaz içecek, tek ürün",
       "temsili": true,
       "not": "temsilî: fotoğrafta anasonlu sıcak içecek"
+    },
+    {
+      "id": "seftali",
+      "no": 38695710,
+      "slug": "freshly-picked-peaches-in-metal-bowl-outdoors",
+      "foto": "Sibel Ö.",
+      "mod": "daire",
+      "alt": "Kâsede şeftali, tam üstten",
+      "daire": [
+        0.4929,
+        0.6489,
+        0.4735
+      ]
+    },
+    {
+      "id": "biber-salcasi",
+      "no": 37079579,
+      "slug": "indonesian-sambal-with-lime-on-wooden-table",
+      "foto": "Wahyu Prabowo",
+      "mod": "daire",
+      "alt": "Kâsede biber ezmesi ve limon, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta acı biber ezmesi (sambal)",
+      "daire": [
+        0.5,
+        0.34,
+        0.298
+      ]
+    },
+    {
+      "id": "yesil-mercimek-cig",
+      "no": 7421306,
+      "slug": "grains-on-the-table",
+      "foto": "Vie Studio",
+      "mod": "daire",
+      "alt": "Kâsede yeşil bakliyat, tam üstten",
+      "daire": [
+        0.69,
+        0.886,
+        0.205
+      ],
+      "temsili": true,
+      "not": "temsilî: fotoğrafta maş fasulyesi"
+    },
+    {
+      "id": "enerji-icecegi",
+      "no": 9462402,
+      "slug": "white-soda-can-on-white-surfance",
+      "foto": "Леся Терехова",
+      "mod": "nesne",
+      "alt": "Etiketsiz içecek kutusu, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta etiketsiz kutu içecek"
     }
   ]
 }

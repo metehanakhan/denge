@@ -1437,6 +1437,18 @@
         0.695,
         0.485
       ]
+    },
+    {
+      "id": "puding",
+      "kaynak": "pexels-4940755",
+      "url": "https://images.pexels.com/photos/4940755/pexels-photo-4940755.jpeg",
+      "ek": false,
+      "alt": "Kapta çikolatalı puding, tam üstten",
+      "daire": [
+        0.424,
+        0.304,
+        0.165
+      ]
     }
   ]
 }

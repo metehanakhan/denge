@@ -176,7 +176,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `kuru-fasulye-cig` | Kuru fasulye (çiğ, kuru) | fotoğraflı | — | foto bekliyor |
 | `nohut-cig` | Nohut (çiğ, kuru) | fotoğraflı | — | foto ✓ |
 | `kirmizi-mercimek-cig` | Kırmızı mercimek (çiğ, kuru) | fotoğraflı | — | foto ✓ |
-| `yesil-mercimek-cig` | Yeşil mercimek (çiğ, kuru) | fotoğraflı | — | foto bekliyor |
+| `yesil-mercimek-cig` | Yeşil mercimek (çiğ, kuru) | fotoğraflı | — | foto ✓ |
 | `barbunya-cig` | Barbunya (çiğ, kuru) | fotoğraflı | — | foto bekliyor |
 
 ## Ev Yemekleri (34: 34 tarifli, 0 fotoğraflı)
@@ -306,7 +306,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `cilek` | Çilek | fotoğraflı | — | foto ✓ |
 | `kiraz` | Kiraz | fotoğraflı | — | foto ✓ |
 | `visne` | Vişne | fotoğraflı | — | foto ✓ |
-| `seftali` | Şeftali | fotoğraflı | — | foto bekliyor |
+| `seftali` | Şeftali | fotoğraflı | — | foto ✓ |
 | `armut` | Armut | fotoğraflı | — | foto ✓ |
 | `ayva` | Ayva | fotoğraflı | — | foto ✓ |
 | `incir` | İncir (taze) | fotoğraflı | — | foto ✓ |
@@ -363,7 +363,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `salgam` | Şalgam suyu | fotoğraflı | — | foto ✓ |
 | `limonata` | Limonata (şekerli) | fotoğraflı | — | foto ✓ |
 | `buzlu-cay` | Soğuk çay (hazır, şekerli) | fotoğraflı | — | foto ✓ |
-| `enerji-icecegi` | Enerji içeceği | fotoğraflı | — | foto bekliyor |
+| `enerji-icecegi` | Enerji içeceği | fotoğraflı | — | foto ✓ |
 | `salep` | Salep (sütlü, şekerli) | fotoğraflı | — | foto ✓ |
 | `boza` | Boza | fotoğraflı | — | foto ✓ |
 | `bira` | Bira | fotoğraflı | — | foto ✓ |
@@ -419,8 +419,8 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `sutlac` | Sütlaç | tarifli | `firin-sutlac-az-sekerli`* | tarif ✓, foto ✓ |
 | `kazandibi` | Kazandibi | tarifli | — | tarif ✓, foto ✓ |
 | `muhallebi` | Muhallebi | tarifli | — | tarif ✓, foto ✓ |
-| `puding` | Puding (çikolatalı) | tarifli | — | tarif ✓, foto bekliyor |
-| `proteinli-puding` | Proteinli puding (ambalaj) | fotoğraflı | — | foto bekliyor |
+| `puding` | Puding (çikolatalı) | tarifli | — | tarif ✓, foto ✓ |
+| `proteinli-puding` | Proteinli puding (ambalaj) | fotoğraflı | — | foto ✓ |
 | `guellac` | Güllaç | tarifli | — | tarif ✓, foto ✓ |
 | `asure` | Aşure | tarifli | — | tarif ✓, foto ✓ |
 | `irmik-helvasi` | İrmik helvası | tarifli | — | tarif ✓, foto bekliyor |
@@ -482,7 +482,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `fistik-ezmesi` | Fıstık ezmesi | fotoğraflı | — | foto ✓ |
 | `nar-eksisi` | Nar ekşisi | fotoğraflı | — | foto bekliyor |
 | `domates-salcasi` | Domates salçası | fotoğraflı | — | foto bekliyor |
-| `biber-salcasi` | Biber salçası | fotoğraflı | — | foto bekliyor |
+| `biber-salcasi` | Biber salçası | fotoğraflı | — | foto ✓ |
 | `acili-ezme` | Acılı ezme | tarifli | — | tarif ✓, foto ✓ |
 | `limon-suyu` | Limon suyu | fotoğraflı | — | foto ✓ |
 | `tuz` | Tuz | fotoğraflı | — | foto ✓ |

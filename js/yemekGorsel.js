@@ -138,7 +138,7 @@ export const YEMEK_GORSELLERI = {
   sekerpare: { alt: 'Beyaz tabakta bademli şekerpare, tam üstten', foto: 'August.Kollmann', lisans: 'CC BY-SA 4.0' },
   revani: { alt: 'Beyaz tabakta hindistancevizli revani, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   kazandibi: { alt: 'Beyaz tabakta kazandibi, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
-  puding: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  puding: { alt: 'Kapta çikolatalı puding, tam üstten', foto: 'Maria Orlova', temsili: true },
   guellac: { alt: 'Tabakta narlı güllaç, tam üstten', foto: 'Gözde Z.' },
   asure: { alt: 'Mavi kâsede incirli aşure, tam üstten', foto: 'Rukiye Demir' },
   'irmik-helvasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -309,6 +309,10 @@ export const YEMEK_GORSELLERI = {
   salgam: { alt: 'Bardakta buzlu şalgam, tam üstten', foto: 'Srattha Nualsate', urun: true, temsili: true },
   'kasar-peyniri': { alt: 'Sarı peynir dilimi, tek ürün', foto: 'Arda Anil', urun: true, temsili: true },
   raki: { alt: 'Bardakta anasonlu beyaz içecek, tek ürün', foto: 'Charlotte May', urun: true, temsili: true },
+  seftali: { alt: 'Kâsede şeftali, tam üstten', foto: 'Sibel Ö.', urun: true },
+  'biber-salcasi': { alt: 'Kâsede biber ezmesi ve limon, tam üstten', foto: 'Wahyu Prabowo', urun: true, temsili: true },
+  'yesil-mercimek-cig': { alt: 'Kâsede yeşil bakliyat, tam üstten', foto: 'Vie Studio', urun: true, temsili: true },
+  'enerji-icecegi': { alt: 'Etiketsiz içecek kutusu, tek ürün', foto: 'Леся Терехова', urun: true, temsili: true },
   // Ürün seti sonu
   simit: { alt: 'Beyaz tabakta simit, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'tavuk-but-izgara': { alt: 'Desenli tabakta pilav üstünde ızgara tavuk, tam üstten', foto: 'J KREATOR', temsili: true },
@@ -365,6 +369,7 @@ export const YEMEK_GORSELLERI = {
   'hindi-gogsu': { dosya: 'hindi-fume' }, // temsilî: dilimli füme et
   labne: { dosya: 'haydari' }, // temsilî: naneli süzme yoğurt
   'kasar-light': { dosya: 'kasar-peyniri' }, // temsilî: sarı peynir
+  'proteinli-puding': { dosya: 'puding' }, // temsilî: çikolatalı puding
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
