@@ -135,12 +135,12 @@ export const YEMEK_GORSELLERI = {
   kadayif: { alt: 'Fıstıklı kadayıf, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraftaki fıstıklı
   sekerpare: { alt: 'Bademli şekerpare, tam üstten', foto: 'August.Kollmann', lisans: 'CC BY-SA 4.0' },
   revani: { alt: 'Beyaz tabakta hindistancevizli revani, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
-  kazandibi: { alt: 'Beyaz tabakta kazandibi, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
+  kazandibi: { alt: 'Bir dilim kazandibi', foto: 'Basak', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabaktan ayrılıp kadraja alındı (tools/tabak-doldur.py)
   puding: { alt: 'Kapta çikolatalı puding, tam üstten', foto: 'Maria Orlova', temsili: true },
   guellac: { alt: 'Tabakta narlı güllaç, tam üstten', foto: 'Gözde Z.' },
   asure: { alt: 'Mavi kâsede incirli aşure, tam üstten', foto: 'Rukiye Demir' },
   'irmik-helvasi': { alt: 'Tabakta irmik helvası, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
-  profiterol: { alt: 'Beyaz tabakta çikolata soslu profiterol, tam üstten', foto: 'Emre Akyol' },
+  profiterol: { alt: 'Çikolata soslu üç profiterol', foto: 'Nadin Sh' }, // Hafif eğik çekim; tabaktan ayrılıp kadraja alındı (tools/tabak-doldur.py)
   trilece: { alt: 'Kare kesilmiş sütlü tatlı, tam üstten', foto: 'Nano Erdozain', temsili: true },
   // Salatalar (6 Aralık gece)
   'sezar-salata': { alt: 'Beyaz tabakta tavuklu Sezar salata, krutonlu, tam üstten', foto: 'Alejandro Aznar' },

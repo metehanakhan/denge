@@ -176,6 +176,9 @@ def main():
     for y in ayar['yemekler']:
         if secili and y['id'] not in secili:
             continue
+        if y.get('doldur'):  # boş tabak düzeltmesi: tools/tabak-doldur.py üretir (true: tabaklı kapaktan, ad: yeni kaynaktan)
+            rapor.append(f"{y['id']}: atlandı, tools/tabak-doldur.py ile üretilir")
+            continue
         img, bilgi = hazirla(y)
         kb, q = kaydet_webp(img, os.path.join(CIKTI, y['id'] + '.webp'), S, 120)
         kkb, kq = kaydet_webp(img, os.path.join(CIKTI, 'k', y['id'] + '.webp'), 400, 25)
