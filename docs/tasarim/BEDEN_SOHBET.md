@@ -11,9 +11,9 @@ eğitelim: hazır metinler, hazır cevaplar, senaryolara hazırlayalım; görün
 ## 1. Görünüm (mobil sohbet dili, Kiloa renkleriyle)
 Başka bir ürünün logosu, simgesi ya da varlığı kopyalanmaz; yalnız "mobil sohbet" düzeni alınır.
 
-- **Kap:** tam boy alt sayfa (`sayfaAc`, `tam-boy bs-sayfa`). Başlık "Beden asistanı"; başlıkta iki küçük düğme:
-  "Kartlar" (bugünkü kart ekranını açar) ve "Temizle" (onayla). Kapat, sürükle-kapat ve Android geri tuşu aynen.
-- **Asistan mesajı:** balonsuz, sola dayalı düz metin; solda 28 px yuvarlak asistan simgesi (askı, Kiloa mercanı).
+- **Kap:** tam boy alt sayfa (`sayfaAc`, `tam-boy bs-sayfa`). Başlık: 24 px top + "Kiloa Asistan" + altında rozet
+  (§8); başlıkta iki küçük düğme: "Kartlar" (bugünkü kart ekranını açar) ve "Temizle" (onayla). Kapat, sürükle-kapat ve Android geri tuşu aynen.
+- **Asistan mesajı:** balonsuz, sola dayalı düz metin; solda 28 px asistan topu (§10).
   Satır uzunluğu sayfa genişliği; yazı 16 px, satır aralığı 1,5.
 - **Kullanıcı mesajı:** sağda, yuvarlak köşeli (20 px, sağ alt 6 px) dolgulu balon; gece `--yuzey-2`, gün beyaz kart.
   En çok %82 genişlik.
@@ -22,17 +22,21 @@ Başka bir ürünün logosu, simgesi ya da varlığı kopyalanmaz; yalnız "mobi
 - **Eylem düğmeleri:** cevabın altında en çok 2 düğme (ör. "Göğsünü ölç", "Bu ürüne bak", "Beden takvimi"), 44 px.
 - **Çipler:** yazı kutusunun hemen üstünde yatay kayan hazır soru satırı (kenar solmalı `.cip-sira`); her cevaptan sonra
   o cevabın takip çipleriyle yenilenir. Çip = düğme; dokununca metni gönderilir.
-- **Yazı kutusu:** altta sabit; çok satırlı (en çok 4 satır büyür), "Bedenini sor…"; sağda 44 px yuvarlak gönder
+- **Yazı kutusu:** altta sabit; çok satırlı (en çok 4 satır büyür), "Kiloa Asistan'a sor…" (ek, ünlü uyumuyla addan üretilir); sağda 44 px yuvarlak gönder
   düğmesi (boşken soluk). Enter gönderir. Klavye açılınca kutu görünür kalır: `interactive-widget=resizes-content` ile
   sayfa küçülür, akış en alta kayar.
-- **Yazıyor göstergesi:** cevaptan önce üç nokta, 450–600 ms. Sonra cevap kelime kelime belirir (toplam ≤ 1 sn).
-  `prefers-reduced-motion`'da ikisi de yok: cevap hemen tam görünür.
+- **Düşünüyor / yazıyor:** cevaptan önce 600 ms "Kiloa Asistan düşünüyor…" (top düşünüyor durumunda, yazıda parıltı);
+  sonra cevap kelime kelime belirir (toplam ≤ 900 ms), avatar top yazıyor durumunda (§10). `prefers-reduced-motion`'da
+  düşünme 400 ms, akış yok: cevap hemen tam görünür, top durağan.
+- **Sayı ve birim bölünmez:** cevap metninde tek yerde (`birimBag`) sayı ile cm/kg arasına bölünmez boşluk, aralık
+  tiresinin iki yanına kelime birleştirici konur ("119,4–128,3 cm" satır sonunda bölünmez).
 - **İki tema:** yalnız mevcut değişkenler (`--zemin`, `--yuzey-2`, `--metin`, `--metin-2`, `--vurgu-yazi`, `--ince`).
 - **Erişilebilirlik:** mesaj listesi `role="log"` + `aria-live="polite"` (akış efekti ekran okuyucuya tam metni bir kez
   okutur: kelime aralıkları `aria-hidden`, tam metin görünmez etikette); çipler ve kartlar düğme; dokunma hedefleri ≥ 44 px;
   açılışta odak yazı kutusunda değil (klavye kendiliğinden açılmasın) başlıkta; gönderince odak kutuda kalır.
 
 ## 2. Giriş noktaları
+- **Sağ alttaki top (ana giriş):** her ana sekmede alt menünün üstünde 52 px top (§10). "+" (Hızlı ekle) yerinde kalır.
 - **Beden asistanının en üstü:** "Asistana sor" satırı (ub-giris kalıbı: simge + başlık + tek satır alt yazı).
 - **Ölçüm > Bedenim kartı:** altta "Mağazadayım"ın yanında "Asistana sor" (ikili eylem).
 - Kart ekranları kalır; sohbetten her mini kart ve "Kartlar" düğmesiyle bir dokunuşta açılır. Gerekçe: kart ekranı
@@ -56,7 +60,7 @@ Başka bir ürünün logosu, simgesi ya da varlığı kopyalanmaz; yalnız "mobi
 
 ## 4. Doğallık
 - Her niyete 3–5 cevap kalıbı; seçim günün saatine ve konuşma sırasına göre, son kullanılan atlanır.
-- Ad kullanılmaz (gizlilik, çoğu profilde ad yok); "sen" dili, koç tonu, abartısız; en çok 3 kısa cümle.
+- Kullanıcının adı kullanılmaz (gizlilik, çoğu profilde ad yok); "sen" dili; sade, profesyonel ton (§8); en çok 3 kısa cümle.
 - Kişisel öneri çipleri (veriden): ölçü yoksa "Mezuram yok, bedenimi bul"; fark varsa "Neden standart büyük?"; arada
   kaldıysa "Hangisi rahat?"; favori marka "Zara'da bedenim ne?"; takvim varsa "Ne zaman küçülürüm?".
 - Anlık ölçü: "92 cm göğsüm var, H&M'de ne giyerim?" kaydetmeden cevaplanır; "Ölçülerime kaydet" eylemi sunulur.
@@ -157,3 +161,56 @@ Sütunlar: **tetikleyici** (örnek kelimeler; çip metni ilk sırada), **cevap**
 - `tools/beden-sohbet-cekim.mjs`: 360/390/412 × gece/gün × yeni, beden-yapay → `docs/tasarim/onay/beden-sohbet/`.
 - Taşma, K8 kelime bütçesi, hamile taraması.
 - Onaya kadar yayın yok (push, etiket, APK yok).
+
+## 8. Ad, ton ve rozet
+- **Ad tek sabit:** `ASISTAN_ADI = 'Kiloa Asistan'` (`js/asistanTop.js`). Bütün metinler adı buradan alır; ekler
+  (`adEki`: yönelme, bulunma, ayrılma) ünlü uyumuyla üretilir: "Kiloa Asistan'a", "Kiloa Asistan'da". Test başka adlarla
+  (Terzi, Mezura, Ölçü, Makas) dener ve adın kodda sabit metin olarak yazılmadığını denetler. "Kiloa Asistan, ..." diye
+  seslenilirse ad soru metninden ayıklanır; yalnız ad yazılırsa selam sayılır.
+- **Rozet:** başlığın altında küçük yeşil nokta + "Cihazda çalışır · İnternetsiz".
+- **Ton:** sade, profesyonel, "sen" dili. Şaka yok, ünlem yok (test: hiçbir cevapta "!" yok), "usta" dili yok, abartılı
+  övgü yok. "Yapay zekâ mısın?" cevabı açık: dil modeli değil, telefonda çalışan kural tabanlı asistan.
+
+## 9. Karşılama (sohbet boşken)
+- Ortada 84 px büyük top; altında zamana göre selam: Günaydın (05–11), İyi günler (11–17), İyi akşamlar (17–22),
+  İyi geceler; ilk açılışta "Hoş geldin" (`s.beden.sohbetIlk`). Altında: "Ben Kiloa Asistan. Bedenini ölçülerinden ve
+  profilinden buluyorum; hiçbir bilgi telefonundan çıkmaz." (koordinatör cümlesi; "Merhaba" başlıktaki selamla
+  yinelenmesin diye selam başlığa alındı).
+- **4 öneri kartı, 2×2:** başlık + tek satır açıklama; kart düğmedir (≥ 44 px). Veriden sıralanır: ölçü yoksa "Bedenimi
+  bul", favori marka "X'te bedenim ne?", arada kaldıysa "Hangisi rahat?", standartla fark varsa "Neden standart büyük?";
+  boş kalan yerler sırayla: Nasıl ölçerim?, Ne zaman küçülürüm?, İnternetten alacağım, Hangi markalar?, Yapay zekâ mısın?
+  Hamilelikte kilo ve takvim önerisi yok.
+- İlk mesajla karşılama 260 ms'de solar ve kalkar (8 px yukarı + saydamlık); selam geçmişe yazılmaz.
+
+## 10. Top (Kiloa Asistan'ın yüzü)
+Özgün çizim; başka ürünlerin topu, adı ya da çizimi kopyalanmaz. Tek işaretleme (`topHtml`), boyut `--kt` ile (em).
+- **Görünüş:** cam küre. İçte Kiloa vurgu degradesi (açık şeftali → mercan → mürdüm), dönebilen konik iç ışık (ortası
+  radyal maskeli), üst solda parlama, altta iç gölge, dışta iki katmanlı hale (renk geçişi yalnız saydamlıkla). İçinde
+  iki küçük beyaz göz. Bulanıklık süzgeci (blur, backdrop-filter) yok. İki temada aynı küre; gündüzde hale daha soluk.
+- **Boyutlar:** başlık 24 px, mesaj avatarı 28 px, köşe 52 px (dokunma alanı 60 px), karşılama 84 px.
+- **Yer:** ana sekmelerde sağ alt, alt menünün 14 px üstü (geniş ekranda sağ alt köşe, 24 px). Kurulum ekranlarında ve
+  alt sayfa açıkken gizli (`body.kurulumda`, `body.kilitli`). Kaydırırken %78'e küçülür ve yarı saydamlaşır; kaydırma
+  durunca 320 ms sonra geri gelir. Top görünürken sayfa sonuna 64 px boşluk eklenir: son kart topun üstüne kaydırılabilir.
+- **İlk kullanım:** topun solunda bir kez "Bedenini sor" ipucu (`s.ipucu.asistanTop` bayrağı, küçük JSON); 6 sn sonra
+  ya da kaydırınca/dokununca kapanır.
+
+**Durum makinesi (süreler ms):**
+
+| Durum | Ne olur | Süre |
+|---|---|---|
+| boşta | nefes (ölçek 1 → 1,03, ileri-geri) 4000; hale renk geçişi 9000; göz kırpma 22000'lik döngüde iki kez (≈ 10–12 sn arayla) | sürekli |
+| basıldı | ölçek .94 | 90 |
+| açılıyor | sohbet açılır; aynı top köşeden karşılamadaki büyük topun yerine büyüyerek uçar (FLIP, Web Animations, yalnız transform; eğri .2,.8,.2,1). Varışta sayfadaki top görünür olur, köşedeki sıfırlanır. Geçmiş varsa hedef başlıktaki top | 440 |
+| karşılama | büyük top boşta durumunda (nefes, hale, kırpma) | — |
+| düşünüyor | gözler yarım ay, iç ışık döner (1400/tur), hale nabız (1000); "Kiloa Asistan düşünüyor…" parıltılı; başlık topu eşlik eder | 600 |
+| yazıyor | gözler sol aşağı bakar, top hafif zıplar (520, kelime sayısına göre 1–3 kez); metin bitince (son + 260) bir kez kırpar; başlık topu eşlik eder | ≤ 900 + 700 |
+| kapanıyor | sayfadaki top (karşılama ya da başlık) gizlenir, köşedeki top oradan küçülerek yerine döner | 380 |
+
+- **Hareket azaltılmış:** bütün animasyonlar kapalı, top durağan; dokununca sohbet doğrudan açılır (uçuş yok).
+- **Başarım:** boşta animasyonlar yalnız transform/opacity; sekme görünmezken (`visibilitychange` → `html.sekme-gizli`)
+  hepsi durur. Top modülü küçük ve hemen yüklenir (`js/asistanTop.js`); sohbet motoru ve ekranı dokununca tembel gelir.
+
+## 11. Anlama oranı (7 Aralık)
+Ana set %100 (188/188), kör set %97,9 (93/95), toplam %99,3. Kör setteki iki ıska: "genelde XL giyerim ama sen L
+diyorsun" (geri bildirim yerine marka bedeni), "bebek bekliyorum beden değişir mi" (hamilelik yerine ölçü değişimi;
+ikisi de güvenli cevap).

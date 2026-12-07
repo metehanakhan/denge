@@ -302,3 +302,52 @@ test('sayı ile birim ve aralık satır sonunda bölünmez (birimBag): cevap met
   assert.match(c.ham, /124 cm/);
   assert.ok(!/\d (cm|kg)(?!\p{L})/u.test(S.acilis(store.get(), {}, SAAT).metin));
 });
+
+test('asistan adı tek sabitte; ekler ünlü uyumuyla, ad değişse de doğru; adıyla seslenmek anlamı değiştirmez', async () => {
+  assert.equal(S.ASISTAN_ADI, 'Kiloa Asistan');
+  assert.equal(S.adEki('yonelme'), "Kiloa Asistan'a");
+  // Ad değişince metinler bozulmasın: başka adlarla ekler
+  for (const [ad, ye, de, den] of [['Terzi', "Terzi'ye", "Terzi'de", "Terzi'den"], ['Mezura', "Mezura'ya", "Mezura'da", "Mezura'dan"], ['Ölçü', "Ölçü'ye", "Ölçü'de", "Ölçü'den"], ['Makas', "Makas'a", "Makas'ta", "Makas'tan"]]) {
+    assert.equal(S.adEki('yonelme', ad), ye); assert.equal(S.adEki('bulunma', ad), de); assert.equal(S.adEki('ayrilma', ad), den);
+    assert.equal(S.adEki('', ad), ad);
+    assert.match(S.dusunuyorMetni(ad), new RegExp(`^${ad} düşünüyor…$`));
+    assert.match(S.karsilamaVerisi(kur(), { ad, ...SAAT }).alt, new RegExp(`^Ben ${ad}\\. `));
+  }
+  // Ad metinlere gömülü değil: sohbet dosyalarında adın düz yazımı yalnız asistanTop.js'teki sabitte
+  for (const f of ['js/bedenSohbet.js', 'js/bedenSohbetEkran.js', 'js/bedenEkran.js']) {
+    const kod = await readFile(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.ok(!kod.replace(/^\s*\/\/.*$/gm, '').includes(S.ASISTAN_ADI), `${f}: ad düz yazılmış`);
+  }
+  kur();
+  assert.equal(niyet(`${S.ASISTAN_ADI}, Zara'da bedenim ne?`), 'markaBeden');
+  assert.equal(niyet(`merhaba ${S.ASISTAN_ADI}`), 'selam');
+  assert.equal(niyet(`${S.ASISTAN_ADI}?`), 'selam');
+  const [k] = konus(['Sen kimsin?']);
+  assert.ok(k.metin.includes(S.ASISTAN_ADI));
+});
+
+test('karşılama: saatine göre selam (ilkte "Hoş geldin"), tek alt satır, kişiye göre 4 öneri; ton sade (ünlem yok)', () => {
+  assert.equal(S.selamMetni(new Date('2026-12-07T08:00'), false), 'Günaydın');
+  assert.equal(S.selamMetni(new Date('2026-12-07T13:00'), false), 'İyi günler');
+  assert.equal(S.selamMetni(new Date('2026-12-07T19:00'), false), 'İyi akşamlar');
+  assert.equal(S.selamMetni(new Date('2026-12-07T23:30'), false), 'İyi geceler');
+  assert.equal(S.selamMetni(new Date('2026-12-07T08:00'), true), 'Hoş geldin');
+  const yeni = S.karsilamaVerisi(kur('yeni'), SAAT);
+  assert.equal(yeni.oneriler.length, 4);
+  assert.equal(yeni.oneriler[0].baslik, 'Bedenimi bul'); // ölçü yok: önce mezurasız yol
+  assert.equal(yeni.alt, `Ben ${S.ASISTAN_ADI}. Bedenini ölçülerinden ve profilinden buluyorum; hiçbir bilgi telefonundan çıkmaz.`);
+  const yapay = S.karsilamaVerisi(kur(), SAAT);
+  assert.match(yapay.oneriler[0].baslik, /bedenim$/); // ölçü var: favori markada üst bedeni
+  assert.ok(yapay.oneriler.some((o) => o.baslik === 'Neden standart büyük?')); // standartla farkı var
+  // Öneri soruları motorda anlaşılır (anlaşılmadı / belirsiz değil)
+  for (const o of [...yeni.oneriler, ...yapay.oneriler]) assert.ok(!['anlasilmadi', 'belirsiz'].includes(niyet(o.soru)), o.soru);
+  // Hamilelikte kilo ve takvim önerisi yok
+  const h = S.karsilamaVerisi(kur('hamile'), SAAT);
+  assert.ok(!h.oneriler.some((o) => /küçül|bedenimi bul/i.test(o.baslik)));
+  assert.deepEqual(tara([h.alt, ...h.oneriler.flatMap((o) => [o.baslik, o.alt])].join(' ')), []);
+  // Profesyonel ton: hiçbir niyetin hiçbir kalıbında ünlem yok
+  kur();
+  for (const q of ['merhaba', 'teşekkürler', 'görüşürüz', 'fıkra anlat', 'Zara XL tam oldu', 'kimsin']) {
+    for (let i = 0; i < 4; i++) assert.ok(!konus([q])[0].metin.includes('!'), q);
+  }
+});

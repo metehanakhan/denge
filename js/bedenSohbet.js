@@ -18,6 +18,12 @@ import {
 import { kisaAd, kopruMetni, tarihYazisi, sinirdaMetni, GIZLI, tavsiyeSeviyesi, TAKVIM_TURLERI } from './bedenTakvimEkran.js';
 import { ondalik, ondalikSabit, tarihYaz } from './ui.js';
 
+// Asistanın adı tek yerde: js/asistanTop.js (ASISTAN_ADI). Burada yeniden dışa açılır; ekler ünlü uyumuyla adEki'yle
+// üretilir ("Kiloa Asistan'a"), ad değişince hiçbir metin bozulmaz (tests/beden-sohbet.test.mjs başka adlarla dener).
+import { ASISTAN_ADI } from './asistanTop.js';
+export { ASISTAN_ADI };
+// tur: 'yonelme' (Kiloa Asistan'a), 'bulunma' (Kiloa Asistan'da), 'ayrilma' (Kiloa Asistan'dan); boş: yalın ad
+export const adEki = (tur = '', ad = ASISTAN_ADI) => ({ yonelme: yonelmeEki, bulunma: bulunmaEki, ayrilma: ayrilmaEki }[tur]?.(ad) ?? ad);
 export const SOHBET_SINIR = 40; // saklanan en çok mesaj
 export const ESIK = 3; // bu puan ve üstü: niyet kesin
 export const HAMILE_METIN = 'Hamilelikte vücut ölçüleri hızla değişir; tahmin yapmıyorum. Mezurayla ölçmek en doğrusu.';
@@ -326,7 +332,10 @@ export const ORNEK = {
 
 // Niyet kararı (saf). baglam: önceki konuşma. Döner: { niyet, puan, adaylar, v, takip }
 export function anla(metin, baglam = {}, tumMarkalar = []) {
-  const v = varliklar(metin, tumMarkalar);
+  // Asistana adıyla seslenmek ("Kiloa Asistan, Zara'da bedenim ne?", "merhaba Kiloa Asistan") anlamı değiştirmez: yalın ad atılır
+  const adsiz = ` ${String(metin ?? '')} `.replace(new RegExp(`(?<=[\\s,.!?])${ASISTAN_ADI}(?=[\\s,.!?])`, 'giu'), ' ').trim();
+  const v = varliklar(adsiz, tumMarkalar);
+  if (!adsiz.replace(/[\s,.!?]/g, '') && String(metin ?? '').trim()) return { niyet: 'selam', puan: ESIK, adaylar: [], v, takip: false }; // yalnız adı yazdıysa
   const p = puanla(v);
   const sirali = Object.entries(p).sort((a, b) => b[1] - a[1]);
   let [niyet, puan] = sirali[0] || [null, 0];
@@ -498,23 +507,23 @@ const CEVAP = {
     return C(`${bas} ${profil} ${olcuMetni}`, { eylemler, ciplar: kisiselCipler(s, a.baglam) });
   },
   selam(s, a, X) {
-    return C(X.sec('selam', [`${saatSelami(X.saat)}. Bugün hangi kıyafete bakıyoruz?`, 'Selam. Bir marka ya da giysi söyle, bedenine bakayım.', `${saatSelami(X.saat)}; ne almayı düşünüyorsun?`, 'Merhaba. Bedenle ilgili ne sorarsan buradayım.']), { ciplar: kisiselCipler(s, a.baglam) });
+    return C(X.sec('selam', [`${saatSelami(X.saat)}. Bugün hangi kıyafete bakıyoruz?`, 'Merhaba. Bir marka ya da giysi yaz, bedenine bakayım.', `${saatSelami(X.saat)}; ne almayı düşünüyorsun?`, 'Merhaba. Bedenle ilgili ne sorarsan buradayım.']), { ciplar: kisiselCipler(s, a.baglam) });
   },
   tesekkur(s, a, X) {
-    return C(X.sec('tesekkur', ['Rica ederim. Başka bir markaya bakalım mı?', 'Ne demek. Alışverişte takılırsan yaz.', 'Rica ederim; aldığın oturursa bana da söyle.', 'Her zaman. Başka bir giysi var mı?']), { ciplar: kisiselCipler(s, a.baglam).slice(0, 3) });
+    return C(X.sec('tesekkur', ['Rica ederim. Başka bir markaya bakalım mı?', 'Rica ederim. Alışverişte takılırsan yazabilirsin.', 'Rica ederim; aldığın nasıl oturdu, sonra yazarsan önerimi ona göre düzeltirim.', 'Rica ederim. Başka bir giysiye bakmamı ister misin?']), { ciplar: kisiselCipler(s, a.baglam).slice(0, 3) });
   },
   veda(s, a, X) {
-    return C(X.sec('veda', ['Görüşürüz. Alışverişte takıldığında buradayım.', 'Hoşça kal; ölçülerin değişince yine bakarız.', 'Görüşmek üzere. Kendine iyi bak.']));
+    return C(X.sec('veda', ['Görüşürüz. Alışverişte takıldığında buradayım.', 'Hoşça kal; ölçülerin değişince yine bakarız.', 'Görüşmek üzere.']));
   },
   kimsin(s, a, X) {
-    return C(X.sec('kimsin', ['Ben Kiloa’nın beden asistanıyım. Ölçülerine ve markaların beden tablolarına bakıp bedenini söylerim.', 'Kiloa’daki beden asistanınım; markadan markaya bedenini bulurum, ölçmeyi anlatırım.', 'Adım yok, işim belli: ölçülerinle doğru bedeni bulmak.']), { ciplar: ['Neler yapabilirsin?', 'Yapay zekâ mısın?', ...kisiselCipler(s, a.baglam).slice(0, 2)] });
+    return C(X.sec('kimsin', [`Ben ${ASISTAN_ADI}. Ölçülerine ve markaların beden tablolarına bakarak bedenini bulurum; hesap bu telefonda yapılır.`, `Adım ${ASISTAN_ADI}. Markadan markaya bedenini bulur, ölçü almayı anlatırım.`, `Ben ${ASISTAN_ADI}; görevim ölçülerinle doğru bedeni bulmak.`]), { ciplar: ['Neler yapabilirsin?', 'Yapay zekâ mısın?', ...kisiselCipler(s, a.baglam).slice(0, 2)] });
   },
   yardim(s, a, X) {
     return C(X.sec('yardim', ['Markalarda bedenini söylerim, iki beden arasında kaldıysan seçerim, ölçmeyi anlatırım ve ne zaman bir beden küçüleceğini tahmin ederim.', 'Şunları sorabilirsin: bir markada bedenin, iki beden arası, nasıl ölçülür, internetten alırken beden.', 'Beden, ölçü, kalıp ve kumaş: bunlarda yardımcı olurum.']), { ciplar: kisiselCipler(s, a.baglam) });
   },
   yapayZeka(s, a, X) {
     return C(X.sec('yapayZeka', [
-      'Büyük bir yapay zekâ değilim. Telefonunda çalışan, hazır bilgilerle ve senin ölçülerinle cevap veren bir beden asistanıyım; internete hiçbir şey göndermem.',
+      `Büyük bir yapay zekâ değilim. Ben ${ASISTAN_ADI}: telefonunda çalışan, hazır bilgilerle ve senin ölçülerinle cevap veren bir beden asistanıyım; internete hiçbir şey göndermem.`,
       'Hayır; internete bağlanmıyorum. Kiloa’nın içine yazılmış hazır bilgiler ve beden tablolarıyla cevap veriyorum, hepsi bu telefonda.',
       'Gerçek bir yapay zekâ değilim; önceden hazırlanmış cevaplarla, senin ölçülerine bakarak konuşuyorum. Söylediklerin internete gitmez, telefonundan çıkmaz.',
     ]), { ciplar: ['Verilerim nerede?', 'Neler yapabilirsin?', ...kisiselCipler(s, a.baglam).slice(0, 2)] });
@@ -524,7 +533,7 @@ const CEVAP = {
   },
   alakasiz(s, a, X) {
     const saka = /(saka|fikra)/.test(a.v.n);
-    return C(saka ? X.sec('saka', ['Şaka bilmem ama mezura hiç yalan söylemez.', 'Fıkram yok; ama doğru beden bulunca keyfin yerine gelir.', 'Espri yeteneğim beden tablosu kadar dar.'])
+    return C(saka ? X.sec('saka', ['Bu konuda yardımcı olamam; beden, ölçü ve kıyafet sorularını yanıtlıyorum.', 'Ben yalnız beden ve ölçü konularında bilgi veriyorum.', 'Bunu yanıtlayamam. Bir marka ya da giysi yazarsan bedenine bakarım.'])
       : X.sec('alakasiz', ['Bu konuda bilgim yok; ben yalnız beden ve ölçüden anlarım.', 'Onu bilemem. Bedenle ilgili bir şey sorarsan yardımcı olurum.', 'Konum dar: kıyafet, beden, ölçü. Onlardan sor.']), { ciplar: kisiselCipler(s, a.baglam).slice(0, 4) });
   },
   genelBeden(s, a, X) {
@@ -730,7 +739,7 @@ const CEVAP = {
     const beden = a.v.bedenler[0] ? (t.bedenler[bedenIndeksi(t, a.v.bedenler[0])]?.ad || a.v.bedenler[0]) : r.beden;
     if (!beden) return bedenCevabi(s, t, X);
     const kayit = { tip: 'geribildirim', kayit: { marka, tur: t.tur, beden, his, t: anahtar() } };
-    if (his === 'tam') return C(X.sec('tam', [`Not ettim: ${bulunmaEki(marka)} ${beden} tam oturuyor. Önerimi değiştirmiyorum.`, `Güzel. ${bulunmaEki(marka)} ${beden} sana uyuyor; böyle not ettim.`, `Harika, ${beden} tam. ${marka} için önerim aynı kalıyor.`]), { kayit, baglam: { marka, tur: t.tur, beden } });
+    if (his === 'tam') return C(X.sec('tam', [`Not ettim: ${bulunmaEki(marka)} ${beden} tam oturuyor. Önerimi değiştirmiyorum.`, `Kaydettim: ${bulunmaEki(marka)} ${beden} sana uyuyor.`, `${beden} tam olmuş; ${marka} için önerim aynı kalıyor.`]), { kayit, baglam: { marka, tur: t.tur, beden } });
     const ay = bedenAyari(s);
     const once = sapmaHesapla(ay.geribildirim, marka, t.tur);
     const s2 = { ...s, beden: { ...ay, geribildirim: [...ay.geribildirim, kayit.kayit] } };
@@ -1008,6 +1017,39 @@ const HAMILE_YONLU = new Set(['takvim', 'kiloIleBeden', 'mezuraYok', 'hamile']);
 
 // ---------- 7. Dış arayüz ----------
 // Açılış (karşılama) cevabı
+// ---------- Karşılama (boş durum; BEDEN_SOHBET.md §1a) ----------
+// Saatine göre selam (ilk açılışta "Hoş geldin"), tek alt satır ve kişinin verisine göre 4 öneri kartı (2×2).
+// Kart sorusu dokunulunca aynen sorulur; cevabı motor verir.
+export function selamMetni(simdi = new Date(), ilk = false) {
+  if (ilk) return 'Hoş geldin';
+  const h = simdi.getHours();
+  return h >= 5 && h < 11 ? 'Günaydın' : h >= 11 && h < 17 ? 'İyi günler' : h >= 17 && h < 22 ? 'İyi akşamlar' : 'İyi geceler';
+}
+export const dusunuyorMetni = (ad = ASISTAN_ADI) => `${ad} düşünüyor…`;
+export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASISTAN_ADI } = {}) {
+  const hamile = hamileMi(s);
+  const { olcu } = olculerTahminli(s);
+  const l = [];
+  if (!hamile && bulGirisiGerekli(s, 'ust')) l.push({ baslik: 'Bedenimi bul', alt: 'Mezura yoksa boy ve kilodan', soru: 'Mezuram yok, bedenimi bul' });
+  if (olcu.gogus != null) {
+    const favs = favoriler(s);
+    const sonuc = favs.map((m) => tabloBul(s, m, 'ust')).filter(Boolean).map((t) => [t, oner(t, s)]);
+    const [t] = sonuc.find(([, r]) => r.beden) || sonuc[0] || [];
+    if (t) l.push({ baslik: `${bulunmaEki(t.marka)} bedenim`, alt: 'Üst giyimde hangi beden?', soru: `${bulunmaEki(t.marka)} bedenim ne?` });
+    if (sonuc.some(([, r]) => r.arada && !r.arada.yok)) l.push({ baslik: 'Hangisi rahat?', alt: 'İki beden arasındasın', soru: 'Hangisi rahat?' });
+    if (!hamile && sonuc.some(([x, r]) => r.beden && olcuFarki(x, s, r))) l.push({ baslik: 'Neden standart büyük?', alt: 'Boy-kilo tahmini ile ölçün farklı', soru: 'Neden standart büyük?' });
+  }
+  const yedek = [
+    olcu.gogus == null ? { baslik: 'Nasıl ölçerim?', alt: 'Mezurayla doğru ölçü', soru: 'Göğsümü nasıl ölçerim?' } : null,
+    !hamile && olcu.gogus != null ? { baslik: 'Ne zaman küçülürüm?', alt: 'Bir beden küçülme tahmini', soru: 'Ne zaman küçülürüm?' } : null,
+    { baslik: 'İnternetten alacağım', alt: 'Doğru bedeni seçmek için', soru: 'İnternetten alacağım' },
+    { baslik: 'Hangi markalar?', alt: 'Bedenimin olduğu markalar', soru: 'Hangi markalarda bedenim var?' },
+    { baslik: 'Yapay zekâ mısın?', alt: 'Verilerin nerede kalıyor', soru: 'Yapay zekâ mısın?' },
+  ].filter(Boolean);
+  for (const y of yedek) if (l.length < 4 && !l.some((x) => x.soru === y.soru)) l.push(y);
+  return { selam: selamMetni(simdi, ilk), alt: `Ben ${ad}. Bedenini ölçülerinden ve profilinden buluyorum; hiçbir bilgi telefonundan çıkmaz.`, oneriler: l.slice(0, 4) };
+}
+
 export function acilis(s, baglam = {}, { simdi = new Date() } = {}) {
   return cevapUret(s, { niyet: 'karsilama', v: varliklar('', []), adaylar: [] }, baglam, simdi);
 }

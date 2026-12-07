@@ -26,6 +26,8 @@ sohbetProfili(profil);
 let b = {};
 const a = S.acilis(store.get(), b);
 console.log(`AÇILIŞ: ${a.metin}\n  çip: ${a.ciplar.join(' · ')}`);
+const k = S.karsilamaVerisi(store.get());
+console.log(`KARŞILAMA: ${k.selam}. ${k.alt}\n  öneri: ${k.oneriler.map((o) => `${o.baslik} (${o.alt}) → ${S.anla(o.soru, {}, S.TAKMA_AD ? [] : []).niyet}`).join(' | ')}`);
 for (const q of argv) {
   const c = S.cevapla(q, store.get(), b);
   b = c.baglam;

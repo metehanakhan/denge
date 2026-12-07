@@ -11,6 +11,7 @@ import { bildirimleriBaslat } from './bildirim.js';
 import { hcBaslat } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
 import { rozetAc, bugunkuRozetler, tebrikNedeni } from './rozet.js';
+import { asistanTopuKur } from './asistanTop.js';
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
@@ -152,6 +153,8 @@ function ciz() {
   const s = store.get();
   icerik.onclick = icerik.oninput = icerik.onchange = icerik.onkeydown = null;
   document.body.classList.toggle('kurulumda', !s.profil.kurulum);
+  // Kiloa Asistan topu: her ana sekmede sağ altta; kurulumda yok (alt sayfa açıkken CSS gizler)
+  asistanTopuKur(!!s.profil.kurulum);
   if (!s.profil.kurulum) {
     altMenu.hidden = yanMenu.hidden = true;
     ustBar.innerHTML = '';

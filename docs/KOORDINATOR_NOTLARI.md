@@ -495,6 +495,15 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Beden asistanı sohbet: ONAY BEKLİYOR (7 Aralık; dal `beden/sohbet`)
+
+- **Ne:** Kural tabanlı sohbet (dil modeli, ağ yok): 51 niyet, varlık çıkarımı, bağlam belleği, netleştirme, 3–5 cevap kalıbı; her sayı mevcut beden motorundan (`oner`, `olcuFarki`, takvim). Ad tek sabitte (`ASISTAN_ADI`), ekler ünlü uyumuyla; ton sade, ünlemsiz. Tasarım: `docs/tasarim/BEDEN_SOHBET.md` (§8 ad ve ton, §9 karşılama, §10 top ve durum makinesi).
+- **Giriş:** her ana sekmede sağ altta asistan topu (52 px, "+" yerinde); dokununca top karşılamadaki büyük yerine büyüyerek uçar (FLIP, 440 ms), kapanınca köşeye döner. Beden asistanı ve Bedenim kartında "Asistana sor" da kaldı.
+- **Anlama:** ana set %100 (188/188), kör set %97,9 (93/95). Sayı ile birim satır sonunda bölünmez (`birimBag`).
+- **Görüntüler:** `docs/tasarim/onay/beden-sohbet/` (360/390/412 × gece/gün × yeni, beden-yapay; `logo-top-*`, `top-bugun-*`, `top-olcum-*`, `dusunuyor-*`, `yaziyor-*`, `yapay-zeka-*`).
+- **Kapılar:** taşma temiz (63 yer), K8 kelime bütçesi temiz, hamile taraması temiz (34 yer). Tam paket: tek kırmızı C28 (yük altında 120 sn zaman aşımı; tek başına yeniden koşuldu, sonuç Mebra raporunda).
+- **Not:** Bu aşama, kullanıcının onayladığı **Mebra** tasarımıyla (bütün uygulamanın asistanı) aynı dalda sürüyor; top ve sohbet arayüzü Mebra'da yenilenir. Yayın yok (push, etiket, APK yok).
+
 ### A — Standart beden ve ölçüyle beden hatırlatması: ONAY BEKLİYOR (7 Aralık; dal `beden/standart`)
 
 - **Kullanıcı:** "o boy kg'dan buluyor, tahmin ediyor, bu kısım böyle çalışmalı; bizim uygulamaya girilen beden bilgisi de hatırlatılmalı: standart kıyafet ölçüsü bu ama beden ölçümünüz bu; bu uyarı sürekli devreye girmesin, aynı beden ölçüsü veya üstünde ise."
