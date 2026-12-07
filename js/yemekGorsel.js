@@ -49,8 +49,8 @@ export const YEMEK_GORSELLERI = {
   'durum-doner-tavuk': { alt: 'Tabakta tavuk dürüm ve patates kızartması, tam üstten', foto: 'Cristhian David Duarte' },
   tulumba: { alt: 'Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten', foto: 'elif tekkaya' },
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
-  'omlet-sade': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'omlet-peynirli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'omlet-sade': { alt: 'Beyaz tabakta omlet ve yeşillik, tam üstten', foto: 'adrian vieriu' },
+  'omlet-peynirli': { alt: 'Beyaz tabakta katlanmış omlet ve sebze, tam üstten', foto: 'I Own My Food Art', temsili: true },
   'sucuklu-yumurta': { alt: 'Sahanda sucuklu yumurta, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   mihlama: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'pogaca-peynirli': { dosya: 'pogaca-sade' }, // temsilî: sade poğaça
@@ -72,10 +72,10 @@ export const YEMEK_GORSELLERI = {
   'tavuk-sis': { alt: 'Yuvarlak tepside şiş kebaplar, tam üstten', foto: 'Miansari66', lisans: 'CC0', temsili: true }, // temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor
   'haslama-et': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   kavurma: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'hamsi-tava': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'hamsi-tava': { alt: 'Beyaz tabakta biberli hamsi tava, tam üstten', foto: 'Yuen Tou Zan' },
   'kuru-fasulye-etli': { dosya: 'kuru-fasulye' }, // temsilî: fotoğrafta et görünmüyor
   'nohut-yemegi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  barbunya: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  barbunya: { alt: 'Desenli tabakta salçalı fasulye, tam üstten', foto: 'Boryslav Shoot', temsili: true },
   fava: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   piyaz: { alt: 'Tabakta piyaz, tam üstten', foto: 'Chapultepec', lisans: 'Kamu malı' },
   'borulce-salatasi': { alt: 'Kâsede fasulyeli salata, tam üstten', foto: 'Missvain', lisans: 'CC BY 4.0', temsili: true }, // temsilî: fotoğrafta karışık fasulye salatası
@@ -97,9 +97,9 @@ export const YEMEK_GORSELLERI = {
   'kiymali-patates': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'hunkar-begendi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   iskender: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'tas-kebabi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'tas-kebabi': { alt: 'Kâsede etli, salçalı yahni, tam üstten', foto: 'Pexels User', temsili: true },
   'sulu-kofte': { alt: 'Beyaz tabakta İzmir köfte, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda)
-  'patlican-kizartmasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'patlican-kizartmasi': { alt: 'Gri tabakta patlıcan kızartması, tam üstten', foto: 'Polina Tankilevitch' },
   'icli-kofte': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'mercimek-koftesi': { alt: 'Yuvarlak tabakta mercimek köftesi, tam üstten', foto: 'Ahzaryamed', lisans: 'CC BY-SA 4.0' },
   'firin-sebze': { alt: 'Tabakta fırında sebze ve tavuk, tam üstten', foto: 'Daderot', lisans: 'CC0', temsili: true }, // temsilî: fotoğrafta tavuk da var
@@ -117,7 +117,7 @@ export const YEMEK_GORSELLERI = {
   'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
   'izgara-sebze': { alt: 'Beyaz tabakta ızgara sebze, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta tavuk ve humus da var
   cacik: { alt: 'Beyaz kâsede cacık, fesleğenle, tam üstten', foto: 'Shameel mukkath' },
-  haydari: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  haydari: { alt: 'Kâsede naneli süzme yoğurt, tam üstten', foto: 'Shameel mukkath' },
   'acili-ezme': { alt: 'Beyaz tabakta acılı ezme, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
   'pide-kasarli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -139,11 +139,11 @@ export const YEMEK_GORSELLERI = {
   revani: { alt: 'Beyaz tabakta hindistancevizli revani, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   kazandibi: { alt: 'Beyaz tabakta kazandibi, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
   puding: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  guellac: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  guellac: { alt: 'Tabakta narlı güllaç, tam üstten', foto: 'Gözde Z.' },
   asure: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'irmik-helvasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   profiterol: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  trilece: { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  trilece: { alt: 'Tabakta kare kesilmiş sütlü tatlı, tam üstten', foto: 'Nano Erdozain', temsili: true },
   // Salatalar (6 Aralık gece)
   'sezar-salata': { alt: 'Beyaz tabakta tavuklu Sezar salata, krutonlu, tam üstten', foto: 'Alejandro Aznar' },
   'ton-balikli-salata': { alt: 'Tabakta mısırlı ton balıklı salata, tam üstten', foto: 'Aida Shukuhi' },

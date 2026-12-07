@@ -22,12 +22,10 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (53)
+## Fotoğraf bekleyen tarifli kayıtlar (44)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
-- `omlet-sade`: Omlet (sade)
-- `omlet-peynirli`: Peynirli omlet
 - `mihlama`: Mıhlama / kuymak
 - `acma`: Açma
 - `sigara-boregi`: Sigara böreği (peynirli, kızartma)
@@ -39,9 +37,7 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `izgara-kofte`: Izgara köfte
 - `haslama-et`: Haşlama et (sebzeli)
 - `kavurma`: Kavurma
-- `hamsi-tava`: Hamsi tava
 - `nohut-yemegi`: Nohut yemeği (etsiz)
-- `barbunya`: Barbunya (zeytinyağlı)
 - `fava`: Fava
 - `zeytinyagli-taze-fasulye`: Zeytinyağlı taze fasulye
 - `etli-taze-fasulye`: Etli taze fasulye
@@ -56,8 +52,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `kiymali-patates`: Patates yemeği (kıymalı)
 - `hunkar-begendi`: Hünkar beğendi
 - `iskender`: İskender kebap
-- `tas-kebabi`: Tas kebabı
-- `patlican-kizartmasi`: Patlıcan kızartması
 - `icli-kofte`: İçli köfte (kızartma)
 - `bamya-etli`: Etli bamya
 - `yayla-corbasi`: Yayla çorbası
@@ -67,16 +61,13 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `semizotu-salatasi`: Yoğurtlu semizotu salatası
 - `patates-salatasi`: Patates salatası (zeytinyağlı)
 - `makarna-salatasi`: Makarna salatası (ton balıklı)
-- `haydari`: Haydari
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
 - `kumpir`: Kumpir (karışık)
 - `balik-ekmek`: Balık ekmek
 - `kofte-ekmek`: Köfte ekmek
 - `puding`: Puding (çikolatalı)
-- `guellac`: Güllaç
 - `asure`: Aşure
 - `irmik-helvasi`: İrmik helvası
 - `profiterol`: Profiterol
-- `trilece`: Trileçe
 <!-- otomatik:son -->

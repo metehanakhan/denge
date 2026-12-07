@@ -1147,6 +1147,116 @@
       "ek": false,
       "alt": "Tabakta dilim salam, tam üstten",
       "duzeltme": 0.985
+    },
+    {
+      "id": "omlet-sade",
+      "kaynak": "pexels-11654228",
+      "url": "https://images.pexels.com/photos/11654228/pexels-photo-11654228.jpeg",
+      "daire": [
+        0.486,
+        0.326,
+        0.2786
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta omlet ve yeşillik, tam üstten"
+    },
+    {
+      "id": "omlet-peynirli",
+      "kaynak": "pexels-10159720",
+      "url": "https://images.pexels.com/photos/10159720/pexels-photo-10159720.jpeg",
+      "daire": [
+        0.462,
+        0.5527,
+        0.4196
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta katlanmış omlet ve sebze, tam üstten"
+    },
+    {
+      "id": "tas-kebabi",
+      "kaynak": "pexels-8321980",
+      "url": "https://images.pexels.com/photos/8321980/pexels-photo-8321980.jpeg",
+      "daire": [
+        0.503,
+        0.502,
+        0.277
+      ],
+      "ek": false,
+      "alt": "Kâsede etli, salçalı yahni, tam üstten"
+    },
+    {
+      "id": "haydari",
+      "kaynak": "pexels-14930619",
+      "url": "https://images.pexels.com/photos/14930619/pexels-photo-14930619.jpeg",
+      "daire": [
+        0.581,
+        0.3033,
+        0.2605
+      ],
+      "ek": false,
+      "alt": "Kâsede naneli süzme yoğurt, tam üstten"
+    },
+    {
+      "id": "trilece",
+      "kaynak": "pexels-32590839-duz",
+      "url": "https://images.pexels.com/photos/32590839/pexels-photo-32590839.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4607
+      ],
+      "ek": false,
+      "alt": "Tabakta kare kesilmiş sütlü tatlı, tam üstten",
+      "duzeltme": 0.992
+    },
+    {
+      "id": "guellac",
+      "kaynak": "pexels-36399799",
+      "url": "https://images.pexels.com/photos/36399799/pexels-photo-36399799.jpeg",
+      "daire": [
+        0.5129,
+        0.5947,
+        0.4914
+      ],
+      "ek": false,
+      "alt": "Tabakta narlı güllaç, tam üstten"
+    },
+    {
+      "id": "hamsi-tava",
+      "kaynak": "pexels-39351530",
+      "url": "https://images.pexels.com/photos/39351530/pexels-photo-39351530.jpeg",
+      "daire": [
+        0.494,
+        0.386,
+        0.2732
+      ],
+      "ek": false,
+      "alt": "Beyaz tabakta biberli hamsi tava, tam üstten"
+    },
+    {
+      "id": "patlican-kizartmasi",
+      "kaynak": "pexels-5848465",
+      "url": "https://images.pexels.com/photos/5848465/pexels-photo-5848465.jpeg",
+      "daire": [
+        0.526,
+        0.3287,
+        0.2349
+      ],
+      "ek": false,
+      "alt": "Gri tabakta patlıcan kızartması, tam üstten"
+    },
+    {
+      "id": "barbunya",
+      "kaynak": "pexels-19870148-duz",
+      "url": "https://images.pexels.com/photos/19870148/pexels-photo-19870148.jpeg",
+      "daire": [
+        0.5,
+        0.5,
+        0.4608
+      ],
+      "ek": false,
+      "alt": "Desenli tabakta salçalı fasulye, tam üstten",
+      "duzeltme": 0.995
     }
   ]
 }
