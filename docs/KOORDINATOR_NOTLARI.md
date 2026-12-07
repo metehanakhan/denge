@@ -495,6 +495,32 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Bedenimi bul (mezurasız beden) HAZIR; kullanıcı kararıyla 1.16.1'e girdi (7 Aralık; dal `beden/bul` e81ad997, main b00872a9)
+- **Kullanıcı:**
+  - "zaranın … bedenini bul kısmını incele, bize entegre et"
+  - "Evet, indir ve yap" (ANSUR II)
+  - "elindeki iş bitince birlikte yayına göndertirsin": tasarım onayı yerine kullanıcı onayı; yayın 1.16.1 ile.
+- **Zara incelemesi ve plan:** `docs/tasarim/BEDEN_BUL.md`.
+- **Model (`js/bedenTahmin.js`):**
+  - ANSUR II regresyonu: ölçü = a + b·kilo + c·boy + d·yaş, cinsiyete göre. Göğüs, karın (= pantolon beli), kalça, boyun ve iç bacak tahmin edilir.
+  - Şekil seçimi ±1,09·sd kaydırır.
+  - Veri aralığı dışında güven düşük; hamilelikte tahmin yok.
+  - Kaynak `calc.js` sonunda; katsayı betiği `tools/ansur-katsayi.py`. CSV'ler depoda değil.
+- **Akış (`js/bedenBulEkran.js`):** 3 adım:
+  - Kalıp.
+  - Şekil: erkekte karın ve göğüs, kadında karın ve kalça; çizimli, "Bilmiyorum" seçeneği var.
+  - Sonuç: altı tür × favori markalar, tahmini ölçüler ızgarası.
+  - Tahmin yalnız eksik ölçüyü doldurur. "Tahmini" rozeti, ≈ işareti, güven en çok orta.
+  - "Bu ürüne bak" ve Mağazadayım da tahmini kullanır.
+- **Ajan kapıları:** birim 780/780, duman 28/28, taşma yok (62 yer), K8 tamam, hamile taraması temiz.
+- **Görüntüler:** `docs/tasarim/onay/beden-bul/` (132 görüntü).
+- **Koordinatöre açık sorular:**
+  - (1) `beden-tablolari.js`'te kadın tablosu yok. Kadın kullanıcı ölçülerini görüyor ama marka tablosu boş; ayrı iş.
+  - (2) Üçüncü kalıp "Rahat" adıyla kaldı (alt yazı "Bol, rahat").
+  - (3) İç bacak ANSUR'da yalın ayak ağ yüksekliği; jean boyunda 1–2 cm uzun çıkabilir.
+  - (4) Tahminle küçülen beden kutlanmaz ve geçmişe yazılmaz; yalnız mezura ölçüsü sayılır.
+  - (5) Aralık dışında (ör. 58 yaş üstü) tahmin "düşük güven" uyarısıyla gösteriliyor.
+
 ### A — 1.16.1 HAZIR, gönderim onayı bekliyor (7 Aralık ~10:45; kullanıcı: "Evet, 1.16.1 hazırla"; dal `on/1.16.1` 4b4ac2e5, çalışma kopyası `../uygulama-1161`; push, etiket, APK yok)
 - **Birleşenler (main 0ea74872 üstüne):**
   - z5a/kebap-cesitleri 821673bd: 28 kebap ve dürüm, Urfa dahil, arama.
