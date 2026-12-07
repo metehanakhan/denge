@@ -52,6 +52,9 @@ export const EKRANLAR = [
   { id: 'disarida-sor', hazirla: `${ac} ${sor('Dışarıdayım')} ${enAlt}` },
   { id: 'disarida', hazirla: `${ac} ${sor('Kebapçıdayım, ne yesem?', 5500)} ${enAlt}` },
   { id: 'disarida-secim', hazirla: `${ac} ${sor('Kebapçıdayım, ne yesem?', 5500)} { const b = ${sonKart('.mb-dis-secim')}[1]; b?.click(); } ${ms(5000)} ${enAlt}` },
+  // 1.17 (ONAY BEKLİYOR): öneri cevabının altındaki "Neden?" çipi ve dokununca gelen gerekçe
+  { id: 'neden-cip', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} ${enAlt}` },
+  { id: 'neden', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} { const b = ${sonKart('.mb-neden')}; b[b.length - 1]?.click(); } ${ms(5500)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));

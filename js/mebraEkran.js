@@ -266,6 +266,17 @@ function kur() {
     for (const k of m.kartlar || []) govde.append(bedenKart(k));
     if (m.w) { const w = kartCiz(m.w, kartBaglam(m.id)); if (w) govde.append(w); }
     if (m.eylemler?.length) govde.append(eylemDugmeleri(m.eylemler));
+    // "Neden?" (1.17): yalnız cevabı üreten fonksiyon gerekçe bıraktıysa; bir kez açılır
+    if (m.neden && !m.nedenAcik) {
+      const b = el('button', 'mb-neden', 'Neden?'); b.type = 'button';
+      b.setAttribute('aria-label', 'Bu öneriyi neden yaptığını söyle');
+      b.addEventListener('click', () => {
+        if (mesgul) return;
+        b.remove(); mesajGuncelle(m.id, { nedenAcik: true });
+        sor('Neden?', { nedenZorla: m.neden });
+      });
+      govde.append(b);
+    }
   }
   function gecmisCiz() {
     const so = sohbet();

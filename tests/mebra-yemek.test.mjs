@@ -157,3 +157,76 @@ test('dışarıda: kayıt modunda (hamilelik) kalan, aşma ve kilo dili yok', ()
     }
   });
 });
+
+// ---------- 2. "Neden?" gerekçesi ----------
+const ONERILER = [
+  ['Akşama ne yesem?', 'tarifOner', 'tarif'], ['Yarının menüsü', 'yarinMenu', 'menu'], ['Bugün ne yapayım?', 'bugunNe', 'bugun'],
+  ['Kaç kalorim kaldı?', 'kalanKalori', 'kalan'], ['Kebapçıdayım', 'disarida', 'disarida'],
+];
+
+test('neden: öneri veren cevaplar gerekçe kaydı bırakır; selam, kavram, dünkü kalan ve kayıt modu kalanı bırakmaz', () => {
+  for (const [q, niyet, tur] of ONERILER) {
+    const [c] = konus([q]);
+    assert.equal(c.niyet, niyet, q);
+    assert.equal(c.neden?.tur, tur, q);
+    assert.deepEqual(M.asistanMesaji(c).neden, c.neden, `${q}: mesajla saklanır (Neden? çipi buna bakar)`);
+    assert.ok(M.nedenCumleleri(c.neden).length >= 2, q);
+  }
+  for (const q of ['Merhaba', 'Kalori açığı ne?', 'Dün kaç kalori yedim?', 'Dışarıdayım', 'Suyum ne durumda?']) {
+    const [c] = konus([q]);
+    assert.equal(c.neden, null, q);
+    assert.equal(M.asistanMesaji(c).neden, undefined, `${q}: çip çıkmaz`);
+  }
+  kayitModundaIken(() => assert.equal(konus(['Kaç kalorim kaldı?'])[0].neden, null));
+});
+
+test('neden: "neden?" yazınca ya da çipe dokununca son önerinin gerekçesi; sayılar gerekçe kaydından', () => {
+  const sayilar = (o) => new Set(JSON.stringify(o).match(/\d+(\.\d+)?/g).map(Number));
+  for (const [q] of ONERILER) {
+    const [c, n] = konus([q, 'Neden?']);
+    assert.equal(n.niyet, 'nedenOneri', q);
+    const kayit = sayilar(c.neden);
+    // Kayıttan türeyen sayılar: fark (TDEE − hedef) ve 100 kcal başına protein
+    const turev = new Set();
+    if (c.neden.tdee) turev.add(c.neden.tdee - c.neden.plHedef);
+    const liste = [...(c.neden.tarifler || []), ...(c.neden.secimler || [])];
+    for (const x of liste) turev.add(Math.round((x.p / Math.max(1, x.kcal ?? x.k)) * 100));
+    // Sayaçlar: gösterilen öneri sayısı ve kalana sığanların sayısı
+    turev.add(liste.length).add(liste.filter((x) => (x.kcal ?? x.k) <= c.neden.kalan).length);
+    for (const sayi of metinSayilari(n.metin)) {
+      assert.ok(kayit.has(sayi) || turev.has(sayi) || [7, 9, 10, 21, 60, 100].includes(sayi), `${q}: gerekçede kayıtta olmayan sayı ${sayi}: ${n.metin}`);
+    }
+    // Çip yolu: bağlamda başka şey olsa da karttaki kayıt kullanılır
+    const [, cip] = konus(['Merhaba', ['Neden?', { nedenZorla: c.neden }]]);
+    assert.equal(cip.niyet, 'nedenOneri');
+    assert.equal(cip.metin, n.metin, q);
+  }
+  // Kalan: metin hesabın kendisini gösterir
+  const [k, kn] = konus(['Kaç kalorim kaldı?', 'neden?']);
+  const tr = (x) => x.toLocaleString('tr-TR');
+  assert.ok(kn.metin.replace(/ /g, ' ').includes(`${tr(k.neden.hedef)} kcal − ${tr(k.neden.yenen)} kcal = ${tr(k.neden.kalan)} kcal`), kn.metin);
+  // Gerekçeden sonra bir "neden?" daha: aynı kayıt (yeni hesap yok)
+  const [, a, b] = konus(['Akşama ne yesem?', 'neden?', 'neden?']);
+  assert.equal(b.metin, a.metin);
+});
+
+test('neden: gerekçe yoksa "neden?" Mebra\'nın gerekçe niyetine gitmez; uzun "neden" soruları kendi niyetinde kalır', () => {
+  assert.notEqual(konus(['Merhaba', 'neden?'])[1].niyet, 'nedenOneri');
+  assert.notEqual(konus(['neden?'])[0].niyet, 'nedenOneri');
+  assert.equal(konus(['Akşama ne yesem?', 'Kilom neden durdu?'])[1].niyet, 'durgunluk');
+  // Öneriden sonra başka konuya geçilince gerekçe yeni öneriye göre
+  const [, , n] = konus(['Akşama ne yesem?', 'Kaç kalorim kaldı?', 'neden?']);
+  assert.match(n.metin, /yazdın/);
+});
+
+test('neden: kayıt modunda (hamilelik) gerekçelerde kilo verme ve kalori sınırı dili yok', () => {
+  kayitModundaIken(() => {
+    for (const [q] of ONERILER) {
+      const [c, n] = konus([q, 'Neden?']);
+      if (!c.neden) continue;
+      assert.equal(n.niyet, 'nedenOneri', q);
+      assert.deepEqual(tara([n.metin, ...n.ciplar].join('\n')), [], `${q}: ${n.metin}`);
+      assert.doesNotMatch(n.metin, /altına inmez|yerin vardı|güvenli sınır|açık/, `${q}: ${n.metin}`);
+    }
+  });
+});

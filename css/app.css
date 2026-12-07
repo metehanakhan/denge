@@ -3508,6 +3508,9 @@ body.mebra-acik { overflow: hidden; }
 :root[data-tema="acik"] .mb-dis-rozet.sigar { color: #137A4B; }
 :root[data-tema="acik"] .mb-dis-rozet.biraz { color: #8A5200; }
 .mb-dis-ipucu { font-size: 13px; line-height: 1.4; color: var(--metin); }
+/* "Neden?" (1.17): öneri veren cevabın altında küçük gerekçe çipi */
+.mb-neden { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; padding: 5px 12px; border: 1px solid var(--cizgi); border-radius: 99px; background: none; color: var(--metin-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: border-color .18s, color .18s; }
+.mb-neden:hover { border-color: var(--vurgu); color: var(--metin); }
 @keyframes mb-iskelet { to { background-position: -200% 0; } }
 @keyframes mb-hale { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes mb-imlec { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1.1); opacity: 1; } }

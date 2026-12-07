@@ -21,7 +21,7 @@ import { ASISTAN_ADI } from './asistanAd.js';
 import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
-import { MENU_ISTEK, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni } from './mebraMenu.js';
+import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni, menuTavanlari } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
 
@@ -45,7 +45,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // ---------- 1. Niyetler ----------
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
-  bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
+  bugunNe: 'bugun', kalanKalori: 'bugun', nedenOneri: 'bugun', su: 'bugun', ogunDurum: 'bugun',
   yazKayit: 'yemek', disarida: 'yemek', disaridaSecim: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
@@ -181,6 +181,8 @@ const ZAMAN = [[/(^| )yarin( |$|a|da|ki)/, 'yarin'], [/(^| )dun( |$|ku)/, 'dun']
 // Zamanla tekrar sorulabilen niyetler ("peki ya yarın?")
 const ZAMANLI = new Set(['kalanKalori', 'su', 'ogunDurum', 'bugunNe', 'tarifOner', 'protein', 'kiloTrend']);
 const TEKRARLI = new Set(['saka', 'birSeySoyle', 'tarifOner', 'ogunFikri']);
+// Öneriden sonra "neden?": son önerinin gerekçesi (bağlamda neden kaydı varsa; yoksa beden motorunun "neden" niyeti)
+const NEDEN_SORU = /^(peki )?(neden|niye|nicin|neden ki|niye ki|neden bunlar|neden bunu|neden bu|niye bunlar|niye bunu|bunlari neden|bunu neden|neden onerdin|niye onerdin|neden bunlari onerdin|neden bunu onerdin|bunu neden onerdin|bunlari neden onerdin|gerekcen ne|gerekce|neden boyle|neden oyle|nedenini acikla|nedenini soyle)$/;
 const ONAY = new Set(['tamam', 'tmm', 'ok', 'okey', 'peki', 'olur', 'evet', 'he', 'hi hi', 'aynen', 'anladim', 'tamamdir', 'oldu', 'iyi', 'guzel', 'super', 'harika']);
 // Beden motorundan Mebra'ya alınan genel niyetler (ortak: selam, kimsin…); geri kalan beden niyetleri beden motorunda
 const BEDEN_GENEL = new Set(['selam', 'tesekkur', 'veda', 'kimsin', 'yardim', 'yapayZeka', 'gizlilik', 'alakasiz', 'karsilama', 'temizle', 'belirsiz', 'anlasilmadi', 'hamile']);
@@ -260,6 +262,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
   // Dışarıda yemek kartında bir seçime dokunuldu: onay kartı (kendiliğinden yazılmaz)
   if (baglam.disaridaSec && MEKANLAR[baglam.disaridaSec.m]) return sonuc_('disaridaSecim', { takip: false, secim: baglam.disaridaSec });
+  // "Neden?" çipi (cevabın altındaki düğme gerekçeyi getirir) ya da öneriden hemen sonra yazılan "neden?"
+  if (baglam.nedenZorla || (baglam.neden && NEDEN_SORU.test(v.n))) return sonuc_('nedenOneri', { takip: false });
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
@@ -568,7 +572,78 @@ export function aliskanliklar(s = store.get(), bugun = anahtar()) {
   return { yeterli: true, gun: n, bulgular };
 }
 
+// ---------- "Neden?": öneriyi üreten cevabın bıraktığı kayıttan (neden) sade gerekçe; yeni hesap ya da uydurma yok ----------
+const yuzKcalP = (p, k) => Math.round((p / Math.max(1, k)) * 100); // 100 kcal başına protein (g)
+export function nedenCumleleri(n) {
+  const l = [];
+  if (!n) return l;
+  if (n.tur === 'tarif') {
+    const ogunAd = OGUN_AD[n.ogun] || 'öğün';
+    if (n.kalan != null) {
+      if (n.sigmadi) l.push(`Bugün ${kcal(n.kalan)} yerin vardı; buna tam sığan tarif olmadığı için en hafiflerini seçtim.`);
+      else {
+        const sig = n.tarifler.filter((t) => t.kcal <= n.kalan).length;
+        l.push(`Bugün ${kcal(n.kalan)} yerin vardı; tek öğün için en çok ${kcal(n.ust)} olan tariflere baktım. ${sig === n.tarifler.length ? `Gösterdiğim ${sig} tarifin hepsi buna sığıyor.` : `Gösterdiğim ${n.tarifler.length} tariften ${sig} tanesi buna sığıyor.`}`);
+      }
+    } else l.push(n.kayit ? 'Bu dönemde kaloriye göre sınır koymuyorum; öğüne ve proteine baktım.' : n.ogrenme ? 'Bu hafta öğrenme haftası, sınır yok; öğüne ve proteine baktım.' : `Yarın için ${ogunAd} tariflerine baktım.`);
+    if (n.ogunMetinden) l.push(`${buyukBas(ogunAd)} için sordun; ${ogunAd} öğününe uyan tarifleri seçtim.`);
+    else if (n.saat != null) l.push(`Saat ${n.saat}; bu yüzden ${ogunAd} için uygun tarifleri seçtim.`);
+    const en = [...n.tarifler].sort((a, b) => b.p / Math.max(1, b.kcal) - a.p / Math.max(1, a.kcal))[0];
+    if (en && en.p > 0) l.push(`Kalorisine göre proteini yüksek olanları öne aldım; protein tok tutar. En iyisi ${en.ad}: ${kcal(en.kcal)}, ${sayi(en.p)} g protein, yani 100 kcal'de ${sayi(yuzKcalP(en.p, en.kcal))} g.`);
+    if (n.sev?.length) l.push(`${n.sev.join(', ')} sevdiklerin arasında; bu yüzden öne çıktı.`);
+  } else if (n.tur === 'menu') {
+    const fark = Math.abs(n.toplam - n.hedef) / Math.max(1, n.hedef);
+    l.push(n.kayit ? `Yarın için yaklaşık ${kcal(n.hedef)} düşündüm; menü ${kcal(n.toplam)}.` : `Yarının hedefi ${kcal(n.hedef)}; menü ${kcal(n.toplam)}. ${fark <= 0.1 ? 'Hedefin %10 yakınında kalmasına baktım.' : 'Hedefe en yakın kurabildiğim bu.'}`);
+    const kah = n.ogunler.find((o) => o.ogun === 'Kahvaltı');
+    if (kah) l.push(`Kahvaltı ${kcal(kah.kcal)}: kahvaltıyı en çok ${kcal(n.tavan.kahvalti)} tutuyorum, ağır bir kahvaltı günün geri kalanını zorlar.`);
+    const ana = n.ogunler.filter((o) => !o.yan && (o.ogun === 'Öğle' || o.ogun === 'Akşam'));
+    if (ana.length) l.push(`Öğle ve akşamda tek tabak en çok ${kcal(n.tavan.ana)}: ${ana.map((o) => `${o.ad} ${kcal(o.kcal)}`).join(', ')}.${n.ogunler.some((o) => o.yan) ? ' Ana yemeği büyütmek yerine yanına çorba ya da salata koydum.' : ''}`);
+    const ara = n.ogunler.filter((o) => o.ogun === 'Ara öğün');
+    if (ara.length) l.push(`Ara öğünü yalnız hafif ara öğün tariflerinden seçtim: ${ara.map((o) => o.ad).join(', ')}.`);
+    if (!n.kayit) l.push(`Toplam hiçbir zaman ${kcal(n.taban)}'in altına inmez.`);
+  } else if (n.tur === 'bugun') {
+    const S = {
+      kahvalti: `Saat ${n.saat}, kahvaltı saati ve bugün kahvaltı kaydı yok. İlk öğünü yazmak günün geri kalanını kolaylaştırır.`,
+      gecenOgun: `${buyukBas(OGUN_AD[n.ogun] || 'öğün')} saati ${n.bitis}.00'de bitiyor; saat ${n.saat} ve kaydı yok. Yazılmayan öğün sayıları eksik gösterir.`,
+      su: `Suyu gün boyuna yayıyorum, sabah 7'den akşam 9'a. Saat ${n.saat} için ${litre(n.beklenen)} beklerdim, sen ${litre(n.su)} içtin.`,
+      tarti: 'Bugün tartı yok; en doğru sonuç sabah, aç karnına alınır. Öğleden sonra tartı yanıltır.',
+      aksam: `Saat ${n.saat} ve bugün ${kcal(n.kalan)} yerin var. Akşamı önceden planlamak geç saatte atıştırmayı azaltır.`,
+      protein: `Bugün ${sayi(n.p)} g protein yazdın, hedefin ${sayi(n.hedef)} g. Öğleden sonra hedefin %60'ının altındaysa proteine ağırlık vermeni öneriyorum; protein tok tutar.`,
+      iyi: 'Öğünlerin, suyun ve tartın saate göre yerinde; eksik bir adım bulamadım.',
+    };
+    l.push(S[n.sebep] || S.iyi);
+    l.push('Aşağıdaki üç adım her gün aynı: su, sıradaki öğün ve 10 dakika yürüyüş; küçük ve tekrarlanan adımlar alışkanlık olur.');
+  } else if (n.tur === 'kalan') {
+    if (n.tabanaTakildi) l.push(`Günlük hedefin ${kcal(n.plHedef)}: vücudun günde yaklaşık ${kcal(n.tdee)} harcıyor ve hedef güvenli tabana (${kcal(n.taban)}) dayandı; daha aşağı inmez.`);
+    else l.push(`Günlük hedefin ${kcal(n.plHedef)}: vücudun günde yaklaşık ${kcal(n.tdee)} harcıyor, hedef bunun ${kcal(Math.max(0, n.tdee - n.plHedef))} altında. Bu açık güvenli sınırda.`);
+    if (n.hareket > 0) l.push(`Bugünkü hareketin hedefe ${kcal(n.hareket)} ekledi; bugünün sayısı ${kcal(n.hedef)}.`);
+    l.push(n.kalan >= 0 ? `Şimdiye dek ${kcal(n.yenen)} yazdın; ${kcal(n.hedef)} − ${kcal(n.yenen)} = ${kcal(n.kalan)}.` : `Şimdiye dek ${kcal(n.yenen)} yazdın; hedefin ${kcal(-n.kalan)} üstündesin. Telafi için aç kalmanı istemem: çok az yemek ertesi gün açlığı artırır.`);
+  } else if (n.tur === 'disarida') {
+    const l2 = n.secimler || [];
+    const ilk = l2[0];
+    l.push(`${n.mekan} seçimlerini en hafiften sıraladım; her kalori besin listesinden, porsiyon gramıyla hesaplı.`);
+    if (ilk) l.push(`En hafifi: ${ilk.ad}, ${kcal(ilk.k)}.`);
+    const en = [...l2].sort((a, b) => b.p / Math.max(1, b.k) - a.p / Math.max(1, a.k))[0];
+    if (en && en.p > 0) l.push(`Kalorisine göre en çok protein: ${en.ad}, ${sayi(en.p)} g; yani 100 kcal'de ${sayi(yuzKcalP(en.p, en.k))} g. Protein tok tutar.`);
+    if (n.kalan != null) {
+      const sig = l2.filter((x) => x.k <= n.kalan).length;
+      l.push(n.kalan > 0 ? `Bugün ${kcal(n.kalan)} yerin vardı; ${sig} seçim buna sığıyor.` : 'Bugünkü sayın dolmuştu; bu yüzden en hafifini öne aldım.');
+    } else if (n.kayit) l.push('Bu dönemde kaloriye göre sınır koymuyorum; dengeli tabakları seçtim.');
+    else if (n.ogrenme) l.push('Bu hafta öğrenme haftası, sınır yok; yediğini yazman yeter.');
+  }
+  return l;
+}
+
 const CEVAP = {
+  // "Neden?": son önerinin gerekçesi (öneriyi üreten cevabın bağlama bıraktığı neden kaydından)
+  nedenOneri(s, a, X) {
+    const n = X.b.nedenZorla || X.b.neden;
+    const l = nedenCumleleri(n);
+    if (!l.length) return C('Bu cevabın arkasında ayrı bir gerekçe yok; sorunu biraz açar mısın?', { adimlar: ['Gerekçe kaydı bulamadım'] });
+    const C_ = { tarif: ['Başka öner', 'Kaç kalorim kaldı?'], menu: ['Alışveriş listesi', 'Başka menü'], bugun: ['Kaç kalorim kaldı?', 'Ne pişireyim?'], kalan: ['Ne pişireyim?', 'Kalori açığı ne?'], disarida: ['Başka mekân', 'Kaç kalorim kaldı?'] }[n.tur] || [];
+    const ciplar = n.kayit ? C_.filter((x) => !/kalori|kalorim/i.test(x)) : C_;
+    return C(l.join(' '), { adimlar: ['Önerinin dayandığı sayılara yeniden baktım', 'Gerekçeyi sade dille sıraladım'], tarifBekleyen: X.b.tarifBekleyen || null, ciplar: ciplar.length ? ciplar : ['Bugün ne yapayım?'] });
+  },
   // Elimdeki malzemelerle: tanınan malzemeler ve onlarla yapılabilecek tarifler (eksikler kartta)
   malzemeTarif(s, a, X) {
     const r = malzemeyleTarif(a.ham || a.v.n);
@@ -586,7 +661,8 @@ const CEVAP = {
     if (!r.ogunler.length) return C('Yarın için uygun bir menü kuramadım. Tek tek öğün önerisi isteyebilirsin.', { ciplar: ['Kahvaltıya ne yesem?', 'Akşama ne yesem?'] });
     const kler = r.ogunler.map((o) => o.k);
     const m = `Yarın için yaklaşık ${kcal(r.toplam)} bir menü: ${menuMetni(r.ogunler)}.${r.toplam < hedef * 0.9 ? ` Hedefin ${kcal(hedef)}; bu menü ona yakın, aradaki farkı bir ara öğünle kapatabilirsin.` : ''}`;
-    return C(m, { w: { tip: 'tarif', kler, ekle: false }, tarif: kler[0], gosterilen: kler, menuK: kler, adimlar: ['Yarının hedefine baktım', 'Öğünlere uyan tarifleri birleştirdim', `Toplamı ${kcal(r.toplam)} tuttum`], ciplar: ['Alışveriş listesi', 'Başka menü'] });
+    const neden = { tur: 'menu', hedef, toplam: r.toplam, kayit: d1.kayit, tavan: menuTavanlari(Math.max(MENU_TABAN, hedef)), taban: MENU_TABAN, ogunler: r.ogunler.map((o) => ({ ogun: o.ogun, ad: o.ad, kcal: o.kcal, ...(o.yan ? { yan: true } : {}) })) };
+    return C(m, { w: { tip: 'tarif', kler, ekle: false }, tarif: kler[0], gosterilen: kler, menuK: kler, neden, adimlar: ['Yarının hedefine baktım', 'Öğünlere uyan tarifleri birleştirdim', `Toplamı ${kcal(r.toplam)} tuttum`], ciplar: ['Alışveriş listesi', 'Başka menü'] });
   },
   // Alışveriş listesi: son menü ya da tarifin malzemeleri, market düzeninde; paylaşılabilir
   alisveris(s, a, X) {
@@ -674,7 +750,7 @@ const CEVAP = {
     let m;
     if (d.kayit) m = `${r.bulunma} dengeli birkaç seçim var. ${ilk.ipucu} Birine dokunursan kayda hazırlarım.`;
     else if (d.ogrenme) m = `${r.bulunma} daha hafif seçimler bunlar. Bu hafta sınır yok; yediğini yazman yeter. Birine dokunursan kayda hazırlarım.`;
-    else if (kalan <= 0) m = `Bugünkü sayın doldu ama aç kalma. ${r.bulunma} en hafifi ${ilk.ad.toLocaleLowerCase('tr')}, yaklaşık ${kcal(ilk.k)}. Yarın normal planına dönersin.`;
+    else if (kalan <= 0) m = `Bugünkü sayın doldu ama aç kalma. ${r.bulunma} en hafifi: ${ilk.ad}, yaklaşık ${kcal(ilk.k)}. Yarın normal planına dönersin.`;
     else {
       const sig = say('sigar'), biraz = say('biraz'), fazla = say('fazla');
       const durum = sig === l.length ? 'hepsi sığar' : [sig ? `${sig} tanesi sığar` : '', biraz ? `${biraz} tanesi biraz aşar` : '', fazla ? `${fazla} tanesi fazla gelir` : ''].filter(Boolean).join(', ');
@@ -684,6 +760,7 @@ const CEVAP = {
     }
     return C(m, {
       w: { tip: 'disarida', mekan: a.mekan, ad: r.ad, kalan, secimler: l.map((x) => ({ i: x.i, ad: x.ad, k: x.k, p: x.p, ipucu: x.ipucu, durum: x.durum })) },
+      neden: { tur: 'disarida', mekan: r.ad, kalan, kayit: d.kayit, ogrenme: d.ogrenme, secimler: l.map((x) => ({ ad: x.ad, k: x.k, p: x.p })) },
       adimlar: [`${r.ad} menüsünü açtım`, `${l.length} seçimin kalorisini besin listesinden hesapladım`, kalan != null ? `Kalan kalorinle karşılaştırdım: ${kcal(kalan)}` : 'En hafiften sıraladım', 'Porsiyon ipuçlarını ekledim'],
       ciplar: d.kayit ? ['Başka mekân', 'Bugün ne yedim?'] : ['Başka mekân', 'Kaç kalorim kaldı?'],
     });
@@ -694,7 +771,7 @@ const CEVAP = {
     if (!x) return C('Bu seçimi bulamadım. Mekânı yeniden seçer misin?', { ciplar: ['Dışarıda ne yesem?'] });
     const ogun = OGUN_SAAT(X.saat);
     const m = X.sec('disaridaSecim', [`${x.ad}: yaklaşık ${kcal(x.k)}. Doğruysa “Kaydet”e dokun; öğünü değiştirebilirsin.`,
-      `Kayda hazır: ${x.ad.toLocaleLowerCase('tr')}, yaklaşık ${kcal(x.k)}. “Kaydet”e dokunana dek hiçbir şey yazılmaz.`]);
+      `Kayda hazır: ${x.ad}, yaklaşık ${kcal(x.k)}. “Kaydet”e dokunana dek hiçbir şey yazılmaz.`]);
     return C(m, {
       w: { tip: 'yazKayit', kalemler: x.kalemler, su: 0, ogun }, tepki: 'mutlu',
       adimlar: ['Seçimini aldım', `${x.kalemler.length} kalemi besin listesinden hesapladım`, `${buyukBas(OGUN_AD[ogun])} öğününe uygun gördüm`],
@@ -726,21 +803,22 @@ const CEVAP = {
     const st = seri(s, d.a);
     const adim = [];
     adim.push(`Bugünkü kayıtlarına baktım: ${d.yazilan ? `${d.yazilan} öğün` : 'henüz öğün yok'}, ${litre(d.su)} su`);
-    let m, e = [];
+    let m, e = [], sebep = 'iyi', nv = {};
     const gecenOgun = d.ogunler.find((o) => o.id !== 'ara' && !o.n && OGUNLER.find((x) => x.id === o.id).saat[1] <= d.saat);
     const suBeklenen = d.suH * Math.min(1, Math.max(0, (d.saat - 7) / 14));
-    if (d.saat >= 5 && d.saat < 11 && !d.ogunler.find((o) => o.id === 'kahvalti').n) { m = 'Sıradaki adım: kahvaltını yaz. Ne yediğini yazmak, gün boyu seçimlerini kolaylaştırır.'; e = [E.ogunEkle]; adim.push('Kahvaltının boş olduğunu gördüm'); }
-    else if (gecenOgun) { m = `Sıradaki adım: ${gecenOgun.id === 'kahvalti' ? 'kahvaltını' : `${OGUN_AD[gecenOgun.id]} yemeğini`} yaz. Yemediysen sorun değil; yediysen kaydı tamamlamak sayıları doğru tutar.`; e = [E.ogunEkle]; adim.push(`${buyukBas(OGUN_AD[gecenOgun.id])} saati geçmiş, kayıt yok`); }
-    else if (d.su < suBeklenen - d.bardak) { m = `Sıradaki adım: bir bardak su iç. Bugün ${litre(d.su)} içtin; ${d.suKalanBardak} bardak kaldı.`; e = [E.suEkle(d.bardak)]; adim.push('Suyu saate göre karşılaştırdım'); }
-    else if (!d.tarti && d.saat < 12 && !d.kayit) { m = 'Sıradaki adım: tartıl. Sabah tuvaletten sonra, aç karnına tartılmak en doğru sonucu verir.'; e = [E.tarti]; adim.push('Bugün tartı yok, sabah saati'); }
-    else if (!d.kayit && !d.ogrenme && d.kalan > 150 && d.saat >= 16) { m = `Sıradaki adım: akşamı planla. ${kcal(d.kalan)} kaldı; buna uyan bir tarif bulabilirim.`; e = [E.ogunEkle]; adim.push(`Kalan kaloriyi hesapladım: ${kcal(d.kalan)}`); }
-    else if (d.t.p < d.pl.protein * 0.6 && d.saat >= 15 && !s.profil.saglik?.bobrek) { m = `Sıradaki adım: proteine ağırlık ver. Bugün ${sayi(d.t.p)} g yazdın, hedefin ${sayi(d.pl.protein)} g. Yoğurt, yumurta ya da tavuk iyi gider.`; adim.push('Proteini hedefle karşılaştırdım'); }
+    if (d.saat >= 5 && d.saat < 11 && !d.ogunler.find((o) => o.id === 'kahvalti').n) { m = 'Sıradaki adım: kahvaltını yaz. Ne yediğini yazmak, gün boyu seçimlerini kolaylaştırır.'; e = [E.ogunEkle]; adim.push('Kahvaltının boş olduğunu gördüm'); sebep = 'kahvalti'; }
+    else if (gecenOgun) { m = `Sıradaki adım: ${gecenOgun.id === 'kahvalti' ? 'kahvaltını' : `${OGUN_AD[gecenOgun.id]} yemeğini`} yaz. Yemediysen sorun değil; yediysen kaydı tamamlamak sayıları doğru tutar.`; e = [E.ogunEkle]; adim.push(`${buyukBas(OGUN_AD[gecenOgun.id])} saati geçmiş, kayıt yok`); sebep = 'gecenOgun'; nv = { ogun: gecenOgun.id, bitis: OGUNLER.find((x) => x.id === gecenOgun.id).saat[1] }; }
+    else if (d.su < suBeklenen - d.bardak) { m = `Sıradaki adım: bir bardak su iç. Bugün ${litre(d.su)} içtin; ${d.suKalanBardak} bardak kaldı.`; e = [E.suEkle(d.bardak)]; adim.push('Suyu saate göre karşılaştırdım'); sebep = 'su'; nv = { su: d.su, beklenen: Math.round(suBeklenen), suH: d.suH }; }
+    else if (!d.tarti && d.saat < 12 && !d.kayit) { m = 'Sıradaki adım: tartıl. Sabah tuvaletten sonra, aç karnına tartılmak en doğru sonucu verir.'; e = [E.tarti]; adim.push('Bugün tartı yok, sabah saati'); sebep = 'tarti'; }
+    else if (!d.kayit && !d.ogrenme && d.kalan > 150 && d.saat >= 16) { m = `Sıradaki adım: akşamı planla. ${kcal(d.kalan)} kaldı; buna uyan bir tarif bulabilirim.`; e = [E.ogunEkle]; adim.push(`Kalan kaloriyi hesapladım: ${kcal(d.kalan)}`); sebep = 'aksam'; nv = { kalan: Math.round(d.kalan) }; }
+    else if (d.t.p < d.pl.protein * 0.6 && d.saat >= 15 && !s.profil.saglik?.bobrek) { m = `Sıradaki adım: proteine ağırlık ver. Bugün ${sayi(d.t.p)} g yazdın, hedefin ${sayi(d.pl.protein)} g. Yoğurt, yumurta ya da tavuk iyi gider.`; adim.push('Proteini hedefle karşılaştırdım'); sebep = 'protein'; nv = { p: Math.round(d.t.p), hedef: Math.round(d.pl.protein) }; }
     else { m = X.sec('bugunNe-iyi', ['Bugün iyi gidiyorsun. Sıradaki adım: kalan öğünleri yazmaya devam et, akşam 10 dakika yürüyüş de güzel olur.', 'Bugünkü işler yolunda. Küçük bir ek: bir bardak su ve kısa bir yürüyüş.', 'Her şey yerinde görünüyor. Kayıtlarını sürdür; yarın sabah tartılmak iyi olur.']); adim.push('Eksik bir adım bulamadım'); }
     if (st.gun >= 3 && X.sec('bugunNe-seri', [0, 1, 2]) === 0) m += ` Bu arada serin ${st.gun} gün.`;
     const uc = bugunAdimlari(d);
     adim.push('Sana üç küçük adım seçtim');
     m += ` ${X.sec('bugunNe-uc', ['Günün üç küçük adımı aşağıda; yaptıkça işaretle.', 'Günü bitirmek için şu üç adım yeter.', 'Aşağıdaki üç adımı yaptıkça işaretle, ben sayarım.'])}`;
-    return C(m, { eylemler: e.filter((x) => x.tip !== 'suEkle'), adimlar: adim, w: { tip: 'bugun', adimlar: uc }, ciplar: ['Kaç kalorim kaldı?', 'Ne pişireyim?', 'Suyum ne durumda?'] });
+    const neden = { tur: 'bugun', sebep, saat: d.saat, kayit: d.kayit, ...nv };
+    return C(m, { eylemler: e.filter((x) => x.tip !== 'suEkle'), adimlar: adim, w: { tip: 'bugun', adimlar: uc }, neden, ciplar: ['Kaç kalorim kaldı?', 'Ne pişireyim?', 'Suyum ne durumda?'] });
   },
   kalanKalori(s, a, X) {
     const fark = a.zaman === 'dun' ? -1 : 0;
@@ -759,6 +837,8 @@ const CEVAP = {
     }
     adim.push(`Günün hedefini aldım: ${kcal(d.hedef)}${d.hedef !== d.pl.hedef ? ' (hareket payı dahil)' : ''}`);
     adim.push('Farkı hesapladım');
+    const neden = fark ? null : { tur: 'kalan', yenen: Math.round(d.t.k), hedef: Math.round(d.hedef), plHedef: Math.round(d.pl.hedef), tdee: Math.round(d.pl.tdee), hareket: Math.round(d.hedef - d.pl.hedef),
+      kalan: Math.round(d.kalan), tabanaTakildi: !!d.pl.tabanaTakildi, taban: s.profil.cinsiyet === 'k' ? 1200 : 1500 };
     const k = fark ? [{ tip: 'bilgi', mono: 'kcal', baslik: 'Dün', alt: `${sayi(d.t.k)} yedin, hedefin ${sayi(d.hedef)}`, deger: sayi(Math.abs(d.kalan)), birim: d.kalan >= 0 ? 'kcal altında' : 'kcal fazla' }] : [];
     const w = fark ? null : { tip: 'kalori' };
     if (d.kalan >= 0) {
@@ -769,10 +849,10 @@ const CEVAP = {
         `Bugün ${kcal(d.t.k)} yedin; ${kcal(d.kalan)} yerin var. Bunu doyurucu bir öğün ve küçük bir ara öğün diye düşünebilirsin.${ek}`,
         `Günlük hedefin ${kcal(d.hedef)}; şimdiye dek ${kcal(d.t.k)} yazdın, yani ${kcal(d.kalan)} kaldı.${ek}`,
       ]);
-      return C(m, { kartlar: k, w, adimlar: adim, bekleyen: teklif ? 'tarifOner' : null, ciplar: fark ? ['Bugün ne yapayım?', 'Kilom nasıl gidiyor?'] : ['Ne pişireyim?', 'Ara öğün fikri', 'Peki ya yarın?'] });
+      return C(m, { kartlar: k, w, adimlar: adim, neden, bekleyen: teklif ? 'tarifOner' : null, ciplar: fark ? ['Bugün ne yapayım?', 'Kilom nasıl gidiyor?'] : ['Ne pişireyim?', 'Ara öğün fikri', 'Peki ya yarın?'] });
     }
     return C(X.sec('kalanKalori-ust', [`${gunAd} hedefin ${kcal(-d.kalan)} üstünde. Bir gün haftanın küçük bir parçası; telafi için aç kalma, ${fark ? 'bugün' : 'yarın'} normal planına dön.`, `${gunAd} hedefin ${kcal(-d.kalan)} üstünde; dert etme. Bir gün haftayı belirlemez, ${fark ? 'bugün' : 'yarın'} her zamanki planınla devam et.`]),
-      { kartlar: k, w, adimlar: adim, tepki: 'yumusak', ciplar: ['Bugün çok yedim', 'Peki ya yarın?'] });
+      { kartlar: k, w, adimlar: adim, neden, tepki: 'yumusak', ciplar: ['Bugün çok yedim', 'Peki ya yarın?'] });
   },
   su(s, a, X) {
     if (a.zaman === 'yarin') { const h = suHedefi(s.profil); return C(`Yarın da hedefin ${litre(h)}. Sabah kalkınca bir bardakla başlamak işi kolaylaştırır.`, { adimlar: ['Su hedefini aldım'] }); }
@@ -814,7 +894,11 @@ const CEVAP = {
     const m = sigmadi ? `Kalan ${kcal(kalan)} her tarife yetmiyor; en hafifleri bunlar, yarım porsiyon da olur. Birini seçersen ${yon} yazarım.`
       : kalan != null ? X.sec('tarifOner', [`${kcal(kalan)} yerin var; bunlar seni doyurur ve proteini yüksek. Birini seçersen ${yon} yazarım.`, `Kalan kalorine sığan birkaç fikrim var. Kaydırıp bak, beğendiğini tek dokunuşla ${yon} eklerim.`, `${buyukBas(yon)} ${kcal(kalan)} içinde kalan hafif tarifler bunlar. Seçtiğini hemen yazarım.`])
         : X.sec('tarifOner-serbest', [`${buyukBas(yon)} birkaç hafif fikir: kaydırıp bak, beğendiğini tek dokunuşla eklerim.`, `Bunlar hafif ve doyurucu. Birini seçersen ${yon} yazarım.`]);
-    return C(m, { w: { tip: 'tarif', ogun, kler: liste.map((t) => t.k), kayit: kalan == null }, adimlar: adim, tarif: liste[0].k, gosterilen: liste.map((t) => t.k), tarifBekleyen: { istek: '', oneriler: liste.map((t) => t.k), kat: null }, ciplar: [`${liste[0].ad} tarifi`, 'Başka öner', 'Salata öner'] });
+    const sev = new Set(tercihOku().sev);
+    const kalanO = kalan != null && kalan < 2000 ? kalan : null;
+    const neden = { tur: 'tarif', ogun, saat: yarin ? null : d.saat, ogunMetinden: /(kahvalti|ogle|aksam|ara ogun|atistir)/.test(a.v.n), kalan: kalanO, ust: Math.min(kalanO ?? 700, 700), sigmadi, kayit: d.kayit, ogrenme: d.ogrenme && !yarin,
+      tarifler: liste.map((t) => ({ ad: t.ad, kcal: Math.round(t.kcal), p: Math.round(t.p) })), sev: liste.filter((t) => sev.has(t.k)).map((t) => t.ad) };
+    return C(m, { w: { tip: 'tarif', ogun, kler: liste.map((t) => t.k), kayit: kalan == null }, adimlar: adim, tarif: liste[0].k, gosterilen: liste.map((t) => t.k), tarifBekleyen: { istek: '', oneriler: liste.map((t) => t.k), kat: null }, neden, ciplar: [`${liste[0].ad} tarifi`, 'Başka öner', 'Salata öner'] });
   },
   // Tarif anı: uygulamadaki tarifin kartı (malzemeler, hazırlanış, zamanlayıcı, adım adım pişirme). Ad yoksa son tarif;
   // o da yoksa sorar. Geniş sorularda ("tavuk tarifi") adayları çip olarak verir. Tarif yoksa asla uydurmaz:
@@ -1441,7 +1525,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik'].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
     b: bYeni,
-    niyet: ['belirsiz', 'bilinmeyen', 'selam', 'tesekkur', 'veda'].includes(sonuc.niyet) ? baglam.niyet ?? null : sonuc.niyet,
+    niyet: ['belirsiz', 'bilinmeyen', 'selam', 'tesekkur', 'veda', 'nedenOneri'].includes(sonuc.niyet) ? baglam.niyet ?? null : sonuc.niyet,
     alan: ALAN[sonuc.niyet] || (a.motor === 'beden' ? 'beden' : null),
     bekleyen: sonuc.bekleyen || null,
     ardBilinmeyen: sonuc.niyet === 'bilinmeyen' ? (sonuc.baglam?.ardBilinmeyen ?? 1) : 0,
@@ -1450,6 +1534,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     gosterilen: [...new Set([...(baglam.gosterilen || []), ...(sonuc.gosterilen || [])])].slice(-80),
     tarifBekleyen: sonuc.tarifBekleyen || null,
     menuK: sonuc.menuK || baglam.menuK || null,
+    // Son önerinin gerekçesi: yazarak "neden?" sorulursa buradan; gerekçe yoksa null (çip de çıkmaz)
+    neden: sonuc.neden || (sonuc.niyet === 'nedenOneri' ? baglam.neden || null : null),
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
@@ -1457,7 +1543,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
-    w: sonuc.w || null, baglam: yeni,
+    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni,
   };
 }
 // Cevap altındaki eylemlerin hangileri: kriz ve yeme sinyalinde "başka türlü söyle" yok
@@ -1530,7 +1616,7 @@ export function mesajEkle(sohbet, mesaj) { return { ...sohbet, mesajlar: [...(so
 export const asistanMesaji = (c, sure = null) => ({
   k: 'a', m: c.metin, niyet: c.niyet,
   ...(c.kartlar.length ? { kartlar: c.kartlar } : {}), ...(c.eylemler.length ? { eylemler: c.eylemler } : {}),
-  ...(c.adimlar.length ? { adimlar: c.adimlar } : {}), ...(sure != null ? { sure } : {}), ...(c.w ? { w: c.w } : {}),
+  ...(c.adimlar.length ? { adimlar: c.adimlar } : {}), ...(sure != null ? { sure } : {}), ...(c.w ? { w: c.w } : {}), ...(c.neden ? { neden: c.neden } : {}),
 });
 export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 400) });
 // Mebra ayarı (özetler) ya da beden kaydı
