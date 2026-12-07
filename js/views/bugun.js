@@ -254,7 +254,7 @@ export function render(kok) {
         ${kOz.ilkHafta ? `<div class="kilo-noktalar" data-kilo-noktalar></div><p class="ikincil kucuk kilo-not">${km.not}</p>` : ''}
         ${panik ? kocKarti({ seviye: 'bilgi', simge: 'kilo', ust: 'Tartı', baslik: `Tartı ${ondalik(panik)} kg sıçradı`, kompakt: true, sinif: 'ic-kart',
           metin: 'Bu büyük ihtimalle su ve tuz; bir günde bu kadar yağ alınmaz. Trend çizgine bak, tek güne değil.' }) : ''}` : '<p class="ikincil">İlk tartını gir; trend 7 tartıdan sonra belirginleşir.</p>'}
-      <button class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
+      <button class="kutu-eylem kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugünkü tartı ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button>
     </section>`;
 
   const sd = seriDurumu();
