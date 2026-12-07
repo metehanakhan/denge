@@ -1804,3 +1804,18 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   - `js/mebra.js` içindeki `birimBag`, sayı–birim arasına bölünmez boşluk yerine düz boşluk koyuyor; bu main'de de aynı. Ders kartı kendi bölünmez boşluğunu kullanıyor; genel düzeltmeye dokunmadım.
   - "Kebapçıda adana yedim" dışarıda moduna düşüyor, yazarak kayda gitmiyor.
   - "Bana menemen yapmayı öğret" önceden olduğu gibi yapay zekâ niyetine gidiyor.
+
+### A — YAYIN: v1.17.0 (7 Aralık gecesi; 1.16.3 düzeltmeleri + 1.17 birlikte)
+
+- **Onay:** Kullanıcı "tamam devam et bitince canlı yayına al" dedi. Bu, yukarıdaki "117/beden" ve "117/yemek" ONAY
+  BEKLİYOR notlarının ve değişen karşılama ekranının onayı sayıldı. Görüntüler `docs/tasarim/onay/mebra/` altında
+  (412 iki tema; 1.16.3 ekranları ayrıca 360).
+- **1.16.3:** menüde öğün tavanı ve ara öğün yalnız ara öğün tariflerinden, büyük hedefte çorba/salata yanı;
+  "Maalesef lazanya tarifi bizde yok"; tercih hafızası `s.mebra.tercih` (yedeğe girer); yemek fotoğrafları kalıcı
+  önbellekte (`kiloa-yemek-1`); `docs/tasarim/MEBRA.md`.
+- **1.17:** dışarıda yemek, "Neden?", mini dersler, mağaza modu, hedef kıyafet, kutlama anları, ruh hâli.
+- **Birleştirme sonrası A düzeltmeleri:** kilo kutlaması "5 kg geride · başladığından beri" (tek gerçek sayı);
+  `birimBag` gerçekten bölünmez boşluk; "kebapçıda adana yedim" seçim kartıyla kayda; tek başına "neden?" → nedenYok;
+  "menemen yapmayı öğret" tarifi açar.
+- **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
+  duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.

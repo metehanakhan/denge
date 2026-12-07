@@ -1,6 +1,6 @@
 {
   "name": "denge",
-  "version": "1.16.2",
+  "version": "1.17.0",
   "private": true,
   "type": "module",
   "description": "Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Bağımlılıklar yalnızca Android APK derlemesi içindir; web sürümü bunları kullanmaz.",
