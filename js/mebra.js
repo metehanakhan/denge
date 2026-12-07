@@ -18,7 +18,7 @@ import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from 
 import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
-import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET } from './mebraTarif.js';
+import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
 import { besinDeger } from './calc.js';
@@ -44,7 +44,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  yazKayit: 'yemek', ozet: 'gun', aliskanlik: 'gun', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -59,6 +59,8 @@ export const ALAN = {
 };
 // [anahtar, puan]: boşluklu anahtar ifade (son kelimeye ek payı), değilse kelime kökü (yazım hatası payıyla); RegExp sade metinde
 export const KELIMELER = {
+  tercihListe: [['tercihlerim', 11], ['tercihlerimi goster', 11], ['neleri sevmiyorum', 10], ['neleri seviyorum', 10], ['sevdiklerim', 9], ['sevmediklerim', 10], ['tercih listesi', 10]],
+  tercihUnut: [['tercihlerimi unut', 13], ['tercihlerimi sil', 13], ['tercihleri sifirla', 13], ['tercihlerimi sifirla', 13], ['tercihleri unut', 13], ['tercihleri sil', 13]],
   aliskanlik: [['aliskanliklarim', 11], ['aliskanliklarimi', 11], ['aliskanlik', 9], ['aliskanligim', 10], ['oruntu', 9], ['ne fark ettin', 10], ['neler fark ettin', 10], ['huylarim', 9], ['nerede hata yapiyorum', 10], ['nelere dikkat etmeliyim', 9], ['beni tani', 8], ['beni taniyor musun', 9], ['egilimlerim', 9], ['nerede zorlaniyorum', 10]],
   ozet: [['bugun nasildi', 10], ['gunum nasildi', 10], ['gunum nasil gecti', 10], ['bugun nasil gecti', 10], ['bugunum nasil', 9], ['haftam nasil gecti', 11], ['haftam nasildi', 11], ['hafta nasil gecti', 10], ['bu hafta nasil gecti', 11], ['haftami ozetle', 11], ['hafta ozeti', 10], ['haftalik ozet', 10], ['gunun ozeti', 10], ['gunu ozetle', 10], ['ozet ver', 9], ['ozetle', 8], ['ozet', 7], ['gun sonu', 7], ['nasil bir gun gecirdim', 10], ['nasil bir hafta', 9]],
   bugunNe: [['bugun ne yapayim', 7], ['ne yapayim', 5], ['ne yapmaliyim', 5], ['ne yapmam lazim', 5], ['ne yapmam gerek', 5], ['siradaki adim', 6], ['sirada ne var', 6], ['bugunku plan', 5], ['gunun plani', 5], ['bugunun gorevi', 6], ['gorevim', 4], ['simdi ne yapsam', 6], ['ne yapsam', 4], ['yol goster', 5], ['tavsiye ver', 4], ['bir tavsiye', 4], ['bi tavsiye', 4], ['bugun icin', 3], ['koclugun', 4], ['nereden baslayayim', 6], ['nasil baslayayim', 6], ['ne yapacagim', 4], ['naapim', 4], ['napiyim', 5], ['napayim', 5], ['napcam', 4]],
@@ -264,6 +266,14 @@ export function anla(metin, baglam = {}, s = store.get()) {
     if (/(^| )baska( |$)/.test(v.n) && !kategoriBul(v.n) && tb.oneriler?.length) return sonuc_('tarifBaska');
     if (RED.test(v.n)) return sonuc_('tarifRed');
     if (EVET.test(v.n) && tb.oneriler?.length) return sonuc_('tarifDetay', { ac: tb.oneriler[0] });
+  }
+  // Tercih: "bunu sevmem", "mantı sevmem", "bunu beğendim" → hafızaya (sonraki önerilerde dışarıda / önde)
+  const sevme = /(^| )(sevmem|sevmiyorum|sevmedim|hoslanmam|hoslanmiyorum|hoslanmadim|yemem|yemiyorum|begenmedim)( |$)/.test(v.n);
+  const sev = !sevme && /(^| )(sevdim|begendim|bayildim|severim|seviyorum|cok guzeldi|cok lezzetliydi|harikaydi)( |$)/.test(v.n);
+  if ((sev || sevme) && !(p.yemeSinyali >= ESIK) && !/(^| )(seni|sana)( |$)/.test(v.n)) {
+    const bu = /(^| )(bunu|bunlari|bu|onu|bu tarifi|bu yemegi)( |$)/.test(v.n);
+    const k = bu ? baglam.tarif : tarifEsle(v.n.replace(/(^| )(sevmem|sevmiyorum|sevmedim|hoslanmam|hoslanmiyorum|hoslanmadim|yemem|yemiyorum|begenmedim|sevdim|begendim|bayildim|severim|seviyorum)( |$)/g, ' ').trim());
+    if (k) return sonuc_('tercih', { tercihK: k, tercihTur: sev ? 'sev' : 'sevme', takip: false });
   }
   if (!KALORI_SORU.test(v.n)) {
     const istek = TARIF_ISTEK.test(v.n);
@@ -540,6 +550,26 @@ export function aliskanliklar(s = store.get(), bugun = anahtar()) {
 }
 
 const CEVAP = {
+  tercih(s, a, X) {
+    const b = tarifBilgi(a.tercihK);
+    if (!b) return C('Hangi yemeği kastettiğini bulamadım. Tarifin adıyla söylersen not alırım.', {});
+    tercihYaz(a.tercihK, a.tercihTur);
+    const m = a.tercihTur === 'sev'
+      ? X.sec('tercihSev', [`Not aldım: ${b.ad} sevdiklerin arasında. Önerilerde öne alırım.`, `Güzel, ${b.ad} listene girdi; sık sık hatırlatırım.`])
+      : X.sec('tercihSevme', [`Not aldım: ${b.ad} artık önerilerimde çıkmayacak.`, `Anladım, ${b.ad} önermeyeceğim. Fikrin değişirse “Tercihlerimi unut” yeter.`]);
+    return C(m, { tepki: a.tercihTur === 'sev' ? 'mutlu' : null, adimlar: ['Tercihini telefona not ettim'], ciplar: ['Tercihlerim', 'Başka öner'] });
+  },
+  tercihListe() {
+    const t = tercihOku();
+    const sat = [...t.sev.map((k) => ['Seviyorsun', tarifBilgi(k)?.ad]), ...t.sevme.map((k) => ['Önermem', tarifBilgi(k)?.ad])].filter((x) => x[1]).slice(0, 12);
+    if (!sat.length) return C('Henüz bir tercih not etmedim. Bir öneriye “bunu sevmem” ya da “bunu beğendim” dersen hatırlarım.', { ciplar: ['Akşama ne yesem?'] });
+    return C(`${t.sev.length} sevdiğin, ${t.sevme.length} önermeyeceğim yemek var. Yalnız bu telefonda duruyor.`, { w: { tip: 'ozet', baslik: 'Tercihlerin', satirlar: sat }, ciplar: ['Tercihlerimi unut', 'Akşama ne yesem?'] });
+  },
+  tercihUnut() {
+    tercihUnut();
+    return C('Tamam, bütün yemek tercihlerini unuttum. Öneriler yeniden herkese açık.', { ciplar: ['Akşama ne yesem?'] });
+  },
+
   aliskanlik(s, a, X) {
     const r = aliskanliklar(s, X.gun(0).a);
     if (!r.yeterli) return C(`Alışkanlıklarını görebilmem için en az ${ALISKANLIK.enAz} gün kayıt lazım; şu an ${r.gun} gün var. Yazmaya devam et, gerisini ben çıkarırım.`, { adimlar: ['Son 28 güne baktım', `${r.gun} kayıtlı gün buldum`], ciplar: ['Bugün ne yapayım?', 'Haftam nasıl geçti?'] });

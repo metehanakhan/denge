@@ -226,21 +226,37 @@ export const ONERI_ISTEK = /(^| )(oner|onerir|onersen|onersene|onerisi|tarif|tar
 
 // ---------- Öneri: kalan kaloriye sığan, proteini yüksek, fotoğraflı; her seferinde farklı (gösterilenler hariç) ----------
 // rast: test için değiştirilebilir rastgelelik
-export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random } = {}) {
+// ---------- Tercih hafızası: sevilen öne, sevilmeyen dışarıda. localStorage'da küçük JSON (yalnız tarif anahtarları) ----------
+export const TERCIH_ANAHTAR = 'kiloa-mebra-tercih';
+export function tercihOku() {
+  try { const x = JSON.parse(globalThis.localStorage?.getItem(TERCIH_ANAHTAR) || 'null'); return { sev: Array.isArray(x?.sev) ? x.sev : [], sevme: Array.isArray(x?.sevme) ? x.sevme : [] }; } catch { return { sev: [], sevme: [] }; }
+}
+export function tercihYaz(k, tur) {
+  const t = tercihOku();
+  t.sev = t.sev.filter((x) => x !== k); t.sevme = t.sevme.filter((x) => x !== k);
+  t[tur === 'sev' ? 'sev' : 'sevme'].unshift(k);
+  t.sev = t.sev.slice(0, 40); t.sevme = t.sevme.slice(0, 40);
+  try { globalThis.localStorage?.setItem(TERCIH_ANAHTAR, JSON.stringify(t)); } catch { /* depolama dolu ya da kapalı: tercih bu oturumda kalmaz */ }
+  return t;
+}
+export function tercihUnut() { try { globalThis.localStorage?.removeItem(TERCIH_ANAHTAR); } catch { /* yok */ } }
+
+export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku() } = {}) {
+  const sevme = new Set(tercih.sevme), sev = new Set(tercih.sev);
   const ust = Math.min(kalan ?? 700, 700);
   const goster = new Set(gosterilen);
   const havuz = kat ? kategoriTarifleri(kat) : tarifListesi().map((x) => x.k);
-  const uygun = (hepsi) => havuz.map(tarifBilgi).filter((b) => b && (hepsi || !goster.has(b.k)) && (kat || (!b.yan && (ogun === 'kahvalti' ? b.kahvalti : ogun === 'ara' ? b.kcal <= 350 : !b.kahvalti && b.kcal >= 150))));
+  const uygun = (hepsi) => havuz.map(tarifBilgi).filter((b) => b && !sevme.has(b.k) && (hepsi || !goster.has(b.k)) && (kat || (!b.yan && (ogun === 'kahvalti' ? b.kahvalti : ogun === 'ara' ? b.kcal <= 350 : !b.kahvalti && b.kcal >= 150))));
   let aday = uygun(false);
   let yenilendi = false;
   if (aday.length < adet) { aday = uygun(true); yenilendi = true; }
   const sigan = aday.filter((b) => b.kcal <= ust);
   const l = (sigan.length >= adet || kat ? (sigan.length ? sigan : aday) : aday)
-    .map((b) => [b, (b.kcal <= ust ? 2 : 0) + (b.foto ? 1.5 : 0) + (b.p / Math.max(1, b.kcal)) * 10 + rast() * 1.2])
+    .map((b) => [b, (b.kcal <= ust ? 2 : 0) + (b.foto ? 1.5 : 0) + (sev.has(b.k) ? 3 : 0) + (b.p / Math.max(1, b.kcal)) * 10 + rast() * 1.2])
     .sort((a, b) => b[1] - a[1]).slice(0, Math.max(adet, 30));
   // İlk 30 içinden karışık 4 (aynı adın iki tarifi birlikte gelmez)
   const secilen = [], adlar = new Set();
-  for (const [b] of l.map((x) => [x[0], rast()]).sort((a, b) => a[1] - b[1])) {
+  for (const [b] of l.map((x) => [x[0], rast() - (sev.has(x[0].k) ? 1 : 0)]).sort((a, b) => a[1] - b[1])) {
     const a = parantezsiz(b.ad).toLocaleLowerCase('tr');
     if (adlar.has(a)) continue;
     adlar.add(a); secilen.push(b.k);

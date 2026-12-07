@@ -213,3 +213,24 @@ test('alışkanlık keşfi: 14 günden az veride sessiz; yapay örüntüler (haf
   assert.equal(c.w?.tip, 'ozet');
   store.sifirla(); store.guncelle((x) => { Object.assign(x, D.demoVeri()); });
 });
+
+test('tercih hafızası: "bunu sevmem" önerilerden dışlar, "beğendim" öne alır, liste kartı, hepsini unut', () => {
+  T.tercihUnut();
+  const [a, b] = konus(['menemen', 'bunu sevmem']);
+  assert.equal(b.niyet, 'tercih');
+  assert.ok(T.tercihOku().sevme.includes(a.w.k));
+  for (let i = 0; i < 30; i++) assert.ok(!T.oneriSec({ ogun: 'kahvalti' }).kler.includes(a.w.k), 'sevilmeyen önerildi');
+  const [c, d] = konus(['Fırında tavuk ve sebze tarifi', 'bunu beğendim']);
+  assert.equal(d.niyet, 'tercih');
+  const sevK = c.w.k;
+  let one = 0;
+  for (let i = 0; i < 30; i++) if (T.oneriSec({ ogun: 'aksam', kalan: 900 }).kler.includes(sevK)) one++;
+  assert.ok(one >= 20, `sevilen ${one}/30 öneride`);
+  const [l] = konus(['tercihlerim']);
+  assert.equal(l.w?.tip, 'ozet');
+  assert.ok(localStorage.getItem(T.TERCIH_ANAHTAR).length < 2000, 'küçük JSON');
+  const [u] = konus(['tercihlerimi unut']);
+  assert.equal(u.niyet, 'tercihUnut');
+  assert.deepEqual(T.tercihOku(), { sev: [], sevme: [] });
+  assert.equal(konus(['seni seviyorum'])[0].niyet, 'sevgi');
+});
