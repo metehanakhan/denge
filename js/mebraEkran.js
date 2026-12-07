@@ -347,7 +347,9 @@ function kur() {
   async function pisir(k, i) {
     const d = tarifDetayi(k);
     const a = d?.adimlar[i];
-    if (!a || mesgul || kapaniyor) return;
+    if (!a || kapaniyor) return false;
+    for (let t = 0; mesgul && t < 80; t++) await bekle(100); // önceki cevap bitsin; düğme boşa gitmesin
+    if (mesgul || kapaniyor) return false;
     mesgul = true; T.T.mesgul = true;
     cp.replaceChildren();
     const n = d.adimlar.length, son = i === n - 1;

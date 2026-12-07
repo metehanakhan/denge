@@ -4,12 +4,10 @@
 // hemen güncellenir) ve sayıları yeniden store ile calc.js'ten okur; burada hesap uydurulmaz. Metinler textContent.
 import { store, anahtar, gun, uid, gunEkle, gunFarki } from './store.js';
 import { sayi, ondalik, azHareket, AYLAR_K } from './ui.js';
-import { tarifBul, tarifKalemi } from './tarifler.js';
 import { HAREKETLER, hareketKcal } from './calc.js';
 import { OLCU_AD, yonelmeEki } from './beden.js';
 import * as M from './mebra.js';
-import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi } from './mebraTarif.js';
-import { yemekGorseli } from './yemekTarifleri.js';
+import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const OLCU_DE = { gogus: 'göğsünde', karin: 'karnında', bel: 'belinde', pantolonBel: 'pantolon belinde', kalca: 'kalçanda' };
@@ -130,44 +128,57 @@ function wTarif(w, x) {
   k.append(sira, not);
   kaydirilabilir(sira);
   const tarih = anahtar();
-  for (const id of w.idler || []) {
-    const t = tarifBul(id);
+  // Anahtarlar: "y:<yemek>" ya da "h:<hafif tarif>"; eski kayıtlarda yalnız hafif tarif kimlikleri (idler)
+  const kler = w.kler || (w.idler || []).map(hafifAnahtar);
+  const ekle_ = w.ekle !== false && w.ogun;
+  for (const tk of kler) {
+    const t = tarifBilgi(tk);
     if (!t) continue;
     const kart = el('div', 'mb-tarif');
-    kart.dataset.id = id;
-    const foto = M.tarifFoto(id);
-    if (foto) { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false; im.onload = () => im.classList.add('yuklendi'); im.onerror = () => im.replaceWith(harfKutusu(t.ad, 'mb-harf mb-tarif-harf')); im.src = foto; kart.append(im); }
-    else kart.append(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
+    kart.dataset.k = tk;
+    const foto = tarifGorsel(tk)?.kucuk;
+    if (foto) {
+      const kap = el('div', 'mb-tarif-foto');
+      const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false;
+      im.onload = () => im.classList.add('yuklendi'); im.onerror = () => kap.replaceWith(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
+      im.src = foto; kap.append(im); kart.append(kap);
+    } else kart.append(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
     const govde = el('div', 'mb-tarif-g');
     const ad = el('button', 'mb-tarif-ad', t.ad); ad.type = 'button';
-    ad.addEventListener('click', () => import('./haftalikEkran.js').then((m) => m.tarifDetayAc(id, { tarih, ogun: w.ogun })));
-    govde.append(ad, parcali(el('span', 'mb-w-alt'), [`${sayi(t.deger.k)} kcal`, `${sayi(t.deger.p)} g protein`, ...(t.sure ? [`${t.sure} dk`] : [])]));
-    const d = el('button', 'mb-tarif-ekle', `${YONELME[w.ogun] || 'Öğüne'} ekle`); d.type = 'button';
-    const bak = el('button', 'mb-w-ikinci mb-tarif-bak', 'Tarifi'); bak.type = 'button';
-    bak.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: hafifAnahtar(id) }));
-    if (w.secilen) { if (w.secilen === id) { d.textContent = '✓ Eklendi'; d.classList.add('tamam'); } else kart.classList.add('soluk'); d.disabled = true; }
-    d.addEventListener('click', () => {
-      if (k.dataset.secildi || w.secilen) return;
-      k.dataset.secildi = '1';
-      const once = durum().kalan;
-      store.guncelle(() => { gun(tarih).ogun[w.ogun].push({ id: uid(), ...tarifKalemi(id) }); });
-      d.textContent = '✓ Eklendi'; d.classList.add('tamam'); pop(d);
-      sira.querySelectorAll('.mb-tarif').forEach((z) => { if (z !== kart) z.classList.add('soluk'); z.querySelector('.mb-tarif-ekle').disabled = true; });
-      const sonra = durum();
-      if (w.kayit || sonra.kayit || sonra.ogrenme) not.textContent = YAZILDI[w.ogun];
-      else { const b = el('b'); not.replaceChildren(`${YAZILDI[w.ogun]} Bugün kalan: `, b); say(b, Math.max(0, once), Math.max(0, sonra.kalan), 800, (n) => `${sayi(n)} kcal`); }
-      belirt([not]);
-      x.antik('zipla');
-      x.cipler([`${t.ad} tarifi`, 'Kaç kalorim kaldı?', 'Suyum ne durumda?']);
-      x.kaydet({ secilen: id });
-      x.tarifSec?.(hafifAnahtar(id));
-    });
-    const dd = el('div', 'mb-tarif-dugmeler'); dd.append(bak, d);
+    ad.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: tk }));
+    govde.append(ad, parcali(el('span', 'mb-w-alt'), [`${sayi(t.kcal)} kcal`, `${sayi(Math.round(t.p))} g protein`, ...(t.sure ? [sureYaz(t.sure)] : [])]));
+    const bak = el('button', ekle_ ? 'mb-w-ikinci mb-tarif-bak' : 'mb-w-ana mb-tarif-bak', 'Tarifi'); bak.type = 'button';
+    bak.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: tk }));
+    const dd = el('div', 'mb-tarif-dugmeler'); dd.append(bak);
+    if (ekle_) {
+      const d = el('button', 'mb-tarif-ekle', `${YONELME[w.ogun] || 'Öğüne'} ekle`); d.type = 'button';
+      const secili = w.secilen && (w.secilen === tk || hafifAnahtar(w.secilen) === tk);
+      if (w.secilen) { if (secili) { d.textContent = '✓ Eklendi'; d.classList.add('tamam'); } else kart.classList.add('soluk'); d.disabled = true; }
+      d.addEventListener('click', () => {
+        if (k.dataset.secildi || w.secilen) return;
+        const kalem = porsiyonKalemi(tk);
+        if (!kalem) return;
+        k.dataset.secildi = '1';
+        const once = durum().kalan;
+        store.guncelle(() => { gun(tarih).ogun[w.ogun].push({ id: uid(), ...kalem }); });
+        d.textContent = '✓ Eklendi'; d.classList.add('tamam'); pop(d);
+        sira.querySelectorAll('.mb-tarif').forEach((z) => { if (z !== kart) z.classList.add('soluk'); const e = z.querySelector('.mb-tarif-ekle'); if (e) e.disabled = true; });
+        const sonra = durum();
+        if (w.kayit || sonra.kayit || sonra.ogrenme) not.textContent = YAZILDI[w.ogun];
+        else { const b = el('b'); not.replaceChildren(`${YAZILDI[w.ogun]} Bugün kalan: `, b); say(b, Math.max(0, once), Math.max(0, sonra.kalan), 800, (n) => `${sayi(n)} kcal`); }
+        belirt([not]);
+        x.antik('zipla');
+        x.cipler([`${t.ad} tarifi`, 'Kaç kalorim kaldı?', 'Suyum ne durumda?']);
+        x.kaydet({ secilen: tk });
+        x.tarifSec?.(tk);
+      });
+      dd.append(d);
+    }
     govde.append(dd);
     kart.append(govde);
     sira.append(kart);
   }
-  return k;
+  return sira.children.length ? k : null;
 }
 
 // ---------- Tartı: 14 gün; günlük tartı kesikli çizgi ve noktalar, 7 günlük ortalama soldan çizilen kalın degrade ----------
@@ -396,7 +407,7 @@ export function zamanlayici(dk, x, { ad = '', no = 0 } = {}) {
   yaz();
   return b;
 }
-const tarifFotoK = (d) => (d.kaynak === 'y' ? yemekGorseli(d.id)?.kucuk || M.tarifFoto(d.id) : M.tarifFoto(d.id));
+const tarifFotoK = (d) => tarifGorsel(d.k)?.kapak || null; // detayda kapak (img/yemek/<id>.webp)
 // Fotoğrafı olmayan tarifte renkli harf kutusu (adın ilk harfi; renk addan)
 const RENKLER = [['#FFB08F', '#FF6B4A'], ['#9AD9FF', '#3E8BFF'], ['#C9B6FF', '#8C4BFF'], ['#A7F0C9', '#1FA866'], ['#FFE08A', '#E8890C'], ['#FFB3D9', '#E0457B']];
 export function harfKutusu(ad, sinif = 'mb-harf') {
@@ -419,7 +430,7 @@ function wTarifDetay(w, x) {
   const k = el('div', 'mb-w mb-w-td');
   const ust = el('div', 'mb-td-ust');
   const foto = tarifFotoK(d);
-  if (foto) { const im = el('img'); im.src = foto; im.alt = ''; im.decoding = 'async'; ust.append(im); } else ust.append(harfKutusu(d.ad, 'mb-harf mb-td-harf'));
+  if (foto) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onload = () => im.classList.add('yuklendi'); im.onerror = () => im.replaceWith(harfKutusu(d.ad, 'mb-harf mb-td-harf')); im.src = foto; ust.append(im); } else ust.append(harfKutusu(d.ad, 'mb-harf mb-td-harf'));
   const bs = el('div', 'mb-td-baslik'); bs.append(el('b', '', d.ad), parcali(el('span', 'mb-w-alt'), [`${d.porsiyon} porsiyon`, ...(d.sure ? [sureYaz(d.sure)] : []), ...(d.kcal != null ? [`porsiyonu ~${sayi(d.kcal)} kcal`] : [])]));
   ust.append(bs);
   const sek = el('div', 'mb-td-sek'); sek.setAttribute('role', 'tablist'); sek.setAttribute('aria-label', 'Tarif');
@@ -457,7 +468,7 @@ function wTarifDetay(w, x) {
   ap.append(ol);
   const pisir = el('button', 'mb-w-ana mb-td-pisir', 'Adım adım birlikte pişirelim'); pisir.type = 'button';
   if (w.pisirildi) pisir.hidden = true;
-  pisir.addEventListener('click', () => { pisir.hidden = true; x.kaydet?.({ pisirildi: true }); x.pisir?.(w.k, 0); });
+  pisir.addEventListener('click', async () => { pisir.disabled = true; if ((await x.pisir?.(w.k, 0)) === false) { pisir.disabled = false; return; } pisir.hidden = true; x.kaydet?.({ pisirildi: true }); });
   k.append(ust, sek, mp, ap, pisir);
   let secili = -1;
   const sekme = (i, anim = true) => {
@@ -491,7 +502,7 @@ function wPisir(w, x) {
   const dugmeler = el('div', 'mb-td-dugmeler');
   if (!son && !w.gecti) {
     const s = el('button', 'mb-w-ana', 'Sonraki adım'); s.type = 'button';
-    s.addEventListener('click', () => { dugmeler.remove(); x.kaydet?.({ gecti: true }); x.pisir?.(w.k, w.i + 1); });
+    s.addEventListener('click', async () => { s.disabled = true; if ((await x.pisir?.(w.k, w.i + 1)) === false) { s.disabled = false; return; } dugmeler.remove(); x.kaydet?.({ gecti: true }); });
     dugmeler.append(s);
   }
   if (son) {

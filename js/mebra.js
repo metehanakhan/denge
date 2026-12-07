@@ -18,7 +18,7 @@ import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from 
 import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
-import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar } from './mebraTarif.js';
+import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
 
 export { ASISTAN_ADI };
@@ -42,7 +42,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  tarifOner: 'yemek', tarifDetay: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -247,11 +247,29 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
+  const tb = baglam.tarifBekleyen;
+  const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
+  if (/(^| )baska (tur|cesit)/.test(v.n)) return sonuc_('tarifBaska', { turSor: true });
+  // Önerilen tarifler bekleniyordu: "başka" → bir tur daha, "beğenmedim/hayır" → dürüst "yok", "evet/olur" → ilk öneri açılır
+  if (tb && v.t.length <= 5 && !KALORI_SORU.test(v.n)) {
+    if (/(^| )baska( |$)/.test(v.n) && !kategoriBul(v.n) && tb.oneriler?.length) return sonuc_('tarifBaska');
+    if (RED.test(v.n)) return sonuc_('tarifRed');
+    if (EVET.test(v.n) && tb.oneriler?.length) return sonuc_('tarifDetay', { ac: tb.oneriler[0] });
+  }
   if (!KALORI_SORU.test(v.n)) {
     const istek = TARIF_ISTEK.test(v.n);
-    const tarifKelime = istek || /(^| )tarif( |$)/.test(v.n) || baglam.bekleyen === 'tarifDetay';
-    if (tarifKelime && tarifAra(v.n).length) return { niyet: 'tarifDetay', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
-    if (istek && !(p.tarifOner >= 7)) return { niyet: 'tarifDetay', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: !!baglam.tarif, zaman };
+    const tarifKelime = istek || /(^| )tarif/.test(v.n) || baglam.bekleyen === 'tarifDetay';
+    const tam = tarifEsle(v.n);
+    const kat = kategoriBul(v.n);
+    // Adın tamamı geçiyorsa tarif doğrudan açılır ("kuru fasulye tarifi", "tavuk sote nasıl yapılır")
+    if (tarifKelime && tam) return sonuc_('tarifDetay', { takip: false, puan: ESIK + 1 });
+    // Yalnız yemeğin adı ("menemen", "kuru fasulye"): adın tamamı geçiyorsa türden önce tarif açılır
+    const x0 = tam && v.t.length <= 4 ? tarifAra(v.n)[0] : null;
+    if (x0 && x0.kapsam === 1 && x0.soruKapsam === 1) return sonuc_('tarifDetay', { takip: false });
+    // Tür: "salata öner", "çorba tarifleri", "akşama salata", "başka salata öner"; tekil "X tarifi" türe gitmez (lazanya → benzerler)
+    if (kat && !istek && (ONERI_ISTEK.test(v.n) || (v.t.length <= 3 && sadeceTur(v.n, kat))) && sadeceTur(v.n, kat) && !(p.kacKalori >= ESIK)) return sonuc_('tarifTur', { kat, takip: false });
+    if (tarifKelime && (tarifAra(v.n).length || istekAdi(adsiz))) return sonuc_('tarifDetay', { takip: false });
+    if (istek && !(p.tarifOner >= 7)) return sonuc_('tarifDetay', { takip: !!baglam.tarif });
   }
   const markalar = [...new Set(tumTablolar(s).map((t) => t.marka))];
   const bb = baglam.b || {};
@@ -276,6 +294,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // "Bir tane daha", "başka öner": önceki niyet yeniden (şaka, bilgi, tarif, öğün fikri)
   if (/^(bir tane daha|bi tane daha|baska bir tane|bir daha|baska|baska oner|baska bir sey oner|baska tarif|baskasi|daha|devam|bir tane daha soyle)$/.test(v.n) && TEKRARLI.has(baglam.niyet)) return { niyet: baglam.niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
   if (niyet && puan >= ESIK) return { niyet, puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
+  // Yalnız yemeğin adı ("menemen", "kuru fasulye"): adın tamamı geçiyorsa tarifi açılır
+  if (v.t.length <= 4 && !KALORI_SORU.test(v.n)) { const x = tarifAra(v.n)[0]; if (x && x.kapsam === 1 && x.soruKapsam === 1 && tarifEsle(v.n)) return { niyet: 'tarifDetay', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // Takip: "peki ya yarın?", "dün?" → önceki niyet zamanla; "peki pilav?" → önceki kalori sorusu
   if (zaman && ZAMANLI.has(baglam.niyet) && v.t.length <= 5) return { niyet: baglam.niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
   // Zamanla kısa takip ama önceki konu zamanla sorulamıyor: yarın → günün planı, dün → dünün öğünleri
@@ -410,22 +430,9 @@ export function olcuHedefi(s = store.get()) {
   return null;
 }
 // Tarif kartı fotoğrafı: tarifin kendi fotoğrafı, yoksa temsilî benzer yemek (img/yemek/k; tam üstten çekimler)
-const TEMSILI = {
-  'sebzeli-omlet': 'omlet-sade', 'lorlu-tabak': 'lor-peyniri', 'klasik-hafif': 'haslanmis-yumurta', 'suzme-kase': 'yulafli-kahvalti-kasesi', 'ispanakli-yumurta': 'sahanda-yumurta',
-  'peynirli-tost': 'tost-karisik', 'yumurtali-durum': 'lavas', 'firin-borek-ispanak': 'ispanakli-borek', 'lavas-gozleme': 'gozleme-peynirli', 'cilbir-hafif': 'sahanda-yumurta',
-  'firin-karniyarik': 'imam-bayildi', 'firin-kofte': 'izgara-kofte', 'tavuklu-bulgur': 'bulgur-pilavi', 'ton-salata': 'ton-balikli-salata', 'firin-tavuk': 'firin-tavuk-sebzeli',
-  'yesil-mercimek': 'yesil-mercimek-yemegi', 'tavuk-salata': 'tavuklu-salata', 'firin-somon': 'somon-izgara', 'levrek-bugulama': 'levrek-izgara', 'kiymali-ispanak': 'ispanak-kiymali',
-  'karnabahar-nohut': 'karnabahar', 'etli-turlu': 'turlu', 'tavuklu-sebze-corbasi': 'sebze-corbasi', 'ton-makarna': 'makarna-salatasi', 'barbunya-pilaki': 'barbunya',
-  'ev-mantisi-hafif': 'manti', 'biber-dolma-etli': 'biber-dolma', 'lahana-sarma-etli': 'lahana-sarmasi', 'imam-bayildi-firin': 'imam-bayildi', 'ezogelin-hafif': 'mercimek-corbasi',
-  'ev-tavuk-durum': 'durum-doner-tavuk', 'hunkar-hafif': 'hunkar-begendi', 'izmir-kofte-firin': 'izgara-kofte', 'tas-kebabi-hafif': 'tas-kebabi', 'musakka-firin': 'musakka',
-  'cig-kofte-ev': 'cig-kofte', 'elmali-yogurt': 'yogurt-tam-yagli', 'leblebi-mandalina': 'leblebi', 'humus-havuc': 'humus', 'kefir-badem': 'kefir', 'cilekli-kefir': 'kefir',
-  'peynirli-ekmek': 'beyaz-peynir', 'yumurta-salatalik': 'haslanmis-yumurta', 'suzme-cevizli': 'yogurt-tam-yagli', 'kabak-tatlisi-az-sekerli': 'balkabagi-cig', 'firin-elma': 'elma',
-};
-const HAFIF_TERS = Object.fromEntries(Object.entries(HAFIF_BAG).map(([a, b]) => [b, a]));
+// Tarif fotoğrafı (küçük): tek kapı mebraTarif.tarifGorsel (kendi, bağlı, temsilî, aynı adlı yemek)
 export function tarifFoto(id) {
-  const g = yemekGorseli(id) || (HAFIF_TERS[id] && yemekGorseli(HAFIF_TERS[id]));
-  if (g?.kucuk) return g.kucuk;
-  return TEMSILI[id] ? `img/yemek/k/${TEMSILI[id]}.webp` : null;
+  return tarifGorsel(hafifAnahtar(id))?.kucuk || tarifGorsel(`y:${id}`)?.kucuk || null;
 }
 
 // ---------- 5. Kalıp seçimi ----------
@@ -554,28 +561,44 @@ const CEVAP = {
     const d = X.gun(0);
     const ogun = ogunSec(a.v.n, yarin ? 12 : d.saat);
     const kalan = yarin || d.kayit || d.ogrenme ? null : Math.max(0, d.kalan);
-    const { liste, sigmadi } = tarifSec(s, { ogun, kalan: kalan != null && kalan < 2000 ? kalan : null, sira: X.sira, adet: 4 });
-    const adim = [kalan != null ? `Kalan kalorine baktım: ${kcal(kalan)}` : 'Günün kayıtlarına baktım', `${buyukBas(OGUN_AD[ogun])} için hafif tariflerden uygun olanları seçtim`, 'Proteini yüksek olanları öne aldım'];
+    const o = oneriSec({ kalan: kalan != null && kalan < 2000 ? kalan : null, ogun, gosterilen: X.b.gosterilen || [] });
+    const liste = o.kler.map(tarifBilgi).filter(Boolean);
+    const sigmadi = o.sigmadi;
+    const adim = [kalan != null ? `Kalan kalorine baktım: ${kcal(kalan)}` : 'Günün kayıtlarına baktım', `${buyukBas(OGUN_AD[ogun])} için ${sayi(o.havuz || 0) ? '' : ''}tariflerden uygun olanları seçtim`, 'Proteini yüksek olanları öne aldım', o.yenilendi ? 'Hepsini göstermiştim; listeyi baştan karıştırdım' : 'Daha önce göstermediklerimi seçtim'];
     if (!liste.length) return C('Bu öğüne uyan tarif bulamadım. Tarifler bölümünde hepsine bakabilirsin.', { eylemler: [E.tarifler], adimlar: adim });
     const yon = OGUN_YONELME[ogun];
     const m = sigmadi ? `Kalan ${kcal(kalan)} her tarife yetmiyor; en hafifleri bunlar, yarım porsiyon da olur. Birini seçersen ${yon} yazarım.`
       : kalan != null ? X.sec('tarifOner', [`${kcal(kalan)} yerin var; bunlar seni doyurur ve proteini yüksek. Birini seçersen ${yon} yazarım.`, `Kalan kalorine sığan birkaç fikrim var. Kaydırıp bak, beğendiğini tek dokunuşla ${yon} eklerim.`, `${buyukBas(yon)} ${kcal(kalan)} içinde kalan hafif tarifler bunlar. Seçtiğini hemen yazarım.`])
         : X.sec('tarifOner-serbest', [`${buyukBas(yon)} birkaç hafif fikir: kaydırıp bak, beğendiğini tek dokunuşla eklerim.`, `Bunlar hafif ve doyurucu. Birini seçersen ${yon} yazarım.`]);
-    return C(m, { w: { tip: 'tarif', ogun, idler: liste.map((t) => t.id), kayit: kalan == null }, adimlar: adim, baglam: { tarifSira: X.sira }, tarif: hafifAnahtar(liste[0].id), ciplar: [`${kisaAd(liste[0].ad)} tarifi`, 'Başka öner', 'Ara öğün fikri'] });
+    return C(m, { w: { tip: 'tarif', ogun, kler: liste.map((t) => t.k), kayit: kalan == null }, adimlar: adim, tarif: liste[0].k, gosterilen: liste.map((t) => t.k), tarifBekleyen: { istek: '', oneriler: liste.map((t) => t.k), kat: null }, ciplar: [`${liste[0].ad} tarifi`, 'Başka öner', 'Salata öner'] });
   },
   // Tarif anı: uygulamadaki tarifin kartı (malzemeler, hazırlanış, zamanlayıcı, adım adım pişirme). Ad yoksa son tarif;
-  // o da yoksa sorar. Geniş sorularda ("tavuk tarifi") adayları çip olarak verir.
+  // o da yoksa sorar. Geniş sorularda ("tavuk tarifi") adayları çip olarak verir. Tarif yoksa asla uydurmaz:
+  // en yakın üç tarifi (adı ya da malzemesi) önerir; benzer de yoksa türü sorar.
   tarifDetay(s, a, X) {
     const n = a.v.n;
-    const adaylar = tarifAdaylari(n, 4);
-    let k = X.b.tarifZorla || tarifEsle(n);
-    if (!k && !adaylar.length) k = X.b.tarif || null;
+    let k = a.ac || X.b.tarifZorla || tarifEsle(n);
+    const adaylar = k ? [] : tarifAdaylari(n, 4);
+    const istek = k ? '' : istekAdi(a.ham || n);
+    if (!k && !adaylar.length && !istek) k = X.b.tarif || null;
     const d = k && tarifDetayi(k);
     if (!d) {
       if (adaylar.length) return C(X.sec('tarifAday', ['Birkaç tarif tuttu; hangisini açayım?', 'Bu adla birden çok tarifim var. Hangisi?', 'Şunlardan hangisini istersin?']), { ciplar: adaylar.map((x) => `${x.ad} tarifi`), bekleyen: 'tarifDetay', adimlar: ['Tarif kitabını açtım', `${adaylar.length} tarif adı tuttu`] });
-      const d0 = X.gun(0);
-      const oneri = tarifSec(s, { ogun: ogunSec(n, d0.saat), adet: 3, sira: X.sira }).liste;
-      return C('Hangi yemeğin tarifini istersin? Uygulamadaki her yemeğin tarifi bende; internetsiz de açılır.', { ciplar: oneri.map((t) => `${kisaAd(t.ad)} tarifi`), bekleyen: 'tarifDetay', adimlar: ['Tarif kitabını açtım', 'Hangi yemek olduğunu bulamadım'] });
+      if (istek) {
+        const kat = kategoriBul(n);
+        const yakin = benzerler(n, { kat });
+        if (yakin.length) {
+          const l = yakin.map(tarifBilgi).filter(Boolean);
+          return C(`${istek} tarifim yok ama çok yakını var: ${l.map((b) => b.ad).join(', ')}.`, {
+            w: { tip: 'tarif', kler: yakin, ekle: false }, adimlar: ['Tarif kitabını açtım', `“${istek}” adında tarif bulamadım`, 'Adı ve malzemesi en yakın olanları seçtim'],
+            gosterilen: yakin, tarifBekleyen: { istek: n, kat, oneriler: yakin, tur: 1, goster: yakin },
+            ciplar: [`${l[0].ad} tarifi`, 'Bunları beğenmedim', 'Başka tür öner'],
+          });
+        }
+        return C(`${istek} tarifim yok; benzerini de bulamadım. Ne tür bir şey istersin?`, { ciplar: ['Salata öner', 'Çorba öner', 'Tavuklu öner'], adimlar: ['Tarif kitabını açtım', `“${istek}” adında tarif bulamadım`] });
+      }
+      const o = oneriSec({ ogun: ogunSec(n, X.gun(0).saat), adet: 3, gosterilen: X.b.gosterilen || [] });
+      return C('Hangi yemeğin tarifini istersin? Uygulamadaki her yemeğin tarifi bende; internetsiz de açılır.', { ciplar: o.kler.map((x) => `${tarifBilgi(x)?.ad} tarifi`), bekleyen: 'tarifDetay', adimlar: ['Tarif kitabını açtım', 'Hangi yemek olduğunu bulamadım'] });
     }
     const sureli = d.adimlar.filter((x) => x.dk).length;
     const kc = d.kcal != null ? kcal(d.kcal) : null;
@@ -588,6 +611,47 @@ const CEVAP = {
       w: { tip: 'tarifDetay', k }, tarif: k, tepki: 'mutlu',
       adimlar: ['Tarif kitabını açtım', `${kisaAd(d.ad)} tarifini buldum`, `${d.malzemeler.length} malzemeyi ölçüleriyle çıkardım`, sureli ? 'Süreli adımlara zamanlayıcı koydum' : 'Adımları sıraya koydum'],
       ciplar: [...(hafif ? [`${hafif.ad} tarifi`] : []), 'Kaç kalorim kaldı?', 'Başka tarif öner'],
+    });
+  },
+  // Tür listesi: "salata öner", "çorba tarifleri", "akşama tavuklu bir şey"; her seferinde gösterilmemiş dördü
+  tarifTur(s, a, X) {
+    const kat = a.kat || X.b.tarifBekleyen?.kat;
+    const ad = KATEGORI[kat]?.[0] || 'Tarif';
+    const d0 = X.gun(0);
+    const kalan = d0.kayit || d0.ogrenme ? null : d0.kalan;
+    const o = oneriSec({ kat, kalan: kalan != null && kalan > 0 && kalan < 2000 ? kalan : null, gosterilen: X.b.gosterilen || [] });
+    const l = o.kler.map(tarifBilgi).filter(Boolean);
+    if (!l.length) return C(`${ad} türünde tarifim yok. Başka bir tür deneyelim mi?`, { ciplar: ['Salata öner', 'Çorba öner', 'Tavuklu öner'] });
+    const tur = ad.toLocaleLowerCase('tr');
+    const m = X.sec(`tur:${kat}`, [`İşte ${tur} tariflerimden ${l.length} tanesi. Fotoğrafa ya da “Tarifi”ne dokun, açayım.`, `${ad} için şunlar var; hepsi gramıyla, kalorisi hesaplı.`, `${l.length} ${tur} tarifi seçtim. Beğenmezsen başkalarını getiririm.`]);
+    return C(m, {
+      w: { tip: 'tarif', kler: o.kler, ekle: false }, adimlar: ['Tarif kitabını açtım', `${ad} türündekileri ayırdım`, o.yenilendi ? 'Hepsini göstermiştim; baştan karıştırdım' : 'Daha önce göstermediklerimi seçtim'],
+      tarif: o.kler[0], gosterilen: o.kler, tarifBekleyen: { istek: '', kat, oneriler: o.kler, tur: 1, goster: o.kler },
+      ciplar: [`${l[0].ad} tarifi`, `Başka ${tur} öner`, 'Başka tür öner'],
+    });
+  },
+  // Önerilenler beğenilmedi: sıcak ve dürüst "bizde yok"; tarif uydurulmaz
+  tarifRed(s, a, X) {
+    const tb = X.b.tarifBekleyen || {};
+    const m = X.sec('tarifRed', [
+      'Maalesef bizde yok. Buradaki her tarif gramıyla ölçülü, kalorisi hesaplı; yanlış kalori yazmamak için tarif uydurmuyorum. Yine de en yakın yemeği seçip öğününe yazabilirsin.',
+      'Üzgünüm, o tarif bende yok. Tarifleri gram gram hesapladığım için bilmediğimi uydurmam; kalorin yanlış çıkar. İstersen en yakın yemeği seçip kaydedebilirsin.',
+      'Bunu sana dürüstçe söyleyeyim: bende yok. Her tarifin kalorisi ölçüye göre hesaplı, o yüzden yenisini kafadan yazmıyorum. Benzer bir yemeği seçip öğününe ekleyebilirsin.',
+    ]);
+    return C(m, { tarifBekleyen: tb.oneriler ? tb : null, ciplar: ['Başka öner', 'Başka tür öner', 'Kaç kalorim kaldı?'], eylemler: [E.ogunEkle] });
+  },
+  // "Başka": bir tur daha (aynı istek ya da tür); bitince kibar "yok"
+  tarifBaska(s, a, X) {
+    if (a.turSor) return C('Hangi türden bakalım?', { ciplar: ['Salata öner', 'Çorba öner', 'Tavuklu öner', 'Balık öner', 'Sebze yemeği öner'], adimlar: [] });
+    const tb = X.b.tarifBekleyen || {};
+    const haric = tb.goster || [];
+    const yeni = tb.tur >= 2 ? [] : tb.istek ? benzerler(tb.istek, { kat: tb.kat, haric }) : oneriSec({ kat: tb.kat, gosterilen: [...(X.b.gosterilen || []), ...haric] }).kler.filter((x) => !haric.includes(x));
+    if (!yeni.length) return C(X.sec('tarifBitti', ['Elimdeki en yakın tarifler bunlardı; daha fazlası maalesef yok. Başka bir tür deneyelim mi?', 'Buna yakın başka tarifim kalmadı. İstersen başka bir türden bakalım.']), { ciplar: ['Salata öner', 'Çorba öner', 'Tavuklu öner'] });
+    const l = yeni.map(tarifBilgi).filter(Boolean);
+    return C(X.sec('tarifBaska', ['Şunlara da bakalım:', 'Bir tur daha getirdim:', 'Bunlar da yakın:']) + ` ${l.map((b) => b.ad).join(', ')}.`, {
+      w: { tip: 'tarif', kler: yeni, ekle: false }, adimlar: ['Tarif kitabını yeniden açtım', 'Gösterdiklerimi dışarıda bıraktım'],
+      gosterilen: yeni, tarifBekleyen: { ...tb, oneriler: yeni, tur: (tb.tur || 1) + 1, goster: [...haric, ...yeni] },
+      ciplar: [`${l[0].ad} tarifi`, 'Bunları beğenmedim', 'Başka tür öner'],
     });
   },
   kacKalori(s, a) {
@@ -926,8 +990,8 @@ const CEVAP = {
     const beden = /(sismanim|cirkinim|kendimi begenmiyorum|aynaya)/.test(a.v.n);
     const l = beden
       ? ['Kendine bu kadar sert davranma. Değerin tartıdaki sayı ya da bir beden değil; buraya gelmen bile kendine iyi baktığını gösteriyor.', 'Aynaya bakmak bazen zor; bunu hissetmen çok insani. Bugün kendine bir arkadaşına davranacağın gibi davranmayı dene.']
-      : ['Bunu paylaştığın için teşekkürler. Kötü hissetmek bir hata değil, geçici bir hal. Küçük bir şey dene: bir bardak su iç ya da 10 dakika dışarı çık.', 'Böyle günler olur ve geçer. Kendine yüklenme; bugün sadece bir küçük şey yapsan yeter.', 'Seni duyuyorum. Bazen en iyi adım kısa bir yürüyüş ya da sevdiğin biriyle konuşmak.', 'Zor bir gün gibi görünüyor. Derin bir nefes al; istersen sadece sohbet edelim.'];
-    let m = X.sec(beden ? 'moral-beden' : 'moral', l).replace('Kötü hissetmek', 'Böyle hissetmek') + zafer;
+      : ['Bunu paylaştığın için teşekkürler. Moralin düşük olması bir hata değil, geçici bir hal. Küçük bir şey dene: bir bardak su iç ya da 10 dakika dışarı çık.', 'Böyle günler olur ve geçer. Kendine yüklenme; bugün sadece bir küçük şey yapsan yeter.', 'Seni duyuyorum. Bazen en iyi adım kısa bir yürüyüş ya da sevdiğin biriyle konuşmak.', 'Zor bir gün gibi görünüyor. Derin bir nefes al; istersen sadece sohbet edelim.'];
+    let m = X.sec(beden ? 'moral-beden' : 'moral', l) + zafer;
     if (agir) m += ' Bu his uzun sürüyorsa bir uzmanla ya da güvendiğin biriyle konuşmak gerçekten iyi gelir.';
     return C(m, { adimlar: ['Mesajını dikkatle okudum', zafer ? 'Son günlerine baktım' : 'Küçük bir adım seçtim'], w: st.gun >= 2 && !agir ? zaferWidget(s, d.a, st.gun) : null, tepki: 'yumusak', ciplar: ['Küçük zaferlerim', 'Bugün ne yapayım?'] });
   },
@@ -1123,6 +1187,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     ardBilinmeyen: sonuc.niyet === 'bilinmeyen' ? (sonuc.baglam?.ardBilinmeyen ?? 1) : 0,
     son: sonuc.son || baglam.son || {}, kul: sonuc.kul || baglam.kul || [],
     tarif: sonuc.tarif || baglam.tarif || null,
+    gosterilen: [...new Set([...(baglam.gosterilen || []), ...(sonuc.gosterilen || [])])].slice(-80),
+    tarifBekleyen: sonuc.tarifBekleyen || null,
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, 5);

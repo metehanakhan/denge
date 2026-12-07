@@ -158,7 +158,7 @@ Sütunlar: **tetikleyici** (örnek kelimeler; çip metni ilk sırada), **cevap**
 - `tests/beden-sohbet.test.mjs`: her niyete ≥ 3 yazım (hatalı, eksiz, kısaltmalı); takip soruları; cevap = motor;
   geçmiş sınırı; hamilelik; geri bildirim ve tercih kaydı.
 - Anlama oranı: `tests/veri/beden-sohbet-sorular.json` (≥ 150 yapay soru, beklenen niyetle); hedef ≥ %90.
-- `tools/beden-sohbet-cekim.mjs`: 360/390/412 × gece/gün × yeni, beden-yapay → `docs/tasarim/onay/beden-sohbet/`.
+- `tools/mebra-cekim.mjs` (eski `beden-sohbet-cekim.mjs` yerine): 412 (ve 360) × gece/gün, demo → `docs/tasarim/onay/mebra/`.
 - Taşma, K8 kelime bütçesi, hamile taraması.
 - Onaya kadar yayın yok (push, etiket, APK yok).
 

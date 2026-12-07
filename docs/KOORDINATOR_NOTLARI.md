@@ -1700,3 +1700,13 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **Yayındaki hâlin görüntüleri (iki tema):** `docs/tasarim/onay/yayindaki-1.13.3/` (karşılaştırma için; onay istemiyor, UYARI_KARTLARI ile değişecek).
 - **(Koordinatör 3 Aralık 17:10: kullanıcı onayladı, yukarıdaki "önce UYARI_KARTLARI, sonra GRAFİK" notuna bak.)** `docs/tasarim/onay/UYARI_KARTLARI.md` (kocKarti bileşeni, dört seviye, aralık şeridi, gün noktaları, yaptık kutusu, böbrek bölmeli seçici + cetvel, kilitli hızda neden satırı, yedek "✓ Güvende", tansiyon acil kartı, tests/koc-karti.test.mjs). Kullanıcı Y3'ten sonra durmamı istediği için başlanmadı; kullanıcı onayıyla yapılacak, görüntüler `y-<yer>-<tema>.png` olarak buraya konacak ve **onaylanmadan yayın yok**.
 - **Karar (koordinatör):** 1.13.3 canlıda kalır (işlev doğru, yalnız görünüm eski); yeni tasarım 1.14.0 ile gelir. Eski soru: 1.13.3'ün canlıda kalması mı, yoksa 1.13.0'a geri dönülmesi mi (Release ve APK silinir, Pages 1.13.0'a döner).
+
+### Mebra (asistan topu ve sohbet; tarif anı ve tarif kuralları) — ONAY BEKLİYOR (7 Aralık; dal `beden/sohbet`; push / etiket / APK yok)
+
+- **Commit'ler:** top + sohbet ekranı + uygulama geneli içerik + etkileşimli kartlar + tarif anı (c89b437f); tüm tarifler / tür (salata vb.) / benzerler / nazik "yok" / fotoğraflar (ayrı commit).
+- **Çalışan:** sağ alttaki top ve ipucu balonu; sohbet (düşünme adımları, akış, simge eylemleri, çipler); su, kalori, öneri, tartı, ölçü, açık, bugünün adımları kartları; "X tarifi / nasıl yapılır" → tarif kartı (Malzemeler / Hazırlanış, elimde var, gerçek zamanlı zamanlayıcı ve ekran kapalıyken bildirim), adım adım pişirme (Wake Lock, son adımda porsiyonu öğüne yazar).
+- **Tarif kuralları:** 219 tarifin hepsi kullanılır; öneriler gösterilenleri dışlar; "Salata öner", "çorba tarifleri", "akşama salata" tür listesi; tam ad ("menemen") doğrudan açılır; tarif yoksa uydurulmaz: en yakın 3 → "Bunları beğenmedim" → 3 farklı dürüst "bizde yok" cümlesi → "başka" bir tur daha → tükenince kibar "yok".
+- **Fotoğraf:** öneri ve tür kartı küçük (img/yemek/k/), ayrıntı kapak; yükleninceye dek iskelet, hata ya da fotoğraf yoksa renkli harf kutusu; hafif tarifte aynı adlı yemeğin fotoğrafı. Test: önerilen kartların yolları diskte var.
+- **Testler:** tests/mebra.test.mjs (8 test; tarif adı anlama 74 örnekte %97,3), tests/beden-sohbet.test.mjs 17/17.
+- **Onay görüntüleri:** `docs/tasarim/onay/mebra/` gece + gün (412; karşılama, cevap, su, tarif eklendi, tarif malzeme / hazırlanış, zamanlayıcı, pişirme).
+- **Açık sorular:** k/ küçük görseller ilk görüntülemede önbelleğe alınır (ön yükleme yok; APK'da paketli). Ara mesaj kanalı yok (yalnız son rapor); "✅ N bitti" haberleri son raporda toplu.
