@@ -3505,6 +3505,27 @@ body.mebra-acik { overflow: hidden; }
 .mb-w-alis .mb-madde .mb-m-yazi { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .mb-w-alis .mb-madde small { margin-left: auto; max-width: 50%; font-size: 12px; color: var(--metin-2); text-align: right; }
 .mb-alis-paylas { width: 100%; margin-top: 12px; }
+/* Dışarıda yemek (1.17): seçim satırları, durum rozeti (sığar / biraz aşar / fazla gelir), porsiyon ipucu */
+.mb-dis-secim { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; text-align: left; color: var(--metin); background: var(--mb-balon); border: 1px solid transparent; border-radius: 14px; padding: 10px 12px; cursor: pointer; font: inherit; transition: border-color .2s, opacity .35s, filter .35s; }
+.mb-dis-secim:hover:not(:disabled) { border-color: var(--vurgu); }
+.mb-dis-secim:disabled { cursor: default; }
+.mb-dis-secim.secili { border-color: var(--vurgu); }
+.mb-dis-secim.soluk { opacity: .45; filter: saturate(.4); }
+.mb-dis-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mb-dis-ad { font-size: 14px; color: var(--metin-guclu); line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+.mb-dis-rozet { flex: none; font-size: 11.5px; font-weight: 700; border-radius: 99px; padding: 2px 8px; white-space: nowrap; }
+.mb-dis-rozet.sigar { background: rgb(61 214 140 / .16); color: #3DD68C; }
+.mb-dis-rozet.biraz { background: rgb(255 176 72 / .16); color: #FFB048; }
+.mb-dis-rozet.fazla { background: rgb(255 107 74 / .14); color: var(--vurgu-yazi); }
+:root[data-tema="acik"] .mb-dis-rozet.sigar { color: #137A4B; }
+:root[data-tema="acik"] .mb-dis-rozet.biraz { color: #8A5200; }
+.mb-dis-ipucu { font-size: 13px; line-height: 1.4; color: var(--metin); }
+/* "Neden?" (1.17): öneri veren cevabın altında küçük gerekçe çipi */
+.mb-neden { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; padding: 5px 12px; border: 1px solid var(--cizgi); border-radius: 99px; background: none; color: var(--metin-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: border-color .18s, color .18s; }
+.mb-neden:hover { border-color: var(--vurgu); color: var(--metin); }
+/* Mini ders (1.17): "Devamı" ile açılan kalan cümleler ve "Bugün dene" satırı */
+.mb-ders-dene { margin: 0; font-size: 14px; line-height: 1.5; color: var(--metin); }
+.mb-ders-dene span { font-weight: 700; color: var(--vurgu-yazi); }
 @keyframes mb-iskelet { to { background-position: -200% 0; } }
 @keyframes mb-hale { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes mb-imlec { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1.1); opacity: 1; } }

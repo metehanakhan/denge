@@ -197,7 +197,8 @@ function kur() {
   const kartBaglam = (id) => ({
     antik: (a) => T.antik(a), cipler: (l) => cipler(l), kaydet: (ek) => id && mesajGuncelle(id, { w: { ...(sohbet().mesajlar.find((m) => m.id === id)?.w || {}), ...ek } }),
     akit: async (p, metin) => { T.yuz('yaziyor'); await akit(p, metin); T.yuz('bos'); kaydir(); },
-    sor: (metin, ek) => sor(metin, ek), pisir: (k, i) => pisir(k, i),
+    // Asistan meşgulken soru kabul edilmez: false döner (kart seçimi işaretlemez)
+    sor: (metin, ek) => { if (mesgul || kapaniyor) return false; sor(metin, ek); return true; }, pisir: (k, i) => pisir(k, i),
     tarifSec: (k) => sohbetYaz((so) => ({ ...so, baglam: { ...(so.baglam || {}), tarif: k } })),
     pisirBitti: () => { pisirDurum = null; kilitBirak(); durumYaz(null); },
   });
@@ -278,6 +279,17 @@ function kur() {
     for (const k of m.kartlar || []) govde.append(bedenKart(k));
     if (m.w) { const w = kartCiz(m.w, kartBaglam(m.id)); if (w) govde.append(w); }
     if (m.eylemler?.length) govde.append(eylemDugmeleri(m.eylemler));
+    // "Neden?" (1.17): yalnız cevabı üreten fonksiyon gerekçe bıraktıysa; bir kez açılır
+    if (m.neden && !m.nedenAcik) {
+      const b = el('button', 'mb-neden', 'Neden?'); b.type = 'button';
+      b.setAttribute('aria-label', 'Bu öneriyi neden yaptığını söyle');
+      b.addEventListener('click', () => {
+        if (mesgul) return;
+        b.remove(); mesajGuncelle(m.id, { nedenAcik: true });
+        sor('Neden?', { nedenZorla: m.neden });
+      });
+      govde.append(b);
+    }
   }
   function gecmisCiz() {
     const so = sohbet();
@@ -356,7 +368,7 @@ function kur() {
     kaydir();
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
     isaretBitir(mini);
-    if (c.kayit) titret(12);
+    if (c.kayit && c.kayit.tip !== 'ders') titret(12); // görülen ders kaydı veri değil; titreşmez
     if (RUH[c.tepki]) T.antik(RUH[c.tepki]);
     await bekle(650);
     T.yuz('bos'); T.kirp();
