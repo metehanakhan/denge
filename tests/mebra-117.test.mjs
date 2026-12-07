@@ -75,3 +75,54 @@ test('mağaza modu: ölçü yoksa beden söylemez, önce hangi ölçüyü alaca�
     assert.ok(c.eylemler.some((e) => e.tip === 'magaza'), q);
   }
 });
+
+// ---------- 2. Hedef kıyafet ----------
+const A = await import('../js/mebraAnlar.js');
+const B = await import('../js/beden.js');
+test('hedef kıyafet: "Hedefim L beden gömlek" kaydedilir; kalan cm tablonun aralığından; "ne durumda?" ve kaldırma', () => {
+  kur();
+  const [koy, durum] = konus(['Hedefim L beden gömlek', 'Hedef kıyafetim ne durumda?']);
+  assert.equal(koy.niyet, 'hedefKiyafet');
+  const h = store.get().mebra.hedefKiyafet;
+  assert.equal(h.tur, 'gomlek');
+  assert.equal(h.beden, 'L');
+  assert.ok(h.tablo && h.tarih);
+  assert.equal(koy.w.tip, 'hedefKiyafet');
+  // Kalan cm: motorun aralığının üst sınırı ile ölçü farkı (uydurma sayı yok)
+  const t = E.tumTablolar(store.get()).find((x) => x.id === h.tablo);
+  const i = A.bedenIndeksiBul(t, 'L');
+  const gogus = E.olculerTahminli(store.get()).olcu.gogus;
+  const ust = B.araliklar(t, 'gogus')[i][1];
+  assert.ok(koy.w.satirlar.find((x) => x.ad === 'Göğüs'), 'göğüs satırı');
+  assert.equal(A.hedefDurumu(store.get()).satirlar.find((x) => x.m === 'gogus').kalan, Math.round((gogus - ust) * 10) / 10);
+  assert.match(koy.metin, /cm kaldı/);
+  assert.equal(durum.niyet, 'hedefKiyafetDurum');
+  assert.equal(durum.w.tip, 'hedefKiyafet');
+  const [kaldir, sonra] = konus(['Hedef kıyafetimi kaldır', 'Hedef kıyafetim ne durumda?']);
+  assert.equal(kaldir.niyet, 'hedefKiyafetKaldir');
+  assert.equal(store.get().mebra.hedefKiyafet, undefined);
+  assert.match(sonra.metin, /Henüz bir hedef kıyafetin yok/);
+});
+
+test('hedef kıyafet: "34 beden pantolona girmek istiyorum" pantolon; "H&M\'de L beden" L (H&M\'deki M değil); kilo hedefi karışmaz', () => {
+  kur();
+  const [c] = konus(['34 beden pantolona girmek istiyorum']);
+  assert.equal(c.niyet, 'hedefKiyafet');
+  assert.equal(store.get().mebra.hedefKiyafet.beden, '34');
+  assert.ok(['pantolon', 'jean'].includes(E.tumTablolar(store.get()).find((x) => x.id === store.get().mebra.hedefKiyafet.tablo).tur));
+  const [hm] = konus(["H&M'de L beden gömleğe girmek istiyorum"]);
+  assert.equal(hm.niyet, 'hedefKiyafet');
+  assert.equal(store.get().mebra.hedefKiyafet.beden, 'L');
+  assert.equal(store.get().mebra.hedefKiyafet.marka, 'H&M');
+  const [kilo] = konus(['hedef kilom 60']);
+  assert.notEqual(kilo.niyet, 'hedefKiyafet');
+});
+
+test('hedef kıyafet: kayıt modunda (hamilelik/emzirme) küçülme hedefi konmaz, nazikçe ertelenir', () => {
+  kur((s) => { s.profil.saglik = { ...(s.profil.saglik || {}), hamile: 'hamile' }; });
+  const [c, d] = konus(['Hedefim M beden gömlek', 'Hedef kıyafetim ne durumda?']);
+  assert.equal(c.kayit, null);
+  assert.equal(store.get().mebra?.hedefKiyafet, undefined);
+  assert.match(c.metin, /küçülme hedefi koymuyoruz/);
+  assert.equal(d.w, null);
+});

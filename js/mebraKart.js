@@ -623,7 +623,29 @@ function wAlisveris(w, x) {
   return k;
 }
 
-const KARTLAR = { alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+// ---------- Hedef kıyafet (1.17, 117/beden): ölçü başına şimdiki → hedef aralık, ilerleme çubuğu ve kalan cm ----------
+// Metinler ve oran js/mebraAnlar.js hedefKarti'nda biçimlenir (motorun aralıkları); kart yalnız basar.
+function wHedefKiyafet(w) {
+  const k = el('div', `mb-w mb-w-hedef${w.ulasti ? ' ulasti' : ''}`);
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik), el('span', 'mb-w-deger', w.alt || ''));
+  k.append(bas);
+  const cubuklar = [];
+  for (const r of w.satirlar || []) {
+    const sat = el('div', 'mb-hk-satir');
+    const ust = el('div', 'mb-hk-ust'); ust.append(el('span', '', r.ad), el('b', '', r.kalan));
+    const il = el('div', 'mb-ilerle'); const i = el('i'); il.append(i);
+    il.setAttribute('role', 'img'); il.setAttribute('aria-label', `${r.ad}: şimdi ${r.simdi}, hedef ${r.hedef}`);
+    sat.append(ust, il, parcali(el('span', 'mb-w-alt'), [`Şimdi ${r.simdi}`, `Hedef ${r.hedef}`]));
+    k.append(sat);
+    cubuklar.push([i, r.oran]);
+  }
+  if (w.eksik?.length) k.append(el('span', 'mb-w-alt', `${w.eksik.join(' ve ')} ölçün yok; ölçünce burada görünür.`));
+  const doldur = () => cubuklar.forEach(([i, o]) => { i.style.width = `${Math.round(Math.max(0.03, o) * 100)}%`; });
+  if (azalt()) doldur(); else requestAnimationFrame(() => requestAnimationFrame(doldur));
+  return k;
+}
+
+const KARTLAR = { hedefKiyafet: wHedefKiyafet, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

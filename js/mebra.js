@@ -23,6 +23,7 @@ import * as B from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
+import * as A from './mebraAnlar.js'; // 1.17 (117/beden): hedef kıyafet, kutlama anları, ruh hâli
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -255,6 +256,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   let [niyet, puan] = sirali[0] || [null, 0];
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
+  // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
+  if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
@@ -1315,6 +1318,10 @@ const CEVAP = {
     return C(m, { ciplar, adimlar: adim, tepki: null, baglam: { ardBilinmeyen: (X.b.ardBilinmeyen || 0) + 1 } });
   },
 };
+// 1.17 (117/beden): hedef kıyafet, kutlama anları ve ruh hâli cevapları js/mebraAnlar.js'te
+Object.assign(CEVAP, A.HEDEF_CEVAP);
+Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu' });
+Object.assign(ORNEK, A.HEDEF_ORNEK);
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -1480,6 +1487,7 @@ export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 4
 // Mebra ayarı (özetler) ya da beden kaydı
 export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
+  if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
   B.kayitUygula(s, k);
 }
 export const sadelestir = B.sadelestir;

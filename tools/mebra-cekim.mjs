@@ -50,6 +50,7 @@ export const EKRANLAR = [
   { id: 'aliskanlik', hazirla: `${ac} ${sor('Alışkanlıklarım neler?')} ${enAlt}` },
   // 1.17 (117/beden): mağaza modu, hedef kıyafet, kutlama, ruh hâli
   { id: 'magaza', hazirla: `${ac} ${sor("Şu an LCW'deyim")} ${enAlt}` },
+  { id: 'hedef-kiyafet', hazirla: `${ac} ${sor('Hedefim L beden gömlek')} ${ms(900)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
