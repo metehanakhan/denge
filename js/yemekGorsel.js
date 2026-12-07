@@ -395,6 +395,7 @@ export const YEMEK_GORSELLERI = {
   tahin: { dosya: 'fistik-ezmesi' }, // temsilî: fıstık ezmesi
   semizotu: { dosya: 'roka' }, // temsilî: roka
   gazoz: { dosya: 'meyveli-soda' }, // temsilî: meyveli soda
+  'tavuk-gogsu-haslama': { dosya: 'tavuklu-salata' }, // temsilî: tavuklu salata
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır

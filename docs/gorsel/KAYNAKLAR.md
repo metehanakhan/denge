@@ -280,6 +280,7 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `semizotu` | `roka` fotoğrafı | fotoğrafta roka |
 | `zeytinyagli-kabak` | `zeytinyagli-pirasa` fotoğrafı | fotoğrafta zeytinyağlı pırasa |
 | `gazoz` | `meyveli-soda` fotoğrafı | fotoğrafta meyveli soda |
+| `tavuk-gogsu-haslama` | `tavuklu-salata` fotoğrafı | fotoğrafta tavuklu salata |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 

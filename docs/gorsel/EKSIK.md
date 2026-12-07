@@ -21,6 +21,17 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `hunkar-begendi`, `iskender`: tabak kesik ya da yandan.
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
+## Son durum (7 Aralık 2026): 4 kayıt tabak çiziminde
+
+Pexels (6 tur, 2.500 aday), Wikimedia Commons (60 kayıt için tarama) ve Türkçe/İngilizce sorgularla arandı; eşleşen, lisanslı, tam üstten ya da düzeltilebilir bir fotoğraf bulunamadı:
+
+- `hunkar-begendi`: tabaklar kadraj dışında ya da çok eğik; Commons'ta kayıt yok.
+- `profiterol`: üstten tabak yok; olanlar yandan ya da çikolatasız.
+- `kaymak`: Commons'taki rulo kaymak kadrajdan taşıyor; diğerleri marka ambalajı ya da kahvaltı sofrası.
+- `hardal`: yalnız marka kavanozları ve sosisli sandviç; kâsede hardal yok.
+
+Kullanıcı yemeği yapınca "Yaptım" fotoğrafı bu kayıtları doldurur.
+
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
 ## Fotoğraf bekleyen tarifli kayıtlar (2)
 

@@ -113,7 +113,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `izgara-kofte` | Izgara köfte | tarifli | `firin-kofte` | tarif ✓, foto ✓ |
 | `tavuk-kofte` | Tavuk köfte (ızgara) | tarifli | — | tarif ✓, foto ✓ |
 | `tavuk-gogsu-izgara` | Tavuk göğsü (ızgara) | fotoğraflı | — | foto ✓ |
-| `tavuk-gogsu-haslama` | Tavuk göğsü (haşlama) | fotoğraflı | — | foto bekliyor |
+| `tavuk-gogsu-haslama` | Tavuk göğsü (haşlama) | fotoğraflı | — | foto ✓ |
 | `tavuk-but-izgara` | Tavuk but (derisiz, ızgara) | fotoğraflı | — | foto ✓ |
 | `tavuk-but-derili` | Tavuk but (derili, fırın) | fotoğraflı | — | foto ✓ |
 | `tavuk-kanat` | Tavuk kanat (ızgara) | fotoğraflı | — | foto ✓ |
