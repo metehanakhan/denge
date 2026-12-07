@@ -166,6 +166,14 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 |---|---|---|---|---|---|
 | `img/yemek/bulgur-pilavi.webp` | `bulgur-pilavi` | https://www.pexels.com/photo/healthy-bulgur-salad-on-white-plate-37146143/ | Melike | Pexels License | temsilî: fotoğrafta bulgur salatası |
 | `img/yemek/asure.webp` | `asure` | https://www.pexels.com/photo/soup-with-cinnamon-roll-27349437/ | Rukiye Demir | Pexels License | Mavi kâsede incirli aşure, tam üstten |
+| `img/yemek/izgara-kofte.webp` | `izgara-kofte` | https://www.pexels.com/photo/meatballs-and-roasted-vegetables-on-a-plate-5419345/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta açık renkli köfte ve közlenmiş sebze |
+| `img/yemek/haslama-et.webp` | `haslama-et` | https://www.pexels.com/photo/traditional-indonesian-soup-served-in-a-bowl-on-a-wooden-table-12211596/ | Rendy Ramdani | Pexels License | temsilî: fotoğrafta Endonezya usulü etli çorba |
+| `img/yemek/nohut-yemegi.webp` | `nohut-yemegi` | https://www.pexels.com/photo/chickpeas-in-white-ceramic-bowl-12896844/ | Denis Liendo | Pexels License | temsilî: fotoğrafta mantarlı nohut |
+| `img/yemek/imam-bayildi.webp` | `imam-bayildi` | https://www.pexels.com/photo/gourmet-roasted-eggplant-dish-with-herbs-38431254/ | Anat Landa | Pexels License | temsilî: fotoğrafta domates soslu közlenmiş patlıcan |
+| `img/yemek/turlu.webp` | `turlu` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | temsilî: fotoğrafta etli ve biberli sebze yahnisi |
+| `img/yemek/kiymali-bezelye.webp` | `kiymali-bezelye` | https://www.pexels.com/photo/bowl-of-savory-minced-meat-and-vegetable-stew-34429590/ | Laura oliveira | Pexels License | Kâsede kıymalı bezelye ve patates, tam üstten |
+| `img/yemek/icli-kofte.webp` | `icli-kofte` | https://www.pexels.com/photo/fried-kibbeh-on-plate-with-sauce-on-bowl-11842176/ | eat kubba | Pexels License | temsilî: fotoğrafta Orta Doğu usulü kibbeh |
+| `img/yemek/makarna-salatasi.webp` | `makarna-salatasi` | https://www.pexels.com/photo/tuna-salad-on-white-bowl-6896393/ | Eiliv Aceron | Pexels License | Kâsede ton balıklı makarna salatası, tam üstten |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
@@ -227,6 +235,8 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `palamut-izgara` | `alabalik-izgara` fotoğrafı | fotoğrafta ızgara balık |
 | `tavuk-gogsu-izgara` | `tavuk-but-izgara` fotoğrafı | fotoğrafta ızgara tavuk |
 | `tulum-peyniri` | `beyaz-peynir` fotoğrafı | fotoğrafta beyaz peynir |
+| `kiymali-patates` | `kiymali-bezelye` fotoğrafı | fotoğrafta bezelyeli ve patatesli kıymalı yemek |
+| `eriste` | `makarna-salcali` fotoğrafı | fotoğrafta salçalı makarna |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 

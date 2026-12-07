@@ -1281,6 +1281,102 @@
         0.6705,
         0.3715
       ]
+    },
+    {
+      "id": "izgara-kofte",
+      "kaynak": "pexels-5419345",
+      "url": "https://images.pexels.com/photos/5419345/pexels-photo-5419345.jpeg",
+      "ek": false,
+      "alt": "Tabakta köfte ve közlenmiş sebze, tam üstten",
+      "daire": [
+        0.3938,
+        0.3352,
+        0.2687
+      ]
+    },
+    {
+      "id": "haslama-et",
+      "kaynak": "pexels-12211596",
+      "url": "https://images.pexels.com/photos/12211596/pexels-photo-12211596.jpeg",
+      "ek": false,
+      "alt": "Kâsede etli et suyu ve yumurta, tam üstten",
+      "daire": [
+        0.4905,
+        0.7094,
+        0.3528
+      ]
+    },
+    {
+      "id": "nohut-yemegi",
+      "kaynak": "pexels-12896844",
+      "url": "https://images.pexels.com/photos/12896844/pexels-photo-12896844.jpeg",
+      "ek": false,
+      "alt": "Kâsede nohut yemeği, tam üstten",
+      "daire": [
+        0.494,
+        0.322,
+        0.25
+      ]
+    },
+    {
+      "id": "imam-bayildi",
+      "kaynak": "pexels-38431254",
+      "url": "https://images.pexels.com/photos/38431254/pexels-photo-38431254.jpeg",
+      "ek": false,
+      "alt": "Mavi kâsede domatesli közlenmiş patlıcan, tam üstten",
+      "daire": [
+        0.5085,
+        0.3435,
+        0.2655
+      ]
+    },
+    {
+      "id": "turlu",
+      "kaynak": "pexels-27588093",
+      "url": "https://images.pexels.com/photos/27588093/pexels-photo-27588093.jpeg",
+      "ek": false,
+      "alt": "Desenli tabakta etli sebze yahnisi, tam üstten",
+      "daire": [
+        0.498,
+        0.329,
+        0.27
+      ]
+    },
+    {
+      "id": "kiymali-bezelye",
+      "kaynak": "pexels-34429590",
+      "url": "https://images.pexels.com/photos/34429590/pexels-photo-34429590.jpeg",
+      "ek": false,
+      "alt": "Kâsede kıymalı bezelye ve patates, tam üstten",
+      "daire": [
+        0.495,
+        0.327,
+        0.308
+      ]
+    },
+    {
+      "id": "icli-kofte",
+      "kaynak": "pexels-11842176",
+      "url": "https://images.pexels.com/photos/11842176/pexels-photo-11842176.jpeg",
+      "ek": false,
+      "alt": "Tabakta içli köfte, tam üstten",
+      "daire": [
+        0.3075,
+        0.557,
+        0.2225
+      ]
+    },
+    {
+      "id": "makarna-salatasi",
+      "kaynak": "pexels-6896393",
+      "url": "https://images.pexels.com/photos/6896393/pexels-photo-6896393.jpeg",
+      "ek": false,
+      "alt": "Kâsede ton balıklı makarna salatası, tam üstten",
+      "daire": [
+        0.487,
+        0.74,
+        0.41
+      ]
     }
   ]
 }

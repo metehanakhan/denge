@@ -22,7 +22,7 @@ Pilotu seçerken Pexels ve Unsplash'te tarandı; üstten ve tam tabaklı fotoğr
 - `mercimek-koftesi`: üstten güzel bir tabak (Pexels 38163965) var ama fotoğrafçı çiğ köfte diyor; eşleşme kuralı gereği mercimek köftesine konmadı.
 
 <!-- otomatik:baslangic (tools/gorsel-liste.mjs) -->
-## Fotoğraf bekleyen tarifli kayıtlar (42)
+## Fotoğraf bekleyen tarifli kayıtlar (32)
 
 Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış hazır.
 
@@ -32,26 +32,17 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `gozleme-peynirli`: Gözleme (peynirli)
 - `gozleme-patatesli`: Gözleme (patatesli)
 - `gozleme-ispanakli`: Gözleme (ıspanaklı)
-- `eriste`: Erişte (haşlanmış, tereyağlı)
-- `izgara-kofte`: Izgara köfte
-- `haslama-et`: Haşlama et (sebzeli)
 - `kavurma`: Kavurma
-- `nohut-yemegi`: Nohut yemeği (etsiz)
 - `fava`: Fava
 - `zeytinyagli-taze-fasulye`: Zeytinyağlı taze fasulye
 - `etli-taze-fasulye`: Etli taze fasulye
 - `karniyarik`: Karnıyarık
-- `imam-bayildi`: İmam bayıldı
-- `turlu`: Türlü (etli)
 - `etli-nohut`: Etli nohut
 - `ispanak-kiymali`: Ispanak yemeği (kıymalı)
 - `ispanak-zeytinyagli`: Ispanak yemeği (zeytinyağlı, pirinçli)
 - `zeytinyagli-kabak`: Kabak yemeği (zeytinyağlı)
-- `kiymali-bezelye`: Kıymalı bezelye
-- `kiymali-patates`: Patates yemeği (kıymalı)
 - `hunkar-begendi`: Hünkar beğendi
 - `iskender`: İskender kebap
-- `icli-kofte`: İçli köfte (kızartma)
 - `bamya-etli`: Etli bamya
 - `yayla-corbasi`: Yayla çorbası
 - `iskembe-corbasi`: İşkembe çorbası
@@ -59,7 +50,6 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 - `kelle-paca`: Kelle paça çorbası
 - `semizotu-salatasi`: Yoğurtlu semizotu salatası
 - `patates-salatasi`: Patates salatası (zeytinyağlı)
-- `makarna-salatasi`: Makarna salatası (ton balıklı)
 - `pide-kasarli`: Pide (kaşarlı)
 - `pide-kusbasili`: Pide (kuşbaşılı)
 - `kumpir`: Kumpir (karışık)
