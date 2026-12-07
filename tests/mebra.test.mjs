@@ -241,11 +241,30 @@ test('tercih hafızası: "bunu sevmem" önerilerden dışlar, "beğendim" öne a
   assert.ok(one >= 20, `sevilen ${one}/30 öneride`);
   const [l] = konus(['tercihlerim']);
   assert.equal(l.w?.tip, 'ozet');
-  assert.ok(localStorage.getItem(T.TERCIH_ANAHTAR).length < 2000, 'küçük JSON');
+  assert.ok(JSON.stringify(store.get().mebra.tercih).length < 2000, 'küçük JSON');
+  // 1.16.3: tercih uygulama verisinde → yedeğe girer, yedekten geri gelir
+  const yedek = store.disaAktar();
+  assert.ok(JSON.parse(yedek).veri.mebra.tercih.sev.includes(sevK), 'tercih yedekte yok');
+  T.tercihUnut();
+  store.iceAktar(yedek);
+  assert.ok(T.tercihOku().sev.includes(sevK), 'yedekten dönen tercih okunmadı');
+  assert.equal(localStorage.getItem(T.TERCIH_ANAHTAR), null, 'eski ayrı anahtar kullanılmamalı');
   const [u] = konus(['tercihlerimi unut']);
   assert.equal(u.niyet, 'tercihUnut');
   assert.deepEqual(T.tercihOku(), { sev: [], sevme: [] });
   assert.equal(konus(['seni seviyorum'])[0].niyet, 'sevgi');
+});
+
+test('tercih (1.16.3): 1.16.2 sürümünün ayrı anahtarındaki tercih veriye bir kez taşınır, anahtar silinir', () => {
+  T.tercihUnut();
+  localStorage.setItem(T.TERCIH_ANAHTAR, JSON.stringify({ sev: ['y:menemen'], sevme: ['y:kisir', 5] }));
+  assert.deepEqual(T.tercihOku(), { sev: ['y:menemen'], sevme: ['y:kisir'] });
+  assert.equal(localStorage.getItem(T.TERCIH_ANAHTAR), null);
+  assert.deepEqual(store.get().mebra.tercih, { sev: ['y:menemen'], sevme: ['y:kisir'] });
+  localStorage.setItem(T.TERCIH_ANAHTAR, '{bozuk');
+  assert.deepEqual(T.tercihOku().sev, ['y:menemen'], 'bozuk eski anahtar veriyi bozmaz');
+  T.tercihUnut();
+  assert.deepEqual(T.tercihOku(), { sev: [], sevme: [] });
 });
 
 test('menü: elimdeki malzemeler → tarifler; yarının menüsü (≥ 1200) → alışveriş listesi bağlamdaki menüden', () => {

@@ -6,6 +6,7 @@ import { FOODS } from './foods.js';
 import { tarifler, tarifBul, tarifKalemi } from './tarifler.js';
 import { YEMEK_TARIFLERI, yemekTarifHesabi, HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
 import { sadelestir, kokEslesir, uzaklik } from './bedenSohbet.js';
+import { store } from './store.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const parantezsiz = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -226,20 +227,35 @@ export const ONERI_ISTEK = /(^| )(oner|onerir|onersen|onersene|onerisi|tarif|tar
 
 // ---------- Öneri: kalan kaloriye sığan, proteini yüksek, fotoğraflı; her seferinde farklı (gösterilenler hariç) ----------
 // rast: test için değiştirilebilir rastgelelik
-// ---------- Tercih hafızası: sevilen öne, sevilmeyen dışarıda. localStorage'da küçük JSON (yalnız tarif anahtarları) ----------
+// ---------- Tercih hafızası: sevilen öne, sevilmeyen dışarıda. Uygulama verisinde (s.mebra.tercih), yalnız tarif anahtarları ----------
+// 1.16.3: veriye taşındı; böylece yedeğe, IndexedDB aynasına ve "Tüm verileri sil"e girer. 1.16.2'nin ayrı anahtarı ilk okumada taşınır.
 export const TERCIH_ANAHTAR = 'kiloa-mebra-tercih';
+const TERCIH_UST = 40;
+const tercihTemiz = (x) => ({ sev: Array.isArray(x?.sev) ? x.sev.filter((k) => typeof k === 'string').slice(0, TERCIH_UST) : [], sevme: Array.isArray(x?.sevme) ? x.sevme.filter((k) => typeof k === 'string').slice(0, TERCIH_UST) : [] });
+const tercihSakla = (t) => store.sessiz((d) => { d.mebra = { ...(d.mebra || {}), tercih: t }; });
+function eskiTercihiTasi() {
+  let eski = null;
+  try { eski = JSON.parse(globalThis.localStorage?.getItem(TERCIH_ANAHTAR) || 'null'); } catch { /* bozuk: yok say */ }
+  if (!eski) return;
+  if (!store.get().mebra?.tercih) tercihSakla(tercihTemiz(eski));
+  try { globalThis.localStorage?.removeItem(TERCIH_ANAHTAR); } catch { /* erişilemiyor */ }
+}
 export function tercihOku() {
-  try { const x = JSON.parse(globalThis.localStorage?.getItem(TERCIH_ANAHTAR) || 'null'); return { sev: Array.isArray(x?.sev) ? x.sev : [], sevme: Array.isArray(x?.sevme) ? x.sevme : [] }; } catch { return { sev: [], sevme: [] }; }
+  eskiTercihiTasi();
+  return tercihTemiz(store.get().mebra?.tercih);
 }
 export function tercihYaz(k, tur) {
   const t = tercihOku();
   t.sev = t.sev.filter((x) => x !== k); t.sevme = t.sevme.filter((x) => x !== k);
   t[tur === 'sev' ? 'sev' : 'sevme'].unshift(k);
-  t.sev = t.sev.slice(0, 40); t.sevme = t.sevme.slice(0, 40);
-  try { globalThis.localStorage?.setItem(TERCIH_ANAHTAR, JSON.stringify(t)); } catch { /* depolama dolu ya da kapalı: tercih bu oturumda kalmaz */ }
+  t.sev = t.sev.slice(0, TERCIH_UST); t.sevme = t.sevme.slice(0, TERCIH_UST);
+  tercihSakla(t);
   return t;
 }
-export function tercihUnut() { try { globalThis.localStorage?.removeItem(TERCIH_ANAHTAR); } catch { /* yok */ } }
+export function tercihUnut() {
+  try { globalThis.localStorage?.removeItem(TERCIH_ANAHTAR); } catch { /* yok */ }
+  store.sessiz((d) => { if (d.mebra) delete d.mebra.tercih; });
+}
 
 export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku() } = {}) {
   const sevme = new Set(tercih.sevme), sev = new Set(tercih.sev);

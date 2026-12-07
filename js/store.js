@@ -270,6 +270,7 @@ export const store = {
     durum = varsayilan();
     localStorage.removeItem(KEY);
     try { localStorage.removeItem(HATA_ANAHTAR); } catch { /* erişilemiyor */ } // yerel hata günlüğü de silinir
+    try { localStorage.removeItem('kiloa-mebra-tercih'); } catch { /* erişilemiyor */ } // 1.16.2'den kalmış Mebra tercihi (taşınmadıysa)
     ayna()?.sil?.().catch(() => {}); // "Tüm verileri sil": ayna da silinir, açılışta geri gelmesin
     dinleyiciler.forEach((d) => d(durum));
   },
