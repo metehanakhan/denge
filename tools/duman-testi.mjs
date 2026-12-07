@@ -304,6 +304,9 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   dogrula(pl.kaynak !== 'formul' && pl.kontrol, 'demo veride hedef veriden gelmiyor: ' + JSON.stringify(pl));
   await git('/?kontrol=2#/bugun'); await bekle(900);
   dogrula(await js(`return !!document.querySelector('.kontrol-kart')`), 'kontrol kartı yok');
+  // Sıra 16 / K8: Bugün'ün tek koç kartı kısa hâlde; dokununca tam hâli aynı yerde açılır
+  dogrula(await js(`return !document.querySelector('.kontrol-kart [data-hikaye]')`), 'kontrol kartı kısa hâlde değil');
+  await js(`document.querySelector('[data-koc-ac="kontrol"]').click()`); await bekle(500);
   await js(`document.querySelector('.kontrol-kart [data-hikaye]').click()`); await bekle(900);
   dogrula(await js(`return /Haftanın özeti/.test(document.querySelector('.hikaye')?.getAttribute('aria-label') || document.querySelector('.hikaye .hk-pencere')?.getAttribute('aria-label') || '')`), 'kontrol hikâyesi açılmadı');
   await js(`document.querySelector('.hk-kapat')?.click()`); await bekle(300);
@@ -314,8 +317,9 @@ await adim('Haftalık kontrol: demo veride kontrol kartı açılır, "Neden?" hi
   // Ay kolajı: iki ay, yüz bulanık; PNG üretilir
   const kolaj = await js(`const resim = (r) => { const c = document.createElement('canvas'); c.width = 300; c.height = 400; const x = c.getContext('2d'); x.fillStyle = r; x.fillRect(0, 0, 300, 400); return c.toDataURL(); }; const b = await (await import('/js/paylas.js')).kolajGorseli([{ src: resim('#888'), ad: 'Ekim 2026' }, { src: resim('#aaa'), ad: 'Kasım 2026' }], { bulanik: true }); const bm = await createImageBitmap(b); return { tur: b.type, w: bm.width, h: bm.height }`);
   dogrula(kolaj.tur === 'image/png' && kolaj.w > 700 && kolaj.h > 600, 'ay kolajı: ' + JSON.stringify(kolaj));
-  // Koçluk kuralı: 14 gecede ortalama < 6,5 saat uyku → Bugün'de uyku kartı; kapatınca 14 gün gizlenir
-  await js(`const { store, anahtar, gunEkle } = await import('/js/store.js'); store.guncelle((s) => { s.saglikVeri.uyku = Array.from({ length: 10 }, (_, i) => ({ t: gunEkle(anahtar(), -i), saat: 5.6, yatis: '01:00', kalkis: '06:40' })); });`);
+  // Koçluk kuralı: 14 gecede ortalama < 6,5 saat uyku → Bugün'de uyku kartı; kapatınca 14 gün gizlenir. Bugünün koç kartı
+  // (kontrol) görüldü; tek koç kartı sırasında uyku ertesi gün gelir (kocSira silinir: ertesi gün gibi)
+  await js(`const { store, anahtar, gunEkle } = await import('/js/store.js'); store.guncelle((s) => { delete s.kocSira; s.saglikVeri.uyku = Array.from({ length: 10 }, (_, i) => ({ t: gunEkle(anahtar(), -i), saat: 5.6, yatis: '01:00', kalkis: '06:40' })); });`);
   await git('/?kural=1#/bugun'); await bekle(900);
   dogrula(await js(`return /Uykun kısa/.test(document.querySelector('.kural-kart[data-kural="uyku"]')?.textContent || '')`), 'uyku kartı yok');
   await js(`document.querySelector('[data-kural-kapat="uyku"]').click()`); await bekle(500);

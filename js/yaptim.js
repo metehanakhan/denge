@@ -34,6 +34,37 @@ export async function yaptimAnahtarlari() {
 }
 export const yaptimSil = (id) => islem('readwrite', (s) => s.delete(id));
 
+// ---------- Yedek ve sıfırlama (Sıra 16) ----------
+// İlerleme fotoğraflarıyla (foto.js) aynı yöntem: "Fotoğrafları yedeğe dahil et" seçilirse yedek dosyasına data: URL
+// olarak girer (alan: yaptim), geri yüklemede aynı kimlikle IndexedDB'ye yazılır. localStorage'a fotoğraf yazılmaz.
+// "Tüm verileri sil" bu depoyu da boşaltır.
+export async function yaptimYedekBoyutu() {
+  try {
+    const l = (await islem('readonly', (s) => s.getAll())) || [];
+    return { adet: l.length, bayt: l.reduce((a, x) => a + (x.kapak?.size || 0) + (x.kucuk?.size || 0), 0) };
+  } catch { return { adet: 0, bayt: 0 }; }
+}
+export async function yaptimYedekIcin() {
+  const { blobDataUrl } = await import('./foto.js');
+  const l = (await islem('readonly', (s) => s.getAll())) || [];
+  const out = [];
+  for (const v of l) {
+    if (v?.kapak && v?.kucuk) out.push({ id: v.id, zaman: v.zaman, kapak: await blobDataUrl(v.kapak), kucuk: await blobDataUrl(v.kucuk) });
+  }
+  return out;
+}
+export async function yaptimYedektenYukle(liste = []) {
+  const { dataUrlBlob } = await import('./foto.js');
+  let n = 0;
+  for (const f of Array.isArray(liste) ? liste : []) {
+    if (typeof f?.id !== 'string' || !/^data:image\//.test(f.kapak || '') || !/^data:image\//.test(f.kucuk || '')) continue;
+    await islem('readwrite', (s) => s.put({ id: f.id, kapak: dataUrlBlob(f.kapak), kucuk: dataUrlBlob(f.kucuk), zaman: Number(f.zaman) || Date.now() }));
+    n++;
+  }
+  return n;
+}
+export const yaptimTumunuSil = () => islem('readwrite', (s) => s.clear());
+
 async function kare(dosya, boyut, kalite) {
   const bmp = await createImageBitmap(dosya, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(dosya));
   const k = Math.min(bmp.width, bmp.height);

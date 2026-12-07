@@ -296,3 +296,22 @@ export function harcamayiYenidenHesapla(bugun = anahtar()) {
   store.guncelle((d) => { d.platoGizli = bugun; });
   return { u, onceHedef, sonraHedef: plan().hedef };
 }
+
+// ---------- Bugün'ün tek koç kartı (Sıra 16 / K8, tarti-30 Bugün ≤ 120 kelime) ----------
+// Aynı gün birden çok "bir kez" koç kartı (haftalık kontrol, program bitişi, ilk ay, hafta başlangıcı, yedek, uyku) çıkarsa
+// yalnız biri görünür; diğerleri sonraki günlere kalır, bilgi kaybolmaz. Seçim: hiç gösterilmemiş ya da en uzun süredir
+// gösterilmemiş aday; eşitlikte KOC_SIRASI'ndaki önem (süreli kartlar önce: geçince kaybolurlar; yedek ve uyku her gün
+// geri geldiği için sonra). Günün seçimi o gün sabit kalır; seçilen kart kapatılırsa ya da işi yapılırsa o gün başka
+// koç kartı çıkmaz, sıradaki ertesi gün gelir. Sağlık ve güvenlik uyarıları bu sıraya girmez, her zaman görünür.
+export const KOC_SIRASI = ['kontrol', 'programBitis', 'erken', 'haftaBaslangic', 'yedek', 'uyku'];
+/** adaylar: o an gösterilebilecek kart kimlikleri; kayit: s.kocSira ({ t, id, son: { kimlik: tarih } }).
+ * Dönen: { id (gösterilecek kart ya da null), kayit (yeni durum; değişmediyse aynı nesne) }. Saf işlev. */
+export function kocSirasiSec(adaylar, kayit, bugun) {
+  const l = KOC_SIRASI.filter((id) => adaylar.includes(id));
+  if (kayit?.t === bugun) return { id: l.includes(kayit.id) ? kayit.id : null, kayit };
+  if (!l.length) return { id: null, kayit };
+  const son = kayit?.son || {};
+  const id = l.reduce((en, x) => ((son[x] || '') < (son[en] || '') ? x : en), l[0]);
+  // Yalnız hâlâ geçerli olabilecek son gösterim tarihleri saklanır (eski kimlikler birikmez)
+  return { id, kayit: { t: bugun, id, son: { ...Object.fromEntries(KOC_SIRASI.filter((x) => son[x]).map((x) => [x, son[x]])), [id]: bugun } } };
+}

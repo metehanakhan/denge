@@ -163,7 +163,8 @@ test('P1-2: 28. gün görevler bitmeden kart yok; 29.–35. günde var, 36. gün
   const b = pr.programBitisi(anahtar());
   assert.equal(b.kayitModu, true);
   assert.equal(b.kilo, null);
-  const kart = /data-program-bitis[\s\S]*?<\/section>/.exec(ciz(bugunV))?.[0] || '';
+  // Sıra 16 / K8: Bugün'de tek koç kartı kısa hâlde; kartın tam metni programBitisKarti'nde (dokununca açılan hâl)
+  const kart = /data-program-bitis[\s\S]*?<\/section>/.exec(pr.programBitisKarti(anahtar()))?.[0] || '';
   assert.match(metin(kart), /28 günün 28 gününde yazdın/);
   assert.doesNotMatch(metin(kart), /trend|bel\b|kg/i);
 });
@@ -339,7 +340,8 @@ test('P1-9: karışık (orta güven) harcama Bugün\'de "hesapta kullanılan" di
   const pl = calc.plan();
   assert.ok(pl.kontrol, 'demo profilinde haftalık kontrol var');
   if (pl.kontrol) {
-    store.guncelle((s) => { const k = s.kontroller.at(-1); k.goruldu = false; k.guven = 'orta'; });
+    // Sıra 16 / K8: Bugün'ün tek koç kartı haftalık kontrol, tam hâli açık (kısa kartta metin yok)
+    store.guncelle((s) => { const k = s.kontroller.at(-1); k.goruldu = false; k.guven = 'orta'; s.kocSira = { t: anahtar(), id: 'kontrol', son: {}, acik: true }; });
     assert.match(metin(ciz(bugunV)), /Hesapta kullanılan harcama ~/);
   }
   const ilerleme = await import('../js/views/ilerleme.js');

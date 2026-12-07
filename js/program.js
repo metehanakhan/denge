@@ -557,18 +557,23 @@ export function programBitisi(a = anahtar(), s = store.get()) {
   return { kayit, tamam, kilo, bel, kayitModu: false };
 }
 export function programBitisKarti(a = anahtar()) {
-  if (a !== anahtar()) return '';
+  const o = programBitisSecenek(a);
+  return o ? kocKarti(o) : '';
+}
+// Sıra 16 / K8: kartın kocKarti seçenekleri (Bugün'ün tek koç kartı sırası kısa hâlini bundan çizer)
+export function programBitisSecenek(a = anahtar()) {
+  if (a !== anahtar()) return null;
   const b = programBitisi(a);
-  if (!b) return '';
+  if (!b) return null;
   const rakam = (deger, birim, ad) => `<div><b>${deger}<small> ${birim}</small></b>${ad}</div>`;
   const kutular = b.kayitModu ? [rakam(b.kayit, '/ 28 gün', 'kayıt'), rakam(b.tamam, 'gün', 'tamamlandı')]
     : [b.kilo != null ? rakam(isaretli(b.kilo), 'kg', 'trend') : rakam(b.kayit, '/ 28 gün', 'kayıt'),
       b.bel != null ? rakam(isaretli(b.bel), 'cm', 'bel') : rakam(b.tamam, 'gün', 'tamamlandı')];
-  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: 'Bir ayda ne değişti', baslik: 'Programı bitirdin', sinif: 'program-bitis',
+  return { seviye: 'bilgi', simge: 'program', ust: 'Bir ayda ne değişti', baslik: 'Programı bitirdin', sinif: 'program-bitis',
     metin: b.kayitModu ? `28 günün ${b.kayit} gününde yazdın. Kayıtların doktorunla konuşurken işine yarar.`
       : `28 günün ${b.kayit} gününde yazdın. Bundan sonra haftalık rutin: her gün tartı ve kayıt, iki haftada bir ölçü.`,
     gorsel: `<div class="ikili-rakam kucuk">${kutular.join('')}</div>`, kapatilabilir: 'data-program-bitti-kapat',
-    eylemler: [{ ad: 'Tamam', birincil: true, attr: 'data-program-bitti-kapat' }], veri: 'data-program-bitis' });
+    eylemler: [{ ad: 'Tamam', birincil: true, attr: 'data-program-bitti-kapat' }], veri: 'data-program-bitis' };
 }
 
 // ---------- Program genel görünümü ----------

@@ -99,9 +99,15 @@ export async function isle(kaynak, kaynakW, kaynakH, ayna = false) {
 }
 
 // ---------- Yedek ----------
-const blobDataUrl = (b) => new Promise((coz) => { const r = new FileReader(); r.onload = () => coz(r.result); r.readAsDataURL(b); });
+// Blob → data: URL (Sıra 16: FileReader yerine arrayBuffer; aynı çıktı, Node testlerinde de çalışır). Yaptım fotoğrafları da kullanır.
+export async function blobDataUrl(b) {
+  const d = new Uint8Array(await b.arrayBuffer());
+  let s = '';
+  for (let i = 0; i < d.length; i += 0x8000) s += String.fromCharCode.apply(null, d.subarray(i, i + 0x8000));
+  return `data:${b.type || 'application/octet-stream'};base64,${btoa(s)}`;
+}
 // data: URL → Blob (elle çözülür; bu modül hiçbir ağ API'si kullanmaz)
-function dataUrlBlob(u) {
+export function dataUrlBlob(u) {
   const [bas, b64] = u.split(',');
   const tur = /data:([^;]+)/.exec(bas)?.[1] || 'image/jpeg';
   const ikili = atob(b64);
