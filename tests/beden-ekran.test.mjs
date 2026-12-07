@@ -98,8 +98,10 @@ test('Y-19: kartın meta satırında yalnız güven çipi ve (?); kaynak, tarih,
   let duzeltildi = false;
   const kartlar = E.kaynakKartlari(t, E.oner(t, s), 3, () => { duzeltildi = true; }, liste);
   assert.equal(kartlar.length, 3);
-  assert.match(kartlar[1].kucuk, /^looksize\.com, \d+ [A-ZÇĞİÖŞÜ][a-zçğıöşü]+/);
-  assert.match(kartlar[1].metin, /Üçüncü taraf derlemesi/);
+  // 7 Aralık: H&M erkek üst artık resmî sayfanın arşiv kopyasından (eskiden looksize.com derlemesi); yine "yaklaşık"
+  assert.match(kartlar[1].kucuk, /^www2\.hm\.com, \d+ [A-ZÇĞİÖŞÜ][a-zçğıöşü]+/);
+  assert.match(kartlar[1].metin, /2023 arşiv kopyası/);
+  assert.equal(t.dogrulandi, false);
   assert.equal(kartlar[1].eylem.ad, 'Kaynağı aç');
   assert.equal(kartlar.at(-1).eylem.ad, 'Tabloyu düzelt');
   kartlar.at(-1).eylem.calistir();
@@ -148,14 +150,14 @@ test('çapraz inceleme 2: doğal belle kaydedilmiş eski geçiş + pantolon beli
   assert.ok(!rozetKontrol().some((r) => r.id === 'beden-1'), 'rozet kaydedilmez');
   assert.equal(store.get().rozetler?.['beden-1'], undefined);
   assert.equal(b.gecisSurum, E.GECIS_SURUM);
-  assert.equal(b.gecis['lcw-e-pantolon'], 6, 'pantolon beliyle yeniden kaydedildi: 3XL (58)');
+  assert.equal(b.gecis['lcw-e-pantolon'], 5, 'pantolon beliyle yeniden kaydedildi: XXL (56) (resmî LCW bel 112 nominal, 108–116)');
   assert.equal(b.gecis['zara-e-ust'], 3, 'üst giyim kaydı göçte silinmez');
   assert.equal(b.gecis['koton-e-pantolon'], undefined, 'eski alt giyim kaydı silinir');
   // Göçten sonra gerçek küçülme yine kutlanır (saf hesapla denenir; pencere açılmaz)
   store.guncelle((s) => { s.olcum.push({ t: gunEkle(anahtar(), 1), pantolonBel: 104 }); });
   const { inenler } = E.gecisHesapla();
   // H&M pantolon tablosu 7 Aralık'ta eklendi (varsayılan favori): göçte kaydedilmişti, o da kutlanır
-  assert.deepEqual(inenler.map((x) => `${x.marka} ${x.tur} ${x.once} → ${x.sonra}`), ['H&M pantolon XXL → XL', 'LC Waikiki pantolon 3XL (58) → 2XL (56)']);
+  assert.deepEqual(inenler.map((x) => `${x.marka} ${x.tur} ${x.once} → ${x.sonra}`), ['H&M pantolon XXL → XL', 'LC Waikiki pantolon XXL (56) → XL (54)']);
   // Pantolon beli hiç yokken alt giyim kaydı yazılmaz
   kur({ gogus: 120, bel: 124 }, { beden: { gecisSurum: 2, gecis: {} } });
   assert.equal(E.gecisHesapla().gecis['lcw-e-pantolon'], undefined);

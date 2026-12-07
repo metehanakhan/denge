@@ -329,22 +329,7 @@ export const TABLOLAR = [
     not: 'Üçüncü taraf derlemesi (kadın); üst, gömlek, dış giyim, takım ve alt giyimde aynı tablo. Zara resmî tabloyu yalnız ürün sayfasında gösteriyor.',
   }, ZARA_K),
   // ---------- H&M (resmî sayfanın 2023 arşiv kopyası; güncel sayfa otomatik erişime kapalı) ----------
-  // DİKKAT (7 Aralık): bu tablonun değerleri H&M KADIN tablosunun harf birleşimi (looksize "female"; AB 32–62); aynı
-  // değerler aşağıda hm-k-ust. Resmî erkek değerleri HM_E'de; takvim ve ekran sınamaları bu sayılara bağlı olduğu için
-  // ayrı adımda değiştirilecek (docs/beden/KAYNAK_TABLOLAR.md, 7 Aralık notları).
-  {
-    id: 'hm-e-ust', marka: 'H&M', cins: 'e', tur: 'ust', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/handm',
-    not: 'H&M erkek; 4XL\'e kadar. Üçüncü taraf derlemesi, hm.com beden rehberiyle doğrulanmalı.',
-    bedenler: [
-      { ad: 'XXS', gogus: r(74, 78), bel: r(58, 62) }, { ad: 'XS', gogus: r(78, 82), bel: r(62, 66) },
-      { ad: 'S', gogus: r(82, 90), bel: r(66, 74) }, { ad: 'M', gogus: r(90, 98), bel: r(74, 82.5) },
-      { ad: 'L', gogus: r(98, 107), bel: r(82.5, 93) }, { ad: 'XL', gogus: r(107, 119), bel: r(93, 105) },
-      { ad: '2XL', gogus: r(119, 131), bel: r(105, 117.5) }, { ad: '3XL', gogus: r(131, 143), bel: r(117.5, 131.5) },
-      { ad: '4XL', gogus: r(143, 155), bel: r(131.5, 145.5) },
-    ],
-  },
-  ...turlere('hm-e', ['gomlek', 'dis', 'takim'], {
+  ...turlere('hm-e', ['ust', 'gomlek', 'dis', 'takim'], {
     marka: 'H&M', cins: 'e', dogrulandi: false, tarih: Y, kaynak: 'https://www2.hm.com/en_us/customer-service/sizeguide/men.html',
     not: 'H&M erkek resmî tablosu (üst, gömlek, ceket, blazer), 2023 arşiv kopyası; iki numaralı satırlar harf bedende birleştirildi. 4XL tabloda yok. Ürün sayfasındaki tabloya da bak.',
   }, HM_E),
@@ -486,66 +471,27 @@ export const TABLOLAR = [
     ],
   },
   // ---------- LC Waikiki (resmî) ----------
-  // lcw-e-ust ve lcw-e-pantolon 30 Kasım derlemesi; resmî tablo (LCW_E) sınamalar güncellenince bunların yerine geçmeli
-  {
-    id: 'lcw-e-ust', marka: 'LC Waikiki', cins: 'e', tur: 'ust', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/lc-waikiki',
-    not: 'Nominal göğüs ölçüleri (TR 28–42). Resmî lcw.com tablosu XS–L\'de daha küçük göğüs veriyor (XS 86, S 92, M 98), XL ve üstü aynı; ürün sayfasına da bak.',
-    bedenler: [
-      { ad: 'XS', no: 28, gogus: r(92) }, { ad: 'S', no: 30, gogus: r(96) }, { ad: 'M', no: 32, gogus: r(100) }, { ad: 'L', no: 34, gogus: r(104) },
-      { ad: 'XL', no: 36, gogus: r(110) }, { ad: '2XL', no: 38, gogus: r(118) }, { ad: '3XL', no: 40, gogus: r(126) }, { ad: '4XL', no: 42, gogus: r(134) },
-    ],
-  },
-  {
-    id: 'lcw-e-pantolon', marka: 'LC Waikiki', cins: 'e', tur: 'pantolon', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/lc-waikiki', not: 'Pantolon, jean ve şort için aynı tablo; iç boy verilmemiş. Resmî lcw.com tablosunda bel 83–136, basen 93–138 (XS–5XL).',
-    bedenler: [
-      { ad: 'XS (46)', bel: r(78, 80), kalca: r(94) }, { ad: 'S (48)', bel: r(82, 84), kalca: r(98) }, { ad: 'M (50)', bel: r(88, 90), kalca: r(102) },
-      { ad: 'L (52)', bel: r(92, 94), kalca: r(106) }, { ad: 'XL (54)', bel: r(98, 100), kalca: r(112) }, { ad: '2XL (56)', bel: r(104, 106), kalca: r(117) },
-      { ad: '3XL (58)', bel: r(110, 112), kalca: r(121) }, { ad: '4XL (60)', bel: r(116, 118), kalca: r(125) }, { ad: '5XL (62)', bel: r(122, 124), kalca: r(129) },
-    ],
-  },
-  ...turlere('lcw-e', ['gomlek', 'dis', 'takim'], {
+  ...turlere('lcw-e', ['ust', 'gomlek', 'dis', 'takim'], {
     marka: 'LC Waikiki', cins: 'e', dogrulandi: true, tarih: Y, kaynak: 'https://www.lcw.com/statik/beden-tablosu',
-    not: 'LCW resmî erkek beden tablosu (TR 46–62); gömlek, ceket, mont ve takım ürünleri aynı tabloyu açıyor. Nominal ölçüler; sınır komşu bedenlerin ortası.',
+    not: 'LCW resmî erkek beden tablosu (TR 46–62); tişört, gömlek, ceket, mont ve takım ürünleri aynı tabloyu açıyor. Nominal ölçüler; sınır komşu bedenlerin ortası.',
   }, LCW_E),
+  ...turlere('lcw-e', ['pantolon'], {
+    marka: 'LC Waikiki', cins: 'e', dogrulandi: true, tarih: Y, kaynak: 'https://www.lcw.com/statik/beden-tablosu',
+    not: 'LCW resmî erkek tablosunun bel ve basen sütunları (pantolon, jean, şort); iç boy 80–82 cm. Jean W numarası için ayrı cm tablosu yok.',
+  }, LCW_E.map((b, i) => ({ ...b, ad: `${b.ad} (${LCW_E_NO[i]})` }))),
   ...turlere('lcw-k', ['ust', 'gomlek', 'dis', 'pantolon', 'jean'], {
     marka: 'LC Waikiki', cins: 'k', dogrulandi: true, tarih: Y, kaynak: 'https://www.lcw.com/statik/beden-tablosu',
     not: 'LCW kadın beden tablosu (TR 32–54); gömlek ve jean ürünleri de bu tabloyu açıyor (jean W numarası için ayrı cm yok). İç boy 73–76 cm.',
   }, LCW_K),
   // ---------- Koton ----------
-  // koton-e-ust/gomlek/pantolon 30 Kasım derlemesi; resmî tablo (KOTON_E_UST/ALT) sınamalar güncellenince yerlerine geçmeli
-  {
-    id: 'koton-e-ust', marka: 'Koton', cins: 'e', tur: 'ust', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/koton', not: 'Koton aynı harfte LCW\'den küçük kalıp (4 cm adım). Resmî koton.com tablosu: göğüs aynı, bel 73–105 (3 cm geniş), yaka 34,5–46,5.',
-    bedenler: [
-      { ad: 'XXS', gogus: r(88), bel: r(70) }, { ad: 'XS', gogus: r(92), bel: r(74) }, { ad: 'S', gogus: r(96), bel: r(78) },
-      { ad: 'M', gogus: r(100), bel: r(82) }, { ad: 'L', gogus: r(104), bel: r(86) }, { ad: 'XL', gogus: r(108), bel: r(90) },
-      { ad: '2XL', gogus: r(112), bel: r(94) }, { ad: '3XL', gogus: r(116), bel: r(98) }, { ad: '4XL', gogus: r(120), bel: r(102) },
-    ],
-  },
-  {
-    id: 'koton-e-gomlek', marka: 'Koton', cins: 'e', tur: 'gomlek', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/koton', not: 'Yaka (boyun) sütunu üst tablodan.',
-    bedenler: [
-      { ad: 'XXS', boyun: r(33, 34), gogus: r(88) }, { ad: 'XS', boyun: r(35, 36), gogus: r(92) }, { ad: 'S', boyun: r(37, 38), gogus: r(96) },
-      { ad: 'M', boyun: r(39, 40), gogus: r(100) }, { ad: 'L', boyun: r(41, 42), gogus: r(104) }, { ad: 'XL', boyun: r(43, 44), gogus: r(108) },
-      { ad: '2XL', boyun: r(45, 46), gogus: r(112) }, { ad: '3XL', boyun: r(47, 48), gogus: r(116) }, { ad: '4XL', boyun: r(49, 50), gogus: r(120) },
-    ],
-  },
-  {
-    id: 'koton-e-pantolon', marka: 'Koton', cins: 'e', tur: 'pantolon', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/koton', not: 'Pantolon numarası bele göre (36–52). Resmî koton.com tablosunda bel 73–105, kalça aynı.',
-    bedenler: [
-      { ad: '36', bel: r(76), kalca: r(90) }, { ad: '38', bel: r(80), kalca: r(94) }, { ad: '40', bel: r(84), kalca: r(98) },
-      { ad: '42', bel: r(88), kalca: r(102) }, { ad: '44', bel: r(92), kalca: r(106) }, { ad: '46', bel: r(96), kalca: r(110) },
-      { ad: '48', bel: r(100), kalca: r(114) }, { ad: '50', bel: r(104), kalca: r(118) }, { ad: '52', bel: r(108), kalca: r(122) },
-    ],
-  },
-  ...turlere('koton-e', ['dis'], {
+  ...turlere('koton-e', ['ust', 'gomlek', 'dis'], {
     marka: 'Koton', cins: 'e', dogrulandi: true, tarih: Y, kaynak: 'https://www.koton.com/pamuklu-uzun-kollu-klasik-yaka-slim-fit-gomlek-siyah-4140461-1/',
-    not: 'Koton erkek üst giyim (ürün sayfasındaki "Beden Tablosu" görseli; ±2 cm). Ceket ve mont aynı tabloyu kullanıyor.',
+    not: 'Koton erkek üst giyim (ürün sayfasındaki "Beden Tablosu" görseli; ±2 cm). Gömlek, ceket ve mont aynı tablo; yaka tek değer. Denim üstte bel 4 cm düşük.',
   }, KOTON_E_UST),
+  ...turlere('koton-e', ['pantolon'], {
+    marka: 'Koton', cins: 'e', dogrulandi: true, tarih: Y, kaynak: 'https://www.koton.com/pamuklu-uzun-kollu-klasik-yaka-slim-fit-gomlek-siyah-4140461-1/',
+    not: 'Koton erkek alt giyim (TR 36–52); iç boy 80 cm.',
+  }, KOTON_E_ALT),
   {
     id: 'koton-e-jean', marka: 'Koton', cins: 'e', tur: 'jean', dogrulandi: true, tarih: Y,
     kaynak: 'https://www.koton.com/pamuklu-uzun-kollu-klasik-yaka-slim-fit-gomlek-siyah-4140461-1/',
@@ -573,18 +519,15 @@ export const TABLOLAR = [
     }),
   },
   // ---------- Mavi ----------
-  // mavi-e-jean 30 Kasım derlemesi; resmî mavi.com tablosu sınamalar güncellenince yerine geçmeli
   {
-    id: 'mavi-e-jean', marka: 'Mavi', cins: 'e', tur: 'jean', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'https://www.looksize.com/brand-size-chart/mavi',
-    not: 'W bel (inç). L iç boy: L30 ≈ 76 cm, L32 ≈ 81 cm, L34 ≈ 86 cm (inç çevirisi). Resmî mavi.com tablosu W28–W50, bel 72–126 cm, kalça ve L30–L40 boy veriyor.',
-    boylar: [{ ad: 'L30', inc: 30, icBacak: r(74, 79) }, { ad: 'L32', inc: 32, icBacak: r(79, 84) }, { ad: 'L34', inc: 34, icBacak: r(84, 89) }, { ad: 'L36', inc: 36, icBacak: r(89, 94) }],
-    bedenler: [
-      { ad: 'W28', inc: { bel: 28 }, bel: r(71) }, { ad: 'W29', inc: { bel: 29 }, bel: r(74) }, { ad: 'W30', inc: { bel: 30 }, bel: r(76) },
-      { ad: 'W31', inc: { bel: 31 }, bel: r(79) }, { ad: 'W32', inc: { bel: 32 }, bel: r(81) }, { ad: 'W33', inc: { bel: 33 }, bel: r(84) },
-      { ad: 'W34', inc: { bel: 34 }, bel: r(86) }, { ad: 'W36', inc: { bel: 36 }, bel: r(91) }, { ad: 'W38', inc: { bel: 38 }, bel: r(96) },
-      { ad: 'W40', inc: { bel: 40 }, bel: r(101) }, { ad: 'W42', inc: { bel: 42 }, bel: r(106) }, { ad: 'W44', inc: { bel: 44 }, bel: r(111) },
-    ],
+    id: 'mavi-e-jean', marka: 'Mavi', cins: 'e', tur: 'jean', dogrulandi: true, tarih: Y,
+    kaynak: 'https://www.mavi.com/beden-tablosu',
+    not: 'Mavi erkek jean (W28–W50; TR 38–60). Bel: doğal bel, nominal. Boy (iç bacak): L30 76, L32 81, L34 86, L36 91, L38 96,5, L40 101,5 cm.',
+    boylar: [[30, 76], [32, 81], [34, 86], [36, 91], [38, 96.5], [40, 101.5]].map(([l, c]) => ({ ad: `L${l}`, icBacak: r(c) })),
+    bedenler: sutunlu([28, 29, 30, 31, 32, 33, 34, 36, 38, 40, 42, 44, 46, 48, 50].map((w) => `W${w}`), {
+      bel: [72, 74, 77, 79, 82, 84, 87, 91, 96, 101, 106, 111, 116, 121, 126],
+      kalca: [93, 95, 98, 100, 104, 106, 109, 113, 118, 123, 128, 133, 138, 143, 148],
+    }),
   },
   ...turlere('mavi-e', ['ust', 'pantolon'], {
     marka: 'Mavi', cins: 'e', dogrulandi: true, tarih: Y, kaynak: 'https://www.mavi.com/beden-tablosu',
