@@ -489,6 +489,11 @@ export const FOODS = [
   { id: "asma-yapragi-salamura", ad: "Asma yaprağı (salamura, süzülmüş)", kat: "Sebze", k: 69, p: 4.27, c: 11.7, f: 1.97, l: 9.9, s: 2850, por: [["10 yaprak", 40], ["1 kavanoz (süzülmüş)", 300]] },
   // FDC 172791 "Phyllo dough": yufkaya en yakın kayıt.
   { id: "yufka", ad: "Yufka (taze)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["1 yufka", 120], ["Yarım yufka", 60]] },
+  // FDC 172791 "Phyllo dough": tel kadayıf (kataifi, "shredded phyllo") TürKomp'ta ve USDA SR'de ayrı kayıt olarak yok; aynı un-su
+  // hamurundan yapıldığı için en yakın kayıt. Markalı FDC ürünü (Athens Kataifi, etiket 55 g'da 120 kcal ≈ 218 kcal/100 g) daha
+  // nemli; kaloriyi düşük göstermemek için yüksek olan yufka değeri alındı. İlk porsiyon 500 g (~1.500 kcal): öğün önerisi
+  // (oneri.js, ilk porsiyon ≤ 750 kcal) çiğ hamuru akşam yemeği diye önermez.
+  { id: "tel-kadayif", ad: "Tel kadayıf (hamur, çiğ)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["500 g paket", 500], ["250 g paket", 250]] },
   // FDC 169975 "Cabbage, raw".
   { id: "lahana-cig", ad: "Beyaz lahana (çiğ)", kat: "Sebze", k: 25, p: 1.28, c: 5.8, f: 0.1, l: 2.5, s: 18, por: [["1 yaprak", 30], ["1 orta lahana", 900]] },
   // FDC 168448 "Pumpkin, raw".
