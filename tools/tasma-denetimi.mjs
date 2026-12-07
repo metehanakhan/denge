@@ -40,6 +40,10 @@ export const YERLER = [
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
   // Beden asistanı: tür çipleri sona kaymış hâlde (jean) ve giysi ölçüsü girme alt penceresi (Z6-F1)
   ['beden-jean', 'daha', ac('/js/bedenEkran.js', "m.bedenAsistaniAc({ tur: 'jean' })")],
+  // Beden cilası: aranan markada beden yok (mezura dışarıda, alternatif çipleri) ve tüm markalar listesi
+  ['beden-ara-zara', 'daha', ac('/js/bedenEkran.js', "m.bedenAsistaniAc({ tur: 'ust', marka: 'Zara' })")],
+  // Hızlı menüden (+) "Bu ürüne bak": asistan açılmadan doğrudan alt sayfa
+  ['beden-urune-bak-hizli', 'bugun', ac('/js/bedenEkran.js', "await m.urunBakAc('ust')")],
   ...['omuzGenisligi', 'kolBoyu', 'disBacak'].map((g) => [`beden-giysi-${g}`, 'daha', ac('/js/bedenEkran.js', `m.giysiOlcuAc('${g}')`)]),
   // Z6-F5: "Beden takvimi" alt sayfası (tür başına zaman şeridi; yeni profilde şeritler gizli)
   ['beden-takvim', 'daha', ac('/js/bedenEkran.js', 'm.bedenTakvimiAc()')],
