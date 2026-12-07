@@ -111,7 +111,7 @@ export const YEMEK_GORSELLERI = {
   tarhana: { alt: 'Beyaz tabakta tarhana çorbası, tam üstten', foto: 'Reinhard Kraasch', lisans: 'CC BY-SA 4.0' },
   'iskembe-corbasi': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
   'dugun-corbasi': { alt: 'Kâsede yumurtalı çorba, tam üstten', foto: 'Jahra Tasfia Reza', temsili: true },
-  'kelle-paca': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'kelle-paca': { dosya: 'haslama-et' }, // temsilî: etli et suyu çorbası
   'coban-salata': { alt: 'Beyaz tabakta çoban salata, limonla, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
   'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
@@ -354,6 +354,10 @@ export const YEMEK_GORSELLERI = {
   'tavuk-gogsu-izgara': { dosya: 'tavuk-but-izgara' }, // temsilî: ızgara tavuk
   'tulum-peyniri': { dosya: 'beyaz-peynir' }, // temsilî: beyaz peynir
   yufka: { dosya: 'lavas' }, // temsilî: tabakta lavaş
+  'dana-kusbasi': { dosya: 'tas-kebabi' }, // temsilî: etli yahni
+  kaju: { dosya: 'karisik-kuruyemis' }, // temsilî: karışık kuruyemiş
+  'hindi-gogsu': { dosya: 'hindi-fume' }, // temsilî: dilimli füme et
+  labne: { dosya: 'haydari' }, // temsilî: naneli süzme yoğurt
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır

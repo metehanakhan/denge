@@ -46,7 +46,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `lor-yagsiz` | Yağsız lor | fotoğraflı | — | foto ✓ |
 | `tulum-peyniri` | Tulum peyniri | fotoğraflı | — | foto ✓ |
 | `dil-peyniri` | Dil peyniri | fotoğraflı | — | foto bekliyor |
-| `labne` | Labne | fotoğraflı | — | foto bekliyor |
+| `labne` | Labne | fotoğraflı | — | foto ✓ |
 | `siyah-zeytin` | Siyah zeytin | fotoğraflı | — | foto ✓ |
 | `yesil-zeytin` | Yeşil zeytin | fotoğraflı | — | foto ✓ |
 | `bal` | Bal | fotoğraflı | — | foto ✓ |
@@ -119,7 +119,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `tavuk-kanat` | Tavuk kanat (ızgara) | fotoğraflı | — | foto ✓ |
 | `tavuk-sis` | Tavuk şiş | tarifli | `tavuk-sis` | tarif ✓, foto ✓ |
 | `tavuk-pirzola` | Tavuk pirzola (ızgara) | fotoğraflı | — | foto ✓ |
-| `hindi-gogsu` | Hindi göğsü (ızgara/haşlama) | fotoğraflı | — | foto bekliyor |
+| `hindi-gogsu` | Hindi göğsü (ızgara/haşlama) | fotoğraflı | — | foto ✓ |
 | `kuzu-pirzola` | Kuzu pirzola (ızgara) | fotoğraflı | — | foto ✓ |
 | `kuzu-tandir` | Kuzu tandır | fotoğraflı | — | foto bekliyor |
 | `kuzu-sis` | Kuzu şiş kebap | fotoğraflı | — | foto bekliyor |
@@ -127,7 +127,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `dana-kiyma` | Dana kıyma (pişmiş, orta yağlı) | fotoğraflı | — | foto ✓ |
 | `dana-kiyma-yagsiz` | Dana kıyma (pişmiş, yağsız) | fotoğraflı | — | foto ✓ |
 | `dana-biftek` | Dana bonfile / biftek (ızgara) | fotoğraflı | — | foto ✓ |
-| `dana-kusbasi` | Dana kuşbaşı (sote/haşlama) | fotoğraflı | — | foto bekliyor |
+| `dana-kusbasi` | Dana kuşbaşı (sote/haşlama) | fotoğraflı | — | foto ✓ |
 | `haslama-et` | Haşlama et (sebzeli) | tarifli | — | tarif ✓, foto ✓ |
 | `doner-et` | Et döner (porsiyon eti) | fotoğraflı | — | foto ✓ |
 | `doner-tavuk` | Tavuk döner (porsiyon eti) | fotoğraflı | — | foto ✓ |
@@ -233,7 +233,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `dugun-corbasi` | Düğün çorbası | tarifli | — | tarif ✓, foto ✓ |
 | `brokoli-corbasi` | Brokoli çorbası (sütlü) | tarifli | — | tarif ✓, foto ✓ |
 | `mantar-corbasi` | Mantar çorbası (kremalı) | tarifli | — | tarif ✓, foto ✓ |
-| `kelle-paca` | Kelle paça çorbası | tarifli | — | tarif ✓, foto bekliyor |
+| `kelle-paca` | Kelle paça çorbası | tarifli | — | tarif ✓, foto ✓ |
 
 ## Sebze (51: 18 tarifli, 33 fotoğraflı)
 
@@ -447,7 +447,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `badem` | Badem | fotoğraflı | — | foto ✓ |
 | `antep-fistigi` | Antep fıstığı (kavrulmuş, tuzlu) | fotoğraflı | — | foto ✓ |
 | `yer-fistigi` | Yer fıstığı (kavrulmuş, tuzlu) | fotoğraflı | — | foto ✓ |
-| `kaju` | Kaju | fotoğraflı | — | foto bekliyor |
+| `kaju` | Kaju | fotoğraflı | — | foto ✓ |
 | `karisik-kuruyemis` | Karışık kuruyemiş | fotoğraflı | — | foto ✓ |
 | `leblebi` | Leblebi (çifte kavrulmuş, tuzsuz) | fotoğraflı | — | foto ✓ |
 | `leblebi-tuzlu` | Leblebi (tuzlu kavrulmuş) | fotoğraflı | — | foto ✓ |

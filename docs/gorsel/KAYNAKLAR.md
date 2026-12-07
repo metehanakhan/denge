@@ -254,6 +254,11 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `gozleme-patatesli` | `gozleme-peynirli` fotoğrafı | fotoğrafta peynirli gözleme |
 | `gozleme-ispanakli` | `gozleme-peynirli` fotoğrafı | fotoğrafta peynirli gözleme |
 | `yufka` | `lavas` fotoğrafı | fotoğrafta tabakta lavaş |
+| `dana-kusbasi` | `tas-kebabi` fotoğrafı | fotoğrafta etli yahni |
+| `kelle-paca` | `haslama-et` fotoğrafı | fotoğrafta etli et suyu çorbası |
+| `kaju` | `karisik-kuruyemis` fotoğrafı | fotoğrafta karışık kuruyemiş |
+| `hindi-gogsu` | `hindi-fume` fotoğrafı | fotoğrafta dilimli füme et |
+| `labne` | `haydari` fotoğrafı | fotoğrafta naneli süzme yoğurt |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
