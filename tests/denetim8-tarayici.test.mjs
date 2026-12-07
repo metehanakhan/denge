@@ -282,7 +282,7 @@ test('C28: kart altı ikili kalıp tek satır, genişlik içeriğe göre; açık
   }
 });
 test('C29: kan tahlili satırında sayı rozeti yok; durum yazıyla ("N değer yüksek")', { skip: atla }, async () => {
-  await olcumAc('demo');
+  await profilAc('demo', 'vucut?bolum=saglik'); // Ö TUR 1: kan tahlili Sağlık bölümünde
   const r = await js(`const s = document.querySelector('[data-saglik-ac="tahlil"]'); return { rozet: !!s.querySelector('.rozet'), metin: s.innerText };`);
   assert.ok(!r.rozet, 'rozet kaldırıldı');
   assert.match(r.metin, /\d+ değer (yüksek|düşük)|değerler iyi/);

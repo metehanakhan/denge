@@ -277,7 +277,7 @@ export function render(kok) {
     <section class="kart" data-tur="kompozisyon">
       <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${soru('belboy')}</h2></div>
       ${bb ? `
-        <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>
+        <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi" data-birimsiz="oran">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>
         ${belBoyOlcegi(bb.v)}
         <p class="vk-cumle" data-bel-hedefi>${son.bel > belHedef ? `Hedef 0,5: belin ${sayi(belHedef)} cm. <b>${ondalik(son.bel - belHedef)} cm kaldı.</b>` : `Hedefin altındasın; belini böyle koru.`}</p>`
       : `<p class="ikincil">En güvenilir gösterge bel / boy oranı. ${olcBag('bel', 'Belini ölç')}</p>`}
@@ -343,7 +343,7 @@ export function render(kok) {
   turKontrol('vucut');
   if (sp) setTimeout(() => saglikAc(sp), 80);
   if (po) setTimeout(() => bolgeAc(TEMEL_BOLGELER[0], { sirali: true, liste: TEMEL_BOLGELER }), 80);
-  if (pm) setTimeout(() => import('../bedenEkran.js').then((m) => m.magazaAc()), 80); // Z1b kısayol
+  if (pm) setTimeout(pm, 80);
   kok.onkeydown = (e) => {
     // Bölüm çubuğu: sol / sağ ok, Home / End (WAI-ARIA sekme kalıbı)
     const t = e.target.closest?.('[role="tab"][data-olcum-bolum]');
@@ -366,7 +366,8 @@ let bolum = 'olculer';
 let sp = null, po = null, pm = null;
 // Rota parametreleri bölümü seçer: ?saglik=… ve ?bolum=saglik → Sağlık, ?magaza=1 → Beden, ?olcu=1 → Ölçüler
 function bolumSec() {
-  sp = ortak.parametre('saglik'); po = ortak.parametre('olcu'); pm = ortak.parametre('magaza');
+  sp = ortak.parametre('saglik'); po = ortak.parametre('olcu');
+  pm = ortak.parametre('magaza') && (() => import('../bedenEkran.js').then((m) => m.magazaAc())); // Z1b kısayol
   const pb = ortak.parametre('bolum');
   if (BOLUMLER.some((x) => x.id === pb)) bolum = pb;
   if (sp) bolum = 'saglik';
@@ -434,7 +435,7 @@ function kuvvetKarti() {
       <div class="kart-bas">${ikon('kuvvet')}<h2>Ev kuvvet programı ${soru('kuvvet')}</h2></div>
       ${h ? `<div class="satir arasi"><span class="ikincil kucuk">${h}. hafta / 8</span><b>Bu hafta ${bitti}/${p.gun} antrenman</b></div>
         <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
-        : `<p class="ikincil">Haftada ${p.gun} gün, 20 dakika${bas ? ` · ${tarihYaz(bas, true)} başlar` : ''}</p>`}
+        : `<p class="ikincil">Haftada ${p.gun} gün, 20 dakika.${bas ? ` ${tarihYaz(bas, true)} başlar.` : ''}</p>`}
       ${kayitModu() ? `<p class="satir" style="gap:var(--b-2);margin-top:var(--b-2)" data-kuvvet-doktor>${ikon('kalp', 'k')}<b>${KAYIT.kuvvet}</b></p>` : ''}
       <div class="ikili-eylem" style="margin-top:var(--b-3)">
         <button class="dugme hayalet" data-kuvvet-hareketler>Hareketler</button>
