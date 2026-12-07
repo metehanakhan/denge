@@ -314,10 +314,10 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/strands-of-ground-meat-7284305/ | Alexas Fotos | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License | malzeme setiyle aynı fotoğraf; arkadaki peçete silindi (tools/urun-parca-sil.py) |
 | `img/yemek/havuc.webp` | `havuc` | https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Dziana Hasanbekava | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | https://www.pexels.com/photo/raw-chicken-on-white-ceramic-plate-5769381/ | Leeloo The First | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/marul.webp` | `marul` | https://www.pexels.com/photo/fresh-green-lettuce-in-a-white-square-bowl-11287049/ | This Life's Illusions | Pexels License | malzeme setiyle aynı fotoğraf |
@@ -360,7 +360,7 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kabak-cekirdegi.webp` | `kabak-cekirdegi` | https://www.pexels.com/photo/roasted-pumpkin-seeds-7420424/ | Vie Studio | Pexels License | Kabak çekirdeği (içi), tek ürün |
 | `img/yemek/cips.webp` | `cips` | https://www.pexels.com/photo/potato-chips-479628/ | icon0 com | Pexels License | Patates cipsi, tek ürün |
 | `img/yemek/biskuvi.webp` | `biskuvi` | https://www.pexels.com/photo/star-shaped-cookies-on-white-surface-9421572/ | Леся Терехова | Pexels License | temsilî: fotoğrafta yıldız kurabiye |
-| `img/yemek/pirinc-patlagi.webp` | `pirinc-patlagi` | https://www.pexels.com/photo/rice-wafers-stack-17453032/ | Mari M | Pexels License | Pirinç patlağı, tek ürün |
+| `img/yemek/pirinc-patlagi.webp` | `pirinc-patlagi` | https://www.pexels.com/photo/close-up-photograph-of-rice-cakes-6103070/ | Eva Bronzini | Pexels License | Pirinç patlağı, tek ürün |
 | `img/yemek/protein-bar.webp` | `protein-bar` | https://www.pexels.com/photo/close-up-photo-of-chocolate-with-nuts-13111782/ | Towfiqu barbhuiya | Pexels License | temsilî: fotoğrafta fındıklı çikolata |
 | `img/yemek/kefir.webp` | `kefir` | https://www.pexels.com/photo/a-glass-of-fresh-milk-on-a-white-surface-4324320/ | Engin Akyurt | Pexels License | temsilî: bardakta süt görünümü |
 | `img/yemek/beyaz-peynir.webp` | `beyaz-peynir` | https://www.pexels.com/photo/dairy-food-cubes-on-plate-19460144/ | Patrick | Pexels License | Beyaz peynir (tam yağlı), tek ürün |
@@ -444,7 +444,7 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
 | `img/yemek/kuzu-sis.webp` | `kuzu-sis` | https://www.pexels.com/photo/kebabs-on-top-of-green-vegetables-and-sliced-tomatoes-6419704/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta şiş kebap, eti belirsiz |
 | `img/yemek/sucuk.webp` | `sucuk` | https://www.pexels.com/photo/cooked-food-on-round-ceramic-plate-7276769/ | Ahmed Bhutta | Pexels License | temsilî: fotoğrafta ızgara ince sucuk/sosis |
-| `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Tabakta közlenmiş patlıcan, tam üstten |
+| `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Közlenmiş patlıcan, tam üstten |
 | `img/yemek/salgam.webp` | `salgam` | https://www.pexels.com/photo/a-purple-colored-drink-with-ice-cubes-in-a-glass-12987518/ | Srattha Nualsate | Pexels License | temsilî: fotoğrafta mor renkli içecek |
 | `img/yemek/kasar-peyniri.webp` | `kasar-peyniri` | https://www.pexels.com/photo/cheese-in-paper-24871698/ | Arda Anil | Pexels License | temsilî: fotoğrafta delikli sarı peynir |
 | `img/yemek/raki.webp` | `raki` | https://www.pexels.com/photo/glass-of-hot-drink-with-anise-5946641/ | Charlotte May | Pexels License | temsilî: fotoğrafta anasonlu sıcak içecek |
@@ -457,6 +457,8 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/balik-ekmek.webp` | `balik-ekmek` | https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG | Benreis | CC BY 3.0 | Balık ekmek, tek ürün |
 | `img/yemek/hardal.webp` | `hardal` | https://commons.wikimedia.org/wiki/File:Bitterballen_with_Dijon_mustard_-_Taproom_%E2%80%98t_Blauwe_Theehuis_2024-11-26.jpg | Andy Li | CC0 | Fotoğraftaki sos kabı kırpıldı, eğik çekim dikeyde esnetildi |
 | `img/yemek/kaymak.webp` | `kaymak` | https://commons.wikimedia.org/wiki/File:Cream_tea_scone_at_Highdown_Gardens,_Worthing,_West_Sussex,_England.jpg | Acabashi | CC BY-SA 4.0 | temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı |
+| `img/yemek/dil-peyniri.webp` | `dil-peyniri` | https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg | E4024 | CC BY-SA 4.0 | 7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu) |
+| `img/yemek/tahin-helvasi.webp` | `tahin-helvasi` | https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg | E4024 | CC BY-SA 4.0 | 7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu) |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 
@@ -503,16 +505,17 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 | `img/yemek/patates-salatasi.webp` | `patates-salatasi` | https://commons.wikimedia.org/wiki/File:German_potato_salad.jpg | jules | CC BY 2.0 | temsilî: fotoğrafta pastırmalı patates salatası |
 | `img/yemek/kumpir.webp` | `kumpir` | https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg | Andy Li | CC0 | temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates |
 | `img/yemek/irmik-helvasi.webp` | `irmik-helvasi` | https://commons.wikimedia.org/wiki/File:Irmik_helvas%C4%B1_in_Ankara.jpg | E4024 | CC BY-SA 4.0 | Tabakta irmik helvası, tam üstten |
-| `img/yemek/dil-peyniri.webp` | `dil-peyniri` | https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg | E4024 | CC BY-SA 4.0 | Tabakta dil peyniri, tam üstten |
 | `img/yemek/kuskus.webp` | `kuskus` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Algerian_dairy_couscous_with_turnips_and_fava_beans.jpg | HaJunkiyada | CC BY-SA 4.0 | Tabakta kuskus, tam üstten |
 | `img/yemek/kuzu-tandir.webp` | `kuzu-tandir` | https://commons.wikimedia.org/wiki/File:Kuzu_f%C4%B1r%C4%B1n_(incik).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğrafta fırında kuzu |
 | `img/yemek/kuzu-ciger.webp` | `kuzu-ciger` | https://commons.wikimedia.org/wiki/File:Ci%C4%9FerTavaEdirne.JPG | CeeGee | CC BY-SA 4.0 | Tabakta ciğer tava, tam üstten |
 | `img/yemek/kuru-uzum.webp` | `kuru-uzum` | https://commons.wikimedia.org/wiki/File:2023_Rodzynki_(1).jpg | Jacek Halicki | CC BY-SA 4.0 | Tabakta kuru üzüm, tam üstten |
-| `img/yemek/tahin-helvasi.webp` | `tahin-helvasi` | https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg | E4024 | CC BY-SA 4.0 | Tabakta tahin helvası, tam üstten |
 | `img/yemek/mayonez.webp` | `mayonez` | https://commons.wikimedia.org/wiki/File:Homemade_mayonnaise_(4059871654).jpg | Stacy Spensley | CC BY 2.0 | Cam kâsede mayonez, tam üstten |
 | `img/yemek/soya-sosu.webp` | `soya-sosu` | https://commons.wikimedia.org/wiki/File:Soy_sauce_2.jpg | 국립국어원 | CC BY-SA 2.0 kr | Cam kâsede soya sosu, tam üstten |
 | `img/yemek/domates-salcasi.webp` | `domates-salcasi` | https://commons.wikimedia.org/wiki/File:Tomato_Industrial_Museum_D._Nomikos_-_Santorini_tomato_paste.jpg | Lajmmoore | CC BY-SA 4.0 | Kâsede domates salçası, tam üstten |
 | `img/yemek/kuru-fasulye-cig.webp` | `kuru-fasulye-cig` | https://commons.wikimedia.org/wiki/File:Dried_sorana_beans.jpg | Valereee | CC BY-SA 4.0 | Tabakta kuru fasulye, tam üstten |
+
+
+`dil-peyniri` ve `tahin-helvasi` 7 Aralık'ta aynı fotoğraflarla ürün setine taşındı (daire kesim yerine dekupe); kayıtları "Ürün seti" tablosunda.
 
 ## Malzeme seti (G5), indirme tarihi 6 Aralık 2026
 
@@ -537,7 +540,7 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 | `img/malzeme/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License |
 | `img/malzeme/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License |
 | `img/malzeme/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License |
-| `img/malzeme/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/grind-meat-in-glass-bowl-128401/ | Angele J | Pexels License |
+| `img/malzeme/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/strands-of-ground-meat-7284305/ | Alexas Fotos | Pexels License |
 | `img/malzeme/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License |
 | `img/malzeme/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License |
 | `img/malzeme/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License |
@@ -558,3 +561,11 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 ## Zeminler
 
 `img/yemek/zemin-koyu.webp` (gece: sıcak koyu taş) ve `img/yemek/zemin-acik.webp` (gün: keten) fotoğraf değil; `tools/gorsel-hazirla.py` sabit tohumlu gürültüden üretir. Lisans gerekmez. Koordinatör onayı bekliyor.
+
+## Boş tabak tabanı düzeltmesi (7 Aralık 2026)
+
+Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi görünüyordu. Aşağıdaki 14 görselde yemek tabaktan ayrıldı ve kadrajı dolduracak biçimde büyütüldü (uzun kenar %80, en çok 1,6 kat): `tools/tabak-doldur.py`. Kaynak fotoğraflar, fotoğrafçılar ve lisanslar yukarıdaki satırlarla aynı; uyarlama yalnız kırpma ve ölçek (CC BY-SA olanlar aynı lisansla). Önce/sonra: `docs/tasarim/onay/gorsel/foto-bos-tabak-koyu.jpg`, `foto-bos-tabak-acik.jpg`.
+
+`somon-izgara`, `krem-peynir`, `tulumba`, `trilece`, `kadayif`, `tost-karisik`, `cheesecake`, `lavas`, `sosisli-sandvic`, `yulaf-lapasi`, `pisi`, `sekerpare`, `patlican-kizartmasi`, `patlican-kozlenmis`.
+
+Bakılıp değiştirilmeyenler: `kazandibi` (kesimde kaşık da kalıyordu), `profiterol` (sos lekesi dağınık kesiliyor), `dondurma` ve `muhallebi` (kâse zaten dolu).

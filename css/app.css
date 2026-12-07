@@ -53,6 +53,7 @@
   --kart-cerceve: 1px solid rgb(255 255 255 / .07);
   --kart-golge: inset 0 1px 0 rgb(255 255 255 / .06);
   --kart-bulanik: blur(12px);
+  --foto-zemin: radial-gradient(ellipse 70% 70% at 50% 46%, #232B40 0%, #1A2034 62%, #171D2F 100%); /* fotoğraf zemini: temanın laciverti, ortası hafif açık */
   --menu-zemin: #141A2C;
   --sekme-soluk: #8E98AE;
   --sayi-agirlik: 300;             /* büyük rakam ince */
@@ -615,13 +616,36 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 
 /* Hazır menüler */
 .menu-tanitim { background: var(--yuzey); }
-.menu-kart { display: grid; gap: var(--b-2); text-align: left; width: 100%; padding: var(--b-4) var(--b-4); border-radius: var(--r-kucuk); border: 1px solid var(--cizgi); background: rgb(var(--k-zemin) / .45); color: inherit; position: relative; }
+.menu-kart { display: grid; text-align: left; width: 100%; padding: 0; overflow: hidden; border-radius: var(--r-kucuk); border: 1px solid var(--cizgi); background: rgb(var(--k-zemin) / .45); color: inherit; position: relative; }
 .menu-kart:active { transform: scale(.99); }
-.menu-kart b { color: var(--metin-guclu); font-size: var(--y-16); }
-.menu-kart .rozet { justify-self: start; }
-.menu-ogunler { display: flex; flex-wrap: wrap; gap: var(--b-1) var(--b-3); font-size: var(--y-12); color: var(--metin-2); }
-.menu-ogunler b { font-size: var(--y-12); color: var(--metin); }
-.menu-toplam { position: absolute; top: 14px; right: 16px; font-weight: 800; color: var(--vurgu-yazi); font-size: var(--y-14); }
+/* Hazır menü görseli: günün üç ana tabağı yan yana, ortadaki öne ve büyük; zemin fotoğraf zeminiyle aynı (iki temada tek) */
+.mk-sahne { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 1; background: var(--foto-zemin); overflow: hidden; }
+.mk-tabaklar { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.mk-tabaklar img { width: 37%; height: auto; aspect-ratio: 1; margin-inline: -4.5%; position: relative; }
+.mk-tabaklar img:nth-child(2) { width: 45%; z-index: 1; }
+.mk-tur, .menu-toplam { position: absolute; top: var(--b-2); z-index: 2; padding: 2px var(--b-2); border-radius: var(--r-tam); background: rgb(0 0 0 / .55); color: #fff; font-size: .75rem; font-weight: 700; }
+.mk-tur { left: var(--b-2); }
+.menu-toplam { right: var(--b-2); font-variant-numeric: tabular-nums; }
+.mk-govde { display: grid; gap: var(--b-1); padding: var(--b-3) var(--b-4) var(--b-4); }
+.mk-govde > b { color: var(--metin-guclu); font-size: var(--y-16); }
+.mk-govde > .kucuk { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.menu-ogunler { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b-2); margin-top: var(--b-2); padding-top: var(--b-2); border-top: 1px solid var(--ince); font-size: .6875rem; color: var(--metin-2); }
+.menu-ogunler > span { display: grid; gap: 1px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-ogunler b { font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+/* Tanıtım kartında küçük sahne */
+.mt-sahne { aspect-ratio: 3 / 1; margin-top: var(--b-3); border-radius: var(--r-kucuk); }
+.mt-sahne .mk-tabaklar { position: absolute; inset: 0; }
+.mt-sahne .mk-tabaklar img { width: auto; height: 84%; margin-inline: -3%; }
+.mt-sahne .mk-tabaklar img:nth-child(2) { width: auto; height: 100%; }
+/* Menü ayrıntısı: üç ana tabak, altında öğün ve kalori */
+.md-sahne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); padding: var(--b-3) var(--b-2) var(--b-2); margin-bottom: var(--b-3); border-radius: var(--r-kucuk); background: var(--foto-zemin); }
+.md-tabak { display: grid; justify-items: center; gap: var(--b-1); min-width: 0; }
+.md-tabak img { width: 100%; height: auto; aspect-ratio: 1; }
+.md-etiket { display: grid; justify-items: center; font-size: .6875rem; color: var(--metin-2); line-height: 1.25; }
+.md-etiket b { font-size: var(--y-12); color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+/* Listede küçük yemek fotoğrafı (menü ayrıntısı, öneriler) */
+.kf { flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: var(--foto-zemin); }
+.kf img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.12); }
 
 /* El ölçüsü */
 .el-cip { display: inline-flex; align-items: center; gap: var(--b-2); border-style: dashed; }
@@ -945,6 +969,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
   --kart-cerceve: 0 solid transparent;
   --kart-golge: 0 6px 18px rgb(20 40 30 / .06);
   --kart-bulanik: none;
+  --foto-zemin: radial-gradient(ellipse 70% 70% at 50% 46%, #FFFFFF 0%, #F3F6F4 62%, #ECF0EE 100%);
   --menu-zemin: #FFFFFF;
   --sekme-soluk: #66736E;
   --sayi-agirlik: 800;             /* büyük rakam kalın */
@@ -2675,8 +2700,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .bh-paylas { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--b-2); }
 /* ---------- Besin ayrıntı ve adım adım pişir (G penceresi; KOC_PAKETI §5.1, §5.5) ---------- */
 /* Yemek fotoğrafı saydam (tabak + gölge); zemin temaya göre: gece sıcak koyu taş, gün keten. Tek dosya iki temada. */
-.ba-kapak { position: relative; margin: 0 calc(-1 * var(--b-5)); aspect-ratio: 16 / 10; overflow: hidden; background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
-:root[data-tema="acik"] .ba-kapak { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
+.ba-kapak { position: relative; margin: 0 calc(-1 * var(--b-5)); aspect-ratio: 16 / 10; overflow: hidden; background: var(--foto-zemin); }
 /* G2b-d: tabak bütün görünsün. Fotoğraf kare, tabak karenin %78'i; resim kadraj yüksekliğinin %118'i → tabak kadrajın %92'si, yanlar zemin dokusu */
 .ba-kapak img { position: absolute; left: 50%; top: 50%; height: 118%; width: auto; aspect-ratio: 1; max-width: none; transform: translate(-50%, -50%); }
 /* Fotoğrafçı yazısı: lisans gereği var ama göze girmez (kullanıcı isteği: çok küçük, silik) */
@@ -2738,8 +2762,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .tarif-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--b-4) var(--b-3); }
 .tarif-kart { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; color: var(--metin); }
 .tarif-kart:active { transform: scale(.98); }
-.tk-foto { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--r-1); overflow: hidden; margin-bottom: var(--b-1); background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
-:root[data-tema="acik"] .tk-foto { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
+.tk-foto { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--r-1); overflow: hidden; margin-bottom: var(--b-1); background: var(--foto-zemin); }
 .tk-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tk-kcal { position: absolute; right: var(--b-2); top: var(--b-2); padding: 2px var(--b-2); border-radius: var(--r-tam); background: rgb(0 0 0 / .55); color: #fff; font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tarif-kart b { font-weight: 640; color: var(--metin-guclu); font-size: var(--y-14); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2755,8 +2778,7 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .tabak-cizim .tc-catal { stroke: rgb(255 255 255 / .55); stroke-width: 2.2; }
 :root[data-tema="acik"] .tabak-cizim .tc-catal { stroke: rgb(60 48 36 / .45); }
 /* G5: malzeme fotoğrafı (ortak set) yuvarlakta, yemek setiyle aynı zemin */
-.ba-mf.foto { overflow: hidden; background: #2E2824 url(../img/yemek/zemin-koyu.webp) center / cover; }
-:root[data-tema="acik"] .ba-mf.foto { background: #EEE7DB url(../img/yemek/zemin-acik.webp) center / cover; }
+.ba-mf.foto { overflow: hidden; background: var(--foto-zemin); }
 .ba-mf.foto img { width: 100%; height: 100%; display: block; }
 /* "Yaptım" fotoğrafı (§5.1): kullanıcının fotoğrafı kadrajı doldurur, stok fotoğraf ve tabak çizimi gizlenir */
 .ba-kapak img.yaptim { position: absolute; inset: 0; width: 100%; height: 100%; transform: none; object-fit: cover; }

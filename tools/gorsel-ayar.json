@@ -251,7 +251,7 @@
         0.383
       ],
       "ek": false,
-      "alt": "Beyaz tabakta çilekli yulaf lapası, tam üstten"
+      "alt": "Çilekli yulaf lapası, tam üstten"
     },
     {
       "id": "yulafli-kahvalti-kasesi",
@@ -275,7 +275,7 @@
         0.483
       ],
       "ek": false,
-      "alt": "Tabakta bir dilim vişneli cheesecake, tam üstten"
+      "alt": "Bir dilim vişneli cheesecake, tam üstten"
     },
     {
       "id": "waffle",
@@ -383,7 +383,7 @@
         0.257
       ],
       "ek": false,
-      "alt": "Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten"
+      "alt": "Peynirli ve jambonlu karışık tost, tam üstten"
     },
     {
       "id": "mevsim-salata",
@@ -491,7 +491,7 @@
         0.4049
       ],
       "ek": false,
-      "alt": "Beyaz tabakta iki sosisli sandviç, tam üstten"
+      "alt": "İki sosisli sandviç, tam üstten"
     },
     {
       "id": "et-sote",
@@ -527,7 +527,7 @@
         0.4356
       ],
       "ek": false,
-      "alt": "Beyaz tabakta tulumba tatlısı ve fıstık sosu, tam üstten"
+      "alt": "Tulumba tatlısı ve fıstık sosu, tam üstten"
     },
     {
       "id": "coban-salata",
@@ -674,7 +674,7 @@
         0.45
       ],
       "ek": false,
-      "alt": "Beyaz tabakta bademli şekerpare, tam üstten"
+      "alt": "Bademli şekerpare, tam üstten"
     },
     {
       "id": "revani",
@@ -847,7 +847,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Beyaz tabakta pişiler, tam üstten",
+      "alt": "Pişiler, tam üstten",
       "duzeltme": 0.76
     },
     {
@@ -994,7 +994,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Beyaz tabakta fıstıklı kadayıf, tam üstten",
+      "alt": "Fıstıklı kadayıf, tam üstten",
       "duzeltme": 0.75
     },
     {
@@ -1120,7 +1120,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Beyaz tabakta ızgara somon, tam üstten",
+      "alt": "Izgara somon, limon ve sos, tam üstten",
       "duzeltme": 0.969
     },
     {
@@ -1206,7 +1206,7 @@
         0.4607
       ],
       "ek": false,
-      "alt": "Tabakta kare kesilmiş sütlü tatlı, tam üstten",
+      "alt": "Kare kesilmiş sütlü tatlı, tam üstten",
       "duzeltme": 0.992
     },
     {
@@ -1226,9 +1226,9 @@
       "kaynak": "pexels-39351530",
       "url": "https://images.pexels.com/photos/39351530/pexels-photo-39351530.jpeg",
       "daire": [
-        0.494,
-        0.386,
-        0.2732
+        0.495,
+        0.322,
+        0.262
       ],
       "ek": false,
       "alt": "Beyaz tabakta biberli hamsi tava, tam üstten"
@@ -1243,7 +1243,7 @@
         0.2349
       ],
       "ek": false,
-      "alt": "Gri tabakta patlıcan kızartması, tam üstten"
+      "alt": "Patlıcan kızartması, tam üstten"
     },
     {
       "id": "barbunya",
@@ -1591,18 +1591,6 @@
       "alt": "Tabakta irmik helvası, tam üstten"
     },
     {
-      "id": "dil-peyniri",
-      "kaynak": "commons-bal-kesir-dil-peyniri-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg",
-      "daire": [
-        0.49,
-        0.27,
-        0.27
-      ],
-      "ek": false,
-      "alt": "Tabakta dil peyniri, tam üstten"
-    },
-    {
       "id": "kuskus",
       "kaynak": "commons-liat-portal-for-foodie-disorder-algerian-dairy-couscous-with",
       "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Algerian_dairy_couscous_with_turnips_and_fava_beans.jpg",
@@ -1651,18 +1639,6 @@
       "ek": false,
       "alt": "Tabakta kuru üzüm, tam üstten",
       "duzeltme": 0.68
-    },
-    {
-      "id": "tahin-helvasi",
-      "kaynak": "commons-tahin-helva-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg",
-      "daire": [
-        0.5,
-        0.26,
-        0.255
-      ],
-      "ek": false,
-      "alt": "Tabakta tahin helvası, tam üstten"
     },
     {
       "id": "mayonez",

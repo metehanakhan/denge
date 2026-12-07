@@ -4,6 +4,7 @@ import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, tamamlanmis, ogun
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
+import { yemekGorseli } from '../yemekGorsel.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
@@ -19,6 +20,25 @@ import { sablonlar, sablonKaydet, sablonSil, kalemleriEkle, sonOgunler, ozetle, 
 let oneriOgun = null;
 let oneriAcik = false; // K8: öneriler kapalı ayrıntı kartı; açılınca oturum boyunca açık
 // K8: hazır seçeneklerde kısa özet (store.kisaOzet: ilk yemek ve "+N")
+
+// Hazır menü ve öneri fotoğrafları: yemek setinin küçük kopyası (img/yemek/k, saydam), temanın foto zemininde.
+// Görseller süs (aria-hidden); yemeğin adı hemen yanında yazılı.
+const fotoK = (fid) => yemekGorseli(fid)?.kucuk || null;
+const fotoImg = (u) => `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">`;
+export const kucukFoto = (fid) => { const u = fotoK(fid); return `<span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? fotoImg(u) : ''}</span>`; };
+// Öğünün ana tabağı: tabakta servis edilen (ürün olmayan) en yüksek kalorili kalem; yoksa listedeki ilk fotoğraflı kalem
+// (menü yazarı öğünü ana yiyecekle başlatır: yumurta, menemen, omlet).
+export function anaTabak(liste = []) {
+  const f = liste.filter((x) => fotoK(x.besin.id));
+  return f.filter((x) => !yemekGorseli(x.besin.id).urun).sort((a, b) => b.k - a.k)[0] || f[0] || null;
+}
+const ANA_OGUNLER = ['kahvalti', 'ogle', 'aksam'];
+// Tanıtım kartında ilk menünün üç ana tabağı (ölçeklemeden; ana tabak seçimi yalnız sıra ve tabak türüne bakar)
+const tanitimTabaklari = () => {
+  const m = MENULER[0];
+  return `<div class="mk-sahne mt-sahne">${tabakDizisi({ ogunler: Object.fromEntries(ANA_OGUNLER.map((id) => [id, { liste: (m.ogunler[id] || []).map(([f]) => ({ besin: { id: f }, k: 0 })) }])) })}</div>`;
+};
+const tabakDizisi = (o) => `<span class="mk-tabaklar" aria-hidden="true">${ANA_OGUNLER.map((id) => { const x = anaTabak(o.ogunler[id]?.liste); return x ? fotoImg(fotoK(x.besin.id)) : ''; }).join('')}</span>`;
 
 // Denetim 8 / C15, C18: öğün adının yönelme ("Kahvaltıya ekle") ve şablon satırı ("Öğle menünü şablon yap") biçimleri
 const OGUN_YONELME = { Kahvaltı: 'Kahvaltıya', Sahur: 'Sahura', Öğle: 'Öğle yemeğine', Akşam: 'Akşam yemeğine', İftar: 'İftara', 'Ara öğün': 'Ara öğüne' };
@@ -132,6 +152,7 @@ export function render(kok) {
     <section class="kart genis menu-tanitim">
       <div class="kart-bas">${ikon('kitap')}<h2>Ne yiyeceğini bilmiyor musun?</h2></div>
       <p class="ikincil">${kayit ? `${MENULER.length} hazır menü, harcamana göre` : `${MENULER.length} hazır menü, hedefine göre`}</p>
+      ${tanitimTabaklari()}
       <button class="dugme tam" style="margin-top:var(--b-3)" data-menuler data-tur="menuler">${ikon('ogun', 'k')} Hazır menülere bak</button>
       <div class="satir menu-ikili" style="gap:var(--b-2);margin-top:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-haftalik>${ikon('liste', 'k')} Haftalık menü</button>
@@ -148,7 +169,7 @@ export function render(kok) {
       ${oneriVar ? `
         <div class="bolumlu ogun-secici" role="group" aria-label="Öğün" style="margin-bottom:var(--b-2)">${OGUNLER.map((o) => `<button class="cip" data-oneri-ogun="${o.id}" aria-pressed="${o.id === aktifOneri}">${o.ad}</button>`).join('')}</div>
         <div class="liste">${oneriler.length ? oneriler.map((a) => `
-          <button class="liste-ogesi" data-oneri="${a.b.id}">
+          <button class="liste-ogesi" data-oneri="${a.b.id}">${kucukFoto(a.b.id)}
             <span class="esnek"><b>${esc(a.b.ad)}</b><span>${esc(a.porAd)}, ${a.protein} g protein</span></span>
             <span class="sag-deger">${sayi(a.kcal)}<span class="birim">kcal</span></span></button>`).join('') : '<div class="bos-durum">Bu öğün için uygun öneri yok.</div>'}</div>`
       : '<p class="ikincil">Acıkırsan salatalık, ayran ya da çorba gibi hafif seç.</p>'}
@@ -263,12 +284,16 @@ export function menuListesiAc(tarih) {
       .map(([id, ad]) => `<button class="cip" data-tur-sec="${id}" aria-pressed="${id === tur}">${ad}</button>`).join('');
     sayfa.querySelector('[data-liste]').innerHTML = MENULER.filter((m) => tur === 'hepsi' || m.tur === tur).map((m) => {
       const o = menuOlcekle(m, hedef, s.profil);
+      // Kart: üstte günün üç ana tabağı (kahvaltı, öğle, akşam), altta ad, açıklama ve öğün öğün kalori
       return `<button class="menu-kart" data-menu-ac="${m.id}">
-        <span class="rozet notr">${esc(MENU_TURLERI.find((x) => x.id === m.tur).ad)}</span>
-        <b>${esc(m.ad)}</b>
-        <span class="ikincil kucuk">${esc(m.aciklama)}</span>
-        <span class="menu-ogunler">${OGUNLER.map((og) => `<span>${og.ad} <b>${sayi(o.ogunler[og.id]?.k || 0)} kcal</b></span>`).join('')}</span>
-        <span class="menu-toplam">${sayi(o.toplam)} kcal</span>
+        <span class="mk-sahne">${tabakDizisi(o)}
+          <span class="mk-tur">${esc(MENU_TURLERI.find((x) => x.id === m.tur).ad)}</span>
+          <span class="menu-toplam">${sayi(o.toplam)} kcal</span></span>
+        <span class="mk-govde">
+          <b>${esc(m.ad)}</b>
+          <span class="ikincil kucuk">${esc(m.aciklama)}</span>
+          <span class="menu-ogunler">${OGUNLER.map((og) => `<span>${og.ad}<b>${sayi(o.ogunler[og.id]?.k || 0)}</b></span>`).join('')}</span>
+        </span>
       </button>`;
     }).join('');
   };
@@ -304,12 +329,16 @@ function menuDetayAc(menu, tarih) {
     baslik: menu.ad,
     sinif: 'tam-boy',
     icerik: `
+      <div class="md-sahne" aria-hidden="true">${ANA_OGUNLER.map((id) => {
+        const v = o.ogunler[id]; const x = anaTabak(v?.liste);
+        return x ? `<span class="md-tabak">${fotoImg(fotoK(x.besin.id))}<span class="md-etiket">${OGUNLER.find((og) => og.id === id).ad}<b>${sayi(v.k)} kcal</b></span></span>` : '';
+      }).join('')}</div>
       <p class="ikincil">${esc(menu.aciklama)}</p>
       ${OGUNLER.map((og) => {
         const v = o.ogunler[og.id];
         if (!v) return '';
         return `<div><p class="bolum-baslik">${og.ad}, ${sayi(v.k)} / ${sayi(v.butce)} kcal</p><div class="liste">${v.liste.map((x) => `
-          <div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span>${porYaz(x.mik, x.porAd)}, ${sayi(x.gram)} g</span></span><span class="sag-deger">${sayi(x.k)}<small>${ondalik(x.p)} g protein</small></span></div>`).join('')}</div></div>`;
+          <div class="liste-ogesi">${kucukFoto(x.besin.id)}<span class="esnek"><b>${esc(x.ad)}</b><span>${porYaz(x.mik, x.porAd)}, ${sayi(x.gram)} g</span></span><span class="sag-deger">${sayi(x.k)}<small>${ondalik(x.p)} g protein</small></span></div>`).join('')}</div></div>`;
       }).join('')}
       <div class="kart duz"><div class="satir arasi"><span class="ikincil">Toplam</span><b>${sayi(o.toplam)} kcal, ${sayi(Object.values(o.ogunler).reduce((a, v) => a + v.liste.reduce((b, x) => b + x.p, 0), 0))} g protein</b></div></div>
       <p class="ikincil kucuk">Sodyum ${sayi(o.sodyum)} mg (günlük hedef ${sayi(sodyumHedefi(s.profil))} mg)</p>

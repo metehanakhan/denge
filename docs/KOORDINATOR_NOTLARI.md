@@ -495,6 +495,27 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 
 ## Code raporları
 
+### A — Hazır menüler fotoğraflı ve boş tabak düzeltmesi: ONAY BEKLİYOR (7 Aralık; dal `g/menu-foto`, `g/foto-zemin` ucundan 8ace30f6; push, etiket, APK yok)
+- G, 489fca98 (kullanıcı: "menüler resimsiz… daha güzel tasarlarsın"):
+  - Menü kartının üstünde kahvaltı, öğle ve akşam tabakları (`--foto-zemin` üstünde), köşede tür ve toplam kcal rozeti var.
+  - Menü ayrıntısının en üstünde üç öğün tabağı, her kalem satırında 48 px küçük fotoğraf var.
+  - Öğünler sekmesindeki "Ne yiyeceğini bilmiyor musun?" kartında örnek menünün üç tabağı, öneriler listesinde küçük fotoğraf var.
+  - Paftalar: `docs/tasarim/onay/gorsel/menu-foto-gece.jpg` ve `menu-foto-gun.jpg`. İkisinde de 390 px'te 5 ekran var: tanıtım, liste, ayrıntı, kalemler, öneriler.
+  - Çekim aracı: `tools/menu-cekim.mjs` (kırık fotoğraf 0, konsol hatası 0).
+- G, 60eddf7f (kullanıcı: "boş tabanlar kaseler var resimlerde"):
+  - Büyük tabakta küçük kalan 14 yemek tabaktan ayrıldı ve kadrajı dolduracak kadar büyütüldü (en çok 1,6 kat). Araç: `tools/tabak-doldur.py`.
+  - Önce/sonra paftaları: `docs/tasarim/onay/gorsel/foto-bos-tabak-koyu.jpg` ve `foto-bos-tabak-acik.jpg`.
+- Testler: yemek-tarifleri 15/15 geçti. Tam birim koşusu, taşma denetimi ve duman testi bitmedi; birleştirmeden önce temiz kopyada koşulacak.
+- Kullanıcı onaylarsa 1.16.2'ye `g/foto-zemin` ile birlikte girer (bu dal onu içeriyor).
+
+### A — Fotoğraf zemini: ONAY BEKLİYOR (7 Aralık; dal `g/foto-zemin`, taban main 2e5626fe; push, etiket, APK yok)
+- G, ffc67184: tarif kartı, kapak ve malzeme fotoğraflarının arkasındaki kahve/bej doku kalktı. Yerine tek değişken `--foto-zemin` geldi: koyu temada sayfa laciverti, açık temada beyaz-yeşil gri, ortası hafif açık.
+- G, 7be30b0d: yoğurt fotoğrafında kâsenin arkasındaki peçete parçası silindi (kapak, küçük kart, malzeme simgesi). Araç: `tools/urun-parca-sil.py`.
+- A: `sw.js` önbellek listesinden artık kullanılmayan `img/yemek/zemin-koyu.webp` ve `zemin-acik.webp` çıkarıldı (dosyalar yerinde; `tools/gorsel-hazirla.py` üretiyor).
+- Önce/sonra paftaları: `docs/tasarim/onay/gorsel/foto-zemin-koyu.jpg`, `foto-zemin-acik.jpg`. G'de testler 780/780.
+- G, ad6834b9: 336 fotoğraf iki temada tarandı, 7 bozuk kesim onarıldı (bazlama, bisküvi, pirinç patlağı, antep fıstığı, ceviz, buğday unu, hamsi tava). Önce/sonra: `docs/tasarim/onay/gorsel/foto-onarim-7aralik.jpg`. Yeni fotoğraf isteyenler: kıyma, pirinç patlağı (kenarda kesik), dil peyniri, tahin helvası (yakın çekim daire kesimi).
+- Kullanıcı onaylarsa 1.16.2'ye girer; o zamana kadar yayın yok.
+
 ### A — YAYINLANDI: v1.16.1 (7 Aralık ~15:15; kullanıcı: "elindeki iş bitince birlikte yayına göndertirsin")
 
 - **İçerik:** on/1.16.1 (z5a kebap, gorsel/anlatim, sira16, sira17 ekleri, beden/cila, Ö TUR 1, K8 düzeltmesi) + beden/bul (mezurasız "Bedenimi bul", ANSUR II). main 66516185.

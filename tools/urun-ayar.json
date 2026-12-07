@@ -83,7 +83,8 @@
     },
     {
       "id": "yogurt-tam-yagli",
-      "malzeme": "yogurt-tam-yagli"
+      "malzeme": "yogurt-tam-yagli",
+      "not": "malzeme setiyle aynı fotoğraf; arkadaki peçete silindi (tools/urun-parca-sil.py)"
     },
     {
       "id": "havuc",
@@ -162,7 +163,8 @@
       "slug": "stack-of-bread",
       "foto": "Ana Palade",
       "mod": "nesne",
-      "alt": "Üst üste bazlamalar"
+      "alt": "Üst üste bazlamalar",
+      "model": "birefnet-general-lite"
     },
     {
       "id": "pirinc-haslanmis",
@@ -331,7 +333,9 @@
       "no": 1799307,
       "slug": "pistachios",
       "foto": "paul wence",
-      "mod": "nesne"
+      "mod": "nesne",
+      "tek": true,
+      "ac": 9
     },
     {
       "id": "karisik-kuruyemis",
@@ -361,14 +365,21 @@
       "foto": "Леся Терехова",
       "mod": "nesne",
       "temsili": true,
-      "not": "temsilî: fotoğrafta yıldız kurabiye"
+      "not": "temsilî: fotoğrafta yıldız kurabiye",
+      "model": "birefnet-general-lite",
+      "ac": 15
     },
     {
       "id": "pirinc-patlagi",
-      "no": 17453032,
-      "slug": "rice-wafers-stack",
-      "foto": "Mari M",
-      "mod": "nesne"
+      "no": 6103070,
+      "slug": "close-up-photograph-of-rice-cakes",
+      "foto": "Eva Bronzini",
+      "mod": "daire",
+      "daire": [
+        0.4875,
+        0.7647,
+        0.355
+      ]
     },
     {
       "id": "protein-bar",
@@ -847,7 +858,7 @@
       "slug": "bun-with-creamy-cheese-and-mint",
       "foto": "kaboompics",
       "mod": "daire",
-      "alt": "Tabakta krem peynir, tam üstten",
+      "alt": "Kraker üstünde krem peynir, tam üstten",
       "temsili": true,
       "not": "temsilî: fotoğrafta kraker üstünde krem peynir",
       "daire": [
@@ -1004,7 +1015,7 @@
       "slug": "two-corn-tortillas-on-a-striped-background",
       "foto": "Brunxs",
       "mod": "daire",
-      "alt": "Tabakta katlanmış lavaş, tam üstten",
+      "alt": "Katlanmış lavaş, tam üstten",
       "temsili": true,
       "not": "temsilî: fotoğrafta mısır tortillası",
       "daire": [
@@ -1147,7 +1158,7 @@
       "slug": "gourmet-grilled-eggplant-with-pickled-onions",
       "foto": "Luca Volpe Productions",
       "mod": "daire",
-      "alt": "Tabakta közlenmiş patlıcan, tam üstten",
+      "alt": "Közlenmiş patlıcan, tam üstten",
       "daire": [
         0.5149,
         0.5969,
@@ -1301,6 +1312,30 @@
       "alt": "Kâsede kaymak, tam üstten",
       "temsili": true,
       "not": "temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı"
+    },
+    {
+      "id": "dil-peyniri",
+      "kaynak": "commons-bal-kesir-dil-peyniri-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "model": "birefnet-general-lite",
+      "tek": true,
+      "alt": "Cam kapta katlanmış dil peyniri",
+      "not": "7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu)"
+    },
+    {
+      "id": "tahin-helvasi",
+      "kaynak": "commons-tahin-helva-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "model": "birefnet-general-lite",
+      "tek": true,
+      "alt": "Dilimlenmiş tahin helvası",
+      "not": "7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu)"
     }
   ]
 }
