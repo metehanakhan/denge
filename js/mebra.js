@@ -21,7 +21,7 @@ import { ASISTAN_ADI } from './asistanAd.js';
 import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
-import { MENU_ISTEK, malzemeyleTarif, yarininMenusu, alisverisListesi } from './mebraMenu.js';
+import { MENU_ISTEK, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
 
 export { ASISTAN_ADI };
@@ -575,7 +575,7 @@ const CEVAP = {
     const r = yarininMenusu({ hedef, gosterilen: X.b.gosterilen || [] });
     if (!r.ogunler.length) return C('Yarın için uygun bir menü kuramadım. Tek tek öğün önerisi isteyebilirsin.', { ciplar: ['Kahvaltıya ne yesem?', 'Akşama ne yesem?'] });
     const kler = r.ogunler.map((o) => o.k);
-    const m = `Yarın için yaklaşık ${kcal(r.toplam)} bir menü: ${r.ogunler.map((o) => `${o.ogun.toLocaleLowerCase('tr')} ${o.ad.toLocaleLowerCase('tr')}`).join(', ')}.${r.toplam < hedef * 0.9 ? ` Hedefin ${kcal(hedef)}; bu menü ona yakın, aradaki farkı bir ara öğünle kapatabilirsin.` : ''}`;
+    const m = `Yarın için yaklaşık ${kcal(r.toplam)} bir menü: ${menuMetni(r.ogunler)}.${r.toplam < hedef * 0.9 ? ` Hedefin ${kcal(hedef)}; bu menü ona yakın, aradaki farkı bir ara öğünle kapatabilirsin.` : ''}`;
     return C(m, { w: { tip: 'tarif', kler, ekle: false }, tarif: kler[0], gosterilen: kler, menuK: kler, adimlar: ['Yarının hedefine baktım', 'Öğünlere uyan tarifleri birleştirdim', `Toplamı ${kcal(r.toplam)} tuttum`], ciplar: ['Alışveriş listesi', 'Başka menü'] });
   },
   // Alışveriş listesi: son menü ya da tarifin malzemeleri, market düzeninde; paylaşılabilir

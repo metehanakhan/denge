@@ -246,7 +246,7 @@ export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet =
   const ust = Math.min(kalan ?? 700, 700);
   const goster = new Set(gosterilen);
   const havuz = kat ? kategoriTarifleri(kat) : tarifListesi().map((x) => x.k);
-  const uygun = (hepsi) => havuz.map(tarifBilgi).filter((b) => b && !sevme.has(b.k) && (hepsi || !goster.has(b.k)) && (kat || (!b.yan && (ogun === 'kahvalti' ? b.kahvalti : ogun === 'ara' ? b.kcal <= 350 : !b.kahvalti && b.kcal >= 150))));
+  const uygun = (hepsi) => havuz.map(tarifBilgi).filter((b) => b && !sevme.has(b.k) && (hepsi || !goster.has(b.k)) && (kat || (!b.yan && (ogun === 'kahvalti' ? b.kahvalti : ogun === 'ara' ? b.ara && b.kcal <= 350 : !b.kahvalti && b.kcal >= 150))));
   let aday = uygun(false);
   let yenilendi = false;
   if (aday.length < adet) { aday = uygun(true); yenilendi = true; }

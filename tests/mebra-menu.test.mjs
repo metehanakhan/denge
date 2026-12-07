@@ -44,8 +44,43 @@ test('yarının menüsü: hedef 1800 → 1620–1980, en az 3 öğün', () => {
     assert.ok(m.ogunler.length >= 3, JSON.stringify(m));
     assert.ok(m.toplam >= 1620 && m.toplam <= 1980, `toplam ${m.toplam}`);
     assert.equal(m.toplam, m.ogunler.reduce((s, o) => s + o.kcal, 0));
-    assert.deepEqual(m.ogunler.slice(0, 3).map((o) => o.ogun), ['Kahvaltı', 'Öğle', 'Akşam']);
+    assert.deepEqual([...new Set(m.ogunler.filter((o) => o.ogun !== 'Ara öğün').map((o) => o.ogun))], ['Kahvaltı', 'Öğle', 'Akşam']);
   }
+});
+
+test('yarının menüsü (1.16.3): kahvaltı tavanı, ara öğün yalnız ara öğün tarifi, ana yemek ara öğün olmaz', async () => {
+  const { tarifBilgi } = await import('../js/mebraTarif.js');
+  for (const hedef of [1200, 1500, 1800, 2200, 2600, 3000]) {
+    const tv = Mn.menuTavanlari(hedef);
+    for (let t = 1; t <= 4; t++) {
+      const m = Mn.yarininMenusu({ hedef, rast: tohumlu(t), tercih: { sev: [], sevme: [] } });
+      const k = m.ogunler.filter((o) => o.ogun === 'Kahvaltı');
+      assert.equal(k.length, 1);
+      assert.ok(k[0].kcal <= tv.kahvalti, `${hedef}: kahvaltı ${k[0].ad} ${k[0].kcal} > ${tv.kahvalti}`);
+      for (const o of m.ogunler.filter((x) => x.ogun === 'Öğle' || x.ogun === 'Akşam')) assert.ok(o.kcal <= tv.ana, `${o.ad} ${o.kcal}`);
+      for (const o of m.ogunler.filter((x) => x.ogun === 'Ara öğün')) assert.ok(tarifBilgi(o.k).ara, `ara öğünde ana yemek: ${o.ad}`);
+      assert.ok(m.ogunler.filter((x) => x.ogun === 'Ara öğün').length <= 2);
+      assert.equal(m.toplam, m.ogunler.reduce((s, o) => s + o.kcal, 0));
+      assert.ok(m.toplam >= 1200);
+    }
+  }
+  assert.ok(Mn.menuTavanlari(1800).kahvalti < 639, 'mıhlama (639 kcal) kahvaltı olmaz');
+});
+
+test('yarının menüsü: büyük hedefte (2600) çorba/salata yanıyla hedefe yaklaşır', () => {
+  let icinde = 0;
+  for (let t = 1; t <= 6; t++) {
+    const m = Mn.yarininMenusu({ hedef: 2600, rast: tohumlu(t), tercih: { sev: [], sevme: [] } });
+    if (m.toplam >= 2340 && m.toplam <= 2860) icinde++;
+    const yanlar = m.ogunler.filter((o) => o.yan);
+    assert.ok(yanlar.length <= 2 && yanlar.every((o) => o.ogun === 'Öğle' || o.ogun === 'Akşam'));
+  }
+  assert.ok(icinde >= 4, `2600 hedefinde aralığa giren ${icinde}/6`);
+});
+
+test('menü metni aynı öğündekileri birleştirir', () => {
+  assert.equal(Mn.menuMetni([{ ogun: 'Kahvaltı', ad: 'Menemen' }, { ogun: 'Öğle', ad: 'Mercimek çorbası' }, { ogun: 'Öğle', ad: 'Izgara köfte' }, { ogun: 'Ara öğün', ad: 'Kefir ve badem' }]),
+    'kahvaltı menemen, öğle mercimek çorbası ve ızgara köfte, ara öğün kefir ve badem');
 });
 
 test('yarının menüsü: hedef 1000 → yine de en az 1200; hedef yoksa 1800 çevresi', () => {

@@ -7,7 +7,7 @@ import { FOODS } from './foods.js';
 import { tarifBul } from './tarifler.js';
 import { YEMEK_TARIFLERI } from './yemekTarifleri.js';
 import { sadelestir, kokEslesir } from './bedenSohbet.js';
-import { tarifListesi, tarifBilgi, oneriSec } from './mebraTarif.js';
+import { tarifListesi, tarifBilgi, oneriSec, kategoriTarifleri, tercihOku } from './mebraTarif.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const parantezsiz = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -105,39 +105,75 @@ export function malzemeyleTarif(metin, { adet = 4 } = {}) {
 // ---------- 2. Yarının menüsü ----------
 export const MENU_TABAN = 1200; // güvenlik: toplam asla bunun altında önerilmez (CLAUDE.md kalori tabanı)
 const adAnahtar = (k) => parantezsiz(tarifBilgi(k)?.ad || k).toLocaleLowerCase('tr');
+// Öğün payları (kaba yeni başlayan dağılımı): kahvaltı ~%25, öğle ~%35, akşam ~%30, kalan ara öğün.
+// Tavanlar: kahvaltı en çok hedefin %30'u (≤ 550), ana öğün en çok %40'ı (≤ 700); ara öğün yalnız ara öğün tarifleri.
+export const MENU_PAY = { kahvalti: 0.25, ogle: 0.35, aksam: 0.3 };
+export function menuTavanlari(hedef) {
+  return { kahvalti: Math.min(550, Math.round(hedef * 0.3)), ana: Math.min(700, Math.round(hedef * 0.4)), ara: 250 };
+}
 export function yarininMenusu({ hedef = 1800, rast = Math.random, gosterilen = [], tercih } = {}) {
   hedef = Math.max(MENU_TABAN, Math.round(Number(hedef) || 1800));
   const alt = Math.max(MENU_TABAN, Math.round(hedef * 0.9)), ust = Math.max(alt, Math.round(hedef * 1.1));
-  // Her öğüne geniş aday havuzu (oneriSec öğün başına en çok 700 kcal'e sığanı öne alır)
-  const sec = (ogun, kalan, adet) => oneriSec({ kalan, ogun, gosterilen, adet, rast, ...(tercih ? { tercih } : {}) })
-    .kler.map((k) => ({ k, a: adAnahtar(k), kcal: Math.round(tarifBilgi(k)?.kcal || 0) })).filter((x) => x.kcal > 0);
-  const K = sec('kahvalti', 700, 20), O = sec('ogle', 700, 25), A = sec('aksam', 700, 25), R = sec('ara', 350, 10);
-  // Bütün birleşimler arasında hedefe en yakın, aralıkta olan; aynı yemek iki öğünde olmaz. Ara öğün yalnız gerekirse.
+  const tv = menuTavanlari(hedef);
+  // Her öğüne geniş aday havuzu; tavanı aşan yemek o öğüne girmez (639 kcal mıhlama kahvaltı olmaz)
+  const sec = (ogun, tavan, adet) => oneriSec({ kalan: tavan, ogun, gosterilen, adet, rast, ...(tercih ? { tercih } : {}) })
+    .kler.map((k) => ({ k, a: adAnahtar(k), kcal: Math.round(tarifBilgi(k)?.kcal || 0) })).filter((x) => x.kcal > 0 && x.kcal <= tavan);
+  const K = sec('kahvalti', tv.kahvalti, 20), O = sec('ogle', tv.ana, 25), A = sec('aksam', tv.ana, 25), R = sec('ara', tv.ara, 10);
+  // Bütün birleşimler arasında: önce aralıkta olan, sonra tabanı geçen; içlerinde hedefe yakın, öğünleri dengeli olan.
+  // Aynı yemek iki öğünde olmaz. Bir ara öğün olağan; iki ara öğün yalnız büyük hedefte.
   let iyi = null;
-  const dene = (top, parcalar) => {
+  const denge = (k, o, a) => Math.abs(k.kcal - hedef * MENU_PAY.kahvalti) + Math.abs(o.kcal - hedef * MENU_PAY.ogle) + Math.abs(a.kcal - hedef * MENU_PAY.aksam);
+  const dene = (top, k, o, a, aralar) => {
     const icinde = top >= alt && top <= ust;
-    // Önce aralıkta olan, sonra tabanı geçen; içlerinde hedefe yakın ve az öğünlü olan
-    const puan = (icinde ? 0 : top >= MENU_TABAN ? 10000 : 20000) + Math.abs(top - hedef) + (parcalar.length - 3) * 25;
-    if (!iyi || puan < iyi.puan) iyi = { puan, parcalar, top };
+    const puan = (icinde ? 0 : top >= MENU_TABAN ? 10000 : 20000) + Math.abs(top - hedef) + denge(k, o, a) * 0.2
+      + (aralar.length === 1 ? 0 : aralar.length === 0 ? 40 : 30);
+    if (!iyi || puan < iyi.puan) iyi = { puan, k, o, a, aralar, top };
   };
   (() => { for (const k of K) for (const o of O) for (const a of A) {
     if (o.a === a.a || k.a === o.a || k.a === a.a) continue;
     const uc = k.kcal + o.kcal + a.kcal;
-    dene(uc, [k, o, a]);
-    if (iyi.puan <= 15) return; // yeterince yakın: ara öğünsüz, hedefe ±15 kcal
-    if (uc >= alt) continue;
+    dene(uc, k, o, a, []);
     for (let i = 0; i < R.length; i++) {
       const r = R[i];
-      if ([k.a, o.a, a.a].includes(r.a)) continue;
-      dene(uc + r.kcal, [k, o, a, r]);
+      dene(uc + r.kcal, k, o, a, [r]);
       if (uc + r.kcal >= alt) continue;
-      for (let j = i + 1; j < R.length; j++) if (![k.a, o.a, a.a, r.a].includes(R[j].a)) dene(uc + r.kcal + R[j].kcal, [k, o, a, r, R[j]]);
+      for (let j = i + 1; j < R.length; j++) if (R[j].a !== r.a) dene(uc + r.kcal + R[j].kcal, k, o, a, [r, R[j]]);
     }
+    if (iyi.puan <= 40) return; // yeterince iyi: aralıkta, hedefe ve öğün paylarına yakın
   } })();
   if (!iyi) return { ogunler: [], toplam: 0 };
-  const ADLAR = ['Kahvaltı', 'Öğle', 'Akşam', 'Ara', 'Ara'];
-  const ogunler = iyi.parcalar.map((x, i) => ({ ogun: ADLAR[i], k: x.k, ad: tarifBilgi(x.k).ad, kcal: x.kcal }));
-  return { ogunler, toplam: iyi.top };
+  // Büyük hedefte tek tabak yetmez: öğle ve akşamın yanına çorba ya da salata (Türk sofrası gibi), ana yemek büyütülmez
+  const { k, o, a, aralar } = iyi;
+  let yanO = null, yanA = null, top = iyi.top;
+  if (top < alt) {
+    const sevme = new Set((tercih || tercihOku()).sevme);
+    const kul = new Set([k, o, a, ...aralar].map((x) => x.a));
+    const S = [...new Set([...kategoriTarifleri('corba'), ...kategoriTarifleri('salata')])].map((x) => ({ k: x, a: adAnahtar(x), kcal: Math.round(tarifBilgi(x)?.kcal || 0) }))
+      .filter((x) => x.kcal >= 50 && x.kcal <= 300 && !sevme.has(x.k) && !kul.has(x.a)).map((x) => [x, rast()]).sort((p, q) => p[1] - q[1]).map((x) => x[0]).slice(0, 14);
+    let en = { fark: Math.abs(top - hedef) + (top < alt ? 10000 : 0) };
+    for (const x of [null, ...S]) for (const y of [null, ...S]) {
+      if (x && y && x.a === y.a) continue;
+      const t = top + (x?.kcal || 0) + (y?.kcal || 0);
+      const fark = Math.abs(t - hedef) + (t < alt || t > ust ? 10000 : 0) + (x ? 5 : 0) + (y ? 5 : 0);
+      if (fark < en.fark) en = { fark, x, y, t };
+    }
+    if (en.t) { yanO = en.x; yanA = en.y; top = en.t; }
+  }
+  // Gün sırası: kahvaltı, (ara), öğle, ara, akşam; yan tabak ana yemeğin önünde (önce çorba)
+  const sira = [['Kahvaltı', k], ...(aralar.length === 2 ? [['Ara öğün', aralar[0]]] : []), ...(yanO ? [['Öğle', yanO, true]] : []), ['Öğle', o],
+    ...(aralar.length ? [['Ara öğün', aralar[aralar.length - 1]]] : []), ...(yanA ? [['Akşam', yanA, true]] : []), ['Akşam', a]];
+  const ogunler = sira.map(([ogun, x, yan]) => ({ ogun, k: x.k, ad: tarifBilgi(x.k).ad, kcal: x.kcal, ...(yan ? { yan: true } : {}) }));
+  return { ogunler, toplam: top };
+}
+
+// "kahvaltı menemen, öğle mercimek çorbası ve izgara köfte, ara öğün kefir ve badem, akşam …": aynı öğündekiler birlikte
+export function menuMetni(ogunler) {
+  const g = [];
+  for (const o of ogunler || []) {
+    const son = g[g.length - 1];
+    if (son && son.ogun === o.ogun) son.ad.push(o.ad); else g.push({ ogun: o.ogun, ad: [o.ad] });
+  }
+  return g.map((x) => `${x.ogun.toLocaleLowerCase('tr')} ${x.ad.map((a) => a.toLocaleLowerCase('tr')).join(' ve ')}`).join(', ');
 }
 
 // ---------- 3. Alışveriş listesi ----------
