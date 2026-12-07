@@ -3,8 +3,9 @@
 // motorlardan gelir: beden tabloları ve aralıklar (beden.js araliklar), ölçüler (bedenEkran.olculerTahminli), tartı
 // trendi (calc.trend), seri (calc.seriDurumu), rozetler (rozet.ROZETLER). Hamilelik ve emzirmede (calc.kayitModu)
 // küçülme hedefi ve kilo kaybı kutlanmaz.
-import { anahtar, gunEkle } from './store.js';
-import { kayitModu } from './calc.js';
+import { anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
+import { kayitModu, trend, seriDurumu, gunToplam, suHedefi, plan } from './calc.js';
+import { ROZETLER } from './rozet.js';
 import { araliklar, tabloSutunu, turBul, OLCU_AD, bulunmaEki } from './beden.js';
 import { tumTablolar, favoriler, olculerTahminli, cins } from './bedenEkran.js';
 import { harfSade, varliklar } from './bedenSohbet.js';
@@ -145,8 +146,80 @@ export const HEDEF_CEVAP = {
 };
 export const HEDEF_ORNEK = { hedefKiyafet: 'Hedefim M beden gömlek', hedefKiyafetDurum: 'Hedef kıyafetim ne durumda?', hedefKiyafetKaldir: 'Hedef kıyafetimi kaldır' };
 
+// ---------- 2. Kutlama anları (gerçek veriden kilometre taşları; her an bir kez) ----------
+// s.mebra.kutlanan = { [an kimliği]: { m: gün (Mebra karşılamasında kutlandı), t: gün (ana sayfa topunda söylendi) } }
+// Kimlikler rozetlerle aynı (ilk-kg, kg-5, seri-7…): aynı an rozet olarak da kazanılmışsa iki kez kutlanmaz.
+export const KILO_ANLARI = new Set(['ilk-kg', 'kg-5', 'kg-10', 'kg-15', 'kg-20', 'kg-25', 'yuzde-5', 'yuzde-10', 'bel-5', 'beden-1']);
+export const KUTLAMA = { haftaFark: 0.2, rozetGun: 7, seriGun: [7, 30], gunSeri: 7, sinir: 80 };
+const kg = (x) => `${ondalik(Math.round(x * 10) / 10)} kg`;
+const haftaBasi = (a) => gunEkle(a, -((tarihten(a).getDay() + 6) % 7));
+const ort = (l) => l.reduce((t, x) => t + x, 0) / l.length;
+// Son n tamamlanmış günün (bugün hariç) hepsinde koşul tuttu mu
+function hepsi(bugun, n, f) {
+  for (let i = 1; i <= n; i++) { const a = gunEkle(bugun, -i); if (!gunOku(a) || !f(a)) return false; }
+  return true;
+}
+// Sıralı aday anlar (öncelik sırasıyla). { id, kapsar: [aynı gruptaki küçük anlar], baslik, metin, kisa }
+export function kutlamaAdaylari(s, bugun = anahtar()) {
+  const l = [];
+  const kayit = kayitModu(s.profil);
+  if (!kayit) {
+    const d = hedefDurumu(s);
+    if (d?.ulasti) l.push({ id: `kiyafet-${d.h.tur}-${d.h.beden}`, baslik: `${buyukBas(hedefAdi(d.h))} oldu`, metin: `Hedef kıyafetine ulaştın: ölçülerin ${d.bedenAd} aralığında. Tartının göstermediği bir zafer bu.`, kisa: 'Hedef kıyafetine ulaştın' });
+    const tl = (s.tarti || []).filter((x) => x.t <= bugun && Number.isFinite(x.kg)).sort((a, b) => (a.t < b.t ? -1 : 1));
+    if (tl.length >= 3) {
+      const bas = s.profil?.baslangicKilo || tl[0].kg;
+      const kayip = bas - trend(tl).at(-1).trend;
+      if (kayip >= 5) {
+        const k = Math.floor(kayip / 5) * 5;
+        const kapsar = ['ilk-kg', ...Array.from({ length: k / 5 }, (_, i) => `kg-${(i + 1) * 5}`)];
+        l.push({ id: `kg-${k}`, kapsar, baslik: `−${k} kg`, metin: `Trend çizgin başladığından beri ${k} kg indi; şu an ${kg(kayip)} aşağıdasın. Tek tek tartılar oynasa da yön belli.`, kisa: `Trend çizgin ${k} kg indi` });
+      } else if (kayip >= 1) l.push({ id: 'ilk-kg', baslik: 'İlk 1 kg', metin: 'Trend çizgin ilk kez 1 kg indi. Bu, tartının günlük oynaması değil, gerçek bir değişim.', kisa: 'Trend çizgin 1 kg indi' });
+    }
+  }
+  const seri = (() => { try { return seriDurumu(bugun, s).gun; } catch { return 0; } })();
+  if (seri >= 30) l.push({ id: 'seri-30', kapsar: ['seri-7'], baslik: '30 günlük seri', metin: `${seri} gündür kayıt tutuyorsun. Bu artık bir alışkanlık; en zor kısmı geride bıraktın.`, kisa: `${seri} gündür kayıttasın` });
+  else if (seri >= 7) l.push({ id: 'seri-7', baslik: '7 günlük seri', metin: `${seri} gündür her gün kayıt tutuyorsun. Alışkanlık böyle başlar.`, kisa: `${seri} gündür kayıttasın` });
+  for (const r of ROZETLER) {
+    const t = s.rozetler?.[r.id];
+    if (!t || gunFarki(t, bugun) > KUTLAMA.rozetGun || gunFarki(t, bugun) < 0 || (kayit && KILO_ANLARI.has(r.id))) continue;
+    l.push({ id: r.id, baslik: `Yeni rozet: ${r.ad}`, metin: r.aciklama, kisa: `Yeni rozet: ${r.ad}` });
+  }
+  if (!kayit) {
+    const tl = (s.tarti || []).filter((x) => Number.isFinite(x.kg));
+    const ara = (b, e) => tl.filter((x) => x.t >= gunEkle(bugun, b) && x.t <= gunEkle(bugun, e)).map((x) => x.kg);
+    const once = ara(-13, -7), son = ara(-6, 0);
+    if (once.length >= 2 && son.length >= 2 && ort(once) - ort(son) >= KUTLAMA.haftaFark) {
+      l.push({ id: `hafta-${haftaBasi(bugun)}`, baslik: 'Haftalık ortalaman indi', metin: `Bu haftanın tartı ortalaması ${kg(ort(son))}; geçen hafta ${kg(ort(once))} idi. Günler oynasa da ortalama doğru yönde.`, kisa: 'Haftalık ortalaman indi' });
+    }
+  }
+  if (hepsi(bugun, KUTLAMA.gunSeri, (a) => { const h = suHedefi(s.profil, gunOku(a)); return h > 0 && gunToplam(a).su >= h; })) {
+    l.push({ id: 'su-7', baslik: '7 gün su tamam', metin: 'Yedi gün üst üste su hedefini tutturdun. Su; açlığı, yorgunluğu ve tartıdaki oynamayı azaltır.', kisa: '7 gündür suyun tamam' });
+  }
+  const pHedef = (() => { try { return plan(s.profil).protein; } catch { return 0; } })();
+  if (pHedef > 0 && hepsi(bugun, KUTLAMA.gunSeri, (a) => gunToplam(a).p >= pHedef)) {
+    l.push({ id: 'protein-7', baslik: '7 gün protein tamam', metin: 'Yedi gün üst üste protein hedefini tutturdun. Protein tok tutar ve kası korur.', kisa: '7 gündür proteinin tamam' });
+  }
+  return l;
+}
+// Henüz kutlanmamış ilk an. yer 'm': Mebra karşılaması (topta söylenmiş olsa da kartla kutlanır); 't': top (hiç söylenmemiş)
+export function kutlamaBekleyen(s, bugun = anahtar(), yer = 'm') {
+  const k = s.mebra?.kutlanan || {};
+  return kutlamaAdaylari(s, bugun).find((x) => (yer === 't' ? !k[x.id] : !k[x.id]?.m)) || null;
+}
+function kutlamaIsaretle(s, { ids = [], yer = 'm', gun = anahtar() }) {
+  const k = { ...(s.mebra?.kutlanan || {}) };
+  for (const id of ids) k[id] = { ...(k[id] || {}), [yer]: gun };
+  const anahtarlar = Object.keys(k);
+  if (anahtarlar.length > KUTLAMA.sinir) for (const x of anahtarlar.sort((a, b) => String(k[a].m || k[a].t).localeCompare(String(k[b].m || k[b].t))).slice(0, anahtarlar.length - KUTLAMA.sinir)) delete k[x];
+  s.mebra = { ...(s.mebra || {}), kutlanan: k };
+}
+// Kutlamanın kayıt nesnesi (arayüz: karşılama ya da top kutlayınca uygular)
+export const kutlamaKaydi = (an, yer, gun = anahtar()) => ({ tip: 'kutlama', ids: [an.id, ...(an.kapsar || [])], yer, gun });
+
 // Kayıt (arayüz store.guncelle içinde; mebra.kayitUygula çağırır)
 export function anlarKayit(s, k) {
+  if (k?.tip === 'kutlama') { kutlamaIsaretle(s, k); return true; }
   if (k?.tip === 'hedefKiyafet') {
     const m = { ...(s.mebra || {}) };
     if (k.deger) m.hedefKiyafet = k.deger; else delete m.hedefKiyafet;

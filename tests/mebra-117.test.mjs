@@ -17,6 +17,7 @@ const D = await import('../js/demo.js');
 const M = await import('../js/mebra.js');
 const E = await import('../js/bedenEkran.js');
 const SAAT = { simdi: new Date('2026-12-07T14:00:00') };
+const Calc = await import('../js/calc.js');
 
 // Her test temiz demo verisiyle başlar; ek: veriyi değiştiren işlev
 function kur(ek = null) {
@@ -125,4 +126,70 @@ test('hedef kıyafet: kayıt modunda (hamilelik/emzirme) küçülme hedefi konma
   assert.equal(store.get().mebra?.hedefKiyafet, undefined);
   assert.match(c.metin, /küçülme hedefi koymuyoruz/);
   assert.equal(d.w, null);
+});
+
+// ---------- 3. Kutlama anları ----------
+const AKSAM = { simdi: new Date('2026-12-07T19:00:00') };
+// Karşılamayı arayüz gibi aç: kutlama varsa kaydı uygula; sırayla gelen anların kimlikleri
+function karsilamalar(n = 12) {
+  const l = [];
+  for (let i = 0; i < n; i++) {
+    const k = M.karsilamaVerisi(store.get(), AKSAM).kutlama;
+    if (!k) break;
+    l.push(k.id);
+    assert.equal(k.w.tip, 'zafer');
+    assert.ok(k.w.kutlama && k.w.baslik);
+    store.guncelle((s) => M.kayitUygula(s, k.kayit));
+  }
+  return l;
+}
+test('kutlama: gerçek veriden anlar (trend kg, seri, rozet), her an bir kez; küçük anlar büyüğüyle birlikte kapanır', () => {
+  kur();
+  const ilk = A.kutlamaAdaylari(store.get(), '2026-12-07').map((x) => x.id);
+  assert.ok(ilk.some((x) => /^kg-\d+$/.test(x)), 'trend kilo anı');
+  assert.ok(ilk.includes('seri-30'), 'seri anı');
+  const l = karsilamalar();
+  assert.ok(l.length >= 2);
+  assert.equal(new Set(l).size, l.length, 'aynı an iki kez kutlanmaz');
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama, null, 'hepsi kutlandı');
+  // Büyük an küçükleri kapsar: −5 kg kutlanınca "ilk 1 kg", 30 gün kutlanınca "7 gün" ayrıca gelmez
+  assert.ok(!l.includes('ilk-kg') && !l.includes('seri-7'));
+  assert.ok(store.get().mebra.kutlanan['ilk-kg'] && store.get().mebra.kutlanan['seri-7']);
+  // Sayı uydurulmaz: kilo anı calc.trend'den
+
+  const tl = [...store.get().tarti].sort((a, b) => (a.t < b.t ? -1 : 1));
+  const kayip = store.get().profil.baslangicKilo - Calc.trend(tl).at(-1).trend;
+  assert.equal(l[0], `kg-${Math.floor(kayip / 5) * 5}`);
+});
+
+test('kutlama: ana sayfa topu balonda bir kez söyler; Mebra karşılaması yine kartla kutlar', () => {
+  kur();
+  const ip = M.ipuclari(store.get(), AKSAM);
+  assert.equal(ip[0].konu, 'kutlama');
+  store.guncelle((s) => M.kayitUygula(s, ip[0].kayit));
+  const ip2 = M.ipuclari(store.get(), AKSAM);
+  assert.notEqual(ip2[0].kayit?.ids?.[0], ip[0].kayit.ids[0], 'aynı an topta ikinci kez yok');
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama.id, ip[0].kayit.ids[0], 'karşılamada kartla kutlanır');
+});
+
+test('kutlama: kayıt modunda kilo kaybı kutlanmaz (yalnız seri, su, protein gibi)', () => {
+  kur((s) => { s.profil.saglik = { ...(s.profil.saglik || {}), hamile: 'hamile' }; });
+  const ad = A.kutlamaAdaylari(store.get(), '2026-12-07');
+  assert.ok(ad.length >= 1);
+  for (const x of ad) {
+    assert.ok(!A.KILO_ANLARI.has(x.id) && !/^(kg-|hafta-|kiyafet-)/.test(x.id), x.id);
+    assert.doesNotMatch(`${x.baslik} ${x.metin}`, /kg|kilo/i, x.id);
+  }
+  for (const id of karsilamalar()) assert.ok(['seri-30', 'seri-7', 'su-7', 'protein-7', 'ilk-tam-gun', 'gun-30', 'antrenman-1', 'antrenman-12'].includes(id), id);
+  for (const x of M.ipuclari(store.get(), AKSAM)) assert.doesNotMatch(x.metin, /kg|kilo/i);
+});
+
+test('kutlama: hedef kıyafete ulaşınca bir kez; yeni kullanıcıda kutlama yok', () => {
+  kur((s) => { s.rozetler = {}; s.tarti = s.tarti.slice(0, 2); s.gunler = {}; });
+  konus(['Hedefim 2XL tişört']);
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama?.id, 'kiyafet-ust-2XL');
+  karsilamalar();
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama, null);
+  store.sifirla();
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama, null);
 });

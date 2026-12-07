@@ -51,6 +51,8 @@ export const EKRANLAR = [
   // 1.17 (117/beden): mağaza modu, hedef kıyafet, kutlama, ruh hâli
   { id: 'magaza', hazirla: `${ac} ${sor("Şu an LCW'deyim")} ${enAlt}` },
   { id: 'hedef-kiyafet', hazirla: `${ac} ${sor('Hedefim L beden gömlek')} ${ms(900)} ${enAlt}` },
+  { id: 'kutlama', hazirla: `${ac} ${ms(900)}` },
+  { id: 'ipucu-kutlama', hazirla: `${kose} { const T = await import('/js/mebraTop.js'); const { store } = await import('/js/store.js'); store.sessiz((s) => { if (s.mebra) delete s.mebra.ipucu; }); await T.ipucuGoster(); } ${ms(900)}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));

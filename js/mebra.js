@@ -1355,7 +1355,14 @@ export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASIST
   if (!d.kayit) ekle('Kalori açığı ne?', 'Sade bir anlatım', 'Kalori açığı ne?');
   ekle('Ne pişireyim?', 'Hafif bir tarif', 'Ne pişireyim?');
   ekle('Yapay zekâ mısın?', 'Verilerin nerede kalıyor', 'Yapay zekâ mısın?');
-  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi) };
+  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi), kutlama: kutlamaCevabi(s, { simdi }) };
+}
+// 1.17 kutlama anı (js/mebraAnlar.js): karşılamada zafer kartıyla bir kez. Döner null ya da { metin, w, kayit }
+export function kutlamaCevabi(s, { simdi = new Date() } = {}) {
+  const a = anahtar(simdi);
+  const an = A.kutlamaBekleyen(s, a, 'm');
+  if (!an) return null;
+  return { metin: an.metin, w: { ...zaferWidget(s, a, seri(s, a).gun), baslik: an.baslik, alt: an.metin, kutlama: true }, kayit: A.kutlamaKaydi(an, 'm', a), id: an.id };
 }
 // Sabah (dünün) ve akşam (bugünün) kısa özeti; "özetleri kapat" ile susar
 export function selamOzeti(s, d, simdi = new Date()) {
@@ -1451,6 +1458,8 @@ export function ipuclari(s, { simdi = new Date() } = {}) {
   const d = gunDurumu(s, a, simdi);
   const st = seri(s, a);
   const l = [];
+  const an = A.kutlamaBekleyen(s, a, 't'); // 1.17: kutlama anı önce; top kutlama hareketi yapar (mebraTop.ipucuGoster)
+  if (an) l.push({ konu: 'kutlama', metin: an.kisa, soru: 'Küçük zaferlerim', kayit: A.kutlamaKaydi(an, 't', a) });
   if (d.su < d.suH && d.suKalanBardak >= 1) l.push({ konu: 'su', metin: `${d.suKalanBardak} bardak suyun kaldı`, soru: 'Suyum ne durumda?' });
   if (d.saat >= 6 && d.saat < 11 && !d.ogunler.find((o) => o.id === 'kahvalti').n) l.push({ konu: 'kahvalti', metin: 'Kahvaltını yazmayı unutma', soru: 'Bugün ne yapayım?' });
   if (!d.kayit && !d.ogrenme && d.saat >= 15 && d.saat < 22 && d.kalan > 300) l.push({ konu: 'aksam', metin: `Akşama ${kcal(d.kalan)}'in var`, soru: 'Akşama ne yesem?' });
