@@ -13,6 +13,7 @@ import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
+import { hcDestek, adimBosNotu } from '../saglikbag.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisSecenek, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket, OGRENME_NOTU } from '../tur.js';
@@ -49,8 +50,9 @@ function adimKutusu(tarih = anahtar()) {
   let alt;
   // K8: elle girilen adımda kaynak satırı yok (yalnız saat / Health Connect kaynağı yazılır)
   if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
-  else if (saatSecili && !bagli) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
-  else alt = `<span class="kutu-not">${bagli ? 'Henüz adım gelmedi' : (!!window.Capacitor?.isNativePlatform?.() && !!window.Capacitor?.Plugins?.Health) ? 'Health Connect bağlı değil' : 'Telefonun ya da saatin sayar'}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
+  // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
+  else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
+  else alt = `<span class="kutu-not">${adimBosNotu(s)}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
     <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span></div>
     <div class="kutu-ana"><div class="kutu-deger kutu-adim-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)}</span><span class="gizli-metin"> adım</span></div>${halkaSvg(adim / hedef, { yazi: adimYuzdesi(adim, hedef) })}</div>

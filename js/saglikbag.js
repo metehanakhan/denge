@@ -61,13 +61,71 @@ export function hcSaatlikBirlestir(s, saatlik) {
     g.adimSaatlik = l;
   }
 }
+// Yerel gece yarısı, n gün önce (yaz saati geçişinde de doğru gün: setDate takvimle sayar)
+export function gunBasi(d = new Date(), n = 0) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - n);
+  return x;
+}
+
+// Saf: eklentinin günlük ve saatlik toplama dilimleri → [{ t, deger }].
+// Eklenti 8.x 'day' dilimini Health Connect'in süre (Duration) toplamasıyla, BAŞLANGIÇ ANINDAN itibaren 24 saatlik
+// parçalara böler; bu yüzden sorgu yerel gece yarısından başlatılır. Gün anahtarı dilimin ortasından alınır (yaz saati
+// geçişinde dilim 23:00 ya da 01:00'de başlasa bile doğru güne düşer). Bugünün toplamı saatlik dilimlerden de çıkar:
+// ikisi aynı Health Connect toplamasıdır (çift sayımı Health Connect ayıklar); günlük dilim gelmezse saatlik toplam geçer.
+export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar()) {
+  const top = {};
+  for (const x of gunluk || []) {
+    const bas = new Date(x.startDate).getTime();
+    const son = x.endDate ? new Date(x.endDate).getTime() : bas + 86400000;
+    if (!Number.isFinite(bas) || !(x.value > 0)) continue;
+    const t = anahtar(new Date(bas + Math.max(0, son - bas) / 2));
+    top[t] = (top[t] || 0) + x.value;
+  }
+  const saatToplam = (saatlik || []).filter((x) => anahtar(new Date(x.startDate)) === bugunT).reduce((a, x) => a + Math.max(0, x.value || 0), 0);
+  if (saatToplam > (top[bugunT] || 0)) top[bugunT] = saatToplam;
+  return Object.entries(top).map(([t, deger]) => ({ t, deger }));
+}
+
+// Eklentiden adım okuma (8.x toplama, 7.x örnekler). h: Health eklentisi; döner { adim: [{ t, deger }], saatlik }
+export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBas = gunBasi(bitis, gunSayisi) } = {}) {
+  if (v >= 8) {
+    const bas = gunBasi(bitis, gunSayisi);
+    const { samples } = await h.queryAggregated({ dataType: 'steps', startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: 'sum' });
+    // Bugünün saat saat dağılımı (adım detayı); olmazsa yalnız günlük toplam gösterilir
+    let saatlik = null;
+    try {
+      saatlik = (await h.queryAggregated({ dataType: 'steps', startDate: ISO(gunBasi(bitis)), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' })).samples || [];
+    } catch (e) { console.warn('HC saatlik adım okunamadı', e); }
+    return { adim: adimGunluk(samples, saatlik, anahtar(bitis)), saatlik };
+  }
+  // 7.x: toplama yok; örnekleri güne topla (aynı adımı yazan iki kaynak varsa çok olanı al: çift sayım olmasın)
+  const l = await oku(h, 'steps', kisaBas, bitis, 5000);
+  const gunler = {};
+  for (const x of l) {
+    const t = anahtar(new Date(x.startDate)), k = x.sourceId || x.sourceName || '?';
+    ((gunler[t] ??= {})[k] = (gunler[t][k] || 0) + x.value);
+  }
+  return { adim: Object.entries(gunler).map(([t, kaynak]) => ({ t, deger: Math.max(...Object.values(kaynak)) })), saatlik: null };
+}
+
+// Adım kartının boş durumu (adım yokken alt satır). destek: Health eklentisi var mı (yalnız APK).
+export function adimBosNotu(s, destek = hcDestek()) {
+  if (!destek) return 'Telefon uygulamasında kendiliğinden gelir';
+  if (!s.hc?.bagli) return 'Health Connect bağlı değil';
+  if (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps')) return 'Adım izni verilmedi';
+  if (s.hc.tani?.adim?.hata) return 'Adım okunamadı';
+  return 'Henüz adım gelmedi';
+}
+
 // Saf birleştirme (adım ve kilo): adimlar [{ t, deger }], kilolar [{ t, kg, zaman, kaynakAd? }]
 export function hcBirlestir(s, adimlar, kilolar) {
   let degisen = 0;
   for (const { t, deger } of adimlar) {
-    const g = s.gunler[t] || gun(t);
     const adim = Math.round(deger);
-    if (adim <= 0) continue;
+    if (!(adim > 0)) continue;
+    const g = (s.gunler[t] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
     if (!g.adim || g.adimKaynak === 'hc') {
       if (g.adim !== adim) degisen++;
       g.adim = adim;
@@ -112,6 +170,7 @@ export async function hcBaglan() {
     s.hc = { ...(s.hc || {}), bagli: true, tarih: new Date().toISOString(), izin: okuma, izinYaz: durum?.writeAuthorized || [], gecmisIzin: !!durum?.historyAccessAuthorized };
   });
   await hcSenkron();
+  hcBaslat(); // açılışta bağlı değilse dinleyiciler kurulmamıştı: öne gelince yenileme bu oturumda da çalışsın
   return { ok: true };
 }
 
@@ -132,6 +191,7 @@ async function oku(h, dataType, bas, bitis, limit = 1000) {
 
 let surer = null;
 export function hcSenkron() {
+  sonDeneme = Date.now();
   surer ??= senkron().finally(() => { surer = null; });
   return surer;
 }
@@ -151,23 +211,10 @@ async function senkron() {
   const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = { hata: String(e?.message || e) }; } };
 
   if (tur('adim')) await dene('adim', async () => {
-    if (v >= 8) {
-      const { samples } = await h.queryAggregated({ dataType: 'steps', startDate: ISO(uzun), endDate: ISO(bitis), bucket: 'day', aggregation: 'sum' });
-      // Bugünün saat saat dağılımı (adım detayı); olmazsa yalnız günlük toplam gösterilir
-      try {
-        const sabah = new Date(bitis); sabah.setHours(0, 0, 0, 0);
-        veri.adimSaatlik = (await h.queryAggregated({ dataType: 'steps', startDate: ISO(sabah), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' })).samples || [];
-      } catch (e) { console.warn('HC saatlik adım okunamadı', e); }
-      return (samples || []).map((x) => ({ t: anahtar(new Date(x.startDate)), deger: x.value, startDate: x.startDate }));
-    }
-    // 7.x: toplama yok; örnekleri güne topla (aynı adımı yazan iki kaynak varsa çok olanı al: çift sayım olmasın)
-    const l = await oku(h, 'steps', kisa, bitis, 5000);
-    const gunler = {};
-    for (const x of l) {
-      const t = anahtar(new Date(x.startDate)), k = x.sourceId || x.sourceName || '?';
-      ((gunler[t] ??= {})[k] = (gunler[t][k] || 0) + x.value);
-    }
-    return Object.entries(gunler).map(([t, kaynak]) => ({ t, deger: Math.max(...Object.values(kaynak)), startDate: `${t}T12:00:00` }));
+    const r = await adimOku(h, v, bitis, { gunSayisi: gecmisAl ? 365 : 30, kisaBas: kisa });
+    if (r.saatlik) veri.adimSaatlik = r.saatlik;
+    // taniOzeti örnek tarihine bakar: gün anahtarının öğlesi
+    return r.adim.map((x) => ({ ...x, startDate: `${x.t}T12:00:00` }));
   });
   if (tur('kilo')) await dene('kilo', async () => (await oku(h, 'weight', uzun, bitis)).filter((x) => !hv.kendiKaydimiz(x))
     .map((x) => ({ t: anahtar(new Date(x.startDate)), kg: x.value, zaman: new Date(x.startDate).getTime(), kaynakAd: hv.kaynakAdi(x.sourceName || x.sourceId), startDate: x.startDate, sourceName: x.sourceName })));
@@ -229,13 +276,23 @@ export function hcAyarlariAc() {
   return H()?.openHealthConnectSettings?.().then(() => true).catch(() => false) ?? Promise.resolve(false);
 }
 
+// Uygulama öne gelince yenileme: görünürlük, Capacitor 'resume', pencere odağı aynı anda gelebilir; 20 sn içinde
+// ikinci kez okunmaz. Açık durdukça 5 dakikada bir (adım gün içinde sürekli artar).
+const YENILE_ARALIK = 20 * 1000;
+let sonDeneme = 0;
+export function hcYenile(simdi = Date.now()) {
+  if (!hcBagli() || simdi - sonDeneme < YENILE_ARALIK) return null;
+  return hcSenkron();
+}
 let baslatildi = false;
 export function hcBaslat() {
-  if (!hcBagli() || baslatildi) return;
+  if (!hcBagli() || baslatildi || typeof document === 'undefined') return;
   baslatildi = true;
-  hcSenkron();
+  hcYenile();
   const gorunur = () => document.visibilityState === 'visible';
-  document.addEventListener('visibilitychange', () => { if (gorunur()) hcSenkron(); });
-  document.addEventListener('resume', () => hcSenkron()); // Capacitor: uygulama öne gelince
-  setInterval(() => { if (gorunur()) hcSenkron(); }, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (gorunur()) hcYenile(); });
+  document.addEventListener('resume', () => hcYenile()); // Capacitor: uygulama öne gelince
+  globalThis.addEventListener?.('focus', () => { if (gorunur()) hcYenile(); });
+  eklenti('App')?.addListener?.('appStateChange', (d) => { if (d?.isActive) hcYenile(); });
+  setInterval(() => { if (gorunur()) hcYenile(); }, 5 * 60 * 1000);
 }
