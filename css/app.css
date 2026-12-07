@@ -2957,6 +2957,72 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .beden-sayfa .bc-tablo-ekle { background: none; border: 1px solid var(--ince); box-shadow: none; }
 .ub-bekle { padding: var(--b-4); border-radius: var(--r-3); border: 1px dashed rgb(var(--k-metin) / .18); text-align: center; }
 
+/* ---------- Mezurasız "Bedenimi bul" (BEDEN_BUL.md): giriş, 3 adımlı alt sayfa, tahmini rozeti ----------
+   Dil beden cilasıyla aynı: tek vurgulu giriş kartı, sakin seçenek kartları, sorulan yer mezura yayıyla işaretli. */
+.bb-giris { margin: 0; }
+.bb-durum { display: flex; align-items: center; gap: var(--b-2); width: 100%; min-height: var(--dokun); padding: 0 var(--b-3); border-radius: var(--r-2);
+  background: rgb(var(--k-metin) / .035); border: 1px solid rgb(var(--k-cizgi) / .6); color: var(--metin-2); font: inherit; font-size: var(--y-14); text-align: left; cursor: pointer; }
+.bb-durum > span { flex: 1; min-width: 0; }
+.bb-durum > .ikon { flex: none; color: var(--mezura-kenar, var(--vurgu-yazi)); }
+.bb-durum > b { flex: none; font-weight: 650; color: var(--vurgu-yazi); }
+.rozet.bb-tahmini { background: color-mix(in srgb, var(--mezura) 16%, transparent); border-color: transparent; color: var(--metin-guclu); font-weight: 650; }
+.beden-meta .rozet.bb-tahmini { margin-left: var(--b-1); }
+.bm-tum .bt-beden small.bt-tahmini { color: var(--metin-2); font-weight: 600; }
+
+.bb-sayfa .sayfa-govde > .yigin { gap: var(--b-4); }
+.bb-ilerleme { display: flex; gap: var(--b-2); }
+.bb-ilerleme span { flex: 1; height: 4px; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .1); transition: background var(--s-orta) var(--egri); }
+.bb-ilerleme span.dolu { background: var(--vurgu); }
+.bb-adim { display: grid; gap: var(--b-3); }
+.bb-baslik { margin: 0; font-size: 1.375rem; font-weight: 760; letter-spacing: -.02em; line-height: 1.25; color: var(--metin-guclu); }
+.bb-not { display: flex; gap: var(--b-2); align-items: flex-start; margin: 0; color: var(--metin-2); }
+.bb-not .ikon { flex: none; margin-top: 2px; }
+
+/* Seçenek kartları: üç sütun, siluet + ad; seçili kartta vurgulu kenar ve mezura yayı */
+.bb-secenekler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); }
+.bb-secenek { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: var(--b-3) var(--b-1) var(--b-2); border-radius: var(--r-2);
+  background: rgb(var(--k-metin) / .035); border: 1.5px solid rgb(var(--k-cizgi) / .7); color: var(--metin); font: inherit; text-align: center; cursor: pointer;
+  transition: border-color var(--s-hizli) var(--egri), background var(--s-hizli) var(--egri), transform var(--s-hizli) var(--egri); }
+.bb-secenek:active { transform: scale(.97); }
+.bb-secenek b { font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); }
+.bb-secenek small { font-size: var(--y-12); line-height: 1.3; color: var(--metin-2); }
+.bb-secenek[aria-checked="true"] { border-color: var(--vurgu); background: color-mix(in srgb, var(--vurgu) 11%, transparent); }
+.bb-siluet { display: block; width: auto; height: 64px; margin-bottom: var(--b-1); }
+.bb-govde { fill: rgb(var(--k-metin) / .07); stroke: var(--metin-2); stroke-width: 1.2; stroke-linejoin: round; }
+.bb-yay { fill: none; stroke: rgb(var(--k-metin) / .3); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 2.2 2.2; }
+.bb-secenek[aria-checked="true"] .bb-yay { stroke: var(--vurgu); stroke-width: 2.4; stroke-dasharray: none; }
+.bb-secenek[aria-checked="true"] .bb-govde { stroke: var(--metin-guclu); }
+.bb-beden { fill: none; stroke: rgb(var(--k-metin) / .35); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.bb-tisort { fill: rgb(var(--k-metin) / .07); stroke: var(--metin-2); stroke-width: .62; stroke-linejoin: round; }
+.bb-secenek[aria-checked="true"] .bb-tisort { fill: color-mix(in srgb, var(--vurgu) 22%, transparent); stroke: var(--vurgu-yazi); }
+.bb-soru { display: grid; gap: var(--b-2); }
+.bb-soru + .bb-soru { margin-top: var(--b-2); }
+.bb-soru-ad { margin: 0; font-size: var(--y-16); }
+.bb-soru-ad b { font-weight: 720; color: var(--metin-guclu); }
+.bb-soru-ad span { color: var(--metin-2); font-size: var(--y-14); }
+.bb-bilmiyorum { justify-self: start; min-height: 40px; }
+
+/* Sonuç: profil satırı, tür × marka tablosu, tahmini ölçüler */
+.bb-profil { margin: 0; font-size: var(--y-14); font-weight: 600; color: var(--metin); font-variant-numeric: tabular-nums; }
+.bb-tablo { display: grid; padding: var(--b-1) var(--b-3); gap: 0; }
+.bb-satir { display: grid; grid-template-columns: 4.6rem repeat(3, minmax(0, 1fr)); align-items: center; gap: var(--b-2); min-height: 56px; padding: var(--b-2) 0; border-bottom: 1px solid rgb(var(--k-cizgi) / .45); }
+.bb-satir:last-child { border-bottom: 0; }
+.bb-tur { font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); line-height: 1.2; }
+.bb-hucre { display: grid; min-width: 0; line-height: 1.15; }
+.bb-marka { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--y-12); color: var(--metin-2); }
+.bb-hucre b { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--vurgu-yazi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-hucre.yok b { color: var(--soluk); font-size: var(--y-16); }
+.bb-ek { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--metin-2); }
+.bb-olculer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); margin: 0; }
+.bb-olcu { display: grid; gap: 2px; min-width: 0; padding: var(--b-2) var(--b-3); border-radius: var(--r-2); background: rgb(var(--k-metin) / .035); border: 1px solid rgb(var(--k-cizgi) / .5); }
+.bb-olcu dt { font-size: var(--y-12); color: var(--metin-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-olcu dd { margin: 0; font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bb-olcu.tahmini { border-style: dashed; }
+.bb-eylem { display: flex; gap: var(--b-3); }
+.bb-eylem > .dugme { flex: 1 1 0; min-height: 48px; }
+.bb-kaldir { align-self: center; }
+@media (prefers-reduced-motion: reduce) { .bb-secenek, .bb-ilerleme span { transition: none; } }
+
 /* ---------- Ö TUR 1: Ölçüm sekmesi (bölümler, ölçü günü satırı, zaman seçici, vücut kartı) ---------- */
 /* Bölüm çubuğu: İlerleme'nin yapışkan segmentiyle aynı aile (kendi sınıfı; İlerleme'deki değişiklik buraya taşmaz) */
 .olcum-bolumler { position: sticky; top: var(--sekme-ust, 0px); z-index: 15; margin: calc(-1 * var(--b-2)) calc(-1 * var(--bosluk)) var(--b-3); padding: var(--b-2) var(--bosluk); background: var(--zemin); }

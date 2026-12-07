@@ -329,6 +329,7 @@ export function render(kok) {
     if (e.target.closest('[data-yag-ayrinti]')) { e.preventDefault(); yagAyrintisiAc(); return; }
     if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenAsistaniAc()); return; }
     if (e.target.closest('[data-magaza]')) { import('../bedenEkran.js').then((m) => m.magazaAc()); return; }
+    if (e.target.closest('[data-bedenimi-bul]')) { import('../bedenEkran.js').then((m) => m.bedenimiBulAc()); return; }
     const b = e.target.closest('[data-bolge]');
     if (b) { e.preventDefault(); bolgeAc(b.dataset.bolge); return; }
     if (e.target.closest('[data-sihirbaz]')) { bolgeAc(TEMEL_BOLGELER[0], { sirali: true, liste: TEMEL_BOLGELER }); return; }

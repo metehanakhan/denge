@@ -1,0 +1,226 @@
+// Mezurasız "Bedenimi bul" (BEDEN_BUL.md): ANSUR II tahmin modeli, motor katmanı (olculerTahminli, oner) ve akış HTML'i.
+// Profiller ve sayılar yapaydır (kimsenin gerçek ölçüsü değil).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const depo = {};
+globalThis.localStorage = { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
+globalThis.window = globalThis;
+globalThis.addEventListener = () => {};
+globalThis.dispatchEvent = () => {};
+globalThis.CustomEvent = class {};
+globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
+
+const T = await import('../js/bedenTahmin.js');
+const { store, anahtar } = await import('../js/store.js');
+const E = await import('../js/bedenEkran.js');
+const B = await import('../js/bedenBulEkran.js');
+const U = await import('../js/bedenUrun.js');
+const UE = await import('../js/bedenUrunEkran.js');
+
+const YAPAY = { cinsiyet: 'e', boy: 180, kilo: 85, yas: 35 };
+function kur({ kisi = YAPAY, olcu = null, bul = null, hamile = false } = {}) {
+  store.sifirla();
+  store.guncelle((s) => {
+    Object.assign(s.profil, { kurulum: true, hedefKilo: kisi.kilo - 5, ...kisi });
+    if (hamile) s.profil.saglik = { ...(s.profil.saglik || {}), hamile: true };
+    s.olcum = olcu ? [{ t: anahtar(), ...olcu }] : [];
+    s.beden = { ...(s.beden || {}), bul };
+  });
+  return store.get();
+}
+const gorunur = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const yakin = (a, b, pay = 0.05) => assert.ok(Math.abs(a - b) <= pay, `${a} ≈ ${b}`);
+
+test('katsayılar: erkek 180 cm, 85 kg, 35 yaş → göğüs ≈ 104,9, karın ≈ 92,9, kalça ≈ 100,8 (ham), 0,5 cm yuvarlama', () => {
+  const K = T.KATSAYI.e;
+  const ham = (m) => K[m].a + K[m].kg * 85 + K[m].boy * 180 + K[m].yas * 35;
+  yakin(ham('gogus'), 104.9);
+  yakin(ham('karin'), 92.9);
+  yakin(ham('kalca'), 100.8);
+  const r = T.vucutTahmin(YAPAY);
+  assert.equal(r.durum, 'tamam');
+  assert.deepEqual([r.olcu.gogus, r.olcu.karin, r.olcu.kalca], [105, 93, 101]);
+  assert.equal(r.olcu.pantolonBel, r.olcu.karin, 'pantolon beli karınla aynı alınır');
+  assert.equal(r.olcu.bel, undefined, 'doğal bel tahmin edilmez');
+  for (const v of Object.values(r.olcu)) assert.equal(v * 2, Math.round(v * 2), '0,5 cm katı');
+  assert.equal(r.guven, 'orta');
+  assert.equal(r.aralikDisi, false);
+  // Kadın katsayıları da uygulanır (yapay 165 cm, 63 kg, 30 yaş)
+  const k = T.vucutTahmin({ cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 });
+  const Kk = T.KATSAYI.k.kalca;
+  assert.equal(k.olcu.kalca, T.yarimCm(Kk.a + Kk.kg * 63 + Kk.boy * 165 + Kk.yas * 30));
+});
+
+test('şekil kaydırması: üçte birlik dilimler ±1,09·sd; karın pantolon belini de kaydırır; bilmiyorum = orta', () => {
+  const orta = T.vucutTahmin(YAPAY);
+  const bil = T.vucutTahmin(YAPAY, { karin: 'bilmiyorum', gogus: 'bilmiyorum' });
+  assert.deepEqual(bil.olcu, orta.olcu);
+  const siskin = T.vucutTahmin(YAPAY, { karin: 'siskin' });
+  const duz = T.vucutTahmin(YAPAY, { karin: 'duz' });
+  const kay = 1.09 * T.KATSAYI.e.karin.sd; // ≈ 4,44
+  assert.ok(Math.abs(siskin.olcu.karin - orta.olcu.karin - kay) <= 0.5);
+  assert.ok(Math.abs(orta.olcu.karin - duz.olcu.karin - kay) <= 0.5);
+  assert.equal(siskin.olcu.pantolonBel, siskin.olcu.karin);
+  assert.equal(siskin.olcu.gogus, orta.olcu.gogus, 'karın şekli göğsü değiştirmez');
+  const genis = T.vucutTahmin(YAPAY, { gogus: 'genis' });
+  assert.ok(genis.olcu.gogus > orta.olcu.gogus + 3);
+  // Erkekte kalça sorulmaz: seçim olsa da etkisiz; kadında kalça kaydırır, göğüs sorulmaz
+  assert.equal(T.vucutTahmin(YAPAY, { kalca: 'genis' }).olcu.kalca, orta.olcu.kalca);
+  const kad = { cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 };
+  assert.ok(T.vucutTahmin(kad, { kalca: 'genis' }).olcu.kalca > T.vucutTahmin(kad).olcu.kalca + 2.5);
+  assert.equal(T.vucutTahmin(kad, { gogus: 'genis' }).olcu.gogus, T.vucutTahmin(kad).olcu.gogus);
+  assert.deepEqual(T.sekilSorulari('e'), ['karin', 'gogus']);
+  assert.deepEqual(T.sekilSorulari('k'), ['karin', 'kalca']);
+});
+
+test('veri aralığı dışında: kırpılmaz, güven düşük (yaş 58 üstü dahil)', () => {
+  const yasli = T.vucutTahmin({ ...YAPAY, yas: 64 });
+  assert.equal(yasli.aralikDisi, true);
+  assert.equal(yasli.guven, 'dusuk');
+  const K = T.KATSAYI.e.gogus;
+  assert.equal(yasli.olcu.gogus, T.yarimCm(K.a + K.kg * 85 + K.boy * 180 + K.yas * 64), 'doğrusal hesap sürer');
+  const agir = T.vucutTahmin({ ...YAPAY, kilo: 160 });
+  assert.equal(agir.guven, 'dusuk');
+  assert.equal(T.vucutTahmin({ ...YAPAY, yas: 58 }).aralikDisi, false, 'sınır içeride');
+  assert.equal(T.vucutTahmin({ ...YAPAY, boy: undefined }).durum, 'eksik');
+});
+
+test('hamilelikte tahmin yok: model, motor katmanı ve giriş', () => {
+  assert.deepEqual(T.vucutTahmin({ ...YAPAY, hamile: true }), { durum: 'hamile' });
+  const s = kur({ kisi: { ...YAPAY, cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 }, bul: { karin: 'orta', kalca: 'orta' }, hamile: true });
+  assert.equal(E.profilTahmini(s).durum, 'hamile');
+  const t = E.olculerTahminli(s);
+  assert.deepEqual(t.tahmini, []);
+  assert.equal(t.olcu.gogus, undefined);
+  const s2 = kur({ kisi: { ...YAPAY, cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 }, hamile: true });
+  assert.equal(E.bulGirisiGerekli(s2, 'ust'), false);
+  assert.doesNotMatch(E.asistanHtml(s2, 'ust'), /data-bedenimi-bul/);
+  assert.match(B.sonucAdimi(s2, { adim: 3, kalip: 'normal' }), /data-bb-hamile/);
+});
+
+test('gerçek ölçü tahmini ezer; tahmin yalnız eksikleri doldurur ve güncel kiloyla hesaplanır', () => {
+  let s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
+  let t = E.olculerTahminli(s);
+  assert.deepEqual(t.tahmini, ['gogus', 'karin', 'pantolonBel', 'kalca', 'boyun', 'icBacak']);
+  assert.equal(t.olcu.gogus, 105);
+  s = kur({ olcu: { gogus: 99 }, bul: { karin: 'orta', gogus: 'orta' } });
+  t = E.olculerTahminli(s);
+  assert.equal(t.olcu.gogus, 99, 'gerçek ölçü kalır');
+  assert.ok(!t.tahmini.includes('gogus'));
+  assert.equal(E.olculer(s).olcu.karin, undefined, 'olculer() yalnız gerçek ölçü döner');
+  // bul yoksa tahmin yok
+  s = kur();
+  assert.deepEqual(E.olculerTahminli(s).tahmini, []);
+  // Kilo değişince tahmin değişir (saklanmaz)
+  s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
+  const once = E.olculerTahminli(s).olcu.gogus;
+  store.guncelle((x) => { x.profil.kilo = 75; });
+  assert.ok(E.olculerTahminli(store.get()).olcu.gogus < once - 5);
+});
+
+test('oner(): birincil ölçü tahminse tahmini bayrağı, güven en çok orta; gerçek ölçüde bayrak yok', () => {
+  let s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
+  const nike = E.tumTablolar(s).find((x) => x.id === 'nike-e-ust');
+  const r = E.oner(nike, s);
+  assert.equal(r.tahmini, true);
+  assert.ok(['tamam', 'arada'].includes(r.durum));
+  assert.notEqual(r.guven, 'yuksek', 'doğrulanmış tablo da olsa en çok orta');
+  // Pantolon: tahmin varken "pantolon belini ölç" çağrısı yok, öneri var
+  const lcw = E.tumTablolar(s).find((x) => x.marka === 'LC Waikiki' && x.tur === 'pantolon');
+  assert.notEqual(E.oner(lcw, s).durum, 'olcuYok');
+  const h = E.asistanHtml(s, 'pantolon');
+  assert.doesNotMatch(h, /data-pantolon-cagri/);
+  assert.match(h, /data-tahmini-rozet/, 'marka kartında tahmini rozeti');
+  assert.match(h, /bt-tahmini/, 'tüm markalar tablosunda tahmini');
+  assert.match(h, /data-beden-tahmini/);
+  assert.doesNotMatch(h, /data-bedenimi-bul[^>]*class="ub-giris/, 'bul varken büyük giriş yok');
+  // Aralık dışı: düşük güven
+  s = kur({ kisi: { ...YAPAY, yas: 66 }, bul: { karin: 'orta', gogus: 'orta' } });
+  const r2 = E.oner(nike, s);
+  assert.equal(r2.aralikDisi, true);
+  if (r2.guven) assert.equal(r2.guven, 'dusuk');
+  // Gerçek göğüs: üstte tahmini değil
+  s = kur({ olcu: { gogus: 104, bel: 92 }, bul: { karin: 'orta', gogus: 'orta' } });
+  assert.equal(E.oner(nike, s).tahmini, undefined);
+  // Tahmini beden "Bir beden küçüldün!" kaydına girmez
+  s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
+  assert.deepEqual(E.gecisHesapla(s).gecis, {});
+});
+
+test('giriş: birincil ölçü eksik ve bul yokken asistanda ve Bedenim kartında; bul kaydedilince yerini durum satırı alır', () => {
+  let s = kur();
+  assert.equal(E.bulGirisiGerekli(s, 'ust'), true);
+  const h = E.asistanHtml(s, 'ust');
+  assert.match(h, /class="ub-giris bb-giris" data-bedenimi-bul/);
+  assert.match(gorunur(h), /Mezuran yok mu\? Bedenini 2 soruyla bulalım/);
+  assert.match(E.bedenOzetHtml(s), /data-bolge="gogus"[^]*data-bedenimi-bul/);
+  // Gerçek göğüs varken üstte giriş yok
+  s = kur({ olcu: { gogus: 100 } });
+  assert.equal(E.bulGirisiGerekli(s, 'ust'), false);
+  // Kayıt sonrası
+  kur();
+  E.bulKaydet({ kalip: 'rahat', sekil: { karin: 'siskin', gogus: 'bilmiyorum' } });
+  s = store.get();
+  assert.equal(s.beden.kalip, 'rahat');
+  assert.equal(s.beden.bul.karin, 'siskin');
+  assert.ok(s.beden.bul.tarih);
+  const h2 = E.asistanHtml(s, 'ust');
+  assert.doesNotMatch(h2, /bb-giris/);
+  assert.match(h2, /class="bb-durum" data-bedenimi-bul/);
+  assert.match(E.bedenOzetHtml(s), /data-beden-tahmini/);
+  E.bulKaldir();
+  assert.equal(store.get().beden.bul, null);
+});
+
+test('akış HTML: ilerleme, kalıp, şekil siluetleri, sonuç (6 tür, profil satırı, uyarı)', () => {
+  const s = kur();
+  const d = B.bulBaslangic(s);
+  assert.deepEqual(d, { adim: 1, kalip: 'normal', karin: 'bilmiyorum', gogus: 'bilmiyorum' });
+  const a1 = B.bulAdimHtml(s, d);
+  assert.match(a1, /aria-valuenow="1"/);
+  assert.equal((a1.match(/data-bb-kalip=/g) || []).length, 3);
+  assert.match(a1, /data-bb-kalip="normal"[^>]*|aria-checked="true" data-bb-kalip="normal"/);
+  assert.match(a1, /data-bb-ileri>Devam/);
+  assert.doesNotMatch(a1, /data-bb-geri/);
+  const a2 = B.bulAdimHtml(s, { ...d, adim: 2, karin: 'siskin' });
+  assert.match(a2, /data-bb-soru="karin"[^]*data-bb-soru="gogus"/);
+  assert.equal((a2.match(/class="bb-siluet"/g) || []).length, 6, 'her seçenekte siluet');
+  assert.match(a2, /aria-checked="true" data-bb-sekil="karin" data-deger="siskin"/);
+  assert.match(a2, /aria-pressed="true" data-bb-sekil="gogus" data-deger="bilmiyorum"/);
+  assert.match(a2, /Bedenimi göster/);
+  // Kadında kalça sorulur
+  const sk = kur({ kisi: { cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 } });
+  assert.match(B.sekilAdimi(sk, B.bulBaslangic(sk)), /data-bb-soru="kalca"/);
+  // Sonuç
+  const s3 = kur();
+  const a3 = B.bulAdimHtml(s3, { ...d, adim: 3 });
+  assert.match(gorunur(a3), /Boy 180 cm · Kilo 85 kg · 35 yaş, profilinden/);
+  assert.match(a3, /Bunlar tahmin; mezurayla ölçersen kesinleşir/);
+  for (const tur of ['ust', 'gomlek', 'pantolon', 'jean', 'dis', 'takim']) assert.match(a3, new RegExp(`data-bb-tur="${tur}"`), tur);
+  assert.match(a3, /data-bb-kaydet/);
+  assert.doesNotMatch(a3, /data-bb-kaldir/, 'bul yokken kaldır yok');
+  assert.match(a3, /≈105 cm/, 'tahmini göğüs listede');
+  // Sonuç motorla aynı: favori ilk marka üstte oner() ile aynı beden
+  const sat = B.bulSonuclari(s3, d).find((x) => x.tur.id === 'ust');
+  assert.ok(sat.hucreler.length >= 1 && sat.hucreler.every((x) => x.r.tahmini));
+  // Aralık dışı uyarısı
+  const sy = kur({ kisi: { ...YAPAY, yas: 70 } });
+  assert.match(B.sonucAdimi(sy, { ...d, adim: 3 }), /güven düşük/);
+  // Siluetler seçeneğe göre değişir
+  assert.notEqual(B.karinSiluet('duz'), B.karinSiluet('siskin'));
+  assert.notEqual(B.onSiluet('kalca', 'dar'), B.onSiluet('kalca', 'genis'));
+});
+
+test('"Bu ürüne bak": vücut ölçüsü tahminse referans tahmini işaretli', () => {
+  const ref = U.referansSec({ grup: 'ust', vucut: { gogus: 105 }, tahmini: ['gogus'] });
+  assert.equal(ref.tahmini, true);
+  assert.match(UE.kaynakSatiri(ref, 'ust'), /data-tahmini-rozet/);
+  assert.equal(U.referansSec({ grup: 'ust', vucut: { gogus: 105 } }).tahmini, undefined);
+  const r = U.ikiSayiSonuc({ tur: 'ust', a: '58', b: '72', vucut: { gogus: 105 }, tahmini: ['gogus'] });
+  assert.equal(r.durum, 'tamam');
+  assert.equal(r.ref.tahmini, true);
+  assert.match(UE.ikiSonucHtml(r), /Tahmini/);
+  const p = U.ikiSayiSonuc({ tur: 'pantolon', a: '48', b: '82', vucut: { pantolonBel: 93 }, tahmini: ['pantolonBel'] });
+  assert.equal(p.ref.tahmini, true);
+});

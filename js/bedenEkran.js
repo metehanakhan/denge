@@ -2,7 +2,8 @@
 // "Mağazadayım", kendi tablonu ekle/düzelt, beden yolculuğu ve geçmişi. Hesaplar js/beden.js'te (saf).
 import { store, anahtar, uid } from './store.js';
 import { kocKarti } from './kocKarti.js';
-import { sonOlcumler } from './calc.js';
+import { sonOlcumler, kayitModu } from './calc.js';
+import { vucutTahmin, TAHMIN_OLCULERI } from './bedenTahmin.js';
 import { TABLOLAR } from './beden-tablolari.js';
 import {
   TURLER, KALIPLAR, KUMASLAR, NOT, OLCU_AD, TAZE_GUN, turBul, bedenOner, sapmaHesapla, olcuYasi, alternatifler, bedenGecmisi,
@@ -25,11 +26,12 @@ const OLCU_SIRA = ['gogus', 'bel', 'pantolonBel', 'kalca', 'boyun', 'icBacak'];
 const MOTOR_OLCU = { karin: 'karin', pazu: 'kol', uyluk: 'uyluk' }; // motor adı → Ölçüm bölgesi
 
 // ---------- Durum ----------
-const ayar = (s = store.get()) => ({ favoriler: [], kalip: 'normal', kalipTur: {}, kumasTur: {}, geribildirim: [], ozel: [], gecis: {}, kucultme: 0, ...(s.beden || {}) });
+const ayar = (s = store.get()) => ({ favoriler: [], kalip: 'normal', kalipTur: {}, kumasTur: {}, geribildirim: [], ozel: [], gecis: {}, kucultme: 0, bul: null, ...(s.beden || {}) });
+export const bedenAyari = ayar;
 function ayarGuncelle(fn) {
   store.guncelle((s) => { const a = ayar(s); fn(a); s.beden = a; });
 }
-const cins = (s = store.get()) => (s.profil.cinsiyet === 'k' ? 'k' : 'e');
+export const cins = (s = store.get()) => (s.profil.cinsiyet === 'k' ? 'k' : 'e');
 
 // Kendi tabloların aynı kimlikli hazır tabloyu ezer.
 export function tumTablolar(s = store.get()) {
@@ -48,13 +50,59 @@ export function olculer(s = store.get()) {
   for (const [m, k] of Object.entries(MOTOR_OLCU)) if (son[k] != null) o[m] = son[k];
   return { olcu: { ...o, boy: s.profil.boy }, tarih };
 }
+// Mezurasız "Bedenimi bul" (BEDEN_BUL.md): bul ayarı varsa yalnız EKSİK ölçüler boy, kilo ve yaştan tahminle dolar
+// (js/bedenTahmin.js, ANSUR II). Gerçek ölçü girilince o ölçünün tahmini kendiliğinden devre dışı kalır. Tahmin
+// saklanmaz: her çağrıda profilin güncel kilosuyla hesaplanır. Hamilelikte (calc.kayitModu) tahmin yok.
+// Döner: { olcu, tarih, tahmini: [ölçü adları], tahmin: bedenTahmin.vucutTahmin çıktısı | null }
+export function profilTahmini(s = store.get(), bul = ayar(s).bul) {
+  if (!bul) return null;
+  const p = s.profil || {};
+  return vucutTahmin({ cinsiyet: cins(s), boy: p.boy, kilo: p.kilo, yas: p.yas, hamile: kayitModu(p) }, bul);
+}
+export function olculerTahminli(s = store.get(), bul = ayar(s).bul) {
+  const { olcu, tarih } = olculer(s);
+  const tahmin = profilTahmini(s, bul);
+  if (tahmin?.durum !== 'tamam') return { olcu, tarih, tahmini: [], tahmin: null };
+  const dolu = { ...olcu };
+  const tahmini = TAHMIN_OLCULERI.filter((m) => olcu[m] == null);
+  for (const m of tahmini) dolu[m] = tahmin.olcu[m];
+  return { olcu: dolu, tarih, tahmini, tahmin };
+}
+// Asistanda ve Bedenim kartında "Bedenimi bul" girişi: hamile değil, profil tam, bul ayarı yok ve türün birincil ölçüsü eksik
+export function bulGirisiGerekli(s = store.get(), tur = 'ust') {
+  if (ayar(s).bul || kayitModu(s.profil)) return false;
+  if (vucutTahmin({ cinsiyet: cins(s), boy: s.profil?.boy, kilo: s.profil?.kilo, yas: s.profil?.yas }).durum !== 'tamam') return false;
+  const { olcu } = olculer(s);
+  return turBul(tur).birincil.some((m) => olcu[m] == null);
+}
+export const BUL_ALT = 'Mezuran yok mu? Bedenini 2 soruyla bulalım';
+export const bulGirisi = () => `<button type="button" class="ub-giris bb-giris" data-bedenimi-bul>${simgeKutusu('olcu', 44)}<span class="ub-giris-yazi"><b>Bedenimi bul</b><span>${BUL_ALT}</span></span>${ikon('sag', 'k')}</button>`;
+// bul ayarı varken: tahminin kaynağı tek satır, dokununca akış yeniden açılır
+const bulDurumu = () => `<button type="button" class="bb-durum" data-bedenimi-bul>${ikon('mezura', 'k')}<span>Eksik ölçülerin boy ve kilondan tahmin</span><b>Değiştir</b></button>`;
+export function bulKaydet({ kalip, sekil }) {
+  ayarGuncelle((a) => { a.kalip = kalip; a.bul = { ...sekil, tarih: anahtar() }; });
+}
+export function bulKaldir() {
+  ayarGuncelle((a) => { a.bul = null; });
+}
+export function bedenimiBulAc(secenek = {}) {
+  return import('./bedenBulEkran.js').then((m) => m.bedenBulAc(secenek));
+}
 const tabloBul = (marka, tur, s = store.get()) => tumTablolar(s).find((t) => t.marka === marka && t.tur === tur && t.cins === cins(s));
-const favoriler = (s = store.get()) => (ayar(s).favoriler.length ? ayar(s).favoriler : VARSAYILAN_FAVORI).filter((m) => markalar(s).includes(m));
+export const favoriler = (s = store.get()) => (ayar(s).favoriler.length ? ayar(s).favoriler : VARSAYILAN_FAVORI).filter((m) => markalar(s).includes(m));
 
 export function oner(t, s = store.get()) {
   const a = ayar(s);
-  const { olcu, tarih } = olculer(s);
-  return bedenOner(t, olcu, { kalip: a.kalipTur[t.tur] || a.kalip, kumas: a.kumasTur[t.tur] || 'bilmiyorum', sapma: sapmaHesapla(a.geribildirim, t.marka, t.tur), yas: olcuYasi(tarih, t.tur, anahtar()) });
+  const { olcu, tarih, tahmini, tahmin } = olculerTahminli(s);
+  const r = bedenOner(t, olcu, { kalip: a.kalipTur[t.tur] || a.kalip, kumas: a.kumasTur[t.tur] || 'bilmiyorum', sapma: sapmaHesapla(a.geribildirim, t.marka, t.tur), yas: olcuYasi(tarih, t.tur, anahtar()) });
+  // Birincil ölçülerden biri tahminse sonuç "tahmini": güven en çok orta, veri aralığı dışında düşük
+  const birincil = t.birincil || turBul(t.tur).birincil;
+  if (tahmin && r.durum !== 'olcuYok' && birincil.some((m) => tahmini.includes(m))) {
+    r.tahmini = true;
+    r.aralikDisi = tahmin.aralikDisi;
+    if (r.guven) r.guven = tahmin.aralikDisi ? 'dusuk' : r.guven === 'yuksek' ? 'orta' : r.guven;
+  }
+  return r;
 }
 // Z6-F2 "Neye yarar?" kartı: son pantolon belinden genel (standart) jean tablosundaki W. Numara yalnız motordan
 // (bedenOner, kullanıcının kalıp/kumaş/geri bildirim ayarlarıyla, asistanla aynı); elle hesap ya da yuvarlama yok.
@@ -79,6 +127,8 @@ const pantolonCagrisi = () => kocKarti({ seviye: 'bilgi', simge: 'olcu', ust: '�
 // Y-19: kaynak satırı yerine tek güven çipi + (?); (?) kaynağı, tarihi, açıklamayı ve "Tabloyu düzelt"i hikâyede gösterir
 // Koordinatör kararları 9: kalça tablosu pantolon beli olmadan önerdiğinde tek ikincil satır (≤ 60 karakter)
 export const KALCAYA_GORE = 'Kalçana göre; pantolon belini ölçünce kesinleşir';
+// "Bedenimi bul" tahmini sonuçta tek ikincil satır (≤ 60 karakter)
+export const TAHMIN_NOTU = 'Boy ve kilondan tahmin; mezurayla ölçünce kesinleşir';
 const GUVEN_SINIF = { yuksek: 'guven-yuksek', orta: 'notr', dusuk: 'uyari' };
 // Kullanıcıya görünen kaynak adı: bağlantıda alan adı; iç belge yolu (docs/…) hiç yazılmaz (çapraz inceleme 8)
 export function kaynakAdi(t) {
@@ -103,12 +153,16 @@ export function kaynakKartlari(t, r, yas, duzelt, cizim) {
   const kaynakAd = kaynakAdi(t);
   const kartlar = [];
   if (r.guven) {
+    const taze = !r.tahmini && (yas == null || yas <= TAZE_GUN);
+    const olcuDurum = r.tahmini ? 'tahmini' : yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} gün`;
     kartlar.push({
       gorsel: C.guvenUclu
-        ? C.guvenUclu([['Tablo', esc(t.dogrulandi ? 'resmî' : 'yaklaşık'), !!t.dogrulandi], ['Ölçün', esc(yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} gün`), yas == null || yas <= TAZE_GUN], ['Beden', esc(r.arada ? 'arada' : 'tam'), !r.arada]])
-        : liste([['Tablo', t.dogrulandi ? 'resmî' : 'yaklaşık'], ['Ölçün', yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} gün`], ['Beden', r.arada ? 'arada' : 'tam']].map(([a, b]) => [esc(a), esc(b)])),
+        ? C.guvenUclu([['Tablo', esc(t.dogrulandi ? 'resmî' : 'yaklaşık'), !!t.dogrulandi], ['Ölçün', esc(olcuDurum), taze], ['Beden', esc(r.arada ? 'arada' : 'tam'), !r.arada]])
+        : liste([['Tablo', t.dogrulandi ? 'resmî' : 'yaklaşık'], ['Ölçün', olcuDurum], ['Beden', r.arada ? 'arada' : 'tam']].map(([a, b]) => [esc(a), esc(b)])),
       baslik: GUVEN_AD[r.guven],
-      metin: 'Güven üç şeye bakar: tablo resmî mi, ölçün taze mi, iki bedenin arasında mısın.',
+      metin: r.tahmini
+        ? 'Ölçün boy ve kilondan tahmin; güven en çok orta. Mezurayla ölçünce yükselir.'
+        : 'Güven üç şeye bakar: tablo resmî mi, ölçün taze mi, iki bedenin arasında mısın.',
     });
   }
   kartlar.push({
@@ -132,9 +186,9 @@ export function kaynakKartlari(t, r, yas, duzelt, cizim) {
 const OLCU_BELIRTME = { pantolonBel: 'pantolon belini', kalca: 'kalçanı', icBacak: 'iç bacağını', gogus: 'göğsünü', boyun: 'boynunu', bel: 'belini' };
 const eksikCagri = (r) => `${OLCU_BELIRTME[r.eksik?.[0]] || 'ölçülerini'} ölç`;
 export function bedenOzetHtml(s = store.get()) {
-  const { olcu } = olculer(s);
-  // K8: tek satır (markalar arası beden farkı beden asistanının içinde anlatılır)
-  if (olcu.gogus == null) return '<p class="ikincil">Göğüs ölçünle her markada bedenini söylerim. <button type="button" class="metin-dugme olc-bag" data-bolge="gogus">Göğsünü ölç</button></p>';
+  const { olcu, tahmini } = olculerTahminli(s);
+  // K8: tek satır (markalar arası beden farkı beden asistanının içinde anlatılır); mezurası olmayana "Bedenimi bul" girişi
+  if (olcu.gogus == null) return `<p class="ikincil">Göğüs ölçünle her markada bedenini söylerim. <button type="button" class="metin-dugme olc-bag" data-bolge="gogus">Göğsünü ölç</button></p>${bulGirisiGerekli(s, 'ust') ? bulGirisi() : ''}`;
   const satirlar = favoriler(s).slice(0, 3).map((m) => {
     const ust = tabloBul(m, 'ust', s);
     const alt = tabloBul(m, 'pantolon', s) || tabloBul(m, 'jean', s);
@@ -143,7 +197,8 @@ export function bedenOzetHtml(s = store.get()) {
     return `<div class="liste-ogesi"><span class="esnek"><b>${esc(m)}</b><span>${ru ? `Üst ${bedenYaz(ru)}` : ''}${ra ? `, ${ra.durum === 'olcuYok' ? `${altAd}: ${eksikCagri(ra)}` : `${altAd} ${bedenYaz(ra)}`}` : ''}</span></span>
       ${ru && ru.durum !== 'yok' && ru.durum !== 'olcuYok' ? `<span class="sag-deger beden-buyuk" data-birimsiz="beden harfi">${esc(ru.beden)}</span>` : '<span class="rozet uyari">Yok</span>'}</div>`;
   }).join('');
-  return `<div class="liste">${satirlar}</div>`;
+  // Göğüs tahminse kartın tek ikincil satırı bunu söyler (≤ 60 karakter)
+  return `<div class="liste">${satirlar}</div>${tahmini.includes('gogus') ? `<p class="kucuk ikincil" data-beden-tahmini>${TAHMIN_NOTU} <button type="button" class="metin-dugme olc-bag" data-bolge="gogus">Ölç</button></p>` : ''}`;
 }
 export function bedenKartiDoldur(kok) {
   const el = kok.querySelector('[data-beden-ozet]');
@@ -229,14 +284,18 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
   const tm = olcuTamamlik(secTur, olcu);
   // Pantolon beli yokken ekranda tek çağrı: ölçü yaşı kartı ve şeridin "Şimdi ölç" düğmesi gizlenir (çapraz inceleme 3);
   // kalçayla öneri veren tablolar (Nike, Adidas) kart ve tabloda kalır, öbürleri gösterilmez
-  const pantolonBekler = ALT_GIYIM.includes(secTur) && olcu.pantolonBel == null;
+  // "Bedenimi bul" tahmini pantolon belini doldurduysa ölçüm çağrısı çıkmaz (sonuç kartlarda "tahmini" işaretli)
+  const tah = olculerTahminli(s);
+  const pantolonBekler = ALT_GIYIM.includes(secTur) && tah.olcu.pantolonBel == null;
+  const bulGir = bulGirisiGerekli(s, secTur);
+  const bulVar = !!a.bul && t.birincil.some((m) => tah.tahmini.includes(m));
   const sonuclar = new Map(liste.map((x) => [x, oner(x, s)]));
   const gosterilir = (x) => !pantolonBekler || sonuclar.get(x).durum !== 'olcuYok';
   const kartlar = (q ? liste.filter((x) => x.marka.toLocaleLowerCase('tr').includes(q)) : liste.filter((x) => favs.includes(x.marka)))
     .filter(gosterilir).sort((x, y) => favs.indexOf(x.marka) - favs.indexOf(y.marka));
   const satirlar = liste.filter(gosterilir).sort((x, y) => x.marka.localeCompare(y.marka, 'tr'));
   // Z6-F5: kartlardaki takvim satırı için projeksiyon ve trend hızı bir kez hesaplanır
-  const baglam = TAKVIM_TURLERI.includes(secTur) && kartlar.length ? takvimBaglami(s) : null;
+  const baglam = TAKVIM_TURLERI.includes(secTur) && kartlar.some((x) => !sonuclar.get(x).tahmini) ? takvimBaglami(s) : null;
   // Bu türde hiçbir tabloya ölçü yetmiyorsa (yeni kullanıcı): kart ve boş tablo yerine hazır markalar
   const olcuBekler = !q && liste.length > 0 && liste.every((x) => sonuclar.get(x).durum === 'olcuYok');
   const tl = t.kisa.toLocaleLowerCase('tr');
@@ -246,19 +305,20 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
         metin: `Ölçülerin <b>${yas} gün</b> önce alınmış. Kilo verdikçe beden değişir; eski ölçüyle öneri bir beden büyük çıkabilir.`,
         eylemler: [{ ad: 'Ölç', birincil: true, attr: `data-olcu-al="${t.birincil[0]}"` }] }) : ''}
       ${olcuSeridi(t, tm, pantolonBekler)}
+      ${bulGir ? bulGirisi() : bulVar ? bulDurumu() : ''}
       ${urunBakGirisi()}
       ${pantolonBekler ? pantolonCagrisi() : ''}
       ${olcuBekler ? hazirMarkalar(liste, t) : `
       <section class="bm-bolum" data-marka-kartlari>
         <label class="bm-ara">${ikon('ara', 'k')}<input class="girdi" type="search" data-ara placeholder="Marka ara: Zara, Mango, Koton…" aria-label="Marka ara" value="${esc(ara)}"></label>
         ${tercihHtml(t, kalip, kumas, tercihAcik)}
-        ${pantolonBekler && !kartlar.length ? '' : `<div class="yigin bm-kartlar">${kartlar.length ? kartlar.map((x) => kartHtml(x, s, sonuclar.get(x), turTakvimi(s, x, sonuclar.get(x), olcu, { baglam }))).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${tl} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: listeden yıldızla seç.'}</div>`}</div>`}
+        ${pantolonBekler && !kartlar.length ? '' : `<div class="yigin bm-kartlar">${kartlar.length ? kartlar.map((x) => kartHtml(x, s, sonuclar.get(x), sonuclar.get(x).tahmini ? null : turTakvimi(s, x, sonuclar.get(x), olcu, { baglam }))).join('') : `<div class="bos-durum">${q ? `“${esc(ara)}” için ${tl} tablosu yok. Aşağıdan kendi tablonu ekleyebilirsin.` : 'Favori markan yok: listeden yıldızla seç.'}</div>`}</div>`}
       </section>
       ${satirlar.length ? `<section class="bm-tum" data-tum-markalar><p class="bolum-baslik">Tüm markalarda bedenim, ${tl}</p>
         <div class="tablo-kap"><table class="beden-tablo"><thead><tr><th>Marka</th><th>Beden</th><th>Aralık</th><th><span class="gizli-metin">Favori</span></th></tr></thead><tbody>
         ${satirlar.map((x) => { const r = sonuclar.get(x); return `<tr class="${r.durum === 'yok' ? 'yok' : ''}">
           <th scope="row"><button type="button" class="bm-marka" data-marka-ac="${esc(x.marka)}">${monogram(x.marka)}<span class="bm-marka-ad"><b>${esc(x.marka)}</b>${x.dogrulandi ? '' : '<small>yaklaşık</small>'}</span></button></th>
-          <td class="bt-beden"><b>${esc(bedenYaz(r))}</b>${r.durum === 'arada' ? '<small>arada</small>' : ''}</td>
+          <td class="bt-beden"><b>${esc(bedenYaz(r))}</b>${r.durum === 'arada' ? '<small>arada</small>' : ''}${r.tahmini ? '<small class="bt-tahmini">tahmini</small>' : ''}</td>
           <td class="bt-aralik ikincil">${r.aralik ? `${ondalik(r.aralik[0])}–${ondalik(r.aralik[1])}` : r.durum === 'yok' ? 'sığmıyor' : ''}</td>
           <td class="bt-yildiz"><button class="ikon-dugme yildiz-dugme" data-favori="${esc(x.marka)}" aria-pressed="${favs.includes(x.marka)}" aria-label="${esc(x.marka)} favori">${ikon('yildiz', 'k')}</button></td></tr>`; }).join('')}
         </tbody></table></div></section>` : ''}`}
@@ -286,6 +346,7 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
   kok.addEventListener('click', (e) => {
     const x = (sec) => e.target.closest(sec);
     if (x('[data-tur-sec]')) { secTur = x('[data-tur-sec]').dataset.turSec; ciz(); return; }
+    if (x('[data-bedenimi-bul]')) { bedenimiBulAc({ tur: secTur }); return; }
     if (x('[data-kalip]')) { const k = x('[data-kalip]').dataset.kalip; ayarGuncelle((a) => { a.kalipTur = { ...a.kalipTur, [secTur]: k }; }); ciz(); return; }
     if (x('[data-kumas]')) { const k = x('[data-kumas]').dataset.kumas; ayarGuncelle((a) => { a.kumasTur = { ...a.kumasTur, [secTur]: k }; }); ciz(); return; }
     if (x('[data-favori]')) {
@@ -407,9 +468,11 @@ async function referansSilOnay(id) {
   store.guncelle((s) => referansSil(s, id));
 }
 // "Bu ürüne bak" için vücut ölçüleri ve türün kalıp/kumaş tercihi (ekran bedenEkran'ı içe aktarmaz)
+// Vücut ölçüsü eksikse "Bedenimi bul" tahmini kullanılır; tahmini ölçü adları sonuçta "tahmini" işaretine gider
 function urunBaglami(grup) {
   const a = ayar();
-  return { vucut: olculer().olcu, kalip: a.kalipTur[grup] || a.kalip, esnek: (a.kumasTur[grup] || 'bilmiyorum') === 'esnek' };
+  const { olcu, tahmini } = olculerTahminli();
+  return { vucut: olcu, tahmini, kalip: a.kalipTur[grup] || a.kalip, esnek: (a.kumasTur[grup] || 'bilmiyorum') === 'esnek' };
 }
 export function giysiOlcuAc(id) {
   const a = GIYSI_ALANLARI.find((x) => x.id === id);
@@ -447,7 +510,7 @@ function takvimsiz(t, r, olcu) {
 }
 // tk: Z6-F5 takvimi (bedenTakvimEkran.turTakvimi); verilmezse burada hesaplanır
 export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
-  const { olcu } = olculer(s);
+  const { olcu } = olculerTahminli(s);
   const sapma = sapmaHesapla(ayar(s).geribildirim, t.marka, t.tur);
   let govde;
   if (r.durum === 'olcuYok') govde = `<button type="button" class="bm-olc" data-olcu-al="${r.eksik[0]}">${ikon('mezura', 'k')}<span>Bedenin için ${esc(eksikCagri(r))}</span>${ikon('sag', 'k')}</button>`;
@@ -458,13 +521,15 @@ export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
       ${alt.length ? `<div class="bm-alternatif"><span class="kucuk ikincil">Şunlara bak</span><div class="cip-sira sarili">${alt.map((a) => `<button type="button" class="cip" data-marka-ac="${esc(a.t.marka)}">${esc(a.t.marka)} <b>${esc(a.o.beden)}</b></button>`).join('')}</div></div>` : ''}`;
   } else {
     // Bir alt bedene kalan tek satır, tek kaynak (bedenTakvimEkran.sonrakiHedef): takvim türlerinde tarihle birlikte
-    const tkx = TAKVIM_TURLERI.includes(t.tur) ? (tk === undefined ? turTakvimi(s, t, r, olcu) : tk) : takvimsiz(t, r, olcu);
+    // Tahmini sonuçta takvim ve kalan cm satırı yok (ölçü geçmişi değil, boy ve kilodan tahmin)
+    const tkx = r.tahmini ? null : TAKVIM_TURLERI.includes(t.tur) ? (tk === undefined ? turTakvimi(s, t, r, olcu) : tk) : takvimsiz(t, r, olcu);
     // İki beden arasıysa: hangisi oturur, hangisi rahat (kumaş ve kalıp tercihiyle seçilen önde)
     const arada = r.arada && !r.arada.yok
       ? `<div class="bm-arada"><span class="kucuk ikincil">İki beden arasındasın</span><span class="bm-secenek${r.beden === r.arada.kucuk ? ' sec' : ''}"><b>${esc(r.arada.kucuk)}</b> oturan</span><span class="bm-secenek${r.beden === r.arada.buyuk ? ' sec' : ''}"><b>${esc(r.arada.buyuk)}</b> rahat</span></div>` : '';
     govde = `<div class="beden-sonuc"><span class="beden-dev${r.beden.length > 4 ? ' uzun' : ''}">${esc(r.beden)}</span><div class="bm-neden">
         <p>${esc(r.aciklama)}${r.uzunluk ? `, boy ${esc(r.uzunluk)}` : ''}</p>
         ${r.kalcayaGore ? `<p class="kucuk ikincil" data-kalcaya-gore>${KALCAYA_GORE} <button type="button" class="metin-dugme" data-olcu-al="pantolonBel">Pantolon belini ölç</button></p>` : ''}
+        ${r.tahmini ? `<p class="kucuk ikincil" data-beden-tahmini>${TAHMIN_NOTU} <button type="button" class="metin-dugme" data-olcu-al="${esc(r.olcu)}">Ölç</button></p>` : ''}
       </div></div>
       ${mezuraHtml(t, r)}
       ${arada}
@@ -476,7 +541,7 @@ export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
   return `<article class="kart duz beden-k">
     <header class="bm-bas">${monogram(t.marka)}<h3>${esc(t.marka)}</h3>${t.ozel || t.dogrulandi ? `<span class="bm-etiket">${t.ozel ? 'Kendi tablon' : 'Resmî tablo'}</span>` : ''}</header>
     ${govde}
-    <p class="beden-meta">${r.guven ? `<span class="rozet ${GUVEN_SINIF[r.guven]}">${GUVEN_AD[r.guven]}</span>` : '<span class="kucuk ikincil">Kaynak</span>'}<button type="button" class="soru" data-beden-kaynak="${esc(t.id)}" aria-label="${esc(t.marka)} tablosunun güveni ve kaynağı">?</button></p>
+    <p class="beden-meta">${r.guven ? `<span class="rozet ${GUVEN_SINIF[r.guven]}">${GUVEN_AD[r.guven]}</span>` : '<span class="kucuk ikincil">Kaynak</span>'}${r.tahmini ? '<span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span>' : ''}<button type="button" class="soru" data-beden-kaynak="${esc(t.id)}" aria-label="${esc(t.marka)} tablosunun güveni ve kaynağı">?</button></p>
   </article>`;
 }
 
@@ -546,7 +611,7 @@ function tabloDuzenleAc(t0, sonra) {
 // ---------- Mağazadayım ----------
 // Mağazadayım içeriği (saf; testlenir). Ölçüsü eksik tür hücresi gösterilmez; pantolon beli yoksa tek satır çağrı.
 export function magazaIcerik(s = store.get()) {
-  const { olcu } = olculer(s);
+  const { olcu, tahmini } = olculerTahminli(s);
   const favs = favoriler(s);
   const satir = (m) => {
     const parca = ['ust', 'gomlek', 'pantolon', 'jean'].map((tur) => {
@@ -563,7 +628,7 @@ export function magazaIcerik(s = store.get()) {
       : `${favs.map(satir).join('') || '<div class="bos-durum">Favori markalarında tablo yok.</div>'}
         ${olcu.pantolonBel == null ? '<p class="kucuk" data-pantolon-cagri>Pantolon ve jean için önce pantolon belini ölç.</p>' : ''}
         <p class="kucuk" data-oturma-ipucu>${ikon('bilgi', 'k')} Pantolon: ${NOT.oturma.replace(/^./, (c) => c.toLocaleLowerCase('tr'))}</p>
-        <p class="ikincil kucuk">Ölçülerin: ${OLCU_SIRA.filter((m) => olcu[m] != null).map((m) => `${OLCU_AD[m]} ${ondalik(olcu[m])}`).join(', ')} cm</p>
+        <p class="ikincil kucuk">Ölçülerin: ${OLCU_SIRA.filter((m) => olcu[m] != null).map((m) => `${OLCU_AD[m]} ${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])}`).join(', ')} cm${tahmini.length ? ' (≈ boy ve kilondan tahmin)' : ''}</p>
         <p class="ikincil kucuk">${UYARI}</p>`;
 }
 export function magazaAc() {
@@ -616,7 +681,8 @@ export function gecisHesapla(s = store.get()) {
       const t = tabloBul(m, tur, s);
       if (!t) continue;
       const r = oner(t, s);
-      if (r.durum !== 'tamam' && r.durum !== 'arada') continue;
+      // Tahmini beden kaydedilmez ve kutlanmaz: "Bir beden küçüldün!" yalnız mezura ölçüsüyle
+      if ((r.durum !== 'tamam' && r.durum !== 'arada') || r.tahmini) continue;
       const k = `${t.id}`;
       if (yeni[k] != null && r.i < yeni[k]) inenler.push({ marka: m, tur, once: t.bedenler[yeni[k]]?.ad, sonra: r.beden });
       yeni[k] = r.i;

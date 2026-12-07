@@ -2,7 +2,7 @@
 // referans kıyafet ekleme. Hesaplar js/bedenUrun.js'te (saf). Beden asistanından (bedenEkran.js) tembel yüklenir.
 // "Ekran görüntüsü" sekmesi bu fazda yok (ML Kit için yeni Capacitor eklentisi gerekir, Z1c); boş ya da "yakında"
 // sekmesi de konmaz.
-// baglam(): { vucut, kalip, esnek } işlevi beden asistanından gelir (vücut ölçüleri, türün kalıp ve kumaş tercihi);
+// baglam(): { vucut, tahmini, kalip, esnek } işlevi beden asistanından gelir (vücut ölçüleri, türün kalıp ve kumaş tercihi);
 // böylece bu modül bedenEkran.js'i içe aktarmaz (döngü yok).
 import { store } from './store.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret } from './ui.js';
@@ -41,7 +41,8 @@ export function satirlarHtml(satirlar) {
 export function kaynakSatiri(ref, grup) {
   if (!ref) return '';
   if (ref.kaynak === 'referans') return `${esc(ref.ad)} ile karşılaştırdım`;
-  return `Vücut ölçün + ${kalipAd(ref.kalip)} kalıp payı (${grup === 'ust' ? 'göğüs' : 'bel'} +${ondalik(ref.pay)} cm)`;
+  // "Bedenimi bul" tahmini: satırın başında küçük "Tahmini" rozeti (metin ≤ 60 karakter kalır)
+  return `${ref.tahmini ? '<span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span> ' : ''}Vücut ölçün + ${kalipAd(ref.kalip)} kalıp payı (${grup === 'ust' ? 'göğüs' : 'bel'} +${ondalik(ref.pay)} cm)`;
 }
 const kalipSatiri = (id) => {
   const k = id && kalipBul(id);
@@ -122,7 +123,7 @@ function secilenReferans(s, d) {
 }
 export function ubSonuc(s, d, baglam) {
   const b = baglam(d.grup);
-  const ortak = { tur: d.grup, referans: secilenReferans(s, d), vucut: b.vucut, kalip: b.kalip, esnek: b.esnek };
+  const ortak = { tur: d.grup, referans: secilenReferans(s, d), vucut: b.vucut, tahmini: b.tahmini || [], kalip: b.kalip, esnek: b.esnek };
   return d.sekme === 'metin' ? metinSonuc({ ...ortak, metin: d.metin, yarimDuzelt: d.yarim }) : ikiSonucUret(d, ortak);
 }
 const ikiSonucUret = (d, ortak) => ikiSayiSonuc({ ...ortak, a: d.a, b: d.b, paca: d.paca, enMi: d.enMi });
