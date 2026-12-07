@@ -38,8 +38,12 @@ function kur(ad = 'beden-yapay', ek = null) {
 // Bir konuşma: sorular sırayla, bağlam taşınır
 function konus(sorular, s = store.get()) {
   let b = {};
-  return sorular.map((q) => { const c = S.cevapla(q, s, b, SAAT); b = c.baglam; return c; });
+  return sorular.map((q) => { const c = S.cevapla(q, s, b, SAAT); b = c.baglam; return duzle(c); });
 }
+// Cevaplarda sayı+birim bölünmez boşlukla, aralık kelime birleştiriciyle bağlı (birimBag); içerik karşılaştırmaları
+// düz metinle yapılır, bağların kendisi ayrı testte denetlenir. ham: motorun verdiği metin.
+const duz = (m) => String(m).replace(/⁠/g, '').replace(/ /g, ' ');
+const duzle = (c) => ({ ...c, ham: c.metin, metin: duz(c.metin), kartlar: c.kartlar.map((k) => ({ ...k, neden: duz(k.neden) })) });
 const niyet = (q, b = {}) => S.anla(q, b, MARKALAR).niyet;
 
 test('sadeleştirme: Türkçe harfler gevşek, kesme ve noktalama gider, h&m → hm, ondalık virgül', () => {
@@ -263,8 +267,8 @@ test('hamilelik: tahmin, takvim, kiloyla beden yok; tek kural cümlesi; metinler
 
 test('yeni kullanıcı: karşılama boy ve kiloyu söyler, ölçü yoksa "Bedenimi bul" önerir', () => {
   kur('yeni');
-  const a = S.acilis(store.get(), {}, SAAT);
-  assert.match(a.metin, /Boyun 181 cm, kilon 113,1 kg/);
+  const a = duzle(S.acilis(store.get(), {}, SAAT));
+  assert.match(a.metin, /Boy 181 cm, kilo 113,1 kg/);
   assert.match(a.metin, /göğüs ölçün yok/);
   assert.equal(a.eylemler[0].tip, 'bedenimiBul');
   assert.ok(a.ciplar.includes('Mezuram yok, bedenimi bul'));
@@ -284,4 +288,17 @@ test('geçmiş: en çok 40 mesaj, küçük JSON; temizleme niyeti onaylı eylem 
   assert.equal(c.eylemler[0].tip, 'temizle');
   const am = S.asistanMesaji(c);
   assert.ok(JSON.stringify(am).length < 1000);
+});
+
+test('sayı ile birim ve aralık satır sonunda bölünmez (birimBag): cevap metni ve kart nedeni', () => {
+  assert.equal(S.birimBag('Kalçan 124 cm, XXL aralığında: 119,4–128,3 cm. Kilo 113,1 kg.'),
+    'Kalçan 124 cm, XXL aralığında: 119,4⁠–⁠128,3 cm. Kilo 113,1 kg.');
+  assert.equal(S.birimBag('2 cmlik değil, 3 kgda değil'), '2 cmlik değil, 3 kgda değil'); // ek almış kelimeye dokunulmaz
+  assert.equal(S.birimBag(S.birimBag('94–98 cm')), S.birimBag('94–98 cm')); // eski kayıtlara yeniden uygulanabilir
+  kur('beden-yapay');
+  const [, , c] = konus(["Zara'da bedenim ne", 'peki pantolonda?', "ya Nike'ta?"]);
+  assert.match(c.ham, /\d⁠–⁠\d/);
+  assert.ok(!/\d (cm|kg)(?!\p{L})/u.test(c.ham), 'düz boşluklu "sayı cm" kalmamalı');
+  assert.match(c.ham, /124 cm/);
+  assert.ok(!/\d (cm|kg)(?!\p{L})/u.test(S.acilis(store.get(), {}, SAAT).metin));
 });

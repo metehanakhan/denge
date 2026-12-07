@@ -198,7 +198,7 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
     const a = araliklar(tablo, tabloSutunu(tablo, x.m)).filter(Boolean).pop();
     const enBuyuk = tablo.bedenler.at(-1).ad;
     const aciklama = gobek && x.m === 'gogus'
-      ? `${tablo.standart || !tablo.marka ? 'Bu tabloda' : bulunmaEki(tablo.marka)} karına uyan beden yok, en büyük ${enBuyuk}`
+      ? `${tablo.standart || !tablo.marka ? 'Bu tabloda' : bulunmaEki(tablo.marka)} karnına uyan beden yok, en büyük ${enBuyuk}`
       : `${OLCU_IYELIK[x.m]} ${fmt(x.deger)} cm; en büyük beden ${enBuyuk} (${aralikYaz(a)})`;
     return { durum: 'yok', yon: 'buyuk', olcu: x.m, deger: x.deger, enBuyuk: { ad: enBuyuk, aralik: a }, gobek, aciklama };
   }

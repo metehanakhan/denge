@@ -3133,3 +3133,76 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .hr-agri > .ikon { flex: none; color: var(--uyari); margin-top: 3px; }
 .hr-agri .agri p:first-child { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .hr-ok { transition: none; } }
+
+/* ---------- Beden asistanı sohbeti (docs/tasarim/BEDEN_SOHBET.md) ----------
+   Tam boy alt sayfa: üstte akış (kayar), altta sabit çip satırı + yazma alanı. Klavye açılınca görünüm küçülür
+   (interactive-widget=resizes-content), yazma alanı klavyenin üstünde kalır. Asistan metni balonsuz, küçük simgeli;
+   kullanıcı mesajı sağda balon. Mini kart: monogram, marka, tür · neden, büyük beden. */
+.bs-sayfa .sayfa-bas h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-sayfa .sayfa-bas { gap: 0; }
+.bs-sayfa .sayfa-govde { flex: 1 1 auto; min-height: 0; padding: 0; gap: 0; overflow: hidden; }
+.bs-sayfa .sayfa-govde > .bs-kap { flex: 1 1 0; }
+.bs-kap { display: flex; flex-direction: column; min-height: 0; }
+.bs-akis { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative;
+  display: flex; flex-direction: column; gap: var(--b-4); padding: var(--b-2) var(--b-5) var(--b-4); outline: none; }
+.bs-akis > * { flex-shrink: 0; }
+.bs-m { display: flex; min-width: 0; }
+.bs-s { justify-content: flex-end; }
+.bs-balon { max-width: 82%; margin: 0; padding: 10px 14px; border-radius: var(--r-2) var(--r-2) 6px var(--r-2);
+  background: var(--orta); color: var(--metin-guclu); font-size: var(--y-16); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+:root[data-tema="acik"] .bs-balon { background: #E1E9E5; }
+.bs-a { gap: 10px; align-items: flex-start; }
+.bs-avatar { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--isik-sol), var(--isik-sag)); color: #FFFFFF; }
+.bs-avatar .ikon { width: 16px; height: 16px; stroke-width: 2; }
+.bs-a-govde { flex: 1; min-width: 0; display: grid; gap: var(--b-3); }
+.bs-metin { margin: 0; color: var(--metin); font-size: var(--y-16); line-height: 1.5; overflow-wrap: anywhere; }
+.bs-ek { display: grid; gap: var(--b-3); }
+.bs-kartlar { display: grid; gap: var(--b-2); }
+.bs-kart { display: flex; align-items: center; gap: var(--b-3); width: 100%; min-height: 60px; padding: 10px var(--b-3);
+  border-radius: var(--r-2); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge);
+  color: var(--metin); font: inherit; text-align: start; cursor: pointer; }
+:root[data-tema="acik"] .bs-kart { border: 1px solid var(--ince); box-shadow: none; }
+.bs-kart:active { transform: scale(.98); }
+.bs-kart-yazi { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.bs-kart-yazi b { color: var(--metin-guclu); font-size: var(--y-16); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-kart-yazi small { color: var(--metin-2); font-size: .8125rem; line-height: 1.35; }
+.bs-kart-beden { flex: none; display: grid; justify-items: end; gap: 0; max-width: 40%; }
+.bs-kart-beden b { color: var(--metin-guclu); font-size: var(--y-20); font-weight: 760; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bs-kart-beden small { color: var(--metin-2); font-size: .75rem; }
+.bs-eylemler { display: flex; flex-wrap: wrap; gap: var(--b-2); }
+.bs-eylemler .dugme { flex: 0 1 auto; }
+/* "Yazıyor" noktaları (≤ 600 ms; hareket azaltılmışsa hiç gösterilmez) */
+.bs-noktalar { display: inline-flex; align-items: center; gap: 5px; height: 28px; }
+.bs-noktalar i { width: 7px; height: 7px; border-radius: 50%; background: var(--soluk); animation: bs-nokta 900ms var(--egri) infinite; }
+.bs-noktalar i:nth-child(2) { animation-delay: 150ms; }
+.bs-noktalar i:nth-child(3) { animation-delay: 300ms; }
+@keyframes bs-nokta { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+/* Kelime kelime belirme (toplam ≤ 1 sn); kartlar ve düğmeler metinden sonra */
+.bs-akan .bs-k { opacity: 0; animation: bs-belir 220ms var(--egri) forwards; animation-delay: calc(var(--i) * var(--adim)); }
+.bs-akan .bs-ek { opacity: 0; animation: bs-belir 260ms var(--egri) forwards; animation-delay: var(--son); }
+@keyframes bs-belir { to { opacity: 1; } }
+/* Alt: çipler + yazma alanı */
+.bs-alt { flex: none; padding: var(--b-1) var(--b-4) calc(var(--b-2) + var(--alt-guvenli)); border-top: 1px solid var(--ince); background: var(--yuzey-dolu); }
+.bs-cipler { margin-block: 0 var(--b-1); padding-block: var(--b-1); }
+.bs-cipler[hidden] { display: none; }
+.bs-cipler .cip { display: inline-flex; align-items: center; min-height: var(--dokun); }
+.bs-yaz { display: flex; align-items: flex-end; gap: var(--b-2); padding: 4px 4px 4px 0; border-radius: 26px;
+  background: var(--yuzey-dolu); border: 1px solid var(--cizgi); }
+.bs-yaz:focus-within { border-color: var(--soluk); }
+.bs-girdi { flex: 1; min-width: 0; min-height: 44px; max-height: 120px; resize: none; border: 0; outline: none; background: none;
+  color: var(--metin); font: inherit; font-size: var(--y-16); line-height: 22px; padding: 11px 4px 11px 18px; }
+.bs-girdi::placeholder { color: var(--metin-2); }
+.bs-gonder { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: var(--vurgu); color: var(--vurgu-metni); transition: background var(--s-hizli) var(--egri), transform var(--s-hizli) var(--egri); }
+.bs-gonder .ikon { stroke-width: 2.2; }
+.bs-gonder:disabled { background: var(--orta); color: var(--soluk); }
+.bs-gonder:not(:disabled):active { transform: scale(.94); }
+/* Ölçüm > Bedenim kartı: "Asistana sor" ve "Mağazadayım" yan yana, eşit */
+.bs-kart-eylem { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--b-2); margin-top: var(--b-3); }
+.bs-kart-eylem .dugme { width: 100%; min-width: 0; padding-inline: var(--b-2); font-size: var(--y-16); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .bs-akan .bs-k, .bs-akan .bs-ek { opacity: 1; animation: none; }
+  .bs-noktalar i { animation: none; opacity: .6; }
+  .bs-kart:active, .bs-gonder:not(:disabled):active { transform: none; }
+}

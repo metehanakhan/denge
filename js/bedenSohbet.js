@@ -16,7 +16,7 @@ import {
   bulGirisiGerekli, takvimBloklari, bedenNsv, KUTLAMA_METNI,
 } from './bedenEkran.js';
 import { kisaAd, kopruMetni, tarihYazisi, sinirdaMetni, GIZLI, tavsiyeSeviyesi, TAKVIM_TURLERI } from './bedenTakvimEkran.js';
-import { ondalik, tarihYaz } from './ui.js';
+import { ondalik, ondalikSabit, tarihYaz } from './ui.js';
 
 export const SOHBET_SINIR = 40; // saklanan en çok mesaj
 export const ESIK = 3; // bu puan ve üstü: niyet kesin
@@ -486,7 +486,7 @@ const CEVAP = {
     const { olcu } = olculer(s);
     const kayitli = ['gogus', 'pantolonBel', 'kalca', 'bel'].filter((m) => olcu[m] != null).map((m) => OLCU_AD[m]);
     const bas = X.sec('karsilama', [`${saatSelami(X.saat)}, ben beden asistanın.`, 'Merhaba, bedenin için buradayım.', `${saatSelami(X.saat)}; bedenini birlikte bulalım.`]);
-    const profil = p.boy ? (hamile ? `Boyun ${p.boy} cm.` : `Boyun ${p.boy} cm, kilon ${ondalik(p.kilo)} kg.`) : 'Profilinde boy yok.';
+    const profil = p.boy ? (hamile ? `Boy ${p.boy} cm.` : `Boy ${p.boy} cm, kilo ${ondalikSabit(p.kilo)} kg.`) : 'Profilinde boy yok.';
     let olcuMetni;
     if (olcu.gogus != null || olcu.pantolonBel != null) olcuMetni = `${buyukBas(kayitli.slice(0, 3).join(', '))} ölçün kayıtlı; markalarda bedenini söyleyebilirim.`;
     else if (kayitli.length && hamile) olcuMetni = `${buyukBas(kayitli.join(', '))} ölçün kayıtlı; üst beden için göğüs ölçün de lazım.`;
@@ -547,9 +547,13 @@ const CEVAP = {
     if (!marka) return CEVAP.genelBeden(s, a, X);
     const t = tabloBul(s, marka, tur);
     if (!t) {
-      const l = siraliTablolar(s, tur).filter((x) => !x.standart).slice(0, 3);
-      return C(`${bulunmaEki(marka)} ${TUR_DIL[tur]} tablom yok. ${l.length ? `${buyukBas(TUR_DIL[tur])} için şunlara bakabilirsin:` : ''}`.trim(), {
-        kartlar: l.map((x) => kartYap(x, oner(x, s))), baglam: { marka, tur }, ciplar: [...turCipleri(s, marka).map((x) => `${bulunmaEki(marka)} ${x.toLocaleLowerCase('tr')}`)].slice(0, 3),
+      const l = siraliTablolar(s, tur).filter((x) => !x.standart);
+      const yok = `${bulunmaEki(marka)} ${TUR_DIL[tur]} tablom yok. `;
+      // Ölçü eksikse boş kart ("—") göstermek yerine eksik ölçüyü iste (ilk uygun markada)
+      const gecerli = l.map((x) => [x, oner(x, s)]).filter(([, r]) => r.beden).slice(0, 3);
+      if (!gecerli.length && l.length) return bedenCevabi(s, l[0], X, { on: yok });
+      return C(`${yok}${gecerli.length ? `${buyukBas(TUR_DIL[tur])} için şunlara bakabilirsin:` : ''}`.trim(), {
+        kartlar: gecerli.map(([x, r]) => kartYap(x, r)), baglam: { marka, tur }, ciplar: [...turCipleri(s, marka).map((x) => `${bulunmaEki(marka)} ${x.toLocaleLowerCase('tr')}`)].slice(0, 3),
       });
     }
     return bedenCevabi(s, t, X);
@@ -696,10 +700,17 @@ const CEVAP = {
   standartFark(s, a, X) {
     if (hamileMi(s)) return C('Hamilelikte boy ve kilodan tahmin yapmıyorum; yalnız mezurayla girdiğin ölçüye bakarım.', { eylemler: [OLC('gogus')] });
     const { marka, tur } = hedefSec(s, a.v, a.baglam);
-    const t = (marka && tabloBul(s, marka, tur)) || siraliTablolar(s, tur || 'ust').find((x) => !x.standart);
+    const acik = !!a.v.markalar.length; // marka bu mesajda yazıldıysa o markada kalınır
+    const t0 = marka && tabloBul(s, marka, tur);
+    // Marka bağlamdan geldiyse ve orada beden yoksa: farkın görüldüğü ilk markaya geçilir (yoksa bedeni olan ilk markaya)
+    const adaylar = [...(t0 ? [t0] : []), ...(acik && t0 ? [] : siraliTablolar(s, tur || 'ust').filter((x) => !x.standart && x !== t0))];
+    const bedenli = adaylar.filter((x) => oner(x, s).beden);
+    const t = (acik && t0) || bedenli.find((x) => olcuFarki(x, s)) || bedenli[0] || adaylar[0];
     if (!t) return C('Hangi markada karşılaştırayım?', { ciplar: favoriler(s).slice(0, 3), bekleyen: { niyet: 'standartFark' } });
     const r = oner(t, s);
-    if (r.tahmini || r.durum === 'olcuYok') return C('Mezurayla ölçün olmadığı için şu an standart tahmini kullanıyorum; ikisi aynı. Ölçünce farkı söylerim.', { eylemler: [OLC(turBul(t.tur).birincil[0])], baglam: { marka: t.marka, tur: t.tur } });
+    if (!r.beden && r.durum !== 'olcuYok' && !r.tahmini) return C(`${bulunmaEki(t.marka)} ölçünle sana uyan beden çıkmıyor; karşılaştıramıyorum. Başka bir markada sor.`, { baglam: { marka: t.marka, tur: t.tur }, ciplar: ['Hangi markalarda bedenim var?'] });
+    if (r.tahmini) return C('Mezurayla ölçün olmadığı için şu an standart tahmini kullanıyorum; ikisi aynı. Ölçünce farkı söylerim.', { eylemler: [OLC(r.eksik?.[0] || turBul(t.tur).birincil[0])], baglam: { marka: t.marka, tur: t.tur } });
+    if (r.durum === 'olcuYok') return C(`Karşılaştırmak için mezurayla ${OLCU_AD[r.eksik[0]]} ölçün lazım. Ölçünce standartla farkını söylerim.`, { eylemler: [OLC(r.eksik[0])], baglam: { marka: t.marka, tur: t.tur } });
     const f = olcuFarki(t, s, r);
     if (f) {
       return C(`${farkMetni(f)} (${t.marka}). ${X.sec('fark', ['Standart, boy ve kilosu seninle aynı ortalama bir vücudu varsayar; mezura senin vücudunu ölçer. Ölçünle olanı al.', 'Boy-kilo tahmini ortalamadır; senin göğsün ya da belin daha dar. Ölçüne güven.', 'Kilonun bir kısmı başka yerde taşınıyor olabilir; mezura bunu görür. Ölçünle olan bedeni al.'])}`, {
@@ -729,7 +740,7 @@ const CEVAP = {
     let metin;
     if (sonra === once) metin = `Not ettim. ${bulunmaEki(marka)} kaydırma sınırına geldin; ölçünü yeniden alman daha doğru olur.`;
     else if (r2.beden && r2.beden !== r.beden) metin = `Not ettim. ${bulunmaEki(marka)} sonraki önerim bir tık ${yon}: artık ${r2.beden}.`;
-    else metin = `Not ettim; ${bulunmaEki(marka)} ölçünü ${GERI_BILDIRIM_CM} cm ${his === 'dar' ? 'büyük' : 'küçük'} sayıyorum. Önerim şimdilik ${r2.beden || r.beden}.`;
+    else metin = `Not ettim; ${bulunmaEki(marka)} ölçünü ${GERI_BILDIRIM_CM} cm ${his === 'dar' ? 'büyük' : 'küçük'} sayıyorum.${r2.beden || r.beden ? ` Önerim şimdilik ${r2.beden || r.beden}.` : r2.durum === 'yok' ? ` ${bulunmaEki(marka)} yine de sana uyan beden çıkmıyor.` : ''}`;
     return C(metin, { kayit, kartlar: r2.beden ? [kartYap(t, r2)] : [], baglam: { marka, tur: t.tur, beden: r2.beden || beden } });
   },
   tercih(s, a, X) {
@@ -985,7 +996,7 @@ const CEVAP = {
     return C(X.sec('anlasilmadi', ['Bunu tam anlayamadım. Şunlardan birini sorabilirsin:', 'Kusura bakma, anlayamadım. Mesela şunları sorabilirsin:', 'Bunu bilmiyorum; ama şunlarda yardımcı olurum:']), { ciplar: kisiselCipler(s, a.baglam).slice(0, 4) });
   },
 };
-// Açıklama markayla başlıyorsa ("Zara'da karına uyan beden yok") cümlede marka iki kez geçmesin
+// Açıklama markayla başlıyorsa ("Zara'da karnına uyan beden yok") cümlede marka iki kez geçmesin
 function aciklamaSade(r, t) {
   for (const on of [`${bulunmaEki(t.marka)} `, 'Bu tabloda ']) if (r.aciklama.startsWith(on)) return r.aciklama.slice(on.length);
   return r.aciklama;
@@ -1007,6 +1018,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   if (a.niyet === 'hamile' || (hamileMi(s) && HAMILE_YONLU.has(a.niyet))) a.niyet = HAMILE_YONLU.has(a.niyet) ? a.niyet : 'hamile';
   return cevapUret(s, a, baglam, simdi);
 }
+// Sayı ile birim ve aralık satır sonunda bölünmesin (koordinatör, 360 px): "128,3 cm" bölünmez boşlukla (U+00A0),
+// "119,4–128,3" tire çevresinde kelime birleştiriciyle (U+2060) yazılır. Bütün cevap metni ve kart nedeni buradan geçer.
+export const birimBag = (m) => String(m ?? '').replace(/(\d) (cm|kg)(?![\p{L}])/gu, '$1 $2').replace(/(\d)–(\d)/g, '$1⁠–⁠$2');
 function cevapUret(s, a, baglam, simdi) {
   const saat = simdi.getHours();
   const X = { ...secici(baglam, saat), saat };
@@ -1018,7 +1032,7 @@ function cevapUret(s, a, baglam, simdi) {
     bekleyen: sonuc.bekleyen || null, son: X.son, sayac: (baglam.sayac || 0) + 1,
   };
   const ciplar = (sonuc.ciplar?.length ? sonuc.ciplar : kisiselCipler(s, yeni)).slice(0, 5);
-  return { niyet: a.niyet, puan: a.puan, metin: sonuc.metin, kartlar: sonuc.kartlar || [], ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), kayit: sonuc.kayit || null, baglam: yeni };
+  return { niyet: a.niyet, puan: a.puan, metin: birimBag(sonuc.metin), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, neden: birimBag(k.neden) })), ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), kayit: sonuc.kayit || null, baglam: yeni };
 }
 
 // Kayıt (arayüz store.guncelle içinde çağırır): s.beden'e geri bildirim, kalıp/kumaş ya da favori yazar

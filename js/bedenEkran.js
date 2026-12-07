@@ -327,6 +327,7 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
   const olcuBekler = !q && liste.length > 0 && liste.every((x) => sonuclar.get(x).durum === 'olcuYok');
   const tl = t.kisa.toLocaleLowerCase('tr');
   return `
+      ${sohbetGirisi()}
       <div class="cip-sira bc-turler" role="tablist" aria-label="Giysi türü" data-tur-cipleri>${TURLER.map((x) => `<button class="cip" data-tur-sec="${x.id}" aria-pressed="${x.id === secTur}">${x.kisa}</button>`).join('')}</div>
       ${yas != null && yas > TAZE_GUN && !pantolonBekler ? kocKarti({ seviye: 'dikkat', simge: 'olcu', ust: 'Ölçü', baslik: 'Önce ölçülerini güncelle', kompakt: true,
         metin: `Ölçülerin <b>${yas} gün</b> önce alınmış. Kilo verdikçe beden değişir; eski ölçüyle öneri bir beden büyük çıkabilir.`,
@@ -374,6 +375,7 @@ export function bedenAsistaniAc({ tur = 'ust', marka = '' } = {}) {
     const x = (sec) => e.target.closest(sec);
     if (x('[data-tur-sec]')) { secTur = x('[data-tur-sec]').dataset.turSec; ciz(); return; }
     if (x('[data-bedenimi-bul]')) { bedenimiBulAc({ tur: secTur }); return; }
+    if (x('[data-sohbet-ac]')) { bedenSohbetiAc(); return; }
     if (x('[data-kalip]')) { const k = x('[data-kalip]').dataset.kalip; ayarGuncelle((a) => { a.kalipTur = { ...a.kalipTur, [secTur]: k }; }); ciz(); return; }
     if (x('[data-kumas]')) { const k = x('[data-kumas]').dataset.kumas; ayarGuncelle((a) => { a.kumasTur = { ...a.kumasTur, [secTur]: k }; }); ciz(); return; }
     if (x('[data-favori]')) {
@@ -470,6 +472,11 @@ function giysiBolumu(s) {
 }
 
 // ---------- Z6-F4: "Bu ürüne bak" girişi ve Referans kıyafetlerim ----------
+// Beden asistanı sohbeti girişi (BEDEN_SOHBET.md §2): asistanın en üstünde; ekran tembel yüklenir
+export const sohbetGirisi = () => `<button type="button" class="ub-giris bs-giris" data-sohbet-ac>${simgeKutusu('yardim', 44)}<span class="ub-giris-yazi"><b>Asistana sor</b><span>“Zara'da bedenim ne?” gibi yaz</span></span>${ikon('sag', 'k')}</button>`;
+export function bedenSohbetiAc(secenek = {}) {
+  return import('./bedenSohbetEkran.js').then((m) => m.bedenSohbetAc(secenek));
+}
 const urunBakGirisi = () => `<button type="button" class="ub-giris" data-urune-bak>${simgeKutusu('aski', 44, { r1: '#FF9A6B', r2: '#FF5E62' })}<span class="ub-giris-yazi"><b>Bu ürüne bak</b><span>Ürünün ölçüsüyle bedenini bul</span></span>${ikon('sag', 'k')}</button>`;
 // "Bu ürüne bak" alt sayfası (asistan ve hızlı menü aynı yoldan açar; ekran tembel yüklenir)
 export function urunBakAc(tur = 'ust') {
@@ -575,6 +582,8 @@ export function kartHtml(t, s = store.get(), r = oner(t, s), tk = undefined) {
 }
 
 // ---------- Kendi tablonu ekle / düzelt ----------
+// Sohbetten (bedenSohbetEkran) "Kendi tablonu ekle": boş tabloyla düzenleyici
+export const tabloEkleAc = ({ tur = 'ust', marka = '' } = {}, sonra = () => {}) => tabloDuzenleAc({ id: null, marka, tur, cins: cins(), bedenler: [] }, sonra);
 function tabloDuzenleAc(t0, sonra) {
   const t = JSON.parse(JSON.stringify(t0));
   const tur = () => turBul(t.tur);

@@ -53,6 +53,9 @@ const yol = {
   // Sıra 6 (Planım): kuvvet = dambıl, yürüyüş = yürüyen kişi (adım sayısının ayak izinden ayrı)
   kuvvet: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   yuruyus: '<circle cx="13.5" cy="4.5" r="2"/><path d="m10.5 21 2.2-6.2-2.4-2.6 1.4-4.2 3 3.2h3.3"/><path d="m10.3 12.3-3 1.6-1.1 3"/><path d="m12.7 14.8 2.6 2.2 1 4"/>',
+  // Beden asistanı sohbeti: konuşma balonu (içinde üç nokta) ve gönder oku
+  sohbet: '<path d="M4.5 6.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H11l-4.5 4v-4h0a2 2 0 0 1-2-2z"/><path d="M8.6 10h.1M12 10h.1M15.4 10h.1"/>',
+  gonder: '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
 };
 
 export function ikon(ad, cls = '') {

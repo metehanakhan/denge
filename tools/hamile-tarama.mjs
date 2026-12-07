@@ -42,6 +42,10 @@ const YERLER = [
   ['beden-urune-bak', 'daha', ac('/js/bedenEkran.js', `m.bedenAsistaniAc(); await new Promise((r) => setTimeout(r, 400));
     document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await new Promise((r) => setTimeout(r, 100));
     for (const [sec, v] of [['[data-ub-a]', '53'], ['[data-ub-b]', '72']]) { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }`)],
+  // Beden asistanı sohbeti: hamilelikte karşılama ve kiloya/takvime dönük sorular sabit kural metnine döner
+  ['beden-sohbet', 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+    await m.bedenSohbetiAc(); await bekle(400);
+    for (const q of ['Ne zaman küçülürüm?', '10 kilo verince bedenim ne olur?', "Zara'da bedenim ne?", 'Mezuram yok, bedenimi bul']) { const g = document.querySelector('[data-girdi]'); g.value = q; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-gonder]').click(); await bekle(2000); }`)],
   // "Bedenimi bul": hamilelikte giriş yok, tahmin yapılmaz; akış doğrudan açılsa da sonuç adımı yalnız "mezurayla" der
   ['beden-bul-sonuc', 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
     for (let i = 1; i < 3; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)],
