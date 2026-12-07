@@ -173,6 +173,15 @@ test('özet: "bugün nasıldı" günün, "haftam nasıl geçti" son 7 günün ka
   assert.equal(h.niyet, 'ozet'); assert.equal(h.w.baslik, 'Haftanın özeti');
   assert.ok(h.w.satirlar.some(([a]) => a === 'Kayıtlı gün'));
   for (const c of [g, h]) assert.ok(!/aştın|başarısız|kötü/.test(c.metin));
+  // Karşılamada sabah dünün, akşam bugünün kısa özeti; öğlen yok; "özetleri kapat" susturur
+  const st = store.get();
+  assert.match(M.karsilamaVerisi(st, { simdi: new Date('2026-12-07T08:00:00') }).ozet || '', /^Dün /);
+  assert.match(M.karsilamaVerisi(st, { simdi: new Date('2026-12-07T20:00:00') }).ozet || '', /^Bugün /);
+  assert.equal(M.karsilamaVerisi(st, { simdi: new Date('2026-12-07T14:00:00') }).ozet, null);
+  const [k] = konus(['özetleri kapat']);
+  assert.equal(k.niyet, 'ozetKapat');
+  const kopya = structuredClone(st); M.kayitUygula(kopya, k.kayit);
+  assert.equal(M.karsilamaVerisi(kopya, { simdi: new Date('2026-12-07T20:00:00') }).ozet, null);
 });
 
 // Yapay üreteç: N gün; hafta sonu +ek kcal, suOran kadar günde su az, gecOran kadar günde 22.00'de ara öğün

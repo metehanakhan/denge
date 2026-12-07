@@ -59,6 +59,8 @@ export const ALAN = {
 };
 // [anahtar, puan]: boşluklu anahtar ifade (son kelimeye ek payı), değilse kelime kökü (yazım hatası payıyla); RegExp sade metinde
 export const KELIMELER = {
+  ozetKapat: [['ozetleri kapat', 22], ['ozeti kapat', 22], ['ozet istemiyorum', 22], ['ozetleri gosterme', 22], ['ozet gosterme', 22]],
+  ozetAc: [['ozetleri ac', 22], ['ozeti ac', 22], ['ozetleri goster', 22], ['ozet istiyorum', 20]],
   tercihListe: [['tercihlerim', 11], ['tercihlerimi goster', 11], ['neleri sevmiyorum', 10], ['neleri seviyorum', 10], ['sevdiklerim', 9], ['sevmediklerim', 10], ['tercih listesi', 10]],
   tercihUnut: [['tercihlerimi unut', 13], ['tercihlerimi sil', 13], ['tercihleri sifirla', 13], ['tercihlerimi sifirla', 13], ['tercihleri unut', 13], ['tercihleri sil', 13]],
   aliskanlik: [['aliskanliklarim', 11], ['aliskanliklarimi', 11], ['aliskanlik', 9], ['aliskanligim', 10], ['oruntu', 9], ['ne fark ettin', 10], ['neler fark ettin', 10], ['huylarim', 9], ['nerede hata yapiyorum', 10], ['nelere dikkat etmeliyim', 9], ['beni tani', 8], ['beni taniyor musun', 9], ['egilimlerim', 9], ['nerede zorlaniyorum', 10]],
@@ -550,6 +552,9 @@ export function aliskanliklar(s = store.get(), bugun = anahtar()) {
 }
 
 const CEVAP = {
+  ozetKapat() { return C('Tamam, karşılamadaki sabah ve akşam özetlerini kapatıyorum. İstediğinde “özetleri aç” demen yeter.', { kayit: { tip: 'ayar', ozetKapali: true }, ciplar: ['Bugün nasıldı?'] }); },
+  ozetAc() { return C('Açtım: sabah dünün, akşam bugünün kısa özetini karşılamada görürsün.', { kayit: { tip: 'ayar', ozetKapali: false }, ciplar: ['Bugün nasıldı?'] }); },
+
   tercih(s, a, X) {
     const b = tarifBilgi(a.tercihK);
     if (!b) return C('Hangi yemeği kastettiğini bulamadım. Tarifin adıyla söylersen not alırım.', {});
@@ -1302,7 +1307,17 @@ export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASIST
   if (!d.kayit) ekle('Kalori açığı ne?', 'Sade bir anlatım', 'Kalori açığı ne?');
   ekle('Ne pişireyim?', 'Hafif bir tarif', 'Ne pişireyim?');
   ekle('Yapay zekâ mısın?', 'Verilerin nerede kalıyor', 'Yapay zekâ mısın?');
-  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4) };
+  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi) };
+}
+// Sabah (dünün) ve akşam (bugünün) kısa özeti; "özetleri kapat" ile susar
+export function selamOzeti(s, d, simdi = new Date()) {
+  if (d.saat >= 5 && d.saat < 11) {
+    const dun = gunDurumu(s, gunEkle(d.a, -1), simdi);
+    if (!dun.t.k) return null;
+    return d.kayit ? `Dün ${kcal(dun.t.k)} yazdın.` : dun.kalan >= 0 ? `Dün ${kcal(dun.t.k)} yedin; hedefinin içindeydin.` : `Dün ${kcal(dun.t.k)} yedin; bugün yeni bir gün.`;
+  }
+  if (d.saat >= 18 && d.t.k) return d.kayit ? `Bugün ${kcal(d.t.k)} yazdın, ${d.yazilan} öğün.` : d.kalan >= 0 ? `Bugün ${kcal(d.t.k)} yedin; ${kcal(d.kalan)} yerin var.` : `Bugün ${kcal(d.t.k)} yedin; yarın yeniden dengelenir.`;
+  return null;
 }
 
 // Sayı ile birim ve aralıklar satır sonunda bölünmesin: bölünmez boşluk (U+00A0) ve tire çevresinde kelime birleştirici
@@ -1420,5 +1435,9 @@ export const asistanMesaji = (c, sure = null) => ({
   ...(c.adimlar.length ? { adimlar: c.adimlar } : {}), ...(sure != null ? { sure } : {}), ...(c.w ? { w: c.w } : {}),
 });
 export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 400) });
-export const kayitUygula = B.kayitUygula;
+// Mebra ayarı (özetler) ya da beden kaydı
+export function kayitUygula(s, k) {
+  if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
+  B.kayitUygula(s, k);
+}
 export const sadelestir = B.sadelestir;

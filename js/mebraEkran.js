@@ -140,6 +140,7 @@ function kur() {
     akisIc.replaceChildren();
     const kar = el('div', 'mb-karsilama');
     kar.append(el('div', 'mb-yer'), el('h2', '', k.selam), el('p', '', k.alt));
+    if (k.ozet) kar.append(el('p', 'mb-kar-ozet', M.birimBag(k.ozet)));
     const rozet = el('span', 'mb-rozet'); rozet.innerHTML = `<span class="mb-nokta" aria-hidden="true"></span>${DURUM_HTML}`;
     const on = el('div', 'mb-oneriler'); on.setAttribute('role', 'group'); on.setAttribute('aria-label', 'Öneriler');
     for (const o of k.oneriler) { const d = el('button', 'mb-oneri'); d.type = 'button'; d.append(el('b', '', o.baslik), el('span', '', o.alt)); d.addEventListener('click', () => sor(o.soru)); on.append(d); }

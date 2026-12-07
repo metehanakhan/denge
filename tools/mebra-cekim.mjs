@@ -40,6 +40,12 @@ export const EKRANLAR = [
   { id: 'tarif-malzeme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi')} { const m = ${sonKart('.mb-td-m')}; m[0]?.click(); m[2]?.click(); } ${ms(700)} ${enAlt}` },
   { id: 'tarif-hazirlanis', hazirla: `${ac} ${sor('Mercimek çorbası tarifi')} { const k = document.querySelector('.mb-w-td'); k?._sekme?.(1); } ${ms(700)} ${enAlt}` },
   { id: 'zamanlayici', hazirla: `${ac} ${sor('Kısır nasıl yapılır?')} { const k = document.querySelector('.mb-w-td'); k?._sekme?.(1); ${ms(500)} const z = k?.querySelector('.mb-zaman'); z?._baslat?.(161); } ${ms(1200)} { const z = document.querySelector('.mb-w-td .mb-zaman'); z?.scrollIntoView({ block: 'center' }); } ${ms(300)}` },
+  { id: 'salata', hazirla: `${ac} ${sor('Salata öner')} ${ms(1500)} ${enAlt}` },
+  { id: 'tarif-yok', hazirla: `${ac} ${sor('Lazanya tarifi')} ${ms(1500)} ${sor('Bunları beğenmedim')} ${enAlt}` },
+  { id: 'yazarak-kayit', hazirla: `${ac} ${sor('2 yumurta 1 simit yedim')} ${enAlt}` },
+  { id: 'yazarak-kaydedildi', hazirla: `${ac} ${sor('2 yumurta 1 simit yedim')} document.querySelector('.mb-yk-kaydet')?.click(); ${ms(1200)} ${enAlt}` },
+  { id: 'ozet-hafta', hazirla: `${ac} ${sor('Haftam nasıl geçti?')} ${enAlt}` },
+  { id: 'aliskanlik', hazirla: `${ac} ${sor('Alışkanlıklarım neler?')} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi')} document.querySelector('.mb-td-pisir')?.click(); ${ms(4200)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
