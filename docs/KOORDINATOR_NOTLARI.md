@@ -500,6 +500,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
 - G, 7be30b0d: yoğurt fotoğrafında kâsenin arkasındaki peçete parçası silindi (kapak, küçük kart, malzeme simgesi). Araç: `tools/urun-parca-sil.py`.
 - A: `sw.js` önbellek listesinden artık kullanılmayan `img/yemek/zemin-koyu.webp` ve `zemin-acik.webp` çıkarıldı (dosyalar yerinde; `tools/gorsel-hazirla.py` üretiyor).
 - Önce/sonra paftaları: `docs/tasarim/onay/gorsel/foto-zemin-koyu.jpg`, `foto-zemin-acik.jpg`. G'de testler 780/780.
+- G, ad6834b9: 336 fotoğraf iki temada tarandı, 7 bozuk kesim onarıldı (bazlama, bisküvi, pirinç patlağı, antep fıstığı, ceviz, buğday unu, hamsi tava). Önce/sonra: `docs/tasarim/onay/gorsel/foto-onarim-7aralik.jpg`. Yeni fotoğraf isteyenler: kıyma, pirinç patlağı (kenarda kesik), dil peyniri, tahin helvası (yakın çekim daire kesimi).
 - Kullanıcı onaylarsa 1.16.2'ye girer; o zamana kadar yayın yok.
 
 ### A — YAYINLANDI: v1.16.1 (7 Aralık ~15:15; kullanıcı: "elindeki iş bitince birlikte yayına göndertirsin")
