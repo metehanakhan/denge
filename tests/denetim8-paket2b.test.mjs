@@ -84,7 +84,10 @@ test('C3 + A4: 1. haftada sayı bir kez (merkezde), sol altta öğün sayısı; 
   const t = calc.gunToplam(anahtar());
   let k = kaloriBolumu(ciz(bugun));
   assert.equal(k.split(`>${ui.sayi(t.k)}<`).length - 1, 1, '1.227 bir kez');
-  assert.match(k, /<b>3 öğün<\/b>/);
+  // Öğün sayısı günün yazılan öğünlerinden gelir (yapay profilde bugünün kahvaltısı tarihe bağlı olarak atlanabilir; sabit 3 saate/güne bağlıydı)
+  const n = pr.yazilanOgunSayisi(gun(anahtar()));
+  assert.ok(n >= 1, 'yeni profilde bugün en az bir öğün yazılı');
+  assert.match(k, new RegExp(`<b>${n} öğün</b>`));
   assert.ok(!/kald[ıi]/.test(ciz(bugun)) && !/kald[ıi]/.test(ciz(ogunler)), '1. haftada "kaldı" dili yok');
   await profil('demo');
   k = kaloriBolumu(ciz(bugun));
