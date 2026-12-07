@@ -44,7 +44,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  yazKayit: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', ozet: 'gun', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -59,6 +59,7 @@ export const ALAN = {
 };
 // [anahtar, puan]: boşluklu anahtar ifade (son kelimeye ek payı), değilse kelime kökü (yazım hatası payıyla); RegExp sade metinde
 export const KELIMELER = {
+  ozet: [['bugun nasildi', 10], ['gunum nasildi', 10], ['gunum nasil gecti', 10], ['bugun nasil gecti', 10], ['bugunum nasil', 9], ['haftam nasil gecti', 11], ['haftam nasildi', 11], ['hafta nasil gecti', 10], ['bu hafta nasil gecti', 11], ['haftami ozetle', 11], ['hafta ozeti', 10], ['haftalik ozet', 10], ['gunun ozeti', 10], ['gunu ozetle', 10], ['ozet ver', 9], ['ozetle', 8], ['ozet', 7], ['gun sonu', 7], ['nasil bir gun gecirdim', 10], ['nasil bir hafta', 9]],
   bugunNe: [['bugun ne yapayim', 7], ['ne yapayim', 5], ['ne yapmaliyim', 5], ['ne yapmam lazim', 5], ['ne yapmam gerek', 5], ['siradaki adim', 6], ['sirada ne var', 6], ['bugunku plan', 5], ['gunun plani', 5], ['bugunun gorevi', 6], ['gorevim', 4], ['simdi ne yapsam', 6], ['ne yapsam', 4], ['yol goster', 5], ['tavsiye ver', 4], ['bir tavsiye', 4], ['bi tavsiye', 4], ['bugun icin', 3], ['koclugun', 4], ['nereden baslayayim', 6], ['nasil baslayayim', 6], ['ne yapacagim', 4], ['naapim', 4], ['napiyim', 5], ['napayim', 5], ['napcam', 4]],
   kalanKalori: [['kalan kalori', 7], ['kac kalori kaldi', 8], ['kalorim kaldi', 7], ['ne kadar kalori', 5], ['ne kadar yiyebilirim', 7], ['daha ne kadar', 4], ['kalori kaldi', 7], ['kalorim', 4], ['kac kcal kaldi', 8], ['kcal kaldi', 7], ['kalan kcal', 7], ['yiyebilir miyim', 4], ['kac kalori yedim', 7], ['ne kadar yedim', 6], ['gunluk kalori', 5], ['kalori hedefim', 7], ['hedefim kac kalori', 8], ['bugun kac kalori', 7], ['hakkim kaldi', 6], ['kalori durumu', 7], ['kalorim ne durumda', 8], ['limitim', 5], ['kaldi mi', 3]],
   su: [['ne kadar su', 7], ['su ic', 5], ['su icmeli', 6], ['su ictim', 6], ['suyum', 7], ['suyumu', 7], ['su durumu', 7], ['su ne durumda', 7], ['suyum ne durumda', 8], ['kac bardak', 6], ['bardak', 3], ['su hedef', 7], ['kac litre', 6], ['litre su', 6], ['yeterince su', 7], ['sivi', 3], ['su', 2]],
@@ -506,6 +507,34 @@ export function yazarakKalemler(metin) {
 }
 
 const CEVAP = {
+  // Özet: "bugün nasıldı" → günün özeti; "haftam nasıl geçti" → son 7 gün. Kart: satır satır değerler
+  ozet(s, a, X) {
+    const hafta = /(^| )(haftam|haftami|hafta|haftalik)( |$)/.test(a.v.n);
+    if (!hafta) {
+      const d = X.gun(0);
+      const satir = [['Yediğin', kcal(d.t.k)], ...(d.kayit ? [] : [['Hedef', kcal(d.hedef)]]), ['Protein', `${sayi(Math.round(d.t.p || 0))} g`], ['Su', `${ondalikSabit(d.su / 1000, 1)} / ${ondalikSabit(d.suH / 1000, 1)} L`], ['Öğün', `${d.yazilan} / 4 yazıldı`]];
+      let m;
+      if (!d.t.k) m = 'Bugün henüz bir şey yazmadın. İlk öğünü yazınca özetin dolar.';
+      else if (d.kayit) m = `Bugün ${kcal(d.t.k)} yazdın, ${d.yazilan} öğün. Kayıt haftasında amaç sadece yazmak; çok iyi gidiyorsun.`;
+      else if (d.kalan >= 0) m = `Bugün ${kcal(d.t.k)} yedin; hedefinin içindesin, ${kcal(d.kalan)} yerin var.${d.su >= d.suH ? ' Suyunu da tamamladın.' : ` Suyunda ${d.suKalanBardak} bardak kaldı.`}`;
+      else m = `Bugün ${kcal(d.t.k)} yedin; hedefin biraz üstünde. Sorun değil, haftanın ortalaması önemli. Yarın yeniden dengelenir.`;
+      return C(m, { w: { tip: 'ozet', baslik: 'Bugünün özeti', satirlar: satir }, adimlar: ['Bugünün kayıtlarına baktım', 'Kalori, protein ve suyu topladım'], ciplar: ['Haftam nasıl geçti?', 'Kaç kalorim kaldı?'] });
+    }
+    const gunler = Array.from({ length: 7 }, (_, i) => X.gun(-i)).filter((d) => d.t.k > 0);
+    const n = gunler.length;
+    if (!n) return C('Son 7 günde kayıt yok. Bugün bir öğün yazarak başlayalım; haftanın özeti kendiliğinden dolar.', { eylemler: [E.ogunEkle], ciplar: ['Bugün ne yapayım?'] });
+    const ort = Math.round(gunler.reduce((t, d) => t + d.t.k, 0) / n);
+    const hOrt = Math.round(gunler.reduce((t, d) => t + d.hedef, 0) / n);
+    const suTamam = gunler.filter((d) => d.su >= d.suH).length;
+    const icinde = gunler.filter((d) => d.k !== 0 && d.t.k <= d.hedef).length;
+    const bugun = X.gun(0).a;
+    const tl = (s.tarti || []).filter((x) => x.t <= bugun && x.t >= gunEkle(bugun, -7)).sort((x, y) => (x.t < y.t ? -1 : 1));
+    const fark = tl.length >= 2 ? tl.at(-1).kg - tl[0].kg : null;
+    const satir = [['Kayıtlı gün', `${n} / 7`], ['Ortalama', kcal(ort)], ...(X.gun(0).kayit ? [] : [['Hedef ortalaması', kcal(hOrt)], ['Hedefin içinde', `${icinde} gün`]]), ['Su tamam', `${suTamam} gün`], ...(fark != null ? [['Tartı', `${fark <= 0 ? '' : '+'}${ondalikSabit(fark, 1)} kg`]] : [])];
+    const m = `Son 7 günde ${n} gün yazdın, günde ortalama ${kcal(ort)}.${X.gun(0).kayit ? '' : ` ${icinde} gün hedefinin içindeydin.`}${fark != null && fark < 0 ? ` Tartın ${ondalikSabit(-fark, 1)} kg indi.` : ''} ${n >= 5 ? 'Düzenli gidiyorsun; böyle devam.' : 'Bu hafta bir iki gün daha yazarsan tablo netleşir.'}`;
+    return C(m, { w: { tip: 'ozet', baslik: 'Haftanın özeti', satirlar: satir }, adimlar: ['Son 7 günün kayıtlarını açtım', `${n} kayıtlı gün buldum`, 'Ortalamaları hesapladım'], ciplar: ['Kilom nasıl gidiyor?', 'Bugün nasıldı?'] });
+  },
+
   // Yazarak kayıt: anladıklarım, toplam kalori, öğün seçimi ve "Kaydet"; kendiliğinden yazılmaz
   yazKayit(s, a, X) {
     const r = a.kayitR || yazarakKalemler(a.v.n);

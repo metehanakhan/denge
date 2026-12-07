@@ -3458,6 +3458,12 @@ body.mebra-acik { overflow: hidden; }
 .mb-yk-ogun button { flex: 1 1 0; min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--cizgi); background: transparent; color: var(--metin-2); font: inherit; font-size: 13px; white-space: nowrap; }
 .mb-yk-ogun button[aria-pressed="true"] { background: var(--mb-balon); color: var(--metin); border-color: transparent; font-weight: 700; }
 .mb-yk-kaydet { width: 100%; }
+/* Özet kartı */
+.mb-ozet-bas { display: block; font-size: 15px; margin-bottom: 8px; }
+.mb-ozet-liste { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.mb-ozet-satir { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.mb-ozet-satir dt { color: var(--metin-2); }
+.mb-ozet-satir dd { margin: 0; font-weight: 700; text-align: right; }
 @keyframes mb-iskelet { to { background-position: -200% 0; } }
 @keyframes mb-hale { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
 @keyframes mb-imlec { 0%, 100% { transform: scale(.75); opacity: .7; } 50% { transform: scale(1.1); opacity: 1; } }

@@ -584,7 +584,18 @@ function wYazKayit(w, x) {
   return k;
 }
 
-const KARTLAR = { yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+// ---------- Özet: başlık ve satır satır değerler ----------
+function wOzet(w) {
+  if (!w.satirlar?.length) return null;
+  const k = el('div', 'mb-w mb-w-ozet');
+  k.append(el('b', 'mb-ozet-bas', w.baslik || 'Özet'));
+  const l = el('dl', 'mb-ozet-liste');
+  for (const [ad, deger] of w.satirlar) { const r = el('div', 'mb-ozet-satir'); r.append(el('dt', '', ad), el('dd', '', deger)); l.append(r); }
+  k.append(l);
+  return k;
+}
+
+const KARTLAR = { ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

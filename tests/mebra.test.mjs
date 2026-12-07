@@ -165,3 +165,11 @@ test('yazarak kayıt: ≥ 150 cümle onay kartına gider (kendiliğinden yazılm
   const SORU = ['yumurta kaç kalori', 'simit yesem olur mu', '2 yumurta yedim, çok mu?', 'dün ne yedim', 'pilav yedim mi', 'bugün ne yedim', 'elma yemeli miyim', 'muz yedim kilo alır mıyım', 'yumurta yedim sağlıklı mı', 'ekmek yesem mi', 'akşama ne yesem', 'mercimek çorbası tarifi', 'menemen nasıl yapılır', 'simit kaç kalori', 'çay içsem olur mu', 'kaç yumurta yedim', 'yarın ne yiyeyim', 'tavuk yedim mi', 'pilav zararlı mı', 'yoğurt yemeli miyim', 'hangi meyveyi yesem', 'makarna yesem olur mu', 'nasıl kayıt yaparım', 'ekmek yedim neden kilo aldım', 'peynir yedim mi hatırlamıyorum'];
   for (const q of SORU) assert.notEqual(konus([q])[0].niyet, 'yazKayit', q);
 });
+
+test('özet: "bugün nasıldı" günün, "haftam nasıl geçti" son 7 günün kartı; suçlayıcı dil yok', () => {
+  const [g, h] = konus(['bugün nasıldı', 'haftam nasıl geçti']);
+  assert.equal(g.niyet, 'ozet'); assert.equal(g.w.tip, 'ozet'); assert.equal(g.w.baslik, 'Bugünün özeti');
+  assert.equal(h.niyet, 'ozet'); assert.equal(h.w.baslik, 'Haftanın özeti');
+  assert.ok(h.w.satirlar.some(([a]) => a === 'Kayıtlı gün'));
+  for (const c of [g, h]) assert.ok(!/aştın|başarısız|kötü/.test(c.metin));
+});
