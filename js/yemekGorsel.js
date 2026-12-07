@@ -453,6 +453,62 @@ export const TARIF_GORSELLERI = {
   cacik: { foto: 'cacik' },
   'izmir-kofte-firin': { foto: 'sulu-kofte', temsili: true }, // fotoğraf İzmir köfte
   'ton-makarna': { foto: 'ton-balikli-salata', temsili: true }, // makarnalı
+  // Eşlemesi unutulan 51 tarif (8 Aralık): fotoğraflar zaten uygulamada, yalnız bağlanmamıştı (boş tabak çizimi çıkıyordu)
+  // Kahvaltı
+  'sebzeli-omlet': { foto: 'omlet-sade', temsili: true }, // ıspanaklı mantarlı
+  'lorlu-tabak': { foto: 'lor-peyniri', temsili: true }, // tabakta lor, ekmek, sebze
+  'klasik-hafif': { foto: 'haslanmis-yumurta', temsili: true }, // yumurta, peynir, ekmek, sebze
+  'suzme-kase': { foto: 'yulafli-kahvalti-kasesi', temsili: true }, // süzme yoğurt, çilek, yulaf
+  'ispanakli-yumurta': { foto: 'sahanda-yumurta', temsili: true }, // ıspanak yatağında
+  'yumurtali-durum': { foto: 'lavas', temsili: true }, // yumurtalı dürüm
+  'lavas-gozleme': { foto: 'gozleme-peynirli', temsili: true }, // lavaşla, ıspanaklı
+  'cilbir-hafif': { foto: 'sahanda-yumurta', temsili: true }, // yoğurtlu, sarımsaklı
+  // Ana yemek
+  'firin-karniyarik': { foto: 'imam-bayildi', temsili: true }, // kıymalı
+  'taze-fasulye': { foto: 'zeytinyagli-taze-fasulye' },
+  'firin-kofte': { foto: 'izgara-kofte', temsili: true }, // fırında, sebzeyle
+  'tavuklu-bulgur': { foto: 'bulgur-pilavi', temsili: true }, // tavuklu
+  'nohut-yemegi': { foto: 'nohut-yemegi' },
+  'firin-somon': { foto: 'somon-izgara', temsili: true }, // fırında, brokoliyle
+  'levrek-bugulama': { foto: 'levrek-izgara', temsili: true }, // buğulama
+  'kiymali-ispanak': { foto: 'ispanak-kiymali' },
+  'zeytinyagli-pirasa': { foto: 'zeytinyagli-pirasa' },
+  'karnabahar-nohut': { foto: 'karnabahar', temsili: true }, // fırında, nohutlu
+  'etli-turlu': { foto: 'turlu' },
+  'yayla-corbasi': { foto: 'yayla-corbasi' },
+  'barbunya-pilaki': { foto: 'barbunya' },
+  'lahana-sarma-etli': { foto: 'lahana-sarmasi' },
+  'imam-bayildi-firin': { foto: 'imam-bayildi' },
+  'hunkar-hafif': { foto: 'hunkar-begendi' },
+  'tas-kebabi-hafif': { foto: 'tas-kebabi' },
+  'musakka-firin': { foto: 'musakka' },
+  // Ara öğün
+  'elmali-yogurt': { foto: 'yogurt-tam-yagli', temsili: true }, // elmalı, cevizli
+  'leblebi-mandalina': { foto: 'leblebi', temsili: true }, // yanında mandalina
+  'kefir-badem': { foto: 'kefir', temsili: true }, // yanında badem
+  'cilekli-kefir': { foto: 'kefir', temsili: true }, // çilekli smoothie
+  'peynirli-ekmek': { foto: 'tam-bugday-ekmek', temsili: true }, // peynirli, domatesli
+  'yumurta-salatalik': { foto: 'haslanmis-yumurta', temsili: true }, // yanında salatalık
+  'suzme-cevizli': { foto: 'yogurt-tam-yagli', temsili: true }, // süzme, ballı cevizli
+  'kabak-tatlisi-az-sekerli': { foto: 'balkabagi-cig', temsili: true }, // tatlısı; fotoğraf bal kabağı
+  'firin-elma': { foto: 'elma', temsili: true }, // fırında, tarçınlı
+  // Yanına
+  'yan-ekmek': { foto: 'tam-bugday-ekmek' },
+  'bulgur-pilavi': { foto: 'bulgur-pilavi' },
+  'yogurt-kase': { foto: 'yogurt-tam-yagli' },
+  semizotu: { foto: 'cacik', temsili: true }, // yoğurtlu semizotu
+  'yan-elma': { foto: 'elma' },
+  'yan-mandalina': { foto: 'mandalina' },
+  'yan-zeytin': { foto: 'yesil-zeytin' },
+  'yan-yumurta': { foto: 'haslanmis-yumurta' },
+  'yan-peynir': { foto: 'beyaz-peynir' },
+  'yan-ayran': { foto: 'kefir', temsili: true }, // ayran; aynı görünüş
+  'yan-patates': { foto: 'patates-haslanmis' },
+  'yan-muz': { foto: 'muz' },
+  'yan-sut': { foto: 'sut-tam-yagli' },
+  'yan-ceviz': { foto: 'ceviz' },
+  'yan-kayisi': { foto: 'kuru-kayisi' },
+  'yan-badem': { foto: 'badem' },
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];
