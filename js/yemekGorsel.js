@@ -88,8 +88,8 @@ export const YEMEK_GORSELLERI = {
   musakka: { alt: 'Beyaz tabakta musakka, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'firin-tavuk-patates': { alt: 'Beyaz tabakta fırında tavuk ve patates, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0' },
   'etli-nohut': { dosya: 'nohut-yemegi' }, // temsilî: nohut yemeği
-  'ispanak-kiymali': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
-  'ispanak-zeytinyagli': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
+  'ispanak-kiymali': { dosya: 'ispanak-zeytinyagli' }, // temsilî: ıspanaklı tabak
+  'ispanak-zeytinyagli': { alt: 'Kâsede ıspanak, pilav ve mercimek, tam üstten', foto: 'Elizabeth Ntalalai', temsili: true },
   'zeytinyagli-pirasa': { alt: 'Beyaz tabakta zeytinyağlı pırasa, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // tabak kadraj kenarında; daire iç tabaktan
   'zeytinyagli-enginar': { alt: 'Beyaz tabakta zeytinyağlı enginar, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'zeytinyagli-kabak': { alt: 'Fotoğraf bekliyor: tabak çizimi', eksik: true },
@@ -303,6 +303,12 @@ export const YEMEK_GORSELLERI = {
   'kuru-kayisi': { alt: 'Desenli tabakta gün kurusu kayısı, tam üstten', foto: 'Golboo Maghooli', urun: true },
   'hindi-fume': { alt: 'Dilimlenmiş füme et, tek ürün', foto: 'Adonyi Gábor', urun: true, temsili: true },
   'bulgur-cig': { alt: 'Tahta kaşıkta bulgur, tek ürün', foto: 'Victoria Bowers', urun: true },
+  'kuzu-sis': { alt: 'Tabakta ızgara şiş kebap ve domates, tam üstten', foto: 'Polina Tankilevitch', urun: true, temsili: true },
+  sucuk: { alt: 'Tabakta ızgara sucuk, turşu ve domates, tam üstten', foto: 'Ahmed Bhutta', urun: true, temsili: true },
+  'patlican-kozlenmis': { alt: 'Tabakta közlenmiş patlıcan, tam üstten', foto: 'Luca Volpe Productions', urun: true },
+  salgam: { alt: 'Bardakta buzlu şalgam, tam üstten', foto: 'Srattha Nualsate', urun: true, temsili: true },
+  'kasar-peyniri': { alt: 'Sarı peynir dilimi, tek ürün', foto: 'Arda Anil', urun: true, temsili: true },
+  raki: { alt: 'Bardakta anasonlu beyaz içecek, tek ürün', foto: 'Charlotte May', urun: true, temsili: true },
   // Ürün seti sonu
   simit: { alt: 'Beyaz tabakta simit, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'tavuk-but-izgara': { alt: 'Desenli tabakta pilav üstünde ızgara tavuk, tam üstten', foto: 'J KREATOR', temsili: true },
@@ -358,6 +364,7 @@ export const YEMEK_GORSELLERI = {
   kaju: { dosya: 'karisik-kuruyemis' }, // temsilî: karışık kuruyemiş
   'hindi-gogsu': { dosya: 'hindi-fume' }, // temsilî: dilimli füme et
   labne: { dosya: 'haydari' }, // temsilî: naneli süzme yoğurt
+  'kasar-light': { dosya: 'kasar-peyniri' }, // temsilî: sarı peynir
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır

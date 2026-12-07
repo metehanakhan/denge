@@ -1110,6 +1110,84 @@
       "foto": "Victoria Bowers",
       "mod": "nesne",
       "alt": "Tahta kaşıkta bulgur, tek ürün"
+    },
+    {
+      "id": "kuzu-sis",
+      "no": 6419704,
+      "slug": "kebabs-on-top-of-green-vegetables-and-sliced-tomatoes",
+      "foto": "Polina Tankilevitch",
+      "mod": "daire",
+      "alt": "Tabakta ızgara şiş kebap ve domates, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta şiş kebap, eti belirsiz",
+      "daire": [
+        0.5749,
+        0.9011,
+        0.2955
+      ]
+    },
+    {
+      "id": "sucuk",
+      "no": 7276769,
+      "slug": "cooked-food-on-round-ceramic-plate",
+      "foto": "Ahmed Bhutta",
+      "mod": "daire",
+      "alt": "Tabakta ızgara sucuk, turşu ve domates, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta ızgara ince sucuk/sosis",
+      "daire": [
+        0.503,
+        0.88,
+        0.385
+      ]
+    },
+    {
+      "id": "patlican-kozlenmis",
+      "no": 32128378,
+      "slug": "gourmet-grilled-eggplant-with-pickled-onions",
+      "foto": "Luca Volpe Productions",
+      "mod": "daire",
+      "alt": "Tabakta közlenmiş patlıcan, tam üstten",
+      "daire": [
+        0.5149,
+        0.5969,
+        0.5077
+      ]
+    },
+    {
+      "id": "salgam",
+      "no": 12987518,
+      "slug": "a-purple-colored-drink-with-ice-cubes-in-a-glass",
+      "foto": "Srattha Nualsate",
+      "mod": "daire",
+      "alt": "Bardakta buzlu şalgam, tam üstten",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta mor renkli içecek",
+      "daire": [
+        0.4028,
+        0.3158,
+        0.2649
+      ]
+    },
+    {
+      "id": "kasar-peyniri",
+      "no": 24871698,
+      "slug": "cheese-in-paper",
+      "foto": "Arda Anil",
+      "mod": "nesne",
+      "alt": "Sarı peynir dilimi, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta delikli sarı peynir"
+    },
+    {
+      "id": "raki",
+      "no": 5946641,
+      "slug": "glass-of-hot-drink-with-anise",
+      "foto": "Charlotte May",
+      "mod": "nesne",
+      "alt": "Bardakta anasonlu beyaz içecek, tek ürün",
+      "temsili": true,
+      "not": "temsilî: fotoğrafta anasonlu sıcak içecek"
     }
   ]
 }

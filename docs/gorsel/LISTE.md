@@ -40,8 +40,8 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `mihlama` | Mıhlama / kuymak | tarifli | — | tarif ✓, foto bekliyor |
 | `beyaz-peynir` | Beyaz peynir (tam yağlı) | fotoğraflı | — | foto ✓ |
 | `beyaz-peynir-light` | Beyaz peynir (az yağlı / light) | fotoğraflı | — | foto ✓ |
-| `kasar-peyniri` | Kaşar peyniri | fotoğraflı | — | foto bekliyor |
-| `kasar-light` | Light kaşar | fotoğraflı | — | foto bekliyor |
+| `kasar-peyniri` | Kaşar peyniri | fotoğraflı | — | foto ✓ |
+| `kasar-light` | Light kaşar | fotoğraflı | — | foto ✓ |
 | `lor-peyniri` | Lor peyniri | fotoğraflı | — | foto ✓ |
 | `lor-yagsiz` | Yağsız lor | fotoğraflı | — | foto ✓ |
 | `tulum-peyniri` | Tulum peyniri | fotoğraflı | — | foto ✓ |
@@ -122,7 +122,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `hindi-gogsu` | Hindi göğsü (ızgara/haşlama) | fotoğraflı | — | foto ✓ |
 | `kuzu-pirzola` | Kuzu pirzola (ızgara) | fotoğraflı | — | foto ✓ |
 | `kuzu-tandir` | Kuzu tandır | fotoğraflı | — | foto bekliyor |
-| `kuzu-sis` | Kuzu şiş kebap | fotoğraflı | — | foto bekliyor |
+| `kuzu-sis` | Kuzu şiş kebap | fotoğraflı | — | foto ✓ |
 | `adana-kebap` | Adana kebap | fotoğraflı | — | foto ✓ |
 | `dana-kiyma` | Dana kıyma (pişmiş, orta yağlı) | fotoğraflı | — | foto ✓ |
 | `dana-kiyma-yagsiz` | Dana kıyma (pişmiş, yağsız) | fotoğraflı | — | foto ✓ |
@@ -133,7 +133,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `doner-tavuk` | Tavuk döner (porsiyon eti) | fotoğraflı | — | foto ✓ |
 | `kuzu-ciger` | Ciğer (ızgara/tava) | fotoğraflı | — | foto bekliyor |
 | `kavurma` | Kavurma | tarifli | — | tarif ✓, foto ✓ |
-| `sucuk` | Sucuk | fotoğraflı | — | foto bekliyor |
+| `sucuk` | Sucuk | fotoğraflı | — | foto ✓ |
 | `pastirma` | Pastırma | fotoğraflı | — | foto ✓ |
 | `hindi-fume` | Hindi füme | fotoğraflı | — | foto ✓ |
 | `salam` | Salam (dana) | fotoğraflı | — | foto ✓ |
@@ -197,8 +197,8 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `firin-tavuk-patates` | Fırında tavuk patates | tarifli | `firin-tavuk` | tarif ✓, foto ✓ |
 | `etli-nohut` | Etli nohut | tarifli | — | tarif ✓, foto ✓ |
 | `kisir` | Kısır | tarifli | `kisir` | tarif ✓, foto ✓ |
-| `ispanak-kiymali` | Ispanak yemeği (kıymalı) | tarifli | `kiymali-ispanak` | tarif ✓, foto bekliyor |
-| `ispanak-zeytinyagli` | Ispanak yemeği (zeytinyağlı, pirinçli) | tarifli | — | tarif ✓, foto bekliyor |
+| `ispanak-kiymali` | Ispanak yemeği (kıymalı) | tarifli | `kiymali-ispanak` | tarif ✓, foto ✓ |
+| `ispanak-zeytinyagli` | Ispanak yemeği (zeytinyağlı, pirinçli) | tarifli | — | tarif ✓, foto ✓ |
 | `zeytinyagli-pirasa` | Zeytinyağlı pırasa | tarifli | `zeytinyagli-pirasa` | tarif ✓, foto ✓ |
 | `zeytinyagli-enginar` | Zeytinyağlı enginar | tarifli | — | tarif ✓, foto ✓ |
 | `zeytinyagli-kabak` | Kabak yemeği (zeytinyağlı) | tarifli | — | tarif ✓, foto bekliyor |
@@ -265,7 +265,7 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `brokoli` | Brokoli (haşlanmış) | fotoğraflı | — | foto ✓ |
 | `karnabahar` | Karnabahar (haşlanmış) | fotoğraflı | — | foto ✓ |
 | `kabak` | Kabak (çiğ/haşlanmış) | fotoğraflı | — | foto ✓ |
-| `patlican-kozlenmis` | Patlıcan (közlenmiş/haşlanmış) | fotoğraflı | — | foto bekliyor |
+| `patlican-kozlenmis` | Patlıcan (közlenmiş/haşlanmış) | fotoğraflı | — | foto ✓ |
 | `havuc` | Havuç | fotoğraflı | — | foto ✓ |
 | `ispanak-cig` | Ispanak (çiğ) | fotoğraflı | — | foto ✓ |
 | `sogan` | Soğan | fotoğraflı | — | foto ✓ |
@@ -360,14 +360,14 @@ Ev Yemekleri 5, Çorba 2, Tatlı 2, Fast Food 1 (§5.5).
 | `portakal-suyu` | Portakal suyu (taze sıkılmış) | fotoğraflı | — | foto ✓ |
 | `soda` | Soda / maden suyu (sade) | fotoğraflı | — | foto ✓ |
 | `meyveli-soda` | Meyveli soda | fotoğraflı | — | foto ✓ |
-| `salgam` | Şalgam suyu | fotoğraflı | — | foto bekliyor |
+| `salgam` | Şalgam suyu | fotoğraflı | — | foto ✓ |
 | `limonata` | Limonata (şekerli) | fotoğraflı | — | foto ✓ |
 | `buzlu-cay` | Soğuk çay (hazır, şekerli) | fotoğraflı | — | foto ✓ |
 | `enerji-icecegi` | Enerji içeceği | fotoğraflı | — | foto bekliyor |
 | `salep` | Salep (sütlü, şekerli) | fotoğraflı | — | foto ✓ |
 | `boza` | Boza | fotoğraflı | — | foto ✓ |
 | `bira` | Bira | fotoğraflı | — | foto ✓ |
-| `raki` | Rakı | fotoğraflı | — | foto bekliyor |
+| `raki` | Rakı | fotoğraflı | — | foto ✓ |
 | `sarap-kirmizi` | Şarap (kırmızı) | fotoğraflı | — | foto ✓ |
 | `sarap-beyaz` | Şarap (beyaz) | fotoğraflı | — | foto ✓ |
 

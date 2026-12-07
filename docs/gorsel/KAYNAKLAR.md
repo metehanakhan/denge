@@ -183,6 +183,7 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/sigara-boregi.webp` | `sigara-boregi` | https://www.pexels.com/photo/meal-on-plate-with-bowl-in-heart-shape-15648990/ | Thiago Matos | Pexels License | temsilî: fotoğrafta börek ruloları |
 | `img/yemek/dugun-corbasi.webp` | `dugun-corbasi` | https://www.pexels.com/photo/top-view-of-three-bowls-of-egg-drop-soup-39851689/ | Jahra Tasfia Reza | Pexels License | temsilî: fotoğrafta yumurtalı çorba |
 | `img/yemek/yayla-corbasi.webp` | `yayla-corbasi` | https://www.pexels.com/photo/hot-soup-on-red-ceramic-bowl-4669274/ | Denys Gromov | Pexels License | Kırmızı kâsede yoğurtlu çorba, tam üstten |
+| `img/yemek/ispanak-zeytinyagli.webp` | `ispanak-zeytinyagli` | https://www.pexels.com/photo/delicious-african-meal-with-rice-and-greens-36825575/ | Elizabeth Ntalalai | Pexels License | temsilî: fotoğrafta pilav, mercimek ve pişmiş yeşillik |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
@@ -259,6 +260,8 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `kaju` | `karisik-kuruyemis` fotoğrafı | fotoğrafta karışık kuruyemiş |
 | `hindi-gogsu` | `hindi-fume` fotoğrafı | fotoğrafta dilimli füme et |
 | `labne` | `haydari` fotoğrafı | fotoğrafta naneli süzme yoğurt |
+| `kasar-light` | `kasar-peyniri` fotoğrafı | fotoğrafta sarı peynir |
+| `ispanak-kiymali` | `ispanak-zeytinyagli` fotoğrafı | fotoğrafta ıspanaklı tabak |
 
 ## Ürün seti (tek ürünler), indirme tarihi 7 Aralık 2026
 
@@ -411,6 +414,12 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kuru-kayisi.webp` | `kuru-kayisi` | https://www.pexels.com/photo/vintage-plate-with-dried-apricots-on-white-34840275/ | Golboo Maghooli | Pexels License | Desenli tabakta gün kurusu kayısı, tam üstten |
 | `img/yemek/hindi-fume.webp` | `hindi-fume` | https://www.pexels.com/photo/sliced-meat-on-white-background-5491290/ | Adonyi Gábor | Pexels License | temsilî: fotoğrafta dilimli füme et |
 | `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
+| `img/yemek/kuzu-sis.webp` | `kuzu-sis` | https://www.pexels.com/photo/kebabs-on-top-of-green-vegetables-and-sliced-tomatoes-6419704/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta şiş kebap, eti belirsiz |
+| `img/yemek/sucuk.webp` | `sucuk` | https://www.pexels.com/photo/cooked-food-on-round-ceramic-plate-7276769/ | Ahmed Bhutta | Pexels License | temsilî: fotoğrafta ızgara ince sucuk/sosis |
+| `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Tabakta közlenmiş patlıcan, tam üstten |
+| `img/yemek/salgam.webp` | `salgam` | https://www.pexels.com/photo/a-purple-colored-drink-with-ice-cubes-in-a-glass-12987518/ | Srattha Nualsate | Pexels License | temsilî: fotoğrafta mor renkli içecek |
+| `img/yemek/kasar-peyniri.webp` | `kasar-peyniri` | https://www.pexels.com/photo/cheese-in-paper-24871698/ | Arda Anil | Pexels License | temsilî: fotoğrafta delikli sarı peynir |
+| `img/yemek/raki.webp` | `raki` | https://www.pexels.com/photo/glass-of-hot-drink-with-anise-5946641/ | Charlotte May | Pexels License | temsilî: fotoğrafta anasonlu sıcak içecek |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 
