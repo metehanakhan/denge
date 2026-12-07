@@ -1291,7 +1291,7 @@ test('beden asistanı: kendi tablon hazır tabloyu ezer, yedekte taşınır; ger
   sifirla();
   const bugun = anahtar();
   store.guncelle((s) => { s.olcum = [{ t: bugun, gogus: 116, bel: 104 }]; });
-  const hm = () => E.tumTablolar().find((t) => t.marka === 'H&M' && t.tur === 'ust');
+  const hm = () => E.tumTablolar().find((t) => t.marka === 'H&M' && t.tur === 'ust' && t.cins === 'e');
   assert.equal(E.oner(hm()).beden, 'XL');
   store.guncelle((s) => { s.beden = { geribildirim: [{ marka: 'H&M', tur: 'ust', his: 'dar' }, { marka: 'H&M', tur: 'ust', his: 'dar' }] }; });
   assert.equal(E.oner(hm()).beden, '2XL', 'iki kez dar geldi → bir üst beden');

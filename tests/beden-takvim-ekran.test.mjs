@@ -286,7 +286,9 @@ test('gizleme: veri yok ve kilo artıyor "ölçtükçe takvim belirir"; sabit ki
     if (neden !== 'hedefte') assert.doesNotMatch(T.takvimSayfaHtml(E.takvimBloklari(s)), /g-zaman|data-takvim-tavsiye|g-lejant/, ad);
   }
   assert.match(coz(T.takvimSayfaHtml(E.takvimBloklari(kur({ tarti: 'sabit' })))), /Kilo sabit; takvim kilo verdikçe belirir/);
-  assert.match(coz(T.takvimSayfaHtml(E.takvimBloklari(kur({ profil: { hedefKilo: 117 } })))), /Hedef kilonda da bu bedende kalıyorsun/);
+  // Takvim türün bütün markalarını tarar; 7 Aralık'tan beri 22 markada 117 kg'da bile sınıra 0,5 cm kalan biri
+  // çıkıyor (U.S. Polo üst, Mavi pantolon), bu yüzden hedef 0,1 kg uzakta
+  assert.match(coz(T.takvimSayfaHtml(E.takvimBloklari(kur({ profil: { hedefKilo: 117.9 } })))), /Hedef kilonda da bu bedende kalıyorsun/);
   // Hata ve "bir yıl" metinleri; en uzun cm başıyla da ≤ 60
   const h = { beden: '3XL (58)', bolge: 'pantolonBel', kalan: 10.5 };
   for (const neden of ['veri', 'kilo artiyor', 'sabit', 'hedefte', 'yil', 'hata', 'pantolonBel']) {

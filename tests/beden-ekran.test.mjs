@@ -68,7 +68,7 @@ test('asistan, bel ve kalça var, pantolon beli yok: kalça tabloları (Nike, Ad
     assert.doesNotMatch(k, /beden-dev yok/);
   }
   // Öbür pantolon ve jean tabloları sonuç yerine "Pantolon belini ölç" der, hiçbiri "yok" demez
-  for (const t of E.tumTablolar(s).filter((x) => ['pantolon', 'jean'].includes(x.tur) && !['nike-e-pantolon', 'adidas-e-pantolon'].includes(x.id))) {
+  for (const t of E.tumTablolar(s).filter((x) => x.cins === 'e' && ['pantolon', 'jean'].includes(x.tur) && !['nike-e-pantolon', 'adidas-e-pantolon'].includes(x.id))) {
     const r = E.oner(t, s);
     assert.deepEqual([r.durum, r.eksik], ['olcuYok', ['pantolonBel']], t.id);
   }
@@ -154,7 +154,8 @@ test('çapraz inceleme 2: doğal belle kaydedilmiş eski geçiş + pantolon beli
   // Göçten sonra gerçek küçülme yine kutlanır (saf hesapla denenir; pencere açılmaz)
   store.guncelle((s) => { s.olcum.push({ t: gunEkle(anahtar(), 1), pantolonBel: 104 }); });
   const { inenler } = E.gecisHesapla();
-  assert.deepEqual(inenler.map((x) => `${x.marka} ${x.tur} ${x.once} → ${x.sonra}`), ['LC Waikiki pantolon 3XL (58) → 2XL (56)']);
+  // H&M pantolon tablosu 7 Aralık'ta eklendi (varsayılan favori): göçte kaydedilmişti, o da kutlanır
+  assert.deepEqual(inenler.map((x) => `${x.marka} ${x.tur} ${x.once} → ${x.sonra}`), ['H&M pantolon XXL → XL', 'LC Waikiki pantolon 3XL (58) → 2XL (56)']);
   // Pantolon beli hiç yokken alt giyim kaydı yazılmaz
   kur({ gogus: 120, bel: 124 }, { beden: { gecisSurum: 2, gecis: {} } });
   assert.equal(E.gecisHesapla().gecis['lcw-e-pantolon'], undefined);

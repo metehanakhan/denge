@@ -1,7 +1,7 @@
 // Beden asistanı: öneri motoru ve tablolar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TABLOLAR } from '../js/beden-tablolari.js';
+import { TABLOLAR, KONTROL_TARIHI_7A } from '../js/beden-tablolari.js';
 import * as B from '../js/beden.js';
 
 const tablo = (id) => TABLOLAR.find((t) => t.id === id);
@@ -358,7 +358,7 @@ test('Denetim 7 (1): pantolon beli yokken doğal bel kullanılmaz; hiçbir panto
   const alt = TABLOLAR.filter((t) => B.ALT_GIYIM.includes(t.tur));
   assert.ok(alt.length >= 8, 'pantolon ve jean tabloları');
   const kalcaTablolari = alt.filter(KALCA_TABLOSU).map((t) => t.id).sort();
-  assert.deepEqual(kalcaTablolari, ['adidas-e-pantolon', 'nike-e-pantolon'], 'birincil ölçüsü kalça olan tablolar');
+  assert.deepEqual(kalcaTablolari, ['adidas-e-pantolon', 'adidas-k-pantolon', 'nike-e-pantolon', 'nike-k-pantolon'], 'birincil ölçüsü kalça olan tablolar');
   for (const t of alt) {
     // Yalnız bel: hepsi ölçüm çağrısı
     const r = B.bedenOner(t, YENI);
@@ -373,7 +373,10 @@ test('Denetim 7 (1): pantolon beli yokken doğal bel kullanılmaz; hiçbir panto
         assert.equal(k.kalcayaGore, true, `${t.id}: "kalçana göre" işareti`);
       } else assert.deepEqual(k, { durum: 'olcuYok', eksik: ['pantolonBel'] }, t.id);
     }
-    const tam = B.bedenOner(t, { ...YENI, pantolonBel: 108, kalca: 118 });
+    // Tablonun orta bedeninin ölçüleri (7 Aralık: kadın ve dar kalıp tablolarında 108 cm pantolon beli "yok" olur)
+    const orta = t.bedenler[Math.floor(t.bedenler.length / 2)];
+    const ortasi = (a, yedek) => (a ? (a[0] + a[1]) / 2 : yedek);
+    const tam = B.bedenOner(t, { ...YENI, pantolonBel: ortasi(orta.bel, 108), kalca: ortasi(orta.kalca, 118) });
     assert.notEqual(tam.durum, 'olcuYok', `${t.id}: pantolon beli girilince öneri var`);
     assert.equal(tam.kalcayaGore, false, `${t.id}: pantolon beliyle kesin`);
   }
@@ -424,4 +427,74 @@ test('Z6-F5 ayrılma eki aynı okunuştan: bulunma ekinin "n" almış hâli (XL\
   for (const [ad, beklenen] of ORNEK) assert.equal(B.ayrilmaEki(ad), beklenen, `${JSON.stringify(ad)} ayrılma`);
   // Kutlama köprüsünün kalıbı (tasarımdaki "L'ye", denetim 7'nin okunuş kuralıyla "L'e": L "el" okunur)
   assert.equal(`${B.ayrilmaEki('XL')} ${B.yonelmeEki('L')} 1,5 cm kaldı`, "XL'den L'e 1,5 cm kaldı");
+});
+
+// ---------- Marka genişletmesi (7 Aralık): kadın tabloları ve yeni markalar ----------
+test('7 Aralık tabloları tutarlı: birincil sütun var, aralıklar artan, kaynak ve tarih dolu, kadın altında kalça', () => {
+  const yeni = TABLOLAR.filter((t) => t.tarih === KONTROL_TARIHI_7A);
+  assert.ok(yeni.length >= 100, `yeni tablo sayısı: ${yeni.length}`);
+  const ids = TABLOLAR.map((t) => t.id);
+  assert.equal(new Set(ids).size, ids.length, 'kimlikler tekil');
+  for (const t of TABLOLAR) {
+    assert.ok(['e', 'k'].includes(t.cins), `${t.id}: cins`);
+    assert.ok(B.turBul(t.tur), `${t.id}: tür`);
+    assert.ok(t.marka && t.bedenler.length >= 2, `${t.id}: marka ve en az iki beden`);
+    assert.ok(t.kaynak, `${t.id}: kaynak`);
+    if (t.tarih === KONTROL_TARIHI_7A) assert.match(t.kaynak, /^https?:\/\//, `${t.id}: kaynak URL`);
+    assert.match(t.tarih, /^\d{4}-\d{2}-\d{2}$/, `${t.id}: tarih`);
+    assert.equal(typeof t.dogrulandi, 'boolean', `${t.id}: doğrulandı işareti`);
+    if (!t.dogrulandi && t.tarih === KONTROL_TARIHI_7A) assert.ok(t.not, `${t.id}: doğrulanmamışsa not`);
+    const adlar = t.bedenler.map((b) => b.ad);
+    assert.equal(new Set(adlar).size, adlar.length, `${t.id}: beden adları tekil`);
+    // En az bir birincil ölçü her bedende dolu; alt giyimde pantolon beli (kalça tabloları hariç) şart
+    const birincil = t.birincil || B.turBul(t.tur).birincil;
+    const dolu = (m) => t.bedenler.every((b) => b[B.tabloSutunu(t, m)]);
+    assert.ok(birincil.some(dolu), `${t.id}: birincil ölçü sütunu (${birincil.join(', ')})`);
+    if (birincil.includes('pantolonBel')) assert.ok(dolu('pantolonBel'), `${t.id}: pantolon beli sütunu`);
+    // Her sütunda aralık ters değil, iki uç da büyük bedene doğru azalmaz
+    for (const s of ['gogus', 'bel', 'kalca', 'boyun']) {
+      const a = B.araliklar(t, s);
+      if (!a) continue;
+      const dolu = a.filter(Boolean);
+      for (const [lo, hi] of dolu) assert.ok(lo <= hi, `${t.id} ${s}: ${lo}–${hi}`);
+      for (let i = 1; i < dolu.length; i++) {
+        assert.ok(dolu[i][0] >= dolu[i - 1][0] && dolu[i][1] >= dolu[i - 1][1], `${t.id} ${s}: ${i}. beden geriye gidiyor`);
+      }
+    }
+    if (t.boylar) for (const l of t.boylar) assert.ok(l.ad && l.icBacak, `${t.id}: boy ${l.ad}`);
+  }
+  // Kadın alt giyim tablolarında kalça
+  const kadin = TABLOLAR.filter((t) => t.cins === 'k');
+  // İstisna: Uniqlo kadın jean tablosu resmî sayfada yalnız bel numarası veriyor
+  for (const t of kadin.filter((x) => B.ALT_GIYIM.includes(x.tur) && x.id !== 'uniqlo-k-jean')) {
+    assert.ok(t.bedenler.every((b) => b.kalca), `${t.id}: kadın altında kalça`);
+  }
+  // Yeni üst tablolarında kalça ve boyun yok: "bir alt beden" tablodaki her sütunu sayar, üstte yalnız göğüs ve bel
+  // anlamlı (kalça resmî tablodan alt giyim tablosuna gider)
+  for (const t of yeni.filter((x) => ['ust', 'dis', 'takim'].includes(x.tur))) {
+    assert.ok(t.bedenler.every((b) => !b.boyun && !b.kalca), `${t.id}: üst tablosunda kalça ve boyun yok`);
+  }
+});
+
+test('7 Aralık marka listesi: istenen markalar, eski markalarda kadın tablosu, kadın profiline öneri', () => {
+  const markalar = new Set(TABLOLAR.map((t) => t.marka));
+  for (const m of ['DeFacto', 'Pull&Bear', 'Bershka', 'Massimo Dutti', 'Uniqlo', "Levi's", 'Puma', 'U.S. Polo Assn.', 'Jack & Jones', 'Trendyol Collection', 'Decathlon']) {
+    assert.ok(markalar.has(m), `${m} var`);
+  }
+  // Mango hariç (resmî kadın tablosu okunamadı)
+  for (const m of ['Zara', 'H&M', 'Nike', 'Adidas', 'ASOS', 'LC Waikiki', 'Koton', 'Mavi', 'EN 13402 (Avrupa standardı)', 'Türkiye genel']) {
+    assert.ok(TABLOLAR.some((t) => t.marka === m && t.cins === 'k'), `${m}: kadın tablosu`);
+  }
+  // Yapay kadın ölçüleri (kimsenin gerçek ölçüsü değil)
+  const K = { gogus: 96, bel: 78, kalca: 104, boyun: 34, pantolonBel: 80, icBacak: 76 };
+  for (const tur of ['ust', 'gomlek', 'dis', 'pantolon', 'jean']) {
+    const ilgili = TABLOLAR.filter((t) => t.cins === 'k' && t.tur === tur);
+    assert.ok(ilgili.length >= 5, `kadın ${tur}: ${ilgili.length} tablo`);
+    const oneri = ilgili.filter((t) => B.bedenOner(t, K).beden);
+    assert.ok(oneri.length >= ilgili.length / 2, `kadın ${tur}: çoğunda beden önerisi (${oneri.length}/${ilgili.length})`);
+  }
+  // Yeni markaların ekleri okunuştan
+  assert.equal(B.yonelmeEki('Jack & Jones'), "Jack & Jones'a");
+  assert.equal(B.bulunmaEki('Pull&Bear'), "Pull&Bear'de");
+  assert.equal(B.bulunmaEki('Massimo Dutti'), "Massimo Dutti'de");
 });

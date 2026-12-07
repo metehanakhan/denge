@@ -81,3 +81,55 @@ Resmî rehberler otomatik erişimle açılmaya çalışıldı. **Yalnızca Nike 
 | Türkiye genel | üst, takım | yaklaşık | Takım: ceket no ≈ göğüs ÷ 2, bel ≈ göğüs − 12. |
 
 Bulunamayan / eklenmeyen: DeFacto, Colin's, Trendyol, Kiğılı, Altınyıldız (tablo yok; takım elbise için "Türkiye genel"), Uniqlo, Massimo Dutti, Puma (yalnızca dönüşüm, cm yok), Pull&Bear (kaynaktaki değerler bozuk), Decathlon (ürüne göre değişiyor). Kadın tabloları bulunamadı; kullanıcı "Kendi tablonu ekle" ile girebilir.
+
+## Genişletme: kadın tabloları ve yeni markalar (Code, 7 Aralık 2026)
+
+Kullanıcı isteği (7 Aralık): "LC Waikiki vb. mağaza çeşitlerini artıralım." Hepsi **vücut ölçüsü**, cm; tablolarda `tarih: 2026-12-07` (`KONTROL_TARIHI_7A`). Ham sayfa metinleri ve tablo görselleri okunarak alındı; değer uydurulmadı. Giysi ölçüsü (yarım en) veren tablolar alınmadı. İnç değerleri veride `inc` alanında.
+
+Sütunlar türe göre seçilir: üst, dış giyim ve takımda göğüs + bel, gömlekte yaka + göğüs, pantolon ve jean'de bel + kalça. Aynı kaynak tablosu birden çok türde geçerliyse (ör. LCW'de gömlek ve mont ürünleri aynı tabloyu açıyor) her tür ayrı kayıt olarak eklendi.
+
+**Resmî** = markanın kendi sitesi (gerekirse başka ülke sitesi); **arşiv** = resmî sayfanın web.archive.org kopyası (güncel sayfa otomatik erişime kapalı; uygulamada "yaklaşık"); **3. taraf** = derleme sitesi ("yaklaşık").
+
+| Marka | Erkek | Kadın | Durum | Kaynak (kontrol 7 Aralık 2026) |
+|---|---|---|---|---|
+| LC Waikiki | gömlek, dış, takım (yeni) | üst, gömlek, dış, pantolon, jean | resmî | https://www.lcw.com/statik/beden-tablosu (ürün sayfaları `sizetable-1001` kadın, `sizetable-1002` erkek) |
+| Koton | dış, jean (yeni) | üst, gömlek, dış, pantolon, jean | resmî | Ürün sayfası "Beden Tablosu" görselleri, ör. https://www.koton.com/pamuklu-uzun-kollu-klasik-yaka-slim-fit-gomlek-siyah-4140461-1/ |
+| Mavi | üst, pantolon (yeni) | üst, pantolon, jean | resmî | https://www.mavi.com/beden-tablosu (tablo görselleri) |
+| Nike | — | üst, pantolon (1X–4X dahil; altta kalçaya göre) | resmî | https://www.nike.com/size-fit/womens-tops-alpha · https://www.nike.com/size-fit/womens-bottoms-alpha |
+| H&M | gömlek, dış, takım, pantolon (yeni) | üst, gömlek, dış, takım, pantolon | arşiv | https://www2.hm.com/en_us/customer-service/sizeguide/men.html · .../ladies.html (2023 kopyası) |
+| ASOS | dış, takım, pantolon, jean (yeni); üst XXXS–XXXL | üst, dış, takım (UK 4–30), pantolon (UK 4–18) | resmî (arşiv 2026) | https://www.asos.com/discover/size-charts/men/ · /women/ alt sayfaları |
+| Zara | gömlek, pantolon, jean, takım (yeni) | üst, gömlek, dış, takım, pantolon, jean | 3. taraf | https://www.looksize.com/brand-size-chart/zara |
+| Adidas | dış (yeni) | üst, dış, pantolon (altta kalçaya göre) | 3. taraf (bayi) | http://www.sport-conrad.com/en/brands/adidas/size-chart/ · https://www.bergfreunde.eu/adidas-size-chart/ |
+| Trendyol Collection | üst, gömlek, dış, pantolon, jean | üst, gömlek, dış, takım, pantolon, jean | resmî | trendyol-milla.com ürün sayfalarındaki tablo görselleri ("çıplak beden ölçüsü"), ör. https://www.trendyol-milla.com/trendyolmilla-man/acik-mavi-normal-kalip-regular-fit-gabardin-dokulu-kolay-utulenir-erkek-dokuma-gomlek-tmnss26go00006-p-1077433857 |
+| U.S. Polo Assn. | üst, gömlek, dış, pantolon (örme alt), jean (W/L) | üst, gömlek, dış, pantolon, jean | resmî | https://tr.uspoloassn.com/erkek-acik-mavi-uzun-kollu-basic-gomlek-50332397-vr003-1/ (sayfadaki beden rehberi verisi) |
+| Jack & Jones | üst, dış, pantolon, jean, takım; gömlek (yaka dönüşüm tablosundan, yaklaşık) | — (kadın serisi JJXX ayrı marka) | resmî | https://www.jackjones.com/en-gb/content/size-guide · büyük beden: https://images.jackjones.com.tr/media/0lefg5bx/jj-beden-tablosu.jpg |
+| Puma | üst, dış, pantolon | üst, dış, pantolon | resmî | https://au.puma.com/au/en/help/size-guide (AB/TR siteleri yalnız dönüşüm veriyor) |
+| Decathlon | üst, dış, pantolon | üst, dış, pantolon | resmî (inç) | https://www.decathlon.com/pages/size-guide (genel tablo; ürüne göre değişebilir) |
+| Uniqlo | üst, dış, jean (W) | üst, dış, pantolon, jean (W) | resmî | https://www.uniqlo.com/uk/en/size/dimension_men.html · .../dimension_women.html |
+| Levi's | jean (W26–W60), üst, gömlek | jean (W23–W35), üst | resmî | https://www.levis.com.tr/online/beden-tablosu · büyük erkek üst: https://levi.pt/en/sizes |
+| DeFacto | üst, dış, pantolon | üst, dış, pantolon | 3. taraf (markanın Trendyol mağazası) | https://www.trendyol.com/defacto/100-pamuk-regular-fit-flanel-gomlek-f9043ax26sp-p-1089066075 (defacto.com.tr otomatik erişime kapalı) |
+| Bershka | üst, gömlek, dış, pantolon | üst, gömlek, dış, pantolon, jean | 3. taraf | https://www.looksize.com/brand-size-chart/bershka |
+| Massimo Dutti | üst, dış, gömlek (yaka), pantolon, jean | üst, gömlek, dış, takım, pantolon, jean | 3. taraf | https://www.looksize.com/brand-size-chart/massimo-dutti |
+| Pull&Bear | pantolon, jean | pantolon, jean | 3. taraf | https://www.looksize.com/brand-size-chart/pull-and-bear |
+| EN 13402 | — | üst, pantolon (drop −16) | standart | https://en.wikipedia.org/wiki/EN_13402 |
+| Türkiye genel | — | üst, pantolon (TR 32–48) | yaklaşık | https://www.sorubak.com/blog/?p=82115 |
+
+Notlar:
+- **H&M erkek üst tablosu yanlış:** `hm-e-ust` (XXS 74–78 … 4XL 143–155, 30 Kasım) aslında H&M **kadın** tablosunun harf birleşimi (looksize'da "female" başlıklı; AB numaraları 32–62). Bu genişletmede aynı değerler `hm-k-ust` olarak kadına eklendi; `hm-e-ust` (ve H&M erkek jean) bu dalda **değiştirilmedi** çünkü takvim ve ekran sınamaları bu tablonun sayılarına bağlı. Resmî erkek değerleri (arşiv): XS 78–86, S 86–94, M 94–102, L 102–110, XL 110–118, XXL 118–126, 3XL 126–134 göğüs; bel 66–74 … 116,5–125,5. Ayrı adımda düzeltilmeli (bkz. rapor).
+- **Resmîyle değişmesi gereken eski tablolar:** LCW erkek üst (resmî göğüs 86/92/98/104/110/118/126/134/142; looksize 92/96/100…), LCW erkek pantolon (resmî bel 83…136, basen 93…138), Koton erkek üst/gömlek/pantolon (resmî bel 73…105, yaka 34,5…46,5 tek değer), Mavi erkek jean (resmî W28–W50, bel 72…126, kalça 93…148, boy L30–L40). Yeni türler bu resmî değerlerle eklendi; eski kayıtlar sınama bağımlılıkları yüzünden bu dalda korundu.
+- Mavi kadın jean'de büyük numaralar (36–42) tek değer, küçükler aralık; kaynakta öyle.
+- Uniqlo aralıkları bilerek birbirine biner (ör. kadın XS 79–85, S 83–89); motor bu bölgede "arada" der.
+- Nike kadın 0X, XL/XXL ile çakıştığı için alınmadı; 1X–4X XXL'nin devamı.
+- Levi's erkek jean'de L numarası iç bacak değil boydur; tabloya `boylar` konmadı. Türkiye sitesinde "arka" sütunu kalça (seat), "kalça" sütunu uyluktur (levi.pt ile doğrulandı).
+- Trendyol erkek jean: kaynakta W28 ve W29 kalçası aynı (96–98), W33→W34 belde sıçrama (86–88 → 92–96).
+- Bershka erkek jean kaynakta hatalı (W32 ve W34 bel aynı 86), alınmadı. Pull&Bear üst tabloları (8 cm adımlı, XS göğüs 70–78, yaka 29–33) gerçekçi değil, alınmadı.
+- Zara için ayrıca: Zara resmî tabloyu yalnız ürün sayfasında ("Bedenimi bul") gösteriyor; looksize'ın erkek üst değerleri mevcut size.ly tablosundan biraz farklı (S 91–96 / 89–93).
+
+Bulunamayan (7 Aralık):
+- **Network:** tüm türler (sitede yalnız manken ölçüsü; curl 403; üçüncü taraf yok).
+- **Colin's:** tüm türler — sitede ve Trendyol mağazasında yalnız **giysi ölçüsü** (1/2 en) var.
+- **Mango:** kadın ve erkek tüm türler — yalnız "elbise ve tulum" tablosu okunabildi (aile tabloları istemci tarafında; site 429 verdi). Mevcut erkek üst doğrulanamadı.
+- **Türkiye genel kadın jean:** derlemedeki "Kadın Denim" satırı yanlış etiketli (bel değerleri "Boyun" başlığı altında), alınmadı.
+- **Adidas resmî:** tüm bölge siteleri 403; değerler bayi kopyası. Kadın büyük beden 1X–4X (bergfreunde) XL/XXL ile çakıştığı için alınmadı.
+- Kadın takım çoğu markada ayrı değil (üst tablosu); erkek takım yalnız Zara, H&M, ASOS, LCW, Jack & Jones'ta.
+- Gömlek yakası: LCW, Koton, Trendyol, U.S. Polo Assn., H&M, Levi's'te var; Zara (3. taraf), Jack & Jones (dönüşüm) yaklaşık. Uniqlo, DeFacto, Puma, Decathlon'da yok.
