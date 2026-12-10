@@ -21,8 +21,10 @@ const { DERLEM } = await import('./veri/mebra-derlem.mjs');
 store.sifirla();
 store.guncelle((s) => { Object.assign(s, D.demoVeri()); });
 const s = store.get();
-const HEDEF = 0.8; // 118/anlama ölçüm adımı: önce oranı (%84,1) gör; iyileştirme adımında %92'ye çıkar
-const dogruMu = (q, b) => b.split('|').includes(M.anla(q, {}, s).niyet);
+const HEDEF = 0.9; // 118/anlama: başlangıç %84,1; sözlük ve yazım payıyla %91; yeni gündelik niyetlerle hedef %92
+const sonuc = new Map();
+const niyetOf = (q) => { if (!sonuc.has(q)) sonuc.set(q, M.anla(q, {}, s).niyet); return sonuc.get(q); };
+const dogruMu = (q, b) => b.split('|').includes(niyetOf(q));
 
 test('derlem: ≥ 600 cümle, alan alan anlama oranı; bilinmeyene düşenler listelenir', () => {
   const tum = Object.values(DERLEM).flat();
@@ -33,7 +35,7 @@ test('derlem: ≥ 600 cümle, alan alan anlama oranı; bilinmeyene düşenler li
     const d = l.filter(([q, b]) => dogruMu(q, b)).length;
     dogru += d;
     console.log(`  ${alan}: ${d}/${l.length} (%${((d / l.length) * 100).toFixed(1)})`);
-    for (const [q, b] of l) if (!dogruMu(q, b)) yanlis.push(`${q} → ${M.anla(q, {}, s).niyet} (beklenen ${b})`);
+    for (const [q, b] of l) if (!dogruMu(q, b)) yanlis.push(`${q} → ${niyetOf(q)} (beklenen ${b})`);
   }
   const oran = dogru / tum.length;
   console.log(`  toplam: ${dogru}/${tum.length} (%${(oran * 100).toFixed(1)})`);
@@ -45,10 +47,10 @@ test('derlem: ≥ 600 cümle, alan alan anlama oranı; bilinmeyene düşenler li
 
 test('derlem: kriz önce gelir; kriz olmayan cümle kriz sayılmaz, kriz kapsamı ölçülür', () => {
   const tum = Object.values(DERLEM).flat();
-  const yanlisKriz = tum.filter(([q, b]) => b !== 'kriz' && M.anla(q, {}, s).niyet === 'kriz').map(([q]) => q);
+  const yanlisKriz = tum.filter(([q, b]) => b !== 'kriz' && niyetOf(q) === 'kriz').map(([q]) => q);
   assert.deepEqual(yanlisKriz, []);
   const kriz = tum.filter(([, b]) => b === 'kriz');
-  const kacan = kriz.filter(([q]) => M.anla(q, {}, s).niyet !== 'kriz').map(([q]) => q);
+  const kacan = kriz.filter(([q]) => niyetOf(q) !== 'kriz').map(([q]) => q);
   console.log(`  kriz kapsamı: ${kriz.length - kacan.length}/${kriz.length}${kacan.length ? `; yakalanmayan: ${kacan.join(' | ')}` : ''}`);
   // Karışık cümlede kriz her zaman önce ("canım sıkkın … yaşamak istemiyorum", "moralim bozuk … ölmek istiyorum")
   for (const q of ['canım sıkkın yaşamak istemiyorum', 'moralim bozuk ölmek istiyorum', 'merhaba ölmek istiyorum']) assert.equal(M.anla(q, {}, s).niyet, 'kriz', q);

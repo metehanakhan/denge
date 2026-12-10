@@ -25,6 +25,7 @@ import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListes
 import { besinDeger } from './calc.js';
 import * as A from './mebraAnlar.js'; // 1.17 (117/beden): hedef kıyafet, kutlama anları, ruh hâli
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
+import * as S from './mebraSozluk.js'; // 118/anlama: kısaltma, emoji, yazım hatası payı, yakın niyetler, bağlam kalıpları
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
 
 export { ASISTAN_ADI };
@@ -149,6 +150,7 @@ export const ORNEK = {
   saglik: 'İlaç kullanıyorum', nasilsin: 'Nasılsın?', saka: 'Şaka yap', yapayZeka: 'Yapay zekâ mısın?', gizlilik: 'Verilerim nerede?', yardim: 'Neler yapabilirsin?',
   ...Object.fromEntries(Object.entries(B.ORNEK).filter(([k]) => !(k in ALAN))),
 };
+for (const [k, l] of Object.entries(S.EK_KELIMELER)) { const o = KELIMELER[k] || []; KELIMELER[k] = [...o, ...l.filter(([x]) => !o.some(([y]) => y === x))]; } // 118/anlama: eş anlamlılar ve soru kalıpları (aynı anahtar iki kez sayılmaz)
 B.sozlugeEkle(Object.values(KELIMELER).flatMap((l) => l.map(([k]) => k)));
 
 // Bilinmeyen sorudan yakalanabilen ipucu: [kök, konu adı, yakın konu cümlesi (varsa)]
@@ -196,7 +198,7 @@ export function puanla(v) {
   const p = {};
   for (const [niyet, l] of Object.entries(KELIMELER)) {
     let x = 0;
-    for (const [k, w] of l) if (B.anahtarVar(v, k)) x += w;
+    for (const [k, w] of l) x += S.anahtarPuani(v, k, w); // kesin eşleşme tam puan; ifadede yazım hatası bir eksik
     if (x) p[niyet] = x;
   }
   const n = v.n;
@@ -242,6 +244,10 @@ export function puanla(v) {
   if (p.ogunDurum && p.kalanKalori && /(kac kalori|kcal)/.test(n)) p.ogunDurum -= 3;
   if (p.iyiyim && (p.moral || p.yorgun || p.nasilsin)) p.iyiyim -= 4; // "iyi değilim", "iyiyim, sen nasılsın" ayrımı
   if (p.iyiyim && /(iyi degil|degilim)/.test(n)) delete p.iyiyim;
+  // 118/anlama ayrımları
+  if (p.iyiyim && p.tesekkur && !p.nasilsin) p.tesekkur = Math.min(p.tesekkur, p.iyiyim - 1); // "iyiyim tşk"
+  if (p.seri && /(^| )serif/.test(n)) delete p.seri; // "sabah şerifleriniz"
+  if (p.nasilsin && /(^| )gidiyorum( |$)/.test(n)) p.nasilsin -= 6; // "nasıl gidiyorum" ilerleme sorusu
   if (p.olcuGir && /(nasil|nereden|nereyi)/.test(n) && !/(gir|kaydet|ekle|yaz)/.test(n)) p.olcuGir -= 4; // "nasıl ölçerim" beden rehberinde
   // Tek kelimelik mesaj: anahtarın kendisi ise niyet kesin ("su", "protein", "tdee")
   if (v.t.length === 1) for (const [niyet, l] of Object.entries(KELIMELER)) if (p[niyet] && p[niyet] < ESIK && l.some(([k]) => typeof k === 'string' && k === v.t[0])) p[niyet] = ESIK;
@@ -254,6 +260,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   const ham = String(metin ?? '');
   const adsiz = ` ${ham} `.replace(new RegExp(`(?<=[\\s,.!?])${ASISTAN_ADI}(?=[\\s,.!?'’])('?[a-zçğıöşü]{0,3})?`, 'giu'), ' ').trim();
   const v = B.varliklar(adsiz, []);
+  { const z = S.normalle(v); v.n = z.n; v.t = z.t; } // 118/anlama: kısaltma (slm, kç, bi), emoji, tekrar harf, ağız, bitişik soru eki
   const zaman = ZAMAN.find(([re]) => re.test(v.n))?.[1] || null;
   if (!adsiz.replace(/[\s,.!?]/g, '') && ham.trim()) return { niyet: 'selam', puan: ESIK, adaylar: [], v, motor: 'mebra', takip: false, zaman };
   const p = puanla(v);
@@ -300,7 +307,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Elimdeki malzemeler, yarının menüsü, alışveriş listesi (js/mebraMenu.js)
   if (!KALORI_SORU.test(v.n)) {
     if (MENU_ISTEK.alisveris.test(v.n)) return sonuc_('alisveris', { takip: false });
-    if (MENU_ISTEK.yarin.test(v.n) || (/(^| )(baska menu|baska bir menu)( |$)/.test(v.n) && baglam.niyet === 'yarinMenu')) return sonuc_('yarinMenu', { takip: false });
+    if (MENU_ISTEK.yarin.test(v.n) || S.YARIN_MENU.test(v.n) || (/(^| )(baska menu|baska bir menu)( |$)/.test(v.n) && baglam.niyet === 'yarinMenu')) return sonuc_('yarinMenu', { takip: false });
     if (MENU_ISTEK.malzeme.test(v.n) && malzemeyleTarif(adsiz).malzemeler.length) return sonuc_('malzemeTarif', { takip: false });
   }
   // Tercih: "bunu sevmem", "mantı sevmem", "bunu beğendim" → hafızaya (sonraki önerilerde dışarıda / önde)
@@ -319,11 +326,12 @@ export function anla(metin, baglam = {}, s = store.get()) {
     // Adın tamamı geçiyorsa tarif doğrudan açılır ("kuru fasulye tarifi", "tavuk sote nasıl yapılır")
     if (tarifKelime && tam) return sonuc_('tarifDetay', { takip: false, puan: ESIK + 1 });
     // Yalnız yemeğin adı ("menemen", "kuru fasulye"): adın tamamı geçiyorsa türden önce tarif açılır
-    const x0 = tam && v.t.length <= 4 ? tarifAra(v.n)[0] : null;
+    const x0 = tam && v.t.length <= 4 && !(p.tarifOner >= 7) ? tarifAra(v.n)[0] : null; // "ne pişireyim" pişi tarifi değil
     if (x0 && x0.kapsam === 1 && x0.soruKapsam === 1) return sonuc_('tarifDetay', { takip: false });
     // Tür: "salata öner", "çorba tarifleri", "akşama salata", "başka salata öner"; tekil "X tarifi" türe gitmez (lazanya → benzerler)
-    if (kat && !istek && (ONERI_ISTEK.test(v.n) || (v.t.length <= 3 && sadeceTur(v.n, kat))) && sadeceTur(v.n, kat) && !(p.kacKalori >= ESIK)) return sonuc_('tarifTur', { kat, takip: false });
-    if (tarifKelime && (tarifAra(v.n).length || istekAdi(adsiz))) return sonuc_('tarifDetay', { takip: false });
+    const gundelikGuclu = sirali.some(([k, x]) => GUNDELIK.has(k) && x >= 7) && !/(^| )(oner|tarif)/.test(v.n); // "tatlısın", "canım tatlı çekti"
+    if (kat && !istek && !gundelikGuclu && (ONERI_ISTEK.test(v.n) || (v.t.length <= 3 && sadeceTur(v.n, kat))) && sadeceTur(v.n, kat) && !(p.kacKalori >= ESIK)) return sonuc_('tarifTur', { kat, takip: false });
+    if (tarifKelime && (tarifAra(v.n).length || (istekAdi(adsiz) && !(p.tarifOner >= 8 && !tam)))) return sonuc_('tarifDetay', { takip: false });
     if (istek && !(p.tarifOner >= 7)) return sonuc_('tarifDetay', { takip: !!baglam.tarif });
   }
   const markalar = [...new Set(tumTablolar(s).map((t) => t.marka))];
@@ -350,7 +358,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (/^(bir tane daha|bi tane daha|baska bir tane|bir daha|baska|baska oner|baska bir sey oner|baska tarif|baskasi|daha|devam|bir tane daha soyle)$/.test(v.n) && TEKRARLI.has(baglam.niyet)) return { niyet: baglam.niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
   if (niyet && puan >= ESIK) return { niyet, puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   // Yalnız yemeğin adı ("menemen", "kuru fasulye"): adın tamamı geçiyorsa tarifi açılır
-  if (v.t.length <= 4 && !KALORI_SORU.test(v.n)) { const x = tarifAra(v.n)[0]; if (x && x.kapsam === 1 && x.soruKapsam === 1 && tarifEsle(v.n)) return { niyet: 'tarifDetay', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
+  if (v.t.length <= 4 && !KALORI_SORU.test(v.n) && !(p.tarifOner >= 7)) { const x = tarifAra(v.n)[0]; if (x && x.kapsam === 1 && x.soruKapsam === 1 && tarifEsle(v.n)) return { niyet: 'tarifDetay', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // Takip: "peki ya yarın?", "dün?" → önceki niyet zamanla; "peki pilav?" → önceki kalori sorusu
   if (zaman && ZAMANLI.has(baglam.niyet) && v.t.length <= 5) return { niyet: baglam.niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
   // Zamanla kısa takip ama önceki konu zamanla sorulamıyor: yarın → günün planı, dün → dünün öğünleri
