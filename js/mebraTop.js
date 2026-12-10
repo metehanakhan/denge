@@ -5,7 +5,8 @@
 import { store, anahtar } from './store.js';
 import { azHareket } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
-import { agirliklar, hareketSec } from './mebraHareket.js';
+import { suHedefi } from './calc.js';
+import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik } from './mebraHareket.js';
 
 export const BOY = 56; // topun çapı (px)
 export const SURE = { ipucu: 6500, kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
@@ -82,7 +83,9 @@ let suzme = null;
 export function suzul() {
   suzme?.cancel();
   if (azalt() || !ic) return;
-  suzme = ic.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-5px)' }, { transform: 'translateY(0)' }], { duration: 3400, iterations: Infinity, easing: 'ease-in-out' });
+  // 118/hareket: uykulu saatlerde ağır süzülme (aşağı doğru, daha yavaş nefes)
+  const uykulu = top?.dataset.ruh === 'uykulu';
+  suzme = ic.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${uykulu ? 3 : -5}px)` }, { transform: 'translateY(0)' }], { duration: uykulu ? 5200 : 3400, iterations: Infinity, easing: 'ease-in-out' });
 }
 export const suzmeDur = () => suzme?.cancel();
 // Basılma: yassılıp toparlanır (sohbet açılırken)
@@ -313,16 +316,34 @@ export function antik(ad) {
   return oynat(ANTIK[ad]);
 }
 export const oynuyor = () => !!aktif;
+// 118/hareket: saate ve güne göre ruh hâli (veriyi yalnız okur). Sabah enerjik, gece uykulu; su hedefi tamam ve kayıt
+// varsa neşeli; günlerdir öğün yazılmadıysa meraklı. Köşedeyken yüzde de görünür (data-ruh).
+export function ruhBul(simdi = new Date()) {
+  try {
+    const s = store.get(), b = anahtar(simdi);
+    return ruhHali(simdi.getHours(), gunDurumu(s, b, s.profil ? suHedefi(s.profil, s.gunler?.[b]) : 0));
+  } catch { return { zaman: zamanDilimi(simdi.getHours()), ruh: 'normal' }; }
+}
+function ruhGuncelle() {
+  if (!top) return null;
+  const r = ruhBul();
+  const once = top.dataset.ruh;
+  if (!azalt() && T.durum === 'kose' && r.ruh !== 'normal') top.dataset.ruh = r.ruh; else delete top.dataset.ruh;
+  if (once !== top.dataset.ruh && T.durum === 'kose' && suzme?.playState === 'running') suzul();
+  return r;
+}
 let sonAntik = '';
 function rastgeleAntik() {
-  sonAntik = hareketSec(agirliklar({ kose: T.durum === 'kose' }), sonAntik);
+  const { zaman, ruh } = ruhBul();
+  sonAntik = hareketSec(agirliklar({ zaman, ruh, kose: T.durum === 'kose' }), sonAntik);
   return sonAntik;
 }
 const bostaMi = () => top && !T.mesgul && !aktif && top.dataset.durum === 'bos' && !top.dataset.ifade && (T.durum === 'kose' || T.durum === 'kahraman') && !document.hidden
   && (T.sohbet || (T.gorunur && !document.body.classList.contains('kilitli') && !top.classList.contains('kayiyor')));
 function donguler() {
   const kirpDongu = () => zamanla(() => { if (bostaMi()) { kirp(); if (Math.random() < 0.3) setTimeout(kirp, 220); } kirpDongu(); }, rast(SURE.kirpAlt, SURE.kirpUst));
-  const antikDongu = () => zamanla(async () => { if (bostaMi() && !azalt()) await antik(rastgeleAntik()); antikDongu(); }, rast(SURE.antikAlt, SURE.antikUst));
+  // Aralık 2–5 sn; sabah 2–4 (daha sık), gece 3,5–5
+  const antikDongu = () => { const [a, b] = aralik(ruhGuncelle()?.zaman); zamanla(async () => { if (bostaMi() && !azalt()) await antik(rastgeleAntik()); antikDongu(); }, rast(a, b)); };
   kirpDongu(); antikDongu();
 }
 
@@ -442,6 +463,7 @@ export function mebraTopuKur(gorunur, { rota = '' } = {}) {
     else { const k = kose(); yerlestir(k.x, k.y, 1); T.durum = 'kose'; T.turBitti = true; suzul(); setTimeout(ipucuGoster, 600); }
   }
   if (!gorunur && T.durum === 'kose') ipucuGizle();
+  ruhGuncelle();
   dugmeGuncelle();
 }
 

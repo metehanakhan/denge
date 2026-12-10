@@ -3565,3 +3565,9 @@ body.mebra-acik { overflow: hidden; }
 .mb-top[data-ifade="yudum"] .mb-goz { height: 6%; border-radius: 99px 99px 2px 2px; transform: translateY(-1px); }
 .mb-top[data-ifade="yudum"] .mb-yanaklar { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .mb-yanaklar { transition: none !important; } }
+/* Ruh hâli (köşedeyken, boşta): uykulu göz kapakları yarı inik; neşeli gözler iri, yanaklar hafif; meraklı yukarı bakar, bir gözü büyük */
+.mb-top[data-ruh="uykulu"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-goz { height: 13%; transform: translateY(2px); }
+.mb-top[data-ruh="neseli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-goz { height: 26%; }
+.mb-top[data-ruh="neseli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-yanaklar { opacity: .5; }
+.mb-top[data-ruh="merakli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-gozler { translate: 0 -8%; transition: translate .3s; }
+.mb-top[data-ruh="merakli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-goz:first-child { height: 27%; }

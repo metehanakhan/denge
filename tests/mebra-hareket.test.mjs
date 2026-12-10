@@ -78,3 +78,36 @@ test('ağırlık: sürpriz hareketler seyrek, uyuklama yalnız gece; sabah enerj
   const merak = say({ ruh: 'merakli' });
   assert.ok(merak.merak > g.merak * 1.8, 'kayıt yokken meraklı bakış artar');
 });
+
+test('saat → ifade: sabah enerjik, öğlen normal, akşam, gece uykulu; aralık hep 2–5 sn, sabah daha sık', () => {
+  const beklenen = { 0: 'gece', 3: 'gece', 5: 'gece', 6: 'sabah', 10: 'sabah', 11: 'oglen', 17: 'oglen', 18: 'aksam', 22: 'aksam', 23: 'gece' };
+  for (const [s, z] of Object.entries(beklenen)) assert.equal(H.zamanDilimi(Number(s)), z, `saat ${s}`);
+  for (let s = 0; s < 24; s++) {
+    const [a, b] = H.aralik(H.zamanDilimi(s));
+    assert.ok(a >= 2000 && b <= 5000 && a < b, `saat ${s}: ${a}–${b}`);
+  }
+  assert.ok(H.aralik('sabah')[1] < H.aralik('oglen')[1], 'sabah daha sık');
+  assert.equal(H.ruhHali(2, { suTamam: true, kayitVar: true }).ruh, 'uykulu', 'gece neşeden önce uykulu');
+  assert.equal(H.ruhHali(9, {}).zaman, 'sabah');
+});
+
+test('gün → ruh: su hedefi tamam ve kayıt varsa neşeli, günlerdir öğün yoksa meraklı; veri yazılmaz', () => {
+  store.sifirla();
+  const b = anahtar(), dun = gunEkle(b, -1), once = gunEkle(b, -3);
+  const kalem = { ad: 'Yumurta', kcal: 78 };
+  const gunVer = (ogle, su = 0) => ({ ogun: { kahvalti: [], ogle, aksam: [], ara: [] }, su, hareket: [], adim: 0 });
+  store.guncelle((s) => { s.gunler[once] = gunVer([kalem]); });
+  let g = H.gunDurumu(store.get(), b, 2500);
+  assert.equal(g.kayitsizGun, 3); assert.equal(g.kayitVar, false);
+  assert.equal(H.ruhHali(14, g).ruh, 'merakli');
+  store.guncelle((x) => { x.gunler[dun] = gunVer([kalem]); });
+  assert.equal(H.ruhHali(14, H.gunDurumu(store.get(), b, 2500)).ruh, 'normal', 'dün yazıldıysa merak yok');
+  store.guncelle((x) => { x.gunler[b] = gunVer([kalem], 2500); });
+  g = H.gunDurumu(store.get(), b, 2500);
+  assert.ok(g.suTamam && g.kayitVar && g.kayitsizGun === 0);
+  assert.equal(H.ruhHali(14, g).ruh, 'neseli');
+  assert.equal(H.ruhHali(14, H.gunDurumu(store.get(), b, 3000)).ruh, 'normal', 'su hedefi tamam değilse neşeli değil');
+  const once2 = JSON.stringify(store.get());
+  H.gunDurumu(store.get(), b, 2500); H.anlik(store.get(), b, 2500);
+  assert.equal(JSON.stringify(store.get()), once2, 'veri yalnız okunur');
+});
