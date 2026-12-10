@@ -71,6 +71,9 @@ function isaretBitir(e) {
 }
 
 let ekran = null; // açık sohbet (tek)
+// Yazarken öneri havuzu: bütün niyetlerin örnek soruları (bir kez kurulur)
+let havuz = null;
+const ornekHavuzu = () => (havuz ??= C.ornekHavuzu(M.ORNEKLER, C.EK_ORNEK, Object.values(M.ORNEK)));
 export const acikMi = () => !!ekran;
 
 export async function mebraAc({ soru = '' } = {}) {
@@ -154,12 +157,24 @@ function kur() {
       const d = el('button', `mb-cip${yaz ? ' yaz' : ''}`); d.type = 'button';
       if (yaz) d.insertAdjacentHTML('beforeend', IKON.ara);
       d.append(t?.metin ?? t); // 1.17: çip { metin, ek } da olabilir (akşam ruh hâli sorusu: bekleyen 'ruh')
-      d.addEventListener('click', () => sor(t?.metin ?? t, t?.ek || null));
+      d.addEventListener('click', () => { if (!yaz) cipSay({ tikla: t?.metin ?? t }); sor(t?.metin ?? t, t?.ek || null); });
       cp.append(d);
     }
     cp.scrollLeft = 0; cipMaske(); belirt(cp.querySelectorAll('.mb-cip'), 50);
   }
 
+  // 118/ekran akıllı çipler: saate, günün eksiklerine (su az, kayıt yok) ve son konuya göre sıralanır; kullanılmayan
+  // çipler zamanla geri düşer (s.mebra.cip sayacı, en çok 40 anahtar). Cevap bekleyen seçenekler sırasını korur.
+  const cipSay = (o) => store.sessiz((x) => tercihYaz(x, 'cip', C.cipSayacGuncelle(x.mebra?.cip, { ...o, bugun: anahtar() })));
+  function akilliCipler(l) {
+    const s = store.get();
+    const so = M.sohbetGetir(s);
+    let d = null;
+    try { d = M.gunOzeti(s); } catch { d = null; }
+    const sirali = C.cipSirala(l, { saat: new Date().getHours(), d, sonKonu: C.sonKonusu(so.baglam?.niyet, so.baglam?.alan), sayac: s.mebra?.cip || {} });
+    cipler(sirali);
+    if (sirali.length) cipSay({ goster: sirali.slice(0, 4) });
+  }
   // 1.17 akşam ruh hâli sorusunun çipleri: dokununca bekleyen 'ruh' ile gönderilir ("İyi" onay sayılmaz, kayda gider)
   const ruhCipleri = (k) => (k?.ruhSoru?.secenekler || []).map((metin) => ({ metin, ek: { bekleyen: 'ruh' } }));
   // 1.17: kutlamayı işaretle (bir kez) ve topu kutlama hareketiyle oynat (hareket azaltılmışsa antik hiç oynamaz)
@@ -427,7 +442,7 @@ function kur() {
     for (const m of so.mesajlar) (m.k === 's' ? kullaniciCiz(m) : asistanCiz(m));
     const sorulan = new Set(so.mesajlar.filter((m) => m.k === 's').map((m) => M.sadelestir(m.m)));
     const c = M.karsilamaVerisi(store.get()).oneriler.map((o) => o.soru).filter((q) => !sorulan.has(M.sadelestir(q)));
-    cipler([...ruhCipleri(M.karsilamaVerisi(store.get())), ...c]);
+    akilliCipler([...ruhCipleri(M.karsilamaVerisi(store.get())), ...c]);
     requestAnimationFrame(() => { akis.scrollTop = akis.scrollHeight; });
   }
 
@@ -495,7 +510,7 @@ function kur() {
     if (RUH[c.tepki]) T.antik(RUH[c.tepki]);
     await bekle(650);
     T.yuz('bos'); T.kirp();
-    cipler(c.ciplar || []);
+    if (c.baglam?.bekleyen) cipler(c.ciplar || []); else akilliCipler(c.ciplar || []);
     kaydir();
     mesgul = false; T.T.mesgul = false;
   }
@@ -675,7 +690,7 @@ function kur() {
     gonder.classList.toggle('hazir', !!v.trim());
     if (mesgul) return;
     if (M.sadelestir(v).length < 2) { cipler(sonCipler); return; }
-    cipler(M.ornekBul(v), true);
+    cipler(C.yazarkenOneri(v, ornekHavuzu(), { sade: M.sadelestir }), true);
   });
   addEventListener('resize', () => { if (kok.isConnected) yerineKoy(); });
   // Başka ekranda yazılınca (öğün, su, tartı) kartlar güncellenir
