@@ -3655,6 +3655,36 @@ body.mebra-acik { overflow: hidden; }
 mark.mb-bul { background: rgb(255 198 107 / .32); color: inherit; border-radius: 4px; padding: 0 1px; }
 mark.mb-bul.su-an { display: inline-block; background: var(--vurgu); color: #FFFFFF; }
 :root[data-tema="acik"] mark.mb-bul { background: rgb(255 170 60 / .35); }
+/* Karşılama: 3–4 büyük öneri kartı (mevcut kart dili: --mb-kart, çizgi, 16 px köşe); ilki geniş ve büyük sayılı */
+.mb-oneriler.buyuk .mb-oneri { min-height: 92px; }
+.mb-kk { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.mb-kk.genis { grid-column: 1 / -1; }
+.mb-kk-yazi { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.mb-kk-baslik { font-size: 12.5px; font-weight: 600; color: var(--metin-2); }
+.mb-kk-sayi { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+.mb-kk-sayi b { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--metin-guclu); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mb-kk.genis .mb-kk-sayi b { font-size: 30px; }
+.mb-kk-sayi span { font-size: 13px; color: var(--metin-2); }
+.mb-oneri .mb-kk-alt { font-size: 12px; color: var(--metin-2); }
+.mb-kk-gorsel { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgb(255 107 74 / .12); color: var(--vurgu-yazi); }
+.mb-kk-gorsel svg { width: 22px; height: 22px; }
+.mb-kk:not(.genis) { flex-direction: column; align-items: flex-start; gap: 10px; }
+.mb-kk:not(.genis) .mb-kk-gorsel { width: 36px; height: 36px; border-radius: 10px; }
+.mb-kk:not(.genis) .mb-kk-gorsel svg { width: 19px; height: 19px; }
+/* Halka (kalan kalori): yemenin hedefe oranı; durağan */
+.mb-kk-halka .mb-kk-gorsel { width: 52px; height: 52px; border-radius: 50%; background: none; }
+.mb-kk-halka .mb-kk-gorsel svg { width: 52px; height: 52px; transform: rotate(-90deg); }
+.mb-kk-halka:not(.genis) .mb-kk-gorsel, .mb-kk-halka:not(.genis) .mb-kk-gorsel svg { width: 40px; height: 40px; }
+.mb-kk-gorsel circle { fill: none; stroke-width: 5; stroke-linecap: round; }
+.mb-kk-gorsel circle.iz { stroke: var(--cizgi); }
+.mb-kk-gorsel circle.dolu { stroke: var(--vurgu); }
+/* Bardaklar (su): içilenler dolu; girişte sırayla belirir */
+.mb-kk-bardak .mb-kk-gorsel { width: auto; height: auto; max-width: 92px; background: none; border-radius: 0; display: flex; flex-wrap: wrap; gap: 4px; place-items: initial; }
+.mb-kk-bardak.genis .mb-kk-gorsel { order: 2; max-width: 116px; }
+.mb-kk-gorsel i { display: block; width: 9px; height: 13px; border-radius: 2px 2px 4px 4px; border: 1.5px solid #7FB8FF; box-sizing: border-box; }
+.mb-kk-gorsel i.dolu { background: #7FB8FF; }
+:root[data-tema="acik"] .mb-kk-gorsel i { border-color: #3B82C4; }
+:root[data-tema="acik"] .mb-kk-gorsel i.dolu { background: #3B82C4; }
 @media (prefers-reduced-motion: reduce) {
   .mb-asagi, .mb-asagi.gor, .mb-asagi-yeni, .mb-akis-ic > .mb-o { transition: none; }
   .mb-o-govde .mb-metin, .mb-ben { transition: none; }
