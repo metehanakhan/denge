@@ -13,7 +13,7 @@ import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
 import { onbellegeAl } from './yemekOnbellek.js';
 import * as C from './mebraCanli.js';
 import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebraCanli.js';
-import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur } from './mebraEtkilesim.js';
+import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
@@ -98,8 +98,17 @@ function kur() {
       <button type="button" class="mb-ikon-d" data-diger aria-haspopup="menu" aria-expanded="false" aria-label="Sohbet seçenekleri" title="Sohbet seçenekleri">${IKON.diger}</button>
       <button type="button" class="mb-ikon-d mb-kapat" data-kapat aria-label="Kapat" title="Kapat">${IKON.kapat}</button>
     </header>
+    <div class="mb-ara" role="search" data-ara hidden>
+      <span class="mb-ara-ikon" aria-hidden="true">${IKON.ara}</span>
+      <input type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Sohbette ara" aria-label="Sohbette ara" data-ara-girdi>
+      <span class="mb-ara-say" role="status" aria-live="polite" data-ara-say></span>
+      <button type="button" class="mb-ikon-d" aria-label="Önceki sonuç" title="Önceki sonuç" data-ara-onceki>${IKON.yukari}</button>
+      <button type="button" class="mb-ikon-d" aria-label="Sonraki sonuç" title="Sonraki sonuç" data-ara-sonraki>${IKON.asagiOk}</button>
+      <button type="button" class="mb-ikon-d" aria-label="Aramayı kapat" title="Aramayı kapat" data-ara-kapat>${IKON.kapat}</button>
+    </div>
     <div class="mb-akis" data-akis><div class="mb-akis-ic" role="log" aria-live="polite" aria-relevant="additions" aria-label="Sohbet" data-akis-ic></div></div>
     <div class="mb-alt">
+      <button type="button" class="mb-asagi" aria-label="En alta in" title="En alta in" tabindex="-1" aria-hidden="true" data-asagi>${IKON.asagi}<span class="mb-asagi-yeni" aria-hidden="true"></span></button>
       <div class="mb-cipler bas" aria-label="Önerilen sorular" data-cipler></div>
       <form class="mb-giris" data-form>
         <label class="gizli-metin" for="mb-soru">Soru</label>
@@ -131,7 +140,32 @@ function kur() {
   const kilitBirak = () => { kilit?.release?.().catch(() => {}); kilit = null; };
   const gorunurluk = () => { if (!document.hidden && pisirDurum && kok.isConnected) kilitAl(); };
   document.addEventListener('visibilitychange', gorunurluk);
-  const kaydir = () => akis.scrollTo({ top: akis.scrollHeight, behavior: azalt() ? 'auto' : 'smooth' });
+  const asagi = kok.querySelector('[data-asagi]');
+  let takip = true, elle = -1e9, kaydirKare = 0;
+  const uzaklik = () => akis.scrollHeight - akis.scrollTop - akis.clientHeight;
+  const kaydir = (zorla = false) => {
+    if (!zorla && !takip) { asagi.classList.add('yeni'); return; }
+    takip = true;
+    akis.scrollTo({ top: akis.scrollHeight, behavior: azalt() ? 'auto' : 'smooth' });
+  };
+  const asagiGoster = (g) => {
+    if (asagi.classList.contains('gor') === g) return;
+    asagi.classList.toggle('gor', g); asagi.tabIndex = g ? 0 : -1; asagi.setAttribute('aria-hidden', String(!g));
+    if (!g) asagi.classList.remove('yeni');
+  };
+  for (const t of ['wheel', 'touchmove']) akis.addEventListener(t, () => { elle = performance.now(); }, { passive: true });
+  akis.addEventListener('keydown', () => { elle = performance.now(); });
+  akis.addEventListener('scroll', () => {
+    if (kaydirKare) return;
+    kaydirKare = requestAnimationFrame(() => {
+      kaydirKare = 0;
+      const u = uzaklik();
+      if (u > 240 && performance.now() - elle < 900) takip = false;
+      if (u < 60) takip = true;
+      asagiGoster(u > 240);
+    });
+  }, { passive: true });
+  asagi.addEventListener('click', () => { kaydir(true); girdi.focus({ preventScroll: true }); });
   const sohbet = () => M.sohbetGetir(store.get());
   const sohbetYaz = (f) => store.guncelle((s) => { const so = M.sohbetGetir(s); const yeni = f(so) || so; s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: yeni.mesajlar, baglam: yeni.baglam } }; });
   const mesajGuncelle = (id, ek) => sohbetYaz((so) => ({ ...so, mesajlar: so.mesajlar.map((m) => (m.id === id ? { ...m, ...ek } : m)) }));
@@ -211,7 +245,18 @@ function kur() {
     b._metin = m.m;
     uzunBas(b, (n) => mesajMenusu(null, b, { textContent: m.m }, n));
     akisIc.append(b);
-    if (yeni && !azalt()) b.animate([{ opacity: 0, transform: 'translateY(16px) scale(.96)', transformOrigin: '100% 100%' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+    if (!yeni || azalt()) return null;
+    akis.scrollTop = akis.scrollHeight; takip = true;
+    const g = girdi.getBoundingClientRect(), r = b.getBoundingClientRect();
+    if (!g.width || !r.width) return null;
+    const hayalet = b.cloneNode(true);
+    hayalet.classList.add('mb-hayalet'); hayalet.setAttribute('aria-hidden', 'true');
+    hayalet.style.left = `${r.left}px`; hayalet.style.top = `${r.top}px`; hayalet.style.width = `${r.width}px`;
+    kok.append(hayalet);
+    const dx = g.left - r.left, dy = g.top + g.height / 2 - (r.top + r.height / 2);
+    b.animate([{ opacity: 0 }, { opacity: 0, offset: 0.96 }, { opacity: 1 }], { duration: 400 });
+    return hayalet.animate([{ opacity: 0.35, transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(.94)` }, { opacity: 1, offset: 0.3 }, { opacity: 1, transform: 'none' }],
+      { duration: 400, easing: 'cubic-bezier(.2,.9,.25,1.06)' }).finished.catch(() => {}).then(() => hayalet.remove());
   };
   const dusunHtml = `<button class="mb-d-bas" type="button" aria-expanded="true" tabindex="-1"><span class="mb-dusunce">Düşünüyor</span>${IKON.ok}</button><div class="mb-d-govde"><div><ol class="mb-adimlar"></ol></div></div>`;
   const adimLi = (metin, tamam) => { const li = el('li'); li.innerHTML = `<span class="mb-tik${tamam ? ' tamam' : ''}">${IKON.tik}</span><span></span>`; li.lastChild.textContent = metin; return li; };
@@ -459,9 +504,9 @@ function kur() {
       kar.remove();
     }
     const kullanici = { ...M.kullaniciMesaji(metin), id: uid() };
-    kullaniciCiz(kullanici, true);
-    kaydir();
-    await bekle(180);
+    const ucus = kullaniciCiz(kullanici, true);
+    kaydir(true);
+    await Promise.all([ucus, bekle(180)]);
     const s0 = store.get();
     const so0 = M.sohbetGetir(s0);
     const c = M.cevapla(metin, s0, { ...(so0.baglam || {}), ...(ek || {}) });
@@ -501,7 +546,7 @@ function kur() {
     if (sesliAcik(store.get()) && okur?.ses && !ciddi) okur.oku(c.metin);
     const once = govde.children.length;
     ekler(govde, cevap);
-    belirt([...govde.children].slice(once));
+    belirt([...govde.children].slice(once), 30);
     govde.append(simgeler(cevap, p, sr));
     kaydir();
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
@@ -544,7 +589,7 @@ function kur() {
     p._metin = metin;
     const once = govde.children.length;
     ekler(govde, mesaj);
-    belirt([...govde.children].slice(once));
+    belirt([...govde.children].slice(once), 30);
     govde.append(simgeler(mesaj, p, sr));
     kaydir();
     T.yuz(son ? 'mutlu' : 'bos');
@@ -594,7 +639,7 @@ function kur() {
     if (mesgul) return;
     if (!(await onayla(`${M.ASISTAN_ADI} ile sohbetin bu telefondan silinir. Kayıtların ve ayarların kalır.`, { baslik: 'Sohbeti temizle?', evet: 'Temizle', tehlike: true }))) return;
     store.guncelle((s) => { if (s.mebra) delete s.mebra.sohbet; });
-    oturum.clear(); pisirDurum = null; kilitBirak(); durumYaz(null);
+    aramaKapat(); oturum.clear(); pisirDurum = null; kilitBirak(); durumYaz(null);
     karsilamaCiz();
     mesgul = true;
     await ucur('kahraman', 560, T.EGRI.kahraman);
@@ -675,15 +720,72 @@ function kur() {
     if (!acik) okur?.dur();
     bildir(acik ? 'Cevaplar sesli okunacak' : 'Sesli okuma kapandı');
   }
-  // Başlıktaki "Sohbet seçenekleri": sesli okuma (cihazda Türkçe ses varsa) ve sohbeti temizle
+  // ---------- 118/ekran: sohbette ara (eşleşen kelimeler işaretlenir, öbür mesajlar solar; oklarla gezilir) ----------
+  const araKutu = kok.querySelector('[data-ara]');
+  const araGirdi = kok.querySelector('[data-ara-girdi]');
+  const araSay = kok.querySelector('[data-ara-say]');
+  let bulunan = [], araNo = -1, araZaman = 0;
+  const araHedefleri = () => [...akisIc.querySelectorAll('.mb-ben, .mb-o-govde > .mb-metin')].filter((h) => typeof h._metin === 'string');
+  const satirOf = (h) => (h.classList.contains('mb-ben') ? h : h.closest('.mb-o'));
+  function vurguTemizle() {
+    for (const h of araHedefleri()) if (h.querySelector('mark')) h.textContent = h._metin;
+    akisIc.querySelectorAll('.mb-soluk').forEach((x) => x.classList.remove('mb-soluk'));
+    akisIc.classList.remove('aramada');
+    bulunan = []; araNo = -1;
+  }
+  function araGit(i) {
+    if (!bulunan.length) return;
+    araNo = (i + bulunan.length) % bulunan.length;
+    akisIc.querySelectorAll('mark.su-an').forEach((x) => x.classList.remove('su-an'));
+    const mk = bulunan[araNo].querySelector('mark');
+    if (!mk) return;
+    mk.classList.add('su-an');
+    mk.scrollIntoView({ block: 'center', behavior: azalt() ? 'auto' : 'smooth' });
+    if (!azalt()) mk.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
+    araSay.textContent = `${araNo + 1}/${bulunan.length}`;
+  }
+  function aramaYap() {
+    vurguTemizle();
+    const q = araGirdi.value.trim();
+    if (C.katla(q).length < 2) { araSay.textContent = ''; return; }
+    const l = araHedefleri();
+    bulunan = l.filter((h) => C.eslesmeAraliklari(h._metin, q).length && vurgula(h, h._metin, q));
+    akisIc.classList.add('aramada');
+    for (const h of l) if (!bulunan.includes(h)) satirOf(h)?.classList.add('mb-soluk');
+    if (!bulunan.length) { araSay.textContent = 'Bulunamadı'; return; }
+    araGit(bulunan.length - 1); // en yeniden başlar; "Önceki" eskiye gider
+  }
+  function aramaAc() {
+    araKutu.hidden = false;
+    kok.classList.add('aramada');
+    if (!azalt()) araKutu.animate([{ opacity: 0, transform: 'translateY(-10px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    araGirdi.focus({ preventScroll: true });
+  }
+  function aramaKapat() {
+    if (araKutu.hidden) return;
+    vurguTemizle(); araGirdi.value = ''; araSay.textContent = '';
+    araKutu.hidden = true; kok.classList.remove('aramada');
+    diger.focus({ preventScroll: true });
+  }
+  araGirdi.addEventListener('input', () => { clearTimeout(araZaman); araZaman = setTimeout(aramaYap, 140); });
+  araGirdi.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); araGit(araNo + (e.shiftKey ? 1 : -1)); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); aramaKapat(); }
+  });
+  kok.querySelector('[data-ara-onceki]').addEventListener('click', () => araGit(araNo - 1));
+  kok.querySelector('[data-ara-sonraki]').addEventListener('click', () => araGit(araNo + 1));
+  kok.querySelector('[data-ara-kapat]').addEventListener('click', aramaKapat);
+
+  // Başlıktaki "Sohbet seçenekleri": sohbette ara (geçmiş varsa), sesli okuma (cihazda Türkçe ses varsa), sohbeti temizle
   diger.addEventListener('click', () => menuAc({
     kok, dayanak: diger, acan: diger, etiket: 'Sohbet seçenekleri',
     ogeler: [
+      ...(sohbet().mesajlar.length ? [{ ad: 'Sohbette ara', ikon: IKON.ara, fn: aramaAc }] : []),
       ...(okur?.ses ? [{ ad: 'Cevapları sesli oku', ikon: IKON.hoparlor, secili: sesliAcik(store.get()), fn: sesliDegistir }] : []),
       { ad: 'Sohbeti temizle', ikon: IKON.sil, fn: temizle },
     ],
   }));
-  kok.addEventListener('keydown', (e) => { if (e.key === 'Escape') kapat(); });
+  kok.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!araKutu.hidden) aramaKapat(); else kapat(); });
   form.addEventListener('submit', (e) => { e.preventDefault(); sor(girdi.value); });
   girdi.addEventListener('input', () => {
     const v = girdi.value;

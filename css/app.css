@@ -3629,9 +3629,34 @@ body.mebra-acik { overflow: hidden; }
 .mb-iyilestir { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
 .mb-iyilestir .mb-cip { min-height: 44px; }
 /* Uzun basma: metin seçimi yerine menü; basılıyken hafifçe çöker */
-.mb-o-govde .mb-metin, .mb-ben { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.mb-o-govde .mb-metin, .mb-ben { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s; }
 .mb-o-govde .mb-metin.basili, .mb-ben.basili { transform: scale(.985); transition-duration: .45s; }
+/* Gönderilen balonun yazı kutusundan yükselen kopyası (sabit konumda; kaydırma alanını büyütmez) */
+.mb-hayalet { position: fixed; z-index: 3; margin: 0; max-width: none; box-sizing: border-box; pointer-events: none; }
+/* "En alta in": yazı alanının üstünde ortada; yukarı kaydırınca belirir, yeni mesaj gelince nokta */
+.mb-alt { position: relative; }
+.mb-asagi { position: absolute; left: 50%; bottom: calc(100% + 12px); width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; border: 1px solid var(--cizgi); background: var(--mb-balon); color: var(--metin-guclu);
+  display: grid; place-items: center; cursor: pointer; z-index: 2; opacity: 0; visibility: hidden; transform: translateY(10px) scale(.8);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / .5); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.2), visibility 0s .3s; }
+:root[data-tema="acik"] .mb-asagi { background: #FFFFFF; box-shadow: 0 8px 22px -12px rgb(20 32 27 / .35); }
+.mb-asagi.gor { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.2), visibility 0s; }
+.mb-asagi-yeni { position: absolute; right: 3px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--vurgu); border: 2px solid var(--mb-sayfa); opacity: 0; transform: scale(0); transition: opacity .2s, transform .3s cubic-bezier(.3,1.6,.5,1); }
+.mb-asagi.yeni .mb-asagi-yeni { opacity: 1; transform: none; }
+/* Sohbette ara: başlığın altında; eşleşmeyen mesajlar solar, şu anki eşleşme vurgu renginde */
+.mb-ara { display: flex; align-items: center; gap: 2px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--cizgi); }
+.mb-ara[hidden] { display: none; }
+.mb-ara-ikon { display: grid; color: var(--metin-2); }
+.mb-ara-ikon svg { width: 18px; height: 18px; }
+.mb-ara input { flex: 1; min-width: 0; height: 44px; margin-left: 8px; padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: var(--metin-guclu); font: inherit; font-size: 16px; }
+.mb-ara input::-webkit-search-cancel-button { display: none; }
+.mb-ara-say { font-size: 12.5px; color: var(--metin-2); white-space: nowrap; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.mb-akis-ic.aramada .mb-soluk { opacity: .32; transition: opacity .25s; }
+.mb-akis-ic > .mb-o { transition: opacity .25s; }
+mark.mb-bul { background: rgb(255 198 107 / .32); color: inherit; border-radius: 4px; padding: 0 1px; }
+mark.mb-bul.su-an { display: inline-block; background: var(--vurgu); color: #FFFFFF; }
+:root[data-tema="acik"] mark.mb-bul { background: rgb(255 170 60 / .35); }
 @media (prefers-reduced-motion: reduce) {
+  .mb-asagi, .mb-asagi.gor, .mb-asagi-yeni, .mb-akis-ic > .mb-o { transition: none; }
   .mb-o-govde .mb-metin, .mb-ben { transition: none; }
   .mb-dusunce.harf .mb-h { animation: none; }
   .mb-is-parilti svg { transform: none; }

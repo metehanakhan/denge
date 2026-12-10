@@ -37,10 +37,12 @@ export function say(hedef, bas, son, ms, bicim) {
   requestAnimationFrame(adim);
 }
 export const pop = (x) => !azalt() && x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.4 }, { transform: 'scale(.96)', offset: 0.75 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+// Giriş: bulanıktan netleşir ve hafif yayla oturur (118/ekran); filtre yalnız geçişte, bitince kalkar (fill: backwards)
 export function belirt(els, ara = 55) {
   if (azalt()) return;
-  [...els].forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
-    { duration: 420, delay: i * ara, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  [...els].forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(10px) scale(.98)', filter: 'blur(6px)' },
+    { opacity: 1, transform: 'translateY(-1.5px) scale(1.004)', filter: 'blur(0)', offset: 0.62 }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+  { duration: 480, delay: i * ara, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
 }
 // Farede sürükleyerek yatay kaydırma (parmakla zaten kayar); sürüklemeden sonraki tıklama yutulur
 export function kaydirilabilir(k) {
