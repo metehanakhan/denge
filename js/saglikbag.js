@@ -156,6 +156,11 @@ export function hcBirlestir(s, adimlar, kilolar) {
       if (g.adim !== adim) degisen++;
       g.adim = adim;
       g.adimKaynak = 'hc';
+      delete g.adimHc;
+    } else if (g.adimHc !== adim) {
+      // Elle girilmiş gün (118/adim kök neden 5): elle girilen geçerli kalır, ama Health Connect'in sayısı yanında
+      // tutulur. Eskiden hiç görünmüyordu; sabah elle yazılan sayı akşama dek "eşitleme çalışmıyor" gibi duruyordu.
+      g.adimHc = adim;
     }
   }
   // Aynı günün son ölçümü geçerli. Denge kurulumundan önceki tartılar "geçmiş" işaretli (grafikte gri).
@@ -175,6 +180,16 @@ export function hcBirlestir(s, adimlar, kilolar) {
     if (s.tarti.length) s.profil.kilo = s.tarti[s.tarti.length - 1].kg;
   }
   return degisen;
+}
+
+// Elle girilmiş günde "Health Connect'inkini kullan": gün yeniden Health Connect kaynaklı olur (sonraki eşitlemeler günceller)
+export function hcAdimKullan(s, t) {
+  const g = s.gunler?.[t];
+  if (!g?.adimHc) return false;
+  g.adim = g.adimHc;
+  g.adimKaynak = 'hc';
+  delete g.adimHc;
+  return true;
 }
 
 export async function hcBaglan() {
