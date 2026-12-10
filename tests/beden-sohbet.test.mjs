@@ -304,8 +304,8 @@ test('sayı ile birim ve aralık satır sonunda bölünmez (birimBag): cevap met
 });
 
 test('asistan adı tek sabitte; ekler ünlü uyumuyla, ad değişse de doğru; adıyla seslenmek anlamı değiştirmez', async () => {
-  assert.equal(S.ASISTAN_ADI, 'Mebra');
-  assert.equal(S.adEki('yonelme'), "Mebra'ya");
+  assert.equal(S.ASISTAN_ADI, 'Mebran'); // 11 Aralık: kullanıcı adı Mebran yaptı
+  assert.equal(S.adEki('yonelme'), "Mebran'a");
   // Ad değişince metinler bozulmasın: başka adlarla ekler
   for (const [ad, ye, de, den] of [['Terzi', "Terzi'ye", "Terzi'de", "Terzi'den"], ['Mezura', "Mezura'ya", "Mezura'da", "Mezura'dan"], ['Ölçü', "Ölçü'ye", "Ölçü'de", "Ölçü'den"], ['Makas', "Makas'a", "Makas'ta", "Makas'tan"]]) {
     assert.equal(S.adEki('yonelme', ad), ye); assert.equal(S.adEki('bulunma', ad), de); assert.equal(S.adEki('ayrilma', ad), den);

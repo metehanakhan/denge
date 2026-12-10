@@ -125,7 +125,8 @@ test('dışarıda: kalan kaloriye göre "sığar / biraz aşar / fazla gelir"', 
     assert.equal(c.w.kalan, kalan);
     for (const x of c.w.secimler) assert.equal(x.durum, Ds.secimDurumu(x.k, kalan), x.ad);
     assert.ok(c.w.secimler.some((x) => x.durum !== 'sigar'), 'bir seçim aşmalı');
-    assert.match(c.metin, /sığar|aşar|fazla gelir/);
+    // Demo verisi bugüne göre üretilir; o gün sayı dolmuşsa "Bugünkü sayın doldu" cümlesi gelir (o da doğru davranış)
+    assert.match(c.metin, kalan > 0 ? /sığar|aşar|fazla gelir/ : /doldu/);
   } finally {
     store.guncelle(() => { const g = gun(a); g.ogun.ara = g.ogun.ara.filter((e) => e.id !== 'test-dis'); });
   }
