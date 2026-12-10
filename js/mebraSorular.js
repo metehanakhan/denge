@@ -1,7 +1,8 @@
 // Mebra hazır soru rehberi (118/sorular, docs/tasarim/MEBRA.md §11): kullanıcı "ne sorayım" diye düşünmesin; kategori →
 // soru → cevap → takip soruları. Saf veri ve yardımcılar (DOM yok); arayüz js/mebraRehber.js'te.
 // Her soru: { m: metin, n: anla()'nın bulması gereken niyet, t: [3 takip sorusu (metin)], k?: koşul }.
-// Koşullar: 'kilo' kilo verme odaklı (kayıt modunda, yani hamilelik / emzirmede gizli), 'olcu' ölçü girildiyse,
+// Koşullar: 'kilo' kayıt modunda (hamilelik / emzirme) gizli: kilo verme odaklı ya da cevabı kayıt moduna henüz uymayan
+// (ör. "Neler yapabilirsin?" ve Ayarlar cevabı "kalan kalori", "hedef kilo" der), 'olcu' ölçü girildiyse,
 // 'tarti' en az iki tartı varsa, 'aksam' saat 15.00'ten sonra, 'sabah' 05.00–11.00.
 // Doğruluk: her soru anla() ile kendi niyetine gider, cevapla() boş ya da "anlamadım" olmayan bir cevap verir
 // (tests/mebra-sorular.test.mjs). Yeni yardımcı modüller kendi sorularını kategoriEkle() ile ekler (aynı id: sona eklenir).
@@ -173,12 +174,12 @@ export const KATEGORILER = [
       S('En az kaç kalori yemeliyim?', 'taban', ['Neden 1500\'ün altına inmiyoruz?', 'TDEE nedir?', 'Kaç kalorim kaldı?'], 'kilo'),
       S('Makro nedir?', 'makro', ['Karbonhidrat nedir?', 'Protein nereden alırım?', 'Proteinim yetti mi?']),
       S('Karbonhidrat nedir?', 'makro', ['Makro nedir?', 'Ekmek dersi', 'Lif dersi']),
-      S('Öğrenme haftası ne?', 'ogrenmeHaftasi', ['Kalori nedir?', 'Bugün ne yapayım?', 'Öğün nasıl eklenir?']),
+      S('Öğrenme haftası ne?', 'ogrenmeHaftasi', ['Kalori nedir?', 'Bugün ne yapayım?', 'Öğün nasıl eklenir?'], 'kilo'),
     ],
   },
   {
     id: 'uygulama', ad: 'Uygulamayı kullanma', simge: 'uygulama', sorular: [
-      S('Neler yapabilirsin?', 'yardim', ['Öğün nasıl eklenir?', 'Bugün ne yapayım?', 'Verilerim nerede?']),
+      S('Neler yapabilirsin?', 'yardim', ['Öğün nasıl eklenir?', 'Bugün ne yapayım?', 'Verilerim nerede?'], 'kilo'),
       S('Öğün nasıl eklenir?', 'rehberOgun', ['Barkod nasıl okutulur?', '2 yumurta 1 simit yedim', 'Fotoğraf nasıl eklenir?']),
       S('2 yumurta 1 simit yedim', 'yazKayit', ['Bugün ne yedim?', 'Kaç kalorim kaldı?', 'Öğün nasıl eklenir?']),
       S('Barkod nasıl okutulur?', 'rehberOgun', ['Öğün nasıl eklenir?', 'Bir simit kaç kalori?', 'Neler yapabilirsin?']),
@@ -187,9 +188,9 @@ export const KATEGORILER = [
       S('Bildirim gelmiyor', 'rehberHatirlatma', ['Hatırlatmaları nasıl açarım?', 'Neler yapabilirsin?', 'Yedek nasıl alınır?']),
       S('Yedek nasıl alınır?', 'rehberYedek', ['Telefon değiştireceğim', 'Verilerim nerede?', 'Fotoğraf nasıl eklenir?']),
       S('Telefon değiştireceğim', 'rehberYedek', ['Yedek nasıl alınır?', 'Verilerim nerede?', 'Neler yapabilirsin?']),
-      S('Hedefimi nasıl değiştiririm?', 'rehberAyar', ['Karanlık mod nasıl açılır?', 'Hedefime ne zaman ulaşırım?', 'Adımı nasıl değiştiririm?']),
-      S('Karanlık mod nasıl açılır?', 'rehberAyar', ['Hedefimi nasıl değiştiririm?', 'Hatırlatmaları nasıl açarım?', 'Neler yapabilirsin?']),
-      S('Adımı nasıl değiştiririm?', 'rehberAyar', ['Hedefimi nasıl değiştiririm?', 'Karanlık mod nasıl açılır?', 'Verilerim nerede?']),
+      S('Hedefimi nasıl değiştiririm?', 'rehberAyar', ['Karanlık mod nasıl açılır?', 'Hedefime ne zaman ulaşırım?', 'Adımı nasıl değiştiririm?'], 'kilo'),
+      S('Karanlık mod nasıl açılır?', 'rehberAyar', ['Hedefimi nasıl değiştiririm?', 'Hatırlatmaları nasıl açarım?', 'Neler yapabilirsin?'], 'kilo'),
+      S('Adımı nasıl değiştiririm?', 'rehberAyar', ['Hedefimi nasıl değiştiririm?', 'Karanlık mod nasıl açılır?', 'Verilerim nerede?'], 'kilo'),
       S('Beden kartlarını aç', 'rehberBeden', ['Bedenim ne?', 'Nasıl ölçerim?', 'Favori markalarım']),
       S('Verilerim nerede?', 'gizlilik', ['Yedek nasıl alınır?', 'Yapay zekâ mısın?', 'İnternetsiz çalışıyor musun?']),
       S('İnternetsiz çalışıyor musun?', 'gizlilik', ['Verilerim nerede?', 'Yapay zekâ mısın?', 'Neler yapabilirsin?']),
@@ -226,7 +227,7 @@ export const KATEGORILER = [
       S('Yapay zekâ mısın?', 'yapayZeka', ['Nasıl çalışıyorsun?', 'Verilerim nerede?', 'Gerçek misin?']),
       S('Nasıl çalışıyorsun?', 'yapayZeka', ['Yapay zekâ mısın?', 'İnternetsiz çalışıyor musun?', 'Neler sorabilirim?']),
       S('Verilerimi kim görebilir?', 'gizlilik', ['Verilerim nerede?', 'Yedek nasıl alınır?', 'Yapay zekâ mısın?']),
-      S('Neler sorabilirim?', 'yardim', ['Neler yapabilirsin?', 'Bugün ne yapayım?', 'Bana bir şey öğret']),
+      S('Neler sorabilirim?', 'yardim', ['Neler yapabilirsin?', 'Bugün ne yapayım?', 'Bana bir şey öğret'], 'kilo'),
       S('Gerçek misin?', 'gercekMisin', ['Duyguların var mı?', 'Yapay zekâ mısın?', 'Sen kimsin?']),
       S('Duyguların var mı?', 'gercekMisin', ['Gerçek misin?', 'Nasılsın?', 'Uyuyor musun?']),
       S('Nasılsın?', 'nasilsin', ['Ne yapıyorsun?', 'Şaka yap', 'Bugün ne yapayım?']),
