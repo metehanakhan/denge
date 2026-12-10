@@ -3621,7 +3621,18 @@ body.mebra-acik { overflow: hidden; }
 .mb-menu-anahtar::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
 .mb-menu-anahtar.acik { background: var(--vurgu); }
 .mb-menu-anahtar.acik::after { transform: translateX(14px); }
+/* Cevap altı: "Diğer" (menü) düğmesinin dokunma alanı 44 px; beğeni parçacıkları; "Nasıl daha iyi olurdu?" seçenekleri */
+.mb-eylem button { position: relative; }
+.mb-eylem .mb-ey-diger::before { content: ''; position: absolute; inset: -5px; }
+.mb-parca-kap { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.mb-parca { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--r); }
+.mb-iyilestir { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.mb-iyilestir .mb-cip { min-height: 44px; }
+/* Uzun basma: metin seçimi yerine menü; basılıyken hafifçe çöker */
+.mb-o-govde .mb-metin, .mb-ben { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.mb-o-govde .mb-metin.basili, .mb-ben.basili { transform: scale(.985); transition-duration: .45s; }
 @media (prefers-reduced-motion: reduce) {
+  .mb-o-govde .mb-metin, .mb-ben { transition: none; }
   .mb-dusunce.harf .mb-h { animation: none; }
   .mb-is-parilti svg { transform: none; }
   .mb-mik::before, .mb-mik::after { animation: none !important; }
