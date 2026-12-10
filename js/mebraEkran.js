@@ -11,6 +11,7 @@ import * as T from './mebraTop.js';
 import { kartCiz, el, belirt, pop, kaydirilabilir } from './mebraKart.js';
 import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
 import { onbellegeAl } from './yemekOnbellek.js';
+import { isaretSec } from './mebraCanli.js';
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -35,10 +36,22 @@ const IKON = {
 // ---------- Düşünme işaretleri: her cevapta rastgele biri (art arda aynısı yok); bitince yıldıza oturur ----------
 let yildizNo = 0;
 const yildiz = () => { const n = ++yildizNo; return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="mbYg${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB08F"/><stop offset=".5" stop-color="#FF6B4A"/><stop offset="1" stop-color="#9C7BFF"/></linearGradient></defs><path d="M12 1.5 C12.9 7.6 16.4 11.1 22.5 12 C16.4 12.9 12.9 16.4 12 22.5 C11.1 16.4 7.6 12.9 1.5 12 C7.6 11.1 11.1 7.6 12 1.5Z" fill="url(#mbYg${n})"/></svg>`; };
-export const ISARETLER = ['dortlu', 'kivilcim', 'dalga', 'sonsuz'];
-const ISARET_IC = { dortlu: () => '<i></i><i></i><i></i><i></i>', kivilcim: () => `${yildiz()}<i></i>`, dalga: () => '<i></i><i></i><i></i>', sonsuz: () => '<i></i><i></i><i></i>' };
+// 118/ekran: yörünge noktaları, nabız halkası, mini top zıplaması, parıltı ve ızgara dalgası eklendi (9 işaret)
+export const ISARETLER = ['dortlu', 'kivilcim', 'dalga', 'sonsuz', 'yorunge', 'nabiz', 'top', 'parilti', 'izgara'];
+const ii = (n) => '<i></i>'.repeat(n);
+const ISARET_IC = {
+  dortlu: () => ii(4), kivilcim: () => `${yildiz()}<i></i>`, dalga: () => ii(3), sonsuz: () => ii(3),
+  yorunge: () => ii(4), nabiz: () => ii(3), top: () => ii(2), parilti: () => `${yildiz()}${yildiz()}${yildiz()}`, izgara: () => ii(9),
+};
 let sonIsaret = '';
-export function sonrakiIsaret() { const h = ISARETLER.filter((t) => t !== sonIsaret); sonIsaret = h[Math.floor(Math.random() * h.length)]; return sonIsaret; }
+export function sonrakiIsaret() { sonIsaret = isaretSec(ISARETLER, sonIsaret); return sonIsaret; }
+// "Düşünüyor" yazısı: ışıltı ya da harf harf parıltı (rastgele); ekran okuyucu tek kelimeyi okur
+function harfHarf(yazi) {
+  const t = yazi.textContent;
+  yazi.classList.add('harf');
+  yazi.replaceChildren(el('span', 'gizli-metin', t));
+  [...t].forEach((h, i) => { const s = el('span', 'mb-h', h); s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--i', i); yazi.append(s); });
+}
 function isaret(tur) { const d = el('div', `mb-is mb-is-${tur}`); d.setAttribute('aria-hidden', 'true'); d.innerHTML = tur === 'bitti' ? yildiz() : ISARET_IC[tur](); return d; }
 function isaretBitir(e) {
   const yerles = () => { e.className = 'mb-is mb-is-bitti'; e.innerHTML = yildiz(); if (!azalt()) e.animate([{ opacity: 0, transform: 'scale(.3) rotate(-90deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(10deg)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
@@ -175,7 +188,13 @@ function kur() {
     dus.classList.add('bitti', 'kapali');
     const db = dus.querySelector('.mb-d-bas'); db.tabIndex = 0; db.setAttribute('aria-expanded', 'false');
     const dy = dus.querySelector('.mb-dusunce'); dy.className = 'mb-dusundu'; dy.textContent = `${saniye.toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn düşündü`;
-    db.onclick = () => { const kp = dus.classList.toggle('kapali'); db.setAttribute('aria-expanded', String(!kp)); };
+    db.onclick = () => { const kp = dus.classList.toggle('kapali'); db.setAttribute('aria-expanded', String(!kp)); if (!kp) adimBelirt(dus.querySelectorAll('.mb-adimlar li'), 60); };
+  }
+  // Adım izi satırları bulanıktan netleşir, soldan hafifçe kayar (açılınca sırayla)
+  function adimBelirt(l, ara = 0) {
+    if (azalt()) return;
+    [...l].forEach((li, i) => li.animate([{ opacity: 0, filter: 'blur(5px)', transform: 'translateX(-6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+      { duration: 380, delay: i * ara, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
   }
   // Ekran okuyucu tam metni bir kez okur; akan kelimeler gizli
   const metinYeri = (govde, metin) => { const sr = el('p', 'gizli-metin', metin); const p = el('div', 'mb-metin'); p.setAttribute('aria-hidden', 'true'); govde.append(sr, p); return { sr, p }; };
@@ -347,12 +366,13 @@ function kur() {
     const mini = isaret(sonrakiIsaret());
     const govde = el('div', 'mb-o-govde');
     const dus = el('div', 'mb-dusun'); dus.innerHTML = dusunHtml;
+    if (!azalt() && Math.random() < 0.5) harfHarf(dus.querySelector('.mb-dusunce'));
     govde.append(dus); satir.append(mini, govde); akisIc.append(satir); belirt([satir]); kaydir();
     T.yuz('dusunuyor'); durumYaz('Düşünüyor…');
     if (!ciddi) T.antik('don');
     const ol = dus.querySelector('.mb-adimlar');
     for (let i = 0; i < adimlar.length; i++) {
-      const li = adimLi(adimlar[i], false); ol.append(li); belirt([li]); kaydir();
+      const li = adimLi(adimlar[i], false); ol.append(li); adimBelirt([li]); kaydir();
       await bekle(adimMs[i]);
       li.firstChild.classList.add('tamam');
     }
