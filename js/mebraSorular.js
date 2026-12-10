@@ -1,0 +1,327 @@
+// Mebra hazır soru rehberi (118/sorular, docs/tasarim/MEBRA.md §11): kullanıcı "ne sorayım" diye düşünmesin; kategori →
+// soru → cevap → takip soruları. Saf veri ve yardımcılar (DOM yok); arayüz js/mebraRehber.js'te.
+// Her soru: { m: metin, n: anla()'nın bulması gereken niyet, t: [3 takip sorusu (metin)], k?: koşul }.
+// Koşullar: 'kilo' kilo verme odaklı (kayıt modunda, yani hamilelik / emzirmede gizli), 'olcu' ölçü girildiyse,
+// 'tarti' en az iki tartı varsa, 'aksam' saat 15.00'ten sonra, 'sabah' 05.00–11.00.
+// Doğruluk: her soru anla() ile kendi niyetine gider, cevapla() boş ya da "anlamadım" olmayan bir cevap verir
+// (tests/mebra-sorular.test.mjs). Yeni yardımcı modüller kendi sorularını kategoriEkle() ile ekler (aynı id: sona eklenir).
+// Kullanım kaydı s.mebra.sorular = { son: [metin…] (en çok 8), say: { metin: n } (en çok 30) }; küçük JSON.
+import { ASISTAN_ADI } from './asistanAd.js';
+
+export const SON_SINIR = 8;
+export const SAY_SINIR = 30;
+export const TAKIP_SAYISI = 3;
+export const CIP_SINIR = 6;
+
+const S = (m, n, t, k = null) => ({ m, n, t, ...(k ? { k } : {}) });
+
+// Sıra: rehberde görünen sıra. simge: js/mebraRehber.js SIMGE anahtarı.
+export const KATEGORILER = [
+  {
+    id: 'bugun', ad: 'Bugün ve ilerleme', simge: 'bugun', sorular: [
+      S('Bugün ne yapayım?', 'bugunNe', ['Kaç kalorim kaldı?', 'Suyum ne durumda?', 'Bugün ne yedim?']),
+      S('Kaç kalorim kaldı?', 'kalanKalori', ['Akşama ne yesem?', 'Bugün ne yedim?', 'Proteinim yetti mi?'], 'kilo'),
+      S('Bugün ne yedim?', 'ogunDurum', ['Kaç kalorim kaldı?', 'Bugün nasıldı?', 'Dün ne yedim?']),
+      S('Dün ne yedim?', 'ogunDurum', ['Bugün ne yedim?', 'Haftam nasıl geçti?', 'Bugün ne yapayım?']),
+      S('Bugün nasıldı?', 'ozet', ['Haftam nasıl geçti?', 'Küçük zaferlerim', 'Alışkanlıklarım neler?']),
+      S('Haftam nasıl geçti?', 'ozet', ['Alışkanlıklarım neler?', 'Serim kaç gün?', 'Haftalık ortalamam ne?']),
+      S('Serim kaç gün?', 'seri', ['Küçük zaferlerim', 'Bugün ne yapayım?', 'Haftam nasıl geçti?']),
+      S('Küçük zaferlerim', 'zafer', ['Serim kaç gün?', 'Kilom nasıl gidiyor?', 'Bugün nasıldı?']),
+      S('Alışkanlıklarım neler?', 'aliskanlik', ['Haftam nasıl geçti?', 'Bugün ne yapayım?', 'Ruh hâlim nasıl gidiyor?']),
+      S('Proteinim yetti mi?', 'protein', ['Protein nereden alırım?', 'Kaç kalorim kaldı?', 'Ara öğün fikri']),
+      S('Bugün çok yedim', 'zorGun', ['Bugün ne yapayım?', 'Yarının menüsü', 'Tok tutan ne var?']),
+      S('Ruh hâlimi kaydet', 'ruhSor', ['Ruh hâlim nasıl gidiyor?', 'Bugün nasıldı?', 'Bana bir şey söyle']),
+      S('Ruh hâlim nasıl gidiyor?', 'ruhOzet', ['Ruh hâlimi kaydet', 'Alışkanlıklarım neler?', 'Haftam nasıl geçti?']),
+    ],
+  },
+  {
+    id: 'yemek', ad: 'Yemek ve kalori', simge: 'yemek', sorular: [
+      S('Mercimek çorbası kaç kalori?', 'kacKalori', ['Mercimek çorbası tarifi', 'Pilav kaç kalori?', 'Kaç kalorim kaldı?']),
+      S('Bir simit kaç kalori?', 'kacKalori', ['Kahvaltıda ne yesem?', 'Bir muz kaç kalori?', 'Tok tutan ne var?']),
+      S('Bir muz kaç kalori?', 'kacKalori', ['Ara öğün fikri', 'Bir elma kaç kalori?', 'Bir simit kaç kalori?']),
+      S('Bir elma kaç kalori?', 'kacKalori', ['Bir muz kaç kalori?', 'Ara öğün fikri', 'Tatlı krizim var']),
+      S('Pilav kaç kalori?', 'kacKalori', ['Bulgur pilavı kaç kalori?', 'Makro nedir?', 'Ne pişireyim?']),
+      S('Bulgur pilavı kaç kalori?', 'kacKalori', ['Pilav kaç kalori?', 'Lif dersi', 'Kısır tarifi']),
+      S('Ayran kaç kalori?', 'kacKalori', ['İçecek dersi', 'Lahmacun kaç kalori?', 'Suyum ne durumda?']),
+      S('Protein nereden alırım?', 'protein', ['Proteinim yetti mi?', 'Protein dersi', 'Tok tutan ne var?']),
+      S('Kahvaltıda ne yesem?', 'tarifTur', ['Menemen nasıl yapılır?', 'Bir simit kaç kalori?', 'Protein nereden alırım?']),
+      S('Ara öğün fikri', 'ogunFikri', ['Tok tutan ne var?', 'Tatlı krizim var', 'Bir muz kaç kalori?']),
+      S('Tok tutan ne var?', 'ogunFikri', ['Lif dersi', 'Protein nereden alırım?', 'Çok acıktım']),
+      S('Tatlı krizim var', 'tatliCekti', ['Tatlı dersi', 'Ara öğün fikri', 'Bir elma kaç kalori?']),
+      S('Çok acıktım', 'acim', ['Tok tutan ne var?', 'Ne pişireyim?', 'Kaç kalorim kaldı?']),
+      S('Tuz neden önemli?', 'sodyum', ['Tuz dersi', 'Tartı neden arttı?', 'Ne kadar tuz yemeliyim?']),
+      S('Tercihlerim neler?', 'tercihListe', ['Ne pişireyim?', 'Yarının menüsü', 'Salata öner']),
+    ],
+  },
+  {
+    id: 'tarif', ad: 'Tarifler ve menü', simge: 'tarif', sorular: [
+      S('Ne pişireyim?', 'tarifOner', ['Salata öner', 'Yarının menüsü', 'Elimde tavuk, brokoli ve yoğurt var']),
+      S('Akşama ne yesem?', 'tarifOner', ['Çorba öner', 'Kaç kalorim kaldı?', 'Hafif yemek öner']),
+      S('Hafif yemek öner', 'tarifOner', ['Salata öner', 'Çorba öner', 'Yarının menüsü']),
+      S('Salata öner', 'tarifTur', ['Çorba öner', 'Kısır tarifi', 'Ne pişireyim?']),
+      S('Çorba öner', 'tarifTur', ['Mercimek çorbası tarifi', 'Salata öner', 'Mercimek çorbası kaç kalori?']),
+      S('Tatlı öner', 'tarifTur', ['Tatlı krizim var', 'Tatlı dersi', 'Ara öğün fikri']),
+      S('Mercimek çorbası tarifi', 'tarifDetay', ['Mercimek çorbası kaç kalori?', 'Alışveriş listesi', 'Çorba öner']),
+      S('Menemen nasıl yapılır?', 'tarifDetay', ['Kahvaltıda ne yesem?', 'Kısır tarifi', 'Ne pişireyim?']),
+      S('Kısır tarifi', 'tarifDetay', ['Bulgur pilavı kaç kalori?', 'Salata öner', 'Ne pişireyim?']),
+      S('Kuru fasulye tarifi', 'tarifDetay', ['Pilav kaç kalori?', 'Protein nereden alırım?', 'Çorba öner']),
+      S('Yarının menüsü', 'yarinMenu', ['Alışveriş listesi', 'Ne pişireyim?', 'Tercihlerim neler?']),
+      S('Alışveriş listesi', 'alisveris', ['Yarının menüsü', 'Ne pişireyim?', 'Elimde tavuk, brokoli ve yoğurt var']),
+      S('Elimde tavuk, brokoli ve yoğurt var', 'malzemeTarif', ['Ne pişireyim?', 'Alışveriş listesi', 'Yarının menüsü']),
+    ],
+  },
+  {
+    id: 'disarida', ad: 'Dışarıda yemek', simge: 'disarida', sorular: [
+      S('Dışarıda ne yesem?', 'disarida', ['Kebapçıdayım, ne yesem?', 'Fast food yiyeceğim', 'Dışarıda yemek dersi']),
+      S('Kebapçıdayım, ne yesem?', 'disarida', ['Adana kebap kaç kalori?', 'Ayran kaç kalori?', 'Dışarıda yemek dersi']),
+      S('Pidecideyim', 'disarida', ['Lahmacun kaç kalori?', 'Lahmacun dersi', 'Ayran kaç kalori?']),
+      S('Dönercideyim', 'disarida', ['Döner kaç kalori?', 'Ayran kaç kalori?', 'Kaç kalorim kaldı?']),
+      S('Esnaf lokantasındayım', 'disarida', ['Kuru fasulye tarifi', 'Pilav kaç kalori?', 'Porsiyon dersi']),
+      S('Fast food yiyeceğim', 'disarida', ['İçecek dersi', 'Kızartma dersi', 'Kaç kalorim kaldı?']),
+      S('Balıkçıdayım', 'disarida', ['Protein nereden alırım?', 'Salata öner', 'Dışarıda ne yesem?']),
+      S('Kafedeyim', 'disarida', ['Pastanedeyim', 'Tatlı krizim var', 'İçecek dersi']),
+      S('Pastanedeyim', 'disarida', ['Tatlı dersi', 'Kafedeyim', 'Tatlı krizim var']),
+      S('Lahmacun kaç kalori?', 'kacKalori', ['Pidecideyim', 'Lahmacun dersi', 'Ayran kaç kalori?']),
+      S('Adana kebap kaç kalori?', 'kacKalori', ['Kebapçıdayım, ne yesem?', 'Döner kaç kalori?', 'Kaç kalorim kaldı?']),
+      S('Döner kaç kalori?', 'kacKalori', ['Dönercideyim', 'Adana kebap kaç kalori?', 'Dışarıda yemek dersi']),
+      S('Dışarıda yemek dersi', 'ders', ['Dışarıda ne yesem?', 'Porsiyon dersi', 'İçecek dersi']),
+    ],
+  },
+  {
+    id: 'kilo', ad: 'Kilo ve tartı', simge: 'kilo', sorular: [
+      S('Kilom nasıl gidiyor?', 'kiloTrend', ['Haftalık ortalamam ne?', 'Hedefime ne zaman ulaşırım?', 'Tartı neden arttı?'], 'kilo'),
+      S('Kaç kilo verdim?', 'kiloTrend', ['Kilom nasıl gidiyor?', 'Küçük zaferlerim', 'Hedefime ne zaman ulaşırım?'], 'kilo'),
+      S('Haftalık ortalamam ne?', 'haftalikOrt', ['Kilom nasıl gidiyor?', 'Tartı neden arttı?', 'Ne zaman tartılmalıyım?'], 'kilo'),
+      S('Hedefime ne zaman ulaşırım?', 'hedefTarih', ['Kilom nasıl gidiyor?', 'Kalori açığı ne?', 'Hızlı kilo vermek istiyorum'], 'kilo'),
+      S('Neden kilo vermiyorum?', 'durgunluk', ['Tartı neden arttı?', 'Kalori açığı ne?', 'Bugün ne yapayım?'], 'kilo'),
+      S('Kilom neden durdu?', 'durgunluk', ['Haftalık ortalamam ne?', 'Tartı dersi', 'Neden kilo vermiyorum?'], 'kilo'),
+      S('Tartı neden arttı?', 'suTutma', ['Tuz neden önemli?', 'Haftalık ortalamam ne?', 'Tartı dersi'], 'kilo'),
+      S('Bir gecede neden kilo aldım?', 'suTutma', ['Tartı neden arttı?', 'Tuz dersi', 'Ne zaman tartılmalıyım?'], 'kilo'),
+      S('Hızlı kilo vermek istiyorum', 'taban', ['Neden 1500\'ün altına inmiyoruz?', 'Kalori açığı ne?', 'Hedefime ne zaman ulaşırım?'], 'kilo'),
+      S('Ne zaman tartılmalıyım?', 'rehberTarti', ['Her gün tartılmalı mıyım?', 'Kilomu nasıl girerim?', 'Tartı dersi']),
+      S('Her gün tartılmalı mıyım?', 'rehberTarti', ['Ne zaman tartılmalıyım?', 'Haftalık ortalamam ne?', 'Tartı dersi']),
+      S('Kilomu nasıl girerim?', 'rehberTarti', ['Ne zaman tartılmalıyım?', 'Kilom nasıl gidiyor?', 'Fotoğraf nasıl eklenir?']),
+      S('Tartı dersi', 'ders', ['Her gün tartılmalı mıyım?', 'Tartı neden arttı?', 'Sıradaki ders']),
+    ],
+  },
+  {
+    id: 'olcu', ad: 'Ölçü ve beden', simge: 'olcu', sorular: [
+      S('Bedenim ne?', 'genelBeden', ["Zara'da bedenim ne?", 'İki beden arasında kaldım', 'Nasıl ölçerim?']),
+      S("Zara'da bedenim ne?", 'markaBeden', ['Bedenim ne?', 'Favori markalarım', 'Slim ne demek?']),
+      S('Favori markalarım', 'favori', ["Zara'da bedenim ne?", 'Mağazadayım', 'Kendi tablomu ekle']),
+      S('Nasıl ölçerim?', 'olcme', ['Tek başıma nasıl ölçerim?', 'Yeni ölçü gireceğim', 'Mezuram yok, bedenimi bul']),
+      S('Tek başıma nasıl ölçerim?', 'tekBasina', ['Nasıl ölçerim?', 'Yeni ölçü gireceğim', 'Bedenim ne?']),
+      S('Mezuram yok, bedenimi bul', 'mezuraYok', ['Bedenim ne?', 'Nasıl ölçerim?', 'Ayakkabı numaram']),
+      S('Yeni ölçü gireceğim', 'olcuGir', ['Nasıl ölçerim?', 'Ölçülerim değişti mi?', 'Bedenim ne?']),
+      S('Ölçülerim değişti mi?', 'olculerDegisti', ['Bir beden küçüldüm mü?', 'Yeni ölçü gireceğim', 'Bedenim ne?'], 'olcu'),
+      S('Bir beden küçüldüm mü?', 'kuculdumMu', ['Ölçülerim değişti mi?', 'Ne zaman bir beden küçülürüm?', 'Bedenim ne?'], 'kilo'),
+      S('Ne zaman bir beden küçülürüm?', 'takvim', ['Hedef kıyafetim ne durumda?', 'Bir beden küçüldüm mü?', 'Kilom nasıl gidiyor?'], 'kilo'),
+      S('Hedef kıyafetim ne durumda?', 'hedefKiyafetDurum', ['Ne zaman bir beden küçülürüm?', 'Ölçülerim değişti mi?', 'Bedenim ne?'], 'kilo'),
+      S('Mağazadayım', 'magaza', ['İki beden arasında kaldım', 'Yıkayınca çeker mi?', 'Favori markalarım']),
+      S('İki beden arasında kaldım', 'arada', ['Slim ne demek?', 'Yıkayınca çeker mi?', 'Bedenim ne?']),
+      S('Slim ne demek?', 'kalipBilgi', ['Likralı kumaş ne demek?', 'İki beden arasında kaldım', 'EU 50 kaç beden?']),
+      S('Likralı kumaş ne demek?', 'kumasBilgi', ['Yıkayınca çeker mi?', 'Slim ne demek?', 'Bedenim ne?']),
+      S('Yıkayınca çeker mi?', 'cekme', ['Likralı kumaş ne demek?', 'İki beden arasında kaldım', 'Mağazadayım']),
+      S('EU 50 kaç beden?', 'numara', ['Bedenim ne?', 'Ayakkabı numaram', "Zara'da bedenim ne?"]),
+      S('Ayakkabı numaram', 'ayakkabi', ['Bedenim ne?', 'EU 50 kaç beden?', 'Mağazadayım']),
+      S('Kendi tablomu ekle', 'tabloEkle', ['Favori markalarım', "Zara'da bedenim ne?", 'Bedenim ne?']),
+    ],
+  },
+  {
+    id: 'hareket', ad: 'Su, adım ve hareket', simge: 'hareket', sorular: [
+      S('Suyum ne durumda?', 'su', ['Günde kaç bardak su içmeliyim?', 'Su nasıl eklenir?', 'Bugün ne yapayım?']),
+      S('Günde kaç bardak su içmeliyim?', 'su', ['Suyum ne durumda?', 'Su nasıl eklenir?', 'Su hedefim nasıl hesaplanıyor?']),
+      S('Su hedefim nasıl hesaplanıyor?', 'su', ['Günde kaç bardak su içmeliyim?', 'Bardak boyunu nasıl değiştiririm?', 'İçecek dersi']),
+      S('Su nasıl eklenir?', 'rehberSu', ['Bardak boyunu nasıl değiştiririm?', 'Suyum ne durumda?', 'Hareket nasıl eklenir?']),
+      S('Bardak boyunu nasıl değiştiririm?', 'rehberSu', ['Su nasıl eklenir?', 'Suyum ne durumda?', 'Hatırlatmaları nasıl açarım?']),
+      S('Hareket nasıl eklenir?', 'rehberHareket', ['Yürüyüş nasıl eklenir?', 'Kaç adım yürüdüm?', 'Günde kaç kalori yakıyorum?']),
+      S('Yürüyüş nasıl eklenir?', 'rehberHareket', ['Hareket nasıl eklenir?', 'Kaç adım yürüdüm?', 'Adım sayar nasıl çalışır?']),
+      S('Spor ekle', 'rehberHareket', ['Hareket nasıl eklenir?', 'Kas dersi', 'Protein nereden alırım?']),
+      S('Kaç adım yürüdüm?', 'rehberHareket', ['Adım sayar nasıl çalışır?', 'Yürüyüş nasıl eklenir?', 'Bugün ne yapayım?']),
+      S('Adım sayar nasıl çalışır?', 'rehberHareket', ['Kaç adım yürüdüm?', 'Hareket nasıl eklenir?', 'Verilerim nerede?']),
+      S('Kas dersi', 'ders', ['Protein nereden alırım?', 'Spor ekle', 'Sıradaki ders']),
+      S('Enerjim yok', 'yorgun', ['Uyku dersi', 'Suyum ne durumda?', 'Bana bir şey söyle']),
+    ],
+  },
+  {
+    id: 'saglik', ad: 'Sağlık bilgisi', simge: 'saglik', sorular: [
+      S('İlaç kullanıyorum', 'saglik', ['Şeker hastasıyım', 'Tansiyonum var', 'Verilerim nerede?']),
+      S('Şeker hastasıyım', 'saglik', ['İlaç kullanıyorum', 'Şeker dersi', 'Makro nedir?']),
+      S('Tansiyonum var', 'saglik', ['Tuz neden önemli?', 'Ne kadar tuz yemeliyim?', 'İlaç kullanıyorum']),
+      S('Tiroidim var', 'saglik', ['İlaç kullanıyorum', 'Neden kilo vermiyorum?', 'BMR nedir?']),
+      S('Zayıflama hapı işe yarar mı?', 'saglik', ['Hızlı kilo vermek istiyorum', 'Kalori açığı ne?', 'Detoks çayı içsem mi?'], 'kilo'),
+      S('Detoks çayı içsem mi?', 'saglik', ['Suyum ne durumda?', 'İçecek dersi', 'Vitamin almalı mıyım?']),
+      S('Vitamin almalı mıyım?', 'saglik', ['Protein nereden alırım?', 'İlaç kullanıyorum', 'Lif dersi']),
+      S('Ne kadar tuz yemeliyim?', 'sodyum', ['Tuz dersi', 'Tansiyonum var', 'Tartı neden arttı?']),
+      S('Öğün atlasam olur mu?', 'taban', ['Tok tutan ne var?', 'Neden 1500\'ün altına inmiyoruz?', 'Çok acıktım'], 'kilo'),
+      S('Hamileyim', 'hamile', ['Emziriyorum', 'Verilerim nerede?', 'Suyum ne durumda?']),
+      S('Emziriyorum', 'hamile', ['Hamileyim', 'Suyum ne durumda?', 'Protein nereden alırım?']),
+      S('Uyuyamıyorum', 'yorgun', ['Uyku dersi', 'Enerjim yok', 'Bana bir şey söyle']),
+    ],
+  },
+  {
+    id: 'hesap', ad: 'Hesaplar ve formüller', simge: 'hesap', sorular: [
+      S('Kalori nedir?', 'kavramKalori', ['Kalori açığı ne?', 'TDEE nedir?', 'Kalori nasıl hesaplanır?']),
+      S('Kalori nasıl hesaplanır?', 'kavramKalori', ['TDEE nedir?', 'BMR nedir?', 'Makro nedir?']),
+      S('Kalori açığı ne?', 'kaloriAcigi', ['Açığım kaç?', 'TDEE nedir?', 'Neden 1500\'ün altına inmiyoruz?'], 'kilo'),
+      S('Açığım kaç?', 'kaloriAcigi', ['Kaç kalorim kaldı?', 'Hedefime ne zaman ulaşırım?', 'Kalori açığı ne?'], 'kilo'),
+      S('TDEE nedir?', 'tdee', ['Günde kaç kalori yakıyorum?', 'BMR nedir?', 'Kalori açığı ne?']),
+      S('Günde kaç kalori yakıyorum?', 'tdee', ['TDEE nedir?', 'Hareket nasıl eklenir?', 'BMR nedir?']),
+      S('BMR nedir?', 'bmr', ['Bazal metabolizma nedir?', 'TDEE nedir?', 'Kalori nedir?']),
+      S('Bazal metabolizma nedir?', 'bmr', ['BMR nedir?', 'Günde kaç kalori yakıyorum?', 'Kas dersi']),
+      S('Neden 1500\'ün altına inmiyoruz?', 'taban', ['En az kaç kalori yemeliyim?', 'Kalori açığı ne?', 'Öğün atlasam olur mu?'], 'kilo'),
+      S('En az kaç kalori yemeliyim?', 'taban', ['Neden 1500\'ün altına inmiyoruz?', 'TDEE nedir?', 'Kaç kalorim kaldı?'], 'kilo'),
+      S('Makro nedir?', 'makro', ['Karbonhidrat nedir?', 'Protein nereden alırım?', 'Proteinim yetti mi?']),
+      S('Karbonhidrat nedir?', 'makro', ['Makro nedir?', 'Ekmek dersi', 'Lif dersi']),
+      S('Öğrenme haftası ne?', 'ogrenmeHaftasi', ['Kalori nedir?', 'Bugün ne yapayım?', 'Öğün nasıl eklenir?']),
+    ],
+  },
+  {
+    id: 'uygulama', ad: 'Uygulamayı kullanma', simge: 'uygulama', sorular: [
+      S('Neler yapabilirsin?', 'yardim', ['Öğün nasıl eklenir?', 'Bugün ne yapayım?', 'Verilerim nerede?']),
+      S('Öğün nasıl eklenir?', 'rehberOgun', ['Barkod nasıl okutulur?', '2 yumurta 1 simit yedim', 'Fotoğraf nasıl eklenir?']),
+      S('2 yumurta 1 simit yedim', 'yazKayit', ['Bugün ne yedim?', 'Kaç kalorim kaldı?', 'Öğün nasıl eklenir?']),
+      S('Barkod nasıl okutulur?', 'rehberOgun', ['Öğün nasıl eklenir?', 'Bir simit kaç kalori?', 'Neler yapabilirsin?']),
+      S('Fotoğraf nasıl eklenir?', 'rehberFoto', ['Yedek nasıl alınır?', 'Verilerim nerede?', 'Kilomu nasıl girerim?']),
+      S('Hatırlatmaları nasıl açarım?', 'rehberHatirlatma', ['Bildirim gelmiyor', 'Su nasıl eklenir?', 'Ne zaman tartılmalıyım?']),
+      S('Bildirim gelmiyor', 'rehberHatirlatma', ['Hatırlatmaları nasıl açarım?', 'Neler yapabilirsin?', 'Yedek nasıl alınır?']),
+      S('Yedek nasıl alınır?', 'rehberYedek', ['Telefon değiştireceğim', 'Verilerim nerede?', 'Fotoğraf nasıl eklenir?']),
+      S('Telefon değiştireceğim', 'rehberYedek', ['Yedek nasıl alınır?', 'Verilerim nerede?', 'Neler yapabilirsin?']),
+      S('Hedefimi nasıl değiştiririm?', 'rehberAyar', ['Karanlık mod nasıl açılır?', 'Hedefime ne zaman ulaşırım?', 'Adımı nasıl değiştiririm?']),
+      S('Karanlık mod nasıl açılır?', 'rehberAyar', ['Hedefimi nasıl değiştiririm?', 'Hatırlatmaları nasıl açarım?', 'Neler yapabilirsin?']),
+      S('Adımı nasıl değiştiririm?', 'rehberAyar', ['Hedefimi nasıl değiştiririm?', 'Karanlık mod nasıl açılır?', 'Verilerim nerede?']),
+      S('Beden kartlarını aç', 'rehberBeden', ['Bedenim ne?', 'Nasıl ölçerim?', 'Favori markalarım']),
+      S('Verilerim nerede?', 'gizlilik', ['Yedek nasıl alınır?', 'Yapay zekâ mısın?', 'İnternetsiz çalışıyor musun?']),
+      S('İnternetsiz çalışıyor musun?', 'gizlilik', ['Verilerim nerede?', 'Yapay zekâ mısın?', 'Neler yapabilirsin?']),
+    ],
+  },
+  {
+    id: 'oyun', ad: 'Oyunlar ve dersler', simge: 'oyun', sorular: [
+      S('Bana bir şey öğret', 'ders', ['Sıradaki ders', 'Bugünün dersi', 'Şaka yap']),
+      S('Bugünün dersi', 'ders', ['Sıradaki ders', 'Bana bir şey öğret', 'Tuz dersi']),
+      S('Sıradaki ders', 'ders', ['Bugünün dersi', 'Protein dersi', 'Beni şaşırt']),
+      S('Tuz dersi', 'ders', ['Tuz neden önemli?', 'Şeker dersi', 'Sıradaki ders']),
+      S('Şeker dersi', 'ders', ['Tatlı dersi', 'İçecek dersi', 'Tatlı krizim var']),
+      S('Protein dersi', 'ders', ['Protein nereden alırım?', 'Kas dersi', 'Proteinim yetti mi?']),
+      S('Lif dersi', 'ders', ['Tok tutan ne var?', 'Ekmek dersi', 'Sıradaki ders']),
+      S('Ekmek dersi', 'ders', ['Karbonhidrat nedir?', 'Lif dersi', 'Porsiyon dersi']),
+      S('Porsiyon dersi', 'ders', ['Kızartma dersi', 'Dışarıda yemek dersi', 'Sıradaki ders']),
+      S('Kızartma dersi', 'ders', ['Yağ dersi', 'Porsiyon dersi', 'Fast food yiyeceğim']),
+      S('Yağ dersi', 'ders', ['Kızartma dersi', 'Makro nedir?', 'Sıradaki ders']),
+      S('İçecek dersi', 'ders', ['Şeker dersi', 'Suyum ne durumda?', 'Ayran kaç kalori?']),
+      S('Tatlı dersi', 'ders', ['Tatlı krizim var', 'Şeker dersi', 'Tatlı öner']),
+      S('Lahmacun dersi', 'ders', ['Lahmacun kaç kalori?', 'Pidecideyim', 'Dışarıda yemek dersi']),
+      S('Uyku dersi', 'ders', ['Enerjim yok', 'Uyuyamıyorum', 'Sıradaki ders']),
+      S('Şaka yap', 'saka', ['Fıkra anlat', 'Bana bir şey söyle', 'Beni şaşırt']),
+      S('Fıkra anlat', 'saka', ['Şaka yap', 'Beni şaşırt', 'Bana bir şey öğret']),
+      S('Bana bir şey söyle', 'birSeySoyle', ['Beni şaşırt', 'Şaka yap', 'Bana bir şey öğret']),
+      S('Beni şaşırt', 'birSeySoyle', ['Bana bir şey söyle', 'Fıkra anlat', 'Sıradaki ders']),
+      S('Sıkıldım', 'sikildim', ['Şaka yap', 'Bana bir şey öğret', 'Beni şaşırt']),
+    ],
+  },
+  {
+    id: 'asistan', ad: `${ASISTAN_ADI} hakkında`, simge: 'asistan', sorular: [
+      S('Sen kimsin?', 'kimsin', ['Seni kim yaptı?', 'Yapay zekâ mısın?', 'Neler yapabilirsin?']),
+      S('Seni kim yaptı?', 'kimYapti', ['Sen kimsin?', 'Nasıl çalışıyorsun?', 'Gerçek misin?']),
+      S('Yapay zekâ mısın?', 'yapayZeka', ['Nasıl çalışıyorsun?', 'Verilerim nerede?', 'Gerçek misin?']),
+      S('Nasıl çalışıyorsun?', 'yapayZeka', ['Yapay zekâ mısın?', 'İnternetsiz çalışıyor musun?', 'Neler sorabilirim?']),
+      S('Verilerimi kim görebilir?', 'gizlilik', ['Verilerim nerede?', 'Yedek nasıl alınır?', 'Yapay zekâ mısın?']),
+      S('Neler sorabilirim?', 'yardim', ['Neler yapabilirsin?', 'Bugün ne yapayım?', 'Bana bir şey öğret']),
+      S('Gerçek misin?', 'gercekMisin', ['Duyguların var mı?', 'Yapay zekâ mısın?', 'Sen kimsin?']),
+      S('Duyguların var mı?', 'gercekMisin', ['Gerçek misin?', 'Nasılsın?', 'Uyuyor musun?']),
+      S('Nasılsın?', 'nasilsin', ['Ne yapıyorsun?', 'Şaka yap', 'Bugün ne yapayım?']),
+      S('Ne yapıyorsun?', 'neYapiyorsun', ['Nasılsın?', 'Uyuyor musun?', 'Bana bir şey söyle']),
+      S('Uyuyor musun?', 'uyuyorMusun', ['Ne yapıyorsun?', 'Gerçek misin?', 'Saat kaç?']),
+      S('Saat kaç?', 'saat', ['Bugün günlerden ne?', 'Bugün ne yapayım?', 'Uyuyor musun?']),
+      S('Bugün günlerden ne?', 'gun', ['Saat kaç?', 'Bugünün dersi', 'Bugün ne yapayım?']),
+    ],
+  },
+];
+
+// Sonradan büyüyecek kategoriler için: yeni modül kendi sorularını ekler. Aynı id varsa sorular sona eklenir
+// (aynı metin iki kez eklenmez); yoksa kategori `once` id'sinin önüne, o da yoksa en sona konur.
+export function kategoriEkle({ id, ad, simge, sorular = [], once = null }) {
+  const var_ = KATEGORILER.find((k) => k.id === id);
+  if (var_) {
+    const l = new Set(var_.sorular.map((x) => sade(x.m)));
+    for (const x of sorular) if (!l.has(sade(x.m))) { var_.sorular.push(x); l.add(sade(x.m)); }
+    return var_;
+  }
+  const k = { id, ad, simge: simge || 'soru', sorular: [...sorular] };
+  const i = once ? KATEGORILER.findIndex((x) => x.id === once) : -1;
+  KATEGORILER.splice(i < 0 ? KATEGORILER.length : i, 0, k);
+  return k;
+}
+
+// Eşleştirme için sade metin: küçük harf, Türkçe harfler düz, noktalama yok, tek boşluk
+const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+export const sade = (x) => String(x ?? '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => HARF[c]).replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+export const tumSorular = () => KATEGORILER.flatMap((k) => k.sorular.map((x) => ({ ...x, kat: k.id })));
+let dizin = null, dizinN = -1;
+export function soruBul(metin) {
+  const n = KATEGORILER.reduce((a, k) => a + k.sorular.length, 0);
+  if (!dizin || dizinN !== n) { dizin = new Map(tumSorular().map((x) => [sade(x.m), x])); dizinN = n; }
+  return dizin.get(sade(metin)) || null;
+}
+
+// Durum: { kayit: hamilelik/emzirme, olcu: ölçü girilmiş mi, tarti: tartı sayısı, saat }
+export function kosulUyar(k, d = {}) {
+  if (!k) return true;
+  if (k === 'kilo') return !d.kayit;
+  if (k === 'olcu') return !!d.olcu;
+  if (k === 'tarti') return (d.tarti || 0) >= 2;
+  if (k === 'aksam') return (d.saat ?? 12) >= 15;
+  if (k === 'sabah') return (d.saat ?? 12) >= 5 && (d.saat ?? 12) < 11;
+  return true;
+}
+const gorunurMu = (x, d) => !!x && kosulUyar(x.k, d);
+
+// Rehberdeki kategoriler: görünür soruları olanlar, her biri { id, ad, simge, sorular }
+export function gorunurKategoriler(d = {}) {
+  return KATEGORILER.map((k) => ({ ...k, sorular: k.sorular.filter((x) => gorunurMu(x, d)) })).filter((k) => k.sorular.length);
+}
+
+// Sorunun takipleri: görünür olanlar, yetmezse aynı kategoriden sıradakiler; en çok TAKIP_SAYISI, sorunun kendisi yok
+export function takipler(metin, d = {}) {
+  const x = soruBul(metin);
+  if (!x) return [];
+  const l = [];
+  const ekle = (m) => { const y = soruBul(m); if (y && gorunurMu(y, d) && sade(y.m) !== sade(x.m) && !l.some((z) => sade(z) === sade(y.m))) l.push(y.m); };
+  x.t.forEach(ekle);
+  const kat = KATEGORILER.find((k) => k.id === x.kat)?.sorular || [];
+  const i = kat.findIndex((y) => sade(y.m) === sade(x.m));
+  for (let j = 1; l.length < TAKIP_SAYISI && j < kat.length; j++) ekle(kat[(i + j) % kat.length].m);
+  return l.slice(0, TAKIP_SAYISI);
+}
+
+// Cevabın çipleri: önce takip soruları, sonra cevabın kendi çipleri; tekrarsız (sade metinle), sorulan soru yok.
+// Çip { metin, ek } nesnesi de olabilir (ruh hâli seçenekleri); onlar olduğu gibi kalır.
+export function cipBirlestir(takip, ciplar, metin = '', sinir = CIP_SINIR) {
+  const gor = new Set([sade(metin)]);
+  const l = [];
+  for (const c of [...(ciplar || []).filter((c) => c && typeof c === 'object'), ...(takip || []), ...(ciplar || []).filter((c) => typeof c === 'string')]) {
+    const a = sade(c?.metin ?? c);
+    if (!a || gor.has(a)) continue;
+    gor.add(a); l.push(c);
+  }
+  return l.slice(0, Math.max(sinir, (ciplar || []).filter((c) => c && typeof c === 'object').length));
+}
+
+// Kullanım kaydı (saf): yalnız hazır sorular sayılır. Döner yeni kayıt ya da (hazır soru değilse) aynısı.
+export function kayitEkle(k, metin) {
+  const x = soruBul(metin);
+  const eski = { son: [], say: {}, ...(k || {}) };
+  if (!x) return eski;
+  const son = [x.m, ...eski.son.filter((m) => sade(m) !== sade(x.m))].slice(0, SON_SINIR);
+  const say = { ...eski.say, [x.m]: (eski.say[x.m] || 0) + 1 };
+  const sirali = Object.entries(say).sort((a, b) => b[1] - a[1]).slice(0, SAY_SINIR);
+  return { son, say: Object.fromEntries(sirali) };
+}
+// Son sorulanlar ve en çok sorulanlar: hâlâ var olan ve görünür hazır sorular
+export const sonSorulanlar = (k, d = {}, n = 5) => (k?.son || []).map(soruBul).filter((x) => gorunurMu(x, d)).map((x) => x.m).slice(0, n);
+export function enCokSorulanlar(k, d = {}, n = 8) {
+  return Object.entries(k?.say || {}).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1])
+    .map(([m]) => soruBul(m)).filter((x) => gorunurMu(x, d)).map((x) => x.m).slice(0, n);
+}
+export const soruSayisi = (d) => gorunurKategoriler(d).reduce((a, k) => a + k.sorular.length, 0);

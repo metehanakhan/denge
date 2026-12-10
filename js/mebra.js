@@ -288,6 +288,17 @@ export function anla(metin, baglam = {}, s = store.get()) {
     const mekan = mekanBul(v.n, { gevsek: baglam.bekleyen === 'disarida' && v.t.length <= 3 });
     if (gecmis ? mekan : (mekan || disaridaCumlesi(v.n))) return sonuc_('disarida', { mekan, takip: false, gecmis });
   }
+  // ==== 118/sorular ====
+  // Örnek ve hazır sorular (js/mebraSorular.js) yanlış niyete düşmesin: "Ne pişireyim?" Pişi tarifini açıyordu, "Ne zaman
+  // tartılmalıyım?" beden takvimine, "Hareket nasıl eklenir?" bilinmeyene, "Hedefimi nasıl değiştiririm?" hedef tarihine gidiyordu.
+  {
+    const yon = (n) => ({ niyet: n, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman });
+    if (/^(peki |bugun |aksama |ogleye |aksam |ogle )?ne (pisireyim|pisirsem|pisirelim|pisirebilirim)( bugun| aksama| ogleye)?$/.test(v.n)) return yon('tarifOner');
+    if (/(^| )(ne zaman|kac kez|kac kere|ne siklikla|hangi saatte|haftada kac) tartil/.test(v.n)) return yon('rehberTarti');
+    if (/(^| )(hareket|hareketi|egzersiz|egzersizi|spor|sporu|yuruyus|yuruyusu|antrenman|antrenmani) (nasil|nereden) (eklenir|eklerim|girilir|girerim|yazarim|yazilir)( |$)/.test(v.n)) return yon('rehberHareket');
+    if (/(^| )(hedefimi|hedefi|hedef kilomu|ismimi|adimi|temayi) (nasil|nereden) (degistiririm|degistirilir|degistirebilirim)( |$)/.test(v.n)) return yon('rehberAyar');
+  }
+  // ==== /118/sorular ====
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
   if (/(^| )baska (tur|cesit)/.test(v.n)) return sonuc_('tarifBaska', { turSor: true });
