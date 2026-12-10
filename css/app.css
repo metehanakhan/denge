@@ -3545,3 +3545,23 @@ body.mebra-acik { overflow: hidden; }
   .mb-dusunce { color: var(--metin-2); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
   .mb-oneri:hover, .mb-oneri:active, .mb-tarif.soluk { transform: none; }
 }
+
+/* ==== 118/hareket ==== Mebra topu: yeni hareketlerin yüz ifadeleri (data-ifade), yanaklar, ruh hâli ve sürükleme.
+   Hareketlerin kendisi js/mebraTop.js'te (Web Animations API, yalnız transform/opacity). */
+.mb-goz { transition: height .22s cubic-bezier(.3,.7,.3,1), width .22s cubic-bezier(.3,.7,.3,1), border-radius .22s, transform .22s; }
+.mb-yanaklar { position: absolute; left: 0; right: 0; top: 60%; height: 11%; display: flex; justify-content: center; gap: 30%; z-index: 2; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.mb-yanak { display: block; width: 15%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 132 170 / .9), rgb(255 132 170 / 0)); }
+.mb-top[data-ifade="gulen"] .mb-goz { height: 9%; border-radius: 99px 99px 2px 2px; transform: translateY(-2px); }
+.mb-top[data-ifade="gulen"] .mb-yanaklar, .mb-top[data-ifade="utangac"] .mb-yanaklar { opacity: 1; }
+.mb-top[data-ifade="sasirdi"] .mb-goz { width: 14%; height: 28%; }
+.mb-top[data-ifade="utangac"] .mb-goz { height: 11%; border-radius: 2px 2px 99px 99px; }
+.mb-top[data-ifade="utangac"] .mb-gozler { translate: 12% 12%; transition: translate .3s; }
+.mb-top[data-ifade="yumusak"] .mb-goz { height: 15%; border-radius: 99px 99px 45% 45%; transform: translateY(2px); }
+.mb-top[data-ifade="uyku"] .mb-goz { height: 4%; transform: translateY(3px); }
+.mb-top[data-ifade="kisik"] .mb-goz { width: 13%; height: 5%; }
+.mb-top[data-ifade="merak"] .mb-goz:first-child { width: 12.5%; height: 28%; }
+.mb-top[data-ifade="merak"] .mb-goz:last-child { height: 17%; }
+.mb-top[data-ifade="sersem"] .mb-goz { width: 12%; height: 15%; }
+.mb-top[data-ifade="yudum"] .mb-goz { height: 6%; border-radius: 99px 99px 2px 2px; transform: translateY(-1px); }
+.mb-top[data-ifade="yudum"] .mb-yanaklar { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .mb-yanaklar { transition: none !important; } }
