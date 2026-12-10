@@ -146,3 +146,33 @@ test('sürükleyip bırakınca: yaylı yol köşeye oturur, bir kez hafifçe ge�
   const h = H.hizBul([{ x: 0, y: 0, t: 0 }, { x: 900, y: 0, t: 100 }]);
   assert.equal(Math.round(Math.hypot(h.x, h.y)), 2500, 'hız sınırlı');
 });
+
+test('uygulama olayları: su → yudum, öğün → tat, tartı → onay, su hedefi → sevinç; toplu değişiklik ve gün dönümü tepkisiz', () => {
+  store.sifirla();
+  const b = anahtar(), HEDEF = 2000;
+  const al = () => H.anlik(store.get(), b, HEDEF);
+  const gunu = (s) => (s.gunler[b] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
+  let once = al();
+  store.guncelle((s) => { gunu(s).su += 250; });
+  assert.equal(H.olayBul(once, (once = al())), 'su');
+  store.guncelle((s) => { gunu(s).ogun.kahvalti.push({ ad: 'Simit', kcal: 280 }); });
+  assert.equal(H.olayBul(once, (once = al())), 'ogun');
+  store.guncelle((s) => { s.tarti.push({ t: b, kg: 92.4 }); });
+  assert.equal(H.olayBul(once, (once = al())), 'tarti');
+  store.guncelle((s) => { s.tarti.at(-1).kg = 92.1; });
+  assert.equal(H.olayBul(once, (once = al())), 'tarti', 'aynı günün tartısı düzeltilince de onay');
+  store.guncelle((s) => { gunu(s).su = 1750; });
+  assert.equal(H.olayBul(once, (once = al())), 'su');
+  store.guncelle((s) => { gunu(s).su = 2000; });
+  assert.equal(H.olayBul(once, (once = al())), 'hedef', 'hedefi geçiren bardak sevinç');
+  store.guncelle((s) => { gunu(s).su = 2250; });
+  assert.equal(H.olayBul(once, (once = al())), 'su', 'hedef bir kez kutlanır');
+  store.guncelle((s) => { s.mebra = { sohbet: { mesajlar: [] } }; });
+  assert.equal(H.olayBul(once, (once = al())), null, 'ilgisiz değişiklik');
+  store.guncelle((s) => { gunu(s).ogun.kahvalti = []; });
+  assert.equal(H.olayBul(once, (once = al())), null, 'silme tepkisiz');
+  const toplu = { ...once, kalem: once.kalem + 40 };
+  assert.equal(H.olayBul(once, toplu), null, 'yedekten geri yükleme gibi toplu değişiklik tepkisiz');
+  assert.equal(H.olayBul({ ...once, gun: '2000-01-01' }, { ...once, su: once.su + 250 }), null, 'gün dönümü');
+  assert.equal(H.olayBul(null, once), null);
+});

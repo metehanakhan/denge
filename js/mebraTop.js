@@ -6,7 +6,7 @@ import { store, anahtar } from './store.js';
 import { azHareket, titret } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { suHedefi } from './calc.js';
-import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu } from './mebraHareket.js';
+import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu, anlik, olayBul } from './mebraHareket.js';
 
 export const BOY = 56; // topun çapı (px)
 export const SURE = { ipucu: 6500, kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
@@ -333,7 +333,63 @@ const TEPKI = {
   },
   // Oyun anındaki tek dokunuş: "dıt" diye yassılır
   boop: () => { kirp(); return oyun.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: 0.3 }, { transform: 'scale(.95,1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 280, easing: 'ease-out' }); },
+  // Uygulama olayları (store değişikliğinin farkı; mebraHareket.olayBul)
+  // Su eklendi: gözler kapanır, bir yudum alıp hafifçe şişer
+  yudum: () => {
+    ifade('yudum', 1050);
+    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(-2px) scale(.96,1.04)', offset: 0.2 }, { transform: 'translateY(-1px) scale(1.1,1.08)', offset: 0.55, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'scale(1.08,1.06)', offset: 0.7 }, { transform: 'translateY(1px) scale(.98,1.02)', offset: 0.88 }, { transform: 'none' }], { duration: 1000 });
+  },
+  // Öğün eklendi: başını eğip iki kez "tadına bakar", sonra memnun sallanır
+  tat: () => {
+    ifade('gulen', 1300);
+    return oyun.animate([{ transform: 'none' }, { transform: 'rotate(-10deg)', offset: 0.15 }, { transform: 'rotate(-10deg) scale(1.06,.92)', offset: 0.25 }, { transform: 'rotate(-10deg)', offset: 0.35 }, { transform: 'rotate(-10deg) scale(1.06,.92)', offset: 0.45 }, { transform: 'rotate(8deg) translateY(-3px)', offset: 0.65 }, { transform: 'rotate(-4deg)', offset: 0.82 }, { transform: 'none' }], { duration: 1300, easing: 'ease-in-out' });
+  },
+  // Tartı kaydı: küçük onay sekmesi ve iki baş sallama
+  onay: () => {
+    ifade('gulen', 900);
+    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(.7)', offset: 0.3 }, { transform: 'scale(1)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 850 });
+    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(.96,1.04)', offset: 0.3, easing: 'cubic-bezier(.4,0,.8,.6)' }, { transform: 'translateY(0) scale(1.1,.9)', offset: 0.5 }, { transform: 'translateY(3px) scale(1.04,.96)', offset: 0.65 }, { transform: 'none', offset: 0.78 }, { transform: 'translateY(3px) scale(1.04,.96)', offset: 0.9 }, { transform: 'none' }], { duration: 850 });
+  },
+  // Hedef tamamlandı (su hedefi): kısa sevinç — dönerek yükselir, hale parlar
+  sevinc: () => {
+    ifade('gulen', 1400); titret(12);
+    hale?.animate([{ transform: 'scale(1)', opacity: 0.75 }, { transform: 'scale(1.35)', opacity: 1, offset: 0.45 }, { transform: 'scale(1)', opacity: 0.75 }], { duration: 1200 });
+    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(.4)', opacity: 0.35, offset: 0.45 }, { transform: 'scale(1)' }], { duration: 1200 });
+    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(1.14,.86)', offset: 0.12 }, { transform: 'translateY(-34px) rotate(200deg) scale(1.1)', offset: 0.45, easing: 'cubic-bezier(.3,0,.7,1)' }, { transform: 'translateY(0) rotate(360deg) scale(1.12,.88)', offset: 0.78 }, { transform: 'translateY(-5px) rotate(360deg)', offset: 0.9 }, { transform: 'rotate(360deg)' }], { duration: 1200, easing: 'cubic-bezier(.2,.6,.4,1)' });
+  },
 };
+const OLAY_TEPKI = { su: 'yudum', ogun: 'tat', tarti: 'onay', hedef: 'sevinc' };
+
+// Uygulama olayları: store.dinle ile her değişiklikte bugünün su, öğün ve tartı anlık görüntüsü alınır; farkı tepkiye
+// döner (yeni yayın eklenmedi, veri yalnız okunur). Sohbet açıkken ana sayfa topu tepki vermez. Top bir alt sayfanın
+// arkasında gizliyse (kilitli) en çok 4 sn görünmesi beklenir. Aynı anda tek tepki: oynayan hareket en çok 1,6 sn beklenir.
+let onceki = null, olayBekleyen = 0;
+function anlikAl() {
+  const s = store.get(), b = anahtar();
+  let h = 0;
+  try { h = s.profil ? suHedefi(s.profil, s.gunler?.[b]) : 0; } catch { h = 0; }
+  return anlik(s, b, h);
+}
+function olaylariDinle() {
+  onceki = anlikAl();
+  store.dinle(() => {
+    const simdi = anlikAl(), olay = olayBul(onceki, simdi);
+    onceki = simdi;
+    if (olay) olayTepki(olay);
+  });
+}
+function olayTepki(olay, deneme = 0) {
+  if (azalt() || !top || T.sohbet) return;
+  clearTimeout(olayBekleyen);
+  const hazir = T.gorunur && T.durum === 'kose' && !document.hidden && !document.body.classList.contains('kilitli') && !basis;
+  if (!hazir) { if (deneme < 8) olayBekleyen = setTimeout(() => olayTepki(olay, deneme + 1), 500); return; }
+  olayBekleyen = setTimeout(async () => {
+    if (aktif) { await Promise.race([aktif, new Promise((r) => setTimeout(r, 1600))]); if (aktif) return; }
+    if (T.sohbet || T.durum !== 'kose') return;
+    suzmeDur(); await oynat(TEPKI[OLAY_TEPKI[olay]]);
+    if (T.durum === 'kose') suzul();
+  }, 220);
+}
 // Kullanıcının dokunuşu önceliklidir: oynayan boşta hareket yerinde kesilir
 function oyunDurdur() { [oyun, golge, gozler, kap, hale].forEach((e) => e?.getAnimations?.().forEach((a) => a.cancel())); ifade(null); }
 
@@ -524,6 +580,7 @@ function olustur() {
   addEventListener('resize', () => { if (T.durum === 'kose') { const k = kose(); yerlestir(k.x, k.y, 1); dugmeGuncelle(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) suzmeDur(); else if (T.durum === 'kose' || T.durum === 'kahraman') suzul(); });
   donguler();
+  olaylariDinle();
 }
 // Düğme yalnız köşedeyken ve sohbet kapalıyken dokunulur; köşenin üstünde durur
 function dugmeGuncelle() {
