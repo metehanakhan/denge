@@ -121,11 +121,26 @@ export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBa
   return { adim: Object.entries(gunler).map(([t, kaynak]) => ({ t, deger: Math.max(...Object.values(kaynak)) })), saatlik: null };
 }
 
+// Eklenti hatası → sade Türkçe (kullanıcıya); teknik ayrıntı ayrıca "ayrinti"de tutulur (tanılamada kopyalanır).
+// Kotlin tarafının iletileri: HealthPlugin.availabilityReason, queryAggregated 'permission-denied', HC kota iletisi.
+export function hcHataMetni(e) {
+  const m = `${e?.code || ''} ${e?.message || e || ''}`;
+  if (/zaman-asimi|yanıt vermedi/i.test(m)) return 'Health Connect yanıt vermedi. Biraz sonra yeniden denenir; sürerse telefonu yeniden başlat.';
+  if (/needs an update|update required/i.test(m)) return 'Health Connect güncellenmeli. Play Store\'dan güncelle.';
+  if (/unavailable|not installed|availability unknown/i.test(m)) return 'Bu telefonda Health Connect yok ya da kapalı.';
+  if (/permission|securityexception|not allowed|izin/i.test(m)) return 'Kiloa\'nın bu veriyi okuma izni yok ya da geri alınmış.';
+  if (/rate.?limit|quota/i.test(m)) return 'Health Connect kısa sürede çok sorgulandı; birkaç dakika sonra kendiliğinden düzelir.';
+  if (/background|foreground/i.test(m)) return 'Uygulama arka plandayken okunamadı; öne gelince yeniden denenir.';
+  return 'Health Connect veriyi veremedi.';
+}
+const hataKaydi = (e) => ({ hata: hcHataMetni(e), ayrinti: `${e?.code ? `${e.code}: ` : ''}${String(e?.message || e)}`.slice(0, 300) });
+
 // Adım kartının boş durumu (adım yokken alt satır). destek: Health eklentisi var mı (yalnız APK).
 export function adimBosNotu(s, destek = hcDestek()) {
   if (!destek) return 'Telefon uygulamasında kendiliğinden gelir';
   if (!s.hc?.bagli) return 'Health Connect bağlı değil';
-  if (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps')) return 'Adım izni verilmedi';
+  if (s.hc.durum?.hazir === false) return /update/i.test(s.hc.durum.neden || '') ? 'Health Connect güncellenmeli' : 'Health Connect kullanılamıyor';
+  if (s.hc.tani?.adim?.izinYok || (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps'))) return 'Adım izni verilmedi';
   if (s.hc.tani?.adim?.hata) return 'Adım okunamadı';
   return 'Henüz adım gelmedi';
 }
@@ -166,7 +181,7 @@ export async function hcBaglan() {
   const h = H();
   if (!h) return { ok: false, neden: 'apk' };
   const uygun = await sureli(h.isAvailable(), 5000, 'durum').catch(() => ({ available: false }));
-  if (!uygun.available) return { ok: false, neden: 'yok' };
+  if (!uygun.available) return { ok: false, neden: /update/i.test(uygun.reason || '') ? 'guncelle' : 'yok' };
   const { v, oku, yaz } = await hcTurleri();
   const istek = { read: turler(oku), write: turler(yaz), ...(v >= 8 ? { requestHistoryAccess: true } : {}) };
   try {
@@ -217,6 +232,24 @@ async function senkron() {
   if (!h || !store.get().hc?.bagli) return 0;
   const hv = await import('./hcVeri.js');
   const { v, oku: okunan, yaz } = await hcTurleri();
+  // Health Connect hazır mı (güncelleme gerekebilir, kaldırılmış olabilir): değilse okunmaz, kart ve tanılama sade söyler
+  const uygun = await sureli(h.isAvailable(), 5000, 'durum').catch((e) => ({ available: false, reason: String(e?.message || e) }));
+  if (!uygun.available) {
+    const k = hataKaydi(new Error(uygun.reason || 'Health Connect unavailable'));
+    store.guncelle((s) => {
+      if (!s.hc?.bagli) return;
+      s.hc.durum = { hazir: false, neden: uygun.reason || null };
+      s.hc.tani = { ...(s.hc.tani || {}), adim: k };
+      s.hc.sonHata = { zaman: new Date().toISOString(), ...k };
+    });
+    return 0;
+  }
+  // İzin her eşitlemede yeniden sorulur (118/adim kök neden 3): izin yalnız bağlanırken kaydediliyordu; Health Connect
+  // ayarından geri alınınca kart "okunamadı" diyor, sonradan verilince "izin verilmedi" yazısı takılı kalıyordu.
+  // İzni olmayan tür hiç sorgulanmaz (her seferinde SecurityException ve kota harcamak yerine).
+  const durum = await sureli(h.checkAuthorization({ read: turler(okunan), write: turler(yaz) }), 10000, 'izin').catch(() => null);
+  const izinli = durum ? new Set(durum.readAuthorized || []) : null;
+  const izinVar = (x) => !izinli || [].concat(x.tur).every((t) => izinli.has(t));
   const bitis = new Date();
   const s0 = store.get();
   // Geçmiş izni varsa ilk eşitlemede son 12 ayın kilo ve adımı (uyarlanabilir harcama ve manken zaman çizelgesi dolu başlar)
@@ -224,8 +257,9 @@ async function senkron() {
   const uzun = gunOnce(bitis, gecmisAl ? 365 : 30);
   const kisa = gunOnce(bitis, s0.hc?.sonSenk ? 10 : 30);
   const veri = {}, tani = {};
-  const tur = (id) => okunan.some((x) => x.id === id);
-  const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = { hata: String(e?.message || e) }; } };
+  for (const x of okunan) if (!izinVar(x)) tani[x.id] = { izinYok: true };
+  const tur = (id) => okunan.some((x) => x.id === id && izinVar(x));
+  const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = hataKaydi(e); } };
 
   if (tur('adim')) await dene('adim', async () => {
     const r = await adimOku(h, v, bitis, { gunSayisi: gecmisAl ? 365 : 30, kisaBas: kisa });
@@ -242,7 +276,13 @@ async function senkron() {
   for (const x of okunan) if (!tani[x.id]) tani[x.id] = hv.taniOzeti(veri[x.id], bitis);
 
   let degisen = 0;
+  let kesildi = false;
   store.guncelle((s) => {
+    // Eşitleme sürerken bağlantı kesildiyse sonuç yazılmaz
+    if (!s.hc?.bagli) { kesildi = true; return; }
+    s.hc.durum = { hazir: true };
+    if (durum) { s.hc.izin = durum.readAuthorized || []; s.hc.izinYaz = durum.writeAuthorized || []; }
+    if (tani.adim?.hata) s.hc.sonHata = { zaman: bitis.toISOString(), ...tani.adim };
     degisen += hcBirlestir(s, veri.adim || [], veri.kilo || []);
     if (veri.adimSaatlik) hcSaatlikBirlestir(s, veri.adimSaatlik);
     if (veri.egzersiz) degisen += hv.egzersizBirlestir(s, veri.egzersiz);
@@ -256,7 +296,7 @@ async function senkron() {
     if (gecmisAl && veri.kilo) s.hc.gecmisAlindi = true;
   });
   // Beslenme yazımı: tamamlanmış ve henüz yazılmamış günlerin öğün toplamı
-  if (yaz.some((x) => x.id === 'beslenme')) await beslenmeYaz(h, hv);
+  if (!kesildi && yaz.some((x) => x.id === 'beslenme') && (!durum || (durum.writeAuthorized || []).includes('dietaryEnergyConsumed'))) await beslenmeYaz(h, hv);
   return degisen;
 }
 

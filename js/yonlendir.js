@@ -17,7 +17,7 @@ const A = 'android.settings.';
 const HEDEF = {
   // Health Connect'te Denge'nin izin sayfası: Android 14+ yerleşik, 13 ve altı Health Connect uygulaması
   hcIzin: { ad: 'Health Connect › Uygulama izinleri › Kiloa', async yap(ac, b) {
-    if (!store.get().hc?.bagli) { const { hcBaglan } = await import('./saglikbag.js'); const r = await hcBaglan(); if (r.ok || r.neden !== 'yok') return; }
+    if (!store.get().hc?.bagli) { const { hcBaglan } = await import('./saglikbag.js'); const r = await hcBaglan(); if (r.neden === 'guncelle') return magaza(ac, PAKET.healthConnect); if (r.ok || r.neden !== 'yok') return; }
     if (b.sdk >= 34) return ac.ac({ eylem: 'android.health.connect.action.MANAGE_HEALTH_PERMISSIONS', ek: { 'android.intent.extra.PACKAGE_NAME': PAKET.denge } });
     if (!(await ac.yuklu({ paket: PAKET.healthConnect })).yuklu) return magaza(ac, PAKET.healthConnect);
     const h = eklenti('Health');

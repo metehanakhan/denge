@@ -30,7 +30,8 @@ function turSatiri(x, yon, s, izinli) {
 function taniSatiri(x, s) {
   const t = s.hc?.tani?.[x.id];
   if (!t) return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">Henüz eşitlenmedi</span></span></div>`;
-  if (t.hata) return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">Okunamadı: ${esc(t.hata).slice(0, 80)}</span></span><span class="rozet uyari">hata</span></div>`;
+  if (t.izinYok) return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">Okuma izni yok. Health Connect › Uygulama izinleri › Kiloa'dan açabilirsin.</span></span><span class="rozet uyari">izin yok</span></div>`;
+  if (t.hata) return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">${esc(t.hata)}</span></span><span class="rozet uyari">hata</span></div>`;
   return `<div class="liste-ogesi"><span class="esnek"><b>${esc(x.ad)}</b><span class="kucuk">${t.sayi ? `${esc(t.kaynaklar.join(', ') || 'Health Connect')}, son kayıt ${zamanYaz(t.son)}` : 'Son 7 günde kayıt yok'}</span></span>
     <span class="rozet ${t.sayi ? '' : 'notr'}">${sayi(t.sayi)}</span></div>`;
 }
@@ -85,6 +86,7 @@ export async function hcAc() {
       const r = await hcBaglan();
       if (r.ok) bildir('Health Connect bağlandı');
       else if (r.neden === 'yok') bildir('Health Connect bu telefonda yok; Play Store\'dan kurabilirsin');
+      else if (r.neden === 'guncelle') bildir('Health Connect güncellenmeli; Play Store\'dan güncelle');
       else bildir('İzin verilmedi; elle girişle devam ediyorsun');
       await ciz();
       return;
