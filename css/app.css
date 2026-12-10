@@ -3596,7 +3596,35 @@ body.mebra-acik { overflow: hidden; }
 @keyframes mb-118-parilti { 0%, 100% { transform: scale(0) rotate(-45deg); opacity: 0; } 40% { transform: scale(1) rotate(0); opacity: 1; } 70% { transform: scale(.6) rotate(20deg); opacity: .6; } }
 @keyframes mb-118-izgara { 0%, 100% { transform: scale(.55); opacity: .45; } 40% { transform: scale(1.15); opacity: 1; } }
 @keyframes mb-118-harf { 0%, 60%, 100% { opacity: .5; transform: none; } 25% { opacity: 1; transform: translateY(-1.5px); } }
+/* Sesle sor: yazı kutusunda mikrofon (ses.js; yoksa hidden). Dinlerken iki halka dışa yayılır */
+.mb-mik { position: relative; width: 44px; height: 44px; flex: none; margin: -1px -4px -1px 0; border: 0; border-radius: 50%; background: none; color: var(--metin-2); cursor: pointer; display: grid; place-items: center; transition: color .2s; }
+.mb-mik[hidden] { display: none; }
+.mb-mik:hover { color: var(--metin); }
+.mb-mik svg { position: relative; z-index: 1; }
+.mb-mik::before, .mb-mik::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgb(255 107 74 / .22); opacity: 0; transform: scale(.6); pointer-events: none; }
+.mb-mik.dinliyor { color: var(--vurgu-yazi); }
+.mb-mik.dinliyor::before { animation: mb-118-dinle 1.4s cubic-bezier(.2,.6,.3,1) infinite; }
+.mb-mik.dinliyor::after { animation: mb-118-dinle 1.4s cubic-bezier(.2,.6,.3,1) .7s infinite; }
+@keyframes mb-118-dinle { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.35); } }
+/* Açılır menü (uzun basma, cevap altı "Diğer", başlıktaki seçenekler): aynı bileşen */
+.mb-menu-perde { position: fixed; inset: 0; z-index: 70; }
+.mb-menu { position: fixed; z-index: 71; min-width: 208px; max-width: calc(100vw - 24px); padding: 6px; box-sizing: border-box; border-radius: 16px; background: var(--mb-balon); border: 1px solid var(--cizgi);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .18); display: flex; flex-direction: column; }
+:root[data-tema="acik"] .mb-menu { background: #FFFFFF; box-shadow: 0 18px 40px -16px rgb(20 32 27 / .35), 0 2px 6px rgb(20 32 27 / .08); }
+.mb-menu-oge { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--metin-guclu); font: inherit; font-size: 14.5px; font-weight: 550; text-align: left; cursor: pointer; }
+.mb-menu-oge:hover, .mb-menu-oge:focus-visible { background: var(--mb-kart); outline: none; }
+:root[data-tema="acik"] .mb-menu-oge:hover, :root[data-tema="acik"] .mb-menu-oge:focus-visible { background: #EEF2F0; }
+.mb-menu-oge svg { width: 19px; height: 19px; flex: none; color: var(--metin-2); }
+.mb-menu-oge > span:not(.mb-menu-anahtar) { flex: 1; }
+/* Aç/kapa anahtarı (menuitemcheckbox): düğme dönüşümle kayar */
+.mb-menu-anahtar { position: relative; width: 34px; height: 20px; flex: none; border-radius: 99px; background: var(--mb-giris); transition: background .2s; }
+.mb-menu-anahtar::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+.mb-menu-anahtar.acik { background: var(--vurgu); }
+.mb-menu-anahtar.acik::after { transform: translateX(14px); }
 @media (prefers-reduced-motion: reduce) {
   .mb-dusunce.harf .mb-h { animation: none; }
   .mb-is-parilti svg { transform: none; }
+  .mb-mik::before, .mb-mik::after { animation: none !important; }
+  .mb-mik.dinliyor::before { opacity: 1; transform: none; }
+  .mb-menu-anahtar, .mb-menu-anahtar::after { transition: none; }
 }

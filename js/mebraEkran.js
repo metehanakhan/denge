@@ -11,7 +11,9 @@ import * as T from './mebraTop.js';
 import { kartCiz, el, belirt, pop, kaydirilabilir } from './mebraKart.js';
 import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
 import { onbellegeAl } from './yemekOnbellek.js';
-import { isaretSec } from './mebraCanli.js';
+import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebraCanli.js';
+import { menuAc, menuKapat, okuyucu } from './mebraEtkilesim.js';
+import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -32,6 +34,14 @@ const IKON = {
   sil: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   kapat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   gonder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  // 118/ekran
+  mik: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+  hoparlor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  diger: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  paylas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>',
+  asagi: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+  yukari: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  asagiOk: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
 };
 // ---------- Düşünme işaretleri: her cevapta rastgele biri (art arda aynısı yok); bitince yıldıza oturur ----------
 let yildizNo = 0;
@@ -81,7 +91,7 @@ function kur() {
     <header class="mb-bas">
       <span class="mb-bas-yer" aria-hidden="true"></span>
       <div class="mb-bas-ad"><b></b><span class="mb-durum"><span class="mb-nokta" aria-hidden="true"></span><span class="mb-durum-yazi">${DURUM_HTML}</span></span></div>
-      <button type="button" class="mb-ikon-d" data-temizle aria-label="Sohbeti temizle" title="Sohbeti temizle">${IKON.sil}</button>
+      <button type="button" class="mb-ikon-d" data-diger aria-haspopup="menu" aria-expanded="false" aria-label="Sohbet seçenekleri" title="Sohbet seçenekleri">${IKON.diger}</button>
       <button type="button" class="mb-ikon-d mb-kapat" data-kapat aria-label="Kapat" title="Kapat">${IKON.kapat}</button>
     </header>
     <div class="mb-akis" data-akis><div class="mb-akis-ic" role="log" aria-live="polite" aria-relevant="additions" aria-label="Sohbet" data-akis-ic></div></div>
@@ -90,6 +100,7 @@ function kur() {
       <form class="mb-giris" data-form>
         <label class="gizli-metin" for="mb-soru">Soru</label>
         <input id="mb-soru" autocomplete="off" enterkeyhint="send" maxlength="400" placeholder="Bir soru yaz…" data-mb-soru>
+        <button type="button" class="mb-mik" aria-label="Sesle sor" aria-pressed="false" title="Sesle sor" data-mb-mik hidden>${IKON.mik}</button>
         <button type="submit" class="mb-gonder" aria-label="Gönder" data-mb-gonder>${IKON.gonder}</button>
       </form>
     </div>`;
@@ -101,6 +112,8 @@ function kur() {
   const girdi = kok.querySelector('[data-mb-soru]');
   const gonder = kok.querySelector('[data-mb-gonder]');
   const durumYazi = kok.querySelector('.mb-durum-yazi');
+  const mik = kok.querySelector('[data-mb-mik]');
+  const diger = kok.querySelector('[data-diger]');
   let mesgul = false, kapaniyor = false, katmanKapat = null, sonCipler = [], hedef = 'kahraman';
   const oturum = new Map(); // mesaj kimliği → { soru, baglamOnce } (bu açılışta sorulanlar; "başka türlü söyle")
 
@@ -381,6 +394,7 @@ function kur() {
     T.yuz('yaziyor'); durumYaz('Yazıyor…'); T.bak(-4, 5);
     const { sr, p } = metinYeri(govde, c.metin);
     await akit(p, c.metin);
+    if (sesliAcik(store.get()) && okur?.ses && !ciddi) okur.oku(c.metin);
     const once = govde.children.length;
     ekler(govde, cevap);
     belirt([...govde.children].slice(once));
@@ -516,6 +530,7 @@ function kur() {
     await perde?.finished.catch(() => {});
     kok.remove();
     kilitBirak(); pisirDurum = null; document.removeEventListener('visibilitychange', gorunurluk);
+    menuKapat(); okur?.birak(); if (dinliyorMu()) sesleYaz(mik, girdi, () => {});
     document.body.classList.remove('mebra-acik');
     dinle();
     ekran = null;
@@ -527,7 +542,42 @@ function kur() {
 
   // ---------- Olaylar ----------
   kok.querySelector('[data-kapat]').addEventListener('click', () => kapat());
-  kok.querySelector('[data-temizle]').addEventListener('click', temizle);
+  // ---------- 118/ekran: sesle sor (js/ses.js; yoksa düğme görünmez) ve sesli okuma (cihazdaki Türkçe ses) ----------
+  const okur = okuyucu();
+  sesDugmeleri({ mik }, { dinle: sesDurumu({ kaynak: sesKaynagi() }).dinle });
+  mik.addEventListener('click', async () => {
+    const durdur = dinliyorMu();
+    if (!durdur && (mesgul || kapaniyor)) return;
+    okur?.dur();
+    const onceBos = !girdi.value.trim();
+    if (!durdur) { durumYaz('Dinliyor…'); mik.setAttribute('aria-pressed', 'true'); mik.setAttribute('aria-label', 'Dinlemeyi durdur'); }
+    const r = await sesleYaz(mik, girdi, () => gonder.classList.toggle('hazir', !!girdi.value.trim()), {
+      // APK'da çevrimdışı paket yoksa telefonun tanıma hizmeti kullanılır: başlıkta söylenir; izin kapalıysa ayar düğmesi
+      satir: (_, tur) => {
+        if (tur === 'internet') durumYaz(['Dinliyor', 'İnternet gerekebilir']);
+        else if (tur === 'izin') bildir(IZIN_NOTU, { eylem: { ad: AYAR_DUGMESI, calistir: () => import('./yonlendir.js').then((m) => m.yonlendir('mikrofon')).catch(() => {}) } });
+      },
+    });
+    if (durdur) return;
+    mik.setAttribute('aria-pressed', 'false'); mik.setAttribute('aria-label', 'Sesle sor');
+    if (!mesgul) durumYaz(null);
+    if (r === 'tamam' && onceBos && girdi.value.trim()) sor(girdi.value);
+    else if (matchMedia('(pointer: fine)').matches) girdi.focus({ preventScroll: true });
+  });
+  function sesliDegistir() {
+    const acik = !sesliAcik(store.get());
+    store.sessiz((s) => tercihYaz(s, 'sesli', acik));
+    if (!acik) okur?.dur();
+    bildir(acik ? 'Cevaplar sesli okunacak' : 'Sesli okuma kapandı');
+  }
+  // Başlıktaki "Sohbet seçenekleri": sesli okuma (cihazda Türkçe ses varsa) ve sohbeti temizle
+  diger.addEventListener('click', () => menuAc({
+    kok, dayanak: diger, acan: diger, etiket: 'Sohbet seçenekleri',
+    ogeler: [
+      ...(okur?.ses ? [{ ad: 'Cevapları sesli oku', ikon: IKON.hoparlor, secili: sesliAcik(store.get()), fn: sesliDegistir }] : []),
+      { ad: 'Sohbeti temizle', ikon: IKON.sil, fn: temizle },
+    ],
+  }));
   kok.addEventListener('keydown', (e) => { if (e.key === 'Escape') kapat(); });
   form.addEventListener('submit', (e) => { e.preventDefault(); sor(girdi.value); });
   girdi.addEventListener('input', () => {
