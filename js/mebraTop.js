@@ -6,7 +6,7 @@ import { store, anahtar } from './store.js';
 import { azHareket, titret } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { suHedefi } from './calc.js';
-import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu, anlik, olayBul } from './mebraHareket.js';
+import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu, anlik, olayBul, tepkiIfadesi } from './mebraHareket.js';
 
 export const BOY = 56; // topun çapı (px)
 export const SURE = { ipucu: 6500, kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
@@ -359,6 +359,23 @@ const TEPKI = {
   },
 };
 const OLAY_TEPKI = { su: 'yudum', ogun: 'tat', tarti: 'onay', hedef: 'sevinc' };
+
+// Başlıktaki top (sohbet): cevap bitince ifade (mebraHareket.tepkiIfadesi) ve varsa cevabın hareketi (mebraEkran RUH).
+// Ciddi konularda ('yumusak') gövde kıpırdamaz: yalnız yumuşak bakış ve yavaş göz kırpma. Anlaşılmayan soruda şaşkın
+// (baş hafif yana), teşekkür ve iltifatta utangaç (gözler aşağı, yanaklar).
+export function tepkiGoster(tepki, { ciddi = false, niyet = '', hareket = '' } = {}) {
+  if (azalt() || !top) return Promise.resolve();
+  const y = tepkiIfadesi(tepki, { ciddi, niyet });
+  if (y) ifade(y, y === 'yumusak' ? 2400 : 1700);
+  if (y === 'yumusak') {
+    gozler?.querySelectorAll('.mb-goz').forEach((g) => g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.15)', offset: 0.45 }, { transform: 'scaleY(.15)', offset: 0.6 }, { transform: 'scaleY(1)' }], { duration: 760, delay: 400, easing: 'ease-in-out' }));
+    return Promise.resolve();
+  }
+  if (hareket && ANTIK[hareket]) return antik(hareket);
+  if (y === 'sasirdi') return oynat(() => oyun.animate([{ transform: 'none' }, { transform: 'rotate(-12deg) translateY(-3px) scale(1.04)', offset: 0.3, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'rotate(-12deg) translateY(-3px) scale(1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 1200 }));
+  if (y === 'utangac') return oynat(() => oyun.animate([{ transform: 'none' }, { transform: 'rotate(8deg) scale(.94)', offset: 0.3 }, { transform: 'rotate(-4deg) scale(.96)', offset: 0.6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }));
+  return Promise.resolve();
+}
 
 // Uygulama olayları: store.dinle ile her değişiklikte bugünün su, öğün ve tartı anlık görüntüsü alınır; farkı tepkiye
 // döner (yeni yayın eklenmedi, veri yalnız okunur). Sohbet açıkken ana sayfa topu tepki vermez. Top bir alt sayfanın

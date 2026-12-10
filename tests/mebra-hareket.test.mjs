@@ -176,3 +176,38 @@ test('uygulama olayları: su → yudum, öğün → tat, tartı → onay, su hed
   assert.equal(H.olayBul({ ...once, gun: '2000-01-01' }, { ...once, su: once.su + 250 }), null, 'gün dönümü');
   assert.equal(H.olayBul(null, once), null);
 });
+
+test('başlıktaki top: tepki ve niyetten ifade; ciddi konuda yumuşak, anlaşılmayanda şaşkın, iltifatta utangaç', () => {
+  assert.equal(H.tepkiIfadesi('mutlu'), 'gulen');
+  assert.equal(H.tepkiIfadesi('goz'), 'gulen');
+  assert.equal(H.tepkiIfadesi('kutlama'), 'gulen');
+  assert.equal(H.tepkiIfadesi('selam'), null, 'selam kendi hareketiyle (el sallar)');
+  assert.equal(H.tepkiIfadesi('yumusak'), 'yumusak');
+  assert.equal(H.tepkiIfadesi('mutlu', { ciddi: true }), 'yumusak', 'ciddi her şeyin önünde');
+  assert.equal(H.tepkiIfadesi(undefined, { niyet: 'bilinmeyen' }), 'sasirdi');
+  assert.equal(H.tepkiIfadesi('kutlama', { niyet: 'sevgi' }), 'utangac');
+  assert.equal(H.tepkiIfadesi(undefined, { niyet: 'kaloriSor' }), null);
+});
+
+test('hareket azaltılmışsa top durağan: hiçbir hareket, tepki ya da olay animasyon başlatmaz', async () => {
+  const T = await import('../js/mebraTop.js');
+  store.sifirla();
+  store.guncelle((s) => { s.profil.kurulum = true; s.mebra = { ipucuKapali: true }; });
+  azalt = true;
+  sayac.animate = 0;
+  T.mebraTopuKur(true, { rota: 'bugun' });
+  assert.equal(T.T.durum, 'kose', 'tur yok, doğrudan köşe');
+  for (const a of T.ANTIKLER) await T.antik(a);
+  for (const t of ['mutlu', 'goz', 'kutlama', 'selam', 'yumusak']) await T.tepkiGoster(t, { hareket: 'zipla' });
+  await T.tepkiGoster(undefined, { niyet: 'bilinmeyen' });
+  const b = anahtar();
+  store.guncelle((s) => { s.gunler[b] = { ogun: { kahvalti: [{ ad: 'Simit', kcal: 280 }], ogle: [], aksam: [], ara: [] }, su: 250, hareket: [], adim: 0 }; });
+  T.suzul(); T.kirp(); T.bas?.();
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(sayac.animate, 0, `${sayac.animate} animasyon başladı`);
+  assert.equal(T.oynuyor(), false);
+  // Sağlama: hareket açıkken aynı çağrı gerçekten animasyon başlatır
+  azalt = false;
+  await T.antik('zipla');
+  assert.ok(sayac.animate > 0);
+});

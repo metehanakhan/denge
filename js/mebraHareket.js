@@ -137,6 +137,18 @@ export function olayBul(once, simdi) {
   return null;
 }
 
+// ---------- Başlıktaki top (sohbette): cevabın tepki alanı ve niyetinden yüz ifadesi ----------
+// Yalnız var olan tepki değerleri (mutlu, goz, kutlama, selam, yumusak) ve niyet adları okunur; cevaplara dokunulmaz.
+const TEPKI_YUZ = { mutlu: 'gulen', goz: 'gulen', kutlama: 'gulen', yumusak: 'yumusak' };
+const UTANGAC = new Set(['tesekkur', 'iltifat', 'sevgi']);
+const SASKIN = new Set(['bilinmeyen', 'belirsiz']);
+export function tepkiIfadesi(tepki, { ciddi = false, niyet = '' } = {}) {
+  if (ciddi || tepki === 'yumusak') return 'yumusak';
+  if (UTANGAC.has(niyet)) return 'utangac';
+  if (SASKIN.has(niyet)) return 'sasirdi';
+  return TEPKI_YUZ[tepki] || null;
+}
+
 // ---------- Dokunuş ----------
 export const UZUN_BAS = 450; // ms: gıdıklanma
 export const SURUKLE_ESIK = 8; // px: bu kadar kayan basış sürüklemedir
