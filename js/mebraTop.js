@@ -3,10 +3,10 @@
 // (.claude/taslak/kiloa-top/top.html). app.js açılışta yükler; sohbet ekranı (mebraEkran.js) tembel gelir.
 // Hareket azaltılmışsa top durağandır: tur, süzülme, oyunlar ve göz kırpma yok; uçuşlar anında.
 import { store, anahtar } from './store.js';
-import { azHareket } from './ui.js';
+import { azHareket, titret } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { suHedefi } from './calc.js';
-import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik } from './mebraHareket.js';
+import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu } from './mebraHareket.js';
 
 export const BOY = 56; // topun çapı (px)
 export const SURE = { ipucu: 6500, kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
@@ -22,7 +22,7 @@ const IPUCU_GUN = 3, IPUCU_ARA_DK = 60;
 
 let top = null, kap, ic, oyun, gozler, golge, hale, dugme, ipucu;
 let konum = { x: 0, y: 0, s: 1 };
-// durum: 'gizli' | 'tur' | 'kose' | 'gezinti' | 'kahraman' | 'baslik' | 'ucus'
+// durum: 'gizli' | 'tur' | 'kose' | 'gezinti' | 'kahraman' | 'baslik' | 'ucus' | 'surukle' | 'donus' (118: parmakta / yayla köşeye)
 export const T = { durum: 'gizli', mesgul: false, bakisKilit: false, sohbet: false, gorunur: false, turBitti: false };
 const azalt = () => azHareket();
 const sure = (ms) => (azalt() ? 1 : ms);
@@ -316,6 +316,89 @@ export function antik(ad) {
   return oynat(ANTIK[ad]);
 }
 export const oynuyor = () => !!aktif;
+
+// ---------- 118/hareket: dokunma tepkileri (boşta havuzunda değil) ----------
+const TEPKI = {
+  // Uzun basış: gıdıklanır, kıkırdar (gülen gözler, yanaklar, hızlı küçük sallantı)
+  gidikla: () => {
+    ifade('gulen', 1300); titret(8);
+    golge.animate([1, 0.85, 1, 0.85, 1, 0.9, 1].map((s) => ({ transform: `scale(${s})` })), { duration: 1100 });
+    return oyun.animate(Array.from({ length: 11 }, (_, i) => ({ transform: i === 0 || i === 10 ? 'none' : `translateY(${i % 2 ? -4 : 0}px) rotate(${(i % 2 ? 1 : -1) * (10 - i)}deg) scale(${i % 2 ? '.97,1.03' : '1.05,.95'})` })), { duration: 1100, easing: 'ease-in-out' });
+  },
+  // Hızlı ardışık dokunuş: başı döner (gözler iki tur döner, gövde sönümlenerek sallanır)
+  sersem: () => {
+    ifade('sersem', 1500);
+    gozler.animate(Array.from({ length: 17 }, (_, i) => ({ translate: `${(Math.cos((i * Math.PI) / 4) * 12).toFixed(1)}% ${(Math.sin((i * Math.PI) / 4) * 12).toFixed(1)}%` })), { duration: 1400 });
+    return oyun.animate([0, 12, -10, 8, -6, 4, -2, 0].map((d) => ({ transform: `rotate(${d}deg) translateX(${(d / 3).toFixed(1)}px)` })), { duration: 1400, easing: 'ease-in-out' });
+  },
+  // Oyun anındaki tek dokunuş: "dıt" diye yassılır
+  boop: () => { kirp(); return oyun.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: 0.3 }, { transform: 'scale(.95,1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 280, easing: 'ease-out' }); },
+};
+// Kullanıcının dokunuşu önceliklidir: oynayan boşta hareket yerinde kesilir
+function oyunDurdur() { [oyun, golge, gozler, kap, hale].forEach((e) => e?.getAnimations?.().forEach((a) => a.cancel())); ifade(null); }
+
+// Dokunuş: tek dokunuş sohbeti açar (click; klavye de). Uzun basış (≥ 450 ms) gıdıklanma; kayan basış sürükleme,
+// bırakınca yaylı fizikle köşeye döner. Gıdıklanma ya da sürüklemeden sonraki 1,5 sn "oyun anı": dokunuşlar sohbet
+// açmaz, top yassılır; üç hızlı dokunuşta başı döner. Hareket azaltılmışsa yalnız tek dokunuş vardır.
+let basis = null, yut = false, oyunSonu = 0, dokunuslar = [], surukKare = 0;
+function dokunBasla(e) {
+  yut = false;
+  if (azalt() || T.durum !== 'kose' || T.sohbet || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const t = performance.now();
+  basis = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - konum.x, dy: e.clientY - konum.y, iz: [{ x: e.clientX, y: e.clientY, t }], tur: 'bekle' };
+  try { dugme.setPointerCapture(e.pointerId); } catch { /* desteklenmiyor */ }
+  basis.zaman = setTimeout(() => {
+    if (basis?.tur !== 'bekle') return;
+    basis.tur = 'uzun'; oyunSonu = performance.now() + OYUN_PENCERE + 1100;
+    oyunDurdur(); oynat(TEPKI.gidikla);
+  }, UZUN_BAS);
+}
+function dokunKay(e) {
+  if (!basis || e.pointerId !== basis.id) return;
+  basis.iz.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+  if (basis.iz.length > 12) basis.iz.shift();
+  if (basis.tur !== 'surukle' && Math.hypot(e.clientX - basis.x0, e.clientY - basis.y0) >= SURUKLE_ESIK) {
+    clearTimeout(basis.zaman); basis.tur = 'surukle';
+    oyunDurdur(); suzmeDur(); ipucuGizle();
+    T.durum = 'surukle'; T.bakisKilit = true; top.classList.add('tutuldu'); ifade('sasirdi', 60000);
+  }
+  if (basis.tur === 'surukle' && !surukKare) surukKare = requestAnimationFrame(() => {
+    surukKare = 0;
+    if (!basis) return;
+    const p = basis.iz.at(-1), v = hizBul(basis.iz);
+    const { x, y } = sinirla(p.x - basis.dx, p.y - basis.dy, genislik(), innerHeight, BOY);
+    bak(Math.max(-7, Math.min(7, v.x / 120)), Math.max(-6, Math.min(6, v.y / 120)));
+    yerlestir(x, y, 1.1);
+  });
+}
+function dokunBit(e) {
+  if (!basis || e.pointerId !== basis.id) return;
+  const b = basis; basis = null; clearTimeout(b.zaman);
+  const t = performance.now();
+  if (b.tur === 'surukle') { yut = true; oyunSonu = t + OYUN_PENCERE; birak(b); return; }
+  if (b.tur === 'uzun') { yut = true; return; }
+  if (e.type === 'pointercancel') return;
+  if (t < oyunSonu) {
+    yut = true; oyunSonu = t + OYUN_PENCERE;
+    dokunuslar = [...dokunuslar.filter((x) => t - x <= SERSEM.ms), t];
+    if (sersemMi(dokunuslar, t)) { dokunuslar = []; oyunSonu = t + OYUN_PENCERE + 1400; oyunDurdur(); oynat(TEPKI.sersem); }
+    else if (!aktif) oynat(TEPKI.boop);
+  } else dokunuslar = [t];
+}
+// Bırakınca: parmağın hızıyla yaylı dönüş (js/mebraHareket.js yayYolu; küçük adımlı yay, kareler tek animasyon)
+async function birak(b) {
+  const hedef = kose();
+  T.durum = 'donus'; dugmeGuncelle(); top.classList.remove('tutuldu');
+  ifade('gulen', 900);
+  const { kareler, ms } = yayYolu({ x: konum.x, y: konum.y }, hizBul(b.iz), hedef);
+  const n = Math.max(1, kareler.length - 1);
+  const a = top.animate(kareler.map((p, i) => ({ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${(1 + 0.1 * (1 - i / n) ** 2).toFixed(3)})` })), { duration: Math.max(ms, 200), fill: 'forwards' });
+  await bitti(a);
+  yerlestir(hedef.x, hedef.y, 1); a.cancel();
+  bak(0, 0); kirp(); T.bakisKilit = false;
+  if (T.durum === 'donus') { T.durum = 'kose'; suzul(); }
+  dugmeGuncelle();
+}
 // 118/hareket: saate ve güne göre ruh hâli (veriyi yalnız okur). Sabah enerjik, gece uykulu; su hedefi tamam ve kayıt
 // varsa neşeli; günlerdir öğün yazılmadıysa meraklı. Köşedeyken yüzde de görünür (data-ruh).
 export function ruhBul(simdi = new Date()) {
@@ -420,15 +503,21 @@ function olustur() {
   ipucu.className = 'mb-ipucu';
   ipucu.hidden = true;
   document.body.append(top, ipucu, dugme);
-  dugme.addEventListener('click', () => sohbetiAc());
-  dugme.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !T.mesgul && T.durum === 'kose') antik('salla'); });
+  // Klavyeyle (Enter/Boşluk) gelen click'in detail'i 0'dır: her zaman açar. Uzun basış, sürükleme ve oyun anı dokunuşu açmaz.
+  dugme.addEventListener('click', (e) => { const y = yut; yut = false; if (y && e.detail !== 0) return; sohbetiAc(); });
+  dugme.addEventListener('pointerdown', dokunBasla);
+  dugme.addEventListener('pointermove', dokunKay);
+  dugme.addEventListener('pointerup', dokunBit);
+  dugme.addEventListener('pointercancel', dokunBit);
+  dugme.addEventListener('contextmenu', (e) => e.preventDefault());
+  dugme.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !T.mesgul && T.durum === 'kose' && !aktif) antik('salla'); });
   ipucu.addEventListener('click', () => { const q = ipucuSoru; ipucuGizle(); sohbetiAc({ soru: q }); });
   addEventListener('pointermove', izle, { passive: true });
   addEventListener('pointerdown', (e) => { if (T.durum === 'tur') turKes = true; izle(e); }, { passive: true });
   let kayZaman = 0;
   addEventListener('scroll', () => {
     if (T.durum === 'tur') turKes = true;
-    if (T.sohbet) return;
+    if (T.sohbet || T.durum === 'surukle') return;
     top.classList.add('kayiyor'); ipucuGizle();
     clearTimeout(kayZaman); kayZaman = setTimeout(() => top.classList.remove('kayiyor'), 320);
   }, { passive: true });
@@ -441,7 +530,7 @@ function dugmeGuncelle() {
   if (!dugme) return;
   const k = kose();
   dugme.style.transform = `translate(${k.x}px, ${k.y}px)`;
-  dugme.hidden = !(T.gorunur && T.durum === 'kose' && !T.sohbet);
+  dugme.hidden = !(T.gorunur && (T.durum === 'kose' || T.durum === 'surukle') && !T.sohbet);
 }
 export { dugmeGuncelle };
 

@@ -111,3 +111,38 @@ test('gün → ruh: su hedefi tamam ve kayıt varsa neşeli, günlerdir öğün 
   H.gunDurumu(store.get(), b, 2500); H.anlik(store.get(), b, 2500);
   assert.equal(JSON.stringify(store.get()), once2, 'veri yalnız okunur');
 });
+
+test('dokunuş: kısa dokunuş, uzun basış (≥ 450 ms) ve sürükleme ayrılır; 1,2 sn içinde 3 dokunuş başı döndürür', () => {
+  assert.equal(H.dokunusTuru(120, 2), 'dokun');
+  assert.equal(H.dokunusTuru(449, 0), 'dokun');
+  assert.equal(H.dokunusTuru(450, 3), 'uzun');
+  assert.equal(H.dokunusTuru(200, 8), 'surukle');
+  assert.equal(H.dokunusTuru(900, 30), 'surukle', 'kayan uzun basış sürüklemedir');
+  assert.equal(H.sersemMi([1000, 1400], 1500), false);
+  assert.equal(H.sersemMi([1000, 1400, 1900], 1900), true);
+  assert.equal(H.sersemMi([0, 1400, 1900], 1900), false, 'eski dokunuş sayılmaz');
+});
+
+test('sürükleyip bırakınca: yaylı yol köşeye oturur, bir kez hafifçe geçer, küçük adımlarla ve 1,6 sn içinde', () => {
+  const kose = { x: 338, y: 760 };
+  for (const [bas, hiz] of [[{ x: 60, y: 200 }, { x: 0, y: 0 }], [{ x: 200, y: 500 }, { x: 2400, y: -900 }], [{ x: 330, y: 755 }, { x: 0, y: 0 }], [{ x: 5, y: 860 }, { x: -1800, y: 600 }]]) {
+    const { kareler, ms } = H.yayYolu(bas, hiz, kose);
+    assert.deepEqual(kareler.at(-1), kose, 'son kare tam köşe');
+    assert.deepEqual(kareler[0], bas, 'ilk kare parmağın bıraktığı yer');
+    assert.ok(ms <= 1700 && ms > 0, `süre ${ms}`);
+    const sondan = kareler.at(-2);
+    assert.ok(Math.hypot(sondan.x - kose.x, sondan.y - kose.y) < 2, 'son karede sıçrama yok');
+    const mesafe = Math.hypot(bas.x - kose.x, bas.y - kose.y);
+    // Yay: köşeyi en çok mesafenin %20'si kadar geçer (hızsız bırakışta); hızlı fırlatmada da ekrandan uçmaz
+    const gecis = Math.max(...kareler.map((p) => (p.x - kose.x) * Math.sign(kose.x - bas.x || 1)));
+    if (!hiz.x && !hiz.y) assert.ok(gecis <= mesafe * 0.2 + 0.5, `geçiş ${gecis.toFixed(1)} / ${mesafe.toFixed(0)}`);
+    for (const p of kareler) assert.ok(Math.abs(p.x) < 1500 && Math.abs(p.y) < 2000);
+  }
+  // Hızsız uzaktan bırakış az sönümlü: köşeyi en az bir kez geçer (yay hissi)
+  const { kareler } = H.yayYolu({ x: 60, y: 200 }, { x: 0, y: 0 }, kose);
+  assert.ok(kareler.some((p) => p.y > kose.y + 1), 'hafif geçiş var');
+  assert.deepEqual(H.sinirla(-40, 2000, 412, 915, 56), { x: 4, y: 855 });
+  assert.deepEqual(H.hizBul([{ x: 0, y: 0, t: 0 }, { x: 50, y: 0, t: 50 }]), { x: 1000, y: 0 });
+  const h = H.hizBul([{ x: 0, y: 0, t: 0 }, { x: 900, y: 0, t: 100 }]);
+  assert.equal(Math.round(Math.hypot(h.x, h.y)), 2500, 'hız sınırlı');
+});

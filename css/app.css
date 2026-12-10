@@ -3571,3 +3571,7 @@ body.mebra-acik { overflow: hidden; }
 .mb-top[data-ruh="neseli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-yanaklar { opacity: .5; }
 .mb-top[data-ruh="merakli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-gozler { translate: 0 -8%; transition: translate .3s; }
 .mb-top[data-ruh="merakli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-goz:first-child { height: 27%; }
+/* Sürükleme: top parmakta biraz büyür, gölgesi yerde kalıp küçülür; düğme sayfayı kaydırmaz (yalnız topun üstünde) */
+.mb-top-dugme { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mb-top.tutuldu { z-index: 63; }
+.mb-top.tutuldu .mb-golge { transform: translateY(10px) scale(.72); opacity: .45; transition: transform .2s, opacity .2s; }
