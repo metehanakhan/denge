@@ -704,6 +704,71 @@ function wHedefKiyafet(w) {
 }
 
 const KARTLAR = { hedefKiyafet: wHedefKiyafet, ders: wDers, disarida: wDisarida, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+
+// ==== 118/bilgi: bilgi cevabı (alan, isteğe bağlı hesap satırları, kaynak) ve karşılaştırma kartları (js/mebraBilgi.js) ====
+// Bilgi: konunun alanı ve kaynağı küçük satırda; formül konularında yöntem → sonuç satırları (sayılar calc.js'ten hazır gelir).
+function wBilgiKonu(w) {
+  if (!w.kaynak) return null;
+  const k = el('div', 'mb-w mb-w-bilgi');
+  if (w.satirlar?.length) {
+    const l = el('dl', 'mb-ozet-liste');
+    for (const [ad, deger] of w.satirlar) { const r = el('div', 'mb-ozet-satir'); r.append(el('dt', '', ad), el('dd', '', deger)); l.append(r); }
+    k.append(l);
+    belirt(l.children, 60);
+  }
+  const alt = el('p', 'mb-bilgi-kaynak');
+  alt.append(el('b', '', w.alan || 'Bilgi'), el('span', '', `Kaynak: ${w.kaynak}`));
+  k.append(alt);
+  return k;
+}
+// Karşılaştırma: iki besin yan yana; "100 g" ve "Porsiyon" arasında geçiş; her satırda iki çubuk (büyük olan dolu).
+// Sayılar foods.js'ten (mebraBilgi.karsilastirma); yargı yok, yalnız değerler (sade yorum mesaj metninde).
+const KARS_SATIR = [['k', 'Kalori', 'kcal'], ['p', 'Protein', 'g'], ['l', 'Lif', 'g'], ['s', 'Sodyum', 'mg']];
+const kSayi = (x) => (typeof x === 'number' ? sayi(x) : String(x));
+const kDeger = (x) => (typeof x === 'number' ? x : Number(String(x).replace(/\./g, '').replace(',', '.')) || 0);
+function wKarsilastir(w) {
+  if (!w.a || !w.b) return null;
+  const k = el('div', 'mb-w mb-w-kars');
+  const ayni = w.a.birim === w.b.birim;
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', 'Yan yana'));
+  const sec = el('div', 'mb-kars-sec'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Ölçü');
+  const d100 = el('button', '', ayni ? w.a.birim : '100 g / ml'), dPor = el('button', '', 'Porsiyon');
+  for (const d of [d100, dPor]) { d.type = 'button'; sec.append(d); }
+  bas.append(sec);
+  const ust = el('div', 'mb-kars-ust');
+  const ad = (z, i) => { const s = el('div', `mb-kars-ad mb-kars-${i}`); s.append(el('i'), el('b', '', z.ad), el('span', 'mb-w-alt', '')); return s; };
+  const adA = ad(w.a, 'a'), adB = ad(w.b, 'b');
+  ust.append(adA, adB);
+  const govde = el('div', 'mb-kars-govde');
+  const satirlar = KARS_SATIR.map(([anah, etiket, birim]) => {
+    const r = el('div', 'mb-kars-satir');
+    const hucre = (i) => { const h = el('div', `mb-kars-h mb-kars-${i}`); const c = el('span', 'mb-kars-cubuk'); c.append(el('i')); h.append(el('b'), c); return h; };
+    const ha = hucre('a'), hb = hucre('b');
+    r.append(el('span', 'mb-kars-et', `${etiket} (${birim})`), ha, hb);
+    govde.append(r);
+    return { anah, ha, hb };
+  });
+  const goster = (mod) => {
+    d100.setAttribute('aria-pressed', String(mod === 'yuz')); dPor.setAttribute('aria-pressed', String(mod === 'por'));
+    adA.lastChild.textContent = mod === 'por' ? w.a.por.ad : w.a.birim;
+    adB.lastChild.textContent = mod === 'por' ? w.b.por.ad : w.b.birim;
+    for (const { anah, ha, hb } of satirlar) {
+      const va = w.a[mod][anah], vb = w.b[mod][anah];
+      const na = kDeger(va), nb = kDeger(vb), en = Math.max(na, nb) || 1;
+      ha.firstChild.textContent = kSayi(va); hb.firstChild.textContent = kSayi(vb);
+      const doldur = () => { ha.lastChild.firstChild.style.width = `${Math.round((na / en) * 100)}%`; hb.lastChild.firstChild.style.width = `${Math.round((nb / en) * 100)}%`; };
+      if (azalt()) doldur(); else requestAnimationFrame(() => requestAnimationFrame(doldur));
+    }
+  };
+  d100.addEventListener('click', () => goster('yuz'));
+  dPor.addEventListener('click', () => goster('por'));
+  goster('yuz');
+  k.append(bas, ust, govde, el('span', 'mb-w-alt', w.kaynak || ''));
+  belirt(govde.children, 70);
+  return k;
+}
+Object.assign(KARTLAR, { bilgiKonu: wBilgiKonu, karsilastir: wKarsilastir });
+// ==== /118/bilgi ====
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

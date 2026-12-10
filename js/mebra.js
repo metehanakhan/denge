@@ -26,6 +26,7 @@ import { besinDeger } from './calc.js';
 import * as A from './mebraAnlar.js'; // 1.17 (117/beden): hedef kıyafet, kutlama anları, ruh hâli
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
+import * as BL from './mebraBilgi.js'; // 1.18 (118/bilgi): bilgi bankası ve karşılaştırma
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -279,6 +280,9 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Mini dersler (js/mebraDers.js): "bana bir şey öğret", "bugünün dersi", "mini ders", "tuz dersi"; dersin ardından "devamı"
   if (baglam.ders && DERS_DEVAM.test(v.n)) return sonuc_('dersDevam', { takip: false });
   if (!/(^| )tarif/.test(v.n) && !TARIF_ISTEK.test(v.n)) { const di = dersIstegi(v.n); if (di) return sonuc_('ders', { takip: false, ders: di }); }
+  // ==== 118/bilgi: karşılaştırma ("muz mu elma mı", "ayran mı kola mı"): iki besin foods.js'ten yan yana ====
+  if (!(p.yemeSinyali >= ESIK)) { const kr = BL.karsilastirmaBul(v.n, besinBul); if (kr) return sonuc_('karsilastir', { takip: false, kars: kr }); }
+  // ==== /118/bilgi ====
   // Dışarıda yemek ("kebapçıdayım, ne yesem", "restorandayım", "fast food yiyeceğim"): mekân türüne göre hafif seçimler.
   // Kalori ve tarif soruları buraya gelmez ("Adana kebap kaç kalori", "kebap tarifi"); mekân sorulduysa tek kelime yeter.
   // Geçmiş zaman ("kebapçıda adana yedim"): yemek tanındıysa yukarıda yazarak kayda gitti; tanınmadıysa o mekânın
@@ -288,6 +292,11 @@ export function anla(metin, baglam = {}, s = store.get()) {
     const mekan = mekanBul(v.n, { gevsek: baglam.bekleyen === 'disarida' && v.t.length <= 3 });
     if (gecmis ? mekan : (mekan || disaridaCumlesi(v.n))) return sonuc_('disarida', { mekan, takip: false, gecmis });
   }
+  // ==== 118/bilgi: bilgi bankası (js/mebraBilgi.js). Güçlü ve özgül eşleşme mevcut genel niyetlerden önce gelir; kavram
+  // niyetleri (kalori, açık, TDEE, BMR, taban, makro, sodyum, su tutma, durgunluk) ve güvenlik korunur (BL.bilgiKarari) ====
+  if (baglam.niyet === 'bilgi' && baglam.bilgi && /^(baska|bir tane daha|bi tane daha|baska bir bilgi|baska bilgi|baska bir sey soyle|devam|daha|bir daha)$/.test(v.n)) { const y = BL.sonrakiKonu(baglam.bilgi); if (y) return sonuc_('bilgi', { takip: true, bilgi: { id: y.id } }); }
+  { const bk = BL.bilgiKarari(v.n, p, { esik: ESIK }); if (bk) return sonuc_('bilgi', { takip: false, bilgi: bk }); }
+  // ==== /118/bilgi ====
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
   if (/(^| )baska (tur|cesit)/.test(v.n)) return sonuc_('tarifBaska', { turSor: true });
@@ -356,6 +365,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Zamanla kısa takip ama önceki konu zamanla sorulamıyor: yarın → günün planı, dün → dünün öğünleri
   if (zaman && v.t.length <= 4 && baglam.niyet && !niyet) return { niyet: zaman === 'dun' ? 'ogunDurum' : 'bugunNe', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman: zaman === 'hafta' ? null : zaman };
   if (baglam.niyet === 'kacKalori' && v.t.length <= 5 && besinBul(v.n)) return { niyet: 'kacKalori', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
+  { const bk = BL.bilgiKarari(v.n, p, { gec: true, esik: ESIK }); if (bk) return { niyet: 'bilgi', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, bilgi: bk }; } // 118/bilgi: yedek
   if (puan >= 2) return { niyet: 'belirsiz', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   return { niyet: 'bilinmeyen', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
 }
@@ -1515,6 +1525,28 @@ const CEVAP = {
 Object.assign(CEVAP, A.HEDEF_CEVAP, A.RUH_CEVAP);
 Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu', ruhSor: 'gun', ruhKaydi: 'gun', ruhOzet: 'gun' });
 Object.assign(ORNEK, A.HEDEF_ORNEK, A.RUH_ORNEK);
+// ==== 118/bilgi: bilgi bankası ve karşılaştırma cevapları (js/mebraBilgi.js; kartlar bilgiKonu, karsilastir) ====
+Object.assign(CEVAP, {
+  bilgi(s, a, X) {
+    const r = BL.bilgiCevabi(a.bilgi.id, s, { sec: (l) => X.sec(`bilgi:${a.bilgi.id}`, l) });
+    const ey = r.e === 'suEkle' ? E.suEkle(s.profil.bardak || 250) : r.e && E[r.e] ? E[r.e] : r.tibbi ? E.saglik : null;
+    const adim = ['Bilgi bankamda aradım', `Konuyu buldum: ${r.alanAd.toLocaleLowerCase('tr')}`];
+    if (r.alan === 'formul') adim.push('Profilindeki değerlerle hesapladım');
+    if (r.tibbi) adim.push('Teşhis koymadığım için doktora yönlendiriyorum');
+    adim.push('Kaynağını ekledim');
+    return C(r.metin, { w: { tip: 'bilgiKonu', alan: r.alanAd, kaynak: r.kaynak, ...(r.satirlar?.length ? { satirlar: r.satirlar.map(([x, y]) => [x, birimBag(y)]) } : {}) },
+      ciplar: r.cip, eylemler: ey ? [ey] : [], adimlar: adim, tepki: r.tibbi ? 'yumusak' : null, bilgiId: r.id });
+  },
+  karsilastir(s, a) {
+    const r = BL.karsilastirma(a.kars[0], a.kars[1], { kayit: kayitModu(s.profil) });
+    const yan = (z) => ({ ad: z.ad, birim: z.birim, yuz: z.yuz, por: z.por });
+    return C(`${r.A.ad} ile ${r.B.ad} yan yana. ${r.yorum}`, { w: { tip: 'karsilastir', a: yan(r.A), b: yan(r.B), kaynak: r.kaynak },
+      adimlar: ['Besin listemde iki yiyeceği buldum', '100 g ve porsiyon değerlerini hesapladım', 'Protein ve lifi karşılaştırdım'], ciplar: [`${r.A.ad} kaç kalori?`, `${r.B.ad} kaç kalori?`, 'Ne pişireyim?'] });
+  },
+});
+Object.assign(ALAN, { bilgi: 'bilgi', karsilastir: 'bilgi' });
+Object.assign(ORNEK, { bilgi: 'Gece yemek kilo aldırır mı?', karsilastir: 'Bulgur mu pirinç mi?' });
+// ==== /118/bilgi ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -1606,6 +1638,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     neden: sonuc.neden || (sonuc.niyet === 'nedenOneri' ? baglam.neden || null : null),
     // Son mini ders: hemen ardından yazılan "devamı" için
     ders: sonuc.dersNo || null,
+    bilgi: sonuc.bilgiId || null, // 118/bilgi: son bilgi konusu ("başka" aynı alandan sıradakini getirir)
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
