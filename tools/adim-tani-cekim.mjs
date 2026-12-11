@@ -36,25 +36,27 @@ const EKLENTI = (ayar) => `
     queryWorkouts: async () => ({ workouts: [] }), saveSample: async () => ({}),
   };
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Health } };
-  const { store } = await import('/js/store.js');
+  const { store, anahtar } = await import('/js/store.js');
   store.guncelle((s) => { s.hc = { ...(s.hc || {}), bagli: true, izin: ['steps', 'weight'] }; ${ayar.once || ''} });
   if (ayar.esitle) await (await import('/js/saglikbag.js')).hcSenkron();`;
 
 const TANI = `(await import('/js/hcEkran.js')).hcAc({ adimTani: true }); await new Promise((r) => setTimeout(r, 1500));
   document.querySelector('.sayfa .adim-tani')?.scrollIntoView({ block: 'start' });`;
+// Demo verisinde bugünün adımı elle girilmiş sayılır; "yolunda" durumu için bugün boşaltılır (Health Connect doldurur)
+const BUGUN_BOS = `const g = s.gunler[anahtar()]; if (g) { g.adim = 0; delete g.adimKaynak; delete g.adimHc; }`;
 const YERLER = [
-  { id: 'tani-yolunda', ac: EKLENTI({ kaynaklar: { 'com.huawei.health': 6200, 'com.google.android.apps.fitness': 5900 }, esitle: true }) + TANI },
+  { id: 'tani-yolunda', ac: EKLENTI({ kaynaklar: { 'com.huawei.health': 6200, 'com.google.android.apps.fitness': 5900 }, esitle: true, once: BUGUN_BOS }) + TANI },
   { id: 'tani-izin-yok', ac: EKLENTI({ kaynaklar: { 'com.huawei.health': 6200 }, izin: ['weight'] }) + TANI },
-  { id: 'tani-kayit-yok', ac: EKLENTI({ kaynaklar: {}, esitle: true }) + TANI },
+  { id: 'tani-kayit-yok', ac: EKLENTI({ kaynaklar: {}, esitle: true, once: BUGUN_BOS }) + TANI },
   { id: 'tani-web', ac: TANI },
-  { id: 'kart-onu-kullan', rota: 'bugun', ac: EKLENTI({ kaynaklar: { 'com.huawei.health': 7400 }, esitle: true, once: `const { anahtar } = await import('/js/store.js'); const g = s.gunler[anahtar()]; if (g) { g.adim = 3000; delete g.adimKaynak; }` })
+  { id: 'kart-onu-kullan', rota: 'bugun', ac: EKLENTI({ kaynaklar: { 'com.huawei.health': 7400 }, esitle: true, once: `const g = (s.gunler[anahtar()] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [] }); g.adim = 3000; delete g.adimKaynak; delete g.adimHc;` })
     + `; await new Promise((r) => setTimeout(r, 600)); document.querySelector('[data-adim-kutu]')?.scrollIntoView({ block: 'center' });` },
 ];
 
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
 const { js, git, boyut } = t;
 let n = 0;
-for (const tema of ['koyu', 'acik']) for (const y of YERLER.filter((x) => !process.argv[2] || x.id === process.argv[2])) {
+for (const tema of ['koyu', 'acik']) for (const y of YERLER.filter((x) => !process.argv[2] || process.argv[2].split(',').includes(x.id))) {
   await boyut(412, 915, 2, true);
   await git(`/?h=${++n}#/daha`); await bekle(400);
   await js(`delete window.Capacitor`);

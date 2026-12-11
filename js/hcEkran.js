@@ -55,7 +55,7 @@ function taniBolumu(t, yorum) {
       ${satirT('Sağlık eklentisi', null, apk ? `Sürüm ${esc(t.eklentiSurum || '?')}` : 'Web sürümünde yok', iyiRozet(apk))}
       ${apk ? satirT('Health Connect', null, t.hc?.hazir ? 'Telefonda hazır' : /update/i.test(t.hc?.neden || '') ? 'Güncellenmeli (Play Store)' : 'Yok ya da kapalı', iyiRozet(t.hc?.hazir, 'hazır', 'sorun')) : ''}
       ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı · Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
-      ${adimIzin ? satirT('Adım izni', null, izinler, iyiRozet(adimIzin.var)) : ''}
+      ${adimIzin ? satirT('Okuma izinleri', null, izinler, iyiRozet(adimIzin.var, 'adım var', 'adım yok')) : ''}
       ${t.gecmisIzin ? satirT('30 günden eski veri izni', null, t.gecmisIzin === 'desteklenmiyor' ? 'Bu Health Connect sürümünde yok' : t.gecmisIzin === 'var' ? 'Verildi' : 'Verilmedi (adım için gerekmez)') : ''}
       ${apk ? satirT('Son eşitleme', zamanYaz(t.sonSenk)) : ''}
       ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? ` · ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}

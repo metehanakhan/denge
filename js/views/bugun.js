@@ -51,7 +51,7 @@ function adimKutusu(tarih = anahtar()) {
   // K8: elle girilen adımda kaynak satırı yok (yalnız saat / Health Connect kaynağı yazılır)
   // 118/adim: elle girilmiş günde Health Connect farklı sayıyorsa ikisi de görünür, tek dokunuşla onunkine geçilir
   const hcFarkli = adim && /^elle/i.test(kaynak || '') && g?.adimHc > 0 && g.adimHc !== adim;
-  if (hcFarkli) alt = `<span class="kutu-not">Elle girdin · Health Connect ${sayi(g.adimHc)}</span><button class="kutu-eylem" data-adim-hc>Onu kullan</button>`;
+  if (hcFarkli) alt = `<span class="kutu-not">Elle girdin ·<wbr> Health&nbsp;Connect&nbsp;${sayi(g.adimHc)}</span><button class="kutu-eylem" data-adim-hc>Onu kullan</button>`;
   else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
   // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
   else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
