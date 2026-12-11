@@ -63,6 +63,9 @@ Kartlar `js/mebraKart.js` içindedir. Cevap nesnesindeki `w.tip` alanı hangi ka
 | `kalori`, `bilgi`, `zafer` | Kalan kalori, kavram açıklaması, kutlama. |
 | `disarida` (1.17) | Mekânın 3–4 hafif seçimi, en hafiften: kcal, protein, porsiyon ipucu, "Sığar / Biraz aşar / Fazla gelir" rozeti. Dokununca `yazKayit` onay kartı gelir. |
 | `ders` (1.17) | Mini dersin başlığı ve "Ders n / 15". "Devamı" kalan cümleleri ve "Bugün dene" satırını açar; açık kalır. |
+| `oyun` (1.18) | Oyun sorusu: başlık, "Soru n / 5", ilerleme noktaları (doğru, yarım, yanlış, sıradaki), önceki cevabın geri bildirimi, soru ve 2 ya da 4 seçenek düğmesi. Düğme cevabı sohbete yazar. Tur sonunda skor sayarak büyür, en iyi skor ve yeni rekor yazılır. |
+| `meydan` (1.18) | 7 günlük meydan okuma: 7 gün topu (tamam dolu, bugün kesikli), bugünkü ölçü; teklifte "Kabul et". İlerleme yalnız gün kayıtlarından okunur, başka ekranda yazılınca kart yenilenir. Bitince kutlama ışığıyla bir kez kutlanır. |
+| `nefes` (1.18) | Kutu nefesi (4-4-4-4, 4 tur, yaklaşık 1 dakika): büyüyüp küçülen daire, faz adı, saniye sayacı, Başlat / Durdur. Hareket azaltılmışsa daire durur, yalnız metin sayaç. Mola modunda 5 dakikalık zamanlayıcı ve "Yürüyüşü kaydet (5 dk)". |
 
 "Neden?" çipi (1.17): öneri veren cevabın altında küçük bir düğmedir. Yalnız cevabı üreten fonksiyon gerekçe kaydı
 (`neden`) bıraktıysa çıkar. Dokununca "Neden?" sorulur ve gerekçe o kayıttan yazılır. Bir kez açılır.
@@ -123,6 +126,19 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
       gelir. Bugünün dersi program günüyle Planım'daki günün dersiyle aynıdır.
     - Kayıt modunda `dersler({ kayit: true })` nötr metinleri kullanılır.
 
+17. **Oyunlar ve alıştırmalar (1.18, dal `118/oyun`, ONAY BEKLİYOR):** mantık `js/mebraOyun.js` (saf, testli).
+    - Kalori tahmini ("oyun oynayalım", "kalori oyunu"): iki yemekten hangisinin bir porsiyonu daha kalorili. 5 soru,
+      kolaydan zora (oran farkı küçülür); en iyi skor 4 ve üstüyse tur ortadan başlar. Sayılar foods.js'ten.
+    - Doğru mu yanlış mı ("mit testi"): 43 ifade; her birinin kısa açıklaması ve gerçek kurum kaynağı (WHO, EFSA, NIH,
+      CDC, FAO, TÜBER…). Kayıt modunda kilo vermeyle ilgili ifadeler sorulmaz.
+    - Porsiyon tahmini: "1 kase pilav kaç gram?"; 4 seçenek, yakınlığa göre 3/2/1/0 puan; gramlar foods.js porsiyonu.
+    - Sorular tekrar etmez (`s.mebra.oyun.gorulen`); tur ortasında yazılan "1", "A" ya da seçenek adı da cevap sayılır.
+    - Meydan okumalar ("meydan okuma"): 7 gün su (8 bardak), her ana öğünde sebze, 8000 adım, 20 dk yürüyüş, 2 öğün
+      yazma, kalori. Olumlu dil, yasaklayıcı hedef yok. Kayıt modunda kalori meydan okuması önerilmez.
+    - Rehberli nefes ("stresliyim, nefes", "nefes egzersizi"): kutu nefesi kartı; "nefes darlığı" gibi tıbbi sözler
+      yakalanmaz. "5 dakikalık yürüyüş molası": zamanlayıcı kartı.
+    - Günün sorusu: karşılamada günde bir kez çip; çözülünce o gün çıkmaz.
+
 ## 6. Fotoğraflar ve internetsiz kullanım
 
 - Öneri kartları küçük fotoğrafı (`img/yemek/k/<id>.webp`), tarif kartı kapağı (`img/yemek/<id>.webp`) kullanır.
@@ -146,6 +162,8 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 Ruh hâli `s.mebra` altında değil, günün kaydındadır: `gunler[a].ruh = { d: 'harika'|'iyi'|'idare'|'yorgun'|'keyifsiz', saat }`
 (seriyi ve kayıt gününü etkilemez).
 | `ders` (1.17) | Görülen mini derslerin numaraları, en son görülen sonda; en çok 15 sayı |
+| `oyun` (1.18) | `{ aktif, enIyi, oynanan, son, gorulen, gun, gunGorulen }`; türe göre en iyi skor ve oynanma sayısı, görülen soru anahtarları (türde en çok 40, mitte 50), süren tur, günün sorusu |
+| `meydan` (1.18) | `{ aktif: { id, bas }, teklif, biten: [] }`; ilerleme kayıtlardan okunur, burada yalnız başlangıç günü |
 
 Sohbet bağlamında (`sohbet.baglam`) ayrıca son önerinin gerekçe kaydı (`neden`) ve son dersin numarası (`ders`)
 tutulur. Mesajlar da kendi gerekçesini (`neden`), "Neden?" açıldı mı (`nedenAcik`), dışarıda seçimi (`w.secilen`) ve
@@ -159,7 +177,8 @@ Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büy�
   `js/mebraMenu.js`. Dışarıda yemek: `js/mebraDisarida.js`. Mini dersler: `js/mebraDers.js` (metinler
   `js/dersler.js`'ten). Arayüz: `js/mebraEkran.js`, `js/mebraKart.js`, `js/mebraTop.js`. Ad: `js/asistanAd.js`.
 - Testler: `tests/mebra.test.mjs`, `tests/mebra-menu.test.mjs`, `tests/mebra-yemek.test.mjs` (1.17: dışarıda,
-  "Neden?", mini dersler), `tests/yemek-onbellek.test.mjs`.
+  "Neden?", mini dersler), `tests/yemek-onbellek.test.mjs`, `tests/mebra-oyun.test.mjs` (1.18: oyunlar, meydan
+  okuma, nefes, günün sorusu). Oyun mantığı: `js/mebraOyun.js`.
 - Onay görüntüleri: `docs/tasarim/onay/mebra/<ekran>-<412|360>-<gece|gun>.png`. Bunlar
   `node tools/mebra-cekim.mjs [ekran…] [--tema gece|gun] [--genislik 360|412]` ile üretilir; araç taşmayı da denetler.
 - Kapılar: `tools/tasma-denetimi.mjs` Mebra sohbetini `[data-mb-soru]` / `[data-mb-gonder]` seçicileriyle sınar.
