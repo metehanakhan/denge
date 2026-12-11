@@ -84,7 +84,7 @@ export function render(kok) {
         <p class="ds-baslik">Asistan</p>
         <div class="kart ds-kart">
           <div class="ds-asistan-ust">${kure('b')}<span class="esnek"><b>${ASISTAN_ADI}</b><span>Sor, kaydet, öneri al.</span></span>
-            <button class="dugme ds-konus" data-mebran-sor="">Konuş</button></div>
+            <button class="dugme ikincil-d ds-konus" data-mebran-sor="">Konuş</button></div>
           <div class="liste">
             ${anahtarSatir('ipucu', 'kartlar', 'İpucu balonu', 'Ana sayfada öneriler', !s.mebra?.ipucuKapali)}
             ${anahtarSatir('ozet', 'takvimOnay', 'Günün özeti', 'Sohbet açılışında', !s.mebra?.ozetKapali)}
