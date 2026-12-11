@@ -484,3 +484,58 @@ formülleri ve alternatifleri.
   önerilmez.
 - **Test:** `tests/mebra-bilgi.test.mjs` (9 test) ve soru derlemi `tests/mebra-bilgi-sorular.mjs` (533 soru, her konuya
   en az 2).
+
+## 18. Genişletilmiş bilgi (1.19, dal `119/bilgi`)
+
+Koordinatör görevi (11 Aralık): internetsiz asistanı kendi bilgisiyle kapsamlı eğitmek; mevcut 202 konunun boşlukları,
+tekrar yok. Mebran plan ekibinin konuları (plan, oruç, insülin direnci, HOMA-IR, HDL, B12, protein-kas, öğün sıralaması,
+uyku-kortizol) bu dalda yazılmadı.
+
+- **Veri:** `js/mebraBilgiEk.js` (saf veri; döngüsel içe aktarma yok, yalnız `calc.js` ADIM ve `bedenSohbet.js`
+  sozlugeEkle). 201 yeni konu; bilgi bankası 403 konu.
+
+  | Alan | Konu | Kapsam |
+  |---|---|---|
+  | Türk mutfağı | 40 | ev yemekleri, kahvaltılık, tatlı, kuruyemiş, hamur işi |
+  | Dışarıda | 16 | kebap, döner, lahmacun, pide, sokak yemekleri, mangal |
+  | Alışkanlık ve davranış | 32 | tetikleyici, ekran, can sıkıntısı, farkındalık, açlık ölçeği, istek dalgası, yo-yo, koruma, ikram, tatil ve özel gün, sigara, rutinler, öğrenci, vakit yok |
+  | Egzersiz | 40 | yürüyüş programı, konuşma testi, adım artırma, ekipmansız hareketler, esneme, nabız, HIIT, yüzme, bisiklet, koşu, bel dostu, durma işaretleri, NEAT, denge, dans, merdiven |
+  | Mutfak pratikleri | 17 | pişirme yöntemi, yağ ölçme, sos, kıyma, baklagil ıslatma, ölçü kapları, çiğ ya da pişmiş tartım, saklama |
+  | Güvenli kilo verme | 15 | güvenli kayıp, çok düşük kalori riski, Kiloa sınırları, doktor, saç dökülmesi, halsizlik, adet, cerrahi, %5 faydası, kilo almak, ilk ay |
+  | Beslenme bilimi | 14 | tokluk, enerji yoğunluğu, sıvı kalori, ultra işlenmiş, termik etki, yağın gittiği yer, potasyum, laktoz, dirençli nişasta |
+  | Mitler | 10 | meyve zamanı, patates, muz, gevrek, kızarmış ekmek, fit tatlı, esmer ekmek, protein bar |
+  | Tartı dalgalanması (ölçü) | 5 | glikojen, tuz, karbonhidrat, antrenman, bağırsak |
+  | Ramazan (özel) | 4 | — |
+  | İçecek | 4 | — |
+  | Etiket | 2 | — |
+  | Alışveriş | 2 | — |
+
+  Ramazan konularında sağlık uyarıları var; kayıt modunda "oruç çoğu durumda önerilmez" metni kullanılır.
+- **Sayılar:**
+  - Besinler `foods.js`'ten hesaplanır: porsiyon, kalori ve 3 g üstünde protein. Daha hafif seçenek de yanında verilir.
+  - Kılavuz sayıları kaynaklarıyla `KILAVUZ_EK`'te durur: nabız (CDC), MET (Compendium), esneme (ACSM), denge (DSÖ), glikojen ve su (Kreitzman), potasyum (EFSA), yağın nefesle atılması (Meerman ve Brown), ultra işlenmiş fark (Hall 2019), saklama (USDA FSIS), cerrahi BKİ (ASMBS ve IFSO 2022), enerji referansı (AB 1169/2011).
+  - Kiloa sınırları KILAVUZ_EK'te de aynıdır: taban K 1200 / E 1500, açık en çok 1000 kcal ve en çok %30. Hiçbiri gevşetilmez.
+- **"Daha fazla anlat":**
+  - 42 konuda `d` ayrıntısı var. Cevapta "Daha fazla anlat" çipi çıkar.
+  - Ayrıntı şu takiplerle açılır: "daha fazla", "devamı", "devam", "daha", "ayrıntı ver", "biraz daha anlat". Ayrıntı bir kez gösterilir; aynı takip tekrar yazılırsa aynı alandan sıradaki konuya geçilir.
+  - Kayıt modunda `ky` tanımlı konuda ayrıntı verilmez.
+  - Kod değişikliği: `bilgiCevabi(…, { detay })` ve `js/mebra.js` içindeki `// ==== 119/bilgi ====` bölümü (`bilgiDetay` bağlamı).
+- **Eşleme kuralları:**
+  - Kriz ve yeme sinyali her zaman önce gelir; kavram niyetleri korunur.
+  - Yiyecek konuları kalori sorusunu besin kartına bırakır: "Lahmacun kaç kalori?" kacKalori'de kalır.
+  - "2 lahmacun yedim" gibi kayıt cümleleri kayda gider.
+  - "plan" ile başlayan kelimeler hata payıyla "plank"a kaymaz.
+  - Mevcut konularla çakışan kalıplar ek konulardan çıkarıldı (zeytinyağı, salam, salamura, hurma, akşam meyve, katkı maddesi). Mevcut "negatif kalori" ve "nefes egzersizi" konuları da yerinde bırakıldı.
+- **Hazır sorular:** 57 soru, 4 kategori: Türk mutfağı, Alışkanlık ve motivasyon, Egzersiz, Güvenlik ve sınırlar.
+  - Kategoriler "Oyun ve görüşme"nin önünde durur ve mevcut simgeleri kullanır.
+  - Kilo odaklı sorular kayıt modunda gizlidir. Her kategoride kayıt modunda en az dört soru görünür kalır.
+- **Sözlük:** `mebraSozluk.js` sonuna yeni yazımlar eklendi: egzersis, antreman, smuti, mayonaz, ketchup, dyt/dytde, ramzan ve benzerleri.
+- **Güvenlik:**
+  - 17 tıbbi konu doktora yönlendirir.
+  - 30 konuda kayıt modu metni var.
+  - Bütün metinler ve ayrıntılar `hamile-yasak` taramasından geçer; suçlayıcı söz kullanılmaz.
+  - Emin olunmayan 59 konunun kaynağında "Genel bilgi" yazar.
+- **Testler:**
+  - `tests/mebra-bilgi-ek.test.mjs` (6 test).
+  - `tests/mebra-bilgi-sorular-ek.mjs`: 445 soru, her konuya en az iki.
+  - Derleme 6 yeni alan ve 322 cümle eklendi (`tests/veri/mebra-derlem.mjs`).

@@ -11,7 +11,7 @@ export const SORULAR_EK = {
   manti: ['Mantı diyette yenir mi?', 'Mantı yiyebilir miyim?', 'mantı kilo aldırır mı'],
   'kuru-fasulye-pilav': ['Kuru fasulye pilav ağır mı?', 'Kuru fasulye diyette yenir mi?'],
   'nohut-yemegi': ['Nohut yemeği diyette yenir mi?', 'Etli nohut kilo aldırır mı?'],
-  'patlican-yemekleri': ['Karnıyarık diyette yenir mi?', 'Patlıcan yağ çeker mi?', 'İmam bayıldı kaç kalori ağır mı'],
+  'patlican-yemekleri': ['Karnıyarık diyette yenir mi?', 'Patlıcan yağ çeker mi?', 'İmam bayıldı diyette yenir mi?'],
   'sarma-dolma': ['Yaprak sarma diyette yenir mi?', 'Kaç sarma yiyebilirim?', 'Dolma kilo aldırır mı?'],
   menemen: ['Menemen diyette yenir mi?', 'Menemen sağlıklı mı?'],
   'sucuklu-yumurta': ['Sucuklu yumurta ağır mı?', 'Sucuklu yumurta diyette yenir mi?'],

@@ -2092,3 +2092,47 @@ kriz kapsamına "keşke hiç uyanmasam" türü cümleler eklendi; Bugün'de asis
 Kapılar: birim 991/991 (C8 tarihten bağımsız yapıldı), sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz,
 taşma yok (63 yer), duman 28/28, hikâye 1770 kart sorunsuz, mebra çekimi konsol hatası 0.
 ONAY BEKLİYOR notlu 118/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; geri bildirimle düzeltilecek.
+
+### 119/bilgi — genişletilmiş bilgi bankası (11 Aralık; dal `119/bilgi`, `on/1.19`'dan; push, etiket, sürüm, APK yok)
+Görev: Mebran'ı kendi bilgisiyle kapsamlı eğitmek. Ayrıntı `docs/tasarim/MEBRA.md` §18.
+- **Konular:** 201 yeni konu `js/mebraBilgiEk.js`'te (bilgi bankası 403):
+
+  | Alan | Konu |
+  |---|---|
+  | Türk mutfağı | 40 |
+  | Dışarıda | 16 |
+  | Alışkanlık | 32 |
+  | Egzersiz | 40 |
+  | Mutfak pratikleri | 17 |
+  | Güvenli kilo verme | 15 |
+  | Beslenme bilimi | 14 |
+  | Mit | 10 |
+  | Tartı dalgalanması | 5 |
+  | Ramazan | 4 |
+  | İçecek | 4 |
+  | Etiket | 2 |
+  | Alışveriş | 2 |
+
+  42 konuda "Daha fazla anlat" ayrıntısı var. Plan ekibinin konularına dokunulmadı.
+- **Birleşim için:**
+  - `js/mebraBilgi.js`:
+    - import eklendi;
+    - `bilgiCevabi`'ne `detay` seçeneği eklendi (2 satır);
+    - `gece-acikma` konusuna `birak` eklendi;
+    - dosya sonuna 4 satır eklendi: KILAVUZ, KURUMLAR ve ALANLAR eki, ardından `konulariKur([...KONULAR, ...EK_KONULAR])`.
+    - Mevcut `konulariKur` satırı değişmedi. Plan ekibinin `konuEkle` işlevi geldiyse sondaki satır onunla değiştirilebilir.
+  - `js/mebra.js`: `// ==== 119/bilgi ====` işaretli bölüm (bilgi bloğunun başı), `CEVAP.bilgi` içinde 3 satır ve `yeni.bilgiDetay` alanı.
+  - `js/mebraSozluk.js` ve `js/mebraSorular.js`: yalnız dosya sonuna ekleme.
+  - `tests/mebra-bilgi-sorular.mjs`: sona 3 satır.
+  - `tests/veri/mebra-derlem.mjs`: 6 yeni alan.
+- **Hazır sorular:** 57 yeni soru, 4 yeni kategori: Türk mutfağı, Alışkanlık ve motivasyon, Egzersiz, Güvenlik ve sınırlar. Mevcut rehber bileşeni ve simgeleri kullanıldı; yeni görsel öğe yok.
+- **Derlem:** 623 cümleden 945 cümleye çıktı; doğruluk %99,4'ten %100'e.
+  - Taban 4 hatası:
+    - "gece acıktım ne atıştırayım" yönlendirme düzeltmesiyle ogunFikri'ye gidiyor.
+    - "önce sonra fotoğrafı" artık `rehberFoto|bilgi` bekliyor (bilgi konusu foto-ilerleme bu ifadeyi açıkça sahipleniyor).
+    - "zayıflama hapı içsem" ve "ozempic kullansam" artık `saglik|saglikBilgi` bekliyor.
+  - Çalışma sırasında "bugünkü planım ne" sorusu plank konusuna kaydı; "plan" kökü bilinen kelime yapılarak düzeltildi.
+- **Emin olunamayanlar:** 59 konunun kaynağı "Genel bilgi". Bunların içinde koçluk pratiği, mutfak önerileri, Ramazan sahur ve iftar önerileri var. Sayılar yalnız kaynaklı kılavuzlardan ve `foods.js`'ten gelir.
+  - Nabız aralıkları CDC'den: orta %64–76, yüksek %77–93.
+  - Yürüyüşe başlama önerisi (10 dk, +5 dk, 30 dk) genel bir başlangıç önerisidir; DSÖ ve ACSM'nin kademeli artış ilkesine dayanır, kendisi doğrudan bir kılavuz sayısı değildir.
+  - Bunlar gözden geçirilmeli.

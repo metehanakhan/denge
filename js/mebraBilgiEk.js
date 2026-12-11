@@ -11,6 +11,9 @@
 //  - Emin olunmayan kaynak yazılmaz; "Genel bilgi" denir.
 // Konu biçimi mebraBilgi.js ile aynı; ek olarak d: "daha fazla anlat" ayrıntısı (metin ya da (h) => metin, 2–4 cümle).
 import { ADIM } from './calc.js';
+import { sozlugeEkle } from './bedenSohbet.js';
+// "plan" ile başlayan kelimeler (planım, planı, planlama) bilinen sayılır: hata payıyla "plank" kalıbına takılmasın
+sozlugeEkle(['plan']);
 
 const buyuk = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 // Besin, porsiyonuyla: "lahmacun (1 adet) yaklaşık 282 kcal, 12 g protein". por: sıra ya da porsiyon adı (RegExp)
@@ -213,7 +216,7 @@ const K_SOKAK_EK = [
   { id: 'hamburger', alan: 'disarida', k: [['hamburger diyet', 15], ['hamburger yiyebilir', 15], ['hamburger kilo', 14], ['hamburger yenir', 15], ['hamburger hafif', 15], ['burger diyet', 15]],
     c: (h) => `${buyuk(bp(h, 'hamburger', 0, 'hamburger'))}; yanına orta patates (${kc(h, 'patates-kizartmasi', 0)}) ve bir kutu kola (${kc(h, 'kola', 0)}) gelince toplam ikiye katlanır. Hamburgeri tek başına, yanına su ya da ayran ve salatayla al; menü yerine tekli sipariş ver.`,
     cip: ['Pizza diyette yenir mi?', 'Kızartma yerine ne yapabilirim?', 'Light kola zararlı mı?'], kaynak: BESIN },
-  { id: 'nohutlu-pilav', alan: 'disarida', k: [['nohutlu pilav', 14], ['nohutlu pilav diyet', 16], ['tavuklu pilav diyet', 16], ['pilavci', 12], ['nohutlu pilav kilo', 16]],
+  { id: 'nohutlu-pilav', alan: 'disarida', k: [['nohutlu pilav', 14], ['nohutlu pilav diyet', 16], ['tavuklu pilav diyet', 16], ['nohutlu pilav kilo', 16]],
     c: (h) => `${buyuk(bp(h, 'nohutlu-tavuklu-pilav', 0, 'nohutlu tavuklu pilav'))}; doyurucu ama pilav ağırlıklı. Yarım porsiyon ya da "az pilav, bol tavuk" iste; yanına ayran ve turşu yerine salata al.`,
     cip: ['Pilav kilo aldırır mı?', 'Döner diyette yenir mi?', 'Ayran sağlıklı mı?'], kaynak: BESIN },
   { id: 'waffle', alan: 'disarida', k: [['waffle', 12], ['waffle diyet', 15], ['waffle kilo', 15], ['waffle yiyebilir', 15]],
@@ -307,7 +310,7 @@ const K_ALISKANLIK_EK = [
   { id: 'kis-kilo', alan: 'aliskanlik', k: [['kisin kilo aliyorum', 16], ['kis aylari kilo', 16], ['kisin cok yiyorum', 16], ['soguk havada aciki', 16], ['kisin istah', 15]],
     c: 'Kışın kısa günler ve soğuk hem hareketi azaltır hem sıcak, doyurucu yemek isteğini artırır. Çorba, fırın sebze ve baklagille sıcak ama hafif menüler kur. Kapalı alanda yürüyüş ya da evde egzersizle hareketi koru.',
     cip: ['Çorba tok tutar mı?', 'Evde hangi egzersizi yapabilirim?', 'Soğuk havada yürüyüş yapılır mı?'], kaynak: 'Genel bilgi; ' + DSO_HAREKET },
-  { id: 'moda-diyet', alan: 'aliskanlik', k: [['sosyal medya diyet', 16], ['instagram diyeti', 16], ['unlu diyeti', 15], ['tiktok diyet', 16], ['moda diyet', 15], ['populer diyet', 15], ['dukan', 13], ['lahana corbasi diyeti', 16], ['su diyeti', 15], ['tek besin diyeti', 16], ['atkins', 13]],
+  { id: 'moda-diyet', alan: 'aliskanlik', k: [['sosyal medya diyet', 16], ['instagram diyeti', 16], ['unlu diyeti', 15], ['tiktok diyet', 16], ['moda diyet', 15], ['populer diyet', 15], ['dukan diyet', 16], ['lahana corbasi diyeti', 16], ['su diyeti', 15], ['tek besin diyeti', 16], ['atkins', 13]],
     c: 'Çabuk sonuç vaat eden moda diyetlerin çoğu çok düşük kalorili ve sürdürülemez; verilen kilonun bir kısmı su ve kastır. Bir diyetin güvenilir olup olmadığını anlamak için sor: Bir besin grubunu tümüyle dışlıyor mu, haftada bir kilodan fazlasını vaat ediyor mu, satılan bir ürüne mi bağlı? Bunlardan birine bile "evet" diyorsan dikkatli ol.',
     d: 'Güvenilir bir yöntemin işaretleri: bütün besin gruplarına yer verir, yavaş ve sürdürülebilir bir kayıp hedefler ve sana özel ürün satmaz. Diyetisyen ve doktor önerileri bu ölçütlere uyar. Merak ettiğin bir diyeti bu sorularla değerlendirmek çoğu zaman cevabı kendiliğinden verir.',
     ky: 0, cip: ['Ketojenik diyet nedir?', 'Detoks işe yarar mı?', 'Yo-yo etkisi nedir?'], kaynak: 'BDA (British Dietetic Association), Fad diets food fact sheet' },
