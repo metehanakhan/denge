@@ -2136,3 +2136,5 @@ Görev: Mebran'ı kendi bilgisiyle kapsamlı eğitmek. Ayrıntı `docs/tasarim/M
   - Nabız aralıkları CDC'den: orta %64–76, yüksek %77–93.
   - Yürüyüşe başlama önerisi (10 dk, +5 dk, 30 dk) genel bir başlangıç önerisidir; DSÖ ve ACSM'nin kademeli artış ilkesine dayanır, kendisi doğrudan bir kılavuz sayısı değildir.
   - Bunlar gözden geçirilmeli.
+- **Eşleme:** yiyecek konuları kalori ve tarif sorusunu kendi niyetine bırakır ("Lahmacun kaç kalori?" kacKalori, "Mücver tarifi" tarifDetay); kayıt cümleleri kayda gider.
+- **Kapılar:** `node --test tests/mebra*.test.mjs tests/dil.test.mjs tests/kimlik.test.mjs tests/beden-sohbet.test.mjs` 203/203; derlem 945/945 (%100); tarif adı anlama %97,3; `hamile-tarama` temiz (çıkış 0).
