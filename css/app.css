@@ -3545,3 +3545,10 @@ body.mebra-acik { overflow: hidden; }
   .mb-dusunce { color: var(--metin-2); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
   .mb-oneri:hover, .mb-oneri:active, .mb-tarif.soluk { transform: none; }
 }
+
+/* ==== 118/adim ==== */
+/* Adım tanılama (js/hcEkran.js taniBolumu): değer sütunu sağda, rakamlar hizalı; uzun kaynak listesi satır kırar */
+.adim-tani-satir { align-items: center; }
+.adim-tani-satir .kucuk { overflow-wrap: anywhere; }
+.adim-tani-deger { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--metin-guclu); white-space: nowrap; }
+/* ==== /118/adim ==== */

@@ -36,11 +36,51 @@ function taniSatiri(x, s) {
     <span class="rozet ${t.sayi ? '' : 'notr'}">${sayi(t.sayi)}</span></div>`;
 }
 
-export async function hcAc() {
+// ---------- 118/adim: Adım tanılama (veri js/adimTani.js'te; burada yalnız çizim)
+const satirT = (ad, deger, not = '', rozet = '') => `<div class="liste-ogesi adim-tani-satir"><span class="esnek"><b>${esc(ad)}</b>${not ? `<span class="kucuk">${not}</span>` : ''}</span>${deger != null ? `<span class="adim-tani-deger">${deger}</span>` : ''}${rozet}</div>`;
+const iyiRozet = (iyi, evet = 'var', hayir = 'yok') => `<span class="rozet ${iyi ? 'notr' : 'uyari'}">${iyi ? evet : hayir}</span>`;
+const sy = (n) => (n == null ? '—' : sayi(Math.round(n)));
+const gunAd = (t, i) => (i === 0 ? 'Bugün' : i === 1 ? 'Dün' : new Date(`${t}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }));
+
+function taniBolumu(t, yorum) {
+  if (!t) return '<p class="ikincil kucuk" data-adim-tani-bekle>Denetleniyor…</p>';
+  const apk = t.platform === 'apk';
+  const izinler = t.izin ? t.izin.map((x) => `${esc(x.ad)} ${x.var ? '✓' : '✗'}`).join(' · ') : '';
+  const adimIzin = t.izin?.find((x) => x.id === 'adim');
+  const b = t.bugun;
+  return `
+    <div class="oneri ${yorum.iyi ? 'basari' : ''}">${ikon(yorum.iyi ? 'tamam' : 'bilgi')}<div><b>${yorum.iyi ? 'Sonuç' : 'Bakılacak yer'}</b><p>${esc(yorum.metin)}</p></div></div>
+    <div class="liste">
+      ${satirT('Uygulama', `${esc(t.uygulama)} · ${apk ? 'APK' : 'Web'}`)}
+      ${satirT('Sağlık eklentisi', null, apk ? `Sürüm ${esc(t.eklentiSurum || '?')}` : 'Web sürümünde yok', iyiRozet(apk))}
+      ${apk ? satirT('Health Connect', null, t.hc?.hazir ? 'Telefonda hazır' : /update/i.test(t.hc?.neden || '') ? 'Güncellenmeli (Play Store)' : 'Yok ya da kapalı', iyiRozet(t.hc?.hazir, 'hazır', 'sorun')) : ''}
+      ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı · Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
+      ${adimIzin ? satirT('Adım izni', null, izinler, iyiRozet(adimIzin.var)) : ''}
+      ${t.gecmisIzin ? satirT('30 günden eski veri izni', null, t.gecmisIzin === 'desteklenmiyor' ? 'Bu Health Connect sürümünde yok' : t.gecmisIzin === 'var' ? 'Verildi' : 'Verilmedi (adım için gerekmez)') : ''}
+      ${apk ? satirT('Son eşitleme', zamanYaz(t.sonSenk)) : ''}
+      ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? ` · ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}
+      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${g.kaynak === 'hc' ? 'Health Connect' : 'elle'})` : ''}${apk ? ` · Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
+      ${apk ? satirT('Son hata', null, t.hatalar[0] ? esc(t.hatalar[0].hata) : t.sonHata ? `${esc(t.sonHata.hata)} (${zamanYaz(t.sonHata.zaman)})` : 'Yok', iyiRozet(!t.hatalar.length && !t.sonHata, 'yok', 'var')) : ''}
+    </div>
+    <p class="ikincil kucuk">Ekran görüntüsünü ya da kopyaladığın ayrıntıyı bize iletebilirsin. Hiçbir şey telefonundan kendiliğinden gönderilmez.</p>
+    <div class="ikili-eylem"><button class="dugme hayalet" data-adim-tani-kopyala>Ayrıntıyı kopyala</button><button class="dugme ikincil-d" data-adim-tani-yenile>${ikon('yenile', 'k')} Yeniden denetle</button></div>`;
+}
+
+export async function hcAc({ adimTani = false } = {}) {
   const destek = hcDestek();
   const { sayfa, kapat } = sayfaAc({ baslik: 'Health Connect', sinif: 'tam-boy', icerik: '<div class="yigin" data-hc></div>' });
   const kok = sayfa.querySelector('[data-hc]');
   let taniAcik = false;
+  // Adım tanılama: açılınca bir kez denetler; "Yeniden denetle" ile tekrar
+  let adimTaniAcik = adimTani, taniSonuc = null, taniYorum = null, taniModul = null;
+  const taniCalistir = async () => {
+    taniSonuc = null;
+    await ciz();
+    taniModul ??= await import('./adimTani.js');
+    taniSonuc = await taniModul.adimTaniTopla().catch((e) => ({ platform: destek ? 'apk' : 'web', uygulama: '?', gunler: [], hatalar: [{ adim: 'Tanılama', hata: 'Tanılama tamamlanamadı', ayrinti: String(e?.message || e) }] }));
+    taniYorum = taniModul.adimTaniYorum(taniSonuc);
+    await ciz();
+  };
   const ciz = async () => {
     const s = store.get();
     const bagli = hcBagli();
@@ -61,6 +101,8 @@ export async function hcAc() {
            <p class="ikincil kucuk">Android 14 ve üstünde Health Connect telefonda hazırdır; daha eski sürümlerde Play Store'dan “Health Connect” uygulamasını kur. İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin.</p>`}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde her türden kaç kayıt geldi, hangi uygulamadan, en son ne zaman.</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
+      <div class="adim-tani"><button class="satir arasi metin-dugme hc-tani-ac" data-adim-tani aria-expanded="${adimTaniAcik}"><b>Adım tanılama</b>${ikon(adimTaniAcik ? 'eksi' : 'arti', 'k')}</button>
+        ${adimTaniAcik ? `<div class="yigin adim-tani-ic">${taniBolumu(taniSonuc, taniYorum)}</div>` : ''}</div>
       <div><p class="bolum-baslik">Okunanlar</p><div class="liste">${okuListe.map((x) => turSatiri(x, 'oku', s, izinli(x, 'oku'))).join('')}</div></div>
       <div><p class="bolum-baslik">Health Connect'e yazılanlar</p><div class="liste">${yazListe.map((x) => turSatiri(x, 'yaz', s, izinli(x, 'yaz'))).join('')}</div>
         <p class="ikincil kucuk">Beslenme, günü bitince yazılır (bir önceki günün kalori ve proteini); böylece Google Health'te de görünür.</p></div>
@@ -68,6 +110,7 @@ export async function hcAc() {
       ${huaweiKarti()}`;
   };
   await ciz();
+  if (adimTaniAcik) taniCalistir();
   sayfa.addEventListener('change', async (e) => {
     const t = e.target.closest('[data-hc-tur]');
     if (!t) return;
@@ -100,6 +143,12 @@ export async function hcAc() {
       return;
     }
     if (e.target.closest('[data-tani]')) { taniAcik = !taniAcik; await ciz(); return; }
+    if (e.target.closest('[data-adim-tani]')) { adimTaniAcik = !adimTaniAcik; if (adimTaniAcik) await taniCalistir(); else await ciz(); return; }
+    if (e.target.closest('[data-adim-tani-yenile]')) { await taniCalistir(); return; }
+    if (e.target.closest('[data-adim-tani-kopyala]') && taniSonuc) {
+      try { await navigator.clipboard.writeText(taniModul.adimTaniMetni(taniSonuc)); bildir('Ayrıntı kopyalandı'); } catch { bildir('Kopyalanamadı'); }
+      return;
+    }
     if (e.target.closest('[data-hc-ayar]')) { if (!(await hcAyarlariAc())) bildir('Health Connect ayarları açılamadı'); return; }
     if (e.target.closest('[data-kes]')) { hcKes(); kapat(); bildir('Bağlantı kesildi; eski kayıtların duruyor'); }
   });

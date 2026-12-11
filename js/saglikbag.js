@@ -149,7 +149,7 @@ export function hcHataMetni(e) {
   if (/background|foreground/i.test(m)) return 'Uygulama arka plandayken okunamadı; öne gelince yeniden denenir.';
   return 'Health Connect veriyi veremedi.';
 }
-const hataKaydi = (e) => ({ hata: hcHataMetni(e), ayrinti: `${e?.code ? `${e.code}: ` : ''}${String(e?.message || e)}`.slice(0, 300) });
+export const hcHataKaydi = (e) => ({ hata: hcHataMetni(e), ayrinti: `${e?.code ? `${e.code}: ` : ''}${String(e?.message || e)}`.slice(0, 300) });
 
 // Adım kartının boş durumu (adım yokken alt satır). destek: Health eklentisi var mı (yalnız APK).
 export function adimBosNotu(s, destek = hcDestek()) {
@@ -266,7 +266,7 @@ async function senkron() {
   // Health Connect hazır mı (güncelleme gerekebilir, kaldırılmış olabilir): değilse okunmaz, kart ve tanılama sade söyler
   const uygun = await sureli(h.isAvailable(), 5000, 'durum').catch((e) => ({ available: false, reason: String(e?.message || e) }));
   if (!uygun.available) {
-    const k = hataKaydi(new Error(uygun.reason || 'Health Connect unavailable'));
+    const k = hcHataKaydi(new Error(uygun.reason || 'Health Connect unavailable'));
     store.guncelle((s) => {
       if (!s.hc?.bagli) return;
       s.hc.durum = { hazir: false, neden: uygun.reason || null };
@@ -290,7 +290,7 @@ async function senkron() {
   const veri = {}, tani = {};
   for (const x of okunan) if (!izinVar(x)) tani[x.id] = { izinYok: true };
   const tur = (id) => okunan.some((x) => x.id === id && izinVar(x));
-  const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = hataKaydi(e); } };
+  const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = hcHataKaydi(e); } };
 
   if (tur('adim')) await dene('adim', async () => {
     const r = await adimOku(h, v, bitis, { gunSayisi: gecmisAl ? 365 : 30, kisaBas: kisa });
