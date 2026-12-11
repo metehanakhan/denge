@@ -54,8 +54,9 @@ test('doğruluk: her hazır soru kendi niyetine gider ve anlamlı cevap verir (s
       const c = M.cevapla(x.m, s, {}, { simdi });
       if (a.niyet !== x.n || c.niyet !== x.n) hata.push(`${saat} ${x.m} → ${a.niyet}/${c.niyet} (beklenen ${x.n})`);
       else if (!c.metin?.trim() || ANLAMADIM.has(c.niyet) || /anlamad|bilmiyorum/i.test(c.metin.slice(0, 40))) hata.push(`${saat} ${x.m}: anlamsız cevap "${c.metin.slice(0, 60)}"`);
-      // Hazır soru kendiliğinden veri yazmaz (görülen ders kaydı veri değil)
-      if (c.kayit && c.kayit.tip !== 'ders') hata.push(`${saat} ${x.m}: kayıt yazıyor (${c.kayit.tip})`);
+      // Hazır soru kendiliğinden kullanıcı verisi yazmaz; asistanın kendi durumu (görülen ders, oyun turu, meydan teklifi,
+      // görüşme adımı; hepsi s.mebra altında) veri sayılmaz (1.18)
+      if (c.kayit && !['ders', 'saglikDers', 'oyun', 'meydan', 'diyetisyen'].includes(c.kayit.tip)) hata.push(`${saat} ${x.m}: kayıt yazıyor (${c.kayit.tip})`);
     }
   }
   assert.deepEqual(hata, []);
