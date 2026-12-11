@@ -2142,3 +2142,63 @@ Görüntüler: `docs/tasarim/onay/119-olcum/` (ÖNCE ve SONRA, 412 px, Gece ve G
   - Yeni profilde tek ölçüsü olan bölgenin panelinde değişim yok, yalnız değer görünüyor.
   - 360 px'te kart başlığı ("Ölçü günü 12 gün sonra") iki satıra iniyor.
   - Devam notu `docs/ara-notlar/119-olcum.md` içinde.
+
+### 119/ilerleme — ONAY BEKLİYOR
+
+Dal `119/ilerleme` (`on/1.19` üzerinden). **Yayın yok:** push, etiket, sürüm ve APK yapılmadı. Hesaplar, güvenlik
+sınırları ve veri biçimi değişmedi. Asistan adı yazılmadı; tek giriş `sorDugmesi` (`mebraAc({ soru })`).
+Görüntüler `docs/tasarim/onay/119-ilerleme/` altında, 28 ÖNCE/SONRA görüntüsü (iki tema, 412 px; Kilo için 360 px).
+Dosya adı biçimi: `<profil>-<sekme>-<once|sonra>-<genişlik>-<gece|gun>.png`. Çekim aracı `tools/ilerleme119-cekim.mjs`.
+
+- **İpucu temizliği:**
+  - İlerleme'deki bütün (?) düğmeleri kaldırıldı: Kilo, yolculuk, protein, harcama, enerji dengesi, çay ve ekmek,
+    hareket.
+  - İlk açılış balonu kaldırıldı (`turKontrol('ilerleme')` çağrılmıyor).
+  - Koç notu ve rozet gibi ortak kartlardaki (?) düğmeleri yalnız İlerleme panelinde CSS ile gizlendi.
+  - Açıklama için her sekmenin başındaki tek asistan sorusu kaldı.
+  - Kısalan metinler: "±%7 aralık", protein notu, Gerçek harcaman satırı, Özet'in boş durumu.
+- **Kilo grafiği:** yeni `js/ilerlemeGrafik.js` içinde `kiloTrendGrafigi`. Ortak `bolgeCizgi` değişmedi; Sağlık, Ölçüm ve
+  raporlar onu aynen kullanıyor.
+  - Trend kalın, kilo renginde ve altında solan dolgu var. Günlük tartılar soluk noktalar; durum rengi almıyor.
+  - Beklenen yol yalnız soluk bir bant.
+  - Eksende en çok 4 yuvarlak işaret var (0,5 / 1 / 2 / 5 / 10 kg adım).
+  - Son trend değeri eksende kilo renginde hap olarak duruyor; noktaları örtmüyor.
+  - Hedef görünen aralığa yakınsa nötr kesikli çizgi ve "Hedef N kg" yazısı çıkıyor; uzaksa başta "hedefe N kg" yazıyor.
+  - Dokununca o günün değeri ve trendi görünüyor.
+  - Açılışta çizgi soldan sağa çiziliyor; hareket azaltmada canlandırma yok.
+  - Lejant üç öğe: Trend, Tartı, Beklenen yol.
+- **Beslenme:**
+  - Kalori eğrisi yerine günlük çubuklar (`kaloriCubuklari`). Çubuk rengi bölgeden: altında mor, hedefte yeşil,
+    üstünde turuncu.
+  - Kayıtsız gün tabanda kısa çizgiyle görünüyor. Pencere ilk kayıttan başlıyor (en az 7, en çok 14 gün).
+  - Öğrenme haftası ve kayıt modunda çubuklar tek renk.
+- **Özet:**
+  - Kilo kartında büyük sayı ve kilo renginde küçük çizgi var (bant yok). İlk hafta tartı noktaları da kilo renginde.
+  - Hedefe yolculuk şeridi ince ve yuvarlak; dolum canlanıyor, "şimdi" halkalı nokta.
+  - "Bu hafta" kutularında birim sayının yanında; altta yedi günün küçük çubukları (kalori, adım) ve kayıt noktaları.
+- **Vücut:**
+  - Ölçü değişim satırları ızgarada; ad, çizgi ve fark aynı sütunlarda.
+  - "bir beden küçük" sayı boyunda değil.
+- **Rakam dili:** kartın ana sayısı `--sayi-agirlik` (Gece ince, Gün kalın), ikincil sayılar 650; hepsi tabular.
+- **CSS:** `css/app.css` sonundaki `/* ==== 119/ilerleme ==== */` bloğunda. Kırmızı yok.
+- **Testler:**
+  - Yeni `tests/ilerleme119.test.mjs` (8 test).
+  - `denetim8-2c` C35 testi bilinçli değişiklikle güncellendi: eski lejant (Aralıkta / Altında) yerine üç öğe;
+    gerekçe testin içinde.
+  - C8 değişmeden geçiyor: aynı bileşen, aynı çağrı kalıbı ve yükseklikler.
+- **Doğrulama:**
+  - İlgili 23 test dosyası: 265/265 geçti, başarısız yok. Değişiklikten sonra sira9, sira13 ve ilerleme119 yeniden
+    koşuldu: 42/42.
+  - Kelime bütçesi dört İlerleme sekmesi için ayrı ayrı koşuldu, saat 13. Tam koşu yük altında 600 sn'de kesildi.
+    - Kilo'da "Gerçek harcaman" satırı 92 karakterdi; kısaltıldı, sonra tamam.
+    - Özet, Beslenme ve Vücut tamam. Vücut tablosu "tamam" yazdı ama araç kapanırken zaman aşımına düştü.
+  - `tasma-denetimi --hizli`: taşma yok (63 yer).
+  - Çekimlerde konsol hatası 0, yatay taşma yok.
+  - `hikaye-tasma --hizli`: yük altında 590 sn'de çıktısız kesildi, sonuç yok. Hikâye dosyalarına dokunulmadı;
+    koordinatörde koşulmalı.
+- **Açık noktalar:**
+  - Beden geçmişi çiziminde "XXL" etiketi son noktaya biniyor. Çizim `bedenEkran.js` dosyasında (beden ekibi);
+    dokunulmadı.
+  - `tur.js` içindeki `TURLAR.ilerleme` girdisi artık kullanılmıyor (ortak dosya, yerinde bırakıldı).
+  - İlk hafta tartı noktaları İlerleme'de kilo renginde, Bugün'de mavi. Bugün ekibi isterse aynı `renk` parametresini
+    verebilir.
