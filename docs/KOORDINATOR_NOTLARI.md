@@ -1819,3 +1819,22 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/sorular — ONAY BEKLİYOR
+
+- **İstek:** "Hazır soruları arttır, kullanıcı ne sorayım diye düşünmesin, tıklayıp tıklayıp cevaplarını alsın."
+- **Ne var:** Mebra sohbetinde yazma alanının solunda "Sorular" düğmesi. Alttan bir sayfa açılır: son sorduklarım, "En
+  çok sorduklarım" kartı (en az iki kez sorulan üç soru olunca) ve 12 konu kartı (simge, ad, soru sayısı). Konuya
+  dokununca soru listesi gelir. Soruya dokununca sayfa kapanır, soru sohbete gider ve cevap gelir. Cevabın altında o
+  sorunun üç takip sorusu çip olur; cevabın kendi çipleriyle birleşir ve tekrar etmez. Karşılamada "Ne sorabilirim?"
+  girişi de var. Ayrıntı: `docs/tasarim/MEBRA.md` §11.
+- **Sayılar:** 12 konu, 171 soru. Kayıt modunda (hamilelik / emzirme) 25 soru gizlenir, 146 soru görünür.
+- **Görüntüler:** `docs/tasarim/onay/mebra/sorular-kategoriler-*`, `sorular-liste-*` ve `sorular-takip-*`; ayrıca
+  değişen `karsilama-*`. Hepsi 412 ve 360 px, gece ve gün temasında.
+- **Kod:** `js/mebraSorular.js` (veri), `js/mebraRehber.js` (arayüz). `js/mebraEkran.js`'e dört satırlık kanca eklendi.
+  `js/mebra.js`'teki `118/sorular` bloğu dört örnek soruyu doğru niyete yönlendirir: "Ne pişireyim?" Pişi tarifini
+  açıyordu; "Ne zaman tartılmalıyım?", "Hareket nasıl eklenir?" ve "Hedefimi nasıl değiştiririm?" de yanlış niyete
+  gidiyordu. CSS `css/app.css` sonunda.
+- **Açık noktalar:** "Neler yapabilirsin?" ve Ayarlar cevabı kayıt modunda "kalan kalori", "hedef kilo" ve "hız"
+  diyor. Bu yüzden bu sorular kayıt modunda gizli; cevapların kendisi düzeltilmedi. Bilgi bankası, uygulama
+  komutları, oyunlar ve sağlık bilgisi niyetleri gelince sorular `kategoriEkle()` ile eklenir.

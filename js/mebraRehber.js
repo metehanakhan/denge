@@ -88,6 +88,7 @@ export function rehberKur({ kok, form, sor, mesgulMu = () => false }) {
     });
     panel = p;
     kok.append(p);
+    document.body.classList.add('mb-rh-acik'); // top (karşılamada büyük) sayfanın üstünde kalmasın
     katmanKapat = katmanEkle(() => kapat({ katmandan: true }));
     goster(katId, false);
     requestAnimationFrame(() => { p.classList.add('acik'); sayfa.focus({ preventScroll: true }); });
@@ -100,6 +101,7 @@ export function rehberKur({ kok, form, sor, mesgulMu = () => false }) {
     katmanKapat = null;
     const p = panel;
     p.classList.remove('acik');
+    document.body.classList.remove('mb-rh-acik');
     const bitir = () => { p.remove(); panel = null; kapaniyor = false; if (sonra) sonra(); else dugme.focus({ preventScroll: true }); };
     if (azHareket()) bitir(); else setTimeout(bitir, 240);
   }
