@@ -108,6 +108,13 @@ async function sohbetIcinde() {
     return { tamam: fark <= 4, fark, durum: M.T.durum, x: Math.round(kure.left), y: Math.round(kure.top), ekranda };`);
   if (!r.tamam) throw new Error(`sohbette top yerinde değil: ${r.neden || `${r.durum} yerinden ${r.fark} px uzak, top (${r.x}, ${r.y})${r.ekranda ? '' : ' EKRAN DIŞINDA'}`}`);
 }
+// Hareket azaltılmışsa sürükleme yok: düğmenin üstünde kayıp kalkan parmak tek dokunuş sayılır ve sohbeti açar
+// (tasarım gereği). Açıldıysa kapatılır; ölçülen şey topun sonra köşede olmasıdır.
+async function azaltSohbet(azalt) {
+  if (!azalt) return;
+  await bekle(1500);
+  if (await js(`return !!document.querySelector('.mb-sohbet');`)) await sohbetKapat();
+}
 // Boşta döngüyü sustur / aç: sınamalar arasında rastgele hareket araya girmesin. Boşta döngü yalnız yüz 'bos' iken
 // oynar; susturmak için yüze CSS karşılığı olmayan bir değer verilir (sohbet ve olay tepkileri etkilenmez).
 const sustur = (v) => js(`const M = await import('/js/mebraTop.js'); const o = M.ogeler().top; if (o) { if (${v} && o.dataset.durum === 'bos') o.dataset.durum = 'td'; if (!${v} && o.dataset.durum === 'td') o.dataset.durum = 'bos'; } return true;`);
@@ -181,7 +188,7 @@ async function dokunuslar(azalt) {
     const adim = 12;
     for (let i = 1; i <= adim; i++) { await dokun('touchMove', m.x + ((x - m.x) * i) / adim, m.y + ((y - m.y) * i) / adim); await bekle(ad.includes('hızlı') ? 4 : 16); }
     const orta = await js(`return (await import('/js/mebraTop.js')).T.durum;`);
-    await dokun('touchEnd'); await bekle(200);
+    await dokun('touchEnd'); await bekle(200); await azaltSohbet(azalt);
     d = await yerlesince(6000);
     const surukledi = azalt || orta === 'surukle';
     kayit(bolum, 'sürükle: ' + ad, { ...d, tamam: d.tamam && surukledi, neden: d.neden || (surukledi ? '' : 'sürükleme başlamadı') }, azalt ? '' : 'parmakta: ' + orta);
@@ -190,14 +197,14 @@ async function dokunuslar(azalt) {
   await yerlesince(6000);
   m = await merkez();
   await dokun('touchStart', m.x, m.y); for (let i = 1; i <= 6; i++) { await dokun('touchMove', m.x - i * 30, m.y - i * 40); await bekle(16); }
-  await dokun('touchCancel'); await bekle(200);
+  await dokun('touchCancel'); await bekle(200); await azaltSohbet(azalt);
   d = await yerlesince(6000);
   kayit(bolum, 'sürüklerken iptal (touchcancel)', d);
   // Sürüklerken parmak kalkar ama olay hiç gelmez (uygulama arka plana gitti, dönüşte görünürlük değişir)
   await yerlesince(6000);
   m = await merkez();
   await dokun('touchStart', m.x, m.y); for (let i = 1; i <= 6; i++) { await dokun('touchMove', m.x - i * 30, m.y - i * 50); await bekle(16); }
-  await gizleGoster(800);
+  await gizleGoster(800); await azaltSohbet(azalt);
   d = await yerlesince(6000);
   kayit(bolum, 'sürüklerken arka plan (pointerup gelmedi)', d);
   await dokun('touchEnd').catch(() => {}); await bekle(300);
