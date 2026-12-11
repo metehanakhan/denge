@@ -27,6 +27,19 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
 - **Açılış:** top rastgele bir yoldan kartları dolaşır ve köşeye yerleşir. Hareket azaltılmışsa doğrudan köşededir.
 - **Boştayken:** 2–5 saniyede bir rastgele hareket yapar (dön, zıpla, takla, yuvarlan, sekiz, gezinti…). Aynı hareket
   üst üste gelmez. Kullanıcı hareketin çok ve rastgele olmasını istedi.
+- **1.18 hareket (ONAY BEKLİYOR):** havuz 27 hareket (`js/mebraHareket.js` `HAREKETLER`): eskilere ek olarak saklanıp
+  bakma, kartlardan sekme, uzanma, jöle, merak, bakınma, uyuklama (yalnız 23–06), esneme, heyecan, sarmal, yaprak,
+  kalp atışı, göz devirme; nadir sürprizler hapşırık, dans, ışınlanma. Seçim ağırlıklı rastgele.
+  - **Saat ve gün:** sabah enerjik (2–4 sn), gece uykulu (yarı inik göz kapakları, ağır süzülme); su hedefi tamam ve
+    kayıt varsa neşeli; 2 gündür öğün yoksa meraklı bakış (`data-ruh`). Veri yalnız okunur.
+  - **Dokunuş:** tek dokunuş ve klavye sohbeti açar. Uzun basış (≥ 450 ms) gıdıklanma. Sürüklenir, bırakınca
+    parmağın hızıyla yaylı dönüşle köşesine oturur. Gıdıklanma ya da sürüklemeden sonraki 1,5 sn'de dokunuş sohbet
+    açmaz; üç hızlı dokunuşta başı döner.
+  - **Olaylar:** su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → kısa sevinç (`store.dinle` farkı;
+    sohbet açıkken yok).
+  - **Başlıkta:** cevabın `tepki`si ve niyetine göre gülen, yumuşak (ciddi konu, gövde kıpırdamaz), şaşkın
+    (anlaşılmayan), utangaç (teşekkür, iltifat) yüz (`data-ifade`).
+  - Hareket azaltılmışsa bunların hiçbiri yok; top durağan.
 - **İpucu balonu:** gerçek veriden kısa öneriler gösterir ("Kahvaltını yazmayı unutma"); cümleler 6,5 saniyede bir döner
   ve liste bitince balon kaybolur. Günlük sayı ve aralık `IPUCU_GUN` / `IPUCU_ARA_DK` ile sınırlıdır. Kapatılabilir
   (`s.mebra.ipucuKapali`).
