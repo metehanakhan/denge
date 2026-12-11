@@ -129,6 +129,10 @@ export function pencereDurumu(pl, simdi = new Date()) {
 export const GRUP_AD = { ana1: '1. ana öğün', ara: 'Ara öğün', ana2: '2. ana öğün' };
 const GRUP_IYELIK = { ana1: '1. ana öğününde', ara: 'ara öğününde', ana2: '2. ana öğününde' };
 const OGUN_HEDEF = (h) => (h >= 5 && h < 11 ? 'kahvalti' : h >= 11 && h < 16 ? 'ogle' : h >= 16 && h < 23 ? 'aksam' : 'ara');
+// Aşama haftası: "12–14. hafta", tek hafta "5. hafta", başlangıç (0. hafta) yazılmaz
+export const haftaAraligi = (h) => (!h?.length || !h[1] ? null : h[0] === h[1] ? `${h[0]}. hafta` : `${h[0]}–${h[1]}. hafta`);
+// Kartta gün kısaltması (adın ilk üç harfi Pazartesi ile Pazar'ı, Cuma ile Cumartesi'yi karıştırır)
+export const GUN_KISA = { pzt: 'Pzt', sal: 'Sal', car: 'Çar', per: 'Per', cum: 'Cum', cmt: 'Cmt', paz: 'Paz' };
 export const OGUN_AD = { kahvalti: 'Kahvaltı', ogle: 'Öğle', aksam: 'Akşam', ara: 'Ara öğün' };
 const OGUN_YON = { kahvalti: 'kahvaltıya', ogle: 'öğle yemeğine', aksam: 'akşam yemeğine', ara: 'ara öğüne' };
 const grupAkisi = (pl, g) => akisSirali(pl).find((x) => x.ogunGrubu === g) || null;
@@ -391,9 +395,10 @@ function alisverisEslesen(pl, n) {
 // ---------- 4. Cevaplar ----------
 const PLAN_YOK = 'Henüz bir planın yok. İstersen birkaç kısa soruyla günlerini birlikte kuralım ya da elindeki planı ekleyelim; sonra bunu sana özel cevaplarım.';
 const planAcEylemi = (bolum, ad) => ({ tip: 'planAc', bolum, ad });
+// Plan yokken: "Planımı oluştur" nesne çip olarak hazır soru takiplerinin önünde kalır (mebraSorular.cipBirlestir)
 function planYok(giris, ek = {}) {
   return C(`${giris ? `${giris} ` : ''}${PLAN_YOK}`, {
-    eylemler: [planAcEylemi('ice-aktar', 'Planımı ekle')], ciplar: ['Planımı oluştur', 'Planımı ekle', 'Bugün ne yapayım?'], adimlar: ['Planına baktım', 'Kayıtlı bir plan bulamadım'], ...ek,
+    eylemler: [planAcEylemi('ice-aktar', 'Planımı ekle')], ciplar: [{ metin: 'Planımı oluştur' }, 'Planımı ekle', 'Bugün ne yapayım?'], adimlar: ['Planına baktım', 'Kayıtlı bir plan bulamadım'], ...ek,
   });
 }
 const TUR_AD = { su: 'su', takviye: 'takviye', hareket: 'hareket', ogun: 'öğün', icecek: 'içecek', oruc: 'pencere', uyku: 'uyku', diger: 'rutin' };
@@ -522,7 +527,7 @@ export const PLAN_CEVAP = {
     else if (/dinlen/.test(sadelestir(`${x.tur} ${x.baslik}`))) m = `${gunSoz} aktif dinlenme günün: ${ilkKucuk(x.baslik)}${x.dakika ? `, ${x.dakika} dakika hafif hareket` : ''}. Dinlenme de antrenmanın parçası; kaslar o gün onarılır.`;
     else m = `${gunSoz} antrenmanın: ${ilkKucuk(x.baslik)}${x.dakika ? `, ${x.dakika} dakika` : ''}.${ak && key === bugunKey ? ` Rutininde saat ${saatDe(ak.saat)}.` : ''}${x.tur === 'direnc' ? ' Direnç günlerinde proteini ihmal etme; kasın korunmasına yardım eder.' : ''}`;
     if (kayitModu(s.profil)) m += ' Hamilelikte ve emzirirken hareket planını doktorunla birlikte gözden geçirmen en doğrusu.';
-    const hafta = GUN_KEY.slice(1).concat('paz').map((k) => ({ k, ad: GUN_ADI[k], baslik: pl.antrenman[k]?.baslik || 'Dinlenme', dakika: pl.antrenman[k]?.dakika || null, secili: k === key }));
+    const hafta = GUN_KEY.slice(1).concat('paz').map((k) => ({ k, ad: GUN_ADI[k], kisa: GUN_KISA[k], baslik: pl.antrenman[k]?.baslik || 'Dinlenme', dakika: pl.antrenman[k]?.dakika || null, secili: k === key }));
     return C(m, { w: { tip: 'planHafta', baslik: 'Antrenman haftan', gunler: hafta }, ciplar: [key === bugunKey ? 'Yarın antrenmanım ne?' : 'Bugün antrenmanım ne?', 'Kuvvet antrenmanı şart mı?', 'Sıradaki adım ne?'],
       adimlar: ['Antrenman programını açtım', `${GUN_ADI[key]} gününe baktım`], planBag: { konu: 'antrenman', gun: key } });
   },
@@ -576,7 +581,7 @@ export const PLAN_CEVAP = {
     else {
       const sn = d.sonraki;
       m += d.mevcutI === 0 && !(d.kayip ? td.kg <= d.asamalar[0].hedefKg : td.kg >= d.asamalar[0].hedefKg) ? `Başlangıç aşamasındasın; sıradaki durak ${ilkKucuk(sn.ad)}: ${ondalik(sn.hedefKg)} kg.` : `${buyukBas(ilkKucuk(mev.ad))} aşamasını geçtin; sıradaki durak ${ilkKucuk(sn.ad)}: ${ondalik(sn.hedefKg)} kg, ${ondalik(Math.round(d.kalanKg * 10) / 10)} kg kaldı.`;
-      if (d.tahminiHafta) m += ` Son üç haftadaki trendinle oraya yaklaşık ${d.tahminiHafta} hafta var${sn.hafta?.length ? `; planındaki öngörü ${sn.hafta[0]}–${sn.hafta[1]}. hafta` : ''}.`;
+      if (d.tahminiHafta) m += ` Son üç haftadaki trendinle oraya yaklaşık ${d.tahminiHafta} hafta var${haftaAraligi(sn.hafta) ? `; planındaki öngörü ${haftaAraligi(sn.hafta)}` : ''}.`;
       else m += ' Tahmin için birkaç haftalık düzenli tartı gerekiyor.';
       if (sn.eylem) m += ` O aşamada: ${ilkKucuk(sn.eylem).replace(/\.?$/, '.')}`;
     }
@@ -650,7 +655,7 @@ export const PLAN_CEVAP = {
     const ara = (pl.asamalar || []).find((x) => /tahlil/i.test(x.eylem || ''));
     let m = `Planındaki tahlil değerlerin${tarih ? ` (${tarihYaz(tarih)})` : ''} kartta. Bu değerleri yorumlamam; ne anlama geldiklerini ve ne zaman tekrarlanacağını hekimin söyler.`;
     if (homa) m += ` Açlık glukozu ve insülinden HOMA-IR ${ondalik(homa.deger)} hesaplanıyor; eşik laboratuvara göre değişir, yorumunu hekimine bırak.`;
-    if (ara) m += ` Planında ara tahlil ${ilkKucuk(ara.ad)} aşamasında görünüyor${ara.hafta?.length ? ` (${ara.hafta[0]}–${ara.hafta[1]}. hafta)` : ''}.`;
+    if (ara) m += ` Planında ara tahlil ${ilkKucuk(ara.ad)} aşamasında görünüyor${haftaAraligi(ara.hafta) ? ` (${haftaAraligi(ara.hafta)})` : ''}.`;
     m += ' Bu bilgi tıbbi tavsiye değildir.';
     return C(m, { w: { tip: 'bilgiKonu', alan: 'Tahlil değerlerin', kaynak: 'Planından; yorum hekimindir', satirlar: [...k.slice(0, 8).map((x) => [x.ad, `${String(x.deger).replace('.', ',')}${x.birim ? ` ${x.birim}` : ''}`]), ...(homa ? [['HOMA-IR (hesap)', ondalik(homa.deger)]] : [])] },
       eylemler: [{ tip: 'saglik', ad: 'Sağlık bölümü' }], ciplar: ['HOMA-IR nasıl hesaplanır?', 'HDL nasıl yükselir?', 'Hangi tahlilleri yaptırmalıyım?'], adimlar: ['Planındaki tahlil değerlerini açtım', ...(homa ? ['HOMA-IR formülünü uyguladım'] : []), 'Yorum yapmadan gösterdim'], tepki: 'yumusak' });
@@ -1061,9 +1066,9 @@ function rutinBitir(s, X, r, yans) {
   const kayit = kayitModu(s.profil);
   const c = rutinCevaplari({ ...s, mebra: { ...(s.mebra || {}), rutin: r } }, r);
   const satirlar = gunOnizleme(c, kayit);
-  const ogun = satirlar.filter((x) => x.tur === 'ogun').map((x) => `${x.saat} ${ilkKucuk(x.baslik)}`);
+  const ogun = satirlar.filter((x) => x.tur === 'ogun').map((x) => `${saatDe(x.saat)} ${ilkKucuk(x.baslik)}`);
   const har = satirlar.find((x) => x.tur === 'hareket');
-  const m = `${yans ? `${yans} ` : ''}Teşekkürler, günün aşağı yukarı şöyle kurulacak: ${saatDe(c.kalkis || satirlar[0].saat)} kalkış, ${listeYaz(ogun)}${har ? `, ${saatDe(har.saat)} hareket` : ''} ve ${saatDe(c.yatis || satirlar.at(-1).saat)} yatış. Cevaplarını Planım'a gönderiyorum; ayrıntılı rutinin, öğün seçeneklerin ve alışveriş listen orada hazırlanacak. Bir bölümü değiştirmek istersen “Rutinimi değiştir” demen yeter.`;
+  const m = `${yans ? `${yans} ` : ''}Teşekkürler, günün aşağı yukarı şöyle kurulacak: ${[`${saatDe(c.kalkis || satirlar[0].saat)} kalkış`, ...ogun, ...(har ? [`${saatDe(har.saat)} hareket`] : [])].join(', ')} ve ${saatDe(c.yatis || satirlar.at(-1).saat)} yatış. Cevaplarını Planım'a gönderiyorum; ayrıntılı rutinin, öğün seçeneklerin ve alışveriş listen orada hazırlanacak. Bir bölümü değiştirmek istersen “Rutinimi değiştir” demen yeter.`;
   const r2 = { ...r, tamam: anahtar(X.simdi), cevaplar: { ...r.cevaplar } };
   return C(m, { w: { tip: 'rutinOzet', baslik: 'Günün böyle kurulacak', satirlar, not: kayit ? 'Hamilelikte ve emzirirken yeme aralığı ve kalori kısıtı önerilmez; planını doktorunla gözden geçir.' : DIYETISYEN_SINIR },
     kayit: rutinYama(r2, true), rutin: null, tepki: 'mutlu', eylemler: [planAcEylemi('bugun', 'Planımı aç')], ciplar: ['Sıradaki adım ne?', 'Rutinimi değiştir', 'Bugün ne yapayım?'],

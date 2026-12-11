@@ -3,8 +3,8 @@
 // cevap, su bardakları, tarif eklendi, tartı dokunuşu, bugünün adımları, tarif kartı (malzemeler ve hazırlanış),
 // çalışan zamanlayıcı, pişirme adımı. Profil yalnız tools/profiller.mjs'teki yapay "demo". Sorular gerçek arayüzden
 // (yazma alanı + Gönder) sorulur; görüntü akış bittikten sonra alınır. Donmuş kareler için animasyonlar durdurulur.
-//   node tools/mebra-cekim.mjs [ekran...] [--tema gece|gun] [--genislik 360|412]
-//   → docs/tasarim/onay/mebra/<ekran>-<genişlik>-<gece|gun>.png
+//   node tools/mebra-cekim.mjs [ekran...] [--tema gece|gun] [--genislik 360|412] [--cikti <docs/tasarim/onay altındaki klasör>]
+//   → docs/tasarim/onay/mebra/<ekran>-<genişlik>-<gece|gun>.png (119/mebran-plan: --cikti 119-mebran-plan)
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -12,9 +12,9 @@ import { profilYukle } from './profiller.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sTema, sGenislik] = ['tema', 'genislik'].map(bayrak);
+const [sTema, sGenislik, sCikti] = ['tema', 'genislik', 'cikti'].map(bayrak);
 const secili = argv;
-const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', 'mebra');
+const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', sCikti || 'mebra');
 await mkdir(CIKTI, { recursive: true });
 
 const ms = (n) => `await new Promise((r) => setTimeout(r, ${n}));`;
@@ -27,6 +27,8 @@ const sonKart = (sec) => `document.querySelectorAll('.mb-akis ${sec}')`;
 // Tur: hareket azaltılmış gibi atlanır (köşeye hemen), yoksa ilk açılış turu biter
 const kose = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 60 && T.T.durum !== 'kose'; i++) ${ms(100)} }`;
 // 118/hareket: köşedeki topu boşta oyunlardan alıkoy (mesgul), oynayanı bitir, ipucu balonunu gizle; blok açık kalır
+// 119/mebran-plan: yapay "Deniz" planı (tests/veri/plan-ornek.mjs); gerçek kişi yok
+const planKoy = `{ const P = await import('/tests/veri/plan-ornek.mjs'); const { store } = await import('/js/store.js'); store.guncelle((s) => { s.plan = P.ornekPlan(); }); }`;
 const topSabit = `{ const T = await import('/js/mebraTop.js'); T.T.mesgul = true; for (let i = 0; i < 60 && T.oynuyor(); i++) ${ms(100)} T.ipucuGizle(); T.suzmeDur();`;
 
 export const EKRANLAR = [
@@ -117,6 +119,19 @@ export const EKRANLAR = [
   { id: 'saglik-ders', hazirla: `${ac} ${sor('Sağlık dersi', 5500)} { const b = document.querySelector('.mb-w-sg .mb-w-ikinci'); b?.click(); } ${ms(4000)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
   // 118/bilgi (ONAY BEKLİYOR): bilgi bankası cevabı (alan + kaynak), formül cevabı (yöntem satırları), karşılaştırma kartı (100 g / porsiyon)
+  // 119/mebran-plan (ONAY BEKLİYOR): plan yokken nazik cevap, saatlik akış, öğün seçenekleri, antrenman haftası, aşamalar,
+  // alışveriş listesi, "Yaptım" onay kartı, rutin sorusu, "Günün böyle kurulacak", yoğun mod (ısrarda), haftalık yumuşatma
+  { id: 'plan-yok', hazirla: `${ac} ${sor('Planım ne?')} ${enAlt}` },
+  { id: 'plan-akis', hazirla: `${planKoy} ${ac} ${sor('Rutinimde sıradaki ne?', 7000)} ${enAlt}` },
+  { id: 'plan-ogun', hazirla: `${planKoy} ${ac} ${sor('Ara öğün seçeneklerim', 9000)} ${enAlt}` },
+  { id: 'plan-hafta', hazirla: `${planKoy} ${ac} ${sor('Bugün antrenmanım ne?', 7000)} ${enAlt}` },
+  { id: 'plan-asama', hazirla: `${planKoy} ${ac} ${sor('Hangi aşamadayım?', 7000)} ${enAlt}` },
+  { id: 'plan-alisveris', hazirla: `${planKoy} ${ac} ${sor('Alışveriş listem', 7000)} ${enAlt}` },
+  { id: 'plan-yaptim', hazirla: `${planKoy} ${ac} ${sor('Sabah yürüyüşünü yaptım')} ${enAlt}` },
+  { id: 'rutin-soru', hazirla: `${ac} ${sor('Planımı oluştur')} ${sor('1')} ${enAlt}` },
+  { id: 'rutin-ozet', hazirla: `${ac} ${sor('Planımı oluştur', 7000)} ${Array.from({ length: 19 }, () => `if (document.querySelectorAll('.mb-akis .mb-w-ro').length === 0) { ${sor('1', 6000)} }`).join(' ')} for (let i = 0; i < 150 && !document.querySelector('.mb-akis .mb-w-ro'); i++) ${ms(100)} ${ms(1500)} ${yaz('')} ${enAlt}` },
+  { id: 'yogun-mod', hazirla: `${planKoy} ${ac} ${sor('Sert diyet istiyorum', 9000)} ${sor('Yine de istiyorum', 9000)} ${enAlt}` },
+  { id: 'haftalik-plan', hazirla: `${planKoy} { const { store } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ...(s.mebra || {}), tanisma: { c: {}, bitti: '2026-11-01' } }; }); } ${ac} ${sor('Haftamı değerlendir', 9000)} ${sor('Zorlanmadım', 7000)} ${sor('Sabah yürüyüşü', 9000)} ${enAlt}` },
   { id: 'bilgi-cevap', hazirla: `${ac} ${sor('Gece yemek kilo aldırır mı?', 9000)} ${ms(800)} ${enAlt}` },
   { id: 'bilgi-formul', hazirla: `${ac} ${sor('BMR nasıl hesaplanıyor?', 16000)} ${ms(800)} ${enAlt}` },
   { id: 'bilgi-karsilastir', hazirla: `${ac} ${sor('Bulgur mu pirinç mi daha sağlıklı?', 10000)} ${ms(1200)} ${enAlt}` },
@@ -151,7 +166,7 @@ for (const tema of TEMA) for (const g of GENISLIK) {
   }
   process.stdout.write(`  ${tema} · ${g} ✓\n`);
 }
-console.log(`${sayi} görüntü → docs/tasarim/onay/mebra/ · konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 8).join('\n  ') : ''}`);
+console.log(`${sayi} görüntü → docs/tasarim/onay/${sCikti || 'mebra'}/ · konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 8).join('\n  ') : ''}`);
 if (denetim.length) console.log('Denetim:\n  ' + denetim.join('\n  '));
 await kapat();
 process.exit(denetim.length || t.hatalar.length ? 1 : 0);

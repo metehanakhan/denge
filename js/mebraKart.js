@@ -1298,7 +1298,7 @@ function wPlanHafta(w) {
   const ul = el('ul', 'mb-ph-liste');
   for (const g of w.gunler) {
     const li = el('li', `mb-ph-gun${g.secili ? ' secili' : ''}${/dinlen/i.test(g.baslik) ? ' dinlenme' : ''}`);
-    li.append(el('span', 'mb-ph-ad', g.ad.slice(0, 3)), el('span', 'mb-ph-baslik', g.baslik), el('span', 'mb-ph-dk', g.dakika ? `${g.dakika} dk` : ''));
+    li.append(el('span', 'mb-ph-ad', g.kisa || g.ad.slice(0, 3)), el('span', 'mb-ph-baslik', g.baslik), el('span', 'mb-ph-dk', g.dakika ? `${g.dakika} dk` : ''));
     if (g.secili) li.setAttribute('aria-current', 'date');
     ul.append(li);
   }
@@ -1313,7 +1313,7 @@ function wPlanAsama(w) {
   const ol = el('ol', 'mb-pa-liste');
   w.asamalar.forEach((a, i) => {
     const d = w.sonraki < 0 || i < w.sonraki ? (i <= w.mevcut ? 'tamam' : 'sirada') : i === w.sonraki ? 'simdi' : 'sirada';
-    const li = paSatir({ saat: `${ondalik(a.hedefKg)} kg`, baslik: buyukBas(a.ad), durum: d, tur: 'asama' }, a.hafta?.length ? `${a.hafta[0]}–${a.hafta[1]}. hafta` : null);
+    const li = paSatir({ saat: `${ondalik(a.hedefKg)} kg`, baslik: buyukBas(a.ad), durum: d, tur: 'asama' }, !a.hafta?.length || !a.hafta[1] ? null : a.hafta[0] === a.hafta[1] ? `${a.hafta[0]}. hafta` : `${a.hafta[0]}–${a.hafta[1]}. hafta`);
     if (d === 'simdi') li.append(el('span', 'mb-pa-rozet', 'Sıradaki'));
     ol.append(li);
   });
