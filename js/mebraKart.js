@@ -8,6 +8,7 @@ import { HAREKETLER, hareketKcal } from './calc.js';
 import { OLCU_AD, yonelmeEki } from './beden.js';
 import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
+import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const OLCU_DE = { gogus: 'göğsünde', karin: 'karnında', bel: 'belinde', pantolonBel: 'pantolon belinde', kalca: 'kalçanda' };
@@ -703,7 +704,123 @@ function wHedefKiyafet(w) {
   return k;
 }
 
+// ==== 118/saglik ====
+// Sağlık bilgisi (js/mebraSaglik.js): başlık ve tür rozeti; acil işaretlerde "112'yi ara"; "Ne ölçer / Kimler, ne sıklıkla /
+// Genel aralık" satırları; "Neden önemli?" (bir kez açılır, kalıcı); sağlık dersinde "Devamı"; kontrol konularında "Tarih yaz"
+// (Kontrollerim'e yalnız tarih ve kısa not); altta kaynak (kurum ve yıl) ve "tıbbi tavsiye değildir" notu. Metinler textContent.
+function sgAlt(k, w) {
+  const a = el('div', 'mb-sg-alt');
+  a.append(el('p', 'mb-sg-kaynak', `Kaynak: ${w.kaynak}`), el('p', 'mb-sg-uyari', w.uyari));
+  k.append(a);
+}
+// Kontrollerim tarih formu: tarih (bugünden ileri olamaz) ve isteğe bağlı kısa not; "Kaydet" store'a yazar, sonuç yorumlanmaz
+function sgTarihFormu(id, bitti) {
+  const f = el('form', 'mb-sg-form');
+  const bugun = anahtar();
+  const son = SG.kontrolGunlugu(store.get())[id];
+  const t = el('input'); t.type = 'date'; t.max = bugun; t.value = son?.t || bugun; t.required = true; t.setAttribute('aria-label', 'Kontrol tarihi');
+  const n = el('input'); n.type = 'text'; n.maxLength = 40; n.placeholder = 'Not (isteğe bağlı)'; n.value = son?.not || ''; n.setAttribute('aria-label', 'Kısa not, isteğe bağlı');
+  const kay = el('button', 'mb-w-ana', 'Kaydet'); kay.type = 'submit';
+  const sat = el('div', 'mb-sg-form-sat'); sat.append(t, kay);
+  f.append(sat, n, el('span', 'mb-w-alt', 'Sonucu yorumlamam; yalnız saklarım.'));
+  if (son) {
+    const sil = el('button', 'mb-sg-sil', 'Kaydı sil'); sil.type = 'button';
+    sil.addEventListener('click', () => { store.guncelle((s) => SG.kontrolSil(s, id)); bitti?.(null); });
+    f.append(sil);
+  }
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!t.value || t.value > bugun) { t.focus(); return; }
+    let ok = false;
+    store.guncelle((s) => { ok = SG.kontrolYaz(s, id, t.value, n.value); });
+    if (ok) bitti?.(SG.kontrolGunlugu(store.get())[id]);
+  });
+  return f;
+}
+function wSaglikBilgi(w, x) {
+  if (!w.baslik) return null;
+  const k = el('div', `mb-w mb-w-sg${w.acil ? ' acil' : ''}`);
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik), el('span', `mb-sg-etiket${w.acil ? ' acil' : ''}`, w.etiket));
+  k.append(bas);
+  if (w.ara) { const a = el('a', `mb-sg-ara${w.acil ? '' : ' ikincil'}`, '112\'yi ara'); a.href = 'tel:112'; k.append(a); }
+  if (w.satirlar?.length) {
+    const l = el('dl', 'mb-sg-liste');
+    for (const [ad, deger] of w.satirlar) { const r = el('div', 'mb-sg-satir'); r.append(el('dt', '', ad), el('dd', '', deger)); l.append(r); }
+    k.append(l);
+  }
+  const nedenP = () => { const p = el('div', 'mb-sg-neden'); p.append(el('b', '', 'Neden önemli?'), el('p', 'mb-w-not', w.neden)); return p; };
+  const dene = () => { const d = el('p', 'mb-ders-dene'); d.append(el('span', '', 'Bugün dene:'), document.createTextNode(` ${w.dene}`)); return d; };
+  const dugmeler = el('div', 'mb-sg-dugmeler');
+  if (w.ders) {
+    if (w.acik) k.append(el('p', 'mb-w-not', w.devam), dene());
+    else {
+      const b = el('button', 'mb-w-ikinci', 'Devamı'); b.type = 'button';
+      b.addEventListener('click', async () => { b.remove(); x.kaydet?.({ acik: true }); const p = el('p', 'mb-w-not'); dugmeler.before(p); await x.akit(p, w.devam); const d = dene(); p.after(d); belirt([d]); });
+      dugmeler.append(b);
+    }
+  } else if (w.neden) {
+    if (w.acik) k.append(nedenP());
+    else {
+      const b = el('button', 'mb-w-ikinci', 'Neden önemli?'); b.type = 'button';
+      b.addEventListener('click', () => { b.remove(); x.kaydet?.({ acik: true }); const p = nedenP(); dugmeler.before(p); belirt([p]); });
+      dugmeler.append(b);
+    }
+  }
+  if (w.kontrol && !w.ders) {
+    const son = () => SG.kontrolGunlugu(store.get())[w.kontrol];
+    const b = el('button', 'mb-w-ikinci', son() ? `Son: ${SG.tarihMetni(son().t)}` : 'Tarih yaz'); b.type = 'button';
+    b.setAttribute('aria-expanded', 'false');
+    let form = null;
+    b.addEventListener('click', () => {
+      if (form) { form.remove(); form = null; b.setAttribute('aria-expanded', 'false'); return; }
+      form = sgTarihFormu(w.kontrol, (g) => { form?.remove(); form = null; b.setAttribute('aria-expanded', 'false'); b.textContent = g ? `Son: ${SG.tarihMetni(g.t)}` : 'Tarih yaz'; pop(b); });
+      dugmeler.after(form); b.setAttribute('aria-expanded', 'true'); belirt([form]);
+    });
+    dugmeler.append(b);
+  }
+  if (dugmeler.childElementCount) k.append(dugmeler);
+  sgAlt(k, w);
+  return k;
+}
+// Kişiye göre kontroller ve Kontrollerim: satırlar her çizimde store'dan (Sağlık bölümü, Ölçüm ve Kontrollerim tarihleri)
+function wKontrolListesi(w) {
+  const r = SG.kontrolSatirlari(store.get());
+  const k = el('div', 'mb-w mb-w-kl');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik));
+  if (w.alt) bas.append(el('span', 'mb-w-deger', w.alt));
+  k.append(bas);
+  if (!r.satirlar.length) k.append(el('p', 'mb-w-alt', 'Kaydettiğin kontrol yok.'));
+  const liste = el('ul', 'mb-kl-liste');
+  const satirlar = r.satirlar.map((x) => {
+    const li = el('li', `mb-kl-satir${x.gecti ? ' gecti' : ''}`);
+    const ust = el('button', 'mb-kl-ust'); ust.type = 'button'; ust.setAttribute('aria-expanded', 'false');
+    const sonYaz = (g) => (g ? `Son: ${g.metin || SG.tarihMetni(g.t)}${g.not ? ` · ${g.not}` : ''}` : 'Tarih yok');
+    const son = el('span', 'mb-kl-son', sonYaz(x.son));
+    const adK = el('span', 'mb-kl-ad'); adK.append(el('b', '', x.ad));
+    if (x.gecti) adK.append(el('span', 'mb-kl-rozet', 'Zamanı geldi'));
+    ust.append(adK, son);
+    li.append(ust, el('p', 'mb-w-alt', x.neden));
+    let form = null;
+    const ac = () => {
+      if (form) { form.remove(); form = null; ust.setAttribute('aria-expanded', 'false'); return; }
+      form = sgTarihFormu(x.id, (g) => { form?.remove(); form = null; ust.setAttribute('aria-expanded', 'false'); son.textContent = sonYaz(g ? { ...g, metin: SG.tarihMetni(g.t) } : SG.kontrolSatirlari(store.get()).satirlar.find((y) => y.id === x.id)?.son); li.classList.remove('gecti'); li.querySelector('.mb-kl-rozet')?.remove(); pop(son); });
+      li.append(form); ust.setAttribute('aria-expanded', 'true'); belirt([form]);
+    };
+    ust.addEventListener('click', ac);
+    liste.append(li);
+    if (w.vurgu === x.id) ac();
+    return li;
+  });
+  k.append(liste);
+  if (w.yaz && !w.vurgu && satirlar.length) k.append(el('span', 'mb-w-alt', 'Bir satıra dokun, tarihini yaz.'));
+  sgAlt(k, w);
+  belirt(satirlar, 50);
+  return k;
+}
+// ==== /118/saglik ====
+
 const KARTLAR = { hedefKiyafet: wHedefKiyafet, ders: wDers, disarida: wDisarida, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+Object.assign(KARTLAR, { saglikBilgi: wSaglikBilgi, kontrolListesi: wKontrolListesi }); // ==== 118/saglik ====
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];
