@@ -2001,6 +2001,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
     w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni,
+    // ==== 119/mebran-plan ==== güvenlik anı (Planım yoğun mod koşulu son 30 günü s.mebra.sinyaller'den okur; sinyalUygula)
+    ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
   };
 }
 // Cevap altındaki eylemlerin hangileri: kriz ve yeme sinyalinde "başka türlü söyle" yok
@@ -2141,5 +2143,13 @@ function planKanca(sonuc, s, baglam, metin) {
   }
   const hizli = ['taban', 'hizliIstek'].includes(sonuc.niyet) && (sonuc.niyet === 'hizliIstek' || P.HIZLI_SOZ.test(B.sadelestir(metin)));
   return { ...r, planBag: hizli ? { konu: 'hizli' } : sonuc.planBag || null };
+}
+// Kriz ve yeme sinyali anı: s.mebra.sinyaller = [{ tur: 'yemeSinyali' | 'kriz', t: ms }] (en çok son 50). Kayıt nesnesi
+// değildir (kriz cevabı kayıt taşımaz); arayüz konuşmayı kaydederken uygular (mebraEkran). Mesaj metni saklanmaz.
+export const SINYAL_SINIR = 50;
+export function sinyalUygula(s, x) {
+  if (!x || !['kriz', 'yemeSinyali'].includes(x.tur) || !Number.isFinite(x.t)) return false;
+  s.mebra = { ...(s.mebra || {}), sinyaller: [...(s.mebra?.sinyaller || []), { tur: x.tur, t: x.t }].slice(-SINYAL_SINIR) };
+  return true;
 }
 // ==== /119/mebran-plan ====

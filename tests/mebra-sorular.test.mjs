@@ -31,7 +31,8 @@ test('veri: ≥ 120 soru, 12 kategori, her kategoride 8–20 soru, metinler tekr
   const tum = S.tumSorular();
   assert.ok(tum.length >= 120, `soru sayısı ${tum.length}`);
   assert.ok(S.KATEGORILER.length >= 12);
-  for (const k of S.KATEGORILER) assert.ok(k.sorular.length >= 8 && k.sorular.length <= 20, `${k.id}: ${k.sorular.length}`);
+  // 119/mebran-plan: "Planım" kategorisi koordinatör kararıyla en az 25 soru (üst sınır 32)
+  for (const k of S.KATEGORILER) assert.ok(k.sorular.length >= (k.id === 'plan' ? 25 : 8) && k.sorular.length <= (k.id === 'plan' ? 32 : 20), `${k.id}: ${k.sorular.length}`);
   const gor = new Set();
   for (const x of tum) {
     assert.ok(!gor.has(S.sade(x.m)), `tekrar: ${x.m}`); gor.add(S.sade(x.m));

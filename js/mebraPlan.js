@@ -35,6 +35,16 @@ const onayKarti = (eylem, { baslik, satirlar, not = null }) => ({ tip: 'eylemOna
 // ---------- 1. Saat ve gün ----------
 export const dk = (x) => { const m = /^(\d{1,2})[:.](\d{2})$/.exec(String(x ?? '').trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 export const hm = (d) => { const x = ((Math.round(d) % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+// Saatin bulunma eki okunuşa göre: 07:00 yedi → 07:00'de, 10:30 otuz → 10:30'da, 14:00 dört → 14:00'te
+const BIRLER = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'];
+const ONLAR = ['da', 'da', 'de', 'da', 'ta', 'de'];
+export const saatDe = (x, ki = false) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(x ?? ''));
+  if (!m) return String(x ?? '');
+  const n = Number(m[2]) || Number(m[1]);
+  const ek = n % 10 ? BIRLER[n % 10] : n ? ONLAR[Math.floor(n / 10)] : 'da';
+  return `${x}'${ek}${ki ? 'ki' : ''}`;
+};
 export const sureYaz = (d) => { const h = Math.floor(d / 60), m = Math.round(d % 60); return h && m ? `${h} saat ${m} dakika` : h ? `${h} saat` : `${m} dakika`; };
 export const GUN_KEY = ['paz', 'pzt', 'sal', 'car', 'per', 'cum', 'cmt'];
 export const GUN_ADI = { pzt: 'Pazartesi', sal: 'Salı', car: 'Çarşamba', per: 'Perşembe', cum: 'Cuma', cmt: 'Cumartesi', paz: 'Pazar' };
@@ -479,7 +489,7 @@ export const PLAN_CEVAP = {
     const hedef = grupOgunu(pl, g);
     const tarih = anahtar(X.simdi);
     const gram = (o.malzemeler || []).reduce((t, z) => t + (Number(z.gram) || 0), 0);
-    const kalem = { fid: null, ad: o.ad, g: gram || 300, por: '1 porsiyon', mik: 1, k: Math.round(o.makro.kcal || 0), p: Math.round((o.makro.p || 0) * 10) / 10, c: Math.round((o.makro.k || 0) * 10) / 10, f: Math.round((o.makro.y || 0) * 10) / 10, l: 0, s: 0, plan: true };
+    const kalem = { fid: null, ad: o.ad, g: gram || 300, por: '1 porsiyon', mik: 1, k: Math.round(o.makro.kcal || 0), p: Math.round((o.makro.p || 0) * 10) / 10, c: Math.round((o.makro.k || 0) * 10) / 10, f: Math.round((o.makro.y || 0) * 10) / 10, l: 0, s: 0 };
     const ak = grupAkisi(pl, g);
     const isaretli = ak && gunlukOku(pl, tarih)[ak.id];
     const e = { tur: 'planYedim', tarih, hedef, kalem, akisId: ak && !isaretli ? ak.id : null };
@@ -500,7 +510,7 @@ export const PLAN_CEVAP = {
     let m;
     if (!x) m = `${gunSoz} planında antrenman yok; dinlenme günü.`;
     else if (/dinlen/.test(sadelestir(`${x.tur} ${x.baslik}`))) m = `${gunSoz} aktif dinlenme günün: ${ilkKucuk(x.baslik)}${x.dakika ? `, ${x.dakika} dakika hafif hareket` : ''}. Dinlenme de antrenmanın parçası; kaslar o gün onarılır.`;
-    else m = `${gunSoz} antrenmanın: ${ilkKucuk(x.baslik)}${x.dakika ? `, ${x.dakika} dakika` : ''}.${ak && key === bugunKey ? ` Rutininde ${ak.saat}'de.` : ''}${x.tur === 'direnc' ? ' Direnç günlerinde proteini ihmal etme; kasın korunmasına yardım eder.' : ''}`;
+    else m = `${gunSoz} antrenmanın: ${ilkKucuk(x.baslik)}${x.dakika ? `, ${x.dakika} dakika` : ''}.${ak && key === bugunKey ? ` Rutininde saat ${saatDe(ak.saat)}.` : ''}${x.tur === 'direnc' ? ' Direnç günlerinde proteini ihmal etme; kasın korunmasına yardım eder.' : ''}`;
     if (kayitModu(s.profil)) m += ' Hamilelikte ve emzirirken hareket planını doktorunla birlikte gözden geçirmen en doğrusu.';
     const hafta = GUN_KEY.slice(1).concat('paz').map((k) => ({ k, ad: GUN_ADI[k], baslik: pl.antrenman[k]?.baslik || 'Dinlenme', dakika: pl.antrenman[k]?.dakika || null, secili: k === key }));
     return C(m, { w: { tip: 'planHafta', baslik: 'Antrenman haftan', gunler: hafta }, ciplar: [key === bugunKey ? 'Yarın antrenmanım ne?' : 'Bugün antrenmanım ne?', 'Kuvvet antrenmanı şart mı?', 'Sıradaki adım ne?'],
@@ -588,8 +598,8 @@ export const PLAN_CEVAP = {
     const sonrakiOgun = d.adimlar.find((x) => x.ogunGrubu && x.bas > simdiDk(X.simdi));
     const yuru = akisSirali(pl).find((x) => x.tur === 'hareket' && dk(x.saat) > simdiDk(X.simdi));
     let m = `${giris} ${ortak}`;
-    m += sonrakiOgun ? ` Sıradaki öğününü, ${sonrakiOgun.saat}'deki ${ilkKucuk(sonrakiOgun.baslik)} öğününü planındaki gibi ye.` : ' Yarın rutinine ilk adımdan devam edelim.';
-    m += yuru ? ` ${yuru.saat}'deki ${ilkKucuk(yuru.baslik)} bugün iyi gelir; istersen birkaç dakika uzatabilirsin.` : ' İstersen yemekten sonra 10–15 dakikalık hafif bir yürüyüş iyi gelir.';
+    m += sonrakiOgun ? ` Sıradaki öğünün saat ${saatDe(sonrakiOgun.saat)}: ${ilkKucuk(sonrakiOgun.baslik)}; onu planındaki gibi ye.` : ' Yarın rutinine ilk adımdan devam edelim.';
+    m += yuru ? ` Saat ${saatDe(yuru.saat, true)} ${ilkKucuk(yuru.baslik)} bugün iyi gelir; istersen birkaç dakika uzatabilirsin.` : ' İstersen yemekten sonra 10–15 dakikalık hafif bir yürüyüş iyi gelir.';
     if (pl.takip?.sapma) m += ` Planındaki not: ${ilkKucuk(pl.takip.sapma).replace(/\.?$/, '.')}`;
     m += ' Yediğini yazmak istersen kaydet; yargı yok, yalnız görmek için.';
     return C(m, { eylemler: [{ tip: 'ogunEkle', ad: 'Yediğini yaz' }], ciplar: [...(sonrakiOgun ? [sonrakiOgun.ogunGrubu === 'ara' ? 'Ara öğün seçeneklerim' : `${GRUP_AD[sonrakiOgun.ogunGrubu]}de ne yiyeyim?`] : []), '5 dakikalık yürüyüş molası', 'Sıradaki adım ne?'],
@@ -604,8 +614,8 @@ export const PLAN_CEVAP = {
     const ilac = p.saglik?.insulin || p.saglik?.diyabet;
     let m;
     if (d.durum === 'acik') m = `Yeme pencerem açık: ${d.bas}–${d.bit}. Kapanmasına ${sureYaz(d.kalanDk)} var.${d.kalanDk <= 90 ? ' Son öğününü bu süre içinde, acele etmeden ye.' : ''}`;
-    else if (d.durum === 'once') m = `Pencere ${d.bas}'de açılıyor; ${sureYaz(d.kalanDk)} kaldı. O zamana kadar su, sade kahve ya da şekersiz çay içebilirsin. Çok acıkırsan ya da başın dönerse beklemek zorunda değilsin; bir şey ye.`;
-    else m = `Bugünkü pencere ${d.bit}'de kapandı; yarın ${d.bas}'de açılıyor (${sureYaz(d.kalanDk)} sonra). Akşam su ve şekersiz bitki çayı serbest.`;
+    else if (d.durum === 'once') m = `Pencere saat ${saatDe(d.bas)} açılıyor; ${sureYaz(d.kalanDk)} kaldı. O zamana kadar su, sade kahve ya da şekersiz çay içebilirsin. Çok acıkırsan ya da başın dönerse beklemek zorunda değilsin; bir şey ye.`;
+    else m = `Bugünkü pencere saat ${saatDe(d.bit)} kapandı; yarın ${saatDe(d.bas)} açılıyor (${sureYaz(d.kalanDk)} sonra). Akşam su ve şekersiz bitki çayı serbest.`;
     m = m.replace(/^Yeme pencerem/, 'Yeme pencerin');
     if (ilac) m += ' Şeker ilacı kullanıyorsan uzun açlık şekerini düşürebilir; pencereyi doktorunla konuşmadan uygulama.';
     return C(m, { ciplar: ['Sıradaki adım ne?', d.acik ? yemekCip(pl, akisDurumu(pl, X.simdi)) : '16:8 aralıklı oruç nedir?', 'Planım ne?'], adimlar: ['Planındaki yeme pencereni açtım', `Saate baktım: ${hm(simdiDk(X.simdi))}`, 'Kalan süreyi hesapladım'] });
@@ -687,7 +697,7 @@ export const PLAN_CEVAP = {
   yogunMod(s, a, X) { return yogunModCevabi(s, a, X); },
   yogunKapat(s, a, X) {
     const pl = planOku(s);
-    if (!pl?.yogunMod) return C('Yoğun mod açık değil; normal moddasın.', { ciplar: ['Planım ne?', 'Günlük hedeflerim neler?'], adimlar: ['Planındaki modu denetledim'] });
+    if (!yogunAcik(s, anahtar(X.simdi))) return C('Yoğun mod açık değil; normal moddasın.', { ciplar: ['Planım ne?', 'Günlük hedeflerim neler?'], adimlar: ['Planındaki modu denetledim'] });
     return C('Yoğun modu kapatıp normal moda dönelim mi? Hedefin uygulamanın normal sınırlarına göre hesaplanır.', { w: onayKarti({ tur: 'yogunKapat' }, { baslik: 'Yoğun mod', satirlar: [{ ad: 'Mod', once: 'Yoğun', sonra: 'Normal' }] }),
       ciplar: ['Günlük hedeflerim neler?', 'Planım ne?'], adimlar: ['Yoğun modu buldum', 'Onayını bekliyorum'] });
   },
@@ -707,7 +717,8 @@ export function yogunUygun(s, baglam = {}, simdi = new Date()) {
   if (!(b >= YOGUN.bki)) return { uygun: false, neden: 'bki', bki: b };
   const son = baglam.guvenlikGun;
   const gecmis = (s.mebra?.sohbet?.mesajlar || []).some((m) => ['kriz', 'yemeSinyali'].includes(m.niyet));
-  if ((son && gunFarki(son, anahtar(simdi)) <= YOGUN.guvenlikGun) || gecmis) return { uygun: false, neden: 'guvenlik' };
+  const sinyal = (s.mebra?.sinyaller || []).some((x) => simdi.getTime() - x.t <= YOGUN.guvenlikGun * 86400000);
+  if ((son && gunFarki(son, anahtar(simdi)) <= YOGUN.guvenlikGun) || gecmis || sinyal || s.mebra?.rutin?.yemeBozuklugu) return { uygun: false, neden: 'guvenlik' };
   return { uygun: true, bki: b };
 }
 export function yogunSinirlari(p) {
@@ -720,7 +731,7 @@ const GUVENLI_YOLLAR = 'Daha hızlı ilerlemenin güvenli yolları: günlük ad�
 function yogunModCevabi(s, a, X) {
   const p = s.profil || {};
   const pl = planOku(s);
-  if (pl?.yogunMod && (!pl.yogunMod.bitis || pl.yogunMod.bitis >= anahtar(X.simdi))) {
+  if (yogunAcik(s, anahtar(X.simdi))) {
     const hafta = pl.yogunMod.onayTarihi ? Math.floor(gunFarki(pl.yogunMod.onayTarihi, anahtar(X.simdi)) / 7) + 1 : null;
     return C(`Yoğun mod açık${hafta ? `; şu an ${hafta}. haftadasın` : ''}${pl.yogunMod.bitis ? ` ve ${tarihYaz(pl.yogunMod.bitis)} tarihinde biter` : ''}. ${YOGUN.kontrol.includes(hafta) ? 'Bu hafta kontrol haftan; hekiminle görüşmeyi unutma. ' : ''}Halsizlik ya da baş dönmesi olursa normal moda dönmeyi öneririm.`, {
       ciplar: ['Yoğun modu kapat', 'Yoğun mod nedir?', 'Günlük hedeflerim neler?'], adimlar: ['Planındaki yoğun modu açtım'] });
@@ -752,7 +763,7 @@ export function yogunHizliKayip(s, a) {
   if (t0 == null || t1 == null || t2 == null) return false;
   return (t1 - t0) / t1 > YOGUN.haftalikKayipOran && (t2 - t1) / t2 > YOGUN.haftalikKayipOran;
 }
-export const yogunAcik = (s, a) => { const y = planOku(s)?.yogunMod; return !!y && (!y.bitis || y.bitis >= a); };
+export const yogunAcik = (s, a) => { const y = planOku(s)?.yogunMod; return !!y && y.acik !== false && (!y.bitis || y.bitis >= a); };
 export const YOGUN_SORU = { id: 'h-yogun', soru: 'Yoğun moddasın; bu hafta halsizlik ya da baş dönmesi oldu mu?', secenekler: [
   { d: 'yok', ad: 'Hayır, iyiyim', re: /(hayir|iyiyim|olmadi|yok|gayet iyi)/, y: 'Güzel; yine de suyunu ve proteinini ihmal etme.' },
   { d: 'halsiz', ad: 'Biraz halsizlik', re: /(halsiz|yorgun|bitkin|enerjim yok)/, y: 'Halsizlik vücudunun yavaşlaman gerektiğini söylüyor olabilir. Normal moda dönmeyi düşünmeni ve hekimine danışmanı öneririm.' },
@@ -889,7 +900,7 @@ const DEGIS_SORU = { id: 'degis', ad: 'Değişecek bölüm', soru: 'Rutininin ha
 // Yeme aralığı sorusu güvenlik nedeniyle sorulmaz: hamilelik/emzirme, şeker ilacı ya da diyabet, yeme bozukluğu öyküsü
 export function pencereUygunDegil(s) {
   const p = s.profil || {};
-  return kayitModu(p) || !!p.saglik?.insulin || !!p.saglik?.diyabet || !!p.saglik?.yemeBozuklugu;
+  return kayitModu(p) || !!p.saglik?.insulin || !!p.saglik?.diyabet || !!s.mebra?.rutin?.yemeBozuklugu;
 }
 const TANISMA_OGUN = { iki: '2', 'uc-duzenli': '3', 'uc-degisken': '3' };
 function tanismadan(id, t) {
@@ -901,7 +912,7 @@ function tanismadan(id, t) {
   return null;
 }
 const rutinOku = (s) => s.mebra?.rutin || null;
-const bosRutin = (simdi) => ({ cevaplar: {}, gec: [], notlar: {}, tamam: null, tarih: anahtar(simdi) });
+const bosRutin = (simdi) => ({ cevaplar: {}, gec: [], notlar: {}, tamam: null, tarih: anahtar(simdi), yemeBozuklugu: false });
 // Sorulacak sorular (sırayla): tanışmada cevaplananlar ve güvenlik nedeniyle sorulmayanlar çıkar
 export function sorulacaklar(s, r) {
   const t = s.mebra?.tanisma;
@@ -1027,7 +1038,7 @@ function rutinSoruCevabi(s, X, q, giris, r, kuyruk = null, adim = null) {
   });
 }
 const yansitma = (q, x, c) => {
-  if (q.id === 'kalkis') return `Güzel, günün ${c.kalkis}'de başlıyor.`;
+  if (q.id === 'kalkis') return `Güzel, günün ${saatDe(c.kalkis)} başlıyor.`;
   if (q.id === 'yatis') {
     const k = dk(c.kalkis), y = dk(c.yatis);
     if (k == null || y == null) return 'Not aldım.';
@@ -1042,7 +1053,7 @@ function rutinBitir(s, X, r, yans) {
   const satirlar = gunOnizleme(c, kayit);
   const ogun = satirlar.filter((x) => x.tur === 'ogun').map((x) => `${x.saat} ${ilkKucuk(x.baslik)}`);
   const har = satirlar.find((x) => x.tur === 'hareket');
-  const m = `${yans ? `${yans} ` : ''}Teşekkürler, günün aşağı yukarı şöyle kurulacak: ${c.kalkis || satirlar[0].saat}'de kalkış, ${listeYaz(ogun)}${har ? `, ${har.saat}'de hareket` : ''} ve ${c.yatis || satirlar.at(-1).saat}'de yatış. Cevaplarını Planım'a gönderiyorum; ayrıntılı rutinin, öğün seçeneklerin ve alışveriş listen orada hazırlanacak. Bir bölümü değiştirmek istersen “Rutinimi değiştir” demen yeter.`;
+  const m = `${yans ? `${yans} ` : ''}Teşekkürler, günün aşağı yukarı şöyle kurulacak: ${saatDe(c.kalkis || satirlar[0].saat)} kalkış, ${listeYaz(ogun)}${har ? `, ${saatDe(har.saat)} hareket` : ''} ve ${saatDe(c.yatis || satirlar.at(-1).saat)} yatış. Cevaplarını Planım'a gönderiyorum; ayrıntılı rutinin, öğün seçeneklerin ve alışveriş listen orada hazırlanacak. Bir bölümü değiştirmek istersen “Rutinimi değiştir” demen yeter.`;
   const r2 = { ...r, tamam: anahtar(X.simdi), cevaplar: { ...r.cevaplar } };
   return C(m, { w: { tip: 'rutinOzet', baslik: 'Günün böyle kurulacak', satirlar, not: kayit ? 'Hamilelikte ve emzirirken yeme aralığı ve kalori kısıtı önerilmez; planını doktorunla gözden geçir.' : DIYETISYEN_SINIR },
     kayit: rutinYama(r2, true), rutin: null, tepki: 'mutlu', eylemler: [planAcEylemi('bugun', 'Planımı aç')], ciplar: ['Sıradaki adım ne?', 'Rutinimi değiştir', 'Bugün ne yapayım?'],
@@ -1088,7 +1099,9 @@ export const RUTIN_CEVAP = {
     } else if (a.saat) { r.cevaplar[q.id] = a.saat; yans = yansitma(q, null, r.cevaplar); }
     else if (a.secim != null) {
       const x = q.secenekler[a.secim];
-      r.cevaplar[q.id] = q.id === 'takviye' || q.id === 'hareketGun' || q.id === 'ogunSayi' ? x.d : x.d;
+      r.cevaplar[q.id] = x.d;
+      // Yeme bozukluğu öyküsü (yeme aralığı sorusunun "Yemekle zorlu bir ilişkim oldu" cevabı): Planım yoğun mod koşulu okur
+      if (q.id === 'pencere') r.yemeBozuklugu = x.d === 'uygunDegil';
       yans = yansitma(q, x, r.cevaplar);
     } else {
       const metin = String(a.serbest || '').trim().slice(0, 60);
@@ -1191,5 +1204,24 @@ kategoriEkle({ id: 'plan', ad: 'Planım', simge: 'plan', once: 'bugun', sorular:
   Q('Planımı ekle', 'planEkle', ['Planımı oluştur', 'Planım ne?', 'Bugünkü rutinim']),
   Q('Rutinimi değiştir', 'rutinDegistir', ['Rutinim nasıl kuruldu?', 'Planımı oluştur', 'Bugünkü rutinim']),
   Q('Rutinim nasıl kuruldu?', 'rutinOzet', ['Rutinimi değiştir', 'Planımı oluştur', 'Planım ne?']),
-  Q('Yoğun mod nedir?', 'bilgi', ['Günlük hedeflerim neler?', 'Hangi aşamadayım?', 'Planım ne?'], 'kilo'),
+  Q('Yoğun mod nedir?', 'bilgi', ['Agresif açık nedir?', 'Hangi aşamadayım?', 'Kilo verirken kaç gram protein?'], 'kilo'),
+] });
+// Plan koçunun öğretici konuları (js/mebraPlanBilgi.js): her soru bilgi bankasındaki kendi konusuna gider
+kategoriEkle({ id: 'planBilgi', ad: 'Plan bilgisi', simge: 'tarif', once: 'bilgi', sorular: [
+  Q('16:8 aralıklı oruç nedir?', 'bilgi', ['Yeme pencerem açıldı mı?', 'Sabah aç yürüyüş işe yarar mı?', 'Kahve susuzluk yapar mı?'], 'kilo'),
+  Q('HDL nasıl yükselir?', 'bilgi', ['Ferritin ile demir farkı ne?', 'Tahlil değerlerim', 'HOMA-IR nasıl hesaplanır?']),
+  Q('Ferritin ile demir farkı ne?', 'bilgi', ['HDL nasıl yükselir?', 'Metilkobalamin nedir?', 'Tahlil değerlerim']),
+  Q('Metilkobalamin nedir?', 'bilgi', ['Takviye saatlerim', 'Ferritin ile demir farkı ne?', 'B12\'yi aldım mı?']),
+  Q('Kilo verirken kaç gram protein?', 'bilgi', ['Direnç antrenmanı neden önemli?', 'Ara öğün seçeneklerim', 'Agresif açık nedir?'], 'kilo'),
+  Q('Günde kaç gram lif yemeliyim?', 'bilgi', ['Eklenen yağ sınırı neden?', '1. öğünde ne yiyeyim?', 'Sıralama kuralı neden?']),
+  Q('Eklenen yağ sınırı neden?', 'bilgi', ['Günde kaç gram lif yemeliyim?', 'Planımın kuralları', 'Sıralama kuralı neden?']),
+  Q('Haftalık tartı neden?', 'bilgi', ['Tartı günüm ne zaman?', 'Mezura günüm ne zaman?', 'Sapmadan sonra ne yapmalıyım?']),
+  Q('Aşamalı hedef nedir?', 'bilgi', ['Hangi aşamadayım?', 'Bakım kalorisi nedir?', 'Haftalık tartı neden?'], 'kilo'),
+  Q('Bakım kalorisi nedir?', 'bilgi', ['Aşamalı hedef nedir?', 'Sıradaki ara hedefim ne?', 'Agresif açık nedir?'], 'kilo'),
+  Q('Sapmadan sonra ne yapmalıyım?', 'bilgi', ['Plan dışı yedim', 'Rutinimde sıradaki ne?', 'Haftalık tartı neden?']),
+  Q('Kahve susuzluk yapar mı?', 'bilgi', ['Kortizol kilo aldırır mı?', 'Takviye saatlerim', 'Rutinimde sıradaki ne?']),
+  Q('Kortizol kilo aldırır mı?', 'bilgi', ['Kahve susuzluk yapar mı?', 'Sabah aç yürüyüş işe yarar mı?', 'Bugünkü rutinim']),
+  Q('Sabah aç yürüyüş işe yarar mı?', 'bilgi', ['Direnç antrenmanı neden önemli?', 'Bugün antrenmanım ne?', 'Kortizol kilo aldırır mı?']),
+  Q('Direnç antrenmanı neden önemli?', 'bilgi', ['Bugün antrenmanım ne?', 'Sabah aç yürüyüş işe yarar mı?', 'Haftalık tartı neden?']),
+  Q('Agresif açık nedir?', 'bilgi', ['Yoğun mod nedir?', 'Bakım kalorisi nedir?', 'Kilo verirken kaç gram protein?'], 'kilo'),
 ] });

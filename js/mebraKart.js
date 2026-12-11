@@ -1220,3 +1220,151 @@ function wEylemOnay(w, x) {
 }
 Object.assign(KARTLAR, { eylemOnay: wEylemOnay });
 // ==== 118/eylem sonu ====
+
+// ==== 119/mebran-plan ====
+// Plan koçu kartları (js/mebraPlan.js): rutin dilimi (saat, adım, durum; "Yaptım" sohbette onay kartı ister), öğün
+// seçenekleri (makrolar; "Bunu yedim" onay kartı ister), antrenman haftası, aşama ilerlemesi, alışveriş listesi
+// (dokununca alındı; planın listesine yazılır, yeniden dokununca geri), rutin sorusu (ilerleme çubuğu) ve rutin özeti.
+// Metinler textContent; kırmızı yok (yalnız .guvenlik).
+const PA_DURUM = { tamam: 'Yapıldı', simdi: 'Şimdi', gecti: '', sirada: '' };
+function paIlerle(oran, etiket) {
+  const il = el('div', 'mb-ilerle'); const i = el('i'); il.append(i);
+  il.setAttribute('role', 'img'); il.setAttribute('aria-label', etiket);
+  const doldur = () => { i.style.width = `${Math.round(Math.max(0.02, Math.min(1, oran)) * 100)}%`; };
+  if (azalt()) doldur(); else requestAnimationFrame(() => requestAnimationFrame(doldur));
+  return il;
+}
+function paSatir(a, ek = null) {
+  const li = el('li', `mb-pa-satir ${a.durum || 'sirada'} tur-${a.tur || 'diger'}`);
+  const nok = el('span', 'mb-pa-nokta'); nok.setAttribute('aria-hidden', 'true');
+  if (a.durum === 'tamam') nok.innerHTML = TIK;
+  const govde = el('div', 'mb-pa-govde');
+  const ust = el('div', 'mb-pa-ust'); ust.append(el('span', 'mb-pa-saat', a.bitis ? `${a.saat}–${a.bitis}` : a.saat), el('b', '', a.baslik));
+  govde.append(ust);
+  if (ek) govde.append(el('span', 'mb-w-alt', ek));
+  li.append(nok, govde);
+  return li;
+}
+function wPlanAkis(w, x) {
+  if (!w.adimlar?.length) return null;
+  const k = el('div', 'mb-w mb-w-pa');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik || 'Rutinin'), el('span', 'mb-w-deger', `${w.tamam} / ${w.toplam} yapıldı`));
+  k.append(bas, paIlerle(w.toplam ? w.tamam / w.toplam : 0, `${w.toplam} adımın ${w.tamam} tanesi yapıldı`));
+  const ol = el('ol', 'mb-pa-liste');
+  for (const a of w.adimlar) {
+    const li = paSatir(a, a.durum === 'simdi' && a.aciklama ? a.aciklama : null);
+    if (PA_DURUM[a.durum]) li.append(el('span', 'mb-pa-rozet', PA_DURUM[a.durum]));
+    if (a.durum === 'simdi' || a.durum === 'gecti') {
+      const b = el('button', 'mb-pa-yap', 'Yaptım'); b.type = 'button';
+      b.setAttribute('aria-label', `${a.baslik}: yaptım`);
+      b.addEventListener('click', () => { if (x.sor?.('Yaptım', { planAdim: a.id }) !== false) { b.disabled = true; pop(b); } });
+      li.append(b);
+    }
+    ol.append(li);
+  }
+  k.append(ol);
+  belirt(ol.children, 55);
+  return k;
+}
+function wPlanOgun(w, x) {
+  if (!w.secenekler?.length) return null;
+  const k = el('div', 'mb-w mb-w-po');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik));
+  if (w.kalan != null) bas.append(el('span', 'mb-w-deger', w.kalan > 0 ? `Günün kalanı ${sayi(w.kalan)} kcal` : 'Aralığın üst ucundasın'));
+  k.append(bas);
+  const ul = el('ul', 'mb-po-liste');
+  w.secenekler.forEach((o, i) => {
+    const li = el('li', `mb-po-secenek${i === 0 ? ' ilk' : ''}`);
+    const ust = el('div', 'mb-po-ust'); ust.append(el('b', '', o.ad));
+    if (o.uyar === true && i === 0) ust.append(el('span', 'mb-po-rozet', 'Güne uyar'));
+    const mk = el('div', 'mb-po-makro');
+    for (const [d, s, c] of [[sayi(o.makro.kcal), 'kcal', 'k'], [o.makro.p, 'g protein', 'p'], [o.makro.k, 'g karb', 'c'], [o.makro.y, 'g yağ', 'y']]) { const z = el('span', `mb-po-m m-${c}`); z.append(el('b', '', String(d)), el('span', '', s)); mk.append(z); }
+    li.append(ust, mk);
+    if (o.malzemeler?.length) li.append(el('span', 'mb-w-alt', o.malzemeler.join(', ')));
+    const b = el('button', 'mb-w-ikinci mb-po-yedim', 'Bunu yedim'); b.type = 'button';
+    b.setAttribute('aria-label', `${o.ad}: bunu yedim`);
+    b.addEventListener('click', () => { if (x.sor?.('Bunu yedim', { planYedim: { grup: w.grup, id: o.id } }) !== false) { b.disabled = true; pop(b); } });
+    li.append(b);
+    ul.append(li);
+  });
+  k.append(ul);
+  belirt(ul.children, 70);
+  return k;
+}
+function wPlanHafta(w) {
+  if (!w.gunler?.length) return null;
+  const k = el('div', 'mb-w mb-w-ph');
+  k.append(el('b', 'mb-ozet-bas', w.baslik || 'Antrenman haftan'));
+  const ul = el('ul', 'mb-ph-liste');
+  for (const g of w.gunler) {
+    const li = el('li', `mb-ph-gun${g.secili ? ' secili' : ''}${/dinlen/i.test(g.baslik) ? ' dinlenme' : ''}`);
+    li.append(el('span', 'mb-ph-ad', g.ad.slice(0, 3)), el('span', 'mb-ph-baslik', g.baslik), el('span', 'mb-ph-dk', g.dakika ? `${g.dakika} dk` : ''));
+    if (g.secili) li.setAttribute('aria-current', 'date');
+    ul.append(li);
+  }
+  k.append(ul);
+  return k;
+}
+function wPlanAsama(w) {
+  if (!w.asamalar?.length) return null;
+  const k = el('div', 'mb-w mb-w-pas');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik || 'Aşamaların'), el('span', 'mb-w-deger', `Trend ${ondalik(w.kg)} kg`));
+  k.append(bas, paIlerle(w.oran, `Yolun yüzde ${Math.round(w.oran * 100)} kadarı geride`));
+  const ol = el('ol', 'mb-pa-liste');
+  w.asamalar.forEach((a, i) => {
+    const d = w.sonraki < 0 || i < w.sonraki ? (i <= w.mevcut ? 'tamam' : 'sirada') : i === w.sonraki ? 'simdi' : 'sirada';
+    const li = paSatir({ saat: `${ondalik(a.hedefKg)} kg`, baslik: buyukBas(a.ad), durum: d, tur: 'asama' }, a.hafta?.length ? `${a.hafta[0]}–${a.hafta[1]}. hafta` : null);
+    if (d === 'simdi') li.append(el('span', 'mb-pa-rozet', 'Sıradaki'));
+    ol.append(li);
+  });
+  k.append(ol);
+  if (w.tahminiHafta) k.append(el('span', 'mb-w-alt', `Sıradaki durağa trendinle yaklaşık ${w.tahminiHafta} hafta.`));
+  belirt(ol.children, 60);
+  return k;
+}
+function wPlanAlisveris(w, x) {
+  if (!w.gruplar?.length) return null;
+  const k = el('div', 'mb-w mb-w-alis mb-w-pal');
+  const durumY = el('span', 'mb-w-deger');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik || 'Alışveriş listen'), durumY);
+  k.append(bas);
+  const say = () => { const n = k.querySelectorAll('.mb-madde:not(.tamam)').length; durumY.textContent = n ? `${n} eksik` : 'Hepsi alındı'; };
+  for (const g of w.gruplar) {
+    k.append(el('b', 'mb-alis-grup', g.grup));
+    for (const o of g.ogeler) {
+      const r = malzemeSatiri(o.metin, '');
+      if (o.alindi) { r.classList.add('tamam'); r.setAttribute('aria-pressed', 'true'); }
+      r.addEventListener('click', () => {
+        const a = r.classList.toggle('tamam'); r.setAttribute('aria-pressed', String(a)); if (a) pop(r.firstChild);
+        store.guncelle((d) => { for (const gg of d.plan?.alisveris || []) for (const z of gg.ogeler || []) if (z.id === o.id) z.alindi = a; });
+        o.alindi = a; x.kaydet?.({ gruplar: w.gruplar }); say();
+      });
+      k.append(r);
+    }
+  }
+  say();
+  return k;
+}
+function wRutinSoru(w, x) {
+  if (!w.secenekler?.length) return null;
+  const k = el('div', 'mb-w mb-w-gorusme mb-w-rutin');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik || 'Rutin kurma'));
+  if (w.no) bas.append(el('span', 'mb-w-deger', `${w.no} / ${w.toplam}`));
+  k.append(bas);
+  if (w.no) k.append(paIlerle((w.no - 1) / w.toplam, `${w.toplam} sorudan ${w.no}. soru`));
+  k.append(gorusmeSecenekleri(w, x, k, { gec: !!w.no }));
+  return k;
+}
+function wRutinOzet(w) {
+  if (!w.satirlar?.length) return null;
+  const k = el('div', 'mb-w mb-w-pa mb-w-ro');
+  k.append(el('b', 'mb-ozet-bas', w.baslik || 'Günün böyle kurulacak'));
+  const ol = el('ol', 'mb-pa-liste');
+  for (const a of w.satirlar) ol.append(paSatir({ ...a, durum: 'sirada' }));
+  k.append(ol);
+  if (w.not) k.append(el('p', 'mb-tn-sinir', w.not));
+  belirt(ol.children, 70);
+  return k;
+}
+Object.assign(KARTLAR, { planAkis: wPlanAkis, planOgun: wPlanOgun, planHafta: wPlanHafta, planAsama: wPlanAsama, planAlisveris: wPlanAlisveris, rutinSoru: wRutinSoru, rutinOzet: wRutinOzet });
+// ==== /119/mebran-plan ====

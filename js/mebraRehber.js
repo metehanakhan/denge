@@ -27,6 +27,7 @@ export const SIMGE = {
   oyun: svg('<path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.4a2.2 2.2 0 0 1-3.8.9L14.5 15h-5l-1.8 2.2a2.2 2.2 0 0 1-3.8-.9l-.8-3.4A4 4 0 0 1 7 8z"/><path d="M8 11v2.5M6.8 12.2h2.5M16 11.5h.01M17.5 13h.01"/>'),
   asistan: svg('<circle cx="12" cy="12" r="8"/><path d="M9 10.5v1M15 10.5v1M9.5 15a3.5 3.5 0 0 0 5 0"/>'),
   son: svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.5"/>'),
+  plan: svg('<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10l1.5 1.5 3-3M8.5 15.5l1.5 1.5 3-3M15 10.5h1M15 16h1"/>'), // 119/mebran-plan: Planım kategorisi
   cok: svg('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>'),
   geri: svg('<path d="M15 5l-7 7 7 7"/>'),
   ileri: svg('<path d="M9 5l7 7-7 7"/>'),
