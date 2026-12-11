@@ -65,6 +65,16 @@ export const EKRANLAR = [
   // 1.17 (ONAY BEKLİYOR): mini ders; kısa özet ve kart, "Devamı" ile kalan cümleler ve "Bugün dene"
   { id: 'ders', hazirla: `${ac} ${sor('Bana bir şey öğret')} ${enAlt}` },
   { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
+  // 118/ekran (ONAY BEKLİYOR): düşünme işaretleri, mikrofon, sesli okuma menüsü, uzun basma menüsü, beğeni, "Nasıl daha iyi
+  // olurdu?", "En alta in", sohbette ara. Türkçe ses başsız Chrome'da yok: çekimde yerel bir Türkçe ses taklit edilir.
+  { id: 'dusunme-isaretler', hazirla: `${ac} ${yaz('Bugün ne yapayım?')} document.querySelector('[data-mb-gonder]').click(); ${ms(1400)} { const E = await import('/js/mebraEkran.js'); const sira = document.createElement('div'); sira.className = 'mb-eylemler'; for (const t of E.ISARETLER) sira.append(E.isaret(t)); const d = document.querySelector('.mb-dusun'); d.after(sira); } ${ms(500)} document.getAnimations().forEach((a, i) => { try { a.currentTime = 300 + (i % 5) * 140; a.pause(); } catch {} });` },
+  { id: 'mikrofon', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} { const m = document.querySelector('[data-mb-mik]'); m.hidden = false; m.classList.add('dinliyor'); m.setAttribute('aria-pressed', 'true'); } ${dondur(500)}` },
+  { id: 'sesli-menu', hazirla: `speechSynthesis.getVoices = () => [{ lang: 'tr-TR', localService: true, name: 'Türkçe' }]; ${ac} ${sor('Kaç kalorim kaldı?', 5000)} document.querySelector('[data-diger]').click(); ${ms(500)}` },
+  { id: 'uzun-basma', hazirla: `speechSynthesis.getVoices = () => [{ lang: 'tr-TR', localService: true, name: 'Türkçe' }]; ${ac} ${sor('Kilom neden durdu?')} ${enAlt} { const p = [...document.querySelectorAll('.mb-o-govde > .mb-metin')].at(-1); const r = p.getBoundingClientRect(); p.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 60, clientY: r.top + 20 })); } ${ms(500)}` },
+  { id: 'begeni', hazirla: `${ac} ${sor('Şaka yap')} ${enAlt} { const b = [...document.querySelectorAll('.mb-ey-iyi')].at(-1); b.click(); } ${dondur(260)}` },
+  { id: 'begenmedi', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} ${enAlt} { const b = [...document.querySelectorAll('.mb-ey-kotu')].at(-1); b.click(); } ${ms(800)} ${enAlt}` },
+  { id: 'en-alta-in', hazirla: `${ac} ${sor('Kilom neden durdu?')} ${sor('Kaç kalorim kaldı?', 5000)} ${sor('Suyum ne durumda?')} { const a = document.querySelector('.mb-akis'); a.dispatchEvent(new WheelEvent('wheel')); a.scrollTop = 200; } ${ms(800)}` },
+  { id: 'sohbette-ara', hazirla: `${ac} ${sor('Kilom neden durdu?')} ${sor('Kaç kalorim kaldı?', 5000)} document.querySelector('[data-diger]').click(); ${ms(400)} [...document.querySelectorAll('.mb-menu-oge')].find((x) => x.textContent.includes('ara'))?.click(); ${ms(400)} { const g = document.querySelector('[data-ara-girdi]'); g.value = 'kalori'; g.dispatchEvent(new Event('input', { bubbles: true })); } ${ms(1200)}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));

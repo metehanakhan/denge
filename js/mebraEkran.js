@@ -77,7 +77,7 @@ function harfHarf(yazi) {
   yazi.replaceChildren(el('span', 'gizli-metin', t));
   [...t].forEach((h, i) => { const s = el('span', 'mb-h', h); s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--i', i); yazi.append(s); });
 }
-function isaret(tur) { const d = el('div', `mb-is mb-is-${tur}`); d.setAttribute('aria-hidden', 'true'); d.innerHTML = tur === 'bitti' ? yildiz() : ISARET_IC[tur](); return d; }
+export function isaret(tur) { const d = el('div', `mb-is mb-is-${tur}`); d.setAttribute('aria-hidden', 'true'); d.innerHTML = tur === 'bitti' ? yildiz() : ISARET_IC[tur](); return d; }
 function isaretBitir(e) {
   const yerles = () => { e.className = 'mb-is mb-is-bitti'; e.innerHTML = yildiz(); if (!azalt()) e.animate([{ opacity: 0, transform: 'scale(.3) rotate(-90deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(10deg)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
   if (azalt()) { yerles(); return; }
@@ -97,6 +97,9 @@ export async function mebraAc({ soru = '' } = {}) {
   await ekran.ac();
   if (soru) ekran.sor(soru);
   setTimeout(() => onbellegeAl(kucukGorseller()), 3000); // tarif fotoğrafları internetsiz de görünsün (yemekOnbellek.js)
+  // 118/ekran: motorun ilk cevabı soğukken ~80 ms sürer (dizinler); açılış hareketi bitince boşta bir kez ısıtılır, ilk
+  // sorudaki düşünme işareti takılmaz. cevapla saftır (durum ve bağlam değişmez).
+  setTimeout(() => (globalThis.requestIdleCallback || setTimeout)(() => { try { if (ekran) M.cevapla('merhaba', store.get(), {}); } catch { /* yok */ } }), 1400);
   return ekran;
 }
 
@@ -181,7 +184,8 @@ function kur() {
   }, { passive: true });
   asagi.addEventListener('click', () => { kaydir(true); girdi.focus({ preventScroll: true }); });
   const sohbet = () => M.sohbetGetir(store.get());
-  const sohbetYaz = (f) => store.guncelle((s) => { const so = M.sohbetGetir(s); const yeni = f(so) || so; s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: yeni.mesajlar, baglam: yeni.baglam } }; });
+  // Yalnız sohbet geçmişi değişir: sessiz kayıt (arkadaki sayfa yeniden çizilmez; 118 ölçümü: soru başına ~100 ms uzun görev)
+  const sohbetYaz = (f) => store.sessiz((s) => { const so = M.sohbetGetir(s); const yeni = f(so) || so; s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: yeni.mesajlar, baglam: yeni.baglam } }; });
   const mesajGuncelle = (id, ek) => sohbetYaz((so) => ({ ...so, mesajlar: so.mesajlar.map((m) => (m.id === id ? { ...m, ...ek } : m)) }));
 
   // ---------- Topun yeri: karşılamada büyük (×1,65), sohbette başlıkta adın solunda (×0,6) ----------
@@ -556,8 +560,9 @@ function kur() {
     const saniye = azalt() ? 0.1 : Math.round((adimMs.reduce((a, b) => a + b, 0) + 240) / 100) / 10;
     const cevap = { ...M.asistanMesaji({ ...c, adimlar }, saniye), id: uid() };
     oturum.set(cevap.id, { soru: metin, baglamOnce: so0.baglam || {} });
-    // Önce kaydet (ekran erken kapansa da konuşma ve kayıt kaybolmaz)
-    store.guncelle((s) => {
+    // Önce kaydet (ekran erken kapansa da konuşma ve kayıt kaybolmaz). Kayıt yoksa yalnız sohbet değişir: sessiz kayıt,
+    // arkadaki sayfa yeniden çizilmez (118 ölçümü: düşünme başlarken ~100 ms uzun görev)
+    (c.kayit ? store.guncelle : store.sessiz).call(store, (s) => {
       if (c.kayit) M.kayitUygula(s, c.kayit);
       const so = M.mesajEkle(M.mesajEkle(M.sohbetGetir(s), kullanici), cevap);
       s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: so.mesajlar, baglam: c.baglam } };
