@@ -703,7 +703,93 @@ function wHedefKiyafet(w) {
   return k;
 }
 
-const KARTLAR = { hedefKiyafet: wHedefKiyafet, ders: wDers, disarida: wDisarida, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+// ==== 118/diyetisyen ====
+// Görüşme kartları (js/mebraDiyetisyen.js): soru (ilerleme noktaları, seçenek düğmeleri, "Geç"), tanışma özeti ("Seni
+// şöyle anladım" + üç küçük adım + sınır cümlesi) ve haftalık değerlendirme (sayılar, önce olumlu, tek odak, zorluk sorusu).
+// Seçime dokununca sohbete o seçenek gider (gorusmeSec ile; cevap motorda yazılır), kart kilitlenir ve seçim saklanır.
+function gorusmeSecenekleri(w, x, k, { gec = true } = {}) {
+  const kutu = el('div', 'mb-gr-secenekler');
+  kutu.setAttribute('role', 'group'); kutu.setAttribute('aria-label', 'Cevaplar');
+  const dugmeler = (w.secenekler || []).map((ad, i) => {
+    const b = el('button', 'mb-gr-secenek', ad); b.type = 'button';
+    b.setAttribute('aria-pressed', String(w.secilen === i));
+    b.addEventListener('click', () => kilitle(i, b, () => x.sor?.(ad, { gorusmeSec: { id: w.id, i } })));
+    kutu.append(b);
+    return b;
+  });
+  let gecB = null;
+  if (gec) { gecB = el('button', 'mb-gr-gec', 'Geç'); gecB.type = 'button'; gecB.addEventListener('click', () => kilitle(-1, gecB, () => x.sor?.('Geç'))); kutu.append(gecB); }
+  const hepsi = [...dugmeler, ...(gecB ? [gecB] : [])];
+  function kilitle(i, b, gonder) {
+    if (k.dataset.secildi || w.secilen != null) return;
+    if (gonder() === false) return; // asistan meşgul: seçim yapılmadı
+    k.dataset.secildi = '1';
+    hepsi.forEach((z) => { z.disabled = true; z.classList.toggle('secili', z === b); z.classList.toggle('soluk', z !== b); z.setAttribute('aria-pressed', String(z === b)); });
+    pop(b);
+    x.kaydet?.({ secilen: i });
+  }
+  if (w.secilen != null) hepsi.forEach((z, j) => { z.disabled = true; const sec = (w.secilen === -1 ? hepsi.length - 1 : w.secilen) === j; z.classList.add(sec ? 'secili' : 'soluk'); });
+  belirt(hepsi, 45);
+  return kutu;
+}
+function wGorusmeSoru(w, x) {
+  if (!w.secenekler?.length) return null;
+  const k = el('div', 'mb-w mb-w-gorusme');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik || 'Görüşme'));
+  if (w.no) bas.append(el('span', 'mb-w-deger', `${w.no} / ${w.toplam}`));
+  k.append(bas);
+  if (w.no) {
+    const il = el('div', 'mb-gr-ilerle'); il.setAttribute('role', 'img'); il.setAttribute('aria-label', `${w.toplam} sorudan ${w.no}. soru`);
+    for (let i = 0; i < w.toplam; i++) il.append(el('i', i < w.no - 1 ? 'dolu' : i === w.no - 1 ? 'simdi' : ''));
+    k.append(il);
+  }
+  if (w.hedef) k.append(el('p', 'mb-gr-hedef', w.hedef));
+  k.append(gorusmeSecenekleri(w, x, k, { gec: w.id !== 'h-hedef' }));
+  return k;
+}
+function wTanismaOzet(w) {
+  const k = el('div', 'mb-w mb-w-tanisma');
+  k.append(el('b', 'mb-ozet-bas', w.baslik || 'Seni şöyle anladım'));
+  if (w.satirlar?.length) {
+    const l = el('dl', 'mb-ozet-liste');
+    for (const [ad, deger] of w.satirlar) { const r = el('div', 'mb-ozet-satir'); r.append(el('dt', '', ad), el('dd', '', deger)); l.append(r); }
+    k.append(l);
+  }
+  k.append(el('b', 'mb-tn-bas', 'Üç küçük adım'));
+  const ol = el('ol', 'mb-tn-adimlar');
+  (w.adimlar || []).forEach((a, i) => {
+    const li = el('li');
+    const t = el('div'); t.append(el('b', '', a.metin), el('span', 'mb-w-alt', a.neden));
+    li.append(el('span', 'mb-tn-no', String(i + 1)), t);
+    ol.append(li);
+  });
+  k.append(ol);
+  if (w.not) k.append(el('p', 'mb-tn-not', w.not));
+  if (w.sinir) k.append(el('p', 'mb-tn-sinir', w.sinir));
+  belirt(ol.children, 90);
+  return k;
+}
+function wHaftalikDegerlendirme(w, x) {
+  const k = el('div', 'mb-w mb-w-hafta');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik || 'Geçen 7 gün'), el('span', 'mb-w-deger', 'Kontrol görüşmesi'));
+  k.append(bas);
+  if (w.olumlu?.length) {
+    const ul = el('ul', 'mb-hd-olumlu');
+    for (const m of w.olumlu) { const li = el('li'); const t = el('span', 'mb-hd-tik'); t.innerHTML = TIK; li.append(t, el('span', '', m)); ul.append(li); }
+    k.append(ul);
+  }
+  if (w.satirlar?.length) {
+    const l = el('dl', 'mb-ozet-liste');
+    for (const [ad, deger] of w.satirlar) { const r = el('div', 'mb-ozet-satir'); r.append(el('dt', '', ad), el('dd', '', deger)); l.append(r); }
+    k.append(l);
+  }
+  if (w.odak) { const o = el('p', 'mb-hd-odak'); o.append(el('span', '', 'Odak'), el('span', '', w.odak)); k.append(o); }
+  if (w.soru) k.append(el('p', 'mb-hd-soru', w.soru));
+  if (w.secenekler?.length) k.append(gorusmeSecenekleri(w, x, k));
+  return k;
+}
+
+const KARTLAR = { gorusmeSoru: wGorusmeSoru, tanismaOzet: wTanismaOzet, haftalikDegerlendirme: wHaftalikDegerlendirme, hedefKiyafet: wHedefKiyafet, ders: wDers, disarida: wDisarida, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];

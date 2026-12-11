@@ -26,6 +26,7 @@ import { besinDeger } from './calc.js';
 import * as A from './mebraAnlar.js'; // 1.17 (117/beden): hedef kıyafet, kutlama anları, ruh hâli
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
+import * as D from './mebraDiyetisyen.js'; // ==== 118/diyetisyen ==== tanışma ve haftalık kontrol görüşmesi
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -262,6 +263,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
+  // ==== 118/diyetisyen ==== görüşme: başlatma, cevap, geç, ara verme; başka bir soru gelirse null (görüşme bekler)
+  if (!(p.yemeSinyali >= ESIK)) { const x = D.gorusmeNiyeti(v, baglam, s, { niyet, puan, esik: ESIK, ham: adsiz, disari: () => !!(kayitCumlesi(ham, v.n) && yazarakKalemler(adsiz).kalemler.length) || !!EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) }) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // Dışarıda yemek kartında bir seçime dokunuldu: onay kartı (kendiliğinden yazılmaz)
   if (baglam.disaridaSec && MEKANLAR[baglam.disaridaSec.m]) return sonuc_('disaridaSecim', { takip: false, secim: baglam.disaridaSec });
   // "Neden?" çipi (cevabın altındaki düğme gerekçeyi getirir) ya da öneriden hemen sonra yazılan "neden?"
@@ -1558,6 +1561,7 @@ export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASIST
   const l = [];
   const ekle = (baslik, alt, soru) => { if (l.length < 4 && !l.some((x) => x.soru === soru)) l.push({ baslik, alt, soru }); };
   if (!d.yazilan || d.saat < 11) ekle('Bugün ne yapayım?', 'Tek bir sonraki adım', 'Bugün ne yapayım?');
+  { const o = D.karsilamaOnerisi(s, simdi); if (o) ekle(o.baslik, o.alt, o.soru); } // ==== 118/diyetisyen ==== tanışma / haftalık kontrol
   if (!d.kayit && !d.ogrenme && d.kalan > 250 && d.saat >= 15) ekle(`${buyukBas(OGUN_YONELME[ogunSec('', d.saat)])} ne pişireyim?`, `${kcal(d.kalan)} içinde tarif`, 'Ne pişireyim?');
   if (d.su < d.suH && d.saat >= 9) ekle('Suyum ne durumda?', `${d.suKalanBardak} bardak kaldı`, 'Suyum ne durumda?');
   if (!d.kayit && (s.tarti || []).length >= 3) ekle('Kilom nasıl gidiyor?', 'Trend ve haftalık değişim', 'Kilom nasıl gidiyor?');
@@ -1609,6 +1613,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     const r = A.ruhEkle(CEVAP[a.niyet](s, a, X), a, X); // 1.17: moral, iyiyim, yorgun → ruh hâli kaydı
     sonuc = { ...r, niyet: a.niyet, son: X.son, kul: X.kul };
   }
+  sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   let m = sonuc.metin;
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik'].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
@@ -1627,6 +1632,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     // Son mini ders: hemen ardından yazılan "devamı" için
     ders: sonuc.dersNo || null,
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
+    gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
   return {
@@ -1716,6 +1722,33 @@ export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
+  if (D.diyetisyenKayit(s, k)) return; // ==== 118/diyetisyen ==== tanışma, haftanın hedefi
   B.kayitUygula(s, k);
 }
 export const sadelestir = B.sadelestir;
+
+// ==== 118/diyetisyen ====
+// Diyetisyen görüşmesi (js/mebraDiyetisyen.js): tanışma (anamnez), haftalık kontrol ve kişisel dokunuş.
+Object.assign(CEVAP, D.DIYETISYEN_CEVAP);
+Object.assign(ALAN, D.DIYETISYEN_ALAN);
+Object.assign(ORNEK, D.DIYETISYEN_ORNEK);
+const DEVAM_CIP = 'Görüşmeye devam edelim mi?';
+const DOKUNUSSUZ = new Set(['kriz', 'yemeSinyali', 'saglik', 'hamile', 'hakaret', 'temizle']);
+// Tek kanca (cevapla): 1) görüşme bağlamı: görüşme niyeti kendi durumunu verir; başka bir niyet görüşmeyi beklemeye alır ve
+// üç cevap boyunca "Görüşmeye devam edelim mi?" çipi sunar (kriz ve yeme sinyalinde çip yok). 2) kişisel dokunuş: tanışma
+// cevaplarından bir cümle (bir oturumda her biri bir kez; görüşme ve güvenlik niyetlerinde yok).
+function diyetisyenKanca(sonuc, a, s, baglam, simdi) {
+  if (D.gorusmeNiyetiMi(sonuc.niyet)) return { ...sonuc, gorusme: sonuc.gorusme === undefined ? baglam.gorusme ?? null : sonuc.gorusme };
+  let r = sonuc;
+  const g = baglam.gorusme;
+  if (g) {
+    const ara = { ...g, ara: true, araSay: (g.ara ? g.araSay || 0 : 0) + 1 };
+    const guvenlik = DOKUNUSSUZ.has(sonuc.niyet);
+    const ciplar = !guvenlik && ara.araSay <= 3 ? [DEVAM_CIP, ...(sonuc.ciplar?.length ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, anahtar(simdi), simdi)))] : sonuc.ciplar;
+    r = { ...r, gorusme: ara, ciplar };
+  }
+  if (a.motor !== 'mebra' || DOKUNUSSUZ.has(sonuc.niyet) || !s.mebra?.tanisma) return r;
+  const x = D.kisiselDokunus(sonuc.niyet, s.mebra.tanisma, { saat: simdi.getHours(), dokunulan: baglam.dokunus || [] });
+  if (!x) return r;
+  return { ...r, metin: `${r.metin} ${x.cumle}`, dokunus: [...(baglam.dokunus || []), x.anahtar].slice(-20), adimlar: [...(r.adimlar || []), 'Tanışmada söylediklerini hatırladım'] };
+}

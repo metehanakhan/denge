@@ -1914,3 +1914,20 @@ güncellenmeli, elle öncelik, kesilme), `tests/adim-yaz-saati.test.mjs` (TZ=Eur
 güncellenen `tests/adim-senkron.test.mjs`. Tam paket koordinatörde (kural gereği çalıştırılmadı).
 
 **Yayın yok** (push/etiket/APK yok).
+
+### 118/diyetisyen — ONAY BEKLİYOR (11 Aralık; dal `118/diyetisyen`, `on/1.18` üstünde; push / etiket / APK / sürüm değişikliği yok)
+
+- **Ne:** Kullanıcı isteği "diyetisyenle konuşuyormuş hissine kaptıralım". Mebran'a diyetisyen görüşmesinin yapısı geldi
+  (`js/mebraDiyetisyen.js`, MEBRA.md §13): 11 soruluk tanışma (düğme ya da yazı, her soruda "Geç", her cevaba yansıtma
+  cümlesi) ve sonunda "Seni şöyle anladım" + kurallarla seçilen üç küçük adım; haftalık kontrol (sayılar → önce olumlu →
+  tek odak → "en zorlandığın an" → somut öneri → tek hedef; hedef bir sonraki görüşmede veriden sorulur); genel cevaplara
+  tanışmadan tek cümlelik kişisel dokunuş. Sevmediği yiyecekler ve kısıtlar (vejetaryen, laktoz, gluten, kuruyemiş)
+  tercih sistemi üzerinden öneri ve menüden dışlanır.
+- **Yeni arayüz (ONAY BEKLİYOR):** üç kart (`gorusmeSoru`, `tanismaOzet`, `haftalikDegerlendirme`) ve karşılamada "Seni
+  tanıyayım" / "Haftalık kontrol" önerisi. Görüntüler (412, iki tema): `docs/tasarim/onay/mebra/tanisma-soru-412-{gece,gun}.png`,
+  `tanisma-ozet-412-…`, `haftalik-412-…`.
+- **Sınırlar:** "Ben bir diyetisyen değilim…" ilk görüşmede ve özet kartında; kalori hedefi ve tabanlar değişmez; kayıt
+  modunda kilo dili yok (birim testte `hamile-yasak` taramasından geçer); kriz ve yeme sinyali görüşmeden önce gelir.
+- **Testler:** `tests/mebra-diyetisyen.test.mjs` 12/12; `on/1.18` (eylem, sorular, hareket) birleştirildikten sonra
+  ilgili Mebra testleri (tests/mebra*, beden-sohbet, yemek-onbellek) 132/132. Tam paket koordinatör kuralı gereği çalıştırılmadı.
+- **Açık:** Meydan okumalar (`js/mebraOyun.js`) bu dalda yoktu; haftalık hedef `s.mebra.haftaHedef`'te ayrı durur, birleştirmede çakışma denetlenmeli.

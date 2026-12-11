@@ -67,6 +67,11 @@ export const EKRANLAR = [
   // 1.17 (ONAY BEKLİYOR): mini ders; kısa özet ve kart, "Devamı" ile kalan cümleler ve "Bugün dene"
   { id: 'ders', hazirla: `${ac} ${sor('Bana bir şey öğret')} ${enAlt}` },
   { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
+  // 118/diyetisyen (ONAY BEKLİYOR): tanışma sorusu, tanışma özeti, haftalık değerlendirme. Özet için ilk 10 cevap yapay
+  // olarak hazırlanır (11 soruyu tek tek sormak çekimi uzatır); son soru arayüzden cevaplanır.
+  { id: 'tanisma-soru', hazirla: `${ac} ${sor('Beni tanı', 12000)} ${enAlt}` },
+  { id: 'tanisma-ozet', hazirla: `{ const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ...(s.mebra || {}), tanisma: { bas: anahtar(), c: { ogun: 'uc-degisken', kahvalti: 'atla', sevmeme: 'liste', kisit: 'yok', su: 'az', cay: 'sekerli-cok', atistirma: 'aksam', uyku: 'az', hareket: 'az', zorluk: 'aksam' }, y: {}, gec: [], sevmeme: [{ k: 'g:balik', ad: 'balık' }, { k: 'patlican', ad: 'patlıcan' }], kacin: ['g:balik', 'patlican'] }, sohbet: { mesajlar: [], baglam: { gorusme: { tur: 'tanisma', id: 'motivasyon' } } } }; }); } ${ac} ${sor('Sağlığım', 7000)} ${enAlt}` },
+  { id: 'haftalik', hazirla: `${ac} ${sor('Haftamı değerlendir', 7000)} ${enAlt}` },
   // 118/eylem (ONAY BEKLİYOR): uygulama asistanı eylemleri; onay kartı, uygulandı + Geri al, tema değişimi, uyarılı silme
   { id: 'eylem-su-onay', hazirla: `${ac} ${sor('2 bardak su ekle')} ${enAlt}` },
   { id: 'eylem-uygulandi', hazirla: `${ac} ${sor('2 bardak su ekle')} document.querySelector('.mb-w-ey .mb-w-ana')?.click(); ${ms(1200)} ${enAlt}` },

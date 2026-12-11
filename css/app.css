@@ -3546,6 +3546,38 @@ body.mebra-acik { overflow: hidden; }
   .mb-oneri:hover, .mb-oneri:active, .mb-tarif.soluk { transform: none; }
 }
 
+/* ==== 118/diyetisyen ==== Görüşme kartları: soru (ilerleme noktaları, seçenek düğmeleri, Geç), tanışma özeti, haftalık değerlendirme */
+.mb-gr-ilerle { display: flex; gap: 4px; }
+.mb-gr-ilerle i { flex: 1; height: 5px; border-radius: 99px; background: var(--mb-balon); }
+.mb-gr-ilerle i.dolu { background: linear-gradient(90deg, #FF8D6A, #9C7BFF); }
+.mb-gr-ilerle i.simdi { background: var(--vurgu); }
+.mb-gr-hedef { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--metin-guclu); }
+.mb-gr-secenekler { display: flex; flex-wrap: wrap; gap: 8px; }
+.mb-gr-secenek, .mb-gr-gec { min-height: 40px; padding: 8px 14px; border-radius: 99px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; transition: border-color .2s, background .2s, opacity .35s; max-width: 100%; overflow-wrap: anywhere; }
+.mb-gr-secenek { background: var(--mb-balon); color: var(--metin); border: 1px solid transparent; }
+.mb-gr-secenek:hover:not(:disabled) { border-color: var(--vurgu); }
+.mb-gr-gec { background: none; color: var(--metin-2); border: 1px dashed var(--cizgi); }
+.mb-gr-gec:hover:not(:disabled) { border-color: var(--vurgu); color: var(--metin); }
+.mb-gr-secenek:disabled, .mb-gr-gec:disabled { cursor: default; }
+.mb-gr-secenek.secili, .mb-gr-gec.secili { border: 1px solid var(--vurgu); color: var(--vurgu-yazi); }
+.mb-gr-secenek.soluk, .mb-gr-gec.soluk { opacity: .45; }
+.mb-tn-bas { display: block; font-size: 14px; color: var(--metin-guclu); margin-top: 4px; }
+.mb-tn-adimlar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mb-tn-adimlar li { display: flex; gap: 10px; align-items: flex-start; }
+.mb-tn-adimlar li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mb-tn-adimlar b { font-size: 14px; line-height: 1.35; color: var(--metin-guclu); }
+.mb-tn-no { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #FF8D6A, #9C7BFF); }
+.mb-tn-not, .mb-tn-sinir { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--metin-2); }
+.mb-tn-sinir { padding-top: 10px; border-top: 1px solid var(--cizgi); }
+.mb-hd-olumlu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mb-hd-olumlu li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; color: var(--metin); }
+.mb-hd-tik { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #1FA866; }
+.mb-hd-tik svg { width: 12px; height: 12px; }
+.mb-hd-odak { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.45; padding: 10px 12px; border-radius: 14px; background: var(--mb-balon); }
+.mb-hd-odak span:first-child { font-size: 12px; font-weight: 700; color: var(--vurgu-yazi); }
+.mb-hd-soru { margin: 0; font-size: 14px; font-weight: 700; color: var(--metin-guclu); }
+@media (prefers-reduced-motion: reduce) { .mb-gr-secenek, .mb-gr-gec { transition: none !important; } }
+
 /* ==== 118/eylem ==== */
 /* Eylem onay kartı (js/mebraKart.js wEylemOnay): ne yapılacak, önce → sonra, Onayla / Vazgeç; uygulandıktan sonra Geri al */
 .mb-ey-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
