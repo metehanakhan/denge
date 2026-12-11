@@ -362,6 +362,10 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // ==== /118/sorular ====
   // ==== 118/bilgi: bilgi bankası (js/mebraBilgi.js). Güçlü ve özgül eşleşme mevcut genel niyetlerden önce gelir; kavram
   // niyetleri (kalori, açık, TDEE, BMR, taban, makro, sodyum, su tutma, durgunluk) ve güvenlik korunur (BL.bilgiKarari) ====
+  // ==== 119/bilgi: "daha fazla anlat": konunun ayrıntısı (d) varsa ve henüz gösterilmediyse önce o, yoksa sıradaki konu ====
+  if (baglam.niyet === 'bilgi' && baglam.bilgi && !baglam.bilgiDetay && /^(daha fazla|daha fazla anlat|daha fazlasi|devami|devamini anlat|devam et|devam|daha|ayrinti ver|ayrintili anlat|biraz daha anlat|biraz daha|anlatmaya devam)$/.test(v.n) && BL.bilgiCevabi(baglam.bilgi, s, { detay: true })) return sonuc_('bilgi', { takip: true, bilgi: { id: baglam.bilgi, detay: true } });
+  if (baglam.niyet === 'bilgi' && baglam.bilgi && /^(daha fazla|daha fazla anlat|daha fazlasi|devami|devamini anlat|devam et|ayrinti ver|ayrintili anlat|biraz daha anlat|biraz daha|anlatmaya devam)$/.test(v.n)) { const y = BL.sonrakiKonu(baglam.bilgi); if (y) return sonuc_('bilgi', { takip: true, bilgi: { id: y.id } }); }
+  // ==== /119/bilgi ====
   if (baglam.niyet === 'bilgi' && baglam.bilgi && /^(baska|bir tane daha|bi tane daha|baska bir bilgi|baska bilgi|baska bir sey soyle|devam|daha|bir daha)$/.test(v.n)) { const y = BL.sonrakiKonu(baglam.bilgi); if (y) return sonuc_('bilgi', { takip: true, bilgi: { id: y.id } }); }
   { const bk = BL.bilgiKarari(v.n, p, { esik: ESIK }); if (bk) return sonuc_('bilgi', { takip: false, bilgi: bk }); }
   // ==== /118/bilgi ====
@@ -1840,14 +1844,16 @@ Object.assign(ORNEK, { oyun: 'Oyun oynayalım', oyunSkor: 'Oyun skorlarım', gun
 // ==== 118/bilgi: bilgi bankası ve karşılaştırma cevapları (js/mebraBilgi.js; kartlar bilgiKonu, karsilastir) ====
 Object.assign(CEVAP, {
   bilgi(s, a, X) {
-    const r = BL.bilgiCevabi(a.bilgi.id, s, { sec: (l) => X.sec(`bilgi:${a.bilgi.id}`, l) });
+    const r = BL.bilgiCevabi(a.bilgi.id, s, { sec: (l) => X.sec(`bilgi:${a.bilgi.id}`, l), detay: !!a.bilgi.detay }); // 119/bilgi: detay
+    const dahaVar = !a.bilgi.detay && !!BL.bilgiCevabi(a.bilgi.id, s, { detay: true }); // 119/bilgi: ayrıntı varsa çip
     const ey = r.e === 'suEkle' ? E.suEkle(s.profil.bardak || 250) : r.e && E[r.e] ? E[r.e] : r.tibbi ? E.saglik : null;
     const adim = ['Bilgi bankamda aradım', `Konuyu buldum: ${r.alanAd.toLocaleLowerCase('tr')}`];
     if (r.alan === 'formul') adim.push('Profilindeki değerlerle hesapladım');
     if (r.tibbi) adim.push('Teşhis koymadığım için doktora yönlendiriyorum');
+    if (a.bilgi.detay) adim.push('Ayrıntıyı ekledim'); // 119/bilgi
     adim.push('Kaynağını ekledim');
     return C(r.metin, { w: { tip: 'bilgiKonu', alan: r.alanAd, kaynak: r.kaynak, ...(r.satirlar?.length ? { satirlar: r.satirlar.map(([x, y]) => [x, birimBag(y)]) } : {}) },
-      ciplar: r.cip, eylemler: ey ? [ey] : [], adimlar: adim, tepki: r.tibbi ? 'yumusak' : null, bilgiId: r.id });
+      ciplar: dahaVar ? ['Daha fazla anlat', ...r.cip] : r.cip, eylemler: ey ? [ey] : [], adimlar: adim, tepki: r.tibbi ? 'yumusak' : null, bilgiId: r.id, bilgiDetay: !!a.bilgi.detay });
   },
   karsilastir(s, a) {
     const r = BL.karsilastirma(a.kars[0], a.kars[1], { kayit: kayitModu(s.profil) });
@@ -1967,6 +1973,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     // Son mini ders: hemen ardından yazılan "devamı" için
     ders: sonuc.dersNo || null,
     bilgi: sonuc.bilgiId || null, // 118/bilgi: son bilgi konusu ("başka" aynı alandan sıradakini getirir)
+    bilgiDetay: !!sonuc.bilgiDetay, // 119/bilgi: ayrıntı gösterildi ("daha fazla" bir kez ayrıntı, sonra sıradaki konu)
     // 118/anlama: son besin ("bunu ekle", "kaç kalori o?") ve son teklif ("evet/hayır"); ikisi de yalnız bir tur
     // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
     besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
