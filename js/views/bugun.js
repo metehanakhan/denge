@@ -305,7 +305,7 @@ export function render(kok) {
       <div class="kutu-bas">${kutuSimgesi('su')}<span>Su</span>${halkaSvg(suHedef > 0 ? t.su / suHedef : 0, { r: 20, k: 4, yazi: `%${suHedef > 0 ? Math.round((t.su / suHedef) * 100) : 0}` })}</div>
       <div class="kutu-deger">${ondalik(t.su / 1000)}<span class="birim">/ ${ondalik(suHedef / 1000)} L</span></div>
       <div class="bardaklar">${bardaklar}</div>
-      <div class="kutu-alt"><button class="kutu-ayar" data-su-ayar aria-label="Su ayarları: bardak boyu ve günlük hedef">${ikon('ayar', 'k')}</button>
+      <div class="kutu-alt"><button class="kutu-ayar" data-su-ayar aria-label="Su ayarları: bardak boyu ve günlük hedef">${ikon('kalem', 'k')}</button>
         <span class="su-dugmeler"><button class="kutu-eylem" data-su="-${bardak}" aria-label="Bir bardak geri al">${ikon('eksi', 'k')}</button><button class="kutu-eylem" data-su="${bardak}" aria-label="Bir bardak su ekle">${ikon('arti', 'k')}</button></span></div>
     </section>`;
 
