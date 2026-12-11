@@ -156,6 +156,8 @@ export function bilgiKarari(n, p = {}, { gec = false, esik = 3 } = {}) {
   if (p.kriz >= esik || p.yemeSinyali >= esik) return null;
   if (gec) return b.puan >= 4 && korunan < esik && diger < esik ? { id: b.konu.id, puan: b.puan } : null;
   if (!b.guclu) return null;
+  // Konu kendi niyetine bırakır ("birak"): ör. "Su hedefim nasıl hesaplanıyor?" kişinin su kartına gider
+  if (b.konu.birak?.test(n)) return null;
   // Formül sorusu ("BMR nasıl hesaplanıyor", "formülü göster"): kavramın kendi cevabı formülü anlatmaz; formül konusu öne geçer
   if (b.konu.alan === 'formul' && HESAP_SORU.test(n)) return { id: b.konu.id, puan: b.puan };
   if (korunan >= esik && b.puan < korunan + KORUMA_FARKI) return null;
@@ -318,7 +320,7 @@ export const FORMUL_KONULARI = [
       return `Uygulama bunu şöyle hesaplıyor: ölçün varsa ABD Donanması (Navy, boyun ve bel${h.kadin ? ' ve kalça' : ''}) ile RFM (boy ÷ bel) yöntemlerinin ortalaması; ikisi 6 puandan çok ayrışırsa RFM; ölçü yoksa boy, kilo ve yaştan Deurenberg. Senin tahminin şu an ≈ %${ondalik(Math.round(y.oran * 10) / 10)} (${YONTEM_AD[y.yontem] || y.yontem})${n != null ? `; Navy tek başına ≈ %${ondalik(Math.round(n * 10) / 10)}` : ''}. Başka yöntemler: DEXA ve biyoelektrik tartılar ölçer ama onlar da ±birkaç puan şaşar; burada sayıdan çok aylık değişime bak.`; },
     ky: 'Hamilelikte yağ oranı tahminleri geçerli değil; vücuttaki su ve doku değişir. Bu dönemde Kiloa yağ oranı hesaplamaz.',
     cip: ['Başka hesap yöntemi var mı?', 'Bel/boy oranı nasıl hesaplanıyor?'], kaynak: 'Hodgdon ve Beckett, Naval Health Research Center 1984; Woolcott ve Bergman, Sci Rep 2018;8:10980 (RFM); Deurenberg ve ark., Br J Nutr 1991;65:105' },
-  { id: 'formul-su', alan: 'formul', k: [['su hedefi nasil hesapl', 14], ['su ihtiyaci nasil hesapl', 14], ['su formul', 14], ['su hesab', 12], ['kilo basina su', 13], ['su ihtiyaci', 11]],
+  { id: 'formul-su', birak: /(^| )(su hedefim|suyum)( |$)/, alan: 'formul', k: [['su hedefi nasil hesapl', 14], ['su ihtiyaci nasil hesapl', 14], ['su formul', 14], ['su hesab', 12], ['kilo basina su', 13], ['su ihtiyaci', 11]],
     c: (h) => { const p = h.p; const rk = referansKilo(p); const ml = suHedefi(p); return `Uygulama bunu şöyle hesaplıyor: kilogram başına ${SU_AYAR.mlKg} ml, en az ${ondalik(SU_AYAR.alt / 1000)} L, en çok ${ondalik(SU_AYAR.ust / 1000)} L; fazla yağ dokusu su istemediği için referans kilo kullanılır.${p.suHedef ? ' Sen hedefini elle yazmışsın; o geçerli.' : ` Senin için ${bir(rk)} kg × ${SU_AYAR.mlKg} ml ≈ ${ondalik(Math.round(ml / 100) / 10)} L; hareket ettiğin günlerde her yarım saate bir bardak eklenir.`} Başka yöntemler: EFSA yiyeceklerle gelen su dahil kadınlara günde ${ondalik(KILAVUZ.suKadin.deger)} L, erkeklere ${ondalik(KILAVUZ.suErkek.deger)} L önerir. İdrarın soluk sarı renkteyse genelde yeterli içiyorsun.`; },
     cip: ['Su nasıl eklenir?', 'Çay sudan sayılır mı?'], e: 'suEkle', kaynak: 'EFSA 2010, Dietary Reference Values for water; Kiloa su hedefi (calc.js SU_AYAR)' },
   { id: 'formul-protein', alan: 'formul', k: [['protein hedefi nasil hesapl', 14], ['protein nasil hesapl', 14], ['protein formul', 14], ['kilo basina protein', 13], ['gram protein kilo', 12], ['protein ihtiyaci nasil', 13], ['protein ihtiyacim', 11]],
@@ -986,7 +988,7 @@ const K_OZEL = [
   { id: 'bobrek', alan: 'ozel', k: [['bobrek hastaliginda beslenme', 20], ['bobrek hastasi ne yemeli', 22], ['bobrek yetmezligi', 18], ['bobrek diyeti', 19], ['bobreklerim', 14]],
     c: 'Böbrek hastalığında protein, tuz, potasyum, fosfor ve sıvı miktarı hastalığın evresine göre ayarlanır; herkes için aynı liste yoktur. Bu yüzden protein hedefini ve su miktarını kendi başına artırma. Beslenme planını doktorun ve bir diyetisyenle birlikte yap.',
     cip: ['Fazla protein zararlı mı?', 'Fazla su zararlı mı?'], tibbi: true, kaynak: 'NIH NIDDK, Eating Right for Chronic Kidney Disease; KDIGO 2024 CKD kılavuzu' },
-  { id: 'tiroid', alan: 'ozel', k: [['tiroid kilo', 20], ['hipotiroid', 18], ['hashimoto', 18], ['tiroidim var', 19], ['tiroid zayiflama', 20], ['guatr', 14]],
+  { id: 'tiroid', alan: 'ozel', k: [['tiroid kilo', 20], ['hipotiroid', 18], ['hashimoto', 18], ['tiroid zayiflama', 20], ['guatr', 14]],
     c: 'Tedavi edilmemiş az çalışan tiroid harcamayı biraz azaltır ve su tutmaya yol açabilir; ilaçla düzeldiğinde bu etki büyük ölçüde kaybolur. İlacını her gün aynı saatte, aç karnına ve doktorunun dediği gibi al; kahve ve kalsiyum emilimi etkileyebilir. Kilo değişimini ve tahlillerini doktorunla takip et.',
     cip: ['Metabolizmamı hızlandırabilir miyim?', 'İlaçlar kilo aldırır mı?'], tibbi: true, kaynak: 'ATA (American Thyroid Association), Thyroid and Weight; ATA, Hypothyroidism' },
   { id: 'pkos', alan: 'ozel', k: [['pkos', 15], ['polikistik over', 19], ['pcos', 15], ['polikistik', 16]],
