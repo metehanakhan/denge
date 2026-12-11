@@ -1798,10 +1798,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .yay { width: 300px; max-width: 100%; height: auto; display: block; overflow: visible; }
 .yay-iz { stroke: rgb(255 255 255 / .08); }
 .yay-top { fill: #FFFFFF; }
-.yay.acilis .yay-dolu { stroke-dasharray: 1; animation: yay-dol 900ms cubic-bezier(.2, .8, .2, 1) both; }
-.yay.acilis .yay-top { animation: yay-top 900ms both; }
-@keyframes yay-dol { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes yay-top { 0%, 80% { opacity: 0; } to { opacity: 1; } }
 .kg-orta { position: absolute; top: 96px; left: 0; right: 0; text-align: center; } /* .kg-yay içinde */
 .kg-orta b { display: block; font-size: 4rem; font-weight: 300; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .kg-orta > span { display: inline-flex; align-items: center; gap: 6px; font-size: .9375rem; color: var(--metin-2); margin-top: 4px; }
@@ -4060,3 +4056,99 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ogun-kart .hizli-cip, .gs-gun, .el-kart { border-radius: var(--r-2); }
 .fav-cip { border-radius: var(--r-1); }
 .mbr-serit { box-shadow: var(--kart-golge); }
+
+/* ==== 119/bugun ==== */
+/* Bugün sekmesi: ipucusuz, sakin hiyerarşi. Sıra: gösterge, görev kartı (P0-3), [119/plan kartı], plan satırı, Adım/Su,
+   asistan şeridi, Protein, Kilo; sağ blokta Öğünler ve sayaçlar. Açıklamalar ekranda değil, başlığa ya da göstergeye
+   dokununca asistanda. Hareket: rakam sayar, yay ve halkalar akar (js); hareket azaltmada hiçbiri yok. */
+
+/* Gösterge: kadran çentikleri, yayın içinde; dolu kısım yanar */
+.kg-yay { width: 300px; max-width: 100%; }
+.yay-centik { stroke: rgb(var(--k-metin) / .1); stroke-width: 2; stroke-linecap: round; transition: stroke var(--s-yavas) var(--egri); }
+.yay-centik.uzun { stroke: rgb(var(--k-metin) / .2); stroke-width: 2.4; }
+.yay-centik.dolu { stroke: rgb(255 176 148 / .95); }
+.yay-centik.uzun.dolu { stroke: #FFC4AE; }
+:root[data-tema="acik"] .yay-centik.dolu { stroke: rgb(255 107 74 / .55); }
+:root[data-tema="acik"] .yay-centik.uzun.dolu { stroke: #FF6B4A; }
+.yay-top-g { transform: rotate(var(--d, 0deg)); transform-origin: 150px 150px; transform-box: view-box; }
+.yay-top { filter: drop-shadow(0 0 6px rgb(255 120 100 / .65)); }
+.yay.asim .yay-top { stroke: var(--mezura); stroke-width: 4; }
+/* Ortadaki rakam: dokunulabilir (asistana sorar), görünüşü düz yazı */
+.kg-orta { position: absolute; left: 50%; top: 54.8%; right: auto; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px;
+  min-width: 60%; padding: 10px 12px; border: 0; border-radius: var(--r-3); background: none; color: var(--metin-guclu); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background var(--s-hizli) var(--egri), transform var(--s-hizli) var(--egri); }
+.kg-orta:active { background: rgb(var(--k-metin) / .05); transform: translate(-50%, -50%) scale(.98); }
+.kg-orta b { font-size: clamp(3.25rem, 15.5vw, 4.125rem); letter-spacing: -.035em; }
+.kg-orta > span { margin-top: 0; font-size: .9375rem; font-weight: 500; letter-spacing: .005em; }
+.kg-ikili { margin-top: -38px; padding: 0 6px; }
+.kg-ikili b { font-size: 1.25rem; font-weight: 650; letter-spacing: -.01em; }
+.kg-ikili > div > span { font-size: .75rem; margin-top: 0; }
+.kg-ikili.ogrenme { padding-inline: 10px; }
+:root[data-tema="acik"] .kalori-gosterge { padding: 10px 14px 16px; }
+/* Göstergenin altındaki haplar (akşama ayrılan, toparlanma, hedef üstü, tuz): tek dil */
+.kalori-gosterge .kg-disarida { margin-top: 10px; max-width: 100%; text-align: left; }
+.kalori-gosterge .kg-disarida + .kg-disarida { margin-top: 6px; }
+.kalori-gosterge .kg-disarida.kotu-gun .ikon { color: var(--nane); }
+@media (max-width: 380px) { .kg-yay { width: 272px; } .kg-ikili { margin-top: -34px; } }
+
+/* Görev kartı: koçun tek birincil eylemi; ince, vurgulu kenar */
+.gorev-satir:not(.bitti):not(.kacti) { border: 1px solid rgb(255 141 106 / .22); background: linear-gradient(100deg, rgb(255 122 92 / .09), rgb(255 122 92 / 0) 60%), var(--kart-zemin); }
+:root[data-tema="acik"] .gorev-satir:not(.bitti):not(.kacti) { border-color: rgb(204 65 37 / .14); background: linear-gradient(100deg, rgb(255 107 74 / .07), rgb(255 107 74 / 0) 60%), #FFFFFF; }
+.gorev-satir .gs-metin b { font-size: 1rem; font-weight: 650; }
+.gorev-satir .gorev-isaret { width: 32px; height: 32px; }
+
+/* Adım ve Su: aynı iskelet (başlık + yüzde halkası, değer, şerit, alt satır), aynı yükseklik */
+.kutu-ikili > .kutu { display: flex; flex-direction: column; padding: 14px 14px 12px; }
+.kutu-ikili .kutu-bas { min-height: 40px; gap: 8px; }
+.kutu-bas .kutu-halka { flex: none; width: 42px; height: 42px; margin: -2px -2px -2px auto; }
+.kutu-bas .kutu-halka .kh-yazi { font-size: 12.5px; font-weight: 700; letter-spacing: -.02em; }
+.kutu-su .kh-dolu { stroke: var(--su); }
+:root[data-tema="acik"] .kutu-adim .kh-dolu { stroke: var(--kutu-adim); }
+:root[data-tema="acik"] .kutu-su .kh-dolu { stroke: var(--kutu-su); }
+.kutu-ikili .kutu-deger { margin-top: 8px; white-space: nowrap; }
+.kutu-ikili .kutu-deger .birim { margin-left: 3px; }
+.adim-serit, .kutu-ikili .kutu-su .bardaklar { height: 24px; margin: 12px 0 0; }
+.adim-serit { position: relative; display: flex; align-items: flex-end; gap: 5px; }
+.adim-serit i { flex: 1; min-width: 0; height: var(--h); min-height: 3px; border-radius: 6px; background: rgb(var(--k-metin) / .12); }
+.adim-serit i:not([style*="--h:0%"]) { background: color-mix(in srgb, var(--nane) 42%, transparent); }
+.adim-serit i.bugun { background: var(--nane); }
+:root[data-tema="acik"] .adim-serit i:not([style*="--h:0%"]) { background: color-mix(in srgb, var(--kutu-adim) 30%, transparent); }
+:root[data-tema="acik"] .adim-serit i.bugun { background: var(--kutu-adim); }
+.adim-serit::after { content: ''; position: absolute; left: 0; right: 0; bottom: var(--hedef); border-top: 1px dashed rgb(var(--k-metin) / .28); pointer-events: none; }
+.kutu-ikili .kutu-alt { margin-top: auto; padding-top: 10px; min-height: 44px; flex-wrap: wrap; justify-content: space-between; align-content: flex-end; }
+.kutu-ikili .kutu-adim .kutu-alt { justify-content: flex-start; gap: 4px 8px; }
+.kutu-ikili .kutu-alt .kutu-not { margin-top: 0; }
+.kutu-ikili .kutu-alt > .kutu-eylem { margin-top: 0; }
+.kutu-alt .kutu-ayar { width: 34px; height: 34px; min-height: 34px; padding: 0; margin: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(var(--k-metin) / .07); color: var(--metin-2); position: relative; }
+.kutu-alt .kutu-ayar .ikon { width: 17px; height: 17px; }
+.kutu-alt .kutu-ayar::before, .kutu-su .kutu-alt .kutu-eylem::before { content: ''; position: absolute; inset: -5px; }
+.kutu-su .kutu-alt .kutu-eylem { position: relative; width: 34px; height: 34px; min-height: 34px; }
+
+/* Kart başlığı düğmesi (Protein, Kilo): görünüşü başlık, dokununca asistana sorar */
+.kart-bas-dugme { display: inline-flex; align-items: center; gap: 10px; min-height: var(--dokun); margin: -8px 0; padding: 0 6px 0 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: var(--r-1); -webkit-tap-highlight-color: transparent; }
+.kart-bas-dugme:active { opacity: .7; }
+.protein-kart .pk-bas .mini { font-variant-numeric: tabular-nums; }
+.protein-kart .pk-bas .mini b { font-size: 1.0625rem; font-weight: 650; }
+/* Karbonhidrat ve yağ: proteinle aynı dilde ince çubuk */
+.pk-alt { gap: 8px 20px; margin-top: 14px; }
+.pk-makro { justify-items: stretch; }
+.pk-makro > .makro-ad, .pk-makro > b { justify-self: start; }
+.pk-cizgi { position: relative; display: block; height: 4px; margin-top: 4px; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .08); overflow: hidden; }
+.pk-cizgi::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--o); border-radius: inherit; background: var(--karb); }
+.pk-cizgi.yag::after { background: var(--yag); }
+
+/* Kilo: ilk hafta ilerlemesi (açıklama satırı yerine sağda "3/7 tartı" ve noktalar) */
+.kilo-hazir { gap: 8px; padding-bottom: 4px; }
+.kilo-hazir .kh-sayi { font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--metin); }
+.kilo-hazir .kh-sayi .birim { font-size: .75rem; font-weight: 500; margin-left: 4px; color: var(--metin-2); }
+.kh-noktalar { display: flex; gap: 5px; }
+.kh-noktalar i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--k-metin) / .12); }
+.kh-noktalar i.dolu { background: var(--mezura-kenar); }
+.kilo-kart.ilk-hafta .kilo-noktalar { margin-top: 12px; }
+
+/* Dönüş kartı: iki satır ve tek düğme (satır içi boşluklar sınıfa taşındı) */
+.donus-kart .donus-teklif { margin-top: var(--b-2); }
+.donus-kart .donus-devam { margin-top: var(--b-3); }
+
+@media (prefers-reduced-motion: reduce) { .kg-orta, .yay-centik { transition: none; } }
+/* ==== /119/bugun ==== */

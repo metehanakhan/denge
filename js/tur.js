@@ -94,7 +94,7 @@ export function ipucuHtml(id, metin, sinif = '') {
 const TURLAR = {
   // Kavramlar ilk açılıştaki "hoş geldin" hikâyesinde; balon yalnızca bir öğeyi göstermek gerektiğinde
   bugun: [
-    { s: '.gorev-kart', m: 'Burası koçun. Her gün 1–3 küçük görev verir; takıldığın yerde “Nasıl?”a dokun.' },
+    { s: '.gorev-kart', m: 'Burası koçun. Her gün 1–3 küçük görev verir; göreve dokun, nasıl yapılacağını anlatır.' },
     { s: '.menu-ogesi[href="#/ogunler"]', m: 'Yediklerini buradan eklersin. En kolayı yemekten hemen sonra yazmak.' },
   ],
   ogunler: [
