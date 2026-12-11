@@ -171,3 +171,10 @@ export const ZAMIR_KALORI = /^((peki|ya|peki ya|e) )?(((o|bu|onun|bunun|sunun) )
 export const DAHA_HAFIF = /(^| )(daha hafif|daha hafifi|hafifi|daha az kalorili|daha dusuk kalorili|daha az kalori|kalorisi daha dusuk|daha light|daha diyet)( |$)/;
 export const EVET_KISA = /^(evet|evt|olur|tamam|isterim|olsun|hadi|tabii|tabi|ok|peki|evet isterim|evet lutfen|hadi bakalim|neden olmasin|olur tabi|olur tabii|isterim tabi|goster|aynen|olabilir|denerim|deneyelim|yapalim|tamam yapalim|evet olur|olur olur|hadi yapalim|tamamdir)$/;
 export const HAYIR_KISA = /^(hayir|yok|istemem|istemiyorum|gerek yok|yok sagol|yok tesekkurler|hayir tesekkurler|simdi degil|sonra|belki sonra|kalsin|yok kalsin|olmaz|pek degil|yok ya|hayir sagol|istemez)$/;
+
+// ==== 119/bilgi: genişletilmiş bilgi bankası için yazım hataları ve kısaltmalar (egzersiz, mutfak, içecek) ====
+Object.assign(KISALTMA, {
+  egzersis: 'egzersiz', egzersz: 'egzersiz', ekzersiz: 'egzersiz', egzirsiz: 'egzersiz', egz: 'egzersiz', spr: 'spor', antreman: 'antrenman', antranman: 'antrenman',
+  smuti: 'smoothie', smuuti: 'smoothie', smoothi: 'smoothie', smothie: 'smoothie', mayonaz: 'mayonez', mayanez: 'mayonez', ketchup: 'ketcap', ketcup: 'ketcap',
+  dyt: 'diyet', dytte: 'diyette', dytde: 'diyette', diyetde: 'diyette', mindfull: 'mindful', ramzan: 'ramazan', ramzanda: 'ramazanda',
+});

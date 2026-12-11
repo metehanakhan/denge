@@ -480,7 +480,7 @@ const K_EGZERSIZ_EK = [
   { id: 'spor-doktor', alan: 'egzersiz', k: [['spora baslamadan doktor', 17], ['spor icin doktor onayi', 17], ['egzersize baslamadan once doktor', 17], ['spor yapmak icin rapor', 16], ['sporda doktora gitmeli', 16]],
     c: 'Kalp, akciğer ya da böbrek hastalığın, diyabetin varsa ya da eforla göğüs ağrısı, baş dönmesi yaşıyorsan yeni bir egzersize başlamadan önce doktoruna danış. Sağlıklıysan hafif ve orta şiddette yürüyüşe beklemeden başlayıp kademeli artırabilirsin. Yoğun programlara geçmeden önce de kontrol iyi bir fikir.',
     tibbi: true, cip: ['Yürüyüşe nasıl başlarım?', 'Egzersizi ne zaman bırakmalıyım?', 'HIIT nedir?'], kaynak: 'Riebe D ve ark., Med Sci Sports Exerc 2015;47:2473 (ACSM katılım öncesi tarama)' },
-  { id: 'spor-istah', alan: 'egzersiz', k: [['spor yapinca acikiyorum', 17], ['spor istah', 15], ['spor yapinca cok aciktim', 17], ['egzersiz istah acar', 16], ['egzersiz yapinca cok yiyorum', 17]],
+  { id: 'spor-istah', alan: 'egzersiz', k: [['spor yapinca acikiyorum', 18], ['egzersiz yapinca acikiyorum', 18], ['spor istah', 15], ['spor yapinca cok aciktim', 17], ['egzersiz istah acar', 16], ['egzersiz yapinca cok yiyorum', 17]],
     c: 'Egzersizden sonra iştahın artması normal, özellikle uzun ya da yoğun antrenmandan sonra. Antrenman sonrasındaki öğünü planlı yap: protein ve lif içeren bir tabak, yanında su. Hareketi tatlıyla ödüllendirmek yerine ödülü yemek dışı bir şey seç.',
     cip: ['Spordan sonra ne yemeli?', 'Spor yaptım, daha fazla yiyebilir miyim?', 'Kendimi nasıl ödüllendiririm?'], kaynak: 'Genel bilgi; ACSM 2021' },
   { id: 'direnc-bandi', alan: 'egzersiz', k: [['direnc bandi', 16], ['direnc lastigi', 16], ['pilates bandi', 16], ['lastikle egzersiz', 16], ['egzersiz lastigi', 16]],
