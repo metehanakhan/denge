@@ -452,7 +452,7 @@ test('hatırlatma: yalnız açılan adımlar, gün başına en çok 10, kimlik 9
 test('ekranlar: js/views/plan.js beklenen işlevleri verir; Ayarlar satırı yeni Planım’ı açar', () => {
   const v = readFileSync(join(KOK, 'js', 'views', 'plan.js'), 'utf8');
   for (const f of ['planimAc', 'isaretBildir', 'olusturOnizle', 'iceAktarAc']) assert.match(v, new RegExp(`export function ${f}\\(`));
-  assert.match(v, /export \{ planBugunKarti, planBugunTiklama \} from '\.\.\/plan\.js'/);
+  assert.match(v, /export const planBugunKarti = P\.planBugunKarti, planBugunTiklama = P\.planBugunTiklama;/); // tools/tanimsiz.mjs "export … from" biçimini başvuru sanıyordu
   for (const b of ['bugun', 'ogunler', 'takviye', 'alisveris', 'asamalar', 'kurallar', 'tahlil', 'yogun-mod']) assert.ok(v.includes(`'${b}'`), b);
   assert.match(v, /Anladım, yoğun modu aç/);
   assert.match(v, /doktorunla bir kontrol önerilir/i);
