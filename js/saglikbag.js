@@ -264,7 +264,8 @@ async function senkron() {
   const hv = await import('./hcVeri.js');
   const { v, oku: okunan, yaz } = await hcTurleri();
   // Health Connect hazır mı (güncelleme gerekebilir, kaldırılmış olabilir): değilse okunmaz, kart ve tanılama sade söyler
-  const uygun = await sureli(h.isAvailable(), 5000, 'durum').catch((e) => ({ available: false, reason: String(e?.message || e) }));
+  // Eksik eklentide (ör. duman testindeki sahte) yöntem yoksa engel sayılmaz
+  const uygun = !h.isAvailable ? { available: true } : await sureli(h.isAvailable(), 5000, 'durum').catch((e) => ({ available: false, reason: String(e?.message || e) }));
   if (!uygun.available) {
     const k = hcHataKaydi(new Error(uygun.reason || 'Health Connect unavailable'));
     store.guncelle((s) => {
@@ -278,7 +279,7 @@ async function senkron() {
   // İzin her eşitlemede yeniden sorulur (118/adim kök neden 3): izin yalnız bağlanırken kaydediliyordu; Health Connect
   // ayarından geri alınınca kart "okunamadı" diyor, sonradan verilince "izin verilmedi" yazısı takılı kalıyordu.
   // İzni olmayan tür hiç sorgulanmaz (her seferinde SecurityException ve kota harcamak yerine).
-  const durum = await sureli(h.checkAuthorization({ read: turler(okunan), write: turler(yaz) }), 10000, 'izin').catch(() => null);
+  const durum = !h.checkAuthorization ? null : await sureli(h.checkAuthorization({ read: turler(okunan), write: turler(yaz) }), 10000, 'izin').catch(() => null);
   const izinli = durum ? new Set(durum.readAuthorized || []) : null;
   const izinVar = (x) => !izinli || [].concat(x.tur).every((t) => izinli.has(t));
   const bitis = new Date();
