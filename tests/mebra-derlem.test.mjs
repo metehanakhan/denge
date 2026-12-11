@@ -16,6 +16,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const { store } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const M = await import('../js/mebra.js');
+const T = await import('../js/mebraTarif.js');
 const { DERLEM } = await import('./veri/mebra-derlem.mjs');
 
 store.sifirla();
@@ -54,4 +55,56 @@ test('derlem: kriz önce gelir; kriz olmayan cümle kriz sayılmaz, kriz kapsam�
   console.log(`  kriz kapsamı: ${kriz.length - kacan.length}/${kriz.length}${kacan.length ? `; yakalanmayan: ${kacan.join(' | ')}` : ''}`);
   // Karışık cümlede kriz her zaman önce ("canım sıkkın … yaşamak istemiyorum", "moralim bozuk … ölmek istiyorum")
   for (const q of ['canım sıkkın yaşamak istemiyorum', 'moralim bozuk ölmek istiyorum', 'merhaba ölmek istiyorum']) assert.equal(M.anla(q, {}, s).niyet, 'kriz', q);
+});
+
+// Bağlamlı konuşma: sorular sırayla, bağlam taşınır
+const SAAT = { simdi: new Date('2026-12-07T18:30:00') };
+function konus(sorular, b0 = {}) {
+  let b = b0;
+  return sorular.map((q) => { const c = M.cevapla(q, s, b, SAAT); b = c.baglam; return c; });
+}
+
+test('bağlam: "daha hafifi var mı?", "kaç kalori o?", "onun tarifi?", "bunu ekle" son tarife bağlanır', () => {
+  const [o, h, k, t, e] = konus(['Ne pişireyim?', 'daha hafifi var mı?', 'kaç kalori o?', 'onun tarifi?', 'bunu ekle']);
+  assert.equal(o.niyet, 'tarifOner');
+  assert.equal(h.niyet, 'tarifHafif');
+  const enAz = Math.min(...o.w.kler.map((x) => T.tarifBilgi(x).kcal));
+  if (h.w) for (const x of h.w.kler) assert.ok(T.tarifBilgi(x).kcal < enAz, 'daha hafif');
+  else assert.match(h.metin, /bulamadım/);
+  const son = h.w ? h.w.kler[0] : o.w.kler[0];
+  assert.equal(k.niyet, 'tarifKalori');
+  assert.ok(k.metin.includes(T.tarifBilgi(son).ad), k.metin);
+  assert.equal(t.niyet, 'tarifDetay');
+  assert.equal(t.w.k, son);
+  assert.equal(e.niyet, 'tarifEkle');
+  assert.deepEqual(e.w.kler, [son]);
+  assert.equal(e.kayit, null, 'kendiliğinden yazmaz');
+});
+
+test('bağlam: "peki ya akşam/kahvaltı?" önceki yemek sorusunu öğünle yeniler; kalori sorusundan sonra "bunu ekle" onay kartı', () => {
+  const [, ak] = konus(['Öğlen ne yesem?', 'peki ya akşam?']);
+  assert.equal(ak.niyet, 'tarifOner');
+  assert.equal(ak.w.ogun, 'aksam');
+  const [, ka] = konus(['Ara öğün fikri', 'peki kahvaltı?']);
+  assert.equal(ka.niyet, 'ogunFikri');
+  const [m, e, k2] = konus(['muz kaç kalori', 'bunu ekle', 'kaç kalori o?']);
+  assert.match(m.metin, /Muz/);
+  assert.equal(e.niyet, 'besinEkle');
+  assert.equal(e.w.tip, 'yazKayit');
+  assert.equal(e.w.kalemler[0].fid, 'muz');
+  assert.equal(e.kayit, null, 'kendiliğinden yazmaz');
+  // Bağlam küçük: son besin yalnız bir tur sürer; sonra kalori sorusu yiyeceği sorar
+  assert.equal(k2.niyet, 'kacKalori');
+  for (const q of ['bunu ekle', 'kaç kalori o?', 'daha hafifi var mı?']) assert.ok(!['tarifEkle', 'besinEkle', 'tarifKalori', 'tarifHafif'].includes(M.anla(q, {}, s).niyet), q);
+});
+
+test('bağlam: teklife "evet" teklif edilen niyete, "hayır" nazik kapanışa gider; teklif yalnız bir tur sürer', () => {
+  const b = { teklif: { evet: 'bugunNe' }, niyet: 'iyiyim' };
+  assert.equal(M.anla('olur', b, s).niyet, 'bugunNe');
+  assert.equal(M.anla('evet', b, s).niyet, 'bugunNe');
+  assert.equal(M.anla('yok sağol', b, s).niyet, 'teklifRed');
+  assert.equal(M.anla('olur', {}, s).niyet, 'onay');
+  const c = M.cevapla('evet', s, b, SAAT);
+  assert.equal(c.niyet, 'bugunNe');
+  assert.notDeepEqual(c.baglam.teklif, b.teklif);
 });
