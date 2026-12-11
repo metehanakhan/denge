@@ -114,7 +114,7 @@ export function render(kok) {
     </div>
     <div class="yigin ds-yigin">
       ${grup('Araçlar', `
-        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `Bugün ${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : 'Rutin, öğün ve alışveriş')}
+        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : 'Günlük rutin')}
         ${yogunDurumu(anahtar(), s).acik ? satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön') : ''}
         ${satir('haftalik', 'haftalik', 'Haftalık menü', 'Alışveriş listesiyle')}
         ${satir('kutuphane', 'tencere', 'Hafif tarifler', '')}

@@ -502,10 +502,3 @@ export function olusturOnizle(cevaplar = {}) {
   });
   return { sayfa, kapat };
 }
-
-// Ayarlar > Araçlar satırının alt yazısı
-export function planimOzeti(s = store.get()) {
-  if (!P.planVar(s)) return 'Rutin, öğün ve alışveriş';
-  const il = P.gunlukIlerleme(anahtar(), s);
-  return `Bugün ${il.biten}/${il.toplam} adım`;
-}
