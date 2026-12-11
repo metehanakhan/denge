@@ -94,10 +94,16 @@ test('P1-4: hikâye metninde sayı ve ölçü birimi bölünmez boşlukla bağl�
 test('P1-6: öğrenme haftası notu tek satır ve "Neden?" bağlantılı (Bugün ve Öğünler), 3. karttan açılır', async () => {
   await kur('yeni');
   assert.ok(calc.ogrenmeHaftasi(anahtar()), 'yeni profil 1. haftada');
-  for (const [ad, v] of [['Bugün', bugunV], ['Öğünler', ogunlerV]]) {
+  // 119/ogunler (kullanıcı isteği: ipuçlarından arınmış Öğünler): not yalnız Bugün'de; Öğünler özeti öğrenme haftasını
+  // "Bugün yedin" ve soluk "Hedef 2. haftada (≈N)" yazısıyla zaten söyler
+  for (const [ad, v] of [['Bugün', bugunV]]) {
     const not = parca(ciz(v), 'data-ipucu="ogrenme"');
     assert.match(not, /Öğrenme haftası: sadece yaz\. <button type="button" class="hikaye-bag" data-hikaye="sozluk-kcal" data-hikaye-kart="3">Neden\?<\/button>/, ad);
   }
+  const og = ciz(ogunlerV);
+  assert.ok(!/data-ipucu=/.test(og), 'Öğünler\'de ipucu satırı yok');
+  assert.match(og, /Bugün yedin/);
+  assert.match(og, /class="oo-soluk">Hedef\s2\.\shaftada/, 'soluk hedef yazısı');
   const k = konuBul('sozluk-kcal');
   assert.equal(k.kartlar[2].baslik, '1. hafta: sadece yaz', 'Neden? açıklayan kart');
   assert.match(oku('js/hikaye.js'), /hikayeAcId\(d\.dataset\.hikaye, n > 1 \? \{ baslangic: n - 1 \} : \{\}\)/);
@@ -130,7 +136,8 @@ test('P2-2: Bugün ve Öğünler\'de makrolar için tek (?); hikâye üç terimi
   for (const ad of ['yeni', 'demo']) {
     await kur(ad);
     assert.deepEqual(sorular(parca(ciz(bugunV), 'class="kart protein-kart"')), ['makro'], ad + ' Bugün');
-    assert.deepEqual(sorular(parca(ciz(ogunlerV), 'class="oo-makro"')), ['makro'], ad + ' Öğünler');
+    // 119/ogunler: Öğünler özetinde (?) yok (ipucu temizliği); makro hikâyesi Bugün'deki tek (?)'ten açılır
+    assert.deepEqual(sorular(parca(ciz(ogunlerV), 'class="oo-makro"')), [], ad + ' Öğünler');
   }
   const k = konuBul('sozluk-makro');
   assert.equal(k.kartlar.length, 3);

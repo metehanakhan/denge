@@ -168,9 +168,10 @@ test('C9: makro adları renkli nokta ve düz yazı; (?) ayrı düğme; noktalı 
     assert.equal((h.match(/class="makro-nokta"/g) || []).length, n, ad);
     assert.ok(!/class="terim"/.test(h), ad + ': terim yok');
     // Sıra 10 (Paket 2 teftişi P2): makrolar için tek (?) ('makro'); karbonhidrat ve yağ adı (?)'sız
+    // 119/ogunler (kullanıcı isteği: ipuçlarından arınmış Öğünler): Öğünler özetinde (?) yok; Bugün'de tek (?) sürer
     assert.match(h, /class="makro-ad"><i class="makro-nokta"[^>]*><\/i>Karbonhidrat<\/span>/, ad);
-    assert.equal((h.match(/data-soru="(protein|karbonhidrat|yag|makro)"/g) || []).length, 1, ad + ': makrolar için tek (?)');
-    assert.match(h, /data-soru="makro"/, ad);
+    assert.equal((h.match(/data-soru="(protein|karbonhidrat|yag|makro)"/g) || []).length, ad === 'Öğünler' ? 0 : 1, ad + ': makrolar için en çok tek (?)');
+    if (ad === 'Bugün') assert.match(h, /data-soru="makro"/, ad);
   }
   assert.ok(!/\.makro-ad[^{]*\{[^}]*underline/.test(CSS));
 });
@@ -284,7 +285,9 @@ test('C17: açlık kaydırıcısında yetim "–" yok; dokununca adla yazılır 
   assert.match(koc.nedenBlok(anahtar()), /aria-valuetext="7, Aç"><b data-aclik-yaz data-dokunuldu>Aç<\/b>/);
 });
 
-test('C18: şablon önerisi ilgili öğün kartının içinde, öğün adıyla ("Öğle menünü şablon yap")', async () => {
+// 119/ogunler (kullanıcı isteği: ipuçlarından arınmış Öğünler): öneri kartta yazılı satır değil, ilgili öğünün "⋯"
+// düğmesinde işaret; menüde "<Öğün> menünü şablon yap" en üstte (ogunler.js ogunMenu, sablonYazisi)
+test('C18: şablon önerisi ilgili öğün kartının "⋯" düğmesinde işaret, öğün adıyla ("Öğle menünü şablon yap")', async () => {
   await profil('demo');
   const a = (await import('../js/store.js')).sablonAdayi(anahtar());
   assert.ok(a, 'demo profilinde aday öğün var');
@@ -292,8 +295,11 @@ test('C18: şablon önerisi ilgili öğün kartının içinde, öğün adıyla (
   const h = ciz(ogunler);
   const kart = parca(h, `data-ogun-kart="${a.ogun}"`);
   const ad = OGUNLER.find((o) => o.id === a.ogun).ad;
-  assert.match(kart, new RegExp(`data-ipucu="sablonOner".*data-sablon-oner="${a.ogun}">${ad} menünü şablon yap<`));
-  assert.equal(h.split('data-ipucu="sablonOner"').length - 1, 1, 'tek öneri');
+  assert.match(kart, new RegExp(`data-menu="${a.ogun}" data-sablon-isaret aria-label="${ad} seçenekleri, şablon önerisi var"`));
+  assert.equal(h.split('data-sablon-isaret').length - 1, 1, 'tek öneri');
+  assert.ok(!/data-ipucu=/.test(h), 'Öğünler\'de ipucu satırı yok');
+  assert.equal(ogunler.sablonYazisi(ad), `${ad} menünü şablon yap`);
+  assert.match(readFileSync(join(KOK, 'js', 'views', 'ogunler.js'), 'utf8'), /\$\{sablonOner \? sablonYazisi\(o\.ad\) : 'Şablon olarak kaydet'\}/);
   assert.ok(!/Bunu şablon yapalım mı/.test(h), 'öğünler arasında bağımsız kart yok');
 });
 
