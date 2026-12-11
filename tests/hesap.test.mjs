@@ -1283,7 +1283,8 @@ test('ilk yükleme: index.html modulepreload listesi = app.js statik içe aktarm
   for (const agir of ['js/tarifler.js', 'js/dersler.js', 'js/menuler.js', 'js/haftalikEkran.js', 'js/fotoEkran.js', 'js/foto.js', 'js/saglikEkran.js', 'js/rapor.js', 'js/raporEkran.js', 'js/antrenmanEkran.js', 'js/views/ogunler.js', 'js/views/vucut.js', 'js/views/daha.js', 'js/views/kurulum.js']) {
     assert.ok(!statik.includes(agir), `${agir} ilk yüklemede olmamalı`);
   }
-  assert.ok(statik.length <= 30, `ilk yükleme ${statik.length} modül`);
+  // 119/plan: Bugün kartı için js/plan.js (çekirdek, DOM yok) ilk yüklemede; ekranlar (js/views/plan.js) tembel
+  assert.ok(statik.length <= 31, `ilk yükleme ${statik.length} modül`);
 });
 
 test('beden asistanı: kendi tablon hazır tabloyu ezer, yedekte taşınır; geri bildirim öneriyi kaydırır', async () => {

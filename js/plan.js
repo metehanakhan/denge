@@ -300,13 +300,13 @@ function antrenmanOku(metin, saat) {
 function makroOku(metin) {
   const k = kucult(duzMetin(metin));
   const bul = (...re) => { for (const r of re) { const m = r.exec(k); if (m) return sayilar(m[1])[0]; } return null; };
-  const kcal = bul(/~?\s*([\d.,]+)\s*(?:–|-)?\s*(?:[\d.,]+\s*)?kcal/, /kalori\s*:?\s*~?([\d.,]+)/);
+  const kcal = bul(/~?\s*(\d[\d.,]*)\s*(?:–|-)?\s*(?:[\d.,]+\s*)?kcal/, /kalori\s*:?\s*~?(\d[\d.,]*)/);
   if (kcal == null) return null;
   return {
     kcal: Math.round(kcal),
-    p: bul(/([\d.,]+)\s*g?\s*protein/, /protein\s*:?\s*([\d.,]+)/, /(?:^|\W)p\s*:?\s*([\d.,]+)/),
-    k: bul(/([\d.,]+)\s*g?\s*(?:karbonhidrat|karb)/, /(?:karbonhidrat|karb)\s*:?\s*([\d.,]+)/),
-    y: bul(/([\d.,]+)\s*g?\s*yag/, /yag\s*:?\s*([\d.,]+)/),
+    p: bul(/(\d[\d.,]*)\s*g?\s*protein/, /protein\s*:?\s*(\d[\d.,]*)/, /(?:^|\W)p\s*:?\s*(\d[\d.,]*)/),
+    k: bul(/(\d[\d.,]*)\s*g?\s*(?:karbonhidrat|karb)/, /(?:karbonhidrat|karb)\s*:?\s*(\d[\d.,]*)/),
+    y: bul(/(\d[\d.,]*)\s*g?\s*yag/, /yag\s*:?\s*(\d[\d.,]*)/),
   };
 }
 const gramBul = (s) => { const m = /(\d+(?:[.,]\d+)?)\s*(g|gr|gram)(?![a-zçğıöşü])/i.exec(s); return m ? Math.round(sayilar(m[1])[0]) : null; };
@@ -316,8 +316,8 @@ const malzemeAdi = (s) => bosluk(duzMetin(s).replace(/\([^)]*\)/g, '').replace(M
 
 function hedefBaslikOku(baslik) {
   const k = kucult(duzMetin(baslik));
-  const kc = /([\d.,]+)\s*(?:[–-]\s*([\d.,]+))?\s*kcal/.exec(k);
-  const p = /([\d.,]+)\s*(?:[–-]\s*([\d.,]+))?\s*g?\s*protein/.exec(k);
+  const kc = /(\d[\d.,]*)\s*(?:[–-]\s*(\d[\d.,]*))?\s*kcal/.exec(k);
+  const p = /(\d[\d.,]*)\s*(?:[–-]\s*(\d[\d.,]*))?\s*g?\s*protein/.exec(k);
   const r = (m) => (m ? [sayilar(m[1])[0], m[2] ? sayilar(m[2])[0] : sayilar(m[1])[0]] : null);
   return kc || p ? { kcal: r(kc), p: r(p) } : null;
 }
@@ -620,7 +620,8 @@ export function guvenliEnAz(p = store.get().profil) {
   const taban = p.cinsiyet === 'k' ? 1200 : 1500;
   let acikUst = Math.min(1000, pl.tdee * 0.3);
   if (p.saglik?.insulin) acikUst = Math.min(acikUst, pl.tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst);
-  return { enAz: Math.ceil(Math.max(taban, pl.tdee - acikUst) / 10) * 10, tdee: pl.tdee, taban };
+  // Yuvarlama plan() ile aynı (şeker ilacında yukarı): uygulamanın en büyük açıktaki hedefi
+  return { enAz: (p.saglik?.insulin ? Math.ceil : Math.round)(Math.max(taban, pl.tdee - acikUst) / 10) * 10, tdee: pl.tdee, taban };
 }
 // { kayit, bozukluk, pencereGizli, kcal (uygulanan aralık ya da null), enAz, uyarilar: [{ tur, metin }] }
 export function guvenlikDurumu(pl = store.get().plan, s = store.get()) {
@@ -989,6 +990,31 @@ function secenekUret(grup, sablon, butce, i) {
   return { id: `${grup}-${i + 1}`, ad: sablon.ad, malzemeler, makro: { kcal: Math.round(d.kcal), p: Math.round(d.p), k: Math.round(d.k), y: Math.round(d.y) }, ...(sablon.disarida ? { disarida: true } : {}), dk: sablon.dk };
 }
 
+// Haftalık alışveriş listesi öğün havuzundan: her besin, grubunda seçenek başına düşen haftalık miktarla (7 gün)
+const ALIS_GRUP = [['Protein kaynakları', ['Et, Tavuk & Balık']], ['Süt ürünleri ve yumurta', ['Süt Ürünleri', 'Kahvaltılık']], ['Tahıl ve baklagil', ['Ekmek & Tahıl', 'Baklagil']], ['Sebze ve meyve', ['Sebze', 'Meyve']], ['Kuruyemiş ve yağ', ['Kuruyemiş & Atıştırmalık', 'Yağ, Sos & Ek']], ['Hazır yemekler için', ['Ev Yemekleri', 'Çorbalar', 'İçecekler', 'Fast Food & Dışarıda']]];
+export function alisverisTuret(havuz) {
+  const miktar = new Map();
+  for (const g of GRUPLAR) {
+    const l = (havuz?.[g] || []).filter((x) => !x.disarida);
+    for (const s of l) for (const m of s.malzemeler || []) {
+      if (!m.fid || !FOOD.has(m.fid)) continue;
+      miktar.set(m.fid, (miktar.get(m.fid) || 0) + ((m.gram || 0) * 7) / l.length);
+    }
+  }
+  const gruplar = [];
+  for (const [ad, katlar] of ALIS_GRUP) {
+    const ogeler = [...miktar].filter(([id]) => katlar.includes(FOOD.get(id).kat)).sort((a, b) => b[1] - a[1]).map(([id, g]) => {
+      const f = FOOD.get(id);
+      const gr = Math.max(50, Math.round(g / 50) * 50);
+      const ml = f.kat === 'İçecekler' || /ayran|kefir|süt/i.test(f.ad);
+      const yazi = gr >= 1000 ? `${String(Math.round(gr / 100) / 10).replace('.', ',')} ${ml ? 'L' : 'kg'}` : `${gr} ${ml ? 'ml' : 'g'}`;
+      return { id: `l-${id}`, metin: `${f.ad.replace(/\s*\(.*?\)/g, '')}, yaklaşık ${yazi}`, alindi: false };
+    });
+    if (ogeler.length) gruplar.push({ grup: ad, ogeler });
+  }
+  return gruplar;
+}
+
 // Rutin görüşmesi cevaplarını güvenle okur (hepsi isteğe bağlı)
 export function cevapNormalize(c = {}) {
   const s = (x) => (saatDk(typeof x === 'string' ? x.trim().replace('.', ':').replace(/^(\d):/, '0$1:') : '') != null ? x.trim().replace('.', ':').replace(/^(\d):/, '0$1:') : null);
@@ -1078,6 +1104,8 @@ export function planOlustur(profil = store.get().profil, cevaplar = {}) {
     yeni.ogunHavuzu[g] = l.map((x, i) => secenekUret(g, x, butce[g], i));
     yeni.ogunHedefleri[g] = { kcal: [Math.round(butce[g] * 0.9 / 10) * 10, Math.round(butce[g] * 1.1 / 10) * 10], p: null };
   }
+
+  yeni.alisveris = alisverisTuret(yeni.ogunHavuzu);
 
   // Hedefler (calc.js plan(); güvenlik sınırları orada uygulanmış)
   const aralik2 = (a, b) => [Math.round(a), Math.round(b)];

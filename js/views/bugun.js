@@ -23,6 +23,7 @@ import { gunEkle, gun as gunAl, uid } from '../store.js';
 import { egerKarti, kocTiklama, kuralSec, saglikKontrolleri } from '../kocEkran.js';
 import { kocSirasiSec } from '../koc.js';
 import { modKarti, modTiklama, toparlanmaSatiri } from '../modEkran.js';
+import { planBugunKarti } from '../plan.js'; // 119/plan: Planım kartı (tıklama js/plan.js'te, belge düzeyinde)
 
 // 118/tema: asistanın adı ve "Mebran'a sor" dinleyicisi (js/mebranGiris.js) tembel yüklenir; ilk yük modül sınırı (≤ 30)
 // aşılmasın diye statik içe aktarma yok. Ad gelmeden çizilirse yeri sonradan doldurulur (tek kelime, aynı satır: kayma yok).
@@ -366,7 +367,7 @@ export function render(kok) {
   kok.innerHTML = `
     <div class="bugun-izgara">
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planBugunKarti(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
