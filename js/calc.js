@@ -1277,4 +1277,8 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    kareler regresyonu: ölçü = a + b·kilo + c·boy + d·yaş (tools/ansur-katsayi.py; R² 0,61–0,89, artık sd 1,2–4,8 cm).
    Şekil seçimi (düz/orta/şişkin, dar/orta/geniş) aynı boy-kilodaki alt/orta/üst üçte biri: ±1,09·sd. Pantolon beli
    karınla aynı alınır (yaklaşık). Veri aralığı dışında (ör. yaş > 58) güven düşük; hamilelikte tahmin yapılmaz.
+ - HOMA-IR (js/mebraPlan.js homaIr, 119/mebran-plan): Matthews DR ve ark., "Homeostasis model assessment: insulin
+   resistance and beta-cell function from fasting plasma glucose and insulin concentrations in man", Diabetologia
+   1985;28:412–419. HOMA-IR = açlık glukozu (mg/dL) × açlık insülini (µU/mL) / 405; glukoz mmol/L ise / 22,5. Eşik
+   laboratuvara ve topluma göre değişir; asistan yorum yapmaz, hekime yönlendirir.
 */
