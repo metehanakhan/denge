@@ -197,3 +197,45 @@ yalnız bağlar). Testler: `tests/mebra-117.test.mjs`.
    kaydet", "Ruh hâlim nasıl gidiyor?". Günün ve haftanın özetinde satır. Alışkanlık keşfinde ≥ 14 gün ruh hâli + yemek
    kaydıyla, keyifsiz/yorgun günlerde akşam ≥ 150 kcal fark varsa suçlamadan söylenir ("bu çok olağan"). Kriz sözcükleri
    her zaman önce: kriz cevabı gelir, ruh hâli yazılmaz.
+
+## 11. Sağlık bilgisi (dal `118/saglik`, ONAY BEKLİYOR)
+
+Kullanıcı isteği (11 Aralık): asistan kilo için önemli sağlık bilgilerini, yapılması gereken testleri ve kontrol
+edilmesi gerekenleri öğreten, bilinçlendiren bir koç olsun; bilgiler internetsiz gömülü ve güncel kılavuzlara dayalı.
+
+- **Kod:** `js/mebraSaglik.js` (saf; metinler, eşleme, kişiye göre liste, Kontrollerim). `js/mebra.js` yalnız
+  `// ==== 118/saglik ====` işaretli kancalarla bağlar. Kartlar `js/mebraKart.js` (`saglikBilgi`, `kontrolListesi`);
+  CSS `css/app.css` sonunda.
+- **Kaynaklar:** `docs/saglik/KAYNAKLAR.md` (ADA 2025–2026, USPSTF 2015–2022, ESC 2024, ESC/EAS 2019–2025, TEMD Obezite
+  2024, Sağlık Bakanlığı HYP, DSÖ 2025–2026, EASO 2024, NICE NG246 2025, Lancet Komisyonu 2025, EASL–EASD–EASO 2024,
+  KDIGO 2024, Endocrine Society 2024, ACR 2020, AASM 2017, NICE NG69, AAFP 2021, İçişleri 112).
+- **Konular (31):** kontrol ve testler (açlık şekeri, HbA1c, lipid profili, tansiyon, evde doğru tansiyon ölçümü, TSH,
+  karaciğer ve MASLD, böbrek: kreatinin/eGFR/idrarda albümin, D vitamini, B12, demir/ferritin/hemogram, ürik asit, uyku
+  apnesi, bel çevresi, bel/boy oranı); uyarı işaretleri (göğüs ağrısı, nefes darlığı, bayılma: acil, 112; aşırı susama
+  ve sık idrar, açıklanamayan kilo kaybı, açıklanamayan kilo artışı ve şişlik, yeme bozukluğu, "ne zaman beklemeden
+  yardım istemeli"); bilinçlendirme (klinik obezite tanımı, GLP-1 ilaçları, zayıflama ürünleri ve detoks, takviyeler,
+  düzenli ilaç, kronik hastalıkta başlamak, hamilelikte kontroller).
+- **Cevap biçimi:** 2–4 cümle sade metin; kartta tür rozeti (Kontrol, Uyarı işareti, Acil, Bilgi), "Ne ölçer / Kimler,
+  ne sıklıkla / Genel aralık" satırları, "Neden önemli?" düğmesi (bir kez açılır), kontrol konularında "Tarih yaz";
+  altta "Kaynak: kurum yıl" ve "Bu bilgi tıbbi tavsiye değildir; hekiminle konuş." Acil işaretlerde kartın başında
+  "112'yi ara" (`tel:112`) ve koçluk çipi yok. Takip: "Neden önemli?", "Kimler yaptırmalı?", "Normali ne?", "Kaynağın ne?".
+- **Güvenlik:** teşhis, ilaç, doz ve takviye önerisi yok. Yazılan sonuç ("HbA1c 6,1 çıktı normal mi?", "tansiyonum
+  150/95") yorumlanmaz: "Sonucunu yorumlayamam" + genel bilgi kartı + Sağlık bölümü. Kriz her zaman önce; yeme
+  bozukluğu sinyali (kusma, kendini aç bırakma) mevcut destek cevabında kalır. Beslenme soruları ("B12 nelerde var")
+  bilgi bankasına bırakılır. Tek başına "hamileyim" kayıt modu anlatımında kalır.
+- **Kişiye göre liste:** "Hangi tahlilleri yaptırmalıyım?", "check-up". Yaş, cinsiyet, BKİ (`calc.bki`) ve Sağlık'taki
+  durumlar (diyabet, insülin, tansiyon, böbrek, kalp) ile yalnız kılavuz ölçütleri: tansiyon (herkes; 40+ ya da BKİ ≥ 25
+  yılda bir, değilse 3 yılda bir), şeker (35+ ya da BKİ ≥ 25 + risk etkeni), lipid (E 40+, K 50+ ya da menopoz sonrası;
+  obezite/diyabet/tansiyon/kalpte daha erken), bel (BKİ < 35), BKİ ≥ 30'da TEMD 2024 başlangıç tetkikleri (karaciğer,
+  böbrek, TSH, hemogram, ürik asit, D vitamini: Endocrine Society'nin rutin önermediği de söylenir) ve uyku apnesi
+  belirtileri; insülin/şeker ilacında B12. 18 yaş altında liste yok (çocuk doktoru); kayıt modunda "doktorunun planı".
+- **Kontrollerim:** `s.mebra.kontrol = { [kimlik]: { t: 'YYYY-AA-GG', not? } }` (not en çok 40 karakter, yorumlanmaz).
+  Son tarih ayrıca Sağlık bölümünün tansiyon ve tahlil kayıtlarından ve Ölçüm'deki belden okunur. Önerilen aralık
+  (yıl) dolmuşsa satırda "Zamanı geldi" ve metinde hatırlatma. "Bugün HbA1c yaptırdım" o satırın formunu açar; kayıt
+  yalnız "Kaydet" ile.
+- **Sağlık dersleri (7):** "Sağlık dersi", "bana sağlık öğret", "tansiyon dersi"; "devamı", "Sıradaki sağlık dersi".
+  Görülenler `s.mebra.saglikDers`. Kayıt modunda nötr metinler (karaciğer dersi gösterilmez).
+- **Bağlam:** `sohbet.baglam.sg = { konu, ders }` (son sağlık konusu ve dersi).
+- **Test:** `tests/mebra-saglik.test.mjs` (165 doğal soru, kaynak ve hekim, yasaklı ifadeler, kayıt modu `tara`,
+  kişiye göre liste ölçütleri, Kontrollerim, dersler). Onay ekranları: `saglik-bilgi`, `saglik-neden`, `saglik-acil`,
+  `saglik-liste`, `saglik-kontrollerim`, `saglik-ders`.
