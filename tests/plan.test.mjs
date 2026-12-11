@@ -476,7 +476,7 @@ test('Bugün kartı: plan yoksa boş, varsa en çok 6 kelime; bugun.js görev ka
   assert.ok(kelime.length <= P.BUGUN_KARTI_KELIME, `${kelime.length} kelime: ${kelime.join(' ')}`);
   assert.equal(P.planBugunKarti(gunEkle(anahtar(), -1)), '', 'yalnız bugün');
   const bugun = readFileSync(join(KOK, 'js', 'views', 'bugun.js'), 'utf8');
-  assert.match(bugun, /\$\{k\(1, gorevSatiri\(tarih\)\)\}\$\{k\(1, planBugunKarti\(tarih\)\)\}/);
+  assert.match(bugun, /\$\{k\(1, gorevSatiri\(tarih\)\)\}\s*\$\{k\(1, planBugunKarti\(tarih\)\)\}/);
 });
 
 // ---------- Yoğun mod ----------

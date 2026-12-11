@@ -17,8 +17,8 @@ const jsDosyalari = () => {
 
 test('simge: uygulamada geçen her simge adı simgeler.js\'te tanımlı', () => {
   const adlar = new Set();
-  // js/mebraSorular.js'teki kategori simgeleri rehberin kendi SIMGE tablosundan (js/mebraRehber.js) gelir, simgeler.js'ten değil
-  for (const f of jsDosyalari().filter((x) => !/mebraSorular\.js$/.test(x))) {
+  // js/mebraSorular.js ve js/mebraPlan.js'teki (kategoriEkle) kategori simgeleri rehberin kendi SIMGE tablosundan (js/mebraRehber.js) gelir, simgeler.js'ten değil
+  for (const f of jsDosyalari().filter((x) => !/(mebraSorular|mebraPlan)\.js$/.test(x))) {
     const s = oku(f);
     for (const m of s.matchAll(/simge(?:Kutusu|Glif)\(\s*'([a-z]+)'/g)) adlar.add(m[1]);
     for (const m of s.matchAll(/\bsimge: '([a-z]+)'/g)) adlar.add(m[1]);
