@@ -127,7 +127,7 @@ export const EK_KELIMELER = {
   durgunluk: [['neden vermiyorum', 9], ['ayni kilodayim', 9], ['ayni kiloda', 8], ['hala ayni', 7], ['degismiyor', 5]],
   suTutma: [['siskinlik', 7], ['siskinim', 7], ['siskin hissediyorum', 7], ['tarti neden yukseldi', 9], ['tarti yukseldi', 8], ['tarti artti', 8]],
   hedefTarih: [['hedefe ne kadar kaldi', 10], ['hedefime ne kadar', 9], ['hedefe kac kilo', 9]],
-  taban: [['1000 kalori yesem', 9], ['kalori yesem', 5]],
+  taban: [['1000 kalori yesem', 9], ['kalori yesem', 5], ['neden daha az yemiyorum', 14], ['daha az yemiyorum', 10], ['neden daha az', 10]],
   seri: [['kac gundur kayit', 10], ['kac gundur', 7], ['seri kac', 7]],
   rehberTarti: [['ne zaman tartilmaliyim', 10], ['ne zaman tartilayim', 10], ['tartilmaliyim', 7]],
   rehberOgun: [['yemek nasil eklerim', 10], ['yemek nasil eklenir', 10], ['yemek nasil girerim', 10], ['ogun nasil eklerim', 10]],

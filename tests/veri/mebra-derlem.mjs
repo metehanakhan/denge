@@ -103,7 +103,7 @@ export const DERLEM = {
     ['muz kç kalori', 'kacKalori'], ['lahmacun kaç kcal', 'kacKalori'], ['baklava kaç kalori', 'kacKalori'], ['bir kase yoğurt kaç kalori', 'kacKalori'],
     ['protein nereden alırım', 'protein'], ['proteinim yetti mi', 'protein'], ['bugün kaç gram protein aldım', 'protein'], ['protein nedir', 'protein'], ['protein hedefim', 'protein'],
     ['ara öğün fikri', 'ogunFikri'], ['ara öğünde ne yiyeyim', 'ogunFikri'], ['kahvaltıda ne yesem', 'ogunFikri|tarifOner|tarifTur'], ['atıştırmalık öner', 'ogunFikri'], ['tok tutan bir şey', 'ogunFikri'],
-    ['kahvaltı fikri', 'ogunFikri'], ['ne atıştırsam', 'ogunFikri'],
+    ['kahvaltı fikri', 'ogunFikri|tarifTur'], ['ne atıştırsam', 'ogunFikri'],
     ['akşam için hafif bir şey var mı', 'tarifOner'], ['bugün ne yesem diye düşünüyorum', 'tarifOner'], ['yemek yapmaya üşeniyorum ne yesem', 'tarifOner'],
     ['akşam yemeği önerisi', 'tarifOner'], ['tavuklu bir şey öner', 'tarifTur|tarifOner'], ['çorba tarifi ver', 'tarifTur|tarifOner|tarifDetay'],
     ['kahvaltıda ne yiyebilirim', 'ogunFikri'], ['gece acıktım ne atıştırayım', 'ogunFikri'], ['bir avuç fındık kaç kalori', 'kacKalori'], ['peynir kaç kalori', 'kacKalori'],

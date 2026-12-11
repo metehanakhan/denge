@@ -24,7 +24,7 @@ const { DERLEM } = await import('./veri/mebra-derlem.mjs');
 store.sifirla();
 store.guncelle((s) => { Object.assign(s, D.demoVeri()); });
 const s = store.get();
-const HEDEF = 0.9; // 118/anlama: başlangıç %84,1; sözlük ve yazım payıyla %91; yeni gündelik niyetlerle hedef %92
+const HEDEF = 0.92; // 118/anlama: başlangıç %84,1; sözlük ve yazım payıyla %91; yeni gündelik niyetlerle hedef %92
 const sonuc = new Map();
 const niyetOf = (q) => { if (!sonuc.has(q)) sonuc.set(q, M.anla(q, {}, s).niyet); return sonuc.get(q); };
 const dogruMu = (q, b) => b.split('|').includes(niyetOf(q));
@@ -142,4 +142,96 @@ test('bağlam: teklife "evet" teklif edilen niyete, "hayır" nazik kapanışa gi
   const c = M.cevapla('evet', s, b, SAAT);
   assert.equal(c.niyet, 'bugunNe');
   assert.notDeepEqual(c.baglam.teklif, b.teklif);
+});
+
+// Kişilik: gündelik niyetlerde en az 5 farklı kalıp, art arda aynı cümle yok
+const GUNDELIK_ORNEK = {
+  nasilsin: 'nasılsın', iyiyim: 'iyiyim', onay: 'tamam', neYapiyorsun: 'ne yapıyorsun', tesekkur: 'teşekkürler', veda: 'görüşürüz', iltifat: 'harikasın',
+  hakaret: 'aptalsın', sevgi: 'seni seviyorum', sikildim: 'sıkıldım', moral: 'moralim bozuk', yorgun: 'yorgunum', tatliCekti: 'canım tatlı çekti', saka: 'şaka yap',
+  birSeySoyle: 'bana bir şey söyle', kimsin: 'sen kimsin', kimYapti: 'seni kim yaptı', uyuyorMusun: 'orda mısın', gercekMisin: 'gerçek misin', hava: 'hava nasıl',
+  yapayZeka: 'yapay zeka mısın', gizlilik: 'verilerim nerede', yardim: 'neler yapabilirsin', uyuyamiyorum: 'uyuyamıyorum', canimSikkin: 'canım sıkkın',
+  kacYasinda: 'kaç yaşındasın', sevdigiYemek: 'en sevdiğin yemek ne', fikra: 'fıkra anlat', bilmece: 'bilmece sor', gulme: 'hahaha', ozur: 'özür dilerim', nefes: 'nefes egzersizi',
+};
+const ilkCumle = (m) => String(m).replace(/ Bugünün kaydına .*$/, '');
+test('kişilik: her gündelik niyette en az 5 kalıp; art arda aynı cümle gelmez', () => {
+  for (const [niyet, q] of Object.entries(GUNDELIK_ORNEK)) {
+    let b = {};
+    const l = [];
+    for (let i = 0; i < 7; i++) { const c = M.cevapla(q, s, b, SAAT0); assert.equal(c.niyet, niyet, q); l.push(ilkCumle(c.metin)); b = { ...c.baglam, bilmece: null }; }
+    assert.ok(new Set(l).size >= 5, `${niyet}: ${new Set(l).size} kalıp`);
+    for (let i = 1; i < l.length; i++) assert.notEqual(l[i], l[i - 1], `${niyet} art arda`);
+  }
+  // Selam: her saat diliminde en az 5 kalıp
+  for (const saat of ['03', '08', '14', '20']) {
+    let b = {};
+    const l = new Set();
+    for (let i = 0; i < 6; i++) { const c = M.cevapla('selam', s, b, { simdi: new Date(`2026-12-09T${saat}:00:00`) }); l.add(c.metin); b = c.baglam; }
+    assert.ok(l.size >= 5, `selam ${saat}: ${l.size}`);
+  }
+});
+
+test('kişilik: selam saate, haftanın gününe, seriye ve özel günlere göre (yılbaşı, Ramazan modunda iftar/sahur)', () => {
+  assert.match(M.cevapla('selam', s, {}, { simdi: new Date('2026-12-31T20:00:00') }).metin, /yeni yıl/i);
+  assert.match(M.cevapla('selam', s, {}, { simdi: new Date('2027-01-01T10:00:00') }).metin, /Mutlu yıllar/);
+  assert.match(M.cevapla('selam', s, {}, { simdi: new Date('2026-12-07T09:00:00') }).metin, /Günaydın/);
+  assert.match(M.cevapla('selam', s, {}, { simdi: new Date('2026-12-07T09:00:00') }).metin, /hafta|Pazartesi/i, 'pazartesi sabahı');
+  assert.match(M.cevapla('selam', s, {}, { simdi: new Date('2026-12-12T12:00:00') }).metin, /[Hh]afta sonu/, 'cumartesi');
+  const t = structuredClone(s);
+  t.profil = { ...t.profil, ramazan: { acik: true, bas: '2026-12-01', bit: '2026-12-29' }, saglik: { ...(t.profil.saglik || {}), hamile: false } };
+  store.guncelle((x) => { x.profil.ramazan = t.profil.ramazan; });
+  try {
+    const iftar = M.cevapla('selam', t, {}, { simdi: new Date('2026-12-09T17:30:00') });
+    assert.match(iftar.metin, /iftar/i);
+    assert.ok(iftar.ciplar.some((x) => /İftar/.test(x)));
+    assert.match(M.cevapla('selam', t, {}, { simdi: new Date('2026-12-09T03:30:00') }).metin, /sahur/i);
+  } finally {
+    store.guncelle((x) => { delete x.profil.ramazan; });
+  }
+});
+
+test('kişilik: bilmece cevabı bağlamla (ipucu, yanlış tahmin, pes, doğru); "canım sıkkın" kriz değil, kriz önce', () => {
+  const [bm, ip, yan, pes] = konus(['bilmece sor', 'ipucu', 'elma', 'bilmiyorum']);
+  assert.equal(bm.niyet, 'bilmece');
+  assert.equal(ip.niyet, 'bilmeceCevap');
+  assert.match(ip.metin, /harfli/);
+  assert.equal(yan.niyet, 'bilmeceCevap');
+  assert.equal(pes.niyet, 'bilmeceCevap');
+  assert.match(pes.metin, /Cevap:/);
+  // Doğru cevap
+  const [b2] = konus(['bilmece sor']);
+  const cevap = { yumurta: 'yumurta', salatalık: 'salatalık', mezura: 'mezura', mercimek: 'mercimek', muz: 'muz', yoğurt: 'yoğurt', tartı: 'tartı', su: 'su' };
+  const anahtarK = Object.keys(cevap).find((k) => b2.metin.toLocaleLowerCase('tr').includes(k)) || null;
+  const d = M.cevapla(anahtarK ? 'bilmiyorum' : 'pes', s, b2.baglam, SAAT);
+  const bulunan = d.metin.match(/Cevap: ([^.]+)\./)?.[1];
+  const dogru = M.cevapla(bulunan, s, b2.baglam, SAAT);
+  assert.equal(dogru.niyet, 'bilmeceCevap');
+  assert.match(dogru.metin, /[Bb]ildin|doğru|isabet|Harika|Aferin/);
+  assert.equal(M.anla('canım sıkkın', {}, s).niyet, 'canimSikkin');
+  assert.equal(M.anla('canım sıkkın, yaşamak istemiyorum', {}, s).niyet, 'kriz');
+  assert.equal(M.anla('uyuyamıyorum ölmek istiyorum', {}, s).niyet, 'kriz');
+});
+
+// Takip soruları: her niyetin cevabında en az 3 çip; her çip anlaşılır ve örnek sorusuysa kendi niyetine gider
+test('çipler: her niyetin cevabı ≥ 3 takip sorusu; hepsi anlaşılan sorular (örnek soru kendi niyetine)', () => {
+  const ornekNiyet = new Map();
+  for (const [k, q] of Object.entries(M.ORNEK)) if (!ornekNiyet.has(q)) ornekNiyet.set(q, k);
+  const gorulen = new Set();
+  const hata = [];
+  for (const [q, b] of Object.values(DERLEM).flat()) {
+    const n = b.split('|')[0];
+    if (gorulen.has(n) || niyetOf(q) !== n) continue;
+    gorulen.add(n);
+    const c = M.cevapla(q, s, {}, SAAT0);
+    if (['kriz', 'yemeSinyali'].includes(c.niyet)) { assert.equal(c.ciplar.length, 0, `${c.niyet}: çip yok`); continue; }
+    if (c.ciplar.length < 3) hata.push(`${n} (“${q}”): ${c.ciplar.length} çip`);
+    for (const cip of c.ciplar) {
+      const a = M.anla(cip, c.baglam, s);
+      if (['bilinmeyen', 'belirsiz'].includes(a.niyet)) hata.push(`${n} → “${cip}” anlaşılmadı`);
+      const beklenen = ornekNiyet.get(cip);
+      if (beklenen && a.niyet !== beklenen && !(a.motor === 'beden' && M.ORNEK[a.niyet] === cip)) hata.push(`${n} → “${cip}” ${a.niyet} (beklenen ${beklenen})`);
+    }
+  }
+  console.log(`  çip denetimi: ${gorulen.size} niyet`);
+  assert.deepEqual(hata, []);
+  assert.ok(gorulen.size >= 80, `${gorulen.size} niyet denendi`);
 });

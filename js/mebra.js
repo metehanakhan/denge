@@ -186,7 +186,7 @@ const IPUCU = [
 const ZAMAN = [[/(^| )yarin( |$|a|da|ki)/, 'yarin'], [/(^| )dun( |$|ku)/, 'dun'], [/(^| )(bu hafta|haftaya|hafta)( |$)/, 'hafta']];
 // Zamanla tekrar sorulabilen niyetler ("peki ya yarın?")
 const ZAMANLI = new Set(['kalanKalori', 'su', 'ogunDurum', 'bugunNe', 'tarifOner', 'protein', 'kiloTrend']);
-const TEKRARLI = new Set(['saka', 'birSeySoyle', 'tarifOner', 'ogunFikri', 'ders']);
+const TEKRARLI = new Set(['saka', 'birSeySoyle', 'tarifOner', 'ogunFikri', 'ders', 'fikra', 'bilmece', 'bilmeceCevap']);
 // Öneriden sonra "neden?": son önerinin gerekçesi (bağlamda neden kaydı varsa; yoksa beden motorunun "neden" niyeti)
 const NEDEN_SORU = /^(peki )?(neden|niye|nicin|neden ki|niye ki|neden bunlar|neden bunu|neden bu|niye bunlar|niye bunu|bunlari neden|bunu neden|neden onerdin|niye onerdin|neden bunlari onerdin|neden bunu onerdin|bunu neden onerdin|bunlari neden onerdin|gerekcen ne|gerekce|neden boyle|neden oyle|nedenini acikla|nedenini soyle)$/;
 const ONAY = new Set(['tamam', 'tmm', 'ok', 'okey', 'peki', 'olur', 'evet', 'he', 'hi hi', 'aynen', 'anladim', 'tamamdir', 'oldu', 'iyi', 'guzel', 'super', 'harika']);
@@ -272,6 +272,7 @@ function baglamTakibi(v, b) {
   if (OGUNLU.has(b.niyet) && v.t.length <= 4 && S.OGUN_KELIME.test(n) && (S.TAKIP_BAS.test(n) || v.t.length <= 2) && !/(kac|kalori|kcal|yedim|ictim)/.test(n)) {
     return { niyet: b.niyet === 'ogunFikri' && /(kahvalti|ara ogun)/.test(n) ? 'ogunFikri' : 'tarifOner' };
   }
+  { const x = K.bilmeceTakip(v, b); if (x) return x; } // bilmeceden sonra: cevap, ipucu, pes ya da kısa tahmin
   if (b.teklif?.evet && CEVAP[b.teklif.evet] && S.EVET_KISA.test(n)) return { niyet: b.teklif.evet, ...(b.teklif.ek || {}) };
   if (b.teklif && S.HAYIR_KISA.test(n)) return { niyet: b.teklif.hayir && CEVAP[b.teklif.hayir] ? b.teklif.hayir : 'teklifRed' };
   return null;
@@ -541,7 +542,8 @@ function secici(b, saat) {
   const sira = b.sayac || 0;
   return {
     son, kul,
-    sec(anahtarAd, l) {
+    sec(anahtarAd, l0) {
+      const l = K.EK_KALIP[anahtarAd] ? [...l0, ...K.EK_KALIP[anahtarAd]] : l0; // 118/anlama: gündelik niyetlerde en az 5 kalıp
       const n = l.length;
       if (n === 1) return l[0];
       const bos = [...Array(n).keys()].filter((i) => !kul.includes(`${anahtarAd}:${i}`) && i !== son[anahtarAd]);
@@ -1350,19 +1352,7 @@ const CEVAP = {
   },
 
   // ---------- Gündelik sohbet ----------
-  selam(s, a, X) {
-    const ad = X.ad ? `, ${X.ad}` : '';
-    const saat = X.saat;
-    const d = X.gun(0);
-    const st = seri(s, d.a);
-    const l = gece(saat) ? [`Merhaba${ad}. Bu saatte de buradayım; sen hâlâ uyanık mısın?`, `Selam${ad}. Gece yarısı sohbeti; kısa tutalım, uyku da önemli.`, `Gece kuşu musun${ad}? Uyumadan önce bir şeye bakmak istersen buradayım.`]
-      : sabah(saat) ? [`Günaydın${ad}. Güne kahvaltını yazarak başlamak iyi gelir.`, `Günaydın${ad}. Bugün güzel bir gün olacak; nereden başlayalım?`, `Günaydın${ad}. Güne suyla başladın mı?`, `Günaydın${ad}. Kahvaltıyı yazdıysan gerisini birlikte planlarız.`]
-        : saat >= 17 ? [`İyi akşamlar${ad}. Günün nasıl geçti?`, `Merhaba${ad}. Akşam yemeğini düşündün mü?`, `Selam${ad}. Günü kapatmadan bir bakalım mı?`]
-          : [`Merhaba${ad}. Günün nasıl gidiyor?`, `Selam${ad}. Öğleden sonra enerjin nasıl?`, `Merhaba${ad}. Kalorin, kilon ya da bedenin; ne sorarsan bakarım.`, `Merhaba${ad}. Sana nasıl yardım edebilirim?`];
-    let m = X.sec('selam', l);
-    if (st.gun >= 3) m += ` Serin ${st.gun} gün, güzel gidiyor.`;
-    return C(m, { adimlar: ['Selamını aldım'], tepki: 'selam', ciplar: ['Bugün ne yapayım?', 'Akşama ne yesem?'] });
-  },
+  // selam: 118/anlama'dan beri js/mebraKisilik.js selamCevabi (saat, haftanın günü, seri, yılbaşı, Ramazan'da iftar/sahur)
   nasilsin(s, a, X) {
     const d = X.gun(0);
     const durum = d.yazilan ? `Bugün ${d.yazilan} öğün yazmışsın, iyi gidiyor.` : 'Bugün için hazırım.';
@@ -1496,11 +1486,11 @@ const CEVAP = {
     const l = [`Ben ${ASISTAN_ADI}: dil modeli değilim, internete bağlanmam. Telefonunda çalışan, önceden hazırlanmış kurallarla cevap veririm; sayıların hepsi senin kayıtlarından.`, 'Hayır, bildiğin anlamda bir yapay zekâ değilim. Kurallarla çalışırım; ama senin verilerinle konuşurum ve hiçbir şey telefondan çıkmaz.', 'Yapay zekâ gibi konuşmaya çalışırım ama internetsiz, telefonda çalışan bir asistanım. Bilmediğimi de dürüstçe söylerim.'];
     return C(X.sec('yapayZeka', l), { adimlar: ['Nasıl çalıştığımı anlatacağım'], ciplar: ['Verilerim nerede?', 'Neler yapabilirsin?'] });
   },
-  gizlilik() {
-    return C('Verilerin yalnız bu telefonda saklanır; ben de burada çalışırım. Hiçbir şey internete, bir sunucuya ya da başka birine gitmez. Telefon değiştireceksen Ayarlar\'dan yedek alabilirsin.', { adimlar: ['Verilerin nerede durduğunu kontrol ettim'], eylemler: [E.yedek], ciplar: ['Yedek nasıl alınır?'] });
+  gizlilik(s, a, X) {
+    return C(X.sec('gizlilik', ['Verilerin yalnız bu telefonda saklanır; ben de burada çalışırım. Hiçbir şey internete, bir sunucuya ya da başka birine gitmez. Telefon değiştireceksen Ayarlar\'dan yedek alabilirsin.']), { adimlar: ['Verilerin nerede durduğunu kontrol ettim'], eylemler: [E.yedek], ciplar: ['Yedek nasıl alınır?'] });
   },
-  yardim() {
-    return C('Bugün ne yapacağını, kalan kalorini, suyunu ve öğünlerini söylerim; kalorine uyan tarif bulurum; kilonun gidişini ve hedef tarihini anlatırım; kalori açığı, TDEE gibi kavramları sade dille açıklarım; markalardaki bedenini bulurum; uygulamada bir şeyi nerede yapacağını gösteririm. Sohbet de ederiz.', { adimlar: ['Yapabildiklerimi sıraladım'], ciplar: ['Bugün ne yapayım?', 'Ne pişireyim?', 'Kilom nasıl gidiyor?', 'Zara\'da bedenim ne?'] });
+  yardim(s, a, X) {
+    return C(X.sec('yardim', ['Bugün ne yapacağını, kalan kalorini, suyunu ve öğünlerini söylerim; kalorine uyan tarif bulurum; kilonun gidişini ve hedef tarihini anlatırım; kalori açığı, TDEE gibi kavramları sade dille açıklarım; markalardaki bedenini bulurum; uygulamada bir şeyi nerede yapacağını gösteririm. Sohbet de ederiz.']), { adimlar: ['Yapabildiklerimi sıraladım'], ciplar: ['Bugün ne yapayım?', 'Ne pişireyim?', 'Kilom nasıl gidiyor?', 'Zara\'da bedenim ne?'] });
   },
   temizle() { return C('Sohbeti temizlemek için başlıktaki çöp kutusuna dokun; onaylayınca bu konuşma telefondan silinir.', { eylemler: [{ tip: 'temizle', ad: 'Sohbeti temizle' }], adimlar: ['Temizleme yerini buldum'] }); },
 
@@ -1713,10 +1703,15 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     // Son mini ders: hemen ardından yazılan "devamı" için
     ders: sonuc.dersNo || null,
     // 118/anlama: son besin ("bunu ekle", "kaç kalori o?") ve son teklif ("evet/hayır"); ikisi de yalnız bir tur
-    besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif || null,
+    // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
+    besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
-  const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
+  // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
+  // kriz ve yeme sinyalinde çip yok
+  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet);
+  const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
+  const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
   return {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
