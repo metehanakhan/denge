@@ -1,4 +1,4 @@
-// Mebra diyetisyen görüşmesi (dal 118/diyetisyen, docs/tasarim/MEBRA.md §11): asistanla konuşmayı bir diyetisyen
+// Mebra diyetisyen görüşmesi (dal 118/diyetisyen, docs/tasarim/MEBRA.md §12): asistanla konuşmayı bir diyetisyen
 // görüşmesinin yapısına ve sıcaklığına yaklaştırır. Üç parça:
 //   1. Tanışma (anamnez): tek tek sorulan 11 soru (öğün düzeni, kahvaltı, sevmediği yiyecekler, alerji/kısıt, su, çay/kahve,
 //      atıştırma, uyku, hareket, en zorlandığı an, motivasyon). Seçenek düğmesi ya da serbest yazı; "Geç" her zaman var.
