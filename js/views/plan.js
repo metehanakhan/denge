@@ -30,7 +30,7 @@ let acikSayfa = null; // { sayfa, kapat, bolum }
 // ---------- Ana giriş ----------
 export function planimAc({ bolum = null } = {}) {
   if (bolum === 'ice-aktar') return iceAktarAc();
-  if (acikSayfa?.sayfa?.isConnected) { bolumSec(bolum || acikSayfa.bolum); return acikSayfa; }
+  if (acikSayfa?.sayfa?.isConnected) { acikSayfa.bolumSec?.(bolum || acikSayfa.bolum); return acikSayfa; }
   if (!P.planVar()) return bosAc();
   P.alisverisHaftaKontrol();
   const durum = { bolum: bolum || 'bugun' };
@@ -52,7 +52,6 @@ export function planimAc({ bolum = null } = {}) {
   return acikSayfa;
   function gecerliBolum(b) { return gorunurBolumler().some(([id]) => id === b) || b === 'yogun-mod' ? b : 'bugun'; }
 }
-function bolumSec(b) { acikSayfa?.bolumSec?.(b); }
 
 function gorunurBolumler(s = store.get()) {
   const pl = s.plan, kayit = kayitModu(s.profil);
@@ -375,7 +374,8 @@ async function hatirlatmaAc() {
   const ciz = () => {
     const s = store.get();
     const hat = s.plan.hatirlatma || {};
-    const l = P.gunAdimlari(anahtar(), s).length ? s.plan.akis.filter((a) => P.gunAdimlari(anahtar(), s).some((x) => x.id === a.id) || a.gunler) : s.plan.akis;
+    const gizli = P.guvenlikDurumu(s.plan, s).pencereGizli;
+    const l = s.plan.akis.filter((a) => !(gizli && a.tur === 'oruc'));
     return `<p class="pl-aciklama">${destek ? 'Seçtiğin adımlar için o saatte bildirim gelir. Gün başına en çok 10.' : 'Bildirimler yalnız telefona kurulan uygulamada (APK) çalışır. Seçimlerin saklanır.'}</p>
       <div class="kart ds-kart"><div class="liste">${l.map((a) => `<button class="liste-ogesi ds-satir pl-hat" data-pl-hat="${esc(a.id)}" role="switch" aria-checked="${!!hat[a.id]}">
         <span class="pl-saat-k">${esc(a.saat)}</span><span class="esnek"><b>${esc(a.baslik)}</b></span><span class="pl-anahtar" aria-hidden="true"><i></i></span></button>`).join('')}</div></div>`;
