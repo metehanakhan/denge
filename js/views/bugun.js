@@ -35,7 +35,7 @@ export function mebranOnerisi({ saat, ogunSay, kalan, ogrenme, suEksikBardak }) 
   if (!ogunSay) return saat >= 5 && saat < 11 ? { cumle: 'Kahvaltını yazalım mı?', soru: 'Kahvaltıya ne yesem?' } : { cumle: 'Henüz kayıt yok.', soru: 'Bugün ne yapayım?' };
   if (!ogrenme && kalan < 0) return { cumle: 'Hedefi biraz aştın.', soru: 'Bugün çok yedim' };
   if (!ogrenme && kalan > 300 && saat >= 5 && saat < 22) return { cumle: `${sayi(kalan)} kcal'in var.`, soru: saat < 15 ? 'Öğleye ne yesem?' : 'Akşama ne yesem?' };
-  if (suEksikBardak >= 3) return { cumle: `${suEksikBardak} bardak su eksik.`, soru: 'Suyum ne durumda?' };
+  if (suEksikBardak >= 3) return { cumle: 'Su içme vakti.', soru: 'Suyum ne durumda?' }; // kaç bardak: sorunun cevabında
   return { cumle: ogrenme ? 'Yazmaya devam et.' : 'Gün yolunda gidiyor.', soru: 'Bugün ne yapayım?' };
 }
 function mebranSeridi(o) {
