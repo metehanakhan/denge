@@ -1839,3 +1839,10 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   `tools/mebra-cekim.mjs`'te tanımlı, birleştirmeden sonra çekilmeli.
 - **Onay istenen:** yeni hareketlerin görünüşü, ifadeler (yanaklar, şaşkın/utangaç/yumuşak gözler), sürükleme ve
   "oyun anı" kuralı.
+- **Doğrulama:** `tests/mebra-hareket.test.mjs` 10/10; mebra, mebra-117, mebra-menu, mebra-yemek, beden-sohbet ile
+  birlikte 80/80; tanimsiz, hesap, kimlik, ipucu 85/85. Tam paket koordinatöre bırakıldı. Gerçek tarayıcıda 27 hareket
+  sırayla, uzun basış, 3 hızlı dokunuş, sürükle-bırak (köşeye 0 px), su olayı, tek dokunuş ve klavye Enter: konsol
+  hatası 0; 20 sn boşta döngüde kare medyanı 16,7 ms, p95 16,9 ms; tek uzun görev açılıştaydı.
+  `duman-testi` ve `tasma-denetimi --hizli` makine yükünden 5 dakikada bitmedi. Duman'ın bitmeden yazdığı üç hata
+  ("(?) kcal hikâyesi", "kontrol hikâyesi", "adım detayı açılmadı") sabit 600–900 ms beklemeden. Ayrı denemede kcal
+  hikâyesi 3,1 sn'de, adım detayı 0,8 sn'de açıldı, konsol hatası yoktu. Birleştirmeden sonra yeniden koşulmalı.
