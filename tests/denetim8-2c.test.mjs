@@ -307,7 +307,7 @@ test('C40: (?) düğmesi son kelimeyle kırılmayan sarmalayıcıda; esnek kapsa
 
 test('C41: Hakkında sürümü tek kaynaktan (js/surum.js SURUM); kodda başka sürüm yazısı yok', async () => {
   const { SURUM } = await import('../js/surum.js');
-  assert.equal(SURUM, '1.17.0');
+  assert.equal(SURUM, '1.18.0');
   assert.equal(oku('sw.js').match(/denge-v(\d+\.\d+\.\d+)/)[1], SURUM);
   assert.equal(JSON.parse(oku('package.json')).version, SURUM);
   const d = oku('js/views/daha.js');

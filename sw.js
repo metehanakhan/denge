@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Ev kuvvet programının hareket görselleri (img/hareket/) de öyle.
-const SURUM = 'denge-v1.17.0';
+const SURUM = 'denge-v1.18.0';
 const DOSYALAR = [
   './',
   './index.html',
@@ -103,6 +103,8 @@ const DOSYALAR = [
   './js/mebraTop.js',
   './js/mebraHareket.js',
   './js/mebraKart.js',
+  './js/mebranGiris.js',
+  './js/ilerlemeSekme.js',
   './js/mebraAnlar.js',
   './js/mebraEkran.js',
   './js/mebraTarif.js',

@@ -2075,3 +2075,20 @@ Görüntüler: `docs/tasarim/onay/118-tema/` (412 px, Gece ve Gün).
   - Hareket azaltmanın uygulama içi anahtarı yok; bunun için yeni veri alanı gerekir.
   - `denetim8-paket2b` C8 "113,x kg" yerine "112,8 kg" görüyor. Bu daldaki değişikliklerle ilgisi görünmüyor: charts,
     calc ve profiller `on/1.18` ile aynı.
+
+### A — YAYIN: v1.18.0 (11 Aralık; kullanıcının açık isteğiyle: "tüm pencereler işini bitirince web yayınla sonra apk çıkar")
+Asistanın adı **Mebran** oldu. 11 dal `on/1.18`'de birleşti: 118/eylem (uygulama komutları, onay + Geri al), 118/sorular
+(hazır soru rehberi; birleşimden sonra 15 kategori, 224 soru), 118/hareket (27 hareket, ruh hâli, sürükleme, olay tepkileri),
+118/adim (adım senkronu 7 kök neden, Adım tanılama), 118/diyetisyen (tanışma ve haftalık kontrol görüşmesi), 118/anlama
+(derlem 623 cümle, %84,6 → %99,8; bağlam, kişilik, uzunluk), 118/ekran (9 düşünme işareti, ses, akıllı çip, sohbette ara),
+118/saglik (30 konu, kişiye göre kontroller, Kontrollerim, 7 sağlık dersi; güncel kılavuzlar `docs/saglik/KAYNAKLAR.md`),
+118/oyun (kalori oyunu, 43 mit, porsiyon, meydan okuma, nefes, mola), 118/bilgi (202 konu, formüller ve alternatifleri,
+karşılaştırma), 118/tema (Ayarlar yeniden, asistan şeridi, ~60 metin kısaldı).
+Birleşimde koordinatör kararları: sağlık ile bilgi bankası çakışan konularda (vitamin, bel, tiroid, takviye, detoks) sağlık
+sahibi, beslenme/formül soruları bilgiye; oyun ve sağlık istekleri görüşmenin araya girenidir; acil kartında koçluk çipi yok;
+kriz kapsamına "keşke hiç uyanmasam" türü cümleler eklendi; Bugün'de asistan şeridi Adım/Su'nun altında (P0-3: görev kartı
+360×640'ta kıvrım üstünde); ara nokta, büyük harf ve suçlayıcı sözcük kurallarına uyum; SW listesine mebranGiris.js ve
+(öteden eksik) ilerlemeSekme.js eklendi.
+Kapılar: birim 991/991 (C8 tarihten bağımsız yapıldı), sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz,
+taşma yok (63 yer), duman 28/28, hikâye 1770 kart sorunsuz, mebra çekimi konsol hatası 0.
+ONAY BEKLİYOR notlu 118/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; geri bildirimle düzeltilecek.
