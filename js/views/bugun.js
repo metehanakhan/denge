@@ -365,8 +365,8 @@ export function render(kok) {
   const k = (sira, html) => (html && html.trim() ? `<div class="bk" style="--sira:${sira}">${html}</div>` : '');
   kok.innerHTML = `
     <div class="bugun-izgara">
-      <div class="bugun-ust">${bugunMu ? k(0, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
-      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
+      <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
+      <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
