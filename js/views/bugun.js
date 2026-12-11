@@ -24,6 +24,29 @@ import { egerKarti, kocTiklama, kuralSec, saglikKontrolleri } from '../kocEkran.
 import { kocSirasiSec } from '../koc.js';
 import { modKarti, modTiklama, toparlanmaSatiri } from '../modEkran.js';
 
+// 118/tema: asistanın adı ve "Mebran'a sor" dinleyicisi (js/mebranGiris.js) tembel yüklenir; ilk yük modül sınırı (≤ 30)
+// aşılmasın diye statik içe aktarma yok. Ad gelmeden çizilirse yeri sonradan doldurulur (tek kelime, aynı satır: kayma yok).
+let asistanAdi = '';
+const asistanHazir = import('../asistanAd.js').then((m) => { asistanAdi = m.ASISTAN_ADI; }).catch(() => {});
+import('../mebranGiris.js').catch(() => {});
+// 118/tema: Bugün'ün asistan şeridi. Tek kısa cümle (en çok 3 kelime; Bugün ≤ 120 kelime bütçesi) ve tek hazır soru.
+// Kalori dili ilk hafta ve kayıt modunda (hamilelik / emzirme) yok (sadeceKayit). Sorular asistanın tanıdığı kalıplardan.
+export function mebranOnerisi({ saat, ogunSay, kalan, ogrenme, suEksikBardak }) {
+  if (!ogunSay) return saat >= 5 && saat < 11 ? { cumle: 'Kahvaltını yazalım mı?', soru: 'Kahvaltıya ne yesem?' } : { cumle: 'Henüz kayıt yok.', soru: 'Bugün ne yapayım?' };
+  if (!ogrenme && kalan < 0) return { cumle: 'Hedefi biraz aştın.', soru: 'Bugün çok yedim' };
+  if (!ogrenme && kalan > 300 && saat >= 5 && saat < 22) return { cumle: `${sayi(kalan)} kcal'in var.`, soru: saat < 15 ? 'Öğleye ne yesem?' : 'Akşama ne yesem?' };
+  if (suEksikBardak >= 3) return { cumle: 'Su içme vakti.', soru: 'Suyum ne durumda?' }; // kaç bardak: sorunun cevabında
+  return { cumle: ogrenme ? 'Yazmaya devam et.' : 'Gün yolunda gidiyor.', soru: 'Bugün ne yapayım?' };
+}
+function mebranSeridi(o) {
+  const ad = asistanAdi;
+  return `<section class="mbr-serit" aria-label="Asistan önerisi">
+    <button type="button" class="mbr-serit-kure" data-mebran-sor="" aria-label="${esc(ad ? `${ad}: sohbeti aç` : 'Asistan: sohbeti aç')}"><span class="mbr-kure" aria-hidden="true"><i></i><i></i></span></button>
+    <p class="mbr-serit-metin"><b data-asistan-ad>${esc(ad)}</b><span>${esc(o.cumle)}</span></p>
+    <button type="button" class="mbr-cip" data-mebran-sor="${esc(o.soru)}">${esc(o.soru)}</button>
+  </section>`;
+}
+
 // Sıra 9 / P1-9: haftalık kontrolün harcaması orta güvende karışık (veri + formül) değer: adı ayrı
 export const harcamaAdi = (ko, ad) => (ko?.guven === 'orta' ? 'Hesapta kullanılan harcama' : ad);
 // Sıra 16 / K8: Bugün'ün tek koç kartının kısa hâli. Metin, görsel ve düğmeler gizli; kart dokunulabilir (data-koc-ac),
@@ -193,7 +216,7 @@ export function render(kok) {
         <div class="sayac-hucre"><span class="sayac-ad">${ikon('kupa')}Çay</span>${adim('cay', sy.cay, 'Bir çay', 'bardak')}</div>
         <div class="sayac-hucre"><span class="sayac-ad ${sy.seker ? 'uyari' : ''}">${ikon('kup')}Şeker</span>${adim('seker', sy.seker, 'Bir küp şeker', 'küp')}</div>
         <div class="sayac-hucre"><span class="sayac-ad">${ikon('ekmek')}Ekmek <button class="cip ekmek-tur" data-ekmek-tur aria-label="Ekmek türünü değiştir">${ekmekTur.ad}</button></span>${adim('ekmek', sy.ekmek, 'Bir dilim ekmek', 'dilim')}</div>
-        <div class="sayac-hucre"><span class="sayac-ad">${ikon('yaprak')}Sebze ve meyve <small>${ondalik(sm.toplam)}/${SAYAC.sebzeHedef} porsiyon</small></span><div class="sm-kutular" title="Öğün kayıtlarından kendiliğinden dolar; boş kutuya dokunarak elle ekle">${kutular}</div></div>
+        <div class="sayac-hucre"><span class="sayac-ad">${ikon('yaprak')}Sebze ve meyve <small aria-label="${ondalik(sm.toplam)} / ${SAYAC.sebzeHedef} porsiyon">${ondalik(sm.toplam)}/${SAYAC.sebzeHedef}</small></span><div class="sm-kutular" title="Öğün kayıtlarından kendiliğinden dolar; boş kutuya dokunarak elle ekle">${kutular}</div></div>
       </div>
       ${ipucu === 'sayac' ? ipucuHtml('sayac', 'Her çay, küp şeker ve dilim için bir dokunuş.') : ''}
     </section>`;
@@ -216,14 +239,14 @@ export function render(kok) {
   // ---- Öğünler
   const ogunKart = `
     <section class="bolum ogun-bolum">
-      <div class="bolum-ust"><h2>Öğünler</h2><a class="metin-dugme" href="#/ogunler">Tümü</a></div>
+      <div class="bolum-ust"><h2>Öğünler</h2><a class="ikon-dugme bas-git" href="#/ogunler" aria-label="Bütün öğünler">${ikon('sag', 'k')}</a></div>
       <div class="grup">${OGUNLER.map((o) => {
         const liste = g?.ogun?.[o.id] || [];
         const top = ogunToplam(liste);
         const tekrar = !liste.length && bugunMu ? sonOgunler(tarih, o.id, 3)[0] : null;
         return `<div class="liste-ogesi">
-          ${tekrar ? `<span class="esnek ogun-bag"><b>${o.ad}</b><button class="tekrar-dugme" data-tekrar="${tekrar.tarih}" data-ogun="${o.id}" aria-label="${o.ad}: ${tekrar.gunOnce === 1 ? 'dünkü' : `${tekrar.gunOnce} gün önceki`} öğünü ekle, ${sayi(tekrar.k)} kcal">${ikon('kopya', 'k')}<span>${tekrar.gunOnce === 1 ? 'Dünkü gibi' : `${tekrar.gunOnce} gün önceki gibi`}: ${esc(kisaOzet(tekrar.kalemler))}</span></button></span>`
-          : `<a class="esnek ogun-bag" href="#/ogunler"><b>${o.ad}</b><span>${liste.length ? esc(kisaOzet(liste)) : 'Henüz yazılmadı'}</span></a>`}
+          ${tekrar ? `<span class="esnek ogun-bag"><b>${o.ad}</b><button class="tekrar-dugme" data-tekrar="${tekrar.tarih}" data-ogun="${o.id}" aria-label="${o.ad}: ${tekrar.gunOnce === 1 ? 'dünkü' : `${tekrar.gunOnce} gün önceki`} öğünü ekle, ${sayi(tekrar.k)} kcal">${ikon('kopya', 'k')}<span>${tekrar.gunOnce === 1 ? 'Dünkü' : `${tekrar.gunOnce} gün önceki`}: ${esc(kisaOzet(tekrar.kalemler))}</span></button></span>`
+          : `<a class="esnek ogun-bag" href="#/ogunler"><b>${o.ad}</b><span>${liste.length ? esc(kisaOzet(liste)) : 'Yazılmadı'}</span></a>`}
           ${liste.length ? `<span class="sag-deger">${sayi(top.k)}<span class="birim">kcal</span></span>` : ''}
           <button class="satir-eylem" data-yemek-ekle data-ogun="${o.id}" aria-label="${o.ad} ekle">${ikon('arti')}</button></div>`;
       }).join('')}</div>
@@ -249,7 +272,7 @@ export function render(kok) {
   };
   const kiloKart = `
     <section class="kart kilo-kart${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-kutu">
-      <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo ${soru('trend')}</h2><a class="metin-dugme" href="#/ilerleme">Grafik</a></div>
+      <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo ${soru('trend')}</h2><a class="ikon-dugme bas-git" href="#/ilerleme" aria-label="Kilo grafiği">${ikon('sag', 'k')}</a></div>
       ${kOz ? `
         <div class="kilo-ana">
           <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>
@@ -342,12 +365,16 @@ export function render(kok) {
   const k = (sira, html) => (html && html.trim() ? `<div class="bk" style="--sira:${sira}">${html}</div>` : '');
   kok.innerHTML = `
     <div class="bugun-izgara">
-      <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
+      <div class="bugun-ust">${bugunMu ? k(0, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
       <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
     </div>`;
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);
+  if (!asistanAdi) asistanHazir.then(() => kok.querySelectorAll?.('.mbr-serit').forEach((x) => {
+    x.querySelector('[data-asistan-ad]').textContent = asistanAdi;
+    x.querySelector('.mbr-serit-kure').setAttribute('aria-label', `${asistanAdi}: sohbeti aç`);
+  }));
   // Hafta başlangıç kartı bütünüyle düğme (role="button"): klavyede Enter ve boşluk da açar; içteki X kendi işini yapar
   kok.querySelector('[data-koc-ac]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });
   kok.querySelector('[data-hafta-baslangic]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });

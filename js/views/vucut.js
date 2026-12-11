@@ -10,6 +10,7 @@ import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
 import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fotoEkran.js';
 import { antrenmanHaftasi, antrenmanBaslangici, haftaninAntrenmani, haftaPlani } from '../antrenman.js';
 import { mankenKur, mankenVeri, yakinYol } from '../manken.js';
+import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 
 // K8 metin diyeti: Ölçülerim listesi kapalı ayrıntı kartı (manken "Tümü" ile aynı değerler); açılınca oturum boyunca açık
 let olculerAcik = false;
@@ -241,6 +242,7 @@ export function render(kok) {
         <button class="dugme kucuk-d${vakit ? '' : ' ikincil-d'}" data-sihirbaz>${ikon('mezura', 'k')} ${vakit ? 'Başlat' : 'Ölç'}</button>
       </div>
       <div class="m3" data-manken3d><div class="m3-sahne m3-bekle" aria-label="Manken yükleniyor"></div></div>
+      <div class="mbr-ek">${gunFark == null ? sorDugmesi('Nasıl ölçerim?', { metin: 'Nasıl ölçerim?' }) : sorDugmesi(kayitModu(p) ? 'Nasıl ölçerim?' : 'Ne zaman küçülürüm?', { metin: kayitModu(p) ? 'Nasıl ölçerim?' : 'Ne zaman küçülürüm?' })}</div>
     </section>`;
 
   // Ölçülerim: bölge adı, son tarih, değer + birim, değişim, küçük çizgi; boşsa "Ölç"
