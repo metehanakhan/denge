@@ -1819,3 +1819,52 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/tema — ONAY BEKLİYOR
+
+Dal `118/tema` (`on/1.18` üzerinden). **Yayın yok:** push, etiket, sürüm ve APK yapılmadı. Hesaplar, güvenlik sınırları ve
+veri biçimi değişmedi; yalnız görünüm ve metin değişti. Asistan adı her yerde `ASISTAN_ADI` / `adEki` ile yazılıyor.
+Topa (`mebraTop.js`) ve sohbet ekranına (`mebraEkran.js`) dokunulmadı; bütün girişler `mebraAc({ soru })` çağırıyor.
+Görüntüler: `docs/tasarim/onay/118-tema/` (412 px, Gece ve Gün).
+
+- **Ayarlar (Daha):**
+  - Yedi konu sırayla: Asistan, Profil ve hedef, Hatırlatmalar, Sağlık bağlantısı ve adım, Görünüm, Araçlar, Veri ve
+    yedek, Hakkında.
+  - Her satırda simge, kısa başlık, en çok bir satır açıklama ve sağda değer: su hedefi, hatırlatma sayısı, bağlantı
+    durumu, adım hedefi, kayıt sayıları. Kendini anlatan satırlarda açıklama kaldırıldı, yalnız değer kaldı.
+  - Üstte "Ayarlarda ara" kutusu. Sonuç yoksa yazılan soru asistana gönderilir.
+  - Yeni Asistan bölümü:
+    - Konuş düğmesi.
+    - İpucu balonu anahtarı (`s.mebra.ipucuKapali`).
+    - Günün özeti anahtarı (`s.mebra.ozetKapali`).
+    - Yemek tercihlerim: göster ya da unut (`mebraTarif.tercihUnut`).
+    - Hareketler: telefon ayarını gösteren salt-okur satır.
+  - Tema artık üç parçalı seçiciyle doğrudan değiştiriliyor.
+  - Hesap verme ortağı Hatırlatmalar'a taşındı.
+  - Adım hedefi için yeni satır eklendi (mevcut `adimDetayAc` alt sayfasını açıyor).
+  - Alt sayfalardaki uzun açıklamalar kısaldı: Görünüm, Hatırlatmalar, Yardım, Bilgi kartları, Hesap verme ortağı.
+- **Bugün:**
+  - Selamın altında asistan şeridi var: küre, ad, en çok 3 kelimelik cümle ve tek hazır soru çipi (`mebranOnerisi`).
+  - İlk hafta ve kayıt modunda kalori dili kullanılmıyor; gece öğün önerilmiyor.
+  - Kısalanlar: "Dünkü", "N gün önceki", "Yazılmadı".
+  - Öğünler "Tümü" ve Kilo "Grafik" bağlantıları ok simgesine dönüştü; aria etiketleri korundu.
+  - Sebze göstergesi yalnız "x/5" yazıyor.
+- **Öğünler:**
+  - "Ne yiyeceğini bilmiyor musun?" kartının başlığı "Ne yesem?" oldu. Kartta saate göre soran "<Ad>'a sor" düğmesi var.
+  - "Menülere bak", "N kcal için öneriler", "Bu hafta · N gün" ve "Dünkü" çipi kısaldı.
+- **Ölçüm:** manken kartının altında asistan girişi var: ölçü yokken ya da kayıt modunda "Nasıl ölçerim?", ölçü varken
+  "Ne zaman küçülürüm?".
+- **İlerleme:** her alt sekmenin başında o sekmeye uygun tek bir asistan sorusu var (`SEKME_SORUSU`).
+- **Ortak görünüm:**
+  - CSS `css/app.css` sonundaki `/* ==== 118/tema ==== */` bloğunda.
+  - Köşeler tek dilde: kart 24, karo 20, liste 16. Gölge yalnız `--kart-golge`.
+  - Dokunma hedefleri 44 px. Hareket azaltmada geçişler kapalı.
+- **Kısaltılan metin:** yaklaşık 60 (Bugün 6, Öğünler 6, Ayarlar satırları ~38, Ayarlar alt sayfaları 8).
+- **Testler:**
+  - Yeni test dosyası `tests/tema118.test.mjs` (6 test).
+  - `denetim8-2c` C37 testi yeni düzene göre güncellendi.
+- **Açık noktalar:**
+  - Uygulamada sesli okuma (TTS) yok, bu yüzden Asistan bölümüne eklenmedi.
+  - Hareket azaltmanın uygulama içi anahtarı yok; bunun için yeni veri alanı gerekir.
+  - `denetim8-paket2b` C8 "113,x kg" yerine "112,8 kg" görüyor. Bu daldaki değişikliklerle ilgisi görünmüyor: charts,
+    calc ve profiller `on/1.18` ile aynı.
