@@ -181,6 +181,20 @@ function kayitPlani(p, formul) {
   };
 }
 
+// 119/plan "Yoğun mod" (kullanıcı kararı, 11 Aralık): onaylı, 12 haftalık, BKİ ≥ 30 ve 18–65 yaş. Varsayılanı değiştirmez:
+// plan() bu işlevi çağırmaz. Kalori tabanı aynı (E 1500 / K 1200); açık en çok 1250 kcal ve TDEE'nin %40'ı (varsayılan
+// 1000 kcal ve %30). Hedef = istenen kalori bu sınırlara kırpılarak. Kaynaklar dosya sonunda (Yoğun mod).
+export const YOGUN_SINIR = { acikUst: 1250, acikOran: 0.4, yasAlt: 18, yasUst: 65, bkiAlt: 30, hafta: 12, kontrolHafta: [4, 8], hizliKayipYuzde: 1.5, proteinGKg: 1.2 };
+export function yogunSinirlari(p = store.get().profil, tdee = plan(p).tdee) {
+  const taban = p.cinsiyet === 'k' ? 1200 : 1500;
+  const acikUst = Math.min(YOGUN_SINIR.acikUst, tdee * YOGUN_SINIR.acikOran);
+  return { tdee, taban, acikUst: Math.round(acikUst), enAz: Math.ceil(Math.max(taban, tdee - acikUst) / 10) * 10 };
+}
+export function yogunHedef(istenen, p = store.get().profil, tdee) {
+  const s = yogunSinirlari(p, tdee);
+  return Math.max(s.enAz, Math.round((istenen || 0) / 10) * 10);
+}
+
 // Sodyum: hedef 2.000 mg (TÜBER, ≈ 5 g tuz), tansiyonda 1.500 mg. Hazır menü ve otomatik plan günü bu hedefin
 // en fazla %125'ine izin verir (tek tek günlerde küçük aşım olur; haftalık ortalama hedefe yakın kalır).
 export const SODYUM_PAY = 1.25;
@@ -1277,4 +1291,13 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    kareler regresyonu: ölçü = a + b·kilo + c·boy + d·yaş (tools/ansur-katsayi.py; R² 0,61–0,89, artık sd 1,2–4,8 cm).
    Şekil seçimi (düz/orta/şişkin, dar/orta/geniş) aynı boy-kilodaki alt/orta/üst üçte biri: ±1,09·sd. Pantolon beli
    karınla aynı alınır (yaklaşık). Veri aralığı dışında (ör. yaş > 58) güven düşük; hamilelikte tahmin yapılmaz.
+ - 119/plan Yoğun mod (kullanıcı kararı, 11 Aralık; varsayılan sınırlar değişmez, plan() kullanmaz): onaylı, en çok
+   12 hafta, 18–65 yaş, BKİ ≥ 30, hamilelik/emzirme ve son 30 günde yeme bozukluğu ya da kriz işareti yokken. Açık
+   ≤ 1250 kcal ve ≤ TDEE %40, taban aynı (E 1500 / K 1200); protein ≥ 1,2 g/kg; 4. ve 8. haftada kontrol; art arda
+   iki hafta > %1,5/hafta kayıpta normal moda dönüş önerisi. Kaynaklar: NICE CG189 (2014, güncelleme 2023) obezitede
+   düşük kalorili diyet (800–1600 kcal/gün) ve 600 kcal açık; çok düşük kalorili diyet (< 800) yalnız tıbbi gözetimle ve
+   en çok 12 hafta. Jensen MD ve ark. 2013 AHA/ACC/TOS obezite kılavuzu, Circulation 2014;129:S102 (E 1500–1800,
+   K 1200–1500 kcal; 500–750 kcal açık; yoğun girişimde tıbbi izlem). Hızlı kayıpta safra kesesi taşı riski:
+   Erlinger S. Gastroenterol Clin Biol 2000 ve Johansson K ve ark. Int J Obes 2014;38:279 (haftada > %1,5 kayıpta risk
+   artar). Protein 1,2 g/kg alt basamak: Leidy HJ ve ark. 2015 (yukarıda).
 */
