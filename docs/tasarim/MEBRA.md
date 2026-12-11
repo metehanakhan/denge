@@ -522,7 +522,7 @@ uyku-kortizol) bu dalda yazılmadı.
   - Kod değişikliği: `bilgiCevabi(…, { detay })` ve `js/mebra.js` içindeki `// ==== 119/bilgi ====` bölümü (`bilgiDetay` bağlamı).
 - **Eşleme kuralları:**
   - Kriz ve yeme sinyali her zaman önce gelir; kavram niyetleri korunur.
-  - Yiyecek konuları kalori sorusunu besin kartına bırakır: "Lahmacun kaç kalori?" kacKalori'de kalır.
+  - Yiyecek konuları kalori ve tarif sorusunu kendi niyetine bırakır: "Lahmacun kaç kalori?" kacKalori'de, "Mücver tarifi" tarifDetay'da kalır.
   - "2 lahmacun yedim" gibi kayıt cümleleri kayda gider.
   - "plan" ile başlayan kelimeler hata payıyla "plank"a kaymaz.
   - Mevcut konularla çakışan kalıplar ek konulardan çıkarıldı (zeytinyağı, salam, salamura, hurma, akşam meyve, katkı maddesi). Mevcut "negatif kalori" ve "nefes egzersizi" konuları da yerinde bırakıldı.

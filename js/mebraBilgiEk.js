@@ -765,7 +765,14 @@ const K_EK2 = [
 
 // Bütün ek konular (mebraBilgi.js konu tablosuna eklenir)
 export const EK_KONULAR = [...K_MUTFAK_EK, ...K_SOKAK_EK, ...K_RAMAZAN_EK, ...K_ALISKANLIK_EK, ...K_DALGA_EK, ...K_EGZERSIZ_EK, ...K_BILIM_EK, ...K_MIT_EK, ...K_PISIRME_EK, ...K_GUVENLI_EK, ...K_DIGER_EK, ...K_EK2];
-// Yiyecek konuları kalori sorusunu kendi niyetine bırakır: kalıplar sıra serbest eşleştiği için "Lahmacun kaç kalori?"
-// 'kac lahmacun' kalıbına takılmasın, besin kartı (kacKalori) cevaplasın. Kalıbında kalori geçen konular hariç.
-const KALORI_SORUSU = /(^| )(kac kalori|kalorisi|kac kcal|kalori kac|kalori degeri)( |$)/;
-for (const x of EK_KONULAR) if (['mutfak', 'disarida', 'icecek', 'mit'].includes(x.alan) && !x.birak && !x.k.some((k) => /kalori/.test(Array.isArray(k) ? k[0] : k))) x.birak = KALORI_SORUSU;
+// Yiyecek konuları kalori ve tarif sorusunu kendi niyetine bırakır: kalıplar sıra serbest eşleştiği için "Lahmacun kaç
+// kalori?" 'kac lahmacun' kalıbına, "Mücver tarifi" 'mucver' kalıbına takılmasın; besin kartı (kacKalori) ve tarif
+// (tarifDetay) cevaplasın. Kalıbında kalori ya da tarif geçen konu o soruyu kendisi tutar.
+const KALORI_SORUSU = '(^| )(kac kalori|kalorisi|kac kcal|kalori kac|kalori degeri)( |$)';
+const TARIF_SORUSU = '(^| )(tarif[a-z]*|nasil yapilir|nasil yapilir[a-z]*|yapilis[a-z]*|nasil pisirilir)( |$)';
+const kalipVar = (x, r) => x.k.some((k) => r.test(Array.isArray(k) ? k[0] : k));
+for (const x of EK_KONULAR) {
+  if (!['mutfak', 'disarida', 'icecek', 'mit'].includes(x.alan)) continue;
+  const l = [x.birak?.source, !kalipVar(x, /kalori/) && KALORI_SORUSU, !kalipVar(x, /tarif|yapil/) && TARIF_SORUSU].filter(Boolean);
+  if (l.length) x.birak = new RegExp(l.join('|'));
+}
