@@ -103,6 +103,7 @@ export function adimAc(tarih = anahtar()) {
     baslik: 'Adım sayısı',
     icerik: `
       <p class="ikincil">Telefonundaki sağlık uygulamasında (Samsung Health, Google Fit) gördüğün günlük adım sayısını yaz.</p>
+      ${g?.adimKaynak === 'hc' ? '<p class="ikincil kucuk">Bu sayı Health Connect\'ten geliyor. Elle yazarsan bu gün için seninki geçerli olur; silersen (0) yine Health Connect\'ten gelir.</p>' : ''}
       <div class="girdi-birim"><input class="girdi buyuk" inputmode="numeric" data-adim value="${g?.adim || ''}" placeholder="0"><span>adım</span></div>
       <div class="kart duz" data-ozet></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
@@ -118,7 +119,8 @@ export function adimAc(tarih = anahtar()) {
   sayfa.querySelector('[data-kaydet]').onclick = () => {
     const a = parseInt(inp.value, 10) || 0;
     if (a < 0 || a > 100000) { bildir('Adım sayısını kontrol et'); return; }
-    store.guncelle(() => { const g = gun(tarih); g.adim = a; delete g.adimKaynak; });
+    // 118/adim: Health Connect'ten gelmiş sayının üstüne elle yazılırsa onun sayısı yanında kalır (kartta "Onu kullan")
+    store.guncelle(() => { const g = gun(tarih); if (g.adimKaynak === 'hc' && g.adim && g.adim !== a) g.adimHc = g.adim; g.adim = a; delete g.adimKaynak; if (!a) delete g.adimHc; });
     bildir('Adım kaydedildi');
     kapat();
   };

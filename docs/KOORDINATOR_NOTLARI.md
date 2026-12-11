@@ -1820,6 +1820,39 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
 
+### 118/ekran — ONAY BEKLİYOR (11 Aralık; dal `118/ekran`, `on/1.18` üstünde; push / etiket / APK / sürüm yok)
+
+Konu: sohbet ekranını daha etkileşimli ve canlı yapmak (kullanıcı isteği: "etkileşimli büyütelim… animasyon
+hareketlerini arttır, rastgelelik olur"). Onaylı sohbet düzeni (MEBRA.md §3) korundu; ayrıntı MEBRA.md §3a'da.
+
+- **Düşünme:** dört işarete beş yeni işaret eklendi: yörünge, nabız halkası, mini top, parıltı, ızgara dalgası. Art arda
+  aynısı gelmez. "Düşünüyor" yazısı ya ışıltıyla ya harf harf parıltıyla gelir; adım izi bulanıktan netleşir.
+- **Ses:** yazı kutusunda mikrofon var (`js/ses.js`; yoksa görünmez). "Cevapları sesli oku" yalnız cihazdaki Türkçe sesi
+  kullanır (`s.mebra.sesli`).
+- **Başlık:** çöp kutusunun yerine ⋯ menüsü geldi: Sohbette ara, Cevapları sesli oku, Sohbeti temizle. **Onayda
+  özellikle bakılsın:** başlıkta görünen tek fark budur.
+- **Cevap altı:** ⋯ (Diğer) ile uzun basma / sağ tık menüsü eklendi: kopyala, paylaş, sesli oku, başka türlü söyle.
+  Beğenince parçacıklar ve tek cümlelik tepki gelir. Beğenmeyince "Nasıl daha iyi olurdu?" ve üç seçenek çıkar: daha
+  kısa, başka türlü, yanlış anladın.
+- **Çipler:** saate, günün eksiklerine ve son konuya göre sıralanır; kullanılmayan çipler geri düşer (`s.mebra.cip`).
+  Yazarken öneriler bütün niyetlerden gelir.
+- **Akış:** kartlar bulanıktan netleşip yayla oturur; gönderilen balon yazı kutusundan yükselir. "En alta in" düğmesi
+  ve sohbette ara eklendi.
+- **Karşılama:** küçük dört önerinin yerine günün durumuna göre 3–4 büyük kart geldi (kalan kalori halkası, su
+  bardakları, öğün, özet…). Kartlar her açılışta karışır.
+- **Görüntüler** (412 px, gece ve gün; `docs/tasarim/onay/mebra/`): `karsilama`, `dusunme-isaretler` (dokuz işaret yan
+  yana; yalnız çekim için dizildi), `mikrofon`, `sesli-menu`, `uzun-basma`, `begeni`, `begenmedi`, `en-alta-in`,
+  `sohbette-ara`. Araç: `node tools/mebra-cekim.mjs <ekran> --genislik 412`. Başsız Chrome'da Türkçe ses yok; çekimde
+  yerel bir ses taklit edildi.
+- **Akıcılık** (`node tools/mebra-akicilik.mjs`; başsız Chrome yazılımla çizer):
+  - İkinci ve sonraki sorularda uzun görev yok. Beğeni, menü, arama ve "En alta in"de kare p95 ≈ 17 ms.
+  - Karşılamadan ilk soruda 51 + 62 ms'lik iki uzun görev kalıyor (karşılama dağılırken ve ilk cevap kurulurken).
+  - Düzeltme: sohbet geçmişi artık sessiz kaydediliyor; önceden her soru arkadaki sayfayı yeniden çiziyordu (~100 ms).
+- **Testler:** `tests/mebra-ekran.test.mjs` 9/9; `tests/mebra*.test.mjs` hepsi geçti.
+- **Açık noktalar:**
+  - "Sorular" rehber düğmesini koordinatörün notu gereği eklemedim.
+  - Tarayıcıdaki Web Speech API'yi Chrome kendi sunucusunda çalıştırır. APK'da çevrimdışı Türkçe paket yoksa telefonun
+    tanıma hizmeti kullanılır; bu durumda başlıkta "İnternet gerekebilir" yazar. Bu, `ses.js`'in mevcut davranışı.
 ### 118/eylem — ONAY BEKLİYOR (11 Aralık; dal `118/eylem`, `on/1.18` üstünde; push / etiket / APK / sürüm değişikliği yok)
 
 - **Ne:** Asistan artık uygulamada iş yapar: su, tartı, ölçü, öğün (kopya, şablon, favori, son ekleneni sil, taşı), ayarlar (tema, hatırlatmalar, bardak, su hedefi), oruç, her ekrana ve Araçlar alt sayfalarına gezinme, toplu sorgular. Ayrıntı `docs/tasarim/MEBRA.md` §11.
@@ -1874,12 +1907,69 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   ("(?) kcal hikâyesi", "kontrol hikâyesi", "adım detayı açılmadı") sabit 600–900 ms beklemeden. Ayrı denemede kcal
   hikâyesi 3,1 sn'de, adım detayı 0,8 sn'de açıldı, konsol hatası yoktu. Birleştirmeden sonra yeniden koşulmalı.
 
+### 118/adim — ONAY BEKLİYOR
+
+Kullanıcı (11 Aralık): "adım takibi senkronizasyonu doğru çalışsın". 1.16.2'deki gece yarısı düzeltmesi
+(`adimOku`, `adimGunluk`) yerinde; cihaz olmadan kod düzeyinde kalan kök nedenler bulundu, her biri ayrı commit.
+
+**Kök nedenler ve düzeltmeler**
+1. *Asılı çağrı eşitlemeyi kilitliyordu.* `hcSenkron` tek-uçuş kilidi söz bitince açılıyordu; eklenti çağrılarında zaman
+   aşımı yoktu. Health Connect bir kez yanıt vermezse (hizmet bağlantısı kopması, güncelleme) uygulama kapatılıp açılana
+   dek her yenileme aynı asılı söze bağlanıyordu. → `sureli()` (20 sn; izin ekranı hariç).
+2. *Sürerken gelen istek bayat sonucu alıyordu.* "Şimdi eşitle" süren eşitlemenin eski sayısını getiriyordu. → bitince
+   bir kez daha okunur; eşitlemeler sırayla birleşir, eski yanıt yenisini ezmez. Sürerken bağlantı kesilirse yazılmaz.
+3. *İzin yalnız bağlanırken kaydediliyordu.* Health Connect ayarından geri alınınca "Adım okunamadı", sonradan verilince
+   "Adım izni verilmedi" takılı kalıyordu. → Her eşitlemede `isAvailable` + `checkAuthorization`; izinsiz tür
+   sorgulanmaz.
+4. *Health Connect güncellenmeli durumu* bağlanırken "telefonda yok", bağlıyken ham İngilizce hata gösteriyordu. →
+   `hcHataMetni` sade Türkçe; kartta "Health Connect güncellenmeli"; bağlanırken Play Store.
+5. *Elle girilen gün Health Connect'in sayısını gizliyordu* (kaynak satırı yok, K8). → Elle girilen yine önceliklidir;
+   HC sayısı `g.adimHc`'de (isteğe bağlı yeni alan, göç gerekmez). Kart: "Elle girdin · Health Connect 7.400" +
+   "Onu kullan".
+6. *Yaz saati geçişinde gün kayması* (yalnız yaz saati olan ülkelerde; Türkiye'de görünmez): 24 saatlik süre dilimleri
+   geçişten sonra 23:00/01:00'de başlıyordu. → Son 7 gün saatlik dilimlerden toplanır (sorgu sayısı aynı). Ayrıca
+   geçmiş izni varken kilo okuması kapalıysa her eşitleme 365 gün sorguluyordu (düzeltildi).
+7. *Gece yarısını açık geçiren uygulama dünde kalıyordu* (gün değişimi yalnız görünürlük olayında). → Dakikada bir ve
+   odakta denetim; gün değişince Health Connect hemen okunur (`js/app.js`, küçük kanca).
+
+İncelenip sorun bulunmayanlar: manifest (`tools/android_hazirla.py`) READ_STEPS ve READ_HEALTH_DATA_HISTORY'yi
+bildiriyor, eklenti 8.14.1 bu sürümde yeterli (sürüm değişikliği önerilmiyor); toplama Health Connect'in çift sayım
+ayıklamasını kullanıyor (ham kayıt toplanmıyor); web'de eklenti yokken her şey sessiz.
+
+**Yeni arayüz (onay bekliyor):** Daha › Health Connect › "Adım tanılama" (`js/adimTani.js`, `js/hcEkran.js`): eklenti,
+Health Connect durumu, izinler tür tür, son eşitleme, bugün gece yarısından beri toplanmış + ham (kaynak kaynak),
+son 3 gün HC ↔ Kiloa, son hata, sade "Bakılacak yer" cümlesi, "Ayrıntıyı kopyala" / "Yeniden denetle". Bugün adım
+kartında "Onu kullan" hâli. CSS yalnız `/* ==== 118/adim ==== */`. Görüntüler: `docs/tasarim/onay/1.18/adim/`
+(412 px, gece/gün; `node tools/adim-tani-cekim.mjs`).
+
+**Doğrulama:** `tests/adim-senkron-yerel.test.mjs` (sahte Capacitor: zaman aşımı, yarış, izin geri alındı/verildi,
+güncellenmeli, elle öncelik, kesilme), `tests/adim-yaz-saati.test.mjs` (TZ=Europe/Berlin), `tests/adim-tani.test.mjs`,
+güncellenen `tests/adim-senkron.test.mjs`. Tam paket koordinatörde (kural gereği çalıştırılmadı).
+
+**Yayın yok** (push/etiket/APK yok).
+
+### 118/diyetisyen — ONAY BEKLİYOR (11 Aralık; dal `118/diyetisyen`, `on/1.18` üstünde; push / etiket / APK / sürüm değişikliği yok)
+
+- **Ne:** Kullanıcı isteği "diyetisyenle konuşuyormuş hissine kaptıralım". Mebran'a diyetisyen görüşmesinin yapısı geldi
+  (`js/mebraDiyetisyen.js`, MEBRA.md §13): 11 soruluk tanışma (düğme ya da yazı, her soruda "Geç", her cevaba yansıtma
+  cümlesi) ve sonunda "Seni şöyle anladım" + kurallarla seçilen üç küçük adım; haftalık kontrol (sayılar → önce olumlu →
+  tek odak → "en zorlandığın an" → somut öneri → tek hedef; hedef bir sonraki görüşmede veriden sorulur); genel cevaplara
+  tanışmadan tek cümlelik kişisel dokunuş. Sevmediği yiyecekler ve kısıtlar (vejetaryen, laktoz, gluten, kuruyemiş)
+  tercih sistemi üzerinden öneri ve menüden dışlanır.
+- **Yeni arayüz (ONAY BEKLİYOR):** üç kart (`gorusmeSoru`, `tanismaOzet`, `haftalikDegerlendirme`) ve karşılamada "Seni
+  tanıyayım" / "Haftalık kontrol" önerisi. Görüntüler (412, iki tema): `docs/tasarim/onay/mebra/tanisma-soru-412-{gece,gun}.png`,
+  `tanisma-ozet-412-…`, `haftalik-412-…`.
+- **Sınırlar:** "Ben bir diyetisyen değilim…" ilk görüşmede ve özet kartında; kalori hedefi ve tabanlar değişmez; kayıt
+  modunda kilo dili yok (birim testte `hamile-yasak` taramasından geçer); kriz ve yeme sinyali görüşmeden önce gelir.
+- **Testler:** `tests/mebra-diyetisyen.test.mjs` 12/12; `on/1.18` (eylem, sorular, hareket) birleştirildikten sonra
+  ilgili Mebra testleri (tests/mebra*, beden-sohbet, yemek-onbellek) 132/132. Tam paket koordinatör kuralı gereği çalıştırılmadı.
+- **Açık:** Meydan okumalar (`js/mebraOyun.js`) bu dalda yoktu; haftalık hedef `s.mebra.haftaHedef`'te ayrı durur, birleştirmede çakışma denetlenmeli.
 ### 118/bilgi — ONAY BEKLİYOR
 
 - **Dal:** `118/bilgi` (`on/1.18`'den; `on/1.18` içeri birleştirildi). Yayın yok: push, etiket ve sürüm yok.
 - **Ne yapıldı:** Bilgi bankası `js/mebraBilgi.js` (202 konu, 18 alan), iki besin karşılaştırması, formül anlatımları
   (Mifflin-St Jeor + Harris-Benedict 1984, Katch-McArdle, Cunningham; TDEE, BKİ, bel/boy, Navy, su, protein, açık ve
-  7700 kcal, trend, makro, referans kilo). Ayrıntı `docs/tasarim/MEBRA.md` §13.
+  7700 kcal, trend, makro, referans kilo). Ayrıntı `docs/tasarim/MEBRA.md` §15.
 - **Yeni arayüz (onay istenen):** `bilgiKonu` kartı (kaynak satırı, formülde yöntem listesi) ve `karsilastir` kartı
   (100 g / Porsiyon geçişi, iki renkli çubuk). Görüntüler `docs/tasarim/onay/mebra/`: `bilgi-cevap`, `bilgi-formul`,
   `bilgi-karsilastir`, `bilgi-karsilastir-porsiyon` — 412 px, gece ve gündüz; konsol hatası 0.

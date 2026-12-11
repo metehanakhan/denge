@@ -157,7 +157,7 @@ export const KATEGORILER = [
       S('Öğün atlasam olur mu?', 'taban', ['Tok tutan ne var?', 'Neden 1500\'ün altına inmiyoruz?', 'Çok acıktım'], 'kilo'),
       S('Hamileyim', 'hamile', ['Emziriyorum', 'Verilerim nerede?', 'Suyum ne durumda?']),
       S('Emziriyorum', 'hamile', ['Hamileyim', 'Suyum ne durumda?', 'Protein nereden alırım?']),
-      S('Uyuyamıyorum', 'yorgun', ['Uyku dersi', 'Enerjim yok', 'Bana bir şey söyle']),
+      S('Uyuyamıyorum', 'uyuyamiyorum', ['Uyku dersi', 'Enerjim yok', 'Bana bir şey söyle']),
     ],
   },
   {
@@ -214,7 +214,7 @@ export const KATEGORILER = [
       S('Lahmacun dersi', 'ders', ['Lahmacun kaç kalori?', 'Pidecideyim', 'Dışarıda yemek dersi']),
       S('Uyku dersi', 'ders', ['Enerjim yok', 'Uyuyamıyorum', 'Sıradaki ders']),
       S('Şaka yap', 'saka', ['Fıkra anlat', 'Bana bir şey söyle', 'Beni şaşırt']),
-      S('Fıkra anlat', 'saka', ['Şaka yap', 'Beni şaşırt', 'Bana bir şey öğret']),
+      S('Fıkra anlat', 'fikra', ['Şaka yap', 'Beni şaşırt', 'Bana bir şey öğret']),
       S('Bana bir şey söyle', 'birSeySoyle', ['Beni şaşırt', 'Şaka yap', 'Bana bir şey öğret']),
       S('Beni şaşırt', 'birSeySoyle', ['Bana bir şey söyle', 'Fıkra anlat', 'Sıradaki ders']),
       S('Sıkıldım', 'sikildim', ['Şaka yap', 'Bana bir şey öğret', 'Beni şaşırt']),

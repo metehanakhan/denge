@@ -776,7 +776,7 @@ const K_UYKU = [
   { id: 'duygusal-aclik', alan: 'uyku', k: [['duygusal aclik', 18], ['duygusal yeme', 18], ['gercek aclik', 17], ['aclik mi istek mi', 18], ['canim cekiyor ama ac degilim', 19], ['sikintidan yiyorum', 18]],
     c: 'Gerçek açlık yavaş gelir, her yiyecekle geçer ve doyunca durur. Duygusal açlık ise aniden gelir, belli bir yiyeceği ister ve sonrasında çoğu zaman pişmanlık bırakır. Fark ettiğinde kendini suçlama; o duyguya yemek dışında ne iyi gelir, onu dene.',
     cip: ['Stresliyken yiyorum', 'Canım tatlı çekti'], kaynak: 'Mayo Clinic, Weight loss: Gain control of emotional eating' },
-  { id: 'stres-azalt', alan: 'uyku', k: [['stresle nasil', 18], ['stresi azalt', 18], ['rahatlamak icin', 16], ['nefes egzersizi', 17], ['gevseme', 14], ['stres yonetimi', 18]],
+  { id: 'stres-azalt', alan: 'uyku', k: [['stresle nasil', 18], ['stresi azalt', 18], ['rahatlamak icin', 16], ['gevseme', 14], ['stres yonetimi', 18]],
     c: 'Kısa bir yürüyüş, yavaş ve derin nefes, düzenli uyku ve güvendiğin biriyle konuşmak stresi azaltmanın en kolay yollarıdır. Nefes alırken dörde kadar say, verirken biraz daha uzun tut; birkaç tur bile sakinleştirir. Kaygı ya da çökkünlük haftalarca sürüyorsa bir doktor ya da psikologdan destek iste.',
     cip: ['Stresliyken yiyorum', 'Uyku düzenimi nasıl düzeltirim?'], tibbi: true, kaynak: 'DSÖ (WHO) 2020, Doing What Matters in Times of Stress: An Illustrated Guide' },
 ];

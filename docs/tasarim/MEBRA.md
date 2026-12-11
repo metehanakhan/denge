@@ -60,6 +60,51 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
 - Metinler `textContent` ile basılır; satır içi stil kullanılmaz.
 - Kaynak: `js/mebraEkran.js`.
 
+### 3a. Canlı sohbet (1.18, dal `118/ekran`, ONAY BEKLİYOR)
+
+Kaynak: arayüz `js/mebraEkran.js`, saf işlevler `js/mebraCanli.js`, menü/uzun basma/arama vurgusu/sesli okuma
+`js/mebraEtkilesim.js`. Testler: `tests/mebra-ekran.test.mjs`. Yalnız `transform` ve `opacity` canlanır; bulanıklık
+yalnız geçişte, bitince kalkar. Hareket azaltılmışsa her şey hemen ve durağan görünür.
+
+- **Düşünme işaretleri (9):** eski dördüne yörünge noktaları, nabız halkası, mini top zıplaması, parıltı (üç küçük
+  yıldız) ve ızgara dalgası eklendi. Art arda aynısı gelmez (`isaretSec`). "Düşünüyor" yazısı yarı yarıya ışıltıyla ya
+  da harf harf parıltıyla gelir. Adım izi satırları sırayla bulanıktan netleşir; katlı blok açılınca da aynısı olur.
+- **Sesle sor:** yazı kutusunda mikrofon. `js/ses.js` kullanılır: APK'da Capacitor eklentisi, tarayıcıda Web Speech API
+  (tr-TR). İkisi de yoksa düğme görünmez. Dinlerken düğmeden iki halka yayılır ve başlıkta "Dinliyor…" yazar.
+  Tanınan soru kutu boşsa hemen gönderilir. APK'da Türkçe çevrimdışı paket yoksa başlıkta "İnternet gerekebilir" yazar.
+- **Sesli okuma:** başlıktaki "Sohbet seçenekleri" (⋯) menüsünde "Cevapları sesli oku" anahtarı vardır
+  (`s.mebra.sesli`). Yalnız cihazdaki Türkçe ses kullanılır (`localService`). İnternet isteyen ses seçilmez; ses yoksa
+  anahtar da görünmez. Kriz ve ciddi konular kendiliğinden okunmaz.
+- **Başlık menüsü:** çöp kutusunun yerinde ⋯ vardır. İçinde "Sohbette ara" (geçmiş varsa), "Cevapları sesli oku"
+  (ses varsa) ve "Sohbeti temizle" bulunur.
+- **Cevap altı:** kopyala, beğen, beğenme, başka türlü söyle ve ⋯ (Diğer). Uzun basma (dokunmatik, 450 ms) ve sağ tık
+  aynı menüyü açar: Kopyala, Paylaş (Web Share varsa), Sesli oku (ses varsa), Başka türlü söyle. Kullanıcı balonunda
+  yalnız Kopyala ve Paylaş bulunur.
+  - Beğenince düğmeden renkli noktalar saçılır ve tek cümlelik bir tepki gelir ("Bunu duymak güzel."). Tepki art arda
+    aynı olmaz.
+  - Beğenmeyince "Nasıl daha iyi olurdu?" sorusu ve üç seçenek çıkar. "Daha kısa anlat" yalnız ilk cümleyi bırakır
+    (çok kısaysa ilk ikisini); yeni söz ya da sayı eklemez. "Başka türlü söyle" ve "Yanlış anladın" da vardır; sonuncusu
+    soruyu düzeltmek için yazı kutusuna koyar. Seçim mesajda `gn` olarak saklanır.
+  - "Başka türlü söyle", oturumda görülmemiş bir kalıp arar (en çok üç deneme).
+- **Akıllı çipler:** çipler saate göre sıralanır: sabah kahvaltı, öğlen öğle, akşam yemek ve özet, gece özet. Günün
+  eksikleri de hesaba katılır: su saate göre geride kaldıysa su çipi, kayıt yoksa "Bugün ne yapayım?" öne geçer. Son
+  konu da öne alınır. Gösterilip dokunulmayan çipler geri düşer (`s.mebra.cip`, yeni günde yarıya iner). Cevap
+  bekleyen seçeneklerin (ruh hâli, mekân sorusu) sırası değişmez.
+- **Yazarken öneriler:** bütün niyetlerin örnek soruları (`ORNEKLER` + `ORNEK` + 1.16–1.17 yetenekleri, yaklaşık 100
+  cümle) kullanılır. Önek eşleşmesi önde gelir.
+- **Akış:** kart girişleri bulanıktan netleşir ve hafif yayla oturur (kademe 30 ms). Gönderilen balon yazı kutusundan
+  yükselir; sabit konumlu bir kopya uçar, kaydırma alanı büyümez. Kullanıcı yukarı kaydırdıysa akan cevap onu aşağı
+  çekmez. Bu durumda "En alta in" düğmesi çıkar; yeni mesaj gelirse düğmede nokta belirir.
+- **Sohbette ara:** başlığın altında bir arama çubuğu açılır. Türkçe harfler gevşek eşleşir ("seker" → "şeker").
+  Eşleşen kelimeler işaretlenir, öbür mesajlar solar. Arama en yeni sonuçtan başlar; oklarla ve Enter ile gezilir, Esc
+  ile kapanır.
+- **Karşılama kartları:** küçük dört önerinin yerinde günün durumuna göre 3–4 büyük kart vardır. Kalan kalori halkası
+  ve su bardakları da bu kartlardandır; ötekiler kahvaltı, akşam yemeği, günün özeti, mini ders, dışarıda ve
+  karşılamanın eski önerileridir. İlk kart geniştir; en önemli iki karttan biri rastgele seçilir. Kalanlar her açılışta
+  karışır. Kayıt modunda kalori kartı çıkmaz.
+- **Akıcılık:** sohbet geçmişi sessiz kaydedilir; arkadaki sayfa her soruda yeniden çizilmez (`store.sessiz`).
+  Motor açılıştan sonra boşta bir kez ısıtılır. Ölçüm: `node tools/mebra-akicilik.mjs`.
+
 ## 4. Kartlar (cevap içinde, etkileşimli)
 
 Kartlar `js/mebraKart.js` içindedir. Cevap nesnesindeki `w.tip` alanı hangi kartın çizileceğini seçer.
@@ -155,10 +200,14 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 | `ilk` | İlk karşılamanın günü (ilk kez açılışta tanışma cümlesi) |
 | `hedefKiyafet` | 1.17: `{ tur, beden, marka, tablo, tarih }` (hedef kıyafet; §10) |
 | `kutlanan` | 1.17: `{ [an]: { m: gün, t: gün } }`; kutlama anı Mebra'da (m) ve topta (t) bir kez (en çok 80 an) |
+| `sesli` | 1.18: cevaplar sesli okunsun mu (yalnız cihazdaki Türkçe ses) |
+| `cip` | 1.18: çip sayacı `{ [anahtar]: { g: gösterim, t: dokunma, z: gün } }`, en çok 40 anahtar |
 
 Ruh hâli `s.mebra` altında değil, günün kaydındadır: `gunler[a].ruh = { d: 'harika'|'iyi'|'idare'|'yorgun'|'keyifsiz', saat }`
 (seriyi ve kayıt gününü etkilemez).
 | `ders` (1.17) | Görülen mini derslerin numaraları, en son görülen sonda; en çok 15 sayı |
+| `anlasilmayan` (1.18) | Anlaşılmayan son cümleler, sadeleştirilmiş (küçük harf, Türkçe harfsiz, ad çıkarılmış), en çok 30, en çok 80 karakter; dışarı gitmez. "Mebran'a öğret" gösterir, "Anlamadıklarını sil" boşaltır. Kriz cümleleri girmez |
+| `uzunluk` (1.18) | `'kisa'` \| `'normal'`; "kısa anlat" / "daha detaylı anlat". Kısa modda cevap ilk cümlesi (kartlar aynı; kriz, yeme sinyali, sağlık, hamilelik, taban, fıkra, bilmece, nefes bütün) |
 
 Sohbet bağlamında (`sohbet.baglam`) ayrıca son önerinin gerekçe kaydı (`neden`) ve son dersin numarası (`ders`)
 tutulur. Mesajlar da kendi gerekçesini (`neden`), "Neden?" açıldı mı (`nedenAcik`), dışarıda seçimi (`w.secilen`) ve
@@ -269,7 +318,68 @@ Kullanıcı isteği (11 Aralık): "Kullanıcı ne sorayım diye düşünmesin, t
   "Ne zaman tartılmalıyım?" beden takvimine, "Hareket nasıl eklenir?" bilinmeyene, "Hedefimi nasıl değiştiririm?"
   hedef tarihine gidiyordu. Dördü de kendi niyetine yönlendirildi.
 
-## 13. Bilgi bankası ve karşılaştırma (1.18, dal `118/bilgi`, ONAY BEKLİYOR)
+## 13. Diyetisyen görüşmesi (dal `118/diyetisyen`, ONAY BEKLİYOR)
+
+Kullanıcı isteği (11 Aralık): "diyetisyenle konuşuyormuş hissine kaptıralım". Kod `js/mebraDiyetisyen.js` (saf; mebra.js
+yalnız bağlar), kartlar `js/mebraKart.js` (`gorusmeSoru`, `tanismaOzet`, `haftalikDegerlendirme`), testler
+`tests/mebra-diyetisyen.test.mjs`.
+
+1. **Tanışma (anamnez).** "Beni tanı", "Diyetisyen gibi konuşalım", "Bana plan yap" ya da karşılamadaki "Seni tanıyayım"
+   önerisi. 11 soru tek tek: öğün düzeni, kahvaltı, sevmediklerin, alerji/kısıt, su, çay/kahve, atıştırma, uyku, hareket,
+   en zorlandığın an, motivasyon. Her soru kartta seçenek düğmeleri ve ilerleme noktalarıyla gelir; serbest yazı da cevaptır
+   (seçeneğe eşlenir, eşlenmezse kısa not olarak saklanır). "Geç" her zaman var. Her cevaptan sonra yansıtma cümlesi
+   ("Anlıyorum, akşamları yorgun gelince…") ve sıradaki soru. Sonunda `tanismaOzet` kartı: "Seni şöyle anladım", üç küçük
+   adım (cevaplar ve son 7 günün verisiyle kurallardan seçilir; ör. son 7 günde 4'ten az kayıt varsa "Yediğini, yediğin
+   anda yaz" öne geçer) ve sınır cümlesi. Yarıda kalırsa "Beni tanı" kaldığı sorudan sürer; bittiyse özeti gösterir;
+   "Baştan tanışalım" sıfırlar.
+2. **Haftalık kontrol.** "Haftamı değerlendir", "Kontrol randevusu"; karşılamada tanışma bittikten 7 gün sonra (son 7
+   günde en az 3 kayıt varsa) "Haftalık kontrol" önerisi. Sıra: geçen haftanın hedefi varsa önce o ("Geçen hafta …
+   demiştik. Verine göre 7 günün 4 gününde oldu. Nasıl gitti?") → `haftalikDegerlendirme` kartı (kayıtlı gün, ortalama,
+   hedefi aşmadığın gün, su, adım, trend, bel; hepsi calc.js'ten) → önce olumlu (en çok 2), sonra tek odak → "Bu hafta en
+   zorlandığın an neydi?" → cevaba göre somut öneri → tek hedef ("Kabul ediyorum / Başka bir hedef / Bu hafta hedef
+   koymayalım"). Hedef `s.mebra.haftaHedef`; ölçütü olan hedefler bir sonraki görüşmede veriden sayılır.
+3. **Diyetisyen dili.** Aktif dinleme ve yansıtma, yargısız, küçük adım, gerekçeli öneri, takip sorusu. Kişisel dokunuş:
+   `js/mebra.js`'te tek kanca (`diyetisyenKanca`) genel cevaplara tanışmadan bir cümle ekler (akşam zorluğu olan kişiye
+   akşam önerisinde akşam ipucu; sevmediklerini önermediğini söyleme; su, uyku, stres, motivasyon). Bir oturumda her biri
+   bir kez; güvenlik niyetlerinde yok.
+4. **Sevmediklerin ve kısıtlar.** Tercih sistemine bağlıdır: `tercihOku()` tanışmadaki `kacin` listesinden (grup: balık,
+   kırmızı et, tavuk, sakatat, süt ürünleri, gluten, kuruyemiş, baklagil; ya da tek sözcük: "patlıcan") tarif adı ve
+   malzemelerine bakarak dışlanacak tarifleri her okuyuşta hesaplar. Öneri, tür, yarının menüsü ve ara öğün hepsi dışarıda
+   bırakır. Hesaplı liste `s.mebra.tercih`'e yazılmaz (40 sınırını doldurmaz); "Tercihlerimi unut" yalnız elle verilenleri
+   siler.
+5. **Görüşme bağlamı.** `sohbet.baglam.gorusme = { tur: 'tanisma'|'haftalik', id, ara? }`. Görüşme ortasında başka bir
+   soru, yazarak kayıt ya da uygulama eylemi gelirse önce o cevaplanır; görüşme bekler ve üç cevap boyunca "Görüşmeye devam
+   edelim mi?" çipi çıkar. Bekleyen sorunun seçeneği yazılırsa görüşme kendiliğinden sürer ("Görüşmemize dönüyoruz.").
+   "Sonra devam edelim" ara verir.
+6. **Sınırlar.** İlk görüşmede ve özet kartında: "Ben bir diyetisyen değilim; seni gerçek bir uzmana da
+   yönlendirebilirim…" (kronik hastalık, hamilelik, yemekle zorlu ilişki, ilaç). Sağlık bilgilerinde şeker, tansiyon,
+   böbrek, kalp ya da ilaç varsa özette ayrıca not. Kalori hedefi ve güvenlik tabanları değişmez; hedefler kalori sayısı
+   koymaz. Kayıt modunda (hamilelik/emzirme) kilo dili, trend, bel ve "hedefi aşmadığın" satırı yok; motivasyonda
+   "Kıyafetlerim" yerine "Bebeğim ve ben". Kriz ve yeme bozukluğu sinyali her zaman önce gelir; o cevaplarda devam çipi
+   çıkmaz.
+
+Saklanan: `s.mebra.tanisma` (`{ bas, bitti, c: { soru: değer }, y: { soru: kısa not }, gec: [], sevmeme: [{ k, ad }],
+kacin: [] }`), `s.mebra.haftaHedef` (`{ id, metin, tarih }`), `s.mebra.haftalik` (`{ son }`). Küçük JSON; yedeğe girer.
+Meydan okumalar (`js/mebraOyun.js`) haftalık hedeften ayrı tutulmalı; bu dal birleştirildiğinde o modül henüz yoktu.
+Onay görüntüleri: `tanisma-soru`, `tanisma-ozet`, `haftalik` (`tools/mebra-cekim.mjs`).
+
+## 14. Anlama ve kişilik (1.18, dal `118/anlama`)
+
+- **Ölçüm:** `tests/veri/mebra-derlem.mjs` (623 yapay cümle, 11 alan: yazım hatası, kısaltma, Türkçe harfsiz, emoji,
+  argo, ekli/ayrı soru eki, dolaylı uzun cümle). `tests/mebra-derlem.test.mjs` oranı ≥ %92 ister; başlangıç %84,1.
+- **Sözlük** (`js/mebraSozluk.js`): kısaltma (slm, nbr, tşk, kç, bi), emoji, tekrar harf, ağız (-yom/-yo), bitişik soru
+  eki, ifadelerde bir harf yazım payı (bir puan eksik); sık kelimelerde pay kapalı (yemek ≠ yedek). Kriz anahtarları
+  sözlüğe eklenmez; kriz her zaman önce.
+- **Bağlam takibi:** "onun tarifi?", "bunu ekle" (onay kartı, kendiliğinden yazmaz), "kaç kalori o?", "daha hafifi var
+  mı?", "peki ya akşam?" son konuya; "evet/hayır" son teklife (yalnız cevap soruyla bittiyse; bir tur). Bağlam küçük:
+  son besin, son teklif, açık bilmece. `b.gorusme` (diyetisyen) değişmez.
+- **Yönlendirme:** anlaşılmayanda en yakın 2–3 niyet "Bunu mu demek istedin?" çipleri (güvenlik niyetleri önerilmez).
+- **Kişilik** (`js/mebraKisilik.js`): uyuyamıyorum (+ nefes egzersizi), canım sıkkın (kriz değil; kriz cümlesi önce),
+  kaç yaşındasın, en sevdiğin yemek, fıkra, bilmece (ipucu, tahmin, pes), gülme, özür, kısa/detaylı. Gündelik
+  niyetlerde en az 5 kalıp, art arda aynı cümle yok. Selam saate, haftanın gününe, seriye, yılbaşına, Ramazan modunda
+  iftar/sahura göre. Her cevapta en az 3 takip çipi; hepsi anlaşılan sorular (testli). Ton: yansıtır, yargılamaz,
+  öneriyi gerekçesiyle verir, gerekirse tek soruyla biter. Yeni görsel öğe yok (yalnız metin ve çip).
+## 15. Bilgi bankası ve karşılaştırma (1.18, dal `118/bilgi`, ONAY BEKLİYOR)
 
 Koordinatör görevi (11 Aralık): internetsiz asistanın bilgi kapsamını genişletmek; ayrıca kullanıcı isteğiyle uygulamanın
 formülleri ve alternatifleri.

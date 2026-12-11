@@ -31,12 +31,23 @@ export const HC_YAZ = [
 ];
 const turler = (l) => l.flatMap((x) => (Array.isArray(x.tur) ? x.tur : [x.tur]));
 
+// Eklenti çağrısına zaman aşımı (118/adim). Health Connect hizmeti bazen hiç yanıt vermez (hizmet bağlantısı kopması,
+// güncelleme sırasında, düşük bellek). Yanıtsız kalan tek bir söz eşitlemenin tek-uçuş kilidini (surer) oturum boyunca
+// açık tutuyordu: sonraki her yenileme aynı asılı söze bağlanıyor, uygulama kapatılıp açılana dek adım gelmiyordu.
+// Testler kısaltabilsin diye nesne içinde (ms).
+export const HC_SURE = { asim: 20000 };
+export function sureli(soz, ms = HC_SURE.asim, ad = 'istek') {
+  let z;
+  const asim = new Promise((_, red) => { z = setTimeout(() => red(Object.assign(new Error(`Health Connect yanıt vermedi (${ad}, ${Math.round(ms / 1000)} sn)`), { code: 'zaman-asimi' })), ms); });
+  return Promise.race([Promise.resolve(soz), asim]).finally(() => clearTimeout(z));
+}
+
 // Eklenti ana sürümü (7 ya da 8+); bilinmiyorsa 7 varsay (en dar tür kümesi)
 let surumSoz = null;
 export function hcSurum() {
   const h = H();
   if (!h) return Promise.resolve(0);
-  surumSoz ??= h.getPluginVersion().then((x) => parseInt(String(x?.version || '7'), 10) || 7).catch(() => 7);
+  surumSoz ??= sureli(h.getPluginVersion(), 5000, 'sürüm').then((x) => parseInt(String(x?.version || '7'), 10) || 7).catch(() => 7);
   return surumSoz;
 }
 const acik = (s, yon, id) => s.hc?.[yon]?.[id] !== false; // kullanıcı türü kapatmadıysa açık
@@ -74,7 +85,10 @@ export function gunBasi(d = new Date(), n = 0) {
 // parçalara böler; bu yüzden sorgu yerel gece yarısından başlatılır. Gün anahtarı dilimin ortasından alınır (yaz saati
 // geçişinde dilim 23:00 ya da 01:00'de başlasa bile doğru güne düşer). Bugünün toplamı saatlik dilimlerden de çıkar:
 // ikisi aynı Health Connect toplamasıdır (çift sayımı Health Connect ayıklar); günlük dilim gelmezse saatlik toplam geçer.
-export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar()) {
+// saatlikBas verilirse (118/adim) o andan sonraki günler YALNIZ saatlik dilimlerden toplanır: 24 saatlik süre dilimleri
+// yaz saati geçişinden sonra 23:00 ya da 01:00'de başlar, gece yarısına yakın adımı komşu güne yazar (sonbaharda bugün
+// şişer, ilkbaharda dün şişer); saat dilimleri ise geçişten sonra da yerel saat başına denk gelir.
+export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar(), saatlikBas = null) {
   const top = {};
   for (const x of gunluk || []) {
     const bas = new Date(x.startDate).getTime();
@@ -83,22 +97,35 @@ export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar()) {
     const t = anahtar(new Date(bas + Math.max(0, son - bas) / 2));
     top[t] = (top[t] || 0) + x.value;
   }
+  if (saatlikBas && Array.isArray(saatlik)) {
+    const ilk = anahtar(saatlikBas), basMs = saatlikBas.getTime();
+    for (const t of Object.keys(top)) if (t >= ilk) delete top[t];
+    for (const x of saatlik) {
+      const d = new Date(x.startDate);
+      if (!(d.getTime() >= basMs)) continue;
+      const t = anahtar(d);
+      top[t] = (top[t] || 0) + Math.max(0, x.value || 0);
+    }
+    return Object.entries(top).filter(([, d]) => d > 0).map(([t, deger]) => ({ t, deger }));
+  }
   const saatToplam = (saatlik || []).filter((x) => anahtar(new Date(x.startDate)) === bugunT).reduce((a, x) => a + Math.max(0, x.value || 0), 0);
   if (saatToplam > (top[bugunT] || 0)) top[bugunT] = saatToplam;
   return Object.entries(top).map(([t, deger]) => ({ t, deger }));
 }
 
 // Eklentiden adım okuma (8.x toplama, 7.x örnekler). h: Health eklentisi; döner { adim: [{ t, deger }], saatlik }
-export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBas = gunBasi(bitis, gunSayisi) } = {}) {
+// saatGun: son kaç gün saatlik dilimlerden (yaz saatinde de kesin gün toplamı + adım detayının saat saat grafiği)
+export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBas = gunBasi(bitis, gunSayisi), saatGun = 7 } = {}) {
   if (v >= 8) {
     const bas = gunBasi(bitis, gunSayisi);
-    const { samples } = await h.queryAggregated({ dataType: 'steps', startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: 'sum' });
-    // Bugünün saat saat dağılımı (adım detayı); olmazsa yalnız günlük toplam gösterilir
+    const { samples } = await sureli(h.queryAggregated({ dataType: 'steps', startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: 'sum' }), HC_SURE.asim, 'adım günlük');
+    // Son saatGun günün saat saat dağılımı (bugün dahil, yerel gece yarısından); olmazsa yalnız günlük dilimler geçer
+    const saatlikBas = gunBasi(bitis, Math.max(1, saatGun) - 1);
     let saatlik = null;
     try {
-      saatlik = (await h.queryAggregated({ dataType: 'steps', startDate: ISO(gunBasi(bitis)), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' })).samples || [];
+      saatlik = (await sureli(h.queryAggregated({ dataType: 'steps', startDate: ISO(saatlikBas), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' }), HC_SURE.asim, 'adım saatlik')).samples || [];
     } catch (e) { console.warn('HC saatlik adım okunamadı', e); }
-    return { adim: adimGunluk(samples, saatlik, anahtar(bitis)), saatlik };
+    return { adim: adimGunluk(samples, saatlik, anahtar(bitis), saatlik ? saatlikBas : null), saatlik };
   }
   // 7.x: toplama yok; örnekleri güne topla (aynı adımı yazan iki kaynak varsa çok olanı al: çift sayım olmasın)
   const l = await oku(h, 'steps', kisaBas, bitis, 5000);
@@ -110,11 +137,26 @@ export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBa
   return { adim: Object.entries(gunler).map(([t, kaynak]) => ({ t, deger: Math.max(...Object.values(kaynak)) })), saatlik: null };
 }
 
+// Eklenti hatası → sade Türkçe (kullanıcıya); teknik ayrıntı ayrıca "ayrinti"de tutulur (tanılamada kopyalanır).
+// Kotlin tarafının iletileri: HealthPlugin.availabilityReason, queryAggregated 'permission-denied', HC kota iletisi.
+export function hcHataMetni(e) {
+  const m = `${e?.code || ''} ${e?.message || e || ''}`;
+  if (/zaman-asimi|yanıt vermedi/i.test(m)) return 'Health Connect yanıt vermedi. Biraz sonra yeniden denenir; sürerse telefonu yeniden başlat.';
+  if (/needs an update|update required/i.test(m)) return 'Health Connect güncellenmeli. Play Store\'dan güncelle.';
+  if (/unavailable|not installed|availability unknown/i.test(m)) return 'Bu telefonda Health Connect yok ya da kapalı.';
+  if (/permission|securityexception|not allowed|izin/i.test(m)) return 'Kiloa\'nın bu veriyi okuma izni yok ya da geri alınmış.';
+  if (/rate.?limit|quota/i.test(m)) return 'Health Connect kısa sürede çok sorgulandı; birkaç dakika sonra kendiliğinden düzelir.';
+  if (/background|foreground/i.test(m)) return 'Uygulama arka plandayken okunamadı; öne gelince yeniden denenir.';
+  return 'Health Connect veriyi veremedi.';
+}
+export const hcHataKaydi = (e) => ({ hata: hcHataMetni(e), ayrinti: `${e?.code ? `${e.code}: ` : ''}${String(e?.message || e)}`.slice(0, 300) });
+
 // Adım kartının boş durumu (adım yokken alt satır). destek: Health eklentisi var mı (yalnız APK).
 export function adimBosNotu(s, destek = hcDestek()) {
   if (!destek) return 'Telefon uygulamasında kendiliğinden gelir';
   if (!s.hc?.bagli) return 'Health Connect bağlı değil';
-  if (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps')) return 'Adım izni verilmedi';
+  if (s.hc.durum?.hazir === false) return /update/i.test(s.hc.durum.neden || '') ? 'Health Connect güncellenmeli' : 'Health Connect kullanılamıyor';
+  if (s.hc.tani?.adim?.izinYok || (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps'))) return 'Adım izni verilmedi';
   if (s.hc.tani?.adim?.hata) return 'Adım okunamadı';
   return 'Henüz adım gelmedi';
 }
@@ -130,6 +172,11 @@ export function hcBirlestir(s, adimlar, kilolar) {
       if (g.adim !== adim) degisen++;
       g.adim = adim;
       g.adimKaynak = 'hc';
+      delete g.adimHc;
+    } else if (g.adimHc !== adim) {
+      // Elle girilmiş gün (118/adim kök neden 5): elle girilen geçerli kalır, ama Health Connect'in sayısı yanında
+      // tutulur. Eskiden hiç görünmüyordu; sabah elle yazılan sayı akşama dek "eşitleme çalışmıyor" gibi duruyordu.
+      g.adimHc = adim;
     }
   }
   // Aynı günün son ölçümü geçerli. Denge kurulumundan önceki tartılar "geçmiş" işaretli (grafikte gri).
@@ -151,11 +198,21 @@ export function hcBirlestir(s, adimlar, kilolar) {
   return degisen;
 }
 
+// Elle girilmiş günde "Health Connect'inkini kullan": gün yeniden Health Connect kaynaklı olur (sonraki eşitlemeler günceller)
+export function hcAdimKullan(s, t) {
+  const g = s.gunler?.[t];
+  if (!g?.adimHc) return false;
+  g.adim = g.adimHc;
+  g.adimKaynak = 'hc';
+  delete g.adimHc;
+  return true;
+}
+
 export async function hcBaglan() {
   const h = H();
   if (!h) return { ok: false, neden: 'apk' };
-  const uygun = await h.isAvailable().catch(() => ({ available: false }));
-  if (!uygun.available) return { ok: false, neden: 'yok' };
+  const uygun = await sureli(h.isAvailable(), 5000, 'durum').catch(() => ({ available: false }));
+  if (!uygun.available) return { ok: false, neden: /update/i.test(uygun.reason || '') ? 'guncelle' : 'yok' };
   const { v, oku, yaz } = await hcTurleri();
   const istek = { read: turler(oku), write: turler(yaz), ...(v >= 8 ? { requestHistoryAccess: true } : {}) };
   try {
@@ -163,7 +220,7 @@ export async function hcBaglan() {
   } catch {
     return { ok: false, neden: 'red' };
   }
-  const durum = await h.checkAuthorization(istek).catch(() => null);
+  const durum = await sureli(h.checkAuthorization(istek), 10000, 'izin').catch(() => null);
   const okuma = durum?.readAuthorized || [];
   if (durum && !okuma.length) return { ok: false, neden: 'red' };
   store.guncelle((s) => {
@@ -185,21 +242,46 @@ export function hcTurAc(yon, id, acikMi) {
 const ISO = (d) => d.toISOString();
 const gunOnce = (d, n) => new Date(d.getTime() - n * 86400000);
 async function oku(h, dataType, bas, bitis, limit = 1000) {
-  const { samples } = await h.readSamples({ dataType, startDate: ISO(bas), endDate: ISO(bitis), limit });
+  const { samples } = await sureli(h.readSamples({ dataType, startDate: ISO(bas), endDate: ISO(bitis), limit }), HC_SURE.asim, dataType);
   return samples || [];
 }
 
-let surer = null;
+// Tek uçuş: aynı anda iki eşitleme yapılmaz (eski sorgunun sonucu yenisinin üstüne yazılamaz, sırayla birleşir).
+// Sürerken gelen istek (ör. "Şimdi eşitle") eskisine bağlanıp onun bayat sonucunu almaz: bitince bir kez daha okunur.
+let surer = null, bekleyen = null;
 export function hcSenkron() {
   sonDeneme = Date.now();
-  surer ??= senkron().finally(() => { surer = null; });
-  return surer;
+  if (!surer) {
+    surer = senkron().finally(() => { surer = null; });
+    return surer;
+  }
+  bekleyen ??= surer.catch(() => {}).then(() => { bekleyen = null; return hcSenkron(); });
+  return bekleyen;
 }
 async function senkron() {
   const h = H();
   if (!h || !store.get().hc?.bagli) return 0;
   const hv = await import('./hcVeri.js');
   const { v, oku: okunan, yaz } = await hcTurleri();
+  // Health Connect hazır mı (güncelleme gerekebilir, kaldırılmış olabilir): değilse okunmaz, kart ve tanılama sade söyler
+  // Eksik eklentide (ör. duman testindeki sahte) yöntem yoksa engel sayılmaz
+  const uygun = !h.isAvailable ? { available: true } : await sureli(h.isAvailable(), 5000, 'durum').catch((e) => ({ available: false, reason: String(e?.message || e) }));
+  if (!uygun.available) {
+    const k = hcHataKaydi(new Error(uygun.reason || 'Health Connect unavailable'));
+    store.guncelle((s) => {
+      if (!s.hc?.bagli) return;
+      s.hc.durum = { hazir: false, neden: uygun.reason || null };
+      s.hc.tani = { ...(s.hc.tani || {}), adim: k };
+      s.hc.sonHata = { zaman: new Date().toISOString(), ...k };
+    });
+    return 0;
+  }
+  // İzin her eşitlemede yeniden sorulur (118/adim kök neden 3): izin yalnız bağlanırken kaydediliyordu; Health Connect
+  // ayarından geri alınınca kart "okunamadı" diyor, sonradan verilince "izin verilmedi" yazısı takılı kalıyordu.
+  // İzni olmayan tür hiç sorgulanmaz (her seferinde SecurityException ve kota harcamak yerine).
+  const durum = !h.checkAuthorization ? null : await sureli(h.checkAuthorization({ read: turler(okunan), write: turler(yaz) }), 10000, 'izin').catch(() => null);
+  const izinli = durum ? new Set(durum.readAuthorized || []) : null;
+  const izinVar = (x) => !izinli || [].concat(x.tur).every((t) => izinli.has(t));
   const bitis = new Date();
   const s0 = store.get();
   // Geçmiş izni varsa ilk eşitlemede son 12 ayın kilo ve adımı (uyarlanabilir harcama ve manken zaman çizelgesi dolu başlar)
@@ -207,8 +289,9 @@ async function senkron() {
   const uzun = gunOnce(bitis, gecmisAl ? 365 : 30);
   const kisa = gunOnce(bitis, s0.hc?.sonSenk ? 10 : 30);
   const veri = {}, tani = {};
-  const tur = (id) => okunan.some((x) => x.id === id);
-  const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = { hata: String(e?.message || e) }; } };
+  for (const x of okunan) if (!izinVar(x)) tani[x.id] = { izinYok: true };
+  const tur = (id) => okunan.some((x) => x.id === id && izinVar(x));
+  const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = hcHataKaydi(e); } };
 
   if (tur('adim')) await dene('adim', async () => {
     const r = await adimOku(h, v, bitis, { gunSayisi: gecmisAl ? 365 : 30, kisaBas: kisa });
@@ -218,14 +301,21 @@ async function senkron() {
   });
   if (tur('kilo')) await dene('kilo', async () => (await oku(h, 'weight', uzun, bitis)).filter((x) => !hv.kendiKaydimiz(x))
     .map((x) => ({ t: anahtar(new Date(x.startDate)), kg: x.value, zaman: new Date(x.startDate).getTime(), kaynakAd: hv.kaynakAdi(x.sourceName || x.sourceId), startDate: x.startDate, sourceName: x.sourceName })));
-  if (tur('egzersiz')) await dene('egzersiz', async () => (await h.queryWorkouts({ startDate: ISO(kisa), endDate: ISO(bitis), limit: 200 })).workouts || []);
+  if (tur('egzersiz')) await dene('egzersiz', async () => (await sureli(h.queryWorkouts({ startDate: ISO(kisa), endDate: ISO(bitis), limit: 200 }), HC_SURE.asim, 'egzersiz')).workouts || []);
   for (const [id, dt] of [['uyku', 'sleep'], ['nabiz', 'restingHeartRate'], ['hrv', 'heartRateVariability'], ['spo2', 'oxygenSaturation'], ['yag', 'bodyFat'], ['tansiyon', 'bloodPressure']]) {
     if (tur(id)) await dene(id, () => oku(h, dt, id === 'yag' ? uzun : kisa, bitis));
   }
   for (const x of okunan) if (!tani[x.id]) tani[x.id] = hv.taniOzeti(veri[x.id], bitis);
 
   let degisen = 0;
+  let kesildi = false;
   store.guncelle((s) => {
+    // Eşitleme sürerken bağlantı kesildiyse sonuç yazılmaz
+    if (!s.hc?.bagli) { kesildi = true; return; }
+    s.hc.durum = { hazir: true };
+    if (durum) { s.hc.izin = durum.readAuthorized || []; s.hc.izinYaz = durum.writeAuthorized || []; }
+    if (tani.adim?.hata) s.hc.sonHata = { zaman: bitis.toISOString(), ...tani.adim };
+    else if (veri.adim) delete s.hc.sonHata; // adım yeniden okundu: eski hata tanılamada "var" görünmesin
     degisen += hcBirlestir(s, veri.adim || [], veri.kilo || []);
     if (veri.adimSaatlik) hcSaatlikBirlestir(s, veri.adimSaatlik);
     if (veri.egzersiz) degisen += hv.egzersizBirlestir(s, veri.egzersiz);
@@ -236,10 +326,11 @@ async function senkron() {
     if (veri.tansiyon) degisen += hv.tansiyonBirlestir(s, veri.tansiyon);
     s.hc.sonSenk = bitis.toISOString();
     s.hc.tani = tani;
-    if (gecmisAl && veri.kilo) s.hc.gecmisAlindi = true;
+    // Geçmiş bir kez alınır: kilo okuması kapalıysa da adım geldiyse (eskiden her eşitleme 365 gün sorguluyordu)
+    if (gecmisAl && (veri.kilo || veri.adim)) s.hc.gecmisAlindi = true;
   });
   // Beslenme yazımı: tamamlanmış ve henüz yazılmamış günlerin öğün toplamı
-  if (yaz.some((x) => x.id === 'beslenme')) await beslenmeYaz(h, hv);
+  if (!kesildi && yaz.some((x) => x.id === 'beslenme') && (!durum || (durum.writeAuthorized || []).includes('dietaryEnergyConsumed'))) await beslenmeYaz(h, hv);
   return degisen;
 }
 
@@ -251,8 +342,8 @@ async function beslenmeYaz(h, hv) {
     const top = gunToplam(t);
     const bas = new Date(`${t}T00:00:00`), son = new Date(`${t}T23:59:00`);
     try {
-      await h.saveSample({ dataType: 'dietaryEnergyConsumed', value: Math.round(top.k), startDate: ISO(bas), endDate: ISO(son) });
-      if (top.p > 0) await h.saveSample({ dataType: 'dietaryProtein', value: Math.round(top.p), startDate: ISO(bas), endDate: ISO(son) }).catch(() => {});
+      await sureli(h.saveSample({ dataType: 'dietaryEnergyConsumed', value: Math.round(top.k), startDate: ISO(bas), endDate: ISO(son) }), HC_SURE.asim, 'beslenme');
+      if (top.p > 0) await sureli(h.saveSample({ dataType: 'dietaryProtein', value: Math.round(top.p), startDate: ISO(bas), endDate: ISO(son) }), HC_SURE.asim, 'protein').catch(() => {});
       yazilan[t] = true;
     } catch (e) { console.warn('HC beslenme yazılamadı', e); break; }
   }

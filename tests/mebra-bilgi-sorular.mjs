@@ -150,7 +150,7 @@ export const SORULAR = {
   'vardiya': ['Gece çalışıyorum, nasıl beslenmeliyim?', 'Vardiyalı çalışırken ne yemeli?', 'Nöbet tutuyorum, ne yesem?'],
   'stres-yeme': ['Stresliyken yiyorum', 'Stres kilo aldırır mı?', 'Sinirlenince yiyorum'],
   'duygusal-aclik': ['Duygusal açlık nedir?', 'Gerçek açlık ile duygusal açlık nasıl ayrılır?', 'Sıkıntıdan yiyorum'],
-  'stres-azalt': ['Stresle nasıl başa çıkarım?', 'Stresi azaltmak için ne yapabilirim?', 'Nefes egzersizi nasıl yapılır?'],
+  'stres-azalt': ['Stresle nasıl başa çıkarım?', 'Stresi azaltmak için ne yapabilirim?', 'Gevşemek için ne yapabilirim?'],
   // ---------- Motivasyon ve geri dönüş ----------
   'motivasyon': ['Motivasyonum düştü', 'Motivasyonumu nasıl korurum?', 'Hevesim kaçtı'],
   'yeniden-basla': ['Yeniden başlamak istiyorum', 'Diyeti bıraktım, tekrar başlayabilir miyim?', 'Uzun süre ara verdim'],

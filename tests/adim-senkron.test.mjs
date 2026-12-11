@@ -63,10 +63,10 @@ test('8.x: bugünün adımı bugüne, dünün adımı düne yazılır (sorgu yer
   const bas = new Date(gunluk.startDate);
   assert.equal(bas.getHours(), 0); assert.equal(bas.getMinutes(), 0);
   assert.equal(new Date(gunluk.endDate).getTime(), SIMDI.getTime());
-  // Saatlik dağılım bugünün gece yarısından
+  // Saatlik dağılım son 7 günün (bugün dahil) yerel gece yarısından (118/adim: yaz saatinde de kesin gün toplamı)
   const saatlik = h.cagri.find((c) => c.bucket === 'hour');
-  assert.equal(new Date(saatlik.startDate).getTime(), gunBasi(SIMDI).getTime());
-  assert.equal(r.saatlik.reduce((t, x) => t + x.value, 0), 4000);
+  assert.equal(new Date(saatlik.startDate).getTime(), gunBasi(SIMDI, 6).getTime());
+  assert.equal(r.saatlik.filter((x) => anahtar(new Date(x.startDate)) === BUGUN).reduce((t, x) => t + x.value, 0), 4000);
 });
 
 test('eski sorgu biçimi (şimdi − 30 gün) bugünü kaçırıyordu: aynı sahte eklentiyle kanıt', async () => {
@@ -124,6 +124,17 @@ test('kart boş durumu: web\'de hata yok, "telefonda kendiliğinden gelir"; APK\
   assert.equal(adimBosNotu({ hc: { bagli: true, izin: ['weight'] } }, true), 'Adım izni verilmedi');
   assert.equal(adimBosNotu({ hc: { bagli: true, izin: ['steps'], tani: { adim: { hata: 'permission-denied' } } } }, true), 'Adım okunamadı');
   assert.equal(adimBosNotu({ hc: { bagli: true, izin: ['steps'] } }, true), 'Henüz adım gelmedi');
+});
+
+test('118/adim: eklenti hataları sade Türkçe (Kotlin iletileri), zaman aşımı sözü bitirir', async () => {
+  const { hcHataMetni, sureli } = await import('../js/saglikbag.js');
+  assert.match(hcHataMetni(new Error('Health Connect needs an update.')), /güncellenmeli/);
+  assert.match(hcHataMetni(new Error('Health Connect is unavailable on this device.')), /Health Connect yok/);
+  assert.match(hcHataMetni(Object.assign(new Error("Caller doesn't have android.permission.health.READ_STEPS"), { code: 'permission-denied' })), /izni yok/);
+  assert.match(hcHataMetni(new Error('Rate limited request quota has been exceeded')), /çok sorgulandı/);
+  assert.match(hcHataMetni(new Error('başka bir şey')), /veriyi veremedi/);
+  await assert.rejects(sureli(new Promise(() => {}), 20, 'deneme'), (e) => e.code === 'zaman-asimi' && /yanıt vermedi/.test(hcHataMetni(e)));
+  assert.equal(await sureli(Promise.resolve(5), 20), 5);
 });
 
 test('web: eklenti yokken eşitleme ve yenileme sessizce hiçbir şey yapmaz', async () => {
