@@ -159,6 +159,8 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 Ruh hâli `s.mebra` altında değil, günün kaydındadır: `gunler[a].ruh = { d: 'harika'|'iyi'|'idare'|'yorgun'|'keyifsiz', saat }`
 (seriyi ve kayıt gününü etkilemez).
 | `ders` (1.17) | Görülen mini derslerin numaraları, en son görülen sonda; en çok 15 sayı |
+| `anlasilmayan` (1.18) | Anlaşılmayan son cümleler, sadeleştirilmiş (küçük harf, Türkçe harfsiz, ad çıkarılmış), en çok 30, en çok 80 karakter; dışarı gitmez. "Mebran'a öğret" gösterir, "Anlamadıklarını sil" boşaltır. Kriz cümleleri girmez |
+| `uzunluk` (1.18) | `'kisa'` \| `'normal'`; "kısa anlat" / "daha detaylı anlat". Kısa modda cevap ilk cümlesi (kartlar aynı; kriz, yeme sinyali, sağlık, hamilelik, taban, fıkra, bilmece, nefes bütün) |
 
 Sohbet bağlamında (`sohbet.baglam`) ayrıca son önerinin gerekçe kaydı (`neden`) ve son dersin numarası (`ders`)
 tutulur. Mesajlar da kendi gerekçesini (`neden`), "Neden?" açıldı mı (`nedenAcik`), dışarıda seçimi (`w.secilen`) ve
@@ -313,3 +315,20 @@ Saklanan: `s.mebra.tanisma` (`{ bas, bitti, c: { soru: değer }, y: { soru: kıs
 kacin: [] }`), `s.mebra.haftaHedef` (`{ id, metin, tarih }`), `s.mebra.haftalik` (`{ son }`). Küçük JSON; yedeğe girer.
 Meydan okumalar (`js/mebraOyun.js`) haftalık hedeften ayrı tutulmalı; bu dal birleştirildiğinde o modül henüz yoktu.
 Onay görüntüleri: `tanisma-soru`, `tanisma-ozet`, `haftalik` (`tools/mebra-cekim.mjs`).
+
+## 14. Anlama ve kişilik (1.18, dal `118/anlama`)
+
+- **Ölçüm:** `tests/veri/mebra-derlem.mjs` (623 yapay cümle, 11 alan: yazım hatası, kısaltma, Türkçe harfsiz, emoji,
+  argo, ekli/ayrı soru eki, dolaylı uzun cümle). `tests/mebra-derlem.test.mjs` oranı ≥ %92 ister; başlangıç %84,1.
+- **Sözlük** (`js/mebraSozluk.js`): kısaltma (slm, nbr, tşk, kç, bi), emoji, tekrar harf, ağız (-yom/-yo), bitişik soru
+  eki, ifadelerde bir harf yazım payı (bir puan eksik); sık kelimelerde pay kapalı (yemek ≠ yedek). Kriz anahtarları
+  sözlüğe eklenmez; kriz her zaman önce.
+- **Bağlam takibi:** "onun tarifi?", "bunu ekle" (onay kartı, kendiliğinden yazmaz), "kaç kalori o?", "daha hafifi var
+  mı?", "peki ya akşam?" son konuya; "evet/hayır" son teklife (yalnız cevap soruyla bittiyse; bir tur). Bağlam küçük:
+  son besin, son teklif, açık bilmece. `b.gorusme` (diyetisyen) değişmez.
+- **Yönlendirme:** anlaşılmayanda en yakın 2–3 niyet "Bunu mu demek istedin?" çipleri (güvenlik niyetleri önerilmez).
+- **Kişilik** (`js/mebraKisilik.js`): uyuyamıyorum (+ nefes egzersizi), canım sıkkın (kriz değil; kriz cümlesi önce),
+  kaç yaşındasın, en sevdiğin yemek, fıkra, bilmece (ipucu, tahmin, pes), gülme, özür, kısa/detaylı. Gündelik
+  niyetlerde en az 5 kalıp, art arda aynı cümle yok. Selam saate, haftanın gününe, seriye, yılbaşına, Ramazan modunda
+  iftar/sahura göre. Her cevapta en az 3 takip çipi; hepsi anlaşılan sorular (testli). Ton: yansıtır, yargılamaz,
+  öneriyi gerekçesiyle verir, gerekirse tek soruyla biter. Yeni görsel öğe yok (yalnız metin ve çip).

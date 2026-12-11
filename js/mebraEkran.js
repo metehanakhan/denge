@@ -370,7 +370,7 @@ function kur() {
     kaydir();
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
     isaretBitir(mini);
-    if (c.kayit && c.kayit.tip !== 'ders') titret(12); // görülen ders kaydı veri değil; titreşmez
+    if (c.kayit && !['ders', 'anlasilmayan', 'uzunluk'].includes(c.kayit.tip)) titret(12); // görülen ders, anlaşılmayan not ve uzunluk tercihi veri değil; titreşmez
     T.tepkiGoster(c.tepki, { ciddi, niyet: c.niyet, hareket: RUH[c.tepki] }); // 118/hareket: ifade + hareket
     await bekle(650);
     T.yuz('bos'); T.kirp();
