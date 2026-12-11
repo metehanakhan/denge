@@ -2454,3 +2454,17 @@ Görünüm değişmedi, yeni arayüz yok: yalnız davranış düzeltmesi ve eski
   tek başına yeniden koşuda geçti. Denetim aracı 0 kayıp (boşta ölçümü düzeltilip ayrıca koşuldu).
 - **Doğrulanamayan:** gerçek cihaz yok (`adb devices` boş, öykünücü bellek yetmediği için açılmadı). Yayından önce
   telefonda: Bugün şeridinden sohbet açma, sürüklerken uygulamadan çıkma, sürükleyip bırakınca telefonu yan çevirme.
+
+### A — YAYIN: v1.19.0 (11 Aralık; kullanıcının açık isteğiyle: "her şey bitince sürüm yükseltirsin")
+8 dal `on/1.19`'da birleşti: 119/plan (Planım alanı: içe aktarma, plan oluşturma, günlük rutin, öğün havuzu, takviye,
+alışveriş, aşamalar, tahlil; kullanıcı kararıyla onaylı Yoğun mod: taban aynı, açık ≤ 1250 kcal ve ≤ TDEE %40, 12 hafta),
+119/mebran-plan (plan koçu, 19 soruluk rutin kurma görüşmesi, yoğun mod ısrar akışı, güvenlik sinyalleri), 119/bilgi
+(201 yeni konu, toplam 403; 57 hazır soru; derlem 945), 119/bugun, 119/ogunler, 119/ilerleme, 119/olcum (dört sekme
+ipuçlarından arındı, yeniden tasarım), 119/apk-hareket (topun kaybolmasının 4 kök nedeni düzeltildi, bekçi).
+Koordinatör birleşim düzeltmeleri: Bugün ve Öğünler ipucu testleri birlikte; plan kılavuz sayıları var olanın üzerine
+yazmaz; evde/ekipmansız antrenman soruları bilgi bankasına; rutin cevapları için Planım çeviricisi; Planım kartı Bugün'de
+görev kartının ardında; SW listesine 1.19 Mebran modülleri; beden geçmişinde son etiket noktaya binmez; büyük rakam ile
+etiketi arasında boşluk; duman testi yeni tasarıma göre güncellendi.
+Kapılar: birim 1049/1049, sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz (45 yer), taşma yok (74 yer),
+duman 28/28, hikâye 1770 kart, top denetimi 112/0.
+ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; telefonda geri bildirimle düzeltilecek.

@@ -4800,3 +4800,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 /* color-mix olmayan WebView (< 111): soru rehberi simgesinin zemini */
 @supports not (color: color-mix(in srgb, red 50%, blue)) { .mb-rh-simge { background: rgb(255 122 92 / .14); } }
 /* ==== /119/apk-hareket ==== */
+
+/* ==== 1.19 birleşim: büyük rakamın yazı kutusu alttaki etikete değmesin (duman testi binme denetimi; görünüm aynı) ==== */
+.kg-orta b { margin-bottom: 6px; }
+.g-ana-sol .g-deger + .g-aciklama { margin-top: 4px; }

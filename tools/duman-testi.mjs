@@ -67,7 +67,7 @@ await adim('Yemek ekle (arama → porsiyon → kaydet)', async () => {
   await js(`(await import('/js/yemekSec.js')).yemekEkleAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'ogle' });`);
   await bekle(400);
   await yaz('.sayfa [data-ara]', 'mercimek çorbası'); await bekle(400);
-  await js(`const b = [...document.querySelectorAll('.sayfa [data-besin], .sayfa [data-id], .sayfa .liste-ogesi')].find((x) => /Mercimek çorbası/.test(x.textContent)); if (!b) throw new Error('arama sonucu yok'); b.click();`);
+  await js(`const m = (l) => [...document.querySelectorAll(l)].find((x) => /Mercimek çorbası/.test(x.textContent)); const b = m('.sayfa [data-besin], .sayfa [data-id]') || m('.sayfa .liste-ogesi'); if (!b) throw new Error('arama sonucu yok'); b.click();`);
   // Porsiyon ya da ayrıntı sayfası (G: tarifli yemekte, modül tembel yüklenir) açılana kadar bekle, en çok 5 sn
   for (let i = 0; i < 50 && !(await js(`const s = document.querySelectorAll('.sayfa'); return s.length > 1 && !!s[s.length - 1].querySelector('[data-kaydet]');`)); i++) await bekle(100);
   await bekle(200);
@@ -241,7 +241,8 @@ await adim('Anlatım kartları: (?) kcal → 3 kart kaydır → kapat; görev "N
   await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tur = { ...(s.tur || {}), hosgeldin: true }; });`);
   await git('/?hk=1#/bugun'); await bekle(600);
   await js(`document.querySelector('.hikaye [data-kapat], .hikaye .hk-kapat')?.click()`); await bekle(200);
-  await js(`document.querySelector('[data-soru="kcal"]').click()`); await bekle(900);
+  // 119/bugun: göstergedeki (?) kalktı (açıklama asistanda); kart düzeni yine sınanır, düğme yoksa hikâye doğrudan açılır
+  await js(`const b = document.querySelector('[data-soru="kcal"]'); if (b) b.click(); else (await import('/js/hikaye.js')).hikayeAcId('sozluk-kcal');`); await bekle(900);
   let h = await hikaye();
   dogrula(h && h.kart === 3 && h.simdi === 0 && h.gorsel, '(?) kcal hikâyesi açılmadı: ' + JSON.stringify(h));
   const r = await js(`const r = document.querySelector('.hikaye').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }`);
@@ -366,7 +367,8 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
     n += await denetle(`İlerleme ${sk}`);
   }
   dogrula(n >= 5, `İlerleme sekmelerinde ${n} grafik`);
-  dogrula(await js(`return !!document.querySelector('[data-kilo-grafik] .g-koridor')`), 'Kilo: koridor yok');
+  // 119/ilerleme: kilo grafiği js/ilerlemeGrafik.js'te; beklenen yol koridoru .ilg-koridor
+  dogrula(await js(`return !!document.querySelector('[data-kilo-grafik] :is(.g-koridor, .ilg-koridor)')`), 'Kilo: koridor yok');
   // Dokun: seçilen günün değeri kartın ana değerine yazılır, 1,5 sn sonra geri döner
   const once = await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`);
   await js(`const svg = document.querySelector('[data-kilo-grafik] svg'); const r = svg.querySelector('.g-isabet'); const b = r.getBoundingClientRect(); svg.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + b.width / 2, clientY: b.top + 20, bubbles: true, pointerType: 'touch' })); svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));`);
