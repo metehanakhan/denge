@@ -30,7 +30,7 @@ const SILUET = {
 // Ölçüm ekranı kartı: önce yer tutucu, önizlemeler sonradan (açılışı yavaşlatmaz).
 export function fotoKarti() {
   return `<section class="kart" data-tur="foto">
-    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları</h2><span class="sag foto-gizli">${ikon('kilit', 'k')}Yalnız bu telefonda</span></div>
+    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları</h2><span class="sag foto-gizli">${ikon('kilit', 'k')}<span>Yalnız bu telefonda</span></span></div>
     <div data-foto-ozet><div class="iskelet-satir"></div></div>
     <div class="ikili-eylem" style="margin-top:var(--b-3)">
       <button class="dugme hayalet" data-foto="karsilastir">Karşılaştır</button>

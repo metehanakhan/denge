@@ -4171,3 +4171,5 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
   .foto-cerceve .foto-bos, .om-adimci .ikon-dugme { transition: none; transform: none; }
 }
 .foto-cerceve .foto-bos { aspect-ratio: 1; }
+/* Dar ekranda (≤ 380 px) gizlilik notu yalnız kilit simgesi; yazı ekran okuyucuda kalır */
+@media (max-width: 380px) { .foto-gizli > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
