@@ -1863,6 +1863,16 @@ Görüntüler: `docs/tasarim/onay/118-tema/` (412 px, Gece ve Gün).
 - **Testler:**
   - Yeni test dosyası `tests/tema118.test.mjs` (6 test).
   - `denetim8-2c` C37 testi yeni düzene göre güncellendi.
+- **Doğrulama (yalnız ilgili parçalar, koordinatör kuralı):**
+  - İlgili 14 test dosyası: 236 geçti, 1 başarısız (C8, aşağıda).
+  - Kelime bütçesi, 412 px: Bugün demo 109–110, yolculuk-15 120, tarti-30 117–120; demo Öğünler 199, Ayarlar 218.
+    Bütçe tamam.
+  - `hamile-tarama`: çıkış 0.
+  - `tasma-denetimi --hizli`: taşma yok (63 yer).
+  - `duman-testi`:
+    - "Kimlik / tek birincil düğme" adımı yakalandı. Konuş düğmesi ikincil yapılarak düzeltildi (d65904d2).
+    - K7 adımı yük altında boş çıktıyla düştü ve 300 sn sınırında kesildi. Aynı denetim tek başına temiz geçti.
+    - Tam duman ve tam paket koordinatörde koşulacak.
 - **Açık noktalar:**
   - Uygulamada sesli okuma (TTS) yok, bu yüzden Asistan bölümüne eklenmedi.
   - Hareket azaltmanın uygulama içi anahtarı yok; bunun için yeni veri alanı gerekir.
