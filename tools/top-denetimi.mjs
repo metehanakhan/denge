@@ -287,7 +287,8 @@ async function bosta(azalt) {
     const d = await olc();
     n++;
     // Gezinti sırasında köşede olmaması normaldir; görünür alanın dışında kalması değildir (saklan bilerek yarı çıkar)
-    const disarida = !d.var || d.gor !== 'visible' || (d.oran < 0.3 && d.durum !== 'gezinti') || d.opak < 0.05;
+    // Işınlanma bilerek bir an saydamlaşır: hareket sürerken saydamlık kayıp sayılmaz (bittikten sonra sayılır)
+    const disarida = !d.var || d.gor !== 'visible' || (d.oran < 0.3 && d.durum !== 'gezinti') || (d.opak < 0.05 && !d.oynuyor);
     if (d.durum !== 'kose') { kosedisi += 250; enUzun = Math.max(enUzun, kosedisi); } else kosedisi = 0;
     if (disarida) { kayip++; ilk ??= d; }
     await bekle(250);
@@ -319,6 +320,16 @@ async function goruntuler() {
     await js(`document.getAnimations().forEach((a) => { if (!Number.isFinite(a.effect?.getComputedTiming?.().endTime)) a.pause(); }); return true;`);
     await writeFile(join(CIKTI, `${etiket || 'sonra'}-donus-sonrasi-${tema === 'koyu' ? 'gece' : 'gun'}.png`), await t.goruntu());
     await js(`document.getAnimations().forEach((a) => a.play()); return true;`);
+    // Kök neden 1: top kartlara sekerken Bugün şeridinden sohbet açılır; top karşılamada mı?
+    await sustur(true); await yerlesince(6000);
+    await baslat('kartSek'); await bekle(700);
+    await js(`document.querySelector('.mbr-serit-kure')?.click(); const M = await import('/js/mebraTop.js'); const b = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < 60 && !(M.T.sohbet && document.querySelector('.mb-sohbet')); i++) await b(100);
+      for (let i = 0; i < 40 && M.T.mesgul; i++) await b(100); await b(1600); M.ogeler().top.dataset.durum = 'td'; await b(1200); return true;`);
+    await js(`document.getAnimations().forEach((a) => { if (!Number.isFinite(a.effect?.getComputedTiming?.().endTime)) a.pause(); }); return true;`);
+    await writeFile(join(CIKTI, `${etiket || 'sonra'}-sohbet-gezinirken-${tema === 'koyu' ? 'gece' : 'gun'}.png`), await t.goruntu());
+    await js(`document.getAnimations().forEach((a) => a.play()); return true;`);
+    await sohbetKapat();
     await sustur(false);
   }
 }

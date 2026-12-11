@@ -1,5 +1,8 @@
 # 119/apk-hareket — ara not (mola, 11 Aralık)
 
+**Tamamlandı (devamda):** aşağıdaki adımların hepsi yapıldı. Güncel durum `docs/KOORDINATOR_NOTLARI.md` sonundaki
+"119/apk-hareket" notunda ve `docs/tasarim/onay/119-apk-hareket/DENETIM.md`'de. Bu not yalnız mola anının kaydıdır.
+
 Dal: `119/apk-hareket` (`on/1.19`'dan). Commit: `36adb6e2` (ARA: denetim aracı). Henüz kod düzeltmesi yok.
 
 ## Bulunan kök nedenler (kanıtıyla)
