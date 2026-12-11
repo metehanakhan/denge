@@ -330,5 +330,5 @@ yalnız bağlar), kartlar `js/mebraKart.js` (`gorusmeSoru`, `tanismaOzet`, `haft
 
 Saklanan: `s.mebra.tanisma` (`{ bas, bitti, c: { soru: değer }, y: { soru: kısa not }, gec: [], sevmeme: [{ k, ad }],
 kacin: [] }`), `s.mebra.haftaHedef` (`{ id, metin, tarih }`), `s.mebra.haftalik` (`{ son }`). Küçük JSON; yedeğe girer.
-Meydan okumalar (`js/mebraOyun.js`) haftalık hedeften ayrı tutulmalı; bu dal birleştirildiğinde o modül henüz yoktu.
+Meydan okumalar (`js/mebraOyun.js`, 118/oyun) haftalık hedeften ayrıdır: kendi kaydı `s.mebra.meydan`; ikisi birbirini değiştirmez.
 Onay görüntüleri: `tanisma-soru`, `tanisma-ozet`, `haftalik` (`tools/mebra-cekim.mjs`).
