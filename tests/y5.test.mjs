@@ -75,20 +75,21 @@ test('Öğünler: öneri kartı 3. tekrarda çıkar, kapatılınca bir daha çı
   // Program 20 gün önce başladı: öğrenme haftası bitti
   store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(b, -20), isaret: {}, kutlanan: {} }; });
   let h = ogunlerCiz();
-  assert.match(h, /data-ipucu="sablonOner"/);
-  // Denetim 8 / C18: öneri kahvaltı kartının içinde tek satır, öğün adıyla
-  assert.match(h, /data-sablon-oner="kahvalti">Kahvaltı menünü şablon yap</);
+  // 119/ogunler (kullanıcı isteği: ipuçlarından arınmış Öğünler): öneri kartta yazılı satır değil, kahvaltının "⋯"
+  // düğmesinde işaret; menüde "Kahvaltı menünü şablon yap" en üstte. Menü açılınca (ipucuKapat) işaret bir daha çıkmaz.
+  assert.ok(!/data-ipucu=/.test(h), 'ipucu satırı yok');
   const kart = h.slice(h.indexOf('data-ogun-kart="kahvalti"'), h.indexOf('data-ogun-kart="ogle"'));
-  assert.match(kart, /data-ipucu="sablonOner"/, 'ilgili öğün kartının içinde');
-  assert.ok(!/class="kk-metin"/.test(h.slice(h.indexOf('data-ipucu="sablonOner"'))), 'açıklama metni yok (koordinatör kararı)');
+  assert.match(kart, /data-menu="kahvalti" data-sablon-isaret/, 'ilgili öğün kartının içinde');
+  assert.equal(h.split('data-sablon-isaret').length - 1, 1);
+  assert.equal(ogunler.sablonYazisi('Kahvaltı'), 'Kahvaltı menünü şablon yap');
   ipucuKapat('sablonOner');
   h = ogunlerCiz();
-  assert.ok(!/data-ipucu="sablonOner"/.test(h), 'kapatılan kart bir daha çıkmaz');
-  // Öğrenme haftası: ekran başına tek ipucu, öğrenme satırı öneriden önce
+  assert.ok(!/data-sablon-isaret/.test(h), 'kapatılan öneri bir daha çıkmaz');
+  // Öğrenme haftası: Öğünler'de ipucu satırı yok, şablon işareti yine yalnız öğünün düğmesinde
   store.guncelle((s) => { s.program = { aktif: true, baslangic: gunEkle(b, -2), isaret: {}, kutlanan: {} }; s.ipucu = {}; });
   h = ogunlerCiz();
-  assert.match(h, /data-ipucu="ogrenme"/);
-  assert.ok(!/data-ipucu="sablonOner"/.test(h));
+  assert.ok(!/data-ipucu=/.test(h));
+  assert.match(h, /data-sablon-isaret/);
 });
 
 test('kopyalanan kalem: yeni kimlik, ekleme anının saati; neden, açlık ve takas notları taşınmaz', () => {

@@ -94,15 +94,15 @@ test('P1-4: hikâye metninde sayı ve ölçü birimi bölünmez boşlukla bağl�
 test('P1-6: öğrenme haftası notu tek satır ve "Neden?" bağlantılı (Öğünler), 3. karttan açılır; Bugün\'de göstergeden asistana', async () => {
   await kur('yeni');
   assert.ok(calc.ogrenmeHaftasi(anahtar()), 'yeni profil 1. haftada');
-  for (const [ad, v] of [['Öğünler', ogunlerV]]) {
-    const not = parca(ciz(v), 'data-ipucu="ogrenme"');
-    assert.match(not, /Öğrenme haftası: sadece yaz\. <button type="button" class="hikaye-bag" data-hikaye="sozluk-kcal" data-hikaye-kart="3">Neden\?<\/button>/, ad);
-  }
-  // 119/bugun (kullanıcı isteği: Bugün ipuçlarından arınsın): Bugün'de ipucu satırı yok; gösterge zaten "Hedef 2. haftada"
-  // diyor, açıklama göstergenin ortasına dokununca asistanda ("Öğrenme haftası ne?")
+  // 119/bugun + 119/ogunler (kullanıcı isteği: ipuçlarından arınma): iki ekranda da öğrenme ipucu satırı yok.
+  // Bugün'de açıklama göstergenin ortasına dokununca asistanda; Öğünler özeti "Bugün yedin" ve soluk hedef yazısıyla söyler
   const b = ciz(bugunV);
   assert.ok(!/data-ipucu="ogrenme"/.test(b), 'Bugün: ipucu satırı yok');
   assert.match(b, /data-mebran-sor="Öğrenme haftası ne\?"[^>]*class="kg-orta"/);
+  const og = ciz(ogunlerV);
+  assert.ok(!/data-ipucu=/.test(og), 'Öğünler\'de ipucu satırı yok');
+  assert.match(og, /Bugün yedin/);
+  assert.match(og, /class="oo-soluk">Hedef\s2\.\shaftada/, 'soluk hedef yazısı');
   const k = konuBul('sozluk-kcal');
   assert.equal(k.kartlar[2].baslik, '1. hafta: sadece yaz', 'Neden? açıklayan kart');
   assert.match(oku('js/hikaye.js'), /hikayeAcId\(d\.dataset\.hikaye, n > 1 \? \{ baslangic: n - 1 \} : \{\}\)/);
@@ -134,11 +134,11 @@ test('P2-1: bütün kaydırıcılarda ray ince ve çizgi renginde (Gün açık g
 test('P2-2: Öğünler\'de makrolar için tek (?), Bugün\'de (?) yok (başlık asistana sorar); hikâye üç terimin ilk kartı', async () => {
   for (const ad of ['yeni', 'demo']) {
     await kur(ad);
-    // 119/bugun: Bugün protein kartında (?) yok; başlığa dokununca asistan ("Protein nereden alırım?")
+    // 119/bugun + 119/ogunler: Bugün protein kartında ve Öğünler özetinde (?) yok; Bugün'de başlığa dokununca asistan
     const pk = parca(ciz(bugunV), 'class="kart protein-kart"');
     assert.deepEqual(sorular(pk), [], ad + ' Bugün');
     assert.match(pk, /class="kart-bas-dugme" data-mebran-sor="Protein nereden alırım\?"/, ad + ' Bugün');
-    assert.deepEqual(sorular(parca(ciz(ogunlerV), 'class="oo-makro"')), ['makro'], ad + ' Öğünler');
+    assert.deepEqual(sorular(parca(ciz(ogunlerV), 'class="oo-makro"')), [], ad + ' Öğünler');
   }
   const k = konuBul('sozluk-makro');
   assert.equal(k.kartlar.length, 3);

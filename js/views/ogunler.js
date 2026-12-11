@@ -1,16 +1,16 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi } from '../store.js';
-import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, tamamlanmis, ogunButceleri, haftalikButce } from '../calc.js';
+import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, haftalikButce } from '../calc.js';
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
 import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
 import { yemekGorseli } from '../yemekGorsel.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA } from '../ui.js';
-import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc } from '../yemekSec.js';
+import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA, azHareket } from '../ui.js';
+import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc, katIkonu } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
-import { ogrenmeHaftasi, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
-import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket, OGRENME_NOTU } from '../tur.js';
+import { yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
+import { ipucuSec, ipucuKapat, makroEtiket } from '../tur.js';
 import { FOODS } from '../foods.js';
 import { sorDugmesi, adEki } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
@@ -27,6 +27,50 @@ let oneriAcik = false; // K8: öneriler kapalı ayrıntı kartı; açılınca ot
 const fotoK = (fid) => yemekGorseli(fid)?.kucuk || null;
 const fotoImg = (u) => `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">`;
 export const kucukFoto = (fid) => { const u = fotoK(fid); return `<span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? fotoImg(u) : ''}</span>`; };
+// 119/ogunler: öğün satırının küçük görseli. Fotoğraf varsa o (temsilî kurala göre yemekGorsel.js), yoksa yemeğin
+// kategorisine uygun sade simge (hızlı kalori: alev). Süs: aria-hidden, ad hemen yanında.
+const satirFoto = (x) => {
+  const u = x.fid ? fotoK(x.fid) : null;
+  if (u) return `<span class="kf" aria-hidden="true">${fotoImg(u)}</span>`;
+  return `<span class="kf ikonlu" aria-hidden="true">${ikon(x.por === 'hızlı' ? 'alev' : katIkonu(besinBul(x.fid)?.kat), 'k')}</span>`;
+};
+
+// 119/ogunler mikro animasyonlar: ekleme ve silmeden sonra sayılar eski değerden yeni değere sayar, yeni satırlar süzülerek
+// girer, çubuklar eski genişlikten ilerler. Yalnız aynı gün yeniden çizildiğinde; hareket azaltmada hiçbiri yok.
+const onceki = { tarih: null, sayac: new Map(), idler: null, cubuk: new Map() };
+function canlandirOgunler(kok, tarih) {
+  if (typeof kok.querySelectorAll !== 'function') return; // testlerin sahte kökü
+  const ayni = onceki.tarih === tarih && onceki.idler;
+  const sayaclar = [...kok.querySelectorAll('[data-sayac]')];
+  const cubuklar = [...kok.querySelectorAll('.ogun-ozet .cg-dolu')]; // sıra: günlük, protein, karbonhidrat, yağ, hafta
+  const satirlar = [...kok.querySelectorAll('[data-kayit]')];
+  if (ayni && !azHareket()) {
+    for (const s of satirlar) if (!onceki.idler.has(s.dataset.kayit)) s.classList.add('giris');
+    const sayilar = sayaclar.map((el) => ({ el, a: onceki.sayac.get(el.dataset.sayac), b: Number(el.dataset.deger) })).filter((x) => x.a != null && x.a !== x.b);
+    for (const x of sayilar) { x.el.closest('.ok-top, .oo-sayi')?.classList.add('degisti'); x.el.textContent = sayi(x.a); }
+    if (sayilar.length) {
+      const t0 = performance.now(), sure = 560;
+      const adim = (t) => {
+        const o = Math.min(1, (t - t0) / sure), e = 1 - (1 - o) ** 3;
+        for (const x of sayilar) if (x.el.isConnected) x.el.textContent = sayi(Math.round(x.a + (x.b - x.a) * e));
+        if (o < 1) requestAnimationFrame(adim);
+      };
+      requestAnimationFrame(adim);
+    }
+    const eski = cubuklar.map((c, i) => ({ c, w: onceki.cubuk.get(i) })).filter((x) => x.w != null && x.w !== x.c.style.width);
+    for (const x of eski) { x.yeni = x.c.style.width; x.c.style.transition = 'none'; x.c.style.width = x.w; }
+    if (eski.length) {
+      void kok.offsetWidth;
+      requestAnimationFrame(() => { for (const x of eski) { x.c.style.transition = 'width 560ms cubic-bezier(.2, .8, .2, 1)'; x.c.style.width = x.yeni; } });
+    }
+  }
+  onceki.tarih = tarih;
+  onceki.idler = new Set(satirlar.map((s) => s.dataset.kayit));
+  onceki.sayac = new Map(sayaclar.map((el) => [el.dataset.sayac, Number(el.dataset.deger)]));
+  onceki.cubuk = new Map(cubuklar.map((c, i) => [i, c.style.width]));
+}
+// Canlanan sayı: data-sayac anahtarı ve gerçek değer (ekran okuyucu ve sayaç son değeri bilir)
+const sayac = (id, v) => `<span data-sayac="${id}" data-deger="${Math.round(v || 0)}">${sayi(v)}</span>`;
 // Öğünün ana tabağı: tabakta servis edilen (ürün olmayan) en yüksek kalorili kalem; yoksa listedeki ilk fotoğraflı kalem
 // (menü yazarı öğünü ana yiyecekle başlatır: yumurta, menemen, omlet).
 export function anaTabak(liste = []) {
@@ -77,34 +121,30 @@ export function render(kok) {
   if (ortak.parametre('menu')) setTimeout(() => menuListesiAc(tarih), 50);
   const aktifOneri = oneriOgun || (tarih === anahtar() ? ogunTahmin() : 'aksam');
   const hb = haftalikButce(tarih, pl);
-  // K8 (İnceleme 3 madde 4c): ekran başına en çok bir tek seferlik ipucu; haftalık bütçe aşımı satırı varken ipucu yok
   const butceAsim = !ogrenme && hb.gunSay && hb.fark < 0;
-  // Y5a: aynı öğün 3. kez yazıldıysa "Bunu şablon yapalım mı?" (bir kez; ekran başına tek ipucu kuralına dahil,
-  // öğrenme haftası satırından sonra).
-  // K8: kart metinsiz (Öğünler 200 kelime); açıklama "Şablon yap"ın açtığı alt sayfada.
+  // Y5a: aynı öğün 3. kez yazıldıysa şablon önerisi. 119/ogunler (ipucu temizliği): kartta yazılı ipucu satırı yok; ilgili
+  // öğünün "⋯" düğmesinde küçük bir işaret, menüde "Şablon olarak kaydet" en üstte. Menü açılınca işaret bir daha çıkmaz.
   const aday = tarih === anahtar() ? sablonAdayi(tarih) : null;
-  const ipucu = butceAsim ? null : ipucuSec([ogrenme && !kayit && ogrenmeHaftasi(tarih) && 'ogrenme', aday && 'sablonOner', t.kayit && !g?.tamam && !tamamlanmis(tarih) && 'tamamla']);
-  // C18: öneri kartlar arasında değil, ilgili öğün kartının içinde tek satır (hangi öğün olduğu yazıda)
-  const sablonOner = (o) => (ipucu === 'sablonOner' && aday?.ogun === o.id ? `<div class="ok-sablon" data-ipucu="sablonOner">${ikon('yildiz', 'k')}<button class="metin-dugme" data-sablon-oner="${o.id}">${sablonYazisi(o.ad)}</button><button type="button" class="ipucu-x" data-ipucu-kapat="sablonOner" aria-label="Öneriyi kapat">${ikon('kapat', 'k')}</button></div>` : '');
+  const sablonIsaret = aday ? ipucuSec(['sablonOner']) === 'sablonOner' : false;
 
   // R5: sade özet. Büyük sayı kalan (öğrenme haftasında yenen), altında çubuk, üç makro yan yana.
+  // 119/ogunler: (?) düğmeleri ve öğrenme haftası ipucu satırı yok; makrolar üç küçük karo (ad, değer, çubuk).
   const makro = [['Protein', 'protein', t.p, pl.protein, 'protein'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'karb'], ['Yağ', 'yag', t.f, pl.yag, 'yag']];
   const ozet = `
     <section class="kart ogun-ozet" data-tur="ozet">
       <div class="oo-ust">
-        <div><span class="oo-etiket">${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'} ${soru('kcal')}</span>
-          <b class="oo-sayi">${sayi(ogrenme ? t.k : Math.abs(kalan))}<span class="birim">kcal</span></b></div>
+        <div><span class="oo-etiket">${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'}</span>
+          <b class="oo-sayi">${sayac('ozet', ogrenme ? t.k : Math.abs(kalan))}<span class="birim">kcal</span></b></div>
         ${ogrenme ? `<div class="oo-sag oo-ikili ogrenme"><span>${(() => { const n = yazilanOgunSayisi(g); return n ? `<b>${n}</b> öğün` : 'Henüz öğün yok'; })()}</span><span class="oo-ayrac" aria-hidden="true">·</span><span class="oo-soluk">${soluHedefYazisi(pl, s.profil)}</span></div>`
           : `<div class="oo-sag oo-ikili"><span><b>${sayi(t.k)}</b> yenen</span><span class="oo-ayrac" aria-hidden="true">·</span><span><b>${sayi(hedef)}</b> hedef</span></div>`}
       </div>
       ${/* Sıra 0b (H6): hamilelik / emzirmede çubuğun sonu harcamaya denk geldiği için "sınır" gibi okunuyordu; çubuk yok,
         yalnız soluk "Harcaman ≈N kcal" yazısı */ kayit ? '' : mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
-      ${ipucu === 'ogrenme' ? ipucuHtml('ogrenme', OGRENME_NOTU, 'oo-not') : ''}
       <div class="oo-makro">
-        ${makro.map(([ad, id, v, h, konu], i) => `
-          <div>${makroEtiket(ad, i === 0 ? 'makro' : null, `var(--${konu})`)}
-            ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}
-            <span class="oo-deger"><b>${sayi(v)}</b> / ${h} g</span></div>`).join('')}
+        ${makro.map(([ad, id, v, h, konu]) => `
+          <div class="oo-m">${makroEtiket(ad, null, `var(--${konu})`)}
+            <span class="oo-deger"><b>${sayac('m-' + id, v)}</b> / ${h} g</span>
+            ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}</div>`).join('')}
       </div>
       ${kayit ? '' : (() => { const ht = haftalikTakas(tarih); return ht.kcal > 0 ? `<p class="takas-ozet">${ikon('yaprak', 'k')} Bu hafta takaslarla ${sayi(ht.kcal)} kcal kazandın</p>` : ''; })()}
       <p class="oo-alt">Lif <b>${sayi(t.l)}</b> / ${pl.lif} g, sodyum <b>${sayi(t.s)}</b> / ${sayi(pl.sodyum)} mg</p>
@@ -117,8 +157,7 @@ export function render(kok) {
         </div>` : ''}
       ${t.kayit ? (g?.tamam
         ? `<button class="dugme ikincil-d tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Gün tamamlandı, geri al</button>`
-        : `<button class="dugme hayalet tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Günü tamamla</button>
-           ${ipucu === 'tamamla' ? ipucuHtml('tamamla', kayit ? 'Hepsini yazınca dokun; özetin böyle tamamlanır.' : 'Hepsini yazınca dokun; harcaman böyle öğrenilir.') : ''}`) : ''}
+        : `<button class="dugme hayalet tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Günü tamamla</button>`) : ''}
     </section>`;
 
   const ramazan = ramazanMi(tarih);
@@ -130,30 +169,29 @@ export function render(kok) {
     // Denetim 8 / C12: öğün çubuğu yok, "408 / 528 kcal" yazısı yeter; bütçe aşılınca turuncu (1. haftada aşım rengi yok).
     // C16: boş öğünde tek söz "bütçe" (1. haftada da).
     const asim = !ogrenme && b > 0 && liste.length && top.k > b;
+    const isaret = sablonIsaret && aday?.ogun === o.id;
     return `
       <section class="kart ogun-kart${liste.length ? '' : ' bos'}" data-ogun-kart="${o.id}">
         <div class="ok-bas"><h2>${o.ad}</h2>
-          <span class="ok-top${asim ? ' asim' : ''}"${b > 0 && liste.length ? ` aria-label="${o.ad}: ${sayi(top.k)} / ${sayi(b)} kcal${asim ? ', bütçenin üstünde' : ''}"` : ''}>${liste.length || !b ? `<b>${sayi(top.k)}</b>` : ''}${b > 0 ? `${liste.length ? ' / ' : ''}${sayi(b)}` : ''}<span class="birim">kcal</span>${!liste.length && b > 0 ? '<small>bütçe</small>' : ''}</span>
-          <button class="ikon-dugme" data-menu="${o.id}" aria-label="${o.ad} seçenekleri">${ikon('daha', 'k')}</button></div>
+          <span class="ok-top${asim ? ' asim' : ''}"${b > 0 && liste.length ? ` aria-label="${o.ad}: ${sayi(top.k)} / ${sayi(b)} kcal${asim ? ', bütçenin üstünde' : ''}"` : ''}>${liste.length || !b ? `<b>${sayac('ogun-' + o.id, top.k)}</b>` : ''}${b > 0 ? `${liste.length ? ' / ' : ''}${sayi(b)}` : ''}<span class="birim">kcal</span>${!liste.length && b > 0 ? '<small>bütçe</small>' : ''}</span>
+          <button class="ikon-dugme ok-menu" data-menu="${o.id}"${isaret ? ' data-sablon-isaret' : ''} aria-label="${o.ad} seçenekleri${isaret ? ', şablon önerisi var' : ''}">${ikon('daha', 'k')}</button></div>
         ${(() => { const ps = planSlotu(tarih, o.id); return ps && !ps.kayitli ? `<div class="plan-satir">${ikon('kitap', 'k')}<span class="esnek"><span class="ikincil kucuk">Menünde</span> ${esc(slotOzet(ps.slot))}, ${sayi(slotKcal(ps.slot))} kcal</span><button class="dugme kucuk-d" data-plan-kaydet="${o.id}">Kaydet</button></div>` : ''; })()}
         ${!liste.length ? hizliCipler(tarih, o.id) : ''}
         ${liste.length ? `<div class="liste ok-liste">${liste.map((x) => `
-          <button class="liste-ogesi" data-kayit="${x.id}" data-ogun="${o.id}">
+          <button class="liste-ogesi" data-kayit="${x.id}" data-ogun="${o.id}">${satirFoto(x)}
             <span class="esnek"><b>${esc(x.ad)}</b><span>${x.por === 'hızlı' ? 'Hızlı kalori' : x.por === 'gram' ? `${sayi(x.g)} g` : `${porYaz(x.mik, x.por)}, ${sayi(x.g)} g`}</span></span>
             <span class="sag-deger">${sayi(x.k)}<span class="birim">kcal</span></span>
           </button>`).join('')}</div>` : ''}
         ${o.id === 'ara' ? nedenBlok(tarih) : ''}
         ${kayit ? '' : (() => { const tk = ogunTakasi(liste); return tk ? `<div class="takas-satir">${ikon('yaprak', 'k')}<span class="esnek">${esc(takasMetni(tk))}</span><button class="metin-dugme" data-takas="${tk.kalem.id}" data-ogun="${o.id}">Değiştir</button><button class="ikon-dugme" data-takas-gec="${tk.kalem.id}" data-ogun="${o.id}" aria-label="Bu öneriyi gizle">${ikon('kapat', 'k')}</button></div>` : ''; })()}
-        ${sablonOner(o)}
         <button class="dugme tonlu tam ok-ekle" data-ekle="${o.id}">${ikon('arti', 'k')}${ekleYazisi(o.ad)}</button>
       </section>`;
   }).join('');
 
   const menuKart = `
     <section class="kart genis menu-tanitim">
-      <div class="kart-bas">${ikon('kitap')}<h2>Ne yesem?</h2></div>
-      <p class="ikincil">${kayit ? `${MENULER.length} hazır menü, harcamana göre` : `${MENULER.length} hazır menü, hedefine göre`}</p>
-      ${tanitimTabaklari()}
+      <div class="mt-kapak" data-menuler>${tanitimTabaklari()}
+        <div class="mt-yazi"><h2>Ne yesem?</h2><p>${kayit ? `${MENULER.length} hazır menü, harcamana göre` : `${MENULER.length} hazır menü, hedefine göre`}</p></div></div>
       <button class="dugme tam" style="margin-top:var(--b-3)" data-menuler data-tur="menuler">${ikon('ogun', 'k')} Menülere bak</button>
       <div class="satir menu-ikili" style="gap:var(--b-2);margin-top:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-haftalik>${ikon('liste', 'k')} Haftalık menü</button>
@@ -219,9 +257,7 @@ export function render(kok) {
       return;
     }
     const m = e.target.closest('[data-menu]');
-    if (m) { ogunMenu(tarih, m.dataset.menu); return; }
-    const so = e.target.closest('[data-sablon-oner]');
-    if (so) { ipucuKapat('sablonOner'); sablonAdiAc(tarih, so.dataset.sablonOner); return; }
+    if (m) { ogunMenu(tarih, m.dataset.menu, { sablonOner: sablonIsaret && aday?.ogun === m.dataset.menu }); return; }
     const sb = e.target.closest('[data-sablon-ekle]');
     if (sb) {
       const t = sablonlar().find((x) => x.id === sb.dataset.sablonEkle);
@@ -245,7 +281,8 @@ export function render(kok) {
   // Denetim 8 / A7: şerit en sağa kayar; son gün (bugün ya da seçili günün 3 gün sonrası) en sağda, seçili gün görünür
   const ser = kok.querySelector('.gun-seridi');
   if (ser) ser.scrollLeft = ser.scrollWidth;
-  if (tarih === anahtar()) turKontrol('ogunler');
+  // 119/ogunler: tanıtım balonları (turKontrol) bu ekranda yok; ekran kendini anlatır, soru Mebran'a
+  canlandirOgunler(kok, tarih);
 }
 
 // Gün şeridi (R5): son 14 gün yatay çip; kayıtlı günde küçük nokta. Daha eskisi üstteki takvimden.
@@ -277,7 +314,7 @@ export function menuListesiAc(tarih) {
     baslik: 'Hazır menüler',
     sinif: 'tam-boy',
     icerik: `
-      <p class="ikincil">${pl.kayit ? `Her menü günlük harcamana (≈${sayi(hedef)} kcal) göre ölçeklenir.` : `Her menü senin günlük hedefine (${sayi(hedef)} kcal) ve öğün bütçelerine göre ölçeklenir.`} Yemediğini ekledikten sonra silebilir, porsiyonu değiştirebilirsin.</p>
+      <p class="ml-hedef">${ikon('alev', 'k')}${pl.kayit ? `Harcamana göre, ≈${sayi(hedef)} kcal` : `Hedefine göre, ${sayi(hedef)} kcal`}</p>
       <div class="cip-sira" data-turler></div>
       <div class="yigin" data-liste></div>`,
   });
@@ -339,7 +376,7 @@ function menuDetayAc(menu, tarih) {
       ${OGUNLER.map((og) => {
         const v = o.ogunler[og.id];
         if (!v) return '';
-        return `<div><p class="bolum-baslik">${og.ad}, ${sayi(v.k)} / ${sayi(v.butce)} kcal</p><div class="liste">${v.liste.map((x) => `
+        return `<div><p class="bolum-baslik md-bolum"><span>${og.ad}</span><span><b>${sayi(v.k)}</b> / ${sayi(v.butce)} kcal</span></p><div class="liste">${v.liste.map((x) => `
           <div class="liste-ogesi">${kucukFoto(x.besin.id)}<span class="esnek"><b>${esc(x.ad)}</b><span>${porYaz(x.mik, x.porAd)}, ${sayi(x.gram)} g</span></span><span class="sag-deger">${sayi(x.k)}<small>${ondalik(x.p)} g protein</small></span></div>`).join('')}</div></div>`;
       }).join('')}
       <div class="kart duz"><div class="satir arasi"><span class="ikincil">Toplam</span><b>${sayi(o.toplam)} kcal, ${sayi(Object.values(o.ogunler).reduce((a, v) => a + v.liste.reduce((b, x) => b + x.p, 0), 0))} g protein</b></div></div>
@@ -349,6 +386,7 @@ function menuDetayAc(menu, tarih) {
       <div class="yapiskan-alt"><button class="dugme tam" data-ekle-menu>${ikon('arti', 'k')} Bu menüyü ${tarih === anahtar() ? 'bugüne' : tarihYaz(tarih, true) + ' gününe'} ekle</button></div>`,
   });
   sayfa.querySelector('[data-ekle-menu]').onclick = () => {
+    const yedek = JSON.parse(JSON.stringify(gunOku(tarih)?.ogun || null));
     menuyuEkle(menu, tarih, hedef, s.profil);
     titret(20);
     kapat();
@@ -356,7 +394,8 @@ function menuDetayAc(menu, tarih) {
       // Menü listesi de açıksa onu da kapat.
       const arka = [...document.querySelectorAll('.sayfa-arka')].pop();
       arka?.querySelector('[data-kapat]')?.click();
-      bildir(`${menu.ad} eklendi, ${sayi(o.toplam)} kcal. Yemediklerini dokunup silebilirsin.`);
+      // 119/ogunler: açıklama cümlesi yerine Geri al (yemediğin kalemler satıra dokunup silinir)
+      bildir(`${menu.ad} eklendi, ${sayi(o.toplam)} kcal`, { geriAl: () => store.guncelle(() => { const g = gun(tarih); g.ogun = yedek || { kahvalti: [], ogle: [], aksam: [], ara: [] }; }) });
     }, 260);
   };
 }
@@ -376,15 +415,19 @@ function kayitPenceresi(tarih, ogun, kayit) {
   };
 }
 
-function ogunMenu(tarih, ogunId) {
+// sablonOner (Y5a, 119/ogunler): öğün 3. kez yazıldıysa "Şablon olarak kaydet" en üstte; menü açılınca işaret kapanır
+function ogunMenu(tarih, ogunId, { sablonOner = false } = {}) {
   const o = OGUNLER.find((x) => x.id === ogunId);
   const dun = gunEkle(tarih, -1);
+  if (sablonOner) ipucuKapat('sablonOner');
+  const sablonSatiri = (gunOku(tarih)?.ogun?.[ogunId] || []).length ? `<button class="secenek${sablonOner ? ' oneri-secenek' : ''}" data-k="sablon">${ikon('yildiz')}<div><b>${sablonOner ? sablonYazisi(o.ad) : 'Şablon olarak kaydet'}</b><span>“${VARSAYILAN_AD[ogunId]}” gibi; sonra tek dokunuşla eklersin</span></div></button>` : '';
   const { sayfa, kapat } = sayfaAc({
     baslik: o.ad,
     icerik: `<div class="secenekler">
+      ${sablonOner ? sablonSatiri : ''}
       <button class="secenek" data-k="dun">${ikon('kopya')}<div><b>Dünkü ${o.ad.toLocaleLowerCase('tr')} öğününü kopyala</b><span>${tarihYaz(dun)}</span></div></button>
       <button class="secenek" data-k="tarih">${ikon('kopya')}<div><b>Başka bir günden kopyala</b><span>Tarih seç</span></div></button>
-      ${(gunOku(tarih)?.ogun?.[ogunId] || []).length ? `<button class="secenek" data-k="sablon">${ikon('yildiz')}<div><b>Şablon olarak kaydet</b><span>“${VARSAYILAN_AD[ogunId]}” gibi; sonra tek dokunuşla eklersin</span></div></button>` : ''}
+      ${sablonOner ? '' : sablonSatiri}
       ${sablonlar(ogunId).length ? `<button class="secenek" data-k="sablonlar">${ikon('kitap')}<div><b>Şablonlarım</b><span>${sablonlar(ogunId).length} şablon, düzenle, sil</span></div></button>` : ''}
       <button class="secenek" data-k="hizli">${ikon('alev')}<div><b>Hızlı kalori ekle</b><span>Tahmini değerle</span></div></button>
       <button class="secenek" data-k="temizle">${ikon('sil')}<div><b>Öğünü temizle</b><span>Tüm kalemleri sil</span></div></button>
@@ -414,9 +457,14 @@ function hizliCipler(tarih, ogun) {
   const son = sonOgunler(tarih, ogun, 3).slice(0, 1); // K8: en yakın tek "… gibi" seçeneği
   if (!t.length && !son.length) return '';
   return `<div class="hizli-cipler">${son.map((x) => `
-      <button class="hizli-cip" data-son-ekle="${x.tarih}" data-ogun="${ogun}"><b>${ikon('kopya', 'k')} ${x.gunOnce === 1 ? 'Dünkü' : `${x.gunOnce} gün önceki`}</b><span>${esc(kisaOzet(x.kalemler))}</span><small>${sayi(x.k)} kcal</small></button>`).join('')}
+      <button class="hizli-cip" data-son-ekle="${x.tarih}" data-ogun="${ogun}">${cipFotolari(x.kalemler)}<b>${ikon('kopya', 'k')} ${x.gunOnce === 1 ? 'Dünkü' : `${x.gunOnce} gün önceki`}</b><span>${esc(kisaOzet(x.kalemler))}</span><small>${sayi(x.k)} kcal</small></button>`).join('')}
     ${t.map((x) => `
-      <button class="hizli-cip sablon" data-sablon-ekle="${x.id}" data-ogun="${ogun}"><b>${ikon('yildiz', 'k')} ${esc(x.ad)}</b><span>${esc(kisaOzet(x.kalemler))}</span><small>${sayi(kalemToplam(x.kalemler))} kcal</small></button>`).join('')}</div>`;
+      <button class="hizli-cip sablon" data-sablon-ekle="${x.id}" data-ogun="${ogun}">${cipFotolari(x.kalemler)}<b>${ikon('yildiz', 'k')} ${esc(x.ad)}</b><span>${esc(kisaOzet(x.kalemler))}</span><small>${sayi(kalemToplam(x.kalemler))} kcal</small></button>`).join('')}</div>`;
+}
+// 119/ogunler: "Dünkü" ve şablon çipinde öğünün ilk üç fotoğraflı kalemi üst üste (süs; içerik yazıda)
+function cipFotolari(kalemler = []) {
+  const u = [...new Set(kalemler.map((x) => x.fid && fotoK(x.fid)).filter(Boolean))].slice(0, 3);
+  return u.length ? `<span class="hc-fotolar" aria-hidden="true">${u.map((x) => `<span class="kf">${fotoImg(x)}</span>`).join('')}</span>` : '';
 }
 
 function sablonAdiAc(tarih, ogun) {
