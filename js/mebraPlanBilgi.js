@@ -4,8 +4,10 @@
 // Güvenlik sınırları anlatılır, gevşetilmez: taban E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30 (yoğun mod: açık
 // ≤ 1250 kcal ve ≤ %40, taban yine aynı; kullanıcı kararı 11 Aralık). HOMA-IR hesabı mebraPlan.homaIr niyetindedir.
 import { KILAVUZ, KURUMLAR, ALANLAR, konuEkle } from './mebraBilgi.js';
+// Var olan kılavuz sayısının üzerine yazılmaz (119/bilgi ile aynı anahtarlar: taban, açık); yalnız eksik olan eklenir
+function kilavuzaEkle(o) { for (const [k, v] of Object.entries(o)) if (!(k in KILAVUZ)) KILAVUZ[k] = v; }
 
-Object.assign(KILAVUZ, {
+kilavuzaEkle({
   proteinKayip: { deger: 1.2, ust: 1.6, birim: 'g/kg', kaynak: 'Leidy HJ ve ark., Am J Clin Nutr 2015;101:1320S; Morton RW ve ark., Br J Sports Med 2018;52:376; ISSN 2017 protein görüşü' },
   tabanErkek: { deger: 1500, birim: 'kcal/gün', kaynak: 'Kiloa güvenlik tabanı; NIH NHLBI 1998 (çok düşük kalorili diyet yalnız hekim gözetiminde)' },
   tabanKadin: { deger: 1200, birim: 'kcal/gün', kaynak: 'Kiloa güvenlik tabanı; NIH NHLBI 1998 (çok düşük kalorili diyet yalnız hekim gözetiminde)' },
