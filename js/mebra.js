@@ -271,6 +271,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   { const x = A.ruhNiyeti(v, baglam); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 1.17 ruh hâli
+  if (!(p.yemeSinyali >= ESIK)) { const x = EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, [...new Set(tumTablolar(s).map((t) => t.marka))]) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 118/eylem
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
@@ -288,6 +289,17 @@ export function anla(metin, baglam = {}, s = store.get()) {
     const mekan = mekanBul(v.n, { gevsek: baglam.bekleyen === 'disarida' && v.t.length <= 3 });
     if (gecmis ? mekan : (mekan || disaridaCumlesi(v.n))) return sonuc_('disarida', { mekan, takip: false, gecmis });
   }
+  // ==== 118/sorular ====
+  // Örnek ve hazır sorular (js/mebraSorular.js) yanlış niyete düşmesin: "Ne pişireyim?" Pişi tarifini açıyordu, "Ne zaman
+  // tartılmalıyım?" beden takvimine, "Hareket nasıl eklenir?" bilinmeyene, "Hedefimi nasıl değiştiririm?" hedef tarihine gidiyordu.
+  {
+    const yon = (n) => ({ niyet: n, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman });
+    if (/^(peki |bugun |aksama |ogleye |aksam |ogle )?ne (pisireyim|pisirsem|pisirelim|pisirebilirim)( bugun| aksama| ogleye)?$/.test(v.n)) return yon('tarifOner');
+    if (/(^| )(ne zaman|kac kez|kac kere|ne siklikla|hangi saatte|haftada kac) tartil/.test(v.n)) return yon('rehberTarti');
+    if (/(^| )(hareket|hareketi|egzersiz|egzersizi|spor|sporu|yuruyus|yuruyusu|antrenman|antrenmani) (nasil|nereden) (eklenir|eklerim|girilir|girerim|yazarim|yazilir)( |$)/.test(v.n)) return yon('rehberHareket');
+    if (/(^| )(hedefimi|hedefi|hedef kilomu|ismimi|adimi|temayi) (nasil|nereden) (degistiririm|degistirilir|degistirebilirim)( |$)/.test(v.n)) return yon('rehberAyar');
+  }
+  // ==== /118/sorular ====
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
   if (/(^| )baska (tur|cesit)/.test(v.n)) return sonuc_('tarifBaska', { turSor: true });
@@ -1515,6 +1527,14 @@ const CEVAP = {
 Object.assign(CEVAP, A.HEDEF_CEVAP, A.RUH_CEVAP);
 Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu', ruhSor: 'gun', ruhKaydi: 'gun', ruhOzet: 'gun' });
 Object.assign(ORNEK, A.HEDEF_ORNEK, A.RUH_ORNEK);
+// ==== 118/eylem ====
+// Uygulama asistanı eylemleri (js/mebraEylem.js): su, tartı, ölçü, öğün, ayarlar, oruç, gezinme, toplu sorgular. Veri
+// değiştiren her eylem onay kartıyla gelir (w.tip 'eylemOnay'); yazma yalnız kartta "Onayla" ile, "Geri al" ile döner.
+import * as EY from './mebraEylem.js';
+Object.assign(CEVAP, { eylem: (s, a, X) => EY.eylemCevabi(s, a.eylem, X) || C('Bunu yapamadım.') });
+Object.assign(ALAN, { eylem: 'eylem' });
+Object.assign(ORNEK, { eylem: '2 bardak su ekle' });
+// ==== 118/eylem sonu ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı

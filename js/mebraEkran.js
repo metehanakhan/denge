@@ -15,6 +15,7 @@ import * as C from './mebraCanli.js';
 import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebraCanli.js';
 import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
+import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -145,6 +146,7 @@ function kur() {
   const mik = kok.querySelector('[data-mb-mik]');
   const diger = kok.querySelector('[data-diger]');
   let mesgul = false, kapaniyor = false, katmanKapat = null, sonCipler = [], hedef = 'kahraman';
+  const rehber = rehberKur({ kok, form, sor: (m) => sor(m), mesgulMu: () => mesgul || kapaniyor }); // 118/sorular
   const oturum = new Map(); // mesaj kimliği → { soru, baglamOnce } (bu açılışta sorulanlar; "başka türlü söyle")
 
   // Durum satırı: düz metin, parça listesi (ara noktayla) ya da varsayılan rozet; pişirmede "Pişirme · 2/5" kalır
@@ -256,7 +258,7 @@ function kur() {
     kartlar.forEach((o, i) => on.append(oneriKarti(o, i === 0 || (i === kartlar.length - 1 && kartlar.length % 2 === 0))));
     // 1.17 akşam sorusu: ruh hâli, beş seçenek çip olarak (kelimeyle)
     if (k.ruhSoru) kar.append(el('p', 'mb-kar-ozet', k.ruhSoru.metin));
-    kar.append(rozet, on);
+    kar.append(rozet, on, rehber.giris()); // 118/sorular: "Ne sorabilirim?"
     akisIc.append(kar);
     cipler(ruhCipleri(k));
   }
@@ -597,10 +599,13 @@ function kur() {
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
     isaretBitir(mini);
     if (c.kayit && c.kayit.tip !== 'ders') titret(12); // görülen ders kaydı veri değil; titreşmez
-    if (RUH[c.tepki]) T.antik(RUH[c.tepki]);
+    T.tepkiGoster(c.tepki, { ciddi, niyet: c.niyet, hareket: RUH[c.tepki] }); // 118/hareket: ifade + hareket
     await bekle(650);
     T.yuz('bos'); T.kirp();
-    if (c.baglam?.bekleyen) cipler(c.ciplar || []); else akilliCipler(c.ciplar || []);
+    // 118/sorular takip soruları cevabın çipleriyle birleşir; hazır soru değilse aynı dizi döner ve akıllı sıralanır (118/ekran)
+    const cl = c.ciplar || [];
+    const tk = rehber.cevapSonrasi(metin, cl);
+    if (c.baglam?.bekleyen || tk !== cl) cipler(tk); else akilliCipler(tk);
     kaydir();
     mesgul = false; T.T.mesgul = false;
   }
@@ -659,6 +664,7 @@ function kur() {
       case 'foto': import('./fotoEkran.js').then((m) => m.kameraAc({ sirali: true })); break;
       case 'hatirlatma': import('./views/daha.js').then((m) => m.hatirlatmaAc()); break;
       case 'git': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.rota)); break;
+      case 'altSayfa': await kapat(); import('./mebraEylem.js').then((m) => m.altSayfaAc(e.alt)); break; // 118/eylem: Araçlar ve ayarlar altındaki sayfa
       case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'daha' : 'ogunler')); break;
       case 'bedenKartlari': B().then((m) => m.bedenAsistaniAc({ tur })); break;
       case 'temizle': temizle(); break;
@@ -726,6 +732,7 @@ function kur() {
     kok.remove();
     kilitBirak(); pisirDurum = null; document.removeEventListener('visibilitychange', gorunurluk);
     menuKapat(); okur?.birak(); if (dinliyorMu()) sesleYaz(mik, girdi, () => {});
+    import('./mebraEylem.js').then((m) => m.geriBellegiBosalt()).catch(() => {}); // 118/eylem: "Geri al" sohbet kapanınca biter
     document.body.classList.remove('mebra-acik');
     dinle();
     ekran = null;
