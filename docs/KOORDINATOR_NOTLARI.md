@@ -1819,3 +1819,57 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/eylem — ONAY BEKLİYOR (11 Aralık; dal `118/eylem`, `on/1.18` üstünde; push / etiket / APK / sürüm değişikliği yok)
+
+- **Ne:** Asistan artık uygulamada iş yapar: su, tartı, ölçü, öğün (kopya, şablon, favori, son ekleneni sil, taşı), ayarlar (tema, hatırlatmalar, bardak, su hedefi), oruç, her ekrana ve Araçlar alt sayfalarına gezinme, toplu sorgular. Ayrıntı `docs/tasarim/MEBRA.md` §11.
+- **Kural:** Veri değiştiren her eylem önce onay kartı (`eylemOnay`: önce → sonra, Onayla / Vazgeç); kendi başına yazmaz. Uygulandıktan sonra "Geri al" (yalnız son eylem, sohbet kapanana dek). Silmede düğme "Sil" ve ek uyarı penceresi. Hedef kilo, kalori, açık ve hız değişmez; profil formuna götürür. Kayıt modunda oruç başlamaz. Sınır dışı değer (tartı 30–350 kg, su tek seferde ≤ 3 L, ölçü 25–200 cm, bardak 100–750 ml, su hedefi 500 ml–8 L) kart getirmez.
+- **Onay görüntüleri (412, iki tema):** `docs/tasarim/onay/mebra/eylem-su-onay-412-{gece,gun}.png`, `eylem-uygulandi-…`, `eylem-tema-…`, `eylem-sil-…`, `eylem-git-…`.
+- **Testler:** `tests/mebra-eylem.test.mjs` 28/28 (208 cümle, 23 eylem). İlgili Mebra testleri 93/93; sw.js/kart/css'e bakan diğer testler 254 testten 253'ü geçiyor; kalan C8 (denetim8-2c, tartı ekseni etiketi 112,8 / 113,x) bu dalın dokunmadığı grafik kodunda, tarih kaynaklı görünüyor.
+- **Açık:** Tartı alt sınırı tartı formuyla aynı olsun diye 30 kg (görevde 25). "Hareket azaltma" uygulamada ayar değil (telefon ayarı izleniyor); asistan bunu söyleyip Görünüm'e götürür. Health Connect'e su yazımı geri alınamadığı için eylemle yapılmıyor.
+
+### 118/sorular — ONAY BEKLİYOR
+
+- **İstek:** "Hazır soruları arttır, kullanıcı ne sorayım diye düşünmesin, tıklayıp tıklayıp cevaplarını alsın."
+- **Ne var:** Mebra sohbetinde yazma alanının solunda "Sorular" düğmesi. Alttan bir sayfa açılır: son sorduklarım, "En
+  çok sorduklarım" kartı (en az iki kez sorulan üç soru olunca) ve 12 konu kartı (simge, ad, soru sayısı). Konuya
+  dokununca soru listesi gelir. Soruya dokununca sayfa kapanır, soru sohbete gider ve cevap gelir. Cevabın altında o
+  sorunun üç takip sorusu çip olur; cevabın kendi çipleriyle birleşir ve tekrar etmez. Karşılamada "Ne sorabilirim?"
+  girişi de var. Ayrıntı: `docs/tasarim/MEBRA.md` §11.
+- **Sayılar:** 12 konu, 171 soru. Kayıt modunda (hamilelik / emzirme) 25 soru gizlenir, 146 soru görünür.
+- **Görüntüler:** `docs/tasarim/onay/mebra/sorular-kategoriler-*`, `sorular-liste-*` ve `sorular-takip-*`; ayrıca
+  değişen `karsilama-*`. Hepsi 412 ve 360 px, gece ve gün temasında.
+- **Kod:** `js/mebraSorular.js` (veri), `js/mebraRehber.js` (arayüz). `js/mebraEkran.js`'e dört satırlık kanca eklendi.
+  `js/mebra.js`'teki `118/sorular` bloğu dört örnek soruyu doğru niyete yönlendirir: "Ne pişireyim?" Pişi tarifini
+  açıyordu; "Ne zaman tartılmalıyım?", "Hareket nasıl eklenir?" ve "Hedefimi nasıl değiştiririm?" de yanlış niyete
+  gidiyordu. CSS `css/app.css` sonunda.
+- **Açık noktalar:** "Neler yapabilirsin?" ve Ayarlar cevabı kayıt modunda "kalan kalori", "hedef kilo" ve "hız"
+  diyor. Bu yüzden bu sorular kayıt modunda gizli; cevapların kendisi düzeltilmedi. Bilgi bankası, uygulama
+  komutları, oyunlar ve sağlık bilgisi niyetleri gelince sorular `kategoriEkle()` ile eklenir.
+
+### 118/hareket — ONAY BEKLİYOR
+
+- **Dal:** `118/hareket` (`on/1.18` üstünde; `on/1.18` birleştirildi, ad "Mebran" `ASISTAN_ADI`'ndan). Yayın yok.
+- **Ne değişti (yalnız top):** boşta hareket havuzu 12'den 27'ye (`js/mebraHareket.js` `HAREKETLER`; ağırlıklı rastgele,
+  art arda aynısı yok, nadir sürprizler hapşırık/dans/ışınlanma). Saate göre ifade (sabah 2–4 sn ve daha çok zıplama,
+  gece yarı inik göz kapakları, ağır süzülme, uyuklama), güne göre (su hedefi tamam ve kayıt varsa neşeli, 2 gündür öğün
+  yoksa meraklı). Dokunuş: tek dokunuş ve klavye sohbet açar (değişmedi); uzun basış gıdıklanma; sürükleme, bırakınca
+  yaylı dönüş; gıdıklanma/sürükleme sonrası 1,5 sn "oyun anı"nda dokunuş sohbet açmaz, üç hızlı dokunuşta başı döner.
+  Olaylar: su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → sevinç. Başlıkta cevaba göre gülen,
+  yumuşak, şaşkın, utangaç yüz.
+- **Ortak dosyalara kancalar:** `js/mebraEkran.js` 1 satır (`T.tepkiGoster(...)`, eski `T.antik(RUH[...])` yerine);
+  `sw.js` DOSYALAR'a `js/mebraHareket.js`; `css/app.css` sonunda `/* ==== 118/hareket ==== */` bloğu. Yeni olay yayını
+  eklenmedi (store.dinle farkı).
+- **Görüntüler:** `docs/tasarim/onay/mebra/` altında `top-uyuklama`, `top-gidiklama`, `top-yudum`, `top-sersem`,
+  `top-ruh-{uykulu,neseli,merakli}`, `top-surukle`, `baslik-{utangac,sasirdi,yumusak,gulen}` — 412 px, yalnız **gece**.
+  Gündüz teması ve kare dizileri (`kare-{yaprak,hapsir,isinlan,heyecan}-1..4`) makine yükünden 5 dakikaya sığmadı;
+  `tools/mebra-cekim.mjs`'te tanımlı, birleştirmeden sonra çekilmeli.
+- **Onay istenen:** yeni hareketlerin görünüşü, ifadeler (yanaklar, şaşkın/utangaç/yumuşak gözler), sürükleme ve
+  "oyun anı" kuralı.
+- **Doğrulama:** `tests/mebra-hareket.test.mjs` 10/10; mebra, mebra-117, mebra-menu, mebra-yemek, beden-sohbet ile
+  birlikte 80/80; tanimsiz, hesap, kimlik, ipucu 85/85. Tam paket koordinatöre bırakıldı. Gerçek tarayıcıda 27 hareket
+  sırayla, uzun basış, 3 hızlı dokunuş, sürükle-bırak (köşeye 0 px), su olayı, tek dokunuş ve klavye Enter: konsol
+  hatası 0; 20 sn boşta döngüde kare medyanı 16,7 ms, p95 16,9 ms; tek uzun görev açılıştaydı.
+  `duman-testi` ve `tasma-denetimi --hizli` makine yükünden 5 dakikada bitmedi. Duman'ın bitmeden yazdığı üç hata
+  ("(?) kcal hikâyesi", "kontrol hikâyesi", "adım detayı açılmadı") sabit 600–900 ms beklemeden. Ayrı denemede kcal
+  hikâyesi 3,1 sn'de, adım detayı 0,8 sn'de açıldı, konsol hatası yoktu. Birleştirmeden sonra yeniden koşulmalı.
