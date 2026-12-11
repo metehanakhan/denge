@@ -391,3 +391,73 @@ export function enCokSorulanlar(k, d = {}, n = 8) {
     .map(([m]) => soruBul(m)).filter((x) => gorunurMu(x, d)).map((x) => x.m).slice(0, n);
 }
 export const soruSayisi = (d) => gorunurKategoriler(d).reduce((a, k) => a + k.sorular.length, 0);
+
+// ==== 119/bilgi: genişletilmiş bilgi bankası hazır soruları (js/mebraBilgiEk.js; dört yeni kategori, "Oyun ve görüşme"nin önünde) ====
+// Kilo verme odaklı sorular kayıt modunda gizli ('kilo'); diğerleri görünür (cevapları kayıt modunda ky metniyle gelir).
+// Her kategoride kayıt modunda en az dört görünür soru kalır (gizli sorunun takipleri aynı kategoriden tamamlanır).
+kategoriEkle({ id: 'turkMutfagi', ad: 'Türk mutfağı', simge: 'yemek', once: 'etkilesim', sorular: [
+  S('Lahmacun diyette yenir mi?', 'bilgi', ['Pide diyette yenir mi?', 'Hangi kebap daha hafif?', 'Döner diyette yenir mi?'], 'kilo'),
+  S('Pide diyette yenir mi?', 'bilgi', ['Lahmacun diyette yenir mi?', 'Mantı diyette yenir mi?', 'Hangi kebap daha hafif?'], 'kilo'),
+  S('Döner diyette yenir mi?', 'bilgi', ['Hangi kebap daha hafif?', 'Lahmacun diyette yenir mi?', 'Köfteyi nasıl hafif yaparım?'], 'kilo'),
+  S('Hangi kebap daha hafif?', 'bilgi', ['Döner diyette yenir mi?', 'Köfteyi nasıl hafif yaparım?', 'Mantı diyette yenir mi?'], 'kilo'),
+  S('Köfteyi nasıl hafif yaparım?', 'bilgi', ['Yağsız kıyma nasıl seçilir?', 'Hangi kebap daha hafif?', 'Mantı diyette yenir mi?'], 'kilo'),
+  S('Mantı diyette yenir mi?', 'bilgi', ['Köfteyi nasıl hafif yaparım?', 'Kuru fasulye pilav ağır mı?', 'Baklava diyette yenir mi?'], 'kilo'),
+  S('Kuru fasulye pilav ağır mı?', 'bilgi', ['Mantı diyette yenir mi?', 'Hangi peynir daha hafif?', 'Köfteyi nasıl hafif yaparım?']),
+  S('Hangi peynir daha hafif?', 'bilgi', ['Günde kaç zeytin yiyebilirim?', 'Menemen diyette yenir mi?', 'Sütlaç diyette yenir mi?']),
+  S('Günde kaç zeytin yiyebilirim?', 'bilgi', ['Hangi peynir daha hafif?', 'Menemen diyette yenir mi?', 'Kuru fasulye pilav ağır mı?']),
+  S('Menemen diyette yenir mi?', 'bilgi', ['Hangi peynir daha hafif?', 'Günde kaç zeytin yiyebilirim?', 'Baklava diyette yenir mi?'], 'kilo'),
+  S('Baklava diyette yenir mi?', 'bilgi', ['Sütlaç diyette yenir mi?', 'Evde tatlıyı nasıl hafifletirim?', 'Mantı diyette yenir mi?'], 'kilo'),
+  S('Sütlaç diyette yenir mi?', 'bilgi', ['Baklava diyette yenir mi?', 'Evde tatlıyı nasıl hafifletirim?', 'Hangi peynir daha hafif?'], 'kilo'),
+  S('Evde tatlıyı nasıl hafifletirim?', 'bilgi', ['Baklava diyette yenir mi?', 'Sütlaç diyette yenir mi?', 'Yağsız kıyma nasıl seçilir?']),
+  S('Yağsız kıyma nasıl seçilir?', 'bilgi', ['Köfteyi nasıl hafif yaparım?', 'Evde tatlıyı nasıl hafifletirim?', 'Hangi kebap daha hafif?']),
+] });
+kategoriEkle({ id: 'aliskanlik', ad: 'Alışkanlık ve motivasyon', simge: 'bugun', once: 'etkilesim', sorular: [
+  S('Tetikleyici nedir?', 'bilgi', ['Televizyon karşısında atıştırıyorum', 'Yeme isteği ne kadar sürer?', 'Farkındalıkla yemek nedir?']),
+  S('Televizyon karşısında atıştırıyorum', 'bilgi', ['Farkındalıkla yemek nedir?', 'Tetikleyici nedir?', 'Akşam rutini nasıl olmalı?']),
+  S('Yeme isteği ne kadar sürer?', 'bilgi', ['Tetikleyici nedir?', 'Kendime kızıyorum', 'Farkındalıkla yemek nedir?']),
+  S('Farkındalıkla yemek nedir?', 'bilgi', ['Açlık ölçeği nedir?', 'Yeme isteği ne kadar sürer?', 'Televizyon karşısında atıştırıyorum']),
+  S('Açlık ölçeği nedir?', 'bilgi', ['Farkındalıkla yemek nedir?', 'Tetikleyici nedir?', 'Sabah rutini nasıl olmalı?']),
+  S('Kendime kızıyorum', 'bilgi', ['Mükemmel olmak zorunda mıyım?', 'Yeme isteği ne kadar sürer?', 'Alışkanlık zinciri nedir?']),
+  S('Mükemmel olmak zorunda mıyım?', 'bilgi', ['Kendime kızıyorum', 'Alışkanlık zinciri nedir?', 'Sabah rutini nasıl olmalı?']),
+  S('Alışkanlık zinciri nedir?', 'bilgi', ['Sabah rutini nasıl olmalı?', 'Akşam rutini nasıl olmalı?', 'Mükemmel olmak zorunda mıyım?']),
+  S('Sabah rutini nasıl olmalı?', 'bilgi', ['Akşam rutini nasıl olmalı?', 'Alışkanlık zinciri nedir?', 'Açlık ölçeği nedir?']),
+  S('Akşam rutini nasıl olmalı?', 'bilgi', ['Sabah rutini nasıl olmalı?', 'Televizyon karşısında atıştırıyorum', 'Alışkanlık zinciri nedir?']),
+  S('İkramlara nasıl hayır derim?', 'bilgi', ['Kendime kızıyorum', 'Tetikleyici nedir?', 'Mükemmel olmak zorunda mıyım?']),
+  S('Kiloyu nasıl korurum?', 'bilgi', ['Yo-yo etkisi nedir?', 'Tartı dışı ilerleme nedir?', 'Kendime kızıyorum'], 'kilo'),
+  S('Yo-yo etkisi nedir?', 'bilgi', ['Kiloyu nasıl korurum?', 'Tartı dışı ilerleme nedir?', 'Mükemmel olmak zorunda mıyım?'], 'kilo'),
+  S('Tartı dışı ilerleme nedir?', 'bilgi', ['Kiloyu nasıl korurum?', 'Yo-yo etkisi nedir?', 'Kendime kızıyorum'], 'kilo'),
+] });
+kategoriEkle({ id: 'egzersiz', ad: 'Egzersiz', simge: 'hareket', once: 'etkilesim', sorular: [
+  S('Yürüyüşe nasıl başlarım?', 'bilgi', ['Tempolu yürüyüş nedir?', 'Adımımı nasıl artırırım?', 'Haftalık egzersiz programı']),
+  S('Tempolu yürüyüş nedir?', 'bilgi', ['Yürüyüşe nasıl başlarım?', 'Nabız bölgeleri nedir?', 'Esneme hareketleri nasıl yapılır?']),
+  S('Adımımı nasıl artırırım?', 'bilgi', ['NEAT nedir?', 'Yürüyüşe nasıl başlarım?', 'Masa başında hangi hareketler?']),
+  S('NEAT nedir?', 'bilgi', ['Adımımı nasıl artırırım?', 'Masa başında hangi hareketler?', 'Yürüyüşe nasıl başlarım?']),
+  S('Masa başında hangi hareketler?', 'bilgi', ['NEAT nedir?', 'Esneme hareketleri nasıl yapılır?', 'Squat nasıl yapılır?']),
+  S('Squat nasıl yapılır?', 'bilgi', ['Şınav nasıl çekilir?', 'Evde tam vücut antrenmanı', 'Köprü hareketi nasıl yapılır?']),
+  S('Şınav nasıl çekilir?', 'bilgi', ['Squat nasıl yapılır?', 'Köprü hareketi nasıl yapılır?', 'Evde tam vücut antrenmanı']),
+  S('Köprü hareketi nasıl yapılır?', 'bilgi', ['Bel ağrısında hangi egzersiz?', 'Squat nasıl yapılır?', 'Esneme hareketleri nasıl yapılır?']),
+  S('Evde tam vücut antrenmanı', 'bilgi', ['Squat nasıl yapılır?', 'Şınav nasıl çekilir?', 'Haftalık egzersiz programı']),
+  S('Haftalık egzersiz programı', 'bilgi', ['Evde tam vücut antrenmanı', 'Yürüyüşe nasıl başlarım?', 'Kardiyo mu ağırlık mı?']),
+  S('Kardiyo mu ağırlık mı?', 'bilgi', ['Haftalık egzersiz programı', 'Nabız bölgeleri nedir?', 'Evde tam vücut antrenmanı']),
+  S('Nabız bölgeleri nedir?', 'bilgi', ['Tempolu yürüyüş nedir?', 'Kardiyo mu ağırlık mı?', 'Egzersizi ne zaman bırakmalıyım?']),
+  S('Esneme hareketleri nasıl yapılır?', 'bilgi', ['Masa başında hangi hareketler?', 'Köprü hareketi nasıl yapılır?', 'Bel ağrısında hangi egzersiz?']),
+  S('Bel ağrısında hangi egzersiz?', 'bilgi', ['Köprü hareketi nasıl yapılır?', 'Esneme hareketleri nasıl yapılır?', 'Egzersizi ne zaman bırakmalıyım?']),
+  S('Egzersizi ne zaman bırakmalıyım?', 'bilgi', ['Bel ağrısında hangi egzersiz?', 'Nabız bölgeleri nedir?', 'Yürüyüşe nasıl başlarım?']),
+] });
+kategoriEkle({ id: 'guvenliKilo', ad: 'Güvenlik ve sınırlar', simge: 'saglik', once: 'etkilesim', sorular: [
+  S('Haftada kaç kilo vermek sağlıklı?', 'bilgi', ['Hızlı kilo vermenin zararları neler?', 'Uygulamanın güvenlik sınırları neler?', 'İlk ay ne beklemeliyim?'], 'kilo'),
+  S('Hızlı kilo vermenin zararları neler?', 'bilgi', ['Çok düşük kalorili diyet zararlı mı?', 'Haftada kaç kilo vermek sağlıklı?', 'Diyette halsizlik normal mi?'], 'kilo'),
+  S('Çok düşük kalorili diyet zararlı mı?', 'bilgi', ['Uygulamanın güvenlik sınırları neler?', 'Hızlı kilo vermenin zararları neler?', 'Moda diyetler işe yarar mı?'], 'kilo'),
+  S('Uygulamanın güvenlik sınırları neler?', 'bilgi', ['Haftada kaç kilo vermek sağlıklı?', 'Çok düşük kalorili diyet zararlı mı?', 'Diyete başlamadan doktora gitmeli miyim?'], 'kilo'),
+  S('Diyete başlamadan doktora gitmeli miyim?', 'bilgi', ['Uygulamanın güvenlik sınırları neler?', 'Hastalık kilo vermeyi engeller mi?', 'Diyette halsizlik normal mi?']),
+  S('Diyette halsizlik normal mi?', 'bilgi', ['Saç dökülmesi neden olur?', 'Çok düşük kalorili diyet zararlı mı?', 'Diyete başlamadan doktora gitmeli miyim?'], 'kilo'),
+  S('Saç dökülmesi neden olur?', 'bilgi', ['Diyette halsizlik normal mi?', 'Hızlı kilo vermenin zararları neler?', 'Hastalık kilo vermeyi engeller mi?']),
+  S('Hastalık kilo vermeyi engeller mi?', 'bilgi', ['Diyete başlamadan doktora gitmeli miyim?', 'Biraz kilo vermek işe yarar mı?', 'Haftada kaç kilo vermek sağlıklı?'], 'kilo'),
+  S('Biraz kilo vermek işe yarar mı?', 'bilgi', ['Haftada kaç kilo vermek sağlıklı?', 'İlk ay ne beklemeliyim?', 'Hızlı verilen kilo geri gelir mi?'], 'kilo'),
+  S('İlk ay ne beklemeliyim?', 'bilgi', ['Glikojen nedir?', 'Haftada kaç kilo vermek sağlıklı?', 'Biraz kilo vermek işe yarar mı?'], 'kilo'),
+  S('Glikojen nedir?', 'bilgi', ['İlk ay ne beklemeliyim?', 'Tuzlu yedim, tartı arttı', 'Hızlı verilen kilo geri gelir mi?']),
+  S('Tuzlu yedim, tartı arttı', 'bilgi', ['Glikojen nedir?', 'İlk ay ne beklemeliyim?', 'Moda diyetler işe yarar mı?']),
+  S('Hızlı verilen kilo geri gelir mi?', 'bilgi', ['Biraz kilo vermek işe yarar mı?', 'Moda diyetler işe yarar mı?', 'Haftada kaç kilo vermek sağlıklı?'], 'kilo'),
+  S('Moda diyetler işe yarar mı?', 'bilgi', ['Çok düşük kalorili diyet zararlı mı?', 'Hızlı verilen kilo geri gelir mi?', 'Hızlı kilo vermenin zararları neler?'], 'kilo'),
+] });
+// ==== /119/bilgi ====

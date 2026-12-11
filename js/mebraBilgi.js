@@ -16,6 +16,8 @@ import { sadelestir, kokEslesir } from './bedenSohbet.js';
 import { plan, bmr, bki, bkiSinif, bkiKilo, belBoy, belKalca, vucutYagi, yagDurumu, referansKilo, suHedefi, kayitModu, AKTIVITE, SU_AYAR, KCAL_KG,
   bmrHarrisBenedict, bmrKatchMcArdle, bmrCunningham, trend, sonOlcumler } from './calc.js';
 import { sayi, ondalik } from './ui.js';
+// 119/bilgi: genişletilmiş konular ayrı dosyada (js/mebraBilgiEk.js); burada yalnız birleştirilir
+import { EK_KONULAR, KILAVUZ_EK, KURUMLAR_EK, ALANLAR_EK } from './mebraBilgiEk.js';
 
 // ---------- 1. Kılavuz sayıları (her biri kaynaklı; metinlerde yalnız buradan) ----------
 export const KILAVUZ = {
@@ -168,13 +170,15 @@ export function bilgiKarari(n, p = {}, { gec = false, esik = 3 } = {}) {
 // ---------- 4. Cevap ----------
 const secim = (l, i) => (Array.isArray(l) ? l[Math.abs(i) % l.length] : l);
 // Konunun metni (kayıt modu ve kalıp sırası dahil). i: kalıp seçimi (X.sec yerine sayaç). Döner { metin, kaynak, … }
-export function bilgiCevabi(id, s, { i = 0, sec = null } = {}) {
+export function bilgiCevabi(id, s, { i = 0, sec = null, detay = false } = {}) {
   const x = konu(id);
   if (!x) return null;
   const h = yardimci(s);
   let m;
   if (h.kayit && x.ky !== undefined) m = x.ky === 0 ? KAYIT_GENEL : typeof x.ky === 'function' ? x.ky(h) : x.ky;
   else m = typeof x.c === 'function' ? x.c(h) : x.c;
+  // 119/bilgi: "daha fazla anlat" ayrıntısı (d); kayıt modunda ky tanımlıysa verilmez
+  if (detay && !(m = x.d && !(h.kayit && x.ky !== undefined) ? (typeof x.d === 'function' ? x.d(h) : x.d) : null)) return null;
   const metin = Array.isArray(m) && sec ? sec(m) : secim(m, i);
   const satirlar = typeof x.satir === 'function' && !(h.kayit && x.ky !== undefined) ? x.satir(h) : null;
   return { id: x.id, alan: x.alan, alanAd: ALANLAR[x.alan] || 'Bilgi', metin, kaynak: x.kaynak, cip: x.cip || [], e: x.e || null, tibbi: !!x.tibbi, satirlar, kalipSayisi: Array.isArray(m) ? m.length : 1 };
@@ -765,6 +769,7 @@ const K_UYKU = [
     c: 'Yatmadan hemen önce ağır ve yağlı yemek mide yanmasına ve bölünen uykuya yol açabilir. Acıktıysan küçük bir kase yoğurt, bir bardak süt ya da bir meyve hafif ve uyku dostudur. Akşam yemeğini yatmadan birkaç saat önce bitirmek en rahatıdır.',
     cip: ['Gece yemek kilo aldırır mı?', 'Gece acıkıyorum'], kaynak: 'CDC, Tips for Better Sleep; Kinsey AW, Ormsbee MJ, Nutrients 2015;7:2648' },
   { id: 'gece-acikma', alan: 'uyku', k: [['gece acikiyorum', 18], ['gece kalkip yiyorum', 19], ['gece buzdolabi', 18], ['geceleri aciktim', 17], ['gece atistirma', 18], ['gece yarisi', 15]],
+    birak: /(ne atistir|ne yesem|ne yiyeyim|ne yiyebilirim)/,
     c: 'Gece acıkmanın en sık nedeni gün içinde az yemek, özellikle kahvaltı ve öğlede yetersiz protein. Gün içindeki öğünlerine protein ve lif ekle, akşam yemeğini doyurucu yap. Gece kalkıp yemek sık oluyor ve kontrol edemiyorsan bunu doktorunla konuş.',
     cip: ['Proteini öğünlere nasıl dağıtayım?', 'Yatmadan önce ne yenir?'], kaynak: 'Leidy HJ ve ark., Am J Clin Nutr 2015;101:1320S (protein ve tokluk)' },
   { id: 'vardiya', alan: 'uyku', k: [['gece calisiyorum', 18], ['vardiyali', 16], ['nobetteyim', 15], ['nobet tutuyorum', 17], ['gece vardiya', 18], ['gece mesaisi', 17]],
@@ -1012,3 +1017,8 @@ const K_EK = [
     cip: ['Yarının menüsü', 'Ucuz ve sağlıklı beslenme'], kaynak: 'USDA MyPlate, Healthy Eating on a Budget (planla, al, hazırla); USDA FSIS, Leftovers and Food Safety' },
 ];
 konulariKur([...FORMUL_KONULARI, ...K_BESLENME, ...K_MUTFAK, ...K_ICECEK, ...K_SU, ...K_MIT, ...K_UYKU, ...K_MOTIVASYON, ...K_PLATO, ...K_KAS, ...K_HAREKET, ...K_KUVVET, ...K_OLCU, ...K_YAS, ...K_OZEL, ...K_EK]);
+// 119/bilgi: genişletilmiş bilgi (js/mebraBilgiEk.js): ek kılavuz sayıları, kurumlar, alanlar ve konular
+Object.assign(KILAVUZ, KILAVUZ_EK);
+KURUMLAR.push(...KURUMLAR_EK);
+Object.assign(ALANLAR, ALANLAR_EK);
+konulariKur([...KONULAR, ...EK_KONULAR]);

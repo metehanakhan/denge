@@ -223,3 +223,6 @@ export const SORULAR = {
   'sebze-sevmiyorum': ['Sebze sevmiyorum, ne yapayım?', 'Sebzeyi nasıl sevdiririm?'],
   'yemek-hazirlik': ['Haftalık yemek hazırlığı nasıl yapılır?', 'Toplu pişirmek mantıklı mı?', 'Meal prep nedir?'],
 };
+// 119/bilgi: genişletilmiş konuların soruları (tests/mebra-bilgi-sorular-ek.mjs)
+import { SORULAR_EK } from './mebra-bilgi-sorular-ek.mjs';
+Object.assign(SORULAR, SORULAR_EK);
