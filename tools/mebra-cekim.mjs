@@ -65,6 +65,14 @@ export const EKRANLAR = [
   // 1.17 (ONAY BEKLİYOR): mini ders; kısa özet ve kart, "Devamı" ile kalan cümleler ve "Bugün dene"
   { id: 'ders', hazirla: `${ac} ${sor('Bana bir şey öğret')} ${enAlt}` },
   { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
+  // 118/saglik (ONAY BEKLİYOR): sağlık bilgisi kartı, "Neden önemli?" ve "Tarih yaz", acil işaret, kişiye göre kontroller,
+  // Kontrollerim (yaptırdım cümlesi o satırın formunu açar), sağlık dersi ve "Devamı"
+  { id: 'saglik-bilgi', hazirla: `${ac} ${sor('HbA1c nedir?', 6000)} ${enAlt}` },
+  { id: 'saglik-neden', hazirla: `${ac} ${sor('HbA1c nedir?', 6000)} { const k = document.querySelector('.mb-w-sg'); [...k.querySelectorAll('.mb-w-ikinci')].forEach((b) => b.click()); } ${ms(900)} ${enAlt}` },
+  { id: 'saglik-acil', hazirla: `${ac} ${sor('Göğsüm ağrıyor', 6000)} ${enAlt}` },
+  { id: 'saglik-liste', hazirla: `${ac} ${sor('Hangi tahlilleri yaptırmalıyım?', 6000)} ${enAlt}` },
+  { id: 'saglik-kontrollerim', hazirla: `${ac} ${sor('Bugün HbA1c yaptırdım', 6000)} { document.querySelector('.mb-w-kl .mb-sg-form')?.scrollIntoView({ block: 'center' }); } ${ms(400)}` },
+  { id: 'saglik-ders', hazirla: `${ac} ${sor('Sağlık dersi', 5500)} { const b = document.querySelector('.mb-w-sg .mb-w-ikinci'); b?.click(); } ${ms(4000)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
