@@ -112,6 +112,8 @@ const DOSYALAR = [
   './js/mebraDiyetisyen.js',
   './js/mebraSozluk.js',
   './js/mebraKisilik.js',
+  './js/mebraCanli.js',
+  './js/mebraEtkilesim.js',
   './js/mebraEylem.js',
   './js/mebraSorular.js',
   './js/mebraRehber.js',
