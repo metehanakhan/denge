@@ -244,10 +244,11 @@ function eskiTercihiTasi() {
 }
 export function tercihOku() {
   eskiTercihiTasi();
-  return tercihTemiz(store.get().mebra?.tercih);
+  return kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin); // 118/diyetisyen: tanışmada kaçınılanlar
 }
 export function tercihYaz(k, tur) {
-  const t = tercihOku();
+  eskiTercihiTasi();
+  const t = tercihTemiz(store.get().mebra?.tercih); // 118/diyetisyen: tanışmadan gelen hesaplı liste saklanmaz
   t.sev = t.sev.filter((x) => x !== k); t.sevme = t.sevme.filter((x) => x !== k);
   t[tur === 'sev' ? 'sev' : 'sevme'].unshift(k);
   t.sev = t.sev.slice(0, TERCIH_UST); t.sevme = t.sevme.slice(0, TERCIH_UST);
@@ -309,3 +310,46 @@ export function benzerler(n, { kat = null, haric = [], rast = Math.random, adet 
 }
 export const RED = /(^| )(hayir|istemem|istemiyorum|begenmedim|begenmem|begenmiyorum|olmaz|sevmem|sevmiyorum|gerek yok|kalsin|yok|pek degil|hic|vazgec|vazgectim|tutmadi|olmadi)( |$)/;
 export const EVET = /(^| )(evet|olur|tamam|isterim|ac|peki|tabii|tabi|guzel|olsun|hadi)( |$)/;
+
+// ==== 118/diyetisyen ====
+// Tanışmada söylenen sevilmeyen yiyecekler ve kısıtlar (s.mebra.tanisma.kacin): "g:<grup>" ya da sade bir sözcük kökü
+// ("patlican"). Tercih listesine saklanmaz (40 sınırını doldurmaz); tercihOku her okuyuşta tarif adı ve malzemelerinden
+// hesaplar. Böylece öneri, yarının menüsü ve ara öğün seçimleri (hepsi tercihOku'yu okur) kendiliğinden dışarıda bırakır.
+// "=" ile başlayan tam sözcük, ötekiler sözcük başı (sade metin: ı→i, ş→s…).
+export const KACIN_GRUP = {
+  balik: ['balik', 'baligi', 'somon', 'levrek', 'hamsi', 'cupra', 'karides', 'midye', '=ton', 'sardalya', 'uskumru', 'palamut', 'kalamar', 'istavrit', 'lufer'],
+  kirmiziEt: ['kiyma', 'dana', 'kuzu', 'biftek', 'sucuk', 'pastirma', 'kavurma', '=et', '=eti', 'kusbasi', 'antrikot', 'bonfile', 'salam', 'sosis', 'ciger'],
+  tavuk: ['tavuk', 'pilic', 'hindi'],
+  sakatat: ['ciger', 'iskembe', 'bobrek', 'beyin', 'kokorec', 'sakatat'],
+  laktoz: ['sut', 'yogur', 'peynir', 'ayran', 'kefir', 'labne', '=lor', 'krema', 'kasar', 'cokelek', 'dondurma', 'mozarella', 'mozzarella', 'parmesan'],
+  gluten: ['=un', '=unu', 'ekmeg', 'ekmek', 'bulgur', 'makarna', 'eriste', 'yufka', 'lavas', 'simit', 'irmik', 'arpa', 'kuskus', 'galeta', 'bazlama', 'pide', 'sehriye', 'tarhana', 'bugday', 'manti', 'borek', 'gozleme', 'kraker', 'gevre', 'pogaca', 'tortilla'],
+  kuruyemis: ['fisti', 'findik', 'ceviz', 'badem', 'kaju', 'yerfisti'],
+  baklagil: ['nohut', 'fasulye', 'mercimek', 'barbunya', 'borulce', 'bakla', 'humus', 'falafel'],
+};
+export const KACIN_AD = { 'g:balik': 'balık', 'g:kirmiziEt': 'kırmızı et', 'g:tavuk': 'tavuk', 'g:sakatat': 'sakatat', 'g:laktoz': 'süt ürünleri', 'g:gluten': 'glutenli yiyecekler', 'g:kuruyemis': 'kuruyemiş', 'g:baklagil': 'kuru baklagiller' };
+const kacinSozleri = new Map();
+function tarifSozleri(k) {
+  if (kacinSozleri.has(k)) return kacinSozleri.get(k);
+  const d = tarifDetayi(k);
+  const l = d ? [...new Set([d.ad, ...(d.malzemeler || []).map((m) => m.ad)].flatMap((x) => sadelestir(x).split(' ')).filter(Boolean))] : [];
+  kacinSozleri.set(k, l);
+  return l;
+}
+const kokTutar = (w, kok) => (kok.startsWith('=') ? w === kok.slice(1) : w.startsWith(kok));
+let kacinOnbellek = { anahtar: null, l: [] };
+export function kacinilanTarifler(kacin = []) {
+  const l0 = (Array.isArray(kacin) ? kacin : []).filter((x) => typeof x === 'string' && x.length >= 2).slice(0, 16);
+  if (!l0.length) return [];
+  const anahtar_ = l0.join('|');
+  if (kacinOnbellek.anahtar === anahtar_) return kacinOnbellek.l;
+  const kokler = l0.flatMap((x) => (x.startsWith('g:') ? KACIN_GRUP[x.slice(2)] || [] : [x]));
+  const l = tarifListesi().map((x) => x.k).filter((k) => tarifSozleri(k).some((w) => kokler.some((kok) => kokTutar(w, kok))));
+  kacinOnbellek = { anahtar: anahtar_, l };
+  return l;
+}
+export function kacinmaEkle(t, kacin) {
+  const l = kacinilanTarifler(kacin);
+  if (!l.length) return t;
+  const k = new Set(l);
+  return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...l])] };
+}
