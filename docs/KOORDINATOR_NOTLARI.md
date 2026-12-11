@@ -1873,3 +1873,23 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   `duman-testi` ve `tasma-denetimi --hizli` makine yükünden 5 dakikada bitmedi. Duman'ın bitmeden yazdığı üç hata
   ("(?) kcal hikâyesi", "kontrol hikâyesi", "adım detayı açılmadı") sabit 600–900 ms beklemeden. Ayrı denemede kcal
   hikâyesi 3,1 sn'de, adım detayı 0,8 sn'de açıldı, konsol hatası yoktu. Birleştirmeden sonra yeniden koşulmalı.
+
+### 118/bilgi — ONAY BEKLİYOR
+
+- **Dal:** `118/bilgi` (`on/1.18`'den; `on/1.18` içeri birleştirildi). Yayın yok: push, etiket ve sürüm yok.
+- **Ne yapıldı:** Bilgi bankası `js/mebraBilgi.js` (202 konu, 18 alan), iki besin karşılaştırması, formül anlatımları
+  (Mifflin-St Jeor + Harris-Benedict 1984, Katch-McArdle, Cunningham; TDEE, BKİ, bel/boy, Navy, su, protein, açık ve
+  7700 kcal, trend, makro, referans kilo). Ayrıntı `docs/tasarim/MEBRA.md` §13.
+- **Yeni arayüz (onay istenen):** `bilgiKonu` kartı (kaynak satırı, formülde yöntem listesi) ve `karsilastir` kartı
+  (100 g / Porsiyon geçişi, iki renkli çubuk). Görüntüler `docs/tasarim/onay/mebra/`: `bilgi-cevap`, `bilgi-formul`,
+  `bilgi-karsilastir`, `bilgi-karsilastir-porsiyon` — 412 px, gece ve gündüz; konsol hatası 0.
+- **Başka dosyalara küçük dokunuşlar:** `js/mebraDisarida.js` kafe kalıbı `kafe(?!in)` ("kafein" kafe mekânı
+  sanılıyordu). `js/mebraSorular.js`'te "Zayıflama hapı işe yarar mı?" ve "Vitamin almalı mıyım?" niyeti `saglik` →
+  `bilgi` (artık kaynaklı cevap + doktor yönlendirmesi + Sağlık eylemi veriyor). "Su hedefim nasıl hesaplanıyor?" su
+  kartına, "Tiroidim var" sağlık niyetine bırakıldı. Birleştirmede 118/sorular yönlendirmesi bilgi kancasından önce.
+- **Doğrulama:** `node --test tests/mebra*.test.mjs` 108/108 (bilgi 9/9; 533 soru doğru konuya). `hamile-tarama`,
+  `kelime-butcesi` ve `tasma-denetimi` tarayıcı istediği için koşulmadı; kayıt modu taraması bilgi testinde `tara()`
+  ile bütün cevaplarda yapılıyor. Tam paket koordinatöre bırakıldı.
+- **Emin olunmayanlar:** Sağlık Bakanlığı HSGM Ramazan beslenme önerileri belge adı genel yazıldı; aktivite
+  katsayılarının 1,2–1,725 ölçeği yaygın kullanım (FAO/WHO/UNU 2004 PAL kavramına dayanır); Katch-McArdle kaynağı ders
+  kitabı (McArdle, Katch, Exercise Physiology). Kaynak adları belleğe dayalı; internetten doğrulanmadı.

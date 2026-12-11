@@ -268,3 +268,34 @@ Kullanıcı isteği (11 Aralık): "Kullanıcı ne sorayım diye düşünmesin, t
 - **Motor düzeltmesi** (`js/mebra.js`, `// ==== 118/sorular ====` bloğu): "Ne pişireyim?" Pişi tarifini açıyordu.
   "Ne zaman tartılmalıyım?" beden takvimine, "Hareket nasıl eklenir?" bilinmeyene, "Hedefimi nasıl değiştiririm?"
   hedef tarihine gidiyordu. Dördü de kendi niyetine yönlendirildi.
+
+## 13. Bilgi bankası ve karşılaştırma (1.18, dal `118/bilgi`, ONAY BEKLİYOR)
+
+Koordinatör görevi (11 Aralık): internetsiz asistanın bilgi kapsamını genişletmek; ayrıca kullanıcı isteğiyle uygulamanın
+formülleri ve alternatifleri.
+
+- **Veri ve motor:** `js/mebraBilgi.js` (saf). 202 konu, 18 alan: hesaplar ve formüller 13, beslenme temelleri 41,
+  etiket okuma 6, mitler 19, alışveriş 7, Türk mutfağı 17, dışarıda yemek 8, içecekler 14, su 8, uyku ve stres 9,
+  motivasyon 10, plato 5, kas 4, hareket 11, kuvvet 7, ölçü ve tartı 6, yaş ve cinsiyet 6, özel durumlar 11.
+  Her konu `{ id, alan, k, c, ky?, cip, e?, kaynak, tibbi?, satir?, birak? }`: aksansız kalıplar (sıra serbest, isteğe
+  bağlı puan), 2–4 cümle cevap (formüllerde en çok 6), kayıt modu metni (`ky`; `0` = genel nötr metin), takip çipleri,
+  eylem, kaynak. Sayılar düz metne yazılmaz: besinler `foods.js`'ten, kılavuz sayıları `KILAVUZ`'dan (her biri
+  kaynaklı), kişisel değerler `calc.js`'ten hesaplanır.
+- **Formüller:** "Uygulama bunu şöyle hesaplıyor" (kişinin değerleriyle) → "Başka yöntemler" → kaynak. BMR'de
+  Mifflin-St Jeor yanında Harris-Benedict (1984), Katch-McArdle ve Cunningham (`calc.js`'e eklendi; `plan()` değişmedi);
+  sonuçlar `satirlar` ile kartta liste olarak.
+- **Eşleme:** `bilgiKarari()`. Kriz ve yeme bozukluğu sinyali her zaman önce. Kavram niyetleri (kalori, açık, TDEE,
+  BMR, taban, makro, öğrenme haftası, sodyum, su tutma, durgunluk) korunur: bilgi puanı en az 4 fazla olmalı. Formül
+  sorusu ("nasıl hesaplanıyor", "formül", "yöntem") formül konusuna gider. Zayıf eşleşme yalnız hiçbir niyet bulunamazsa
+  (belirsizden önce) kullanılır. "başka" aynı alandan sıradaki konuyu getirir.
+- **Karşılaştırma:** "muz mu elma mı", "bulgur mu pirinç mi daha sağlıklı", "ayran mı kola mı", "X ile Y arasındaki
+  fark". İki besin `foods.js`'ten; 100 g (içecekte 100 ml) ve porsiyon başına kalori, protein, lif, sodyum. Yorum sade;
+  "sağlıksız" ya da "zararlı" denmez, tokluk (protein ve lif) ve porsiyon vurgulanır.
+- **Kartlar** (`js/mebraKart.js`, `// ==== 118/bilgi ====`): `bilgiKonu` (isteğe bağlı yöntem satırları + alan adı ve
+  kaynak, küçük ve ikincil), `karsilastir` ("Yan yana", 100 g / Porsiyon geçişi, iki renkli çubuklar). CSS
+  `css/app.css` `/* ==== 118/bilgi ==== */`.
+- **Güvenlik:** tıbbi konularda (32) doktora yönlendirme ve Sağlık eylemi; tıbbi tavsiye yok. Kayıt modunda 64 konu
+  kendi nötr metnini kullanır; bütün cevaplar `hamile-yasak` taramasından geçer. Çok düşük kalori, oruç ya da detoks
+  önerilmez.
+- **Test:** `tests/mebra-bilgi.test.mjs` (9 test) ve soru derlemi `tests/mebra-bilgi-sorular.mjs` (533 soru, her konuya
+  en az 2).
