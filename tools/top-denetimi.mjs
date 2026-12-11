@@ -94,9 +94,11 @@ const sohbetKapat = () => js(`const M = await import('/js/mebraTop.js'); const b
 // Sohbet açıkken top yerinde mi: karşılamada .mb-yer'in, sohbette başlıktaki .mb-bas-yer'in ortasında (4 px)
 async function sohbetIcinde() {
   const r = await js(`const M = await import('/js/mebraTop.js'); const b = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (let i = 0; i < 60 && !(M.T.sohbet && document.querySelector('.mb-sohbet')); i++) await b(100); // sohbet tembel yüklenir
     for (let i = 0; i < 40 && M.T.mesgul; i++) await b(100);
     await b(1200); // geride kalan uçuşlar bitsin
-    const kure = M.ogeler().top.querySelector('.mb-kure').getBoundingClientRect();
+    // Topun kendi kutusu (boşta hareketin iç dönüşümü sayılmaz; karşılamada top zıplayabilir)
+    const kure = M.ogeler().top.getBoundingClientRect();
     const ref = document.querySelector(M.T.durum === 'kahraman' ? '.mb-sohbet .mb-yer' : '.mb-sohbet .mb-bas-yer');
     if (!ref) return { tamam: false, neden: 'yer bulunamadı (' + M.T.durum + ')' };
     const r = ref.getBoundingClientRect();
@@ -204,6 +206,8 @@ async function dokunuslar(azalt) {
   m = await merkez();
   await dokun('touchStart', m.x, m.y); await bekle(600); await dokun('touchEnd'); await bekle(150);
   for (let i = 0; i < 3; i++) { await dokun('touchStart', m.x, m.y); await bekle(40); await dokun('touchEnd'); await bekle(120); }
+  // Hareket azaltılmışsa her dokunuş sohbeti açar (oyun anı yok): açıldıysa kapat
+  if (azalt) { await bekle(1500); if (await js(`return !!document.querySelector('.mb-sohbet');`)) await sohbetKapat(); }
   d = await yerlesince(6000);
   kayit(bolum, 'üç hızlı dokunuş', d);
   await sustur(false);
@@ -233,6 +237,7 @@ async function senaryolar(azalt) {
       await dokun('touchEnd'); await bekle(60); await boyut(H, W, 2, true); await bekle(2500); }, { dondur: true }],
     ['köşedeyken ekran döner (yatay)', async () => { await boyut(H, W, 2, true); await bekle(1200); }, { dondur: true }],
     ['gezinirken klavye açılır (görünür alan küçülür) ve kapanır', async () => { await baslat('gezin'); await bekle(500); await boyut(W, 520, 2, true); await bekle(900); await boyut(W, H, 2, true); }],
+    ['köşedeyken şeritteki küreden sohbet açılır (karşılaştırma)', async () => { await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(400); await sohbetIcinde(); await sohbetKapat(); }],
     ['gezinirken şeritteki küreden sohbet açılır, sonra kapanır', async () => { await baslat('saklan'); await bekle(500); await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(2200); await sohbetIcinde(); await sohbetKapat(); }],
     ['kartlara sekerken şeritten sohbet açılır (top karşılamada yerinde)', async () => { await baslat('kartSek'); await bekle(700); await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(400); await sohbetIcinde(); await sohbetKapat(); }],
     ['sürükleyip bırakınca, yay dönüşü sürerken şeritten sohbet açılır', async () => {
