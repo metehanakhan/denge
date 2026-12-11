@@ -118,6 +118,8 @@ export function konulariKur(l) {
   KONULAR = l;
   DIZIN = l.map((x) => ({ x, kl: x.k.map(derle) }));
 }
+// 119/mebran-plan: başka modül kendi konularını ekler (aynı id varsa yenisi yerini alır)
+export function konuEkle(l) { const ids = new Set(l.map((x) => x.id)); konulariKur([...KONULAR.filter((x) => !ids.has(x.id)), ...l]); }
 export const konular = () => KONULAR;
 export const konu = (id) => KONULAR.find((x) => x.id === id) || null;
 

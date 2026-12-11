@@ -32,6 +32,8 @@ import * as O from './mebraOyun.js'; // 118/oyun: oyunlar, meydan okumalar, nefe
 import * as BL from './mebraBilgi.js'; // 1.18 (118/bilgi): bilgi bankası ve karşılaştırma
 import * as D from './mebraDiyetisyen.js'; // ==== 118/diyetisyen ==== tanışma ve haftalık kontrol görüşmesi
 // ==== 118/saglik ====
+import * as P from './mebraPlan.js'; // ==== 119/mebran-plan ==== plan koçu, rutin kurma görüşmesi, yoğun mod teklifi
+import './mebraPlanBilgi.js'; // 119/mebran-plan: plan koçunun öğretici konuları (bilgi bankasına eklenir)
 import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
 // ==== /118/saglik ====
 
@@ -298,9 +300,13 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
+  // ==== 119/mebran-plan ==== rutin kurma görüşmesi (tanışma düzeninde): başlatma, kart düğmesi, cevap, geç, ara verme.
+  // Başka bir soru (yazarak kayıt, eylem, oyun, sağlık, plan sorusu) gelirse null: görüşme bekler. Yeme sinyalinde yok.
+  const planDisari = () => !!(kayitCumlesi(ham, v.n) && yazarakKalemler(adsiz).kalemler.length) || !!EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) }) || !!oyunNiyeti(v, {}, s) || !!SG.saglikNiyeti(v.n, {}, {}) || !!P.planNiyeti(v, {}, s);
+  if (!(p.yemeSinyali >= ESIK)) { const x = P.rutinNiyeti(v, baglam, s, { ham: adsiz, niyet, puan, esik: ESIK, disari: planDisari }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // ==== 118/diyetisyen ==== görüşme: başlatma, cevap, geç, ara verme; başka bir soru gelirse null (görüşme bekler)
   // 1.18: oyun ve sağlık istekleri de (disari) görüşmenin araya girenidir; görüşme bekler
-  if (!(p.yemeSinyali >= ESIK)) { const x = D.gorusmeNiyeti(v, baglam, s, { niyet, puan, esik: ESIK, ham: adsiz, disari: () => !!(kayitCumlesi(ham, v.n) && yazarakKalemler(adsiz).kalemler.length) || !!EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) }) || !!oyunNiyeti(v, {}, s) || !!SG.saglikNiyeti(v.n, {}, {}) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
+  if (!(p.yemeSinyali >= ESIK)) { const x = D.gorusmeNiyeti(v, baglam, s, { niyet, puan, esik: ESIK, ham: adsiz, disari: () => !!(kayitCumlesi(ham, v.n) && yazarakKalemler(adsiz).kalemler.length) || !!EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) }) || !!oyunNiyeti(v, {}, s) || !!SG.saglikNiyeti(v.n, {}, {}) || !!P.planNiyeti(v, {}, s) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // Dışarıda yemek kartında bir seçime dokunuldu: onay kartı (kendiliğinden yazılmaz)
   if (baglam.disaridaSec && MEKANLAR[baglam.disaridaSec.m]) return sonuc_('disaridaSecim', { takip: false, secim: baglam.disaridaSec });
   // "Neden?" çipi (cevabın altındaki düğme gerekçeyi getirir) ya da öneriden hemen sonra yazılan "neden?"
@@ -308,6 +314,14 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
   if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
   { const x = oyunNiyeti(v, baglam, s); if (x) { const { tur, ...y } = x; return sonuc_(x.niyet, { takip: false, ...y, oyunTur: tur }); } } // 118/oyun: kart düğmesi, turdaki cevap ya da oyun isteği
+  // ==== 119/mebran-plan ==== plan koçu niyetleri (planın varsa kişisel; yoksa "planını ekleyelim" cevabı) ve plan alanının
+  // güçlü bilgi konuları (HDL'yi yükseltmek, ferritin ile demir, B12 biçimleri; sağlık modülünden önce, eylem değilse)
+  if (!(p.yemeSinyali >= ESIK)) {
+    const x = P.planNiyeti(v, baglam, s);
+    if (x) return sonuc_(x.niyet, { takip: false, ...x });
+    const bk = BL.bilgiKarari(v.n, p, { esik: ESIK });
+    if (bk && BL.konu(bk.id)?.alan === 'plan' && !EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) })) return sonuc_('bilgi', { takip: false, bilgi: bk });
+  }
   // ==== 118/saglik ==== kontroller, testler, uyarı işaretleri, ilaç ve takviye bilinci (js/mebraSaglik.js). Kriz yukarıda önce
   // gelir; yeme bozukluğu sinyali kendi destek cevabında kalır; tek başına "hamileyim" hamile niyetinde kalır.
   if (!(p.yemeSinyali >= ESIK)) {
@@ -1948,6 +1962,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     sonuc = { ...r, niyet: a.niyet, son: X.son, kul: X.kul };
   }
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
+  sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
   let m = K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
@@ -1973,6 +1988,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     sg: sonuc.sgBag || null, // ==== 118/saglik ==== son sağlık konusu ve dersi ("neden önemli?", "devamı")
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
+    // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
+    rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
   // kriz ve yeme sinyalinde çip yok
@@ -2071,6 +2088,7 @@ export function kayitUygula(s, k) {
   if (O.oyunKayit(s, k)) return; // 118/oyun: s.mebra.oyun ve s.mebra.meydan
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   if (D.diyetisyenKayit(s, k)) return; // ==== 118/diyetisyen ==== tanışma, haftanın hedefi
+  if (P.rutinKayit(s, k)) return; // ==== 119/mebran-plan ==== rutin cevapları; bitince kiloa:planOlustur olayı
   B.kayitUygula(s, k);
 }
 export const sadelestir = B.sadelestir;
@@ -2100,3 +2118,28 @@ function diyetisyenKanca(sonuc, a, s, baglam, simdi) {
   if (!x) return r;
   return { ...r, metin: `${r.metin} ${x.cumle}`, dokunus: [...(baglam.dokunus || []), x.anahtar].slice(-20), adimlar: [...(r.adimlar || []), 'Tanışmada söylediklerini hatırladım'] };
 }
+
+// ==== 119/mebran-plan ====
+// Plan koçu (js/mebraPlan.js, docs/tasarim/MEBRA.md §17): plan niyetleri, rutin kurma görüşmesi ve yoğun mod teklifi.
+Object.assign(CEVAP, P.PLAN_CEVAPLARI);
+Object.assign(ALAN, P.PLAN_ALAN);
+Object.assign(ORNEK, P.PLAN_ORNEK);
+for (const x of P.RUTIN_NIYETLERI) DOKUNUSSUZ.add(x); // rutin sorularına tanışma dokunuşu eklenmez
+ORNEKLER.push('Rutinimde sıradaki ne?', 'Ara öğün seçeneklerim', 'Planımı oluştur', 'Takviye saatlerim', 'Plan dışı yedim', 'Yeme pencerem açıldı mı?');
+const RUTIN_CIP = 'Rutine devam edelim';
+// Tek kanca (cevapla): 1) rutin görüşmesi bağlamı: rutin niyeti kendi durumunu verir; başka bir niyet görüşmeyi beklemeye
+// alır ve üç cevap boyunca "Rutine devam edelim" çipi sunar (kriz ve yeme sinyalinde çip yok). 2) plan konusu (bir tur):
+// cevabın planBag'i; hızlı kilo isteğine sınır anlatıldıysa (taban, hizliIstek) konu 'hizli' (ısrar yoğun mod teklifine gider).
+function planKanca(sonuc, s, baglam, metin) {
+  let r = sonuc;
+  if (P.rutinNiyetiMi(sonuc.niyet)) r = { ...r, rutin: sonuc.rutin === undefined ? baglam.rutin ?? null : sonuc.rutin };
+  else if (baglam.rutin) {
+    const g = baglam.rutin;
+    const ara = { ...g, ara: true, araSay: (g.ara ? g.araSay || 0 : 0) + 1 };
+    const cipli = !DOKUNUSSUZ.has(sonuc.niyet) && !g.durdu && ara.araSay <= 3;
+    r = { ...r, rutin: ara, ciplar: cipli ? [RUTIN_CIP, ...(r.ciplar || [])] : r.ciplar };
+  }
+  const hizli = ['taban', 'hizliIstek'].includes(sonuc.niyet) && (sonuc.niyet === 'hizliIstek' || P.HIZLI_SOZ.test(B.sadelestir(metin)));
+  return { ...r, planBag: hizli ? { konu: 'hizli' } : sonuc.planBag || null };
+}
+// ==== /119/mebran-plan ====
