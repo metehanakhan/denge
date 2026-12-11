@@ -71,6 +71,10 @@ export const EKRANLAR = [
   { id: 'eylem-tema', hazirla: `${ac} { const g = document.querySelector('[data-mb-soru]'); g.value = document.documentElement.dataset.tema === 'acik' ? 'Koyu temaya geç' : 'Açık temaya geç'; g.dispatchEvent(new Event('input', { bubbles: true })); } document.querySelector('[data-mb-gonder]').click(); ${ms(4500)} ${enAlt}` },
   { id: 'eylem-sil', hazirla: `${ac} ${sor('Dünkü tartıyı sil')} ${enAlt}` },
   { id: 'eylem-git', hazirla: `${ac} ${sor('Hedefimi değiştir')} ${enAlt}` },
+  // 118/sorular (ONAY BEKLİYOR): hazır soru rehberi; konu kartları (son sorduklarımla), konu içi liste, takip çipleri
+  { id: 'sorular-kategoriler', hazirla: `${ac} ${sor('Şaka yap', 7000)} ${sor('Bugün ne yapayım?', 7000)} document.querySelector('[data-mb-sorular]')?.click(); ${ms(900)}` },
+  { id: 'sorular-liste', hazirla: `${ac} document.querySelector('[data-mb-sorular]')?.click(); ${ms(700)} document.querySelector('[data-rh-kat="yemek"]')?.click(); ${ms(1200)}` },
+  { id: 'sorular-takip', hazirla: `${ac} document.querySelector('[data-rh-giris]')?.click(); ${ms(700)} document.querySelector('[data-rh-kat="hesap"]')?.click(); ${ms(800)} document.querySelector('.mb-rh-soru')?.click(); ${ms(6000)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
@@ -84,7 +88,7 @@ let n = 0, sayi = 0;
 const denetim = [];
 for (const tema of TEMA) for (const g of GENISLIK) {
   for (const e of ekranlar) {
-    if (g !== 412 && !sGenislik && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun'].includes(e.id)) continue; // dar ekranda varsayılan birkaçı; --genislik 360 hepsini çeker
+    if (g !== 412 && !sGenislik && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun', 'sorular-kategoriler', 'sorular-liste', 'sorular-takip'].includes(e.id)) continue; // dar ekranda varsayılan birkaçı; --genislik 360 hepsini çeker
     await boyut(g, YUKSEKLIK[g], 2, true);
     await git(`/?hazirla=${++n}#/daha`); await bekle(300);
     await profilYukle(js, 'demo', tema === 'gece' ? 'koyu' : 'acik');

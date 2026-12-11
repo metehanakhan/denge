@@ -1827,3 +1827,22 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **Onay görüntüleri (412, iki tema):** `docs/tasarim/onay/mebra/eylem-su-onay-412-{gece,gun}.png`, `eylem-uygulandi-…`, `eylem-tema-…`, `eylem-sil-…`, `eylem-git-…`.
 - **Testler:** `tests/mebra-eylem.test.mjs` 28/28 (208 cümle, 23 eylem). İlgili Mebra testleri 93/93; sw.js/kart/css'e bakan diğer testler 254 testten 253'ü geçiyor; kalan C8 (denetim8-2c, tartı ekseni etiketi 112,8 / 113,x) bu dalın dokunmadığı grafik kodunda, tarih kaynaklı görünüyor.
 - **Açık:** Tartı alt sınırı tartı formuyla aynı olsun diye 30 kg (görevde 25). "Hareket azaltma" uygulamada ayar değil (telefon ayarı izleniyor); asistan bunu söyleyip Görünüm'e götürür. Health Connect'e su yazımı geri alınamadığı için eylemle yapılmıyor.
+
+### 118/sorular — ONAY BEKLİYOR
+
+- **İstek:** "Hazır soruları arttır, kullanıcı ne sorayım diye düşünmesin, tıklayıp tıklayıp cevaplarını alsın."
+- **Ne var:** Mebra sohbetinde yazma alanının solunda "Sorular" düğmesi. Alttan bir sayfa açılır: son sorduklarım, "En
+  çok sorduklarım" kartı (en az iki kez sorulan üç soru olunca) ve 12 konu kartı (simge, ad, soru sayısı). Konuya
+  dokununca soru listesi gelir. Soruya dokununca sayfa kapanır, soru sohbete gider ve cevap gelir. Cevabın altında o
+  sorunun üç takip sorusu çip olur; cevabın kendi çipleriyle birleşir ve tekrar etmez. Karşılamada "Ne sorabilirim?"
+  girişi de var. Ayrıntı: `docs/tasarim/MEBRA.md` §11.
+- **Sayılar:** 12 konu, 171 soru. Kayıt modunda (hamilelik / emzirme) 25 soru gizlenir, 146 soru görünür.
+- **Görüntüler:** `docs/tasarim/onay/mebra/sorular-kategoriler-*`, `sorular-liste-*` ve `sorular-takip-*`; ayrıca
+  değişen `karsilama-*`. Hepsi 412 ve 360 px, gece ve gün temasında.
+- **Kod:** `js/mebraSorular.js` (veri), `js/mebraRehber.js` (arayüz). `js/mebraEkran.js`'e dört satırlık kanca eklendi.
+  `js/mebra.js`'teki `118/sorular` bloğu dört örnek soruyu doğru niyete yönlendirir: "Ne pişireyim?" Pişi tarifini
+  açıyordu; "Ne zaman tartılmalıyım?", "Hareket nasıl eklenir?" ve "Hedefimi nasıl değiştiririm?" de yanlış niyete
+  gidiyordu. CSS `css/app.css` sonunda.
+- **Açık noktalar:** "Neler yapabilirsin?" ve Ayarlar cevabı kayıt modunda "kalan kalori", "hedef kilo" ve "hız"
+  diyor. Bu yüzden bu sorular kayıt modunda gizli; cevapların kendisi düzeltilmedi. Bilgi bankası, uygulama
+  komutları, oyunlar ve sağlık bilgisi niyetleri gelince sorular `kategoriEkle()` ile eklenir.
