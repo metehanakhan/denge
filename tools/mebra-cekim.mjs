@@ -85,6 +85,11 @@ export const EKRANLAR = [
   ...['utangac', 'sasirdi', 'yumusak', 'gulen'].map((y) => ({ id: `baslik-${y}`, hazirla: `${ac} { const T = await import('/js/mebraTop.js'); T.T.mesgul = true; T.ifade('${y}', 60000); } ${ms(600)}` })),
   ...['yaprak', 'hapsir', 'isinlan', 'heyecan'].flatMap((m) => [0.2, 0.45, 0.65, 0.85].map((f, i) => ({ id: `kare-${m}-${i + 1}`, hazirla: `${kose} ${topSabit} T.antik('${m}'); document.getAnimations().forEach((a) => { a.pause(); const d = a.effect.getComputedTiming().duration; if (Number.isFinite(d)) a.currentTime = d * ${f}; }); } ${ms(300)}` }))),
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
+  // 118/bilgi (ONAY BEKLİYOR): bilgi bankası cevabı (alan + kaynak), formül cevabı (yöntem satırları), karşılaştırma kartı (100 g / porsiyon)
+  { id: 'bilgi-cevap', hazirla: `${ac} ${sor('Gece yemek kilo aldırır mı?', 9000)} ${ms(800)} ${enAlt}` },
+  { id: 'bilgi-formul', hazirla: `${ac} ${sor('BMR nasıl hesaplanıyor?', 16000)} ${ms(800)} ${enAlt}` },
+  { id: 'bilgi-karsilastir', hazirla: `${ac} ${sor('Bulgur mu pirinç mi daha sağlıklı?', 10000)} ${ms(1200)} ${enAlt}` },
+  { id: 'bilgi-karsilastir-porsiyon', hazirla: `${ac} ${sor('Ayran mı kola mı?', 10000)} { const b = ${sonKart('.mb-kars-sec button')}; b[1]?.click(); } ${ms(700)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
