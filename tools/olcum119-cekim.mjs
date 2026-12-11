@@ -3,19 +3,19 @@
 // (gece = koyu, gün = açık), 412 ve 360 px. Profiller yalnız tools/profiller.mjs'teki yapay olanlar.
 //   node tools/olcum119-cekim.mjs <once|sonra> [sahne...] [--tema gece|gun] [--genislik 412|360] [--profil demo,yeni]
 //   → docs/tasarim/onay/119-olcum/<sahne>-<profil>-<once|sonra>-<genişlik>-<gece|gun>.png
-// Sahneler: olculer (Ölçüler bölümü, sayfanın tamamı), ilk (ilk ekran), beden, saglik (bölümler, sayfanın tamamı),
+// Sahneler: olculer (Ölçüler bölümü, sayfanın tamamı), ilk (ilk ekran), liste (Ölçülerim ve Ayrıntı açık), beden, saglik,
 //   giris (bel için ölçüm modu, "ölç" aşaması), sonuc (bel kaydedildikten sonra), giyim (pantolon beli alt sayfası),
 //   bolge (mankende bel etiketine dokunulmuş hâl), tansiyon (tansiyon alt sayfası)
 // Saat 13:00'e sabitlenir; Mebran'ın topu köşeye oturduktan sonra çekilir. Yatay taşma ve konsol hatası denetlenir.
 import { writeFile, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 import { saatSabitle } from './kelime-butcesi.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sTema, sGenislik, sProfil] = ['tema', 'genislik', 'profil'].map(bayrak);
+const [sTema, sGenislik, sProfil, sKok] = ['tema', 'genislik', 'profil', 'kok'].map(bayrak); // --kok: başka bir kod ağacını sun (ÖNCE için git archive)
 const [evre, ...secili] = argv;
 if (!['once', 'sonra'].includes(evre)) { console.error('Kullanım: node tools/olcum119-cekim.mjs <once|sonra> [sahne...]'); process.exit(2); }
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '119-olcum');
@@ -34,13 +34,15 @@ const SAHNELER = {
   bolge: { rota: 'vucut', profil: ['demo'], tam: true, hazirla: `for (let i = 0; i < 40 && !document.querySelector('.m3-svg .m3-etiket'); i++) ${ms(100)}
     document.querySelector('.m3-svg .m3-etiket[data-bolge="karin"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); ${ms(900)}` },
   tansiyon: { rota: 'vucut?bolum=saglik', profil: ['tansiyon-yuksek'], hazirla: `document.querySelector('[data-saglik-ac="tansiyon"]')?.click(); ${ms(1000)}` },
+  // Ölçülerim ve Ayrıntı açık (sayfanın tamamı)
+  liste: { rota: 'vucut', profil: ['demo'], tam: true, hazirla: `for (const d of document.querySelectorAll('[data-olculer], .vk-ayrinti')) d.open = true; ${ms(500)}` },
 };
 const GENISLIK = sGenislik ? [Number(sGenislik)] : [412];
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const YUKSEKLIK = { 360: 780, 412: 915 };
 const adlar = secili.length ? secili : Object.keys(SAHNELER);
 
-const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
+const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2, kok: sKok ? resolve(sKok) : null });
 const { js, git, boyut, kapat } = t;
 const kaldir = await saatSabitle(t, 13);
 let n = 0, sayi = 0;
