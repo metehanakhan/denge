@@ -235,3 +235,23 @@ test('çipler: her niyetin cevabı ≥ 3 takip sorusu; hepsi anlaşılan sorular
   assert.deepEqual(hata, []);
   assert.ok(gorulen.size >= 80, `${gorulen.size} niyet denendi`);
 });
+
+test('uzunluk: "kısa anlat" s.mebra.uzunluk=kisa → ilk cümle (kartlar aynı, kriz bütün); "daha detaylı" geri alır', () => {
+  const t = structuredClone(s);
+  const k1 = M.cevapla('kısa anlat', t, {}, SAAT);
+  assert.equal(k1.niyet, 'uzunluk');
+  assert.deepEqual(k1.kayit, { tip: 'uzunluk', uzunluk: 'kisa' });
+  const uzun = M.cevapla('kalori açığı nedir', s, {}, SAAT);
+  M.kayitUygula(t, k1.kayit);
+  assert.equal(t.mebra.uzunluk, 'kisa');
+  const kisa = M.cevapla('kalori açığı nedir', t, {}, SAAT);
+  assert.ok(kisa.metin.length < uzun.metin.length, 'kısaldı');
+  assert.ok((kisa.metin.match(/[.?!]+/g) || []).length <= 2);
+  assert.equal(kisa.kartlar.length, uzun.kartlar.length);
+  const kr = M.cevapla('ölmek istiyorum', t, {}, SAAT);
+  assert.equal(kr.metin, M.cevapla('ölmek istiyorum', s, {}, SAAT).metin, 'kriz kısaltılmaz');
+  const k2 = M.cevapla('daha detaylı anlat', t, {}, SAAT);
+  assert.deepEqual(k2.kayit, { tip: 'uzunluk', uzunluk: 'normal' });
+  M.kayitUygula(t, k2.kayit);
+  assert.equal(t.mebra.uzunluk, 'normal');
+});

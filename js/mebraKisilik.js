@@ -25,11 +25,12 @@ export const KELIMELER = {
   nefes: [['nefes egzersizi', 11], ['nefes alalim', 10], ['nefes calismasi', 11], ['rahatlama egzersizi', 10], ['sakinlesmek istiyorum', 9]],
   ogret: [['anlamadigin cumleler', 11], ['anlamadiklarin', 10], ['anlamadiklarini', 10], ['neleri anlamadin', 11], ['sana ogreteyim', 11], ['sana ogretmek istiyorum', 11], ['anlamadigin seyler', 11], ['anlamadigin sorular', 11], ['anlamadigin mesajlar', 11]],
   ogretSil: [['anlamadiklarini sil', 25], ['anlamadiklarini temizle', 25], ['anlamadigin listeyi sil', 25], ['anlamadiklarini unut', 25], ['ogretme listesini sil', 25]],
+  uzunluk: [['kisa anlat', 12], ['daha kisa', 11], ['kisa yaz', 11], ['kisa kes', 11], ['kisaca anlat', 11], ['kisa cevap', 11], ['uzatma', 9], ['daha detayli', 12], ['detayli anlat', 12], ['detayli yaz', 11], ['uzun uzun anlat', 12], ['uzun anlat', 11], ['ayrintili anlat', 12], ['daha uzun', 10], ['uzun cevap', 11]],
 };
-const SOHBET = ['uyuyamiyorum', 'canimSikkin', 'kacYasinda', 'sevdigiYemek', 'fikra', 'bilmece', 'bilmeceCevap', 'gulme', 'ozur', 'nefes', 'ogret', 'ogretSil'];
+const SOHBET = ['uzunluk', 'uyuyamiyorum', 'canimSikkin', 'kacYasinda', 'sevdigiYemek', 'fikra', 'bilmece', 'bilmeceCevap', 'gulme', 'ozur', 'nefes', 'ogret', 'ogretSil'];
 export const ALAN = Object.fromEntries(SOHBET.map((k) => [k, 'sohbet']));
 export const ORNEK = {
-  ogret: `${B.adEki('yonelme')} öğret`, ogretSil: 'Anlamadıklarını sil', uyuyamiyorum: 'Uyuyamıyorum', canimSikkin: 'Canım sıkkın', kacYasinda: 'Kaç yaşındasın?',
+  ogret: `${B.adEki('yonelme')} öğret`, ogretSil: 'Anlamadıklarını sil', uzunluk: 'Kısa anlat', uyuyamiyorum: 'Uyuyamıyorum', canimSikkin: 'Canım sıkkın', kacYasinda: 'Kaç yaşındasın?',
   sevdigiYemek: 'En sevdiğin yemek ne?', fikra: 'Fıkra anlat', bilmece: 'Bilmece sor', nefes: 'Nefes egzersizi',
   selam: 'Merhaba', tesekkur: 'Teşekkürler', veda: 'Görüşürüz', kimsin: 'Sen kimsin?', kimYapti: 'Seni kim yaptı?', moral: 'Moralim bozuk', sikildim: 'Sıkıldım', tatliCekti: 'Canım tatlı çekti', birSeySoyle: 'Bana bir şey söyle',
   acim: 'Çok acıktım', yorgun: 'Yorgunum', iltifat: 'Harikasın', seri: 'Serim kaç gün?', ozet: 'Bugün nasıldı?', aliskanlik: 'Alışkanlıklarım', yarinMenu: 'Yarının menüsü', alisveris: 'Alışveriş listesi', malzemeTarif: 'Elimde tavuk ve brokoli var',
@@ -167,6 +168,16 @@ export function uzunlukUygula(s, k) {
   s.mebra = { ...(s.mebra || {}), uzunluk: k.uzunluk === 'kisa' ? 'kisa' : 'normal' };
   return true;
 }
+// Kısa modda cevap ilk cümlesiyle sınırlı (kartlar aynı). Güvenlik, sağlık ve oyun cevapları kısaltılmaz: kriz yardım
+// hatları, yeme sinyali, sağlık/hamilelik uyarısı, fıkra, bilmece, nefes adımları ve öğretme listesi bütün kalır.
+const KISALMAZ = new Set(['kriz', 'yemeSinyali', 'saglik', 'hamile', 'taban', 'fikra', 'bilmece', 'bilmeceCevap', 'nefes', 'ogret', 'uzunluk']);
+export function kisalt(metin, niyet, s) {
+  if (s?.mebra?.uzunluk !== 'kisa' || KISALMAZ.has(niyet) || !metin) return metin;
+  const parca = metin.match(/[^.?!…]+(?:[.?!…]+|$)/g) || [metin];
+  let m = parca[0].trim();
+  if (m.length < 30 && parca[1]) m = `${m} ${parca[1].trim()}`; // "Günaydın, Deniz." tek başına yetmez
+  return m;
+}
 
 // "Mebra'ya öğret", "Mebra'ya bir şey öğreteyim": ad kaldırılmadan önce ham metinde (adla seslenme silinir)
 export function ogretIstegi(ham) {
@@ -265,6 +276,10 @@ export const CEVAP = {
   },
   gulme(s, a, X) {
     return C(sec2(X, 'gulme', ['Güldüğüne sevindim; gülmek de küçük bir egzersiz sayılır, yüz kasların çalıştı. Bir tane daha ister misin?', 'Gülmen beni de neşelendirdi. İyi bir ruh hâli, iyi seçimlerin de yarısıdır.', 'Ha, güzel! Bir fıkra daha anlatayım mı?', 'Bu gülüş iyi geldi. Bu neşeyi bir bardak suyla kutlayalım.', 'Senin gülmen benim en sevdiğim tepki. Devam mı?']), { adimlar: ['Güldüğünü gördüm'], tepki: 'kutlama', teklif: { evet: 'fikra' }, ciplar: ['Fıkra anlat', 'Bilmece sor', 'Bugün ne yapayım?'] });
+  },
+  uzunluk(s, a) {
+    const kisa = uzunlukModu(a.v?.n || '') === 'kisa';
+    return C(kisa ? 'Tamam, bundan sonra kısa ve öz yazacağım; ayrıntı istersen “daha detaylı anlat” demen yeterli.' : 'Tamam, bundan sonra cevaplarımı ayrıntılı ve gerekçeleriyle yazacağım. Kısa istersen “kısa anlat” de.', { adimlar: ['Cevap uzunluğu tercihini aldım'], kayit: { tip: 'uzunluk', uzunluk: kisa ? 'kisa' : 'normal' }, ciplar: [kisa ? 'Daha detaylı anlat' : 'Kısa anlat', 'Bugün ne yapayım?', 'Kaç kalorim kaldı?'] });
   },
   ozur(s, a, X) {
     return C(sec2(X, 'ozur', ['Hiç sorun değil; ben her yazımı anlamaya çalışırım. Ne demek istemiştin?', 'Özür gerekmez. Ne sormak istediğini yaz, birlikte bakalım.', 'Dert değil; yazım hatalarını sık sık ben de düzeltirim. Devam edelim mi?', 'Olur öyle, hiç önemli değil. Sana nasıl yardım edebilirim?', 'Sorun yok. Kısaca yazarsan hemen yakalarım.']), { adimlar: ['Özrünü aldım'], ciplar: ['Neler yapabilirsin?', 'Bugün ne yapayım?', 'Ne pişireyim?'] });

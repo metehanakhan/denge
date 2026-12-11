@@ -1685,7 +1685,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     const r = A.ruhEkle(CEVAP[a.niyet](s, a, X), a, X); // 1.17: moral, iyiyim, yorgun → ruh hâli kaydı
     sonuc = { ...r, niyet: a.niyet, son: X.son, kul: X.kul };
   }
-  let m = sonuc.metin;
+  let m = K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
+  if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik'].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
     b: bYeni,
