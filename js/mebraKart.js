@@ -8,6 +8,7 @@ import { HAREKETLER, hareketKcal } from './calc.js';
 import { OLCU_AD, yonelmeEki } from './beden.js';
 import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
+import * as Oy from './mebraOyun.js'; // 118/oyun
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const OLCU_DE = { gogus: 'göğsünde', karin: 'karnında', bel: 'belinde', pantolonBel: 'pantolon belinde', kalca: 'kalçanda' };
@@ -704,6 +705,186 @@ function wHedefKiyafet(w) {
 }
 
 const KARTLAR = { hedefKiyafet: wHedefKiyafet, ders: wDers, disarida: wDisarida, alisveris: wAlisveris, ozet: wOzet, yazKayit: wYazKayit, tarifDetay: wTarifDetay, pisir: wPisir, su: wSu, kalori: wKalori, tarif: wTarif, tarti: wTarti, olcu: wOlcu, acik: wAcik, zafer: wZafer, bugun: wBugun };
+
+// ==== 118/oyun ==== Oyun, meydan okuma ve nefes kartları (motor: js/mebra.js "118/oyun" bloğu, mantık js/mebraOyun.js).
+// Seçenek düğmesi cevabı sohbete gönderir (x.sor, dışarıda kartındaki kalıp); kart kendiliğinden bir şey yazmaz.
+// Animasyonlar yalnız transform ve opacity (Web Animations); hareket azaltılmışsa animasyonsuz.
+const OY_GERI = (g) => (g.maks > 1 ? (g.puan >= g.maks ? 'Tam isabet' : g.puan > 0 ? `${g.puan} puan` : 'Bu sefer uzak') : g.dogru ? 'Doğru' : 'Bu sefer değil');
+function wOyun(w, x) {
+  if (!w.bitti && !w.secenekler?.length) return null;
+  const k = el('div', `mb-w mb-w-oyun${w.bitti ? ' bitti' : ''}`);
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik), el('span', 'mb-w-deger', w.bitti ? (w.toplam > 1 ? 'Tur bitti' : 'Yarın yeni soru') : `Soru ${w.no} / ${w.toplam}`));
+  k.append(bas);
+  // İlerleme noktaları: doğru, yarım (porsiyonda kısmi puan), yanlış, sıradaki
+  if (w.toplam > 1) {
+    const nk = el('div', 'mb-oy-noktalar'); nk.setAttribute('role', 'img');
+    const l = w.noktalar || [];
+    nk.setAttribute('aria-label', `${w.toplam} sorudan ${l.filter((n) => n != null).length} cevaplandı, ${l.filter((n) => n === 1).length} tam doğru`);
+    l.forEach((n, i) => nk.append(el('i', n === 1 ? 'dogru' : n === 'y' ? 'yarim' : n === 0 ? 'yanlis' : i === w.i && !w.bitti ? 'simdi' : '')));
+    k.append(nk);
+  }
+  if (w.geri) {
+    const g = el('div', `mb-oy-geri ${w.geri.dogru ? 'dogru' : 'yanlis'}`);
+    g.append(el('b', '', OY_GERI(w.geri)));
+    if (!w.geri.dogru && w.geri.dogruCevap) g.append(el('span', '', `Doğrusu: ${w.geri.dogruCevap}`));
+    k.append(g);
+    if (!azalt()) g.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1.03)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
+  }
+  if (w.bitti) {
+    if (w.toplam > 1) {
+      const sk = el('div', 'mb-oy-skor');
+      const b = el('b'); sk.append(b, el('span', '', `/ ${w.maks}`));
+      k.append(sk);
+      say(b, 0, w.skor, 700, (n) => sayi(Math.round(n)));
+      if (!azalt()) sk.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.08)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 120, easing: 'ease-out', fill: 'backwards' });
+      k.append(el('span', 'mb-w-alt', w.yeniRekor ? `${w.ozet} Yeni rekor!` : w.enIyi != null && w.enIyi > w.skor ? `${w.ozet} En iyi skorun ${w.enIyi}.` : w.ozet || ''));
+    }
+    return k;
+  }
+  k.append(el('p', 'mb-oy-soru', w.soru));
+  const kutu = el('div', `mb-oy-secenekler${w.secenekler.length > 2 ? ' dort' : ''}`); kutu.setAttribute('role', 'group'); kutu.setAttribute('aria-label', 'Seçenekler');
+  const dugmeler = w.secenekler.map((s) => {
+    const b = el('button', 'mb-oy-secenek'); b.type = 'button';
+    b.append(el('b', '', s.m)); if (s.alt) b.append(el('small', '', s.alt));
+    b.setAttribute('aria-pressed', String(w.secilen === s.d));
+    if (w.secilen !== undefined) { b.disabled = true; b.classList.add(w.secilen === s.d ? 'secili' : 'soluk'); }
+    b.addEventListener('click', () => {
+      if (k.dataset.secildi || w.secilen !== undefined) return;
+      if (x.sor?.(s.m, { oyunCevap: { k: w.k, i: w.i, d: s.d } }) === false) return; // asistan meşgul: seçim yapılmadı
+      k.dataset.secildi = '1';
+      dugmeler.forEach((z) => { z.disabled = true; z.classList.toggle('secili', z === b); z.classList.toggle('soluk', z !== b); z.setAttribute('aria-pressed', String(z === b)); });
+      pop(b);
+      x.kaydet?.({ secilen: s.d });
+    });
+    kutu.append(b);
+    return b;
+  });
+  k.append(kutu);
+  belirt(dugmeler, 70);
+  return k;
+}
+
+// Meydan okuma: 7 gün (tamam günler dolu top, bugün kesikli halka), bugünkü ölçü; teklifte "Kabul et"
+function meydanCiz(k, w) {
+  k.querySelectorAll(':scope > :not(.mb-w-ana)').forEach((z) => z.remove());
+  const ilk = k.firstChild;
+  const parca = [];
+  if (w.kutlama) { const y = el('span', 'mb-kutlama-isik'); y.setAttribute('aria-hidden', 'true'); parca.push(y); }
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', w.baslik), el('span', 'mb-w-deger', w.teklif ? '7 günlük meydan okuma' : w.bitti ? `${w.tamamSayi} / 7 gün` : `Gün ${w.gun} / 7`));
+  const h = el('div', 'mb-hafta');
+  for (const g of w.gunler || []) {
+    const d = el('span', `mb-gun${g.tamam ? ' dolu' : ''}${g.bugun && !w.bitti && !g.tamam ? ' bugun' : ''}${g.gelecek ? ' gelecek' : ''}`);
+    d.setAttribute('aria-label', `${g.no}. gün: ${g.gelecek ? 'henüz gelmedi' : g.tamam ? 'tamam' : g.bugun ? 'bugün, sürüyor' : 'bu gün olmadı'}`);
+    d.append(el('i'), el('small', '', String(g.no)));
+    h.append(d);
+  }
+  parca.push(bas, h);
+  if (w.bugunMetin) parca.push(parcali(el('span', `mb-w-alt mb-my-bugun${w.bugunTamam ? ' tamam' : ''}`), ['Bugün', w.bugunMetin]));
+  if (w.teklif || w.kutlama) parca.push(el('span', 'mb-w-alt', w.neden));
+  for (const p of parca) k.insertBefore(p, ilk && ilk.isConnected && ilk.parentNode === k ? ilk : null);
+  return h;
+}
+function wMeydan(w, x) {
+  if (!w.baslik) return null;
+  const k = el('div', `mb-w mb-w-meydan${w.kutlama ? ' kutlama' : ''}`);
+  const h = meydanCiz(k, w);
+  if (!azalt()) h.querySelectorAll('.mb-gun.dolu i').forEach((z, i) => z.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 380, delay: 120 + i * 70, fill: 'backwards', easing: 'ease-out' }));
+  if (w.teklif) {
+    const b = el('button', 'mb-w-ana', w.kabul ? '✓ Kabul edildi' : 'Kabul et'); b.type = 'button';
+    if (w.kabul) { b.disabled = true; b.classList.add('tamam'); }
+    b.addEventListener('click', () => {
+      if (w.kabul || k.dataset.kabul) return;
+      if (x.sor?.('Kabul ediyorum', { meydanKabul: w.id }) === false) return;
+      k.dataset.kabul = '1'; b.disabled = true; b.textContent = '✓ Kabul edildi'; b.classList.add('tamam'); pop(b);
+      x.kaydet?.({ kabul: true });
+    });
+    k.append(b);
+  }
+  // Etkin meydan okumanın kartı, başka ekranda yazılınca (su, öğün, adım) kayıtlardan yeniden okunur
+  if (w.canli) k._yenile = () => { const y = Oy.meydanKarti(store.get(), anahtar()); if (y && y.id === w.id && y.gun === w.gun) meydanCiz(k, y); };
+  return k;
+}
+
+// Nefes: kutu nefesi (büyüyüp küçülen daire, faz adı ve geri sayım, Başlat / Durdur) ya da yürüyüş molası (zamanlayıcı)
+const wNefes = (w, x) => (w.mod === 'mola' ? wMola(w, x) : wKutu(w, x));
+function wKutu(w, x) {
+  const fazlar = w.fazlar || Oy.KUTU_NEFES.fazlar, turSay = w.tur || Oy.KUTU_NEFES.tur;
+  const k = el('div', 'mb-w mb-w-nefes');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', 'Kutu nefesi'), el('span', 'mb-w-deger', `${turSay} tur, ${fazlar.map((f) => f[2]).join('-')} sn`));
+  const sahne = el('div', 'mb-nf-sahne');
+  const daire = el('div', 'mb-nf-daire'); daire.setAttribute('aria-hidden', 'true');
+  const ic = el('div', 'mb-nf-ic'); const faz = el('b', 'mb-nf-faz', 'Hazır'); const sayac = el('span', 'mb-nf-say', `${fazlar[0][2]}`);
+  ic.append(faz, sayac); ic.setAttribute('aria-live', 'polite');
+  sahne.append(daire, ic);
+  const alt = el('span', 'mb-w-alt', 'Rahat otur, omuzlarını gevşet.');
+  const dugme = el('button', 'mb-w-ana', w.yapildi ? 'Bir tur daha' : 'Başlat'); dugme.type = 'button';
+  k.append(bas, sahne, alt, dugme);
+  const KUCUK = 0.62;
+  let saat = 0, adim = 0, kalan = 0, anim = null;
+  const olcek = (o) => { daire.style.transform = `scale(${o})`; };
+  olcek(KUCUK);
+  const fazBaslat = () => {
+    const [id, ad, sn] = fazlar[adim % fazlar.length];
+    kalan = sn; faz.textContent = ad; sayac.textContent = String(kalan);
+    parcali(alt, [`Tur ${Math.floor(adim / fazlar.length) + 1} / ${turSay}`, ad]);
+    daire.classList.toggle('dolu', id === 'al' || id === 'tut');
+    if (azalt()) return; // hareket azaltılmış: daire durur, yalnız metin sayaç
+    const hedef = id === 'al' ? 1 : id === 'ver' ? KUCUK : null;
+    if (hedef == null) return;
+    anim?.cancel();
+    anim = daire.animate([{ transform: `scale(${id === 'al' ? KUCUK : 1})` }, { transform: `scale(${hedef})` }], { duration: sn * 1000, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+    olcek(hedef);
+  };
+  const dur = (bitti = false) => {
+    clearInterval(saat); saat = 0; anim?.cancel(); anim = null;
+    olcek(KUCUK); daire.classList.remove('dolu'); k.classList.remove('calisiyor');
+    dugme.textContent = bitti ? 'Bir tur daha' : 'Başlat';
+    faz.textContent = bitti ? 'Bitti' : 'Hazır'; sayac.textContent = bitti ? '' : String(fazlar[0][2]);
+    alt.textContent = bitti ? 'Güzel. Bir dakikayı yalnız kendine ayırdın.' : 'Rahat otur, omuzlarını gevşet.';
+    if (bitti) { x.kaydet?.({ yapildi: true }); x.cipler?.(['5 dakikalık yürüyüş molası', 'Bugün ne yapayım?']); }
+  };
+  const tik = () => {
+    if (!k.isConnected) { dur(); return; }
+    kalan--;
+    if (kalan > 0) { sayac.textContent = String(kalan); return; }
+    adim++;
+    if (adim >= fazlar.length * turSay) { dur(true); return; }
+    fazBaslat();
+  };
+  dugme.addEventListener('click', () => {
+    if (saat) { dur(); return; }
+    adim = 0; k.classList.add('calisiyor'); dugme.textContent = 'Durdur';
+    fazBaslat(); saat = setInterval(tik, 1000); pop(dugme);
+  });
+  k._baslat = (n = 0) => { dugme.click(); for (let i = 0; i < n; i++) tik(); }; // çekim aracı: n saniye ileri
+  return k;
+}
+const MOLA_ADIM = ['Kalk, omuzlarını iki kez geriye çevir.', 'Rahat adımlarla yürü; kollarını salla.', 'Son dakikada yavaşla, derin bir nefes al.'];
+function wMola(w, x) {
+  const dk = w.dk || Oy.MOLA_DK;
+  const k = el('div', 'mb-w mb-w-mola');
+  const bas = el('div', 'mb-w-bas'); bas.append(el('b', '', 'Yürüyüş molası'), el('span', 'mb-w-deger', `${dk} dk`));
+  const ol = el('ol', 'mb-mola-adim'); for (const m of MOLA_ADIM) ol.append(el('li', '', m));
+  const z = zamanlayici(dk, x, { ad: 'Yürüyüş molası' });
+  const kaydet = el('button', 'mb-w-ikinci', w.yazildi ? '✓ Hareketine yazıldı' : `Yürüyüşü kaydet (${dk} dk)`); kaydet.type = 'button';
+  if (w.yazildi) { kaydet.disabled = true; kaydet.classList.add('tamam'); }
+  const not = el('p', 'mb-w-not');
+  kaydet.addEventListener('click', () => {
+    if (w.yazildi || k.dataset.yazildi) return;
+    k.dataset.yazildi = '1';
+    const h = HAREKETLER.find((y) => y.id === 'yuruyus');
+    store.guncelle(() => { gun(anahtar()).hareket.push({ id: uid(), tip: h.id, ad: h.ad, dk, kcal: hareketKcal(h.met, dk) }); });
+    kaydet.disabled = true; kaydet.textContent = '✓ Hareketine yazıldı'; pop(kaydet);
+    not.textContent = 'Her hareket sayılır. Güzel bir mola oldu.'; k.append(not); belirt([not]);
+    x.antik?.('zipla');
+    x.kaydet?.({ yazildi: true });
+  });
+  k.append(bas, ol, z, kaydet);
+  return k;
+}
+// ==== 118/oyun sonu ====
+
+Object.assign(KARTLAR, { oyun: wOyun, meydan: wMeydan, nefes: wNefes }); // 118/oyun
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
   const f = w && KARTLAR[w.tip];
