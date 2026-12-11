@@ -32,6 +32,18 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
   (`s.mebra.ipucuKapali`).
 - Kaynak: `js/mebraTop.js`.
 
+### 2.1 Hızlı girişler (118/tema, ONAY BEKLİYOR)
+
+- **Bugün şeridi:** selamın hemen altında küre + ad + tek kısa cümle (en çok 3 kelime) + tek hazır soru
+  (`bugun.js mebranOnerisi`). Kayıt yokken "Henüz kayıt yok", sabah "Kahvaltını yazalım mı?". İlk hafta ve kayıt
+  modunda kalori dili yok; gece öğün önerilmez. Küreye dokununca sohbet açılır.
+- **Sekmeler:** Öğünler'de "Ne yesem?" kartında "<Ad>'a sor" (saate göre öğün sorusu), Ölçüm'de manken kartının altında
+  "Nasıl ölçerim?" / "Ne zaman küçülürüm?", İlerleme'nin her alt sekmesinin başında o sekmeye uygun tek soru.
+- **Ayarlar > Asistan:** Konuş, ipucu balonu (`ipucuKapali`), günün özeti (`ozetKapali`), yemek tercihlerim (gör /
+  unut, `mebraTarif.tercihUnut`), hareket durumu (telefonun ayarı; uygulama içi anahtar yok). Ayarlarda arama sonuç
+  vermezse yazılan soru asistana gider.
+- Hepsi `js/mebranGiris.js` belge dinleyicisiyle `mebraEkran.mebraAc({ soru })` çağırır; top ve sohbet ekranı aynı.
+
 ## 3. Sohbet ekranı
 
 - Topun içinden dairesel açılır (`clip-path`). Top başlığa uçar; tek top başlıkta, adın solunda durur. Mesajların
