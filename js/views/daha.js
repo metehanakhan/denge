@@ -104,7 +104,7 @@ export function render(kok) {
         ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : 'Haftalık özet paylaşımı', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`)}
       ${grup('Sağlık bağlantısı ve adım', `
         ${satir('hc', 'saat', 'Health Connect', !hcDestek() ? 'Saat ve tartı, APK’da' : hcBagli() ? `Son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—'}` : 'Saat ve tartı bağlı değil', hcDestek() ? (hcBagli() ? 'Bağlı' : 'Kapalı') : '')}
-        ${satir('adim', 'adim', 'Adım hedefi', 'Haftalık güncellenir', sayi(adimHedefi().hedef))}`)}
+        ${satir('adim', 'adim', 'Adım hedefi', '', sayi(adimHedefi().hedef))}`)}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="liste-ogesi ds-satir ds-tema">${simgeKutusu('gorunum', 36)}<span class="esnek"><b>Tema</b></span></div>
         <div class="ds-tema-sec" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}">${x.ad}</button>`).join('')}</div>
@@ -116,9 +116,9 @@ export function render(kok) {
       ${grup('Araçlar', `
         ${satir('planim', 'takvimOnay', 'Planım', planOzeti(s))}
         ${satir('haftalik', 'haftalik', 'Haftalık menü', 'Alışveriş listesiyle')}
-        ${satir('kutuphane', 'tencere', 'Hafif tarifler', 'Porsiyon değerleriyle')}
+        ${satir('kutuphane', 'tencere', 'Hafif tarifler', '')}
         ${satir('tarifler', 'tarif', 'Tariflerim', '', sayi((s.tarifler || []).length))}
-        ${satir('yemeklerim', 'ogun', 'Yemeklerim', 'Kendi ürünlerin', sayi(s.ozel.length))}
+        ${satir('yemeklerim', 'ogun', 'Yemeklerim', '', sayi(s.ozel.length))}
         ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre')}
         ${satir('magaza', 'canta', 'Mağazadayım', 'Büyük yazıyla')}
         ${satir('eger', 'eger', 'Eğer–o zaman planlarım', 'Zor anlar için', sayi((s.egerPlanlari || []).length))}
@@ -142,7 +142,7 @@ export function render(kok) {
         ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Tam ekran, çevrimdışı') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`) : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
-        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı hazırlar')}`)}
+        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
         <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${soru('tibbi')}</p>
         <button class="dugme tehlike tam" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
