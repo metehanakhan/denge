@@ -1540,7 +1540,7 @@ Object.assign(CEVAP, {
   karsilastir(s, a) {
     const r = BL.karsilastirma(a.kars[0], a.kars[1], { kayit: kayitModu(s.profil) });
     const yan = (z) => ({ ad: z.ad, birim: z.birim, yuz: z.yuz, por: z.por });
-    return C(`${r.A.ad} ile ${r.B.ad} yan yana. ${r.yorum}`, { w: { tip: 'karsilastir', a: yan(r.A), b: yan(r.B), kaynak: r.kaynak },
+    return C(`${r.A.ad} ile ${r.B.ad.toLocaleLowerCase('tr')} yan yana. ${r.yorum}`, { w: { tip: 'karsilastir', a: yan(r.A), b: yan(r.B), kaynak: r.kaynak },
       adimlar: ['Besin listemde iki yiyeceği buldum', '100 g ve porsiyon değerlerini hesapladım', 'Protein ve lifi karşılaştırdım'], ciplar: [`${r.A.ad} kaç kalori?`, `${r.B.ad} kaç kalori?`, 'Ne pişireyim?'] });
   },
 });
