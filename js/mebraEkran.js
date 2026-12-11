@@ -11,6 +11,7 @@ import * as T from './mebraTop.js';
 import { kartCiz, el, belirt, pop, kaydirilabilir } from './mebraKart.js';
 import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
 import { onbellegeAl } from './yemekOnbellek.js';
+import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -89,6 +90,7 @@ function kur() {
   const gonder = kok.querySelector('[data-mb-gonder]');
   const durumYazi = kok.querySelector('.mb-durum-yazi');
   let mesgul = false, kapaniyor = false, katmanKapat = null, sonCipler = [], hedef = 'kahraman';
+  const rehber = rehberKur({ kok, form, sor: (m) => sor(m), mesgulMu: () => mesgul || kapaniyor }); // 118/sorular
   const oturum = new Map(); // mesaj kimliği → { soru, baglamOnce } (bu açılışta sorulanlar; "başka türlü söyle")
 
   // Durum satırı: düz metin, parça listesi (ara noktayla) ya da varsayılan rozet; pişirmede "Pişirme · 2/5" kalır
@@ -158,7 +160,7 @@ function kur() {
     for (const o of k.oneriler) { const d = el('button', 'mb-oneri'); d.type = 'button'; d.append(el('b', '', o.baslik), el('span', '', o.alt)); d.addEventListener('click', () => sor(o.soru)); on.append(d); }
     // 1.17 akşam sorusu: ruh hâli, beş seçenek çip olarak (kelimeyle)
     if (k.ruhSoru) kar.append(el('p', 'mb-kar-ozet', k.ruhSoru.metin));
-    kar.append(rozet, on);
+    kar.append(rozet, on, rehber.giris()); // 118/sorular: "Ne sorabilirim?"
     akisIc.append(kar);
     cipler([...ruhCipleri(k), ...(k.gununSorusu ? [k.gununSorusu] : [])]); // 118/oyun: günün sorusu çipi (günde bir kez)
   }
@@ -370,10 +372,10 @@ function kur() {
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
     isaretBitir(mini);
     if (c.kayit && c.kayit.tip !== 'ders') titret(12); // görülen ders kaydı veri değil; titreşmez
-    if (RUH[c.tepki]) T.antik(RUH[c.tepki]);
+    T.tepkiGoster(c.tepki, { ciddi, niyet: c.niyet, hareket: RUH[c.tepki] }); // 118/hareket: ifade + hareket
     await bekle(650);
     T.yuz('bos'); T.kirp();
-    cipler(c.ciplar || []);
+    cipler(rehber.cevapSonrasi(metin, c.ciplar || [])); // 118/sorular: takip soruları
     kaydir();
     mesgul = false; T.T.mesgul = false;
   }

@@ -1828,6 +1828,110 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **Testler:** `tests/mebra-eylem.test.mjs` 28/28 (208 cümle, 23 eylem). İlgili Mebra testleri 93/93; sw.js/kart/css'e bakan diğer testler 254 testten 253'ü geçiyor; kalan C8 (denetim8-2c, tartı ekseni etiketi 112,8 / 113,x) bu dalın dokunmadığı grafik kodunda, tarih kaynaklı görünüyor.
 - **Açık:** Tartı alt sınırı tartı formuyla aynı olsun diye 30 kg (görevde 25). "Hareket azaltma" uygulamada ayar değil (telefon ayarı izleniyor); asistan bunu söyleyip Görünüm'e götürür. Health Connect'e su yazımı geri alınamadığı için eylemle yapılmıyor.
 
+### 118/sorular — ONAY BEKLİYOR
+
+- **İstek:** "Hazır soruları arttır, kullanıcı ne sorayım diye düşünmesin, tıklayıp tıklayıp cevaplarını alsın."
+- **Ne var:** Mebra sohbetinde yazma alanının solunda "Sorular" düğmesi. Alttan bir sayfa açılır: son sorduklarım, "En
+  çok sorduklarım" kartı (en az iki kez sorulan üç soru olunca) ve 12 konu kartı (simge, ad, soru sayısı). Konuya
+  dokununca soru listesi gelir. Soruya dokununca sayfa kapanır, soru sohbete gider ve cevap gelir. Cevabın altında o
+  sorunun üç takip sorusu çip olur; cevabın kendi çipleriyle birleşir ve tekrar etmez. Karşılamada "Ne sorabilirim?"
+  girişi de var. Ayrıntı: `docs/tasarim/MEBRA.md` §11.
+- **Sayılar:** 12 konu, 171 soru. Kayıt modunda (hamilelik / emzirme) 25 soru gizlenir, 146 soru görünür.
+- **Görüntüler:** `docs/tasarim/onay/mebra/sorular-kategoriler-*`, `sorular-liste-*` ve `sorular-takip-*`; ayrıca
+  değişen `karsilama-*`. Hepsi 412 ve 360 px, gece ve gün temasında.
+- **Kod:** `js/mebraSorular.js` (veri), `js/mebraRehber.js` (arayüz). `js/mebraEkran.js`'e dört satırlık kanca eklendi.
+  `js/mebra.js`'teki `118/sorular` bloğu dört örnek soruyu doğru niyete yönlendirir: "Ne pişireyim?" Pişi tarifini
+  açıyordu; "Ne zaman tartılmalıyım?", "Hareket nasıl eklenir?" ve "Hedefimi nasıl değiştiririm?" de yanlış niyete
+  gidiyordu. CSS `css/app.css` sonunda.
+- **Açık noktalar:** "Neler yapabilirsin?" ve Ayarlar cevabı kayıt modunda "kalan kalori", "hedef kilo" ve "hız"
+  diyor. Bu yüzden bu sorular kayıt modunda gizli; cevapların kendisi düzeltilmedi. Bilgi bankası, uygulama
+  komutları, oyunlar ve sağlık bilgisi niyetleri gelince sorular `kategoriEkle()` ile eklenir.
+
+### 118/hareket — ONAY BEKLİYOR
+
+- **Dal:** `118/hareket` (`on/1.18` üstünde; `on/1.18` birleştirildi, ad "Mebran" `ASISTAN_ADI`'ndan). Yayın yok.
+- **Ne değişti (yalnız top):** boşta hareket havuzu 12'den 27'ye (`js/mebraHareket.js` `HAREKETLER`; ağırlıklı rastgele,
+  art arda aynısı yok, nadir sürprizler hapşırık/dans/ışınlanma). Saate göre ifade (sabah 2–4 sn ve daha çok zıplama,
+  gece yarı inik göz kapakları, ağır süzülme, uyuklama), güne göre (su hedefi tamam ve kayıt varsa neşeli, 2 gündür öğün
+  yoksa meraklı). Dokunuş: tek dokunuş ve klavye sohbet açar (değişmedi); uzun basış gıdıklanma; sürükleme, bırakınca
+  yaylı dönüş; gıdıklanma/sürükleme sonrası 1,5 sn "oyun anı"nda dokunuş sohbet açmaz, üç hızlı dokunuşta başı döner.
+  Olaylar: su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → sevinç. Başlıkta cevaba göre gülen,
+  yumuşak, şaşkın, utangaç yüz.
+- **Ortak dosyalara kancalar:** `js/mebraEkran.js` 1 satır (`T.tepkiGoster(...)`, eski `T.antik(RUH[...])` yerine);
+  `sw.js` DOSYALAR'a `js/mebraHareket.js`; `css/app.css` sonunda `/* ==== 118/hareket ==== */` bloğu. Yeni olay yayını
+  eklenmedi (store.dinle farkı).
+- **Görüntüler:** `docs/tasarim/onay/mebra/` altında `top-uyuklama`, `top-gidiklama`, `top-yudum`, `top-sersem`,
+  `top-ruh-{uykulu,neseli,merakli}`, `top-surukle`, `baslik-{utangac,sasirdi,yumusak,gulen}` — 412 px, yalnız **gece**.
+  Gündüz teması ve kare dizileri (`kare-{yaprak,hapsir,isinlan,heyecan}-1..4`) makine yükünden 5 dakikaya sığmadı;
+  `tools/mebra-cekim.mjs`'te tanımlı, birleştirmeden sonra çekilmeli.
+- **Onay istenen:** yeni hareketlerin görünüşü, ifadeler (yanaklar, şaşkın/utangaç/yumuşak gözler), sürükleme ve
+  "oyun anı" kuralı.
+- **Doğrulama:** `tests/mebra-hareket.test.mjs` 10/10; mebra, mebra-117, mebra-menu, mebra-yemek, beden-sohbet ile
+  birlikte 80/80; tanimsiz, hesap, kimlik, ipucu 85/85. Tam paket koordinatöre bırakıldı. Gerçek tarayıcıda 27 hareket
+  sırayla, uzun basış, 3 hızlı dokunuş, sürükle-bırak (köşeye 0 px), su olayı, tek dokunuş ve klavye Enter: konsol
+  hatası 0; 20 sn boşta döngüde kare medyanı 16,7 ms, p95 16,9 ms; tek uzun görev açılıştaydı.
+  `duman-testi` ve `tasma-denetimi --hizli` makine yükünden 5 dakikada bitmedi. Duman'ın bitmeden yazdığı üç hata
+  ("(?) kcal hikâyesi", "kontrol hikâyesi", "adım detayı açılmadı") sabit 600–900 ms beklemeden. Ayrı denemede kcal
+  hikâyesi 3,1 sn'de, adım detayı 0,8 sn'de açıldı, konsol hatası yoktu. Birleştirmeden sonra yeniden koşulmalı.
+
+### 118/adim — ONAY BEKLİYOR
+
+Kullanıcı (11 Aralık): "adım takibi senkronizasyonu doğru çalışsın". 1.16.2'deki gece yarısı düzeltmesi
+(`adimOku`, `adimGunluk`) yerinde; cihaz olmadan kod düzeyinde kalan kök nedenler bulundu, her biri ayrı commit.
+
+**Kök nedenler ve düzeltmeler**
+1. *Asılı çağrı eşitlemeyi kilitliyordu.* `hcSenkron` tek-uçuş kilidi söz bitince açılıyordu; eklenti çağrılarında zaman
+   aşımı yoktu. Health Connect bir kez yanıt vermezse (hizmet bağlantısı kopması, güncelleme) uygulama kapatılıp açılana
+   dek her yenileme aynı asılı söze bağlanıyordu. → `sureli()` (20 sn; izin ekranı hariç).
+2. *Sürerken gelen istek bayat sonucu alıyordu.* "Şimdi eşitle" süren eşitlemenin eski sayısını getiriyordu. → bitince
+   bir kez daha okunur; eşitlemeler sırayla birleşir, eski yanıt yenisini ezmez. Sürerken bağlantı kesilirse yazılmaz.
+3. *İzin yalnız bağlanırken kaydediliyordu.* Health Connect ayarından geri alınınca "Adım okunamadı", sonradan verilince
+   "Adım izni verilmedi" takılı kalıyordu. → Her eşitlemede `isAvailable` + `checkAuthorization`; izinsiz tür
+   sorgulanmaz.
+4. *Health Connect güncellenmeli durumu* bağlanırken "telefonda yok", bağlıyken ham İngilizce hata gösteriyordu. →
+   `hcHataMetni` sade Türkçe; kartta "Health Connect güncellenmeli"; bağlanırken Play Store.
+5. *Elle girilen gün Health Connect'in sayısını gizliyordu* (kaynak satırı yok, K8). → Elle girilen yine önceliklidir;
+   HC sayısı `g.adimHc`'de (isteğe bağlı yeni alan, göç gerekmez). Kart: "Elle girdin · Health Connect 7.400" +
+   "Onu kullan".
+6. *Yaz saati geçişinde gün kayması* (yalnız yaz saati olan ülkelerde; Türkiye'de görünmez): 24 saatlik süre dilimleri
+   geçişten sonra 23:00/01:00'de başlıyordu. → Son 7 gün saatlik dilimlerden toplanır (sorgu sayısı aynı). Ayrıca
+   geçmiş izni varken kilo okuması kapalıysa her eşitleme 365 gün sorguluyordu (düzeltildi).
+7. *Gece yarısını açık geçiren uygulama dünde kalıyordu* (gün değişimi yalnız görünürlük olayında). → Dakikada bir ve
+   odakta denetim; gün değişince Health Connect hemen okunur (`js/app.js`, küçük kanca).
+
+İncelenip sorun bulunmayanlar: manifest (`tools/android_hazirla.py`) READ_STEPS ve READ_HEALTH_DATA_HISTORY'yi
+bildiriyor, eklenti 8.14.1 bu sürümde yeterli (sürüm değişikliği önerilmiyor); toplama Health Connect'in çift sayım
+ayıklamasını kullanıyor (ham kayıt toplanmıyor); web'de eklenti yokken her şey sessiz.
+
+**Yeni arayüz (onay bekliyor):** Daha › Health Connect › "Adım tanılama" (`js/adimTani.js`, `js/hcEkran.js`): eklenti,
+Health Connect durumu, izinler tür tür, son eşitleme, bugün gece yarısından beri toplanmış + ham (kaynak kaynak),
+son 3 gün HC ↔ Kiloa, son hata, sade "Bakılacak yer" cümlesi, "Ayrıntıyı kopyala" / "Yeniden denetle". Bugün adım
+kartında "Onu kullan" hâli. CSS yalnız `/* ==== 118/adim ==== */`. Görüntüler: `docs/tasarim/onay/1.18/adim/`
+(412 px, gece/gün; `node tools/adim-tani-cekim.mjs`).
+
+**Doğrulama:** `tests/adim-senkron-yerel.test.mjs` (sahte Capacitor: zaman aşımı, yarış, izin geri alındı/verildi,
+güncellenmeli, elle öncelik, kesilme), `tests/adim-yaz-saati.test.mjs` (TZ=Europe/Berlin), `tests/adim-tani.test.mjs`,
+güncellenen `tests/adim-senkron.test.mjs`. Tam paket koordinatörde (kural gereği çalıştırılmadı).
+
+**Yayın yok** (push/etiket/APK yok).
+
+### 118/diyetisyen — ONAY BEKLİYOR (11 Aralık; dal `118/diyetisyen`, `on/1.18` üstünde; push / etiket / APK / sürüm değişikliği yok)
+
+- **Ne:** Kullanıcı isteği "diyetisyenle konuşuyormuş hissine kaptıralım". Mebran'a diyetisyen görüşmesinin yapısı geldi
+  (`js/mebraDiyetisyen.js`, MEBRA.md §13): 11 soruluk tanışma (düğme ya da yazı, her soruda "Geç", her cevaba yansıtma
+  cümlesi) ve sonunda "Seni şöyle anladım" + kurallarla seçilen üç küçük adım; haftalık kontrol (sayılar → önce olumlu →
+  tek odak → "en zorlandığın an" → somut öneri → tek hedef; hedef bir sonraki görüşmede veriden sorulur); genel cevaplara
+  tanışmadan tek cümlelik kişisel dokunuş. Sevmediği yiyecekler ve kısıtlar (vejetaryen, laktoz, gluten, kuruyemiş)
+  tercih sistemi üzerinden öneri ve menüden dışlanır.
+- **Yeni arayüz (ONAY BEKLİYOR):** üç kart (`gorusmeSoru`, `tanismaOzet`, `haftalikDegerlendirme`) ve karşılamada "Seni
+  tanıyayım" / "Haftalık kontrol" önerisi. Görüntüler (412, iki tema): `docs/tasarim/onay/mebra/tanisma-soru-412-{gece,gun}.png`,
+  `tanisma-ozet-412-…`, `haftalik-412-…`.
+- **Sınırlar:** "Ben bir diyetisyen değilim…" ilk görüşmede ve özet kartında; kalori hedefi ve tabanlar değişmez; kayıt
+  modunda kilo dili yok (birim testte `hamile-yasak` taramasından geçer); kriz ve yeme sinyali görüşmeden önce gelir.
+- **Testler:** `tests/mebra-diyetisyen.test.mjs` 12/12; `on/1.18` (eylem, sorular, hareket) birleştirildikten sonra
+  ilgili Mebra testleri (tests/mebra*, beden-sohbet, yemek-onbellek) 132/132. Tam paket koordinatör kuralı gereği çalıştırılmadı.
+- **Açık:** Meydan okumalar (`js/mebraOyun.js`) bu dalda yoktu; haftalık hedef `s.mebra.haftaHedef`'te ayrı durur, birleştirmede çakışma denetlenmeli.
+
 ### 118/oyun — ONAY BEKLİYOR (11 Aralık; dal `118/oyun`, `on/1.18` üstünde ve birleştirilmiş; push / etiket / APK / sürüm değişikliği yok)
 
 - **Ne:** Asistana öğreten oyunlar ve alışkanlık alıştırmaları. Saf mantık `js/mebraOyun.js` (testli); motor bağlantısı `js/mebra.js` içinde `// ==== 118/oyun ====` bloğu ve tek satırlık kancalar; kartlar `js/mebraKart.js` (`oyun`, `meydan`, `nefes`). Ayrıntı `docs/tasarim/MEBRA.md` §4 ve §5 madde 17.

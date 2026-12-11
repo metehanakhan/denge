@@ -8,7 +8,7 @@ import { platform, yerel, hataDinle } from './surum.js';
 import { seriDurumu } from './calc.js';
 import { sekmeSimgesi, harfKutusu } from './simgeler.js';
 import { bildirimleriBaslat } from './bildirim.js';
-import { hcBaslat } from './saglikbag.js';
+import { hcBaslat, hcYenile } from './saglikbag.js';
 import { tarifleriYenile } from './tarif.js';
 import { rozetAc, bugunkuRozetler, tebrikNedeni } from './rozet.js';
 // Mebra topu ilk yükleme ağacının dışında (≤ 30 modül): ilk çizimde bir kez dinamik yüklenir
@@ -248,14 +248,20 @@ window.addEventListener('resize', () => {
 });
 
 // Uygulama uzun süre arka planda kaldıysa ve gün değiştiyse bugüne geç.
+// 118/adim: gece yarısını açık ve ekranda geçiren uygulama görünürlük olayı almıyordu; Bugün dünde kalıyor, yeni günün
+// adımı bugüne yazılsa da ekranda dünün (artık artmayan) sayısı duruyordu. Dakikada bir ve odakta da denetlenir;
+// gün değişince Health Connect hemen yeniden okunur.
 let sonGun = anahtar();
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && anahtar() !== sonGun) {
-    if (ortak.gun === sonGun) ortak.gun = anahtar();
-    sonGun = anahtar();
-    ciz();
-  }
-});
+const gunKontrol = () => {
+  if (document.visibilityState !== 'visible' || anahtar() === sonGun) return;
+  if (ortak.gun === sonGun) ortak.gun = anahtar();
+  sonGun = anahtar();
+  ciz();
+  hcYenile();
+};
+document.addEventListener('visibilitychange', gunKontrol);
+window.addEventListener('focus', gunKontrol);
+setInterval(gunKontrol, 60 * 1000);
 
 window.addEventListener('denge:hata', (e) => bildir(e.detail));
 
