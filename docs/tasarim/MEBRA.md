@@ -40,6 +40,18 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
   - **Başlıkta:** cevabın `tepki`si ve niyetine göre gülen, yumuşak (ciddi konu, gövde kıpırdamaz), şaşkın
     (anlaşılmayan), utangaç (teşekkür, iltifat) yüz (`data-ifade`).
   - Hareket azaltılmışsa bunların hiçbiri yok; top durağan.
+- **Top kaybolmaz (119/apk-hareket):** her hareket zinciri bir kuşak taşır. Sohbet, top gezinirken ya da yayla
+  dönerken açılırsa (Bugün şeridi, "sor" düğmeleri) eski zincir kesilir ve topu geri çekemez. Animasyonun bitişi olaya
+  ve zaman aşımına (süre + 1,5 sn) bağlıdır. Bekçi (`bekci()`) 3 sn'de bir, ekran boyu, dönüş, görünürlük ve uygulamaya
+  dönüşte çalışır:
+  - topu DOM'a geri ekler;
+  - geçici durumda takılan topu köşeye döndürür (gezinti 12 sn, dönüş 5 sn, tur 20 sn);
+  - sürüklerken 8 sn parmak olayı gelmezse topu bırakılmış sayar;
+  - köşedeki topu güncel köşeye ve görünür alana koyar;
+  - kapanışı yarıda kalan sohbetten topu toparlar.
+
+  Telefonun hareket ayarı uygulama açıkken değişirse top köşede durağan kalır. Denetim: `node tools/top-denetimi.mjs`;
+  tablo `docs/tasarim/onay/119-apk-hareket/DENETIM.md`.
 - **İpucu balonu:** gerçek veriden kısa öneriler gösterir ("Kahvaltını yazmayı unutma"); cümleler 6,5 saniyede bir döner
   ve liste bitince balon kaybolur. Günlük sayı ve aralık `IPUCU_GUN` / `IPUCU_ARA_DK` ile sınırlıdır. Kapatılabilir
   (`s.mebra.ipucuKapali`).
