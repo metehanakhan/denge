@@ -116,6 +116,11 @@ export const EKRANLAR = [
   { id: 'saglik-kontrollerim', hazirla: `${ac} ${sor('Bugün HbA1c yaptırdım', 6000)} { document.querySelector('.mb-w-kl .mb-sg-form')?.scrollIntoView({ block: 'center' }); } ${ms(400)}` },
   { id: 'saglik-ders', hazirla: `${ac} ${sor('Sağlık dersi', 5500)} { const b = document.querySelector('.mb-w-sg .mb-w-ikinci'); b?.click(); } ${ms(4000)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
+  // 118/bilgi (ONAY BEKLİYOR): bilgi bankası cevabı (alan + kaynak), formül cevabı (yöntem satırları), karşılaştırma kartı (100 g / porsiyon)
+  { id: 'bilgi-cevap', hazirla: `${ac} ${sor('Gece yemek kilo aldırır mı?', 9000)} ${ms(800)} ${enAlt}` },
+  { id: 'bilgi-formul', hazirla: `${ac} ${sor('BMR nasıl hesaplanıyor?', 16000)} ${ms(800)} ${enAlt}` },
+  { id: 'bilgi-karsilastir', hazirla: `${ac} ${sor('Bulgur mu pirinç mi daha sağlıklı?', 10000)} ${ms(1200)} ${enAlt}` },
+  { id: 'bilgi-karsilastir-porsiyon', hazirla: `${ac} ${sor('Ayran mı kola mı?', 10000)} { const b = ${sonKart('.mb-kars-sec button')}; b[1]?.click(); } ${ms(700)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);

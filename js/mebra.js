@@ -29,6 +29,7 @@ import * as S from './mebraSozluk.js'; // 118/anlama: kısaltma, emoji, yazım h
 import * as K from './mebraKisilik.js'; // 118/anlama: yeni gündelik niyetler, anlaşılmayanlar listesi, cevap uzunluğu
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
 import * as O from './mebraOyun.js'; // 118/oyun: oyunlar, meydan okumalar, nefes ve günün sorusu
+import * as BL from './mebraBilgi.js'; // 1.18 (118/bilgi): bilgi bankası ve karşılaştırma
 import * as D from './mebraDiyetisyen.js'; // ==== 118/diyetisyen ==== tanışma ve haftalık kontrol görüşmesi
 // ==== 118/saglik ====
 import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
@@ -308,7 +309,15 @@ export function anla(metin, baglam = {}, s = store.get()) {
   { const x = oyunNiyeti(v, baglam, s); if (x) { const { tur, ...y } = x; return sonuc_(x.niyet, { takip: false, ...y, oyunTur: tur }); } } // 118/oyun: kart düğmesi, turdaki cevap ya da oyun isteği
   // ==== 118/saglik ==== kontroller, testler, uyarı işaretleri, ilaç ve takviye bilinci (js/mebraSaglik.js). Kriz yukarıda önce
   // gelir; yeme bozukluğu sinyali kendi destek cevabında kalır; tek başına "hamileyim" hamile niyetinde kalır.
-  if (!(p.yemeSinyali >= ESIK)) { const x = SG.saglikNiyeti(v.n, baglam, { hamile: p.hamile >= ESIK }); if (x) return sonuc_(x.niyet, { takip: false, sg: x }); }
+  if (!(p.yemeSinyali >= ESIK)) {
+    const x = SG.saglikNiyeti(v.n, baglam, { hamile: p.hamile >= ESIK });
+    // Birleşim kuralı (1.18): beslenme sorusu ("tansiyon için beslenme", "gizli şeker", "B12 nelerde") bilgi bankasına; test,
+    // kontrol, uyarı ve ilaç bilinci sağlığa. Acil işaret ve kayıt (Kontrollerim) her zaman sağlıkta kalır.
+    const bk = x && x.niyet === 'saglikBilgi' && !x.acil && !SG.ACIL_KONULAR?.has?.(x.konu) ? BL.bilgiKarari(v.n, p, { esik: ESIK }) : null;
+    // Ortak konularda (vitamin, bel, tiroid, takviye, detoks…) sağlık sahibidir; bilgi bankası yalnız beslenme ve formül sorusunu alır
+    const bilgiyeBirak = bk && /(beslen|diyet|yemeli|yemek|nelerde|hangi (besin|yiyecek)|kaynaklari|gizli seker|seker adlari|glukoz|surup|yumurta|nasil hesaplan|formul)/.test(v.n) && !/(test|tahlil|tetkik|olcum|olcul|tarama|kontrol|belirti|kac olmali|hastasiyim|hastaligim)/.test(v.n);
+    if (x && !bilgiyeBirak) return sonuc_(x.niyet, { takip: false, sg: x });
+  }
   // ==== /118/saglik ====
   // 118/anlama bağlam takibi: zamir ve eksiltili sorular son konuya bağlanır ("onun tarifi?", "bunu ekle", "kaç kalori o?",
   // "daha hafifi var mı?", "peki ya akşam?"); son öneriye "evet/hayır" o öneriye cevaptır (teklif)
@@ -327,6 +336,9 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (K.ogretIstegi(ham)) return sonuc_('ogret', { takip: false }); // "Mebra'ya öğret": anlaşılmayanlar listesi (ders değil)
   if (baglam.ders && DERS_DEVAM.test(v.n)) return sonuc_('dersDevam', { takip: false });
   if (!/(^| )tarif/.test(v.n) && !TARIF_ISTEK.test(v.n)) { const di = dersIstegi(v.n); if (di) return sonuc_('ders', { takip: false, ders: di }); }
+  // ==== 118/bilgi: karşılaştırma ("muz mu elma mı", "ayran mı kola mı"): iki besin foods.js'ten yan yana ====
+  if (!(p.yemeSinyali >= ESIK)) { const kr = BL.karsilastirmaBul(v.n, besinBul); if (kr) return sonuc_('karsilastir', { takip: false, kars: kr }); }
+  // ==== /118/bilgi ====
   // Dışarıda yemek ("kebapçıdayım, ne yesem", "restorandayım", "fast food yiyeceğim"): mekân türüne göre hafif seçimler.
   // Kalori ve tarif soruları buraya gelmez ("Adana kebap kaç kalori", "kebap tarifi"); mekân sorulduysa tek kelime yeter.
   // Geçmiş zaman ("kebapçıda adana yedim"): yemek tanındıysa yukarıda yazarak kayda gitti; tanınmadıysa o mekânın
@@ -347,6 +359,11 @@ export function anla(metin, baglam = {}, s = store.get()) {
     if (/(^| )(hedefimi|hedefi|hedef kilomu|ismimi|adimi|temayi) (nasil|nereden) (degistiririm|degistirilir|degistirebilirim)( |$)/.test(v.n)) return yon('rehberAyar');
   }
   // ==== /118/sorular ====
+  // ==== 118/bilgi: bilgi bankası (js/mebraBilgi.js). Güçlü ve özgül eşleşme mevcut genel niyetlerden önce gelir; kavram
+  // niyetleri (kalori, açık, TDEE, BMR, taban, makro, sodyum, su tutma, durgunluk) ve güvenlik korunur (BL.bilgiKarari) ====
+  if (baglam.niyet === 'bilgi' && baglam.bilgi && /^(baska|bir tane daha|bi tane daha|baska bir bilgi|baska bilgi|baska bir sey soyle|devam|daha|bir daha)$/.test(v.n)) { const y = BL.sonrakiKonu(baglam.bilgi); if (y) return sonuc_('bilgi', { takip: true, bilgi: { id: y.id } }); }
+  { const bk = BL.bilgiKarari(v.n, p, { esik: ESIK }); if (bk) return sonuc_('bilgi', { takip: false, bilgi: bk }); }
+  // ==== /118/bilgi ====
   // Tarif isteği ("kısır tarifi", "mercimek çorbası nasıl yapılır", "bunun tarifini ver"); kalori sorusu tarife gitmez
   const tb = baglam.tarifBekleyen;
   if (/(^| )baska (tur|cesit)/.test(v.n)) return sonuc_('tarifBaska', { turSor: true });
@@ -416,6 +433,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Zamanla kısa takip ama önceki konu zamanla sorulamıyor: yarın → günün planı, dün → dünün öğünleri
   if (zaman && v.t.length <= 4 && baglam.niyet && !niyet) return { niyet: zaman === 'dun' ? 'ogunDurum' : 'bugunNe', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman: zaman === 'hafta' ? null : zaman };
   if (baglam.niyet === 'kacKalori' && v.t.length <= 5 && besinBul(v.n)) return { niyet: 'kacKalori', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
+  { const bk = BL.bilgiKarari(v.n, p, { gec: true, esik: ESIK }); if (bk) return { niyet: 'bilgi', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, bilgi: bk }; } // 118/bilgi: yedek
   // 118/anlama: anlaşılmayanda en yakın 2–3 niyet ("Bunu mu demek istedin?"); yakın yoksa bilinmeyen durumdan çip seçer
   const yakin = yakinBul(v, sirali);
   if (puan >= 2) return { niyet: 'belirsiz', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, yakin };
@@ -1818,6 +1836,28 @@ const meydanBul_ = (id) => O.meydanBul(id);
 Object.assign(ALAN, { oyun: 'oyun', oyunCevap: 'oyun', oyunDevam: 'oyun', oyunBitir: 'oyun', oyunSkor: 'oyun', gununSorusu: 'oyun', meydan: 'oyun', meydanKabul: 'oyun', meydanDurum: 'oyun', meydanBirak: 'oyun', nefes: 'oyun', mola: 'oyun' });
 Object.assign(ORNEK, { oyun: 'Oyun oynayalım', oyunSkor: 'Oyun skorlarım', gununSorusu: 'Günün sorusu', meydan: 'Bana bir meydan okuma ver', meydanDurum: 'Meydan okumam nasıl gidiyor?', nefes: 'Nefes egzersizi', mola: '5 dakikalık yürüyüş molası' });
 // ==== 118/oyun sonu ====
+// ==== 118/bilgi: bilgi bankası ve karşılaştırma cevapları (js/mebraBilgi.js; kartlar bilgiKonu, karsilastir) ====
+Object.assign(CEVAP, {
+  bilgi(s, a, X) {
+    const r = BL.bilgiCevabi(a.bilgi.id, s, { sec: (l) => X.sec(`bilgi:${a.bilgi.id}`, l) });
+    const ey = r.e === 'suEkle' ? E.suEkle(s.profil.bardak || 250) : r.e && E[r.e] ? E[r.e] : r.tibbi ? E.saglik : null;
+    const adim = ['Bilgi bankamda aradım', `Konuyu buldum: ${r.alanAd.toLocaleLowerCase('tr')}`];
+    if (r.alan === 'formul') adim.push('Profilindeki değerlerle hesapladım');
+    if (r.tibbi) adim.push('Teşhis koymadığım için doktora yönlendiriyorum');
+    adim.push('Kaynağını ekledim');
+    return C(r.metin, { w: { tip: 'bilgiKonu', alan: r.alanAd, kaynak: r.kaynak, ...(r.satirlar?.length ? { satirlar: r.satirlar.map(([x, y]) => [x, birimBag(y)]) } : {}) },
+      ciplar: r.cip, eylemler: ey ? [ey] : [], adimlar: adim, tepki: r.tibbi ? 'yumusak' : null, bilgiId: r.id });
+  },
+  karsilastir(s, a) {
+    const r = BL.karsilastirma(a.kars[0], a.kars[1], { kayit: kayitModu(s.profil) });
+    const yan = (z) => ({ ad: z.ad, birim: z.birim, yuz: z.yuz, por: z.por });
+    return C(`${r.A.ad} ile ${r.B.ad.toLocaleLowerCase('tr')} yan yana. ${r.yorum}`, { w: { tip: 'karsilastir', a: yan(r.A), b: yan(r.B), kaynak: r.kaynak },
+      adimlar: ['Besin listemde iki yiyeceği buldum', '100 g ve porsiyon değerlerini hesapladım', 'Protein ve lifi karşılaştırdım'], ciplar: [`${r.A.ad} kaç kalori?`, `${r.B.ad} kaç kalori?`, 'Ne pişireyim?'] });
+  },
+});
+Object.assign(ALAN, { bilgi: 'bilgi', karsilastir: 'bilgi' });
+Object.assign(ORNEK, { bilgi: 'Gece yemek kilo aldırır mı?', karsilastir: 'Bulgur mu pirinç mi?' });
+// ==== /118/bilgi ====
 // ==== 118/eylem ====
 // Uygulama asistanı eylemleri (js/mebraEylem.js): su, tartı, ölçü, öğün, ayarlar, oruç, gezinme, toplu sorgular. Veri
 // değiştiren her eylem onay kartıyla gelir (w.tip 'eylemOnay'); yazma yalnız kartta "Onayla" ile, "Geri al" ile döner.
@@ -1925,6 +1965,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     neden: sonuc.neden || (sonuc.niyet === 'nedenOneri' ? baglam.neden || null : null),
     // Son mini ders: hemen ardından yazılan "devamı" için
     ders: sonuc.dersNo || null,
+    bilgi: sonuc.bilgiId || null, // 118/bilgi: son bilgi konusu ("başka" aynı alandan sıradakini getirir)
     // 118/anlama: son besin ("bunu ekle", "kaç kalori o?") ve son teklif ("evet/hayır"); ikisi de yalnız bir tur
     // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
     besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,

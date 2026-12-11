@@ -47,6 +47,13 @@ export function bmr(p) {
 export function tdeeFormul(p) {
   return bmr(p) * p.aktivite;
 }
+// ==== 118/bilgi: alternatif BMR denklemleri (yalnız Mebran'ın "başka yöntemler" anlatımı için; plan() Mifflin'i kullanır) ====
+// Harris-Benedict, Roza ve Shizgal 1984 düzeltmesi. Katch-McArdle ve Cunningham yağsız kütle (kg) ister.
+export function bmrHarrisBenedict(p) {
+  return p.cinsiyet === 'k' ? 447.593 + 9.247 * p.kilo + 3.098 * p.boy - 4.33 * p.yas : 88.362 + 13.397 * p.kilo + 4.799 * p.boy - 5.677 * p.yas;
+}
+export const bmrKatchMcArdle = (yagsizKg) => 370 + 21.6 * yagsizKg;
+export const bmrCunningham = (yagsizKg) => 500 + 22 * yagsizKg;
 
 // Protein: kg başına 1,6 g, ama mevcut kilo yerine hedef kiloya göre (fazla yağ dokusu protein istemez).
 export function referansKilo(p) {
@@ -1246,6 +1253,9 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    yeni kurulumda 1.–2. hafta 1,2, 3.–4. hafta 1,4, sonra 1,6 g/kg; "daha önce saydım" diyen tam hedefe geçer.
    Böbrekte 0,8 g/kg sınırı her zaman önce gelir.
  - Hall KD. Int J Obes 2008 (7700 kcal/kg yaklaşımı)
+ - 118/bilgi, yalnız anlatım için alternatif BMR denklemleri: Roza AM, Shizgal HM. Am J Clin Nutr 1984;40:168–82
+   (Harris-Benedict düzeltmesi); Katch-McArdle: McArdle WD, Katch FI, Katch VL, Exercise Physiology (370 + 21,6 × yağsız kütle);
+   Cunningham JJ. Am J Clin Nutr 1980;33:2372–4 (500 + 22 × yağsız kütle). Yağsız kütle yagDurumu()'ndan (Navy/RFM/Deurenberg).
  - Planım (Sıra 6, docs/besin/KOC_PAKETI.md §0 ve §2): DSÖ 2020 hareket rehberi (haftada 150–300 dk orta şiddette
    aerobik, en az 2 gün kas güçlendirme; yürüyüş 10–15 → 30 dk); Paluch AE ve ark. Lancet Public Health 2022;7:e219
    (günlük adım faydası 60 yaş altında 8.000–10.000, 60 ve üstünde 6.000–8.000 adımda düzleşir: adimUstSiniri,
