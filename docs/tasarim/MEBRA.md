@@ -27,6 +27,19 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
 - **Açılış:** top rastgele bir yoldan kartları dolaşır ve köşeye yerleşir. Hareket azaltılmışsa doğrudan köşededir.
 - **Boştayken:** 2–5 saniyede bir rastgele hareket yapar (dön, zıpla, takla, yuvarlan, sekiz, gezinti…). Aynı hareket
   üst üste gelmez. Kullanıcı hareketin çok ve rastgele olmasını istedi.
+- **1.18 hareket (ONAY BEKLİYOR):** havuz 27 hareket (`js/mebraHareket.js` `HAREKETLER`): eskilere ek olarak saklanıp
+  bakma, kartlardan sekme, uzanma, jöle, merak, bakınma, uyuklama (yalnız 23–06), esneme, heyecan, sarmal, yaprak,
+  kalp atışı, göz devirme; nadir sürprizler hapşırık, dans, ışınlanma. Seçim ağırlıklı rastgele.
+  - **Saat ve gün:** sabah enerjik (2–4 sn), gece uykulu (yarı inik göz kapakları, ağır süzülme); su hedefi tamam ve
+    kayıt varsa neşeli; 2 gündür öğün yoksa meraklı bakış (`data-ruh`). Veri yalnız okunur.
+  - **Dokunuş:** tek dokunuş ve klavye sohbeti açar. Uzun basış (≥ 450 ms) gıdıklanma. Sürüklenir, bırakınca
+    parmağın hızıyla yaylı dönüşle köşesine oturur. Gıdıklanma ya da sürüklemeden sonraki 1,5 sn'de dokunuş sohbet
+    açmaz; üç hızlı dokunuşta başı döner.
+  - **Olaylar:** su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → kısa sevinç (`store.dinle` farkı;
+    sohbet açıkken yok).
+  - **Başlıkta:** cevabın `tepki`si ve niyetine göre gülen, yumuşak (ciddi konu, gövde kıpırdamaz), şaşkın
+    (anlaşılmayan), utangaç (teşekkür, iltifat) yüz (`data-ifade`).
+  - Hareket azaltılmışsa bunların hiçbiri yok; top durağan.
 - **İpucu balonu:** gerçek veriden kısa öneriler gösterir ("Kahvaltını yazmayı unutma"); cümleler 6,5 saniyede bir döner
   ve liste bitince balon kaybolur. Günlük sayı ve aralık `IPUCU_GUN` / `IPUCU_ARA_DK` ile sınırlıdır. Kapatılabilir
   (`s.mebra.ipucuKapali`).
@@ -146,6 +159,8 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 Ruh hâli `s.mebra` altında değil, günün kaydındadır: `gunler[a].ruh = { d: 'harika'|'iyi'|'idare'|'yorgun'|'keyifsiz', saat }`
 (seriyi ve kayıt gününü etkilemez).
 | `ders` (1.17) | Görülen mini derslerin numaraları, en son görülen sonda; en çok 15 sayı |
+| `anlasilmayan` (1.18) | Anlaşılmayan son cümleler, sadeleştirilmiş (küçük harf, Türkçe harfsiz, ad çıkarılmış), en çok 30, en çok 80 karakter; dışarı gitmez. "Mebran'a öğret" gösterir, "Anlamadıklarını sil" boşaltır. Kriz cümleleri girmez |
+| `uzunluk` (1.18) | `'kisa'` \| `'normal'`; "kısa anlat" / "daha detaylı anlat". Kısa modda cevap ilk cümlesi (kartlar aynı; kriz, yeme sinyali, sağlık, hamilelik, taban, fıkra, bilmece, nefes bütün) |
 
 Sohbet bağlamında (`sohbet.baglam`) ayrıca son önerinin gerekçe kaydı (`neden`) ve son dersin numarası (`ders`)
 tutulur. Mesajlar da kendi gerekçesini (`neden`), "Neden?" açıldı mı (`nedenAcik`), dışarıda seçimi (`w.secilen`) ve
@@ -158,7 +173,7 @@ Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büy�
 - Motor: `js/mebra.js` (niyetler, cevaplar, bağlam). Tarif: `js/mebraTarif.js`. Menü, malzeme ve alışveriş:
   `js/mebraMenu.js`. Dışarıda yemek: `js/mebraDisarida.js`. Mini dersler: `js/mebraDers.js` (metinler
   `js/dersler.js`'ten). Arayüz: `js/mebraEkran.js`, `js/mebraKart.js`, `js/mebraTop.js`. Ad: `js/asistanAd.js`.
-- Testler: `tests/mebra.test.mjs`, `tests/mebra-menu.test.mjs`, `tests/mebra-yemek.test.mjs` (1.17: dışarıda,
+- Testler: `tests/mebra.test.mjs`, `tests/mebra-eylem.test.mjs` (118 eylemler), `tests/mebra-menu.test.mjs`, `tests/mebra-yemek.test.mjs` (1.17: dışarıda,
   "Neden?", mini dersler), `tests/yemek-onbellek.test.mjs`.
 - Onay görüntüleri: `docs/tasarim/onay/mebra/<ekran>-<412|360>-<gece|gun>.png`. Bunlar
   `node tools/mebra-cekim.mjs [ekran…] [--tema gece|gun] [--genislik 360|412]` ile üretilir; araç taşmayı da denetler.
@@ -197,3 +212,78 @@ yalnız bağlar). Testler: `tests/mebra-117.test.mjs`.
    kaydet", "Ruh hâlim nasıl gidiyor?". Günün ve haftanın özetinde satır. Alışkanlık keşfinde ≥ 14 gün ruh hâli + yemek
    kaydıyla, keyifsiz/yorgun günlerde akşam ≥ 150 kcal fark varsa suçlamadan söylenir ("bu çok olağan"). Kriz sözcükleri
    her zaman önce: kriz cevabı gelir, ruh hâli yazılmaz.
+
+## 11. Uygulama asistanı: eylemler (dal `118/eylem`, ONAY BEKLİYOR)
+
+Kod: `js/mebraEylem.js` (ayrıştırma saf; cevap yazmaz; uygulama yalnız kartta "Onayla" ile). `js/mebra.js` yalnız bağlar
+(`anla` içinde tek satır kanca, `// ==== 118/eylem ====` bloğunda `eylem` niyeti). Kart: `js/mebraKart.js` `eylemOnay`.
+Testler: `tests/mebra-eylem.test.mjs` (208 cümle, 23 eylem).
+
+**Akış.** Cümle → `eylemAyristir` → `eylemCevabi` veriye bakar ve sınırları denetler → veri değişecekse onay kartı
+(`w.tip: 'eylemOnay'`: başlık, önce → sonra satırları, not, Onayla / Vazgeç). "Onayla" → `eylemUygula` değişecek yolların
+önceki hâlini küçük bir bellekte tutar → "Yapıldı" ve "Geri al". Geri al yalnız son eylemde ve sohbet kapanana dek çalışır;
+önceki hâli birebir geri koyar. Silmelerde (tartı, son eklenen) düğme "Sil"dir ve ayrıca uyarı penceresi açılır.
+
+| Eylem | Örnek | Ne yazar |
+|---|---|---|
+| Su | "2 bardak su ekle", "yarım litre su içtim", "suyu bir bardak azalt", "dün 2 bardak su içtim" | `gunler[t].su` (tek seferde ≤ 3 L, 0'ın altına inmez) |
+| Su hedefi, bardak | "su hedefimi 3 litre yap", "bardak boyunu 300 ml yap" | `profil.suHedef` (500–8000 ml), `profil.bardak` (100–750 ml) |
+| Tartı | "tartıyı 92,4 yaz", "bugün 91.8 kiloyum", "dünkü tartıyı sil" | `store.tartiKaydet` / `tartiSil` (30–350 kg, tartı ekranıyla aynı) |
+| Ölçü | "belim 96 cm", "pantolon belim 98 cm" | `olcum` (`{ t, [bölge]: cm }`, 25–200 cm; %15 farkta not) |
+| Öğün | "dünkü kahvaltımı bugüne ekle", "her zamanki kahvaltımı ekle", "favorilerimden menemen ekle", "son eklediğimi sil", "öğle yemeğini akşama taşı" | `store.kalemleriEkle`, şablonlar, favori besinin ilk porsiyonu |
+| Ayarlar | "koyu temaya geç", "hatırlatmaları kapat", "su hatırlatmasını saat 10'a kur" | `profil.tema`, `hatirlatma` (Hatırlatmalar sayfasıyla aynı biçim) |
+| Oruç | "orucu başlat", "16 saatlik oruç başlat", "orucu bitir", "orucu iptal et", "oruç ne kadar kaldı" | `oruc` (Araçlar'daki oruç kartıyla aynı) |
+| Gezinme | "ölçümlerimi aç", "raporu göster", "yedek al", "su ayarlarını aç", "hedefimi değiştir" | yazmaz; düğme ekranı ya da Araçlar altındaki sayfayı açar |
+| Sorgular | "bu hafta kaç bardak su içtim", "en son ne zaman tartıldım", "geçen haftaki ortalamam" | yazmaz; veriden okur (hafta pazartesi başlar) |
+
+**Kurallar.**
+- Hedef kilo, kalori hedefi, kalori açığı ve hız değişmez: "kalori hedefimi 1200 yap" profil formuna götürür; sınırlar orada.
+- Hamilelik ve emzirmede (kayıt modu) oruç başlatılmaz (`KAYIT.oruc`); oruç durumu ve kilo ortalaması nötr cevap verir.
+- Sınır dışı değer onay kartı getirmez; aralık söylenir. Uygulama anında da sınır yeniden denetlenir (kart eski kalmış olabilir).
+- "Hareket azaltmayı aç": uygulamada ayrı ayar yoktur, telefonun "animasyonları kaldır" ayarı izlenir; bu dürüstçe söylenir.
+- Eylem olmayanlar eski niyetlerinde kalır: "2 yumurta yedim" yazarak kayıt, "Yedek nasıl alınır?" rehber, "göğsüm 100 cm
+  H&M'de ne giyerim" beden motoru, "hedef kilom 60" kilo hedefi.
+- Onay görüntüleri: `eylem-su-onay`, `eylem-uygulandi`, `eylem-tema`, `eylem-sil`, `eylem-git` (`tools/mebra-cekim.mjs`).
+
+## 12. Hazır soru rehberi (1.18, dal `118/sorular`, ONAY BEKLİYOR)
+
+Kullanıcı isteği (11 Aralık): "Kullanıcı ne sorayım diye düşünmesin, tıklayıp tıklayıp cevaplarını alsın."
+
+- **Veri:** `js/mebraSorular.js` (saf). 12 konu, 171 soru: Bugün ve ilerleme, Yemek ve kalori, Tarifler ve menü,
+  Dışarıda yemek, Kilo ve tartı, Ölçü ve beden, Su-adım-hareket, Sağlık bilgisi, Hesaplar ve formüller, Uygulamayı
+  kullanma, Oyunlar ve dersler, "<asistan adı> hakkında" (ad `ASISTAN_ADI`'dan). Her soru `{ m, n, t, k? }`: metin, `anla()`'nın
+  bulması gereken niyet, 3 takip sorusu, koşul.
+- **Koşullar:** `kilo` kayıt modunda (hamilelik / emzirme) gizli; kilo verme odaklı sorular ile cevabı kayıt moduna
+  henüz uymayanlar ("Neler yapabilirsin?", Ayarlar cevabı, öğrenme haftası). `olcu` ölçü girildiyse; `tarti`, `aksam`,
+  `sabah` da hazır. Kayıt modunda 146 soru görünür.
+- **Arayüz:** `js/mebraRehber.js`. Yazma alanının solunda "Sorular" düğmesi → alttan açılan sayfa: "Son sorduklarım"
+  (en çok 4, "Tümü"), "En çok sorduklarım" kartı (en az iki kez sorulan üç soru olunca), 2 sütun konu kartları (simge,
+  ad, soru sayısı) → konu içi liste. Soruya dokununca sayfa kapanır, soru sohbete gider. Cevabın ardından o sorunun
+  takipleri çip olur; cevabın kendi çipleriyle birleşir, tekrar etmez, en çok 6. Karşılamada "Ne sorabilirim?" girişi.
+  Geri tuşu ve Esc yalnız sayfayı kapatır; perdeye dokunmak da kapatır. Hareket azaltılmışsa kayma yok.
+- **Kayıt:** `s.mebra.sorular = { son: [en çok 8 metin], say: { metin: n } (en çok 30) }`. Yalnız hazır sorular sayılır.
+- **Yeni konu:** başka modüller `kategoriEkle({ id, ad, simge, sorular, once })` ile ekler; aynı id'ye sorular sona,
+  tekrarsız eklenir. Simge `js/mebraRehber.js` `SIMGE`'de yoksa soru balonu çizilir.
+- **Doğruluk:** `tests/mebra-sorular.test.mjs`. Her soru sabah, öğle ve akşam kendi niyetine gider; cevap boş ya da
+  "anlamadım" değildir; hazır soru kendiliğinden veri yazmaz (görülen ders kaydı hariç). Takipler, önceki sorunun
+  bağlamında da doğru niyete gider. Kayıt modunda soru, takip ve cevaplarda `hamile-yasak` kalıbı yoktur.
+- **Motor düzeltmesi** (`js/mebra.js`, `// ==== 118/sorular ====` bloğu): "Ne pişireyim?" Pişi tarifini açıyordu.
+  "Ne zaman tartılmalıyım?" beden takvimine, "Hareket nasıl eklenir?" bilinmeyene, "Hedefimi nasıl değiştiririm?"
+  hedef tarihine gidiyordu. Dördü de kendi niyetine yönlendirildi.
+
+## 13. Anlama ve kişilik (1.18, dal `118/anlama`)
+
+- **Ölçüm:** `tests/veri/mebra-derlem.mjs` (623 yapay cümle, 11 alan: yazım hatası, kısaltma, Türkçe harfsiz, emoji,
+  argo, ekli/ayrı soru eki, dolaylı uzun cümle). `tests/mebra-derlem.test.mjs` oranı ≥ %92 ister; başlangıç %84,1.
+- **Sözlük** (`js/mebraSozluk.js`): kısaltma (slm, nbr, tşk, kç, bi), emoji, tekrar harf, ağız (-yom/-yo), bitişik soru
+  eki, ifadelerde bir harf yazım payı (bir puan eksik); sık kelimelerde pay kapalı (yemek ≠ yedek). Kriz anahtarları
+  sözlüğe eklenmez; kriz her zaman önce.
+- **Bağlam takibi:** "onun tarifi?", "bunu ekle" (onay kartı, kendiliğinden yazmaz), "kaç kalori o?", "daha hafifi var
+  mı?", "peki ya akşam?" son konuya; "evet/hayır" son teklife (yalnız cevap soruyla bittiyse; bir tur). Bağlam küçük:
+  son besin, son teklif, açık bilmece. `b.gorusme` (diyetisyen) değişmez.
+- **Yönlendirme:** anlaşılmayanda en yakın 2–3 niyet "Bunu mu demek istedin?" çipleri (güvenlik niyetleri önerilmez).
+- **Kişilik** (`js/mebraKisilik.js`): uyuyamıyorum (+ nefes egzersizi), canım sıkkın (kriz değil; kriz cümlesi önce),
+  kaç yaşındasın, en sevdiğin yemek, fıkra, bilmece (ipucu, tahmin, pes), gülme, özür, kısa/detaylı. Gündelik
+  niyetlerde en az 5 kalıp, art arda aynı cümle yok. Selam saate, haftanın gününe, seriye, yılbaşına, Ramazan modunda
+  iftar/sahura göre. Her cevapta en az 3 takip çipi; hepsi anlaşılan sorular (testli). Ton: yansıtır, yargılamaz,
+  öneriyi gerekçesiyle verir, gerekirse tek soruyla biter. Yeni görsel öğe yok (yalnız metin ve çip).

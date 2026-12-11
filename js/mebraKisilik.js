@@ -108,6 +108,7 @@ export function selamCevabi(s, a, X) {
   const ad = X.ad ? `, ${X.ad}` : '';
   const saat = X.saat;
   const bugun = anahtar(X.simdi);
+  X.gun(0); // eski selam gibi günün durumunu hesaplar (calc.js hesap önbelleği ilk mesajda dolar; sonraki cevaplar veri yazmaz)
   const gunNo = X.simdi.getDay();
   const st = seriGun(s, bugun);
   const og = ozelGun(X.simdi, bugun);
