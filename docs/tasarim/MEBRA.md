@@ -158,7 +158,7 @@ Hepsi uygulama verisinin içindedir; yedekle birlikte gider ve geri gelir. Büy�
 - Motor: `js/mebra.js` (niyetler, cevaplar, bağlam). Tarif: `js/mebraTarif.js`. Menü, malzeme ve alışveriş:
   `js/mebraMenu.js`. Dışarıda yemek: `js/mebraDisarida.js`. Mini dersler: `js/mebraDers.js` (metinler
   `js/dersler.js`'ten). Arayüz: `js/mebraEkran.js`, `js/mebraKart.js`, `js/mebraTop.js`. Ad: `js/asistanAd.js`.
-- Testler: `tests/mebra.test.mjs`, `tests/mebra-menu.test.mjs`, `tests/mebra-yemek.test.mjs` (1.17: dışarıda,
+- Testler: `tests/mebra.test.mjs`, `tests/mebra-eylem.test.mjs` (118 eylemler), `tests/mebra-menu.test.mjs`, `tests/mebra-yemek.test.mjs` (1.17: dışarıda,
   "Neden?", mini dersler), `tests/yemek-onbellek.test.mjs`.
 - Onay görüntüleri: `docs/tasarim/onay/mebra/<ekran>-<412|360>-<gece|gun>.png`. Bunlar
   `node tools/mebra-cekim.mjs [ekran…] [--tema gece|gun] [--genislik 360|412]` ile üretilir; araç taşmayı da denetler.
@@ -197,3 +197,35 @@ yalnız bağlar). Testler: `tests/mebra-117.test.mjs`.
    kaydet", "Ruh hâlim nasıl gidiyor?". Günün ve haftanın özetinde satır. Alışkanlık keşfinde ≥ 14 gün ruh hâli + yemek
    kaydıyla, keyifsiz/yorgun günlerde akşam ≥ 150 kcal fark varsa suçlamadan söylenir ("bu çok olağan"). Kriz sözcükleri
    her zaman önce: kriz cevabı gelir, ruh hâli yazılmaz.
+
+## 11. Uygulama asistanı: eylemler (dal `118/eylem`, ONAY BEKLİYOR)
+
+Kod: `js/mebraEylem.js` (ayrıştırma saf; cevap yazmaz; uygulama yalnız kartta "Onayla" ile). `js/mebra.js` yalnız bağlar
+(`anla` içinde tek satır kanca, `// ==== 118/eylem ====` bloğunda `eylem` niyeti). Kart: `js/mebraKart.js` `eylemOnay`.
+Testler: `tests/mebra-eylem.test.mjs` (208 cümle, 23 eylem).
+
+**Akış.** Cümle → `eylemAyristir` → `eylemCevabi` veriye bakar ve sınırları denetler → veri değişecekse onay kartı
+(`w.tip: 'eylemOnay'`: başlık, önce → sonra satırları, not, Onayla / Vazgeç). "Onayla" → `eylemUygula` değişecek yolların
+önceki hâlini küçük bir bellekte tutar → "Yapıldı" ve "Geri al". Geri al yalnız son eylemde ve sohbet kapanana dek çalışır;
+önceki hâli birebir geri koyar. Silmelerde (tartı, son eklenen) düğme "Sil"dir ve ayrıca uyarı penceresi açılır.
+
+| Eylem | Örnek | Ne yazar |
+|---|---|---|
+| Su | "2 bardak su ekle", "yarım litre su içtim", "suyu bir bardak azalt", "dün 2 bardak su içtim" | `gunler[t].su` (tek seferde ≤ 3 L, 0'ın altına inmez) |
+| Su hedefi, bardak | "su hedefimi 3 litre yap", "bardak boyunu 300 ml yap" | `profil.suHedef` (500–8000 ml), `profil.bardak` (100–750 ml) |
+| Tartı | "tartıyı 92,4 yaz", "bugün 91.8 kiloyum", "dünkü tartıyı sil" | `store.tartiKaydet` / `tartiSil` (30–350 kg, tartı ekranıyla aynı) |
+| Ölçü | "belim 96 cm", "pantolon belim 98 cm" | `olcum` (`{ t, [bölge]: cm }`, 25–200 cm; %15 farkta not) |
+| Öğün | "dünkü kahvaltımı bugüne ekle", "her zamanki kahvaltımı ekle", "favorilerimden menemen ekle", "son eklediğimi sil", "öğle yemeğini akşama taşı" | `store.kalemleriEkle`, şablonlar, favori besinin ilk porsiyonu |
+| Ayarlar | "koyu temaya geç", "hatırlatmaları kapat", "su hatırlatmasını saat 10'a kur" | `profil.tema`, `hatirlatma` (Hatırlatmalar sayfasıyla aynı biçim) |
+| Oruç | "orucu başlat", "16 saatlik oruç başlat", "orucu bitir", "orucu iptal et", "oruç ne kadar kaldı" | `oruc` (Araçlar'daki oruç kartıyla aynı) |
+| Gezinme | "ölçümlerimi aç", "raporu göster", "yedek al", "su ayarlarını aç", "hedefimi değiştir" | yazmaz; düğme ekranı ya da Araçlar altındaki sayfayı açar |
+| Sorgular | "bu hafta kaç bardak su içtim", "en son ne zaman tartıldım", "geçen haftaki ortalamam" | yazmaz; veriden okur (hafta pazartesi başlar) |
+
+**Kurallar.**
+- Hedef kilo, kalori hedefi, kalori açığı ve hız değişmez: "kalori hedefimi 1200 yap" profil formuna götürür; sınırlar orada.
+- Hamilelik ve emzirmede (kayıt modu) oruç başlatılmaz (`KAYIT.oruc`); oruç durumu ve kilo ortalaması nötr cevap verir.
+- Sınır dışı değer onay kartı getirmez; aralık söylenir. Uygulama anında da sınır yeniden denetlenir (kart eski kalmış olabilir).
+- "Hareket azaltmayı aç": uygulamada ayrı ayar yoktur, telefonun "animasyonları kaldır" ayarı izlenir; bu dürüstçe söylenir.
+- Eylem olmayanlar eski niyetlerinde kalır: "2 yumurta yedim" yazarak kayıt, "Yedek nasıl alınır?" rehber, "göğsüm 100 cm
+  H&M'de ne giyerim" beden motoru, "hedef kilom 60" kilo hedefi.
+- Onay görüntüleri: `eylem-su-onay`, `eylem-uygulandi`, `eylem-tema`, `eylem-sil`, `eylem-git` (`tools/mebra-cekim.mjs`).
