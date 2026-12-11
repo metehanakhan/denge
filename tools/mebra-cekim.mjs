@@ -69,6 +69,7 @@ export const EKRANLAR = [
   { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
   // 118/ekran (ONAY BEKLİYOR): düşünme işaretleri, mikrofon, sesli okuma menüsü, uzun basma menüsü, beğeni, "Nasıl daha iyi
   // olurdu?", "En alta in", sohbette ara. Türkçe ses başsız Chrome'da yok: çekimde yerel bir Türkçe ses taklit edilir.
+  { id: 'karsilama-kartlar', hazirla: `${ac} ${ms(900)} ${enAlt}` },
   { id: 'dusunme-isaretler', hazirla: `${ac} ${yaz('Bugün ne yapayım?')} document.querySelector('[data-mb-gonder]').click(); ${ms(1400)} { const E = await import('/js/mebraEkran.js'); const sira = document.createElement('div'); sira.className = 'mb-eylemler'; for (const t of E.ISARETLER) sira.append(E.isaret(t)); const d = document.querySelector('.mb-dusun'); d.after(sira); } ${ms(500)} document.getAnimations().forEach((a, i) => { try { a.currentTime = 300 + (i % 5) * 140; a.pause(); } catch {} });` },
   { id: 'mikrofon', hazirla: `${ac} ${sor('Kaç kalorim kaldı?', 5000)} { const m = document.querySelector('[data-mb-mik]'); m.hidden = false; m.classList.add('dinliyor'); m.setAttribute('aria-pressed', 'true'); } ${dondur(500)}` },
   { id: 'sesli-menu', hazirla: `speechSynthesis.getVoices = () => [{ lang: 'tr-TR', localService: true, name: 'Türkçe' }]; ${ac} ${sor('Kaç kalorim kaldı?', 5000)} document.querySelector('[data-diger]').click(); ${ms(500)}` },

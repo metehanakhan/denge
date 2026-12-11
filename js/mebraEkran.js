@@ -182,6 +182,8 @@ function kur() {
       if (u > 240 && performance.now() - elle < 900) takip = false;
       if (u < 60) takip = true;
       asagiGoster(u > 240);
+      // Karşılama kaydırılırsa büyük top yerinde kalmasın (kartlar uzayınca karşılama kayabiliyor)
+      if (hedef === 'kahraman' && akisIc.querySelector('.mb-karsilama')) yerineKoy();
     });
   }, { passive: true });
   asagi.addEventListener('click', () => { kaydir(true); girdi.focus({ preventScroll: true }); });
