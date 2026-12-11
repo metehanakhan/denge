@@ -4075,6 +4075,12 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .oo-m .oo-deger { text-align: left; font-size: .75rem; }
 .oo-m .oo-deger b { font-size: 1.0625rem; font-weight: 700; }
 .oo-m .mezura .cg-iz { height: 5px; }
+@media (max-width: 380px) {
+  .oo-makro { gap: 6px; }
+  .oo-makro > .oo-m { padding: 9px 8px 11px; }
+  .oo-m .makro-ad { font-size: .6875rem; letter-spacing: -.01em; }
+  .oo-m .makro-nokta { display: none; }
+}
 .oo-alt { margin-top: 12px; }
 .ogun-ozet .haftalik-butce { margin-top: 12px; padding: 12px 14px; border: 0; border-radius: var(--r-1); background: rgb(var(--k-metin) / .045); }
 :root[data-tema="acik"] .ogun-ozet .haftalik-butce { background: rgb(var(--k-metin) / .035); }
