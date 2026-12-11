@@ -455,7 +455,7 @@ export function render(kok) {
   kok.querySelector('[data-koc-ac]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });
   kok.querySelector('[data-hafta-baslangic]')?.addEventListener('keydown', (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.currentTarget.click(); } });
   // Kilo kartı, ilk hafta: tartı noktaları kartın genişliğinde
-  if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: km.etiket }));
+  if (kOz?.ilkHafta) grafikYerlestir(kok.querySelector('[data-kilo-noktalar]'), (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: km.etiket, renk: 'var(--mezura-kenar)' }));
 
   const eylemler = {
     tarti: () => tartiAc(tarih, bugunTarti?.kg ?? null),

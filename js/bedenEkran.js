@@ -802,7 +802,7 @@ export function bedenGecmisHtml(s = store.get(), bugun = anahtar()) {
   return `<div class="beden-gecmis">
     <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(marka)} üst bedeni: ${gecmis.map((g) => `${tarihYaz(g.t, true)} ${g.beden}`).join(', ')}">
       ${gecmis.length > 1 ? `<path d="${yol}" class="bg-cizgi"/>` : ''}
-      ${gecmis.map((g, i) => `<circle cx="${x(i)}" cy="${y(g.i)}" r="4" class="bg-nokta"/>${!i || g.i !== gecmis[i - 1].i ? `<text x="${x(i)}" y="${y(g.i) - 8}" text-anchor="${i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start'}" class="bg-yazi">${esc(g.beden)}</text>` : ''}${etiketli.has(i) ? `<text x="${x(i)}" y="${h - 2}" text-anchor="${capa(i)}" class="bg-tarih">${tarihYaz(g.t, true)}</text>` : ''}`).join('')}
+      ${gecmis.map((g, i) => `<circle cx="${x(i)}" cy="${y(g.i)}" r="4" class="bg-nokta"/>${!i || g.i !== gecmis[i - 1].i ? `<text x="${i && i === gecmis.length - 1 ? x(i) - 8 : x(i)}" y="${i && i === gecmis.length - 1 ? y(g.i) + 4 : y(g.i) - 8}" text-anchor="${i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start'}" class="bg-yazi">${esc(g.beden)}</text>` : ''}${etiketli.has(i) ? `<text x="${x(i)}" y="${h - 2}" text-anchor="${capa(i)}" class="bg-tarih">${tarihYaz(g.t, true)}</text>` : ''}`).join('')}
     </svg>
     <p class="kucuk ikincil" data-beden-gecmis-metin>${esc(bedenGecmisMetni(marka, gecmis, hedefler))}</p>
   </div>`;
