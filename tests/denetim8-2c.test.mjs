@@ -231,11 +231,20 @@ test('C36: Gün temasında simge kutusu zemini simge renginin %12 tonu; ışılt
   assert.match(kural(':root[data-tema="acik"]'), /--sk-murekkep:\s*#14201B/, 'kutu dışı mürekkep (oyuk) değişmedi');
 });
 
-test('C37: tek öğeli Hatırlatıcılar, Health Connect ve Görünüm "Uygulama" altında', () => {
+// 118/tema (kullanıcı isteği, 11 Aralık): Ayarlar yedi konuya ayrıldı; C37'nin "tek öğeli bölüm olmasın" kuralı sürer:
+// Hatırlatmalar (+ hesap verme ortağı), Sağlık bağlantısı ve adım (Health Connect + adım hedefi), Görünüm (tema + simge).
+test('C37 / 118: Ayarlar konuları sırayla; hiçbir bölüm tek öğeli değil', () => {
   const d = oku('js/views/daha.js');
-  for (const ad of ['Hatırlatıcılar', 'Health Connect', 'Görünüm']) assert.ok(!d.includes(`grup('${ad}'`), `${ad} ayrı bölüm`);
-  const u = d.slice(d.indexOf("grup('Uygulama'"), d.indexOf("data-grup=\"uygulama\""));
-  for (const e of ['hatirlatma', 'hc', 'gorunum']) assert.ok(u.includes(`satir('${e}'`), `${e} Uygulama'da`);
+  const sira = ["grup('Profil ve hedef'", "grup('Hatırlatmalar'", "grup('Sağlık bağlantısı ve adım'", 'data-ds-grup="gorunum"', "grup('Veri ve yedek'", "grup('Hakkında'"];
+  const yer = sira.map((x) => d.indexOf(x));
+  assert.ok(yer.every((x) => x > 0), 'bölüm eksik');
+  assert.ok(d.indexOf('data-ds-grup="asistan"') < yer[0], 'Asistan bölümü profilin hemen altında');
+  const u = (bas, son) => d.slice(d.indexOf(bas), d.indexOf(son, d.indexOf(bas)));
+  assert.ok(u("grup('Hatırlatmalar'", '`)}').includes("satir('hatirlatma'"));
+  assert.ok(u("grup('Sağlık bağlantısı ve adım'", '`)}').includes("satir('hc'"));
+  assert.ok(u('data-ds-grup="gorunum"', '</section>').includes("satir('gorunum'"));
+  const asistan = u('data-ds-grup="asistan"', '</section>');
+  assert.equal((asistan.match(/anahtarSatir\(|satir\(|ds-satir/g) || []).length >= 3, true, 'Asistan bölümü en az üç satır');
   // Bütün grup çağrılarında en az iki satır
   for (const m of d.matchAll(/grup\('([^']+)', `([\s\S]*?)`\)\}/g)) assert.ok((m[2].match(/satir\(|ds-satir/g) || []).length >= 2, `${m[1]} tek öğeli`);
 });
