@@ -36,12 +36,14 @@ const OGUN_YON = { kahvalti: 'kahvaltıya', ogle: 'öğleye', aksam: 'akşama', 
 const TEMA_AD = { koyu: 'Koyu', acik: 'Açık', sistem: 'Sistem' };
 const HAT_AD = Object.fromEntries(HATIRLATMALAR.map((x) => [x.id, x.ad]));
 const GUN_AD = (fark) => (fark === 0 ? 'bugün' : fark === -1 ? 'dün' : fark === -2 ? 'evvelsi gün' : `${-fark} gün önce`);
-const ml = (x) => (Math.abs(x) >= 1000 ? `${ondalikSabit(Math.round(x / 100) / 10)} L` : `${sayi(x)} ml`);
+const ml = (x) => (Math.abs(x) >= 1000 ? `${ondalik(Math.round(x / 100) / 10)} L` : `${sayi(x)} ml`);
 const kgYaz = (x) => `${ondalikSabit(Math.round(x * 10) / 10)} kg`;
 const cmYaz = (x) => `${ondalik(Math.round(x * 10) / 10)} cm`;
 const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 const has = (n, re) => re.test(n);
 const w = (kelimeler) => new RegExp(`(^| )(${kelimeler})( |$)`);
+// Kelime başında (ekli de): fiil(n, 'ekle|yaz') → "ekle", "ekler misin", "yazdım"; "kahvalti" içindeki "al" sayılmaz
+const fiil = (n, kelimeler) => new RegExp(`(^| )(${kelimeler})[a-z]*( |$)`).test(n);
 
 // ---------- 1. Ayrıştırma yardımcıları ----------
 const SAYI_KELIME = { bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yarim: 0.5, bi: 1, birkac: null };
@@ -66,7 +68,7 @@ function suMiktari(n, bardak) {
 }
 // Saat: "10'a" → 10:00, "7:30" / "7.30" → 07:30, "8 buçuk" → 08:30, "akşam 9" → 21:00
 export function saatAyristir(n) {
-  const m = n.match(/(?:^| )(?:saat )?(\d{1,2})(?:[ .](\d{2}))?(?:a|e|ya|ye|da|de|ta|te|dan|den|tan|ten)?( bucuk)?(?= |$)/);
+  const m = n.match(/(?:^| )(?:saat )?(\d{1,2})(?:[ .](\d{2}))?(?:a|e|ya|ye|da|de|ta|te|dan|den|tan|ten)?( bucu[a-z]*)?(?= |$)/);
   if (!m) return null;
   let h = +m[1];
   const dk = m[2] != null ? +m[2] : m[3] ? 30 : 0;
@@ -89,7 +91,7 @@ const OGUN_DESEN = [
 export function ogunleriBul(n) {
   const l = [];
   for (const [id, re] of OGUN_DESEN) for (const m of n.matchAll(new RegExp(`(?:^| )${re.source}(?= |$)`, 'g'))) l.push({ id, i: m.index });
-  return l.sort((a, b) => a.i - b.i).map((x) => x.id).filter((x, i, a) => a.indexOf(x) === i || i > 0);
+  return l.sort((a, b) => a.i - b.i).map((x) => x.id).filter((x, i, a) => a.indexOf(x) === i);
 }
 // Soru biçimi: soru eylem değildir (rehber ve durum niyetlerine kalır)
 const SORU = w('nasil|nedir|neden|niye|mi|mu|midir|mudur|misin|musun|miyim|muyum|hangi|hangisi|kac|ne|nerede|nereden|ne kadar|olur mu|gerekir|lazim mi');
@@ -117,7 +119,7 @@ export const HEDEFLER = [
   { id: 'ortak', ad: 'Hesap verme ortağı', alt: 'ortak', re: /(hesap verme ortag[a-z]*|ortagim[a-z]*)/ },
   { id: 'kartlar', ad: 'Bilgi kartları', alt: 'kartlar', re: /(bilgi kart[a-z]*)/ },
   { id: 'rapor', ad: 'Doktor raporu', alt: 'rapor', re: /(rapor[a-z]*)/ },
-  { id: 'csv', ad: 'Verileri dışa aktar', alt: 'csv', re: /(csv|disa aktar[a-z]*|excel)/ },
+  { id: 'csv', ad: 'Verileri dışa aktar', alt: 'csv', re: /((verileri |verilerimi |kayitlari )?disa aktar[a-z]*|csv|excel)/ },
   { id: 'yedek', ad: 'Yedek al', tip: 'yedek', re: /(yedek[a-z]*)/ },
   { id: 'yardim', ad: 'Yardım', alt: 'yardim', re: /(yardim ekran[a-z]*|yardim sayfa[a-z]*|tanitim tur[a-z]*|sozluk[a-z]*)/ },
   { id: 'hakkinda', ad: 'Hakkında ve gizlilik', alt: 'hakkinda', re: /(hakkinda[a-z]*|surum bilgi[a-z]*)/ },
@@ -130,7 +132,7 @@ export const HEDEFLER = [
   { id: 'ogunler', ad: 'Öğünler', rota: 'ogunler', re: /(ogunler[a-z]*|ogun ekran[a-z]*|ogun sayfa[a-z]*)/ },
   { id: 'bugun', ad: 'Bugün', rota: 'bugun', re: /(ana sayfa[a-z]*|ana ekran[a-z]*|bugun ekran[a-z]*|bugun sayfa[a-z]*)/ },
 ];
-const GIT_FIIL = w('ac|acar misin|acsana|acalim|git|gidelim|goster|gostersene|gotur|getir|gec|bak|bakayim|gir|ekranina|sayfasina|ekranini|sayfasini|al|yap|duzenle|degistir|degistirmek istiyorum|guncelle|cikar|indir');
+const GIT_FIIL = w('ac|acar|acabilir|gosterir|gosterebilir|getirir|goturur|goturebilir|aktar|acar misin|acsana|acalim|git|gidelim|goster|gostersene|gotur|getir|gec|bak|bakayim|gir|ekranina|sayfasina|ekranini|sayfasini|al|yap|duzenle|degistir|degistirmek istiyorum|guncelle|cikar|indir');
 
 // ---------- Ana ayrıştırıcı ----------
 // metin: ham cümle. ek.markalar(): beden tablolarındaki marka adları (ölçü cümlesi beden sorusu mu?), ek.varliklar(n)
@@ -160,12 +162,12 @@ export function eylemAyristir(metin, ek = {}) {
 
   // ---- Güvenlik: hedef, kalori, açık ve hız burada değişmez → profil formu ----
   if (/(hedef|kalori hedef|kalori acig|acigimi|acigi|hizimi|kilo verme hiz|gunluk kalori)/.test(n) && !/(su hedef|suyun hedef|hedef kiyafet|hedef beden|beden hedef)/.test(n)
-    && /(degistir|yap|ayarla|dusur|azalt|artir|yukselt|guncelle|olsun|indir|cek|koy|duzenle)/.test(n) && !/(ne zaman|ulas)/.test(n)) {
+    && fiil(n, 'degistir|yap|ayarla|dusur|azalt|artir|yukselt|guncelle|olsun|indir|cek|koy|duzenle') && !/(ne zaman|ulas)/.test(n) && !soru) {
     return { tur: 'hedefDegistir' };
   }
 
   // ---- Su hedefi ----
-  if (/(su hedef|suyun hedef|su hedefim|gunluk su)/.test(n) && /(yap|olsun|ayarla|degistir|cek|koy|indir|artir)/.test(n) && !soru) {
+  if (/(su hedef|suyun hedef|su hedefim|gunluk su)/.test(n) && fiil(n, 'yap|olsun|ayarla|degistir|cek|koy|indir|artir|dusur') && !soru) {
     const m = suMiktari(n, 250);
     if (/otomatik/.test(n)) return { tur: 'suHedef', ml: null };
     if (m) return { tur: 'suHedef', ml: m.ml };
@@ -180,15 +182,15 @@ export function eylemAyristir(metin, ek = {}) {
 
   // ---- Tema ----
   if (/(tema|temaya|temayi|temasina|karanlik mod|gece mod|koyu mod|acik mod|aydinlik mod|gunduz mod|karanlik tema|siyah tema|beyaz tema)/.test(n) && !soru) {
-    const tema = /(koyu|karanlik|gece|siyah)/.test(n) ? 'koyu' : /(sistem|otomatik|telefona gore|telefonun)/.test(n) ? 'sistem' : /(acik|aydinlik|gunduz|beyaz)/.test(n) ? 'acik' : null;
+    const tema = /(koyu|karanlik|(^| )gece( |$)|gece mod|siyah)/.test(n) ? 'koyu' : /(sistem|otomatik|telefona gore|telefonun)/.test(n) ? 'sistem' : /(acik|aydinlik|gunduz|beyaz)/.test(n) ? 'acik' : null;
     if (tema && !/(simge)/.test(n)) return { tur: 'tema', tema };
   }
   // ---- Hareket azaltma: uygulamada ayrı ayar yok; telefonun "animasyonları kaldır" ayarını izler ----
-  if (/(hareket azalt|hareketleri azalt|animasyon|hareketi azalt|hareketleri kapat|hareketsiz)/.test(n)) return { tur: 'hareketAzalt' };
+  if (/(animasyon|hareket[a-z]* (azalt|kapat|kapa|durdur|kes)|hareketsiz)/.test(n)) return { tur: 'hareketAzalt' };
 
   // ---- Hatırlatmalar ----
-  if (/(hatirlat|bildirim)/.test(n) && !/(nasil|neden gelmiyor|gelmiyor|nedir)/.test(n)) {
-    const id = /(^| )(su|suyu|suyun|su icme)/.test(n) ? 'su' : /(tarti|tartil)/.test(n) ? 'tarti' : /(haftalik|degerlendirme)/.test(n) ? 'haftalik' : /(olcu|olcum)/.test(n) ? 'olcu' : /ogle/.test(n) ? 'ogle' : /aksam/.test(n) ? 'aksam' : null;
+  if (/(hatirlat|bildirim)/.test(n) && !/(nasil|neden gelmiyor|gelmiyor|nedir|sayfa|ekran|ayarlar)/.test(n)) {
+    const id = /(^| )(su|suyu|suyun|su icme)( |$)/.test(n) ? 'su' : /(tarti|tartil)/.test(n) ? 'tarti' : /(haftalik|degerlendirme)/.test(n) ? 'haftalik' : /(olcu|olcum)/.test(n) ? 'olcu' : /ogle/.test(n) ? 'ogle' : /aksam/.test(n) ? 'aksam' : null;
     const kapa = /(kapat|kapa|sustur|durdur|istemiyorum|kaldir|sil|iptal)/.test(n);
     const saatli = /(\d)/.test(n) && /(kur|ayarla|saat|yap|al|cek|olsun|a |e |ya |ye |de |da |te |ta |\d(a|e|ya|ye|de|da|te|ta)( |$))/.test(n);
     if (saatli && !kapa) {
@@ -212,11 +214,11 @@ export function eylemAyristir(metin, ek = {}) {
 
   const ogunler = ogunleriBul(n);
   // ---- Öğün kopyala: "dünkü kahvaltımı bugüne ekle" ----
-  if (fark < 0 && ogunler.length && /(ekle|kopyala|yaz|tekrarla|aynisi|ayni|koy|al|kaydet)/.test(n) && !soru) {
+  if (fark < 0 && ogunler.length && fiil(n, 'ekle|kopyala|yaz|tekrarla|aynisi|ayni|koy|al|kaydet|gir') && !soru) {
     return { tur: 'ogunKopya', fark, kaynak: ogunler[0], hedef: ogunler[1] || ogunler[0] };
   }
   // ---- Öğün taşı: "öğle yemeğini akşama taşı" ----
-  if (ogunler.length >= 2 && /(tasi|tasir|aktar|kaydir|gecir|al|cek|tas)( |$|[a-z])/.test(n) && !soru) {
+  if (ogunler.length >= 2 && fiil(n, 'tasi|tasir|tasiy|aktar|kaydir|gecir|al|cek') && !soru) {
     return { tur: 'ogunTasi', fark, kaynak: ogunler[0], hedef: ogunler[1] };
   }
   // ---- Şablon: "her zamanki kahvaltımı ekle" ----
@@ -240,8 +242,8 @@ export function eylemAyristir(metin, ek = {}) {
 
   // ---- Tartı yaz: "tartıyı 92,4 yaz", "bugün 91.8 kiloyum" ----
   if (!soru && !/(hedef|kalori|kcal|verdim|aldim|verdi|aldi|vermek|almak|kaybettim|kaybet|dusmek|inmek|olmak ist|boyum|beden|giyer|ver[a-z]*sem|inersem|kilo ver|kilo al|fazla|kadar|gram)/.test(n)) {
-    const m = n.match(/(?:^| )(\d{1,3}(?:\.\d+)?) ?(kg|kilo|kiloyum|kilodayim|kilo geldim|kilo ciktim|kilogram)?(?= |$)/);
-    const tartiKelime = /(tarti|tartim|tartiyi|tartida|tartildim|tartiya|kilom|kilomu|kiloyum|kilodayim|kg|kilo)( |$)/.test(n);
+    const m = n.match(/(?:^| )(\d{1,3}(?:\.\d+)?) ?(kg|kilo|kiloyum|kilodayim|kiloydum|kilodaydim|kilogram)?(?= |$)/);
+    const tartiKelime = /(^| )(tarti[a-z]*|kilom|kilomu|kiloyum|kilodayim|kiloydum|kilodaydim|kg|kilo)( |$)/.test(n);
     if (m && tartiKelime && (m[2] || /(tarti|kilom)/.test(n)) && !ogunler.length) {
       const sayilar = n.match(/\d+(?:\.\d+)?/g) || [];
       if (sayilar.length === 1) return { tur: 'tartiYaz', fark, kg: +m[1] };
@@ -251,8 +253,11 @@ export function eylemAyristir(metin, ek = {}) {
   // ---- Su: "2 bardak su ekle", "yarım litre su içtim", "suyu bir bardak azalt" ----
   if (/(^| )(su|suyu|suyum|suyumu|suyuma|sudan|suyumdan)( |$)/.test(n) && !/(maden suyu|meyve suyu|portakal suyu|limon suyu|su tut|hedef|soda|ayar)/.test(n)) {
     const azalt = /(azalt|eksilt|cikar|dus|sil|geri al|fazla (yazdim|ekledim|girdim|yazmisim|eklemisim)|yanlis|kaldir)/.test(n);
-    const fiil = /(ekle|ictim|icdim|ictik|yaz|kaydet|gir|isle|artir|koy|bitirdim|icti|icmisim)/.test(n);
-    if (!soru && (azalt || fiil || /^\S+ (bardak|litre|ml|sise)/.test(n))) {
+    const birimli = /(bardak|litre|lt|ml|sise|cc)( |$)/.test(n);
+    const icti = fiil(n, 'ictim|icdim|ictik|icmisim|icti|bitirdim');
+    const yazFiil = fiil(n, 'ekle|yaz|kaydet|gir|isle|artir|koy');
+    const suFiil = icti || (yazFiil && birimli);
+    if (!soru && !/(^|\s)şu(\s|$)/.test(String(metin).toLocaleLowerCase('tr')) && ((azalt && (birimli || /(^| )(suyu|sudan|suyumdan)( |$)/.test(n))) || suFiil || /^\S+ (bardak|litre|ml|sise)/.test(n))) {
       const yemek = ayristir(metin).some((x) => x.besin && !/(^|-)su$/.test(x.besin.id || ''));
       if (!yemek) return { tur: 'suEkle', fark, yon: azalt ? -1 : 1, miktar: suMiktariHam(n) };
     }
@@ -262,8 +267,9 @@ export function eylemAyristir(metin, ek = {}) {
   if (!/(nasil|nedir|neden|niye|ne demek|ne ise yarar|kac)/.test(n)) {
     const yedekAl = /(^| )yedek (al|alalim|alayim|alir misin|olustur)/.test(n) || /yedekle( |$)/.test(n);
     if (yedekAl) return { tur: 'git', hedef: 'yedek' };
-    if (GIT_FIIL.test(n) || t.length <= 3) {
-      for (const h of HEDEFLER) if (h.id !== 'yedek' && new RegExp(`(^| )${h.re.source}( |$)`).test(n)) return { tur: 'git', hedef: h.id };
+    for (const h of HEDEFLER) {
+      if (h.id === 'yedek') continue;
+      if ((GIT_FIIL.test(n) && !soru && new RegExp(`(^| )${h.re.source}( |$)`).test(n)) || new RegExp(`^${h.re.source}$`).test(n)) return { tur: 'git', hedef: h.id };
     }
   }
   return null;
