@@ -35,6 +35,11 @@ export const YERLER = [
   // Sıra 6: Planım, 30 gün takvimi ve bugünün gün sayfası
   ['planim-30gun', 'daha', ac('/js/planEkran.js', 'm.planAc()')],
   ['planim-gun', 'daha', ac('/js/planEkran.js', 'await m.gunSayfasiAc(a)')],
+  // 119/plan: yeni Planım (yapay örnek plan, tests/veri/ornek-plan.md): plan yokken, bölümler, içe aktarma ve oluşturma önizlemesi
+  ['planim-bos', 'bugun', ac('/js/plan.js', "m.planSil(); const v = await import('/js/views/plan.js'); v.planimAc()")],
+  ...['bugun', 'ogunler', 'takviye', 'alisveris', 'asamalar', 'kurallar', 'tahlil', 'yogun-mod'].map((b) => [`planim-${b}`, 'bugun', ac('/js/plan.js', `const md = await (await fetch('/tests/veri/ornek-plan.md')).text(); m.planKaydet(m.planCoz(md)); const v = await import('/js/views/plan.js'); v.planimAc({ bolum: '${b}' })`)]),
+  ['planim-ice-aktar', 'bugun', ac('/js/views/plan.js', "m.iceAktarAc(); const md = await (await fetch('/tests/veri/ornek-plan.md')).text(); document.querySelector('[data-pl-yapistir]').value = md; document.querySelector('[data-pl-onizle]').click()")],
+  ['planim-olustur', 'bugun', ac('/js/views/plan.js', 'm.olusturOnizle({})')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],

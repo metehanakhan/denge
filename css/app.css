@@ -4087,6 +4087,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .pl-cipler { position: sticky; top: -4px; z-index: 2; margin-inline: -4px; padding-inline: 4px; background: var(--sayfa-1); }
 :root[data-tema="acik"] .pl-cipler { background: var(--yuzey-dolu); }
 .pl-cipler .cip { min-height: var(--dokun); }
+.pl-cipler { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.pl-akis-kutu, .pl-adim, .pl-grup, .pl-onizleme, .pl-dugmeler { scroll-margin-top: 72px; }
+.pl-adim-eylem .metin-dugme { margin-block: -6px; }
 
 /* Günün akışı: saat, simge ve çizgi, metin, işaret */
 .pl-akis { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -4131,7 +4134,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .pl-hedef small, .pl-yogun-sayilar small { font-size: var(--y-12); font-weight: 600; color: var(--metin-2); }
 .pl-hedef b, .pl-yogun-sayilar b { font-size: var(--y-20); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--metin-guclu); letter-spacing: -.01em; }
 .pl-hedef span, .pl-yogun-sayilar span { font-size: var(--y-12); color: var(--metin-2); }
-.pl-grup { display: grid; gap: var(--b-2); scroll-margin-top: 64px; }
+.pl-grup { display: grid; gap: var(--b-2); }
 .pl-secenekler { display: grid; gap: var(--b-3); }
 .pl-secenek { display: grid; gap: var(--b-2); border-radius: var(--r-2); box-shadow: var(--kart-golge); }
 .pl-secenek-bas { display: flex; align-items: baseline; gap: var(--b-2); }

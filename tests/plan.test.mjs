@@ -391,7 +391,7 @@ test('profil ve tahlil: öneri ayrı uygulanır; tahlil Kan tahliline eşlenir',
   assert.equal(store.get().saglikVeri.tahlil.find((x) => x.t === '2026-11-28').ldl, 142);
 });
 
-test('hatırlatma: yalnız açılan adımlar, gün başına en çok 10, kimlik 900–969', () => {
+test('hatırlatma: yalnız açılan adımlar, gün başına en çok 10, kimlik 900–969', async () => {
   kur();
   ornekKaydet();
   assert.deepEqual(P.planHatirlatmalari(), []);
@@ -404,6 +404,27 @@ test('hatırlatma: yalnız açılan adımlar, gün başına en çok 10, kimlik 9
   const bugun = l.filter((x) => x.id < 910);
   assert.ok(bugun.length <= 10);
   assert.ok(l.some((x) => x.metin === 'Doktorunla konuştuğun gibi.') || !store.get().plan.akis.some((a) => a.tur === 'takviye'));
+  // bildirim.js planına katılır (kod 9; öteki hatırlatmalarla kimlik çakışmaz)
+  const B = await import('../js/bildirim.js');
+  const bp = B.bildirimPlani(sabah, 7);
+  assert.ok(bp.some((x) => x.id >= 900 && x.id < 970 && x.rota === 'bugun?plan=1'));
+  assert.equal(new Set(bp.map((x) => x.id)).size, bp.length);
+});
+
+test('ekranlar: js/views/plan.js beklenen işlevleri verir; Ayarlar satırı yeni Planım’ı açar', () => {
+  const v = readFileSync(join(KOK, 'js', 'views', 'plan.js'), 'utf8');
+  for (const f of ['planimAc', 'isaretBildir', 'olusturOnizle', 'iceAktarAc']) assert.match(v, new RegExp(`export function ${f}\\(`));
+  assert.match(v, /export \{ planBugunKarti, planBugunTiklama \} from '\.\.\/plan\.js'/);
+  for (const b of ['bugun', 'ogunler', 'takviye', 'alisveris', 'asamalar', 'kurallar', 'tahlil', 'yogun-mod']) assert.ok(v.includes(`'${b}'`), b);
+  assert.match(v, /Anladım, yoğun modu aç/);
+  assert.match(v, /doktorunla bir kontrol önerilir/i);
+  const d = readFileSync(join(KOK, 'js', 'views', 'daha.js'), 'utf8');
+  assert.match(d, /x === 'planim'\) import\('\.\.\/views\/plan\.js'\)\.then\(\(m\) => m\.planimAc\(\)\)/);
+  assert.match(d, /x === 'yogun-kapat'\) \{ yogunKapat\(\)/);
+  // Plan küçük JSON: örnek plan kaydedilmiş hâliyle 64 KB altında (localStorage)
+  kur();
+  ornekKaydet();
+  assert.ok(JSON.stringify(store.get().plan).length < 64 * 1024);
 });
 
 test('Bugün kartı: plan yoksa boş, varsa en çok 6 kelime; bugun.js görev kartının hemen ardında', () => {

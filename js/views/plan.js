@@ -37,7 +37,12 @@ export function planimAc({ bolum = null } = {}) {
   const { sayfa, kapat } = sayfaAc({ baslik: 'Planım', sinif: 'tam-boy pl-sayfa', icerik: '<div class="pl-govde" data-pl-govde></div>', onKapat: () => { kaldir(); acikSayfa = null; } });
   acikSayfa = { sayfa, kapat, get bolum() { return durum.bolum; } };
   const govde = sayfa.querySelector('[data-pl-govde]');
-  const ciz = () => { if (!P.planVar()) { kapat(); return; } govde.innerHTML = anaHtml(durum.bolum); };
+  const ciz = () => {
+    if (!P.planVar()) { kapat(); return; }
+    govde.innerHTML = anaHtml(durum.bolum);
+    const c = govde.querySelector('.pl-cipler'), sc = c?.querySelector('[aria-pressed="true"]');
+    if (c && sc) c.scrollLeft = Math.max(0, sc.offsetLeft - (c.clientWidth - sc.offsetWidth) / 2);
+  };
   function bolumSec(b) { durum.bolum = gecerliBolum(b); ciz(); sayfa.querySelector('.sayfa-govde')?.scrollTo?.({ top: 0 }); }
   acikSayfa.bolumSec = bolumSec;
   durum.bolum = gecerliBolum(durum.bolum);
@@ -96,12 +101,13 @@ function anaHtml(bolum) {
   const il = P.gunlukIlerleme(t, s);
   const sa = P.simdikiAdim(t, null, s);
   const ust = sa?.durum === 'bitti' ? 'Bugünün planı tamam' : sa?.durum === 'simdi' ? 'Şimdi' : 'Sırada';
-  const adim = sa?.durum === 'bitti' ? 'Yarın yeniden' : sa ? `${sa.adim.saat} ${sa.adim.baslik}` : '';
+  const adim = sa?.durum === 'bitti' ? 'Yarın yeniden' : sa ? `${sa.adim.saat} ${P.sadeBaslik(sa.adim.baslik)}` : '';
   const bolumler = gorunurBolumler(s);
-  return `<section class="kart pl-ust">
+  // Üst kart yalnız Bugün bölümünde; ötekilerde çipler en üstte (içerik kıvrımın üstünde kalsın)
+  return `${bolum === 'bugun' ? `<section class="kart pl-ust">
       <div class="pl-ust-halka">${halkaSvg(il.oran, { r: 30, k: 7, sinif: 'pl-halka', yazi: `${il.biten}/${il.toplam}` })}</div>
-      <div class="pl-ust-metin"><small>${esc(ust)}</small><b>${esc(kisa(adim, 60))}</b><span>${esc(kisa(s.plan.ad || 'Planım', 56))}</span></div>
-    </section>
+      <div class="pl-ust-metin"><small>${esc(ust)}</small><b>${esc(kisa(adim, 60))}</b><span>${esc(kisa(P.sadeBaslik(s.plan.ad) || 'Planım', 56))}</span></div>
+    </section>` : ''}
     <nav class="cip-sira pl-cipler" aria-label="Planım bölümleri">${bolumler.map(([id, ad]) => `<button class="cip" data-pl-bolum="${id}" aria-pressed="${id === bolum}">${ad}</button>`).join('')}</nav>
     <div class="pl-bolum yigin" data-pl-bolum-ic="${bolum}">${(BOLUM_HTML[bolum] || BOLUM_HTML.bugun)(s, t)}</div>`;
 }

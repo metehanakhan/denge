@@ -1231,7 +1231,9 @@ export function hatirlatmaAyarla(id, deger) {
 
 // ---------- Bugün kartı (kısa: en çok 6 kelime) ----------
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (h) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[h]);
-const kisaBaslik = (b) => { const w = bosluk(b).split(' '); return w.length <= 4 ? bosluk(b) : w.slice(0, 4).join(' ') + '…'; };
+// Parantez içi atılır ("Mutfak Kapanışı (Oruç Başlangıcı)" yerine "Mutfak Kapanışı"); en çok 4 kelime
+export const sadeBaslik = (b) => bosluk(String(b || '').replace(/\s*\([^)]*\)/g, '')) || bosluk(b);
+const kisaBaslik = (b) => { const w = sadeBaslik(b).split(' '); return w.length <= 4 ? w.join(' ') : w.slice(0, 4).join(' ') + '…'; };
 export const BUGUN_KARTI_KELIME = 6;
 export function planBugunKarti(tarih = anahtar(), s = store.get()) {
   if (!planVar(s) || tarih !== anahtar()) return '';
