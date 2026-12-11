@@ -14,7 +14,7 @@ import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
 import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi } from '../calc.js';
-import { planAc, planOzeti } from '../planEkran.js'; // Sıra 6: Araçlar > Planım
+import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
 import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
@@ -114,7 +114,8 @@ export function render(kok) {
     </div>
     <div class="yigin ds-yigin">
       ${grup('Araçlar', `
-        ${satir('planim', 'takvimOnay', 'Planım', planOzeti(s))}
+        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `Bugün ${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : 'Rutin, öğün ve alışveriş')}
+        ${yogunDurumu(anahtar(), s).acik ? satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön') : ''}
         ${satir('haftalik', 'haftalik', 'Haftalık menü', 'Alışveriş listesiyle')}
         ${satir('kutuphane', 'tencere', 'Hafif tarifler', '')}
         ${satir('tarifler', 'tarif', 'Tariflerim', '', sayi((s.tarifler || []).length))}
@@ -168,7 +169,8 @@ export function render(kok) {
       else if (x === 'magaza') import('../bedenEkran.js').then((m) => m.magazaAc());
       else if (x === 'modlar') import('../modEkran.js').then((m) => m.modlarAc());
       else if (x === 'eger') import('../kocEkran.js').then((m) => m.egerPlanlariAc());
-      else if (x === 'planim') planAc();
+      else if (x === 'planim') import('../views/plan.js').then((m) => m.planimAc());
+      else if (x === 'yogun-kapat') { yogunKapat(); bildir('Normal moda dönüldü'); }
       else if (x === 'haftalik') import('../haftalikEkran.js').then((m) => m.haftalikMenuAc());
       else if (x === 'kutuphane') import('../haftalikEkran.js').then((m) => m.kutuphaneAc());
       else if (x === 'tarifler') import('../tarifEkran.js').then((m) => m.tariflerimAc());

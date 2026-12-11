@@ -6,6 +6,7 @@ import { modDurumu, ramazanSaatleri } from './mod.js';
 import { suHedefi, sonrakiOlcuGunu, tamamlanmis, kayitGunu } from './calc.js';
 import { gununGorevleri } from './program.js';
 import { eklenti, yerel } from './surum.js';
+import { planHatirlatmalari } from './plan.js'; // 119/plan: Planım adımları (kod 9: kimlik 900–969)
 
 export const HATIRLATMA_VARSAYILAN = {
   tarti: { acik: true, saat: '08:00' },
@@ -92,6 +93,8 @@ export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()
       }
     }
   }
+  // 119/plan: kullanıcının Planım'da hatırlatmasını açtığı rutin adımları (gün başına en çok 10)
+  try { plan.push(...planHatirlatmalari(simdi, gunSayisi, s)); } catch {}
   return plan;
 }
 

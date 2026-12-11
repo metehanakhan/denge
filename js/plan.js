@@ -539,7 +539,7 @@ export function planCoz(md) {
             break;
           }
           if (kv && /sapma|kacamak|plan disi|telafi/.test(k)) { p.takip.sapma = kisalt(yumusat(kv.duz), 220); break; }
-          if (kv && /yasak|uzak dur|kacin|sinirli liste|tuketilmeyecek/.test(k)) {
+          if (kv && /yasa[k]|uzak dur|kacin|sinirli liste|tuketilmeyecek/.test(k)) {
             for (const x of kv.duz.split(/,|;|\sve\s/)) { const y = buyukBas(bosluk(x.replace(/[.]$/, ''))); if (y && y.length < 60) p.uzakDur.push(y); }
             break;
           }
@@ -1269,6 +1269,14 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   window.__kiloaPlanDinliyor = true;
   window.addEventListener('kiloa:planAc', (e) => { ekranlar().then((m) => m.planimAc({ bolum: e?.detail?.bolum || null })).catch(() => {}); });
   window.addEventListener('kiloa:planOlustur', (e) => { ekranlar().then((m) => m.olusturOnizle(e?.detail?.cevaplar || store.get().mebra?.rutin?.cevaplar || {})).catch(() => {}); });
+  // Hatırlatma bildirimi rotası (#/bugun?plan=1): Planım açılır, parametre temizlenir
+  const rotaKontrol = () => {
+    if (typeof location === 'undefined' || !/[?&]plan=1/.test(location.hash || '')) return;
+    try { history.replaceState(history.state, '', location.hash.replace(/[?&]plan=1/, '').replace(/#\/bugun&/, '#/bugun?')); } catch {}
+    ekranlar().then((m) => m.planimAc({ bolum: 'bugun' })).catch(() => {});
+  };
+  window.addEventListener('hashchange', rotaKontrol);
+  setTimeout(rotaKontrol, 600);
   // Bugün kartı: Bugün ekranının kendi tıklama işleyicisine dokunmadan (belge düzeyinde)
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('click', (e) => { if (e.target?.closest?.('[data-planim-bugun]')) planBugunTiklama(e); });
 }
