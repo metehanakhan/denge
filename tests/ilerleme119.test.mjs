@@ -1,0 +1,108 @@
+// 119/ilerleme: İlerleme sekmesinin kilo grafiği (js/ilerlemeGrafik.js), "Bu hafta" çubukları ve ipucusuz düzen.
+// Saf işlevler ve kaynak denetimi; profil yok. Çalıştır: node --test tests/ilerleme119.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(join(KOK, f), 'utf8');
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.window ??= globalThis;
+globalThis.addEventListener ??= () => {};
+globalThis.dispatchEvent ??= () => {};
+globalThis.CustomEvent ??= class {};
+globalThis.location ??= { hash: '#/ilerleme', search: '', href: 'http://yerel/#/ilerleme' };
+globalThis.navigator ??= {};
+globalThis.matchMedia ??= () => ({ matches: false });
+globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+const G = await import('../js/ilerlemeGrafik.js');
+const CSS = oku('css/app.css');
+const BLOK = CSS.slice(CSS.indexOf('/* ==== 119/ilerleme ==== */'));
+
+const gun = (i) => { const d = new Date(Date.UTC(2026, 10, 1)); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10); };
+// Yapay eğri: 40 gün, 114 kg'dan günde ~0,18 kg iniş, her 3. günde su oynaması (kimsenin ölçüsü değil)
+const TARTI = Array.from({ length: 40 }, (_, i) => ({ t: gun(i), y: 114 - i * 0.18 + (i % 3 ? 0 : 0.5) }));
+const TREND = TARTI.map((p, i) => ({ t: p.t, y: 114 - i * 0.17 }));
+const yEt = (svg) => [...svg.matchAll(/<text class="ilg-y"[^>]*>([^<]+)<\/text>/g)].map((m) => Number(m[1].replace('.', '').replace(',', '.')));
+
+test('eksen: en çok 4 aralık, yuvarlak adım (0,5 / 1 / 2 / 5 / 10), aralığı kapsar', () => {
+  for (const [mn, mx] of [[106.2, 113.9], [82.4, 83.7], [70, 70.3], [99.1, 121.4]]) {
+    const e = G.yuvarlakEksen(mn, mx);
+    assert.ok([0.5, 1, 2, 5, 10, 20, 50].includes(e.adim), `adım ${e.adim}`);
+    assert.ok(e.alt <= mn && e.ust >= mx, `${mn}–${mx} → ${e.alt}–${e.ust}`);
+    assert.ok(e.isaretler.length >= 3 && e.isaretler.length <= 5, `${e.isaretler}`);
+    for (const v of e.isaretler) assert.ok(Math.abs(v / e.adim - Math.round(v / e.adim)) < 1e-6, `${v} adımın katı`);
+  }
+});
+
+test('kilo grafiği: trend kalın çizgi + dolgu, tartılar soluk nokta (durum rengi yok), son değer eksende hap', () => {
+  const svg = G.kiloTrendGrafigi({ tartilar: TARTI, trend: TREND, yAralik: [106, 114.6], genislik: 360, sonEtiket: 'Bugün' });
+  assert.ok(!/NaN|undefined/.test(svg));
+  assert.match(svg, /<path class="ilg-trend" pathLength="1" d="M/);
+  assert.match(svg, /<path class="ilg-alan"/);
+  assert.equal((svg.match(/<circle class="ilg-tarti"/g) || []).length, TARTI.length);
+  assert.ok(!/style="stroke:var\(--g-(alt|ust|aralik)\)/.test(svg), 'noktalar durum rengi almaz');
+  // Hap: sağdaki eksen sütununda (çizim alanının dışında), noktaları örtmez; içinde son trend değeri
+  const [, hx] = svg.match(/<g class="ilg-hap" transform="translate\(([\d.]+) [\d.]+\)">/).map(Number);
+  const enSag = Math.max(...[...svg.matchAll(/<circle class="ilg-tarti"[^>]* cx="([\d.]+)"/g)].map((m) => +m[1]));
+  assert.ok(hx > enSag + 4, `hap (${hx}) noktaların (${enSag}) sağında`);
+  assert.match(svg, />107,4<\/text><\/g>/);
+  // Y etiketleri yuvarlak ve az (hapla çakışan düşer)
+  const y = yEt(svg);
+  assert.ok(y.length >= 2 && y.length <= 5, `y: ${y}`);
+  for (const v of y) assert.ok(Number.isInteger(v * 2), `yuvarlak: ${v}`);
+  // X: üç etiket, son "Bugün"
+  assert.match(svg, /text-anchor="end">Bugün<\/text>/);
+  // Dokununca değer: her tartı için isabet sütunu, değer ve trend
+  assert.equal((svg.match(/class="g-isabet"/g) || []).length, TARTI.length);
+  assert.match(svg, /data-deger="114,5 kg" data-durum="trend 114,0 kg"/);
+  assert.match(svg, /data-g-etkilesim/);
+});
+
+test('kilo grafiği: hedef yakınsa kesikli hedef çizgisi ve yazısı; uzaksa eksen bozulmaz', () => {
+  const yakin = G.kiloTrendGrafigi({ tartilar: TARTI, trend: TREND, yAralik: [106, 114.6], hedef: 104, genislik: 360 });
+  assert.match(yakin, /<line class="ilg-hedef"/);
+  assert.match(yakin, /class="ilg-hedef-yazi"[^>]*>Hedef 104,0 kg</);
+  const uzak = G.kiloTrendGrafigi({ tartilar: TARTI, trend: TREND, yAralik: [106, 114.6], hedef: 88, genislik: 360 });
+  assert.doesNotMatch(uzak, /ilg-hedef/);
+  assert.ok(Math.min(...yEt(uzak)) >= 100, 'uzak hedef ekseni aşağı çekmez');
+});
+
+test('kilo grafiği: az veride boş durum; 360 px dar ekranda da etiketler çizim içinde', () => {
+  assert.match(G.kiloTrendGrafigi({ tartilar: TARTI.slice(0, 1), trend: TREND.slice(0, 1) }), /class="g-az ilg-bos"/);
+  const svg = G.kiloTrendGrafigi({ tartilar: TARTI.slice(-8), trend: TREND.slice(-8), yAralik: [106, 109], genislik: 296 });
+  const W = 296;
+  for (const m of svg.matchAll(/<text class="ilg-x" x="([\d.]+)"[^>]*text-anchor="(start|middle|end)"/g)) assert.ok(+m[1] >= 0 && +m[1] <= W, m[0]);
+});
+
+test('giriş canlandırması: trend çizilir, hareket azaltmada yok; renkler değişkenden, kırmızı yok', () => {
+  assert.match(BLOK, /\.g-acilis \.ilg-trend \{ stroke-dasharray: 1; stroke-dashoffset: 1; animation: ilg-ciz/);
+  assert.match(BLOK, /@media \(prefers-reduced-motion: reduce\) \{[^]*\.ilg-trend[^]*animation: none; stroke-dashoffset: 0;/);
+  assert.match(BLOK, /\.ilg-trend \{[^}]*stroke: var\(--mezura-kenar\)/);
+  assert.ok(!/#(F87171|B42323|C62828|E53935|FF0000)/i.test(BLOK), 'kırmızı yok');
+  assert.ok(!/text-transform:\s*uppercase/.test(BLOK));
+});
+
+test('"Bu hafta": yedi günlük çubuklar ve kayıt noktaları; birim sayıyla aynı satırda', () => {
+  const svg = G.haftaCubuklari([1800, 0, 2100, 1950, null, 2000, 0]);
+  assert.equal((svg.match(/<rect class="ilg-hc/g) || []).length, 7);
+  assert.equal((svg.match(/class="ilg-hc bos"/g) || []).length, 3);
+  assert.match(svg, /aria-hidden="true"/);
+  assert.match(BLOK, /\.bu-hafta \.uclu-ist \.deger small \{ display: inline;/);
+  const S = oku('js/ilerlemeSekme.js');
+  assert.match(S, /haftaCubuklari\(g\.kalori\)/);
+  assert.match(S, /class="bh-gunler" aria-hidden="true"/);
+});
+
+test('ipucusuz: İlerleme kaynaklarında (?) düğmesi ve ilk açılış balonu yok; ortak kartların (?) düğmesi panelde gizli', () => {
+  for (const f of ['js/views/ilerleme.js', 'js/ilerlemeSekme.js']) {
+    const k = oku(f);
+    assert.ok(!/\bsoru\('/.test(k), `${f}: soru() yok`);
+    assert.ok(!/turKontrol\(/.test(k), `${f}: tur balonu yok`);
+  }
+  assert.match(BLOK, /\.ilerleme-panel \.soru \{ display: none; \}/);
+  // Açıklama tek dokunuşla asistanda: her sekmenin başında bir "sor" girişi
+  assert.match(oku('js/views/ilerleme.js'), /sorDugmesi\(q, \{ metin: q \}\)/);
+});

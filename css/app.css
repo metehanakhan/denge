@@ -4060,3 +4060,108 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ogun-kart .hizli-cip, .gs-gun, .el-kart { border-radius: var(--r-2); }
 .fav-cip { border-radius: var(--r-1); }
 .mbr-serit { box-shadow: var(--kart-golge); }
+
+/* ==== 119/ilerleme ==== */
+/* İlerleme'nin dört alt sekmesi: ipucu yok, rakam dili tek, grafikler telefonda okunur. Yalnız .ilerleme-panel ve ilg-*
+   sınıfları; ortak bileşenlerin (charts.js, kocEkran, rozet) başka ekranlardaki görünümü değişmez. Kırmızı yok; kilo rengi
+   --mezura, hedef --hedef / --vurgu-yazi. Hareket azaltmada giriş canlandırması yok. */
+/* Ortak bileşenlerden gelen (?) düğmeleri bu sekmede gösterilmez (açıklama sekme başındaki tek "sor" girişinde) */
+.ilerleme-panel .soru { display: none; }
+.ilerleme-panel .soru-sar { white-space: normal; }
+/* Rakam dili: kartın ana sayısı --sayi-agirlik (Gece ince, Gün kalın), ikincil sayılar 650; hepsi tabular, birim küçük ve soluk */
+.ilerleme-panel :is(.g-deger, .kilo-ana .kutu-deger, .buyuk-sayi, .hr-sayi) { font-size: 2.5rem; line-height: 1.04; font-weight: var(--sayi-agirlik); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ilerleme-panel :is(.g-deger small, .kilo-ana .kutu-deger .birim, .buyuk-sayi + .birim, .hr-sayi .birim) { font-size: .9375rem; font-weight: 550; letter-spacing: 0; color: var(--metin-2); margin-left: 5px; }
+.ilerleme-panel :is(.uclu-ist .deger, .ys-uclar b, .pk-bas .mini b, .g-ana-sag .g-durum, .ilerleme-kilo .g-aralik-yazi) { font-variant-numeric: tabular-nums; }
+.ilerleme-panel :is(.uclu-ist .deger, .ys-uclar b) { font-weight: 650; letter-spacing: -.01em; }
+.ilerleme-panel .g-aciklama, .ilerleme-panel .kutu-not { font-size: .8125rem; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.ilerleme-panel .g-ana-sag .g-durum { font-size: .875rem; font-weight: 650; }
+.ilerleme-panel .g-ana-sag .g-aralik-yazi { font-size: .8125rem; color: var(--metin-2); }
+.ilerleme-panel .g-bas .g-ad, .ilerleme-panel .kart-bas h2, .ilerleme-panel .pk-bas h2 { font-size: 1rem; font-weight: 650; letter-spacing: -.005em; }
+
+/* ---------- Kilo grafiği (js/ilerlemeGrafik.js kiloTrendGrafigi) ---------- */
+.ilerleme-kilo .g-cizim.ilg-kap { margin-top: var(--b-4); }
+.ilg-izgara { stroke: var(--g-izgara); stroke-width: 1; }
+.ilg-y, .ilg-x { font-size: 11px; fill: var(--g-etiket); font-variant-numeric: tabular-nums; }
+.ilg-koridor { fill: var(--g-bant); opacity: calc(var(--g-bant-op) * .85); }
+/* Hedef: nötr kesikli çizgi (kırmızı değil; uyarı değil, varış çizgisi); yazı noktaların üstünde okunur kalsın diye zemin renginde hale */
+.ilg-hedef { stroke: var(--g-etiket-guclu); stroke-width: 1.2; stroke-dasharray: 4 5; }
+.ilg-hedef-yazi { font-size: 11px; font-weight: 650; fill: var(--g-etiket-guclu); paint-order: stroke; stroke: var(--yuzey-dolu); stroke-width: 4px; stroke-linejoin: round; }
+.ilg-dolgu-ust { stop-color: var(--mezura); stop-opacity: .2; }
+.ilg-dolgu-alt { stop-color: var(--mezura); stop-opacity: 0; }
+:root[data-tema="acik"] .ilg-dolgu-ust { stop-opacity: .2; }
+.ilg-trend { fill: none; stroke: var(--mezura-kenar); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ilg-tarti { fill: var(--metin); opacity: .34; transition: opacity var(--s-hizli) var(--egri); }
+:root[data-tema="acik"] .ilg-tarti { opacity: .3; }
+.ilg-son-hale { fill: var(--mezura-kenar); opacity: .22; }
+.ilg-son-nokta { fill: var(--mezura-kenar); stroke: var(--zemin); stroke-width: 2; }
+.ilg-hap rect { fill: var(--mezura); }
+.ilg-hap text { font-size: 12px; font-weight: 700; fill: var(--mezura-cizgi); font-variant-numeric: tabular-nums; }
+.g-secili .ilg-tarti { opacity: .16; }
+.g-secili :is(.ilg-alan, .ilg-koridor) { opacity: .5; }
+.ilg .g-secim-nokta { fill: var(--metin); }
+/* Lejant: yalnız çizimde olanlar; trend kalın kilo çizgisi */
+.ilerleme-kilo .g-lejant { margin-top: var(--b-2); gap: 6px 18px; }
+.ilerleme-kilo .g-lejant .g-lj-cizgi { width: 16px; height: 3px; border-radius: 2px; }
+.ilerleme-kilo .g-lejant .g-lj-nokta { width: 6px; height: 6px; opacity: .8; }
+/* Giriş: trend soldan sağa çizilir, dolgu ve noktalar belirir, son değer en sonda */
+.g-acilis .ilg-trend { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ilg-ciz 1000ms cubic-bezier(.3, .7, .2, 1) 60ms forwards; }
+.g-acilis .ilg-alan { animation: ilg-belir 600ms ease-out 450ms both; }
+.g-acilis .ilg-tarti { animation: ilg-belir 360ms ease-out both; animation-delay: calc(var(--i, 0) * 14ms); }
+.g-acilis :is(.ilg-son, .ilg-hap) { animation: ilg-belir 280ms ease-out 950ms both; }
+.g-acilis .ilg-son-hale { transform-box: fill-box; transform-origin: center; animation: ilg-nabiz 1200ms ease-out 1100ms both; }
+@keyframes ilg-ciz { to { stroke-dashoffset: 0; } }
+@keyframes ilg-belir { from { opacity: 0; } }
+@keyframes ilg-nabiz { 0% { transform: scale(.4); opacity: .5; } 60% { transform: scale(1.5); opacity: 0; } 100% { transform: scale(1); opacity: .22; } }
+
+/* ---------- Özet ---------- */
+/* Kilo kartı: büyük sayı solda, haftalık çip ve 30 günlük küçük çizgi sağda (kilo renginde) */
+.ozet-kilo .kilo-ana { align-items: center; }
+.ozet-kilo .kilo-ana .kutu-deger { font-size: 2.75rem; }
+.ozet-kilo .kilo-ana .g-mini { width: 140px; height: 52px; }
+.ozet-kilo .g-mini-cizgi { stroke-width: 2.5; }
+.ozet-kilo .g-mini-nokta { opacity: .3; }
+.ozet-kilo .kilo-tarti { margin-top: var(--b-3); }
+/* Hedefe yolculuk: ince yuvarlak şerit, gelinen yol kilo renginde dolar, "şimdi" halkalı nokta */
+.yolculuk-kart .yol-oran b { font-size: 1.75rem; line-height: 1; font-weight: var(--sayi-agirlik); letter-spacing: -.02em; }
+.yolculuk-kart .yol-serit { margin-top: var(--b-3); }
+.yolculuk-kart .ys-kutu { height: 10px; border: 0; border-radius: 99px; background: rgb(var(--k-metin) / .09); }
+.yolculuk-kart .ys-dolu { border-radius: 99px; background: linear-gradient(90deg, rgb(255 200 87 / .35), var(--mezura)); transform-origin: 0 50%; animation: ilg-dol 900ms cubic-bezier(.3, .7, .2, 1) 80ms both; }
+:root[data-tema="acik"] .yolculuk-kart .ys-dolu { background: linear-gradient(90deg, rgb(242 169 0 / .35), var(--mezura)); }
+.yolculuk-kart .ys-simdi { top: 50%; bottom: auto; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--mezura); border: 3px solid var(--zemin); box-shadow: 0 0 0 1px rgb(var(--k-metin) / .12); animation: ilg-belir 260ms ease-out 900ms both; }
+.yolculuk-kart .ys-uclar { margin-top: var(--b-3); }
+.yolculuk-kart .ys-uclar b { font-size: .9375rem; margin-top: 2px; }
+.yolculuk-kart .yol-varis { margin-top: var(--b-3); padding-top: var(--b-3); border-top: 1px solid var(--ince); font-size: .9375rem; }
+@keyframes ilg-dol { from { transform: scaleX(0); } }
+/* Bu hafta: kutuda sayı, birim yanında; altta yedi günün küçük çubukları (kalori, adım) ya da kayıt noktaları */
+.bu-hafta .uclu-ist > div { display: flex; flex-direction: column; padding: var(--b-3); }
+.bu-hafta .uclu-ist .etiket { color: var(--metin-2); }
+.bu-hafta .uclu-ist .deger { margin-top: 4px; font-size: 1.375rem; white-space: nowrap; }
+.bu-hafta .uclu-ist .deger small { display: inline; margin-left: 3px; font-size: .75rem; font-weight: 550; color: var(--metin-2); }
+.ilg-hafta { display: block; width: 100%; height: 22px; margin-top: auto; padding-top: var(--b-2); box-sizing: content-box; }
+.ilg-hc { opacity: .9; transform-box: fill-box; transform-origin: 50% 100%; animation: ilg-yuksel 420ms cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
+.ilg-hc.bos { fill: var(--metin); opacity: .14; }
+.bu-hafta .uclu-ist > div:nth-child(1) .ilg-hc:not(.bos) { fill: var(--vurgu-yazi); }
+.bu-hafta .uclu-ist > div:nth-child(2) .ilg-hc:not(.bos) { fill: var(--nane); }
+@keyframes ilg-yuksel { from { transform: scaleY(0); } }
+.bh-gunler { display: flex; gap: 3px; margin-top: auto; padding-top: var(--b-2); height: 22px; align-items: flex-end; box-sizing: content-box; }
+.bh-gunler i { flex: 1; height: 8px; border-radius: 3px; background: rgb(var(--k-metin) / .12); }
+.bh-gunler i.dolu { background: var(--mezura); }
+.bu-hafta .bh-paylas { margin-top: var(--b-3); }
+
+/* ---------- Beslenme ---------- */
+.protein-kart .pk-not { margin-top: var(--b-2); }
+
+/* ---------- Vücut ---------- */
+/* Ölçü değişimi satırları: ad, küçük çizgi ve fark aynı sütunlarda */
+.olcu-rozet-kart .olcu-satir { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px; align-items: center; gap: var(--b-2); }
+.olcu-rozet-kart .olcu-satir .g-mini { justify-self: center; }
+.olcu-rozet-kart .olcu-satir .rozet { justify-self: end; font-variant-numeric: tabular-nums; }
+/* Kilo dışı ilerleme: beden satırının yazı değeri sayı boyunda değil */
+.ilerleme-panel [data-beden-nsv] .sag-deger { font-size: .9375rem; font-weight: 650; white-space: normal; text-align: right; max-width: 48%; }
+.ilerleme-panel [data-tur="hareket"] .hr-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-acilis :is(.ilg-trend, .ilg-alan, .ilg-tarti, .ilg-son, .ilg-hap, .ilg-son-hale) { animation: none; stroke-dashoffset: 0; }
+  .yolculuk-kart :is(.ys-dolu, .ys-simdi), .ilg-hc { animation: none; }
+  .ilg-tarti { transition: none; }
+}

@@ -105,6 +105,7 @@ const DOSYALAR = [
   './js/mebraKart.js',
   './js/mebranGiris.js',
   './js/ilerlemeSekme.js',
+  './js/ilerlemeGrafik.js',
   './js/mebraAnlar.js',
   './js/mebraEkran.js',
   './js/mebraTarif.js',

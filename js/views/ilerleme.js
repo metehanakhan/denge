@@ -13,7 +13,8 @@ import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama u
 // 118/tema: alt sekmeye göre asistana hazır soru (asistanın tanıdığı kalıplar, js/mebra.js ORNEKLER)
 export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
 import { tartiAc } from '../sayfalar.js';
-import { soru, turKontrol } from '../tur.js';
+// 119/ilerleme: kilo grafiği İlerleme'ye özgü (ortak bolgeCizgi'ye dokunulmadı); (?) düğmeleri kaldırıldı
+import { kiloTrendGrafigi } from '../ilerlemeGrafik.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
 import { formFarki, kasKoruma, formZamani } from '../saglik.js';
 import { nabizDususu } from '../hcVeri.js';
@@ -71,23 +72,27 @@ export function render(kok) {
   const ilkHafta = !!kOz?.ilkHafta;
   const kDurum = korSon && !ilkHafta ? (sonT.y > korSon.ust ? ['Beklenenden yavaş', 'ust'] : sonT.y < korSon.alt ? ['Beklenenden hızlı', 'alt'] : ['Beklenen aralıkta', 'aralik']) : null;
   const kGun = kNok.length ? gunFarki(kNok[0].t, kp.bit) + 1 : 0;
-  const kVar = new Set(kNok.map((x) => (korAt(kor, x.t) ? (x.y > korAt(kor, x.t).ust ? 'ust' : x.y < korAt(kor, x.t).alt ? 'alt' : 'aralik') : 'aralik')));
   // İnceleme 1, madde 8: "Beklenenden hızlı" tek başına uyarı değildir; hızlı kayıp uyarısı (≥ %1,5/hafta, 3 hafta) yoksa
   // durum yazısı nötr (metin rengi), noktalar mor kalır. Uyarı varsa mor yazı + koç kartına bağlantı.
   const hizliUyari = kDurum?.[1] === 'alt' && !!hizliKayip(bugun, s);
   const hizliNot = hizliUyari || (kDurum?.[1] === 'alt' && p.hizYavasla && gunFarki(p.hizYavasla.tarih, bugun) < 7);
   const kDurumRenk = kDurum?.[1] === 'alt' && !hizliUyari ? 'metin' : kDurum?.[1];
+  // 119/ilerleme: sağ blokta beklenen aralığın sayıları yerine hedefe kalan; hedef kilo görünen aralığa yakınsa grafikte
+  // kesikli çizgi. Noktalar durum rengi almaz (durum başta yazılı), lejant yalnız çizimde olanlar.
+  const hedefK = !kayit && p.hedefKilo ? p.hedefKilo : null;
+  const sonTrendK = kOz?.noktalar.at(-1)?.trend ?? kOz?.trend;
+  const kalanK = hedefK && sonTrendK != null && sonTrendK - hedefK >= 0.1 ? sonTrendK - hedefK : null;
   const kiloKart = `
     <section class="kart genis g-kart ilerleme-kilo" data-tur="kilo">
       ${ilkHafta ? grafikBasi({ baslik: 'Kilo', deger: kMet.deger, birim: 'kg', aciklama: kMet.alt })
         : grafikBasi({ baslik: 'Kilo', donem: kMet?.cip && !kiloKaydir ? kiloCipi(kMet) : kGun ? `son ${kGun} gün` : '', deger: sonT ? ondalikSabit(sonT.y) : '—', birim: 'kg',
-          aciklama: sonT ? `trend ${ondalikSabit(kOz.noktalar.at(-1)?.trend ?? kOz.trend)} kg` : 'Henüz tartı yok',
-          durum: kDurum?.[0], durumRenk: kDurumRenk, aralik: korSon ? `${ondalikSabit(korSon.alt)} – ${ondalikSabit(korSon.ust)} kg` : '' })}
+          aciklama: sonT ? `trend ${ondalikSabit(sonTrendK)} kg` : 'Henüz tartı yok',
+          durum: kDurum?.[0], durumRenk: kDurumRenk, aralik: kalanK ? `hedefe ${ondalikSabit(kalanK)} kg` : '' })}
       ${hizliNot ? '<a class="g-koc-bag" href="#/bugun">Koçunun notunu oku</a>' : ''}
-      <div class="g-cizim${ilkHafta ? ' kilo-noktalar' : ''}" data-kilo-grafik></div>
+      <div class="g-cizim${ilkHafta ? ' kilo-noktalar' : ' ilg-kap'}" data-kilo-grafik></div>
       ${ilkHafta ? `<p class="ikincil kucuk kilo-not">${kMet.not}</p>` : `
-      ${donemSecici(kiloDonem, { oncekiVar: kp.oncekiVar, sonrakiVar: kiloKaydir > 0 })}
-      ${kNok.length >= 2 ? lejant([...(kor ? [{ tur: 'bant', renk: RENK.bant, ad: 'Modelin beklediği yol' }] : []), { tur: 'cizgi', renk: 'var(--metin)', ad: 'Trend' }, ...(kor ? [{ renk: RENK.aralik, ad: 'Aralıkta' }] : []), ...(kVar.has('ust') ? [{ renk: RENK.ust, ad: 'Üstünde' }] : []), ...(kVar.has('alt') ? [{ renk: RENK.alt, ad: 'Altında' }] : [])], { izgara: true }) : ''}`}
+      ${kNok.length >= 2 ? lejant([{ tur: 'cizgi', renk: 'var(--mezura-kenar)', ad: 'Trend' }, { renk: 'var(--g-etiket)', ad: 'Tartı' }, ...(kor ? [{ tur: 'bant', renk: RENK.bant, ad: 'Beklenen yol' }] : [])]) : ''}
+      ${donemSecici(kiloDonem, { oncekiVar: kp.oncekiVar, sonrakiVar: kiloKaydir > 0 })}`}
       <div class="g-alt-satir">${kNok.length >= 2 && !ilkHafta ? degerlerBag() : '<span></span>'}<button class="metin-dugme" data-tarti>${ikon('arti', 'k')} Tartı</button></div>
     </section>`;
 
@@ -150,7 +155,7 @@ export function render(kok) {
   const buH = haftalar.at(-1), gecenH = haftalar.at(-2) || { ort: 0, gun: 0 };
   const hareketKart = `
     <section class="kart hareket-kart" data-tur="hareket">
-      <div class="kart-bas">${ikon('adim')}<h2>Hareket ${soru('adimhedef')}</h2></div>
+      <div class="kart-bas">${ikon('adim')}<h2>Hareket</h2></div>
       ${dolu.length ? `
         <div class="hr-ust"><b class="hr-sayi">${sayi(buH.ort || gecenH.ort)}<span class="birim">adım/gün</span></b>
           ${buH.gun && gecenH.gun ? `<span class="degisim ${buH.ort >= gecenH.ort ? 'iyi' : 'ikincil'}">${isaretli(buH.ort - gecenH.ort, sayi)} geçen haftaya göre</span>` : ''}</div>
@@ -159,7 +164,7 @@ export function render(kok) {
         : `<p class="ikincil">Saatini bağla ya da adımını gir; ortalaman burada.</p>
            <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-hikaye="rehber-saat">${ikon('saat', 'k')} Saatini bağla</button>`}
     </section>`;
-  const tdeeKart = `<section class="kart" data-harcama><div class="kart-bas">${ikon('alev')}<h2>Gerçek harcaman ${soru('harcama')}</h2></div>${tdeeIcerik}</section>`;
+  const tdeeKart = `<section class="kart" data-harcama><div class="kart-bas">${ikon('alev')}<h2>Gerçek harcaman</h2></div>${tdeeIcerik}</section>`;
 
   // Kalori (GRAFIK.md kart 2): hedef ±%7 bandı, monoton eğri, nokta arası renk geçişi; bugün (bitmemiş) grafikte yok
   const gunSay = 14;
@@ -177,7 +182,7 @@ export function render(kok) {
   const kaloriKart = `
     <section class="kart genis g-kart" data-tur="kalori"${kalIlkHafta ? ' data-ilk-hafta' : ''}>
       ${grafikBasi({ baslik: 'Kalori', donem: kalGun.length ? `son ${kalGun.length} gün` : '', deger: kalOrt != null ? sayi(kalOrt) : '—', birim: 'kcal', aciklama: 'günlük ortalama',
-        ...(kayit ? { durum: `Harcaman ≈${sayi(pl.hedef)} kcal`, durumRenk: 'metin' } : kalIlkHafta ? { durum: `Hedef 2. haftada (≈${sayi(pl.hedef)})`, durumRenk: 'metin' } : { durum: `Hedef ${sayi(pl.hedef)} kcal`, durumRenk: 'aralik', aralik: '±%7 aralık' }) })}
+        ...(kayit ? { durum: `Harcaman ≈${sayi(pl.hedef)} kcal`, durumRenk: 'metin' } : kalIlkHafta ? { durum: `Hedef 2. haftada (≈${sayi(pl.hedef)})`, durumRenk: 'metin' } : { durum: `Hedef ${sayi(pl.hedef)} kcal`, durumRenk: 'aralik' }) })}
       <div class="g-cizim" data-kalori-grafik></div>
       ${kayit || kalIlkHafta ? '' : gunDagilimi({ degerler: kalGun.map((x) => x.y), alt: kBant.alt, ust: kBant.ust })}
       ${kalGun.length >= 2 ? degerlerBag() : ''}
@@ -189,7 +194,7 @@ export function render(kok) {
   const harcanan = Math.round(uD?.tdee ?? tdeeFormul(p));
   const dengeKart = dunT.kayit && !kayit ? `
     <section class="kart genis g-kart" data-tur="denge">
-      <div class="g-bas"><h2 class="g-ad">Dünkü enerji dengesi ${soru('denge')}</h2><span class="g-donem">${tarihYaz(dun, true)}</span></div>
+      <div class="g-bas"><h2 class="g-ad">Dünkü enerji dengesi</h2><span class="g-donem">${tarihYaz(dun, true)}</span></div>
       <div class="g-ana"><div class="g-deger">${sayiYaz(dunT.k - harcanan)}<small>kcal</small></div>
         <div class="g-ana-sag g-denge-sag-blok"><div><span>Alınan</span> ${sayi(dunT.k)} kcal</div><div><span>Harcanan</span> ${sayi(harcanan)} kcal</div></div></div>
       <div class="g-denge-uclar" aria-hidden="true"><span>‹ açık</span><span>fazla ›</span></div>
@@ -205,7 +210,7 @@ export function render(kok) {
   const ekmekGun = yedi.filter((x) => x.ekmek).length;
   const ekmekOrt = ekmekGun ? yedi.reduce((a, x) => a + x.ekmek, 0) / ekmekGun : 0;
 
-  const cayKart = ayrintiKart('cay', { ikonAd: 'kupa', baslik: `Çay ve ekmek ${soru('seker')}`, deger: `${sayi(sekerTop)} g şeker`, veri: 'data-tur="cay"' }, `
+  const cayKart = ayrintiKart('cay', { ikonAd: 'kupa', baslik: 'Çay ve ekmek', deger: `${sayi(sekerTop)} g şeker`, veri: 'data-tur="cay"' }, `
       <div class="satir arasi"><span class="ikincil kucuk">Çaydan gelen şeker</span><b>${sayi(sekerTop)} g, ${sayi(sekerTop * 3.87)} kcal</b></div>
       <div class="g-cizim" data-seker-grafik></div>
       <div class="satir arasi" style="margin-top:var(--b-3)"><span class="ikincil kucuk">Ekmek (günlük ortalama)</span><b>${ondalik(ekmekOrt)} dilim</b></div>
@@ -301,9 +306,8 @@ export function render(kok) {
   cipKaydir();
   const y = (sel, fn) => grafikYerlestir(kok.querySelector(sel), fn);
   if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 72, etiket: kMet.etiket }));
-  else y('[data-kilo-grafik]', (w) => bolgeCizgi({ noktalar: kNok, koridor: kor, tur: 'dogrusal', r: 2.6, birim: 'kg', genislik: w, yukseklik: 200, baslangic: kp.bas, bitis: kp.bit,
-    trend: kOz?.noktalar.map((x) => ({ t: x.t, y: x.trend })), yAralik: kOz?.yAralik,
-    sonEtiket: kp.bit === bugun ? 'Bugün' : null, etiket: kiloAriaOzeti(kNok, kDurum), bos: '2 tartıdan sonra çizgi burada belirecek.', durumAdlari: { aralik: 'Beklenen aralıkta', ust: 'Beklenenden yavaş', alt: 'Beklenenden hızlı' } }));
+  else y('[data-kilo-grafik]', (w) => kiloTrendGrafigi({ tartilar: kNok, koridor: kor, trend: kOz?.noktalar.map((x) => ({ t: x.t, y: x.trend })), yAralik: kOz?.yAralik, hedef: hedefK,
+    baslangic: kp.bas, bitis: kp.bit, sonEtiket: kp.bit === bugun ? 'Bugün' : null, genislik: w, yukseklik: 216, etiket: kiloAriaOzeti(kNok, kDurum), bos: 'İki tartıdan sonra çizgi burada belirir.' }));
   y('[data-kalori-grafik]', (w) => bolgeCizgi({ noktalar: kalGun, tur: 'egri', r: 3.4, birim: 'kcal', basamak: 0, genislik: w, yukseklik: 190, bitis: gunEkle(bugun, -1), sonEtiket: 'Dün', sonBalon: false, bos: '2 günlük kayıttan sonra çizgi burada belirecek.',
     ...(kayit ? { renk: 'var(--g-bant)', etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal` }
       : kalIlkHafta ? { renk: 'var(--g-bant)', bant: kBant, soluBant: true, yCizgiler: [kBant.alt, kBant.ust], etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef 2. haftada` }
@@ -313,7 +317,7 @@ export function render(kok) {
   else y('[data-hareket-grafik]', (w) => hedefKutulari({ degerler: haftalar.map((h) => (h.gun ? h.ort : NaN)), hedef: ah.hedef, etiketler: ayGecisliEtiketler(haftalar.map((h) => gunEkle(h.sonGun, -6))).map((e, i, l) => (i === l.length - 1 ? 'Bu hafta' : e)), bugun: haftalar.length - 1, birim: 'adım', genislik: w, yukseklik: 150, etiket: `Son ${haftalar.length} haftanın günlük ortalama adımı`, tarihler: haftalar.map((h) => h.sonGun) }));
   y('[data-seker-grafik]', (w) => inceCubuklar({ degerler: yedi.map((x) => x.seker), hedef: null, ustSinir: 25, etiketler: [gunKisa(yedi[0].a), gunKisa(yedi[3].a), 'Bugün'], birim: 'g', renk: 'var(--g-etiket)', genislik: w, yukseklik: 96, etiket: 'Son 7 gün çaydan gelen şeker', bos: 'Bu hafta çaya şeker eklenmedi.', noktaEtiket: (i) => tarihYaz(yedi[i].a, true) }));
   y('[data-ekmek-grafik]', (w) => inceCubuklar({ degerler: yedi.map((x) => x.ekmek), hedef: null, tamSayi: true, etiketler: [gunKisa(yedi[0].a), gunKisa(yedi[3].a), 'Bugün'], birim: 'dilim', renk: 'var(--karb)', genislik: w, yukseklik: 96, etiket: 'Son 7 gün ekmek dilimi', bos: 'Bu hafta ekmek sayacı boş.', noktaEtiket: (i) => tarihYaz(yedi[i].a, true) }));
-  turKontrol('ilerleme');
+  // 119/ilerleme: ilk açılış ipucu balonu (tur.js TURLAR.ilerleme) çağrılmıyor; trendin anlamı sekme başındaki soruyla asistanda
   // Beden geçmişi ve kilo dışı ilerlemedeki beden satırı (tablolar tembel yüklenir)
   if (sekme === 'vucut' && s.olcum.some((o) => o.gogus != null)) import('../bedenEkran.js').then((m) => {
     const k = kok.querySelector('[data-beden-gecmis]');
@@ -391,7 +395,6 @@ function kiloPenceresi(s, bugun) {
   return { bas, bit, oncekiVar };
 }
 
-const korAt = (kor, t) => kor?.find((k) => k.t === t) || null;
 function kiloAriaOzeti(n, d) {
   if (n.length < 2) return 'Kilo grafiği: henüz yeterli tartı yok';
   return `Kilo, ${gunFarki(n[0].t, n.at(-1).t) + 1} günde ${ondalikSabit(n[0].y)} kg'dan ${ondalikSabit(n.at(-1).y)} kg'a${d ? `; ${d[0].toLocaleLowerCase('tr')}` : ''}`;

@@ -193,7 +193,9 @@ test('C34: kalori hedef bandı çizim alanının tamamı; son noktadan önce bit
 test('C35: kilo lejantı iki sütunlu ızgara; son değer balonu noktaları örtmez', () => {
   assert.match(charts.lejant([{ ad: 'a' }, { ad: 'b' }, { ad: 'c' }, { ad: 'd' }], { izgara: true }), /class="g-lejant g-lejant-izgara"/);
   assert.match(kural('.g-lejant.g-lejant-izgara'), /grid-template-columns:\s*repeat\(2/);
-  assert.match(oku('js/views/ilerleme.js'), /ad: 'Altında' \}\] : \[\]\)\], \{ izgara: true \}\)/);
+  // 119/ilerleme (bilinçli tasarım değişikliği): İlerleme kilo grafiğinde noktalar durum rengi almaz, lejant üç öğe
+  // (Trend, Tartı, Beklenen yol) ve tek satır; son değer eksendeki hapta, noktaları örtmez (tests/ilerleme119.test.mjs)
+  assert.match(oku('js/views/ilerleme.js'), /lejant\(\[\{ tur: 'cizgi', renk: 'var\(--mezura-kenar\)', ad: 'Trend' \}, \{ renk: 'var\(--g-etiket\)', ad: 'Tartı' \}, \.\.\.\(kor \? \[\{ tur: 'bant', renk: RENK\.bant, ad: 'Beklenen yol' \}\] : \[\]\)\]\)/);
   // Saf yerleşim: üstü dolu → altta; ikisi de doluysa daha yukarıda
   const w = 70;
   const alt = charts.balonYeri(200, 100, w, { ust: 0, alt: 200, engel: [{ x: 190, y: 64 }] });
