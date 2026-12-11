@@ -365,6 +365,7 @@ export function gorusmeNiyeti(v, baglam = {}, s, { niyet = null, puan = 0, esik 
   if (HAFTA_BASLA.test(n)) return { niyet: 'haftalikGorusme' };
   if (OZET_GOSTER.test(n)) return { niyet: 'tanismaOzet' };
   if (HEDEF_SOR.test(n)) return { niyet: 'haftaHedefim' };
+  if (g && !g.ara && DURDUR.test(n)) return { niyet: 'gorusmeDurdur' };
   if (g && DEVAM.test(n)) return { niyet: 'gorusmeDevam' };
   // Araya başka bir soru girdiyse (durdurulmadıysa) bekleyen sorunun seçeneğiyle gelen cevap görüşmeyi sürdürür
   if (g?.ara && !g.durdu && !/^[1-9]$/.test(n) && !(niyet && puan >= esik + 3)) {
