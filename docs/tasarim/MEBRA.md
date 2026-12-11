@@ -209,7 +209,7 @@ edilmesi gerekenleri öğreten, bilinçlendiren bir koç olsun; bilgiler interne
 - **Kaynaklar:** `docs/saglik/KAYNAKLAR.md` (ADA 2025–2026, USPSTF 2015–2022, ESC 2024, ESC/EAS 2019–2025, TEMD Obezite
   2024, Sağlık Bakanlığı HYP, DSÖ 2025–2026, EASO 2024, NICE NG246 2025, Lancet Komisyonu 2025, EASL–EASD–EASO 2024,
   KDIGO 2024, Endocrine Society 2024, ACR 2020, AASM 2017, NICE NG69, AAFP 2021, İçişleri 112).
-- **Konular (31):** kontrol ve testler (açlık şekeri, HbA1c, lipid profili, tansiyon, evde doğru tansiyon ölçümü, TSH,
+- **Konular (30):** kontrol ve testler (açlık şekeri, HbA1c, lipid profili, tansiyon, evde doğru tansiyon ölçümü, TSH,
   karaciğer ve MASLD, böbrek: kreatinin/eGFR/idrarda albümin, D vitamini, B12, demir/ferritin/hemogram, ürik asit, uyku
   apnesi, bel çevresi, bel/boy oranı); uyarı işaretleri (göğüs ağrısı, nefes darlığı, bayılma: acil, 112; aşırı susama
   ve sık idrar, açıklanamayan kilo kaybı, açıklanamayan kilo artışı ve şişlik, yeme bozukluğu, "ne zaman beklemeden
@@ -236,6 +236,6 @@ edilmesi gerekenleri öğreten, bilinçlendiren bir koç olsun; bilgiler interne
 - **Sağlık dersleri (7):** "Sağlık dersi", "bana sağlık öğret", "tansiyon dersi"; "devamı", "Sıradaki sağlık dersi".
   Görülenler `s.mebra.saglikDers`. Kayıt modunda nötr metinler (karaciğer dersi gösterilmez).
 - **Bağlam:** `sohbet.baglam.sg = { konu, ders }` (son sağlık konusu ve dersi).
-- **Test:** `tests/mebra-saglik.test.mjs` (165 doğal soru, kaynak ve hekim, yasaklı ifadeler, kayıt modu `tara`,
+- **Test:** `tests/mebra-saglik.test.mjs` (196 doğal soru, kaynak ve hekim, yasaklı ifadeler, kayıt modu `tara`,
   kişiye göre liste ölçütleri, Kontrollerim, dersler). Onay ekranları: `saglik-bilgi`, `saglik-neden`, `saglik-acil`,
   `saglik-liste`, `saglik-kontrollerim`, `saglik-ders`.
