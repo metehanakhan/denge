@@ -379,7 +379,8 @@ export function tepkiGoster(tepki, { ciddi = false, niyet = '', hareket = '' } =
 
 // Uygulama olayları: store.dinle ile her değişiklikte bugünün su, öğün ve tartı anlık görüntüsü alınır; farkı tepkiye
 // döner (yeni yayın eklenmedi, veri yalnız okunur). Sohbet açıkken ana sayfa topu tepki vermez. Top bir alt sayfanın
-// arkasında gizliyse (kilitli) en çok 4 sn görünmesi beklenir. Aynı anda tek tepki: oynayan hareket en çok 1,6 sn beklenir.
+// arkasında gizliyse (kilitli) ya da geziniyorsa en çok 4 sn beklenir. Aynı anda tek zincir: oynayan boşta hareket en
+// çok 1,6 sn beklenir, bitmezse kesilir.
 let onceki = null, olayBekleyen = 0;
 function anlikAl() {
   const s = store.get(), b = anahtar();
@@ -401,8 +402,10 @@ function olayTepki(olay, deneme = 0) {
   const hazir = T.gorunur && T.durum === 'kose' && !document.hidden && !document.body.classList.contains('kilitli') && !basis;
   if (!hazir) { if (deneme < 8) olayBekleyen = setTimeout(() => olayTepki(olay, deneme + 1), 500); return; }
   olayBekleyen = setTimeout(async () => {
-    if (aktif) { await Promise.race([aktif, new Promise((r) => setTimeout(r, 1600))]); if (aktif) return; }
+    if (aktif) await Promise.race([aktif, new Promise((r) => setTimeout(r, 1600))]);
     if (T.sohbet || T.durum !== 'kose') return;
+    // Uzun boşta hareket (uyuklama, dans…) kullanıcının kaydına yol verir: yerinde kesilir
+    if (aktif) oyunDurdur();
     suzmeDur(); await oynat(TEPKI[OLAY_TEPKI[olay]]);
     if (T.durum === 'kose') suzul();
   }, 220);
