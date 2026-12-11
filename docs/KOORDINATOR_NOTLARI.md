@@ -1819,3 +1819,37 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/ekran — ONAY BEKLİYOR (11 Aralık; dal `118/ekran`, `on/1.18` üstünde; push / etiket / APK / sürüm yok)
+
+Konu: sohbet ekranını daha etkileşimli ve canlı yapmak (kullanıcı isteği: "etkileşimli büyütelim… animasyon
+hareketlerini arttır, rastgelelik olur"). Onaylı sohbet düzeni (MEBRA.md §3) korundu; ayrıntı MEBRA.md §3a'da.
+
+- **Düşünme:** dört işarete beş yeni işaret eklendi: yörünge, nabız halkası, mini top, parıltı, ızgara dalgası. Art arda
+  aynısı gelmez. "Düşünüyor" yazısı ya ışıltıyla ya harf harf parıltıyla gelir; adım izi bulanıktan netleşir.
+- **Ses:** yazı kutusunda mikrofon var (`js/ses.js`; yoksa görünmez). "Cevapları sesli oku" yalnız cihazdaki Türkçe sesi
+  kullanır (`s.mebra.sesli`).
+- **Başlık:** çöp kutusunun yerine ⋯ menüsü geldi: Sohbette ara, Cevapları sesli oku, Sohbeti temizle. **Onayda
+  özellikle bakılsın:** başlıkta görünen tek fark budur.
+- **Cevap altı:** ⋯ (Diğer) ile uzun basma / sağ tık menüsü eklendi: kopyala, paylaş, sesli oku, başka türlü söyle.
+  Beğenince parçacıklar ve tek cümlelik tepki gelir. Beğenmeyince "Nasıl daha iyi olurdu?" ve üç seçenek çıkar: daha
+  kısa, başka türlü, yanlış anladın.
+- **Çipler:** saate, günün eksiklerine ve son konuya göre sıralanır; kullanılmayan çipler geri düşer (`s.mebra.cip`).
+  Yazarken öneriler bütün niyetlerden gelir.
+- **Akış:** kartlar bulanıktan netleşip yayla oturur; gönderilen balon yazı kutusundan yükselir. "En alta in" düğmesi
+  ve sohbette ara eklendi.
+- **Karşılama:** küçük dört önerinin yerine günün durumuna göre 3–4 büyük kart geldi (kalan kalori halkası, su
+  bardakları, öğün, özet…). Kartlar her açılışta karışır.
+- **Görüntüler** (412 px, gece ve gün; `docs/tasarim/onay/mebra/`): `karsilama`, `dusunme-isaretler` (dokuz işaret yan
+  yana; yalnız çekim için dizildi), `mikrofon`, `sesli-menu`, `uzun-basma`, `begeni`, `begenmedi`, `en-alta-in`,
+  `sohbette-ara`. Araç: `node tools/mebra-cekim.mjs <ekran> --genislik 412`. Başsız Chrome'da Türkçe ses yok; çekimde
+  yerel bir ses taklit edildi.
+- **Akıcılık** (`node tools/mebra-akicilik.mjs`; başsız Chrome yazılımla çizer):
+  - İkinci ve sonraki sorularda uzun görev yok. Beğeni, menü, arama ve "En alta in"de kare p95 ≈ 17 ms.
+  - Karşılamadan ilk soruda 51 + 62 ms'lik iki uzun görev kalıyor (karşılama dağılırken ve ilk cevap kurulurken).
+  - Düzeltme: sohbet geçmişi artık sessiz kaydediliyor; önceden her soru arkadaki sayfayı yeniden çiziyordu (~100 ms).
+- **Testler:** `tests/mebra-ekran.test.mjs` 9/9; `tests/mebra*.test.mjs` hepsi geçti.
+- **Açık noktalar:**
+  - "Sorular" rehber düğmesini koordinatörün notu gereği eklemedim.
+  - Tarayıcıdaki Web Speech API'yi Chrome kendi sunucusunda çalıştırır. APK'da çevrimdışı Türkçe paket yoksa telefonun
+    tanıma hizmeti kullanılır; bu durumda başlıkta "İnternet gerekebilir" yazar. Bu, `ses.js`'in mevcut davranışı.

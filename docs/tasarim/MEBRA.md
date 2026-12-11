@@ -47,6 +47,51 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
 - Metinler `textContent` ile basılır; satır içi stil kullanılmaz.
 - Kaynak: `js/mebraEkran.js`.
 
+### 3a. Canlı sohbet (1.18, dal `118/ekran`, ONAY BEKLİYOR)
+
+Kaynak: arayüz `js/mebraEkran.js`, saf işlevler `js/mebraCanli.js`, menü/uzun basma/arama vurgusu/sesli okuma
+`js/mebraEtkilesim.js`. Testler: `tests/mebra-ekran.test.mjs`. Yalnız `transform` ve `opacity` canlanır; bulanıklık
+yalnız geçişte, bitince kalkar. Hareket azaltılmışsa her şey hemen ve durağan görünür.
+
+- **Düşünme işaretleri (9):** eski dördüne yörünge noktaları, nabız halkası, mini top zıplaması, parıltı (üç küçük
+  yıldız) ve ızgara dalgası eklendi. Art arda aynısı gelmez (`isaretSec`). "Düşünüyor" yazısı yarı yarıya ışıltıyla ya
+  da harf harf parıltıyla gelir. Adım izi satırları sırayla bulanıktan netleşir; katlı blok açılınca da aynısı olur.
+- **Sesle sor:** yazı kutusunda mikrofon. `js/ses.js` kullanılır: APK'da Capacitor eklentisi, tarayıcıda Web Speech API
+  (tr-TR). İkisi de yoksa düğme görünmez. Dinlerken düğmeden iki halka yayılır ve başlıkta "Dinliyor…" yazar.
+  Tanınan soru kutu boşsa hemen gönderilir. APK'da Türkçe çevrimdışı paket yoksa başlıkta "İnternet gerekebilir" yazar.
+- **Sesli okuma:** başlıktaki "Sohbet seçenekleri" (⋯) menüsünde "Cevapları sesli oku" anahtarı vardır
+  (`s.mebra.sesli`). Yalnız cihazdaki Türkçe ses kullanılır (`localService`). İnternet isteyen ses seçilmez; ses yoksa
+  anahtar da görünmez. Kriz ve ciddi konular kendiliğinden okunmaz.
+- **Başlık menüsü:** çöp kutusunun yerinde ⋯ vardır. İçinde "Sohbette ara" (geçmiş varsa), "Cevapları sesli oku"
+  (ses varsa) ve "Sohbeti temizle" bulunur.
+- **Cevap altı:** kopyala, beğen, beğenme, başka türlü söyle ve ⋯ (Diğer). Uzun basma (dokunmatik, 450 ms) ve sağ tık
+  aynı menüyü açar: Kopyala, Paylaş (Web Share varsa), Sesli oku (ses varsa), Başka türlü söyle. Kullanıcı balonunda
+  yalnız Kopyala ve Paylaş bulunur.
+  - Beğenince düğmeden renkli noktalar saçılır ve tek cümlelik bir tepki gelir ("Bunu duymak güzel."). Tepki art arda
+    aynı olmaz.
+  - Beğenmeyince "Nasıl daha iyi olurdu?" sorusu ve üç seçenek çıkar. "Daha kısa anlat" yalnız ilk cümleyi bırakır
+    (çok kısaysa ilk ikisini); yeni söz ya da sayı eklemez. "Başka türlü söyle" ve "Yanlış anladın" da vardır; sonuncusu
+    soruyu düzeltmek için yazı kutusuna koyar. Seçim mesajda `gn` olarak saklanır.
+  - "Başka türlü söyle", oturumda görülmemiş bir kalıp arar (en çok üç deneme).
+- **Akıllı çipler:** çipler saate göre sıralanır: sabah kahvaltı, öğlen öğle, akşam yemek ve özet, gece özet. Günün
+  eksikleri de hesaba katılır: su saate göre geride kaldıysa su çipi, kayıt yoksa "Bugün ne yapayım?" öne geçer. Son
+  konu da öne alınır. Gösterilip dokunulmayan çipler geri düşer (`s.mebra.cip`, yeni günde yarıya iner). Cevap
+  bekleyen seçeneklerin (ruh hâli, mekân sorusu) sırası değişmez.
+- **Yazarken öneriler:** bütün niyetlerin örnek soruları (`ORNEKLER` + `ORNEK` + 1.16–1.17 yetenekleri, yaklaşık 100
+  cümle) kullanılır. Önek eşleşmesi önde gelir.
+- **Akış:** kart girişleri bulanıktan netleşir ve hafif yayla oturur (kademe 30 ms). Gönderilen balon yazı kutusundan
+  yükselir; sabit konumlu bir kopya uçar, kaydırma alanı büyümez. Kullanıcı yukarı kaydırdıysa akan cevap onu aşağı
+  çekmez. Bu durumda "En alta in" düğmesi çıkar; yeni mesaj gelirse düğmede nokta belirir.
+- **Sohbette ara:** başlığın altında bir arama çubuğu açılır. Türkçe harfler gevşek eşleşir ("seker" → "şeker").
+  Eşleşen kelimeler işaretlenir, öbür mesajlar solar. Arama en yeni sonuçtan başlar; oklarla ve Enter ile gezilir, Esc
+  ile kapanır.
+- **Karşılama kartları:** küçük dört önerinin yerinde günün durumuna göre 3–4 büyük kart vardır. Kalan kalori halkası
+  ve su bardakları da bu kartlardandır; ötekiler kahvaltı, akşam yemeği, günün özeti, mini ders, dışarıda ve
+  karşılamanın eski önerileridir. İlk kart geniştir; en önemli iki karttan biri rastgele seçilir. Kalanlar her açılışta
+  karışır. Kayıt modunda kalori kartı çıkmaz.
+- **Akıcılık:** sohbet geçmişi sessiz kaydedilir; arkadaki sayfa her soruda yeniden çizilmez (`store.sessiz`).
+  Motor açılıştan sonra boşta bir kez ısıtılır. Ölçüm: `node tools/mebra-akicilik.mjs`.
+
 ## 4. Kartlar (cevap içinde, etkileşimli)
 
 Kartlar `js/mebraKart.js` içindedir. Cevap nesnesindeki `w.tip` alanı hangi kartın çizileceğini seçer.
@@ -142,6 +187,8 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 | `ilk` | İlk karşılamanın günü (ilk kez açılışta tanışma cümlesi) |
 | `hedefKiyafet` | 1.17: `{ tur, beden, marka, tablo, tarih }` (hedef kıyafet; §10) |
 | `kutlanan` | 1.17: `{ [an]: { m: gün, t: gün } }`; kutlama anı Mebra'da (m) ve topta (t) bir kez (en çok 80 an) |
+| `sesli` | 1.18: cevaplar sesli okunsun mu (yalnız cihazdaki Türkçe ses) |
+| `cip` | 1.18: çip sayacı `{ [anahtar]: { g: gösterim, t: dokunma, z: gün } }`, en çok 40 anahtar |
 
 Ruh hâli `s.mebra` altında değil, günün kaydındadır: `gunler[a].ruh = { d: 'harika'|'iyi'|'idare'|'yorgun'|'keyifsiz', saat }`
 (seriyi ve kayıt gününü etkilemez).
