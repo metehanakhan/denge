@@ -2092,3 +2092,33 @@ kriz kapsamına "keşke hiç uyanmasam" türü cümleler eklendi; Bugün'de asis
 Kapılar: birim 991/991 (C8 tarihten bağımsız yapıldı), sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz,
 taşma yok (63 yer), duman 28/28, hikâye 1770 kart sorunsuz, mebra çekimi konsol hatası 0.
 ONAY BEKLİYOR notlu 118/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; geri bildirimle düzeltilecek.
+
+### 119/ogunler — ONAY BEKLİYOR (11 Aralık)
+Dal `119/ogunler` (`on/1.19` üzerinden). Yayın yok: push, etiket, sürüm ve APK yapılmadı. Öğünler sekmesi ve açtığı her
+şey ipuçlarından arındı, fotoğraflı ve daha hızlı hâle geldi. Görüntüler: `docs/tasarim/onay/119-ogunler/` (ÖNCE ve SONRA;
+412 px Gece ve Gün, 360 px ogunler ve ekle; profiller demo, yeni, tarti-7, yolculuk-8, hamile). Çekim aracı
+`tools/ogunler119-cekim.mjs`.
+- **Öğünler (`js/views/ogunler.js`):**
+  - Özetten (?) düğmeleri, öğrenme haftası ve "Günü tamamla" ipucu satırları, tanıtım balonu kalktı.
+  - Makrolar üç karo (ad, değer, çubuk); 360 px'te nokta gizlenir, "Karbonhidrat" sığar.
+  - Şablon önerisi kart içi satır değil, öğünün "⋯" düğmesinde işaret; menüde en üstte.
+  - Öğün satırlarında küçük fotoğraf (yoksa kategori simgesi); "Dünkü" ve şablon çiplerinde üst üste fotoğraflar.
+  - Sayılar eski değerden sayar, çubuklar ilerler, yeni satır kayarak gelir; hareket azaltmada hepsi kapalı.
+  - "Ne yesem?" fotoğraf kapaklı; hazır menülerde paragraf yerine hedef hapı; menü eklenince Geri al.
+- **Yemek ekle ve porsiyon (`js/yemekSec.js`):**
+  - Arama satırlarında fotoğraf ve sağda "+": varsayılan porsiyon tek dokunuşla eklenir, Geri al çıkar, altta
+    "N kalem eklendi, N kcal" ve Bitti.
+  - Favorilerde fotoğraf; yoğunluk açıklaması ve "?" kalktı; bulunamayınca "Kendin ekle".
+  - Porsiyonda üstte fotoğraf ve sayarak değişen kalori, makro karoları, "Hafif/Orta/Yoğun", düğme "Ekle, N kcal".
+  - Öğün kaydetme işlevlerinin adları ve imzaları değişmedi (Planım'daki "Bunu yedim" için). `yemekGorsel.js` tembel
+    yüklenir; ilk yükleme listesi değişmedi.
+- **CSS:** `css/app.css` sonunda `/* ==== 119/ogunler ==== */`; kırmızı yok, yalnız mercan/vurgu.
+- **Testler gerekçeyle güncellendi:** sira10 (P1-6, P2-2), denetim8-paket2b (C9, C18), y5 (şablon işareti).
+  Güvenlik, hamile ve dil testlerine dokunulmadı.
+- **Kapılar:** Öğünler ile ilgili 24 test dosyası ile dil, simge, kimlik ve sira3 birlikte 373/373 geçti; sira2-tarayici 7/7.
+  Kelime bütçesi tamam (Öğünler demo 412 px 196/200). Hamile taraması temiz. Taşma yok (63 yer). Çekimlerde konsol hatası 0.
+- **Açık noktalar:**
+  - Fotoğraflı yemeğe listeden dokununca eski ayrıntı sayfası (`besinAyrinti.js`) açılır; yeni porsiyon ekranı
+    fotoğrafsız yemeklerde, düzenlemede ve oradaki "Gramla ya da elle ölçerek ekle"den görünür.
+  - `tur.js`'deki `TURLAR.ogunler` artık çağrılmıyor (ortak dosya, silinmedi).
+  - Haftalık menü ve Hafif tarifler (`haftalikEkran.js`) Planım ekibiyle ortak olabileceği için dokunulmadı.
