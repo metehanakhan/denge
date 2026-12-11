@@ -262,7 +262,7 @@ function kur() {
     if (k.ruhSoru) kar.append(el('p', 'mb-kar-ozet', k.ruhSoru.metin));
     kar.append(rozet, on, rehber.giris()); // 118/sorular: "Ne sorabilirim?"
     akisIc.append(kar);
-    cipler(ruhCipleri(k));
+    cipler([...ruhCipleri(k), ...(k.gununSorusu ? [k.gununSorusu] : [])]); // 118/oyun: günün sorusu çipi (günde bir kez)
   }
 
   // Karşılamanın büyük öneri kartı: halka (kalan kalori), bardaklar (su) ya da simge; dokununca o soru sorulur
@@ -535,7 +535,8 @@ function kur() {
     for (const m of so.mesajlar) (m.k === 's' ? kullaniciCiz(m) : asistanCiz(m));
     const sorulan = new Set(so.mesajlar.filter((m) => m.k === 's').map((m) => M.sadelestir(m.m)));
     const c = M.karsilamaVerisi(store.get()).oneriler.map((o) => o.soru).filter((q) => !sorulan.has(M.sadelestir(q)));
-    akilliCipler([...ruhCipleri(M.karsilamaVerisi(store.get())), ...c]);
+    const kv = M.karsilamaVerisi(store.get());
+    akilliCipler([...ruhCipleri(kv), ...(kv.gununSorusu ? [kv.gununSorusu] : []), ...c]); // 118/oyun: günün sorusu çipi
     requestAnimationFrame(() => { akis.scrollTop = akis.scrollHeight; });
   }
 

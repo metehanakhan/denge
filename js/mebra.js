@@ -28,6 +28,7 @@ import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disari
 import * as S from './mebraSozluk.js'; // 118/anlama: kısaltma, emoji, yazım hatası payı, yakın niyetler, bağlam kalıpları
 import * as K from './mebraKisilik.js'; // 118/anlama: yeni gündelik niyetler, anlaşılmayanlar listesi, cevap uzunluğu
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
+import * as O from './mebraOyun.js'; // 118/oyun: oyunlar, meydan okumalar, nefes ve günün sorusu
 import * as D from './mebraDiyetisyen.js'; // ==== 118/diyetisyen ==== tanışma ve haftalık kontrol görüşmesi
 // ==== 118/saglik ====
 import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
@@ -304,6 +305,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (baglam.nedenZorla || (baglam.neden && NEDEN_SORU.test(v.n))) return sonuc_('nedenOneri', { takip: false });
   // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
   if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
+  { const x = oyunNiyeti(v, baglam, s); if (x) { const { tur, ...y } = x; return sonuc_(x.niyet, { takip: false, ...y, oyunTur: tur }); } } // 118/oyun: kart düğmesi, turdaki cevap ya da oyun isteği
   // ==== 118/saglik ==== kontroller, testler, uyarı işaretleri, ilaç ve takviye bilinci (js/mebraSaglik.js). Kriz yukarıda önce
   // gelir; yeme bozukluğu sinyali kendi destek cevabında kalır; tek başına "hamileyim" hamile niyetinde kalır.
   if (!(p.yemeSinyali >= ESIK)) { const x = SG.saglikNiyeti(v.n, baglam, { hamile: p.hamile >= ESIK }); if (x) return sonuc_(x.niyet, { takip: false, sg: x }); }
@@ -1634,6 +1636,188 @@ Object.assign(CEVAP, {
 });
 Object.assign(ALAN, { besinEkle: 'yemek', tarifEkle: 'yemek', tarifKalori: 'yemek', tarifHafif: 'yemek', teklifRed: 'sohbet' });
 Object.assign(CEVAP, K.CEVAP); // 118/anlama: yeni gündelik niyetler (js/mebraKisilik.js)
+// ==== 118/oyun ==== Etkileşimli deneyimler (saf mantık js/mebraOyun.js; kartlar js/mebraKart.js: oyun, meydan, nefes).
+// Kalori tahmin oyunu, doğru mu yanlış mı (mit testi), porsiyon tahmini, 7 günlük meydan okumalar, kutu nefesi ve yürüyüş
+// molası, günün sorusu. Etkin tur, skorlar ve görülen sorular s.mebra.oyun'da; meydan okuma s.mebra.meydan'da (kayıt ile,
+// arayüz uygular). Meydan okumanın ilerlemesi gün kayıtlarından yalnız okunur. Kayıt modunda kilo odaklı içerik yok.
+const OYUN_TUR = new Set(['oyun', 'oyunCevap', 'oyunDevam', 'gununSorusu']);
+const OYUN_YENIDEN_YOK = new Set(['oyun', 'oyunCevap', 'oyunDevam', 'oyunBitir', 'gununSorusu', 'meydan', 'meydanKabul', 'meydanBirak', 'nefes', 'mola']);
+// anla() kancası: kart düğmesi (oyunCevap, meydanKabul), etkin turda yazılan cevap ya da istek. Döner { niyet, … } ya da null
+function oyunNiyeti(v, baglam, s) {
+  if (baglam.oyunCevap) return { niyet: 'oyunCevap', oyunCevap: baglam.oyunCevap };
+  if (baglam.meydanKabul) return { niyet: 'meydanKabul', meydanId: baglam.meydanKabul };
+  const aktif = s.mebra?.oyun?.aktif;
+  if (aktif && OYUN_TUR.has(baglam.niyet)) {
+    if (O.TETIK.bitir.test(v.n)) return { niyet: 'oyunBitir' };
+    const d = O.metindenCevap(aktif, v.n);
+    if (d !== undefined && !kayitCumlesi(v.n, v.n)) return { niyet: 'oyunCevap', oyunCevap: { k: aktif.k, i: aktif.i, d } };
+  }
+  if (baglam.niyet === 'meydan' && O.TETIK.meydanKabul.test(v.n) && s.mebra?.meydan?.teklif) return { niyet: 'meydanKabul', meydanId: s.mebra.meydan.teklif };
+  if (aktif && O.TETIK.devam.test(v.n)) return { niyet: 'oyunDevam' };
+  return O.istekBul(v.n);
+}
+const oyunOku = (s) => s.mebra?.oyun || {};
+const oyunTohumu = (X) => `${anahtar(X.simdi)}|${X.sira}|${X.simdi.getHours()}`;
+// Oyun kartı: başlık, soru n / toplam, ilerleme noktaları, önceki cevabın geri bildirimi, soru ve seçenekler (ya da tur sonu)
+function oyunKarti(aktif, { geri = null, son = null } = {}) {
+  const g = son ? null : O.soruGorunumu(aktif);
+  return {
+    tip: 'oyun', tur: aktif.tur, baslik: O.TUR_ADI[aktif.tur], k: aktif.k, i: aktif.i, no: Math.min(aktif.i + 1, aktif.sorular.length), toplam: aktif.sorular.length,
+    noktalar: O.noktalar(aktif), geri, ...(g ? { soru: birimBag(g.soru), secenekler: g.secenekler } : {}), ...(son || {}),
+  };
+}
+const OYUN_GIRIS = {
+  kalori: ['Hadi oynayalım! İki yiyecek göstereceğim; bir porsiyonu hangisinin daha kalorili, sen tahmin et. Beş soru var, her cevaptan sonra nedenini anlatırım.', 'Kalori oyunu başlıyor: beş soru, her soruda iki yiyecek. Hangisi daha kalorili, sen söyle; nedenini ben anlatayım.'],
+  mit: ['Doğru mu, yanlış mı? Beş ifade okuyacağım; her cevaptan sonra kısa bir açıklama ve kaynağını söylerim.', 'Mit avı başlıyor: beş ifade, her biri için doğru ya da yanlış de. Kaynaklar güvenilir kurumlardan.'],
+  porsiyon: ['Porsiyon tahmini: beş soru. Tahminin ne kadar yakınsa o kadar puan; tam isabet 3 puan.', 'Gözün ne kadar iyi? Beş porsiyonun gramını tahmin et; yakınlığa göre 0 ile 3 puan arası.'],
+};
+const OYUN_ADIM = {
+  kalori: (n) => ['Besin listesini açtım', `${n} çift seçtim, kolaydan zora`, 'Kalorileri porsiyon gramından hesapladım'],
+  mit: () => ['Kurum kaynaklı ifadelerden beşini seçtim', 'Daha önce sorduklarımı atladım'],
+  porsiyon: () => ['Besin listesindeki porsiyon gramlarına baktım', 'Beş soru ve seçeneklerini hazırladım'],
+};
+const OYUN_CIPLER = ['Kalori oyunu', 'Doğru mu yanlış mı?', 'Porsiyon oyunu'];
+const oyunAdi = { kalori: 'Kalori oyunu', mit: 'Doğru mu yanlış mı?', porsiyon: 'Porsiyon oyunu' };
+const ruhCumlesi = (s, a, X) => {
+  const d = A.ruhBul(a.v.n);
+  if (!d || d === 'iyi' || d === 'harika' || gunOku(anahtar(X.simdi))?.ruh) return null;
+  return { kayit: { tip: 'ruh', a: anahtar(X.simdi), d, saat: X.simdi.getHours() }, not: `Bugünün kaydına “${A.RUH.find((x) => x.d === d)?.ad || d}” diye not düştüm.` };
+};
+function meydanKutlama(s, a) {
+  const k = O.meydanKutlamaBekleyen(s, a);
+  return k ? { metin: k.metin, w: k.w, kayit: k.kayit, id: k.id } : null;
+}
+Object.assign(CEVAP, {
+  // Tur başlat: "oyun oynayalım", "kalori oyunu", "doğru mu yanlış mı", "porsiyon oyunu", "yeniden oyna"
+  oyun(s, a, X) {
+    const o = oyunOku(s);
+    const tur = a.oyunTur === 'tekrar' ? (o.son?.tur || 'kalori') : a.oyunTur || 'kalori';
+    const yeni = O.turBaslat(tur, o, { kayit: kayitModu(s.profil), tohumMetni: oyunTohumu(X) });
+    const g = O.soruGorunumu(yeni.aktif);
+    if (!g) return C('Şu an soru hazırlayamadım; biraz sonra yeniden dener misin?', { ciplar: OYUN_CIPLER.filter((x) => x !== oyunAdi[tur]) });
+    return C(`${X.sec(`oyun-${tur}`, OYUN_GIRIS[tur])} İlk soru: ${g.metin}`, {
+      w: oyunKarti(yeni.aktif), kayit: { tip: 'oyun', oyun: yeni }, tepki: 'mutlu', adimlar: OYUN_ADIM[tur](yeni.aktif.sorular.length),
+      ciplar: ['Oyunu bitir', ...OYUN_CIPLER.filter((x) => x !== oyunAdi[tur])],
+    });
+  },
+  // Cevap: geri bildirim, öğretici açıklama (mitte kaynak), sıradaki soru ya da tur sonu skoru
+  oyunCevap(s, a, X) {
+    const o = oyunOku(s);
+    const aktif = o.aktif;
+    const c = a.oyunCevap || {};
+    if (!aktif) return C(X.sec('oyunYok', ['Bu tur bitmişti. Yeni bir tur ister misin?', 'Şu an açık bir oyun yok; istersen yeniden başlayalım.']), { ciplar: ['Yeniden oyna', ...OYUN_CIPLER] });
+    if (c.k !== aktif.k || c.i !== aktif.i) return CEVAP.oyunDevam(s, a, X, 'Bu soru geçti; şu an sıradaki soru bu:');
+    const r = O.cevapUygula(o, c.d, { bugun: anahtar(X.simdi) });
+    const sn = r.sonuc, tur = aktif.tur;
+    const bas = tur === 'porsiyon' ? `${sn.puan} puan.` : sn.dogru ? X.sec('oyunDogru', ['Doğru!', 'Bildin!', 'Evet, doğru.']) : X.sec('oyunYanlis', [`Bu sefer değil; doğrusu ${sn.dogruCevap}.`, `Yakındı ama doğrusu ${sn.dogruCevap}.`]);
+    const kaynak = tur === 'mit' || tur === 'gun' ? ` Kaynak: ${O.kaynakMetni(sn.kaynak)}.` : '';
+    const geri = { dogru: sn.dogru, puan: sn.puan, maks: O.PUAN_SORU[tur], dogruCevap: sn.dogruCevap };
+    const adim = [tur === 'kalori' || tur === 'porsiyon' ? 'Cevabını besin listesindeki sayılarla karşılaştırdım' : 'Cevabını kaynağıyla karşılaştırdım', 'Nedenini kısaca yazdım'];
+    if (!r.bitti) {
+      const g = O.soruGorunumu(r.aktif);
+      return C(`${bas} ${sn.aciklama}${kaynak} ${X.sec('oyunSira', ['Sıradaki:', 'Şimdi şu:', 'Sonraki soru:'])} ${g.metin}`, {
+        w: oyunKarti(r.aktif, { geri }), kayit: { tip: 'oyun', oyun: r.oyun }, tepki: sn.dogru ? 'mutlu' : null, adimlar: adim, ciplar: ['Oyunu bitir'],
+      });
+    }
+    if (tur === 'gun') {
+      return C(`${bas} ${sn.aciklama}${kaynak} Yarın yeni bir soru gelir.`, {
+        w: oyunKarti(r.aktif, { geri, son: { bitti: true, skor: r.aktif.puan, maks: 1 } }), kayit: { tip: 'oyun', oyun: r.oyun }, tepki: sn.dogru ? 'mutlu' : null, adimlar: adim,
+        ciplar: ['Doğru mu yanlış mı?', 'Kalori oyunu', 'Bugün ne yapayım?'],
+      });
+    }
+    const puan = r.aktif.puan, maks = O.maksPuan(tur), enIyi = r.oyun.enIyi[tur];
+    const sonM = `${O.turSonuMetni(tur, puan)} Skorun ${puan} / ${maks}.${r.yeniRekor ? ' Yeni rekor!' : r.ilk ? '' : ` En iyi skorun ${enIyi}.`}`;
+    return C(`${bas} ${sn.aciklama}${kaynak} ${sonM}`, {
+      w: oyunKarti(r.aktif, { geri, son: { bitti: true, skor: puan, maks, enIyi, yeniRekor: !!r.yeniRekor, ozet: O.turSonuMetni(tur, puan) } }),
+      kayit: { tip: 'oyun', oyun: r.oyun }, tepki: r.yeniRekor || puan === maks ? 'kutlama' : 'mutlu', adimlar: [...adim, 'Turun skorunu topladım'],
+      ciplar: ['Yeniden oyna', ...OYUN_CIPLER.filter((x) => x !== oyunAdi[tur])],
+    });
+  },
+  oyunDevam(s, a, X, giris = null) {
+    const aktif = oyunOku(s).aktif;
+    if (!aktif) return C('Şu an açık bir oyun yok. Hangisini oynayalım?', { ciplar: OYUN_CIPLER });
+    const g = O.soruGorunumu(aktif);
+    return C(`${giris || X.sec('oyunDevam', ['Kaldığımız yerden devam:', 'Soru şuydu:'])} ${g.metin}`, { w: oyunKarti(aktif), adimlar: ['Açık turu buldum'], ciplar: ['Oyunu bitir'] });
+  },
+  oyunBitir(s, a, X) {
+    const o = oyunOku(s);
+    const p = o.aktif?.puan || 0;
+    return C(X.sec('oyunBitir', [`Tamam, oyunu burada bıraktık${o.aktif?.sonuc?.length ? `; ${p} puan toplamıştın` : ''}. İstediğinde yeniden oynarız.`, 'Peki, oyunu kapattım. Canın istediğinde bir tur daha atarız.']), {
+      kayit: { tip: 'oyun', oyun: { ...o, aktif: null } }, adimlar: ['Açık turu kapattım'], ciplar: ['Bugün ne yapayım?', ...OYUN_CIPLER.slice(0, 2)],
+    });
+  },
+  oyunSkor(s) {
+    const o = oyunOku(s);
+    const sat = ['kalori', 'mit', 'porsiyon'].filter((t) => o.enIyi?.[t] != null).map((t) => [oyunAdi[t], `${o.enIyi[t]} / ${O.maksPuan(t)}`]);
+    if (!sat.length) return C('Henüz birlikte oyun oynamadık. Bir tur atalım mı?', { ciplar: OYUN_CIPLER });
+    return C(`En iyi skorların burada. ${sat.length < 3 ? 'Denemediğin oyun da var; ' : ''}Bir tur daha atalım mı?`, { w: { tip: 'ozet', baslik: 'En iyi skorların', satirlar: sat }, adimlar: ['Oyun skorlarına baktım'], ciplar: OYUN_CIPLER });
+  },
+  // Günün sorusu: karşılamadaki çip; günde bir mit ifadesi
+  gununSorusu(s, a, X) {
+    const o = oyunOku(s), bugun = anahtar(X.simdi);
+    if (O.gununSorusuCozuldu(o, bugun)) return C(X.sec('gunCozuldu', ['Bugünün sorusunu çözdün; yarın yenisi gelir. İstersen doğru mu yanlış mı oynayalım.', 'Günün sorusu bugün tamam. Yarın yeni bir tane hazırlarım; şimdi bir oyun ister misin?']), { ciplar: OYUN_CIPLER });
+    const yeni = o.aktif?.tur === 'gun' && o.gun?.t === bugun ? o : O.gununSorusuBaslat(o, bugun, { kayit: kayitModu(s.profil) });
+    const g = O.soruGorunumu(yeni.aktif);
+    return C(`Günün sorusu! ${g.metin}`, { w: oyunKarti(yeni.aktif), kayit: { tip: 'oyun', oyun: yeni }, tepki: 'mutlu', adimlar: ['Bugünün sorusunu seçtim'], ciplar: ['Doğru', 'Yanlış'] });
+  },
+  // Meydan okuma: 7 günlük olumlu hedef teklifi; "Kabul et" ile başlar; ilerleme kayıtlardan okunur
+  meydan(s, a, X) {
+    const m = s.mebra?.meydan || {}, bugun = anahtar(X.simdi), d = X.gun(0);
+    if (m.aktif && meydanBul_(m.aktif.id)) return CEVAP.meydanDurum(s, a, X, 'Zaten bir meydan okuman var; önce onu bitirelim.');
+    const t = O.meydanTeklif(m, { kayit: d.kayit, ogrenme: d.ogrenme, sonraki: !!a.sonraki });
+    return C(`${X.sec('meydanTeklif', ['Sana yedi günlük küçük bir meydan okuma:', 'Yedi gün sürecek küçük bir hedef önereyim:'])} ${t.baslik.toLocaleLowerCase('tr')}. ${t.neden} Kabul edersen her günü kayıtlarından ben izlerim.`, {
+      w: O.meydanKarti(s, bugun, { teklif: t.id }), kayit: { tip: 'meydan', deger: { teklif: t.id } }, bekleyen: 'meydanKabul', adimlar: ['Meydan okumalara baktım', d.kayit ? 'Bu döneme uygun olanları seçtim' : 'Sıradakini seçtim'],
+      ciplar: ['Kabul ediyorum', 'Başka meydan okuma'],
+    });
+  },
+  meydanKabul(s, a, X) {
+    const m = s.mebra?.meydan || {}, bugun = anahtar(X.simdi), d = X.gun(0);
+    const id = a.meydanId || m.teklif;
+    const t = O.meydanAdaylari({ kayit: d.kayit, ogrenme: d.ogrenme }).find((x) => x.id === id);
+    if (!t) return C('Hangi meydan okumayı kabul ettiğini bulamadım. Yeniden önereyim mi?', { ciplar: ['Bana bir meydan okuma ver'] });
+    if (m.aktif && meydanBul_(m.aktif.id)) return CEVAP.meydanDurum(s, a, X, 'Zaten bir meydan okuman var; önce onu bitirelim.');
+    const deger = { aktif: { id, bas: bugun }, teklif: null };
+    const s2 = { ...s, mebra: { ...(s.mebra || {}), meydan: { ...m, ...deger } } };
+    const w = O.meydanKarti(s2, bugun);
+    return C(`${X.sec('meydanKabul', ['Anlaştık!', 'Harika, başlıyoruz!'])} Bugün 1. gün: ${t.baslik.toLocaleLowerCase('tr')}.${w.bugunMetin ? ` Şu an: ${w.bugunMetin}.` : ''} İlerlemeni kayıtlarından ben takip ederim; ne zaman istersen “meydan okumam nasıl gidiyor?” diye sor.`, {
+      w, kayit: { tip: 'meydan', deger }, tepki: 'kutlama', adimlar: ['Meydan okumayı bugünden başlattım', 'Bugünkü kayıtlarına baktım'], ciplar: ['Meydan okumam nasıl gidiyor?', 'Bugün ne yapayım?'],
+    });
+  },
+  meydanDurum(s, a, X, giris = null) {
+    const m = s.mebra?.meydan || {}, bugun = anahtar(X.simdi);
+    if (!m.aktif || !meydanBul_(m.aktif.id)) return C('Şu an bir meydan okuman yok. Yedi günlük küçük bir hedef ister misin?', { ciplar: ['Bana bir meydan okuma ver'] });
+    const ku = O.meydanKutlamaBekleyen(s, bugun);
+    if (ku) return C(ku.metin, { w: ku.w, kayit: ku.kayit, tepki: 'kutlama', adimlar: ['Yedi günün kayıtlarına baktım'], ciplar: ['Bana bir meydan okuma ver', 'Bugün ne yapayım?'] });
+    const w = O.meydanKarti(s, bugun);
+    const m2 = `${giris ? `${giris} ` : ''}${w.gun}. gün: ${w.baslik.toLocaleLowerCase('tr')}. Şimdiye dek ${w.tamamSayi} gün tamam.${w.bugunMetin ? ` Bugün: ${w.bugunMetin}${w.bugunTamam ? '; bugün de tamam.' : '.'}` : ''}`;
+    return C(m2, { w, adimlar: ['Meydan okumanın günlerine baktım', 'Her günü kayıtlarından okudum'], ciplar: ['Bugün ne yapayım?', 'Meydan okumayı bırak'] });
+  },
+  meydanBirak(s, a, X) {
+    const m = s.mebra?.meydan || {};
+    if (!m.aktif) return C('Şu an bir meydan okuman yok zaten. İstediğinde yeni bir tane seçeriz.', { ciplar: ['Bana bir meydan okuma ver'] });
+    return C(X.sec('meydanBirak', ['Tamam, bıraktık. Denediğin her gün sayılır; istediğinde yeni bir tane seçeriz.', 'Peki, meydan okumayı kapattım. Hazır hissettiğinde daha küçük bir hedefle başlayabiliriz.']), {
+      kayit: { tip: 'meydan', deger: { aktif: null } }, adimlar: ['Meydan okumayı kapattım'], ciplar: ['Bana bir meydan okuma ver', 'Bugün ne yapayım?'],
+    });
+  },
+  // Rehberli kutu nefesi (4-4-4-4, dört tur ≈ 1 dakika); ruh hâli sözcüğü varsa günün kaydına da yazılır
+  nefes(s, a, X) {
+    const r = ruhCumlesi(s, a, X);
+    const m = X.sec('nefes', ['Birlikte kutu nefesi yapalım: 4 saniye nefes al, 4 saniye tut, 4 saniye ver, 4 saniye bekle. Dört tur, yaklaşık bir dakika. Hazırsan Başlat’a dokun.', 'Bir dakikalık kutu nefesi: dörder saniye al, tut, ver, bekle. Omuzlarını gevşet, Başlat’a dokun; ben sayarım.', 'Hadi bir dakika mola verelim: dört saniye al, dört saniye tut, dört saniye ver, dört saniye bekle. Başlat’a dokununca ben sayarım.', 'Omuzlarını bırak, birlikte nefes alalım: dörder saniyelik dört adım, dört tur. Hazır olunca Başlat’a dokun.', 'Kısa bir nefes arası iyi gelir: al, tut, ver, bekle; her biri dört saniye. Başlat’a dokun, gerisini birlikte sayalım.']);
+    return C(`${m} Başın dönerse tutmayı bırak, normal nefese dön.${r ? ` ${r.not}` : ''}`, {
+      w: { tip: 'nefes', mod: 'kutu', tur: O.KUTU_NEFES.tur, fazlar: O.KUTU_NEFES.fazlar }, ...(r ? { kayit: r.kayit } : {}), tepki: 'yumusak',
+      adimlar: ['Kutu nefesini hazırladım', ...(r ? ['Ruh hâlini günün kaydına ekledim'] : [])], ciplar: ['5 dakikalık yürüyüş molası', 'Uyuyamıyorum', 'Bugün ne yapayım?'],
+    });
+  },
+  mola(s, a, X) {
+    return C(X.sec('mola', [`${O.MOLA_DK} dakikalık bir yürüyüş molası: zamanlayıcıyı başlat, kalk ve yürü. Bitince istersen hareketine yazarım.`, `Hadi ${O.MOLA_DK} dakika kalkalım. Zamanlayıcıyı başlat, rahat adımlarla yürü; dönünce hareket olarak kaydedebilirsin.`]), {
+      w: { tip: 'nefes', mod: 'mola', dk: O.MOLA_DK }, tepki: 'mutlu', adimlar: [`${O.MOLA_DK} dakikalık zamanlayıcı hazırladım`], ciplar: ['Nefes egzersizi', 'Bugün ne yapayım?'],
+    });
+  },
+});
+const meydanBul_ = (id) => O.meydanBul(id);
+Object.assign(ALAN, { oyun: 'oyun', oyunCevap: 'oyun', oyunDevam: 'oyun', oyunBitir: 'oyun', oyunSkor: 'oyun', gununSorusu: 'oyun', meydan: 'oyun', meydanKabul: 'oyun', meydanDurum: 'oyun', meydanBirak: 'oyun', nefes: 'oyun', mola: 'oyun' });
+Object.assign(ORNEK, { oyun: 'Oyun oynayalım', oyunSkor: 'Oyun skorlarım', gununSorusu: 'Günün sorusu', meydan: 'Bana bir meydan okuma ver', meydanDurum: 'Meydan okumam nasıl gidiyor?', nefes: 'Nefes egzersizi', mola: '5 dakikalık yürüyüş molası' });
+// ==== 118/oyun sonu ====
 // ==== 118/eylem ====
 // Uygulama asistanı eylemleri (js/mebraEylem.js): su, tartı, ölçü, öğün, ayarlar, oruç, gezinme, toplu sorgular. Veri
 // değiştiren her eylem onay kartıyla gelir (w.tip 'eylemOnay'); yazma yalnız kartta "Onayla" ile, "Geri al" ile döner.
@@ -1681,13 +1865,13 @@ export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASIST
   if (!d.kayit) ekle('Kalori açığı ne?', 'Sade bir anlatım', 'Kalori açığı ne?');
   ekle('Ne pişireyim?', 'Hafif bir tarif', 'Ne pişireyim?');
   ekle('Yapay zekâ mısın?', 'Verilerin nerede kalıyor', 'Yapay zekâ mısın?');
-  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi), kutlama: kutlamaCevabi(s, { simdi }), ruhSoru: A.ruhSorusu(s, simdi) };
+  return { selam: selamMetni(simdi, ilk), alt: karsilamaAlt(ad), oneriler: l.slice(0, 4), ozet: s.mebra?.ozetKapali ? null : selamOzeti(s, d, simdi), kutlama: kutlamaCevabi(s, { simdi }), ruhSoru: A.ruhSorusu(s, simdi), gununSorusu: O.gununSorusuCipi(s, anahtar(simdi)) }; // 118/oyun: günün sorusu çipi
 }
 // 1.17 kutlama anı (js/mebraAnlar.js): karşılamada zafer kartıyla bir kez. Döner null ya da { metin, w, kayit }
 export function kutlamaCevabi(s, { simdi = new Date() } = {}) {
   const a = anahtar(simdi);
   const an = A.kutlamaBekleyen(s, a, 'm');
-  if (!an) return null;
+  if (!an) return meydanKutlama(s, a); // 118/oyun: biten meydan okuma da bir kez kutlanır
   return { metin: an.metin, w: { ...zaferWidget(s, a, seri(s, a).gun), baslik: an.baslik, etiket: an.etiket ?? 'son 7 günkü kayıtların', alt: an.metin, kutlama: true }, kayit: A.kutlamaKaydi(an, 'm', a), id: an.id };
 }
 // Sabah (dünün) ve akşam (bugünün) kısa özeti; "özetleri kapat" ile susar
@@ -1761,7 +1945,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   };
 }
 // Cevap altındaki eylemlerin hangileri: kriz ve yeme sinyalinde "başka türlü söyle" yok
-export const yenidenSoylenir = (niyet) => !['kriz', 'yemeSinyali', 'pisir'].includes(niyet);
+export const yenidenSoylenir = (niyet) => !['kriz', 'yemeSinyali', 'pisir'].includes(niyet) && !OYUN_YENIDEN_YOK.has(niyet); // 118/oyun: tur cevabı yeniden sorulmaz
 // "Başka türlü söyle": aynı soru, aynı niyet, oturumda kullanılmamış başka kalıp. Konuşmanın bağlamı (son niyet,
 // bekleyen) değişmez; yalnız kullanılan kalıplar (kul, son) güncellenir. Kalıp kalmadıysa cümleler başka sırayla gelir.
 export function yenidenSoyle(soru, s, baglam = {}, { simdi = new Date(), onceki = '' } = {}) {
@@ -1787,6 +1971,7 @@ export const ORNEKLER = [...new Set([
   'Dışarıda ne yesem?', 'Kebapçıdayım, ne yesem?',
 ])];
 const kucuk = (t) => B.sadelestir(t);
+ORNEKLER.push('Oyun oynayalım', 'Doğru mu yanlış mı?', 'Porsiyon oyunu', 'Bana bir meydan okuma ver', 'Nefes egzersizi', '5 dakikalık yürüyüş molası', 'Günün sorusu'); // 118/oyun
 export function ornekBul(yazi, l = ORNEKLER) {
   const q = kucuk(yazi);
   if (q.length < 2) return [];
@@ -1841,6 +2026,7 @@ export function kayitUygula(s, k) {
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
   if (K.anlasilmayanUygula(s, k) || K.uzunlukUygula?.(s, k)) return; // 118/anlama: anlaşılmayanlar listesi, cevap uzunluğu
   if (SG.kayitUygula(s, k)) return; // ==== 118/saglik ==== görülen sağlık dersleri
+  if (O.oyunKayit(s, k)) return; // 118/oyun: s.mebra.oyun ve s.mebra.meydan
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   if (D.diyetisyenKayit(s, k)) return; // ==== 118/diyetisyen ==== tanışma, haftanın hedefi
   B.kayitUygula(s, k);

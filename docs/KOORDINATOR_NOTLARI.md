@@ -1982,3 +1982,17 @@ güncellenen `tests/adim-senkron.test.mjs`. Tam paket koordinatörde (kural gere
   ALAN/ORNEK eklemesi, bağlamda `sg`, "Seni görmeyeli" istisnası, `kayitUygula`). Kriz her zaman önce gelir.
 - **Veri:** `s.mebra.kontrol` (`{ kimlik: { t, not? } }`, not ≤ 40 karakter, yorumlanmaz) ve `s.mebra.saglikDers`.
 - **Ayrıntı:** `docs/tasarim/MEBRA.md` §11.
+
+### 118/oyun — ONAY BEKLİYOR (11 Aralık; dal `118/oyun`, `on/1.18` üstünde ve birleştirilmiş; push / etiket / APK / sürüm değişikliği yok)
+
+- **Ne:** Asistana öğreten oyunlar ve alışkanlık alıştırmaları. Saf mantık `js/mebraOyun.js` (testli); motor bağlantısı `js/mebra.js` içinde `// ==== 118/oyun ====` bloğu ve tek satırlık kancalar; kartlar `js/mebraKart.js` (`oyun`, `meydan`, `nefes`). Ayrıntı `docs/tasarim/MEBRA.md` §4 ve §5 madde 17.
+  - Kalori tahmini ("oyun oynayalım", "kalori oyunu"): hangisinin bir porsiyonu daha kalorili; 5 soru kolaydan zora, her cevaptan sonra foods.js sayılarıyla kısa açıklama; skor ve en iyi skor.
+  - Doğru mu yanlış mı ("mit testi"): 43 ifade, her birinin açıklaması ve gerçek kurum kaynağı (WHO, EFSA, NIH/NIDDK/ODS/NHLBI/NCCIH, CDC, FAO, IARC, NHS, USDA, FDA, TÜBER). Sayı içeren açıklamalar sayıyı foods.js'ten ya da kaynağından alır.
+  - Porsiyon tahmini: "1 kase pilav kaç gram?"; 4 seçenek; yakınlığa göre 3/2/1/0 puan.
+  - Meydan okumalar: 7 gün su, sebze, 8000 adım, 20 dk yürüyüş, 2 öğün yazma, kalori. Kabul → ilerleme yalnız gün kayıtlarından okunur → bitince bir kez kutlama (kutlama anları yolu). Olumlu dil; yasaklayıcı hedef yok.
+  - Rehberli nefes: "stresliyim, nefes" → 1 dakikalık kutu nefesi (4-4-4-4) kartı; hareket azaltılmışsa animasyonsuz metin sayaç. "5 dakikalık yürüyüş molası" → zamanlayıcı ve "Yürüyüşü kaydet (5 dk)".
+  - Günün sorusu: karşılamada günde bir çip (mebraEkran'da tek satırlık kanca).
+- **Kural:** Kayıt modunda (gebelik / emzirme) kalori meydan okuması ve kilo vermeyle ilgili mitler sunulmaz; testte `tara` ile sınanır. Güvenlik sınırlarına dokunulmadı. Saklanan veri küçük JSON: `s.mebra.oyun`, `s.mebra.meydan`.
+- **Onay görüntüleri (412, iki tema):** `docs/tasarim/onay/mebra/oyun-soru-412-{gece,gun}.png`, `oyun-geri-bildirim-…`, `oyun-sonu-…`, `meydan-…`, `nefes-…`, `mola-…` (12 görüntü; konsol hatası 0, araç taşma bildirmedi). Günün sorusu çipi mevcut `karsilama` ekranında görünür; o ekran yeniden çekilmedi.
+- **Testler:** `tests/mebra-oyun.test.mjs` 12/12. Birleştirmeden sonra `tests/mebra*.test.mjs` + `dil` + `beden-sohbet` 118/118. sw.js/kart/css'e bakan diğer testlerde yalnız C8 (denetim8-2c, tartı ekseni 112,8 / 113,x) kalıyor; 118/eylem notundaki gibi bu dalın dokunmadığı grafik kodunda.
+- **Açık:** `kelime-butcesi` ve `hamile-tarama` (ikisi de tarayıcı açar) makine yükünden 300 sn'de bitmedi; atlandı, birleştirmeden sonra koşulmalı. Yeni metinlerin kayıt modu taraması `tests/mebra-oyun.test.mjs` içinde `tara` ile yapılıyor. `tasma-denetimi --hizli`: taşma yok (63 yer). Mit m13 metni dil testine uysun diye "yasak" sözcüğü çıkarıldı.
