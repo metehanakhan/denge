@@ -11,7 +11,7 @@ import { kayitModu } from '../calc.js';
 import { ASISTAN_ADI } from '../asistanAd.js';
 import * as P from '../plan.js';
 
-export { planBugunKarti, planBugunTiklama } from '../plan.js';
+export const planBugunKarti = P.planBugunKarti, planBugunTiklama = P.planBugunTiklama;
 
 const BOLUMLER = [
   ['bugun', 'Bugün'], ['ogunler', 'Öğünler'], ['takviye', 'Takviye'], ['alisveris', 'Alışveriş'],

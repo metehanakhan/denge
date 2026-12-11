@@ -25,7 +25,7 @@ export const GENEL = new Set(('Object Array Math JSON Date Number String Boolean
   'Float32Array Float64Array BigInt64Array BigUint64Array TextEncoder TextDecoder URL URLSearchParams Blob File FileReader FormData fetch ' +
   'Response Request Headers AbortController AbortSignal crypto performance navigator document window self location history localStorage ' +
   'sessionStorage indexedDB IDBKeyRange Image HTMLElement HTMLInputElement HTMLCanvasElement Element Node NodeFilter Event CustomEvent ' +
-  'PointerEvent MouseEvent KeyboardEvent TouchEvent MutationObserver IntersectionObserver ResizeObserver matchMedia getComputedStyle alert ' +
+  'PointerEvent MouseEvent KeyboardEvent TouchEvent MutationObserver IntersectionObserver ResizeObserver DOMMatrix DOMMatrixReadOnly matchMedia getComputedStyle alert ' +
   'confirm prompt caches Notification Worker ServiceWorker clients registration skipWaiting CompressionStream DecompressionStream ' +
   'OffscreenCanvas createImageBitmap ImageData DOMParser XMLSerializer Path2D screen scrollTo scrollBy scrollX scrollY innerWidth innerHeight ' +
   'devicePixelRatio visualViewport open print addEventListener removeEventListener dispatchEvent FinalizationRegistry Atomics ' +

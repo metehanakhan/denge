@@ -124,7 +124,7 @@ export const SORULAR_EK = {
   'hava-spor': ['Sıcakta spor yapılır mı?', 'Soğuk havada yürüyüş yapılır mı?'],
   neat: ['NEAT nedir?', 'Spor dışı hareket ne kadar önemli?'],
   'sadece-spor': ['Sadece sporla kilo verilir mi?', 'Spor mu diyet mi?'],
-  denge: ['Denge egzersizleri neler?', 'Düşmemek için hangi egzersiz?'],
+  denge: ['Dengeyi geliştiren egzersizler neler?', 'denge egzersizleri neler', 'Düşmemek için hangi egzersiz?'],
   'durma-isaretleri': ['Egzersizi ne zaman bırakmalıyım?', 'Spor yaparken fenalık geçirirsem?'],
   'spor-doktor': ['Spora başlamadan doktora gitmeli miyim?', 'Spor için doktor onayı gerekir mi?'],
   'spor-istah': ['Spor yapınca çok acıkıyorum', 'Egzersiz iştah açar mı?'],
