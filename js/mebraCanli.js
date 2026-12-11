@@ -75,9 +75,10 @@ export function cipSirala(cipler, { saat = 12, d = null, sonKonu = null, sayac =
     if (saat >= 5 && saat < 11) p += { kahvalti: 3, bugun: 2 }[k] || 0;
     else if (saat >= 11 && saat < 15) p += { ogle: 2.5, kalori: 1, aksam: 0.5 }[k] || 0;
     else if (saat >= 15 && saat < 22) p += { aksam: 3, ozet: saat >= 19 ? 2 : 0.5, kalori: 1 }[k] || 0;
-    else p += { ozet: 2 }[k] || 0;
+    else p += { ozet: 3 }[k] || 0;
     if (d) {
-      if (k === 'su' && d.suH > 0 && d.su < d.suH * (suBeklenen(saat) - 0.15)) p += 3;
+      // Su beklenenden ne kadar gerideyse o kadar öne (en çok 4 puan)
+      if (k === 'su' && d.suH > 0 && d.su < d.suH * (suBeklenen(saat) - 0.15)) p += Math.min(4, 2 + 4 * (suBeklenen(saat) - d.su / d.suH));
       if (!d.yazilan && saat >= 9 && (k === 'bugun' || k === 'kahvalti' || k === 'ogle')) p += 2.5;
       if (d.kayit && k === 'kalori') p -= 2; // kayıt modunda kalori konuşulmaz
     }
@@ -160,7 +161,8 @@ export function tepkiSec(son = '', rnd = Math.random) { return isaretSec(BEGENI_
 // "Daha kısa anlat": cevabın ilk cümlesi (çok kısaysa ilk iki); kısalmıyorsa null. Yeni söz ya da sayı eklenmez.
 export function kisalt(metin) {
   const t = String(metin || '').trim();
-  const c = (t.match(/[^.?!]+[.?!]+(\s|$)/g) || []).map((x) => x.trim());
+  // Cümle sonu: nokta/soru/ünlemden sonra boşluk ve büyük harf ya da rakam ("1.042" bölünmez)
+  const c = t.split(/(?<=[.?!…])\s+(?=[A-ZÇĞİÖŞÜ0-9"“])/u).map((x) => x.trim()).filter(Boolean);
   if (c.length < 2) return null;
   const k = c[0].length < 60 ? `${c[0]} ${c[1]}` : c[0];
   return k.length < t.length - 8 ? k : null;
