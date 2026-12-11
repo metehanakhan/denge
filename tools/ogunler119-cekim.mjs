@@ -47,13 +47,15 @@ export const EKRANLAR = [
   { id: 'ekle-ara', profil: 'demo', hazirla: ARA('mercimek') },
   { id: 'ekle-yok', profil: 'demo', hazirla: ARA('zzqx') },
   { id: 'porsiyon', profil: 'demo', hazirla: PORSIYON('mercimek-corbasi') },
+  { id: 'porsiyon-fotosuz', profil: 'demo', hazirla: PORSIYON('urfa-kebap'), yalniz: 'sonra' },
+  { id: 'ekle-eklendi', profil: 'demo', yalniz: 'sonra', hazirla: `${ARA('mercimek')} document.querySelector('.sayfa [data-tek-dokun="mercimek-corbasi"]').click(); ${ms(400)} document.querySelector('.sayfa [data-tek-dokun="mercimek-koftesi"]').click(); ${ms(1500)}` },
   { id: 'menuler', profil: 'demo', hazirla: MENULER },
   { id: 'menu-detay', profil: 'demo', hazirla: MENU_DETAY },
 ];
 const GENISLIK = (sGenislik ? [Number(sGenislik)] : [412]);
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const YUKSEKLIK = { 360: 780, 412: 915 };
-const ekranlar = EKRANLAR.filter((e) => !secili.length || secili.includes(e.id));
+const ekranlar = EKRANLAR.filter((e) => (!secili.length || secili.includes(e.id)) && (!e.yalniz || e.yalniz === evre));
 
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
 const { js, git, boyut, cdp, kapat } = t;
