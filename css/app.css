@@ -3659,3 +3659,10 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .mb-top-dugme { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .mb-top.tutuldu { z-index: 63; }
 .mb-top.tutuldu .mb-golge { transform: translateY(10px) scale(.72); opacity: .45; transition: transform .2s, opacity .2s; }
+
+/* ==== 118/adim ==== */
+/* Adım tanılama (js/hcEkran.js taniBolumu): değer sütunu sağda, rakamlar hizalı; uzun kaynak listesi satır kırar */
+.adim-tani-satir { align-items: center; }
+.adim-tani-satir .kucuk { overflow-wrap: anywhere; }
+.adim-tani-deger { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--metin-guclu); white-space: nowrap; }
+/* ==== /118/adim ==== */

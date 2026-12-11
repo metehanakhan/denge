@@ -60,6 +60,7 @@ const DOSYALAR = [
   './js/saglikbag.js',
   './js/hcVeri.js',
   './js/hcEkran.js',
+  './js/adimTani.js',
   './js/hikaye.js',
   './js/hikayeler.js',
   './js/hikayeCizim.js',

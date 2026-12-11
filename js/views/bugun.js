@@ -13,7 +13,7 @@ import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
-import { hcDestek, adimBosNotu } from '../saglikbag.js';
+import { hcDestek, adimBosNotu, hcAdimKullan } from '../saglikbag.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisSecenek, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, makroEtiket, OGRENME_NOTU } from '../tur.js';
@@ -49,7 +49,10 @@ function adimKutusu(tarih = anahtar()) {
   const bagli = !!s.hc?.bagli;
   let alt;
   // K8: elle girilen adımda kaynak satırı yok (yalnız saat / Health Connect kaynağı yazılır)
-  if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
+  // 118/adim: elle girilmiş günde Health Connect farklı sayıyorsa ikisi de görünür, tek dokunuşla onunkine geçilir
+  const hcFarkli = adim && /^elle/i.test(kaynak || '') && g?.adimHc > 0 && g.adimHc !== adim;
+  if (hcFarkli) alt = `<span class="kutu-not">Elle girdin,<wbr> Health&nbsp;Connect&nbsp;${sayi(g.adimHc)}</span><button class="kutu-eylem" data-adim-hc>Onu kullan</button>`;
+  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket${eklendi ? ', hedefine eklendi' : ''}</span>` : ''}`;
   // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
   else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${adimBosNotu(s)}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
@@ -375,6 +378,7 @@ export function render(kok) {
     if (e.target.closest('[data-koc-ac]') && !e.target.closest('button, a')) { store.guncelle((d) => { if (d.kocSira) d.kocSira.acik = true; }); return; }
     // Haftalık kontrol kartı: kapat ya da Neden? → bu kontrol görüldü
     if (e.target.closest('[data-kontrol-kapat], .kontrol-kart [data-hikaye]')) { store.guncelle((d) => { const k = d.kontroller?.at(-1); if (k) k.goruldu = true; }); if (e.target.closest('[data-kontrol-kapat]')) return; }
+    if (e.target.closest('[data-adim-hc]')) { store.guncelle((d) => { hcAdimKullan(d, tarih); }); return; }
     if (e.target.closest('[data-adim-gir]')) { import('../sayfalar.js').then((m) => m.adimAc(tarih)); return; }
     if (e.target.closest('[data-adim-detay]') && !e.target.closest('button')) { import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); return; }
     if (kocTiklama(e, tarih) || modTiklama(e)) return;
