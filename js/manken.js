@@ -395,6 +395,8 @@ function serit(id) {
   return soz;
 }
 
+// "Çevirmek için sürükle" yazısı yerine (119/olcum: ipucu metni yok) yazısız döndürme işareti; ilk dönüşte kalkar
+const DONDUR_SVG = '<svg viewBox="0 0 40 16" width="40" height="16"><path d="M6 9.5c3.5 3 24.5 3 28 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m30.5 7.2 3.6 2.4-2.4 3.4M9.5 7.2 5.9 9.6l2.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const azHareket = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n) => new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(n);
 const farkYaz = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
@@ -417,7 +419,7 @@ function hafizaYaz(x) { try { localStorage.setItem(HAFIZA, JSON.stringify(x)); }
  * Ölçüm ekranındaki etkileşimli manken.
  * el: boş kapsayıcı. secenek: { s (store durumu), bugun, adlar {bolge: ad}, onBolge(id) }
  */
-export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
+export async function mankenKur(el, { s, bugun, adlar, onBolge, onSec = null }) {
   let veri;
   try { veri = await mankenVeri(); } catch { el.innerHTML = '<p class="ikincil kucuk">Manken yüklenemedi. İnternet yoksa ve uygulama yeni güncellendiyse bir kez çevrimiçi aç.</p>'; return; }
   if (!el.isConnected) return;
@@ -446,8 +448,9 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
       <div class="m3-katman" data-katman="1"><img alt="" draggable="false"></div>
       <svg class="m3-svg" aria-hidden="false" role="group" aria-label="Ölçü bölgeleri: etikete ya da halkaya dokun"></svg>
       <span class="m3-rozet" data-m3-rozet hidden></span>
-      ${ipucu ? '<span class="m3-ipucu" data-m3-ipucu>Çevirmek için sürükle</span>' : ''}
+      ${ipucu ? `<span class="m3-ipucu m3-dondur" data-m3-ipucu aria-hidden="true">${DONDUR_SVG}</span>` : ''}
     </div>
+    ${onSec ? '<div class="m3-detay" data-m3-detay aria-live="polite"></div>' : ''}
     ${hareketYok ? `<div class="bolumlu m3-acilar" role="group" aria-label="Görünüm">
       <button class="cip" data-m3-aci="0">Ön</button><button class="cip" data-m3-aci="3">Yan</button><button class="cip" data-m3-aci="6">Arka</button></div>` : ''}
     ${duraklar.length > 1 ? `<div class="bolumlu m3-zaman" role="group" aria-label="Mankeni hangi günde göster">${duraklar.map((i) => `<button type="button" class="cip" data-m3-durak="${i}" aria-pressed="${i === hal.zaman}"><span>${durakAd(i)}</span><b>${durakKg(i)}</b></button>`).join('')}</div>` : ''}`;
@@ -597,6 +600,8 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   } else {
     await ciz();
   }
+  // İlk çizimde halkalar çizilerek, etiketler sırayla belirir (yalnız bir kez; döndürmede yeniden oynamaz)
+  if (!hareketYok && !oynat) { sahne.classList.add('m3-ilk'); setTimeout(() => sahne.classList.remove('m3-ilk'), 1400); }
 
   // ---- döndürme: sürükle (eylemsizlik, en yakın açıya oturur) ya da Ön/Yan/Arka
   let suruklendi = false;
@@ -606,6 +611,7 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
     sahne.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
       cancelAnimationFrame(akis);
+      sahne.classList.remove('m3-ilk');
       x0 = e.clientX; kare0 = hal.kare; son = [[e.timeStamp, e.clientX]]; suruklendi = false;
     });
     sahne.addEventListener('pointermove', (e) => {
@@ -665,11 +671,22 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge }) {
   };
   el.querySelectorAll('[data-m3-durak]').forEach((b) => b.addEventListener('click', () => durakSec(+b.dataset.m3Durak)));
   // Dokunulan bölge seçili olur (bölge kartı kapandığında halkası parlak kalır); tıklama vücut ekranına ulaşır
+  // 119/olcum: onSec verilmişse ilk dokunuş bölgeyi seçer (halka parlar, altta değer, değişim ve eğilim paneli); seçili
+  // bölgeye ya da ölçüsü olmayan bölgeye dokunmak ölçümü açar (tıklama vücut ekranına ulaşır).
+  const detay = el.querySelector('[data-m3-detay]');
+  const sec = (id) => {
+    hal.secili = id;
+    for (const x of svg.querySelectorAll('[data-bolge]')) x.classList.toggle('secili', x.dataset.bolge === hal.secili);
+    if (detay) onSec(id, detay);
+  };
+  if (detay) onSec(hal.secili, detay);
   svg.addEventListener('click', (e) => {
     const g = e.target.closest?.('[data-bolge]');
     if (!g || suruklendi) return;
-    hal.secili = g.dataset.bolge;
-    for (const x of svg.querySelectorAll('[data-bolge]')) x.classList.toggle('secili', x.dataset.bolge === hal.secili);
+    const id = g.dataset.bolge;
+    const degerVar = olcuTarih(Math.min(Math.round(hal.zaman), gunler.length - 1))[id] != null;
+    if (detay && id !== hal.secili && degerVar) { e.stopPropagation(); sec(id); try { navigator.vibrate?.(6); } catch {} return; }
+    sec(id);
   });
   // Klavye: etiketlerde Enter / boşluk
   svg.addEventListener('keydown', (e) => {

@@ -61,10 +61,12 @@ export function olcumAc(id, { liste = null } = {}) {
     ciz();
   }
   const sira = () => (gun ? gun.liste.indexOf(r.id) : -1);
-  const ust = (sol = 'geri') => `<div class="om-bas">
+  // 119/olcum: "Nasıl ölçülür?" bağlantısı ölç aşamasında başlığın sağında kitap simgesi (yazısız, aria etiketli)
+  const ust = (sol = 'geri', nasil = false) => `<div class="om-bas${nasil ? ' nasilli' : ''}">
       <button type="button" class="ikon-dugme om-geri" data-om-geri aria-label="${sol === 'kapat' ? 'Kapat' : 'Geri'}">${ikon(sol === 'kapat' ? 'kapat' : 'sol')}</button>
       <b>${esc(r.ad.replace(/ \(.*\)/, ''))}</b>
       <span class="om-sag">${gun ? `Ölçü günü ${sira() + 1} / ${gun.liste.length}` : ''}</span>
+      ${nasil ? `<button type="button" class="ikon-dugme om-nasil" data-om-nasil aria-label="Nasıl ölçülür?">${ikon('kitap')}</button>` : ''}
     </div>${gun ? `<div class="om-ilerleme" aria-hidden="true">${gun.liste.map((b, i) => `<i class="${i < sira() || (i === sira() && asama === 'sonuc') ? 'bitti' : i === sira() ? 'simdi' : ''}"></i>`).join('')}</div>` : ''}`;
 
   function ciz() {
@@ -225,11 +227,16 @@ export function olcumAc(id, { liste = null } = {}) {
     const cet = (n, v) => cetvel({ id: `om-cm${n}`, birim: 'cm', min: 10, max: 200, adim: 0.5, deger: v, etiket: `${r.ad}, ${n}. ölçüm (cm)`,
       hayalet: son?.y, hayaletYazi: son ? `geçen sefer ${ondalik(son.y)}` : '' });
     degerler = [bas];
-    kok.innerHTML = `${ust()}
+    // 119/olcum: cetvelin altında ±0,5 cm adımlayıcı ve geçen ölçüye göre canlı fark hapı (yazım hatası anında görünür)
+    kok.innerHTML = `${ust('geri', true)}
       <div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${(g.olc || g.sar).poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>
       <h2 class="om-soru">${SAHIP[r.id] || r.ad} kaç cm?</h2>
-      <button type="button" class="metin-dugme om-nasil" data-om-nasil>Nasıl ölçülür?</button>
       <div class="om-cetvel" data-cet="1">${cet(1, bas)}</div>
+      <div class="om-adimci">
+        <button type="button" class="ikon-dugme" data-om-adimla="-0.5" aria-label="0,5 santimetre azalt">${ikon('eksi')}</button>
+        <span class="om-fark" data-om-fark aria-live="polite"></span>
+        <button type="button" class="ikon-dugme" data-om-adimla="0.5" aria-label="0,5 santimetre artır">${ikon('arti')}</button>
+      </div>
       <div class="om-ciftler">
         <button type="button" class="tarih-cip" data-om-tarih aria-label="Tarih: ${tarihYaz(tarih)}">${ikon('takvim', 'k')}<span>${tarihEtiket(tarih)}</span></button>
         <label class="om-anahtar"><span class="anahtar-dugme"><input type="checkbox" data-om-ikinci ${ikinci ? 'checked' : ''}><span></span></span>İkinci kez ölç</label>
@@ -249,7 +256,15 @@ export function olcumAc(id, { liste = null } = {}) {
       const fark = Math.abs(l[0] - l[1]);
       el.innerHTML = `Ortalama <b>${ondalik(ortalama(l))} cm</b>${fark > 1 && !ucuncu ? `. İki ölçüm ${ondalik(fark)} cm farklı; bir kez daha ölçmek iyi olur. <button type="button" class="metin-dugme" data-om-ucuncu>Üçüncüyü ekle</button>` : ''}`;
     };
-    const bagla = (kutu, n) => cetvelBagla(kutu, (_, v) => { degerler[n - 1] = v; ortGoster(); });
+    const farkGoster = () => {
+      const el = kok.querySelector('[data-om-fark]');
+      if (!el) return;
+      if (!son) { el.innerHTML = ''; return; }
+      const d = Math.round((degerler[0] - son.y) * 10) / 10;
+      el.className = `om-fark md-fark ${d < 0 ? 'iyi' : d > 0 ? 'artti' : 'notr'}${Math.abs(d) > 8 ? ' uzak' : ''}`;
+      el.innerHTML = `<b>${isaretli(d, ondalikSabit)}<span class="birim">cm</span></b><small>geçen seferden</small>`;
+    };
+    const bagla = (kutu, n) => cetvelBagla(kutu, (_, v) => { degerler[n - 1] = v; ortGoster(); if (n === 1) farkGoster(); });
     bagla(kok.querySelector('[data-cet="1"]'), 1);
     const ek = (n) => {
       const kutu = kok.querySelector(`[data-cet="${n}"]`);
@@ -264,7 +279,17 @@ export function olcumAc(id, { liste = null } = {}) {
         ortGoster();
       }
     };
+    farkGoster();
     kok.onclick = async (e) => {
+      const ad = e.target.closest('[data-om-adimla]');
+      if (ad) {
+        // Cetveli bir adım kaydırır (cetvel.js cetvelKur: değer, kaydırma ve onDegis birlikte)
+        const c = kok.querySelector('[data-cet="1"] [data-cetvel]');
+        if (!c?.cetvelKur) return;
+        c.cetvelKur(Math.round((degerler[0] + Number(ad.dataset.omAdimla)) * 10) / 10);
+        try { navigator.vibrate?.(4); } catch { /* yok */ }
+        return;
+      }
       if (e.target.closest('[data-om-geri]')) { if (gec.length && !gun) kapat(); else { asama = 'ogren'; adim = 2; ciz(); } return; }
       if (e.target.closest('[data-om-nasil]')) { asama = 'ogren'; adim = 0; ciz(); return; }
       if (e.target.closest('[data-om-ucuncu]')) { ucuncu = true; ek(3); ortGoster(); return; }
