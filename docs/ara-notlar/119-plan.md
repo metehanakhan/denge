@@ -1,5 +1,8 @@
 # 119/plan: ara notu (mola, 11 Aralık)
 
+**Durum (devamdan sonra): bitti.** Aşağıdaki sıradaki adımların hepsi yapıldı; ayrıntı ve kapı sonuçları
+`docs/KOORDINATOR_NOTLARI.md` sonundaki "119/plan — ONAY BEKLİYOR" notunda. Bu dosya mola anının kaydı olarak kalır.
+
 Dal: `119/plan` (temel `on/1.19`, d9548294). Son commit: 4afc1050. Çalışma ağacı temiz; yarım kalmış, commit edilmemiş bir değişiklik yok.
 
 ## Bitenler
