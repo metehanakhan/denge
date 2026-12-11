@@ -65,6 +65,31 @@ Kural: teşhis yok, ilaç/doz/takviye önerisi yok, kullanıcının sonucu yorum
 | DSÖ (WHO) | Guideline on the use of GLP-1 therapies for obesity | 2025 (1 Aralık) | https://www.who.int/news/item/01-12-2025-who-issues-global-guideline-on-the-use-of-glp-1-medicines-in-treating-obesity [açıldı] | Liraglutid, semaglutid, tirzepatid; BKİ ≥ 30 erişkinlerde koşullu öneri; gebelikte değil; davranış desteğiyle birlikte; ilaç tek başına yetmez; sahte ürünlere karşı uyarı. |
 | İçişleri Bakanlığı | 112 tek acil çağrı numarası | 2021 | https://www.milliyet.com.tr/gundem/icisleri-bakanligi-duyurdu-tum-turkiyede-tek-acil-numaraya-gecildi-6616677 [özet] | Sağlık dahil bütün acil hatlar 112'de (Haziran 2021'de 81 il). |
 
+## Plan koçu (dal `119/mebran-plan`, js/mebraPlanBilgi.js ve js/mebraPlan.js)
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| NEJM | Liu D ve ark., Calorie Restriction with or without Time-Restricted Eating in Weight Loss (386:1495) | 2022 | https://pubmed.ncbi.nlm.nih.gov/35443107/ [özet] | Aynı kaloride 16:8 pencere, yalnız kalori kısıtlamasından belirgin fazla kayıp sağlamadı. |
+| JAMA Intern Med | Lowe DA ve ark., TREAT çalışması (180:1491) | 2020 | https://pubmed.ncbi.nlm.nih.gov/32986097/ [özet] | 16:8 grubunda kayıp kontrolden farklı değil; kayıbın bir kısmı yağsız doku. |
+| AHA | HDL (Good), LDL (Bad) Cholesterol and Triglycerides | 2024 | https://www.heart.org/en/health-topics/cholesterol/hdl-good-ldl-bad-cholesterol-and-triglycerides [özet] | HDL'yi hareket, sigarayı bırakma ve kilo vermek yükseltir. |
+| ESC/EAS | 2019 Dislipidemi kılavuzu | 2019 | https://academic.oup.com/eurheartj/article/41/1/111/5556353 [özet] | Yaşam tarzı önerileri; değer yorumu hekime bırakılır. |
+| NIH ODS | Vitamin B12 Fact Sheet for Health Professionals | 2024 | https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/ [özet] | Metilkobalamin ve siyanokobalaminin ikisi de kullanılabilir; doz hekimle. |
+| DSÖ (WHO) | Guideline on use of ferritin concentrations to assess iron status | 2020 | https://www.who.int/publications/i/item/9789240000124 [özet] | Ferritin demir deposunu gösterir; iltihapta yanıltabilir. |
+| NIH ODS | Iron Fact Sheet for Health Professionals | 2024 | https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/ [özet] | Serum demiri gün içinde değişir; takviye hekimle. |
+| Am J Clin Nutr | Leidy HJ ve ark., The role of protein in weight loss and maintenance (101:1320S) | 2015 | https://pubmed.ncbi.nlm.nih.gov/25926512/ [özet] | Kilo verirken kilogram başına 1,2–1,6 g protein kas korumaya yardım eder. |
+| Br J Sports Med | Morton RW ve ark., protein takviyesi meta-analizi (52:376) | 2018 | https://pubmed.ncbi.nlm.nih.gov/28698222/ [özet] | Direnç antrenmanıyla birlikte proteinin kas kazanımına katkısı. |
+| Diabetes Care | Shukla AP ve ark., Food order has a significant impact on postprandial glucose (38:e98) | 2015 | https://pubmed.ncbi.nlm.nih.gov/26106234/ [özet] | Önce sebze ve protein, en son karbonhidrat: öğün sonrası şeker daha yavaş yükselir. |
+| Lancet | Hall KD ve ark., Quantification of the effect of energy imbalance on bodyweight (378:826) | 2011 | https://pubmed.ncbi.nlm.nih.gov/21872751/ [özet] | Bakım kalorisi ve aşamalı hedef: kilo düştükçe harcama da düşer. |
+| NIH NIDDK | Body Weight Planner; Changing Your Habits for Better Health | 2023 | https://www.niddk.nih.gov/bwp [özet] | Hedef aşamaları ve sapmadan sonra planı sürdürme. |
+| J Int Soc Sports Nutr | Schoenfeld BJ ve ark., aç ve tok kardiyo (11:54) | 2014 | https://pubmed.ncbi.nlm.nih.gov/25429252/ [özet] | Aç karnına kardiyo, tok kardiyodan fazla yağ kaybı sağlamadı. |
+| NIH NHLBI | Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults | 1998 | https://www.ncbi.nlm.nih.gov/books/NBK2003/ [özet] | Günde 500–1000 kcal açık; çok düşük kalorili diyet yalnız hekim gözetiminde (taban ve yoğun mod sınırının dayanağı). |
+| Int J Obes | Johansson K ve ark., VLCD ve LCD sonrası safra taşı riski (38:279) | 2014 | https://pubmed.ncbi.nlm.nih.gov/23736359/ [özet] | Çok düşük kalorili diyette safra taşı riski artar: yoğun mod süreli ve kontrollüdür. |
+| Diabetologia | Matthews DR ve ark., Homeostasis model assessment (28:412) | 1985 | https://pubmed.ncbi.nlm.nih.gov/3899825/ [özet] | HOMA-IR = açlık glukozu (mg/dL) × açlık insülini (µU/mL) / 405; mmol/L ile / 22,5. Eşik laboratuvara göre değişir, yorum hekimde. |
+
+**Yoğun mod (kullanıcı kararı, 11 Aralık):** kılavuz değil, uygulamanın onaylı ayarıdır. Koşullar yaş 18–65, hamile ya da
+emziren değil, BKİ ≥ 30, son 30 günde kriz ya da yeme sinyali yok (`s.mebra.sinyaller`), yeme bozukluğu öyküsü yok
+(`s.mebra.rutin.yemeBozuklugu`). Taban (E 1500 / K 1200) değişmez; açık ≤ 1250 kcal ve ≤ TDEE %40; en çok 12 hafta;
+4. ve 8. haftada kontrol; iki hafta üst üste haftada vücut ağırlığının %1,5'inden hızlı kayıpta normal mod önerilir.
+
 ## Kaynağı olmayan ya da kullanılmayan bilgiler
 - **Hızlı ve açıklanamayan kilo artışı / şişlik:** belirli bir kılavuz açılamadı. Cevapta kaynak satırı "Genel bilgi; belirli
   bir kılavuz değil" diye dürüstçe yazılır ve yalnız "hekime görün" denir; sayı verilmez.

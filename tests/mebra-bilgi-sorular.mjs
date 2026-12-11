@@ -222,6 +222,25 @@ export const SORULAR = {
   // ---------- Ekler ----------
   'sebze-sevmiyorum': ['Sebze sevmiyorum, ne yapayım?', 'Sebzeyi nasıl sevdiririm?'],
   'yemek-hazirlik': ['Haftalık yemek hazırlığı nasıl yapılır?', 'Toplu pişirmek mantıklı mı?', 'Meal prep nedir?'],
+  // ---------- 119/mebran-plan: plan koçu (js/mebraPlanBilgi.js) ----------
+  'aralikli-oruc': ['16:8 aralıklı oruç nedir?', 'Aralıklı oruç işe yarar mı?', '16:8 diyeti nasıl bir şey?'],
+  'hdl-yukselt': ['HDL nasıl yükselir?', 'İyi kolesterolü nasıl artırırım?', 'HDL düşük, ne yapayım?'],
+  'b12-metilkobalamin': ['Metilkobalamin nedir?', 'B12 hangi formu daha iyi?', 'Siyanokobalamin mi metil mi?'],
+  'ferritin-demir': ['Ferritin ile demir farkı ne?', 'Demir ve ferritin aynı şey mi?', 'Serum demir ile ferritin farkı'],
+  'protein-kas-koruma': ['Kilo verirken kaç gram protein?', 'Yüksek protein diyeti kas korur mu?', 'Diyette kaç gram protein almalıyım?'],
+  'ogun-siralamasi': ['Sıralama kuralı neden?', 'Önce sebze sonra protein neden?', 'Yemek sırası önemli mi?'],
+  'lif-hedef': ['Günde kaç gram lif yemeliyim?', 'Lif ne kadar olmalı?'],
+  'eklenen-yag': ['Eklenen yağ sınırı neden?', 'Yemeğe kaç kaşık yağ koymalıyım?', 'Yağ limiti neden var?'],
+  'haftalik-tarti-trend': ['Haftalık tartı neden?', 'Neden haftada bir tartılmalıyım?', 'Haftada bir tartılmak yeter mi?'],
+  'asamali-hedef': ['Aşamalı hedef nedir?', 'Hedefi aşamalara bölmek işe yarar mı?', 'Ara hedef nedir?'],
+  'bakim-kalorisi': ['Bakım kalorisi nedir?', 'Hedefe ulaşınca ne yiyeceğim?', 'Kiloyu korumak için kaç kalori yemeliyim?'],
+  'sapma-yonetimi': ['Sapmadan sonra ne yapmalıyım?', 'Sapma olunca ne yapmalıyım?'],
+  'kafein-su': ['Kahve susuzluk yapar mı?', 'Kahve vücudu kurutur mu?', 'Kafein su kaybettirir mi?'],
+  'uyku-kortizol': ['Stres hormonu kilo aldırır mı?', 'Kortizol nedir?', 'Kortizolü nasıl düşürürüm?'],
+  'sabah-ac-yuruyus': ['Sabah aç yürüyüş işe yarar mı?', 'Kahvaltıdan önce yürüyüş yapmalı mıyım?', 'Aç karnına yürümek iyi mi?'],
+  'direnc-kilo-verirken': ['Direnç antrenmanı neden önemli?', 'Kilo verirken ağırlık çalışmalı mıyım?', 'Direnç çalışması şart mı?'],
+  'agresif-acik': ['Agresif açık nedir?', 'Açığı neden artırmıyorsun?', 'Neden daha fazla açık vermiyoruz?'],
+  'yogun-mod': ['Yoğun mod nedir?', 'Yoğun modun riskleri neler?', 'Yoğun mod güvenli mi?'],
 };
 // 119/bilgi: genişletilmiş konuların soruları (tests/mebra-bilgi-sorular-ek.mjs)
 import { SORULAR_EK } from './mebra-bilgi-sorular-ek.mjs';

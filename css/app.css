@@ -4514,3 +4514,60 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
   .liste-ogesi.giris, .ok-top.degisti b, .oo-sayi.degisti, .bs-ekle.eklendi, .ye-sepet { animation: none; }
   .bs-ekle:active { transform: none; }
 }
+
+
+/* ==== 119/mebran-plan ==== Plan koçu kartları (js/mebraKart.js): rutin dilimi, öğün seçenekleri, antrenman haftası,
+   aşamalar, rutin sorusu ve özeti. Dikey zaman çizgisi; tür noktası renkleri temanın besin renklerinden; kırmızı yok. */
+.mb-pa-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; position: relative; }
+.mb-pa-satir { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 0; min-height: 40px; }
+.mb-pa-satir:not(:last-child)::after { content: ''; position: absolute; left: 10px; top: 29px; bottom: -11px; width: 2px; border-radius: 2px; background: var(--cizgi); }
+.mb-pa-satir.tamam:not(:last-child)::after { background: color-mix(in srgb, var(--iyi) 55%, transparent); }
+.mb-pa-nokta { position: relative; z-index: 1; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--mb-kart); border: 2px solid var(--pa-renk, var(--soluk)); color: var(--vurgu-metni); }
+.mb-pa-nokta svg { width: 12px; height: 12px; }
+.mb-pa-satir.tamam .mb-pa-nokta { background: var(--iyi); border-color: var(--iyi); }
+.mb-pa-satir.simdi .mb-pa-nokta { background: var(--pa-renk, var(--vurgu)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--pa-renk, var(--vurgu)) 22%, transparent); }
+.mb-pa-govde { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mb-pa-ust { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.mb-pa-ust b { font-size: 14px; font-weight: 600; color: var(--metin); overflow-wrap: anywhere; }
+.mb-pa-saat { flex: none; font-size: 12.5px; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.mb-pa-satir.tamam .mb-pa-ust b { color: var(--metin-2); }
+.mb-pa-satir.gecti .mb-pa-ust b { color: var(--metin-2); }
+.mb-pa-satir.simdi .mb-pa-ust b { color: var(--metin-guclu); font-weight: 700; }
+.mb-pa-rozet { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--vurgu) 16%, transparent); color: var(--vurgu-yazi); white-space: nowrap; }
+.mb-pa-satir.tamam .mb-pa-rozet { background: color-mix(in srgb, var(--iyi) 16%, transparent); color: var(--iyi); }
+.mb-pa-yap { grid-column: 3; min-height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--cizgi); background: none; color: var(--metin); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .2s, opacity .3s; }
+.mb-pa-satir .mb-pa-rozet + .mb-pa-yap { grid-column: 3; grid-row: 2; justify-self: end; margin-top: 4px; }
+.mb-pa-yap:hover:not(:disabled) { border-color: var(--vurgu); }
+.mb-pa-yap:disabled { opacity: .45; cursor: default; }
+.mb-pa-satir.tur-su { --pa-renk: var(--su); } .mb-pa-satir.tur-takviye { --pa-renk: var(--protein); } .mb-pa-satir.tur-hareket { --pa-renk: var(--nane); }
+.mb-pa-satir.tur-ogun { --pa-renk: var(--karb); } .mb-pa-satir.tur-icecek { --pa-renk: var(--yag); } .mb-pa-satir.tur-oruc { --pa-renk: var(--soluk); }
+.mb-pa-satir.tur-uyku { --pa-renk: #9C7BFF; } .mb-pa-satir.tur-diger { --pa-renk: var(--soluk); } .mb-pa-satir.tur-asama { --pa-renk: var(--mezura); }
+/* Öğün seçenekleri: ilki öne çıkar; makro hapları */
+.mb-po-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mb-po-secenek { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--mb-balon); border: 1px solid transparent; }
+.mb-po-secenek.ilk { border-color: color-mix(in srgb, var(--vurgu) 45%, transparent); }
+.mb-po-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.mb-po-ust b { font-size: 14.5px; color: var(--metin-guclu); overflow-wrap: anywhere; }
+.mb-po-rozet { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--iyi) 16%, transparent); color: var(--iyi); }
+.mb-po-makro { display: flex; flex-wrap: wrap; gap: 6px; }
+.mb-po-m { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 12px; color: var(--metin-2); background: var(--mb-kart); font-variant-numeric: tabular-nums; }
+.mb-po-m b { font-size: 13px; color: var(--metin); }
+.mb-po-m.m-p b { color: var(--protein); } .mb-po-m.m-k b { color: var(--vurgu-yazi); }
+.mb-po-yedim { min-height: 36px; }
+/* Antrenman haftası: yedi satır, bugünkü gün çerçeveli */
+.mb-ph-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mb-ph-gun { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; font-size: 14px; border: 1px solid transparent; }
+.mb-ph-ad { color: var(--metin-2); font-weight: 600; }
+.mb-ph-baslik { overflow-wrap: anywhere; }
+.mb-ph-dk { color: var(--metin-2); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mb-ph-gun.dinlenme .mb-ph-baslik { color: var(--metin-2); }
+.mb-ph-gun.secili { background: var(--mb-balon); border-color: color-mix(in srgb, var(--vurgu) 45%, transparent); }
+.mb-ph-gun.secili .mb-ph-ad, .mb-ph-gun.secili .mb-ph-baslik { color: var(--metin-guclu); font-weight: 700; }
+/* Alışveriş (planın listesi): mevcut .mb-w-alis düzeni; ölçü sütunu boş */
+.mb-w-pal .mb-madde small:empty { display: none; }
+/* Açık tema: noktaların zemini kart, çizgi biraz koyu */
+:root[data-tema="acik"] .mb-pa-satir:not(:last-child)::after { background: #D5DDD9; }
+:root[data-tema="acik"] .mb-pa-satir.tamam .mb-pa-nokta { color: #FFFFFF; }
+:root[data-tema="acik"] .mb-pa-satir.tur-uyku { --pa-renk: #7A55E0; }
+@media (prefers-reduced-motion: reduce) { .mb-pa-yap { transition: none !important; } }
+/* ==== /119/mebran-plan ==== */

@@ -485,6 +485,44 @@ formülleri ve alternatifleri.
 - **Test:** `tests/mebra-bilgi.test.mjs` (9 test) ve soru derlemi `tests/mebra-bilgi-sorular.mjs` (533 soru, her konuya
   en az 2).
 
+## 17. Plan koçu (dal `119/mebran-plan`, ONAY BEKLİYOR)
+
+Koordinatör görevi (11 Aralık): Mebran, Planım'daki planı (`s.plan`, sözleşme sürüm 1) bilen bir koç gibi konuşur. Plan
+modülüne (`js/plan.js`) bağımlı değildir; Planım'ı yalnız olayla açar.
+
+- **Modüller:** `js/mebraPlan.js` (saf yardımcılar, niyetler, cevaplar, rutin görüşmesi, yoğun mod, "Planım" ve
+  "Plan bilgisi" hazır soru kategorileri), `js/mebraPlanBilgi.js` (18 öğretici konu, `konuEkle` ile bilgi bankasına).
+  `mebra.js` sırası: kriz → rutin görüşmesi → diyetisyen görüşmesi → oyun → plan (plan alanı bilgi sorusu önce) → sağlık.
+  Kriz ve yeme sinyali her zaman önce gelir.
+- **Niyetler:** planGenel, planSimdi, planAdimYap, planOgun, planYedim, planAntrenman, planTakviye, planAlisveris,
+  planAlindiYap, planAsama, planKural, planSapma, planPencere, planTakip, planKlinik, homaIr, planHedef, planEkle,
+  hizliIstek, yogunMod, yogunKapat; rutin: rutinBasla, rutinCevap, rutinDurdur, rutinDevam, rutinOzet, rutinDegistir.
+  Plan yokken açık plan sözcükleri nazik cevap verir ("planını ekleyelim ya da birlikte oluşturalım") ve Planım düğmesi
+  gösterir; genel cümleler ("sırada ne var", "marketten ne alayım") yalnız plan varken plana gider.
+- **Planım'ı açma:** `window.dispatchEvent(new CustomEvent('kiloa:planAc', { detail: { bolum } }))`; bolum: bugun,
+  ogunler, alisveris, takviye, asamalar, ice-aktar, yogun-mod. Eylem tipi `planAc` (mebraEkran sohbeti kapatıp olayı atar).
+- **Kartlar** (`js/mebraKart.js`, `// 119/mebran-plan`): planAkis (saatlik akış, "Yaptım"), planOgun (seçenekler,
+  makro hapları, "Güne uyar", "Bunu yedim"), planHafta, planAsama, planAlisveris (dokununca alındı), rutinSoru (ilerleme
+  çubuğu), rutinOzet ("Günün böyle kurulacak", "Planımı aç"). CSS `css/app.css` `/* ==== 119/mebran-plan ==== */`;
+  tür renkleri yalnız satır içinde, kırmızı yalnız `.guvenlik`.
+- **Yazma:** sohbet kendisi yazmaz. planAdim, planAlindi, planYedim, planYumusat, yogunKapat onay kartıyla
+  (`mebraEylem`), hepsinde Geri al. Rutin cevapları `kayit` ile `s.mebra.rutin`'e.
+- **Rutin görüşmesi:** tanışma düzeninde 19 soru (tanışmada cevaplananlar sorulmaz; koşullu sorular atlanır, en az 12),
+  Geç, ara ve devam. Sonunda `kiloa:planOlustur { detail: { cevaplar } }` olayı ve "Günün böyle kurulacak" kartı.
+  "Rutinimi değiştir" yalnız ilgili grubu yeniden sorar. `s.mebra.rutin = { cevaplar, gec, notlar, tamam, tarih,
+  yemeBozuklugu }`; pencere sorusunda "Yemekle zorlu bir ilişkim oldu" seçilirse `yemeBozuklugu: true` ve pencere önerilmez.
+- **Sinyaller:** kriz ve yeme sinyali cevaplarında `sinyal: { tur, t }` döner (kayit yine boş); ekran
+  `mebra.sinyalUygula` ile `s.mebra.sinyaller`'e ekler, en çok son 50. Planım ve yoğun mod son 30 günü buradan okur.
+- **Haftalık kontrol:** zorluk sorusundan sonra yoğun mod açıksa "halsizlik ya da baş dönmesi" sorusu (iki hafta üst
+  üste haftada %1,5'ten hızlı kayıpta normal mod önerisi), plan varsa "Bu hafta rutininde en zor olan adım hangisiydi?";
+  seçilen adım için onaylı yumuşatma (pencere bir saat, öbür adımlar yarım saat), sonra haftanın hedefi.
+- **Yoğun mod:** ilk hızlı istekte güvenli sınır anlatılır; ısrarda koşullar uygunsa onaylı kart (`planAc` yogun-mod).
+  Koşullar ve sınırlar `docs/saglik/KAYNAKLAR.md` "Plan koçu" bölümünde. Hamilede, BKİ < 30'da, son 30 günde sinyalde ve
+  yeme bozukluğu öyküsünde teklif yok.
+- **Hazır sorular:** "Planım" (29 soru) ve "Plan bilgisi" (16 soru).
+- **Test:** `tests/mebra-plan.test.mjs` (11 test), plan derlemi `tests/veri/mebra-plan-derlem.mjs` (178 cümle, plan
+  varken ve yokken), yapay plan `tests/veri/plan-ornek.mjs` ("Deniz"; gerçek kişi yok).
+
 ## 18. Genişletilmiş bilgi (1.19, dal `119/bilgi`)
 
 Koordinatör görevi (11 Aralık): internetsiz asistanı kendi bilgisiyle kapsamlı eğitmek; mevcut 202 konunun boşlukları,

@@ -21,6 +21,7 @@ import { sayi, ondalik, ondalikSabit } from './ui.js';
 
 // ---------- Sınırlar ----------
 export const SINIR = {
+  planOgun: 3000, // 119/mebran-plan: plandan tek öğünün kalorisi
   tarti: [30, 350], // kg; tartı ekranıyla aynı (sayfalar.js tartiAc)
   suTek: 3000, // ml; tek seferde en çok
   olcu: [25, 200], // cm; beden sohbetinin ölçü doğrulamasıyla aynı (bedenSohbet.varliklar)
@@ -567,6 +568,12 @@ function yollar(s, e) {
     case 'tema': return [['profil', 'tema']];
     case 'hatirlatma': return [['hatirlatma']];
     case 'orucBasla': case 'orucBitir': case 'orucIptal': return [['oruc']];
+    // ==== 119/mebran-plan ==== plan koçu eylemleri (js/mebraPlan.js): rutin adımı, alışveriş, plandan öğün, yumuşatma, yoğun mod
+    case 'planAdim': return [['plan', 'gunluk', e.tarih]];
+    case 'planAlindi': return [['plan', 'alisveris']];
+    case 'planYedim': return [...gunYolu(e.tarih, ['ogun', e.hedef]), ['son'], ...(e.akisId ? [['plan', 'gunluk', e.tarih]] : [])];
+    case 'planYumusat': return e.alan === 'pencere' ? [['plan', 'hedefler', 'pencere']] : [['plan', 'akis']];
+    case 'yogunKapat': return [['plan', 'yogunMod']];
     default: return [];
   }
 }
@@ -607,6 +614,17 @@ export function eylemUygula(e, { id = eid(), simdi = new Date() } = {}) {
       d.oruc.gecmis = [...(d.oruc.gecmis || []), { t: anahtar(simdi), saat: Math.round(saat * 10) / 10, plan: d.oruc.plan }].slice(-200);
       d.oruc.baslangic = null;
     }); break;
+    // ==== 119/mebran-plan ====
+    case 'planAdim': store.guncelle((d) => { planIsaretle(d, e.tarih, e.akisId); }); break;
+    case 'planAlindi': store.guncelle((d) => { for (const g of d.plan.alisveris || []) for (const x of g.ogeler || []) if (x.id === e.oge) x.alindi = true; }); break;
+    case 'planYedim': kalemleriEkle([e.kalem], e.tarih, e.hedef); if (e.akisId) store.guncelle((d) => { planIsaretle(d, e.tarih, e.akisId); }); break;
+    case 'planYumusat': store.guncelle((d) => {
+      if (e.alan === 'pencere') { d.plan.hedefler = { ...(d.plan.hedefler || {}), pencere: { ...e.yeni } }; return; }
+      const x = (d.plan.akis || []).find((y) => y.id === e.akisId);
+      x.saat = e.yeni.saat;
+      if (e.yeni.bitis) x.bitis = e.yeni.bitis;
+    }); break;
+    case 'yogunKapat': store.guncelle((d) => { d.plan.yogunMod = { ...d.plan.yogunMod, acik: false, bitis: anahtar(simdi) }; }); break;
     default: return { tamam: false, neden: 'bilinmeyen' };
   }
   sonGeri = { id, once };
@@ -636,8 +654,19 @@ function denetle(s, e) {
     case 'tema': return TEMA_AD[e.tema] ? null : 'sinir';
     case 'orucBasla': return kayitModu(s.profil) ? 'kayit' : s.oruc?.baslangic ? 'suruyor' : ORUC_PLANLARI.includes(e.plan) ? null : 'sinir';
     case 'orucBitir': case 'orucIptal': return s.oruc?.baslangic ? null : 'yok';
+    // ==== 119/mebran-plan ==== plan yoksa ya da öğe değiştiyse yazılmaz; plandan öğünde kalori sınırı
+    case 'planAdim': return s.plan && e.akisId && !s.plan.gunluk?.[e.tarih]?.[e.akisId] ? null : 'yok';
+    case 'planAlindi': return (s.plan?.alisveris || []).some((g) => (g.ogeler || []).some((x) => x.id === e.oge && !x.alindi)) ? null : 'yok';
+    case 'planYedim': return !s.plan ? 'yok' : e.kalem && e.kalem.k >= 0 && e.kalem.k <= SINIR.planOgun ? null : 'sinir';
+    case 'planYumusat': return !s.plan ? 'yok' : e.alan === 'pencere' ? (/^\d{2}:\d{2}$/.test(e.yeni?.bas) && /^\d{2}:\d{2}$/.test(e.yeni?.bit) ? null : 'sinir') : (s.plan.akis || []).some((x) => x.id === e.akisId) && /^\d{2}:\d{2}$/.test(e.yeni?.saat) ? null : 'yok';
+    case 'yogunKapat': return s.plan?.yogunMod && s.plan.yogunMod.acik !== false ? null : 'yok';
     default: return null;
   }
+}
+// 119/mebran-plan: s.plan.gunluk[tarih][akisId] = true
+function planIsaretle(d, tarih, akisId) {
+  d.plan.gunluk = d.plan.gunluk || {};
+  d.plan.gunluk[tarih] = { ...(d.plan.gunluk[tarih] || {}), [akisId]: true };
 }
 export const RED_METNI = { sinir: 'Bu değer sınırların dışında; yazmadım.', yok: 'Bu arada kayıt değişmiş; yapacak bir şey kalmadı.', kayit: KAYIT.oruc, suruyor: 'Oruç zaten sürüyor.', bilinmeyen: 'Bunu yapamadım.' };
 

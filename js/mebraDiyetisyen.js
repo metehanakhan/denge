@@ -15,6 +15,7 @@ import { plan, gunHedefi, gunToplam, suHedefi, kayitModu, kayitGunu, kiloOzeti, 
 import { sadelestir } from './bedenSohbet.js';
 import { kacinilanTarifler, KACIN_AD } from './mebraTarif.js';
 import { sayi, ondalikSabit } from './ui.js';
+import * as P from './mebraPlan.js'; // ==== 119/mebran-plan ==== haftalık kontrolde rutin ve yoğun mod soruları (çağrı anında kullanılır)
 
 const C = (metin, ek = {}) => ({ metin, kartlar: [], ciplar: [], eylemler: [], adimlar: [], tepki: null, ...ek });
 const kcal = (x) => `${sayi(x)} kcal`;
@@ -309,6 +310,8 @@ export const HEDEF_SORU = { id: 'h-hedef', secenekler: [
   sec('yok', 'Bu hafta hedef koymayalım', /(koymayalim|istemiyorum|gerek yok|hedef yok|sonra)/, null),
 ] };
 const H_SORULAR = { 'h-zorluk': ZORLUK_SORU, 'h-gecen': GECEN_SORU, 'h-hedef': HEDEF_SORU };
+// ==== 119/mebran-plan ==== dinamik haftalık sorular: rutinin en zor adımı (plandan) ve yoğun modda halsizlik
+const hSoru = (id, s) => (id === 'h-plan' ? P.planZorSorusu(P.planOku(s)) : id === 'h-yogun' ? P.YOGUN_SORU : H_SORULAR[id]);
 
 function haftaSatirlari(W) {
   return [
@@ -369,7 +372,7 @@ export function gorusmeNiyeti(v, baglam = {}, s, { niyet = null, puan = 0, esik 
   if (g && DEVAM.test(n)) return { niyet: 'gorusmeDevam' };
   // Araya başka bir soru girdiyse (durdurulmadıysa) bekleyen sorunun seçeneğiyle gelen cevap görüşmeyi sürdürür
   if (g?.ara && !g.durdu && !/^[1-9]$/.test(n) && !(niyet && puan >= esik + 3)) {
-    const q0 = g.tur === 'tanisma' ? SORU[g.id] : H_SORULAR[g.id];
+    const q0 = g.tur === 'tanisma' ? SORU[g.id] : hSoru(g.id, s);
     const i0 = q0 ? secenekBul(q0, n, kayitModu(s?.profil)) : null;
     if (i0 != null) return { niyet: 'gorusmeCevap', secim: i0, donus: true };
   }
@@ -378,7 +381,7 @@ export function gorusmeNiyeti(v, baglam = {}, s, { niyet = null, puan = 0, esik 
   if (DURDUR.test(n)) return { niyet: 'gorusmeDurdur' };
   if (GEC.test(n)) return { niyet: 'gorusmeCevap', gec: true };
   const kayit = kayitModu(s?.profil);
-  const q = g.tur === 'tanisma' ? SORU[g.id] : H_SORULAR[g.id];
+  const q = g.tur === 'tanisma' ? SORU[g.id] : hSoru(g.id, s);
   if (!q) return null;
   const soruMu = /\?\s*$/.test(ham) || SORU_SOZU.test(n);
   // Yazarak kayıt ("2 yumurta yedim") ya da uygulama eylemi ("2 bardak su ekle") araya girer (düğme yazısı ve sıra no değilse)
@@ -469,6 +472,7 @@ export const DIYETISYEN_CEVAP = {
     const g2 = { ...g, ara: false };
     if (g.id === 'h-hedef') return hedefTeklifi(s, X, g2, 'Kaldığımız yerden devam ediyoruz.');
     if (g.id === 'h-gecen') return gecenSorusu(s, X, s.mebra?.haftaHedef, 'Kaldığımız yerden devam ediyoruz.');
+    if (hSoru(g.id, s) && ['h-plan', 'h-yogun'].includes(g.id)) return haftaSoruAdimi(X, hSoru(g.id, s), g2, 'Kaldığımız yerden devam ediyoruz.'); // 119/mebran-plan
     return degerlendirme(s, X, 'Kaldığımız yerden devam ediyoruz.');
   },
   haftalikGorusme(s, a, X) {
@@ -506,7 +510,27 @@ function haftalikAdim(s, a, X, g) {
     const x = a.secim != null ? ZORLUK_SORU.secenekler[a.secim] : null;
     const zorluk = x?.d || (a.gec ? null : 'serbest');
     const oneri = x ? x.y : a.gec ? 'Tamam, geçelim.' : `Anlıyorum, “${String(a.serbest || '').trim().slice(0, 60)}” zorlayıcı olabilir. Böyle anlar için önceden küçük bir plan yapmak işe yarar.`;
-    return hedefTeklifi(s, X, { ...g, zorluk }, `${zorluk && zorluk !== 'yok' && x ? 'Anlıyorum. ' : ''}${oneri}`);
+    return planSonraki(s, X, { ...g, zorluk }, `${zorluk && zorluk !== 'yok' && x ? 'Anlıyorum. ' : ''}${oneri}`, 'h-zorluk');
+  }
+  // ==== 119/mebran-plan ==== yoğun modda halsizlik ve baş dönmesi; iki hafta üst üste hızlı kayıpta normal moda dönme önerisi
+  if (g.id === 'h-yogun') {
+    const x = a.secim != null ? P.YOGUN_SORU.secenekler[a.secim] : null;
+    let yans = x ? x.y : a.gec ? 'Tamam, geçelim.' : `Not aldım: “${String(a.serbest || '').trim().slice(0, 60)}”. Halsizlik ya da baş dönmesi olursa normal moda dönmeni öneririm.`;
+    const hizli = P.yogunHizliKayip(s, bugun);
+    if (hizli) yans += ' Son iki haftada kaybın her hafta vücut ağırlığının yüzde 1,5\'inden hızlı oldu; normal moda dönmeni öneririm.';
+    if (hizli || (x && x.d !== 'yok')) yans += ' İstersen “Yoğun modu kapat” demen yeter.';
+    return planSonraki(s, X, g, yans, 'h-yogun');
+  }
+  // ==== 119/mebran-plan ==== rutinin en zor adımı: onaylı yumuşatma teklifi, sonra haftanın hedefi
+  if (g.id === 'h-plan') {
+    const q = hSoru('h-plan', s);
+    const x = a.secim != null ? q?.secenekler[a.secim] : null;
+    const t = x && x.d !== 'yok' ? P.yumusatmaTeklifi(s, x.d) : null;
+    if (!t) return hedefTeklifi(s, X, g, x ? (x.y || 'Anladım.') : a.gec ? 'Tamam, geçelim.' : `Anlıyorum. “${String(a.serbest || '').trim().slice(0, 60)}” diye not aldım.`);
+    return C(`${t.metin} Onaylarsan rutinin böyle güncellenir; sonra haftanın hedefine geçeriz.`, {
+      w: t.w, gorusme: { ...g, id: 'h-hedef', ara: true, araSay: 0 }, ciplar: ['Görüşmeye devam edelim mi?'],
+      adimlar: ['Rutinindeki adımı buldum', 'Küçük bir esneme hazırladım', 'Onayını bekliyorum'],
+    });
   }
   if (g.id === 'h-hedef') {
     const x = a.secim != null ? HEDEF_SORU.secenekler[a.secim] : null;
@@ -521,6 +545,20 @@ function haftalikAdim(s, a, X, g) {
     return C('Tamam, bu hafta hedef koymuyoruz; bazen yalnızca kaydı sürdürmek yeter. İstediğinde “Haftamı değerlendir” dersin.', { kayit: yama({ haftaHedef: null, haftalik: { son: bugun } }), gorusme: null, adimlar: ['Görüşmeyi kapattım'], ciplar: ['Bugün ne yapayım?'] });
   }
   return degerlendirme(s, X);
+}
+// ==== 119/mebran-plan ==== zorluk sorusundan sonra: yoğun mod açıksa halsizlik sorusu, rutin varsa en zor adım, sonra hedef
+function planSonraki(s, X, g, giris, onceki) {
+  if (onceki === 'h-zorluk' && P.yogunAcik(s, anahtar(X.simdi))) return haftaSoruAdimi(X, P.YOGUN_SORU, g, giris, 'Yoğun mod');
+  const q = hSoru('h-plan', s);
+  if (q) return haftaSoruAdimi(X, q, g, giris, 'Rutinin');
+  return hedefTeklifi(s, X, g, giris);
+}
+function haftaSoruAdimi(X, q, g, giris, baslik = q.id === 'h-yogun' ? 'Yoğun mod' : 'Rutinin') {
+  return C(`${giris ? `${giris} ` : ''}${q.soru}`, {
+    w: { tip: 'gorusmeSoru', tur: 'haftalik', id: q.id, baslik, secenekler: q.secenekler.map((x) => x.ad) },
+    gorusme: { ...g, id: q.id, ara: false },
+    adimlar: [q.id === 'h-yogun' ? 'Yoğun modunun haftasına baktım' : 'Rutinindeki adımları sıraladım', 'Sana soruyorum'], ciplar: ['Geç', 'Sonra devam edelim'],
+  });
 }
 export const DIYETISYEN_ALAN = { tanismaBasla: 'gorusme', tanismaOzet: 'gorusme', gorusmeCevap: 'gorusme', gorusmeDurdur: 'gorusme', gorusmeDevam: 'gorusme', haftalikGorusme: 'gorusme', haftaHedefim: 'gorusme' };
 export const DIYETISYEN_ORNEK = { tanismaBasla: 'Beni tanı', haftalikGorusme: 'Haftamı değerlendir', haftaHedefim: 'Haftalık hedefim ne?' };

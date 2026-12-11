@@ -567,8 +567,9 @@ function kur() {
     oturum.set(cevap.id, { soru: metin, baglamOnce: so0.baglam || {} });
     // Önce kaydet (ekran erken kapansa da konuşma ve kayıt kaybolmaz). Kayıt yoksa yalnız sohbet değişir: sessiz kayıt,
     // arkadaki sayfa yeniden çizilmez (118 ölçümü: düşünme başlarken ~100 ms uzun görev)
-    (c.kayit ? store.guncelle : store.sessiz).call(store, (s) => {
+    (c.kayit || c.sinyal ? store.guncelle : store.sessiz).call(store, (s) => {
       if (c.kayit) M.kayitUygula(s, c.kayit);
+      if (c.sinyal) M.sinyalUygula(s, c.sinyal); // ==== 119/mebran-plan ==== kriz ve yeme sinyali anı (Planım yoğun mod koşulu)
       const so = M.mesajEkle(M.mesajEkle(M.sohbetGetir(s), kullanici), cevap);
       s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: so.mesajlar, baglam: c.baglam } };
     });
@@ -667,6 +668,8 @@ function kur() {
       case 'foto': import('./fotoEkran.js').then((m) => m.kameraAc({ sirali: true })); break;
       case 'hatirlatma': import('./views/daha.js').then((m) => m.hatirlatmaAc()); break;
       case 'git': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.rota)); break;
+      // ==== 119/mebran-plan ==== Planım'ı istenen bölümde açar (plan yoksa Planım "ekle ya da oluştur" ekranını gösterir)
+      case 'planAc': await kapat(); window.dispatchEvent(new CustomEvent('kiloa:planAc', { detail: { bolum: e.bolum || 'bugun' } })); break;
       case 'altSayfa': await kapat(); import('./mebraEylem.js').then((m) => m.altSayfaAc(e.alt)); break; // 118/eylem: Araçlar ve ayarlar altındaki sayfa
       case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'daha' : 'ogunler')); break;
       case 'bedenKartlari': B().then((m) => m.bedenAsistaniAc({ tur })); break;

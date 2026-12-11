@@ -2357,3 +2357,30 @@ Görev: Mebran'ı kendi bilgisiyle kapsamlı eğitmek. Ayrıntı `docs/tasarim/M
   - Bunlar gözden geçirilmeli.
 - **Eşleme:** yiyecek konuları kalori ve tarif sorusunu kendi niyetine bırakır ("Lahmacun kaç kalori?" kacKalori, "Mücver tarifi" tarifDetay); kayıt cümleleri kayda gider.
 - **Kapılar:** `node --test tests/mebra*.test.mjs tests/dil.test.mjs tests/kimlik.test.mjs tests/beden-sohbet.test.mjs` 203/203; derlem 945/945 (%100); tarif adı anlama %97,3; `hamile-tarama` temiz (çıkış 0).
+
+### 119/mebran-plan — ONAY BEKLİYOR
+
+- **Dal:** `119/mebran-plan` (`on/1.19`'dan). Yayın yok: push, etiket, sürüm ve APK yok.
+- **Ne yapıldı:** Mebran plan koçu (`js/mebraPlan.js`, `js/mebraPlanBilgi.js`). Planım'daki `s.plan` (sözleşme sürüm 1)
+  okunur; `js/plan.js`'e bağımlılık yok. 21 plan niyeti, 6 rutin görüşmesi niyeti, 18 öğretici konu, "Planım" (29) ve
+  "Plan bilgisi" (16) hazır soru kategorileri. Plan yokken nazik "planını ekleyelim ya da birlikte oluşturalım" ve
+  Planım düğmesi. Ayrıntı `docs/tasarim/MEBRA.md` §17, kaynaklar `docs/saglik/KAYNAKLAR.md` "Plan koçu".
+- **Sözleşme olayları:** `kiloa:planAc { bolum }` (bugun, ogunler, alisveris, takviye, asamalar, ice-aktar, yogun-mod) ve
+  rutin görüşmesi sonunda `kiloa:planOlustur { detail: { cevaplar } }`. Planım ekibi için: `s.mebra.sinyaller`
+  (`{ tur: 'kriz' | 'yemeSinyali', t }`, en çok 50) ve `s.mebra.rutin.yemeBozuklugu` (boolean) yazılıyor.
+- **Yeni arayüz (onay istenen):** kartlar planAkis, planOgun, planHafta, planAsama, planAlisveris, rutinSoru, rutinOzet;
+  onay kartları planAdim, planAlindi, planYedim, planYumusat, yogunKapat (Geri al ile). Görüntüler
+  `docs/tasarim/onay/119-mebran-plan/` (11 ekran × gece/gündüz, 412 px; konsol hatası 0, yatay taşma yok).
+- **Başka dosyalara dokunuşlar:** `mebra.js` (kanca sırası, sinyal), `mebraEylem.js`, `mebraKart.js`, `mebraEkran.js`
+  (planAc eylemi, sinyal kaydı), `mebraDiyetisyen.js` (haftalık kontrolde h-yogun ve h-plan soruları),
+  `mebraBilgi.js` (`konuEkle`), `mebraRehber.js` (plan simgesi), `css/app.css` (`/* ==== 119/mebran-plan ==== */`),
+  `js/calc.js` (yalnız kaynak yorumu: HOMA-IR, Matthews 1985), `tools/mebra-cekim.mjs` (`--cikti`, plan ekranları),
+  `tests/mebra-sorular.test.mjs` ("plan" kategorisi için 25–32 soru sınırı).
+- **Doğrulama:** `node --test tests/mebra*.test.mjs tests/dil.test.mjs tests/kimlik.test.mjs tests/beden-sohbet.test.mjs`
+  208/208 (yeni `tests/mebra-plan.test.mjs` 11/11); ana derlem 619/623 (değişmedi), plan derlemi 178/178.
+  `tools/hamile-tarama.mjs` 600 sn zaman aşımına uğradı (çıktı yok; aynı anda çalışan ajanların tarayıcıları, ~90 Chrome
+  süreci); koşulmadı sayılmalı. Plan cevapları, rutin soruları, yoğun mod ve bilgi konuları kayıt modunda testte
+  `tara()` ile taranıyor; bulgu yok. Tam tarama koordinatöre bırakıldı.
+- **Emin olunmayanlar:** KAYNAKLAR.md'deki bağlantılar belleğe dayalı, bu oturumda internetten doğrulanmadı. Hazır soru
+  takip çiplerinin yanında saate bağlı "Ne pişireyim?" çipi (mebra.js, öteden) görüşme ortasında da çıkıyor; tanışmada da
+  aynı, dokunulmadı.
