@@ -2092,3 +2092,82 @@ kriz kapsamına "keşke hiç uyanmasam" türü cümleler eklendi; Bugün'de asis
 Kapılar: birim 991/991 (C8 tarihten bağımsız yapıldı), sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz,
 taşma yok (63 yer), duman 28/28, hikâye 1770 kart sorunsuz, mebra çekimi konsol hatası 0.
 ONAY BEKLİYOR notlu 118/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; geri bildirimle düzeltilecek.
+
+### 119/bugun — ONAY BEKLİYOR (11 Aralık; dal `119/bugun`, `on/1.19` üstünde; push / etiket / APK / sürüm yok)
+
+Kullanıcı isteği: Bugün ipuçlarından arınsın, daha profesyonel ve güzel olsun. Hesaplar, güvenlik sınırları ve hamilelik
+kuralları değişmedi. Asistan adı yalnız `ASISTAN_ADI` ile yazılıyor; bütün girişler `data-mebran-sor` (mebranGiris.js).
+Görüntüler `docs/tasarim/onay/119-bugun/` altında: `<profil>-<once|sonra>-<genişlik>-<gece|gun>[-tam].png`. Profiller
+yeni, tarti-7, demo, yolculuk-15, hamile; 412 px iki tema ve tam sayfa, 360 px yeni ve demo. Çekim:
+`node tools/bugun119-cekim.mjs <once|sonra> [--tam]`, saat 13:15'e sabit.
+
+- **Kaldırılan ipuçları:**
+  1. Göstergede "kcal kaldı (?)". Göstergenin ortası asistana sorar: "Öğrenme haftası ne?" / "Kalori nedir?" (kayıt
+     modu) / "Kaç kalorim kaldı?" / "Bugün çok yedim".
+  2. Protein (?) ('makro'). Başlık "Protein nereden alırım?" diye sorar.
+  3. Kilo (?) ('trend'). Başlık "Kilom nasıl gidiyor?" diye sorar.
+  4. Öğrenme haftası ipucu satırı ("Öğrenme haftası: sadece yaz. Neden?"). Gösterge zaten "Hedef 2. haftada" diyor.
+  5. Sayaç ipucu ("Her çay, küp şeker ve dilim için bir dokunuş.").
+  6. Sebze kutularının üzerine gelince çıkan ipucu yazısı ("Öğün kayıtlarından kendiliğinden dolar…").
+  7. Görev kartındaki ayrı "Nasıl?" düğmesi. Anlatım metne ilk dokunuşta bir kez açılır ve sonunda "Hadi başla"
+     düğmesi var; görüldükten sonra metin doğrudan işi açar (`program.nasilGoruldu`). Gün notu o gün bir kez gösterilir.
+     Tanıtım balonundaki "Nasıl?" sözü de güncellendi.
+  8. Kilo kartında ilk hafta "Trend 7 tartıdan sonra belirginleşir (3/7)" satırı. Yerine sağda "3/7 tartı" ve 7 nokta
+     var; tam cümle ekran okuyucu etiketinde.
+  9. Kısalan metinler:
+     - Tuz notu tek hap oldu: "Tuz yüksek, yarın tartı oynayabilir". Dokununca "Neden sıçrar" hikâyesi açılır.
+     - Hedef üstü paragrafı başlık hapına indi; dokununca asistan.
+     - Dönüş kartı iki satır kaldı.
+     - Unutulan gün açıklaması tek cümle kaldı.
+     - Kilo boş durumu "İlk tartını gir." oldu.
+     - Su "Ayarla" yazısı kalem simgesine döndü (C7'nin ☼ itirazı nedeniyle kalem seçildi).
+- **Görsel:**
+  - Gösterge:
+    - Kadranda 25 çentik var (her beşte bir uzun); dolu kısmın çentikleri yanıyor.
+    - viewBox kırpıldı; 360 px'te yay 272 px.
+    - Hedef aşılınca topun kenarı sarı olur (`--mezura`; kırmızı yok).
+  - Mikro animasyonlar:
+    - Rakam sayarak değişiyor.
+    - Yay, top, Adım ve Su halkaları eski değerden yenisine akıyor.
+    - Günün ve oturumun ilk çiziminde 0'dan başlıyor.
+    - `prefers-reduced-motion` açıksa hiçbiri çalışmıyor.
+  - Adım ve Su aynı iskelette:
+    - Başlıkta yüzde halkası (C6 "%105").
+    - Büyük değer.
+    - 24 px şerit: adımda son 7 günün çubukları ve kesikli hedef çizgisi, suda bardaklar.
+    - Altta not ya da düğmeler.
+  - Karbonhidrat ve yağa proteinle aynı dilde ince çubuklar geldi.
+  - Görev kartının kenarı ve zemini hafif mercan tonunda (tek birincil eylem öne çıkıyor).
+  - Öğünlerdeki "Dünkü …" satırı alt çizgili bağlantı yerine hap oldu.
+  - CSS `css/app.css` sonunda `/* ==== 119/bugun ==== */` bloğunda.
+  - Bugün'e özgü eski `.yay.acilis` kuralları silindi. Başka sekmenin seçicisine dokunulmadı.
+- **Kıvrım (P0-3, 360×640):**
+  - Gösterge küçüldü; görev kartı tamamen menünün üstünde.
+  - "yeni" profilde Gün teması: alt kenar 588'den 510 px'e indi (menü 562).
+  - 412 px'te kart yaklaşık 30 px yukarı çıktı.
+- **119/plan için yer:** `planBugunYeri(tarih)` görev kartının hemen ardında, plan satırından önce. Şimdilik boş döner;
+  o dal birleşince `planBugunKarti(tarih)` buradan çağrılır.
+- **Testler (bilinçli tasarım değişikliği, gerekçe yorumuyla güncellendi):**
+  - `denetim8-paket2b` C7: su ayarı ☼ değil kalem simgesi.
+  - `denetim8-paket2b` C9: Bugün'de (?) yok, Öğünler aynı.
+  - `sira10` P1-6: ipucu satırı yalnız Öğünler'de; Bugün'de gösterge asistana sorar.
+  - `sira10` P2-2.
+  - `ipucu`: Bugün ipucu satırı çizmez.
+  - Güvenlik, hamilelik ve dil testleri gevşetilmedi.
+- **Kapılar:**
+  - sira3 + tema118 + dil + simge + kimlik: 32/32 geçti.
+  - Bugün'e dokunan 24 test dosyası: 291/291 geçti (güncellemeden sonra).
+  - mebra, kisayol, neler-yeni, saglik-gosterim, dersler, adım testleri ve mebra-117: 100/100 geçti.
+  - `sira4-tarayici` 6/6 geçti. Testlerden sonra süreç kapanmadı ve elle durduruldu; tarayıcı kapanışıyla ilgili
+    görünüyor.
+  - `tasma-denetimi --hizli`: taşma yok (63 yer).
+  - `kelime-butcesi --sekme bugun`: tamam. Demo 108–109, yeni 117, yolculuk-15 119, tarti-30 117–119 kelime.
+  - Tam `kelime-butcesi` koşusu yük altında 900 sn sınırında kesildi.
+  - `hamile-tarama`: temiz.
+  - `hikaye-tasma --hizli`: 1770 kart sorunsuz.
+  - Çekimlerde konsol hatası 0.
+- **Açık noktalar:**
+  - 119/plan kartı girince `tests/sira4-tarayici.test.mjs` yerleşim ölçümünün dışlama listesine (şu an yalnız
+    `.plan-satir`) o kartın sınıfı eklenmeli.
+  - Görev anlatımı görüldükten sonra Bugün'den yeniden açılmıyor; Program sayfasında duruyor.
+  - Duman testi ve mebra-derlem koşulmadı.

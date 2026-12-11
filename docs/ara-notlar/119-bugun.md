@@ -1,5 +1,8 @@
 # 119/bugun — ara notu (mola, 11 Aralık)
 
+**Güncelleme (devam):** aşağıdaki sıradaki adımların hepsi bitti. Sonuçlar KOORDINATOR_NOTLARI.md'de, "119/bugun — ONAY
+BEKLİYOR" başlığı altında. Bu not yalnız tarihçe olarak duruyor.
+
 Dal `119/bugun` (`on/1.19` üzerinden). Push, etiket, sürüm, APK yok. Son commit'ler: 1bc0f252, 9120e37e, f1d7daf6, 160ab7fa.
 
 ## Bitenler
