@@ -45,6 +45,15 @@ export const saatDe = (x, ki = false) => {
   const ek = n % 10 ? BIRLER[n % 10] : n ? ONLAR[Math.floor(n / 10)] : 'da';
   return `${x}'${ek}${ki ? 'ki' : ''}`;
 };
+// Yönelme eki: "07:30'a", "08:00'e", "06:00'ya" (okunuşun son sözcüğüne göre)
+const BIRLER_E = ['a', 'e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'];
+const ONLAR_E = ['a', 'a', 'ye', 'a', 'a', 'ye'];
+export const saatE = (x) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(x ?? ''));
+  if (!m) return String(x ?? '');
+  const n = Number(m[2]) || Number(m[1]);
+  return `${x}'${n % 10 ? BIRLER_E[n % 10] : ONLAR_E[Math.floor(n / 10)] || 'a'}`;
+};
 export const sureYaz = (d) => { const h = Math.floor(d / 60), m = Math.round(d % 60); return h && m ? `${h} saat ${m} dakika` : h ? `${h} saat` : `${m} dakika`; };
 export const GUN_KEY = ['paz', 'pzt', 'sal', 'car', 'per', 'cum', 'cmt'];
 export const GUN_ADI = { pzt: 'Pazartesi', sal: 'Salı', car: 'Çarşamba', per: 'Perşembe', cum: 'Cuma', cmt: 'Cumartesi', paz: 'Pazar' };
@@ -177,7 +186,7 @@ export function takviyeAdimi(pl, t) {
   return x ? x.id : `takviye:${t.id}`;
 }
 // Akış adımı adı: "sabah yürüyüşünü yaptım", "antrenmanı bitirdim" (yalnız hareket, takviye, oruç, uyku, diğer)
-const ADIM_TUR = new Set(['hareket', 'takviye', 'oruc', 'uyku', 'diger']);
+const ADIM_TUR = new Set(['hareket', 'takviye', 'oruc', 'uyku', 'diger', 'su']); // su: yalnız "su molası" gibi dört harfli adla eşleşir; "su içtim" su niyetinde kalır
 const ADIM_DOLGU = new Set(['sabah', 'aksam', 'ogle', 'gece', 'gunun', 'bugun', 'kisa', 'uzun']);
 export function adimBul(pl, n, simdi) {
   const toks = n.split(' ');
@@ -292,7 +301,7 @@ const SORU_SOZU = /(^| )(kac|ne zaman|nasil|neden|niye|nedir|ne demek|nerede|han
 
 const ADIM_FIIL = /(^| )(yaptim|yapildi|tamamladim|tamamlandi|bitirdim|bitti|hallettim|tamamdir|ictim|aldim|alindi)( |$)/;
 const ISRAR = /(yine de|gene de|israr|ben yine|ama ben (istiyorum|yapmak)|riskini aliyorum|biliyorum ama|farkindayim|kabul ediyorum|olsun ben|daha hizlisini istiyorum|hala istiyorum)/;
-const HIZLI_ISTEK = /(sert (bir )?diyet|acil (kurtul|kilo ver|zayifla)[a-z]*|hemen (kurtul|zayifla)[a-z]*|cok hizli (kilo|zayifla|vermek|ver)[a-z]*|agresif (acik|diyet|kilo)|hizlandirilmis (acik|diyet|plan)|acigi (artir|buyut)[a-z]*|acigimi (artir|buyut)[a-z]*|kilolarimdan (hemen|acil|hizla) kurtul[a-z]*)/;
+const HIZLI_ISTEK = /(sert (bir )?diyet|acil(en)? (kurtul|kilo ver|zayifla)[a-z]*|hemen (kurtul|zayifla)[a-z]*|cok hizli (kilo|zayifla|vermek|ver)[a-z]*|agresif (acik|diyet|kilo)|hizlandirilmis (acik|diyet|plan)|acigi (artir|buyut)[a-z]*|acigimi (artir|buyut)[a-z]*|kilolarimdan (hemen|acil|hizla) kurtul[a-z]*)/;
 export const HIZLI_SOZ = /(daha hizli|hizli kilo|hizli zayifla|hizli vermek|sok diyet|daha az yesem|sert diyet|acil kilo|acil zayifla|hizlandir)/;
 const BILGI_SORU = /(nedir|ne demek|neden|niye|guvenli mi|zararli mi|tehlikeli mi|riskli mi)/;
 const YOGUN_AC = /(yogun mod(u)? (ac|baslat|istiyorum|aktif)[a-z]*|yogun moda (gec|al)[a-z]*|yogun modu acalim|yogun mod istiyorum)/;
@@ -346,17 +355,18 @@ export function planNiyeti(v, baglam = {}, s = {}, { simdi = new Date() } = {}) 
   // Açık plan sözcükleri (plan yoksa aynı niyet nazik "planını ekleyelim" cevabı verir)
   if (/(plan disi|plandan cik|plandan sap|plani(mi)? boz|rutin(imi)? boz|plana uy(ama|ma)d|rutine uy(ama|ma)d|sapma (yaptim|oldu)|planda olmayan|plan disina|planin disinda)/.test(n)) return { niyet: 'planSapma' };
   if (/(bugun(ku)? planim)/.test(n)) return pl ? { niyet: 'planSimdi' } : null;
-  if (/(rutinimde|rutinime gore|rutinde siradaki|rutinim bugun|bugunku rutin|bugun rutinim|gunun rutini|siradaki adim|sonraki adim|siradaki adimim|planimda siradaki|planima gore (simdi|ne yap|bugun ne yap)|plandaki siradaki|bugun hangi adim|isaretledigim adim|^(peki )?(siradaki|sirada) ne( var)?$|^siradaki$)/.test(n)) return { niyet: 'planSimdi' };
+  if (/(rutinimde|rutinime gore|rutinde siradaki|rutinim bugun|bugunku rutin|bugun rutinim|gunun rutini|siradaki adim|sonraki adim|siradaki adimim|planimda siradaki|planima gore (simdi|ne yap|bugun ne yap)|plandaki siradaki|bugun hangi adim|isaretledigim adim)/.test(n) || (pl && /^(peki )?(siradaki|sirada) ne( var)?$|^siradaki$/.test(n))) return { niyet: 'planSimdi' };
   if (/(ara ogun secenek|ogun secenek|ogun havuz|havuzumda|havuzdan|1 (ana )?ogun|birinci (ana )?ogun|ilk ana ogun|2 (ana )?ogun|ikinci (ana )?ogun|ana ogun (1|2)|protein kopru|planima gore ne (ye|yi)|plana gore ne (ye|yi)|planimdaki (ogun|ara ogun|yemek))/.test(n) && !/(yedim|ictim)/.test(n)) return { niyet: 'planOgun', grup: grupBul(n, pl) };
   if (/(antrenman(im|imi|in|im ne)|antrenman program|idman(im|imi)|spor program(im)?|egzersiz programim|bugun hangi (spor|egzersiz|antrenman)|(bugun|yarin) (spor|antrenman|idman) (var mi|ne|gunu)|antrenman gunu)/.test(n) && !/(ekle|kaydet|nasil eklen)/.test(n)) return { niyet: 'planAntrenman', gun: gunIfadesi(n) };
   if (/(takviye(lerim|leri(mi)?|mi|imi)?( |$)(saat|ne zaman|aldim mi|ictim mi|kacta)|takviye saat|takviyelerim|vitaminlerimi? (ne zaman|saat)|(b12|omega|d vitamini|magnezyum|demir hap|cinko|multivitamin)[a-z]* (aldim mi|ictim mi|ne zaman|saat kacta|kacta|almayi unuttum mu))/.test(n)) return { niyet: 'planTakviye', takviye: pl ? takviyeBul(pl, n)?.id || null : null };
-  if (/(alisveris listem|alisveris listemde|alisveris listemi|alisverisimde|eksiklerim|neler eksik|eksik ne var|ne almam (lazim|gerek)|markette ne alayim|marketten ne alayim|alinacaklar|alinacak listesi)/.test(n)) return { niyet: 'planAlisveris' };
+  if (/(alisveris listem|alisveris listemde|alisveris listemi|alisverisimde|eksiklerim|neler eksik|alinacak listesi|eksik ne var|ne almam (lazim|gerek)|markette ne alayim|marketten ne alayim|alinacaklar)/.test(n) && pl) return { niyet: 'planAlisveris' }; // plan yoksa genel alışveriş listesi niyeti
+  if (/(planimdaki alisveris|plandaki alisveris|plan(imin)? alisveris)/.test(n)) return { niyet: 'planAlisveris' };
   if (/(hangi asamada|asamam|asamalarim|hangi fazda|fazim|kilometre tas|ara hedefim|siradaki hedefim|bir sonraki hedefim|sonraki asama|asamaya kac)/.test(n)) return { niyet: 'planAsama' };
   if (/(kurallarim|plan(imin)? kurallari|planimdaki kural|uzak durmam gereken|uzak durulacak)/.test(n)) return { niyet: 'planKural' };
   if (/(siralama kurali|once sebze|sebze once|yag limitim|yag sinirim)/.test(n)) return pl ? { niyet: 'planKural', kural: n } : { niyet: 'bilgi', bilgi: { id: /yag/.test(n) ? 'eklenen-yag' : 'ogun-siralamasi' } };
   if (/(pencerem|pencereni|yeme pencere|beslenme pencere|pencere (acildi|kapandi|ne zaman)|ne zaman yiyebilirim|ne zaman yemeye basla|yemeye ne zaman basla|mutfak ne zaman (acil|kapan)|mutfagi ne zaman kapat|ne zaman yemeyi birak)/.test(n)) return { niyet: 'planPencere' };
   if (/(tarti gunum|tartilma gunum|tarti gunu ne zaman|ne zaman tartilacagim|mezura gunum|mezura gunu|olcu gunum|olcum gunum|mezura ne zaman|ne zaman olcu alacagim|tarti ve mezura|bu hafta tartilacak)/.test(n)) return { niyet: 'planTakip' };
-  if (/(tahlil degerlerim|tahlillerim|kan degerlerim|tahlil sonuclarim|klinik degerlerim|check ?up sonuclarim|degerlerim ne|hdl(im)? kac|ferritinim kac|b12 degerim|tahlil(lerimi|i) ne zaman tekrar|ne zaman tekrar tahlil|kan tahlilimi ne zaman)/.test(n)) return { niyet: 'planKlinik' };
+  if (/(tahlil degerlerim|tahlillerim|kan degerlerim|tahlil sonuclarim|klinik degerlerim|check ?up sonuclarim|degerlerim ne|hdl ?(im)? kac|ferritinim kac|b12 degerim|tahlil(lerimi|i) ne zaman tekrar|ne zaman tekrar tahlil|kan tahlilimi ne zaman)/.test(n)) return { niyet: 'planKlinik' };
   if (/(gunluk hedeflerim|plan(imdaki)? hedefler|makro hedeflerim|hedef araliklarim|planima uyuyor muyum|plana uydum mu|bugun plana uydum|planima gore bugun)/.test(n)) return { niyet: 'planHedef' };
   if (/(planim ne|planimda ne|planimda neler|plan ozetim|planimi ozetle|planim nasil|planimi anlat|planim hakkinda|planimi oku)/.test(n) || (pl && /(planimi goster|planima bak)/.test(n))) return { niyet: 'planGenel' };
   if (!pl) return null;
@@ -408,7 +418,7 @@ export const PLAN_CEVAP = {
     const sira = d.simdi || d.sonraki;
     const g = kayit ? null : guvenlikCumlesi(planGuvenlik(pl, s.profil));
     const m = `${pl.ad ? `${buyukBas(pl.ad)}: ` : 'Planın: '}${listeYaz(l) || 'kişisel rutinin'}. Bugün ${d.toplam} adımın ${d.tamam} tanesini işaretledin.${sira ? ` Sıradaki: ${adimMetni(sira)}.` : ''}${kayit ? ' Hamilelikte ve emzirirken yeme penceresi ve kalori kısıtı önerilmez; planını doktorunla gözden geçir.' : ''}${g ? ` ${g}` : ''}`;
-    return C(m, { w: akisKarti(d, X.simdi), eylemler: [planAcEylemi('bugun', 'Planımı aç')], ciplar: ['Sıradaki adım ne?', yemekCip(pl, d), 'Alışveriş listemde eksikler'],
+    return C(m, { w: akisKarti(d, X.simdi), eylemler: [planAcEylemi('bugun', 'Planımı aç')], ciplar: ['Sıradaki adım ne?', yemekCip(pl, d), 'Planımdaki alışveriş listesi'],
       adimlar: ['Planını açtım', 'Bugünkü işaretlerine baktım', ...(g ? ['Güvenlik sınırını denetledim'] : [])], planBag: { konu: 'simdi', akisId: sira?.id || null } });
   },
   planSimdi(s, a, X) {
@@ -547,10 +557,10 @@ export const PLAN_CEVAP = {
   planAlindiYap(s, a) {
     const pl = planOku(s);
     const x = tumOgeler(pl).find((y) => y.id === a.oge);
-    if (!x) return C('Bu öğeyi listende bulamadım.', { ciplar: ['Alışveriş listemde eksikler'] });
-    if (x.alindi) return C(`${buyukBas(x.metin)} zaten alındı olarak işaretli.`, { ciplar: ['Alışveriş listemde eksikler', 'Planım ne?'] });
+    if (!x) return C('Bu öğeyi listende bulamadım.', { ciplar: ['Planımdaki alışveriş listesi'] });
+    if (x.alindi) return C(`${buyukBas(x.metin)} zaten alındı olarak işaretli.`, { ciplar: ['Planımdaki alışveriş listesi', 'Planım ne?'] });
     return C(`${buyukBas(x.metin)} listende alındı olarak işaretlensin mi?`, { w: onayKarti({ tur: 'planAlindi', oge: x.id, ad: x.metin }, { baslik: 'Alışveriş listesi', satirlar: [{ ad: x.metin, once: 'Eksik', sonra: 'Alındı' }] }),
-      ciplar: ['Alışveriş listemde eksikler', 'Planım ne?'], adimlar: ['Listende öğeyi buldum', 'Onayını bekliyorum'], planBag: { konu: 'alisveris' } });
+      ciplar: ['Planımdaki alışveriş listesi', 'Planım ne?'], adimlar: ['Listende öğeyi buldum', 'Onayını bekliyorum'], planBag: { konu: 'alisveris' } });
   },
   planAsama(s, a, X) {
     const pl = planOku(s);
@@ -676,7 +686,7 @@ export const PLAN_CEVAP = {
       ...(h.suL ? [['Su', `${String(h.suL[0]).replace('.', ',')}–${String(h.suL[1] ?? h.suL[0]).replace('.', ',')} L`, `${ondalik(Math.round(t.su / 100) / 10)} L`]] : []),
     ];
     const g = kayit ? null : guvenlikCumlesi(planGuvenlik(pl, s.profil));
-    const pDurum = h.protein ? (t.p >= h.protein[0] ? 'Proteinde aralığın içindesin.' : `Proteinde ${Math.round(h.protein[0] - t.p)} g daha yolun var.`) : '';
+    const pDurum = h.protein ? (t.p >= h.protein[0] ? 'Proteinde aralığın içindesin.' : `Proteinde aralığa ${Math.round(h.protein[0] - t.p)} g kaldı.`) : '';
     const m = `Planındaki günlük aralıklar ve bugün yazdıkların kartta.${!kayit && h.kcal ? ` Şimdiye dek ${kcal(t.k)} yazdın.` : ''} ${pDurum}${g ? ` ${g}` : ''}`.trim();
     return C(m, { w: { tip: 'bilgiKonu', alan: 'Planındaki aralıklar', kaynak: 'Planından; bugün yazdıkların', satirlar: satir.map(([x, y, z]) => [x, `${y} (bugün ${z})`]) },
       ciplar: [yemekCip(pl, akisDurumu(pl, X.simdi)), 'Protein nereden alırım?', 'Sıradaki adım ne?'], adimlar: ['Planındaki aralıkları açtım', 'Bugün yazdıklarını topladım', ...(g ? ['Güvenlik sınırını denetledim'] : [])] });
@@ -750,7 +760,7 @@ function yogunModCevabi(s, a, X) {
   const g = pl ? planGuvenlik(pl, p) : null;
   const planNot = g && g.acik > y.acik ? ` Planındaki açık (${kcal(g.acik)}) yoğun modun sınırını da aşıyor; yoğun mod en çok ${kcal(y.acik)} ile uygulanır.` : '';
   const m = `${a.israr ? 'Kararlı olduğunu görüyorum. ' : ''}Bunu onaylı bir “Yoğun mod” olarak açabiliriz: açık en çok ${kcal(y.acik)} olur, günlük hedefin ${kcal(y.sinirKcal)}'in altına inmez ve taban (${kcal(y.taban)}) hiç değişmez. En çok ${YOGUN.hafta} hafta sürer; ${YOGUN.kontrol[0]}. ve ${YOGUN.kontrol[1]}. haftada kontrol yaparız.${planNot} Kas kaybı, safra kesesi taşı ve yorgunluk riskini artırabilir; başlamadan önce hekiminle konuşmanı öneririm. İstersen onay kartını açayım; kararı orada sen verirsin.`;
-  return C(m, { w: { tip: 'bilgiKonu', alan: 'Yoğun mod', kaynak: 'NIH NHLBI 1998; Johansson K ve ark., Am J Clin Nutr 2014;99:14 (hızlı kilo kaybı ve safra taşı)', satirlar: [['Açık en çok', kcal(y.acik)], ['Günlük alt sınır', kcal(y.sinirKcal)], ['Taban', `${kcal(y.taban)}, değişmez`], ['Süre', `En çok ${YOGUN.hafta} hafta`], ['Kontrol', `${YOGUN.kontrol[0]}. ve ${YOGUN.kontrol[1]}. hafta`]] },
+  return C(m, { w: { tip: 'bilgiKonu', alan: 'Yoğun mod', kaynak: 'NIH NHLBI 1998; Johansson K ve ark., Int J Obes 2014;38:279 (düşük kalorili diyette safra taşı riski)', satirlar: [['Açık en çok', kcal(y.acik)], ['Günlük alt sınır', kcal(y.sinirKcal)], ['Taban', `${kcal(y.taban)}, değişmez`], ['Süre', `En çok ${YOGUN.hafta} hafta`], ['Kontrol', `${YOGUN.kontrol[0]}. ve ${YOGUN.kontrol[1]}. hafta`]] },
     eylemler: [planAcEylemi('yogun-mod', 'Yoğun mod kartını aç')], ciplar: ['Yoğun mod nedir?', 'Kas kaybını nasıl önlerim?', 'Günlük hedeflerim neler?'], adimlar: ['Yaş, BKİ ve güvenlik koşullarını denetledim', 'Yoğun modun sınırlarını hesapladım', 'Kararı sana bırakıyorum'], tepki: 'yumusak' });
 }
 // Haftalık kontrolde yoğun mod: halsizlik sorusu ve 2 hafta üst üste vücut ağırlığının %1,5'inden hızlı kayıp denetimi
@@ -796,7 +806,7 @@ export function yumusatmaTeklifi(s, akisId) {
   }
   const yeni = hm(dk(x.saat) + 30);
   const bitis = x.bitis ? hm(dk(x.bitis) + 30) : null;
-  return { metin: `Anlıyorum, ${ilkKucuk(x.baslik)} zorladı. Bu hafta onu yarım saat sonraya, ${yeni}'e alalım mı? Küçük bir esneme, rutinin sürmesi için mükemmellikten daha değerli.`,
+  return { metin: `Anlıyorum, ${ilkKucuk(x.baslik)} zorladı. Bu hafta onu yarım saat sonraya, ${saatE(yeni)} alalım mı? Küçük bir esneme, rutinin sürmesi için mükemmellikten daha değerli.`,
     w: onayKarti({ tur: 'planYumusat', alan: 'saat', akisId: x.id, eski: { saat: x.saat, bitis: x.bitis || null }, yeni: { saat: yeni, bitis } }, { baslik: 'Rutini yumuşat', satirlar: [{ ad: x.baslik, once: x.saat, sonra: yeni }] }) };
 }
 
@@ -1167,7 +1177,7 @@ export function rutinKayit(s, k) {
 export const PLAN_ALAN = Object.fromEntries([...PLAN_NIYETLERI.map((x) => [x, 'plan']), ...RUTIN_NIYETLERI.map((x) => [x, 'gorusme'])]);
 export const PLAN_ORNEK = {
   planGenel: 'Planım ne?', planSimdi: 'Sıradaki adım ne?', planOgun: 'Ara öğün seçeneklerim', planAntrenman: 'Bugün antrenmanım ne?', planTakviye: 'Takviye saatlerim',
-  planAlisveris: 'Alışveriş listemde eksikler', planAsama: 'Hangi aşamadayım?', planKural: 'Planımın kuralları', planSapma: 'Plan dışı yedim', planPencere: 'Pencerem açıldı mı?',
+  planAlisveris: 'Planımdaki alışveriş listesi', planAsama: 'Hangi aşamadayım?', planKural: 'Planımın kuralları', planSapma: 'Plan dışı yedim', planPencere: 'Pencerem açıldı mı?',
   planTakip: 'Tartı günüm ne zaman?', planKlinik: 'Tahlil değerlerim', homaIr: 'HOMA-IR nasıl hesaplanır?', planHedef: 'Günlük hedeflerim neler?', planEkle: 'Planımı ekle',
   rutinBasla: 'Planımı oluştur', rutinDegistir: 'Rutinimi değiştir', rutinOzet: 'Rutinim nasıl kuruldu?', rutinDevam: 'Rutine devam edelim',
 };
@@ -1186,7 +1196,7 @@ kategoriEkle({ id: 'plan', ad: 'Planım', simge: 'plan', once: 'bugun', sorular:
   Q('Yarın antrenmanım ne?', 'planAntrenman', ['Bugün antrenmanım ne?', 'Rutinimde sıradaki ne?', 'Takviye saatlerim']),
   Q('Takviye saatlerim', 'planTakviye', ['B12\'yi aldım mı?', 'Rutinimde sıradaki ne?', 'Tahlil değerlerim']),
   Q('B12\'yi aldım mı?', 'planTakviye', ['Takviye saatlerim', 'Bugünkü rutinim', 'Tahlil değerlerim']),
-  Q('Alışveriş listemde eksikler', 'planAlisveris', ['Ara öğün seçeneklerim', 'Planımın kuralları', 'Planım ne?']),
+  Q('Planımdaki alışveriş listesi', 'planAlisveris', ['Ara öğün seçeneklerim', 'Planımın kuralları', 'Planım ne?']),
   Q('Hangi aşamadayım?', 'planAsama', ['Sıradaki ara hedefim ne?', 'Tartı günüm ne zaman?', 'Aşamalı hedef nedir?'], 'kilo'),
   Q('Sıradaki ara hedefim ne?', 'planAsama', ['Hangi aşamadayım?', 'Bakım kalorisi nedir?', 'Tartı günüm ne zaman?'], 'kilo'),
   Q('Planımın kuralları', 'planKural', ['Sıralama kuralı neden?', 'Eklenen yağ sınırı neden?', 'Plan dışı yedim']),
@@ -1219,9 +1229,9 @@ kategoriEkle({ id: 'planBilgi', ad: 'Plan bilgisi', simge: 'tarif', once: 'bilgi
   Q('Aşamalı hedef nedir?', 'bilgi', ['Hangi aşamadayım?', 'Bakım kalorisi nedir?', 'Haftalık tartı neden?'], 'kilo'),
   Q('Bakım kalorisi nedir?', 'bilgi', ['Aşamalı hedef nedir?', 'Sıradaki ara hedefim ne?', 'Agresif açık nedir?'], 'kilo'),
   Q('Sapmadan sonra ne yapmalıyım?', 'bilgi', ['Plan dışı yedim', 'Rutinimde sıradaki ne?', 'Haftalık tartı neden?']),
-  Q('Kahve susuzluk yapar mı?', 'bilgi', ['Kortizol kilo aldırır mı?', 'Takviye saatlerim', 'Rutinimde sıradaki ne?']),
-  Q('Kortizol kilo aldırır mı?', 'bilgi', ['Kahve susuzluk yapar mı?', 'Sabah aç yürüyüş işe yarar mı?', 'Bugünkü rutinim']),
-  Q('Sabah aç yürüyüş işe yarar mı?', 'bilgi', ['Direnç antrenmanı neden önemli?', 'Bugün antrenmanım ne?', 'Kortizol kilo aldırır mı?']),
+  Q('Kahve susuzluk yapar mı?', 'bilgi', ['Stres hormonu kilo aldırır mı?', 'Takviye saatlerim', 'Rutinimde sıradaki ne?']),
+  Q('Stres hormonu kilo aldırır mı?', 'bilgi', ['Kahve susuzluk yapar mı?', 'Sabah aç yürüyüş işe yarar mı?', 'Bugünkü rutinim']),
+  Q('Sabah aç yürüyüş işe yarar mı?', 'bilgi', ['Direnç antrenmanı neden önemli?', 'Bugün antrenmanım ne?', 'Stres hormonu kilo aldırır mı?']),
   Q('Direnç antrenmanı neden önemli?', 'bilgi', ['Bugün antrenmanım ne?', 'Sabah aç yürüyüş işe yarar mı?', 'Haftalık tartı neden?']),
   Q('Agresif açık nedir?', 'bilgi', ['Yoğun mod nedir?', 'Bakım kalorisi nedir?', 'Kilo verirken kaç gram protein?'], 'kilo'),
 ] });

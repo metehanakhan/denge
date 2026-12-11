@@ -16,13 +16,14 @@ Object.assign(KILAVUZ, {
 KURUMLAR.push('Diabetologia', 'Br J Sports Med', 'Int J Obes', 'JAMA Intern Med', 'PLoS', 'ESC/EAS');
 ALANLAR.plan = 'Plan koçu';
 
+const SIRA = { 4: 'dördüncü', 8: 'sekizinci' };
 const KAYNAK_ALISKANLIK = 'NIH NIDDK, Changing Your Habits for Better Health';
 export const PLAN_KONULARI = [
   { id: 'aralikli-oruc', alan: 'plan', k: [['aralikli oruc nedir', 19], ['aralikli oruc ise yarar', 20], ['aralikli oruc zayiflatir', 20], ['16 8 nedir', 19], ['16 8 diyeti', 19], ['16 8 aralikli', 19], ['zaman kisitli beslenme', 19], ['aralikli oruc', 15]],
     c: (h) => `Aralıklı oruç, yemekleri günün belli bir saat aralığına toplamaktır; ${h.KL.oruc.deger}:${h.KL.oruc.pencere} düzeninde ${h.KL.oruc.deger} saat yenmez, ${h.KL.oruc.pencere} saatlik aralıkta yenir. Araştırmalarda aynı kaloriyle her gün biraz az yemekten daha fazla kilo kaybettirmediği görülüyor; işe yaradığında nedeni toplam kalorinin azalmasıdır. Hamilelikte, emzirirken, şeker ilacı ya da insülin kullananlarda ve yemekle zorlu bir ilişki geçmişi olanlarda önerilmez; çok acıkırsan ya da başın dönerse beklemek zorunda değilsin.`,
     ky: 'Hamilelikte ve emzirirken aralıklı oruç ve uzun açlık önerilmez; öğünlerini düzenli saatlerde yemek en doğrusu. Beslenme düzenini doktorunla birlikte planla.',
     cip: ['Yeme pencerem açıldı mı?', 'Öğün sayısı önemli mi?'], kaynak: `${KILAVUZ.oruc.kaynak}; ADA Standards of Care 2025` },
-  { id: 'hdl-yukselt', alan: 'plan', k: [['hdl yukselt', 20], ['hdl nasil yuksel', 20], ['hdl artir', 20], ['hdl dusuk ne yap', 20], ['iyi kolesterol yukselt', 20], ['iyi kolesterolu artir', 20]],
+  { id: 'hdl-yukselt', alan: 'plan', k: [['hdl yukselt', 20], ['hdl nasil yuksel', 20], ['hdl artir', 20], ['hdl dusuk', 19], ['iyi kolesterol yukselt', 20], ['iyi kolesterolu artir', 20]],
     c: 'HDL “iyi kolesterol” diye bilinir; düzenli hareket, özellikle tempolu yürüyüş, sigarayı bırakmak ve fazla kiloyu vermek onu yükseltmenin en etkili yollarıdır. Trans yağı ve şekerli yiyecekleri azaltıp zeytinyağı, kuruyemiş ve balık gibi doymamış yağları seçmek de yardım eder. Değerini ve tedavi gerekip gerekmediğini hekimin değerlendirir.',
     ky: 'HDL “iyi kolesterol” diye bilinir; düzenli hafif hareket, sigaradan uzak durmak ve zeytinyağı, kuruyemiş, balık gibi doymamış yağlar onu destekler. Hamilelikte kan yağları doğal olarak değişir; değerlerini doktorun değerlendirir.',
     cip: ['Omega 3 nedir?', 'Kolesterol için ne yemeli?'], tibbi: true, kaynak: 'AHA, HDL (Good), LDL (Bad) Cholesterol and Triglycerides; ESC/EAS 2019 Dislipidemi kılavuzu' },
@@ -59,12 +60,12 @@ export const PLAN_KONULARI = [
     cip: ['TDEE nedir?', 'Hedefime ne zaman ulaşırım?'], kaynak: 'Hall KD ve ark., Lancet 2011;378:826; NIH NIDDK, Body Weight Planner' },
   { id: 'sapma-yonetimi', alan: 'plan', k: [['sapmadan sonra', 20], ['sapma olunca', 19], ['plandan saptiktan sonra', 20], ['sapma yonetimi', 19], ['sapma yapinca ne yap', 20]],
     c: 'Plan dışı bir öğün planı bozmaz; asıl fark yaratan sonraki öğündür. Sonraki öğünü atlamadan her zamanki düzeninle ye; telafi etmeye çalışmak çoğu zaman yeni bir sapma getirir. Kısa bir yürüyüş ve bol su iyi gelir; tek bir güne değil, haftanın geneline bak.',
-    cip: ['Bugün çok yedim', 'Hepsi ya da hiç düşüncesi'], kaynak: `${KAYNAK_ALISKANLIK}; Smith CF ve ark., Appetite 1999;32:295` },
+    cip: ['Bugün çok yedim', 'Plan dışı yedim'], kaynak: `${KAYNAK_ALISKANLIK}; Smith CF ve ark., Appetite 1999;32:295` },
   { id: 'kafein-su', alan: 'plan', k: [['kahve susuzluk', 20], ['kafein su kaybettir', 20], ['kahve idrar sok', 20], ['kahve vucudu kurutur', 20], ['kafein susuzluk', 20]],
     c: (h) => `Ölçülü kahve ve çay vücudu susuz bırakmaz; içindeki su, kafeinin hafif idrar söktürücü etkisini büyük ölçüde karşılar. Yine de sıvının çoğunu sudan almak ve kafeini günde ${h.sayi(h.KL.kafein.deger)} mg'ın altında tutmak iyi bir kuraldır. Öğleden sonra kafeini azaltmak uykuya da iyi gelir.`,
     ky: (h) => `Ölçülü kahve ve çay vücudu susuz bırakmaz, ama sıvının çoğunu sudan almak en iyisidir. Hamilelikte ve emzirirken EFSA kafeini günde ${h.sayi(h.KL.kafeinGebe.deger)} mg ile sınırlamayı önerir.`,
     cip: ['Çay sudan sayılır mı?', 'Günde kaç kahve içebilirim?'], kaynak: `${KILAVUZ.kafein.kaynak}; Mayo Clinic, Water: How much should you drink every day?` },
-  { id: 'uyku-kortizol', alan: 'plan', k: [['kortizol', 12], ['kortizol kilo', 20], ['kortizol nedir', 19], ['stres hormonu', 18], ['kortizol yuksek', 19], ['kortizolu dusur', 20]],
+  { id: 'uyku-kortizol', alan: 'plan', k: [['stres hormonu kilo', 20], ['kortizol nedir', 19], ['stres hormonu', 18], ['kortizol yuksek', 19], ['kortizolu dusur', 20], ['kortizol hormonu', 19]],
     c: (h) => `Kortizol, stres ve uykusuzlukla yükselen bir hormondur; kısa uyku açlık ve tokluk hormonlarını da bozarak iştahı artırır. Gecede en az ${h.KL.uyku.deger} saat uyku, düzenli yatış saati ve gün içinde kısa yürüyüşler stresi ve iştahı dengeler. Kortizolü düşürdüğü söylenen takviyelerin kanıtı zayıftır; sürekli yorgunluk ya da açıklanamayan kilo değişimi varsa hekimine danış.`,
     cip: ['Uykusuzluk kilo aldırır mı?', 'Stresliyken yiyorum'], kaynak: `${KILAVUZ.uyku.kaynak}; Spiegel K ve ark., Ann Intern Med 2004;141:846` },
   { id: 'sabah-ac-yuruyus', alan: 'plan', k: [['sabah ac yuruyus', 20], ['sabah ac karnina yuruyus', 20], ['kahvaltidan once yuruyus', 20], ['ac karnina yurumek', 20], ['sabah yuruyusu ac', 20]],
@@ -80,8 +81,8 @@ export const PLAN_KONULARI = [
     ky: 0,
     cip: ['Kas kaybını nasıl önlerim?', 'Kalori açığı ne?'], kaynak: `${KILAVUZ.acikUst.kaynak}; Cava E ve ark., Adv Nutr 2017;8:511` },
   { id: 'yogun-mod', alan: 'plan', k: [['yogun mod nedir', 20], ['yogun mod riskleri', 20], ['yogun mod guvenli', 20], ['yogun mod tehlikeli', 20], ['yogun modun riski', 20], ['yogun mod ne demek', 20]],
-    c: (h) => { const y = h.KL.yogunAcik; return `Yoğun mod, Kiloa'nın yalnız belirli koşullarda ve onayınla açtığı daha büyük bir açıktır: açık en çok ${h.kcal(y.deger)} ve harcamanın %${y.oran}'ı olur, taban hiç değişmez; en çok ${y.hafta} hafta sürer ve ${y.kontrol[0]}. ile ${y.kontrol[1]}. haftada kontrol edilir. Hızlı kayıp kas kaybını, safra kesesi taşı riskini, yorgunluğu ve baş dönmesini artırabilir. Başlamadan önce hekiminle konuşmanı öneririm; halsizlik ya da baş dönmesi olursa normal moda dön.`; },
+    c: (h) => { const y = h.KL.yogunAcik; return `Yoğun mod, Kiloa'nın yalnız belirli koşullarda ve onayınla açtığı daha büyük bir açıktır: açık en çok ${h.kcal(y.deger)} ve harcamanın %${y.oran}'ı olur, taban hiç değişmez; en çok ${y.hafta} hafta sürer ve ${SIRA[y.kontrol[0]]} ile ${SIRA[y.kontrol[1]]} haftada kontrol edilir. Hızlı kayıp kas kaybını, safra kesesi taşı riskini, yorgunluğu ve baş dönmesini artırabilir. Başlamadan önce hekiminle konuşmanı öneririm; halsizlik ya da baş dönmesi olursa normal moda dön.`; },
     ky: 'Hamilelikte ve emzirirken yoğun mod sunulmaz; bu dönemde kilo vermeye çalışılmaz. Beslenmeni doktorunla birlikte planlamak en doğrusu.',
-    cip: ['Kas kaybını nasıl önlerim?', 'Günlük hedeflerim neler?'], tibbi: true, kaynak: `${KILAVUZ.yogunAcik.kaynak}; Johansson K ve ark., Int J Obes 2014;38:279 (hızlı kilo kaybı ve safra taşı)` },
+    cip: ['Kas kaybını nasıl önlerim?', 'Günlük hedeflerim neler?'], tibbi: true, kaynak: `${KILAVUZ.yogunAcik.kaynak}; Johansson K ve ark., Int J Obes 2014;38:279 (düşük kalorili diyette safra taşı riski)` },
 ];
 konuEkle(PLAN_KONULARI);
