@@ -430,6 +430,7 @@ function kur() {
       case 'foto': import('./fotoEkran.js').then((m) => m.kameraAc({ sirali: true })); break;
       case 'hatirlatma': import('./views/daha.js').then((m) => m.hatirlatmaAc()); break;
       case 'git': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.rota)); break;
+      case 'altSayfa': await kapat(); import('./mebraEylem.js').then((m) => m.altSayfaAc(e.alt)); break; // 118/eylem: Araçlar ve ayarlar altındaki sayfa
       case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'daha' : 'ogunler')); break;
       case 'bedenKartlari': B().then((m) => m.bedenAsistaniAc({ tur })); break;
       case 'temizle': temizle(); break;
@@ -496,6 +497,7 @@ function kur() {
     await perde?.finished.catch(() => {});
     kok.remove();
     kilitBirak(); pisirDurum = null; document.removeEventListener('visibilitychange', gorunurluk);
+    import('./mebraEylem.js').then((m) => m.geriBellegiBosalt()).catch(() => {}); // 118/eylem: "Geri al" sohbet kapanınca biter
     document.body.classList.remove('mebra-acik');
     dinle();
     ekran = null;

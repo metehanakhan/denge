@@ -264,7 +264,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
   // ==== 118/diyetisyen ==== görüşme: başlatma, cevap, geç, ara verme; başka bir soru gelirse null (görüşme bekler)
-  if (!(p.yemeSinyali >= ESIK)) { const x = D.gorusmeNiyeti(v, baglam, s, { niyet, puan, esik: ESIK, ham: adsiz }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
+  if (!(p.yemeSinyali >= ESIK)) { const x = D.gorusmeNiyeti(v, baglam, s, { niyet, puan, esik: ESIK, ham: adsiz, disari: () => !!(kayitCumlesi(ham, v.n) && yazarakKalemler(adsiz).kalemler.length) || !!EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) }) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   // Dışarıda yemek kartında bir seçime dokunuldu: onay kartı (kendiliğinden yazılmaz)
   if (baglam.disaridaSec && MEKANLAR[baglam.disaridaSec.m]) return sonuc_('disaridaSecim', { takip: false, secim: baglam.disaridaSec });
   // "Neden?" çipi (cevabın altındaki düğme gerekçeyi getirir) ya da öneriden hemen sonra yazılan "neden?"
@@ -274,6 +274,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   { const x = A.ruhNiyeti(v, baglam); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 1.17 ruh hâli
+  if (!(p.yemeSinyali >= ESIK)) { const x = EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, [...new Set(tumTablolar(s).map((t) => t.marka))]) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 118/eylem
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
@@ -1518,6 +1519,14 @@ const CEVAP = {
 Object.assign(CEVAP, A.HEDEF_CEVAP, A.RUH_CEVAP);
 Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu', ruhSor: 'gun', ruhKaydi: 'gun', ruhOzet: 'gun' });
 Object.assign(ORNEK, A.HEDEF_ORNEK, A.RUH_ORNEK);
+// ==== 118/eylem ====
+// Uygulama asistanı eylemleri (js/mebraEylem.js): su, tartı, ölçü, öğün, ayarlar, oruç, gezinme, toplu sorgular. Veri
+// değiştiren her eylem onay kartıyla gelir (w.tip 'eylemOnay'); yazma yalnız kartta "Onayla" ile, "Geri al" ile döner.
+import * as EY from './mebraEylem.js';
+Object.assign(CEVAP, { eylem: (s, a, X) => EY.eylemCevabi(s, a.eylem, X) || C('Bunu yapamadım.') });
+Object.assign(ALAN, { eylem: 'eylem' });
+Object.assign(ORNEK, { eylem: '2 bardak su ekle' });
+// ==== 118/eylem sonu ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı

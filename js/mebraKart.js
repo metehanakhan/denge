@@ -796,3 +796,63 @@ export function kartCiz(w, x) {
   if (!f) return null;
   try { const k = f(w, x); if (k) k.classList.add('mb-kart'); return k; } catch { return null; }
 }
+
+// ==== 118/eylem ====
+// Eylem onayı (js/mebraEylem.js): ne yapılacak, önce → sonra, Onayla / Vazgeç. Kendiliğinden yazmaz; "Onayla" ile
+// uygulanır, ardından "Geri al" (yalnız son eylem, sohbet kapanana dek) önceki hâli birebir geri koyar. Silmede ayrıca uyarı.
+import * as EY from './mebraEylem.js';
+import { onayla as uyariOnay, bildir as eyBildir } from './ui.js';
+const EY_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const EY_DURUM = { vazgecildi: 'Vazgeçildi', geriAlindi: 'Geri alındı', olmadi: 'Uygulanmadı' };
+function wEylemOnay(w, x) {
+  if (!w.eylem || !w.satirlar?.length) return null;
+  const k = el('div', `mb-w mb-w-ey${w.tehlike ? ' tehlike' : ''}`);
+  const bas = el('div', 'mb-w-bas'); const durumYazi = el('span', 'mb-w-deger');
+  bas.append(el('b', '', w.baslik), durumYazi);
+  const liste = el('ul', 'mb-ey-liste');
+  for (const r of w.satirlar) {
+    const li = el('li', 'mb-ey-satir');
+    const deg = el('span', 'mb-ey-deg');
+    if (r.once) { const ok = el('span', 'mb-ey-ok'); ok.setAttribute('aria-hidden', 'true'); ok.innerHTML = EY_OK; deg.append(el('span', 'mb-ey-once', r.once), el('span', 'gizli-metin', 'yerine'), ok); }
+    deg.append(el('b', 'mb-ey-sonra', r.sonra));
+    li.append(el('span', 'mb-ey-ad', r.ad), deg);
+    liste.append(li);
+  }
+  k.append(bas, liste);
+  if (w.not) k.append(el('p', 'mb-ey-not', w.not));
+  const alt = el('div', 'mb-ey-dugmeler');
+  k.append(alt);
+  let id = null; // bu açılışta uygulanan eylemin kimliği (Geri al yalnız bununla)
+  const durum = (d, kaydet = true) => {
+    k.dataset.durum = d;
+    durumYazi.textContent = EY_DURUM[d] || '';
+    alt.replaceChildren();
+    if (d === 'bekliyor') {
+      const vaz = el('button', 'mb-w-ikinci', 'Vazgeç'); vaz.type = 'button';
+      const evet = el('button', 'mb-w-ana', w.tehlike ? 'Sil' : 'Onayla'); evet.type = 'button';
+      vaz.addEventListener('click', () => durum('vazgecildi'));
+      evet.addEventListener('click', async () => {
+        if (k.dataset.durum !== 'bekliyor') return;
+        if (w.tehlike && !(await uyariOnay(w.not || 'Bu kayıt silinecek.', { baslik: `${w.baslik}?`, evet: 'Sil', tehlike: true }))) return;
+        const r = EY.eylemUygula(w.eylem, { id: w.eid });
+        if (!r.tamam) { durum('olmadi'); k.append(el('p', 'mb-ey-not', EY.RED_METNI[r.neden] || EY.RED_METNI.bilinmeyen)); return; }
+        id = r.id; durum('uygulandi'); x.antik?.('zipla');
+      });
+      alt.append(vaz, evet);
+    } else if (d === 'uygulandi') {
+      const tik = el('span', 'mb-ey-tamam'); tik.innerHTML = TIK; tik.append(el('span', '', 'Yapıldı'));
+      alt.append(tik);
+      if (id && EY.geriVar(id)) {
+        const geri = el('button', 'mb-w-ikinci', 'Geri al'); geri.type = 'button';
+        geri.addEventListener('click', () => { if (EY.geriAl(id)) { durum('geriAlindi'); eyBildir('Geri alındı'); } else { geri.disabled = true; geri.textContent = 'Geri alınamaz'; } });
+        alt.append(geri);
+      }
+      pop(tik);
+    }
+    if (kaydet) x.kaydet?.({ durum: d });
+  };
+  durum(w.durum || 'bekliyor', false);
+  return k;
+}
+Object.assign(KARTLAR, { eylemOnay: wEylemOnay });
+// ==== 118/eylem sonu ====

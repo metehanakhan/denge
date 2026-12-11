@@ -70,6 +70,12 @@ export const EKRANLAR = [
   { id: 'tanisma-soru', hazirla: `${ac} ${sor('Beni tanı', 7000)} ${enAlt}` },
   { id: 'tanisma-ozet', hazirla: `{ const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ...(s.mebra || {}), tanisma: { bas: anahtar(), c: { ogun: 'uc-degisken', kahvalti: 'atla', sevmeme: 'liste', kisit: 'yok', su: 'az', cay: 'sekerli-cok', atistirma: 'aksam', uyku: 'az', hareket: 'az', zorluk: 'aksam' }, y: {}, gec: [], sevmeme: [{ k: 'g:balik', ad: 'balık' }, { k: 'patlican', ad: 'patlıcan' }], kacin: ['g:balik', 'patlican'] }, sohbet: { mesajlar: [], baglam: { gorusme: { tur: 'tanisma', id: 'motivasyon' } } } }; }); } ${ac} ${sor('Sağlığım', 7000)} ${enAlt}` },
   { id: 'haftalik', hazirla: `${ac} ${sor('Haftamı değerlendir', 7000)} ${enAlt}` },
+  // 118/eylem (ONAY BEKLİYOR): uygulama asistanı eylemleri; onay kartı, uygulandı + Geri al, tema değişimi, uyarılı silme
+  { id: 'eylem-su-onay', hazirla: `${ac} ${sor('2 bardak su ekle')} ${enAlt}` },
+  { id: 'eylem-uygulandi', hazirla: `${ac} ${sor('2 bardak su ekle')} document.querySelector('.mb-w-ey .mb-w-ana')?.click(); ${ms(1200)} ${enAlt}` },
+  { id: 'eylem-tema', hazirla: `${ac} { const g = document.querySelector('[data-mb-soru]'); g.value = document.documentElement.dataset.tema === 'acik' ? 'Koyu temaya geç' : 'Açık temaya geç'; g.dispatchEvent(new Event('input', { bubbles: true })); } document.querySelector('[data-mb-gonder]').click(); ${ms(4500)} ${enAlt}` },
+  { id: 'eylem-sil', hazirla: `${ac} ${sor('Dünkü tartıyı sil')} ${enAlt}` },
+  { id: 'eylem-git', hazirla: `${ac} ${sor('Hedefimi değiştir')} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));

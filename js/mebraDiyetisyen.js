@@ -37,7 +37,7 @@ export const TANISMA = [
   { id: 'ogun', ad: 'Öğün düzeni', soru: 'Önce gün düzenini konuşalım: genelde günde kaç öğün yersin, saatlerin aşağı yukarı belli mi?', secenekler: [
     sec('uc-duzenli', 'Üç öğün, saatler belli', /(uc|3).*(duzenli|belli|sabit)|(duzenli|belli|sabit)/, 'Düzenli saatler büyük avantaj; acıkmayı öngörülebilir kılar.'),
     sec('uc-degisken', 'Üç öğün, saatler değişken', /(degisken|degisir|karisik|belli degil|duzensiz)/, 'Anlıyorum, saatler değişince açlık da sürpriz yapabiliyor.'),
-    sec('iki', 'İki öğün', /(^| )(iki|2) ogun|(^| )(iki|2)( |$)/, 'Anladım, iki öğünle gidiyorsun; öğünler büyüdüğünde doymak da önemli.'),
+    sec('iki', 'İki öğün', /(^| )(iki|2) ogun|^(iki|2)$/, 'Anladım, iki öğünle gidiyorsun; öğünler büyüdüğünde doymak da önemli.'),
     sec('daginik', 'Gün boyu dağınık', /(dagin|gun boyu|surekli|ne bulursam|atistirarak)/, 'Anladım, gün boyu dağınık yemek çok yaygın; birlikte biraz düzen kurarız.'),
   ] },
   { id: 'kahvalti', ad: 'Kahvaltı', soru: 'Kahvaltı yapar mısın?', secenekler: [
@@ -357,7 +357,7 @@ const DEVAM = /(gorusmeye (devam|don|donelim)|kaldigimiz yerden|tanismaya devam|
 const DURDUR = /(gorusmeyi (bitir|durdur|birak|kapat|sonra)[a-z]*|sonra devam|sonra konusalim|simdilik yeter|yeter bu kadar|bitirelim|daha sonra devam)/;
 const GEC = /^(gec|gecelim|atla|atlayalim|pas|pas gec|bilmiyorum|bilmem|emin degilim|sonraki|sonraki soru|bunu gec|gec bunu|cevap vermeyeyim|soylemek istemiyorum)$/;
 const SORU_SOZU = /(^| )(kac|ne zaman|nasil|neden|niye|nedir|ne demek|nerede|hangi|mi|mu|misin|musun)( |$)/;
-export function gorusmeNiyeti(v, baglam = {}, s, { niyet = null, puan = 0, esik = 3, ham = '' } = {}) {
+export function gorusmeNiyeti(v, baglam = {}, s, { niyet = null, puan = 0, esik = 3, ham = '', disari = () => false } = {}) {
   const n = v.n;
   const g = baglam.gorusme || null;
   if (baglam.gorusmeSec && g && !g.ara && baglam.gorusmeSec.id === g.id) return { niyet: 'gorusmeCevap', secim: baglam.gorusmeSec.i };
@@ -381,6 +381,8 @@ export function gorusmeNiyeti(v, baglam = {}, s, { niyet = null, puan = 0, esik 
   const q = g.tur === 'tanisma' ? SORU[g.id] : H_SORULAR[g.id];
   if (!q) return null;
   const soruMu = /\?\s*$/.test(ham) || SORU_SOZU.test(n);
+  // Yazarak kayıt ("2 yumurta yedim") ya da uygulama eylemi ("2 bardak su ekle") araya girer (düğme yazısı ve sıra no değilse)
+  if (!soruSecenekleri(q, kayit).some((x) => sadelestir(x.ad) === n) && !/^[1-9]$/.test(n) && disari()) return null;
   // Sevmediklerin sorusu: yiyecek adları ("balık ve brokoli sevmem") düğmeden önce cevaptır
   if (q.coklu && !soruMu && !soruSecenekleri(q, kayit).some((x) => sadelestir(x.ad) === n) && kacinmaAyristir(ham).length) return { niyet: 'gorusmeCevap', serbest: ham };
   const i = secenekBul(q, n, kayit);

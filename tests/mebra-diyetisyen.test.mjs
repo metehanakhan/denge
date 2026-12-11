@@ -302,12 +302,12 @@ test('kayıt modu (hamilelik/emzirme): kilo dili yok, görüşme nötr beslenme 
   assert.doesNotMatch(metinler.join(' '), /kilo ver|zayıfla/i);
 });
 
-test('sınırlar: kalori hedefi değişmez; "hedefimi düşür" görüşmenin ortasında taban cevabına gider; sağlık notu özetinde', () => {
+test('sınırlar: kalori hedefi değişmez; "800 kalori olur mu" görüşmenin ortasında taban cevabına gider; sağlık notu özetinde', () => {
   kur((s) => { s.profil.saglik = { diyabet: true }; });
   const once = Calc.plan(store.get().profil).hedef;
   const sor = sohbet();
   sor('Beni tanı');
-  const t = sor('Hedefimi düşür, 800 kalori yesem');
+  const t = sor('Daha az yesem, 800 kalori olur mu?');
   assert.equal(t.niyet, 'taban');
   assert.equal(t.ciplar[0], 'Görüşmeye devam edelim mi?');
   sor('Görüşmeye devam edelim mi?');
@@ -334,4 +334,18 @@ test('kriz her zaman önce: görüşmenin ortasında kriz cevabı gelir, devam �
   // Yeme bozukluğu sinyali de görüşmeden önce gelir
   sor('Görüşmeye devam edelim mi?');
   assert.equal(sor('yedikten sonra kusuyorum').niyet, 'yemeSinyali');
+});
+
+test('görüşmenin ortasında yazarak kayıt ve uygulama eylemi cevap sayılmaz; kendi akışına gider, görüşme bekler', () => {
+  kur();
+  const sor = sohbet();
+  sor('Beni tanı');
+  const k = sor('2 yumurta 1 simit yedim');
+  assert.equal(k.niyet, 'yazKayit');
+  assert.equal(k.baglam.gorusme.ara, true);
+  assert.equal(tanisma().c.ogun, undefined);
+  sor('Görüşmeye devam edelim mi?');
+  const e = sor('2 bardak su ekle');
+  assert.notEqual(e.niyet, 'gorusmeCevap');
+  assert.equal(e.ciplar[0], 'Görüşmeye devam edelim mi?');
 });
