@@ -3629,3 +3629,10 @@ body.mebra-acik { overflow: hidden; }
 .mbr-ek { display: flex; flex-wrap: wrap; gap: var(--b-2); margin-top: var(--b-3); }
 .ilerleme-panel > .mbr-ek { margin-top: 0; }
 .manken-kart .mbr-ek { justify-content: center; }
+/* ---------- Uçtan uca: köşe ve gölge tek dil ----------
+   Büyük kart ve kutu --r-3 (24), kart içindeki karo ve hap --r-2 (20), liste ve giriş --r-1 (16); gölge yalnız
+   --kart-golge (Gece iç parlaklık, Gün yumuşak gölge). Sabit px köşeler belirtece bağlandı (görünüm aynı ölçekte). */
+.koc-kart, .g-kucuk { border-radius: var(--r-3); }
+.ogun-kart .hizli-cip, .gs-gun, .el-kart { border-radius: var(--r-2); }
+.fav-cip { border-radius: var(--r-1); }
+.mbr-serit { box-shadow: var(--kart-golge); }

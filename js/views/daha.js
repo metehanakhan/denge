@@ -497,7 +497,7 @@ function kartlarAc() {
   sayfaAc({
     baslik: 'Bilgi kartları',
     sinif: 'tam-boy',
-    icerik: `<p class="ikincil kucuk">Her konu birkaç kaydırmalı kart: dokun, sağa sola kaydır.</p><div class="liste">${bilgiKartlari().map((k) => `
+    icerik: `<p class="ikincil kucuk">Dokun, sağa sola kaydır.</p><div class="liste">${bilgiKartlari().map((k) => `
       <button class="liste-ogesi" data-hikaye="${k.id}">${ikon('kitap')}<span class="esnek"><b>${esc(k.baslik)}</b><span>${esc(k.metin.split(/(?<=\.)\s/)[0])}</span></span>${store.get().okunanHikayeler?.[k.id] ? `<span class="rozet notr">${ikon('tamam', 'k')}</span>` : ''}${ikon('sag', 'k')}</button>`).join('')}</div>`,
   });
 }
@@ -630,7 +630,7 @@ export async function hatirlatmaAc() {
     baslik: 'Hatırlatmalar',
     sinif: 'tam-boy',
     icerik: `
-      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>Bildirimler APK sürümünde</b><p>Tarayıcıdan kurulan sürümde Android zamanlanmış bildirimleri güvenilir değil. Ayarlarını şimdi yapabilirsin; APK'ya geçtiğinde (yedekle taşıyarak) aynen kullanılır.</p></div></div>` : ''}
+      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>Bildirimler APK sürümünde</b><p>Tarayıcıda zamanlı bildirim güvenilir değil. Ayarların APK'ya yedekle taşınır.</p></div></div>` : ''}
       ${destek && d.izin !== 'granted' ? kocKarti({ seviye: 'bilgi', simge: 'hatirlatma', ust: 'Bildirim', baslik: 'Bildirim izni kapalı', kompakt: true, metin: 'Kaydettiğinde Android izin isteyecek.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-bildirim"' }] }) : ''}
       ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
       ${destek && d.kesin === 'denied' ? kocKarti({ seviye: 'bilgi', simge: 'saat', ust: 'Bildirim', baslik: 'Tam zamanlı alarmlar kapalı', kompakt: true, metin: 'Hatırlatmalar birkaç dakika gecikebilir.', eylemler: [{ ad: 'Ayarı aç', attr: 'data-kesin' }] }) : ''}
@@ -641,7 +641,7 @@ export async function hatirlatmaAc() {
             ? `<div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
             : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
         </div>`).join('')}</div>
-      <p class="ikincil kucuk">Akıllı susturma: o gün tartın ya da öğün kaydın zaten girildiyse ilgili hatırlatma gelmez.</p>
+      <p class="ikincil kucuk">Akıllı susturma: o gün yazdığın işin hatırlatması gelmez.</p>
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
   sayfa.addEventListener('click', async (e) => {
@@ -679,7 +679,7 @@ function yardimAc() {
     baslik: 'Yardım',
     icerik: `
       <button class="dugme tam" data-tur-yeniden>${ikon('ampul', 'k')} Tanıtım turunu yeniden başlat</button>
-      <p class="ikincil kucuk">Bugün, Öğünler, Ölçüm ve İlerleme ekranlarını ilk açtığında kısa bir tur yeniden gösterilir.</p>
+      <p class="ikincil kucuk">Ana ekranlarda kısa tur yeniden gösterilir.</p>
       <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).filter(([id]) => !(kayitModu() && KAYIT_DISI_KARTLAR.has('sozluk-' + id))).map(([id, t]) => `
         <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b><span>${esc(t.metin.slice(0, 70))}…</span></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
   });
@@ -695,8 +695,8 @@ function gorunumAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Görünüm',
     icerik: `<div class="liste" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button class="liste-ogesi" role="radio" aria-checked="${x.id === t}" data-tema="${x.id}">
-        <span class="radyo ${x.id === t ? 'secili' : ''}"></span><span class="esnek"><b>${x.ad}</b><span>${{ koyu: 'Lacivert zemin; gece ve iç mekânda göz yormaz', acik: 'Beyaz zemin; gün ışığında daha okunaklı', sistem: 'Telefonun açık/koyu ayarına uyar' }[x.id]}</span></span></button>`).join('')}</div>
-      <p class="ikincil kucuk">Yazı boyutu telefonun ayarlarını izler. Animasyonlar, telefonda “animasyonları kaldır” açıksa kendiliğinden kapanır.</p>
+        <span class="radyo ${x.id === t ? 'secili' : ''}"></span><span class="esnek"><b>${x.ad}</b><span>${{ koyu: 'Lacivert zemin, göz yormaz', acik: 'Beyaz zemin, gün ışığında net', sistem: 'Telefonun ayarına uyar' }[x.id]}</span></span></button>`).join('')}</div>
+      <p class="ikincil kucuk">Yazı boyutu ve animasyonlar telefonun ayarını izler.</p>
       <p class="bolum-baslik" style="margin-top:var(--b-4)">Uygulama simgesi</p>
       <div class="simge-secim" role="radiogroup" aria-label="Uygulama simgesi" data-simgeler>${simgeSecimHtml()}</div>
       <p class="ikincil kucuk">${yerel() ? 'Ana ekran simgesi birkaç saniye içinde değişir; bazı başlatıcılar ana ekrandaki kısayolu kaldırabilir, o zaman uygulama çekmecesinden yeniden ekle.' : 'Ana ekran simgesi yalnızca APK sürümünde değişir; burada uygulama içindeki logo ve sekme simgesi değişir.'}</p>`,
@@ -733,8 +733,8 @@ function ortakAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hesap verme ortağı',
     icerik: `
-      <p>Haftalık özetini güvendiğin bir yakınınla paylaşmak, kilo vermeyi sürdürmeyi kolaylaştırıyor: sosyal destek araştırmalarda kanıtlı.</p>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Yalnızca kilo trendi, kayıt tuttuğun gün sayısı ve bel değişimi paylaşılır. Ne yediğin paylaşılmaz. Gönderen sensin: Kiloa hiçbir şeyi kendiliğinden göndermez.</p>
+      <p>Haftalık özeti bir yakınınla paylaşmak sürdürmeyi kolaylaştırır; sosyal destek araştırmalarda kanıtlı.</p>
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Yalnız kilo trendi, kayıt günü sayısı ve bel değişimi gider; ne yediğin gitmez. Gönderen sensin.</p>
       <label class="anahtar-satir liste-ogesi" style="margin-top:var(--b-3)"><span class="esnek"><b>Pazartesi özetimi paylaşmak istiyorum</b><span>Haftanın özetinde "Ortağına gönder" düğmesi çıkar</span></span>
         <span class="anahtar-dugme"><input type="checkbox" data-ortak-acik ${o.acik ? 'checked' : ''}><span></span></span></label>
       <div class="alan" style="margin-top:var(--b-3)"><label for="ortak-ad">Ortağının adı (isteğe bağlı)</label><input class="girdi" id="ortak-ad" data-ortak-ad maxlength="24" value="${esc(o.ad)}" placeholder="Ör. Ayşe"></div>
