@@ -273,6 +273,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   { const x = A.ruhNiyeti(v, baglam); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 1.17 ruh hâli
+  if (!(p.yemeSinyali >= ESIK)) { const x = EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, [...new Set(tumTablolar(s).map((t) => t.marka))]) }); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 118/eylem
   // Yazarak kayıt ("2 yumurta 1 simit yedim", "akşam mercimek çorbası içtim"): onay kartıyla; soru kayıt sayılmaz
   if (!(p.yemeSinyali >= ESIK) && kayitCumlesi(ham, v.n)) {
     const r = yazarakKalemler(adsiz);
@@ -1699,6 +1700,14 @@ const meydanBul_ = (id) => O.meydanBul(id);
 Object.assign(ALAN, { oyun: 'oyun', oyunCevap: 'oyun', oyunDevam: 'oyun', oyunBitir: 'oyun', oyunSkor: 'oyun', gununSorusu: 'oyun', meydan: 'oyun', meydanKabul: 'oyun', meydanDurum: 'oyun', meydanBirak: 'oyun', nefes: 'oyun', mola: 'oyun' });
 Object.assign(ORNEK, { oyun: 'Oyun oynayalım', oyunSkor: 'Oyun skorlarım', gununSorusu: 'Günün sorusu', meydan: 'Bana bir meydan okuma ver', meydanDurum: 'Meydan okumam nasıl gidiyor?', nefes: 'Nefes egzersizi', mola: '5 dakikalık yürüyüş molası' });
 // ==== 118/oyun sonu ====
+// ==== 118/eylem ====
+// Uygulama asistanı eylemleri (js/mebraEylem.js): su, tartı, ölçü, öğün, ayarlar, oruç, gezinme, toplu sorgular. Veri
+// değiştiren her eylem onay kartıyla gelir (w.tip 'eylemOnay'); yazma yalnız kartta "Onayla" ile, "Geri al" ile döner.
+import * as EY from './mebraEylem.js';
+Object.assign(CEVAP, { eylem: (s, a, X) => EY.eylemCevabi(s, a.eylem, X) || C('Bunu yapamadım.') });
+Object.assign(ALAN, { eylem: 'eylem' });
+Object.assign(ORNEK, { eylem: '2 bardak su ekle' });
+// ==== 118/eylem sonu ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı

@@ -72,6 +72,12 @@ export const EKRANLAR = [
   { id: 'meydan', hazirla: `${ac} ${sor('Meydan okuma', 5000)} { const b = ${sonKart('.mb-w-meydan .mb-w-ana')}; b[b.length - 1]?.click(); } ${ms(5000)} ${enAlt}` },
   { id: 'nefes', hazirla: `${ac} ${sor('Stresliyim, nefes', 5000)} ${enAlt} { const b = ${sonKart('.mb-w-nefes .mb-w-ana')}; b[b.length - 1]?.click(); } ${dondur(2300)}` },
   { id: 'mola', hazirla: `${ac} ${sor('5 dakikalık yürüyüş molası', 5000)} ${enAlt}` },
+  // 118/eylem (ONAY BEKLİYOR): uygulama asistanı eylemleri; onay kartı, uygulandı + Geri al, tema değişimi, uyarılı silme
+  { id: 'eylem-su-onay', hazirla: `${ac} ${sor('2 bardak su ekle')} ${enAlt}` },
+  { id: 'eylem-uygulandi', hazirla: `${ac} ${sor('2 bardak su ekle')} document.querySelector('.mb-w-ey .mb-w-ana')?.click(); ${ms(1200)} ${enAlt}` },
+  { id: 'eylem-tema', hazirla: `${ac} { const g = document.querySelector('[data-mb-soru]'); g.value = document.documentElement.dataset.tema === 'acik' ? 'Koyu temaya geç' : 'Açık temaya geç'; g.dispatchEvent(new Event('input', { bubbles: true })); } document.querySelector('[data-mb-gonder]').click(); ${ms(4500)} ${enAlt}` },
+  { id: 'eylem-sil', hazirla: `${ac} ${sor('Dünkü tartıyı sil')} ${enAlt}` },
+  { id: 'eylem-git', hazirla: `${ac} ${sor('Hedefimi değiştir')} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
