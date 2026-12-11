@@ -108,6 +108,7 @@ const DOSYALAR = [
   './js/mebraDisarida.js',
   './js/mebraDers.js',
   './js/mebraSozluk.js',
+  './js/mebraKisilik.js',
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',

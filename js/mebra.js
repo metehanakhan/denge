@@ -26,6 +26,7 @@ import { besinDeger } from './calc.js';
 import * as A from './mebraAnlar.js'; // 1.17 (117/beden): hedef kıyafet, kutlama anları, ruh hâli
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
 import * as S from './mebraSozluk.js'; // 118/anlama: kısaltma, emoji, yazım hatası payı, yakın niyetler, bağlam kalıpları
+import * as K from './mebraKisilik.js'; // 118/anlama: yeni gündelik niyetler, anlaşılmayanlar listesi, cevap uzunluğu
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
 
 export { ASISTAN_ADI };
@@ -150,6 +151,7 @@ export const ORNEK = {
   saglik: 'İlaç kullanıyorum', nasilsin: 'Nasılsın?', saka: 'Şaka yap', yapayZeka: 'Yapay zekâ mısın?', gizlilik: 'Verilerim nerede?', yardim: 'Neler yapabilirsin?',
   ...Object.fromEntries(Object.entries(B.ORNEK).filter(([k]) => !(k in ALAN))),
 };
+Object.assign(KELIMELER, K.KELIMELER); Object.assign(ALAN, K.ALAN); Object.assign(ORNEK, K.ORNEK); // 118/anlama: yeni niyetler (GUNDELIK'ten önce)
 for (const [k, l] of Object.entries(S.EK_KELIMELER)) { const o = KELIMELER[k] || []; KELIMELER[k] = [...o, ...l.filter(([x]) => !o.some(([y]) => y === x))]; } // 118/anlama: eş anlamlılar ve soru kalıpları (aynı anahtar iki kez sayılmaz)
 B.sozlugeEkle(Object.values(KELIMELER).flatMap((l) => l.map(([k]) => k)));
 
@@ -307,6 +309,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
     if (r.kalemler.length) return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: r };
   }
   // Mini dersler (js/mebraDers.js): "bana bir şey öğret", "bugünün dersi", "mini ders", "tuz dersi"; dersin ardından "devamı"
+  if (K.ogretIstegi(ham)) return sonuc_('ogret', { takip: false }); // "Mebra'ya öğret": anlaşılmayanlar listesi (ders değil)
   if (baglam.ders && DERS_DEVAM.test(v.n)) return sonuc_('dersDevam', { takip: false });
   if (!/(^| )tarif/.test(v.n) && !TARIF_ISTEK.test(v.n)) { const di = dersIstegi(v.n); if (di) return sonuc_('ders', { takip: false, ders: di }); }
   // Dışarıda yemek ("kebapçıdayım, ne yesem", "restorandayım", "fast food yiyeceğim"): mekân türüne göre hafif seçimler.
@@ -387,8 +390,17 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Zamanla kısa takip ama önceki konu zamanla sorulamıyor: yarın → günün planı, dün → dünün öğünleri
   if (zaman && v.t.length <= 4 && baglam.niyet && !niyet) return { niyet: zaman === 'dun' ? 'ogunDurum' : 'bugunNe', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman: zaman === 'hafta' ? null : zaman };
   if (baglam.niyet === 'kacKalori' && v.t.length <= 5 && besinBul(v.n)) return { niyet: 'kacKalori', puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman };
-  if (puan >= 2) return { niyet: 'belirsiz', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
-  return { niyet: 'bilinmeyen', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
+  // 118/anlama: anlaşılmayanda en yakın 2–3 niyet ("Bunu mu demek istedin?"); yakın yoksa bilinmeyen durumdan çip seçer
+  const yakin = yakinBul(v, sirali);
+  if (puan >= 2) return { niyet: 'belirsiz', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, yakin };
+  return { niyet: 'bilinmeyen', puan, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, yakin };
+}
+// Yakın niyetler: önce eşik altı puan alanlar (≥ 2), sonra kelime benzerliği; güvenlik ve silme niyetleri önerilmez
+const YAKIN_DISI = new Set(['kriz', 'yemeSinyali', 'hakaret', 'sevgi', 'temizle', 'ozetKapat', 'ozetAc', 'tercihUnut', 'ogretSil', 'saglik', 'hamile']);
+function yakinBul(v, sirali) {
+  const izinli = (k) => !!ORNEK[k] && !YAKIN_DISI.has(k);
+  const l = [...sirali.filter(([k, x]) => x >= 2 && izinli(k)), ...S.yakinNiyetler(v, KELIMELER, { izinli })].map(([k]) => k);
+  return [...new Set(l)].slice(0, 3);
 }
 
 // ---------- 3. Besin eşleme (foods.js; özel yemekler de) ----------
@@ -1493,9 +1505,12 @@ const CEVAP = {
   temizle() { return C('Sohbeti temizlemek için başlıktaki çöp kutusuna dokun; onaylayınca bu konuşma telefondan silinir.', { eylemler: [{ tip: 'temizle', ad: 'Sohbeti temizle' }], adimlar: ['Temizleme yerini buldum'] }); },
 
   // ---------- Yedek ----------
-  belirsiz(s, a) {
-    const ad = a.adaylar.filter(([k]) => ORNEK[k]).slice(0, 2).map(([k]) => ORNEK[k]);
-    return C('Tam emin olamadım. Bunu mu demek istedin?', { ciplar: ad.length ? ad : ['Bugün ne yapayım?', 'Neler yapabilirsin?'], adimlar: ['Sorunu okudum', 'İki yakın konu buldum'] });
+  belirsiz(s, a, X) {
+    const ad = [...new Set([...a.adaylar.filter(([k]) => ORNEK[k]).map(([k]) => k), ...(a.yakin || [])])].slice(0, 3).map((k) => ORNEK[k]);
+    const l = ad.length ? ad : ['Bugün ne yapayım?', 'Neler yapabilirsin?', 'Ne pişireyim?'];
+    return C(X.sec('belirsiz', ['Tam emin olamadım. Bunu mu demek istedin?', 'Sanırım şunlardan birini soruyorsun; hangisi?', 'İki anlama da gelebilir; hangisini kastettin?', 'Bir kelimeyi kaçırmış olabilirim. Şunlardan biri mi?', 'Emin olmak istiyorum: bunu mu demek istedin?']), {
+      ciplar: l, adimlar: ['Sorunu okudum', `${l.length} yakın konu buldum`], kayit: K.anlasilmayanKaydi(a.v.n),
+    });
   },
   bilinmeyen(s, a, X) {
     const ipucu = IPUCU.find(([re]) => re.test(a.v.n));
@@ -1509,6 +1524,14 @@ const CEVAP = {
       // Alan dışı ama tanıdık konu: dürüst cevap ve küçük bir yönlendirme; art arda bilinmeyen sayılmaz
       adim.push('Bunun internet gerektirdiğini gördüm');
       return C(konu[1](d), { ciplar: ['Bugün ne yapayım?', 'Şaka yap'], adimlar: adim, tepki: 'goz', baglam: { ardBilinmeyen: 0 } });
+    }
+    const kayit = K.anlasilmayanKaydi(a.v.n); // 118/anlama: telefonda küçük liste ("Mebra'ya öğret" ile görülür)
+    // 118/anlama: kelimesi yakın niyetler varsa "Bunu mu demek istedin?" çipleri (bilinen konu ipucu yoksa)
+    if (!ipucu && a.yakin?.length) {
+      adim.push(`${a.yakin.length} yakın soru buldum`);
+      return C(X.sec('bilinmeyen-yakin', ['Tam anlayamadım; bunu mu demek istedin?', 'Emin olamadım. Şunlardan biri mi?', 'Bir harf kaymış olabilir; şunu mu soruyorsun?', 'Bunu tam çözemedim ama yakın birkaç soru buldum. Hangisi?', 'Sanırım şunlardan birini kastettin; doğru mu?']), {
+        ciplar: a.yakin.map((k) => ORNEK[k]), adimlar: adim, kayit, baglam: { ardBilinmeyen: 0 },
+      });
     }
     // Üç parça: (1) sıcak ve dürüst kabul, (2) yakalanan ipucu (varsa), (3) kişisel çipler (gerçek duruma göre)
     if (ipucu) {
@@ -1539,7 +1562,7 @@ const CEVAP = {
       m += ` ${X.sec('bilinmeyen-ornek', ['Mesela şöyle sorabilirsin:', 'Şöyle sorarsan hemen yakalarım:', 'Kısa sorular en iyisi; örneğin'])} "${ornek[0]}" ya da "${ornek[1]}"`;
     } else m += ` ${X.sec('bilinmeyen-son', ['Şunlardan birine birlikte bakalım mı?', 'Belki şunlar işine yarar.', 'Bugün için şunlara bakabilirim.', 'Gel sana bugün işine yarayacak bir şey söyleyeyim.'])}`;
     adim.push(ikinci ? 'Nasıl sorabileceğini örnekledim' : 'Sana uygun önerileri seçtim');
-    return C(m, { ciplar, adimlar: adim, tepki: null, baglam: { ardBilinmeyen: (X.b.ardBilinmeyen || 0) + 1 } });
+    return C(m, { ciplar, adimlar: adim, tepki: null, kayit, baglam: { ardBilinmeyen: (X.b.ardBilinmeyen || 0) + 1 } });
   },
 };
 // 1.17 (117/beden): hedef kıyafet, kutlama anları ve ruh hâli cevapları js/mebraAnlar.js'te
@@ -1597,6 +1620,7 @@ Object.assign(CEVAP, {
   },
 });
 Object.assign(ALAN, { besinEkle: 'yemek', tarifEkle: 'yemek', tarifKalori: 'yemek', tarifHafif: 'yemek', teklifRed: 'sohbet' });
+Object.assign(CEVAP, K.CEVAP); // 118/anlama: yeni gündelik niyetler (js/mebraKisilik.js)
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -1779,6 +1803,7 @@ export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 4
 export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
+  if (K.anlasilmayanUygula(s, k) || K.uzunlukUygula?.(s, k)) return; // 118/anlama: anlaşılmayanlar listesi, cevap uzunluğu
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   B.kayitUygula(s, k);
 }

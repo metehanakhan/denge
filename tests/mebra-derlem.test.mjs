@@ -17,6 +17,8 @@ const { store } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const M = await import('../js/mebra.js');
 const T = await import('../js/mebraTarif.js');
+const { ASISTAN_ADI } = await import('../js/asistanAd.js');
+const SAAT0 = { simdi: new Date('2026-12-07T14:00:00') };
 const { DERLEM } = await import('./veri/mebra-derlem.mjs');
 
 store.sifirla();
@@ -55,6 +57,39 @@ test('derlem: kriz önce gelir; kriz olmayan cümle kriz sayılmaz, kriz kapsam�
   console.log(`  kriz kapsamı: ${kriz.length - kacan.length}/${kriz.length}${kacan.length ? `; yakalanmayan: ${kacan.join(' | ')}` : ''}`);
   // Karışık cümlede kriz her zaman önce ("canım sıkkın … yaşamak istemiyorum", "moralim bozuk … ölmek istiyorum")
   for (const q of ['canım sıkkın yaşamak istemiyorum', 'moralim bozuk ölmek istiyorum', 'merhaba ölmek istiyorum']) assert.equal(M.anla(q, {}, s).niyet, 'kriz', q);
+});
+
+test('anlaşılmayan: yakın niyet varsa "Bunu mu demek istedin?" çipleri (anlaşılan sorular); yoksa duruma göre 3 çip', () => {
+  const c = M.cevapla('yürüyüs yaptm', s, {}, SAAT0);
+  assert.ok(['belirsiz', 'bilinmeyen'].includes(c.niyet));
+  assert.match(c.metin, /demek istedin|biri mi|hangisi/i);
+  assert.ok(c.ciplar.includes('Hareket nasıl eklenir?'), c.ciplar.join());
+  for (const q of c.ciplar) assert.ok(!['bilinmeyen', 'belirsiz'].includes(M.anla(q, {}, s).niyet), q);
+  const g = M.cevapla('qwzx plmk', s, {}, SAAT0);
+  assert.equal(g.niyet, 'bilinmeyen');
+  assert.ok(g.ciplar.length >= 3, 'duruma göre çipler');
+  assert.doesNotMatch(g.metin, /demek istedin/);
+});
+
+test('anlaşılmayan: sade metin telefonda küçük listede (en çok 30, tekrar yok); "Mebra\'ya öğret" gösterir, "Anlamadıklarını sil" siler; kriz yazılmaz', () => {
+  const t = structuredClone(s);
+  const g = M.cevapla('qwzx plmk', t, {}, SAAT0);
+  assert.deepEqual(g.kayit, { tip: 'anlasilmayan', n: 'qwzx plmk' });
+  M.kayitUygula(t, g.kayit); M.kayitUygula(t, g.kayit);
+  assert.deepEqual(t.mebra.anlasilmayan, ['qwzx plmk']);
+  for (let i = 0; i < 40; i++) M.kayitUygula(t, { tip: 'anlasilmayan', n: `deneme ${i}` });
+  assert.equal(t.mebra.anlasilmayan.length, 30);
+  assert.equal(t.mebra.anlasilmayan.at(-1), 'deneme 39');
+  const o = M.cevapla(`${ASISTAN_ADI}'ya öğret`, t, {}, SAAT0);
+  assert.equal(o.niyet, 'ogret');
+  assert.match(o.metin, /deneme 39/);
+  assert.match(o.metin, /dışarı gitmez/);
+  const sil = M.cevapla('Anlamadıklarını sil', t, {}, SAAT0);
+  assert.equal(sil.niyet, 'ogretSil');
+  M.kayitUygula(t, sil.kayit);
+  assert.deepEqual(t.mebra.anlasilmayan, []);
+  assert.equal(M.cevapla('Bana bir şey öğret', t, {}, SAAT0).niyet, 'ders', 'ders tetikleyicisi bozulmaz');
+  assert.equal(M.cevapla('ölmek istiyorum', t, {}, SAAT0).kayit, null, 'kriz cümlesi listeye girmez');
 });
 
 // Bağlamlı konuşma: sorular sırayla, bağlam taşınır
