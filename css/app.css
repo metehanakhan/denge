@@ -3553,12 +3553,14 @@ body.mebra-acik { overflow: hidden; }
 .mb-ey-ad { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--metin-2); }
 .mb-ey-deg { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; gap: 6px; text-align: right; font-variant-numeric: tabular-nums; }
 .mb-ey-once, .mb-ey-ok { color: var(--metin-2); }
+.mb-ey-ok { display: inline-flex; align-self: center; }
+.mb-ey-ok svg { width: 14px; height: 14px; }
 .mb-ey-sonra { color: var(--metin-guclu); font-weight: 700; }
 .mb-ey-not { margin: 0; font-size: 13px; line-height: 1.45; color: var(--metin-2); }
 .mb-ey-dugmeler { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mb-ey-dugmeler .mb-w-ana { flex: 1 1 auto; }
 .mb-ey-dugmeler .mb-w-ikinci { align-self: auto; }
-.mb-w-ey.tehlike .mb-w-ana { background: transparent; border: 1px solid var(--tehlike-metin); color: var(--tehlike-metin); }
+.mb-w-ey.tehlike .mb-w-ana { background: transparent; border: 1px solid var(--ince); color: var(--metin); }
 .mb-w-ey[data-durum="vazgecildi"], .mb-w-ey[data-durum="geriAlindi"] { opacity: .78; }
 .mb-w-ey[data-durum="vazgecildi"] .mb-ey-sonra, .mb-w-ey[data-durum="geriAlindi"] .mb-ey-sonra { color: var(--metin-2); text-decoration: line-through; }
 .mb-ey-tamam { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 auto; min-height: 38px; font-size: 14px; font-weight: 700; color: #3DD68C; }

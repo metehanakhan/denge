@@ -716,6 +716,7 @@ export function kartCiz(w, x) {
 // uygulanır, ardından "Geri al" (yalnız son eylem, sohbet kapanana dek) önceki hâli birebir geri koyar. Silmede ayrıca uyarı.
 import * as EY from './mebraEylem.js';
 import { onayla as uyariOnay, bildir as eyBildir } from './ui.js';
+const EY_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const EY_DURUM = { vazgecildi: 'Vazgeçildi', geriAlindi: 'Geri alındı', olmadi: 'Uygulanmadı' };
 function wEylemOnay(w, x) {
   if (!w.eylem || !w.satirlar?.length) return null;
@@ -726,7 +727,7 @@ function wEylemOnay(w, x) {
   for (const r of w.satirlar) {
     const li = el('li', 'mb-ey-satir');
     const deg = el('span', 'mb-ey-deg');
-    if (r.once) deg.append(el('span', 'mb-ey-once', r.once), el('span', 'mb-ey-ok', '→'));
+    if (r.once) { const ok = el('span', 'mb-ey-ok'); ok.setAttribute('aria-hidden', 'true'); ok.innerHTML = EY_OK; deg.append(el('span', 'mb-ey-once', r.once), el('span', 'gizli-metin', 'yerine'), ok); }
     deg.append(el('b', 'mb-ey-sonra', r.sonra));
     li.append(el('span', 'mb-ey-ad', r.ad), deg);
     liste.append(li);
