@@ -4149,6 +4149,16 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .bu-hafta .bh-paylas { margin-top: var(--b-3); }
 
 /* ---------- Beslenme ---------- */
+/* Kalori çubukları (js/ilerlemeGrafik.js kaloriCubuklari): bant arkada, çubuk bölge renginde, kayıtsız gün tabanda kısa çizgi */
+.ilg-bant { fill: var(--g-aralik); opacity: var(--g-hedef-op); }
+.ilg-bant.soluk { opacity: calc(var(--g-hedef-op) * .5); }
+.ilg-kc { fill: var(--g-bant); }
+.ilg-kc-aralik { fill: var(--g-aralik); }
+.ilg-kc-alt { fill: var(--g-alt); }
+.ilg-kc-ust { fill: var(--g-ust); }
+.ilg-kc-bos { stroke: var(--g-etiket); stroke-width: 2; stroke-linecap: round; opacity: .5; }
+.g-secili .ilg-kc { opacity: .45; }
+.g-acilis .ilg-kc { transform-box: fill-box; transform-origin: 50% 100%; animation: ilg-yuksel 460ms cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 28ms); }
 .protein-kart .pk-not { margin-top: var(--b-2); }
 
 /* ---------- Vücut ---------- */
@@ -4161,7 +4171,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ilerleme-panel [data-tur="hareket"] .hr-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .g-acilis :is(.ilg-trend, .ilg-alan, .ilg-tarti, .ilg-son, .ilg-hap, .ilg-son-hale) { animation: none; stroke-dashoffset: 0; }
+  .g-acilis :is(.ilg-trend, .ilg-alan, .ilg-tarti, .ilg-son, .ilg-hap, .ilg-son-hale, .ilg-kc) { animation: none; stroke-dashoffset: 0; }
   .yolculuk-kart :is(.ys-dolu, .ys-simdi), .ilg-hc { animation: none; }
   .ilg-tarti { transition: none; }
 }

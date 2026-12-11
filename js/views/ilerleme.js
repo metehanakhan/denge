@@ -14,7 +14,7 @@ import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama u
 export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
 import { tartiAc } from '../sayfalar.js';
 // 119/ilerleme: kilo grafiği İlerleme'ye özgü (ortak bolgeCizgi'ye dokunulmadı); (?) düğmeleri kaldırıldı
-import { kiloTrendGrafigi } from '../ilerlemeGrafik.js';
+import { kiloTrendGrafigi, kaloriCubuklari } from '../ilerlemeGrafik.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
 import { formFarki, kasKoruma, formZamani } from '../saglik.js';
 import { nabizDususu } from '../hcVeri.js';
@@ -308,10 +308,14 @@ export function render(kok) {
   if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 72, etiket: kMet.etiket }));
   else y('[data-kilo-grafik]', (w) => kiloTrendGrafigi({ tartilar: kNok, koridor: kor, trend: kOz?.noktalar.map((x) => ({ t: x.t, y: x.trend })), yAralik: kOz?.yAralik, hedef: hedefK,
     baslangic: kp.bas, bitis: kp.bit, sonEtiket: kp.bit === bugun ? 'Bugün' : null, genislik: w, yukseklik: 216, etiket: kiloAriaOzeti(kNok, kDurum), bos: 'İki tartıdan sonra çizgi burada belirir.' }));
-  y('[data-kalori-grafik]', (w) => bolgeCizgi({ noktalar: kalGun, tur: 'egri', r: 3.4, birim: 'kcal', basamak: 0, genislik: w, yukseklik: 190, bitis: gunEkle(bugun, -1), sonEtiket: 'Dün', sonBalon: false, bos: '2 günlük kayıttan sonra çizgi burada belirecek.',
-    ...(kayit ? { renk: 'var(--g-bant)', etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal` }
-      : kalIlkHafta ? { renk: 'var(--g-bant)', bant: kBant, soluBant: true, yCizgiler: [kBant.alt, kBant.ust], etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef 2. haftada` }
-      : { bant: kBant, yCizgiler: [kBant.alt, kBant.ust], etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef ${sayi(pl.hedef)} kcal`, durumAdlari: { aralik: 'Hedefte', ust: 'Hedefin üstünde', alt: 'Hedefin altında' } }) }));
+  // 119/ilerleme: kalori günlük çubuklarla (eğri yerine); 14 günün her biri bir yuva, kayıtsız gün tabanda kısa çizgi.
+  // Kayıt modu ve öğrenme haftası tek renk (bant soluk ya da yok), sonra bölge rengi (altında / hedefte / üstünde)
+  // Pencere ilk kayıtlı günden başlar (en az son 7 gün, en çok 14); yeni kullanıcıda boş yuva dizisi olmasın
+  const kalBas = [gunEkle(bugun, -gunSay), [kalGun[0]?.t ?? bugun, gunEkle(bugun, -7)].sort()[0]].sort()[1];
+  y('[data-kalori-grafik]', (w) => kaloriCubuklari({ gunler: kalGun, bas: kalBas, bit: gunEkle(bugun, -1), sonEtiket: 'Dün', genislik: w, yukseklik: 172,
+    ...(kayit ? { tekRenk: 'var(--g-bant)', etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal` }
+      : kalIlkHafta ? { tekRenk: 'var(--g-bant)', bant: kBant, soluBant: true, etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef 2. haftada` }
+      : { bant: kBant, etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef ${sayi(pl.hedef)} kcal`, durumAdlari: { aralik: 'Hedefte', ust: 'Hedefin üstünde', alt: 'Hedefin altında' } }) }));
   if (!kayit) y('[data-denge-grafik]', (w) => dengeSeridi({ alinan: dunT.k, harcanan, plan: -pl.acik, genislik: w }));
   if (gunluk) y('[data-hareket-grafik]', (w) => inceCubuklar({ degerler: hg.gunler.map((x) => x.adim), hedef: ah.hedef, etiketler: [gunKisa(hg.gunler[0].t), gunKisa(hg.gunler[3].t), 'Bugün'], birim: 'adım', enGenis: 16, genislik: w, yukseklik: 150, etiket: `Son 7 günün adımı, hedef ${sayi(ah.hedef)} adım`, noktaEtiket: (i) => gunEtiketi(hg.gunler[i].t) }));
   else y('[data-hareket-grafik]', (w) => hedefKutulari({ degerler: haftalar.map((h) => (h.gun ? h.ort : NaN)), hedef: ah.hedef, etiketler: ayGecisliEtiketler(haftalar.map((h) => gunEkle(h.sonGun, -6))).map((e, i, l) => (i === l.length - 1 ? 'Bu hafta' : e)), bugun: haftalar.length - 1, birim: 'adım', genislik: w, yukseklik: 150, etiket: `Son ${haftalar.length} haftanın günlük ortalama adımı`, tarihler: haftalar.map((h) => h.sonGun) }));

@@ -113,6 +113,51 @@ export function kiloTrendGrafigi({ tartilar = [], trend = [], koridor = null, yA
   return s + '</svg>';
 }
 
+/**
+ * Günlük kalori çubukları (İlerleme > Beslenme): pencere boyunca her gün bir yuva; kayıtlı gün yuvarlak uçlu çubuk, kayıtsız
+ * gün tabanda kısa çizgi. Arkada hedef aralığı bandı, kenarları sağda yazılı. Çubuk rengi bölgeden (altında mor, hedefte
+ * yeşil, üstünde turuncu; kırmızı yok); tekRenk verilirse (öğrenme haftası, kayıt modu) tek renk ve bant soluk.
+ * gunler: [{ t, y }]  bas / bit: pencerenin ilk ve son günü  bant: { alt, ust } | null
+ */
+export function kaloriCubuklari({ gunler = [], bas, bit, bant = null, tekRenk = null, soluBant = false, durumAdlari = { alt: 'Hedefin altında', aralik: 'Hedefte', ust: 'Hedefin üstünde' },
+  sonEtiket = 'Dün', genislik = 328, yukseklik = 190, etiket = 'Kalori', bos = 'İki günlük kayıttan sonra çubuklar burada belirir.' } = {}) {
+  const N = gunler.filter((p) => Number.isFinite(p.y));
+  if (N.length < 2) return `<div class="g-az ilg-bos" style="min-height:120px"><span class="g-az-bant" aria-hidden="true"></span><p>${esc(bos)}</p></div>`;
+  const W = Math.max(220, Math.round(genislik)), H = yukseklik;
+  const SAG = 42, x0 = 0, x1 = W - SAG, ust = 14, alt = H - 24;
+  const g0 = gunNo(bas), n = Math.max(1, gunNo(bit) - g0 + 1);
+  const yuva = (x1 - x0) / n, cw = Math.max(4, Math.min(14, yuva * 0.5));
+  const xm = (t) => x0 + (gunNo(t) - g0 + 0.5) * yuva;
+  const tavan = Math.max(...N.map((p) => p.y), bant?.ust || 0) * 1.08 || 1;
+  const y = (v) => alt - (Math.max(0, v) / tavan) * (alt - ust);
+  const bolgeOf = (v) => (!bant || tekRenk ? 'tek' : v < bant.alt ? 'alt' : v > bant.ust ? 'ust' : 'aralik');
+  let s = `<svg class="g-svg ilg ilg-kalori" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiket)}" tabindex="0" data-g-etkilesim>`;
+  s += `<line class="ilg-izgara" x1="0" x2="${f1(x1)}" y1="${alt}" y2="${alt}"/>`;
+  if (bant) {
+    s += `<rect class="ilg-bant${soluBant ? ' soluk' : ''}" x="0" y="${f1(y(bant.ust))}" width="${f1(x1)}" height="${f1(Math.max(2, y(bant.alt) - y(bant.ust)))}" rx="6"/>`;
+    const ya = y(bant.alt), yu = y(bant.ust), ayri = ya - yu >= 14;
+    s += `<text class="ilg-y" x="${W - 2}" y="${f1(ayri ? yu + 4 : yu - 2)}" text-anchor="end">${esc(sayiYaz(bant.ust))}</text>`;
+    s += `<text class="ilg-y" x="${W - 2}" y="${f1(ayri ? ya + 4 : ya + 12)}" text-anchor="end">${esc(sayiYaz(bant.alt))}</text>`;
+  }
+  const varMi = new Map(N.map((p) => [p.t, p.y]));
+  let i = 0;
+  for (let k = 0; k < n; k++) {
+    const t = new Date((g0 + k) * 864e5).toISOString().slice(0, 10), cx = x0 + (k + 0.5) * yuva;
+    const v = varMi.get(t);
+    if (v == null) { s += `<line class="ilg-kc-bos" x1="${f1(cx - cw / 2)}" x2="${f1(cx + cw / 2)}" y1="${alt}" y2="${alt}"/>`; continue; }
+    const yy = y(v), r = Math.min(cw / 2, 5), b = bolgeOf(v);
+    s += `<path class="ilg-kc ilg-kc-${b}" d="M${f1(cx - cw / 2)} ${alt}V${f1(yy + r)}Q${f1(cx - cw / 2)} ${f1(yy)} ${f1(cx - cw / 2 + r)} ${f1(yy)}H${f1(cx + cw / 2 - r)}Q${f1(cx + cw / 2)} ${f1(yy)} ${f1(cx + cw / 2)} ${f1(yy + r)}V${alt}Z" style="${tekRenk ? `fill:${tekRenk};` : ''}--i:${i++}"/>`;
+  }
+  const orta = new Date((g0 + Math.floor(n / 2)) * 864e5).toISOString().slice(0, 10);
+  s += xEtiketleri([tarihYaz(bas, true), tarihYaz(orta, true), sonEtiket || tarihYaz(bit, true)], x0, x1, H - 6);
+  s += N.map((p, j) => {
+    const cx = xm(p.t), sol = j ? (xm(N[j - 1].t) + cx) / 2 : 0, sag = j < N.length - 1 ? (cx + xm(N[j + 1].t)) / 2 : x1;
+    const b = bolgeOf(p.y);
+    return `<rect class="g-isabet" data-i="${j}" data-x="${f1(cx)}" data-y="${f1(y(p.y))}" data-etiket="${esc(gunEtiketi(p.t))}" data-deger="${esc(`${sayiYaz(p.y)} kcal`)}" data-durum="${b === 'tek' ? '' : esc(durumAdlari[b])}" x="${f1(sol)}" y="${ust - 10}" width="${f1(Math.max(1, sag - sol))}" height="${alt - ust + 10}"/>`;
+  }).join('');
+  return s + '</svg>';
+}
+
 // Yedi günlük küçük çubuklar ("Bu hafta" kutuları): değer yoksa ince taban, bugün son; aria-hidden (sayı kutuda yazılı)
 export function haftaCubuklari(degerler, { genislik = 84, yukseklik = 22 } = {}) {
   const v = degerler.map((d) => (Number.isFinite(d) && d > 0 ? d : 0));

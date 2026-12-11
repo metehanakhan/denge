@@ -77,6 +77,21 @@ test('kilo grafiği: az veride boş durum; 360 px dar ekranda da etiketler çizi
   for (const m of svg.matchAll(/<text class="ilg-x" x="([\d.]+)"[^>]*text-anchor="(start|middle|end)"/g)) assert.ok(+m[1] >= 0 && +m[1] <= W, m[0]);
 });
 
+test('kalori çubukları: her gün bir yuva, bölge rengi (kırmızı yok), kayıtsız gün tabanda; öğrenme haftasında tek renk', () => {
+  const g = [0, 1, 2, 4, 5].map((i, k) => ({ t: gun(i), y: [1700, 2050, 2400, 1950, 1800][k] }));
+  const svg = G.kaloriCubuklari({ gunler: g, bas: gun(0), bit: gun(6), bant: { alt: 1900, ust: 2200 }, genislik: 328 });
+  assert.equal((svg.match(/<path class="ilg-kc /g) || []).length, 5);
+  assert.equal((svg.match(/class="ilg-kc-bos"/g) || []).length, 2, '3. ve 6. gün kayıtsız');
+  assert.match(svg, /ilg-kc-alt/); assert.match(svg, /ilg-kc-aralik/); assert.match(svg, /ilg-kc-ust/);
+  assert.match(svg, /data-deger="2\.400 kcal" data-durum="Hedefin üstünde"/);
+  assert.match(svg, />2\.200<\/text>/); assert.match(svg, />1\.900<\/text>/);
+  assert.ok(!/NaN|undefined/.test(svg));
+  const ilk = G.kaloriCubuklari({ gunler: g, bas: gun(0), bit: gun(6), bant: { alt: 1900, ust: 2200 }, tekRenk: 'var(--g-bant)', soluBant: true });
+  assert.doesNotMatch(ilk, /ilg-kc-(alt|ust|aralik)/);
+  assert.match(ilk, /class="ilg-bant soluk"/);
+  assert.match(BLOK, /\.ilg-kc-ust \{ fill: var\(--g-ust\); \}/);
+});
+
 test('giriş canlandırması: trend çizilir, hareket azaltmada yok; renkler değişkenden, kırmızı yok', () => {
   assert.match(BLOK, /\.g-acilis \.ilg-trend \{ stroke-dasharray: 1; stroke-dashoffset: 1; animation: ilg-ciz/);
   assert.match(BLOK, /@media \(prefers-reduced-motion: reduce\) \{[^]*\.ilg-trend[^]*animation: none; stroke-dashoffset: 0;/);
