@@ -2092,3 +2092,29 @@ kriz kapsamına "keşke hiç uyanmasam" türü cümleler eklendi; Bugün'de asis
 Kapılar: birim 991/991 (C8 tarihten bağımsız yapıldı), sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz,
 taşma yok (63 yer), duman 28/28, hikâye 1770 kart sorunsuz, mebra çekimi konsol hatası 0.
 ONAY BEKLİYOR notlu 118/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; geri bildirimle düzeltilecek.
+
+### 119/apk-hareket — Mebran topu kaybolmaz (11 Aralık; dal `119/apk-hareket`, `on/1.19` üstünde; push / etiket / APK / sürüm yok)
+Görünüm değişmedi, yeni arayüz yok: yalnız davranış düzeltmesi ve eski WebView geri dönüşleri. Ayrıntı ve tablo:
+`docs/tasarim/onay/119-apk-hareket/DENETIM.md` (önce / sonra görüntüleri iki temada aynı klasörde).
+- **Kök nedenler (başsız Chrome ölçümü, `tools/top-denetimi.mjs`):**
+  1. Bugün şeridi ya da "sor" düğmesi sohbeti top gezinirken açınca eski zincir topu köşeye geri çekiyordu (karşılama
+     yerinden 587 px uzak).
+  2. Sürüklerken parmak kalkma olayı gelmezse top ekranın ortasında takılı kalıyordu (6 sn sonra 350 px).
+  3. Yay dönüşü sürerken ekran dönerse top ekran dışında kalıyordu (658 px, yerleşmedi).
+  4. Durum yalnız `animation.finished`'e bağlıydı; zaman çizelgesi donunca bitiş gelmeyebiliyordu.
+- **Düzeltmeler (`js/mebraTop.js`):** zincir kuşağı ve `kes()`; bitiş olay ya da zaman aşımıyla (`bitis`, süre + 1,5 sn);
+  zincir sonunda güncel köşe; sürüklemede `lostpointercapture`, `blur`, görünürlük ve 8 sn kuralı; bekçi (`bekci()`:
+  3 sn'de bir, ekran boyu, dönüş, görünürlük, `pageshow`, Capacitor `resume`); hareket azaltma ayarı değişince topu
+  köşede durağan bırakır; gözlerde `translate` yoksa `transform`.
+- **CSS (`css/app.css` sonu, `119/apk-hareket` bloğu):** halka yalnız düşünürken döner; gizli, kilitli ya da arka plandaki
+  topta CSS animasyonları durur; `translate`/`rotate` (104), `:has()` (105), `dvh` (108), `color-mix` (111, yalnız
+  `.mb-rh-simge`) geri dönüşleri. Bugün / Öğünler / İlerleme / Ölçüm düzenine dokunulmadı. Başka ekiplerin
+  görünümlerinde başka `color-mix` yerleri de var; bu dalda ellenmedi.
+- **Denetim:** önce 112 denetim 4 kayıp, sonra 112 denetim 0 kayıp. 27 hareket + 3 olay tepkisi normal ve hareket
+  azaltılmışta başlıyor, bitiyor, top köşede ve opak.
+- **Kapılar:** `node --test tests/mebra*.test.mjs tests/dil.test.mjs` 186/186 (yeni `tests/mebra-top-bekci.test.mjs`
+  11/11), duman testi 26/28: düşen iki adım "Yedek al (dosya iner)" ve ona bağlı "Sıfırla ve yedeği geri yükle"; ikisi
+  de top değişikliği olmadan da düşüyor (bu ortamda dosya inmiyor). İlk koşuda yük altında 4 adım daha süreye takıldı,
+  tek başına yeniden koşuda geçti. Denetim aracı 0 kayıp (boşta ölçümü düzeltilip ayrıca koşuldu).
+- **Doğrulanamayan:** gerçek cihaz yok (`adb devices` boş, öykünücü bellek yetmediği için açılmadı). Yayından önce
+  telefonda: Bugün şeridinden sohbet açma, sürüklerken uygulamadan çıkma, sürükleyip bırakınca telefonu yan çevirme.

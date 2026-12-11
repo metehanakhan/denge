@@ -1,7 +1,8 @@
 # 119/apk-hareket — Mebran topu denetimi
 
 Araç: `node tools/top-denetimi.mjs --hizli` (başsız Chrome; 412×915, dokunma, Android UA, CPU yavaşlatma,
-hareket azaltma, sekme / arka plan benzetimi, döndürme, klavye). "Önce": `on/1.19` kopyası (`--kok`). "Sonra": bu dal.
+hareket azaltma, sekme / arka plan benzetimi, döndürme, klavye). "Önce": dalın çıktığı nokta (`d9548294`, `on/1.19`)
+kopyası (`--kok`). "Sonra": bu dal.
 Her denetimde ölçülen: hareket başladı mı, bitti mi; bittikten sonra top DOM'da mı, en az %60'ı ekranda mı, opaklık
 ≥ 0,9 mu, görünür mü, durum `kose` mi, köşeye en çok 2 px mi, dokunma düğmesi açık mı. Sohbet senaryolarında top
 karşılama yerinde mi (4 px).
