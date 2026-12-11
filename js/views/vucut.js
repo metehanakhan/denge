@@ -409,7 +409,7 @@ export function bolgeDetayi(id) {
   const ad = esc(r.ad.replace(/ \(.*\)/, ''));
   const g = bolgeGecmis(id);
   const olc = (birincil) => `<button type="button" class="dugme kucuk-d${birincil ? '' : ' ikincil-d'} md-olc" data-bolge="${id}">${ikon('mezura', 'k')} Ölç</button>`;
-  if (!g.length) return `<div class="md-ust"><span class="md-ad"><b>${ad}</b><span>Ölçülmedi</span></span>${olc(true)}</div>`;
+  if (!g.length) return !store.get().olcum.length ? '' : `<div class="md-ust"><span class="md-ad"><b>${ad}</b><span>Ölçülmedi</span></span>${olc(true)}</div>`;
   const son = g.at(-1), once = g.at(-2), ilk = g[0];
   const yuv = (n) => Math.round(n * 10) / 10;
   const dSon = once ? yuv(son.y - once.y) : null, dTop = g.length > 2 ? yuv(son.y - ilk.y) : null;
