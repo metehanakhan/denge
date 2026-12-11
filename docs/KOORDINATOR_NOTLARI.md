@@ -1819,3 +1819,44 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/adim — ONAY BEKLİYOR
+
+Kullanıcı (11 Aralık): "adım takibi senkronizasyonu doğru çalışsın". 1.16.2'deki gece yarısı düzeltmesi
+(`adimOku`, `adimGunluk`) yerinde; cihaz olmadan kod düzeyinde kalan kök nedenler bulundu, her biri ayrı commit.
+
+**Kök nedenler ve düzeltmeler**
+1. *Asılı çağrı eşitlemeyi kilitliyordu.* `hcSenkron` tek-uçuş kilidi söz bitince açılıyordu; eklenti çağrılarında zaman
+   aşımı yoktu. Health Connect bir kez yanıt vermezse (hizmet bağlantısı kopması, güncelleme) uygulama kapatılıp açılana
+   dek her yenileme aynı asılı söze bağlanıyordu. → `sureli()` (20 sn; izin ekranı hariç).
+2. *Sürerken gelen istek bayat sonucu alıyordu.* "Şimdi eşitle" süren eşitlemenin eski sayısını getiriyordu. → bitince
+   bir kez daha okunur; eşitlemeler sırayla birleşir, eski yanıt yenisini ezmez. Sürerken bağlantı kesilirse yazılmaz.
+3. *İzin yalnız bağlanırken kaydediliyordu.* Health Connect ayarından geri alınınca "Adım okunamadı", sonradan verilince
+   "Adım izni verilmedi" takılı kalıyordu. → Her eşitlemede `isAvailable` + `checkAuthorization`; izinsiz tür
+   sorgulanmaz.
+4. *Health Connect güncellenmeli durumu* bağlanırken "telefonda yok", bağlıyken ham İngilizce hata gösteriyordu. →
+   `hcHataMetni` sade Türkçe; kartta "Health Connect güncellenmeli"; bağlanırken Play Store.
+5. *Elle girilen gün Health Connect'in sayısını gizliyordu* (kaynak satırı yok, K8). → Elle girilen yine önceliklidir;
+   HC sayısı `g.adimHc`'de (isteğe bağlı yeni alan, göç gerekmez). Kart: "Elle girdin · Health Connect 7.400" +
+   "Onu kullan".
+6. *Yaz saati geçişinde gün kayması* (yalnız yaz saati olan ülkelerde; Türkiye'de görünmez): 24 saatlik süre dilimleri
+   geçişten sonra 23:00/01:00'de başlıyordu. → Son 7 gün saatlik dilimlerden toplanır (sorgu sayısı aynı). Ayrıca
+   geçmiş izni varken kilo okuması kapalıysa her eşitleme 365 gün sorguluyordu (düzeltildi).
+7. *Gece yarısını açık geçiren uygulama dünde kalıyordu* (gün değişimi yalnız görünürlük olayında). → Dakikada bir ve
+   odakta denetim; gün değişince Health Connect hemen okunur (`js/app.js`, küçük kanca).
+
+İncelenip sorun bulunmayanlar: manifest (`tools/android_hazirla.py`) READ_STEPS ve READ_HEALTH_DATA_HISTORY'yi
+bildiriyor, eklenti 8.14.1 bu sürümde yeterli (sürüm değişikliği önerilmiyor); toplama Health Connect'in çift sayım
+ayıklamasını kullanıyor (ham kayıt toplanmıyor); web'de eklenti yokken her şey sessiz.
+
+**Yeni arayüz (onay bekliyor):** Daha › Health Connect › "Adım tanılama" (`js/adimTani.js`, `js/hcEkran.js`): eklenti,
+Health Connect durumu, izinler tür tür, son eşitleme, bugün gece yarısından beri toplanmış + ham (kaynak kaynak),
+son 3 gün HC ↔ Kiloa, son hata, sade "Bakılacak yer" cümlesi, "Ayrıntıyı kopyala" / "Yeniden denetle". Bugün adım
+kartında "Onu kullan" hâli. CSS yalnız `/* ==== 118/adim ==== */`. Görüntüler: `docs/tasarim/onay/1.18/adim/`
+(412 px, gece/gün; `node tools/adim-tani-cekim.mjs`).
+
+**Doğrulama:** `tests/adim-senkron-yerel.test.mjs` (sahte Capacitor: zaman aşımı, yarış, izin geri alındı/verildi,
+güncellenmeli, elle öncelik, kesilme), `tests/adim-yaz-saati.test.mjs` (TZ=Europe/Berlin), `tests/adim-tani.test.mjs`,
+güncellenen `tests/adim-senkron.test.mjs`. Tam paket koordinatörde (kural gereği çalıştırılmadı).
+
+**Yayın yok** (push/etiket/APK yok).
