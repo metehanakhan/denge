@@ -315,6 +315,7 @@ async function senkron() {
     s.hc.durum = { hazir: true };
     if (durum) { s.hc.izin = durum.readAuthorized || []; s.hc.izinYaz = durum.writeAuthorized || []; }
     if (tani.adim?.hata) s.hc.sonHata = { zaman: bitis.toISOString(), ...tani.adim };
+    else if (veri.adim) delete s.hc.sonHata; // adım yeniden okundu: eski hata tanılamada "var" görünmesin
     degisen += hcBirlestir(s, veri.adim || [], veri.kilo || []);
     if (veri.adimSaatlik) hcSaatlikBirlestir(s, veri.adimSaatlik);
     if (veri.egzersiz) degisen += hv.egzersizBirlestir(s, veri.egzersiz);
