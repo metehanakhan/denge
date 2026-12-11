@@ -1819,3 +1819,23 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/hareket — ONAY BEKLİYOR
+
+- **Dal:** `118/hareket` (`on/1.18` üstünde; `on/1.18` birleştirildi, ad "Mebran" `ASISTAN_ADI`'ndan). Yayın yok.
+- **Ne değişti (yalnız top):** boşta hareket havuzu 12'den 27'ye (`js/mebraHareket.js` `HAREKETLER`; ağırlıklı rastgele,
+  art arda aynısı yok, nadir sürprizler hapşırık/dans/ışınlanma). Saate göre ifade (sabah 2–4 sn ve daha çok zıplama,
+  gece yarı inik göz kapakları, ağır süzülme, uyuklama), güne göre (su hedefi tamam ve kayıt varsa neşeli, 2 gündür öğün
+  yoksa meraklı). Dokunuş: tek dokunuş ve klavye sohbet açar (değişmedi); uzun basış gıdıklanma; sürükleme, bırakınca
+  yaylı dönüş; gıdıklanma/sürükleme sonrası 1,5 sn "oyun anı"nda dokunuş sohbet açmaz, üç hızlı dokunuşta başı döner.
+  Olaylar: su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → sevinç. Başlıkta cevaba göre gülen,
+  yumuşak, şaşkın, utangaç yüz.
+- **Ortak dosyalara kancalar:** `js/mebraEkran.js` 1 satır (`T.tepkiGoster(...)`, eski `T.antik(RUH[...])` yerine);
+  `sw.js` DOSYALAR'a `js/mebraHareket.js`; `css/app.css` sonunda `/* ==== 118/hareket ==== */` bloğu. Yeni olay yayını
+  eklenmedi (store.dinle farkı).
+- **Görüntüler:** `docs/tasarim/onay/mebra/` altında `top-uyuklama`, `top-gidiklama`, `top-yudum`, `top-sersem`,
+  `top-ruh-{uykulu,neseli,merakli}`, `top-surukle`, `baslik-{utangac,sasirdi,yumusak,gulen}` — 412 px, yalnız **gece**.
+  Gündüz teması ve kare dizileri (`kare-{yaprak,hapsir,isinlan,heyecan}-1..4`) makine yükünden 5 dakikaya sığmadı;
+  `tools/mebra-cekim.mjs`'te tanımlı, birleştirmeden sonra çekilmeli.
+- **Onay istenen:** yeni hareketlerin görünüşü, ifadeler (yanaklar, şaşkın/utangaç/yumuşak gözler), sürükleme ve
+  "oyun anı" kuralı.
