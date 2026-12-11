@@ -66,12 +66,12 @@ export const EKRANLAR = [
   { id: 'ders', hazirla: `${ac} ${sor('Bana bir şey öğret')} ${enAlt}` },
   { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
   // 1.18 (118/oyun, ONAY BEKLİYOR): oyun sorusu, cevap geri bildirimi, tur sonu skoru, meydan okuma, kutu nefesi, yürüyüş molası
-  { id: 'oyun-soru', hazirla: `${ac} ${sor('Kalori oyunu oynayalım', 5000)} ${enAlt}` },
-  { id: 'oyun-geri-bildirim', hazirla: `${ac} ${sor('Kalori oyunu oynayalım', 5000)} { const b = ${sonKart('.mb-oy-secenek:not(:disabled)')}; b[0]?.click(); } ${ms(5000)} ${enAlt}` },
-  { id: 'oyun-sonu', hazirla: `${ac} ${sor('Mit testi', 5000)} for (let i = 0; i < 5; i++) { const b = ${sonKart('.mb-oy-secenek:not(:disabled)')}; b[i % 2]?.click(); ${ms(5000)} } ${ms(800)} ${enAlt}` },
-  { id: 'meydan', hazirla: `${ac} ${sor('Meydan okuma', 5000)} { const b = ${sonKart('.mb-w-meydan .mb-w-ana')}; b[b.length - 1]?.click(); } ${ms(5000)} ${enAlt}` },
-  { id: 'nefes', hazirla: `${ac} ${sor('Stresliyim, nefes', 5000)} ${enAlt} { const b = ${sonKart('.mb-w-nefes .mb-w-ana')}; b[b.length - 1]?.click(); } ${dondur(2300)}` },
-  { id: 'mola', hazirla: `${ac} ${sor('5 dakikalık yürüyüş molası', 5000)} ${enAlt}` },
+  { id: 'oyun-soru', hazirla: `${ac} ${sor('Kalori oyunu oynayalım', 8000)} ${enAlt}` },
+  { id: 'oyun-geri-bildirim', hazirla: `${ac} ${sor('Kalori oyunu oynayalım', 8000)} { const b = ${sonKart('.mb-oy-secenek:not(:disabled)')}; b[0]?.click(); } ${ms(8000)} ${enAlt}` },
+  { id: 'oyun-sonu', hazirla: `${ac} ${sor('Mit testi', 8000)} for (let i = 0; i < 5; i++) { const b = ${sonKart('.mb-oy-secenek:not(:disabled)')}; b[i % 2]?.click(); ${ms(8000)} } ${ms(800)} ${enAlt}` },
+  { id: 'meydan', hazirla: `${ac} ${sor('Meydan okuma', 8000)} { const b = ${sonKart('.mb-w-meydan .mb-w-ana')}; b[b.length - 1]?.click(); } ${ms(8000)} ${enAlt}` },
+  { id: 'nefes', hazirla: `${ac} ${sor('Stresliyim, nefes', 8000)} ${enAlt} { const b = ${sonKart('.mb-w-nefes .mb-w-ana')}; b[b.length - 1]?.click(); } ${dondur(2300)}` },
+  { id: 'mola', hazirla: `${ac} ${sor('5 dakikalık yürüyüş molası', 8000)} ${enAlt}` },
   // 118/eylem (ONAY BEKLİYOR): uygulama asistanı eylemleri; onay kartı, uygulandı + Geri al, tema değişimi, uyarılı silme
   { id: 'eylem-su-onay', hazirla: `${ac} ${sor('2 bardak su ekle')} ${enAlt}` },
   { id: 'eylem-uygulandi', hazirla: `${ac} ${sor('2 bardak su ekle')} document.querySelector('.mb-w-ey .mb-w-ana')?.click(); ${ms(1200)} ${enAlt}` },

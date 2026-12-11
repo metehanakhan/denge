@@ -27,7 +27,7 @@ const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 export const SINIR = { gorulen: 40, mit: 50, biten: 10 };
 const sonEkle = (l = [], yeni = [], n = SINIR.gorulen) => [...(l || []).filter((x) => !yeni.includes(x)), ...yeni].slice(-n);
 
-export const TUR_ADI = { kalori: 'Hangisi daha kalorili?', mit: 'Doğru mu, yanlış mı?', porsiyon: 'Porsiyon tahmini', gun: 'Günün sorusu' };
+export const TUR_ADI = { kalori: 'Kalori oyunu', mit: 'Doğru mu, yanlış mı?', porsiyon: 'Porsiyon tahmini', gun: 'Günün sorusu' };
 export const SORU_SAYISI = { kalori: 5, mit: 5, porsiyon: 5, gun: 1 };
 export const PUAN_SORU = { kalori: 1, mit: 1, porsiyon: 3, gun: 1 }; // bir sorunun en yüksek puanı
 export const maksPuan = (tur) => SORU_SAYISI[tur] * PUAN_SORU[tur];
@@ -235,7 +235,7 @@ export function soruGorunumu(aktif) {
   if (!q) return null;
   if (aktif.tur === 'kalori') {
     const a = kaloriKalemi(q.a), b = kaloriKalemi(q.b);
-    return { metin: `Hangisinin bir porsiyonu daha kalorili? ${a.ad} (${kucukHarf(a.por)}) ya da ${b.ad} (${kucukHarf(b.por)}).`, soru: 'Hangisi daha kalorili?', secenekler: [a, b].map((x) => ({ m: x.ad, alt: buyukBas(x.por), d: x.id })), zorluk: q.z };
+    return { metin: `Hangisinin bir porsiyonu daha kalorili? Bir yanda ${a.ad}, ${kucukHarf(a.por)}; öbür yanda ${b.ad}, ${kucukHarf(b.por)}.`, soru: 'Bir porsiyonu hangisinin daha kalorili?', secenekler: [a, b].map((x) => ({ m: x.ad, alt: buyukBas(x.por), d: x.id })), zorluk: q.z };
   }
   if (aktif.tur === 'mit' || aktif.tur === 'gun') {
     const m = mitBul(q.m);
