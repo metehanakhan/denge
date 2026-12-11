@@ -1,5 +1,12 @@
 # 119/ilerleme — ara notu (mola, 11 Aralık)
 
+**Devamda tamamlandı:**
+- Kelime bütçesi sekme sekme koşuldu: Kilo aşımı düzeltildi (4235405f), diğer sekmeler tamam.
+- Taşma denetiminde taşma yok.
+- Hikâye taşma denetimi yük altında zaman aşımına düştü, sonuç yok.
+- KOORDINATOR_NOTLARI'na "119/ilerleme — ONAY BEKLİYOR" notu yazıldı.
+Aşağıdaki not molanın anındaki durumdur.
+
 Dal `119/ilerleme` (`on/1.19` üstünde). Push, etiket, sürüm ve APK yok. Çalışma ağacı temiz, her şey commit'li
 (09b808ef, 72d2f7aa, e72f3d59).
 
