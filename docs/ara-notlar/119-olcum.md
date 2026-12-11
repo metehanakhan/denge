@@ -37,7 +37,7 @@ Dal `119/olcum` (`on/1.19`'dan). Yayın yok: push, etiket, sürüm, APK yapılma
 - 360 px SONRA görüntüleri çekilmedi (`--genislik 360 --profil demo`, `olculer` ve `giris`).
 - `KOORDINATOR_NOTLARI.md` sonuna "119/olcum — ONAY BEKLİYOR" notu henüz yazılmadı.
 
-## Sıradaki adımlar
+## Sıradaki adımlar (devamda tamamlandı: görüntüler, kapılar, koordinatör notu)
 
 1. ÖNCE `liste` ve 360 px SONRA görüntülerini çek.
 2. Kapıları tek tek, `timeout` ile çalıştır:
