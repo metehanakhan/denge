@@ -138,7 +138,7 @@ export function render(kok) {
         ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
   } else {
-    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hedefin ${sayi(pl.hedef)} kcal. Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal (bununla formülün ortası).` : 'Hedef şimdilik formülle hesaplanıyor.';
+    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal.` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>
