@@ -3608,3 +3608,24 @@ body.mebra-acik { overflow: hidden; }
 .ds-tema-sec + .ds-satir { border-top: 1px solid var(--ince); }
 .ds-uyari .dugme.tehlike { margin-top: var(--b-3); }
 @media (prefers-reduced-motion: reduce) { .mbr-sor, .mbr-cip, .ds-tema-sec button { transition: none; } .mbr-sor:active, .mbr-cip:active { transform: none; } }
+/* ---------- Bugün: asistan şeridi (selamın hemen altında) ---------- */
+.mbr-serit { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--b-2) var(--b-3); padding: 10px 10px 10px 8px; border-radius: var(--r-3);
+  border: 1px solid rgb(184 155 255 / .2);
+  background: radial-gradient(120% 140% at 0% 50%, rgb(255 122 92 / .14), rgb(255 122 92 / 0) 55%), radial-gradient(120% 140% at 100% 50%, rgb(140 75 255 / .16), rgb(140 75 255 / 0) 60%), var(--yuzey); }
+:root[data-tema="acik"] .mbr-serit { border-color: rgb(124 76 232 / .14); box-shadow: var(--kart-golge);
+  background: radial-gradient(120% 140% at 0% 50%, rgb(255 107 74 / .08), rgb(255 107 74 / 0) 55%), radial-gradient(120% 140% at 100% 50%, rgb(124 76 232 / .09), rgb(124 76 232 / 0) 60%), #FFFFFF; }
+.mbr-serit-kure { flex: none; display: grid; place-items: center; width: var(--dokun); height: var(--dokun); padding: 0; border: 0; border-radius: 50%; background: none; }
+.mbr-serit-kure .mbr-kure { --boy: 36px; }
+.mbr-serit-metin { flex: 1 1 0; min-width: 0; display: grid; gap: 1px; line-height: 1.3; }
+.mbr-serit-metin b { min-height: 1.3em; font-size: var(--y-12); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--metin-2); }
+.mbr-serit-metin span { font-size: var(--y-16); font-weight: 650; color: var(--metin-guclu); }
+.mbr-serit .mbr-cip { flex: 0 1 auto; max-width: 52%; margin-left: auto; padding-block: 8px; }
+/* Dar ekranda (≤ 380 px) hazır soru ikinci satıra, kürenin hizasından başlar; cümle tek satırda kalır */
+@media (max-width: 380px) { .mbr-serit { flex-wrap: wrap; } .mbr-serit .mbr-cip { max-width: none; margin-left: 56px; } }
+/* Bölüm başlığındaki "tümü / grafik" bağlantısı: yazı yerine ok (Bugün kelime bütçesi); dokunma hedefi 44 px */
+.bas-git { width: var(--dokun); height: var(--dokun); margin: -10px -8px -10px 0; display: inline-grid; place-items: center; color: var(--metin-2); text-decoration: none; }
+.bolum-ust:has(> .bas-git) { align-items: center; }
+/* Sekmelerde bağlama uygun "sor" girişi: kartın altında ya da sekmenin başında tek hap */
+.mbr-ek { display: flex; flex-wrap: wrap; gap: var(--b-2); margin-top: var(--b-3); }
+.ilerleme-panel > .mbr-ek { margin-top: 0; }
+.manken-kart .mbr-ek { justify-content: center; }

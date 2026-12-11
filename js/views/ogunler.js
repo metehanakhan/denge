@@ -12,6 +12,7 @@ import { ogunKopyala } from '../sayfalar.js';
 import { ogrenmeHaftasi, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
 import { soru, turKontrol, ipucuSec, ipucuHtml, ipucuKapat, makroEtiket, OGRENME_NOTU } from '../tur.js';
 import { FOODS } from '../foods.js';
+import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
 import { planSlotu, planiKaydet, slotOzet, slotKcal, haftalikMenuAc, kutuphaneAc } from '../haftalikEkran.js';
@@ -158,6 +159,7 @@ export function render(kok) {
         <button class="dugme ikincil-d esnek" data-haftalik>${ikon('liste', 'k')} Haftalık menü</button>
         <button class="dugme ikincil-d esnek" data-kutuphane>${ikon('kitap', 'k')} Hafif tarifler</button>
       </div>
+      <div class="mbr-ek">${(() => { const h = new Date().getHours(); const q = h < 11 ? 'Kahvaltıya ne yesem?' : h < 15 ? 'Öğleye ne yesem?' : 'Akşama ne yesem?'; return sorDugmesi(q, { metin: q }); })()}</div>
     </section>`;
 
   const oneriler = yemekOnerileri({ kalan: ogrenme ? Math.max(kalan, 500) : kalan, proteinAcik: t.p < pl.protein * 0.6, ogun: aktifOneri, tarih, disarida });

@@ -9,6 +9,9 @@ import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezu
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler, gunEtiketi } from '../charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from '../charts.js';
 import { kiloOzeti, kaloriBandi, ogrenmeHaftasi } from '../calc.js';
+import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
+// 118/tema: alt sekmeye göre asistana hazır soru (asistanın tanıdığı kalıplar, js/mebra.js ORNEKLER)
+export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
 import { tartiAc } from '../sayfalar.js';
 import { soru, turKontrol } from '../tur.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
@@ -286,7 +289,7 @@ export function render(kok) {
     beden: `<section class="kart" data-beden-gecmis hidden><div class="kart-bas">${ikon('aski')}<h2>Beden geçmişi</h2><button class="metin-dugme sag" data-beden-ac>Asistan</button></div><div data-beden-gecmis-ic></div></section>`,
     hareket: hareketKart,
   };
-  kok.innerHTML = `${sekmeCubugu(sekme)}<div class="izgara iki ilerleme-panel" id="il-panel" role="tabpanel" aria-labelledby="il-sekme-${sekme}" data-ilerleme-panel="${sekme}">${sekmeIcerigi(sekme, kartlar)}</div>`;
+  kok.innerHTML = `${sekmeCubugu(sekme)}<div class="izgara iki ilerleme-panel" id="il-panel" role="tabpanel" aria-labelledby="il-sekme-${sekme}" data-ilerleme-panel="${sekme}"><div class="mbr-ek genis">${(() => { const q = kayit && sekme === 'vucut' ? 'Nasıl ölçerim?' : SEKME_SORUSU[sekme] || SEKME_SORUSU.ozet; return sorDugmesi(q, { metin: q }); })()}</div>${sekmeIcerigi(sekme, kartlar)}</div>`;
   // Yapışkan sekme çubuğu başlığın hemen altında durur (başlık yüksekliği güvenli alana göre değişir)
   const ub = document.querySelector('.ust-bar');
   if (ub && kok.style?.setProperty) kok.style.setProperty('--sekme-ust', `${ub.offsetHeight}px`);

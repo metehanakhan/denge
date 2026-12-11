@@ -53,7 +53,7 @@ for (const tema of TEMA) for (const g of GENISLIK) {
     await boyut(g, YUKSEKLIK[g], 2, true);
     await git(`/?hazirla=${++n}#/daha`); await bekle(300);
     await profilYukle(js, e.profil, tema === 'gece' ? 'koyu' : 'acik');
-    await js(`const { store } = await import('/js/store.js'); store.sessiz((s) => { s.mebra = { ...(s.mebra || {}), ipucuKapali: false, ipucu: { gun: '2999-01-01', n: 99, son: Date.now() } }; }); return true;`);
+    await js(`const { store, anahtar } = await import('/js/store.js'); const a = anahtar(); store.sessiz((s) => { s.mebra = { ...(s.mebra || {}), ipucuKapali: false, ipucu: { gun: a, n: 99, son: Date.now() } }; }); return true;`);
     await git(`/?c=${++n}#/${e.rota}`); await bekle(1200);
     try { await js(SAKIN); } catch (x) { denetim.push(`${e.id} ${tema} ${g}: sakin ${x.message}`); }
     if (e.hazirla) { try { await js(e.hazirla); } catch (x) { denetim.push(`${e.id} ${tema} ${g}: hazırlık ${x.message}`); } }
