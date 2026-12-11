@@ -81,7 +81,7 @@ const MEKAN_KALIP = [
   ['esnaf', /(^| )(esnaf|lokanta|ev yemekleri)/],
   ['fastfood', /(^| )(fast ?food|fastfood|burgerci|hamburgerci|pizzaci|pizzeria|mcdonald|burger king)/],
   ['balikci', /(^| )(balikci|balik restoran|balik lokanta)/],
-  ['kafe', /(^| )(kafe|cafe|kahveci|pastane|patisserie)/],
+  ['kafe', /(^| )(kafe(?!in)|cafe|kahveci|pastane|patisserie)/],
   ['donerci', /(^| )(donerci|durumcu)/],
 ];
 // Mekân sorulduktan sonra tek kelimelik cevap ("balık", "pide") da yeter
