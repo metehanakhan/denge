@@ -68,6 +68,12 @@ Kural: teşhis yok, ilaç/doz/takviye önerisi yok, kullanıcının sonucu yorum
 ## Kaynağı olmayan ya da kullanılmayan bilgiler
 - **Hızlı ve açıklanamayan kilo artışı / şişlik:** belirli bir kılavuz açılamadı. Cevapta kaynak satırı "Genel bilgi; belirli
   bir kılavuz değil" diye dürüstçe yazılır ve yalnız "hekime görün" denir; sayı verilmez.
+- **Kronik hastalıkta başlamak:** "İnsülin ya da şeker düşürücü ilaçla yemeği azaltmak şekeri düşürebilir, doz
+  ayarı gerekebilir" bilgisi ADA Standartlarının (hipoglisemi bölümü) genel içeriğidir; bu araştırmada metni açılmadı.
+  Uygulamanın kendi kuralı da aynı yönde (`calc.js` Y2: insülinde en çok "Dengeli" hız). "Diyetisyenle konuş" önerisi
+  için ADA 2025 Bölüm 5'in tam ifadesi doğrulanamadı; asistan bunu kaynak göstermeden genel öneri olarak söyler.
+- **Düzenli ilaç kullanırken:** "kilo verdikçe doz değişebilir, ilacını kendi başına kesme" genel bilgidir; kartta
+  kaynak "Genel bilgi; belirli bir kılavuz değil" diye yazılır.
 - **Göğüs ağrısı, nefes darlığı, bayılma:** sayı ya da tanı yok; yalnız "beklemeden 112" yönlendirmesi (112: İçişleri 2021).
 - **Doğrulanamayanlar (kullanılmadı):** TÜBER 2022 bel eşikleri tablosu, WHO 2008 bel raporu sayıları, WHO ferritin
   eşikleri, FIB-4 sayısal eşikleri, ESH 2023 ev ölçüm tablosu, TEMD Diyabet kılavuzu 2024/2025 tarama önerisi,
