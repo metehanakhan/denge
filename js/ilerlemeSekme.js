@@ -80,7 +80,7 @@ export function kiloOzetCiz(kok, s = store.get(), bugun = anahtar()) {
   const el = kok.querySelector?.('[data-ozet-noktalar]');
   if (!el) return;
   const kOz = kiloOzeti(s, { bugun });
-  if (kOz?.ilkHafta) grafikYerlestir(el, (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 44, etiket: kiloMetinleri(kOz).etiket }));
+  if (kOz?.ilkHafta) grafikYerlestir(el, (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 52, etiket: kiloMetinleri(kOz).etiket, renk: 'var(--mezura-kenar)' }));
 }
 
 // ---------- Özet: hedefe yolculuk (Y-01) ----------

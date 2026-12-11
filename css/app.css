@@ -4140,7 +4140,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ilg-hafta { display: block; width: 100%; height: 22px; margin-top: auto; padding-top: var(--b-2); box-sizing: content-box; }
 .ilg-hc { opacity: .9; transform-box: fill-box; transform-origin: 50% 100%; animation: ilg-yuksel 420ms cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
 .ilg-hc.bos { fill: var(--metin); opacity: .14; }
-.bu-hafta .uclu-ist > div:nth-child(1) .ilg-hc:not(.bos) { fill: var(--vurgu-yazi); }
+.bu-hafta .uclu-ist > div:nth-child(1) .ilg-hc:not(.bos) { fill: var(--mercan); }
 .bu-hafta .uclu-ist > div:nth-child(2) .ilg-hc:not(.bos) { fill: var(--nane); }
 @keyframes ilg-yuksel { from { transform: scaleY(0); } }
 .bh-gunler { display: flex; gap: 3px; margin-top: auto; padding-top: var(--b-2); height: 22px; align-items: flex-end; box-sizing: content-box; }

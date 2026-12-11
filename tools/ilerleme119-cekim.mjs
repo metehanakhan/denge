@@ -12,7 +12,8 @@ import { profilYukle } from './profiller.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sTema, sGenislik, sProfil, sSekme, sCikti, sOlcek] = ['tema', 'genislik', 'profil', 'sekme', 'cikti', 'olcek'].map(bayrak);
+// --kok: başka bir kopyadan çek (ÖNCE görüntüleri için: git archive on/1.19 ile açılmış klasör)
+const [sTema, sGenislik, sProfil, sSekme, sCikti, sOlcek, sKok] = ['tema', 'genislik', 'profil', 'sekme', 'cikti', 'olcek', 'kok'].map(bayrak);
 const [evre] = argv;
 if (!['once', 'sonra'].includes(evre)) { console.error('Kullanım: node tools/ilerleme119-cekim.mjs <once|sonra> [--profil a,b] [--sekme ozet,kilo]'); process.exit(2); }
 const CIKTI = sCikti ? resolve(sCikti) : join(KOK, 'docs', 'tasarim', 'onay', '119-ilerleme');
@@ -24,7 +25,7 @@ const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);
 const OLCEK = Number(sOlcek || 1);
 const ms = (n) => `await new Promise((r) => setTimeout(r, ${n}));`;
 
-const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 1 });
+const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 1, ...(sKok ? { kok: resolve(sKok) } : {}) });
 const { js, git, boyut, kapat } = t;
 let n = 0, sayi = 0;
 const denetim = [];

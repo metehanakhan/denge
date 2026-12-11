@@ -305,7 +305,7 @@ export function render(kok) {
   const cipKaydir = () => { const c = kok.querySelector('[data-olcu-cipler] [aria-pressed="true"]'), sira = c?.parentElement; if (c && sira && sira.offsetParent) sira.scrollLeft = c.offsetLeft - sira.offsetLeft - 16; };
   cipKaydir();
   const y = (sel, fn) => grafikYerlestir(kok.querySelector(sel), fn);
-  if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 72, etiket: kMet.etiket }));
+  if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 72, etiket: kMet.etiket, renk: 'var(--mezura-kenar)' }));
   else y('[data-kilo-grafik]', (w) => kiloTrendGrafigi({ tartilar: kNok, koridor: kor, trend: kOz?.noktalar.map((x) => ({ t: x.t, y: x.trend })), yAralik: kOz?.yAralik, hedef: hedefK,
     baslangic: kp.bas, bitis: kp.bit, sonEtiket: kp.bit === bugun ? 'Bugün' : null, genislik: w, yukseklik: 216, etiket: kiloAriaOzeti(kNok, kDurum), bos: 'İki tartıdan sonra çizgi burada belirir.' }));
   // 119/ilerleme: kalori günlük çubuklarla (eğri yerine); 14 günün her biri bir yuva, kayıtsız gün tabanda kısa çizgi.
