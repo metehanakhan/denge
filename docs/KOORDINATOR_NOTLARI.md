@@ -1819,3 +1819,11 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
   "menemen yapmayı öğret" tarifi açar.
 - **Kapılar:** birim 852/852 + sira2 7/7 + sira4 6/6; kelime bütçesi tamam; hamile taraması temiz; taşma (hızlı) yok;
   duman 28/28; hikâye 1770 kart sorunsuz. Tam (tüm genişlik) taşma denetimi çalıştırılmadı.
+
+### 118/eylem — ONAY BEKLİYOR (11 Aralık; dal `118/eylem`, `on/1.18` üstünde; push / etiket / APK / sürüm değişikliği yok)
+
+- **Ne:** Asistan artık uygulamada iş yapar: su, tartı, ölçü, öğün (kopya, şablon, favori, son ekleneni sil, taşı), ayarlar (tema, hatırlatmalar, bardak, su hedefi), oruç, her ekrana ve Araçlar alt sayfalarına gezinme, toplu sorgular. Ayrıntı `docs/tasarim/MEBRA.md` §11.
+- **Kural:** Veri değiştiren her eylem önce onay kartı (`eylemOnay`: önce → sonra, Onayla / Vazgeç); kendi başına yazmaz. Uygulandıktan sonra "Geri al" (yalnız son eylem, sohbet kapanana dek). Silmede düğme "Sil" ve ek uyarı penceresi. Hedef kilo, kalori, açık ve hız değişmez; profil formuna götürür. Kayıt modunda oruç başlamaz. Sınır dışı değer (tartı 30–350 kg, su tek seferde ≤ 3 L, ölçü 25–200 cm, bardak 100–750 ml, su hedefi 500 ml–8 L) kart getirmez.
+- **Onay görüntüleri (412, iki tema):** `docs/tasarim/onay/mebra/eylem-su-onay-412-{gece,gun}.png`, `eylem-uygulandi-…`, `eylem-tema-…`, `eylem-sil-…`, `eylem-git-…`.
+- **Testler:** `tests/mebra-eylem.test.mjs` 28/28 (208 cümle, 23 eylem). İlgili Mebra testleri 93/93; sw.js/kart/css'e bakan diğer testler 254 testten 253'ü geçiyor; kalan C8 (denetim8-2c, tartı ekseni etiketi 112,8 / 113,x) bu dalın dokunmadığı grafik kodunda, tarih kaynaklı görünüyor.
+- **Açık:** Tartı alt sınırı tartı formuyla aynı olsun diye 30 kg (görevde 25). "Hareket azaltma" uygulamada ayar değil (telefon ayarı izleniyor); asistan bunu söyleyip Görünüm'e götürür. Health Connect'e su yazımı geri alınamadığı için eylemle yapılmıyor.

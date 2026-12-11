@@ -65,6 +65,12 @@ export const EKRANLAR = [
   // 1.17 (ONAY BEKLİYOR): mini ders; kısa özet ve kart, "Devamı" ile kalan cümleler ve "Bugün dene"
   { id: 'ders', hazirla: `${ac} ${sor('Bana bir şey öğret')} ${enAlt}` },
   { id: 'ders-devam', hazirla: `${ac} ${sor('Tuz dersi')} { const b = document.querySelector('.mb-w-ders .mb-w-ikinci'); b?.click(); } ${ms(3500)} ${enAlt}` },
+  // 118/eylem (ONAY BEKLİYOR): uygulama asistanı eylemleri; onay kartı, uygulandı + Geri al, tema değişimi, uyarılı silme
+  { id: 'eylem-su-onay', hazirla: `${ac} ${sor('2 bardak su ekle')} ${enAlt}` },
+  { id: 'eylem-uygulandi', hazirla: `${ac} ${sor('2 bardak su ekle')} document.querySelector('.mb-w-ey .mb-w-ana')?.click(); ${ms(1200)} ${enAlt}` },
+  { id: 'eylem-tema', hazirla: `${ac} { const g = document.querySelector('[data-mb-soru]'); g.value = document.documentElement.dataset.tema === 'acik' ? 'Koyu temaya geç' : 'Açık temaya geç'; g.dispatchEvent(new Event('input', { bubbles: true })); } document.querySelector('[data-mb-gonder]').click(); ${ms(4500)} ${enAlt}` },
+  { id: 'eylem-sil', hazirla: `${ac} ${sor('Dünkü tartıyı sil')} ${enAlt}` },
+  { id: 'eylem-git', hazirla: `${ac} ${sor('Hedefimi değiştir')} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
