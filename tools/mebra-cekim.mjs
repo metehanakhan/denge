@@ -26,6 +26,8 @@ const enAlt = `{ const a = document.querySelector('.mb-akis'); a.scrollTop = a.s
 const sonKart = (sec) => `document.querySelectorAll('.mb-akis ${sec}')`;
 // Tur: hareket azaltılmış gibi atlanır (köşeye hemen), yoksa ilk açılış turu biter
 const kose = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 60 && T.T.durum !== 'kose'; i++) ${ms(100)} }`;
+// 118/hareket: köşedeki topu boşta oyunlardan alıkoy (mesgul), oynayanı bitir, ipucu balonunu gizle; blok açık kalır
+const topSabit = `{ const T = await import('/js/mebraTop.js'); T.T.mesgul = true; for (let i = 0; i < 60 && T.oynuyor(); i++) ${ms(100)} T.ipucuGizle(); T.suzmeDur();`;
 
 export const EKRANLAR = [
   { id: 'top-bugun', hazirla: `${kose} ${ms(400)} document.querySelector('.mb-ipucu')?.setAttribute('hidden', ''); document.querySelector('.mb-ipucu')?.classList.remove('gor');` },
@@ -76,6 +78,17 @@ export const EKRANLAR = [
   { id: 'eylem-tema', hazirla: `${ac} { const g = document.querySelector('[data-mb-soru]'); g.value = document.documentElement.dataset.tema === 'acik' ? 'Koyu temaya geç' : 'Açık temaya geç'; g.dispatchEvent(new Event('input', { bubbles: true })); } document.querySelector('[data-mb-gonder]').click(); ${ms(4500)} ${enAlt}` },
   { id: 'eylem-sil', hazirla: `${ac} ${sor('Dünkü tartıyı sil')} ${enAlt}` },
   { id: 'eylem-git', hazirla: `${ac} ${sor('Hedefimi değiştir')} ${enAlt}` },
+  // 118/sorular (ONAY BEKLİYOR): hazır soru rehberi; konu kartları (son sorduklarımla), konu içi liste, takip çipleri
+  { id: 'sorular-kategoriler', hazirla: `${ac} ${sor('Şaka yap', 7000)} ${sor('Bugün ne yapayım?', 7000)} document.querySelector('[data-mb-sorular]')?.click(); ${ms(900)}` },
+  { id: 'sorular-liste', hazirla: `${ac} document.querySelector('[data-mb-sorular]')?.click(); ${ms(700)} document.querySelector('[data-rh-kat="yemek"]')?.click(); ${ms(1200)}` },
+  { id: 'sorular-takip', hazirla: `${ac} document.querySelector('[data-rh-giris]')?.click(); ${ms(700)} document.querySelector('[data-rh-kat="hesap"]')?.click(); ${ms(800)} document.querySelector('.mb-rh-soru')?.click(); ${ms(6000)} ${enAlt}` },
+  // 118/hareket (ONAY BEKLİYOR): topun ifadeleri, ruh hâli, sürükleme anı; başlıktaki topun yeni ifadeleri;
+  // hareketlerden kare dizileri (aynı hareketin 4 anı: %20, %45, %65, %85)
+  ...[['uyuklama', 'uyku'], ['gidiklama', 'gulen'], ['yudum', 'yudum'], ['sersem', 'sersem']].map(([id, y]) => ({ id: `top-${id}`, hazirla: `${kose} ${topSabit} T.ifade('${y}', 60000); } ${ms(500)}` })),
+  ...['uykulu', 'neseli', 'merakli'].map((r) => ({ id: `top-ruh-${r}`, hazirla: `${kose} ${topSabit} const o = T.ogeler().top; o.dataset.ruh = '${r}'; new MutationObserver(() => { if (o.dataset.ruh !== '${r}') o.dataset.ruh = '${r}'; }).observe(o, { attributes: true, attributeFilter: ['data-ruh'] }); } ${ms(500)}` })),
+  { id: 'top-surukle', hazirla: `${kose} ${topSabit} T.T.durum = 'surukle'; T.ogeler().top.classList.add('tutuldu'); T.ifade('sasirdi', 60000); T.yerlestir(180, 430, 1.1); T.bak(-5, -4); } ${ms(500)}` },
+  ...['utangac', 'sasirdi', 'yumusak', 'gulen'].map((y) => ({ id: `baslik-${y}`, hazirla: `${ac} { const T = await import('/js/mebraTop.js'); T.T.mesgul = true; T.ifade('${y}', 60000); } ${ms(600)}` })),
+  ...['yaprak', 'hapsir', 'isinlan', 'heyecan'].flatMap((m) => [0.2, 0.45, 0.65, 0.85].map((f, i) => ({ id: `kare-${m}-${i + 1}`, hazirla: `${kose} ${topSabit} T.antik('${m}'); document.getAnimations().forEach((a) => { a.pause(); const d = a.effect.getComputedTiming().duration; if (Number.isFinite(d)) a.currentTime = d * ${f}; }); } ${ms(300)}` }))),
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
@@ -89,7 +102,7 @@ let n = 0, sayi = 0;
 const denetim = [];
 for (const tema of TEMA) for (const g of GENISLIK) {
   for (const e of ekranlar) {
-    if (g !== 412 && !sGenislik && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun'].includes(e.id)) continue; // dar ekranda varsayılan birkaçı; --genislik 360 hepsini çeker
+    if (g !== 412 && !sGenislik && !['karsilama', 'cevap', 'tarif-malzeme', 'top-bugun', 'sorular-kategoriler', 'sorular-liste', 'sorular-takip'].includes(e.id)) continue; // dar ekranda varsayılan birkaçı; --genislik 360 hepsini çeker
     await boyut(g, YUKSEKLIK[g], 2, true);
     await git(`/?hazirla=${++n}#/daha`); await bekle(300);
     await profilYukle(js, 'demo', tema === 'gece' ? 'koyu' : 'acik');

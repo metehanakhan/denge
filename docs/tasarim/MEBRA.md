@@ -27,6 +27,19 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
 - **Açılış:** top rastgele bir yoldan kartları dolaşır ve köşeye yerleşir. Hareket azaltılmışsa doğrudan köşededir.
 - **Boştayken:** 2–5 saniyede bir rastgele hareket yapar (dön, zıpla, takla, yuvarlan, sekiz, gezinti…). Aynı hareket
   üst üste gelmez. Kullanıcı hareketin çok ve rastgele olmasını istedi.
+- **1.18 hareket (ONAY BEKLİYOR):** havuz 27 hareket (`js/mebraHareket.js` `HAREKETLER`): eskilere ek olarak saklanıp
+  bakma, kartlardan sekme, uzanma, jöle, merak, bakınma, uyuklama (yalnız 23–06), esneme, heyecan, sarmal, yaprak,
+  kalp atışı, göz devirme; nadir sürprizler hapşırık, dans, ışınlanma. Seçim ağırlıklı rastgele.
+  - **Saat ve gün:** sabah enerjik (2–4 sn), gece uykulu (yarı inik göz kapakları, ağır süzülme); su hedefi tamam ve
+    kayıt varsa neşeli; 2 gündür öğün yoksa meraklı bakış (`data-ruh`). Veri yalnız okunur.
+  - **Dokunuş:** tek dokunuş ve klavye sohbeti açar. Uzun basış (≥ 450 ms) gıdıklanma. Sürüklenir, bırakınca
+    parmağın hızıyla yaylı dönüşle köşesine oturur. Gıdıklanma ya da sürüklemeden sonraki 1,5 sn'de dokunuş sohbet
+    açmaz; üç hızlı dokunuşta başı döner.
+  - **Olaylar:** su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → kısa sevinç (`store.dinle` farkı;
+    sohbet açıkken yok).
+  - **Başlıkta:** cevabın `tepki`si ve niyetine göre gülen, yumuşak (ciddi konu, gövde kıpırdamaz), şaşkın
+    (anlaşılmayan), utangaç (teşekkür, iltifat) yüz (`data-ifade`).
+  - Hareket azaltılmışsa bunların hiçbiri yok; top durağan.
 - **İpucu balonu:** gerçek veriden kısa öneriler gösterir ("Kahvaltını yazmayı unutma"); cümleler 6,5 saniyede bir döner
   ve liste bitince balon kaybolur. Günlük sayı ve aralık `IPUCU_GUN` / `IPUCU_ARA_DK` ile sınırlıdır. Kapatılabilir
   (`s.mebra.ipucuKapali`).
@@ -230,7 +243,33 @@ Testler: `tests/mebra-eylem.test.mjs` (208 cümle, 23 eylem).
   H&M'de ne giyerim" beden motoru, "hedef kilom 60" kilo hedefi.
 - Onay görüntüleri: `eylem-su-onay`, `eylem-uygulandi`, `eylem-tema`, `eylem-sil`, `eylem-git` (`tools/mebra-cekim.mjs`).
 
-## 12. Diyetisyen görüşmesi (dal `118/diyetisyen`, ONAY BEKLİYOR)
+## 12. Hazır soru rehberi (1.18, dal `118/sorular`, ONAY BEKLİYOR)
+
+Kullanıcı isteği (11 Aralık): "Kullanıcı ne sorayım diye düşünmesin, tıklayıp tıklayıp cevaplarını alsın."
+
+- **Veri:** `js/mebraSorular.js` (saf). 12 konu, 171 soru: Bugün ve ilerleme, Yemek ve kalori, Tarifler ve menü,
+  Dışarıda yemek, Kilo ve tartı, Ölçü ve beden, Su-adım-hareket, Sağlık bilgisi, Hesaplar ve formüller, Uygulamayı
+  kullanma, Oyunlar ve dersler, "<asistan adı> hakkında" (ad `ASISTAN_ADI`'dan). Her soru `{ m, n, t, k? }`: metin, `anla()`'nın
+  bulması gereken niyet, 3 takip sorusu, koşul.
+- **Koşullar:** `kilo` kayıt modunda (hamilelik / emzirme) gizli; kilo verme odaklı sorular ile cevabı kayıt moduna
+  henüz uymayanlar ("Neler yapabilirsin?", Ayarlar cevabı, öğrenme haftası). `olcu` ölçü girildiyse; `tarti`, `aksam`,
+  `sabah` da hazır. Kayıt modunda 146 soru görünür.
+- **Arayüz:** `js/mebraRehber.js`. Yazma alanının solunda "Sorular" düğmesi → alttan açılan sayfa: "Son sorduklarım"
+  (en çok 4, "Tümü"), "En çok sorduklarım" kartı (en az iki kez sorulan üç soru olunca), 2 sütun konu kartları (simge,
+  ad, soru sayısı) → konu içi liste. Soruya dokununca sayfa kapanır, soru sohbete gider. Cevabın ardından o sorunun
+  takipleri çip olur; cevabın kendi çipleriyle birleşir, tekrar etmez, en çok 6. Karşılamada "Ne sorabilirim?" girişi.
+  Geri tuşu ve Esc yalnız sayfayı kapatır; perdeye dokunmak da kapatır. Hareket azaltılmışsa kayma yok.
+- **Kayıt:** `s.mebra.sorular = { son: [en çok 8 metin], say: { metin: n } (en çok 30) }`. Yalnız hazır sorular sayılır.
+- **Yeni konu:** başka modüller `kategoriEkle({ id, ad, simge, sorular, once })` ile ekler; aynı id'ye sorular sona,
+  tekrarsız eklenir. Simge `js/mebraRehber.js` `SIMGE`'de yoksa soru balonu çizilir.
+- **Doğruluk:** `tests/mebra-sorular.test.mjs`. Her soru sabah, öğle ve akşam kendi niyetine gider; cevap boş ya da
+  "anlamadım" değildir; hazır soru kendiliğinden veri yazmaz (görülen ders kaydı hariç). Takipler, önceki sorunun
+  bağlamında da doğru niyete gider. Kayıt modunda soru, takip ve cevaplarda `hamile-yasak` kalıbı yoktur.
+- **Motor düzeltmesi** (`js/mebra.js`, `// ==== 118/sorular ====` bloğu): "Ne pişireyim?" Pişi tarifini açıyordu.
+  "Ne zaman tartılmalıyım?" beden takvimine, "Hareket nasıl eklenir?" bilinmeyene, "Hedefimi nasıl değiştiririm?"
+  hedef tarihine gidiyordu. Dördü de kendi niyetine yönlendirildi.
+
+## 13. Diyetisyen görüşmesi (dal `118/diyetisyen`, ONAY BEKLİYOR)
 
 Kullanıcı isteği (11 Aralık): "diyetisyenle konuşuyormuş hissine kaptıralım". Kod `js/mebraDiyetisyen.js` (saf; mebra.js
 yalnız bağlar), kartlar `js/mebraKart.js` (`gorusmeSoru`, `tanismaOzet`, `haftalikDegerlendirme`), testler
