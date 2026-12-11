@@ -8,7 +8,7 @@ Kişisel sağlık/kalori/ölçü takip uygulaması. Vanilla JS (ES modülleri), 
 - **Tasarım onayı (kullanıcı kuralı, 3 Aralık): Koordinatörün elinden geçmeyen hiçbir arayüz canlıya çıkmaz.** Yeni ekran, kart, uyarı, alt sayfa ya da görsel öğe eklerken: koordinatörün tasarım belgesi varsa birebir uygula; yoksa önce iki temada ekran görüntüsünü `docs/tasarim/onay/` altına koy, KOORDINATOR_NOTLARI'na "ONAY BEKLİYOR" notu yaz ve **yayınlama (push / etiket / APK yok)**. Mantık ve test işine devam edebilirsin; yalnızca yayın bekler.
 - Arayüz metinleri ve kod tanımlayıcıları Türkçe.
 - Hesaplamaların kaynakları `js/calc.js` sonunda; formül değiştirirsen kaynağı ekle ve `docs/KOORDINASYON.md` §4'teki referans değerleri koru.
-- Güvenlik sınırları gevşetilmez: kalori tabanı E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30.
+- Güvenlik sınırları gevşetilmez: kalori tabanı E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30. Tek istisna (kullanıcı kararı, 11 Aralık): Planım'daki onaylı "Yoğun mod" 12 hafta için açığı ≤ 1250 kcal ve ≤ TDEE %40'a açar; taban değişmez, koşullar (18–65 yaş, hamile/emziren değil, BKİ ≥ 30, son 30 günde yeme bozukluğu ya da kriz işareti yok) ve tek dokunuşla kapanma `js/plan.js` ile `calc.js` `yogunSinirlari`'nda.
 - Web koduna npm bağımlılığı, framework, hesap veya bulut senkronu eklenmez. İstisna: APK iş akışında Capacitor eklentileri (ör. local-notifications); web sürümünde yoksa sessizce devre dışı kalır.
 - Büyük veri (fotoğraf vb.) IndexedDB'ye; localStorage yalnızca küçük JSON.
 - Her anlamlı adımdan sonra commit.

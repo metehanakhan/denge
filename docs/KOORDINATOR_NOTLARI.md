@@ -2384,3 +2384,47 @@ Görev: Mebran'ı kendi bilgisiyle kapsamlı eğitmek. Ayrıntı `docs/tasarim/M
 - **Emin olunmayanlar:** KAYNAKLAR.md'deki bağlantılar belleğe dayalı, bu oturumda internetten doğrulanmadı. Hazır soru
   takip çiplerinin yanında saate bağlı "Ne pişireyim?" çipi (mebra.js, öteden) görüşme ortasında da çıkıyor; tanışmada da
   aynı, dokunulmadı.
+
+### 119/plan — ONAY BEKLİYOR
+
+Dal `119/plan` (`on/1.19` üzerinden). **Yayın yok:** push, etiket, sürüm ve APK yapılmadı. Varsayılan güvenlik sınırları
+ve `calc.js` `plan()` değişmedi. Yeni veri `s.plan` (küçük JSON, localStorage). Testler ve görüntüler yalnız yapay örnek
+planla çalışır: `tests/veri/ornek-plan.md` ("Deniz", demo profil, uydurma tahlil). Kullanıcının kendi planı telefonda içe
+aktarılır ve cihazda kalır. Görüntüler: `docs/tasarim/onay/119-plan/` (18 ekran, 412 px, Gece ve Gün;
+`node tools/plan-cekim.mjs`).
+
+- **Planım (tam boy alt sayfa, beşinci sekme yok):**
+  - Bugün bölümünde üst kart: günün ilerleme halkası, şu anki adım ve plan adı.
+  - Çip sekmeleri: Bugün, Öğünler, Takviye, Alışveriş, Aşamalar, Kurallar, Tahlil, Yoğun mod. Yalnız içeriği olan
+    bölümler görünür.
+  - Bugün: güvenli sınır notu, bugünün hareketi, günün akışı (saat, simge, çizgi, işaret; şu anki adım mercan çerçeveli).
+    Altta Hatırlatmalar, Planı değiştir ve eski "30 günlük başlangıç" bağlantısı.
+  - Öğünler: günlük hedef, öğün gruplarında seçenek kartları (makro hapları, malzemeler, "Bunu yedim" ve Geri al).
+  - Takviye: yalnız hatırlatma, "doktorunla konuştuğun gibi" dili; plandaki ek öneri için "başlamadan önce doktoruna sor".
+  - Alışveriş: işaretli liste, ilerleme çubuğu, "Sıfırla"; her pazartesi kendiliğinden sıfırlanır.
+  - Aşamalar: kilo trendine göre şu an ve sıradaki durak, aşama listesi, tartı ve mezura takibi.
+  - Kurallar: kurallar, "Uzak durulacaklar" ("yasak" sözcüğü kullanılmaz), plan dışı öğün, notlar.
+  - Tahlil: değer listesi, Kontrollerim'e aktar ve Kontrollerim'i aç.
+  - Yoğun mod: onay kartı (hedef ve günlük açık, riskler, koşullar, "doktorunla bir kontrol önerilir", "Anladım, yoğun
+    modu aç"); açıkken hafta, en az kalori, protein, kalan gün, "Normal moda dön".
+- **Plan yokken:** "Planı oluştur" ve "Planını içe aktar" karoları.
+- **İçe aktarma:** dosya (.md / .txt) ya da yapıştırma, önizleme sayıları, güvenli sınır notu, üzerine yazma onayı. Profil
+  ve ölçüler ayrı onayla eklenir.
+- **Oluşturma önizlemesi:** profilden ya da asistanın rutin görüşmesindeki cevaplardan (`kiloa:planOlustur`).
+- **Bugün kartı:** görev kartının hemen ardında; kök sınıf `.pl-bugun` (`[data-planim-bugun]`), en çok 6 kelime.
+- **Ayarlar > Araçlar > Planım** yeni ekranı açar; yoğun mod açıkken "Yoğun modu kapat" satırı görünür.
+- **Hatırlatmalar:** seçilen adımlar için yerel bildirim (kod 9, kimlik 900–969, gün başına en çok 10).
+
+Doğrulama:
+- `tests/plan.test.mjs` 21/21.
+- dil, simge, kimlik ve sira3 testleri geçiyor; `hesap.test` ve `tema118.test` geçiyor; ilgili 7 dosyada 124/124 (ilk yükleme sınırı 31).
+- Kelime bütçesi (412 px): Bugün değişmedi (demo 109–110, yolculuk-15 ve tarti-30 en çok 120); Ayarlar demo 219.
+- `hamile-tarama` temiz (45 yer, 11'i yeni Planım yeri).
+- `tasma-denetimi --hizli`: taşma yok (74 yer).
+- Plan çekimi konsol hatası 0.
+
+Sözleşme düzeltmesi (Mebran'ın gerçek biçimi): `js/plan.js` `rutinCevaplariniCevir(c)` asistanın
+`s.mebra.rutin.cevaplar` biçimini (ogunSayi "2+1", pencere "16-8" / "uygunDegil", mutfak, disarida, kacin, hareketGun /
+Tur / Saat, su, kafein, uykuKalite, takviye "var", guvenlik { kayitModu, sekerIlaci, pencereOnerilmez }, notlar) eski
+biçime çevirir; eski biçim olduğu gibi geçer. `planOlustur` ve `kiloa:planOlustur` dinleyicisi bundan geçer. Testli
+(`tests/plan.test.mjs`, 22/22; ilgili 7 dosyada 125/125).

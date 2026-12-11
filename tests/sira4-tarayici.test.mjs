@@ -36,7 +36,7 @@ async function bugunAc(profil, { g = 390, y = 844, tema = 'koyu', hazirla = '' }
   await js('window.scrollTo(0, 0)'); await bekle(200);
 }
 // Ekrandaki (görsel) sıra: .bugun-izgara içindeki görünür kartların üst kenarına göre
-const yerlesim = () => js(`const bk = [...document.querySelectorAll('.bugun-izgara .bk')].filter((x) => x.offsetParent && !x.querySelector('.plan-satir')); // Sıra 6: plan satırı görevin altında (sira6.test.mjs)
+const yerlesim = () => js(`const bk = [...document.querySelectorAll('.bugun-izgara .bk')].filter((x) => x.offsetParent && !x.querySelector('.plan-satir, .pl-bugun')); // Sıra 6: plan satırı görevin altında (sira6.test.mjs)
   const ad = (x) => x.classList.contains('kutu-ikili') ? 'adimSu' : x.querySelector('.bolum-kalori') ? 'gosterge' : x.querySelector('.gorev-satir') ? 'gorev' : 'diger';
   const l = bk.map((x) => { const r = x.getBoundingClientRect(); return { ad: ad(x), ust: Math.round(r.top + scrollY), alt: Math.round(r.bottom + scrollY) }; }).sort((a, b) => a.ust - b.ust);
   const m = document.querySelector('.alt-menu');

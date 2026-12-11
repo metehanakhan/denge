@@ -78,6 +78,8 @@ Erkek, 35 yaş (varsayılan; kurulumda gerçek yaş sorulmalı), 181 cm, 114 kg,
 | Navy yağ % (boyun 44, karın 125) | ≈ %36,6 |
 | Su (öneri 6 sonrası) | ≈ 3,1 L |
 
+**Yoğun mod (119/plan, kullanıcı kararı 11 Aralık).** Varsayılan değerler yukarıdaki gibi kalır; `plan()` değişmez. Kullanıcı içe aktardığı planın daha düşük kalorisinde ısrar ederse Planım onaylı "Yoğun mod" sunar: taban aynı (E 1500 / K 1200), açık ≤ 1250 kcal ve ≤ TDEE %40, hedef = planın kalorisi bu sınırlara kırpılmış (`calc.js` `YOGUN_SINIR`, `yogunSinirlari`, `yogunHedef`). Koşullar: 18–65 yaş, hamile ya da emziren değil, BKİ ≥ 30, son 30 günde yeme bozukluğu ya da kriz işareti yok (şeker ilacında hiç açılmaz). Süre 12 hafta; 4. ve 8. haftada kısa kontrol; iki hafta üst üste haftada vücut ağırlığının %1,5'inden hızlı kayıpta ya da baş dönmesi / güçlü halsizlikte normal moda dönüş önerilir; protein ≥ 1,2 g/kg. Deniz için: TDEE 2889, yoğun en az 1740 kcal (açık 1149; %40 sınırı 1156'ya takılır), varsayılan hedef 2020 kcal aynen. Kaynaklar: NICE CG189 (2014, 600 kcal açık ve düşük kalorili diyetlerde ≥ 800 kcal, en çok 12 hafta, klinik izlem); Jensen ve ark. 2013 AHA/ACC/TOS kılavuzu (erkekte 1500–1800, kadında 1200–1500 kcal; 500–750 kcal açık); Erlinger 2000 ve Johansson 2014 (hızlı kayıpta safra kesesi taşı riski, haftada > %1,5); Leidy 2015 (kayıpta kas koruma için ≥ 1,2 g/kg protein).
+
 ## 5. GitHub ve kurulum (yayın kontrol listesi)
 
 - [ ] `README.md` (Türkçe): ekran görüntüleri, özellikler, "Telefona kurulum" adımları, gizlilik notu, tıbbi uyarı.
