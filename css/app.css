@@ -3551,7 +3551,7 @@ body.mebra-acik { overflow: hidden; }
 .mb-oy-noktalar i { flex: 1; height: 6px; border-radius: 99px; background: var(--mb-balon); transition: opacity .3s; }
 .mb-oy-noktalar i.dogru { background: #3DD68C; }
 .mb-oy-noktalar i.yarim { background: #FFB048; }
-.mb-oy-noktalar i.yanlis { background: var(--vurgu); opacity: .55; }
+.mb-oy-noktalar i.yanlis { background: var(--metin-2); opacity: .45; }
 .mb-oy-noktalar i.simdi { background: linear-gradient(90deg, #FF8D6A, #9C7BFF); }
 :root[data-tema="acik"] .mb-oy-noktalar i.dogru { background: #1A9E62; }
 :root[data-tema="acik"] .mb-oy-noktalar i.yarim { background: #C77800; }
