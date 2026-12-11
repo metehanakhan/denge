@@ -1,0 +1,82 @@
+# Sağlık bilgisi kaynakları (118/saglik)
+
+Asistanın internetsiz sağlık bilgisi (`js/mebraSaglik.js`) yalnız aşağıdaki kılavuzlara dayanır. Araştırma tarihi: 11 Aralık 2026.
+İşaretler: **[açıldı]** belge ya da sayfa açılıp metin okundu; **[özet]** yalnız arama sonucunun özetinde görüldü (sayfa
+403 verdi ya da PDF okunamadı). Burada olmayan bir bilgi koda yazılmaz. Sayı vermediğimiz testler (TSH, D vitamini, B12,
+ferritin, ürik asit) için "laboratuvarın referans aralığı" denir; aralık laboratuvara göre değişir.
+
+Kural: teşhis yok, ilaç/doz/takviye önerisi yok, kullanıcının sonucu yorumlanmaz. Her cevapta kurum ve yıl yazılır,
+"Bu bilgi tıbbi tavsiye değildir; hekiminle konuş." notu kartın altında durur.
+
+## Diyabet ve prediyabet
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| ADA | Standards of Care in Diabetes—2025 (birinci basamak özeti, Wolters Kluwer) | 2025 | https://assets.contenthub.wolterskluwer.com/api/public/content/3256873-pdf-of-guideline-summary-diabetes-mellitus-ada-standards-2025-ca4c16b044 [açıldı] | Tanı: HbA1c ≥ %6,5, açlık plazma glukozu ≥ 126 mg/dL; prediyabet: HbA1c %5,7–6,4, açlık 100–125 mg/dL. Tarama: herkes 35 yaşından itibaren; BKİ ≥ 25 (Asya kökenlilerde ≥ 23) ve en az bir risk etkeni (ailede diyabet, KB ≥ 130/80 ya da tedavi, HDL < 35 / TG > 250, PCOS, hareketsizlik, kalp-damar hastalığı) olanlar yaştan bağımsız. Prediyabette yılda bir. Klasik belirtiler (çok susama, sık idrar) varsa rastgele glukoz ≥ 200 tanı ölçütü. |
+| ADA | Standards of Care in Diabetes—2026, Bölüm 2 | 2025 (8 Aralık) | https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183 [özet] | Belge doğrulandı; erişkin tarama ölçütlerinde değişiklik görünmüyor. Sayılar 2025 özetinden. |
+| ADA | Standards of Care 2023 birinci basamak özeti | 2023 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9845083 [özet] | Sonuç normalse en geç 3 yılda bir tekrar. |
+| USPSTF | Screening for Prediabetes and Type 2 Diabetes (B) | 2021 | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-for-prediabetes-and-type-2-diabetes [açıldı] | 35–70 yaş, BKİ ≥ 25; açlık glukozu, HbA1c ya da OGTT; normalse 3 yılda bir makul. |
+| T.C. Sağlık Bakanlığı (HSGM) | Hastalık Yönetim Platformu (HYP) Tarama ve Takip Kılavuzu | tarihsiz (2024 kaynaklarına atıf) | https://hsgm.saglik.gov.tr/depo/HASTALIK_YONETIM_PLATFORMU_HYP_TARAMA_VE_TAKIP_KULAVUZU.pdf [açıldı] | 40 yaşından itibaren 3 yılda bir diyabet taraması (açlık plazma glukozu); BKİ ≥ 25 ve risk etkeni olanlar daha erken ve sık; prediyabette yılda bir. |
+| ADA | Metformin kullananlarda B12 izlemi | 2025 | https://content.govdelivery.com/accounts/MTDPHHS/bulletins/40ff278 [özet] | Metformin kullananlarda B12 düzeyinin dönemsel izlenmesi (özellikle nöropati, anemi). Öneri numarası doğrulanamadı; yalnız "hekiminle konuş" düzeyinde kullanıldı. |
+
+## Tansiyon
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| ESC | Guidelines for the management of elevated blood pressure and hypertension (Eur Heart J 45:3912) | 2024 | https://academic.oup.com/eurheartj/article/45/38/3912/7741010 [açıldı] | Muayenehane: < 120/70 yüksek değil; 120/70 ile 139/89 arası "yükselmiş"; ≥ 140/90 hipertansiyon. Ev: ≥ 135/85 hipertansiyon. Ölçüm: 5 dk oturarak dinlen; 30 dk önce egzersiz, kafein, tütün yok; mesaneyi boşalt; sırt destekli, bacak çapraz değil; manşon üst kolda, kalp hizasında, kola uygun boy. Ev protokolü: sabah (ilaç ve kahvaltıdan önce) ve akşam, 1–2 dk arayla 2 ölçüm, 3–7 gün, ortalama. Tarama: 40 yaş altı ve KB yüksek değilse en az 3 yılda bir; 40 yaş ve üstünde ya da KB yükselmişse yılda bir. |
+| ESH | 2023 ESH Guidelines (ACC özeti) | 2023 | https://www.acc.org/latest-in-cardiology/articles/2024/02/05/11/43/2023-ESH-Hypertension-Guideline-Update [açıldı] | Hipertansiyon eşiği ≥ 140/90 (ESC 2024 ile uyumlu). |
+| USPSTF | Hypertension in Adults: Screening (A) | 2021 | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertension-in-adults-screening [özet] | 18 yaş ve üstü herkes; 40 yaş üstü ve riskli kişilerde yılda bir; 18–39 risksiz ve normalse 3–5 yılda bir; tanı muayenehane dışı ölçümle doğrulanır. |
+| T.C. Sağlık Bakanlığı | HYP Tarama ve Takip Kılavuzu | tarihsiz | (yukarıda) [açıldı] | 18–40 yaş sağlıklı 3 yılda bir, 40 yaş üstü herkes yılda bir; 1 dk arayla en az 2 ölçüm; ilk seferde iki koldan. |
+
+## Kolesterol (lipid profili)
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| ESC/EAS | Guidelines for the management of dyslipidaemias (Eur Heart J 41:111) | 2019 | https://academic.oup.com/eurheartj/article/41/1/111/5556353 [açıldı] | Lipid profili dahil risk taraması: erkekte 40, kadında 50 yaş üstü ya da menopoz sonrası düşünülür. Genel risk değerlendirmesinde açlık şart değil. |
+| ESC/EAS | 2025 Focused Update | 2025 | https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Dyslipidaemias [özet] | LDL hedefleri kişinin riskine göre (2019 ile aynı); Lp(a) hayatta en az bir kez. |
+| USPSTF | Statin Use for Primary Prevention | 2022 | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/statin-use-in-adults-preventive-medication [açıldı] | 40–75 yaş risk değerlendirmesi (yalnız arka plan; ilaç önerisi asistanda yok). |
+
+## Obezite, bel çevresi, bel/boy oranı
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| TEMD | Obezite Tanı ve Tedavi Kılavuzu, 11. baskı | 2024 (Kasım) | https://file.temd.org.tr/Uploads/publications/guides/documents/obezitetanitedavikilavizu-2024.pdf [açıldı] | Bel çevresi: Türkiye için kadında ≥ 90, erkekte ≥ 100 cm; Avrupa eşikleri ≥ 80 / ≥ 94; BKİ > 35'te bel çevresi ek bilgi vermez. Obezitede başlangıç tetkikleri: açlık kan şekeri, lipid, AST, ALT, ALP, GGT, kreatinin, eGFR, ürik asit, TSH, 25-OH D vitamini, hemogram, idrar, idrarda mikroalbümin. Fazla kilo ve obezitede bel, KB, açlık şekeri, HbA1c, lipid dönemsel. Obezitesi olan herkes MASLD ve ileri fibroz yönünden değerlendirilmeli (B). Kısa ve kalın boyunlularda uyku apnesi; STOP-BANG ön tarama (A). |
+| T.C. Sağlık Bakanlığı | HYP Tarama ve Takip Kılavuzu | tarihsiz | (yukarıda) [açıldı] | Obezite taraması 18 yaş ve üstü; tetkikler yılda bir; 8–12 saat açlık. Son 6 ayda ≥ %10 istemsiz kilo kaybı (yaşlı) ileri değerlendirme. |
+| DSÖ (WHO) | Obesity and overweight (bilgi notu) | 2026 | https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight [açıldı] | Fazla kilo BKİ ≥ 25, obezite ≥ 30; 2024'te erişkinlerin %16'sı obez. |
+| EASO | A new framework for the diagnosis, staging and management of obesity in adults (Nature Medicine 30:2395) | 2024 | https://easo.org/wp-content/uploads/2025/03/EASO-Framework-final-edited-version-.pdf [açıldı] | BKİ < 35 olan herkeste bel ölçülür; BKİ ≥ 25 ve bel/boy > 0,5 artmış risk. |
+| NICE | NG246 Overweight and obesity management | 2025 | https://www.nice.org.uk/guidance/ng246 [özet] | Bel/boy 0,5–0,59 artmış, ≥ 0,6 yüksek merkezi yağlanma; "belin boyunun yarısından az kalsın". |
+| Lancet Diabetes & Endocrinology Komisyonu | Definition and diagnostic criteria of clinical obesity | 2025 (Ocak) | https://www.gla.ac.uk/news/headline_1138232_en.html [açıldı] | BKİ tek başına yetmez; en az bir vücut ölçüsü (bel, bel/kalça, bel/boy) gerekir. "Klinik obezite" ve "klinik öncesi obezite" kavramları. |
+
+## Karaciğer, böbrek, tiroid, vitaminler, ürik asit
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| EASL–EASD–EASO | Clinical Practice Guidelines on MASLD (Diabetologia) | 2024 | https://pmc.ncbi.nlm.nih.gov/articles/PMC11519095/ [özet] | Toplum taraması yok; tip 2 diyabet ya da obezite + ek metabolik risk taşıyanlarda hedefli arama; önce FIB-4 gibi kan skoru, sonra elastografi. |
+| Rinella ve ark. (AASLD/EASL uzlaşısı) | MASLD adlandırması (Delphi) | 2023 | https://pmc.ncbi.nlm.nih.gov/articles/PMC10653297 [özet] | Eski adı NAFLD; yağlanma + en az bir kardiyometabolik ölçüt. |
+| KDIGO | 2024 Clinical Practice Guideline for CKD | 2024 | https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline-Top-10-Takeaways-for-Nephrologists-Evaluation.pdf [açıldı] | KBH: 3 aydan uzun; eGFR < 60 ve/veya idrar albümin/kreatinin oranı ≥ 30 mg/g. Risk altındakilerde eGFR ve idrar albümini birlikte; anormal sonuç tekrarla doğrulanır. Evre 3–5'te protein 0,8 g/kg/gün önerisi (https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf [özet]) — asistanda yalnız "protein miktarını hekimin belirler" diye kullanıldı. |
+| USPSTF | Thyroid Dysfunction: Screening (I) | 2015 (2024'te geçerliliği teyit) | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/thyroid-dysfunction-screening [özet] | Belirtisiz, gebe olmayan erişkinde rutin tarama için kanıt yetersiz. |
+| Endocrine Society | Vitamin D for the Prevention of Disease (JCEM 109:1907) | 2024 | https://pubmed.ncbi.nlm.nih.gov/38828931/ [özet] | Sağlıklı kişilerde rutin 25(OH)D testi önerilmez. |
+| USPSTF | Vitamin D Deficiency in Adults: Screening (I) | 2021 | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/vitamin-d-deficiency-screening [özet] | Belirtisiz erişkinde tarama için kanıt yetersiz. |
+| ACR | Guideline for the Management of Gout | 2020 | https://pubmed.ncbi.nlm.nih.gov/32391934/ [özet] | Atak ya da tofüs yoksa yüksek ürik asit için ilaca başlanmaması koşullu önerilir. |
+
+## Uyku apnesi, yeme bozukluğu, kilo değişimi, ilaçlar, acil
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| USPSTF | Obstructive Sleep Apnea in Adults: Screening (I) | 2022 | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/obstructive-sleep-apnea-in-adults-screening [özet] | Belirtiler: horlama, tanıklı nefes durması, gündüz aşırı uykululuk, nefes nefese uyanma. Risk: erkek, 40–70 yaş, yüksek BKİ. |
+| AASM | Clinical Practice Guideline for Diagnostic Testing for Adult OSA | 2017 | https://aasm.org/aasm-publishes-new-guideline-for-diagnostic-testing-for-adult-sleep-apnea [özet] | Anket tek başına tanı koymaz; uyku testi gerekir. |
+| USPSTF | Eating Disorders in Adolescents and Adults: Screening (I) | 2022 | https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-eating-disorders-adolescents-adults [özet] | Hekim belirtileri bilmeli, yeme kaygılarını dinlemeli. |
+| NICE | NG69 Eating disorders | 2017 | https://www.nice.org.uk/guidance/NG69 [özet] | İşaretler: hızlı kilo kaybı, kilo ve beden kaygısı, yemekli ortamlardan çekilme; karar tek ölçüte (BKİ) bakılarak verilmez. |
+| AAFP | Unintentional Weight Loss in Older Adults (Am Fam Physician 104:34) | 2021 | https://www.aafp.org/pubs/afp/issues/2021/0700/p34.html [özet] | 6–12 ayda vücut ağırlığının ≥ %5'inin istemsiz kaybı değerlendirme gerektirir. |
+| DSÖ (WHO) | Guideline on the use of GLP-1 therapies for obesity | 2025 (1 Aralık) | https://www.who.int/news/item/01-12-2025-who-issues-global-guideline-on-the-use-of-glp-1-medicines-in-treating-obesity [açıldı] | Liraglutid, semaglutid, tirzepatid; BKİ ≥ 30 erişkinlerde koşullu öneri; gebelikte değil; davranış desteğiyle birlikte; ilaç tek başına yetmez; sahte ürünlere karşı uyarı. |
+| İçişleri Bakanlığı | 112 tek acil çağrı numarası | 2021 | https://www.milliyet.com.tr/gundem/icisleri-bakanligi-duyurdu-tum-turkiyede-tek-acil-numaraya-gecildi-6616677 [özet] | Sağlık dahil bütün acil hatlar 112'de (Haziran 2021'de 81 il). |
+
+## Kaynağı olmayan ya da kullanılmayan bilgiler
+- **Hızlı ve açıklanamayan kilo artışı / şişlik:** belirli bir kılavuz açılamadı. Cevapta kaynak satırı "Genel bilgi; belirli
+  bir kılavuz değil" diye dürüstçe yazılır ve yalnız "hekime görün" denir; sayı verilmez.
+- **Kronik hastalıkta başlamak:** "İnsülin ya da şeker düşürücü ilaçla yemeği azaltmak şekeri düşürebilir, doz
+  ayarı gerekebilir" bilgisi ADA Standartlarının (hipoglisemi bölümü) genel içeriğidir; bu araştırmada metni açılmadı.
+  Uygulamanın kendi kuralı da aynı yönde (`calc.js` Y2: insülinde en çok "Dengeli" hız). "Diyetisyenle konuş" önerisi
+  için ADA 2025 Bölüm 5'in tam ifadesi doğrulanamadı; asistan bunu kaynak göstermeden genel öneri olarak söyler.
+- **Düzenli ilaç kullanırken:** "kilo verdikçe doz değişebilir, ilacını kendi başına kesme" genel bilgidir; kartta
+  kaynak "Genel bilgi; belirli bir kılavuz değil" diye yazılır.
+- **Göğüs ağrısı, nefes darlığı, bayılma:** sayı ya da tanı yok; yalnız "beklemeden 112" yönlendirmesi (112: İçişleri 2021).
+- **Doğrulanamayanlar (kullanılmadı):** TÜBER 2022 bel eşikleri tablosu, WHO 2008 bel raporu sayıları, WHO ferritin
+  eşikleri, FIB-4 sayısal eşikleri, ESH 2023 ev ölçüm tablosu, TEMD Diyabet kılavuzu 2024/2025 tarama önerisi,
+  Sağlık Bakanlığı 2015 Periyodik Sağlık Muayeneleri yaş tablosu.
+- **Türkiye bel eşikleri farklı:** TEMD 2024 (K ≥ 90, E ≥ 100) ile HYP (K 80/90, E 90/100) ayrışıyor; asistan TEMD 2024'ü ve
+  Avrupa eşiğini birlikte söyler, kullanıcının ölçüsünü yorumlamaz.

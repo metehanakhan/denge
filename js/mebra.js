@@ -29,6 +29,9 @@ import * as S from './mebraSozluk.js'; // 118/anlama: kısaltma, emoji, yazım h
 import * as K from './mebraKisilik.js'; // 118/anlama: yeni gündelik niyetler, anlaşılmayanlar listesi, cevap uzunluğu
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
 import * as D from './mebraDiyetisyen.js'; // ==== 118/diyetisyen ==== tanışma ve haftalık kontrol görüşmesi
+// ==== 118/saglik ====
+import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
+// ==== /118/saglik ====
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -301,6 +304,10 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (baglam.nedenZorla || (baglam.neden && NEDEN_SORU.test(v.n))) return sonuc_('nedenOneri', { takip: false });
   // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
   if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
+  // ==== 118/saglik ==== kontroller, testler, uyarı işaretleri, ilaç ve takviye bilinci (js/mebraSaglik.js). Kriz yukarıda önce
+  // gelir; yeme bozukluğu sinyali kendi destek cevabında kalır; tek başına "hamileyim" hamile niyetinde kalır.
+  if (!(p.yemeSinyali >= ESIK)) { const x = SG.saglikNiyeti(v.n, baglam, { hamile: p.hamile >= ESIK }); if (x) return sonuc_(x.niyet, { takip: false, sg: x }); }
+  // ==== /118/saglik ====
   // 118/anlama bağlam takibi: zamir ve eksiltili sorular son konuya bağlanır ("onun tarifi?", "bunu ekle", "kaç kalori o?",
   // "daha hafifi var mı?", "peki ya akşam?"); son öneriye "evet/hayır" o öneriye cevaptır (teklif)
   { const x = baglamTakibi(v, baglam); if (x) return sonuc_(x.niyet, x); }
@@ -1635,6 +1642,11 @@ Object.assign(CEVAP, { eylem: (s, a, X) => EY.eylemCevabi(s, a.eylem, X) || C('B
 Object.assign(ALAN, { eylem: 'eylem' });
 Object.assign(ORNEK, { eylem: '2 bardak su ekle' });
 // ==== 118/eylem sonu ====
+// ==== 118/saglik ====
+Object.assign(CEVAP, SG.cevaplar(C));
+Object.assign(ALAN, SG.ALANLAR);
+Object.assign(ORNEK, SG.ORNEK);
+// ==== /118/saglik ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -1713,7 +1725,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   let m = K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
-  if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik'].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
+  if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
     b: bYeni,
     niyet: ['belirsiz', 'bilinmeyen', 'selam', 'tesekkur', 'veda', 'nedenOneri', 'dersDevam'].includes(sonuc.niyet) ? baglam.niyet ?? null : sonuc.niyet,
@@ -1732,12 +1744,13 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     // 118/anlama: son besin ("bunu ekle", "kaç kalori o?") ve son teklif ("evet/hayır"); ikisi de yalnız bir tur
     // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
     besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
+    sg: sonuc.sgBag || null, // ==== 118/saglik ==== son sağlık konusu ve dersi ("neden önemli?", "devamı")
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
   // kriz ve yeme sinyalinde çip yok
-  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet);
+  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil; // 118/saglik: acil kartında koçluk çipi yok
   const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
   const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
   return {
@@ -1827,6 +1840,7 @@ export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
   if (K.anlasilmayanUygula(s, k) || K.uzunlukUygula?.(s, k)) return; // 118/anlama: anlaşılmayanlar listesi, cevap uzunluğu
+  if (SG.kayitUygula(s, k)) return; // ==== 118/saglik ==== görülen sağlık dersleri
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   if (D.diyetisyenKayit(s, k)) return; // ==== 118/diyetisyen ==== tanışma, haftanın hedefi
   B.kayitUygula(s, k);
@@ -1839,7 +1853,7 @@ Object.assign(CEVAP, D.DIYETISYEN_CEVAP);
 Object.assign(ALAN, D.DIYETISYEN_ALAN);
 Object.assign(ORNEK, D.DIYETISYEN_ORNEK);
 const DEVAM_CIP = 'Görüşmeye devam edelim mi?';
-const DOKUNUSSUZ = new Set(['kriz', 'yemeSinyali', 'saglik', 'hamile', 'hakaret', 'temizle']);
+const DOKUNUSSUZ = new Set(['kriz', 'yemeSinyali', 'saglik', 'hamile', 'hakaret', 'temizle', ...SG.SAGLIK_NIYETLERI]);
 // Tek kanca (cevapla): 1) görüşme bağlamı: görüşme niyeti kendi durumunu verir; başka bir niyet görüşmeyi beklemeye alır ve
 // üç cevap boyunca "Görüşmeye devam edelim mi?" çipi sunar (kriz ve yeme sinyalinde çip yok). 2) kişisel dokunuş: tanışma
 // cevaplarından bir cümle (bir oturumda her biri bir kez; görüşme ve güvenlik niyetlerinde yok).

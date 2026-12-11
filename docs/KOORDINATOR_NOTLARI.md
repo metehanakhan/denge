@@ -1964,3 +1964,21 @@ güncellenen `tests/adim-senkron.test.mjs`. Tam paket koordinatörde (kural gere
 - **Testler:** `tests/mebra-diyetisyen.test.mjs` 12/12; `on/1.18` (eylem, sorular, hareket) birleştirildikten sonra
   ilgili Mebra testleri (tests/mebra*, beden-sohbet, yemek-onbellek) 132/132. Tam paket koordinatör kuralı gereği çalıştırılmadı.
 - **Açık:** Meydan okumalar (`js/mebraOyun.js`) bu dalda yoktu; haftalık hedef `s.mebra.haftaHedef`'te ayrı durur, birleştirmede çakışma denetlenmeli.
+
+### 118/saglik — ONAY BEKLİYOR
+
+- **İstek (kullanıcı, 11 Aralık):** asistan kilo için önemli sağlık bilgilerini, yapılması gereken testleri ve kontrolleri
+  öğreten, bilinçlendiren bir koç olsun; bilgiler internetsiz gömülü, güncel kılavuzlardan.
+- **Dal:** `118/saglik` (`on/1.18`'den). Yayın yok (push / etiket / sürüm yok).
+- **Kaynaklar:** `docs/saglik/KAYNAKLAR.md`. Açılarak okunanlar ve yalnız arama özetinde görülenler ayrı işaretli;
+  doğrulanamayan bilgi (TÜBER bel tablosu, WHO ferritin eşikleri, FIB-4 sayıları vb.) koda girmedi.
+- **Yeni arayüz (onay bekleyen):** `saglikBilgi` kartı (tür rozeti, acilde "112'yi ara" `tel:112`, Ne ölçer / Kimler, ne
+  sıklıkla / Genel aralık, "Neden önemli?", "Tarih yaz" formu, kaynak ve "Bu bilgi tıbbi tavsiye değildir; hekiminle
+  konuş.") ve `kontrolListesi` kartı (kişiye göre kontroller, son tarih, "Zamanı geldi" rozeti, satıra dokununca tarih ve
+  kısa not). Sağlık dersleri aynı bilgi kartıyla ("Sağlık dersi n / 7", "Devamı").
+- **Görüntüler:** `docs/tasarim/onay/mebra/saglik-{bilgi,neden,acil,liste,kontrollerim,ders}-412-{gece,gun}.png`
+  (`node tools/mebra-cekim.mjs saglik-bilgi saglik-neden saglik-acil saglik-liste saglik-kontrollerim saglik-ders --genislik 412`).
+- **Mebra.js'e dokunuş:** yalnız `// ==== 118/saglik ====` işaretli kancalar (içe aktarım, `anla` içinde tek satır, CEVAP/
+  ALAN/ORNEK eklemesi, bağlamda `sg`, "Seni görmeyeli" istisnası, `kayitUygula`). Kriz her zaman önce gelir.
+- **Veri:** `s.mebra.kontrol` (`{ kimlik: { t, not? } }`, not ≤ 40 karakter, yorumlanmaz) ve `s.mebra.saglikDers`.
+- **Ayrıntı:** `docs/tasarim/MEBRA.md` §11.

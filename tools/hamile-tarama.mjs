@@ -99,6 +99,13 @@ ekle('bildirim', 0, await js(`const b = await import('/js/bildirim.js'); return 
 // Rapor (yazdırılabilir HTML)
 for (const ay of [1, 3]) ekle('rapor-html-' + ay, 0, await js(`const r = await import('/js/rapor.js'); const d = document.createElement('div');
   d.innerHTML = r.raporHtml(r.raporVerisi(${ay})); return d.textContent.replace(/\s{2,}/g, '\n');`).catch((e) => 'rapor açılmadı: ' + e.message));
+// 118/saglik: asistanın sağlık bilgisi cevapları (kart metinleri ve çipler dahil), hamile profiliyle
+ekle('mebra-saglik', 0, await js(`const M = await import('/js/mebra.js'); const st = await import('/js/store.js'); const l = [];
+  for (const q of ${JSON.stringify(['Hangi tahlilleri yaptırmalıyım?', 'Kontrollerim', 'HbA1c nedir?', 'Açlık şekeri kaç olmalı?', 'Kolesterol testi nedir?', 'Tansiyon kaç olmalı?', 'Tansiyon nasıl doğru ölçülür?', 'TSH nedir?', 'Yağlı karaciğer nedir?', 'Böbrek testleri neler?', 'D vitamini testi gerekli mi?', 'B12 eksikliği nedir?', 'Ferritin nedir?', 'Ürik asit nedir?', 'Uyku apnesi belirtileri neler?', 'Bel çevresi neden önemli?', 'Bel boy oranı nedir?', 'Klinik obezite nedir?', 'Ozempic kullansam mı?', 'Detoks çayı işe yarar mı?', 'Takviye almalı mıyım?', 'Kilo verince ilacım değişir mi?', 'Şeker hastasıyım, diyete başlayabilir miyim?', 'Ne zaman doktora gitmeliyim?', 'Sebepsiz kilo kaybediyorum', 'Ayaklarım şişiyor', 'Sürekli susuyorum', 'Göğsüm ağrıyor', 'Sağlık dersi', 'Sıradaki sağlık dersi'])}) {
+    const c = M.cevapla(q, st.store.get(), {}); const w = c.w || {};
+    l.push(c.metin, w.baslik || '', w.etiket || '', w.neden || '', w.devam || '', w.dene || '', ...(w.satirlar || []).flat(), ...c.ciplar);
+  }
+  return l.join('\\n');`).catch((e) => 'mebra sağlık açılmadı: ' + e.message));
 
 // Aynı satırı günler arasında birleştir
 const grup = new Map();

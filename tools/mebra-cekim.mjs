@@ -100,6 +100,14 @@ export const EKRANLAR = [
   { id: 'top-surukle', hazirla: `${kose} ${topSabit} T.T.durum = 'surukle'; T.ogeler().top.classList.add('tutuldu'); T.ifade('sasirdi', 60000); T.yerlestir(180, 430, 1.1); T.bak(-5, -4); } ${ms(500)}` },
   ...['utangac', 'sasirdi', 'yumusak', 'gulen'].map((y) => ({ id: `baslik-${y}`, hazirla: `${ac} { const T = await import('/js/mebraTop.js'); T.T.mesgul = true; T.ifade('${y}', 60000); } ${ms(600)}` })),
   ...['yaprak', 'hapsir', 'isinlan', 'heyecan'].flatMap((m) => [0.2, 0.45, 0.65, 0.85].map((f, i) => ({ id: `kare-${m}-${i + 1}`, hazirla: `${kose} ${topSabit} T.antik('${m}'); document.getAnimations().forEach((a) => { a.pause(); const d = a.effect.getComputedTiming().duration; if (Number.isFinite(d)) a.currentTime = d * ${f}; }); } ${ms(300)}` }))),
+  // 118/saglik (ONAY BEKLİYOR): sağlık bilgisi kartı, "Neden önemli?" ve "Tarih yaz", acil işaret, kişiye göre kontroller,
+  // Kontrollerim (yaptırdım cümlesi o satırın formunu açar), sağlık dersi ve "Devamı"
+  { id: 'saglik-bilgi', hazirla: `${ac} ${sor('HbA1c nedir?', 6000)} ${enAlt}` },
+  { id: 'saglik-neden', hazirla: `${ac} ${sor('HbA1c nedir?', 6000)} { const k = document.querySelector('.mb-w-sg'); [...k.querySelectorAll('.mb-w-ikinci')].forEach((b) => b.click()); } ${ms(900)} ${enAlt}` },
+  { id: 'saglik-acil', hazirla: `${ac} ${sor('Göğsüm ağrıyor', 6000)} ${enAlt}` },
+  { id: 'saglik-liste', hazirla: `${ac} ${sor('Hangi tahlilleri yaptırmalıyım?', 6000)} ${enAlt}` },
+  { id: 'saglik-kontrollerim', hazirla: `${ac} ${sor('Bugün HbA1c yaptırdım', 6000)} { document.querySelector('.mb-w-kl .mb-sg-form')?.scrollIntoView({ block: 'center' }); } ${ms(400)}` },
+  { id: 'saglik-ders', hazirla: `${ac} ${sor('Sağlık dersi', 5500)} { const b = document.querySelector('.mb-w-sg .mb-w-ikinci'); b?.click(); } ${ms(4000)} ${enAlt}` },
   { id: 'pisirme', hazirla: `${ac} ${sor('Mercimek çorbası tarifi', 8000)} document.querySelector('.mb-td-pisir')?.click(); ${ms(6000)} document.querySelector('.mb-td-k .mb-w-ana')?.click(); ${ms(4200)} ${enAlt}` },
 ];
 const GENISLIK = [412, 360].filter((x) => !sGenislik || x === Number(sGenislik));
