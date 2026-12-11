@@ -4146,6 +4146,10 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .kh-noktalar i.dolu { background: var(--mezura-kenar); }
 .kilo-kart.ilk-hafta .kilo-noktalar { margin-top: 12px; }
 
+/* Öğünler: "Dünkü: …" bağlantı değil, tek dokunuşla ekleyen hap (iki alt çizgili satır kalabalık görünüyordu) */
+.ogun-bolum .tekrar-dugme { width: fit-content; min-height: 32px; margin-top: 4px; padding: 0 12px 0 9px; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .06); color: var(--metin-2); font-size: .8125rem; font-weight: 550; text-decoration: none; }
+.ogun-bolum .tekrar-dugme .ikon { width: 15px; height: 15px; }
+
 /* Dönüş kartı: iki satır ve tek düğme (satır içi boşluklar sınıfa taşındı) */
 .donus-kart .donus-teklif { margin-top: var(--b-2); }
 .donus-kart .donus-devam { margin-top: var(--b-3); }
