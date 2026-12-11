@@ -101,9 +101,9 @@ export function render(kok) {
         ${satir('su', 'su', 'Su ayarları', `Bardak ${p.bardak || 250} ml`, `${ondalik(suHedefi(p) / 1000)} L`)}`)}
       ${grup('Hatırlatmalar', `
         ${satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? 'Tartı, öğün, su' : 'Yalnız APK’da', bildirimDestegi() ? `${acikHatirlatma}/${HATIRLATMALAR.length}` : '')}
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : 'Haftalık özet paylaşımı', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`)}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : 'Haftalık özet', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`)}
       ${grup('Sağlık bağlantısı ve adım', `
-        ${satir('hc', 'saat', 'Health Connect', !hcDestek() ? 'Saat ve tartı, APK’da' : hcBagli() ? `Son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—'}` : 'Saat ve tartı bağlı değil', hcDestek() ? (hcBagli() ? 'Bağlı' : 'Kapalı') : '')}
+        ${satir('hc', 'saat', 'Health Connect', !hcDestek() ? 'Yalnız APK’da' : hcBagli() ? `Son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—'}` : 'Saat ve tartı bağlı değil', hcDestek() ? (hcBagli() ? 'Bağlı' : 'Kapalı') : '')}
         ${satir('adim', 'adim', 'Adım hedefi', '', sayi(adimHedefi().hedef))}`)}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="liste-ogesi ds-satir ds-tema">${simgeKutusu('gorunum', 36)}<span class="esnek"><b>Tema</b></span></div>
@@ -121,7 +121,7 @@ export function render(kok) {
         ${satir('yemeklerim', 'ogun', 'Yemeklerim', '', sayi(s.ozel.length))}
         ${satir('beden', 'aski', 'Beden asistanı', 'Markaya göre')}
         ${satir('magaza', 'canta', 'Mağazadayım', 'Büyük yazıyla')}
-        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', 'Zor anlar için', sayi((s.egerPlanlari || []).length))}
+        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', '', sayi((s.egerPlanlari || []).length))}
         ${satir('kartlar', 'kartlar', 'Bilgi kartları', '', sayi(bilgiKartlari().length))}`)}
       ${grup('Veri ve yedek', `
         ${(() => {
@@ -139,8 +139,8 @@ export function render(kok) {
         ${satir('csv', 'tablo', 'Dışa aktar (CSV)', 'Excel için')}`)}
       ${grup('Hakkında', `
         ${satir('yardim', 'yardim', 'Yardım', 'Tur ve sözlük')}
-        ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Tam ekran, çevrimdışı') : ''}
-        ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', `Yüklü sürüm ${SURUM}`) : ''}
+        ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', 'Çevrimdışı çalışır') : ''}
+        ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', '') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
         ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
