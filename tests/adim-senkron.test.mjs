@@ -63,10 +63,10 @@ test('8.x: bugünün adımı bugüne, dünün adımı düne yazılır (sorgu yer
   const bas = new Date(gunluk.startDate);
   assert.equal(bas.getHours(), 0); assert.equal(bas.getMinutes(), 0);
   assert.equal(new Date(gunluk.endDate).getTime(), SIMDI.getTime());
-  // Saatlik dağılım bugünün gece yarısından
+  // Saatlik dağılım son 7 günün (bugün dahil) yerel gece yarısından (118/adim: yaz saatinde de kesin gün toplamı)
   const saatlik = h.cagri.find((c) => c.bucket === 'hour');
-  assert.equal(new Date(saatlik.startDate).getTime(), gunBasi(SIMDI).getTime());
-  assert.equal(r.saatlik.reduce((t, x) => t + x.value, 0), 4000);
+  assert.equal(new Date(saatlik.startDate).getTime(), gunBasi(SIMDI, 6).getTime());
+  assert.equal(r.saatlik.filter((x) => anahtar(new Date(x.startDate)) === BUGUN).reduce((t, x) => t + x.value, 0), 4000);
 });
 
 test('eski sorgu biçimi (şimdi − 30 gün) bugünü kaçırıyordu: aynı sahte eklentiyle kanıt', async () => {

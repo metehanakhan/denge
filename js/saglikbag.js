@@ -85,7 +85,10 @@ export function gunBasi(d = new Date(), n = 0) {
 // parçalara böler; bu yüzden sorgu yerel gece yarısından başlatılır. Gün anahtarı dilimin ortasından alınır (yaz saati
 // geçişinde dilim 23:00 ya da 01:00'de başlasa bile doğru güne düşer). Bugünün toplamı saatlik dilimlerden de çıkar:
 // ikisi aynı Health Connect toplamasıdır (çift sayımı Health Connect ayıklar); günlük dilim gelmezse saatlik toplam geçer.
-export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar()) {
+// saatlikBas verilirse (118/adim) o andan sonraki günler YALNIZ saatlik dilimlerden toplanır: 24 saatlik süre dilimleri
+// yaz saati geçişinden sonra 23:00 ya da 01:00'de başlar, gece yarısına yakın adımı komşu güne yazar (sonbaharda bugün
+// şişer, ilkbaharda dün şişer); saat dilimleri ise geçişten sonra da yerel saat başına denk gelir.
+export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar(), saatlikBas = null) {
   const top = {};
   for (const x of gunluk || []) {
     const bas = new Date(x.startDate).getTime();
@@ -94,22 +97,35 @@ export function adimGunluk(gunluk = [], saatlik = [], bugunT = anahtar()) {
     const t = anahtar(new Date(bas + Math.max(0, son - bas) / 2));
     top[t] = (top[t] || 0) + x.value;
   }
+  if (saatlikBas && Array.isArray(saatlik)) {
+    const ilk = anahtar(saatlikBas), basMs = saatlikBas.getTime();
+    for (const t of Object.keys(top)) if (t >= ilk) delete top[t];
+    for (const x of saatlik) {
+      const d = new Date(x.startDate);
+      if (!(d.getTime() >= basMs)) continue;
+      const t = anahtar(d);
+      top[t] = (top[t] || 0) + Math.max(0, x.value || 0);
+    }
+    return Object.entries(top).filter(([, d]) => d > 0).map(([t, deger]) => ({ t, deger }));
+  }
   const saatToplam = (saatlik || []).filter((x) => anahtar(new Date(x.startDate)) === bugunT).reduce((a, x) => a + Math.max(0, x.value || 0), 0);
   if (saatToplam > (top[bugunT] || 0)) top[bugunT] = saatToplam;
   return Object.entries(top).map(([t, deger]) => ({ t, deger }));
 }
 
 // Eklentiden adım okuma (8.x toplama, 7.x örnekler). h: Health eklentisi; döner { adim: [{ t, deger }], saatlik }
-export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBas = gunBasi(bitis, gunSayisi) } = {}) {
+// saatGun: son kaç gün saatlik dilimlerden (yaz saatinde de kesin gün toplamı + adım detayının saat saat grafiği)
+export async function adimOku(h, v, bitis = new Date(), { gunSayisi = 30, kisaBas = gunBasi(bitis, gunSayisi), saatGun = 7 } = {}) {
   if (v >= 8) {
     const bas = gunBasi(bitis, gunSayisi);
     const { samples } = await sureli(h.queryAggregated({ dataType: 'steps', startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: 'sum' }), HC_SURE.asim, 'adım günlük');
-    // Bugünün saat saat dağılımı (adım detayı); olmazsa yalnız günlük toplam gösterilir
+    // Son saatGun günün saat saat dağılımı (bugün dahil, yerel gece yarısından); olmazsa yalnız günlük dilimler geçer
+    const saatlikBas = gunBasi(bitis, Math.max(1, saatGun) - 1);
     let saatlik = null;
     try {
-      saatlik = (await sureli(h.queryAggregated({ dataType: 'steps', startDate: ISO(gunBasi(bitis)), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' }), HC_SURE.asim, 'adım saatlik')).samples || [];
+      saatlik = (await sureli(h.queryAggregated({ dataType: 'steps', startDate: ISO(saatlikBas), endDate: ISO(bitis), bucket: 'hour', aggregation: 'sum' }), HC_SURE.asim, 'adım saatlik')).samples || [];
     } catch (e) { console.warn('HC saatlik adım okunamadı', e); }
-    return { adim: adimGunluk(samples, saatlik, anahtar(bitis)), saatlik };
+    return { adim: adimGunluk(samples, saatlik, anahtar(bitis), saatlik ? saatlikBas : null), saatlik };
   }
   // 7.x: toplama yok; örnekleri güne topla (aynı adımı yazan iki kaynak varsa çok olanı al: çift sayım olmasın)
   const l = await oku(h, 'steps', kisaBas, bitis, 5000);
@@ -308,7 +324,8 @@ async function senkron() {
     if (veri.tansiyon) degisen += hv.tansiyonBirlestir(s, veri.tansiyon);
     s.hc.sonSenk = bitis.toISOString();
     s.hc.tani = tani;
-    if (gecmisAl && veri.kilo) s.hc.gecmisAlindi = true;
+    // Geçmiş bir kez alınır: kilo okuması kapalıysa da adım geldiyse (eskiden her eşitleme 365 gün sorguluyordu)
+    if (gecmisAl && (veri.kilo || veri.adim)) s.hc.gecmisAlindi = true;
   });
   // Beslenme yazımı: tamamlanmış ve henüz yazılmamış günlerin öğün toplamı
   if (!kesildi && yaz.some((x) => x.id === 'beslenme') && (!durum || (durum.writeAuthorized || []).includes('dietaryEnergyConsumed'))) await beslenmeYaz(h, hv);
