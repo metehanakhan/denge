@@ -47,7 +47,9 @@ test('ipucu satırı: data-ipucu, kapat düğmesi aria-label ve ≤ 60 karakter 
   const og = /export const OGRENME_NOTU = '(.+)';/.exec(oku('js/tur.js'))?.[1];
   assert.ok(og, 'OGRENME_NOTU yok');
   metinler.push(og.replace(/<[^>]+>/g, ''));
-  assert.ok(metinler.length >= 2, 'ipucu metni bulunamadı'); // Bugün ve Öğünler'deki iki "ogrenme" satırı artık tek sabit
+  // Bugün ve Öğünler'deki iki "ogrenme" satırı artık tek sabit; 119/bugun: Bugün'de ipucu satırı kalmadı (sayaç ipucu da)
+  assert.ok(metinler.length >= 1, 'ipucu metni bulunamadı');
+  assert.ok(!/ipucuHtml\(/.test(oku('js/views/bugun.js')), '119/bugun: Bugün ipucu satırı çizmez');
   for (const m of metinler) assert.ok(m.length <= 60, `ipucu ${m.length} karakter: ${m}`);
 });
 

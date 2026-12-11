@@ -749,10 +749,12 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
       <div class="esnek"><b>Bugün olmadı, yarın yine</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span></span></div>
       <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
   }
+  // 119/bugun: ayrı "Nasıl?" düğmesi yok. Anlatımı (ya da günün notu) henüz görülmemiş görevde metne ilk dokunuş
+  // anlatımı açar; anlatımın son düğmesi ("Hadi başla") görevi başlatır. Görüldükten sonra metin doğrudan işi açar.
+  const nasil = nasilGerekli(g, gg, a);
   return `<section class="kart gorev-kart gorev-satir">
     <span class="gs-simge">${simgeKutusu(gorevSimgesi(g), 32)}</span>
-    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
-    ${g.nasil || gg.not ? `<button class="metin-dugme soluk-d" data-gorev-nasil="${i}">Nasıl?</button>` : ''}
+    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}${nasil ? ` data-gorev-nasil="${i}"` : ''}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
     <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
   </section>`;
 }
@@ -784,15 +786,27 @@ export function gorevKuculBaslat(kok) {
 // başındayken "4/4" yazıyordu.
 export const gorevUstSatiri = (biten, n) => `Bugünün görevi · ${biten}/${n} tamam`;
 
+// 119/bugun: görevin anlatımı ("Nasıl?") ve günün notu ("Bugünün amacı") ilk dokunuşta bir kez açılır. Anlatım görev
+// başına bir kez (program.nasilGoruldu[id]), gün notu o gün bir kez (program.nasilGoruldu['not:' + tarih]).
+export function nasilGerekli(g, gg, a, s = store.get()) {
+  const gor = s.program?.nasilGoruldu || {};
+  return !!((g?.nasil && !gor[g.id]) || (gg?.not && !gor['not:' + a]));
+}
+function nasilGoruldu(g, gg, a) {
+  store.sessiz((d) => { d.program.nasilGoruldu = { ...(d.program.nasilGoruldu || {}), ...(g?.nasil ? { [g.id]: a } : {}), ...(gg?.not ? { ['not:' + a]: true } : {}) }; });
+}
+
 // Bugün ekranındaki tıklamaları karşılar; işlediyse true döner.
 export function gorevTiklama(e, a, eylemler) {
-  if (e.target.closest('[data-program]')) { programAc(); return true; }
+  const nasil = e.target.closest('[data-gorev-nasil]');
+  if (!nasil && e.target.closest('[data-program]')) { programAc(); return true; }
   if (e.target.closest('[data-gunu-tamamla]')) { gunuTamamlaAc(a); return true; }
   const gg = gununGorevleri(a);
   if (!gg) return false;
-  const nasil = e.target.closest('[data-gorev-nasil]');
   if (nasil) {
     const g = gg.gorevler[+nasil.dataset.gorevNasil];
+    nasilGoruldu(g, gg, a);
+    if (nasil.classList?.contains('gs-metin')) nasil.removeAttribute('data-gorev-nasil'); // sonraki dokunuş işi açar
     // Adım adım hikâye; son kartın düğmesi görevi başlatır. Hikâyesi olmayan görevde eski kısa açıklama.
     // Sıra 9 / P1-1: günün notu ("Bugünün amacı") bu katmanda: hikâyenin ilk kartında ya da kısa açıklamanın başında
     const not = gg.not ? `Bugünün amacı: ${gg.not}` : null;

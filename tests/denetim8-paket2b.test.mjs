@@ -133,13 +133,15 @@ test('C6: hareket halkası adım yüzdesini gösterir ("%88"); kcal ikincil sat�
   assert.match(kutu, new RegExp(`class="kutu-deger kutu-adim-deger">${ui.sayi(g.adim).replace('.', '\\.')}<wbr><span class="birim">/ [\\d.]+</span><span class="gizli-metin"> adım</span>`));
 });
 
-test('C7: su ayar düğmesinin görünür etiketi ve erişilebilir adı var (yalnız ☼ simgesi değil)', async () => {
+// 119/bugun (kullanıcı isteği: kalabalık yok): "Ayarla" yazısı yerine alt satırda kalem ("düzenle") simgesi. C7'nin
+// itirazı ☼ simgesinin belirsizliğiydi; ☼ ('ayar') kullanılmaz, erişilebilir ad aynı kalır.
+test('C7: su ayar düğmesinin erişilebilir adı var; simge ☼ değil, kalem', async () => {
   await profil('demo');
   const su = parca(ciz(bugun), 'class="kutu kutu-su');
-  const d = /<button class="kutu-ayar" data-su-ayar aria-label="([^"]+)"[^>]*>([^<]+)<\/button>/.exec(su);
-  assert.ok(d, 'yazılı düğme');
+  const d = /<button class="kutu-ayar" data-su-ayar aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/button>/.exec(su);
+  assert.ok(d, 'düğme');
   assert.match(d[1], /^Su ayarları/);
-  assert.equal(d[2], 'Ayarla');
+  assert.equal(d[2], ui.ikon('kalem', 'k'));
 });
 
 test('C8: 7 tartıdan azsa noktalar ince çizgiyle bağlı, kesikli taban; yalnız son değer sağda; üç ekranda aynı bileşen', async () => {
@@ -169,8 +171,11 @@ test('C9: makro adları renkli nokta ve düz yazı; (?) ayrı düğme; noktalı 
     assert.ok(!/class="terim"/.test(h), ad + ': terim yok');
     // Sıra 10 (Paket 2 teftişi P2): makrolar için tek (?) ('makro'); karbonhidrat ve yağ adı (?)'sız
     assert.match(h, /class="makro-ad"><i class="makro-nokta"[^>]*><\/i>Karbonhidrat<\/span>/, ad);
-    assert.equal((h.match(/data-soru="(protein|karbonhidrat|yag|makro)"/g) || []).length, 1, ad + ': makrolar için tek (?)');
-    assert.match(h, /data-soru="makro"/, ad);
+    // 119/bugun: Bugün'de (?) yok, açıklama başlığa dokununca asistanda
+    const n2 = ad === 'Bugün' ? 0 : 1;
+    assert.equal((h.match(/data-soru="(protein|karbonhidrat|yag|makro)"/g) || []).length, n2, ad + ': makrolar için en çok tek (?)');
+    if (n2) assert.match(h, /data-soru="makro"/, ad);
+    else assert.match(h, /data-mebran-sor="Protein nereden alırım\?"/, ad);
   }
   assert.ok(!/\.makro-ad[^{]*\{[^}]*underline/.test(CSS));
 });
