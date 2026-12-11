@@ -26,6 +26,9 @@ import { besinDeger } from './calc.js';
 import * as A from './mebraAnlar.js'; // 1.17 (117/beden): hedef kıyafet, kutlama anları, ruh hâli
 import { MEKANLAR, MEKAN_SIRASI, mekanBul, disaridaCumlesi, disaridaOner, disaridaSecimi } from './mebraDisarida.js';
 import { dersIstegi, DERS_DEVAM, siradakiDers, bugununDersNo, dersParcalari, gorulenEkle, DERS_SAYISI } from './mebraDers.js';
+// ==== 118/saglik ====
+import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
+// ==== /118/saglik ====
 
 export { ASISTAN_ADI };
 export const adEki = B.adEki;
@@ -268,6 +271,10 @@ export function anla(metin, baglam = {}, s = store.get()) {
   if (baglam.nedenZorla || (baglam.neden && NEDEN_SORU.test(v.n))) return sonuc_('nedenOneri', { takip: false });
   // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
   if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
+  // ==== 118/saglik ==== kontroller, testler, uyarı işaretleri, ilaç ve takviye bilinci (js/mebraSaglik.js). Kriz yukarıda önce
+  // gelir; yeme bozukluğu sinyali kendi destek cevabında kalır; tek başına "hamileyim" hamile niyetinde kalır.
+  if (!(p.yemeSinyali >= ESIK)) { const x = SG.saglikNiyeti(v.n, baglam, { hamile: p.hamile >= ESIK }); if (x) return sonuc_(x.niyet, { takip: false, sg: x }); }
+  // ==== /118/saglik ====
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
   { const x = A.ruhNiyeti(v, baglam); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; } // 1.17 ruh hâli
@@ -1515,6 +1522,11 @@ const CEVAP = {
 Object.assign(CEVAP, A.HEDEF_CEVAP, A.RUH_CEVAP);
 Object.assign(ALAN, { hedefKiyafet: 'olcu', hedefKiyafetDurum: 'olcu', hedefKiyafetKaldir: 'olcu', ruhSor: 'gun', ruhKaydi: 'gun', ruhOzet: 'gun' });
 Object.assign(ORNEK, A.HEDEF_ORNEK, A.RUH_ORNEK);
+// ==== 118/saglik ====
+Object.assign(CEVAP, SG.cevaplar(C));
+Object.assign(ALAN, SG.ALANLAR);
+Object.assign(ORNEK, SG.ORNEK);
+// ==== /118/saglik ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -1590,7 +1602,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     sonuc = { ...r, niyet: a.niyet, son: X.son, kul: X.kul };
   }
   let m = sonuc.metin;
-  if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik'].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
+  if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
     b: bYeni,
     niyet: ['belirsiz', 'bilinmeyen', 'selam', 'tesekkur', 'veda', 'nedenOneri', 'dersDevam'].includes(sonuc.niyet) ? baglam.niyet ?? null : sonuc.niyet,
@@ -1606,6 +1618,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     neden: sonuc.neden || (sonuc.niyet === 'nedenOneri' ? baglam.neden || null : null),
     // Son mini ders: hemen ardından yazılan "devamı" için
     ders: sonuc.dersNo || null,
+    sg: sonuc.sgBag || null, // ==== 118/saglik ==== son sağlık konusu ve dersi ("neden önemli?", "devamı")
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
   };
   const ciplar = (sonuc.ciplar?.length || ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? sonuc.ciplar : kisiselOneriler(s, gunDurumu(s, bugun, simdi))).filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, sonuc.cipSinir || 5);
@@ -1695,6 +1708,7 @@ export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 4
 export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
+  if (SG.kayitUygula(s, k)) return; // ==== 118/saglik ==== görülen sağlık dersleri
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   B.kayitUygula(s, k);
 }
