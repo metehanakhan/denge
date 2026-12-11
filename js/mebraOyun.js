@@ -63,7 +63,7 @@ const kaloriKalemi = (id) => { const f = besinBy.get(id); return f ? porsiyonBil
 // 9 kcal, protein ve karbonhidratın 4 kcal (FAO 2003, KAYNAKLAR.fao). Sayılar foods.js'ten.
 export function kaloriAciklama(a, b) {
   const [Y, D] = a.k >= b.k ? [a, b] : [b, a];
-  const l = [`${Y.ad} (${kucukHarf(Y.por)}) yaklaşık ${sayi(Y.k)} kcal; ${D.ad} (${kucukHarf(D.por)}) ${sayi(D.k)} kcal.`];
+  const l = [`${Y.ad}, ${kucukHarf(Y.por)}: yaklaşık ${sayi(Y.k)} kcal. ${D.ad}, ${kucukHarf(D.por)}: ${sayi(D.k)} kcal.`];
   const yagPay = Math.min(1, (Y.f * 9) / Math.max(1, Y.k));
   const kPay = Math.min(1, (Y.c * 4) / Math.max(1, Y.k));
   if (Y.g >= D.g * 1.6 && Y.y100 <= D.y100 * 1.3) l.push(`Fark porsiyonda: ${Y.ad} porsiyonu ${sayi(Y.g)} g, ${D.ad} ${sayi(D.g)} g. Hafif bir yemek de büyük porsiyonda kalori toplar.`);
