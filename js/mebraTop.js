@@ -23,7 +23,21 @@ const IPUCU_GUN = 3, IPUCU_ARA_DK = 60;
 let top = null, kap, ic, oyun, gozler, golge, hale, dugme, ipucu;
 let konum = { x: 0, y: 0, s: 1 };
 // durum: 'gizli' | 'tur' | 'kose' | 'gezinti' | 'kahraman' | 'baslik' | 'ucus' | 'surukle' | 'donus' (118: parmakta / yayla köşeye)
-export const T = { durum: 'gizli', mesgul: false, bakisKilit: false, sohbet: false, gorunur: false, turBitti: false };
+export const T = { mesgul: false, bakisKilit: false, sohbet: false, gorunur: false, turBitti: false };
+// 119/apk-hareket: durumun değiştiği an tutulur (bekçi geçici bir durumda takılmayı buradan anlar). Köşeye girince
+// konum bir kez daha denetlenir: uçuş sürerken ekran döndüyse ya da klavye açıldıysa hedef köşe eskimiş olabilir.
+let durumDeger = 'gizli', durumZaman = 0;
+const simdi = () => globalThis.performance?.now?.() ?? Date.now();
+Object.defineProperty(T, 'durum', {
+  enumerable: true,
+  get: () => durumDeger,
+  set: (d) => { if (d === durumDeger) return; durumDeger = d; durumZaman = simdi(); if (d === 'kose' && top) zamanla(() => bekci('kose'), 60); },
+});
+// 119/apk-hareket: hareket zincirlerinin kuşağı. kes() kuşağı artırır; eski zincir bir sonraki adımında durur (dur(n)),
+// eski uçuşun bitişi topu artık yerleştirmez. Böylece sohbet açılınca yarıda kalan gezinti topu geri çekemez.
+let nesil = 0;
+const KESIK = Symbol('kesik');
+const dur = (n) => { if (n !== nesil) throw KESIK; };
 const azalt = () => azHareket();
 const sure = (ms) => (azalt() ? 1 : ms);
 export const bekle = (ms) => new Promise((r) => setTimeout(r, sure(ms)));
@@ -44,21 +58,41 @@ export function kose() {
 export const konumu = () => ({ ...konum });
 export function yerlestir(x, y, s) { konum = { x, y, s }; if (top) top.style.transform = `translate(${x}px, ${y}px) scale(${s})`; }
 // Uçuş: ara duraklı anahtar kareler (o: ara durağın yeri, e: o parçanın eğrisi)
+// 119/apk-hareket: animasyonun bitişi olaya (finished) ve zaman aşımına (süre + 1,5 sn) bağlı. Android WebView arka
+// plandayken kare üretmez; bazı durumlarda finished hiç gelmez ve top yarı yolda kalırdı. Zaman aşımında animasyon
+// sonuna atlatılır. Sonuç: 'bitti' | 'iptal' | 'zaman'.
+export const BITIS_PAYI = 1500;
+export function bitis(a, pay = BITIS_PAYI) {
+  if (!a?.finished) return Promise.resolve('bitti');
+  let son = NaN;
+  try { son = Number(a.effect?.getComputedTiming?.().endTime); } catch { son = NaN; }
+  let z = 0;
+  const yarislar = [a.finished.then(() => 'bitti', () => 'iptal')];
+  if (Number.isFinite(son)) yarislar.push(new Promise((r) => { z = zamanla(() => r('zaman'), son + pay); }));
+  return Promise.race(yarislar).then((s) => {
+    clearTimeout(z);
+    if (s === 'zaman') { try { a.finish(); } catch { try { a.cancel(); } catch { /* yok */ } } }
+    return s;
+  });
+}
+function ucus(kf, son, ms) {
+  if (azalt() || !top) { yerlestir(son.x, son.y, son.s); return Promise.resolve(true); }
+  const n = nesil;
+  const a = top.animate(kf, { duration: ms, fill: 'forwards' });
+  // Kesilmiş (kes()) bir uçuş topu yerleştirmez: top artık başka bir zincirin (sohbet, bekçi)
+  return bitis(a).then(() => { if (n !== nesil) return false; yerlestir(son.x, son.y, son.s); a.cancel(); return true; });
+}
 export function git(hedefler, ms, easing = EGRI.ucus) {
   const son = hedefler.at(-1);
-  if (azalt()) { yerlestir(son.x, son.y, son.s); return Promise.resolve(); }
   const kf = [{ transform: `translate(${konum.x}px, ${konum.y}px) scale(${konum.s})` }, ...hedefler.map((h) => ({ transform: `translate(${h.x}px, ${h.y}px) scale(${h.s})`, ...(h.o != null ? { offset: h.o } : {}), easing: h.e || easing }))];
-  const a = top.animate(kf, { duration: ms, fill: 'forwards' });
-  return a.finished.then(() => { yerlestir(son.x, son.y, son.s); a.cancel(); }, () => { yerlestir(son.x, son.y, son.s); });
+  return ucus(kf, son, ms).then(() => {});
 }
 // 118/hareket uçuşu: git gibi, ama her durağın eğrisi o durağa VARIŞ parçasına uygulanır (yay eğrisi gerçekten oturur)
 function uc(hedefler, ms, easing = EGRI.ucus) {
   const son = hedefler.at(-1);
-  if (azalt()) { yerlestir(son.x, son.y, son.s); return Promise.resolve(); }
   const kf = [{ transform: `translate(${konum.x}px, ${konum.y}px) scale(${konum.s})`, easing: hedefler[0].e || easing },
     ...hedefler.map((h, i) => ({ transform: `translate(${h.x}px, ${h.y}px) scale(${h.s})`, ...(h.o != null ? { offset: h.o } : {}), easing: hedefler[i + 1]?.e || easing }))];
-  const a = top.animate(kf, { duration: ms, fill: 'forwards' });
-  return a.finished.then(() => { yerlestir(son.x, son.y, son.s); a.cancel(); }, () => { yerlestir(son.x, son.y, son.s); });
+  return ucus(kf, son, ms).then(() => {});
 }
 // Topun yüz ifadesi: 'bos' | 'dusunuyor' | 'yaziyor' | 'mutlu'
 export function yuz(d) { if (top) top.dataset.durum = d; }
@@ -73,7 +107,7 @@ export function ifade(ad, ms = 1200) {
   ifadeZaman = setTimeout(() => { if (top.dataset.ifade === ad) delete top.dataset.ifade; }, ms);
 }
 const ifadeSil = (ad) => { if (top?.dataset.ifade === ad) ifade(null); };
-const bitti = (a) => a.finished.catch(() => {});
+const bitti = (a) => bitis(a);
 export function bak(gx, gy) { gozler?.style.setProperty('--gx', `${gx}px`); gozler?.style.setProperty('--gy', `${gy}px`); }
 export function kirp() {
   if (!gozler || azalt()) return;
@@ -93,11 +127,22 @@ export function bas() {
   if (azalt()) return;
   ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14,.86)', offset: 0.35 }, { transform: 'scale(.94,1.06)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
 }
-export const sohbetKatmani = (acik) => { T.sohbet = acik; top?.classList.toggle('sohbette', acik); dugmeGuncelle(); };
+// 119/apk-hareket: sohbet, top gezinirken (1.18'den beri Bugün şeridi ve "sor" düğmeleri de açar) ya da yayla köşeye
+// dönerken açılırsa eski zincir kesilir; top bulunduğu yerde durur, sohbetin uçuşu oradan başlar. Önceden eski zincir
+// sohbetin uçuşundan sonra topu köşeye (saklanmada ekran dışına) geri çekiyordu.
+export const GECICI = ['gezinti', 'donus', 'surukle'];
+export const sohbetKatmani = (acik) => {
+  if (acik && GECICI.includes(T.durum)) { kes(); T.durum = 'ucus'; }
+  T.sohbet = acik; top?.classList.toggle('sohbette', acik); dugmeGuncelle();
+};
 
 // ---------- Oyunlar (boştayken 2–5 sn'de bir; aynısı art arda gelmez) ----------
+// 119: bireysel translate özelliği Android System WebView 104'ten önce yok; orada gözler transform ile oynar (bakış
+// kayması animasyon boyunca durur, bitince CSS geçişiyle geri gelir)
+const TRANSLATE_VAR = !!globalThis.CSS?.supports?.('translate', '1px 1px');
+export const gozKare = (x, y) => (TRANSLATE_VAR ? { translate: `${x}% ${y}%` } : { transform: `translate(${x}%, ${y}%)` });
 function gozDonsun() {
-  gozler?.animate([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ translate: `${Math.cos((i * Math.PI) / 4) * 10}% ${Math.sin((i * Math.PI) / 4) * 10}%` })), { duration: 700, iterations: 2 });
+  gozler?.animate([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => gozKare(Math.cos((i * Math.PI) / 4) * 10, Math.sin((i * Math.PI) / 4) * 10)), { duration: 700, iterations: 2 });
 }
 const ANTIK = {
   don: () => { gozDonsun(); return oyun.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-24deg)', offset: 0.18, easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: 'rotate(372deg)', offset: 0.82 }, { transform: 'rotate(360deg)' }], { duration: 1200 }); },
@@ -113,9 +158,9 @@ const ANTIK = {
   yuvarlan: () => oyun.animate([{ transform: 'none' }, { transform: 'translateX(-70px) rotate(-260deg)', offset: 0.42, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'translateX(-74px) rotate(-268deg)', offset: 0.5 }, { transform: 'translateX(-70px) rotate(-260deg)', offset: 0.58, easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: 'translateX(4px) rotate(8deg)', offset: 0.92 }, { transform: 'none' }], { duration: 2100 }),
   salla: () => oyun.animate([0, -16, 13, -10, 7, -3, 0].map((d) => ({ transform: `rotate(${d}deg)` })), { duration: 950, easing: 'ease-in-out' }),
   bak: async () => {
-    const k = T.bakisKilit; T.bakisKilit = true;
+    const k = T.bakisKilit, n = nesil; T.bakisKilit = true;
     bak(-7, 1); await bekle(520); bak(7, -2); await bekle(520); bak(0, -6); await bekle(300); kirp(); await bekle(300); bak(0, 0);
-    T.bakisKilit = k;
+    if (n === nesil) T.bakisKilit = k;
   },
   sekiz: () => oyun.animate(Array.from({ length: 25 }, (_, i) => { const t = (i / 24) * Math.PI * 2; return { transform: `translate(${Math.sin(t) * 26}px, ${Math.sin(t * 2) * 9}px) rotate(${Math.cos(t) * 14}deg)` }; }), { duration: 2000, easing: 'ease-in-out' }),
   zipzip: () => {
@@ -126,7 +171,7 @@ const ANTIK = {
   selam: async () => {
     const once = top.dataset.durum;
     yuz('mutlu');
-    await oyun.animate([{ transform: 'none' }, { transform: 'rotate(-18deg) translateY(-6px)', offset: 0.25 }, { transform: 'rotate(14deg) translateY(-8px)', offset: 0.5 }, { transform: 'rotate(-10deg) translateY(-4px)', offset: 0.75 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }).finished.catch(() => {});
+    await bitti(oyun.animate([{ transform: 'none' }, { transform: 'rotate(-18deg) translateY(-6px)', offset: 0.25 }, { transform: 'rotate(14deg) translateY(-8px)', offset: 0.5 }, { transform: 'rotate(-10deg) translateY(-4px)', offset: 0.75 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }));
     if (top.dataset.durum === 'mutlu') yuz(once === 'mutlu' ? 'bos' : once);
   },
   gozKirp: () => {
@@ -137,45 +182,49 @@ const ANTIK = {
   // Köşeden kalkıp ekranda 1–2 yere uçar, orada oynar ya da etrafa bakar, sonra köşeye döner
   gezin: async () => {
     if (T.durum !== 'kose') return;
-    gezintiBasla();
+    const n = gezintiBasla();
     const k = kose();
     const duraklar = 1 + Math.floor(Math.random() * 2);
     for (let i = 0; i < duraklar && !iptal(); i++) {
       const h = { x: rast(20, k.x), y: rast(110, Math.max(120, k.y - 80)), s: rast(0.9, 1.25) };
       bak(Math.sign(h.x - konum.x) * 6, Math.sign(h.y - konum.y) * 4);
-      await git([{ x: (konum.x + h.x) / 2 + rast(-60, 60), y: Math.min(konum.y, h.y) - rast(30, 80), s: h.s * 0.9, o: 0.5 }, h], rast(700, 1000));
+      await git([{ x: (konum.x + h.x) / 2 + rast(-60, 60), y: Math.min(konum.y, h.y) - rast(30, 80), s: h.s * 0.9, o: 0.5 }, h], rast(700, 1000)); dur(n);
       if (iptal()) break;
-      if (Math.random() < 0.6) await antik(['don', 'salla', 'zipla', 'kucul', 'gozKirp'][Math.floor(Math.random() * 5)]);
+      if (Math.random() < 0.6) await bitti(ANTIK[['don', 'salla', 'zipla', 'kucul', 'gozKirp'][Math.floor(Math.random() * 5)]]());
       else { bak(-6, 0); await bekle(380); bak(6, 0); await bekle(380); bak(0, 0); }
+      dur(n);
     }
-    await gezintiDon();
+    await gezintiDon(n);
   },
 
   // ---------- 118/hareket: yeni boşta hareketler ----------
   // Ekranın kenarına saklanır, yarısı görünecek kadar çıkıp bakar (bazen bir kez daha saklanır), köşesine döner
   saklan: async () => {
     if (T.durum !== 'kose') return;
-    gezintiBasla();
+    const n = gezintiBasla();
     const W = genislik(), k = kose(), sag = Math.random() < 0.6, yon = sag ? 1 : -1;
     let y = rast(140, Math.max(150, k.y - 140));
     const gizli = sag ? W + 8 : -BOY - 8, ucta = sag ? W - BOY * 0.55 : -BOY * 0.45;
     bak(yon * 6, 0);
-    await uc([{ x: (konum.x + gizli) / 2, y: Math.min(konum.y, y) - 40, s: 0.95, o: 0.5 }, { x: gizli, y, s: 1 }], 820);
+    await uc([{ x: (konum.x + gizli) / 2, y: Math.min(konum.y, y) - 40, s: 0.95, o: 0.5 }, { x: gizli, y, s: 1 }], 820); dur(n);
     if (!iptal()) {
-      await bekle(rast(350, 700));
+      await bekle(rast(350, 700)); dur(n);
+      // 119: eğik duruş (fill: forwards) zincir yarıda kesilse de kalkar; top eğik kalmaz
       const egik = oyun.animate([{ transform: 'none' }, { transform: `rotate(${-yon * 14}deg)` }], { duration: 320, fill: 'forwards', easing: 'ease-out' });
-      bak(-yon * 7, 0);
-      await uc([{ x: ucta, y, s: 1, e: EGRI.yay }], 460);
-      kirp(); await bekle(700);
-      if (Math.random() < 0.5 && !iptal()) {
-        await uc([{ x: gizli, y, s: 1 }], 260); await bekle(420);
-        y += rast(-40, 40);
-        yerlestir(gizli, y, 1);
-        await uc([{ x: ucta, y, s: 1, e: EGRI.yay }], 420); kirp(); await bekle(600);
-      }
-      oyun.animate([{ transform: `rotate(${-yon * 14}deg)` }, { transform: 'none' }], { duration: 260, easing: 'ease-in-out' }); egik.cancel();
+      try {
+        bak(-yon * 7, 0);
+        await uc([{ x: ucta, y, s: 1, e: EGRI.yay }], 460); dur(n);
+        kirp(); await bekle(700); dur(n);
+        if (Math.random() < 0.5 && !iptal()) {
+          await uc([{ x: gizli, y, s: 1 }], 260); dur(n); await bekle(420); dur(n);
+          y += rast(-40, 40);
+          yerlestir(gizli, y, 1);
+          await uc([{ x: ucta, y, s: 1, e: EGRI.yay }], 420); dur(n); kirp(); await bekle(600); dur(n);
+        }
+        oyun.animate([{ transform: `rotate(${-yon * 14}deg)` }, { transform: 'none' }], { duration: 260, easing: 'ease-in-out' });
+      } finally { egik.cancel(); }
     }
-    await gezintiDon();
+    await gezintiDon(n);
   },
   // Bugün'deki kartların üst kenarına sırayla seker; yere her inişte yassılır
   kartSek: async () => {
@@ -183,18 +232,18 @@ const ANTIK = {
     const H = innerHeight, W = genislik();
     const kartlar = [...document.querySelectorAll('#icerik .kart')].map((x) => x.getBoundingClientRect()).filter((r) => r.height > 40 && r.width > 120 && r.top > 90 && r.top < H - 220);
     if (!kartlar.length) { await bitti(ANTIK.zipzip()); return; }
-    gezintiBasla();
+    const n = gezintiBasla();
     const sira = kartlar.sort(() => Math.random() - 0.5).slice(0, Math.random() < 0.5 ? 2 : 3);
     for (const r of sira) {
       if (iptal()) break;
       const h = { x: Math.max(8, Math.min(W - BOY - 8, r.left + r.width * rast(0.15, 0.85) - BOY / 2)), y: r.top - BOY + 4, s: 1 };
       bak(Math.sign(h.x - konum.x) * 6, -3);
-      await uc([{ x: (konum.x + h.x) / 2, y: Math.min(konum.y, h.y) - rast(50, 90), s: 0.96, o: 0.5, e: 'cubic-bezier(.2,.6,.4,1)' }, { ...h, e: 'cubic-bezier(.6,0,.9,.5)' }], rast(520, 680));
+      await uc([{ x: (konum.x + h.x) / 2, y: Math.min(konum.y, h.y) - rast(50, 90), s: 0.96, o: 0.5, e: 'cubic-bezier(.2,.6,.4,1)' }, { ...h, e: 'cubic-bezier(.6,0,.9,.5)' }], rast(520, 680)); dur(n);
       golge.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300 });
-      await bitti(oyun.animate([{ transform: 'translateY(2px) scale(1.16,.84)' }, { transform: 'translateY(-3px) scale(.96,1.04)', offset: 0.5 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }));
-      await bekle(rast(80, 260));
+      await bitti(oyun.animate([{ transform: 'translateY(2px) scale(1.16,.84)' }, { transform: 'translateY(-3px) scale(.96,1.04)', offset: 0.5 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' })); dur(n);
+      await bekle(rast(80, 260)); dur(n);
     }
-    await gezintiDon();
+    await gezintiDon(n);
   },
   // Yerinde yassılıp uzar (squash & stretch)
   uzan: () => {
@@ -205,22 +254,22 @@ const ANTIK = {
   jole: () => oyun.animate([[1, 1, 0], [1.14, 0.86, -6], [0.9, 1.1, 5], [1.07, 0.93, -3], [0.96, 1.04, 2], [1.02, 0.98, -1], [1, 1, 0]].map(([sx, sy, k]) => ({ transform: `scale(${sx},${sy}) skewX(${k}deg)` })), { duration: 950, easing: 'ease-out' }),
   // Ekranın ortasına doğru eğilip merakla bakar (bir gözü büyür)
   merak: async () => {
-    const k = T.bakisKilit; T.bakisKilit = true;
+    const k = T.bakisKilit, n = nesil; T.bakisKilit = true;
     const yon = konum.x + BOY / 2 > genislik() / 2 ? -1 : 1;
     ifade('merak', 1750); bak(yon * 6, -4);
     await bitti(oyun.animate([{ transform: 'none' }, { transform: `translate(${yon * 8}px,-6px) rotate(${yon * 12}deg) scale(1.08)`, offset: 0.3, easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: `translate(${yon * 9}px,-7px) rotate(${yon * 16}deg) scale(1.1)`, offset: 0.7 }, { transform: 'none' }], { duration: 1700 }));
-    kirp(); bak(0, 0); T.bakisKilit = k;
+    kirp(); bak(0, 0); if (n === nesil) T.bakisKilit = k;
   },
   // Etrafa bakınma: gözler sırayla dört yana, gövde bakışa doğru hafifçe eğilir
   bakin: async () => {
-    const k = T.bakisKilit; T.bakisKilit = true;
+    const k = T.bakisKilit, n = nesil; T.bakisKilit = true;
     const yonler = [[-7, 0], [7, 0], [0, -6], [4, 5]].sort(() => Math.random() - 0.5);
     const adim = 430, D = adim * yonler.length + 300;
     const a = oyun.animate([{ transform: 'none' }, ...yonler.map(([x, y], i) => ({ transform: `rotate(${x * 1.4}deg) translateY(${y * 0.4}px)`, offset: ((i + 0.6) * adim) / D })), { transform: 'none' }], { duration: D, easing: 'ease-in-out' });
     for (const [x, y] of yonler) { bak(x, y); await bekle(adim); }
     kirp(); bak(0, 0);
     await bitti(a);
-    T.bakisKilit = k;
+    if (n === nesil) T.bakisKilit = k;
   },
   // Uyuklama (yalnız gece): göz kapakları iner, yavaş nefes, ağır ağır çöker; sonunda göz kırpıp uyanır
   uyukla: async () => {
@@ -262,12 +311,12 @@ const ANTIK = {
   },
   // Göz kırpıp gözlerini devirir
   gozDevir: async () => {
-    const k = T.bakisKilit; T.bakisKilit = true; bak(0, 0);
+    const k = T.bakisKilit, n = nesil; T.bakisKilit = true; bak(0, 0);
     const g = gozler.querySelectorAll('.mb-goz')[Math.random() < 0.5 ? 0 : 1];
     await bitti(g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)', offset: 0.4 }, { transform: 'scaleY(.1)', offset: 0.6 }, { transform: 'scaleY(1)' }], { duration: 420 }));
     oyun.animate([{ transform: 'none' }, { transform: 'rotate(-6deg)', offset: 0.5 }, { transform: 'none' }], { duration: 1000, easing: 'ease-in-out' });
-    await bitti(gozler.animate([{ translate: '0 0' }, { translate: '-14% -4%', offset: 0.2 }, { translate: '0 -16%', offset: 0.45 }, { translate: '14% -4%', offset: 0.7 }, { translate: '0 0' }], { duration: 1000, easing: 'ease-in-out' }));
-    T.bakisKilit = k;
+    await bitti(gozler.animate([gozKare(0, 0), { ...gozKare(-14, -4), offset: 0.2 }, { ...gozKare(0, -16), offset: 0.45 }, { ...gozKare(14, -4), offset: 0.7 }, gozKare(0, 0)], { duration: 1000, easing: 'ease-in-out' }));
+    if (n === nesil) T.bakisKilit = k;
   },
   // Sürpriz: hapşırık (iki "hah…" ve bir "hapşu")
   hapsir: () => {
@@ -292,21 +341,37 @@ const ANTIK = {
 export const ANTIKLER = Object.keys(ANTIK);
 // Gezinti, sohbet açılırken ya da ekran gizlenince yarıda kesilir
 const iptal = () => T.sohbet || document.hidden || !T.gorunur;
-function gezintiBasla() { T.durum = 'gezinti'; T.bakisKilit = true; suzmeDur(); ipucuGizle(); dugmeGuncelle(); }
-async function gezintiDon() {
+function gezintiBasla() { T.durum = 'gezinti'; T.bakisKilit = true; suzmeDur(); ipucuGizle(); dugmeGuncelle(); return nesil; }
+// Köşeye dönüş. Zincir kesildiyse (sohbet açıldı, bekçi kurtardı) top artık başka bir akışındır: dönüş yapılmaz.
+async function gezintiDon(n = nesil) {
+  dur(n);
   bak(3, 4);
   const k = kose();
-  await git([{ x: k.x, y: k.y - 20, s: 0.92, o: 0.8 }, { ...k, e: EGRI.yay }], 800);
+  await git([{ x: k.x, y: k.y - 20, s: 0.92, o: 0.8 }, { ...k, e: EGRI.yay }], 800); dur(n);
+  koseyeOtur(); // uçuş sürerken ekran döndüyse hedef eskimiştir
   bak(0, 0); T.bakisKilit = false;
   if (T.durum === 'gezinti') { T.durum = 'kose'; suzul(); dugmeGuncelle(); }
 }
+// Köşe değiştiyse (dönüş, klavye, menü) topu yeni köşeye yerleştirir
+function koseyeOtur() {
+  if (!top) return false;
+  const k = kose();
+  if (Math.abs(konum.x - k.x) <= 1 && Math.abs(konum.y - k.y) <= 1 && konum.s === 1) return false;
+  yerlestir(k.x, k.y, 1);
+  return true;
+}
 // Aynı anda tek hareket zinciri: oynayan bitmeden boşta yeni hareket başlamaz
 let aktif = null;
+// 119: tek animasyon dönen hareketin bitişi zaman aşımıyla güvencede (bitis); zincirlerin (async) üst sınırı 20 sn:
+// bir zincir takılsa da boşta döngü durmaz (bekçi topu ayrıca köşeye döndürür).
+export const ZINCIR_SINIR = 20000;
 function oynat(fn) {
   if (azalt() || !top) return Promise.resolve();
   let a;
   try { a = fn(); } catch { a = null; }
-  const p = Promise.resolve(a?.finished || a).catch(() => {});
+  const zincir = (a?.finished ? bitis(a) : Promise.resolve(a)).catch(() => {});
+  let z = 0;
+  const p = Promise.race([zincir, new Promise((r) => { z = zamanla(r, ZINCIR_SINIR); })]).then(() => clearTimeout(z));
   aktif = p;
   p.then(() => { if (aktif === p) aktif = null; });
   return p;
@@ -328,7 +393,7 @@ const TEPKI = {
   // Hızlı ardışık dokunuş: başı döner (gözler iki tur döner, gövde sönümlenerek sallanır)
   sersem: () => {
     ifade('sersem', 1500);
-    gozler.animate(Array.from({ length: 17 }, (_, i) => ({ translate: `${(Math.cos((i * Math.PI) / 4) * 12).toFixed(1)}% ${(Math.sin((i * Math.PI) / 4) * 12).toFixed(1)}%` })), { duration: 1400 });
+    gozler.animate(Array.from({ length: 17 }, (_, i) => gozKare((Math.cos((i * Math.PI) / 4) * 12).toFixed(1), (Math.sin((i * Math.PI) / 4) * 12).toFixed(1))), { duration: 1400 });
     return oyun.animate([0, 12, -10, 8, -6, 4, -2, 0].map((d) => ({ transform: `rotate(${d}deg) translateX(${(d / 3).toFixed(1)}px)` })), { duration: 1400, easing: 'ease-in-out' });
   },
   // Oyun anındaki tek dokunuş: "dıt" diye yassılır
@@ -413,15 +478,98 @@ function olayTepki(olay, deneme = 0) {
 // Kullanıcının dokunuşu önceliklidir: oynayan boşta hareket yerinde kesilir
 function oyunDurdur() { [oyun, golge, gozler, kap, hale].forEach((e) => e?.getAnimations?.().forEach((a) => a.cancel())); ifade(null); }
 
+// ---------- 119/apk-hareket: kesme, kurtarma ve bekçi ("top asla kaybolmaz") ----------
+// Topun ekranda göründüğü yer (uçuş ortasında konum değişkeni henüz güncellenmemiştir)
+function gorselKonum() {
+  try {
+    const t = getComputedStyle(top).transform;
+    if (!t || t === 'none' || typeof DOMMatrixReadOnly !== 'function') return null;
+    const m = new DOMMatrixReadOnly(t);
+    return { x: m.m41, y: m.m42, s: Math.hypot(m.a, m.b) || 1 };
+  } catch { return null; }
+}
+// Bütün zincirleri keser: kuşak artar, top ekranda durduğu yerde sabitlenir, animasyonları ve sürükleme biter
+export function kes() {
+  nesil++;
+  if (!top) return;
+  const g = gorselKonum();
+  top.getAnimations?.().forEach((a) => a.cancel());
+  oyunDurdur(); suzmeDur();
+  if (g && Number.isFinite(g.x) && Number.isFinite(g.y)) yerlestir(g.x, g.y, g.s);
+  if (basis) { clearTimeout(basis.zaman); basis = null; }
+  if (surukKare) { cancelAnimationFrame(surukKare); surukKare = 0; }
+  top.classList.remove('tutuldu');
+  aktif = null;
+}
+// Topu köşesine geri koyar (geçici bir durumda takıldıysa, sohbet ekranı yok olduysa, hareket azaltma açıldıysa)
+export function kurtar() {
+  if (!top) return;
+  kes();
+  turKes = true;
+  if (!document.querySelector?.('.mb-sohbet')) { if (T.sohbet) sohbetKatmani(false); T.mesgul = false; }
+  T.turBitti = true; T.bakisKilit = false;
+  bak(0, 0); yuz('bos');
+  const k = kose();
+  yerlestir(k.x, k.y, 1);
+  T.durum = 'kose';
+  suzul(); dugmeGuncelle();
+}
+// Geçici durumların üst sınırı (ms): en uzun gezinti ~5 sn, yay dönüşü ≤ 1,8 sn, açılış turu ~10 sn
+export const DURUM_SINIR = { gezinti: 12000, donus: 5000, tur: 20000, ucus: 6000 };
+// Bekçi: topun var olduğunu, takılmadığını, köşedeyken görünür alanda ve opak olduğunu denetler; gerekirse düzeltir.
+// Döner: ne yaptığı ('yok' | 'bekle' | 'kurtar' | 'birak' | 'yerlestir' | 'tamam').
+let sohbetsizSayac = 0;
+export function bekci() {
+  if (!top) return 'yok';
+  // 1) DOM'da mı: bir çizim body'yi boşalttıysa top, düğme ve balon geri eklenir
+  for (const e of [top, ipucu, dugme]) if (e && !e.isConnected) document.body.append(e);
+  if (document.hidden) return 'bekle';
+  const gecen = simdi() - durumZaman;
+  // 2) Sohbet açık görünüyor ama sohbet ekranı yok (kapanış yarıda kaldı): iki denetim üst üste ise kurtar
+  if (T.sohbet || T.durum === 'kahraman' || T.durum === 'baslik' || T.durum === 'ucus') {
+    if (document.querySelector?.('.mb-sohbet')) { sohbetsizSayac = 0; return 'bekle'; }
+    if (T.sohbet && ++sohbetsizSayac < 2) return 'bekle';
+    sohbetsizSayac = 0; kurtar(); return 'kurtar';
+  }
+  // 3) Sürükleme: parmak olayı uzun süredir gelmiyorsa bırakılmış say
+  if (T.durum === 'surukle') {
+    if (!basis) { kurtar(); return 'kurtar'; }
+    if (simdi() - basis.son > SURUKLE_SESSIZ) { suruklemeyiBirak(); return 'birak'; }
+    return 'tamam';
+  }
+  // 4) Geçici bir durumda takıldı (uçuşun bitişi gelmedi): köşeye
+  if (DURUM_SINIR[T.durum] && gecen > DURUM_SINIR[T.durum]) { kurtar(); return 'kurtar'; }
+  if (T.durum !== 'kose') return 'tamam';
+  // 5) Köşede: konum güncel köşe mi, topun kendi konum animasyonu kalmış mı, iç katmanlar saydam mı
+  let is = 'tamam';
+  const kalan = top.getAnimations?.() || [];
+  if (kalan.length) { kalan.forEach((a) => a.cancel()); is = 'yerlestir'; }
+  if (koseyeOtur()) is = 'yerlestir';
+  if (!aktif && kap) {
+    // Bitmiş ama "fill" ile son karede asılı kalmış iç animasyonlar (ışınlanmada saydamlık gibi) temizlenir
+    for (const e of [kap, oyun]) e?.getAnimations?.().forEach((a) => { if (a.playState === 'finished' || a.playState === 'paused') { a.cancel(); is = 'yerlestir'; } });
+    if (kap.style.opacity || kap.style.transform) { kap.style.opacity = ''; kap.style.transform = ''; is = 'yerlestir'; }
+  }
+  dugmeGuncelle();
+  return is;
+}
+// Olaylardan gelen denetim: kısa gecikmeyle tek sefer (ardışık resize / visualViewport olayları birleşir)
+let bekciZaman = 0;
+function bekciZamanla(ms = 120) { clearTimeout(bekciZaman); bekciZaman = zamanla(() => bekci(), ms); }
+
 // Dokunuş: tek dokunuş sohbeti açar (click; klavye de). Uzun basış (≥ 450 ms) gıdıklanma; kayan basış sürükleme,
 // bırakınca yaylı fizikle köşeye döner. Gıdıklanma ya da sürüklemeden sonraki 1,5 sn "oyun anı": dokunuşlar sohbet
 // açmaz, top yassılır; üç hızlı dokunuşta başı döner. Hareket azaltılmışsa yalnız tek dokunuş vardır.
 let basis = null, yut = false, oyunSonu = 0, dokunuslar = [], surukKare = 0;
+// 119: sürüklerken parmak kalkma olayı hiç gelmeyebilir (uygulama arka plana gitti, sistem hareketi dokunuşu aldı).
+// Yakalama kaybolunca, ekran gizlenince ya da 8 sn hiç hareket olmayınca bırakılmış sayılır; top köşeye döner.
+export const SURUKLE_SESSIZ = 8000;
+function suruklemeyiBirak() { if (basis) dokunBit({ pointerId: basis.id, type: 'pointercancel' }); }
 function dokunBasla(e) {
   yut = false;
   if (azalt() || T.durum !== 'kose' || T.sohbet || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const t = performance.now();
-  basis = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - konum.x, dy: e.clientY - konum.y, iz: [{ x: e.clientX, y: e.clientY, t }], tur: 'bekle' };
+  basis = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - konum.x, dy: e.clientY - konum.y, iz: [{ x: e.clientX, y: e.clientY, t }], tur: 'bekle', son: t };
   try { dugme.setPointerCapture(e.pointerId); } catch { /* desteklenmiyor */ }
   basis.zaman = setTimeout(() => {
     if (basis?.tur !== 'bekle') return;
@@ -431,7 +579,8 @@ function dokunBasla(e) {
 }
 function dokunKay(e) {
   if (!basis || e.pointerId !== basis.id) return;
-  basis.iz.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+  basis.son = performance.now();
+  basis.iz.push({ x: e.clientX, y: e.clientY, t: basis.son });
   if (basis.iz.length > 12) basis.iz.shift();
   if (basis.tur !== 'surukle' && Math.hypot(e.clientX - basis.x0, e.clientY - basis.y0) >= SURUKLE_ESIK) {
     clearTimeout(basis.zaman); basis.tur = 'surukle';
@@ -463,14 +612,17 @@ function dokunBit(e) {
 }
 // Bırakınca: parmağın hızıyla yaylı dönüş (js/mebraHareket.js yayYolu; küçük adımlı yay, kareler tek animasyon)
 async function birak(b) {
-  const hedef = kose();
+  const hedef = kose(), ns = nesil;
   T.durum = 'donus'; dugmeGuncelle(); top.classList.remove('tutuldu');
   ifade('gulen', 900);
   const { kareler, ms } = yayYolu({ x: konum.x, y: konum.y }, hizBul(b.iz), hedef);
   const n = Math.max(1, kareler.length - 1);
   const a = top.animate(kareler.map((p, i) => ({ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${(1 + 0.1 * (1 - i / n) ** 2).toFixed(3)})` })), { duration: Math.max(ms, 200), fill: 'forwards' });
   await bitti(a);
-  yerlestir(hedef.x, hedef.y, 1); a.cancel();
+  if (ns !== nesil) return; // sohbet açıldı ya da bekçi kurtardı: top artık onların
+  // Yay sürerken ekran döndüyse ya da klavye açıldıysa hedef eskimiştir: güncel köşe
+  const k = kose();
+  yerlestir(k.x, k.y, 1); a.cancel();
   bak(0, 0); kirp(); T.bakisKilit = false;
   if (T.durum === 'donus') { T.durum = 'kose'; suzul(); }
   dugmeGuncelle();
@@ -503,7 +655,9 @@ function donguler() {
   const kirpDongu = () => zamanla(() => { if (bostaMi()) { kirp(); if (Math.random() < 0.3) setTimeout(kirp, 220); } kirpDongu(); }, rast(SURE.kirpAlt, SURE.kirpUst));
   // Aralık 2–5 sn; sabah 2–4 (daha sık), gece 3,5–5
   const antikDongu = () => { const [a, b] = aralik(ruhGuncelle()?.zaman); zamanla(async () => { if (bostaMi() && !azalt()) await antik(rastgeleAntik()); antikDongu(); }, rast(a, b)); };
-  kirpDongu(); antikDongu();
+  // 119: bekçi 3 sn'de bir (yalnız durum okur; köşedeyken bir kez köşe ölçülür)
+  const bekciDongu = () => zamanla(() => { try { bekci(); } catch { /* bekçi hiçbir koşulda döngüyü durdurmaz */ } bekciDongu(); }, 3000);
+  kirpDongu(); antikDongu(); bekciDongu();
 }
 
 // ---------- Gözler dokunuşu ve imleci izler ----------
@@ -597,8 +751,25 @@ function olustur() {
     top.classList.add('kayiyor'); ipucuGizle();
     clearTimeout(kayZaman); kayZaman = setTimeout(() => top.classList.remove('kayiyor'), 320);
   }, { passive: true });
-  addEventListener('resize', () => { if (T.durum === 'kose') { const k = kose(); yerlestir(k.x, k.y, 1); dugmeGuncelle(); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) suzmeDur(); else if (T.durum === 'kose' || T.durum === 'kahraman') suzul(); });
+  addEventListener('resize', () => { if (T.durum === 'kose') { const k = kose(); yerlestir(k.x, k.y, 1); dugmeGuncelle(); } bekciZamanla(); });
+  // 119/apk-hareket: Android'de görünür alan klavye, dönüş ve sistem çubuklarıyla değişir; uygulamaya dönüşte (WebView
+  // görünürlük, sayfa önbelleği, Capacitor 'resume') top denetlenir. Ekran gizliyken CSS animasyonları durur.
+  globalThis.visualViewport?.addEventListener?.('resize', () => bekciZamanla(), { passive: true });
+  addEventListener('orientationchange', () => bekciZamanla(300));
+  addEventListener('pageshow', () => bekciZamanla(60));
+  document.addEventListener('resume', () => bekciZamanla(60));
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('sekme-gizli', document.hidden);
+    if (document.hidden) { suzmeDur(); suruklemeyiBirak(); return; }
+    if (T.durum === 'kose' || T.durum === 'kahraman') suzul();
+    bekciZamanla(60);
+  });
+  dugme.addEventListener('lostpointercapture', (e) => { if (basis && e.pointerId === basis.id) suruklemeyiBirak(); });
+  addEventListener('blur', () => { if (basis?.tur === 'surukle') suruklemeyiBirak(); });
+  // Telefonun "animasyonları kaldır" ayarı (ya da pil tasarrufu) uygulama açıkken değişirse: yarım hareketler biter,
+  // top köşesinde durağan kalır; ayar kapanınca süzülme geri gelir.
+  const hm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  hm?.addEventListener?.('change', () => { if (azalt()) kurtar(); else if (T.durum === 'kose') suzul(); });
   donguler();
   olaylariDinle();
 }
@@ -608,6 +779,8 @@ function dugmeGuncelle() {
   const k = kose();
   dugme.style.transform = `translate(${k.x}px, ${k.y}px)`;
   dugme.hidden = !(T.gorunur && (T.durum === 'kose' || T.durum === 'surukle') && !T.sohbet);
+  // 119: :has() olmayan eski WebView için (css: body.mb-top-var #icerik) sayfa sonu boşluğu
+  document.body?.classList?.toggle('mb-top-var', !dugme.hidden);
 }
 export { dugmeGuncelle };
 
@@ -631,19 +804,24 @@ export function mebraTopuKur(gorunur, { rota = '' } = {}) {
   if (!gorunur && T.durum === 'kose') ipucuGizle();
   ruhGuncelle();
   dugmeGuncelle();
+  bekciZamanla(); // her çizimde: top DOM'da, köşede ve görünür mü
 }
 
 // Açılış turu: top ortada belirir, etrafa bakar, Bugün'deki kartları her açılışta başka bir sırayla ve yayla
 // gezer (bazen küçük bir gösteri), sonra köşeye yayla oturur. Dokunma ya da kaydırma turu keser (top köşeye gider).
 async function acilisTuru() {
+  // 119: bekçi turu kurtarırsa (bitiş gelmedi, ekran gizlendi) zincir sessizce biter; top zaten köşededir
+  try { await turZinciri(nesil); } catch (e) { if (e !== KESIK) throw e; }
+}
+async function turZinciri(n) {
   T.durum = 'tur'; T.mesgul = true; T.bakisKilit = true; turKes = false; dugmeGuncelle();
   const W = document.documentElement.clientWidth, H = innerHeight;
   const kartlar = [...document.querySelectorAll('#icerik .kart')].map((k) => ({ k, r: k.getBoundingClientRect() }))
     .filter(({ r }) => r.height > 40 && r.top > 40 && r.bottom < H - 60).slice(0, 6);
   yerlestir(W / 2 - BOY / 2, H * 0.4, 0); yuz('bos');
-  await bekle(250);
-  await git([{ x: W / 2 - BOY / 2, y: H * 0.4, s: 1.9, e: EGRI.buyu }], 620);
-  if (!turKes) { bak(-6, 0); await bekle(380); bak(6, 0); await bekle(380); bak(0, -5); kirp(); await bekle(300); }
+  await bekle(250); dur(n);
+  await git([{ x: W / 2 - BOY / 2, y: H * 0.4, s: 1.9, e: EGRI.buyu }], 620); dur(n);
+  if (!turKes) { bak(-6, 0); await bekle(380); bak(6, 0); await bekle(380); bak(0, -5); kirp(); await bekle(300); dur(n); }
   const sira = kartlar.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 4);
   for (const i of sira) {
     if (turKes) break;
@@ -651,15 +829,17 @@ async function acilisTuru() {
     const h = { x: Math.max(8, Math.min(W - BOY - 8, r.left + r.width * rast(0.2, 0.8) - BOY / 2)), y: r.top + r.height / 2 - BOY / 2 + rast(-12, 12), s: 1 + Math.random() * 0.25 };
     bak(Math.sign(h.x - konum.x) * 5, Math.sign(h.y - konum.y) * 4);
     const ara = { x: (konum.x + h.x) / 2 + rast(-50, 50), y: Math.min(konum.y, h.y) - 30 - Math.random() * 40, s: h.s * 0.92, o: 0.5 };
-    await git(Math.random() < 0.5 ? [ara, h] : [h], rast(480, 700));
+    await git(Math.random() < 0.5 ? [ara, h] : [h], rast(480, 700)); dur(n);
     k.classList.add('mb-ziyaret'); setTimeout(() => k.classList.remove('mb-ziyaret'), 900);
     if (turKes) break;
     if (Math.random() < 0.35) await antik(['don', 'salla', 'zipla'][Math.floor(Math.random() * 3)]);
     else await bekle(100);
+    dur(n);
   }
   bak(3, 4);
   const k = kose();
-  await git([{ x: k.x, y: k.y - 18, s: 0.9, o: 0.8 }, { ...k, e: EGRI.yay }], turKes ? 520 : 760);
+  await git([{ x: k.x, y: k.y - 18, s: 0.9, o: 0.8 }, { ...k, e: EGRI.yay }], turKes ? 520 : 760); dur(n);
+  koseyeOtur(); // tur sürerken görünür alan değiştiyse (WebView açılışında sistem çubukları) güncel köşe
   bak(0, 0); kirp();
   T.bakisKilit = false; T.mesgul = false; T.turBitti = true;
   if (T.durum === 'tur') T.durum = 'kose';

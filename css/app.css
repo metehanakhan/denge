@@ -4766,3 +4766,37 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .pl-bugun-tik { flex: none; width: var(--dokun); height: var(--dokun); display: grid; place-items: center; border-radius: 50%; border: 1.5px solid rgb(255 122 92 / .55); background: none; color: var(--vurgu-yazi); transition: transform var(--s-hizli) var(--egri-yay); }
 .pl-bugun-tik:active { transform: scale(.9); }
 @media (prefers-reduced-motion: reduce) { .pl-tik, .pl-bugun-tik, .pl-hk-dolu, .pl-cubuk i, .pl-anahtar, .pl-anahtar i { transition: none; } }
+
+
+/* ==== 119/apk-hareket ==== Mebra topu: Android WebView'de akıcılık ve eski sürüm geri dönüşleri (js/mebraTop.js bekçisi).
+   Görünüm değişmez; yalnız görünmeyen iş durur ve desteklenmeyen özelliklerin karşılığı yazılır. */
+/* Halka yalnız düşünürken görünür; görünmezken dönmesin (her karede boşuna çizim) */
+.mb-top:not([data-durum="dusunuyor"]) .mb-halka { animation: none; }
+/* Top gizliyken (alt sayfa, kurulum) ya da uygulama arka plandayken iç animasyonlar durur */
+.mb-top.gizli *, body.kurulumda .mb-top *, body.kilitli .mb-top:not(.sohbette) *, html.sekme-gizli .mb-top * { animation-play-state: paused !important; }
+/* :has() olmayan WebView (< 105): sayfa sonu topun üstüne kadar kaydırılabilsin (JS body.mb-top-var koyar) */
+@supports not selector(:has(*)) {
+  body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) + 28px + 64px); }
+  @media (min-width: 900px) { body.mb-top-var #icerik { padding-bottom: 104px; } }
+}
+/* Bireysel translate / rotate özelliği olmayan WebView (< 104): gözlerin yönü, düşünme yörüngesi ve dörtlü işaret transform ile */
+@supports not (translate: 1px 1px) {
+  .mb-top[data-durum="yaziyor"] .mb-gozler { transform: translate(10%, 8%); }
+  .mb-top[data-ifade="utangac"] .mb-gozler { transform: translate(12%, 12%); }
+  .mb-top[data-ruh="merakli"][data-durum="bos"]:not([data-ifade]):not(.sohbette) .mb-gozler { transform: translate(0, -8%); }
+  .mb-top[data-durum="dusunuyor"] .mb-gozler { animation-name: mb-119-yorunge; }
+}
+@keyframes mb-119-yorunge { 0% { transform: translate(9%, 0); } 12.5% { transform: translate(6.4%, 6.4%); } 25% { transform: translate(0, 9%); } 37.5% { transform: translate(-6.4%, 6.4%); } 50% { transform: translate(-9%, 0); } 62.5% { transform: translate(-6.4%, -6.4%); } 75% { transform: translate(0, -9%); } 87.5% { transform: translate(6.4%, -6.4%); } 100% { transform: translate(9%, 0); } }
+@supports not (rotate: 1deg) {
+  .mb-is-dortlu i:nth-child(2) { animation-name: mb-119-dort-90; }
+  .mb-is-dortlu i:nth-child(3) { animation-name: mb-119-dort-180; }
+  .mb-is-dortlu i:nth-child(4) { animation-name: mb-119-dort-270; }
+}
+@keyframes mb-119-dort-90 { 0%, 100% { transform: rotate(90deg) translateX(7px) scale(1); } 50% { transform: rotate(90deg) translateX(2px) scale(.7); } }
+@keyframes mb-119-dort-180 { 0%, 100% { transform: rotate(180deg) translateX(7px) scale(1); } 50% { transform: rotate(180deg) translateX(2px) scale(.7); } }
+@keyframes mb-119-dort-270 { 0%, 100% { transform: rotate(270deg) translateX(7px) scale(1); } 50% { transform: rotate(270deg) translateX(2px) scale(.7); } }
+/* dvh olmayan WebView (< 108): soru rehberi sayfası yüksekliksiz kalmasın */
+@supports not (height: 1dvh) { .mb-rh-sayfa { height: min(82vh, 700px); } }
+/* color-mix olmayan WebView (< 111): soru rehberi simgesinin zemini */
+@supports not (color: color-mix(in srgb, red 50%, blue)) { .mb-rh-simge { background: rgb(255 122 92 / .14); } }
+/* ==== /119/apk-hareket ==== */
