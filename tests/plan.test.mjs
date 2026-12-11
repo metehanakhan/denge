@@ -308,6 +308,44 @@ test('planOlustur: cevaplı senaryolar (saatler, 16:8, sevmedikleri, bütçe, mu
   assert.doesNotThrow(() => P.planOlustur(store.get().profil, { kalkis: 'sabah', ogunSaatleri: 'x', hareket: null, takviyeler: [null, { ad: '' }], sevmedikleri: 'balık' }));
 });
 
+test('rutin cevapları: asistanın gerçek biçimi çevrilir ve planOlustur ondan geçer', () => {
+  kur();
+  const p = store.get().profil;
+  // s.mebra.rutin.cevaplar gerçek biçimi (geçilen sorular yok)
+  const gercek = { kalkis: '06:00', yatis: '23:00', is: 'gunduz', ogunSayi: '2+1', aclik: 'aksamustu', kahvalti: 'her', pencere: '16-8', mutfak: 'ben-az', disarida: 'nadiren', kacin: ['g:balik', 'patlican'], butce: 'dikkatli', hareketGun: '3-4', hareketTur: 'salon', hareketSaat: 'aksam', su: 'az', kafein: '5+', uykuKalite: 'dinlendirmiyor', takviye: 'var', tartiGun: 'car', salon: true, mezuraGun: 'car', mezuraHaftada: 2, uykuSure: 7, hareketDuzey: 'orta', guvenlik: { kayitModu: false, sekerIlaci: false, pencereOnerilmez: false }, notlar: ['Akşamları tatlı isteği oluyor.'] };
+  const c = P.rutinCevaplariniCevir(gercek);
+  assert.equal(c.ogunSayisi, 3); assert.equal(c.araOgun, true); assert.equal(c.kahvalti, true); assert.equal(c.pencere, '16:8');
+  assert.deepEqual([c.pisiren, c.mutfakDk, c.disaridaSiklik, c.butce, c.suBardak, c.kafein, c.uyku], ['ben', 15, 'hic', 'dusuk', 4, '3+', 'kotu']);
+  assert.deepEqual(c.hareket, { gunSayisi: 3, turler: ['agirlik'], salon: true, saat: '18:30' });
+  assert.deepEqual(c.sevmedikleri, ['g:balik', 'patlican']);
+  assert.equal(c.isSaatleri.bit, '18:00');
+  assert.equal(c.takviyeler[0].ad, P.TAKVIYE_YERI);
+  assert.deepEqual(P.rutinCevaplariniCevir(c), c, 'iki kez çevirmek aynı sonucu verir');
+  const o = P.planOlustur(p, gercek);
+  gecerliPlan(o, p, 'gerçek biçim');
+  assert.equal(o.akis[0].saat, '06:00');
+  assert.deepEqual(o.akis.filter((a) => a.tur === 'ogun').map((a) => a.ogunGrubu), ['ana1', 'ara', 'ana2'], '2+1: iki ana, bir ara');
+  assert.ok(o.akis.some((a) => a.tur === 'oruc'), '16-8 yeme penceresi');
+  assert.ok(!/somon|levrek|patlican/.test(JSON.stringify(o.ogunHavuzu)), 'kaçındıkları yok');
+  assert.ok(o.ogunHavuzu.ana1.every((x) => !x.disarida));
+  assert.equal(o.antrenman.pzt.baslik, 'Salonda tüm vücut kuvvet');
+  assert.deepEqual(o.akis.find((a) => a.baslik === 'Haftalık tartı').gunler, ['car']);
+  assert.ok(o.akis.some((a) => a.baslik === 'Son kahve'));
+  assert.ok(o.takviyeler[0].yer && /doktorunun önerdiği/i.test(o.takviyeler[0].not));
+  assert.deepEqual(o.notlar, ['Akşamları tatlı isteği oluyor.']);
+  // Pencere: güvenlik işareti, "uygunDegil" ve 12-12 cevabında oruç adımı yok
+  for (const ek of [{ guvenlik: { pencereOnerilmez: true } }, { guvenlik: { sekerIlaci: true } }, { guvenlik: { kayitModu: true } }, { pencere: 'uygunDegil' }, { pencere: '12-12' }]) {
+    const x = P.planOlustur(p, { ...gercek, ...ek });
+    assert.ok(!x.akis.some((a) => a.tur === 'oruc') && !x.hedefler.pencere, JSON.stringify(ek));
+  }
+  // Yeme bozukluğu öyküsü (s.mebra.rutin.yemeBozuklugu) 16-8'i yok sayar
+  store.guncelle((s) => { s.mebra = { rutin: { yemeBozuklugu: true, cevaplar: gercek } }; });
+  assert.ok(!P.planOlustur(p, gercek).akis.some((a) => a.tur === 'oruc'));
+  // Eski biçim olduğu gibi geçer; boş ve bozuk girdi çökmez
+  assert.deepEqual(P.rutinCevaplariniCevir({ ogunSayisi: 4, pencere: '16:8' }), { ogunSayisi: 4, pencere: '16:8' });
+  for (const x of [null, undefined, 'x', 42, { ogunSayi: 'çok', hareketGun: 'bazen', su: 3, kacin: 'balık' }]) assert.doesNotThrow(() => P.planOlustur(p, P.rutinCevaplariniCevir(x)));
+});
+
 // ---------- Günlük kullanım ----------
 test('günlük: işaretleme, ilerleme ve şu anki adım', () => {
   kur();

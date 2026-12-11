@@ -1015,6 +1015,74 @@ export function alisverisTuret(havuz) {
   return gruplar;
 }
 
+// Asistanın rutin görüşmesi (s.mebra.rutin.cevaplar, 'kiloa:planOlustur' detail.cevaplar) gerçek biçimini planOlustur'un
+// beklediği biçime çevirir. Eski biçim (kalkis, ogunSayisi, pencere '16:8', hareket {...} ...) olduğu gibi geçer; ikisi
+// karışık da olabilir. Geçilen sorular hiç yer almaz. İki kez çevirmek sonucu değiştirmez.
+//   kalkis/yatis "07:00"; is gunduz|vardiya|ev|esnek; ogunSayi 2|2+1|3|3+1 (2+1 = 2 ana + 1 ara); aclik sabah|ogle|
+//   aksamustu|gece; kahvalti her|bazen|atla; pencere 16-8|12-12|yok|uygunDegil; mutfak ben-vakit|ben-az|baskasi|hazir;
+//   disarida nadiren|1-2|3+|hergun; kacin []; butce rahat|orta|dikkatli; hareketGun hic|1-2|3-4|5+; hareketTur yuruyus|
+//   ev|salon|kardiyo; hareketSaat sabah|ogle|aksam|esnek; su az|orta|cok|bilmiyor; kafein 1-2|3-4|5+|icmem; uykuKalite
+//   iyi|orta|dinlendirmiyor; takviye yok|var|bilmiyor; tartiGun pzt|car|cum|paz; türetilen: salon, mezuraGun,
+//   mezuraHaftada, uykuSure, hareketDuzey, guvenlik { kayitModu, sekerIlaci, pencereOnerilmez }, notlar.
+export const TAKVIYE_YERI = 'Doktorunun önerdiği takviye';
+export function rutinCevaplariniCevir(c = {}) {
+  if (!c || typeof c !== 'object') return {};
+  const o = { ...c };
+  const sil = (...k) => k.forEach((x) => delete o[x]);
+  // İş düzeni
+  if (typeof c.is === 'string') {
+    if (c.is === 'gunduz') o.isSaatleri = { bas: '09:00', bit: '18:00', gunler: ['pzt', 'sal', 'car', 'per', 'cum'], vardiya: false };
+    else if (c.is === 'vardiya') o.isSaatleri = { vardiya: true };
+    sil('is');
+  }
+  // Öğün sayısı: "2+1" iki ana öğün ve bir ara öğün
+  if (c.ogunSayi != null) {
+    const m = /^(\d)(\+1)?$/.exec(String(c.ogunSayi).trim());
+    if (m) { o.ogunSayisi = +m[1] + (m[2] ? 1 : 0); o.araOgun = !!m[2]; }
+    sil('ogunSayi');
+  }
+  if (typeof c.kahvalti === 'string') o.kahvalti = c.kahvalti !== 'atla';
+  if (typeof c.pencere === 'string') o.pencere = /^16[-:]8$/.test(c.pencere) ? '16:8' : 'yok';
+  // Mutfak
+  if (typeof c.mutfak === 'string') {
+    const M = { 'ben-vakit': ['ben', 45], 'ben-az': ['ben', 15], baskasi: ['baskasi', null], hazir: ['karisik', 10] }[c.mutfak];
+    if (M) { o.pisiren = M[0]; o.mutfakDk = M[1]; }
+    sil('mutfak');
+  }
+  if (typeof c.disarida === 'string') {
+    o.disaridaSiklik = { nadiren: 'hic', '1-2': 'haftada1-2', '3+': 'cogu-gun', hergun: 'cogu-gun' }[c.disarida] || null;
+    sil('disarida');
+  }
+  if (Array.isArray(c.kacin)) { o.sevmedikleri = [...new Set([...(Array.isArray(c.sevmedikleri) ? c.sevmedikleri : []), ...c.kacin])]; sil('kacin'); }
+  if (c.butce === 'dikkatli') o.butce = 'dusuk';
+  // Hareket
+  if (c.hareketGun != null || c.hareketTur != null || c.hareketSaat != null || typeof c.salon === 'boolean') {
+    const h = { ...(c.hareket && typeof c.hareket === 'object' ? c.hareket : {}) };
+    if (c.hareketGun != null) h.gunSayisi = { hic: 0, '1-2': 2, '3-4': 3, '5+': 5 }[c.hareketGun] ?? h.gunSayisi;
+    if (c.hareketTur != null) h.turler = { yuruyus: ['yuruyus'], ev: ['evde'], salon: ['agirlik'], kardiyo: ['bisiklet'] }[c.hareketTur] || h.turler || [];
+    if (c.hareketTur === 'salon' || c.salon === true) h.salon = true;
+    if (c.hareketSaat != null) {
+      const k = typeof c.kalkis === 'string' && saatDk(c.kalkis) != null ? c.kalkis : '07:00';
+      h.saat = { sabah: saatEkle(k, 45), ogle: '12:30', aksam: '18:30' }[c.hareketSaat] || h.saat || null;
+    }
+    o.hareket = h;
+    sil('hareketGun', 'hareketTur', 'hareketSaat', 'salon', 'hareketDuzey');
+  }
+  if (typeof c.su === 'string') { o.suBardak = { az: 4, orta: 7, cok: 10 }[c.su] ?? null; sil('su'); }
+  if (typeof c.kafein === 'string') o.kafein = { icmem: 'yok', yok: 'yok', '1-2': '1-2', '3-4': '3+', '5+': '3+', '3+': '3+' }[c.kafein] || null;
+  if (typeof c.uykuKalite === 'string') { o.uyku = { iyi: 'iyi', orta: 'orta', dinlendirmiyor: 'kotu' }[c.uykuKalite] || null; sil('uykuKalite', 'uykuSure'); }
+  // Takviye: "var" ise plana boş bir hatırlatma yeri ("doktorunun önerdiği takviyeyi ekle")
+  if (typeof c.takviye === 'string') {
+    if (c.takviye === 'var' && !(Array.isArray(c.takviyeler) && c.takviyeler.length)) o.takviyeler = [{ ad: TAKVIYE_YERI, saat: null, yer: true }];
+    sil('takviye');
+  }
+  // Güvenlik: kayıt modu, şeker ilacı ya da "önerilmez" işaretinde ve "uygunDegil" cevabında yeme penceresi yok
+  const g = c.guvenlik || {};
+  if (g.pencereOnerilmez || g.kayitModu || g.sekerIlaci || c.pencere === 'uygunDegil') o.pencere = 'yok';
+  sil('guvenlik');
+  return o;
+}
+
 // Rutin görüşmesi cevaplarını güvenle okur (hepsi isteğe bağlı)
 export function cevapNormalize(c = {}) {
   const s = (x) => (saatDk(typeof x === 'string' ? x.trim().replace('.', ':').replace(/^(\d):/, '0$1:') : '') != null ? x.trim().replace('.', ':').replace(/^(\d):/, '0$1:') : null);
@@ -1023,10 +1091,12 @@ export function cevapNormalize(c = {}) {
   const is = c.isSaatleri || {};
   return {
     kalkis: s(c.kalkis), yatis: s(c.yatis),
-    isSaatleri: is.bas || is.bit ? { bas: s(is.bas), bit: s(is.bit), gunler: (is.gunler || []).map(gunAnahtari).filter(Boolean), vardiya: !!is.vardiya } : null,
+    isSaatleri: is.bas || is.bit || is.vardiya ? { bas: s(is.bas), bit: s(is.bit), gunler: (is.gunler || []).map(gunAnahtari).filter(Boolean), vardiya: !!is.vardiya } : null,
     ogunSayisi: [2, 3, 4].includes(+c.ogunSayisi) ? +c.ogunSayisi : null,
     ogunSaatleri: Array.isArray(c.ogunSaatleri) ? c.ogunSaatleri.map(s).filter(Boolean).sort((a, b) => saatDk(a) - saatDk(b)) : [],
     kahvalti: typeof c.kahvalti === 'boolean' ? c.kahvalti : null,
+    araOgun: c.araOgun === true,
+    aclik: ['sabah', 'ogle', 'aksamustu', 'gece'].includes(c.aclik) ? c.aclik : null,
     pencere: c.pencere === '16:8' ? '16:8' : 'yok',
     pisiren: ['ben', 'baskasi', 'karisik'].includes(c.pisiren) ? c.pisiren : null,
     mutfakDk: n(c.mutfakDk, 0, 240),
@@ -1037,7 +1107,8 @@ export function cevapNormalize(c = {}) {
     suBardak: n(c.suBardak, 0, 30),
     kafein: ['yok', '1-2', '3+'].includes(c.kafein) ? c.kafein : null,
     uyku: ['iyi', 'orta', 'kotu'].includes(c.uyku) ? c.uyku : null,
-    takviyeler: Array.isArray(c.takviyeler) ? c.takviyeler.filter((x) => x?.ad).map((x) => ({ ad: kisalt(String(x.ad), 60), saat: s(x.saat) })) : [],
+    takviyeler: Array.isArray(c.takviyeler) ? c.takviyeler.filter((x) => x?.ad).map((x) => ({ ad: kisalt(String(x.ad), 60), saat: s(x.saat), yer: !!x.yer })) : [],
+    notlar: Array.isArray(c.notlar) ? c.notlar.filter((x) => typeof x === 'string' && x.trim()).map((x) => kisalt(yumusat(x.trim()), 200)).slice(0, 10) : [],
     tartiGun: gunAnahtari(c.tartiGun || ''), mezuraGun: gunAnahtari(c.mezuraGun || ''),
     yemeBozuklugu: !!c.yemeBozuklugu,
   };
@@ -1047,7 +1118,7 @@ const HAREKET_GUNLERI = { 1: ['car'], 2: ['sal', 'per'], 3: ['pzt', 'car', 'cum'
 // Profilden (ve isteğe bağlı rutin cevaplarından) yeni başlayana uygun, sade bir plan. Kayıt modunda kalori açığı,
 // oruç, aşama ve mezura yok; riskli sağlık durumunda hareket "doktorunla belirlediğin".
 export function planOlustur(profil = store.get().profil, cevaplar = {}) {
-  const c = cevapNormalize(cevaplar || {});
+  const c = cevapNormalize(rutinCevaplariniCevir(cevaplar || {}));
   const p = profil;
   const s = store.get();
   const kayit = kayitModu(p);
@@ -1081,11 +1152,11 @@ export function planOlustur(profil = store.get().profil, cevaplar = {}) {
     const ilk = kahvaltiVar ? kalkistan(60) : dkSaat(Math.max(saatDk(K) + 240, 12 * 60));
     if (ogunSayisi === 2) saatlerL = [kahvaltiVar ? kalkistan(60) : ilk, aksam];
     else if (ogunSayisi === 4) saatlerL = [ilk, '13:00', '16:30', aksam];
-    else saatlerL = kahvaltiVar ? [ilk, '13:00', aksam] : [ilk, '16:00', aksam];
+    else saatlerL = kahvaltiVar && !c.araOgun ? [ilk, '13:00', aksam] : [ilk, '16:00', aksam];
   }
   saatlerL = saatlerL.sort((a, b) => rel(a) - rel(b));
   const n = saatlerL.length;
-  const gruplar = n === 2 ? ['ana1', 'ana2'] : n === 3 ? (kahvaltiVar && !pencere ? ['ana1', 'ogle', 'ana2'] : ['ana1', 'ara', 'ana2']) : ['ana1', 'ogle', 'ara', 'ana2'];
+  const gruplar = n === 2 ? ['ana1', 'ana2'] : n === 3 ? (kahvaltiVar && !pencere && !c.araOgun ? ['ana1', 'ogle', 'ana2'] : ['ana1', 'ara', 'ana2']) : ['ana1', 'ogle', 'ara', 'ana2'];
   const OGUN_BASLIK = { ana1: kahvaltiVar && rel(saatlerL[0]) <= 180 ? 'Kahvaltı' : 'İlk öğün', ogle: 'Öğle yemeği', ara: 'Ara öğün', ana2: 'Akşam yemeği' };
 
   // Öğün bütçeleri: uygulamanın öğün dağılımı (kahvaltı 25, öğle 30, akşam 30, ara 15) var olan gruplara oranlanır
@@ -1159,8 +1230,9 @@ export function planOlustur(profil = store.get().profil, cevaplar = {}) {
   // Takviyeler (yalnız kullanıcının söyledikleri)
   c.takviyeler.forEach((t, i) => {
     const saat = t.saat || ilkOgun;
-    yeni.takviyeler.push({ id: `t-${i + 1}-${slug(t.ad, 10)}`, ad: t.ad, doz: '', saatler: [saat], zaman: '', not: 'Doktorunla konuştuğun gibi.' });
-    ekle(saat, t.ad, 'takviye', 'Doktorunla konuştuğun gibi al.');
+    const not = t.yer ? 'Doktorunun önerdiği takviyeyi ve saatini buraya ekle.' : 'Doktorunla konuştuğun gibi.';
+    yeni.takviyeler.push({ id: `t-${i + 1}-${slug(t.ad, 10)}`, ad: t.ad, doz: '', saatler: [saat], zaman: '', not, ...(t.yer ? { yer: true } : {}) });
+    ekle(saat, t.ad, 'takviye', t.yer ? 'Doktorunun önerdiği takviyeyi ekle; dozunu ve saatini doktorunla konuştuğun gibi.' : 'Doktorunla konuştuğun gibi al.');
   });
   // Benzersiz kimlik ve sıra
   const idler = new Set();
@@ -1175,6 +1247,8 @@ export function planOlustur(profil = store.get().profil, cevaplar = {}) {
     'Yediğini yaz; tahmin bile işe yarar.',
     'Tartıya haftada bir bak; tek tartı bir şey söylemez.',
   ];
+  if (c.aclik === 'gece' || c.aclik === 'aksamustu') yeni.kurallar.push('Akşamüstü ve gece acıkmasın diye öğle ve akşam yemeğinde protein ve lifi artır; acıkırsan yoğurt ya da süt.');
+  if (c.notlar.length) yeni.notlar = c.notlar;
   if (c.uyku === 'kotu') yeni.kurallar.push('Uyku için kafeini öğleden sonra bırak, yatmadan önce ekranı kapat.');
   if (c.suBardak != null && c.suBardak < 6) yeni.kurallar.push('Suyu yavaş yavaş artır: her gün bir bardak fazla.');
   if (c.disaridaSiklik === 'cogu-gun') yeni.kurallar.push('Dışarıda: ızgara ve salata seç, ekmeği bir dilimle sınırla.');
@@ -1270,7 +1344,7 @@ export function planBugunTiklama(e, tarih = anahtar()) {
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__kiloaPlanDinliyor) {
   window.__kiloaPlanDinliyor = true;
   window.addEventListener('kiloa:planAc', (e) => { ekranlar().then((m) => m.planimAc({ bolum: e?.detail?.bolum || null })).catch(() => {}); });
-  window.addEventListener('kiloa:planOlustur', (e) => { ekranlar().then((m) => m.olusturOnizle(e?.detail?.cevaplar || store.get().mebra?.rutin?.cevaplar || {})).catch(() => {}); });
+  window.addEventListener('kiloa:planOlustur', (e) => { ekranlar().then((m) => m.olusturOnizle(rutinCevaplariniCevir(e?.detail?.cevaplar || store.get().mebra?.rutin?.cevaplar || {}))).catch(() => {}); });
   // Hatırlatma bildirimi rotası (#/bugun?plan=1): Planım açılır, parametre temizlenir
   const rotaKontrol = () => {
     if (typeof location === 'undefined' || !/[?&]plan=1/.test(location.hash || '')) return;

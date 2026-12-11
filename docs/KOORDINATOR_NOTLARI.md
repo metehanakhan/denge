@@ -2130,3 +2130,9 @@ Doğrulama:
 - `hamile-tarama` temiz (45 yer, 11'i yeni Planım yeri).
 - `tasma-denetimi --hizli`: taşma yok (74 yer).
 - Plan çekimi konsol hatası 0.
+
+Sözleşme düzeltmesi (Mebran'ın gerçek biçimi): `js/plan.js` `rutinCevaplariniCevir(c)` asistanın
+`s.mebra.rutin.cevaplar` biçimini (ogunSayi "2+1", pencere "16-8" / "uygunDegil", mutfak, disarida, kacin, hareketGun /
+Tur / Saat, su, kafein, uykuKalite, takviye "var", guvenlik { kayitModu, sekerIlaci, pencereOnerilmez }, notlar) eski
+biçime çevirir; eski biçim olduğu gibi geçer. `planOlustur` ve `kiloa:planOlustur` dinleyicisi bundan geçer. Testli
+(`tests/plan.test.mjs`, 22/22; ilgili 7 dosyada 125/125).
