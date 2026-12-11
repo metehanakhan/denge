@@ -2092,3 +2092,53 @@ kriz kapsamına "keşke hiç uyanmasam" türü cümleler eklendi; Bugün'de asis
 Kapılar: birim 991/991 (C8 tarihten bağımsız yapıldı), sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz,
 taşma yok (63 yer), duman 28/28, hikâye 1770 kart sorunsuz, mebra çekimi konsol hatası 0.
 ONAY BEKLİYOR notlu 118/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; geri bildirimle düzeltilecek.
+
+### 119/olcum — ONAY BEKLİYOR
+
+Dal `119/olcum` (`on/1.19` üzerinden). **Yayın yok:** push, etiket, sürüm ve APK yapılmadı. Hesaplar, güvenlik sınırları ve
+veri biçimi değişmedi. Ölçü kaydetme işlevlerinin ad ve imzaları değişmedi (`olcuKaydet`, `bolgeAc`, `olcumAc`, `TEMEL_BOLGELER`).
+Görüntüler: `docs/tasarim/onay/119-olcum/` (ÖNCE ve SONRA, 412 px, Gece ve Gün; 360 px: `olculer` ve `giris`, demo profili).
+Çekim aracı: `node tools/olcum119-cekim.mjs <once|sonra> [sahne] [--genislik 360] [--kok <eski ağaç>]`.
+
+- **İpucu temizliği:**
+  - Bel/boy, fotoğraf ve kuvvet kartlarındaki (?) düğmeleri kalktı.
+  - Kompozisyon başlığında asistan küresi var: `sorDugmesi('Bel boy oranı nasıl hesaplanır?')`.
+  - Vücut yağı satırının kendisi Navy ve RFM ayrıntısını açıyor (`data-yag-ayrinti`).
+  - Mankendeki "Çevirmek için sürükle" yazısı yerine yazısız döndürme işareti var.
+  - Fotoğraf kartının açıklama satırı ve kameradaki "İpucu:" satırı kalktı. Kamerada artık "Nasıl çekerim?" asistan hapı var.
+  - Giyim ölçüsü kartında üç açıklama satırı kalktı; yerinde küçük "Nasıl ölçülür?" hapı var (hikâye).
+- **Ölçüler:**
+  - Kartın başında sıradaki ölçü gününe geri sayım halkası var (14 günlük döngü; vakit gelince yeşil ve tam).
+  - Mankende bir bölgeye ilk dokunuş bölgeyi seçiyor. Altta panel açılıyor: değer, "son ölçüden" ve "başlangıçtan" değişim hapları, eğilim çizgisi, Ölç.
+  - Seçili ya da ölçülmemiş bölgeye dokunmak ölçümü açıyor. Bel varsayılan seçili olduğu için duman testindeki bel tıklaması değişmedi.
+  - İlk açılışta halkalar çizilerek, etiketler sırayla beliriyor.
+  - Ölçülerim satırlarında yöne göre renkli eğilim (azalma yeşil, artış nötr) ve birimli değişim var.
+  - Ölçülerim özeti "N/11 ölçü" ve doluluk çubuğu oldu; ara noktalı tarih kalktı.
+  - Bel/boy ölçeğine 0,6 çentiği eklendi; işaret kayarak geliyor.
+  - Fotoğraf kartı boşken üç silüetli çerçeve gösteriyor; dokununca o açıdan çekim açılıyor. Başlıkta "Yalnız bu telefonda" yazıyor; 380 px altında yalnız kilit simgesi kalıyor.
+- **Ölçü girişi (ölçüm modu):**
+  - "Nasıl ölçülür?" başlıkta kitap simgesi oldu.
+  - Cetvelin altında ±0,5 cm düğmeleri var (`cetvelKur`); ortak `cetvel.js` değişmedi.
+  - "geçen seferden" canlı fark hapı var; 8 cm'den büyük farkta çerçeveli. Kaydederken çıkan mevcut onay penceresi de duruyor.
+  - Sonuç ekranında onay ve sayı animasyonla beliriyor.
+- **Sağlık ve Beden:** tansiyon acil kartı (`.guvenlik` kuralları) değişmedi. Bedenim ve Sağlık kartlarının içeriğine dokunulmadı. Giyim ölçüleri listesi yeni satır görünümünü kullanıyor.
+- **Ortak bileşen:**
+  - `mankenKur`'a isteğe bağlı `onSec` seçeneği eklendi; verilmezse davranış eski.
+  - `sorDugmesi` boş `metin` ile çağrılıyor (yalnız küre).
+  - Başka ekranlara dokunulmadı.
+- **CSS:** `css/app.css` sonunda `/* ==== 119/olcum ==== */`. Kırmızı yok. Hareket azaltmada animasyonlar kapalı.
+- **Testler:** `tests/denetim8-tarayici.test.mjs` iki testte gerekçeli güncellendi:
+  - C23: özet "2/11 ölçü" ve doluluk çubuğu.
+  - C24: başlıkta (?) yok, asistan küresi bir tane; yağ satırı ayrıntıyı açıyor.
+- **Doğrulama:**
+  - İlgili testler (`grep -l "vucut|olcu|beden|tansiyon"`) ile dil, simge ve kimlik testleri birlikte koşuldu: 740 testin 739'u geçti.
+  - Tek başarısız D2 (kurulum ekranı, `focus` null). Bu dalın dokunmadığı kodda; tek başına yeniden koşuldu ve geçti. Son değişikliklerden sonra hızlı set (dil, simge, kimlik, tema118, sira0, sira9, ipucu, manken, olcum) 108/108.
+  - `kelime-butcesi`: bütçe tamam.
+  - `tasma-denetimi --hizli`: taşma yok (63 yer).
+  - `hamile-tarama`: yük altında 580 sn sınırında çıktı vermeden kesildi (118 notlarındaki gibi), koordinatörde koşulmalı. Kayıt modunda yeni metin yok; panelde yalnız cm değişimi yazıyor.
+  - Çekimlerde konsol hatası 0.
+- **Açık noktalar:**
+  - Kart başında (ölçü günü) ve bölge panelinde (yalnız o bölge) iki ayrı Ölç düğmesi var.
+  - Yeni profilde tek ölçüsü olan bölgenin panelinde değişim yok, yalnız değer görünüyor.
+  - 360 px'te kart başlığı ("Ölçü günü 12 gün sonra") iki satıra iniyor.
+  - Devam notu `docs/ara-notlar/119-olcum.md` içinde.

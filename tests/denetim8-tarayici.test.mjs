@@ -194,25 +194,29 @@ test('C22 (Ö TUR 1): zaman seçicide "İlk · Bugün · Hedef" ve kilolar; Hede
   for (let i = 0; i < 50 && !/Hedefteki/.test(et); i++) { await bekle(100); et = await js(`const r = document.querySelector('[data-m3-rozet]'); return r && !r.hidden ? r.textContent : ''`); }
   assert.match(et, /Hedefteki sen, 88 kg/);
 });
-test('C23: Ölçülerim özeti "2/11 ölçü · tarih"', { skip: atla }, async () => {
+// 119/olcum: özet "2/11 ölçü" ve doluluk çubuğu; ara noktalı tarih kalktı (tarih her satırda ve bölge panelinde)
+test('C23: Ölçülerim özeti "2/11 ölçü"', { skip: atla }, async () => {
   await olcumAc('yeni');
-  assert.match(await js(`return document.querySelector('[data-olculer] summary .sag').textContent.trim()`), /^2\/11 ölçü · \d+ \S+$/);
+  assert.match(await js(`return document.querySelector('[data-olculer] summary .sag').textContent.trim()`), /^2\/11 ölçü$/);
+  assert.ok(await js(`return !!document.querySelector('[data-olculer] summary .os-cubuk i')`), 'doluluk çubuğu');
 });
 // Ö TUR 1 (bulgu 6): tek ana gösterge bel / boy oranı; yağ oranı (hesaptaki tek sayı, C24) ve kütleler "Ayrıntı"da
-test('C24 (Ö TUR 1): ana gösterge bel / boy; Ayrıntı içinde tek yağ oranı (hesaptaki), Navy ve RFM (?) içinde', { skip: atla }, async () => {
+test('C24 (Ö TUR 1): ana gösterge bel / boy; Ayrıntı içinde tek yağ oranı (hesaptaki), Navy ve RFM satırın ayrıntısında', { skip: atla }, async () => {
   for (const profil of ['yeni', 'beden-yapay', 'demo']) {
     await olcumAc(profil);
     const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const { yagDurumu, sonOlcumler, belBoy } = await import('/js/calc.js'); const { store } = await import('/js/store.js');
       const p = store.get().profil, son = sonOlcumler().son; const yd = yagDurumu(p, son);
       const kapali = k.innerText; k.querySelector('.vk-ayrinti').open = true; await new Promise((r) => setTimeout(r, 50));
-      return { kapali, acik: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, bb: belBoy(son.bel, p.boy).v, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru').length, rozet: !!k.querySelector('.rozet') };`);
+      return { kapali, acik: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, bb: belBoy(son.bel, p.boy).v, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru').length, ustAsistan: k.querySelectorAll('.kart-bas [data-mebran-sor]').length, rozet: !!k.querySelector('.rozet') };`);
     assert.equal(r.buyuk, r.bb.toFixed(2).replace('.', ','), profil);
     assert.ok(!/%/.test(r.kapali), `${profil}: kapalıyken yüzde yok: ${r.kapali}`);
     assert.equal((r.acik.match(/%\s?\d+([,.]\d)?/g) || []).length, 1, `${profil}: tek yüzde: ${r.acik}`);
     assert.ok(r.acik.includes('%' + String(Math.round(r.oran * 10) / 10).replace('.', ',')), profil);
     assert.ok(!/Hesaptaki|Navy|RFM|Yüksek risk|Riskli/.test(r.acik), profil);
-    assert.ok(r.soru, `${profil}: (?) ayrıntı`);
-    assert.equal(r.ustSoru, 1, `${profil}: başlıkta tek (?)`);
+    assert.ok(r.soru, `${profil}: yağ satırı ayrıntıyı açar`);
+    // 119/olcum: ipucu (?) kalktı; başlıkta asistana soran tek küre
+    assert.equal(r.ustSoru, 0, `${profil}: başlıkta (?) yok`);
+    assert.equal(r.ustAsistan, 1, `${profil}: başlıkta asistan girişi`);
     assert.ok(!r.rozet, `${profil}: risk rozeti yok`);
   }
   await js(`document.querySelector('[data-yag-ayrinti]').click(); await new Promise((r) => setTimeout(r, 500));`);

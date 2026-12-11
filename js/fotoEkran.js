@@ -3,7 +3,7 @@ import { anahtar } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { ACILAR, FOTO, metaListe, fotoKaydet, fotoOku, fotoSil, isle, setler, fotoZamani, boyutYaz } from './foto.js';
 import { sayfaAc, ikon, esc, bildir, titret, tarihYaz, onayla } from './ui.js';
-import { soru } from './tur.js';
+import { sorDugmesi } from './mebranGiris.js'; // 119/olcum: ipucu satırı yerine asistana soru
 
 // Nesne URL'leri: küçük önizlemeler oturum boyunca tutulur, büyükler ekran kapanınca bırakılır.
 const urlOnbellek = new Map();
@@ -21,10 +21,16 @@ function birak(filtre) {
 }
 const buyukleriBirak = () => birak((k) => k.endsWith('|buyuk'));
 
+// 119/olcum: boş çerçevedeki silüet (ön, yan, arka); süs, bilgi taşımaz
+const SILUET = {
+  on: '<svg viewBox="0 0 40 64" aria-hidden="true"><circle cx="20" cy="9" r="6"/><path d="M11 19h18l4 18h-5l-1 25h-5l-2-18-2 18h-5l-1-25H7z"/></svg>',
+  yan: '<svg viewBox="0 0 40 64" aria-hidden="true"><circle cx="21" cy="9" r="6"/><path d="M16 19h10c3 0 5 3 5 7l-2 11h-3l-1 25h-6l-1-25h-2l-2-11c0-4 0-7 2-7z"/></svg>',
+  arka: '<svg viewBox="0 0 40 64" aria-hidden="true"><circle cx="20" cy="9" r="6.4"/><path d="M11 19h18l4 18h-5l-1 25h-5l-2-18-2 18h-5l-1-25H7z"/></svg>',
+};
 // Ölçüm ekranı kartı: önce yer tutucu, önizlemeler sonradan (açılışı yavaşlatmaz).
 export function fotoKarti() {
   return `<section class="kart" data-tur="foto">
-    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları ${soru('foto')}</h2></div>
+    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları</h2><span class="sag foto-gizli">${ikon('kilit', 'k')}<span>Yalnız bu telefonda</span></span></div>
     <div data-foto-ozet><div class="iskelet-satir"></div></div>
     <div class="ikili-eylem" style="margin-top:var(--b-3)">
       <button class="dugme hayalet" data-foto="karsilastir">Karşılaştır</button>
@@ -40,8 +46,8 @@ export async function fotoKartiDoldur(kok) {
   try { meta = await metaListe(); } catch { el.innerHTML = '<p class="ikincil kucuk">Bu tarayıcı fotoğraf deposunu desteklemiyor.</p>'; return; }
   const s = setler(meta);
   if (!s.length) {
-    // K8: tek satır; neden, nasıl ve gizlilik (?) kartında (sozluk-foto)
-    el.innerHTML = '<p class="ikincil">İki haftada bir ön, yan, arka; yalnız bu telefonda.</p>';
+    // 119/olcum: açıklama satırı yerine üç boş çerçeve (Ön, Yan, Arka); dokununca o açıdan çekim
+    el.innerHTML = `<div class="foto-seridi foto-bos-serit">${ACILAR.map((a) => `<button type="button" class="foto-cerceve" data-foto-aci="${a.id}" aria-label="${a.ad} fotoğrafı çek"><span class="foto-bos">${SILUET[a.id] || ''}</span><span class="foto-ad">${a.ad}</span></button>`).join('')}</div>`;
     return;
   }
   const son = s[s.length - 1];
@@ -52,6 +58,8 @@ export async function fotoKartiDoldur(kok) {
 }
 
 export function fotoTiklama(e) {
+  const a = e.target.closest('[data-foto-aci]');
+  if (a) { kameraAc({ aci: a.dataset.fotoAci, sirali: true }); return true; }
   const f = e.target.closest('[data-foto]');
   if (!f) return false;
   if (f.dataset.foto === 'cek') kameraAc({ sirali: true });
@@ -104,7 +112,7 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
         </div>
         <button class="dugme tam buyuk-dugme" data-cek>${ikon('kamera', 'k')} ${aciAd} fotoğrafı çek</button>` : ''}
       <label class="dugme hayalet tam" style="cursor:pointer">${ikon('yukle', 'k')} Galeriden seç<input type="file" accept="image/*" data-dosya hidden></label>
-      <p class="ikincil kucuk">İpucu: aynı yerde, aynı ışıkta, dar kıyafetle; telefon göğüs hizasında ve dik. Ayna karşısında ya da zamanlayıcıyla.</p>`;
+      <div class="mbr-ek">${sorDugmesi('İlerleme fotoğrafı nasıl çekilir?', { metin: 'Nasıl çekerim?' })}</div>`;
     if (destek) {
       await kameraBaslat();
       if (h) {

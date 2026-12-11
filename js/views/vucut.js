@@ -4,7 +4,7 @@ import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
 import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
 import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
-import { soru, turKontrol } from '../tur.js';
+import { turKontrol } from '../tur.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
 import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fotoEkran.js';
@@ -96,16 +96,13 @@ function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
         <div><span class="yakin-rozet yanlis">${ikon('kapat', 'k')} Yanlış</span><p class="kucuk" data-yanlis-metin></p></div>
       </div>
       <div data-yanlis2></div>`}
-      <button class="dugme ikincil-d tam" data-bolge-hikaye="${id}">${ikon('kitap', 'k')} Nasıl ölçülür? Kaydırmalı kartlar</button>
-      <p class="ikincil kucuk">${esc(r.adimlar[1] || r.adimlar[0])}</p>
-      ${r.cift ? '<p class="ikincil kucuk">Sağ ve sol farklı olabilir; her seferinde aynı tarafı (tercihen sağ) ölç.</p>' : ''}
+      ${sonDeger ? `<div class="gy-son"><span class="esnek"><span>Son ölçü</span><b>${ondalik(sonDeger.y)}<span class="birim">cm</span></b></span>${ilk && ilk.t !== sonDeger.t ? `<span class="md-fark ${sonDeger.y < ilk.y ? 'iyi' : 'artti'}"><b>${isaretli(Math.round((sonDeger.y - ilk.y) * 10) / 10)}<span class="birim">cm</span></b><small>başlangıçtan</small></span>` : ''}<span class="gy-tarih">${tarihYaz(sonDeger.t, true)}</span></div>` : ''}
+      <button type="button" class="gy-nasil" data-bolge-hikaye="${id}">${ikon('kitap', 'k')} Nasıl ölçülür?</button>
       <div class="kart duz olcu-giris">
-        <p class="kucuk"><b>İki kez ölç</b>, ortalamayı Kiloa alır.</p>
         <div class="iki-olcum">${alan(0)}${alan(1)}${alan(2, true)}</div>
         <p class="kucuk ortalama" data-ortalama aria-live="polite"></p>
         <div class="alan"><label>Tarih</label>${tarihAlani({ deger: bugun, max: bugun })}</div>
       </div>
-      ${sonDeger ? `<p class="ikincil kucuk">Son ölçü ${ondalik(sonDeger.y)} cm (${tarihYaz(sonDeger.t, true)})${ilk && ilk.t !== sonDeger.t ? `, başlangıçtan beri ${isaretli(sonDeger.y - ilk.y)} cm` : ''}</p>` : ''}
       <div class="satir yapiskan-alt" style="gap:var(--b-3)">
         ${sirali && sira > 0 ? '<button class="dugme hayalet" data-onceki>Önceki</button>' : ''}
         ${sirali ? '<button class="dugme hayalet" data-atla>Atla</button>' : ''}
@@ -155,7 +152,7 @@ function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
     const o = ortalama(l);
     ortEl.innerHTML = o == null ? '' : fark > 1 && l.length < 3
       ? `<span class="uyari">İki ölçüm arasında ${ondalik(fark)} cm fark var; mezurayı yeniden yerleştirip üçüncü kez ölç.</span>`
-      : `Kaydedilecek: <b>${ondalik(o)} cm</b>${l.length > 1 ? ` (${l.length} ölçümün ortalaması)` : ''}`;
+      : `Kaydedilecek <b>${ondalik(o)}<span class="birim">cm</span></b>${l.length > 1 ? `, ${l.length} ölçümün ortalaması` : ''}${sonDeger ? ` <span class="md-fark ${o < sonDeger.y ? 'iyi' : o > sonDeger.y ? 'artti' : 'notr'}"><b>${isaretli(Math.round((o - sonDeger.y) * 10) / 10)}<span class="birim">cm</span></b></span>` : ''}`;
   };
   sayfa.addEventListener('input', (e) => { if (e.target.matches('[data-cm]')) guncelle(); });
   if (window.innerWidth >= 900 || sirali) setTimeout(() => girdiler[0].focus({ preventScroll: true }), 320);
@@ -234,10 +231,14 @@ export function render(kok) {
   // Alt satır: ilk ölçüden beri toplam incelme (varsa), yoksa süre.
   const toplamIncelme = kayitSay >= 2 && ilkKayit ? BOLGELER.reduce((a, r) => a + (son[r.id] != null && ilk[r.id] != null && ['bel', 'karin', 'kalca', 'gogus', 'uyluk', 'kol', 'boyun'].includes(r.id) ? ilk[r.id] - son[r.id] : 0), 0) : 0;
   const ogBaslik = gunFark == null ? 'İlk ölçü günün' : kalanGun === 0 ? 'Bugün ölçü günü' : vakit ? 'Ölçü günü geldi' : kalanGun ? `Ölçü günü ${kalanGun} gün sonra` : 'Ölçü günü';
-  const ogAlt = toplamIncelme > 0 ? `İlk ölçünden beri ${ondalik(toplamIncelme)} cm inceldin` : vakit ? '4 temel ölçü, yaklaşık 5 dakika' : '';
+  const ogAlt = toplamIncelme > 0 ? `İlk ölçünden beri <b>${ondalik(toplamIncelme)}<span class="birim">cm</span></b> inceldin` : vakit ? '4 temel ölçü, yaklaşık 5 dakika' : '';
+  // 119/olcum: sıradaki ölçü gününe geri sayım halkası (14 günlük döngü dolar; vakit gelince tam ve parlak)
+  const halkaOran = vakit ? 1 : kalanGun != null ? Math.max(0.04, Math.min(1, 1 - kalanGun / OLCU_ARALIK)) : 0;
+  const sayac = `<span class="olc-sayac${vakit ? ' vakit' : ''}" style="--oran:${halkaOran.toFixed(3)}" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="iz" cx="24" cy="24" r="20"/><circle class="dolu" cx="24" cy="24" r="20" pathLength="100"/></svg>${vakit || kalanGun == null ? ikon('mezura') : `<b>${kalanGun}<span class="birim">gün</span></b>`}</span>`;
   const mankenKart = `
     <section class="kart manken-kart">
       <div class="olcu-gunu${vakit ? ' vakit' : ''}">
+        ${sayac}
         <span class="esnek"><b>${ogBaslik}</b>${ogAlt ? `<span${toplamIncelme > 0 ? ' class="iyi"' : ''}>${ogAlt}</span>` : ''}</span>
         <button class="dugme kucuk-d${vakit ? '' : ' ikincil-d'}" data-sihirbaz>${ikon('mezura', 'k')} ${vakit ? 'Başlat' : 'Ölç'}</button>
       </div>
@@ -246,20 +247,22 @@ export function render(kok) {
     </section>`;
 
   // Ölçülerim: bölge adı, son tarih, değer + birim, değişim, küçük çizgi; boşsa "Ölç"
+  // 119/olcum: satırda son değer ve birimi, ilk ölçüden değişim hapı (azalma yeşil, artış nötr) ve eğilim çizgisi
+  // (yöne göre renkli); ölçülmemiş bölge kesik çizgili ve "Ölç" hapıyla
   const olcuSatir = (r) => {
     const v = son[r.id];
     const g = bolgeGecmis(r.id);
     const fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
+    const yon = fark < 0 ? 'iyi' : fark > 0 ? 'artti' : 'notr';
     return `<button class="liste-ogesi olcu-satir${v == null ? ' bos' : ''}" data-bolge="${r.id}">
       <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Ölçülmedi'}</span></span>
-      ${g.length >= 2 ? miniBolge(g.map((x) => x.y), { renk: 'var(--g-bant)', genislik: 56, yukseklik: 22 }) : ''}
-      ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="degisim ${fark < 0 ? 'iyi' : 'ikincil'}">${isaretli(fark)}</span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
+      ${g.length >= 2 ? `<span class="os-egri ${yon}">${miniBolge(g.map((x) => x.y), { renk: 'currentColor', genislik: 60, yukseklik: 28 })}</span>` : ''}
+      ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${yon}">${isaretli(fark)}<small>cm</small></span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
     </button>`;
   };
-  const sonTarih = Object.values(tarih).sort().at(-1);
   const liste = `
     <details class="kart olculer-kart ayrinti-kart" data-olculer${olculerAcik ? ' open' : ''}>
-      <summary class="kart-bas">${ikon('mezura')}<h2>Ölçülerim</h2><span class="sag ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü${sonTarih ? ` · ${tarihYaz(sonTarih, true)}` : ''}</span>${ikon('sag', 'k ayrinti-ok')}</summary>
+      <summary class="kart-bas">${ikon('mezura')}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü</span></span>${ikon('sag', 'k ayrinti-ok')}</summary>
       <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
     </details>`;
 
@@ -277,7 +280,7 @@ export function render(kok) {
   // bel / kalça hedefleri gösterilmez; yerine tek satır. Ölçü girişi (Ölçülerim, manken) açık kalır.
   const gosterge = kayitModu(p) ? OLCUT_KAYIT : `
     <section class="kart" data-tur="kompozisyon">
-      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu ${soru('belboy')}</h2></div>
+      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu</h2>${sorDugmesi('Bel boy oranı nasıl hesaplanır?', { metin: '', sinif: 'sag mbr-sor-kure' })}</div>
       ${bb ? `
         <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi" data-birimsiz="oran">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>
         ${belBoyOlcegi(bb.v)}
@@ -286,8 +289,11 @@ export function render(kok) {
       <details class="vk-ayrinti">
         <summary>Ayrıntı ${ikon('sag', 'k ayrinti-ok')}</summary>
         <div class="liste">
-          ${ayrintiSatir(`Vücut yağı ${yd?.rfm != null ? '<button type="button" class="soru" data-yag-ayrinti aria-label="Yağ oranı nasıl hesaplandı?">?</button>' : ''}`, yd?.ayrisma ? 'İki yöntem ayrıştı; ölçünü kontrol et' : yagTek != null ? yagSinif(p, yagTek) : `Boyun ve ${p.cinsiyet === 'k' ? 'kalça' : 'karın'} gerekli`,
-            yagTek != null ? `<span class="sag-deger">%${ondalik(yagTek)}</span>` : olcBag(son.boyun ? (p.cinsiyet === 'k' ? 'kalca' : 'karin') : 'boyun', 'Ölç'), ' data-yag-durumu')}
+          ${yd?.rfm != null && yagTek != null
+            // 119/olcum: (?) yerine satırın kendisi hesap ayrıntısını açar (Navy ve RFM)
+            ? `<button type="button" class="liste-ogesi vk-yag" data-yag-ayrinti data-yag-durumu aria-label="Vücut yağı %${ondalik(yagTek)}, nasıl hesaplandı?"><span class="esnek"><b>Vücut yağı</b><span>${yd.ayrisma ? 'İki yöntem ayrıştı; ölçünü kontrol et' : yagSinif(p, yagTek)}</span></span><span class="sag-deger">%${ondalik(yagTek)}</span>${ikon('sag', 'k')}</button>`
+            : ayrintiSatir('Vücut yağı', yagTek != null ? yagSinif(p, yagTek) : `Boyun ve ${p.cinsiyet === 'k' ? 'kalça' : 'karın'} gerekli`,
+              yagTek != null ? `<span class="sag-deger">%${ondalik(yagTek)}</span>` : olcBag(son.boyun ? (p.cinsiyet === 'k' ? 'kalca' : 'karin') : 'boyun', 'Ölç'), ' data-yag-durumu')}
           ${yagTek != null ? ayrintiSatir('Yağ kütlesi', 'Yağsız kütle ' + ondalikSabit(p.kilo - yagKutle) + ' kg', `<span class="sag-deger">${ondalikSabit(yagKutle)}<span class="birim">kg</span></span>`) : ''}
           ${ayrintiSatir('Bel / kalça oranı', `${p.cinsiyet === 'k' ? '0,85' : '0,90'} altı hedef`, bk ? `<span class="sag-deger" data-birimsiz="oran">${iki(bk.v)}</span>` : !son.kalca ? olcBag('kalca', 'Kalçanı ölç') : olcBag('bel', 'Belini ölç'))}
         </div>
@@ -313,6 +319,7 @@ export function render(kok) {
     mankenKur(kok.querySelector('[data-manken3d]'), {
       s, bugun: anahtar(), adlar: Object.fromEntries(BOLGELER.map((x) => [x.id, x.ad.replace(/ \(.*\)/, '')])),
       onBolge: (id) => bolgeAc(id),
+      onSec: (id, el) => { el.innerHTML = bolgeDetayi(id); },
     });
   }
   // Bedenim kartı tablolarla birlikte tembel yüklenir (Ölçüm açılışını yavaşlatmasın)
@@ -391,7 +398,29 @@ export function belBoyOlcegi(v) {
     <div class="vk-serit"><i style="width:${yer(0.5)}%"></i><i style="width:${(yer(0.6) - yer(0.5)).toFixed(1)}%"></i><i></i></div>
     <span class="vk-isaret" style="left:${yer(v)}%"></span>
     <span class="vk-hedef" style="left:${yer(0.5)}%">0,5</span>
+    <span class="vk-hedef ikinci" style="left:${yer(0.6)}%">0,6</span>
   </div>`;
+}
+
+// 119/olcum: mankende seçili bölgenin paneli: son değer, son ölçüden ve başlangıçtan değişim, eğilim çizgisi, "Ölç"
+export function bolgeDetayi(id) {
+  const r = TUM_BOLGELER.find((x) => x.id === id);
+  if (!r) return '';
+  const ad = esc(r.ad.replace(/ \(.*\)/, ''));
+  const g = bolgeGecmis(id);
+  const olc = (birincil) => `<button type="button" class="dugme kucuk-d${birincil ? '' : ' ikincil-d'} md-olc" data-bolge="${id}">${ikon('mezura', 'k')} Ölç</button>`;
+  if (!g.length) return !store.get().olcum.length ? '' : `<div class="md-ust"><span class="md-ad"><b>${ad}</b><span>Ölçülmedi</span></span>${olc(true)}</div>`;
+  const son = g.at(-1), once = g.at(-2), ilk = g[0];
+  const yuv = (n) => Math.round(n * 10) / 10;
+  const dSon = once ? yuv(son.y - once.y) : null, dTop = g.length > 2 ? yuv(son.y - ilk.y) : null;
+  const hap = (d, ne) => `<span class="md-fark ${d < 0 ? 'iyi' : d > 0 ? 'artti' : 'notr'}"><b>${isaretli(d, ondalikSabit)}<span class="birim">cm</span></b><small>${ne}</small></span>`;
+  const yon = (dTop ?? dSon ?? 0) < 0 ? 'iyi' : 'notr';
+  return `<div class="md-ust"><span class="md-ad"><b>${ad}</b><span>${tarihYaz(son.t, true)}</span></span>${olc(false)}</div>
+    <div class="md-govde">
+      <b class="md-deger">${ondalik(son.y)}<span class="birim">cm</span></b>
+      ${g.length >= 2 ? `<span class="md-egri ${yon}">${miniBolge(g.map((x) => x.y), { renk: 'currentColor', genislik: 132, yukseklik: 44, etiket: `${ad}: ${g.length} ölçü` })}</span>` : ''}
+    </div>
+    ${dSon != null ? `<div class="md-farklar">${hap(dSon, 'son ölçüden')}${dTop != null ? hap(dTop, 'başlangıçtan') : ''}</div>` : ''}`;
 }
 // Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); beden asistanı bunları kullanır
 function giyimKarti(olcuSatir) {
@@ -436,7 +465,7 @@ function kuvvetKarti() {
   const bitti = h ? haftaninAntrenmani(a) : 0;
   return `
     <section class="kart" data-tur="kuvvet">
-      <div class="kart-bas">${ikon('kuvvet')}<h2>Ev kuvvet programı ${soru('kuvvet')}</h2></div>
+      <div class="kart-bas">${ikon('kuvvet')}<h2>Ev kuvvet programı</h2></div>
       ${h ? `<div class="satir arasi"><span class="ikincil kucuk">${h}. hafta / 8</span><b>Bu hafta ${bitti}/${p.gun} antrenman</b></div>
         <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
         : `<p class="ikincil">Haftada ${p.gun} gün, 20 dakika.${bas ? ` ${tarihYaz(bas, true)} başlar.` : ''}</p>`}
