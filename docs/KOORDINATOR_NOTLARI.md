@@ -1846,3 +1846,30 @@ Push / etiket / APK yok, sürüm numarası değişmedi. Görüntüler `docs/tasa
 - **Açık noktalar:** "Neler yapabilirsin?" ve Ayarlar cevabı kayıt modunda "kalan kalori", "hedef kilo" ve "hız"
   diyor. Bu yüzden bu sorular kayıt modunda gizli; cevapların kendisi düzeltilmedi. Bilgi bankası, uygulama
   komutları, oyunlar ve sağlık bilgisi niyetleri gelince sorular `kategoriEkle()` ile eklenir.
+
+### 118/hareket — ONAY BEKLİYOR
+
+- **Dal:** `118/hareket` (`on/1.18` üstünde; `on/1.18` birleştirildi, ad "Mebran" `ASISTAN_ADI`'ndan). Yayın yok.
+- **Ne değişti (yalnız top):** boşta hareket havuzu 12'den 27'ye (`js/mebraHareket.js` `HAREKETLER`; ağırlıklı rastgele,
+  art arda aynısı yok, nadir sürprizler hapşırık/dans/ışınlanma). Saate göre ifade (sabah 2–4 sn ve daha çok zıplama,
+  gece yarı inik göz kapakları, ağır süzülme, uyuklama), güne göre (su hedefi tamam ve kayıt varsa neşeli, 2 gündür öğün
+  yoksa meraklı). Dokunuş: tek dokunuş ve klavye sohbet açar (değişmedi); uzun basış gıdıklanma; sürükleme, bırakınca
+  yaylı dönüş; gıdıklanma/sürükleme sonrası 1,5 sn "oyun anı"nda dokunuş sohbet açmaz, üç hızlı dokunuşta başı döner.
+  Olaylar: su → yudum, öğün → tadına bakma, tartı → onay sekmesi, su hedefi → sevinç. Başlıkta cevaba göre gülen,
+  yumuşak, şaşkın, utangaç yüz.
+- **Ortak dosyalara kancalar:** `js/mebraEkran.js` 1 satır (`T.tepkiGoster(...)`, eski `T.antik(RUH[...])` yerine);
+  `sw.js` DOSYALAR'a `js/mebraHareket.js`; `css/app.css` sonunda `/* ==== 118/hareket ==== */` bloğu. Yeni olay yayını
+  eklenmedi (store.dinle farkı).
+- **Görüntüler:** `docs/tasarim/onay/mebra/` altında `top-uyuklama`, `top-gidiklama`, `top-yudum`, `top-sersem`,
+  `top-ruh-{uykulu,neseli,merakli}`, `top-surukle`, `baslik-{utangac,sasirdi,yumusak,gulen}` — 412 px, yalnız **gece**.
+  Gündüz teması ve kare dizileri (`kare-{yaprak,hapsir,isinlan,heyecan}-1..4`) makine yükünden 5 dakikaya sığmadı;
+  `tools/mebra-cekim.mjs`'te tanımlı, birleştirmeden sonra çekilmeli.
+- **Onay istenen:** yeni hareketlerin görünüşü, ifadeler (yanaklar, şaşkın/utangaç/yumuşak gözler), sürükleme ve
+  "oyun anı" kuralı.
+- **Doğrulama:** `tests/mebra-hareket.test.mjs` 10/10; mebra, mebra-117, mebra-menu, mebra-yemek, beden-sohbet ile
+  birlikte 80/80; tanimsiz, hesap, kimlik, ipucu 85/85. Tam paket koordinatöre bırakıldı. Gerçek tarayıcıda 27 hareket
+  sırayla, uzun basış, 3 hızlı dokunuş, sürükle-bırak (köşeye 0 px), su olayı, tek dokunuş ve klavye Enter: konsol
+  hatası 0; 20 sn boşta döngüde kare medyanı 16,7 ms, p95 16,9 ms; tek uzun görev açılıştaydı.
+  `duman-testi` ve `tasma-denetimi --hizli` makine yükünden 5 dakikada bitmedi. Duman'ın bitmeden yazdığı üç hata
+  ("(?) kcal hikâyesi", "kontrol hikâyesi", "adım detayı açılmadı") sabit 600–900 ms beklemeden. Ayrı denemede kcal
+  hikâyesi 3,1 sn'de, adım detayı 0,8 sn'de açıldı, konsol hatası yoktu. Birleştirmeden sonra yeniden koşulmalı.
