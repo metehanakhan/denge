@@ -2,8 +2,8 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **4778** ürün; **1807** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.60 MB.
-- Raftaki 5386 ürünün **4392** tanesi değerleriyle manifestte: **%81.5** (hedef %80).
+- Manifestte **4881** ürün; **1822** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.66 MB.
+- Raftaki 5539 ürünün **4503** tanesi değerleriyle manifestte: **%81.3** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -38,12 +38,13 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Diğer içecek (şalgam, boza, ayran dışı) | 32 | 3 | 0 | 24 | 0 | 5 | %84 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 193 | 2 | 0 | 66 | 5 | 120 | %38 |
 | Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
+| Ekmek ve unlu | 153 | 20 | 12 | 79 | 0 | 42 | %73 |
 | Kahvaltılık | 572 | 63 | 17 | 363 | 0 | 129 | %77 |
 | Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
 | Peynir | 299 | 50 | 7 | 199 | 0 | 43 | %86 |
 | Şarküteri | 226 | 48 | 8 | 153 | 0 | 17 | %92 |
 | Kahvaltılık gevrek, yulaf ve granola | 93 | 21 | 2 | 59 | 0 | 11 | %88 |
-| **Toplam** | 5386 | 977 | 125 | 3241 | 49 | 994 | %82 |
+| **Toplam** | 5539 | 997 | 137 | 3320 | 49 | 1036 | %81 |
 
 ## Manifestteki ürünler (kategori başına)
 
@@ -77,11 +78,11 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Diğer içecek (şalgam, boza, ayran dışı) | 25 | 2 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 64 | 3 |
 | Çay | 53 | 12 |
-| Ekmek ve unlu | 47 | 41 |
+| Ekmek ve unlu | 152 | 58 |
 | Kahvaltılık | 414 | 83 |
 | Süt ve bitkisel süt | 15 | 15 |
 | Diğer atıştırmalık | 20 | 18 |
-| Bakliyat, makarna ve pirinç | 30 | 30 |
+| Bakliyat, makarna ve pirinç | 28 | 28 |
 | Labne, lor ve krem peynir | 57 | 25 |
 | Peynir | 226 | 47 |
 | Şarküteri | 187 | 60 |
@@ -91,7 +92,7 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 469, etiket-tutarsiz 281, tablo-eksik 159, off-eksik 59, off-tutarsiz 26.
+Özet: tablo-yok 502, etiket-tutarsiz 288, tablo-eksik 161, off-eksik 59, off-tutarsiz 26.
 
 ### Bar (18)
 
@@ -960,6 +961,51 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Çaykur Rize Turist Çayı Demlik Süzen Poşet 40 x 5 G (tablo-eksik)
 - Çaykur Tiryaki 500 G (tablo-eksik)
 - Çaykur Tiryaki Çayı 1 Kg (tablo-eksik)
+
+### Ekmek ve unlu (42)
+
+- Alman Ekmeği Adet (tablo-yok)
+- Baget Ekmek Sade (tablo-yok)
+- Ekmek Dünyası Favori Galeta 150 G (tablo-yok)
+- Ekmek Dünyası Favori Kanepe Burger 200 G (tablo-yok)
+- Ekmek Dünyası Favori Katmer 200 G (tablo-yok)
+- Ekmek Dünyası Favori Lavaş 200 G (tablo-yok)
+- Ekmek Dünyası Favori Mini Bazlama 150 G (tablo-yok)
+- Ekmek Dünyası Favori Sac Ekmek 350 G (tablo-yok)
+- Ekşi Mayalı Ekmek Adet 500 G (tablo-yok)
+- Grisini - Susamlı  Kg. (tablo-yok)
+- Kanepe Atıştırmalık 200 G (tablo-yok)
+- Karışık Tahıllı Ekmek (tablo-yok)
+- Katmer Büyük Adet (tablo-yok)
+- Kepekli Ekmek Adet (tablo-yok)
+- Kepekli Galeta Kg (tablo-yok)
+- Kirikkırak Kg (tablo-yok)
+- Mayaköy Glütensiz Karabuğday Ekmeği 400 G (tablo-yok)
+- Mayaköy Organik Siyez Ekmek 600 G (tablo-yok)
+- Mayaköy Organik Tahıllı Ekmek 400 G (tablo-yok)
+- Mayaköy Organik Çavdar Ekmeği 400 G (tablo-yok)
+- Minik Sandviç Ekmeği 6'lı (tablo-yok)
+- Papatya Ekmek Adet Küçük (tablo-yok)
+- Pita Ekmeği 300 G (tablo-yok)
+- Sade Galeta Kg (tablo-yok)
+- Sofra Ekmek Adet (tablo-yok)
+- Susamlı Galeta Kg (tablo-yok)
+- Tahıllı Tost Ekmeği (tablo-yok)
+- Tam Buğday Unlu Ekmek Adet (tablo-yok)
+- Tost Ekmeği Adet (tablo-yok)
+- Tuz İlave Edilmemiş Ekmek 250 G (tablo-yok)
+- Unistanbul Cartocci Ballı Tarçınlı Ekmek Cipsi 110 G (tablo-eksik)
+- Untad Büyük Tost Ekmeği 670 G (etiket-tutarsiz)
+- Untad Italian Piadina Usulü Sade Mayalı 375 G (etiket-tutarsiz)
+- Untad Italian Piadina Usulü Tahıl Mayalı 375 G (etiket-tutarsiz)
+- Untad Lavaş 8'li 560 G (etiket-tutarsiz)
+- Untad Lavaş Sade 10'lu 300 G (tablo-yok)
+- Untad Light Hafif Ekmek 500 G (etiket-tutarsiz)
+- Untad Premium Dev Tost Ekmeği 1300 G (etiket-tutarsiz)
+- Yaprak Galeta - Sade Kg (tablo-yok)
+- Zembilo Susamlı Galeta 300 G (etiket-tutarsiz)
+- Çavdarlı Ekmek Adet (tablo-yok)
+- İhe Tahıl Ambarı Çok Tahıllı Ekmek 500 G (tablo-eksik)
 
 ### Kahvaltılık (129)
 
