@@ -86,3 +86,14 @@ test('kart porsiyonu kısa; bu öğüne uygun öneri kalan kaloriye sığar', ()
   }
   assert.ok(A.ogunOnerisi(FOODS, ag.yer, 'aksam', null, 10).length === 10);
 });
+
+test('kategori: manifestin üst grubu (gr) paketli ürünün rafını belirler', async () => {
+  const { yerBul } = await import('../js/katalogAgac.js');
+  const b = (ad, gr, kat = 'Paketli Atıştırmalık') => yerBul({ id: 'x', ad, marka: 'Örnek', kat, k: 100, barkod: '8690000000017', gr, por: [['100 g', 100]] });
+  assert.equal(b('Örnek Kakaolu Dondurma', 'Dondurma ve tatlı').alt, 'dondurma');
+  assert.equal(b('Örnek Nohut Konservesi', 'Temel gıda ve konserve').ust, 'diger');
+  assert.equal(b('Örnek Ayran', 'Süt ürünleri').ust, 'icecek');
+  assert.equal(b('Örnek Süzme Yoğurt', 'Süt ürünleri').ust, 'sut');
+  assert.equal(b('Örnek Granül Kahve', 'Kahve ve çay').alt, 'kahve');
+  assert.equal(b('Örnek Mercimek Çorbası', 'Hazır yemek').ust, 'ev');
+});

@@ -62,11 +62,13 @@ test('ek ve markalı kayıtlar: alanlar tam, değerler gerçekçi, 4p + 4c + 9f 
 test('markalı ürünler: marka ve barkod; foto bayrağı ile img/urun dosyası uyuşur (≤ 26 KB)', () => {
   for (const f of PAKETLI) {
     assert.ok(f.marka, `${f.id} marka`);
-    assert.ok(f.barkod === null ? !f.foto : /^\d{6,14}$/.test(f.barkod), `${f.id} barkod (market etiketinde null, fotoğrafsız)`);
+    assert.ok(f.barkod === null || /^\d{6,14}$/.test(f.barkod), `${f.id} barkod (market etiketinde null)`);
     assert.ok(f.ad.toLocaleLowerCase('tr').includes(f.marka.toLocaleLowerCase('tr').split(' ')[0]), `${f.id}: ad markayı taşır`);
-    if (!f.barkod) continue;
+    // Görsel yolu manifestin gorsel alanından: foto 1 kendi barkodu, metin başka dosya (off-benzer, barkodsuz kayıt)
+    if (typeof f.foto === 'string') { assert.ok(existsSync(new URL(f.foto.includes('/') ? f.foto : `img/urun/${f.foto}.webp`, kok)), `${f.id}: ${f.foto} yok`); continue; }
+    if (!f.barkod) { assert.ok(!f.foto, `${f.id}: barkodsuz kayıtta foto 1 olamaz`); continue; }
     const yol = new URL(`img/urun/${f.barkod}.webp`, kok);
-    assert.equal(Boolean(f.foto), existsSync(yol), `${f.id}: foto bayrağı ile dosya uyuşmuyor (node tools/paketli-uret.mjs)`);
+    if (f.foto) assert.ok(existsSync(yol), `${f.id}: foto bayrağı var, dosya yok (node tools/paketli-uret.mjs)`);
     if (f.foto) assert.ok(statSync(yol).size <= 26 * 1024, `${f.id} fotoğrafı büyük`);
   }
 });

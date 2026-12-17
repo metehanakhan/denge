@@ -1,11 +1,11 @@
 // Markalı paketli ürünler (17 Aralık): Open Food Facts (https://world.openfoodfacts.org), Türkiye'de satılan ürünler.
 // Veri lisansı: Open Database License (ODbL 1.0); ürün fotoğrafları Creative Commons Attribution-ShareAlike (CC BY-SA 3.0).
 // Kayıt ve atıf: docs/gorsel/KAYNAKLAR.md "Paketli ürünler". Değerler ürünün etiketinden, 100 g (içecekte 100 ml) için;
-// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, foto (img/urun/<barkod>.webp var) ve lt (lif etikette yok, tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
+// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, foto (1: img/urun/<barkod>.webp, metin: img/urun/<metin>.webp), gr (üst grup) ve lt (lif etikette yok, tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
 // Boyut için kayıtlar sıkışık satır (dizi) olarak yazılır, dosya sonunda foods.js biçimindeki nesnelere açılır. Tembel yüklenir.
 // Seçim: OFF'ta Türkiye etiketli, adı, markası ve 100 g besin değerleri tam olan; 4p+4c+9f ile enerji ±%20 tutarlı ürünler.
 // Etiket değerleri zamanla değişebilir; indirme tarihi 17 Aralık 2026.
-const PKAT = ["İçecekler","Kahve & Çay","Süt Ürünleri","Kahvaltılık","Ekmek & Tahıl","Tatlılar","Kek & Kurabiye","Kuruyemiş & Atıştırmalık","Paketli Atıştırmalık"];
+const PKAT = ["İçecekler","Kahve & Çay","Süt Ürünleri","Kahvaltılık","Ekmek & Tahıl","Tatlılar","Kek & Kurabiye","Kuruyemiş & Atıştırmalık","Paketli Atıştırmalık","Baklagil","Ev Yemekleri"];
 const PSATIR = [
   ["a101-bi-portakal","A101 Bi Portakal","A101",0,55,0,13.4,0,0,4,12.4,[["1 porsiyon (330 ml)",330]],"8699118074038",1,1],
   ["akmina-dogal-zengin-mineralli-maden-suyu","Akmina Doğal Zengin Mineralli Maden Suyu","Akmina",0,13,0,3.2,0,0,20,2.9,[["1 porsiyon (330 ml)",330],["1 şişe (1000 ml)",1000]],"8693593002234",1,0],
@@ -3557,7 +3557,7 @@ const PSATIR = [
   ["zuber-yer-fistikli-meyve-toplari","Züber Yer Fıstıklı Meyve Topları","Züber",8,332,6.2,62,9,11,12,50,[["1 paket (80 g)",80],["1 porsiyon (8 g)",8]],"8681630430539",1,0],
   ["zuhre-ana-badem-ananasli-meyve-bar","Zühre Ana Badem & Ananaslı Meyve Bar","Zühre Ana",8,369,5.8,62,6.5,7,0,51.5,[["1 paket (35 g)",35]],"8683655363861",1,0]
 ];
-export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto, lt]) => ({
+export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto, lt, gr]) => ({
   id, ad, marka, kat: PKAT[kat], k, p, c, f, l, s, ...(sk == null ? {} : { sk }),
-  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto: 1 } : {}), ...(lt ? { lt: 1 } : {}),
+  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto } : {}), ...(lt ? { lt: 1 } : {}), ...(gr ? { gr } : {}),
 }));

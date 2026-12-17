@@ -27,7 +27,10 @@ export const KATEGORI = {
   sekerleme: 'Paketli Atıştırmalık', sakiz: 'Paketli Atıştırmalık', 'kuru-meyve': 'Kuruyemiş & Atıştırmalık', 'enerji-icecegi': 'İçecekler',
   'diger-icecek': 'İçecekler', kahve: 'Kahve & Çay', cay: 'Kahve & Çay', tatli: 'Tatlılar', 'ekmek-tahil': 'Ekmek & Tahıl',
   kahvaltilik: 'Kahvaltılık', 'sut-urunu': 'Süt Ürünleri', 'diger-atistirmalik': 'Paketli Atıştırmalık',
+  // 17 Aralık gece partisi: "Bakliyat ve temel gıda" (bakliyat Baklagil'e, pirinç, makarna, un Ekmek & Tahıl'a) ve hazır yemek
+  'temel-gida': 'Ekmek & Tahıl', 'hazir-yemek': 'Ev Yemekleri',
 };
+const BAKLIYAT = /mercimek|fasulye|nohut|bezelye|barbunya|börülce|bakla|maş|bohnen|beans/i;
 const sayiMi = (x) => typeof x === 'number' && Number.isFinite(x);
 const sayi0 = (x) => (sayiMi(x) ? x : 0);
 
@@ -36,7 +39,8 @@ const sayi0 = (x) => (sayiMi(x) ? x : 0);
 export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markalar = new Set() } = {}) {
   if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
   if (!u.ad) return { ret: 'ad yok' };
-  const kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
+  let kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
+  if (u.kategori === 'temel-gida' && BAKLIYAT.test(String(u.ad))) kat = 'Baklagil';
   // Marka alanı bazen miktar ("200 Ml", "50 G") ya da Latin dışı yazım ("Тоблерон"): adın ilk sözü bilinen bir markaysa o,
   // değilse "Market" (ürün yine adıyla aranır)
   let marka0 = String(u.marka || '').trim();
@@ -68,7 +72,14 @@ export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markala
   if (sayiMi(u.seker) && u.seker <= sayi0(u.karbonhidrat) + 0.5) kayit.sk = yuvarla(u.seker);
   kayit.por = porSirala(por, sivi);
   kayit.barkod = u.barkod || null;
-  if (u.barkod && u.gorsel !== null && gorselVar(`img/urun/${u.barkod}.webp`)) kayit.foto = 1;
+  // Görsel yolu manifestin gorsel alanından (barkoddan türetilmez: "off-benzer" görselde ve barkodsuz kayıtta dosya adı
+  // görselin alındığı OFF ürününün barkodu). Kendi barkoduyla aynıysa 1, değilse img/urun/ altındaki dosya adı (uzantısız).
+  if (typeof u.gorsel === 'string' && gorselVar(u.gorsel)) {
+    const kok = u.gorsel.match(/^img\/urun\/([^/]+)\.webp$/)?.[1];
+    kayit.foto = kok && kok === u.barkod ? 1 : kok || u.gorsel;
+  }
+  // Üst grup (Atıştırmalık, İçecek, Temel gıda ve konserve…): kategori gezinmesi bununla uyumlu (js/katalogAgac.js)
+  if (typeof u.grup === 'string' && u.grup.trim()) kayit.gr = u.grup.trim();
   return { kayit };
 }
 
@@ -130,7 +141,7 @@ const evetHayir = (x) => (x === true || x === false ? x : x === 'evet' || x === 
 export function detayKaydi(u) {
   const d = {};
   if (sayiMi(u.doymusYag)) d.dy = yuvarla(u.doymusYag);
-  if (typeof u.icindekiler === 'string' && u.icindekiler.trim()) d.ic = u.icindekiler.trim().replace(/\s+/g, ' ');
+  if (typeof u.icindekiler === 'string' && u.icindekiler.trim()) d.ic = u.icindekiler.trim().replace(/\s+/g, ' ').replace(/·/g, ',').replace(/[\u2190-\u21ff\u{1F300}-\u{1FAFF}]/gu, '');
   for (const [a, k] of [['alerjenler', 'al'], ['izEser', 'iz'], ['katkilar', 'ka']]) { const l = liste(u[a]); if (l?.length) d[k] = k === 'ka' ? l.map((e) => e.toUpperCase().replace(/^E\s*/, 'E')) : l; }
   if ([1, 2, 3, 4].includes(+u.nova)) d.nv = +u.nova;
   if (/^[a-e]$/i.test(String(u.nutriscore || ''))) d.ns = String(u.nutriscore).toLowerCase();
@@ -138,6 +149,7 @@ export function detayKaydi(u) {
   if (typeof u.uretici === 'string' && u.uretici.trim()) d.ur = u.uretici.trim();
   if (typeof u.mensei === 'string' && u.mensei.trim()) d.me = u.mensei.trim();
   d.kn = u.kaynak === 'market-etiketi' ? 'market' : 'off';
+  if (typeof u.kaynakTarihi === 'string' && /^\d{4}-\d{2}/.test(u.kaynakTarihi)) d.tr = u.kaynakTarihi.slice(0, 10);
   if (u.lifTahmin != null && u.lif == null) d.lt = true;
   return d;
 }
@@ -157,7 +169,10 @@ ${govde}
 // Katkı sözlüğü (tools/veri/katki-sozlugu.json; yoksa boş): E-kodu → { ad, islev, aciklama, kaynak }
 export function katkiYaz(yol, json) {
   let s = {};
-  if (json && existsSync(json)) { const v = JSON.parse(readFileSync(json, 'utf8')); s = v.katkilar || v; }
+  let kaynak = '';
+  if (json && existsSync(json)) { const v = JSON.parse(readFileSync(json, 'utf8')); s = v.katkilar || v; kaynak = typeof v.kaynak === 'string' ? v.kaynak : ''; }
+  // İşlev dizisi metne; kaynağı olmayan kayda sözlüğün genel kaynağı; EFSA günlük kabul edilebilir alım (ADI) varsa
+  s = Object.fromEntries(Object.entries(s).map(([k, x]) => [k, { ad: x.ad || '', islev: Array.isArray(x.islev) ? x.islev.join(', ') : x.islev || '', aciklama: x.aciklama || '', ...(x.efsa ? { efsa: typeof x.efsa === 'string' ? x.efsa : JSON.stringify(x.efsa) } : {}), kaynak: x.kaynak || kaynak }]));
   const govde = Object.keys(s).sort().map((k) => `  ${JSON.stringify(k.toUpperCase())}: ${JSON.stringify(s[k])},`).join('\n');
   writeFileSync(yol, `// Üretildi: tools/paketli-uret.mjs, tools/veri/katki-sozlugu.json'dan. E-kodu → Türkçe ad, işlev, sade açıklama, kaynak.
 export const KATKI = {

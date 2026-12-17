@@ -95,7 +95,8 @@ export function ara(sorgu, sinir = 80) {
 }
 
 // Markalı ürün fotoğrafı (Open Food Facts, CC BY-SA 3.0): img/urun/<barkod>.webp. Tembel yüklenir, sw.js kalıcı önbellekte tutar.
-export const urunFoto = (b) => `img/urun/${b.barkod}.webp`;
+// foto 1: kendi barkoduyla; metin: başka ürünün görseli ya da barkodsuz kayıt (tools/paketli-uret.mjs, manifestin gorsel alanı)
+export const urunFoto = (b) => (typeof b.foto === 'string' ? (b.foto.includes('/') ? b.foto : `img/urun/${b.foto}.webp`) : `img/urun/${b.barkod}.webp`);
 export const OFF_ATIF = 'Fotoğraf ve besin değeri: Open Food Facts katkıcıları, CC BY-SA 3.0 / ODbL';
 export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODbL';
 // Kafe zinciri ürünleri (yk): zincirin yayımlanmış tablosu yok, değerler benzer tariflerin ortalaması

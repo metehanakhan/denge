@@ -70,3 +70,15 @@ test('komut: paketli.js kopyasına yazar; çıktı yüklenir, kimlikler tekil ve
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('gece partisi: görsel yolu manifestin gorsel alanından (barkoddan türetilmez); üst grup gr; temel gıda', () => {
+  const u = { ad: 'Örnek Kırmızı Mercimek', marka: 'Örnek', kategori: 'temel-gida', kcal: 340, protein: 24, karbonhidrat: 52, yag: 1.5, barkod: '8690000000017', gorsel: 'img/urun/8690000000999.webp', grup: 'Temel gıda ve konserve' };
+  const { kayit } = manifestKaydi(u, { gorselVar: () => true });
+  assert.equal(kayit.foto, '8690000000999', 'off-benzer: başka ürünün görseli');
+  assert.equal(kayit.gr, 'Temel gıda ve konserve');
+  assert.equal(kayit.kat, 'Baklagil');
+  assert.equal(manifestKaydi({ ...u, gorsel: 'img/urun/8690000000017.webp' }, { gorselVar: () => true }).kayit.foto, 1);
+  assert.equal(manifestKaydi({ ...u, barkod: null, gorsel: 'img/urun/8690000000999.webp' }, { gorselVar: () => true }).kayit.foto, '8690000000999', 'barkodsuz kayıt');
+  assert.equal(manifestKaydi({ ...u, gorsel: null }, { gorselVar: () => true }).kayit.foto, undefined);
+  assert.equal(manifestKaydi({ ...u, ad: 'Örnek Baldo Pirinç' }, { gorselVar: () => false }).kayit.kat, 'Ekmek & Tahıl');
+});
