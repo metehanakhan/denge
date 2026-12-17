@@ -1,7 +1,7 @@
 // Tek satırla kayıt: "2 yumurta 1 simit 2 çay 1 şekerli" gibi Türkçe ifadeleri besin + porsiyon + adet listesine çevirir.
 // "2 çay 1 şekerli" = 2 çay + 2 şeker: "şekerli" önceki içeceği niteler, "1'er/birer" her biri için demektir.
 // Tamamen yerel; ağ gerekmez. Sonuç kullanıcıya onay listesi olarak gösterilir, her satır düzeltilebilir.
-import { FOODS } from './foods.js';
+import { FOODS, paketliDinle } from './foods.js';
 import { sade } from './ui.js';
 
 const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
@@ -75,7 +75,7 @@ export const HALK_AGZI = {
   // Yumurta ve kahvaltılık
   'kati yumurta': 'haslanmis-yumurta', 'haslama yumurta': 'haslanmis-yumurta', rafadan: 'haslanmis-yumurta',
   sahanda: 'sahanda-yumurta', 'yagda yumurta': 'sahanda-yumurta', 'tavada yumurta': 'sahanda-yumurta',
-  kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'beyaz-peynir', ezine: 'beyaz-peynir',
+  kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'ezine-peyniri', ezine: 'ezine-peyniri',
   'tam yagli peynir': 'beyaz-peynir', 'light peynir': 'beyaz-peynir-light', 'az yagli peynir': 'beyaz-peynir-light',
   tulum: 'tulum-peyniri', cecil: 'dil-peyniri', 'cecil peyniri': 'dil-peyniri', 'tel peynir': 'dil-peyniri', 'eski kasar': 'kasar-peyniri',
   'cikolata kremasi': 'findik-kremasi', 'kakaolu krema': 'findik-kremasi', 'peynirli pogaca': 'pogaca-peynirli',
@@ -83,8 +83,8 @@ export const HALK_AGZI = {
   'peynirli gozleme': 'gozleme-peynirli', 'patatesli gozleme': 'gozleme-patatesli', 'ispanakli gozleme': 'gozleme-ispanakli',
   // Çay ve kahve
   'demli cay': 'cay-sekersiz', 'acik cay': 'cay-sekersiz', 'koyu cay': 'cay-sekersiz', 'tavsan kani': 'cay-sekersiz',
-  'kacak cay': 'cay-sekersiz', 'bitki cayi': 'cay-sekersiz', ihlamur: 'cay-sekersiz', adacayi: 'cay-sekersiz', 'yesil cay': 'cay-sekersiz',
-  americano: 'filtre-kahve', neskafe: 'filtre-kahve', 'sutlu kahve': 'latte', 'orta kahve': 'turk-kahvesi-sekerli',
+  'kacak cay': 'cay-sekersiz', 'bitki cayi': 'cay-sekersiz', ihlamur: 'ihlamur', adacayi: 'adacayi', 'yesil cay': 'yesil-cay',
+  americano: 'americano', neskafe: 'filtre-kahve', 'sutlu kahve': 'latte', 'orta kahve': 'turk-kahvesi-sekerli',
   'orta sekerli': 'turk-kahvesi-sekerli',
   // Ekmek, hamur işi
   somun: 'beyaz-ekmek', francala: 'beyaz-ekmek', 'koy ekmegi': 'beyaz-ekmek', 'tam bugday': 'tam-bugday-ekmek',
@@ -102,7 +102,7 @@ export const HALK_AGZI = {
   kurufasulye: 'kuru-fasulye', 'etli kuru': 'kuru-fasulye-etli', 'mercimek yemegi': 'yesil-mercimek-yemegi',
   sarma: 'zeytinyagli-sarma', dolma: 'biber-dolma',
   'lahana dolmasi': 'lahana-sarmasi', bamya: 'bamya-etli', enginar: 'zeytinyagli-enginar',
-  'bezelye yemegi': 'kiymali-bezelye', 'izmir kofte': 'sulu-kofte', 'tavuk haslama': 'tavuk-gogsu-haslama', haslama: 'haslama-et',
+  'bezelye yemegi': 'kiymali-bezelye', 'izmir kofte': 'izmir-kofte', 'tavuk haslama': 'tavuk-haslama', haslama: 'haslama-et',
   tandir: 'kuzu-tandir', kebap: 'adana-kebap', kebab: 'adana-kebap', adana: 'adana-kebap', urfa: 'urfa-kebap',
   'tavuk kebap': 'tavuk-sis', 'tavuk kebabi': 'tavuk-sis', 'haslama patates': 'patates-haslanmis', 'kahvalti gevregi': 'misir-gevregi',
   'urfa kebap': 'urfa-kebap', beyti: 'beyti-sarma', 'ali nazik': 'ali-nazik', 'sis durum': 'kuzu-sis-durum', 'sis kebap': 'kuzu-sis', pirzola: 'kuzu-pirzola', 'arnavut cigeri': 'kuzu-ciger',
@@ -111,7 +111,7 @@ export const HALK_AGZI = {
   'sade makarna': 'makarna-sade',
   // Çorba ve salata
   yayla: 'yayla-corbasi', iskembe: 'iskembe-corbasi', paca: 'kelle-paca', 'tavuk suyu': 'tavuk-suyu-corba',
-  'sehriyeli corba': 'tavuk-suyu-corba', 'sehriye corbasi': 'tavuk-suyu-corba', coban: 'coban-salata', 'yesil salata': 'mevsim-salata',
+  'sehriyeli corba': 'tavuk-suyu-corba', 'sehriye corbasi': 'sehriye-corbasi', coban: 'coban-salata', 'yesil salata': 'mevsim-salata',
   gavurdagi: 'gavurdagi-salatasi', ezme: 'acili-ezme',
   // Süt ve içecek
   'acik ayran': 'ayran', 'yayik ayran': 'ayran', 'yarim yagli sut': 'sut-yarim-yagli', 'yagsiz sut': 'sut-yagsiz', 'light sut': 'sut-yagsiz',
@@ -119,7 +119,7 @@ export const HALK_AGZI = {
   'kirmizi sarap': 'sarap-kirmizi', 'beyaz sarap': 'sarap-beyaz',
   // Tatlı, meyve, kuruyemiş
   // "Helva" kahvaltıda çoğunlukla tahin helvasıdır (1 dilim 40 g, TürKomp tahin helvası); irmik helvası adıyla söylenir
-  'firin sutlac': 'sutlac', helva: 'tahin-helvasi', bitter: 'cikolata-bitter',
+  'firin sutlac': 'firin-sutlac', helva: 'tahin-helvasi', bitter: 'cikolata-bitter',
   'bitter cikolata': 'cikolata-bitter', mandalin: 'mandalina', cekirdek: 'ay-cekirdegi', fistik: 'yer-fistigi',
   kuruyemis: 'karisik-kuruyemis', cerez: 'karisik-kuruyemis',
   // Yöresel köfte, pide ve ev adları
@@ -181,9 +181,34 @@ for (const f of FOODS) {
   dizinle(norm(f.ad), f.id);
   dizinle(f.id.replace(/-/g, ' '), f.id);
 }
+// Soslu ve sossuz porsiyon ayrı kayıt (17 Aralık ikinci dalga): "sossuz sezar salata", "çoban salata sossuz", "tavuksuz sezar"
+for (const f of FOODS) {
+  const ic = norm((f.ad.match(/\((.*?)\)/) || [])[1] || ''), ad = norm(f.ad.replace(/\(.*?\)/g, ''));
+  for (const w of ['sossuz', 'tavuksuz']) if (ic.split(/[\s,]+/).includes(w)) { dizinle(`${w} ${ad}`, f.id); dizinle(`${ad} ${w}`, f.id); }
+}
 // Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)
 for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id, !a.includes(' '));
 for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));
+// Markalı ürünler (js/paketli.js, 17 Aralık katalog) tembel gelir: gelince adı, kimliği ve markasız ayırt edici adı
+// ("çokonat yedim") dizine girer. Genel adlar ve halk ağzı önce dizinlendiği için çakışmada onlar kazanır; sözlerinin hepsi
+// genel besin adlarında geçen ya da süs sözü olan markasız adlar ("klasik", "fırından") eklenmez.
+paketliDinle((P) => {
+  const genel = new Set(FOODS.filter((f) => !f.marka).flatMap((f) => norm(`${f.ad} ${f.arama || ''}`).split(' ')));
+  const SUS = new Set(['klasik', 'firindan', 'sade', 'original', 'orijinal', 'mini', 'extra', 'ekstra', 'light', 'classic', 'gold', 'premium', 'yeni', 'parti', 'boy', 'mega']);
+  for (const f of P) {
+    besinler.set(f.id, f);
+    dizinle(norm(f.ad.replace(/\(.*?\)/g, '')), f.id);
+    dizinle(norm(f.ad), f.id);
+    dizinle(f.id.replace(/-/g, ' '), f.id);
+  }
+  for (const f of P) {
+    const ad = norm(f.ad.replace(/\(.*?\)/g, '')), m = norm(f.marka);
+    if (!ad.startsWith(m + ' ')) continue;
+    const kalan = ad.slice(m.length + 1);
+    const sozler = kalan.split(' ');
+    if (kalan.length >= 5 && !sozler.some((w) => SUS.has(w)) && !sozler.every((w) => genel.has(w))) dizinle(kalan, f.id);
+  }
+});
 
 // Sözlüğün büyüklüğü (test ve rapor için): halk ağzı adları, bileşik söyleyişler, öğün adları, ölçüler, konuşma sayıları
 export const HALK_SAYI = Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length
@@ -282,7 +307,8 @@ function porsiyonBul(b, adet, birim, sayiMetni) {
 // Ana işlev: [{ metin, besin, por, mik, gram } | { metin, su } | { metin, bilinmeyen: true }]
 export function ayristir(metin) {
   // Ondalık virgülü ("1,5") ayırıcı virgülden önce koru.
-  const parcalar = norm(String(metin).replace(/(\d),(\d)/g, '$1.$2').replace(/[,;+\n]/g, ' ve ')).split(' ').filter(Boolean);
+  // "ekler misin" istek fiilidir, "Ekler" tatlısı değil (katalog 17 Aralık): soru ekiyle gelen "ekler" atlanır
+  const parcalar = norm(String(metin).replace(/(\d),(\d)/g, '$1.$2').replace(/[,;+\n]/g, ' ve ')).replace(/(^| )ekler (mi|misin|misiniz|mi acaba)(?= |$)/g, '$1ekle').split(' ').filter(Boolean);
   const sonuc = [];
   let i = 0;
   let bekleyen = null; // { adet, birim, sayiMetni, ulestir }
@@ -402,6 +428,7 @@ const has = (ad, re) => re.test(sade(ad));
 export function elOlculeri(b) {
   if (!b || !b.kat) return [];
   if (/-cig$/.test(b.id)) return []; // çiğ/kuru tarif malzemeleri tartıyla ölçülür
+  if (b.marka) return []; // markalı paketli ürün kendi porsiyonuyla (paket, adet) ölçülür
   const ad = b.ad;
   const k = b.kat;
   const o = [];

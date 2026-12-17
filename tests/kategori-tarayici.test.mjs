@@ -1,0 +1,86 @@
+// Kategori gezinmesi (17 Aralık), gerçek tarayıcıda: yemek ekle ekranında 16 kutucuklu ızgara ve ağaçla aynı sayılar;
+// kategori sayfasında alt kategori çipi süzer, kartlar 24'erli gelir ve aşağı kaydırınca çoğalır; "+" varsayılan porsiyonu
+// seçili öğüne yazar (öğün ana ekranda değişince kategori sayfası da onu kullanır); 360 px'te yatay taşma yok.
+// Yapay profil (tools/profiller.mjs 'demo'). Chrome ya da Edge yoksa atlanır.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { tarayiciAc, bekle } from '../tools/tarayici.mjs';
+import { profilYukle } from '../tools/profiller.mjs';
+
+const chromeVar = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).some((x) => existsSync(x));
+const atla = chromeVar ? false : 'Chrome/Edge yok';
+let t, js, git;
+let n = 0;
+before(async () => { if (atla) return; t = await tarayiciAc({ genislik: 360, yukseklik: 800, olcek: 1 }); ({ js, git } = t); });
+after(async () => { await t?.kapat(); });
+
+const sonSayfa = `[...document.querySelectorAll('.sayfa')].pop()`;
+async function ac(ogun) {
+  await git(`/?h=${++n}#/daha`);
+  await profilYukle(js, 'demo', 'koyu');
+  await js(`const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { const g = s.gunler[anahtar()]; if (g) g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; }); return 1;`);
+  await git(`/?c=${++n}#/bugun`);
+  for (let i = 0; i < 40 && !(await js(`return !!document.querySelector('.kalori-gosterge')`)); i++) await bekle(100);
+  await js(`(await import('/js/yemekSec.js')).yemekEkleAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: '${ogun}' }); return 1;`);
+  for (let i = 0; i < 60 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kutu[data-kat-ac] .kt-sayi')?.textContent.trim()`)); i++) await bekle(100);
+}
+const ogunSay = () => js(`const { store, anahtar } = await import('/js/store.js'); const g = store.get().gunler[anahtar()].ogun; return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.map((x) => x.fid)]))`);
+const tasma = () => js(`const w = document.documentElement.clientWidth; return [...${sonSayfa}.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit'); }).map((e) => e.className).slice(0, 3)`);
+
+test('ızgara: 16 kutucuk, ağaçla aynı sayılar, arama yazınca gizlenir', { skip: atla }, async () => {
+  await ac('aksam');
+  const r = await js(`const s = ${sonSayfa}; const K = await import('/js/katalogEkran.js'); const ag = K.agacAl();
+    return { kutu: [...s.querySelectorAll('.kt-kutu[data-kat-ac]')].map((x) => [x.dataset.katAc, +x.querySelector('.kt-sayi').textContent.replace(/\\D/g, '')]), ag: Object.fromEntries(ag.sayi), oneri: s.querySelectorAll('.kt-oneri').length, kol: s.querySelectorAll('[data-koleksiyon]').length }`);
+  assert.equal(r.kutu.length, 16);
+  for (const [id, sayi] of r.kutu) assert.equal(sayi, r.ag[id], id);
+  assert.ok(r.oneri >= 3, `öneri ${r.oneri}`);
+  assert.ok(r.kol >= 3, `hazır liste ${r.kol}`);
+  assert.deepEqual(await tasma(), []);
+  await js(`const i = ${sonSayfa}.querySelector('[data-ara]'); i.value = 'çokonat'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
+  await bekle(400);
+  assert.equal(await js(`return ${sonSayfa}.querySelector('[data-katalog]').hidden`), true);
+});
+
+test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçili öğüne yazar', { skip: atla }, async () => {
+  await ac('aksam');
+  // Ana ekranda öğün Kahvaltı seçilir; kategori sayfası onu kullanır
+  await js(`${sonSayfa}.querySelector('.ye-ust [data-ogun="kahvalti"]').click(); return 1;`);
+  await js(`${sonSayfa}.querySelector('[data-kat-ac="atistirmalik"]').click(); return 1;`);
+  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kart')`)); i++) await bekle(100);
+  assert.equal(await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`), 24);
+  assert.match(await js(`return ${sonSayfa}.querySelector('[data-ogun-not]').textContent`), /kahvaltı'ya/);
+  assert.deepEqual(await tasma(), []);
+  // Kaydırınca 24 daha
+  await js(`const s = ${sonSayfa}; s.querySelector('[data-daha]').scrollIntoView(); s.querySelector('.sayfa-govde')?.scrollBy?.(0, 99999); return 1;`);
+  for (let i = 0; i < 20 && (await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) <= 24; i++) await bekle(100);
+  assert.ok((await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) >= 48);
+  // Alt kategori: Bisküvi
+  await js(`${sonSayfa}.querySelector('[data-alt="biskuvi"]').click(); return 1;`);
+  await bekle(200);
+  const alt = await js(`const s = ${sonSayfa}; const K = await import('/js/katalogEkran.js'); const ag = K.agacAl(); return [...s.querySelectorAll('.kt-kart [data-besin]')].map((x) => ag.yer.get(x.dataset.besin).alt)`);
+  assert.ok(alt.length && alt.every((a) => a === 'biskuvi'), alt.join());
+  // "+": ilk kart kahvaltıya, sepet ve bildirim
+  const id = await js(`const b = ${sonSayfa}.querySelector('.kt-kart [data-hizli-ekle]'); b.click(); return b.dataset.hizliEkle`);
+  await bekle(200);
+  const g = await ogunSay();
+  assert.deepEqual(g.kahvalti, [id]);
+  assert.deepEqual(g.aksam, []);
+  assert.match(await js(`return document.body.textContent`), /Kahvaltı'ya eklendi/);
+  // Karta dokununca ayrıntı ya da porsiyon sayfası açılır (öğün yine kahvaltı)
+  const once = await js(`return document.querySelectorAll('.sayfa').length`);
+  await js(`${sonSayfa}.querySelector('.kt-kart .kt-kart-ana').click(); return 1;`);
+  for (let i = 0; i < 30 && (await js(`return document.querySelectorAll('.sayfa').length`)) === once; i++) await bekle(100);
+  assert.equal(await js(`return document.querySelectorAll('.sayfa').length`), once + 1);
+  assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltı'ya ekle/);
+});
+
+test('hazır liste "200 kcal altı atıştırmalık": kartların porsiyonu 200 kcal ve altı', { skip: atla }, async () => {
+  await ac('ara');
+  await js(`${sonSayfa}.querySelector('[data-koleksiyon="k-200"]').click(); return 1;`);
+  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kart')`)); i++) await bekle(100);
+  const k = await js(`return [...${sonSayfa}.querySelectorAll('.kt-kcal b')].map((x) => +x.textContent.replace(/\\D/g, ''))`);
+  assert.ok(k.length >= 10 && k.every((x) => x <= 200), k.join());
+  assert.equal(t.hatalar.length, 0, t.hatalar.join('\n'));
+});

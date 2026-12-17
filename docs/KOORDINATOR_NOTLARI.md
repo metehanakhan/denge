@@ -2468,3 +2468,137 @@ etiketi arasında boşluk; duman testi yeni tasarıma göre güncellendi.
 Kapılar: birim 1049/1049, sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz (45 yer), taşma yok (74 yer),
 duman 28/28, hikâye 1770 kart, top denetimi 112/0.
 ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; telefonda geri bildirimle düzeltilecek.
+
+### Katalog, öğün seçimi, Mebran ürün tanıma, kategori gezinmesi ve ürün içeriği — ONAY BEKLİYOR (17 Aralık; dal `claude/katalog-ogun`, main 1cf80fe1'den; push, etiket, APK yok)
+- **Sayılar:**
+  - Katalogda 4.504 kayıt: 886 genel yemek, 69 kafe zinciri ürünü ve 3.549 markalı paketli ürün.
+  - Paketli ürünlerin 1.324'ü fotoğraflı.
+  - Son manifestteki (`claude/urun-gorselleri-033323`, 25e94e2f) 3.348 ürünün hepsi katalogda; kilit testi `tests/katalog.test.mjs`.
+  - Mebran 3.618 markalı ve zincir ürünün **3.618'ini** tanıyor (%100, Türkçe karakterli ve karaktersiz): `tests/mebra-urun.test.mjs`.
+- **Commit'ler:**
+  - 1347be43: öğün seçimi.
+  - 054b574f ve 01adb176…06b2045f: katalog ve bağlayıcı.
+  - 8d0310fb ve aa6258af: tembel `js/paketli.js`, lif.
+  - 8b66c6e4: ikinci dalga, 254 kayıt.
+  - 24b56392: 1085 manifest.
+  - 3cbf89ff: Mebran ürün işi.
+  - 12d5ca45: görsel dalı birleşimi.
+  - d321789c: 3348 manifest ve Mebran %100.
+  - 68b6092e: kategori gezinmesi.
+  - 02643d81: ürün içerik bölümü.
+- **Lif:**
+  - Günlük hedef kadında 25 g, erkekte 30 g (EFSA 2010, DSÖ 2023; kaynak `js/calc.js` sonunda).
+  - Lif her besin ayrıntısında ve Öğünler gün özetinde görünür. Etikette lif yoksa tahmin "yaklaşık" yazar.
+  - Bugün'e eklenmedi: kelime bütçesi 120'yi aşıyordu.
+- **İkinci dalga:**
+  - 185 genel kayıt: salatalar (soslu ve sossuz ayrı), bowl'lar, ev ve restoran yemekleri, tatlılar, dilim pastalar, dondurmalı tatlılar.
+  - 69 kafe zinciri ürünü: Starbucks 16, Kahve Dünyası 11, Simit Sarayı 12, Gloria Jean's 8, Caribou 8, Espressolab 8, Mado 6. Hepsi "Yaklaşık değer" notlu (zincirlerin yayımlanmış tablosu yok).
+  - Fotoğraflar temsilî (80 kayıt, Wikimedia CC BY-SA, `docs/gorsel/KAYNAKLAR.md`). Zincir fotoğrafı kopyalanmadı.
+- **Mebran ürün işi (`js/mebraUrun.js`, tembel ürün verisi):**
+  - Tanıma: yazım hatası, Türkçe karaktersiz yazım, kısaltma, ekli söz; birden çok aday varsa 2-3 seçenek.
+  - Değer: kalori, protein, şeker, lif, tuz; 100 g, porsiyon, paket, "yarısı", "2 tane".
+  - Karşılaştırma ve filtre ("200 kcal altı", "en az şekerli bisküvi", "proteinli bar öner", "kalan kalorime ne sığar").
+  - Suçlamasız takas; onay kartıyla ekleme.
+  - Kriz, hamilelik ve yeme bozukluğu testleri bozulmadı.
+- **Kategori gezinmesi (yeni arayüz, onay istenen):**
+  - Yemek ekle ekranında arama kutusunun altında 12 kutucuklu ızgara: görsel, kısa ad, ürün sayısı.
+  - Kutucuklar: Ev yemekleri, Salata ve bowl, Kahvaltılık, Fast food, Tatlılar, Kafe zincirleri, Atıştırmalık, Sağlıklı, İçecekler, Süt ürünleri, Meyve ve sebze, Temel gıda.
+  - Izgaranın altında "Akşam'a uygun, N kcal kaldı" şeridi (saate ve kalan kaloriye göre) ve hazır listeler: 200 kcal altı atıştırmalık, proteinli atıştırmalık, lifli kahvaltılık, hafif tatlılar, şekersiz içecekler.
+  - Sekmelere "Sık yediklerin" eklendi (son 30 günde en az iki kez). Eski 17 kategori çipi ızgaraya taşındı.
+  - Kategori sayfası:
+    - Alt kategori çipleri (sayılı).
+    - Sıralama: önerilen, kalori artan, protein yüksek, lif yüksek, şeker az.
+    - Marka süzgeci.
+    - İki sütunlu kartlar: görsel, ad, marka, porsiyon kcal.
+    - Karta dokununca ayrıntı ya da porsiyon sayfası.
+    - Köşedeki "+" seçili öğüne ekler; "+ ile akşam'a eklenir" notu var.
+  - Kartlar 24'erli eklenir (aşağı kaydırınca), görseller tembel. Görselsiz üründe kategori simgesi.
+  - Ağaç `js/katalogAgac.js` (saf). Ekran `js/katalogEkran.js` (tembel, ilk yükleme modül sayısı değişmedi). Stil `css/app.css` sonu (`.kt-*`).
+  - Kategori sayıları:
+    - Ev yemekleri 227, Salatalar ve bowl'lar 62, Kahvaltılık 192, Fast food ve restoran 80, Tatlılar 407 (dondurma 218).
+    - Kafe ve zincirler 69, Atıştırmalık 1.932 ("Diğer" yalnız 18), İçecekler 1.155, Süt ürünleri 160, Meyve ve sebze 133, Temel gıda, yağ ve sos 87.
+    - Sağlıklı atıştırmalık 400 (ikincil raf: ürün kendi rafında da durur). Birincil rafların toplamı 4.504.
+- **Ürün içeriği (yeni arayüz, onay istenen; `js/urunIcerik.js`, tembel):**
+  - Markalı ürünün porsiyon sayfasında, düğmelerin altında: "Bu üründe neye bakmalı?" koç notu (en çok iki cümle; paket şekeri ve tuzu DSÖ sınırına göre, protein, lif, NOVA).
+  - Trafik ışığı: yağ, doymuş yağ, şeker, tuz (FSA eşikleri, kaynak `js/calc.js` sonunda); "yüksek" turuncu.
+  - Besin tablosu: 100 g/ml, porsiyon ve paket sütunları.
+  - İçindekiler (açılır; alerjenler kalın, "iz miktarda" ayrı satır), katkı çipleri (sözlükten açıklama), NOVA, Nutri-Score, palm yağı, tatlandırıcı, vegan, glutensiz rozetleri. Hepsi yalnız kaynakta varsa görünür.
+  - Kaynak satırı.
+  - Veri `js/urunDetay.js` ve `js/katkiSozlugu.js`'te; `tools/paketli-uret.mjs` manifestten üretir. Bugün yalnız doymuş yağ ve kaynak var (3.333 ürün). Görsel penceresi içindekiler, katkılar ve NOVA alanlarını ekleyince araç yeniden koşulur, bölüm kendiliğinden dolar.
+  - `haftalikIcerikOzeti(gunler, bugun)`: son 7 günün katkıları ve çok işlenmiş oranı. İlerleme > Beslenme kartı birleşimde koordinatöre bırakıldı.
+  - Görüntüler `icerik-{bugun,icecek,ornek}-{412,360}-{gece,gun}.png`; taşma yok, konsol hatası yok. "ornek" görüntüsü gelecek alanlarla örnek veridir, gerçek ürünün değerleri değildir.
+- **Mebran:** `120/mebran` dalı d321789c'den açıldı; Mebran dosyalarına artık dokunmuyorum. Yeni manifestteki "Migros Bardak Ayran", "Kaç bardak su içtim?" sorusunu ürüne kaydırıyor ve 5 Mebran testini kırıyor. Düzeltme yaması ortak not klasöründe (`katalog-ogun-mebraUrun-bardak.patch`; DOLGU'ya ölçü sözleri). Birleşimde uygulanmalı; uygulanınca Mebran testleri 207/208 (kutlama önceden kırık).
+- **Görüntüler:**
+  - `docs/tasarim/onay/kategori-<yer>-<412|360>-<gece|gun>.png`: izgara, akilli, sayfa, alt, koleksiyon, ev. Toplam 24; yatay taşma yok, konsol hatası yok.
+  - `icerik-*.png`: 12 görüntü (yukarıda).
+  - `katalog-*-{gece,gun}.png`: önceki işler, 390 px.
+  - Üretim: `node tools/kategori-cekim.mjs`, `node tools/icerik-cekim.mjs`, `node tools/katalog-cekim.mjs`.
+- **Performans:**
+  - Arama 4.504 kayıtta tuş başına 3–13 ms. Arama dizini seçici açılınca boşta kurulur (ilk aramada 250 ms beklemesin).
+  - Ağaç ~140 ms, bir kez kurulur.
+  - `js/paketli.js` 605 KB (gzip 134 KB), yalnız seçici açılınca iner. Kategoriye bölmeye gerek görmedim.
+- **Kapılar:**
+  - Birim testleri: dil, hesap (ilk yükleme ≤ 31 modül), sw, katalog, kategori, urun-icerik, paketli-uret, ayristir, kebap-arama hepsi geçti.
+  - Mebran ürün kapsamı 3.618/3.618.
+  - Tarayıcı testleri: kategori 3/3, öğün seçimi 3/3.
+  - Duman 27/28; tek kırmızı K8 (aşağıda, önceden var).
+  - Taşma --hızlı: taşma yok (74 yer).
+  - Hamile taraması temiz (45 yer); hikâye denetimi sorunsuz (1770 kart).
+- **Önceden kırık (main'de de):**
+  - `kutlama` testi ve P0-3.
+  - Kelime bütçesi yolculuk-15 profilinde Bugün 122 > 120; main 1cf80fe1'de de aynı, bu dalın değişikliği değil.
+- **Not:** Paylaşılan klasörün `g/menu-foto` dalında yanlışlıkla iki commit kaldı: ca1503c4 ve 7fe460a7. Aynı işler bu dalda 1347be43 ve 054b574f olarak var; o dalda geri alınması koordinatöre bırakıldı.
+
+### "Yemek ekle" üst bölümü ve barkod sayfası yenilendi — ONAY BEKLİYOR (17 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Arama simgesini düzeltelim, barkod var, o ne? Onu da elden geçirsin. O kısmın sayfa görünümünü baştan ele alsın, daha şık ve profesyonel görünebilir."
+- **Arama ve barkod tek hap:**
+  - Solda ince büyüteç: 1,75 çizgi, yazının optik ortasında.
+  - Yer tutucu "Yemek ya da ürün ara". Odakta ince vurgu halkası, yazarken temizle (×) düğmesi.
+  - Sağda ince ayraçla "Barkod" düğmesi: köşe çerçeveli vizör içinde barkod çizgileri ve "Barkod" yazısı. Erişilebilir adı "Barkod tara".
+  - Simgeler `js/simgeler.js` içinde `ARACLAR` / `aracSimgesi`; testi `tests/simge.test.mjs`.
+- **Kesik sayı satırı:** Bunlar öğün kcal'i değildi; kategori ızgarasının sayıları yapışkan üst bölümün kapatmadığı yerden görünüyordu. Üst bölümün arkası artık kaydırma alanının en üstüne ve kenarlarına kadar kapalı, alt kenarında 20 px geçiş var. Öğün seçicide sayı yok; seçici aynı kaldı.
+- **Aralıklar (8 pt):**
+  - Üst bölüm: arama ile seçici arası 16, altı 16.
+  - Bölüm başlığı üstte 24, başlık ile içerik arası 8.
+  - Öneri ve favori kartlarında ad iki satıra kadar.
+- **Barkod tara sayfası:**
+  - Koyu vizör, turuncu köşe çerçevesi, gezen tarama ışığı (hareket azaltma ayarında durur), ipucu ("Barkodu çerçevenin ortasına, yatay tut. Karanlıksa ürünü ışığa çevir.").
+  - "Ya da numarayı yaz" alanı.
+  - Arama önce telefondaki katalogda (3.549 markalı ürün, internet gerekmez), sonra Open Food Facts'te.
+  - Bulunamadığında kart iki eylem sunar: "Elle ara" (yemek ekle aramasına döner) ve "Değerleri gir".
+  - Kamera yoksa vizörde simge ve kısa açıklama gösterilir.
+- **Görüntüler:**
+  - Önce: `docs/tasarim/onay/ust-once-{ust,kayik,barkod}-{412,360}-{gece,gun}.png` (ae500740).
+  - Sonra: `ust-sonra-{ust,yazarken,kayik,barkod,kamera,bulunamadi}-{412,360}-{gece,gun}.png` ("kamera": kamera açık vizör, sahte kamera görüntüsüyle).
+  - Kategori görüntüleri yeni üst bölümle yeniden çekildi.
+  - Üretim `node tools/ust-cekim.mjs <önek>`. Her ekranda `binme-tarama` denetimi ve sayfa içi taşma denetimi temiz; konsol hatası yok.
+
+### Kategori ızgarası 16 kutucuk: görsel partisinin yeni rafları — ONAY BEKLİYOR (18 Aralık 00:00; dal `claude/katalog-ogun`; push yok)
+- **Yeni üst kategoriler** (4×4 ızgara; "Temel gıda" kutucuğu "Sos, konserve" oldu):
+  - **Peynir, salam:** Peynir; Sucuk, salam ve sosis.
+  - **Hazır yemek:** Çorba; Makarna, pilav ve mantı; Et, tavuk ve köfte; Dürüm, sandviç ve çiğ köfte; Pizza ve börek; Meze ve salata.
+  - **Dondurulmuş:** Sebze; Patates; Börek, pizza ve mantı; Et, tavuk ve balık.
+  - **Tahıl, bakliyat:** Bakliyat; Pirinç ve bulgur; Makarna ve erişte; Un ve irmik.
+  - **Sos, konserve:** Konserve; Salça ve turşu; Yağ; Sos ve baharat; Protein tozu.
+- **Mevcut kutucuklarda değişen alt raflar:**
+  - Süt, yoğurt: "Yoğurt, quark ve kefir" ile "Süt ve bitkisel süt".
+  - Kahvaltılık: "Yumurta ve protein".
+  - Peynir artık kendi kutucuğunda.
+- **Raf eşlemesi:** Manifestin `grup` alanı rafı belirler.
+  - Mevcut gruplar: Atıştırmalık, İçecek, Süt ürünleri, Dondurma ve tatlı, Kahve ve çay, Temel gıda ve konserve, Hazır yemek, Kahvaltılık.
+  - Gelecek gruplar: Peynir ve şarküteri, Tahıl ve kuru gıda, Sos ve yağ, Dondurulmuş, Yumurta ve protein, Ekmek.
+  - **Bilinmeyen grup "Sos, konserve › Diğer"e düşer.** 5.001 kaydın hepsi geçerli bir rafta (test).
+- **Sayılar (6ef0f0d8 partisi):**
+  - Ev yemekleri 218, Salata 62, Kahvaltılık 152, Fast food 79, Tatlılar 414, Kafe 69, Atıştırmalık 1.978, İçecekler 1.129, Süt ve yoğurt 162.
+  - Yeni ve değişen raflar: Peynir ve salam 30, Meyve ve sebze 127, Hazır yemek 247, Dondurulmuş 16, Tahıl ve bakliyat 41, Sos ve konserve 277.
+  - Sağlıklı 415 (ikincil raf).
+- **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,sarkuteri,hazir,tahil}-{412,360}-{gece,gun}.png`.
+
+### Çizilmiş ambalaj kartı: "Resimsiz de kalmasın" — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- Görseli olmayan her markalı ürüne SVG ambalaj kartı çizilir (`js/ambalaj.js`, tembel yüklenir; ilk yükleme 31 modülde kaldı).
+  - Görsel yolu olan ürün gerçek görseliyle gösterilir. Görsel inmezse de bu kart çıkar.
+- **Şekiller** (adından ve kategorisinden): cips paketi, dik poşet, çikolata bar, bisküvi paketi, şişe, teneke, karton, kutu, kavanoz, kase, peynir, yoğurt kabı.
+  - 2.448 fotoğrafsız üründe 12 şeklin hepsi kullanılıyor.
+- **Renk:** Marka adından kararlı bir palet tonu; markaların bilinen rengini taklit etmez, kırmızı aralığı yok.
+  - Beyaz etikette kısa marka adı ve ürün adının ilk 2-3 kelimesi (gramaj ve bağlaçlar atılır).
+- **Görüntüler:** `docs/tasarim/onay/ust-sonra-ambalaj-*` (arama listesi) ve `ust-sonra-ambalajdetay-*` (porsiyon ayrıntısı). Testi: `tests/ambalaj.test.mjs`.

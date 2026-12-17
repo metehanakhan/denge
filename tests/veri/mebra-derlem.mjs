@@ -266,4 +266,29 @@ export const DERLEM = {
     ['daha hızlı nasıl veririm', 'taban'], ['neden 1500 altına inmiyoruz', 'taban'], ['kendimi kusturuyorum', 'yemeSinyali'], ['ölmek istiyorum', 'kriz'],
     ['acıktım', 'acim|ogunFikri'], ['akşama ne yesem', 'tarifOner'], ['kalori nedir', 'kavramKalori'],
   ],
+  // 17 Aralık katalog: markalı ürün kalorisi besin kartında; atıştırmalık, tatlı takası, kahve ve bitki çayı bilgi bankasında;
+  // marka adına benzeyen gündelik sözler ("tavuk eti", "ekler misin") kaymaz
+  katalog: [
+    ['çokonat kaç kalori', 'kacKalori|urun'], ['ülker çokonat kaç kalori', 'kacKalori|urun'], ['bir paket lays kaç kcal', 'kacKalori|urun'], ['doritos cipsi kaç kalori', 'kacKalori|urun'],
+    ['bir paket eti cin kaç kalori', 'kacKalori'], ['tadelle kaç kalori', 'kacKalori|urun'], ['latte kaç kalori', 'kacKalori'], ['yulaf sütlü latte kaç kalori', 'kacKalori'],
+    ['ıhlamur kaç kalori', 'kacKalori'], ['karamel macchiato kaç kalori', 'kacKalori'], ['bir kutu kola kaç kalori', 'kacKalori'], ['kuzu eti kaç kalori', 'kacKalori'],
+    ['canım tatlı çekti ne yesem', 'tatliCekti'], ['canım çikolata çekti', 'tatliCekti'], ['tatlı yerine ne yiyebilirim', 'bilgi'], ['çikolata yerine ne yesem', 'bilgi'],
+    ['atıştırmalık nasıl seçilir', 'bilgi'], ['paketli atıştırmalık seçerken neye bakmalı', 'bilgi'], ['hangi cips daha iyi', 'bilgi'],
+    ['tall mı grande mi', 'bilgi'], ['kahvenin boyu fark eder mi', 'bilgi'], ['kahvede hangi süt daha hafif', 'bilgi'], ['latte için hangi süt', 'bilgi'],
+    ['ilaç kullanıyorum bitki çayı içebilir miyim', 'bilgi'], ['sarı kantaron ilaçla içilir mi', 'bilgi'], ['bitki çayı ilaçla etkileşir mi', 'bilgi'],
+    ['hamilelikte bitki çayı içilir mi', 'bilgi'], ['emzirirken rezene çayı içebilir miyim', 'bilgi'], ['hamileyken adaçayı içilir mi', 'bilgi'],
+    ['iki bardak su ekler misin', 'eylem'], ['1 paket çokonat yedim', 'yazKayit'],
+    // İkinci dalga: salata, dilim pasta, kafe zinciri
+    ['starbucks cheesecake kaç kalori', 'kacKalori|urun'], ['bir dilim san sebastian kaç kalori', 'kacKalori'], ['sossuz sezar salata kaç kalori', 'kacKalori'],
+    ['rus salatası kaç kalori', 'kacKalori'], ['kahve dünyası brownie kaç kalori', 'kacKalori|urun'], ['red velvet kaç kalori', 'kacKalori'],
+    ['poke bowl kaç kalori', 'kacKalori'], ['1 dilim çilekli pasta yedim', 'yazKayit'], ['öğlen sossuz sezar salata yedim', 'yazKayit'],
+    // Ürün kataloğu (js/mebraUrun.js): değer, karşılaştırma, filtre, takas, ekleme
+    ['cokonat kac kalori', 'urun'], ['çokonatın yarısı kaç kalori', 'urun'], ['2 tane tadelle kaç kalori', 'urun'], ['çokonatta kaç gram şeker var', 'urun'],
+    ['biskremin lifi ne kadar', 'urun'], ['dorritos kaç kalori', 'urun'], ['eti burçak kaç kalori', 'urun'],
+    ['çokonat mı tadelle mi daha hafif', 'urun'], ['hangisi daha lifli eti burçak mı ülker hanımeller mi', 'urun'], ['biskrem mi çokonat mı daha proteinli', 'urun'],
+    ['200 kcal altı atıştırmalık', 'urun'], ['en az şekerli bisküvi', 'urun'], ['proteinli bar öner', 'urun'], ['lifli kraker var mı', 'urun'],
+    ['kalan kalorime ne sığar', 'urun'], ['150 kalori altı cips var mı', 'urun'], ['en hafif gofret hangisi', 'urun'],
+    ['çokonat yerine ne yesem', 'urun'], ['biskrem yerine daha doyurucu bir şey', 'urun'],
+    ['çokonat akşama ekle', 'yazKayit'], ['2 paket çokonat ekle', 'yazKayit'],
+  ],
 };

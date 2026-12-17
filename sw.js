@@ -46,6 +46,7 @@ const DOSYALAR = [
   './js/enerji.js',
   './js/content.js',
   './js/foods.js',
+  './js/paketli.js',
   './js/ui.js',
   './js/charts.js',
   './js/ortak.js',
@@ -126,6 +127,7 @@ const DOSYALAR = [
   './js/mebraSorular.js',
   './js/mebraRehber.js',
   './js/mebraSaglik.js', // 118/saglik
+  './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -138,6 +140,12 @@ const DOSYALAR = [
   './privacypolicy.html',
   './js/sayfalar.js',
   './js/yemekSec.js',
+  './js/katalogEkran.js',
+  './js/ambalaj.js',
+  './js/katalogAgac.js',
+  './js/urunIcerik.js',
+  './js/urunDetay.js',
+  './js/katkiSozlugu.js',
   './js/yemekGorsel.js',
   './js/yemekTarifleri.js',
   './js/besinAyrinti.js',
@@ -181,7 +189,8 @@ self.addEventListener('fetch', (e) => {
       : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
     return;
   }
-  if (url.pathname.includes('/img/yemek/')) {
+  // 17 Aralık: markalı ürün fotoğrafları (img/urun/, 160 px, ~6 KB) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
+  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/urun/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);

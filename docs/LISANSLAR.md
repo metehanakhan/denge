@@ -65,7 +65,7 @@ Paketli marka ürünlerinin (cips, çikolata, gofret, bisküvi, kraker, kek, don
 
 - **Kaynak:** Open Food Facts, https://world.openfoodfacts.org — © Open Food Facts katkıcıları.
 - **Veri lisansı:** Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Tek tek ürün kayıtları Database Contents License 1.0 kapsamında. Türetilmiş liste (`tools/veri/urun-manifest.json`) aynı lisansla, kaynağı belirtilerek yayımlanır.
-- **Görsel lisansı:** Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/. Görseller OFF'un seçili ön yüz kırpmasıyla kesildi, kısa kenarı 256 px olacak biçimde küçültüldü ve WebP'ye sıkıştırıldı; içerik değiştirilmedi. Değiştirilmiş görseller (`img/urun/`) de CC BY-SA 3.0'dır.
+- **Görsel lisansı:** Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/. Uygulamaya giden değerler `js/paketli.js`'tedir (`tools/paketli-uret.mjs` üretir). Görseller OFF'un seçili ön yüz kırpmasıyla kesildi, kısa kenarı 256 px olacak biçimde küçültüldü ve WebP'ye sıkıştırıldı; içerik değiştirilmedi. Değiştirilmiş görseller (`img/urun/`) de CC BY-SA 3.0'dır.
 - **Ürün başına atıf:** manifestte her ürünün `kaynak` (OFF ürün sayfası) ve `yukleyici` (görseli yükleyen OFF kullanıcısı) alanları var. Uygulamada ürün ayrıntısında "Görsel ve veri: Open Food Facts (CC BY-SA / ODbL)" satırı gösterilmeli.
 - **Markalar:** ürün adları ve ambalaj görselleri marka sahiplerinindir; yalnız ürünü tanıtmak için gösterilir, Kiloa'nın marka sahipleriyle bağı yoktur.
 - **Doğruluk:** OFF gönüllü katkıyla tutulur; değerler etiketle tutarlılık süzgecinden geçirildi (kcal ≈ 4·P + 4·K + 9·Y, ±%15) ama etiketin kendisi her zaman önceliklidir.

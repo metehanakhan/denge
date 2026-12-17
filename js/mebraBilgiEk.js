@@ -33,6 +33,9 @@ export const KILAVUZ_EK = {
   enYuksekNabiz: { deger: 220, birim: 'atım/dk (220 − yaş, kaba tahmin)', kaynak: 'CDC, Target Heart Rate and Estimated Maximum Heart Rate; ACSM Guidelines for Exercise Testing and Prescription 2021' },
   ortaNabiz: { deger: 64, ust: 76, birim: '% en yüksek nabız', kaynak: 'CDC, Target Heart Rate and Estimated Maximum Heart Rate' },
   yuksekNabiz: { deger: 77, ust: 93, birim: '% en yüksek nabız', kaynak: 'CDC, Target Heart Rate and Estimated Maximum Heart Rate' },
+  // Atıştırmalık seçimi (17 Aralık, katalog): renk kodlu ön etiket eşikleri, 100 g başına; "yüksek" üst, "düşük" alt sınır
+  etiketSeker: { deger: 22.5, dusuk: 5, birim: 'g şeker / 100 g', kaynak: 'NHS, Food labels (renk kodlu etiket eşikleri); UK Department of Health ve FSA 2016, Guide to creating a front of pack nutrition label' },
+  etiketTuz: { deger: 1.5, dusuk: 0.3, birim: 'g tuz / 100 g', kaynak: 'NHS, Food labels (renk kodlu etiket eşikleri); UK Department of Health ve FSA 2016, Guide to creating a front of pack nutrition label' },
   metYuruyus: { deger: 3.5, tempolu: 4.3, birim: 'MET', kaynak: 'Ainsworth BE ve ark., Med Sci Sports Exerc 2011;43:1575 (Compendium of Physical Activities)' },
   yuruyusBasla: { deger: 10, artis: 5, hedef: 30, birim: 'dk/gün', kaynak: 'DSÖ (WHO) 2020 (az hareket de faydalıdır, kademeli artış); ACSM 2021 (ilerleme ilkesi); genel başlangıç önerisi' },
   isinma: { deger: 5, ust: 10, birim: 'dk', kaynak: 'ACSM Guidelines for Exercise Testing and Prescription 2021' },
@@ -48,7 +51,7 @@ export const KILAVUZ_EK = {
   enerjiReferans: { deger: 2000, birim: 'kcal/gün', kaynak: 'AB 1169/2011 Ek XIII; Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği (2017)' },
 };
 // Bu dosyanın kaynaklarındaki ek kurumlar (mebraBilgi.js KURUMLAR'a eklenir)
-export const KURUMLAR_EK = ['NICE', 'ASMBS', 'IFSO', 'AAD', 'IDF', 'Genel bilgi', 'J Soc Clin Psychol', 'Nutr Metab', 'USDA FSIS', 'Din İşleri'];
+export const KURUMLAR_EK = ['NICE', 'ASMBS', 'IFSO', 'AAD', 'IDF', 'Genel bilgi', 'J Soc Clin Psychol', 'Nutr Metab', 'USDA FSIS', 'Din İşleri', 'EMA HMPC'];
 // Yeni alanlar (mebraBilgi.js ALANLAR'a eklenir)
 export const ALANLAR_EK = { aliskanlik: 'Alışkanlık ve davranış', egzersiz: 'Egzersiz', bilim: 'Beslenme bilimi', pisirme: 'Mutfak pratikleri', guvenli: 'Güvenli kilo verme' };
 
@@ -763,8 +766,43 @@ const K_EK2 = [
     cip: ['Tabak modeli nedir?', 'Ailem desteklemiyor', 'Yemeğe daha az yağ nasıl koyarım?'], kaynak: 'TÜBER 2022, Türkiye Beslenme Rehberi; Genel bilgi' },
 ];
 
+// ---------- 13. Katalog (17 Aralık): atıştırmalık seçimi, tatlı takası, kahve boyu ve sütü, bitki çayı güvenliği ----------
+// Sayılar foods.js'ten (genel kayıtlar ve kahve zinciri boyları; markalı ürünler kalori sorusunda besin kartında).
+// Zincir boy etiketi "Tall / küçük (354 ml)" → "küçük boy (354 ml)"
+const boy = (h, id, por) => { const x = h.b(id, por); return `${x.por.replace(/^[A-Za-z]+ \/ (\S+)/, '$1 boy')} yaklaşık ${h.kcal(x.k)}`; };
+const ortaBoy = (h, id) => h.kcal(h.b(id, 0, 473).k); // Grande / orta, 473 ml
+// Takas: "bir gofret (yaklaşık 182 kcal)"; n porsiyon adedi
+const tk = (h, id, por, n, ad) => `${ad} (yaklaşık ${h.kcal(h.b(id, por).k * n)})`;
+const NCCIH = 'NIH NCCIH, Herbs at a Glance (St. John\'s Wort, Licorice Root, Ginkgo, Green Tea)';
+const K_KATALOG = [
+  { id: 'atistirmalik-secimi', alan: 'etiket', k: [['atistirmalik nasil secilir', 18], ['hangi atistirmalik alayim', 18], ['paketli atistirmalik secimi', 18], ['marketten hangi atistirmalik', 18], ['atistirmalik secerken', 18], ['atistirmalik neye dikkat', 18], ['paketli atistirmalik secerken', 19], ['hangi cips daha iyi', 17], ['hangi biskuvi daha iyi', 17], ['hangi gofret daha iyi', 17]],
+    c: (h) => `Paketli atıştırmalıkta 100 g değerine değil, gerçekte yediğin miktara bak: ${bp(h, 'cips', 0, 'küçük bir paket patates cipsi')}, ${bp(h, 'leblebi', 0, 'bir avuç leblebi')}. Protein ve lifi yüksek olanlar (leblebi, kuruyemiş, yoğurt) daha uzun tok tutar. Etikette 100 g başına şeker ${h.bir(KL.etiketSeker.deger)} g, tuz ${h.bir(KL.etiketTuz.deger)} g üstündeyse ürün bu bakımdan yüksek sayılır; şeker ${h.bir(KL.etiketSeker.dusuk)} g, tuz ${h.bir(KL.etiketTuz.dusuk)} g altındaysa düşük. Büyük paketi elinde tutmak yerine küçük paket al ya da bir porsiyonu tabağa koy.`,
+    d: '"Light", "fit" ya da "protein" yazısı tek başına yetmez; porsiyon kalorisine ve şeker satırına bak. Yemek eklerken markalı ürünü adıyla ya da markasıyla arayabilir, porsiyon sayfasında paketin tamamını ve şekerini görebilirsin.',
+    cip: ['Etiket nasıl okunur?', 'Tatlı yerine ne yiyebilirim?', 'Protein bar sağlıklı mı?'], kaynak: 'NHS, Food labels (renk kodlu etiket eşikleri); ' + BESIN },
+  { id: 'tatli-takas', alan: 'mutfak', k: [['tatli yerine ne', 18], ['tatli yerine ne yiyebilirim', 19], ['cikolata yerine ne yesem', 19], ['tatliya alternatif', 18], ['daha hafif tatli oneri', 18], ['hafif tatli onerisi', 18], ['tatli takasi', 17], ['tatli yerine hafif', 18]],
+    c: (h) => `Tatlıyı bırakmak yerine daha hafif bir takas dene: ${tk(h, 'baklava', 1, 1, 'bir porsiyon baklava')} yerine ${tk(h, 'sutlac', 0, 1, 'bir kâse sütlaç')}; ${tk(h, 'gofret', 0, 1, 'bir gofret')} yerine ${tk(h, 'cikolata-bitter', 0, 2, 'iki kare bitter çikolata')}. Meyveli yoğurt, tarçınlı fırın elma ya da birkaç kuru kayısıyla bir iki ceviz de tatlı isteğini karşılar. Hangisini seçersen seç, tabağa koyup oturarak ve tadını çıkararak ye.`,
+    ky: (h) => `Tatlı isteğinde sütlü ve meyveli tatlılar iyi bir seçim: ${bp(h, 'sutlac', 0, 'bir kâse sütlaç')}; meyveli yoğurt ve fırın elma da protein ve lif katar. Bir porsiyonu tabağa koyup oturarak ye; kan şekerinle ilgili doktorunun bir önerisi varsa ona uy.`,
+    cip: ['Bitter çikolata sağlıklı mı?', 'Evde tatlıyı nasıl hafifletirim?', 'Atıştırmalık nasıl seçilir?'], kaynak: BESIN + '; NHS Better Health, Healthier food swaps' },
+  { id: 'kahve-boy', alan: 'icecek', k: [['kahve boyu', 16], ['tall grande venti', 19], ['grande mi tall mi', 19], ['buyuk boy kahve', 17], ['kucuk boy kahve', 17], ['hangi boy kahve', 18], ['kahvenin boyu fark eder', 19], ['venti boy', 16], ['grande boy', 16]],
+    c: (h) => `Zincir kahvecilerde boy büyüdükçe süt, şurup ve krema da artar: yarım yağlı sütlü lattenin ${boy(h, 'latte-yarim-yagli', 0)}, ${boy(h, 'latte-yarim-yagli', 2)}. Karamelli ve çikolatalı içeceklerde fark daha büyüktür: karamel macchiatonun ${boy(h, 'karamel-macchiato', 0)}, ${boy(h, 'karamel-macchiato', 2)}. Küçük boy seçmek, şurubu bire indirmek ve kremayı atlamak en kolay üç adım.`,
+    ky: 'Boy büyüdükçe süt, şeker ve kafein de artar. Hamilelikte ve emzirirken kafeini sınırlı tutmak önerilir; küçük boy ya da kafeinsiz seçenek iyi bir yol, günlük miktarı doktorunla konuş.',
+    cip: ['Kahvede hangi süt daha hafif?', 'Günde kaç kahve içebilirim?', 'Kahvemi nasıl hafifletirim?'], kaynak: BESIN + '; zincir kahvecilerin yayımladığı boy ve besin tabloları; EFSA 2015, Scientific Opinion on the safety of caffeine' },
+  { id: 'kahve-sut', alan: 'icecek', k: [['kahvede hangi sut', 19], ['latte hangi sut', 18], ['yulaf sutlu latte', 18], ['badem sutlu latte', 18], ['soya sutlu latte', 18], ['bitkisel sut kahve', 18], ['laktozsuz latte', 17], ['yulaf sutu mu badem sutu mu', 19], ['kahveye hangi sut', 19]],
+    c: (h) => `Orta boy bir lattede tam yağlı sütle yaklaşık ${ortaBoy(h, 'latte')}, yarım yağlıyla ${ortaBoy(h, 'latte-yarim-yagli')}, yağsızla ${ortaBoy(h, 'latte-yagsiz')}; yulaf sütüyle ${ortaBoy(h, 'latte-yulaf')}, badem sütüyle ${ortaBoy(h, 'latte-badem')}. Badem sütü en hafifi ama proteini çok az; bitkisel sütler içinde proteini inek sütüne en yakın olan soya sütü. Bazı bitkisel sütler şekerli ya da aromalıdır; kahvecide şekersizini sor.`,
+    ky: 'İnek sütü ve soya sütü protein ve kalsiyum sağlar; badem ve yulaf sütünde protein azdır, bazıları da şekerlidir. Hamilelikte ve emzirirken kafeini sınırlı tutmak için küçük boy ya da kafeinsiz seçebilirsin; günlük miktarı doktorunla konuş.',
+    cip: ['Tall mı grande mi venti mi?', 'Kahvemi nasıl hafifletirim?', 'Laktoz intoleransında ne yapmalı?'], kaynak: BESIN },
+  { id: 'bitki-cayi-ilac', alan: 'icecek', k: [['bitki cayi ilac', 19], ['ilac kullaniyorum bitki cayi', 20], ['bitki cayi ilacla', 19], ['bitki cayi etkilesim', 19], ['sari kantaron', 16], ['kantaron cayi', 17], ['meyan koku', 16], ['ginkgo', 13], ['kan sulandirici bitki cayi', 20], ['ilacla bitki cayi icilir', 20]],
+    c: 'Bitki çayları doğal olsa da bazıları ilaçlarla etkileşir. Sarı kantaron doğum kontrol hapı, antidepresan ve kan sulandırıcılar dahil birçok ilacın etkisini azaltabilir; meyan kökü çok içilince tansiyonu yükseltip potasyumu düşürebilir. Ginkgo kan sulandırıcıyla birlikte kanama riskini artırabilir, yeşil çay da bazı tansiyon ilaçlarının kandaki düzeyini düşürebilir. Düzenli ilaç kullanıyorsan yeni bir bitki çayını her gün içmeye başlamadan önce doktoruna ya da eczacına sor.',
+    ky: 'Bitki çaylarının bir kısmı ilaçlarla etkileşir; hamilelikte ve emzirirken çoğunun güvenliği de yeterince araştırılmadı. Sarı kantaron birçok ilacın etkisini değiştirir, meyan kökünden bu dönemde kaçınılması önerilir. Hangi bitki çayını ne kadar içebileceğini doktoruna sor.',
+    cip: ['Hamilelikte bitki çayı içilir mi?', 'Yeşil çay zayıflatır mı?', 'İlaç kullanıyorum'], tibbi: true, kaynak: NCCIH },
+  { id: 'bitki-cayi-hamilelik', alan: 'icecek', k: [['hamilelikte bitki cayi', 20], ['hamileyken bitki cayi', 20], ['hamilelikte adacayi', 20], ['hamileyken adacayi', 20], ['hamilelikte rezene', 19], ['emzirirken rezene', 19], ['emzirirken bitki cayi', 20], ['hamilelikte ihlamur', 19], ['hamilelikte papatya', 19], ['sut arttiran cay', 18], ['bebege rezene cayi', 19]],
+    c: 'Hamilelikte ve emzirirken bitki çaylarının çoğunun güvenliği yeterince araştırılmadı. Avrupa İlaç Ajansı adaçayı ve rezenenin bu dönemde kullanılmasını önermiyor; meyan kökünden de kaçınılması öneriliyor. Siyah çay ve yeşil çay kafein içerdiği için sınırlı tutulmalı. Hangi bitki çayını ne kadar içebileceğini doktoruna sor; bebeğe bitki çayı vermeden önce de çocuk doktoruna danış.',
+    cip: ['Bitki çayı ilaçla içilir mi?', 'Günde kaç kahve içebilirim?', 'Hamileyim'], tibbi: true,
+    kaynak: 'EMA HMPC, Community herbal monographs: Salvia officinalis folium, Foeniculum vulgare fructus (hamilelik ve emzirmede kullanım önerilmez); NIH NCCIH, Licorice Root; EFSA 2015, Scientific Opinion on the safety of caffeine' },
+];
+
 // Bütün ek konular (mebraBilgi.js konu tablosuna eklenir)
-export const EK_KONULAR = [...K_MUTFAK_EK, ...K_SOKAK_EK, ...K_RAMAZAN_EK, ...K_ALISKANLIK_EK, ...K_DALGA_EK, ...K_EGZERSIZ_EK, ...K_BILIM_EK, ...K_MIT_EK, ...K_PISIRME_EK, ...K_GUVENLI_EK, ...K_DIGER_EK, ...K_EK2];
+export const EK_KONULAR = [...K_MUTFAK_EK, ...K_SOKAK_EK, ...K_RAMAZAN_EK, ...K_ALISKANLIK_EK, ...K_DALGA_EK, ...K_EGZERSIZ_EK, ...K_BILIM_EK, ...K_MIT_EK, ...K_PISIRME_EK, ...K_GUVENLI_EK, ...K_DIGER_EK, ...K_EK2, ...K_KATALOG];
 // Yiyecek konuları kalori ve tarif sorusunu kendi niyetine bırakır: kalıplar sıra serbest eşleştiği için "Lahmacun kaç
 // kalori?" 'kac lahmacun' kalıbına, "Mücver tarifi" 'mucver' kalıbına takılmasın; besin kartı (kacKalori) ve tarif
 // (tarifDetay) cevaplasın. Kalıbında kalori ya da tarif geçen konu o soruyu kendisi tutar.

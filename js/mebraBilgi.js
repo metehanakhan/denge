@@ -11,7 +11,7 @@
 // Konu: { id, alan, k: [kalıp | [kalıp, puan]], c: metin | [metin…] | (h) => metin | [metin…], ky?, cip: [soru…],
 //         e?: eylem anahtarı (mebra.js E), kaynak, tibbi?, satir?: (h) => [[ad, değer]…] }
 // Kalıp: sadeleştirilmiş (küçük harf, aksansız) kelimeler; hepsi soruda (sıra serbest, ek payıyla) geçerse eşleşir.
-import { FOODS } from './foods.js';
+import { FOODS, paketliDinle } from './foods.js';
 import { sadelestir, kokEslesir } from './bedenSohbet.js';
 import { plan, bmr, bki, bkiSinif, bkiKilo, belBoy, belKalca, vucutYagi, yagDurumu, referansKilo, suHedefi, kayitModu, AKTIVITE, SU_AYAR, KCAL_KG,
   bmrHarrisBenedict, bmrKatchMcArdle, bmrCunningham, trend, sonOlcumler } from './calc.js';
@@ -59,6 +59,7 @@ export const KURUMLAR = ['DSÖ', 'WHO', 'EFSA', 'TÜBER', 'Türkiye Beslenme Reh
 
 // ---------- 2. Yardımcılar (cevap işlevleri h ile çağrılır) ----------
 const FOOD = new Map(FOODS.map((f) => [f.id, f]));
+paketliDinle((P) => { for (const f of P) FOOD.set(f.id, f); }); // markalı ürünler tembel gelir (karşılaştırma)
 const bir = (x) => ondalik(Math.round(x * 10) / 10);
 const buyuk = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 const iki = (x) => Number(x).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
@@ -238,7 +239,11 @@ function parcaBesin(x, besinBul) {
   const tam = FOODS.find((z) => sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y || sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y.replace(/(si|su|i|u|yi|yu)$/, ''));
   if (tam) return tam;
   const f = besinBul?.(y);
-  if (f && FOOD.get(f.id)) {
+  // Gevşek eşleşmede parçadaki her söz besinin adında ya da arama sözlerinde karşılık bulmalı
+  // ("sıcak su" → "Sıcak çikolata" olmasın)
+  const sozler = f ? sadelestir(`${f.ad} ${f.arama || ''}`.replace(/[(),]/g, ' ')).split(/\s+/).filter(Boolean) : [];
+  const kapsar = (t) => sozler.some((w) => w === t || (t.length >= 3 && w.startsWith(t)) || (w.length >= 3 && t.startsWith(w)));
+  if (f && FOOD.get(f.id) && tk.every(kapsar)) {
     if (/-cig$/.test(f.id) && !/cig/.test(y)) { const alt = FOODS.find((z) => z.id !== f.id && sadelestir(z.ad).startsWith(sadelestir(f.ad).split(' ')[0]) && !/-cig$/.test(z.id)); return alt || f; }
     return f;
   }
@@ -342,7 +347,7 @@ export const FORMUL_KONULARI = [
       return `Uygulama bunu şöyle hesaplıyor: her gün trend, dünkü trendin üstüne bugünkü tartı ile farkın onda biri eklenerek güncellenir (üstel düzeltilmiş ortalama); tartılmadığın günler iki tartı arasında doğrusal doldurulur.${son && !h.kayit ? ` Son tartın ${bir(son.kg)} kg, trendin ${bir(son.trend)} kg.` : ''} Başka yöntemler: haftalık ortalama son yedi günün tartılarının basit ortalamasıdır; ikisi de su ve tuz oynamalarını süzer, tek tek sabah sayılarından daha güvenilir yönü gösterir.`; },
     cip: ['Tartı neden oynuyor?', 'Haftalık ortalamam ne?'], kaynak: 'Kiloa trend hesabı (calc.js trend, üstel düzeltme 0,1); Hall KD, Int J Obes 2008' },
   { id: 'formul-makro', alan: 'formul', k: [['makrolar nasil hesapl', 14], ['makro formul', 14], ['karbonhidrat hedefi nasil', 14], ['yag hedefi nasil', 14], ['lif hedefi nasil', 14], ['makro dagilimi', 13], ['makro hesab', 13]],
-    c: (h) => { const pl = h.pl; return `Uygulama bunu şöyle hesaplıyor: önce protein (referans kilo × g/kg) ${sayi(pl.protein)} g; yağ günlük kalorinin %28'i, gramı ${KILAVUZ.enerjiYag.deger} kcal'den ${sayi(pl.yag)} g; geri kalan enerji karbonhidrata, gramı ${KILAVUZ.enerjiKarb.deger} kcal'den ${sayi(pl.karb)} g; lif her 1.000 kcal için 14 g, seninki ${sayi(pl.lif)} g. Başka yöntemler: kimi planlar düşük karbonhidrat ya da yüksek yağ önerir; kalori ve protein aynıysa kilo kaybı benzer çıkar, bu yüzden sürdürebildiğin dağılım en iyisidir.`; },
+    c: (h) => { const pl = h.pl; return `Uygulama bunu şöyle hesaplıyor: önce protein (referans kilo × g/kg) ${sayi(pl.protein)} g; yağ günlük kalorinin %28'i, gramı ${KILAVUZ.enerjiYag.deger} kcal'den ${sayi(pl.yag)} g; geri kalan enerji karbonhidrata, gramı ${KILAVUZ.enerjiKarb.deger} kcal'den ${sayi(pl.karb)} g; lif kadında 25 g, erkekte 30 g (EFSA ve DSÖ en az 25 g önerir), seninki ${sayi(pl.lif)} g. Başka yöntemler: kimi planlar düşük karbonhidrat ya da yüksek yağ önerir; kalori ve protein aynıysa kilo kaybı benzer çıkar, bu yüzden sürdürebildiğin dağılım en iyisidir.`; },
     cip: ['Makro nedir?', 'Protein hedefi nasıl hesaplanıyor?'], kaynak: 'FAO 2003 enerji katsayıları; IOM 2005 Dietary Reference Intakes (lif 14 g/1000 kcal); Gardner CD ve ark., JAMA 2018;319:667 (DIETFITS)' },
   { id: 'formul-referans-kilo', alan: 'formul', k: [['referans kilo', 14], ['bki 27', 13], ['neden hedef kiloma gore', 13], ['hedef kilo nasil hesapl', 14], ['ideal kilo nasil hesapl', 14], ['ideal kilom', 12], ['ideal kilo', 11]],
     c: (h) => { const p = h.p; const alt = bkiKilo(18.5, p.boy), ust = bkiKilo(24.9, p.boy), r27 = bkiKilo(27, p.boy);
@@ -660,7 +665,7 @@ const K_ICECEK = [
   { id: 'enerji-icecegi', alan: 'icecek', k: [['enerji icecegi', 15], ['red bull', 14], ['monster', 10], ['enerji icecekleri', 15]],
     c: (h) => `Enerji içecekleri hem şeker hem kafein içerir: ${h.pk('enerji-icecegi')}. Birkaç kutu art arda içmek ya da alkolle karıştırmak çarpıntı ve uykusuzluk yapabilir. Yorgunluğun asıl çaresi uyku, su ve düzenli öğün; kalp ya da tansiyon sorunun varsa hiç içmeden önce doktoruna danış.`,
     cip: ['Günde kaç kahve içebilirim?', 'Uykusuzluk kilo aldırır mı?'], tibbi: true, kaynak: 'EFSA 2015, Scientific Opinion on the safety of caffeine (enerji içeceği bileşenleri ve alkolle birlikte kullanım dahil)' },
-  { id: 'yesil-cay', alan: 'icecek', k: [['yesil cay', 14], ['bitki cayi', 14], ['zayiflatan cay', 17], ['zayiflama cayi', 17], ['kilo verdiren cay', 17], ['ihlamur', 10], ['adacayi', 10]],
+  { id: 'yesil-cay', birak: /(^| )(kac kalori|kalorisi|kac kcal|kalori kac)( |$)/, alan: 'icecek', k: [['yesil cay', 14], ['bitki cayi', 14], ['zayiflatan cay', 17], ['zayiflama cayi', 17], ['kilo verdiren cay', 17], ['ihlamur', 10], ['adacayi', 10]],
     c: 'Yeşil çay ve bitki çayları kalorisiz, güzel bir sıcak içecektir; ama kilo verdirdiklerine dair anlamlı kanıt yok. "Zayıflama çayı" diye satılan bazı karışımlar idrar söktürücü ya da müshil etkili olabilir ve sadece su kaybettirir. İlaç kullanıyorsan bitki çaylarını düzenli içmeden önce doktoruna sor.',
     ky: 'Yeşil çay ve bitki çayları kalorisiz, güzel bir sıcak içecektir. Hamilelikte ve emzirirken bazı bitki çayları önerilmez; hangisini ne kadar içebileceğini doktoruna sor.',
     cip: ['Detoks işe yarar mı?', 'Çay sudan sayılır mı?'], tibbi: true, kaynak: 'Jurgens TM ve ark., Cochrane Database Syst Rev 2012;12:CD008650 (yeşil çay ve kilo); NIH NCCIH, Green Tea' },

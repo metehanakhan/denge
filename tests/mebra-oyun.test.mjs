@@ -232,7 +232,14 @@ test('porsiyon tahmini: gramlar foods.js porsiyonlarından; yakınlığa göre 0
   assert.equal(O.porsiyonPuani(300, 100), 0);
   for (const x of O.porsiyonHavuzu()) assert.equal(besinBy.get(x.f).por[x.p][1], x.g);
   sifirla();
-  const l = turOyna('Porsiyon oyunu', (w) => w.secenekler.map((x) => x.d).find((g) => w.soru && O.porsiyonHavuzu().some((y) => y.g === g && w.soru.startsWith(besinBy.get(y.f).ad))));
+  // Cevap: sorudaki besin adı (iki noktadan önce) ve porsiyon etiketi tam eşleşir; ad öneki yetmez ("Bal" / "Bal kabağı").
+  const l = turOyna('Porsiyon oyunu', (w) => {
+    if (!w.soru) return undefined;
+    const [ad, ...kalan] = w.soru.split(':');
+    const soruEk = kalan.join(':');
+    const y = O.porsiyonHavuzu().find((x) => besinBy.get(x.f).ad === ad && soruEk.includes(x.l.toLocaleLowerCase('tr')));
+    return y && w.secenekler.map((x) => x.d).find((g) => g === y.g);
+  });
   assert.equal(l.length, 6);
   for (const c of l.slice(0, 5)) {
     assert.equal(c.w.secenekler.length, 4);

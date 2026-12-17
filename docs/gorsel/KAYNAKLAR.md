@@ -571,3 +571,73 @@ Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi
 `kazandibi` ve `profiterol` eski fotoğraftan temiz kesilemedi (kaşık, dağınık sos); kullanıcı isteğiyle yeni fotoğraf alındı (Commons "Kazandibi 2023", Basak, CC BY-SA 4.0; Pexels 20545324, Nadin Sh). İkisi de hafif eğik çekim, tabak kadraja tam girmediği için yalnız tatlı kesildi. Profiterolde tabak kenarı renkle ayıklandı (`TABAK_AYIKLA`).
 
 Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
+
+## Paketli ürünler (Open Food Facts), indirme tarihi 17 Aralık 2026
+
+Markalı paketli ürünlerin (cips, çikolata, gofret, bisküvi, kek, dondurma, gazlı içecek, gevrek, bar…) besin değerleri ve ambalaj fotoğrafları **Open Food Facts**'ten (https://world.openfoodfacts.org) alındı.
+
+- **Veri:** Open Database License (ODbL 1.0), https://opendatacommons.org/licenses/odbl/1-0/. Tek tek değerler Database Contents License (DbCL 1.0). Uygulamadaki `js/paketli.js` bu veritabanından türetilmiş bir alt kümedir ve aynı lisansla paylaşılır; kaynak atfı dosya başında ve uygulamada (Ayarlar > Hakkında > Fotoğraf kaynakları, porsiyon sayfasındaki fotoğraf altı).
+- **Fotoğraflar:** Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/deed.tr. Atıf: "Open Food Facts katkıcıları". Değişiklik: ön yüz fotoğrafı 160×160 px'e küçültüldü, beyaz zemine ortalandı (kırpma yok); türetilmiş görseller (`img/urun/<barkod>.webp`) aynı lisansla paylaşılır.
+- **Seçim:** OFF'ta Türkiye etiketli ürünler, kategori başına en çok taranan 200 ürün; adı, markası ve 100 g besin değerleri (enerji, protein, karbonhidrat, yağ) tam olan, 4p + 4c + 9f ile enerjisi ±%20 tutarlı, Latin harfli Türkçe adlı kayıtlar. Her kaydın `barkod` alanı OFF ürün sayfasını bulur: `https://world.openfoodfacts.org/product/<barkod>`.
+- **Neden marka siteleri değil:** depo herkese açık ve GitHub Pages'te yayınlanıyor; marka sitelerindeki ürün fotoğrafları telifli ve yeniden yayın izni yok. Open Food Facts'te aynı ürünlerin fotoğrafları kullanıcılar tarafından çekilip açık lisansla paylaşılmış.
+- **Üretim:** `tools/paketli-hazirla.mjs` (OFF arama API'si → `js/paketli.js`). Ürün görselleri ayrı işte üretilir (`tools/urun-indir.py` → `img/urun/<barkod>.webp` ve `tools/veri/urun-manifest.json`); `tools/paketli-uret.mjs` manifesti `js/paketli.js`'e bağlar (manifestteki her ürün girer; etikette lif yoksa kategori tahmini "yaklaşık" diye gösterilir) (aynı barkod güncellenir, yenisi eklenir, `foto` bayrağı yalnız görsel dosyası varsa). Görsel dosyası yoksa ya da inmezse uygulama kategori simgesini gösterir.
+- **Atıf:** `img/urun/` için: Open Food Facts katkıcıları, CC BY-SA 3.0; veriler Open Food Facts katkıcıları, ODbL 1.0. Her ürünün kaynak sayfası ve görseli yükleyen kullanıcı manifestte.
+- **Fotoğrafların yolu:** OFF'un görsel sunucusu (images.openfoodfacts.org) bu ağdan açılmadı; aynı ham yüklemeler OFF'un AWS açık veri kovasından (`openfoodfacts-images.s3.eu-west-3.amazonaws.com`) alındı. Fotoğrafların bir kısmı kardeş iş "ürün görselleri" aracıyla (`tools/urun-indir.py`, OFF'un seçili ön yüz kırpmasıyla, en uzun kenar 160 px) üretildi; kalanı `tools/urun-foto-hazirla.py` ile (ön yüz fotoğrafı beyaz zemine ortalandı, 160×160 px). İkisinde de içerik değiştirilmedi, yalnız kırpma, küçültme ve WebP sıkıştırma var.
+- **Önbellek:** `sw.js` ürün fotoğraflarını önceden indirmez; ilk görüldüğünde yemek fotoğraflarıyla aynı kalıcı önbelleğe (`kiloa-yemek-1`) alır, sonra internetsiz açılır. Listede `loading="lazy"`.
+- Etiket değerleri üretici tarafından değiştirilebilir; uygulamadaki değer indirme tarihindeki OFF kaydıdır.
+
+## Temsilî paylaşım, ikinci dalga (17 Aralık 2026)
+
+Salatalar, yemekler, tatlılar ve kafe zinciri ürünleri. Kural aynı: birebir fotoğrafı olmayan kayıt, görünüşü yakın genel bir yemeğin
+fotoğrafını "temsilî" etiketle paylaşır; künye o fotoğrafın satırındadır (yeni indirme yok). Kafe zincirlerinin (Starbucks, Kahve Dünyası,
+Simit Sarayı, Gloria Jean's, Caribou, Espressolab, Mado) fotoğrafları kullanılmaz; zincir ürünü genel benzer yemeğin fotoğrafını gösterir,
+benzeri yoksa kategori simgesi kalır. Benzeri olmayan yeni kayıtlarda da (magnolia çeşitleri, bowl'lar, dünya mutfağı) kategori simgesi var.
+
+| Paylaşılan fotoğraf | Kayıtlar |
+|---|---|
+| `acma` | `simit-sarayi-acma` |
+| `akdeniz-salatasi` | `akdeniz-salatasi-sossuz`, `yunan-salatasi`, `yunan-salatasi-sossuz` |
+| `avokadolu-salata` | `avokadolu-salata-sossuz` |
+| `baklava` | `fistikli-baklava`, `kuru-baklava`, `havuc-dilimi-baklava`, `mado-fistikli-baklava` |
+| `bulgur-pilavi` | `domatesli-bulgur`, `meyhane-pilavi` |
+| `cheesecake` | `cheesecake-limonlu`, `cheesecake-frambuazli`, `cheesecake-lotus`, `cheesecake-cikolatali`, `cheesecake-yaban-mersinli`, `starbucks-cheesecake`, `kahve-dunyasi-lotus-cheesecake`, `kahve-dunyasi-san-sebastian`, `simit-sarayi-cheesecake`, `gloria-jeans-cheesecake`, `gloria-jeans-cheesecake-limonlu`, `caribou-cheesecake-frambuazli`, `espressolab-san-sebastian` |
+| `coban-salata` | `coban-salata-sossuz` |
+| `dondurma` | `sundae`, `mado-kaymakli-dondurma` |
+| `et-sote` | `sac-kavurma` |
+| `gavurdagi-salatasi` | `gavurdagi-salatasi-sossuz` |
+| `gozleme-peynirli` | `gozleme-kiymali` |
+| `hamsi-tava` | `istavrit-tava` |
+| `irmik-helvasi` | `dondurmali-irmik-helvasi`, `mado-dondurmali-irmik-helvasi` |
+| `ispanakli-borek` | `kol-boregi-ispanakli` |
+| `kadayif` | `kadayif-dolmasi`, `dondurmali-kadayif` |
+| `kek` | `starbucks-havuclu-kek`, `starbucks-limonlu-kek`, `starbucks-banana-bread`, `gloria-jeans-havuclu-kek`, `caribou-havuclu-kek`, `caribou-banana-bread` |
+| `kinoa-salatasi` | `kinoa-salatasi-sossuz` |
+| `kisir` | `tabule` |
+| `kunefe` | `mado-kunefe` |
+| `kurabiye` | `starbucks-cookie`, `kahve-dunyasi-cookie`, `gloria-jeans-cookie`, `caribou-cookie`, `espressolab-cookie` |
+| `kuzu-sis` | `cag-kebabi`, `cop-sis` |
+| `levrek-izgara` | `lufer-izgara` |
+| `makarna-salatasi` | `makarna-salatasi-yogurtlu` |
+| `mevsim-salata` | `marul-salatasi` |
+| `musakka` | `kabak-musakka` |
+| `nohut-salatasi` | `nohut-salatasi-sossuz` |
+| `patates-salatasi` | `patates-salatasi-mayonezli` |
+| `piyaz` | `piyaz-tahinli` |
+| `pizza-karisik` | `pizza-pepperoni` |
+| `pogaca-sade` | `simit-sarayi-pogaca-kasarli`, `simit-sarayi-pogaca-patatesli` |
+| `profiterol` | `simit-sarayi-profiterol`, `mado-profiterol` |
+| `roka-salatasi` | `roka-parmesan-salatasi`, `roka-parmesan-sossuz` |
+| `sezar-salata` | `sezar-salata-tavuksuz`, `sezar-salata-sossuz` |
+| `simit` | `simit-sarayi-simit` |
+| `su-boregi` | `simit-sarayi-su-boregi` |
+| `sutlac` | `simit-sarayi-sutlac`, `mado-sutlac` |
+| `tavuk-but-izgara` | `firin-tavuk-baget` |
+| `tavuklu-salata` | `tavuklu-salata-sossuz` |
+| `ton-balikli-salata` | `ton-balikli-salata-sossuz` |
+| `tost-karisik` | `kahve-dunyasi-tost-kasarli` |
+| `trilece` | `karamelli-trilece`, `cikolatali-trilece` |
+| `waffle` | `dondurmali-waffle` |
+| `yesil-mercimek-salatasi` | `mercimek-salatasi-sossuz` |
+
+Besin değerleri: USDA FoodData Central (SR Legacy / FNDDS) benzer kayıtları ve TürKomp; yoksa tarifin malzemelerinden hesap. Kafe zinciri
+ürünlerinde zincirlerin yayımladığı tablolar bu turda taranmadı; değerler benzer tarif ortalaması ve tipik dilim gramajı, arayüzde "yaklaşık" yazar.

@@ -270,7 +270,7 @@ export const BESIN_DERS = {
   iskender: 8, 'cig-kofte': 8, 'cig-kofte-durum': 8, 'tavuk-iskender': 8, 'yarim-ekmek-tavuk-doner': 8, 'pilav-ustu-tavuk-doner': 8,
   lahmacun: 9,
 };
-export const KATEGORI_DERS = { 'İçecekler': 7, 'Tatlılar': 10 };
+export const KATEGORI_DERS = { 'İçecekler': 7, 'Kahve & Çay': 7, 'Tatlılar': 10, 'Kek & Kurabiye': 10 };
 
 export const tarifDersi = (id) => TARIF_DERS[id] || null;
 export const besinDersi = (b) => (b ? BESIN_DERS[b.id] || KATEGORI_DERS[b.kat] || null : null);
