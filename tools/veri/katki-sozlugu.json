@@ -1,0 +1,1967 @@
+{
+ "kaynak": "Open Food Facts katkı taksonomisi (ODbL), EFSA bilimsel görüşleri (efsa.kaynak bağlantıları); işlev adları Türk Gıda Kodeksi Gıda Katkı Maddeleri Yönetmeliği adlandırması",
+ "uretim": "2026-12-17",
+ "not": "efsa.gunlukAlimMgKg: kabul edilebilir günlük alım, mg / kg vücut ağırlığı / gün. adKaynak 'ceviri' olanlar OFF'ta Türkçe adı olmadığı için bu projede Türkçeleştirildi.",
+ "katkilar": {
+  "E14xx": {
+   "ad": "Modified Starch",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Modified Starch, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E100": {
+   "ad": "Kurkumin",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Kurkumin, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2010-09-06",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2010.1679",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E101": {
+   "ad": "Riboflavin",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Riboflavin, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-10-22",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3357",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E101i": {
+   "ad": "Riboflavin",
+   "adKaynak": "off-tr",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Riboflavin, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-10-22",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3357",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E102": {
+   "ad": "Tartrazin",
+   "adKaynak": "off-tr",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Tartrazin, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2009-11-12",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2009.1331",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E110": {
+   "ad": "Gün batımı sarısı FCF",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Gün batımı sarısı FCF, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2014-07-15",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2014.3765",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E129": {
+   "ad": "Allura kırmızısı AC",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Allura kırmızısı AC, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015/02/13",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2015.4007",
+    "asiriAlimRiski": "yok"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E133": {
+   "ad": "Brilliant mavisi FCF",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Brilliant mavisi FCF, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2010/11/22",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2010.1853",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E140i": {
+   "ad": "Klorofil",
+   "adKaynak": "off-tr",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Klorofil, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-05-07",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4089",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E141ii": {
+   "ad": "Copper complexes of chlorophyllins",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Copper complexes of chlorophyllins, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-06-30",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4151",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E150": {
+   "ad": "Karamel",
+   "adKaynak": "off-tr",
+   "islev": null,
+   "aciklama": "Karamel, gıdalarda kullanımına izin verilen bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2012-12-03",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E150a": {
+   "ad": "Sade karamel",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Sade karamel, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 300 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 300.0,
+    "tarih": "2012-12-03",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+    "asiriAlimRiski": "yok"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E150c": {
+   "ad": "Amonyak karameli",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Amonyak karameli, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 100 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 100.0,
+    "tarih": "2012-12-03",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E150d": {
+   "ad": "Sülfit amonyak karameli",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Sülfit amonyak karameli, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 300 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 300.0,
+    "tarih": "2012-12-03",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.3030",
+    "asiriAlimRiski": "yok"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E153": {
+   "ad": "Bitkisel karbon",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Bitkisel karbon, gıdalarda kullanımına izin verilen bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2012-04-27",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.2592",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160a": {
+   "ad": "Karotenler",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Karotenler, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-03-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4434",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160ai": {
+   "ad": "Beta-carotene",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Beta-carotene, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-03-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4434",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160aii": {
+   "ad": "Plant carotenes",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Plant carotenes, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-03-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4434",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160aiii": {
+   "ad": "Beta-carotene from blakeslea trispora",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Beta-carotene from blakeslea trispora, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-03-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4434",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160b": {
+   "ad": "Annatto",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Annatto, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-08-24",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4544",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160bii": {
+   "ad": "Annatto norbixin",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Annatto norbixin, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160c": {
+   "ad": "Paprika ekstraktı",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Paprika ekstraktı, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-12-10",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4320",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E160e": {
+   "ad": "Beta-apo-8′-carotenal (c30)",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Beta-apo-8′-carotenal (c30), gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2014-01-22",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2014.3492",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E162": {
+   "ad": "Pancar kırmızısı",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Pancar kırmızısı, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-12-09",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4318",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E163": {
+   "ad": "Antosiyaninler",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Antosiyaninler, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-04-23",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3145",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E170": {
+   "ad": "Kalsiyum karbonat",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Kalsiyum karbonat, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E171": {
+   "ad": "Titanyum dioksit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Titanyum dioksit, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-09-14",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4545",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E172": {
+   "ad": "Iron oxides and iron hydroxides",
+   "adKaynak": "off-en",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Iron oxides and iron hydroxides, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E200": {
+   "ad": "Sorbik asit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Sorbik asit, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 3 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 3.0,
+    "tarih": "2015/06/30",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2015.4144",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E202": {
+   "ad": "Potasyum sorbat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Potasyum sorbat, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 3 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 3.0,
+    "tarih": "2015/06/30",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2015.4144",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E210": {
+   "ad": "Benzoic acid",
+   "adKaynak": "off-en",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Benzoic acid, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 5 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 5.0,
+    "tarih": "2016-03-31",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E211": {
+   "ad": "Sodyum benzoat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Sodyum benzoat, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 5 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 5.0,
+    "tarih": "2016-03-31",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4433",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E220": {
+   "ad": "Kükürt dioksit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "koruyucu"
+   ],
+   "aciklama": "Kükürt dioksit, gıdalarda antioksidan, koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 0.7 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 0.7,
+    "tarih": "2016-04-14",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E223": {
+   "ad": "Sodyum metabisülfit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "koruyucu"
+   ],
+   "aciklama": "Sodyum metabisülfit, gıdalarda antioksidan, koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 0.7 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 0.7,
+    "tarih": "2016-04-14",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4438",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E260": {
+   "ad": "Asetik asit",
+   "adKaynak": "off-tr",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Asetik asit, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E262ii": {
+   "ad": "Sodium diacetate",
+   "adKaynak": "off-en",
+   "islev": [
+    "koruyucu",
+    "sekestran (metal bağlayıcı)"
+   ],
+   "aciklama": "Sodium diacetate, gıdalarda koruyucu, sekestran (metal bağlayıcı) olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E270": {
+   "ad": "Laktik asit",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Laktik asit, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E281": {
+   "ad": "Sodyum propionat",
+   "adKaynak": "off-tr",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Sodyum propionat, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2014-07-22",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2014.3779",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E282": {
+   "ad": "calcium propionate",
+   "adKaynak": "off-en",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "calcium propionate, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2014-07-22",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2014.3779",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E290": {
+   "ad": "Karbondioksit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "koruyucu",
+    "itici gaz"
+   ],
+   "aciklama": "Karbondioksit, gıdalarda koruyucu, itici gaz olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E296": {
+   "ad": "Malik asit",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Malik asit, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E300": {
+   "ad": "Askorbik asit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "sekestran (metal bağlayıcı)"
+   ],
+   "aciklama": "Askorbik asit, gıdalarda antioksidan, sekestran (metal bağlayıcı) olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015/05/06",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2015.4087",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E304i": {
+   "ad": "Ascorbyl palmitate",
+   "adKaynak": "off-en",
+   "islev": [
+    "antioksidan"
+   ],
+   "aciklama": "Ascorbyl palmitate, gıdalarda antioksidan olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-11-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4289",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E306": {
+   "ad": "Tokoferol",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Tokoferol, gıdalarda kullanımına izin verilen bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-09-30",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4247",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E307": {
+   "ad": "Alfa-tokoferol",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Alfa-tokoferol, gıdalarda kullanımına izin verilen bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-09-30",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4247",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E320": {
+   "ad": "Butylated hydroxyanisole (bha)",
+   "adKaynak": "off-en",
+   "islev": [
+    "antioksidan"
+   ],
+   "aciklama": "Butylated hydroxyanisole (bha), gıdalarda antioksidan olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2012-07-24",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.2759",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E321": {
+   "ad": "Butillendirilmiş hidroksi toluen",
+   "adKaynak": "off-tr",
+   "islev": [
+    "antioksidan"
+   ],
+   "aciklama": "Butillendirilmiş hidroksi toluen, gıdalarda antioksidan olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2012-03-07",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.2588",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E322": {
+   "ad": "Lesitinler",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "emülgatör"
+   ],
+   "aciklama": "Lesitinler, gıdalarda antioksidan, emülgatör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E322i": {
+   "ad": "Lesitin",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "emülgatör"
+   ],
+   "aciklama": "Lesitin, gıdalarda antioksidan, emülgatör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E330": {
+   "ad": "Sitrik asit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "sekestran (metal bağlayıcı)"
+   ],
+   "aciklama": "Sitrik asit, gıdalarda antioksidan, sekestran (metal bağlayıcı) olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-04-09",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3152",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E331": {
+   "ad": "Sodyum sitratlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "Sodyum sitratlar, gıdalarda emülgatör, sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E331iii": {
+   "ad": "Trisodium citrate",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Trisodium citrate, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E333": {
+   "ad": "Kalsiyum sitratlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "Kalsiyum sitratlar, gıdalarda sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E333iii": {
+   "ad": "Tricalcium citrate",
+   "adKaynak": "off-en",
+   "islev": [
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "Tricalcium citrate, gıdalarda sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E336i": {
+   "ad": "Monopotassium tartrate",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Monopotassium tartrate, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E338": {
+   "ad": "Fosforik asit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "sekestran (metal bağlayıcı)"
+   ],
+   "aciklama": "Fosforik asit, gıdalarda antioksidan, sekestran (metal bağlayıcı) olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/06/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E339": {
+   "ad": "Sodyum fosfatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "koruyucu",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum fosfatlar, gıdalarda emülgatör, nem verici, koruyucu, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/06/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E339ii": {
+   "ad": "Disodium phosphate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "koruyucu",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Disodium phosphate, gıdalarda emülgatör, nem verici, koruyucu, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E339iii": {
+   "ad": "Trisodium phosphate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "koruyucu",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Trisodium phosphate, gıdalarda emülgatör, nem verici, koruyucu, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E340": {
+   "ad": "Potasyum fosfatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Potasyum fosfatlar, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/06/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E341i": {
+   "ad": "Monocalcium phosphate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Monocalcium phosphate, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E341iii": {
+   "ad": "Tricalcium phosphate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Tricalcium phosphate, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E350": {
+   "ad": "Sodyum malatlar",
+   "adKaynak": "off-tr",
+   "islev": [
+    "nem verici"
+   ],
+   "aciklama": "Sodyum malatlar, gıdalarda nem verici olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E401": {
+   "ad": "Sodyum aljinat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum aljinat, gıdalarda taşıyıcı, emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017/11/10",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.5049",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E406": {
+   "ad": "Agar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "nem verici",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Agar, gıdalarda taşıyıcı, emülgatör, nem verici, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E407": {
+   "ad": "Karragenan",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "nem verici",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Karragenan, gıdalarda taşıyıcı, emülgatör, nem verici, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 75 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 75.0,
+    "tarih": "2018/04/26",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5238",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E410": {
+   "ad": "Keçiboynuzu gamı",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Keçiboynuzu gamı, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017/01/20",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4646",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E412": {
+   "ad": "Guar gamı",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Guar gamı, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E414": {
+   "ad": "Arap zamkı",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Arap zamkı, gıdalarda taşıyıcı, emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E415": {
+   "ad": "Ksantan gam",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Ksantan gam, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017/07/14",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4909",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E417": {
+   "ad": "Tara gum",
+   "adKaynak": "off-en",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Tara gum, gıdalarda stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017/06/28",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4863",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E418": {
+   "ad": "Gellan gam",
+   "adKaynak": "ceviri",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Gellan gam, gıdalarda stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2018/06/20",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5296",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E420": {
+   "ad": "Sorbitol",
+   "adKaynak": "ceviri",
+   "islev": [
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "tatlandırıcı",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sorbitol, gıdalarda nem verici, sekestran (metal bağlayıcı), stabilizör, tatlandırıcı, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E420ii": {
+   "ad": "Sorbitol syrup",
+   "adKaynak": "off-en",
+   "islev": [
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "tatlandırıcı",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sorbitol syrup, gıdalarda nem verici, sekestran (metal bağlayıcı), stabilizör, tatlandırıcı, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E422": {
+   "ad": "Gliserol",
+   "adKaynak": "ceviri",
+   "islev": [
+    "nem verici",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Gliserol, gıdalarda nem verici, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E428": {
+   "ad": "Jelatin",
+   "adKaynak": "off-tr",
+   "islev": null,
+   "aciklama": "Jelatin, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E432": {
+   "ad": "Polyoxyethylene sorbitan monolaurate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Polyoxyethylene sorbitan monolaurate, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 25 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 25.0,
+    "tarih": "2015-07-17",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E433": {
+   "ad": "Polyoxyethylene sorbitan monooleate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Polyoxyethylene sorbitan monooleate, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 25 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 25.0,
+    "tarih": "2015-07-17",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E435": {
+   "ad": "Polyoxyethylene sorbitan monostearate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Polyoxyethylene sorbitan monostearate, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 25 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 25.0,
+    "tarih": "2015-07-17",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4152",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E440": {
+   "ad": "Pektinler",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Pektinler, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E442": {
+   "ad": "Amonyum fosfatidler",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör"
+   ],
+   "aciklama": "Amonyum fosfatidler, gıdalarda emülgatör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E444": {
+   "ad": "Sucrose acetate isobutyrate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Sucrose acetate isobutyrate, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-05-25",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4489",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E445": {
+   "ad": "Glycerol esters of wood rosin",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Glycerol esters of wood rosin, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E450": {
+   "ad": "Difosfatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Difosfatlar, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/06/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E450i": {
+   "ad": "Disodyum difosfat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Disodyum difosfat, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E452": {
+   "ad": "Polifosfatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Polifosfatlar, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/06/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E452i": {
+   "ad": "Sodium polyphosphate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodium polyphosphate, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E460": {
+   "ad": "Selüloz",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "nem verici",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Selüloz, gıdalarda taşıyıcı, emülgatör, nem verici, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E461": {
+   "ad": "methyl cellulose",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "methyl cellulose, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E464": {
+   "ad": "Hydroxypropyl methyl cellulose",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Hydroxypropyl methyl cellulose, gıdalarda emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-05-05",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4088",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E466": {
+   "ad": "Karboksi metil selüloz",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Karboksi metil selüloz, gıdalarda emülgatör, nem verici, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E471": {
+   "ad": "Yağ asitlerinin mono ve digliseritleri",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Yağ asitlerinin mono ve digliseritleri, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E472a": {
+   "ad": "acetic asit esters of mono- ve diglycerides of fatty asits",
+   "adKaynak": "off-tr",
+   "islev": [
+    "emülgatör",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "acetic asit esters of mono- ve diglycerides of fatty asits, gıdalarda emülgatör, sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E472b": {
+   "ad": "laktik asit esterleri of mono- ve diglycerides of fatty asits",
+   "adKaynak": "off-tr",
+   "islev": [
+    "emülgatör",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "laktik asit esterleri of mono- ve diglycerides of fatty asits, gıdalarda emülgatör, sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E472e": {
+   "ad": "Mono ve digliseritlerin diasetil tartarik asit esterleri",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "Mono ve digliseritlerin diasetil tartarik asit esterleri, gıdalarda emülgatör, sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E475": {
+   "ad": "Polyglycerol esters of fatty acids",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Polyglycerol esters of fatty acids, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E476": {
+   "ad": "Poligliserol polirisinoleat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör"
+   ],
+   "aciklama": "Poligliserol polirisinoleat, gıdalarda emülgatör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E481": {
+   "ad": "Sodyum stearoil-2-laktilat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Sodyum stearoil-2-laktilat, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 22 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 22.0,
+    "tarih": "2013-05-13",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3144",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E492": {
+   "ad": "Sorbitan tristearate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "stabilizör"
+   ],
+   "aciklama": "Sorbitan tristearate, gıdalarda emülgatör, stabilizör olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017-05-05",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4788",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E500": {
+   "ad": "Sodyum karbonatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum karbonatlar, gıdalarda stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-04-09",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3152",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E500i": {
+   "ad": "Sodyum karbonat",
+   "adKaynak": "off-tr",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum karbonat, gıdalarda stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-04-09",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3152",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E500ii": {
+   "ad": "Sodyum bikarbonat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum bikarbonat, gıdalarda stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2013-04-09",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3152",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E501": {
+   "ad": "Potasyum karbonatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "stabilizör"
+   ],
+   "aciklama": "Potasyum karbonatlar, gıdalarda stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E501i": {
+   "ad": "Potassium carbonate",
+   "adKaynak": "off-en",
+   "islev": [
+    "stabilizör"
+   ],
+   "aciklama": "Potassium carbonate, gıdalarda stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E502": {
+   "ad": "Carbonates",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Carbonates, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E503": {
+   "ad": "Amonyum karbonatlar",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Amonyum karbonatlar, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E503i": {
+   "ad": "Ammonium carbonate",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Ammonium carbonate, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E503ii": {
+   "ad": "Amonyum bikarbonat",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Amonyum bikarbonat, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E508": {
+   "ad": "Potasyum klorür",
+   "adKaynak": "ceviri",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı",
+    "koruyucu"
+   ],
+   "aciklama": "Potasyum klorür, gıdalarda stabilizör, kıvam arttırıcı, koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/07/06",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E516": {
+   "ad": "Kalsiyum sülfat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "sekestran (metal bağlayıcı)",
+    "stabilizör"
+   ],
+   "aciklama": "Kalsiyum sülfat, gıdalarda sekestran (metal bağlayıcı), stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E521": {
+   "ad": "Aluminium sodium sulphate",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Aluminium sodium sulphate, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E524": {
+   "ad": "Sodyum hidroksit",
+   "adKaynak": "off-tr",
+   "islev": null,
+   "aciklama": "Sodyum hidroksit, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E551": {
+   "ad": "Silisyum dioksit",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı"
+   ],
+   "aciklama": "Silisyum dioksit, gıdalarda taşıyıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E553b": {
+   "ad": "Talk",
+   "adKaynak": "off-tr",
+   "islev": [
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Talk, gıdalarda kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E570": {
+   "ad": "Fatty acids",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Fatty acids, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E575": {
+   "ad": "Glucono-delta-lactone",
+   "adKaynak": "off-en",
+   "islev": [
+    "sekestran (metal bağlayıcı)"
+   ],
+   "aciklama": "Glucono-delta-lactone, gıdalarda sekestran (metal bağlayıcı) olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E621": {
+   "ad": "Monosodyum glutamat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "aroma arttırıcı"
+   ],
+   "aciklama": "Monosodyum glutamat, gıdalarda aroma arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017/07/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2017.4910",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E627": {
+   "ad": "Disodyum guanilat",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Disodyum guanilat, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E631": {
+   "ad": "Disodyum inosinat",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Disodyum inosinat, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E635": {
+   "ad": "Disodyum 5'-ribonükleotitler",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Disodyum 5'-ribonükleotitler, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E901": {
+   "ad": "Balmumu",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Balmumu, gıdalarda taşıyıcı, emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2007-12-20",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2007.615",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E903": {
+   "ad": "Karnauba mumu",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı"
+   ],
+   "aciklama": "Karnauba mumu, gıdalarda taşıyıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2012-10-04",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2012.2880",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E904": {
+   "ad": "Şellak",
+   "adKaynak": "ceviri",
+   "islev": null,
+   "aciklama": "Şellak, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E950": {
+   "ad": "Asesülfam K",
+   "adKaynak": "ceviri",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Asesülfam K, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-04-05",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4437",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E951": {
+   "ad": "Aspartam",
+   "adKaynak": "ceviri",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Aspartam, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 40 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 40.0,
+    "tarih": "2013-12-10",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2013.3496",
+    "asiriAlimRiski": "yok"
+   },
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E952": {
+   "ad": "Siklamatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Siklamatlar, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E954": {
+   "ad": "Sakarin",
+   "adKaynak": "ceviri",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Sakarin, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E955": {
+   "ad": "Sukraloz",
+   "adKaynak": "ceviri",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Sukraloz, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2016-01-19",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2016.4361",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E960": {
+   "ad": "Steviol glikozitleri",
+   "adKaynak": "ceviri",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Steviol glikozitleri, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 4 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 4.0,
+    "tarih": "2015-06-30",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4146",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E960a": {
+   "ad": "Stevia'dan Steviol glikozitleri",
+   "adKaynak": "off-tr",
+   "islev": [
+    "tatlandırıcı"
+   ],
+   "aciklama": "Stevia'dan Steviol glikozitleri, gıdalarda tatlandırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E965": {
+   "ad": "Maltitol",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "stabilizör",
+    "tatlandırıcı",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Maltitol, gıdalarda emülgatör, nem verici, stabilizör, tatlandırıcı, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2006-05-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2006.354",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": true,
+   "palmKaynakli": null
+  },
+  "E965ii": {
+   "ad": "Maltitol şurubu",
+   "adKaynak": "off-tr",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "stabilizör",
+    "tatlandırıcı",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Maltitol şurubu, gıdalarda emülgatör, nem verici, stabilizör, tatlandırıcı, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2006-05-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2006.354",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E1101": {
+   "ad": "Proteaz",
+   "adKaynak": "off-tr",
+   "islev": [
+    "stabilizör"
+   ],
+   "aciklama": "Proteaz, gıdalarda stabilizör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E1104": {
+   "ad": "Lipaz",
+   "adKaynak": "off-tr",
+   "islev": null,
+   "aciklama": "Lipaz, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E1200": {
+   "ad": "Polidekstroz",
+   "adKaynak": "off-tr",
+   "islev": [
+    "nem verici",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Polidekstroz, gıdalarda nem verici, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E1400": {
+   "ad": "Dekstrin",
+   "adKaynak": "ceviri",
+   "islev": [
+    "taşıyıcı",
+    "emülgatör",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Dekstrin, gıdalarda taşıyıcı, emülgatör, stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E1520": {
+   "ad": "Propilen glikol",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici"
+   ],
+   "aciklama": "Propilen glikol, gıdalarda emülgatör, nem verici olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 25 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 25.0,
+    "tarih": "2018/04/05",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2018.5235",
+    "asiriAlimRiski": "yok"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  }
+ }
+}
