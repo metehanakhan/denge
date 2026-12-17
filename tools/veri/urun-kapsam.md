@@ -2,8 +2,8 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **4345** ürün; **1759** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.46 MB.
-- Raftaki 4721 ürünün **3867** tanesi değerleriyle manifestte: **%81.9** (hedef %80).
+- Manifestte **4774** ürün; **1807** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.60 MB.
+- Raftaki 5380 ürünün **4387** tanesi değerleriyle manifestte: **%81.5** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -38,10 +38,12 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Diğer içecek (şalgam, boza, ayran dışı) | 32 | 3 | 0 | 24 | 0 | 5 | %84 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 193 | 2 | 0 | 66 | 5 | 120 | %38 |
 | Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
+| Kahvaltılık | 572 | 63 | 17 | 363 | 0 | 129 | %77 |
 | Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
 | Peynir | 299 | 50 | 7 | 199 | 0 | 43 | %86 |
 | Şarküteri | 226 | 48 | 8 | 153 | 0 | 17 | %92 |
-| **Toplam** | 4721 | 893 | 106 | 2819 | 49 | 854 | %82 |
+| Kahvaltılık gevrek, yulaf ve granola | 87 | 20 | 2 | 55 | 0 | 10 | %89 |
+| **Toplam** | 5380 | 976 | 125 | 3237 | 49 | 993 | %82 |
 
 ## Manifestteki ürünler (kategori başına)
 
@@ -66,29 +68,30 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Gazlı içecek | 227 | 94 |
 | Meyveli ve soğuk çay içeceği | 274 | 101 |
 | Konserve | 203 | 61 |
-| Salça ve turşu | 9 | 8 |
+| Salça ve turşu | 7 | 6 |
 | Hazır yemek ve çorba | 263 | 91 |
-| Şekerleme | 174 | 53 |
+| Şekerleme | 169 | 48 |
 | Sakız | 13 | 6 |
 | Kuru meyve | 71 | 12 |
 | Enerji içeceği | 25 | 7 |
 | Diğer içecek (şalgam, boza, ayran dışı) | 25 | 2 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 64 | 3 |
 | Çay | 53 | 12 |
-| Ekmek ve unlu | 62 | 56 |
-| Kahvaltılık | 34 | 32 |
+| Ekmek ve unlu | 48 | 42 |
+| Kahvaltılık | 414 | 83 |
 | Süt ve bitkisel süt | 15 | 15 |
 | Diğer atıştırmalık | 20 | 18 |
 | Bakliyat, makarna ve pirinç | 30 | 30 |
 | Labne, lor ve krem peynir | 57 | 25 |
 | Peynir | 226 | 47 |
 | Şarküteri | 187 | 60 |
+| Kahvaltılık gevrek, yulaf ve granola | 70 | 18 |
 
 ## Bulunamayanlar
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 432, etiket-tutarsiz 226, tablo-eksik 134, off-eksik 42, off-tutarsiz 20.
+Özet: tablo-yok 469, etiket-tutarsiz 281, tablo-eksik 159, off-eksik 59, off-tutarsiz 25.
 
 ### Bar (18)
 
@@ -958,6 +961,138 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Çaykur Tiryaki 500 G (tablo-eksik)
 - Çaykur Tiryaki Çayı 1 Kg (tablo-eksik)
 
+### Kahvaltılık (129)
+
+- Anavarza Süzme Çam Balı Kral Şakir Lisanslı 40 G (tablo-yok)
+- Anavarza Süzme Çiçek Balı 450 G (off-eksik)
+- Anavarza Süzme Çiçek Balı 850 G (off-eksik)
+- Antalya Reçelcisi 4'lü Hediye Seti 4X125 G (tablo-eksik)
+- Balparmak Anadolu Lezzetleri Kayseri Balı 460 G (tablo-yok)
+- Balparmak Anadolu Lezzetleri Muş Balı 460 G (tablo-yok)
+- Balparmak Anadolu Lezzetleri Yüksekova Balı 460 G (tablo-yok)
+- Balparmak Apitera Mur 7x7 G (tablo-yok)
+- Balparmak Apitera Propolis 7 x 7 G (tablo-yok)
+- Balparmak Apitera Up 7x7 G (tablo-yok)
+- Balparmak Apitera Zen 7 x 7 G (tablo-yok)
+- Balparmak Katla Balla Süzme Çiçek Balı 7X7 G (tablo-yok)
+- Balparmak Lavanta Balı 460 G (off-eksik)
+- Balparmak Narenciye Balı 460 G (off-tutarsiz)
+- Balparmak Süzme Çam Balı 460 G (tablo-yok)
+- Balparmak Yayla ve Ova  Çiçek Balı 460 G (off-eksik)
+- Balparmak Yayla ve Ova Süzme Çiçek Balı 2 Kg (tablo-yok)
+- Balparmak Yayla ve Ova Çiçek Balı 850 G (off-eksik)
+- Balparmak Yayla Çiçek Balı 225 G (off-eksik)
+- Balparmak Yayla Çiçek Balı 460 G (off-eksik)
+- Balparmak Yayla Çiçek Balı 850 G (off-eksik)
+- Balparmak Yüksek Yayla Çiçek Balı 460 G (off-eksik)
+- Balparmak Yüksek Yayla Çiçek Balı 850 G (off-eksik)
+- Balparmak Çam Balı 850 G (off-eksik)
+- Balparmak Çıt Kapak Yayla Çiçek Balı 350 G (off-eksik)
+- Balparmak Çıt Kapak Yayla Çiçek Balı 600 G (off-eksik)
+- Balparmak Çıt Kapak Çam Balı 350 G (off-eksik)
+- Balparmak Çıtkapak Yüksek Yayla Çiçek Balı 600 G (tablo-yok)
+- Baltalı Keçi Tereyağı 200 G (tablo-yok)
+- Bağcı Doğal Yağlı 351-380 Siyah Zeytin Kg (etiket-tutarsiz)
+- Bağcı Yeşil Zeytin Soslu Kg (tablo-eksik)
+- Beeo Arı Sütü Shot 25 Ml (tablo-yok)
+- Beeo Propolis Damla 20 Ml (tablo-yok)
+- Beeo Propolis Suda Çözünebilir Damla 20 Ml (tablo-yok)
+- Beeo Yayla ve Ova Süzme Ham Çiçek Balı 850 G (tablo-yok)
+- Bizim Yağ Klasik Paket 3 x 250 G (tablo-eksik)
+- Datçam Kakaolu Fındık Kreması 220 G (etiket-tutarsiz)
+- Datçam Petek Çam Balı 320 G (tablo-yok)
+- Fiskobirlik Nuga Kakaolu Fındık Kreması 700 G (off-eksik)
+- Fitnut %100 Fıstık Ezmesi 360 G (off-eksik)
+- Fitnut %100 Fıstık Ezmesı (Parçacıklı-360gr) (off-tutarsiz)
+- Follia Badem Fındık ve Hindistan Cevizi Kreması 175 G (etiket-tutarsiz)
+- Fora Biberli Yeşil Zeytin 141-180 Ad/Kg (etiket-tutarsiz)
+- Fora Kırma Yeşil Zeytin 141-160 Adet/Kg 400 G (etiket-tutarsiz)
+- Fora Çeşnili Yeşil Zeytin Ezmesi 175 G (etiket-tutarsiz)
+- Gümöz Mandalina Tatlısı 440 G (tablo-yok)
+- Güragaç Doğal Salamura Yağlı Siyah Zeytin 500 G (tablo-eksik)
+- Gürağaç Doğal Salamura Yağlı Siyah Zeytin 1 Kg (tablo-eksik)
+- Gürağaç Doğal Siyah Zeytin 321 380 500 G (tablo-eksik)
+- Halis Komili Biber Dolgulu Yeşil Zeytin 170G 261-290 Ad/kg (etiket-tutarsiz)
+- Halis Komili Limon Dolgulu Yeşil Zeytin 170 G (etiket-tutarsiz)
+- Halis Komili Çekirdeksiz Yeşil Izgara Zeytin 170 G (etiket-tutarsiz)
+- Jif Kakaolu Yer Fıstığı Ezmesi 425 G (etiket-tutarsiz)
+- Jif Squeeze Creamy Yer Fıstığı Ezmesi 369 G (etiket-tutarsiz)
+- Kaldera Bitlis Yüksek Yayla Çiçek Balı 850 G (tablo-eksik)
+- Kaldera Organik Bal 460 G (tablo-eksik)
+- Kanlıca Tereyağı 400 G (tablo-eksik)
+- Kartad Cam Kavanoz Tahin 500 G (tablo-yok)
+- Kartad Coğrafi İşaretli Uşak Haşhaş Ezmesi 500 G (etiket-tutarsiz)
+- Kartad Tahinella Krem Tahin Helvası 380 G (etiket-tutarsiz)
+- Kartad Uşak Coğrafi İşaretli Sarı Haşhaş Ezme 500 G (tablo-eksik)
+- Kartad Yöresel Susam Ezmesi 500 G (etiket-tutarsiz)
+- Kaymak Aşkı Süt Düzü Sürülebilir Krema 250 G (etiket-tutarsiz)
+- Kooperatif Balı Süzme Çiçek Balı 1 Kg (tablo-yok)
+- Koska Tahin 550 G ( Bidon ) (etiket-tutarsiz)
+- Koska Tahin Cam Kavanoz 620 G (etiket-tutarsiz)
+- Lurpak Sürülebilir Tuzsuz Tereyağı 250 G (etiket-tutarsiz)
+- Lutfiye Organik Tahin 230 G (etiket-tutarsiz)
+- Lutfiye Organik Çilek Reçeli 280 G (tablo-yok)
+- Lütfiye Organik Vişne Reçeli 280 G (tablo-yok)
+- Mama's Organik Zeytin Kuru Domates Biber Bruschetta 240 G (tablo-eksik)
+- Migros Şekerli Fındık Ezmesi 300G (etiket-tutarsiz)
+- Noi Badem Ezmesi 170 G (off-tutarsiz)
+- Nutmaster Sütlü Fındık Kreması 400 G (etiket-tutarsiz)
+- Origin Ayıcık Süzme Çiçek Balı 340 G (tablo-eksik)
+- Pol's Gurme Chia Tohumlu Ahududu Reçeli 285 G (tablo-eksik)
+- Pol's Gurme Omega Trio Çıtır Parçacıklı Krema 210 G (etiket-tutarsiz)
+- Pol's Gurme Serisi Antep Fıstıklı Tahin Helvası 300 G (etiket-tutarsiz)
+- Pol's Gurme Serisi Creamo Ahududu Çilek Fındık Kreması 250 G (etiket-tutarsiz)
+- Pol's Gurme Serisi Creamo Orman Meyveli Fndık Kreması 250 G (etiket-tutarsiz)
+- Pol's Gurme Serisi Cruncho Kakao Çıtır Parçacıklı Tahin Kreması 210 G (etiket-tutarsiz)
+- Pol's Gurme Serisi Cruncho Çıtır Parçacıklı  Tahin KremasI 210 G (etiket-tutarsiz)
+- Pol's Gurme Serisi Yerli Susam Tahin Helvası 300 G (tablo-eksik)
+- Pol’s Gurme Serisi Yerli Susam  Ermenek Helvası 300 g (etiket-tutarsiz)
+- Pol’s Gurme Serisi Yerli Susam Tahin 500 G (etiket-tutarsiz)
+- President Tuzsuz Tereyağı 200 G (tablo-eksik)
+- S.S.745 Sayılı Kozan Bal Kooperatif Süzme Çiçek Balı 850 G (tablo-yok)
+- Sarelle Şeker İlavesiz Kakaolu Fındık Ezmesi 350 G (off-tutarsiz)
+- Sera Gurme Zeytin Harmanı 1 Kg (tablo-eksik)
+- Servet Antep Fıstıklı Tahin Helva 400 G (etiket-tutarsiz)
+- Servet Antep Fıstıklı Tahin Helvası 200 G (etiket-tutarsiz)
+- Servet Antep Fıstığı Kreması 200 G (tablo-eksik)
+- Servet Badem Kreması 315 G (etiket-tutarsiz)
+- Servet Kakaolu Fındık Kreması 315 G (etiket-tutarsiz)
+- Servet Kakaolu Tahin Helvası 400 G (etiket-tutarsiz)
+- Servet Sade Tahin Helvası 400 G (etiket-tutarsiz)
+- Servet Tahin Pratik Şişe 500 G (etiket-tutarsiz)
+- Servet Tek Kavrulmuş Fethiye Tahini 300 G (etiket-tutarsiz)
+- Seyidoğlu Cevizli Helva Vakumlu 350 G (tablo-eksik)
+- Seyidoğlu Kuru İncirli Cevizli Helva 350 G (tablo-eksik)
+- Soma Kadın Atölyesi Ayva Reçeli 400 G (tablo-yok)
+- Soma Kadın Atölyesi Cevizli İncir Reçeli 380 G (tablo-yok)
+- Soma Kadın Atölyesi Havuçlu Portakal Reçeli 380 G (tablo-yok)
+- Soma Kadın Atölyesi Kuşburnu Marmelatı 380 G (tablo-yok)
+- Soma Kadın Atölyesi Tahin 300 G (tablo-yok)
+- Soma Kadın Atölyesi Üzüm Pekmezi 330 G (tablo-yok)
+- Tahsildaroğlu Geleneksel Pastörize Tereyağı 300 G (etiket-tutarsiz)
+- Taneli Yeşil Zeytin Karması 300 G (etiket-tutarsiz)
+- Tatlan Bayramiç Tahin Helvası Sade 400G (off-eksik)
+- Tatlan Tahin Pet 500 G (tablo-yok)
+- Tilda %80 Meyve Geleneksel Çilek Marmelatı 220 G (tablo-eksik)
+- Tilda %80 Meyve Geleneksel Şeftali Marmelatı 220 G (tablo-eksik)
+- Tilda %80 Meyve Mandalina Marmelatı 250 G (etiket-tutarsiz)
+- Tkv Süzme Çiçek Balı 460 G (tablo-yok)
+- Tkv Süzme Çiçek Balı 850 G (tablo-yok)
+- Torku Fındık Ezmesi 370 G (etiket-tutarsiz)
+- Tukaş Ajvar Sos 350 G (etiket-tutarsiz)
+- Tulliana Organik Bitlis Karakovan Balı Kg (tablo-yok)
+- Tulliana Premium Bitlis Karakovan Balı Kg (tablo-yok)
+- Tulliana Premium Polifloralı Bitlis Süzme Çiçek Balı 300 G (tablo-yok)
+- Tulliana Premium Polifloralı Süzme Çiçek Balı 450 G (tablo-yok)
+- Zertum Organik Siyah Zeytin Ezmesi 180 G (etiket-tutarsiz)
+- Züber Antep Fıstığı Kreması 200 G (off-tutarsiz)
+- Züber Crunchy Yer Fıstığı Ezmesi 315 G (etiket-tutarsiz)
+- Çukurbahçe Gemlik Siyah Zeytin 230-290 Ad/Kg (etiket-tutarsiz)
+- Çukurbahçe Kooperatifi Doğal Siyah Zeytin 500 G (etiket-tutarsiz)
+- İlyada Geyikli Doğal Salamura Zeytin 231-260 Ad/Kg (etiket-tutarsiz)
+- Şanver Kakaolu Kürek Helva 450 G (etiket-tutarsiz)
+- Şanver Tahin Kürek Helva 450 G (etiket-tutarsiz)
+
 ### Labne, lor ve krem peynir (7)
 
 - Ekici Lokum Kıvamında Tam Yağlı Beyaz Peynir 1000 G (tablo-yok)
@@ -1033,6 +1168,19 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Özlem Active Guard 100 G (tablo-eksik)
 - İkbal Dana Antrikot Çemeni Sıyrılmış Pastırma 90 G (tablo-eksik)
 - İkbal Füme Dana Kaburga Dilimli 70 G (etiket-tutarsiz)
+
+### Kahvaltılık gevrek, yulaf ve granola (10)
+
+- Fropie Yer Fıstık & Çilek Vitaminli Granola 240G (tablo-eksik)
+- Mom's Glutensiz Elmalı Tarçınlı Granola 300 G (etiket-tutarsiz)
+- Mom's Kakaolu Fındıklı Granola 280 G (etiket-tutarsiz)
+- Mom's Yaban Mersini Granola 280 G (etiket-tutarsiz)
+- Mom's Çilek Chia Granolao 280 G (etiket-tutarsiz)
+- Moms Glutensiz Kakao-Fındık Granola 40 G (tablo-eksik)
+- Moms Glutensiz Yaban Mersinli & Yemiş Granola 40 G (etiket-tutarsiz)
+- Nestle Nesfit Ballı Bademli Tam Tahıl ve Pirinç Gevreği 400 G (etiket-tutarsiz)
+- Nestle Nesquik Çokokare Çikolatalı Tahıl Gevreği 310 G (tablo-eksik)
+- The Good Wild Granola Çilekli Çikolatalı 300 G (tablo-eksik)
 
 ## Notlar
 
