@@ -58,3 +58,15 @@ Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pex
 - **Lisans:** Pexels License (https://www.pexels.com/license/). Ücretsiz; atıf zorunlu değil, düzenlemeye izin verir. Biz yine de her fotoğrafçıyı adıyla yazıyoruz.
 - **Tam kayıt:** `docs/gorsel/KAYNAKLAR.md` (dosya, kaynak sayfa, fotoğrafçı, lisans, indirme tarihi).
 - **Zeminler** (`img/yemek/zemin-*.webp`) bu projede üretildi.
+
+## Marka ürün görselleri ve besin değerleri — Open Food Facts (ODbL 1.0, CC BY-SA 3.0)
+
+Paketli marka ürünlerinin (cips, çikolata, gofret, bisküvi, kraker, kek, dondurma, içecekler, bar, kuruyemiş, yoğurt, kefir, protein ürünleri, hazır kahve, bitki çayı) görselleri ve 100 g/ml başına besin değerleri Open Food Facts'ten alındı. İndirme tarihi 17 Aralık 2026.
+
+- **Kaynak:** Open Food Facts, https://world.openfoodfacts.org — © Open Food Facts katkıcıları.
+- **Veri lisansı:** Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Tek tek ürün kayıtları Database Contents License 1.0 kapsamında. Türetilmiş liste (`tools/veri/urun-manifest.json`) aynı lisansla, kaynağı belirtilerek yayımlanır.
+- **Görsel lisansı:** Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/. Görseller OFF'un seçili ön yüz kırpmasıyla kesildi, kısa kenarı 256 px olacak biçimde küçültüldü ve WebP'ye sıkıştırıldı; içerik değiştirilmedi. Değiştirilmiş görseller (`img/urun/`) de CC BY-SA 3.0'dır.
+- **Ürün başına atıf:** manifestte her ürünün `kaynak` (OFF ürün sayfası) ve `yukleyici` (görseli yükleyen OFF kullanıcısı) alanları var. Uygulamada ürün ayrıntısında "Görsel ve veri: Open Food Facts (CC BY-SA / ODbL)" satırı gösterilmeli.
+- **Markalar:** ürün adları ve ambalaj görselleri marka sahiplerinindir; yalnız ürünü tanıtmak için gösterilir, Kiloa'nın marka sahipleriyle bağı yoktur.
+- **Doğruluk:** OFF gönüllü katkıyla tutulur; değerler etiketle tutarlılık süzgecinden geçirildi (kcal ≈ 4·P + 4·K + 9·Y, ±%15) ama etiketin kendisi her zaman önceliklidir.
+- **Üretim:** `tools/urun-indir.py` (Python + Pillow, yalnız derleme aracı). Keşif search.openfoodfacts.org, ayrıntı `world.openfoodfacts.org/api/v2/product/<barkod>`, ham görseller OFF'un AWS açık veri kovasından. Ham indirmeler `urun-kaynak/` altındadır ve depoya girmez.

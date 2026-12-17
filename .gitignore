@@ -28,3 +28,7 @@ docs/tasarim/yeni/*.png
 
 # Görsel kaynak fotoğrafları (lisans kaydı docs/gorsel/KAYNAKLAR.md; betik yoksa yeniden indirir)
 gorsel-kaynak/
+
+# Open Food Facts ham indirmeleri (tools/urun-indir.py önbelleği; lisans kaydı docs/LISANSLAR.md)
+urun-kaynak/
+__pycache__/
