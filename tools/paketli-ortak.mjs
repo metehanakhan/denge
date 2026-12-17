@@ -48,7 +48,8 @@ export function markaVeAd(marka0, ad0) {
   // Ad markayla başlamıyorsa marka önde ("Ülker Çokonat"): listede ayrım kolay olsun
   const kucuk = (x) => x.toLocaleLowerCase('tr');
   if (!sadeAs(ad).includes(sadeAs(marka)) || !kucuk(ad).includes(kucuk(marka))) ad = `${marka} ${ad}`;
-  else if (!sadeAs(ad).startsWith(sadeAs(marka))) ad = `${marka} ${ad.replace(new RegExp(marka.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/\s+/g, ' ').trim()}`;
+  // Marka adın içinde başka yazımla geçebilir ("O'Lala" / "Olala"): harf dışı işaretler yok sayılarak çıkarılır
+  else if (!sadeAs(ad).startsWith(sadeAs(marka))) ad = `${marka} ${ad.replace(new RegExp([...marka.replace(/[^\p{L}\d]/gu, '')].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^\\p{L}\\d]?'), 'iu'), '').replace(/\s+/g, ' ').trim()}`;
   return { marka, ad };
 }
 

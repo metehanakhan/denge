@@ -340,7 +340,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // 17 Aralık: markalı ve kafe zinciri ürünleri (js/mebraUrun.js). Yeme sinyalinde yok; "yedim" cümlesi kayıtta kalır.
   // "Şunu akşama ekle": yazarak kayıt onay kartı (kaydetmeden önce kullanıcı dokunur)
   if (!(p.yemeSinyali >= ESIK) && !(/(^| )(yedim|ictim|yedik|ictik|tukettim|atistirdim|yemistim|icmistim)( |$)/.test(v.n) && !/(^| )(kac|mi|mu|ne kadar)( |$)/.test(v.n))) {
-    const u = U.urunNiyeti(v.n, baglam);
+    const u = U.urunNiyeti(v.n, baglam, adsiz);
     if (u?.tur === 'ekle') return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: { kalemler: [U.ekleKalemi(u.b, v.n)], su: 0, bilinmeyen: [], ogun: U.ogunOf(v.n) } };
     // Belirgin bir ürün adı yoksa bilgi bankasının güçlü konusu önce ("protein bar kilo aldırır mı")
     if (u && (u.tur !== 'deger' || !u.guclu) && u.tur !== 'kars' && u.tur !== 'filtre' && BL.bilgiKarari(v.n, p, { esik: ESIK })) { /* bilgi yoluna devam */ } else if (u) return sonuc_('urun', { takip: false, urun: u });

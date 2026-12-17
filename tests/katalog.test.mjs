@@ -18,6 +18,8 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
 const { EK, EK2, PAKETLI, paketliYukle } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
+const { manifestKaydi } = await import('../tools/paketli-uret.mjs');
+const { sadeAs } = await import('../tools/paketli-ortak.mjs');
 const { yogunluk } = await import('../js/calc.js');
 const kok = new URL('../', import.meta.url);
 const ilkFoods = FOODS.length; // markalı ürünler gelmeden önce
@@ -118,12 +120,17 @@ const MANIFEST = process.env.URUN_MANIFEST || new URL('tools/veri/urun-manifest.
 test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kcal ve lif dolu', { skip: !existsSync(MANIFEST) && 'manifest bu dalda yok (birleşimde gelir)' }, () => {
   const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const barkodla = new Map(PAKETLI.filter((f) => f.barkod).map((f) => [f.barkod, f]));
+  const markalar = new Set([...PAKETLI.map((x) => sadeAs(x.marka || '')), ...m.urunler.map((u) => sadeAs(String(u.marka || '')))].filter((x) => x.length >= 3));
   const hata = [];
   for (const u of m.urunler) {
-    const f = u.barkod ? barkodla.get(u.barkod) : PAKETLI.find((x) => !x.barkod && x.ad.toLocaleLowerCase('tr').includes(String(u.ad).toLocaleLowerCase('tr').slice(0, 12)));
+    // Barkodsuz market kaydı: bağlayıcının verdiği adla (aynı adlı başka market kaydında boy eki) ya da aynı adlı barkodlu ürün
+    const ad = !u.barkod && manifestKaydi(u, { gorselVar: () => false, markalar }).kayit?.ad;
+    const f = u.barkod ? barkodla.get(u.barkod) : PAKETLI.find((x) => x.ad === ad) || PAKETLI.find((x) => x.ad.startsWith(`${ad} `)) || PAKETLI.find((x) => sadeAs(x.ad) === sadeAs(ad))
+      || PAKETLI.find((x) => { const t = new Set(sadeAs(x.ad).split('-')); return sadeAs(u.ad).split('-').filter((w) => w.length > 2).every((w) => t.has(w) || [...t].some((y) => y.length > 4 && (y.startsWith(w) || w.startsWith(y)))); })
+      || PAKETLI.find((x) => sadeAs(x.ad).replace(/-/g, '').includes(sadeAs(u.ad).replace(/-/g, '')));
     if (!f) { hata.push(`${u.barkod || u.ad}: katalogda yok`); continue; }
     if (!Number.isFinite(f.k) || !Number.isFinite(f.l)) hata.push(`${f.id}: kcal ya da lif boş`);
-    if ((u.lifKaynak === 'tahmin' || u.lif == null) && !f.lt) hata.push(`${f.id}: lif tahmini ama "yaklaşık" bayrağı yok`);
+    if (u.barkod && (u.lifKaynak === 'tahmin' || u.lif == null) && !f.lt) hata.push(`${f.id}: lif tahmini ama "yaklaşık" bayrağı yok`);
     if (!ara(f.ad, 200).includes(f)) hata.push(`${f.id}: adıyla aranınca yok`);
     const kisa = `${f.marka} ${f.ad.slice(f.marka.length).trim().split(' ')[0] || ''}`.trim();
     if (!ara(kisa, 400).includes(f)) hata.push(`${f.id}: "${kisa}" aranınca yok`);

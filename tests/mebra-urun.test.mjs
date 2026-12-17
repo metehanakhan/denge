@@ -56,6 +56,7 @@ test('ürün manifesti: her barkodun ürünü "<marka> <ad> kaç kalori" ile tan
   const dusen = [];
   for (const u of m.urunler) {
     const f = u.barkod && barkodla.get(u.barkod);
+    if (!u.barkod) continue; // barkodsuz market ürünleri adla kapsam testinde (katalog.test.mjs onların katalogda olduğunu doğrular)
     if (!f) { dusen.push(`${u.barkod}: katalogda yok`); continue; }
     const a = M.anla(`${f.ad} kaç kalori`, {}, s);
     if (a.urun?.b?.id !== f.id) dusen.push(`${f.ad} → ${a.urun?.b?.id || a.niyet}`);

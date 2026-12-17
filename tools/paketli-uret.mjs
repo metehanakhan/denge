@@ -81,12 +81,16 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const ids = new Set(sonuc.map((x) => x.id));
   const markalar = new Set([...mevcut.map((x) => sadeAs(x.marka || '')), ...urunler.map((u) => sadeAs(String(u.marka || '')))].filter((m) => m.length >= 3));
   let guncel = 0, yeni = 0;
+  const buTur = new Map(); // bu koşuda dokunulan kayıt → market kodu (aynı adlı iki market kaydı ayrı kalsın)
   for (const u of urunler) {
     const { kayit, ret: neden } = manifestKaydi(u, { gorselVar, markalar });
     if (!kayit) { ret[neden] = (ret[neden] || 0) + 1; continue; }
     // Aynı ürün: barkodla; barkodsuz market kaydında aynı ad. Barkodu farklı aynı adlı ürün ayrı kalır, adına paket boyu eklenir.
     const ayniAd = anahtar.get(sadeAs(kayit.ad));
-    const eski = kayit.barkod ? barkodla.get(kayit.barkod) || (ayniAd && !ayniAd.barkod ? ayniAd : null) : ayniAd;
+    // Barkodsuz market kaydı aynı adlı barkodlu ürünün rafta görünüşüdür: barkodlu kayıt (etiket ve fotoğraf) korunur
+    if (!kayit.barkod && ayniAd?.barkod) { ret['barkodlu kaydı var'] = (ret['barkodlu kaydı var'] || 0) + 1; continue; }
+    const baskaMarket = !kayit.barkod && ayniAd && buTur.has(ayniAd) && buTur.get(ayniAd) !== (u.marketKodu || u.ad);
+    const eski = baskaMarket ? null : kayit.barkod ? barkodla.get(kayit.barkod) || (ayniAd && !ayniAd.barkod && !buTur.has(ayniAd) ? ayniAd : null) : ayniAd;
     if (!eski && ayniAd) {
       const boy = kayit.por.find(([l]) => /^1 (paket|kutu|şişe|kutu\/şişe|adet) \(/.test(l))?.[0].replace(/^1 \S+ /, '') || `(${kayit.barkod || 'market'})`;
       kayit.ad = `${kayit.ad} ${boy}`;
@@ -96,6 +100,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
       const { ad, marka, ...deger } = kayit;
       delete eski.sk; delete eski.foto; delete eski.lt;
       Object.assign(eski, deger, { barkod: kayit.barkod || eski.barkod, por: kayit.por.length ? kayit.por : eski.por });
+      buTur.set(eski, u.marketKodu || u.barkod || u.ad);
       guncel++;
       continue;
     }
@@ -106,6 +111,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
     sonuc.push(x);
     if (x.barkod) barkodla.set(x.barkod, x);
     anahtar.set(sadeAs(x.ad), x);
+    buTur.set(x, u.marketKodu || u.barkod || u.ad);
     yeni++;
   }
   return { sonuc, ret, guncel, yeni };

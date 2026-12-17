@@ -89,6 +89,8 @@ function mesafe(a, b) {
   }
   return onc[n];
 }
+// Türkçe ad ekleri (sadeleştirilmiş): "-in, -nin, -i, -yi, -da, -ta, -dan"
+const EK = /^(n?in|n?un|y?i|y?u|s?i|s?u|da|de|ta|te|dan|den|tan|ten|la|le|yla|yle|ndan|nden|nda|nde)$/;
 function eslesenler(k, sozluk, marka) {
   const r = new Map();
   const sayiK = /\d/.test(k);
@@ -97,8 +99,9 @@ function eslesenler(k, sozluk, marka) {
     if (w === k) a = 1;
     else if (sayiK || /\d/.test(w)) continue;
     else if (k.length >= 4 && w.startsWith(k) && w.length - k.length <= 4) a = 0.85;
-    else if (w.length >= 5 && k.startsWith(w) && k.length - w.length <= 3) a = 0.8; // ekli söz: "cokonatin" → "cokonat"
-    else if (k.length >= 5 && w.length >= 6 && mesafe(k, w) <= (k.length >= 9 ? 2 : 1) && (k.length >= 7 || marka.has(w))) a = 0.75; // yazım hatası: "dorritos", "tadele"
+    else if (w.length >= 4 && k.startsWith(w) && EK.test(k.slice(w.length))) a = 0.95; // ekli söz: "cokonatin", "biskremin", "tadellenin"
+    else if (w.length >= 5 && k.startsWith(w) && k.length - w.length <= 3) a = 0.8;
+    else if (k.length >= 5 && w.length >= 6 && mesafe(k, w) <= (k.length >= 9 ? 2 : 1) && (k.length >= 7 || marka.has(w))) a = 0.65; // yazım hatası: "dorritos", "tadele"
     if (a) r.set(w, a);
   }
   return r;
@@ -129,15 +132,25 @@ export function urunAdaylari(n, { sinir = 5 } = {}) {
     const kap = [...kapsanan].reduce((t, w) => t + idf(w), 0) / top;
     // Marka sözü yoksa ürünün adının en az üçte biri kapsanmalı ("spor ekle" Spor Gıdası'nı, "tartı" Tartini'yi açmaz)
     const markaEs = [...kapsanan].some((w) => x.m.has(w) && !genel.has(w));
+    const adTam = x.t.filter((w) => !x.m.has(w)).every((w) => kapsanan.has(w)); // markası dışındaki her söz soruda
     if (!markaEs && kap < 0.34) continue;
-    sonuc.push({ b: x.b, puan: p * (0.5 + kap) * 0.75 ** bos, kap, bos, markaEs });
+    sonuc.push({ b: x.b, puan: p * (0.5 + kap) * 0.75 ** bos, kap, bos, markaEs, adTam });
   }
   return sonuc.sort((a, b) => b.puan - a.puan || a.b.ad.length - b.b.ad.length).slice(0, sinir);
 }
 // Tam ad: soru sözleri dışındaki her söz ürünün adıyla aynıysa (sıra önce, sonra küme) o ürün ("Uludağ Şekersiz Limonata",
 // "Eti Lif"; ayırt edici sözler dolgu sayılmaz)
 const SORU = new Set('kac kalori kalorisi kcal ne kadar mi mu var degeri degerleri besin icinde iceriyor peki acaba bana lutfen'.split(' '));
-function tamAd(n) {
+function tamAd(n, ham0 = '') {
+  // Önce yalnız sondaki soru kalıbı atılarak (adında "kalori" geçen ürün: "Daha Az Kalori")
+  // Ham adla birebir (ad yalnız "&" / "ve" ile ayrılan iki ürün: "Mısır & Pirinç" ile "Mısır ve Pirinç")
+  const katla = (x) => String(x).toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]);
+  const ham = katla(ham0 || n).replace(/\s+(kac kalori|kac kcal|kalorisi|kalorisi ne kadar|ne kadar|kac)\s*\??$/, '').trim();
+  const h0 = dizin().liste.find((y) => katla(y.b.ad) === ham);
+  if (h0) return h0.b;
+  const son = sade(n).replace(/ (kac kalori|kac kcal|kalorisi|kalorisi ne kadar|ne kadar|kac)$/, '');
+  const x0 = dizin().liste.find((y) => y.sa === son || y.sa2 === son);
+  if (x0) return x0.b;
   const q = sade(n).split(' ').filter((w) => w && !SORU.has(w));
   if (!q.length) return null;
   const { liste } = dizin();
@@ -150,13 +163,17 @@ function tamAd(n) {
   return l.length === 1 ? l[0].b : null;
 }
 // Tek ürün ya da seçenekler: tam ad; değilse ilk aday açık farkla öndeyse o; değilse en çok 3 seçenek
-export function urunBul(n) {
-  const t = tamAd(n);
+export function urunBul(n, ham = '') {
+  const t = tamAd(n, ham);
   if (t) return { b: t, guclu: true };
   const l = urunAdaylari(n);
   if (!l.length) return null;
   const [a, b] = l;
   if (!b || a.puan >= b.puan * 1.12 || (a.kap === 1 && a.bos === 0 && b.kap < 1)) return { b: a.b, guclu: a.markaEs || a.kap >= 0.5 };
+  // Yakın adaylardan yalnız biri adının tamamıyla sorulduysa o ("biskrem" → Ülker Biskrem, Biskrem Kakaolu değil)
+  const yakin = l.filter((x) => x.puan >= a.puan * 0.85);
+  const tam = yakin.filter((x) => x.adTam);
+  if (tam.length === 1) return { b: tam[0].b, guclu: true };
   return { adaylar: l.filter((x) => x.puan >= a.puan * 0.8).slice(0, 3).map((x) => x.b) };
 }
 
@@ -203,13 +220,13 @@ const FILTRE = /(^| )(oner|onerir misin|onerebilir misin|oneri|var mi|hangisi|li
 const KALAN = { test: (n) => /(kalan|kalorime|kaloriye|kalanima|bugune)/.test(n) && /(sigar|sigan|uygun|ne yesem|oner|atistirmalik)/.test(n) };
 
 // Niyet: { tur: 'ekle'|'kars'|'takas'|'filtre'|'deger'|'sec', ... } ya da null (genel besin yoluna devam)
-export function urunNiyeti(n, baglam = {}) {
+export function urunNiyeti(n, baglam = {}, ham = '') {
   // Genel bilgi sorusu bilgi bankasında kalır ("protein bar sağlıklı mı", "granola nedir")
   if (/(^| )(saglikli mi|sagliksiz mi|zararli mi|faydali mi|iyi mi|nedir|ne ise yarar|ne demek)( |$)/.test(n) && !/(^| )(kac|hangisi|daha)( |$)/.test(n)) return null;
   const sonBesin = baglam.besin ? FOODS.find((x) => x.id === baglam.besin && x.marka) : null;
   // Ekleme: "çokonat akşama ekle", "şunu akşama ekle" (son konuşulan ürün)
   if (EKLE.test(n) && !/(^| )(kac|kalori|kcal|ne kadar)( |$)/.test(n)) {
-    const u = urunBul(n);
+    const u = urunBul(n, ham);
     if (u?.b && u.guclu) return { tur: 'ekle', b: u.b };
     if (u?.b) return null;
     if (!u && ZAMIR.test(n) && sonBesin) return { tur: 'ekle', b: sonBesin };
@@ -228,7 +245,7 @@ export function urunNiyeti(n, baglam = {}) {
   const tur = TURLER.find((t) => sade(n).split(' ').some((w) => t.soz.test(w)) || t.soz.test(n.match(/misir gevregi|meyve suyu|abur cubur/)?.[0] || '-'));
   // Takas: "çokonat yerine ne yesem", "daha hafif bir gofret"
   if (TAKAS.test(n)) {
-    const u = urunBul(n);
+    const u = urunBul(n, ham);
     if (u?.b) return { tur: 'takas', b: u.b, doyurucu: /doyurucu|tok tut/.test(n) };
     if (!u && sonBesin) return { tur: 'takas', b: sonBesin, doyurucu: /doyurucu|tok tut/.test(n) };
   }
@@ -245,7 +262,7 @@ export function urunNiyeti(n, baglam = {}) {
   }
   // Değer sorusu: ürün adı ve soru sözü
   if (DEGER_SORU.test(n)) {
-    const u = urunBul(n);
+    const u = urunBul(n, ham);
     if (u?.b) return { tur: 'deger', b: u.b, ozellik: ozellikOf(n), guclu: u.guclu };
     if (u?.adaylar) return { tur: 'sec', adaylar: u.adaylar, ek: 'deger' };
   }
