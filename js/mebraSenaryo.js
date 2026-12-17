@@ -75,6 +75,9 @@ export function senaryoNiyeti(n, baglam = {}) {
   if (/^(peki )?(bu|bunu|o|onu|bu urun|bu yiyecek)? ?(kalorime|kalanima|kalan kaloriye|bugune|hedefime|bugunku kaloriye) (sigar|uyar|uygun|sigarmi|uyar mi)/.test(n)) return y('sigarMi');
   if (/(daha proteinli|proteini yuksek|proteini bol|protein agirlikli|yuksek proteinli) kahvalti/.test(n)) return y('kahvaltiProtein');
   if (/kahvalti(m|da|nin)? (kac kalori|kac kcal|ne kadar kalori|kac kaloriyle|ne kadar) (olmali|olsun|almali|yemeli|olmasi gerek)|kahvaltida kac kalori (almali|yemeli|yiyeyim|olmali)/.test(n)) return y('kahvaltiPay');
+  // Ölçü sözlü içecek soruları (17 Aralık, koordinatör): "kaç fincan kahve içtim" günün kaydına, "kaç kupa kahve içmeliyim" kafein konusuna
+  if (/(^| )kac (fincan |kupa |bardak |kase |tane )?(kahve|cay|corba|ayran)( |$)/.test(n) && /(ictim|ictik|yedim|icmisim)( |$)/.test(n)) return { niyet: 'ogunDurum', ek: {} };
+  if (/(^| )kac (fincan |kupa |bardak )?kahve (icmeli|icmeliyim|icebilirim|icilir|icilmeli)/.test(n)) return bilgi('kafein');
   // Var olan konulara yönlendirme (zincirin çip metinleri)
   if (/^(peki )?(sutu|sutunu|sutlu|sutu mu|sut) (degistirsem|degistirirsem|degistirince|degisirse|degistirmek)/.test(n)) return bilgi('kahve-sut');
   if (/^(peki )?(boy|boyu|boylar|boyut|bardak boyu)(un|lar)? (farki|fark eder|arasindaki fark|degisirse)/.test(n)) return bilgi('kahve-boy');

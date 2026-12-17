@@ -73,6 +73,13 @@ export const DERLEM_120 = {
     ['Proteinli atıştırmalık öner', 'urun', 'filtre'], ['proteinli atistirmalik oner', 'urun', 'filtre'], ['proteinli atıştırmalık önerir misin', 'urun', 'filtre'],
     ['Daha az şekerli bisküvi öner', 'urun', 'filtre'], ['daha az sekerli biskuvi oner', 'urun', 'filtre'], ['az şekerli bisküvi önerir misin', 'urun', 'filtre'],
   ],
+  // ---------- Ölçü sözlü sorular ürüne gitmez (koordinatör, 17 Aralık: "Migros Bardak Ayran") ----------
+  olcu120: [
+    ['Günde kaç bardak su içmeliyim?', 'su', null], ['gunde kac bardak su icmeliyim', 'su', null], ['günde kç bardak su içmeli', 'su', null],
+    ['Bu hafta kaç bardak su içtim?', 'eylem', null], ['bu hafta kac bardak su ictim', 'eylem', null], ['kç bardak su içtim', 'eylem', null],
+    ['kaç fincan kahve içtim', 'ogunDurum', null], ['bugün kaç kahve içtim', 'ogunDurum', null], ['kac fincan kahve ictim bugun', 'ogunDurum', null],
+    ['kaç kupa kahve içmeliyim', 'bilgi', 'kafein'], ['günde kaç fincan kahve içebilirim', 'bilgi', 'kafein'], ['gunde kac fincan kahve icilir', 'bilgi', 'kafein'],
+  ],
   // ---------- Kısaltmalı ve ağızlı söyleyişler (kç, bi, nası, kdr, dha, nedr, -yom, -mı bitişik) ----------
   kisaltma120: [
     ['çokonatın içinde neler var bi bak', 'urunIcerik', 'icindekiler'],
