@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wg_zemin">#161C2D</color>
+    <color name="wg_yazi">#F2F4F8</color>
+    <color name="wg_yazi_2">#9AA3B8</color>
+    <color name="wg_dugme">#222A3E</color>
+    <color name="wg_dugme_yazi">#F2F4F8</color>
+    <color name="wg_vurgu_zemin">#FF7A5C</color>
+    <color name="wg_vurgu_yazi">#0E1322</color>
+    <color name="wg_birincil">#FF7A5C</color>
+    <color name="wg_birincil_yazi">#0E1322</color>
+    <color name="wg_iyi">#5BE49B</color>
+    <color name="wg_dalga">#33FFFFFF</color>
+</resources>

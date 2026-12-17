@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wg_zemin" android:clipToOutline="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="6dp">
+        <ImageView android:id="@+id/su_bardak" android:layout_width="26dp" android:layout_height="32dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="3dp" android:gravity="bottom">
+            <TextView android:id="@+id/su_sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5" android:textSize="15sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+            <TextView android:id="@+id/su_toplam" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="/8" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="top|end" android:layout_margin="5dp" android:background="@drawable/wg_dugme_birincil">
+        <ImageView android:layout_width="12dp" android:layout_height="12dp" android:layout_gravity="center" android:src="@drawable/wg_ikon_arti" android:importantForAccessibility="no" />
+    </FrameLayout>
+</FrameLayout>

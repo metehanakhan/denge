@@ -47,6 +47,7 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     await cp(join(KOK, 'capacitor.config.json'), join(d, 'capacitor.config.json'));
     await mkdir(join(d, 'js'), { recursive: true });
     await cp(join(KOK, 'js', 'simgeler.js'), join(d, 'js', 'simgeler.js')); // Z1b kısayol simgelerinin glif kaynağı
+    await cp(join(KOK, 'native'), join(d, 'native'), { recursive: true }); // 120/widget yerli kod ve kaynaklar
     const app = join(d, 'android', 'app');
     const java = join(app, 'src', 'main', 'java', 'io', 'github', 'denge', 'saglik');
     await mkdir(java, { recursive: true });
@@ -137,11 +138,29 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
       assert.match(on, /gradient android:type="linear"/);
     }
 
+    // 120/widget: beş AppWidgetProvider (dışa açık, APPWIDGET_UPDATE + bilgi xml), dışa kapalı eylem alıcısı, eklenti kaydı
+    const mw = await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8');
+    for (const [sinif, xml] of [['OzetWidget', 'ozet'], ['HizliEkleWidget', 'hizli'], ['SuWidget', 'su'], ['KiloWidget', 'kilo'], ['MebranWidget', 'mebran']]) {
+      const blok = mw.match(new RegExp(`<receiver android:name="\\.${sinif}"[\\s\\S]*?</receiver>`))?.[0];
+      assert.ok(blok, sinif);
+      assert.match(blok, /android:exported="true"/);
+      assert.match(blok, /android\.appwidget\.action\.APPWIDGET_UPDATE/);
+      assert.match(blok, new RegExp(`@xml/wg_${xml}_bilgi`));
+      await access(join(app, 'src', 'main', 'res', 'xml', `wg_${xml}_bilgi.xml`));
+      const j = await readFile(join(java, `${sinif}.java`), 'utf-8');
+      assert.match(j, /^package io\.github\.denge\.saglik;/);
+    }
+    assert.match(mw, /<receiver android:name="\.WidgetEylemAlici" android:exported="false" \/>/);
+    assert.match(ma, /registerPlugin\(KiloaWidgetPlugin\.class\);[^}]*super\.onCreate/);
+    await access(join(app, 'src', 'main', 'res', 'values-v31', 'wg_renkler.xml'));
+    assert.match(r.stdout, /5 widget/);
     // İkinci çalıştırma alias'ları çoğaltmaz
     const r2 = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '43'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<activity-alias/g).length, 3, r2.stderr);
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<queries>/g).length, 1, 'queries çoğalmaz');
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/RecognitionService/g).length, 1, 'tanıma sorgusu çoğalmaz');
+    assert.equal(r2.status, 0, r2.stderr);
+    assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/android\.appwidget\.provider/g).length, 5, 'widget alıcıları çoğalmaz');
   } finally {
     await rm(d, { recursive: true, force: true });
   }

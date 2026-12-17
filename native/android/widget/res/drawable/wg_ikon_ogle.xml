@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/wg_dugme_yazi" android:pathData="M2.5,10.5h19a0.8,0.8 0,0 1,0.8,0.9a10.3,10.3 0,0 1,-20.6,0a0.8,0.8 0,0 1,0.8,-0.9z" />
+    <path android:fillColor="@color/wg_dugme_yazi" android:pathData="M8.2,3.2c-0.9,1.2 1.1,2 0,3.6l1.3,0.8c1.6,-2.3 -0.4,-3.1 0,-3.6z" />
+    <path android:fillColor="@color/wg_dugme_yazi" android:pathData="M13.2,3.2c-0.9,1.2 1.1,2 0,3.6l1.3,0.8c1.6,-2.3 -0.4,-3.1 0,-3.6z" />
+</vector>

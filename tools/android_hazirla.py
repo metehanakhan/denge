@@ -21,6 +21,9 @@ Yaptıkları:
     kısayol simgeleri (res/drawable-anydpi-v26/ks_*.xml). Soğuk başlatmada ek kod gerekmez: Capacitor 8
     BridgeActivity.load() başlangıç intent'ini onNewIntent ile eklentiye iletir, eklenti olayı JS dinleyene dek saklar.
   - AyarAc.sesPaketi(): Türkçe çevrimdışı ses paketi kurulu mu (Android 13+; js/ses.js yalnız kuruluysa cihaz üstü tanır)
+  - ana ekran widget'ları (120/widget): native/android/widget/ altındaki Java ve res dosyaları projeye kopyalanır
+    (paket adı capacitor.config.json'dan), manifeste beş AppWidgetProvider ve dışa kapalı eylem alıcısı eklenir,
+    KiloaWidget eklentisi MainActivity'de kaydedilir. Web köprüsü js/widgetKopru.js (yalnız APK). Tasarım: docs/tasarim/WIDGET.md
 Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
 """
 import argparse, json, os, re, shutil, sys
@@ -534,6 +537,7 @@ public class MainActivity extends BridgeActivity {{
         // Denge'nin yerel eklentileri (Capacitor'a super.onCreate'ten önce kaydedilir)
         registerPlugin(AppIconPlugin.class);
         registerPlugin(AyarAcPlugin.class);
+        registerPlugin(KiloaWidgetPlugin.class);
         super.onCreate(savedInstanceState);
     }}
 }}
@@ -556,6 +560,53 @@ def simge_eklentisi():
     yaz(ana, MAIN_ACTIVITY.format(paket=paket))
 
 
+# ---------- 120/widget: ana ekran widget'ları ----------
+WIDGET_KAYNAK = os.path.join('native', 'android', 'widget')
+WIDGET_PAKET = 'io.github.denge.saglik'  # native/ Java dosyalarındaki paket; capacitor.config.json appId ile değiştirilir
+# (sınıf, xml bilgi, etiket metni)
+WIDGETLAR = [('OzetWidget', 'wg_ozet_bilgi', 'wg_ozet_ad'), ('HizliEkleWidget', 'wg_hizli_bilgi', 'wg_hizli_ad'),
+             ('SuWidget', 'wg_su_bilgi', 'wg_su_ad'), ('KiloWidget', 'wg_kilo_bilgi', 'wg_kilo_ad'),
+             ('MebranWidget', 'wg_mebran_bilgi', 'wg_mebran_ad')]
+
+
+def widgetlar():
+    with open('capacitor.config.json', encoding='utf-8') as f:
+        paket = json.load(f)['appId']
+    kaynak_java = os.path.join(WIDGET_KAYNAK, 'java')
+    sart(os.path.isdir(kaynak_java), f'{kaynak_java} yok')
+    klasor = os.path.join(JAVA, *paket.split('.'))
+    for ad in sorted(os.listdir(kaynak_java)):
+        if not ad.endswith('.java'):
+            continue
+        s = oku(os.path.join(kaynak_java, ad))
+        sart(s.startswith(f'package {WIDGET_PAKET};'), f'{ad}: paket satırı beklenen biçimde değil')
+        yaz(os.path.join(klasor, ad), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    kaynak_res = os.path.join(WIDGET_KAYNAK, 'res')
+    for kok, _, dosyalar in os.walk(kaynak_res):
+        for ad in dosyalar:
+            hedef = os.path.join(RES, os.path.relpath(os.path.join(kok, ad), kaynak_res))
+            kaynak = os.path.join(kok, ad)
+            # Aynı adlı başka bir kaynak varsa çakışma (ikinci çalıştırmada aynı dosya sorun değil)
+            sart(not os.path.exists(hedef) or open(hedef, 'rb').read() == open(kaynak, 'rb').read(), f'{hedef} zaten var (widget kaynağı çakışıyor)')
+            os.makedirs(os.path.dirname(hedef), exist_ok=True)
+            shutil.copyfile(os.path.join(kok, ad), hedef)
+    s = oku(MANIFEST)
+    if 'android.appwidget.provider' in s:
+        return
+    alicilar = ''.join(f'''
+        <receiver android:name=".{sinif}" android:exported="true" android:label="@string/{etiket}">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{xml}" />
+        </receiver>''' for sinif, xml, etiket in WIDGETLAR)
+    alicilar += '\n        <receiver android:name=".WidgetEylemAlici" android:exported="false" />'
+    s, n = re.subn(r'\s*</application>', alicilar + '\n    </application>', s, count=1)
+    sart(n == 1, '</application> bulunamadı (widget alıcıları)')
+    yaz(MANIFEST, s)
+    sart(s.count('android.appwidget.provider') == len(WIDGETLAR), 'widget alıcı sayısı yanlış')
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--surum', required=True)
@@ -569,9 +620,10 @@ def main():
     simgeler()
     simge_manifest()
     simge_eklentisi()
+    widgetlar()
     print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
           f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]}), '
-          f'{len(KISAYOL_SIMGELERI)} kısayol simgesi')
+          f'{len(KISAYOL_SIMGELERI)} kısayol simgesi, {len(WIDGETLAR)} widget')
 
 
 if __name__ == '__main__':
