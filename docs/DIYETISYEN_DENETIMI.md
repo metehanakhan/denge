@@ -151,6 +151,117 @@ Yapılanlar:
 - **P2-8. 1.200 kcal menülerinde gülünç porsiyonlar.** Ölçekleme ekmeği çeyrek dilime (7,5 g), pilavı 37 g'a indirebiliyor. Kalemlerin alt sınırı (ör. ekmek en az bir dilim, yoksa kalem çıkar) ya da düşük kalori için ayrı menüler gerekir. Menü içeriği yemek kataloğu oturumunun alanına yakın.
 - **P2-9. Haftalık plan proteini.** P1-2'deki "Kalan" maddesine bakın (`tarifler.js`).
 
+## Yenilikler (kapsam genişletmesi, 17 Aralık)
+
+Kullanıcı isteği: "her hücresi, sekmesi, alt sekmesi elden geçirilsin, yenilikler eklensin". Önerilen fikirlerin her biri tek tek değerlendirildi. Bir kısmı zaten vardı; yeni olanlar eklendi.
+
+| Fikir | Durum | Nerede |
+|---|---|---|
+| Tabak modeli ve öğün dengesi | **Yeni** | Öğünler (her ana öğünde tabak satırı), İlerleme > Beslenme ("Tabağın dengesi") |
+| Protein dağılımı | **Yeni** | İlerleme > Beslenme, protein kartı (öğün başına dört çubuk ve öğün payı çizgisi), rapor |
+| Lif | **Yeni** (gösterim) | "Tabağın dengesi" kartında lif satırı; hedef en az 25 g (P2-5) |
+| Besin çeşitliliği puanı | **Yeni** | İlerleme > Beslenme ("Besin çeşitliliği", dokuz grup, balık ve baklagil önerisi), rapor |
+| Uyku ve kilo ilişkisi | **Yeni** | İlerleme > Kilo ("Uyku ve tartı": 14 gece, kısa gece sayısı, kısa geceden sonraki sabah farkı) |
+| Diyetisyene PDF özet | **Geliştirildi** | Doktor raporuna "Protein, öğün başına" ve "Beslenme kalitesi" bölümleri; tek A4 korunuyor |
+| Açlık ve tokluk ölçeği | Zaten vardı | Ara öğünde "Neden yedin?" ve açlık ölçeği (`koc.js`) |
+| Duygusal yeme günlüğü | Zaten vardı | "Neden yedin?" etiketleri ve duyguya bağlanan eğer–o zaman planları |
+| Haftalık alışkanlık hedefi | Zaten vardı | Başlangıç programı (dört hafta), haftanın özeti |
+| Plato ve koruma koçluğu | Vardı, geliştirildi | Plato kartı (P1-3, P2-1), bakım modu ve mini toparlanma |
+| Dışarıda yemek | Zaten vardı | Bilgi kartı ve ders (`disarida.js`), Mebran |
+| Ramazan | Zaten vardı | Daha > Modlar > Ramazan modu |
+| Vardiya | Yok, önerildi | Gece vardiyası için öğün saatleri kurulumdaki gün düzeniyle kısmen karşılanıyor |
+| Stres ve kilo | Kısmen | Eğer–o zaman planı "Stres" duygusuna bağlanabiliyor; stres ölçümü verisi olmadığı için kart yok |
+| Ölçü odaklı motivasyon | Zaten vardı | İlerleme > Vücut (ölçü değişimi, kilo dışı ilerleme), plato kartında Mezura maddesi |
+
+### Hesap ve kaynaklar
+
+- **Tabak** (`js/beslenmeKalite.js`). Ana öğünde yarım tabak sebze, çeyrek protein, çeyrek tahıl (TÜBER 2022, Harvard Healthy Eating Plate). Sebze 80 g porsiyonla sayılır (`calc.js kalemSebzePorsiyon`). Protein öğün payı: planın proteini çarpı öğün dağılımı. Payın %60'ının altı "az" sayılır. Kalorinin yarısından fazlası tahıldan geliyorsa "fazla" sayılır. Her öğünde tek öneri çıkar, öncelik sırası sebze, protein, tahıl.
+- **Protein dağılımı.** Öğün başına 25–30 g, kas protein sentezini en iyi uyaran miktardır (Mamerow 2014; Paddon-Jones ve Rasmussen 2009).
+- **Çeşitlilik.** Dokuz grup ve son 7 gün (FAO 2021 Minimum Dietary Diversity, sadeleştirilmiş). Balık haftada iki kez, baklagil haftada en az iki gün önerilir (TÜBER 2022, AHA 2021).
+- **Uyku ve tartı** (`js/uykuTarti.js`). Son 28 gecenin uyku kaydına o sabahın tartısı eşlenir. Tartının trendden sapması kısa (7 saatin altı) ve yeterli gecelerde ayrı ayrı ortalanır; her grupta en az iki sabah gerekir. Yalnız iki grubun farkı gösterilir: hızlı kayıpta trend gerçek kilonun gerisinde kaldığı için mutlak sapma yanıltır. Kart neden-sonuç kurmaz ("çoğunlukla su ve iştahtır, yağ değil"). Kaynaklar: Spiegel 2004, Nedeltcheva 2010.
+- **Kayıt modu** (hamilelik): yeni kartlar "hedef" kelimesini kullanmaz (test edildi). Dengeli tabak hamilelikte de önerilir.
+
+### Görsel işçilik
+
+- Tabak çizimi SVG'dir. Dilimler merkezden doluluk oranı kadar dolar. Renkler uygulamanın besin renkleridir: sebze yeşil, protein mor, tahıl karbonhidrat sarısı.
+- Kartlarda tek öneri cümlesi var, ipucu kalabalığı yok. Rakamlar tabular yazılır, ikinci renk yalnız birimlerde kullanılır.
+- Uyku çubuklarında 7 saat kesik çizgiyle gösterilir. Kısa geceler turuncudur (uyarı rengi; kırmızı yalnız güvenlik için).
+- Görüntüler: `ilerleme-beslenme-*`, `ilerleme-kilo-*`, `ogunler-*`, `daha-rapor-*`, `rapor-a4-*` (envanter klasörü).
+
+### Önerilen sonraki adımlar (yapılmadı)
+
+- **Haftanın özetine beslenme kalitesi satırı.** Bir satırda tabak ve çeşitlilik önerisi. Kelime bütçesi ve koordinatör tasarımı gerekir.
+- **Yatış hatırlatması.** Uyku kartı kısa geceleri gösteriyor; isteğe bağlı bir "yatma vakti" bildirimi bunu tamamlar (APK).
+- **Vardiya düzeni.** Gece çalışan için öğün dağılımı ve uyku bandı.
+
+## Hücre hücre envanter
+
+Her ekran, sekme, alt sayfa ve Planım bölümü, yolculuk-15 profiliyle (yapay, programın 15. günü) 412 px telefonda çekildi.
+
+- Araç: `node tools/envanter-cekim.mjs <once|sonra> [--kok eski-ağaç] [--tema gece|gun] [--sadece ad]`.
+- Önce: v1.19.0 ağacı, gece teması. Sonra: bu dal, gece ve gün temaları.
+- Kenar durumlar (zayıf, ergen, hamile, BKİ 24, plato) ayrı profillerle çekildi: `docs/tasarim/onay/diyetisyen/*.png`.
+- "Değişmedi" yazan satır incelendi ve diyetisyen gözüyle yeterli bulundu. Sonra görüntüsü, bu satırlarda bir şeyin bozulmadığını gösterir.
+
+| Ekran | Diyetisyen ne görmek ister | Önce (v1.19.0) | Değişen | Görüntü |
+|---|---|---|---|---|
+| Kurulum: karşılama | Ne yapacağını ve verinin telefonda kaldığını tek ekranda söylesin | Var, sade | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/kurulum-hosgeldin-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-hosgeldin-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-hosgeldin-sonra-gun.jpg) |
+| Kurulum: ad | Kısa ve isteğe bağlı | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/kurulum-ad-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-ad-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-ad-sonra-gun.jpg) |
+| Kurulum: cinsiyet | Neden sorulduğunu söylesin (formül) | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/kurulum-cinsiyet-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-cinsiyet-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-cinsiyet-sonra-gun.jpg) |
+| Kurulum: yaş | Ergene kalori kısıtlaması verilmesin | 15 yaş seçilebiliyor, yetişkin formülü ve açık veriliyordu | En az 18 yaş; "büyüme çağında kısıtlama önerilmez" notu (P0-2) | [önce](tasarim/onay/diyetisyen/envanter/kurulum-yas-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-yas-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-yas-sonra-gun.jpg) |
+| Kurulum: boy | Cetvelle kolay giriş | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/kurulum-boy-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-boy-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-boy-sonra-gun.jpg) |
+| Kurulum: kilo | Sabah aç karnına tartı ipucu | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/kurulum-kilo-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-kilo-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-kilo-sonra-gun.jpg) |
+| Kurulum: sağlık | İlaç ve hastalıklar plana yansısın | Diyabet, insülin, tansiyon, böbrek, kalp, hamilelik | "Zayıflama iğnesi (GLP-1)" seçeneği; kalpte sodyum 1.500 mg ve sıvı notu (P2-3, P2-4) | [önce](tasarim/onay/diyetisyen/envanter/kurulum-saglik-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-saglik-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-saglik-sonra-gun.jpg) |
+| Kurulum: hedef kilo | Hedef sağlıklı aralığın altına inmesin | Cetvel 35 kg'a kadar iniyordu | Alt sınır BKİ 18,5; zaten zayıf olana "Hedefin kilonu korumak" ekranı (P0-1) | [önce](tasarim/onay/diyetisyen/envanter/kurulum-hedef-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-hedef-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-hedef-sonra-gun.jpg) |
+| Kurulum: gün düzeni | Öğün saatleri kişiye göre | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/kurulum-gun-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-gun-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-gun-sonra-gun.jpg) |
+| Kurulum: hız | Hız kiloya ve yaşa uygun olsun | "Hızlı" herkese açıktı | BKİ 25 altında ve 65 yaş üstünde "Hızlı" kilitli, nedeni yazılı (P2-2) | [önce](tasarim/onay/diyetisyen/envanter/kurulum-hiz-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-hiz-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-hiz-sonra-gun.jpg) |
+| Kurulum: plan özeti | Sayının ne demek olduğu açık olsun | Hamilede ihtiyacın altında "harcama", zayıfta açık | Hamilede "ihtiyacın bunun üstündedir" notu; zayıfta açık yok, düğme "Başlayalım" (P0-1, P0-3) | [önce](tasarim/onay/diyetisyen/envanter/kurulum-plan-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/kurulum-plan-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/kurulum-plan-sonra-gun.jpg) |
+| Bugün | Kalan kalori, protein ve günün tek işi | Var, koç dili iyi; kelime bütçesi sınırda | Değişmedi (yeni metin eklenmedi) | [önce](tasarim/onay/diyetisyen/envanter/bugun-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/bugun-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/bugun-sonra-gun.jpg) |
+| Bugün, ilk günler | İlk hafta yalnız yazmayı öğretsin | Var ("1. hafta: sadece yaz") | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/bugun-yeni-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/bugun-yeni-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/bugun-yeni-sonra-gun.jpg) |
+| Öğünler | Öğün başına denge geri bildirimi | Yalnız kalori ve makrolar | Her ana öğünde **tabak satırı**: küçük tabak çizimi ve tek öneri ("Tabağın yarısını sebze yap", "Dengeli tabak") | [önce](tasarim/onay/diyetisyen/envanter/ogunler-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/ogunler-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/ogunler-sonra-gun.jpg) |
+| İlerleme: Özet | Trend, yol, haftalık değerlendirme | Var; plato kartı kilo kartıyla çelişebiliyordu | Plato kartında trend gecikmesi satırı, önce suçlamayan maddeler (P1-3, P2-1; görüntü `plato-ilerleme-*`) | [önce](tasarim/onay/diyetisyen/envanter/ilerleme-ozet-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/ilerleme-ozet-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/ilerleme-ozet-sonra-gun.jpg) |
+| İlerleme: Kilo | Kiloyu yaşam tarzıyla ilişkilendirsin | Kilo, harcama, tartı geçmişi | Yeni **Uyku ve tartı** kartı | [önce](tasarim/onay/diyetisyen/envanter/ilerleme-kilo-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/ilerleme-kilo-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/ilerleme-kilo-sonra-gun.jpg) |
+| İlerleme: Beslenme | Beslenme kalitesi: tabak, protein dağılımı, lif, çeşitlilik | Kalori, protein ortalaması, denge, çay | Yeni **Tabağın dengesi** ve **Besin çeşitliliği** kartları; protein kartına öğün başına çubuklar | [önce](tasarim/onay/diyetisyen/envanter/ilerleme-beslenme-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/ilerleme-beslenme-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/ilerleme-beslenme-sonra-gun.jpg) |
+| İlerleme: Vücut | Ölçü odaklı motivasyon, kas koruma | Ölçü değişimi, kilo dışı ilerleme, kas koruma, hareket | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/ilerleme-vucut-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/ilerleme-vucut-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/ilerleme-vucut-sonra-gun.jpg) |
+| Ölçüm | Ölçü rehberi, bel/boy oranı | Manken, ölçü günü, bel/boy | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/olcum-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/olcum-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/olcum-sonra-gun.jpg) |
+| Daha | Ayarlar düzenli, aranabilir | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-sonra-gun.jpg) |
+| Daha: Profil ve hedefler | Kurulumdaki güvenlik burada da geçerli olsun | Yaş ve hedef serbestti | 18 yaş ve BKİ 18,5 alt sınırı doğrulaması (P0-1, P0-2) | [önce](tasarim/onay/diyetisyen/envanter/daha-profil-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-profil-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-profil-sonra-gun.jpg) |
+| Daha: Hesaplamalar | Formüller şeffaf | BKİ, harcama, makro ve kaynaklar | Lif satırı "1.000 kcal başına 14 g, en az 25 g" (P2-5) | [önce](tasarim/onay/diyetisyen/envanter/daha-hesap-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-hesap-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-hesap-sonra-gun.jpg) |
+| Daha: Modlar | Bakım, diyet molası, ramazan | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-modlar-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-modlar-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-modlar-sonra-gun.jpg) |
+| Daha: Başlangıç programı | Haftalık alışkanlık hedefleri | 4 haftalık görevler var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-program-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-program-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-program-sonra-gun.jpg) |
+| Daha: Su | Su hedefi kişiye göre | Var; kalp ve böbrekte doktor notu | Değişmedi (hamilelikte artış P2-7 önerisi) | [önce](tasarim/onay/diyetisyen/envanter/daha-su-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-su-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-su-sonra-gun.jpg) |
+| Daha: Hatırlatmalar | Tartı, öğün, günü tamamla | Var | Değişmedi (yatış hatırlatması önerisi aşağıda) | [önce](tasarim/onay/diyetisyen/envanter/daha-hatirlatma-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-hatirlatma-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-hatirlatma-sonra-gun.jpg) |
+| Daha: Yemek tercihlerim | Sevdikleri ve sevmedikleri | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-tercih-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-tercih-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-tercih-sonra-gun.jpg) |
+| Daha: Hesap verme ortağı | Sosyal destek | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-ortak-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-ortak-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-ortak-sonra-gun.jpg) |
+| Daha: Health Connect | Saat ve tartı verisi | Uyku dahil okunuyor | Değişmedi; uyku verisi artık Uyku ve tartı kartını besliyor | [önce](tasarim/onay/diyetisyen/envanter/daha-hc-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-hc-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-hc-sonra-gun.jpg) |
+| Daha: Adım | Kademeli adım hedefi | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-adim-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-adim-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-adim-sonra-gun.jpg) |
+| Daha: Görünüm | Tema | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-gorunum-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-gorunum-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-gorunum-sonra-gun.jpg) |
+| Daha: Haftalık menü | Dengeli, proteinli hafta planı | Var; protein hedefin altında | Değişmedi; hazır menülere protein dengesi eklendi (P1-2), haftalık plan önerisi P2-9 | [önce](tasarim/onay/diyetisyen/envanter/daha-haftalik-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-haftalik-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-haftalik-sonra-gun.jpg) |
+| Daha: Hafif tarifler | Proteinli, pratik tarifler | Var | Değişmedi (katalog başka oturumda) | [önce](tasarim/onay/diyetisyen/envanter/daha-kutuphane-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-kutuphane-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-kutuphane-sonra-gun.jpg) |
+| Daha: Tariflerim | Kendi tarifini hesaplama | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-tarifler-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-tarifler-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-tarifler-sonra-gun.jpg) |
+| Daha: Yemeklerim | Kendi yemekleri | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-yemeklerim-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-yemeklerim-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-yemeklerim-sonra-gun.jpg) |
+| Daha: Beden asistanı | Kilo dışı ilerleme (beden) | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-beden-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-beden-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-beden-sonra-gun.jpg) |
+| Daha: Mağazadayım | Beden | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-magaza-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-magaza-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-magaza-sonra-gun.jpg) |
+| Daha: Eğer–o zaman planları | Zor anlar ve duygusal yeme | Var; duyguya bağlanabiliyor | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-eger-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-eger-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-eger-sonra-gun.jpg) |
+| Daha: Bilgi kartları | Sade beslenme bilgisi | Var (uyku, dışarıda yemek dahil) | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-kartlar-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-kartlar-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-kartlar-sonra-gun.jpg) |
+| Daha: Doktor raporu | Diyetisyene götürülecek özet | Kilo, ölçü, beslenme ortalaması, tansiyon, tahlil | Yeni **Protein, öğün başına** ve **Beslenme kalitesi** bölümleri; yine tek A4 (bkz. `rapor-a4`) | [önce](tasarim/onay/diyetisyen/envanter/daha-rapor-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-rapor-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-rapor-sonra-gun.jpg) |
+| Rapor belgesi (A4) | Tek sayfada okunur | 883 px, tek sayfa | 1.010 px, tek sayfa (yazdırılabilir alan ~1.047 px) | [önce](tasarim/onay/diyetisyen/envanter/rapor-a4-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/rapor-a4-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/rapor-a4-sonra-gun.jpg) |
+| Daha: CSV | Veriyi dışa aktarma | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-csv-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-csv-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-csv-sonra-gun.jpg) |
+| Daha: Yardım | Terimler sözlüğü | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-yardim-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-yardim-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-yardim-sonra-gun.jpg) |
+| Daha: Hakkında | Kaynaklar ve gizlilik | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/daha-hakkinda-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/daha-hakkinda-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/daha-hakkinda-sonra-gun.jpg) |
+| Planım: Bugün | Planın güvenli sınıra çekilmesi | "Hedefin güvenli sınıra çekildi" kartı var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-bugun-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-bugun-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-bugun-sonra-gun.jpg) |
+| Planım: Öğünler | Plan menüsü dengeli | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-ogunler-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-ogunler-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-ogunler-sonra-gun.jpg) |
+| Planım: Takviye | Takviye önerilmesin, yalnız hatırlatılsın | Var, doğru | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-takviye-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-takviye-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-takviye-sonra-gun.jpg) |
+| Planım: Alışveriş | Liste | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-alisveris-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-alisveris-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-alisveris-sonra-gun.jpg) |
+| Planım: Aşamalar | Gerçekçi duraklar | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-asamalar-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-asamalar-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-asamalar-sonra-gun.jpg) |
+| Planım: Kurallar | Suçlamayan kurallar | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-kurallar-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-kurallar-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-kurallar-sonra-gun.jpg) |
+| Planım: Tahlil | Değerler doktora yönlensin | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-tahlil-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-tahlil-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-tahlil-sonra-gun.jpg) |
+| Planım: Yoğun mod | Riskler ve koşullar açık | Var, doğru | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-yogun-mod-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-yogun-mod-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-yogun-mod-sonra-gun.jpg) |
+| 30 gün | Hareket takvimi | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/planim-30-gun-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/planim-30-gun-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/planim-30-gun-sonra-gun.jpg) |
+| Program günleri | Günlük görevler | Var | Değişmedi | [önce](tasarim/onay/diyetisyen/envanter/program-gunleri-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/program-gunleri-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/program-gunleri-sonra-gun.jpg) |
+| Haftanın özeti | Haftalık değerlendirme | Var | Değişmedi (beslenme kalitesi satırı önerisi aşağıda) | [önce](tasarim/onay/diyetisyen/envanter/haftanin-ozeti-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/haftanin-ozeti-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/haftanin-ozeti-sonra-gun.jpg) |
+| Mebran sohbeti | Güvenli, koç dilinde cevap | Hız, aç kalma, telafi ve beden imgesi sorularında yanlış konu | Doğru konuya ve güvenli hıza yönlendiriyor (P1-4, P1-5) | [önce](tasarim/onay/diyetisyen/envanter/mebran-once-gece.jpg), [sonra](tasarim/onay/diyetisyen/envanter/mebran-sonra-gece.jpg), [gün](tasarim/onay/diyetisyen/envanter/mebran-sonra-gun.jpg) |
+
 ## Güçlü bulunan yanlar
 
 - Güvenlik sınırları tek yerden geliyor (`plan()`) ve her ekran aynı sayıyı gösteriyor.

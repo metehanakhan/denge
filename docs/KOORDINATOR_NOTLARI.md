@@ -2507,5 +2507,15 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
     - `mebra-117` "kutlama"
     - `sira4` ve `sira4-tarayici` "P0-3 azaltılmış hareket"
     - kelime bütçesi: `yolculuk-15` Bugün 122/120 kelime. Bu aşım duman testindeki tek kırmızı adımı da açıklıyor.
-- **Birleştirme notu:** `js/menuler.js`, `js/calc.js` ve `js/views/kurulum.js` yemek kataloğu oturumuyla çakışabilir. Ayrıntı ve
-  o oturum için menü bulguları: ortak notlar klasöründeki `diyetisyen-denetim.md`.
+- **Kapsam genişletmesi (aynı gün, kullanıcı isteği "her hücre, yenilikler"), ONAY BEKLİYOR:**
+  - Yeni kartlar: İlerleme > Beslenme'de "Tabağın dengesi" ve "Besin çeşitliliği"; protein kartına öğün başına çubuklar.
+    İlerleme > Kilo'da "Uyku ve tartı".
+  - Öğünler: her ana öğün kartında tek satırlık tabak geri bildirimi.
+  - Doktor raporu: "Protein, öğün başına" ve "Beslenme kalitesi" bölümleri. Rapor tek A4'te kalıyor (1.010 px; sınır ~1.047).
+  - Demo verisi: son 14 gece her gün uyku kaydı (sabit desen, kalkış 07:00, kısa uyku uyarısını tetiklemez).
+  - Hücre hücre envanter tablosu (56 satır) `docs/DIYETISYEN_DENETIMI.md` içinde. Önce (v1.19.0, gece) ve sonra (gece, gün)
+    görüntüleri `docs/tasarim/onay/diyetisyen/envanter/`. Araç: `node tools/envanter-cekim.mjs <once|sonra>`.
+  - Yeni testler: `tests/diyetisyen-yenilik.test.mjs` (6 test).
+- **Birleştirme notu:** `js/menuler.js`, `js/calc.js`, `js/views/kurulum.js`, `js/views/ogunler.js`, `js/ilerlemeSekme.js`,
+  `css/app.css`, `sw.js` ve `js/demo.js` yemek kataloğu oturumuyla çakışabilir. Yeni dosyalar: `js/beslenmeKalite.js`,
+  `js/uykuTarti.js`. Ayrıntı ve o oturum için menü bulguları: ortak notlar klasöründeki `diyetisyen-denetim.md`.

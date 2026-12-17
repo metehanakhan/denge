@@ -41,7 +41,7 @@ export function sekmeCubugu(secili) {
 export const SEKME_KARTLARI = {
   ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'rozet'],
   kilo: ['kilo', 'harcama', 'uykuTarti', 'tarti'], // Diyetisyen denetimi: uyku ve tartı
-  beslenme: ['kalori', 'tabak', 'protein', 'cesitlilik', 'denge', 'icgoruBeslenme', 'cay'], // Diyetisyen denetimi: tabak ve çeşitlilik
+  beslenme: ['kalori', 'denge', 'tabak', 'protein', 'cesitlilik', 'icgoruBeslenme', 'cay'], // Diyetisyen denetimi: tabak ve çeşitlilik
   vucut: ['olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
 };
 export function sekmeIcerigi(sekme, k) {
