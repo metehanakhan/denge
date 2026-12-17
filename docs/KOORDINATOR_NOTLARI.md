@@ -2489,5 +2489,8 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
   çift sayım olmaz. Veri cihazda kalır.
 - **Onay istenen arayüz:** widget'ların görünüşü ve Ayarlar alt sayfası. Görüntüler `docs/tasarim/onay/120-widget/`:
   `maket-*` (HTML maketi, Kiloa yedek paleti ve örnek Material You paleti, gece/gündüz, iki ana ekran düzeni),
-  `ayar-*` (APK taklidiyle Ayarlar satırı ve alt sayfa; `ayar-web-*` satırın web'de olmadığını gösterir).
+  `ayar-*` (APK taklidiyle Ayarlar satırı ve alt sayfa; `ayar-web-*` satırın web'de olmadığını gösterir),
+  `oykunucu-*` (**gerçek cihaz görüntüsü**: Android 16 öykünücüsünde debug APK, demo profil, Pixel başlatıcısı; Material You
+  dinamik renk, gündüz ve gece; ana ekran, kilo eğilimi, "ana ekrana ekle" penceresindeki önizleme, Mebran notundan açılan
+  sohbet).
 - **Ayrıntı ve derleme sonucu:** `docs/ara-notlar/120-widget.md`.
