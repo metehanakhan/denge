@@ -3,13 +3,35 @@
 Dal: `120/hareket` (main = v1.19.0'dan). Yayın yok (push, etiket, APK yok). Arayüz yenilikleri ONAY BEKLİYOR.
 
 ## Biten işler
-- Kare kare top denetimi (`tools/top-denetimi.mjs`, bölüm `kare`): rAF ile her karede topun konumu, ölçeği, opaklık
-  zinciri, görünürlüğü, katman sırası, sohbet perdesinin dairesi; sıçrama, kayıp, titreme, iki kopya denetimi.
-- Rehberli tur motoru (`js/mebraTur.js`, `js/mebraTurAdim.js`), tetik `kiloa:mebranTur`; denetim bölümü `tur`.
-- Sohbet perdesi topun merkezinde açılır ve topa küçülür (önce köşede; top başka yerdeyken ikinci daire görünüyordu).
-- Alt sayfa sürükleme parmağı birebir izler, yaylı döner, fırlatınca kapanır (`js/hareket.js`).
-- Sayfa sonu boşluğu top köşeden kalkınca değişmez (önce bırakışta tam sayfa yeniden yerleşimi).
-- Sekme geçişinde bulanıktan netleşme, grafik noktaları sırayla, düşünme halkası nefes alır, cevapta sevinç sıçraması.
+1. **Kare kare top denetimi** (`tools/top-denetimi.mjs`, bölümler `kare` ve `tur`, toplam 216 denetim): rAF'tan sonra
+   (ileti kanalıyla, çizilen hâl) her karede topun konumu ve ölçeği, küresinin kutusu, opaklık zinciri, görünürlüğü,
+   katman sırası, sohbet perdesinin dairesi, tur ışığı ve balonu ölçülür. Aranan: kayıp (saydam, gizli, ekran dışı;
+   kaydırmadaki bilinçli sönükleşme hariç), sıçrama (±3 karelik pencere hızının 3 katı ve > 40 px; CPU ×4'te > 120 px;
+   uzun karede bileşik animasyon akarken ölçülmez, ama duran topun uçuşu uzun karede başlarsa sorun), ölçek sıçraması,
+   durduktan sonra titreme, top katmanın altında, perde dairesi topun dışında. Kombinasyonlar: hareket normal ve
+   azaltılmış × 412 / 360 px × gece / gün × CPU ×1 / ×4 (`--hizli`: iki kombinasyon).
+2. **Bulunan ve düzeltilen kusurlar**
+   - Sohbet kapanışında perde köşede küçülürken top başlıktan uçuyordu: ekranda topun yanında ikinci bir daire
+     (7 kare, 135 px). Şeritten / gezinirken açılışta daire köşede, top başka yerde (424 px). → Perde her karede topun
+     merkezinde (`js/hareket.js` `perdeSur`), kapanışta topun içinde biter.
+   - Geçmişi olan sohbet açılırken uçuşun ilk karesi 320 px sıçrıyordu (ilk boyama uçuşun içinde). → Panel 1 px'lik
+     daireyle önce boyanır, uçuş sonra başlar; arka planda kare gelmezse 120 ms'de devam (açılış takılmaz).
+   - Top köşeden her kalkışta (gezinti, bırakış, sohbet) `#icerik` alt boşluğu değişip bütün sayfa yeniden
+     yerleşiyordu. → Boşluk topun o ekranda olmasına bağlı (`body.mb-top-var`).
+   - Alt sayfa sürüklenirken 320 ms geçiş açık kalıyor, sayfa parmağın gerisinden geliyordu; bırakınca önce yerine
+     sıçrıyordu. → Parmağı birebir izler, yaylı döner, fırlatınca bulunduğu yerden kapanır, yukarı çekiş lastikli.
+   - Rehberli turda (yeni) 360 px'te balon genişliği verilmeden ölçüldüğü için Ölçüm 2. adımda balon alttan taşıyordu.
+     → Son genişlikle ölçülür, her koşulda ekranda.
+3. **Yeni animasyonlar** (150–350 ms, yay eğrisi; hareket azaltılmışsa anında): sekme geçişinde kayma ve 3 px
+   bulanıktan netleşme (filtre yalnız geçişte); grafik noktaları çizgiyle soldan sağa sırayla küçükten belirir;
+   düşünme halkası nefes alır; cevapta sevinç sıçraması; eklenen yemek satırı yayla yerine oturur (toplamlar aynı
+   anda, 119'dan); alt sayfa sürüklemesi. Kalori yayı / halkaların dolarak çizilmesi ve sayıların sayması 119'da vardı.
+4. **Rehberli tur** (`js/mebraTur.js`, `js/mebraTurAdim.js`, tembel, SW listesinde): `kiloa:mebranTur` olayı; Bugün 6,
+   Öğünler 4, İlerleme 6 (iç sekmeler), Ölçüm 4 adım. Hedef bulunamazsa atlanır (noktası gizlenir). Durum `rehber`;
+   bekçi tur katmanı 8 sn'de gelmezse topu köşeye alır. Esc, Tab döngüsü, ok tuşları, odak balonda, `aria-live`.
+5. **Görüntüler:** `docs/tasarim/onay/120-hareket/` — `once-*` ve `sonra-*` 6 karelik şeritler (gece / gün):
+   sohbet açılış ve kapanış, sekme geçişi, alt sayfa, grafik çizimi; `sonra-rehberli-tur-*`.
+   Araç: `node tools/hareket-serit.mjs [--kok <önce>] --etiket once|sonra`.
 
 ## Akıcılık ölçümü (önce = v1.19.0, sonra = bu dal)
 `node tools/akicilik-olcum.mjs [--kok <önce kopyası>]`: başsız Chrome, 412×915, CPU ×4, 3 tekrarın ortancası. Uzun
