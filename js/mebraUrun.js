@@ -28,7 +28,7 @@ const DOLGU = new Set(('kac kalori kalorisi kalorili kcal var ne bir tane adet p
   + 'lif lifi lifli tuz tuzu sodyum yag yagi karbonhidrat karbonhidrati gram gr ml yarisi iki uc dort bes alti tamami hepsi butun '
   + 'daha hafif hangisi hangisinin hangisinde az en cok yuksek dusuk oner onerir onerebilir misin musun ekle ekler yaz kaydet aksama aksam ogleye ogle kahvaltiya '
   + 'kahvalti ara ogune ogun icin ile ya da yoksa veya ve de da gibi benzer yerine alternatif besin doyurucu saglikli iyi kotu var mi nedir ne kadar lutfen '
-  + 'acaba bana bi litre lt kg kilo bugun gunde').split(' '));
+  + 'acaba bana bi litre lt kg kilo bugun gunde bardak fincan kupa kase dilim hafta').split(' '));
 
 // Ürün türleri: filtre ve takasta aynı türden seçmek için (ad ve kategoriye bakılır)
 const TURLER = [
