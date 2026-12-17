@@ -16,6 +16,8 @@ const kok = bayrak('kok');
 const TEKRAR = +bayrak('tekrar', 3);
 const CPU = +bayrak('cpu', 4);
 const jsonYol = bayrak('json');
+const SAHNE = bayrak('sahne'); // ada göre süz (ör. sekme)
+const EK_CSS = bayrak('css'); // karşılaştırma için sayfaya eklenen CSS
 const t = await tarayiciAc({ kok: kok ? resolve(kok) : KOK });
 const { js, git, cdp } = t;
 await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -40,6 +42,7 @@ const BITIR = `window.__o.c = false; await new Promise((r) => setTimeout(r, 60))
     kare: k.length, dusen: k.filter((x) => x > 25).length, cls: +o.cls.toFixed(4) };`;
 
 async function sahne(ad, hazirla, eylem, ms = 900) {
+  if (SAHNE && !ad.includes(SAHNE)) return null;
   const l = [];
   for (let i = 0; i < TEKRAR; i++) {
     await hazirla?.();
@@ -65,6 +68,7 @@ await git('/?o=' + Date.now() + '#/bugun');
 await js(`const M = await import('/js/mebraTop.js'); for (let i = 0; i < 150 && (M.T.durum !== 'kose' || M.T.mesgul); i++) await new Promise((r) => setTimeout(r, 100)); return true;`);
 // Bütün ekranlar bir kez (modüller önbellekte; ölçülen çizim ve hareket)
 for (const h of ['#/ogunler', '#/ilerleme', '#/vucut', '#/bugun']) { await hash(h); await bekle(700); }
+if (EK_CSS) await js(`const s = document.createElement('style'); s.textContent = ${JSON.stringify(EK_CSS)}; document.head.append(s); return true;`);
 await cdp('Emulation.setCPUThrottlingRate', { rate: CPU });
 console.log(`Akıcılık · CPU ×${CPU} · ${TEKRAR} tekrarın ortancası · ${kok || 'bu kopya'}`);
 const S = [];
@@ -82,4 +86,5 @@ S.push(await sahne('Mebran sohbet açılış', async () => { await hash('#/bugun
 S.push(await sahne('Mebran sohbet kapanış', async () => { await js(`(await import('/js/mebraTop.js')).sohbetiAc(); return true;`); await bekle(1800); }, () => js(`document.querySelector('.mb-sohbet [data-kapat]')?.click(); return true;`), 1200));
 await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
 await t.kapat();
-if (jsonYol) await writeFile(jsonYol, JSON.stringify({ kok: kok || '.', cpu: CPU, tekrar: TEKRAR, sahneler: S }, null, 1));
+if (jsonYol) await writeFile(jsonYol, JSON.stringify({ kok: kok || '.', cpu: CPU, tekrar: TEKRAR, sahneler: S.filter(Boolean) }, null, 1));
+process.exit(0); // tarayıcı kapanışı bazen beklemede kalıyor
