@@ -180,7 +180,7 @@ export function render(kok) {
         ${!liste.length ? hizliCipler(tarih, o.id) : ''}
         ${liste.length ? `<div class="liste ok-liste">${liste.map((x) => `
           <button class="liste-ogesi" data-kayit="${x.id}" data-ogun="${o.id}">${satirFoto(x)}
-            <span class="esnek"><b>${esc(x.ad)}</b><span>${x.por === 'hızlı' ? 'Hızlı kalori' : x.por === 'gram' ? `${sayi(x.g)} g` : `${porYaz(x.mik, x.por)}, ${sayi(x.g)} g`}</span></span>
+            <span class="esnek"><b>${esc(x.ad)}</b><span>${x.por === 'hızlı' ? 'Hızlı kalori' : x.por === 'gram' ? `${sayi(x.g)} g` : porYaz(x.mik, x.por)}</span></span>
             <span class="sag-deger">${sayi(x.k)}<span class="birim">kcal</span></span>
           </button>`).join('')}</div>` : ''}
         ${/* Diyetisyen denetimi: ana öğünde tabak modeli (yarım sebze, çeyrek protein, çeyrek tahıl) */ ''}

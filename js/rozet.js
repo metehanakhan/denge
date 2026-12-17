@@ -108,11 +108,12 @@ export function rozetAc(id) {
 }
 
 // K8 metin diyeti: İlerleme'de son kazanılan rozetler (Z2 Özet: 3), yer kalırsa en yakın rozetler; tamamı "Tümü" penceresinde
-const rozetOge = (r) => `
+// kisa (İlerleme rafı): kazanılan rozette tarih yazısı yok (metin standardı, 18 Aralık; tarih "Tümü" penceresinde)
+const rozetOge = (r, kisa = false) => `
         <div class="rozet-oge ${r.kazanildi ? 'kazanildi' : ''}" title="${esc(r.aciklama)}">
           <div class="rozet-daire" style="--o:${Math.round(r.oran * 100)}">${ikon(r.ikon)}</div>
           <b>${esc(r.ad)}</b>
-          <span>${r.kazanildi ? (r.tarih ? tarihYaz(r.tarih, true) : 'Kazanıldı') : esc(r.metin)}</span>
+          ${kisa && r.kazanildi ? '' : `<span>${r.kazanildi ? (r.tarih ? tarihYaz(r.tarih, true) : 'Kazanıldı') : esc(r.metin)}</span>`}
         </div>`;
 export function rozetRafi({ son: sonSayi = 2 } = {}) {
   const l = rozetDurumu();
@@ -122,10 +123,10 @@ export function rozetRafi({ son: sonSayi = 2 } = {}) {
   return `
     <section class="kart genis" data-tur="rozet">
       <div class="kart-bas">${ikon('yildiz')}<h2>Rozetler</h2><button class="metin-dugme sag" data-rozet-tum>Tümü, ${kazanilan.length}/${l.length}</button></div>
-      <div class="rozet-raf kisa">${[...son, ...yakin].map(rozetOge).join('')}</div>
+      <div class="rozet-raf kisa">${[...son, ...yakin].map((r) => rozetOge(r, true)).join('')}</div>
     </section>`;
 }
 export function rozetlerAc() {
   const l = rozetDurumu();
-  sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`, icerik: `<div class="rozet-raf">${l.map(rozetOge).join('')}</div><button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>` });
+  sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`, icerik: `<div class="rozet-raf">${l.map((r) => rozetOge(r)).join('')}</div><button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>` });
 }

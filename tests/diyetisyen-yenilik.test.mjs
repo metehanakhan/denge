@@ -43,7 +43,7 @@ test('tabak: ana öğünde sebze yarım, protein yeterli, tahıl dörtte bir ise
   // Sebze var, protein az: protein önerisi; kahvaltıda kahvaltı dili
   const az = B.tabakDurumu([kalem('roka-salatasi', 160), kalem('beyaz-ekmek', 40)], 'kahvalti', 30);
   assert.equal(az.oneri.kod, 'protein');
-  assert.match(az.oneri.metin, /yumurta/);
+  assert.match(az.oneri.metin, /Yumurta/);
   // Ara öğün ve tek çay tabak değildir
   assert.equal(B.tabakDurumu(DENGELI_AKSAM(), 'ara', 20), null);
   assert.equal(B.tabakDurumu([kalem('elma', 120)], 'ogle', 40), null);
@@ -138,13 +138,14 @@ test('uyku ve tartı: 3 geceden azında kart yok; kısa geceler ve fark doğru, 
   const k = U.uykuTartiKarti(v);
   dilTemiz(k);
   assert.match(k, /Uyku ve tartı/);
-  assert.match(U.uykuTartiOnerisi(v), /su ve iştah/);
-  assert.match(U.uykuTartiOnerisi(v), /yağ değil/);
+  assert.match(U.uykuTartiOnerisi(v), /çoğu su, yağ değil/);
+  assert.ok(U.uykuTartiOnerisi(v).split(/\s+/).length <= 12, 'tek kısa cümle');
+  assert.match(k, /data-mebran-sor="Uyku kiloyu nasıl etkiler\?"/);
   // Tartısız uyku: karşılaştırma yok, gece sayısıyla öneri
   store.guncelle((s) => { s.tarti = []; });
   const v2 = U.uykuTartiVerisi(store.get(), bugun);
   assert.equal(v2.fark, null);
-  assert.match(U.uykuTartiOnerisi(v2), /4 tanesi 7 saatin altında/);
+  assert.match(U.uykuTartiOnerisi(v2), /^4 gece 7 saatin altında/);
   dilTemiz(U.uykuTartiKarti(v2));
 });
 

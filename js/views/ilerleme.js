@@ -33,7 +33,7 @@ let tumListe = false;
 let tumNsv = false;
 let tumOlcuRozet = false; // Z2 / Ö-07: ölçü değişim rozetinde bütün bölgeler
 const TARTI_KISA = 10;
-const NSV_KISA = 3;
+const NSV_KISA = 2; // metin standardı (18 Aralık): önce 2 satır, tamamı "Tümü" ile
 // K8 metin diyeti: ayrıntı kartları (çay ve ekmek, ölçü değişimi, tartı geçmişi) kapalı gelir; açılanlar oturum boyunca açık kalır
 const acikAyrinti = new Set();
 function ayrintiKart(id, { ikonAd = '', baslik, deger = '', sinif = '', veri = '' }, govde) {
@@ -140,7 +140,7 @@ export function render(kok) {
         ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
   } else {
-    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? `Hedefin ${sayi(pl.hedef)} kcal, bu harcamaya göre.` : pl.tdeeKaynak === 'karma' ? `Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal.` : 'Hedef şimdilik formülle hesaplanıyor.';
+    const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? '' : pl.tdeeKaynak === 'karma' ? `Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal.` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>
@@ -160,9 +160,9 @@ export function render(kok) {
       <div class="kart-bas">${ikon('adim')}<h2>Hareket</h2></div>
       ${dolu.length ? `
         <div class="hr-ust"><b class="hr-sayi">${sayi(buH.ort || gecenH.ort)}<span class="birim">adım/gün</span></b>
-          ${buH.gun && gecenH.gun ? `<span class="degisim ${buH.ort >= gecenH.ort ? 'iyi' : 'ikincil'}">${isaretli(buH.ort - gecenH.ort, sayi)} geçen haftaya göre</span>` : ''}</div>
+          ${buH.gun && gecenH.gun ? `<span class="degisim ${buH.ort >= gecenH.ort ? 'iyi' : 'ikincil'}">${isaretli(buH.ort - gecenH.ort, sayi)} geçen haftadan</span>` : ''}</div>
         <div class="g-cizim" data-hareket-grafik></div>
-        ${gunluk ? lejant([{ tur: 'kesikli', ad: `Hedef ${sayi(ah.hedef)}` }]) : lejant([{ tur: 'kutu', ad: `Kutu boyu hedef: ${sayi(ah.hedef)} adım` }])}`
+        ${gunluk ? lejant([{ tur: 'kesikli', ad: `Hedef ${sayi(ah.hedef)}` }]) : lejant([{ tur: 'kutu', ad: `Hedef ${sayi(ah.hedef)} adım` }])}`
         : `<p class="ikincil">Saatini bağla ya da adımını gir; ortalaman burada.</p>
            <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-hikaye="rehber-saat">${ikon('saat', 'k')} Saatini bağla</button>`}
     </section>`;
@@ -183,10 +183,10 @@ export function render(kok) {
   const kalIlkHafta = !kayit && ogrenmeHaftasi(bugun);
   const kaloriKart = `
     <section class="kart genis g-kart" data-tur="kalori"${kalIlkHafta ? ' data-ilk-hafta' : ''}>
-      ${grafikBasi({ baslik: 'Kalori', donem: kalGun.length ? `son ${kalGun.length} gün` : '', deger: kalOrt != null ? sayi(kalOrt) : '—', birim: 'kcal', aciklama: 'günlük ortalama',
+      ${grafikBasi({ baslik: 'Kalori', donem: kalGun.length ? `son ${kalGun.length} gün` : '', deger: kalOrt != null ? sayi(kalOrt) : '—', birim: 'kcal', aciklama: 'günlük ort.',
         ...(kayit ? { durum: `Harcaman ≈${sayi(pl.hedef)} kcal`, durumRenk: 'metin' } : kalIlkHafta ? { durum: `Hedef 2. haftada (≈${sayi(pl.hedef)})`, durumRenk: 'metin' } : { durum: `Hedef ${sayi(pl.hedef)} kcal`, durumRenk: 'aralik' }) })}
       <div class="g-cizim" data-kalori-grafik></div>
-      ${kayit || kalIlkHafta ? '' : gunDagilimi({ degerler: kalGun.map((x) => x.y), alt: kBant.alt, ust: kBant.ust })}
+      ${kayit || kalIlkHafta ? '' : gunDagilimi({ degerler: kalGun.map((x) => x.y), alt: kBant.alt, ust: kBant.ust, baslik: '' })}
       ${kalGun.length >= 2 ? degerlerBag() : ''}
     </section>`;
 
@@ -220,15 +220,14 @@ export function render(kok) {
 
   // Kilo dışı ilerleme (form testi + bel) ve kas koruma
   const ff = formFarki(s);
-  const { son: sonOl, ilk: ilkOl } = sonOlcumler();
   // Sıra 0b (H2): hamilelikte bel değişimi ilerleme ölçütü değil; kayıt modunda bel satırı yok
-  const belFark = !kayit && sonOl.bel != null && ilkOl.bel != null ? sonOl.bel - ilkOl.bel : null;
   const fz = formZamani(s);
   const nd = nabizDususu(s, bugun);
   const nsvSatir = (ad, ilk, son, fark, birim, iyi) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${ondalik(ilk)} – ${ondalik(son)} ${birim}</span></span><span class="sag-deger ${iyi ? 'iyi' : iyi === false ? 'uyari' : ''}">${isaretli(fark)}${birim ? `<span class="birim">${birim}</span>` : ''}</span></div>`;
-  // K8: önce 3 satır (bel ve en son form testi), tamamı "Tümü" ile
+  // K8: önce NSV_KISA satır (en son form testi), tamamı "Tümü" ile
   // Z2 (Sıra 0 kuralı): kayıt modunda bel ölçütü yok; hamilelikte bel büyümesi beklenir, "iyi / uyarı" rengi yanlış olur
-  const nsvSatirlar = [...(belFark && !kayit ? [nsvSatir('Bel', ilkOl.bel, sonOl.bel, belFark, 'cm', belFark < 0)] : []), ...(ff || []).map((f) => nsvSatir(f.ad, f.ilk, f.son, f.fark, f.birim, f.iyi))];
+  // Metin standardı (18 Aralık): bel satırı aynı sekmedeki "İlk ölçümden bu yana" kartında; burada tekrar edilmez
+  const nsvSatirlar = (ff || []).map((f) => nsvSatir(f.ad, f.ilk, f.son, f.fark, f.birim, f.iyi));
   const nsvKart = `
     <section class="kart" data-tur="nsv">
       <div class="kart-bas">${ikon('yildiz')}<h2>Kilo dışı ilerleme</h2></div>

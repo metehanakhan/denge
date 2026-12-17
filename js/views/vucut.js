@@ -231,7 +231,7 @@ export function render(kok) {
   // Alt satır: ilk ölçüden beri toplam incelme (varsa), yoksa süre.
   const toplamIncelme = kayitSay >= 2 && ilkKayit ? BOLGELER.reduce((a, r) => a + (son[r.id] != null && ilk[r.id] != null && ['bel', 'karin', 'kalca', 'gogus', 'uyluk', 'kol', 'boyun'].includes(r.id) ? ilk[r.id] - son[r.id] : 0), 0) : 0;
   const ogBaslik = gunFark == null ? 'İlk ölçü günün' : kalanGun === 0 ? 'Bugün ölçü günü' : vakit ? 'Ölçü günü geldi' : kalanGun ? `Ölçü günü ${kalanGun} gün sonra` : 'Ölçü günü';
-  const ogAlt = toplamIncelme > 0 ? `İlk ölçünden beri <b>${ondalik(toplamIncelme)}<span class="birim">cm</span></b> inceldin` : vakit ? '4 temel ölçü, yaklaşık 5 dakika' : '';
+  const ogAlt = toplamIncelme > 0 ? `Toplam <b>${ondalik(toplamIncelme)}<span class="birim">cm</span></b> inceldin` : vakit ? '4 ölçü, 5 dakika' : '';
   // 119/olcum: sıradaki ölçü gününe geri sayım halkası (14 günlük döngü dolar; vakit gelince tam ve parlak)
   const halkaOran = vakit ? 1 : kalanGun != null ? Math.max(0.04, Math.min(1, 1 - kalanGun / OLCU_ARALIK)) : 0;
   const sayac = `<span class="olc-sayac${vakit ? ' vakit' : ''}" style="--oran:${halkaOran.toFixed(3)}" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="iz" cx="24" cy="24" r="20"/><circle class="dolu" cx="24" cy="24" r="20" pathLength="100"/></svg>${vakit || kalanGun == null ? ikon('mezura') : `<b>${kalanGun}<span class="birim">gün</span></b>`}</span>`;

@@ -4883,7 +4883,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ces-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
 .ces-grup { display: grid; gap: 2px; padding: 9px 10px; border-radius: 14px; background: rgb(var(--k-metin) / .04); border: 1px dashed rgb(var(--k-metin) / .16); min-width: 0; }
 .ces-grup b { font-size: .8125rem; font-weight: 600; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ces-grup small { font-size: var(--y-12); color: var(--metin-2); }
+.ces-gun { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 3px; }
+.ces-gun i { height: 4px; border-radius: 2px; background: rgb(var(--k-metin) / .12); }
+.ces-gun i.d { background: var(--iyi); }
 .ces-grup.var { background: color-mix(in srgb, var(--iyi) 12%, transparent); border: 1px solid color-mix(in srgb, var(--iyi) 30%, transparent); }
 .ces-grup.var b { color: var(--metin); }
 .uyku-tarti-kart { --ut-yeterli: color-mix(in srgb, var(--su) 62%, var(--protein)); --ut-kisa: var(--uyari); }
@@ -4894,10 +4896,6 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ut-cubuklar i { display: block; min-height: 4px; border-radius: 6px 6px 2px 2px; background: var(--ut-yeterli); opacity: .85; }
 .ut-cubuklar i.kisa { background: var(--ut-kisa); }
 .ut-cubuklar i.tartili { opacity: 1; box-shadow: inset 0 3px 0 rgb(255 255 255 / .28); }
-.ut-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: var(--y-12); color: var(--metin-2); }
-.ut-l::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; background: var(--ut-yeterli); }
-.ut-l.kisa::before { background: var(--ut-kisa); }
-.ut-l.cizgi::before { width: 12px; height: 0; border-top: 1.5px dashed rgb(var(--k-metin) / .5); background: none; vertical-align: 3px; border-radius: 0; }
 .ut-kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .ut-kutu { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ut-yeterli) 12%, transparent); }
 .ut-kutu.kisa { background: color-mix(in srgb, var(--ut-kisa) 13%, transparent); }

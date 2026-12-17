@@ -77,9 +77,9 @@ export function tabakDurumu(liste, ogun, pPay) {
   const sebze = Math.min(1, sebzeP / KALITE.sebzeOgun[ogun]);
   const protein = pPay > 0 ? Math.min(1, p / pPay) : 1;
   const tahil = Math.min(1, tahilPay / 0.3);
-  const oneri = sebze < 0.5 ? { kod: 'sebze', metin: ogun === 'kahvalti' ? 'Yanına domates, salatalık ya da yeşillik ekle' : 'Tabağın yarısını sebze yap: salata ya da zeytinyağlı' }
-    : protein < KALITE.proteinEsik ? { kod: 'protein', metin: ogun === 'kahvalti' ? 'Protein ekle: yumurta, peynir ya da yoğurt' : 'Protein ekle: yoğurt, yumurta, baklagil ya da et' }
-      : tahilPay > KALITE.tahilFazla ? { kod: 'tahil', metin: 'Ekmek ve pilavı tabağın dörtte birine indir' }
+  const oneri = sebze < 0.5 ? { kod: 'sebze', metin: ogun === 'kahvalti' ? 'Domates, salatalık ya da yeşillik ekle' : 'Tabağın yarısı sebze olsun' }
+    : protein < KALITE.proteinEsik ? { kod: 'protein', metin: ogun === 'kahvalti' ? 'Yumurta, peynir ya da yoğurt ekle' : 'Avuç içi protein ekle' }
+      : tahilPay > KALITE.tahilFazla ? { kod: 'tahil', metin: 'Ekmek ve pilavı çeyreğe indir' }
         : { kod: 'dengeli', metin: 'Dengeli tabak' };
   return { sebze, protein, tahil, tahilPay, p, sebzeP, sebzeG: sebzeP * SAYAC.sebzePorsiyonG, tahilG, oneri };
 }
@@ -125,7 +125,8 @@ export function tabakOnerisi(q) {
   if (q.tabakSay && q.dengeli / q.tabakSay < 0.7) {
     const en = Object.entries(q.eksik || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
     const ne = { sebze: 'tabağın yarısı sebze olsun', protein: 'her öğüne avuç içi protein ekle', tahil: 'ekmek ve pilavı çeyreğe indir' }[en];
-    return `${q.tabakSay} öğünden ${q.dengeli} tanesi dengeli${ne ? `; ${ne}` : ''}.`;
+    // Dengeli öğün sayısı kartın başlığında; cümle yalnız yapılacak olanı söyler
+    return ne ? `${ne[0].toLocaleUpperCase('tr')}${ne.slice(1)}.` : `${q.tabakSay} öğünden ${q.dengeli} tanesi dengeli.`;
   }
   return 'Tabağın dengeli; böyle devam.';
 }
@@ -220,25 +221,20 @@ const bolumEtiketi = (b, t) => {
   return `<div class="tbk-etiket tbk-${b.id}${d < b.esik ? ' eksik' : ''}"><span class="tbk-ad">${b.ad}</span><b>%${yuzde(d)}</b><small${fazla ? ' class="tbk-fazla"' : ''}>${fazla ? 'fazla' : gr}</small></div>`;
 };
 const tabakBasligi = (sag = '') => `<div class="kart-bas"><h2><button type="button" class="kart-bas-dugme tbk-sor" data-mebran-sor="Tabak dengesi ne?" aria-label="Tabağın dengesi. Asistana sor: Tabak dengesi ne?">Tabağın dengesi<span class="tbk-soru" aria-hidden="true">?</span></button></h2>${sag}</div>`;
-// İlerleme > Beslenme: "Tabağın dengesi" (ana öğünlerin ortalama tabağı; sebze-meyve, lif, dengeli öğün; tek öneri)
+// İlerleme > Beslenme: "Tabağın dengesi" (ana öğünlerin ortalama tabağı, dengeli öğün sayısı, tek öneri; sebze-meyve ve lif
+// önerinin içinde söylenir: metin standardı, 18 Aralık)
 export function tabakKarti(q) {
   if (!q.yeterli) return `<section class="kart genis tabak-kart bos" data-tur="tabak">
       ${tabakBasligi()}
       <div class="tbk-sahne">${fotoKatmani(null, 'Örnek tabak: yarısı salata, çeyreği ızgara tavuk, çeyreği pilav')}</div>
       <p class="tk-oneri">Yarısı sebze, çeyreği protein, çeyreği tahıl. ${KALITE.enAzGun} gün yazınca senin tabağın.</p>
     </section>`;
-  const sat = (sinif, ad, deger, oran) => `<div class="tk-satir ${sinif}"><span class="tk-nokta"></span><span class="esnek">${ad}</span><b>${deger}</b><i class="tk-cubuk"><i style="width:${yuzde(oran)}%"></i></i></div>`;
   const t = q.tabak || { sebze: 0, protein: 0, tahil: 0 };
   return `<section class="kart genis tabak-kart" data-tur="tabak">
-      ${tabakBasligi(`<span class="sag ikincil kucuk">son ${q.gun} gün</span>`)}
+      ${tabakBasligi(`<span class="sag ikincil kucuk">${q.dengeli}/${q.tabakSay} dengeli öğün</span>`)}
       <div class="tbk-sahne" role="img" aria-label="${esc(`Ana öğünlerin ortalaması: sebze yarım tabağın %${yuzde(t.sebze)}'i, protein öğün payının %${yuzde(t.protein)}'i, tahıl çeyrek tabağın %${yuzde(t.tahil)}'i`)}">
         ${fotoKatmani(t, '')}
         <div class="tbk-etiketler">${TABAK_BOLUM.map((b) => bolumEtiketi(b, t)).join('')}</div>
-      </div>
-      <div class="tk-satirlar">
-        ${sat('sebze', 'Sebze ve meyve', `${ondalik(q.sebze ?? 0)}<small>/${KALITE.sebzeGun} porsiyon</small>`, (q.sebze ?? 0) / KALITE.sebzeGun)}
-        ${sat('lif', 'Lif', `${sayi(q.lif ?? 0)}<small>/${sayi(q.lifHedef)} g</small>`, (q.lif ?? 0) / q.lifHedef)}
-        ${sat('dengeli', 'Dengeli öğün', `${q.dengeli}<small>/${q.tabakSay}</small>`, q.tabakSay ? q.dengeli / q.tabakSay : 0)}
       </div>
       <p class="tk-oneri">${esc(tabakOnerisi(q))}</p>
     </section>`;
@@ -263,7 +259,7 @@ export function cesitlilikKarti(q) {
   if (!q.yeterli) return '';
   return `<section class="kart genis cesit-kart" data-tur="cesitlilik">
       <div class="kart-bas"><h2>Besin çeşitliliği</h2><span class="sag ces-sayi"><b>${q.grupSay}</b>/${GRUPLAR.length} grup</span></div>
-      <div class="ces-izgara">${GRUPLAR.map((g) => { const n = q.grupGun[g.id]; return `<span class="ces-grup${n ? ' var' : ''}" data-grup="${g.id}"><b>${g.ad}</b><small>${n ? `${n} gün` : 'yok'}</small></span>`; }).join('')}</div>
+      <div class="ces-izgara">${GRUPLAR.map((g) => { const n = q.grupGun[g.id] || 0; return `<span class="ces-grup${n ? ' var' : ''}" data-grup="${g.id}" role="img" aria-label="${esc(`${g.ad}: ${n ? `${n} gün` : 'yok'}`)}"><b aria-hidden="true">${g.ad}</b><i class="ces-gun" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i${i < n ? ' class="d"' : ''}></i>`).join('')}</i></span>`; }).join('')}</div>
       <p class="tk-oneri">${esc(cesitlilikOnerisi(q))}</p>
     </section>`;
 }

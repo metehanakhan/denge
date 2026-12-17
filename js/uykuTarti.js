@@ -32,10 +32,10 @@ export function uykuTartiVerisi(s = store.get(), bugun = anahtar()) {
 
 export function uykuTartiOnerisi(v) {
   if (!v) return null;
-  if (v.fark != null && v.fark >= UYKU_TARTI.belirgin) return `Kısa gecelerden sonra tartı ortalama ${ondalik(v.fark)} kg daha yüksek. Bu çoğunlukla su ve iştahtır, yağ değil; ${UYKU_BANDI.alt} saat uyumak tartıyı da sakinleştirir.`;
-  if (v.fark != null) return 'Uyku süren tartını belirgin oynatmıyor. Yine de 7 saatin altındaki gecelerde iştah artar; akşam ekranı erken kapat.';
-  if (!v.kisaGece) return `Son ${v.geceler.length} gecenin hepsi ${UYKU_BANDI.alt} saat ve üstü; uyku diyetinin parçası, böyle devam.`;
-  return `${v.geceler.length} gecenin ${v.kisaGece} tanesi ${UYKU_BANDI.alt} saatin altında. Kısa gecelerden sonra iştah artar; yatış saatini 30 dakika öne al.`;
+  if (v.fark != null && v.fark >= UYKU_TARTI.belirgin) return `Kısa geceden sonra tartı ${ondalik(v.fark)} kg yüksek; çoğu su, yağ değil.`;
+  if (v.fark != null) return 'Uyku süren tartını belirgin oynatmıyor.';
+  if (!v.kisaGece) return `${v.geceler.length} gecenin hepsi ${UYKU_BANDI.alt} saat ve üstü; böyle devam.`;
+  return `${v.kisaGece} gece ${UYKU_BANDI.alt} saatin altında; yatışı 30 dakika öne al.`;
 }
 
 // Kart: ortalama uyku, son 14 gecenin çubukları (7 saat çizgisi), iki karşılaştırma kutusu, tek öneri
@@ -47,13 +47,12 @@ export function uykuTartiKarti(v) {
   // Mutlak sapma hızlı kayıpta trendin gerisinde kaldığı için yanıltır; yalnız iki grubun farkı gösterilir
   const kutu = (sinif, ad, deger, alt) => `<div class="ut-kutu ${sinif}"><span>${ad}</span><b>${deger}</b><small>${alt}</small></div>`;
   return `<section class="kart genis uyku-tarti-kart" data-tur="uykuTarti">
-      <div class="kart-bas"><h2>Uyku ve tartı</h2><span class="sag ut-ort"><b>${ondalik(v.ort)}</b> saat ortalama</span></div>
+      <div class="kart-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Uyku kiloyu nasıl etkiler?" aria-label="Uyku ve tartı. Asistana sor: Uyku kiloyu nasıl etkiler?">Uyku ve tartı<span class="tbk-soru" aria-hidden="true">?</span></button></h2><span class="sag ut-ort"><b>${ondalik(v.ort)}</b> saat ort.</span></div>
       <div class="ut-cubuklar" role="img" aria-label="${esc(`Son ${son.length} gecenin uykusu: ${son.map((g) => `${ondalik(g.saat)} saat`).join(', ')}`)}" style="--ut-cizgi:${yuz(UYKU_BANDI.alt)}">
         ${son.map((g) => `<i class="${g.kisa ? 'kisa' : ''}${g.sapma != null ? ' tartili' : ''}" style="height:${yuz(g.saat)}"></i>`).join('')}
       </div>
-      <div class="ut-lejant" aria-hidden="true"><span class="ut-l kisa">${UYKU_BANDI.alt} saatten az</span><span class="ut-l">${UYKU_BANDI.alt} saat ve üstü</span><span class="ut-l cizgi">${UYKU_BANDI.alt} saat</span></div>
-      <div class="ut-kutular">${kutu('kisa', 'Kısa gece', `${v.kisaGece}<small>/${v.geceler.length}</small>`, `${UYKU_BANDI.alt} saatten az`)}${kutu('', 'Kısa geceden sonraki sabah',
-        v.fark != null ? `${isaretli(v.fark)}<small> kg</small>` : '–', v.fark != null ? 'yeterli uykuya göre tartı' : 'karşılaştırma için az sabah')}</div>
+      <div class="ut-kutular">${kutu('kisa', 'Kısa gece', `${v.kisaGece}<small>/${v.geceler.length}</small>`, `${UYKU_BANDI.alt} saatten az`)}${kutu('', 'Ertesi sabah',
+        v.fark != null ? `${isaretli(v.fark)}<small> kg</small>` : '–', v.fark != null ? 'tartı farkı' : 'az veri')}</div>
       <p class="tk-oneri">${esc(uykuTartiOnerisi(v))}</p>
     </section>`;
 }

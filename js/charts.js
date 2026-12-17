@@ -249,9 +249,9 @@ export function gunDagilimi({ degerler, alt, ust, birim = 'kcal', baslik = null,
   if (!top) return '';
   const satir = (b, aralik) => `<div class="g-dag-satir"><i style="background:${RENK[b]}"></i><span class="g-dag-ad">${adlar[b]}</span><span class="g-dag-aralik">${aralik}</span><b>${n[b]} gün</b></div>`;
   return `<div class="g-dagilim">
-    <div class="g-dag-baslik">${baslik || `${top} günün dağılımı`}</div>
+    ${baslik === '' ? '' : `<div class="g-dag-baslik">${baslik || `${top} günün dağılımı`}</div>`}
     <div class="g-dag-serit" role="img" aria-label="${n.alt} gün altında, ${n.aralik} gün hedefte, ${n.ust} gün üstünde">${['alt', 'aralik', 'ust'].filter((b) => n[b]).map((b) => `<span style="flex:${n[b]};background:${RENK[b]}"></span>`).join('')}</div>
-    ${satir('alt', `${sayiYaz(alt)} altı ${birim}`)}${satir('aralik', `${sayiYaz(alt)} – ${sayiYaz(ust)} ${birim}`)}${satir('ust', `${sayiYaz(ust)} üstü ${birim}`)}
+    ${satir('alt', '')}${satir('aralik', `${sayiYaz(alt)} – ${sayiYaz(ust)} ${birim}`)}${satir('ust', '')}
   </div>`;
 }
 

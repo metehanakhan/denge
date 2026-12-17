@@ -154,7 +154,7 @@ test('"Bu hafta" üç kutu: kayıt günü 7 günden, ortalamalar biten günlerde
   assert.equal(Math.round(v.kalori), Math.round(biten.reduce((a, b) => a + b) / 6));
   assert.equal(v.adimGun, 6);
   const h = S.buHaftaKarti(v);
-  assert.match(h, /Ortalama kalori[\s\S]*kcal[\s\S]*Ortalama adım[\s\S]*adım[\s\S]*Kayıt günü[\s\S]*7\/7<small>gün/);
+  assert.match(h, /Kalori ort\.[\s\S]*kcal[\s\S]*Adım ort\.[\s\S]*adım[\s\S]*Kayıt günü[\s\S]*7\/7<small>gün/);
   assert.match(h, /data-hafta-paylas/);
   assert.doesNotMatch(S.buHaftaKarti(v, { paylas: false }), /data-hafta-paylas/);
   // Bugün tamamlanınca ortalamaya girer
