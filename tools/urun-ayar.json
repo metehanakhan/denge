@@ -1694,6 +1694,65 @@
       "lisans": "CC BY-SA 4.0",
       "mod": "nesne",
       "alt": "Sarı kuru erik, tek ürün"
+    },
+    {
+      "id": "meyve-salatasi",
+      "kaynak": "commons-by-carlos-barretta-stk-002058-11100618293-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg",
+      "foto": "Zé Carlos Barretta from São Paulo, Brasil",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Cam kâsede meyve salatası, tek ürün",
+      "model": "birefnet-general-lite",
+      "tek": true
+    },
+    {
+      "id": "smoothie-cilek-muz",
+      "kaynak": "commons-cafe-tiramisu-6832292244-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg",
+      "foto": "Mack Male from Edmonton, AB, Canada",
+      "lisans": "CC BY-SA 2.0",
+      "mod": "nesne",
+      "alt": "Bardakta pembe meyveli smoothie, tek ürün",
+      "model": "birefnet-general-lite",
+      "tek": true
+    },
+    {
+      "id": "brownie",
+      "kaynak": "commons-brownie-1-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg",
+      "foto": "Renee Comet (Photographer)",
+      "lisans": "Kamu malı",
+      "mod": "nesne",
+      "alt": "Bir dilim brownie, tek ürün"
+    },
+    {
+      "id": "muffin-cikolatali",
+      "kaynak": "commons-02116jfmuffins-in-philippinesfvf-06-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg",
+      "foto": "Judgefloro",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Çikolatalı muffin, tek ürün"
+    },
+    {
+      "id": "muffin-yabanmersini",
+      "kaynak": "commons-2021-03-23-14-11-38-blueberry-muffin-from-costco-in-the-dull",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:2021-03-23_14_11_38_Blueberry_muffin_from_Costco_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg",
+      "foto": "Famartin",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Yaban mersinli muffin, tek ürün"
+    },
+    {
+      "id": "kruvasan-cikolatali",
+      "kaynak": "commons-00-croissant-yum-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg",
+      "foto": "Mark Mitchell",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Tabakta kruvasan, tek ürün",
+      "tek": true
     }
   ]
 }

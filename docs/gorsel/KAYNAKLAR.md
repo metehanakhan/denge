@@ -686,4 +686,10 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/dut-pestili.webp` | `dut-pestili` | https://commons.wikimedia.org/wiki/File:Artvin-organik-urunleri-pestil-dogal-.jpg | Artvinorganikurunleri | CC BY-SA 4.0 | Dut pestili, tek ürün |
 | `img/yemek/kuru-ananas.webp` | `kuru-ananas` | https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg | Sebastian Koppehel | CC BY 4.0 | Kuru ananas halkaları, tek ürün |
 | `img/yemek/kuru-visne.webp` | `kuru-visne` | https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG | Geoff | CC BY-SA 3.0 | Tabakta kuru vişne, tek ürün |
+| `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta from São Paulo, Brasil | CC BY 2.0 | Cam kâsede meyve salatası, tek ürün |
+| `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg | Mack Male from Edmonton, AB, Canada | CC BY-SA 2.0 | Bardakta pembe meyveli smoothie, tek ürün |
+| `img/yemek/brownie.webp` | `brownie` | https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg | Renee Comet (Photographer) | Kamu malı | Bir dilim brownie, tek ürün |
+| `img/yemek/muffin-cikolatali.webp` | `muffin-cikolatali` | https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg | Judgefloro | CC0 | Çikolatalı muffin, tek ürün |
+| `img/yemek/muffin-yabanmersini.webp` | `muffin-yabanmersini` | https://commons.wikimedia.org/wiki/File:2021-03-23_14_11_38_Blueberry_muffin_from_Costco_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Yaban mersinli muffin, tek ürün |
+| `img/yemek/kruvasan-cikolatali.webp` | `kruvasan-cikolatali` | https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg | Mark Mitchell | CC BY 2.0 | Tabakta kruvasan, tek ürün |
 <!-- 120/tatli-meyve son -->

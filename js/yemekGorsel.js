@@ -518,6 +518,12 @@ export const YEMEK_GORSELLERI = {
   'dut-pestili': { alt: 'Dut pestili, tek ürün', foto: 'Artvinorganikurunleri', lisans: 'CC BY-SA 4.0', urun: true },
   'kuru-ananas': { alt: 'Kuru ananas halkaları, tek ürün', foto: 'Sebastian Koppehel', lisans: 'CC BY 4.0', urun: true },
   'kuru-visne': { alt: 'Tabakta kuru vişne, tek ürün', foto: 'Geoff', lisans: 'CC BY-SA 3.0', urun: true },
+  'meyve-salatasi': { alt: 'Cam kâsede meyve salatası, tek ürün', foto: 'Zé Carlos Barretta from São Paulo, Brasil', lisans: 'CC BY 2.0', urun: true },
+  'smoothie-cilek-muz': { alt: 'Bardakta pembe meyveli smoothie, tek ürün', foto: 'Mack Male from Edmonton, AB, Canada', lisans: 'CC BY-SA 2.0', urun: true, temsili: true },
+  brownie: { alt: 'Bir dilim brownie, tek ürün', foto: 'Renee Comet (Photographer)', lisans: 'Kamu malı', urun: true },
+  'muffin-cikolatali': { alt: 'Çikolatalı muffin, tek ürün', foto: 'Judgefloro', lisans: 'CC0', urun: true },
+  'muffin-yabanmersini': { alt: 'Yaban mersinli muffin, tek ürün', foto: 'Famartin', lisans: 'CC BY-SA 4.0', urun: true },
+  'kruvasan-cikolatali': { alt: 'Tabakta kruvasan, tek ürün', foto: 'Mark Mitchell', lisans: 'CC BY 2.0', urun: true, temsili: true },
   // 120/tatli-meyve son
 };
 
