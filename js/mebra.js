@@ -35,6 +35,7 @@ import * as D from './mebraDiyetisyen.js'; // ==== 118/diyetisyen ==== tanışma
 import * as P from './mebraPlan.js'; // ==== 119/mebran-plan ==== plan koçu, rutin kurma görüşmesi, yoğun mod teklifi
 import './mebraPlanBilgi.js'; // 119/mebran-plan: plan koçunun öğretici konuları (bilgi bankasına eklenir)
 import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
+import * as U from './mebraUrun.js'; // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
 // ==== /118/saglik ====
 
 export { ASISTAN_ADI };
@@ -58,7 +59,7 @@ const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr')
 // Alanlar: arayüz ve testler için (her niyetin hangi aileden olduğu)
 export const ALAN = {
   bugunNe: 'bugun', kalanKalori: 'bugun', nedenOneri: 'bugun', su: 'bugun', ogunDurum: 'bugun',
-  yazKayit: 'yemek', disarida: 'yemek', disaridaSecim: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
+  yazKayit: 'yemek', disarida: 'yemek', disaridaSecim: 'yemek', malzemeTarif: 'yemek', yarinMenu: 'yemek', alisveris: 'yemek', ozet: 'gun', aliskanlik: 'gun', tercih: 'yemek', tercihListe: 'yemek', tercihUnut: 'yemek', tarifOner: 'yemek', tarifDetay: 'yemek', tarifTur: 'yemek', tarifRed: 'yemek', tarifBaska: 'yemek', kacKalori: 'yemek', urun: 'yemek', protein: 'yemek', ogunFikri: 'yemek',
   kiloTrend: 'kilo', haftalikOrt: 'kilo', durgunluk: 'kilo', suTutma: 'kilo', hedefTarih: 'kilo',
   ders: 'kavram', dersDevam: 'kavram', kavramKalori: 'kavram', kaloriAcigi: 'kavram', tdee: 'kavram', bmr: 'kavram', taban: 'kavram', makro: 'kavram', ogrenmeHaftasi: 'kavram', sodyum: 'kavram',
   seri: 'motivasyon', zafer: 'motivasyon', zorGun: 'motivasyon',
@@ -149,7 +150,7 @@ export const KELIMELER = {
 // Niyetin örnek sorusu: "Bunu mu demek istedin?" çipleri ve öneriler
 export const ORNEK = {
   bugunNe: 'Bugün ne yapayım?', kalanKalori: 'Kaç kalorim kaldı?', su: 'Suyum ne durumda?', ogunDurum: 'Bugün ne yedim?',
-  ders: 'Bana bir şey öğret', disarida: 'Dışarıda ne yesem?', tarifOner: 'Ne pişireyim?', tarifDetay: 'Mercimek çorbası tarifi', kacKalori: 'Mercimek çorbası kaç kalori?', protein: 'Protein nereden alırım?', ogunFikri: 'Ara öğün fikri',
+  ders: 'Bana bir şey öğret', disarida: 'Dışarıda ne yesem?', tarifOner: 'Ne pişireyim?', tarifDetay: 'Mercimek çorbası tarifi', kacKalori: 'Mercimek çorbası kaç kalori?', urun: 'Ülker Çokonat kaç kalori?', protein: 'Protein nereden alırım?', ogunFikri: 'Ara öğün fikri',
   kiloTrend: 'Kilom nasıl gidiyor?', haftalikOrt: 'Haftalık ortalamam ne?', durgunluk: 'Neden kilo vermiyorum?', suTutma: 'Tartı neden arttı?', hedefTarih: 'Hedefime ne zaman ulaşırım?',
   kavramKalori: 'Kalori nedir?', kaloriAcigi: 'Kalori açığı ne?', tdee: 'TDEE nedir?', bmr: 'BMR nedir?', taban: 'Neden daha az yemiyorum?', makro: 'Makro nedir?', ogrenmeHaftasi: 'Öğrenme haftası ne?', sodyum: 'Tuz neden önemli?',
   seri: 'Serim kaç gün?', zafer: 'Küçük zaferlerim', zorGun: 'Bugün çok yedim',
@@ -336,6 +337,14 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // ==== /118/saglik ====
   // 118/anlama bağlam takibi: zamir ve eksiltili sorular son konuya bağlanır ("onun tarifi?", "bunu ekle", "kaç kalori o?",
   // "daha hafifi var mı?", "peki ya akşam?"); son öneriye "evet/hayır" o öneriye cevaptır (teklif)
+  // 17 Aralık: markalı ve kafe zinciri ürünleri (js/mebraUrun.js). Yeme sinyalinde yok; "yedim" cümlesi kayıtta kalır.
+  // "Şunu akşama ekle": yazarak kayıt onay kartı (kaydetmeden önce kullanıcı dokunur)
+  if (!(p.yemeSinyali >= ESIK) && !(/(^| )(yedim|ictim|yedik|ictik|tukettim|atistirdim|yemistim|icmistim)( |$)/.test(v.n) && !/(^| )(kac|mi|mu|ne kadar)( |$)/.test(v.n))) {
+    const u = U.urunNiyeti(v.n, baglam);
+    if (u?.tur === 'ekle') return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: { kalemler: [U.ekleKalemi(u.b, v.n)], su: 0, bilinmeyen: [], ogun: U.ogunOf(v.n) } };
+    // Belirgin bir ürün adı yoksa bilgi bankasının güçlü konusu önce ("protein bar kilo aldırır mı")
+    if (u && (u.tur !== 'deger' || !u.guclu) && u.tur !== 'kars' && u.tur !== 'filtre' && BL.bilgiKarari(v.n, p, { esik: ESIK })) { /* bilgi yoluna devam */ } else if (u) return sonuc_('urun', { takip: false, urun: u });
+  }
   { const x = baglamTakibi(v, baglam); if (x) return sonuc_(x.niyet, x); }
   // 1.17 (117/beden): hedef kıyafet ("Hedefim M beden gömlek"), beden motorundan ve kilo hedefinden önce
   if (!(p.yemeSinyali >= ESIK)) { const x = A.hedefNiyeti(v, s); if (x) return { ...x, puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman }; }
@@ -1262,6 +1271,31 @@ const CEVAP = {
     return C(`${b.ad}: ${ad} yaklaşık ${kcal(k)}, ${sayi((b.p * g) / 100)} g protein.${seker}${paketTum}${yuzCumle}${b.yk ? ' Zincirin kendi tablosu değil, benzer tariflerin ortalaması.' : ''}`, {
       kartlar: [{ tip: 'bilgi', mono: 'kcal', baslik: b.ad, alt: ad, deger: sayi(k), birim: 'kcal' }], eylemler: [E.ogunEkle], adimlar: adim, baglam: { besin: b.id }, ciplar: b.marka && !b.yk ? ['Atıştırmalık nasıl seçilir?', 'Kaç kalorim kaldı?'] : ['Kaç kalorim kaldı?', 'Ne pişireyim?'],
     });
+  },
+  // 17 Aralık: ürün kataloğu (js/mebraUrun.js): değer, seçenek, karşılaştırma, filtre ve takas
+  urun(s, a, X) {
+    const u = a.urun;
+    const kisa = (b) => b.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    if (u.tur === 'deger') {
+      const r = U.degerCevabi(u.b, a.v.n, u.ozellik);
+      return C(r.metin, { kartlar: [{ tip: 'bilgi', mono: 'kcal', baslik: u.b.ad, alt: r.adEt, deger: sayi(r.k), birim: 'kcal' }], eylemler: [E.ogunEkle], adimlar: r.adimlar, baglam: { besin: u.b.id },
+        ciplar: [u.b.yk ? 'Kaç kalorim kaldı?' : 'Daha hafif benzeri var mı?', 'Bunu ekle'] });
+    }
+    if (u.tur === 'sec') { const r = U.secimCevabi(u.adaylar, u.ek); return C(r.metin, { ciplar: r.ciplar, adimlar: r.adimlar }); }
+    if (u.tur === 'kars') {
+      const r = U.karsilastirmaCevabi(u.iki, u.ozellik);
+      if (r) return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar });
+      const bulunan = u.iki.find(Boolean);
+      const eksik = u.parca[u.iki.indexOf(null)];
+      return C(`${kisa(bulunan)} ürününü buldum, “${eksik}” için ürün bulamadım. Adını marka ile yazarsan karşılaştırayım.`, { adimlar: ['Sorunu iki parçaya ayırdım', `Bulduğum: ${bulunan.ad}`], ciplar: [`${kisa(bulunan)} kaç kalori?`] });
+    }
+    if (u.tur === 'filtre') {
+      const d = X.gun(0);
+      const r = U.filtreCevabi(u, { kalan: d.kayit || d.ogrenme ? null : d.kalan });
+      return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: r.urunler?.length ? { besin: r.urunler[0].id } : {} });
+    }
+    if (u.tur === 'takas') { const r = U.takasCevabi(u.b, { doyurucu: u.doyurucu }); return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: { besin: (r.urunler?.[0] || u.b).id } }); }
+    return C('Hangi ürünü soruyorsun? Marka ve adını yaz.', { adimlar: ['Sorunu okudum'] });
   },
   protein(s, a, X) {
     const d = X.gun(a.zaman === 'dun' ? -1 : 0);

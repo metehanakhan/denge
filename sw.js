@@ -127,6 +127,7 @@ const DOSYALAR = [
   './js/mebraSorular.js',
   './js/mebraRehber.js',
   './js/mebraSaglik.js', // 118/saglik
+  './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',

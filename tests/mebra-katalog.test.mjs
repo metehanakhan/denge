@@ -25,7 +25,7 @@ test('kalori sorusu doğru kayda gider: markalı ürün, sossuz salata, dilim pa
     ['bir dilim san sebastian kaç kalori', 'san-sebastian'], ['red velvet kaç kalori', 'red-velvet'], ['starbucks cheesecake kaç kalori', 'starbucks-cheesecake'],
     ['kahve dünyası brownie kaç kalori', 'kahve-dunyasi-brownie'], ['fıstıklı baklava kaç kalori', 'fistikli-baklava']]) {
     const c = sor(q);
-    assert.equal(c.niyet, 'kacKalori', q);
+    assert.ok(['kacKalori', 'urun'].includes(c.niyet), `${q}: ${c.niyet}`); // markalı ve zincir ürünü ürün kataloğundan (js/mebraUrun.js)
     assert.equal(c.baglam.besin, id, q);
   }
 });
