@@ -4042,6 +4042,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .mbr-serit .mbr-cip { flex: 0 1 auto; max-width: 52%; margin-left: auto; padding-block: 8px; }
 /* Dar ekranda (≤ 380 px) hazır soru ikinci satıra, kürenin hizasından başlar; cümle tek satırda kalır */
 @media (max-width: 380px) { .mbr-serit { flex-wrap: wrap; } .mbr-serit .mbr-cip { max-width: none; margin-left: 56px; } }
+/* Detay cilası: metnin esneme tabanı 0 olduğu için satır hiç kırılmıyor, cümle kelime kelime alt alta diziliyordu ("Su / içme /
+   vakti."). Metne bir alt genişlik: sığmayınca soru düğmesi alt satıra iner. */
+@media (max-width: 380px) { .mbr-serit-metin { flex-basis: 9em; } }
 /* Bölüm başlığındaki "tümü / grafik" bağlantısı: yazı yerine ok (Bugün kelime bütçesi); dokunma hedefi 44 px */
 .bas-git { width: var(--dokun); height: var(--dokun); margin: -10px -8px -10px 0; display: inline-grid; place-items: center; color: var(--metin-2); text-decoration: none; }
 .bolum-ust:has(> .bas-git) { align-items: center; }
@@ -4904,3 +4907,36 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ut-kutu b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .ut-kutu b small { font-size: .8125rem; font-weight: 500; color: var(--metin-2); }
 .ut-kutu > small { font-size: var(--y-12); color: var(--metin-2); }
+
+/* ---------- Detay cilası (17 Aralık, tools/detay-tarama.mjs): kontrast ----------
+   Küçük yazıda WCAG AA (4,5:1). Ölçülen önce değerleri yorumda; renk rolleri aynı, yalnız yazı tonu koyulaştı. */
+/* Koç kartı seviye yazısı Gün'de açık maviydi (2,45) ve sağlık kartında açık mercandı (2,23) */
+:root[data-tema="acik"] .koc-kart .kk-seviye, :root[data-tema="acik"] .hk-seviye { color: #3A56C4; }
+:root[data-tema="acik"] .kk-saglik .kk-seviye, :root[data-tema="acik"] .kk-saglik .hk-seviye { color: #B54A1F; }
+:root[data-tema="acik"] .koc-kart.guvenlik .kk-seviye { color: var(--risk-metin); } /* güvenlik kartı: uygulamanın risk yazı rengi */
+/* Yedek durumu "Güvende" Gün'de açık yeşildi (1,99) */
+:root[data-tema="acik"] .kk-durum { color: #1B7F4B; }
+/* Grafik durum yazısı "Hedefte" Gün'de #1F9D5C (3,48); turuncu ve mercan yazının koyulaştığı gibi yeşil de koyulaşır */
+:root[data-tema="acik"] { --g-aralik-yazi: #1B7F4B; }
+/* Yardım düğmesi "?" Gün'de 4,16 */
+:root[data-tema="acik"] .soru { color: var(--metin); }
+/* Planım aşamaları: şimdiki aşamanın numarası mercan üstünde beyaz (2,6); numara zemini koyu mercan */
+.pl-asama.simdi .pl-asama-no { background: #C9472B; }
+.pl-asama-no { color: var(--metin); }
+/* Ölçüm manken paneli: "son ölçüden" yeşil hapta Gece'de 4,30, değer Gün'de 4,03 */
+.md-fark.iyi small, .md-fark.artti small { color: inherit; opacity: .85; }
+:root[data-tema="acik"] .md-fark.iyi { color: #14724A; }
+/* ---------- Detay cilası: uzun başlık ----------
+   Liste satırı başlığı tek satırda "…" ile kesiliyordu: 360 px'te "Süzme yoğurt (yağsız / pro…", "Pazartesi özetimi paylaşmak
+   is…", "Protein seni tok tutar, kas…". Artık iki satıra kadar kırılır; ancak ondan uzunsa "…" görünür. */
+.liste-ogesi .esnek b:not(.ad-ekli) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: break-word; }
+/* ---------- Detay cilası: dokunma hedefleri (en az 44 × 44 px; görsel boyut aynı) ----------
+   Ölçüm (tools/detay-tarama.mjs): kapat 32 × 32, dönem hapı 32 px yüksek, "Değerler" 36, "Nasıl?" 38 px geniş, kutu eylemi
+   34–36, ikon düğmesi 36–40, görev metni 40, plan simgesi 39 px geniş, "Dünkü" hapı ve rozet satırı 32. Yukarıdaki (998.
+   satır) ortak kalıba katılırlar. */
+.kk-x, .g-hap, .g-degerler, .hikaye-bag, .kutu-eylem, .ikon-dugme, .gs-metin, .ps-g, .tekrar-dugme, .bb-neden { position: relative; }
+.tekrar-dugme::before, .bb-neden::before, .kk-x::before, .g-hap::before, .g-degerler::before, .hikaye-bag::before, .kutu-eylem:not(.kutu-su .kutu-alt .kutu-eylem)::before, .ikon-dugme::before, .gs-metin::before, .ps-g::before {
+  content: ''; position: absolute;
+  top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+}

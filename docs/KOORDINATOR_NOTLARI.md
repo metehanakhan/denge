@@ -2519,6 +2519,14 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
     Üç Pexels fotoğrafından (çoban salata, bulgur pilavı, ızgara somon) birleştirildi; betik `tools/tabak-modeli.py`, kaynaklar
     `docs/gorsel/KAYNAKLAR.md`. Üstte bölüm yayları, yüzde ve gram; eksik bölüm soluk ve kesik kenarlı. Görüntüler:
     `docs/tasarim/onay/diyetisyen/tabak-eksik-*`, `tabak-bos-*`.
+  - **Detay cilası (ONAY BEKLİYOR).** Yeni ölçüm aracı `tools/detay-tarama.mjs`: her ekran, 360 ve 412 px, iki tema;
+    ilk gün ve ilk hafta profilleri dahil. Ölçüm önce → sonra: kontrast 13 → 0, kesik metin 4 → 0, binme 2 → 0 (ikisi
+    sahteydi), dokunma hedefi 67 → 44 (kalanlar yan yana dizili ya da bilerek bırakılmış). Düzeltmeler:
+    - Bugün'deki Mebran şeridi 360 px'te kırılıyor.
+    - Liste başlıkları iki satıra kadar kırılıyor; bu, yemek ekleme listelerini de etkiler.
+    - Gün temasında koç kartı seviye yazısı, "Güvende", yeşil grafik durum yazısı, Planım aşama numarası ve ölçüm hapı koyulaştı.
+    - 12 düğme türünde isabet alanı 44 px; görünüm aynı.
+    Görüntüler `docs/tasarim/onay/diyetisyen/cila/` (`node tools/cila-cekim.mjs <once|sonra>`); tablo `docs/DIYETISYEN_DENETIMI.md` "Detay cilası".
   - Yeni testler: `tests/diyetisyen-yenilik.test.mjs` (6 test).
   - Son doğrulama: `node --test` 1067'den 1065 (iki önceden var olan hata). Temiz: `sira2-tarayici`, `hamile-tarama`, `tasma --hizli`,
     `hikaye-tasma --hizli`, `top-denetimi --hizli`. Kelime bütçesi yalnız eski 9 aşım. Duman 26/28: kelime bütçesi ve yük altında

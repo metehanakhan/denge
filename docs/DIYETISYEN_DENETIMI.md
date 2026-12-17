@@ -205,6 +205,48 @@ Kullanıcı isteği: "her hücresi, sekmesi, alt sekmesi elden geçirilsin, yeni
 - **Yatış hatırlatması.** Uyku kartı kısa geceleri gösteriyor; isteğe bağlı bir "yatma vakti" bildirimi bunu tamamlar (APK).
 - **Vardiya düzeni.** Gece çalışan için öğün dağılımı ve uyku bandı.
 
+## Detay cilası (17 Aralık, koordinatör: "kalite detaylarda saklıdır")
+
+**Ölçüm aracı.** `tools/detay-tarama.mjs` her ekranı 360 ve 412 px genişlikte, Gece ve Gün temalarında tarar. Ekranlar: beş sekme, İlerleme'nin dört alt sekmesi, Daha'nın 23 alt sayfası, Planım'ın sekiz bölümü, haftanın özeti, program günleri ve sağlık. İlk gün (`tarti-1`) ve ilk hafta (`tarti-7`) profilleriyle grafiklerin tek nokta ve boş hâllerine de bakar. Ölçtükleri:
+
+- binme: `binme-tarama.mjs` ile aynı ölçüm
+- yatay taşma
+- dokunma hedefi: etkin isabet alanı, ::before genişletmesi dahil
+- binlik ayıracı eksik sayı
+- "…" ile kesilen metin
+- küçük yazıda WCAG AA kontrastı
+
+`tools/cila-cekim.mjs` önce ve sonra görüntülerini çeker (`docs/tasarim/onay/diyetisyen/cila/`).
+
+**Ölçüm (benzersiz bulgu, önce → sonra):** kontrast 13 → 0, kesik metin 4 → 0, binme 2 → 0 (ikisi de kapalı `<details>` yüzünden sahteydi), yatay taşma 0 → 0, dokunma hedefi 67 → 44. Kalan 44 hedefin hepsi aşağıdaki "Bilerek bırakılanlar" listesinde ya da yan yana dizili hedefler: komşu düğmenin isabet alanı ölçüm noktasına düşüyor (dönem hapları, "Dünkü" hapları, ikon düğmeleri). Sayı biçimi 2 → 0; ikisi de muaf tutulan sahte bulguydu.
+
+Grafiklerde yazı binmesi, eksen ve etiket çakışması ve yatay taşma bulunmadı; tek nokta ve boş hâller düzgün.
+
+| Ekran | Sorun | Düzeltme | Görüntü |
+|---|---|---|---|
+| Bugün, Mebran şeridi (360 px) | "Su içme vakti." kelime kelime alt alta diziliyordu: metnin esneme tabanı 0 olduğu için satır kırılması hiç devreye girmiyordu | Metne alt genişlik (9em); sığmayınca soru düğmesi alt satıra iner | [önce](tasarim/onay/diyetisyen/cila/bugun-mebran-serit-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/bugun-mebran-serit-sonra.jpg) |
+| Öğünler, öneri listesi (360 px) | "Süzme yoğurt (yağsız /…", "Yüksek proteinli süt iç…" tek satırda kesiliyordu | Liste başlığı iki satıra kadar kırılır, ancak ondan uzunsa "…" (tüm liste satırları) | [önce](tasarim/onay/diyetisyen/cila/ogunler-uzun-ad-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/ogunler-uzun-ad-sonra.jpg) |
+| Daha > Hesap verme ortağı (360 px) | "Pazartesi özetimi paylaşmak isti…" kesiliyordu | Aynı kural | [önce](tasarim/onay/diyetisyen/cila/daha-ortak-uzun-ad-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/daha-ortak-uzun-ad-sonra.jpg) |
+| Daha > Bilgi kartları (360 px) | "Protein seni tok tutar, kasını ko…" kesiliyordu | Aynı kural | [önce](tasarim/onay/diyetisyen/cila/daha-kartlar-uzun-ad-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/daha-kartlar-uzun-ad-sonra.jpg) |
+| Koç kartları (Gün teması) | Seviye yazısı ("Koçun notu", "3. hafta", "Güvenli sınır") açık maviydi, kontrast 2,45; sağlık kartında 2,23 | Gün'de koyu mavi #3A56C4 ve koyu mercan #B54A1F (4,5 üstü) | [önce](tasarim/onay/diyetisyen/cila/koc-karti-seviye-gun-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/koc-karti-seviye-gun-sonra.jpg) |
+| Daha, yedek durumu (Gün) | "Güvende" açık yeşil, kontrast 1,99 | #1B7F4B | [önce](tasarim/onay/diyetisyen/cila/daha-yedek-durumu-gun-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/daha-yedek-durumu-gun-sonra.jpg) |
+| İlerleme > Beslenme, kalori grafiği (Gün) | Durum yazısı "Hedef 1.990 kcal" yeşil, kontrast 3,48 | Turuncu ve mercan gibi yeşil durum yazısı da Gün'de koyulaşır (--g-aralik-yazi #1B7F4B, bütün grafikler) | [önce](tasarim/onay/diyetisyen/cila/beslenme-kalori-durum-gun-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/beslenme-kalori-durum-gun-sonra.jpg) |
+| Planım > Aşamalar | Şimdiki aşamanın numarası mercan üstünde beyaz, kontrast 2,6 | Numara zemini koyu mercan #C9472B | [önce](tasarim/onay/diyetisyen/cila/planim-asama-no-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/planim-asama-no-sonra.jpg) |
+| Ölçüm, manken paneli | "son ölçüden" yeşil hapta Gece'de 4,30; değer Gün'de 4,03 | Hap yazısı hap rengini alır; Gün'de koyu yeşil #14724A | [önce](tasarim/onay/diyetisyen/cila/olcum-fark-hapi-gun-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/olcum-fark-hapi-gun-sonra.jpg) |
+| Bugün, "Dünkü" hapı ve rozet satırı | Dokunma alanı 32 px yüksek | Görünüm aynı, isabet alanı 44 px (::before genişletmesi); kesik çizgi etkin alanı gösterir | [önce](tasarim/onay/diyetisyen/cila/bugun-dunku-gibi-dokunma-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/bugun-dunku-gibi-dokunma-sonra.jpg) |
+| İlerleme > Kilo, dönem hapları ve "Değerler" | 1A, 3A, 6A, 1Y 32 px; "Değerler" 36 px; "Nasıl?" 38 px geniş | Aynı kalıp, 44 px | [önce](tasarim/onay/diyetisyen/cila/ilerleme-kilo-dokunma-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/ilerleme-kilo-dokunma-sonra.jpg) |
+| Koç kartı kapat düğmesi | 32 × 32 | Aynı kalıp, 44 × 44 | [önce](tasarim/onay/diyetisyen/cila/koc-karti-kapat-dokunma-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/koc-karti-kapat-dokunma-sonra.jpg) |
+| Ortak: ikon düğmesi, kutu eylemi, görev metni, plan simgesi | 36–40 px | Aynı kalıp | — |
+
+**Bilerek bırakılanlar:**
+
+- Su bardakları (7 × 22 px) ve sebze kutuları (22 × 22 px) yan yana dizili hedefler. İsabet alanları 44 px'e genişletilmiş durumda, ölçüm bunları komşuyla çakıştığı için sayıyor. Yanlarında 44 px'lik artı ve eksi düğmeleri var.
+- 7 günlük takvim hücreleri (41 px) ve çipler (39–40 px) yalnız 360 px'te 44'ün biraz altında kalıyor. Sıra düzeni bozulmasın diye dokunulmadı.
+- Mankendeki SVG ölçü etiketleri (34 px yüksek) bölge seçimine ikinci yol; asıl yol aşağıdaki liste.
+- Mebran'ın ipucu balonu Mebran oturumunun alanında.
+- Planım'daki "1000 IU" kullanıcının kendi plan metni; "EN 13402" bir standart adı. İkisi de sayı biçimi denetiminden muaf tutuldu.
+- Tarama aracı düzeltmesi: kapalı `<details>` içindeki yazı görünmez ama Chrome kutusunu veriyor. Bu yüzden Ölçüm'de sahte bir "binme" çıkıyordu; `binme-tarama.mjs` ve `detay-tarama.mjs` artık bu içeriği saymıyor.
+
 ## Hücre hücre envanter
 
 Her ekran, sekme, alt sayfa ve Planım bölümü, yolculuk-15 profiliyle (yapay, programın 15. günü) 412 px telefonda çekildi.

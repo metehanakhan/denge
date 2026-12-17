@@ -8,7 +8,7 @@ export const BINME_JS = `(() => {
   const yuru = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
   for (let n = yuru.nextNode(); n; n = yuru.nextNode()) {
     const e = n.parentElement;
-    if (!e || e.closest('script, style, title, .gizli-metin, [hidden], [aria-hidden="true"] .sr, .tur-kok')) continue;
+    if (!e || e.closest('script, style, title, .gizli-metin, [hidden], [aria-hidden="true"] .sr, .tur-kok, details:not([open]) > :not(summary)')) continue; // kapalı <details> içeriği görünmez (Chrome yine de kutu verir)
     const st = getComputedStyle(e);
     if (st.visibility === 'hidden' || st.opacity === '0' || st.display === 'none') continue;
     const r = document.createRange(); r.selectNodeContents(n);
