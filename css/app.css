@@ -343,6 +343,10 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
 .liste-ogesi .sag-deger small { display: block; font-weight: 500; font-stretch: 100%; color: var(--metin-2); font-size: var(--y-12); }
 button.liste-ogesi { background: none; border: 0; border-bottom: 1px solid rgb(var(--k-cizgi) / .55); width: 100%; text-align: left; color: inherit; }
 .yogunluk { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+/* Markalı ürün fotoğrafı (17 Aralık): listedeki ve porsiyon sayfasındaki küçük görsel yerinde (.kf); ambalaj beyaz zeminde, kırpılmaz */
+.kf.urun { background: #fff; }
+.kf.urun img { object-fit: contain; padding: 3px; transform: none; border-radius: inherit; }
+.por-atif { margin: calc(-1 * var(--b-2)) 0 0; font-size: var(--y-12); color: var(--soluk); line-height: 1.35; }
 .yogunluk.yesil { background: #8BC86A; } .yogunluk.sari { background: #E3D35B; } .yogunluk.turuncu { background: #FCA243; }
 .bos-durum { display: grid; justify-items: center; gap: var(--b-2); text-align: center; padding: var(--b-4) var(--b-3); color: var(--metin-2); font-size: var(--y-14); }
 /* Her boş listede marka motifi (kıvrık mezura) */

@@ -183,7 +183,8 @@ self.addEventListener('fetch', (e) => {
       : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
     return;
   }
-  if (url.pathname.includes('/img/yemek/')) {
+  // 17 Aralık: markalı ürün fotoğrafları (img/urun/, 160 px, ~6 KB) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
+  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/urun/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);

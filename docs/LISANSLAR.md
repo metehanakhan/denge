@@ -58,3 +58,11 @@ Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pex
 - **Lisans:** Pexels License (https://www.pexels.com/license/). Ücretsiz; atıf zorunlu değil, düzenlemeye izin verir. Biz yine de her fotoğrafçıyı adıyla yazıyoruz.
 - **Tam kayıt:** `docs/gorsel/KAYNAKLAR.md` (dosya, kaynak sayfa, fotoğrafçı, lisans, indirme tarihi).
 - **Zeminler** (`img/yemek/zemin-*.webp`) bu projede üretildi.
+
+## Open Food Facts — markalı paketli ürünler (ODbL 1.0, fotoğraflar CC BY-SA 3.0)
+
+`js/paketli.js` (besin değerleri) ve `img/urun/` (ambalaj fotoğrafları, küçültülmüş) Open Food Facts katkıcılarının eseridir.
+
+- **Veri lisansı:** Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); türetilen alt küme aynı lisansla paylaşılır.
+- **Fotoğraf lisansı:** CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/); atıf "Open Food Facts katkıcıları".
+- Ayrıntı, seçim ölçütü ve indirme tarihi: `docs/gorsel/KAYNAKLAR.md`, "Paketli ürünler".
