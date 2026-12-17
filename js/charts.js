@@ -226,7 +226,7 @@ export function bolgeCizgi({ noktalar = [], bant = null, koridor = null, tur = '
   const sik = (x1 - x0) / Math.max(1, P.length - 1) < 4;
   P.forEach((p, i) => {
     if (i === P.length - 1) return;
-    if (!sik) veri += `<circle class="g-nokta${TR ? ' g-soluk' : ''}" data-i="${i}" cx="${f1(p.x)}" cy="${f1(p.yy)}" r="${r}" style="stroke:${rk(p.b)}"/>`;
+    if (!sik) veri += `<circle class="g-nokta${TR ? ' g-soluk' : ''}" data-i="${i}" cx="${f1(p.x)}" cy="${f1(p.yy)}" r="${r}" style="stroke:${rk(p.b)};--x:${((p.x - x0) / Math.max(1, x1 - x0)).toFixed(2)}"/>`;
   });
   if (TR?.length >= 2) veri += `<path class="g-ortalama g-trend" d="M${TR.map((p) => `${f1(x(p.t))} ${f1(y(p.y))}`).join('L')}"/>`;
   const son = P.at(-1);

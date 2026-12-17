@@ -17,6 +17,7 @@ import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraE
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
 import { ekranKimligi } from './mebraSohbet.js'; // 120/mebran gece: "Bu ekran ne işe yarar?" için bulunulan ekran
+import { perdeSur } from './hareket.js'; // 120/hareket: perde topun merkezinde
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -711,7 +712,12 @@ function kur() {
   }
 
   // ---------- Açılış: top basılır, ekran topun içinden daire olarak açılır, top karşılamaya (ya da başlığa) uçar ----------
-  const merkez = () => { const k = T.kose(); return `${k.x + T.BOY / 2}px ${k.y + T.BOY / 2}px`; };
+  // 120/hareket: perdenin merkezi topun ekrandaki o anki merkezi (top uçarken daire onunla gider; aynı öğe dönüşür)
+  const merkez = () => {
+    const r = T.ogeler().top?.querySelector('.mb-kure')?.getBoundingClientRect();
+    if (r?.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    const k = T.kose(); return { x: k.x + T.BOY / 2, y: k.y + T.BOY / 2 };
+  };
   const yaricap = () => Math.ceil(Math.hypot(innerWidth, innerHeight));
   async function ac() {
     T.T.mesgul = true; T.T.bakisKilit = true;
@@ -720,12 +726,18 @@ function kur() {
     document.body.classList.add('mebra-acik');
     gecmisCiz();
     T.bas();
-    await bekle(160);
+    // 120/hareket: panel topun içinde 1 px'lik daireyle görünür olur; geçmişin ilk boyaması (uzun sohbette ~1 sn'lik kare)
+    // basılma beklemesinde biter, uçuş ve perde ondan sonra başlar (önce: uçuşun ilk karesi 320 px sıçrıyordu)
+    if (!azalt()) { const m = merkez(); kok.style.clipPath = `circle(1px at ${m.x}px ${m.y}px)`; }
     kok.classList.add('acik');
-    if (!azalt()) kok.animate([{ clipPath: `circle(26px at ${merkez()})` }, { clipPath: `circle(${yaricap()}px at ${merkez()})` }], { duration: 620, easing: T.EGRI.perde, fill: 'forwards' });
+    await bekle(160);
+    // iki kare (arka planda kare gelmez: en çok 120 ms; açılış hiçbir koşulda takılmaz)
+    await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);
+    const perde = perdeSur(kok, { r0: 26, r1: yaricap(), ms: 620, egriCss: T.EGRI.perde, merkez });
     T.bak(0, 2);
     katmanKapat = katmanEkle((tarayicidan) => kapat(tarayicidan, true));
     await ucur(hedef, hedef === 'kahraman' ? 640 : 560, hedef === 'kahraman' ? T.EGRI.kahraman : T.EGRI.ucus);
+    await perde;
     T.bak(0, 0); T.kirp();
     T.T.mesgul = false;
     if (hedef === 'kahraman') { T.suzul(); belirt(akisIc.querySelectorAll('.mb-karsilama > *:not(.mb-yer)'), 70); }
@@ -737,9 +749,10 @@ function kur() {
     if (!katmandan) katmanKapat?.(false);
     T.T.mesgul = true; T.T.bakisKilit = true; T.yuz('bos'); T.suzmeDur();
     const k = T.kose();
-    const perde = azalt() ? null : kok.animate([{ clipPath: `circle(${yaricap()}px at ${merkez()})` }, { clipPath: `circle(26px at ${merkez()})` }], { duration: 520, easing: T.EGRI.perdeKapa, fill: 'forwards' });
+    // 120/hareket: daire topla birlikte köşeye küçülür ve topun içinde (yarıçap 20 px) biter
+    const perde = perdeSur(kok, { r0: yaricap(), r1: 20, ms: 560, egriCss: T.EGRI.perdeKapa, merkez, birak: false });
     await T.git([{ x: k.x, y: k.y - 10, s: 0.95, o: 0.82 }, { ...k, e: T.EGRI.yay }], 600);
-    await perde?.finished.catch(() => {});
+    await perde;
     kok.remove();
     kilitBirak(); pisirDurum = null; document.removeEventListener('visibilitychange', gorunurluk);
     menuKapat(); okur?.birak(); if (dinliyorMu()) sesleYaz(mik, girdi, () => {});
