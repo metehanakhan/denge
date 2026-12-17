@@ -51,12 +51,29 @@
 - 412 ve 360 px, iki tema.
 - binme-tarama ve sayfa içi taşma denetimi temiz; konsol hatası yok.
 
+### 18 Aralık gecesi eklenenler
+- **Kategori ızgarası 16 kutucuk (4×4).**
+  - Yeni kutucuklar: Peynir ve salam, Hazır yemek, Dondurulmuş, Tahıl ve bakliyat.
+  - "Temel gıda" kutucuğu "Sos, konserve" oldu.
+  - Raf manifestin `grup` alanından gelir; bilinmeyen grup Diğer'e düşer.
+  - 5.098 kaydın hepsi geçerli bir rafta (test).
+- **Çizilmiş ambalaj kartı** (`js/ambalaj.js`, tembel).
+  - Görseli olmayan markalı üründe 12 ambalaj şeklinden biri çizilir.
+  - Renk marka adından kararlı bir palet tonu.
+  - Görsel inmezse de bu kart gösterilir.
+- **Kategori ekranı akıcılığı:**
+  - alt çip yerinde seçilir ve ortaya kayar
+  - liste yumuşak girer
+  - görseller liste yeniden çizilmeden yerinde yüklenir
+  - dokunma geri bildirimi
+  - ekran dışı kartların çizimi ertelenir
+- **Görsel partileri bağlandı:** 6ef0f0d8 ve 5955b41d. Toplam 4.143 markalı ürün, 1.646'sı fotoğraflı.
+
 ## Yetişmeyen işler
-- **00:15 görsel partisi (genişletilmiş tur) yeniden üretilecek.**
+- **Sonraki görsel partileri (04:15'e kadar) aynı adımlarla yeniden üretilecek.**
   - Adımlar: `side-session-notes/.../katalog-ogun-yeniden-uretim.md`.
   - Sıra: birleşim → `git show 12d5ca45:js/paketli.js > js/paketli.js` → `node tools/paketli-uret.mjs` → testler.
   - Dosyalar: js/paketli.js, js/urunDetay.js, js/katkiSozlugu.js.
-  - `grup` alanı b97ecdcc'de henüz yok; gelince kod kendiliğinden kullanır.
 - Öğün başına kcal'in seçicide ikinci satır olarak gösterilmesi isteğe bağlıydı; yapılmadı.
 
 ## Bilinen sorunlar
