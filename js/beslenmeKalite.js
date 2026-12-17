@@ -88,8 +88,9 @@ export function sayilanGunler(s = store.get(), bugun = anahtar()) {
   return Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6)).filter((a) => (a !== bugun || s.gunler?.[a]?.tamam) && gunToplam(a).kayit > 0 && !s.gunler?.[a]?.tahmini);
 }
 
-export function beslenmeKalitesi(s = store.get(), bugun = anahtar(), pl = plan(s.profil)) {
-  const gunler = sayilanGunler(s, bugun);
+// gunListesi verilirse (rapor: dönemin sayılan günleri) son 7 gün yerine o günler kullanılır; grupGun yine gün sayısıdır
+export function beslenmeKalitesi(s = store.get(), bugun = anahtar(), pl = plan(s.profil), gunListesi = null) {
+  const gunler = gunListesi || sayilanGunler(s, bugun);
   const yeterli = gunler.length >= KALITE.enAzGun;
   const ogunP = {}, tabaklar = [];
   for (const o of [...ANA_OGUNLER, 'ara']) {

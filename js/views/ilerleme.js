@@ -13,7 +13,8 @@ import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama u
 // 118/tema: alt sekmeye göre asistana hazır soru (asistanın tanıdığı kalıplar, js/mebra.js ORNEKLER)
 export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
 import { tartiAc } from '../sayfalar.js';
-import { beslenmeKalitesi, tabakKarti, cesitlilikKarti, proteinDagilimi } from '../beslenmeKalite.js'; // Diyetisyen denetimi: yenilikler
+import { beslenmeKalitesi, tabakKarti, cesitlilikKarti, proteinDagilimi } from '../beslenmeKalite.js';
+import { uykuTartiVerisi, uykuTartiKarti } from '../uykuTarti.js'; // Diyetisyen denetimi: yenilikler
 // 119/ilerleme: kilo grafiği İlerleme'ye özgü (ortak bolgeCizgi'ye dokunulmadı); (?) düğmeleri kaldırıldı
 import { kiloTrendGrafigi, kaloriCubuklari } from '../ilerlemeGrafik.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
@@ -290,6 +291,7 @@ export function render(kok) {
     kiloOzet: kiloOzetKarti(s, bugun), yolculuk: tahminKart, ...kocNotlari(platoKarti(), icgoruKarti(bugun)),
     buHafta: buHaftaKarti(buHaftaVerisi(s, bugun), { paylas: !kayit }), rozet: rozetRafi({ son: 3 }),
     kilo: kiloKart, harcama: tdeeKart, tarti: listeKart,
+    uykuTarti: sekme === 'kilo' ? uykuTartiKarti(uykuTartiVerisi(s, bugun)) : '', // Diyetisyen denetimi: uyku ve tartı
     kalori: kaloriKart, denge: dengeKart, cay: cayKart,
     // Diyetisyen denetimi: tabak modeli, öğün başına protein ve besin çeşitliliği (yalnız Beslenme sekmesinde hesaplanır)
     ...(sekme === 'beslenme' ? (() => { const q = beslenmeKalitesi(s, bugun, pl); return { tabak: tabakKarti(q), cesitlilik: cesitlilikKarti(q), protein: proteinKarti(proteinOrtalamasi(s, bugun), pl.protein, proteinDagilimi(q)) }; })() : {}),

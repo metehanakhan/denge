@@ -43,6 +43,9 @@ const SAHNELER = [
   { ad: 'mebran', tur: 'sayfa', rota: 'bugun', ac: `const m = await import('/js/mebraEkran.js'); m.mebraAc({ soru: 'Bugün ne yapayım?' }); ${ms(2600)}` },
   { ad: 'haftanin-ozeti', tur: 'sayfa', rota: 'bugun', ac: `const m = await import('/js/program.js'); m.haftaOzetiAc(undefined, { isaretle: false });` },
   { ad: 'program-gunleri', tur: 'sayfa', rota: 'bugun', ac: `const m = await import('/js/program.js'); m.programAc();` },
+  // Rapor belgesinin kendisi, A4 genişliğinde (794 px = 210 mm); yazdırılabilir yükseklik 277 mm ≈ 1.047 px
+  { ad: 'rapor-a4', tur: 'sayfa', rota: 'bugun', a4: true,
+    ac: `const R = await import('/js/rapor.js'); const b = R.raporBelgesi(R.raporVerisi(1)); document.open(); document.write(b); document.close(); ${ms(300)}` },
   { ad: 'planim-30-gun', tur: 'sayfa', rota: 'bugun', ac: `const m = await import('/js/planEkran.js'); m.planAc();` },
 ];
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema).filter((x) => evre === 'sonra' || x === 'gece' || sTema);
@@ -73,7 +76,13 @@ for (const sh of SAHNELER) {
         if (sh.plan) await js(`const P = await import('/js/plan.js'); const md = await (await fetch('/tests/veri/ornek-plan.md')).text(); P.planKaydet(P.planCoz(md)); return 1`);
         await git(`/?c=${++n}#/${sh.rota}`); await bekle(1200);
         await js(SAKIN).catch(() => {});
+        if (sh.a4) await boyut(794, 1123, 1, true);
         if (sh.ac) { await js(`${sh.ac} return 1`); await bekle(900); await js(SAKIN).catch(() => {}); }
+        if (sh.a4) {
+          const h = await js(`const r = document.querySelector('.rapor'); return Math.ceil(r.getBoundingClientRect().height)`);
+          console.log(`  rapor yüksekliği ${h} px (A4 yazdırılabilir ~1.047 px, ${h <= 1047 ? 'tek sayfa' : 'TAŞIYOR'})`);
+          await boyut(794, Math.min(await js('return Math.ceil(document.documentElement.scrollHeight)'), 4000), 1, true); await bekle(300);
+        }
         if (sh.tam) {
           const h = Math.min(await js('return Math.ceil(document.documentElement.scrollHeight)'), 4000);
           await boyut(412, h, 1, true); await bekle(500);

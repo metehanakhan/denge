@@ -178,6 +178,15 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
     nabiz.push({ t, deger: Math.round(82 - 9 * k + (r() - 0.5) * 3) });
     uyku.push({ t, yatis: '23:40', kalkis: '07:00', saat: 7.3, kalite: n % 3 === 0 ? 2 : 3 });
   }
+  // Diyetisyen denetimi (uyku ve tartı kartı): son 14 gece her gün uyku. Sabit desen (r() çağrılmaz, diğer demo verisi
+  // kaymaz); kalkış hep 07:00 (planUyku kalkış ortalaması aynı kalır), son üç gece 6 saatin altında değil (kısa uyku uyarısı yok).
+  const UYKU_DESEN = [7.4, 6.3, 7.8, 7.1, 6.0, 8.0, 7.3];
+  const gunlukBas = Math.max(1, gun - 14);
+  for (let i = uyku.length - 1; i >= 0; i--) if (uyku[i].t >= anahtarYap(gunKaydir(bas, gunlukBas))) uyku.splice(i, 1);
+  for (let n = gunlukBas; n < gun; n++) {
+    const saat = UYKU_DESEN[n % UYKU_DESEN.length], dk = (7 * 60 - Math.round(saat * 60) + 24 * 60) % (24 * 60);
+    uyku.push({ t: anahtarYap(gunKaydir(bas, n)), yatis: `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`, kalkis: '07:00', saat, kalite: saat < 7 ? 2 : 3 });
+  }
   const tahlil = [{ t: basA, aclikSeker: 108, hba1c: 5.9, ldl: 152, hdl: 38, trigliserit: 210, alt: 46 }];
   const form = [
     { t: anahtarYap(gunKaydir(bas, 2)), oturKalk: 9, yuruyusDk: 13.5, kat: 2, beden: 48, kemer: 1 },
