@@ -474,7 +474,9 @@ function besinListesi() {
   if (!besinDizin || besinDizin.n !== ozel.length) {
     besinDizin = {
       n: ozel.length,
-      l: [...ozel, ...FOODS].map((b) => ({ b, s: B.sadelestir(String(b.ad).replace(/\(.*?\)/g, ' ')).split(' ').filter((w) => w.length >= 3) })).filter((x) => x.s.length),
+      // Markalı paketli ürünler (foods.js PAKETLI, 17 Aralık) sohbette aranmaz: "yağlı", "sıcak" gibi sözler marka adlarına
+      // takılıyordu; asistan genel kayıtlarla konuşur, markalı ürün yemek seçicide aranır.
+      l: [...ozel, ...FOODS.filter((b) => !b.marka)].map((b) => ({ b, s: B.sadelestir(String(b.ad).replace(/\(.*?\)/g, ' ')).split(' ').filter((w) => w.length >= 3) })).filter((x) => x.s.length),
     };
   }
   return besinDizin.l;

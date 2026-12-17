@@ -238,7 +238,11 @@ function parcaBesin(x, besinBul) {
   const tam = FOODS.find((z) => sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y || sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y.replace(/(si|su|i|u|yi|yu)$/, ''));
   if (tam) return tam;
   const f = besinBul?.(y);
-  if (f && FOOD.get(f.id)) {
+  // Gevşek eşleşmede parçadaki her söz besinin adında ya da arama sözlerinde karşılık bulmalı
+  // ("sıcak su" → "Sıcak çikolata" olmasın)
+  const sozler = f ? sadelestir(`${f.ad} ${f.arama || ''}`.replace(/[(),]/g, ' ')).split(/\s+/).filter(Boolean) : [];
+  const kapsar = (t) => sozler.some((w) => w === t || (t.length >= 3 && w.startsWith(t)) || (w.length >= 3 && t.startsWith(w)));
+  if (f && FOOD.get(f.id) && tk.every(kapsar)) {
     if (/-cig$/.test(f.id) && !/cig/.test(y)) { const alt = FOODS.find((z) => z.id !== f.id && sadelestir(z.ad).startsWith(sadelestir(f.ad).split(' ')[0]) && !/-cig$/.test(z.id)); return alt || f; }
     return f;
   }
