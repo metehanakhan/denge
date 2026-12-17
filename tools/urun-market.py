@@ -58,13 +58,29 @@ RAF = [
     ('bitki-cayi-c-28c0', 'bitki-cayi'), ('form-cayi-c-28c2', 'bitki-cayi'),
     ('kaymakli-yogurt-c-40f', 'yogurt'), ('sade-yogurt-c-410', 'yogurt'), ('suzme-cesnili-yogurt-c-411', 'yogurt'),
     ('meyveli-yogurt-c-2748', 'yogurt'), ('diger-yogurtlar-c-2749', 'yogurt'),
+    ('konserve-c-452', 'konserve'), ('salca-c-453', 'salca-tursu'), ('tursu-c-454', 'salca-tursu'),
+    ('hazir-yemek-meze-c-7d', 'hazir-yemek'), ('dondurulmus-hazir-yemek-c-2842', 'hazir-yemek'),
 ]
+# Tek bileşenli ürünler: market tablosu ve marka eşleşmesi yoksa OFF'taki aynı ürünün (başka marka) etiketi kullanılır.
+TEK_BILESEN = {'kuruyemis', 'kuru-meyve', 'kahve', 'cay', 'bitki-cayi'}
 EK_KATEGORI = {'sekerleme': 'Şekerleme', 'sakiz': 'Sakız', 'kuru-meyve': 'Kuru meyve',
                'enerji-icecegi': 'Enerji içeceği', 'diger-icecek': 'Diğer içecek (şalgam, boza, ayran dışı)',
                'kahve': 'Kahve (Türk, filtre, kapsül, çekirdek)', 'cay': 'Çay',
                # Katalog (js/paketli.js) ürünlerinden, OFF etiketi bizim kategorilere uymayanlar:
                'tatli': 'Tatlı', 'ekmek-tahil': 'Ekmek ve tahıl', 'kahvaltilik': 'Kahvaltılık',
-               'sut-urunu': 'Süt ürünü', 'diger-atistirmalik': 'Diğer atıştırmalık'}
+               'sut-urunu': 'Süt ve bitkisel süt', 'diger-atistirmalik': 'Diğer atıştırmalık',
+               'temel-gida': 'Bakliyat ve temel gıda'}
+# Üst gruplar (katalogun kategori gezintisi ve Mebran'ın takas önerisi aynı grup içinde kalsın diye).
+GRUP = {'Atıştırmalık': ['cips', 'kraker', 'cikolata', 'gofret', 'biskuvi', 'kek', 'bar', 'protein', 'sekerleme',
+                         'sakiz', 'kuruyemis', 'kuru-meyve', 'diger-atistirmalik'],
+        'Dondurma ve tatlı': ['dondurma', 'tatli'],
+        'İçecek': ['gazli-icecek', 'enerji-icecegi', 'meyveli-icecek', 'diger-icecek', 'kefir-ayran'],
+        'Kahve ve çay': ['hazir-kahve', 'kahve', 'cay', 'bitki-cayi'],
+        'Süt ürünleri': ['yogurt', 'sut-urunu'],
+        'Kahvaltılık': ['kahvaltilik'],
+        'Temel gıda ve konserve': ['temel-gida', 'konserve', 'salca-tursu', 'ekmek-tahil'],
+        'Hazır yemek': ['hazir-yemek']}
+KAT_GRUP = {k: g for g, ks in GRUP.items() for k in ks}
 KATALOG_KAT = {'Paketli Atıştırmalık': 'diger-atistirmalik', 'Kuruyemiş & Atıştırmalık': 'kuruyemis',
                'Tatlılar': 'tatli', 'Ekmek & Tahıl': 'ekmek-tahil', 'Kek & Kurabiye': 'kek', 'İçecekler': 'diger-icecek',
                'Kahvaltılık': 'kahvaltilik', 'Süt Ürünleri': 'sut-urunu', 'Kahve & Çay': 'hazir-kahve'}
@@ -78,9 +94,11 @@ PORSIYON = {'cips': (30, 50), 'cikolata': (25, 50), 'gofret': (35, 50), 'bar': (
             'protein': (30, 60), 'gazli-icecek': (330, 500), 'enerji-icecegi': (250, 500),
             'meyveli-icecek': (200, 330), 'diger-icecek': (200, 330), 'hazir-kahve': (20, 250), 'kahve': (7, 0),
             'cay': (2, 0), 'bitki-cayi': (2, 0), 'tatli': (100, 150), 'ekmek-tahil': (50, 80),
-            'kahvaltilik': (20, 40), 'sut-urunu': (200, 250), 'diger-atistirmalik': (30, 60)}
+            'kahvaltilik': (20, 40), 'sut-urunu': (200, 250), 'diger-atistirmalik': (30, 60),
+            'konserve': (100, 220), 'salca-tursu': (30, 0), 'hazir-yemek': (250, 450), 'temel-gida': (80, 0)}
 SIVI = {'gazli-icecek', 'enerji-icecegi', 'meyveli-icecek', 'diger-icecek', 'kefir-ayran'}
-ALANLAR = ui.URUN_ALANLARI + ['marketKodu', 'lifTahmin', 'lifKaynak', 'porsiyonKaynak']
+ALANLAR = ui.URUN_ALANLARI + ['marketKodu', 'lifTahmin', 'lifKaynak', 'porsiyonKaynak', 'benzerKaynak', 'gorselKaynak',
+                              'gorselSayfa', 'grup']
 
 DOLGU = {'adet', 'li', 'lu', 'lı', 'lü', 'paket', 'x', 'gr', 'g', 'ml', 'lt', 'l', 'kg', 'cl', 've', 'ile', 'the',
          'cok', 'mini', 'maxi', 'klasik', 'original', 'orijinal', 'pet', 'sise', 'kutu', 'cam', 'teneke', 'net', 'aile',
@@ -275,6 +293,32 @@ def eslesme(p, dizin, migros_kcal):
     return (en_iyi, en_puan) if en_puan >= esik else (None, en_puan)
 
 
+def benzer_hazirla(off):
+    liste = []
+    for kod, h in off.items():
+        b, neden = ui.besin_oku(h.get('nutriments') or {})
+        ad = h.get('product_name_tr') or h.get('product_name') or ''
+        if neden or not ad or ui.tutarsiz(b, 'g'):
+            continue
+        t = jetonlar(ad, marka_anahtarlari(h))
+        if t:
+            liste.append((t, kod, b, h))
+    return liste
+
+
+def benzer_bul(p, liste):
+    mb = ui.anahtar(p['marka'] or '')
+    a = jetonlar(p['ad'], {mb} | {ui.anahtar(w) for w in (p['ad'] or '').split()[:1]})
+    if not a:
+        return None
+    en, en_puan = None, 0
+    for t, kod, b, h in liste:
+        puan = len(a & t) / len(a | t)
+        if puan > en_puan or (puan == en_puan and en and (h.get('popularity_key') or 0) > (en[3].get('popularity_key') or 0)):
+            en, en_puan = (t, kod, b, h), puan
+    return en if en_puan >= 0.6 else None
+
+
 def marka_ad_ayir(p):
     marka = ui.marka_duzelt(p['marka'] or '')
     ad = p['ad'] or ''
@@ -401,6 +445,7 @@ def katalog_ekle(barkodlar, urunler, barkod_dizin, ad_anahtarlari):
             nedenler['offta-yok'] += 1
             continue
         kat = off_kategori(p.get('categories_tags')) or KATALOG_KAT.get(kkat or '', 'diger-atistirmalik')
+        kat = ui.kategori_duzelt(p.get('categories_tags'), kat)
         kayit, sonuc = off_kayit(kod, kat, ad_anahtarlari)
         if kayit:
             urunler.append(kayit)
@@ -423,6 +468,79 @@ def medyan(v):
     return None if not n else (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2)
 
 
+KISALTMA = [(r'\bçik\.?(?=\s|$)', 'çikolata'), (r'\bçikolt\b', 'çikolata'), (r'\bbisk\.?(?=\s|$)', 'bisküvi'),
+            (r'\bkakaol\.?(?=\s|$)', 'kakaolu'), (r'\bfınd\.?(?=\s|$)', 'fındıklı'), (r'\bsüt\.?(?=\s)', 'sütlü'),
+            (r'\baromal\.?(?=\s|$)', 'aromalı'), (r'\bpaket\.?(?=\s|$)', 'paket'), (r'\bkg\b', ''), (r'\bgr\b', '')]
+
+
+def ad_cila(marka, ad):
+    """Baştaki marka tekrarı, gramaj ve paket sayısı, kısaltma, büyük harf, fazla noktalama."""
+    s = ad or ''
+    s = re.sub(r'\(?\b\d+\s*[x×]\s*\d+([.,]\d+)?\s*(g|gr|ml|l|lt|cl|kg)?\b\)?', ' ', s, flags=re.I)
+    s = re.sub(r'\(?\b\d+([.,]\d+)?\s*(g|gr|gram|ml|l|lt|litre|cl|kg)\b\.?\)?', ' ', s, flags=re.I)
+    s = re.sub(r"\b\d+\s*'?l[ıiuü]\s+paket(i)?\b", ' ', s, flags=re.I)
+    s = re.sub(r'\b\d+\s*(\'?l[ıiuü]|adet|ad\.)\b', ' ', s, flags=re.I)
+    for a, b in KISALTMA:
+        s = re.sub(a, lambda m, b=b: (ui.tr_baslik(b) if b and m.group(0)[0].isupper() else b), s, flags=re.I)
+    s = re.sub(r'\s+', ' ', s).strip(' -,.;:/')
+    s = ui.ad_duzelt(s)
+    if marka:
+        k = marka.split()
+        w = s.split()
+        if len(w) > len(k) and [ui.anahtar(x) for x in w[:len(k)]] == [ui.anahtar(x) for x in k]:
+            s = ' '.join(w[len(k):])
+    s = re.sub(r'\s+', ' ', s).strip(' -,.;:/&')
+    if s and s[0].islower():
+        s = ui.tr_baslik(s[0]) + s[1:]
+    return s or ad
+
+
+def uc_deger(u):
+    """Makrolar tutarlı ama değer olanaksız: birim karışıklığı (tuz mg yazılmış vb.)."""
+    sinir_tuz = 25 if u['kategori'] == 'salca-tursu' else 10
+    return (u['tuz'] > sinir_tuz or u['protein'] > 95 or u['yag'] > 100 or u['karbonhidrat'] > 100
+            or (u['lif'] or 0) > 60 or (u['birim'] == 'ml' and u['kategori'] in ui.ICECEK and u['yag'] > 20))
+
+
+def benzer_gorsel(urunler, dizin):
+    """Görselsiz kayda, aynı markanın adı çok benzeyen başka barkodlu (ör. farklı gramaj) OFF kaydının ön yüzü.
+    Lisans aynı (CC BY-SA 3.0); gorselKaynak 'off-benzer', gorselSayfa o kaydın OFF sayfası."""
+    say = 0
+    for u in urunler:
+        if u['gorsel']:
+            continue
+        mb = ui.anahtar(u['marka'] or '')
+        a = jetonlar(u['ad'], {mb})
+        if not a or mb not in dizin:
+            continue
+        en, en_puan = None, 0
+        for kod, mk, ad, h in dizin[mb]:
+            if kod == u['barkod'] or not (h.get('selected_images') or {}).get('front'):
+                continue
+            b = jetonlar(ad, mk | {mb})
+            if not b:
+                continue
+            puan = len(a & b) / len(a | b)
+            ok = sayi_oku((h.get('nutriments') or {}).get('energy-kcal_100g'))
+            if ok is not None and u['kcal'] >= 20 and abs(ok - u['kcal']) / u['kcal'] > 0.10:
+                continue
+            if puan > en_puan:
+                en, en_puan = kod, puan
+        if not en or en_puan < 0.75:
+            continue
+        d = ui.onbellekli_json(f'urun_{en}.json', ui.URUN + en + '?fields=' + ui.URUN_ALANLARI_API, 'urun',
+                               ui.URUN_ARA, False)
+        p = (d or {}).get('product')
+        sec, ham = ui.on_yuz(p) if p else (None, None)
+        g = ui.gorsel_hazirla(en, sec, ham, False) if sec else None
+        if g:
+            u.update({'gorsel': g[0], 'gorselBoyut': g[1], 'yukleyici': ham.get('uploader') or None,
+                      'gorselKaynak': 'off-benzer', 'gorselSayfa': ui.KAYNAK_SAYFA + en,
+                      'lisans': {**(u['lisans'] or {}), 'gorsel': ui.LISANS['gorsel']}})
+            say += 1
+    return say
+
+
 def tamamla(urunler, migros_esles):
     """Lif, paket ve porsiyonu doldurur. Lif: OFF → market etiketi → kategori medyanı (lifTahmin)."""
     for u in urunler:
@@ -434,7 +552,8 @@ def tamamla(urunler, migros_esles):
     for u in urunler:
         m = migros_esles.get(u['barkod']) if u['barkod'] else None
         if u['lif'] is not None:
-            u['lifKaynak'] = 'off' if (u['kaynak'] or '').startswith('http') else 'market-etiketi'
+            u['lifKaynak'] = ('off' if (u['kaynak'] or '').startswith('http') else
+                              'benzer-urun' if u['kaynak'] == 'benzer-urun' else 'market-etiketi')
         elif m and m['b'] and m['b'].get('lif') is not None:
             u['lif'] = round(m['b']['lif'], 2 if m['b']['lif'] < 1 else 1)
             u['lifKaynak'] = 'market-etiketi'
@@ -482,6 +601,7 @@ def main():
     print('2/4 OFF Türkiye toplu', flush=True)
     off = off_toplu()
     dizin = eslestir_hazirla(off)
+    benzer_liste = benzer_hazirla(off)
     print('3/4 eşleştirme ve besin tabloları', flush=True)
     durumlar, migros_esles = [], {}
     for i, p in enumerate(raf, 1):
@@ -529,6 +649,17 @@ def main():
                 urunler.append(kayit)
                 ad_anahtarlari[k] = kayit['marketKodu']
                 durum = 'market-etiketi'
+        if not durum and p['kategori'] in TEK_BILESEN:
+            bz = benzer_bul(p, benzer_liste)
+            if bz:
+                kayit = market_kayit(p, bz[2], p['kategori'], mb['net'])
+                kayit.update({'kaynak': 'benzer-urun', 'benzerKaynak': ui.KAYNAK_SAYFA + bz[1],
+                              'lisans': {'veri': ui.LISANS['veri']}})
+                k = ui.anahtar(kayit['marka']) + '|' + ui.anahtar(kayit['ad'])
+                if k not in ad_anahtarlari:
+                    urunler.append(kayit)
+                    ad_anahtarlari[k] = kayit['marketKodu']
+                durum = 'benzer-urun'
         if not durum:
             durum = 'bulunamadi'
             neden = neden or ('etiket-tutarsiz' if b_tutarsiz else ('tablo-yok' if not mb['tablo'] else 'tablo-eksik'))
@@ -541,13 +672,36 @@ def main():
     kat_var, kat_yok, kat_neden = katalog_ekle(katalog_barkodlari(), urunler, barkod_dizin, ad_anahtarlari)
     print(f'  katalog: {len(kat_var)} görselli, {len(kat_yok)} görselsiz {dict(kat_neden)}', flush=True)
     tamamla(urunler, migros_esles)
+    # Kalite: ad cilası, uç değer ayıklama ve cila sonrası yeniden tekilleştirme (görselli kayıt önce kalır).
+    once = len(urunler)
+    for u in urunler:
+        u['ad'] = ad_cila(u['marka'], u['ad'])
+    uc = [u for u in urunler if uc_deger(u)]
+    urunler[:] = [u for u in urunler if not uc_deger(u)]
+    gorulen, tekil = set(), []
+    for u in sorted(urunler, key=lambda u: (u['gorsel'] is None, (u['kaynak'] or '') == 'benzer-urun')):
+        k = (ui.anahtar(u['marka']), ui.anahtar(u['ad']), u['kategori'], u['birim'])
+        if k in gorulen:
+            continue
+        gorulen.add(k)
+        tekil.append(u)
+    kalite = {'ucDeger': len(uc), 'cilaSonrasiYinelenen': len(urunler) - len(tekil)}
+    urunler[:] = tekil
+    print(f'  kalite: {once} → {len(urunler)} {kalite}', flush=True)
+    for u in urunler:
+        if u['gorsel'] and not u.get('gorselKaynak'):
+            u['gorselKaynak'], u['gorselSayfa'] = 'off', u['kaynak']
+    kalite['offBenzerGorsel'] = benzer_gorsel(urunler, dizin)
+    print(f"  off-benzer görsel: {kalite['offBenzerGorsel']}", flush=True)
+    for u in urunler:
+        u['grup'] = KAT_GRUP.get(u['kategori'], 'Atıştırmalık')
     print('5/5 manifest ve kapsam raporu', flush=True)
     kategori_ad = {k['id']: k['ad'] for k in ui.KATEGORILER} | EK_KATEGORI
     sira = list(kategori_ad)
     urunler.sort(key=lambda u: (sira.index(u['kategori']), u['gorsel'] is None, ui.anahtar(u['marka']),
                                 ui.anahtar(u['ad'])))
     # Yetim görsel kalmasın: yalnız manifestte görseli yazılı barkodların dosyası durur.
-    gecerli = {u['barkod'] for u in urunler if u['barkod'] and u['gorsel']}
+    gecerli = {os.path.basename(u['gorsel'])[:-5] for u in urunler if u['gorsel']}
     for f in os.listdir(ui.GORSEL_DIZIN):
         if f.endswith('.webp') and f[:-5] not in gecerli:
             os.remove(os.path.join(ui.GORSEL_DIZIN, f))
@@ -567,9 +721,16 @@ def main():
     manifest['alanlar']['kaynak'] = ("Open Food Facts ürün sayfası ya da 'market-etiketi' (OFF'ta yok; değerler "
                                      "marketin ürün ekranındaki besin tablosundan, bilgi amaçlı; görsel yok)")
     manifest['alanlar']['marketKodu'] = "yalnız 'market-etiketi' kayıtlarında: 'migros:<ürün kodu>'; diğerlerinde null"
+    manifest['alanlar']['benzerKaynak'] = ("yalnız kaynak 'benzer-urun' kayıtlarında: değerleri alınan aynı tek bileşenli "
+                                           "ürünün (başka marka) OFF sayfası")
+    manifest['alanlar']['gorsel'] = ("depo köküne göre yol; dosya adı çoğunlukla kendi barkodu, 'off-benzer' görsellerde ve "
+                                     "barkodsuz kayıtlarda görselin alındığı OFF kaydının barkodu: yolu bu alandan okuyun")
+    manifest['alanlar']['grup'] = {'not': 'üst grup; takas ve gezinti aynı grup içinde kalsın', 'gruplar': GRUP}
+    manifest['alanlar']['gorselKaynak'] = "'off' (kendi OFF kaydı) | 'off-benzer' (aynı ürünün başka barkodlu OFF kaydı) | null"
+    manifest['alanlar']['gorselSayfa'] = 'görselin alındığı OFF ürün sayfası'
     manifest['alanlar']['lif'] = "g; gerçek değer yoksa null (bkz. lifTahmin)"
     manifest['alanlar']['lifTahmin'] = "lif null ise kategorinin gerçek lif medyanı (g); uygulama 'tahmini' diye göstermeli"
-    manifest['alanlar']['lifKaynak'] = "'off' | 'market-etiketi' | 'tahmin'"
+    manifest['alanlar']['lifKaynak'] = "'off' | 'market-etiketi' | 'benzer-urun' | 'tahmin'"
     manifest['alanlar']['porsiyonG'] = "g ya da ml; her üründe dolu (bkz. porsiyonKaynak)"
     manifest['alanlar']['porsiyonKaynak'] = ("'etiket' (OFF porsiyonu) | 'paket' (tek porsiyonluk paket) | "
                                              "'kategori' (kategorinin yaygın porsiyonu, tools/urun-market.py PORSIYON)")
@@ -578,6 +739,7 @@ def main():
         'urun': len(urunler), 'gorselli': sum(1 for u in urunler if u['gorsel']),
         'kategori': kat_sayi, 'gorselToplamBayt': boyut,
         'elenen': (taban.get('ozet') or {}).get('elenen'),
+        'kalite': kalite,
         'katalogGorsel': {'not': 'Katalog (js/paketli.js) barkodları: görseli olanlar img/urun/<barkod>.webp '
                                  've hepsi manifestte; yok listesindekilerin görseli yok (nedenler sayılı)',
                           'var': sorted(kat_var), 'yok': sorted(kat_yok), 'yokNeden': dict(kat_neden)},
@@ -613,8 +775,10 @@ def kapsam_yaz(durumlar, sayim, kategori_ad, manifest, boyut):
          'ön yüz görseli yok; *Market etiketi* = OFF\'ta yok, değerler marketin besin tablosundan (görsel yok); '
          '*Bulunamadı* = ne OFF\'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları '
          'manifestte tek kayıttır; raf sayıları gramaj başınadır.', '',
-         '| Kategori | Rafta | OFF görselli | OFF görselsiz | Market etiketi | Bulunamadı | Kapsam |',
-         '|---|---:|---:|---:|---:|---:|---:|']
+         '*Benzer ürün* = tek bileşenli üründe (kuruyemiş, kuru meyve, kahve, çay) market tablosu ve marka eşleşmesi '
+         'yok; OFF\'taki aynı ürünün başka marka etiketi kullanıldı (benzerKaynak alanında).', '',
+         '| Kategori | Rafta | OFF görselli | OFF görselsiz | Market etiketi | Benzer ürün | Bulunamadı | Kapsam |',
+         '|---|---:|---:|---:|---:|---:|---:|---:|']
     top = Counter()
     for k, ad in kategori_ad.items():
         c = sayim.get(k)
@@ -623,10 +787,10 @@ def kapsam_yaz(durumlar, sayim, kategori_ad, manifest, boyut):
         n = sum(c.values())
         top.update(c)
         s.append(f'| {ad} | {n} | {c["off-gorselli"]} | {c["off-gorselsiz"]} | {c["market-etiketi"]} | '
-                 f'{c["bulunamadi"]} | %{round(100 * (n - c["bulunamadi"]) / n)} |')
+                 f'{c["benzer-urun"]} | {c["bulunamadi"]} | %{round(100 * (n - c["bulunamadi"]) / n)} |')
     n = sum(top.values())
     s.append(f'| **Toplam** | {n} | {top["off-gorselli"]} | {top["off-gorselsiz"]} | {top["market-etiketi"]} | '
-             f'{top["bulunamadi"]} | %{round(100 * (n - top["bulunamadi"]) / max(1, n))} |')
+             f'{top["benzer-urun"]} | {top["bulunamadi"]} | %{round(100 * (n - top["bulunamadi"]) / max(1, n))} |')
     s += ['', '## Manifestteki ürünler (kategori başına)', '', '| Kategori | Ürün | Görselli |', '|---|---:|---:|']
     for k, ad in kategori_ad.items():
         u = [x for x in manifest['urunler'] if x['kategori'] == k]

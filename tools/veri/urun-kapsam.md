@@ -2,74 +2,83 @@
 
 Üretim: 2026-12-17, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **3348** ürün; **1324** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 4.09 MB.
-- Raftaki 3505 ürünün **2814** tanesi değerleriyle manifestte: **%80.3** (hedef %80).
+- Manifestte **3821** ürün; **1605** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 4.96 MB.
+- Raftaki 4061 ürünün **3277** tanesi değerleriyle manifestte: **%80.7** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
-| Kategori | Rafta | OFF görselli | OFF görselsiz | Market etiketi | Bulunamadı | Kapsam |
-|---|---:|---:|---:|---:|---:|---:|
-| Bar | 179 | 63 | 3 | 95 | 18 | %90 |
-| Kefir ve ayran | 71 | 37 | 2 | 25 | 7 | %90 |
-| Yoğurt | 128 | 54 | 8 | 54 | 12 | %91 |
-| Dondurma | 207 | 35 | 1 | 148 | 23 | %89 |
-| Gofret | 137 | 55 | 0 | 77 | 5 | %96 |
-| Kek | 98 | 38 | 1 | 58 | 1 | %99 |
-| Bisküvi | 246 | 72 | 6 | 150 | 18 | %93 |
-| Kraker | 84 | 36 | 0 | 45 | 3 | %96 |
-| Çikolata | 385 | 80 | 3 | 278 | 24 | %94 |
-| Cips | 237 | 51 | 3 | 147 | 36 | %85 |
-| Kuruyemiş | 185 | 13 | 4 | 84 | 84 | %55 |
-| Hazır kahve | 137 | 11 | 1 | 100 | 25 | %82 |
-| Bitki çayı | 117 | 0 | 0 | 76 | 41 | %65 |
-| Gazlı içecek | 240 | 34 | 9 | 167 | 30 | %88 |
-| Meyveli ve soğuk çay içeceği | 294 | 43 | 13 | 202 | 36 | %88 |
-| Şekerleme | 190 | 23 | 1 | 125 | 41 | %78 |
-| Sakız | 67 | 4 | 0 | 9 | 54 | %19 |
-| Kuru meyve | 110 | 12 | 1 | 47 | 50 | %55 |
-| Enerji içeceği | 39 | 5 | 10 | 22 | 2 | %95 |
-| Diğer içecek (şalgam, boza, ayran dışı) | 32 | 3 | 0 | 24 | 5 | %84 |
-| Kahve (Türk, filtre, kapsül, çekirdek) | 193 | 2 | 0 | 66 | 125 | %35 |
-| Çay | 129 | 11 | 4 | 63 | 51 | %60 |
-| **Toplam** | 3505 | 682 | 70 | 2062 | 691 | %80 |
+*Benzer ürün* = tek bileşenli üründe (kuruyemiş, kuru meyve, kahve, çay) market tablosu ve marka eşleşmesi yok; OFF'taki aynı ürünün başka marka etiketi kullanıldı (benzerKaynak alanında).
+
+| Kategori | Rafta | OFF görselli | OFF görselsiz | Market etiketi | Benzer ürün | Bulunamadı | Kapsam |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bar | 179 | 63 | 3 | 95 | 0 | 18 | %90 |
+| Kefir ve ayran | 71 | 37 | 2 | 25 | 0 | 7 | %90 |
+| Yoğurt | 128 | 54 | 8 | 54 | 0 | 12 | %91 |
+| Dondurma | 207 | 35 | 1 | 148 | 0 | 23 | %89 |
+| Gofret | 137 | 55 | 0 | 77 | 0 | 5 | %96 |
+| Kek | 98 | 38 | 1 | 58 | 0 | 1 | %99 |
+| Bisküvi | 246 | 72 | 6 | 150 | 0 | 18 | %93 |
+| Kraker | 84 | 36 | 0 | 45 | 0 | 3 | %96 |
+| Çikolata | 385 | 80 | 3 | 278 | 0 | 24 | %94 |
+| Cips | 237 | 51 | 3 | 147 | 0 | 36 | %85 |
+| Kuruyemiş | 185 | 13 | 4 | 84 | 30 | 54 | %71 |
+| Hazır kahve | 137 | 11 | 1 | 100 | 0 | 25 | %82 |
+| Bitki çayı | 117 | 0 | 0 | 76 | 1 | 40 | %66 |
+| Gazlı içecek | 240 | 34 | 9 | 167 | 0 | 30 | %88 |
+| Meyveli ve soğuk çay içeceği | 294 | 43 | 13 | 202 | 0 | 36 | %88 |
+| Konserve | 255 | 39 | 12 | 154 | 0 | 50 | %80 |
+| Salça ve turşu | 3 | 0 | 0 | 1 | 0 | 2 | %33 |
+| Hazır yemek ve çorba | 298 | 24 | 7 | 177 | 0 | 90 | %70 |
+| Şekerleme | 190 | 23 | 1 | 125 | 0 | 41 | %78 |
+| Sakız | 67 | 4 | 0 | 9 | 0 | 54 | %19 |
+| Kuru meyve | 110 | 12 | 1 | 47 | 11 | 39 | %65 |
+| Enerji içeceği | 39 | 5 | 10 | 22 | 0 | 2 | %95 |
+| Diğer içecek (şalgam, boza, ayran dışı) | 32 | 3 | 0 | 24 | 0 | 5 | %84 |
+| Kahve (Türk, filtre, kapsül, çekirdek) | 193 | 2 | 0 | 66 | 5 | 120 | %38 |
+| Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
+| **Toplam** | 4061 | 745 | 89 | 2394 | 49 | 784 | %81 |
 
 ## Manifestteki ürünler (kategori başına)
 
 | Kategori | Ürün | Görselli |
 |---|---:|---:|
-| Bar | 188 | 88 |
-| Protein ürünleri | 62 | 62 |
-| Kefir ve ayran | 74 | 48 |
-| Yoğurt | 149 | 89 |
-| Dondurma | 193 | 49 |
-| Gofret | 145 | 68 |
-| Kek | 132 | 71 |
-| Bisküvi | 276 | 130 |
-| Kraker | 78 | 34 |
-| Çikolata | 403 | 127 |
-| Cips | 250 | 103 |
-| Kuruyemiş | 169 | 83 |
-| Hazır kahve | 108 | 20 |
-| Bitki çayı | 78 | 2 |
-| Gazlı içecek | 231 | 86 |
-| Meyveli ve soğuk çay içeceği | 277 | 85 |
-| Şekerleme | 177 | 54 |
-| Sakız | 13 | 4 |
-| Kuru meyve | 60 | 11 |
-| Enerji içeceği | 25 | 3 |
+| Bar | 186 | 90 |
+| Protein ürünleri | 54 | 54 |
+| Kefir ve ayran | 69 | 49 |
+| Yoğurt | 147 | 93 |
+| Dondurma | 191 | 57 |
+| Gofret | 144 | 74 |
+| Kek | 132 | 82 |
+| Bisküvi | 276 | 147 |
+| Kraker | 77 | 37 |
+| Çikolata | 397 | 141 |
+| Cips | 247 | 108 |
+| Kuruyemiş | 150 | 44 |
+| Hazır kahve | 107 | 23 |
+| Bitki çayı | 79 | 2 |
+| Gazlı içecek | 227 | 94 |
+| Meyveli ve soğuk çay içeceği | 274 | 101 |
+| Konserve | 203 | 61 |
+| Salça ve turşu | 9 | 8 |
+| Hazır yemek ve çorba | 263 | 91 |
+| Şekerleme | 175 | 54 |
+| Sakız | 13 | 6 |
+| Kuru meyve | 71 | 12 |
+| Enerji içeceği | 25 | 7 |
 | Diğer içecek (şalgam, boza, ayran dışı) | 25 | 2 |
-| Kahve (Türk, filtre, kapsül, çekirdek) | 62 | 2 |
-| Çay | 63 | 3 |
+| Kahve (Türk, filtre, kapsül, çekirdek) | 64 | 3 |
+| Çay | 53 | 12 |
 | Ekmek ve tahıl | 62 | 56 |
-| Kahvaltılık | 24 | 22 |
-| Süt ürünü | 4 | 4 |
+| Kahvaltılık | 34 | 32 |
+| Süt ve bitkisel süt | 17 | 17 |
 | Diğer atıştırmalık | 20 | 18 |
+| Bakliyat ve temel gıda | 30 | 30 |
 
 ## Bulunamayanlar
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 373, etiket-tutarsiz 176, tablo-eksik 94, off-eksik 31, off-tutarsiz 17.
+Özet: tablo-yok 410, etiket-tutarsiz 208, tablo-eksik 111, off-eksik 36, off-tutarsiz 19.
 
 ### Bar (18)
 
@@ -248,30 +257,21 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Züber Noutos %100 Yer Fıstığı Ezmeli 75 G (etiket-tutarsiz)
 - Çerezza Muhabbet Klasik 60 G (etiket-tutarsiz)
 
-### Kuruyemiş (84)
+### Kuruyemiş (54)
 
-- Adalılar Tanem Badem İçi 120 G (etiket-tutarsiz)
 - Adalılar Tanem Fındık İçi 130 G (etiket-tutarsiz)
 - Adalılar Tanem Siyah Ayçekirdeği Quadro 180 G (etiket-tutarsiz)
 - Adalılar Tanem Siyah Ayçekirdeği Quadro Tuzsuz 150 G (etiket-tutarsiz)
-- Antep Fıstık 300 G (tablo-yok)
 - Astronut Zarında Kavrulmuş Kaju 120 G (etiket-tutarsiz)
 - Badem Kavrulmuş Kg (tablo-yok)
 - Badem Çiğ Kg (tablo-yok)
 - Baharatlı Mısır Kg (tablo-yok)
-- Ballı Susamlı Fıstık 300 G (tablo-yok)
 - Ceviz Kabuklu (İthal) Kg (tablo-yok)
-- Crıspy Fıstık Kg (tablo-yok)
 - Datca Badem Kg (tablo-yok)
-- Emsal Osmaniye Yer Fıstığı 700 G (off-tutarsiz)
-- Erçal Çiğ İç Fındık 50 G (etiket-tutarsiz)
 - File Fındık 50 G (tablo-yok)
-- File Fıstık 50 G (tablo-yok)
 - Jumbo Antep Fıstığı Kg Mck (Ci) (tablo-yok)
 - Jumbo Kaju Kavrulmuş Kg (tablo-yok)
 - Jumbo Kaju Çiğ Kg (tablo-yok)
-- Jumbo Yer Fıstığı Tuzlu Kg (tablo-yok)
-- Jumbo Yer Fıstığı Tuzsuz Kg (tablo-yok)
 - Jumbo Yer Fıstığı İçi  Çiğ Kg (tablo-yok)
 - Kabak Çekirdek İçi 250 G (tablo-yok)
 - Kabak Çekirdeği 250 G (etiket-tutarsiz)
@@ -280,59 +280,38 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Kabak Çekirdeği Çiğ Kg Mck (tablo-yok)
 - Kaju Jumbo Zarında Kavrulmuş Kg (tablo-yok)
 - Kara Sevda Yerli Tuzlu Siyah  Ayçekirdeği 135 G (etiket-tutarsiz)
-- Karnaval Karışık Kg (tablo-yok)
 - Karışık Ekstra Promosyon 200 G (etiket-tutarsiz)
 - Karışık Extra Kg Mck (tablo-yok)
 - Karışık Kuruyemiş Extra 400 G (tablo-yok)
 - Karışık Özel Kg (tablo-yok)
-- Kavrulmuş Badem İçi 300 G (tablo-yok)
 - Kavrulmuş Fındık 270 G (tablo-yok)
 - Kavurga Kg (tablo-yok)
 - Komşu Keçiboynuzu 500 G (tablo-yok)
 - Köy Leblebisi Kg (tablo-yok)
 - Leblebi Benekli Kg (tablo-yok)
-- Leblebi Beyaz Kg (tablo-yok)
 - Leblebi Tuzlu Kg (tablo-yok)
-- Leblebi Şekerli Kg (tablo-yok)
 - M Life Organik Ceviz Kg (tablo-yok)
 - Master Nut Boncuk Fıstık 500 G (etiket-tutarsiz)
 - Master Nut Kabuklu Antep Fıstığı 140 G (off-tutarsiz)
 - Master Nut Kabuklu Antep Fıstığı 70 G (off-tutarsiz)
 - Master Nut Kabuklu Siirt Fıstığı 125 G (off-eksik)
-- Master Nut İç Yer Fıstığı Tuzlu 160 G (tablo-yok)
-- Migros Ekstra Makademya Fındığı 190 G (etiket-tutarsiz)
-- Migros Karışık Kuruyemiş 200G (etiket-tutarsiz)
 - Noi Ege Bademi Tuzsuz Kavrulmuş Badem İçi 140 G (etiket-tutarsiz)
-- Osmaniye Kabuklu Yer Fıstığı 500 G Adet (tablo-yok)
 - Osmaniye Kabuklı Fıstık 800 G (tablo-yok)
 - Peyman Bahçeden Ortaya Karışık Asorti 140 G (off-tutarsiz)
 - Peyman Çitliyo Kara Şimşek Bol Tuzlu 180 G (etiket-tutarsiz)
 - Proleb Kumda Kavrulmuş Ağın Leblebisi 200 G (etiket-tutarsiz)
-- Siirt Fıstık 300 G (tablo-yok)
-- Siirt Fıstığı Kg (tablo-yok)
-- Siirtten Fistalora Kavrulmuş Tuzlu Siirt Fıstığı 200 G (etiket-tutarsiz)
 - Siyah Ayçekirdek Tuzlu 500 G (tablo-yok)
 - Siyah Ayçekirdek Tuzsuz 500 G (tablo-yok)
-- Siyah Ayçekirdeği Kavrulmuş Tuzlu 250 G (etiket-tutarsiz)
-- Siyah Ayçekirdeği Kavrulmuş Tuzsuz 250 G (etiket-tutarsiz)
 - Siyah Çekirdek Tuzlu Kg (tablo-yok)
 - Siyah Çekirdek Tuzsuz Kg Mck (tablo-yok)
 - Siyah Çekirdek Çiğ Kg (tablo-yok)
 - Soyulmuş Badem Kg (tablo-yok)
-- Susamlı Fıstık Kg (tablo-yok)
-- Tofi Fıstık Kg (tablo-yok)
 - Toz Fıstık 50 G Mck (tablo-yok)
-- Tropikal Meyve Karışık Kg (tablo-yok)
 - Tuzlu Kavrulmuş Kaju Fıstığı 250 G (tablo-yok)
-- Tuzlu Yer Fıstığı Jumbo 300 G (tablo-yok)
-- Tuzsuz Yer Fıstığı Jumbo 300 G (tablo-yok)
-- Yer Fıstığı Kg (tablo-yok)
 - Yerli Ceviz Kg (tablo-yok)
 - Zarında Kavrulmuş Kaju 250 G (etiket-tutarsiz)
-- Çiğ Badem İçi 300 G (tablo-yok)
 - Çıtır Leblebi (9Mm) Kg (tablo-yok)
 - Üçlü Karışık Promosyon 300 G (etiket-tutarsiz)
-- İç Antep Fıstık Kavrulmuş Kg (tablo-yok)
 - İç Ayçekirdek 250 G (tablo-yok)
 
 ### Hazır kahve (25)
@@ -363,7 +342,7 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Starbucks White Mocha Kahve Karışımı 24 G (tablo-yok)
 - The Whirl Cold Brew 250 Ml (tablo-eksik)
 
-### Bitki çayı (41)
+### Bitki çayı (40)
 
 - Doğadan Adaçayı 18'li 23.4 G (tablo-yok)
 - Doğadan Antep Fıstık Aromalı Matcha Yeşil Çay Tozu 25 G (tablo-yok)
@@ -384,7 +363,6 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Doğadan Papatya Çayı 18'li 26.1 G (tablo-yok)
 - Doğadan Probiyotik Beyaz Çay Kara Mürverli 14'lü 21 G (tablo-yok)
 - Doğadan Rezene Bitki Çayı 18'li 32.4 G (tablo-yok)
-- Doğadan Sade Yeşil Çay 18'li 30.6 G (tablo-yok)
 - Doğadan Yeşil Çay Papaya & Hindistan Cevizli 18'li 23,4 G (tablo-yok)
 - Doğadan Yeşil Çay Tropik Tatlar 18'li 23,4 G (tablo-yok)
 - Doğadan Yumuşak İçimli Matcha Yeşil Çay Tozu 25 G (tablo-yok)
@@ -478,6 +456,157 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Züber Mango Aromalı Çaylı İçecek 250 Ml (tablo-eksik)
 - Züber Tropik Meyve Aromalı Çaylı İçecek 250 Ml (tablo-eksik)
 - Ünallar Hüryemez Elmasından Yapılan Eğşi Suyu 330 Ml (etiket-tutarsiz)
+
+### Konserve (50)
+
+- Ant Bahar Enginarlı Hindi Konservesi 165 G (etiket-tutarsiz)
+- Ant Bahar Hindi Tandır Konserve 2X120 G (off-eksik)
+- Berrak Acı Biber Turşusu 340 G (etiket-tutarsiz)
+- Berrak Kapari Turşusu 300 G (etiket-tutarsiz)
+- Berrak Pancar Turşusu 700 G (etiket-tutarsiz)
+- Biberiye Turşusu Kg (tablo-yok)
+- Burcu Acı Biber Salçası 600 G (etiket-tutarsiz)
+- Burcu Biber Domates Salçası 600 G (tablo-yok)
+- Burcu Dilim Mantar Cam Kavanoz 310 G (etiket-tutarsiz)
+- Burcu Közlenmiş Biber 560 G (tablo-yok)
+- Burcu Közlenmiş Patlıcan 540 G (tablo-yok)
+- Dardanel Ekonomik Ton 2x140 G (off-eksik)
+- Dardanel Zeytinyağlı Sardalya 125 G (tablo-eksik)
+- Dardanel Zeytinyağlı Somon 110 G (tablo-eksik)
+- Demko Doğranmış Domates 400 G (etiket-tutarsiz)
+- Fersan Kornişon Turşusu 670 G (tablo-eksik)
+- Kalite Tonla Zeytinyağlı Ton Balığı 2x150 G (off-eksik)
+- Kühne Ege Usulü Kornişon Turşu 670 G (etiket-tutarsiz)
+- Mama's Organik Yağda Kuru Domates 240 G (etiket-tutarsiz)
+- Melis Közlenmiş Dilmli Jalapeno Biber Turşusu 340G (etiket-tutarsiz)
+- Migros Biberiye Turşusu 335 G (etiket-tutarsiz)
+- Migros Jalapeno Acı Biber Turşusu 350 G (off-tutarsiz)
+- Migros Kırmızı Lahana Turşusu 680 G (etiket-tutarsiz)
+- Migros Lahana Turşusu 680 G (etiket-tutarsiz)
+- Peynir Dolgulu Biber  Çeşitleri Kg (tablo-yok)
+- Sera Erik Turşusu 700 G (etiket-tutarsiz)
+- Sera Fasulye Turşusu 700 G (tablo-eksik)
+- Sera Makedon Biber Turşusu 600 G (etiket-tutarsiz)
+- Superfresh Ekonomik Zeytinyağlı Ton Balığı 3 x 75 G (tablo-eksik)
+- Tamek Acı Biber Salçası 540 G (etiket-tutarsiz)
+- Tamek Domates Salçası 1500 G (off-eksik)
+- Tamek Domates Salçası 700 G Cam (off-eksik)
+- Tamek Doğranmış Domates 400 G (etiket-tutarsiz)
+- Tamek Tatlı Biber Salçası 540 G (etiket-tutarsiz)
+- Tat Kurutulmuş Domates 200 G (etiket-tutarsiz)
+- Tat Soyulmuş Domates 800 G (etiket-tutarsiz)
+- Tukaş Biberiye Turşusu 335 G (etiket-tutarsiz)
+- Tukaş Domates Püresi 700 G (tablo-yok)
+- Tukaş Garnitür Konservesi Cam 350 G (tablo-yok)
+- Turşu Suyu Adet (tablo-yok)
+- Turşu Çeşitleri (Pet) Kg  (tablo-yok)
+- Turşucu Hakan Bamya Turşusu 1 Kg (etiket-tutarsiz)
+- Turşucu Hakan Trozi Turşusu 1 Kg (etiket-tutarsiz)
+- Yayla Haşlanmış Suyu Süzülmüş Maş Fasulyesi 150 G (tablo-eksik)
+- Yayla Haşlanmış Suyu Süzülmüş Meksika Fasulyesi 150G (etiket-tutarsiz)
+- Yayla Haşlanmış Suyu Süzülmüş Nohut 150 G (tablo-eksik)
+- Çubuk Turşusu Kg (tablo-yok)
+- Öncü Domates & Biber Karışık Salça 370 G (etiket-tutarsiz)
+- Öncü Domates Salçası 370 G (off-tutarsiz)
+- Öncü Domates Salçası Cam 700 G (off-tutarsiz)
+
+### Salça ve turşu (2)
+
+- Turşucu Hakan Kıl Biber Turşusu 1 Kg (etiket-tutarsiz)
+- Öncü Domates & Biber Karışık Salça 700 G (etiket-tutarsiz)
+
+### Hazır yemek ve çorba (90)
+
+- Acılı Ezme Kg  (tablo-yok)
+- Antep Dolma Kg  (tablo-yok)
+- Aressa Zencefil Püresi Paket Adet 80 G (tablo-yok)
+- Arnavut Ciğeri Kg (tablo-yok)
+- Atom Meze Kg (tablo-yok)
+- Belu Balkabağı Çorbası 60 G (tablo-eksik)
+- Belu Brokoli Çorbası 60 G (tablo-eksik)
+- Belu Kapya Biber Çorbası 60 G (tablo-eksik)
+- Belu Kereviz Çorbası 60 G (tablo-eksik)
+- Belu Kırmızı Pancar Çorbası 60 G (tablo-eksik)
+- Beypazarı Yaprak Sarma Kg  (tablo-yok)
+- Biber Yoğurtlu Kg  (tablo-yok)
+- Biberes Acı Ezme 200 G (etiket-tutarsiz)
+- Biberes Ev Acukası 200 G (etiket-tutarsiz)
+- Bizim Mutfak Ezogelin Çorbası 80 G (etiket-tutarsiz)
+- Bizim Mutfak Yayla Çorbası 65 G (tablo-yok)
+- Burcu Barbunya Pilaki 400 G (tablo-yok)
+- Burcu Fasulye Pilaki 400G (tablo-yok)
+- Burcu Yaprak Sarma 400 G (tablo-yok)
+- Börülce Salatası Kg  (tablo-yok)
+- Chefista Dondurulmuş Tavuklu Pad Thai 340 G (tablo-eksik)
+- Dardenia Sushi Daily Avokado Roll Adet (tablo-yok)
+- Dardenia Sushi Daily California & Sake Mix Adet (tablo-yok)
+- Dardenia Sushi Daily California Avokado Roll Adet (tablo-yok)
+- Dardenia Sushi Daily California Roll Adet (tablo-yok)
+- Dardenia Sushi Daily Dragon Roll Adet (tablo-yok)
+- Dardenia Sushi Daily Edamame Adet (tablo-yok)
+- Dardenia Sushi Daily Gurme Somon Mix Adet (tablo-yok)
+- Dardenia Sushi Daily Maki Mix Adet (tablo-yok)
+- Dardenia Sushi Daily Nigiri Mix Adet (tablo-yok)
+- Dardenia Sushi Daily Philedelphia Roll Adet (tablo-yok)
+- Dardenia Sushi Daily Premium Somon Mix Adet (tablo-yok)
+- Dardenia Sushi Daily Somonlu Onigiri Adet 2'li (tablo-yok)
+- Dardenia Sushi Daily Trio Mix Adet (tablo-yok)
+- Dardenia Sushi Daily Tuna & Maki Mix Adet (tablo-yok)
+- Dardenia Sushi Dinamit Somon Roll Adet (tablo-yok)
+- Deniz Börülcesi Kg  (tablo-yok)
+- Domates Kurusu Kg (tablo-yok)
+- Fava Kg  (tablo-yok)
+- Feast Dondurulmuş Poprings Soğan Halkası 450 G (tablo-eksik)
+- Fide Balık Çorbası 480 Ml (etiket-tutarsiz)
+- Gurmepack Domates Çorbası 300 G (etiket-tutarsiz)
+- Gurumen Peynir Dolgulu Jalapeno Biber 290 G (etiket-tutarsiz)
+- Gurumen Peynir Dolgulu Kiraz Biber 290 G (etiket-tutarsiz)
+- Gurumen Peynir Dolgulu Makedon Biber 290 G (etiket-tutarsiz)
+- Hasek Dolmalık Mumbar (Salamura Dana Bağırsak) 200 G (etiket-tutarsiz)
+- Havuc Tarator Kg  (tablo-yok)
+- Haydari Kg  (tablo-yok)
+- Humus Kg  (tablo-yok)
+- Kadınbudu Köfte Kg  (tablo-yok)
+- Kartad Acılı Uşak Tarhanası 500 G (etiket-tutarsiz)
+- Kebapçızade Hasan Usta Izgara Kanat 250 G (etiket-tutarsiz)
+- Kebapçızade Hasan Usta Tavuk Şiş 250 G (etiket-tutarsiz)
+- Körili Mercimek Köfte Kg  (tablo-yok)
+- Közlenmiş Biber Kg  (tablo-yok)
+- Kısır Kg  (tablo-yok)
+- Lavaş 5'li Adet (tablo-yok)
+- Mantar Salatası Kg  (tablo-yok)
+- Mantı-Ye 100 Etli Bohça Mantısı Kg (tablo-yok)
+- Mantı-Ye Bohça Mantı 600 G (etiket-tutarsiz)
+- Mezzet Yaprak Sarma 300 G (tablo-eksik)
+- Migros Ekstra Yemeye Hazır Karışık Gül Salata 250 G (tablo-yok)
+- Migros Yemeye Hazır Lahana Turp Havuç Salata 200 G (tablo-yok)
+- Mücver Kg  (tablo-yok)
+- Patlıcan Dolma Kg  (tablo-yok)
+- Patlıcan Ezmesi Kg  (tablo-yok)
+- Patlıcan Salatası Kg  (tablo-yok)
+- Salamura Yaprak  Kg (tablo-yok)
+- Semizotu Yoğurtlu Kg  (tablo-yok)
+- Soma Kadın Atölyesi Tarhana El Yapımı 500 G (tablo-yok)
+- Superfresh Falafel 360 G (etiket-tutarsiz)
+- Tada Tereyağlı Çayeli Fasulyesi 250 G (etiket-tutarsiz)
+- Veggy Vegan Köfte Karışımı 200 G (tablo-eksik)
+- Yaprak Sarma Kg  (tablo-yok)
+- Yayla Glutensiz Nohutlu Karabuğday Pilavı 250 G (off-eksik)
+- Yeşil Şef Fava 200 G (etiket-tutarsiz)
+- Yeşil Şef Köz Biberli Humus 200 G (tablo-eksik)
+- Yoğurtlu Köz Biber Kg  (tablo-yok)
+- Yoğurtlu Patlıcan Kg (tablo-yok)
+- Zel Et Kavurma Konserve  2X80 G (etiket-tutarsiz)
+- Çerkez Tavuğu Kg  (tablo-yok)
+- Çiğ Köfte Cevizli Kg  (tablo-yok)
+- Çiğ Köfte Dürüm Adet (tablo-yok)
+- Çiğ Köfte Seti Orta Boy (tablo-yok)
+- Üçgen - Bohça Mantı Kg (tablo-yok)
+- İtalyan Salata Kg  (tablo-yok)
+- İçli Köfte Adet (tablo-yok)
+- İçli Köfte Kg  (tablo-yok)
+- Şahin Kepekli Kayseri Mantısı 500 G (tablo-eksik)
+- Şakşuka Kg  (tablo-yok)
 
 ### Şekerleme (41)
 
@@ -580,19 +709,16 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Ülker Oneo Çilek Aromalı Bottle Draje Sakız 60 G (etiket-tutarsiz)
 - Ülker Oneo Çilek Aromalı Şekersiz Sakız 14 G (etiket-tutarsiz)
 
-### Kuru meyve (50)
+### Kuru meyve (39)
 
-- Adalılar Tanem Ceviz İçi 110 G (etiket-tutarsiz)
 - Adalılar Tanem Ham Badem 120 G (etiket-tutarsiz)
 - Adalılar Tanem Ham Fındık 130 G (etiket-tutarsiz)
 - Adalılar Tanem Ham Kaju 110 G (etiket-tutarsiz)
-- Adalılar Tanem Kuru Üzüm 180 G (tablo-eksik)
 - Ananas Kurusu Kg (tablo-yok)
 - Aydın İnciri 400 G (tablo-yok)
 - Besni Üzüm Kg (tablo-yok)
 - Blueberry Kurusu Doğal Kg (tablo-yok)
 - Brezilya Cevizi Kg (tablo-yok)
-- By İzzet Ceviz İçi 150 G (etiket-tutarsiz)
 - Ceviz İçi Kelebek Yerli Kg (tablo-yok)
 - Ceviz İçi Lux Kg Mck (tablo-yok)
 - Cranberry Kurusu Kg Mck (tablo-yok)
@@ -603,11 +729,8 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Fındık Çiğ Kg (tablo-yok)
 - Gigi's Aç Bandır Ye Elma Fıstık 50 G (etiket-tutarsiz)
 - Gojiberyy Kg Mck (tablo-yok)
-- Gün Kurusu Kayısı 400 G (tablo-yok)
 - Hindistan Cevizi Kurusu Kg (tablo-yok)
-- Jumbo Gün Kurusu Kg (tablo-yok)
 - Jumbo Sarı Kayısı Kg (tablo-yok)
-- Kelebek Ceviz İçi 250 G (etiket-tutarsiz)
 - Kilis Karası Üzüm Kg (tablo-yok)
 - Kivi Kurusu Kg (tablo-yok)
 - Komşu Medium Medine Hurması 300 G (tablo-yok)
@@ -615,21 +738,16 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Mandalina Kurusu Kg (tablo-yok)
 - Mango Kurusu İthal Kg (tablo-yok)
 - Master Farm Kuru Erik 120 G (etiket-tutarsiz)
-- Master Farm Kuru İncir 150 G (etiket-tutarsiz)
 - Master Farm İç Fındık Çiğ 180 G (tablo-yok)
 - Medine Hurması Kg (tablo-yok)
 - Medjoul Hurma Jumbo Kg (tablo-yok)
 - Mürdüm Erik Kurusu Kg (tablo-yok)
 - Noi Ege Bademi Soyulmuş Beyaz Badem İçi 140 G (etiket-tutarsiz)
-- Noi Egebademi Çiğ Badem 140 G (tablo-yok)
-- Perfect Delights Soft Gün Kurusu Kayısı 200 G (off-eksik)
 - Perfect Delights Soft Kuru Kayısı 200 G (off-eksik)
 - Pol's Freeze Fresh Böğürtlen 20  G (tablo-yok)
 - Pol's Freeze Fresh Dilim Portakal 20 G (tablo-yok)
 - Pol's Freeze Fresh Çilek 15 G (off-tutarsiz)
 - Pomelo Kurusu Kg Mck (tablo-yok)
-- Sarı Kuru Kayısı 400 G (tablo-yok)
-- Ulukale Dut Kurusu Kg (tablo-yok)
 - Zencefil Kurusu Kg (tablo-yok)
 - Çifte Kavrulmuş Fındık Kg Mck (tablo-yok)
 
@@ -646,9 +764,8 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Suppy Kafeinli Su 414 Ml (tablo-eksik)
 - Zipp Signature Red Velvet 4x60 Ml (tablo-eksik)
 
-### Kahve (Türk, filtre, kapsül, çekirdek) (125)
+### Kahve (Türk, filtre, kapsül, çekirdek) (120)
 
-- Arabağa Türk Kahvesi 100 G (tablo-yok)
 - Atatürk Orman Çiftliği Espresso 500 G (tablo-yok)
 - Atatürk Orman Çiftliği Filtre Kahve 250 G (tablo-yok)
 - Cafe Crown Filtre Kahve 250 G (tablo-yok)
@@ -744,7 +861,6 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Starbucks Single Origin Colombia Kapsül Kahve 10'lu 57 G (tablo-yok)
 - Tahmis Kakuleli Türk Kahvesi Paket 100 G (etiket-tutarsiz)
 - Tahmis Sıvı Menengiç Kahvesi Cam Kavanoz 600 G (etiket-tutarsiz)
-- Tahmis Türk Kahvesi Paket 100 G (etiket-tutarsiz)
 - Tchibo Barista Caffe Crema Çekirdek Kahve 1 Kg (tablo-yok)
 - Tchibo Barista Classic Filtre Kahve 250 G (tablo-yok)
 - Tchibo Barista Origins Colombia Çekirdek Kahve 1 Kg (tablo-yok)
@@ -759,9 +875,6 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Tchibo Exclusive Filtre Kahve 500 G (tablo-yok)
 - Tchibo Exclusive Well Balanced Taste Filtre Kahve 250 G (tablo-yok)
 - Tchibo Exclusive Çekirdek Kahve 500 G (tablo-yok)
-- Tchibo Gold Selection Çekirdek Kahve 1 Kg (tablo-yok)
-- Tchibo Gold Selection Çekirdek Kahve 250 G (tablo-yok)
-- Tchibo Gold Selection Çekirdek Kahve 500 G (tablo-yok)
 - The Whirl Balanced Espresso Öğütülmüş Kahve  429°F 250 G (tablo-yok)
 - The Whirl Central America Omni Roast Çekirdek Kahve 500 G (tablo-yok)
 - The Whirl East Africa Omni Roast Çekirdek Kahve 500 G (tablo-yok)
@@ -774,7 +887,7 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - İstanbul Kahve Express Filtre Kahve Süt Aromalı 8 G (tablo-yok)
 - İstanbul Osmanlı Dibek Kahvesi 200 G (etiket-tutarsiz)
 
-### Çay (51)
+### Çay (49)
 
 - Ahmad Tea Ceylon Dökme Çay 200 G (tablo-yok)
 - Ahmad Tea Classic Earl Grey Demlik Çay 40'lı 80 G (tablo-eksik)
@@ -802,10 +915,8 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Lipton Earl Grey Dökme Çay 1 Kg (tablo-yok)
 - Lipton English Breakfast Bardak Poşet 25'li 50 G (tablo-eksik)
 - Lipton Extra Yoğun Earl Grey 100 G (tablo-yok)
-- Lipton Yellow Label Demlik Poşet Çay 120'li 384 G (tablo-yok)
 - Mevlana Sade Yaprak Çay 500 G (tablo-yok)
 - Migros Bergamot Aromalı Bardak Poşet Siyah Çay 25'li 50 G (tablo-yok)
-- Migros Bergamot Aromalı Siyah Çay 500 G (tablo-yok)
 - Migros Demlik Poşet Siyah Çay 100 x 3.2 G (tablo-yok)
 - Migros Demlik Poşet Siyah Çay 48 x 3.2 G (tablo-yok)
 - Migros Ekstra İlk Hasat Rize Çayı 500 G (tablo-yok)
