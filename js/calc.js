@@ -1352,7 +1352,7 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    the global epidemic, TRS 894, 2000); kilo vermeye yönelik hedefin sağlıklı aralığın altına inmemesi yeme bozukluğu
    riskine karşı temel güvenlik ilkesidir (NICE NG69, Eating disorders, 2017; APA Practice Guideline 2023).
    P0-2 18 yaş altı açık yok: Hampl SE ve ark. AAP Clinical Practice Guideline, Pediatrics 2023;151:e2022060640 (çocuk ve
-   ergende BKİ persentille değerlendirilir, kalori kısıtlaması aile hekimi/çocuk doktoru ve diyetisyenle); Mifflin-St Jeor
+   ergende BKİ persentille değerlendirilir, kalori kısıtlaması aile hekimi/çocuk doktoru ve diyetisyenle); Mifflin ve St Jeor
    yetişkin denklemidir.
    P0-3 hamilelik ve emzirmede enerji ihtiyacı: IOM, Dietary Reference Intakes for Energy (2005): 2. üç ay +340, 3. üç ay
    +452 kcal; emzirme +330 (ilk 6 ay) ve +400 kcal; EFSA NDA Panel 2013 (EFSA Journal 11:3005): +70 / +260 / +500 kcal,
