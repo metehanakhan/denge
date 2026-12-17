@@ -4849,6 +4849,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .mbt-balon .mbt-bitir.birincil { background: #152238; color: #ECEFF4; text-decoration: none; border-radius: var(--r-1); padding: 0 16px; }
 .mbt-balon :focus-visible { outline: 2px solid #A93A1F; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .mb-top[data-durum="dusunuyor"] .mb-halka { animation: none; } }
+/* Yemek eklenince yeni satır yayla yerine oturur (biraz aşağıdan, hafif küçük); toplamlar aynı anda nabız atar (119) */
+.liste-ogesi.giris { animation: h120-satir-gir 480ms cubic-bezier(.3, 1.25, .5, 1) both; }
+@keyframes h120-satir-gir { from { opacity: 0; transform: translateY(12px) scale(.97); background: rgb(255 122 92 / .16); } 45% { opacity: 1; } 70% { background: rgb(255 122 92 / .1); } to { transform: none; background: transparent; } }
 /* Sayfa sonu boşluğu topun o ekranda olmasına bağlı (body.mb-top-var, JS): top köşeden kalkınca (gezinti, dönüş, sohbet)
    düğme gizlenir ama boşluk değişmez; 119'da :has() kuralı her seferinde bütün sayfayı yeniden yerleştiriyordu */
 body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) + 28px + 64px); }
