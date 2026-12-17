@@ -511,6 +511,13 @@ export const YEMEK_GORSELLERI = {
   'elma-yesil': { alt: 'Yeşil elma (Granny Smith), tek ürün', foto: 'Dmitry Makeev', lisans: 'CC BY-SA 4.0', urun: true },
   'uzum-siyah': { alt: 'Siyah üzüm salkımı, tek ürün', foto: 'USDA', lisans: 'Kamu malı', urun: true },
   'can-erigi': { alt: 'Can eriği, tek ürün', foto: 'Matteo Zandi', lisans: 'CC BY-SA 3.0', urun: true },
+  'kuru-mango': { alt: 'Kuru mango dilimleri, tek ürün', foto: 'Pannet', lisans: 'CC BY-SA 4.0', urun: true },
+  'goji-uzumu': { alt: 'Goji üzümü, tek ürün', foto: 'OttawaAC', lisans: 'CC BY-SA 3.0', urun: true },
+  'kuru-erik': { alt: 'Sarı kuru erik, tek ürün', foto: 'Safa.daneshvar', lisans: 'CC BY-SA 4.0', urun: true },
+  'kuru-yaban-mersini': { alt: 'Kuru yaban mersini, tek ürün', foto: 'André Costa (WMSE)', lisans: 'CC BY-SA 3.0', urun: true },
+  'dut-pestili': { alt: 'Dut pestili, tek ürün', foto: 'Artvinorganikurunleri', lisans: 'CC BY-SA 4.0', urun: true },
+  'kuru-ananas': { alt: 'Kuru ananas halkaları, tek ürün', foto: 'Sebastian Koppehel', lisans: 'CC BY 4.0', urun: true },
+  'kuru-visne': { alt: 'Tabakta kuru vişne, tek ürün', foto: 'Geoff', lisans: 'CC BY-SA 3.0', urun: true },
   // 120/tatli-meyve son
 };
 

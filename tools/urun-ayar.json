@@ -1630,6 +1630,70 @@
       "alt": "Siyah frenk üzümü salkımı, tek ürün",
       "model": "birefnet-general-lite",
       "tek": true
+    },
+    {
+      "id": "kuru-mango",
+      "kaynak": "commons-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B3%D0%BE_%D1%81%D1%83%D1%88%D0%B5%D0%BD%D0%BE%D0%B5.jpg",
+      "foto": "Pannet",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Kuru mango dilimleri, tek ürün"
+    },
+    {
+      "id": "goji-uzumu",
+      "kaynak": "commons-red-medlar-jpeg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Red_medlar.jpeg",
+      "foto": "OttawaAC",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Goji üzümü, tek ürün"
+    },
+    {
+      "id": "dut-pestili",
+      "kaynak": "commons-artvin-organik-urunleri-pestil-dogal-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Artvin-organik-urunleri-pestil-dogal-.jpg",
+      "foto": "Artvinorganikurunleri",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Dut pestili, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "kuru-ananas",
+      "kaynak": "commons-candied-pineapple-rings-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg",
+      "foto": "Sebastian Koppehel",
+      "lisans": "CC BY 4.0",
+      "mod": "nesne",
+      "alt": "Kuru ananas halkaları, tek ürün"
+    },
+    {
+      "id": "kuru-visne",
+      "kaynak": "commons-dried-cherries-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG",
+      "foto": "Geoff",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Tabakta kuru vişne, tek ürün"
+    },
+    {
+      "id": "kuru-yaban-mersini",
+      "kaynak": "commons-dried-bilberries-jpeg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Dried_bilberries.jpeg",
+      "foto": "André Costa (WMSE)",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Kuru yaban mersini, tek ürün"
+    },
+    {
+      "id": "kuru-erik",
+      "kaynak": "commons-970718-driedgoldenplum-img-7527-2-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:970718-DriedGoldenPlum-IMG_7527-2.jpg",
+      "foto": "Safa.daneshvar",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Sarı kuru erik, tek ürün"
     }
   ]
 }

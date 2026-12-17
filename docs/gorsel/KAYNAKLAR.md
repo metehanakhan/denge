@@ -679,4 +679,11 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/elma-yesil.webp` | `elma-yesil` | https://commons.wikimedia.org/wiki/File:The_Granny_Smith.jpg | Dmitry Makeev | CC BY-SA 4.0 | Yeşil elma (Granny Smith), tek ürün |
 | `img/yemek/uzum-siyah.webp` | `uzum-siyah` | https://commons.wikimedia.org/wiki/File:USDA_Eat_Healthy_Food_Group_Gallery_serving_size_medium_bunch_purple_grapes.jpg | USDA | Kamu malı | Siyah üzüm salkımı, tek ürün |
 | `img/yemek/can-erigi.webp` | `can-erigi` | https://commons.wikimedia.org/wiki/File:Rusticani_ancora_acerbi.jpg | Matteo Zandi | CC BY-SA 3.0 | Can eriği, tek ürün |
+| `img/yemek/kuru-mango.webp` | `kuru-mango` | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B3%D0%BE_%D1%81%D1%83%D1%88%D0%B5%D0%BD%D0%BE%D0%B5.jpg | Pannet | CC BY-SA 4.0 | Kuru mango dilimleri, tek ürün |
+| `img/yemek/goji-uzumu.webp` | `goji-uzumu` | https://commons.wikimedia.org/wiki/File:Red_medlar.jpeg | OttawaAC | CC BY-SA 3.0 | Goji üzümü, tek ürün |
+| `img/yemek/kuru-erik.webp` | `kuru-erik` | https://commons.wikimedia.org/wiki/File:970718-DriedGoldenPlum-IMG_7527-2.jpg | Safa.daneshvar | CC BY-SA 4.0 | Sarı kuru erik, tek ürün |
+| `img/yemek/kuru-yaban-mersini.webp` | `kuru-yaban-mersini` | https://commons.wikimedia.org/wiki/File:Dried_bilberries.jpeg | André Costa (WMSE) | CC BY-SA 3.0 | Kuru yaban mersini, tek ürün |
+| `img/yemek/dut-pestili.webp` | `dut-pestili` | https://commons.wikimedia.org/wiki/File:Artvin-organik-urunleri-pestil-dogal-.jpg | Artvinorganikurunleri | CC BY-SA 4.0 | Dut pestili, tek ürün |
+| `img/yemek/kuru-ananas.webp` | `kuru-ananas` | https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg | Sebastian Koppehel | CC BY 4.0 | Kuru ananas halkaları, tek ürün |
+| `img/yemek/kuru-visne.webp` | `kuru-visne` | https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG | Geoff | CC BY-SA 3.0 | Tabakta kuru vişne, tek ürün |
 <!-- 120/tatli-meyve son -->
