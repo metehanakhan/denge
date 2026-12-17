@@ -363,6 +363,8 @@ function kareCozumle(K, izin = {}) {
       // Uzun kare (> 50 ms): ana iş parçacığı durmuş, konum animasyonu bileşikte (compositor) akmaya devam etmiştir; ekranda
       // sıçrama yoktur, yalnız örnekleme seyrektir (gerçek sıçrama, yerleştirme, normal uzunlukta bir karede görülür)
       const olculmez = izin.azalt || k.gec > 34 || k.t - K[i - 1].t > 50 || k.durum === 'surukle' || (izin.cpu > 1 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5);
+      // Duran topun hareketi uzun bir karenin içinde başladıysa (CPU ×1) uçuşun başı ekranda görünmeden geçer: sorun
+      if (izin.cpu === 1 && !izin.azalt && k.t - K[i - 1].t > 50 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5 && d[i] > 120 && k.durum !== 'surukle') { sicra++; ilkSicra ??= { t: k.t, gecBaslangic: k.t - K[i - 1].t, px: Math.round(d[i]), durum: k.durum }; }
       // CPU yavaşken ana iş parçacığı bileşiğin akıcı çizdiği animasyonu kesik görür: orada yalnız kaba sıçrama (> 120 px)
       const esik = izin.cpu > 1 ? 120 : 40;
       if (!olculmez && d[i] > esik && v > 3 * vK) { sicra++; ilkSicra ??= { t: k.t, px: Math.round(d[i]), once: [K[i - 1].tx, K[i - 1].ty], sonra: [k.tx, k.ty], durum: k.durum, cevre: K.slice(Math.max(0, i - 4), i + 4).map((x) => [x.t, x.tx, x.ty, x.ts]) }; }

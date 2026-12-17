@@ -82,6 +82,7 @@ function yerlesim(el, balonH) {
   if (alttaYer >= balonH) { by = isik.y + isik.h + 12; yon = 'alt'; }
   else if (ustteYer >= balonH) { by = isik.y - 12 - balonH; yon = 'ust'; }
   else { by = Math.max(ust, alt - balonH - 4); yon = 'ust'; } // yer yok: balon ekranın altında, ışığın üstünde
+  by = Math.max(8, Math.min(by, H - balonH - 8)); // hiçbir koşulda ekran dışına taşmaz
   return { isik, balon: { x: bx, y: Math.round(by), w: bw, yon }, top: { x: bx + 10, y: Math.round(by) + 10, s: 0.8 }, hedef: r };
 }
 
@@ -170,6 +171,8 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
     const sonraki = adimlar.slice(i + 1).some((a) => !a.sekme ? !!hedefBul(a) : true);
     geri.disabled = i === 0;
     ileri.hidden = !sonraki; bitirD.classList.toggle('birincil', !sonraki);
+    // Yükseklik son genişlikle ölçülür (genişlik verilmeden ölçülen balon tek satır sanılıp ekran dışına taşıyordu)
+    balon.style.width = `${Math.min(BALON_BOY, alan().W - KENAR * 2)}px`;
     const y = yerlesim(el, balon.offsetHeight || 120);
     son = { el, y };
     isik.style.width = `${y.isik.w}px`; isik.style.height = `${y.isik.h}px`;
