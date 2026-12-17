@@ -59,5 +59,26 @@ koşular (5 tekrar) arasında ölçülebilir fark yok. Alt sayfa açılışı ve
 görünümün kısmi güncellenmesini ister; katalog penceresi yemek ekleme ekranını yeniden yaptığı için birleşimden sonra.
 Sekme geçişlerinde CLS 0,02–0,06 önce de vardı (değişmedi).
 
+## Test sonuçları (bu dal)
+- `node tools/top-denetimi.mjs` tam koşu: **216 denetim, 0 sorun**, sayfa hatası 0 (119'un 112 denetimi + 104 yeni kare
+  ve tur denetimi). `--hizli --yalniz kare,tur` her iki modda 0 sorun.
+- `node tools/duman-testi.mjs`: **28/28** (yedek alma adımı da geçti). Not: makine başka işlerle yüklüyken ilk koşuda
+  4 adım (açılış süresi 3,9 sn, bölge grafikleri, açık tema, kayıt hızı) düştü; yük kalkınca 28/28. Aynı yükte
+  v1.19.0 kopyası da 25/28'di (anlatım kartları, haftalık kontrol, adım).
+- `node --test tests/mebra*.test.mjs tests/dil.test.mjs`: 208 test, 207 geçti; düşen `mebra-117` "kutlama: gerçek
+  veriden anlar" v1.19.0'da da düşüyor (tarihe bağlı, bu dalla ilgisiz).
+- `node --test tests/tanimsiz.test.mjs tests/mebra-tur.test.mjs`: 9/9. İlk yükleme modül testi (hesap.test) geçer:
+  yeni modüller tembel.
+- `node tools/tasma-denetimi.mjs --hizli`: (aşağıda)
+
+## Yetişmeyenler
+- **Yemek ekleme takılması** (yukarıda): görünümün kısmi güncellenmesi gerekiyor; katalog penceresiyle birleşimden sonra.
+- Sekme geçişlerindeki CLS (0,02–0,06) ve görünüm çizim maliyeti (CPU ×4'te 300–500 ms) 119'dan; dokunulmadı.
+- "Bana göster" çipi sohbete eklenmedi (diğer pencere bağlayacak; olay hazır).
+- Başsız Chrome'da ana iş parçacığı örneklemesi bileşikte akan animasyonu göremez: CPU ×4'te denetim yalnız kaba
+  sıçramaları (> 120 px) yakalar; gerçek telefonda bir kez el ile bakılmalı.
+
 ## Nerede kaldım
-(güncellenecek)
+Bütün işler bitti ve commit'li. Yayın yok; koordinatör onayı bekleniyor (KOORDINATOR_NOTLARI "120/hareket — ONAY
+BEKLİYOR"). Birleşimde dikkat: `js/ui.js` (sayfaAc sürükleme satırları), `js/mebraEkran.js` (ac/kapat perde),
+`js/charts.js` (g-nokta stiline `--x`), `css/app.css` sonundaki `/* ==== 120/hareket ==== */` bloğu, `sw.js` listesi.
