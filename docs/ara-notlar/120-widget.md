@@ -21,11 +21,11 @@ Dal: `120/widget` (main = v1.19.0). Yayın yok (push, etiket, APK yok). Keystore
   onay görüntüleri), `tools/widget-ayar-cekim.mjs` (Ayarlar görüntüleri).
 
 ## Derleme ve doğrulama
-- **Yerel derleme başarılı:** geçici klasörde `npx cap add android` → `npx cap sync android` →
+- **Yerel derleme başarılı (son tam koşu 18 Aralık 02:01, commit 8dd6ee7b durumundan, temiz android/ ile 17 dk):** geçici klasörde `npx cap add android` → `npx cap sync android` →
   `python tools/android_hazirla.py --surum 1.19.0 --kod 1` ("5 widget") → `./gradlew assembleDebug` → `app-debug.apk`.
   Not: bu makinede yalnız JDK 17 var (Capacitor 8, JDK 21 ister); yalnız geçici kopyada Java hedefi 21 → 17 indirildi.
-  Depo, `android.yml` ve CI (JDK 21) değişmedi. Önceden başka oturumun bıraktığı JDK 21 arşivi derleme sırasında silindi
-  (Geçici klasör temizliği); internetten yeni JDK indirilmedi.
+  Depo, `android.yml` ve CI (JDK 21) değişmedi. Önce başka bir oturumun geçici klasöründe kalan JDK 21
+  arşivi denendi; derleme sırasında dosyaları eksik bulundu (nedeni bilinmiyor). İnternetten JDK indirilmedi.
 - **Öykünücü (Android 16, Pixel başlatıcısı, `-read-only`: AVD'nin kalıcı durumu değişmedi):**
   - Beş widget "ana ekrana ekle" (requestPinAppWidget) ile yerleşti; demo profil verisiyle doğru sayılar.
   - Su: uygulama arka plandayken iki dokunuş → widget 6 → 8, kuyrukta 2 kayıt; uygulama açılınca veri +500 ml,
