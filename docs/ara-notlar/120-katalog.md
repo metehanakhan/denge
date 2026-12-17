@@ -1,4 +1,4 @@
-# 1.20 teslim notu: katalog-ogun penceresi
+# 1.20 teslim notu: katalog penceresi (dal `claude/katalog-ogun`)
 
 **Dal ve son commit:** `claude/katalog-ogun`. Son commit bu notu ekleyen commit; push yok.
 
@@ -67,10 +67,17 @@
   - görseller liste yeniden çizilmeden yerinde yüklenir
   - dokunma geri bildirimi
   - ekran dışı kartların çizimi ertelenir
-- **Görsel partileri bağlandı:** 6ef0f0d8 ve 5955b41d. Toplam 4.143 markalı ürün, 1.646'sı fotoğraflı.
+- **Görsel partileri bağlandı:** 6ef0f0d8, 5955b41d ve d12df3fe (sonuncusu ekmek, peynir, şarküteri ve tahıl rafları).
+  - Toplam 5.090 markalı ürün, 1.813'ü fotoğraflı.
+  - Arama ve katalogda 6.045 kayıt var; hepsi bir rafta.
+- **İçerik verisi:** Alanlar tembel `js/urunDetay.js`'te (`DETAY[id]`); `js/paketli.js`'te yalnız üst grup (`gr`).
+  - Tatlandırıcı adları (`tl`) eklendi.
+  - Grup alanı olmayan eski kayıtta grup kategoriden doldurulur.
+  - **Mebran birleşimde içerik için `DETAY`'dan okumalı.**
+- **Boş görsel kutusu yok:** Görsel yüklenene kadar ambalaj kartı gösterilir; beyaz zemin yalnız görsel yüklenince gelir.
 
 ## Yetişmeyen işler
-- **Sonraki görsel partileri (04:15'e kadar) aynı adımlarla yeniden üretilecek.**
+- **d12df3fe'den sonraki görsel partileri bağlanmadı (koordinatör DUR dedi).** Aynı adımlarla bağlanabilir.
   - Adımlar: `side-session-notes/.../katalog-ogun-yeniden-uretim.md`.
   - Sıra: birleşim → `git show 12d5ca45:js/paketli.js > js/paketli.js` → `node tools/paketli-uret.mjs` → testler.
   - Dosyalar: js/paketli.js, js/urunDetay.js, js/katkiSozlugu.js.
@@ -94,3 +101,11 @@
   - `tools/ust-cekim.mjs`
   - `tools/kategori-cekim.mjs`
   - `tools/icerik-cekim.mjs`
+
+## Son durum (DUR, 18 Aralık)
+- Son kararlı commit bu notu taşıyan commit; ondan önceki iş commit'i 5e355853 (d12df3fe partisi).
+- Odak testleri son koşuda geçti:
+  - kategori, paketli-uret, ambalaj, ürün içerik, katalog: 27/27 ve 10/10
+  - kategori-tarayici: 3/3
+- Tam duman testi en son 23:00 civarında: 27/28, tek kırmızı main'de de olan K8.
+- Bilinen sorun: Dondurulmuş rafında 16 ürün var (test alt sınırı 10).
