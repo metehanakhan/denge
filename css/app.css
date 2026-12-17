@@ -4804,3 +4804,57 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 /* ==== 1.19 birleşim: büyük rakamın yazı kutusu alttaki etikete değmesin (duman testi binme denetimi; görünüm aynı) ==== */
 .kg-orta b { margin-bottom: 6px; }
 .g-ana-sol .g-deger + .g-aciklama { margin-top: 4px; }
+
+/* ---------- Diyetisyen denetimi (17 Aralık): tabak modeli, öğün başına protein, besin çeşitliliği ---------- */
+.tabak-svg { flex: none; display: block; }
+.tabak-svg .tb-kenar { fill: rgb(var(--k-metin) / .04); stroke: rgb(var(--k-metin) / .12); stroke-width: 1.5; }
+.tabak-svg .tb-iz { opacity: .16; }
+.tabak-svg .tb-sebze { fill: var(--iyi); }
+.tabak-svg .tb-protein { fill: var(--protein); }
+.tabak-svg .tb-tahil { fill: var(--karb); }
+.tabak-svg .tb-dolu { transition: d .5s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .tabak-svg .tb-dolu { transition: none; } }
+
+.tabak-satir { display: flex; align-items: center; gap: var(--b-2); margin: var(--b-2) 0 2px; padding: 8px var(--b-3) 8px 10px; border-radius: var(--r-kucuk); background: rgb(var(--k-metin) / .05); font-size: var(--y-14); line-height: 1.35; color: var(--metin); }
+.tabak-satir.dengeli { color: var(--metin-2); }
+.tabak-satir .tabak-svg .tb-kenar { stroke-width: 1; }
+
+.tabak-kart .tk-govde { display: flex; align-items: center; gap: 18px; margin-top: 4px; }
+.tabak-kart.bos .tk-govde p { margin: 0; }
+.tabak-kart.bos .tabak-svg .tb-dolu { opacity: .55; }
+.tk-satirlar { flex: 1; min-width: 0; display: grid; gap: 12px; }
+.tk-satir { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; column-gap: 8px; row-gap: 5px; font-size: var(--y-14); }
+.tk-satir .esnek { color: var(--metin-2); min-width: 0; }
+.tk-satir b { font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-satir b small { font-size: .75rem; font-weight: 500; color: var(--metin-2); margin-left: 1px; }
+.tk-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--tk-renk); }
+.tk-cubuk { grid-column: 1 / -1; display: block; height: 5px; border-radius: 3px; background: rgb(var(--k-metin) / .08); overflow: hidden; }
+.tk-cubuk > i { display: block; height: 100%; border-radius: inherit; background: var(--tk-renk); }
+.tk-satir.sebze { --tk-renk: var(--iyi); }
+.tk-satir.lif { --tk-renk: color-mix(in srgb, var(--iyi) 55%, var(--su)); }
+.tk-satir.dengeli { --tk-renk: var(--protein); }
+.tk-lejant { display: flex; gap: 14px; margin-top: 12px; font-size: var(--y-12); color: var(--metin-2); }
+.tb-l::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; vertical-align: 0; }
+.tb-l.sebze::before { background: var(--iyi); }
+.tb-l.protein::before { background: var(--protein); }
+.tb-l.tahil::before { background: var(--karb); }
+.tk-oneri { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgb(var(--k-metin) / .08); font-size: var(--y-14); line-height: 1.4; color: var(--metin); }
+
+.protein-kart .pd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+.pd-sutun { display: grid; justify-items: center; gap: 6px; }
+.pd-deger { font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pd-deger small { font-size: .6875rem; font-weight: 500; color: var(--metin-2); margin-left: 1px; }
+.pd-kutu { position: relative; width: 100%; max-width: 54px; height: 64px; border-radius: 10px; background: rgb(var(--k-metin) / .06); overflow: hidden; }
+.pd-dolu { position: absolute; inset: auto 0 0; border-radius: 10px 10px 0 0; background: var(--protein-dolgu, var(--protein)); }
+.pd-sutun.dusuk .pd-dolu { background: color-mix(in srgb, var(--protein) 45%, transparent); }
+.pd-pay { position: absolute; left: 6px; right: 6px; height: 0; border-top: 2px dashed rgb(var(--k-metin) / .55); }
+.pd-ad { font-size: var(--y-12); color: var(--metin-2); }
+
+.cesit-kart .ces-sayi { font-size: var(--y-14); color: var(--metin-2); }
+.cesit-kart .ces-sayi b { font-size: 1.0625rem; font-weight: 650; color: var(--metin); }
+.ces-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.ces-grup { display: grid; gap: 2px; padding: 9px 10px; border-radius: 14px; background: rgb(var(--k-metin) / .04); border: 1px dashed rgb(var(--k-metin) / .16); min-width: 0; }
+.ces-grup b { font-size: .8125rem; font-weight: 600; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ces-grup small { font-size: var(--y-12); color: var(--metin-2); }
+.ces-grup.var { background: color-mix(in srgb, var(--iyi) 12%, transparent); border: 1px solid color-mix(in srgb, var(--iyi) 30%, transparent); }
+.ces-grup.var b { color: var(--metin); }

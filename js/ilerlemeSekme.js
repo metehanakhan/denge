@@ -41,7 +41,7 @@ export function sekmeCubugu(secili) {
 export const SEKME_KARTLARI = {
   ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'rozet'],
   kilo: ['kilo', 'harcama', 'tarti'],
-  beslenme: ['kalori', 'denge', 'protein', 'icgoruBeslenme', 'cay'],
+  beslenme: ['kalori', 'tabak', 'protein', 'cesitlilik', 'denge', 'icgoruBeslenme', 'cay'], // Diyetisyen denetimi: tabak ve çeşitlilik
   vucut: ['olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
 };
 export function sekmeIcerigi(sekme, k) {
@@ -146,12 +146,12 @@ export function proteinOrtalamasi(s = store.get(), bugun = anahtar()) {
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6)).filter((a) => (a !== bugun || s.gunler[a]?.tamam) && gunToplam(a).kayit > 0 && !s.gunler[a]?.tahmini);
   return { ort: gunler.length ? gunler.reduce((t, a) => t + gunToplam(a).p, 0) / gunler.length : null, gun: gunler.length };
 }
-export function proteinKarti({ ort, gun }, hedef) {
+export function proteinKarti({ ort, gun }, hedef, dagilim = '') {
   return `
     <section class="kart protein-kart" data-tur="protein-ort">
       <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ortalaması</h2>${ort != null ? `<span class="mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g</span>` : ''}</div>
       ${ort != null ? `${mezura({ deger: ort, hedef, yazi: false, birim: 'g protein', konu: 'protein', etiketAd: `Günlük protein ortalaması ${sayi(ort)} g, hedef ${sayi(hedef)} g` })}
-      <p class="ikincil kucuk pk-not">${gun} günün ortalaması</p>` :'<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
+      <p class="ikincil kucuk pk-not">${gun} günün ortalaması</p>${dagilim}` :'<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
     </section>`;
 }
 

@@ -482,18 +482,18 @@ export const tuzlu = (b) => !!b && ((b.s || 0) >= 700 || ['ayran', 'ayran-light'
 const SEBZE_YEMEGI = /zeytinyagli|turlu|ispanak|pirasa|kabak|taze fasulye|enginar|bamya|bezelye|firin sebze|izgara sebze|imam bayildi|karniyarik|dolma|sarma|salata|cacik|piyaz|kisir/;
 const SEBZE_DEGIL = /patates|tursu|ketcap|salca/;
 // Öğün kayıtlarından sebze-meyve porsiyonu (≈ 80 g = 1 porsiyon, kalem başına en fazla 2) + elle eklenen.
+// Bir öğün kaleminin sebze-meyve porsiyonu (kalem başına en fazla 2; tabak modeli de kullanır, js/beslenmeKalite.js)
+export function kalemSebzePorsiyon(e) {
+  const b = e?.fid && besinBy.get(e.fid);
+  if (!b || !e.g) return 0;
+  const ad = b.id.replace(/-/g, ' ');
+  const sayilir = (b.kat === 'Meyve' && !/^kuru|hurma/.test(ad)) || (b.kat === 'Sebze' && !SEBZE_DEGIL.test(ad)) || (b.kat === 'Ev Yemekleri' && SEBZE_YEMEGI.test(ad));
+  return sayilir ? Math.min(2, e.g / SAYAC.sebzePorsiyonG) : 0;
+}
 export function sebzeMeyve(a) {
   const g = gunOku(a);
   let otomatik = 0;
-  for (const o of OGUNLER) {
-    for (const e of g?.ogun?.[o.id] || []) {
-      const b = e.fid && besinBy.get(e.fid);
-      if (!b || !e.g) continue;
-      const ad = b.id.replace(/-/g, ' ');
-      const sayilir = (b.kat === 'Meyve' && !/^kuru|hurma/.test(ad)) || (b.kat === 'Sebze' && !SEBZE_DEGIL.test(ad)) || (b.kat === 'Ev Yemekleri' && SEBZE_YEMEGI.test(ad));
-      if (sayilir) otomatik += Math.min(2, e.g / SAYAC.sebzePorsiyonG);
-    }
-  }
+  for (const o of OGUNLER) for (const e of g?.ogun?.[o.id] || []) otomatik += kalemSebzePorsiyon(e);
   otomatik = Math.floor(otomatik * 2) / 2;
   const elle = g?.sayac?.sebze || 0;
   return { otomatik, elle, toplam: otomatik + elle };

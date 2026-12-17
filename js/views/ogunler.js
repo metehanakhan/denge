@@ -15,6 +15,7 @@ import { FOODS } from '../foods.js';
 import { sorDugmesi, adEki } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 import { nedenBlok, kocTiklama, kocGirdi, kocDegisim } from '../kocEkran.js';
 import { ogunTakasi, takasMetni, takasUygula, takasGec, haftalikTakas } from '../takas.js';
+import { tabakSatiri } from '../beslenmeKalite.js'; // Diyetisyen denetimi: tabak modeli geri bildirimi
 import { planSlotu, planiKaydet, slotOzet, slotKcal, haftalikMenuAc, kutuphaneAc } from '../haftalikEkran.js';
 import { sablonlar, sablonKaydet, sablonSil, kalemleriEkle, sonOgunler, ozetle, toplam as kalemToplam, VARSAYILAN_AD, sablonAdayi, kisaOzet } from '../store.js';
 
@@ -182,6 +183,8 @@ export function render(kok) {
             <span class="esnek"><b>${esc(x.ad)}</b><span>${x.por === 'hızlı' ? 'Hızlı kalori' : x.por === 'gram' ? `${sayi(x.g)} g` : `${porYaz(x.mik, x.por)}, ${sayi(x.g)} g`}</span></span>
             <span class="sag-deger">${sayi(x.k)}<span class="birim">kcal</span></span>
           </button>`).join('')}</div>` : ''}
+        ${/* Diyetisyen denetimi: ana öğünde tabak modeli (yarım sebze, çeyrek protein, çeyrek tahıl) */ ''}
+        ${liste.length ? tabakSatiri(liste, o.id, pl) : ''}
         ${o.id === 'ara' ? nedenBlok(tarih) : ''}
         ${kayit ? '' : (() => { const tk = ogunTakasi(liste); return tk ? `<div class="takas-satir">${ikon('yaprak', 'k')}<span class="esnek">${esc(takasMetni(tk))}</span><button class="metin-dugme" data-takas="${tk.kalem.id}" data-ogun="${o.id}">Değiştir</button><button class="ikon-dugme" data-takas-gec="${tk.kalem.id}" data-ogun="${o.id}" aria-label="Bu öneriyi gizle">${ikon('kapat', 'k')}</button></div>` : ''; })()}
         <button class="dugme tonlu tam ok-ekle" data-ekle="${o.id}">${ikon('arti', 'k')}${ekleYazisi(o.ad)}</button>
