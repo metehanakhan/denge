@@ -4,15 +4,16 @@ Dal `claude/diyetisyen-denetim-52358d` (worktree `diyetisyen-denetim-52358d`). P
 
 ## Son commit
 
-Son kod commit'i `0769795d`. Bu not ondan sonra ayrı bir commit'te. Çalışma ağacı temiz.
+Son kod commit'i `c3286633` (tabak, üçüncü sürüm). Bu not ondan sonra ayrı bir commit'te. Çalışma ağacı temiz.
 
 ## Biten işler
 
-1. **"Tabağın dengesi" kartı, ikinci sürüm (0eda05f5).**
-   - Tek gerçek fotoğraf: Pexels 8051852, Shamil Ahamed. `img/tabak-modeli.webp`, 47 KB, tembel yükleniyor. Betik `tools/tabak-modeli.py`.
-   - Eksik yemek, fotoğraftaki kendi kenarından yumuşak maskeyle soluklaşıyor.
-   - Tabağın dışında ince bir halka, altında zemin gölgesi var.
-   - Başlığa dokununca Mebran'a soruluyor.
+1. **"Tabağın dengesi" kartı, üçüncü sürüm (c3286633; ikinci sürüm 0eda05f5).**
+   - Kullanıcı ikinci sürümün fotoğrafını (Pexels 8051852) reddetti. Ölçütlere uyan lisanslı fotoğraf bulunamadı; yerine kendi çizimimiz geldi: bölmeli beyaz tabak, yarısı salata, çeyreği ızgara tavuk, çeyreği bulgur. Yemekler ayrık; çatal-bıçak ve sos yok.
+   - `img/tabak-modeli.webp` 25 KB, tembel yükleniyor. Betik `tools/tabak-cizim.py` (adaylar a, b, c).
+   - Bölme duvarları halka boşluklarıyla hizalı. Eksik yemek kendi kenarından yumuşak maskeyle soluklaşıyor; maske çokgenleri çizimden.
+   - Halka, zemin gölgesi ve başlıktan Mebran'a sor aynı kaldı.
+   - Adaylar `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`.
    - Görüntüler: `docs/tasarim/onay/diyetisyen/tabak-<eksik|dengeli|bos>-<412|360>-<gece|gun>.jpg`.
 2. **Detay cilası (b0b1a032, 8b01cda1).**
    - Ölçüm aracı `tools/detay-tarama.mjs`. Önce → sonra: kontrast 13 → 0, kesik metin 4 → 0, dokunma hedefi 67 → 44.
