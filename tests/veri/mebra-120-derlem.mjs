@@ -1,0 +1,76 @@
+// Mebran 120 derlemi (17 Aralık; js/mebraIcerik.js, js/mebraSenaryo.js): her yeni konu, soru türü ve senaryo adımı için en az
+// üç söyleyiş: düzgün, yazım hatalı, Türkçe karaktersiz ve kısaltmalı (kç, bi, nbr, mrb, dytsn). Yapay; gerçek kişi ya da ölçü yok.
+// Satır: [soru, beklenen niyet, hedef]. Hedef: bilgi konusu, senaryo adımı, katkı kodu ya da içerik sorusu türü.
+// tests/veri/mebra-derlem.mjs bu satırları genel derleme ekler (niyet düzeyi); tests/mebra-senaryo.test.mjs hedefi de denetler.
+export const DERLEM_120 = {
+  // ---------- Ürün içeriği (ürün adı soruda) ----------
+  icerik120: [
+    ['Ülker Çokonat içinde ne var?', 'urunIcerik', 'icindekiler'], ['ulker cokonat icinde ne var', 'urunIcerik', 'icindekiler'], ['çokonatın içindekiler neler', 'urunIcerik', 'icindekiler'], ['cokonat icindekiler', 'urunIcerik', 'icindekiler'],
+    ['Çokonat palm yağı var mı?', 'urunIcerik', 'palm'], ['cokonat palm yagi var mi', 'urunIcerik', 'palm'], ['çokonatta palm yağ varmı', 'urunIcerik', 'palm'],
+    ['Eti Burçak glutensiz mi?', 'urunIcerik', 'gluten'], ['eti burcak glutensiz mi', 'urunIcerik', 'gluten'], ['burçak gluten içeriyor mu', 'urunIcerik', 'gluten'],
+    ['Çokonatta laktoz var mı?', 'urunIcerik', 'laktoz'], ['cokonat laktoz var mi', 'urunIcerik', 'laktoz'], ['çokonat laktoz varmı', 'urunIcerik', 'laktoz'],
+    ['Eti Burçak vegan mı?', 'urunIcerik', 'vegan'], ['eti burcak vegan mi', 'urunIcerik', 'vegan'], ['burçak vegan mı ki', 'urunIcerik', 'vegan'],
+    ['Çokonatta tatlandırıcı var mı?', 'urunIcerik', 'tatlandirici'], ['cokonat tatlandirici var mi', 'urunIcerik', 'tatlandirici'], ['çokonat tatlandırıcılı mı', 'urunIcerik', 'tatlandirici'],
+    ['Çokonatta alerjen var mı?', 'urunIcerik', 'alerjen'], ['cokonat alerjen var mi', 'urunIcerik', 'alerjen'], ['çokonat alerjenleri neler', 'urunIcerik', 'alerjen'],
+    ['Çokonat çok mu işlenmiş?', 'urunIcerik', 'islenmis'], ['cokonat cok mu islenmis', 'urunIcerik', 'islenmis'], ['çokonat nova grubu', 'urunIcerik', 'islenmis'],
+    ['Çokonatın Nutri-Score\'u ne?', 'urunIcerik', 'nutriscore'], ['cokonat nutri score', 'urunIcerik', 'nutriscore'], ['çokonat nutriscore kaç', 'urunIcerik', 'nutriscore'],
+    ['Çokonatta katkı maddesi var mı?', 'urunIcerik', 'katkilar'], ['cokonat katki maddesi var mi', 'urunIcerik', 'katkilar'], ['çokonat katkıları neler', 'urunIcerik', 'katkilar'],
+    ['İçinde ne var?', 'urunIcerik', 'icindekiler'], ['icinde ne var', 'urunIcerik', 'icindekiler'], ['içindekiler neler', 'urunIcerik', 'icindekiler'],
+  ],
+  // ---------- Katkı maddeleri (E-kodu) ----------
+  katki120: [
+    ['E471 nedir?', 'katki', 'e471'], ['e471 nedir', 'katki', 'e471'], ['E 471 ne demek', 'katki', 'e471'], ['e471 ne işe yarar', 'katki', 'e471'],
+    ['E330 zararlı mı?', 'katki', 'e330'], ['e330 zararli mi', 'katki', 'e330'], ['E-330 zararlımı', 'katki', 'e330'], ['e 330 nedir', 'katki', 'e330'],
+    ['E621 nedir?', 'katki', 'e621'], ['e621 zararli mi', 'katki', 'e621'], ['E 621 ne', 'katki', 'e621'],
+    ['E951 zararlı mı?', 'katki', 'e951'], ['e951 nedir', 'katki', 'e951'], ['E 951 güvenli mi', 'katki', 'e951'],
+    ['E250 nedir?', 'katki', 'e250'], ['e250 zararli mi', 'katki', 'e250'], ['sucuktaki E250 ne', 'katki', 'e250'],
+    ['E9999 nedir?', 'katki', 'e9999'], ['e9999 ne', 'katki', 'e9999'], ['E 9999 zararlımı', 'katki', 'e9999'],
+  ],
+  // ---------- Etiket ve diyetisyen bilgisi (yeni konular) ----------
+  bilgi120: [
+    ['NOVA ne demek?', 'bilgi', 'nova'], ['nova ne demek', 'bilgi', 'nova'], ['nova sınıflaması nedir', 'bilgi', 'nova'], ['nova grubu ne', 'bilgi', 'nova'],
+    ['Nutri-Score ne?', 'bilgi', 'nutriscore'], ['nutri score nedir', 'bilgi', 'nutriscore'], ['nutriskor ne demek', 'bilgi', 'nutriscore'], ['nutriscore ne', 'bilgi', 'nutriscore'],
+    ['Trafik ışığı etiketi nasıl okunur?', 'bilgi', 'trafik-isigi'], ['trafik isigi etiketi nasil okunur', 'bilgi', 'trafik-isigi'], ['kırmızı sarı yeşil etiket ne', 'bilgi', 'trafik-isigi'], ['trafik ışıgı etiketi nası okunur', 'bilgi', 'trafik-isigi'],
+    ['Paket arkasını nasıl okurum?', 'bilgi', 'paket-arkasi'], ['paket arkasini nasil okurum', 'bilgi', 'paket-arkasi'], ['paketin arkasını nası okurum', 'bilgi', 'paket-arkasi'], ['ambalaj arkası nasıl okunur', 'bilgi', 'paket-arkasi'],
+    ['Katkı maddesi nedir?', 'bilgi', 'katki-maddesi'], ['katki maddesi nedir', 'bilgi', 'katki-maddesi'], ['katkı maddesi ne demek', 'bilgi', 'katki-maddesi'], ['katkı maddesi nedır', 'bilgi', 'katki-maddesi'],
+    ['Kabul edilebilir günlük alım ne?', 'bilgi', 'adi'], ['kabul edilebilir gunluk alim ne', 'bilgi', 'adi'], ['katkının günlük alım sınırı ne', 'bilgi', 'adi'],
+    ['Şekersiz ne demek?', 'bilgi', 'etiket-sekersiz'], ['seker ilavesiz ne demek', 'bilgi', 'etiket-sekersiz'], ['ilave şekersiz yazıyo ne demek', 'bilgi', 'etiket-sekersiz'], ['az şekerli ne demek', 'bilgi', 'etiket-sekersiz'],
+    ['Doğal yazan ürün sağlıklı mı?', 'bilgi', 'etiket-dogal'], ['dogal yaziyor saglikli mi', 'bilgi', 'etiket-dogal'], ['katkısız yazıyor ne demek', 'bilgi', 'etiket-dogal'],
+    ['Palm yağı zararlı mı?', 'bilgi', 'palm-yagi'], ['palm yagi nedir', 'bilgi', 'palm-yagi'], ['palmiye yağı ne', 'bilgi', 'palm-yagi'], ['palm yağı var mı', 'bilgi', 'palm-yagi'],
+    ['İz miktarda içerebilir ne demek?', 'bilgi', 'alerjen-iz'], ['iz miktarda icerebilir ne demek', 'bilgi', 'alerjen-iz'], ['etikette alerjenler nerde yazar', 'bilgi', 'alerjen-iz'],
+    ['Ürün vegan mı nasıl anlarım?', 'bilgi', 'vegan-etiket'], ['urun vegan mi nasil anlarim', 'bilgi', 'vegan-etiket'], ['vegan logosu ne demek', 'bilgi', 'vegan-etiket'],
+    ['Besin çeşitliliği nedir?', 'bilgi', 'besin-cesitliligi'], ['besin cesitliligi nedir', 'bilgi', 'besin-cesitliligi'], ['9 besin grubu neler', 'bilgi', 'besin-cesitliligi'], ['kaç besin grubu var', 'bilgi', 'besin-cesitliligi'],
+    ['Öğün başına kaç gram protein?', 'bilgi', 'protein-ogun'], ['ogun basina kac gram protein', 'bilgi', 'protein-ogun'], ['her öğünde kç gram protein', 'bilgi', 'protein-ogun'],
+    ['Tatile gidiyorum', 'bilgi', 'tatil-beslenme'], ['tatile gidiyorum', 'bilgi', 'tatil-beslenme'], ['tatilde nasıl beslenmeliyim', 'bilgi', 'tatil-beslenme'], ['tatilde ne yesem', 'bilgi', 'tatil-beslenme'],
+    ['Sinemaya gidiyorum', 'bilgi', 'sinema'], ['sinemaya gidiyorum', 'bilgi', 'sinema'], ['sinemada ne yesem', 'bilgi', 'sinema'], ['film izlerken ne yesem', 'bilgi', 'sinema'],
+    ['Günde kaç gram lif yemeliyim?', 'bilgi', 'lif-hedef'], ['gunde kac gram lif', 'bilgi', 'lif-hedef'], ['günde kç gram lif yemeli', 'bilgi', 'lif-hedef'],
+  ],
+  // ---------- Senaryo adımları (bağlamsız sorulur; bağlamlı akış tests/mebra-senaryo.test.mjs'te) ----------
+  senaryo120: [
+    ['Bunların en proteinlisi hangisi?', 'senaryo', 'listeSec'], ['bunlarin en proteinlisi hangisi', 'senaryo', 'listeSec'], ['bunlardan en lifli hangisi', 'senaryo', 'listeSec'], ['bunların en proteınlisi hangısı', 'senaryo', 'listeSec'],
+    ['İkisini karşılaştır', 'senaryo', 'ikisiniKars'], ['ikisini karsilastir', 'senaryo', 'ikisiniKars'], ['ikisini kıyasla', 'senaryo', 'ikisiniKars'], ['ikisini karşılaştırır mısın', 'senaryo', 'ikisiniKars'],
+    ['Davetten önce ne yesem?', 'senaryo', 'davetOnce'], ['davetten once ne yesem', 'senaryo', 'davetOnce'], ['davetden önce ne yesem', 'senaryo', 'davetOnce'], ['düğüne gitmeden önce bi şey yesem mi', 'senaryo', 'davetOnce'],
+    ['Davette tatlı yesem olur mu?', 'senaryo', 'davetTatli'], ['davette tatli yesem olur mu', 'senaryo', 'davetTatli'], ['düğünde pasta yiyebilirmiyim', 'senaryo', 'davetTatli'],
+    ['Yarın nasıl dengelerim?', 'senaryo', 'yarinDengele'], ['yarin nasil dengelerim', 'senaryo', 'yarinDengele'], ['yarın telafi etsem mi', 'senaryo', 'yarinDengele'], ['yarın nasıl toparlarım', 'senaryo', 'yarinDengele'],
+    ['Mısır yerine ne alayım?', 'senaryo', 'misirYerine'], ['misir yerine ne alayim', 'senaryo', 'misirYerine'], ['patlamış mısır yerine ne yesem', 'senaryo', 'misirYerine'],
+    ['Yola çıkıyorum', 'senaryo', 'yolBasla'], ['yola cikiyorum', 'senaryo', 'yolBasla'], ['uzun yola çıkıyorum', 'senaryo', 'yolBasla'], ['yolculuk yapacağım', 'senaryo', 'yolBasla'],
+    ['Yanıma hangi atıştırmalığı alayım?', 'senaryo', 'yolAtistirma'], ['yanima hangi atistirmaligi alayim', 'senaryo', 'yolAtistirma'], ['yanıma ne alayım yolda', 'senaryo', 'yolAtistirma'], ['yolculukta hangi atıştırmalık', 'senaryo', 'yolAtistirma'],
+    ['Mola yerinde ne yesem?', 'senaryo', 'mola'], ['mola yerinde ne yesem', 'senaryo', 'mola'], ['dinlenme tesisinde ne yenir', 'senaryo', 'mola'], ['molada ne yiyeyim', 'senaryo', 'mola'],
+    ['Gece ne yesem?', 'senaryo', 'geceNe'], ['gece ne yesem', 'senaryo', 'geceNe'], ['bu saatte ne yiyebilirim', 'senaryo', 'geceNe'],
+    ['Bu kalorime sığar mı?', 'senaryo', 'sigarMi'], ['bu kalorime sigar mi', 'senaryo', 'sigarMi'], ['bu kalanıma sığar mı', 'senaryo', 'sigarMi'],
+    ['Daha proteinli kahvaltı öner', 'senaryo', 'kahvaltiProtein'], ['daha proteinli kahvalti oner', 'senaryo', 'kahvaltiProtein'], ['proteini yüksek kahvaltı öner', 'senaryo', 'kahvaltiProtein'],
+    ['Kahvaltı kaç kalori olmalı?', 'senaryo', 'kahvaltiPay'], ['kahvalti kac kalori olmali', 'senaryo', 'kahvaltiPay'], ['kahvaltı kç kalori olmalı', 'senaryo', 'kahvaltiPay'], ['kahvaltıda kaç kalori almalıyım', 'senaryo', 'kahvaltiPay'],
+    ['Sütü değiştirsem?', 'bilgi', 'kahve-sut'], ['sutu degistirsem', 'bilgi', 'kahve-sut'], ['sütü değiştirsem ne olur', 'bilgi', 'kahve-sut'],
+    ['Boy farkı ne kadar?', 'bilgi', 'kahve-boy'], ['boy farki ne kadar', 'bilgi', 'kahve-boy'], ['boyu fark eder mi', 'bilgi', 'kahve-boy'],
+    ['Markette neye bakmalıyım?', 'bilgi', 'alisveris-ipucu'], ['markette neye bakmaliyim', 'bilgi', 'alisveris-ipucu'], ['alışverişte nelere dikkat edeyim', 'bilgi', 'alisveris-ipucu'],
+    ['Tatil büfesinde ne yesem?', 'bilgi', 'acik-bufe'], ['tatil bufesinde ne yesem', 'bilgi', 'acik-bufe'], ['açık büfede nası yemeli', 'bilgi', 'acik-bufe'], ['acik bufede ne yesem', 'bilgi', 'acik-bufe'],
+    ['Tatilde nasıl hareket ederim?', 'bilgi', 'tatil-hareket'], ['tatilde nasil hareket ederim', 'bilgi', 'tatil-hareket'], ['tatilde spor yapayım mı', 'bilgi', 'tatil-hareket'],
+    ['Tatilden dönünce ne yapayım?', 'bilgi', 'tatil-donusu'], ['tatilden donunce ne yapayim', 'bilgi', 'tatil-donusu'], ['tatil dönüşü ne yapmalı', 'bilgi', 'tatil-donusu'],
+    ['Plato ne kadar sürer?', 'bilgi', 'plato-sure'], ['plato ne kadar surer', 'bilgi', 'plato-sure'], ['plato kaç hafta sürer', 'bilgi', 'plato-sure'],
+    ['Platoyu nasıl kırarım?', 'bilgi', 'plato-kir'], ['platoyu nasil kirarim', 'bilgi', 'plato-kir'], ['platoyu nası kırarım', 'bilgi', 'plato-kir'],
+    ['Uyku kiloyu etkiler mi?', 'bilgi', 'uyku-kilo'], ['uyku kiloyu etkiler mi', 'bilgi', 'uyku-kilo'], ['az uyumak kilo aldırır mı', 'bilgi', 'uyku-kilo'],
+    ['Kalan kalorime ne sığar?', 'urun', 'filtre'], ['kalan kalorime ne sigar', 'urun', 'filtre'], ['kalan kaloriye ne sığar', 'urun', 'filtre'],
+    ['Proteinli atıştırmalık öner', 'urun', 'filtre'], ['proteinli atistirmalik oner', 'urun', 'filtre'], ['proteinli atıştırmalık önerir misin', 'urun', 'filtre'],
+    ['Daha az şekerli bisküvi öner', 'urun', 'filtre'], ['daha az sekerli biskuvi oner', 'urun', 'filtre'], ['az şekerli bisküvi önerir misin', 'urun', 'filtre'],
+  ],
+};

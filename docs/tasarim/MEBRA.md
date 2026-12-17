@@ -589,3 +589,57 @@ uyku-kortizol) bu dalda yazılmadı.
   - `tests/mebra-bilgi-ek.test.mjs` (6 test).
   - `tests/mebra-bilgi-sorular-ek.mjs`: 445 soru, her konuya en az iki.
   - Derleme 6 yeni alan ve 322 cümle eklendi (`tests/veri/mebra-derlem.mjs`).
+
+## 19. Ürün içeriği, katkılar ve senaryolar (dal `120/mebran`, ONAY BEKLİYOR)
+
+Kullanıcı isteği (17 Aralık): "Bilgiler derlendi; senaryolar kur, hazır sorular birbiriyle bağlantılı olsun, yapay zekamızı
+şimdiden eğit." Yeni arayüz öğesi yoktur; cevaplar var olan `bilgiKonu` ve `yazKayit` kartlarını kullanır.
+
+- **Ürün içeriği (`js/mebraIcerik.js`):** "<ürün> içinde ne var", "palm yağı var mı", "glutensiz mi", "laktoz var mı",
+  "vegan mı", "tatlandırıcı var mı", "alerjen var mı", "çok mu işlenmiş", "Nutri-Score'u ne", "katkı maddesi var mı".
+  - Ürün soruda ya da son konuşulan üründe aranır. Ürünsüz genel soru bilgi bankasına gider ("palm yağı var mı" palm yağı
+    konusu). Ürünsüz "içinde ne var" hangi ürün diye sorar. Kalori ve değer soruları ürün kataloğunda kalır.
+  - Manifest alanları (`icindekiler`, `alerjenler`, `izEser`, `katkilar`, `nova`, `nutriscore`, `palmYagi`, `tatlandirici`,
+    `vegan`, `glutensiz`) varsa kullanılır. Yalnız içindekiler metni varsa çıkarım "etiket bilgisine göre" diye söylenir.
+  - Alan yoksa "Bu ürünün içindekiler bilgisi henüz yok; uydurmak istemem" der ve paketin arkasına yönlendirir.
+- **Katkı maddeleri:** "E471 nedir", "E330 zararlı mı". 67 kodun adı, görevi, nerede görüldüğü ve onay durumu.
+  - Sayısal günlük sınır yalnız kurumun yayımladığı değerse yazılır (aspartam, sukraloz, stevya, glutamat, nitrit,
+    benzoat). Profildeki kiloyla kişiye çevrilir. Öbürlerinde "sayısal sınır gerekmedi" ya da hiçbir sayı yazılmaz.
+  - Listede olmayan kod uydurulmaz. Ton bilgilendiricidir; her cevap "tek koddan çok şeker, tuz ve doymuş yağa bak" diye biter.
+- **Yeni konular (15):** NOVA, Nutri-Score, trafik ışığı (NHS eşikleri), paket arkası (beş adım), katkı maddesi,
+  kabul edilebilir günlük alım, "şekersiz" ve "az şekerli" beyanı (AB 1924/2006), "doğal" ibaresi, palm yağı, alerjen ve
+  iz, vegan etiketi, besin çeşitliliği (FAO dokuz grup), öğün başına protein (kişisel), tatil, sinema. Lif hedefi
+  kişiye göre: kadın 25 g, erkek 30 g (TÜBER 2022; EFSA ve DSÖ en az 25 g).
+- **Senaryolar (`js/mebraSenaryo.js`):** 15 zincir, her biri 3-5 adım. Her cevabın sonundaki ilk çip sıradaki adımdır.
+
+  | Zincir | Adımlar |
+  |---|---|
+  | Atıştırmalık krizi | Canım tatlı çekti, Kalan kalorime ne sığar? (tatlı türünde), Bunların en proteinlisi hangisi?, Bunu ara öğüne ekle |
+  | Market alışverişi | Markette neye bakmalıyım?, Etiket nasıl okunur?, Şekerin gizli adları neler?, Daha az şekerli bisküvi öner |
+  | Ürün sorgusu | Ülker Çokonat kaç kalori?, İçinde ne var?, Daha hafif bir benzeri var mı?, İkisini karşılaştır, Bunu ara öğüne ekle |
+  | Kahve | Latte kaç kalori?, Sütü değiştirsem?, Boy farkı ne kadar?, Kaç kalorim kaldı? |
+  | Dışarıda yemek | Dışarıda ne yesem?, Kebapçıdayım, ne yesem?, Ayran kaç kalori?, Kaç kalorim kaldı? |
+  | Davet | Davete gidiyorum, Davetten önce ne yesem?, Davette tatlı yesem olur mu?, Yarın nasıl dengelerim? |
+  | Sinema | Sinemaya gidiyorum, Patlamış mısır kaç kalori?, Mısır yerine ne alayım?, Bunu ara öğüne ekle |
+  | Yolculuk | Yola çıkıyorum, Yanıma hangi atıştırmalığı alayım?, Mola yerinde ne yesem?, Suyum ne durumda? |
+  | Gece acıkması | Gece acıktım, Gece ne yesem?, Bu kalorime sığar mı?, Uyku kiloyu etkiler mi? |
+  | Spor sonrası | Spordan sonra ne yesem?, Proteinim yetti mi?, Proteinli atıştırmalık öner, Bunu ara öğüne ekle |
+  | Kahvaltı | Kahvaltıda ne yesem?, Daha proteinli kahvaltı öner, Kahvaltı kaç kalori olmalı?, Yarının menüsü |
+  | Plato | Kilom durdu, Plato ne kadar sürer?, Platoyu nasıl kırarım?, Haftalık ortalamam ne? |
+  | Tatil | Tatile gidiyorum, Tatil büfesinde ne yesem?, Tatilde nasıl hareket ederim?, Tatilden dönünce ne yapayım? |
+  | Etiket | Paket arkasını nasıl okurum?, Trafik ışığı etiketi nasıl okunur?, Nutri-Score ne?, NOVA ne demek? |
+  | Katkı | E471 nedir?, E330 zararlı mı?, Katkı maddesi nedir?, Kabul edilebilir günlük alım ne? |
+
+  - Zincire özgü adımların cevabı gün durumundan (kalan kalori, hedef, öğünler, su) ve besin listesi ya da ürün
+    kataloğundan kurulur: "sığar / biraz aşar / bugün için fazla gelir" rozeti, kahvaltı payı (hedefin dörtte biri, tavan
+    menü kuralından), davet öncesi kalan.
+  - Bağlam: ürün listesi (`baglam.urunler`) "Bunların en proteinlisi" ve "İkisini karşılaştır"a, son besin
+    (`baglam.besin`) "Bunu ara öğüne ekle"ye bağlanır. Ekleme her zaman onay kartıyla olur; kendiliğinden yazılmaz.
+  - Çip kuralı cevabın durumuna bakar (`sonrakiCipler`): tatlı isteği, ürün değeri, takas, kahve, plato gibi durumlarda
+    sıradaki adımın çipi öne gelir. Kayıt modunda "Kalan kalorime ne sığar?" çıkmaz; adım cevaplarında kalori dili yok.
+- **Ölçü sözleri:** "bardak, fincan, kupa, kase, dilim, hafta" ürün adında aranmaz ("Günde kaç bardak su içmeliyim?" su
+  niyetinde kalır; "Migros Bardak Ayran" yine adıyla bulunur).
+- **Testler:** `tests/mebra-senaryo.test.mjs` (zincirler uçtan uca sabah, öğle ve gece; her çip o adımın bağlamında
+  anlamlı cevaba gider; ürün içeriği ve katkı; kayıt modu; güvenlik). Derlem `tests/veri/mebra-120-derlem.mjs`: her konu,
+  soru türü ve adım için en az üç söyleyiş (yazım hatalı, Türkçe karaktersiz, kısaltmalı); genel derleme de eklenir.
+

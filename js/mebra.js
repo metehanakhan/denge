@@ -36,6 +36,8 @@ import * as P from './mebraPlan.js'; // ==== 119/mebran-plan ==== plan koçu, ru
 import './mebraPlanBilgi.js'; // 119/mebran-plan: plan koçunun öğretici konuları (bilgi bankasına eklenir)
 import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
 import * as U from './mebraUrun.js'; // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
+import * as IC from './mebraIcerik.js'; // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
+import * as SN from './mebraSenaryo.js'; // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
 // ==== /118/saglik ====
 
 export { ASISTAN_ADI };
@@ -315,6 +317,24 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
   if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
   { const x = oyunNiyeti(v, baglam, s); if (x) { const { tur, ...y } = x; return sonuc_(x.niyet, { takip: false, ...y, oyunTur: tur }); } } // 118/oyun: kart düğmesi, turdaki cevap ya da oyun isteği
+  // ==== 120/mebran ==== senaryo adımları (js/mebraSenaryo.js; "Bunların en proteinlisi hangisi?", "Davetten önce ne yesem?"),
+  // katkı kodu ("E471 nedir") ve ürün içeriği ("<ürün> içinde ne var", "palm yağı var mı"; js/mebraIcerik.js). Kriz yukarıda önce
+  // gelir; yeme bozukluğu sinyalinde yok. Tatlı isteğinin ardından "kalan kalorime ne sığar" tatlı türünde süzülür.
+  if (!(p.yemeSinyali >= ESIK)) {
+    if (baglam.niyet === 'tatliCekti' && /(kalan|kalorime|kaloriye|kalanima|bugune)/.test(v.n) && /(sigar|sigan|uygun|ne yesem)/.test(v.n)) {
+      return sonuc_('urun', { takip: false, urun: { tur: 'filtre', urunTur: U.turBul('tatlı'), kalan: true, sinir: null, ozellik: null, enAz: false, hafif: false } });
+    }
+    // Son önerilen markasız besin ("Mısır yerine ne alayım?" → leblebi): "bunu ara öğüne ekle" onay kartıyla
+    const sonBesin = baglam.besin && baglam.niyet === 'senaryo' && !/(^| )(kac|kalori|kcal|ne kadar)( |$)/.test(v.n) && /^(peki )?(bunu|onu|sunu)( [a-z ]+)? (ekle|ekler misin|yaz|kaydet)( lutfen)?$/.test(v.n) ? FOODS.find((f) => f.id === baglam.besin && !f.marka) : null;
+    if (sonBesin) return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: { kalemler: [U.ekleKalemi(sonBesin, v.n)], su: 0, bilinmeyen: [], ogun: U.ogunOf(v.n) } };
+    const sn = SN.senaryoNiyeti(v.n, baglam);
+    if (sn) return sonuc_(sn.niyet, { takip: false, ...sn.ek });
+    const kod = IC.katkiSorusu(v.n);
+    if (kod) return sonuc_('katki', { takip: false, katki: kod });
+    const ic = IC.icerikNiyeti(v.n, baglam);
+    if (ic) return sonuc_('urunIcerik', { takip: false, icerik: ic });
+  }
+  // ==== /120/mebran ====
   // ==== 119/mebran-plan ==== plan koçu niyetleri (planın varsa kişisel; yoksa "planını ekleyelim" cevabı) ve plan alanının
   // güçlü bilgi konuları (HDL'yi yükseltmek, ferritin ile demir, B12 biçimleri; sağlık modülünden önce, eylem değilse)
   if (!(p.yemeSinyali >= ESIK)) {
@@ -1279,7 +1299,7 @@ const CEVAP = {
     if (u.tur === 'deger') {
       const r = U.degerCevabi(u.b, a.v.n, u.ozellik);
       return C(r.metin, { kartlar: [{ tip: 'bilgi', mono: 'kcal', baslik: u.b.ad, alt: r.adEt, deger: sayi(r.k), birim: 'kcal' }], eylemler: [E.ogunEkle], adimlar: r.adimlar, baglam: { besin: u.b.id },
-        ciplar: [u.b.yk ? 'Kaç kalorim kaldı?' : 'Daha hafif benzeri var mı?', 'Bunu ekle'] });
+        ciplar: [u.b.yk ? 'Kaç kalorim kaldı?' : 'Daha hafif bir benzeri var mı?', 'Bunu ekle'] });
     }
     if (u.tur === 'sec') { const r = U.secimCevabi(u.adaylar, u.ek); return C(r.metin, { ciplar: r.ciplar, adimlar: r.adimlar }); }
     if (u.tur === 'kars') {
@@ -1292,9 +1312,9 @@ const CEVAP = {
     if (u.tur === 'filtre') {
       const d = X.gun(0);
       const r = U.filtreCevabi(u, { kalan: d.kayit || d.ogrenme ? null : d.kalan });
-      return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: r.urunler?.length ? { besin: r.urunler[0].id } : {} });
+      return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: r.urunler?.length ? { besin: r.urunler[0].id, urunler: r.urunler.map((x) => x.id) } : {} }); // 120/mebran: liste (senaryo seçimi)
     }
-    if (u.tur === 'takas') { const r = U.takasCevabi(u.b, { doyurucu: u.doyurucu }); return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: { besin: (r.urunler?.[0] || u.b).id } }); }
+    if (u.tur === 'takas') { const r = U.takasCevabi(u.b, { doyurucu: u.doyurucu }); return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: { besin: (r.urunler?.[0] || u.b).id, urunler: [u.b.id, ...(r.urunler || []).map((x) => x.id)] } }); }
     return C('Hangi ürünü soruyorsun? Marka ve adını yaz.', { adimlar: ['Sorunu okudum'] });
   },
   protein(s, a, X) {
@@ -2024,6 +2044,33 @@ Object.assign(CEVAP, SG.cevaplar(C));
 Object.assign(ALAN, SG.ALANLAR);
 Object.assign(ORNEK, SG.ORNEK);
 // ==== /118/saglik ====
+// ==== 120/mebran ==== ürün içeriği, katkı ve senaryo adımları
+Object.assign(CEVAP, {
+  katki(s, a) {
+    const r = IC.katkiCevabi(a.katki, { kilo: s.profil?.kilo || null });
+    const ciplar = ['E330 zararlı mı?', 'E471 nedir?', 'Katkı maddesi nedir?', 'Kabul edilebilir günlük alım ne?', 'Paket arkasını nasıl okurum?'].filter((x) => !sadelestir(x).replace(/ /g, '').startsWith(a.katki));
+    return C(r.metin, { w: { tip: 'bilgiKonu', alan: 'Katkı maddeleri', kaynak: r.kaynak }, adimlar: r.adimlar, ciplar: ciplar.slice(0, 3), katkiKod: a.katki });
+  },
+  urunIcerik(s, a) {
+    const ic = a.icerik;
+    if (ic.tur === 'sec') {
+      const ad = (b) => b.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+      return C(`Birkaç ürün buldum; hangisinin içine bakayım? ${ic.adaylar.map(ad).join(', ')}.`, { ciplar: ic.adaylar.map((b) => `${ad(b)} içinde ne var?`), adimlar: ['Sorunu okudum', `${ic.adaylar.length} benzer ürün buldum`] });
+    }
+    if (!ic.b) return C('Hangi ürünün içine bakayım? Marka ve adını yaz, ör. "Ülker Çokonat içinde ne var?". Paketli ürünlerin etiket bilgisini okurum; bilgi yoksa uydurmam.', { ciplar: ['Ülker Çokonat içinde ne var?', 'Paket arkasını nasıl okurum?', 'Katkı maddesi nedir?'], adimlar: ['Sorunu okudum', 'Ürün adı bulamadım'] });
+    const r = IC.icerikCevabi(ic.b, ic.soru);
+    const ad = ic.b.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    const ciplar = r.yok ? ['Paket arkasını nasıl okurum?', `${ad} kaç kalori?`, 'Katkı maddesi nedir?'] : [`${ad} kaç kalori?`, 'Paket arkasını nasıl okurum?'];
+    return C(r.metin, { w: { tip: 'bilgiKonu', alan: 'Ürün içeriği', kaynak: r.kaynak }, adimlar: r.adimlar, ciplar, baglam: { besin: ic.b.id } });
+  },
+  senaryo(s, a, X) {
+    const r = SN.senaryoCevabi(a.senaryo, { s, d: X.gun(0), b: X.b, saat: X.saat });
+    return C(r.metin, { ciplar: r.ciplar, adimlar: r.adimlar, baglam: r.baglam || {}, senaryoId: a.senaryo.id });
+  },
+});
+Object.assign(ALAN, { katki: 'bilgi', urunIcerik: 'yemek', senaryo: 'yemek' });
+Object.assign(ORNEK, { katki: 'E471 nedir?', urunIcerik: 'Ülker Çokonat içinde ne var?', senaryo: 'Davetten önce ne yesem?' });
+// ==== /120/mebran ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -2123,7 +2170,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     bilgiDetay: !!sonuc.bilgiDetay, // 119/bilgi: ayrıntı gösterildi ("daha fazla" bir kez ayrıntı, sonra sıradaki konu)
     // 118/anlama: son besin ("bunu ekle", "kaç kalori o?") ve son teklif ("evet/hayır"); ikisi de yalnız bir tur
     // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
-    besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
+    besin: sonuc.baglam?.besin || null, urunler: sonuc.baglam?.urunler || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
     sg: sonuc.sgBag || null, // ==== 118/saglik ==== son sağlık konusu ve dersi ("neden önemli?", "devamı")
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
@@ -2133,6 +2180,11 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
   // kriz ve yeme sinyalinde çip yok
   const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil; // 118/saglik: acil kartında koçluk çipi yok
+  // ==== 120/mebran ==== senaryo: sıradaki adımın çipi önde (js/mebraSenaryo.js); kayıt modunda kalori çipi yok
+  if (!guvenli && a.motor !== 'beden') {
+    const sc = SN.sonrakiCipler(sonuc, a, { saat, kayit: kayitModu(s.profil) });
+    if (sc.length) { const ayni = (c) => sc.some((x) => B.sadelestir(x) === B.sadelestir(c?.metin ?? c)); sonuc = { ...sonuc, ciplar: [...(sonuc.ciplar || []).filter((c) => c && typeof c === 'object'), ...sc, ...(sonuc.ciplar || []).filter((c) => typeof c === 'string' && !ayni(c))] }; }
+  }
   const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
   const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
   return {

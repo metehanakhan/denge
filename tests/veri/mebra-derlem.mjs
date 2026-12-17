@@ -292,3 +292,7 @@ export const DERLEM = {
     ['çokonat akşama ekle', 'yazKayit'], ['2 paket çokonat ekle', 'yazKayit'],
   ],
 };
+// 120/mebran: ürün içeriği, katkı, etiket ve diyetisyen konuları, senaryo adımları (her biri en az üç söyleyiş:
+// düzgün, yazım hatalı, Türkçe karaktersiz, kısaltmalı); hedefli denetim tests/mebra-senaryo.test.mjs'te
+import { DERLEM_120 } from './mebra-120-derlem.mjs';
+for (const [alan, l] of Object.entries(DERLEM_120)) DERLEM[alan] = l.map(([q, n]) => [q, n]);

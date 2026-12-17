@@ -252,3 +252,6 @@ export const SORULAR = {
 // 119/bilgi: genişletilmiş konuların soruları (tests/mebra-bilgi-sorular-ek.mjs)
 import { SORULAR_EK } from './mebra-bilgi-sorular-ek.mjs';
 Object.assign(SORULAR, SORULAR_EK);
+// 120/mebran: etiket, katkı ve diyetisyen konuları (js/mebraIcerik.js)
+import { SORULAR_120 } from './mebra-bilgi-sorular-120.mjs';
+Object.assign(SORULAR, SORULAR_120);

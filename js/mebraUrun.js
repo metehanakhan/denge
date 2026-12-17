@@ -382,3 +382,9 @@ export function ekleKalemi(b, n) {
   return { fid: b.id, ad: b.ad, g: Math.round(mk.g), por, mik, ...besinDeger(b, mk.g) };
 }
 export const ogunOf = (n) => (/kahvalti/.test(n) ? 'kahvalti' : /ogle/.test(n) ? 'ogle' : /aksam/.test(n) ? 'aksam' : /(ara ogun|atistir)/.test(n) ? 'ara' : null);
+
+// 120/mebran: senaryo adımları (js/mebraSenaryo.js) için yardımcılar. Tür adıyla filtre ("tatlı", "atıştırmalık") ve bir
+// ürünün varsayılan miktarı (paket ya da porsiyon) ile değerleri; sayılar yine etiketten.
+export const turBul = (ad) => TURLER.find((t) => t.ad === ad) || null;
+export function varsayilan(b) { const mk = miktar(b, ''); return { mk, d: deger(b, mk.g) }; }
+export const urunKisaAd = kisaAd;
