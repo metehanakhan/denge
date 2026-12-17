@@ -69,7 +69,7 @@ Sekme geçişlerinde CLS 0,02–0,06 önce de vardı (değişmedi).
   veriden anlar" v1.19.0'da da düşüyor (tarihe bağlı, bu dalla ilgisiz).
 - `node --test tests/tanimsiz.test.mjs tests/mebra-tur.test.mjs`: 9/9. İlk yükleme modül testi (hesap.test) geçer:
   yeni modüller tembel.
-- `node tools/tasma-denetimi.mjs --hizli`: (aşağıda)
+- `node tools/tasma-denetimi.mjs --hizli`: taşma yok (74 yer).
 
 ## Yetişmeyenler
 - **Yemek ekleme takılması** (yukarıda): görünümün kısmi güncellenmesi gerekiyor; katalog penceresiyle birleşimden sonra.

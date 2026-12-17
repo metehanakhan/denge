@@ -2488,4 +2488,5 @@ Dal `120/hareket` (main = v1.19.0). Yayın yok. Ayrıntı: `docs/ara-notlar/120-
   eklenen yemek satırı yayla yerine oturur. Hareket azaltılmışsa hepsi anında.
 - **Rehberli tur (yeni):** `kiloa:mebranTur` olayı; Bugün 6, Öğünler 4, İlerleme 6, Ölçüm 4 adım; top hedefin yanındaki
   balona yaylı uçar, ışık hedefi açar, Geri / İleri / Bitir, Esc, odak balonda. "Bana göster" çipini diğer pencere bağlar.
+- **Kapılar:** top denetimi 216/0, duman 28/28, taşma yok (74 yer), birim (mebra*, dil, tanımsız, tur) yalnız tarihe bağlı eski bir test düşer.
 - **Onay istenen:** tur balonu ve ışığı (yeni görsel öğe), sekme geçişindeki bulanıklık, sevinç sıçraması.
