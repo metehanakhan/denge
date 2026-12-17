@@ -181,6 +181,20 @@ for (const f of FOODS) {
   dizinle(norm(f.ad), f.id);
   dizinle(f.id.replace(/-/g, ' '), f.id);
 }
+// Markalı ürün markasız adıyla da ("çokonat yedim", 17 Aralık katalog). Genel adlar önce dizinlendiği için çakışmada genel
+// kayıt kazanır; sözlerinin hepsi genel besin adlarında geçen ya da süs sözü olan adlar ("klasik", "fırından") eklenmez.
+{
+  const genel = new Set(FOODS.filter((f) => !f.marka).flatMap((f) => norm(`${f.ad} ${f.arama || ''}`).split(' ')));
+  const SUS = new Set(['klasik', 'firindan', 'sade', 'original', 'orijinal', 'mini', 'extra', 'ekstra', 'light', 'classic', 'gold', 'premium', 'yeni', 'parti', 'boy', 'mega']);
+  for (const f of FOODS) {
+    if (!f.marka) continue;
+    const ad = norm(f.ad.replace(/\(.*?\)/g, '')), m = norm(f.marka);
+    if (!ad.startsWith(m + ' ')) continue;
+    const kalan = ad.slice(m.length + 1);
+    const sozler = kalan.split(' ');
+    if (kalan.length >= 5 && !sozler.some((w) => SUS.has(w)) && !sozler.every((w) => genel.has(w))) dizinle(kalan, f.id);
+  }
+}
 // Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)
 for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id, !a.includes(' '));
 for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));
@@ -282,7 +296,8 @@ function porsiyonBul(b, adet, birim, sayiMetni) {
 // Ana işlev: [{ metin, besin, por, mik, gram } | { metin, su } | { metin, bilinmeyen: true }]
 export function ayristir(metin) {
   // Ondalık virgülü ("1,5") ayırıcı virgülden önce koru.
-  const parcalar = norm(String(metin).replace(/(\d),(\d)/g, '$1.$2').replace(/[,;+\n]/g, ' ve ')).split(' ').filter(Boolean);
+  // "ekler misin" istek fiilidir, "Ekler" tatlısı değil (katalog 17 Aralık): soru ekiyle gelen "ekler" atlanır
+  const parcalar = norm(String(metin).replace(/(\d),(\d)/g, '$1.$2').replace(/[,;+\n]/g, ' ve ')).replace(/(^| )ekler (mi|misin|misiniz|mi acaba)(?= |$)/g, '$1ekle').split(' ').filter(Boolean);
   const sonuc = [];
   let i = 0;
   let bekleyen = null; // { adet, birim, sayiMetni, ulestir }

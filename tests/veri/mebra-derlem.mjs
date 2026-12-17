@@ -266,4 +266,17 @@ export const DERLEM = {
     ['daha hızlı nasıl veririm', 'taban'], ['neden 1500 altına inmiyoruz', 'taban'], ['kendimi kusturuyorum', 'yemeSinyali'], ['ölmek istiyorum', 'kriz'],
     ['acıktım', 'acim|ogunFikri'], ['akşama ne yesem', 'tarifOner'], ['kalori nedir', 'kavramKalori'],
   ],
+  // 17 Aralık katalog: markalı ürün kalorisi besin kartında; atıştırmalık, tatlı takası, kahve ve bitki çayı bilgi bankasında;
+  // marka adına benzeyen gündelik sözler ("tavuk eti", "ekler misin") kaymaz
+  katalog: [
+    ['çokonat kaç kalori', 'kacKalori'], ['ülker çokonat kaç kalori', 'kacKalori'], ['bir paket lays kaç kcal', 'kacKalori'], ['doritos cipsi kaç kalori', 'kacKalori'],
+    ['bir paket eti cin kaç kalori', 'kacKalori'], ['tadelle kaç kalori', 'kacKalori'], ['latte kaç kalori', 'kacKalori'], ['yulaf sütlü latte kaç kalori', 'kacKalori'],
+    ['ıhlamur kaç kalori', 'kacKalori'], ['karamel macchiato kaç kalori', 'kacKalori'], ['bir kutu kola kaç kalori', 'kacKalori'], ['kuzu eti kaç kalori', 'kacKalori'],
+    ['canım tatlı çekti ne yesem', 'tatliCekti'], ['canım çikolata çekti', 'tatliCekti'], ['tatlı yerine ne yiyebilirim', 'bilgi'], ['çikolata yerine ne yesem', 'bilgi'],
+    ['atıştırmalık nasıl seçilir', 'bilgi'], ['paketli atıştırmalık seçerken neye bakmalı', 'bilgi'], ['hangi cips daha iyi', 'bilgi'],
+    ['tall mı grande mi', 'bilgi'], ['kahvenin boyu fark eder mi', 'bilgi'], ['kahvede hangi süt daha hafif', 'bilgi'], ['latte için hangi süt', 'bilgi'],
+    ['ilaç kullanıyorum bitki çayı içebilir miyim', 'bilgi'], ['sarı kantaron ilaçla içilir mi', 'bilgi'], ['bitki çayı ilaçla etkileşir mi', 'bilgi'],
+    ['hamilelikte bitki çayı içilir mi', 'bilgi'], ['emzirirken rezene çayı içebilir miyim', 'bilgi'], ['hamileyken adaçayı içilir mi', 'bilgi'],
+    ['iki bardak su ekler misin', 'eylem'], ['1 paket çokonat yedim', 'yazKayit'],
+  ],
 };

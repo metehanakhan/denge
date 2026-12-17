@@ -130,6 +130,13 @@ export const SORULAR = {
   'gece-yemek': ['Gece yemek kilo aldırır mı?', 'Akşam altıdan sonra yememek gerekir mi?', 'Geç yemek yemek zararlı mı?'],
   'detoks': ['Detoks işe yarar mı?', 'Detoks kürü yapmalı mıyım?', 'Vücuttan toksin atmak için ne yapmalı?'],
   'glutensiz': ['Glutensiz zayıflatır mı?', 'Gluten zararlı mı?', 'Glutensiz beslenmeli miyim?'],
+  // Katalog (17 Aralık)
+  'atistirmalik-secimi': ['Atıştırmalık nasıl seçilir?', 'Atıştırmalık seçerken neye dikkat etmeliyim?', 'Paketli atıştırmalık seçerken neye bakmalıyım?'],
+  'tatli-takas': ['Tatlı yerine ne yiyebilirim?', 'Çikolata yerine ne yesem?', 'Daha hafif tatlı önerisi var mı?'],
+  'kahve-boy': ['Tall mı grande mi venti mi?', 'Kahvenin boyu fark eder mi?', 'Büyük boy kahve almalı mıyım?'],
+  'kahve-sut': ['Kahvede hangi süt daha hafif?', 'Yulaf sütü mü badem sütü mü latte için?', 'Latte için hangi sütü seçmeliyim?'],
+  'bitki-cayi-ilac': ['İlaç kullanıyorum, bitki çayı içebilir miyim?', 'Sarı kantaron ilaçla içilir mi?', 'Bitki çayı ilaçla etkileşir mi?'],
+  'bitki-cayi-hamilelik': ['Hamilelikte bitki çayı içilir mi?', 'Emzirirken rezene çayı içebilir miyim?', 'Hamileyken adaçayı içilir mi?'],
   'limonlu-su': ['Limonlu su yağ yakar mı?', 'Aç karnına limonlu su içmek faydalı mı?', 'Sıcak su ve limon zayıflatır mı?'],
   'meyve-seker': ['Meyve şekeri zararlı mı?', 'Meyve kilo aldırır mı?', 'Akşam meyve yenir mi?'],
   'ac-karna-spor': ['Aç karnına spor daha çok yağ yakar mı?', 'Aç karnına yürüyüş yapmalı mıyım?', 'Sabah aç spor yapmak iyi mi?'],
