@@ -27,6 +27,7 @@ export const KISALTMA = {
   nolur: 'ne olur', noldu: 'ne oldu', nerde: 'nerede', burda: 'burada', orda: 'orada', sole: 'soyle', sle: 'soyle', soylesene: 'soyle',
   cokk: 'cok', bugn: 'bugun', aksm: 'aksam', aksamm: 'aksam', kahvalt: 'kahvalti', kahvlti: 'kahvalti', klr: 'kalori',
   slmun: 'selamun', aleykm: 'aleykum', hyrli: 'hayirli', iyiki: 'iyi ki', herseyi: 'her seyi', hersey: 'her sey', hicbirsey: 'hicbir sey',
+  kdr: 'kadar', dha: 'daha', nedr: 'nedir', // 120/mebran
 };
 // Tek başına yazılınca anlamı olan kısa mesajlar (cümlenin içinde dönüştürülmez: "as" bir kelime de olabilir)
 const TEK = { as: 'selam', sa: 'selam', bb: 'bay bay', bye: 'bay bay', by: 'bay bay', lol: 'hahaha', xd: 'hahaha', sjsj: 'hahaha', ty: 'tesekkurler', thx: 'tesekkurler', eyw: 'eyvallah' };

@@ -179,7 +179,7 @@ export function senaryoCevabi(x, ctx) {
       if (!f) return r('Hangi yiyeceği soruyorsun? Önce adını yaz ya da bir öneri iste; sonra kalan kalorinle karşılaştırırım.', { ciplar: ['Gece ne yesem?', 'Ara öğün fikri', kaloriCip], adimlar: ['Son konuşulan yiyeceğe baktım', 'Yiyecek yok'] });
       const v = f.marka ? U.varsayilan(f) : null;
       const x = v ? { k: v.d.k, por: v.mk.ad, ad: U.urunKisaAd(f) } : (() => { const y = besinPorsiyon(f.id); return { k: y.k, por: kucuk(y.por), ad: y.kisa }; })();
-      if (d.kayit) return r(`${x.ad}, ${x.por}: yaklaşık ${kcal(x.k)}. Hamilelikte ve emzirirken acıktığında beklemeden sağlıklı bir şey yemek iyidir; bunu öğününe yazabilirsin.`, { ciplar: ['Bunu ara öğüne ekle', 'Bugün ne yedim?', 'Ara öğün fikri'], adimlar: ['Yiyeceğin porsiyonunu hesapladım'] });
+      if (d.kayit) return r(`${x.ad}, ${x.por}: yaklaşık ${kcal(x.k)}. Hamilelikte ve emzirirken acıktığında beklemeden sağlıklı bir şey yemek iyidir; bunu öğününe yazabilirsin.`, { ciplar: ['Bunu ara öğüne ekle', 'Uyku kiloyu etkiler mi?', 'Bugün ne yedim?'], adimlar: ['Yiyeceğin porsiyonunu hesapladım'] });
       if (d.ogrenme) return r(`${x.ad}, ${x.por}: yaklaşık ${kcal(x.k)}. Bu hafta öğrenme haftan; sınır yok, yiyip yazman yeter.`, { ciplar: ['Bunu ara öğüne ekle', 'Uyku kiloyu etkiler mi?', 'Bugün ne yedim?'], adimlar: ['Yiyeceğin porsiyonunu hesapladım'] });
       const rozet = sigarRozet(d, x.k);
       const sonra = d.kalan - x.k;
