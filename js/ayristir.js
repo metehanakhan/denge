@@ -75,7 +75,7 @@ export const HALK_AGZI = {
   // Yumurta ve kahvaltılık
   'kati yumurta': 'haslanmis-yumurta', 'haslama yumurta': 'haslanmis-yumurta', rafadan: 'haslanmis-yumurta',
   sahanda: 'sahanda-yumurta', 'yagda yumurta': 'sahanda-yumurta', 'tavada yumurta': 'sahanda-yumurta',
-  kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'beyaz-peynir', ezine: 'beyaz-peynir',
+  kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'ezine-peyniri', ezine: 'ezine-peyniri',
   'tam yagli peynir': 'beyaz-peynir', 'light peynir': 'beyaz-peynir-light', 'az yagli peynir': 'beyaz-peynir-light',
   tulum: 'tulum-peyniri', cecil: 'dil-peyniri', 'cecil peyniri': 'dil-peyniri', 'tel peynir': 'dil-peyniri', 'eski kasar': 'kasar-peyniri',
   'cikolata kremasi': 'findik-kremasi', 'kakaolu krema': 'findik-kremasi', 'peynirli pogaca': 'pogaca-peynirli',
@@ -83,8 +83,8 @@ export const HALK_AGZI = {
   'peynirli gozleme': 'gozleme-peynirli', 'patatesli gozleme': 'gozleme-patatesli', 'ispanakli gozleme': 'gozleme-ispanakli',
   // Çay ve kahve
   'demli cay': 'cay-sekersiz', 'acik cay': 'cay-sekersiz', 'koyu cay': 'cay-sekersiz', 'tavsan kani': 'cay-sekersiz',
-  'kacak cay': 'cay-sekersiz', 'bitki cayi': 'cay-sekersiz', ihlamur: 'cay-sekersiz', adacayi: 'cay-sekersiz', 'yesil cay': 'cay-sekersiz',
-  americano: 'filtre-kahve', neskafe: 'filtre-kahve', 'sutlu kahve': 'latte', 'orta kahve': 'turk-kahvesi-sekerli',
+  'kacak cay': 'cay-sekersiz', 'bitki cayi': 'cay-sekersiz', ihlamur: 'ihlamur', adacayi: 'adacayi', 'yesil cay': 'yesil-cay',
+  americano: 'americano', neskafe: 'filtre-kahve', 'sutlu kahve': 'latte', 'orta kahve': 'turk-kahvesi-sekerli',
   'orta sekerli': 'turk-kahvesi-sekerli',
   // Ekmek, hamur işi
   somun: 'beyaz-ekmek', francala: 'beyaz-ekmek', 'koy ekmegi': 'beyaz-ekmek', 'tam bugday': 'tam-bugday-ekmek',
@@ -102,7 +102,7 @@ export const HALK_AGZI = {
   kurufasulye: 'kuru-fasulye', 'etli kuru': 'kuru-fasulye-etli', 'mercimek yemegi': 'yesil-mercimek-yemegi',
   sarma: 'zeytinyagli-sarma', dolma: 'biber-dolma',
   'lahana dolmasi': 'lahana-sarmasi', bamya: 'bamya-etli', enginar: 'zeytinyagli-enginar',
-  'bezelye yemegi': 'kiymali-bezelye', 'izmir kofte': 'sulu-kofte', 'tavuk haslama': 'tavuk-gogsu-haslama', haslama: 'haslama-et',
+  'bezelye yemegi': 'kiymali-bezelye', 'izmir kofte': 'izmir-kofte', 'tavuk haslama': 'tavuk-haslama', haslama: 'haslama-et',
   tandir: 'kuzu-tandir', kebap: 'adana-kebap', kebab: 'adana-kebap', adana: 'adana-kebap', urfa: 'urfa-kebap',
   'tavuk kebap': 'tavuk-sis', 'tavuk kebabi': 'tavuk-sis', 'haslama patates': 'patates-haslanmis', 'kahvalti gevregi': 'misir-gevregi',
   'urfa kebap': 'urfa-kebap', beyti: 'beyti-sarma', 'ali nazik': 'ali-nazik', 'sis durum': 'kuzu-sis-durum', 'sis kebap': 'kuzu-sis', pirzola: 'kuzu-pirzola', 'arnavut cigeri': 'kuzu-ciger',
@@ -111,7 +111,7 @@ export const HALK_AGZI = {
   'sade makarna': 'makarna-sade',
   // Çorba ve salata
   yayla: 'yayla-corbasi', iskembe: 'iskembe-corbasi', paca: 'kelle-paca', 'tavuk suyu': 'tavuk-suyu-corba',
-  'sehriyeli corba': 'tavuk-suyu-corba', 'sehriye corbasi': 'tavuk-suyu-corba', coban: 'coban-salata', 'yesil salata': 'mevsim-salata',
+  'sehriyeli corba': 'tavuk-suyu-corba', 'sehriye corbasi': 'sehriye-corbasi', coban: 'coban-salata', 'yesil salata': 'mevsim-salata',
   gavurdagi: 'gavurdagi-salatasi', ezme: 'acili-ezme',
   // Süt ve içecek
   'acik ayran': 'ayran', 'yayik ayran': 'ayran', 'yarim yagli sut': 'sut-yarim-yagli', 'yagsiz sut': 'sut-yagsiz', 'light sut': 'sut-yagsiz',
@@ -119,7 +119,7 @@ export const HALK_AGZI = {
   'kirmizi sarap': 'sarap-kirmizi', 'beyaz sarap': 'sarap-beyaz',
   // Tatlı, meyve, kuruyemiş
   // "Helva" kahvaltıda çoğunlukla tahin helvasıdır (1 dilim 40 g, TürKomp tahin helvası); irmik helvası adıyla söylenir
-  'firin sutlac': 'sutlac', helva: 'tahin-helvasi', bitter: 'cikolata-bitter',
+  'firin sutlac': 'firin-sutlac', helva: 'tahin-helvasi', bitter: 'cikolata-bitter',
   'bitter cikolata': 'cikolata-bitter', mandalin: 'mandalina', cekirdek: 'ay-cekirdegi', fistik: 'yer-fistigi',
   kuruyemis: 'karisik-kuruyemis', cerez: 'karisik-kuruyemis',
   // Yöresel köfte, pide ve ev adları
@@ -402,6 +402,7 @@ const has = (ad, re) => re.test(sade(ad));
 export function elOlculeri(b) {
   if (!b || !b.kat) return [];
   if (/-cig$/.test(b.id)) return []; // çiğ/kuru tarif malzemeleri tartıyla ölçülür
+  if (b.marka) return []; // markalı paketli ürün kendi porsiyonuyla (paket, adet) ölçülür
   const ad = b.ad;
   const k = b.kat;
   const o = [];

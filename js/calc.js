@@ -508,7 +508,7 @@ export function besinDeger(b, g) {
 
 // Noom benzeri renk: kalori yoğunluğu (kcal/100 g).
 export function yogunluk(b) {
-  const sivi = b.kat === 'İçecekler';
+  const sivi = b.kat === 'İçecekler' || b.kat === 'Kahve & Çay';
   const k = b.k;
   if (sivi) return k <= 20 ? 'yesil' : k <= 60 ? 'sari' : 'turuncu';
   return k <= 100 ? 'yesil' : k <= 240 ? 'sari' : 'turuncu';

@@ -566,7 +566,7 @@ const REYON_OZEL = {
   'tam-bugday-ekmek': 'diger', 'lavas': 'diger', 'bal': 'diger', 'yulaf-ezmesi': 'kuru', 'nohut-haslanmis': 'kuru', 'misir-haslanmis': 'kuru',
   'somon-izgara': 'kasap', 'levrek-izgara': 'kasap',
 };
-const REYON_KAT = { 'Sebze': 'manav', 'Meyve': 'manav', 'Et, Tavuk & Balık': 'kasap', 'Kahvaltılık': 'sarkuteri', 'Süt Ürünleri': 'sut', 'Baklagil': 'kuru', 'Ekmek & Tahıl': 'kuru', 'Kuruyemiş & Atıştırmalık': 'kuru', 'Yağ, Sos & Ek': 'diger' };
+const REYON_KAT = { 'Sebze': 'manav', 'Meyve': 'manav', 'Et, Tavuk & Balık': 'kasap', 'Kahvaltılık': 'sarkuteri', 'Süt Ürünleri': 'sut', 'Baklagil': 'kuru', 'Ekmek & Tahıl': 'kuru', 'Kuruyemiş & Atıştırmalık': 'kuru', 'Paketli Atıştırmalık': 'kuru', 'Yağ, Sos & Ek': 'diger' };
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 export const besinAdi = (fid) => besinBy.get(fid)?.ad || fid;
 export const reyon = (fid) => REYON_OZEL[fid] || REYON_KAT[besinBy.get(fid)?.kat] || 'diger';

@@ -1,6 +1,9 @@
 // Kaynaklar: TürKomp (Ulusal Gıda Kompozisyon Veri Tabanı), USDA FoodData Central, ambalaj ortalamaları. Değerler 100 g (içecekler 100 ml) içindir.
-export const KATEGORILER = ["Kahvaltılık", "Ekmek & Tahıl", "Et, Tavuk & Balık", "Baklagil", "Ev Yemekleri", "Çorbalar", "Sebze", "Meyve", "Süt Ürünleri", "İçecekler", "Fast Food & Dışarıda", "Tatlılar", "Kuruyemiş & Atıştırmalık", "Yağ, Sos & Ek"];
-export const FOODS = [
+// Katalog genişletmesi (17 Aralık): kahve, çay, ev yemeği, tatlı, atıştırmalık ekleri js/foodsEk.js; markalı paketli ürünler js/paketli.js.
+import { EK } from './foodsEk.js';
+import { PAKETLI } from './paketli.js';
+export const KATEGORILER = ["Kahvaltılık", "Ekmek & Tahıl", "Et, Tavuk & Balık", "Baklagil", "Ev Yemekleri", "Çorbalar", "Sebze", "Meyve", "Süt Ürünleri", "İçecekler", "Kahve & Çay", "Fast Food & Dışarıda", "Tatlılar", "Kek & Kurabiye", "Kuruyemiş & Atıştırmalık", "Paketli Atıştırmalık", "Yağ, Sos & Ek"];
+const TEMEL = [
   // ---------- Kahvaltılık ----------
   { id: "haslanmis-yumurta", ad: "Haşlanmış yumurta", kat: "Kahvaltılık", k: 155, p: 12.6, c: 1.1, f: 10.6, l: 0, s: 124, por: [["1 adet (orta)", 50], ["1 adet (büyük)", 60]] },
   { id: "yumurta-beyazi", ad: "Yumurta beyazı (haşlanmış)", kat: "Kahvaltılık", k: 52, p: 10.9, c: 0.7, f: 0.2, l: 0, s: 166, por: [["1 adet yumurtanın beyazı", 33], ["3 yumurtanın beyazı", 100]] },
@@ -273,13 +276,13 @@ export const FOODS = [
   { id: "mozzarella", ad: "Mozzarella / pizza peyniri", kat: "Süt Ürünleri", k: 280, p: 22, c: 2.5, f: 20, l: 0, s: 600, por: [["1 avuç (rendelenmiş)", 30]] },
 
   // ---------- İçecekler ----------
-  { id: "cay-sekersiz", ad: "Çay (şekersiz)", kat: "İçecekler", k: 1, p: 0, c: 0.2, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100], ["1 kupa", 250]] },
-  { id: "cay-sekerli", ad: "Çay (1 küp şekerli)", kat: "İçecekler", k: 12, p: 0, c: 3, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100]] },
-  { id: "turk-kahvesi-sade", ad: "Türk kahvesi (sade)", kat: "İçecekler", k: 4, p: 0.2, c: 0.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
-  { id: "turk-kahvesi-sekerli", ad: "Türk kahvesi (orta şekerli)", kat: "İçecekler", k: 20, p: 0.2, c: 4.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
-  { id: "filtre-kahve", ad: "Filtre kahve / americano (sade)", kat: "İçecekler", k: 2, p: 0.1, c: 0.3, f: 0, l: 0, s: 2, por: [["1 kupa", 250], ["1 bardak (orta)", 350]] },
-  { id: "latte", ad: "Latte (tam yağlı süt)", kat: "İçecekler", k: 42, p: 2.3, c: 3.4, f: 2.2, l: 0, s: 35, por: [["1 orta boy", 350], ["1 küçük boy", 250]] },
-  { id: "latte-yagsiz", ad: "Latte (yağsız süt)", kat: "İçecekler", k: 25, p: 2.4, c: 3.6, f: 0.1, l: 0, s: 38, por: [["1 orta boy", 350], ["1 küçük boy", 250]] },
+  { id: "cay-sekersiz", ad: "Çay (şekersiz)", kat: "Kahve & Çay", k: 1, p: 0, c: 0.2, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100], ["1 kupa", 250]] },
+  { id: "cay-sekerli", ad: "Çay (1 küp şekerli)", kat: "Kahve & Çay", k: 12, p: 0, c: 3, f: 0, l: 0, s: 3, por: [["1 çay bardağı", 100]] },
+  { id: "turk-kahvesi-sade", ad: "Türk kahvesi (sade)", kat: "Kahve & Çay", k: 4, p: 0.2, c: 0.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
+  { id: "turk-kahvesi-sekerli", ad: "Türk kahvesi (orta şekerli)", kat: "Kahve & Çay", k: 20, p: 0.2, c: 4.6, f: 0.1, l: 0, s: 2, por: [["1 fincan", 70]] },
+  { id: "filtre-kahve", ad: "Filtre kahve / americano (sade)", kat: "Kahve & Çay", k: 2, p: 0.1, c: 0.3, f: 0, l: 0, s: 2, por: [["1 kupa", 250], ["1 bardak (orta)", 350]] },
+  { id: "latte", ad: "Latte (tam yağlı süt)", kat: "Kahve & Çay", k: 42, p: 2.3, c: 3.4, f: 2.2, l: 0, s: 35, por: [["1 orta boy", 350], ["1 küçük boy", 250]] },
+  { id: "latte-yagsiz", ad: "Latte (yağsız süt)", kat: "Kahve & Çay", k: 25, p: 2.4, c: 3.6, f: 0.1, l: 0, s: 38, por: [["1 orta boy", 350], ["1 küçük boy", 250]] },
   { id: "kola", ad: "Kola", kat: "İçecekler", k: 42, p: 0, c: 10.6, f: 0, l: 0, s: 4, por: [["1 kutu", 330], ["1 su bardağı", 200]] },
   { id: "kola-zero", ad: "Kola (zero / light)", kat: "İçecekler", k: 0, p: 0, c: 0, f: 0, l: 0, s: 6, por: [["1 kutu", 330], ["1 su bardağı", 200]] },
   { id: "gazoz", ad: "Gazoz / portakallı gazlı içecek", kat: "İçecekler", k: 40, p: 0, c: 10, f: 0, l: 0, s: 10, por: [["1 kutu", 330], ["1 su bardağı", 200]] },
@@ -407,8 +410,8 @@ export const FOODS = [
   { id: "dondurma-meyveli", ad: "Dondurma (meyveli sorbe)", kat: "Tatlılar", k: 120, p: 0.3, c: 30, f: 0.1, l: 0.5, s: 10, por: [["1 top", 50]] },
   { id: "cikolata-sutlu", ad: "Çikolata (sütlü)", kat: "Tatlılar", k: 535, p: 7.6, c: 59.4, f: 29.7, l: 3.4, s: 80, por: [["1 kare", 6], ["1 küçük tablet", 30], ["1 tablet", 80]] },
   { id: "cikolata-bitter", ad: "Çikolata (bitter %70)", kat: "Tatlılar", k: 600, p: 7.8, c: 46, f: 42.6, l: 11, s: 20, por: [["1 kare", 6], ["1 küçük tablet", 30], ["1 tablet", 80]] },
-  { id: "kek", ad: "Kek (sade)", kat: "Tatlılar", k: 380, p: 6, c: 50, f: 17.5, l: 0.8, s: 300, por: [["1 dilim", 60]] },
-  { id: "kurabiye", ad: "Kurabiye", kat: "Tatlılar", k: 480, p: 6, c: 62, f: 23.5, l: 1.5, s: 250, por: [["1 adet", 20], ["3 adet", 60]] },
+  { id: "kek", ad: "Kek (sade)", kat: "Kek & Kurabiye", k: 380, p: 6, c: 50, f: 17.5, l: 0.8, s: 300, por: [["1 dilim", 60]] },
+  { id: "kurabiye", ad: "Kurabiye", kat: "Kek & Kurabiye", k: 480, p: 6, c: 62, f: 23.5, l: 1.5, s: 250, por: [["1 adet", 20], ["3 adet", 60]] },
   { id: "profiterol", ad: "Profiterol", kat: "Tatlılar", k: 260, p: 5, c: 30, f: 13.5, l: 0.8, s: 100, por: [["1 porsiyon", 150]] },
   { id: "trilece", ad: "Trileçe", kat: "Tatlılar", k: 230, p: 5, c: 32, f: 9, l: 0.2, s: 90, por: [["1 dilim", 150]] },
   { id: "cheesecake", ad: "Cheesecake", kat: "Tatlılar", k: 320, p: 5.5, c: 26, f: 22, l: 0.4, s: 300, por: [["1 dilim", 110]] },
@@ -499,3 +502,4 @@ export const FOODS = [
   // FDC 168448 "Pumpkin, raw".
   { id: "balkabagi-cig", ad: "Bal kabağı (çiğ)", kat: "Sebze", k: 26, p: 1, c: 6.5, f: 0.1, l: 0.5, s: 1, por: [["1 dilim", 150], ["1 kase (küp)", 120]] },
 ];
+export const FOODS = [...TEMEL, ...EK, ...PAKETLI];

@@ -1,5 +1,8 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
 import { FOODS, KATEGORILER } from './foods.js';
+import { EK } from './foodsEk.js';
+import { PAKETLI } from './paketli.js';
+const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme } from './store.js';
 import { ramazanOgunu } from './mod.js';
@@ -29,7 +32,8 @@ function aramaDizini() {
       liste: tumBesinler().map((b) => {
         const ad = sade(b.ad);
         const ek = sade((b.arama || '') + ' ' + (b.marka || ''));
-        return { b, ad, s: ad + ' ' + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ')), ek: sozler(ek) };
+        return { b, ad, s: ad + ' ' + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ')), ek: sozler(ek),
+          temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(b.marka)) : null };
       }),
     };
   }
@@ -70,6 +74,10 @@ export function ara(sorgu, sinir = 80) {
     if (x.ad.startsWith(tum)) puan += 4;
     else if (x.ad.startsWith(kelimeler[0])) puan += 2;
     if (son.includes(x.b.id)) puan += 3;
+    // Katalog büyüdü (17 Aralık): eşit eşleşmede ilk katalogdaki yaygın kayıt önde; markalı paketli ürün, sorguda markası
+    // geçmiyorsa genel kaydın ("kola", "gofret") arkasında. Marka sorulunca ("ülker", "eti gofret") öne gelir.
+    if (x.temel) puan += 0.5;
+    if (x.marka) puan += kelimeler.some((k) => x.marka.some((w) => w.startsWith(k))) ? 3 : -1;
     puan -= x.ad.length / 40;
     sonuc.push({ b: x.b, puan });
   }
