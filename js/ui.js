@@ -293,21 +293,8 @@ export function sayfaAc({ baslik, icerik, sinif = '', onAc, onKapat }) {
     if (e.target === kok || e.target.closest('[data-kapat]')) kapat();
   });
   const kapatDis = () => kapat();
-  // Tutamaktan aşağı sürükleyerek kapat.
-  let y0 = null;
-  const tutamak = kok.querySelector('.sayfa-bas');
-  tutamak.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
-  tutamak.addEventListener('touchmove', (e) => {
-    if (y0 == null) return;
-    const dy = Math.max(0, e.touches[0].clientY - y0);
-    sayfa.style.transform = `translateY(${dy}px)`;
-  }, { passive: true });
-  tutamak.addEventListener('touchend', (e) => {
-    const dy = (e.changedTouches[0].clientY - y0) || 0;
-    y0 = null;
-    sayfa.style.transform = '';
-    if (dy > 90) kapat();
-  });
+  // Tutamaktan ya da başlıktan aşağı sürükleyerek kapat (120/hareket: parmağı birebir izler, yaylı döner; js/hareket.js)
+  import('./hareket.js').then((m) => m.sayfaSurukle(kok, sayfa, kapatDis)).catch(() => {});
   requestAnimationFrame(() => kok.classList.add('acik'));
   onAc?.(sayfa, kapatDis);
   return { sayfa, kapat: kapatDis };

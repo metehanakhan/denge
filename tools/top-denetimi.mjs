@@ -26,7 +26,7 @@ const HIZLI = var_('hizli');
 const GORUNTU = var_('goruntu');
 const BOSTA_SN = HIZLI ? 20 : 60;
 const SENARYO = bayrak('senaryo');
-const YALNIZ = (bayrak('yalniz') || 'hareket,dokunus,senaryo,bosta').split(',');
+const YALNIZ = (bayrak('yalniz') || 'hareket,dokunus,senaryo,bosta,kare,tur').split(',');
 const AZALT = (bayrak('azalt') || 'hayir,evet').split(',').map((x) => x === 'evet');
 const W = 412, H = 915;
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.82 Mobile Safari/537.36';
@@ -118,11 +118,11 @@ async function azaltSohbet(azalt) {
 // Boşta döngüyü sustur / aç: sınamalar arasında rastgele hareket araya girmesin. Boşta döngü yalnız yüz 'bos' iken
 // oynar; susturmak için yüze CSS karşılığı olmayan bir değer verilir (sohbet ve olay tepkileri etkilenmez).
 const sustur = (v) => js(`const M = await import('/js/mebraTop.js'); const o = M.ogeler().top; if (o) { if (${v} && o.dataset.durum === 'bos') o.dataset.durum = 'td'; if (!${v} && o.dataset.durum === 'td') o.dataset.durum = 'bos'; } return true;`);
-const azaltAyarla = (v) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: v ? 'reduce' : 'no-preference' }, { name: 'prefers-color-scheme', value: 'dark' }] });
+const azaltAyarla = (v, tema = 'koyu') => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: v ? 'reduce' : 'no-preference' }, { name: 'prefers-color-scheme', value: tema === 'acik' ? 'light' : 'dark' }] });
 
-async function hazirla({ tema = 'koyu', azalt = false } = {}) {
-  await boyut(W, H, 2, true);
-  await azaltAyarla(azalt);
+async function hazirla({ tema = 'koyu', azalt = false, genislik = W } = {}) {
+  await boyut(genislik, H, 2, true);
+  await azaltAyarla(azalt, tema);
   await git('/?td=' + Date.now() + '#/daha'); await bekle(300);
   await profilYukle(js, 'demo', tema);
   await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ...(s.mebra || {}), ipucuKapali: true }; }); return true;`);
@@ -299,6 +299,204 @@ async function bosta(azalt) {
   kayit(bolum, `${BOSTA_SN} sn doğal döngü (CPU ×4)`, { ...son, tamam, neden: [kayip ? `${kayip}/${n} örnekte kayıp: ${JSON.stringify(ilk)}` : '', enUzun >= 15000 ? `köşe dışında ${enUzun} ms` : '', son.tamam ? '' : son.neden].filter(Boolean).join('; ') }, `${n} örnek, köşe dışında en uzun ${enUzun} ms`);
 }
 
+// ---------- 6) 120/hareket: kare kare denetim ----------
+// Sayfada requestAnimationFrame ile her karede topun kendi konumu (translate/scale), küresinin ekrandaki kutusu, opaklık
+// zinciri, görünürlüğü, katman sırası; sohbet paneli varsa perdenin (clip-path dairesi) merkezi ve yarıçapı; rehberli tur
+// varsa ışık ve balon kutuları kaydedilir. Aranan: bir karede bile kaybolma (saydam, gizli, ekran dışı), sıçrama (bir
+// karede komşularının üç katından büyük ve 40 px'ten uzun yer değiştirme), ölçek sıçraması, durduktan sonra titreme,
+// yanlış katman (top panelin ya da tur katmanının altında), perde dairesi topun dışında (iki kopya), panel ve top ikisi
+// birden görünmez. Kombinasyonlar: hareket normal / azaltılmış, 412 / 360 px, gece / gün, CPU ×1 / ×4.
+const KARE_KUR = `
+  const M = await import('/js/mebraTop.js'); const o = M.ogeler(); const top = o.top; const kure = top.querySelector('.mb-kure');
+  window.__k = []; window.__kc = true; const t0 = document.timeline.currentTime;
+  const opak = (e) => { let x = 1; for (; e && e !== document.documentElement; e = e.parentElement) x *= +getComputedStyle(e).opacity; return x; };
+  const kutu = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
+  const f = (zaman) => {
+    const cs = getComputedStyle(top); const m = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform);
+    const r = kure.getBoundingClientRect();
+    const Wv = document.documentElement.clientWidth, Hv = innerHeight;
+    const kx = Math.max(0, Math.min(r.right, Wv) - Math.max(r.left, 0)), ky = Math.max(0, Math.min(r.bottom, Hv) - Math.max(r.top, 0));
+    const k = { t: Math.round((zaman || performance.now()) - t0), gec: Math.round(performance.now() - (zaman || performance.now())), tx: +m.m41.toFixed(1), ty: +m.m42.toFixed(1), ts: +Math.hypot(m.a, m.b).toFixed(3),
+      cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), kw: Math.round(r.width), oran: r.width && r.height ? +((kx * ky) / (r.width * r.height)).toFixed(2) : 0,
+      op: +opak(kure).toFixed(2), vis: cs.visibility, z: +cs.zIndex || 0, durum: M.T.durum, yuz: top.dataset.durum };
+    const h = top.querySelector('.mb-halka'); if (k.yuz === 'dusunuyor') k.halka = +getComputedStyle(h).opacity;
+    const sh = document.querySelector('.mb-sohbet');
+    if (sh) { const c = getComputedStyle(sh); const p = /circle\\(([\\d.]+)px at ([\\d.]+)px ([\\d.]+)px\\)/.exec(c.clipPath); k.sh = { vis: c.visibility, z: +c.zIndex || 0, r: p ? +p[1] : null, px: p ? +p[2] : null, py: p ? +p[3] : null }; }
+    const tk = document.querySelector('.mbt-kok');
+    if (tk) k.tur = { z: +getComputedStyle(tk).zIndex || 0, isik: kutu(tk.querySelector('.mbt-isik')), balon: kutu(tk.querySelector('.mbt-balon')), bop: +getComputedStyle(tk.querySelector('.mbt-balon')).opacity };
+    window.__k.push(k);
+    if (window.__kc) requestAnimationFrame(sonra);
+  };
+  // Ölçüm karenin bütün rAF işlevlerinden SONRA yapılır (ekrana çizilen hâl): aynı karede perdeyi yazan rAF bizden önce ya
+  // da sonra çalışabilir; ileti kanalı görevi karenin çiziminden hemen sonra, zaman çizelgesi ilerlemeden gelir.
+  const kanal = new MessageChannel(); let zaman = 0;
+  kanal.port1.onmessage = () => f(zaman);
+  const sonra = (z) => { zaman = z; kanal.port2.postMessage(0); };
+  requestAnimationFrame(sonra); return true;`;
+const kareBasla = () => js(KARE_KUR);
+const kareBitir = () => js(`window.__kc = false; await new Promise((r) => requestAnimationFrame(r)); return window.__k;`);
+// Kare dizisini çözümler. izin: { disari: true } (saklanma bilerek ekran dışına çıkar), { kucuk: true } (ölçek 0'dan büyür)
+function kareCozumle(K, izin = {}) {
+  const n = [];
+  if (K.length < 3) return { sorunlar: ['kare yok (' + K.length + ')'], kare: K.length };
+  let takilma = 0, ilkTakilma = null, kayip = 0, ilkKayip = null, sicra = 0, ilkSicra = null, katman = 0, ikili = 0, ilkIkili = null, enUzunKare = 0;
+  const d = K.map((k, i) => (i ? Math.hypot(k.tx - K[i - 1].tx, k.ty - K[i - 1].ty) : 0));
+  for (let i = 0; i < K.length; i++) {
+    const k = K[i];
+    if (i) enUzunKare = Math.max(enUzunKare, k.t - K[i - 1].t);
+    const gorunmez = k.vis !== 'visible' || (k.op < 0.9 && !izin.saydam) || (!izin.disari && k.oran < 0.6) || (!izin.kucuk && k.kw < 20);
+    if (gorunmez) { kayip++; ilkKayip ??= { t: k.t, op: k.op, vis: k.vis, oran: k.oran, kw: k.kw, durum: k.durum }; }
+    if (i && i < K.length - 1) {
+      // Hız (px/ms) komşu karelerin hızıyla karşılaştırılır: uzun bir kare yer değiştirmeyi büyütür ama hızı değil
+      const dt = (j) => Math.max(16, K[j].t - K[j - 1].t);
+      const v = d[i] / dt(i), vK = Math.max(i > 1 ? d[i - 1] / dt(i - 1) : 0, d[i + 1] / dt(i + 1), 0.25);
+      // Ölçülemeyen kareler atlanır: ölçüm görevi uzun bir görev yüzünden geç kaldıysa (> 34 ms) ya da CPU yavaşken
+      // duran topun ilk hareket karesiyse (ana iş parçacığı bileşiğin başlattığı animasyonu bir kare geç görür); parmağın
+      // sürüklediği top (surukle) parmakla gider.
+      const olculmez = k.gec > 34 || k.durum === 'surukle' || (izin.cpu > 1 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5);
+      if (!olculmez && d[i] > 40 && v > 3 * vK) { sicra++; ilkSicra ??= { t: k.t, px: Math.round(d[i]), once: [K[i - 1].tx, K[i - 1].ty], sonra: [k.tx, k.ty], durum: k.durum, cevre: K.slice(Math.max(0, i - 4), i + 4).map((x) => [x.t, x.tx, x.ty, x.ts]) }; }
+      const ds = Math.abs(k.ts - K[i - 1].ts) / dt(i), dsK = Math.max(i > 1 ? Math.abs(K[i - 1].ts - K[i - 2].ts) / dt(i - 1) : 0, Math.abs(K[i + 1].ts - k.ts) / dt(i + 1), 0.001);
+      if (!izin.kucuk && Math.abs(k.ts - K[i - 1].ts) > 0.35 && ds > 3 * dsK) { sicra++; ilkSicra ??= { t: k.t, olcek: [K[i - 1].ts, k.ts], durum: k.durum }; }
+      // CPU yavaşlatmasız ortamda top hareket ederken 120 ms'den uzun kare: uçuş görünür biçimde takılır (kare düşmesi)
+      if (izin.cpu === 1 && k.t - K[i - 1].t > 120 && d[i] > 2) { takilma++; ilkTakilma ??= { t: k.t, kare: k.t - K[i - 1].t, px: Math.round(d[i]), durum: k.durum }; }
+    }
+    if ((k.sh && k.sh.vis === 'visible' && k.z <= k.sh.z) || (k.tur && k.z <= k.tur.z)) katman++;
+    // Perde dairesi küçükken (< 60 px) merkezi topun merkezinde olmalı (panel topun içinden açılır, topa küçülür); yoksa
+    // ekranda topun yanında ikinci bir daire görünür
+    if (k.sh && k.sh.vis === 'visible' && k.sh.r != null && k.sh.r > 1 && k.sh.r < 60) {
+      const u = Math.hypot(k.sh.px - k.cx, k.sh.py - k.cy);
+      if (u > Math.max(10, k.kw * 0.3)) { ikili++; ilkIkili ??= { t: k.t, r: k.sh.r, uzak: Math.round(u), top: [k.cx, k.cy], perde: [k.sh.px, k.sh.py] }; }
+    }
+  }
+  // Durduktan sonra titreme: son 10 karede topun konumu sabit olmalı (iç süzülme topun konumu değildir)
+  const son = K.slice(-10);
+  const titreme = son.some((k, i) => i && Math.hypot(k.tx - son[i - 1].tx, k.ty - son[i - 1].ty) > 0.5);
+  if (kayip) n.push(`${kayip}/${K.length} karede kayıp ${JSON.stringify(ilkKayip)}`);
+  if (sicra) n.push(`${sicra} sıçrama ${JSON.stringify(ilkSicra)}`);
+  if (katman) n.push(`${katman} karede top katmanın altında`);
+  if (ikili) n.push(`${ikili} karede perde dairesi topun dışında ${JSON.stringify(ilkIkili)}`);
+  if (titreme && !izin.hareketli) n.push('durduktan sonra titreme ' + JSON.stringify(son.map((k) => [k.tx, k.ty])));
+  // Takılma bilgi içindir (sorun sayılmaz): başsız Chrome'da kare üretimi düzensiz (boştayken de 250 ms'lik kareler)
+  return { sorunlar: n, kare: K.length, enUzunKare, takilma, ilkTakilma };
+}
+const KOMBI = HIZLI
+  ? [{ g: 412, tema: 'koyu', cpu: 1 }, { g: 360, tema: 'acik', cpu: 4 }]
+  : [{ g: 412, tema: 'koyu', cpu: 1 }, { g: 412, tema: 'acik', cpu: 4 }, { g: 360, tema: 'koyu', cpu: 4 }, { g: 360, tema: 'acik', cpu: 1 }];
+const mebraBekle = (kosul, ms = 6000) => js(`const M = await import('/js/mebraTop.js'); const t0 = Date.now(); while (Date.now() - t0 < ${ms} && !(${kosul})) await new Promise((r) => setTimeout(r, 50)); return ${kosul};`);
+let kareCpu = 1;
+async function kareSahne(bolum, ad, fn, izin = {}) {
+  izin = { cpu: kareCpu, ...izin };
+  await kareBasla();
+  let hata = '';
+  try { await fn(); } catch (e) { hata = e.message; }
+  await bekle(350);
+  const K = await kareBitir();
+  const c = kareCozumle(K, izin);
+  if (hata) c.sorunlar.unshift(hata);
+  kayit(bolum, ad, { tamam: !c.sorunlar.length, neden: c.sorunlar.join('; '), kare: c.kare, enUzunKare: c.enUzunKare }, `${c.kare} kare, en uzun kare ${c.enUzunKare} ms${c.takilma ? `, ${c.takilma} uzun karede hareket` : ''}`);
+  return K;
+}
+async function kareler(azalt) {
+  for (const { g, tema, cpu } of KOMBI) {
+    const bolum = `kare ${g} ${tema === 'koyu' ? 'gece' : 'gün'} CPU×${cpu}${azalt ? ' (azaltılmış)' : ''}`;
+    await hazirla({ azalt, tema, genislik: g });
+    await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu;
+    await sustur(true); await yerlesince(6000);
+    const ac = () => js(`(await import('/js/mebraTop.js')).sohbetiAc(); return true;`);
+    const acikBekle = () => mebraBekle(`M.T.sohbet && document.querySelector('.mb-sohbet') && !M.T.mesgul && (M.T.durum === 'kahraman' || M.T.durum === 'baslik')`, 8000);
+    const kapali = () => mebraBekle(`!document.querySelector('.mb-sohbet') && M.T.durum === 'kose' && !M.T.mesgul`, 8000);
+    // Sohbetin geçmişi temiz: karşılama (kahraman)
+    await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: [], baglam: {} } }; }); return true;`);
+    await kareSahne(bolum, 'sohbet açılış: köşe → karşılama', async () => { await ac(); if (!await acikBekle()) throw new Error('açılış bitmedi'); });
+    await kareSahne(bolum, 'soru: karşılama → başlık, düşünme halkası, cevap', async () => {
+      await js(`const g = document.querySelector('.mb-sohbet [data-mb-soru]'); g.value = 'Su ne kadar içmeliyim?'; document.querySelector('.mb-sohbet [data-form]').requestSubmit(); return true;`);
+      await mebraBekle(`M.T.mesgul`, 2000);
+      if (!await mebraBekle(`!M.T.mesgul && M.T.durum === 'baslik'`, 15000)) throw new Error('cevap bitmedi');
+      const K = await js(`return window.__k.filter((k) => k.yuz === 'dusunuyor').map((k) => k.halka);`);
+      if (!azalt && !K.some((x) => x > 0.5)) throw new Error('düşünürken halka görünmedi');
+    }, { hareketli: true });
+    await bekle(1500);
+    await kareSahne(bolum, 'sohbet kapanış: başlık → köşe', async () => { await js(`document.querySelector('.mb-sohbet [data-kapat]').click(); return true;`); if (!await kapali()) throw new Error('kapanış bitmedi'); });
+    await sustur(true); await yerlesince(6000);
+    await kareSahne(bolum, 'sohbet açılış: köşe → başlık (geçmiş var)', async () => { await ac(); if (!await acikBekle()) throw new Error('açılış bitmedi'); });
+    await kareSahne(bolum, 'geri tuşuyla kapanış', async () => { await js(`history.back(); return true;`); if (!await kapali()) throw new Error('kapanış bitmedi'); });
+    await sustur(true); await yerlesince(6000);
+    if (!azalt) {
+      await kareSahne(bolum, 'kartlara sekerken şeritten sohbet (perde topun içinden)', async () => {
+        await baslat('kartSek'); await bekle(650);
+        await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`);
+        if (!await acikBekle()) throw new Error('açılış bitmedi');
+      });
+      await sohbetKapat(); await sustur(true); await yerlesince(6000);
+      for (const h of ['gezin', 'kartSek', 'saklan', 'isinlan', 'yuvarlan']) {
+        await kareSahne(bolum, 'boşta: ' + h, async () => { await js(`await (await import('/js/mebraTop.js')).antik(${JSON.stringify(h)}); return true;`); await yerlesince(4000); },
+          { disari: h === 'saklan', saydam: h === 'isinlan', kucuk: h === 'isinlan' });
+      }
+    }
+    await kareSahne(bolum, 'sürükle ve bırak (yaylı dönüş)', async () => {
+      const m = await js(`const M = await import('/js/mebraTop.js'); const k = M.kose(); return { x: k.x + 28, y: k.y + 28 };`);
+      await dokun('touchStart', m.x, m.y);
+      for (let i = 1; i <= 14; i++) { await dokun('touchMove', m.x - i * 18, m.y - i * 34); await bekle(16); }
+      await dokun('touchEnd'); await bekle(200); await azaltSohbet(azalt);
+      const d = await yerlesince(6000); if (!d.tamam) throw new Error('yerleşmedi: ' + d.neden);
+    });
+    await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await sustur(false);
+  }
+}
+
+// ---------- 7) 120/hareket: rehberli tur (kiloa:mebranTur) ----------
+async function turlar(azalt) {
+  const ekranlar = ['bugun', 'ogunler', 'ilerleme', 'olcum'];
+  for (const { g, tema, cpu } of KOMBI) {
+    const bolum = `tur ${g} ${tema === 'koyu' ? 'gece' : 'gün'} CPU×${cpu}${azalt ? ' (azaltılmış)' : ''}`;
+    await hazirla({ azalt, tema, genislik: g });
+    await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu;
+    for (const ekran of ekranlar) {
+      await sustur(true); await yerlesince(6000);
+      const adimlar = [];
+      await kareSahne(bolum, 'tur: ' + ekran, async () => {
+        await js(`dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: ${JSON.stringify(ekran)} } })); return true;`);
+        if (!await mebraBekle(`M.T.durum === 'rehber' && document.querySelector('.mbt-kok')`, 6000)) throw new Error('tur başlamadı');
+        for (let i = 0; i < 8; i++) {
+          // Adım yerleşsin: top durur, balon odakta
+          const a = await js(`const M = await import('/js/mebraTop.js'); const b = (ms) => new Promise((r) => setTimeout(r, ms));
+            let kn = M.konumu(), ayni = 0;
+            for (let j = 0; j < 80 && ayni < 6; j++) { await b(60); const y = M.konumu(); const g = M.ogeler().top.getAnimations().length; if (!g && Math.abs(y.x - kn.x) < .5 && Math.abs(y.y - kn.y) < .5) ayni++; else ayni = 0; kn = y; }
+            await b(500); // ışığın ve balonun geçişi
+            const kok = document.querySelector('.mbt-kok'); if (!kok) return { yok: true };
+            const balon = kok.querySelector('.mbt-balon'), isik = kok.querySelector('.mbt-isik');
+            const Wv = document.documentElement.clientWidth, Hv = innerHeight;
+            const br = balon.getBoundingClientRect(), ir = isik.getBoundingClientRect();
+            const tr = M.ogeler().top.querySelector('.mb-kure').getBoundingClientRect();
+            const metin = kok.querySelector('.mbt-metin').textContent;
+            const ileri = kok.querySelector('[data-mbt-ileri]');
+            const n = [];
+            if (!metin) n.push('metin boş');
+            if (br.left < 0 || br.right > Wv || br.top < 0 || br.bottom > Hv) n.push('balon ekran dışında ' + JSON.stringify([br.left, br.top, br.right, br.bottom]));
+            if (!(tr.left >= br.left - 4 && tr.right <= br.right + 4 && tr.top >= br.top - 8 && tr.bottom <= br.bottom + 8)) n.push('top balonun yanında değil');
+            if (!balon.contains(document.activeElement)) n.push('odak balonda değil');
+            if (ir.width < 20 || ir.height < 20) n.push('ışık yok');
+            // Işık ile balon çakışmasın (balon hedefin üstünü kapatmasın), yer yoksa izin
+            return { metin, sorun: n, son: ileri.hidden, isik: [Math.round(ir.left), Math.round(ir.top), Math.round(ir.width), Math.round(ir.height)] };`);
+          if (a.yok) throw new Error('tur katmanı kayboldu');
+          adimlar.push(a);
+          if (a.sorun.length) throw new Error(`adım ${i + 1}: ${a.sorun.join(', ')}`);
+          if (a.son) break;
+          await js(`document.querySelector('.mbt-kok [data-mbt-ileri]').click(); return true;`);
+        }
+        // Son adımda Esc ile kapat
+        await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true;`);
+        if (!await mebraBekle(`!document.querySelector('.mbt-kok') && M.T.durum === 'kose' && !M.T.mesgul`, 6000)) throw new Error('tur kapanmadı');
+        const d = await yerlesince(4000); if (!d.tamam) throw new Error('turdan sonra: ' + d.neden);
+      });
+      const s = sonuclar.at(-1); s.not = `${adimlar.length} adım · ` + s.not;
+    }
+    await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await sustur(false);
+  }
+}
+
 // ---------- 5) Görüntüler ----------
 async function goruntuler() {
   const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '119-apk-hareket');
@@ -343,6 +541,8 @@ try {
       if (YALNIZ.includes('dokunus')) await dokunuslar(azalt);
       if (YALNIZ.includes('senaryo')) await senaryolar(azalt);
       if (YALNIZ.includes('bosta')) await bosta(azalt);
+      if (YALNIZ.includes('kare')) await kareler(azalt);
+      if (YALNIZ.includes('tur')) await turlar(azalt);
     }
   }
 } finally {
