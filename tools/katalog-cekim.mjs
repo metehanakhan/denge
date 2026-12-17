@@ -3,7 +3,7 @@
 //   ayrinti   tarifli yemeğin ayrıntı sayfası: öğün seçici yapışkan altta, düğme "Akşam'a ekle"
 //   porsiyon  markalı ürünün porsiyon sayfası: OFF atfı, lif, şeker ve sodyum satırı, "Akşam'a ekle" (fotoğraf birleşimde gelir)
 //   marka     yemek seçicide "ülker" araması: listede 40 px ürün fotoğrafları
-//   kategori  yemek seçici, Kek & Kurabiye sekmesi (yeni kategori çipleri)
+//   (kategori çipleri 17 Aralık'ta ızgaraya taşındı: tools/kategori-cekim.mjs)
 //   lif       Öğünler gün özeti: lif toplamı ve hedef (kadında 25 g, erkekte 30 g; satır önceden vardı)
 //   salata    ikinci dalga: "sezar" araması, soslu ve sossuz porsiyon ayrı kayıt
 //   pasta     ikinci dalga: "pasta" araması, dilim pastalar (temsilî fotoğraf ya da kategori simgesi)
@@ -55,7 +55,6 @@ const YERLER = {
   async zincir() { await ara('starbucks'); },
   async 'zincir-ayrinti'() { await ara('starbucks cheesecake'); await js(`${sonSayfa}.querySelector('[data-besin="starbucks-cheesecake"]').click(); return 1;`); await bekle(1200); },
   async 'zincir-porsiyon'() { await ara('kahve dünyası brownie'); await js(`${sonSayfa}.querySelector('[data-besin="kahve-dunyasi-brownie"]').click(); return 1;`); await bekle(1200); },
-  async kategori() { await js(`${sonSayfa}.querySelector('[data-sekme="Kek & Kurabiye"]').scrollIntoView({ inline: 'center' }); ${sonSayfa}.querySelector('[data-sekme="Kek & Kurabiye"]').click(); return 1;`); await bekle(500); },
 };
 for (const tema of ['koyu', 'acik']) {
   const temaAd = tema === 'koyu' ? 'gece' : 'gun';

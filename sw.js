@@ -140,6 +140,8 @@ const DOSYALAR = [
   './privacypolicy.html',
   './js/sayfalar.js',
   './js/yemekSec.js',
+  './js/katalogEkran.js',
+  './js/katalogAgac.js',
   './js/yemekGorsel.js',
   './js/yemekTarifleri.js',
   './js/besinAyrinti.js',

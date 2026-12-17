@@ -1,0 +1,171 @@
+// Kategori gezinmesi (17 Aralık; kullanıcı: "Ürünler çoğaldı; Getir ve Yemeksepeti mantığı gibi kategoriye bölmek önemli").
+// Yemek ekleme ekranında arama kutusunun altında: üst kategori ızgarası (görsel, ad, ürün sayısı), "bu öğüne uygun" şeridi ve
+// hazır koleksiyonlar. Kutucuğa dokununca kategori sayfası: alt kategori çipleri, marka ve sıralama, iki sütunlu kartlar
+// (görsel, ad, marka, porsiyon kcal), karta dokununca ayrıntı, "+" ile seçili öğüne hızlı ekleme. Kartlar 24'erli eklenir
+// (aşağı kaydırdıkça), görseller tembel. Bu modül ilk yüklemede yok: yemekSec.js seçici açılınca içe aktarır.
+import { FOODS, paketliHazir, paketliYukle } from './foods.js';
+import { store, ogunYonelme } from './store.js';
+import { plan, gunHedefi, gunToplam, kayitModu, ogrenmeHaftasi } from './calc.js';
+import { sayfaAc, ikon, esc, sayi, bosDurum } from './ui.js';
+import { urunFoto, katIkonu, gorselYukle } from './yemekSec.js';
+import * as A from './katalogAgac.js';
+
+export { A };
+// Önerilen sıralamada fotoğraflı kayıt önce: ambalaj fotoğrafı ya da yemek fotoğrafı
+const gorselVar = (b) => !!b.foto || !!gorsel?.yemekGorseli(b.id)?.kucuk;
+const PARCA = 24;
+
+// Ağaç bir kez kurulur (~4.500 kayıt, ~100 ms); markalı ürünler gelince yeniden
+let agac = null;
+let agacBoy = 0;
+export function agacAl() {
+  if (!agac || agacBoy !== FOODS.length) { agac = A.agacKur(FOODS); agacBoy = FOODS.length; }
+  return agac;
+}
+export const agacHazir = () => paketliHazir();
+export const agacYukle = () => (paketliHazir() ? Promise.resolve(agacAl()) : paketliYukle().then(agacAl));
+
+// Günün kalan kalorisi (Mebran'la aynı kural): kayıt ve öğrenme haftasında hedef yok, null
+export function kalanKcal(tarih, s = store.get()) {
+  const p = s.profil;
+  if (!p || kayitModu(p) || ogrenmeHaftasi(tarih, s)) return null;
+  return Math.round(gunHedefi(tarih, plan(p)) - gunToplam(tarih).k);
+}
+
+// Kartın görseli: ambalaj fotoğrafı (beyaz zemin), yemek fotoğrafı ya da kategori simgesi. Yer önceden ayrılır (kayma yok).
+let gorsel = null;
+export const gorselHazir = () => gorselYukle().then((m) => (gorsel = m));
+function gorselHtml(b, sinif) {
+  if (b.foto) return `<span class="${sinif} urun"><img src="${urunFoto(b)}" alt="" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}"></span>`;
+  const u = gorsel?.yemekGorseli(b.id)?.kucuk;
+  return u ? `<span class="${sinif}"><img src="${u}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${sinif} ikonlu">${ikon(katIkonu(b.kat))}</span>`;
+}
+
+// ---------- Ana ekran bölümü (arama boşken) ----------
+// Ağaç henüz yoksa sayılar boş kalır (yükseklik aynı); hazır olunca yeniden çizilir
+export function izgaraHtml(ag = agacHazir() ? agacAl() : null) {
+  const kutu = (u) => {
+    const t = FOODS.find((b) => b.id === u.temsil[0]);
+    const n = ag?.sayi.get(u.id);
+    return `<button class="kt-kutu" data-kat-ac="${u.id}" aria-label="${esc(u.ad)}${n ? `, ${sayi(n)} ürün` : ''}">
+      ${t ? gorselHtml(t, 'kt-kutu-gorsel') : `<span class="kt-kutu-gorsel ikonlu">${ikon(u.ikon)}</span>`}
+      <b>${esc(u.kisa || u.ad)}</b><span class="kt-sayi">${n ? sayi(n) : '&nbsp;'}</span></button>`;
+  };
+  return `<p class="ye-baslik">Kategoriler</p><div class="kt-izgara">${A.UST.map(kutu).join('')}</div>`;
+}
+
+// "Bu öğüne uygun" şeridi ve hazır koleksiyonlar
+export function akilliHtml({ ogun, tarih }) {
+  if (!agacHazir()) return '';
+  const ag = agacAl();
+  const kalan = kalanKcal(tarih);
+  const l = A.ogunOnerisi(FOODS, ag.yer, ogun, kalan, 10, { gorselVar });
+  const serit = l.length ? `<p class="ye-baslik">${ikon('yildiz', 'k')} ${esc(ogunYonelme(ogun))} uygun${kalan != null && kalan > 0 ? `, ${sayi(kalan)} kcal kaldı` : ''}</p>
+    <div class="fav-serit">${l.map((b) => { const p = A.porsiyon(b); return `<button class="fav-cip kt-oneri" data-besin="${esc(b.id)}">${gorselHtml(b, 'kf')}<span class="fc-yazi"><b>${esc(b.ad)}</b><span>${esc(p.ad)}, ${sayi(A.porsiyonKcal(b))} kcal</span></span></button>`; }).join('')}</div>` : '';
+  const kol = A.KOLEKSIYON.map((k) => [k, FOODS.filter((b) => ag.yer.get(b.id) && k.suz(b, ag.yer.get(b.id))).length]).filter(([, n]) => n >= 3);
+  return `${serit}${kol.length ? `<p class="ye-baslik">Hazır listeler</p><div class="cip-sira solma">${kol.map(([k]) => `<button class="cip" data-koleksiyon="${k.id}">${esc(k.ad)}</button>`).join('')}</div>` : ''}`;
+}
+
+// ---------- Kategori sayfası ----------
+export const rafListesi = (durum, ag = agacAl()) => A.rafListesi(ag, FOODS, durum, { gorselVar });
+const markalar = A.markalar;
+
+// Markasız kayıtta kartın alt satırı: rafın adı ("Balık", "Sütlü")
+function rafAdi(b) {
+  const y = agacAl().yer.get(b.id);
+  return (y && A.UST_BY.get(y.ust)?.alt.find(([id]) => id === y.alt)?.[1]) || b.kat;
+}
+function kartHtml(b, ogun) {
+  const p = A.porsiyon(b);
+  const k = A.porsiyonKcal(b);
+  return `<div class="kt-kart">
+    <button class="kt-kart-ana" data-besin="${esc(b.id)}">${gorselHtml(b, 'kt-foto')}
+      <b class="kt-ad">${esc(b.ad)}</b><span class="kt-alt">${esc(b.marka || rafAdi(b))}</span>
+      <span class="kt-kcal"><b>${sayi(k)}</b> kcal, ${esc(A.kisaPorsiyon(b))}</span></button>
+    <button class="kt-ekle" data-hizli-ekle="${esc(b.id)}" aria-label="${esc(b.ad)}, ${esc(p.ad)}, ${sayi(k)} kcal: ${esc(ogunYonelme(ogun).toLocaleLowerCase('tr'))} ekle">${ikon('arti', 'k')}</button>
+  </div>`;
+}
+
+// ust: üst kategori kimliği ya da koleksiyon: koleksiyon kimliği. ogunAl: seçili öğün (ana ekranla ortak), besinAc: ayrıntı ya
+// da porsiyon, hizliEkle: varsayılan porsiyonu seçili öğüne ekler, kaydı döndürür
+export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, besinAc, hizliEkle }) {
+  const u = ust ? A.UST_BY.get(ust) : null;
+  const k = koleksiyon ? A.KOLEKSIYON.find((x) => x.id === koleksiyon) : null;
+  if (!u && !k) return null;
+  const ag = agacAl();
+  const durum = { ust, alt, koleksiyon, marka: '', sira: 'oneri' };
+  const { sayfa, kapat } = sayfaAc({
+    baslik: u ? u.ad : k.ad,
+    sinif: 'tam-boy yemek-sayfa kt-sayfa',
+    icerik: `<div class="kt-ust">
+        ${u ? `<div class="cip-sira solma" data-altlar role="group" aria-label="Alt kategori"></div>` : ''}
+        <div class="kt-arac">
+          <label class="kt-sec"><span>Sırala</span><select class="girdi" data-sirala>${A.SIRALAMA.map(([id, ad]) => `<option value="${id}">${esc(ad)}</option>`).join('')}</select></label>
+          <label class="kt-sec"><span>Marka</span><select class="girdi" data-marka></select></label>
+        </div>
+        <p class="kt-not" data-ogun-not></p>
+      </div>
+      <div class="kt-kartlar" data-kartlar></div>
+      <div class="kt-daha" data-daha></div>`,
+  });
+  const kartlar = sayfa.querySelector('[data-kartlar]');
+  const daha = sayfa.querySelector('[data-daha]');
+  const markaSec = sayfa.querySelector('[data-marka]');
+  let liste = [];
+  let cizilen = 0;
+
+  const notCiz = () => { sayfa.querySelector('[data-ogun-not]').textContent = `+ ile ${ogunYonelme(ogunAl()).toLocaleLowerCase('tr')} eklenir`; };
+  function altCiz() {
+    const kutu = sayfa.querySelector('[data-altlar]');
+    if (!kutu) return;
+    const r = ag.raf.get(ust);
+    const tum = rafListesi({ ust }, ag).length;
+    const c = [[null, 'Tümü', tum], ...u.alt.map(([id, ad]) => [id, ad, r.get(id)?.length || 0]).filter(([, , n]) => n)];
+    kutu.innerHTML = c.map(([id, ad, n]) => `<button class="cip" data-alt="${id || ''}" aria-pressed="${(id || null) === durum.alt}">${esc(ad)} <span class="kt-cip-sayi">${sayi(n)}</span></button>`).join('');
+  }
+  function markaCiz() {
+    const taban = rafListesi({ ...durum, marka: '' }, ag);
+    const m = markalar(taban);
+    if (durum.marka && !m.some(([x]) => x === durum.marka)) durum.marka = '';
+    markaSec.innerHTML = `<option value="">Tüm markalar</option>${m.map(([x, n]) => `<option value="${esc(x)}" ${x === durum.marka ? 'selected' : ''}>${esc(x)} (${sayi(n)})</option>`).join('')}`;
+    markaSec.closest('.kt-sec').hidden = m.length < 2;
+  }
+  function parcaEkle() {
+    const yeni = liste.slice(cizilen, cizilen + PARCA);
+    kartlar.insertAdjacentHTML('beforeend', yeni.map((b) => kartHtml(b, ogunAl())).join(''));
+    cizilen += yeni.length;
+    daha.innerHTML = cizilen < liste.length && !gozcu ? `<button class="dugme hayalet kucuk-d" data-daha-goster>Daha fazla göster</button>` : '';
+  }
+  function listeCiz() {
+    liste = rafListesi(durum, ag);
+    cizilen = 0;
+    kartlar.innerHTML = liste.length ? '' : bosDurum({ cizim: 'tabak', metin: 'Bu seçimde ürün yok.' });
+    if (liste.length) parcaEkle();
+  }
+  // Aşağı kaydırdıkça 24 kart daha (IntersectionObserver yoksa düğme)
+  const gozcu = typeof IntersectionObserver === 'function' ? new IntersectionObserver((g) => { if (g.some((x) => x.isIntersecting) && cizilen < liste.length) parcaEkle(); }, { root: null, rootMargin: '600px' }) : null;
+  gozcu?.observe(daha);
+
+  sayfa.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-alt]');
+    if (a) { durum.alt = a.dataset.alt || null; altCiz(); markaCiz(); listeCiz(); sayfa.querySelector('.sayfa-govde')?.scrollTo?.({ top: 0 }); return; }
+    if (e.target.closest('[data-daha-goster]')) { parcaEkle(); return; }
+    const h = e.target.closest('[data-hizli-ekle]');
+    if (h) {
+      const b = FOODS.find((x) => x.id === h.dataset.hizliEkle);
+      if (!b) return;
+      hizliEkle(b);
+      h.classList.remove('eklendi'); void h.offsetWidth; h.classList.add('eklendi');
+      return;
+    }
+    const b = e.target.closest('[data-besin]');
+    if (b) { const x = FOODS.find((y) => y.id === b.dataset.besin); if (x) besinAc(x); }
+  });
+  sayfa.addEventListener('change', (e) => {
+    if (e.target.matches('[data-sirala]')) { durum.sira = e.target.value; listeCiz(); }
+    if (e.target.matches('[data-marka]')) { durum.marka = e.target.value; listeCiz(); }
+  });
+  notCiz(); altCiz(); markaCiz(); listeCiz();
+  if (!gorsel) gorselHazir().then(() => { if (sayfa.isConnected) listeCiz(); }).catch(() => {});
+  return { sayfa, kapat, durum, yenile: () => { notCiz(); listeCiz(); } };
+}

@@ -1,5 +1,5 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, KATEGORILER, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { FOODS, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme } from './store.js';
@@ -99,6 +99,18 @@ export const OFF_ATIF = 'Fotoğraf ve besin değeri: Open Food Facts katkıcıla
 export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODbL';
 // Kafe zinciri ürünleri (yk): zincirin yayımlanmış tablosu yok, değerler benzer tariflerin ortalaması
 export const YAKLASIK_NOT = 'Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması';
+
+// Sık yediklerin (17 Aralık, kategori gezinmesi): son 30 günde en az iki kez yazılan yemekler, çoktan aza
+export function sikYenenler(gunler, bugun, n = 12) {
+  const d = new Date(`${bugun}T12:00:00`); d.setDate(d.getDate() - 30);
+  const alt = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const say = new Map();
+  for (const [t, g] of Object.entries(gunler || {})) {
+    if (t > bugun || t < alt) continue;
+    for (const l of Object.values(g?.ogun || {})) for (const x of l || []) if (x.fid) say.set(x.fid, (say.get(x.fid) || 0) + 1);
+  }
+  return [...say].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
+}
 
 function varsayilanPorsiyon(b) {
   return b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 };
@@ -218,6 +230,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
         <div data-onay></div>
       </div>
       <div data-favoriler></div>
+      <div class="kt-bolum" data-katalog></div>
       <p class="ye-baslik" data-liste-baslik hidden>Sonuçlar</p>
       <div class="cip-sira" data-sekmeler></div>
       <div class="liste" data-liste></div>
@@ -233,6 +246,23 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const aramaGirdi = sayfa.querySelector('[data-ara]');
   const favKutu = sayfa.querySelector('[data-favoriler]');
   const listeBaslik = sayfa.querySelector('[data-liste-baslik]');
+  const katalogKutu = sayfa.querySelector('[data-katalog]');
+  // 17 Aralık, kategori gezinmesi (js/katalogEkran.js, tembel): ızgara, bu öğüne uygun, hazır listeler. Modül gelene kadar aynı
+  // boyda boş ızgara (kayma yok).
+  let K = null;
+  const katalogBos = `<p class="ye-baslik">Kategoriler</p><div class="kt-izgara">${'<span class="kt-kutu bos" aria-hidden="true"><span class="kt-kutu-gorsel"></span><b>&nbsp;</b><span class="kt-sayi">&nbsp;</span></span>'.repeat(12)}</div>`;
+  function katalogCiz() {
+    katalogKutu.hidden = !!sorgu.trim();
+    if (katalogKutu.hidden) return;
+    katalogKutu.innerHTML = K ? K.izgaraHtml() + K.akilliHtml({ ogun, tarih }) : katalogBos;
+  }
+  import('./katalogEkran.js').then((m) => {
+    K = m;
+    if (!liste.isConnected) return;
+    katalogCiz();
+    m.gorselHazir().then(() => { if (liste.isConnected) katalogCiz(); }).catch(() => {});
+    m.agacYukle().then(() => { if (liste.isConnected) katalogCiz(); }).catch(() => {});
+  }).catch(() => { katalogKutu.innerHTML = ''; });
 
   // Favoriler ilk ekranda yatay şerit; dokununca porsiyon açılır
   function favoriCiz() {
@@ -245,7 +275,8 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
 
   function sekmeCiz() {
     const s = store.get();
-    const t = [['sablon', 'Şablonlarım'], ['son', 'Son yediklerin'], ['favori', 'Favoriler'], ...(s.ozel.length ? [['benim', 'Benim']] : []), ...KATEGORILER.map((k) => [k, k])];
+    // Kategoriler 17 Aralık'tan beri üstteki ızgarada (katalogEkran.js); burada kişisel listeler
+    const t = [['sablon', 'Şablonlarım'], ['son', 'Son yediklerin'], ['favori', 'Favoriler'], ['sik', 'Sık yediklerin'], ...(s.ozel.length ? [['benim', 'Benim']] : [])];
     sekmeler.innerHTML = t.map(([id, ad]) => `<button class="cip" data-sekme="${esc(id)}" aria-pressed="${id === sekme}">${esc(ad)}</button>`).join('');
   }
 
@@ -254,6 +285,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     let besinler;
     let bos = '';
     favoriCiz();
+    katalogCiz();
     listeBaslik.hidden = !sorgu.trim(); // aramada "Sonuçlar"; aksi halde sekme çipleri başlık işini görür
     if (sorgu.trim()) {
       besinler = ara(sorgu);
@@ -270,6 +302,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       }
       if (sekme === 'son') { besinler = s.son.map(besinBul).filter(Boolean); bos = 'Eklediğin yemekler burada görünecek. Aramayı ya da kategorileri kullan.'; }
       else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Porsiyon ekranındaki yıldıza dokunarak favori ekle.'; }
+      else if (sekme === 'sik') { besinler = sikYenenler(s.gunler, tarih).map(besinBul).filter(Boolean); bos = 'Son 30 günde iki kez ve daha çok yediklerin burada görünecek.'; }
       else if (sekme === 'benim') besinler = s.ozel;
       else besinler = FOODS.filter((b) => b.kat === sekme);
     }
@@ -289,7 +322,10 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   // Fotoğraf kaydı gelince liste ve favoriler fotoğraflı yeniden çizilir (ilk açılışta bir kez)
   if (!gorsel) gorselYukle().then((m) => { if (m && liste.isConnected) listeCiz(); });
   // Markalı ürünler (js/paketli.js) henüz gelmediyse getir; gelince liste ve arama sonucu yenilenir
-  if (!paketliHazir()) paketliYukle().then(() => { if (liste.isConnected) listeCiz(); }).catch(() => {});
+  // Arama dizini (~4.500 kayıt) ilk tuşa kalmasın: ürünler hazır olunca boşta kurulur
+  const dizinKur = () => (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => { if (liste.isConnected) aramaDizini(); });
+  if (!paketliHazir()) paketliYukle().then(() => { if (liste.isConnected) listeCiz(); dizinKur(); }).catch(() => {});
+  else dizinKur();
 
   // 119/ogunler: "+" ile eklenenler (Geri al ile çıkarılabilir); altta "N kalem eklendi" ve Bitti
   const sepet = { n: 0, k: 0 };
@@ -301,16 +337,21 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   function tekDokun(dugme) {
     const besin = besinBul(dugme.dataset.tekDokun) || cevrimiciOnbellek.get(dugme.dataset.tekDokun);
     if (!besin) return;
+    besinEkle(besin);
+    dugme.classList.remove('eklendi'); void dugme.offsetWidth; dugme.classList.add('eklendi');
+  }
+  // Varsayılan porsiyonu seçili öğüne ekler (listedeki ve kategori sayfasındaki "+"); sepet ve Geri al ortak
+  function besinEkle(besin) {
     const kayit = varsayilanEkle(besin, { tarih, ogun });
     sepet.n++; sepet.k += kayit.k; sepetCiz();
     titret(15);
-    dugme.classList.remove('eklendi'); void dugme.offsetWidth; dugme.classList.add('eklendi');
     bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(kayit.k)} kcal`, {
       geriAl: () => {
         store.guncelle(() => { for (const o of OGUNLER) gun(tarih).ogun[o.id] = gun(tarih).ogun[o.id].filter((x) => x.id !== kayit.id); });
         sepet.n = Math.max(0, sepet.n - 1); sepet.k = Math.max(0, sepet.k - kayit.k); if (sepetKutu.isConnected) sepetCiz();
       },
     });
+    return kayit;
   }
 
   // ---- Tek satırla kayıt: ayrıştır → onay listesi → tek "Ekle"
@@ -411,6 +452,15 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     z = setTimeout(() => { sorgu = aramaGirdi.value; listeCiz(); }, 120);
   });
 
+  // Tarifli ya da fotoğraflı yemekte önce ayrıntı sayfası (KOC_PAKETI §5.5); diğerlerinde doğrudan porsiyon. Ayrıntı modülleri
+  // ilk yüklemede yok (tarifler.js'i çeker); küçük görsel kaydı dokununca, ayrıntı yalnız gerekirse yüklenir.
+  function besinAc(besin) {
+    if (!besin) return;
+    const onBitti = () => { aramaGirdi.value = ''; sorgu = ''; sekmeCiz(); listeCiz(); };
+    import('./yemekGorsel.js')
+      .then((G) => (G.AYRINTILI.has(besin.id) && FOODS.includes(besin) ? import('./besinAyrinti.js').then((B) => B.besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc })) : porsiyonAc(besin, { tarih, ogun, onBitti })))
+      .catch(() => porsiyonAc(besin, { tarih, ogun, onBitti }));
+  }
   sayfa.addEventListener('click', async (e) => {
     const ta = e.target.closest('[data-tek-ac]');
     if (ta) {
@@ -431,7 +481,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const oa = e.target.closest('[data-onay-ara]');
     if (oa) { aramaGirdi.value = satirlar[+oa.dataset.onayAra].metin; sorgu = aramaGirdi.value; listeCiz(); aramaGirdi.scrollIntoView({ block: 'center' }); return; }
     const o = e.target.closest('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); onayCiz(); if (sekme === 'sablon' && !sorgu.trim()) listeCiz(); return; }
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); onayCiz(); katalogCiz(); if (sekme === 'sablon' && !sorgu.trim()) listeCiz(); return; }
     const se = e.target.closest('[data-sablon-ekle]');
     if (se) {
       const t = sablonuEkle(se.dataset.sablonEkle, tarih, ogun);
@@ -446,18 +496,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const td = e.target.closest('[data-tek-dokun]');
     if (td) { tekDokun(td); return; }
     if (e.target.closest('[data-sepet-bitti]')) { kapat(); return; }
-    const b = e.target.closest('[data-besin]');
-    if (b) {
-      const besin = besinBul(b.dataset.besin) || cevrimiciOnbellek.get(b.dataset.besin);
-      const onBitti = () => { aramaGirdi.value = ''; sorgu = ''; sekmeCiz(); listeCiz(); };
-      // Tarifli ya da fotoğraflı yemekte önce ayrıntı sayfası (KOC_PAKETI §5.5); diğerlerinde doğrudan porsiyon.
-      if (!besin) return;
-      // Ayrıntı modülleri ilk yüklemede yok (tarifler.js'i çeker); küçük görsel kaydı dokununca, ayrıntı yalnız gerekirse yüklenir.
-      import('./yemekGorsel.js')
-        .then((G) => (G.AYRINTILI.has(besin.id) && FOODS.includes(besin) ? import('./besinAyrinti.js').then((B) => B.besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc })) : porsiyonAc(besin, { tarih, ogun, onBitti })))
-        .catch(() => porsiyonAc(besin, { tarih, ogun, onBitti }));
+    const kt = e.target.closest('[data-kat-ac], [data-koleksiyon]');
+    if (kt && K) {
+      K.agacYukle().then(() => K.kategoriAc({ ust: kt.dataset.katAc || null, koleksiyon: kt.dataset.koleksiyon || null, ogunAl: () => ogun, besinAc, hizliEkle: besinEkle })).catch(() => {});
       return;
     }
+    const b = e.target.closest('[data-besin]');
+    if (b) { besinAc(besinBul(b.dataset.besin) || cevrimiciOnbellek.get(b.dataset.besin)); return; }
     if (e.target.closest('[data-hizli]')) { hizliEkleAc({ tarih, ogun }); return; }
     if (e.target.closest('[data-yeni]')) { ozelYemekAc({ baslangic: { ad: sorgu }, onKaydet: (yb) => { sekmeCiz(); listeCiz(); porsiyonAc(yb, { tarih, ogun }); } }); return; }
     if (e.target.closest('[data-barkod]')) { barkodAc({ tarih, ogun }); return; }

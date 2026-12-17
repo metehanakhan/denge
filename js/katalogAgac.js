@@ -1,0 +1,287 @@
+// Kategori ağacı (17 Aralık, kullanıcı isteği: "Getir ve Yemeksepeti mantığı gibi kategoriye bölmek"). Yemek ekleme ekranında
+// arama kutusunun altındaki ızgara ve kategori sayfası bu ağacı kullanır. Saf modül: DOM yok; yemekSec.js tembel içe aktarır
+// (ilk yükleme modül sayısı değişmez).
+// Her kayıt (genel, kafe zinciri, markalı paketli) tam olarak bir birincil yere düşer: { ust, alt }. "Sağlıklı atıştırmalık"
+// ikincil bir raftır: ürün kendi kategorisinde de kalır. Kural sırası önemlidir: önce marka ve kafe zinciri, sonra ad, en son
+// uygulama kategorisi (foods.js kat). Hiçbir kural tutmazsa üst kategorinin "Diğer" rafı (kategorisiz ürün kalmaz).
+
+const kucuk = (x) => String(x || '').toLocaleLowerCase('tr');
+const PAKETLI_KAT = new Set(['Paketli Atıştırmalık']);
+
+// Üst kategoriler: sıra ızgaradaki sıradır; kisa: kutucuktaki ad (360 px'te iki satıra sığar); temsil: ızgarada fotoğrafı gösterilecek kayıt kimlikleri (ilk bulunan)
+export const UST = [
+  { id: 'ev', kisa: 'Ev yemekleri', ad: 'Ev yemekleri', temsil: ['mercimek-corbasi', 'karniyarik', 'kuru-fasulye'], ikon: 'ogun',
+    alt: [['corba', 'Çorba'], ['et', 'Et ve köfte'], ['tavuk', 'Tavuk'], ['balik', 'Balık'], ['sebze', 'Sebze yemekleri'], ['bakliyat', 'Bakliyat'], ['pilav', 'Pilav ve makarna'], ['borek', 'Börek ve hamur işi'], ['diger', 'Diğer']] },
+  { id: 'salata', kisa: 'Salata ve bowl', ad: 'Salatalar ve bowl’lar', temsil: ['coban-salata', 'sezar-salata', 'akdeniz-salatasi'], ikon: 'yaprak',
+    alt: [['salata', 'Salatalar'], ['sossuz', 'Sossuz'], ['bowl', 'Bowl’lar']] },
+  { id: 'kahvalti', kisa: 'Kahvaltılık', ad: 'Kahvaltılık', temsil: ['menemen', 'beyaz-peynir', 'haslanmis-yumurta'], ikon: 'ogun',
+    alt: [['peynir', 'Peynir'], ['zeytin', 'Zeytin'], ['yumurta', 'Yumurta'], ['recel', 'Reçel, bal ve krema'], ['ekmek', 'Ekmek, simit ve poğaça'], ['gevrek', 'Gevrek ve yulaf'], ['diger', 'Diğer']] },
+  { id: 'fastfood', kisa: 'Fast food', ad: 'Fast food ve restoran', temsil: ['hamburger', 'pizza-karisik', 'lahmacun'], ikon: 'ogun',
+    alt: [['burger', 'Burger'], ['pizza', 'Pizza'], ['kebap', 'Döner ve kebap'], ['sokak', 'Sokak lezzetleri'], ['dunya', 'Dünya mutfağı'], ['diger', 'Diğer']] },
+  { id: 'tatli', kisa: 'Tatlılar', ad: 'Tatlılar', temsil: ['baklava', 'sutlac', 'cheesecake'], ikon: 'yildiz',
+    alt: [['sutlu', 'Sütlü'], ['serbetli', 'Şerbetli'], ['pasta', 'Dilim pasta ve cheesecake'], ['kurabiye', 'Kurabiye ve kek'], ['dondurma', 'Dondurma'], ['diger', 'Diğer tatlılar']] },
+  { id: 'kafe', kisa: 'Kafe zincirleri', ad: 'Kafe ve zincirler', temsil: ['starbucks-cheesecake', 'simit-sarayi-simit', 'latte'], ikon: 'damla',
+    alt: [['starbucks', 'Starbucks'], ['kahve-dunyasi', 'Kahve Dünyası'], ['simit-sarayi', 'Simit Sarayı'], ['diger', 'Diğer zincirler']] },
+  { id: 'atistirmalik', kisa: 'Atıştırmalık', ad: 'Atıştırmalık', temsil: ['cips', 'gofret', 'biskuvi'], ikon: 'yildiz',
+    alt: [['cips', 'Cips ve çerez'], ['cikolata', 'Çikolata'], ['gofret', 'Gofret'], ['biskuvi', 'Bisküvi'], ['kraker', 'Kraker ve patlak'], ['kek', 'Kek'], ['seker', 'Şekerleme ve sakız'], ['kuruyemis', 'Kuruyemiş'], ['bar', 'Bar ve proteinli'], ['diger', 'Diğer']] },
+  { id: 'saglikli', kisa: 'Sağlıklı', ad: 'Sağlıklı atıştırmalık', temsil: ['badem', 'leblebi', 'elma'], ikon: 'yaprak', ikincil: true,
+    alt: [['protein', 'Proteini yüksek'], ['lif', 'Lifli'], ['seker', 'Şekeri az'], ['hafif', '100 kcal altı']] },
+  { id: 'icecek', kisa: 'İçecekler', ad: 'İçecekler', temsil: ['cay-sekersiz', 'ayran', 'latte'], ikon: 'damla',
+    alt: [['kahve', 'Kahve'], ['cay', 'Çay ve bitki çayı'], ['gazli', 'Gazlı'], ['meyve-suyu', 'Meyve suyu'], ['sut', 'Süt, ayran ve kefir'], ['enerji', 'Enerji içeceği'], ['su', 'Su ve maden suyu'], ['diger', 'Diğer']] },
+  { id: 'sut', kisa: 'Süt ürünleri', ad: 'Süt ürünleri', temsil: ['yogurt-tam-yagli', 'sut-tam-yagli', 'kefir'], ikon: 'damla',
+    alt: [['yogurt', 'Yoğurt'], ['sut', 'Süt'], ['peynir', 'Peynir'], ['puding', 'Puding ve sütlü'], ['diger', 'Diğer']] },
+  { id: 'meyve', kisa: 'Meyve, sebze', ad: 'Meyve ve sebze', temsil: ['elma', 'muz', 'domates'], ikon: 'yaprak',
+    alt: [['meyve', 'Meyve'], ['kuru', 'Kuru meyve'], ['sebze', 'Sebze']] },
+  { id: 'diger', kisa: 'Temel gıda', ad: 'Temel gıda, yağ ve sos', temsil: ['zeytinyagi', 'tereyagi', 'bal'], ikon: 'damla',
+    alt: [['temel', 'Un, bakliyat ve konserve'], ['yag', 'Yağ'], ['sos', 'Sos ve baharat'], ['takviye', 'Protein tozu'], ['diger', 'Diğer']] },
+];
+export const UST_BY = new Map(UST.map((u) => [u.id, u]));
+
+const R = (s) => new RegExp(s);
+const AD = {
+  corba: R('corba|çorba|tarhana|paça|ramen'), kofte: R('köfte|kofte|keba[pb]|kavurma|kıyma|biftek|bonfile|pirzola|incik|tandır|ciğer|sucuk|pastırma|kuşbaşı|şiş|sac '),
+  tavuk: R('tavu[kğ]|hindi|piliç|kanat|baget|şinitzel|cordon'), balik: R('balık|hamsi|levrek|çipura|somon|alabalık|palamut|uskumru|sardalya|ton balığı|karides|kalamar|midye|ahtapot|lüfer|kalkan|barbun|istavrit|mezgit|deniz'),
+  pilav: R('pilav|makarna|spagetti|penne|lazanya|mantı|erişte|kuskus|bulgur|noodle|risotto|gnocchi|ravioli|fettuccine|karbonara|mac and'),
+  borek: R('böre[kğ]|gözleme|pişi|poğaça|açma|katmer|pide|çiğ böre[kğ]|talaş'), bakliyat: R('fasulye|nohut|mercimek|barbunya|bakla|börülce|humus|fava|piyaz'),
+  salata: R('salata|bowl|kısır|tabule|fattuş|coleslaw|söğüş|ezme|gavurdağı|piyaz'),
+  burger: R('burger|hamburger'), pizza: R('pizza'), kebap: R('döner|keba[pb]|dürüm|iskender|adana|urfa|beyti|şiş|kokoreç|tantuni|ali nazik|çökertme'),
+  dunya: R('sushi|suşi|roll|nigiri|taco|burrito|quesadilla|fajita|noodle|pad thai|ramen|paella|tikka|butter chicken|kung pao|falafel|fish and|club|wrap|bagel|fried rice|kızarmış pilav'),
+  sokak: R('lahmacun|pide|tost|kumpir|midye|çiğ köfte|kokoreç|simit|sandviç|sosisli|balık ekme[kğ]|kumru|patates kızart|nugget|etli ekme[kğ]'),
+  sutlu: R('sütlaç|kazandibi|muhallebi|puding|keşkül|supangle|tavu[kğ] göğsü|profiterol|güllaç|aşure|krem karamel|panna|krem brüle|magnolia|trileçe|sufle|irmik tatlısı|sütlü nuriye|laz böreği|kemalpaşa'),
+  serbetli: R('baklava|künefe|kadayıf|şekerpare|tulumba|revani|şöbiyet|lokma|halka|burma|sarma|bülbül|hanım göbeği|dilber|vezir|şam tatlısı|kalburabastı|ekme[kğ] kadayıfı|katmer|tatlısı'),
+  pasta: R('pasta|cheesecake|tiramisu|brownie|browni|red velvet|ekler|opera|san sebastian|tart|rulo'),
+  kurabiye: R('kurabiye|cookie|kek|muffin|cupcake|madlen|makaron|donut|berliner|kruvasan|milföy|çöre[kğ]|banana bread|cake pop'),
+  dondurma: R('dondurma|sundae|banana split|affogato|cornetto|magnum|max|carte d|nogger|maraş'),
+  peynir: R('peynir|kaşar|lor|labne|hellim|mozzarella|tulum|krem peynir|çökelek'), zeytin: R('zeytin'), yumurta: R('yumurta|omlet|menemen|sahanda|çılbır'),
+  recel: R('reçel|bal|pekmez|tahin|krema|nutella|ezmesi|çokokrem|marmelat|kaymak'), gevrek: R('yulaf|granola|müsli|gevrek|corn flakes|cocopops|kinoa'),
+  ekmek: R('ekme[kğ]|simit|poğaça|açma|bazlama|lavaş|galeta|grissini|bagel|kruvasan|pide|tost|yufka'),
+  cips: R('cips|chips|doritos|ruffles|pringles|cheetos|nachos|patos|lay|çerezza|fırından|çerez|popcorn|patlamış mısır|pops|taco|hitos|çizi|cizi|patates|crisps|crunchies|bruschette|snacks'), cikolata: R('çikolata|cikolata|chocolat|bitter|tablet|kare|bounty|snickers|twix|mars|milka|toblerone|kit ?kat|nestle crunch|nestlé crunch|after eight|kinder|ferrero|raffaello|godiva|lindt|lindor|ritter|schogetten|toffifee|m&m|elit|tadelle|laviva|albeni|caramio|karam|truffle|pralin|bonte|çokomel|coco ?star|santino|sarelle|torku no|alpia|canga|tadım|damak|nutella|yumurta|egg|gala|dubaco|napoliten|go ahead'),
+  gofret: R('gofret|wafer|waffer|gaufrette|çokonat|kat kat|dido|gofrik|coco mio|della|delisso|metro|probis'), biskuvi: R('bisküvi|biskuvi|biscuit|biscit|biscotti|biscolata|kurabiye|cookie|petibor|petit beurre|digestive|hanımeller|burçak|biskrem|oreo|halley|krem|çokoprens|tutku|eti cin|hoşbeş|saklıköy|altınbaşak|altinbasak|bidolu|\bpto\b|eti form|eti lif|mcvitie|sandwich|ikram|istanbul|ülker h$|smores|choco|pingui|country|bueno|chocotti|\btea\b|santino'),
+  kraker: R('kraker|kraler|krispi|galeta|grissini|çubuk|tuzlu|patla[kğ]|crax|cracker|gevrek|gong|scrocchi|wasa|tortilla'), kek: R('kek|browni|brownie|muffin|kruvasan|rulo|pasta|dankek|8 kek|olala'),
+  seker: R('şeker|jelibon|lokum|loukoum|sakız|draje|dragee|lolipop|lollipop|marshmallow|akide|mentol|mentos|bonbon|jöle|jelly|haribo|lokumu|candy|gummy|licorice|caramel|karamela|yupo|puf|oyuncak|toys|sürpriz|surprize|kumbara|petbox|bonibox|misket|rocco|sour|popsy|hoppo|wanted|kombo|lezzet süsü|çakıltaşı|eğlenjeli|ozmo|mini eggs'),
+  kuruyemis: R('fındık|fıstık|badem|ceviz|kaju|leblebi|çekirdek|kuruyemiş|karışık|antep|fıstığı|kabak çekirdeği'),
+  bar: R('bar\\b|bar$| bar |barı|protein'),
+  kahve: R('kahve|latte|espresso|americano|cappuccino|mocha|macchiato|frappe|nescafe|nescafé|cold brew|filtre|türk kahvesi|flat white|cortado|affogato'),
+  cay: R('çay|cay|ıhlamur|adaçayı|papatya|rezene|kuşburnu|nane|melisa|hibiskus|bitki|ice tea|iced tea|fuse tea|lipton|matcha|rooibos|zencefil|tea'),
+  gazli: R('kola|cola|gazoz|soda|fanta|sprite|pepsi|7up|gazlı|tonik|schweppes|uludağ|sarıyer|çamlıca|frutti'),
+  meyveSuyu: R('meyve suyu|nektar|suyu|smoothie|limonata|şalgam|cappy|dimes|meysu'), enerji: R('enerji|energy|red bull|monster|burn|redbull|hotline|power'),
+  suyu: R('maden suyu|su$|^su |mineralli|sparkling|soda|kızılay|beypazarı|uludağ maden|sırma|erikli|hayat su|damla su'),
+  sutIcecek: R('süt|ayran|kefir|boza|salep|sütlü'), yogurt: R('yoğur[td]|yogurt|skyr|cacık|haydari'), puding: R('puding|muhallebi|sütlaç|kazandibi|keşkül'),
+  kuruMeyve: R('kuru|hurma|incir|kayısı|üzüm|erik|dut|cips|pestil|köme'), yag: R('yağ|tereyağ|margarin'), sos: R('sos|ketçap|mayonez|hardal|salça|baharat|tuz|şeker$|toz şeker|sirke'),
+};
+const varMi = (re, ad) => re.test(ad);
+const DONDURMA = /migros (ekstra )?stick|^mis |gruvi|donmuş|dondurma|algida|golf|panda|kechy|magnum|cornetto|carte d|nogger|maraş|sundae|banana split|mado|max\b|frigola|boom boom|buz parmak|dövme|barrattolino|plombir|sorbe|frigo|granstecco|mitico|kornet|sütlü buz|kids stick|stick (kakao|vanilya|klasik|karadut|matcha)|mövenpick (passion|vanilya)|dondurulmuş tatlı|çilek vanilya kakao|kakao vanilya|vanilya vişne|ekstra çilek mango|^migros vanilya$/;
+// Paketli atıştırmalık rafına düşen ama atıştırmalık olmayanlar: içecek, temel gıda, sos, protein tozu, geleneksel tatlı
+const ICECEK = /içece[kğ]|[iı]cece[kğ]|süt\b|sütü|ayran|kefir|smoothie|shake|meyve suyu|nektar/;
+const TEMEL = /bohnen|beans|kidney|konserve|bezelye|fasulye|nohut|mercimek|bulgur|makarna|spagetti|(^|\s)un(\s|$)|irmik|pirinç(\s|$)(?!patla|ve)/;
+const TAKVIYE = /whey|proteini? tozu|protein powder|pea protein|plant based protein|protein blend|protein glow|isolate|kreatin|gainer|bcaa/;
+const HELVA = /helva|pişmaniye|pismaniye|cezerye|lokum|loukoum/;
+const KURU_MEYVE = /pestil|hurma|kurutulmuş|kuru (mango|kayısı|incir|üzüm|erik|dut)|meyve kurusu/;
+
+// Kafe zincirleri: marka adından alt raf
+const ZINCIR = { Starbucks: 'starbucks', 'Kahve Dünyası': 'kahve-dunyasi', 'Simit Sarayı': 'simit-sarayi' };
+
+// Birincil yer
+export function yerBul(b) {
+  const ad = kucuk(b.ad), kat = b.kat;
+  const paketli = b.barkod !== undefined; // js/paketli.js (Open Food Facts ya da market etiketi)
+  // Kafe zinciri (yk) ve zincir adı taşıyan genel kayıtlar
+  if (b.yk || (b.marka && !paketli)) return { ust: 'kafe', alt: ZINCIR[b.marka] || 'diger' };
+  if (TAKVIYE.test(ad) && !/\bbar\b|waffle|pankek|içeceği/.test(ad)) return { ust: 'diger', alt: 'takviye' };
+  // İçecekler (paketli ve genel)
+  if (kat === 'İçecekler' || kat === 'Kahve & Çay') {
+    if (!paketli && kat === 'Kahve & Çay' && b.marka) return { ust: 'kafe', alt: ZINCIR[b.marka] || 'diger' };
+    const alt = varMi(AD.enerji, ad) ? 'enerji' : varMi(AD.kahve, ad) ? 'kahve' : varMi(AD.cay, ad) ? 'cay' : varMi(AD.sutIcecek, ad) ? 'sut'
+      : varMi(AD.gazli, ad) && !/maden|mineral/.test(ad) ? 'gazli' : /maden suyu|mineralli|sparkling|^su\b|kaynak suyu|içme suyu/.test(ad) ? 'su'
+        : varMi(AD.meyveSuyu, ad) ? 'meyve-suyu' : kat === 'Kahve & Çay' ? 'cay' : 'diger';
+    return { ust: 'icecek', alt };
+  }
+  if (kat === 'Süt Ürünleri') {
+    if (/ayran|kefir|boza|içecek|shot|süt\b|sütü|latte|kakaolu süt|çilekli süt|muzlu süt/.test(ad) && !/yoğur[td]/.test(ad)) return { ust: 'icecek', alt: 'sut' };
+    const alt = varMi(AD.yogurt, ad) ? 'yogurt' : varMi(AD.peynir, ad) ? 'peynir' : varMi(AD.puding, ad) ? 'puding' : /süt/.test(ad) ? 'sut' : 'diger';
+    return { ust: 'sut', alt };
+  }
+  if (kat === 'Çorbalar') return { ust: 'ev', alt: 'corba' };
+  if (kat === 'Baklagil') return varMi(AD.salata, ad) ? { ust: 'salata', alt: 'salata' } : { ust: 'ev', alt: 'bakliyat' };
+  if (kat === 'Sebze') {
+    if (/bowl/.test(ad)) return { ust: 'salata', alt: 'bowl' };
+    if (varMi(AD.salata, ad)) return { ust: 'salata', alt: /sossuz|yağsız/.test(ad) ? 'sossuz' : 'salata' };
+    return { ust: 'meyve', alt: 'sebze' };
+  }
+  if (kat === 'Meyve') return { ust: 'meyve', alt: varMi(AD.kuruMeyve, ad) ? 'kuru' : 'meyve' };
+  if (kat === 'Ev Yemekleri') {
+    const alt = varMi(AD.corba, ad) ? 'corba' : varMi(AD.balik, ad) ? 'balik' : varMi(AD.tavuk, ad) ? 'tavuk' : varMi(AD.pilav, ad) ? 'pilav'
+      : varMi(AD.borek, ad) ? 'borek' : varMi(AD.kofte, ad) || /etli|kuzu|dana/.test(ad) ? 'et' : varMi(AD.bakliyat, ad) ? 'bakliyat' : 'sebze';
+    return { ust: 'ev', alt };
+  }
+  if (kat === 'Et, Tavuk & Balık') return { ust: 'ev', alt: varMi(AD.balik, ad) ? 'balik' : varMi(AD.tavuk, ad) ? 'tavuk' : 'et' };
+  if (kat === 'Fast Food & Dışarıda') {
+    const alt = varMi(AD.burger, ad) ? 'burger' : varMi(AD.pizza, ad) ? 'pizza' : varMi(AD.dunya, ad) ? 'dunya' : varMi(AD.kebap, ad) ? 'kebap' : varMi(AD.sokak, ad) ? 'sokak' : 'diger';
+    return { ust: 'fastfood', alt };
+  }
+  if (kat === 'Ekmek & Tahıl') {
+    if (paketli) return { ust: 'kahvalti', alt: varMi(AD.gevrek, ad) ? 'gevrek' : varMi(AD.kraker, ad) ? 'ekmek' : 'ekmek' };
+    if (varMi(AD.pilav, ad) && !/çiğ|kuru\)|unu/.test(ad)) return { ust: 'ev', alt: 'pilav' };
+    if (varMi(AD.gevrek, ad)) return { ust: 'kahvalti', alt: 'gevrek' };
+    if (/çiğ|unu|nişasta|kuru\)|yufka|tel kadayıf/.test(ad)) return { ust: 'diger', alt: 'diger' };
+    return { ust: 'kahvalti', alt: 'ekmek' };
+  }
+  if (kat === 'Kahvaltılık') {
+    if (varMi(AD.borek, ad) && !/simit|poğaça|açma/.test(ad)) return { ust: 'ev', alt: 'borek' };
+    const alt = varMi(AD.yumurta, ad) ? 'yumurta' : varMi(AD.zeytin, ad) ? 'zeytin' : varMi(AD.peynir, ad) ? 'peynir' : varMi(AD.recel, ad) ? 'recel'
+      : varMi(AD.gevrek, ad) ? 'gevrek' : varMi(AD.ekmek, ad) ? 'ekmek' : 'diger';
+    return { ust: 'kahvalti', alt };
+  }
+  // Paketli atıştırmalık rafına düşen içecek, temel gıda, protein tozu, helva ve kuru meyve
+  if (paketli && ['Paketli Atıştırmalık', 'Kuruyemiş & Atıştırmalık', 'Kek & Kurabiye', 'Tatlılar'].includes(kat)) {
+    const k = paketliDisi(ad, b);
+    if (k) return k;
+  }
+  // Dondurma (paketli markalar dahil) her zaman tatlılarda
+  if (DONDURMA.test(`${kucuk(b.marka)} ${ad}`) && ['Tatlılar', 'Paketli Atıştırmalık', 'Kek & Kurabiye', 'Süt Ürünleri'].includes(kat) && !/gofret|bisküvi|biskuvi|çikolata kaplı bisküvi/.test(ad)) return { ust: 'tatli', alt: 'dondurma' };
+  if (kat === 'Tatlılar') {
+    if (paketli && !/dondurma|sütlaç|puding|muhallebi|kazandibi|keşkül|supangle|baklava|cheesecake|tiramisu/.test(ad) && !varMi(AD.dondurma, ad)) return { ust: 'atistirmalik', alt: atistirmalikAlt(ad) };
+    const alt = varMi(AD.dondurma, ad) ? 'dondurma' : varMi(AD.pasta, ad) ? 'pasta' : varMi(AD.serbetli, ad) ? 'serbetli' : varMi(AD.sutlu, ad) ? 'sutlu' : varMi(AD.kurabiye, ad) ? 'kurabiye' : 'diger';
+    return { ust: 'tatli', alt };
+  }
+  if (kat === 'Kek & Kurabiye') {
+    if (paketli) return { ust: 'atistirmalik', alt: atistirmalikAlt(ad, 'kek') };
+    return { ust: 'tatli', alt: varMi(AD.pasta, ad) && !/kek/.test(ad) ? 'pasta' : 'kurabiye' };
+  }
+  if (kat === 'Kuruyemiş & Atıştırmalık') {
+    if (!paketli && /^(elma|muz|havuç|salatalık)|sebze çubuk|meyve/.test(ad)) return { ust: 'meyve', alt: 'meyve' };
+    if (varMi(AD.kuruMeyve, ad) && !varMi(AD.kuruyemis, ad) && !/cips/.test(ad)) return { ust: 'meyve', alt: 'kuru' };
+    return { ust: 'atistirmalik', alt: atistirmalikAlt(ad, 'kuruyemis') };
+  }
+  if (PAKETLI_KAT.has(kat)) return { ust: 'atistirmalik', alt: atistirmalikAlt(ad) };
+  if (kat === 'Yağ, Sos & Ek') return { ust: 'diger', alt: varMi(AD.yag, ad) ? 'yag' : varMi(AD.sos, ad) ? 'sos' : varMi(AD.recel, ad) ? 'diger' : 'diger' };
+  return { ust: 'diger', alt: 'diger' };
+}
+function paketliDisi(ad, b = {}) {
+  if (TAKVIYE.test(ad) && !/\bbar\b|waffle|pankek|içeceği/.test(ad)) return { ust: 'diger', alt: 'takviye' };
+  if (/puding/.test(ad)) return { ust: 'sut', alt: 'puding' };
+  if (/protein (milk|coffee|süt|çilek|vanilya)|protein pro|fit protein|proteinli süt/.test(ad)) return { ust: 'icecek', alt: 'sut' };
+  if (/mayonez|ketçap|hardal sos|salsa|dip sos/.test(ad)) return { ust: 'diger', alt: 'sos' };
+  if (TEMEL.test(ad) && !/patla[kğ]|cips|çerez|kraker|kurabiye|gofret|çikolata/.test(ad)) return { ust: 'diger', alt: 'temel' };
+  if (ICECEK.test(ad) && !/çikolata|gofret|bisküvi|kaplı|dondurma|buz\b/.test(ad)) return { ust: 'icecek', alt: /süt|ayran|kefir|protein|badem|hindistan|yulaf|soya|bitkisel|milk/.test(ad) ? 'sut' : 'diger' };
+  if (HELVA.test(ad)) return { ust: 'tatli', alt: 'diger' };
+  // Porsiyonu mililitreyle yazılı ürün içecektir ("Spor gıdası, 1 şişe (330 ml)")
+  if (/\d\s*ml\b/i.test(b.por?.[0]?.[0] || '') && !DONDURMA.test(`${kucuk(b.marka)} ${ad}`)) return { ust: 'icecek', alt: /süt|protein|kefir|ayran|whey|badem|hindistan|yulaf|soya|bitkisel|milk/.test(ad) ? 'sut' : 'diger' };
+  // Atıştırmalık rafında 100 g'ı 70 kcal altı: bitki sütü, proteinli içecek (kuruyemiş ya da bisküvi değil)
+  if (b.k != null && b.k < 70 && (b.p ?? 0) < 12 && !/cips|kraker|patla[kğ]|jöle|jelly|sakız/.test(ad)) return { ust: 'icecek', alt: 'sut' };
+  if (KURU_MEYVE.test(ad)) return { ust: 'meyve', alt: 'kuru' };
+  return null;
+}
+function atistirmalikAlt(ad, varsayilan = 'diger') {
+  if (varMi(AD.bar, ad) && !/barbekü|bardak/.test(ad)) return 'bar';
+  if (varMi(AD.gofret, ad)) return 'gofret';
+  if (varMi(AD.cips, ad) && !/meyve cipsi|elma cipsi/.test(ad)) return 'cips';
+  if (varMi(AD.kraker, ad)) return 'kraker';
+  if (varMi(AD.biskuvi, ad)) return 'biskuvi';
+  if (varMi(AD.kek, ad)) return 'kek';
+  if (/çikolata|cikolata/.test(ad) && !/kaplı (badem|fındık|fıstık)/.test(ad)) return 'cikolata';
+  if (varMi(AD.seker, ad)) return 'seker';
+  if (varMi(AD.kuruyemis, ad)) return 'kuruyemis';
+  if (varMi(AD.cikolata, ad)) return 'cikolata';
+  return varsayilan;
+}
+
+// Varsayılan porsiyon (yemek seçicinin ilk porsiyonu) ve onun değerleri
+export const porsiyon = (b) => (b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 });
+export const porsiyonKcal = (b) => Math.round((b.k * porsiyon(b).g) / 100);
+
+// Sağlıklı atıştırmalık rafı (ikincil): atıştırmalık, kuruyemiş, meyve ya da süt ürünü; bir porsiyonu ≤ 250 kcal; şekeri
+// 100 g'da ≤ 15 g; protein ya da lif yüksek ya da porsiyonu hafif. Alt raf ölçütü: protein ≥ 10 g / 100 g, lif ≥ 6 g / 100 g,
+// şeker ≤ 5 g / 100 g, porsiyon < 100 kcal.
+const SAGLIK_UST = new Set(['atistirmalik', 'meyve', 'sut']);
+export function saglikliAltlar(b, yer = yerBul(b)) {
+  if (!SAGLIK_UST.has(yer.ust) || (yer.ust === 'meyve' && yer.alt === 'sebze')) return [];
+  const pk = porsiyonKcal(b);
+  if (pk > 250 || pk <= 0 || (b.sk ?? 0) > 15) return [];
+  const l = [];
+  if (b.p >= 10) l.push('protein');
+  if (b.l >= 6) l.push('lif');
+  if (b.sk != null && b.sk <= 5) l.push('seker');
+  if (pk < 100) l.push('hafif');
+  return l.length >= 1 && (b.p >= 10 || b.l >= 6 || (b.sk != null && b.sk <= 5) || yer.ust === 'meyve') ? l : [];
+}
+
+// Ağaç: kayıtları raflara dağıtır. Döner { raf: Map(ust → Map(alt → [b])), sayi: Map(ust → n), yer: Map(id → {ust, alt}) }
+export function agacKur(besinler) {
+  const raf = new Map(UST.map((u) => [u.id, new Map(u.alt.map(([a]) => [a, []]))]));
+  const yer = new Map();
+  for (const b of besinler) {
+    const y = yerBul(b);
+    const r = raf.get(y.ust);
+    (r.get(y.alt) || r.get('diger') || [...r.values()].at(-1)).push(b);
+    yer.set(b.id, y);
+    for (const a of saglikliAltlar(b, y)) raf.get('saglikli').get(a).push(b);
+  }
+  const sayi = new Map([...raf].map(([u, m]) => [u, u === 'saglikli' ? new Set([...m.values()].flat()).size : [...m.values()].reduce((t, l) => t + l.length, 0)]));
+  return { raf, sayi, yer };
+}
+
+// Sıralama: önerilen, kcal artan, protein yüksek, lif yüksek, şeker az. Önerilen: fotoğraflı olan önce (kart tanınır), sonra
+// doyuruculuk (100 g'da protein ve lifin kaloriye oranı, şeker eksi; 80 kcal altı 80 sayılır: neredeyse kalorisiz içecek
+// ya da sebze listeyi kapmasın)
+export const SIRALAMA = [['oneri', 'Önerilen'], ['kcal', 'Kalori artan'], ['protein', 'Protein yüksek'], ['lif', 'Lif yüksek'], ['seker', 'Şeker az']];
+const doyurma = (b) => (b.p + b.l * 1.5 - (b.sk ?? 0) * 0.3) / Math.max(80, b.k);
+export function sirala(l, tur = 'oneri', { gorselVar = (b) => !!b.foto } = {}) {
+  const g = new Map();
+  const gv = (b) => { if (!g.has(b.id)) g.set(b.id, gorselVar(b) ? 1 : 0); return g.get(b.id); };
+  const f = { oneri: (a, b) => gv(b) - gv(a) || doyurma(b) - doyurma(a), kcal: (a, b) => porsiyonKcal(a) - porsiyonKcal(b), protein: (a, b) => b.p - a.p, lif: (a, b) => b.l - a.l, seker: (a, b) => (a.sk ?? 50) - (b.sk ?? 50) }[tur] || (() => 0);
+  return [...l].sort((a, b) => f(a, b) || a.ad.localeCompare(b.ad, 'tr'));
+}
+// Kartta kısa porsiyon: "1 porsiyon (30 g)" yerine "30 g"; "1 paket (33 g)" yerine "1 paket"
+export function kisaPorsiyon(b) {
+  const ad = porsiyon(b).ad;
+  const ic = ad.match(/\(([^)]+)\)/)?.[1];
+  if (/^1 porsiyon/i.test(ad) && ic && /\d/.test(ic)) return ic;
+  return ad.replace(/\s*\([^)]*\)/g, '').trim() || ad;
+}
+
+// Hazır koleksiyonlar (akıllı bölümler): ızgaranın üstünde yatay şerit
+export const KOLEKSIYON = [
+  { id: 'k-200', ad: '200 kcal altı atıştırmalık', suz: (b, y) => y.ust === 'atistirmalik' && porsiyonKcal(b) <= 200, sira: 'oneri' },
+  { id: 'k-protein', ad: 'Proteinli atıştırmalık', suz: (b, y) => ['atistirmalik', 'sut'].includes(y.ust) && b.p >= 10 && porsiyonKcal(b) <= 300, sira: 'protein' },
+  { id: 'k-lif', ad: 'Lifli kahvaltılık', suz: (b, y) => y.ust === 'kahvalti' && b.l >= 4, sira: 'lif' },
+  { id: 'k-hafif-tatli', ad: 'Hafif tatlılar', suz: (b, y) => y.ust === 'tatli' && porsiyonKcal(b) <= 200, sira: 'kcal' },
+  { id: 'k-sekersiz', ad: 'Şekersiz içecekler', suz: (b, y) => y.ust === 'icecek' && b.sk != null && b.sk <= 0.5 && b.k <= 10, sira: 'kcal' },
+];
+
+// Bu öğüne uygun öneriler: öğüne göre raf ve kalan kaloriye sığan (kalan null ise yalnız raf), doyurucu önce
+const OGUN_RAF = { kahvalti: ['kahvalti', 'sut'], ogle: ['ev', 'salata', 'fastfood'], aksam: ['ev', 'salata'], ara: ['saglikli', 'meyve', 'sut'] };
+export function ogunOnerisi(besinler, yer, ogun, kalan = null, n = 8, secenek = {}) {
+  const raf = new Set(OGUN_RAF[ogun] || OGUN_RAF.ara);
+  const sinir = kalan == null ? Infinity : Math.max(80, kalan);
+  const l = besinler.filter((b) => {
+    const y = yer.get(b.id);
+    if (!y) return false;
+    const r = raf.has(y.ust) || (raf.has('saglikli') && saglikliAltlar(b, y).length);
+    // Ana öğünde genel yemekler (paketli ürün ara öğünde)
+    return r && (ogun === 'ara' || b.barkod === undefined) && porsiyonKcal(b) <= sinir && porsiyonKcal(b) >= 30;
+  });
+  return sirala(l, 'oneri', secenek).slice(0, n);
+}
+
+// Raf listesi (kategori sayfası): o rafın (alt yoksa üst kategorinin tamamı) ya da hazır listenin kayıtları, markaya süzülmüş
+// ve sıralanmış. besinler: süzülecek kayıtlar (koleksiyon için), ag: agacKur sonucu
+export function rafListesi(ag, besinler, { ust, alt = null, koleksiyon = null, marka = '', sira = 'oneri' }, secenek = {}) {
+  let l;
+  if (koleksiyon) {
+    const k = KOLEKSIYON.find((x) => x.id === koleksiyon);
+    l = k ? besinler.filter((b) => ag.yer.get(b.id) && k.suz(b, ag.yer.get(b.id))) : [];
+    if (sira === 'oneri' && k) sira = k.sira;
+  } else {
+    const r = ag.raf.get(ust);
+    l = alt ? r?.get(alt) || [] : [...new Set([...(r?.values() || [])].flat())];
+  }
+  if (marka) l = l.filter((b) => (b.marka || '') === marka);
+  return sirala(l, sira, secenek);
+}
+// Listedeki markalar, çoktan aza
+export function markalar(l) {
+  const say = new Map();
+  for (const b of l) if (b.marka) say.set(b.marka, (say.get(b.marka) || 0) + 1);
+  return [...say].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr'));
+}
