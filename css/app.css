@@ -4819,10 +4819,38 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .tabak-satir.dengeli { color: var(--metin-2); }
 .tabak-satir .tabak-svg .tb-kenar { stroke-width: 1; }
 
-.tabak-kart .tk-govde { display: flex; align-items: center; gap: 18px; margin-top: 4px; }
+/* Tabağın dengesi: gerçek fotoğraflı tabak (img/tabak-modeli.webp), solda tahıl ve protein, sağda sebze etiketi */
+.tabak-kart .tk-govde { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
 .tabak-kart.bos .tk-govde p { margin: 0; }
-.tabak-kart.bos .tabak-svg .tb-dolu { opacity: .55; }
-.tk-satirlar { flex: 1; min-width: 0; display: grid; gap: 12px; }
+.tabak-kart.bos .tbk-foto { flex: none; width: 96px; }
+.tbk-sahne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 184px) minmax(0, 1fr); align-items: center; gap: 10px; margin: 6px 0 14px; }
+.tbk-foto { position: relative; aspect-ratio: 1; width: 100%; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .28)); }
+:root[data-tema="acik"] .tbk-foto { filter: drop-shadow(0 6px 12px rgb(30 40 60 / .16)); }
+.tbk-img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.tbk-katman { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tbk-b { --tk-r: var(--iyi); }
+.tbk-b.tbk-protein { --tk-r: var(--protein); }
+.tbk-b.tbk-tahil { --tk-r: var(--karb); }
+.tbk-iz, .tbk-dolum { fill: none; stroke-linecap: round; }
+.tbk-iz { stroke: var(--tk-r); stroke-opacity: .3; stroke-width: 1.6; }
+.tbk-dolum { stroke: var(--tk-r); stroke-width: 2.6; filter: drop-shadow(0 0 1.2px rgb(0 0 0 / .35)); }
+.tbk-ortu { fill: rgb(var(--k-yuzey)); fill-opacity: .6; stroke: rgb(var(--k-metin) / .6); stroke-width: .55; stroke-dasharray: 1.7 1.3; stroke-linejoin: round; }
+.tbk-sol, .tbk-sag { display: grid; gap: 34px; min-width: 0; }
+.tbk-sol { justify-items: end; text-align: right; }
+.tbk-sag { justify-items: start; }
+.tbk-etiket { display: grid; gap: 1px; min-width: 0; --tk-r: var(--iyi); }
+.tbk-etiket.tbk-protein { --tk-r: var(--protein); }
+.tbk-etiket.tbk-tahil { --tk-r: var(--karb); }
+.tbk-ad { display: inline-flex; align-items: center; gap: 5px; font-size: var(--y-12); font-weight: 600; color: var(--metin-2); }
+.tbk-sol .tbk-ad { flex-direction: row-reverse; }
+.tbk-ad::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tk-r); }
+.tbk-etiket.eksik .tbk-ad::before { background: none; border: 1.5px dashed var(--tk-r); width: 6px; height: 6px; }
+.tbk-etiket b { font-size: 1.375rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--metin); }
+.tbk-etiket.eksik b { color: var(--metin-2); }
+.tbk-etiket small { font-size: var(--y-12); color: var(--metin-2); line-height: 1.25; overflow-wrap: anywhere; }
+.tbk-etiket small.tbk-fazla { color: var(--uyari); font-weight: 600; }
+@media (max-width: 380px) { .tbk-sahne { grid-template-columns: minmax(0, 1fr) minmax(0, 150px) minmax(0, 1fr); gap: 8px; } .tbk-etiket b { font-size: 1.1875rem; } .tbk-sol, .tbk-sag { gap: 26px; } }
+.tk-satirlar { min-width: 0; display: grid; gap: 12px; }
 .tk-satir { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; column-gap: 8px; row-gap: 5px; font-size: var(--y-14); }
 .tk-satir .esnek { color: var(--metin-2); min-width: 0; }
 .tk-satir b { font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -4833,7 +4861,6 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .tk-satir.sebze { --tk-renk: var(--iyi); }
 .tk-satir.lif { --tk-renk: color-mix(in srgb, var(--iyi) 55%, var(--su)); }
 .tk-satir.dengeli { --tk-renk: var(--protein); }
-.tk-lejant { display: flex; gap: 14px; margin-top: 12px; font-size: var(--y-12); color: var(--metin-2); }
 .tb-l::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; vertical-align: 0; }
 .tb-l.sebze::before { background: var(--iyi); }
 .tb-l.protein::before { background: var(--protein); }

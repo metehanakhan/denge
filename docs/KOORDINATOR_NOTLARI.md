@@ -2515,6 +2515,10 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - Demo verisi: son 14 gece her gün uyku kaydı (sabit desen, kalkış 07:00, kısa uyku uyarısını tetiklemez).
   - Hücre hücre envanter tablosu (56 satır) `docs/DIYETISYEN_DENETIMI.md` içinde. Önce (v1.19.0, gece) ve sonra (gece, gün)
     görüntüleri `docs/tasarim/onay/diyetisyen/envanter/`. Araç: `node tools/envanter-cekim.mjs <once|sonra>`.
+  - **"Tabağın dengesi" kartında gerçek tabak fotoğrafı (ONAY BEKLİYOR).** `img/tabak-modeli.webp`, 39,5 KB, tembel yükleniyor.
+    Üç Pexels fotoğrafından (çoban salata, bulgur pilavı, ızgara somon) birleştirildi; betik `tools/tabak-modeli.py`, kaynaklar
+    `docs/gorsel/KAYNAKLAR.md`. Üstte bölüm yayları, yüzde ve gram; eksik bölüm soluk ve kesik kenarlı. Görüntüler:
+    `docs/tasarim/onay/diyetisyen/tabak-eksik-*`, `tabak-bos-*`.
   - Yeni testler: `tests/diyetisyen-yenilik.test.mjs` (6 test).
   - Son doğrulama: `node --test` 1067'den 1065 (iki önceden var olan hata). Temiz: `sira2-tarayici`, `hamile-tarama`, `tasma --hizli`,
     `hikaye-tasma --hizli`, `top-denetimi --hizli`. Kelime bütçesi yalnız eski 9 aşım. Duman 26/28: kelime bütçesi ve yük altında

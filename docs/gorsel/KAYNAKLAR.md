@@ -571,3 +571,16 @@ Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi
 `kazandibi` ve `profiterol` eski fotoğraftan temiz kesilemedi (kaşık, dağınık sos); kullanıcı isteğiyle yeni fotoğraf alındı (Commons "Kazandibi 2023", Basak, CC BY-SA 4.0; Pexels 20545324, Nadin Sh). İkisi de hafif eğik çekim, tabak kadraja tam girmediği için yalnız tatlı kesildi. Profiterolde tabak kenarı renkle ayıklandı (`TABAK_AYIKLA`).
 
 Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
+
+## Birleştirilmiş görsel: "Tabağın dengesi" örnek tabağı (17 Aralık 2026)
+
+`img/tabak-modeli.webp` (480 px, saydam zemin, ~40 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-modeli.py`.
+Üç gerçek, tam üstten fotoğraftan tek tabak; hepsi yukarıdaki listede ve uygulamada zaten kullanılan fotoğraflar:
+
+| Bölüm | Kaynak dosya | Kaynak | Fotoğrafçı | Lisans |
+|---|---|---|---|---|
+| Tabak ve sağ yarı (sebze) | `img/yemek/coban-salata.webp` | https://www.pexels.com/photo/fresh-turkish-salad-with-vibrant-vegetables-37206681/ | Mavi Yıldız Restoran Cumalıkızık Bursa | Pexels License |
+| Sol üst çeyrek (tahıl) | `img/yemek/bulgur-pilavi.webp` | https://www.pexels.com/photo/healthy-bulgur-salad-on-white-plate-37146143/ | Melike | Pexels License |
+| Sol alt çeyrek (protein) | `img/yemek/somon-izgara.webp` | https://www.pexels.com/photo/salmon-on-plate-16064365/ | Nadin Sh | Pexels License |
+
+Düzenleme: salata tabağının sol yarısı aynı tabağın yüzey rengiyle örtüldü; bulgur bir öbek olarak, somon filetosu dekupe edilip yerleştirildi; gölge eklendi. Yemeklerin kendisi değiştirilmedi. Pexels License düzenlemeye izin verir; atıf zorunlu değil, yine de burada ve uygulamanın "Fotoğraf kaynakları" sayfasında (aynı fotoğrafçılar) yazılı.

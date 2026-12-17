@@ -188,6 +188,17 @@ Kullanıcı isteği: "her hücresi, sekmesi, alt sekmesi elden geçirilsin, yeni
 - Uyku çubuklarında 7 saat kesik çizgiyle gösterilir. Kısa geceler turuncudur (uyarı rengi; kırmızı yalnız güvenlik için).
 - Görüntüler: `ilerleme-beslenme-*`, `ilerleme-kilo-*`, `ogunler-*`, `daha-rapor-*`, `rapor-a4-*` (envanter klasörü).
 
+### "Tabağın dengesi" kartında gerçek tabak fotoğrafı (17 Aralık, koordinatör isteği)
+
+- **Görsel.** `img/tabak-modeli.webp` (480 px, saydam zemin, 39,5 KB, `loading="lazy"`). Üç gerçek, tam üstten Pexels fotoğrafından tek tabak; üçü de uygulamada zaten var: sağ yarı çoban salata, sol üst bulgur pilavı, sol alt ızgara somon. Commons'ta önce arandı: tam üstten çekilmiş, yarım sebze, çeyrek protein, çeyrek tahıl düzeninde bir tabak bulunamadı. Bulunan en yakın aday (Liat Portal, tavuk, pirinç, bezelye) üçte bir düzenindeydi. Birleştirme betiği `tools/tabak-modeli.py`, kaynaklar `docs/gorsel/KAYNAKLAR.md` sonunda.
+- **Veri katmanı.** Fotoğrafın üstünde SVG. Her bölümün kenarında ince bir iz ve dolum yayı var. Soldaki etiketler tahıl ve protein, sağdaki etiket sebze; her birinde yüzde ve gram yazar (protein için "g protein"). Tahıl çeyreği aşınca etikette "fazla" yazar (uyarı rengi, kırmızı değil).
+- **Eksik bölüm.** Sebze ve tahılda yarıdan az, proteinde payın %60'ından az olan bölüm soluk görünür ve kenarı kesik çizgilidir. Etiketteki nokta da içi boş, kesik çizgili olur.
+- **Boş durum.** 3 günden az kayıtta örnek tabak ve tek cümle gösterilir.
+- **Görüntüler:**
+  - `envanter/ilerleme-beslenme-sonra-*`
+  - eksik bölüm, 412 ve 360 px, iki tema: `tabak-eksik-<412|360>-<gece|gun>.jpg`
+  - boş durum: `tabak-bos-*.jpg`
+
 ### Önerilen sonraki adımlar (yapılmadı)
 
 - **Haftanın özetine beslenme kalitesi satırı.** Bir satırda tabak ve çeşitlilik önerisi. Kelime bütçesi ve koordinatör tasarımı gerekir.
@@ -307,5 +318,6 @@ Yeni ya da değişen ekranlar `docs/tasarim/onay/diyetisyen/` altında, iki tema
 11. İlerleme > Kilo: "Uyku ve tartı" (`envanter/ilerleme-kilo-*`)
 12. Öğünler: ana öğün kartındaki tabak satırı (`envanter/ogunler-*`)
 13. Doktor raporu: "Protein, öğün başına" ve "Beslenme kalitesi" bölümleri (`envanter/daha-rapor-*`, `envanter/rapor-a4-*`)
+14. "Tabağın dengesi" kartında gerçek fotoğraflı tabak ve veri katmanı (`tabak-eksik-*`, `tabak-bos-*`, `envanter/ilerleme-beslenme-sonra-*`)
 
 Koordinatör onayına kadar yayın yok.

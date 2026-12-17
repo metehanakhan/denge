@@ -81,6 +81,17 @@ test('beslenme kalitesi: 3 günden az kayıtta kart boş durumda, 4 günde tabak
   assert.match(B.cesitlilikOnerisi(q), /balık/);
   const tk = B.tabakKarti(q), ck = B.cesitlilikKarti(q), pd = B.proteinDagilimi(q);
   for (const h of [tk, ck, pd]) dilTemiz(h);
+  // Gerçek fotoğraflı tabak: tembel yüklenen webp, üç bölüm yayı ve etiketi
+  assert.match(tk, /<img class="tbk-img" src="img\/tabak-modeli\.webp"[^>]*loading="lazy"/);
+  assert.equal((tk.match(/class="tbk-b /g) || []).length, 3);
+  assert.equal((tk.match(/class="tbk-etiket /g) || []).length, 3);
+  // Eksik bölüm soluk ve kesik kenarlı örtüyle; yeterli bölümde örtü yok
+  const yapay = { ...q, tabak: { sebze: 0.3, protein: 0.9, tahil: 1, tahilPay: 0.62, sebzeG: 40, p: 30, tahilG: 200 } };
+  const ek = B.tabakKarti(yapay);
+  assert.match(ek, /tbk-b tbk-sebze eksik[^]*?tbk-ortu/);
+  assert.doesNotMatch(ek, /tbk-b tbk-protein eksik/);
+  assert.match(ek, /tbk-fazla">fazla/);
+  assert.match(ek, /%30/);
   assert.equal((ck.match(/class="ces-grup/g) || []).length, 9);
   assert.match(pd, /Kahvaltı/);
   // gunListesi: yalnız verilen günler
