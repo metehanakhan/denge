@@ -24,6 +24,7 @@ const KADIN = { ad: 'Ece', cins: 'k', yas: 25, boy: 165, akt: '1.375', hiz: '0.7
 // sahne: { kurulum: kurulumuGec değerleri ve dur, sonra bekle } ya da { profil, rota, kaydir: seçici }
 const SAHNELER = {
   'kurulum-yas': { kurulum: { ...KADIN, dur: 'cinsiyet' } },
+  'kurulum-saglik': { kurulum: { ...KADIN, kilo: 90, dur: 'kilo' } },
   'kurulum-hedef-dusuk': { kurulum: { ...KADIN, kilo: 55, dur: 'saglik' }, sonra: async (js) => { await js(`const e = document.querySelector('#k-hedef'); if (e) { e.value = '45'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } return 1`); } },
   'kurulum-hedef-zayif': { kurulum: { ...KADIN, kilo: 48, dur: 'saglik' } },
   'kurulum-plan-zayif': { kurulum: { ...KADIN, kilo: 48, hedef: 44, dur: 'hesap' }, bekle: 2600 },
