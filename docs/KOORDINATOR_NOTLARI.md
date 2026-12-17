@@ -2602,3 +2602,10 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
 - **Renk:** Marka adından kararlı bir palet tonu; markaların bilinen rengini taklit etmez, kırmızı aralığı yok.
   - Beyaz etikette kısa marka adı ve ürün adının ilk 2-3 kelimesi (gramaj ve bağlaçlar atılır).
 - **Görüntüler:** `docs/tasarim/onay/ust-sonra-ambalaj-*` (arama listesi) ve `ust-sonra-ambalajdetay-*` (porsiyon ayrıntısı). Testi: `tests/ambalaj.test.mjs`.
+
+## 120/tatli-meyve — meyve, tatlı ve zincir kataloğu (18 Aralık) — ONAY BEKLİYOR (görseller)
+
+- `js/foods.js` EK3: 456 yeni kayıt. 51 meyve ve kuru meyve, 121 tatlı, smoothie, 24 zincir ve pastaneden 278 ürün. Mevcut 20 meyveye porsiyon eklendi.
+- Ayrıntı ve sayılar: `docs/ara-notlar/120-tatli-meyve.md`.
+- 56 yeni Wikimedia Commons fotoğrafı mevcut tek ürün setinin dilinde. İki temada pafta: `docs/tasarim/onay/tatli-meyve-gorseller-{acik,koyu}.jpg`.
+- Yayın bekliyor: push, etiket ve APK yok.
