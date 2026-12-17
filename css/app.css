@@ -4804,3 +4804,53 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 /* ==== 1.19 birleşim: büyük rakamın yazı kutusu alttaki etikete değmesin (duman testi binme denetimi; görünüm aynı) ==== */
 .kg-orta b { margin-bottom: 6px; }
 .g-ana-sol .g-deger + .g-aciklama { margin-top: 4px; }
+
+/* ==== 120/hareket ==== */
+/* Sekme geçişi: içerik hafif kayarak ve bulanıktan netleşerek gelir (280 ms, yay eğrisi). Filtre yalnız geçişte: son
+   karede filter: none; .giris 400 ms sonra kalkar. Bulanıklık küçük (3 px), kart başına; sayfa boyu canlı blur yok. */
+#icerik.giris > * { animation: h120-sayfa-gir 280ms cubic-bezier(.2, .8, .2, 1) both; }
+#icerik.giris > :nth-child(2) { animation-delay: 25ms; }
+#icerik.giris > :nth-child(3) { animation-delay: 50ms; }
+#icerik.giris > :nth-child(n+4) { animation-delay: 70ms; }
+@keyframes h120-sayfa-gir { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } 70% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Grafik noktaları: çizgi soldan sağa açılırken noktalar sırayla (x konumuna göre) küçükten belirir; son nokta en sonda */
+.g-acilis .g-nokta { transform-box: fill-box; transform-origin: center; animation: h120-nokta 260ms cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--x, 0) * 420ms + 60ms); }
+.g-acilis .g-son { transform-box: fill-box; transform-origin: center; animation: h120-nokta 320ms cubic-bezier(.3, 1.5, .5, 1) 480ms both; }
+@keyframes h120-nokta { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
+
+/* Mebran: düşünürken halka nefes alır (dönerken büyüyüp küçülür, parlaklığı dalgalanır) */
+.mb-top[data-durum="dusunuyor"] .mb-halka { animation: mb-don 1.1s linear infinite, h120-nefes 1.8s ease-in-out infinite; }
+@keyframes h120-nefes { 0%, 100% { scale: .94; opacity: .65; } 50% { scale: 1.1; opacity: 1; } }
+
+/* Mebran rehberli tur (js/mebraTur.js): top tur katmanının üstünde; ışık hedefi yumuşak kenarla açar, arka plan kararır */
+.mb-top.rehberde { z-index: 402; }
+.mb-top.rehberde .mb-golge { opacity: 0; transition: opacity .3s; }
+.mbt-kok { position: fixed; inset: 0; z-index: 400; touch-action: none; }
+.mbt-isik { position: fixed; left: 0; top: 0; border-radius: 18px; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 200vmax rgb(5 8 18 / .58), 0 0 0 2px rgb(255 141 106 / .85), 0 0 26px 6px rgb(255 141 106 / .3);
+  transition: opacity 240ms var(--egri), transform 440ms var(--egri-yay), width 440ms var(--egri-yay), height 440ms var(--egri-yay); }
+:root[data-tema="acik"] .mbt-isik { box-shadow: 0 0 0 200vmax rgb(20 32 27 / .42), 0 0 0 2px rgb(255 122 92 / .9), 0 0 26px 6px rgb(255 122 92 / .28); }
+.mbt-kok.acik .mbt-isik { opacity: 1; }
+.mbt-balon { position: fixed; left: 0; top: 0; box-sizing: border-box; min-height: 84px; padding: 14px 14px 8px 70px; border-radius: 18px;
+  background: #ECEFF4; color: #152238; box-shadow: 0 16px 40px -14px rgb(0 0 0 / .55); outline: none; opacity: 0;
+  transition: opacity 220ms var(--egri), transform 440ms var(--egri-yay); }
+.mbt-kok.acik .mbt-balon { opacity: 1; }
+.mbt-kok.kapaniyor .mbt-balon, .mbt-kok.kapaniyor .mbt-isik { opacity: 0; transition-duration: 200ms; }
+.mbt-metin { margin: 0; font-size: var(--y-16); line-height: 1.45; font-weight: 550; transition: opacity 160ms var(--egri); }
+.mbt-balon.degisiyor .mbt-metin { opacity: 0; }
+.mbt-alt { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.mbt-noktalar { flex: 1; display: flex; gap: 6px; }
+.mbt-noktalar i { width: 6px; height: 6px; border-radius: 50%; background: rgb(21 34 56 / .25); transition: transform 220ms var(--egri-yay), background 220ms; }
+.mbt-noktalar i.su-an { background: #152238; transform: scale(1.4); }
+.mbt-balon .metin-dugme { color: #2E3B63; min-height: 44px; padding: 0 8px; }
+.mbt-balon .metin-dugme:disabled { opacity: .35; }
+.mbt-balon .mbt-ileri { background: #152238; color: #ECEFF4; padding: 0 16px; }
+.mbt-balon .mbt-bitir.birincil { background: #152238; color: #ECEFF4; text-decoration: none; border-radius: var(--r-1); padding: 0 16px; }
+.mbt-balon :focus-visible { outline: 2px solid #A93A1F; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mb-top[data-durum="dusunuyor"] .mb-halka { animation: none; } }
+/* Sayfa sonu boşluğu topun o ekranda olmasına bağlı (body.mb-top-var, JS): top köşeden kalkınca (gezinti, dönüş, sohbet)
+   düğme gizlenir ama boşluk değişmez; 119'da :has() kuralı her seferinde bütün sayfayı yeniden yerleştiriyordu */
+body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) + 28px + 64px); }
+@media (min-width: 900px) { body.mb-top-var #icerik { padding-bottom: 104px; } }
+/* ==== /120/hareket ==== */

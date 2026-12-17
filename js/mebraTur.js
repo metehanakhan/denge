@@ -48,7 +48,13 @@ function alan() {
   const H = innerHeight, W = document.documentElement.clientWidth;
   const menu = document.querySelector('.alt-menu');
   const mr = menu && getComputedStyle(menu).display !== 'none' ? menu.getBoundingClientRect() : null;
-  return { W, H, ust: 64, alt: mr && mr.height ? mr.top - 8 : H - 8 };
+  // Üstte yapışkan başlık ve iç sekme şeritleri (İlerleme, Ölçüm): ışık ve balon onların altında kalır
+  let ust = 16;
+  for (const e of document.querySelectorAll('.ust-bar, .ilerleme-sekmeler, .olcum-bolumler')) {
+    const r = e.getBoundingClientRect();
+    if (r.height && r.top < 140 && getComputedStyle(e).position === 'sticky') ust = Math.max(ust, r.bottom + 8);
+  }
+  return { W, H, ust, alt: mr && mr.height ? mr.top - 8 : H - 8 };
 }
 // Hedef ekranın rahat bir yerinde değilse kaydırır (balona yer kalsın)
 async function gorunurYap(el) {
@@ -112,20 +118,19 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
     const kapat = document.querySelector('.mb-sohbet [data-kapat]');
     if (kapat) { await bekleKadar(() => !T.T.mesgul, 3000); kapat.click(); await bekleKadar(() => !document.querySelector('.mb-sohbet') && T.T.durum === 'kose', 4000); }
     for (const s of document.querySelectorAll('.sayfa-arka:not(.kapaniyor) [data-kapat]')) s.click();
-    // Ekran
-    if (rotaSimdi !== ROTA[ekran]) { location.hash = '#/' + ROTA[ekran]; await bekleKadar(() => document.querySelector('#icerik')?.children.length && !document.querySelector('#icerik > .yukleniyor, #icerik > .iskelet'), 3000); await kare(); await bekle(150); }
-    // Top köşede ve boşta olsun (açılış turu, gezinti ya da dönüş sürüyorsa kesilir)
+    // Top artık turun: ekran değişirken ve sayfa kayarken köşede durur (kaydırmada sönükleşmez), boşta hareket yapmaz
     await bekleKadar(() => !T.T.mesgul || T.T.durum === 'tur', 1500);
     if (T.T.durum !== 'kose') T.kurtar();
+    T.kes(); T.T.durum = 'rehber'; T.T.mesgul = true; T.T.bakisKilit = true; O.top.classList.remove('kayiyor'); T.dugmeGuncelle();
+    // Ekran
+    if (rotaSimdi !== ROTA[ekran]) { location.hash = '#/' + ROTA[ekran]; await bekleKadar(() => document.querySelector('#icerik')?.children.length && !document.querySelector('#icerik > .yukleniyor, #icerik > .iskelet'), 3000); await kare(); await bekle(150); }
   } catch { /* devam */ }
-  if (!T.T.gorunur || document.querySelector('.mb-sohbet')) { tur = null; return false; }
+  if (!T.T.gorunur || document.querySelector('.mb-sohbet') || T.T.durum !== 'rehber') { tur = null; if (T.T.durum === 'rehber') T.kurtar(); return false; }
   const adimlar = tum;
   const kok = kur(adimlar);
   const isik = kok.querySelector('.mbt-isik'), balon = kok.querySelector('.mbt-balon'), metin = kok.querySelector('.mbt-metin');
   const odakOnce = document.activeElement;
-  T.kes();
   const top = O.top;
-  T.T.durum = 'rehber'; T.T.mesgul = true; T.T.bakisKilit = true;
   T.ipucuGizle(); T.suzmeDur(); T.dugmeGuncelle();
   top.classList.add('rehberde');
   // Işık önce topun olduğu yerde, küçük: tur topun içinden açılır
@@ -143,13 +148,15 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
 
   async function goster(i, yon = 1) {
     const s = ++tur.sira;
-    // Hedefi bulunamayan adımlar atlanır
+    delete kok.dataset.hazir;
+    // Hedefi bulunamayan adımlar atlanır (noktası da gizlenir)
     let el = null;
     for (; i >= 0 && i < adimlar.length; i += yon) {
       await sekmeyeGec(adimlar[i].sekme);
       if (s !== tur.sira) return;
       el = hedefBul(adimlar[i]);
       if (el) break;
+      if (noktalar[i]) noktalar[i].hidden = true;
     }
     if (!el) { if (tur.i < 0) bitir(); return; }
     tur.i = i;
@@ -180,12 +187,14 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
     T.bak(Math.max(-7, Math.min(7, (hx - y.top.x) / 30)), Math.max(-6, Math.min(6, (hy - y.top.y) / 30)));
     T.kirp();
     balon.focus({ preventScroll: true });
+    kok.dataset.adim = String(i); kok.dataset.hazir = '1'; // denetim aracı adımın yerleştiğini buradan anlar
   }
 
   async function bitir() {
     if (!tur || tur.bitti) return;
     tur.bitti = true; tur.sira++;
     document.removeEventListener('keydown', tus, true);
+    document.removeEventListener('focusin', odakTut);
     removeEventListener('resize', yeniden);
     kok.classList.remove('acik'); kok.classList.add('kapaniyor');
     const k = T.kose();
@@ -225,6 +234,9 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
   }
   document.addEventListener('keydown', tus, true);
   addEventListener('resize', yeniden);
+  // Odak turun içinde kalır (ekran çizimi odağı içeriğe alsa da balona döner)
+  const odakTut = (e) => { if (tur && !tur.bitti && !kok.contains(e.target)) balon.focus({ preventScroll: true }); };
+  document.addEventListener('focusin', odakTut);
   ileri.addEventListener('click', () => goster(tur.i + 1, 1));
   geri.addEventListener('click', () => goster(tur.i - 1, -1));
   bitirD.addEventListener('click', () => bitir());

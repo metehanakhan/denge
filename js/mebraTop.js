@@ -543,7 +543,8 @@ export function bekci() {
   // 4) Geçici bir durumda takıldı (uçuşun bitişi gelmedi): köşeye
   if (DURUM_SINIR[T.durum] && gecen > DURUM_SINIR[T.durum]) { kurtar(); return 'kurtar'; }
   // 120/hareket: rehberli tur (js/mebraTur.js) sürerken top turundur; turun katmanı yoksa (yarıda kaldı) köşeye
-  if (T.durum === 'rehber') { if (document.querySelector?.('.mbt-kok')) return 'tamam'; kurtar(); return 'kurtar'; }
+  // (tur katmanı ekran değişip hedef bulunana dek henüz yoktur: 8 sn beklenir)
+  if (T.durum === 'rehber') { if (document.querySelector?.('.mbt-kok') || gecen < 8000) return 'tamam'; kurtar(); return 'kurtar'; }
   if (T.durum !== 'kose') return 'tamam';
   // 5) Köşede: konum güncel köşe mi, topun kendi konum animasyonu kalmış mı, iç katmanlar saydam mı
   let is = 'tamam';
@@ -785,7 +786,9 @@ function dugmeGuncelle() {
   dugme.style.transform = `translate(${k.x}px, ${k.y}px)`;
   dugme.hidden = !(T.gorunur && (T.durum === 'kose' || T.durum === 'surukle') && !T.sohbet);
   // 119: :has() olmayan eski WebView için (css: body.mb-top-var #icerik) sayfa sonu boşluğu
-  document.body?.classList?.toggle('mb-top-var', !dugme.hidden);
+  // 120/hareket: boşluk topun o ekranda olmasına bağlı (gezinti, dönüş, sohbet sırasında değişmez). 119'da düğme her
+  // gizlenip açıldığında #icerik'in alt boşluğu değişiyor, bütün sayfa yeniden yerleşiyordu (bırakışta 116 ms'lik kare)
+  document.body?.classList?.toggle('mb-top-var', !!T.gorunur);
 }
 export { dugmeGuncelle };
 

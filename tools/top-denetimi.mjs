@@ -318,7 +318,7 @@ const KARE_KUR = `
     const kx = Math.max(0, Math.min(r.right, Wv) - Math.max(r.left, 0)), ky = Math.max(0, Math.min(r.bottom, Hv) - Math.max(r.top, 0));
     const k = { t: Math.round((zaman || performance.now()) - t0), gec: Math.round(performance.now() - (zaman || performance.now())), tx: +m.m41.toFixed(1), ty: +m.m42.toFixed(1), ts: +Math.hypot(m.a, m.b).toFixed(3),
       cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), kw: Math.round(r.width), oran: r.width && r.height ? +((kx * ky) / (r.width * r.height)).toFixed(2) : 0,
-      op: +opak(kure).toFixed(2), vis: cs.visibility, z: +cs.zIndex || 0, durum: M.T.durum, yuz: top.dataset.durum };
+      op: +opak(kure).toFixed(2), kay: top.classList.contains('kayiyor'), vis: cs.visibility, z: +cs.zIndex || 0, durum: M.T.durum, yuz: top.dataset.durum };
     const h = top.querySelector('.mb-halka'); if (k.yuz === 'dusunuyor') k.halka = +getComputedStyle(h).opacity;
     const sh = document.querySelector('.mb-sohbet');
     if (sh) { const c = getComputedStyle(sh); const p = /circle\\(([\\d.]+)px at ([\\d.]+)px ([\\d.]+)px\\)/.exec(c.clipPath); k.sh = { vis: c.visibility, z: +c.zIndex || 0, r: p ? +p[1] : null, px: p ? +p[2] : null, py: p ? +p[3] : null }; }
@@ -344,19 +344,22 @@ function kareCozumle(K, izin = {}) {
   for (let i = 0; i < K.length; i++) {
     const k = K[i];
     if (i) enUzunKare = Math.max(enUzunKare, k.t - K[i - 1].t);
-    const gorunmez = k.vis !== 'visible' || (k.op < 0.9 && !izin.saydam) || (!izin.disari && k.oran < 0.6) || (!izin.kucuk && k.kw < 20);
+    // Kaydırırken top bilerek sönükleşir (.kayiyor: ölçek .78, opaklık .5; MEBRA.md §2): orada sınır .45
+    const gorunmez = k.vis !== 'visible' || (k.op < (k.kay ? 0.45 : 0.9) && !izin.saydam) || (!izin.disari && k.oran < 0.6) || (!izin.kucuk && k.kw < 20);
     if (gorunmez) { kayip++; ilkKayip ??= { t: k.t, op: k.op, vis: k.vis, oran: k.oran, kw: k.kw, durum: k.durum }; }
     if (i && i < K.length - 1) {
       // Hız (px/ms) komşu karelerin hızıyla karşılaştırılır: uzun bir kare yer değiştirmeyi büyütür ama hızı değil
       const dt = (j) => Math.max(16, K[j].t - K[j - 1].t);
-      const v = d[i] / dt(i), vK = Math.max(i > 1 ? d[i - 1] / dt(i - 1) : 0, d[i + 1] / dt(i + 1), 0.25);
+      // Ana iş parçacığı bir kareyi tekrarladıysa (komşu yer değiştirme ~0) sonraki kare iki karenin yolunu alır: iki kare sayılır
+      const tekrar = (d[i - 1] < 0.5 && i > 1 && d[i - 2] > 2) || (d[i + 1] < 0.5 && i + 2 < K.length && d[i + 2] > 2);
+      const v = d[i] / (dt(i) * (tekrar ? 2 : 1)), vK = Math.max(i > 1 ? d[i - 1] / dt(i - 1) : 0, d[i + 1] / dt(i + 1), 0.25);
       // Ölçülemeyen kareler atlanır: ölçüm görevi uzun bir görev yüzünden geç kaldıysa (> 34 ms) ya da CPU yavaşken
       // duran topun ilk hareket karesiyse (ana iş parçacığı bileşiğin başlattığı animasyonu bir kare geç görür); parmağın
       // sürüklediği top (surukle) parmakla gider.
-      const olculmez = k.gec > 34 || k.durum === 'surukle' || (izin.cpu > 1 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5);
+      const olculmez = izin.azalt || k.gec > 34 || k.durum === 'surukle' || (izin.cpu > 1 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5);
       if (!olculmez && d[i] > 40 && v > 3 * vK) { sicra++; ilkSicra ??= { t: k.t, px: Math.round(d[i]), once: [K[i - 1].tx, K[i - 1].ty], sonra: [k.tx, k.ty], durum: k.durum, cevre: K.slice(Math.max(0, i - 4), i + 4).map((x) => [x.t, x.tx, x.ty, x.ts]) }; }
       const ds = Math.abs(k.ts - K[i - 1].ts) / dt(i), dsK = Math.max(i > 1 ? Math.abs(K[i - 1].ts - K[i - 2].ts) / dt(i - 1) : 0, Math.abs(K[i + 1].ts - k.ts) / dt(i + 1), 0.001);
-      if (!izin.kucuk && Math.abs(k.ts - K[i - 1].ts) > 0.35 && ds > 3 * dsK) { sicra++; ilkSicra ??= { t: k.t, olcek: [K[i - 1].ts, k.ts], durum: k.durum }; }
+      if (!olculmez && !izin.kucuk && Math.abs(k.ts - K[i - 1].ts) > 0.35 && ds > 3 * dsK) { sicra++; ilkSicra ??= { t: k.t, olcek: [K[i - 1].ts, k.ts], durum: k.durum }; }
       // CPU yavaşlatmasız ortamda top hareket ederken 120 ms'den uzun kare: uçuş görünür biçimde takılır (kare düşmesi)
       if (izin.cpu === 1 && k.t - K[i - 1].t > 120 && d[i] > 2) { takilma++; ilkTakilma ??= { t: k.t, kare: k.t - K[i - 1].t, px: Math.round(d[i]), durum: k.durum }; }
     }
@@ -383,9 +386,9 @@ const KOMBI = HIZLI
   ? [{ g: 412, tema: 'koyu', cpu: 1 }, { g: 360, tema: 'acik', cpu: 4 }]
   : [{ g: 412, tema: 'koyu', cpu: 1 }, { g: 412, tema: 'acik', cpu: 4 }, { g: 360, tema: 'koyu', cpu: 4 }, { g: 360, tema: 'acik', cpu: 1 }];
 const mebraBekle = (kosul, ms = 6000) => js(`const M = await import('/js/mebraTop.js'); const t0 = Date.now(); while (Date.now() - t0 < ${ms} && !(${kosul})) await new Promise((r) => setTimeout(r, 50)); return ${kosul};`);
-let kareCpu = 1;
+let kareCpu = 1, kareAzalt = false; // hareket azaltılmışsa geçişler bilerek anındadır: sıçrama sayılmaz
 async function kareSahne(bolum, ad, fn, izin = {}) {
-  izin = { cpu: kareCpu, ...izin };
+  izin = { cpu: kareCpu, azalt: kareAzalt, ...izin };
   await kareBasla();
   let hata = '';
   try { await fn(); } catch (e) { hata = e.message; }
@@ -400,7 +403,7 @@ async function kareler(azalt) {
   for (const { g, tema, cpu } of KOMBI) {
     const bolum = `kare ${g} ${tema === 'koyu' ? 'gece' : 'gün'} CPU×${cpu}${azalt ? ' (azaltılmış)' : ''}`;
     await hazirla({ azalt, tema, genislik: g });
-    await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu;
+    await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu; kareAzalt = azalt;
     await sustur(true); await yerlesince(6000);
     const ac = () => js(`(await import('/js/mebraTop.js')).sohbetiAc(); return true;`);
     const acikBekle = () => mebraBekle(`M.T.sohbet && document.querySelector('.mb-sohbet') && !M.T.mesgul && (M.T.durum === 'kahraman' || M.T.durum === 'baslik')`, 8000);
@@ -451,7 +454,7 @@ async function turlar(azalt) {
   for (const { g, tema, cpu } of KOMBI) {
     const bolum = `tur ${g} ${tema === 'koyu' ? 'gece' : 'gün'} CPU×${cpu}${azalt ? ' (azaltılmış)' : ''}`;
     await hazirla({ azalt, tema, genislik: g });
-    await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu;
+    await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu; kareAzalt = azalt;
     for (const ekran of ekranlar) {
       await sustur(true); await yerlesince(6000);
       const adimlar = [];
@@ -461,8 +464,8 @@ async function turlar(azalt) {
         for (let i = 0; i < 8; i++) {
           // Adım yerleşsin: top durur, balon odakta
           const a = await js(`const M = await import('/js/mebraTop.js'); const b = (ms) => new Promise((r) => setTimeout(r, ms));
-            let kn = M.konumu(), ayni = 0;
-            for (let j = 0; j < 80 && ayni < 6; j++) { await b(60); const y = M.konumu(); const g = M.ogeler().top.getAnimations().length; if (!g && Math.abs(y.x - kn.x) < .5 && Math.abs(y.y - kn.y) < .5) ayni++; else ayni = 0; kn = y; }
+            for (let j = 0; j < 150 && !document.querySelector('.mbt-kok[data-hazir]'); j++) await b(60);
+            if (!document.querySelector('.mbt-kok[data-hazir]')) return { yok: !document.querySelector('.mbt-kok'), metin: '', sorun: ['adım 9 sn içinde yerleşmedi'] };
             await b(500); // ışığın ve balonun geçişi
             const kok = document.querySelector('.mbt-kok'); if (!kok) return { yok: true };
             const balon = kok.querySelector('.mbt-balon'), isik = kok.querySelector('.mbt-isik');
@@ -483,7 +486,7 @@ async function turlar(azalt) {
           adimlar.push(a);
           if (a.sorun.length) throw new Error(`adım ${i + 1}: ${a.sorun.join(', ')}`);
           if (a.son) break;
-          await js(`document.querySelector('.mbt-kok [data-mbt-ileri]').click(); return true;`);
+          await js(`const k = document.querySelector('.mbt-kok'); delete k.dataset.hazir; k.querySelector('[data-mbt-ileri]').click(); return true;`);
         }
         // Son adımda Esc ile kapat
         await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true;`);
