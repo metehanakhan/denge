@@ -1,9 +1,9 @@
 // Besin ayrıntı sayfası (KOC_PAKETI §5.1, §5.5): tarifli ya da fotoğraflı bir yemeğe dokununca ilk açılan sayfa.
 // Sıra: fotoğraf → ad ve 4 kutu → porsiyon ölçekleyici → malzemeler → hazırlanış ("Adım adım pişir") → hafif hâli →
-// altta sabit "Öğüne ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
+// altta sabit öğün seçici ve "Akşam'a ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
 // tarifin tamamından porsiyona oranlanır.
 import { FOODS } from './foods.js';
-import { store, gun, uid, OGUNLER, saatEk } from './store.js';
+import { store, gun, uid, OGUNLER, saatEk, ogunYonelme } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
@@ -150,6 +150,8 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('') + ayrica;
   };
   const porYazi = () => `${guzelSayi(n)} porsiyon`;
+  // Öğün seçici yapışkan altta, düğmenin hemen üstünde: uzun tarif sayfasında da hangi öğüne yazılacağı görünür (17 Aralık)
+  const ekleYazi = () => `${ogunYonelme(ogun)} ekle (${sayi(besinDeger(besin, n * porsiyonG).k)} kcal)`;
   const hafifKutu = () => {
     if (!hafif) return '';
     const bu = besinDeger(besin, porsiyonG).k;
@@ -201,9 +203,11 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
         <button class="dugme ikincil-d tam" data-adim-adim>${ikon('kitap', 'k')} Adım adım pişir</button>
       </section>` : ''}
       ${hafifKutu()}
-      <div class="ba-ogun bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
       ${porsiyonAc ? '<button class="metin-dugme kucuk ba-baska" data-baska>Gramla ya da elle ölçerek ekle</button>' : ''}
-      <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>${ikon('arti', 'k')} <span data-ekle-yaz>Öğüne ekle (${sayi(besinDeger(besin, porsiyonG).k)} kcal)</span></button></div>`,
+      <div class="yapiskan-alt">
+        <div class="ba-ogun bolumlu ogun-secici" role="group" aria-label="Hangi öğüne">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
+        <button class="dugme tam" data-kaydet>${ikon('arti', 'k')} <span data-ekle-yaz>${ekleYazi()}</span></button>
+      </div>`,
   });
 
   // "Yaptım" fotoğrafı (§5.1): kullanıcının kendi fotoğrafı varsa sayfa başında o görünür
@@ -217,7 +221,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       sayfa.querySelector('[data-malzemeler]').innerHTML = malzemeler();
       sayfa.querySelector('[data-malz-n]').textContent = `${porYazi()} için`;
     }
-    sayfa.querySelector('[data-ekle-yaz]').textContent = `Öğüne ekle (${sayi(besinDeger(besin, n * porsiyonG).k)} kcal)`;
+    sayfa.querySelector('[data-ekle-yaz]').textContent = ekleYazi();
   }
 
   sayfa.addEventListener('click', async (e) => {
@@ -226,7 +230,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     if (dn) { n = Math.min(t ? Math.max(8, t.porsiyon) : 8, Math.max(0.5, n + +dn.dataset.n)); titret(); guncelle(); return; }
     if (k('[data-tencere]')) { n = t.porsiyon; guncelle(); sayfa.querySelector('[data-malzemeler]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const o = k('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); guncelle(); return; }
     if (k('[data-adim-adim]')) { adimAdimAc(besin, t, n); return; }
     if (k('[data-hafif]')) { const { tarifDetayAc } = await import('./haftalikEkran.js'); tarifDetayAc(hafif.id, { tarih, ogun }); return; }
     if (k('[data-baska]')) { kapat(); setTimeout(() => porsiyonAc(besin, { tarih, ogun, onBitti }), 240); return; }
@@ -238,7 +242,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
         s.son = [besin.id, ...s.son.filter((x) => x !== besin.id)].slice(0, 40);
       });
       titret(15);
-      bildir(`${besin.ad} eklendi, ${sayi(d.k)} kcal`);
+      bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`);
       kapat(); onBitti?.();
     }
   });

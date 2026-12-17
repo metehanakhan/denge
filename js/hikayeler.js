@@ -106,14 +106,13 @@ const SEKER_KUP = () => besin('seker', SAYAC.sekerKupG, 'k'); // 1 küp (Bugün 
 const KAYIP_BILESIM = [['az protein', 0.62], ['yeterli protein', 0.9]];
 const PROTEIN = () => ({ tavuk: besin('tavuk-gogsu-izgara', 100, 'p'), yumurta: besin('haslanmis-yumurta', 50, 'p'), suzme: besin('suzme-yogurt', 150, 'p') });
 const yakin = (cins, bolge, hal) => `img/manken/yakin/${cins}-${bolge}-${hal}.webp`;
-const ogunSimdi = () => { const h = new Date().getHours(); return h < 11 ? 'kahvalti' : h < 16 ? 'ogle' : h < 21 ? 'aksam' : 'ara'; };
 // 30 dakikalık tempolu yürüyüş (4,3 MET; net kalori, calc.hareketKcal)
 const yuruyus30 = (b) => Math.round(hareketKcal(4.3, 30, b.kilo) / 10) * 10;
 const gramYag = (kcal, b) => Math.round((kcal / b.kgEnerji) * 1000);
 
 // ---------- Eylemler (tembel içe aktarma: döngü yok)
 const E = {
-  yemek: (ad = 'Bir öğün ekle') => ({ ad, calistir: () => import('./yemekSec.js').then((m) => m.yemekEkleAc({ tarih: anahtar(), ogun: ogunSimdi() })) }),
+  yemek: (ad = 'Bir öğün ekle') => ({ ad, calistir: () => import('./yemekSec.js').then((m) => m.yemekEkleAc({ tarih: anahtar(), ogun: m.ogunTahmin() })) }),
   tarti: (ad = 'Bugünkü tartıyı gir') => ({ ad, calistir: () => import('./sayfalar.js').then((m) => m.tartiAc(anahtar())) }),
   adim: (ad = 'Adımımı gir') => ({ ad, calistir: () => import('./sayfalar.js').then((m) => m.adimAc(anahtar())) }),
   hareket: (ad = 'Yürüyüş ekle') => ({ ad, calistir: () => import('./sayfalar.js').then((m) => m.hareketAc(anahtar())) }),

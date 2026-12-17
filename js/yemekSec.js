@@ -1,7 +1,7 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
 import { FOODS, KATEGORILER } from './foods.js';
 import { kocKarti } from './kocKarti.js';
-import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet } from './store.js';
+import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme } from './store.js';
 import { ramazanOgunu } from './mod.js';
 
 const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
@@ -121,14 +121,15 @@ export function varsayilanEkle(besin, { tarih, ogun }) {
   return kayit;
 }
 
-export function ogunTahmin() {
-  const h = new Date().getHours();
-  if (ramazanMi()) return ramazanOgunu(h + new Date().getMinutes() / 60);
-  if (h >= 5 && h < 11) return 'kahvalti';
-  if (h >= 11 && h < 16) return 'ogle';
-  if (h >= 18 && h < 22) return 'aksam';
-  return 'ara';
+// Saate göre varsayılan öğün (17 Aralık): saat aralıkları tek yerde, store.js OGUNLER.saat (kahvaltı 5–11, öğle 11–16,
+// akşam 17–23); arası ve gece ara öğün. Önceden akşam 18'de başlıyordu: 17.30'da yazılan akşam yemeği ara öğüne düşüyordu.
+export function ogunTahmin(d = new Date()) {
+  const h = d.getHours();
+  if (ramazanMi()) return ramazanOgunu(h + d.getMinutes() / 60);
+  return OGUNLER.find((o) => o.id !== 'ara' && h >= o.saat[0] && h < o.saat[1])?.id || 'ara';
 }
+export { ogunYonelme };
+export const ekleYazisi = (ogun) => `${ogunYonelme(ogun)} ekle`;
 
 // Sesle yazma: tarayıcıda Web Speech API (Android Chrome), APK'da ses eklentisi (Z1a). Köprü js/ses.js'te, tembel.
 const SES = window.SpeechRecognition || window.webkitSpeechRecognition || eklenti('SpeechRecognition');
@@ -144,10 +145,9 @@ export function sablonuEkle(id, tarih, ogun) {
   return t || null;
 }
 // Tek satırda söylenen öğün adı: tek öğün adı varsa ona geçilir (bildirimle); yoksa ya da birden çoksa seçili öğün kalır
-const OGUN_YONELME = { kahvalti: "Kahvaltı'ya", ogle: "Öğle'ye", aksam: "Akşam'a", ara: 'Ara öğüne' };
 export function ogunGecisi(satirlar, ogun) {
   const yeni = satirlar.ogun;
-  return yeni && yeni !== ogun ? { ogun: yeni, bildirim: `${OGUN_YONELME[yeni]} yazılacak` } : null;
+  return yeni && yeni !== ogun ? { ogun: yeni, bildirim: `${ogunYonelme(yeni)} yazılacak` } : null;
 }
 function sablonSatir(t) {
   return `<div class="liste-ogesi sablon-satir">
@@ -267,7 +267,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     sepet.n++; sepet.k += kayit.k; sepetCiz();
     titret(15);
     dugme.classList.remove('eklendi'); void dugme.offsetWidth; dugme.classList.add('eklendi');
-    bildir(`${besin.ad} eklendi, ${sayi(kayit.k)} kcal`, {
+    bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(kayit.k)} kcal`, {
       geriAl: () => {
         store.guncelle(() => { for (const o of OGUNLER) gun(tarih).ogun[o.id] = gun(tarih).ogun[o.id].filter((x) => x.id !== kayit.id); });
         sepet.n = Math.max(0, sepet.n - 1); sepet.k = Math.max(0, sepet.k - kayit.k); if (sepetKutu.isConnected) sepetCiz();
@@ -299,7 +299,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     }).join('');
     const eklenecek = satirlar.filter((x) => !x.bilinmeyen).length;
     onay.innerHTML = `<div class="onay-liste">${html}</div>
-      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${ikon('tamam', 'k')} ${eklenecek} kalemi ekle, ${sayi(toplam)} kcal</button>`;
+      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${ikon('tamam', 'k')} ${eklenecek} kalemi ${ogunYonelme(ogun).toLocaleLowerCase('tr')} ekle, ${sayi(toplam)} kcal</button>`;
   }
   function ayir() {
     const m = tekGirdi.value.trim();
@@ -342,7 +342,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     });
     titret(15);
     const k = ekle.reduce((a, x) => a + besinDeger(x.besin, satirGram(x)).k, 0);
-    bildir(`${ekle.length} kalem eklendi, ${sayi(k)} kcal${su ? `, ${sayi(su)} ml su` : ''}`);
+    bildir(`${ogunYonelme(ogun)} ${ekle.length} kalem eklendi, ${sayi(k)} kcal${su ? `, ${sayi(su)} ml su` : ''}`);
     satirlar = []; tekGirdi.value = ''; onayCiz();
     kapat();
   }
@@ -393,13 +393,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const oa = e.target.closest('[data-onay-ara]');
     if (oa) { aramaGirdi.value = satirlar[+oa.dataset.onayAra].metin; sorgu = aramaGirdi.value; listeCiz(); aramaGirdi.scrollIntoView({ block: 'center' }); return; }
     const o = e.target.closest('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); if (sekme === 'sablon' && !sorgu.trim()) listeCiz(); return; }
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); onayCiz(); if (sekme === 'sablon' && !sorgu.trim()) listeCiz(); return; }
     const se = e.target.closest('[data-sablon-ekle]');
     if (se) {
       const t = sablonuEkle(se.dataset.sablonEkle, tarih, ogun);
       if (!t) return;
       titret(15);
-      bildir(`${t.ad} eklendi, ${sayi(kalemToplam(t.kalemler))} kcal`);
+      bildir(`${ogunYonelme(ogun)} eklendi: ${t.ad}, ${sayi(kalemToplam(t.kalemler))} kcal`);
       kapat();
       return;
     }
@@ -485,7 +485,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       <div class="alan"><span class="etiket">Öğün</span><div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div></div>
       <div class="satir por-alt" style="gap:var(--b-3)">
         ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Sil">${ikon('sil')}</button>` : ''}
-        <button class="dugme esnek" data-kaydet><span>${kayit ? 'Kaydet' : 'Ekle'}<span class="por-dugme-k" data-kaydet-k></span></span></button>
+        <button class="dugme esnek" data-kaydet><span><span data-kaydet-ad>${kayit ? 'Kaydet' : ekleYazisi(ogun)}</span><span class="por-dugme-k" data-kaydet-k></span></span></button>
       </div>
       <div data-ders-yer></div>`,
   });
@@ -566,7 +566,11 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     if (e.target.closest('[data-artir]')) { miktar = +(miktar + adimBoyu()).toFixed(2); titret(); ciz(); return; }
     if (e.target.closest('[data-azalt]')) { const a = gramModu() ? adimBoyu() : miktar <= 1 ? 0.25 : 0.5; miktar = Math.max(gramModu() ? 5 : 0.25, +(miktar - a).toFixed(2)); titret(); ciz(); return; }
     const o = e.target.closest('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    if (o) {
+      ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o));
+      if (!kayit) sayfa.querySelector('[data-kaydet-ad]').textContent = ekleYazisi(ogun);
+      return;
+    }
     const f = e.target.closest('[data-favori]');
     if (f) {
       favori = !favori;
@@ -597,7 +601,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         s.son = [besin.id, ...s.son.filter((x) => x !== besin.id)].slice(0, 40);
       });
       titret(15);
-      bildir(kayit ? 'Güncellendi' : `${besin.ad} eklendi, ${sayi(d.k)} kcal`);
+      bildir(kayit ? 'Güncellendi' : `${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`);
       kapat(); onBitti?.();
     }
   });
@@ -652,7 +656,7 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
         <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f placeholder="—"><span>g</span></div></div>
       </div>
       <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
-      <button class="dugme tam" data-kaydet>Ekle</button>`,
+      <button class="dugme tam" data-kaydet>${ekleYazisi(ogun)}</button>`,
   });
   const kGirdi = sayfa.querySelector('[data-k]');
   const adGirdi = sayfa.querySelector('[data-ad]');
@@ -664,7 +668,11 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
   adGirdi.addEventListener('input', hazirCiz);
   sayfa.addEventListener('click', (e) => {
     const o = e.target.closest('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); return; }
+    if (o) {
+      ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o));
+      sayfa.querySelector('[data-kaydet]').textContent = ekleYazisi(ogun);
+      return;
+    }
     const hk = e.target.closest('[data-hazir-k]');
     if (hk) { kGirdi.value = hk.dataset.hazirK; hazirCiz(); titret(); return; }
     if (e.target.closest('[data-hazir-ad]')) {
@@ -678,7 +686,7 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
     const kayit = hizliKaloriKaydet({ tarih, ogun, k: v('k'), ad: sayfa.querySelector('[data-ad]').value, p: v('p'), c: v('c'), f: v('f') });
     if (!kayit) { bildir('Kalori gir'); return; }
     titret(15);
-    bildir(`${kayit.ad} eklendi, ${sayi(kayit.k)} kcal`);
+    bildir(`${ogunYonelme(ogun)} eklendi: ${kayit.ad}, ${sayi(kayit.k)} kcal`);
     kapat();
   });
   // Hazır çiple gelindiyse klavye açılmaz: öğün ve "Ekle" görünür kalsın

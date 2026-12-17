@@ -39,9 +39,12 @@ export function ramazanMi(a = anahtar()) {
 export const OGUNLER = [
   { id: 'kahvalti', get ad() { return ramazanMi() ? 'Sahur' : 'Kahvaltı'; }, saat: [5, 11] },
   { id: 'ogle', ad: 'Öğle', saat: [11, 16] },
-  { id: 'aksam', get ad() { return ramazanMi() ? 'İftar' : 'Akşam'; }, saat: [16, 22] },
+  { id: 'aksam', get ad() { return ramazanMi() ? 'İftar' : 'Akşam'; }, saat: [17, 23] },
   { id: 'ara', ad: 'Ara öğün', saat: [0, 24] },
 ];
+// Düğme ve bildirimlerde öğünün yönelme hâli: "Akşam'a ekle", "Kahvaltı'ya eklendi" (Ramazan'da Sahur / İftar)
+const YONELME = { kahvalti: () => (ramazanMi() ? "Sahur'a" : "Kahvaltı'ya"), ogle: () => "Öğle'ye", aksam: () => (ramazanMi() ? "İftar'a" : "Akşam'a"), ara: () => 'Ara öğüne' };
+export const ogunYonelme = (ogun) => YONELME[ogun]?.() || 'Öğüne';
 
 function varsayilan() {
   return {

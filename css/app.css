@@ -2731,6 +2731,9 @@ html.olcum-acik body { height: 100dvh; min-height: 0; overflow: hidden; }
 .ba-hafif-ad { grid-area: ad; font-size: var(--y-14); color: var(--metin-2); }
 .ba-hafif .ikon { grid-area: ok; color: var(--soluk); }
 .ba-baska { align-self: center; }
+/* Öğün seçici yapışkan altta, ekle düğmesinin üstünde (17 Aralık): uzun tarif sayfasında da görünür */
+.yapiskan-alt .ba-ogun { margin-bottom: var(--b-2); }
+.yapiskan-alt .ba-ogun .cip { min-height: 36px; padding-block: 6px; }
 .ba-malz-ust { margin: calc(-1 * var(--b-2)) var(--b-1) var(--b-1); flex-wrap: wrap; gap: 0 var(--b-3); }
 /* Adım adım */
 .adim-modu .sayfa-govde { gap: var(--b-4); }
