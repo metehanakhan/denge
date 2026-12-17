@@ -4,7 +4,7 @@
 //   porsiyon  markalı ürünün porsiyon sayfası: OFF atfı, lif, şeker ve sodyum satırı, "Akşam'a ekle" (fotoğraf birleşimde gelir)
 //   marka     yemek seçicide "ülker" araması: listede 40 px ürün fotoğrafları
 //   kategori  yemek seçici, Kek & Kurabiye sekmesi (yeni kategori çipleri)
-//   lif       Bugün, Protein kartı: karbonhidrat, yağ ve lif yan yana (lif hedefi kadında 25 g, erkekte 30 g)
+//   lif       Öğünler gün özeti: lif toplamı ve hedef (kadında 25 g, erkekte 30 g; satır önceden vardı)
 // Demo verisi (yapay), 390×844, Gece (koyu) ve Gün (açık): docs/tasarim/onay/katalog-<yer>-<gece|gun>.png
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -37,11 +37,11 @@ const YERLER = {
     await bekle(1200);
   },
   async marka() { await ara('ülker'); },
-  // Bugün: Protein kartında karbonhidrat, yağ ve lif yan yana (lif günlük toplamda)
+  // Öğünler gün özeti: lif toplamı ve yeni hedef (kadında 25 g, erkekte 30 g); satır önceden vardı, yalnız hedef değişti
   async lif() {
-    await git(`/?lif=${++n}#/bugun`);
+    await git(`/?lif=${++n}#/ogunler`);
     await bekle(1200);
-    await js(`document.querySelector('.protein-kart').scrollIntoView({ block: 'center' }); return 1;`);
+    await js(`document.querySelector('.ogun-ozet .oo-alt').scrollIntoView({ block: 'center' }); return 1;`);
     await bekle(500);
   },
   async kategori() { await js(`${sonSayfa}.querySelector('[data-sekme="Kek & Kurabiye"]').scrollIntoView({ inline: 'center' }); ${sonSayfa}.querySelector('[data-sekme="Kek & Kurabiye"]').click(); return 1;`); await bekle(500); },
