@@ -281,7 +281,7 @@ function govde(t) {
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>
     <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
-    ${altDugmeler('<button class="dugme tam" data-ileri>Hedefime söz veriyorum</button>')}`;
+    ${altDugmeler(`<button class="dugme tam" data-ileri>${kiloVermeEngeli(t) ? 'Başlayalım' : 'Hedefime söz veriyorum'}</button>`)}`;
   }
   return '';
 }
