@@ -39,9 +39,9 @@ Dal: `120/mebran` (worktree `mebran-120`). Push, etiket ve APK yok. Arayüzde ye
 - Senaryo zinciri: 18 (15 + 3). Soruyla dönüş akışı: 8 (ne yesem, kilo veremiyorum, menü hazırla, bu ekran, spor günü,
   günü dengele, ne giysem, bana göster) + 7 soruluk haftalık menü görüşmesi.
 - Hazır soru: 47 (§19) + 27 (§20). Ekran anlatımı: 7.
-- Derlem: 263 (§19) + 184 (bilgi) + 178 (sohbet, plan, ekran, kıyafet) yeni satır; toplam anlama 1623/1624 (%99,9).
+- Derlem: 263 (§19) + 184 (bilgi) + 178 (sohbet, plan, ekran, kıyafet) yeni satır; toplam anlama 1630/1631 (%99,9).
 - Testler (`node --test tests/mebra*.test.mjs tests/dil.test.mjs tests/simge.test.mjs tests/tanimsiz.test.mjs
-  tests/katalog.test.mjs tests/beden-sohbet.test.mjs`): 277 geçti, 1 kalan (mebra-117 kutlama, tarihe bağlı, eskiden beri).
+  tests/katalog.test.mjs tests/beden-sohbet.test.mjs`): 278 geçti, 1 kalan (mebra-117 kutlama, tarihe bağlı, eskiden beri).
   `node tools/hamile-tarama.mjs` temiz.
 
 ## Nerede kaldım
