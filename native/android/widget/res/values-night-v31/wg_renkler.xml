@@ -5,8 +5,8 @@
     <color name="wg_yazi_2">@android:color/system_neutral2_200</color>
     <color name="wg_dugme">@android:color/system_accent2_800</color>
     <color name="wg_dugme_yazi">@android:color/system_accent2_100</color>
-    <color name="wg_vurgu_zemin">@android:color/system_accent1_700</color>
-    <color name="wg_vurgu_yazi">@android:color/system_accent1_100</color>
+    <color name="wg_vurgu_zemin">@android:color/system_accent1_200</color>
+    <color name="wg_vurgu_yazi">@android:color/system_accent1_800</color>
     <color name="wg_birincil">@android:color/system_accent1_200</color>
     <color name="wg_birincil_yazi">@android:color/system_accent1_800</color>
 </resources>

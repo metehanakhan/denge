@@ -6,8 +6,8 @@
     <color name="wg_yazi_2">#5E6B66</color>
     <color name="wg_dugme">#E8EEEB</color>
     <color name="wg_dugme_yazi">#14201B</color>
-    <color name="wg_vurgu_zemin">#FFE1D8</color>
-    <color name="wg_vurgu_yazi">#7A2410</color>
+    <color name="wg_vurgu_zemin">#FF6B4A</color>
+    <color name="wg_vurgu_yazi">#FFFFFF</color>
     <color name="wg_birincil">#FF6B4A</color>
     <color name="wg_birincil_yazi">#FFFFFF</color>
     <color name="wg_iyi">#14804F</color>

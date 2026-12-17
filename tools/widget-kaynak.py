@@ -19,8 +19,9 @@ renk = {
  'wg_yazi_2': ('#5E6B66', '#9AA3B8', 'system_neutral2_700', 'system_neutral2_200'),
  'wg_dugme': ('#E8EEEB', '#222A3E', 'system_accent2_100', 'system_accent2_800'),
  'wg_dugme_yazi': ('#14201B', '#F2F4F8', 'system_accent2_900', 'system_accent2_100'),
- 'wg_vurgu_zemin': ('#FFE1D8', '#5A2E24', 'system_accent1_100', 'system_accent1_700'),
- 'wg_vurgu_yazi': ('#7A2410', '#FFDCD2', 'system_accent1_900', 'system_accent1_100'),
+ # Vurgu (şimdiki öğün, "Tartı ekle"): dolu birincil renk; ikincil kaptan açıkça ayrılsın (öykünücüde ton farkı zayıftı)
+ 'wg_vurgu_zemin': ('#FF6B4A', '#FF7A5C', 'system_accent1_600', 'system_accent1_200'),
+ 'wg_vurgu_yazi': ('#FFFFFF', '#0E1322', 'system_accent1_0', 'system_accent1_800'),
  'wg_birincil': ('#FF6B4A', '#FF7A5C', 'system_accent1_600', 'system_accent1_200'),
  'wg_birincil_yazi': ('#FFFFFF', '#0E1322', 'system_accent1_0', 'system_accent1_800'),
 }

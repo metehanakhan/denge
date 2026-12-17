@@ -36,7 +36,7 @@ public class KiloWidget extends WidgetTaban {
         }
         final float hedef = k.has("hedef") ? (float) k.optDouble("hedef") : Float.NaN;
         final float gw = Math.max(140f, (w > 0 ? w : 300f) - 128f), gh = Math.max(60f, (h > 0 ? h : 120f) - 54f);
-        gorsel(c, rv, R.id.kilo_grafik, (gece) -> WidgetCizim.egilim(c, x, e, t, hedef, gece, Math.min(gw, 260f), Math.min(gh, 110f)));
+        gorsel(c, rv, R.id.kilo_grafik, (gece) -> WidgetCizim.egilim(c, x, e, t, hedef, gece, Math.min(gw, 300f), Math.min(gh, 170f)));
 
         double kalan = k.optDouble("kalan", Double.NaN);
         String yon = k.optString("yon", "ver");
