@@ -352,7 +352,11 @@ function kareCozumle(K, izin = {}) {
       const dt = (j) => Math.max(16, K[j].t - K[j - 1].t);
       // Ana iş parçacığı bir kareyi tekrarladıysa (komşu yer değiştirme ~0) sonraki kare iki karenin yolunu alır: iki kare sayılır
       const tekrar = (d[i - 1] < 0.5 && i > 1 && d[i - 2] > 2) || (d[i + 1] < 0.5 && i + 2 < K.length && d[i + 2] > 2);
-      const v = d[i] / (dt(i) * (tekrar ? 2 : 1)), vK = Math.max(i > 1 ? d[i - 1] / dt(i - 1) : 0, d[i + 1] / dt(i + 1), 0.25);
+      // Komşu hız: ±3 karelik pencerenin ortalaması (bu kare hariç); ana iş parçacığı kareleri tekrarlayınca tek tek
+      // komşular 0 görünür, pencere ortalaması gerçek hızı verir
+      let pd = 0, pt = 0;
+      for (let j = Math.max(1, i - 3); j <= Math.min(K.length - 1, i + 3); j++) if (j !== i) { pd += d[j]; pt += dt(j); }
+      const v = d[i] / (dt(i) * (tekrar ? 2 : 1)), vK = Math.max(pt ? pd / pt : 0, 0.25);
       // Ölçülemeyen kareler atlanır: ölçüm görevi uzun bir görev yüzünden geç kaldıysa (> 34 ms) ya da CPU yavaşken
       // duran topun ilk hareket karesiyse (ana iş parçacığı bileşiğin başlattığı animasyonu bir kare geç görür); parmağın
       // sürüklediği top (surukle) parmakla gider.
@@ -403,6 +407,9 @@ async function kareler(azalt) {
   for (const { g, tema, cpu } of KOMBI) {
     const bolum = `kare ${g} ${tema === 'koyu' ? 'gece' : 'gün'} CPU×${cpu}${azalt ? ' (azaltılmış)' : ''}`;
     await hazirla({ azalt, tema, genislik: g });
+    // Sohbet modülleri önceden: denetim sunucusu önbelleksiz (no-store), soğuk ilk içe aktarma CPU ×4'te 8 sn'yi aşabiliyor;
+    // ölçülen şey hareket. (Uygulamada modüller hizmet çalışanı önbelleğinden gelir.)
+    await js(`await import('/js/mebraEkran.js'); return true;`);
     await cdp('Emulation.setCPUThrottlingRate', { rate: cpu }); kareCpu = cpu; kareAzalt = azalt;
     await sustur(true); await yerlesince(6000);
     const ac = () => js(`(await import('/js/mebraTop.js')).sohbetiAc(); return true;`);
