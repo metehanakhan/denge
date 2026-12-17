@@ -4959,3 +4959,16 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ye-arama-girdi { width: 0; }
 .ye-ust::after, .kt-ust::after { height: 20px; }
 .bk-vizor:not(.canli) .bk-isik { display: none; }
+/* Çizilmiş ambalaj kartı (18 Aralık, js/ambalaj.js; "Resimsiz de kalmasın"): marka adından kararlı palet tonu (--ah, --as),
+   gövde, koyu yüz, beyaz etiket; zemin aynı tonun çok açığı (Gün) ya da koyusu (Gece). Liste ve ayrıntı boyutunda keskin (SVG). */
+.amb-kutu { display: grid; place-items: center; overflow: hidden; background: var(--foto-zemin); }
+.amb { width: 100%; height: 100%; display: block; --amb-g: hsl(var(--ah) var(--as) 52%); --amb-k: hsl(var(--ah) var(--as) 38%); }
+:root[data-tema="acik"] .amb { --amb-g: hsl(var(--ah) var(--as) 50%); --amb-k: hsl(var(--ah) var(--as) 36%); }
+.amb-g { fill: var(--amb-g); }
+.amb-k { fill: var(--amb-k); }
+.amb-a0 { fill: none; stroke: rgb(255 255 255 / .35); stroke-width: 1.6; stroke-linecap: round; }
+.amb-e { fill: rgb(255 255 255 / .94); }
+.amb text { font-family: inherit; text-anchor: middle; fill: hsl(var(--ah) 35% 20%); }
+.amb .amb-m { font-weight: 800; letter-spacing: .02em; }
+.amb .amb-a { font-weight: 600; fill: hsl(var(--ah) 20% 32%); }
+.kt-foto.amb-kutu .amb, .por-foto .amb { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .18)); }

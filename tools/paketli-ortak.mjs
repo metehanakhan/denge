@@ -63,7 +63,7 @@ export function porSirala(por, sivi) {
   return [sivi ? ['1 su bardağı (200 ml)', 200] : ['100 g', 100], ...por];
 }
 
-export const SIRA = ['İçecekler', 'Kahve & Çay', 'Süt Ürünleri', 'Kahvaltılık', 'Ekmek & Tahıl', 'Tatlılar', 'Kek & Kurabiye', 'Kuruyemiş & Atıştırmalık', 'Paketli Atıştırmalık', 'Baklagil', 'Ev Yemekleri'];
+export const SIRA = ['İçecekler', 'Kahve & Çay', 'Süt Ürünleri', 'Kahvaltılık', 'Ekmek & Tahıl', 'Tatlılar', 'Kek & Kurabiye', 'Kuruyemiş & Atıştırmalık', 'Paketli Atıştırmalık', 'Baklagil', 'Ev Yemekleri', 'Yağ, Sos & Ek', 'Et, Tavuk & Balık'];
 // sonuc: foods.js nesneleri (id, ad, marka, kat, k, p, c, f, l, s, sk?, por, barkod, foto?, lt?) → CIKTI (js/paketli.js)
 export function paketliYaz(CIKTI, sonuc) {
 // Aynı markanın farklı yazımları ("Zuber" / "Züber") en sık görülene birleşir; ad başı da güncellenir

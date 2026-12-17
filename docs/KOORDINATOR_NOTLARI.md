@@ -2572,3 +2572,33 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
   - Sonra: `ust-sonra-{ust,yazarken,kayik,barkod,kamera,bulunamadi}-{412,360}-{gece,gun}.png` ("kamera": kamera açık vizör, sahte kamera görüntüsüyle).
   - Kategori görüntüleri yeni üst bölümle yeniden çekildi.
   - Üretim `node tools/ust-cekim.mjs <önek>`. Her ekranda `binme-tarama` denetimi ve sayfa içi taşma denetimi temiz; konsol hatası yok.
+
+### Kategori ızgarası 16 kutucuk: görsel partisinin yeni rafları — ONAY BEKLİYOR (18 Aralık 00:00; dal `claude/katalog-ogun`; push yok)
+- **Yeni üst kategoriler** (4×4 ızgara; "Temel gıda" kutucuğu "Sos, konserve" oldu):
+  - **Peynir, salam:** Peynir; Sucuk, salam ve sosis.
+  - **Hazır yemek:** Çorba; Makarna, pilav ve mantı; Et, tavuk ve köfte; Dürüm, sandviç ve çiğ köfte; Pizza ve börek; Meze ve salata.
+  - **Dondurulmuş:** Sebze; Patates; Börek, pizza ve mantı; Et, tavuk ve balık.
+  - **Tahıl, bakliyat:** Bakliyat; Pirinç ve bulgur; Makarna ve erişte; Un ve irmik.
+  - **Sos, konserve:** Konserve; Salça ve turşu; Yağ; Sos ve baharat; Protein tozu.
+- **Mevcut kutucuklarda değişen alt raflar:**
+  - Süt, yoğurt: "Yoğurt, quark ve kefir" ile "Süt ve bitkisel süt".
+  - Kahvaltılık: "Yumurta ve protein".
+  - Peynir artık kendi kutucuğunda.
+- **Raf eşlemesi:** Manifestin `grup` alanı rafı belirler.
+  - Mevcut gruplar: Atıştırmalık, İçecek, Süt ürünleri, Dondurma ve tatlı, Kahve ve çay, Temel gıda ve konserve, Hazır yemek, Kahvaltılık.
+  - Gelecek gruplar: Peynir ve şarküteri, Tahıl ve kuru gıda, Sos ve yağ, Dondurulmuş, Yumurta ve protein, Ekmek.
+  - **Bilinmeyen grup "Sos, konserve › Diğer"e düşer.** 5.001 kaydın hepsi geçerli bir rafta (test).
+- **Sayılar (6ef0f0d8 partisi):**
+  - Ev yemekleri 218, Salata 62, Kahvaltılık 152, Fast food 79, Tatlılar 414, Kafe 69, Atıştırmalık 1.978, İçecekler 1.129, Süt ve yoğurt 162.
+  - Yeni ve değişen raflar: Peynir ve salam 30, Meyve ve sebze 127, Hazır yemek 247, Dondurulmuş 16, Tahıl ve bakliyat 41, Sos ve konserve 277.
+  - Sağlıklı 415 (ikincil raf).
+- **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,sarkuteri,hazir,tahil}-{412,360}-{gece,gun}.png`.
+
+### Çizilmiş ambalaj kartı: "Resimsiz de kalmasın" — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- Görseli olmayan her markalı ürüne SVG ambalaj kartı çizilir (`js/ambalaj.js`, tembel yüklenir; ilk yükleme 31 modülde kaldı).
+  - Görsel yolu olan ürün gerçek görseliyle gösterilir. Görsel inmezse de bu kart çıkar.
+- **Şekiller** (adından ve kategorisinden): cips paketi, dik poşet, çikolata bar, bisküvi paketi, şişe, teneke, karton, kutu, kavanoz, kase, peynir, yoğurt kabı.
+  - 2.448 fotoğrafsız üründe 12 şeklin hepsi kullanılıyor.
+- **Renk:** Marka adından kararlı bir palet tonu; markaların bilinen rengini taklit etmez, kırmızı aralığı yok.
+  - Beyaz etikette kısa marka adı ve ürün adının ilk 2-3 kelimesi (gramaj ve bağlaçlar atılır).
+- **Görüntüler:** `docs/tasarim/onay/ust-sonra-ambalaj-*` (arama listesi) ve `ust-sonra-ambalajdetay-*` (porsiyon ayrıntısı). Testi: `tests/ambalaj.test.mjs`.

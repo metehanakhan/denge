@@ -129,17 +129,37 @@ export const katIkonu = (kat) => KAT_IKON[kat] || 'ogun';
 globalThis.document?.addEventListener?.('error', (e) => {
   const im = e.target;
   if (im?.tagName !== 'IMG' || !im.dataset?.yedekIkon) return;
+  // Markalı ürün: görsel inmezse çizilmiş ambalaj kartı (js/ambalaj.js; "Resimsiz de kalmasın")
+  const b = im.dataset.yedekId && FOODS.find((x) => x.id === im.dataset.yedekId);
+  if (b) { const k = im.parentElement; k.classList.remove('urun'); k.classList.add('amb-kutu'); k.dataset.ambId = b.id; im.insertAdjacentHTML('afterend', ambalajHtml(b)); im.remove(); return; }
   const kutu = im.closest('.kf');
   if (!kutu) return;
   kutu.className = 'kf ikonlu';
   im.insertAdjacentHTML('afterend', ikon(im.dataset.yedekIkon, 'k'));
   im.remove();
 }, true);
+// Çizilmiş ambalaj kartı (js/ambalaj.js) tembel: ilk yükleme ≤ 31 modül. Modül gelene kadar aynı boyutta boş kart,
+// gelince sayfadaki bütün boş kartlar doldurulur (birkaç KB, bir kez)
+let ambalaj = null, ambalajSoz = null;
+export function ambalajYukle() {
+  return ambalajSoz || (ambalajSoz = import('./ambalaj.js').then((m) => {
+    ambalaj = m;
+    document.querySelectorAll('[data-amb-id]:not(:has(svg))').forEach((k) => { const b = FOODS.find((x) => x.id === k.dataset.ambId); if (b) k.insertAdjacentHTML('afterbegin', m.ambalajSvg(b)); });
+    return m;
+  }).catch(() => null));
+}
+export function ambalajHtml(b) {
+  if (ambalaj) return ambalaj.ambalajSvg(b);
+  ambalajYukle();
+  return '';
+}
 export const YOGUNLUK_AD = { yesil: 'Hafif', sari: 'Orta', turuncu: 'Yoğun' };
 export function besinKucuk(b, { nokta = true } = {}) {
   const n = nokta ? `<i class="yogunluk ${yogunluk(b)}"></i>` : '';
   // Markalı paketli ürün: ambalaj fotoğrafı (Open Food Facts, 160 px, beyaz zemin; kayıt modülü gerekmez)
-  if (b.foto) return `<span class="kf urun" aria-hidden="true"><img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}">${n}</span>`;
+  if (b.foto) return `<span class="kf urun" aria-hidden="true"><img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
+  // Görseli olmayan markalı ürün: çizilmiş ambalaj kartı
+  if (b.barkod !== undefined) return `<span class="kf amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}${n}</span>`;
   const u = gorsel?.yemekGorseli(b.id)?.kucuk;
   return u ? `<span class="kf" aria-hidden="true"><img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">${n}</span>`
     : `<span class="kf ikonlu" aria-hidden="true">${ikon(katIkonu(b.kat), 'k')}${n}</span>`;
@@ -208,6 +228,7 @@ function sablonSatir(t) {
 }
 
 export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
+  ambalajYukle(); // markalı ürün kartları için (tembel, bir kez)
   // Y5a: seçili öğünün şablonu varsa ilk sekme "Şablonlarım" (tekrarlanan öğün 2 dokunuş: aç + Ekle)
   let sekme = ilkSekme(ogun);
   let sorgu = '';

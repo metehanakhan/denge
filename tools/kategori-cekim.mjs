@@ -33,6 +33,10 @@ const YERLER = {
     await bekle(400);
   },
   async koleksiyon(js) { await js(`${sonSayfa}.querySelector('[data-koleksiyon="k-200"]').click(); return 1;`); await bekle(900); },
+  // 17 Aralık gece: yeni raflar (görsel partisi)
+  async sarkuteri(js) { await js(`${sonSayfa}.querySelector('[data-kat-ac="sarkuteri"]').click(); return 1;`); await bekle(900); },
+  async hazir(js) { await js(`${sonSayfa}.querySelector('[data-kat-ac="hazir"]').click(); return 1;`); await bekle(900); },
+  async tahil(js) { await js(`${sonSayfa}.querySelector('[data-kat-ac="tahil"]').click(); return 1;`); await bekle(900); },
   async ev(js) { await js(`${sonSayfa}.querySelector('[data-kat-ac="ev"]').click(); return 1;`); await bekle(900); },
 };
 const secili = Object.entries(YERLER).filter(([a]) => !arg.some((x) => !/^\d+$/.test(x)) || arg.includes(a));

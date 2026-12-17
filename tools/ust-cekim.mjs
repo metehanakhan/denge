@@ -15,7 +15,7 @@ import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
 import { BINME_JS } from './binme-tarama.mjs';
 
 const arg = process.argv.slice(2);
-const ONEK = arg[0] && !/^\d+$/.test(arg[0]) && !['ust', 'yazarken', 'kayik', 'barkod', 'kamera', 'bulunamadi'].includes(arg[0]) ? arg.shift() : 'ust-sonra';
+const ONEK = arg[0] && !/^\d+$/.test(arg[0]) && !['ust', 'yazarken', 'kayik', 'barkod', 'kamera', 'bulunamadi', 'ambalaj', 'ambalajdetay'].includes(arg[0]) ? arg.shift() : 'ust-sonra';
 const CIKTI = process.env.CIKTI || join(KOK, 'docs', 'tasarim', 'onay');
 await mkdir(CIKTI, { recursive: true });
 const GENISLIK = [412, 360].filter((g) => !arg.some((a) => /^\d+$/.test(a)) || arg.includes(String(g)));
@@ -26,6 +26,9 @@ const YERLER = {
   yazarken: { ac: yemekEkle, sonra: `const i = ${sonSayfa}.querySelector('[data-ara]'); i.focus(); i.value = 'çokonat'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;` },
   kayik: { ac: yemekEkle, sonra: `const s = ${sonSayfa}; s.querySelector('.sayfa-govde').scrollBy(0, 330); return 1;` },
   barkod: { ac: `(await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;` },
+  // Çizilmiş ambalaj kartı (görseli olmayan markalı ürünler): arama listesi ve porsiyon ayrıntısı
+  ambalaj: { ac: yemekEkle, sonra: `const i = ${sonSayfa}.querySelector('[data-ara]'); i.focus(); i.value = 'ülker'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;` },
+  ambalajdetay: { ac: `const { FOODS, paketliYukle } = await import('/js/foods.js'); await paketliYukle(); const b = FOODS.find((x) => x.barkod !== undefined && !x.foto && /cips/i.test(x.ad)); (await import('/js/yemekSec.js')).porsiyonAc(b, { tarih: (await import('/js/store.js')).anahtar(), ogun: 'ara' }); return 1;` },
   // Kamera açık vizör: sahte kamera (tuvalde çizilmiş paket ve barkod) ve hiç bulmayan BarcodeDetector taklidi; gerçek kamera yok
   kamera: { ac: `const c = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }); const x = c.getContext('2d');
     const ciz = () => { const g = x.createLinearGradient(0, 0, 640, 480); g.addColorStop(0, '#6b5a48'); g.addColorStop(1, '#2e261f'); x.fillStyle = g; x.fillRect(0, 0, 640, 480);

@@ -1,4 +1,4 @@
-// Kategori gezinmesi (17 Aralık), gerçek tarayıcıda: yemek ekle ekranında 12 kutucuklu ızgara ve ağaçla aynı sayılar;
+// Kategori gezinmesi (17 Aralık), gerçek tarayıcıda: yemek ekle ekranında 16 kutucuklu ızgara ve ağaçla aynı sayılar;
 // kategori sayfasında alt kategori çipi süzer, kartlar 24'erli gelir ve aşağı kaydırınca çoğalır; "+" varsayılan porsiyonu
 // seçili öğüne yazar (öğün ana ekranda değişince kategori sayfası da onu kullanır); 360 px'te yatay taşma yok.
 // Yapay profil (tools/profiller.mjs 'demo'). Chrome ya da Edge yoksa atlanır.
@@ -29,11 +29,11 @@ async function ac(ogun) {
 const ogunSay = () => js(`const { store, anahtar } = await import('/js/store.js'); const g = store.get().gunler[anahtar()].ogun; return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.map((x) => x.fid)]))`);
 const tasma = () => js(`const w = document.documentElement.clientWidth; return [...${sonSayfa}.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit'); }).map((e) => e.className).slice(0, 3)`);
 
-test('ızgara: 12 kutucuk, ağaçla aynı sayılar, arama yazınca gizlenir', { skip: atla }, async () => {
+test('ızgara: 16 kutucuk, ağaçla aynı sayılar, arama yazınca gizlenir', { skip: atla }, async () => {
   await ac('aksam');
   const r = await js(`const s = ${sonSayfa}; const K = await import('/js/katalogEkran.js'); const ag = K.agacAl();
     return { kutu: [...s.querySelectorAll('.kt-kutu[data-kat-ac]')].map((x) => [x.dataset.katAc, +x.querySelector('.kt-sayi').textContent.replace(/\\D/g, '')]), ag: Object.fromEntries(ag.sayi), oneri: s.querySelectorAll('.kt-oneri').length, kol: s.querySelectorAll('[data-koleksiyon]').length }`);
-  assert.equal(r.kutu.length, 12);
+  assert.equal(r.kutu.length, 16);
   for (const [id, sayi] of r.kutu) assert.equal(sayi, r.ag[id], id);
   assert.ok(r.oneri >= 3, `öneri ${r.oneri}`);
   assert.ok(r.kol >= 3, `hazır liste ${r.kol}`);

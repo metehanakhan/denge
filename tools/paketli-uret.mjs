@@ -28,8 +28,13 @@ export const KATEGORI = {
   'diger-icecek': 'İçecekler', kahve: 'Kahve & Çay', cay: 'Kahve & Çay', tatli: 'Tatlılar', 'ekmek-tahil': 'Ekmek & Tahıl',
   kahvaltilik: 'Kahvaltılık', 'sut-urunu': 'Süt Ürünleri', 'diger-atistirmalik': 'Paketli Atıştırmalık',
   // 17 Aralık gece partisi: "Bakliyat ve temel gıda" (bakliyat Baklagil'e, pirinç, makarna, un Ekmek & Tahıl'a) ve hazır yemek
-  'temel-gida': 'Ekmek & Tahıl', 'hazir-yemek': 'Ev Yemekleri',
+  'temel-gida': 'Ekmek & Tahıl', 'hazir-yemek': 'Ev Yemekleri', konserve: 'Yağ, Sos & Ek', 'salca-tursu': 'Yağ, Sos & Ek',
+  // Sonraki partilerin olası rafları (dondurulmuş, peynir ve şarküteri, sos ve yağ); bilinmeyen kategori Paketli Atıştırmalık,
+  // raf ise grup alanından (js/katalogAgac.js grupYeri)
+  dondurulmus: 'Ev Yemekleri', peynir: 'Süt Ürünleri', sarkuteri: 'Et, Tavuk & Balık', 'sos-yag': 'Yağ, Sos & Ek', yumurta: 'Kahvaltılık',
+  'tahil-kuru-gida': 'Ekmek & Tahıl', tahil: 'Ekmek & Tahıl', ekmek: 'Ekmek & Tahıl', 'yogurt-kefir': 'Süt Ürünleri',
 };
+const KURUYEMIS = /fıstı[kğ]|fındık|badem|ceviz|kaju|leblebi|çekirdek|kuruyemiş/i;
 const BAKLIYAT = /mercimek|fasulye|nohut|bezelye|barbunya|börülce|bakla|maş|bohnen|beans/i;
 const sayiMi = (x) => typeof x === 'number' && Number.isFinite(x);
 const sayi0 = (x) => (sayiMi(x) ? x : 0);
@@ -41,6 +46,8 @@ export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markala
   if (!u.ad) return { ret: 'ad yok' };
   let kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
   if (u.kategori === 'temel-gida' && BAKLIYAT.test(String(u.ad))) kat = 'Baklagil';
+  else if (u.kategori === 'temel-gida' && KURUYEMIS.test(String(u.ad)) && !/ezme|un\b/i.test(String(u.ad))) kat = 'Kuruyemiş & Atıştırmalık';
+  if (u.kategori === 'konserve' && BAKLIYAT.test(String(u.ad))) kat = 'Baklagil';
   // Marka alanı bazen miktar ("200 Ml", "50 G") ya da Latin dışı yazım ("Тоблерон"): adın ilk sözü bilinen bir markaysa o,
   // değilse "Market" (ürün yine adıyla aranır)
   let marka0 = String(u.marka || '').trim();

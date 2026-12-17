@@ -23,11 +23,12 @@ test('her kayıt tam bir birincil rafta; kategorisiz kayıt yok; sayılar toplam
   const birincil = A.UST.filter((u) => !u.ikincil).reduce((t, u) => t + ag.sayi.get(u.id), 0);
   assert.equal(birincil, FOODS.length);
   // Her üst kategori dolu; "Diğer" rafı büyümesin (Atıştırmalık'ta %5'ten az)
-  for (const u of A.UST) assert.ok(ag.sayi.get(u.id) >= 20, `${u.id}: ${ag.sayi.get(u.id)}`);
+  // Yeni raflar (Dondurulmuş) görsel partileriyle dolar: en az 10
+  for (const u of A.UST) assert.ok(ag.sayi.get(u.id) >= (u.id === 'donuk' ? 10 : 20), `${u.id}: ${ag.sayi.get(u.id)}`);
   const at = ag.raf.get('atistirmalik');
   assert.ok(at.get('diger').length < ag.sayi.get('atistirmalik') * 0.05, `atıştırmalık diğer ${at.get('diger').length}`);
-  // Ağaçta 12 üst kategori, kutucuk adları kısa (360 px'te iki satır)
-  assert.equal(A.UST.length, 12);
+  // Ağaçta 16 üst kategori (4×4), kutucuk adları kısa (360 px'te iki satır)
+  assert.equal(A.UST.length, 16);
   for (const u of A.UST) assert.ok(u.kisa.length <= 15, u.kisa);
 });
 
@@ -35,12 +36,12 @@ test('bilinen kayıtlar doğru rafta', () => {
   const yer = (re) => { const b = FOODS.find((x) => (typeof re === 'string' ? x.id === re : re.test(x.ad))); assert.ok(b, String(re)); const y = ag.yer.get(b.id); return `${y.ust}/${y.alt}`; };
   const BEKLENEN = [
     ['mercimek-corbasi', 'ev/corba'], ['karniyarik', 'ev/sebze'], ['kuru-fasulye', 'ev/bakliyat'], ['coban-salata', 'salata/salata'],
-    ['menemen', 'kahvalti/yumurta'], ['beyaz-peynir', 'kahvalti/peynir'], ['lahmacun', 'fastfood/sokak'], ['hamburger', 'fastfood/burger'],
+    ['menemen', 'kahvalti/yumurta'], ['beyaz-peynir', 'sarkuteri/peynir'], ['lahmacun', 'fastfood/sokak'], ['hamburger', 'fastfood/burger'],
     ['baklava', 'tatli/serbetli'], ['sutlac', 'tatli/sutlu'], ['cheesecake', 'tatli/pasta'], ['starbucks-cheesecake', 'kafe/starbucks'],
     ['kahve-dunyasi-brownie', 'kafe/kahve-dunyasi'], ['elma', 'meyve/meyve'], ['ayran', 'icecek/sut'], ['yogurt-tam-yagli', 'sut/yogurt'],
     [/^Ülker Çokonat$/, 'atistirmalik/gofret'], [/^Doritos/, 'atistirmalik/cips'], [/^Ülker Biskrem$/, 'atistirmalik/biskuvi'],
     [/^Coca-Cola/, 'icecek/gazli'], [/^Eti Gong Mısır & Pirinç/, 'atistirmalik/kraker'], [/Whey Protein$/, 'diger/takviye'],
-    [/^Algida Magnum/, 'tatli/dondurma'], [/Kırmızı Mercimek$/, 'diger/temel'], [/Bademli Icecek/, 'icecek/sut'],
+    [/^Algida Magnum/, 'tatli/dondurma'], [/Kırmızı Mercimek$/, 'tahil/bakliyat'], [/Bademli Icecek/, 'icecek/sut'],
   ];
   for (const [k, b] of BEKLENEN) assert.equal(yer(k), b, String(k));
   // Sağlıklı rafı ikincil: ürün kendi rafında da durur; şekerli ya da porsiyonu 250 kcal üstü olan girmez
@@ -95,5 +96,12 @@ test('kategori: manifestin üst grubu (gr) paketli ürünün rafını belirler',
   assert.equal(b('Örnek Ayran', 'Süt ürünleri').ust, 'icecek');
   assert.equal(b('Örnek Süzme Yoğurt', 'Süt ürünleri').ust, 'sut');
   assert.equal(b('Örnek Granül Kahve', 'Kahve ve çay').alt, 'kahve');
-  assert.equal(b('Örnek Mercimek Çorbası', 'Hazır yemek').ust, 'ev');
+  assert.equal(b('Örnek Mercimek Çorbası', 'Hazır yemek').ust, 'hazir');
+  assert.equal(b('Örnek Kaşar Peyniri', 'Peynir ve şarküteri').ust, 'sarkuteri');
+  assert.equal(b('Örnek Dana Sucuk', 'Peynir ve şarküteri').alt, 'sarkuteri');
+  assert.equal(b('Örnek Baldo Pirinç', 'Tahıl ve kuru gıda').alt, 'pirinc');
+  assert.equal(b('Örnek Domates Ketçap', 'Sos ve yağ').alt, 'sos');
+  assert.equal(b('Örnek Bezelye', 'Dondurulmuş').ust, 'donuk');
+  // Bilinmeyen grup Diğer'e düşer; kategorisiz kalmaz
+  assert.deepEqual(b('Örnek Ürün', 'Hiç görülmemiş grup'), { ust: 'diger', alt: 'diger' });
 });

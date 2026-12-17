@@ -141,6 +141,7 @@ const DOSYALAR = [
   './js/sayfalar.js',
   './js/yemekSec.js',
   './js/katalogEkran.js',
+  './js/ambalaj.js',
   './js/katalogAgac.js',
   './js/urunIcerik.js',
   './js/urunDetay.js',
