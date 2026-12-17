@@ -2,8 +2,8 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **4158** ürün; **1699** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.25 MB.
-- Raftaki 4495 ürünün **3658** tanesi değerleriyle manifestte: **%81.4** (hedef %80).
+- Manifestte **4345** ürün; **1759** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.46 MB.
+- Raftaki 4721 ürünün **3867** tanesi değerleriyle manifestte: **%81.9** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -40,7 +40,8 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
 | Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
 | Peynir | 299 | 50 | 7 | 199 | 0 | 43 | %86 |
-| **Toplam** | 4495 | 845 | 98 | 2666 | 49 | 837 | %81 |
+| Şarküteri | 226 | 48 | 8 | 153 | 0 | 17 | %92 |
+| **Toplam** | 4721 | 893 | 106 | 2819 | 49 | 854 | %82 |
 
 ## Manifestteki ürünler (kategori başına)
 
@@ -81,12 +82,13 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Bakliyat, makarna ve pirinç | 30 | 30 |
 | Labne, lor ve krem peynir | 57 | 25 |
 | Peynir | 226 | 47 |
+| Şarküteri | 187 | 60 |
 
 ## Bulunamayanlar
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 428, etiket-tutarsiz 222, tablo-eksik 126, off-eksik 41, off-tutarsiz 20.
+Özet: tablo-yok 432, etiket-tutarsiz 226, tablo-eksik 134, off-eksik 42, off-tutarsiz 20.
 
 ### Bar (18)
 
@@ -1011,6 +1013,26 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Vega Mancha Manchego 200 G (tablo-yok)
 - Ünal Dilimli Klasik Beyaz Peynir 450 G (tablo-eksik)
 - Ünal Trakya Klasik Beyaz Peynir 600 G (tablo-yok)
+
+### Şarküteri (17)
+
+- Aytaç Dana Soyulmuş Sosis 190 G (tablo-yok)
+- Başyazıcı Efsane Fermente Kangal Sucuk 300 G (tablo-eksik)
+- Etenfes Afyon Dana Çemensiz Pastırma 100 G (etiket-tutarsiz)
+- Etenfes Dana Füme Et Dilimli 70 G (tablo-eksik)
+- Etenfes Frankfurter Dana Sosis 240 G (tablo-eksik)
+- Fümeci Smokehouse Kontrafile Kuru Et 100 G (etiket-tutarsiz)
+- Namet Dana Dilimli Jambon 110 G (tablo-eksik)
+- Namet Dana Jambon Kg (off-eksik)
+- Namet Dana Kavurma 150 G (tablo-yok)
+- Orvital Organik Çemeni Sıyrılmış Dilimli Pastırma 120 G (etiket-tutarsiz)
+- Polonez Rozbif Sade (tablo-yok)
+- Pınar Sosis Hindi Kokteyl 300 G (tablo-eksik)
+- Torku  Kangal Sucuk Kg (tablo-eksik)
+- Yayla Türk Dana Dil Füme Kg (tablo-yok)
+- Özlem Active Guard 100 G (tablo-eksik)
+- İkbal Dana Antrikot Çemeni Sıyrılmış Pastırma 90 G (tablo-eksik)
+- İkbal Füme Dana Kaburga Dilimli 70 G (etiket-tutarsiz)
 
 ## Notlar
 
