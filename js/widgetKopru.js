@@ -18,9 +18,9 @@ export const YAZMA_GECIKMESI = 1200;
 export const ISLENEN_SINIR = 200;
 export const KILO_GUN = 14;
 export const TURLER = [
-  { id: 'ozet', ad: 'Günün özeti', alt: 'Kalan kalori, protein, su ve adım', simge: 'bugun' },
+  { id: 'ozet', ad: 'Günün özeti', alt: 'Kalan kalori, protein, su ve adım', simge: 'alev' },
   { id: 'hizli', ad: 'Hızlı ekle', alt: 'Kahvaltı, öğle, akşam, ara öğün', simge: 'ogun' },
-  { id: 'su', ad: 'Su', alt: 'Dokun, uygulamayı açmadan bir bardak', simge: 'su' },
+  { id: 'su', ad: 'Su', alt: 'Dokun, açmadan bir bardak ekle', simge: 'su' },
   { id: 'kilo', ad: 'Kilo eğilimi', alt: 'Son 14 gün ve hedefe kalan', simge: 'kilo' },
   { id: 'mebran', ad: 'Asistan', alt: 'Günün koç notu ve soru', simge: null },
 ];
@@ -175,7 +175,8 @@ export async function widgetBaslat({ eklentiAl = eklenti } = {}) {
 const STIL = `
 .wg-liste .ds-satir { align-items: center; }
 .wg-liste .wg-ekle { min-height: 40px; padding: 8px 14px; border-radius: var(--r-tam); border: 1px solid rgb(var(--k-cizgi)); background: transparent; color: var(--metin-guclu); font-weight: 650; font-size: var(--y-14); }
-.wg-liste .wg-ekli { font-size: var(--y-12); color: var(--metin-2); white-space: nowrap; }
+.wg-liste .ds-satir .wg-ekli { font-size: var(--y-12); font-weight: 650; color: var(--iyi); }
+.wg-kure { width: 36px; display: grid; place-items: center; flex: none; }
 .wg-not { margin: 0 0 var(--b-3); }
 .wg-sayfa .wg-not:last-child { margin: var(--b-3) 0 0; }`;
 
@@ -193,10 +194,10 @@ export async function widgetAyarAc({ eklentiAl = eklenti } = {}) {
   const asistan = mg.ASISTAN_ADI || 'Mebran';
   const satir = (t) => {
     const ad = t.id === 'mebran' ? asistan : t.ad;
-    const simge = t.simge ? simgeKutusu(t.simge, 36) : `<span class="wg-kure">${mg.kure('b')}</span>`;
-    const ekli = durum.ekli?.[t.id] > 0 ? '<span class="wg-ekli">Ana ekranda</span>' : '';
+    const simge = t.simge ? simgeKutusu(t.simge, 36) : `<span class="wg-kure">${mg.kure('')}</span>`;
+    const ekli = durum.ekli?.[t.id] > 0 ? '<span class="wg-ekli">✓ Ana ekranda</span>' : '';
     const dugme = durum.sabitleme ? `<button type="button" class="wg-ekle" data-wg-ekle="${t.id}" aria-label="${esc(ad)}: ana ekrana ekle">Ekle</button>` : '';
-    return `<div class="liste-ogesi ds-satir">${simge}<span class="esnek"><b>${esc(ad)}</b><span>${esc(t.alt)}</span></span>${dugme || ekli}</div>`;
+    return `<div class="liste-ogesi ds-satir">${simge}<span class="esnek"><b>${esc(ad)}</b><span>${esc(t.alt)}</span>${ekli}</span>${dugme}</div>`;
   };
   const kiloGoster = !!store.get().widget?.kiloGoster;
   const { sayfa } = sayfaAc({

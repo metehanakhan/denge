@@ -109,7 +109,7 @@ export function render(kok) {
         <div class="liste-ogesi ds-satir ds-tema">${simgeKutusu('gorunum', 36)}<span class="esnek"><b>Tema</b></span></div>
         <div class="ds-tema-sec" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}">${x.ad}</button>`).join('')}</div>
         ${satir('gorunum', 'simge', 'Uygulama simgesi', '', SIMGELER.find((x) => x.id === simgeId(p.simge)).ad)}
-        ${yerel() ? satir('widget', 'bugun', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
+        ${yerel() ? satir('widget', 'telefon', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
       </div></div></section>
       ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
     </div>
