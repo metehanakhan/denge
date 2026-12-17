@@ -4,7 +4,7 @@ Dal `claude/diyetisyen-denetim-52358d` (worktree `diyetisyen-denetim-52358d`). P
 
 ## Son commit
 
-SON_COMMIT
+Son kod commit'i `0769795d`. Bu not ondan sonra ayrı bir commit'te. Çalışma ağacı temiz.
 
 ## Biten işler
 
@@ -33,11 +33,20 @@ SON_COMMIT
 
 ## Bilinen sorunlar
 
-- `tests/mebra-117` içindeki "kutlama" testi önceden de başarısızdı; bu dala özgü değil.
-- `sira4-tarayici` "P0-3 azaltılmış hareket" testi önceden de başarısızdı (hareket ajanının alanı).
+- "kutlama" testi önceden de başarısızdı; bu dala özgü değil.
 - `kelime-butcesi` aracı yük altında arada bir ekranı yüklenmeden ölçüyor ("1" ya da "4" kelime). Tekrar ölçünce düzeliyor.
 - Liste başlığı artık iki satıra kadar kırılıyor (`.liste-ogesi .esnek b`). Bu, katalog oturumunun yemek ekleme listelerini de etkiler.
 
 ## Test sonuçları
 
-TEST_SONUCU
+18 Aralık, 01:40–02:30 arasında koşuldu:
+- `node --test`, tarayıcı testleri hariç: 1050 testten 1049'u geçti. Kalan tek hata "kutlama"; önceden de vardı.
+- Tarayıcı testleri tek tek koşuldu:
+  - `denetim8-tarayici` 17/17 geçti. Başka işlerle aynı anda koşunca tarayıcı kurulumu zaman aşımına uğrayıp 17'sinin birden düştüğü bir koşu oldu; tek başına temiz.
+  - `sira2-tarayici` 7/7 ve `sira4-tarayici` 6/6 geçti.
+- `tasma-denetimi --hizli`: taşma yok (74 yer).
+- `binme-tarama`: sorun yok.
+- `kelime-butcesi`, yeni sınırlarla, 360 ve 390 px, saat 08/13/20, dört profil: "Bütçe tamam".
+- `detay-tarama`, değişen sekiz ekran, iki tema, 360 ve 412 px:
+  - kontrast, kesik metin, binme ve taşma 0
+  - dokunma hedefi bulgularının hepsi önceden bilinen ve gerekçesiyle bırakılanlar
