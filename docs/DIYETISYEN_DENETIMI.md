@@ -188,7 +188,16 @@ Kullanıcı isteği: "her hücresi, sekmesi, alt sekmesi elden geçirilsin, yeni
 - Uyku çubuklarında 7 saat kesik çizgiyle gösterilir. Kısa geceler turuncudur (uyarı rengi; kırmızı yalnız güvenlik için).
 - Görüntüler: `ilerleme-beslenme-*`, `ilerleme-kilo-*`, `ogunler-*`, `daha-rapor-*`, `rapor-a4-*` (envanter klasörü).
 
-### "Tabağın dengesi" kartında gerçek tabak fotoğrafı (17–18 Aralık, koordinatör isteği, ikinci sürüm)
+### "Tabağın dengesi" kartı, üçüncü sürüm: çizilmiş bölmeli tabak (18 Aralık)
+
+- **Neden:** Kullanıcı ikinci sürümün fotoğrafını reddetti: "çok karışık", "yemekler üst üste binmiş". Halka beğenildi ve aynen kaldı.
+- **Arama:** Pexels, Unsplash ve Wikimedia Commons tarandı (bölmeli tabak, MyPlate, "Partition plates"). Ölçütleri karşılayan tek fotoğraf yok: tam üstten, sade, yemekler ayrık, çatal-bıçak ve sos yok, tabak kesilmemiş.
+- **Çözüm:** `tools/tabak-cizim.py` ile kendi çizimimiz. Bölmeli beyaz tabak: sağ yarı salata, sol üst bulgur, sol alt ızgara tavuk. Yemekler birbirine ve duvara değmiyor, aralarda tabak zemini görünüyor. Yumuşak gölge, doku, sol üstten ışık var. 25 KB.
+- **Hizalama:** Bölme duvarları halka bölümlerinin açısında (dikey duvar -90/90, sol yatay duvar 180), halkanın boşlukları duvarların hizasına düşüyor. Eksik yemek maskesinin çokgenleri (`TABAK_YEMEK`) çizim betiğinin çıktısı.
+- **Adaylar:** A bölmeli beyaz porselen (uygulandı), B düz tabak ve aralıklı yemek, C bölmeli krem taş seramik. Görüntü: `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`.
+- **Görüntüler:** `docs/tasarim/onay/diyetisyen/tabak-<eksik|dengeli|bos>-<412|360>-<gece|gun>.jpg` yenilendi.
+
+### "Tabağın dengesi" kartında gerçek tabak fotoğrafı (17–18 Aralık, ikinci sürüm; yerini çizim aldı)
 
 İlk sürüm üç fotoğrafın birleştirmesiydi. Kullanıcı "çok yapay, özensiz" buldu: ışık ve ölçek tutmuyor, gri örtü yemeği kirletiyor, kesik çizgiler ucuz duruyor, tabak kenarı gerçek değil. İkinci sürümde:
 

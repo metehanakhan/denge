@@ -572,12 +572,10 @@ Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi
 
 Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
 
-## "Tabağın dengesi" örnek tabağı (18 Aralık 2026, tek fotoğraf)
+## "Tabağın dengesi" örnek tabağı (18 Aralık 2026, üçüncü sürüm: çizim)
 
-`img/tabak-modeli.webp` (540 px, saydam zemin, ~47 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-modeli.py`.
+`img/tabak-modeli.webp` (540 px, saydam zemin, ~25 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-cizim.py a --cikti img/tabak-modeli.webp`.
 
-| Görsel | Kaynak | Fotoğrafçı | Lisans |
-|---|---|---|---|
-| Tam üstten tabak: salata, pilav, ızgara tavuk | https://www.pexels.com/photo/a-meal-on-a-plate-8051852/ ("A Meal on a Plate") | Shamil Ahamed | Pexels License |
+Kendi çizimimiz; dış kaynak ve lisans yok. Bölmeli beyaz tabak: sağ yarı salata, sol üst bulgur, sol alt ızgara tavuk. Yemekler birbirine ve duvara değmez; sos, çatal-bıçak ve süs yok.
 
-Düzenleme yalnız dekupe (tabak, taşan marul, bıçak), kırpma ve ölçek; yemek değiştirilmedi. Pexels License düzenlemeye izin verir, atıf zorunlu değildir; yine de burada yazılı. (17 Aralık'taki ilk sürüm üç fotoğraftan birleştirilmişti; kullanıldığı yerden kaldırıldı.)
+Neden fotoğraf değil: kullanıcı ikinci sürümün fotoğrafını (Pexels 8051852) "çok karışık, yemekler üst üste binmiş" diye reddetti. Pexels, Unsplash ve Wikimedia Commons'ta (USDA MyPlate seti ve "Partition plates" kategorisi dahil) tam üstten, sade, yemekleri ayrık ve tabağı kesilmemiş bir fotoğraf bulunamadı. Adaylar eğikti, kalabalıktı ya da soslu ve çatal-bıçaklıydı. Koordinatörün yedek yolu uygulandı: foto-gerçekçi olmayan, yumuşak gölgeli ve dokulu çizim. Adaylar: `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`.
