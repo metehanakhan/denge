@@ -13,6 +13,7 @@ import * as B from './bedenSohbet.js';
 import { konuEkle, KILAVUZ, ALANLAR } from './mebraBilgi.js';
 import { urunBul } from './mebraUrun.js';
 import { sayi, ondalik } from './ui.js';
+import { KATKI_SOZLUK } from './mebraKatkiSozluk.js';
 
 const sade = (x) => B.sadelestir(String(x ?? ''));
 const kisaAd = (b) => b.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim();
@@ -109,16 +110,42 @@ export const KATKILAR = [
   ['E1442', 'hidroksipropil dinişasta fosfat', 'kıvam artırıcı (modifiye nişasta)', 'puding ve sosta kıvam verir.'],
   ['E1520', 'propilen glikol', 'nem tutucu ve taşıyıcı', 'aroma maddelerini çözmek için az miktarda kullanılır.'],
 ].map(([kod, ad, gorev, not, durum = null]) => ({ kod, ad, gorev, not, durum }));
-const KATKI = new Map(KATKILAR.map((x) => [x.kod.toLowerCase(), x]));
+// 17 Aralık (koordinatör): katkı sözlüğü (tools/veri/katki-sozlugu.json → js/mebraKatkiSozluk.js, 137 kod, EFSA görüşü
+// bağlantılı) bu listeyle birleşir. Kural: ad, görev ve not elle yazılmış listeden (daha açıklayıcı); sözlükte olup listede
+// olmayan kod sözlükten gelir. Günlük alım (ADI) çakışırsa kaynağı bağlantılı olan (EFSA görüşü) seçilir; sözlükte sayı yoksa
+// (null: bilinmiyor) listedeki kaynaklı sayı kalır. Sözlükte EFSA bağlantısı varsa kaynağa eklenir.
+const islevYaz = (l) => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`);
+function birlestirKatki(liste, sozluk) {
+  const m = new Map(liste.map((x) => [x.kod.toLowerCase(), { ...x, link: null, kaynakli: false }]));
+  for (const [kod, s] of Object.entries(sozluk)) {
+    const anahtar = kod.toLowerCase();
+    const x = m.get(anahtar);
+    const efsa = s.yil ? `EFSA ${s.yil}` : 'EFSA';
+    if (x) {
+      if (s.adi != null && s.link && x.durum?.adi !== s.adi) x.durum = { adi: s.adi, kurum: efsa };
+      else if (s.adi != null && !x.durum) x.durum = { adi: s.adi, kurum: efsa };
+      if (s.link) { x.link = s.link; x.kaynakli = true; }
+      if (s.risk === 'yüksek' && x.durum?.adi) x.risk = true;
+      continue;
+    }
+    if (!s.islev?.length && !s.ad) continue;
+    m.set(anahtar, { kod, ad: s.ad, gorev: islevYaz(s.islev || []), not: '', durum: s.adi != null ? { adi: s.adi, kurum: efsa } : null,
+      link: s.link, kaynakli: !!s.link, risk: s.risk === 'yüksek' && s.adi != null, sozluk: true });
+  }
+  return m;
+}
+const KATKI = birlestirKatki(KATKILAR, KATKI_SOZLUK);
+export const KATKI_SAYISI = KATKI.size;
 // "E471", "e 471", "e-330", "E150d" → katkı (E150a–d gibi alt harfler ana koda düşer)
 export function katkiKodu(x) {
-  const m = String(x || '').toLowerCase().replace(/^en:/, '').match(/^e ?-?(\d{3,4})([a-z]{0,2})$/);
+  const m = String(x || '').toLowerCase().replace(/^en:/, '').match(/^e ?-?(\d{3,4}|14xx)([a-z]{0,4})$/);
   return m ? `e${m[1]}${m[2]}` : null;
 }
 export function katkiBul(kod) {
   const k = katkiKodu(kod);
   if (!k) return null;
-  return KATKI.get(k) || KATKI.get(k.replace(/[a-z]+$/, '').replace(/^e/, 'e')) || KATKI.get(k.match(/^e\d+/)[0]) || null;
+  // Tam kod (E322i), sonra alt harfsiz ana kod (E322, E160a → E160)
+  return KATKI.get(k) || KATKI.get(k.replace(/(i+|[a-h]i*)$/, '')) || KATKI.get(k.match(/^e(\d+|14xx)/)[0]) || null;
 }
 const KOD_RE = /(^| )e ?(\d{3,4})( ?([a-i]|ii|iii))?( |$)/;
 // Sorudan kod: "e471 nedir", "e 330 zararli mi"; kalori sorusu ("e 200 kalori") sayılmaz
@@ -130,26 +157,27 @@ export function katkiSorusu(n) {
 // Katkı cevabı. kilo: profildeki kilo (ADI kişiye çevrilir)
 export function katkiCevabi(kod, { kilo = null } = {}) {
   const x = katkiBul(kod);
-  const yaz = String(kod).toUpperCase();
+  const yaz = `E${String(kod).replace(/^e ?-?/i, '').toLowerCase()}`;
   if (!x) {
     return { metin: `${yaz} kodunu listemde bulamadım; uydurmak istemem. Paketteki içindekiler listesinde kodun yanında katkının adı ve görevi de yazar. Genel kuralı istersen anlatayım: E kodlu her katkı AB'de ve Türk Gıda Kodeksi'nde onaydan geçmiştir.`,
       kaynak: KAYNAK_KATKI, adimlar: ['Kodu okudum', 'Katkı listemde aradım', 'Bulamadım; uydurmuyorum'], bulundu: false };
   }
-  const cumle = [`${x.kod}: ${x.ad}. Görevi ${x.gorev}; ${x.not}`];
+  const cumle = [x.not ? `${x.kod}: ${x.ad}. Görevi ${x.gorev}; ${x.not}` : `${yaz}${x.ad ? `: ${x.ad}` : ''}.${x.gorev ? ` Görevi ${x.gorev}.` : ''}`];
   if (x.kod !== 'E171') cumle.push('AB\'nin ve Türk Gıda Kodeksi\'nin izinli katkı listesinde; hangi üründe ne kadar kullanılacağı sınırlıdır.');
   if (x.durum?.s) cumle.push(`${x.durum.kurum} değerlendirmesine göre olağan kullanımda sayısal bir günlük sınır koymaya gerek görülmedi.`);
   else if (x.durum?.adi) {
     const kisi = kilo ? ` Senin kilonda bu yaklaşık ${sayi(Math.round(x.durum.adi * kilo * 10) / 10)} mg eder.` : '';
     cumle.push(`Kabul edilebilir günlük alımı vücut ağırlığının kilogramı başına ${bir(x.durum.adi)} mg (${x.durum.kurum}).${kisi}`);
+    if (x.risk) cumle.push('EFSA, bu katkıyı çok sık tüketen bazı gruplarda bu düzeye yaklaşılabileceğini not etti; aynı katkıyı taşıyan ürünleri çeşitlendirmek yeter.');
   }
   cumle.push('Tek bir koddan çok, ürünün şekerine, tuzuna ve doymuş yağına bakmak daha çok işe yarar.');
-  return { metin: cumle.join(' '), kaynak: `${KAYNAK_KATKI}${x.durum?.kurum ? `; ${x.durum.kurum}` : ''}`, adimlar: ['Kodu okudum', `Katkı listemde buldum: ${x.ad}`, 'Görevini ve onay durumunu yazdım'], bulundu: true, katki: x };
+  return { metin: cumle.join(' '), kaynak: `${KAYNAK_KATKI}${x.durum?.kurum ? `; ${x.durum.kurum}` : ''}${x.link ? ` (${x.link})` : ''}`, adimlar: ['Kodu okudum', `Katkı listemde buldum: ${x.ad || yaz}`, 'Görevini ve onay durumunu yazdım'], bulundu: true, katki: x };
 }
 
 // ---------- 3. Ürün içeriği ----------
 const liste = (x) => (x == null || x === '' ? null : Array.isArray(x) ? x.filter((y) => y != null && y !== '').map(String) : String(x).split(/[,;]/).map((t) => t.trim()).filter(Boolean));
 const evet = (x) => (x === true || /^(evet|var|true|1|yes)$/i.test(String(x ?? '')) ? true : x === false || /^(hayir|hayır|yok|false|0|no)$/i.test(String(x ?? '')) ? false : null);
-const temizEtiket = (x) => String(x).replace(/^[a-z]{2}:/i, '').replace(/[-_]/g, ' ').trim();
+const temizEtiket = (x) => String(x).replace(/&quot;|&amp;|&#39;/g, '').replace(/^[a-z]{2}:/i, '').replace(/[-_]/g, ' ').trim();
 // Alerjen adları (Open Food Facts etiketleri ya da Türkçe metin) → Türkçe
 const ALERJEN = [[/gluten|bugday|wheat|arpa|cavdar|barley|rye/, 'gluten'], [/milk|sut|laktoz|lactose/, 'süt'], [/egg|yumurta/, 'yumurta'], [/soy|soya/, 'soya'],
   [/peanut|yer fistigi|yerfistigi/, 'yer fıstığı'], [/nuts|findik|badem|ceviz|antep|fistik|kaju|hazelnut|almond/, 'sert kabuklu yemiş'], [/sesame|susam/, 'susam'],
@@ -157,7 +185,9 @@ const ALERJEN = [[/gluten|bugday|wheat|arpa|cavdar|barley|rye/, 'gluten'], [/mil
   [/mollus|yumusakca|midye/, 'yumuşakça'], [/lupin|aci bakla/, 'acı bakla']];
 const alerjenAd = (x) => { const y = sade(temizEtiket(x)); return ALERJEN.find(([r]) => r.test(y))?.[1] || temizEtiket(x); };
 const birlestir = (l) => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`);
-const YOK = (b) => `Bu ürünün içindekiler bilgisi henüz yok${b ? ` (${kisaAd(b)})` : ''}; uydurmak istemem.`;
+// Ürünün hiç içerik alanı yoksa "içindekiler bilgisi", bazı alanları varsa sorulan alanın adı söylenir
+const YOK = (b, alan = null) => `Bu ürünün ${alan && icerikVarMi(b) ? alan : 'içindekiler'} bilgisi henüz yok${b ? ` (${kisaAd(b)})` : ''}; uydurmak istemem.`;
+const ALAN_AD = { palm: 'palm yağı', gluten: 'gluten', laktoz: 'süt ve laktoz', vegan: 'vegan', tatlandirici: 'tatlandırıcı', alerjen: 'alerjen', islenmis: 'işlenme (NOVA)', nutriscore: 'Nutri-Score', katkilar: 'katkı' };
 const YOK_EK = 'Paketin arkasındaki içindekiler listesine bakarsan en doğru bilgiyi orada bulursun.';
 // Ürün içerik alanları: hangileri var
 export const ICERIK_ALANLARI = ['icindekiler', 'alerjenler', 'izEser', 'katkilar', 'nova', 'nutriscore', 'palmYagi', 'tatlandirici', 'vegan', 'glutensiz'];
@@ -165,24 +195,25 @@ export const icerikVarMi = (b) => !!b && ICERIK_ALANLARI.some((k) => b[k] != nul
 const NOVA = { 1: 'işlenmemiş ya da az işlenmiş yiyecek (birinci grup)', 2: 'mutfak malzemesi (ikinci grup: yağ, tuz, şeker gibi)', 3: 'işlenmiş gıda (üçüncü grup: peynir, ekmek, konserve gibi)', 4: 'ultra işlenmiş ürün (dördüncü grup)' };
 const NUTRI = { a: 'en dengeli grup', b: 'dengeli', c: 'orta', d: 'şeker, doymuş yağ ya da tuzu yüksekçe', e: 'şeker, doymuş yağ ya da tuzu yüksek' };
 const TATLANDIRICI_KOD = /^e(95\d|96\d|420|421)/;
-const HAYVANSAL = /(sut|peynir|yogurt|tereyag|krema|peynir alti|whey|kazein|laktoz|yumurta|(^| )bal( |$)|jelatin|e120|e904|karmin|et suyu|tavuk|dana|balik|ton baligi)/;
+const HAYVANSAL = /(sut|peynir|yogurt|tereyag|krema|peynir alti|whey|kazein|laktoz|yumurta|(^| )bal( |$)|jelatin|e120|e904|karmin|et suyu|tavuk|dana|balik|ton baligi|milk|whey|butter|cream|(^| )egg|honey|gelatin|casein|lactose)/;
 
+const katkiEtiket = (k, gorev = false) => (!k.x ? k.kod : `${k.kod} (${[k.x.ad, gorev || !k.x.ad ? k.x.gorev : null].filter(Boolean).join(', ')})`);
 function katkiListesi(b) {
   const l = liste(b.katkilar);
   if (!l) return null;
-  return l.map((k) => { const kod = katkiKodu(temizEtiket(k).replace(/ /g, '')); return { kod: kod ? kod.toUpperCase().replace(/([A-Z])$/, (c) => c.toLowerCase()) : temizEtiket(k), x: kod ? katkiBul(kod) : null }; });
+  return l.map((k) => { const kod = katkiKodu(temizEtiket(k).replace(/ /g, '')); return { kod: kod ? `E${kod.slice(1)}` : temizEtiket(k), x: kod ? katkiBul(kod) : null }; });
 }
 // Ürün içerik cevabı: soru türü × alan; yalnız etiket bilgisi kullanılır
 export function icerikCevabi(b, soru) {
   const ad = kisaAd(b);
   const ic = b.icindekiler ? String(b.icindekiler) : null;
   const icS = ic ? sade(ic) : '';
-  const al = liste(b.alerjenler)?.map(alerjenAd) || null;
+  const al = liste(b.alerjenler)?.filter((x) => !/(icermemektedir|icermez|yoktur)/.test(sade(x))).map(alerjenAd) || null;
   const iz = liste(b.izEser)?.map(alerjenAd) || null;
   const ka = katkiListesi(b);
   const adim = ['Sorunu okudum', `Ürünü buldum: ${b.ad}`];
   const sonuc = (metin, ek = []) => ({ metin, adimlar: [...adim, ...ek], kaynak: 'Ürünün etiketi (Open Food Facts); Türk Gıda Kodeksi Etiketleme Yönetmeliği (2017)' });
-  const yok = (ek = '') => ({ ...sonuc(`${YOK(b)} ${ek || YOK_EK}`, ['Etiket alanlarına baktım', 'Bu bilgi henüz yok']), yok: true });
+  const yok = (ek = '') => ({ ...sonuc(`${YOK(b, ALAN_AD[soru])} ${ek || YOK_EK}`, ['Etiket alanlarına baktım', 'Bu bilgi henüz yok']), yok: true });
   if (soru === 'icindekiler') {
     if (!ic && !al && !ka) return yok();
     const p = [];
@@ -194,21 +225,28 @@ export function icerikCevabi(b, soru) {
     }
     if (al?.length) p.push(`Alerjen olarak ${birlestir([...new Set(al)])} yazıyor.`);
     if (iz?.length) p.push(`İz miktarda ${birlestir([...new Set(iz)])} içerebilir.`);
-    if (ka?.length) p.push(`Katkı maddeleri: ${ka.slice(0, 6).map((k) => (k.x ? `${k.kod} (${k.x.ad})` : k.kod)).join(', ')}${ka.length > 6 ? ' ve diğerleri' : ''}.`);
+    if (ka?.length) p.push(`Katkı maddeleri: ${ka.slice(0, 6).map((k) => katkiEtiket(k)).join(', ')}${ka.length > 6 ? ' ve diğerleri' : ''}.`);
     return sonuc(p.join(' '), ['İçindekiler listesini okudum']);
   }
   if (soru === 'palm') {
-    let v = evet(b.palmYagi);
-    if (v == null && ic) v = /palm/.test(icS);
-    if (v == null) return yok();
+    // palmYagi: evet / hayır / bilinmiyor. Bilinmiyorsa içindekilerde "palm" aranır; türü yazılmamış "bitkisel yağ" varsa karar verilmez.
+    let v = evet(b.palmYagi), cikarim = false;
+    if (v == null && ic) {
+      if (/palm/.test(icS)) v = true;
+      else if (!/(bitkisel yag|vegetable oil|vegetable fat|bitkisel margarin)/.test(icS)) { v = false; cikarim = true; }
+    }
+    if (v == null) return yok(ic ? 'İçindekilerde türü yazılmamış bitkisel yağ var; palm olup olmadığını etiketten çıkaramıyorum.' : '');
     return sonuc(v ? `Etiket bilgisine göre ${ad} palm yağı içeriyor. Palm yağı doymuş yağı yüksek bir bitkisel yağdır; ara sıra yemek sorun değil, sık yiyorsan etiketteki doymuş yağa bakıp daha düşük olanı seçebilirsin.`
-      : `Etiket bilgisine göre ${ad} palm yağı içermiyor. Yine de toplam yağ ve doymuş yağ satırına bakmak iyi olur.`, ['Palm yağı alanına baktım']);
+      : cikarim ? `${ad} içindekiler listesinde palm yağı geçmiyor. Yine de toplam yağ ve doymuş yağ satırına bakmak iyi olur.`
+        : `Etiket bilgisine göre ${ad} palm yağı içermiyor. Yine de toplam yağ ve doymuş yağ satırına bakmak iyi olur.`, ['Palm yağı alanına baktım']);
   }
   if (soru === 'gluten') {
-    let v = evet(b.glutensiz);
-    if (v == null && al) v = !al.includes('gluten') && !(iz || []).includes('gluten') && (ic ? !/(bugday|arpa|cavdar|yulaf|irmik|bulgur)/.test(icS) : true);
+    // glutensiz alanı yalnız etikette "glutensiz" beyanı varsa dolu; yoksa alerjen ve içindekilerden çıkarım, beyan olmadığı söylenir
+    let v = evet(b.glutensiz), cikarim = false;
+    if (v == null && al) { v = !al.includes('gluten') && !(iz || []).includes('gluten') && (ic ? !/(bugday|arpa|cavdar|yulaf|irmik|bulgur|wheat|barley|rye|oat|malt)/.test(icS) : true); cikarim = true; }
     if (v == null) return yok('Çölyakın varsa paketteki "glutensiz" ibaresine bak; emin olmadığında doktoruna ya da diyetisyenine danış.');
-    return sonuc(v ? `Etiket bilgisine göre ${ad} glutensiz.${iz?.includes('gluten') ? ' Ama iz miktarda gluten içerebilir.' : ''} Çölyakın varsa paketteki "glutensiz" ibaresini ve iz uyarısını da kontrol et.`
+    if (cikarim && v) return sonuc(`${ad} alerjen listesinde gluten yazmıyor; ama pakette "glutensiz" beyanı yok.${iz?.includes('gluten') ? ' Ayrıca iz miktarda gluten içerebilir.' : ''} Çölyakın varsa yalnız "glutensiz" yazan ürünlere güven.`, ['Alerjen bilgisine baktım']);
+    return sonuc(v ? `Etiket bilgisine göre ${ad} glutensiz; üretici bunu pakette beyan etmiş.${iz?.includes('gluten') ? ' Ama iz miktarda gluten içerebilir.' : ''} Çölyakın varsa iz uyarısını da kontrol et.`
       : `Etiket bilgisine göre ${ad} gluten içeriyor (buğday, arpa, çavdar ya da yulaf). Çölyakın ya da gluten duyarlılığın yoksa bu bir sorun değil.`, ['Gluten bilgisine baktım']);
   }
   if (soru === 'laktoz') {
@@ -219,16 +257,21 @@ export function icerikCevabi(b, soru) {
       : `Etiket bilgisine göre ${ad} içinde süt yazmıyor.${izSut ? ' Ama iz miktarda süt içerebilir.' : ''} Süt alerjin varsa paketteki alerjen satırını yine kontrol et.`, ['Alerjen ve içindekiler bilgisine baktım']);
   }
   if (soru === 'vegan') {
-    let v = evet(b.vegan);
-    if (v == null && ic) v = !HAYVANSAL.test(icS) && !(ka || []).some((k) => /E120|E904/.test(k.kod));
+    // vegan alanı yalnız etikette beyan varsa dolu (true); yoksa içindekilerden çıkarım yapılır ve beyan olmadığı söylenir
+    let v = evet(b.vegan), cikarim = false;
+    if (v == null && ic) { v = !HAYVANSAL.test(icS) && !(ka || []).some((k) => /E120|E904/.test(k.kod)); cikarim = true; }
     if (v == null) return yok();
-    return sonuc(v ? `Etiket bilgisine göre ${ad} vegan; hayvansal içerik görünmüyor. Pakette vegan logosu varsa üretici de bunu beyan etmiştir.`
+    if (cikarim) {
+      return sonuc(v ? `${ad} içindekiler listesinde hayvansal bir içerik görünmüyor; ama pakette vegan beyanı yok. Emin olmak istersen vegan logosuna bak.`
+        : `${ad} vegan değil; içindekilerde süt, yumurta, bal, jelatin ya da hayvan kaynaklı bir katkı var.`, ['İçindekiler listesine baktım']);
+    }
+    return sonuc(v ? `Etiket bilgisine göre ${ad} vegan; üretici bunu pakette beyan etmiş.`
       : `Etiket bilgisine göre ${ad} vegan değil; içinde süt, yumurta, bal, jelatin ya da hayvan kaynaklı bir katkı var.`, ['Vegan bilgisine baktım']);
   }
   if (soru === 'tatlandirici') {
     let l = Array.isArray(b.tatlandirici) ? b.tatlandirici.map(temizEtiket) : null;
     let v = l ? l.length > 0 : evet(b.tatlandirici);
-    if (v == null && ka) { const t = ka.filter((k) => TATLANDIRICI_KOD.test(k.kod.toLowerCase())); v = t.length > 0; l = t.map((k) => (k.x ? `${k.kod} (${k.x.ad})` : k.kod)); }
+    if (v == null && ka) { const t = ka.filter((k) => TATLANDIRICI_KOD.test(k.kod.toLowerCase())); v = t.length > 0; l = t.map((k) => katkiEtiket(k)); }
     if (v == null && ic) v = /(aspartam|sukraloz|asesulfam|steviol|stevia|sakarin|siklamat|sorbitol|maltitol|ksilitol|eritritol)/.test(icS);
     if (v == null) return yok();
     return sonuc(v ? `Etiket bilgisine göre ${ad} tatlandırıcı içeriyor${l?.length ? `: ${birlestir(l)}` : ''}. İzinli tatlandırıcılar güvenlik değerlendirmesinden geçmiştir; tatlı tadına alışmamak için yine de ölçülü tüketmek iyi olur.`
@@ -254,7 +297,7 @@ export function icerikCevabi(b, soru) {
   if (soru === 'katkilar') {
     if (!ka) return ic ? sonuc(`${ad} için ayrı bir katkı listesi yok; içindekilerde E ile başlayan kodlar varsa onlar katkıdır. Bir kodu sorarsan ne işe yaradığını anlatırım.`, ['Katkı alanına baktım']) : yok();
     if (!ka.length) return sonuc(`Etiket bilgisine göre ${ad} katkı maddesi içermiyor.`, ['Katkı alanına baktım']);
-    return sonuc(`${ad} etiketinde ${sayi(ka.length)} katkı var: ${ka.slice(0, 6).map((k) => (k.x ? `${k.kod} (${k.x.ad}, ${k.x.gorev})` : k.kod)).join('; ')}${ka.length > 6 ? ' ve diğerleri' : ''}. Hepsi onaydan geçmiş katkılardır; bir kodu ayrıca sorabilirsin.`, ['Katkı listesini okudum']);
+    return sonuc(`${ad} etiketinde ${sayi(ka.length)} katkı var: ${ka.slice(0, 6).map((k) => katkiEtiket(k, true)).join('; ')}${ka.length > 6 ? ' ve diğerleri' : ''}. Hepsi onaydan geçmiş katkılardır; bir kodu ayrıca sorabilirsin.`, ['Katkı listesini okudum']);
   }
   return yok();
 }
@@ -281,16 +324,20 @@ export function icerikNiyeti(n, baglam = {}) {
   const x = SORU.find(([, r]) => r.test(n));
   if (!x) return null;
   const soru = x[0];
-  // Değer sorusu ("Harras Laktozsuz Kefir kaç kalori", "glutensiz granola proteini") ürün kataloğunda kalır
-  if (/(^| )(kalori|kalorisi|kcal|protein|proteini|seker|sekeri|lif|lifi|tuz|tuzu|gram|ekle|oner|yerine|hangisi|daha)( |$)/.test(n)) return null;
-  if (/(^| )kac( |$)/.test(n) && !['nutriscore', 'islenmis'].includes(soru)) return null;
   const kalan = n.replace(SOZ, ' ').replace(/\s+/g, ' ').trim();
-  let b = null;
+  let b = null, adaylar = null;
   if (kalan && kalan.split(' ').some((w) => w.length >= 3)) {
     const u = urunBul(kalan);
     if (u?.b && u.guclu) b = u.b;
-    else if (u?.adaylar?.length) return { tur: 'sec', soru, adaylar: u.adaylar };
+    else if (u?.adaylar?.length) adaylar = u.adaylar;
   }
+  // Değer sorusu ("Harras Laktozsuz Kefir kaç kalori", "glutensiz granola proteini") ürün kataloğunda kalır. Ürünün kendi
+  // adındaki sözler ("Pınar Protein Çilek") sayılmaz.
+  const adSoz = new Set(b ? sade(`${b.marka || ''} ${b.ad}`).split(' ') : []);
+  const disi = n.split(' ').filter((w) => !adSoz.has(w)).join(' ');
+  if (/(^| )(kalori|kalorisi|kcal|protein|proteini|seker|sekeri|lif|lifi|tuz|tuzu|gram|ekle|oner|yerine|hangisi|daha)( |$)/.test(disi)) return null;
+  if (/(^| )kac( |$)/.test(disi) && !['nutriscore', 'islenmis'].includes(soru)) return null;
+  if (adaylar) return { tur: 'sec', soru, adaylar };
   // Son ürün yalnız ürüne dair soruda: "palm yağı zararlı mı", "glutensiz ne demek" genel bilgidir
   const genel = /(^| )(nedir|ne demek|zararli|zararlimi|saglikli|faydali|nasil|neden|niye|onemli|gerekli|beslenmeli)( |$)/.test(n);
   const son = baglam.besin && !genel ? FOODS.find((f) => f.id === baglam.besin && f.marka) : null;

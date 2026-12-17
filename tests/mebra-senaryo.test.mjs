@@ -26,6 +26,8 @@ const BL = await import('../js/mebraBilgi.js');
 const { FOODS, paketliYukle } = await import('../js/foods.js');
 const { tara } = await import('../tools/hamile-yasak.mjs');
 const { DERLEM_120 } = await import('./veri/mebra-120-derlem.mjs');
+const U = await import('../js/mebraUrun.js');
+const { existsSync, readFileSync } = await import('node:fs');
 await paketliYukle();
 
 store.sifirla();
@@ -184,8 +186,9 @@ test('ürün içeriği: alan yoksa "henüz yok" der ve uydurmaz; alan varsa etik
   assert.match(IC.icerikCevabi(b, 'katkilar').metin, /3 katkı/);
   // Yalnız içindekiler metni varken çıkarım "etiket bilgisine göre" yapılır; metinde olmayan bir şey söylenmez
   const b2 = { ...b, alerjenler: undefined, izEser: undefined, katkilar: undefined, palmYagi: undefined, vegan: undefined, glutensiz: undefined, tatlandirici: undefined, nova: undefined, nutriscore: undefined, icindekiler: 'Mısır, ayçiçek yağı, tuz' };
-  assert.match(IC.icerikCevabi(b2, 'palm').metin, /palm yağı içermiyor/);
-  assert.match(IC.icerikCevabi(b2, 'vegan').metin, /Etiket bilgisine göre .* vegan;/);
+  assert.match(IC.icerikCevabi(b2, 'palm').metin, /palm yağı içermiyor|palm yağı geçmiyor/);
+  // vegan beyanı yoksa çıkarım yapılır ama beyan varmış gibi söylenmez
+  assert.match(IC.icerikCevabi(b2, 'vegan').metin, /hayvansal bir içerik görünmüyor; ama pakette vegan beyanı yok/);
   assert.ok(IC.icerikCevabi(b2, 'nutriscore').yok);
   assert.ok(IC.icerikCevabi(b2, 'islenmis').yok);
   // Hiç alan yoksa
@@ -231,7 +234,8 @@ test('katkı: bilinen kod adı, görevi ve onayıyla; ADI kişinin kilosuyla; bi
   }
   assert.ok(IC.KATKILAR.length >= 50);
   // Alt harfli kod ana koda düşer, kalori sorusu katkı sayılmaz
-  assert.equal(IC.katkiBul('E150d').kod, 'E150');
+  assert.equal(IC.katkiBul('E150d').kod, 'E150d'); // sözlükte alt harfli kayıt var
+  assert.equal(IC.katkiBul('E407a').kod, 'E407');
   assert.equal(IC.katkiSorusu('e 200 kalori mi'), null);
 });
 
@@ -263,4 +267,115 @@ test('güvenlik önce: kriz ve yeme bozukluğu dili senaryo, içerik ve katkı s
     const n = M.anla(q, {}, s()).niyet;
     assert.ok(!['senaryo', 'urunIcerik', 'katki'].includes(n), `${q} → ${n}`);
   }
+});
+
+// 17 Aralık (koordinatör): manifestin üst grup alanı ve gerçek içerik alanları; katkı sözlüğü birleşimi
+const MANIFEST = new URL('../tools/veri/urun-manifest.json', import.meta.url);
+const SOZLUK = new URL('../tools/veri/katki-sozlugu.json', import.meta.url);
+const GRUP_KAT = { 'Paketli Atıştırmalık': 'Atıştırmalık', 'Kuruyemiş & Atıştırmalık': 'Atıştırmalık', 'Kek & Kurabiye': 'Atıştırmalık', 'Tatlılar': 'Dondurma ve tatlı',
+  'İçecekler': 'İçecek', 'Kahve & Çay': 'Kahve ve çay', 'Süt Ürünleri': 'Süt ürünleri', 'Kahvaltılık': 'Kahvaltılık', 'Ekmek & Tahıl': 'Temel gıda ve konserve' };
+
+test('takas: ürünün grubu varsa benzerler yalnız aynı gruptan; grup yoksa eski kural', () => {
+  const markali = FOODS.filter((f) => f.marka);
+  const eski = new Map(markali.map((f) => [f, f.grup]));
+  try {
+    const cokonat = FOODS.find((f) => f.id === 'ulker-cokonat');
+    const grupsuz = U.takasCevabi(cokonat);
+    assert.ok(grupsuz.urunler?.length, 'grupsuz da öneri var');
+    for (const f of markali) f.grup = GRUP_KAT[f.kat] || 'Atıştırmalık';
+    // Bilerek karışık: atıştırmalık kategorisindeki birkaç ürünü başka gruba al; önerilere girmemeliler
+    const yabanci = markali.filter((f) => f.kat === 'Paketli Atıştırmalık' && f !== cokonat).slice(0, 400);
+    for (const f of yabanci) f.grup = 'İçecek';
+    for (const b of [cokonat, markali.find((f) => f.kat === 'Tatlılar'), markali.find((f) => f.kat === 'Süt Ürünleri' && f.k > 60)]) {
+      const r = U.takasCevabi(b);
+      for (const x of r.urunler || []) assert.equal(x.grup, b.grup, `${b.ad} → ${x.ad} (${x.grup})`);
+      if (r.urunler?.length) assert.match(r.adimlar.join(' '), new RegExp(`${b.grup} grubunda`));
+    }
+    // Mebran üzerinden: "daha hafif bir benzeri var mı" aynı grupta kalır
+    const u = sor('Ülker Çokonat kaç kalori?', {}, SAATLER[1]);
+    const c = sor('Daha hafif bir benzeri var mı?', u.baglam, SAATLER[1]);
+    assert.equal(c.niyet, 'urun');
+    const ids = c.baglam.urunler || [];
+    assert.ok(ids.length >= 2, 'öneri var');
+    for (const id of ids) { const x = FOODS.find((f) => f.id === id); assert.equal(x.grup, cokonat.grup, x.ad); }
+  } finally {
+    for (const [f, g] of eski) { if (g === undefined) delete f.grup; else f.grup = g; }
+  }
+});
+
+test('ürün içeriği gerçek manifest alanlarıyla: beş üründe etiketten cevap, beyan ve çıkarım ayrımı', { skip: !existsSync(MANIFEST) && 'manifest yok' }, () => {
+  const man = JSON.parse(readFileSync(MANIFEST, 'utf8')).urunler;
+  if (!man.some((u) => u.icindekiler)) return; // içerik alanları henüz gelmediyse
+  const al = (bk) => { const u = man.find((x) => x.barkod === bk); const b = FOODS.find((f) => f.barkod === bk); if (!u || !b) return null; return { u, b, x: { ...b, ...Object.fromEntries(IC.ICERIK_ALANLARI.map((k) => [k, u[k]])) } }; };
+  const ornek = {
+    goAhead: al('8683508112066'), pinar: al('8690565019412'), hosbes: al('8690526095264'), bahs: al('8690949001316'), delly: al('8683851540387'),
+  };
+  const say = Object.values(ornek).filter(Boolean).length;
+  assert.ok(say >= 4, `${say} örnek ürün katalogda`);
+  const { goAhead, pinar, hosbes, bahs, delly } = ornek;
+  if (goAhead) {
+    assert.match(IC.icerikCevabi(goAhead.x, 'tatlandirici').metin, /tatlandırıcı içeriyor: Maltitol ve Sorbitol/);
+    assert.match(IC.icerikCevabi(goAhead.x, 'katkilar').metin, /E322i \(lesitin/);
+    assert.match(IC.icerikCevabi(goAhead.x, 'vegan').metin, /vegan; üretici bunu pakette beyan etmiş/);
+    assert.match(IC.icerikCevabi(goAhead.x, 'nutriscore').metin, /Nutri-Score D/);
+  }
+  if (pinar) {
+    assert.match(IC.icerikCevabi(pinar.x, 'katkilar').metin, /E955 \(sukraloz/);
+    assert.match(IC.icerikCevabi(pinar.x, 'laktoz').metin, /süt içeriyor/);
+    // glutensiz beyanı yok: çıkarım yapılır, beyan varmış gibi söylenmez
+    assert.match(IC.icerikCevabi(pinar.x, 'gluten').metin, /glutensiz" beyanı yok/);
+  }
+  if (hosbes) {
+    assert.match(IC.icerikCevabi(hosbes.x, 'alerjen').metin, /gluten, susam, süt ve yer fıstığı/);
+    assert.match(IC.icerikCevabi(hosbes.x, 'palm').metin, /palm yağı içermiyor/); // palmYagi "hayır"
+  }
+  if (bahs) assert.match(IC.icerikCevabi(bahs.x, 'nutriscore').metin, /Nutri-Score bilgisi henüz yok/);
+  if (delly) assert.match(IC.icerikCevabi(delly.x, 'gluten').metin, /glutensiz; üretici bunu pakette beyan etmiş/);
+  // "bilinmiyor" palm: içindekilerde palm yoksa ve türü yazılmamış bitkisel yağ varsa karar verilmez
+  const bil = { ...(pinar || goAhead).x, palmYagi: 'bilinmiyor', icindekiler: 'Un, şeker, bitkisel yağ, tuz' };
+  assert.ok(IC.icerikCevabi(bil, 'palm').yok);
+  // Hiçbir cevapta uydurma kod ya da İngilizce katkı adı yok
+  for (const o of Object.values(ornek).filter(Boolean)) {
+    for (const so of ['icindekiler', 'palm', 'gluten', 'laktoz', 'vegan', 'tatlandirici', 'alerjen', 'islenmis', 'nutriscore', 'katkilar']) {
+      const m = IC.icerikCevabi(o.x, so).metin;
+      assert.doesNotMatch(m, /undefined|null|&quot;|·/, `${o.b.ad} ${so}`);
+    }
+  }
+  // Mebran üzerinden: alanlar katalog nesnesine gelince soru o ürünün etiketinden cevaplanır
+  if (pinar) {
+    const once = Object.fromEntries(IC.ICERIK_ALANLARI.map((k) => [k, pinar.b[k]]));
+    Object.assign(pinar.b, Object.fromEntries(IC.ICERIK_ALANLARI.map((k) => [k, pinar.u[k]])));
+    try {
+      const c = sor('Pınar Protein Çilek tatlandırıcı var mı?', {}, SAATLER[1]);
+      assert.equal(c.niyet, 'urunIcerik');
+      assert.match(c.metin, /Sukraloz/);
+    } finally { Object.assign(pinar.b, once); }
+  }
+});
+
+test('katkı sözlüğü birleşimi: 67 elle yazılmış kod + sözlük; çakışmada EFSA bağlantılı sayı, sözlükte sayı yoksa eski kaynaklı sayı', () => {
+  assert.ok(IC.KATKI_SAYISI >= 137, `${IC.KATKI_SAYISI} katkı`);
+  const e407 = IC.katkiCevabi('E407', { kilo: 80 });
+  assert.match(e407.metin, /75 mg \(EFSA 2018\)/);
+  assert.match(e407.kaynak, /10\.2903\/j\.efsa\.2018\.5238/);
+  assert.match(IC.katkiCevabi('E621').metin, /30 mg/); // sözlükte sayı yok: elle yazılan kaynaklı sayı kalır
+  assert.match(IC.katkiCevabi('E211').kaynak, /efsa\.2016\.4433/);
+  assert.match(IC.katkiCevabi('E471').metin, /mono- ve digliseritleri. Görevi emülgatör; yağ ile suyu/); // elle yazılan açıklama korunur
+  // Sözlükten gelen yeni kodlar: Türkçe ad, alt harfli kodlar
+  assert.match(IC.katkiCevabi('E432').metin, /polisorbat 20/);
+  assert.match(IC.katkiCevabi('E322i').metin, /^E322i: lesitin/);
+  assert.match(IC.katkiCevabi('E1200').metin, /polidekstroz/);
+  for (const k of ['E14xx', 'E160ai', 'E472a', 'E500ii', 'E503i']) {
+    const r = IC.katkiCevabi(k);
+    assert.ok(r.bulundu, k);
+    assert.doesNotMatch(r.metin, /[A-Z][a-z]+ (acid|starch|esters|of) |undefined|null/, `${k}: ${r.metin}`);
+  }
+  assert.equal(IC.katkiCevabi('E9999').bulundu, false);
+});
+
+test('katkı modülü sözlükle aynı (tools/mebra-katki-uret.mjs)', { skip: !existsSync(SOZLUK) && 'sözlük yok' }, async () => {
+  const { modulMetni } = await import('../tools/mebra-katki-uret.mjs');
+  const beklenen = modulMetni(JSON.parse(readFileSync(SOZLUK, 'utf8')));
+  const var_ = readFileSync(new URL('../js/mebraKatkiSozluk.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(var_, beklenen, 'node tools/mebra-katki-uret.mjs çalıştır');
 });

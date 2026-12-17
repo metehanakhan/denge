@@ -359,13 +359,21 @@ export function takasCevabi(b, { doyurucu = false } = {}) {
   const x0 = liste.find((x) => x.b === b);
   const tur = TURLER.find((t) => t.urun && t.urun.test(x0?.sa || '')) || TURLER.find((t) => t.kat?.includes(b.kat) && t.ad !== 'atıştırmalık') || null;
   const mk0 = miktar(b, ''), d0 = deger(b, mk0.g);
-  let l = aday(tur).filter((x) => x.b !== b && sade(x.b.marka) + sade(kisaAd(x.b)) !== sade(b.marka) + sade(kisaAd(b))).map((x) => { const mk = miktar(x.b, ''); return { b: x.b, mk, d: deger(x.b, mk.g) }; });
+  // 17 Aralık (koordinatör): manifestte üst grup varsa (Atıştırmalık, Dondurma ve tatlı, İçecek...) benzerler yalnız aynı gruptan;
+  // grup yoksa eski tür ve kategori kuralı. Türle hiç aday çıkmazsa grubun tamamına bakılır.
+  const ayni = (x) => x.b !== b && sade(x.b.marka) + sade(kisaAd(x.b)) !== sade(b.marka) + sade(kisaAd(b));
+  let havuz = aday(tur);
+  if (b.grup) {
+    havuz = havuz.filter((x) => x.b.grup === b.grup);
+    if (!havuz.some(ayni)) havuz = liste.filter((x) => x.b.grup === b.grup && x.b.k > 0 && !/(^| )(tozu|toz|powder|sos|sosu|surup|ezmesi|kremasi|krem)( |$)/.test(x.sa));
+  }
+  let l = havuz.filter(ayni).map((x) => { const mk = miktar(x.b, ''); return { b: x.b, mk, d: deger(x.b, mk.g) }; });
   l = doyurucu
     ? l.filter((x) => doyurma(x.d) > doyurma(d0) * 1.2 && x.d.k <= d0.k * 1.15).sort((a, c) => doyurma(c.d) - doyurma(a.d))
     : l.filter((x) => x.d.k <= d0.k * 0.85 && x.d.k >= 40 && doyurma(x.d) >= doyurma(d0) * 0.8).sort((a, c) => doyurma(c.d) - doyurma(a.d) || a.d.k - c.d.k);
   const gor = new Set();
   const sec = l.filter((x) => { const k = sade(kisaAd(x.b)).replace(/\d+ ?(g|ml)/g, '').trim(); if (gor.has(k)) return false; gor.add(k); return true; }).slice(0, 3);
-  const adimlar = [`${b.ad}: ${mk0.ad} ${kcal(d0.k)}`, `${tur ? tur.ad : b.kat} türünde benzerlere baktım`, doyurucu ? 'Protein ve lifi daha yüksek olanları seçtim' : 'Daha hafif ve tok tutanları seçtim'];
+  const adimlar = [`${b.ad}: ${mk0.ad} ${kcal(d0.k)}`, b.grup ? `${b.grup} grubunda benzerlere baktım` : `${tur ? tur.ad : b.kat} türünde benzerlere baktım`, doyurucu ? 'Protein ve lifi daha yüksek olanları seçtim' : 'Daha hafif ve tok tutanları seçtim'];
   if (!sec.length) return { metin: `${kisaAd(b)}, ${mk0.ad}: ${kcal(d0.k)}. Aynı türde belirgin ${doyurucu ? 'daha doyurucu' : 'daha hafif'} bir ürün bulamadım; porsiyonu küçültmek ya da yanına bir bardak ayran eklemek de işe yarar.`, adimlar, ciplar: ['Atıştırmalık nasıl seçilir?'] };
   return {
     metin: `${kisaAd(b)}, ${mk0.ad}: ${kcal(d0.k)}. Canın çektiyse o da olur; benzer ${doyurucu ? 've daha doyurucu' : 've daha hafif'} seçenekler: ${sec.map((x) => urunSatiri(x.b, x.mk, x.d)).join('; ')}.`,
