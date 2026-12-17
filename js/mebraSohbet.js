@@ -337,6 +337,15 @@ const GUN_PLAN = /(bugunu planla|bugunumu planla|bugun icin plan|bugunun plani|b
 const SPOR_PLAN = /((spor|antrenman|idman|egzersiz) (gunu|gunume|gunu icin|gunune)|(spor|antrenman|idman)(a)? gore|spor yapacagim gun|antrenman yapacagim gun|spor gunu|maca gidecegim gun)( .*)?(plan|menu|ne yesem|beslen|planla)/;
 // Yalnız açık "dengele" isteği: "Akşam dışarıda yiyeceğim" tek başına dışarıda yemek niyetinde (mekân sorulur) kalır
 const DISARI_DENGE = /(gunu|gunumu|bugunu) (nasil )?(dengele|dengelerim|dengeleyelim)|disarida (yiyecegim|yiyecegiz|yemek yiyecegim)( icin)? (gunu|gunumu) (planla|dengele)/;
+// Kıyafet: "Ne giysem?" (beden sorusu "ne giymeliyim" beden motorunda kalır) nereye diye sorar; ipucu ve beden çipleri
+const KIYAFET = /(^| )(ne giysem|ne giyeyim|ne giyinsem|nasil giyinsem|nasil giyineyim|kombin oner|kombin yap|kombin oner misin|ne giysem acaba)( |$)/;
+const KIYAFET_YER = [['is', /(^| )(ise|is icin|ofise|toplantiya|is)( |$)/], ['spor', /(spor|salona|kosuya|yuruyuse|antrenmana)/], ['davet', /(davet|dugun|nisan|kina|aksam yemegine|kutlama|parti)/], ['gunluk', /(gunluk|gezmeye|disari|alisverise|okula|gunluk hayat|her gun)/]];
+const KIYAFET_CEVAP = {
+  is: 'İş için üstte omuz dikişi omzuna oturan, belden hafif rahat bir kalıp hem düzgün durur hem gün boyu sıkmaz. Pantolonda kalçanın rahat olmasına bak; bedenin değişirken kemerle ayarlanabilen modeller işini kolaylaştırır. Bedenini markaya göre bulmamı ister misin?',
+  spor: 'Spor için ter tutmayan, nefes alan kumaşlar ve hareketi kısıtlamayan bir kalıp seç. En önemli parça ayakkabıdır; akşamüstü ayağın biraz şişmişken dene. Hangi markada bedenine bakalım?',
+  davet: 'Davette en çok üzerinde rahat hissettiğin parça işe yarar; omuzdan ve göğüsten oturan, belden ayarlanabilen modeller bedenin değişse de uzun süre giyilir. Yeni bir şey alacaksan bedenini ölçülerine göre bulayım mı?',
+  gunluk: 'Günlük için katmanlı giyinmek sıcakta da soğukta da kolaylık sağlar; aşırı dar yerine bir tık rahat kalıplar daha uzun giyilir. Hava durumunu göremiyorum; pencereden bakıp bir katman eklemek en kolayı. Bedenine bakmamı ister misin?',
+};
 const ZAMAN_CEVAP = [['sabah', /(sabah|erken)/], ['ogle', /(ogle|oglen|gun ortasi)/], ['aksam', /(aksam|gece|is cikisi)/]];
 
 export function sohbetNiyeti(n, baglam = {}, { kayit = false } = {}) {
@@ -360,6 +369,10 @@ export function sohbetNiyeti(n, baglam = {}, { kayit = false } = {}) {
   if (TANIT.test(n)) return { niyet: 'ekranAnlat', akis: { tip: 'tanit' } };
   if (TUR_AT.test(n)) return { niyet: 'tur', akis: { tip: 'tur', ekran: baglam.ekran || 'bugun' } };
   if (BANA_GOSTER.test(n)) return { niyet: 'tur', akis: { tip: 'tur', ekran: baglam.turEkran || null, sor: !baglam.turEkran } };
+  if (KIYAFET.test(n)) {
+    const y = KIYAFET_YER.find(([, r]) => r.test(n));
+    return { niyet: 'sohbetEk', akis: y ? { tip: 'kiyafet', yer: y[0] } : { tip: 'kiyafetSor' } };
+  }
   if (NE_YESEM.test(n) && !OGUN_CEVAP.some(([, r]) => r.test(n))) return { niyet: 'tarifOner', akis: { tip: 'ogunSor' } };
   if (KILO_VEREMIYORUM.test(n) && !kayit) return { niyet: 'durgunluk', akis: { tip: 'plato', adim: 0, c: {} } };
   if (HAFTALIK_GOR.test(n)) return { niyet: 'menuGorusme', akis: { tip: 'menuGoster' } };
@@ -430,6 +443,10 @@ function akisDevam(ak, n, { kayit }) {
     if (e) return { niyet: 'ekranAnlat', akis: { tip: 'ekran', ekran: { bugun: 'bugun', ogunler: 'ogunler', ogun: 'ogunler', ilerleme: 'ilerleme-ozet', olcum: 'olcum', olcu: 'olcum' }[e] } };
   }
   if (ak.tip === 'goster' && BANA_GOSTER.test(n)) return { niyet: 'tur', akis: { tip: 'tur', ekran: ak.ekran } };
+  if (ak.tip === 'kiyafetSor' && n.split(' ').length <= 4) {
+    const y = KIYAFET_YER.find(([, r]) => r.test(n));
+    if (y) return { niyet: 'sohbetEk', akis: { tip: 'kiyafet', yer: y[0] } };
+  }
   if (ak.tip === 'sporSor') {
     const z = ZAMAN_CEVAP.find(([, r]) => r.test(n));
     if (z && n.split(' ').length <= 4) return { niyet: 'gunPlan', akis: { tip: 'spor', zaman: z[0] } };
@@ -447,6 +464,8 @@ export function akisCevabi(s, a, X) {
   const ak = a.akis;
   const kayit = !!X.gun(0).kayit;
   if (ak.tip === 'sohbet') return sohbetCevabi(ak.tur, X);
+  if (ak.tip === 'kiyafetSor') return C('Nereye giyineceksin? Ona göre söyleyeyim.', { adimlar: ['Ne giyeceğini sorduğunu anladım', 'Önce nereye gideceğini soruyorum'], ciplar: ['İşe', 'Spora', 'Davete', 'Günlük'], akis: { tip: 'kiyafetSor' } });
+  if (ak.tip === 'kiyafet') return C(KIYAFET_CEVAP[ak.yer], { adimlar: ['Nereye giyineceğini aldım', 'Kalıp ve rahatlık ipucu seçtim'], ciplar: ['Bedenim ne?', 'Hangi beden alayım?', 'Ne zaman küçülürüm?'] });
   if (ak.tip === 'ekran') return ekranCevabi(ak.ekran, X, { kayit });
   if (ak.tip === 'buEkran') {
     if (ak.ekran && EKRANLAR[ak.ekran]) return ekranCevabi(ak.ekran, X, { kayit });

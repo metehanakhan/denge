@@ -42,6 +42,8 @@ export const DERLEM_122 = {
     ['Yarın için menü', 'yarinMenu', 'yarinMenu'], ['yarin icin menu', 'yarinMenu', 'yarinMenu'], ['yarının menüsü', 'yarinMenu', 'yarinMenu'],
   ],
   gundelik122: [
+    ['Ne giysem?', 'sohbetEk', 'kiyafetSor'], ['ne giysem', 'sohbetEk', 'kiyafetSor'], ['bugün ne giyeyim', 'sohbetEk', 'kiyafetSor'], ['bi kombin öner', 'sohbetEk', 'kiyafetSor'],
+    ['Düğüne ne giysem?', 'sohbetEk', 'kiyafet'], ['ise ne giyeyim', 'sohbetEk', 'kiyafet'], ['spora ne giysem', 'sohbetEk', 'kiyafet'],
     ['Kilo verince beden ne zaman düşer?', 'takvim', 'takvim'], ['kilo verince beden ne zaman duser', 'takvim', 'takvim'], ['kaç kilo verince bir beden düşer', 'takvim', 'takvim'], ['bedenim ne zmn düşer', 'takvim', 'takvim'],
     ['Hangi beden alayım?', 'magaza', 'magaza'], ['hangi beden alayim', 'magaza', 'magaza'], ['hangi bedeni alayım', 'magaza', 'magaza'],
     ['Pantolonum bol geldi', 'geriBildirim', 'geriBildirim'], ['pantolonum bol geldi', 'geriBildirim', 'geriBildirim'], ['pantolon bol geldi ya', 'geriBildirim', 'geriBildirim'],

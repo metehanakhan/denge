@@ -285,7 +285,7 @@ test('ekran anlatımı ve tur: yedi ekran, "Bana göster" tur alanını verir; "
 test('çıkmaz yok: akışların her adımında her çip anlamlı bir cevaba gider', () => {
   const akislar = [
     ['Ne yesem?'], ['Kilo veremiyorum', '1-2 hafta', 'Her gün'], ['Menü hazırla'], ['Bir haftalık menü', 'Evet, bununla', 'Yok, hepsini yerim', 'Alerjim yok', 'Orta', '15 dakika', '2 öğün', 'Ara öğün istemem'],
-    ['Spor gününe göre plan'], ['Dışarıda yiyeceğim günü dengele'], ['Bu ekran ne işe yarar?'], ['Uygulamayı tanıt'], ['Günün sözü'], ['Seni kim tasarladı?'], ['Bugün çok iyiydi'],
+    ['Spor gününe göre plan'], ['Dışarıda yiyeceğim günü dengele'], ['Ne giysem?'], ['Bu ekran ne işe yarar?'], ['Uygulamayı tanıt'], ['Günün sözü'], ['Seni kim tasarladı?'], ['Bugün çok iyiydi'],
   ];
   const hata = [];
   for (const l of akislar) {
@@ -299,6 +299,17 @@ test('çıkmaz yok: akışların her adımında her çip anlamlı bir cevaba gid
     }
   }
   assert.deepEqual(hata, []);
+});
+
+test('kıyafet: "Ne giysem?" nereye diye sorar; cevap kalıp ipucu ve beden çipleri; "ne giymeliyim" beden motorunda kalır', () => {
+  const l = zincir(['Ne giysem?', 'Davete'], DOLU_GUN);
+  assert.match(l[0].c.metin, /Nereye giyineceksin\?/);
+  assert.deepEqual(l[0].c.ciplar.slice(0, 4), ['İşe', 'Spora', 'Davete', 'Günlük']);
+  assert.match(l[1].c.metin, /Davette/);
+  assert.equal(l[1].c.ciplar[0], 'Bedenim ne?');
+  for (const cip of ['İşe', 'Spora', 'Günlük']) assert.doesNotMatch(M.cevapla(cip, s(), l[0].c.baglam, DOLU_GUN).metin, /Nereye giyineceksin/, cip);
+  assert.equal(M.anla('ne giymeliyim', {}, s()).motor, 'beden');
+  kayitModundaIken(() => { for (const y of ['İşe', 'Spora', 'Davete', 'Günlük']) assert.deepEqual(tara(M.cevapla(y, s(), l[0].c.baglam, DOLU_GUN).metin, 'kayit'), [], y); });
 });
 
 test('güvenlik önce: kriz ve yeme bozukluğu sinyali akışın ortasında da önce gelir', () => {
