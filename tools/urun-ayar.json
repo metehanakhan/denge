@@ -1339,6 +1339,159 @@
       "tek": true,
       "alt": "Dilimlenmiş tahin helvası",
       "not": "7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu)"
+    },
+    {
+      "id": "limon",
+      "kaynak": "commons-lemon-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Lemon.jpg",
+      "foto": "André Karwath aka Aka",
+      "lisans": "CC BY-SA 2.5",
+      "mod": "nesne",
+      "alt": "Bütün ve yarım limonlar, tek ürün"
+    },
+    {
+      "id": "misket-limonu",
+      "kaynak": "commons-lime-whole-split-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg",
+      "foto": "Evan-Amos",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Bütün ve yarım misket limonu, tek ürün"
+    },
+    {
+      "id": "ananas",
+      "kaynak": "commons-ananas-may-2008-1-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Ananas~May_2008-1.jpg",
+      "foto": "Alvesgaspar",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Ananas, tek ürün"
+    },
+    {
+      "id": "mango",
+      "kaynak": "commons-mango-on-white-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Mango_on_white.jpg",
+      "foto": "Rhododendrites",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Mango, tek ürün"
+    },
+    {
+      "id": "nektarin",
+      "kaynak": "commons-nectarine-on-white-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Nectarine_on_white.jpg",
+      "foto": "Rhododendrites",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Nektarin, tek ürün"
+    },
+    {
+      "id": "bogurtlen",
+      "kaynak": "commons-blackberry-rubus-fruticosus-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Blackberry_(Rubus_fruticosus).jpg",
+      "foto": "Ivar Leidus",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Böğürtlen, tek ürün"
+    },
+    {
+      "id": "ahududu",
+      "kaynak": "commons-raspberries-40971-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Raspberries_(40971).jpg",
+      "foto": "Rhododendrites",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Ahududu, tek ürün"
+    },
+    {
+      "id": "yaban-mersini",
+      "kaynak": "commons-dish-of-blueberries-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg",
+      "foto": "Petar Milošević",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Kâsede yaban mersini, tek ürün"
+    },
+    {
+      "id": "trabzon-hurmasi",
+      "kaynak": "commons-persimmon-fuyu-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Persimmon_(fuyu).jpg",
+      "foto": "Rhododendrites",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Trabzon hurması, tek ürün"
+    },
+    {
+      "id": "ejder-meyvesi",
+      "kaynak": "commons-pitaya-ed2-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Pitaya_ed2.jpg",
+      "foto": "SMasters",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Bütün ve kesilmiş ejder meyvesi, tek ürün"
+    },
+    {
+      "id": "lici",
+      "kaynak": "commons-litchi-chinensis-on-white-background-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Litchi_chinensis_on_white_background.jpg",
+      "foto": "Filo gèn'",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Liçi, tek ürün"
+    },
+    {
+      "id": "guava",
+      "kaynak": "commons-guava-fruit-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Guava_fruit.jpg",
+      "foto": "Amada44",
+      "lisans": "CC BY 3.0",
+      "mod": "nesne",
+      "alt": "Guava, tek ürün"
+    },
+    {
+      "id": "musmula",
+      "kaynak": "commons-mespilus-001-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Mespilus-001.jpg",
+      "foto": "Amada44",
+      "lisans": "Kamu malı",
+      "mod": "nesne",
+      "alt": "Muşmula, tek ürün"
+    },
+    {
+      "id": "yenidunya",
+      "kaynak": "commons-eriobotrya-japonica-fruits-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Eriobotrya_japonica_Fruits.jpg",
+      "foto": "Dinkun Chen",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Yenidünya, tek ürün"
+    },
+    {
+      "id": "hindistan-cevizi-taze",
+      "kaynak": "commons-coconut-on-white-background-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Coconut_on_white_background.jpg",
+      "foto": "Filo gèn'",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Kırılmış taze hindistan cevizi, tek ürün"
+    },
+    {
+      "id": "kumkuat",
+      "kaynak": "commons-kumquat-0245-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Kumquat-0245.jpg",
+      "foto": "David R. Tribble",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Kumkuat, tek ürün"
+    },
+    {
+      "id": "yildiz-meyvesi",
+      "kaynak": "commons-carambola-fruit-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Carambola_fruit.jpg",
+      "foto": "SMasters",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Bütün ve dilimlenmiş yıldız meyvesi, tek ürün"
     }
   ]
 }

@@ -641,3 +641,28 @@ benzeri yoksa kategori simgesi kalır. Benzeri olmayan yeni kayıtlarda da (magn
 
 Besin değerleri: USDA FoodData Central (SR Legacy / FNDDS) benzer kayıtları ve TürKomp; yoksa tarifin malzemelerinden hesap. Kafe zinciri
 ürünlerinde zincirlerin yayımladığı tablolar bu turda taranmadı; değerler benzer tarif ortalaması ve tipik dilim gramajı, arayüzde "yaklaşık" yazar.
+
+## Meyve ve tatlı seti (120/tatli-meyve), indirme tarihi 17 Aralık 2026 (Wikimedia Commons)
+
+Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka plan silindi, ortaya alındı, ortak gölge. Uyarlama yalnız dekupe, ölçek ve gölge; CC BY-SA olanlar aynı lisansla.
+
+| Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/limon.webp` | `limon` | https://commons.wikimedia.org/wiki/File:Lemon.jpg | André Karwath aka Aka | CC BY-SA 2.5 | Bütün ve yarım limonlar, tek ürün |
+| `img/yemek/misket-limonu.webp` | `misket-limonu` | https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg | Evan-Amos | CC0 | Bütün ve yarım misket limonu, tek ürün |
+| `img/yemek/ananas.webp` | `ananas` | https://commons.wikimedia.org/wiki/File:Ananas~May_2008-1.jpg | Alvesgaspar | CC BY-SA 3.0 | Ananas, tek ürün |
+| `img/yemek/mango.webp` | `mango` | https://commons.wikimedia.org/wiki/File:Mango_on_white.jpg | Rhododendrites | CC BY-SA 4.0 | Mango, tek ürün |
+| `img/yemek/nektarin.webp` | `nektarin` | https://commons.wikimedia.org/wiki/File:Nectarine_on_white.jpg | Rhododendrites | CC BY-SA 4.0 | Nektarin, tek ürün |
+| `img/yemek/bogurtlen.webp` | `bogurtlen` | https://commons.wikimedia.org/wiki/File:Blackberry_(Rubus_fruticosus).jpg | Ivar Leidus | CC BY-SA 4.0 | Böğürtlen, tek ürün |
+| `img/yemek/ahududu.webp` | `ahududu` | https://commons.wikimedia.org/wiki/File:Raspberries_(40971).jpg | Rhododendrites | CC BY-SA 4.0 | Ahududu, tek ürün |
+| `img/yemek/yaban-mersini.webp` | `yaban-mersini` | https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg | Petar Milošević | CC BY-SA 4.0 | Kâsede yaban mersini, tek ürün |
+| `img/yemek/trabzon-hurmasi.webp` | `trabzon-hurmasi` | https://commons.wikimedia.org/wiki/File:Persimmon_(fuyu).jpg | Rhododendrites | CC BY-SA 4.0 | Trabzon hurması, tek ürün |
+| `img/yemek/ejder-meyvesi.webp` | `ejder-meyvesi` | https://commons.wikimedia.org/wiki/File:Pitaya_ed2.jpg | SMasters | CC BY-SA 3.0 | Bütün ve kesilmiş ejder meyvesi, tek ürün |
+| `img/yemek/lici.webp` | `lici` | https://commons.wikimedia.org/wiki/File:Litchi_chinensis_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Liçi, tek ürün |
+| `img/yemek/guava.webp` | `guava` | https://commons.wikimedia.org/wiki/File:Guava_fruit.jpg | Amada44 | CC BY 3.0 | Guava, tek ürün |
+| `img/yemek/musmula.webp` | `musmula` | https://commons.wikimedia.org/wiki/File:Mespilus-001.jpg | Amada44 | Kamu malı | Muşmula, tek ürün |
+| `img/yemek/yenidunya.webp` | `yenidunya` | https://commons.wikimedia.org/wiki/File:Eriobotrya_japonica_Fruits.jpg | Dinkun Chen | CC BY-SA 4.0 | Yenidünya, tek ürün |
+| `img/yemek/hindistan-cevizi-taze.webp` | `hindistan-cevizi-taze` | https://commons.wikimedia.org/wiki/File:Coconut_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Kırılmış taze hindistan cevizi, tek ürün |
+| `img/yemek/kumkuat.webp` | `kumkuat` | https://commons.wikimedia.org/wiki/File:Kumquat-0245.jpg | David R. Tribble | CC BY-SA 3.0 | Kumkuat, tek ürün |
+| `img/yemek/yildiz-meyvesi.webp` | `yildiz-meyvesi` | https://commons.wikimedia.org/wiki/File:Carambola_fruit.jpg | SMasters | CC BY-SA 3.0 | Bütün ve dilimlenmiş yıldız meyvesi, tek ürün |
+<!-- 120/tatli-meyve son -->

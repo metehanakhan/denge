@@ -479,6 +479,25 @@ export const YEMEK_GORSELLERI = {
   'mado-dondurmali-irmik-helvasi': { dosya: 'irmik-helvasi' },
   'mado-sutlac': { dosya: 'sutlac' },
   'mado-profiterol': { dosya: 'profiterol' },
+  // 120/tatli-meyve: meyve ve tatlı görselleri (Wikimedia Commons)
+  limon: { alt: 'Bütün ve yarım limonlar, tek ürün', foto: 'André Karwath aka Aka', lisans: 'CC BY-SA 2.5', urun: true },
+  'misket-limonu': { alt: 'Bütün ve yarım misket limonu, tek ürün', foto: 'Evan-Amos', lisans: 'CC0', urun: true },
+  ananas: { alt: 'Ananas, tek ürün', foto: 'Alvesgaspar', lisans: 'CC BY-SA 3.0', urun: true },
+  mango: { alt: 'Mango, tek ürün', foto: 'Rhododendrites', lisans: 'CC BY-SA 4.0', urun: true },
+  nektarin: { alt: 'Nektarin, tek ürün', foto: 'Rhododendrites', lisans: 'CC BY-SA 4.0', urun: true },
+  bogurtlen: { alt: 'Böğürtlen, tek ürün', foto: 'Ivar Leidus', lisans: 'CC BY-SA 4.0', urun: true },
+  ahududu: { alt: 'Ahududu, tek ürün', foto: 'Rhododendrites', lisans: 'CC BY-SA 4.0', urun: true },
+  'yaban-mersini': { alt: 'Kâsede yaban mersini, tek ürün', foto: 'Petar Milošević', lisans: 'CC BY-SA 4.0', urun: true },
+  'trabzon-hurmasi': { alt: 'Trabzon hurması, tek ürün', foto: 'Rhododendrites', lisans: 'CC BY-SA 4.0', urun: true },
+  'ejder-meyvesi': { alt: 'Bütün ve kesilmiş ejder meyvesi, tek ürün', foto: 'SMasters', lisans: 'CC BY-SA 3.0', urun: true },
+  lici: { alt: 'Liçi, tek ürün', foto: 'Filo gèn\'', lisans: 'CC BY-SA 4.0', urun: true },
+  guava: { alt: 'Guava, tek ürün', foto: 'Amada44', lisans: 'CC BY 3.0', urun: true },
+  musmula: { alt: 'Muşmula, tek ürün', foto: 'Amada44', lisans: 'Kamu malı', urun: true },
+  yenidunya: { alt: 'Yenidünya, tek ürün', foto: 'Dinkun Chen', lisans: 'CC BY-SA 4.0', urun: true },
+  'hindistan-cevizi-taze': { alt: 'Kırılmış taze hindistan cevizi, tek ürün', foto: 'Filo gèn\'', lisans: 'CC BY-SA 4.0', urun: true },
+  kumkuat: { alt: 'Kumkuat, tek ürün', foto: 'David R. Tribble', lisans: 'CC BY-SA 3.0', urun: true },
+  'yildiz-meyvesi': { alt: 'Bütün ve dilimlenmiş yıldız meyvesi, tek ürün', foto: 'SMasters', lisans: 'CC BY-SA 3.0', urun: true },
+  // 120/tatli-meyve son
 };
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
