@@ -5,6 +5,7 @@
 //   yazarken   aramaya "çokonat" yazılmış: odak halkası, temizle düğmesi, sonuçlar
 //   kayik      aşağı kaydırılmış: yapışkan üst bölümün altından geçen içerik görünmez
 //   barkod     barkod tarama sayfası (bu tarayıcıda kamera yok)
+//   kamera     kamera açık vizör (sahte kamera görüntüsü)
 //   bulunamadi barkod bulunamadı: "Elle ara" ve "Değerleri gir" (Open Food Facts isteği taklit; dışarı istek yok)
 // node tools/ust-cekim.mjs <önek> [yer...] [360|412]  → docs/tasarim/onay/<önek>-<yer>-<px>-<gece|gun>.png
 // Her ekranda üst üste binme ve yatay taşma denetimi (tools/binme-tarama.mjs).
@@ -14,7 +15,7 @@ import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
 import { BINME_JS } from './binme-tarama.mjs';
 
 const arg = process.argv.slice(2);
-const ONEK = arg[0] && !/^\d+$/.test(arg[0]) && !['ust', 'yazarken', 'kayik', 'barkod', 'bulunamadi'].includes(arg[0]) ? arg.shift() : 'ust-sonra';
+const ONEK = arg[0] && !/^\d+$/.test(arg[0]) && !['ust', 'yazarken', 'kayik', 'barkod', 'kamera', 'bulunamadi'].includes(arg[0]) ? arg.shift() : 'ust-sonra';
 const CIKTI = process.env.CIKTI || join(KOK, 'docs', 'tasarim', 'onay');
 await mkdir(CIKTI, { recursive: true });
 const GENISLIK = [412, 360].filter((g) => !arg.some((a) => /^\d+$/.test(a)) || arg.includes(String(g)));
@@ -25,6 +26,15 @@ const YERLER = {
   yazarken: { ac: yemekEkle, sonra: `const i = ${sonSayfa}.querySelector('[data-ara]'); i.focus(); i.value = 'çokonat'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;` },
   kayik: { ac: yemekEkle, sonra: `const s = ${sonSayfa}; s.querySelector('.sayfa-govde').scrollBy(0, 330); return 1;` },
   barkod: { ac: `(await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;` },
+  // Kamera açık vizör: sahte kamera (tuvalde çizilmiş paket ve barkod) ve hiç bulmayan BarcodeDetector taklidi; gerçek kamera yok
+  kamera: { ac: `const c = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }); const x = c.getContext('2d');
+    const ciz = () => { const g = x.createLinearGradient(0, 0, 640, 480); g.addColorStop(0, '#6b5a48'); g.addColorStop(1, '#2e261f'); x.fillStyle = g; x.fillRect(0, 0, 640, 480);
+      x.fillStyle = '#e9e2d4'; x.fillRect(150, 120, 340, 240); x.fillStyle = '#fff'; x.fillRect(205, 190, 230, 110); x.fillStyle = '#111';
+      for (let i = 0, px = 215; px < 425; i++) { const w = [2, 4, 2, 6, 3][i % 5]; x.fillRect(px, 198, w, 78); px += w + [3, 2, 4, 2][i % 4]; }
+      x.font = '16px monospace'; x.fillText('8 690504 000000', 250, 294); };
+    ciz(); setInterval(ciz, 200);
+    window.BarcodeDetector = class { async detect() { return []; } }; navigator.mediaDevices.getUserMedia = async () => c.captureStream(10);
+    (await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;` },
   bulunamadi: {
     ac: `window.fetch = async () => new Response(JSON.stringify({ status: 0 }), { status: 404 }); (await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;`,
     sonra: `const s = ${sonSayfa}; const i = s.querySelector('[data-kod]'); i.value = '8690000000017'; s.querySelector('[data-bul]').click(); return 1;`,

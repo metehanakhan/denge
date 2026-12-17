@@ -2569,6 +2569,6 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
   - Kamera yoksa vizörde simge ve kısa açıklama gösterilir.
 - **Görüntüler:**
   - Önce: `docs/tasarim/onay/ust-once-{ust,kayik,barkod}-{412,360}-{gece,gun}.png` (ae500740).
-  - Sonra: `ust-sonra-{ust,yazarken,kayik,barkod,bulunamadi}-{412,360}-{gece,gun}.png`.
+  - Sonra: `ust-sonra-{ust,yazarken,kayik,barkod,kamera,bulunamadi}-{412,360}-{gece,gun}.png` ("kamera": kamera açık vizör, sahte kamera görüntüsüyle).
   - Kategori görüntüleri yeni üst bölümle yeniden çekildi.
   - Üretim `node tools/ust-cekim.mjs <önek>`. Her ekranda `binme-tarama` denetimi ve sayfa içi taşma denetimi temiz; konsol hatası yok.
