@@ -41,7 +41,7 @@ const SAHNELER = [
   ...PLANIM.map((x) => ({ ad: `planim-${x}`, tur: 'sayfa', rota: 'daha', plan: true,
     ac: `const v = await import('/js/views/plan.js'); v.planimAc(); ${ms(700)} document.querySelector('[data-pl-bolum="${x}"]')?.click();` })),
   { ad: 'mebran', tur: 'sayfa', rota: 'bugun', // Top ipucu balonu açıkken (T.mesgul) sohbet açılmaz: balon kapatılır, meşgul bayrağı indirilir
-    ac: `const T = await import('/js/mebraTop.js'); T.ipucuGizle?.(); ${ms(600)} if (T.T) T.T.mesgul = false; const m = await import('/js/mebraEkran.js'); m.mebraAc({ soru: 'Bugün ne yapayım?' }); ${ms(2600)}` },
+    ac: `const T = await import('/js/mebraTop.js'); T.ipucuGizle?.(); ${ms(600)} if (T.T) T.T.mesgul = false; const m = await import('/js/mebraEkran.js'); m.mebraAc({ soru: 'Bugün ne yapayım?' }); ${ms(8000)}` },
   { ad: 'haftanin-ozeti', tur: 'sayfa', rota: 'bugun', ac: `const m = await import('/js/program.js'); m.haftaOzetiAc(undefined, { isaretle: false });` },
   { ad: 'program-gunleri', tur: 'sayfa', rota: 'bugun', ac: `const m = await import('/js/program.js'); m.programAc();` },
   // Rapor belgesinin kendisi, A4 genişliğinde (794 px = 210 mm); yazdırılabilir yükseklik 277 mm ≈ 1.047 px
