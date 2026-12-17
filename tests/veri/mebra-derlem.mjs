@@ -296,3 +296,6 @@ export const DERLEM = {
 // düzgün, yazım hatalı, Türkçe karaktersiz, kısaltmalı); hedefli denetim tests/mebra-senaryo.test.mjs'te
 import { DERLEM_120 } from './mebra-120-derlem.mjs';
 for (const [alan, l] of Object.entries(DERLEM_120)) DERLEM[alan] = l.map(([q, n]) => [q, n]);
+// 120/mebran gece: bilgi birikimi ve gündelik yaşam (js/mebraBilgiGunluk.js)
+import { DERLEM_121 } from './mebra-121-derlem.mjs';
+for (const [alan, l] of Object.entries(DERLEM_121)) DERLEM[alan] = l.map(([q, n]) => [q, n]);

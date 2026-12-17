@@ -255,3 +255,6 @@ Object.assign(SORULAR, SORULAR_EK);
 // 120/mebran: etiket, katkı ve diyetisyen konuları (js/mebraIcerik.js)
 import { SORULAR_120 } from './mebra-bilgi-sorular-120.mjs';
 Object.assign(SORULAR, SORULAR_120);
+// 120/mebran gece: bilgi birikimi ve gündelik yaşam (js/mebraBilgiGunluk.js)
+import { SORULAR_121 } from './mebra-bilgi-sorular-121.mjs';
+Object.assign(SORULAR, SORULAR_121);

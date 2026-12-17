@@ -38,6 +38,7 @@ import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı 
 import * as U from './mebraUrun.js'; // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
 import * as IC from './mebraIcerik.js'; // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
 import * as SN from './mebraSenaryo.js'; // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
+import './mebraBilgiGunluk.js'; // 120/mebran gece: mikro besin, mit, pişirme, restoran, spor, kafein, alkol ve gündelik yaşam konuları
 // ==== /118/saglik ====
 
 export { ASISTAN_ADI };
