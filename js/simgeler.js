@@ -143,3 +143,17 @@ export function sekmeSimgesi(ad, secili = false) {
   if (!s) return '';
   return `<svg class="sekme-simge${secili ? ' secili' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="${secili ? 2 : 1.75}" stroke-linecap="round" stroke-linejoin="round">${secili ? s.dolu : s.cizgi}</svg>`;
 }
+
+// Araç simgeleri (17 Aralık, "Yemek ekle" üst bölümü; kullanıcı: "Arama simgesini düzeltelim, barkod var, o ne?"):
+// 24×24, 1,75 ince çizgi, sekme simgeleriyle aynı dil. ara: büyüteç (mercek 7,5 yarıçap, sap 45°, yazının x yüksekliğiyle
+// aynı optik merkezde); barkodTara: köşe çerçeveli tarama vizörü içinde barkod çizgileri; temizle: daire içinde çarpı.
+export const ARACLAR = {
+  ara: '<circle cx="10.5" cy="10.5" r="6.25"/><path d="M15.2 15.2 20 20"/>',
+  barkodTara: '<path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><path d="M7.5 8v8M10 8v8M12.5 8v8M15 8v5.5M16.5 8v8" stroke-width="1.5"/>',
+  temizle: '<circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>',
+};
+export function aracSimgesi(ad, boy = 20) {
+  const s = ARACLAR[ad];
+  if (!s) return '';
+  return `<svg class="arac-simge" width="${boy}" height="${boy}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+}

@@ -2548,3 +2548,27 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
   - `kutlama` testi ve P0-3.
   - Kelime bütçesi yolculuk-15 profilinde Bugün 122 > 120; main 1cf80fe1'de de aynı, bu dalın değişikliği değil.
 - **Not:** Paylaşılan klasörün `g/menu-foto` dalında yanlışlıkla iki commit kaldı: ca1503c4 ve 7fe460a7. Aynı işler bu dalda 1347be43 ve 054b574f olarak var; o dalda geri alınması koordinatöre bırakıldı.
+
+### "Yemek ekle" üst bölümü ve barkod sayfası yenilendi — ONAY BEKLİYOR (17 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Arama simgesini düzeltelim, barkod var, o ne? Onu da elden geçirsin. O kısmın sayfa görünümünü baştan ele alsın, daha şık ve profesyonel görünebilir."
+- **Arama ve barkod tek hap:**
+  - Solda ince büyüteç: 1,75 çizgi, yazının optik ortasında.
+  - Yer tutucu "Yemek ya da ürün ara". Odakta ince vurgu halkası, yazarken temizle (×) düğmesi.
+  - Sağda ince ayraçla "Barkod" düğmesi: köşe çerçeveli vizör içinde barkod çizgileri ve "Barkod" yazısı. Erişilebilir adı "Barkod tara".
+  - Simgeler `js/simgeler.js` içinde `ARACLAR` / `aracSimgesi`; testi `tests/simge.test.mjs`.
+- **Kesik sayı satırı:** Bunlar öğün kcal'i değildi; kategori ızgarasının sayıları yapışkan üst bölümün kapatmadığı yerden görünüyordu. Üst bölümün arkası artık kaydırma alanının en üstüne ve kenarlarına kadar kapalı, alt kenarında 20 px geçiş var. Öğün seçicide sayı yok; seçici aynı kaldı.
+- **Aralıklar (8 pt):**
+  - Üst bölüm: arama ile seçici arası 16, altı 16.
+  - Bölüm başlığı üstte 24, başlık ile içerik arası 8.
+  - Öneri ve favori kartlarında ad iki satıra kadar.
+- **Barkod tara sayfası:**
+  - Koyu vizör, turuncu köşe çerçevesi, gezen tarama ışığı (hareket azaltma ayarında durur), ipucu ("Barkodu çerçevenin ortasına, yatay tut. Karanlıksa ürünü ışığa çevir.").
+  - "Ya da numarayı yaz" alanı.
+  - Arama önce telefondaki katalogda (3.549 markalı ürün, internet gerekmez), sonra Open Food Facts'te.
+  - Bulunamadığında kart iki eylem sunar: "Elle ara" (yemek ekle aramasına döner) ve "Değerleri gir".
+  - Kamera yoksa vizörde simge ve kısa açıklama gösterilir.
+- **Görüntüler:**
+  - Önce: `docs/tasarim/onay/ust-once-{ust,kayik,barkod}-{412,360}-{gece,gun}.png` (ae500740).
+  - Sonra: `ust-sonra-{ust,yazarken,kayik,barkod,bulunamadi}-{412,360}-{gece,gun}.png`.
+  - Kategori görüntüleri yeni üst bölümle yeniden çekildi.
+  - Üretim `node tools/ust-cekim.mjs <önek>`. Her ekranda `binme-tarama` denetimi ve sayfa içi taşma denetimi temiz; konsol hatası yok.

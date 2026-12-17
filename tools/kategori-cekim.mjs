@@ -11,6 +11,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { BINME_JS } from './binme-tarama.mjs';
 
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay');
 await mkdir(CIKTI, { recursive: true });
@@ -56,6 +57,8 @@ for (const g of GENISLIK) {
       // Yatay taşma denetimi: sayfanın içeriği ekrandan geniş olmamalı
       const tasma = await js(`const s = ${sonSayfa}; const w = document.documentElement.clientWidth; return [...s.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit'); }).slice(0, 4).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)).join(' | ')`);
       if (tasma) hata.push(`${ad} ${g} ${temaAd}: taşma ${tasma}`);
+      // Üst üste binen yazı (tools/binme-tarama.mjs)
+      for (const x of await js(`return ${BINME_JS}`)) hata.push(`${ad} ${g} ${temaAd}: ${x}`);
       await writeFile(join(CIKTI, `kategori-${ad}-${g}-${temaAd}.png`), await t.goruntu());
       console.log(`  ✓ kategori-${ad}-${g}-${temaAd}`);
     }
@@ -63,4 +66,4 @@ for (const g of GENISLIK) {
   hata.push(...new Set(t.hatalar));
   await t.kapat();
 }
-console.log(hata.length ? `sorun ${hata.length}:\n  ${hata.slice(0, 12).join('\n  ')}` : 'taşma yok, konsol hatası yok');
+console.log(hata.length ? `sorun ${hata.length}:\n  ${hata.slice(0, 12).join('\n  ')}` : 'taşma yok, binme yok, konsol hatası yok');

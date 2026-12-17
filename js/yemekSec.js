@@ -10,6 +10,7 @@ import { besinDeger, yogunluk, tuzlu } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum, azHareket } from './ui.js';
 import { elOlculeri, EL, EL_SVG } from './ayristir.js';
 import { eklenti } from './surum.js';
+import { aracSimgesi } from './simgeler.js';
 import { ayristir } from './ayristir.js';
 
 export function tumBesinler() {
@@ -214,9 +215,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     sinif: 'tam-boy yemek-sayfa',
     icerik: `
       <div class="ye-ust">
-        <div class="satir">
-          <div class="arama esnek">${ikon('ara')}<input class="girdi" type="search" aria-label="Yemek ara" placeholder="Ara: mercimek, simit, tavuk…" enterkeyhint="search" autocomplete="off" data-ara></div>
-          <button class="ikon-dugme dolu" data-barkod aria-label="Barkod okut">${ikon('barkod')}</button>
+        <div class="ye-arama" data-arama-hap>
+          <div class="ye-arama-alan">
+            <span class="ye-arama-simge">${aracSimgesi('ara')}</span>
+            <input class="ye-arama-girdi" type="search" aria-label="Yemek ara" placeholder="Yemek ya da ürün ara" enterkeyhint="search" autocomplete="off" data-ara>
+            <button type="button" class="ye-temizle" data-temizle aria-label="Aramayı temizle" hidden>${aracSimgesi('temizle', 18)}</button>
+          </div>
+          <button type="button" class="ye-barkod" data-barkod aria-label="Barkod tara">${aracSimgesi('barkodTara', 22)}<span aria-hidden="true">Barkod</span></button>
         </div>
         <div class="bolumlu" data-ogunler role="group" aria-label="Hangi öğüne">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
       </div>
@@ -447,7 +452,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const sesleYaz = (d) => import('./ses.js').then((m) => m.sesleYaz(d, tekGirdi, ayir)).catch(() => bildir('Ses anlaşılamadı; yazarak dene'));
 
   let z;
+  // 17 Aralık: yazarken temizle düğmesi; hapın boş yerine dokununca arama odaklanır
+  const temizleD = sayfa.querySelector('[data-temizle]');
+  const temizleCiz = () => { temizleD.hidden = !aramaGirdi.value; };
+  temizleD.addEventListener('click', () => { aramaGirdi.value = ''; sorgu = ''; temizleCiz(); listeCiz(); aramaGirdi.focus(); });
+  sayfa.querySelector('.ye-arama-alan').addEventListener('click', (e) => { if (!e.target.closest('button')) aramaGirdi.focus(); });
   aramaGirdi.addEventListener('input', () => {
+    temizleCiz();
     clearTimeout(z);
     z = setTimeout(() => { sorgu = aramaGirdi.value; listeCiz(); }, 120);
   });
@@ -505,7 +516,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     if (b) { besinAc(besinBul(b.dataset.besin) || cevrimiciOnbellek.get(b.dataset.besin)); return; }
     if (e.target.closest('[data-hizli]')) { hizliEkleAc({ tarih, ogun }); return; }
     if (e.target.closest('[data-yeni]')) { ozelYemekAc({ baslangic: { ad: sorgu }, onKaydet: (yb) => { sekmeCiz(); listeCiz(); porsiyonAc(yb, { tarih, ogun }); } }); return; }
-    if (e.target.closest('[data-barkod]')) { barkodAc({ tarih, ogun }); return; }
+    if (e.target.closest('[data-barkod]')) { barkodAc({ tarih, ogun, elleAra: (q = '') => { aramaGirdi.value = q; sorgu = q; temizleCiz(); listeCiz(); aramaGirdi.focus(); } }); return; }
     if (e.target.closest('[data-tarif]')) { import('./tarifEkran.js').then((m) => m.tarifAc(null, { tarih, ogun })); return; }
     if (e.target.closest('[data-cevrimici]')) {
       const d = e.target.closest('[data-cevrimici]');
@@ -886,23 +897,29 @@ async function offAra(sorgu) {
   return sonuc;
 }
 
-export function barkodAc({ tarih, ogun }) {
+export function barkodAc({ tarih, ogun, elleAra = null }) {
   // APK'da Google ML Kit tarayıcısı (kamera izni istemez, ilk kullanımdan sonra çevrimdışı çalışır);
   // web'de tarayıcının BarcodeDetector'ı.
   const yerelTarayici = eklenti('BarcodeScanner');
   const destek = !yerelTarayici && 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia;
   let akis = null;
   let calisiyor = true;
+  // 17 Aralık yenileme: vizör (köşe çerçevesi, tarama ışığı), ipucu, elle numara; önce telefondaki katalogda aranır,
+  // bulunamazsa "Elle ara" (yemek ekle aramasına döner) ya da "Değerleri gir"
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Barkod okut',
+    baslik: 'Barkod tara',
+    sinif: 'bk-sayfa',
     icerik: `
-      ${yerelTarayici ? `<button class="dugme tam" data-yerel-tara>${ikon('kamera', 'k')} Kamerayla okut</button>
-        <p class="ikincil kucuk">Ürün bilgisi Open Food Facts'ten gelir; yalnızca barkod numarası gönderilir.</p>`
-      : destek ? `<div class="kamera-kutu"><video playsinline muted></video><div class="cerceve"></div></div>
-        <p class="ikincil kucuk">Barkodu çerçevenin içine getir. Ürün bilgisi Open Food Facts'ten gelir; yalnızca barkod numarası gönderilir.</p>`
-      : kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kamera ile okuma bu tarayıcıda yok', kompakt: true, metin: "Android'de Chrome ile aç. Şimdilik barkod numarasını elle yazabilirsin." })}
-      <div class="satir"><input class="girdi esnek" inputmode="numeric" placeholder="Barkod numarası" data-kod><button class="dugme" data-bul>Bul</button></div>
-      <div data-durum></div>`,
+      <div class="bk-vizor${destek ? ' canli' : ''}" data-vizor>
+        ${destek ? '<video playsinline muted></video>' : ''}
+        <span class="bk-kose" aria-hidden="true"></span><span class="bk-isik" aria-hidden="true"></span>
+        ${destek ? '' : `<div class="bk-vizor-ic">${aracSimgesi('barkodTara', 56)}${yerelTarayici ? '<button class="dugme" data-yerel-tara>Kamerayı aç</button>' : '<p>Bu tarayıcıda kamera açılamıyor. Numarayı aşağıya yazabilirsin.</p>'}</div>`}
+      </div>
+      ${destek || yerelTarayici ? '<p class="bk-ipucu">Barkodu çerçevenin ortasına, yatay tut. Karanlıksa ürünü ışığa çevir.</p>' : ''}
+      <div class="bk-elle"><span class="etiket">Ya da numarayı yaz</span>
+        <div class="bk-giris"><input class="girdi" inputmode="numeric" placeholder="Ör. 8690504000000" autocomplete="off" aria-label="Barkod numarası" data-kod><button class="dugme" data-bul>Bul</button></div></div>
+      <div data-durum aria-live="polite"></div>
+      <p class="bk-gizlilik">Önce telefondaki katalogda aranır. Bulunamazsa yalnızca barkod numarası Open Food Facts'e gönderilir.</p>`,
     onKapat: () => { calisiyor = false; akis?.getTracks().forEach((t) => t.stop()); },
   });
   const durum = sayfa.querySelector('[data-durum]');
@@ -912,11 +929,17 @@ export function barkodAc({ tarih, ogun }) {
     if (kod.length < 6) { bildir('Geçerli bir barkod gir'); return; }
     const yerel = store.get().ozel.find((b) => b.barkod === kod);
     if (yerel) { kapat(); porsiyonAc(yerel, { tarih, ogun }); return; }
-    durum.innerHTML = '<p class="ikincil">Aranıyor…</p>';
+    // Telefondaki katalog (markalı ürünler, js/paketli.js): internet gerekmez
+    await paketliYukle().catch(() => {});
+    const katalog = FOODS.find((b) => b.barkod === kod);
+    if (katalog) { kapat(); porsiyonAc(katalog, { tarih, ogun }); return; }
+    durum.innerHTML = '<p class="bk-araniyor">Aranıyor…</p>';
     try {
       const yb = await offUrun(kod);
       if (yb) { kapat(); porsiyonAc(yb, { tarih, ogun }); return; }
-      durum.innerHTML = `<div class="oneri">${ikon('bilgi')}<div><b>Ürün bulunamadı</b><p>Ambalajdaki değerlerle kendin ekleyebilirsin; bir dahaki sefere barkoddan tanınır.</p><button class="dugme kucuk-d eylem" data-elle>Değerleri gir</button></div></div>`;
+      durum.innerHTML = `<div class="bk-sonuc"><b>Bu barkod bulunamadı</b><p>Ürünü adıyla arayabilir ya da ambalajdaki değerleri girebilirsin; bir dahaki sefere barkoddan tanınır.</p>
+        <div class="bk-eylem"><button class="dugme" data-elle-ara>${aracSimgesi('ara', 18)} Elle ara</button><button class="dugme ikincil-d" data-elle>Değerleri gir</button></div></div>`;
+      durum.querySelector('[data-elle-ara]').onclick = () => { kapat(); if (elleAra) elleAra(''); else yemekEkleAc({ tarih, ogun }); };
       durum.querySelector('[data-elle]').onclick = () => { kapat(); ozelYemekAc({ baslangic: { barkod: kod }, onKaydet: (b) => porsiyonAc(b, { tarih, ogun }) }); };
     } catch {
       durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'İnternet bağlantısı yok', kompakt: true, metin: 'Barkod araması için bağlantı gerekiyor.' });
@@ -972,7 +995,7 @@ export function barkodAc({ tarih, ogun }) {
         };
         dongu();
       } catch {
-        sayfa.querySelector('.kamera-kutu')?.remove();
+        sayfa.querySelector('[data-vizor]')?.classList.remove('canli');
         durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kameraya erişilemedi', kompakt: true, metin: 'İzin verilmediyse kamera iznini aç ya da numarayı elle yaz.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-kamera"' }] });
       }
     })();

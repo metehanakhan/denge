@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+// Tasarım onayı görüntüleri (CLAUDE.md "Tasarım onayı"), 17 Aralık "Yemek ekle" üst bölümü ve barkod sayfası yenilemesi
+// (kullanıcı: "Arama simgesini düzeltelim, barkod var, o ne? ... daha şık ve profesyonel görünebilir"):
+//   ust        yemek ekle açılışı: arama ve barkod hapı, öğün seçici, favoriler, kategori ızgarası
+//   yazarken   aramaya "çokonat" yazılmış: odak halkası, temizle düğmesi, sonuçlar
+//   kayik      aşağı kaydırılmış: yapışkan üst bölümün altından geçen içerik görünmez
+//   barkod     barkod tarama sayfası (bu tarayıcıda kamera yok)
+//   bulunamadi barkod bulunamadı: "Elle ara" ve "Değerleri gir" (Open Food Facts isteği taklit; dışarı istek yok)
+// node tools/ust-cekim.mjs <önek> [yer...] [360|412]  → docs/tasarim/onay/<önek>-<yer>-<px>-<gece|gun>.png
+// Her ekranda üst üste binme ve yatay taşma denetimi (tools/binme-tarama.mjs).
+import { writeFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { BINME_JS } from './binme-tarama.mjs';
+
+const arg = process.argv.slice(2);
+const ONEK = arg[0] && !/^\d+$/.test(arg[0]) && !['ust', 'yazarken', 'kayik', 'barkod', 'bulunamadi'].includes(arg[0]) ? arg.shift() : 'ust-sonra';
+const CIKTI = process.env.CIKTI || join(KOK, 'docs', 'tasarim', 'onay');
+await mkdir(CIKTI, { recursive: true });
+const GENISLIK = [412, 360].filter((g) => !arg.some((a) => /^\d+$/.test(a)) || arg.includes(String(g)));
+const sonSayfa = `[...document.querySelectorAll('.sayfa')].pop()`;
+const yemekEkle = `(await import('/js/yemekSec.js')).yemekEkleAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;`;
+const YERLER = {
+  ust: { ac: yemekEkle },
+  yazarken: { ac: yemekEkle, sonra: `const i = ${sonSayfa}.querySelector('[data-ara]'); i.focus(); i.value = 'çokonat'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;` },
+  kayik: { ac: yemekEkle, sonra: `const s = ${sonSayfa}; s.querySelector('.sayfa-govde').scrollBy(0, 330); return 1;` },
+  barkod: { ac: `(await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;` },
+  bulunamadi: {
+    ac: `window.fetch = async () => new Response(JSON.stringify({ status: 0 }), { status: 404 }); (await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;`,
+    sonra: `const s = ${sonSayfa}; const i = s.querySelector('[data-kod]'); i.value = '8690000000017'; s.querySelector('[data-bul]').click(); return 1;`,
+  },
+};
+const secili = Object.entries(YERLER).filter(([a]) => !arg.some((x) => !/^\d+$/.test(x)) || arg.includes(a));
+const hata = [];
+for (const g of GENISLIK) {
+  const t = await tarayiciAc({ genislik: g, yukseklik: 860, olcek: 2 });
+  const { js, git } = t;
+  let n = 0;
+  for (const tema of ['koyu', 'acik']) {
+    const temaAd = tema === 'koyu' ? 'gece' : 'gun';
+    for (const [ad, y] of secili) {
+      await git(`/?hazirla=${++n}#/daha`);
+      await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js');
+        const v = d.demoVeri(); v.profil.tema = '${tema}'; v.ipucu = { ...(v.ipucu || {}), yogunluk: true }; store.iceAktar(JSON.stringify(v));
+        store.guncelle((s) => { s.tur = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: true, menuler: true, hosgeldin: true }; });`);
+      await git(`/?c=${++n}#/bugun`);
+      await bekle(900);
+      await js(y.ac);
+      await bekle(1500);
+      if (y.sonra) { await js(y.sonra); await bekle(900); }
+      await js(`await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 3000); }))); return 1;`);
+      await bekle(300);
+      for (const x of await js(`return ${BINME_JS}`)) hata.push(`${ad} ${g} ${temaAd}: ${x}`);
+      // Sayfanın içinde sağdan taşan öğe (kırpılıp binme denetiminden kaçabilir)
+      const tas = await js(`const s = ${sonSayfa}; const w = s.getBoundingClientRect().right; return [...s.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit') && getComputedStyle(e).position !== 'absolute'; }).slice(0, 3).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName) + ':' + Math.round(e.getBoundingClientRect().right))`);
+      if (tas.length) hata.push(`${ad} ${g} ${temaAd}: taşma ${tas.join(' | ')}`);
+      await writeFile(join(CIKTI, `${ONEK}-${ad}-${g}-${temaAd}.png`), await t.goruntu());
+      console.log(`  ✓ ${ONEK}-${ad}-${g}-${temaAd}`);
+    }
+  }
+  hata.push(...new Set(t.hatalar));
+  await t.kapat();
+}
+console.log(hata.length ? `sorun ${hata.length}:\n  ${[...new Set(hata)].slice(0, 16).join('\n  ')}` : 'binme yok, taşma yok, konsol hatası yok');

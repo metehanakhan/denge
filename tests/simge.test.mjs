@@ -68,3 +68,18 @@ test('simge: glifler 24×24 alanda, iki renkli degrade; kutu ve sekme çıktıs�
   }
   assert.equal(simgeKutusu('yok-boyle-bir-simge'), '');
 });
+
+test('simge: araç simgeleri (arama, barkod tarama, temizle) 24×24 ince çizgi; yemek ekle onları kullanır', async () => {
+  const { ARACLAR, aracSimgesi } = await import('../js/simgeler.js');
+  for (const ad of ['ara', 'barkodTara', 'temizle']) {
+    assert.ok(ARACLAR[ad], ad);
+    for (const n of ARACLAR[ad].replace(/stroke-width="[^"]*"/g, '').match(/-?\d+(\.\d+)?/g)) assert.ok(+n >= -25 && +n <= 25, `${ad}: ${n}`);
+    const s = aracSimgesi(ad);
+    assert.match(s, /viewBox="0 0 24 24"/); assert.match(s, /stroke-width="1.75"/); assert.match(s, /aria-hidden="true"/);
+  }
+  // Barkod: dört köşe çerçevesi ve çizgiler
+  assert.equal((ARACLAR.barkodTara.match(/a2 2 0 0 1/g) || []).length, 4);
+  assert.equal(aracSimgesi('yok'), '');
+  const ys = oku('js/yemekSec.js');
+  assert.match(ys, /aracSimgesi\('ara'\)/); assert.match(ys, /aracSimgesi\('barkodTara'/); assert.match(ys, /aria-label="Barkod tara"/);
+});
