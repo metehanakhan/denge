@@ -2,8 +2,8 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **4774** ürün; **1807** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.60 MB.
-- Raftaki 5380 ürünün **4387** tanesi değerleriyle manifestte: **%81.5** (hedef %80).
+- Manifestte **4778** ürün; **1807** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.60 MB.
+- Raftaki 5386 ürünün **4392** tanesi değerleriyle manifestte: **%81.5** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -42,8 +42,8 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
 | Peynir | 299 | 50 | 7 | 199 | 0 | 43 | %86 |
 | Şarküteri | 226 | 48 | 8 | 153 | 0 | 17 | %92 |
-| Kahvaltılık gevrek, yulaf ve granola | 87 | 20 | 2 | 55 | 0 | 10 | %89 |
-| **Toplam** | 5380 | 976 | 125 | 3237 | 49 | 993 | %82 |
+| Kahvaltılık gevrek, yulaf ve granola | 93 | 21 | 2 | 59 | 0 | 11 | %88 |
+| **Toplam** | 5386 | 977 | 125 | 3241 | 49 | 994 | %82 |
 
 ## Manifestteki ürünler (kategori başına)
 
@@ -77,7 +77,7 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Diğer içecek (şalgam, boza, ayran dışı) | 25 | 2 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 64 | 3 |
 | Çay | 53 | 12 |
-| Ekmek ve unlu | 48 | 42 |
+| Ekmek ve unlu | 47 | 41 |
 | Kahvaltılık | 414 | 83 |
 | Süt ve bitkisel süt | 15 | 15 |
 | Diğer atıştırmalık | 20 | 18 |
@@ -85,13 +85,13 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Labne, lor ve krem peynir | 57 | 25 |
 | Peynir | 226 | 47 |
 | Şarküteri | 187 | 60 |
-| Kahvaltılık gevrek, yulaf ve granola | 70 | 18 |
+| Kahvaltılık gevrek, yulaf ve granola | 75 | 19 |
 
 ## Bulunamayanlar
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 469, etiket-tutarsiz 281, tablo-eksik 159, off-eksik 59, off-tutarsiz 25.
+Özet: tablo-yok 469, etiket-tutarsiz 281, tablo-eksik 159, off-eksik 59, off-tutarsiz 26.
 
 ### Bar (18)
 
@@ -1169,7 +1169,7 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - İkbal Dana Antrikot Çemeni Sıyrılmış Pastırma 90 G (tablo-eksik)
 - İkbal Füme Dana Kaburga Dilimli 70 G (etiket-tutarsiz)
 
-### Kahvaltılık gevrek, yulaf ve granola (10)
+### Kahvaltılık gevrek, yulaf ve granola (11)
 
 - Fropie Yer Fıstık & Çilek Vitaminli Granola 240G (tablo-eksik)
 - Mom's Glutensiz Elmalı Tarçınlı Granola 300 G (etiket-tutarsiz)
@@ -1178,6 +1178,7 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Mom's Çilek Chia Granolao 280 G (etiket-tutarsiz)
 - Moms Glutensiz Kakao-Fındık Granola 40 G (tablo-eksik)
 - Moms Glutensiz Yaban Mersinli & Yemiş Granola 40 G (etiket-tutarsiz)
+- Moms Muz & Cevizli Granola 280 G (off-tutarsiz)
 - Nestle Nesfit Ballı Bademli Tam Tahıl ve Pirinç Gevreği 400 G (etiket-tutarsiz)
 - Nestle Nesquik Çokokare Çikolatalı Tahıl Gevreği 310 G (tablo-eksik)
 - The Good Wild Granola Çilekli Çikolatalı 300 G (tablo-eksik)
