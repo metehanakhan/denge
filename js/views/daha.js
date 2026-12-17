@@ -13,7 +13,7 @@ import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
-import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi } from '../calc.js';
+import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi, hedefKiloAlt, YETISKIN_YAS } from '../calc.js';
 import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
 import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
@@ -403,9 +403,12 @@ function profilAc() {
     if (!e.target.closest('[data-kaydet]')) return;
     const v = (k) => sayfa.querySelector(`[data-${k}]`).value;
     const yas = parseInt(v('yas'), 10), boy = okuSayi(v('boy')), hedef = okuSayi(v('hedef')), bas = okuSayi(v('bas'));
-    if (!(yas >= 15 && yas <= 100)) { bildir('Yaşı kontrol et'); return; }
+    if (!(yas >= YETISKIN_YAS && yas <= 100)) { bildir(`Yaş ${YETISKIN_YAS} ile 100 arasında olmalı`); return; }
     if (!(boy >= 120 && boy <= 230)) { bildir('Boyu cm olarak gir'); return; }
     if (!(hedef >= 35 && hedef <= 350)) { bildir('Hedef kiloyu kontrol et'); return; }
+    // Diyetisyen denetimi P0-1: hedef kilo BKİ 18,5'in altına inmez; kilo zaten o sınırdaysa hedef şimdiki kilodan aşağı yazılamaz
+    const hAlt = Math.min(hedefKiloAlt(boy), p.kilo);
+    if (!kayitModu(p) && hedef < hAlt - 1e-9) { bildir(`Hedef kilo boyuna göre en az ${ondalik(hAlt)} kg olabilir`); return; }
     const dag = {};
     sayfa.querySelectorAll('[data-dag]').forEach((x) => { dag[x.dataset.dag] = parseInt(x.value, 10) || 0; });
     const dagTop = Object.values(dag).reduce((a, b) => a + b, 0);

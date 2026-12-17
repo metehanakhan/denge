@@ -4,7 +4,7 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiKademeler, kayitModu } from '../calc.js';
+import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiKademeler, kayitModu, hedefKiloAlt, kiloVermeEngeli, YETISKIN_YAS } from '../calc.js';
 import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit } from '../ui.js';
@@ -43,9 +43,17 @@ export function doktorNotlari(p) {
   if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Kiloa’nın önerdiği protein ve su miktarını doktorunla kontrol et.');
   if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
   if (s.ilac) n.push('Bazı ilaçlar iştahı, kiloyu ya da tansiyonu etkiler. Beslenme değişikliğini doktoruna söyle.');
+  // Diyetisyen denetimi P0-1/2: kilo verme önerilmeyen durumlar
+  const engel = kiloVermeEngeli(p);
+  if (engel === 'zayif') n.push(ZAYIF_NOTU);
+  if (engel === 'yas') n.push(YAS_NOTU);
   if (bki(p.kilo, p.boy) >= 35) n.push('BKİ 35 ve üzerinde kilo vermenin sağlık yararı çok büyük; bu süreci bir hekim ya da diyetisyenle birlikte yürütmek başarıyı belirgin artırır.');
   return n;
 }
+
+// Diyetisyen denetimi P0-1/2 (17 Aralık): BKİ 18,5 sınırında ya da altında ve 18 yaşın altında kalori açığı yok
+export const ZAYIF_NOTU = 'Kilon boyuna göre sağlıklı aralığın alt sınırında. Kilo vermeni önermiyoruz; Kiloa dengeli beslenmeni ve kilonu korumanı izler. Yemekle ilgili zorlanıyorsan aile hekiminle konuş.';
+export const YAS_NOTU = '18 yaşın altında büyüme sürer; kalori kısıtlaması önerilmez. Beslenmeni çocuk doktorun ya da bir diyetisyenle planla.';
 
 // Profil sayfası (Daha) da kullanır
 export function saglikSecimleri(t, onek = 'k') {
@@ -71,7 +79,8 @@ export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'pl
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
 // Sıra 0 / 0b: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hedef kilo ve hız ekranları atlanır; sayaç "n / 8"
 export const KAYIT_ATLANAN = ['hedef', 'hiz'];
-export const atlanir = (e, t) => KAYIT_ATLANAN.includes(e) && kayitModu(t || {});
+// Diyetisyen denetimi P0-1: kilo BKİ 18,5 sınırındaysa hız sorulmaz (açık yok; hedef ekranı nedenini söyler)
+export const atlanir = (e, t) => (KAYIT_ATLANAN.includes(e) && kayitModu(t || {})) || (e === 'hiz' && kiloVermeEngeli(t || {}) === 'zayif');
 export function ilerleme(i, t = null) {
   const N = NUMARALI.filter((e) => !atlanir(e, t));
   const s = N.indexOf(EKRANLAR[i]);
@@ -186,7 +195,8 @@ function govde(t) {
     <p class="k-not">Kalori hesabı için gerekiyor.</p>
     ${altDugmeler(devam(secildi(t, 'cinsiyet')))}`;
   if (e === 'yas') return `${baslik('Kaç yaşındasın?')}
-    ${cetvel({ id: 'k-yas', birim: 'yaş', min: 15, max: 100, adim: 1, deger: t.yas || 35, yon: 'cark', etiket: 'Yaş' })}
+    ${cetvel({ id: 'k-yas', birim: 'yaş', min: YETISKIN_YAS, max: 100, adim: 1, deger: Math.max(YETISKIN_YAS, t.yas || 35), yon: 'cark', etiket: 'Yaş' })}
+    <p class="k-not">Kiloa 18 yaş ve üstü içindir; büyüme çağında kalori kısıtlaması önerilmez.</p>
     ${altDugmeler(devam())}`;
   if (e === 'boy') return `${baslik('Boyun kaç?')}
     ${cetvel({ id: 'k-boy', birim: 'cm', min: 120, max: 230, adim: 1, deger: t.boy || 175, yon: 'dikey', etiket: 'Boy' })}
@@ -196,9 +206,19 @@ function govde(t) {
     <div class="k-ipucu">${ikon('terazi', 'k')}<span>Tahmini yazabilirsin; ilk sabah tartısında düzeltiriz. Yalnızca bu telefonda kalır.</span></div>
     ${altDugmeler(devam())}`;
   if (e === 'hedef') {
-    const ilk = Math.round(t.kilo * 0.9 * 10) / 10;
+    // Diyetisyen denetimi P0-1: kilo BKİ 18,5 sınırındaysa hedef = şimdiki kilo (korumak); cetvel yok
+    if (kiloVermeEngeli(t) === 'zayif') {
+      t.hedefKilo = t.kilo;
+      return `${baslik('Hedefin kilonu korumak')}
+    <div class="k-ipucu">${ikon('kalp', 'k')}<span>${ZAYIF_NOTU}</span></div>
+    <p class="k-not">Boyuna göre sağlıklı aralık: ${sayi(bkiKilo(18.5, t.boy))}–${sayi(bkiKilo(24.9, t.boy))} kg.</p>
+    ${altDugmeler(devam())}`;
+    }
+    // Hedef kilo BKİ 18,5'in altına inmez (yeme bozukluğu riskine karşı; ANA güvenlik sınırı)
+    const alt = Math.max(35, hedefKiloAlt(t.boy)), ust_ = Math.floor(t.kilo);
+    const ilk = Math.max(alt, Math.round(t.kilo * 0.9 * 10) / 10);
     if (!t.hedefKilo || t.hedefKilo >= t.kilo) t.hedefKilo = Math.round(Math.max(bkiKilo(24.9, t.boy), t.kilo * 0.8));
-    const alt = 35, ust_ = Math.floor(t.kilo);
+    if (t.hedefKilo < alt) t.hedefKilo = alt;
     const bant = (b) => Math.max(0, Math.min(100, ((bkiKilo(b, t.boy) - alt) / (ust_ - alt)) * 100));
     return `${baslik('Hedefin kaç kilo?')}
     ${cetvel({ id: 'k-hedef', birim: 'kg', min: alt, max: ust_, adim: 0.1, deger: t.hedefKilo, yon: 'yatay', etiket: 'Hedef kilo' })}
@@ -239,7 +259,7 @@ function govde(t) {
     <div class="k-plan-hedef ogrenme kayit"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${KAYIT.harcama}</span></div>
     ${/* Sıra 9 / P1-10: doktor kartı yukarıda (sağlık sorusunda evet diyen ilk bunu görsün) */ ''}
     ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
-    <p class="k-not k-kayit-not">${KAYIT.cumle} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
+    <p class="k-not k-kayit-not">${KAYIT.cumle} ${KAYIT.ihtiyac} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
     <div class="grup k-plan-satirlar">
       <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
@@ -382,10 +402,11 @@ function topla(kok) {
   const t = taslak;
   const e = EKRANLAR[adim];
   if (e === 'ad') t.ad = (kok.querySelector('#k-ad')?.value || '').trim().slice(0, 30);
-  if (e === 'yas' && !(t.yas >= 15 && t.yas <= 100)) return 'Yaş 15 ile 100 arasında olmalı.';
+  if (e === 'yas' && !(t.yas >= YETISKIN_YAS && t.yas <= 100)) return `Yaş ${YETISKIN_YAS} ile 100 arasında olmalı.`;
   if (e === 'boy' && !(t.boy >= 120 && t.boy <= 230)) return 'Boyunu seç (120–230 cm).';
   if (e === 'kilo' && !(t.kilo >= 35 && t.kilo <= 350)) return 'Kilonu seç.';
   if (e === 'hedef' && !(t.hedefKilo >= 35 && t.hedefKilo <= 350)) return 'Hedef kilonu seç.';
+  if (e === 'hedef' && kiloVermeEngeli(t) !== 'zayif' && t.hedefKilo < hedefKiloAlt(t.boy)) return `Hedef kilo boyuna göre en az ${ondalik(hedefKiloAlt(t.boy))} kg olabilir.`;
   if (e === 'saglik') t.saglikSoruldu = true; // "Devam" = hiçbir durum seçilmedi
   if (EKRANLAR.indexOf(e) > EKRANLAR.indexOf('saglik') && !t.saglikSoruldu) return 'Önce sağlık durumunu seç.';
   if (['cinsiyet', 'gun', 'hiz'].includes(e)) {
@@ -405,6 +426,7 @@ function bitir() {
     // Sıra 0b (H5): hamilelikte hedef kilo sorulmadı; profilde varsayılan ya da eski bir hedef kalmasın (hedef = şimdiki kilo,
     // açık doğurmaz; kayıt modu bitince Profil'den belirlenir)
     if (kayitModu(t)) s.profil.hedefKilo = t.kilo;
+    if (kiloVermeEngeli(t) === 'zayif') s.profil.hedefKilo = t.kilo; // Diyetisyen denetimi P0-1: korumak
     s.profil.baslangicTarih = anahtar();
     s.profil.kurulumZaman = Date.now();
     // Y4: ilk günlerin soruları (js/tanis.js) ve kademeli protein (calc.js proteinKademesi) yalnız bu kurulumdan sonra.

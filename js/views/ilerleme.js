@@ -107,7 +107,7 @@ export function render(kok) {
     <section class="kart kayit-plan" data-tur="yolculuk">
       <div class="kart-bas">${ikon('kalp')}<h2>${KAYIT.baslik}</h2></div>
       <p>${KAYIT.cumle}</p>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${KAYIT.not}</p>
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${KAYIT.not} ${KAYIT.ihtiyac}</p>
       <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-rapor>${ikon('kitap', 'k')} Doktor raporu</button>
     </section>` : yolculukKarti({ bas, simdi: son?.trend ?? null, hedef: p.hedefKilo, tarihMetni: tahminMetin }); // Z2 / Y-01: başlangıç → şimdi → hedef şeridi + tek satır tarih
 

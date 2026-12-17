@@ -330,6 +330,9 @@ export const KAYIT = {
   cumle: 'Hamilelik ve emzirme döneminde kilo vermeye yönelik hedef koymuyoruz.',
   not: 'Ne kadar yiyeceğini ve kilo değişimini doktorunla ya da diyetisyeninle belirle; Kiloa kayıtlarını tutar.',
   harcama: 'günlük harcaman',
+  // Diyetisyen denetimi P0-3: harcama sayısı hamileliğin 2. ve 3. üç ayında ve emzirmede ihtiyacın altında kalır
+  // (IOM 2005 DRI: +340 / +452 kcal, emzirme +330–400; EFSA 2013: +260 / +500, emzirme +500). Sınır gibi okunmasın.
+  ihtiyac: 'Hamileliğin dördüncü ayından sonra ve emzirirken ihtiyacın bunun üstündedir (günde yaklaşık 300–500 kcal); bu sayı bir sınır değil.',
   // Sıra 0b (H1–H3): kapanan kartların yerine gelen satırlar
   oruc: 'Hamilelik ve emzirmede aralıklı oruç önerilmez.',
   ramazan: 'Hamilelik ve emzirmede oruç önerilmez, bu yüzden Ramazan modu kapalı. Oruç tutmayı düşünüyorsan önce doktorunla konuş.',

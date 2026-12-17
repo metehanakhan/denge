@@ -2,7 +2,7 @@
 // Kalem: [besinId, porsiyonSırası, adet, sabit?]  sabit = ölçeklenmez (yumurta, çay, salata gibi).
 // disari: dışarıda yenen öğünler (lokanta, davet); bunlarda "az tuzlu pişir" önerisi yapılamaz.
 import { FOODS } from './foods.js';
-import { besinDeger, ogunButceleri, gunlukSodyumSiniri } from './calc.js';
+import { besinDeger, ogunButceleri, gunlukSodyumSiniri, referansKilo, proteinKademesi } from './calc.js';
 
 export const MENU_TURLERI = [
   { id: 'ev', ad: 'Evde' },
@@ -190,6 +190,18 @@ export const evdePisebilir = (fid) => PISEN_ID.has(fid) || PISEN_KAT.has(besinBy
 // Tuzlu kalem küçülünce kalori bu az tuzlu kalemlerle tamamlanır (öğüne göre).
 const DENGE = { kahvalti: [['muz', 0], ['ceviz', 0], ['sut-yarim-yagli', 0]], ogle: [['pirinc-haslanmis', 0], ['patates-haslanmis', 0], ['muz', 0]], aksam: [['pirinc-haslanmis', 0], ['patates-haslanmis', 0], ['elma', 0]], ara: [['muz', 0], ['ceviz', 0], ['kuru-kayisi', 1]] };
 
+// ---------- Protein (Diyetisyen denetimi P1-2, 17 Aralık) ----------
+// Ölçeklenen menüler planın protein hedefinin ancak %55–75'ini veriyordu (1.230 kcal'lik kadın: 64–80 g / 111 g): ekmek,
+// pilav, patates ve meyve büyüyor, protein kaynağı büyümüyordu. Tuz adımlarından sonra, her öğünün kalorisi korunarak
+// düşük proteinli dolgu (protein enerjisi < %17) çeyrek porsiyon küçülür, yerine öğünün protein kaynağı büyür (en çok
+// iki katı) ya da öğüne az tuzlu bir protein eklenir. Dolgu en az yarısına iner (tabakta tahıl ve sebze kalır).
+// Hedef: planın proteininin %90'ı, ama enerjinin %35'inden çok değil (düşük kalorili günde aşırı protein yok).
+// Böbrek hastalığında protein sınırı kişiye özel (calc.js): bu adım hiç çalışmaz.
+export const PROTEIN_DENGE = { hedefPay: 0.9, enerjiUst: 0.35, dolguOran: 0.17, kaynakOran: 0.3, kaynakKat: 2, dolguAlt: 0.5 };
+const PROTEIN_EK = { kahvalti: [['lor-yagsiz', 1], ['suzme-yogurt-yagsiz', 0]], ogle: [['suzme-yogurt-yagsiz', 0]], aksam: [['suzme-yogurt-yagsiz', 0]], ara: [['suzme-yogurt-yagsiz', 0], ['kefir', 0]] };
+const kalemP = (k) => (besin(k.f).p * k.g * k.m) / 100;
+const pOran = (f) => { const b = besin(f); return b.k > 0 ? (b.p * 4) / b.k : 0; };
+
 function kalemYap([f, pi, m, sabit]) {
   const b = besin(f);
   if (!b) throw new Error('Menüde bilinmeyen besin: ' + f);
@@ -306,6 +318,56 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
     kucuk.add(kisaAd(en.x.f));
     dengele(en.o);
   }
+  // 3) Protein dengesi (yukarıda PROTEIN_DENGE)
+  const proteinNot = { ek: new Set(), az: new Set() };
+  if (p && !p.saglik?.bobrek && p.boy && p.kilo) {
+    const PD = PROTEIN_DENGE;
+    const hedefP = Math.min(referansKilo(p) * proteinKademesi(p).gKg * PD.hedefPay, (hedef * PD.enerjiUst) / 4);
+    const gunP = () => Object.values(og).flat().reduce((a, x) => a + kalemP(x), 0);
+    const tukenen = new Set();
+    for (let i = 0; i < 80 && gunP() < hedefP; i++) {
+      // Küçülecek dolgu: protein enerjisi en düşük, kalorisi en büyük adım
+      let az = null;
+      for (const [o, k] of Object.entries(og)) for (const x of k) {
+        if (x.sabit || tukenen.has(x) || pOran(x.f) >= PD.dolguOran) continue;
+        const alt = Math.max(ADIM, (x.mOrj ?? x.m0) * PD.dolguAlt);
+        if (x.m - ADIM < alt - 1e-9) continue;
+        const puan = pOran(x.f) - kalemKcal({ ...x, m: ADIM }) / 1000;
+        if (!az || puan < az.puan) az = { o, x, puan };
+      }
+      if (!az) break;
+      const k = og[az.o];
+      // Büyüyecek protein kaynağı: önce öğündeki kaynaklar (proteince en zengini önce), tuz ya da bütçe tutmazsa
+      // PROTEIN_EK'ten az tuzlu bir kalem (süzme yoğurt, lor, kefir). Hiçbiri tutmazsa bu dolgu bir daha denenmez.
+      const ust = (x) => Math.max(x.pEk ? 2 : 1, (x.mOrj ?? x.m0) * PD.kaynakKat) + 1e-9;
+      const adaylar = k.filter((x) => !x.sabit && pOran(x.f) >= PD.kaynakOran && x.m + ADIM <= ust(x)).sort((x, y) => pOran(y.f) - pOran(x.f));
+      for (const [f, pi] of PROTEIN_EK[az.o] || PROTEIN_EK.ara) {
+        if (!besin(f) || adaylar.some((x) => x.f === f)) continue;
+        if (k.some((x) => x.f === f)) continue; // öğünde var ama sınırında
+        adaylar.push({ ...kalemYap([f, pi, 0]), m0: 0, mOrj: 0, pEk: true });
+      }
+      const onceK = ogunK(k), onceNa = gunNa();
+      let kaynak = null;
+      for (const aday of adaylar) {
+        const yeni = aday.pEk && !k.includes(aday);
+        if (yeni) k.push(aday);
+        const m0 = aday.m;
+        az.x.m -= ADIM;
+        let n = 0;
+        while (ogunK(k) < onceK - 10 && n++ < 8 && aday.m + ADIM <= ust(aday)) aday.m += ADIM;
+        // Öğün bütçeden önceki hâlinden fazla ve %3'ten fazla sapmaz (adımlar birikip kayma yapmasın); tuz sınırı aşılmaz
+        const b = butceler[az.o], sapma = Math.abs(ogunK(k) - b);
+        const tutar = aday.m > m0 && sapma <= Math.max(Math.abs(onceK - b), b * 0.03) && !(gunNa() > icSinir && gunNa() > onceNa);
+        if (tutar) { kaynak = aday; break; }
+        az.x.m += ADIM; aday.m = m0;
+        if (yeni) k.splice(k.indexOf(aday), 1);
+      }
+      if (!kaynak) { tukenen.add(az.x); continue; }
+      if (kaynak.pEk) proteinNot.ek.add(kisaAd(kaynak.f));
+      proteinNot.az.add(kisaAd(az.x.f));
+    }
+    for (const k of Object.values(og)) for (let j = k.length - 1; j >= 0; j--) if (k[j].pEk && !(k[j].m > 0)) k.splice(j, 1);
+  }
   const sonuc = {};
   let toplam = 0, na = 0;
   for (const [o, k] of Object.entries(og)) {
@@ -318,5 +380,6 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
   if (takaslar.size) notlar.push(`Takas: ${[...takaslar].map((x, i) => (i ? x.charAt(0).toLocaleLowerCase('tr') + x.slice(1) : x)).join('; ')}`);
   if (kucuk.size) notlar.push(`Daha küçük porsiyon: ${[...kucuk].join(', ')}`);
   if (eklenen.size) notlar.push(`Kalori açığı için eklendi: ${[...eklenen].join(', ')}`);
+  if (proteinNot.az.size && notlar.length < 4) notlar.push(`Protein için${proteinNot.ek.size ? ` eklendi: ${[...proteinNot.ek].join(', ')};` : ''} azaltıldı: ${[...proteinNot.az].join(', ')}`);
   return { ogunler: sonuc, toplam, sodyum: na, naSinir, tuzNotlari: notlar };
 }

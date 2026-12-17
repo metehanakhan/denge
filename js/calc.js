@@ -87,9 +87,37 @@ export function proteinKademesi(p, a = anahtar()) {
 // yanıltır ve hedefi düşürebilir. Bu yüzden yalnız formül kullanılır, haftalık kontrol ve modlar (bakım, mola) devre dışı.
 // Kaynak: ACOG Committee Opinion 548 (2013) ve IOM 2009, gebelikte kilo verme diyeti önerilmez; ihtiyaç doktorla belirlenir.
 export const kayitModu = (p = store.get().profil) => !!p?.saglik?.hamile;
+
+// Diyetisyen denetimi (17 Aralık, P0-1 ve P0-2, güvenlik): kalori açığı yalnız yetişkinde ve kilo boyuna göre sağlıklı
+// aralığın alt sınırının (BKİ 18,5) üstündeyse. Hedef kilo bu sınırın altına inmez (kurulum, Profil ve plan() birlikte).
+//   'yas'   : 18 yaşın altı (büyüme çağı): açık yok, hedef = harcama. Kurulum 18 yaştan başlar; bu, eski profiller içindir.
+//   'zayif' : kilo BKİ 18,5 sınırında ya da altında: açık yok, kilo verme önerilmez.
+// Kaynaklar dosya sonunda (DSÖ BKİ sınıfları; AAP 2023 ergen obezitesi; NICE CG189 ve yeme bozukluğu riski).
+export const BKI_HEDEF_ALT = 18.5;
+export const YETISKIN_YAS = 18;
+export const hedefKiloAlt = (boy) => Math.ceil(bkiKilo(BKI_HEDEF_ALT, boy) * 10) / 10;
+export function kiloVermeEngeli(p = store.get().profil) {
+  if (!p) return null;
+  if (p.yas != null && p.yas < YETISKIN_YAS) return 'yas';
+  if (p.boy > 0 && p.kilo > 0 && p.kilo - hedefKiloAlt(p.boy) <= 0.5) return 'zayif';
+  return null;
+}
+// Hesapta kullanılan hedef kilo: yazılan hedef, ama BKİ 18,5 sınırından aşağı değil (eski profilde daha düşük yazılmış olabilir)
+export function etkinHedefKilo(p = store.get().profil) {
+  const h = p?.hedefKilo || p?.kilo;
+  return p?.boy > 0 && h ? Math.max(h, hedefKiloAlt(p.boy)) : h;
+}
 // Sıra 0b: ölçü bölgelerinin "Neden önemli?" metni (content.js) kayıt modunu buradan sorar
 kayitSorgusuKur(() => kayitModu());
 
+// Diyetisyen denetimi P2-2: "Hızlı" (haftada %1) sağlıklı kilo aralığında (BKİ < 25) ve 65 yaş üstünde kapalı: kayıp
+// oranı yükseldikçe yağsız kütle payı artar; zayıfa yakın kişide ve yaşlıda kas kaybı riski en yüksek (kaynak dosya sonunda).
+export const HIZLI_SINIR = { bki: 25, yas: 65, enCok: 0.75 };
+export function hizliKapali(p) {
+  if (p?.yas >= HIZLI_SINIR.yas) return '65 yaş üstünde kası korumak için kapalı';
+  if (p?.kilo && p?.boy && bki(p.kilo, p.boy) < HIZLI_SINIR.bki) return 'Sağlıklı kilo aralığında kası korumak için kapalı';
+  return null;
+}
 export function plan(p = store.get().profil) {
   const formul = tdeeFormul(p);
   if (kayitModu(p)) return kayitPlani(p, formul);
@@ -100,11 +128,12 @@ export function plan(p = store.get().profil) {
   // Bekçi (T formülün 0,6–1,5 katı dışında): hedef değişmez, formül kalır; koç kartı kayıtları sorar
   if (uyar?.tdee != null && !uyar.bekci && uyar.guven === 'yuksek') { tdee = uyar.tdee; tdeeKaynak = 'veri'; }
   else if (uyar?.tdee != null && !uyar.bekci && uyar.guven === 'orta') { tdee = (uyar.tdee + formul) / 2; tdeeKaynak = 'karma'; }
-  const kalanKg = p.kilo - (p.hedefKilo || p.kilo);
-  const vermek = kalanKg > 0.5;
+  const engel = kiloVermeEngeli(p);
+  const kalanKg = p.kilo - etkinHedefKilo(p);
+  const vermek = kalanKg > 0.5 && !engel;
   // Y2: insülin / şeker düşürücü ilaçta "Hızlı" yok (en çok Dengeli), açık en çok TDEE'nin %20'si ve 500 kcal
   const insulin = !!p.saglik?.insulin;
-  const hiz = insulin ? Math.min(p.hiz, 0.75) : p.hiz;
+  const hiz = insulin || hizliKapali(p) ? Math.min(p.hiz, HIZLI_SINIR.enCok) : p.hiz;
   const haftalikKg = vermek ? (p.kilo * hiz) / 100 : 0;
   const kE = kgEnerjisi(p); // ~7.800 kcal/kg (yağ ≈ %32) … ~6.800 (yağ ≈ 20 kg): Forbes / Hall 2007
   let acik = (haftalikKg * kE) / 7;
@@ -115,6 +144,7 @@ export function plan(p = store.get().profil) {
   const ma = modAcigi(Math.min((p.kilo * hiz * kE) / 100 / 7, 1000, tdee * 0.3), md);
   if (ma != null) acik = Math.min(ma, 1000, tdee * 0.3);
   if (insulin) acik = Math.min(acik, tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst);
+  if (engel) acik = 0; // Diyetisyen denetimi P0-1/2: 18 yaş altı ya da BKİ 18,5 sınırında: modlar da açık açamaz
   const taban = p.cinsiyet === 'k' ? 1200 : 1500;
   // İnsülinde yukarı yuvarlanır: 10'a yuvarlama açığı sınırın (500 kcal / %20) üstüne taşımasın
   let hedef = (insulin ? Math.ceil : Math.round)(Math.max(taban, tdee - acik) / 10) * 10;
@@ -159,6 +189,7 @@ export function plan(p = store.get().profil) {
     insulin,
     mod: md,
     kontrol,
+    engel,
   };
 }
 
@@ -594,7 +625,7 @@ export function hallYolu(p, baslangicKg, oran = 1, { gun = 1095, yag = null } = 
   // plan() ile aynı sınırlar: insülin / şeker ilacında hız en çok Dengeli, açık ≤ bakımın %20'si ve ≤ 500 kcal
   // (İnceleme 1, madde 1: kurulumdaki tarih ile kcal aynı hesaptan gelsin)
   const insulin = !!p.saglik?.insulin;
-  const hiz = insulin ? Math.min(p.hiz || 0.75, 0.75) : p.hiz || 0.75;
+  const hiz = insulin || hizliKapali({ ...p, kilo: baslangicKg }) ? Math.min(p.hiz || 0.75, HIZLI_SINIR.enCok) : p.hiz || 0.75;
   const yol = [{ g: 0, kg: h.kilo }];
   let hedef = 0, varis = null;
   for (let d = 0; d < gun; d++) {
@@ -618,7 +649,9 @@ export function kiloKoridoru(p, s, bas, bit) {
   const toplam = gunFarki(ilk.t, bit);
   if (toplam < 1) return null;
   let kgAt;
-  const vermek = p.hedefKilo && p.hedefKilo < ilk.kg - 0.5;
+  const hk = etkinHedefKilo(p);
+  const vermek = !kiloVermeEngeli(p) && p.hedefKilo && hk < ilk.kg - 0.5;
+  if (vermek && hk !== p.hedefKilo) p = { ...p, hedefKilo: hk };
   const yol = vermek ? hallYolu(p, ilk.kg, 1, { gun: toplam + 7 }).yol : null;
   if (yol?.length >= 2) {
     kgAt = (g) => { let a = yol[0]; for (const b of yol) { if (b.g >= g) { const o = b.g === a.g ? 0 : (g - a.g) / (b.g - a.g); return a.kg + (b.kg - a.kg) * o; } a = b; } return Math.max(p.hedefKilo, yol.at(-1).kg); };
@@ -684,9 +717,11 @@ export function kiloOzeti(s = store.get(), { bugun = anahtar(), bas = null, bit 
 }
 export function tahmin() {
   const s = store.get();
-  const p = s.profil;
+  let p = s.profil;
   const tr = trend();
   if (!tr.length || !p.hedefKilo || kayitModu(p)) return null; // Sıra 0: kayıt modunda varış tahmini yok
+  if (kiloVermeEngeli(p)) return null; // Diyetisyen denetimi P0-1/2: kilo verme önerilmiyor, varış tarihi yok
+  if (etkinHedefKilo(p) !== p.hedefKilo) p = { ...p, hedefKilo: etkinHedefKilo(p) };
   const simdi = tr[tr.length - 1].trend;
   const kalan = simdi - p.hedefKilo;
   if (kalan <= 0) return { ulasti: true };
@@ -810,6 +845,7 @@ export const SAGLIK_SINIR = {
 export const HIZ_KILIT_GUN = 28;
 export function hizKilidi(p, v, bugun = anahtar()) {
   if (p.saglik?.insulin && v >= 1) return 'İlacın nedeniyle kapalı';
+  if (v >= 1 && hizliKapali(p)) return hizliKapali(p);
   const hy = p.hizYavasla;
   if (hy && hy.yeni < hy.once && v > hy.yeni && gunFarki(hy.tarih, bugun) < HIZ_KILIT_GUN) return 'Hızlı kayıp uyarısı nedeniyle 4 hafta kapalı';
   return null;
@@ -1304,4 +1340,18 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    K 1200–1500 kcal; 500–750 kcal açık; yoğun girişimde tıbbi izlem). Hızlı kayıpta safra kesesi taşı riski:
    Erlinger S. Gastroenterol Clin Biol 2000 ve Johansson K ve ark. Int J Obes 2014;38:279 (haftada > %1,5 kayıpta risk
    artar). Protein 1,2 g/kg alt basamak: Leidy HJ ve ark. 2015 (yukarıda).
+ - Diyetisyen denetimi (17 Aralık, docs/DIYETISYEN_DENETIMI.md):
+   P0-1 hedef kilo tabanı BKİ 18,5 ve bu sınırda/altında açık yok: DSÖ BKİ sınıflaması (Obesity: preventing and managing
+   the global epidemic, TRS 894, 2000); kilo vermeye yönelik hedefin sağlıklı aralığın altına inmemesi yeme bozukluğu
+   riskine karşı temel güvenlik ilkesidir (NICE NG69, Eating disorders, 2017; APA Practice Guideline 2023).
+   P0-2 18 yaş altı açık yok: Hampl SE ve ark. AAP Clinical Practice Guideline, Pediatrics 2023;151:e2022060640 (çocuk ve
+   ergende BKİ persentille değerlendirilir, kalori kısıtlaması aile hekimi/çocuk doktoru ve diyetisyenle); Mifflin-St Jeor
+   yetişkin denklemidir.
+   P0-3 hamilelik ve emzirmede enerji ihtiyacı: IOM, Dietary Reference Intakes for Energy (2005): 2. üç ay +340, 3. üç ay
+   +452 kcal; emzirme +330 (ilk 6 ay) ve +400 kcal; EFSA NDA Panel 2013 (EFSA Journal 11:3005): +70 / +260 / +500 kcal,
+   emzirme +500 kcal. Kayıt modunda hedef değişmez (doktorla belirlenir); harcama sayısının sınır olmadığı söylenir.
+   P2-2 "Hızlı" tempo BKİ < 25 ve 65 yaş üstünde kapalı: Helms ER ve ark. J Int Soc Sports Nutr 2014;11:20 (yağı az
+   kişide haftada %0,5–1, yavaş kayıp yağsız kütleyi korur); Forbes GB. Ann N Y Acad Sci 2000;904:359 (başlangıç yağ
+   kütlesi azaldıkça kaybın yağsız kütle payı artar); Villareal DT ve ark. Obes Res 2005;13:1849 ve Donini LM ve ark.
+   ESPEN/EASO 2022 sarkopenik obezite uzlaşısı (yaşlıda ılımlı açık, yeterli protein ve kuvvet çalışması).
 */

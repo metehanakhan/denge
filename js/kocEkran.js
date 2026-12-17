@@ -1,6 +1,6 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
 import { anahtar, store, gunEkle, gunFarki, gunOku } from './store.js';
-import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis, kayitModu } from './calc.js';
+import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis, kayitModu, kiloOzeti } from './calc.js';
 import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
@@ -102,7 +102,9 @@ export function platoKarti() {
   return `<section class="kart genis plato-kart">
     <div class="kart-bas">${ikon('bilgi')}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
     <p class="ikincil">Son ${p.gun} günün tartıları düz bir çizgide (iki haftada ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg); plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
-    <div class="yigin" style="gap:var(--b-2);margin-top:var(--b-2)">${PLATO_LISTESI.map((x) => `<label class="kontrol-satir"><input type="checkbox"><span><b>${x.ad}</b><span class="ikincil kucuk">${x.metin}</span></span></label>`).join('')}</div>
+    ${/* Diyetisyen denetimi P1-3: kilo kartı "−0,7 kg bu hafta" derken bu kart "0,0 kg" diyordu; trend geriden gelir */ ''}
+    ${(kiloOzeti()?.haftalik ?? 0) <= -0.2 ? '<p class="ikincil kucuk">Kilo kartındaki trend birkaç gün daha inebilir: trend son haftaların ortalamasıdır, tartının gerisinden gelir.</p>' : ''}
+    <div class="yigin" style="gap:var(--b-2);margin-top:var(--b-2)">${PLATO_LISTESI.filter((x) => !x.kadin || store.get().profil.cinsiyet === 'k').map((x) => `<label class="kontrol-satir"><input type="checkbox"><span><b>${x.ad}</b><span class="ikincil kucuk">${x.metin}</span></span></label>`).join('')}</div>
     <div class="satir" style="gap:var(--b-2);margin-top:var(--b-3)">
       <button class="dugme esnek" data-plato-hesapla>${ikon('alev', 'k')} Tahmini harcamayı yeniden hesapla</button>
     </div>
