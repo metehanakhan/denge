@@ -41,18 +41,18 @@ test('ek ve markalı kayıtlar: alanlar tam, değerler gerçekçi, 4p + 4c + 9f 
   }
 });
 
-test('markalı ürünler: marka, barkod ve fotoğrafı olanın dosyası var (≤ 10 KB)', () => {
-  let foto = 0;
+// Fotoğraflar ayrı işte üretilir (ürün görselleri, img/urun/<barkod>.webp); birleşimde tools/paketli-uret.mjs foto bayrağını
+// dosyaya göre koyar. Bayrak ile dosya uyuşmalı: bayrak var dosya yok → kırık görsel; dosya var bayrak yok → boşa duran görsel.
+test('markalı ürünler: marka ve barkod; foto bayrağı ile img/urun dosyası uyuşur (≤ 26 KB)', () => {
   for (const f of PAKETLI) {
-    assert.ok(f.marka && /^\d{6,14}$/.test(f.barkod), `${f.id} marka/barkod`);
+    assert.ok(f.marka, `${f.id} marka`);
+    assert.ok(f.barkod === null ? !f.foto : /^\d{6,14}$/.test(f.barkod), `${f.id} barkod (market etiketinde null, fotoğrafsız)`);
     assert.ok(f.ad.toLocaleLowerCase('tr').includes(f.marka.toLocaleLowerCase('tr').split(' ')[0]), `${f.id}: ad markayı taşır`);
-    if (!f.foto) continue;
-    foto++;
+    if (!f.barkod) continue;
     const yol = new URL(`img/urun/${f.barkod}.webp`, kok);
-    assert.ok(existsSync(yol), `${f.id} fotoğrafı yok`);
-    assert.ok(statSync(yol).size <= 26 * 1024, `${f.id} fotoğrafı büyük`);
+    assert.equal(Boolean(f.foto), existsSync(yol), `${f.id}: foto bayrağı ile dosya uyuşmuyor (node tools/paketli-uret.mjs)`);
+    if (f.foto) assert.ok(statSync(yol).size <= 26 * 1024, `${f.id} fotoğrafı büyük`);
   }
-  assert.ok(foto >= PAKETLI.length * 0.8, `fotoğraflı ${foto} / ${PAKETLI.length}`);
 });
 
 test('lisans kaydı: Open Food Facts (ODbL, CC BY-SA) kaynak listesinde ve uygulamanın kaynaklar sayfasında', () => {

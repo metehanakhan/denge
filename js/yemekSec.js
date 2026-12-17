@@ -103,11 +103,21 @@ let gorsel = null;
 export const gorselYukle = () => (gorsel ? Promise.resolve(gorsel) : import('./yemekGorsel.js').then((m) => (gorsel = m)).catch(() => null));
 const KAT_IKON = { 'Kahvaltılık': 'ogun', 'Ekmek & Tahıl': 'ekmek', 'Et, Tavuk & Balık': 'alev', 'Baklagil': 'yaprak', 'Ev Yemekleri': 'ogun', 'Çorbalar': 'ogun', 'Sebze': 'yaprak', 'Meyve': 'yaprak', 'Süt Ürünleri': 'damla', 'İçecekler': 'damla', 'Fast Food & Dışarıda': 'ogun', 'Kahve & Çay': 'damla', 'Tatlılar': 'yildiz', 'Kek & Kurabiye': 'yildiz', 'Kuruyemiş & Atıştırmalık': 'yaprak', 'Paketli Atıştırmalık': 'yildiz', 'Yağ, Sos & Ek': 'damla' };
 export const katIkonu = (kat) => KAT_IKON[kat] || 'ogun';
+// Ürün fotoğrafı inmezse (dosya yok, bağlantı yok) kutu kategori simgesine döner; liste kaymaz
+globalThis.document?.addEventListener?.('error', (e) => {
+  const im = e.target;
+  if (im?.tagName !== 'IMG' || !im.dataset?.yedekIkon) return;
+  const kutu = im.closest('.kf');
+  if (!kutu) return;
+  kutu.className = 'kf ikonlu';
+  im.insertAdjacentHTML('afterend', ikon(im.dataset.yedekIkon, 'k'));
+  im.remove();
+}, true);
 export const YOGUNLUK_AD = { yesil: 'Hafif', sari: 'Orta', turuncu: 'Yoğun' };
 export function besinKucuk(b, { nokta = true } = {}) {
   const n = nokta ? `<i class="yogunluk ${yogunluk(b)}"></i>` : '';
   // Markalı paketli ürün: ambalaj fotoğrafı (Open Food Facts, 160 px, beyaz zemin; kayıt modülü gerekmez)
-  if (b.foto) return `<span class="kf urun" aria-hidden="true"><img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async">${n}</span>`;
+  if (b.foto) return `<span class="kf urun" aria-hidden="true"><img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}">${n}</span>`;
   const u = gorsel?.yemekGorseli(b.id)?.kucuk;
   return u ? `<span class="kf" aria-hidden="true"><img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">${n}</span>`
     : `<span class="kf ikonlu" aria-hidden="true">${ikon(katIkonu(b.kat), 'k')}${n}</span>`;
