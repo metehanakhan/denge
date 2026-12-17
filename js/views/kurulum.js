@@ -12,10 +12,12 @@ import { cetvel, cetvelBagla } from '../cetvel.js';
 import { SURUM } from '../surum.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
-const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
+const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
 export const SAGLIK_SORULARI = [
   { id: 'diyabet', ad: 'Diyabet (şeker hastalığı) ya da insülin direnci', kisa: 'Şeker' },
   { id: 'insulin', ad: 'İnsülin ya da şeker düşürücü ilaç kullanıyorum', kisa: 'Şeker ilacı' },
+  // Diyetisyen denetimi P2-4: semaglutid, tirzepatid gibi iştah azaltan iğneler (şeker için de verilebilir)
+  { id: 'glp1', ad: 'Zayıflama iğnesi kullanıyorum (GLP-1 ilacı)', kisa: 'Zayıflama iğnesi' },
   { id: 'tansiyon', ad: 'Yüksek tansiyon', kisa: 'Tansiyon' },
   { id: 'bobrek', ad: 'Böbrek hastalığı', kisa: 'Böbrek' },
   { id: 'kalp', ad: 'Kalp hastalığı', kisa: 'Kalp' },
@@ -33,15 +35,17 @@ export function doktorNotlari(p) {
     if (s.diyabet || s.insulin) n.push('Şeker hastalığında ya da şeker ilacı kullanırken bu dönemin beslenmesi doktor takibiyle planlanır. Titreme, terleme, baş dönmesi olursa şekerini ölç.');
     if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Tansiyonunu doktorunla izle.');
     if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Kiloa’nın önerdiği protein ve su miktarını doktorunla kontrol et.');
-    if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
+    if (s.kalp) n.push(KALP_NOTU);
+    if (s.glp1) n.push('Zayıflama iğneleri hamilelikte ve emzirmede kullanılmaz. İlacı doktorunla hemen konuş.');
     if (s.ilac) n.push('Bazı ilaçlar iştahı, kiloyu ya da tansiyonu etkiler. Beslenme değişikliğini doktoruna söyle.');
     return n;
   }
   if (s.hamile) n.push('Hamilelik ve emzirme döneminde kalori açığı önerilmez. Bu dönemde beslenmeni doktorun ya da diyetisyeninle planla; Kiloa şimdilik yalnızca kayıt aracı olarak kullanılmalı.');
   if (s.diyabet && !s.insulin) n.push('Kalori azaltmak ve kilo vermek kan şekerini düşürür; şeker ilacı ya da insülin kullanıyorsan dozun değişmesi gerekebilir. Hipoglisemi riskine karşı başlamadan önce doktorunla konuş.');
+  if (s.glp1) n.push(glp1Notu(p));
   if (s.tansiyon) n.push('Sodyum hedefin 1.500 mg olarak ayarlandı. Kilo verdikçe tansiyon düşebilir; ilacının dozunu doktorun ayarlamalı.');
   if (s.bobrek) n.push('Böbrek hastalığında protein ve su hedefi kişiye özeldir. Kiloa’nın önerdiği protein ve su miktarını doktorunla kontrol et.');
-  if (s.kalp) n.push('Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al.');
+  if (s.kalp) n.push(KALP_NOTU);
   if (s.ilac) n.push('Bazı ilaçlar iştahı, kiloyu ya da tansiyonu etkiler. Beslenme değişikliğini doktoruna söyle.');
   // Diyetisyen denetimi P0-1/2: kilo verme önerilmeyen durumlar
   const engel = kiloVermeEngeli(p);
@@ -50,6 +54,10 @@ export function doktorNotlari(p) {
   if (bki(p.kilo, p.boy) >= 35) n.push('BKİ 35 ve üzerinde kilo vermenin sağlık yararı çok büyük; bu süreci bir hekim ya da diyetisyenle birlikte yürütmek başarıyı belirgin artırır.');
   return n;
 }
+
+// Diyetisyen denetimi P2-3 ve P2-4 (17 Aralık): kalp hastalığında sıvı ve tuz; zayıflama iğnesinde az yerken bile protein ve sıvı
+export const KALP_NOTU = 'Yürüyüş ve egzersiz programına başlamadan önce doktorunun onayını al. Sodyum hedefin 1.500 mg; kalp yetersizliğinde sıvı sınırı da olabilir, su hedefini doktorunla kontrol et.';
+export const glp1Notu = (p) => `Zayıflama iğnesi iştahı belirgin azaltır. Az yediğin günlerde önce proteini ye, suyu ihmal etme ve günde ${p.cinsiyet === 'k' ? '1.200' : '1.500'} kcal'in altına inme; haftada iki gün kuvvet çalışması kası korur. Bulantı, kabızlık ya da halsizlik olursa doktoruna söyle.`;
 
 // Diyetisyen denetimi P0-1/2 (17 Aralık): BKİ 18,5 sınırında ya da altında ve 18 yaşın altında kalori açığı yok
 export const ZAYIF_NOTU = 'Kilon boyuna göre sağlıklı aralığın alt sınırında. Kilo vermeni önermiyoruz; Kiloa dengeli beslenmeni ve kilonu korumanı izler. Yemekle ilgili zorlanıyorsan aile hekiminle konuş.';

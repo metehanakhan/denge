@@ -76,7 +76,8 @@ export function proteinSonrakiKademeler(hafta) {
 }
 export function proteinKademesi(p, a = anahtar()) {
   const tam = { gKg: PROTEIN_TAM, hafta: null, artacak: null };
-  if (!p?.proteinKademe || p.proteinTam || p.deneyim === 'var' || p.saglik?.bobrek || !p.baslangicTarih) return tam;
+  // Diyetisyen denetimi P2-4: zayıflama iğnesinde (GLP-1) kademe yok: iştah azalınca kas kaybı riski artar, protein baştan tam
+  if (!p?.proteinKademe || p.proteinTam || p.deneyim === 'var' || p.saglik?.bobrek || p.saglik?.glp1 || !p.baslangicTarih) return tam;
   const hafta = Math.floor(Math.max(0, gunFarki(p.baslangicTarih, a)) / 7) + 1;
   const k = PROTEIN_KADEME.find((x) => hafta <= x.sonHafta);
   return k ? { gKg: k.gKg, hafta, artacak: k.sonHafta } : { ...tam, hafta };
@@ -166,7 +167,7 @@ export function plan(p = store.get().profil) {
     : Math.round(ref * pk.gKg);
   const yag = Math.round((hedef * 0.28) / 9);
   const karb = Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4));
-  const lif = Math.round((hedef / 1000) * 14);
+  const lif = lifHedefi(hedef);
   return {
     bmr: Math.round(bmr(p)),
     tdeeFormul: Math.round(formul),
@@ -184,7 +185,7 @@ export function plan(p = store.get().profil) {
     karb,
     lif,
     su: suHedefi(p),
-    sodyum: p.saglik?.tansiyon ? 1500 : SAYAC.sodyumHedef, // TÜBER: günde en fazla 5 g tuz ≈ 2.000 mg sodyum; tansiyonda 1.500
+    sodyum: sodyumHedefi(p), // TÜBER: günde en fazla 5 g tuz ≈ 2.000 mg sodyum; tansiyonda ve kalp hastalığında 1.500
     tabanaTakildi: hedef === taban && tdee - acik < taban,
     insulin,
     mod: md,
@@ -206,8 +207,8 @@ function kayitPlani(p, formul) {
   return {
     bmr: Math.round(bmr(p)), tdeeFormul: Math.round(formul), tdee: Math.round(formul), tdeeKaynak: 'formul', uyarlanabilir: null,
     acik: 0, hedef, haftalikKg: 0, kgEnerji: Math.round(kgEnerjisi(p)), protein, yag,
-    karb: Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4)), lif: Math.round((hedef / 1000) * 14),
-    su: suHedefi(p), sodyum: p.saglik?.tansiyon ? 1500 : SAYAC.sodyumHedef, tabanaTakildi: false, insulin: !!p.saglik?.insulin,
+    karb: Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4)), lif: lifHedefi(hedef),
+    su: suHedefi(p), sodyum: sodyumHedefi(p), tabanaTakildi: false, insulin: !!p.saglik?.insulin,
     mod: null, kontrol: null, kayit: true,
   };
 }
@@ -226,10 +227,16 @@ export function yogunHedef(istenen, p = store.get().profil, tdee) {
   return Math.max(s.enAz, Math.round((istenen || 0) / 10) * 10);
 }
 
+// Lif: 1.000 kcal başına 14 g (IOM 2005), ama günde en az 25 g (Diyetisyen denetimi P2-5: düşük kalorili planda kcal'e bağlı
+// hesap 1.200 kcal'de 17 g'a iniyordu; EFSA 2010 ve DSÖ 2023 yetişkinde günde en az 25 g; kaynak dosya sonunda)
+export const LIF_EN_AZ = 25;
+export const lifHedefi = (hedef) => Math.max(LIF_EN_AZ, Math.round((hedef / 1000) * 14));
+
 // Sodyum: hedef 2.000 mg (TÜBER, ≈ 5 g tuz), tansiyonda 1.500 mg. Hazır menü ve otomatik plan günü bu hedefin
 // en fazla %125'ine izin verir (tek tek günlerde küçük aşım olur; haftalık ortalama hedefe yakın kalır).
 export const SODYUM_PAY = 1.25;
-export const sodyumHedefi = (p = store.get().profil) => (p?.saglik?.tansiyon ? 1500 : SAYAC.sodyumHedef);
+// Diyetisyen denetimi P2-3: kalp hastalığında da 1.500 mg (AHA 2021; kaynak dosya sonunda)
+export const sodyumHedefi = (p = store.get().profil) => (p?.saglik?.tansiyon || p?.saglik?.kalp ? 1500 : SAYAC.sodyumHedef);
 export const gunlukSodyumSiniri = (p = store.get().profil) => Math.round(sodyumHedefi(p) * SODYUM_PAY);
 
 // Su: referans kilo × 35 ml, 2–3,5 L arası; o gün yapılan hareket kadar ek.
@@ -1354,4 +1361,13 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    kişide haftada %0,5–1, yavaş kayıp yağsız kütleyi korur); Forbes GB. Ann N Y Acad Sci 2000;904:359 (başlangıç yağ
    kütlesi azaldıkça kaybın yağsız kütle payı artar); Villareal DT ve ark. Obes Res 2005;13:1849 ve Donini LM ve ark.
    ESPEN/EASO 2022 sarkopenik obezite uzlaşısı (yaşlıda ılımlı açık, yeterli protein ve kuvvet çalışması).
+   P2-3 kalp hastalığında sodyum 1.500 mg: Lichtenstein AH ve ark. 2021 Dietary Guidance to Improve Cardiovascular Health,
+   AHA Scientific Statement, Circulation 2021;144:e472 (ideal ≤ 1.500 mg, özellikle tansiyon ve kalp hastalığında);
+   kalp yetersizliğinde sıvı sınırı kişiye özeldir (ESC 2021 kalp yetersizliği kılavuzu), bu yüzden yalnız not.
+   P2-4 zayıflama iğnesi (GLP-1): Mozaffarian D ve ark. Nutritional priorities to support GLP-1 therapy for obesity,
+   Am J Clin Nutr 2025 (ACLM/ASN/OMA/TOS ortak tavsiyesi: protein 1,2–1,6 g/kg, yeterli sıvı ve lif, kuvvet çalışması);
+   Wilding JPH ve ark. N Engl J Med 2021;384:989 (STEP 1, DXA alt çalışmasında kaybın ~%40'ı yağsız kütle). Hamilelikte
+   kullanılmaz (ilaç prospektüsleri; DSÖ 2025 GLP-1 kılavuzu).
+   P2-5 lif en az 25 g: EFSA NDA Panel, EFSA Journal 2010;8:1462 (yetişkinde 25 g/gün yeterli alım); DSÖ 2023
+   Carbohydrate intake for adults (doğal kaynaklı lif ≥ 25 g/gün). 1.000 kcal başına 14 g: IOM DRI 2005.
 */

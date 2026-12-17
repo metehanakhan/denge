@@ -120,3 +120,35 @@ test('P2-2: "Hızlı" BKİ < 25 ve 65 yaş üstünde kapalı; plan en çok Denge
   assert.equal(calc.hizKilidi(kur({ kilo: 95 }), 1), null, 'BKİ 35, 30 yaş: açık');
   assert.ok(calc.hizSecenekleri(kur({ kilo: 66, hedefKilo: 58 })).find((h) => h.v === 1).kilit);
 });
+
+test('P2-3: kalp hastalığında sodyum hedefi 1.500 mg ve sıvı notu', async () => {
+  kur({ saglik: { kalp: true } });
+  assert.equal(calc.plan().sodyum, 1500);
+  assert.equal(calc.sodyumHedefi(), 1500);
+  assert.equal(calc.gunlukSodyumSiniri(), 1875);
+  const k = await import('../js/views/kurulum.js');
+  assert.ok(k.doktorNotlari(store.get().profil).includes(k.KALP_NOTU));
+  kur();
+  assert.equal(calc.plan().sodyum, 2000);
+});
+
+test('P2-4: zayıflama iğnesi (GLP-1): protein baştan tam, not taban kcal\'i söyler; hamilelikte kullanılmaz notu', async () => {
+  const k = await import('../js/views/kurulum.js');
+  assert.ok(k.SAGLIK_SORULARI.some((q) => q.id === 'glp1'));
+  let p = kur({ proteinKademe: true, baslangicTarih: anahtar(), saglik: { glp1: true } });
+  assert.equal(calc.proteinKademesi(p).gKg, calc.PROTEIN_TAM);
+  p = kur({ proteinKademe: true, baslangicTarih: anahtar() });
+  assert.equal(calc.proteinKademesi(p).gKg, 1.2, 'iğnesiz yeni kurulum kademeyle başlar');
+  const notlar = k.doktorNotlari({ cinsiyet: 'k', yas: 30, boy: 165, kilo: 90, saglik: { glp1: true } });
+  assert.ok(notlar.some((n) => /önce proteini ye/.test(n) && /1\.200 kcal/.test(n)));
+  const hamile = k.doktorNotlari({ cinsiyet: 'k', yas: 30, boy: 165, kilo: 70, saglik: { glp1: true, hamile: true } });
+  assert.ok(hamile.some((n) => /hamilelikte ve emzirmede kullanılmaz/.test(n)));
+});
+
+test('P2-5: lif hedefi günde en az 25 g', () => {
+  kur({ cinsiyet: 'k', yas: 45, boy: 160, kilo: 85, hedefKilo: 65, aktivite: 1.2 });
+  const pl = calc.plan();
+  assert.ok(pl.hedef < 1500);
+  assert.equal(pl.lif, 25);
+  assert.equal(calc.lifHedefi(2020), 28);
+});

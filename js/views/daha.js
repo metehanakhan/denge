@@ -459,7 +459,7 @@ function hesapAc() {
         ${satir('Protein', `${pl.protein} g`, p.saglik?.bobrek ? `${p.proteinElle > 0 ? 'Doktorunun önerdiği miktar' : 'Böbrek için hedef kilo × 0,8 g'}, ${sayi(pl.protein * 4)} kcal` : `${ondalik(referansKilo(p))} kg referans × ${String(pl.proteinGKg).replace('.', ',')} g${pl.proteinArtacak ? `, ${pl.proteinArtacak}. haftadan sonra artar` : ''}, ${sayi(pl.protein * 4)} kcal`)}
         ${satir('Yağ', `${pl.yag} g`, `Kalorinin %28'i, ${sayi(pl.yag * 9)} kcal`)}
         ${satir('Karbonhidrat', `${pl.karb} g`, `${kayit ? 'Protein ve yağ dışındaki kalori' : 'Kalan kalori'}, ${sayi(pl.karb * 4)} kcal`)}
-        ${satir('Lif', `${pl.lif} g`, '1.000 kcal başına 14 g')}
+        ${satir('Lif', `${pl.lif} g`, '1.000 kcal başına 14 g, en az 25 g')}
         ${satir('Su', `${ondalik(pl.su / 1000)} L`, p.suHedef ? 'Elle belirlendi' : `Referans kilo ${ondalik(referansKilo(p))} kg × 35 ml (2–3,5 L), hareketli günlerde artar`)}
       </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">${kayit ? 'Protein, BKİ 27’ye karşılık gelen kiloyu aşmayan bir referans kiloya göre hesaplanır.' : 'Protein mevcut kilona değil hedefe yakın bir referans kiloya göre hesaplanır; fazla yağ dokusu ek protein gerektirmez.'}</p></div>`,
   });
