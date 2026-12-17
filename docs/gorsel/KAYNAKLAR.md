@@ -665,4 +665,18 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/hindistan-cevizi-taze.webp` | `hindistan-cevizi-taze` | https://commons.wikimedia.org/wiki/File:Coconut_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Kırılmış taze hindistan cevizi, tek ürün |
 | `img/yemek/kumkuat.webp` | `kumkuat` | https://commons.wikimedia.org/wiki/File:Kumquat-0245.jpg | David R. Tribble | CC BY-SA 3.0 | Kumkuat, tek ürün |
 | `img/yemek/yildiz-meyvesi.webp` | `yildiz-meyvesi` | https://commons.wikimedia.org/wiki/File:Carambola_fruit.jpg | SMasters | CC BY-SA 3.0 | Bütün ve dilimlenmiş yıldız meyvesi, tek ürün |
+| `img/yemek/dut.webp` | `dut` | https://commons.wikimedia.org/wiki/File:2021-06-08_14_24_53_White_Mulberry_fruit_along_Old_Dairy_Road_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Dalında beyaz dut, tek ürün |
+| `img/yemek/karadut.webp` | `karadut` | https://commons.wikimedia.org/wiki/File:Mulberry.jpg | Fanghong | CC BY 2.5 | Tabakta karadut, tek ürün |
+| `img/yemek/papaya.webp` | `papaya` | https://commons.wikimedia.org/wiki/File:330Carica_papaya_seeds_01.jpg | Judgefloro | CC0 | Yarım papaya, tek ürün |
+| `img/yemek/carkifelek.webp` | `carkifelek` | https://commons.wikimedia.org/wiki/File:Passiflora_edulis_fruit_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Yarım çarkıfelek meyveleri, tek ürün |
+| `img/yemek/murver.webp` | `murver` | https://commons.wikimedia.org/wiki/File:20130817Sambucus_nigra2.jpg | AnRo0002 | CC0 | Mürver salkımı, tek ürün |
+| `img/yemek/kizilcik.webp` | `kizilcik` | https://commons.wikimedia.org/wiki/File:20130819Kornelkirsche_Hockenheim4.jpg | AnRo0002 | CC0 | Kızılcık, tek ürün |
+| `img/yemek/frenk-uzumu.webp` | `frenk-uzumu` | https://commons.wikimedia.org/wiki/File:20140627Ribes_rubrum1.jpg | AnRo0002 | CC0 | Kırmızı frenk üzümü salkımı, tek ürün |
+| `img/yemek/frenk-uzumu-siyah.webp` | `frenk-uzumu-siyah` | https://commons.wikimedia.org/wiki/File:Black_currant_fruit.jpg | Paolo Neo | Kamu malı | Siyah frenk üzümü salkımı, tek ürün |
+| `img/yemek/alic.webp` | `alic` | https://commons.wikimedia.org/wiki/File:Crataegus_monogyna_fruits111.jpg | Borealis55 | Kamu malı | Dalında alıç, tek ürün |
+| `img/yemek/kusburnu.webp` | `kusburnu` | https://commons.wikimedia.org/wiki/File:35-234-5005_%D0%9A%D0%B2%D1%96%D1%82%D1%83%D1%87%D0%B0_%D0%B1%D0%B0%D0%BB%D0%BA%D0%B0_%D0%A8%D0%B8%D0%BF%D1%88%D0%B8%D0%BD%D0%B0_2.jpg | Константинъ Буркут | CC BY-SA 4.0 | Dalında kuşburnu, tek ürün |
+| `img/yemek/pomelo.webp` | `pomelo` | https://commons.wikimedia.org/wiki/File:Citrus_grandis_-_Honey_White.jpg | Ananda | CC BY-SA 3.0 | Bütün ve yarım pomelo, tek ürün |
+| `img/yemek/elma-yesil.webp` | `elma-yesil` | https://commons.wikimedia.org/wiki/File:The_Granny_Smith.jpg | Dmitry Makeev | CC BY-SA 4.0 | Yeşil elma (Granny Smith), tek ürün |
+| `img/yemek/uzum-siyah.webp` | `uzum-siyah` | https://commons.wikimedia.org/wiki/File:USDA_Eat_Healthy_Food_Group_Gallery_serving_size_medium_bunch_purple_grapes.jpg | USDA | Kamu malı | Siyah üzüm salkımı, tek ürün |
+| `img/yemek/can-erigi.webp` | `can-erigi` | https://commons.wikimedia.org/wiki/File:Rusticani_ancora_acerbi.jpg | Matteo Zandi | CC BY-SA 3.0 | Can eriği, tek ürün |
 <!-- 120/tatli-meyve son -->

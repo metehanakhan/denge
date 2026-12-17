@@ -497,6 +497,20 @@ export const YEMEK_GORSELLERI = {
   'hindistan-cevizi-taze': { alt: 'Kırılmış taze hindistan cevizi, tek ürün', foto: 'Filo gèn\'', lisans: 'CC BY-SA 4.0', urun: true },
   kumkuat: { alt: 'Kumkuat, tek ürün', foto: 'David R. Tribble', lisans: 'CC BY-SA 3.0', urun: true },
   'yildiz-meyvesi': { alt: 'Bütün ve dilimlenmiş yıldız meyvesi, tek ürün', foto: 'SMasters', lisans: 'CC BY-SA 3.0', urun: true },
+  dut: { alt: 'Dalında beyaz dut, tek ürün', foto: 'Famartin', lisans: 'CC BY-SA 4.0', urun: true },
+  karadut: { alt: 'Tabakta karadut, tek ürün', foto: 'Fanghong', lisans: 'CC BY 2.5', urun: true },
+  papaya: { alt: 'Yarım papaya, tek ürün', foto: 'Judgefloro', lisans: 'CC0', urun: true },
+  carkifelek: { alt: 'Yarım çarkıfelek meyveleri, tek ürün', foto: 'Filo gèn\'', lisans: 'CC BY-SA 4.0', urun: true },
+  murver: { alt: 'Mürver salkımı, tek ürün', foto: 'AnRo0002', lisans: 'CC0', urun: true },
+  kizilcik: { alt: 'Kızılcık, tek ürün', foto: 'AnRo0002', lisans: 'CC0', urun: true },
+  'frenk-uzumu': { alt: 'Kırmızı frenk üzümü salkımı, tek ürün', foto: 'AnRo0002', lisans: 'CC0', urun: true },
+  'frenk-uzumu-siyah': { alt: 'Siyah frenk üzümü salkımı, tek ürün', foto: 'Paolo Neo', lisans: 'Kamu malı', urun: true },
+  alic: { alt: 'Dalında alıç, tek ürün', foto: 'Borealis55', lisans: 'Kamu malı', urun: true },
+  kusburnu: { alt: 'Dalında kuşburnu, tek ürün', foto: 'Константинъ Буркут', lisans: 'CC BY-SA 4.0', urun: true },
+  pomelo: { alt: 'Bütün ve yarım pomelo, tek ürün', foto: 'Ananda', lisans: 'CC BY-SA 3.0', urun: true },
+  'elma-yesil': { alt: 'Yeşil elma (Granny Smith), tek ürün', foto: 'Dmitry Makeev', lisans: 'CC BY-SA 4.0', urun: true },
+  'uzum-siyah': { alt: 'Siyah üzüm salkımı, tek ürün', foto: 'USDA', lisans: 'Kamu malı', urun: true },
+  'can-erigi': { alt: 'Can eriği, tek ürün', foto: 'Matteo Zandi', lisans: 'CC BY-SA 3.0', urun: true },
   // 120/tatli-meyve son
 };
 

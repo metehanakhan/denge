@@ -1492,6 +1492,144 @@
       "lisans": "CC BY-SA 3.0",
       "mod": "nesne",
       "alt": "Bütün ve dilimlenmiş yıldız meyvesi, tek ürün"
+    },
+    {
+      "id": "dut",
+      "kaynak": "commons-2021-06-08-14-24-53-white-mulberry-fruit-along-old-dairy-roa",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:2021-06-08_14_24_53_White_Mulberry_fruit_along_Old_Dairy_Road_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg",
+      "foto": "Famartin",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Dalında beyaz dut, tek ürün",
+      "model": "birefnet-general-lite"
+    },
+    {
+      "id": "karadut",
+      "kaynak": "commons-mulberry-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Mulberry.jpg",
+      "foto": "Fanghong",
+      "lisans": "CC BY 2.5",
+      "mod": "nesne",
+      "alt": "Tabakta karadut, tek ürün"
+    },
+    {
+      "id": "murver",
+      "kaynak": "commons-20130817sambucus-nigra2-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:20130817Sambucus_nigra2.jpg",
+      "foto": "AnRo0002",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Mürver salkımı, tek ürün",
+      "model": "birefnet-general-lite",
+      "tek": true
+    },
+    {
+      "id": "kizilcik",
+      "kaynak": "commons-20130819kornelkirsche-hockenheim4-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:20130819Kornelkirsche_Hockenheim4.jpg",
+      "foto": "AnRo0002",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Kızılcık, tek ürün"
+    },
+    {
+      "id": "frenk-uzumu",
+      "kaynak": "commons-20140627ribes-rubrum1-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:20140627Ribes_rubrum1.jpg",
+      "foto": "AnRo0002",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Kırmızı frenk üzümü salkımı, tek ürün",
+      "model": "birefnet-general-lite"
+    },
+    {
+      "id": "papaya",
+      "kaynak": "commons-330carica-papaya-seeds-01-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:330Carica_papaya_seeds_01.jpg",
+      "foto": "Judgefloro",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Yarım papaya, tek ürün",
+      "tek": true,
+      "ac": 90
+    },
+    {
+      "id": "carkifelek",
+      "kaynak": "commons-passiflora-edulis-fruit-on-white-background-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Passiflora_edulis_fruit_on_white_background.jpg",
+      "foto": "Filo gèn'",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Yarım çarkıfelek meyveleri, tek ürün"
+    },
+    {
+      "id": "pomelo",
+      "kaynak": "commons-citrus-grandis-honey-white-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Citrus_grandis_-_Honey_White.jpg",
+      "foto": "Ananda",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Bütün ve yarım pomelo, tek ürün"
+    },
+    {
+      "id": "elma-yesil",
+      "kaynak": "commons-the-granny-smith-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:The_Granny_Smith.jpg",
+      "foto": "Dmitry Makeev",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Yeşil elma (Granny Smith), tek ürün"
+    },
+    {
+      "id": "uzum-siyah",
+      "kaynak": "commons-usda-eat-healthy-food-group-gallery-serving-size-medium-bunc",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:USDA_Eat_Healthy_Food_Group_Gallery_serving_size_medium_bunch_purple_grapes.jpg",
+      "foto": "USDA",
+      "lisans": "Kamu malı",
+      "mod": "nesne",
+      "alt": "Siyah üzüm salkımı, tek ürün"
+    },
+    {
+      "id": "alic",
+      "kaynak": "commons-crataegus-monogyna-fruits111-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Crataegus_monogyna_fruits111.jpg",
+      "foto": "Borealis55",
+      "lisans": "Kamu malı",
+      "mod": "nesne",
+      "alt": "Dalında alıç, tek ürün"
+    },
+    {
+      "id": "kusburnu",
+      "kaynak": "commons-35-234-5005-2-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:35-234-5005_%D0%9A%D0%B2%D1%96%D1%82%D1%83%D1%87%D0%B0_%D0%B1%D0%B0%D0%BB%D0%BA%D0%B0_%D0%A8%D0%B8%D0%BF%D1%88%D0%B8%D0%BD%D0%B0_2.jpg",
+      "foto": "Константинъ Буркут",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Dalında kuşburnu, tek ürün",
+      "model": "birefnet-general-lite",
+      "tek": true
+    },
+    {
+      "id": "can-erigi",
+      "kaynak": "commons-rusticani-ancora-acerbi-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Rusticani_ancora_acerbi.jpg",
+      "foto": "Matteo Zandi",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Can eriği, tek ürün",
+      "model": "birefnet-general-lite",
+      "tek": true
+    },
+    {
+      "id": "frenk-uzumu-siyah",
+      "kaynak": "commons-black-currant-fruit-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Black_currant_fruit.jpg",
+      "foto": "Paolo Neo",
+      "lisans": "Kamu malı",
+      "mod": "nesne",
+      "alt": "Siyah frenk üzümü salkımı, tek ürün",
+      "model": "birefnet-general-lite",
+      "tek": true
     }
   ]
 }
