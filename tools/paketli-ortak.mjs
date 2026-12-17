@@ -31,8 +31,10 @@ export function miktar(q) {
 export function markaVeAd(marka0, ad0) {
   const mk = sadeAs(marka0);
   if (DIS_MARKA.has(mk)) return null;
-  let marka = MARKA_DUZ[mk] || adDuzelt(marka0);
-  let ad = adDuzelt(ad0);
+  // Marka bilinen bir markanın alt adıyla gelirse ("ETİ Bidolu", "Ülker Biskrem") ana marka esas
+  const ilk = sadeAs(String(marka0).trim().split(/\s+/)[0] || '');
+  let marka = MARKA_DUZ[mk] || (mk !== ilk && MARKA_DUZ[ilk]) || adDuzelt(marka0);
+  let ad = adDuzelt(ad0).trim();
   // Ad başındaki marka sözleri tek yazıma: "Coca Cola" → "Coca-Cola", "Lays" → "Lay's", "Nescafe" → "Nescafé".
   // Marka sözlükte yoksa adın yazımı esas ("Zuber" → "Züber", "Kıddy" → "Kiddy"); tümü büyük harf değilse.
   const sz = ad.split(' ');

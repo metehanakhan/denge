@@ -33,12 +33,19 @@ const sayi0 = (x) => (sayiMi(x) ? x : 0);
 
 // Manifest ürünü → foods.js nesnesi (id sonra verilir). Kullanıcı kuralı (17 Aralık): indirilen her ürün uygulamadan
 // erişilebilir olmalı, kalorisi ve lifiyle. Bu yüzden yalnız kalorisi olmayan kayıt dışarıda kalır ({ ret: neden }).
-export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol) } = {}) {
+export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markalar = new Set() } = {}) {
   if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
   if (!u.ad) return { ret: 'ad yok' };
   const kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
-  const marka0 = String(u.marka || '').trim() || 'Market';
-  const ma = markaVeAd(marka0, u.ad) || { marka: marka0, ad: u.ad };
+  // Marka alanı bazen miktar ("200 Ml", "50 G") ya da Latin dışı yazım ("Тоблерон"): adın ilk sözü bilinen bir markaysa o,
+  // değilse "Market" (ürün yine adıyla aranır)
+  let marka0 = String(u.marka || '').trim();
+  if (!marka0 || /^\d/.test(marka0) || !/[a-zçğıöşü]/i.test(marka0)) {
+    const ilk = String(u.ad).trim().split(/\s+/)[0] || '';
+    marka0 = markalar.has(sadeAs(ilk)) ? ilk : 'Market';
+  }
+  // Yabancı market markası (Aldi, Lidl): marka olduğu gibi, ad markayla başlar (listede ve aramada ayrılsın)
+  const ma = markaVeAd(marka0, u.ad) || { marka: marka0, ad: `${marka0} ${String(u.ad).trim()}` };
   // Uzun ad sözcük sınırında kısalır (liste satırına sığsın)
   let ad = ma.ad;
   if (ad.length > 60) ad = ad.slice(0, 60).replace(/\s+\S*$/, '');
@@ -72,9 +79,10 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const barkodla = new Map(sonuc.filter((x) => x.barkod).map((x) => [x.barkod, x]));
   const anahtar = new Map(sonuc.map((x) => [sadeAs(x.ad), x]));
   const ids = new Set(sonuc.map((x) => x.id));
+  const markalar = new Set([...mevcut.map((x) => sadeAs(x.marka || '')), ...urunler.map((u) => sadeAs(String(u.marka || '')))].filter((m) => m.length >= 3));
   let guncel = 0, yeni = 0;
   for (const u of urunler) {
-    const { kayit, ret: neden } = manifestKaydi(u, { gorselVar });
+    const { kayit, ret: neden } = manifestKaydi(u, { gorselVar, markalar });
     if (!kayit) { ret[neden] = (ret[neden] || 0) + 1; continue; }
     // Aynı ürün: barkodla; barkodsuz market kaydında aynı ad. Barkodu farklı aynı adlı ürün ayrı kalır, adına paket boyu eklenir.
     const ayniAd = anahtar.get(sadeAs(kayit.ad));

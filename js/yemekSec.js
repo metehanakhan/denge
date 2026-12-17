@@ -38,7 +38,8 @@ function aramaDizini() {
           temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(markaAd)) : null };
       }),
     };
-    // Markasız kayıtların ad sözleri ("pasta", "kurabiye"): marka öneki sayılmaz ("pasta" Pastamilan'ı öne almaz)
+    // Markasız kayıtların ad sözleri ("pasta", "kola"): marka sayılmaz ("pasta" Pastamilan'ı, "kola" Kola Turka'yı öne almaz;
+    // "kola turka" yine Kola Turka'yı getirir)
     dizin.genel = new Set(dizin.liste.filter((x) => !x.marka).flatMap((x) => x.ana));
   }
   return dizin.liste;
@@ -76,7 +77,7 @@ export function ara(sorgu, sinir = 80) {
     let puan = 0;
     for (const k of kelimeler) puan += sozPuani(k, x);
     // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
-    const markaEs = x.marka && kelimeler.some((k) => x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k) && !dizin.genel.has(k))));
+    const markaEs = x.marka && kelimeler.some((k) => !dizin.genel.has(k) && x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k))));
     if (!x.marka || markaEs) {
       if (x.ad.startsWith(tum)) puan += 4;
       else if (x.ad.startsWith(kelimeler[0])) puan += 2;

@@ -49,7 +49,9 @@ test('ek ve markalı kayıtlar: alanlar tam, değerler gerçekçi, 4p + 4c + 9f 
     if (f.sk != null) assert.ok(f.sk >= 0 && f.sk <= f.c + 0.5, `${f.id} şeker ≤ karbonhidrat`);
     assert.ok(Array.isArray(f.por) && f.por.length && f.por.every(([ad, g]) => typeof ad === 'string' && g > 0), `${f.id} porsiyon`);
     const h = 4 * f.p + 4 * f.c + 9 * f.f;
-    if (f.k > 40) assert.ok(Math.abs(h - f.k) / f.k <= 0.2, `${f.id}: ${f.k} kcal, makrodan ${Math.round(h)}`);
+    // Etiket (AB ve Türk Gıda Kodeksi): karbonhidrat lifi içermez, lif 2 kcal/g sayılır; markalı üründe lif de hesaba girer
+    const hl = f.barkod !== undefined ? h + 2 * f.l : h;
+    if (f.k > 40) assert.ok(Math.abs(h - f.k) / f.k <= 0.2 || Math.abs(hl - f.k) / f.k <= 0.2, `${f.id}: ${f.k} kcal, makrodan ${Math.round(h)}`);
   }
 });
 
@@ -111,7 +113,8 @@ test('arama: genel sorguda genel kayıt önde, marka adıyla markalı ürün ön
 // Kullanıcı kuralı (17 Aralık): indirilen her ürün uygulamadan erişilebilir olmalı, kalorisi ve lifiyle. Ürün görselleri işinin
 // manifesti (tools/veri/urun-manifest.json) bu dalda yoksa (birleşimde gelir) test atlanır; varsa her barkod katalogda,
 // adıyla ve markasıyla aranınca bulunur, kalori ve lif alanı doludur; lifi tahmin olan ürün "yaklaşık" bayrağı taşır.
-const MANIFEST = new URL('tools/veri/urun-manifest.json', kok);
+// URUN_MANIFEST ortam değişkeni başka yerdeki manifesti gösterebilir (görsel işinin çalışma kopyası)
+const MANIFEST = process.env.URUN_MANIFEST || new URL('tools/veri/urun-manifest.json', kok);
 test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kcal ve lif dolu', { skip: !existsSync(MANIFEST) && 'manifest bu dalda yok (birleşimde gelir)' }, () => {
   const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   const barkodla = new Map(PAKETLI.filter((f) => f.barkod).map((f) => [f.barkod, f]));
