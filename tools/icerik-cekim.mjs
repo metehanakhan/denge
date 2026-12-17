@@ -2,6 +2,7 @@
 // Tasarım onayı görüntüleri (CLAUDE.md "Tasarım onayı"), 17 Aralık ürün içerik bölümü (js/urunIcerik.js), porsiyon sayfasında:
 //   bugun     bugünkü veriyle (doymuş yağ, kaynak; içindekiler ve katkılar manifestte henüz yok): Ülker Çokonat
 //   icecek    içecek: 100 ml, kutu ve şişe sütunları
+//   gercek    gerçek içerik verisiyle (içindekiler açık, katkı açıklaması açık): Starbucks Chilled Classics Skinny Latte
 //   ornek     görsel penceresinin ekleyeceği alanlarla ÖRNEK veri (içindekiler açık, alerjen, iz, katkı çipi açık, NOVA,
 //             Nutri-Score, rozetler): yerleşimin onayı için; değerler gerçek ürünün değil
 // 412 ve 360 px, Gece (koyu) ve Gün (açık): docs/tasarim/onay/icerik-<yer>-<px>-<gece|gun>.png
@@ -23,6 +24,8 @@ const urunAc = (re, ornek) => `const { FOODS, paketliYukle } = await import('/js
 const YERLER = {
   bugun: { ac: urunAc('/^Ülker Çokonat$/') },
   icecek: { ac: urunAc('/^Coca-Cola Orijinal Tat Daha Az Kalori Pet$/') },
+  // Gerçek içerik verisi (görsel oturumunun b97ecdcc partisi): içindekiler, alerjen, katkı sözlüğü, NOVA, Nutri-Score
+  gercek: { ac: urunAc('/^Starbucks Chilled Classics Skinny Latte$/'), sonra: `const s = ${sonSayfa}; s.querySelector('.ui-acilir')?.setAttribute('open', ''); s.querySelector('[data-katki="E407"]')?.click(); s.querySelector('.urun-icerik')?.scrollIntoView({ block: 'start' }); return 1;` },
   ornek: { ac: urunAc('/^Ülker Çokonat$/', true), sonra: `const s = ${sonSayfa}; s.querySelector('.ui-acilir')?.setAttribute('open', ''); s.querySelector('[data-katki="E476"]')?.click(); return 1;` },
 };
 const secili = Object.entries(YERLER).filter(([a]) => !arg.some((x) => !/^\d+$/.test(x)) || arg.includes(a));

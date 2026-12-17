@@ -167,12 +167,14 @@ ${govde}
   return Object.keys(d).length;
 }
 // Katkı sözlüğü (tools/veri/katki-sozlugu.json; yoksa boş): E-kodu → { ad, islev, aciklama, kaynak }
+// Sözlüğün genel kaynağı kısaltılır (her kayıtta tekrar etmesin); EFSA görüşü: yıl ve varsa günlük kabul edilebilir alım (mg/kg)
+const KATKI_KAYNAK = 'Open Food Facts katkı taksonomisi (ODbL), EFSA görüşleri; işlev adları Türk Gıda Kodeksi';
+const efsaKisa = (e) => (e && typeof e === 'object' && (e.tarih || e.gunlukAlimMgKg != null) ? { efsa: { ...(e.tarih ? { yil: +String(e.tarih).slice(0, 4) } : {}), ...(e.gunlukAlimMgKg != null ? { adi: e.gunlukAlimMgKg } : {}) } } : {});
 export function katkiYaz(yol, json) {
   let s = {};
-  let kaynak = '';
-  if (json && existsSync(json)) { const v = JSON.parse(readFileSync(json, 'utf8')); s = v.katkilar || v; kaynak = typeof v.kaynak === 'string' ? v.kaynak : ''; }
+  if (json && existsSync(json)) { const v = JSON.parse(readFileSync(json, 'utf8')); s = v.katkilar || v; }
   // İşlev dizisi metne; kaynağı olmayan kayda sözlüğün genel kaynağı; EFSA günlük kabul edilebilir alım (ADI) varsa
-  s = Object.fromEntries(Object.entries(s).map(([k, x]) => [k, { ad: x.ad || '', islev: Array.isArray(x.islev) ? x.islev.join(', ') : x.islev || '', aciklama: x.aciklama || '', ...(x.efsa ? { efsa: typeof x.efsa === 'string' ? x.efsa : JSON.stringify(x.efsa) } : {}), kaynak: x.kaynak || kaynak }]));
+  s = Object.fromEntries(Object.entries(s).map(([k, x]) => [k, { ad: x.ad || '', islev: Array.isArray(x.islev) ? x.islev.join(', ') : x.islev || '', aciklama: x.aciklama || '', ...efsaKisa(x.efsa), kaynak: x.kaynak || KATKI_KAYNAK }]));
   const govde = Object.keys(s).sort().map((k) => `  ${JSON.stringify(k.toUpperCase())}: ${JSON.stringify(s[k])},`).join('\n');
   writeFileSync(yol, `// Üretildi: tools/paketli-uret.mjs, tools/veri/katki-sozlugu.json'dan. E-kodu → Türkçe ad, işlev, sade açıklama, kaynak.
 export const KATKI = {
