@@ -2515,10 +2515,10 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - Demo verisi: son 14 gece her gün uyku kaydı (sabit desen, kalkış 07:00, kısa uyku uyarısını tetiklemez).
   - Hücre hücre envanter tablosu (56 satır) `docs/DIYETISYEN_DENETIMI.md` içinde. Önce (v1.19.0, gece) ve sonra (gece, gün)
     görüntüleri `docs/tasarim/onay/diyetisyen/envanter/`. Araç: `node tools/envanter-cekim.mjs <once|sonra>`.
-  - **"Tabağın dengesi" kartında gerçek tabak fotoğrafı (ONAY BEKLİYOR).** `img/tabak-modeli.webp`, 39,5 KB, tembel yükleniyor.
-    Üç Pexels fotoğrafından (çoban salata, bulgur pilavı, ızgara somon) birleştirildi; betik `tools/tabak-modeli.py`, kaynaklar
-    `docs/gorsel/KAYNAKLAR.md`. Üstte bölüm yayları, yüzde ve gram; eksik bölüm soluk ve kesik kenarlı. Görüntüler:
-    `docs/tasarim/onay/diyetisyen/tabak-eksik-*`, `tabak-bos-*`.
+  - **"Tabağın dengesi" kartı, ikinci sürüm: tek gerçek fotoğraf (ONAY BEKLİYOR).** Pexels 8051852 (Shamil Ahamed),
+    `img/tabak-modeli.webp` 47 KB, tembel yükleniyor. Birleştirme yok. Eksik yemek, kendi kenarından yumuşak maskeyle soluk
+    (gri ton %78, parlaklık 0,85). Tabak kenarının dışında ince renkli halka; kesik çizgi yok; zemin gölgesi var. Başlık
+    Mebran'a soruyor. Görüntüler: `docs/tasarim/onay/diyetisyen/tabak-<eksik|dengeli|bos>-<412|360>-<gece|gun>.jpg`.
   - **Detay cilası (ONAY BEKLİYOR).** Yeni ölçüm aracı `tools/detay-tarama.mjs`: her ekran, 360 ve 412 px, iki tema;
     ilk gün ve ilk hafta profilleri dahil. Ölçüm önce → sonra: kontrast 13 → 0, kesik metin 4 → 0, binme 2 → 0 (ikisi
     sahteydi), dokunma hedefi 67 → 44 (kalanlar yan yana dizili ya da bilerek bırakılmış). Düzeltmeler:

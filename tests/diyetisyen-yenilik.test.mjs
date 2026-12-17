@@ -81,15 +81,21 @@ test('beslenme kalitesi: 3 günden az kayıtta kart boş durumda, 4 günde tabak
   assert.match(B.cesitlilikOnerisi(q), /balık/);
   const tk = B.tabakKarti(q), ck = B.cesitlilikKarti(q), pd = B.proteinDagilimi(q);
   for (const h of [tk, ck, pd]) dilTemiz(h);
-  // Gerçek fotoğraflı tabak: tembel yüklenen webp, üç bölüm yayı ve etiketi
-  assert.match(tk, /<img class="tbk-img" src="img\/tabak-modeli\.webp"[^>]*loading="lazy"/);
+  // Tek gerçek fotoğraf: tembel yüklenen webp, dış halkada üç bölüm, üç etiket; başlık Mebran'a sorar
+  assert.match(tk, /<img class="tbk-img tbk-taban" src="img\/tabak-modeli\.webp"[^>]*loading="lazy"/);
   assert.equal((tk.match(/class="tbk-b /g) || []).length, 3);
   assert.equal((tk.match(/class="tbk-etiket /g) || []).length, 3);
-  // Eksik bölüm soluk ve kesik kenarlı örtüyle; yeterli bölümde örtü yok
+  assert.match(tk, /data-mebran-sor="Tabak dengesi ne\?"/);
+  assert.doesNotMatch(tk, /dasharray/);
+  // Eksik bölüm: aynı fotoğrafın soluk kopyası, yalnız eksik yemeğin maskesiyle; yeterli bölümde soluk yok
   const yapay = { ...q, tabak: { sebze: 0.3, protein: 0.9, tahil: 1, tahilPay: 0.62, sebzeG: 40, p: 30, tahilG: 200 } };
   const ek = B.tabakKarti(yapay);
-  assert.match(ek, /tbk-b tbk-sebze eksik[^]*?tbk-ortu/);
+  assert.match(ek, /tbk-b tbk-sebze eksik/);
   assert.doesNotMatch(ek, /tbk-b tbk-protein eksik/);
+  assert.equal((ek.match(/class="tbk-img tbk-soluk"/g) || []).length, 1);
+  assert.match(ek, /mask-image:url\(&quot;data:image\/svg\+xml,/);
+  assert.equal(B.tabakMaskesi(['sebze']).match(/%3Cpath/g).length, 1);
+  assert.doesNotMatch(B.tabakKarti({ ...q, tabak: { sebze: 0.8, protein: 0.9, tahil: 0.7, tahilPay: 0.3 } }), /tbk-soluk/);
   assert.match(ek, /tbk-fazla">fazla/);
   assert.match(ek, /%30/);
   assert.equal((ck.match(/class="ces-grup/g) || []).length, 9);

@@ -572,15 +572,12 @@ Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi
 
 Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
 
-## Birleştirilmiş görsel: "Tabağın dengesi" örnek tabağı (17 Aralık 2026)
+## "Tabağın dengesi" örnek tabağı (18 Aralık 2026, tek fotoğraf)
 
-`img/tabak-modeli.webp` (480 px, saydam zemin, ~40 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-modeli.py`.
-Üç gerçek, tam üstten fotoğraftan tek tabak; hepsi yukarıdaki listede ve uygulamada zaten kullanılan fotoğraflar:
+`img/tabak-modeli.webp` (540 px, saydam zemin, ~47 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-modeli.py`.
 
-| Bölüm | Kaynak dosya | Kaynak | Fotoğrafçı | Lisans |
-|---|---|---|---|---|
-| Tabak ve sağ yarı (sebze) | `img/yemek/coban-salata.webp` | https://www.pexels.com/photo/fresh-turkish-salad-with-vibrant-vegetables-37206681/ | Mavi Yıldız Restoran Cumalıkızık Bursa | Pexels License |
-| Sol üst çeyrek (tahıl) | `img/yemek/bulgur-pilavi.webp` | https://www.pexels.com/photo/healthy-bulgur-salad-on-white-plate-37146143/ | Melike | Pexels License |
-| Sol alt çeyrek (protein) | `img/yemek/somon-izgara.webp` | https://www.pexels.com/photo/salmon-on-plate-16064365/ | Nadin Sh | Pexels License |
+| Görsel | Kaynak | Fotoğrafçı | Lisans |
+|---|---|---|---|
+| Tam üstten tabak: salata, pilav, ızgara tavuk | https://www.pexels.com/photo/a-meal-on-a-plate-8051852/ ("A Meal on a Plate") | Shamil Ahamed | Pexels License |
 
-Düzenleme: salata tabağının sol yarısı aynı tabağın yüzey rengiyle örtüldü; bulgur bir öbek olarak, somon filetosu dekupe edilip yerleştirildi; gölge eklendi. Yemeklerin kendisi değiştirilmedi. Pexels License düzenlemeye izin verir; atıf zorunlu değil, yine de burada ve uygulamanın "Fotoğraf kaynakları" sayfasında (aynı fotoğrafçılar) yazılı.
+Düzenleme yalnız dekupe (tabak, taşan marul, bıçak), kırpma ve ölçek; yemek değiştirilmedi. Pexels License düzenlemeye izin verir, atıf zorunlu değildir; yine de burada yazılı. (17 Aralık'taki ilk sürüm üç fotoğraftan birleştirilmişti; kullanıldığı yerden kaldırıldı.)

@@ -117,32 +117,33 @@ export function beslenmeKalitesi(s = store.get(), bugun = anahtar(), pl = plan(s
 }
 
 // Tek cümlelik öneriler (öncelik sırasıyla en önemlisi)
+// Metin standardı (17 Aralık): kart başına tek kısa koç cümlesi, 12 kelimenin altında; açıklama Mebran'da.
 export function tabakOnerisi(q) {
   if (!q.yeterli) return null;
-  if (q.sebze != null && q.sebze < 3) return `Günde ortalama ${ondalik(q.sebze)} porsiyon sebze ve meyve yiyorsun; her ana öğüne bir kâse salata ekle.`;
-  if (q.lif != null && q.lif < q.lifHedef * 0.8) return `Lif ortalaman ${sayi(q.lif)} g; beyaz ekmek yerine tam tahıl, haftada birkaç kez baklagil ile ${sayi(q.lifHedef)} g'a yaklaş.`;
+  if (q.sebze != null && q.sebze < 3) return `Günde ${ondalik(q.sebze)} porsiyon sebze; her öğüne bir kâse salata ekle.`;
+  if (q.lif != null && q.lif < q.lifHedef * 0.8) return `Lif ${sayi(q.lif)} g; tam tahıl ve baklagil ekle.`;
   if (q.tabakSay && q.dengeli / q.tabakSay < 0.7) {
     const en = Object.entries(q.eksik || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
-    const ne = { sebze: 'en sık eksik sebze; tabağın yarısını salata ya da zeytinyağlıyla doldur', protein: 'en sık eksik protein; her öğüne avuç içi kadar protein ekle', tahil: 'tahıl çoğu zaman fazla; ekmek ve pilavı tabağın dörtte birine indir' }[en];
-    return `${q.tabakSay} ana öğünden ${q.dengeli} tanesi dengeli${ne ? `; ${ne}` : ''}.`;
+    const ne = { sebze: 'tabağın yarısı sebze olsun', protein: 'her öğüne avuç içi protein ekle', tahil: 'ekmek ve pilavı çeyreğe indir' }[en];
+    return `${q.tabakSay} öğünden ${q.dengeli} tanesi dengeli${ne ? `; ${ne}` : ''}.`;
   }
   return 'Tabağın dengeli; böyle devam.';
 }
 export function cesitlilikOnerisi(q) {
   if (!q.yeterli) return null;
-  if (q.grupGun.balik < KALITE.balikHafta) return `Bu hafta ${q.grupGun.balik ? `${q.grupGun.balik} gün` : 'hiç'} balık; haftada ${KALITE.balikHafta} kez önerilir.`;
-  if (q.grupGun.baklagil < KALITE.baklagilHafta) return 'Baklagil haftada en az iki gün olsun: mercimek, nohut, kuru fasulye.';
+  if (q.grupGun.balik < KALITE.balikHafta) return `Bu hafta ${q.grupGun.balik ? `${q.grupGun.balik} gün` : 'hiç'} balık; haftada ${KALITE.balikHafta} kez iyi gelir.`;
+  if (q.grupGun.baklagil < KALITE.baklagilHafta) return 'Haftada iki gün baklagil: mercimek, nohut, fasulye.';
   const eksik = GRUPLAR.filter((g) => !q.grupGun[g.id]);
   if (eksik.length) return `Bu hafta eksik: ${eksik.map((g) => g.ad.toLocaleLowerCase('tr')).join(', ')}.`;
-  return 'Dokuz grubun hepsinden yedin; çeşitlilik çok iyi.';
+  return 'Dokuz grubun hepsinden yedin; çok iyi.';
 }
 export function proteinDagilimOnerisi(q) {
   if (!q.yeterli) return null;
   const zayif = ANA_OGUNLER.map((o) => ({ o, ...q.ogunP[o] })).filter((x) => x.ort != null && x.gun >= 2).sort((a, b) => a.ort / a.pay - b.ort / b.pay)[0];
   if (!zayif || zayif.ort / zayif.pay >= KALITE.proteinEsik) return 'Protein öğünlerine iyi yayılmış.';
-  const ad = { kahvalti: 'Kahvaltında', ogle: 'Öğle yemeğinde', aksam: 'Akşam yemeğinde' }[zayif.o];
-  const ek = zayif.o === 'kahvalti' ? 'yumurta, peynir ya da yoğurt' : 'yoğurt, baklagil, tavuk ya da balık';
-  return `${ad} protein az (ortalama ${sayi(zayif.ort)} g); ${ek} ekle.`;
+  const ad = { kahvalti: 'Kahvaltıda', ogle: 'Öğlede', aksam: 'Akşamda' }[zayif.o];
+  const ek = zayif.o === 'kahvalti' ? 'yumurta ya da yoğurt' : 'yoğurt, tavuk ya da baklagil';
+  return `${ad} protein ${sayi(zayif.ort)} g; ${ek} ekle.`;
 }
 
 // ---------- Arayüz ----------
@@ -170,57 +171,69 @@ export function tabakSatiri(liste, ogun, pl = plan()) {
 
 const yuzde = (x) => `${Math.round(Math.max(0, Math.min(1, x)) * 100)}`;
 
-// ---------- "Tabağın dengesi": gerçek fotoğraflı tabak ve veri katmanı ----------
-// Fotoğraf (img/tabak-modeli.webp, tools/tabak-modeli.py): üç gerçek, tam üstten yemek fotoğrafından tek tabak; sağ yarı
-// çoban salata, sol üst bulgur pilavı, sol alt ızgara somon. Tabağın kendi düzeni tabak modeliyle aynı yerde.
-// Katman (SVG, 100 × 100): her bölümün kenarında ince yay (iz ve dolum), yetersiz bölümün üstünde soluk, kesik kenarlı örtü.
+// ---------- "Tabağın dengesi": tek gerçek fotoğraf ve veri katmanı ----------
+// Fotoğraf (img/tabak-modeli.webp, tools/tabak-modeli.py): Pexels 8051852, Shamil Ahamed. Tam üstten tek tabak: sağ yarı
+// salata, sol üst pilav, sol alt ızgara tavuk. Kadraj 100 × 100'de tabak merkezi (50, 50), yarıçapı 41,67.
+// Eksik bölüm: aynı fotoğrafın soluk kopyası (gri tonlu, biraz koyu) yalnız o yemeğin üstünde, fotoğraftaki gerçek yemek
+// kenarından çizilmiş yumuşak maskeyle. İlerleme: tabak kenarının dışında ince halka, her bölüm doluluğu kadar.
 // Yetersiz: sebze ve tahıl yarıdan az, protein öğün payının %60'ından az (tabakDurumu ile aynı eşikler).
-export const TABAK_FOTO = { src: 'img/tabak-modeli.webp', boyut: 480 };
+export const TABAK_FOTO = { src: 'img/tabak-modeli.webp', boyut: 540 };
 export const TABAK_BOLUM = [
   { id: 'sebze', ad: 'Sebze', a0: -90, a1: 90, esik: 0.5 },
   { id: 'protein', ad: 'Protein', a0: 90, a1: 180, esik: KALITE.proteinEsik },
   { id: 'tahil', ad: 'Tahıl', a0: 180, a1: 270, esik: 0.5 },
 ];
+// Fotoğraftaki yemek kenarları, tabak yarıçapı biriminde (u sağa, v aşağı; merkez 0, 0)
+export const TABAK_YEMEK = {
+  sebze: [[0.1, -0.5], [0.22, -0.66], [0.45, -0.75], [0.62, -0.87], [0.82, -0.85], [0.92, -0.62], [1.02, -0.45], [1.1, -0.15], [1.08, 0.1], [0.95, 0.25], [0.75, 0.38], [0.6, 0.32], [0.5, 0.15], [0.3, 0.12], [0.12, 0.05], [0.08, -0.2]],
+  protein: [[-0.85, -0.22], [-0.72, -0.36], [-0.45, -0.37], [-0.2, -0.38], [0.05, -0.36], [0.13, -0.15], [0.12, 0.12], [0.02, 0.35], [-0.2, 0.54], [-0.5, 0.5], [-0.75, 0.38], [-0.88, 0.12]],
+  tahil: [[-0.65, -0.33], [-0.62, -0.52], [-0.45, -0.66], [-0.15, -0.73], [0.1, -0.68], [0.18, -0.5], [0.12, -0.3], [-0.1, -0.31], [-0.35, -0.36]],
+};
+const TR = 41.67;
+const yemekYolu = (id) => `M${TABAK_YEMEK[id].map(([u, v]) => `${(50 + TR * u).toFixed(1)} ${(50 + TR * v).toFixed(1)}`).join('L')}Z`;
+// Soluk kopyanın maskesi: eksik yemeklerin yolu, kenarı bulanık (CSS mask-image, SVG veri adresi)
+export function tabakMaskesi(idler) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter><g fill="#fff" filter="url(#b)">${idler.map((id) => `<path d="${yemekYolu(id)}"/>`).join('')}</g></svg>`;
+  return `url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;)`;
+}
 const nokta = (r, a) => { const t = (a * Math.PI) / 180; return `${(50 + r * Math.cos(t)).toFixed(2)} ${(50 + r * Math.sin(t)).toFixed(2)}`; };
 const yay = (r, a0, a1) => `M${nokta(r, a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${nokta(r, a1)}`;
-const dilimYol = (r, a0, a1) => `M50 50L${nokta(r, a0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${nokta(r, a1)}Z`;
-export function tabakKatmani(t) {
-  const BOS = 2.2; // bölümler arası açı
-  return `<svg class="tbk-katman" viewBox="0 0 100 100" aria-hidden="true">
+// Dış halka (fotoğrafın arkasında; taşan marul ve bıçak üstüne biner, derinlik verir)
+export function tabakHalkasi(t) {
+  const R = 48.2, BOS = 3.2;
+  return `<svg class="tbk-halka" viewBox="0 0 100 100" aria-hidden="true">
     ${TABAK_BOLUM.map((b) => {
       const d = Math.max(0, Math.min(1, t?.[b.id] || 0)), a0 = b.a0 + BOS, a1 = b.a1 - BOS;
-      const eksik = d < b.esik;
-      return `<g class="tbk-b tbk-${b.id}${eksik ? ' eksik' : ''}">
-        ${eksik ? `<path class="tbk-ortu" d="${dilimYol(45.5, b.a0 + 1.2, b.a1 - 1.2)}"/>` : ''}
-        <path class="tbk-iz" d="${yay(47.2, a0, a1)}"/>
-        ${d > 0.01 ? `<path class="tbk-dolum" d="${yay(47.2, a0, a0 + (a1 - a0) * d)}"/>` : ''}
-      </g>`;
+      return `<g class="tbk-b tbk-${b.id}${t && d < b.esik ? ' eksik' : ''}"><path class="tbk-iz" d="${yay(R, a0, a1)}"/>${t && d > 0.01 ? `<path class="tbk-dolum" d="${yay(R, a0, a0 + (a1 - a0) * d)}"/>` : ''}</g>`;
     }).join('')}
   </svg>`;
 }
-const tabakFoto = (alt) => `<img class="tbk-img" src="${TABAK_FOTO.src}" width="${TABAK_FOTO.boyut}" height="${TABAK_FOTO.boyut}" loading="lazy" decoding="async" alt="${esc(alt)}">`;
+const fotoKatmani = (t, alt) => {
+  const eksikler = t ? TABAK_BOLUM.filter((b) => Math.max(0, Math.min(1, t[b.id] || 0)) < b.esik).map((b) => b.id) : [];
+  const img = (sinif, ek = '') => `<img class="tbk-img ${sinif}" src="${TABAK_FOTO.src}" width="${TABAK_FOTO.boyut}" height="${TABAK_FOTO.boyut}" loading="lazy" decoding="async"${ek}>`;
+  return `<div class="tbk-foto">${tabakHalkasi(t)}${img('tbk-taban', ` alt="${esc(alt)}"`)}${eksikler.length ? img('tbk-soluk', ` alt="" aria-hidden="true" style="-webkit-mask-image:${tabakMaskesi(eksikler)};mask-image:${tabakMaskesi(eksikler)}"`) : ''}</div>`;
+};
 const bolumEtiketi = (b, t) => {
   const d = Math.max(0, Math.min(1, t[b.id] || 0));
-  const gr = b.id === 'sebze' ? `${sayi(t.sebzeG || 0)} g` : b.id === 'protein' ? `${sayi(t.p || 0)} g protein` : `${sayi(t.tahilG || 0)} g`;
+  const gr = b.id === 'sebze' ? `${sayi(t.sebzeG || 0)} g` : b.id === 'protein' ? `${sayi(t.p || 0)} g` : `${sayi(t.tahilG || 0)} g`;
   const fazla = b.id === 'tahil' && t.tahilPay > KALITE.tahilFazla;
   return `<div class="tbk-etiket tbk-${b.id}${d < b.esik ? ' eksik' : ''}"><span class="tbk-ad">${b.ad}</span><b>%${yuzde(d)}</b><small${fazla ? ' class="tbk-fazla"' : ''}>${fazla ? 'fazla' : gr}</small></div>`;
 };
+const tabakBasligi = (sag = '') => `<div class="kart-bas"><h2><button type="button" class="kart-bas-dugme tbk-sor" data-mebran-sor="Tabak dengesi ne?" aria-label="Tabağın dengesi. Asistana sor: Tabak dengesi ne?">Tabağın dengesi<span class="tbk-soru" aria-hidden="true">?</span></button></h2>${sag}</div>`;
 // İlerleme > Beslenme: "Tabağın dengesi" (ana öğünlerin ortalama tabağı; sebze-meyve, lif, dengeli öğün; tek öneri)
 export function tabakKarti(q) {
   if (!q.yeterli) return `<section class="kart genis tabak-kart bos" data-tur="tabak">
-      <div class="kart-bas"><h2>Tabağın dengesi</h2></div>
-      <div class="tk-govde"><div class="tbk-foto">${tabakFoto('Örnek tabak: yarısı çoban salata, çeyreği bulgur pilavı, çeyreği ızgara somon')}</div>
-        <p class="ikincil">Yarım tabak sebze, çeyrek protein, çeyrek tahıl. ${KALITE.enAzGun} gün yazınca kendi tabağın burada.</p></div>
+      ${tabakBasligi()}
+      <div class="tbk-sahne">${fotoKatmani(null, 'Örnek tabak: yarısı salata, çeyreği ızgara tavuk, çeyreği pilav')}</div>
+      <p class="tk-oneri">Yarısı sebze, çeyreği protein, çeyreği tahıl. ${KALITE.enAzGun} gün yazınca senin tabağın.</p>
     </section>`;
   const sat = (sinif, ad, deger, oran) => `<div class="tk-satir ${sinif}"><span class="tk-nokta"></span><span class="esnek">${ad}</span><b>${deger}</b><i class="tk-cubuk"><i style="width:${yuzde(oran)}%"></i></i></div>`;
   const t = q.tabak || { sebze: 0, protein: 0, tahil: 0 };
-  const [sebze, protein, tahil] = TABAK_BOLUM;
   return `<section class="kart genis tabak-kart" data-tur="tabak">
-      <div class="kart-bas"><h2>Tabağın dengesi</h2><span class="sag ikincil kucuk">${q.tabakSay} ana öğün, son ${q.gun} gün</span></div>
+      ${tabakBasligi(`<span class="sag ikincil kucuk">son ${q.gun} gün</span>`)}
       <div class="tbk-sahne" role="img" aria-label="${esc(`Ana öğünlerin ortalaması: sebze yarım tabağın %${yuzde(t.sebze)}'i, protein öğün payının %${yuzde(t.protein)}'i, tahıl çeyrek tabağın %${yuzde(t.tahil)}'i`)}">
-        <div class="tbk-sol">${bolumEtiketi(tahil, t)}${bolumEtiketi(protein, t)}</div>
-        <div class="tbk-foto">${tabakFoto('')}${tabakKatmani(t)}</div>
-        <div class="tbk-sag">${bolumEtiketi(sebze, t)}</div>
+        ${fotoKatmani(t, '')}
+        <div class="tbk-etiketler">${TABAK_BOLUM.map((b) => bolumEtiketi(b, t)).join('')}</div>
       </div>
       <div class="tk-satirlar">
         ${sat('sebze', 'Sebze ve meyve', `${ondalik(q.sebze ?? 0)}<small>/${KALITE.sebzeGun} porsiyon</small>`, (q.sebze ?? 0) / KALITE.sebzeGun)}

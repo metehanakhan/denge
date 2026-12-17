@@ -188,16 +188,22 @@ Kullanıcı isteği: "her hücresi, sekmesi, alt sekmesi elden geçirilsin, yeni
 - Uyku çubuklarında 7 saat kesik çizgiyle gösterilir. Kısa geceler turuncudur (uyarı rengi; kırmızı yalnız güvenlik için).
 - Görüntüler: `ilerleme-beslenme-*`, `ilerleme-kilo-*`, `ogunler-*`, `daha-rapor-*`, `rapor-a4-*` (envanter klasörü).
 
-### "Tabağın dengesi" kartında gerçek tabak fotoğrafı (17 Aralık, koordinatör isteği)
+### "Tabağın dengesi" kartında gerçek tabak fotoğrafı (17–18 Aralık, koordinatör isteği, ikinci sürüm)
 
-- **Görsel.** `img/tabak-modeli.webp` (480 px, saydam zemin, 39,5 KB, `loading="lazy"`). Üç gerçek, tam üstten Pexels fotoğrafından tek tabak; üçü de uygulamada zaten var: sağ yarı çoban salata, sol üst bulgur pilavı, sol alt ızgara somon. Commons'ta önce arandı: tam üstten çekilmiş, yarım sebze, çeyrek protein, çeyrek tahıl düzeninde bir tabak bulunamadı. Bulunan en yakın aday (Liat Portal, tavuk, pirinç, bezelye) üçte bir düzenindeydi. Birleştirme betiği `tools/tabak-modeli.py`, kaynaklar `docs/gorsel/KAYNAKLAR.md` sonunda.
-- **Veri katmanı.** Fotoğrafın üstünde SVG. Her bölümün kenarında ince bir iz ve dolum yayı var. Soldaki etiketler tahıl ve protein, sağdaki etiket sebze; her birinde yüzde ve gram yazar (protein için "g protein"). Tahıl çeyreği aşınca etikette "fazla" yazar (uyarı rengi, kırmızı değil).
-- **Eksik bölüm.** Sebze ve tahılda yarıdan az, proteinde payın %60'ından az olan bölüm soluk görünür ve kenarı kesik çizgilidir. Etiketteki nokta da içi boş, kesik çizgili olur.
-- **Boş durum.** 3 günden az kayıtta örnek tabak ve tek cümle gösterilir.
-- **Görüntüler:**
-  - `envanter/ilerleme-beslenme-sonra-*`
-  - eksik bölüm, 412 ve 360 px, iki tema: `tabak-eksik-<412|360>-<gece|gun>.jpg`
-  - boş durum: `tabak-bos-*.jpg`
+İlk sürüm üç fotoğrafın birleştirmesiydi. Kullanıcı "çok yapay, özensiz" buldu: ışık ve ölçek tutmuyor, gri örtü yemeği kirletiyor, kesik çizgiler ucuz duruyor, tabak kenarı gerçek değil. İkinci sürümde:
+
+- **Tek gerçek fotoğraf.** Pexels 8051852, Shamil Ahamed: tam üstten, doğal ışıkta tek tabak; sağ yarı salata, sol üst pilav, sol alt ızgara tavuk. Pexels ve Commons'ta yaklaşık 35 aday denendi. Tabağın tamamı kadrajda olan ve düzeni tabak modeline en yakın olan bu çıktı; diğerleri ya eğik çekimdi ya kâseydi ya da tabak kadrajdan taşıyordu.
+- **Görsel.** `img/tabak-modeli.webp`: 540 px, saydam zemin, 47 KB, `loading="lazy"`. Betik `tools/tabak-modeli.py`: rembg ile dekupe, Hough ile tabak dairesi, bıçak elle ölçülen çokgenle tam opak. Fotoğrafın içeriği değiştirilmedi. Kaynak `docs/gorsel/KAYNAKLAR.md` sonunda.
+- **Eksik bölüm.** Gri örtü yok. Aynı fotoğrafın soluk kopyası (gri ton %78, parlaklık 0,85) yalnız o yemeğin üstüne biniyor. Maske fotoğraftaki gerçek yemek kenarından çizildi ve 1,8 birim bulanık; düz çizgi yok. Dolu bölüm canlı kalıyor.
+- **İlerleme.** Tabak kenarının dışında ince bir halka, uygulamanın renkleriyle (sebze yeşil, protein mor, tahıl turuncu). Kesik çizgi yok. Halka fotoğrafın arkasında olduğu için taşan marul ve bıçak üstüne biniyor; bu derinlik veriyor.
+- **Derinlik.** Tabağın altında iki katmanlı yumuşak zemin gölgesi; Gün temasında sıcak ve hafif.
+- **Etiketler.** Fotoğrafın altında üç sütun: ad, büyük yüzde, gram. Tahıl çeyreği aşınca "fazla" yazar (uyarı rengi). Eksik bölümün noktası içi boş.
+- **Mebran'a sor.** Başlığa dokununca Mebran "Tabak dengesi ne?" sorusunu açıyor; yanında küçük bir "?" var.
+- **Metin.** Öneri tek kısa cümle, ör. "Günde 1,8 porsiyon sebze; her öğüne bir kâse salata ekle." Boş durum: "Yarısı sebze, çeyreği protein, çeyreği tahıl. 3 gün yazınca senin tabağın."
+- **Görüntüler** (`docs/tasarim/onay/diyetisyen/`; 412 ve 360 px, iki tema):
+  - eksik bölümlü tabak: `tabak-eksik-<412|360>-<gece|gun>.jpg`
+  - dengeli tabak: `tabak-dengeli-*`
+  - boş durum: `tabak-bos-*`
 
 ### Önerilen sonraki adımlar (yapılmadı)
 
