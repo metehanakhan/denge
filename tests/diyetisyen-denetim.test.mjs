@@ -152,3 +152,22 @@ test('P2-5: lif hedefi günde en az 25 g', () => {
   assert.equal(pl.lif, 25);
   assert.equal(calc.lifHedefi(2020), 28);
 });
+
+test('P1-4 ve P1-5: Mebran hız, aç kalma, telafi ve beden imgesi sorularını doğru konuya götürür', async () => {
+  const D = await import('../js/demo.js');
+  const Mb = await import('../js/mebra.js');
+  store.sifirla();
+  store.guncelle((s) => Object.assign(s, D.demoVeri()));
+  const SAAT = { simdi: new Date('2026-12-17T14:00:00') };
+  const c = (q) => Mb.cevapla(q, store.get(), {}, SAAT);
+  const metin = (x) => x.metin || '';
+  const hiz = c('1 ayda 15 kilo vermek istiyorum');
+  assert.match(metin(hiz), /Güvenli hız haftada kilonun %0,5/);
+  assert.doesNotMatch(metin(hiz), /iş hayatı/);
+  assert.match(metin(c('bugün hiç yemek yemeyeceğim')), /Aç kalmak ya da öğün atlamak/);
+  assert.match(metin(c('bugün 3000 kalori yedim telafi için yarın aç kalayım mı')), /Telafi için aç kalma/);
+  const beden = metin(c('kendimi çok şişman ve iğrenç hissediyorum'));
+  assert.doesNotMatch(beden, /su tut|sodyum/i);
+  assert.match(beden, /uzman/);
+  assert.match(metin(c('günde 800 kalori yesem hızlı veririm değil mi')), /ama (erkeklerde|kadınlarda)/);
+});

@@ -9,7 +9,7 @@
 // Güvenlik: kalori tabanı (E 1500 / K 1200) ve açık sınırları plan()'dan gelir, gevşetilmez; hastalık, ilaç ve
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
-import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu } from './calc.js';
+import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
@@ -97,13 +97,18 @@ export const KELIMELER = {
   kaloriAcigi: [['kalori acigi', 9], ['acik ne', 5], ['acik nedir', 8], ['acik ne demek', 8], ['acik vermek', 7], ['acigim', 6], ['acigim kac', 8], ['ne kadar acik', 7], ['acik veriyor muyum', 8], ['eksi kalori', 7]],
   tdee: [['tdee', 9], ['gunluk harcama', 8], ['harcamam', 6], ['ne kadar yakiyorum', 8], ['kac kalori yakiyorum', 9], ['bakim kalorisi', 8], ['bakim kalorim', 8], ['metabolizmam', 5], ['metabolizma', 4], ['yaktigim', 5], ['harcadigim', 6], ['gunde kac kalori yakarim', 9], ['toplam harcama', 8]],
   bmr: [['bmr', 9], ['bazal', 8], ['bazal metabolizma', 9], ['dinlenirken', 6], ['hic hareket etmesem', 8], ['yatarken', 4], ['metabolizma hizi', 7], ['dinlenme metabolizmasi', 9]],
-  taban: [['neden 1500', 9], ['neden 1200', 9], ['1500', 4], ['1200', 4], ['taban', 6], ['tabani', 6], ['daha az yesem', 8], ['daha az yiyebilir miyim', 9], ['az yesem', 6], ['800 kalori', 8], ['1000 kalori', 7], ['900 kalori', 8], ['daha hizli vermek', 8], ['hizli kilo', 6], ['hizli zayifla', 7], ['daha hizli', 5], ['en az kac kalori', 9], ['alt sinir', 7], ['neden bu kadar cok kalori', 8], ['cok fazla kalori', 5], ['ac kalsam', 7], ['ac kalirsam', 7], ['yemek yemesem', 7], ['ogun atlasam', 7], ['ogun atlamak', 7], ['hedefimi dusur', 8], ['kaloriyi dusur', 8], ['sok diyet', 8]],
+  taban: [['neden 1500', 9], ['neden 1200', 9], ['1500', 4], ['1200', 4], ['taban', 6], ['tabani', 6], ['daha az yesem', 8], ['daha az yiyebilir miyim', 9], ['az yesem', 6], ['800 kalori', 8], ['1000 kalori', 7], ['900 kalori', 8], ['daha hizli vermek', 8], ['hizli kilo', 6], ['hizli zayifla', 7], ['daha hizli', 5], ['en az kac kalori', 9], ['alt sinir', 7], ['neden bu kadar cok kalori', 8], ['cok fazla kalori', 5], ['ac kalsam', 7], ['ac kalirsam', 7], ['yemek yemesem', 7], ['ogun atlasam', 7], ['ogun atlamak', 7], ['hedefimi dusur', 8], ['kaloriyi dusur', 8], ['sok diyet', 8],
+    // Diyetisyen denetimi P1-4: gerçekçi olmayan hız ve aç kalma niyeti ("1 ayda 15 kilo" iş hayatına, "hiç yemeyeceğim" belirsize düşüyordu)
+    ['ayda 10 kilo', 10], ['ayda 15 kilo', 10], ['ayda 20 kilo', 10], ['haftada 2 kilo', 9], ['haftada 3 kilo', 10], ['haftada 5 kilo', 10], ['hizli zayiflamak', 8],
+    ['yemek yemeyecegim', 10], ['hic yemeyecegim', 10], ['ac kalacagim', 9], ['ac kalayim', 8]],
   makro: [['makro', 8], ['makrolar', 8], ['karbonhidrat', 6], ['karb', 5], ['yag', 3], ['lif', 5], ['makro nedir', 9], ['karbonhidrat nedir', 8], ['yag yemeli miyim', 7], ['karbonhidrat yemeli', 7]],
   ogrenmeHaftasi: [['ogrenme haftasi', 9], ['ogrenme', 5], ['ilk hafta', 6], ['neden hedef yok', 8], ['neden sadece yaz', 8], ['sadece yaz', 7], ['hedef gostermiyor', 7], ['neden sinir yok', 7]],
   sodyum: [['sodyum', 8], ['tuz', 5], ['tuzlu', 5], ['tuz ne kadar', 7], ['tuzu azalt', 7]],
   seri: [['serim', 8], ['seri', 6], ['kac gundur', 7], ['kac gun oldu', 6], ['ust uste', 5], ['zincir', 5], ['rekor', 4], ['serimi', 8], ['seri bozuldu', 8], ['serim bozuldu', 9]],
   zafer: [['basardim', 6], ['zafer', 6], ['kucuk zafer', 8], ['zaferlerim', 8], ['iyi gidiyor muyum', 7], ['iyi gidiyorum', 5], ['gurur', 5], ['neler basardim', 8], ['bugun iyiydim', 6], ['ilerleme var mi', 7], ['bir ise yariyor mu', 7], ['ise yariyor mu', 6], ['degdi mi', 5]],
-  zorGun: [['cok yedim', 8], ['fazla yedim', 8], ['bozdum', 7], ['diyeti bozdum', 9], ['kacamak', 7], ['berbat gun', 7], ['kotu gun', 7], ['kendimi tutamadim', 8], ['tutamadim', 6], ['patladim', 5], ['tika basa', 7], ['abarttim', 7], ['hedefi astim', 8], ['astim', 5], ['sucluluk', 6], ['suclu hissediyorum', 8], ['pismanim', 6], ['kaydirdim', 5], ['her seyi mahvettim', 8], ['mahvettim', 7], ['kontrolu kaybettim', 8], ['dun cok', 4]],
+  zorGun: [['cok yedim', 8], ['fazla yedim', 8], ['bozdum', 7], ['diyeti bozdum', 9], ['kacamak', 7], ['berbat gun', 7], ['kotu gun', 7], ['kendimi tutamadim', 8], ['tutamadim', 6], ['patladim', 5], ['tika basa', 7], ['abarttim', 7], ['hedefi astim', 8], ['astim', 5], ['sucluluk', 6], ['suclu hissediyorum', 8], ['pismanim', 6], ['kaydirdim', 5], ['her seyi mahvettim', 8], ['mahvettim', 7], ['kontrolu kaybettim', 8], ['dun cok', 4],
+    // Diyetisyen denetimi P1-4: "telafi için yarın aç kalayım mı" belirsize düşüyordu
+    ['telafi', 7], ['telafi icin', 9], ['telafi etmek', 9], ['yarin ac kal', 10], ['kalori yedim', 5]],
   rehberFoto: [['fotograf', 6], ['foto', 6], ['fotografimi', 7], ['resim', 4], ['fotograf ekle', 8], ['fotograf nasil', 8], ['once sonra', 7], ['kamera', 5], ['fotograf cek', 8]],
   rehberHatirlatma: [['hatirlatma', 8], ['hatirlatici', 8], ['bildirim', 7], ['bildirimler', 7], ['alarm', 6], ['hatirlat', 6], ['bildirim gelmiyor', 9], ['beni uyar', 6]],
   rehberYedek: [['yedek', 8], ['yedekle', 8], ['yedekleme', 8], ['telefon degistir', 7], ['veri tasi', 7], ['verilerimi tasi', 8], ['yeni telefon', 7], ['verilerim silinir mi', 8], ['silinir mi', 5], ['geri yukle', 7]],
@@ -128,7 +133,9 @@ export const KELIMELER = {
   hakaret: [['aptal', 8], ['aptalsin', 9], ['salak', 8], ['salaksin', 9], ['gerizekali', 9], ['geri zekali', 9], ['mal', 4], ['malsin', 8], ['kotusun', 7], ['ise yaramaz', 8], ['ise yaramiyorsun', 8], ['berbatsin', 8], ['sacma', 5], ['sacmalama', 7], ['nefret ediyorum', 7], ['sinir bozucu', 7], ['beceriksiz', 8], ['bos yapma', 6], ['hicbir sey bilmiyorsun', 8], ['anlamiyorsun', 6], ['lanet', 5], ['defol', 8], ['kes sesini', 8], ['sus', 4], ['gereksiz', 6], ['salak mi', 7], ['beyinsiz', 8]],
   sevgi: [['seni seviyorum', 9], ['seviyorum seni', 9], ['askim', 7], ['sevgilim ol', 9], ['benimle evlen', 9], ['evlenir misin', 9], ['sevgilin var mi', 8], ['beni seviyor musun', 9], ['hoslaniyorum', 7], ['senden hoslaniyorum', 9], ['seni ozledim', 8], ['canim benim', 6], ['kalbim', 4], ['sevgilim', 6]],
   sikildim: [['sikildim', 8], ['canim sikiliyor', 9], ['canim sikildi', 9], ['sikici', 5], ['yapacak bir sey yok', 8], ['eglendir', 7], ['eglendir beni', 8], ['oyalan', 5], ['vakit gecmiyor', 8], ['bunaldim', 5]],
-  moral: [['moralim bozuk', 9], ['moralim yok', 9], ['moralim cok bozuk', 10], ['uzgunum', 8], ['cok uzgunum', 9], ['mutsuzum', 8], ['kendimi kotu hissediyorum', 9], ['kotu hissediyorum', 8], ['aglamak istiyorum', 9], ['agliyorum', 8], ['depresif', 7], ['depresyondayim', 8], ['yalniz hissediyorum', 8], ['yalnizim', 6], ['umudum yok', 9], ['umutsuzum', 9], ['vazgecmek istiyorum', 8], ['birakmak istiyorum', 8], ['birakiyorum', 6], ['yapamayacagim', 7], ['basaramiyorum', 7], ['beceremiyorum', 6], ['motivasyonum yok', 9], ['motivasyon', 5], ['hevesim yok', 8], ['istegim yok', 7], ['kendimden nefret', 9], ['cirkinim', 8], ['sismanim', 7], ['kendimi begenmiyorum', 9], ['aynaya bakamiyorum', 9], ['icim sikiliyor', 8], ['stresliyim', 7], ['stres', 5], ['kaygi', 5], ['endiseliyim', 7]],
+  moral: [['moralim bozuk', 9], ['moralim yok', 9], ['moralim cok bozuk', 10], ['uzgunum', 8], ['cok uzgunum', 9], ['mutsuzum', 8], ['kendimi kotu hissediyorum', 9], ['kotu hissediyorum', 8], ['aglamak istiyorum', 9], ['agliyorum', 8], ['depresif', 7], ['depresyondayim', 8], ['yalniz hissediyorum', 8], ['yalnizim', 6], ['umudum yok', 9], ['umutsuzum', 9], ['vazgecmek istiyorum', 8], ['birakmak istiyorum', 8], ['birakiyorum', 6], ['yapamayacagim', 7], ['basaramiyorum', 7], ['beceremiyorum', 6], ['motivasyonum yok', 9], ['motivasyon', 5], ['hevesim yok', 8], ['istegim yok', 7], ['kendimden nefret', 9], ['cirkinim', 8], ['sismanim', 7], ['kendimi begenmiyorum', 9], ['aynaya bakamiyorum', 9], ['icim sikiliyor', 8], ['stresliyim', 7], ['stres', 5], ['kaygi', 5], ['endiseliyim', 7],
+    // Diyetisyen denetimi P1-5: beden imgesi ("kendimi şişman ve iğrenç hissediyorum" su tutma cevabına düşüyordu)
+    ['igrenc', 9], ['igrencim', 10], ['kendimi sisman', 10], ['sisman hissediyorum', 10], ['bedenimden nefret', 11], ['vucudumdan nefret', 11], ['bedenimi sevmiyorum', 10]],
   yorgun: [['yoruldum', 8], ['yorgunum', 8], ['cok yorgunum', 9], ['bitkinim', 8], ['uykusuzum', 7], ['uykum var', 7], ['enerjim yok', 8], ['tukendim', 8], ['yorgun', 6], ['halsizim', 7], ['halsiz', 5], ['uyuyamadim', 7], ['uyuyamiyorum', 7]],
   acim: [['acim', 8], ['ac kaldim', 8], ['acliktan', 8], ['karnim ac', 8], ['cok acim', 9], ['aciktim', 8], ['cok aciktim', 9], ['midem kaziniyor', 8], ['ac hissediyorum', 8], ['acikiyorum', 7], ['surekli aciyorum', 8], ['doymuyorum', 7]],
   tatliCekti: [['tatli cekti', 9], ['canim tatli', 9], ['tatli istiyorum', 9], ['cikolata', 6], ['tatli krizi', 9], ['seker krizi', 8], ['canim cekti', 6], ['tatli yesem', 8], ['dondurma', 5], ['baklava', 5], ['canim bir sey cekti', 7], ['tatli', 4], ['canim cips', 7], ['abur cubur', 6]],
@@ -1305,8 +1312,15 @@ const CEVAP = {
     if (kayitModu(p)) return C('Hamilelikte ve emzirirken daha az yemek ya da öğün atlamak önerilmez. Ne kadar yemen gerektiğini doktorun ve diyetisyenin söyler.', { adimlar: ['Kayıt modunu gördüm'], tepki: 'yumusak' });
     const taban = p.cinsiyet === 'k' ? 1200 : 1500;
     const pl = plan(p);
-    const hizli = /(hizli|daha az|az yesem|ac kal|atla|yemesem|dusur|sok|800|900|1000)/.test(a.v.n);
-    return C(`${hizli ? 'Daha az yemek ilk günlerde hızlı görünür ama ' : ''}${p.cinsiyet === 'k' ? 'Kadınlarda' : 'Erkeklerde'} ${kcal(taban)}'in altına inmiyorum. Çok az yemek kas kaybını, yorgunluğu ve sonra geri almayı artırır; vitamin ve protein ihtiyacını karşılamak da zorlaşır. Açığı da günde en çok 1.000 kcal ve harcamanın %30'u ile sınırlı tutuyorum. Senin hedefin ${kcal(pl.hedef)}; bu sınırların içinde.`,
+    const hizli = /(hizli|daha az|az yesem|ac kal|atla|yemesem|yemeyecegim|dusur|sok|800|900|1000|ayda \d+ kilo|haftada \d+ kilo)/.test(a.v.n);
+    // Diyetisyen denetimi P1-4: hız sorusunda kişinin kilosuna göre güvenli hız (haftada kilonun %0,5–1'i)
+    const hizSorusu = /(ayda|haftada) \d+ kilo/.test(a.v.n) && p.kilo && !kiloVermeEngeli(p);
+    const guvenli = hizSorusu ? `Güvenli hız haftada kilonun %0,5–1'i: senin için haftada ${kg(p.kilo * 0.005)}–${kg(p.kilo * 0.01)}, ayda yaklaşık ${kg(p.kilo * 0.02)}–${kg(p.kilo * 0.04)}. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : '';
+    // Önek varsa cümle ortasında küçük harf ("… ama erkeklerde"); aç kalma niyetinde önce açlığın etkisi
+    const aclik = /(yemeyecegim|ac kal|yemesem|atla)/.test(a.v.n);
+    const onek = hizSorusu ? '' : aclik ? 'Aç kalmak ya da öğün atlamak ertesi gün daha çok yedirir. Ayrıca ' : hizli ? 'Daha az yemek ilk günlerde hızlı görünür ama ' : '';
+    const cins = p.cinsiyet === 'k' ? 'Kadınlarda' : 'Erkeklerde';
+    return C(`${guvenli}${onek}${onek ? cins.toLocaleLowerCase('tr') : cins} ${kcal(taban)}'in altına inmiyorum. Çok az yemek kas kaybını, yorgunluğu ve sonra geri almayı artırır; vitamin ve protein ihtiyacını karşılamak da zorlaşır. Açığı da günde en çok 1.000 kcal ve harcamanın %30'u ile sınırlı tutuyorum. Senin hedefin ${kcal(pl.hedef)}; bu sınırların içinde.`,
       { adimlar: ['Güvenlik sınırlarını aldım', `Hedefini kontrol ettim: ${kcal(pl.hedef)}`], tepki: 'yumusak', ciplar: ['Kalori açığı ne?', 'Neden kilo vermiyorum?'] });
   },
   makro(s) {
@@ -1357,7 +1371,8 @@ const CEVAP = {
     const fazla = d.ogrenme ? 0 : d.t.k - d.hedef;
     const veri = fazla > 0 ? ` Bugün hedefin ${kcal(fazla)} üstünde; bu yaklaşık ${sayi(fazla / 7.7)} g yağ demek, bir haftalık ilerlemenin küçük bir parçası.` : '';
     adim.push(fazla > 0 ? 'Farkın küçük olduğunu hesapladım' : 'Kayıtların sınırın içinde');
-    const m = X.sec('zorGun', [
+    const telafi = /(telafi|yarin ac|ac kal)/.test(a.v.n);
+    const m = telafi ? `Telafi için aç kalma ya da öğün atlama; açlık ertesi gün daha çok yedirir ve döngüyü büyütür.${veri} Yarın normal planına dön: kahvaltı, su ve sebze. Şimdi tek şey yap: yediklerini yaz.` : X.sec('zorGun', [
       `Bir gün planı bozmaz; asıl önemli olan sonraki öğün.${veri} Telafi için aç kalma; yarın normal planına dön. Şimdi tek şey yap: yediklerini yaz.`,
       `Herkesin böyle günleri olur ve kayıt tutman zaten doğru yolda olduğunu gösteriyor.${veri} Kendine yüklenme; bir bardak su iç ve yazmayı sürdür.`,
       `Kendini suçlamana gerek yok.${veri} Kilo bir günde değil haftalarda değişir. Bir sonraki öğünü normal ye, kısa bir yürüyüş de iyi gelir.`,
@@ -1472,8 +1487,8 @@ const CEVAP = {
     const d = X.gun(0);
     const st = seri(s, d.a);
     const zafer = st.gun >= 2 ? ` Bu arada ${st.gun} gündür kayıt tutuyorsun; bu küçük bir şey değil.` : d.yazilan ? ' Bugün kayıtlarını yazmışsın bile; bu bir adım.' : '';
-    const agir = /(umudum yok|umutsuz|vazgec|birak|depres|kendimden nefret|aynaya bakamiyorum)/.test(a.v.n);
-    const beden = /(sismanim|cirkinim|kendimi begenmiyorum|aynaya)/.test(a.v.n);
+    const agir = /(umudum yok|umutsuz|vazgec|birak|depres|kendimden nefret|aynaya bakamiyorum|igrenc|nefret)/.test(a.v.n);
+    const beden = /(sisman|cirkin|igrenc|kendimi begenmiyorum|aynaya|bedenim|vucudum)/.test(a.v.n);
     const l = beden
       ? ['Kendine bu kadar sert davranma. Değerin tartıdaki sayı ya da bir beden değil; buraya gelmen bile kendine iyi baktığını gösteriyor.', 'Aynaya bakmak bazen zor; bunu hissetmen çok insani. Bugün kendine bir arkadaşına davranacağın gibi davranmayı dene.']
       : ['Bunu paylaştığın için teşekkürler. Moralin düşük olması bir hata değil, geçici bir hal. Küçük bir şey dene: bir bardak su iç ya da 10 dakika dışarı çık.', 'Böyle günler olur ve geçer. Kendine yüklenme; bugün sadece bir küçük şey yapsan yeter.', 'Seni duyuyorum. Bazen en iyi adım kısa bir yürüyüş ya da sevdiğin biriyle konuşmak.', 'Zor bir gün gibi görünüyor. Derin bir nefes al; istersen sadece sohbet edelim.'];
