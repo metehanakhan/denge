@@ -326,7 +326,12 @@ Her ekran, sekme, alt sayfa ve Planım bölümü, yolculuk-15 profiliyle (yapay,
 
 ## Testler
 
-- **Kapsam genişletmesinden sonra (son koşu):**
+- **Tabak fotoğrafı ve detay cilasından sonra:**
+  - `node --test` (tarayıcı testleri hariç): 1050 testten 1048'i geçti. Kalan iki hata önceden vardı.
+  - Tarayıcı testleri tek tek koşuldu. `denetim8-tarayici` 17/17 ve `sira2-tarayici` 7/7 geçti. `sira4-tarayici` 5/6; kalan hata önceden vardı.
+  - Temiz: `tasma-denetimi --hizli`, `hikaye-tasma --hizli` (1770 kart), `binme-tarama` (telefon ve tablet, iki tema), `detay-tarama` (kontrast, kesik metin ve binme 0).
+  - Kelime bütçesi İlerleme > Beslenme'de 192/220.
+- **Kapsam genişletmesinden sonra (önceki koşu):**
   - `node --test` (sira2/sira4-tarayici hariç): 1067 testten 1065'i geçti. Kalan iki hata önceden vardı (aşağıda).
   - `sira2-tarayici` geçti. `sira4-tarayici`: 6 testten 5'i geçti (önceden var olan hata).
   - Temiz: `hamile-tarama` (rapor dahil), `tasma-denetimi --hizli`, `hikaye-tasma --hizli` (1770 kart), `top-denetimi --hizli` (112/112).
