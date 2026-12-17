@@ -299,3 +299,6 @@ for (const [alan, l] of Object.entries(DERLEM_120)) DERLEM[alan] = l.map(([q, n]
 // 120/mebran gece: bilgi birikimi ve gündelik yaşam (js/mebraBilgiGunluk.js)
 import { DERLEM_121 } from './mebra-121-derlem.mjs';
 for (const [alan, l] of Object.entries(DERLEM_121)) DERLEM[alan] = l.map(([q, n]) => [q, n]);
+// 120/mebran gece: kimlik ve sohbet, soruyla dönüş, sohbetle plan, ekran anlatımı ve tur (js/mebraSohbet.js)
+import { DERLEM_122 } from './mebra-122-derlem.mjs';
+for (const [alan, l] of Object.entries(DERLEM_122)) DERLEM[alan] = l.map(([q, n]) => [q, n]);

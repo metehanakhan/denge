@@ -258,3 +258,6 @@ Object.assign(SORULAR, SORULAR_120);
 // 120/mebran gece: bilgi birikimi ve gündelik yaşam (js/mebraBilgiGunluk.js)
 import { SORULAR_121 } from './mebra-bilgi-sorular-121.mjs';
 Object.assign(SORULAR, SORULAR_121);
+// 120/mebran gece: ekran kavramları (js/mebraSohbet.js)
+import { SORULAR_122 } from './mebra-bilgi-sorular-122.mjs';
+Object.assign(SORULAR, SORULAR_122);

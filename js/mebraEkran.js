@@ -16,6 +16,7 @@ import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebr
 import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
+import { ekranKimligi } from './mebraSohbet.js'; // 120/mebran gece: "Bu ekran ne işe yarar?" için bulunulan ekran
 
 const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
@@ -558,7 +559,8 @@ function kur() {
     await Promise.all([ucus, bekle(180)]);
     const s0 = store.get();
     const so0 = M.sohbetGetir(s0);
-    const c = M.cevapla(metin, s0, { ...(so0.baglam || {}), ...(ek || {}) });
+    // 120/mebran gece: bulunulan ekran (rota ve İlerleme sekmesi) "Bu ekran ne işe yarar?" sorusuna gider; saklanmaz
+    const c = M.cevapla(metin, s0, { ...(so0.baglam || {}), ekran: ekranKimligi(globalThis.location?.hash?.slice(2), s0.ilerlemeSekme), ...(ek || {}) });
     // Düşünme adımlarının süreleri önceden (380–640 ms): "x sn düşündü" gerçek beklemeyle aynı
     const adimlar = c.adimlar.length ? c.adimlar : ['Sorunu okudum'];
     const adimMs = adimlar.map(() => 380 + Math.random() * 260);
@@ -602,6 +604,8 @@ function kur() {
     kaydir();
     T.yuz(ciddi ? 'bos' : 'mutlu'); durumYaz(null); T.bak(0, 0);
     isaretBitir(mini);
+    // 120/mebran gece: "Bana göster" turu; dinleyen yoksa (tur motoru js/mebraTur.js) olay zararsızdır
+    if (c.tur) window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: c.tur } }));
     if (c.kayit && !['ders', 'anlasilmayan', 'uzunluk'].includes(c.kayit.tip)) titret(12); // görülen ders, anlaşılmayan not ve uzunluk tercihi veri değil; titreşmez
     T.tepkiGoster(c.tepki, { ciddi, niyet: c.niyet, hareket: RUH[c.tepki] }); // 118/hareket: ifade + hareket
     await bekle(650);
@@ -669,6 +673,7 @@ function kur() {
       case 'hatirlatma': import('./views/daha.js').then((m) => m.hatirlatmaAc()); break;
       case 'git': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.rota)); break;
       // ==== 119/mebran-plan ==== Planım'ı istenen bölümde açar (plan yoksa Planım "ekle ya da oluştur" ekranını gösterir)
+      case 'tur': window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: e.ekran || 'bugun' } })); break; // 120/mebran gece
       case 'planAc': await kapat(); window.dispatchEvent(new CustomEvent('kiloa:planAc', { detail: { bolum: e.bolum || 'bugun' } })); break;
       case 'altSayfa': await kapat(); import('./mebraEylem.js').then((m) => m.altSayfaAc(e.alt)); break; // 118/eylem: Araçlar ve ayarlar altındaki sayfa
       case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'daha' : 'ogunler')); break;

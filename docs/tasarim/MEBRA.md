@@ -647,3 +647,53 @@ Kullanıcı isteği (17 Aralık): "Bilgiler derlendi; senaryolar kur, hazır sor
   anlamlı cevaba gider; ürün içeriği ve katkı; kayıt modu; güvenlik). Derlem `tests/veri/mebra-120-derlem.mjs`: her konu,
   soru türü ve adım için en az üç söyleyiş (yazım hatalı, Türkçe karaktersiz, kısaltmalı); genel derleme de eklenir.
 
+
+## 20. Sohbet, soruyla dönüş, sohbetle plan, ekran anlatımı ve tur (dal `120/mebran`, gece eğitimi, ONAY BEKLİYOR)
+
+Kullanıcı isteği (17 Aralık): "Genel sohbeti ve etkileşimi artır. Sohbet ederek plan hazırlayabilsin. Kullanıcıya soruyla
+dönüş sağlayabilsin. Kıyafet ve gündelik yaşama dair sorulara cevap versin; 'seni kim tasarladı' gibi sorulara 'Metehan
+Akhan' diyebilsin." Kod: `js/mebraSohbet.js`; tasarımcının adı tek sabitte (`js/asistanAd.js` `TASARIMCI`).
+
+**Kimlik.** "Seni kim tasarladı / kim yaptı / yaratıcın kim" cevabı "Beni Metehan Akhan tasarladı." ile başlar, sıcak bir
+cümle ve verilerin yalnız telefonda kaldığı bilgisiyle sürer, soruyla biter. "Kimsin, adın ne, neden bu ad, yapay zekâ mısın,
+insan mısın, nerede çalışıyorsun" cevaplarının hepsi tasarımcıyı ve telefonda çalışmayı söyler.
+
+**Genel sohbet.** Selam, hal hatır, teşekkür, sıkıldım, moralim bozuk (var olanlar) ve yeniler: "Bugün çok iyiydi", "Motive et",
+"Günün sözü" (kendi yazdığımız sözler; "Başka bir söz" ile sürer). Cevaplar 1-2 cümle, sonunda soru ya da çip.
+
+**Soruyla dönüş (akış).** Belirsiz soruda tahmin yok; kısa bir netleştirme sorusu ve seçenek çipleri. Durum `baglam.akis`'te
+bir tur yaşar; beklenen cevaba uymayan yeni soru akışı bitirir ve kendi yoluna gider. Eski niyet adları korunur.
+
+| Soru | Netleştirme | Sonra |
+|---|---|---|
+| Ne yesem? | Hangi öğün için? (Kahvaltı, Öğle, Akşam, Ara öğün) | o öğünün önerisi |
+| Kilo veremiyorum | Kaç haftadır? Ne sıklıkla tartılıyorsun? Ne kadar düzenli yazıyorsun? | cevaplara göre plato rehberi (taban korunur) |
+| Menü hazırla | Bugün mü, yarın mı, bir hafta mı? | gün planı, yarının menüsü ya da haftalık görüşme |
+| Bu ekran ne işe yarar? | (bulunulan ekran biliniyorsa sormaz) Hangi ekran? | ekran anlatımı ve "Bana göster" |
+| Spor gününe göre plan | Antrenman sabah mı, öğlen mi, akşam mı? | öncesi ve sonrası ipucu, günün planı |
+| Dışarıda yiyeceğim, günü dengele | Hangi öğün? | o öğüne yaklaşık %40 pay, diğer öğünler hafif ve proteinli |
+
+**Sohbetle haftalık menü.** "Bana bir haftalık menü hazırla": yedi soru (hedef profilden; "biraz daha az" en çok güvenli alt
+sınıra, taban E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30; sevmediklerin; alerji; harcama; hazırlık süresi; öğün sayısı; ara
+öğün). Her soru "geç" ile atlanır. Sonra katalogdaki tariflerden 7 gün: her gün hedefe ±%10, taban altı gün seçilmez, her gün
+iki üç aday kurulup proteini yüksek olan seçilir, dünün yemekleri ertesi güne önce girmez, ara öğünler sırayla döner, sokak ve
+hazır yemek (burger, döner, kızartma) haftalık menüye girmez. "Menüyü kaydet" önce onay sorar ("Onaylıyor musun?"), sonra
+`s.mebra.haftalikMenu`'ye yazar; "Haftalık menüm" gösterir; "Alışveriş listesi" menünün malzemelerini market düzeninde verir.
+Kayıt modunda (hamilelik, emzirme) menü kalori açığı olmadan günlük ihtiyaç üzerinden kurulur, kilo dili yok.
+Not: kaydedilen menü Planım ekranında henüz görünmez (Planım'ın veri yapısına dokunulmadı); Planım sahibinin işi.
+
+**Ekran anlatımı ve tur.** Yedi ekran: Bugün, Öğünler, İlerleme (özet, kilo, beslenme, vücut), Ölçüm. Her anlatım 2-3 cümle, ilk
+çip "Bana göster". Çip cevabın `tur` alanını verir; `js/mebraEkran.js` cevaptan sonra
+`window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran } }))` yayar (dinleyen yoksa zararsız). Ekran
+kimlikleri: `bugun`, `ogunler`, `ilerleme-ozet`, `ilerleme-kilo`, `ilerleme-beslenme`, `ilerleme-vucut`, `olcum`. "Bu ekran ne
+işe yarar?" için `js/mebraEkran.js` bulunulan ekranı (rota ve İlerleme sekmesi) `baglam.ekran` olarak verir. "Uygulamayı tanıt"
+dört ekranı özetler ve tur önerir; "Bana tur at" doğrudan başlatır. Diyetisyen penceresinin kavram soruları ("Tabak dengesi ne?",
+"Beklenen yol ne demek?", "Trend neden tartıdan farklı?", "Makrolar ne?") cevaptan sonra "Bana göster" çipini alır
+(`TUR_KONU`); "Beklenen yol" ve "Trend neden tartıdan farklı" için iki yeni bilgi konusu.
+
+**Bilgi birikimi.** `js/mebraBilgiGunluk.js`: 61 yeni konu (mikro besinler, yaş grupları, mitler, pişirme, dışarıda yemek, spor,
+kafein, alkolün kalorisi yargısız, gündelik yaşam); kaynaklı, sayılar sabitlerden.
+
+**Testler.** `tests/mebra-sohbet.test.mjs` (kimlik, sohbet, akışlar, haftalık menünün güvenlik sınırları ve onayı, kayıt modu,
+ekran ve tur, çıkmaz yok, güvenlik önce, derlem); derlem `tests/veri/mebra-121-derlem.mjs` (184 satır) ve
+`tests/veri/mebra-122-derlem.mjs` (153 satır), her hedefte en az üç söyleyiş.
