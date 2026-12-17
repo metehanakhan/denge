@@ -589,3 +589,17 @@ uyku-kortizol) bu dalda yazılmadı.
   - `tests/mebra-bilgi-ek.test.mjs` (6 test).
   - `tests/mebra-bilgi-sorular-ek.mjs`: 445 soru, her konuya en az iki.
   - Derleme 6 yeni alan ve 322 cümle eklendi (`tests/veri/mebra-derlem.mjs`).
+
+## 19. Hareket ve rehberli tur (dal `120/hareket`, ONAY BEKLİYOR)
+- **Sohbet perdesi:** daire her karede topun o anki merkezinde açılır, kapanışta topla birlikte köşeye küçülüp topun
+  içinde biter (`js/hareket.js` `perdeSur`). Panel topun içinden 1 px'lik daireyle görünür olur; ilk boyama basılma
+  beklemesinde biter, uçuş ondan sonra başlar. Bitince satır içi kırpma kalkar.
+- **Düşünme:** halka dönerken nefes alır (ölçek .94–1.1, 1,8 sn). **Cevap:** başka hareket yoksa küçük sevinç
+  sıçraması (`SICRA`, 560 ms). Ciddi konularda yok.
+- **Rehberli tur:** `window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran, adim } }))`;
+  ekran `bugun | ogunler | ilerleme | olcum`, adim sıra ya da seçici parçası. Top köşeden balonun soluna yaylı yayla
+  uçar (ölçek .8), hedef yumuşak kenarlı ışıkla açılır, arka plan kararır; Geri, İleri, Bitir, adım noktaları; Esc,
+  Tab döngüsü, odak balonda, metin `aria-live`. Hedef yoksa adım atlanır (noktası gizlenir). Durum `rehber`; bekçi
+  tur katmanı 8 sn içinde gelmezse topu köşeye alır. Adımlar `js/mebraTurAdim.js` (her metin ≤ 15 kelime).
+- **Denetim:** `node tools/top-denetimi.mjs --yalniz kare,tur` her karede topu ölçer (kayıp, sıçrama, titreme, katman,
+  perde dairesi topun dışında); hareket normal / azaltılmış, 412 / 360 px, gece / gün, CPU ×1 / ×4.

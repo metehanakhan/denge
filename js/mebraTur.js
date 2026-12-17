@@ -10,7 +10,8 @@ import { ASISTAN_ADI } from './asistanAd.js';
 import { ADIMLAR, ROTA } from './mebraTurAdim.js';
 
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
-const kare = () => new Promise((r) => requestAnimationFrame(() => r()));
+// Bir kare (arka planda kare gelmez: en çok 60 ms beklenir, tur takılmaz)
+const kare = () => new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 60); });
 const BALON_BOY = 360, KENAR = 16, ISIK_PAY = 8;
 let tur = null; // { kok, isik, balon, adimlar, i, sira, bitir }
 

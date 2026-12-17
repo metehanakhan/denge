@@ -726,7 +726,8 @@ function kur() {
     if (!azalt()) { const m = merkez(); kok.style.clipPath = `circle(1px at ${m.x}px ${m.y}px)`; }
     kok.classList.add('acik');
     await bekle(160);
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    // iki kare (arka planda kare gelmez: en çok 120 ms; açılış hiçbir koşulda takılmaz)
+    await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 120))]);
     const perde = perdeSur(kok, { r0: 26, r1: yaricap(), ms: 620, egriCss: T.EGRI.perde, merkez });
     T.bak(0, 2);
     katmanKapat = katmanEkle((tarayicidan) => kapat(tarayicidan, true));
