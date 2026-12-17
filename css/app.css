@@ -4855,3 +4855,35 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .kt-ekle .ikon { width: 20px; height: 20px; }
 .kt-ekle.eklendi { animation: og-eklendi 620ms var(--egri); }
 .kt-daha { display: grid; justify-items: center; min-height: 1px; padding: 12px 0 4px; }
+/* Ürün içeriği (17 Aralık, js/urunIcerik.js): markalı ürünün porsiyon sayfasında düğmelerin altında. Trafik ışığında
+   "yüksek" turuncu (kırmızı yalnız .guvenlik); tablo 360 px'te üç sütunla sığar. */
+.urun-icerik { display: grid; gap: 10px; margin-top: var(--b-4); padding: var(--b-4); border-radius: var(--r-3); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); }
+.urun-icerik h3 { font-size: 1rem; font-weight: 700; }
+.ui-not { font-size: .875rem; line-height: 1.45; color: var(--metin); }
+.ui-isiklar, .ui-rozetler { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-isik, .ui-rozet { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px; border-radius: var(--r-tam); font-size: .75rem; color: var(--metin-2); background: rgb(var(--k-metin) / .06); }
+.ui-isik b, .ui-rozet b { color: var(--metin); font-weight: 650; }
+.ui-isik i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.ui-isik.dusuk i { background: #8BC86A; } .ui-isik.orta i { background: #E3D35B; } .ui-isik.yuksek i { background: #FCA243; }
+.ui-isik.yuksek { background: rgb(252 162 67 / .14); }
+.ui-rozet.ns b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #fff; }
+.ns-a b { background: #1E8F4E; } .ns-b b { background: #60AC0E; } .ns-c b { background: #C9A700; } .ns-d b { background: #E07B00; } .ns-e b { background: #B85A14; }
+.ui-satir { display: block; font-size: .8125rem; line-height: 1.4; color: var(--metin-2); }
+.ui-satir b { color: var(--metin); }
+.ui-alt-baslik { margin-top: 4px; font-size: .8125rem; font-weight: 700; color: var(--metin-2); }
+.ui-tablo { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.ui-tablo th, .ui-tablo td { padding: 6px 4px; text-align: right; border-bottom: 1px solid rgb(var(--k-cizgi) / .55); }
+.ui-tablo thead th { font-size: .75rem; font-weight: 600; color: var(--metin-2); white-space: normal; vertical-align: bottom; }
+.ui-tablo tbody th { text-align: left; font-weight: 500; color: var(--metin); }
+.ui-tablo tr.ic th { padding-left: 14px; color: var(--metin-2); }
+.ui-tablo tbody tr:last-child th, .ui-tablo tbody tr:last-child td { border-bottom: 0; }
+.ui-acilir { border-radius: var(--r-1); background: rgb(var(--k-metin) / .04); }
+.ui-acilir summary { min-height: var(--dokun); display: flex; align-items: center; padding: 0 12px; font-size: .875rem; font-weight: 650; cursor: pointer; }
+.ui-acilir p { padding: 0 12px 10px; font-size: .8125rem; line-height: 1.5; color: var(--metin-2); }
+.ui-acilir p b { color: var(--metin); }
+.ui-iz { display: block; color: var(--metin-2); }
+.ui-katki span { margin-left: 4px; font-weight: 500; color: var(--metin-2); }
+.ui-katki-aciklama { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-1); background: rgb(var(--k-metin) / .05); font-size: .8125rem; line-height: 1.45; }
+.ui-katki-aciklama[hidden] { display: none; }
+.ui-katki-aciklama span, .ui-katki-aciklama small { color: var(--metin-2); }
+.ui-kaynak { font-size: var(--y-12); color: var(--soluk); line-height: 1.35; }

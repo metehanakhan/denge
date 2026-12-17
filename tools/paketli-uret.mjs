@@ -12,8 +12,8 @@
 // Fotoğraf: foto bayrağı yalnız img/urun/<barkod>.webp depoda varsa ve manifestte gorsel null değilse konur; yoksa uygulama
 // kategori simgesini gösterir. Görselleri bu araç indirmez.
 // Lisans: veriler ODbL 1.0, görseller CC BY-SA 3.0 (Open Food Facts katkıcıları); atıf docs/gorsel/KAYNAKLAR.md ve docs/LISANSLAR.md.
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sadeAs, yuvarla, markaVeAd, paketliYaz, porSirala } from './paketli-ortak.mjs';
 
@@ -81,6 +81,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const ids = new Set(sonuc.map((x) => x.id));
   const markalar = new Set([...mevcut.map((x) => sadeAs(x.marka || '')), ...urunler.map((u) => sadeAs(String(u.marka || '')))].filter((m) => m.length >= 3));
   let guncel = 0, yeni = 0;
+  const eslesme = []; // [kayıt, manifest ürünü]: içerik verisi (js/urunDetay.js) için
   const buTur = new Map(); // bu koşuda dokunulan kayıt → market kodu (aynı adlı iki market kaydı ayrı kalsın)
   for (const u of urunler) {
     const { kayit, ret: neden } = manifestKaydi(u, { gorselVar, markalar });
@@ -101,6 +102,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
       delete eski.sk; delete eski.foto; delete eski.lt;
       Object.assign(eski, deger, { barkod: kayit.barkod || eski.barkod, por: kayit.por.length ? kayit.por : eski.por });
       buTur.set(eski, u.marketKodu || u.barkod || u.ad);
+      eslesme.push([eski, u]);
       guncel++;
       continue;
     }
@@ -112,9 +114,57 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
     if (x.barkod) barkodla.set(x.barkod, x);
     anahtar.set(sadeAs(x.ad), x);
     buTur.set(x, u.marketKodu || u.barkod || u.ad);
+    eslesme.push([x, u]);
     yeni++;
   }
-  return { sonuc, ret, guncel, yeni };
+  return { sonuc, ret, guncel, yeni, eslesme };
+}
+
+// Ürün içerik verisi (17 Aralık, kullanıcı: "ürün içeriğini yazalım, millet bilinçlenir"): js/urunDetay.js, kayıt kimliğine
+// göre. Porsiyon sayfası ürün açılınca tembel yükler. Yalnız kaynakta olan alan yazılır. Kısa anahtarlar:
+//   dy doymuş yağ (g / 100), ic içindekiler, al alerjenler, iz iz miktarda içerebilir, ka katkılar (E-kodları), nv NOVA 1-4,
+//   ns Nutri-Score a-e, pm palm yağı (true/false), tt tatlandırıcı, vg vegan, vj vejetaryen, gl glutensiz, ur üretici,
+//   me menşei, kn kaynak ('off' | 'market'), lt lif tahmini (true)
+const liste = (x) => (Array.isArray(x) ? x.map(String).map((y) => y.trim()).filter(Boolean) : typeof x === 'string' && x.trim() ? x.split(/\s*,\s*/).filter(Boolean) : null);
+const evetHayir = (x) => (x === true || x === false ? x : x === 'evet' || x === 'yes' ? true : x === 'hayir' || x === 'hayır' || x === 'no' ? false : undefined);
+export function detayKaydi(u) {
+  const d = {};
+  if (sayiMi(u.doymusYag)) d.dy = yuvarla(u.doymusYag);
+  if (typeof u.icindekiler === 'string' && u.icindekiler.trim()) d.ic = u.icindekiler.trim().replace(/\s+/g, ' ');
+  for (const [a, k] of [['alerjenler', 'al'], ['izEser', 'iz'], ['katkilar', 'ka']]) { const l = liste(u[a]); if (l?.length) d[k] = k === 'ka' ? l.map((e) => e.toUpperCase().replace(/^E\s*/, 'E')) : l; }
+  if ([1, 2, 3, 4].includes(+u.nova)) d.nv = +u.nova;
+  if (/^[a-e]$/i.test(String(u.nutriscore || ''))) d.ns = String(u.nutriscore).toLowerCase();
+  for (const [a, k] of [['palmYagi', 'pm'], ['tatlandirici', 'tt'], ['vegan', 'vg'], ['vejetaryen', 'vj'], ['glutensiz', 'gl']]) { const v = evetHayir(u[a]); if (v !== undefined) d[k] = v; }
+  if (typeof u.uretici === 'string' && u.uretici.trim()) d.ur = u.uretici.trim();
+  if (typeof u.mensei === 'string' && u.mensei.trim()) d.me = u.mensei.trim();
+  d.kn = u.kaynak === 'market-etiketi' ? 'market' : 'off';
+  if (u.lifTahmin != null && u.lif == null) d.lt = true;
+  return d;
+}
+export function detayYaz(yol, eslesme, tarih) {
+  const d = {};
+  for (const [x, u] of eslesme) d[x.id] = detayKaydi(u);
+  const govde = Object.keys(d).sort().map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(d[id])},`).join('\n');
+  writeFileSync(yol, `// Üretildi: tools/paketli-uret.mjs (elle düzenleme). Markalı ürünlerin içerik verisi, kayıt kimliğine göre; porsiyon sayfası
+// tembel yükler (js/urunIcerik.js). Kaynak: Open Food Facts katkıcıları (ODbL 1.0) ya da market etiketi. Alanlar paketli-uret.mjs'te.
+export const TARIH = ${JSON.stringify(tarih || '')};
+export const DETAY = {
+${govde}
+};
+`);
+  return Object.keys(d).length;
+}
+// Katkı sözlüğü (tools/veri/katki-sozlugu.json; yoksa boş): E-kodu → { ad, islev, aciklama, kaynak }
+export function katkiYaz(yol, json) {
+  let s = {};
+  if (json && existsSync(json)) { const v = JSON.parse(readFileSync(json, 'utf8')); s = v.katkilar || v; }
+  const govde = Object.keys(s).sort().map((k) => `  ${JSON.stringify(k.toUpperCase())}: ${JSON.stringify(s[k])},`).join('\n');
+  writeFileSync(yol, `// Üretildi: tools/paketli-uret.mjs, tools/veri/katki-sozlugu.json'dan. E-kodu → Türkçe ad, işlev, sade açıklama, kaynak.
+export const KATKI = {
+${govde}
+};
+`);
+  return Object.keys(s).length;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
@@ -127,7 +177,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
   if (!Array.isArray(m.urunler)) { console.error('manifestte "urunler" dizisi yok'); process.exit(2); }
   const { PAKETLI } = await import(`${pathToFileURL(resolve(CIKTI)).href}?t=${Date.now()}`);
-  const { sonuc, ret, guncel, yeni } = birlestir(PAKETLI, m.urunler, { yalniz });
+  const { sonuc, ret, guncel, yeni, eslesme } = birlestir(PAKETLI, m.urunler, { yalniz });
   paketliYaz(CIKTI, sonuc);
+  // İçerik verisi ve katkı sözlüğü paketli.js'in yanına
+  const kl = dirname(resolve(CIKTI));
+  console.log(`içerik verisi ${detayYaz(join(kl, 'urunDetay.js'), eslesme, m.uretim)} ürün; katkı sözlüğü ${katkiYaz(join(kl, 'katkiSozlugu.js'), 'tools/veri/katki-sozlugu.json')} kayıt`);
   console.log(`manifest ${m.urunler.length} ürün: ${guncel} güncellendi, ${yeni} eklendi; toplam ${sonuc.length}, fotoğraflı ${sonuc.filter((x) => x.foto).length}`, ret);
 }

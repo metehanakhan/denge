@@ -1256,6 +1256,27 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
   return Array.from({ length: PLAN.gun }, (_, i) => planGunu(gunEkle(bas, i), s, { pl, bugun }));
 }
 
+// Ürün etiketi trafik ışığı (17 Aralık, ürün içerik sayfası): yağ, doymuş yağ, şeker ve tuz için düşük / orta / yüksek.
+// Eşikler İngiltere ön yüz etiketi (kaynak dosya sonunda). Yiyecekte 100 g, içecekte 100 ml başına; porsiyonu 100 g'dan
+// büyük üründe porsiyon başına "yüksek" sınırı da bakılır (günlük referansın %30'u). Dönen: { yag, doymus, seker, tuz } her
+// biri 'dusuk' | 'orta' | 'yuksek' | null (değer yoksa).
+export const TRAFIK_ESIK = {
+  yiyecek: { yag: [3, 17.5], doymus: [1.5, 5], seker: [5, 22.5], tuz: [0.3, 1.5] },
+  icecek: { yag: [1.5, 8.75], doymus: [0.75, 2.5], seker: [2.5, 11.25], tuz: [0.3, 0.75] },
+  porsiyon: { yag: 21, doymus: 6, seker: 27, tuz: 1.8 },
+};
+export function trafikIsigi({ yag, doymus, seker, tuz }, { icecek = false, porsiyonG = 0 } = {}) {
+  const e = icecek ? TRAFIK_ESIK.icecek : TRAFIK_ESIK.yiyecek;
+  const sonuc = {};
+  for (const [k, v] of Object.entries({ yag, doymus, seker, tuz })) {
+    if (v == null || !Number.isFinite(v)) { sonuc[k] = null; continue; }
+    let d = v <= e[k][0] ? 'dusuk' : v > e[k][1] ? 'yuksek' : 'orta';
+    if (!icecek && porsiyonG > 100 && (v * porsiyonG) / 100 > TRAFIK_ESIK.porsiyon[k]) d = 'yuksek';
+    sonuc[k] = d;
+  }
+  return sonuc;
+}
+
 /* Kaynaklar
  - Mifflin MD ve ark. Am J Clin Nutr 1990;51:241–7 (BMR)
  - Hodgdon JA, Beckett MB. Naval Health Research Center 1984 (vücut yağı)
@@ -1312,4 +1333,15 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
    K 1200–1500 kcal; 500–750 kcal açık; yoğun girişimde tıbbi izlem). Hızlı kayıpta safra kesesi taşı riski:
    Erlinger S. Gastroenterol Clin Biol 2000 ve Johansson K ve ark. Int J Obes 2014;38:279 (haftada > %1,5 kayıpta risk
    artar). Protein 1,2 g/kg alt basamak: Leidy HJ ve ark. 2015 (yukarıda).
+ - Ürün etiketi trafik ışığı (trafikIsigi, 17 Aralık): UK Department of Health, Food Standards Agency ve İskoç/Galler
+   yönetimleri, "Guide to creating a front of pack (FoP) nutrition label for pre-packed products sold through retail
+   outlets", Haziran 2013 (güncelleme Kasım 2016). 100 g yiyecekte düşük / yüksek: yağ ≤ 3 / > 17,5 g; doymuş yağ ≤ 1,5 /
+   > 5 g; şeker ≤ 5 / > 22,5 g; tuz ≤ 0,3 / > 1,5 g. 100 ml içecekte yarısı (tuz yüksek > 0,75 g). Porsiyonu 100 g'dan
+   büyük üründe porsiyon başına yüksek: yağ > 21 g, doymuş yağ > 6 g, şeker > 27 g, tuz > 1,8 g (günlük referansın
+   %30'u). Uygulamada "yüksek" kırmızı değil turuncu gösterilir (kırmızı yalnız güvenlik uyarıları için).
+ - Ürün koç notunda günlük şeker ve tuz: DSÖ (WHO) 2015, Guideline: Sugars intake for adults and children (serbest şeker
+   günlük enerjinin %10'undan az, 2.000 kcal'de ≈ 50 g; %5 ≈ 25 g ek yarar); DSÖ 2012, Guideline: Sodium intake for adults
+   and children (tuz < 5 g/gün).
+ - İşlenme düzeyi (NOVA 1-4): Monteiro CA ve ark., "Ultra-processed foods: what they are and how to identify them",
+   Public Health Nutrition 2019;22(5):936-941. Değer Open Food Facts'in hesapladığı NOVA grubudur.
 */

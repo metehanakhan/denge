@@ -571,8 +571,12 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet><span><span data-kaydet-ad>${kayit ? 'Kaydet' : ekleYazisi(ogun)}</span><span class="por-dugme-k" data-kaydet-k></span></span></button>
       </div>
+      ${besin.barkod !== undefined ? '<div data-urun-icerik></div>' : ''}
       <div data-ders-yer></div>`,
   });
+  // 17 Aralık: markalı ürünün içerik bölümü (js/urunIcerik.js ve verisi tembel; en altta olduğu için geç gelmesi kaydırmaz)
+  const icerikYer = sayfa.querySelector('[data-urun-icerik]');
+  if (icerikYer) import('./urunIcerik.js').then((m) => m.icerikKur(icerikYer, besin)).catch(() => icerikYer.remove());
   // Koç paketi 3: ilgili mutfak dersi (çay, içecek, döner…) düğmelerin altında kısa bilgi kutusu. Ders modülü tembel yüklenir
   // (ilk yükleme sınırı); kutu en altta olduğu için geç gelmesi hiçbir şeyi kaydırmaz.
   import('./dersler.js').then((d) => { const yer = sayfa.querySelector('[data-ders-yer]'); if (yer) yer.outerHTML = d.besinDersKutusu(besin); }).catch(() => {});
