@@ -162,6 +162,7 @@ const DOSYALAR = [
   './js/views/ilerleme.js',
   './js/views/daha.js',
   './js/views/kurulum.js',
+  './js/demo.js', // 1.20: "Örnek veriyle dene" çevrimdışı da açılsın
 ];
 
 self.addEventListener('install', (e) => {
