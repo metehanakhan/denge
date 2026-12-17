@@ -1,0 +1,79 @@
+# 1.20 teslim notu: katalog-ogun penceresi
+
+**Dal ve son commit:** `claude/katalog-ogun`. Son commit bu notu ekleyen commit; push yok.
+
+## Biten işler (main 1cf80fe1'den bu yana)
+
+### Katalog ve öğün seçimi
+- 3.549 markalı ürün tembel yüklenir (js/paketli.js).
+- Öğün seçimi ayrıntı sayfasında yapışkan.
+- Mebran ürün tanıma 3618/3618.
+  Mebran dosyaları `120/mebran` dalına ayrıldı; birleşimi koordinatör yapacak.
+
+### Kategori gezinmesi (js/katalogAgac.js, js/katalogEkran.js)
+- 12 kutucuklu ızgara, alt raflar, sıralama ve marka.
+- "…'a uygun, N kcal kaldı" önerileri ve hazır listeler.
+
+### Ürün içerik bölümü (js/urunIcerik.js)
+- Trafik ışıkları (FSA) ve koç notu (DSÖ şeker ve tuz).
+- NOVA ve Nutri-Score.
+- 100 g / porsiyon / paket tablosu.
+- İçindekiler (alerjenler kalın), katkı çipleri ve sözlük açıklaması.
+
+### "Yemek ekle" üst bölümü yenilendi (kullanıcı isteği)
+- Arama ve barkod tek hapta:
+  - ince büyüteç
+  - "Yemek ya da ürün ara"
+  - odak halkası
+  - temizle (×)
+  - köşe çerçeveli barkod simgesi ve "Barkod" yazısı
+- Kesik sayı satırı giderildi.
+- Aralıklar 8 pt ızgarasında; kartlarda ad iki satır.
+
+### Barkod tara sayfası
+- Vizör, köşe çerçevesi, tarama ışığı (hareket azaltmada durur), ipucu.
+- Önce telefondaki katalogda aranır.
+- Bulunamazsa "Elle ara" ve "Değerleri gir".
+
+### Bağlayıcı, görsel partisine uyarlandı (b97ecdcc)
+- Görsel yolu manifestin `gorsel` alanından okunur.
+- `grup`, satırda `gr` olur ve rafı belirler.
+- temel-gida ve hazir-yemek eşlemeleri eklendi.
+- İçerik alanları: içindekiler 966, alerjen 712, katkı 514, NOVA 666, Nutri-Score 1.256.
+- Katkı sözlüğünde 137 kayıt; EFSA yılı ve günlük kabul edilebilir alım var.
+
+### Onay görüntüleri (ONAY BEKLİYOR, KOORDINATOR_NOTLARI)
+- Hepsi `docs/tasarim/onay/` altında:
+  - `ust-once-*`, `ust-sonra-*`
+  - `kategori-*`
+  - `icerik-*`
+  - `katalog-*`
+- 412 ve 360 px, iki tema.
+- binme-tarama ve sayfa içi taşma denetimi temiz; konsol hatası yok.
+
+## Yetişmeyen işler
+- **00:15 görsel partisi (genişletilmiş tur) yeniden üretilecek.**
+  - Adımlar: `side-session-notes/.../katalog-ogun-yeniden-uretim.md`.
+  - Sıra: birleşim → `git show 12d5ca45:js/paketli.js > js/paketli.js` → `node tools/paketli-uret.mjs` → testler.
+  - Dosyalar: js/paketli.js, js/urunDetay.js, js/katkiSozlugu.js.
+  - `grup` alanı b97ecdcc'de henüz yok; gelince kod kendiliğinden kullanır.
+- Öğün başına kcal'in seçicide ikinci satır olarak gösterilmesi isteğe bağlıydı; yapılmadı.
+
+## Bilinen sorunlar
+- Duman K8 kelime bütçesi: yolculuk-15 profilinde Bugün 122 > 120 kelime. main'de de aynı, bu dalın işi değil.
+- Mebran testlerinin "Migros Bardak Ayran" ile ilgili 5 kırmızısı Mebran dalında.
+  - Yama: `side-session-notes/.../katalog-ogun-mebraUrun-bardak.patch` (DOLGU'ya bardak, fincan, kupa, kase, dilim, hafta).
+  - Birleşimde koordinatör uygulayacak.
+- Katkı sözlüğünde 39 katkının adı İngilizce (OFF'ta Türkçe adı yok; ör. "Modified Starch").
+
+## Test sonuçları (17 Aralık 23:25)
+- Birim:
+  - simge, dil, hesap, sw, katalog, kategori, ürün içerik, paketli-uret: 105/105 ve sonraki koşuda 19/19.
+- Tarayıcı:
+  - kategori-tarayici ve ogun-secimi-tarayici: 6/6.
+- Duman: 27/28; yalnız K8, önceden var.
+- Taşma `--hizli`: taşma yok (74 yer).
+- Çekim araçları (binme ve taşma, konsol temiz):
+  - `tools/ust-cekim.mjs`
+  - `tools/kategori-cekim.mjs`
+  - `tools/icerik-cekim.mjs`
