@@ -2186,7 +2186,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     if (sc.length) { const ayni = (c) => sc.some((x) => B.sadelestir(x) === B.sadelestir(c?.metin ?? c)); sonuc = { ...sonuc, ciplar: [...(sonuc.ciplar || []).filter((c) => c && typeof c === 'object'), ...sc, ...(sonuc.ciplar || []).filter((c) => typeof c === 'string' && !ayni(c))] }; }
   }
   const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
-  const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
+  // 120/mebran: gerekçe kaydı yoksa "Neden?" çipi çıkmaz (çıkmaz cevap olmasın; kayıt modunda kalan kalori gibi)
+  const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin) && !(!sonuc.neden && typeof x === 'string' && /^neden\?$/i.test(x.trim()))).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
   return {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),

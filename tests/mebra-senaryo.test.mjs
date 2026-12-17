@@ -235,7 +235,7 @@ test('katkı: bilinen kod adı, görevi ve onayıyla; ADI kişinin kilosuyla; bi
   assert.equal(IC.katkiSorusu('e 200 kalori mi'), null);
 });
 
-test('kayıt modu: zincir cevaplarında kilo dili yok, kalori çipi çıkmaz', () => {
+test('kayıt modu: zincir cevaplarında kilo dili yok, kalori çipi çıkmaz, çıkmaz çip yok', () => {
   kayitModundaIken(() => {
     const bulgu = [];
     for (const z of SN.SENARYOLAR) {
@@ -246,6 +246,8 @@ test('kayıt modu: zincir cevaplarında kilo dili yok, kalori çipi çıkmaz', (
         // Senaryonun eklediği kalori çipi kayıt modunda çıkmaz (öbür cevapların kendi çipleri kendi testlerinde)
         if (c.ciplar.some((y) => /^kalan kalorime ne sığar\?$/i.test(y?.metin ?? y))) bulgu.push(`${z.id} "${x.m}": kalori çipi`);
         if (c.niyet === 'senaryo' && c.ciplar.some((y) => /^kaç kalorim kaldı\?$/i.test(y?.metin ?? y))) bulgu.push(`${z.id} "${x.m}": kalori çipi`);
+        // Kayıt modunda da çıkmaz yok (ör. gerekçesiz "Neden?" çipi çıkmaz)
+        for (const cip of c.ciplar) { const y = sor(cip?.metin ?? cip, c.baglam, SAATLER[1]); if (ANLAMADIM.has(y.niyet)) bulgu.push(`${z.id} "${x.m}" → çip "${cip?.metin ?? cip}": ${y.niyet}`); }
         b = c.baglam;
       }
     }

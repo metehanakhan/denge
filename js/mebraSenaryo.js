@@ -1,4 +1,4 @@
-// Mebran senaryoları (120/mebran, 17 Aralık; docs/tasarim/MEBRA.md §13). Kullanıcı isteği: "senaryolar kur, hazır sorular
+// Mebran senaryoları (120/mebran, 17 Aralık; docs/tasarim/MEBRA.md §19). Kullanıcı isteği: "senaryolar kur, hazır sorular
 // birbiriyle bağlantılı olsun". Her cevabın sonundaki çipler bir sonraki mantıklı adıma götürür; kullanıcı yalnız çiplere
 // dokunarak konuşmayı sürdürebilir.
 //   SENARYOLAR   en az 12 zincir, her biri 3-5 adım: { id, ad, adimlar: [{ m: çip metni, n: beklenen niyet, id?: konu ya da adım }] }

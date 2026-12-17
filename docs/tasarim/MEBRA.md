@@ -637,6 +637,10 @@ Kullanıcı isteği (17 Aralık): "Bilgiler derlendi; senaryolar kur, hazır sor
     (`baglam.besin`) "Bunu ara öğüne ekle"ye bağlanır. Ekleme her zaman onay kartıyla olur; kendiliğinden yazılmaz.
   - Çip kuralı cevabın durumuna bakar (`sonrakiCipler`): tatlı isteği, ürün değeri, takas, kahve, plato gibi durumlarda
     sıradaki adımın çipi öne gelir. Kayıt modunda "Kalan kalorime ne sığar?" çıkmaz; adım cevaplarında kalori dili yok.
+- **Hazır sorular:** üç yeni kategori, 47 soru: "Atıştırmalık, kahve ve market", "Davet, yol ve tatil", "Etiket ve
+  katkılar". Her sorunun ilk takibi zincirin sıradaki adımıdır. Bağlam isteyen adımlar ("İkisini karşılaştır", "Bunu
+  ara öğüne ekle") hazır soru değildir; cevabın kendi çipiyle gelir. Kalori odaklı sorular kayıt modunda gizlidir.
+- **Çıkmaz yok:** gerekçe kaydı olmayan cevapta "Neden?" çipi çıkmaz (ör. kayıt modunda kalan kalori).
 - **Ölçü sözleri:** "bardak, fincan, kupa, kase, dilim, hafta" ürün adında aranmaz ("Günde kaç bardak su içmeliyim?" su
   niyetinde kalır; "Migros Bardak Ayran" yine adıyla bulunur).
 - **Testler:** `tests/mebra-senaryo.test.mjs` (zincirler uçtan uca sabah, öğle ve gece; her çip o adımın bağlamında

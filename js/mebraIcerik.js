@@ -1,4 +1,4 @@
-// Mebran ürün içeriği ve etiket bilgisi (120/mebran, 17 Aralık; docs/tasarim/MEBRA.md §5 madde 20).
+// Mebran ürün içeriği ve etiket bilgisi (120/mebran, 17 Aralık; docs/tasarim/MEBRA.md §19).
 // Kullanıcı isteği: "Bilgiler derlendi; senaryolar kur, hazır sorular birbiriyle bağlantılı olsun".
 //   ürün içeriği  "<ürün> içinde ne var", "palm yağı var mı", "glutensiz mi", "laktoz var mı", "vegan mı", "tatlandırıcı var mı",
 //                 "çok mu işlenmiş", "Nutri-Score'u ne", "katkı maddesi var mı". Ürün adı soruda ya da son konuşulan üründe.
