@@ -2548,3 +2548,10 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
   - `kutlama` testi ve P0-3.
   - Kelime bütçesi yolculuk-15 profilinde Bugün 122 > 120; main 1cf80fe1'de de aynı, bu dalın değişikliği değil.
 - **Not:** Paylaşılan klasörün `g/menu-foto` dalında yanlışlıkla iki commit kaldı: ca1503c4 ve 7fe460a7. Aynı işler bu dalda 1347be43 ve 054b574f olarak var; o dalda geri alınması koordinatöre bırakıldı.
+
+## 120/tatli-meyve — meyve, tatlı ve zincir kataloğu (18 Aralık) — ONAY BEKLİYOR (görseller)
+
+- `js/foods.js` EK3: 456 yeni kayıt. 51 meyve ve kuru meyve, 121 tatlı, smoothie, 24 zincir ve pastaneden 278 ürün. Mevcut 20 meyveye porsiyon eklendi.
+- Ayrıntı ve sayılar: `docs/ara-notlar/120-tatli-meyve.md`.
+- 56 yeni Wikimedia Commons fotoğrafı mevcut tek ürün setinin dilinde. İki temada pafta: `docs/tasarim/onay/tatli-meyve-gorseller-{acik,koyu}.jpg`.
+- Yayın bekliyor: push, etiket ve APK yok.
