@@ -98,3 +98,14 @@ Zayıf kalanlar:
 ## Sonraki adım
 
 Kalan dilim pasta, donut, sufle ve magnolia fotoğrafları. Tchibo ve Kronotrop menüsü bir kaynakta yayımlanırsa eklenir.
+
+## Test sonuçları (18 Aralık, 00:55)
+
+- **Geçti:**
+  - `tests/tatli-meyve.test.mjs` 4/4.
+  - `katalog` ve `kategori` 14/14.
+  - `yemek-tarifleri` 15/15.
+  - `dil` ve `tanimsiz` 12/12.
+  - `hesap`, `yemek-onbellek`, `mebra-urun`, `mebra-katalog`, `mebra-yemek`, `kebap-arama`: geçti. İlk yükleme ≤ 31 modül testi de bunlara dahil.
+- **Kalan:** `halk-agzi` 1 test kırmızı ("nohutlu pilav", "çöp şiş"). Taban dal `claude/katalog-ogun`'da da aynı; bu dalın değişikliği değil.
+- **Kelime bütçesi:** `node tools/kelime-butcesi.mjs --profil demo --saat 13` bütçe içinde. Tam tarama 10 dakikayı aştı; yolculuk-15 Bugün 122 > 120 aşımı önceden var (KOORDINATOR_NOTLARI).
