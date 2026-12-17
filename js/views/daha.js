@@ -109,6 +109,7 @@ export function render(kok) {
         <div class="liste-ogesi ds-satir ds-tema">${simgeKutusu('gorunum', 36)}<span class="esnek"><b>Tema</b></span></div>
         <div class="ds-tema-sec" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}">${x.ad}</button>`).join('')}</div>
         ${satir('gorunum', 'simge', 'Uygulama simgesi', '', SIMGELER.find((x) => x.id === simgeId(p.simge)).ad)}
+        ${yerel() ? satir('widget', 'bugun', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
       </div></div></section>
       ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
     </div>
@@ -165,6 +166,7 @@ export function render(kok) {
       else if (x === 'rapor') import('../raporEkran.js').then((m) => m.raporAc());
       else if (x === 'csv') import('../raporEkran.js').then((m) => m.csvAc());
       else if (x === 'gorunum') gorunumAc();
+      else if (x === 'widget') import('../widgetKopru.js').then((m) => m.widgetAyarAc()); // 120/widget (yalnız APK)
       else if (x === 'beden') import('../bedenEkran.js').then((m) => m.bedenAsistaniAc());
       else if (x === 'magaza') import('../bedenEkran.js').then((m) => m.magazaAc());
       else if (x === 'modlar') import('../modEkran.js').then((m) => m.modlarAc());

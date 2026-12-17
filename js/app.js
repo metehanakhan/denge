@@ -281,6 +281,7 @@ const nelerYeniPlanla = () => setTimeout(async () => {
 }, NELER_YENI_GECIKME);
 if (yerel()) import('./kisayol.js').then((m) => m.kisayolBaslat()).catch(() => {}).finally(nelerYeniPlanla);
 else nelerYeniPlanla();
+if (yerel()) import('./widgetKopru.js').then((m) => m.widgetBaslat()).catch(() => {}); // 120/widget: ana ekran widget köprüsü (yalnız APK)
 // Y1 veri koruma: localStorage boş ya da bozuksa IndexedDB aynasından geri getir; kalıcı depolama iste;
 // APK'da haftalık otomatik dosya yedeği (açılıştan biraz sonra, ilk çizimi yavaşlatmasın)
 aynadanKurtar().then((g) => { if (g) bildir('Verilerin yedekten geri getirildi'); }).catch(() => {});

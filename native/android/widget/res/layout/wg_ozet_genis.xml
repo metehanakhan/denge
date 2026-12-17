@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wg_zemin" android:clipToOutline="true"
+    android:orientation="horizontal" android:gravity="center_vertical" android:padding="@dimen/wg_bosluk">
+    <FrameLayout android:layout_width="104dp" android:layout_height="104dp">
+        <ImageView android:id="@+id/ozet_yay" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/ozet_sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1.240" android:textSize="26sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-light" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+            <TextView android:id="@+id/ozet_etiket" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_kcal_kaldi" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/ozet_alt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hedef 2.100" android:textSize="10sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="2dp"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="16dp"
+        android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="2dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/halka_protein" android:layout_width="28dp" android:layout_height="28dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_protein" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+                <TextView android:id="@+id/deger_protein" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="62 / 110 g" android:textSize="14sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/halka_su" android:layout_width="28dp" android:layout_height="28dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_su" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+                <TextView android:id="@+id/deger_su" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5 / 8 bardak" android:textSize="14sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/halka_adim" android:layout_width="28dp" android:layout_height="28dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_adim" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+                <TextView android:id="@+id/deger_adim" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="6.240 / 8.000" android:textSize="14sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
