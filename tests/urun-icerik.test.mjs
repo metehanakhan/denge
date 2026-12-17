@@ -104,3 +104,17 @@ test('haftalık özet: son 7 günde katkılar ve çok işlenmiş oranı', async 
   assert.deepEqual(o.nova, { bilinen: 2, cok: 1 });
   assert.equal(o.oran, 0.5);
 });
+
+test('gerçek veri: manifestin içerik alanları üretilen içerik dosyasında; gerçek bir üründe içindekiler, alerjen ve tatlandırıcı görünür', async () => {
+  const { PAKETLI } = await import('../js/paketli.js');
+  const { DETAY } = await import('../js/urunDetay.js');
+  const v = Object.values(DETAY);
+  for (const [k, en] of [['ic', 500], ['al', 300], ['ka', 300], ['nv', 300], ['ns', 500], ['tt', 50], ['vg', 30]]) assert.ok(v.filter((d) => d[k] != null).length >= en, `${k} az`);
+  assert.ok(v.every((d) => Object.values(d).every((x) => x !== '' && x !== null && !(Array.isArray(x) && !x.length))), 'boş alan yazılmaz');
+  assert.ok(PAKETLI.every((b) => b.gr), 'her markalı üründe üst grup');
+  const salep = PAKETLI.find((b) => /^Tikveşli Salep$/.test(b.ad));
+  const h = U.icerikHtml(salep, DETAY[salep.id]);
+  assert.match(h, /İçindekiler/); assert.match(h, /mısır nişastası/); assert.match(h, /<b>süt<\/b>|<strong>süt<\/strong>|inek sütü/i);
+  const tat = PAKETLI.find((b) => DETAY[b.id]?.tl?.length);
+  assert.match(U.icerikHtml(tat, DETAY[tat.id]), /Tatlandırıcı: /);
+});

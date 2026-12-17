@@ -35,6 +35,11 @@ export const KATEGORI = {
   'tahil-kuru-gida': 'Ekmek & Tahıl', tahil: 'Ekmek & Tahıl', ekmek: 'Ekmek & Tahıl', 'yogurt-kefir': 'Süt Ürünleri',
   quark: 'Süt Ürünleri', puding: 'Süt Ürünleri', 'labne-lor': 'Süt Ürünleri',
 };
+// Kategori → manifestin üst grubu (grup alanı olmayan kayıt için)
+export const GRUP_KAT = { 'İçecekler': 'İçecek', 'Kahve & Çay': 'Kahve ve çay', 'Süt Ürünleri': 'Süt ürünleri', 'Kahvaltılık': 'Kahvaltılık',
+  'Ekmek & Tahıl': 'Tahıl ve kuru gıda', 'Baklagil': 'Tahıl ve kuru gıda', 'Tatlılar': 'Dondurma ve tatlı', 'Kek & Kurabiye': 'Atıştırmalık',
+  'Kuruyemiş & Atıştırmalık': 'Atıştırmalık', 'Paketli Atıştırmalık': 'Atıştırmalık', 'Ev Yemekleri': 'Hazır yemek', 'Yağ, Sos & Ek': 'Sos ve yağ',
+  'Et, Tavuk & Balık': 'Peynir ve şarküteri' };
 const KURUYEMIS = /fıstı[kğ]|fındık|badem|ceviz|kaju|leblebi|çekirdek|kuruyemiş/i;
 const BAKLIYAT = /mercimek|fasulye|nohut|bezelye|barbunya|börülce|bakla|maş|bohnen|beans/i;
 const sayiMi = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -154,6 +159,9 @@ export function detayKaydi(u) {
   if ([1, 2, 3, 4].includes(+u.nova)) d.nv = +u.nova;
   if (/^[a-e]$/i.test(String(u.nutriscore || ''))) d.ns = String(u.nutriscore).toLowerCase();
   for (const [a, k] of [['palmYagi', 'pm'], ['tatlandirici', 'tt'], ['vegan', 'vg'], ['vejetaryen', 'vj'], ['glutensiz', 'gl']]) { const v = evetHayir(u[a]); if (v !== undefined) d[k] = v; }
+  // Tatlandırıcı manifestte ad listesi ("Sukraloz", "Maltitol"): bayrak ve adlar
+  const tl = Array.isArray(u.tatlandirici) ? u.tatlandirici.filter((x) => typeof x === 'string' && x.trim()) : [];
+  if (tl.length) { d.tt = true; d.tl = tl; }
   if (typeof u.uretici === 'string' && u.uretici.trim()) d.ur = u.uretici.trim();
   if (typeof u.mensei === 'string' && u.mensei.trim()) d.me = u.mensei.trim();
   d.kn = u.kaynak === 'market-etiketi' ? 'market' : 'off';
@@ -203,6 +211,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   if (!Array.isArray(m.urunler)) { console.error('manifestte "urunler" dizisi yok'); process.exit(2); }
   const { PAKETLI } = await import(`${pathToFileURL(resolve(CIKTI)).href}?t=${Date.now()}`);
   const { sonuc, ret, guncel, yeni, eslesme } = birlestir(PAKETLI, m.urunler, { yalniz });
+  // Manifestte karşılığı olmayan eski kayıtlarda üst grup kategoriden (takas ve gezinti aynı grupta kalsın)
+  for (const x of sonuc) if (!x.gr && GRUP_KAT[x.kat]) x.gr = GRUP_KAT[x.kat];
   paketliYaz(CIKTI, sonuc);
   // İçerik verisi ve katkı sözlüğü paketli.js'in yanına
   const kl = dirname(resolve(CIKTI));

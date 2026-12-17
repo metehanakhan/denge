@@ -99,7 +99,7 @@ export function icerikHtml(b, d = {}, { tarih = '' } = {}) {
   const katkilar = d.ka?.length ? `<p class="ui-alt-baslik">Katkı maddeleri</p><div class="cip-sira sar">${d.ka.map((e) => `<button class="cip ui-katki" data-katki="${esc(e)}" aria-expanded="false">${esc(e)}${katki?.[e]?.ad ? ` <span>${esc(katki[e].ad)}</span>` : ''}</button>`).join('')}</div><div class="ui-katki-aciklama" data-katki-aciklama hidden></div>` : '';
   const rozet = [
     d.ns ? `<span class="ui-rozet ns ns-${d.ns}">Nutri-Score <b>${d.ns.toUpperCase()}</b></span>` : null,
-    evet(d.pm, 'Palm yağı içerir', 'Palm yağı yok'), evet(d.tt, 'Tatlandırıcı içerir', null),
+    evet(d.pm, 'Palm yağı içerir', 'Palm yağı yok'), evet(d.tt, d.tl?.length ? `Tatlandırıcı: ${esc(d.tl.slice(0, 2).join(', '))}` : 'Tatlandırıcı içerir', null),
     evet(d.vg, 'Vegan', null), d.vg ? null : evet(d.vj, 'Vejetaryen', null), evet(d.gl, 'Glutensiz', null),
   ].filter(Boolean).map((x) => (x.startsWith('<') ? x : `<span class="ui-rozet">${x}</span>`)).join('');
   const kaynak = `${d.kn === 'market' ? 'Market etiketi' : 'Open Food Facts katkıcıları (ODbL)'}${tarih ? `, ${tarihYaz(tarih)}` : ''}${b.lt || d.lt ? '. Lif etikette yok, yaklaşık' : ''}${d.ur ? `. Üretici: ${esc(d.ur)}` : ''}${d.me ? `. Menşei: ${esc(d.me)}` : ''}`;
