@@ -2468,3 +2468,44 @@ etiketi arasında boşluk; duman testi yeni tasarıma göre güncellendi.
 Kapılar: birim 1049/1049, sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz (45 yer), taşma yok (74 yer),
 duman 28/28, hikâye 1770 kart, top denetimi 112/0.
 ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; telefonda geri bildirimle düzeltilecek.
+
+### Diyetisyen denetimi — ONAY BEKLİYOR (17 Aralık; dal `claude/diyetisyen-denetim-52358d`, v1.19.0 üstünde; push / etiket / APK / sürüm yok)
+
+Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (gece ve gün), 412 px:
+`docs/tasarim/onay/diyetisyen/`. Çekim aracı: `node tools/diyetisyen-cekim.mjs <once|sonra> [--kok eski-ağaç]`.
+
+- **P0 (güvenlik):**
+  - Hedef kilo BKİ 18,5'in altına inmez. Kilo bu sınırdaysa ya da altındaysa açık yok; yeni ekran "Hedefin kilonu korumak", hız sorusu atlanır.
+  - Kurulum ve Profil 18 yaştan başlar; 18 yaş altında açık yok.
+  - Hamilelikte harcama sayısının sınır olmadığı söylenir (2. ve 3. üç ayda ve emzirmede ihtiyaç 300–500 kcal artar).
+- **P1:**
+  - Kayıt modunda "Neden yedin?" içgörüsü çıkmaz.
+  - Hazır menülerde protein dengesi: 2.020 kcal'de ortalama 118 g'dan 133 g'a çıktı.
+  - Plato kartına trend açıklaması eklendi.
+  - Mebran'da hız, aç kalma, telafi ve beden imgesi soruları doğru konuya gider.
+- **P2:**
+  - Plato listesinde Mezura ve Adet dönemi maddeleri.
+  - "Hızlı" BKİ < 25 ve 65 yaş üstünde kilitli.
+  - Kalp hastalığında sodyum 1.500 mg ve sıvı notu.
+  - Zayıflama iğnesi (GLP-1) sağlık seçeneği: protein baştan tam, koruyucu not.
+  - Lif en az 25 g.
+- **Onay bekleyen görünüm:**
+  - kurulum yaş notu
+  - "Hedefin kilonu korumak" ekranı
+  - hedef cetvelinin alt sınırı
+  - kilo verme önerilmeyen plan ve "Başlayalım" düğmesi
+  - "Hızlı" kilidi
+  - hamilelik notu (kurulum ve İlerleme)
+  - plato kartının satırı ve maddeleri
+  - sağlık sorusunda "Zayıflama iğnesi" seçeneği
+- **Doğrulama:**
+  - `node --test` (sira2/sira4-tarayici hariç): 1061 testten 1059'u geçti.
+  - `sira2-tarayici`: geçti. `sira4-tarayici`: 6 testten 5'i geçti.
+  - `hamile-tarama`: temiz. `tasma-denetimi --hizli`, `hikaye-tasma --hizli` ve `top-denetimi --hizli` (112/112): temiz.
+  - Duman testi: 28 adımdan 27'si geçti.
+  - **Önceden var olan, v1.19.0'da da kırmızı olanlar** (eski ağaçta yeniden koşuldu):
+    - `mebra-117` "kutlama"
+    - `sira4` ve `sira4-tarayici` "P0-3 azaltılmış hareket"
+    - kelime bütçesi: `yolculuk-15` Bugün 122/120 kelime. Bu aşım duman testindeki tek kırmızı adımı da açıklıyor.
+- **Birleştirme notu:** `js/menuler.js`, `js/calc.js` ve `js/views/kurulum.js` yemek kataloğu oturumuyla çakışabilir. Ayrıntı ve
+  o oturum için menü bulguları: ortak notlar klasöründeki `diyetisyen-denetim.md`.

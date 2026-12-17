@@ -163,10 +163,14 @@ Yapılanlar:
 ## Testler
 
 - Yeni test dosyası: `tests/diyetisyen-denetim.test.mjs` (12 test).
-- Ayrıntılı sonuçlar `docs/KOORDINATOR_NOTLARI.md`'deki notta.
-- Önceden var olan iki hata v1.19.0'da da başarısız; bu dalla ilgisiz:
+- `node --test` (sira2/sira4-tarayici hariç): 1061 testten 1059'u geçti.
+- `sira2-tarayici`: geçti. `sira4-tarayici`: 6 testten 5'i geçti.
+- `hamile-tarama`, `tasma-denetimi --hizli`, `hikaye-tasma --hizli` ve `top-denetimi --hizli` (112/112): temiz.
+- Duman testi: 28 adımdan 27'si geçti. Tek kırmızı adım, aşağıdaki kelime bütçesi aşımı.
+- Önceden var olan hatalar v1.19.0'da da kırmızı (eski ağaçta yeniden koşuldu); bu dalla ilgisiz:
   - `mebra-117` "kutlama: gerçek veriden anlar"
-  - `sira4` "P0-3: azaltılmış harekette küçük hâl"
+  - `sira4` ve `sira4-tarayici` "P0-3: azaltılmış harekette küçük hâl"
+  - kelime bütçesi: `yolculuk-15` Bugün 122/120 kelime (bugünün tarihine bağlı içerik)
 
 ## Onay bekleyen arayüz
 
