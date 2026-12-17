@@ -1843,6 +1843,36 @@
       "mod": "nesne",
       "alt": "Milföy tatlısı, tek ürün",
       "tek": true
+    },
+    {
+      "id": "tart-limon",
+      "kaynak": "commons-kentucky-derby-party-lemon-tarts-2009-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Kentucky_Derby_Party_lemon_tarts,_2009.jpg",
+      "foto": "Kimberly Vardeman",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Limonlu tartlar, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "panna-cotta",
+      "kaynak": "commons-croatia-panna-cotta-2012-roberta-f-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Croatia_Panna_Cotta_2012_roberta_f.jpg",
+      "foto": "Roberta F.",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Meyve soslu panna cotta, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "cupcake",
+      "kaynak": "commons-500px-photo-192476401-jpeg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:500px_photo_(192476401).jpeg",
+      "foto": "Sergio Suazo",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Kremalı cupcake'ler, tek ürün",
+      "tek": true
     }
   ]
 }

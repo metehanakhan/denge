@@ -701,4 +701,7 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/krem-karamel.webp` | `krem-karamel` | https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_caramel_1.jpg | snowpea&bokchoi | CC BY 2.0 | Krem karamel, tek ürün |
 | `img/yemek/san-sebastian.webp` | `san-sebastian` | https://commons.wikimedia.org/wiki/File:San_Sebastian_Cheesecake.jpg | Stolbovsky | CC BY-SA 3.0 | Bir dilim San Sebastian cheesecake, tek ürün |
 | `img/yemek/milfoy.webp` | `milfoy` | https://commons.wikimedia.org/wiki/File:Bon_mille-feuille.jpg | Thomon | CC BY-SA 4.0 | Milföy tatlısı, tek ürün |
+| `img/yemek/tart-limon.webp` | `tart-limon` | https://commons.wikimedia.org/wiki/File:Kentucky_Derby_Party_lemon_tarts,_2009.jpg | Kimberly Vardeman | CC BY 2.0 | Limonlu tartlar, tek ürün |
+| `img/yemek/panna-cotta.webp` | `panna-cotta` | https://commons.wikimedia.org/wiki/File:Croatia_Panna_Cotta_2012_roberta_f.jpg | Roberta F. | CC BY-SA 3.0 | Meyve soslu panna cotta, tek ürün |
+| `img/yemek/cupcake.webp` | `cupcake` | https://commons.wikimedia.org/wiki/File:500px_photo_(192476401).jpeg | Sergio Suazo | CC0 | Kremalı cupcake'ler, tek ürün |
 <!-- 120/tatli-meyve son -->

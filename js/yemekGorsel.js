@@ -533,6 +533,9 @@ export const YEMEK_GORSELLERI = {
   'krem-karamel': { alt: 'Krem karamel, tek ürün', foto: 'snowpea&bokchoi', lisans: 'CC BY 2.0', urun: true },
   'san-sebastian': { alt: 'Bir dilim San Sebastian cheesecake, tek ürün', foto: 'Stolbovsky', lisans: 'CC BY-SA 3.0', urun: true },
   milfoy: { alt: 'Milföy tatlısı, tek ürün', foto: 'Thomon', lisans: 'CC BY-SA 4.0', urun: true },
+  'tart-limon': { alt: 'Limonlu tartlar, tek ürün', foto: 'Kimberly Vardeman', lisans: 'CC BY 2.0', urun: true },
+  'panna-cotta': { alt: 'Meyve soslu panna cotta, tek ürün', foto: 'Roberta F.', lisans: 'CC BY-SA 3.0', urun: true },
+  cupcake: { alt: 'Kremalı cupcake\'ler, tek ürün', foto: 'Sergio Suazo', lisans: 'CC0', urun: true },
   // 120/tatli-meyve son
 };
 
