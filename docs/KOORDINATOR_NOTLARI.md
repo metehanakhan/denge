@@ -2516,6 +2516,9 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - Hücre hücre envanter tablosu (56 satır) `docs/DIYETISYEN_DENETIMI.md` içinde. Önce (v1.19.0, gece) ve sonra (gece, gün)
     görüntüleri `docs/tasarim/onay/diyetisyen/envanter/`. Araç: `node tools/envanter-cekim.mjs <once|sonra>`.
   - Yeni testler: `tests/diyetisyen-yenilik.test.mjs` (6 test).
+  - Son doğrulama: `node --test` 1067'den 1065 (iki önceden var olan hata). Temiz: `sira2-tarayici`, `hamile-tarama`, `tasma --hizli`,
+    `hikaye-tasma --hizli`, `top-denetimi --hizli`. Kelime bütçesi yalnız eski 9 aşım. Duman 26/28: kelime bütçesi ve yük altında
+    zaman aşımı "Kayıt hızı (Y5)"; tek başına geçiyor.
 - **Birleştirme notu:** `js/menuler.js`, `js/calc.js`, `js/views/kurulum.js`, `js/views/ogunler.js`, `js/ilerlemeSekme.js`,
   `css/app.css`, `sw.js` ve `js/demo.js` yemek kataloğu oturumuyla çakışabilir. Yeni dosyalar: `js/beslenmeKalite.js`,
   `js/uykuTarti.js`. Ayrıntı ve o oturum için menü bulguları: ortak notlar klasöründeki `diyetisyen-denetim.md`.

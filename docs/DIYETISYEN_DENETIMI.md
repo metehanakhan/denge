@@ -273,7 +273,14 @@ Her ekran, sekme, alt sayfa ve Planım bölümü, yolculuk-15 profiliyle (yapay,
 
 ## Testler
 
-- Yeni test dosyası: `tests/diyetisyen-denetim.test.mjs` (12 test).
+- **Kapsam genişletmesinden sonra (son koşu):**
+  - `node --test` (sira2/sira4-tarayici hariç): 1067 testten 1065'i geçti. Kalan iki hata önceden vardı (aşağıda).
+  - `sira2-tarayici` geçti. `sira4-tarayici`: 6 testten 5'i geçti (önceden var olan hata).
+  - Temiz: `hamile-tarama` (rapor dahil), `tasma-denetimi --hizli`, `hikaye-tasma --hizli` (1770 kart), `top-denetimi --hizli` (112/112).
+  - Kelime bütçesi: yalnız önceden var olan 9 aşım (`yolculuk-15` Bugün 122/120). Yeni kartlarla en yüksek değerler: İlerleme > Beslenme 192/220, İlerleme > Kilo 116/220.
+  - Duman testi: 28 adımdan 26'sı geçti. Biri kelime bütçesi. Öteki "Kayıt hızı (Y5)", başka bir oturumun testleri aynı anda çalışırken zaman aşımına uğradı. Tek başına koşulunca + menüsü 300 kcal çipiyle açılıyor (3/3). Bu dal o akışa dokunmuyor.
+- Yeni test dosyaları: `tests/diyetisyen-denetim.test.mjs` (12 test), `tests/diyetisyen-yenilik.test.mjs` (6 test).
+- **İlk tur (kapsam genişletmesinden önce):**
 - `node --test` (sira2/sira4-tarayici hariç): 1061 testten 1059'u geçti.
 - `sira2-tarayici`: geçti. `sira4-tarayici`: 6 testten 5'i geçti.
 - `hamile-tarama`, `tasma-denetimi --hizli`, `hikaye-tasma --hizli` ve `top-denetimi --hizli` (112/112): temiz.
@@ -296,5 +303,9 @@ Yeni ya da değişen ekranlar `docs/tasarim/onay/diyetisyen/` altında, iki tema
 7. İlerleme'deki doktor kartı
 8. plato kartının yeni satırı ve maddeleri
 9. sağlık sorusundaki "Zayıflama iğnesi" seçeneği
+10. İlerleme > Beslenme: "Tabağın dengesi", protein kartındaki öğün çubukları, "Besin çeşitliliği" (`envanter/ilerleme-beslenme-*`)
+11. İlerleme > Kilo: "Uyku ve tartı" (`envanter/ilerleme-kilo-*`)
+12. Öğünler: ana öğün kartındaki tabak satırı (`envanter/ogunler-*`)
+13. Doktor raporu: "Protein, öğün başına" ve "Beslenme kalitesi" bölümleri (`envanter/daha-rapor-*`, `envanter/rapor-a4-*`)
 
 Koordinatör onayına kadar yayın yok.
