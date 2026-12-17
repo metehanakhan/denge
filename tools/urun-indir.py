@@ -64,7 +64,13 @@ KATEGORILER = [
      'etiket': ['en:protein-powders', 'en:bodybuilding-supplements'], 'metin': ['protein']},
     {'id': 'kefir-ayran', 'ad': 'Kefir ve ayran', 'hedef': 300,
      'etiket': ['en:kefir', 'en:ayran', 'en:fermented-milk-drinks'], 'metin': ['kefir', 'ayran']},
-    {'id': 'yogurt', 'ad': 'Yoğurt', 'hedef': 300, 'etiket': ['en:yogurts'], 'metin': []},
+    {'id': 'quark', 'ad': 'Quark ve skyr', 'hedef': 300, 'etiket': ['en:quarks', 'en:skyrs', 'en:fromage-blanc'],
+     'metin': ['quark', 'skyr']},
+    {'id': 'puding', 'ad': 'Puding ve sütlü tatlı', 'hedef': 300, 'etiket': ['en:puddings', 'en:dairy-desserts'],
+     'metin': ['puding', 'sütlaç', 'kazandibi']},
+    {'id': 'yogurt', 'ad': 'Yoğurt', 'hedef': 300,
+     'etiket': ['en:yogurts', 'en:greek-style-yogurts', 'en:plant-based-yogurts', 'en:drinkable-yogurts'],
+     'metin': ['yoğurt', 'yoğurdu']},
     {'id': 'dondurma', 'ad': 'Dondurma', 'hedef': 300,
      'etiket': ['en:ice-creams', 'en:ice-cream-bars', 'en:frozen-desserts'], 'metin': []},
     {'id': 'gofret', 'ad': 'Gofret', 'hedef': 300, 'etiket': ['en:wafers'], 'metin': ['gofret']},
@@ -113,6 +119,9 @@ ICECEK = {'kefir-ayran', 'gazli-icecek', 'meyveli-icecek', 'enerji-icecegi', 'di
 # Atıştırmalık aramasına geniş etiketle karışan (badem sütü en:nuts-and-their-products, kuru fasulye en:seeds gibi)
 # atıştırmalık dışı ürünler: OFF etiketinde bunlardan biri varsa kategori buna düzeltilir (sıra önemli).
 DUZELT = [
+    ('quark', {'en:quarks', 'en:skyrs', 'en:fromage-blanc'}),
+    ('puding', {'en:puddings', 'en:dairy-desserts'}),
+    ('yogurt', {'en:yogurts', 'en:greek-style-yogurts', 'en:plant-based-yogurts', 'en:drinkable-yogurts'}),
     ('sut-urunu', {'en:plant-based-milks', 'en:milk-substitutes', 'en:almond-milks', 'en:oat-milks', 'en:soy-milks',
                    'en:rice-milks', 'en:dairy-substitutes', 'en:milks', 'en:flavoured-milks', 'en:cheeses',
                    'en:butters', 'en:creams', 'en:plant-based-beverages'}),
@@ -134,7 +143,8 @@ def kategori_duzelt(etiketler, kat):
     for hedef, kume in DUZELT:
         if e & kume:
             # Granola bar, sütlü çikolata gibi: kendi atıştırmalık etiketi de varsa dokunma.
-            if e & {'en:bars', 'en:cereal-bars', 'en:chocolates', 'en:biscuits', 'en:wafers', 'en:crisps', 'en:cakes'}:
+            if e & {'en:bars', 'en:cereal-bars', 'en:chocolates', 'en:biscuits', 'en:wafers', 'en:crisps', 'en:cakes',
+                     'en:ice-creams', 'en:frozen-desserts', 'en:ice-cream-bars'}:
                 return kat
             return hedef
     return kat

@@ -60,25 +60,62 @@ RAF = [
     ('meyveli-yogurt-c-2748', 'yogurt'), ('diger-yogurtlar-c-2749', 'yogurt'),
     ('konserve-c-452', 'konserve'), ('salca-c-453', 'salca-tursu'), ('tursu-c-454', 'salca-tursu'),
     ('hazir-yemek-meze-c-7d', 'hazir-yemek'), ('dondurulmus-hazir-yemek-c-2842', 'hazir-yemek'),
+    # 18 Aralık ek: süt ürünleri (quark, labne, puding)
+    ('quark-peyniri-c-273f', 'quark'), ('krem-peynir-c-2737', 'labne-lor'), ('suzme-peynir-c-2733', 'labne-lor'),
+    ('puding-c-41d', 'puding'), ('sutlu-tatlilar-c-41c', 'puding'), ('geleneksel-sutlu-tatlilar-c-2765', 'puding'),
 ]
+# 18 Aralık ek raflar; --parti ile sırayla açılır (ör. --parti peynir,sarkuteri). Yazılmazsa hiçbiri.
+# Tam üretim: --parti peynir,sarkuteri,kahvaltilik,tahil,ekmek,kurugida,sosyag,dondurulmus,yumurta
+RAF_PARTI = {
+    'peynir': [('peynir-c-6d', 'peynir')],
+    'sarkuteri': [('sucuk-c-404', 'sarkuteri'), ('salam-c-112d6', 'sarkuteri'), ('sosis-c-405', 'sarkuteri'),
+                  ('pastirma-c-407', 'sarkuteri'), ('kavurma-c-52b', 'sarkuteri'), ('fume-et-c-112d8', 'sarkuteri'),
+                  ('jambon-c-112d7', 'sarkuteri')],
+    'kahvaltilik': [('kahvaltilik-gevrek-c-422', 'tahil'), ('kahvaltiliklar-c-73', 'kahvaltilik'),
+                    ('zeytin-c-71', 'kahvaltilik'), ('tereyagi-c-413', 'kahvaltilik'), ('margarin-c-414', 'kahvaltilik'),
+                    ('kaymak-c-41e', 'kahvaltilik')],
+    'tahil': [('fonksiyonel-gevrekler-c-2775', 'tahil'), ('granola-c-11ff8', 'tahil'), ('musli-c-2774', 'tahil')],
+    'ekmek': [('ekmek-c-455', 'ekmek-tahil'), ('galeta-grissini-gevrek-c-45a', 'ekmek-tahil')],
+    'kurugida': [('makarnalar-c-425', 'temel-gida'), ('pirinc-c-427', 'temel-gida'), ('bulgur-c-426', 'temel-gida'),
+                 ('bakliyat-c-428', 'temel-gida'), ('kinoa-c-279e', 'temel-gida'), ('hazir-manti-c-2875', 'temel-gida')],
+    'sosyag': [('sos-c-113fc', 'sos-yag'), ('sivi-yag-c-76', 'sos-yag')],
+    'dondurulmus': [('dondurulmus-gida-c-7c', 'dondurulmus')],
+    'yumurta': [('yumurta-c-70', 'yumurta')],
+}
+
+
+def etkin_raf():
+    if '--parti' in sys.argv:
+        secili = sys.argv[sys.argv.index('--parti') + 1].split(',')
+    else:
+        secili = []
+    return RAF + [r for p in RAF_PARTI if p in secili for r in RAF_PARTI[p]]
+
+
 # Tek bileşenli ürünler: market tablosu ve marka eşleşmesi yoksa OFF'taki aynı ürünün (başka marka) etiketi kullanılır.
-TEK_BILESEN = {'kuruyemis', 'kuru-meyve', 'kahve', 'cay', 'bitki-cayi'}
+TEK_BILESEN = {'kuruyemis', 'kuru-meyve', 'kahve', 'cay', 'bitki-cayi', 'temel-gida', 'sos-yag', 'yumurta'}
 EK_KATEGORI = {'sekerleme': 'Şekerleme', 'sakiz': 'Sakız', 'kuru-meyve': 'Kuru meyve',
                'enerji-icecegi': 'Enerji içeceği', 'diger-icecek': 'Diğer içecek (şalgam, boza, ayran dışı)',
                'kahve': 'Kahve (Türk, filtre, kapsül, çekirdek)', 'cay': 'Çay',
                # Katalog (js/paketli.js) ürünlerinden, OFF etiketi bizim kategorilere uymayanlar:
-               'tatli': 'Tatlı', 'ekmek-tahil': 'Ekmek ve tahıl', 'kahvaltilik': 'Kahvaltılık',
+               'tatli': 'Tatlı', 'ekmek-tahil': 'Ekmek ve unlu', 'kahvaltilik': 'Kahvaltılık',
                'sut-urunu': 'Süt ve bitkisel süt', 'diger-atistirmalik': 'Diğer atıştırmalık',
-               'temel-gida': 'Bakliyat ve temel gıda'}
+               'temel-gida': 'Bakliyat, makarna ve pirinç', 'labne-lor': 'Labne, lor ve krem peynir',
+               'peynir': 'Peynir', 'sarkuteri': 'Şarküteri', 'tahil': 'Kahvaltılık gevrek, yulaf ve granola',
+               'sos-yag': 'Sos ve yağ', 'dondurulmus': 'Dondurulmuş', 'yumurta': 'Yumurta'}
 # Üst gruplar (katalogun kategori gezintisi ve Mebran'ın takas önerisi aynı grup içinde kalsın diye).
 GRUP = {'Atıştırmalık': ['cips', 'kraker', 'cikolata', 'gofret', 'biskuvi', 'kek', 'bar', 'protein', 'sekerleme',
                          'sakiz', 'kuruyemis', 'kuru-meyve', 'diger-atistirmalik'],
         'Dondurma ve tatlı': ['dondurma', 'tatli'],
         'İçecek': ['gazli-icecek', 'enerji-icecegi', 'meyveli-icecek', 'diger-icecek', 'kefir-ayran'],
         'Kahve ve çay': ['hazir-kahve', 'kahve', 'cay', 'bitki-cayi'],
-        'Süt ürünleri': ['yogurt', 'sut-urunu'],
-        'Kahvaltılık': ['kahvaltilik'],
-        'Temel gıda ve konserve': ['temel-gida', 'konserve', 'salca-tursu', 'ekmek-tahil'],
+        'Süt ürünleri': ['yogurt', 'quark', 'puding', 'labne-lor', 'sut-urunu'],
+        'Peynir ve şarküteri': ['peynir', 'sarkuteri'],
+        'Kahvaltılık': ['kahvaltilik', 'yumurta'],
+        'Tahıl ve kuru gıda': ['tahil', 'ekmek-tahil', 'temel-gida'],
+        'Konserve ve turşu': ['konserve', 'salca-tursu'],
+        'Sos ve yağ': ['sos-yag'],
+        'Dondurulmuş': ['dondurulmus'],
         'Hazır yemek': ['hazir-yemek']}
 KAT_GRUP = {k: g for g, ks in GRUP.items() for k in ks}
 KATALOG_KAT = {'Paketli Atıştırmalık': 'diger-atistirmalik', 'Kuruyemiş & Atıştırmalık': 'kuruyemis',
@@ -95,7 +132,9 @@ PORSIYON = {'cips': (30, 50), 'cikolata': (25, 50), 'gofret': (35, 50), 'bar': (
             'meyveli-icecek': (200, 330), 'diger-icecek': (200, 330), 'hazir-kahve': (20, 250), 'kahve': (7, 0),
             'cay': (2, 0), 'bitki-cayi': (2, 0), 'tatli': (100, 150), 'ekmek-tahil': (50, 80),
             'kahvaltilik': (20, 40), 'sut-urunu': (200, 250), 'diger-atistirmalik': (30, 60),
-            'konserve': (100, 220), 'salca-tursu': (30, 0), 'hazir-yemek': (250, 450), 'temel-gida': (80, 0)}
+            'konserve': (100, 220), 'salca-tursu': (30, 0), 'hazir-yemek': (250, 450), 'temel-gida': (80, 0),
+            'quark': (150, 250), 'puding': (120, 200), 'labne-lor': (30, 0), 'peynir': (30, 0),
+            'sarkuteri': (30, 0), 'tahil': (40, 0), 'sos-yag': (15, 0), 'dondurulmus': (150, 0), 'yumurta': (50, 0)}
 SIVI = {'gazli-icecek', 'enerji-icecegi', 'meyveli-icecek', 'diger-icecek', 'kefir-ayran'}
 ALANLAR = ui.URUN_ALANLARI + ['marketKodu', 'lifTahmin', 'lifKaynak', 'porsiyonKaynak', 'benzerKaynak', 'gorselKaynak',
                               'gorselSayfa', 'grup']
@@ -113,7 +152,7 @@ def kaydet(yerel, veri):
 def raf_listesi():
     """Her yaprak kategoriden ürünler: {id, sku, ad, marka, kategori, yaprak}."""
     urunler, gorulen = [], set()
-    for yaprak, kat in RAF:
+    for yaprak, kat in etkin_raf():
         sayfa, toplam = 1, 1
         while sayfa <= toplam:
             ad = f'liste_{yaprak}_{sayfa}.json'
