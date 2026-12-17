@@ -66,7 +66,8 @@ KATEGORILER = [
      'etiket': ['en:kefir', 'en:ayran', 'en:fermented-milk-drinks'], 'metin': ['kefir', 'ayran']},
     {'id': 'quark', 'ad': 'Quark ve skyr', 'hedef': 300, 'etiket': ['en:quarks', 'en:skyrs', 'en:fromage-blanc'],
      'metin': ['quark', 'skyr']},
-    {'id': 'puding', 'ad': 'Puding ve sütlü tatlı', 'hedef': 300, 'etiket': ['en:puddings', 'en:dairy-desserts'],
+    # en:dairy-desserts yoğurtları da kapsar (OFF taksonomisi): puding yalnız en:puddings ile aranır.
+    {'id': 'puding', 'ad': 'Puding ve sütlü tatlı', 'hedef': 300, 'etiket': ['en:puddings'],
      'metin': ['puding', 'sütlaç', 'kazandibi']},
     {'id': 'yogurt', 'ad': 'Yoğurt', 'hedef': 300,
      'etiket': ['en:yogurts', 'en:greek-style-yogurts', 'en:plant-based-yogurts', 'en:drinkable-yogurts'],
@@ -120,8 +121,8 @@ ICECEK = {'kefir-ayran', 'gazli-icecek', 'meyveli-icecek', 'enerji-icecegi', 'di
 # atıştırmalık dışı ürünler: OFF etiketinde bunlardan biri varsa kategori buna düzeltilir (sıra önemli).
 DUZELT = [
     ('quark', {'en:quarks', 'en:skyrs', 'en:fromage-blanc'}),
-    ('puding', {'en:puddings', 'en:dairy-desserts'}),
     ('yogurt', {'en:yogurts', 'en:greek-style-yogurts', 'en:plant-based-yogurts', 'en:drinkable-yogurts'}),
+    ('puding', {'en:puddings'}),
     ('sut-urunu', {'en:plant-based-milks', 'en:milk-substitutes', 'en:almond-milks', 'en:oat-milks', 'en:soy-milks',
                    'en:rice-milks', 'en:dairy-substitutes', 'en:milks', 'en:flavoured-milks', 'en:cheeses',
                    'en:butters', 'en:creams', 'en:plant-based-beverages'}),

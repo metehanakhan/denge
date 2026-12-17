@@ -557,6 +557,22 @@
    "tatlandirici": null,
    "palmKaynakli": null
   },
+  "E251": {
+   "ad": "Sodyum nitrat",
+   "adKaynak": "off-tr",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Sodyum nitrat, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 3.7 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 3.7,
+    "tarih": "2017/06/15",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2017.4787",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
   "E260": {
    "ad": "Asetik asit",
    "adKaynak": "off-tr",
@@ -671,6 +687,22 @@
    "tatlandirici": null,
    "palmKaynakli": null
   },
+  "E301": {
+   "ad": "Sodyum askorbat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan"
+   ],
+   "aciklama": "Sodyum askorbat, gıdalarda antioksidan olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015/05/06",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2015.4087",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
   "E304i": {
    "ad": "Ascorbyl palmitate",
    "adKaynak": "off-en",
@@ -711,6 +743,22 @@
     "tarih": "2015-09-30",
     "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4247",
     "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E316": {
+   "ad": "sodium erythorbate",
+   "adKaynak": "off-en",
+   "islev": [
+    "antioksidan"
+   ],
+   "aciklama": "sodium erythorbate, gıdalarda antioksidan olarak kullanılan, izinli bir katkı maddesidir. EFSA günlük kabul edilebilir alımını vücut ağırlığının kilogramı başına 6 mg olarak belirlemiştir; normal beslenmede bu miktara yaklaşılması beklenmez.",
+   "efsa": {
+    "gunlukAlimMgKg": 6.0,
+    "tarih": "2016/01/20",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/epdf/10.2903/j.efsa.2016.4360",
+    "asiriAlimRiski": "yok"
    },
    "tatlandirici": null,
    "palmKaynakli": null
@@ -1907,6 +1955,17 @@
    "adKaynak": "ceviri",
    "islev": null,
    "aciklama": "Şellak, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E941": {
+   "ad": "Azot",
+   "adKaynak": "off-tr",
+   "islev": [
+    "itici gaz"
+   ],
+   "aciklama": "Azot, gıdalarda itici gaz olarak kullanılan, izinli bir katkı maddesidir.",
    "efsa": null,
    "tatlandirici": null,
    "palmKaynakli": null
