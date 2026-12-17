@@ -1,9 +1,9 @@
 # Ürün kapsam raporu
 
-Üretim: 2026-12-17, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
+Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **3821** ürün; **1605** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 4.96 MB.
-- Raftaki 4061 ürünün **3277** tanesi değerleriyle manifestte: **%80.7** (hedef %80).
+- Manifestte **3933** ürün; **1653** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.10 MB.
+- Raftaki 4196 ürünün **3402** tanesi değerleriyle manifestte: **%81.1** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -13,6 +13,8 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Bar | 179 | 63 | 3 | 95 | 0 | 18 | %90 |
 | Kefir ve ayran | 71 | 37 | 2 | 25 | 0 | 7 | %90 |
+| Quark ve skyr | 14 | 6 | 1 | 6 | 0 | 1 | %93 |
+| Puding ve sütlü tatlı | 43 | 15 | 0 | 26 | 0 | 2 | %95 |
 | Yoğurt | 128 | 54 | 8 | 54 | 0 | 12 | %91 |
 | Dondurma | 207 | 35 | 1 | 148 | 0 | 23 | %89 |
 | Gofret | 137 | 55 | 0 | 77 | 0 | 5 | %96 |
@@ -36,23 +38,26 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Diğer içecek (şalgam, boza, ayran dışı) | 32 | 3 | 0 | 24 | 0 | 5 | %84 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 193 | 2 | 0 | 66 | 5 | 120 | %38 |
 | Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
-| **Toplam** | 4061 | 745 | 89 | 2394 | 49 | 784 | %81 |
+| Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
+| **Toplam** | 4196 | 795 | 91 | 2467 | 49 | 794 | %81 |
 
 ## Manifestteki ürünler (kategori başına)
 
 | Kategori | Ürün | Görselli |
 |---|---:|---:|
 | Bar | 186 | 90 |
-| Protein ürünleri | 54 | 54 |
+| Protein ürünleri | 51 | 51 |
 | Kefir ve ayran | 69 | 49 |
-| Yoğurt | 147 | 93 |
-| Dondurma | 191 | 57 |
+| Quark ve skyr | 13 | 6 |
+| Puding ve sütlü tatlı | 103 | 78 |
+| Yoğurt | 97 | 42 |
+| Dondurma | 192 | 58 |
 | Gofret | 144 | 74 |
-| Kek | 132 | 82 |
-| Bisküvi | 276 | 147 |
+| Kek | 129 | 80 |
+| Bisküvi | 275 | 146 |
 | Kraker | 77 | 37 |
 | Çikolata | 397 | 141 |
-| Cips | 247 | 108 |
+| Cips | 244 | 105 |
 | Kuruyemiş | 150 | 44 |
 | Hazır kahve | 107 | 23 |
 | Bitki çayı | 79 | 2 |
@@ -61,24 +66,25 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Konserve | 203 | 61 |
 | Salça ve turşu | 9 | 8 |
 | Hazır yemek ve çorba | 263 | 91 |
-| Şekerleme | 175 | 54 |
+| Şekerleme | 174 | 53 |
 | Sakız | 13 | 6 |
 | Kuru meyve | 71 | 12 |
 | Enerji içeceği | 25 | 7 |
 | Diğer içecek (şalgam, boza, ayran dışı) | 25 | 2 |
 | Kahve (Türk, filtre, kapsül, çekirdek) | 64 | 3 |
 | Çay | 53 | 12 |
-| Ekmek ve tahıl | 62 | 56 |
+| Ekmek ve unlu | 62 | 56 |
 | Kahvaltılık | 34 | 32 |
-| Süt ve bitkisel süt | 17 | 17 |
+| Süt ve bitkisel süt | 15 | 15 |
 | Diğer atıştırmalık | 20 | 18 |
-| Bakliyat ve temel gıda | 30 | 30 |
+| Bakliyat, makarna ve pirinç | 30 | 30 |
+| Labne, lor ve krem peynir | 58 | 26 |
 
 ## Bulunamayanlar
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 410, etiket-tutarsiz 208, tablo-eksik 111, off-eksik 36, off-tutarsiz 19.
+Özet: tablo-yok 411, etiket-tutarsiz 210, tablo-eksik 115, off-eksik 38, off-tutarsiz 20.
 
 ### Bar (18)
 
@@ -110,6 +116,15 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Endanem Kuru Doğal Kefir Mayası 0,5 G (tablo-yok)
 - Sevdanem Tek Kullanımlık Kuru Doğal Kefir Mayası 3X0.5 G (tablo-yok)
 - Vivo Kefir Mayası 4x1G (tablo-yok)
+
+### Quark ve skyr (1)
+
+- Sancak Tam Yağlı Ricotta Peyniri 200 G (off-eksik)
+
+### Puding ve sütlü tatlı (2)
+
+- Eker Tavukgöğsü 150 G (off-tutarsiz)
+- Eti Petito Sosbom Çikolatalı 48 G (tablo-eksik)
 
 ### Yoğurt (12)
 
@@ -938,6 +953,16 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Çaykur Rize Turist Çayı Demlik Süzen Poşet 40 x 5 G (tablo-eksik)
 - Çaykur Tiryaki 500 G (tablo-eksik)
 - Çaykur Tiryaki Çayı 1 Kg (tablo-eksik)
+
+### Labne, lor ve krem peynir (7)
+
+- Ekici Lokum Kıvamında Tam Yağlı Beyaz Peynir 1000 G (tablo-yok)
+- Kiri Kekikli Tam Yağlı Taze Peynır 150 G (etiket-tutarsiz)
+- Milgo Taze Laktozsuz Sürülebilir Peynir 180 G (tablo-eksik)
+- Milgo Taze Sade Sürülebilir Peynir 180 G (tablo-eksik)
+- Milgo Taze Sarımsak & Kekikli Sürülebilir Peynir 180 G (off-eksik)
+- Torku Krempare Tam Yağlı Sürülebilir Taze Peynir 180 G (tablo-eksik)
+- Zanetti Tam Yağlı Taze Krem Peyniri 150 G (etiket-tutarsiz)
 
 ## Notlar
 
