@@ -65,7 +65,7 @@ Object.assign(K.EK_CIP, { kimYapti: ['Sen kimsin?', 'Verilerim nerede?', 'Neler 
 // Ek sohbet türleri: [tür, kalıp, cevaplar, çipler]
 const SOHBET = [
   ['nedenAd', /(neden|niye|nicin) (adin|ismin)( |$)|(adin|ismin) (neden|niye|nereden)|(adini|ismini) kim (koydu|verdi)|bu (isim|ad) (nereden|nerden)|neden (mebran|mebra)( adin)?$|adinin anlami|isminin anlami/,
-    [`Adımı beni tasarlayan ${TASARIMCI} seçti; kısa, sıcak ve akılda kalsın istendi. Asıl önemli olan senin yolun; bugün ne konuşalım?`],
+    [`Adımı beni tasarlayan ${TASARIMCI} seçti; kısa, sıcak ve akılda kalsın istendi. Asıl önemli olan sensin; bugün ne konuşalım?`],
     ['Sen kimsin?', 'Seni kim tasarladı?', 'Neler yapabilirsin?']],
   ['nerede', /(nerede|nerde) (calisiyorsun|yasiyorsun|duruyorsun|kayitlisin)|sunucun (nerede|var mi)|internette mi(sin)?|bulutta mi(sin)?|hangi sunucu/,
     [`Senin telefonunda çalışıyorum; internete ya da bir sunucuya bağlı değilim. Beni ${TASARIMCI} böyle tasarladı: yazdıkların yalnız bu telefonda kalır. Başka merak ettiğin bir şey var mı?`],
@@ -79,7 +79,7 @@ const SOHBET = [
     ['Her gün mükemmel olmak gerekmiyor; yalnız dünkü adımı bugün de atmak yeter. Bugün atabileceğin en küçük adım ne?',
       'Buraya gelip soru sorman bile işin içinde olduğunu gösteriyor. Değişim küçük ve sıkıcı adımların toplamıdır; bugün bir öğünü yazmaya ne dersin?',
       'Tartı bir gün inip bir gün çıkar; senin alışkanlıkların ise her gün birikir. Bu hafta neyi daha iyi yapıyorsun, birlikte bakalım mı?',
-      'Zor günler yolun parçası; vazgeçmeden yavaşlamak da ilerlemektir. Bugün kendine iyi gelecek bir şey seç, gerisini birlikte planlarız.'],
+      'Zor günler bu işin parçası; vazgeçmeden yavaşlamak da ilerlemektir. Bugün kendine iyi gelecek bir şey seç, gerisini birlikte planlarız.'],
     ['Küçük zaferlerim', 'Bugün ne yapayım?', 'Günün sözü']],
   ['soz', /gunun sozu|bugunun sozu|(bir|guzel bir|anlamli bir|motive edici bir|guzel) soz (soyle|ver|yaz)|bana (bir )?soz (soyle|ver)|ozlu soz|gunun mesaji/,
     ['Günün sözü: Küçük adımlar, büyük değişimlerin sessiz başlangıcıdır.', 'Günün sözü: Mükemmel bir gün beklemek yerine iyi bir öğünle başla.', 'Günün sözü: Bedenine düşmanı gibi değil, en yakın arkadaşı gibi bak.',
@@ -287,7 +287,7 @@ const MENU_ADIMLAR = [
 const ADIM_ADI = MENU_ADIMLAR.map((x) => x[0]);
 function menuCevapCoz(adim, n) {
   if (adim === 'hedef') {
-    if (/(az|dusuk|azalt|eksilt|daha az)/.test(n) && !/(fazla|cok|artir|yuksek)/.test(n)) return -1;
+    if (/(^| )(az|azalt|azaltalim|eksilt|dusuk|dusur|daha az|biraz az)( |$)/.test(n) && !/(fazla|cok|artir|yuksek)/.test(n)) return -1;
     if (/(fazla|artir|yuksek|daha cok|biraz cok)/.test(n)) return 1;
     if (/(evet|tamam|olur|bununla|uygun|kalsin|ayni|aynen|fark etmez|farketmez|gec|olsun)/.test(n)) return 0;
     return undefined;
@@ -349,7 +349,7 @@ export function sohbetNiyeti(n, baglam = {}, { kayit = false } = {}) {
   if (/(trend|trent) (neden|niye|nicin) (tartidan|tartiyla|tartiya gore) farkli|tarti(dan|yla)? (ve|ile) trend (farki|neden)|trend tartidan farkli/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'trend-tarti-farki' } };
   if (/beklenen yol/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'beklenen-yol' } };
   // Gündelik "ne yesem" soruları: iş yeri, sıcak ve soğuk hava bilgi konusuna (öğün önerisi değil)
-  if (/(is yerinde|isyerinde|ofiste|mesaide|iste|calisirken|masa basinda) (ne yesem|ne yiyeyim|nasil beslen|ne yemeli)/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'masa-basi' } };
+  if (/(is yerinde|isyerinde|ofiste|mesaide|masa basinda) (ne yesem|ne yiyeyim|nasil beslen|ne yemeli)/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'masa-basi' } };
   if (/(hava (cok )?sicak|sicakta|sicak havada|yazin|bu sicakta).*(ne yesem|ne yiyeyim|ne yemeli)/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'sicak-hava-beslenme' } };
   if (/(hava (cok )?soguk|sogukta|soguk havada|kisin|bu sogukta).*(ne yesem|ne yiyeyim|ne yemeli)/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'soguk-hava-beslenme' } };
   const st = sohbetTuru(n);
@@ -389,6 +389,7 @@ function akisDevam(ak, n, { kayit }) {
     if (/^(bir )?(hafta|haftalik|bir haftalik|7 gun|yedi gun)( menu| olsun| icin)?$/.test(n)) return { niyet: 'menuGorusme', akis: { tip: 'menu', adim: 0, c: {} } };
   }
   if (ak.tip === 'plato') {
+    if (n.split(' ').length > 7 || /(haftalik|menu|plan|kalori|nasil|neden)/.test(n)) return null; // başka bir soru: akış biter
     const c = { ...ak.c };
     if (ak.adim === 0) {
       const m = n.match(/(\d+)/);

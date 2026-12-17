@@ -519,3 +519,36 @@ kategoriEkle({ id: 'etiketKatki', ad: 'Etiket ve katkılar', simge: 'yemek', onc
   S('Öğün başına kaç gram protein?', 'bilgi', ['Besin çeşitliliği nedir?', 'Proteinim yetti mi?', 'Protein nereden alırım?']),
 ] });
 // ==== /120/mebran ====
+
+// 120/mebran gece (js/mebraSohbet.js): sohbet ve plan, uygulamayı tanıma. Her soru bağlamsız ve bağlam içinde kendi niyetine gider.
+kategoriEkle({ id: 'sohbetPlan', ad: 'Sohbet ve plan', simge: 'yemek', once: 'etkilesim', sorular: [
+  S('Seni kim tasarladı?', 'kimYapti', ['Sen kimsin?', 'Nerede çalışıyorsun?', 'Günün sözü']),
+  S('Neden adın bu?', 'sohbetEk', ['Seni kim tasarladı?', 'Nerede çalışıyorsun?', 'Uygulamayı tanıt']),
+  S('Nerede çalışıyorsun?', 'sohbetEk', ['Seni kim tasarladı?', 'Sen kimsin?', 'Uygulamayı tanıt']),
+  S('Günün sözü', 'sohbetEk', ['Motive et', 'Bugün çok iyiydi', 'Ne yesem?']),
+  S('Motive et', 'sohbetEk', ['Günün sözü', 'Bugünü planla', 'Bir haftalık menü hazırla']),
+  S('Bugün çok iyiydi', 'sohbetEk', ['Günün sözü', 'Motive et', 'Bugünü planla']),
+  S('Ne yesem?', 'tarifOner', ['Bugünü planla', 'Menü hazırla', 'Bir haftalık menü hazırla']),
+  S('Kilo veremiyorum', 'durgunluk', ['Motive et', 'Bir haftalık menü hazırla', 'Bugünü planla'], 'kilo'),
+  S('Menü hazırla', 'yarinMenu', ['Bir haftalık menü hazırla', 'Bugünü planla', 'Ne yesem?']),
+  S('Bir haftalık menü hazırla', 'menuGorusme', ['Haftalık menüm', 'Bugünü planla', 'Menü hazırla']),
+  S('Haftalık menüm', 'menuGorusme', ['Bir haftalık menü hazırla', 'Bugünü planla', 'Menü hazırla']),
+  S('Bugünü planla', 'gunPlan', ['Spor gününe göre plan yap', 'Dışarıda yiyeceğim, günü dengele', 'Ne yesem?']),
+  S('Spor gününe göre plan yap', 'gunPlan', ['Bugünü planla', 'Dışarıda yiyeceğim, günü dengele', 'Bir haftalık menü hazırla']),
+  S('Dışarıda yiyeceğim, günü dengele', 'gunPlan', ['Bugünü planla', 'Spor gününe göre plan yap', 'Ne yesem?']),
+  S('İş yerinde ne yesem?', 'bilgi', ['Hava çok sıcak ne yesem?', 'Bugünü planla', 'Ne yesem?']),
+  S('Hava çok sıcak ne yesem?', 'bilgi', ['İş yerinde ne yesem?', 'Bugünü planla', 'Günün sözü']),
+] });
+kategoriEkle({ id: 'uygulamaTur', ad: 'Uygulamayı tanı', simge: 'bugun', once: 'etkilesim', sorular: [
+  S('Uygulamayı tanıt', 'ekranAnlat', ['Bana tur at', 'Bugün ekranı ne işe yarar?', 'Öğünler ekranı ne işe yarar?']),
+  S('Bana tur at', 'tur', ['Uygulamayı tanıt', 'Bugün ekranı ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+  S('Bugün ekranı ne işe yarar?', 'ekranAnlat', ['Öğünler ekranı ne işe yarar?', 'İlerleme özeti ne gösteriyor?', 'Bana tur at']),
+  S('Öğünler ekranı ne işe yarar?', 'ekranAnlat', ['Bugün ekranı ne işe yarar?', 'Beslenme sekmesi ne işe yarar?', 'Bana tur at']),
+  S('İlerleme özeti ne gösteriyor?', 'ekranAnlat', ['Kilo sekmesi ne işe yarar?', 'Beslenme sekmesi ne işe yarar?', 'Vücut sekmesi ne işe yarar?']),
+  S('Kilo sekmesi ne işe yarar?', 'ekranAnlat', ['Trend neden tartıdan farklı?', 'Beklenen yol ne demek?', 'Beslenme sekmesi ne işe yarar?']),
+  S('Beslenme sekmesi ne işe yarar?', 'ekranAnlat', ['Vücut sekmesi ne işe yarar?', 'Öğünler ekranı ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+  S('Vücut sekmesi ne işe yarar?', 'ekranAnlat', ['Ölçüm ekranı ne işe yarar?', 'Kilo sekmesi ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+  S('Ölçüm ekranı ne işe yarar?', 'ekranAnlat', ['Vücut sekmesi ne işe yarar?', 'Bugün ekranı ne işe yarar?', 'Uygulamayı tanıt']),
+  S('Beklenen yol ne demek?', 'bilgi', ['Trend neden tartıdan farklı?', 'Kilo sekmesi ne işe yarar?', 'Bana tur at'], 'kilo'),
+  S('Trend neden tartıdan farklı?', 'bilgi', ['Beklenen yol ne demek?', 'Kilo sekmesi ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+] });

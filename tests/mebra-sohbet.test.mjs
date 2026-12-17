@@ -205,9 +205,11 @@ test('kayıt modunda (hamilelik, emzirme): menü kalori açığı olmadan, kilo 
       assert.deepEqual(h, [], `${x.q}: ${x.c.metin.slice(0, 120)}`);
       assert.ok(!x.c.ciplar.some((c) => /kalori|kilo/i.test(metinOf(c))), `${x.q}: ${x.c.ciplar.join(',')}`);
     }
-    for (const q of ['Bugünü planla', 'Kilo sekmesi ne işe yarar?', 'Beklenen yol ne demek?', 'Trend neden tartıdan farklı?', 'Bugün ekranı ne işe yarar?']) {
-      const c = M.cevapla(q, s(), {}, BOS_GUN);
-      assert.deepEqual(tara(c.metin, 'kayit'), [], `${q}: ${c.metin}`);
+    for (const q of ['Bugünü planla', 'Kilo sekmesi ne işe yarar?', 'Beklenen yol ne demek?', 'Trend neden tartıdan farklı?', 'Bugün ekranı ne işe yarar?', 'Seni kim tasarladı?', 'Neden adın bu?', 'Motive et', 'Günün sözü', 'Bugün çok iyiydi', 'İnsan mısın?', 'Uygulamayı tanıt']) {
+      for (let i = 0; i < 6; i++) {
+        const c = M.cevapla(q, s(), { sayac: i }, BOS_GUN);
+        assert.deepEqual(tara(c.metin, 'kayit'), [], `${q}: ${c.metin}`);
+      }
     }
   });
 });
