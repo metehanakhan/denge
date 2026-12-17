@@ -4972,3 +4972,15 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .amb .amb-m { font-weight: 800; letter-spacing: .02em; }
 .amb .amb-a { font-weight: 600; fill: hsl(var(--ah) 20% 32%); }
 .kt-foto.amb-kutu .amb, .por-foto .amb { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .18)); }
+/* Kategori ekranı akıcılığı (18 Aralık): dokunma geri bildirimi, seçim değişince listenin yumuşak girişi, ekran dışındaki
+   kartların çizimi ertelenir (content-visibility) */
+.kt-kutu, .kt-kart-ana, .kt-ust .cip, .ye-barkod, .ye-temizle { transition: transform 120ms var(--egri), background-color var(--gecis); }
+.kt-kutu:active, .kt-kart-ana:active { transform: scale(.97); }
+.kt-ust .cip:active { transform: scale(.95); }
+.kt-kartlar.kt-gir > * { animation: kt-gir 220ms var(--egri) both; }
+.kt-kartlar.kt-gir > :nth-child(2) { animation-delay: 20ms; } .kt-kartlar.kt-gir > :nth-child(3) { animation-delay: 40ms; }
+.kt-kartlar.kt-gir > :nth-child(4) { animation-delay: 60ms; } .kt-kartlar.kt-gir > :nth-child(n+5) { animation-delay: 80ms; }
+@keyframes kt-gir { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .kt-kartlar.kt-gir > * { animation: none; } .kt-kutu:active, .kt-kart-ana:active, .kt-ust .cip:active { transform: none; } }
+.kt-kartlar > .kt-kart { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+.kt-ust [data-altlar] { scroll-behavior: smooth; scroll-padding-inline: 24px; }

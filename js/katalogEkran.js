@@ -6,7 +6,7 @@
 import { FOODS, paketliHazir, paketliYukle } from './foods.js';
 import { store, ogunYonelme } from './store.js';
 import { plan, gunHedefi, gunToplam, kayitModu, ogrenmeHaftasi } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, bosDurum } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, bosDurum, azHareket } from './ui.js';
 import { urunFoto, katIkonu, gorselYukle } from './yemekSec.js';
 import { ambalajSvg } from './ambalaj.js';
 import * as A from './katalogAgac.js';
@@ -138,11 +138,29 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
     cizilen += yeni.length;
     daha.innerHTML = cizilen < liste.length && !gozcu ? `<button class="dugme hayalet kucuk-d" data-daha-goster>Daha fazla göster</button>` : '';
   }
-  function listeCiz() {
+  function listeCiz({ gecis = false } = {}) {
     liste = rafListesi(durum, ag);
     cizilen = 0;
     kartlar.innerHTML = liste.length ? '' : bosDurum({ cizim: 'tabak', metin: 'Bu seçimde ürün yok.' });
     if (liste.length) parcaEkle();
+    // Seçim değişince yeni liste yumuşakça belirir (hareket azaltmada yok, CSS)
+    if (gecis) { kartlar.classList.remove('kt-gir'); void kartlar.offsetWidth; kartlar.classList.add('kt-gir'); }
+  }
+  // Akıcılık (18 Aralık): alt çip seçimi yerinde güncellenir (çip satırı baştan çizilip kaymaz), seçili çip ortaya kayar;
+  // liste yalnız kullanıcı kartların içine inmişse yapışkan başlığın altına taşınır
+  function altSec(id) {
+    durum.alt = id;
+    const kutu = sayfa.querySelector('[data-altlar]');
+    kutu?.querySelectorAll('[data-alt]').forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.alt || null) === id)));
+    const secili = kutu?.querySelector('[aria-pressed="true"]');
+    const yavas = !azHareket();
+    secili?.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: yavas ? 'smooth' : 'auto' });
+    markaCiz(); listeCiz({ gecis: true });
+    const g = sayfa.querySelector('.sayfa-govde');
+    const ustB = sayfa.querySelector('.kt-ust');
+    if (g && ustB && kartlar.getBoundingClientRect().top < ustB.getBoundingClientRect().bottom) {
+      g.scrollTo?.({ top: Math.max(0, kartlar.offsetTop - ustB.offsetHeight - 8), behavior: yavas ? 'smooth' : 'auto' });
+    }
   }
   // Aşağı kaydırdıkça 24 kart daha (IntersectionObserver yoksa düğme)
   const gozcu = typeof IntersectionObserver === 'function' ? new IntersectionObserver((g) => { if (g.some((x) => x.isIntersecting) && cizilen < liste.length) parcaEkle(); }, { root: null, rootMargin: '600px' }) : null;
@@ -150,7 +168,7 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
 
   sayfa.addEventListener('click', (e) => {
     const a = e.target.closest('[data-alt]');
-    if (a) { durum.alt = a.dataset.alt || null; altCiz(); markaCiz(); listeCiz(); sayfa.querySelector('.sayfa-govde')?.scrollTo?.({ top: 0 }); return; }
+    if (a) { if ((a.dataset.alt || null) !== durum.alt) altSec(a.dataset.alt || null); return; }
     if (e.target.closest('[data-daha-goster]')) { parcaEkle(); return; }
     const h = e.target.closest('[data-hizli-ekle]');
     if (h) {
@@ -164,10 +182,14 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
     if (b) { const x = FOODS.find((y) => y.id === b.dataset.besin); if (x) besinAc(x); }
   });
   sayfa.addEventListener('change', (e) => {
-    if (e.target.matches('[data-sirala]')) { durum.sira = e.target.value; listeCiz(); }
-    if (e.target.matches('[data-marka]')) { durum.marka = e.target.value; listeCiz(); }
+    if (e.target.matches('[data-sirala]')) { durum.sira = e.target.value; listeCiz({ gecis: true }); }
+    if (e.target.matches('[data-marka]')) { durum.marka = e.target.value; listeCiz({ gecis: true }); }
   });
   notCiz(); altCiz(); markaCiz(); listeCiz();
-  if (!gorsel) gorselHazir().then(() => { if (sayfa.isConnected) listeCiz(); }).catch(() => {});
+  // Görsel modülü gelince yalnız simgeli kutular yerinde fotoğrafa döner (liste yeniden çizilmez, kaydırma yeri korunur)
+  if (!gorsel) gorselHazir().then(() => {
+    if (!sayfa.isConnected) return;
+    kartlar.querySelectorAll('[data-besin] .kt-foto.ikonlu').forEach((k) => { const x = FOODS.find((y) => y.id === k.closest('[data-besin]').dataset.besin); if (x) k.outerHTML = gorselHtml(x, 'kt-foto'); });
+  }).catch(() => {});
   return { sayfa, kapat, durum, yenile: () => { notCiz(); listeCiz(); } };
 }
