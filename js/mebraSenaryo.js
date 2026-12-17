@@ -45,6 +45,10 @@ export const SENARYOLAR = [
   { id: 'tatil', ad: 'Tatil', adimlar: [A('Tatile gidiyorum', 'bilgi', 'tatil-beslenme'), A('Tatil büfesinde ne yesem?', 'bilgi', 'acik-bufe'), A('Tatilde nasıl hareket ederim?', 'bilgi', 'tatil-hareket'), A('Tatilden dönünce ne yapayım?', 'bilgi', 'tatil-donusu')] },
   { id: 'etiket', ad: 'Etiket ve işlenmişlik', adimlar: [A('Paket arkasını nasıl okurum?', 'bilgi', 'paket-arkasi'), A('Trafik ışığı etiketi nasıl okunur?', 'bilgi', 'trafik-isigi'), A('Nutri-Score ne?', 'bilgi', 'nutriscore'), A('NOVA ne demek?', 'bilgi', 'nova')] },
   { id: 'katki', ad: 'Katkı maddeleri', adimlar: [A('E471 nedir?', 'katki'), A('E330 zararlı mı?', 'katki'), A('Katkı maddesi nedir?', 'bilgi', 'katki-maddesi'), A('Kabul edilebilir günlük alım ne?', 'bilgi', 'adi')] },
+  // 120/mebran gece (js/mebraSohbet.js): soruyla dönüş ve sohbetle plan zincirleri
+  { id: 'uygulamaTanit', ad: 'Uygulamayı tanıma', adimlar: [A('Uygulamayı tanıt', 'ekranAnlat'), A('Bana göster', 'tur'), A('Bugün ne yapayım?', 'bugunNe')] },
+  { id: 'haftalikMenu', ad: 'Sohbetle haftalık menü', adimlar: [A('Menü hazırla', 'yarinMenu'), A('Bir haftalık menü', 'menuGorusme'), A('Evet, bununla', 'menuGorusme'), A('Yok, hepsini yerim', 'menuGorusme'), A('Alerjim yok', 'menuGorusme')] },
+  { id: 'ekranKavram', ad: 'Ekran kavramları', adimlar: [A('Kilo sekmesi ne işe yarar?', 'ekranAnlat'), A('Beslenme sekmesi ne işe yarar?', 'ekranAnlat'), A('Vücut sekmesi ne işe yarar?', 'ekranAnlat'), A('Ölçüm ekranı ne işe yarar?', 'ekranAnlat')] },
 ];
 
 // ---------- 2. Adım niyetleri ----------

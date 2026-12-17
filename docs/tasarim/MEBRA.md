@@ -691,6 +691,12 @@ dört ekranı özetler ve tur önerir; "Bana tur at" doğrudan başlatır. Diyet
 "Beklenen yol ne demek?", "Trend neden tartıdan farklı?", "Makrolar ne?") cevaptan sonra "Bana göster" çipini alır
 (`TUR_KONU`); "Beklenen yol" ve "Trend neden tartıdan farklı" için iki yeni bilgi konusu.
 
+**Kıyafet.** "Ne giysem?" nereye diye sorar (İşe, Spora, Davete, Günlük); cevap kalıp ve rahatlık ipucu, beden çipleri. "Ne
+giymeliyim", "Hangi beden alayım?", "Pantolonum bol geldi" beden motorunda; "Kilo verince beden ne zaman düşer?" beden takvimine.
+
+**Zincirler ve hazır sorular.** Senaryo listesine üç zincir (Uygulamayı tanıma, Sohbetle haftalık menü, Ekran kavramları;
+toplam 18). İki hazır soru kategorisi: "Sohbet ve plan" (16) ve "Uygulamayı tanı" (11), takipleri birbirine bağlı.
+
 **Bilgi birikimi.** `js/mebraBilgiGunluk.js`: 61 yeni konu (mikro besinler, yaş grupları, mitler, pişirme, dışarıda yemek, spor,
 kafein, alkolün kalorisi yargısız, gündelik yaşam); kaynaklı, sayılar sabitlerden.
 
