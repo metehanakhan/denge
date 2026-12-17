@@ -705,3 +705,10 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/panna-cotta.webp` | `panna-cotta` | https://commons.wikimedia.org/wiki/File:Croatia_Panna_Cotta_2012_roberta_f.jpg | Roberta F. | CC BY-SA 3.0 | Meyve soslu panna cotta, tek ürün |
 | `img/yemek/cupcake.webp` | `cupcake` | https://commons.wikimedia.org/wiki/File:500px_photo_(192476401).jpeg | Sergio Suazo | CC0 | Kremalı cupcake'ler, tek ürün |
 <!-- 120/tatli-meyve son -->
+## "Tabağın dengesi" örnek tabağı (18 Aralık 2026, üçüncü sürüm: çizim)
+
+`img/tabak-modeli.webp` (540 px, saydam zemin, ~25 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-cizim.py a --cikti img/tabak-modeli.webp`.
+
+Kendi çizimimiz; dış kaynak ve lisans yok. Bölmeli beyaz tabak: sağ yarı salata, sol üst bulgur, sol alt ızgara tavuk. Yemekler birbirine ve duvara değmez; sos, çatal-bıçak ve süs yok.
+
+Neden fotoğraf değil: kullanıcı ikinci sürümün fotoğrafını (Pexels 8051852) "çok karışık, yemekler üst üste binmiş" diye reddetti. Pexels, Unsplash ve Wikimedia Commons'ta (USDA MyPlate seti ve "Partition plates" kategorisi dahil) tam üstten, sade, yemekleri ayrık ve tabağı kesilmemiş bir fotoğraf bulunamadı. Adaylar eğikti, kalabalıktı ya da soslu ve çatal-bıçaklıydı. Koordinatörün yedek yolu uygulandı: foto-gerçekçi olmayan, yumuşak gölgeli ve dokulu çizim. Adaylar: `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`.

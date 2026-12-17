@@ -37,7 +37,7 @@ export function adimDetayAc(tarih = anahtar()) {
       <div class="g-kart" data-adim-donem-kart>
         <div class="g-bas"><h3 class="g-ad">Son günler</h3><div class="cip-sira"><button class="cip" data-adim-donem="7" aria-pressed="${donem === 7}">7 gün</button><button class="cip" data-adim-donem="30" aria-pressed="${donem === 30}">30 gün</button></div></div>
         <div class="g-cizim" data-adim-donem-g></div>
-        ${donem === 7 ? lejant([{ tur: 'kutu', ad: `Kutu boyu hedef: ${sayi(h.hedef)} adım` }]) : lejant([{ tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: `Hedef ${sayi(h.hedef)} adım` }, { tur: 'cizgi', renk: 'var(--metin)', ad: '7 günlük ortalama' }])}
+        ${donem === 7 ? lejant([{ tur: 'kutu', ad: `Hedef ${sayi(h.hedef)} adım` }]) : lejant([{ tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: `Hedef ${sayi(h.hedef)} adım` }, { tur: 'cizgi', renk: 'var(--metin)', ad: '7 günlük ortalama' }])}
         ${degerlerBag()}
       </div>
       <div class="ikili-rakam" style="margin-top:var(--b-3)"><div><b>${sayi(oz.ortalama)}<span class="birim">adım</span></b>ortalama</div><div><b>${oz.enIyi ? sayi(oz.enIyi.adim) : '0'}<span class="birim">adım</span></b>${oz.enIyi ? 'en iyi gün, ' + new Date(oz.enIyi.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : 'en iyi gün'}</div></div>

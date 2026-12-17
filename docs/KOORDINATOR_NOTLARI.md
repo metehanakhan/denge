@@ -2655,3 +2655,76 @@ Dal `120/hareket` (main = v1.19.0). Yayın yok. Ayrıntı: `docs/ara-notlar/120-
   dinamik renk, gündüz ve gece; ana ekran, kilo eğilimi, "ana ekrana ekle" penceresindeki önizleme, Mebran notundan açılan
   sohbet).
 - **Ayrıntı ve derleme sonucu:** `docs/ara-notlar/120-widget.md`.
+### Diyetisyen denetimi — ONAY BEKLİYOR (17 Aralık; dal `claude/diyetisyen-denetim-52358d`, v1.19.0 üstünde; push / etiket / APK / sürüm yok)
+
+Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (gece ve gün), 412 px:
+`docs/tasarim/onay/diyetisyen/`. Çekim aracı: `node tools/diyetisyen-cekim.mjs <once|sonra> [--kok eski-ağaç]`.
+
+- **P0 (güvenlik):**
+  - Hedef kilo BKİ 18,5'in altına inmez. Kilo bu sınırdaysa ya da altındaysa açık yok; yeni ekran "Hedefin kilonu korumak", hız sorusu atlanır.
+  - Kurulum ve Profil 18 yaştan başlar; 18 yaş altında açık yok.
+  - Hamilelikte harcama sayısının sınır olmadığı söylenir (2. ve 3. üç ayda ve emzirmede ihtiyaç 300–500 kcal artar).
+- **P1:**
+  - Kayıt modunda "Neden yedin?" içgörüsü çıkmaz.
+  - Hazır menülerde protein dengesi: 2.020 kcal'de ortalama 118 g'dan 133 g'a çıktı.
+  - Plato kartına trend açıklaması eklendi.
+  - Mebran'da hız, aç kalma, telafi ve beden imgesi soruları doğru konuya gider.
+- **P2:**
+  - Plato listesinde Mezura ve Adet dönemi maddeleri.
+  - "Hızlı" BKİ < 25 ve 65 yaş üstünde kilitli.
+  - Kalp hastalığında sodyum 1.500 mg ve sıvı notu.
+  - Zayıflama iğnesi (GLP-1) sağlık seçeneği: protein baştan tam, koruyucu not.
+  - Lif en az 25 g.
+- **Onay bekleyen görünüm:**
+  - kurulum yaş notu
+  - "Hedefin kilonu korumak" ekranı
+  - hedef cetvelinin alt sınırı
+  - kilo verme önerilmeyen plan ve "Başlayalım" düğmesi
+  - "Hızlı" kilidi
+  - hamilelik notu (kurulum ve İlerleme)
+  - plato kartının satırı ve maddeleri
+  - sağlık sorusunda "Zayıflama iğnesi" seçeneği
+- **Doğrulama:**
+  - `node --test` (sira2/sira4-tarayici hariç): 1061 testten 1059'u geçti.
+  - `sira2-tarayici`: geçti. `sira4-tarayici`: 6 testten 5'i geçti.
+  - `hamile-tarama`: temiz. `tasma-denetimi --hizli`, `hikaye-tasma --hizli` ve `top-denetimi --hizli` (112/112): temiz.
+  - Duman testi: 28 adımdan 27'si geçti.
+  - **Önceden var olan, v1.19.0'da da kırmızı olanlar** (eski ağaçta yeniden koşuldu):
+    - `mebra-117` "kutlama"
+    - `sira4` ve `sira4-tarayici` "P0-3 azaltılmış hareket"
+    - kelime bütçesi: `yolculuk-15` Bugün 122/120 kelime. Bu aşım duman testindeki tek kırmızı adımı da açıklıyor.
+- **Kapsam genişletmesi (aynı gün, kullanıcı isteği "her hücre, yenilikler"), ONAY BEKLİYOR:**
+  - Yeni kartlar: İlerleme > Beslenme'de "Tabağın dengesi" ve "Besin çeşitliliği"; protein kartına öğün başına çubuklar.
+    İlerleme > Kilo'da "Uyku ve tartı".
+  - Öğünler: her ana öğün kartında tek satırlık tabak geri bildirimi.
+  - Doktor raporu: "Protein, öğün başına" ve "Beslenme kalitesi" bölümleri. Rapor tek A4'te kalıyor (1.010 px; sınır ~1.047).
+  - Demo verisi: son 14 gece her gün uyku kaydı (sabit desen, kalkış 07:00, kısa uyku uyarısını tetiklemez).
+  - Hücre hücre envanter tablosu (56 satır) `docs/DIYETISYEN_DENETIMI.md` içinde. Önce (v1.19.0, gece) ve sonra (gece, gün)
+    görüntüleri `docs/tasarim/onay/diyetisyen/envanter/`. Araç: `node tools/envanter-cekim.mjs <once|sonra>`.
+  - **"Tabağın dengesi" kartı, üçüncü sürüm: çizilmiş bölmeli tabak (ONAY BEKLİYOR).** Kullanıcı Pexels 8051852 fotoğrafını reddetti. Ölçütlere uyan lisanslı fotoğraf bulunamadı, kendi çizimimiz geldi: bölmeli beyaz tabak, yarısı salata, çeyreği ızgara tavuk, çeyreği bulgur; yemekler ayrık, çatal-bıçak ve sos yok. Halka ve kart düzeni aynı, bölme duvarları halka boşluklarıyla hizalı. Adaylar `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`, kart `tabak-<eksik|dengeli|bos>-<412|360>-<gece|gun>.jpg`. Betik `tools/tabak-cizim.py`.
+  - **"Tabağın dengesi" kartı, ikinci sürüm: tek gerçek fotoğraf (yerini üçüncü sürüm aldı).** Pexels 8051852 (Shamil Ahamed),
+    `img/tabak-modeli.webp` 47 KB, tembel yükleniyor. Birleştirme yok. Eksik yemek, kendi kenarından yumuşak maskeyle soluk
+    (gri ton %78, parlaklık 0,85). Tabak kenarının dışında ince renkli halka; kesik çizgi yok; zemin gölgesi var. Başlık
+    Mebran'a soruyor. Görüntüler: `docs/tasarim/onay/diyetisyen/tabak-<eksik|dengeli|bos>-<412|360>-<gece|gun>.jpg`.
+  - **Metin standardı (ONAY BEKLİYOR).** Kart başına tek kısa koç cümlesi; tekrar eden alt yazılar kalktı. En yüksek
+    kelime sayısı, önce → sonra:
+    - Kilo 117 → 92, Beslenme 188 → 144, Daha 217 → 175, Öğünler 201 → 179, Özet 100 → 88
+    - İlerleme-Vücut 130 → 115, Ölçüm 91 → 86, Bugün 119 → 116
+    Yeni sınırlar `tools/kelime-butcesi.mjs` `BUTCE` içinde, `tests/sira13.test.mjs`'te sabit. Bugün ve Öğünler'de %25'e
+    varılamadı; kalan yazı testle sabit koordinatör kararlarında (C10, C15, C25, C31, P0-4, Ö-07). Liste ve görüntüler
+    `docs/DIYETISYEN_DENETIMI.md` "Metin standardı" bölümünde ve `docs/tasarim/onay/diyetisyen/metin/` altında.
+  - **Detay cilası (ONAY BEKLİYOR).** Yeni ölçüm aracı `tools/detay-tarama.mjs`: her ekran, 360 ve 412 px, iki tema;
+    ilk gün ve ilk hafta profilleri dahil. Ölçüm önce → sonra: kontrast 13 → 0, kesik metin 4 → 0, binme 2 → 0 (ikisi
+    sahteydi), dokunma hedefi 67 → 44 (kalanlar yan yana dizili ya da bilerek bırakılmış). Düzeltmeler:
+    - Bugün'deki Mebran şeridi 360 px'te kırılıyor.
+    - Liste başlıkları iki satıra kadar kırılıyor; bu, yemek ekleme listelerini de etkiler.
+    - Gün temasında koç kartı seviye yazısı, "Güvende", yeşil grafik durum yazısı, Planım aşama numarası ve ölçüm hapı koyulaştı.
+    - 12 düğme türünde isabet alanı 44 px; görünüm aynı.
+    Görüntüler `docs/tasarim/onay/diyetisyen/cila/` (`node tools/cila-cekim.mjs <once|sonra>`); tablo `docs/DIYETISYEN_DENETIMI.md` "Detay cilası".
+  - Yeni testler: `tests/diyetisyen-yenilik.test.mjs` (6 test).
+  - Son doğrulama: `node --test` 1067'den 1065 (iki önceden var olan hata). Temiz: `sira2-tarayici`, `hamile-tarama`, `tasma --hizli`,
+    `hikaye-tasma --hizli`, `top-denetimi --hizli`. Kelime bütçesi yalnız eski 9 aşım. Duman 26/28: kelime bütçesi ve yük altında
+    zaman aşımı "Kayıt hızı (Y5)"; tek başına geçiyor.
+- **Birleştirme notu:** `js/menuler.js`, `js/calc.js`, `js/views/kurulum.js`, `js/views/ogunler.js`, `js/ilerlemeSekme.js`,
+  `css/app.css`, `sw.js` ve `js/demo.js` yemek kataloğu oturumuyla çakışabilir. Yeni dosyalar: `js/beslenmeKalite.js`,
+  `js/uykuTarti.js`. Ayrıntı ve o oturum için menü bulguları: ortak notlar klasöründeki `diyetisyen-denetim.md`.

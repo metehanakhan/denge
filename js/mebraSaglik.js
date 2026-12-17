@@ -262,7 +262,7 @@ export const KONULAR = [
   {
     id: 'glp1', tur: 'bilinc', ad: 'Zayıflama iğneleri (GLP-1 ilaçları)',
     guclu: /ozempic|wegovy|mounjaro|saxenda|zepbound|semaglutid|tirzepatid|liraglutid|(^| )glp ?1|(^| )glp( |$)|zayiflama (igne|ilac)|kilo verdiren (igne|ilac)|obezite (ilac|igne)|kilo (ilaci|ignesi)|zayiflatan (igne|ilac)|igneyle (kilo|zayif)|zayiflama ignesi|mide ignesi/,
-    metin: 'GLP-1 ilaçları (semaglutid, tirzepatid, liraglutid gibi) iştahı azaltan, reçeteyle verilen ilaçlardır. DSÖ 2025 kılavuzu bunları BKİ 30 ve üstü erişkinlerde, beslenme ve hareket desteğiyle birlikte, koşullu olarak öneriyor; hamilelikte kullanılmaz. Senin için uygun olup olmadığına ancak hekimin karar verir; ben ilaç öneremem.',
+    metin: 'GLP-1 ilaçları (semaglutid, tirzepatid, liraglutid gibi) iştahı azaltan, reçeteyle verilen ilaçlardır. DSÖ 2025 kılavuzu bunları BKİ 30 ve üstü erişkinlerde, beslenme ve hareket desteğiyle birlikte, koşullu olarak öneriyor; hamilelikte kullanılmaz. Senin için uygun olup olmadığına ancak hekimin karar verir; ben ilaç öneremem. Kullanıyorsan az yediğin günlerde önce proteini ye, suyu ve lifi ihmal etme, haftada iki gün kuvvet çalış.',
     neden: 'Bu ilaçların yan etkileri olabilir ve uzun dönem güvenlik verisi henüz sınırlı. DSÖ, internetten satılan sahte ürünlere karşı da uyarıyor; reçetesiz ya da kaynağı belirsiz ürün kullanma.',
     kim: 'DSÖ 2025: obezitesi olan erişkinlerde uzun süreli tedavi seçeneği; ilaç tek başına yetmez, karar hekimle.',
     kaynak: 'DSÖ 2025 GLP-1 kılavuzu',

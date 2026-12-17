@@ -40,8 +40,8 @@ export function sekmeCubugu(secili) {
 // Özet'te koçun notu en çok bir tanedir: plato varsa o, yoksa haftalık içgörü; plato Özet'i aldıysa içgörü Beslenme'ye iner.
 export const SEKME_KARTLARI = {
   ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'rozet'],
-  kilo: ['kilo', 'harcama', 'tarti'],
-  beslenme: ['kalori', 'denge', 'protein', 'icgoruBeslenme', 'cay'],
+  kilo: ['kilo', 'harcama', 'uykuTarti', 'tarti'], // Diyetisyen denetimi: uyku ve tartı
+  beslenme: ['kalori', 'denge', 'tabak', 'protein', 'cesitlilik', 'icgoruBeslenme', 'cay'], // Diyetisyen denetimi: tabak ve çeşitlilik
   vucut: ['olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
 };
 export function sekmeIcerigi(sekme, k) {
@@ -73,7 +73,7 @@ export function kiloOzetKarti(s = store.get(), bugun = anahtar()) {
           ${kOz.ilkHafta ? '' : `<div class="kilo-sag">${kiloCipi(km)}${mini()}</div>`}
         </div>
         ${kOz.ilkHafta ? `<div class="kilo-noktalar" data-ozet-noktalar></div><p class="ikincil kucuk kilo-not">${km.not}</p>` : ''}` : '<p class="ikincil">İlk tartını gir.</p>'}
-      <button type="button" class="kutu-eylem kilo-tarti" data-tarti>${ikon('terazi', 'k')} ${bugunTarti ? `Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle` : 'Tartı'}</button>
+      <button type="button" class="kutu-eylem kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button>
     </section>`;
 }
 export function kiloOzetCiz(kok, s = store.get(), bugun = anahtar()) {
@@ -130,10 +130,10 @@ export function buHaftaKarti(v, { paylas = true } = {}) {
   const kayitNoktalari = g ? `<span class="bh-gunler" aria-hidden="true">${g.kayit.map((k) => `<i${k ? ' class="dolu"' : ''}></i>`).join('')}</span>` : '';
   return `
     <section class="kart genis bu-hafta" data-tur="bu-hafta">
-      <div class="kart-bas"><h2>Bu hafta</h2><span class="sag ikincil kucuk">son 7 gün</span></div>
+      <div class="kart-bas"><h2>Bu hafta</h2></div>
       <div class="istatistik uclu-ist">
-        ${kutu('Ortalama kalori', v.kalori != null ? sayi(v.kalori) : '—', 'kcal', g ? haftaCubuklari(g.kalori) : '')}
-        ${kutu('Ortalama adım', v.adim != null ? sayi(v.adim) : '—', 'adım', g ? haftaCubuklari(g.adim) : '')}
+        ${kutu('Kalori ort.', v.kalori != null ? sayi(v.kalori) : '—', 'kcal', g ? haftaCubuklari(g.kalori) : '')}
+        ${kutu('Adım ort.', v.adim != null ? sayi(v.adim) : '—', 'adım', g ? haftaCubuklari(g.adim) : '')}
         ${kutu('Kayıt günü', `${v.kayitGun}/7`, 'gün', kayitNoktalari)}
       </div>
       ${paylas ? `<button type="button" class="metin-dugme bh-paylas" data-hafta-paylas>${ikon('paylas', 'k')} Haftayı paylaş</button>` : ''}
@@ -146,12 +146,12 @@ export function proteinOrtalamasi(s = store.get(), bugun = anahtar()) {
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6)).filter((a) => (a !== bugun || s.gunler[a]?.tamam) && gunToplam(a).kayit > 0 && !s.gunler[a]?.tahmini);
   return { ort: gunler.length ? gunler.reduce((t, a) => t + gunToplam(a).p, 0) / gunler.length : null, gun: gunler.length };
 }
-export function proteinKarti({ ort, gun }, hedef) {
+export function proteinKarti({ ort, gun }, hedef, dagilim = '') {
   return `
     <section class="kart protein-kart" data-tur="protein-ort">
       <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ortalaması</h2>${ort != null ? `<span class="mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g</span>` : ''}</div>
       ${ort != null ? `${mezura({ deger: ort, hedef, yazi: false, birim: 'g protein', konu: 'protein', etiketAd: `Günlük protein ortalaması ${sayi(ort)} g, hedef ${sayi(hedef)} g` })}
-      <p class="ikincil kucuk pk-not">${gun} günün ortalaması</p>` :'<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
+      <p class="ikincil kucuk pk-not">${gun} gün ort.</p>${dagilim}` :'<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
     </section>`;
 }
 

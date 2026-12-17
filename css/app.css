@@ -4049,6 +4049,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .mbr-serit .mbr-cip { flex: 0 1 auto; max-width: 52%; margin-left: auto; padding-block: 8px; }
 /* Dar ekranda (≤ 380 px) hazır soru ikinci satıra, kürenin hizasından başlar; cümle tek satırda kalır */
 @media (max-width: 380px) { .mbr-serit { flex-wrap: wrap; } .mbr-serit .mbr-cip { max-width: none; margin-left: 56px; } }
+/* Detay cilası: metnin esneme tabanı 0 olduğu için satır hiç kırılmıyor, cümle kelime kelime alt alta diziliyordu ("Su / içme /
+   vakti."). Metne bir alt genişlik: sığmayınca soru düğmesi alt satıra iner. */
+@media (max-width: 380px) { .mbr-serit-metin { flex-basis: 9em; } }
 /* Bölüm başlığındaki "tümü / grafik" bağlantısı: yazı yerine ok (Bugün kelime bütçesi); dokunma hedefi 44 px */
 .bas-git { width: var(--dokun); height: var(--dokun); margin: -10px -8px -10px 0; display: inline-grid; place-items: center; color: var(--metin-2); text-decoration: none; }
 .bolum-ust:has(> .bas-git) { align-items: center; }
@@ -5044,3 +5047,134 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) + 28px + 64px); }
 @media (min-width: 900px) { body.mb-top-var #icerik { padding-bottom: 104px; } }
 /* ==== /120/hareket ==== */
+
+/* ---------- Diyetisyen denetimi (17 Aralık): tabak modeli, öğün başına protein, besin çeşitliliği ---------- */
+.tabak-svg { flex: none; display: block; }
+.tabak-svg .tb-kenar { fill: rgb(var(--k-metin) / .04); stroke: rgb(var(--k-metin) / .12); stroke-width: 1.5; }
+.tabak-svg .tb-iz { opacity: .16; }
+.tabak-svg .tb-sebze { fill: var(--iyi); }
+.tabak-svg .tb-protein { fill: var(--protein); }
+.tabak-svg .tb-tahil { fill: var(--karb); }
+.tabak-svg .tb-dolu { transition: d .5s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .tabak-svg .tb-dolu { transition: none; } }
+
+.tabak-satir { display: flex; align-items: center; gap: var(--b-2); margin: var(--b-2) 0 2px; padding: 8px var(--b-3) 8px 10px; border-radius: var(--r-kucuk); background: rgb(var(--k-metin) / .05); font-size: var(--y-14); line-height: 1.35; color: var(--metin); }
+.tabak-satir.dengeli { color: var(--metin-2); }
+.tabak-satir .tabak-svg .tb-kenar { stroke-width: 1; }
+
+/* Tabağın dengesi: tek gerçek fotoğraf (img/tabak-modeli.webp). Tabağın altında yumuşak zemin gölgesi, kenarın dışında ince
+   halka; eksik yemek aynı fotoğrafın soluk kopyasıyla (gri ton %78, parlaklık 0,85), yemeğin kendi kenarından yumuşak maske. */
+.tbk-sor .tbk-soru { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; border-radius: 50%; background: rgb(var(--k-metin) / .08); color: var(--metin-2); font-size: 11px; font-weight: 700; }
+.tbk-sahne { display: grid; justify-items: center; gap: 12px; margin: 8px 0 14px; }
+.tbk-foto { position: relative; width: min(100%, 268px); aspect-ratio: 1; }
+.tbk-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.tbk-taban { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .42)) drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+:root[data-tema="acik"] .tbk-taban { filter: drop-shadow(0 10px 16px rgb(40 34 24 / .22)) drop-shadow(0 2px 3px rgb(40 34 24 / .16)); }
+.tbk-soluk { filter: grayscale(.78) brightness(.85); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.tbk-halka { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tbk-b { --tk-r: var(--iyi); }
+.tbk-b.tbk-protein { --tk-r: var(--protein); }
+.tbk-b.tbk-tahil { --tk-r: var(--karb); }
+.tbk-iz, .tbk-dolum { fill: none; stroke-linecap: round; }
+.tbk-iz { stroke: rgb(var(--k-metin) / .12); stroke-width: 1.1; }
+.tbk-dolum { stroke: var(--tk-r); stroke-width: 1.5; }
+.tbk-etiketler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.tbk-etiket { display: grid; justify-items: center; gap: 1px; min-width: 0; text-align: center; --tk-r: var(--iyi); }
+.tbk-etiket.tbk-protein { --tk-r: var(--protein); }
+.tbk-etiket.tbk-tahil { --tk-r: var(--karb); }
+.tbk-ad { display: inline-flex; align-items: center; gap: 5px; font-size: var(--y-12); font-weight: 600; color: var(--metin-2); }
+.tbk-ad::before { content: ''; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; background: var(--tk-r); }
+.tbk-etiket.eksik .tbk-ad::before { background: none; border: 1.5px solid var(--tk-r); }
+.tbk-etiket b { font-size: 1.375rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--metin); }
+.tbk-etiket.eksik b { color: var(--metin-2); }
+.tbk-etiket small { font-size: var(--y-12); color: var(--metin-2); line-height: 1.25; }
+.tbk-etiket small.tbk-fazla { color: var(--uyari); font-weight: 600; }
+.tabak-kart.bos .tk-oneri { text-align: center; }
+@media (max-width: 380px) { .tbk-foto { width: min(100%, 236px); } .tbk-etiket b { font-size: 1.1875rem; } }
+.tk-satirlar { min-width: 0; display: grid; gap: 12px; }
+.tk-satir { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; column-gap: 8px; row-gap: 5px; font-size: var(--y-14); }
+.tk-satir .esnek { color: var(--metin-2); min-width: 0; }
+.tk-satir b { font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-satir b small { font-size: .75rem; font-weight: 500; color: var(--metin-2); margin-left: 1px; }
+.tk-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--tk-renk); }
+.tk-cubuk { grid-column: 1 / -1; display: block; height: 5px; border-radius: 3px; background: rgb(var(--k-metin) / .08); overflow: hidden; }
+.tk-cubuk > i { display: block; height: 100%; border-radius: inherit; background: var(--tk-renk); }
+.tk-satir.sebze { --tk-renk: var(--iyi); }
+.tk-satir.lif { --tk-renk: color-mix(in srgb, var(--iyi) 55%, var(--su)); }
+.tk-satir.dengeli { --tk-renk: var(--protein); }
+.tb-l::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; vertical-align: 0; }
+.tb-l.sebze::before { background: var(--iyi); }
+.tb-l.protein::before { background: var(--protein); }
+.tb-l.tahil::before { background: var(--karb); }
+.tk-oneri { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgb(var(--k-metin) / .08); font-size: var(--y-14); line-height: 1.4; color: var(--metin); }
+
+.protein-kart .pd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+.pd-sutun { display: grid; justify-items: center; gap: 6px; }
+.pd-deger { font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pd-deger small { font-size: .6875rem; font-weight: 500; color: var(--metin-2); margin-left: 1px; }
+.pd-kutu { position: relative; width: 100%; max-width: 54px; height: 64px; border-radius: 10px; background: rgb(var(--k-metin) / .06); overflow: hidden; }
+.pd-dolu { position: absolute; inset: auto 0 0; border-radius: 10px 10px 0 0; background: var(--protein-dolgu, var(--protein)); }
+.pd-sutun.dusuk .pd-dolu { background: color-mix(in srgb, var(--protein) 45%, transparent); }
+.pd-pay { position: absolute; left: 6px; right: 6px; height: 0; border-top: 2px dashed rgb(var(--k-metin) / .55); }
+.pd-ad { font-size: var(--y-12); color: var(--metin-2); }
+
+.cesit-kart .ces-sayi { font-size: var(--y-14); color: var(--metin-2); }
+.cesit-kart .ces-sayi b { font-size: 1.0625rem; font-weight: 650; color: var(--metin); }
+.ces-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.ces-grup { display: grid; gap: 2px; padding: 9px 10px; border-radius: 14px; background: rgb(var(--k-metin) / .04); border: 1px dashed rgb(var(--k-metin) / .16); min-width: 0; }
+.ces-grup b { font-size: .8125rem; font-weight: 600; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ces-gun { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 3px; }
+.ces-gun i { height: 4px; border-radius: 2px; background: rgb(var(--k-metin) / .12); }
+.ces-gun i.d { background: var(--iyi); }
+.ces-grup.var { background: color-mix(in srgb, var(--iyi) 12%, transparent); border: 1px solid color-mix(in srgb, var(--iyi) 30%, transparent); }
+.ces-grup.var b { color: var(--metin); }
+.uyku-tarti-kart { --ut-yeterli: color-mix(in srgb, var(--su) 62%, var(--protein)); --ut-kisa: var(--uyari); }
+.ut-ort { font-size: var(--y-14); color: var(--metin-2); }
+.ut-ort b { font-size: 1.0625rem; font-weight: 650; color: var(--metin); font-variant-numeric: tabular-nums; }
+.ut-cubuklar { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: 5px; height: 76px; margin-top: 10px; padding-bottom: 1px; border-bottom: 1px solid rgb(var(--k-metin) / .1); }
+.ut-cubuklar::after { content: ''; position: absolute; left: 0; right: 0; bottom: var(--ut-cizgi); border-top: 1.5px dashed rgb(var(--k-metin) / .4); pointer-events: none; }
+.ut-cubuklar i { display: block; min-height: 4px; border-radius: 6px 6px 2px 2px; background: var(--ut-yeterli); opacity: .85; }
+.ut-cubuklar i.kisa { background: var(--ut-kisa); }
+.ut-cubuklar i.tartili { opacity: 1; box-shadow: inset 0 3px 0 rgb(255 255 255 / .28); }
+.ut-kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.ut-kutu { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ut-yeterli) 12%, transparent); }
+.ut-kutu.kisa { background: color-mix(in srgb, var(--ut-kisa) 13%, transparent); }
+.ut-kutu span { font-size: var(--y-12); color: var(--metin-2); }
+.ut-kutu b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ut-kutu b small { font-size: .8125rem; font-weight: 500; color: var(--metin-2); }
+.ut-kutu > small { font-size: var(--y-12); color: var(--metin-2); }
+
+/* ---------- Detay cilası (17 Aralık, tools/detay-tarama.mjs): kontrast ----------
+   Küçük yazıda WCAG AA (4,5:1). Ölçülen önce değerleri yorumda; renk rolleri aynı, yalnız yazı tonu koyulaştı. */
+/* Koç kartı seviye yazısı Gün'de açık maviydi (2,45) ve sağlık kartında açık mercandı (2,23) */
+:root[data-tema="acik"] .koc-kart .kk-seviye, :root[data-tema="acik"] .hk-seviye { color: #3A56C4; }
+:root[data-tema="acik"] .kk-saglik .kk-seviye, :root[data-tema="acik"] .kk-saglik .hk-seviye { color: #B54A1F; }
+:root[data-tema="acik"] .koc-kart.guvenlik .kk-seviye { color: var(--risk-metin); } /* güvenlik kartı: uygulamanın risk yazı rengi */
+/* Yedek durumu "Güvende" Gün'de açık yeşildi (1,99) */
+:root[data-tema="acik"] .kk-durum { color: #1B7F4B; }
+/* Grafik durum yazısı "Hedefte" Gün'de #1F9D5C (3,48); turuncu ve mercan yazının koyulaştığı gibi yeşil de koyulaşır */
+:root[data-tema="acik"] { --g-aralik-yazi: #1B7F4B; }
+/* Yardım düğmesi "?" Gün'de 4,16 */
+:root[data-tema="acik"] .soru { color: var(--metin); }
+/* Planım aşamaları: şimdiki aşamanın numarası mercan üstünde beyaz (2,6); numara zemini koyu mercan */
+.pl-asama.simdi .pl-asama-no { background: #C9472B; }
+.pl-asama-no { color: var(--metin); }
+/* Ölçüm manken paneli: "son ölçüden" yeşil hapta Gece'de 4,30, değer Gün'de 4,03 */
+.md-fark.iyi small, .md-fark.artti small { color: inherit; opacity: .85; }
+:root[data-tema="acik"] .md-fark.iyi { color: #14724A; }
+/* Öğün kartındaki şablon çipi ("Her zamanki kahvaltım") Gün'de mor yazı 3,84; koyu mor */
+:root[data-tema="acik"] .ogun-kart .hizli-cip.sablon b { color: #6D3FD9; }
+/* ---------- Detay cilası: uzun başlık ----------
+   Liste satırı başlığı tek satırda "…" ile kesiliyordu: 360 px'te "Süzme yoğurt (yağsız / pro…", "Pazartesi özetimi paylaşmak
+   is…", "Protein seni tok tutar, kas…". Artık iki satıra kadar kırılır; ancak ondan uzunsa "…" görünür. */
+.liste-ogesi .esnek b:not(.ad-ekli) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: break-word; }
+/* ---------- Detay cilası: dokunma hedefleri (en az 44 × 44 px; görsel boyut aynı) ----------
+   Ölçüm (tools/detay-tarama.mjs): kapat 32 × 32, dönem hapı 32 px yüksek, "Değerler" 36, "Nasıl?" 38 px geniş, kutu eylemi
+   34–36, ikon düğmesi 36–40, görev metni 40, plan simgesi 39 px geniş, "Dünkü" hapı ve rozet satırı 32. Yukarıdaki (998.
+   satır) ortak kalıba katılırlar. */
+.kk-x, .g-hap, .g-degerler, .hikaye-bag, .kutu-eylem, .ikon-dugme, .gs-metin, .ps-g, .tekrar-dugme, .bb-neden { position: relative; }
+.tekrar-dugme::before, .bb-neden::before, .kk-x::before, .g-hap::before, .g-degerler::before, .hikaye-bag::before, .kutu-eylem:not(.kutu-su .kutu-alt .kutu-eylem)::before, .ikon-dugme::before, .gs-metin::before, .ps-g::before {
+  content: ''; position: absolute;
+  top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+}

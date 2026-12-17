@@ -53,6 +53,7 @@ const DOSYALAR = [
   './js/oneri.js',
   './js/program.js',
   './js/menuler.js',
+  './js/beslenmeKalite.js', './js/uykuTarti.js', // Diyetisyen denetimi: tabak modeli, protein dağılımı, çeşitlilik
   './js/kocKarti.js',
   './js/rozet.js',
   './js/tur.js',

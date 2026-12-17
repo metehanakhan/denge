@@ -51,6 +51,8 @@ export function veriGunu(a = anahtar(), s = store.get()) {
 
 // Haftalık içgörü: en az 7 günlük veriyle görünür, öncesinde null.
 export function haftalikIcgoru(a = anahtar()) {
+  // Diyetisyen denetimi P1-1: hamilelik ve emzirmede ara öğün gereklidir; "Neden yedin?" ve "plan yaz" daveti yapılmaz
+  if (kayitModu(store.get().profil)) return null;
   if (veriGunu(a) < ICGORU_GUN) return null;
   const kalemler = [];
   for (let i = 0; i < 7; i++) {
@@ -281,7 +283,10 @@ export function plato(bugun = anahtar(), s = store.get()) {
   if (s.platoGizli && gunFarki(s.platoGizli, bugun) < 7) return null;
   return { degisim, gun, egim };
 }
+// Diyetisyen denetimi P2-1: önce suçlamayan iki kontrol (mezura, kadında adet dönemi), sonra kayıt alışkanlıkları
 export const PLATO_LISTESI = [
+  { id: 'olcu', ad: 'Mezura', metin: 'Bel ölçün inceliyorsa yağ gidiyor demektir; tartı bir süre su yüzünden durabilir. Son ölçünle karşılaştır.' },
+  { id: 'regl', ad: 'Adet dönemi', kadin: true, metin: 'Adetten önceki günlerde vücut su tutar; tartı 1–2 kg oynayabilir ve birkaç günde geri gelir.' },
   { id: 'kayit', ad: 'Kayıt doğruluğu', metin: 'Yediklerinin hepsini yazıyor musun? Tadımlar, çay şekeri, ikramlar sayılır. Porsiyonları birkaç gün tartıyla kontrol et.' },
   { id: 'yag', ad: 'Yağ ve sos', metin: 'Tencereye, salataya, kahvaltıya giren yağ ve soslar en sık atlanan kalorilerdir. 1 yemek kaşığı yağ ≈ 120 kcal.' },
   { id: 'haftasonu', ad: 'Hafta sonu', metin: 'Hafta içi açık verip hafta sonu kapatmak kolaydır. Haftalık bütçeye bak.' },

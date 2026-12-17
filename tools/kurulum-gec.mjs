@@ -27,7 +27,8 @@ export async function kurulumuGec({ js, bekle }, d = {}) {
     else if (e === 'yas') { await girdi('#k-yas', deger.yas); await tikla('[data-ileri]'); }
     else if (e === 'boy') { sonuc.cetvel.boy = await kaydir(deger.boy); await tikla('[data-ileri]'); }
     else if (e === 'kilo') { sonuc.cetvel.kilo = await kaydir(deger.kilo); await tikla('[data-ileri]'); }
-    else if (e === 'hedef') { await girdi('#k-hedef', deger.hedef); await tikla('[data-ileri]'); }
+    // Diyetisyen denetimi P0-1: kilo BKİ 18,5 sınırındaysa hedef ekranında cetvel yok (hedef = kilonu korumak)
+    else if (e === 'hedef') { if (await js('return !!document.querySelector("#k-hedef")')) await girdi('#k-hedef', deger.hedef); await tikla('[data-ileri]'); }
     else if (e === 'gun') await secVeDevam(`[data-akt="${deger.akt}"]`, e);
     else if (e === 'saglik') { if (deger.saglik?.length) { for (const x of deger.saglik) await tikla(`[data-saglik="${x}"]`); await tikla('[data-ileri]'); } else await secVeDevam('[data-saglik-yok]', e); }
     else if (e === 'hiz') await secVeDevam(`[data-hiz="${deger.hiz}"]`, e);
