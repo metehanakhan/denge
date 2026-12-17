@@ -2,8 +2,8 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **3933** ürün; **1653** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.10 MB.
-- Raftaki 4196 ürünün **3402** tanesi değerleriyle manifestte: **%81.1** (hedef %80).
+- Manifestte **4158** ürün; **1699** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.25 MB.
+- Raftaki 4495 ürünün **3658** tanesi değerleriyle manifestte: **%81.4** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -39,7 +39,8 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Kahve (Türk, filtre, kapsül, çekirdek) | 193 | 2 | 0 | 66 | 5 | 120 | %38 |
 | Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
 | Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
-| **Toplam** | 4196 | 795 | 91 | 2467 | 49 | 794 | %81 |
+| Peynir | 299 | 50 | 7 | 199 | 0 | 43 | %86 |
+| **Toplam** | 4495 | 845 | 98 | 2666 | 49 | 837 | %81 |
 
 ## Manifestteki ürünler (kategori başına)
 
@@ -78,13 +79,14 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Süt ve bitkisel süt | 15 | 15 |
 | Diğer atıştırmalık | 20 | 18 |
 | Bakliyat, makarna ve pirinç | 30 | 30 |
-| Labne, lor ve krem peynir | 58 | 26 |
+| Labne, lor ve krem peynir | 57 | 25 |
+| Peynir | 226 | 47 |
 
 ## Bulunamayanlar
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 411, etiket-tutarsiz 210, tablo-eksik 115, off-eksik 38, off-tutarsiz 20.
+Özet: tablo-yok 428, etiket-tutarsiz 222, tablo-eksik 126, off-eksik 41, off-tutarsiz 20.
 
 ### Bar (18)
 
@@ -963,6 +965,52 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - Milgo Taze Sarımsak & Kekikli Sürülebilir Peynir 180 G (off-eksik)
 - Torku Krempare Tam Yağlı Sürülebilir Taze Peynir 180 G (tablo-eksik)
 - Zanetti Tam Yağlı Taze Krem Peyniri 150 G (etiket-tutarsiz)
+
+### Peynir (43)
+
+- Anadolumdan Boğatepe Gravyer Peyniri 200 G (tablo-eksik)
+- Anadolumdan Kargı Tulum Peyniri 200 G (tablo-eksik)
+- Anadolumdan Malkara Eski Kaşar Peyniri 200 G (tablo-eksik)
+- Anadolumdan Tam Yağlı Olgunlaştırılmış Bergama Tulum Peyniri 200 G (tablo-eksik)
+- Ariste 1 Dilim Peynir 50 G (off-eksik)
+- Ariste Klasik İnek Peyniri Kg (tablo-eksik)
+- Ariste Peynir Tabağı 450 G (etiket-tutarsiz)
+- Baltalı %100 Keçi Kaşar Peyniri 300 G (tablo-yok)
+- Bergaz Ezine Peyniri Kg (tablo-eksik)
+- Blue Heaven Danish Blue Cheese 225 G (tablo-yok)
+- Cebel Taze Peynir Çörekotlu (Bidon) 400G (etiket-tutarsiz)
+- Cebir Az Yağlı Baharatlı Taze Sade Sürk Peyniri 235 G (etiket-tutarsiz)
+- Cebir Az Yağlı Baharatlı Vakumlu sürk Peyniri 300 G (etiket-tutarsiz)
+- CİBUS Grana Padano Peyniri 200 G (off-eksik)
+- CİBUS Reggiano Parmesan Peyniri 200 G (tablo-yok)
+- Edirne Yardımcı Tam Yağlı Beyaz Peynir 350G (İnek) (etiket-tutarsiz)
+- Edirne Yardımcı Tam Yağlı Beyaz Peynir 600G (İnek) (etiket-tutarsiz)
+- Enka Kahvaltı Seti (tablo-yok)
+- Güneydoğu Yarım Yağlı Örgü Peyniri Kg (tablo-yok)
+- Güngör Ersoylar İsli Saçaklı Peynir 200 G (tablo-eksik)
+- H.Ö.444 Olgunlaştırılmış Tam Yağlı Beyaz Peynir 350 G (tablo-eksik)
+- H.Ö.444 Olgunlaştırılmış Tam Yağlı Ezine Beyaz Peynir 350 G (tablo-eksik)
+- Kerrygold Tam Yağlı Olgunlaştırılmış Cheddar 200 G (etiket-tutarsiz)
+- Kırıtaklar İzmir Tulumu Kg (tablo-yok)
+- Lente Edam 200 G (tablo-yok)
+- Lente Gouda Kimyonlu 200 G (tablo-yok)
+- Lente Gouda Sade 200 G (tablo-yok)
+- Lente İsli Çerkez Peyniri Cevizli Kg (tablo-yok)
+- Madalı Keçi Beyaz Peynir 250 G (tablo-yok)
+- Madalı Keçi Sade Tulum Peyniri 250 G (tablo-yok)
+- Madalı Keçi Sade Çerkes Peyniri 250 G (tablo-yok)
+- Meriç Hellim Peyniri 225 G (off-eksik)
+- Migros Ekstra Tam Yağlı Taze Dil Peyniri 250 G (etiket-tutarsiz)
+- Migros Yarım Yağlı Olgunlaştırılmış Tulum Peynir 300 G (etiket-tutarsiz)
+- Orijin Biberli Ekşimik (Balkan) 220 G (etiket-tutarsiz)
+- Orvital Organik Tam Yağlı Taze Kaşar Peyniri 400 G (etiket-tutarsiz)
+- Taciroğlu Tam Yağlı Taze Dil Peyniri 180 G (tablo-eksik)
+- Trakya Çiftliği Maasdam Yarım Yağlı Taze Peyniri 350 G (tablo-yok)
+- Trakya Çiftliği Mascarpone 350 G (etiket-tutarsiz)
+- Trakya Çiftliği Mavi Damarlı Yarım Yağlı Rokfor Peyniri 100 G (tablo-yok)
+- Vega Mancha Manchego 200 G (tablo-yok)
+- Ünal Dilimli Klasik Beyaz Peynir 450 G (tablo-eksik)
+- Ünal Trakya Klasik Beyaz Peynir 600 G (tablo-yok)
 
 ## Notlar
 
