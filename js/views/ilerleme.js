@@ -223,7 +223,8 @@ export function render(kok) {
   // Sıra 0b (H2): hamilelikte bel değişimi ilerleme ölçütü değil; kayıt modunda bel satırı yok
   const fz = formZamani(s);
   const nd = nabizDususu(s, bugun);
-  const nsvSatir = (ad, ilk, son, fark, birim, iyi) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${ondalik(ilk)} – ${ondalik(son)} ${birim}</span></span><span class="sag-deger ${iyi ? 'iyi' : iyi === false ? 'uyari' : ''}">${isaretli(fark)}${birim ? `<span class="birim">${birim}</span>` : ''}</span></div>`;
+  // Metin standardı (18 Aralık): satırda yalnız değişim; ilk ve son değer ipucunda (title)
+  const nsvSatir = (ad, ilk, son, fark, birim, iyi) => `<div class="liste-ogesi" title="${esc(`${ondalik(ilk)} – ${ondalik(son)} ${birim}`)}"><span class="esnek"><b>${ad}</b></span><span class="sag-deger ${iyi ? 'iyi' : iyi === false ? 'uyari' : ''}">${isaretli(fark)}${birim ? `<span class="birim">${birim}</span>` : ''}</span></div>`;
   // K8: önce NSV_KISA satır (en son form testi), tamamı "Tümü" ile
   // Z2 (Sıra 0 kuralı): kayıt modunda bel ölçütü yok; hamilelikte bel büyümesi beklenir, "iyi / uyarı" rengi yanlış olur
   // Metin standardı (18 Aralık): bel satırı aynı sekmedeki "İlk ölçümden bu yana" kartında; burada tekrar edilmez

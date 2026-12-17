@@ -148,7 +148,7 @@ export function render(kok) {
             ${mezura({ deger: v, hedef: h, yazi: false, birim: 'g ' + ad.toLocaleLowerCase('tr'), konu })}</div>`).join('')}
       </div>
       ${kayit ? '' : (() => { const ht = haftalikTakas(tarih); return ht.kcal > 0 ? `<p class="takas-ozet">${ikon('yaprak', 'k')} Bu hafta takaslarla ${sayi(ht.kcal)} kcal kazandın</p>` : ''; })()}
-      <p class="oo-alt">Lif <b>${sayi(t.l)}</b> / ${pl.lif} g, sodyum <b>${sayi(t.s)}</b> / ${sayi(pl.sodyum)} mg</p>
+      <p class="oo-alt">Lif <b>${sayi(t.l)}</b> / ${pl.lif} g${t.s > pl.sodyum * 0.8 ? `, sodyum <b>${sayi(t.s)}</b> / ${sayi(pl.sodyum)} mg` : ''}</p>${/* metin standardı: sodyum yalnız sınıra yaklaşınca */ ''}
       ${!ogrenme && hb.gunSay ? `
         <div class="haftalik-butce">
           <div class="satir arasi"><span class="ikincil kucuk">${hb.programHaftasi ? `${hb.programHaftasi}. hafta` : 'Bu hafta'} (${hb.gunSay} gün kayıt)</span><b>${sayi(hb.yenen)} / ${sayi(hb.butce)} kcal</b></div>

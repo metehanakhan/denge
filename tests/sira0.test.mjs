@@ -275,7 +275,8 @@ test('0b H2: Ölçüm\'de vücut kompozisyonu ve bel hedefleri yok, tek satır; 
   assert.match(v, /const OLCUT_KAYIT = `<section[^`]*data-olcut-kayit>[^`]*\$\{KAYIT\.olcut\}/);
   const i = oku('views/ilerleme.js');
   assert.match(i, /const olcuKart = kayit \? '' : ayrintiKart\('olcu'/);
-  assert.match(i, /const belFark = !kayit && /);
+  // Metin standardı (18 Aralık): bel satırı "Kilo dışı ilerleme"den kalktı (aynı sekmede "İlk ölçümden bu yana"); kayıt modunda da yok
+  assert.doesNotMatch(i, /nsvSatir\('Bel'/);
   const o = oku('olcumModu.js');
   assert.match(o, /const bb = son\.bel && !kayit \?/);
   assert.match(o, /const yd = \(son\.bel \|\| son\.karin\) && !kayit \?/);

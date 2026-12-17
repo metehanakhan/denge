@@ -143,7 +143,7 @@ export function render(kok) {
         ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', '') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', '') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
-        ${satir('sorun', 'hakkinda', 'Sorun bildir', '')}`)}
+        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
         <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${soru('tibbi')}</p>
         <button class="dugme tehlike tam" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
@@ -271,7 +271,7 @@ function orucKart(s) {
     const son = o.gecmis?.[o.gecmis.length - 1];
     return `<section class="kart" data-oruc-kart>
       <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç</h2></div>
-      <p class="ikincil">İsteğe bağlı. <button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
+      <p class="ikincil"><button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
       <div class="cip-sira" style="margin-block:var(--b-3)">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
       <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
       ${son ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son oruç: ${ondalik(son.saat)} saat, ${tarihYaz(son.t, true)}</p>` : ''}
