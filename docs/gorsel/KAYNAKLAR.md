@@ -585,3 +585,59 @@ Markalı paketli ürünlerin (cips, çikolata, gofret, bisküvi, kek, dondurma, 
 - **Fotoğrafların yolu:** OFF'un görsel sunucusu (images.openfoodfacts.org) bu ağdan açılmadı; aynı ham yüklemeler OFF'un AWS açık veri kovasından (`openfoodfacts-images.s3.eu-west-3.amazonaws.com`) alındı. Fotoğrafların bir kısmı kardeş iş "ürün görselleri" aracıyla (`tools/urun-indir.py`, OFF'un seçili ön yüz kırpmasıyla, en uzun kenar 160 px) üretildi; kalanı `tools/urun-foto-hazirla.py` ile (ön yüz fotoğrafı beyaz zemine ortalandı, 160×160 px). İkisinde de içerik değiştirilmedi, yalnız kırpma, küçültme ve WebP sıkıştırma var.
 - **Önbellek:** `sw.js` ürün fotoğraflarını önceden indirmez; ilk görüldüğünde yemek fotoğraflarıyla aynı kalıcı önbelleğe (`kiloa-yemek-1`) alır, sonra internetsiz açılır. Listede `loading="lazy"`.
 - Etiket değerleri üretici tarafından değiştirilebilir; uygulamadaki değer indirme tarihindeki OFF kaydıdır.
+
+## Temsilî paylaşım, ikinci dalga (17 Aralık 2026)
+
+Salatalar, yemekler, tatlılar ve kafe zinciri ürünleri. Kural aynı: birebir fotoğrafı olmayan kayıt, görünüşü yakın genel bir yemeğin
+fotoğrafını "temsilî" etiketle paylaşır; künye o fotoğrafın satırındadır (yeni indirme yok). Kafe zincirlerinin (Starbucks, Kahve Dünyası,
+Simit Sarayı, Gloria Jean's, Caribou, Espressolab, Mado) fotoğrafları kullanılmaz; zincir ürünü genel benzer yemeğin fotoğrafını gösterir,
+benzeri yoksa kategori simgesi kalır. Benzeri olmayan yeni kayıtlarda da (magnolia çeşitleri, bowl'lar, dünya mutfağı) kategori simgesi var.
+
+| Paylaşılan fotoğraf | Kayıtlar |
+|---|---|
+| `acma` | `simit-sarayi-acma` |
+| `akdeniz-salatasi` | `akdeniz-salatasi-sossuz`, `yunan-salatasi`, `yunan-salatasi-sossuz` |
+| `avokadolu-salata` | `avokadolu-salata-sossuz` |
+| `baklava` | `fistikli-baklava`, `kuru-baklava`, `havuc-dilimi-baklava`, `mado-fistikli-baklava` |
+| `bulgur-pilavi` | `domatesli-bulgur`, `meyhane-pilavi` |
+| `cheesecake` | `cheesecake-limonlu`, `cheesecake-frambuazli`, `cheesecake-lotus`, `cheesecake-cikolatali`, `cheesecake-yaban-mersinli`, `starbucks-cheesecake`, `kahve-dunyasi-lotus-cheesecake`, `kahve-dunyasi-san-sebastian`, `simit-sarayi-cheesecake`, `gloria-jeans-cheesecake`, `gloria-jeans-cheesecake-limonlu`, `caribou-cheesecake-frambuazli`, `espressolab-san-sebastian` |
+| `coban-salata` | `coban-salata-sossuz` |
+| `dondurma` | `sundae`, `mado-kaymakli-dondurma` |
+| `et-sote` | `sac-kavurma` |
+| `gavurdagi-salatasi` | `gavurdagi-salatasi-sossuz` |
+| `gozleme-peynirli` | `gozleme-kiymali` |
+| `hamsi-tava` | `istavrit-tava` |
+| `irmik-helvasi` | `dondurmali-irmik-helvasi`, `mado-dondurmali-irmik-helvasi` |
+| `ispanakli-borek` | `kol-boregi-ispanakli` |
+| `kadayif` | `kadayif-dolmasi`, `dondurmali-kadayif` |
+| `kek` | `starbucks-havuclu-kek`, `starbucks-limonlu-kek`, `starbucks-banana-bread`, `gloria-jeans-havuclu-kek`, `caribou-havuclu-kek`, `caribou-banana-bread` |
+| `kinoa-salatasi` | `kinoa-salatasi-sossuz` |
+| `kisir` | `tabule` |
+| `kunefe` | `mado-kunefe` |
+| `kurabiye` | `starbucks-cookie`, `kahve-dunyasi-cookie`, `gloria-jeans-cookie`, `caribou-cookie`, `espressolab-cookie` |
+| `kuzu-sis` | `cag-kebabi`, `cop-sis` |
+| `levrek-izgara` | `lufer-izgara` |
+| `makarna-salatasi` | `makarna-salatasi-yogurtlu` |
+| `mevsim-salata` | `marul-salatasi` |
+| `musakka` | `kabak-musakka` |
+| `nohut-salatasi` | `nohut-salatasi-sossuz` |
+| `patates-salatasi` | `patates-salatasi-mayonezli` |
+| `piyaz` | `piyaz-tahinli` |
+| `pizza-karisik` | `pizza-pepperoni` |
+| `pogaca-sade` | `simit-sarayi-pogaca-kasarli`, `simit-sarayi-pogaca-patatesli` |
+| `profiterol` | `simit-sarayi-profiterol`, `mado-profiterol` |
+| `roka-salatasi` | `roka-parmesan-salatasi`, `roka-parmesan-sossuz` |
+| `sezar-salata` | `sezar-salata-tavuksuz`, `sezar-salata-sossuz` |
+| `simit` | `simit-sarayi-simit` |
+| `su-boregi` | `simit-sarayi-su-boregi` |
+| `sutlac` | `simit-sarayi-sutlac`, `mado-sutlac` |
+| `tavuk-but-izgara` | `firin-tavuk-baget` |
+| `tavuklu-salata` | `tavuklu-salata-sossuz` |
+| `ton-balikli-salata` | `ton-balikli-salata-sossuz` |
+| `tost-karisik` | `kahve-dunyasi-tost-kasarli` |
+| `trilece` | `karamelli-trilece`, `cikolatali-trilece` |
+| `waffle` | `dondurmali-waffle` |
+| `yesil-mercimek-salatasi` | `mercimek-salatasi-sossuz` |
+
+Besin değerleri: USDA FoodData Central (SR Legacy / FNDDS) benzer kayıtları ve TürKomp; yoksa tarifin malzemelerinden hesap. Kafe zinciri
+ürünlerinde zincirlerin yayımladığı tablolar bu turda taranmadı; değerler benzer tarif ortalaması ve tipik dilim gramajı, arayüzde "yaklaşık" yazar.

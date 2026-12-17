@@ -38,6 +38,8 @@ function aramaDizini() {
           temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(markaAd)) : null };
       }),
     };
+    // Markasız kayıtların ad sözleri ("pasta", "kurabiye"): marka öneki sayılmaz ("pasta" Pastamilan'ı öne almaz)
+    dizin.genel = new Set(dizin.liste.filter((x) => !x.marka).flatMap((x) => x.ana));
   }
   return dizin.liste;
 }
@@ -74,7 +76,7 @@ export function ara(sorgu, sinir = 80) {
     let puan = 0;
     for (const k of kelimeler) puan += sozPuani(k, x);
     // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
-    const markaEs = x.marka && kelimeler.some((k) => x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k))));
+    const markaEs = x.marka && kelimeler.some((k) => x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k) && !dizin.genel.has(k))));
     if (!x.marka || markaEs) {
       if (x.ad.startsWith(tum)) puan += 4;
       else if (x.ad.startsWith(kelimeler[0])) puan += 2;
@@ -94,6 +96,8 @@ export function ara(sorgu, sinir = 80) {
 export const urunFoto = (b) => `img/urun/${b.barkod}.webp`;
 export const OFF_ATIF = 'Fotoğraf ve besin değeri: Open Food Facts katkıcıları, CC BY-SA 3.0 / ODbL';
 export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODbL';
+// Kafe zinciri ürünleri (yk): zincirin yayımlanmış tablosu yok, değerler benzer tariflerin ortalaması
+export const YAKLASIK_NOT = 'Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması';
 
 function varsayilanPorsiyon(b) {
   return b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 };
@@ -505,7 +509,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       </div>
       <div class="por-makro" data-por-makro></div>
       <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
-      ${besin.marka ? `<p class="por-atif">${besin.foto ? OFF_ATIF : OFF_ATIF_VERI}</p>` : ''}
+      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif">${besin.foto ? OFF_ATIF : OFF_ATIF_VERI}</p>` : ''}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}
       <div class="alan por-miktar"><span class="etiket" data-miktar-etiket>Miktar</span>

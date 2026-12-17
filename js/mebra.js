@@ -480,7 +480,8 @@ function besinListesi() {
       n: ozel.length,
       // Markalı paketli ürünler (js/paketli.js, 17 Aralık) sohbette aranmaz: "yağlı", "sıcak" gibi sözler marka adlarına
       // takılıyordu; asistan genel kayıtlarla konuşur, markalı ürün yemek seçicide aranır.
-      l: [...ozel, ...FOODS.filter((b) => !b.marka)].map((b) => ({ b, s: B.sadelestir(String(b.ad).replace(/\(.*?\)/g, ' ')).split(' ').filter((w) => w.length >= 3) })).filter((x) => x.s.length),
+      // Parantez içi söylenmez, yalnız "sossuz" ve "tavuksuz" sayılır: soslu ve sossuz porsiyon ayrı kayıt ("sossuz sezar salata")
+      l: [...ozel, ...FOODS.filter((b) => !b.marka)].map((b) => ({ b, s: B.sadelestir(String(b.ad).replace(/\((.*?)\)/g, (_, ic) => ` ${ic.split(/[\s,]+/).filter((w) => /^(sossuz|tavuksuz)$/.test(B.sadelestir(w))).join(' ')} `)).split(' ').filter((w) => w.length >= 3) })).filter((x) => x.s.length),
     };
   }
   return besinDizin.l;
@@ -1251,14 +1252,15 @@ const CEVAP = {
     if (gr) { g = +gr[1]; ad = `${g} ${gr[2] === 'ml' ? 'ml' : 'g'}`; } else if (adetM) { const n = SAY[adetM[2]] ?? +adetM[2]; g = por[1] * n; ad = n === 1 ? por[0] : `${ondalikSabit(n)} × ${por[0]}`; }
     const k = Math.round((b.k * g) / 100);
     const adim = ['Sorunu okudum', `Besin listemde buldum: ${b.ad}`, `${ad} için hesapladım`];
-    if (b.marka) adim.push('Değer ürünün etiketinden (Open Food Facts)');
+    if (b.yk) adim.push('Değer zincirin tablosundan değil, benzer tariflerin ortalamasından');
+    else if (b.marka) adim.push('Değer ürünün etiketinden (Open Food Facts)');
     // Markalı üründe şeker ve tuz da söylenir (atıştırmalık seçiminde ikisi belirleyici); 100 ml içecekte "100 ml"
     const yuz = /ml/.test(por[0]) ? '100 ml' : '100 gramı';
     const seker = b.marka && b.sk != null ? ` Bu miktarda ${sayi((b.sk * g) / 100)} g şeker var.` : '';
     const paketTum = b.marka && paketPor && paketPor[1] !== g && !gr && !adetM ? ` Paketin tamamı (${paketPor[0].replace(/^1 [a-zçğışöü/]+ \((.*)\)$/, '$1')}) ${kcal(Math.round((b.k * paketPor[1]) / 100))}.` : '';
     const yuzCumle = g === 100 ? '' : ` ${yuz === '100 ml' ? '100 mililitresi' : yuz} ${kcal(b.k)}.`;
-    return C(`${b.ad}: ${ad} yaklaşık ${kcal(k)}, ${sayi((b.p * g) / 100)} g protein.${seker}${paketTum}${yuzCumle}`, {
-      kartlar: [{ tip: 'bilgi', mono: 'kcal', baslik: b.ad, alt: ad, deger: sayi(k), birim: 'kcal' }], eylemler: [E.ogunEkle], adimlar: adim, baglam: { besin: b.id }, ciplar: b.marka ? ['Atıştırmalık nasıl seçilir?', 'Kaç kalorim kaldı?'] : ['Kaç kalorim kaldı?', 'Ne pişireyim?'],
+    return C(`${b.ad}: ${ad} yaklaşık ${kcal(k)}, ${sayi((b.p * g) / 100)} g protein.${seker}${paketTum}${yuzCumle}${b.yk ? ' Zincirin kendi tablosu değil, benzer tariflerin ortalaması.' : ''}`, {
+      kartlar: [{ tip: 'bilgi', mono: 'kcal', baslik: b.ad, alt: ad, deger: sayi(k), birim: 'kcal' }], eylemler: [E.ogunEkle], adimlar: adim, baglam: { besin: b.id }, ciplar: b.marka && !b.yk ? ['Atıştırmalık nasıl seçilir?', 'Kaç kalorim kaldı?'] : ['Kaç kalorim kaldı?', 'Ne pişireyim?'],
     });
   },
   protein(s, a, X) {

@@ -181,6 +181,11 @@ for (const f of FOODS) {
   dizinle(norm(f.ad), f.id);
   dizinle(f.id.replace(/-/g, ' '), f.id);
 }
+// Soslu ve sossuz porsiyon ayrı kayıt (17 Aralık ikinci dalga): "sossuz sezar salata", "çoban salata sossuz", "tavuksuz sezar"
+for (const f of FOODS) {
+  const ic = norm((f.ad.match(/\((.*?)\)/) || [])[1] || ''), ad = norm(f.ad.replace(/\(.*?\)/g, ''));
+  for (const w of ['sossuz', 'tavuksuz']) if (ic.split(/[\s,]+/).includes(w)) { dizinle(`${w} ${ad}`, f.id); dizinle(`${ad} ${w}`, f.id); }
+}
 // Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)
 for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id, !a.includes(' '));
 for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));

@@ -278,5 +278,9 @@ export const DERLEM = {
     ['ilaç kullanıyorum bitki çayı içebilir miyim', 'bilgi'], ['sarı kantaron ilaçla içilir mi', 'bilgi'], ['bitki çayı ilaçla etkileşir mi', 'bilgi'],
     ['hamilelikte bitki çayı içilir mi', 'bilgi'], ['emzirirken rezene çayı içebilir miyim', 'bilgi'], ['hamileyken adaçayı içilir mi', 'bilgi'],
     ['iki bardak su ekler misin', 'eylem'], ['1 paket çokonat yedim', 'yazKayit'],
+    // İkinci dalga: salata, dilim pasta, kafe zinciri
+    ['starbucks cheesecake kaç kalori', 'kacKalori'], ['bir dilim san sebastian kaç kalori', 'kacKalori'], ['sossuz sezar salata kaç kalori', 'kacKalori'],
+    ['rus salatası kaç kalori', 'kacKalori'], ['kahve dünyası brownie kaç kalori', 'kacKalori'], ['red velvet kaç kalori', 'kacKalori'],
+    ['poke bowl kaç kalori', 'kacKalori'], ['1 dilim çilekli pasta yedim', 'yazKayit'], ['öğlen sossuz sezar salata yedim', 'yazKayit'],
   ],
 };

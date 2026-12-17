@@ -5,6 +5,12 @@
 //   marka     yemek seçicide "ülker" araması: listede 40 px ürün fotoğrafları
 //   kategori  yemek seçici, Kek & Kurabiye sekmesi (yeni kategori çipleri)
 //   lif       Öğünler gün özeti: lif toplamı ve hedef (kadında 25 g, erkekte 30 g; satır önceden vardı)
+//   salata    ikinci dalga: "sezar" araması, soslu ve sossuz porsiyon ayrı kayıt
+//   pasta     ikinci dalga: "pasta" araması, dilim pastalar (temsilî fotoğraf ya da kategori simgesi)
+//   zincir    "starbucks" araması: kafe zinciri ürünleri, markası satırda
+//   zincir-ayrinti  Starbucks cheesecake ayrıntısı: temsilî fotoğraf, "Yaklaşık değer" notu
+//   zincir-porsiyon Kahve Dünyası brownie porsiyon sayfası (fotoğrafsız): "Yaklaşık değer" notu
+// Yalnız bazı yerler: node tools/katalog-cekim.mjs salata pasta
 // Demo verisi (yapay), 390×844, Gece (koyu) ve Gün (açık): docs/tasarim/onay/katalog-<yer>-<gece|gun>.png
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -44,11 +50,16 @@ const YERLER = {
     await js(`document.querySelector('.ogun-ozet .oo-alt').scrollIntoView({ block: 'center' }); return 1;`);
     await bekle(500);
   },
+  async salata() { await ara('sezar'); },
+  async pasta() { await ara('pasta'); },
+  async zincir() { await ara('starbucks'); },
+  async 'zincir-ayrinti'() { await ara('starbucks cheesecake'); await js(`${sonSayfa}.querySelector('[data-besin="starbucks-cheesecake"]').click(); return 1;`); await bekle(1200); },
+  async 'zincir-porsiyon'() { await ara('kahve dünyası brownie'); await js(`${sonSayfa}.querySelector('[data-besin="kahve-dunyasi-brownie"]').click(); return 1;`); await bekle(1200); },
   async kategori() { await js(`${sonSayfa}.querySelector('[data-sekme="Kek & Kurabiye"]').scrollIntoView({ inline: 'center' }); ${sonSayfa}.querySelector('[data-sekme="Kek & Kurabiye"]').click(); return 1;`); await bekle(500); },
 };
 for (const tema of ['koyu', 'acik']) {
   const temaAd = tema === 'koyu' ? 'gece' : 'gun';
-  for (const [ad, ac] of Object.entries(YERLER)) {
+  for (const [ad, ac] of Object.entries(YERLER).filter(([a]) => !process.argv[2] || process.argv.slice(2).includes(a))) {
     await hazirla(tema);
     await ac();
     await resimBekle(); await bekle(300);

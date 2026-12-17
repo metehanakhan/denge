@@ -16,7 +16,7 @@ globalThis.navigator ??= {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {} }) };
 
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
-const { EK, PAKETLI, paketliYukle } = await import('../js/foods.js');
+const { EK, EK2, PAKETLI, paketliYukle } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { yogunluk } = await import('../js/calc.js');
 const kok = new URL('../', import.meta.url);
@@ -126,4 +126,31 @@ test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kc
     if (!ara(kisa, 400).includes(f)) hata.push(`${f.id}: "${kisa}" aranınca yok`);
   }
   assert.deepEqual(hata, []);
+});
+
+// İkinci dalga (17 Aralık): salatalar, yemekler, tatlılar, dilim pastalar, kafe zincirleri. Her kayıt adıyla, arama
+// sözcüğüyle (Türkçe karaktersiz, İngilizce ad) ve zincirde marka adıyla bulunur; kcal, lif ve şeker dolu.
+test('ikinci dalga: her yeni kayıt aramada çıkar; kcal, lif ve şeker dolu; zincir ürünü yaklaşık', () => {
+  assert.ok(EK2.length >= 250, `yeni kayıt ${EK2.length}`);
+  const hata = [];
+  for (const f of EK2) {
+    if (!(f.k > 0)) hata.push(`${f.id}: kcal yok`);
+    if (typeof f.l !== 'number') hata.push(`${f.id}: lif yok`);
+    if (typeof f.sk !== 'number') hata.push(`${f.id}: şeker yok`);
+    if (!ara(f.ad, 200).includes(f)) hata.push(`${f.id}: adıyla aranınca yok`);
+    if (!f.arama) hata.push(`${f.id}: arama sözü yok`);
+    else if (!ara(f.arama.split(' ').slice(0, 2).join(' '), 400).includes(f)) hata.push(`${f.id}: "${f.arama}" aranınca yok`);
+    if (f.marka) {
+      if (!f.yk) hata.push(`${f.id}: zincir ürünü yaklaşık işaretli değil`);
+      if (!ara(`${f.marka} ${f.ad.slice(f.marka.length).trim().split(' ')[0]}`, 400).includes(f)) hata.push(`${f.id}: marka ile aranınca yok`);
+    }
+  }
+  assert.deepEqual(hata, []);
+  // Türkçe karakter, yazım çeşidi ve İngilizce ad
+  for (const [sorgu, id] of [['çizkek lotus', 'cheesecake-lotus'], ['cheesecake limonlu', 'cheesecake-limonlu'], ['red velvet', 'red-velvet'],
+    ['sezar salata sossuz', 'sezar-salata-sossuz'], ['caesar tavuksuz', 'sezar-salata-tavuksuz'], ['poke bowl somon', 'somonlu-poke-bowl'],
+    ['rus salatasi', 'rus-salatasi'], ['starbucks cheesecake', 'starbucks-cheesecake'], ['kahve dunyasi san sebastian', 'kahve-dunyasi-san-sebastian'],
+    ['fıstıklı baklava', 'fistikli-baklava'], ['hellim salata', 'hellimli-salata'], ['frambuazlı pasta', 'frambuazli-pasta']]) {
+    assert.ok(ara(sorgu, 5).some((b) => b.id === id), `${sorgu} → ${id}: ${ara(sorgu, 5).map((b) => b.id)}`);
+  }
 });
