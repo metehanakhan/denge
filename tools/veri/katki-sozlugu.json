@@ -96,6 +96,22 @@
    "tatlandirici": null,
    "palmKaynakli": null
   },
+  "E120": {
+   "ad": "Karmin",
+   "adKaynak": "ceviri",
+   "islev": [
+    "renklendirici"
+   ],
+   "aciklama": "Karmin, gıdalarda renklendirici olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2015-11-18",
+    "kaynak": "http://dx.doi.org/10.2903/j.efsa.2015.4288",
+    "asiriAlimRiski": null
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
   "E129": {
    "ad": "Allura kırmızısı AC",
    "adKaynak": "ceviri",
@@ -525,6 +541,22 @@
    "tatlandirici": null,
    "palmKaynakli": null
   },
+  "E250": {
+   "ad": "Sodyum nitrit",
+   "adKaynak": "off-tr",
+   "islev": [
+    "koruyucu"
+   ],
+   "aciklama": "Sodyum nitrit, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2017/06/15",
+    "kaynak": "https://zenodo.org/record/1252752/files/EFSAOutputs_KJ_2018.xlsx",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
   "E260": {
    "ad": "Asetik asit",
    "adKaynak": "off-tr",
@@ -532,6 +564,18 @@
     "koruyucu"
    ],
    "aciklama": "Asetik asit, gıdalarda koruyucu olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E262i": {
+   "ad": "Sodyum asetat",
+   "adKaynak": "off-tr",
+   "islev": [
+    "koruyucu",
+    "sekestran (metal bağlayıcı)"
+   ],
+   "aciklama": "Sodyum asetat, gıdalarda koruyucu, sekestran (metal bağlayıcı) olarak kullanılan, izinli bir katkı maddesidir.",
    "efsa": null,
    "tatlandirici": null,
    "palmKaynakli": null
@@ -723,6 +767,20 @@
     "emülgatör"
    ],
    "aciklama": "Lesitin, gıdalarda antioksidan, emülgatör olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E325": {
+   "ad": "Sodyum laktat",
+   "adKaynak": "ceviri",
+   "islev": [
+    "antioksidan",
+    "emülgatör",
+    "nem verici",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum laktat, gıdalarda antioksidan, emülgatör, nem verici, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
    "efsa": null,
    "tatlandirici": null,
    "palmKaynakli": null
@@ -1273,6 +1331,41 @@
    "tatlandirici": null,
    "palmKaynakli": null
   },
+  "E450iii": {
+   "ad": "Tetrasodium diphosphate",
+   "adKaynak": "off-en",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Tetrasodium diphosphate, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E451": {
+   "ad": "Trifosfatlar",
+   "adKaynak": "ceviri",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Trifosfatlar, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/06/12",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5674",
+    "asiriAlimRiski": "yüksek"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
   "E452": {
    "ad": "Polifosfatlar",
    "adKaynak": "ceviri",
@@ -1304,6 +1397,21 @@
     "kıvam arttırıcı"
    ],
    "aciklama": "Sodium polyphosphate, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E452vi": {
+   "ad": "Sodyum tripolifosfat",
+   "adKaynak": "off-tr",
+   "islev": [
+    "emülgatör",
+    "nem verici",
+    "sekestran (metal bağlayıcı)",
+    "stabilizör",
+    "kıvam arttırıcı"
+   ],
+   "aciklama": "Sodyum tripolifosfat, gıdalarda emülgatör, nem verici, sekestran (metal bağlayıcı), stabilizör, kıvam arttırıcı olarak kullanılan, izinli bir katkı maddesidir.",
    "efsa": null,
    "tatlandirici": null,
    "palmKaynakli": null
@@ -1585,6 +1693,20 @@
    "tatlandirici": null,
    "palmKaynakli": null
   },
+  "E507": {
+   "ad": "Hydrochloric acid",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Hydrochloric acid, gıdalarda kullanımına izin verilen bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/07/06",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
   "E508": {
    "ad": "Potasyum klorür",
    "adKaynak": "ceviri",
@@ -1594,6 +1716,24 @@
     "koruyucu"
    ],
    "aciklama": "Potasyum klorür, gıdalarda stabilizör, kıvam arttırıcı, koruyucu olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
+   "efsa": {
+    "gunlukAlimMgKg": null,
+    "tarih": "2019/07/06",
+    "kaynak": "https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2019.5751",
+    "asiriAlimRiski": "orta"
+   },
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E509": {
+   "ad": "Kalsiyum klorür",
+   "adKaynak": "ceviri",
+   "islev": [
+    "stabilizör",
+    "kıvam arttırıcı",
+    "pıhtılaştırıcı"
+   ],
+   "aciklama": "Kalsiyum klorür, gıdalarda stabilizör, kıvam arttırıcı, pıhtılaştırıcı olarak kullanılan, izinli bir katkı maddesidir. EFSA tarafından değerlendirilmiştir.",
    "efsa": {
     "gunlukAlimMgKg": null,
     "tarih": "2019/07/06",
@@ -1629,6 +1769,15 @@
    "adKaynak": "off-tr",
    "islev": null,
    "aciklama": "Sodyum hidroksit, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
+   "efsa": null,
+   "tatlandirici": null,
+   "palmKaynakli": null
+  },
+  "E536": {
+   "ad": "Potassium ferrocyanide",
+   "adKaynak": "off-en",
+   "islev": null,
+   "aciklama": "Potassium ferrocyanide, gıdalarda kullanımına izin verilen bir katkı maddesidir.",
    "efsa": null,
    "tatlandirici": null,
    "palmKaynakli": null

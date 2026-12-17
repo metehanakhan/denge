@@ -34,6 +34,7 @@
 # Bağımlılık: Python 3.10+ ve Pillow (yalnız bu derleme aracı; web koduna girmez).
 # Önbellek: urun-kaynak/ (depoya girmez, .gitignore). Yeniden çalıştırma aynı çıktıyı üretir.
 import io, json, math, os, re, sys, time, urllib.parse, urllib.request
+from collections import Counter
 from datetime import date
 from PIL import Image
 
@@ -56,48 +57,88 @@ SAYFA, AZAMI_SAYFA = 100, 4
 # (ör. çikolatalı gofret gofret'e, protein bar bar'a, meyveli soda gazlı içeceğe).
 # etiket: OFF kategori etiketi; metin: ad içinde geçen sözcük (etiketi zayıf kategoriler için).
 KATEGORILER = [
-    {'id': 'bar', 'ad': 'Bar', 'hedef': 150,
+    {'id': 'bar', 'ad': 'Bar', 'hedef': 300,
      'etiket': ['en:protein-bars', 'en:cereal-bars', 'en:nut-bars', 'en:energy-bars', 'en:fruit-bars'],
      'metin': []},
-    {'id': 'protein', 'ad': 'Protein ürünleri', 'hedef': 150,
+    {'id': 'protein', 'ad': 'Protein ürünleri', 'hedef': 300,
      'etiket': ['en:protein-powders', 'en:bodybuilding-supplements'], 'metin': ['protein']},
-    {'id': 'kefir-ayran', 'ad': 'Kefir ve ayran', 'hedef': 150,
+    {'id': 'kefir-ayran', 'ad': 'Kefir ve ayran', 'hedef': 300,
      'etiket': ['en:kefir', 'en:ayran', 'en:fermented-milk-drinks'], 'metin': ['kefir', 'ayran']},
-    {'id': 'yogurt', 'ad': 'Yoğurt', 'hedef': 150, 'etiket': ['en:yogurts'], 'metin': []},
-    {'id': 'dondurma', 'ad': 'Dondurma', 'hedef': 150,
+    {'id': 'yogurt', 'ad': 'Yoğurt', 'hedef': 300, 'etiket': ['en:yogurts'], 'metin': []},
+    {'id': 'dondurma', 'ad': 'Dondurma', 'hedef': 300,
      'etiket': ['en:ice-creams', 'en:ice-cream-bars', 'en:frozen-desserts'], 'metin': []},
-    {'id': 'gofret', 'ad': 'Gofret', 'hedef': 150, 'etiket': ['en:wafers'], 'metin': ['gofret']},
-    {'id': 'kek', 'ad': 'Kek', 'hedef': 150, 'etiket': ['en:cakes'], 'metin': []},
-    {'id': 'biskuvi', 'ad': 'Bisküvi', 'hedef': 150,
+    {'id': 'gofret', 'ad': 'Gofret', 'hedef': 300, 'etiket': ['en:wafers'], 'metin': ['gofret']},
+    {'id': 'kek', 'ad': 'Kek', 'hedef': 300, 'etiket': ['en:cakes'], 'metin': []},
+    {'id': 'biskuvi', 'ad': 'Bisküvi', 'hedef': 300,
      'etiket': ['en:biscuits', 'en:chocolate-biscuits', 'en:sandwich-biscuits'], 'metin': []},
-    {'id': 'kraker', 'ad': 'Kraker', 'hedef': 150,
+    {'id': 'kraker', 'ad': 'Kraker', 'hedef': 300,
      'etiket': ['en:crackers', 'en:breadsticks', 'en:crispbreads', 'en:puffed-rice-cakes'],
      'metin': ['kraker*', 'krakerli', 'galeta', 'grissini']},
-    {'id': 'cikolata', 'ad': 'Çikolata', 'hedef': 150,
+    {'id': 'cikolata', 'ad': 'Çikolata', 'hedef': 300,
      'etiket': ['en:chocolates', 'en:milk-chocolates', 'en:dark-chocolates', 'en:chocolate-bars'], 'metin': []},
-    {'id': 'cips', 'ad': 'Cips', 'hedef': 150,
+    {'id': 'cips', 'ad': 'Cips', 'hedef': 300,
      'etiket': ['en:crisps', 'en:potato-crisps', 'en:corn-chips', 'en:popcorn', 'en:puffed-salty-snacks'],
      'metin': ['cips']},
-    {'id': 'kuruyemis', 'ad': 'Kuruyemiş', 'hedef': 150,
+    {'id': 'kuruyemis', 'ad': 'Kuruyemiş', 'hedef': 300,
      'etiket': ['en:nuts-and-their-products', 'en:nuts', 'en:mixed-nuts', 'en:seeds', 'en:dried-fruits'],
      'metin': ['leblebi', 'çekirdek', 'fıstık', 'fındık', 'badem', 'kuruyemiş']},
-    {'id': 'hazir-kahve', 'ad': 'Hazır kahve', 'hedef': 150,
+    {'id': 'hazir-kahve', 'ad': 'Hazır kahve', 'hedef': 300,
      'etiket': ['en:instant-coffees', 'en:coffee-drinks', 'en:iced-coffees'],
      'metin': ['latte', 'cappuccino', '3ü1', '2si1', 'nescafe']},
-    {'id': 'bitki-cayi', 'ad': 'Bitki çayı', 'hedef': 150,
+    {'id': 'bitki-cayi', 'ad': 'Bitki çayı', 'hedef': 300,
      'etiket': ['en:herbal-teas', 'en:green-teas', 'en:teas'],
      'metin': ['"bitki çayı"', 'ıhlamur', 'papatya', 'adaçayı', 'kuşburnu', '"yeşil çay"', 'rezene', 'melisa']},
-    {'id': 'gazli-icecek', 'ad': 'Gazlı içecek', 'hedef': 150,
+    {'id': 'gazli-icecek', 'ad': 'Gazlı içecek', 'hedef': 300,
      'etiket': ['en:colas', 'en:sodas', 'en:carbonated-drinks', 'en:carbonated-mineral-waters', 'en:energy-drinks'],
      'metin': []},
-    {'id': 'meyveli-icecek', 'ad': 'Meyveli ve soğuk çay içeceği', 'hedef': 150,
+    {'id': 'meyveli-icecek', 'ad': 'Meyveli ve soğuk çay içeceği', 'hedef': 300,
      'etiket': ['en:fruit-juices', 'en:fruit-based-beverages', 'en:iced-teas', 'en:tea-based-beverages',
                 'en:lemonade'],
      'metin': []},
+    # 17 Aralık ek (koordinatör): konserve, salça/turşu, hazır yemek
+    {'id': 'konserve', 'ad': 'Konserve', 'hedef': 300,
+     'etiket': ['en:canned-foods', 'en:canned-vegetables', 'en:canned-fishes', 'en:tunas', 'en:canned-legumes',
+                'en:canned-chickpeas', 'en:canned-common-beans', 'en:canned-corn', 'en:canned-meals'],
+     'metin': ['konserve', '"ton balığı"']},
+    {'id': 'salca-tursu', 'ad': 'Salça ve turşu', 'hedef': 300,
+     'etiket': ['en:tomato-pastes', 'en:pickles', 'en:pickled-vegetables'], 'metin': ['salça', 'turşu', 'turşusu']},
+    {'id': 'hazir-yemek', 'ad': 'Hazır yemek ve çorba', 'hedef': 300,
+     'etiket': ['en:meals', 'en:soups', 'en:instant-noodles', 'en:dehydrated-soups', 'en:stuffed-vine-leaves'],
+     'metin': ['"hazır yemek"', 'noodle', '"hazır çorba"']},
 ]
 SIVI_KATEGORI = {'kefir-ayran', 'gazli-icecek', 'meyveli-icecek', 'hazir-kahve', 'bitki-cayi'}
 # 100 ml'de 120 kcal sınırı yalnız içeceklerde (dondurma da ml ile satılır ama 200+ kcal olağandır).
 ICECEK = {'kefir-ayran', 'gazli-icecek', 'meyveli-icecek', 'enerji-icecegi', 'diger-icecek'}
+
+# Atıştırmalık aramasına geniş etiketle karışan (badem sütü en:nuts-and-their-products, kuru fasulye en:seeds gibi)
+# atıştırmalık dışı ürünler: OFF etiketinde bunlardan biri varsa kategori buna düzeltilir (sıra önemli).
+DUZELT = [
+    ('sut-urunu', {'en:plant-based-milks', 'en:milk-substitutes', 'en:almond-milks', 'en:oat-milks', 'en:soy-milks',
+                   'en:rice-milks', 'en:dairy-substitutes', 'en:milks', 'en:flavoured-milks', 'en:cheeses',
+                   'en:butters', 'en:creams', 'en:plant-based-beverages'}),
+    ('temel-gida', {'en:legumes', 'en:dried-legumes', 'en:pulses', 'en:beans', 'en:lentils', 'en:chickpeas',
+                    'en:rices', 'en:cereal-grains', 'en:pastas', 'en:flours', 'en:bulgur', 'en:grains', 'en:vegetable-oils', 'en:sugars', 'en:salts', 'en:spices'}),
+    ('kahvaltilik', {'en:breakfast-cereals', 'en:spreads', 'en:sweet-spreads', 'en:jams', 'en:honeys',
+                     'en:hazelnut-spreads', 'en:cocoa-and-hazelnuts-spreads', 'en:olives', 'en:tahini', 'en:molasses',
+                     'en:mueslis', 'en:granolas', 'en:peanut-butters'}),
+]
+ATISTIRMALIK = {'bar', 'protein', 'gofret', 'kek', 'biskuvi', 'kraker', 'cikolata', 'cips', 'kuruyemis',
+                'kuru-meyve', 'sekerleme', 'sakiz', 'diger-atistirmalik', 'dondurma'}
+
+
+def kategori_duzelt(etiketler, kat):
+    """Atıştırmalık sanılan ama süt / temel gıda / kahvaltılık olan ürünün kategorisi; değişmezse kat."""
+    if kat not in ATISTIRMALIK:
+        return kat
+    e = set(etiketler or [])
+    for hedef, kume in DUZELT:
+        if e & kume:
+            # Granola bar, sütlü çikolata gibi: kendi atıştırmalık etiketi de varsa dokunma.
+            if e & {'en:bars', 'en:cereal-bars', 'en:chocolates', 'en:biscuits', 'en:wafers', 'en:crisps', 'en:cakes'}:
+                return kat
+            return hedef
+    return kat
+
 
 # Manifestteki her ürünün alanları (katalog oturumu bu adlara bağlanır; değiştirme).
 URUN_ALANLARI = ['barkod', 'marka', 'ad', 'kategori', 'birim', 'kcal', 'protein', 'yag', 'doymusYag',
@@ -451,7 +492,8 @@ def urun_isle(kod, kat, elenen, ad_anahtarlari, yeniden):
     if porsiyon and paket and porsiyon > paket * 1.01:
         porsiyon = None
     return {
-        'barkod': kod, 'marka': marka, 'ad': ad, 'kategori': kat['id'], 'birim': birim,
+        'barkod': kod, 'marka': marka, 'ad': ad, 'kategori': kategori_duzelt(p.get('categories_tags'), kat['id']),
+        'birim': birim,
         'kcal': round(b['kcal']), 'protein': yuvarla(b['protein']), 'yag': yuvarla(b['yag']),
         'doymusYag': yuvarla(b['doymusYag']), 'karbonhidrat': yuvarla(b['karbonhidrat']),
         'seker': yuvarla(b['seker']), 'lif': yuvarla(b['lif']), 'tuz': yuvarla(b['tuz']),
@@ -506,8 +548,8 @@ def main():
             if f.endswith('.webp') and f[:-5] not in gecerli:
                 os.remove(os.path.join(GORSEL_DIZIN, f))
     sira = {k['id']: i for i, k in enumerate(KATEGORILER)}
-    urunler.sort(key=lambda u: (sira[u['kategori']], anahtar(u['marka']), anahtar(u['ad'])))
-    kat_sayi = {k['id']: sum(1 for u in urunler if u['kategori'] == k['id']) for k in KATEGORILER}
+    urunler.sort(key=lambda u: (sira.get(u['kategori'], len(sira)), anahtar(u['marka']), anahtar(u['ad'])))
+    kat_sayi = dict(Counter(u['kategori'] for u in urunler))
     boyut = sum(os.path.getsize(os.path.join(KOK, u['gorsel'])) for u in urunler)
     eski_elenen = (eski.get('ozet') or {}).get('elenen') or {}
     manifest = {
