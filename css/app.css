@@ -4984,3 +4984,10 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 @media (prefers-reduced-motion: reduce) { .kt-kartlar.kt-gir > * { animation: none; } .kt-kutu:active, .kt-kart-ana:active, .kt-ust .cip:active { transform: none; } }
 .kt-kartlar > .kt-kart { content-visibility: auto; contain-intrinsic-size: auto 96px; }
 .kt-ust [data-altlar] { scroll-behavior: smooth; scroll-padding-inline: 24px; }
+/* Ürün görseli yüklenene kadar altında ambalaj kartı, zemin temaya uygun; yüklenince beyaz zemin ve görsel (18 Aralık) */
+.kf.urun.amb-kutu, .kt-foto.urun.amb-kutu, .kt-kutu-gorsel.urun.amb-kutu { position: relative; background: var(--foto-zemin); }
+.urun.amb-kutu > img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 160ms var(--egri); }
+.urun.amb-kutu.yuklendi { background: #fff; }
+.urun.amb-kutu.yuklendi > img { opacity: 1; }
+.urun.amb-kutu.yuklendi > .amb { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .urun.amb-kutu > img { transition: none; } }

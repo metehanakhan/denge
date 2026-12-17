@@ -37,7 +37,7 @@ export function kalanKcal(tarih, s = store.get()) {
 let gorsel = null;
 export const gorselHazir = () => gorselYukle().then((m) => (gorsel = m));
 function gorselHtml(b, sinif) {
-  if (b.foto) return `<span class="${sinif} urun"><img src="${urunFoto(b)}" alt="" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}"></span>`;
+  if (b.foto) return `<span class="${sinif} urun amb-kutu">${ambalajSvg(b)}<img src="${urunFoto(b)}" alt="" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}"></span>`;
   if (b.barkod !== undefined) return `<span class="${sinif} amb-kutu">${ambalajSvg(b)}</span>`;
   const u = gorsel?.yemekGorseli(b.id)?.kucuk;
   return u ? `<span class="${sinif}"><img src="${u}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${sinif} ikonlu">${ikon(katIkonu(b.kat))}</span>`;

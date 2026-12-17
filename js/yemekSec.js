@@ -125,13 +125,15 @@ let gorsel = null;
 export const gorselYukle = () => (gorsel ? Promise.resolve(gorsel) : import('./yemekGorsel.js').then((m) => (gorsel = m)).catch(() => null));
 const KAT_IKON = { 'Kahvaltılık': 'ogun', 'Ekmek & Tahıl': 'ekmek', 'Et, Tavuk & Balık': 'alev', 'Baklagil': 'yaprak', 'Ev Yemekleri': 'ogun', 'Çorbalar': 'ogun', 'Sebze': 'yaprak', 'Meyve': 'yaprak', 'Süt Ürünleri': 'damla', 'İçecekler': 'damla', 'Fast Food & Dışarıda': 'ogun', 'Kahve & Çay': 'damla', 'Tatlılar': 'yildiz', 'Kek & Kurabiye': 'yildiz', 'Kuruyemiş & Atıştırmalık': 'yaprak', 'Paketli Atıştırmalık': 'yildiz', 'Yağ, Sos & Ek': 'damla' };
 export const katIkonu = (kat) => KAT_IKON[kat] || 'ogun';
+// Ürün fotoğrafı yüklenince kutu beyaz zemine geçer ve altındaki ambalaj kartı gizlenir
+globalThis.document?.addEventListener?.('load', (e) => { const im = e.target; if (im?.tagName === 'IMG' && im.dataset?.yedekId) im.parentElement?.classList.add('yuklendi'); }, true);
 // Ürün fotoğrafı inmezse (dosya yok, bağlantı yok) kutu kategori simgesine döner; liste kaymaz
 globalThis.document?.addEventListener?.('error', (e) => {
   const im = e.target;
   if (im?.tagName !== 'IMG' || !im.dataset?.yedekIkon) return;
   // Markalı ürün: görsel inmezse çizilmiş ambalaj kartı (js/ambalaj.js; "Resimsiz de kalmasın")
   const b = im.dataset.yedekId && FOODS.find((x) => x.id === im.dataset.yedekId);
-  if (b) { const k = im.parentElement; k.classList.remove('urun'); k.classList.add('amb-kutu'); k.dataset.ambId = b.id; im.insertAdjacentHTML('afterend', ambalajHtml(b)); im.remove(); return; }
+  if (b) { const k = im.parentElement; k.classList.remove('urun', 'yuklendi'); k.classList.add('amb-kutu'); k.dataset.ambId = b.id; if (!k.querySelector('.amb')) im.insertAdjacentHTML('afterend', ambalajHtml(b)); im.remove(); return; }
   const kutu = im.closest('.kf');
   if (!kutu) return;
   kutu.className = 'kf ikonlu';
@@ -157,7 +159,8 @@ export const YOGUNLUK_AD = { yesil: 'Hafif', sari: 'Orta', turuncu: 'Yoğun' };
 export function besinKucuk(b, { nokta = true } = {}) {
   const n = nokta ? `<i class="yogunluk ${yogunluk(b)}"></i>` : '';
   // Markalı paketli ürün: ambalaj fotoğrafı (Open Food Facts, 160 px, beyaz zemin; kayıt modülü gerekmez)
-  if (b.foto) return `<span class="kf urun" aria-hidden="true"><img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
+  // Görsel yüklenene kadar altında ambalaj kartı (boş beyaz kutu kalmaz); beyaz zemin yalnız görsel yüklenince (.yuklendi)
+  if (b.foto) return `<span class="kf urun amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}<img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
   // Görseli olmayan markalı ürün: çizilmiş ambalaj kartı
   if (b.barkod !== undefined) return `<span class="kf amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}${n}</span>`;
   const u = gorsel?.yemekGorseli(b.id)?.kucuk;

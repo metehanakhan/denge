@@ -64,6 +64,12 @@ for (const g of GENISLIK) {
       await js(`await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 3000); }))); return 1;`);
       await bekle(300);
       for (const x of await js(`return ${BINME_JS}`)) hata.push(`${ad} ${g} ${temaAd}: ${x}`);
+      // Boş görsel kutusu yok: her ürün kutusunda ya yüklenmiş görsel ya da ambalaj kartı (svg) görünür
+      for (let i = 0; i < 30 && await js(`return [...${sonSayfa}.querySelectorAll('.kf img, .kt-foto img')].some((im) => { const r = im.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !im.complete; })`); i++) await bekle(100);
+      const yuklu = await js(`return ${sonSayfa}.querySelectorAll('.urun.yuklendi').length`);
+      if (ad === 'ambalaj') console.log(`  ${ad} ${g} ${temaAd}: yüklenen ürün görseli ${yuklu}`);
+      const bos = await js(`return [...${sonSayfa}.querySelectorAll('.kf, .kt-foto')].filter((k) => { const r = k.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight || r.left > innerWidth - 8 || r.right < 8) return false; return !k.querySelector('svg') && !(k.querySelector('img')?.complete && k.querySelector('img').naturalWidth); }).map((k) => k.closest('[data-besin]')?.dataset.besin || k.className).slice(0, 4)`);
+      if (bos.length) hata.push(`${ad} ${g} ${temaAd}: boş görsel kutusu ${bos.join(', ')}`);
       // Sayfanın içinde sağdan taşan öğe (kırpılıp binme denetiminden kaçabilir)
       const tas = await js(`const s = ${sonSayfa}; const w = s.getBoundingClientRect().right; return [...s.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit') && getComputedStyle(e).position !== 'absolute'; }).slice(0, 3).map((e) => (e.className && e.className.baseVal === undefined ? e.className : e.tagName) + ':' + Math.round(e.getBoundingClientRect().right))`);
       if (tas.length) hata.push(`${ad} ${g} ${temaAd}: taşma ${tas.join(' | ')}`);
