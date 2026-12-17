@@ -4922,6 +4922,8 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 /* Ölçüm manken paneli: "son ölçüden" yeşil hapta Gece'de 4,30, değer Gün'de 4,03 */
 .md-fark.iyi small, .md-fark.artti small { color: inherit; opacity: .85; }
 :root[data-tema="acik"] .md-fark.iyi { color: #14724A; }
+/* Öğün kartındaki şablon çipi ("Her zamanki kahvaltım") Gün'de mor yazı 3,84; koyu mor */
+:root[data-tema="acik"] .ogun-kart .hizli-cip.sablon b { color: #6D3FD9; }
 /* ---------- Detay cilası: uzun başlık ----------
    Liste satırı başlığı tek satırda "…" ile kesiliyordu: 360 px'te "Süzme yoğurt (yağsız / pro…", "Pazartesi özetimi paylaşmak
    is…", "Protein seni tok tutar, kas…". Artık iki satıra kadar kırılır; ancak ondan uzunsa "…" görünür. */

@@ -1,0 +1,43 @@
+# 1.20.0 teslim notu: diyetisyen penceresi
+
+Dal `claude/diyetisyen-denetim-52358d` (worktree `diyetisyen-denetim-52358d`). Push, etiket ve APK yok. Arayüz değişikliklerinin hepsi ONAY BEKLİYOR.
+
+## Son commit
+
+SON_COMMIT
+
+## Biten işler
+
+1. **"Tabağın dengesi" kartı, ikinci sürüm (0eda05f5).**
+   - Tek gerçek fotoğraf: Pexels 8051852, Shamil Ahamed. `img/tabak-modeli.webp`, 47 KB, tembel yükleniyor. Betik `tools/tabak-modeli.py`.
+   - Eksik yemek, fotoğraftaki kendi kenarından yumuşak maskeyle soluklaşıyor.
+   - Tabağın dışında ince bir halka, altında zemin gölgesi var.
+   - Başlığa dokununca Mebran'a soruluyor.
+   - Görüntüler: `docs/tasarim/onay/diyetisyen/tabak-<eksik|dengeli|bos>-<412|360>-<gece|gun>.jpg`.
+2. **Detay cilası (b0b1a032, 8b01cda1).**
+   - Ölçüm aracı `tools/detay-tarama.mjs`. Önce → sonra: kontrast 13 → 0, kesik metin 4 → 0, dokunma hedefi 67 → 44.
+   - Tablo `docs/DIYETISYEN_DENETIMI.md` "Detay cilası" bölümünde; görüntüler `docs/tasarim/onay/diyetisyen/cila/`.
+3. **Metin standardı (71ee3e20, c43ae1c5, 947f2984).**
+   - Kart başına tek kısa koç cümlesi; tekrar eden alt yazılar kalktı.
+   - En yüksek kelime sayısı, önce → sonra: Kilo 117 → 92, Beslenme 188 → 144, Daha 217 → 175, Öğünler 201 → 179, Özet 100 → 88, İlerleme-Vücut 130 → 115, Ölçüm 91 → 86, Bugün 119 → 116.
+   - Yeni sınırlar `tools/kelime-butcesi.mjs` `BUTCE` içinde, `tests/sira13.test.mjs`'te sabit.
+   - Tablo `docs/DIYETISYEN_DENETIMI.md` "Metin standardı" bölümünde; görüntüler `docs/tasarim/onay/diyetisyen/metin/` (`node tools/metin-cekim.mjs <once|sonra>`).
+
+## Yetişmeyen işler
+
+- **Bugün, Öğünler, Özet, İlerleme-Vücut ve Ölçüm'de %25 azalma.** Kalan yazı testle sabit koordinatör kararlarında: C10 görev üst satırı, C15 "Kahvaltıya ekle", C25 bel hedefi cümlesi, C31 öğrenme cümlesi, P0-4 "(N gün kayıt)", Ö-07 ölçü rozetinde 4 bölge, "Ölçü günü N gün sonra", "kcal hareket".
+  - Sıradaki adım: koordinatör bu kararlardan hangilerinin kısalacağını seçer; ardından ilgili testler ve `BUTCE` birlikte güncellenir.
+  - Dosyalar: `js/views/bugun.js`, `js/program.js` (`gorevUstSatiri`), `js/views/ogunler.js`, `js/views/vucut.js`, `js/ilerlemeSekme.js`.
+- **Mebran turu giriş noktası** (`kiloa:mebranTur`) eklenmedi; isteğe bağlıydı. Başlık yanında küçük bir "Tur" düğmesi tek satırlık iş.
+- **Kalan dokunma hedefleri** (44 bulgu) yan yana dizili ya da gerekçesiyle bırakıldı; liste "Detay cilası" bölümünde.
+
+## Bilinen sorunlar
+
+- `tests/mebra-117` içindeki "kutlama" testi önceden de başarısızdı; bu dala özgü değil.
+- `sira4-tarayici` "P0-3 azaltılmış hareket" testi önceden de başarısızdı (hareket ajanının alanı).
+- `kelime-butcesi` aracı yük altında arada bir ekranı yüklenmeden ölçüyor ("1" ya da "4" kelime). Tekrar ölçünce düzeliyor.
+- Liste başlığı artık iki satıra kadar kırılıyor (`.liste-ogesi .esnek b`). Bu, katalog oturumunun yemek ekleme listelerini de etkiler.
+
+## Test sonuçları
+
+TEST_SONUCU

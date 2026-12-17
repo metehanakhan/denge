@@ -290,6 +290,7 @@ Grafiklerde yazı binmesi, eksen ve etiket çakışması ve yatay taşma bulunma
 | İlerleme > Kilo, dönem hapları ve "Değerler" | 1A, 3A, 6A, 1Y 32 px; "Değerler" 36 px; "Nasıl?" 38 px geniş | Aynı kalıp, 44 px | [önce](tasarim/onay/diyetisyen/cila/ilerleme-kilo-dokunma-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/ilerleme-kilo-dokunma-sonra.jpg) |
 | Koç kartı kapat düğmesi | 32 × 32 | Aynı kalıp, 44 × 44 | [önce](tasarim/onay/diyetisyen/cila/koc-karti-kapat-dokunma-once.jpg), [sonra](tasarim/onay/diyetisyen/cila/koc-karti-kapat-dokunma-sonra.jpg) |
 | Ortak: ikon düğmesi, kutu eylemi, görev metni, plan simgesi | 36–40 px | Aynı kalıp | — |
+| Öğünler, şablon çipi (Gün) | "Her zamanki kahvaltım" mor yazı, kontrast 3,84 (18 Aralık ikinci tarama) | Koyu mor #6D3FD9 (5,6) | — |
 
 **Bilerek bırakılanlar:**
 
