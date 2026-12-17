@@ -461,3 +461,94 @@ kategoriEkle({ id: 'guvenliKilo', ad: 'Güvenlik ve sınırlar', simge: 'saglik'
   S('Moda diyetler işe yarar mı?', 'bilgi', ['Çok düşük kalorili diyet zararlı mı?', 'Hızlı verilen kilo geri gelir mi?', 'Hızlı kilo vermenin zararları neler?'], 'kilo'),
 ] });
 // ==== /119/bilgi ====
+
+// ==== 120/mebran: senaryo ve etiket hazır soruları (js/mebraSenaryo.js, js/mebraIcerik.js; MEBRA.md §19) ====
+// Zincirler birbirine bağlıdır: her sorunun ilk takibi senaryodaki sıradaki adımdır. Bağlam isteyen adımlar ("İkisini
+// karşılaştır", "Bunu ara öğüne ekle") hazır soru değildir; cevabın kendi çipiyle gelir. Kalori odaklılar kayıt modunda gizli.
+kategoriEkle({ id: 'senaryoGunluk', ad: 'Atıştırmalık, kahve ve market', simge: 'yemek', once: 'etkilesim', sorular: [
+  S('Canım tatlı çekti', 'tatliCekti', ['Kalan kalorime ne sığar?', 'Ara öğün fikri', 'Tatlı dersi']),
+  S('Kalan kalorime ne sığar?', 'urun', ['Bunların en proteinlisi hangisi?', 'Proteinli atıştırmalık öner', 'Kaç kalorim kaldı?'], 'kilo'),
+  S('Bunların en proteinlisi hangisi?', 'senaryo', ['Proteinli atıştırmalık öner', 'Kalan kalorime ne sığar?', 'Ara öğün fikri']),
+  S('Proteinli atıştırmalık öner', 'urun', ['Bunların en proteinlisi hangisi?', 'Proteinim yetti mi?', 'Ara öğün fikri']),
+  S('Markette neye bakmalıyım?', 'bilgi', ['Etiket nasıl okunur?', 'Paket arkasını nasıl okurum?', 'Alışveriş listesi']),
+  S('Şekerin gizli adları neler?', 'bilgi', ['Daha az şekerli bisküvi öner', 'Etiket nasıl okunur?', 'Markette neye bakmalıyım?']),
+  S('Daha az şekerli bisküvi öner', 'urun', ['Bunların en proteinlisi hangisi?', 'Şekerin gizli adları neler?', 'Markette neye bakmalıyım?']),
+  S('Latte kaç kalori?', 'kacKalori', ['Sütü değiştirsem?', 'Boy farkı ne kadar?', 'Kaç kalorim kaldı?']),
+  S('Sütü değiştirsem?', 'bilgi', ['Boy farkı ne kadar?', 'Latte kaç kalori?', 'Kaç kalorim kaldı?']),
+  S('Boy farkı ne kadar?', 'bilgi', ['Latte kaç kalori?', 'Sütü değiştirsem?', 'Kaç kalorim kaldı?']),
+  S('Gece ne yesem?', 'senaryo', ['Uyku kiloyu etkiler mi?', 'Çok acıktım', 'Ara öğün fikri']),
+  S('Spordan sonra ne yesem?', 'bilgi', ['Proteinim yetti mi?', 'Proteinli atıştırmalık öner', 'Protein nereden alırım?']),
+  S('Daha proteinli kahvaltı öner', 'senaryo', ['Kahvaltı kaç kalori olmalı?', 'Proteinim yetti mi?', 'Yarının menüsü']),
+  S('Kahvaltı kaç kalori olmalı?', 'senaryo', ['Daha proteinli kahvaltı öner', 'Yarının menüsü', 'Kaç kalorim kaldı?'], 'kilo'),
+] });
+kategoriEkle({ id: 'senaryoDisari', ad: 'Davet, yol ve tatil', simge: 'disarida', once: 'etkilesim', sorular: [
+  S('Davete gidiyorum', 'bilgi', ['Davetten önce ne yesem?', 'Davette tatlı yesem olur mu?', 'Yarın nasıl dengelerim?']),
+  S('Davetten önce ne yesem?', 'senaryo', ['Davette tatlı yesem olur mu?', 'Yarın nasıl dengelerim?', 'Davete gidiyorum']),
+  S('Davette tatlı yesem olur mu?', 'senaryo', ['Yarın nasıl dengelerim?', 'Davetten önce ne yesem?', 'Davete gidiyorum']),
+  S('Yarın nasıl dengelerim?', 'senaryo', ['Yarının menüsü', 'Bugün çok yedim', 'Davete gidiyorum']),
+  S('Sinemaya gidiyorum', 'bilgi', ['Mısır yerine ne alayım?', 'Patlamış mısır kaç kalori?', 'Kaç kalorim kaldı?']),
+  S('Patlamış mısır kaç kalori?', 'kacKalori', ['Mısır yerine ne alayım?', 'Sinemaya gidiyorum', 'Kaç kalorim kaldı?']),
+  S('Mısır yerine ne alayım?', 'senaryo', ['Patlamış mısır kaç kalori?', 'Sinemaya gidiyorum', 'Ara öğün fikri']),
+  S('Yola çıkıyorum', 'senaryo', ['Yanıma hangi atıştırmalığı alayım?', 'Mola yerinde ne yesem?', 'Suyum ne durumda?']),
+  S('Yanıma hangi atıştırmalığı alayım?', 'senaryo', ['Mola yerinde ne yesem?', 'Yola çıkıyorum', 'Suyum ne durumda?']),
+  S('Mola yerinde ne yesem?', 'senaryo', ['Yanıma hangi atıştırmalığı alayım?', 'Ayran kaç kalori?', 'Suyum ne durumda?']),
+  S('Tatile gidiyorum', 'bilgi', ['Tatil büfesinde ne yesem?', 'Tatilde nasıl hareket ederim?', 'Tatilden dönünce ne yapayım?']),
+  S('Tatil büfesinde ne yesem?', 'bilgi', ['Tatilde nasıl hareket ederim?', 'Tatilden dönünce ne yapayım?', 'Tatile gidiyorum']),
+  S('Tatilde nasıl hareket ederim?', 'bilgi', ['Tatilden dönünce ne yapayım?', 'Tatil büfesinde ne yesem?', 'Tatile gidiyorum']),
+  S('Tatilden dönünce ne yapayım?', 'bilgi', ['Haftalık ortalamam ne?', 'Tatile gidiyorum', 'Tatil büfesinde ne yesem?']),
+  S('Kilom durdu', 'durgunluk', ['Plato ne kadar sürer?', 'Platoyu nasıl kırarım?', 'Haftalık ortalamam ne?'], 'kilo'),
+  S('Plato ne kadar sürer?', 'bilgi', ['Platoyu nasıl kırarım?', 'Kilom durdu', 'Haftalık ortalamam ne?'], 'kilo'),
+  S('Platoyu nasıl kırarım?', 'bilgi', ['Haftalık ortalamam ne?', 'Plato ne kadar sürer?', 'Kilom durdu'], 'kilo'),
+] });
+kategoriEkle({ id: 'etiketKatki', ad: 'Etiket ve katkılar', simge: 'yemek', once: 'etkilesim', sorular: [
+  S('Paket arkasını nasıl okurum?', 'bilgi', ['Trafik ışığı etiketi nasıl okunur?', 'Şekerin gizli adları neler?', 'Nutri-Score ne?']),
+  S('Trafik ışığı etiketi nasıl okunur?', 'bilgi', ['Nutri-Score ne?', 'NOVA ne demek?', 'Paket arkasını nasıl okurum?']),
+  S('Nutri-Score ne?', 'bilgi', ['NOVA ne demek?', 'Trafik ışığı etiketi nasıl okunur?', 'Paket arkasını nasıl okurum?']),
+  S('NOVA ne demek?', 'bilgi', ['Nutri-Score ne?', 'Katkı maddesi nedir?', 'Paket arkasını nasıl okurum?']),
+  S('Ülker Çokonat içinde ne var?', 'urunIcerik', ['Paket arkasını nasıl okurum?', 'Katkı maddesi nedir?', 'Palm yağı zararlı mı?']),
+  S('E471 nedir?', 'katki', ['E330 zararlı mı?', 'Katkı maddesi nedir?', 'Kabul edilebilir günlük alım ne?']),
+  S('E330 zararlı mı?', 'katki', ['Katkı maddesi nedir?', 'Kabul edilebilir günlük alım ne?', 'E471 nedir?']),
+  S('Katkı maddesi nedir?', 'bilgi', ['Kabul edilebilir günlük alım ne?', 'E330 zararlı mı?', 'E471 nedir?']),
+  S('Kabul edilebilir günlük alım ne?', 'bilgi', ['Katkı maddesi nedir?', 'E471 nedir?', 'E330 zararlı mı?']),
+  S('Şekersiz ne demek?', 'bilgi', ['Doğal yazan ürün sağlıklı mı?', 'Şekerin gizli adları neler?', 'Paket arkasını nasıl okurum?']),
+  S('Doğal yazan ürün sağlıklı mı?', 'bilgi', ['Şekersiz ne demek?', 'Katkı maddesi nedir?', 'Paket arkasını nasıl okurum?']),
+  S('Palm yağı zararlı mı?', 'bilgi', ['Paket arkasını nasıl okurum?', 'Ülker Çokonat içinde ne var?', 'Katkı maddesi nedir?']),
+  S('İz miktarda içerebilir ne demek?', 'bilgi', ['Ürün vegan mı nasıl anlarım?', 'Paket arkasını nasıl okurum?', 'Katkı maddesi nedir?']),
+  S('Ürün vegan mı nasıl anlarım?', 'bilgi', ['İz miktarda içerebilir ne demek?', 'Katkı maddesi nedir?', 'Paket arkasını nasıl okurum?']),
+  S('Besin çeşitliliği nedir?', 'bilgi', ['Öğün başına kaç gram protein?', 'Günde kaç gram lif yemeliyim?', 'Paket arkasını nasıl okurum?']),
+  S('Öğün başına kaç gram protein?', 'bilgi', ['Besin çeşitliliği nedir?', 'Proteinim yetti mi?', 'Protein nereden alırım?']),
+] });
+// ==== /120/mebran ====
+
+// 120/mebran gece (js/mebraSohbet.js): sohbet ve plan, uygulamayı tanıma. Her soru bağlamsız ve bağlam içinde kendi niyetine gider.
+kategoriEkle({ id: 'sohbetPlan', ad: 'Sohbet ve plan', simge: 'yemek', once: 'etkilesim', sorular: [
+  S('Seni kim tasarladı?', 'kimYapti', ['Sen kimsin?', 'Nerede çalışıyorsun?', 'Günün sözü']),
+  S('Neden adın bu?', 'sohbetEk', ['Seni kim tasarladı?', 'Nerede çalışıyorsun?', 'Uygulamayı tanıt']),
+  S('Nerede çalışıyorsun?', 'sohbetEk', ['Seni kim tasarladı?', 'Sen kimsin?', 'Uygulamayı tanıt']),
+  S('Günün sözü', 'sohbetEk', ['Motive et', 'Bugün çok iyiydi', 'Ne yesem?']),
+  S('Motive et', 'sohbetEk', ['Günün sözü', 'Bugünü planla', 'Bir haftalık menü hazırla']),
+  S('Bugün çok iyiydi', 'sohbetEk', ['Günün sözü', 'Motive et', 'Bugünü planla']),
+  S('Ne yesem?', 'tarifOner', ['Bugünü planla', 'Menü hazırla', 'Bir haftalık menü hazırla']),
+  S('Kilo veremiyorum', 'durgunluk', ['Motive et', 'Bir haftalık menü hazırla', 'Bugünü planla'], 'kilo'),
+  S('Menü hazırla', 'yarinMenu', ['Bir haftalık menü hazırla', 'Bugünü planla', 'Ne yesem?']),
+  S('Bir haftalık menü hazırla', 'menuGorusme', ['Haftalık menüm', 'Bugünü planla', 'Menü hazırla']),
+  S('Haftalık menüm', 'menuGorusme', ['Bir haftalık menü hazırla', 'Bugünü planla', 'Menü hazırla']),
+  S('Bugünü planla', 'gunPlan', ['Spor gününe göre plan yap', 'Dışarıda yiyeceğim, günü dengele', 'Ne yesem?']),
+  S('Spor gününe göre plan yap', 'gunPlan', ['Bugünü planla', 'Dışarıda yiyeceğim, günü dengele', 'Bir haftalık menü hazırla']),
+  S('Dışarıda yiyeceğim, günü dengele', 'gunPlan', ['Bugünü planla', 'Spor gününe göre plan yap', 'Ne yesem?']),
+  S('İş yerinde ne yesem?', 'bilgi', ['Hava çok sıcak ne yesem?', 'Bugünü planla', 'Ne yesem?']),
+  S('Hava çok sıcak ne yesem?', 'bilgi', ['İş yerinde ne yesem?', 'Bugünü planla', 'Günün sözü']),
+] });
+kategoriEkle({ id: 'uygulamaTur', ad: 'Uygulamayı tanı', simge: 'bugun', once: 'etkilesim', sorular: [
+  S('Uygulamayı tanıt', 'ekranAnlat', ['Bana tur at', 'Bugün ekranı ne işe yarar?', 'Öğünler ekranı ne işe yarar?']),
+  S('Bana tur at', 'tur', ['Uygulamayı tanıt', 'Bugün ekranı ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+  S('Bugün ekranı ne işe yarar?', 'ekranAnlat', ['Öğünler ekranı ne işe yarar?', 'İlerleme özeti ne gösteriyor?', 'Bana tur at']),
+  S('Öğünler ekranı ne işe yarar?', 'ekranAnlat', ['Bugün ekranı ne işe yarar?', 'Beslenme sekmesi ne işe yarar?', 'Bana tur at']),
+  S('İlerleme özeti ne gösteriyor?', 'ekranAnlat', ['Kilo sekmesi ne işe yarar?', 'Beslenme sekmesi ne işe yarar?', 'Vücut sekmesi ne işe yarar?']),
+  S('Kilo sekmesi ne işe yarar?', 'ekranAnlat', ['Trend neden tartıdan farklı?', 'Beklenen yol ne demek?', 'Beslenme sekmesi ne işe yarar?']),
+  S('Beslenme sekmesi ne işe yarar?', 'ekranAnlat', ['Vücut sekmesi ne işe yarar?', 'Öğünler ekranı ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+  S('Vücut sekmesi ne işe yarar?', 'ekranAnlat', ['Ölçüm ekranı ne işe yarar?', 'Kilo sekmesi ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+  S('Ölçüm ekranı ne işe yarar?', 'ekranAnlat', ['Vücut sekmesi ne işe yarar?', 'Bugün ekranı ne işe yarar?', 'Uygulamayı tanıt']),
+  S('Beklenen yol ne demek?', 'bilgi', ['Trend neden tartıdan farklı?', 'Kilo sekmesi ne işe yarar?', 'Bana tur at'], 'kilo'),
+  S('Trend neden tartıdan farklı?', 'bilgi', ['Beklenen yol ne demek?', 'Kilo sekmesi ne işe yarar?', 'İlerleme özeti ne gösteriyor?']),
+] });

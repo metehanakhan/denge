@@ -589,3 +589,117 @@ uyku-kortizol) bu dalda yazılmadı.
   - `tests/mebra-bilgi-ek.test.mjs` (6 test).
   - `tests/mebra-bilgi-sorular-ek.mjs`: 445 soru, her konuya en az iki.
   - Derleme 6 yeni alan ve 322 cümle eklendi (`tests/veri/mebra-derlem.mjs`).
+
+## 19. Ürün içeriği, katkılar ve senaryolar (dal `120/mebran`, ONAY BEKLİYOR)
+
+Kullanıcı isteği (17 Aralık): "Bilgiler derlendi; senaryolar kur, hazır sorular birbiriyle bağlantılı olsun, yapay zekamızı
+şimdiden eğit." Yeni arayüz öğesi yoktur; cevaplar var olan `bilgiKonu` ve `yazKayit` kartlarını kullanır.
+
+- **Ürün içeriği (`js/mebraIcerik.js`):** "<ürün> içinde ne var", "palm yağı var mı", "glutensiz mi", "laktoz var mı",
+  "vegan mı", "tatlandırıcı var mı", "alerjen var mı", "çok mu işlenmiş", "Nutri-Score'u ne", "katkı maddesi var mı".
+  - Ürün soruda ya da son konuşulan üründe aranır. Ürünsüz genel soru bilgi bankasına gider ("palm yağı var mı" palm yağı
+    konusu). Ürünsüz "içinde ne var" hangi ürün diye sorar. Kalori ve değer soruları ürün kataloğunda kalır.
+  - Manifest alanları (`icindekiler`, `alerjenler`, `izEser`, `katkilar`, `nova`, `nutriscore`, `palmYagi`, `tatlandirici`,
+    `vegan`, `glutensiz`) varsa kullanılır. Yalnız içindekiler metni varsa çıkarım "etiket bilgisine göre" diye söylenir.
+  - Alan yoksa "Bu ürünün içindekiler bilgisi henüz yok; uydurmak istemem" der ve paketin arkasına yönlendirir.
+- **Katkı maddeleri:** "E471 nedir", "E330 zararlı mı". 67 kodun adı, görevi, nerede görüldüğü ve onay durumu.
+  - Sayısal günlük sınır yalnız kurumun yayımladığı değerse yazılır (aspartam, sukraloz, stevya, glutamat, nitrit,
+    benzoat). Profildeki kiloyla kişiye çevrilir. Öbürlerinde "sayısal sınır gerekmedi" ya da hiçbir sayı yazılmaz.
+  - Listede olmayan kod uydurulmaz. Ton bilgilendiricidir; her cevap "tek koddan çok şeker, tuz ve doymuş yağa bak" diye biter.
+- **Yeni konular (15):** NOVA, Nutri-Score, trafik ışığı (NHS eşikleri), paket arkası (beş adım), katkı maddesi,
+  kabul edilebilir günlük alım, "şekersiz" ve "az şekerli" beyanı (AB 1924/2006), "doğal" ibaresi, palm yağı, alerjen ve
+  iz, vegan etiketi, besin çeşitliliği (FAO dokuz grup), öğün başına protein (kişisel), tatil, sinema. Lif hedefi
+  kişiye göre: kadın 25 g, erkek 30 g (TÜBER 2022; EFSA ve DSÖ en az 25 g).
+- **Senaryolar (`js/mebraSenaryo.js`):** 15 zincir, her biri 3-5 adım. Her cevabın sonundaki ilk çip sıradaki adımdır.
+
+  | Zincir | Adımlar |
+  |---|---|
+  | Atıştırmalık krizi | Canım tatlı çekti, Kalan kalorime ne sığar? (tatlı türünde), Bunların en proteinlisi hangisi?, Bunu ara öğüne ekle |
+  | Market alışverişi | Markette neye bakmalıyım?, Etiket nasıl okunur?, Şekerin gizli adları neler?, Daha az şekerli bisküvi öner |
+  | Ürün sorgusu | Ülker Çokonat kaç kalori?, İçinde ne var?, Daha hafif bir benzeri var mı?, İkisini karşılaştır, Bunu ara öğüne ekle |
+  | Kahve | Latte kaç kalori?, Sütü değiştirsem?, Boy farkı ne kadar?, Kaç kalorim kaldı? |
+  | Dışarıda yemek | Dışarıda ne yesem?, Kebapçıdayım, ne yesem?, Ayran kaç kalori?, Kaç kalorim kaldı? |
+  | Davet | Davete gidiyorum, Davetten önce ne yesem?, Davette tatlı yesem olur mu?, Yarın nasıl dengelerim? |
+  | Sinema | Sinemaya gidiyorum, Patlamış mısır kaç kalori?, Mısır yerine ne alayım?, Bunu ara öğüne ekle |
+  | Yolculuk | Yola çıkıyorum, Yanıma hangi atıştırmalığı alayım?, Mola yerinde ne yesem?, Suyum ne durumda? |
+  | Gece acıkması | Gece acıktım, Gece ne yesem?, Bu kalorime sığar mı?, Uyku kiloyu etkiler mi? |
+  | Spor sonrası | Spordan sonra ne yesem?, Proteinim yetti mi?, Proteinli atıştırmalık öner, Bunu ara öğüne ekle |
+  | Kahvaltı | Kahvaltıda ne yesem?, Daha proteinli kahvaltı öner, Kahvaltı kaç kalori olmalı?, Yarının menüsü |
+  | Plato | Kilom durdu, Plato ne kadar sürer?, Platoyu nasıl kırarım?, Haftalık ortalamam ne? |
+  | Tatil | Tatile gidiyorum, Tatil büfesinde ne yesem?, Tatilde nasıl hareket ederim?, Tatilden dönünce ne yapayım? |
+  | Etiket | Paket arkasını nasıl okurum?, Trafik ışığı etiketi nasıl okunur?, Nutri-Score ne?, NOVA ne demek? |
+  | Katkı | E471 nedir?, E330 zararlı mı?, Katkı maddesi nedir?, Kabul edilebilir günlük alım ne? |
+
+  - Zincire özgü adımların cevabı gün durumundan (kalan kalori, hedef, öğünler, su) ve besin listesi ya da ürün
+    kataloğundan kurulur: "sığar / biraz aşar / bugün için fazla gelir" rozeti, kahvaltı payı (hedefin dörtte biri, tavan
+    menü kuralından), davet öncesi kalan.
+  - Bağlam: ürün listesi (`baglam.urunler`) "Bunların en proteinlisi" ve "İkisini karşılaştır"a, son besin
+    (`baglam.besin`) "Bunu ara öğüne ekle"ye bağlanır. Ekleme her zaman onay kartıyla olur; kendiliğinden yazılmaz.
+  - Çip kuralı cevabın durumuna bakar (`sonrakiCipler`): tatlı isteği, ürün değeri, takas, kahve, plato gibi durumlarda
+    sıradaki adımın çipi öne gelir. Kayıt modunda "Kalan kalorime ne sığar?" çıkmaz; adım cevaplarında kalori dili yok.
+- **Hazır sorular:** üç yeni kategori, 47 soru: "Atıştırmalık, kahve ve market", "Davet, yol ve tatil", "Etiket ve
+  katkılar". Her sorunun ilk takibi zincirin sıradaki adımıdır. Bağlam isteyen adımlar ("İkisini karşılaştır", "Bunu
+  ara öğüne ekle") hazır soru değildir; cevabın kendi çipiyle gelir. Kalori odaklı sorular kayıt modunda gizlidir.
+- **Çıkmaz yok:** gerekçe kaydı olmayan cevapta "Neden?" çipi çıkmaz (ör. kayıt modunda kalan kalori).
+- **Ölçü sözleri:** "bardak, fincan, kupa, kase, dilim, hafta" ürün adında aranmaz ("Günde kaç bardak su içmeliyim?" su
+  niyetinde kalır; "Migros Bardak Ayran" yine adıyla bulunur).
+- **Testler:** `tests/mebra-senaryo.test.mjs` (zincirler uçtan uca sabah, öğle ve gece; her çip o adımın bağlamında
+  anlamlı cevaba gider; ürün içeriği ve katkı; kayıt modu; güvenlik). Derlem `tests/veri/mebra-120-derlem.mjs`: her konu,
+  soru türü ve adım için en az üç söyleyiş (yazım hatalı, Türkçe karaktersiz, kısaltmalı); genel derleme de eklenir.
+
+
+## 20. Sohbet, soruyla dönüş, sohbetle plan, ekran anlatımı ve tur (dal `120/mebran`, gece eğitimi, ONAY BEKLİYOR)
+
+Kullanıcı isteği (17 Aralık): "Genel sohbeti ve etkileşimi artır. Sohbet ederek plan hazırlayabilsin. Kullanıcıya soruyla
+dönüş sağlayabilsin. Kıyafet ve gündelik yaşama dair sorulara cevap versin; 'seni kim tasarladı' gibi sorulara 'Metehan
+Akhan' diyebilsin." Kod: `js/mebraSohbet.js`; tasarımcının adı tek sabitte (`js/asistanAd.js` `TASARIMCI`).
+
+**Kimlik.** "Seni kim tasarladı / kim yaptı / yaratıcın kim" cevabı "Beni Metehan Akhan tasarladı." ile başlar, sıcak bir
+cümle ve verilerin yalnız telefonda kaldığı bilgisiyle sürer, soruyla biter. "Kimsin, adın ne, neden bu ad, yapay zekâ mısın,
+insan mısın, nerede çalışıyorsun" cevaplarının hepsi tasarımcıyı ve telefonda çalışmayı söyler.
+
+**Genel sohbet.** Selam, hal hatır, teşekkür, sıkıldım, moralim bozuk (var olanlar) ve yeniler: "Bugün çok iyiydi", "Motive et",
+"Günün sözü" (kendi yazdığımız sözler; "Başka bir söz" ile sürer). Cevaplar 1-2 cümle, sonunda soru ya da çip.
+
+**Soruyla dönüş (akış).** Belirsiz soruda tahmin yok; kısa bir netleştirme sorusu ve seçenek çipleri. Durum `baglam.akis`'te
+bir tur yaşar; beklenen cevaba uymayan yeni soru akışı bitirir ve kendi yoluna gider. Eski niyet adları korunur.
+
+| Soru | Netleştirme | Sonra |
+|---|---|---|
+| Ne yesem? | Hangi öğün için? (Kahvaltı, Öğle, Akşam, Ara öğün) | o öğünün önerisi |
+| Kilo veremiyorum | Kaç haftadır? Ne sıklıkla tartılıyorsun? Ne kadar düzenli yazıyorsun? | cevaplara göre plato rehberi (taban korunur) |
+| Menü hazırla | Bugün mü, yarın mı, bir hafta mı? | gün planı, yarının menüsü ya da haftalık görüşme |
+| Bu ekran ne işe yarar? | (bulunulan ekran biliniyorsa sormaz) Hangi ekran? | ekran anlatımı ve "Bana göster" |
+| Spor gününe göre plan | Antrenman sabah mı, öğlen mi, akşam mı? | öncesi ve sonrası ipucu, günün planı |
+| Dışarıda yiyeceğim, günü dengele | Hangi öğün? | o öğüne yaklaşık %40 pay, diğer öğünler hafif ve proteinli |
+
+**Sohbetle haftalık menü.** "Bana bir haftalık menü hazırla": yedi soru (hedef profilden; "biraz daha az" en çok güvenli alt
+sınıra, taban E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30; sevmediklerin; alerji; harcama; hazırlık süresi; öğün sayısı; ara
+öğün). Her soru "geç" ile atlanır. Sonra katalogdaki tariflerden 7 gün: her gün hedefe ±%10, taban altı gün seçilmez, her gün
+iki üç aday kurulup proteini yüksek olan seçilir, dünün yemekleri ertesi güne önce girmez, ara öğünler sırayla döner, sokak ve
+hazır yemek (burger, döner, kızartma) haftalık menüye girmez. "Menüyü kaydet" önce onay sorar ("Onaylıyor musun?"), sonra
+`s.mebra.haftalikMenu`'ye yazar; "Haftalık menüm" gösterir; "Alışveriş listesi" menünün malzemelerini market düzeninde verir.
+Kayıt modunda (hamilelik, emzirme) menü kalori açığı olmadan günlük ihtiyaç üzerinden kurulur, kilo dili yok.
+Not: kaydedilen menü Planım ekranında henüz görünmez (Planım'ın veri yapısına dokunulmadı); Planım sahibinin işi.
+
+**Ekran anlatımı ve tur.** Yedi ekran: Bugün, Öğünler, İlerleme (özet, kilo, beslenme, vücut), Ölçüm. Her anlatım 2-3 cümle, ilk
+çip "Bana göster". Çip cevabın `tur` alanını verir; `js/mebraEkran.js` cevaptan sonra
+`window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran } }))` yayar (dinleyen yoksa zararsız). Ekran
+kimlikleri: `bugun`, `ogunler`, `ilerleme-ozet`, `ilerleme-kilo`, `ilerleme-beslenme`, `ilerleme-vucut`, `olcum`. "Bu ekran ne
+işe yarar?" için `js/mebraEkran.js` bulunulan ekranı (rota ve İlerleme sekmesi) `baglam.ekran` olarak verir. "Uygulamayı tanıt"
+dört ekranı özetler ve tur önerir; "Bana tur at" doğrudan başlatır. Diyetisyen penceresinin kavram soruları ("Tabak dengesi ne?",
+"Beklenen yol ne demek?", "Trend neden tartıdan farklı?", "Makrolar ne?") cevaptan sonra "Bana göster" çipini alır
+(`TUR_KONU`); "Beklenen yol" ve "Trend neden tartıdan farklı" için iki yeni bilgi konusu.
+
+**Kıyafet.** "Ne giysem?" nereye diye sorar (İşe, Spora, Davete, Günlük); cevap kalıp ve rahatlık ipucu, beden çipleri. "Ne
+giymeliyim", "Hangi beden alayım?", "Pantolonum bol geldi" beden motorunda; "Kilo verince beden ne zaman düşer?" beden takvimine.
+
+**Zincirler ve hazır sorular.** Senaryo listesine üç zincir (Uygulamayı tanıma, Sohbetle haftalık menü, Ekran kavramları;
+toplam 18). İki hazır soru kategorisi: "Sohbet ve plan" (16) ve "Uygulamayı tanı" (11), takipleri birbirine bağlı.
+
+**Bilgi birikimi.** `js/mebraBilgiGunluk.js`: 61 yeni konu (mikro besinler, yaş grupları, mitler, pişirme, dışarıda yemek, spor,
+kafein, alkolün kalorisi yargısız, gündelik yaşam); kaynaklı, sayılar sabitlerden.
+
+**Testler.** `tests/mebra-sohbet.test.mjs` (kimlik, sohbet, akışlar, haftalık menünün güvenlik sınırları ve onayı, kayıt modu,
+ekran ve tur, çıkmaz yok, güvenlik önce, derlem); derlem `tests/veri/mebra-121-derlem.mjs` (184 satır) ve
+`tests/veri/mebra-122-derlem.mjs` (153 satır), her hedefte en az üç söyleyiş.

@@ -143,3 +143,17 @@ test('güvenlik önce: kriz ve yeme bozukluğu dili ürün sorusundan önce geli
   const y = M.anla('kusmak istiyorum en az kalorili cips hangisi', {}, s);
   assert.notEqual(y.niyet, 'urun');
 });
+
+// 17 Aralık (koordinatör): manifestteki "Migros Bardak Ayran" yüzünden "kaç bardak su" soruları ürüne gidiyordu. Ölçü sözleri
+// (bardak, fincan, kupa, kase, dilim, hafta) ürün adında aranmaz; su, kahve ve hafta soruları kendi niyetinde kalır.
+test('ölçü sözlü sorular ürüne gitmez: "kaç bardak su", "kaç fincan kahve içtim", "bu hafta kaç bardak"', () => {
+  for (const q of ['Günde kaç bardak su içmeliyim?', 'Bu hafta kaç bardak su içtim?', 'kaç fincan kahve içtim', 'kac bardak su ictim bugun', 'günde kaç kupa kahve içebilirim',
+    'kaç kase çorba içtim', 'bir dilim ekmek kaç kalori', 'bu hafta kaç bardak su', 'gunde kac bardak su icmeli', 'kç fincan kahve içtim']) {
+    const a = M.anla(q, {}, s);
+    assert.notEqual(a.niyet, 'urun', `${q} → ${a.urun?.b?.ad || a.urun?.tur}`);
+  }
+  assert.equal(M.anla('Günde kaç bardak su içmeliyim?', {}, s).niyet, 'su');
+  // Ürünün kendisi yine bulunur
+  const bardakAyran = FOODS.find((f) => f.marka && /bardak ayran/i.test(f.ad));
+  if (bardakAyran) assert.equal(M.anla(`${bardakAyran.ad} kaç kalori`, {}, s).urun?.b?.id, bardakAyran.id);
+});

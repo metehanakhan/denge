@@ -36,6 +36,10 @@ import * as P from './mebraPlan.js'; // ==== 119/mebran-plan ==== plan koçu, ru
 import './mebraPlanBilgi.js'; // 119/mebran-plan: plan koçunun öğretici konuları (bilgi bankasına eklenir)
 import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı işaretleri, sağlık dersleri
 import * as U from './mebraUrun.js'; // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
+import * as IC from './mebraIcerik.js'; // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
+import * as SN from './mebraSenaryo.js'; // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
+import * as SH from './mebraSohbet.js'; // 120/mebran gece: kimlik ve sohbet, soruyla dönüş (akış), sohbetle plan, ekran anlatımı ve tur
+import './mebraBilgiGunluk.js'; // 120/mebran gece: mikro besin, mit, pişirme, restoran, spor, kafein, alkol ve gündelik yaşam konuları
 // ==== /118/saglik ====
 
 export { ASISTAN_ADI };
@@ -301,6 +305,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
+  // 120/mebran gece: kimlik ve gündelik sohbet ("Neden adın bu?", "insan mısın", "günün sözü") beden motorunun "neden"ine düşmesin
+  if (!(p.yemeSinyali >= ESIK)) { const e = SH.erkenNiyet(v.n); if (e?.yonlendir) return { ...anla(e.yonlendir, baglam, s), yonMetin: e.yonlendir }; if (e) return sonuc_(e.niyet, { takip: false, ...e }); }
   // ==== 119/mebran-plan ==== rutin kurma görüşmesi (tanışma düzeninde): başlatma, kart düğmesi, cevap, geç, ara verme.
   // Başka bir soru (yazarak kayıt, eylem, oyun, sağlık, plan sorusu) gelirse null: görüşme bekler. Yeme sinyalinde yok.
   const planDisari = () => !!(kayitCumlesi(ham, v.n) && yazarakKalemler(adsiz).kalemler.length) || !!EY.eylemNiyeti(adsiz, { varliklar: (m) => B.varliklar(m, []) }) || !!oyunNiyeti(v, {}, s) || !!SG.saglikNiyeti(v.n, {}, {}) || !!P.planNiyeti(v, {}, s);
@@ -315,6 +321,29 @@ export function anla(metin, baglam = {}, s = store.get()) {
   // Gerekçesi olan bir öneri yokken tek başına "neden?": beden motorunun marka cevabına düşmesin (beden sohbetinin içindeyse oraya)
   if (!baglam.neden && NEDEN_SORU.test(v.n) && (!baglam.niyet || CEVAP[baglam.niyet])) return sonuc_('nedenYok', { takip: false });
   { const x = oyunNiyeti(v, baglam, s); if (x) { const { tur, ...y } = x; return sonuc_(x.niyet, { takip: false, ...y, oyunTur: tur }); } } // 118/oyun: kart düğmesi, turdaki cevap ya da oyun isteği
+  // ==== 120/mebran ==== senaryo adımları (js/mebraSenaryo.js; "Bunların en proteinlisi hangisi?", "Davetten önce ne yesem?"),
+  // katkı kodu ("E471 nedir") ve ürün içeriği ("<ürün> içinde ne var", "palm yağı var mı"; js/mebraIcerik.js). Kriz yukarıda önce
+  // gelir; yeme bozukluğu sinyalinde yok. Tatlı isteğinin ardından "kalan kalorime ne sığar" tatlı türünde süzülür.
+  if (!(p.yemeSinyali >= ESIK)) {
+    // 120/mebran gece (js/mebraSohbet.js): akış devamı (netleştirme sorusunun cevabı, menü görüşmesi), kimlik ve sohbet,
+    // ekran anlatımı ve tur, sohbetle plan. Eski niyet adları korunur ("ne yesem" tarifOner, "kilo veremiyorum" durgunluk).
+    const sh = SH.sohbetNiyeti(v.n, baglam, { kayit: kayitModu(s.profil) });
+    if (sh?.yonlendir) return { ...anla(sh.yonlendir, { ...baglam, akis: null }, s), yonMetin: sh.yonlendir };
+    if (sh) return sonuc_(sh.niyet, { takip: false, ...sh });
+    if (baglam.niyet === 'tatliCekti' && /(kalan|kalorime|kaloriye|kalanima|bugune)/.test(v.n) && /(sigar|sigan|uygun|ne yesem)/.test(v.n)) {
+      return sonuc_('urun', { takip: false, urun: { tur: 'filtre', urunTur: U.turBul('tatlı'), kalan: true, sinir: null, ozellik: null, enAz: false, hafif: false } });
+    }
+    // Son önerilen markasız besin ("Mısır yerine ne alayım?" → leblebi): "bunu ara öğüne ekle" onay kartıyla
+    const sonBesin = baglam.besin && baglam.niyet === 'senaryo' && !/(^| )(kac|kalori|kcal|ne kadar)( |$)/.test(v.n) && /^(peki )?(bunu|onu|sunu)( [a-z ]+)? (ekle|ekler misin|yaz|kaydet)( lutfen)?$/.test(v.n) ? FOODS.find((f) => f.id === baglam.besin && !f.marka) : null;
+    if (sonBesin) return { niyet: 'yazKayit', puan: ESIK + 1, adaylar: sirali, v, motor: 'mebra', takip: false, zaman, kayitR: { kalemler: [U.ekleKalemi(sonBesin, v.n)], su: 0, bilinmeyen: [], ogun: U.ogunOf(v.n) } };
+    const sn = SN.senaryoNiyeti(v.n, baglam);
+    if (sn) return sonuc_(sn.niyet, { takip: false, ...sn.ek });
+    const kod = IC.katkiSorusu(v.n);
+    if (kod) return sonuc_('katki', { takip: false, katki: kod });
+    const ic = IC.icerikNiyeti(v.n, baglam);
+    if (ic) return sonuc_('urunIcerik', { takip: false, icerik: ic });
+  }
+  // ==== /120/mebran ====
   // ==== 119/mebran-plan ==== plan koçu niyetleri (planın varsa kişisel; yoksa "planını ekleyelim" cevabı) ve plan alanının
   // güçlü bilgi konuları (HDL'yi yükseltmek, ferritin ile demir, B12 biçimleri; sağlık modülünden önce, eylem değilse)
   if (!(p.yemeSinyali >= ESIK)) {
@@ -1279,7 +1308,7 @@ const CEVAP = {
     if (u.tur === 'deger') {
       const r = U.degerCevabi(u.b, a.v.n, u.ozellik);
       return C(r.metin, { kartlar: [{ tip: 'bilgi', mono: 'kcal', baslik: u.b.ad, alt: r.adEt, deger: sayi(r.k), birim: 'kcal' }], eylemler: [E.ogunEkle], adimlar: r.adimlar, baglam: { besin: u.b.id },
-        ciplar: [u.b.yk ? 'Kaç kalorim kaldı?' : 'Daha hafif benzeri var mı?', 'Bunu ekle'] });
+        ciplar: [u.b.yk ? 'Kaç kalorim kaldı?' : 'Daha hafif bir benzeri var mı?', 'Bunu ekle'] });
     }
     if (u.tur === 'sec') { const r = U.secimCevabi(u.adaylar, u.ek); return C(r.metin, { ciplar: r.ciplar, adimlar: r.adimlar }); }
     if (u.tur === 'kars') {
@@ -1292,9 +1321,9 @@ const CEVAP = {
     if (u.tur === 'filtre') {
       const d = X.gun(0);
       const r = U.filtreCevabi(u, { kalan: d.kayit || d.ogrenme ? null : d.kalan });
-      return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: r.urunler?.length ? { besin: r.urunler[0].id } : {} });
+      return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: r.urunler?.length ? { besin: r.urunler[0].id, urunler: r.urunler.map((x) => x.id) } : {} }); // 120/mebran: liste (senaryo seçimi)
     }
-    if (u.tur === 'takas') { const r = U.takasCevabi(u.b, { doyurucu: u.doyurucu }); return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: { besin: (r.urunler?.[0] || u.b).id } }); }
+    if (u.tur === 'takas') { const r = U.takasCevabi(u.b, { doyurucu: u.doyurucu }); return C(r.metin, { adimlar: r.adimlar, ciplar: r.ciplar, baglam: { besin: (r.urunler?.[0] || u.b).id, urunler: [u.b.id, ...(r.urunler || []).map((x) => x.id)] } }); }
     return C('Hangi ürünü soruyorsun? Marka ve adını yaz.', { adimlar: ['Sorunu okudum'] });
   },
   protein(s, a, X) {
@@ -1646,12 +1675,12 @@ const CEVAP = {
     return C(X.sec('birSeySoyle', l), { adimlar: ['Senin için faydalı bir bilgi seçtim'], tepki: 'goz', ciplar: ['Bir tane daha', 'Şaka yap'] });
   },
   kimsin(s, a, X) {
-    const l = [`Ben ${ASISTAN_ADI}, Kiloa'nın asistanıyım. Kalorini, kilonu, ölçülerini ve bedenini telefonundaki bilgilerle anlatırım; hiçbir bilgi telefonundan çıkmaz.`, `Adım ${ASISTAN_ADI}. Her gün ne yapacağını söyleyen, sorularını cevaplayan bir koç gibiyim.`, `Ben ${ASISTAN_ADI}; görevim bu yolculukta işini kolaylaştırmak.`];
+    const l = SH.KIMLIK.kimsin;
     return C(X.sec('kimsin', l), { adimlar: ['Kendimi tanıtacağım'], tepki: 'selam', ciplar: ['Neler yapabilirsin?', 'Yapay zekâ mısın?'] });
   },
   kimYapti(s, a, X) {
-    const l = ['Beni Kiloa\'yı yapanlar yazdı: kurallarım ve cevaplarım bu uygulamanın içinde, bir sunucuya bağlı değilim.', 'Kiloa ekibinin elinden çıktım. Her şeyim bu telefonda çalışıyor; internete ihtiyacım yok.', 'Beni yapanlar bana çok soru ve cevap öğretti; ama asıl öğrendiklerimi senin kayıtlarından okuyorum.'];
-    return C(X.sec('kimYapti', l), { adimlar: ['Nereden geldiğimi anlatacağım'], tepki: 'selam' });
+    const l = SH.KIMLIK.kimYapti;
+    return C(X.sec('kimYapti', l), { adimlar: ['Nereden geldiğimi anlatacağım'], tepki: 'selam', ciplar: ['Sen kimsin?', 'Verilerim nerede?', 'Neler yapabilirsin?'] });
   },
   uyuyorMusun(s, a, X) {
     const l = gece(X.saat) ? ['Ben uyumam ama sen uyumalısın; uykusuzluk ertesi gün iştahı artırır.', 'Buradayım. Gece geç oldu; yarın için dinlenmek en iyi adım.']
@@ -1659,7 +1688,7 @@ const CEVAP = {
     return C(X.sec('uyuyorMusun', l), { adimlar: ['Burada olup olmadığımı sorduğunu anladım'], tepki: 'goz' });
   },
   gercekMisin(s, a, X) {
-    const l = ['Gerçek bir program olarak buradayım ama duygularım yok; telefonunda çalışan kurallarla cevap veriyorum.', 'Duygularım yok ama sayılarım gerçek: hepsi senin kayıtlarından geliyor.', 'Bir insan değilim; Kiloa\'nın içinde çalışan bir asistanım. Yine de sana iyi gelmek için tasarlandım.'];
+    const l = SH.KIMLIK.gercekMisin;
     return C(X.sec('gercekMisin', l), { adimlar: ['Ne olduğumu sorduğunu anladım'], ciplar: ['Yapay zekâ mısın?', 'Verilerim nerede?'] });
   },
   hava(s, a, X) {
@@ -1677,7 +1706,7 @@ const CEVAP = {
     return C(`Bugün ${z.getDate()} ${AYLAR[z.getMonth()]} ${z.getFullYear()}, ${GUNLER[z.getDay()]}.`, { adimlar: ['Telefonun takvimine baktım'] });
   },
   yapayZeka(s, a, X) {
-    const l = [`Ben ${ASISTAN_ADI}: dil modeli değilim, internete bağlanmam. Telefonunda çalışan, önceden hazırlanmış kurallarla cevap veririm; sayıların hepsi senin kayıtlarından.`, 'Hayır, bildiğin anlamda bir yapay zekâ değilim. Kurallarla çalışırım; ama senin verilerinle konuşurum ve hiçbir şey telefondan çıkmaz.', 'Yapay zekâ gibi konuşmaya çalışırım ama internetsiz, telefonda çalışan bir asistanım. Bilmediğimi de dürüstçe söylerim.'];
+    const l = SH.KIMLIK.yapayZeka;
     return C(X.sec('yapayZeka', l), { adimlar: ['Nasıl çalıştığımı anlatacağım'], ciplar: ['Verilerim nerede?', 'Neler yapabilirsin?'] });
   },
   gizlilik(s, a, X) {
@@ -2024,6 +2053,33 @@ Object.assign(CEVAP, SG.cevaplar(C));
 Object.assign(ALAN, SG.ALANLAR);
 Object.assign(ORNEK, SG.ORNEK);
 // ==== /118/saglik ====
+// ==== 120/mebran ==== ürün içeriği, katkı ve senaryo adımları
+Object.assign(CEVAP, {
+  katki(s, a) {
+    const r = IC.katkiCevabi(a.katki, { kilo: s.profil?.kilo || null });
+    const ciplar = ['E330 zararlı mı?', 'E471 nedir?', 'Katkı maddesi nedir?', 'Kabul edilebilir günlük alım ne?', 'Paket arkasını nasıl okurum?'].filter((x) => !sadelestir(x).replace(/ /g, '').startsWith(a.katki));
+    return C(r.metin, { w: { tip: 'bilgiKonu', alan: 'Katkı maddeleri', kaynak: r.kaynak }, adimlar: r.adimlar, ciplar: ciplar.slice(0, 3), katkiKod: a.katki });
+  },
+  urunIcerik(s, a) {
+    const ic = a.icerik;
+    if (ic.tur === 'sec') {
+      const ad = (b) => b.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+      return C(`Birkaç ürün buldum; hangisinin içine bakayım? ${ic.adaylar.map(ad).join(', ')}.`, { ciplar: ic.adaylar.map((b) => `${ad(b)} içinde ne var?`), adimlar: ['Sorunu okudum', `${ic.adaylar.length} benzer ürün buldum`] });
+    }
+    if (!ic.b) return C('Hangi ürünün içine bakayım? Marka ve adını yaz, ör. "Ülker Çokonat içinde ne var?". Paketli ürünlerin etiket bilgisini okurum; bilgi yoksa uydurmam.', { ciplar: ['Ülker Çokonat içinde ne var?', 'Paket arkasını nasıl okurum?', 'Katkı maddesi nedir?'], adimlar: ['Sorunu okudum', 'Ürün adı bulamadım'] });
+    const r = IC.icerikCevabi(ic.b, ic.soru);
+    const ad = ic.b.ad.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    const ciplar = r.yok ? ['Paket arkasını nasıl okurum?', `${ad} kaç kalori?`, 'Katkı maddesi nedir?'] : [`${ad} kaç kalori?`, 'Paket arkasını nasıl okurum?'];
+    return C(r.metin, { w: { tip: 'bilgiKonu', alan: 'Ürün içeriği', kaynak: r.kaynak }, adimlar: r.adimlar, ciplar, baglam: { besin: ic.b.id } });
+  },
+  senaryo(s, a, X) {
+    const r = SN.senaryoCevabi(a.senaryo, { s, d: X.gun(0), b: X.b, saat: X.saat });
+    return C(r.metin, { ciplar: r.ciplar, adimlar: r.adimlar, baglam: r.baglam || {}, senaryoId: a.senaryo.id });
+  },
+});
+Object.assign(ALAN, { katki: 'bilgi', urunIcerik: 'yemek', senaryo: 'yemek' });
+Object.assign(ORNEK, { katki: 'E471 nedir?', urunIcerik: 'Ülker Çokonat içinde ne var?', senaryo: 'Davetten önce ne yesem?' });
+// ==== /120/mebran ====
 export const NIYETLER = Object.keys(CEVAP);
 
 // Kişisel öneriler (karşılama kartları, çipler, bilinmeyen sorunun önerileri): gerçek duruma göre sıralı
@@ -2091,12 +2147,12 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   let sonuc;
   let bYeni = baglam.b || {};
   if (a.motor === 'beden') {
-    const c = B.cevapla(metin, s, bYeni, { simdi });
+    const c = B.cevapla(a.yonMetin || metin, s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
     bYeni = c.baglam;
     sonuc = { metin: c.metin, kartlar: c.kartlar.map((k) => ({ tip: 'beden', ...k })), ciplar: c.ciplar, eylemler: c.eylemler, kayit: c.kayit, adimlar: bedenAdimlari(c), tepki: c.kartlar.length ? 'mutlu' : null, niyet: c.niyet };
   } else {
     const X = { ...secici(baglam, saat), saat, simdi, b: baglam, ad: ilkAd(s), sira: baglam.sayac || 0, gun: (fark = 0) => gunDurumu(s, gunEkle(bugun, fark), simdi) };
-    const r = A.ruhEkle(CEVAP[a.niyet](s, a, X), a, X); // 1.17: moral, iyiyim, yorgun → ruh hâli kaydı
+    const r = A.ruhEkle(a.akis ? SH.akisCevabi(s, a, X) : CEVAP[a.niyet](s, a, X), a, X); // 120/mebran gece: akış cevabı (js/mebraSohbet.js) // 1.17: moral, iyiyim, yorgun → ruh hâli kaydı
     sonuc = { ...r, niyet: a.niyet, son: X.son, kul: X.kul };
   }
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
@@ -2123,23 +2179,33 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     bilgiDetay: !!sonuc.bilgiDetay, // 119/bilgi: ayrıntı gösterildi ("daha fazla" bir kez ayrıntı, sonra sıradaki konu)
     // 118/anlama: son besin ("bunu ekle", "kaç kalori o?") ve son teklif ("evet/hayır"); ikisi de yalnız bir tur
     // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
-    besin: sonuc.baglam?.besin || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
+    besin: sonuc.baglam?.besin || null, urunler: sonuc.baglam?.urunler || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
     sg: sonuc.sgBag || null, // ==== 118/saglik ==== son sağlık konusu ve dersi ("neden önemli?", "devamı")
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
+    akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
   // kriz ve yeme sinyalinde çip yok
   const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil; // 118/saglik: acil kartında koçluk çipi yok
+  // ==== 120/mebran ==== senaryo: sıradaki adımın çipi önde (js/mebraSenaryo.js); kayıt modunda kalori çipi yok
+  if (!guvenli && a.motor !== 'beden' && !a.akis) { // 120/mebran gece: akış adımı kendi seçenek çiplerini verir
+    const sc = SN.sonrakiCipler(sonuc, a, { saat, kayit: kayitModu(s.profil) });
+    if (sc.length) { const ayni = (c) => sc.some((x) => B.sadelestir(x) === B.sadelestir(c?.metin ?? c)); sonuc = { ...sonuc, ciplar: [...(sonuc.ciplar || []).filter((c) => c && typeof c === 'object'), ...sc, ...(sonuc.ciplar || []).filter((c) => typeof c === 'string' && !ayni(c))] }; }
+  }
+  // 120/mebran gece: ekranda gösterilebilen kavramın ardından "Bana göster" çipi (tur, js/mebraSohbet.js TUR_KONU)
+  const turK = !guvenli && !sonuc.turEkran && SH.TUR_KONU[sonuc.bilgiId || sonuc.niyet];
+  if (turK) { yeni.turEkran = turK; yeni.akis = { tip: 'goster', ekran: turK }; sonuc = { ...sonuc, ciplar: ['Bana göster', ...(sonuc.ciplar || [])] }; }
   const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
-  const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin)).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
+  // 120/mebran: gerekçe kaydı yoksa "Neden?" çipi çıkmaz (çıkmaz cevap olmasın; kayıt modunda kalan kalori gibi)
+  const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin) && !(!sonuc.neden && typeof x === 'string' && /^neden\?$/i.test(x.trim()))).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
   return {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
-    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni,
+    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, // 120/mebran gece: tur (kiloa:mebranTur)
     // ==== 119/mebran-plan ==== güvenlik anı (Planım yoğun mod koşulu son 30 günü s.mebra.sinyaller'den okur; sinyalUygula)
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
   };
@@ -2229,7 +2295,8 @@ export function kayitUygula(s, k) {
   if (O.oyunKayit(s, k)) return; // 118/oyun: s.mebra.oyun ve s.mebra.meydan
   if (k?.tip === 'ders') { s.mebra = { ...(s.mebra || {}), ders: gorulenEkle(s.mebra?.ders, k.no) }; return; }
   if (D.diyetisyenKayit(s, k)) return; // ==== 118/diyetisyen ==== tanışma, haftanın hedefi
-  if (P.rutinKayit(s, k)) return; // ==== 119/mebran-plan ==== rutin cevapları; bitince kiloa:planOlustur olayı
+  if (P.rutinKayit(s, k)) return;
+  if (SH.sohbetKayit(s, k)) return; // 120/mebran gece: kaydedilen haftalık menü // ==== 119/mebran-plan ==== rutin cevapları; bitince kiloa:planOlustur olayı
   B.kayitUygula(s, k);
 }
 export const sadelestir = B.sadelestir;
@@ -2237,6 +2304,11 @@ export const sadelestir = B.sadelestir;
 // ==== 118/diyetisyen ====
 // Diyetisyen görüşmesi (js/mebraDiyetisyen.js): tanışma (anamnez), haftalık kontrol ve kişisel dokunuş.
 Object.assign(CEVAP, D.DIYETISYEN_CEVAP);
+// 120/mebran gece: sohbet, ekran ve tur, sohbetle plan niyetleri (cevap js/mebraSohbet.js akisCevabi; akışsız çağrıda varsayılan)
+const SH_VARSAYILAN = { sohbetEk: { tip: 'sohbet', tur: 'motivasyon' }, ekranAnlat: { tip: 'tanit' }, tur: { tip: 'tur', ekran: 'bugun' }, menuGorusme: { tip: 'menu', adim: 0, c: {} }, gunPlan: { tip: 'gunPlan' } };
+for (const [n, ak] of Object.entries(SH_VARSAYILAN)) CEVAP[n] = (s, a, X) => SH.akisCevabi(s, { ...a, akis: a.akis || ak }, X);
+Object.assign(ALAN, SH.SOHBET_ALAN);
+Object.assign(ORNEK, SH.SOHBET_ORNEK);
 Object.assign(ALAN, D.DIYETISYEN_ALAN);
 Object.assign(ORNEK, D.DIYETISYEN_ORNEK);
 const DEVAM_CIP = 'Görüşmeye devam edelim mi?';
