@@ -33,6 +33,7 @@ export const KATEGORI = {
   // raf ise grup alanından (js/katalogAgac.js grupYeri)
   dondurulmus: 'Ev Yemekleri', peynir: 'Süt Ürünleri', sarkuteri: 'Et, Tavuk & Balık', 'sos-yag': 'Yağ, Sos & Ek', yumurta: 'Kahvaltılık',
   'tahil-kuru-gida': 'Ekmek & Tahıl', tahil: 'Ekmek & Tahıl', ekmek: 'Ekmek & Tahıl', 'yogurt-kefir': 'Süt Ürünleri',
+  quark: 'Süt Ürünleri', puding: 'Süt Ürünleri', 'labne-lor': 'Süt Ürünleri',
 };
 const KURUYEMIS = /fıstı[kğ]|fındık|badem|ceviz|kaju|leblebi|çekirdek|kuruyemiş/i;
 const BAKLIYAT = /mercimek|fasulye|nohut|bezelye|barbunya|börülce|bakla|maş|bohnen|beans/i;
