@@ -191,7 +191,30 @@ const ALAN_AD = { palm: 'palm yağı', gluten: 'gluten', laktoz: 'süt ve laktoz
 const YOK_EK = 'Paketin arkasındaki içindekiler listesine bakarsan en doğru bilgiyi orada bulursun.';
 // Ürün içerik alanları: hangileri var
 export const ICERIK_ALANLARI = ['icindekiler', 'alerjenler', 'izEser', 'katkilar', 'nova', 'nutriscore', 'palmYagi', 'tatlandirici', 'vegan', 'glutensiz'];
-export const icerikVarMi = (b) => !!b && ICERIK_ALANLARI.some((k) => b[k] != null && b[k] !== '');
+// 1.20 birleşimi: katalog içerik verisini ürün kaydından js/urunDetay.js DETAY'a taşıdı (kısa anahtarlar, tools/paketli-uret.mjs
+// detayKaydi). Mebran onu tembel yükler: sohbet açılınca boşta (mebraEkran), en geç ilk soruda (mebraEkran sor bekler).
+// İlk açılışa girmez; ~0,9 MB yalnız Mebran kullanılınca iner.
+let DETAY = null, detaySoz = null;
+export const icerikYukle = () => (detaySoz ||= import('./urunDetay.js').then((m) => { DETAY = m.DETAY || {}; }).catch(() => { detaySoz = null; }));
+export const icerikYuklendi = () => !!DETAY;
+// DETAY kaydı → manifest alan adları (ürün kaydında alan varsa o önce gelir)
+export function icerikKaydi(b) {
+  const d = b && DETAY?.[b.id];
+  if (!d || ICERIK_ALANLARI.some((k) => b[k] != null && b[k] !== '')) return b;
+  const x = { ...b };
+  if (d.ic) x.icindekiler = d.ic;
+  if (d.al) x.alerjenler = d.al;
+  if (d.iz) x.izEser = d.iz;
+  if (d.ka) x.katkilar = d.ka;
+  if (d.nv) x.nova = d.nv;
+  if (d.ns) x.nutriscore = d.ns;
+  if (typeof d.pm === 'boolean') x.palmYagi = d.pm;
+  if (d.tl?.length) x.tatlandirici = d.tl; else if (typeof d.tt === 'boolean') x.tatlandirici = d.tt;
+  if (typeof d.vg === 'boolean') x.vegan = d.vg;
+  if (typeof d.gl === 'boolean') x.glutensiz = d.gl;
+  return x;
+}
+export const icerikVarMi = (b) => !!b && ICERIK_ALANLARI.some((k) => { const v = icerikKaydi(b)[k]; return v != null && v !== ''; });
 const NOVA = { 1: 'işlenmemiş ya da az işlenmiş yiyecek (birinci grup)', 2: 'mutfak malzemesi (ikinci grup: yağ, tuz, şeker gibi)', 3: 'işlenmiş gıda (üçüncü grup: peynir, ekmek, konserve gibi)', 4: 'ultra işlenmiş ürün (dördüncü grup)' };
 const NUTRI = { a: 'en dengeli grup', b: 'dengeli', c: 'orta', d: 'şeker, doymuş yağ ya da tuzu yüksekçe', e: 'şeker, doymuş yağ ya da tuzu yüksek' };
 const TATLANDIRICI_KOD = /^e(95\d|96\d|420|421)/;
@@ -205,6 +228,7 @@ function katkiListesi(b) {
 }
 // Ürün içerik cevabı: soru türü × alan; yalnız etiket bilgisi kullanılır
 export function icerikCevabi(b, soru) {
+  b = icerikKaydi(b);
   const ad = kisaAd(b);
   const ic = b.icindekiler ? String(b.icindekiler) : null;
   const icS = ic ? sade(ic) : '';

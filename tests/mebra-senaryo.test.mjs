@@ -379,3 +379,21 @@ test('katkı modülü sözlükle aynı (tools/mebra-katki-uret.mjs)', { skip: !e
   const var_ = readFileSync(new URL('../js/mebraKatkiSozluk.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.equal(var_, beklenen, 'node tools/mebra-katki-uret.mjs çalıştır');
 });
+
+// 1.20 birleşimi: katalog içerik verisini js/urunDetay.js DETAY'a taşıdı; Mebran onu tembel yükleyip okur (koordinatör: Ülker
+// Çokonat için "içinde ne var" içindekiler metnini vermeli). Ürün kaydında alan varsa o önce gelir.
+test('ürün içeriği DETAY\'dan: Ülker Çokonat içindekiler, palm, katkı ve alerjen etiketten', async () => {
+  await IC.icerikYukle();
+  assert.ok(IC.icerikYuklendi());
+  const sor2 = (m) => M.cevapla(m, store.get(), {});
+  const ic = sor2('Ülker Çokonat içinde ne var?');
+  assert.equal(ic.niyet, 'urunIcerik');
+  assert.match(ic.metin, /içindekiler \(etiketten\): Şeker, fındık/);
+  assert.doesNotMatch(ic.metin, /henüz yok/);
+  assert.match(sor2('Ülker Çokonat palm yağı var mı?').metin, /palm yağı içeriyor/);
+  assert.match(sor2('Ülker Çokonat katkı maddeleri neler?').metin, /E322i \(lesitin/);
+  assert.match(sor2('Ülker Çokonat alerjen var mı?').metin, /gluten/);
+  const cokonat = FOODS.find((f) => f.id === 'ulker-cokonat');
+  const elle = IC.icerikCevabi({ ...cokonat, icindekiler: 'Elle yazılmış liste' }, 'icindekiler').metin;
+  assert.match(elle, /Elle yazılmış liste/, 'üründeki alan DETAY\'dan önce gelir');
+});

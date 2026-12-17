@@ -16,6 +16,7 @@ import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebr
 import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
+import { icerikYukle } from './mebraIcerik.js'; // 1.20 birleşimi: ürün içeriği (DETAY) ilk sorudan önce hazır
 import { ekranKimligi } from './mebraSohbet.js'; // 120/mebran gece: "Bu ekran ne işe yarar?" için bulunulan ekran
 import { perdeSur } from './hareket.js'; // 120/hareket: perde topun merkezinde
 
@@ -558,6 +559,7 @@ function kur() {
     const ucus = kullaniciCiz(kullanici, true);
     kaydir(true);
     await Promise.all([ucus, bekle(180)]);
+    await Promise.race([icerikYukle(), bekle(1500)]); // içerik verisi gelmediyse cevap "henüz yok" der, sohbet takılmaz
     const s0 = store.get();
     const so0 = M.sohbetGetir(s0);
     // 120/mebran gece: bulunulan ekran (rota ve İlerleme sekmesi) "Bu ekran ne işe yarar?" sorusuna gider; saklanmaz
@@ -740,6 +742,7 @@ function kur() {
     await perde;
     T.bak(0, 0); T.kirp();
     T.T.mesgul = false;
+    (globalThis.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => icerikYukle(), { timeout: 4000 }); // 1.20: açılış bittikten sonra, boşta
     if (hedef === 'kahraman') { T.suzul(); belirt(akisIc.querySelectorAll('.mb-karsilama > *:not(.mb-yer)'), 70); }
     if (matchMedia('(pointer: fine)').matches) girdi.focus({ preventScroll: true });
   }
