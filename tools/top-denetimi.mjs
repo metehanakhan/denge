@@ -360,8 +360,12 @@ function kareCozumle(K, izin = {}) {
       // Ölçülemeyen kareler atlanır: ölçüm görevi uzun bir görev yüzünden geç kaldıysa (> 34 ms) ya da CPU yavaşken
       // duran topun ilk hareket karesiyse (ana iş parçacığı bileşiğin başlattığı animasyonu bir kare geç görür); parmağın
       // sürüklediği top (surukle) parmakla gider.
-      const olculmez = izin.azalt || k.gec > 34 || k.durum === 'surukle' || (izin.cpu > 1 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5);
-      if (!olculmez && d[i] > 40 && v > 3 * vK) { sicra++; ilkSicra ??= { t: k.t, px: Math.round(d[i]), once: [K[i - 1].tx, K[i - 1].ty], sonra: [k.tx, k.ty], durum: k.durum, cevre: K.slice(Math.max(0, i - 4), i + 4).map((x) => [x.t, x.tx, x.ty, x.ts]) }; }
+      // Uzun kare (> 50 ms): ana iş parçacığı durmuş, konum animasyonu bileşikte (compositor) akmaya devam etmiştir; ekranda
+      // sıçrama yoktur, yalnız örnekleme seyrektir (gerçek sıçrama, yerleştirme, normal uzunlukta bir karede görülür)
+      const olculmez = izin.azalt || k.gec > 34 || k.t - K[i - 1].t > 50 || k.durum === 'surukle' || (izin.cpu > 1 && i > 2 && d[i - 1] < 0.5 && d[i - 2] < 0.5);
+      // CPU yavaşken ana iş parçacığı bileşiğin akıcı çizdiği animasyonu kesik görür: orada yalnız kaba sıçrama (> 120 px)
+      const esik = izin.cpu > 1 ? 120 : 40;
+      if (!olculmez && d[i] > esik && v > 3 * vK) { sicra++; ilkSicra ??= { t: k.t, px: Math.round(d[i]), once: [K[i - 1].tx, K[i - 1].ty], sonra: [k.tx, k.ty], durum: k.durum, cevre: K.slice(Math.max(0, i - 4), i + 4).map((x) => [x.t, x.tx, x.ty, x.ts]) }; }
       const ds = Math.abs(k.ts - K[i - 1].ts) / dt(i), dsK = Math.max(i > 1 ? Math.abs(K[i - 1].ts - K[i - 2].ts) / dt(i - 1) : 0, Math.abs(K[i + 1].ts - k.ts) / dt(i + 1), 0.001);
       if (!olculmez && !izin.kucuk && Math.abs(k.ts - K[i - 1].ts) > 0.35 && ds > 3 * dsK) { sicra++; ilkSicra ??= { t: k.t, olcek: [K[i - 1].ts, k.ts], durum: k.durum }; }
       // CPU yavaşlatmasız ortamda top hareket ederken 120 ms'den uzun kare: uçuş görünür biçimde takılır (kare düşmesi)
@@ -396,6 +400,7 @@ async function kareSahne(bolum, ad, fn, izin = {}) {
   await kareBasla();
   let hata = '';
   try { await fn(); } catch (e) { hata = e.message; }
+  await sustur(true); // sahne bitti: boşta döngü kuyruğa yeni hareket koymasın (yüz 'bos'a dönünce susturma kalkar)
   await bekle(350);
   const K = await kareBitir();
   const c = kareCozumle(K, izin);
