@@ -235,7 +235,7 @@ export function render(kok) {
       <div data-beden-nsv></div>
       ${nd?.iyi ? `<div class="oneri" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>Kondisyonun iyileşiyor</b><p>Dinlenme nabzın 4 haftada ${nd.ilk} – ${nd.son} atım/dk indi.</p></div></div>` : ''}
       ${nsvSatirlar.length ? `<div class="liste">${(tumNsv ? nsvSatirlar : nsvSatirlar.slice(0, NSV_KISA)).join('')}</div>
-        ${nsvSatirlar.length > NSV_KISA ? `<button class="metin-dugme" style="margin-top:var(--b-1)" data-nsv-tum>${tumNsv ? 'Daha az' : `Tümü (${nsvSatirlar.length})`}</button>` : ''}` : `<p class="ikincil">Aylık 5 dakikalık form testi tartının görmediğini gösterir.</p>`}
+        ${nsvSatirlar.length > NSV_KISA ? `<button class="metin-dugme" style="margin-top:var(--b-1)" data-nsv-tum>${tumNsv ? 'Daha az' : `Tümü (${nsvSatirlar.length})`}</button>` : ''}` : `<p class="ikincil">Aylık form testi, tartının görmediğini gösterir.</p>`}
       <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-form>${fz.ilk ? 'İlk form testini yap' : fz.gun ? `Form testi (${fz.gun} gün sonra)` : 'Bu ayın form testi'}</button>
     </section>`;
   const kk = kasKoruma(s);

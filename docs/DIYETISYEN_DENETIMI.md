@@ -211,6 +211,53 @@ Kullanıcı isteği: "her hücresi, sekmesi, alt sekmesi elden geçirilsin, yeni
 - **Yatış hatırlatması.** Uyku kartı kısa geceleri gösteriyor; isteğe bağlı bir "yatma vakti" bildirimi bunu tamamlar (APK).
 - **Vardiya düzeni.** Gece çalışan için öğün dağılımı ve uyku bandı.
 
+## Metin standardı (18 Aralık, kullanıcı: "çok yazı gözümü yoruyor")
+
+**Kural.**
+- Kart başına en çok bir kısa koç cümlesi, 12 kelimenin altında.
+- Açıklama "Nasıl?" bağlantısının ya da Mebran'a sor girişinin arkasında.
+- Tekrar eden alt yazı, birim açıklaması ve bariz bilgi yok.
+- Sayılar büyük, etiketler kısa ("ort.").
+
+**Ölçüm.** `tools/kelime-butcesi.mjs` ile yapıldı.
+- Önce: v1.20 dalı, tabak ikinci sürümü (0eda05f5); demo ve yolculuk-15, 390 px, 13:00.
+- Sonra: demo, yeni, yolculuk-15 ve tarti-30 profilleri; saat 08, 13 ve 20; 390 px.
+- Değerler her ekranın en yüksek kelime sayısı.
+
+| Ekran | Önce | Sonra | Azalış | Sınır (eski → yeni) | Ne kısaldı | Görüntü |
+|---|---|---|---|---|---|---|
+| Bugün | 119 | 116 | %3 | 120 → 118 | Öğün satırlarındaki yemek adı özeti kalktı (kcal kalıyor). | [önce](tasarim/onay/diyetisyen/metin/bugun-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/bugun-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/bugun-sonra-gun.jpg) |
+| Öğünler | 201 | 179 | %11 | 200 → 182 | Porsiyonun yanındaki gram kalktı ("2 adet (orta)"). Tabak satırı kısaldı ("Tabağın yarısı sebze olsun"). Sodyum yalnız sınıra yaklaşınca görünüyor. | [önce](tasarim/onay/diyetisyen/metin/ogunler-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/ogunler-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/ogunler-sonra-gun.jpg) |
+| İlerleme > Özet | 100 | 88 | %12 | 220 → 90 | "Bu hafta" etiketleri kısaldı ("Kalori ort."), "son 7 gün" kalktı. Tartı düğmesi "Düzenle" oldu. Rozet rafında tarih yok. | [önce](tasarim/onay/diyetisyen/metin/ilerleme-ozet-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/ilerleme-ozet-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/ilerleme-ozet-sonra-gun.jpg) |
+| İlerleme > Kilo | 117 | 92 | %21 | 220 → 94 | Harcama kartındaki "Hedefin N kcal, bu harcamaya göre." kalktı. Uyku kartında lejant kalktı, kutular ve öneri tek kısa cümle oldu. | [önce](tasarim/onay/diyetisyen/metin/ilerleme-kilo-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/ilerleme-kilo-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/ilerleme-kilo-sonra-gun.jpg) |
+| İlerleme > Beslenme | 188 | 144 | %23 | 220 → 146 | Kalori dağılımında "altı / üstü" aralıkları ve "N günün dağılımı" başlığı kalktı; "günlük ort." oldu. Tabak kartındaki üç satır kalktı, dengeli öğün sayısı başlıkta. Çeşitlilikte "N gün" yazısı yerine yedi bölmeli çubuk var. Öneriler tek kısa cümle. | [önce](tasarim/onay/diyetisyen/metin/ilerleme-beslenme-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/ilerleme-beslenme-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/ilerleme-beslenme-sonra-gun.jpg) |
+| İlerleme > Vücut | 130 | 115 | %12 | 220 → 118 | "Kilo dışı ilerleme"de aynı sekmede tekrar eden bel satırı kalktı. Satırlarda yalnız değişim var (aralık ipucunda). Önce 2 satır gösteriliyor. "geçen haftadan" ve "Hedef 8.500 adım" kısaldı. | [önce](tasarim/onay/diyetisyen/metin/ilerleme-vucut-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/ilerleme-vucut-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/ilerleme-vucut-sonra-gun.jpg) |
+| Ölçüm | 91 | 86 | %5 | 220 → 88 | "Yalnız bu telefonda" kilit simgesine taşındı (ekran okuyucuda aynı yazı). "Toplam N cm inceldin" ve "4 ölçü, 5 dakika" oldu. | [önce](tasarim/onay/diyetisyen/metin/vucut-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/vucut-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/vucut-sonra-gun.jpg) |
+| Daha | 217 | 175 | %19 | 220 → 178 | 14 satırdaki bariz alt yazı kalktı ("Sor, kaydet, öneri al.", "BKİ, harcama, makro", "Excel için" gibi). Program özeti, yedek ve oruç kartı kısaldı. | [önce](tasarim/onay/diyetisyen/metin/daha-once-gece.jpg), [sonra gece](tasarim/onay/diyetisyen/metin/daha-sonra-gece.jpg), [sonra gün](tasarim/onay/diyetisyen/metin/daha-sonra-gun.jpg) |
+
+**Yeni sınırlar.** `tools/kelime-butcesi.mjs` `BUTCE` içinde, `tests/sira13.test.mjs`'te sabit. Hepsi eski sınırın altında; İlerleme'nin dört sekmesinde ve Ölçüm'de eski sınırın en az %25 altında.
+
+**%25'e varmayan ekranlar.** Bugün, Öğünler, Özet, İlerleme > Vücut ve Ölçüm'de kalan yazının çoğu, testle sabitlenmiş koordinatör kararı. Bunlara dokunmadım; değişmeleri için koordinatör kararı gerekir:
+- "Bugünün görevi · 1/3 tamam" (C10)
+- adım kutusunda "N kcal hareket" (Denetim 8)
+- "Ölçü günü N gün sonra" (Ö TUR 1)
+- "Hedef 0,5: belin 91 cm. N cm kaldı." (C25)
+- "N hazır menü, hedefine göre"
+- haftalık bütçede "(N gün kayıt)" (P0-4)
+- ölçü rozetinde önce 4 bölge (Ö-07)
+- harcama kartının öğrenme cümlesi (C31)
+- "Kahvaltıya ekle" (C15)
+
+Mebran'ın şeridi ve topu (hareket ajanı), yemek adları ve porsiyon adları (katalog oturumu) da kapsam dışı kaldı.
+
+**Mebran'a sor.**
+- "Tabağın dengesi" kartında başlığa dokununca "Tabak dengesi ne?" soruluyor.
+- "Uyku ve tartı" kartında başlığa dokununca "Uyku kiloyu nasıl etkiler?" soruluyor.
+- İkisinde de başlığın yanında küçük bir "?" var. Mevcut `data-mebran-sor` düzeneği kullanılıyor.
+- Diğer kaldırılan yazılar ya tekrardı (bel satırı, aralıklar, alt yazılar) ya da zaten bir "Nasıl?" bağlantısının yanındaydı.
+
+**Görüntüler.** `node tools/metin-cekim.mjs <once|sonra>` ile çekildi; demo profili, 412 px, saat 13:00. Önce: Gece. Sonra: Gece ve Gün.
+
 ## Detay cilası (17 Aralık, koordinatör: "kalite detaylarda saklıdır")
 
 **Ölçüm aracı.** `tools/detay-tarama.mjs` her ekranı 360 ve 412 px genişlikte, Gece ve Gün temalarında tarar. Ekranlar: beş sekme, İlerleme'nin dört alt sekmesi, Daha'nın 23 alt sayfası, Planım'ın sekiz bölümü, haftanın özeti, program günleri ve sağlık. İlk gün (`tarti-1`) ve ilk hafta (`tarti-7`) profilleriyle grafiklerin tek nokta ve boş hâllerine de bakar. Ölçtükleri:

@@ -114,7 +114,7 @@ export function render(kok) {
     </div>
     <div class="yigin ds-yigin">
       ${grup('Araçlar', `
-        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : 'Günlük rutin')}
+        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : '')}
         ${yogunDurumu(anahtar(), s).acik ? satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön') : ''}
         ${satir('haftalik', 'haftalik', 'Haftalık menü', '')}
         ${satir('kutuphane', 'tencere', 'Hafif tarifler', '')}
@@ -129,7 +129,7 @@ export function render(kok) {
           // Y1 yedek satırı: en yeni yedek ve durum; 14 günden eskiyse amber "Yedek eski", dokununca yedekler
           const yd = yedekDurumu(s);
           const apk = !!window.Capacitor?.isNativePlatform?.();
-          const alt = yd.yok ? (s.otoYedekHata && apk ? 'Otomatik yedek yapılamadı; dokun, yeniden dene' : 'Henüz yedek yok; Drive, WhatsApp ya da dosyaya')
+          const alt = yd.yok ? (s.otoYedekHata && apk ? 'Otomatik yedek yapılamadı; dokun, yeniden dene' : 'Henüz yedek yok')
             : yd.tur === 'oto' ? `Otomatik: ${yd.ne}, Belgeler/Kiloa` : `Son yedek: ${yd.ne}`;
           const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
           return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 36)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;

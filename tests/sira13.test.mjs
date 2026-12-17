@@ -207,9 +207,13 @@ test('Kayıt modu (hamile): Özet\'te "Doktorunla belirlediğin plan"; yolculuk,
   for (const [id, h] of Object.entries(v)) assert.deepEqual(tara(metin(h)), [], `${id} sekmesi`);
 });
 
-test('Araçlar: K8 bütçesi sekme başına 220 kelime, İlerleme sekmeleri ayrı rotayla ölçülür', () => {
+test('Araçlar: metin standardı bütçesi (18 Aralık) eski sınırların altında, İlerleme sekmeleri ayrı rotayla ölçülür', () => {
+  // Eski K8 sınırları; yeni sınırlar hiçbir ekranda bunları geçmez, İlerleme ve Ölçüm'de en az %25 aşağıda
+  const ESKI = { bugun: 120, ogunler: 200, 'ilerleme-ozet': 220, 'ilerleme-kilo': 220, 'ilerleme-beslenme': 220, 'ilerleme-vucut': 220, vucut: 220, daha: 220 };
+  for (const [k, v] of Object.entries(ESKI)) assert.ok(BUTCE[k] < v, `${k}: ${BUTCE[k]} < ${v}`);
+  for (const k of ['ilerleme-ozet', 'ilerleme-kilo', 'ilerleme-beslenme', 'ilerleme-vucut', 'vucut']) assert.ok(BUTCE[k] <= ESKI[k] * 0.75, k);
+  assert.deepEqual(BUTCE, { bugun: 118, ogunler: 182, 'ilerleme-ozet': 90, 'ilerleme-kilo': 94, 'ilerleme-beslenme': 146, 'ilerleme-vucut': 118, vucut: 88, daha: 178 });
   for (const x of ['ozet', 'kilo', 'beslenme', 'vucut']) {
-    assert.equal(BUTCE[`ilerleme-${x}`], 220);
     assert.equal(sekmeRotasi(`ilerleme-${x}`), `ilerleme?sekme=${x}`);
   }
   assert.equal(BUTCE.ilerleme, undefined, 'tek uzun İlerleme bütçesi kalktı');

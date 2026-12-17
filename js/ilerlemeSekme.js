@@ -165,7 +165,7 @@ export function olcuDegisimleri(s = store.get()) {
   }).filter(Boolean);
 }
 // K8: önce en çok değişen 4 bölge, tamamı "Tümü" ile (sıra yine bölge sırası)
-export const OLCU_ROZET_KISA = 3; // metin standardı (18 Aralık): en çok değişen 3 bölge
+export const OLCU_ROZET_KISA = 4;
 export function olcuRozetKarti(tumListe, { tum = false } = {}) {
   if (!tumListe.length) return '';
   const secili = new Set([...tumListe].sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark)).slice(0, OLCU_ROZET_KISA).map((x) => x.id));
