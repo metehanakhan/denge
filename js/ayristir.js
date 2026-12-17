@@ -92,7 +92,7 @@ export const HALK_AGZI = {
   // Sokak ve dışarıda
   'yarim ekmek arasi doner': 'yarim-ekmek-doner', 'ekmek arasi doner': 'yarim-ekmek-doner', 'yarim doner': 'yarim-ekmek-doner',
   'doner ekmek': 'yarim-ekmek-doner', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',
-  'tavuk durum': 'durum-doner-tavuk', 'sokak pilavi': 'nohutlu-tavuklu-pilav', 'nohutlu pilav': 'nohutlu-tavuklu-pilav',
+  'tavuk durum': 'durum-doner-tavuk', 'sokak pilavi': 'nohutlu-tavuklu-pilav', 'nohutlu pilav': 'nohutlu-pilav',
   'seyyar pilav': 'nohutlu-tavuklu-pilav', burger: 'hamburger', 'islak burger': 'islak-hamburger',
   margarita: 'pizza-margarita', 'ayvalik tostu': 'tost-karisik', 'sucuklu tost': 'tost-karisik',
   'kizartma patates': 'patates-kizartmasi', 'citir patates': 'patates-kizartmasi',
@@ -125,7 +125,7 @@ export const HALK_AGZI = {
   // Yöresel köfte, pide ve ev adları
   'tavuk pilav': 'tavuklu-pilav-ev', 'kasarli simit': 'simit-tost', 'kofteli ekmek': 'kofte-ekmek',
   'kirmizi mercimek corbasi': 'mercimek-corbasi', 'misket kofte': 'izgara-kofte', 'inegol kofte': 'izgara-kofte',
-  'tekirdag kofte': 'izgara-kofte', 'akcaabat kofte': 'izgara-kofte', 'kuru kofte': 'izgara-kofte', 'cop sis': 'kuzu-sis',
+  'tekirdag kofte': 'izgara-kofte', 'akcaabat kofte': 'izgara-kofte', 'kuru kofte': 'izgara-kofte', 'cop sis': 'cop-sis',
   'karisik pizza': 'pizza-karisik', 'sutlu tatli': 'muhallebi', 'kazan dibi': 'kazandibi', suzme: 'suzme-yogurt',
   'ev yogurdu': 'yogurt-tam-yagli', 'sade yogurt': 'yogurt-tam-yagli', 'light yogurt': 'yogurt-light',
   'ramazan pidesi': 'pide-ekmegi', 'tirnakli pide': 'pide-ekmegi', 'dolma biber': 'biber-dolma',
