@@ -2468,3 +2468,24 @@ etiketi arasında boşluk; duman testi yeni tasarıma göre güncellendi.
 Kapılar: birim 1049/1049, sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz (45 yer), taşma yok (74 yer),
 duman 28/28, hikâye 1770 kart, top denetimi 112/0.
 ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; telefonda geri bildirimle düzeltilecek.
+
+### 120/hareket — ONAY BEKLİYOR (18 Aralık gecesi)
+Dal `120/hareket` (main = v1.19.0). Yayın yok. Ayrıntı: `docs/ara-notlar/120-hareket.md`; şeritler
+`docs/tasarim/onay/120-hareket/` (önce / sonra, gece / gün, 6 kare, gerçek zamanlı ekran yayınından).
+- **Kare kare top denetimi** (`tools/top-denetimi.mjs` bölüm `kare`, `tur`): her karede topun konumu, ölçeği, opaklığı,
+  katmanı, sohbet perdesinin dairesi. Bulunan kusurlar ve düzeltmeler:
+  1. Sohbet kapanırken perde dairesi köşede küçülüyor, top başlıktan uçarken ekranda topun yanında ikinci bir daire
+     görünüyordu (7 kare, 135 px uzak). Şeritten ya da gezinirken açılışta daire köşede, top başka yerdeydi (424 px).
+     Düzeltme: perde her karede topun merkezinde açılır, kapanışta topla birlikte küçülüp topun içinde biter.
+  2. Geçmişi uzun sohbet açılırken uçuşun ilk karesi 320 px sıçrıyordu (ilk boyama uçuşun içine düşüyordu). Düzeltme:
+     panel 1 px'lik daireyle önce boyanır, uçuş ondan sonra başlar; arka planda kare gelmezse 120 ms'de devam eder.
+  3. Top köşeden her kalkışta (gezinti, bırakış, sohbet) sayfanın alt boşluğu değişiyor, bütün sayfa yeniden
+     yerleşiyordu (bırakışta 116 ms'lik kare). Düzeltme: boşluk topun o ekranda olmasına bağlı.
+  4. Alt sayfa sürüklenirken CSS geçişi açık kaldığından sayfa parmağın gerisinden geliyordu; bırakınca önce yerine
+     sıçrıyordu. Düzeltme: parmağı birebir izler, yaylı döner, hızlı fırlatma da kapatır (`js/hareket.js`).
+- **Yeni hareketler:** sekme geçişinde içerik kayarak ve 3 px bulanıktan netleşerek gelir (filtre yalnız geçişte);
+  grafik noktaları çizgiyle soldan sağa sırayla belirir; düşünme halkası nefes alır; cevapta küçük sevinç sıçraması;
+  eklenen yemek satırı yayla yerine oturur. Hareket azaltılmışsa hepsi anında.
+- **Rehberli tur (yeni):** `kiloa:mebranTur` olayı; Bugün 6, Öğünler 4, İlerleme 6, Ölçüm 4 adım; top hedefin yanındaki
+  balona yaylı uçar, ışık hedefi açar, Geri / İleri / Bitir, Esc, odak balonda. "Bana göster" çipini diğer pencere bağlar.
+- **Onay istenen:** tur balonu ve ışığı (yeni görsel öğe), sekme geçişindeki bulanıklık, sevinç sıçraması.
