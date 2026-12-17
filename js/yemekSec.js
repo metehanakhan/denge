@@ -1,7 +1,5 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, KATEGORILER } from './foods.js';
-import { EK } from './foodsEk.js';
-import { PAKETLI } from './paketli.js';
+import { FOODS, KATEGORILER, EK, PAKETLI } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme } from './store.js';
@@ -31,9 +29,11 @@ function aramaDizini() {
       ozelSay: ozel.length,
       liste: tumBesinler().map((b) => {
         const ad = sade(b.ad);
-        const ek = sade((b.arama || '') + ' ' + (b.marka || ''));
+        // Marka kesmesiz de aranır: "lays" → Lay's, "mcvities" → McVitie's
+        const markaAd = b.marka ? `${b.marka} ${b.marka.replace(/['’]/g, '')}` : '';
+        const ek = sade((b.arama || '') + ' ' + markaAd);
         return { b, ad, s: ad + ' ' + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ')), ek: sozler(ek),
-          temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(b.marka)) : null };
+          temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(markaAd)) : null };
       }),
     };
   }
@@ -71,13 +71,17 @@ export function ara(sorgu, sinir = 80) {
     if (!kelimeler.every((k) => x.s.includes(k))) continue;
     let puan = 0;
     for (const k of kelimeler) puan += sozPuani(k, x);
-    if (x.ad.startsWith(tum)) puan += 4;
-    else if (x.ad.startsWith(kelimeler[0])) puan += 2;
+    // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
+    const markaEs = x.marka && kelimeler.some((k) => x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k))));
+    if (!x.marka || markaEs) {
+      if (x.ad.startsWith(tum)) puan += 4;
+      else if (x.ad.startsWith(kelimeler[0])) puan += 2;
+    }
     if (son.includes(x.b.id)) puan += 3;
     // Katalog büyüdü (17 Aralık): eşit eşleşmede ilk katalogdaki yaygın kayıt önde; markalı paketli ürün, sorguda markası
     // geçmiyorsa genel kaydın ("kola", "gofret") arkasında. Marka sorulunca ("ülker", "eti gofret") öne gelir.
     if (x.temel) puan += 0.5;
-    if (x.marka) puan += kelimeler.some((k) => x.marka.some((w) => w === k || (k.length >= 4 && w.startsWith(k)))) ? 3 : -1; // "çay" Çaykur'u öne almaz
+    if (x.marka) puan += markaEs ? 3 : -1; // "çay" Çaykur'u öne almaz
     puan -= x.ad.length / 40;
     sonuc.push({ b: x.b, puan });
   }

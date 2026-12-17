@@ -1,5 +1,5 @@
-// Katalog genişletmesi (17 Aralık): kahve, bitki çayı, ev yemeği, tatlı, kek ve atıştırmalık ekleri (js/foodsEk.js) ve
-// markalı paketli ürünler (js/paketli.js, Open Food Facts). Veri tutarlılığı, Türkçe karakterli ve marka adlı arama,
+// Katalog genişletmesi (17 Aralık): kahve, bitki çayı, ev yemeği, tatlı, kek ve atıştırmalık ekleri (js/foods.js EK) ve
+// markalı paketli ürünler (js/foods.js PAKETLI, Open Food Facts). Veri tutarlılığı, Türkçe karakterli ve marka adlı arama,
 // görsellerin varlığı, boyutu ve lisans kaydı.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,8 +16,7 @@ globalThis.navigator ??= {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {} }) };
 
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
-const { EK } = await import('../js/foodsEk.js');
-const { PAKETLI } = await import('../js/paketli.js');
+const { EK, PAKETLI } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { yogunluk } = await import('../js/calc.js');
 const kok = new URL('../', import.meta.url);
@@ -61,7 +60,7 @@ test('lisans kaydı: Open Food Facts (ODbL, CC BY-SA) kaynak listesinde ve uygul
   assert.match(k, /Open Food Facts/);
   assert.match(k, /ODbL/);
   assert.match(k, /CC BY-SA 3\.0/);
-  assert.match(readFileSync(new URL('js/paketli.js', kok), 'utf8'), /Open Database License/);
+  assert.match(readFileSync(new URL('js/foods.js', kok), 'utf8'), /Open Database License/);
   assert.match(readFileSync(new URL('js/yemekGorsel.js', kok), 'utf8'), /Open Food Facts katkıcılarından/);
 });
 

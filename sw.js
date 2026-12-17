@@ -46,8 +46,6 @@ const DOSYALAR = [
   './js/enerji.js',
   './js/content.js',
   './js/foods.js',
-  './js/foodsEk.js',
-  './js/paketli.js',
   './js/ui.js',
   './js/charts.js',
   './js/ortak.js',
