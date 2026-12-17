@@ -1699,7 +1699,7 @@
       "id": "meyve-salatasi",
       "kaynak": "commons-by-carlos-barretta-stk-002058-11100618293-jpg",
       "sayfa": "https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg",
-      "foto": "Zé Carlos Barretta from São Paulo, Brasil",
+      "foto": "Zé Carlos Barretta",
       "lisans": "CC BY 2.0",
       "mod": "nesne",
       "alt": "Cam kâsede meyve salatası, tek ürün",
@@ -1710,7 +1710,7 @@
       "id": "smoothie-cilek-muz",
       "kaynak": "commons-cafe-tiramisu-6832292244-jpg",
       "sayfa": "https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg",
-      "foto": "Mack Male from Edmonton, AB, Canada",
+      "foto": "Mack Male",
       "lisans": "CC BY-SA 2.0",
       "mod": "nesne",
       "alt": "Bardakta pembe meyveli smoothie, tek ürün",
@@ -1752,6 +1752,96 @@
       "lisans": "CC BY 2.0",
       "mod": "nesne",
       "alt": "Tabakta kruvasan, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "ekler",
+      "kaynak": "commons-023-maclair-pistachio-raspberry-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:023_Maclair_pistachio_raspberry.jpg",
+      "foto": "Maxperryplatypus",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Ekler, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "makaron",
+      "kaynak": "commons-beige-macaron-march-2010-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Beige_macaron,_March_2010.jpg",
+      "foto": "seblinux78",
+      "lisans": "CC BY-SA 2.0",
+      "mod": "nesne",
+      "alt": "Makaron, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "tiramisu",
+      "kaynak": "commons-a-serving-of-tiramisu-at-harkema-in-amsterdam-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:A_serving_of_tiramisu_at_Harkema_in_Amsterdam.jpg",
+      "foto": "Jacob Bøtter",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Bir dilim tiramisu, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "meyveli-tart",
+      "kaynak": "commons-blueberry-strawberry-fruit-tart-1-2016-05-23-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Blueberry_Strawberry_Fruit_Tart_1_2016-05-23.jpg",
+      "foto": "FASTILY",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Meyveli tart, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "red-velvet",
+      "kaynak": "commons-red-cheese-velvet-cake-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Red_cheese_velvet_cake.jpg",
+      "foto": "Wind Hashira",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Bir dilim red velvet pasta, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "cookie",
+      "kaynak": "commons-2019-12-23-23-03-39-a-white-chocolate-macadamia-nut-cookie-i",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:2019-12-23_23_03_39_A_white_chocolate_macadamia_nut_cookie_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg",
+      "foto": "Famartin",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Damla çikolatalı cookie, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "krem-karamel",
+      "kaynak": "commons-cr-me-caramel-1-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_caramel_1.jpg",
+      "foto": "snowpea&bokchoi",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Krem karamel, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "san-sebastian",
+      "kaynak": "commons-san-sebastian-cheesecake-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:San_Sebastian_Cheesecake.jpg",
+      "foto": "Stolbovsky",
+      "lisans": "CC BY-SA 3.0",
+      "mod": "nesne",
+      "alt": "Bir dilim San Sebastian cheesecake, tek ürün",
+      "tek": true
+    },
+    {
+      "id": "milfoy",
+      "kaynak": "commons-bon-mille-feuille-jpg",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Bon_mille-feuille.jpg",
+      "foto": "Thomon",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "nesne",
+      "alt": "Milföy tatlısı, tek ürün",
       "tek": true
     }
   ]

@@ -686,10 +686,19 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/dut-pestili.webp` | `dut-pestili` | https://commons.wikimedia.org/wiki/File:Artvin-organik-urunleri-pestil-dogal-.jpg | Artvinorganikurunleri | CC BY-SA 4.0 | Dut pestili, tek ürün |
 | `img/yemek/kuru-ananas.webp` | `kuru-ananas` | https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg | Sebastian Koppehel | CC BY 4.0 | Kuru ananas halkaları, tek ürün |
 | `img/yemek/kuru-visne.webp` | `kuru-visne` | https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG | Geoff | CC BY-SA 3.0 | Tabakta kuru vişne, tek ürün |
-| `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta from São Paulo, Brasil | CC BY 2.0 | Cam kâsede meyve salatası, tek ürün |
-| `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg | Mack Male from Edmonton, AB, Canada | CC BY-SA 2.0 | Bardakta pembe meyveli smoothie, tek ürün |
+| `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta | CC BY 2.0 | Cam kâsede meyve salatası, tek ürün |
+| `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg | Mack Male | CC BY-SA 2.0 | Bardakta pembe meyveli smoothie, tek ürün |
 | `img/yemek/brownie.webp` | `brownie` | https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg | Renee Comet (Photographer) | Kamu malı | Bir dilim brownie, tek ürün |
 | `img/yemek/muffin-cikolatali.webp` | `muffin-cikolatali` | https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg | Judgefloro | CC0 | Çikolatalı muffin, tek ürün |
 | `img/yemek/muffin-yabanmersini.webp` | `muffin-yabanmersini` | https://commons.wikimedia.org/wiki/File:2021-03-23_14_11_38_Blueberry_muffin_from_Costco_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Yaban mersinli muffin, tek ürün |
 | `img/yemek/kruvasan-cikolatali.webp` | `kruvasan-cikolatali` | https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg | Mark Mitchell | CC BY 2.0 | Tabakta kruvasan, tek ürün |
+| `img/yemek/ekler.webp` | `ekler` | https://commons.wikimedia.org/wiki/File:023_Maclair_pistachio_raspberry.jpg | Maxperryplatypus | CC BY-SA 4.0 | Ekler, tek ürün |
+| `img/yemek/makaron.webp` | `makaron` | https://commons.wikimedia.org/wiki/File:Beige_macaron,_March_2010.jpg | seblinux78 | CC BY-SA 2.0 | Makaron, tek ürün |
+| `img/yemek/tiramisu.webp` | `tiramisu` | https://commons.wikimedia.org/wiki/File:A_serving_of_tiramisu_at_Harkema_in_Amsterdam.jpg | Jacob Bøtter | CC BY 2.0 | Bir dilim tiramisu, tek ürün |
+| `img/yemek/meyveli-tart.webp` | `meyveli-tart` | https://commons.wikimedia.org/wiki/File:Blueberry_Strawberry_Fruit_Tart_1_2016-05-23.jpg | FASTILY | CC BY-SA 4.0 | Meyveli tart, tek ürün |
+| `img/yemek/red-velvet.webp` | `red-velvet` | https://commons.wikimedia.org/wiki/File:Red_cheese_velvet_cake.jpg | Wind Hashira | CC BY-SA 4.0 | Bir dilim red velvet pasta, tek ürün |
+| `img/yemek/cookie.webp` | `cookie` | https://commons.wikimedia.org/wiki/File:2019-12-23_23_03_39_A_white_chocolate_macadamia_nut_cookie_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Damla çikolatalı cookie, tek ürün |
+| `img/yemek/krem-karamel.webp` | `krem-karamel` | https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_caramel_1.jpg | snowpea&bokchoi | CC BY 2.0 | Krem karamel, tek ürün |
+| `img/yemek/san-sebastian.webp` | `san-sebastian` | https://commons.wikimedia.org/wiki/File:San_Sebastian_Cheesecake.jpg | Stolbovsky | CC BY-SA 3.0 | Bir dilim San Sebastian cheesecake, tek ürün |
+| `img/yemek/milfoy.webp` | `milfoy` | https://commons.wikimedia.org/wiki/File:Bon_mille-feuille.jpg | Thomon | CC BY-SA 4.0 | Milföy tatlısı, tek ürün |
 <!-- 120/tatli-meyve son -->

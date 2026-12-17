@@ -518,12 +518,21 @@ export const YEMEK_GORSELLERI = {
   'dut-pestili': { alt: 'Dut pestili, tek ürün', foto: 'Artvinorganikurunleri', lisans: 'CC BY-SA 4.0', urun: true },
   'kuru-ananas': { alt: 'Kuru ananas halkaları, tek ürün', foto: 'Sebastian Koppehel', lisans: 'CC BY 4.0', urun: true },
   'kuru-visne': { alt: 'Tabakta kuru vişne, tek ürün', foto: 'Geoff', lisans: 'CC BY-SA 3.0', urun: true },
-  'meyve-salatasi': { alt: 'Cam kâsede meyve salatası, tek ürün', foto: 'Zé Carlos Barretta from São Paulo, Brasil', lisans: 'CC BY 2.0', urun: true },
-  'smoothie-cilek-muz': { alt: 'Bardakta pembe meyveli smoothie, tek ürün', foto: 'Mack Male from Edmonton, AB, Canada', lisans: 'CC BY-SA 2.0', urun: true, temsili: true },
+  'meyve-salatasi': { alt: 'Cam kâsede meyve salatası, tek ürün', foto: 'Zé Carlos Barretta', lisans: 'CC BY 2.0', urun: true },
+  'smoothie-cilek-muz': { alt: 'Bardakta pembe meyveli smoothie, tek ürün', foto: 'Mack Male', lisans: 'CC BY-SA 2.0', urun: true, temsili: true },
   brownie: { alt: 'Bir dilim brownie, tek ürün', foto: 'Renee Comet (Photographer)', lisans: 'Kamu malı', urun: true },
   'muffin-cikolatali': { alt: 'Çikolatalı muffin, tek ürün', foto: 'Judgefloro', lisans: 'CC0', urun: true },
   'muffin-yabanmersini': { alt: 'Yaban mersinli muffin, tek ürün', foto: 'Famartin', lisans: 'CC BY-SA 4.0', urun: true },
   'kruvasan-cikolatali': { alt: 'Tabakta kruvasan, tek ürün', foto: 'Mark Mitchell', lisans: 'CC BY 2.0', urun: true, temsili: true },
+  ekler: { alt: 'Ekler, tek ürün', foto: 'Maxperryplatypus', lisans: 'CC BY-SA 4.0', urun: true },
+  makaron: { alt: 'Makaron, tek ürün', foto: 'seblinux78', lisans: 'CC BY-SA 2.0', urun: true },
+  tiramisu: { alt: 'Bir dilim tiramisu, tek ürün', foto: 'Jacob Bøtter', lisans: 'CC BY 2.0', urun: true },
+  'meyveli-tart': { alt: 'Meyveli tart, tek ürün', foto: 'FASTILY', lisans: 'CC BY-SA 4.0', urun: true },
+  'red-velvet': { alt: 'Bir dilim red velvet pasta, tek ürün', foto: 'Wind Hashira', lisans: 'CC BY-SA 4.0', urun: true },
+  cookie: { alt: 'Damla çikolatalı cookie, tek ürün', foto: 'Famartin', lisans: 'CC BY-SA 4.0', urun: true },
+  'krem-karamel': { alt: 'Krem karamel, tek ürün', foto: 'snowpea&bokchoi', lisans: 'CC BY 2.0', urun: true },
+  'san-sebastian': { alt: 'Bir dilim San Sebastian cheesecake, tek ürün', foto: 'Stolbovsky', lisans: 'CC BY-SA 3.0', urun: true },
+  milfoy: { alt: 'Milföy tatlısı, tek ürün', foto: 'Thomon', lisans: 'CC BY-SA 4.0', urun: true },
   // 120/tatli-meyve son
 };
 
