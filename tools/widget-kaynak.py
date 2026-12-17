@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+"""120/widget: native/android/widget/res altındaki widget kaynaklarını üretir (renkler, boyutlar, metinler, çizimler,
+yerleşimler, appwidget-provider bilgileri). Kaynaklar depoda; bu betik onları tek yerden yeniden yazmak içindir.
+Kullanım: python tools/widget-kaynak.py native/android/widget/res
+Önizleme PNG'leri ayrı: node tools/widget-onizleme.mjs --onizleme (maket: tools/widget-maket.html)."""
 import os, sys
 os.chdir(sys.argv[1])
 def yaz(p, s):
@@ -95,6 +100,11 @@ vektor('wg_ikon_ogle', ['M2.5,10.5h19a0.8,0.8 0,0 1,0.8,0.9a10.3,10.3 0,0 1,-20.
 vektor('wg_ikon_aksam', ['M14.2,2.5a9.5,9.5 0,1 0,7.3 15.6a7.8,7.8 0,0 1,-7.3 -15.6z', 'M18.5,3.5l0.6,1.6 1.6,0.6 -1.6,0.6 -0.6,1.6 -0.6,-1.6 -1.6,-0.6 1.6,-0.6z'])
 vektor('wg_ikon_ara', ['M12,7.4c-1.6,-1 -6.2,-1.4 -7.2,3.1c-1,4.6 2.1,10.5 5,10.5c1,0 1.3,-0.6 2.2,-0.6s1.2,0.6 2.2,0.6c2.9,0 6,-5.9 5,-10.5c-1,-4.5 -5.6,-4.1 -7.2,-3.1z',
     'M11.3,7.3c0.1,-2.3 1.3,-4 3.6,-4.6l0.4,1.4c-1.7,0.5 -2.5,1.6 -2.5,3.3z'])
+# Vurgulu düğmenin (şimdiki öğün) simgesi: aynı şekil, vurgu yazı renginde (tint gerekmez, tema kendiliğinden döner)
+import re as _re
+for _o in ['kahvalti', 'ogle', 'aksam', 'ara']:
+    _s = open(f'drawable/wg_ikon_{_o}.xml', encoding='utf-8').read().replace('@color/wg_dugme_yazi', '@color/wg_vurgu_yazi')
+    open(f'drawable/wg_ikon_{_o}_vurgu.xml', 'w', encoding='utf-8', newline='\n').write(_s)
 vektor('wg_ikon_arti', ['M11,5h2v6h6v2h-6v6h-2v-6H5v-2h6z'], 'wg_birincil_yazi')
 
 # ---------- Yerleşimler ----------

@@ -2468,3 +2468,26 @@ etiketi arasında boşluk; duman testi yeni tasarıma göre güncellendi.
 Kapılar: birim 1049/1049, sira2 7/7, sira4 6/6, kelime bütçesi tamam, hamile taraması temiz (45 yer), taşma yok (74 yer),
 duman 28/28, hikâye 1770 kart, top denetimi 112/0.
 ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canlıya çıktı; telefonda geri bildirimle düzeltilecek.
+
+### 120/widget — ONAY BEKLİYOR
+
+- **Dal:** `120/widget` (main = v1.19.0 üzerinden). **Yayın yok:** push, etiket, sürüm ve APK yapılmadı; keystore'a dokunulmadı.
+- **Ne yapıldı:** Android APK'ya özgü beş ana ekran widget'ı (Material 3, Android 12+ dinamik renk, sistem köşe yarıçapı,
+  açık/koyu tema, yeniden boyutlandırılabilir, `targetCellWidth/Height`, `previewLayout` + temalı `previewImage`):
+  **Günün özeti** (2×2 dar / 4×2 geniş: kalori yayı + kalan kcal, protein/su/adım halkaları), **Hızlı ekle** (4×1:
+  Kahvaltı/Öğle/Akşam/Ara öğün → o öğünün yemek ekleme ekranı; şimdiki öğün vurgulu), **Su** (1×1 ve 2×1: dokununca
+  uygulama açılmadan +1 bardak, kuyruk), **Kilo eğilimi** (4×2: 14 günlük eğilim, hedefe kalan, bu hafta; kilo
+  varsayılan gizli), **Mebran** (2×2: günün koç cümlesi, nota dokununca hazır soru, "Mebran'a sor" sohbeti açar).
+  Piyasa notu ve tasarım: `docs/tasarim/WIDGET.md`.
+- **Yerli kod:** `native/android/widget/` (Java + res). `tools/android_hazirla.py` kopyalar, manifeste 5 alıcı + dışa kapalı
+  eylem alıcısı ekler, `KiloaWidget` eklentisini MainActivity'de kaydeder. Yeni npm bağımlılığı yok, CI iş akışı değişmedi.
+- **Web:** `js/widgetKopru.js` yalnız APK'da tembel yüklenir (ilk yük ağacında değil). Mevcut dosyalarda yalnız köprü
+  satırları: `js/app.js` 1 satır, `js/views/daha.js` 2 satır (Görünüm grubunda `yerel()` denetimli "Ana ekran widget'ları"
+  satırı + tıklama). Web'de widget'a dair arayüz, ayar ya da metin yok (test ve ekran görüntüsüyle doğrulandı).
+- **Veri:** `s.widget = { islenen: [su kuyruğu kimlikleri, en çok 200], kiloGoster }` (yeni, küçük alan; yedekle taşınır).
+  Su widget'ı uygulama kapalıyken SharedPreferences kuyruğuna yazar; uygulama açılınca kimlikler aynı kayıtta işlenir,
+  çift sayım olmaz. Veri cihazda kalır.
+- **Onay istenen arayüz:** widget'ların görünüşü ve Ayarlar alt sayfası. Görüntüler `docs/tasarim/onay/120-widget/`:
+  `maket-*` (HTML maketi, Kiloa yedek paleti ve örnek Material You paleti, gece/gündüz, iki ana ekran düzeni),
+  `ayar-*` (APK taklidiyle Ayarlar satırı ve alt sayfa; `ayar-web-*` satırın web'de olmadığını gösterir).
+- **Ayrıntı ve derleme sonucu:** `docs/ara-notlar/120-widget.md`.

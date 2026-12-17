@@ -16,6 +16,8 @@ public class HizliEkleWidget extends WidgetTaban {
     static final int[] AD = { R.id.hizli_ad_kahvalti, R.id.hizli_ad_ogle, R.id.hizli_ad_aksam, R.id.hizli_ad_ara };
     static final int[] ALT = { R.id.hizli_alt_kahvalti, R.id.hizli_alt_ogle, R.id.hizli_alt_aksam, R.id.hizli_alt_ara };
     static final int[] IKON = { R.id.hizli_ikon_kahvalti, R.id.hizli_ikon_ogle, R.id.hizli_ikon_aksam, R.id.hizli_ikon_ara };
+    static final int[] IKON_RES = { R.drawable.wg_ikon_kahvalti, R.drawable.wg_ikon_ogle, R.drawable.wg_ikon_aksam, R.drawable.wg_ikon_ara };
+    static final int[] IKON_VURGU = { R.drawable.wg_ikon_kahvalti_vurgu, R.drawable.wg_ikon_ogle_vurgu, R.drawable.wg_ikon_aksam_vurgu, R.drawable.wg_ikon_ara_vurgu };
     static final int[] VARSAYILAN_AD = { R.string.wg_kahvalti, R.string.wg_ogle, R.string.wg_aksam, R.string.wg_ara };
 
     /** js/yemekSec.js ogunTahmin: 5–11 kahvaltı, 11–16 öğle, 18–22 akşam, gerisi ara öğün. */
@@ -43,7 +45,7 @@ public class HizliEkleWidget extends WidgetTaban {
             rv.setInt(DUGME[i], "setBackgroundResource", vurgu ? R.drawable.wg_dugme_vurgu : R.drawable.wg_dugme);
             yaziRengi(c, rv, AD[i], vurgu ? R.color.wg_vurgu_yazi : R.color.wg_dugme_yazi);
             yaziRengi(c, rv, ALT[i], vurgu ? R.color.wg_vurgu_yazi : R.color.wg_yazi_2);
-            ikonRengi(c, rv, IKON[i], vurgu ? R.color.wg_vurgu_yazi : R.color.wg_dugme_yazi);
+            rv.setImageViewResource(IKON[i], vurgu ? IKON_VURGU[i] : IKON_RES[i]);
             rv.setOnClickPendingIntent(DUGME[i], ac(c, "ogun", o));
             rv.setContentDescription(DUGME[i], c.getString(R.string.wg_ogun_ekle_aciklama, ad.isEmpty() ? c.getString(VARSAYILAN_AD[i]) : ad));
         }

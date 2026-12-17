@@ -111,12 +111,6 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         else rv.setTextColor(id, c.getColor(renkKaynagi));
     }
 
-    /** Simge rengi tema kaynağından (Android 12+ tint listesi, eskide renk süzgeci). */
-    static void ikonRengi(Context c, RemoteViews rv, int id, int renkKaynagi) {
-        if (Build.VERSION.SDK_INT >= 31) rv.setColorStateList(id, "setImageTintList", renkKaynagi);
-        else rv.setInt(id, "setColorFilter", c.getColor(renkKaynagi));
-    }
-
     /** Uygulamayı bir eylemle aç (öğün ekle, sohbet, tartı…). Her eylem ayrı PendingIntent (eylem adı farklı). */
     static PendingIntent ac(Context c, String eylem, String deger) {
         Intent i = new Intent(c, MainActivity.class);
