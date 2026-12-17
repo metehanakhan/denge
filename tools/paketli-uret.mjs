@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Ürün görselleri işinin manifesti (tools/veri/urun-manifest.json, tools/urun-indir.py üretir) → js/foods.js PAKETLI bölümü.
+// Ürün görselleri işinin manifesti (tools/veri/urun-manifest.json, tools/urun-indir.py üretir) → js/paketli.js (markalı ürünler).
 //
 // Kullanım (depo kökünden):
 //   node tools/paketli-uret.mjs                                  → tools/veri/urun-manifest.json ile birleştirir
-//   node tools/paketli-uret.mjs <manifest> [--yalniz] [--cikti <foods.js>]
+//   node tools/paketli-uret.mjs <manifest> [--yalniz] [--cikti <paketli.js>]
 //
-// Birleştirme (varsayılan): foods.js'teki PAKETLI kayıtları (OFF aramasından, tools/paketli-hazirla.mjs) korunur.
+// Birleştirme (varsayılan): js/paketli.js'teki kayıtlar (OFF aramasından, tools/paketli-hazirla.mjs) korunur.
 //   - Aynı barkod: değerler manifestten (daha sıkı ayıklama: Türk Gıda Kodeksi'nin yedi değeri, ±%15), kayıt kimliği korunur.
 //   - Yeni barkod: eklenir. Barkodsuz market etiketi kaydı (barkod null, kaynak "market-etiketi"): marka + ad anahtarıyla eklenir.
 //   - --yalniz: yalnız manifestteki ürünler kalır.
@@ -17,46 +17,55 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sadeAs, yuvarla, markaVeAd, paketliYaz, porSirala } from './paketli-ortak.mjs';
 
-// Manifest kategorisi → uygulama kategorisi (js/foods.js KATEGORILER)
+// Manifest kategorisi → uygulama kategorisi (js/foods.js KATEGORILER). Bilinmeyen anahtar dışarıda kalmaz: Paketli Atıştırmalık.
 export const KATEGORI = {
   bar: 'Paketli Atıştırmalık', protein: 'Kuruyemiş & Atıştırmalık', 'kefir-ayran': 'Süt Ürünleri', yogurt: 'Süt Ürünleri',
   dondurma: 'Tatlılar', gofret: 'Paketli Atıştırmalık', kek: 'Kek & Kurabiye', biskuvi: 'Paketli Atıştırmalık', kraker: 'Paketli Atıştırmalık',
   cikolata: 'Paketli Atıştırmalık', cips: 'Paketli Atıştırmalık', kuruyemis: 'Kuruyemiş & Atıştırmalık', 'hazir-kahve': 'Kahve & Çay',
   'bitki-cayi': 'Kahve & Çay', 'gazli-icecek': 'İçecekler', 'meyveli-icecek': 'İçecekler',
+  // Market rafı ve katalog barkodlarından gelen anahtarlar (ürün görselleri işi, 17 Aralık)
+  sekerleme: 'Paketli Atıştırmalık', sakiz: 'Paketli Atıştırmalık', 'kuru-meyve': 'Kuruyemiş & Atıştırmalık', 'enerji-icecegi': 'İçecekler',
+  'diger-icecek': 'İçecekler', kahve: 'Kahve & Çay', cay: 'Kahve & Çay', tatli: 'Tatlılar', 'ekmek-tahil': 'Ekmek & Tahıl',
+  kahvaltilik: 'Kahvaltılık', 'sut-urunu': 'Süt Ürünleri', 'diger-atistirmalik': 'Paketli Atıştırmalık',
 };
 const sayiMi = (x) => typeof x === 'number' && Number.isFinite(x);
+const sayi0 = (x) => (sayiMi(x) ? x : 0);
 
-// Manifest ürünü → foods.js nesnesi (id sonra verilir); geçersizse { ret: neden }
+// Manifest ürünü → foods.js nesnesi (id sonra verilir). Kullanıcı kuralı (17 Aralık): indirilen her ürün uygulamadan
+// erişilebilir olmalı, kalorisi ve lifiyle. Bu yüzden yalnız kalorisi olmayan kayıt dışarıda kalır ({ ret: neden }).
 export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol) } = {}) {
-  const kat = KATEGORI[u.kategori];
-  if (!kat) return { ret: 'kategori yok' };
-  if (!u.marka || !u.ad) return { ret: 'ad/marka yok' };
-  const { kcal: k, protein: p, karbonhidrat: c, yag: f } = u;
-  if (![k, p, c, f].every(sayiMi)) return { ret: 'besin eksik' };
-  if (k < 0 || k > 900 || p + c + f > 105) return { ret: 'olanaksız' };
-  const ma = markaVeAd(u.marka, u.ad);
-  if (!ma) return { ret: 'Türkiye dışı' };
-  if (ma.ad.length > 60) return { ret: 'ad uzun' };
+  if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
+  if (!u.ad) return { ret: 'ad yok' };
+  const kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
+  const marka0 = String(u.marka || '').trim() || 'Market';
+  const ma = markaVeAd(marka0, u.ad) || { marka: marka0, ad: u.ad };
+  // Uzun ad sözcük sınırında kısalır (liste satırına sığsın)
+  let ad = ma.ad;
+  if (ad.length > 60) ad = ad.slice(0, 60).replace(/\s+\S*$/, '');
   const sivi = u.birim === 'ml' || ['İçecekler', 'Kahve & Çay'].includes(kat);
   const birim = sivi ? 'ml' : 'g';
   const por = [];
   if (sayiMi(u.paketG) && u.paketG >= 3 && u.paketG <= 1500) {
-    const ad = ['İçecekler', 'Kahve & Çay', 'Süt Ürünleri'].includes(kat) && sivi ? (u.paketG <= 500 ? 'kutu/şişe' : 'şişe') : kat === 'Tatlılar' && sivi ? 'adet' : 'paket';
-    por.push([`1 ${ad} (${Math.round(u.paketG)} ${birim})`, Math.round(u.paketG)]);
+    const pad = ['İçecekler', 'Kahve & Çay', 'Süt Ürünleri'].includes(kat) && sivi ? (u.paketG <= 500 ? 'kutu/şişe' : 'şişe') : kat === 'Tatlılar' && sivi ? 'adet' : 'paket';
+    por.push([`1 ${pad} (${Math.round(u.paketG)} ${birim})`, Math.round(u.paketG)]);
   }
   if (sayiMi(u.porsiyonG) && u.porsiyonG >= 3 && u.porsiyonG <= 700 && !(sayiMi(u.paketG) && Math.abs(u.porsiyonG - u.paketG) <= 1)) {
     por.push([`1 porsiyon (${Math.round(u.porsiyonG)} ${birim})`, Math.round(u.porsiyonG)]);
   }
   const sodyum = sayiMi(u.sodyumMg) ? u.sodyumMg : sayiMi(u.tuz) ? u.tuz * 400 : 0;
-  const kayit = { ad: ma.ad, marka: ma.marka, kat, k: Math.round(k), p: yuvarla(p), c: yuvarla(c), f: yuvarla(f), l: yuvarla(sayiMi(u.lif) ? u.lif : 0), s: Math.round(sodyum) };
-  if (sayiMi(u.seker) && u.seker <= c + 0.5) kayit.sk = yuvarla(u.seker);
+  // Lif: etiketteki değer; yoksa manifestin kategori tahmini (lifTahmin) ve "yaklaşık" bayrağı (lt)
+  const lifVar = sayiMi(u.lif) && u.lifKaynak !== 'tahmin';
+  const lif = lifVar ? u.lif : sayiMi(u.lifTahmin) ? u.lifTahmin : sayiMi(u.lif) ? u.lif : 0;
+  const kayit = { ad, marka: ma.marka, kat, k: Math.round(u.kcal), p: yuvarla(sayi0(u.protein)), c: yuvarla(sayi0(u.karbonhidrat)), f: yuvarla(sayi0(u.yag)), l: yuvarla(lif), s: Math.round(sodyum) };
+  if (!lifVar) kayit.lt = 1;
+  if (sayiMi(u.seker) && u.seker <= sayi0(u.karbonhidrat) + 0.5) kayit.sk = yuvarla(u.seker);
   kayit.por = porSirala(por, sivi);
   kayit.barkod = u.barkod || null;
   if (u.barkod && u.gorsel !== null && gorselVar(`img/urun/${u.barkod}.webp`)) kayit.foto = 1;
   return { kayit };
 }
 
-// mevcut: foods.js PAKETLI dizisi; döner { sonuc, ret, guncel, yeni }
+// mevcut: js/paketli.js PAKETLI dizisi; döner { sonuc, ret, guncel, yeni }
 export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const ret = {};
   const sonuc = yalniz ? [] : mevcut.map((x) => ({ ...x, por: x.por.map((p) => [...p]) }));
@@ -67,11 +76,17 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   for (const u of urunler) {
     const { kayit, ret: neden } = manifestKaydi(u, { gorselVar });
     if (!kayit) { ret[neden] = (ret[neden] || 0) + 1; continue; }
-    const eski = (kayit.barkod && barkodla.get(kayit.barkod)) || anahtar.get(sadeAs(kayit.ad));
+    // Aynı ürün: barkodla; barkodsuz market kaydında aynı ad. Barkodu farklı aynı adlı ürün ayrı kalır, adına paket boyu eklenir.
+    const ayniAd = anahtar.get(sadeAs(kayit.ad));
+    const eski = kayit.barkod ? barkodla.get(kayit.barkod) || (ayniAd && !ayniAd.barkod ? ayniAd : null) : ayniAd;
+    if (!eski && ayniAd) {
+      const boy = kayit.por.find(([l]) => /^1 (paket|kutu|şişe|kutu\/şişe|adet) \(/.test(l))?.[0].replace(/^1 \S+ /, '') || `(${kayit.barkod || 'market'})`;
+      kayit.ad = `${kayit.ad} ${boy}`;
+    }
     if (eski) {
       // Kimlik ve ad korunur (son kayıtlar ve favoriler bozulmasın); değerler, porsiyon ve fotoğraf manifestten
       const { ad, marka, ...deger } = kayit;
-      delete eski.sk; delete eski.foto;
+      delete eski.sk; delete eski.foto; delete eski.lt;
       Object.assign(eski, deger, { barkod: kayit.barkod || eski.barkod, por: kayit.por.length ? kayit.por : eski.por });
       guncel++;
       continue;
@@ -91,7 +106,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const arg = process.argv.slice(2);
   const ciktiI = arg.indexOf('--cikti');
-  const CIKTI = ciktiI >= 0 ? arg[ciktiI + 1] : 'js/foods.js';
+  const CIKTI = ciktiI >= 0 ? arg[ciktiI + 1] : 'js/paketli.js';
   const yalniz = arg.includes('--yalniz');
   const MANIFEST = arg.find((a, i) => !a.startsWith('--') && arg[i - 1] !== '--cikti') || 'tools/veri/urun-manifest.json';
   if (!existsSync(MANIFEST)) { console.error(`manifest yok: ${MANIFEST}`); process.exit(2); }

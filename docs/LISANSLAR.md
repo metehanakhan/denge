@@ -61,7 +61,7 @@ Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pex
 
 ## Open Food Facts — markalı paketli ürünler (ODbL 1.0, fotoğraflar CC BY-SA 3.0)
 
-`js/foods.js` PAKETLI bölümü (besin değerleri) ve `img/urun/` (ambalaj fotoğrafları, küçültülmüş) Open Food Facts katkıcılarının eseridir.
+`js/paketli.js` (besin değerleri) ve `img/urun/` (ambalaj fotoğrafları, küçültülmüş) Open Food Facts katkıcılarının eseridir.
 
 - **Veri lisansı:** Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); türetilen alt küme aynı lisansla paylaşılır.
 - **Fotoğraf lisansı:** CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/); atıf "Open Food Facts katkıcıları".

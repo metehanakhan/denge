@@ -141,7 +141,8 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       <div class="ba-kutu ana"><span class="deger">${sayi(d.k)}</span><span class="etiket">kcal</span></div>
       <div class="ba-kutu"><span class="deger">${ondalik(d.p)} g</span><span class="etiket"><i style="background:var(--protein)"></i>protein</span></div>
       <div class="ba-kutu"><span class="deger">${ondalik(d.c)} g</span><span class="etiket" title="karbonhidrat"><i style="background:var(--karb)"></i>karb.</span></div>
-      <div class="ba-kutu"><span class="deger">${ondalik(d.f)} g</span><span class="etiket"><i style="background:var(--yag)"></i>yağ</span></div>`;
+      <div class="ba-kutu"><span class="deger">${ondalik(d.f)} g</span><span class="etiket"><i style="background:var(--yag)"></i>yağ</span></div>
+      <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg</p>`;
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;

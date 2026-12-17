@@ -1,4 +1,5 @@
 // Denge — giriş noktası: yönlendirme, menüler, üst bar, servis çalışanı.
+import { paketliYukle } from './foods.js';
 import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
 import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
@@ -289,6 +290,8 @@ setTimeout(() => import('./otoYedek.js').then((m) => m.otoYedek()).catch(() => {
 // İlk çizimden sonra, tarayıcı boşta kalınca diğer ekranları önceden getir (sekme geçişi anında olsun).
 const bostaIken = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
 bostaIken(() => Object.values(ROTALAR).forEach((r) => gorunumYukle(r).catch(() => {})), { timeout: 5000 });
+// Markalı paketli ürünler (js/paketli.js) ilk çizimden sonra, boşta: Öğünler'deki ürün fotoğrafları ve arama hazır olsun
+bostaIken(() => paketliYukle().catch(() => {}), { timeout: 8000 });
 
 // Çevrimdışı çalışma ve kalıcı depolama.
 const yerelTest = ['localhost', '127.0.0.1'].includes(location.hostname);

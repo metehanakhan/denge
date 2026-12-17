@@ -136,7 +136,7 @@ export function plan(p = store.get().profil) {
     : Math.round(ref * pk.gKg);
   const yag = Math.round((hedef * 0.28) / 9);
   const karb = Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4));
-  const lif = Math.round((hedef / 1000) * 14);
+  const lif = lifHedefi(p);
   return {
     bmr: Math.round(bmr(p)),
     tdeeFormul: Math.round(formul),
@@ -175,7 +175,7 @@ function kayitPlani(p, formul) {
   return {
     bmr: Math.round(bmr(p)), tdeeFormul: Math.round(formul), tdee: Math.round(formul), tdeeKaynak: 'formul', uyarlanabilir: null,
     acik: 0, hedef, haftalikKg: 0, kgEnerji: Math.round(kgEnerjisi(p)), protein, yag,
-    karb: Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4)), lif: Math.round((hedef / 1000) * 14),
+    karb: Math.max(50, Math.floor((hedef - protein * 4 - yag * 9) / 4)), lif: lifHedefi(p),
     su: suHedefi(p), sodyum: p.saglik?.tansiyon ? 1500 : SAYAC.sodyumHedef, tabanaTakildi: false, insulin: !!p.saglik?.insulin,
     mod: null, kontrol: null, kayit: true,
   };
@@ -500,6 +500,9 @@ export function ogunToplam(liste) {
 }
 
 // Bir besinin seçilen gramajdaki değerleri.
+// Günlük lif hedefi (17 Aralık, koordinatör kararı): kadında 25 g, erkekte 30 g. Kaynaklar dosya sonunda (Lif).
+export const lifHedefi = (p) => (p?.cinsiyet === 'k' ? 25 : 30);
+
 export function besinDeger(b, g) {
   const r = g / 100;
   const y = (x, n = 1) => Math.round((x || 0) * r * 10 ** n) / 10 ** n;
@@ -1281,6 +1284,11 @@ export function planGunleri(s = store.get(), { bugun = anahtar() } = {}) {
  - Y6 dışarıda yemek (ANA_PLAN §3.2): akşam payı %45–50 koordinatör tasarımı; esnek, haftalık bakış ve telafi
    kısıtlaması olmaması: Smith CF ve ark. Appetite 1999;32:295 (katı kısıtlama yerine esnek kontrol daha az aşırı
    yeme ve daha düşük BKİ ile ilişkili). Günlük hedef ve güvenlik sınırları değişmez.
+ - Lif (lifHedefi, 17 Aralık): kadında 25 g/gün, erkekte 30 g/gün. EFSA NDA Panel 2010, Scientific Opinion on Dietary
+   Reference Values for carbohydrates and dietary fibre, EFSA Journal 8(3):1462 (yetişkinde yeterli alım 25 g/gün; hamilelik
+   ve emzirmede de 25 g); DSÖ (WHO) 2023, Carbohydrate intake for adults and children (yetişkinde en az 25 g/gün doğal lif).
+   Erkekte 30 g: erkeğin enerji ihtiyacı daha yüksek olduğu için IOM 2005 ölçütünün (1.000 kcal başına 14 g) ılımlı
+   uygulaması. Önceki hesap (hedef kcal / 1.000 × 14) düşük kalori hedefinde 17–21 g veriyordu, EFSA alt sınırının altı.
  - Küp şeker: Türkiye'de 1 kg'lık küp şeker paketleri 360 (Irmak, Torku) ya da 405 adet; bir küp 2,5–2,8 g, sayaçta
    2,8 g (387 kcal/100 g ile ≈ 11 kcal). Eski 4 g değeri ithal küp ölçüsüydü (Aralık 2026, anlatım cilası).
  - Yemek kaşığı sıvı yağ: USDA FoodData Central, Oil, olive, salad or cooking: 1 tbsp = 13,5 g = 119 kcal

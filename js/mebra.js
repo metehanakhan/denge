@@ -11,7 +11,7 @@
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
 import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
-import { FOODS } from './foods.js';
+import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
 import { sayi, ondalikSabit, GUN_KISA } from './ui.js';
 import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from './bedenEkran.js';
@@ -471,12 +471,14 @@ function yakinBul(v, sirali) {
 // ---------- 3. Besin eşleme (foods.js; özel yemekler de) ----------
 const DOLGU = new Set(['kac', 'kalori', 'kalorisi', 'kcal', 'var', 'ne', 'bir', 'tane', 'adet', 'porsiyon', 'tabak', 'kase', 'dilim', 'gram', 'gr', 'icinde', 'mi', 'mu', 'peki', 'ya', 'bu', 'su', 'kadar', 'eder', 'degeri', 'iceriyor', 'kilo', 'aldirir', 'sismanlatir', 'kalorili', 'yesem', 'yersem', 'yedim', 'icsem', 'ictim', 'bardak', 'ile', 've', 'olur', 'kacti', 'paket', 'paketi', 'kutu', 'kutusu', 'sise', 'sisesi']);
 let besinDizin = null;
+// Markalı ürün sorusu için js/paketli.js asistan açılırken gelir (asistan modülü ilk açılışta yüklenmez); gelmezse genel liste
+await paketliYukle().catch(() => {});
 function besinListesi() {
   const ozel = store.get().ozel || [];
   if (!besinDizin || besinDizin.n !== ozel.length) {
     besinDizin = {
       n: ozel.length,
-      // Markalı paketli ürünler (foods.js PAKETLI, 17 Aralık) sohbette aranmaz: "yağlı", "sıcak" gibi sözler marka adlarına
+      // Markalı paketli ürünler (js/paketli.js, 17 Aralık) sohbette aranmaz: "yağlı", "sıcak" gibi sözler marka adlarına
       // takılıyordu; asistan genel kayıtlarla konuşur, markalı ürün yemek seçicide aranır.
       l: [...ozel, ...FOODS.filter((b) => !b.marka)].map((b) => ({ b, s: B.sadelestir(String(b.ad).replace(/\(.*?\)/g, ' ')).split(' ').filter((w) => w.length >= 3) })).filter((x) => x.s.length),
     };
@@ -488,6 +490,7 @@ function besinListesi() {
 // Yaygın bir söz olan marka adı ("eti", "saf", "tadım") tek başına yetmez; üründen bir söz daha gerekir.
 const MARKA_BELIRSIZ = new Set(['eti', 'saf', 'tadim', 'golf', 'mars', 'panda', 'lion', 'nimet', 'bizim', 'kent', 'form', 'yayla', 'tat', 'sek', 'dost', 'cin', 'amigo', 'sutas']);
 let markaDizin = null;
+paketliDinle(() => { markaDizin = null; });
 function markaListesi() {
   if (!markaDizin) {
     // Genel sözler: markasız besinlerin tam adı (parantez içi dahil) ve arama sözleri ("yağlı", "sade", "sütlü")

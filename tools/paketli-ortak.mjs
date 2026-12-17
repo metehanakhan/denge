@@ -1,4 +1,4 @@
-// Markalı paketli ürünler için ortak yardımcılar: ad ve marka temizliği, js/foods.js PAKETLI bölümünü yazma.
+// Markalı paketli ürünler için ortak yardımcılar: ad ve marka temizliği, js/paketli.js'i yazma.
 // Kullananlar: tools/paketli-hazirla.mjs (OFF arama API'si) ve tools/paketli-uret.mjs (ürün görselleri oturumunun manifesti).
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -61,7 +61,7 @@ export function porSirala(por, sivi) {
 }
 
 export const SIRA = ['İçecekler', 'Kahve & Çay', 'Süt Ürünleri', 'Kahvaltılık', 'Ekmek & Tahıl', 'Tatlılar', 'Kek & Kurabiye', 'Kuruyemiş & Atıştırmalık', 'Paketli Atıştırmalık'];
-// sonuc: foods.js nesneleri (id, ad, marka, kat, k, p, c, f, l, s, sk?, por, barkod, foto?) → CIKTI içinde iki işaret arası
+// sonuc: foods.js nesneleri (id, ad, marka, kat, k, p, c, f, l, s, sk?, por, barkod, foto?, lt?) → CIKTI (js/paketli.js)
 export function paketliYaz(CIKTI, sonuc) {
 // Aynı markanın farklı yazımları ("Zuber" / "Züber") en sık görülene birleşir; ad başı da güncellenir
   const yazim = new Map();
@@ -71,28 +71,24 @@ export function paketliYaz(CIKTI, sonuc) {
     if (enCok !== x.marka) { if (x.ad.startsWith(x.marka)) x.ad = enCok + x.ad.slice(x.marka.length); x.marka = enCok; }
   }
   sonuc.sort((a, b) => SIRA.indexOf(a.kat) - SIRA.indexOf(b.kat) || a.ad.localeCompare(b.ad, 'tr'));
-// Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, foto]; yüklenirken nesneye açılır
-  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.foto ? 1 : 0]);
+// Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, foto, lt]; yüklenirken nesneye açılır
+  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.foto ? 1 : 0, x.lt ? 1 : 0]);
   const bas = `// Markalı paketli ürünler (17 Aralık): Open Food Facts (https://world.openfoodfacts.org), Türkiye'de satılan ürünler.
 // Veri lisansı: Open Database License (ODbL 1.0); ürün fotoğrafları Creative Commons Attribution-ShareAlike (CC BY-SA 3.0).
 // Kayıt ve atıf: docs/gorsel/KAYNAKLAR.md "Paketli ürünler". Değerler ürünün etiketinden, 100 g (içecekte 100 ml) için;
-// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod ve foto (img/urun/<barkod>.webp var). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
-// Boyut için kayıtlar sıkışık satır (dizi) olarak yazılır, dosya sonunda foods.js biçimindeki nesnelere açılır.
+// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, foto (img/urun/<barkod>.webp var) ve lt (lif etikette yok, tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
+// Boyut için kayıtlar sıkışık satır (dizi) olarak yazılır, dosya sonunda foods.js biçimindeki nesnelere açılır. Tembel yüklenir.
 // Seçim: OFF'ta Türkiye etiketli, adı, markası ve 100 g besin değerleri tam olan; 4p+4c+9f ile enerji ±%20 tutarlı ürünler.
 // Etiket değerleri zamanla değişebilir; indirme tarihi 17 Aralık 2026.
 const PKAT = ${JSON.stringify(SIRA)};
 const PSATIR = [
 `;
   const son = `];
-export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto]) => ({
+export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto, lt]) => ({
   id, ad, marka, kat: PKAT[kat], k, p, c, f, l, s, ...(sk == null ? {} : { sk }),
-  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto: 1 } : {}),
+  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto: 1 } : {}), ...(lt ? { lt: 1 } : {}),
 }));
 `;
-// js/foods.js içinde iki işaret arası değişir (ilk yükleme modül sayısı artmasın diye ayrı dosya yok)
-  const BAS_IS = '// <<PAKETLI başı: tools/paketli-hazirla.mjs isle yazar, elle düzenleme>>\n', SON_IS = '// <<PAKETLI sonu>>\n';
-  const mevcut = readFileSync(CIKTI, 'utf8');
-  const i = mevcut.indexOf(BAS_IS), j = mevcut.indexOf(SON_IS);
-  if (i < 0 || j < i) throw new Error(`${CIKTI}: PAKETLI işaretleri yok`);
-  writeFileSync(CIKTI, mevcut.slice(0, i + BAS_IS.length) + bas + sonuc.map(satir).join(',\n') + '\n' + son + mevcut.slice(j));
+// js/paketli.js bütünüyle üretilir (js/foods.js paketliYukle ile tembel yükler)
+  writeFileSync(CIKTI, bas + sonuc.map(satir).join(',\n') + '\n' + son);
 }

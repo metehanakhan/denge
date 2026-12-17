@@ -1,7 +1,7 @@
-// Markalı paketli ürünler (17 Aralık): Open Food Facts (ODbL) → js/foods.js PAKETLI bölümü ve fotoğraf listesi.
+// Markalı paketli ürünler (17 Aralık): Open Food Facts (ODbL) → js/paketli.js ve fotoğraf listesi.
 // Kullanım (depo kökünden):
 //   node tools/paketli-hazirla.mjs cek gorsel-kaynak/off-ham   → OFF arama API'si, Türkiye, kategori başına 2×100 ürün (yavaş: 13 sn/istek, OFF kotası)
-//   node tools/paketli-hazirla.mjs isle gorsel-kaynak/off-ham  → js/foods.js (PAKETLI bölümü) + gorsel-kaynak/urun/gorsel.json
+//   node tools/paketli-hazirla.mjs isle gorsel-kaynak/off-ham  → js/paketli.js + gorsel-kaynak/urun/gorsel.json
 //   node tools/paketli-hazirla.mjs foto-no                     → her ürünün ön yüz fotoğraf numarası (ürün API'si, ~90/dk);
 //                                                                gorsel.json'a OFF'un açık AWS deposundaki (openfoodfacts-images) adres yazılır
 //   python tools/urun-foto-hazirla.py gorsel-kaynak/urun/gorsel.json → img/urun/<barkod>.webp
@@ -13,7 +13,7 @@ import { MARKA_DUZ, sadeAs, yuvarla, miktar, markaVeAd, paketliYaz, porSirala } 
 const [, , MOD, HAM = 'gorsel-kaynak/off-ham'] = process.argv;
 if (MOD === 'cek') await cek();
 else if (MOD === 'foto-no') await fotoNo(process.argv[3] || 'gorsel-kaynak/urun/gorsel.json');
-else if (MOD === 'isle') isle(HAM, 'js/foods.js', 'gorsel-kaynak/urun/gorsel.json');
+else if (MOD === 'isle') isle(HAM, 'js/paketli.js', 'gorsel-kaynak/urun/gorsel.json');
 else { console.error('kullanım: node tools/paketli-hazirla.mjs cek|isle <ham klasör>'); process.exit(2); }
 
 async function fotoNo(dosya) {
@@ -126,7 +126,7 @@ for (const p of sirali) {
   const birim = sivi ? 'ml' : 'g';
   if (sq >= 3 && sq <= 700 && (!pk || Math.abs(sq - pk.v) > 1)) por.push([`1 porsiyon (${Math.round(sq)} ${birim})`, Math.round(sq)]);
   if (pk && pk.v >= 3 && pk.v <= 1500) por.unshift([`1 ${['İçecekler', 'Kahve & Çay', 'Süt Ürünleri'].includes(kat) ? (pk.v <= 500 ? 'kutu/şişe' : 'şişe') : kat === 'Tatlılar' && pk.sivi ? 'adet' : 'paket'} (${pk.v} ${pk.sivi ? 'ml' : 'g'})`, pk.v]);
-  const kayit = { id, ad, marka, kat, k: Math.round(k), p: yuvarla(pr), c: yuvarla(c), f: yuvarla(ya), l: yuvarla(n.fiber_100g || 0), s: Math.round(sodyum * 1000) };
+  const kayit = { id, ad, marka, kat, k: Math.round(k), p: yuvarla(pr), c: yuvarla(c), f: yuvarla(ya), l: yuvarla(n.fiber_100g || 0), ...(typeof n.fiber_100g === 'number' ? {} : { lt: 1 }), s: Math.round(sodyum * 1000) };
   if (typeof n.sugars_100g === 'number' && n.sugars_100g <= c + 0.5) kayit.sk = yuvarla(n.sugars_100g); // şeker > karbonhidrat: etiket hatası, yazılmaz
   kayit.por = porSirala(por, sivi);
   kayit.barkod = p.code;
@@ -135,6 +135,10 @@ for (const p of sirali) {
   if (existsSync(`img/urun/${p.code}.webp`)) kayit.foto = 1;
   sonuc.push(kayit);
 }
+// Etikette lif yoksa aynı kategorideki etiketli ürünlerin ortancası, "yaklaşık" bayrağıyla (lt)
+const ortanca = (l) => { const x = [...l].sort((a, b) => a - b); return x.length ? x[Math.floor(x.length / 2)] : 0; };
+const lifOrt = new Map([...new Set(sonuc.map((x) => x.kat))].map((k) => [k, ortanca(sonuc.filter((x) => x.kat === k && !x.lt).map((x) => x.l))]));
+for (const x of sonuc) if (x.lt) x.l = yuvarla(lifOrt.get(x.kat) || 0);
 paketliYaz(CIKTI, sonuc);
 mkdirSync(GORSEL.replace(/[\/][^\/]*$/, ""), { recursive: true });
 // Önceki koşunun foto-no sonuçları (s3 adresi) korunur

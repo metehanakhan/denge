@@ -1,5 +1,5 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, KATEGORILER, EK, PAKETLI } from './foods.js';
+import { FOODS, KATEGORILER, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme } from './store.js';
@@ -19,6 +19,8 @@ export function besinBul(id) {
   return store.get().ozel.find((b) => b.id === id) || FOODS.find((b) => b.id === id) || null;
 }
 let dizin = null;
+// Markalı ürünler tembel gelir: gelince arama dizini yeniden kurulur
+paketliDinle(() => { dizin = null; });
 const sozler = (s) => s.split(/[^a-z0-9]+/).filter(Boolean);
 // Her besin için: s (ad + marka + kategori + arama anahtarları; eleme için), ad, adın ana sözleri (parantez dışı),
 // parantez içi sözleri ve ek sözler (foods.js `arama` alanı ve marka: "kasap köfte", "acısız kebap" gibi).
@@ -91,6 +93,7 @@ export function ara(sorgu, sinir = 80) {
 // Markalı ürün fotoğrafı (Open Food Facts, CC BY-SA 3.0): img/urun/<barkod>.webp. Tembel yüklenir, sw.js kalıcı önbellekte tutar.
 export const urunFoto = (b) => `img/urun/${b.barkod}.webp`;
 export const OFF_ATIF = 'Fotoğraf ve besin değeri: Open Food Facts katkıcıları, CC BY-SA 3.0 / ODbL';
+export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODbL';
 
 function varsayilanPorsiyon(b) {
   return b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 };
@@ -280,6 +283,8 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   listeCiz();
   // Fotoğraf kaydı gelince liste ve favoriler fotoğraflı yeniden çizilir (ilk açılışta bir kez)
   if (!gorsel) gorselYukle().then((m) => { if (m && liste.isConnected) listeCiz(); });
+  // Markalı ürünler (js/paketli.js) henüz gelmediyse getir; gelince liste ve arama sonucu yenilenir
+  if (!paketliHazir()) paketliYukle().then(() => { if (liste.isConnected) listeCiz(); }).catch(() => {});
 
   // 119/ogunler: "+" ile eklenenler (Geri al ile çıkarılabilir); altta "N kalem eklendi" ve Bitti
   const sepet = { n: 0, k: 0 };
@@ -500,7 +505,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       </div>
       <div class="por-makro" data-por-makro></div>
       <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
-      ${besin.foto ? `<p class="por-atif">${OFF_ATIF}</p>` : ''}
+      ${besin.marka ? `<p class="por-atif">${besin.foto ? OFF_ATIF : OFF_ATIF_VERI}</p>` : ''}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}
       <div class="alan por-miktar"><span class="etiket" data-miktar-etiket>Miktar</span>
@@ -574,7 +579,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     sonK = k;
     makroKutu.innerHTML = [['Protein', d.p, 'protein'], ['Karbonhidrat', d.c, 'karb'], ['Yağ', d.f, 'yag']]
       .map(([ad, v, r]) => `<span class="pm" style="--pm-renk:var(--${r})"><i aria-hidden="true"></i><span>${ad}</span><b>${ondalik(v)}<span class="birim">g</span></b></span>`).join('')
-      + `<span class="pm-alt">Lif ${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${sayi(d.s)} mg</span>`;
+      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${sayi(d.s)} mg</span>`;
     dugmeK.textContent = `, ${sayi(k)} kcal`;
   }
   if (!gorsel) gorselYukle().then((m) => { const y = sayfa.querySelector('[data-por-foto]'); if (m && y) y.innerHTML = besinKucuk(besin, { nokta: false }); });

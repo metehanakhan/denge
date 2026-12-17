@@ -1,7 +1,7 @@
 // Tek satırla kayıt: "2 yumurta 1 simit 2 çay 1 şekerli" gibi Türkçe ifadeleri besin + porsiyon + adet listesine çevirir.
 // "2 çay 1 şekerli" = 2 çay + 2 şeker: "şekerli" önceki içeceği niteler, "1'er/birer" her biri için demektir.
 // Tamamen yerel; ağ gerekmez. Sonuç kullanıcıya onay listesi olarak gösterilir, her satır düzeltilebilir.
-import { FOODS } from './foods.js';
+import { FOODS, paketliDinle } from './foods.js';
 import { sade } from './ui.js';
 
 const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
@@ -181,23 +181,29 @@ for (const f of FOODS) {
   dizinle(norm(f.ad), f.id);
   dizinle(f.id.replace(/-/g, ' '), f.id);
 }
-// Markalı ürün markasız adıyla da ("çokonat yedim", 17 Aralık katalog). Genel adlar önce dizinlendiği için çakışmada genel
-// kayıt kazanır; sözlerinin hepsi genel besin adlarında geçen ya da süs sözü olan adlar ("klasik", "fırından") eklenmez.
-{
+// Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)
+for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id, !a.includes(' '));
+for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));
+// Markalı ürünler (js/paketli.js, 17 Aralık katalog) tembel gelir: gelince adı, kimliği ve markasız ayırt edici adı
+// ("çokonat yedim") dizine girer. Genel adlar ve halk ağzı önce dizinlendiği için çakışmada onlar kazanır; sözlerinin hepsi
+// genel besin adlarında geçen ya da süs sözü olan markasız adlar ("klasik", "fırından") eklenmez.
+paketliDinle((P) => {
   const genel = new Set(FOODS.filter((f) => !f.marka).flatMap((f) => norm(`${f.ad} ${f.arama || ''}`).split(' ')));
   const SUS = new Set(['klasik', 'firindan', 'sade', 'original', 'orijinal', 'mini', 'extra', 'ekstra', 'light', 'classic', 'gold', 'premium', 'yeni', 'parti', 'boy', 'mega']);
-  for (const f of FOODS) {
-    if (!f.marka) continue;
+  for (const f of P) {
+    besinler.set(f.id, f);
+    dizinle(norm(f.ad.replace(/\(.*?\)/g, '')), f.id);
+    dizinle(norm(f.ad), f.id);
+    dizinle(f.id.replace(/-/g, ' '), f.id);
+  }
+  for (const f of P) {
     const ad = norm(f.ad.replace(/\(.*?\)/g, '')), m = norm(f.marka);
     if (!ad.startsWith(m + ' ')) continue;
     const kalan = ad.slice(m.length + 1);
     const sozler = kalan.split(' ');
     if (kalan.length >= 5 && !sozler.some((w) => SUS.has(w)) && !sozler.every((w) => genel.has(w))) dizinle(kalan, f.id);
   }
-}
-// Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)
-for (const [a, id] of Object.entries(HALK_AGZI)) dizinle(a, id, !a.includes(' '));
-for (const [a, l] of Object.entries(BILESIK)) dizinle(a, l.join(BILESIK_AYRAC));
+});
 
 // Sözlüğün büyüklüğü (test ve rapor için): halk ağzı adları, bileşik söyleyişler, öğün adları, ölçüler, konuşma sayıları
 export const HALK_SAYI = Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length

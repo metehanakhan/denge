@@ -233,7 +233,7 @@ export function render(kok) {
   // 119/bugun: Bugün'de ipucu satırı yok (öğrenme haftası notu ve sayaç ipucu kalktı; gösterge zaten "Hedef 2. haftada"
   // diyor, açıklama göstergeye dokununca asistanda)
   const asim = !ogrenme && t.k > hedef * 1.05;
-  const makrolar = [['Protein', 'protein', t.p, pl.protein, 'var(--protein)'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'var(--karb)'], ['Yağ', 'yag', t.f, pl.yag, 'var(--yag)']];
+  const makrolar = [['Protein', 'protein', t.p, pl.protein, 'var(--protein)'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'var(--karb)'], ['Yağ', 'yag', t.f, pl.yag, 'var(--yag)'], ['Lif', 'lif', t.l, pl.lif, 'var(--lif)']];
   // Kimlik "Mezura": kahraman rakam + mezura; kart değil, satır akışı. Halka yok.
   const buyuk = ogrenme ? t.k : Math.abs(kalan);
   const buyukAd = ogrenme ? 'kcal yedin' : kalan >= 0 ? 'kcal kaldı' : 'kcal fazla';
@@ -270,7 +270,7 @@ export function render(kok) {
       <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Protein nereden alırım?" aria-label="Protein. Asistana sor: Protein nereden alırım?">${simgeKutusu('protein', 28)}Protein</button></h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
       ${pl.proteinArtacak ? `<p class="ikincil kucuk pk-kademe">Hedef ${pl.proteinArtacak}. haftadan sonra artacak</p>` : ''}
-      <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
+      <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}${makroSatir(makrolar[3])}</div>
     </section>`;
 
   // ---- Türkiye sayaçları: çay + şeker, ekmek dilimi, sebze-meyve porsiyonu

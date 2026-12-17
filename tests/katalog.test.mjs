@@ -1,6 +1,6 @@
 // Katalog genişletmesi (17 Aralık): kahve, bitki çayı, ev yemeği, tatlı, kek ve atıştırmalık ekleri (js/foods.js EK) ve
-// markalı paketli ürünler (js/foods.js PAKETLI, Open Food Facts). Veri tutarlılığı, Türkçe karakterli ve marka adlı arama,
-// görsellerin varlığı, boyutu ve lisans kaydı.
+// markalı paketli ürünler (js/paketli.js, Open Food Facts; tembel yüklenir). Veri tutarlılığı, Türkçe karakterli ve marka adlı
+// arama, görsellerin varlığı, boyutu, lisans kaydı ve ürün görselleri manifestinin tamamının katalogda olması.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync, readFileSync } from 'node:fs';
@@ -16,10 +16,22 @@ globalThis.navigator ??= {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {} }) };
 
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
-const { EK, PAKETLI } = await import('../js/foods.js');
+const { EK, PAKETLI, paketliYukle } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { yogunluk } = await import('../js/calc.js');
 const kok = new URL('../', import.meta.url);
+const ilkFoods = FOODS.length; // markalı ürünler gelmeden önce
+await paketliYukle();
+
+test('markalı ürünler tembel: ilk yüklemede değil (modulepreload ve statik içe aktarma yok), paketliYukle ile gelir; SW önbelleğinde', () => {
+  assert.equal(ilkFoods, FOODS.length - PAKETLI.length, 'önce yalnız genel kayıtlar');
+  const html = readFileSync(new URL('index.html', kok), 'utf8');
+  assert.ok(!/paketli\.js/.test(html), 'index.html paketli.js önyüklemez');
+  for (const f of ['js/foods.js', 'js/yemekSec.js', 'js/ayristir.js', 'js/app.js']) {
+    assert.ok(!/^import [^\n]*paketli\.js/m.test(readFileSync(new URL(f, kok), 'utf8')), `${f} statik içe aktarmaz`);
+  }
+  assert.match(readFileSync(new URL('sw.js', kok), 'utf8'), /'\.\/js\/paketli\.js'/, 'çevrimdışı için SW listesinde');
+});
 
 test('katalog belirgin büyüdü: ekler ve markalı ürünlerle en az 1.000 kayıt; kimlikler tekil, kategoriler tanımlı', () => {
   assert.ok(EK.length >= 250, `ek kayıt ${EK.length}`);
@@ -60,7 +72,7 @@ test('lisans kaydı: Open Food Facts (ODbL, CC BY-SA) kaynak listesinde ve uygul
   assert.match(k, /Open Food Facts/);
   assert.match(k, /ODbL/);
   assert.match(k, /CC BY-SA 3\.0/);
-  assert.match(readFileSync(new URL('js/foods.js', kok), 'utf8'), /Open Database License/);
+  assert.match(readFileSync(new URL('js/paketli.js', kok), 'utf8'), /Open Database License/);
   assert.match(readFileSync(new URL('js/yemekGorsel.js', kok), 'utf8'), /Open Food Facts katkıcılarından/);
 });
 
@@ -94,4 +106,24 @@ test('arama: genel sorguda genel kayıt önde, marka adıyla markalı ürün ön
   }
   const g = ara('eti gofret', 3);
   assert.ok(g.length && g.every((b) => b.marka === 'Eti' && /gofret/i.test(b.ad)), g.map((b) => b.ad).join(' | '));
+});
+
+// Kullanıcı kuralı (17 Aralık): indirilen her ürün uygulamadan erişilebilir olmalı, kalorisi ve lifiyle. Ürün görselleri işinin
+// manifesti (tools/veri/urun-manifest.json) bu dalda yoksa (birleşimde gelir) test atlanır; varsa her barkod katalogda,
+// adıyla ve markasıyla aranınca bulunur, kalori ve lif alanı doludur; lifi tahmin olan ürün "yaklaşık" bayrağı taşır.
+const MANIFEST = new URL('tools/veri/urun-manifest.json', kok);
+test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kcal ve lif dolu', { skip: !existsSync(MANIFEST) && 'manifest bu dalda yok (birleşimde gelir)' }, () => {
+  const m = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+  const barkodla = new Map(PAKETLI.filter((f) => f.barkod).map((f) => [f.barkod, f]));
+  const hata = [];
+  for (const u of m.urunler) {
+    const f = u.barkod ? barkodla.get(u.barkod) : PAKETLI.find((x) => !x.barkod && x.ad.toLocaleLowerCase('tr').includes(String(u.ad).toLocaleLowerCase('tr').slice(0, 12)));
+    if (!f) { hata.push(`${u.barkod || u.ad}: katalogda yok`); continue; }
+    if (!Number.isFinite(f.k) || !Number.isFinite(f.l)) hata.push(`${f.id}: kcal ya da lif boş`);
+    if ((u.lifKaynak === 'tahmin' || u.lif == null) && !f.lt) hata.push(`${f.id}: lif tahmini ama "yaklaşık" bayrağı yok`);
+    if (!ara(f.ad, 200).includes(f)) hata.push(`${f.id}: adıyla aranınca yok`);
+    const kisa = `${f.marka} ${f.ad.slice(f.marka.length).trim().split(' ')[0] || ''}`.trim();
+    if (!ara(kisa, 400).includes(f)) hata.push(`${f.id}: "${kisa}" aranınca yok`);
+  }
+  assert.deepEqual(hata, []);
 });
