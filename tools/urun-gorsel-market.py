@@ -15,7 +15,8 @@
 # images.migrosone.com'dan 0,3 sn arayla. Diğer marketler ve marka siteleri bu sürümde denenmedi.
 #
 # İşleme: beyaz zemin kenardan başlayan dolguyla saydamlaştırılır (yalnız kenara bağlı neredeyse-beyaz alan; ürünün
-# içindeki beyaz korunur), kenar 0,7 px yumuşatılır, ürün kutusuna kırpılır, en uzun kenar 160 px, ≤8 KB saydam WebP.
+# içindeki beyaz korunur), kenar 1 px yumuşatılır. Dolgu beyaz ambalajın kenarına sızmışsa (ön plan doluluğu < 0,93)
+# o görselde saydamlaştırma kapatılır, beyaz zeminiyle kırpılır; ürün kutusuna kırpılır, en uzun kenar 160 px, ≤8 KB saydam WebP.
 # Zemini beyaz olmayan fotoğraflarda (kenarın %2'sinden azı beyaz) saydamlaştırma yapılmaz.
 import importlib.util, io, json, os, sys
 import numpy as np
@@ -67,7 +68,7 @@ def raf_gorselleri():
 def kenar_dolgu(a):
     """Kenara bağlı neredeyse-beyaz pikseller (4-komşu yayılım, numpy ile)."""
     mn, mx = a.min(axis=2), a.max(axis=2)
-    beyaz = (mn >= 236) & ((mx - mn) <= 14)
+    beyaz = (mn >= 244) & ((mx - mn) <= 10)
     ulas = np.zeros_like(beyaz)
     ulas[0, :], ulas[-1, :], ulas[:, 0], ulas[:, -1] = beyaz[0, :], beyaz[-1, :], beyaz[:, 0], beyaz[:, -1]
     while True:
@@ -82,6 +83,21 @@ def kenar_dolgu(a):
         ulas = y
 
 
+def dolu_oran(on):
+    """Ön plan alanı / satır ve sütun aralıklarıyla doldurulmuş alan. Ambalajlar neredeyse dışbükeydir; dolgu
+    beyaz ambalajın kenarına sızınca girintiler oluşur ve oran düşer."""
+    if on.sum() < 50:
+        return 1.0
+    def aralik(m):
+        var = m.any(axis=1)
+        ilk = np.where(var, m.argmax(axis=1), 0)
+        son = np.where(var, m.shape[1] - 1 - m[:, ::-1].argmax(axis=1), -1)
+        x = np.arange(m.shape[1])
+        return (x[None, :] >= ilk[:, None]) & (x[None, :] <= son[:, None])
+    dolu = aralik(on) & aralik(on.T).T
+    return on.sum() / max(1, dolu.sum())
+
+
 def isle(veri, hedef):
     im = Image.open(io.BytesIO(veri)).convert('RGB')
     im.thumbnail((360, 360), Image.LANCZOS)
@@ -89,10 +105,21 @@ def isle(veri, hedef):
     zemin = kenar_dolgu(a)
     kenar = np.concatenate([zemin[0, :], zemin[-1, :], zemin[:, 0], zemin[:, -1]])
     oran = zemin.mean()
+    durum = 'saydam'
     if kenar.mean() < 0.02 or oran > 0.97:
-        rgba = im.convert('RGBA')                        # beyaz zemin yok ya da ürün seçilemedi: olduğu gibi
+        durum = 'opak-zemin-yok'                         # beyaz zemin yok ya da ürün seçilemedi: olduğu gibi
+    elif dolu_oran(~zemin) < 0.93:
+        durum = 'opak-kenar'                             # dolgu beyaz ambalaja sızmış: saydamlaştırma kapalı
+    if durum != 'saydam':
+        rgba = im.convert('RGBA')
+        if durum == 'opak-kenar':
+            kutu = Image.fromarray(np.where(zemin, 0, 255).astype(np.uint8)).getbbox()
+            if kutu:
+                m = 6
+                rgba = rgba.crop((max(0, kutu[0] - m), max(0, kutu[1] - m), min(rgba.width, kutu[2] + m),
+                                  min(rgba.height, kutu[3] + m)))
     else:
-        alfa = Image.fromarray(np.where(zemin, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
+        alfa = Image.fromarray(np.where(zemin, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))
         rgba = im.copy()
         rgba.putalpha(alfa)
         kutu = alfa.point(lambda v: 255 if v > 8 else 0).getbbox()
@@ -113,7 +140,7 @@ def isle(veri, hedef):
             break
         rgba = rgba.resize((round(rgba.width * 0.85), round(rgba.height * 0.85)), Image.LANCZOS)
     open(hedef, 'wb').write(t.getvalue())
-    return list(rgba.size)
+    return list(rgba.size), durum
 
 
 def main():
@@ -138,6 +165,7 @@ def main():
             u.update({'gorsel': None, 'gorselBoyut': None, 'gorselKaynak': None, 'gorselSayfa': None, 'gorselUrl': None})
             u['lisans'] = {k: v for k, v in (u.get('lisans') or {}).items() if k != 'gorsel'} or None
     islenen = eklenen = 0
+    saydam = {}
     for u in U:
         if u.get('gorsel'):
             continue
@@ -156,7 +184,8 @@ def main():
             open(yerel, 'wb').write(veri)
         ad = (u['barkod'] or 'm' + sku) + '.webp'
         try:
-            boyut = isle(open(yerel, 'rb').read(), os.path.join(ui.GORSEL_DIZIN, ad))
+            boyut, d = isle(open(yerel, 'rb').read(), os.path.join(ui.GORSEL_DIZIN, ad))
+            saydam[d] = saydam.get(d, 0) + 1
         except Exception as e:
             print('  bozuk', sku, e, flush=True)
             continue
@@ -195,7 +224,11 @@ def main():
         satir.append(f"| `{u['gorsel']}` | {u['marka']} | {ad} | {u['gorselSayfa']} | {u['gorselUrl']} |")
     with open(KAYNAKLAR, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(satir) + '\n')
-    print(f'işlenen {islenen}, eklenen {eklenen}; kaynaklar {say}', flush=True)
+    m['ozet']['marketGorselZemin'] = saydam
+    with open(ui.MANIFEST, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(m, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    print(f'işlenen {islenen}, eklenen {eklenen}; kaynaklar {say}; zemin {saydam}', flush=True)
 
 
 if __name__ == '__main__':

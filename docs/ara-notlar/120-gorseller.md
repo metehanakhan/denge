@@ -12,7 +12,7 @@ Son tamamlanmış parti commit'i: **8e91f488** (kurugida), 18 Aralık 02:41. Bu 
 ## Market görseli turu (18 Aralık, kullanıcı onayı bu oturumda)
 - Son commit b31d7c3f (parti 4000). 5209 ürünün 5094'i görselli: OFF 1615, off-benzer 256, Migros 3223. Görselsiz 115 (market-etiketi 88, off 27): Migros'ta da görseli ya da raf eşleşmesi yok; uygulama çizilmiş ambalaj kartı gösterir.
 - `tools/urun-gorsel-market.py`: Migros ürün görseli, beyaz zemin kenardan dolguyla saydam, 160 px, ≤8 KB WebP. Her görselin kaynağı manifestte (`gorselKaynak`, `gorselSayfa`, `gorselUrl`) ve `tools/veri/gorsel-kaynaklari.md`'de; şikâyette tek tek kaldırılır. Diğer marketler ve marka siteleri denenmedi.
-- Bilinen: beyaz ambalajlı ürünlerin bir kısmında (ricotta kabı, beyaz poşet) dolgu ambalajın beyaz kenarını da siliyor, kenar tırtıklı. img/urun toplamı 21,5 MB (APK boyutuna etkisini katalog oturumu değerlendirmeli).
+- Kenar düzeltmesi: beyaz eşiği sıkılaştırıldı (≥244), kenar 1 px yumuşatma; dolgunun ambalaja sızdığı 44 görselde saydamlık kapalı (beyaz zeminle kırpık), 23 görselde zaten beyaz zemin yoktu, 3156 saydam. img/urun toplamı 21,5 MB (APK boyutuna etkisini katalog oturumu değerlendirmeli).
 - Yoğurt/puding düzeltmesi veriye uygulandı (69b8cc96): yoğurt 151, puding 43.
 
 ## Biten işler
