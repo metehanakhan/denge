@@ -9,7 +9,7 @@
 #   --sinir N: bu çalıştırmada en çok N görselsiz ürün işlenir (partiler hâlinde commit için; önceki işlenenler
 #   önbellekten gelir).
 #
-# Kaynak sırası: kayıt OFF görselliyse (off, off-benzer) dokunulmaz. Değilse Migros ürün görseli: market etiketi
+# Kaynak sırası: Migros'ta eşleşen ürünün stüdyo görseli varsa o (OFF görselinin yerine de geçer); yoksa OFF. Migros: market etiketi
 # kaydında kendi ürün kodu, OFF kaydında raf eşleşmesindeki ürün kodu (urun-kaynak/market/durumlar.json).
 # Migros: herkese açık kategori listeleri (robots.txt'e uygun, hesap/giriş yok, 1,5 sn arayla), görseller
 # images.migrosone.com'dan 0,3 sn arayla. Diğer marketler ve marka siteleri bu sürümde denenmedi.
@@ -167,10 +167,12 @@ def main():
     islenen = eklenen = 0
     saydam = {}
     for u in U:
-        if u.get('gorsel'):
-            continue
         sku = (u.get('marketKodu') or '').removeprefix('migros:') or off_sku.get(u.get('barkod'))
         if not sku or sku not in raf:
+            continue
+        # OFF görselleri çoğunlukla elde/masada çekilmiş fotoğraflar; Migros'ta aynı ürünün stüdyo görseli varsa o
+        # yeğlenir (18 Aralık 2026, zeminsiz görsel kararı). Kalan OFF görselleri tools/zemin-sil.py ile kesilir.
+        if u.get('gorsel') and u.get('gorselKaynak') not in ('off', 'off-benzer'):
             continue
         if islenen >= sinir:
             break

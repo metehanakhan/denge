@@ -349,7 +349,7 @@ def kutu_dondur(w, h, aci):
     return abs(w * math.cos(r)) + abs(h * math.sin(r)), abs(w * math.sin(r)) + abs(h * math.cos(r))
 
 
-def gorsel_hazirla(kod, sec, ham, yeniden):
+def gorsel_hazirla(kod, sec, ham, yeniden, sadece_kirp=False, hedef=None):
     """Ham yüklemeyi kovadan indirir, OFF'un seçili kırpmasını uygular, webp yazar. (yol, [w, h]) ya da None."""
     imgid = str(sec['imgid'])
     aci = int(float(sec.get('angle') or 0)) % 360
@@ -374,9 +374,11 @@ def gorsel_hazirla(kod, sec, ham, yeniden):
     oran = ((x2 - x1) / rw, (y2 - y1) / rh) if kirp else (1, 1)
     # 400 px'lik ham küçük resim yetiyor mu? Kırpılan bölgenin uzun kenarı 200 px'in altındaysa tam boyu indir.
     k_w, k_h = kutu_dondur(*(lambda o: (tw * o, th * o))(min(1, 400 / max(tw, th))), aci)
-    boy = '400' if max(k_w * oran[0], k_h * oran[1]) >= 200 else 'full'
-    # Önbellekte başka boyu varsa onu kullan (yeniden indirme yok).
-    for b in (boy, 'full', '400'):
+    # sadece_kirp (tools/zemin-sil.py): kırpılan bölge hedef kenarın 1,25 katı değilse tam boy indirilir.
+    esik = 1.25 * hedef if sadece_kirp and hedef else 200
+    boy = '400' if max(k_w * oran[0], k_h * oran[1]) >= esik else 'full'
+    # Önbellekte başka boyu varsa onu kullan (yeniden indirme yok); zemin-sil tam boy isterse 400'e düşmez.
+    for b in ((boy,) if sadece_kirp and boy == 'full' else (boy, 'full', '400')):
         if not yeniden and os.path.exists(os.path.join(ONBELLEK, 'gorsel', f'{kod}_{imgid}_{b}.jpg')):
             boy = b
             break
@@ -394,7 +396,7 @@ def gorsel_hazirla(kod, sec, ham, yeniden):
         im = Image.open(yerel)
         if boy == 'full' and im.format == 'JPEG':
             # Büyük JPEG'i küçültülmüş çöz (kırpılan bölge yine ≥ 2×KUTU kalır); koordinatlar orana göre ölçeklenir.
-            f = min(1, 2 * KUTU / max(1, max(im.width * oran[0], im.height * oran[1])))
+            f = min(1, 2 * (hedef or KUTU) / max(1, max(im.width * oran[0], im.height * oran[1])))
             im.draft('RGB', (max(1, round(im.width * f)), max(1, round(im.height * f))))
         im.load()
     except Exception:
@@ -415,6 +417,8 @@ def gorsel_hazirla(kod, sec, ham, yeniden):
         if kutu[2] - kutu[0] < 10 or kutu[3] - kutu[1] < 10:
             return None
         im = im.crop(kutu)
+    if sadece_kirp:
+        return im                      # tools/zemin-sil.py: OFF'un seçili kırpması, küçültülmeden
     if max(im.size) < 100:
         return None
     o = min(1, KUTU / max(im.size))
