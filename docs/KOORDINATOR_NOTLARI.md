@@ -2913,3 +2913,10 @@ Kullanıcı sözü: "daha güzel menüler süzgeçleri elden geçir öyle". Yeme
 - Kadraj: Mebran tarif kartı ve tarif kartında görsel `contain`, ortada, tabak tam; tarif şeridi kartı ortaya oturtur.
 - Görüntüler: `docs/tasarim/onay/120-1-gorsel-uyum/` (önce ve sonra, 412 ve 360, iki tema).
 - Görselsiz kalmasın (ara durum, iş öğlen durduruldu): katalogda görselsiz 714 kayıttan 650'ye inildi (48 kayıt katalogdaki uyan görsele, 16 kayıt 10 yeni lisanslı fotoğrafa bağlandı); Mebran'da 22'den 21'e. `tests/gorsel-tam.test.mjs` kalanları tavanla tutuyor (hedef 0). 102 ajan bulgusu gözle denetlenmeyi bekliyor; kaldığı yer ve sürdürme adımları `docs/ara-notlar/120-1-gorsel-uyum.md` "Görselsiz kalmasın" bölümünde.
+
+## 1.20.1 yayın notu (18 Aralık, yalnız web)
+Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini web'de canlıya gönder, kaldığımız yerden akşam devam ederiz". APK ve etiket yok; akşam iş bitince 1.20.2 (web + APK).
+- Birleşen: claude/katalog-ogun 95b50257 (kapaklar, Yemekler | Market ürünleri, alt raflar, içecek görselleri, hazır menüler ve süzgeçler, 4 px kaynak yazısı), claude/urun-gorselleri-033323 af2905f4 (Migros görselleri, ad denetimi, kısmi 320 px zeminsiz), claude/120-1-gorsel-uyum 07ede6b6 (ad-görsel uyumu, kadraj, görselsiz tavanı).
+- Birleşimde: zincir kafe poğaçası kafe rafında; menü ve süzgeç şeritlerine kenar soluklaştırma; ürün görseli test sınırı 40 KB (320 px, kalite).
+- Kapılar: birim 1166/1167 (kalan katalog boyut testi düzeltildi), tam taşma temiz (74 yer × 3 genişlik × 2 profil), duman 27/28 (düşen K7 taşma düzeltildi, tam taşma ile doğrulandı).
+- Akşama kalan: zemin turu (4.400 görsel), bulunan 114 görselin işlenmesi, el/masa/çoklu paket denetimi, görselsiz 650 yemek ve 21 tarif, 7 gözle yanlış tarif kartı, urun-kayit.py yineleme hatası, APK boyutu.

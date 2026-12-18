@@ -5308,3 +5308,9 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sz-kural-satir b { display: block; color: var(--metin); margin-bottom: 2px; }
 .sz-simge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--sz) 16%, transparent); }
 .sz-simge .ikon { color: var(--sz); }
+
+/* ==== 1.20.1 birleşim: kayan menü ve süzgeç şeritlerinde kenar soluklaştırma (Denetim 8 / A7) ==== */
+.sz-sira.solma { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.sz-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }
+.sz-sira.solma.solma-sol { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.mn-serit { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); }

@@ -27,6 +27,11 @@ export const SURUM_NOTLARI = {
     { gorsel: 'tik', baslik: 'Mebran daha bilgili', metin: 'Sohbetle haftalık menü kurar, ekranı gezdirir.' },
     { gorsel: 'tik', baslik: 'Tabağın dengesi', metin: 'Öğünün yarısı sebze mi, tek bakışta gör.' },
   ],
+  '1.20.1': [
+    { gorsel: 'telefon', baslik: 'Market ürünleri ayrı', metin: 'Raf raf gez, fotoğrafıyla seç.' },
+    { gorsel: 'tik', baslik: 'Hazır menüler', metin: 'Tek dokunuşla bütün öğünü ekle.' },
+    { gorsel: 'tik', baslik: 'Akıllı süzgeçler', metin: 'Yüksek protein, lifli, az şekerli ürünleri bul.' },
+  ],
 };
 
 export const kelimeSay = (t) => (String(t).match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%-]*/gu) || []).length;
