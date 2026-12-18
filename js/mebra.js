@@ -301,7 +301,7 @@ function baglamTakibi(v, b) {
 // Beden motorunun niyet kararı ile Mebra'nınki birleşir. Döner: { niyet, puan, adaylar, v, motor: 'mebra'|'beden', takip, zaman }
 export function anla(metin, baglam = {}, s = store.get()) {
   const ham = String(metin ?? '');
-  const adsiz = ` ${ham} `.replace(new RegExp(`(?<=[\\s,.!?])${ASISTAN_ADI}(?=[\\s,.!?'’])('?[a-zçğıöşü]{0,3})?`, 'giu'), ' ').trim();
+  const adsiz = ` ${ham} `.replace(new RegExp(`([\\s,.!?])${ASISTAN_ADI}(?=[\\s,.!?'’])('?[a-zçğıöşü]{0,3})?`, 'giu'), '$1 ').trim();
   const v = B.varliklar(adsiz, []);
   { const z = S.normalle(v); v.n = z.n; v.t = z.t; } // 118/anlama: kısaltma (slm, kç, bi), emoji, tekrar harf, ağız, bitişik soru eki
   const zaman = ZAMAN.find(([re]) => re.test(v.n))?.[1] || null;

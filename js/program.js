@@ -341,7 +341,7 @@ export function kocNotuKarti(o, programGun, a = anahtar()) {
       gorsel: () => gunNokta(o.hedefGunleri, `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın`), eylem: { ad: 'Tamam', attr: 'data-kapat' }, cizim: (C) => C.haftaSimge(['i', 'i', 'i', 'i', 'i', 'i', 'i'], 'tikIc', 'güzel bir hafta') },
   }[not.baslik];
   // Uzun metin cümle cümle kart pencerede (her kartta en çok 2 cümle)
-  const cumleler = not.metin.split(/(?<=[.!?])\s+/);
+  const cumleler = not.metin.replace(/([.!?])\s+/g, '$1\u0000').split('\u0000');
   const parcalar = [];
   for (let i = 0; i < cumleler.length; i += 2) parcalar.push(cumleler.slice(i, i + 2).join(' '));
   const soru = ayrintiSoru(`ozet-${a}`, not.baslik, (C) => parcalar.map((m, i) => ({ gorsel: i === 0 ? KART.cizim(C) : C.hedefTahta(), baslik: i === 0 ? not.baslik : 'Ne yapabilirsin?', metin: m })));

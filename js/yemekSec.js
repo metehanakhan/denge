@@ -146,7 +146,7 @@ let ambalaj = null, ambalajSoz = null;
 export function ambalajYukle() {
   return ambalajSoz || (ambalajSoz = import('./ambalaj.js').then((m) => {
     ambalaj = m;
-    document.querySelectorAll('[data-amb-id]:not(:has(svg))').forEach((k) => { const b = FOODS.find((x) => x.id === k.dataset.ambId); if (b) k.insertAdjacentHTML('afterbegin', m.ambalajSvg(b)); });
+    document.querySelectorAll('[data-amb-id]').forEach((k) => { if (k.querySelector('svg')) return; /* :has() seçicisi iOS 15.4 öncesinde hata atar */ const b = FOODS.find((x) => x.id === k.dataset.ambId); if (b) k.insertAdjacentHTML('afterbegin', m.ambalajSvg(b)); });
     return m;
   }).catch(() => null));
 }

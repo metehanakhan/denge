@@ -40,7 +40,8 @@ export function sade(s) {
 
 // OCR karışıklıkları: harf içinde 0→o, 1→l, 5→s; sayı içinde O/o→0, l/I/|→1
 function harfOcr(s) {
-  return s.replace(/(?<=[a-z])0|0(?=[a-z])/g, 'o').replace(/(?<=[a-z])1(?=[a-z])/g, 'l').replace(/(?<=[a-z])5(?=[a-z])/g, 's');
+  // iOS 16.4 öncesi lookbehind tanımaz (modül yüklenmez): öndeki harf yakalanıp geri yazılır (1.20)
+  return s.replace(/([a-z])0|0(?=[a-z])/g, (m, a) => (a ? `${a}o` : 'o')).replace(/([a-z])1(?=[a-z])/g, '$1l').replace(/([a-z])5(?=[a-z])/g, '$1s');
 }
 function sayiOcr(t) {
   if (!/\d/.test(t)) return t;
