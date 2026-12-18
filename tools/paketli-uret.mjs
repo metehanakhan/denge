@@ -167,6 +167,17 @@ export function detayKaydi(u) {
   d.kn = u.kaynak === 'market-etiketi' ? 'market' : 'off';
   if (typeof u.kaynakTarihi === 'string' && /^\d{4}-\d{2}/.test(u.kaynakTarihi)) d.tr = u.kaynakTarihi.slice(0, 10);
   if (u.lifTahmin != null && u.lif == null) d.lt = true;
+  // Görsel kaynağı (fotoğrafın sağ altındaki atıf): kaynak kodu Open Food Facts dışındaysa, yükleyici, ürün sayfası
+  // varsayılandan farklıysa, görsel lisansı CC BY-SA 3.0 dışındaysa (boşlar yazılmaz)
+  if (typeof u.gorsel === 'string') {
+    const gk = String(u.gorselKaynak || 'off');
+    if (gk !== 'off') d.gk = gk;
+    if (typeof u.yukleyici === 'string' && u.yukleyici.trim()) d.gy = u.yukleyici.trim().slice(0, 40);
+    const gs = typeof u.gorselSayfa === 'string' ? u.gorselSayfa : '';
+    if (/^https:\/\//.test(gs) && gs !== `https://world.openfoodfacts.org/product/${u.barkod}`) d.gs = gs;
+    const gli = u.lisans && typeof u.lisans === 'object' ? u.lisans.gorsel : null;
+    if (typeof gli === 'string' && gli && gli !== 'CC BY-SA 3.0') d.gli = gli;
+  }
   return d;
 }
 export function detayYaz(yol, eslesme, tarih) {

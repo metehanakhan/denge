@@ -159,3 +159,42 @@ export async function haftalikIcerikOzeti(gunler, bugun) {
   }
   return { urun, katkilar: [...ka].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), nova: { bilinen, cok }, oran: bilinen ? cok / bilinen : null };
 }
+
+// ---------- Fotoğraf kaynağı (18 Aralık, kullanıcı: "Fotoğraf altına kaynak ismi yazılacak, en küçük puntoda, sağ altta") ----------
+// Kaynak kodu → görünen ad (görsel penceresinin market görselleri dahil); bilinmeyen kod baş harfi büyük yazılır
+const KAYNAK_AD = { off: 'Open Food Facts', 'off-benzer': 'Open Food Facts', migros: 'Migros', a101: 'A101', bim: 'BİM', sok: 'ŞOK', 'şok': 'ŞOK',
+  carrefour: 'CarrefourSA', carrefoursa: 'CarrefourSA', getir: 'Getir', macro: 'Macrocenter', macrocenter: 'Macrocenter', hepsiburada: 'Hepsiburada',
+  trendyol: 'Trendyol', marka: 'Üretici', uretici: 'Üretici', wikimedia: 'Wikimedia Commons', pexels: 'Pexels' };
+export const kaynakAdi = (gk = 'off') => KAYNAK_AD[String(gk).toLocaleLowerCase('tr')] || String(gk).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
+// Dönen: { kisa, tam, lisans, url }
+export function urunGorselAtif(b, d = {}) {
+  const gk = d.gk || 'off', ad = kaynakAdi(gk);
+  const off = /^off/.test(gk);
+  const lisans = d.gli || (off ? 'CC BY-SA 3.0' : '');
+  const url = d.gs || (off && b.barkod ? `https://world.openfoodfacts.org/product/${b.barkod}` : '');
+  const tam = off ? `Fotoğraf: Open Food Facts katkıcıları${d.gy ? ` (${d.gy})` : ''}${gk === 'off-benzer' ? ', aynı markanın benzer ürünü' : ''}`
+    : `Fotoğraf: ${ad}${gk === 'marka' ? ' (üreticinin ürün görseli)' : ''}, tanıtım görseli`;
+  return { kisa: ad, tam, lisans, url };
+}
+// Fotoğrafın sağ alt köşesindeki kaynak hapı ve dokununca açılan tam atıf (ortak işaretleme; js/besinAyrinti.js de kullanır)
+export function kaynakHapi({ kisa, tam, lisans, url }) {
+  return `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(kisa)}">${esc(kisa)}</button>
+    <div class="foto-atif" data-foto-atif hidden><p>${esc(tam)}${lisans ? `, ${esc(lisans)}` : ''}</p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ''}</div>`;
+}
+export function kaynakDinle(kok) {
+  kok.addEventListener('click', (e) => {
+    const h = e.target.closest('[data-foto-kaynak]');
+    if (!h) return;
+    const a = h.parentElement.querySelector('[data-foto-atif]');
+    const acik = h.getAttribute('aria-expanded') !== 'true';
+    h.setAttribute('aria-expanded', String(acik)); a.hidden = !acik;
+  });
+}
+// Ürün fotoğrafının büyük hâli (porsiyon sayfasında küçük görsele dokununca): sağ altta kaynak
+export async function buyukGorselAc(b, foto) {
+  const [{ sayfaAc }, m] = await Promise.all([import('./ui.js'), detayYukle()]);
+  const at = urunGorselAtif(b, m?.DETAY?.[b.id] || {});
+  const { sayfa } = sayfaAc({ baslik: b.ad, sinif: 'buyuk-gorsel', icerik: `<figure class="bg-kapak"><img src="${esc(foto)}" alt="${esc(b.ad)}" decoding="async">${kaynakHapi(at)}</figure>` });
+  kaynakDinle(sayfa);
+  return sayfa;
+}

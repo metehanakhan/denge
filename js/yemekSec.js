@@ -585,7 +585,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     sinif: 'por-sayfa',
     icerik: `
       <div class="por-ust">
-        <span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span>
+        ${besin.foto ? `<button type="button" class="por-foto" data-por-foto data-buyuk-gorsel aria-label="Fotoğrafı büyüt">${besinKucuk(besin, { nokta: false })}</button>` : `<span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span>`}
         <div class="por-ozet" data-onizleme aria-live="polite"></div>
         <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${favori}">${ikon('yildiz')}</button>
       </div>
@@ -672,6 +672,8 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${sayi(d.s)} mg</span>`;
     dugmeK.textContent = `, ${sayi(k)} kcal`;
   }
+  // Ürün fotoğrafına dokununca büyük hâli ve sağ altta kaynağı (js/urunIcerik.js, tembel)
+  sayfa.querySelector('[data-buyuk-gorsel]')?.addEventListener('click', () => import('./urunIcerik.js').then((m) => m.buyukGorselAc(besin, urunFoto(besin))));
   if (!gorsel) gorselYukle().then((m) => { const y = sayfa.querySelector('[data-por-foto]'); if (m && y) y.innerHTML = besinKucuk(besin, { nokta: false }); });
   ciz();
 

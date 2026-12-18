@@ -2602,3 +2602,16 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
 - **Renk:** Marka adından kararlı bir palet tonu; markaların bilinen rengini taklit etmez, kırmızı aralığı yok.
   - Beyaz etikette kısa marka adı ve ürün adının ilk 2-3 kelimesi (gramaj ve bağlaçlar atılır).
 - **Görüntüler:** `docs/tasarim/onay/ust-sonra-ambalaj-*` (arama listesi) ve `ust-sonra-ambalajdetay-*` (porsiyon ayrıntısı). Testi: `tests/ambalaj.test.mjs`.
+
+### 1.20.1: Fotoğraf kaynağı sağ altta — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Fotoğraf altına kaynak ismi yazılacak, en küçük puntoda, sağ altta."
+- **Görünüm:** Büyük görselin sağ alt köşesinde, 4 px içeride, 9 px (0,5625rem) tek satır, %60 saydam hap.
+  - Gece koyu, Gün açık zeminli; dokunma alanı görünümden geniş.
+  - Dokununca tam atıf açılır: fotoğrafçı ya da yükleyici, lisans, "Kaynağı aç" bağlantısı (yemekte "Tüm fotoğraf kaynakları").
+- **Yemek ayrıntısı kapağı:** Eski soluk altyazının yerine "Wikimedia Commons, Ad Soyad" ya da "Pexels" yazılı hap.
+- **Ürün:**
+  - Porsiyon sayfasındaki küçük görsele dokununca büyük görsel açılır; kaynak orada görünür ("Open Food Facts", "Migros", "A101", "Üretici"…).
+  - Kaynak kodu (`gorselKaynak`), yükleyici, sayfa ve lisans `js/urunDetay.js`'e taşındı; boş alanlar yazılmaz.
+  - Market kodları adlarıyla görünür; bilinmeyen kod baş harfi büyük yazılır.
+- **Gösterilmeyen yerler:** Liste satırlarındaki küçük görseller ve çizilmiş ambalaj kartı.
+- **Görüntüler:** `docs/tasarim/onay/ust-sonra-{kaynak,kaynakacik,kaynakurun}-{412,360}-{gece,gun}.png`.
