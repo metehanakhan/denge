@@ -59,7 +59,7 @@ test('ek ve markalı kayıtlar: alanlar tam, değerler gerçekçi, 4p + 4c + 9f 
 
 // Fotoğraflar ayrı işte üretilir (ürün görselleri, img/urun/<barkod>.webp); birleşimde tools/paketli-uret.mjs foto bayrağını
 // dosyaya göre koyar. Bayrak ile dosya uyuşmalı: bayrak var dosya yok → kırık görsel; dosya var bayrak yok → boşa duran görsel.
-test('markalı ürünler: marka ve barkod; foto bayrağı ile img/urun dosyası uyuşur (≤ 26 KB)', () => {
+test('markalı ürünler: marka ve barkod; foto bayrağı ile img/urun dosyası uyuşur (≤ 40 KB)', () => {
   for (const f of PAKETLI) {
     assert.ok(f.marka, `${f.id} marka`);
     assert.ok(f.barkod === null || /^\d{6,14}$/.test(f.barkod), `${f.id} barkod (market etiketinde null)`);
@@ -69,7 +69,7 @@ test('markalı ürünler: marka ve barkod; foto bayrağı ile img/urun dosyası 
     if (!f.barkod) { assert.ok(!f.foto, `${f.id}: barkodsuz kayıtta foto 1 olamaz`); continue; }
     const yol = new URL(`img/urun/${f.barkod}.webp`, kok);
     if (f.foto) assert.ok(existsSync(yol), `${f.id}: foto bayrağı var, dosya yok (node tools/paketli-uret.mjs)`);
-    if (f.foto) assert.ok(statSync(yol).size <= 26 * 1024, `${f.id} fotoğrafı büyük`);
+    if (f.foto) assert.ok(statSync(yol).size <= 40 * 1024, `${f.id} fotoğrafı büyük (320 px zeminsiz, kalite öncelikli: ≤ 40 KB)`);
   }
 });
 
