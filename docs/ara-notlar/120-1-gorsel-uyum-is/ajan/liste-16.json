@@ -1,0 +1,192 @@
+[
+ {
+  "tur": "e-krokanli-pasta",
+  "ara": "praline crunch cake slice",
+  "adlar": [
+   "Krokanlı pasta (dilim)",
+   "Mado krokanlı pasta",
+   "Özsüt krokanlı (kutu pasta)"
+  ]
+ },
+ {
+  "tur": "e-lotus-pasta",
+  "ara": "lotus biscoff cake slice",
+  "adlar": [
+   "Lotuslu pasta (dilim)",
+   "Arabica Lotus pasta"
+  ]
+ },
+ {
+  "tur": "e-cake-pop",
+  "ara": "cake pop on stick",
+  "adlar": [
+   "Starbucks cake pop",
+   "Cake pop (çubukta kek topu)"
+  ]
+ },
+ {
+  "tur": "e-orman-meyveli-pasta",
+  "ara": "berry cake slice",
+  "adlar": [
+   "Orman meyveli pasta (dilim)",
+   "Gloria Jean's orman meyveli pasta",
+   "Gloria Jean's yaban mersinli pasta"
+  ]
+ },
+ {
+  "tur": "e-kahveli-pasta",
+  "ara": "coffee cake slice",
+  "adlar": [
+   "Kahveli pasta / latte pasta (dilim)",
+   "Starbucks kahveli pasta (dilim)",
+   "Caribou latte pasta"
+  ]
+ },
+ {
+  "tur": "e-havuclu-pasta",
+  "ara": "carrot cake slice with cream cheese frosting",
+  "adlar": [
+   "Havuçlu pasta (kremalı, dilim)",
+   "Coffy havuçlu pasta"
+  ]
+ },
+ {
+  "tur": "e-medovik",
+  "ara": "medovik honey cake slice",
+  "adlar": [
+   "Ballı cevizli pasta (medovik, dilim)",
+   "Arabica ballı cevizli pasta"
+  ]
+ },
+ {
+  "tur": "e-rulo-muzlu",
+  "ara": "banana roll cake slice",
+  "adlar": [
+   "Muzlu rulo pasta (dilim)",
+   "Starbucks muzlu rulo pasta",
+   "Espressolab muzlu rulo"
+  ]
+ },
+ {
+  "tur": "e-rulo-cilekli",
+  "ara": "strawberry roll cake",
+  "adlar": [
+   "Çilekli rulo pasta (dilim)"
+  ]
+ },
+ {
+  "tur": "e-fistikli-cilekli-pasta",
+  "ara": "strawberry pistachio cake",
+  "adlar": [
+   "Fıstıklı çilekli pasta (dilim)",
+   "Espressolab Strawberry Pistachio Shortcake"
+  ]
+ },
+ {
+  "tur": "e-peynir-tatlisi",
+  "ara": "hayrabolu peynir tatlisi",
+  "adlar": [
+   "Peynir tatlısı (Hayrabolu)",
+   "Özsüt peynir tatlısı"
+  ]
+ },
+ {
+  "tur": "e-fistik-ezmesi-sekerleme",
+  "ara": "pistachio paste candy",
+  "adlar": [
+   "Antep fıstığı ezmesi (şekerleme)",
+   "Cemilzade fıstık ezmesi (3 adet)"
+  ]
+ },
+ {
+  "tur": "e-kemalpasa-tatlisi",
+  "ara": "",
+  "adlar": [
+   "Kemalpaşa tatlısı"
+  ]
+ },
+ {
+  "tur": "e-kalburabasti",
+  "ara": "",
+  "adlar": [
+   "Kalburabastı"
+  ]
+ },
+ {
+  "tur": "e-burma-kadayif",
+  "ara": "",
+  "adlar": [
+   "Burma kadayıf (fıstıklı)"
+  ]
+ },
+ {
+  "tur": "e-fistikli-sarma",
+  "ara": "",
+  "adlar": [
+   "Fıstıklı sarma (baklava)"
+  ]
+ },
+ {
+  "tur": "e-sobiyet",
+  "ara": "",
+  "adlar": [
+   "Şöbiyet"
+  ]
+ },
+ {
+  "tur": "e-su-muhallebisi",
+  "ara": "",
+  "adlar": [
+   "Su muhallebisi"
+  ]
+ },
+ {
+  "tur": "e-keskul",
+  "ara": "",
+  "adlar": [
+   "Keşkül"
+  ]
+ },
+ {
+  "tur": "e-puding",
+  "ara": "",
+  "adlar": [
+   "Puding (vanilyalı)"
+  ]
+ },
+ {
+  "tur": "e-un-helvasi",
+  "ara": "",
+  "adlar": [
+   "Un helvası"
+  ]
+ },
+ {
+  "tur": "e-kabak-tatlisi",
+  "ara": "",
+  "adlar": [
+   "Kabak tatlısı (cevizli)"
+  ]
+ },
+ {
+  "tur": "e-ayva-tatlisi",
+  "ara": "",
+  "adlar": [
+   "Ayva tatlısı (kaymaklı)"
+  ]
+ },
+ {
+  "tur": "e-lokma-tatlisi",
+  "ara": "",
+  "adlar": [
+   "Lokma tatlısı"
+  ]
+ },
+ {
+  "tur": "e-halka-tatli",
+  "ara": "",
+  "adlar": [
+   "Halka tatlı"
+  ]
+ }
+]

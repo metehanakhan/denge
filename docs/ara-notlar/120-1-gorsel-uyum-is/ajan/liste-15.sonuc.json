@@ -1,0 +1,50 @@
+[
+ {
+  "tur": "e-jelibon-yumusak-seker",
+  "bulundu": true,
+  "kaynak": "commons-e-jelibon-yumusak-seker",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Gummy_bears_(6101051794).jpg",
+  "foto": "David O'Hare",
+  "lisans": "CC BY 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde bir avuç renkli ayıcık jelibon",
+  "not": "Kaynak 3840 px küçültülmüş sürüm. Yığının alt ucundaki yeşil ayıcık kadrajın alt kenarına değiyor."
+ },
+ {
+  "tur": "e-sakiz",
+  "bulundu": true,
+  "kaynak": "commons-e-sakiz",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Kaugummis.jpg",
+  "foto": "Pascua Theus",
+  "lisans": "CC BY-SA 2.5",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Siyah zeminde birkaç beyaz draje sakız",
+  "not": "Kaynak 1280 px (asıl 1300 px). Siyah kumaş zemin, ürünle güçlü zıtlık."
+ },
+ {
+  "tur": "e-draje-cikolata",
+  "bulundu": true,
+  "kaynak": "commons-e-draje-cikolata",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Smarties_Schokolinsen_(24722845410).jpg",
+  "foto": "Anka Albrecht",
+  "lisans": "CC BY 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde bir avuç renkli şeker kaplı draje çikolata",
+  "not": "Kaynak 1920 px. Drajelerde baskı ya da logo yok."
+ },
+ {
+  "tur": "e-findikli-sutlu-cikolata",
+  "bulundu": true,
+  "kaynak": "pexels-1693027",
+  "sayfa": "https://www.pexels.com/photo/pile-of-chocolate-bar-1693027/",
+  "foto": "Susanne Jutzeler",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Bütün fındıklı sütlü çikolata parçaları ve fındıklar",
+  "not": "Zemin açık gri; altta koyu desenli altlık ve kenarlarda el yazısı desenli kumaş var (marka değil), rembg ile çikolata yığını ayrılmalı."
+ }
+]

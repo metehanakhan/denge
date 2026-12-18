@@ -1,0 +1,197 @@
+[
+ {
+  "tur": "cheesecake-limonlu",
+  "ara": "lemon cheesecake slice",
+  "adlar": [
+   "Arabica limonlu cheesecake",
+   "Coffy limonlu cheesecake",
+   "Espressolab Key Lime cheesecake",
+   "Gloria Jean's limonlu cheesecake (dilim)",
+   "Kahve Dünyası limonlu cheesecake (dilim)",
+   "Limonlu cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cheesecake-yabanmersini",
+  "ara": "blueberry cheesecake slice",
+  "adlar": [
+   "Gloria Jean's yaban mersinli cheesecake",
+   "Yaban mersinli cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "kek-muzlu",
+  "ara": "banana bread slice",
+  "adlar": [
+   "Caribou muzlu kek (banana bread)",
+   "Muzlu kek (banana bread, dilim)",
+   "Starbucks muzlu kek (banana bread)"
+  ]
+ },
+ {
+  "tur": "cheesecake-oreo",
+  "ara": "oreo cheesecake slice",
+  "adlar": [
+   "Espressolab Süper Oreo cheesecake",
+   "Oreo’lu cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "sansebastian-cikolatali",
+  "ara": "chocolate basque burnt cheesecake",
+  "adlar": [
+   "Çikolatalı San Sebastian cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cookie-lotus",
+  "ara": "biscoff lotus cookie",
+  "adlar": [
+   "Lotuslu cookie"
+  ]
+ },
+ {
+  "tur": "muffin-kepekli",
+  "ara": "bran muffin",
+  "adlar": [
+   "Kepekli muffin"
+  ]
+ },
+ {
+  "tur": "muffin-hindistancevizli",
+  "ara": "coconut muffin",
+  "adlar": [
+   "Coffy kokinalı muffin",
+   "Hindistan cevizli muffin (kokinalı)"
+  ]
+ },
+ {
+  "tur": "kek-limonlu-hashasli",
+  "ara": "lemon poppy seed cake slice",
+  "adlar": [
+   "Espressolab limonlu haşhaşlı kek",
+   "Limonlu haşhaşlı kek (dilim)"
+  ]
+ },
+ {
+  "tur": "brownie-cevizli",
+  "ara": "walnut brownie",
+  "adlar": [
+   "Cevizli brownie"
+  ]
+ },
+ {
+  "tur": "waffle-sade",
+  "ara": "plain belgian waffle",
+  "adlar": [
+   "Waffle (sade)"
+  ]
+ },
+ {
+  "tur": "dondurma-cikolatali",
+  "ara": "chocolate ice cream scoop",
+  "adlar": [
+   "Dondurma (çikolatalı, top)"
+  ]
+ },
+ {
+  "tur": "dondurma-limon-sorbe",
+  "ara": "lemon sorbet scoop",
+  "adlar": [
+   "Dondurma (limonlu sorbe, top)"
+  ]
+ },
+ {
+  "tur": "cookie-sade",
+  "ara": "plain sugar cookie",
+  "adlar": [
+   "Simit Sarayı sade cookie"
+  ]
+ },
+ {
+  "tur": "bagel-peynirli",
+  "ara": "cheese bagel",
+  "adlar": [
+   "Simit Sarayı 4 peynirli bagel"
+  ]
+ },
+ {
+  "tur": "brownie-visneli",
+  "ara": "cherry brownie",
+  "adlar": [
+   "Arabica vişneli brownie"
+  ]
+ },
+ {
+  "tur": "semizotu-salatasi",
+  "ara": "purslane salad with yogurt",
+  "adlar": [
+   "Yoğurtlu semizotu",
+   "Yoğurtlu semizotu salatası"
+  ]
+ },
+ {
+  "tur": "cikolatali-bar",
+  "ara": "chocolate caramel peanut bar",
+  "adlar": [
+   "Çikolatalı bar (karamelli, fıstıklı)"
+  ]
+ },
+ {
+  "tur": "kabak-musakka",
+  "ara": "zucchini moussaka",
+  "adlar": [
+   "Kabak musakka"
+  ]
+ },
+ {
+  "tur": "scone-uzumlu",
+  "ara": "raisin scone",
+  "adlar": [
+   "Espressolab şekersiz üzümlü scone",
+   "Üzümlü scone"
+  ]
+ },
+ {
+  "tur": "simit-sarayi-cikolatali-ekler",
+  "ara": "chocolate eclair",
+  "adlar": [
+   "Simit Sarayı çikolatalı ekler"
+  ]
+ },
+ {
+  "tur": "sebzeli-omlet",
+  "ara": "spinach mushroom omelette",
+  "adlar": [
+   "Ispanaklı mantarlı omlet"
+  ]
+ },
+ {
+  "tur": "tavuklu-bulgur",
+  "ara": "bulgur pilaf with chicken",
+  "adlar": [
+   "Tavuklu bulgur pilavı"
+  ]
+ },
+ {
+  "tur": "leblebi-mandalina",
+  "ara": "roasted chickpeas (leblebi) and tangerine",
+  "adlar": [
+   "Leblebi ve mandalina"
+  ]
+ },
+ {
+  "tur": "peynirli-ekmek",
+  "ara": "bread with white cheese and tomato",
+  "adlar": [
+   "Peynirli domatesli ekmek"
+  ]
+ },
+ {
+  "tur": "klasik-kahvalti",
+  "ara": "Turkish breakfast plate: white cheese, olives, tomato, cucumber, boiled egg, bread",
+  "adlar": [
+   "Klasik kahvaltı (hafif)"
+  ]
+ }
+]

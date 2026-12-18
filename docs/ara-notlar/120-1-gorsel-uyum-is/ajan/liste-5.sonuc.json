@@ -1,0 +1,202 @@
+[
+ {
+  "tur": "e-mate-cayi",
+  "bulundu": true,
+  "kaynak": "commons-e-mate-cayi",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Mate_calabaza_fondo_blanco.jpg",
+  "foto": "Jorge Alfonso HernÃ¡ndez",
+  "lisans": "Kamu malÄ±",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "BombillalÄ± su kabaÄŸÄ± mate kabÄ±nda yerba mate",
+  "not": "Beyaz zemin; altta hafif kÃ¢ÄŸÄ±t kÄ±vrÄ±mÄ± gÃ¶lgesi var. UyarÄ±: listede bu tÃ¼re baÄŸlÄ± adlarÄ±n Ã§oÄŸu (Beyti sarma, domates dolmasÄ±, ÅŸehriye Ã§orbasÄ±, caprese, sÃ¶ÄŸÃ¼ÅŸ) mate deÄŸil; bu gÃ¶rsel yalnÄ±zca 'Mate Ã§ayÄ±' iÃ§in uygun, diÄŸer adlar yanlÄ±ÅŸ eÅŸlenmiÅŸ olabilir."
+ },
+ {
+  "tur": "e-espresso",
+  "bulundu": true,
+  "kaynak": "pexels-129207",
+  "sayfa": "https://www.pexels.com/photo/white-ceramic-coffee-cup-on-white-saucer-129207/",
+  "foto": "Nao Triponez",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.5048,
+   0.3638,
+   0.1131
+  ],
+  "alt": "Siyah zeminde beyaz fincan tabaÄŸÄ±nda kremalÄ± espresso, tam Ã¼stten",
+  "not": "Tabak kadrajda kÃ¼Ã§Ã¼k (yarÄ±Ã§ap ~270 px); kÄ±rpÄ±m ~540 px olur."
+ },
+ {
+  "tur": "e-cappuccino",
+  "bulundu": true,
+  "kaynak": "pexels-544113",
+  "sayfa": "https://www.pexels.com/photo/coffee-cup-with-latte-art-froth-on-white-surface-544113/",
+  "foto": "Tirachard Kumtanom",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.5062,
+   0.5182,
+   0.2617
+  ],
+  "alt": "Gri fincan tabaÄŸÄ±nda latte art sÃ¼slÃ¼ cappuccino, tam Ã¼stten",
+  "not": "KÃ¶pÃ¼k Ã¼stÃ¼nde birkaÃ§ kÃ¼Ã§Ã¼k ÅŸeker/fÄ±ndÄ±k kÄ±rÄ±ntÄ±sÄ± var."
+ },
+ {
+  "tur": "e-flat-white",
+  "bulundu": true,
+  "kaynak": "pexels-39472214",
+  "sayfa": "https://www.pexels.com/photo/flat-white-coffee-with-heart-latte-art-39472214/",
+  "foto": "Khushal K",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.5213,
+   0.7688,
+   0.3508
+  ],
+  "alt": "Beyaz fincan tabaÄŸÄ±nda kalp desenli flat white, tam Ã¼stten",
+  "not": "KaÅŸÄ±k ve fincan kulpu daire dÄ±ÅŸÄ±na taÅŸÄ±yor; tabak tam."
+ },
+ {
+  "tur": "e-buzlu-latte",
+  "bulundu": true,
+  "kaynak": "pexels-20220698",
+  "sayfa": "https://www.pexels.com/photo/glass-of-iced-latte-with-ice-cubes-20220698/",
+  "foto": "Su La Pyae",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "AyaklÄ± cam bardakta buzlu latte; sÃ¼tÃ¼n Ã¼stÃ¼nde espresso katmanÄ±",
+  "not": "Beyaz masa, arka plan koyu gri bulanÄ±k."
+ },
+ {
+  "tur": "e-chai-latte",
+  "bulundu": true,
+  "kaynak": "pexels-35024895",
+  "sayfa": "https://www.pexels.com/photo/chai-latte-with-cinnamon-on-rustic-table-35024895/",
+  "foto": "Merve ArlÄ±",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.475,
+   0.569,
+   0.2036
+  ],
+  "alt": "TarÃ§Ä±n serpilmiÅŸ kÃ¶pÃ¼klÃ¼ chai latte, cam fincanda tam Ã¼stten",
+  "not": "Daire fincan aÄŸzÄ±na oturuyor; mavi kulp dÄ±ÅŸarÄ±da kalÄ±r."
+ },
+ {
+  "tur": "e-matcha-latte",
+  "bulundu": true,
+  "kaynak": "pexels-34334882",
+  "sayfa": "https://www.pexels.com/photo/heart-shaped-latte-art-on-matcha-green-tea-34334882/",
+  "foto": "Maria Eduarda Godoi",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4868,
+   0.3878,
+   0.2467
+  ],
+  "alt": "Beyaz fincanda kalp desenli yeÅŸil matcha latte, Ã¼stten",
+  "not": "Tabak yok; daire fincan aÄŸzÄ±na oturuyor, ahÅŸap masa."
+ },
+ {
+  "tur": "e-frappe-kremasiz",
+  "bulundu": true,
+  "kaynak": "pexels-36582476",
+  "sayfa": "https://www.pexels.com/photo/iced-coffee-with-foam-in-glass-in-indoor-setting-36582476/",
+  "foto": "Essam Mohammad",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Uzun cam bardakta kÃ¶pÃ¼klÃ¼ buzlu kahve, krem ÅŸantisiz",
+  "not": "Arkada bulanÄ±k beyaz saksÄ±lar var; bardak tek ve net."
+ },
+ {
+  "tur": "e-mocha-kremali",
+  "bulundu": true,
+  "kaynak": "pexels-17506136",
+  "sayfa": "https://www.pexels.com/photo/a-glass-with-coffee-with-whipped-cream-and-chocolate-on-top-17506136/",
+  "foto": "Franco Monsalvo",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Kulplu cam bardakta krem ÅŸanti ve Ã§ikolata parÃ§alÄ± mocha",
+  "not": "Bardak dantelli fincan tabaÄŸÄ±nda, yanÄ±nda kaÅŸÄ±k; zemin sade bej."
+ },
+ {
+  "tur": "e-frappuccino",
+  "bulundu": true,
+  "kaynak": "pexels-22222987",
+  "sayfa": "https://www.pexels.com/photo/glass-of-coffee-with-whipped-cream-22222987/",
+  "foto": "Lucas DurÃ£es",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Uzun bardakta krem ÅŸantili, karamel soslu buzlu kahve (frappuccino)",
+  "not": "Arka plan bulanÄ±k mutfak tezgÃ¢hÄ±."
+ },
+ {
+  "tur": "e-sicak-cikolata",
+  "bulundu": true,
+  "kaynak": "pexels-15149193",
+  "sayfa": "https://www.pexels.com/photo/chocolate-drink-with-whipped-cream-15149193/",
+  "foto": "DoÄŸu Tuncer",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam kupada krem ÅŸantili sÄ±cak Ã§ikolata",
+  "not": "Koyu mermer masa, bulanÄ±k koyu arka plan."
+ },
+ {
+  "tur": "e-macchiato",
+  "bulundu": true,
+  "kaynak": "pexels-4011869",
+  "sayfa": "https://www.pexels.com/photo/clear-drinking-glass-with-coffee-on-brown-wooden-table-4011869/",
+  "foto": "Vova Kras",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "KÃ¼Ã§Ã¼k cam bardakta sÃ¼tlÃ¼ espresso (cortado)",
+  "not": "KÄ±sa Gibraltar bardaÄŸÄ±nda cortado; ahÅŸap masa, arka plan bulanÄ±k pencere. Espresso macchiato iÃ§in de yakÄ±n gÃ¶rÃ¼nÃ¼m."
+ },
+ {
+  "tur": "e-earl-grey",
+  "bulundu": true,
+  "kaynak": "pexels-7565516",
+  "sayfa": "https://www.pexels.com/photo/black-tea-in-glass-cup-7565516/",
+  "foto": "Karen LaÃ¥rk Boshoff",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam fincanda poÅŸet siyah Ã§ay, mantar altlÄ±k Ã¼stÃ¼nde",
+  "not": "PoÅŸet etiketi boÅŸ (yazÄ±sÄ±z); zemin yeÅŸil, altta mermer desenli yuvarlak altlÄ±k."
+ },
+ {
+  "tur": "e-karamel-macchiato",
+  "bulundu": true,
+  "kaynak": "pexels-22702617",
+  "sayfa": "https://www.pexels.com/photo/caramel-iced-coffee-served-in-glass-on-wooden-table-22702617/",
+  "foto": "Amanda Soucha",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam bardakta sÃ¼t, Ã¼stte kahve kÃ¶pÃ¼ÄŸÃ¼ ve karamel sos sÃ¼zmeli soÄŸuk kahve",
+  "not": "Bardak cam tabakta, yanÄ±nda kaÅŸÄ±k; Ã¶nde daÄŸÄ±nÄ±k kahve Ã§ekirdekleri var (kesimde dÄ±ÅŸarÄ±da bÄ±rakÄ±lmalÄ±)."
+ },
+ {
+  "tur": "e-sutlu-kahve",
+  "bulundu": true,
+  "kaynak": "pexels-19406138",
+  "sayfa": "https://www.pexels.com/photo/close-up-of-a-cup-of-coffee-with-foamed-milk-19406138/",
+  "foto": "GÃ¼lÅŸah AydoÄŸan",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Ã‡izgili seramik kupada kÃ¶pÃ¼klÃ¼ sÃ¼tlÃ¼ kahve, mantar altlÄ±kta",
+  "not": "AhÅŸap masa; arka plan bulanÄ±k (saksÄ±, raf)."
+ }
+]

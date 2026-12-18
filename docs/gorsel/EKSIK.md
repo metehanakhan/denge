@@ -55,3 +55,4 @@ Fotoğraf bekleyen meyveler (`GORSEL_BEKLEYEN`): `kuru-elma` (görsel kuru anana
 
 Fotoğraf bekleyen hafif tarifler (`GORSEL_BEKLEYEN_TARIF`): `sebzeli-omlet` (Ispanaklı mantarlı omlet), `suzme-kase` (Çilekli süzme yoğurt kasesi), `yumurtali-durum`, `tavuk-sote` (Mantarlı tavuk sote), `tavuklu-bulgur`, `firin-somon` (somon ve brokoli), `karnabahar-nohut`, `elmali-yogurt`, `leblebi-mandalina`, `humus-havuc`, `kefir-badem`, `cilekli-kefir`, `peynirli-ekmek`, `yumurta-salatalik`, `suzme-cevizli`, `kabak-tatlisi-az-sekerli` (görsel çiğ bal kabağıydı), `semizotu` (görsel rokaydı).
 
+Görselsiz kalan katalog kayıtlarının tam listesi `js/yemekGorsel.js` `GORSEL_BEKLEYEN`'de (18 Aralık öğle: 650 kayıt); doldurma işi sürüyor, bkz. `docs/ara-notlar/120-1-gorsel-uyum.md`.

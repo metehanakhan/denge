@@ -1,0 +1,98 @@
+[
+ {
+  "tur": "e-kizarmis-pilav",
+  "bulundu": true,
+  "kaynak": "commons-e-kizarmis-pilav",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Fried_rice_in_home.jpg",
+  "foto": "Peachyeung316",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.446,
+   0.357,
+   0.385
+  ],
+  "alt": "Desenli tabakta yumurtalı, yeşil fasulyeli kızarmış pilav",
+  "not": "Tabak tam görünüyor ama açı eğik (üstten ~45°), daire tabağı yaklaşık sarar; tabağın üstünde bir kaşık var. 2400 px genişliğe küçültüldü."
+ },
+ {
+  "tur": "e-california-roll",
+  "bulundu": true,
+  "kaynak": "pexels-10692544",
+  "sayfa": "https://www.pexels.com/photo/sushi-roll-on-white-ceramic-plate-10692544/",
+  "foto": "Yang Hao",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta balık yumurtalı dört dilim California roll",
+  "not": "Siyah zemin üstünde beyaz tabak; tabak eğik açıdan, nesne olarak tabakla birlikte kesilebilir."
+ },
+ {
+  "tur": "e-taco",
+  "bulundu": true,
+  "kaynak": "pexels-6400028",
+  "sayfa": "https://www.pexels.com/photo/cooked-food-on-the-plate-6400028/",
+  "foto": "alleksana",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4882,
+   0.3382,
+   0.21
+  ],
+  "alt": "Gri tabakta kıymalı iki taco, yanında avokado ve domates, tam üstten",
+  "not": "Yeşil zemin; tabağın kenarından biber ve maydanoz biraz taşıyor."
+ },
+ {
+  "tur": "e-quesadilla",
+  "bulundu": true,
+  "kaynak": "pexels-13243944",
+  "sayfa": "https://www.pexels.com/photo/quesadilla-on-a-white-plate-13243944/",
+  "foto": "Nidhin K S",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta üçgen dilimlenmiş quesadilla ve sos",
+  "not": "Siyah zeminde beyaz tabak (hafif eğik). Dolgu kapalı, tavuk görünmüyor; daha iyisi bulunursa değiştirilebilir."
+ },
+ {
+  "tur": "e-falafel-durum",
+  "bulundu": true,
+  "kaynak": "pexels-13778610",
+  "sayfa": "https://www.pexels.com/photo/cooked-food-on-blue-ceramic-plate-13778610/",
+  "foto": "Karina Ustiuzhanina",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.5614,
+   0.5321,
+   0.3423
+  ],
+  "alt": "Mavi tabakta lavaş üstünde falafel, domates, salatalık ve sos, tam üstten",
+  "not": "Dürüm henüz sarılmamış, açık lavaş üzerinde iki falafel. Tabak tam."
+ },
+ {
+  "tur": "e-susi-maki",
+  "bulundu": true,
+  "kaynak": "commons-e-susi-maki",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Maki_Sushi_(26545027206).jpg",
+  "foto": "Tim Reckmann from Hamm, Deutschland",
+  "lisans": "CC BY 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde avokadolu ve tamagolu altı parça maki suşi",
+  "not": "Beyaz sade zemin."
+ },
+ {
+  "tur": "e-somonlu-nigiri",
+  "bulundu": true,
+  "kaynak": "commons-e-somonlu-nigiri",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(25966163204).jpg",
+  "foto": "Tim Reckmann from Hamm, Deutschland",
+  "lisans": "CC BY 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde bir parça somonlu nigiri",
+  "not": "Beyaz sade zemin."
+ }
+]

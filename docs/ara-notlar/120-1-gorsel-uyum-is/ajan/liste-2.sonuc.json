@@ -1,0 +1,192 @@
+[
+ {
+  "tur": "cheesecake-limonlu",
+  "bulundu": true,
+  "kaynak": "pexels-28377757",
+  "sayfa": "https://www.pexels.com/photo/lemon-cheesecake-slice-on-artistic-plate-close-up-28377757/",
+  "foto": "Zehra K.",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Benekli tabakta sarÄ± limon kremalÄ± bir dilim cheesecake",
+  "not": "Kaynak, alttaki dergileri dÄ±ÅŸarÄ±da bÄ±rakmak iÃ§in dilime kÄ±rpÄ±ldÄ± (x500-2200, y1300-2440 / 2400x3600 aslÄ±). Zemin tabaÄŸÄ±n beyaz benekli yÃ¼zeyi."
+ },
+ {
+  "tur": "cheesecake-yabanmersini",
+  "bulundu": true,
+  "kaynak": "commons-cheesecake-yabanmersini",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Cheesecake_with_blueberry_topping.jpg",
+  "foto": "Chris Gladis",
+  "lisans": "CC BY 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Yaban mersini soslu bir dilim cheesecake",
+  "not": "Dilim folyo kÃ¢ÄŸÄ±t Ã¼stÃ¼nde; folyonun alt ucu kadraja deÄŸiyor, dilimin kendisi tam."
+ },
+ {
+  "tur": "cheesecake-oreo",
+  "bulundu": true,
+  "kaynak": "pexels-13922384",
+  "sayfa": "https://www.pexels.com/photo/close-up-shot-of-a-delicious-sliced-cake-on-white-ceramic-plate-13922384/",
+  "foto": "Angela Khebou",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta biskÃ¼vi parÃ§alÄ± bir dilim Oreo'lu cheesecake",
+  "not": "Kaynak tabaÄŸa kÄ±rpÄ±ldÄ± (x330-1900, y330-1600 / 2400x1600 aslÄ±); Ã¼st kÃ¶ÅŸelerde baÅŸka tabaklarÄ±n kenarÄ± kÄ±smen kalÄ±yor, rembg sonrasÄ± kontrol edilmeli. BiskÃ¼vi parÃ§alarÄ±nda marka yazÄ±sÄ± gÃ¶rÃ¼nmÃ¼yor."
+ },
+ {
+  "tur": "kek-muzlu",
+  "bulundu": true,
+  "kaynak": "pexels-5419311",
+  "sayfa": "https://www.pexels.com/photo/sliced-brown-bread-on-white-surface-5419311/",
+  "foto": "Polina Tankilevitch",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde cevizli muzlu kek ve iki dilimi, Ã¼stten",
+  "not": "Somun ve iki dilim birlikte (tek Ã¼rÃ¼n); Ã¼stte ceviz var. Kaynak 2000x3000."
+ },
+ {
+  "tur": "sansebastian-cikolatali",
+  "bulundu": true,
+  "kaynak": "pexels-25746354",
+  "sayfa": "https://www.pexels.com/photo/slice-of-san-sebastian-cheesecake-with-chocolate-25746354/",
+  "foto": "Melike B",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta Ã¼stÃ¼ne Ã§ikolata sos dÃ¶kÃ¼lmÃ¼ÅŸ bir dilim San Sebastian cheesecake",
+  "not": "Kaynak, Ã¼stteki fincanÄ± Ã§Ä±karmak iÃ§in kÄ±rpÄ±ldÄ± (y1050-3300 / 2400x3600 aslÄ±); tabak kenarlarÄ± kadraj dÄ±ÅŸÄ±nda, zemin beyaz."
+ },
+ {
+  "tur": "brownie-cevizli",
+  "bulundu": true,
+  "kaynak": "pexels-33813613",
+  "sayfa": "https://www.pexels.com/photo/delicious-walnut-brownie-on-white-plate-33813613/",
+  "foto": "Ashwin Kumar",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz servis tabaÄŸÄ±nda Ã¼stÃ¼ cevizli bir dilim brownie",
+  "not": "Brownie dikdÃ¶rtgen beyaz tabakta; Ã§evresinde birkaÃ§ ceviz ve kÄ±rÄ±ntÄ± var."
+ },
+ {
+  "tur": "waffle-sade",
+  "bulundu": true,
+  "kaynak": "pexels-32123671",
+  "sayfa": "https://www.pexels.com/photo/golden-belgian-waffle-on-white-background-32123671/",
+  "foto": "Markus Winkler",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde tek, sade altÄ±n rengi waffle",
+  "not": "LiÃ¨ge tipi tek waffle, sos ve meyve yok."
+ },
+ {
+  "tur": "dondurma-cikolatali",
+  "bulundu": true,
+  "kaynak": "pexels-9227710",
+  "sayfa": "https://www.pexels.com/photo/ice-cream-in-bowl-9227710/",
+  "foto": "DS stories",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz kasede bir top Ã§ikolatalÄ± dondurma",
+  "not": "Bej sade zemin."
+ },
+ {
+  "tur": "dondurma-limon-sorbe",
+  "bulundu": true,
+  "kaynak": "pexels-28376175",
+  "sayfa": "https://www.pexels.com/photo/refreshing-lemon-sorbet-in-elegant-glass-28376175/",
+  "foto": "Alexandr Zhukovskyi",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Kadehte limon kabuÄŸu sÃ¼slÃ¼ iki top limonlu sorbe",
+  "not": "Koyu zemin; solda bulanÄ±k bir tabak var ve kadeh ayaÄŸÄ±nda okunmayacak kadar kÃ¼Ã§Ã¼k kabartma yazÄ± var. Ä°ki top (tek porsiyon). rembg sonrasÄ± kontrol edilmeli."
+ },
+ {
+  "tur": "cookie-sade",
+  "bulundu": true,
+  "kaynak": "pexels-31116122",
+  "sayfa": "https://www.pexels.com/photo/crisp-sugar-cookie-on-simple-background-31116122/",
+  "foto": "Kate L.",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde tek, sade Ã§atlak yÃ¼zeyli kurabiye",
+  "not": "Damla Ã§ikolatasÄ±z, sade cookie; Ã¼stten."
+ },
+ {
+  "tur": "simit-sarayi-cikolatali-ekler",
+  "bulundu": true,
+  "kaynak": "pexels-36673065",
+  "sayfa": "https://www.pexels.com/photo/chocolate-eclair-on-minimalist-background-36673065/",
+  "foto": "Max Griss",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde Ã§ikolata kaplÄ± tek ekler",
+  "not": "Ekler siyah-yeÅŸil ince bir karton altlÄ±k Ã¼stÃ¼nde; rembg altlÄ±ÄŸÄ± da alabilir."
+ },
+ {
+  "tur": "tavuklu-bulgur",
+  "bulundu": false,
+  "neden": "Commons (bulgur pilavÄ±, bulgur pilaf chicken) ve Pexels (bulgur pilaf) arandÄ±; tavuk + bulgur gÃ¶steren adaylarda tabak kadrajdan taÅŸÄ±yor ya da arka planda marka (Coca-Cola, ayran) var. En yakÄ±n yedek: commons File:Bulgur_and_roasted_chicken.jpg (E4024, CC BY-SA 4.0) ama tabak kesik, aÃ§Ä±lÄ±."
+ },
+ {
+  "tur": "cikolatali-bar",
+  "bulundu": true,
+  "kaynak": "pexels-4187498",
+  "sayfa": "https://www.pexels.com/photo/stacked-sliced-chocolate-bars-4187498/",
+  "foto": "Polina Tankilevitch",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde Ã¼st Ã¼ste dizilmiÅŸ, kesiti gÃ¶rÃ¼nen karamelli fÄ±stÄ±klÄ± Ã§ikolata bar parÃ§alarÄ±",
+  "not": "Ambalaj ve marka yok; kesitte karamel, fÄ±stÄ±k ve nuga gÃ¶rÃ¼nÃ¼yor. DÃ¶rt parÃ§a Ã¼st Ã¼ste."
+ },
+ {
+  "tur": "cookie-lotus",
+  "bulundu": true,
+  "kaynak": "pexels-40864555",
+  "sayfa": "https://www.pexels.com/photo/delicious-homemade-cookie-with-caramel-topping-40864555/",
+  "foto": "Mirlind Krasniqi",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Mavi zeminde Ã¼stÃ¼ karamelli krema ve biskÃ¼vi kÄ±rÄ±ntÄ±lÄ± tek cookie, Ã¼stten",
+  "not": "Lotus kremasÄ± ve kÄ±rÄ±ntÄ±sÄ± gÃ¶rÃ¼nÃ¼mÃ¼nde; bÃ¼tÃ¼n biskÃ¼vi ya da marka kabartmasÄ± yok."
+ },
+ {
+  "tur": "peynirli-ekmek",
+  "bulundu": true,
+  "kaynak": "pexels-5150320",
+  "sayfa": "https://www.pexels.com/photo/toast-with-cheese-and-vegetables-5150320/",
+  "foto": "Roman Odintsov",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "AÃ§Ä±k renk tabakta beyaz peynir ve domatesli tek dilim kÄ±zarmÄ±ÅŸ ekmek",
+  "not": "Ãœstte fesleÄŸen yapraÄŸÄ± ve altta az miktarda yeÅŸil sebze ezmesi var; tabak kadrajda kesik, rembg ekmeÄŸi tabaktan ayÄ±rmalÄ±."
+ },
+ {
+  "tur": "brownie-visneli",
+  "bulundu": true,
+  "kaynak": "pexels-39527510",
+  "sayfa": "https://www.pexels.com/photo/delicious-chocolate-cherry-brownie-close-up-39527510/",
+  "foto": "Arda KaykÄ±sÄ±z",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Desenli tabakta viÅŸneli ve beyaz Ã§ikolata parÃ§alÄ± bir dilim brownie",
+  "not": "Ãœstteki ikinci tabaÄŸÄ± Ã§Ä±karmak iÃ§in kÄ±rpÄ±ldÄ± (y850-3200 / 2400x3200 aslÄ±). Tabak desenli; brownie koyu, ayrÄ±ÅŸma kolay olmalÄ±. Ãœstte iri beyaz Ã§ikolata diskleri de var."
+ },
+ {
+  "tur": "leblebi-mandalina",
+  "bulundu": false,
+  "neden": "Commons (leblebi) ve Pexels (roasted chickpeas, tangerine and nuts) arandÄ±; leblebi ile mandalinayÄ± birlikte gÃ¶steren lisanslÄ± fotoÄŸraf yok. YalnÄ±z leblebi iÃ§in yedek: pexels 20556452 (kasede leblebi, Ã¼stten; yanÄ±nda Ã§ay bardaÄŸÄ± var)."
+ }
+]

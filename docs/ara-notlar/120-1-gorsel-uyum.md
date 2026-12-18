@@ -42,18 +42,68 @@ Ek: `ispanakli-yumurta` ve `ispanakli-yumurta-tava` katalog kayıtları da yeni 
 
 ## Kalan ve bilinen sınırlar
 
-- Denetim alt metne dayanıyor: alt metni adla uyumlu görünen ama görseli yanlış olan kayıt aday listesine girmez. Gözle fark edilen örnek: "Klasik kahvaltı (hafif)" Mebran tarifinde yalnız iki haşlanmış yumurta görünüyor (çelişki yok, eksik var); dokunulmadı.
-- 156 kaydın görseli kalktı; çoğu zincir kafe tatlıları (Tatlılar 67, Kek ve kurabiye 51). Lisanslı yeni fotoğrafla doldurulabilir; liste aşağıdaki tabloda.
+- Denetim alt metne dayanıyor: alt metni adla uyumlu görünen ama görseli yanlış olan kayıt aday listesine girmez. Gözle fark edilen yanlış kartlar aşağıdaki "Görselsiz kalmasın" bölümünde.
+- 156 kaydın görseli kalktı; çoğu zincir kafe tatlıları (Tatlılar 67, Kek ve kurabiye 51). Doldurma işi sürüyor, bkz. "Görselsiz kalmasın".
 - `sahanda-yumurta` ve `yulaf-lapasi` dosyalarında tabak kaynak fotoğrafta kadraj dışına taşıyor; daire yeniden ayarlanmalı (`tools/gorsel-ayar.json`).
 - Katalog penceresiyle çakışma: `js/yemekGorsel.js` içindeki `120/tatli-meyve` bloğundan satırlar silindi; birleştirmede bu blok değiştiyse dikkat.
 
 ## Test sonuçları (18 Aralık)
 
 - `node --test` (tarayıcı testleri hariç): 1128 testten 1127'si geçti. Kalan `mebra-urun.test.mjs` 580 sn'de zaman aşımına uğruyor; main'de (4b6e888b) de aynı biçimde takılıyor, bu dala özgü değil.
+- 18 Aralık öğle (görselsiz kalmasın ara durumu): `node --test` tarayıcı testleri ve `mebra-urun` hariç 104 dosya, 1130/1130 geçti; `gorsel-tam`, `yemek-tarifleri`, `tatli-meyve`, `dil` ayrıca 30/30.
 - `dil.test.mjs`: geçti (yukarıdaki koşunun içinde).
 - `hikaye-tasma --hizli`: sorun yok (1770 kart).
 - `tasma-denetimi --hizli`: taşma yok (74 yer).
 - `duman-testi`: iki koşuda 23–25 madde geçti; düşen maddeler koşudan koşuya değişti (açılış süresi, K7, haftalık kontrol, hikâye kartları). Aynı test main'de (4b6e888b) de "haftalık kontrol" ve "hikâye kartları"nda düştü; makine başka oturumlarla yüklüydü. Ayrı ve tam denetimler (taşma, hikâye) temiz.
+
+## Görselsiz kalmasın: ara durum (18 Aralık öğle, iş yarıda bırakıldı)
+
+Kullanıcı kuralı: "resimsiz de kalmasın", "her ürün resimli olacak"; uygulamanın hiçbir yerinde yemek ya da tarif için harf kutusu görünmesin. Kullanıcı bilgisayarı yorduğu için işi öğlen durdurdu; akşam sürecek.
+
+**Sayılar**
+
+| | Başta | Şimdi |
+|---|---|---|
+| Katalogda görselsiz kayıt (1411 kayıttan) | 714 (136'sı bu işte kaldırılan, 578'i eskiden beri) | 650 |
+| Mebran'da görselsiz tarif (219 tariften) | 22 | 21 |
+| Hafif tarifte bekleyen görsel | 17 | 17 |
+
+- 48 kayıt katalogdaki adla uyan görsele bağlandı: kebap porsiyonları, latte ve çay çeşitleri, Türk kahvesi çeşitleri, zincir kruvasanları, brownie, muffin, tiramisu (commit 6f1cf47c).
+- 10 yeni lisanslı fotoğraf (liste 4, gözle denetlendi) 16 kaydı doldurdu: lotus ve karamelli cheesecake, sundae, fıstık ezmeli kurabiye, sade ve frambuazlı muffin, elmalı tarçınlı kek, affogato, portakal suyu, kuru armut.
+- Mebran tarif kartı artık tarif ekranının kapağına da bakıyor (`TARIF_GORSELLERI`); "Limonlu yeşil salata" bu yolla doldu.
+- Test: `tests/gorsel-tam.test.mjs`. Katalogda görselsiz her kayıt bilerek `GORSEL_BEKLEYEN`'de (650 kayıt); liste, Mebran (21) ve hafif tarif (17) için bugünkü sayı tavan. Tavanlar yalnız aşağı çekilir, hedef 0.
+
+**Gözle yanlış tarif kartları (alt metni geçiyor, görsel yanlış; henüz düzeltilmedi)**
+
+| Kart | Şimdiki görsel | Durum |
+|---|---|---|
+| Klasik kahvaltı (hafif), `h:klasik-hafif` | iki haşlanmış yumurta | kahvaltı tabağı aranıyor (liste 1) |
+| Çılbır (hafif), `h:cilbir-hafif` | sahanda yumurta | çılbır türüne bağlanacak (liste 5–20 içinde `e-cilbir`) |
+| Fırında İzmir köfte, `h:izmir-kofte-firin` | ızgara köfte | `e-izmir-kofte` türüne bağlanacak |
+| Erişte, `y:eriste` | salçalı penne | liste 21 |
+| Patates yemeği (kıymalı), `y:kiymali-patates` | kıymalı bezelye (bezelye görünüyor) | liste 21 |
+| Fırında tarçınlı elma, `h:firin-elma` | çiğ elma | liste 21 |
+| Islak hamburger, `y:islak-hamburger` | kuru hamburger | liste 21 |
+
+**Arama nerede kaldı**
+
+Görselsiz kayıtlar türlere indirildi: 485 tür, 21 liste. Her tür için bir lisanslı fotoğraf (Commons, yoksa Pexels) aranıyor; türün bütün kayıtları ona bağlanıyor. Zincir sitelerinin kendi görselleri kullanılmadı (robots ve yapay zekâ kurallarını tek tek denetlemek gerekirdi); zincir kayıtları aynı türün temsilî fotoğrafına bağlanıyor.
+
+Bütün iş dosyaları `docs/ara-notlar/120-1-gorsel-uyum-is/` altında:
+- `ajan/BRIEF.md`: arama ajanlarının talimatı.
+- `ajan/liste-N.json`: aranacak türler. 1–4: bu işte kaldırılan 156 kaydın türleri. 5–20: eski boşluklar (kahve ve çay önce, tatlılar sonda). 21: gözle yanlış dört kart.
+- `ajan/liste-N.sonuc.json`: ajan sonuçları. Yalnız liste 4 tam ve gözle denetlendi (25 türden 10'u bulundu ve bağlandı). Diğer listeler yarıda: toplam **102 bulgu var, gözle denetlenmedi ve bağlanmadı**; liste 1, 12 ve 21'de sonuç yok.
+- `turler.json`, `eski-turler.json`, `eskibos.json`: tür ve üye kayıt eşlemeleri.
+- `entegre.py`, `uygula.py`, `bekleyen.mjs`: sonuçları kayda işleyen betikler. `eksiksay.mjs` sayar.
+
+Kaynak fotoğraflar `gorsel-kaynak/` altında; bu klasör `.gitignore`'da, yalnız bu makinede duruyor.
+
+**Akşam sürdürmek için**
+
+1. Yarım listelerin sonuçlarını gözle denetle (pafta), sonra uygun olanları işle: `python entegre.py <iş klasörü> <liste no>`, `python tools/urun-hazirla.py <id'ler>`, `python tools/urun-kayit.py`, `python uygula.py <iş klasörü>`, `node bekleyen.mjs`.
+2. Dikkat: `tools/urun-kayit.py` 1.20.0'ın meyve ve tatlı kayıtlarını (blok dışında tanımlı) Ürün seti bloğuna ve KAYNAKLAR tablosuna ikinci kez yazıyor. Bu turda yinelenenler elle silindi, KAYNAKLAR'a yalnız yeni satırlar eklendi. Araç düzeltilmeden çalıştırılırsa aynı temizlik gerekir.
+3. Yarım listelerin kalan türleri için aramayı en çok 4–5 ajanla sürdür. 20 ajan paralel çalışınca Commons API "çok fazla istek" (429) vermeye başladı.
+4. `tools/gorsel-uyum.mjs`'e yeni dosyaların kuralını ekle (uyumsuz 0 kalsın), tavanları düşür.
 
 ## Uyumsuz kayıtlar (160)
 

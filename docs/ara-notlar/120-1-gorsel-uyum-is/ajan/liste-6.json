@@ -1,0 +1,178 @@
+[
+ {
+  "tur": "e-adacayi",
+  "ara": "sage tea cup with sage leaves",
+  "adlar": [
+   "Adaçayı"
+  ]
+ },
+ {
+  "tur": "e-papatya-cayi",
+  "ara": "chamomile tea cup with chamomile flowers",
+  "adlar": [
+   "Papatya çayı"
+  ]
+ },
+ {
+  "tur": "e-nane-limon",
+  "ara": "mint lemon tea",
+  "adlar": [
+   "Nane limon (şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-kusburnu-cayi",
+  "ara": "rosehip tea cup",
+  "adlar": [
+   "Kuşburnu çayı (şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-rezene-cayi",
+  "ara": "fennel tea",
+  "adlar": [
+   "Rezene çayı"
+  ]
+ },
+ {
+  "tur": "e-melisa-cayi",
+  "ara": "lemon balm tea",
+  "adlar": [
+   "Melisa çayı (oğul otu)"
+  ]
+ },
+ {
+  "tur": "e-kekik-cayi",
+  "ara": "thyme tea",
+  "adlar": [
+   "Kekik çayı"
+  ]
+ },
+ {
+  "tur": "e-tarcin-cayi",
+  "ara": "cinnamon tea with cinnamon sticks",
+  "adlar": [
+   "Tarçın çayı"
+  ]
+ },
+ {
+  "tur": "e-zencefil-cayi",
+  "ara": "ginger tea with ginger slices",
+  "adlar": [
+   "Zencefil çayı"
+  ]
+ },
+ {
+  "tur": "e-zencefil-limon-bal",
+  "ara": "ginger lemon honey tea",
+  "adlar": [
+   "Zencefil, limon ve ballı çay"
+  ]
+ },
+ {
+  "tur": "e-ekinezya-cayi",
+  "ara": "echinacea tea",
+  "adlar": [
+   "Ekinezya çayı"
+  ]
+ },
+ {
+  "tur": "e-hibiskus-cayi",
+  "ara": "hibiscus tea red cup",
+  "adlar": [
+   "Hibiskus çayı (bamya çiçeği)"
+  ]
+ },
+ {
+  "tur": "e-rooibos",
+  "ara": "rooibos tea cup",
+  "adlar": [
+   "Rooibos (kırmızı çay)"
+  ]
+ },
+ {
+  "tur": "e-meyve-cayi",
+  "ara": "fruit tea cup red",
+  "adlar": [
+   "Kış çayı (bitki ve meyve karışımı, şekersiz)",
+   "Meyve çayı (poşet, şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-yasemin-cayi",
+  "ara": "jasmine tea cup",
+  "adlar": [
+   "Yasemin çayı"
+  ]
+ },
+ {
+  "tur": "e-lavanta-cayi",
+  "ara": "lavender tea",
+  "adlar": [
+   "Lavanta çayı"
+  ]
+ },
+ {
+  "tur": "e-biberiye-cayi",
+  "ara": "rosemary tea",
+  "adlar": [
+   "Biberiye çayı"
+  ]
+ },
+ {
+  "tur": "e-oralet",
+  "ara": "orange powdered drink glass",
+  "adlar": [
+   "Oralet (toz meyve aromalı içecek, hazırlanmış)"
+  ]
+ },
+ {
+  "tur": "e-bubble-tea",
+  "ara": "bubble tea with tapioca pearls",
+  "adlar": [
+   "Bubble tea (sütlü, tapyokalı)"
+  ]
+ },
+ {
+  "tur": "e-kombucha",
+  "ara": "kombucha glass",
+  "adlar": [
+   "Kombucha"
+  ]
+ },
+ {
+  "tur": "e-milkshake",
+  "ara": "",
+  "adlar": [
+   "Milkshake (çikolatalı)"
+  ]
+ },
+ {
+  "tur": "e-nar-suyu",
+  "ara": "",
+  "adlar": [
+   "Nar suyu (taze)"
+  ]
+ },
+ {
+  "tur": "e-havuc-suyu",
+  "ara": "",
+  "adlar": [
+   "Havuç suyu (taze)"
+  ]
+ },
+ {
+  "tur": "e-elma-suyu",
+  "ara": "",
+  "adlar": [
+   "Elma suyu (%100)"
+  ]
+ },
+ {
+  "tur": "e-visne-nektari",
+  "ara": "",
+  "adlar": [
+   "Vişne nektarı"
+  ]
+ }
+]
