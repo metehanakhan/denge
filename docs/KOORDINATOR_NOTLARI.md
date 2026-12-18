@@ -2758,7 +2758,14 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   `structuredClone` yaması `index.html`'de; JS içindeki `:has()` seçicisi kalktı; `dvh` için `vh`, `color-mix` için
   `@supports` yedeği, `cqi`/`cqw` yedeği. `env(safe-area-inset-*)` değişkenlerle ve `viewport-fit=cover` ile; titreşim ve
   ses tanıma koşullu.
-- **Kapılar:** aşağıdaki "son tur" satırına bakın.
+- **Kapılar (son tur, a89e2441 üstünde):**
+  - Birim: 1.161 test; 1.160 geçti, 0 düştü, 1 iptal (`ogun-secimi-tarayici` yük altında 90 sn zaman aşımı, tek başına 3/3).
+    `sira2-tarayici` 7/7, `sira4-tarayici` 6/6. Son kısa tur: dil, denetim8-2c, tanımsız 31/31.
+  - Duman 28/28; kelime bütçesi tamam; hamile taraması temiz (45 yer); taşma `--hizli` yok (74 yer); top denetimi
+    `--hizli` 164/0, sayfa hatası 0; binme taraması sorun yok; hikâye `--hizli` 1.770 kart sorunsuz.
+  - Servis çalışanı: önbellek `denge-v1.20.0`, 162/162 dosya; sunucu kapalıyken uygulama açıldı.
+  - İlk koşuda düşen 8 test birleşimden geliyordu, düzeltildi (C32, P1-4 telafi, isim "Denge", Mebran bilgi kapsamı 3
+    soru, porsiyon oyunu, ürün kapsamı 4 çift kayıt ×2, widget saatleri).
 - **Yetişmeyenler** (`docs/ara-notlar/120-*.md`):
   - Ürün görselleri: market/marka görseli turu kullanıcı onayı bekliyor; sosyag, dondurulmuş, yumurta raf partileri;
     yoğurt/puding düzeltmesi veriye uygulanmadı; 39 katkının adı İngilizce.
