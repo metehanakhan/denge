@@ -5248,3 +5248,5 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .ye-grup { display: flex; align-items: baseline; gap: 6px; margin-top: var(--b-4); }
 .ye-grup span { font-weight: 500; color: var(--soluk); }
 .kt-bolum .kt-izgara ~ .ye-baslik { margin-top: var(--b-5); } /* "Kategoriler" başlığı kalkınca ızgaradan sonraki ilk başlık da 24 px aralıklı */
+/* Yapışkan üst bölümün zemini kenara kadar: kenara taşan şeritler (favoriler) altından sağda görünmesin */
+.ye-ust, .kt-ust { box-shadow: calc(-1 * var(--b-6)) 0 0 var(--yuzey-dolu), var(--b-6) 0 0 var(--yuzey-dolu); }

@@ -721,16 +721,16 @@ kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya 
 
 | Kategori | Fotoğraflar |
 |---|---|
-| Kahvaltılık | recel, findik-kremasi, siyah-zeytin |
+| Kahvaltılık | bal, fistik-ezmesi, siyah-zeytin, haslanmis-yumurta |
 | Ekmek, unlu | tam-bugday-ekmek, lavas, simit |
 | Ev yemekleri | kuru-fasulye, pirinc-pilavi, mercimek-corbasi |
 | Salata ve bowl | sezar-salata, akdeniz-salatasi, coban-salata |
 | Fast food | pizza-margarita, lahmacun, hamburger |
-| Hazır yemek | ton-baligi-suda, sigara-boregi, tavuk-nugget |
-| Atıştırmalık | biskuvi, cikolata-sutlu, cips |
-| Tatlılar | sutlac, cheesecake, baklava |
-| Dondurma | dondurma |
-| İçecekler | soda, kola, meyve-suyu |
+| Hazır yemek | manti, patates-kizartmasi, tavuk-nugget |
+| Atıştırmalık | karisik-kuruyemis, gofret, cookie, cips |
+| Tatlılar | sutlac, tiramisu, baklava |
+| Dondurma | waffle, dondurma |
+| İçecekler | kola, enerji-icecegi, limonata, meyve-suyu |
 | Süt, yoğurt | sut-tam-yagli, kefir, yogurt-tam-yagli |
 | Peynir, salam | salam, sucuk, kasar-peyniri |
 | Meyve, sebze | muz, domates, elma |

@@ -2803,7 +2803,15 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
     - Peynir ve salam: salam, sucuk, kaşar.
     - Atıştırmalık: bisküvi, çikolata, cips.
     - Sos ve konserve: zeytinyağı, ketçap, turşu.
-  - **Hazır yemek** için paketli yemek kabı fotoğrafı elimizde yok. Ton balığı, sigara böreği ve nugget kullanıldı; uygun bir kap fotoğrafı bulunursa değiştirilmeli.
+  - **Vitrin turu (kullanıcı, 18 Aralık: "atıştırmalık görselini beğenmedim … kategorideki o bizim vitrinimiz"):**
+    - Kapaklar elle yerleşimli, birbirine binen 3-4 nesne; alt rafları birlikte anlatıyor.
+    - Atıştırmalık: kuruyemiş, gofret, kurabiye, cips.
+    - Kahvaltılık: bal, fıstık ezmesi, zeytin, yumurta.
+    - İçecekler: kola, kutu içecek, limonata, meyve suyu.
+    - Tatlılar: sütlaç, tiramisu, baklava.
+    - Hazır yemek: mantı, patates kızartması, nugget.
+    - Dondurma: kâse ve waffle.
+  - **Eksik fotoğraflar:** Paketli yemek kabı, külah ya da kutu dondurma ve şişe su yok. Görsel penceresinin zeminsiz partisinde bulunursa kapaklar onlarla güçlenir.
 - **Sınıflama:**
   - Dondurulmuş, Hazır yemek içinde alt raf oldu. Ekmek ve Dondurma kendi kutucuğunda. Izgara yine 16 kutucuk (4×4).
   - **Sağlıklı artık süzgeç** (ızgarada yok; "Hazır listeler"de "Sağlıklı seçimler").
