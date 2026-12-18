@@ -555,7 +555,9 @@ function markaListesi() {
     // Ayırt edici söz: genel besin adlarında ve dolguda olmayan, en az 5 harfli, en çok 3 üründe geçen ("cokonat", "biskrem")
     const say = new Map();
     for (const x of urunler) for (const w of new Set(x.s)) say.set(w, (say.get(w) || 0) + 1);
-    const ayirt = new Set([...say].filter(([w, n]) => n <= 3 && w.length >= 5 && !genel.has(w) && !DOLGU.has(w)).map(([w]) => w));
+    // 1.20: manifest büyüyünce gündelik sözler de "ayırt edici" oldu ("akıllı saat" → Akıllı Kapak bal, "esmer şeker" → Esmerim)
+    const GUNDELIK = new Set(['akilli', 'esmer', 'dogru', 'yanlis', 'saatin', 'orani', 'oranim', 'gercek', 'gercekten']);
+    const ayirt = new Set([...say].filter(([w, n]) => n <= 3 && w.length >= 5 && !genel.has(w) && !DOLGU.has(w) && !GUNDELIK.has(w)).map(([w]) => w));
     markaDizin = { markalar: [...markalar.values()].sort((x, y) => y.m.length - x.m.length), urunler, ayirt };
   }
   return markaDizin;

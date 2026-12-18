@@ -28,7 +28,9 @@ const DOLGU = new Set(('kac kalori kalorisi kalorili kcal var ne bir tane adet p
   + 'lif lifi lifli tuz tuzu sodyum yag yagi karbonhidrat karbonhidrati gram gr ml yarisi iki uc dort bes alti tamami hepsi butun '
   + 'daha hafif hangisi hangisinin hangisinde az en cok yuksek dusuk oner onerir onerebilir misin musun ekle ekler yaz kaydet aksama aksam ogleye ogle kahvaltiya '
   + 'kahvalti ara ogune ogun icin ile ya da yoksa veya ve de da gibi benzer yerine alternatif besin doyurucu saglikli iyi kotu var mi nedir ne kadar lutfen '
-  + 'acaba bana bi litre lt kg kilo bugun gunde bardak fincan kupa kase dilim hafta').split(' '));
+  + 'acaba bana bi litre lt kg kilo bugun gunde bardak fincan kupa kase dilim hafta '
+  // 1.20: manifest 5.213 ürüne çıkınca gündelik sözler marka önekine düştü ("doğru mu" → Doğruluk, "esmer şeker" → Esmerim)
+  + 'dogru dogrumu yanlis akilli esmer').split(' '));
 
 // Ürün türleri: filtre ve takasta aynı türden seçmek için (ad ve kategoriye bakılır)
 const TURLER = [
@@ -381,7 +383,7 @@ export function takasCevabi(b, { doyurucu = false } = {}) {
   };
 }
 
-// Ekleme: yazKayit onay kartının kalemi (kaydetmeden önce kullanıcı "Kaydet"e dokunur)
+// Ekleme: yazKayit onay kartının kalemi (kaydetmeden önce kullanıcı "Kaydet" düğmesine dokunur)
 export function ekleKalemi(b, n) {
   const mk = miktar(b, n);
   const adetM = mk.ad.match(/^([\d,]+) × (.*)$/);

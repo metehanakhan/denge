@@ -145,7 +145,7 @@ export function senaryoCevabi(x, ctx) {
     }
     case 'yarinDengele': {
       const h = d.kayit ? '' : `Yarın hedefin yine ${kcal(d.hedef)}; onu azaltmana gerek yok.`;
-      return r(`Bir akşamın fazlası birkaç günlük düzeni bozmaz; yemeği kısarak telafi etmek ertesi gün daha çok acıktırır. ${h} Güne proteinli bir kahvaltıyla başla, bol su iç ve gün içine yarım saatlik bir yürüyüş ekle.`,
+      return r(`Telafi için aç kalma ya da öğün atlama; bir akşamın fazlası birkaç günlük düzeni bozmaz, yemeği kısmak ertesi gün daha çok acıktırır. ${h} Güne proteinli bir kahvaltıyla başla, bol su iç ve gün içine yarım saatlik bir yürüyüş ekle.`,
         { ciplar: ['Yarının menüsü', 'Bugün çok yedim', 'Tok tutan ne var?'], adimlar: ['Yarının hedefine baktım', 'Telafi yerine olağan düzeni öneriyorum'] });
     }
     case 'misirYerine': {

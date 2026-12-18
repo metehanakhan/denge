@@ -77,7 +77,7 @@ export function tabakDurumu(liste, ogun, pPay) {
   const sebze = Math.min(1, sebzeP / KALITE.sebzeOgun[ogun]);
   const protein = pPay > 0 ? Math.min(1, p / pPay) : 1;
   const tahil = Math.min(1, tahilPay / 0.3);
-  const oneri = sebze < 0.5 ? { kod: 'sebze', metin: ogun === 'kahvalti' ? 'Domates, salatalık ya da yeşillik ekle' : 'Tabağın yarısı sebze olsun' }
+  const oneri = sebze < 0.5 ? { kod: 'sebze', metin: ogun === 'kahvalti' ? 'Domates, salatalık ya da yeşillik ekle' : 'Yarısı sebze olsun' } /* 1.20 kelime bütçesi: yanında tabak simgesi var */
     : protein < KALITE.proteinEsik ? { kod: 'protein', metin: ogun === 'kahvalti' ? 'Yumurta, peynir ya da yoğurt ekle' : 'Avuç içi protein ekle' }
       : tahilPay > KALITE.tahilFazla ? { kod: 'tahil', metin: 'Ekmek ve pilavı çeyreğe indir' }
         : { kod: 'dengeli', metin: 'Dengeli tabak' };

@@ -194,7 +194,7 @@ export function render(kok) {
   const menuKart = `
     <section class="kart genis menu-tanitim">
       <div class="mt-kapak" data-menuler>${tanitimTabaklari()}
-        <div class="mt-yazi"><h2>Ne yesem?</h2><p>${kayit ? `${MENULER.length} hazır menü, harcamana göre` : `${MENULER.length} hazır menü, hedefine göre`}</p></div></div>
+        <div class="mt-yazi"><h2>Ne yesem?</h2><p>${kayit ? `${MENULER.length} menü, harcamana göre` : `${MENULER.length} menü, hedefine göre`}</p></div></div>
       <button class="dugme tam" style="margin-top:var(--b-3)" data-menuler data-tur="menuler">${ikon('ogun', 'k')} Menülere bak</button>
       <div class="satir menu-ikili" style="gap:var(--b-2);margin-top:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-haftalik>${ikon('liste', 'k')} Haftalık menü</button>
