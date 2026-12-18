@@ -2603,6 +2603,18 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
   - Beyaz etikette kısa marka adı ve ürün adının ilk 2-3 kelimesi (gramaj ve bağlaçlar atılır).
 - **Görüntüler:** `docs/tasarim/onay/ust-sonra-ambalaj-*` (arama listesi) ve `ust-sonra-ambalajdetay-*` (porsiyon ayrıntısı). Testi: `tests/ambalaj.test.mjs`.
 
+### 1.20.1: Fotoğraf kaynağı sağ altta — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Fotoğraf altına kaynak ismi yazılacak, en küçük puntoda, sağ altta."
+- **Görünüm:** Büyük görselin sağ alt köşesinde, 4 px içeride, **4 px yazı (kullanıcının açık kararı; zor okunacağı söylendi)**, tek satır, %60 saydam hap. Android metin büyütmesi kapalı. Atıf, `title` ve `aria-label` değerlerinde ve dokununca açılan kutuda okunur boyutta (12 px).
+  - Gece koyu, Gün açık zeminli; dokunma alanı görünümden geniş.
+  - Dokununca tam atıf açılır: fotoğrafçı ya da yükleyici, lisans, "Kaynağı aç" bağlantısı (yemekte "Tüm fotoğraf kaynakları").
+- **Yemek ayrıntısı kapağı:** Eski soluk altyazının yerine "Wikimedia Commons, Ad Soyad" ya da "Pexels" yazılı hap.
+- **Ürün:**
+  - Porsiyon sayfasındaki küçük görsele dokununca büyük görsel açılır; kaynak orada görünür ("Open Food Facts", "Migros", "A101", "Üretici"…).
+  - Kaynak kodu (`gorselKaynak`), yükleyici, sayfa ve lisans `js/urunDetay.js`'e taşındı; boş alanlar yazılmaz.
+  - Market kodları adlarıyla görünür; bilinmeyen kod baş harfi büyük yazılır.
+- **Gösterilmeyen yerler:** Liste satırlarındaki küçük görseller ve çizilmiş ambalaj kartı.
+- **Görüntüler:** `docs/tasarim/onay/ust-sonra-{kaynak,kaynakacik,kaynakurun}-{412,360}-{gece,gun}.png`.
 ## 120/tatli-meyve — meyve, tatlı ve zincir kataloğu (18 Aralık) — ONAY BEKLİYOR (görseller)
 
 - `js/foods.js` EK3: 456 yeni kayıt. 51 meyve ve kuru meyve, 121 tatlı, smoothie, 24 zincir ve pastaneden 278 ürün. Mevcut 20 meyveye porsiyon eklendi.
@@ -2777,3 +2789,121 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - 1.20 için "Neler yeni" (`js/surumNotlari.js`) notu yazılmadı; sürüm notu yoksa sessizce görüldü sayılır.
 - **ONAY BEKLİYOR** notlu tasarımlar (katalog, tatlı-meyve görselleri, hareket, widget, diyetisyen) bu dalda; yayın kararı
   koordinatörün.
+
+### 1.20.1: Kategoriler ve kapak görselleri baştan — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Resimlerle içerik örtüşmüyor; kategorize etmeyi ve resim uyuşmasını baştan geçirsin."
+- **Görsel dili (karar): zeminsiz nesne kümesi.**
+  - Her kapak 1-4 nesneden kurulu; nesneler aynı ölçekte (dolu alana göre), aynı yumuşak gölgeyle; kartı benzer oranda doldurur.
+  - Kaynak: uygulamada zaten bulunan lisanslı zeminsiz yemek fotoğrafları (Wikimedia Commons ve Pexels); yeni indirme yok.
+  - Üretici `tools/kategori-kapak.py`, çıktı `img/kategori/` (16 dosya, ~360 KB). Kaynak tablosu `docs/gorsel/KAYNAKLAR.md` "Kategori kapakları".
+  - İçerikle uyum:
+    - İçecekler: soda, kola, meyve suyu.
+    - Kahvaltılık: reçel, fındık kreması, zeytin.
+    - Tahıl ve bakliyat: makarna, pirinç, nohut, mercimek.
+    - Peynir ve salam: salam, sucuk, kaşar.
+    - Atıştırmalık: bisküvi, çikolata, cips.
+    - Sos ve konserve: zeytinyağı, ketçap, turşu.
+  - **Vitrin turu (kullanıcı, 18 Aralık: "atıştırmalık görselini beğenmedim … kategorideki o bizim vitrinimiz"):**
+    - Kapaklar elle yerleşimli, birbirine binen 3-4 nesne; alt rafları birlikte anlatıyor.
+    - Atıştırmalık: kuruyemiş, gofret, kurabiye, cips.
+    - Kahvaltılık: bal, fıstık ezmesi, zeytin, yumurta.
+    - İçecekler: kola, kutu içecek, limonata, meyve suyu.
+    - Tatlılar: sütlaç, tiramisu, baklava.
+    - Hazır yemek: mantı, patates kızartması, nugget.
+    - Dondurma: kâse ve waffle.
+  - **Eksik fotoğraflar:** Paketli yemek kabı, külah ya da kutu dondurma ve şişe su yok. Görsel penceresinin zeminsiz partisinde bulunursa kapaklar onlarla güçlenir.
+- **Sınıflama:**
+  - Dondurulmuş, Hazır yemek içinde alt raf oldu. Ekmek ve Dondurma kendi kutucuğunda. Izgara yine 16 kutucuk (4×4).
+  - **Sağlıklı artık süzgeç** (ızgarada yok; "Hazır listeler"de "Sağlıklı seçimler").
+    - Gerekçe: ürünler zaten birincil raflarında. Ayrı raf aynı ürünü iki yerde sayıyor ve Atıştırmalık ile çakışıyordu.
+  - Getir ve Yemeksepeti mantığıyla alt raf hapları:
+    - Atıştırmalık: Cips ve kraker, Çikolata ve gofret, Bisküvi ve kek, Kuruyemiş, Şekerleme, Bar.
+    - İçecekler: Su ve maden suyu, Gazlı, Meyve suyu, Kahve ve çay, Süt içecekleri, Enerji ve spor.
+    - Kahvaltılık: Reçel ve bal, Zeytin, Krem ve sürülebilir, Yumurta, Gevrek ve yulaf.
+    - Ekmek: Ekmek; Simit ve poğaça; Lavaş ve yufka; Galeta.
+    - Dondurma: Çubuk ve külah; Kap ve kutu.
+  - **Çakışma kuralları:**
+    - Süt ve yoğurt: yoğurt, kefir, süt, puding.
+    - Peynir: Peynir ve salam kutucuğunda.
+    - Kahvaltılık: sürülebilir, reçel, bal, zeytin, yumurta, gevrek.
+    - Ekmek: kendi kutucuğunda.
+- **Örneklem denetimi:**
+  - İlk tur: her kategoriden 30 rastgele ürün, 480 örnekte ~25 yanlış raf (%5), birkaç da yanlış alt raf.
+    - Örnekler: kahvaltılıkta helva ve sos; dondurmada "dondurmalı baklava"; tahılda gevrek ve ekmek; meyvede protein barı; konservede cips.
+  - Kurallarla düzeltildi.
+  - İkinci tur (farklı tohum, 12 kategoride 15'er ürün): 180 örnekte ~6 (%3). Bunlar da kurala eklendi.
+  - 6.045 kaydın hepsi geçerli bir rafta (test).
+- **Sayılar:**
+  - Kahvaltılık 525, Ekmek ve unlu 122, Ev yemekleri 218, Salata 61, Fast food 79, Hazır yemek 254, Atıştırmalık 2.008, Tatlılar 338.
+  - Dondurma 187, İçecekler 1.126, Süt ve yoğurt 211, Peynir ve salam 500, Meyve ve sebze 178, Tahıl ve bakliyat 415, Sos ve konserve 268, Kafe 341.
+  - Sağlıklı süzgeci 440 ürün.
+  - Sayılar etiketin altında.
+- **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,alt}-{412,360}-{gece,gun}.png`.
+
+### 1.20.1: Yemekler | Market ürünleri — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Birde ürünler kısmına ayrı yerden erişelim, orayı olması gerektiği gibi konumlandırsın."
+- **Konum (karar):** Seçici, kategori bölümünün başında; "Kategoriler" başlığının yerinde iki parçalı bir düğme. Arama ve öğün seçici olduğu gibi kaldı.
+  - Gerekçe: Üst bölümde zaten iki kontrol var; üçüncüsü ilk ekranı kalabalıklaştırır. Gezinme ızgarada yapılıyor.
+  - Son seçilen sekme hatırlanır.
+- **Yemekler** (12 kutucuk, genel kayıtlar):
+  - Ev yemekleri, Salata, Fast food, Kahvaltılık, Tatlılar, Kafe zincirleri, Meyve ve sebze, İçecekler.
+  - Atıştırmalık, Ekmek, Peynir ve salam, Dondurma.
+  - "Bu öğüne uygun" önerileri yalnız bu sekmede.
+- **Market ürünleri** (12 kutucuk; markalı ürünler ve markasız temel gıda):
+  - Atıştırmalık 1.953, İçecekler 1.004, Süt ve yoğurt 211, Kahvaltılık 492, Peynir ve salam 471, Ekmek 92.
+  - Tahıl ve bakliyat 415, Sos ve konserve 268, Hazır yemek (dondurulmuş dahil) 254, Dondurma 166, Tatlılar 76, Meyve ve sebze 58.
+  - Üstte "Barkodla ürün bul" kartı.
+  - Kategori sayfası ve alt raf hapları sekmeye göre süzülür.
+- **Kapsam:** Her kayıt tam olarak bir sekmede görünür (test); ikisinde de görünmeyen kayıt yok.
+- **Arama:** İki tarafı da arar. Sonuçlar "Yemekler" ve "Market ürünleri" başlıklarıyla gelir; en iyi eşleşmenin grubu önce.
+- **İkinci giriş ("Ürün ara / içeriğine bak" kartı) eklenmedi.**
+  - Gerekçe: Ürüne dokununca açılan sayfa besin değerini ve içeriği zaten gösteriyor; eklemeden kapatılabiliyor.
+  - Daha'ya ikinci bir kapı aynı yere götürürdü.
+- **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,urun,urunalt,arama}-{412,360}-{gece,gun}.png`.
+
+### 1.20.1: Su ve maden suyu görselleri elle seçildi (18 Aralık; kullanıcı doğrudan bu oturuma yazdı)
+- **Kullanıcı:** "şu sodaların resimlerini doğru seç el gözükmesin tek ürün görüken rezimler masa gözüküyor gözükmesin düzgün işçilik yap"
+- **Değişen 33 görsel:** elde ya da masada çekilmiş kullanıcı fotoğrafları, altılı paketler ve beyaz zeminliler.
+  - Önce markanın kendi sitesindeki tek şişe görseli kullanıldı: Avoya 6, Sırma 7, Kızılay 8, Damla 4.
+  - Markada yoksa Migros tek şişe görseli: Saka, Uludağ, Suppy ×2.
+  - Akmina: Open Food Facts'in beyaz zeminli ön yüz görseli.
+  - Hepsi zeminsiz, 320 px; iki temada tek tek denetlendi.
+- **Çakışma olmasın diye ayrı tutuldu:**
+  - Görseller `img/urun/secim/` altında, eşleme `tools/veri/gorsel-secim.json`'da (kayıt kimliği → görsel).
+  - `tools/paketli-uret.mjs` eşlemeyi manifestin üstüne uygular. Görsel penceresinin `img/urun` yeniden üretimi seçimi ezmez.
+  - Üretim aracı: `tools/urun-secim.py`.
+  - Kaynaklar `tools/veri/gorsel-kaynaklari.md` sonunda; atıf "Üretici (üreticinin ürün görseli)".
+- **Temiz görsel bulunamayanlar:**
+  - Avşar ×2: Open Food Facts'te yalnız elde ve masada fotoğraf var, marka sitesinde ürün yok. Fotoğraf kaldırıldı, çizilmiş ambalaj kartı görünüyor.
+  - Yalnız paket görseli olanlar (tek şişe hiçbir yerde yok): Kınık (marka sitesi kapalı), Perrier, Sırma koruk, Migros'un kendi markası ×3. Paket görseli kaldı.
+- **Kapsam:** Gazlı raf (162 ürün) ve öbür içecek rafları elden geçmedi. Aynı sorun orada da var; aynı araçla yapılabilir.
+
+### 1.20.1: Hazır menüler ve süzgeçler — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+Kullanıcı sözü: "daha güzel menüler süzgeçleri elden geçir öyle". Yemek ekle'de iki bölüm yenilendi, yeni bölüm eklenmedi.
+- **Hazır menüler** ("…'a uygun" tek yemek şeridinin yerinde, yalnız Yemekler sekmesinde): `js/menuler.js` günlerinin bu
+  öğünü, öğün bütçesine ölçekli (`menuOlcekle`). Aynı kalemli tekrarlar atılır. Hedefe sığanlar önce, sonra protein yoğunluğu.
+  Kartta zeminsiz 2-3 tabak üst üste (arkada iki, önde ana tabak), menü adı (en kalorili iki kalem), kcal, protein ve
+  "Hedefine uygun" rozeti (öğün bütçesinin ≤ %105'i ve günün kalanına sığıyor). Rozet yoksa yeri ayrılır, kart boyları eşit.
+  Şerit `scroll-snap` ile ortalanır. Görsel kutusu sabit oranlı, kayma yok.
+- **Menü ayrıntısı**: büyük vitrin, kcal, protein, kalem sayısı, kalem listesi (porsiyon ve gram) ve yapışkan
+  "Hepsini {öğün}'e ekle". Şablon ekleme akışı (`kalemleriEkle`), geri al bildirimi, seçici kapanır.
+- **Süzgeçler** ("Hazır listeler" yerine): 7 süzgeç, her biri ikonlu ve kendi renginde; kırmızı yok.
+  - Sağlıklı, Yüksek protein, Lif kaynağı, Düşük kalorili, Şekersiz, Az yağlı, Az tuzlu.
+  - Dokununca o süzgeç seçili sonuç sayfası açılır. Sayfada seçililer üstte × ile, öbürleri yanında; çoklu seçim VE ile.
+  - Sayı canlı ("1.008 ürün"), seçili süzgeçlerin kural cümleleri altta. (?) bütün ölçütleri açar; uzun basınca kural bildirimi.
+  - Sekme (Yemekler / Market) sayfada korunur.
+- **Eşikler** TGK Beslenme ve Sağlık Beyanları Yönetmeliği Ek-1 = AB 1924/2006 (Avrupa Komisyonu sayfası açılıp doğrulandı).
+  - "Sağlıklı" uygulamanın kendi birleşimi, açık tanımlı: ≤ 200 kcal, az şekerli, sodyum ≤ 600 mg, protein ya da lif kaynağı.
+  - Hariç: fast food, işlenmiş et, NOVA 4, çikolata ve şekerleme. İçecekte ≤ 20 kcal ve ≤ 2,5 g şeker.
+  - Örneklem denetiminde salam ve füme geçiyordu, işlenmiş et kuralı eklendi. Hepsi `docs/saglik/KAYNAKLAR.md` "Süzgeç ölçütleri".
+- **Bilerek eklenmeyen:** vegan ve glutensiz. Genel yemek kayıtlarında bu bilgi yok; iki sekmede tutarsız çalışır.
+- **Onay görüntüleri** (`docs/tasarim/onay/`, 360 ve 412 px, gece ve gündüz):
+  - `kategori-menu-*`: menü şeridi.
+  - `kategori-menudetay-*`: menü ayrıntısı.
+  - `kategori-suzgec-*`: süzgeç sayfası açık.
+  - `kategori-suzgec2-*`: iki süzgeç seçili.
+- **Testler:**
+  - `tests/kategori.test.mjs`: süzgeç eşikleri ve Sağlıklı tanımı.
+  - `tests/kategori-tarayici.test.mjs`: menüden hepsi eklenir; iki süzgeç seçilir, sayı azalır, × ile geri gelir.
+  - Birim 1140/1141. Düşen `tatli-meyve` "starbucks-tahilli-peynirli-pogaca kafe yerine ekmek" HEAD'de de düşüyor; bu işten değil.
+- İlk yükleme modül sayısı değişmedi: menüler ve süzgeçler tembel `katalogEkran.js` içinde.

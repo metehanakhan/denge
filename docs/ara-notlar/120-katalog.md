@@ -109,3 +109,31 @@
   - kategori-tarayici: 3/3
 - Tam duman testi en son 23:00 civarında: 27/28, tek kırmızı main'de de olan K8.
 - Bilinen sorun: Dondurulmuş rafında 16 ürün var (test alt sınırı 10).
+
+## Son durum (ikinci DUR, 18 Aralık 12:15)
+DUR geldiğinde menüler ve süzgeçler işi bitmiş, commit'lenmişti; yarım iş yok. Yeni iş başlatılmadı.
+
+### Bu turun commit'leri (eskiden yeniye, hepsi ONAY BEKLİYOR, push yok)
+- 39d21cee: kategoriler ve kapak görselleri baştan (16 kapak).
+- c7df1834: Yemekler | Market ürünleri sekmeleri.
+- 7753d41a: vitrin kapakları yenilendi.
+- cd226bed: ürün görselleri 320 px ve zeminsiz.
+- fb9bebae: su ve maden suyu görselleri elle seçildi.
+- 27cb441a: bütün içecek rafları elle denetlendi.
+  - 75 görsel değişti.
+  - 73 ürün ambalaj kartına döndü.
+  - Elle seçim toplam 195 kayıt (`tools/veri/gorsel-secim.json`).
+- 71c11b37: hazır menüler ve süzgeçler.
+  - Ayrıntı KOORDINATOR_NOTLARI'nda "1.20.1: Hazır menüler ve süzgeçler".
+
+### Testler (71c11b37)
+- Birim: 1140/1141. Düşen `tatli-meyve` testi HEAD'de de düşüyor (starbucks-tahilli-peynirli-pogaca kafe yerine ekmek rafında).
+- Tarayıcı: kategori-tarayici 3/3.
+- Duman testi bu turda koşulmadı; akşam ilk iş bu.
+
+### Akşama kalanlar
+- Duman testini tek başına koş: makine boşken; yük altında zamanlamaya duyarlı.
+- Starbucks poğaçasının rafını düzelt (tatli-meyve testi).
+- APK boyutunu ölç: 320 px görsellerle tahmin 100-110 MB.
+- Market yeniden üretimi her zaman 12d5ca45 tabanından:
+  `git show 12d5ca45:js/paketli.js > js/paketli.js && node tools/paketli-uret.mjs`

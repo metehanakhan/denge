@@ -9,18 +9,22 @@ Son tamamlanmış parti commit'i: **8e91f488** (kurugida), 18 Aralık 02:41. Bu 
 - Migros kontrol listesi 5965 raf ürünü, kapsam %81.8 (4882 değerli).
 - Grup: Atıştırmalık 1926, İçecek 620, Tahıl ve kuru gıda 590, Kahvaltılık 414, Peynir ve şarküteri 413, Kahve ve çay 303, Süt ürünleri 285, Hazır yemek 260, Konserve ve turşu 210, Dondurma ve tatlı 192.
 
+## Market görseli turu (18 Aralık, kullanıcı onayı bu oturumda)
+- Son commit b31d7c3f (parti 4000). 5209 ürünün 5094'i görselli: OFF 1615, off-benzer 256, Migros 3223. Görselsiz 115 (market-etiketi 88, off 27): Migros'ta da görseli ya da raf eşleşmesi yok; uygulama çizilmiş ambalaj kartı gösterir.
+- `tools/urun-gorsel-market.py`: Migros ürün görseli, beyaz zemin kenardan dolguyla saydam, 160 px, ≤8 KB WebP. Her görselin kaynağı manifestte (`gorselKaynak`, `gorselSayfa`, `gorselUrl`) ve `tools/veri/gorsel-kaynaklari.md`'de; şikâyette tek tek kaldırılır. Diğer marketler ve marka siteleri denenmedi.
+- Kenar düzeltmesi: beyaz eşiği sıkılaştırıldı (≥244), kenar 1 px yumuşatma; dolgunun ambalaja sızdığı 44 görselde saydamlık kapalı (beyaz zeminle kırpık), 23 görselde zaten beyaz zemin yoktu, 3156 saydam. img/urun toplamı 21,5 MB (APK boyutuna etkisini katalog oturumu değerlendirmeli).
+- Yoğurt/puding düzeltmesi veriye uygulandı (69b8cc96): yoğurt 151, puding 43.
+
 ## Biten işler
 - `tools/urun-indir.py`: Open Food Facts'ten Türkiye ürünleri; besin süzgeci (zorunlu 7 değer, kcal ≈ 4P+4K+9Y ±%15), seçili ön yüz kırpması, görsel 160 px / ≤8 KB WebP.
 - `tools/urun-market.py`: Migros herkese açık kategori listeleri kontrol listesi (yalnız ad, marka, gramaj, besin tablosu; görsel alınmadı), OFF ile marka + ad eşleştirmesi, OFF'ta olmayana market etiketi değeri (görselsiz), tek bileşenli üründe başka marka OFF değeri (benzer-urun), katalog barkodları, lif tamamlama ve tahmini, porsiyon/paket, ad cilası, uç değer ayıklama, kategori düzeltmesi (süt, bakliyat, kahvaltılık atıştırmalıktan ayrılır), üst `grup`, aynı markanın başka barkodlu OFF görseli (off-benzer).
 - `tools/urun-bilgi.py`: içindekiler, alerjen, iz eser, E-kodları, NOVA, Nutri-Score, palm yağı, tatlandırıcı, etiketteki vegan/vejetaryen/glutensiz, üretici, menşei; `tools/veri/katki-sozlugu.json` (Türkçe ad, işlev, EFSA günlük alım ve kaynak).
 - `tools/veri/urun-kapsam.md`: raf kapsamı ve bulunamayanlar. Atıf: `docs/LISANSLAR.md`.
-- Yeniden üretim: `python tools/urun-indir.py && python tools/urun-market.py --katalog <katalog-barkodlar.json> --parti peynir,sarkuteri,kahvaltilik,tahil,ekmek,kurugida,sosyag,dondurulmus,yumurta && python tools/urun-bilgi.py` (önbellek `urun-kaynak/`, depo dışı).
+- Yeniden üretim: `python tools/urun-indir.py && python tools/urun-market.py --katalog <katalog-barkodlar.json> --parti peynir,sarkuteri,kahvaltilik,tahil,ekmek,kurugida,sosyag,dondurulmus,yumurta && python tools/urun-bilgi.py && python tools/urun-gorsel-market.py --parti <aynı liste>` (önbellek `urun-kaynak/`, depo dışı).
 
 ## Yetişmeyen ya da bekleyen işler
-- Market/marka görseli turu: kullanıcının bu oturumda doğrudan onayını bekliyor (telifli görseller herkese açık depoya girer). Onay gelirse: kaynak sırası OFF → Migros → diğerleri, beyaz zemin saydamlaştırma, `gorselKaynak` ve `tools/veri/gorsel-kaynaklari.md`.
 - Boldy ve File: herkese açık ürün kataloğu yok (yalnız hesaplı uygulama; File robots.txt yapay zekâ toplamasını yasaklıyor). Kullanıcı liste ya da ekran görüntüsü verirse eşleştirilir.
 - Yetişmeyen raf partileri: **sosyag** (yarımda durduruldu, atıldı), **dondurulmus**, **yumurta**. Sıradaki adım: `python tools/urun-market.py --onyukle --parti peynir,sarkuteri,kahvaltilik,tahil,ekmek,kurugida,sosyag` ardından aynı `--parti` ile market, sonra `urun-bilgi.py`; denetim betiği mantığı: yetim/eksik görsel yok, zorunlu alanlar dolu. Migros önbelleği `urun-kaynak/market/` kalıcı; yeniden çekim gerekmez.
-- Yoğurt/puding düzeltmesi kodda (`tools/urun-indir.py`, puding yalnız `en:puddings`), veriye henüz uygulanmadı: şu an bazı OFF yoğurtları "puding" kategorisinde (yoğurt 97, puding 103). Uygulamak için tam yeniden üretim: `urun-indir.py` → `urun-kaynak/off-taban.json` sil → `urun-market.py --katalog ... --parti ...` → `urun-bilgi.py`.
 
 ## Bilinen sorunlar
 - Görsel yolu her zaman `img/urun/<barkod>.webp` değil: off-benzer görsellerde ve barkodsuz kayıtlarda dosya adı görselin alındığı OFF barkodu; yolu `gorsel` alanından okuyun.

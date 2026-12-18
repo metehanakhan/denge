@@ -2,14 +2,14 @@
 // Örnek manifest: tests/fixtures/urun-manifest-ornek.json (gerçek manifest birleşimde bağlanır).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, copyFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const kok = new URL('..', import.meta.url);
-const { birlestir, manifestKaydi } = await import('../tools/paketli-uret.mjs');
+const { birlestir, manifestKaydi, secimOku, secimUygula } = await import('../tools/paketli-uret.mjs');
 const { FOODS, PAKETLI, paketliYukle } = await import('../js/foods.js');
 await paketliYukle();
 const ornek = JSON.parse(readFileSync(new URL('tests/fixtures/urun-manifest-ornek.json', kok), 'utf8'));
@@ -81,4 +81,23 @@ test('gece partisi: görsel yolu manifestin gorsel alanından (barkoddan türeti
   assert.equal(manifestKaydi({ ...u, barkod: null, gorsel: 'img/urun/8690000000999.webp' }, { gorselVar: () => true }).kayit.foto, '8690000000999', 'barkodsuz kayıt');
   assert.equal(manifestKaydi({ ...u, gorsel: null }, { gorselVar: () => true }).kayit.foto, undefined);
   assert.equal(manifestKaydi({ ...u, ad: 'Örnek Baldo Pirinç' }, { gorselVar: () => false }).kayit.kat, 'Ekmek & Tahıl');
+});
+
+test('elle görsel seçimi: her seçimin dosyası var ve kayda bağlı; kaldırılan görselde foto yok, kaynak üretici ya da market', async () => {
+  await paketliYukle();
+  const secim = secimOku(new URL('tools/veri/gorsel-secim.json', kok));
+  assert.ok(Object.keys(secim).length >= 20);
+  const { DETAY } = await import('../js/urunDetay.js');
+  for (const [id, s] of Object.entries(secim)) {
+    const b = PAKETLI.find((x) => x.id === id);
+    assert.ok(b, `kayıt yok: ${id}`);
+    if (s.gorsel === null) { assert.ok(!b.foto, id); assert.ok(!DETAY[id]?.gk, id); continue; }
+    assert.equal(b.foto, `img/urun/secim/${id}.webp`, id);
+    assert.ok(existsSync(new URL(b.foto, kok)), `dosya yok: ${b.foto}`);
+    assert.ok(['marka', 'migros', 'off'].includes(DETAY[id]?.gk), id);
+  }
+  // Uygulama dışı kopyada: seçimsiz kayıt değişmez, kaldırılan foto silinir
+  const l = [{ id: 'a', foto: 1 }, { id: 'b', foto: 1 }];
+  assert.equal(secimUygula(l, { b: { gorsel: null } }), 1);
+  assert.deepEqual(l, [{ id: 'a', foto: 1 }, { id: 'b' }]);
 });

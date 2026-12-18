@@ -13,6 +13,8 @@ import { tarifBul } from './tarifler.js';
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const malzemeAdi = (fid) => (besinBy.get(fid)?.ad || fid).replace(/\s*\(.*\)$/, '');
 
+// Fotoğrafın sağ altındaki kısa kaynak (18 Aralık): "Wikimedia Commons, Ad Soyad" ya da "Pexels"; dokununca tam atıf
+const fotoKisa = (g) => (g.lisans ? `Wikimedia Commons, ${g.foto}` : 'Pexels');
 export const ayrintiVar = (besin) => !!besin && besinBy.get(besin.id) === besin && !!(yemekTarifi(besin.id) || yemekGorseli(besin.id));
 
 // Ev ölçüsünü porsiyonla ölçekler (koordinatör G2b-c). Tarifin kendi ev ölçüsü (oran 1) aynen kalır; ölçek değişince:
@@ -176,7 +178,8 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       ${g && !g.eksik ? `<figure class="ba-kapak">
         <img src="${g.kapak}" alt="${esc(g.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${g.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
-        ${g.foto ? `<figcaption>${esc(fotoAltyazi(g))}</figcaption>` : ''}
+        ${g.foto ? `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(fotoKisa(g))}" title="${esc(fotoAltyazi(g))}">${esc(fotoKisa(g))}</button>
+          <div class="foto-atif" data-foto-atif hidden><p>${esc(fotoAltyazi(g))}</p><button type="button" class="baglanti" data-foto-kaynaklari>Tüm fotoğraf kaynakları</button></div>` : ''}
       </figure>` : ''}
       <div class="ba-baslik">
         <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. 1 porsiyon ≈ ${sayi(porsiyonG)} g</p>
@@ -226,6 +229,9 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   }
 
   sayfa.addEventListener('click', async (e) => {
+    const fk = e.target.closest('[data-foto-kaynak]');
+    if (fk) { const at = fk.parentElement.querySelector('[data-foto-atif]'); const acik = fk.getAttribute('aria-expanded') !== 'true'; fk.setAttribute('aria-expanded', String(acik)); at.hidden = !acik; return; }
+    if (e.target.closest('[data-foto-kaynaklari]')) { import('./yemekGorsel.js').then((m) => m.fotoKaynaklariAc()); return; }
     const k = (s) => e.target.closest(s);
     const dn = k('[data-n]');
     if (dn) { n = Math.min(t ? Math.max(8, t.porsiyon) : 8, Math.max(0.5, n + +dn.dataset.n)); titret(); guncelle(); return; }

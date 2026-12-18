@@ -3,6 +3,7 @@
 // kalmaz, sayılar toplamı tutar; bilinen kayıtlar doğru rafta; sıralama, marka süzgeci ve hazır listeler.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 
 const depo = {};
 globalThis.localStorage = { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
@@ -24,11 +25,12 @@ test('her kayıt tam bir birincil rafta; kategorisiz kayıt yok; sayılar toplam
   assert.equal(birincil, FOODS.length);
   // Her üst kategori dolu; "Diğer" rafı büyümesin (Atıştırmalık'ta %5'ten az)
   // Yeni raflar (Dondurulmuş) görsel partileriyle dolar: en az 10
-  for (const u of A.UST) assert.ok(ag.sayi.get(u.id) >= (u.id === 'donuk' ? 10 : 20), `${u.id}: ${ag.sayi.get(u.id)}`);
+  for (const u of A.UST) assert.ok(ag.sayi.get(u.id) >= 20, `${u.id}: ${ag.sayi.get(u.id)}`);
   const at = ag.raf.get('atistirmalik');
   assert.ok(at.get('diger').length < ag.sayi.get('atistirmalik') * 0.05, `atıştırmalık diğer ${at.get('diger').length}`);
-  // Ağaçta 16 üst kategori (4×4), kutucuk adları kısa (360 px'te iki satır)
-  assert.equal(A.UST.length, 16);
+  // Izgarada 16 üst kategori (4×4; Sağlıklı süzgeç, ızgarada yok), kutucuk adları kısa (360 px'te iki satır), her birinin kapağı var
+  assert.equal(A.UST.filter((u) => !u.ikincil).length, 16);
+  for (const u of A.UST.filter((x) => !x.ikincil)) assert.ok(existsSync(new URL(`../img/kategori/${u.id}.webp`, import.meta.url)), `${u.id} kapağı`);
   for (const u of A.UST) assert.ok(u.kisa.length <= 15, u.kisa);
 });
 
@@ -39,9 +41,9 @@ test('bilinen kayıtlar doğru rafta', () => {
     ['menemen', 'kahvalti/yumurta'], ['beyaz-peynir', 'sarkuteri/peynir'], ['lahmacun', 'fastfood/sokak'], ['hamburger', 'fastfood/burger'],
     ['baklava', 'tatli/serbetli'], ['sutlac', 'tatli/sutlu'], ['cheesecake', 'tatli/pasta'], ['starbucks-cheesecake', 'kafe/starbucks'],
     ['kahve-dunyasi-brownie', 'kafe/kahve-dunyasi'], ['elma', 'meyve/meyve'], ['ayran', 'icecek/sut'], ['yogurt-tam-yagli', 'sut/yogurt'],
-    [/^Ülker Çokonat$/, 'atistirmalik/gofret'], [/^Doritos/, 'atistirmalik/cips'], [/^Ülker Biskrem$/, 'atistirmalik/biskuvi'],
-    [/^Coca-Cola/, 'icecek/gazli'], [/^Eti Gong Mısır & Pirinç/, 'atistirmalik/kraker'], [/Whey Protein$/, 'diger/takviye'],
-    [/^Algida Magnum/, 'tatli/dondurma'], [/Kırmızı Mercimek$/, 'tahil/bakliyat'], [/Bademli Icecek/, 'icecek/sut'],
+    [/^Ülker Çokonat$/, 'atistirmalik/cikolata'], [/^Doritos/, 'atistirmalik/cips'], [/^Ülker Biskrem$/, 'atistirmalik/biskuvi'],
+    [/^Coca-Cola/, 'icecek/gazli'], [/^Eti Gong Mısır & Pirinç/, 'atistirmalik/cips'], [/Whey Protein$/, 'diger/takviye'],
+    [/^Algida Magnum/, 'dondurma/cubuk'], [/Kırmızı Mercimek$/, 'tahil/bakliyat'], [/Bademli Icecek/, 'icecek/sut'],
   ];
   for (const [k, b] of BEKLENEN) assert.equal(yer(k), b, String(k));
   // Sağlıklı rafı ikincil: ürün kendi rafında da durur; şekerli ya da porsiyonu 250 kcal üstü olan girmez
@@ -91,7 +93,7 @@ test('kart porsiyonu kısa; bu öğüne uygun öneri kalan kaloriye sığar', ()
 test('kategori: manifestin üst grubu (gr) paketli ürünün rafını belirler', async () => {
   const { yerBul } = await import('../js/katalogAgac.js');
   const b = (ad, gr, kat = 'Paketli Atıştırmalık') => yerBul({ id: 'x', ad, marka: 'Örnek', kat, k: 100, barkod: '8690000000017', gr, por: [['100 g', 100]] });
-  assert.equal(b('Örnek Kakaolu Dondurma', 'Dondurma ve tatlı').alt, 'dondurma');
+  assert.equal(b('Örnek Kakaolu Dondurma', 'Dondurma ve tatlı').ust, 'dondurma');
   assert.equal(b('Örnek Nohut Konservesi', 'Temel gıda ve konserve').ust, 'diger');
   assert.equal(b('Örnek Ayran', 'Süt ürünleri').ust, 'icecek');
   assert.equal(b('Örnek Süzme Yoğurt', 'Süt ürünleri').ust, 'sut');
@@ -101,7 +103,40 @@ test('kategori: manifestin üst grubu (gr) paketli ürünün rafını belirler',
   assert.equal(b('Örnek Dana Sucuk', 'Peynir ve şarküteri').alt, 'sarkuteri');
   assert.equal(b('Örnek Baldo Pirinç', 'Tahıl ve kuru gıda').alt, 'pirinc');
   assert.equal(b('Örnek Domates Ketçap', 'Sos ve yağ').alt, 'sos');
-  assert.equal(b('Örnek Bezelye', 'Dondurulmuş').ust, 'donuk');
+  assert.deepEqual(b('Örnek Bezelye', 'Dondurulmuş'), { ust: 'hazir', alt: 'donuk' });
+  // 1.20.1 alt raf birleştirmeleri ve yeni kutucuklar
+  assert.equal(b('Örnek Tuzlu Kraker', 'Atıştırmalık').alt, 'cips');
+  assert.equal(b('Örnek Fındıklı Gofret', 'Atıştırmalık').alt, 'cikolata');
+  assert.equal(b('Örnek Siyah Çay', 'Kahve ve çay').alt, 'kahve');
+  assert.equal(b('Örnek Kakaolu Fındık Kreması', 'Kahvaltılık').alt, 'krem');
+  assert.equal(b('Örnek Tam Buğday Ekmeği', 'Tahıl ve kuru gıda').ust, 'ekmek');
+  assert.equal(b('Örnek Tahin Helvası', 'Kahvaltılık').ust, 'tatli');
+  assert.deepEqual(b('Örnek Magnum Badem', 'Dondurma ve tatlı'), { ust: 'dondurma', alt: 'cubuk' });
   // Bilinmeyen grup Diğer'e düşer; kategorisiz kalmaz
   assert.deepEqual(b('Örnek Ürün', 'Hiç görülmemiş grup'), { ust: 'diger', alt: 'diger' });
+});
+
+test('süzgeçler (1.20.1): her birinin kuralı ve simgesi var; eşikler beyan sınırlarıyla aynı; Sağlıklı tanımı tutarlı', () => {
+  const y = (ust, alt = 'diger') => ({ ust, alt });
+  assert.ok(A.SUZGEC.length >= 7);
+  for (const s of A.SUZGEC) { assert.ok(s.kural.length > 30 && s.ad && s.ikon && s.renk, s.id); }
+  const Z = (id, b, yer = y('ev')) => A.SUZGEC_BY.get(id).suz(b, yer, {});
+  // Yüksek protein: kalorinin en az %20'si; şekersiz: ≤ 0,5 g ve şeker bilinmiyorsa sayılmaz
+  assert.equal(Z('protein', { k: 100, p: 5 }), true);
+  assert.equal(Z('protein', { k: 100, p: 4.9 }), false);
+  assert.equal(Z('sekersiz', { sk: 0.5 }), true);
+  assert.equal(Z('sekersiz', { sk: null }), false);
+  // Düşük kalorili: katıda 40, içecekte 20 kcal
+  assert.equal(Z('hafif', { k: 35, por: [['1 porsiyon', 200]] }), true);
+  assert.equal(Z('hafif', { k: 35 }, y('icecek', 'gazli')), false);
+  // Sağlıklı: işlenmiş et, fast food, çikolata ve NOVA 4 sayılmaz; yoğurt sayılır
+  const yogurt = { id: 'y', k: 60, p: 4, l: 0, sk: 4, s: 50 };
+  assert.equal(A.saglikliMi(yogurt, y('sut', 'yogurt')), true);
+  assert.equal(A.saglikliMi(yogurt, y('sut', 'yogurt'), { nova: () => 4 }), false);
+  assert.equal(A.saglikliMi({ ...yogurt, p: 15 }, y('sarkuteri', 'sarkuteri')), false);
+  assert.equal(A.saglikliMi({ ...yogurt, p: 15 }, y('fastfood', 'burger')), false);
+  assert.equal(A.saglikliMi({ ...yogurt, l: 4 }, y('atistirmalik', 'cikolata')), false);
+  // Birden çok süzgeç: hepsine uyan kalır
+  assert.equal(A.suzgecUygun({ k: 50, p: 5, sk: 0 }, y('sut', 'yogurt'), ['protein', 'sekersiz']), true);
+  assert.equal(A.suzgecUygun({ k: 50, p: 5, sk: 3 }, y('sut', 'yogurt'), ['protein', 'sekersiz']), false);
 });

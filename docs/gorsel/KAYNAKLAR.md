@@ -712,3 +712,28 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 Kendi çizimimiz; dış kaynak ve lisans yok. Bölmeli beyaz tabak: sağ yarı salata, sol üst bulgur, sol alt ızgara tavuk. Yemekler birbirine ve duvara değmez; sos, çatal-bıçak ve süs yok.
 
 Neden fotoğraf değil: kullanıcı ikinci sürümün fotoğrafını (Pexels 8051852) "çok karışık, yemekler üst üste binmiş" diye reddetti. Pexels, Unsplash ve Wikimedia Commons'ta (USDA MyPlate seti ve "Partition plates" kategorisi dahil) tam üstten, sade, yemekleri ayrık ve tabağı kesilmemiş bir fotoğraf bulunamadı. Adaylar eğikti, kalabalıktı ya da soslu ve çatal-bıçaklıydı. Koordinatörün yedek yolu uygulandı: foto-gerçekçi olmayan, yumuşak gölgeli ve dokulu çizim. Adaylar: `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`.
+
+## Kategori kapakları (1.20.1, 18 Aralık 2026)
+`img/kategori/<kimlik>.webp` (16 dosya, 320 px, toplam ~360 KB) yeni indirilmiş görsel değil. Uygulamada zaten bulunan,
+yukarıdaki bölümlerde kaynağı ve fotoğrafçısı yazılı zeminsiz yemek fotoğraflarından (`img/yemek/k/`; Wikimedia Commons
+CC BY / CC BY-SA ve Pexels lisansı) `tools/kategori-kapak.py` ile kurulmuş temsilî kümelerdir. CC BY-SA görselden türeyen
+kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya adı → yukarıdaki kayıt):
+
+| Kategori | Fotoğraflar |
+|---|---|
+| Kahvaltılık | bal, fistik-ezmesi, siyah-zeytin, haslanmis-yumurta |
+| Ekmek, unlu | tam-bugday-ekmek, lavas, simit |
+| Ev yemekleri | kuru-fasulye, pirinc-pilavi, mercimek-corbasi |
+| Salata ve bowl | sezar-salata, akdeniz-salatasi, coban-salata |
+| Fast food | pizza-margarita, lahmacun, hamburger |
+| Hazır yemek | manti, patates-kizartmasi, tavuk-nugget |
+| Atıştırmalık | karisik-kuruyemis, gofret, cookie, cips |
+| Tatlılar | sutlac, tiramisu, baklava |
+| Dondurma | waffle, dondurma |
+| İçecekler | kola, enerji-icecegi, limonata, meyve-suyu |
+| Süt, yoğurt | sut-tam-yagli, kefir, yogurt-tam-yagli |
+| Peynir, salam | salam, sucuk, kasar-peyniri |
+| Meyve, sebze | muz, domates, elma |
+| Tahıl, bakliyat | makarna-cig, pirinc-cig, nohut-cig, kirmizi-mercimek-cig |
+| Sos, konserve | zeytinyagi, ketcap, tursu |
+| Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |

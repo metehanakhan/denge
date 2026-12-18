@@ -2,7 +2,7 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **5213** ürün; **1874** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.81 MB.
+- Manifestte **5209** ürün; **1871** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.80 MB.
 - Raftaki 5965 ürünün **4882** tanesi değerleriyle manifestte: **%81.8** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
@@ -55,12 +55,12 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Protein ürünleri | 51 | 51 |
 | Kefir ve ayran | 69 | 49 |
 | Quark ve skyr | 13 | 6 |
-| Puding ve sütlü tatlı | 103 | 78 |
-| Yoğurt | 97 | 42 |
+| Puding ve sütlü tatlı | 43 | 18 |
+| Yoğurt | 151 | 97 |
 | Dondurma | 192 | 58 |
 | Gofret | 144 | 74 |
-| Kek | 129 | 80 |
-| Bisküvi | 275 | 146 |
+| Kek | 130 | 81 |
+| Bisküvi | 276 | 147 |
 | Kraker | 77 | 37 |
 | Çikolata | 397 | 141 |
 | Cips | 244 | 105 |
