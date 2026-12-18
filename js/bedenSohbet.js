@@ -46,7 +46,7 @@ export function sadelestir(metin) {
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/['’`´]/g, '')
     .replace(/[^a-z0-9.\s]/g, ' ')
-    .replace(/\.(?!\d)|(?<!\d)\./g, ' ')
+    .replace(/\./g, (m, i, s) => (/\d/.test(s[i - 1] || '') && /\d/.test(s[i + 1] || '') ? m : ' ')) // iki rakam arasındaki nokta kalır (lookbehind'sız, iOS 15)
     .replace(/\s+/g, ' ').trim();
 }
 // Damerau (OSA) uzaklığı: ekleme, silme, değiştirme, yan yana yer değiştirme
@@ -150,7 +150,7 @@ function bedenlerBul(ham, t) {
   const l = [];
   const ekle = (x) => { const h = harfSade(x); if (!l.includes(h)) l.push(h); };
   // Büyük harfle yazılmış beden: "M", "XL'e", "2XL"
-  for (const x of String(ham).matchAll(/(?<![\p{L}\d])([2-5]XL|X{0,3}[SL]|M)(?=['’]|[^\p{L}\d]|$)/gu)) ekle(x[1]);
+  for (const x of String(ham).matchAll(/(^|[^\p{L}\d])([2-5]XL|X{0,3}[SL]|M)(?=['’]|[^\p{L}\d]|$)/gu)) ekle(x[2]);
   for (const tk of t) {
     let x = tk.match(/^(xxs|xs|xl|xxl|xxxl|[2-5]xl)([a-z]{0,4})$/);
     if (x) { ekle(x[1]); continue; }
@@ -340,7 +340,7 @@ export const ORNEK = {
 // Niyet kararı (saf). baglam: önceki konuşma. Döner: { niyet, puan, adaylar, v, takip }
 export function anla(metin, baglam = {}, tumMarkalar = []) {
   // Asistana adıyla seslenmek ("Kiloa Asistan, Zara'da bedenim ne?", "merhaba Kiloa Asistan") anlamı değiştirmez: yalın ad atılır
-  const adsiz = ` ${String(metin ?? '')} `.replace(new RegExp(`(?<=[\\s,.!?])${ASISTAN_ADI}(?=[\\s,.!?])`, 'giu'), ' ').trim();
+  const adsiz = ` ${String(metin ?? '')} `.replace(new RegExp(`([\\s,.!?])${ASISTAN_ADI}(?=[\\s,.!?])`, 'giu'), '$1 ').trim();
   const v = varliklar(adsiz, tumMarkalar);
   if (!adsiz.replace(/[\s,.!?]/g, '') && String(metin ?? '').trim()) return { niyet: 'selam', puan: ESIK, adaylar: [], v, takip: false }; // yalnız adı yazdıysa
   const p = puanla(v);

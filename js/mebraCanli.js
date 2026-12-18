@@ -162,7 +162,8 @@ export function tepkiSec(son = '', rnd = Math.random) { return isaretSec(BEGENI_
 export function kisalt(metin) {
   const t = String(metin || '').trim();
   // Cümle sonu: nokta/soru/ünlemden sonra boşluk ve büyük harf ya da rakam ("1.042" bölünmez)
-  const c = t.split(/(?<=[.?!…])\s+(?=[A-ZÇĞİÖŞÜ0-9"“])/u).map((x) => x.trim()).filter(Boolean);
+  const c = t.replace(/([.?!…])\s+(?=[A-ZÇĞİÖŞÜ0-9"“])/gu, '$1\u0000').split('\u0000') // lookbehind'sız (iOS 15)
+    .map((x) => x.trim()).filter(Boolean);
   if (c.length < 2) return null;
   const k = c[0].length < 60 ? `${c[0]} ${c[1]}` : c[0];
   return k.length < t.length - 8 ? k : null;

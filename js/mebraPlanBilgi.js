@@ -4,6 +4,8 @@
 // Güvenlik sınırları anlatılır, gevşetilmez: taban E 1500 / K 1200, açık ≤ 1000 kcal ve ≤ TDEE %30 (yoğun mod: açık
 // ≤ 1250 kcal ve ≤ %40, taban yine aynı; kullanıcı kararı 11 Aralık). HOMA-IR hesabı mebraPlan.homaIr niyetindedir.
 import { KILAVUZ, KURUMLAR, ALANLAR, konuEkle } from './mebraBilgi.js';
+// 120/mebran: lif hedefi kadın 25 g, erkek 30 g (TÜBER 2022); EFSA 2010 ve DSÖ 2023 yetişkin için en az 25 g
+const LIF = { kadin: 25, erkek: 30, kaynak: `Türkiye Beslenme Rehberi (TÜBER) 2022; ${KILAVUZ.lif.kaynak}; DSÖ (WHO) 2023, Carbohydrate intake for adults and children` };
 // Var olan kılavuz sayısının üzerine yazılmaz (119/bilgi ile aynı anahtarlar: taban, açık); yalnız eksik olan eklenir
 function kilavuzaEkle(o) { for (const [k, v] of Object.entries(o)) if (!(k in KILAVUZ)) KILAVUZ[k] = v; }
 
@@ -43,8 +45,9 @@ export const PLAN_KONULARI = [
     c: 'Öğüne önce sebze ya da salatayla, sonra proteinle başlayıp karbonhidratı en sona bırakmak, yemek sonrası kan şekerinin daha yavaş yükselmesine yardım eder. Lif ve protein mideyi daha yavaş boşaltır ve tokluğu uzatır. Bu bir sihir değil, toplam kalori yine belirleyicidir; ama uygulaması kolay bir alışkanlıktır.',
     cip: ['Glisemik indeks nedir?', 'Tabak modeli nedir?'], kaynak: 'Shukla AP ve ark., Diabetes Care 2015;38:e98 (yemek sırası ve kan şekeri)' },
   { id: 'lif-hedef', alan: 'plan', k: [['gunde kac gram lif', 20], ['kac gram lif yemeli', 20], ['lif ne kadar olmali', 20], ['lif hedefim kac', 20], ['ne kadar lif yemeli', 20]],
-    c: (h) => `EFSA yetişkinlere günde en az ${h.KL.lif.deger} g lif önerir; birçok plan biraz daha üstünü hedefler. Her öğüne sebze, baklagil ya da tam tahıl koymak bu hedefe kendiliğinden götürür. Lifi birden artırmak gaz yapabilir; birkaç haftada yavaşça artır ve suyunu da artır.`,
-    cip: ['Lifi nasıl artırırım?', 'Lif gaz yapar mı?'], kaynak: `${KILAVUZ.lif.kaynak}; Harvard T.H. Chan, The Nutrition Source: Fiber` },
+    // 120/mebran: kişiye göre (kadın 25 g, erkek 30 g; TÜBER 2022), EFSA ve DSÖ yetişkin için en az 25 g
+    c: (h) => `Günlük lif hedefi kadınlarda ${LIF.kadin} g, erkeklerde ${LIF.erkek} g; senin için yaklaşık ${h.p.cinsiyet === 'e' ? LIF.erkek : h.p.cinsiyet === 'k' ? LIF.kadin : `${LIF.kadin}–${LIF.erkek}`} g. EFSA ve DSÖ de yetişkinlere günde en az ${h.KL.lif.deger} g önerir. Her öğüne sebze, baklagil ya da tam tahıl koymak bu hedefe kendiliğinden götürür; lifi birkaç haftada yavaşça artır ve suyunu da artır.`,
+    cip: ['Lifi nasıl artırırım?', 'Lif gaz yapar mı?', 'Besin çeşitliliği nedir?'], kaynak: `${LIF.kaynak}; Harvard T.H. Chan, The Nutrition Source: Fiber` },
   { id: 'eklenen-yag', alan: 'plan', k: [['eklenen yag', 19], ['yag limiti', 18], ['yag siniri', 18], ['yemege kac kasik yag', 20], ['gunde kac kasik zeytinyagi', 20], ['yagi olcerek', 18], ['eklenen yag siniri', 20]],
     c: (h) => `Yağ sağlıklıdır ama gramı en yüksek kalorili besindir: ${h.pk('zeytinyagi', 1)}. Bu yüzden planlarda yemeğe eklenen yağ kaşıkla ölçülür ve gün için bir sınır konur. Tencereye gözle dökmek yerine kaşıkla ölçmek, fark edilmeden biriken kaloriyi önler.`,
     cip: ['Zeytinyağı kilo aldırır mı?', 'Kızartma yerine ne yapabilirim?'], kaynak: 'Türkiye Beslenme Rehberi (TÜBER) 2022; FAO 2003 enerji katsayıları; USDA FoodData Central' },

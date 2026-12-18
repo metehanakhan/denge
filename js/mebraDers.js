@@ -77,7 +77,7 @@ export function dersParcalari(no, { kayit = false } = {}) {
   const d = ders(no, { kayit });
   if (!d) return null;
   // Cümle sonu: nokta / ünlem / soru ve ardından boşluk ("1.938 mg", "0,1 kg" bölünmez)
-  const cumle = d.metin.split(/(?<=[.!?])\s+/).map((x) => bolunmez(x.trim())).filter(Boolean);
+  const cumle = d.metin.replace(/([.!?])\s+/g, '$1\u0000').split('\u0000').map((x) => bolunmez(x.trim())).filter(Boolean);
   return { no: d.no, id: d.id, baslik: d.baslik, ozet: cumle[0], devam: cumle.slice(1).join(' '), dene: bolunmez(d.dene), metin: d.metin };
 }
 export const tumDersler = (kayit = false) => dersler({ kayit });

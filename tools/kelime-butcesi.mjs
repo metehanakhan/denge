@@ -21,7 +21,11 @@ import { profilYukle } from './profiller.mjs';
 // Z2 (ANA_PLAN §3.1): İlerleme dört sekmeye bölündü; her sekme ayrı ölçülür, sekme başına ≤ 220 kelime.
 // "ilerleme-<sekme>" adı #/ilerleme?sekme=<sekme> rotasıyla açılır (sekmeRotasi).
 export const ILERLEME_SEKMELERI = ['ozet', 'kilo', 'beslenme', 'vucut'];
-export const BUTCE = { bugun: 120, ogunler: 200, ...Object.fromEntries(ILERLEME_SEKMELERI.map((x) => [`ilerleme-${x}`, 220])), vucut: 220, daha: 220 };
+// Metin standardı (18 Aralık, kullanıcı: "çok yazı gözümü yoruyor"): sınırlar ölçülen en yüksek sayının hemen üstüne çekildi.
+// Eski sınırlar: Bugün 120, Öğünler 200, İlerleme sekmeleri ve Ölçüm ve Daha 220. Ölçüm 390 px, saat 08/13/20, demo, yeni,
+// yolculuk-15, tarti-30 (en yüksek: Bugün 116, Öğünler 179, Özet 88, Kilo 92, Beslenme 144, İlerleme-Vücut 115, Ölçüm 86,
+// Daha 175). Yeni metin eklerken bu sınırlar gevşetilmez; açıklama "Nasıl?" ya da Mebran'a sor arkasına gider.
+export const BUTCE = { bugun: 118, ogunler: 182, 'ilerleme-ozet': 90, 'ilerleme-kilo': 94, 'ilerleme-beslenme': 146, 'ilerleme-vucut': 118, vucut: 88, daha: 178 };
 export const SEKMELER = Object.keys(BUTCE);
 export const sekmeRotasi = (sekme) => (sekme.startsWith('ilerleme-') ? `ilerleme?sekme=${sekme.slice(9)}` : sekme);
 export const IKINCIL_SINIR = { satir: 1, karakter: 60 };

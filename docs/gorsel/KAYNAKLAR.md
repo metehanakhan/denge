@@ -641,3 +641,74 @@ benzeri yoksa kategori simgesi kalır. Benzeri olmayan yeni kayıtlarda da (magn
 
 Besin değerleri: USDA FoodData Central (SR Legacy / FNDDS) benzer kayıtları ve TürKomp; yoksa tarifin malzemelerinden hesap. Kafe zinciri
 ürünlerinde zincirlerin yayımladığı tablolar bu turda taranmadı; değerler benzer tarif ortalaması ve tipik dilim gramajı, arayüzde "yaklaşık" yazar.
+
+## Meyve ve tatlı seti (120/tatli-meyve), indirme tarihi 17 Aralık 2026 (Wikimedia Commons)
+
+Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka plan silindi, ortaya alındı, ortak gölge. Uyarlama yalnız dekupe, ölçek ve gölge; CC BY-SA olanlar aynı lisansla.
+
+| Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/limon.webp` | `limon` | https://commons.wikimedia.org/wiki/File:Lemon.jpg | André Karwath aka Aka | CC BY-SA 2.5 | Bütün ve yarım limonlar, tek ürün |
+| `img/yemek/misket-limonu.webp` | `misket-limonu` | https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg | Evan-Amos | CC0 | Bütün ve yarım misket limonu, tek ürün |
+| `img/yemek/ananas.webp` | `ananas` | https://commons.wikimedia.org/wiki/File:Ananas~May_2008-1.jpg | Alvesgaspar | CC BY-SA 3.0 | Ananas, tek ürün |
+| `img/yemek/mango.webp` | `mango` | https://commons.wikimedia.org/wiki/File:Mango_on_white.jpg | Rhododendrites | CC BY-SA 4.0 | Mango, tek ürün |
+| `img/yemek/nektarin.webp` | `nektarin` | https://commons.wikimedia.org/wiki/File:Nectarine_on_white.jpg | Rhododendrites | CC BY-SA 4.0 | Nektarin, tek ürün |
+| `img/yemek/bogurtlen.webp` | `bogurtlen` | https://commons.wikimedia.org/wiki/File:Blackberry_(Rubus_fruticosus).jpg | Ivar Leidus | CC BY-SA 4.0 | Böğürtlen, tek ürün |
+| `img/yemek/ahududu.webp` | `ahududu` | https://commons.wikimedia.org/wiki/File:Raspberries_(40971).jpg | Rhododendrites | CC BY-SA 4.0 | Ahududu, tek ürün |
+| `img/yemek/yaban-mersini.webp` | `yaban-mersini` | https://commons.wikimedia.org/wiki/File:Dish_of_blueberries.jpg | Petar Milošević | CC BY-SA 4.0 | Kâsede yaban mersini, tek ürün |
+| `img/yemek/trabzon-hurmasi.webp` | `trabzon-hurmasi` | https://commons.wikimedia.org/wiki/File:Persimmon_(fuyu).jpg | Rhododendrites | CC BY-SA 4.0 | Trabzon hurması, tek ürün |
+| `img/yemek/ejder-meyvesi.webp` | `ejder-meyvesi` | https://commons.wikimedia.org/wiki/File:Pitaya_ed2.jpg | SMasters | CC BY-SA 3.0 | Bütün ve kesilmiş ejder meyvesi, tek ürün |
+| `img/yemek/lici.webp` | `lici` | https://commons.wikimedia.org/wiki/File:Litchi_chinensis_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Liçi, tek ürün |
+| `img/yemek/guava.webp` | `guava` | https://commons.wikimedia.org/wiki/File:Guava_fruit.jpg | Amada44 | CC BY 3.0 | Guava, tek ürün |
+| `img/yemek/musmula.webp` | `musmula` | https://commons.wikimedia.org/wiki/File:Mespilus-001.jpg | Amada44 | Kamu malı | Muşmula, tek ürün |
+| `img/yemek/yenidunya.webp` | `yenidunya` | https://commons.wikimedia.org/wiki/File:Eriobotrya_japonica_Fruits.jpg | Dinkun Chen | CC BY-SA 4.0 | Yenidünya, tek ürün |
+| `img/yemek/hindistan-cevizi-taze.webp` | `hindistan-cevizi-taze` | https://commons.wikimedia.org/wiki/File:Coconut_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Kırılmış taze hindistan cevizi, tek ürün |
+| `img/yemek/kumkuat.webp` | `kumkuat` | https://commons.wikimedia.org/wiki/File:Kumquat-0245.jpg | David R. Tribble | CC BY-SA 3.0 | Kumkuat, tek ürün |
+| `img/yemek/yildiz-meyvesi.webp` | `yildiz-meyvesi` | https://commons.wikimedia.org/wiki/File:Carambola_fruit.jpg | SMasters | CC BY-SA 3.0 | Bütün ve dilimlenmiş yıldız meyvesi, tek ürün |
+| `img/yemek/dut.webp` | `dut` | https://commons.wikimedia.org/wiki/File:2021-06-08_14_24_53_White_Mulberry_fruit_along_Old_Dairy_Road_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Dalında beyaz dut, tek ürün |
+| `img/yemek/karadut.webp` | `karadut` | https://commons.wikimedia.org/wiki/File:Mulberry.jpg | Fanghong | CC BY 2.5 | Tabakta karadut, tek ürün |
+| `img/yemek/papaya.webp` | `papaya` | https://commons.wikimedia.org/wiki/File:330Carica_papaya_seeds_01.jpg | Judgefloro | CC0 | Yarım papaya, tek ürün |
+| `img/yemek/carkifelek.webp` | `carkifelek` | https://commons.wikimedia.org/wiki/File:Passiflora_edulis_fruit_on_white_background.jpg | Filo gèn' | CC BY-SA 4.0 | Yarım çarkıfelek meyveleri, tek ürün |
+| `img/yemek/murver.webp` | `murver` | https://commons.wikimedia.org/wiki/File:20130817Sambucus_nigra2.jpg | AnRo0002 | CC0 | Mürver salkımı, tek ürün |
+| `img/yemek/kizilcik.webp` | `kizilcik` | https://commons.wikimedia.org/wiki/File:20130819Kornelkirsche_Hockenheim4.jpg | AnRo0002 | CC0 | Kızılcık, tek ürün |
+| `img/yemek/frenk-uzumu.webp` | `frenk-uzumu` | https://commons.wikimedia.org/wiki/File:20140627Ribes_rubrum1.jpg | AnRo0002 | CC0 | Kırmızı frenk üzümü salkımı, tek ürün |
+| `img/yemek/frenk-uzumu-siyah.webp` | `frenk-uzumu-siyah` | https://commons.wikimedia.org/wiki/File:Black_currant_fruit.jpg | Paolo Neo | Kamu malı | Siyah frenk üzümü salkımı, tek ürün |
+| `img/yemek/alic.webp` | `alic` | https://commons.wikimedia.org/wiki/File:Crataegus_monogyna_fruits111.jpg | Borealis55 | Kamu malı | Dalında alıç, tek ürün |
+| `img/yemek/kusburnu.webp` | `kusburnu` | https://commons.wikimedia.org/wiki/File:35-234-5005_%D0%9A%D0%B2%D1%96%D1%82%D1%83%D1%87%D0%B0_%D0%B1%D0%B0%D0%BB%D0%BA%D0%B0_%D0%A8%D0%B8%D0%BF%D1%88%D0%B8%D0%BD%D0%B0_2.jpg | Константинъ Буркут | CC BY-SA 4.0 | Dalında kuşburnu, tek ürün |
+| `img/yemek/pomelo.webp` | `pomelo` | https://commons.wikimedia.org/wiki/File:Citrus_grandis_-_Honey_White.jpg | Ananda | CC BY-SA 3.0 | Bütün ve yarım pomelo, tek ürün |
+| `img/yemek/elma-yesil.webp` | `elma-yesil` | https://commons.wikimedia.org/wiki/File:The_Granny_Smith.jpg | Dmitry Makeev | CC BY-SA 4.0 | Yeşil elma (Granny Smith), tek ürün |
+| `img/yemek/uzum-siyah.webp` | `uzum-siyah` | https://commons.wikimedia.org/wiki/File:USDA_Eat_Healthy_Food_Group_Gallery_serving_size_medium_bunch_purple_grapes.jpg | USDA | Kamu malı | Siyah üzüm salkımı, tek ürün |
+| `img/yemek/can-erigi.webp` | `can-erigi` | https://commons.wikimedia.org/wiki/File:Rusticani_ancora_acerbi.jpg | Matteo Zandi | CC BY-SA 3.0 | Can eriği, tek ürün |
+| `img/yemek/kuru-mango.webp` | `kuru-mango` | https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BD%D0%B3%D0%BE_%D1%81%D1%83%D1%88%D0%B5%D0%BD%D0%BE%D0%B5.jpg | Pannet | CC BY-SA 4.0 | Kuru mango dilimleri, tek ürün |
+| `img/yemek/goji-uzumu.webp` | `goji-uzumu` | https://commons.wikimedia.org/wiki/File:Red_medlar.jpeg | OttawaAC | CC BY-SA 3.0 | Goji üzümü, tek ürün |
+| `img/yemek/kuru-erik.webp` | `kuru-erik` | https://commons.wikimedia.org/wiki/File:970718-DriedGoldenPlum-IMG_7527-2.jpg | Safa.daneshvar | CC BY-SA 4.0 | Sarı kuru erik, tek ürün |
+| `img/yemek/kuru-yaban-mersini.webp` | `kuru-yaban-mersini` | https://commons.wikimedia.org/wiki/File:Dried_bilberries.jpeg | André Costa (WMSE) | CC BY-SA 3.0 | Kuru yaban mersini, tek ürün |
+| `img/yemek/dut-pestili.webp` | `dut-pestili` | https://commons.wikimedia.org/wiki/File:Artvin-organik-urunleri-pestil-dogal-.jpg | Artvinorganikurunleri | CC BY-SA 4.0 | Dut pestili, tek ürün |
+| `img/yemek/kuru-ananas.webp` | `kuru-ananas` | https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg | Sebastian Koppehel | CC BY 4.0 | Kuru ananas halkaları, tek ürün |
+| `img/yemek/kuru-visne.webp` | `kuru-visne` | https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG | Geoff | CC BY-SA 3.0 | Tabakta kuru vişne, tek ürün |
+| `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta | CC BY 2.0 | Cam kâsede meyve salatası, tek ürün |
+| `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg | Mack Male | CC BY-SA 2.0 | Bardakta pembe meyveli smoothie, tek ürün |
+| `img/yemek/brownie.webp` | `brownie` | https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg | Renee Comet (Photographer) | Kamu malı | Bir dilim brownie, tek ürün |
+| `img/yemek/muffin-cikolatali.webp` | `muffin-cikolatali` | https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg | Judgefloro | CC0 | Çikolatalı muffin, tek ürün |
+| `img/yemek/muffin-yabanmersini.webp` | `muffin-yabanmersini` | https://commons.wikimedia.org/wiki/File:2021-03-23_14_11_38_Blueberry_muffin_from_Costco_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Yaban mersinli muffin, tek ürün |
+| `img/yemek/kruvasan-cikolatali.webp` | `kruvasan-cikolatali` | https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg | Mark Mitchell | CC BY 2.0 | Tabakta kruvasan, tek ürün |
+| `img/yemek/ekler.webp` | `ekler` | https://commons.wikimedia.org/wiki/File:023_Maclair_pistachio_raspberry.jpg | Maxperryplatypus | CC BY-SA 4.0 | Ekler, tek ürün |
+| `img/yemek/makaron.webp` | `makaron` | https://commons.wikimedia.org/wiki/File:Beige_macaron,_March_2010.jpg | seblinux78 | CC BY-SA 2.0 | Makaron, tek ürün |
+| `img/yemek/tiramisu.webp` | `tiramisu` | https://commons.wikimedia.org/wiki/File:A_serving_of_tiramisu_at_Harkema_in_Amsterdam.jpg | Jacob Bøtter | CC BY 2.0 | Bir dilim tiramisu, tek ürün |
+| `img/yemek/meyveli-tart.webp` | `meyveli-tart` | https://commons.wikimedia.org/wiki/File:Blueberry_Strawberry_Fruit_Tart_1_2016-05-23.jpg | FASTILY | CC BY-SA 4.0 | Meyveli tart, tek ürün |
+| `img/yemek/red-velvet.webp` | `red-velvet` | https://commons.wikimedia.org/wiki/File:Red_cheese_velvet_cake.jpg | Wind Hashira | CC BY-SA 4.0 | Bir dilim red velvet pasta, tek ürün |
+| `img/yemek/cookie.webp` | `cookie` | https://commons.wikimedia.org/wiki/File:2019-12-23_23_03_39_A_white_chocolate_macadamia_nut_cookie_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Damla çikolatalı cookie, tek ürün |
+| `img/yemek/krem-karamel.webp` | `krem-karamel` | https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_caramel_1.jpg | snowpea&bokchoi | CC BY 2.0 | Krem karamel, tek ürün |
+| `img/yemek/san-sebastian.webp` | `san-sebastian` | https://commons.wikimedia.org/wiki/File:San_Sebastian_Cheesecake.jpg | Stolbovsky | CC BY-SA 3.0 | Bir dilim San Sebastian cheesecake, tek ürün |
+| `img/yemek/milfoy.webp` | `milfoy` | https://commons.wikimedia.org/wiki/File:Bon_mille-feuille.jpg | Thomon | CC BY-SA 4.0 | Milföy tatlısı, tek ürün |
+| `img/yemek/tart-limon.webp` | `tart-limon` | https://commons.wikimedia.org/wiki/File:Kentucky_Derby_Party_lemon_tarts,_2009.jpg | Kimberly Vardeman | CC BY 2.0 | Limonlu tartlar, tek ürün |
+| `img/yemek/panna-cotta.webp` | `panna-cotta` | https://commons.wikimedia.org/wiki/File:Croatia_Panna_Cotta_2012_roberta_f.jpg | Roberta F. | CC BY-SA 3.0 | Meyve soslu panna cotta, tek ürün |
+| `img/yemek/cupcake.webp` | `cupcake` | https://commons.wikimedia.org/wiki/File:500px_photo_(192476401).jpeg | Sergio Suazo | CC0 | Kremalı cupcake'ler, tek ürün |
+<!-- 120/tatli-meyve son -->
+## "Tabağın dengesi" örnek tabağı (18 Aralık 2026, üçüncü sürüm: çizim)
+
+`img/tabak-modeli.webp` (540 px, saydam zemin, ~25 KB), İlerleme > Beslenme'deki "Tabağın dengesi" kartında. Üretim: `python tools/tabak-cizim.py a --cikti img/tabak-modeli.webp`.
+
+Kendi çizimimiz; dış kaynak ve lisans yok. Bölmeli beyaz tabak: sağ yarı salata, sol üst bulgur, sol alt ızgara tavuk. Yemekler birbirine ve duvara değmez; sos, çatal-bıçak ve süs yok.
+
+Neden fotoğraf değil: kullanıcı ikinci sürümün fotoğrafını (Pexels 8051852) "çok karışık, yemekler üst üste binmiş" diye reddetti. Pexels, Unsplash ve Wikimedia Commons'ta (USDA MyPlate seti ve "Partition plates" kategorisi dahil) tam üstten, sade, yemekleri ayrık ve tabağı kesilmemiş bir fotoğraf bulunamadı. Adaylar eğikti, kalabalıktı ya da soslu ve çatal-bıçaklıydı. Koordinatörün yedek yolu uygulandı: foto-gerçekçi olmayan, yumuşak gölgeli ve dokulu çizim. Adaylar: `docs/tasarim/onay/diyetisyen/tabak-adaylar.jpg`.

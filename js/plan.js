@@ -53,7 +53,7 @@ export function sayilar(metin) {
   }
   return l;
 }
-const saatler = (metin) => [...String(metin ?? '').matchAll(/(?<![\d.,])(\d{1,2}):(\d{2})(?!\d)/g)].filter((m) => +m[1] < 24 && +m[2] < 60).map((m) => `${iki(+m[1])}:${m[2]}`);
+const saatler = (metin) => [...String(metin ?? '').matchAll(/(^|[^\d.,])(\d{1,2}):(\d{2})(?!\d)/g)].filter((m) => +m[2] < 24 && +m[3] < 60).map((m) => `${iki(+m[2])}:${m[3]}`);
 const tarihBul = (metin) => { const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(metin || ''); return m ? `${m[3]}-${iki(+m[2])}-${iki(+m[1])}` : null; };
 
 // Markdown satırını düz metne: kaçışlar, kod işaretleri, kalın/italik, bağlantılar
@@ -74,8 +74,8 @@ export function yumusat(s) {
     .replace(/yasakl[ıi]lar/gi, 'uzak durulacaklar')
     .replace(/yasakl[ıi]/gi, 'uzak durulacak')
     .replace(/yasak/gi, 'uzak dur')
-    .replace(/(?<!\p{L})ceza(?!\p{L})/giu, 'telafi')
-    .replace(/(?<!\p{L})başarısız(?!\p{L})/giu, 'zor geçen');
+    .replace(/(^|[^\p{L}])ceza(?!\p{L})/giu, '$1telafi') // lookbehind'sız (iOS 15)
+    .replace(/(^|[^\p{L}])başarısız(?!\p{L})/giu, '$1zor geçen');
 }
 
 // ---------- Gün adları ----------

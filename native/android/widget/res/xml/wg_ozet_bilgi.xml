@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp" android:minHeight="110dp"
+    android:minResizeWidth="110dp" android:minResizeHeight="110dp"
+    android:targetCellWidth="4" android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/wg_ozet_genis"
+    android:previewLayout="@layout/wg_ozet_genis"
+    android:previewImage="@drawable/wg_onizleme_ozet"
+    android:description="@string/wg_ozet_aciklama"
+    android:widgetCategory="home_screen" />

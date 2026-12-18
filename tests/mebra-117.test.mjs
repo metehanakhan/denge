@@ -20,10 +20,11 @@ const E = await import('../js/bedenEkran.js');
 const SAAT = { simdi: new Date('2026-12-07T14:00:00') };
 const Calc = await import('../js/calc.js');
 
-// Her test temiz demo verisiyle başlar; ek: veriyi değiştiren işlev
+// Her test temiz demo verisiyle başlar; ek: veriyi değiştiren işlev. Demo günü testlerin saatiyle (7 Aralık) aynı: önceden
+// demoVeri() bugünden üretiliyordu ve kutlama testi takvim ilerledikçe düşüyordu (1.20 birleşimi).
 function kur(ek = null) {
   store.sifirla();
-  store.guncelle((s) => { Object.assign(s, D.demoVeri()); if (ek) ek(s); });
+  store.guncelle((s) => { Object.assign(s, D.demoVeri({ bugun: new Date('2026-12-07T12:00:00') })); if (ek) ek(s); });
   return store.get();
 }
 // Uçtan uca: cevap → (varsa) kayıt uygulanır → bağlam sürer (arayüzdeki sor() gibi)

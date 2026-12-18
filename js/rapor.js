@@ -6,6 +6,7 @@ import { BOLGELER } from './content.js';
 import { veri, TAHLIL, tahlilDegerlendir, tansiyonSinif } from './saglik.js';
 import { modDurumu } from './mod.js';
 import { giysiCsvSatirlari } from './giysiOlcu.js';
+import { beslenmeKalitesi, GRUPLAR, ANA_OGUNLER, KALITE } from './beslenmeKalite.js';
 
 const ort = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
 const virgul = (n, k = 1) => (n == null || Number.isNaN(n) ? '—' : (Math.round(n * 10 ** k) / 10 ** k).toLocaleString('tr-TR', { maximumFractionDigits: k }));
@@ -52,6 +53,15 @@ export function raporVerisi(ay = 1, bugun = anahtar(), s = store.get()) {
   const tamamGun = gunler.filter((x) => x.tamam);
   const kaynak = tamamGun.length >= 3 ? tamamGun : gunler;
   const pl = plan(p);
+  // Diyetisyen denetimi (17 Aralık): beslenme kalitesi; tabak dengesi, protein dağılımı, sebze-meyve, çeşitlilik (haftalık ortalama)
+  const q = kaynak.length >= KALITE.enAzGun ? beslenmeKalitesi(s, bugun, pl, kaynak.map((x) => x.a)) : null;
+  const haftada = (n) => (q ? (n / q.gun) * 7 : 0);
+  const kalite = q ? {
+    gun: q.gun, sebze: q.sebze, tabakSay: q.tabakSay, dengeli: q.dengeli, eksik: q.eksik,
+    ogunP: Object.fromEntries(Object.entries(q.ogunP).map(([o, x]) => [o, { ort: x.ort, pay: x.pay }])),
+    balik: haftada(q.grupGun.balik), baklagil: haftada(q.grupGun.baklagil), grupSay: q.grupSay,
+    hic: GRUPLAR.filter((g) => !q.grupGun[g.id]).map((g) => g.ad),
+  } : null;
   return {
     ay, bas, bit: bugun, gunSay,
     // Sıra 0: hamilelik / emzirmede (kayıt modu) hedef kilo, mod, vücut yağı ve bel/boy (bu dönemde yanıltıcı) yazılmaz
@@ -59,6 +69,7 @@ export function raporVerisi(ay = 1, bugun = anahtar(), s = store.get()) {
     kilo, olculer, belBoy: bel && !kayitModu(p) ? belBoy(bel, p.boy) : null, yag: kayitModu(p) ? null : vucutYagi(p, sonOlcu),
     tansiyon, tahlil, uyku: uykuL.length ? ort(uykuL) : null, nabiz: nabizL.length ? ort(nabizL) : null,
     beslenme: kaynak.length ? { gun: kaynak.length, tamamlanmis: kaynak === tamamGun, k: ort(kaynak.map((x) => x.t.k)), p: ort(kaynak.map((x) => x.t.p)), l: ort(kaynak.map((x) => x.t.l)), s: ort(kaynak.map((x) => x.t.s)), su: ort(kaynak.map((x) => x.t.su)) } : null,
+    kalite,
     uyum: { kayitGun: gunler.length, tamamGun: tamamGun.length, oran: gunler.length / gunSay },
     hedef: { kcal: pl.hedef, protein: pl.protein, lif: pl.lif, sodyum: pl.sodyum, tdee: pl.tdee },
   };
@@ -78,6 +89,27 @@ function trendSvg(seri) {
 }
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// Beslenme kalitesi (diyetisyen denetimi, 17 Aralık): sol sütunda öğün başına protein, sağ sütunda tabak, sebze-meyve,
+// balık, baklagil ve çeşitlilik. Az kayıtta (3 günden az) yazılmaz. Rapor tek A4 sayfada kalır (tools/envanter-cekim rapor-a4).
+const AD_OGUN = { kahvalti: 'Kahvaltı', ogle: 'Öğle', aksam: 'Akşam', ara: 'Ara öğün' };
+function proteinDagilimHtml(q) {
+  if (!q) return '';
+  const o = [...ANA_OGUNLER, 'ara'];
+  return `<h2>Protein, öğün başına</h2><table class="r-olcu"><tr>${o.map((x) => `<th>${AD_OGUN[x]}</th>`).join('')}</tr>
+      <tr>${o.map((x) => `<td>${q.ogunP[x].ort != null ? `${virgul(q.ogunP[x].ort, 0)} g` : '—'}${ANA_OGUNLER.includes(x) ? ` <span class="r-not">(~${virgul(q.ogunP[x].pay, 0)})</span>` : ''}</td>`).join('')}</tr></table>
+    <p class="r-not">Parantez içi öğün payı. Öğün başına 25–30 g protein kas için en verimlisidir.</p>`;
+}
+function kaliteHtml(q, satir) {
+  if (!q) return '';
+  const EKSIK = { sebze: 'en sık eksik sebze', protein: 'en sık eksik protein', tahil: 'tahıl çoğu zaman fazla' };
+  const en = Object.entries(q.eksik || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+  return `<h2>Beslenme kalitesi <small>(${q.gun} gün)</small></h2><table>
+      ${satir('Sebze ve meyve', `${virgul(q.sebze)} porsiyon/gün`, `öneri ${KALITE.sebzeGun}`)}
+      ${q.tabakSay ? satir('Dengeli tabak', `${q.dengeli}/${q.tabakSay} ana öğün`, q.dengeli < q.tabakSay && en ? EKSIK[en] : 'yarım sebze, çeyrek protein') : ''}
+      ${satir('Balık', `haftada ${virgul(q.balik)} gün`, `öneri ${KALITE.balikHafta}`)}${satir('Baklagil', `haftada ${virgul(q.baklagil)} gün`, `öneri en az ${KALITE.baklagilHafta}`)}
+      ${satir('Çeşitlilik', `${q.grupSay}/${GRUPLAR.length} besin grubu`, q.hic.length ? `yok: ${q.hic.map((x) => x.toLocaleLowerCase('tr')).join(', ')}` : '')}</table>`;
+}
+
 export function raporHtml(r) {
   const k = r.kilo;
   const satir = (ad, deger, not = '') => `<tr><th>${ad}</th><td>${deger}</td><td class="r-not">${not}</td></tr>`;
@@ -95,10 +127,12 @@ export function raporHtml(r) {
       ${r.beslenme ? `${satir('Kalori', `${virgul(r.beslenme.k, 0)} kcal`, r.kisi.kayit ? `harcama ~${virgul(r.hedef.tdee, 0)}` : `hedef ${virgul(r.hedef.kcal, 0)}`)}${satir('Protein', `${virgul(r.beslenme.p, 0)} g`, `hedef ${r.hedef.protein}`)}${satir('Lif', `${virgul(r.beslenme.l, 0)} g`, `hedef ${r.hedef.lif}`)}${satir('Sodyum', `${virgul(r.beslenme.s, 0)} mg`, `üst sınır ${virgul(r.hedef.sodyum, 0)}`)}${satir('Su', `${virgul(r.beslenme.su / 1000)} L`, '')}`
         : '<tr><td colspan="3">Bu dönemde öğün kaydı yok.</td></tr>'}
       ${satir('Kayıt uyumu', `%${Math.round(r.uyum.oran * 100)}`, `${r.uyum.kayitGun}/${r.gunSay} gün kayıt, ${r.uyum.tamamGun} tamamlanmış`)}</table>
-      ${r.beslenme ? `<p class="r-not">${r.beslenme.tamamlanmis ? 'Ortalamalar tamamlanmış günlerden.' : 'Az tamamlanmış gün var; ortalamalar kayıt girilen tüm günlerden, eksik kayıt içerebilir.'} Tahmini harcama ~${virgul(r.hedef.tdee, 0)} kcal.</p>` : ''}</div>
+      ${r.beslenme ? `<p class="r-not">${r.beslenme.tamamlanmis ? 'Ortalamalar tamamlanmış günlerden.' : 'Az tamamlanmış gün var; ortalamalar kayıt girilen tüm günlerden, eksik kayıt içerebilir.'} Tahmini harcama ~${virgul(r.hedef.tdee, 0)} kcal.</p>` : ''}
+      ${proteinDagilimHtml(r.kalite)}</div>
       <div><h2>Tansiyon, nabız, uyku</h2><table>
         ${r.tansiyon ? `${satir('Tansiyon ortalaması', `${Math.round(r.tansiyon.buyuk)}/${Math.round(r.tansiyon.kucuk)} mmHg`, `${r.tansiyon.sayi} ölçüm, ${r.tansiyon.sinif}`)}${satir('Son ölçüm', `${r.tansiyon.son.buyuk}/${r.tansiyon.son.kucuk}`, tarihTR(r.tansiyon.son.t))}` : satir('Tansiyon', '—', 'bu dönemde ölçüm yok')}
-        ${satir('Dinlenme nabzı', r.nabiz ? `${Math.round(r.nabiz)} atım/dk` : '—', '')}${satir('Uyku', r.uyku ? `${virgul(r.uyku)} saat` : '—', 'ortalama')}</table></div></section>
+        ${satir('Dinlenme nabzı', r.nabiz ? `${Math.round(r.nabiz)} atım/dk` : '—', '')}${satir('Uyku', r.uyku ? `${virgul(r.uyku)} saat` : '—', 'ortalama')}</table>
+        ${kaliteHtml(r.kalite, satir)}</div></section>
     <section><h2>Kan değerleri${r.tahlil ? ` <small>(${tarihTR(r.tahlil.t)})</small>` : ''}</h2>
       ${r.tahlil?.degerler.length ? `<table class="r-tahlil"><tr><th>Test</th><th>Sonuç</th><th>Referans</th><th>Durum</th></tr>${r.tahlil.degerler.map((d) => `<tr><td>${d.ad}</td><td>${virgul(d.deger, 1)} ${d.birim}</td><td>${d.aralik}</td><td>${d.durum || ''}</td></tr>`).join('')}</table>` : '<p class="r-bos">Kayıtlı tahlil yok.</p>'}</section>
     <footer class="r-alt">Bu özet kullanıcının kendi girdiği verilerden Kiloa uygulamasıyla oluşturuldu; tanı amaçlı değildir. Kilo trendi üstel hareketli ortalamadır (günlük dalgalanmayı süzer).</footer>

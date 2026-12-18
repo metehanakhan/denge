@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Ev kuvvet programının hareket görselleri (img/hareket/) de öyle.
-const SURUM = 'denge-v1.19.0';
+const SURUM = 'denge-v1.20.0';
 const DOSYALAR = [
   './',
   './index.html',
@@ -53,6 +53,7 @@ const DOSYALAR = [
   './js/oneri.js',
   './js/program.js',
   './js/menuler.js',
+  './js/beslenmeKalite.js', './js/uykuTarti.js', // Diyetisyen denetimi: tabak modeli, protein dağılımı, çeşitlilik
   './js/kocKarti.js',
   './js/rozet.js',
   './js/tur.js',
@@ -109,6 +110,9 @@ const DOSYALAR = [
   './js/ilerlemeGrafik.js',
   './js/mebraAnlar.js',
   './js/mebraEkran.js',
+  './js/mebraTur.js',
+  './js/mebraTurAdim.js',
+  './js/hareket.js',
   './js/mebraTarif.js',
   './js/mebraMenu.js',
   './js/mebraDisarida.js',
@@ -128,6 +132,8 @@ const DOSYALAR = [
   './js/mebraRehber.js',
   './js/mebraSaglik.js', // 118/saglik
   './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
+  './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
+  './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -156,6 +162,7 @@ const DOSYALAR = [
   './js/views/ilerleme.js',
   './js/views/daha.js',
   './js/views/kurulum.js',
+  './js/demo.js', // 1.20: "Örnek veriyle dene" çevrimdışı da açılsın
 ];
 
 self.addEventListener('install', (e) => {

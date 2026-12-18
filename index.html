@@ -49,6 +49,12 @@
   <link rel="modulepreload" href="js/tarif.js">
   <link rel="modulepreload" href="js/plan.js">
   <script>
+    // iOS 15.0–15.3 Safari: Array/String .at() ve structuredClone yok (15.4'te geldi); modüllerden önce küçük yama
+    (function () {
+      function at(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; }
+      [Array.prototype, String.prototype].forEach(function (p) { if (!p.at) Object.defineProperty(p, 'at', { value: at, writable: true, configurable: true }); });
+      if (!window.structuredClone) window.structuredClone = function (v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); };
+    })();
     // Tema ilk boyamadan önce: Koyu / Açık / Sistem (profil.tema)
     try {
       var t = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).tema || 'koyu';

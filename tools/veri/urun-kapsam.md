@@ -2,8 +2,8 @@
 
 Üretim: 2026-12-18, `tools/urun-indir.py` + `tools/urun-market.py`. Kontrol listesi: Migros Sanal Market herkese açık kategori listeleri (yalnız ad, marka, gramaj; görsel ve açıklama alınmadı).
 
-- Manifestte **4881** ürün; **1822** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.66 MB.
-- Raftaki 5539 ürünün **4503** tanesi değerleriyle manifestte: **%81.3** (hedef %80).
+- Manifestte **5213** ürün; **1874** tanesi görselli (Open Food Facts, CC BY-SA 3.0). Görsellerin toplamı 5.81 MB.
+- Raftaki 5965 ürünün **4882** tanesi değerleriyle manifestte: **%81.8** (hedef %80).
 
 Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OFF görselsiz* = OFF'ta değer var, ön yüz görseli yok; *Market etiketi* = OFF'ta yok, değerler marketin besin tablosundan (görsel yok); *Bulunamadı* = ne OFF'ta ne market ekranında tutarlı besin tablosu var. Aynı ürünün farklı gramajları manifestte tek kayıttır; raf sayıları gramaj başınadır.
 
@@ -40,11 +40,12 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Çay | 129 | 11 | 4 | 63 | 2 | 49 | %62 |
 | Ekmek ve unlu | 153 | 20 | 12 | 79 | 0 | 42 | %73 |
 | Kahvaltılık | 572 | 63 | 17 | 363 | 0 | 129 | %77 |
+| Bakliyat, makarna ve pirinç | 426 | 56 | 4 | 296 | 23 | 47 | %89 |
 | Labne, lor ve krem peynir | 78 | 29 | 1 | 41 | 0 | 7 | %91 |
 | Peynir | 299 | 50 | 7 | 199 | 0 | 43 | %86 |
 | Şarküteri | 226 | 48 | 8 | 153 | 0 | 17 | %92 |
 | Kahvaltılık gevrek, yulaf ve granola | 93 | 21 | 2 | 59 | 0 | 11 | %88 |
-| **Toplam** | 5539 | 997 | 137 | 3320 | 49 | 1036 | %81 |
+| **Toplam** | 5965 | 1053 | 141 | 3616 | 72 | 1083 | %82 |
 
 ## Manifestteki ürünler (kategori başına)
 
@@ -70,7 +71,7 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Meyveli ve soğuk çay içeceği | 274 | 101 |
 | Konserve | 203 | 61 |
 | Salça ve turşu | 7 | 6 |
-| Hazır yemek ve çorba | 263 | 91 |
+| Hazır yemek ve çorba | 260 | 88 |
 | Şekerleme | 169 | 48 |
 | Sakız | 13 | 6 |
 | Kuru meyve | 71 | 12 |
@@ -82,7 +83,7 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 | Kahvaltılık | 414 | 83 |
 | Süt ve bitkisel süt | 15 | 15 |
 | Diğer atıştırmalık | 20 | 18 |
-| Bakliyat, makarna ve pirinç | 28 | 28 |
+| Bakliyat, makarna ve pirinç | 363 | 83 |
 | Labne, lor ve krem peynir | 57 | 25 |
 | Peynir | 226 | 47 |
 | Şarküteri | 187 | 60 |
@@ -92,7 +93,7 @@ Sütunlar: *OFF görselli* = Open Food Facts'te görsel ve değerle bulundu; *OF
 
 Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunlu yedi değerden biri eksik; *etiket-tutarsiz* = kcal makrolarla uyuşmuyor; *off-eksik / off-tutarsiz* = OFF eşleşmesi var ama değerleri kullanılamaz ve market tablosu da yok.
 
-Özet: tablo-yok 502, etiket-tutarsiz 288, tablo-eksik 161, off-eksik 59, off-tutarsiz 26.
+Özet: tablo-yok 516, etiket-tutarsiz 301, tablo-eksik 174, off-eksik 66, off-tutarsiz 26.
 
 ### Bar (18)
 
@@ -1138,6 +1139,56 @@ Neden: *tablo-yok* = market ekranında besin tablosu yok; *tablo-eksik* = zorunl
 - İlyada Geyikli Doğal Salamura Zeytin 231-260 Ad/Kg (etiket-tutarsiz)
 - Şanver Kakaolu Kürek Helva 450 G (etiket-tutarsiz)
 - Şanver Tahin Kürek Helva 450 G (etiket-tutarsiz)
+
+### Bakliyat, makarna ve pirinç (47)
+
+- Arbella Plus Glutensiz Penne 400 G (tablo-yok)
+- Barilla Tagliatelle Makarna 450 G (tablo-eksik)
+- Bonatelli Organik Kırmızı Mercimekli Çubuk Makarna 400 G (tablo-yok)
+- Bonatelli Organik Vegan Tam Buğday Çubuk 400 G (tablo-yok)
+- Bonatelli Organik Yeşil Mercimek Çubuk Makarna 400G (tablo-yok)
+- Bonatelli Organik Zerdeçallı Çubuk Makarna 400 G (tablo-yok)
+- Dudomi Tavuk Çeşnili Noodle 60 G Bardak (etiket-tutarsiz)
+- Duru Chia Tohumu 250 G (etiket-tutarsiz)
+- Duru Chia Tohumu Aç - Kat 10 x 8 G (etiket-tutarsiz)
+- Gümöz Enginarlı Erişte 250 G (tablo-yok)
+- Gümöz Enginarlı Erişte 500 G (tablo-yok)
+- Happy Roots Enginar Lifli Siyez Makarna 200 G (tablo-yok)
+- Happy Roots Üzüm Çekirdekli Siyez Makarna 200 G (tablo-yok)
+- Happy Roots İtalyan Usulü Organik Fusuli Makarna 200 G (tablo-eksik)
+- Hasata Derinkuyu Kuru Fasulyesi 1 Kg (off-eksik)
+- Hasata Kadim Börülce 500 G (off-eksik)
+- Hasata Kadim Maş Fasulyesi 500 G (off-eksik)
+- Hüma Organik Karışık Sebzeli Fettuccine 250 G (tablo-eksik)
+- Makaroma Fusilli Grandi (Burgu) 500 G (tablo-eksik)
+- Makaroma Tagliatelle 500 G (tablo-yok)
+- Mantı-Ye Etli Üçgen Mantı Kg (tablo-yok)
+- Mutlu İnce Uzun Makarna 500 G (off-eksik)
+- Nuh'Un Ankara Tam Buğday Spaghetti Makarna 500 G (tablo-yok)
+- Pastavilla Bronz Kalıp Linguini 500 G (tablo-eksik)
+- Pastavilla Bronz Kalıp Rigatoni 500 G (tablo-eksik)
+- Pastavilla Bronz Kalıp Rotini 500 G (off-eksik)
+- Pastavilla Linguine Makarna 500 G (etiket-tutarsiz)
+- Reis Arborio Risotto Vakumlu Pirinç 500 G (tablo-eksik)
+- Reis Barbunya 1 Kg (tablo-eksik)
+- Reis Başakbaşı Bulgur 1 Kg (off-eksik)
+- Reis Firik Bulgur 1 Kg (tablo-yok)
+- Reis Royal Barbunya 500 G (etiket-tutarsiz)
+- Reis Royal Battal Fasulye 500 G (tablo-eksik)
+- Reis Royal Beyaz Kinoa  500 G (tablo-eksik)
+- Reis Royal Beyaz Nohut 500 G (etiket-tutarsiz)
+- Reis Royal Bombay Fasulye 500 G (etiket-tutarsiz)
+- Reis Royal Keten Tohumu 500 G (etiket-tutarsiz)
+- Reis Sarı Mercimek 1 Kg (tablo-eksik)
+- Reis Siyez Bulgur 1 Kg (tablo-eksik)
+- Tat Midyat Bulgur 1 Kg (etiket-tutarsiz)
+- Yayla Gurme Beluga Mercimek 500 G (etiket-tutarsiz)
+- Yayla Gurme Beyaz Kinoa 250 G (etiket-tutarsiz)
+- Yayla Gurme Keten Tohumu 500 G (off-eksik)
+- Yayla Gurme Maş Fasulye 500 G (etiket-tutarsiz)
+- Yayla Gurme Sushi Pirinci 500 G (etiket-tutarsiz)
+- Yayla Gurme İç Bakla 500 G (tablo-eksik)
+- Yayla Sarı Mercimek 1 Kg (tablo-yok)
 
 ### Labne, lor ve krem peynir (7)
 

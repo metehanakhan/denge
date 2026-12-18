@@ -237,7 +237,8 @@ test('porsiyon tahmini: gramlar foods.js porsiyonlarından; yakınlığa göre 0
     if (!w.soru) return undefined;
     const [ad, ...kalan] = w.soru.split(':');
     const soruEk = kalan.join(':');
-    const y = O.porsiyonHavuzu().find((x) => besinBy.get(x.f).ad === ad && soruEk.includes(x.l.toLocaleLowerCase('tr')));
+    // En uzun etiket: "1 adet" ile "1 adet (küçük)" aynı besinde olabilir (1.20, taze kayısı)
+    const y = O.porsiyonHavuzu().filter((x) => besinBy.get(x.f).ad === ad && soruEk.includes(x.l.toLocaleLowerCase('tr'))).sort((a, b) => b.l.length - a.l.length)[0];
     return y && w.secenekler.map((x) => x.d).find((g) => g === y.g);
   });
   assert.equal(l.length, 6);

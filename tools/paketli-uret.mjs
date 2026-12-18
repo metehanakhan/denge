@@ -101,7 +101,9 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const ret = {};
   const sonuc = yalniz ? [] : mevcut.map((x) => ({ ...x, por: x.por.map((p) => [...p]) }));
   const barkodla = new Map(sonuc.filter((x) => x.barkod).map((x) => [x.barkod, x]));
-  const anahtar = new Map(sonuc.map((x) => [sadeAs(x.ad), x]));
+  // Ad anahtarı boşluk ve noktalamadan bağımsız (1.20: "İda Gurme" / "İdagurme", "Altındana" / "Altın Dana" aynı ürün iki kez giriyordu)
+  const adA = (ad) => sadeAs(ad).replace(/-/g, '');
+  const anahtar = new Map(sonuc.map((x) => [adA(x.ad), x]));
   const ids = new Set(sonuc.map((x) => x.id));
   const markalar = new Set([...mevcut.map((x) => sadeAs(x.marka || '')), ...urunler.map((u) => sadeAs(String(u.marka || '')))].filter((m) => m.length >= 3));
   let guncel = 0, yeni = 0;
@@ -111,7 +113,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
     const { kayit, ret: neden } = manifestKaydi(u, { gorselVar, markalar });
     if (!kayit) { ret[neden] = (ret[neden] || 0) + 1; continue; }
     // Aynı ürün: barkodla; barkodsuz market kaydında aynı ad. Barkodu farklı aynı adlı ürün ayrı kalır, adına paket boyu eklenir.
-    const ayniAd = anahtar.get(sadeAs(kayit.ad));
+    const ayniAd = anahtar.get(adA(kayit.ad));
     // Barkodsuz market kaydı aynı adlı barkodlu ürünün rafta görünüşüdür: barkodlu kayıt (etiket ve fotoğraf) korunur
     if (!kayit.barkod && ayniAd?.barkod) { ret['barkodlu kaydı var'] = (ret['barkodlu kaydı var'] || 0) + 1; continue; }
     const baskaMarket = !kayit.barkod && ayniAd && buTur.has(ayniAd) && buTur.get(ayniAd) !== (u.marketKodu || u.ad);
@@ -136,7 +138,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
     const x = { id, ...kayit };
     sonuc.push(x);
     if (x.barkod) barkodla.set(x.barkod, x);
-    anahtar.set(sadeAs(x.ad), x);
+    anahtar.set(adA(x.ad), x);
     buTur.set(x, u.marketKodu || u.barkod || u.ad);
     eslesme.push([x, u]);
     yeni++;

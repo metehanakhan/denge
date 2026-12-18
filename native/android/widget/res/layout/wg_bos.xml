@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wg_zemin" android:clipToOutline="true" android:padding="@dimen/wg_bosluk">
+    <TextView android:id="@+id/wg_bos_yazi" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+        android:text="@string/wg_bos_ac" android:textColor="@color/wg_yazi_2" android:textSize="13sp" android:fontFamily="sans-serif-medium" android:maxLines="3" />
+</FrameLayout>

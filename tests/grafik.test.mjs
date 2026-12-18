@@ -81,9 +81,10 @@ test('monoton eğri aşma yapmaz (Fritsch–Carlson)', () => {
 test('gunDagilimi: üç satır, gün sayıları, boşta boş', () => {
   const h = gunDagilimi({ degerler: [1700, 1800, 1900, 2000, 2200], alt: 1841, ust: 2119 });
   assert.match(h, /5 günün dağılımı/);
-  assert.match(h, /Altında[\s\S]*1\.841 altı kcal[\s\S]*2 gün/);
+  assert.match(h, /Altında[\s\S]*2 gün/);
   assert.match(h, /Hedefte[\s\S]*1\.841 – 2\.119 kcal[\s\S]*2 gün/);
-  assert.match(h, /Üstünde[\s\S]*2\.119 üstü kcal[\s\S]*1 gün/);
+  assert.match(h, /Üstünde[\s\S]*1 gün/);
+  assert.doesNotMatch(h, /altı kcal|üstü kcal/, 'metin standardı: sınır yalnız Hedefte satırında');
   assert.equal(gunDagilimi({ degerler: [], alt: 1, ust: 2 }), '');
 });
 

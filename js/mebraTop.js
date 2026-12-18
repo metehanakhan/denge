@@ -439,8 +439,10 @@ export function tepkiGoster(tepki, { ciddi = false, niyet = '', hareket = '' } =
   if (hareket && ANTIK[hareket]) return antik(hareket);
   if (y === 'sasirdi') return oynat(() => oyun.animate([{ transform: 'none' }, { transform: 'rotate(-12deg) translateY(-3px) scale(1.04)', offset: 0.3, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'rotate(-12deg) translateY(-3px) scale(1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 1200 }));
   if (y === 'utangac') return oynat(() => oyun.animate([{ transform: 'none' }, { transform: 'rotate(8deg) scale(.94)', offset: 0.3 }, { transform: 'rotate(-4deg) scale(.96)', offset: 0.6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }));
-  return Promise.resolve();
+  // 120/hareket: cevap geldi, başka hareket yok: küçük bir sevinç sıçraması (yassılır, sekip toparlanır)
+  return oynat(SICRA);
 }
+export const SICRA = () => oyun.animate([{ transform: 'none' }, { transform: 'translateY(2px) scale(1.1,.9)', offset: 0.16 }, { transform: 'translateY(-11px) scale(.95,1.06)', offset: 0.46, easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: 'translateY(0) scale(1.07,.93)', offset: 0.74 }, { transform: 'translateY(-2px)', offset: 0.88 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.6,.4,1)' });
 
 // Uygulama olayları: store.dinle ile her değişiklikte bugünün su, öğün ve tartı anlık görüntüsü alınır; farkı tepkiye
 // döner (yeni yayın eklenmedi, veri yalnız okunur). Sohbet açıkken ana sayfa topu tepki vermez. Top bir alt sayfanın
@@ -508,6 +510,7 @@ export function kurtar() {
   turKes = true;
   if (!document.querySelector?.('.mb-sohbet')) { if (T.sohbet) sohbetKatmani(false); T.mesgul = false; }
   T.turBitti = true; T.bakisKilit = false;
+  top.classList.remove('rehberde');
   bak(0, 0); yuz('bos');
   const k = kose();
   yerlestir(k.x, k.y, 1);
@@ -539,6 +542,9 @@ export function bekci() {
   }
   // 4) Geçici bir durumda takıldı (uçuşun bitişi gelmedi): köşeye
   if (DURUM_SINIR[T.durum] && gecen > DURUM_SINIR[T.durum]) { kurtar(); return 'kurtar'; }
+  // 120/hareket: rehberli tur (js/mebraTur.js) sürerken top turundur; turun katmanı yoksa (yarıda kaldı) köşeye
+  // (tur katmanı ekran değişip hedef bulunana dek henüz yoktur: 8 sn beklenir)
+  if (T.durum === 'rehber') { if (document.querySelector?.('.mbt-kok') || gecen < 8000) return 'tamam'; kurtar(); return 'kurtar'; }
   if (T.durum !== 'kose') return 'tamam';
   // 5) Köşede: konum güncel köşe mi, topun kendi konum animasyonu kalmış mı, iç katmanlar saydam mı
   let is = 'tamam';
@@ -747,7 +753,7 @@ function olustur() {
   let kayZaman = 0;
   addEventListener('scroll', () => {
     if (T.durum === 'tur') turKes = true;
-    if (T.sohbet || T.durum === 'surukle') return;
+    if (T.sohbet || T.durum === 'surukle' || T.durum === 'rehber') return;
     top.classList.add('kayiyor'); ipucuGizle();
     clearTimeout(kayZaman); kayZaman = setTimeout(() => top.classList.remove('kayiyor'), 320);
   }, { passive: true });
@@ -780,7 +786,9 @@ function dugmeGuncelle() {
   dugme.style.transform = `translate(${k.x}px, ${k.y}px)`;
   dugme.hidden = !(T.gorunur && (T.durum === 'kose' || T.durum === 'surukle') && !T.sohbet);
   // 119: :has() olmayan eski WebView için (css: body.mb-top-var #icerik) sayfa sonu boşluğu
-  document.body?.classList?.toggle('mb-top-var', !dugme.hidden);
+  // 120/hareket: boşluk topun o ekranda olmasına bağlı (gezinti, dönüş, sohbet sırasında değişmez). 119'da düğme her
+  // gizlenip açıldığında #icerik'in alt boşluğu değişiyor, bütün sayfa yeniden yerleşiyordu (bırakışta 116 ms'lik kare)
+  document.body?.classList?.toggle('mb-top-var', !!T.gorunur);
 }
 export { dugmeGuncelle };
 
@@ -846,5 +854,7 @@ async function turZinciri(n) {
   dugmeGuncelle(); suzul();
   setTimeout(ipucuGoster, sure(250));
 }
+// 120/hareket: rehberli tur tetiği (Mebran sohbetindeki "Bana göster" ve diğer ekranlar): modül tembel gelir
+globalThis.addEventListener?.('kiloa:mebranTur', (e) => { import('./mebraTur.js').then((m) => m.turBaslat(e?.detail || {})).catch(() => {}); });
 // Sohbet ekranı için iç parçalar
 export const ogeler = () => ({ top, kap, ic, oyun, gozler, golge, dugme, ipucu });

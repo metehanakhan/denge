@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wg_zemin" android:clipToOutline="true"
+    android:orientation="vertical" android:padding="@dimen/wg_bosluk">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/mebran_kure" android:layout_width="28dp" android:layout_height="28dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/mebran_ad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mebran" android:textSize="12sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginStart="8dp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/mebran_cumle" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="6dp" android:gravity="center_vertical|start" android:text="1.240 kcal\'in var." android:textColor="@color/wg_yazi"
+        android:fontFamily="sans-serif-medium" android:textSize="17sp" android:maxLines="3" android:ellipsize="end"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="17sp" />
+    <TextView android:id="@+id/mebran_soru" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="“Akşama ne yesem?”" android:textSize="12sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginBottom="6dp"/>
+    <FrameLayout android:id="@+id/mebran_sor" android:layout_width="match_parent" android:layout_height="38dp" android:background="@drawable/wg_dugme_birincil">
+        <TextView android:id="@+id/mebran_sor_yazi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mebran\'a sor" android:textSize="13sp" android:textColor="@color/wg_birincil_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_gravity="center"/>
+    </FrameLayout>
+</LinearLayout>

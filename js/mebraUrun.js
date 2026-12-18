@@ -28,7 +28,9 @@ const DOLGU = new Set(('kac kalori kalorisi kalorili kcal var ne bir tane adet p
   + 'lif lifi lifli tuz tuzu sodyum yag yagi karbonhidrat karbonhidrati gram gr ml yarisi iki uc dort bes alti tamami hepsi butun '
   + 'daha hafif hangisi hangisinin hangisinde az en cok yuksek dusuk oner onerir onerebilir misin musun ekle ekler yaz kaydet aksama aksam ogleye ogle kahvaltiya '
   + 'kahvalti ara ogune ogun icin ile ya da yoksa veya ve de da gibi benzer yerine alternatif besin doyurucu saglikli iyi kotu var mi nedir ne kadar lutfen '
-  + 'acaba bana bi litre lt kg kilo bugun gunde').split(' '));
+  + 'acaba bana bi litre lt kg kilo bugun gunde bardak fincan kupa kase dilim hafta '
+  // 1.20: manifest 5.213 ürüne çıkınca gündelik sözler marka önekine düştü ("doğru mu" → Doğruluk, "esmer şeker" → Esmerim)
+  + 'dogru dogrumu yanlis akilli esmer').split(' '));
 
 // Ürün türleri: filtre ve takasta aynı türden seçmek için (ad ve kategoriye bakılır)
 const TURLER = [
@@ -359,13 +361,21 @@ export function takasCevabi(b, { doyurucu = false } = {}) {
   const x0 = liste.find((x) => x.b === b);
   const tur = TURLER.find((t) => t.urun && t.urun.test(x0?.sa || '')) || TURLER.find((t) => t.kat?.includes(b.kat) && t.ad !== 'atıştırmalık') || null;
   const mk0 = miktar(b, ''), d0 = deger(b, mk0.g);
-  let l = aday(tur).filter((x) => x.b !== b && sade(x.b.marka) + sade(kisaAd(x.b)) !== sade(b.marka) + sade(kisaAd(b))).map((x) => { const mk = miktar(x.b, ''); return { b: x.b, mk, d: deger(x.b, mk.g) }; });
+  // 17 Aralık (koordinatör): manifestte üst grup varsa (Atıştırmalık, Dondurma ve tatlı, İçecek...) benzerler yalnız aynı gruptan;
+  // grup yoksa eski tür ve kategori kuralı. Türle hiç aday çıkmazsa grubun tamamına bakılır.
+  const ayni = (x) => x.b !== b && sade(x.b.marka) + sade(kisaAd(x.b)) !== sade(b.marka) + sade(kisaAd(b));
+  let havuz = aday(tur);
+  if (b.grup) {
+    havuz = havuz.filter((x) => x.b.grup === b.grup);
+    if (!havuz.some(ayni)) havuz = liste.filter((x) => x.b.grup === b.grup && x.b.k > 0 && !/(^| )(tozu|toz|powder|sos|sosu|surup|ezmesi|kremasi|krem)( |$)/.test(x.sa));
+  }
+  let l = havuz.filter(ayni).map((x) => { const mk = miktar(x.b, ''); return { b: x.b, mk, d: deger(x.b, mk.g) }; });
   l = doyurucu
     ? l.filter((x) => doyurma(x.d) > doyurma(d0) * 1.2 && x.d.k <= d0.k * 1.15).sort((a, c) => doyurma(c.d) - doyurma(a.d))
     : l.filter((x) => x.d.k <= d0.k * 0.85 && x.d.k >= 40 && doyurma(x.d) >= doyurma(d0) * 0.8).sort((a, c) => doyurma(c.d) - doyurma(a.d) || a.d.k - c.d.k);
   const gor = new Set();
   const sec = l.filter((x) => { const k = sade(kisaAd(x.b)).replace(/\d+ ?(g|ml)/g, '').trim(); if (gor.has(k)) return false; gor.add(k); return true; }).slice(0, 3);
-  const adimlar = [`${b.ad}: ${mk0.ad} ${kcal(d0.k)}`, `${tur ? tur.ad : b.kat} türünde benzerlere baktım`, doyurucu ? 'Protein ve lifi daha yüksek olanları seçtim' : 'Daha hafif ve tok tutanları seçtim'];
+  const adimlar = [`${b.ad}: ${mk0.ad} ${kcal(d0.k)}`, b.grup ? `${b.grup} grubunda benzerlere baktım` : `${tur ? tur.ad : b.kat} türünde benzerlere baktım`, doyurucu ? 'Protein ve lifi daha yüksek olanları seçtim' : 'Daha hafif ve tok tutanları seçtim'];
   if (!sec.length) return { metin: `${kisaAd(b)}, ${mk0.ad}: ${kcal(d0.k)}. Aynı türde belirgin ${doyurucu ? 'daha doyurucu' : 'daha hafif'} bir ürün bulamadım; porsiyonu küçültmek ya da yanına bir bardak ayran eklemek de işe yarar.`, adimlar, ciplar: ['Atıştırmalık nasıl seçilir?'] };
   return {
     metin: `${kisaAd(b)}, ${mk0.ad}: ${kcal(d0.k)}. Canın çektiyse o da olur; benzer ${doyurucu ? 've daha doyurucu' : 've daha hafif'} seçenekler: ${sec.map((x) => urunSatiri(x.b, x.mk, x.d)).join('; ')}.`,
@@ -373,7 +383,7 @@ export function takasCevabi(b, { doyurucu = false } = {}) {
   };
 }
 
-// Ekleme: yazKayit onay kartının kalemi (kaydetmeden önce kullanıcı "Kaydet"e dokunur)
+// Ekleme: yazKayit onay kartının kalemi (kaydetmeden önce kullanıcı "Kaydet" düğmesine dokunur)
 export function ekleKalemi(b, n) {
   const mk = miktar(b, n);
   const adetM = mk.ad.match(/^([\d,]+) × (.*)$/);
@@ -382,3 +392,9 @@ export function ekleKalemi(b, n) {
   return { fid: b.id, ad: b.ad, g: Math.round(mk.g), por, mik, ...besinDeger(b, mk.g) };
 }
 export const ogunOf = (n) => (/kahvalti/.test(n) ? 'kahvalti' : /ogle/.test(n) ? 'ogle' : /aksam/.test(n) ? 'aksam' : /(ara ogun|atistir)/.test(n) ? 'ara' : null);
+
+// 120/mebran: senaryo adımları (js/mebraSenaryo.js) için yardımcılar. Tür adıyla filtre ("tatlı", "atıştırmalık") ve bir
+// ürünün varsayılan miktarı (paket ya da porsiyon) ile değerleri; sayılar yine etiketten.
+export const turBul = (ad) => TURLER.find((t) => t.ad === ad) || null;
+export function varsayilan(b) { const mk = miktar(b, ''); return { mk, d: deger(b, mk.g) }; }
+export const urunKisaAd = kisaAd;
