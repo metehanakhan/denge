@@ -214,6 +214,809 @@
     0.1,
     0.5
    ]
+  },
+  "avsar-greyfurt-ve-yaban-mersini-aromali-gazoz": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "avsar-nane-limon-cool-lime-aromali-gazli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "beyoglu-gazozu-beyoglu-limon-gazozu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "beyoglu-gazozu-beyoglu-reyhan-ve-gul-aromali-gaz": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "beypazari-gazoz": {
+   "dosya": "mig_08040711.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08040711/beypazari-tekli-soda-0-2-l-cam-sise-5fe67d.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/beypazari-tekli-soda-200-ml-cam-sise-p-7ab107"
+  },
+  "coca-cola-cam-sise": {
+   "dosya": "mig_08011740.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011740/8011740_1-f11b07.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/coca-cola-cam-200-ml-p-7a3fdc"
+  },
+  "coca-cola-coca": {
+   "dosya": "mig_08011740.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011740/8011740_1-f11b07.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/coca-cola-cam-200-ml-p-7a3fdc"
+  },
+  "coca-cola-fanta-portakal-aromali-kutu": {
+   "dosya": "mig_08011004.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc"
+  },
+  "coca-cola-kutu": {
+   "dosya": "cc_cola.jpg",
+   "url": "https://www.coca-cola.com/content/dam/onexp/tr/tr/coca-cola-single-page/tr_coca-cola_prod_coca-cola-orijinal-tat_750x750.jpg",
+   "kaynak": "marka",
+   "sayfa": "https://www.coca-cola.com/tr/tr/brands/coca-cola"
+  },
+  "coca-cola-zero-sugar-cam-sise": {
+   "dosya": "cc_zero.jpg",
+   "url": "https://www.coca-cola.com/content/dam/onexp/tr/tr/coca-cola-single-page/tr_coca-cola_prod_coca-cola-zero-sugar_750x750.jpg",
+   "kaynak": "marka",
+   "sayfa": "https://www.coca-cola.com/tr/tr/brands/coca-cola"
+  },
+  "coca-cola-zero-sugar-kutu": {
+   "dosya": "cc_zero.jpg",
+   "url": "https://www.coca-cola.com/content/dam/onexp/tr/tr/coca-cola-single-page/tr_coca-cola_prod_coca-cola-zero-sugar_750x750.jpg",
+   "kaynak": "marka",
+   "sayfa": "https://www.coca-cola.com/tr/tr/brands/coca-cola"
+  },
+  "crown-cola": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "camlica-gazoz": {
+   "dosya": "mig_08035400.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08035400/08035400_1-6f7fb8.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/camlica-gazoz-15-l-p-7a9c48"
+  },
+  "camlica-portakal-aromali-gazoz": {
+   "dosya": "mig_08038986.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08038986/08038986-9a4533.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/camlica-portakal-aromali-gazoz-1-l-p-7aaa4a"
+  },
+  "damla-minera-cilek-ve-karpuz-aromali-gazli-icece": {
+   "dosya": "dm_karpuz.jpg",
+   "url": "https://www.coca-cola.com/content/dam/onexp/tr/tr/product-images/damla-minera/tr_damla-minera-karpuz-cilek_750x750.jpg",
+   "kaynak": "marka",
+   "sayfa": "https://www.coca-cola.com/tr/tr/brands/damla-minera"
+  },
+  "fanta": {
+   "dosya": "mig_08011004.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc"
+  },
+  "fanta-c": {
+   "dosya": "mig_08011004.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc"
+  },
+  "fanta-kutu": {
+   "dosya": "mig_08011004.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc"
+  },
+  "fanta-portakal": {
+   "dosya": "mig_08022690.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08022690/8022690_1-dd3cdd.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fanta-portakal-aromali-pet-25-l-p-7a6aa2"
+  },
+  "frutti-elma": {
+   "dosya": "mig_08044665.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08044665/8044665_1-d16cbe.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-frutti-elma-aromali-mineralli-gazli-icecek-200-ml-p-7ac079"
+  },
+  "frutti-limon": {
+   "dosya": "mig_08044668.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08044668/8044668_1-10eb21.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-frutti-limon-aromali-mineralli-gazli-icecek-200-ml-p-7ac07c"
+  },
+  "frutti-uludag-c-max-vitaminli": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "frutti-uludag-karpuz-cilek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "izmit-gazozu-frambuaz-aromali-gazli-icecek": {
+   "dosya": "mig_08030192.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08030192/08030192_1-fc38dc.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/izmit-gazozu-frambuaz-aromali-gazli-icecek-250-ml-p-7a87f0"
+  },
+  "izmit-gazozu-karadut": {
+   "dosya": "mig_08030197.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08030197/08030197_1-1eb760.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/izmit-gazozu-karadut-250-ml-p-7a87f5"
+  },
+  "izmit-gazozu-mandalina": {
+   "dosya": "mig_08030204.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08030204/08030204_1-e8b08e.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/izmit-gazozu-mandalina-250-ml-p-7a87fc"
+  },
+  "kizilay-plus-yesil-elma-ve-erik-aromali-gazli-ic": {
+   "dosya": "kz_plus_elma.jpg",
+   "url": "https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/c0d6b197-0065-4e75-a29e-0d5f669d253a/337x572px04.jpeg",
+   "kaynak": "marka",
+   "sayfa": "https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz"
+  },
+  "pepsi-kutu": {
+   "dosya": "mig_08011700.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011700/08011700_1-802afc.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/pepsi-kola-25-l-p-7a3fb4"
+  },
+  "pepsi-max-rasberry": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "pepsi-zero-sugar": {
+   "dosya": "mig_08011010.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08011010/08011010_1-291140.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/pepsi-zero-sugar-kola-15-l-p-7a3d02"
+  },
+  "pepsico-yedigun": {
+   "dosya": "mig_08020108.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08020108/08020108_1-621590.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/yedigun-kutu-330-ml-p-7a608c"
+  },
+  "saka-c-vitaminli-limon-aromali-gazli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "sariyer-sekersiz-kola": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "sprite-kutu": {
+   "dosya": "mig_08030110.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08030110/8030110_1-d68ac3.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/sprite-kutu-250-ml-p-7a879e"
+  },
+  "uludag-efsane-gazoz": {
+   "dosya": "mig_08035501.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08035501/8035501_1-1ae15c.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-efsane-gazoz-25-l-p-7a9cad"
+  },
+  "uludag-efsane-sekersiz-cam": {
+   "dosya": "mig_08035151.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08035151/8035151_1-2cd6ca.png",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-efsane-sekersiz-gazoz-1-l-p-7a9b4f"
+  },
+  "uludag-frutti-ahududu-aromali-gazli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "uludag-frutti-karadut-frenk-uzumu-aromali-gazli": {
+   "dosya": "mig_08044632.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08044632/8044632_1-a6caf5.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-frutti-karadut-frenk-uzumu-200-ml-p-7ac058"
+  },
+  "uludag-frutti-mango-ananas-aromali-gazli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "uludag-furutti-extra-armutlu": {
+   "dosya": "mig_08040685.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08040685/8040685_1-f13d2a.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-frutti-extra-armut-250-ml-p-7ab0ed"
+  },
+  "uludag-meyvelim-greyfurt-suyu": {
+   "dosya": "mig_08060178.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08060178/8060178_1-9132e9.png",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-meyvelim-greyfurt-1-l-p-7afd12"
+  },
+  "uludag-portakalli": {
+   "dosya": "mig_08022010.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08022010/8022010_1-82c944.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/uludag-efsane-portakal-pet-1-l-p-7a67fa"
+  },
+  "yedigun-karisik-meyve-aromali-gazoz": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "yedigun-portakal-meyveli-gazoz": {
+   "dosya": "mig_08022700.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08022700/08022700_1-62534e.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/yedigun-portakal-25-l-p-7a6aac"
+  },
+  "a101-bi-portakal": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "cappy-atom": {
+   "dosya": "mig_08055172.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08055172/8055172_1-634c58.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/cappy-atom-1-l-p-7ae984"
+  },
+  "cappy-jus-de-pomme": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "cappy-karisik-meyve": {
+   "dosya": "mig_08054631.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08054631/8054631_1-eb2529.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/cappy-karisik-meyve-nektari-cam-sise-250-ml-p-7ae767"
+  },
+  "cappy-orage-juice": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "cappy-visne": {
+   "dosya": "mig_08054634.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08054634/8054634_1-c8c0a7.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/cappy-visne-nektari-cam-sise-250-ml-p-7ae76a"
+  },
+  "crown-sekersiz-limonata": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "danone-visne-nektari": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "dimes-meyve-suyu": {
+   "dosya": "mig_08054914.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08054914/8054914_1-99696f.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/dimes-100-karisik-meyve-suyu-1-l-p-7ae882"
+  },
+  "exotic-sikma-nar-suyu": {
+   "dosya": "mig_08072665.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08072665/8072665-c8d469.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/exotic-nar-suyu-300-ml-p-7b2dd9"
+  },
+  "harras-huup-festival-elma-seftali-kayisi-suyu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-huup-meyve-adasi-karisik-kirmizi-meyve-su": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-huup-tropikal-tropikal-karisik-meyve-suyu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-nar-suyu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-organik-100-karisik-meyve-ve-sebze-suyu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-organik-100-meyve-suyu-kayisi-elma-seftal": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-organik-100-meyve-suyu-portakal-suyu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-organik-100-meyve-suyu-nar-suyu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-organik-elma-havuc-muz-carkifelek-meyvesi": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-plus-zerdecalli-karisik-meyveli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "juss-visneli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "meysu-portakal-meyveli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "tarim-kredi-karadutlu-limonata": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "activia-shot-elma-yulaf": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "caykur-di-di-soguk-cay-bergamot": {
+   "dosya": "mig_08059527.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059527/8059527-840cb8.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/didi-bergamot-soguk-cay-500-ml-p-7afa87"
+  },
+  "caykur-didi-seftali-aromali-soguk-cay": {
+   "dosya": "mig_08059526.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059526/8059526-ce30d5.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/didi-seftali-soguk-cay-500-ml-p-7afa86"
+  },
+  "didi-limon-aromali-soguk-cay": {
+   "dosya": "mig_08059525.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059525/8059525-0cb19c.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/didi-limon-soguk-cay-500-ml-p-7afa85"
+  },
+  "didi-limon-soguk-cay": {
+   "dosya": "mig_08059525.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059525/8059525-0cb19c.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/didi-limon-soguk-cay-500-ml-p-7afa85"
+  },
+  "didi-limonlu-soguk-cay": {
+   "dosya": "mig_08050853.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08050853/8050853-ad6f11.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/didi-limonlu-soguk-cay-25-l-p-7ad8a5"
+  },
+  "didi-seftuli-aromali-soguk-cay": {
+   "dosya": "mig_08059526.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059526/8059526-ce30d5.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/didi-seftali-soguk-cay-500-ml-p-7afa86"
+  },
+  "fusetea-karpuz-aromali-ice-tea": {
+   "dosya": "mig_08059513.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059513/8059513_1-025ceb.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fuse-tea-karpuz-soguk-cay-pet-1-l-p-7afa79"
+  },
+  "fuse-tea-karpuz-aromali-soguk-cay": {
+   "dosya": "mig_08059513.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059513/8059513_1-025ceb.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fuse-tea-karpuz-soguk-cay-pet-1-l-p-7afa79"
+  },
+  "fuse-tea-kavun-cilek": {
+   "dosya": "mig_08050426.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08050426/08050426_1-ea800e.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/fuse-tea-kavun-cilek-soguk-cay-kutu-330-ml-p-7ad6fa"
+  },
+  "fuseta-fusetea-limon-aromali": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-bergamot-aromali-soguk-cay": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-seftali-aromali-soguk-cay": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "kizilay-limon-aromali-soguk-cay": {
+   "dosya": "kz_soguk_limon.jpg",
+   "url": "https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/3986a5f5-9869-4edd-bd57-5fbbf480fa50/KIZILAY-SOGUK-CAY-LIMON-337X572-PX1.jpeg",
+   "kaynak": "marka",
+   "sayfa": "https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz"
+  },
+  "lipton-ice-tea-lemon": {
+   "dosya": "mig_08059595.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059595/08059595_1-d35a1d.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/lipton-ice-tea-limon-aromali-soguk-cay-pet-15-l-p-7afacb"
+  },
+  "lipton-ice-tea-limon-aromali-soguk-cay-kutu": {
+   "dosya": "mig_08059595.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059595/08059595_1-d35a1d.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/lipton-ice-tea-limon-aromali-soguk-cay-pet-15-l-p-7afacb"
+  },
+  "lipton-ice-tea-zero-sugar": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "tamek-ice-tea-karpuz-cilek-aromali-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "tamek-ice-tea-seftali-aromali-icecek-can": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "teatone-ice-tea-seftali-aromali-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "zuber-ice-tea-limon": {
+   "dosya": "mig_08050469.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08050469/8050469_1-996a0c.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/zuber-limon-aromali-cayli-icecek-250-ml-p-7ad725"
+  },
+  "migros-soguk-kahve-latte": {
+   "dosya": "mig_08038966.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08038966/08038966-401704.png",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/migros-soguk-kahve-latte-250-ml-p-7aaa36"
+  },
+  "migros-soguk-kahve-mocha": {
+   "dosya": "mig_08038967.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08038967/08038967-627c87.png",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/migros-soguk-kahve-mocha-250-ml-p-7aaa37"
+  },
+  "nescafe-xpress-orijinal-soguk-kahve": {
+   "dosya": "mig_08059620.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08059620/08059620_1-a91fd3.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/nescafe-xpress-original-250-ml-p-7afae4"
+  },
+  "starbucks-caffe-latte-soguk-kahve": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-sut-1-litre-yarim-yagli": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "activia-x2-probiyotik-shot-ahududu-hibiskus": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "activia-x2-probiyotik-shot-sade": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "alpro-gerostete-mandel-ohne-zucker": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "dost-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "eker-ananasli-kefir": {
+   "dosya": "mig_11559389.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11559389/11559389_1-8176b7.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/eker-ananasli-kefir-200-ml-p-b061dd"
+  },
+  "eker-ayran": {
+   "dosya": "mig_11552678.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11552678/11552678_1-222ce9.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/eker-ayran-293-ml-p-b047a6"
+  },
+  "eker-ayran-1000-ml": {
+   "dosya": "mig_11552678.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11552678/11552678_1-222ce9.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/eker-ayran-293-ml-p-b047a6"
+  },
+  "eker-ayran-8691316523387": {
+   "dosya": "mig_11552678.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11552678/11552678_1-222ce9.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/eker-ayran-293-ml-p-b047a6"
+  },
+  "eker-seftali-kayisili-kefir": {
+   "dosya": "mig_11559371.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11559371/11559371_1-95a5af.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/eker-seftali-kayisili-kefir-200-ml-p-b061cb"
+  },
+  "harras-2-3-yagli-laktozsuz-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-bademli-icecek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-laktozsuz-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "harras-orman-meyveli-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-ayran": {
+   "dosya": "mig_11550039.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11550039/11550039_1-27e620.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/icim-ayran-2-l-p-b03d57"
+  },
+  "icim-ayran-8692971423227": {
+   "dosya": "mig_11550039.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11550039/11550039_1-27e620.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/icim-ayran-2-l-p-b03d57"
+  },
+  "icim-fit-protein-vanilla-aromali-sut": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-kefir-orman-meyveli": {
+   "dosya": "mig_11551903.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11551903/11551903_1-3b7827.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/icim-orman-meyveli-kefir-1-l-p-b0449f"
+  },
+  "icim-kefir-rahat": {
+   "dosya": "mig_11552685.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11552685/11552685_1-4e95c7.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/icim-rahat-laktozsuz-kefir-1-l-p-b047ad"
+  },
+  "icim-mango-portakal-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-orman-meyveli-kefir": {
+   "dosya": "mig_11551903.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11551903/11551903_1-3b7827.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/icim-orman-meyveli-kefir-1-l-p-b0449f"
+  },
+  "icim-sade-kefir": {
+   "dosya": "mig_11552592.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11552592/11552592_1-c9b692.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/icim-kefir-1-l-p-b04750"
+  },
+  "komagene-ayran": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "mis-ayran": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "mis-cilekli-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "nilky-badem-sutu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "ozerhisar-cam-sise-ayran": {
+   "dosya": "mig_11559515.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11559515/11559515-e66eda.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/ozerhisar-cam-sise-ayran-1-l-p-b0625b"
+  },
+  "pinar-protein-coffee-milk": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "sek-aktif-probiyotik-kefir-orman-meyveli": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "sek-aktif-probiyotik-kefir-seftalili-ve-ananasli": {
+   "dosya": "mig_11012084.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11012084/11012084-18d3b4.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/sek-probiyotik-ananasli-kefir-250ml-p-a807f4"
+  },
+  "sutas-ayran-8690767716188": {
+   "dosya": "mig_46054715.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/46054715/46054715-8a2faf.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/sutas-200-ml-ayran-p-2bebd3b"
+  },
+  "sutas-cikolatali-sut": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "sutas-kaf-kefir": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "tarim-kredi-tam-yagli-ayran": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "torku-nefis-ayran": {
+   "dosya": "mig_11550047.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/11550047/11550047_1-77bdb8.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/torku-ayran-2-l-p-b03d5f"
+  },
+  "yorukoglu-ayran-eksi-lezzet": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "carrefour-donuts-chocolat": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-fit-kakaolu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-fit-protein-kahevli-sut": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-fit-protein-kakaolu-sut": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "pinar-protein-cilek": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "proteinocean-bbq-sos-barbeku-sos-dusuk-sekerli-d": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "proteinocean-sweet-chili-sos-sekersiz-dusuk-kalo": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "danone-triple-zero-proteinli-kakaolu-sut": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "samba-sut-misiri-aromali-misir-cerezi": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "ulker-go-ahead-high-protein-sutlu-cikolatali-ve": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "burn-enerji-icecegi-kutu": {
+   "dosya": "mig_08110040.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08110040/08110040_1-91a1f0.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/burn-enerji-icecegi-kutu-250-ml-p-7bbfd8"
+  },
+  "burn-karisik-meyveli-enerji-icecegi": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "monster-ultra": {
+   "dosya": "mig_08113151.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08113151/08113151_1-96ab4c.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/monster-ultra-sekersiz-enerji-icecegi-kutu-500-ml-p-7bcbff"
+  },
+  "red-bull-blue-edition": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "red-bull-enerji-icecegi": {
+   "dosya": "mig_08110033.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08110033/08110033-9275b6.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/red-bull-enerji-icecegi-355-ml-p-7bbfd1"
+  },
+  "red-bull-peach-edition-enerji": {
+   "dosya": "mig_08110322.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08110322/08110322_1-fb4bad.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/red-bull-peach-edition-enerji-icecegi-250-ml-p-7bc0f2"
+  },
+  "red-bull-red-edition-enerji": {
+   "dosya": "mig_08110068.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08110068/8110068-7a6625.jpg",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/red-bull-red-edition-enerji-icecegi-karpuz-250-ml-p-7bbff4"
+  },
+  "red-bull-sugarfree-pink-edition-ahududu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "red-bull-the-white-edition-enerji": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-strawberry-protein-milk": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "kaanlar-tazelen-whey-protein-icecegi-muzlu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "multipower-when-protein-shake-cookies-cream-flav": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "ancora-orman-perisi": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "chill-litchi-maracuja-sans-alcool": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "doganay-pancar-kvass-cam": {
+   "dosya": "mig_08050488.jpg",
+   "url": "https://images.migrosone.com/sanalmarket/product/08050488/08050488_1-37a630.png",
+   "kaynak": "migros",
+   "sayfa": "https://www.migros.com.tr/doganay-pancar-kvass-cam-750-ml-p-7ad738"
+  },
+  "fresa-extra-karadut-frenk-uzumu": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "granti-organic-pomegranate-juice": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "kizilay-sparkling-water": {
+   "dosya": "kz_afyon.jpg",
+   "url": "https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/797b4af5-129e-4e47-825c-cff5cb6b85ad/afyonsade672x1140.jpeg",
+   "kaynak": "marka",
+   "sayfa": "https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz",
+   "alt": 0.078
+  },
+  "romanella-siesta-lemon": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "sirma-c-limon-aromali": {
+   "dosya": "sr_01_sirmaflavored200_limon_hero_pack.png",
+   "url": "https://www.sirma.com.tr/media/kdzh0tib/01_sirmaflavored200_limon_hero_pack.png",
+   "kaynak": "marka",
+   "sayfa": "https://www.sirma.com.tr/urunler/maden-suyu-ailesi"
+  },
+  "sirma-c-mandalinali": {
+   "dosya": "sr_mandalina.png",
+   "url": "https://www.sirma.com.tr/media/kdsbx0xj/01_sirmaflavored200_mandalina_hero_pack.png",
+   "kaynak": "marka",
+   "sayfa": "https://www.sirma.com.tr/urunler/maden-suyu-ailesi"
+  },
+  "sirma-lemon-mineral-water": {
+   "dosya": "sr_01_sirmaflavored200_limon_hero_pack.png",
+   "url": "https://www.sirma.com.tr/media/kdzh0tib/01_sirmaflavored200_limon_hero_pack.png",
+   "kaynak": "marka",
+   "sayfa": "https://www.sirma.com.tr/urunler/maden-suyu-ailesi"
+  },
+  "tropicana-suc-de-portocale-cu-pulpa": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
+  },
+  "icim-yogurt": {
+   "gorsel": null,
+   "not": "yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı"
   }
  }
 }

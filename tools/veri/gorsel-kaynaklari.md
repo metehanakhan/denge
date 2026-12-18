@@ -3231,10 +3231,10 @@ Toplam 3223 görsel.
 | `img/urun/m46054398.webp` | Kısmet | Kazandibi | https://www.migros.com.tr/kismet-kazandibi-400-g-p-2bebbfe | https://images.migrosone.com/sanalmarket/product/46054398/46054398-3a83b4.jpg |
 
 ## Elle görsel seçimi (18 Aralık 2026, `tools/veri/gorsel-secim.json`, `img/urun/secim/`)
-Kullanıcı: "el gözükmesin, tek ürün gözüken, masa gözükmesin". Su ve maden suyu rafında elde ya da masada çekilmiş kullanıcı
-fotoğrafları, altılı paket ve beyaz zeminli görseller; markanın kendi sitesindeki tek şişe görseliyle (yoksa Migros tek şişe
-görseliyle) değiştirildi, zemini silindi (`tools/urun-secim.py`). Üretici ve market görselleri lisanslı değildir (17-18 Aralık
-kullanıcı kararı); talep hâlinde kaldırılır. Open Food Facts görseli CC BY-SA 3.0.
+Kullanıcı: "el gözükmesin, tek ürün gözüken, masa gözükmesin" (bütün içecekler). Elde ya da masada çekilmiş kullanıcı fotoğrafları,
+çoklu paketler ve zeminli görseller; sırayla markanın kendi sitesindeki, Migros'taki ya da Open Food Facts'teki tek ürün görseliyle
+değiştirildi, zemini silindi (`tools/urun-secim.py`). Hiçbiri yoksa fotoğraf kaldırıldı (çizilmiş ambalaj kartı). Üretici ve market
+görselleri lisanslı değildir (17-18 Aralık kullanıcı kararı); talep hâlinde kaldırılır. Open Food Facts görseli CC BY-SA 3.0.
 
 | Görsel | Kaynak | Sayfa | Görsel adresi |
 |---|---|---|---|
@@ -3271,3 +3271,165 @@ kullanıcı kararı); talep hâlinde kaldırılır. Open Food Facts görseli CC 
 | `img/urun/secim/akmina-dogal-zengin-mineralli-maden-suyu.webp` | Open Food Facts | https://world.openfoodfacts.org/product/8693593002234 | https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/869/359/300/2234/6.jpg |
 | `img/urun/secim/suppy-focus-mango-seftali-aromali-vitaminli-mine.webp` | Migros | https://www.migros.com.tr/suppy-focus-mango-seftali-aromali-vitaminli-mineralli-icecek-414-ml-p-7b0075 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |
 | `img/urun/secim/suppy-reload-limon-lime-aromali-vitamin-minerall.webp` | Migros | https://www.migros.com.tr/suppy-reload-limon-lime-aromali-vitamin-mineralli-icecek-414-ml-p-7b0074 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |
+| (kaldırıldı) `avsar-greyfurt-ve-yaban-mersini-aromali-gazoz` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `avsar-nane-limon-cool-lime-aromali-gazli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `beyoglu-gazozu-beyoglu-limon-gazozu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `beyoglu-gazozu-beyoglu-reyhan-ve-gul-aromali-gaz` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/beypazari-gazoz.webp` | Migros | https://www.migros.com.tr/beypazari-tekli-soda-200-ml-cam-sise-p-7ab107 | https://images.migrosone.com/sanalmarket/product/08040711/beypazari-tekli-soda-0-2-l-cam-sise-5fe67d.jpg |
+| `img/urun/secim/coca-cola-cam-sise.webp` | Migros | https://www.migros.com.tr/coca-cola-cam-200-ml-p-7a3fdc | https://images.migrosone.com/sanalmarket/product/08011740/8011740_1-f11b07.jpg |
+| `img/urun/secim/coca-cola-coca.webp` | Migros | https://www.migros.com.tr/coca-cola-cam-200-ml-p-7a3fdc | https://images.migrosone.com/sanalmarket/product/08011740/8011740_1-f11b07.jpg |
+| `img/urun/secim/coca-cola-fanta-portakal-aromali-kutu.webp` | Migros | https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc | https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg |
+| `img/urun/secim/coca-cola-kutu.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/coca-cola | https://www.coca-cola.com/content/dam/onexp/tr/tr/coca-cola-single-page/tr_coca-cola_prod_coca-cola-orijinal-tat_750x750.jpg |
+| `img/urun/secim/coca-cola-zero-sugar-cam-sise.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/coca-cola | https://www.coca-cola.com/content/dam/onexp/tr/tr/coca-cola-single-page/tr_coca-cola_prod_coca-cola-zero-sugar_750x750.jpg |
+| `img/urun/secim/coca-cola-zero-sugar-kutu.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/coca-cola | https://www.coca-cola.com/content/dam/onexp/tr/tr/coca-cola-single-page/tr_coca-cola_prod_coca-cola-zero-sugar_750x750.jpg |
+| (kaldırıldı) `crown-cola` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/camlica-gazoz.webp` | Migros | https://www.migros.com.tr/camlica-gazoz-15-l-p-7a9c48 | https://images.migrosone.com/sanalmarket/product/08035400/08035400_1-6f7fb8.jpg |
+| `img/urun/secim/camlica-portakal-aromali-gazoz.webp` | Migros | https://www.migros.com.tr/camlica-portakal-aromali-gazoz-1-l-p-7aaa4a | https://images.migrosone.com/sanalmarket/product/08038986/08038986-9a4533.jpg |
+| `img/urun/secim/damla-minera-cilek-ve-karpuz-aromali-gazli-icece.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/damla-minera | https://www.coca-cola.com/content/dam/onexp/tr/tr/product-images/damla-minera/tr_damla-minera-karpuz-cilek_750x750.jpg |
+| `img/urun/secim/fanta.webp` | Migros | https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc | https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg |
+| `img/urun/secim/fanta-c.webp` | Migros | https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc | https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg |
+| `img/urun/secim/fanta-kutu.webp` | Migros | https://www.migros.com.tr/fanta-kutu-250-ml-p-7a3cfc | https://images.migrosone.com/sanalmarket/product/08011004/8011004_1-5d17cf.jpg |
+| `img/urun/secim/fanta-portakal.webp` | Migros | https://www.migros.com.tr/fanta-portakal-aromali-pet-25-l-p-7a6aa2 | https://images.migrosone.com/sanalmarket/product/08022690/8022690_1-dd3cdd.jpg |
+| `img/urun/secim/frutti-elma.webp` | Migros | https://www.migros.com.tr/uludag-frutti-elma-aromali-mineralli-gazli-icecek-200-ml-p-7ac079 | https://images.migrosone.com/sanalmarket/product/08044665/8044665_1-d16cbe.jpg |
+| `img/urun/secim/frutti-limon.webp` | Migros | https://www.migros.com.tr/uludag-frutti-limon-aromali-mineralli-gazli-icecek-200-ml-p-7ac07c | https://images.migrosone.com/sanalmarket/product/08044668/8044668_1-10eb21.jpg |
+| (kaldırıldı) `frutti-uludag-c-max-vitaminli` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `frutti-uludag-karpuz-cilek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/izmit-gazozu-frambuaz-aromali-gazli-icecek.webp` | Migros | https://www.migros.com.tr/izmit-gazozu-frambuaz-aromali-gazli-icecek-250-ml-p-7a87f0 | https://images.migrosone.com/sanalmarket/product/08030192/08030192_1-fc38dc.jpg |
+| `img/urun/secim/izmit-gazozu-karadut.webp` | Migros | https://www.migros.com.tr/izmit-gazozu-karadut-250-ml-p-7a87f5 | https://images.migrosone.com/sanalmarket/product/08030197/08030197_1-1eb760.jpg |
+| `img/urun/secim/izmit-gazozu-mandalina.webp` | Migros | https://www.migros.com.tr/izmit-gazozu-mandalina-250-ml-p-7a87fc | https://images.migrosone.com/sanalmarket/product/08030204/08030204_1-e8b08e.jpg |
+| `img/urun/secim/kizilay-plus-yesil-elma-ve-erik-aromali-gazli-ic.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/c0d6b197-0065-4e75-a29e-0d5f669d253a/337x572px04.jpeg |
+| `img/urun/secim/pepsi-kutu.webp` | Migros | https://www.migros.com.tr/pepsi-kola-25-l-p-7a3fb4 | https://images.migrosone.com/sanalmarket/product/08011700/08011700_1-802afc.jpg |
+| (kaldırıldı) `pepsi-max-rasberry` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/pepsi-zero-sugar.webp` | Migros | https://www.migros.com.tr/pepsi-zero-sugar-kola-15-l-p-7a3d02 | https://images.migrosone.com/sanalmarket/product/08011010/08011010_1-291140.jpg |
+| `img/urun/secim/pepsico-yedigun.webp` | Migros | https://www.migros.com.tr/yedigun-kutu-330-ml-p-7a608c | https://images.migrosone.com/sanalmarket/product/08020108/08020108_1-621590.jpg |
+| (kaldırıldı) `saka-c-vitaminli-limon-aromali-gazli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `sariyer-sekersiz-kola` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/sprite-kutu.webp` | Migros | https://www.migros.com.tr/sprite-kutu-250-ml-p-7a879e | https://images.migrosone.com/sanalmarket/product/08030110/8030110_1-d68ac3.jpg |
+| `img/urun/secim/uludag-efsane-gazoz.webp` | Migros | https://www.migros.com.tr/uludag-efsane-gazoz-25-l-p-7a9cad | https://images.migrosone.com/sanalmarket/product/08035501/8035501_1-1ae15c.jpg |
+| `img/urun/secim/uludag-efsane-sekersiz-cam.webp` | Migros | https://www.migros.com.tr/uludag-efsane-sekersiz-gazoz-1-l-p-7a9b4f | https://images.migrosone.com/sanalmarket/product/08035151/8035151_1-2cd6ca.png |
+| (kaldırıldı) `uludag-frutti-ahududu-aromali-gazli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/uludag-frutti-karadut-frenk-uzumu-aromali-gazli.webp` | Migros | https://www.migros.com.tr/uludag-frutti-karadut-frenk-uzumu-200-ml-p-7ac058 | https://images.migrosone.com/sanalmarket/product/08044632/8044632_1-a6caf5.jpg |
+| (kaldırıldı) `uludag-frutti-mango-ananas-aromali-gazli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/uludag-furutti-extra-armutlu.webp` | Migros | https://www.migros.com.tr/uludag-frutti-extra-armut-250-ml-p-7ab0ed | https://images.migrosone.com/sanalmarket/product/08040685/8040685_1-f13d2a.jpg |
+| `img/urun/secim/uludag-meyvelim-greyfurt-suyu.webp` | Migros | https://www.migros.com.tr/uludag-meyvelim-greyfurt-1-l-p-7afd12 | https://images.migrosone.com/sanalmarket/product/08060178/8060178_1-9132e9.png |
+| `img/urun/secim/uludag-portakalli.webp` | Migros | https://www.migros.com.tr/uludag-efsane-portakal-pet-1-l-p-7a67fa | https://images.migrosone.com/sanalmarket/product/08022010/8022010_1-82c944.jpg |
+| (kaldırıldı) `yedigun-karisik-meyve-aromali-gazoz` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/yedigun-portakal-meyveli-gazoz.webp` | Migros | https://www.migros.com.tr/yedigun-portakal-25-l-p-7a6aac | https://images.migrosone.com/sanalmarket/product/08022700/08022700_1-62534e.jpg |
+| (kaldırıldı) `a101-bi-portakal` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/cappy-atom.webp` | Migros | https://www.migros.com.tr/cappy-atom-1-l-p-7ae984 | https://images.migrosone.com/sanalmarket/product/08055172/8055172_1-634c58.jpg |
+| (kaldırıldı) `cappy-jus-de-pomme` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/cappy-karisik-meyve.webp` | Migros | https://www.migros.com.tr/cappy-karisik-meyve-nektari-cam-sise-250-ml-p-7ae767 | https://images.migrosone.com/sanalmarket/product/08054631/8054631_1-eb2529.jpg |
+| (kaldırıldı) `cappy-orage-juice` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/cappy-visne.webp` | Migros | https://www.migros.com.tr/cappy-visne-nektari-cam-sise-250-ml-p-7ae76a | https://images.migrosone.com/sanalmarket/product/08054634/8054634_1-c8c0a7.jpg |
+| (kaldırıldı) `crown-sekersiz-limonata` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `danone-visne-nektari` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/dimes-meyve-suyu.webp` | Migros | https://www.migros.com.tr/dimes-100-karisik-meyve-suyu-1-l-p-7ae882 | https://images.migrosone.com/sanalmarket/product/08054914/8054914_1-99696f.jpg |
+| `img/urun/secim/exotic-sikma-nar-suyu.webp` | Migros | https://www.migros.com.tr/exotic-nar-suyu-300-ml-p-7b2dd9 | https://images.migrosone.com/sanalmarket/product/08072665/8072665-c8d469.jpg |
+| (kaldırıldı) `harras-huup-festival-elma-seftali-kayisi-suyu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-huup-meyve-adasi-karisik-kirmizi-meyve-su` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-huup-tropikal-tropikal-karisik-meyve-suyu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-nar-suyu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-organik-100-karisik-meyve-ve-sebze-suyu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-organik-100-meyve-suyu-kayisi-elma-seftal` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-organik-100-meyve-suyu-portakal-suyu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-organik-100-meyve-suyu-nar-suyu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-organik-elma-havuc-muz-carkifelek-meyvesi` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-plus-zerdecalli-karisik-meyveli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `juss-visneli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `meysu-portakal-meyveli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `tarim-kredi-karadutlu-limonata` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `activia-shot-elma-yulaf` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/caykur-di-di-soguk-cay-bergamot.webp` | Migros | https://www.migros.com.tr/didi-bergamot-soguk-cay-500-ml-p-7afa87 | https://images.migrosone.com/sanalmarket/product/08059527/8059527-840cb8.jpg |
+| `img/urun/secim/caykur-didi-seftali-aromali-soguk-cay.webp` | Migros | https://www.migros.com.tr/didi-seftali-soguk-cay-500-ml-p-7afa86 | https://images.migrosone.com/sanalmarket/product/08059526/8059526-ce30d5.jpg |
+| `img/urun/secim/didi-limon-aromali-soguk-cay.webp` | Migros | https://www.migros.com.tr/didi-limon-soguk-cay-500-ml-p-7afa85 | https://images.migrosone.com/sanalmarket/product/08059525/8059525-0cb19c.jpg |
+| `img/urun/secim/didi-limon-soguk-cay.webp` | Migros | https://www.migros.com.tr/didi-limon-soguk-cay-500-ml-p-7afa85 | https://images.migrosone.com/sanalmarket/product/08059525/8059525-0cb19c.jpg |
+| `img/urun/secim/didi-limonlu-soguk-cay.webp` | Migros | https://www.migros.com.tr/didi-limonlu-soguk-cay-25-l-p-7ad8a5 | https://images.migrosone.com/sanalmarket/product/08050853/8050853-ad6f11.jpg |
+| `img/urun/secim/didi-seftuli-aromali-soguk-cay.webp` | Migros | https://www.migros.com.tr/didi-seftali-soguk-cay-500-ml-p-7afa86 | https://images.migrosone.com/sanalmarket/product/08059526/8059526-ce30d5.jpg |
+| `img/urun/secim/fusetea-karpuz-aromali-ice-tea.webp` | Migros | https://www.migros.com.tr/fuse-tea-karpuz-soguk-cay-pet-1-l-p-7afa79 | https://images.migrosone.com/sanalmarket/product/08059513/8059513_1-025ceb.jpg |
+| `img/urun/secim/fuse-tea-karpuz-aromali-soguk-cay.webp` | Migros | https://www.migros.com.tr/fuse-tea-karpuz-soguk-cay-pet-1-l-p-7afa79 | https://images.migrosone.com/sanalmarket/product/08059513/8059513_1-025ceb.jpg |
+| `img/urun/secim/fuse-tea-kavun-cilek.webp` | Migros | https://www.migros.com.tr/fuse-tea-kavun-cilek-soguk-cay-kutu-330-ml-p-7ad6fa | https://images.migrosone.com/sanalmarket/product/08050426/08050426_1-ea800e.jpg |
+| (kaldırıldı) `fuseta-fusetea-limon-aromali` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-bergamot-aromali-soguk-cay` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-seftali-aromali-soguk-cay` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/kizilay-limon-aromali-soguk-cay.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/3986a5f5-9869-4edd-bd57-5fbbf480fa50/KIZILAY-SOGUK-CAY-LIMON-337X572-PX1.jpeg |
+| `img/urun/secim/lipton-ice-tea-lemon.webp` | Migros | https://www.migros.com.tr/lipton-ice-tea-limon-aromali-soguk-cay-pet-15-l-p-7afacb | https://images.migrosone.com/sanalmarket/product/08059595/08059595_1-d35a1d.jpg |
+| `img/urun/secim/lipton-ice-tea-limon-aromali-soguk-cay-kutu.webp` | Migros | https://www.migros.com.tr/lipton-ice-tea-limon-aromali-soguk-cay-pet-15-l-p-7afacb | https://images.migrosone.com/sanalmarket/product/08059595/08059595_1-d35a1d.jpg |
+| (kaldırıldı) `lipton-ice-tea-zero-sugar` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `tamek-ice-tea-karpuz-cilek-aromali-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `tamek-ice-tea-seftali-aromali-icecek-can` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `teatone-ice-tea-seftali-aromali-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/zuber-ice-tea-limon.webp` | Migros | https://www.migros.com.tr/zuber-limon-aromali-cayli-icecek-250-ml-p-7ad725 | https://images.migrosone.com/sanalmarket/product/08050469/8050469_1-996a0c.jpg |
+| `img/urun/secim/migros-soguk-kahve-latte.webp` | Migros | https://www.migros.com.tr/migros-soguk-kahve-latte-250-ml-p-7aaa36 | https://images.migrosone.com/sanalmarket/product/08038966/08038966-401704.png |
+| `img/urun/secim/migros-soguk-kahve-mocha.webp` | Migros | https://www.migros.com.tr/migros-soguk-kahve-mocha-250-ml-p-7aaa37 | https://images.migrosone.com/sanalmarket/product/08038967/08038967-627c87.png |
+| `img/urun/secim/nescafe-xpress-orijinal-soguk-kahve.webp` | Migros | https://www.migros.com.tr/nescafe-xpress-original-250-ml-p-7afae4 | https://images.migrosone.com/sanalmarket/product/08059620/08059620_1-a91fd3.jpg |
+| (kaldırıldı) `starbucks-caffe-latte-soguk-kahve` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `icim-sut-1-litre-yarim-yagli` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `activia-x2-probiyotik-shot-ahududu-hibiskus` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `activia-x2-probiyotik-shot-sade` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `alpro-gerostete-mandel-ohne-zucker` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `dost-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/eker-ananasli-kefir.webp` | Migros | https://www.migros.com.tr/eker-ananasli-kefir-200-ml-p-b061dd | https://images.migrosone.com/sanalmarket/product/11559389/11559389_1-8176b7.jpg |
+| `img/urun/secim/eker-ayran.webp` | Migros | https://www.migros.com.tr/eker-ayran-293-ml-p-b047a6 | https://images.migrosone.com/sanalmarket/product/11552678/11552678_1-222ce9.jpg |
+| `img/urun/secim/eker-ayran-1000-ml.webp` | Migros | https://www.migros.com.tr/eker-ayran-293-ml-p-b047a6 | https://images.migrosone.com/sanalmarket/product/11552678/11552678_1-222ce9.jpg |
+| `img/urun/secim/eker-ayran-8691316523387.webp` | Migros | https://www.migros.com.tr/eker-ayran-293-ml-p-b047a6 | https://images.migrosone.com/sanalmarket/product/11552678/11552678_1-222ce9.jpg |
+| `img/urun/secim/eker-seftali-kayisili-kefir.webp` | Migros | https://www.migros.com.tr/eker-seftali-kayisili-kefir-200-ml-p-b061cb | https://images.migrosone.com/sanalmarket/product/11559371/11559371_1-95a5af.jpg |
+| (kaldırıldı) `harras-2-3-yagli-laktozsuz-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-bademli-icecek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-laktozsuz-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `harras-orman-meyveli-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/icim-ayran.webp` | Migros | https://www.migros.com.tr/icim-ayran-2-l-p-b03d57 | https://images.migrosone.com/sanalmarket/product/11550039/11550039_1-27e620.jpg |
+| `img/urun/secim/icim-ayran-8692971423227.webp` | Migros | https://www.migros.com.tr/icim-ayran-2-l-p-b03d57 | https://images.migrosone.com/sanalmarket/product/11550039/11550039_1-27e620.jpg |
+| (kaldırıldı) `icim-fit-protein-vanilla-aromali-sut` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/icim-kefir-orman-meyveli.webp` | Migros | https://www.migros.com.tr/icim-orman-meyveli-kefir-1-l-p-b0449f | https://images.migrosone.com/sanalmarket/product/11551903/11551903_1-3b7827.jpg |
+| `img/urun/secim/icim-kefir-rahat.webp` | Migros | https://www.migros.com.tr/icim-rahat-laktozsuz-kefir-1-l-p-b047ad | https://images.migrosone.com/sanalmarket/product/11552685/11552685_1-4e95c7.jpg |
+| (kaldırıldı) `icim-mango-portakal-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/icim-orman-meyveli-kefir.webp` | Migros | https://www.migros.com.tr/icim-orman-meyveli-kefir-1-l-p-b0449f | https://images.migrosone.com/sanalmarket/product/11551903/11551903_1-3b7827.jpg |
+| `img/urun/secim/icim-sade-kefir.webp` | Migros | https://www.migros.com.tr/icim-kefir-1-l-p-b04750 | https://images.migrosone.com/sanalmarket/product/11552592/11552592_1-c9b692.jpg |
+| (kaldırıldı) `komagene-ayran` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `mis-ayran` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `mis-cilekli-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `nilky-badem-sutu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/ozerhisar-cam-sise-ayran.webp` | Migros | https://www.migros.com.tr/ozerhisar-cam-sise-ayran-1-l-p-b0625b | https://images.migrosone.com/sanalmarket/product/11559515/11559515-e66eda.jpg |
+| (kaldırıldı) `pinar-protein-coffee-milk` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `sek-aktif-probiyotik-kefir-orman-meyveli` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/sek-aktif-probiyotik-kefir-seftalili-ve-ananasli.webp` | Migros | https://www.migros.com.tr/sek-probiyotik-ananasli-kefir-250ml-p-a807f4 | https://images.migrosone.com/sanalmarket/product/11012084/11012084-18d3b4.jpg |
+| `img/urun/secim/sutas-ayran-8690767716188.webp` | Migros | https://www.migros.com.tr/sutas-200-ml-ayran-p-2bebd3b | https://images.migrosone.com/sanalmarket/product/46054715/46054715-8a2faf.jpg |
+| (kaldırıldı) `sutas-cikolatali-sut` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `sutas-kaf-kefir` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `tarim-kredi-tam-yagli-ayran` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/torku-nefis-ayran.webp` | Migros | https://www.migros.com.tr/torku-ayran-2-l-p-b03d5f | https://images.migrosone.com/sanalmarket/product/11550047/11550047_1-77bdb8.jpg |
+| (kaldırıldı) `yorukoglu-ayran-eksi-lezzet` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `carrefour-donuts-chocolat` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `icim-fit-kakaolu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `icim-fit-protein-kahevli-sut` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `icim-fit-protein-kakaolu-sut` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `pinar-protein-cilek` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `proteinocean-bbq-sos-barbeku-sos-dusuk-sekerli-d` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `proteinocean-sweet-chili-sos-sekersiz-dusuk-kalo` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `danone-triple-zero-proteinli-kakaolu-sut` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `samba-sut-misiri-aromali-misir-cerezi` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `ulker-go-ahead-high-protein-sutlu-cikolatali-ve` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/burn-enerji-icecegi-kutu.webp` | Migros | https://www.migros.com.tr/burn-enerji-icecegi-kutu-250-ml-p-7bbfd8 | https://images.migrosone.com/sanalmarket/product/08110040/08110040_1-91a1f0.jpg |
+| (kaldırıldı) `burn-karisik-meyveli-enerji-icecegi` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/monster-ultra.webp` | Migros | https://www.migros.com.tr/monster-ultra-sekersiz-enerji-icecegi-kutu-500-ml-p-7bcbff | https://images.migrosone.com/sanalmarket/product/08113151/08113151_1-96ab4c.jpg |
+| (kaldırıldı) `red-bull-blue-edition` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/red-bull-enerji-icecegi.webp` | Migros | https://www.migros.com.tr/red-bull-enerji-icecegi-355-ml-p-7bbfd1 | https://images.migrosone.com/sanalmarket/product/08110033/08110033-9275b6.jpg |
+| `img/urun/secim/red-bull-peach-edition-enerji.webp` | Migros | https://www.migros.com.tr/red-bull-peach-edition-enerji-icecegi-250-ml-p-7bc0f2 | https://images.migrosone.com/sanalmarket/product/08110322/08110322_1-fb4bad.jpg |
+| `img/urun/secim/red-bull-red-edition-enerji.webp` | Migros | https://www.migros.com.tr/red-bull-red-edition-enerji-icecegi-karpuz-250-ml-p-7bbff4 | https://images.migrosone.com/sanalmarket/product/08110068/8110068-7a6625.jpg |
+| (kaldırıldı) `red-bull-sugarfree-pink-edition-ahududu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `red-bull-the-white-edition-enerji` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `icim-strawberry-protein-milk` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `kaanlar-tazelen-whey-protein-icecegi-muzlu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `multipower-when-protein-shake-cookies-cream-flav` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `ancora-orman-perisi` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `chill-litchi-maracuja-sans-alcool` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/doganay-pancar-kvass-cam.webp` | Migros | https://www.migros.com.tr/doganay-pancar-kvass-cam-750-ml-p-7ad738 | https://images.migrosone.com/sanalmarket/product/08050488/08050488_1-37a630.png |
+| (kaldırıldı) `fresa-extra-karadut-frenk-uzumu` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `granti-organic-pomegranate-juice` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/kizilay-sparkling-water.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/797b4af5-129e-4e47-825c-cff5cb6b85ad/afyonsade672x1140.jpeg |
+| (kaldırıldı) `romanella-siesta-lemon` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| `img/urun/secim/sirma-c-limon-aromali.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/kdzh0tib/01_sirmaflavored200_limon_hero_pack.png |
+| `img/urun/secim/sirma-c-mandalinali.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/kdsbx0xj/01_sirmaflavored200_mandalina_hero_pack.png |
+| `img/urun/secim/sirma-lemon-mineral-water.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/kdzh0tib/01_sirmaflavored200_limon_hero_pack.png |
+| (kaldırıldı) `tropicana-suc-de-portocale-cu-pulpa` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
+| (kaldırıldı) `icim-yogurt` | — | yalnız elde, masada ya da çoklu pakette görsel var; marka sitesinde ve Migros'ta tek ürün görseli yok: ambalaj kartı | — |
