@@ -74,6 +74,6 @@ test('kategori ağacı: her yeni kayıt bir birincil rafta; meyve meyvede, zinci
     if (f.marka) assert.equal(y.ust, 'kafe', f.id);
   }
   assert.equal(ag.yer.get('kuru-mango').alt, 'kuru');
-  assert.equal(ag.yer.get('dondurma-cilekli').alt, 'dondurma');
+  assert.equal(ag.yer.get('dondurma-cilekli').ust, 'dondurma'); // 1.20.1: dondurma kendi kutucuğunda
   assert.equal(ag.yer.get('cheesecake-fistikli').alt, 'pasta');
 });

@@ -134,7 +134,7 @@ function denetim(y, ad, b) {
   if (ust === 'tahil' && (alt === 'diger' || alt === 'un') && MAKARNA.test(ad)) return { ust, alt: 'makarna' };
   if (ust === 'tahil' && alt === 'diger' && /baldo|osmancık|basmati|jasmine|pilavlık|karabuğday/.test(ad)) return { ust, alt: 'pirinc' };
   if (ust === 'diger' && alt === 'salca' && /\bton\b|tuna|somon|sardalya|uskumru/.test(ad)) return { ust, alt: 'konserve' };
-  if (/peynirli|ıspanaklı|patatesli/.test(ad) && /poğaça|çöre[kğ]|simit|açma/.test(ad)) return { ust: 'ekmek', alt: 'simit' };
+  if (ust !== 'kafe' && /peynirli|ıspanaklı|patatesli/.test(ad) && /poğaça|çöre[kğ]|simit|açma/.test(ad)) return { ust: 'ekmek', alt: 'simit' };
   if (ust === 'kahvalti' && /çöre[kğ]|poğaça|simit/.test(ad)) return { ust: 'ekmek', alt: 'simit' };
   if (ust === 'ekmek' && /bruschette|cracker|kraker|chips|cips/.test(ad)) return { ust: 'atistirmalik', alt: 'cips' };
   if (ust === 'atistirmalik' && (alt === 'diger' || alt === 'kuruyemis') && /gün kurusu|kuru (kayısı|erik|incir|üzüm|dut|mango)|kurutulmuş/.test(ad)) return { ust: 'meyve', alt: 'kuru' };
