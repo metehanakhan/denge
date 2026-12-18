@@ -47,6 +47,14 @@ Ek: `ispanakli-yumurta` ve `ispanakli-yumurta-tava` katalog kayıtları da yeni 
 - `sahanda-yumurta` ve `yulaf-lapasi` dosyalarında tabak kaynak fotoğrafta kadraj dışına taşıyor; daire yeniden ayarlanmalı (`tools/gorsel-ayar.json`).
 - Katalog penceresiyle çakışma: `js/yemekGorsel.js` içindeki `120/tatli-meyve` bloğundan satırlar silindi; birleştirmede bu blok değiştiyse dikkat.
 
+## Test sonuçları (18 Aralık)
+
+- `node --test` (tarayıcı testleri hariç): 1128 testten 1127'si geçti. Kalan `mebra-urun.test.mjs` 580 sn'de zaman aşımına uğruyor; main'de (4b6e888b) de aynı biçimde takılıyor, bu dala özgü değil.
+- `dil.test.mjs`: geçti (yukarıdaki koşunun içinde).
+- `hikaye-tasma --hizli`: sorun yok (1770 kart).
+- `tasma-denetimi --hizli`: taşma yok (74 yer).
+- `duman-testi`: iki koşuda 23–25 madde geçti; düşen maddeler koşudan koşuya değişti (açılış süresi, K7, haftalık kontrol, hikâye kartları). Aynı test main'de (4b6e888b) de "haftalık kontrol" ve "hikâye kartları"nda düştü; makine başka oturumlarla yüklüydü. Ayrı ve tam denetimler (taşma, hikâye) temiz.
+
 ## Uyumsuz kayıtlar (160)
 
 | Kaynak | Ad | Önceki görsel | Sonra |
