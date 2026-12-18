@@ -12,6 +12,7 @@ satir, tablo = [], []
 _g = open(os.path.join(KOK, 'js', 'yemekGorsel.js'), encoding='utf-8').read()
 _b, _s = '  // Ürün seti (otomatik: tools/urun-kayit.py)\n', '  // Ürün seti sonu\n'
 _disari = _g[:_g.index(_b)] + _g[_g.index(_s) + len(_s):] if _b in _g else _g
+_y0 = _disari.index('export const YEMEK_GORSELLERI'); _disari = _disari[_y0:_disari.index('\n};\n', _y0)]  # yalnız YEMEK_GORSELLERI (TARIF_GORSELLERI değil)
 _k = open(os.path.join(KOK, 'docs', 'gorsel', 'KAYNAKLAR.md'), encoding='utf-8').read()
 _tb = '## Ürün seti (tek ürünler)'
 if _tb in _k:

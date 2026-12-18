@@ -148,6 +148,7 @@ const TEMSILI = {
 // yoksa ya da görsel adla çelişiyorsa yukarıdaki yollardan gelen görsel kullanılmaz. Değer: adla birebir uyan görsel,
 // null: görsel yok (renkli harf kutusu).
 const GORSEL_DUZELT = {
+  'h:cilbir-hafif': 'cilbir',
   'h:cilekli-kefir': null,
   'h:elmali-yogurt': null,
   'h:firin-somon': null,
@@ -157,11 +158,11 @@ const GORSEL_DUZELT = {
   'h:karnabahar-nohut': null,
   'h:kefir-badem': null,
   'h:leblebi-mandalina': null,
-  'h:peynirli-ekmek': null,
+  'h:peynirli-ekmek': 'tarif-peynirli-ekmek',
   'h:sebzeli-omlet': null,
   'h:semizotu': null,
   'h:suzme-cevizli': null,
-  'h:suzme-kase': null,
+  'h:suzme-kase': 'tarif-suzme-kase',
   'h:tavuk-sote': null,
   'h:tavuklu-bulgur': null,
   'h:yulaf-lapasi': 'yulaf-muzlu-cevizli',
