@@ -8,6 +8,17 @@ foods = open(os.path.join(KOK, 'js', 'foods.js'), encoding='utf-8').read()
 ad = dict(re.findall(r'\{ id: "([^"]+)", ad: "([^"]+)"', foods))
 q = lambda x: x.replace('\\', '\\\\').replace("'", "\\'")
 satir, tablo = [], []
+# Ayarda olup kaydı bloğun DIŞINDA elle tutulanlar (ör. 1.20.0 meyve ve tatlı bloğu) bloğa ve tabloya ikinci kez yazılmaz.
+_g = open(os.path.join(KOK, 'js', 'yemekGorsel.js'), encoding='utf-8').read()
+_b, _s = '  // Ürün seti (otomatik: tools/urun-kayit.py)\n', '  // Ürün seti sonu\n'
+_disari = _g[:_g.index(_b)] + _g[_g.index(_s) + len(_s):] if _b in _g else _g
+_k = open(os.path.join(KOK, 'docs', 'gorsel', 'KAYNAKLAR.md'), encoding='utf-8').read()
+_tb = '## Ürün seti (tek ürünler)'
+if _tb in _k:
+    _i = _k.index(_tb); _j = _k.index('\n## ', _i + 3) + 1; _k = _k[:_i] + _k[_j:]
+def disarida(i):
+    return bool(re.search(r"^  (?:'%s'|%s): \{" % (re.escape(i), re.escape(i)), _disari, re.M)) or f'`img/yemek/{i}.webp`' in _k
+ayar = [u for u in ayar if not disarida(u['id'])]
 for u in ayar:
     k = dict(malz[u['malzeme']], **{'id': u['id']}) if u.get('malzeme') else u
     alt = u.get('alt') or f"{ad[u['id']]}, tek ürün"
