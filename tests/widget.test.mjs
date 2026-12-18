@@ -147,10 +147,10 @@ test('yerli kaynaklar: Java kimlikleri ve metinler yerleşimlerde ve metin dosya
   for (const [, ad] of kod.matchAll(/R\.string\.(\w+)/g)) assert.ok(metin.includes(`name="${ad}"`), `R.string.${ad} yok`);
   for (const [, ad] of kod.matchAll(/R\.layout\.(\w+)/g)) assert.ok(readdirSync(join(res, 'layout')).includes(`${ad}.xml`), `R.layout.${ad} yok`);
   for (const f of readdirSync(java)) assert.match(readFileSync(join(java, f), 'utf8'), /^package io\.github\.denge\.saglik;/, f);
-  // Hızlı ekle saatleri js/yemekSec.js ogunTahmin ile aynı
-  const ys = oku('js/yemekSec.js');
-  for (const [o, a, b] of [['kahvalti', 5, 11], ['ogle', 11, 16], ['aksam', 18, 22]]) {
-    assert.ok(ys.includes(`h >= ${a} && h < ${b}) return '${o}'`), `yemekSec ${o}`);
+  // Hızlı ekle saatleri uygulamanınkiyle aynı: js/yemekSec.js ogunTahmin, js/store.js OGUNLER saatlerini kullanır (1.20: akşam 17–23)
+  const st = oku('js/store.js');
+  for (const [o, a, b] of [['kahvalti', 5, 11], ['ogle', 11, 16], ['aksam', 17, 23]]) {
+    assert.match(st, new RegExp(`id: '${o}'.*saat: \\[${a}, ${b}\\]`), `store.js OGUNLER ${o}`);
     assert.ok(kod.includes(`saat >= ${a} && saat < ${b}) return "${o}"`), `widget ${o}`);
   }
 });

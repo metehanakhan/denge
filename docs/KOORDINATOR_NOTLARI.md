@@ -2609,6 +2609,7 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
 - Ayrıntı ve sayılar: `docs/ara-notlar/120-tatli-meyve.md`.
 - 56 yeni Wikimedia Commons fotoğrafı mevcut tek ürün setinin dilinde. İki temada pafta: `docs/tasarim/onay/tatli-meyve-gorseller-{acik,koyu}.jpg`.
 - Yayın bekliyor: push, etiket ve APK yok.
+
 ### 120/hareket — ONAY BEKLİYOR (18 Aralık gecesi)
 Dal `120/hareket` (main = v1.19.0). Yayın yok. Ayrıntı: `docs/ara-notlar/120-hareket.md`; şeritler
 `docs/tasarim/onay/120-hareket/` (önce / sonra, gece / gün, 6 kare, gerçek zamanlı ekran yayınından).
@@ -2630,6 +2631,7 @@ Dal `120/hareket` (main = v1.19.0). Yayın yok. Ayrıntı: `docs/ara-notlar/120-
   balona yaylı uçar, ışık hedefi açar, Geri / İleri / Bitir, Esc, odak balonda. "Bana göster" çipini diğer pencere bağlar.
 - **Kapılar:** top denetimi 216/0, duman 28/28, taşma yok (74 yer), birim (mebra*, dil, tanımsız, tur) yalnız tarihe bağlı eski bir test düşer.
 - **Onay istenen:** tur balonu ve ışığı (yeni görsel öğe), sekme geçişindeki bulanıklık, sevinç sıçraması.
+
 ### 120/widget — ONAY BEKLİYOR
 
 - **Dal:** `120/widget` (main = v1.19.0 üzerinden). **Yayın yok:** push, etiket, sürüm ve APK yapılmadı; keystore'a dokunulmadı.
@@ -2655,6 +2657,7 @@ Dal `120/hareket` (main = v1.19.0). Yayın yok. Ayrıntı: `docs/ara-notlar/120-
   dinamik renk, gündüz ve gece; ana ekran, kilo eğilimi, "ana ekrana ekle" penceresindeki önizleme, Mebran notundan açılan
   sohbet).
 - **Ayrıntı ve derleme sonucu:** `docs/ara-notlar/120-widget.md`.
+
 ### Diyetisyen denetimi — ONAY BEKLİYOR (17 Aralık; dal `claude/diyetisyen-denetim-52358d`, v1.19.0 üstünde; push / etiket / APK / sürüm yok)
 
 Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (gece ve gün), 412 px:
@@ -2728,3 +2731,42 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
 - **Birleştirme notu:** `js/menuler.js`, `js/calc.js`, `js/views/kurulum.js`, `js/views/ogunler.js`, `js/ilerlemeSekme.js`,
   `css/app.css`, `sw.js` ve `js/demo.js` yemek kataloğu oturumuyla çakışabilir. Yeni dosyalar: `js/beslenmeKalite.js`,
   `js/uykuTarti.js`. Ayrıntı ve o oturum için menü bulguları: ortak notlar klasöründeki `diyetisyen-denetim.md`.
+
+### 1.20.0 birleşimi — dal `on/1.20` (18 Aralık; main = v1.19.0'dan; push, etiket ve APK yok, yayını koordinatör yapar)
+
+- **Birleşen dallar (sırayla, `--no-ff`):** `claude/urun-gorselleri-033323` (90970a74), `claude/katalog-ogun` (57163576),
+  `120/tatli-meyve` (f4c59eec), `120/mebran` (045efbc8), `120/hareket` (a0af8a27), `120/widget` (7e446285),
+  `claude/diyetisyen-denetim-52358d` (008e9bdf). 03:35 sonrası üç dalda da yeni commit yoktu.
+- **Çakışmalar:** notlar, `MEBRA.md` (hareket bölümü §21 oldu), `css/app.css`, `KAYNAKLAR.md` birleşim; `js/mebraEkran.js`
+  içe aktarmaları (Mebran `ekranKimligi`/`kiloa:mebranTur` ve hareket `perdeSur` ikisi de kaldı); manifest ve katkı sözlüğü
+  ürün görselleri dalının en yeni sürümünden; `js/calc.js` lif hedefi: koordinatör kararı (kadında 25 g, erkekte 30 g)
+  kaldı, diyetisyenin en az 25 g tabanı `LIF_EN_AZ`; sodyumda diyetisyenin `sodyumHedefi` (kalp hastalığında da 1.500 mg).
+- **Bütünleştirme:**
+  - Katalog yeniden üretildi: manifest 5.213 ürün, 5.422 paketli kayıt, 1.865'i fotoğraflı; içerik verisi 5.202 ürün.
+    Üretici ad anahtarı boşluktan bağımsız oldu ("İda Gurme" / "İdagurme" çift kaydı kalktı). Bütün ürünler bir rafta,
+    bilinmeyen grup "Diğer"e iner.
+  - Mebran ürün içeriğini `js/urunDetay.js` DETAY'dan tembel okur (sohbet açılınca boşta; ilk soruda en çok 1,5 sn bekler).
+    "Ülker Çokonat içinde ne var?" içindekileri etiketten veriyor (test ve tarayıcıda).
+  - "Bana göster" → `kiloa:mebranTur` → rehberli tur tarayıcıda çalıştı (sohbet kapanır, balon ve ışık, İleri / Bitir).
+  - Tabak: diyetisyen dalının çizilmiş bölmeli tabağı (c3286633) kaldı; Pexels 8051852 yok, SVG yedeğine gerek olmadı.
+  - `sw.js`: her `js/*.js` ve `js/views/*.js` listede (`demo.js` eklendi); `widgetKopru.js` bilerek dışarıda (yalnız APK).
+  - Widget hızlı ekle saatleri uygulamayla eşitlendi (akşam 17–23).
+- **Düzeltmeler:** `kutlama` testinin demo günü sabit; halk ağzı "nohutlu pilav" ve "çöp şiş" yeni birebir kayıtlara;
+  gündelik sözler ("doğru mu", "akıllı saat", "esmer şeker") artık marka önekine düşmüyor; telafi senaryosu "aç kalma"
+  der; Öğünler kelime bütçesi (demo verisi tarihe bağlı, 184 > 182) iki kelime kısaldı.
+- **iOS 15+:** 14 regex lookbehind (Safari 16.4 öncesi modülü düşürüyordu) eşdeğerlerle değişti; `.at()` ve
+  `structuredClone` yaması `index.html`'de; JS içindeki `:has()` seçicisi kalktı; `dvh` için `vh`, `color-mix` için
+  `@supports` yedeği, `cqi`/`cqw` yedeği. `env(safe-area-inset-*)` değişkenlerle ve `viewport-fit=cover` ile; titreşim ve
+  ses tanıma koşullu.
+- **Kapılar:** aşağıdaki "son tur" satırına bakın.
+- **Yetişmeyenler** (`docs/ara-notlar/120-*.md`):
+  - Ürün görselleri: market/marka görseli turu kullanıcı onayı bekliyor; sosyag, dondurulmuş, yumurta raf partileri;
+    yoğurt/puding düzeltmesi veriye uygulanmadı; 39 katkının adı İngilizce.
+  - Katalog: öğün başına kcal'in seçicide ikinci satır olarak gösterilmesi (isteğe bağlıydı).
+  - Tatlı-meyve: Tchibo ve Kronotrop menüsü yok; madlen, sufle, magnolia görselleri; zayıf görseller listesi.
+  - Hareket: yemek ekleme takılması (CPU ×4'te ~1,2–1,7 sn; Öğünler'in kısmi güncellenmesi gerekiyor); sekme CLS'si.
+  - Mebran: kaydedilen haftalık menünün Planım'da gösterilmesi.
+  - Diyetisyen: Bugün/Öğünler/Özet/Vücut/Ölçüm'de %25 metin azaltma (koordinatör kararı bekliyor); 44 dokunma hedefi.
+  - 1.20 için "Neler yeni" (`js/surumNotlari.js`) notu yazılmadı; sürüm notu yoksa sessizce görüldü sayılır.
+- **ONAY BEKLİYOR** notlu tasarımlar (katalog, tatlı-meyve görselleri, hareket, widget, diyetisyen) bu dalda; yayın kararı
+  koordinatörün.

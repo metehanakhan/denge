@@ -20,11 +20,11 @@ public class HizliEkleWidget extends WidgetTaban {
     static final int[] IKON_VURGU = { R.drawable.wg_ikon_kahvalti_vurgu, R.drawable.wg_ikon_ogle_vurgu, R.drawable.wg_ikon_aksam_vurgu, R.drawable.wg_ikon_ara_vurgu };
     static final int[] VARSAYILAN_AD = { R.string.wg_kahvalti, R.string.wg_ogle, R.string.wg_aksam, R.string.wg_ara };
 
-    /** js/yemekSec.js ogunTahmin: 5–11 kahvaltı, 11–16 öğle, 18–22 akşam, gerisi ara öğün. */
+    /** js/store.js OGUNLER saatleri (js/yemekSec.js ogunTahmin): 5–11 kahvaltı, 11–16 öğle, 17–23 akşam, gerisi ara öğün. */
     static String simdikiOgun(int saat) {
         if (saat >= 5 && saat < 11) return "kahvalti";
         if (saat >= 11 && saat < 16) return "ogle";
-        if (saat >= 18 && saat < 22) return "aksam";
+        if (saat >= 17 && saat < 23) return "aksam";
         return "ara";
     }
 
