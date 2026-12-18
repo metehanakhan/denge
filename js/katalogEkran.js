@@ -9,6 +9,7 @@ import { plan, gunHedefi, gunToplam, kayitModu, ogrenmeHaftasi } from './calc.js
 import { sayfaAc, ikon, esc, sayi, bosDurum, azHareket } from './ui.js';
 import { urunFoto, katIkonu, gorselYukle } from './yemekSec.js';
 import { ambalajSvg } from './ambalaj.js';
+import { aracSimgesi } from './simgeler.js';
 import * as A from './katalogAgac.js';
 
 export { A };
@@ -45,27 +46,37 @@ function gorselHtml(b, sinif) {
 
 // ---------- Ana ekran bölümü (arama boşken) ----------
 // Ağaç henüz yoksa sayılar boş kalır (yükseklik aynı); hazır olunca yeniden çizilir
-export function izgaraHtml(ag = agacHazir() ? agacAl() : null) {
+// Son seçilen sekme (Yemekler / Market ürünleri) hatırlanır (küçük değer, localStorage)
+const TUR_ANAHTAR = 'kiloa-katalog-tur';
+export const turAl = () => { try { return localStorage.getItem(TUR_ANAHTAR) === 'urun' ? 'urun' : 'yemek'; } catch { return 'yemek'; } };
+export const turKoy = (t) => { try { localStorage.setItem(TUR_ANAHTAR, t); } catch {} };
+export function turSecici(tur) {
+  return `<div class="bolumlu kt-tur" role="group" aria-label="Katalog">${[['yemek', 'Yemekler'], ['urun', 'Market ürünleri']].map(([id, ad]) => `<button class="cip" data-tur="${id}" aria-pressed="${id === tur}">${ad}</button>`).join('')}</div>`;
+}
+export function izgaraHtml(ag = agacHazir() ? agacAl() : null, tur = turAl()) {
   const kutu = (u) => {
     // Kapak: lisanslı zeminsiz fotoğraflardan kurulmuş nesne kümesi (tools/kategori-kapak.py; tek görsel dili)
-    const n = ag?.sayi.get(u.id);
+    const n = ag ? A.turSayi(ag, u.id, tur) : 0;
     return `<button class="kt-kutu" data-kat-ac="${u.id}" aria-label="${esc(u.ad)}${n ? `, ${sayi(n)} ürün` : ''}">
       <span class="kt-kutu-gorsel kapak"><img src="img/kategori/${u.id}.webp" alt="" width="160" height="160" decoding="async"></span>
       <b>${esc(u.kisa || u.ad)}</b><span class="kt-sayi">${n ? sayi(n) : '&nbsp;'}</span></button>`;
   };
-  return `<p class="ye-baslik">Kategoriler</p><div class="kt-izgara">${A.UST.filter((u) => !u.ikincil).map(kutu).join('')}</div>`;
+  // Market ürünleri: üstte barkod kartı (paketi okut, içeriğini gör)
+  const barkod = tur === 'urun' ? `<button type="button" class="kt-barkod" data-barkod aria-label="Barkod tara"><span class="kt-barkod-simge">${aracSimgesi('barkodTara', 26)}</span><span><b>Barkodla ürün bul</b><span>Paketi okut, besin değerini ve içeriğini gör</span></span></button>` : '';
+  return `${turSecici(tur)}${barkod}<div class="kt-izgara" data-tur-izgara="${tur}">${A.TUR[tur].map((id) => A.UST_BY.get(id)).map(kutu).join('')}</div>`;
 }
 
 // "Bu öğüne uygun" şeridi ve hazır koleksiyonlar
-export function akilliHtml({ ogun, tarih }) {
+export function akilliHtml({ ogun, tarih, tur = turAl() }) {
   if (!agacHazir()) return '';
   const ag = agacAl();
   const kalan = kalanKcal(tarih);
-  const l = A.ogunOnerisi(FOODS, ag.yer, ogun, kalan, 10, { gorselVar });
+  // Bu öğüne uygun öneriler yalnız Yemekler sekmesinde; hazır listeler sekmeye göre süzülür
+  const l = tur === 'yemek' ? A.ogunOnerisi(FOODS, ag.yer, ogun, kalan, 10, { gorselVar }) : [];
   const serit = l.length ? `<p class="ye-baslik">${ikon('yildiz', 'k')} ${esc(ogunYonelme(ogun))} uygun${kalan != null && kalan > 0 ? `, ${sayi(kalan)} kcal kaldı` : ''}</p>
     <div class="fav-serit">${l.map((b) => { const p = A.porsiyon(b); return `<button class="fav-cip kt-oneri" data-besin="${esc(b.id)}">${gorselHtml(b, 'kf')}<span class="fc-yazi"><b>${esc(b.ad)}</b><span>${esc(p.ad)}, ${sayi(A.porsiyonKcal(b))} kcal</span></span></button>`; }).join('')}</div>` : '';
-  const kol = A.KOLEKSIYON.map((k) => [k, FOODS.filter((b) => ag.yer.get(b.id) && k.suz(b, ag.yer.get(b.id))).length]).filter(([, n]) => n >= 3);
-  return `${serit}${kol.length ? `<p class="ye-baslik">Hazır listeler</p><div class="cip-sira solma">${kol.map(([k]) => `<button class="cip" data-koleksiyon="${k.id}">${esc(k.ad)}</button>`).join('')}</div>` : ''}`;
+  const kol = A.KOLEKSIYON.map((k) => [k, FOODS.filter((b) => ag.yer.get(b.id) && k.suz(b, ag.yer.get(b.id)) && A.turUygun(b, ag.yer.get(b.id), tur)).length]).filter(([, n]) => n >= 3);
+  return `${serit}${kol.length ? `<p class="ye-baslik">Hazır listeler</p><div class="cip-sira solma">${kol.map(([k]) => `<button class="cip" data-koleksiyon="${k.id}" data-kol-tur="${tur}">${esc(k.ad)}</button>`).join('')}</div>` : ''}`;
 }
 
 // ---------- Kategori sayfası ----------
@@ -90,12 +101,12 @@ function kartHtml(b, ogun) {
 
 // ust: üst kategori kimliği ya da koleksiyon: koleksiyon kimliği. ogunAl: seçili öğün (ana ekranla ortak), besinAc: ayrıntı ya
 // da porsiyon, hizliEkle: varsayılan porsiyonu seçili öğüne ekler, kaydı döndürür
-export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, besinAc, hizliEkle }) {
+export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, besinAc, hizliEkle, tur = null }) {
   const u = ust ? A.UST_BY.get(ust) : null;
   const k = koleksiyon ? A.KOLEKSIYON.find((x) => x.id === koleksiyon) : null;
   if (!u && !k) return null;
   const ag = agacAl();
-  const durum = { ust, alt, koleksiyon, marka: '', sira: 'oneri' };
+  const durum = { ust, alt, koleksiyon, marka: '', sira: 'oneri', tur };
   const { sayfa, kapat } = sayfaAc({
     baslik: u ? u.ad : k.ad,
     sinif: 'tam-boy yemek-sayfa kt-sayfa',
@@ -121,8 +132,9 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
     const kutu = sayfa.querySelector('[data-altlar]');
     if (!kutu) return;
     const r = ag.raf.get(ust);
-    const tum = rafListesi({ ust }, ag).length;
-    const c = [[null, 'Tümü', tum], ...u.alt.map(([id, ad]) => [id, ad, r.get(id)?.length || 0]).filter(([, , n]) => n)];
+    const tum = rafListesi({ ust, tur }, ag).length;
+    const say = (l) => (tur ? l.filter((b) => A.turUygun(b, ag.yer.get(b.id), tur)).length : l.length);
+    const c = [[null, 'Tümü', tum], ...u.alt.map(([id, ad]) => [id, ad, say(r.get(id) || [])]).filter(([, , n]) => n)];
     kutu.innerHTML = c.map(([id, ad, n]) => `<button class="cip" data-alt="${id || ''}" aria-pressed="${(id || null) === durum.alt}">${esc(ad)} <span class="kt-cip-sayi">${sayi(n)}</span></button>`).join('');
   }
   function markaCiz() {

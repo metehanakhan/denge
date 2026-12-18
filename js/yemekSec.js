@@ -280,11 +280,11 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   // 17 Aralık, kategori gezinmesi (js/katalogEkran.js, tembel): ızgara, bu öğüne uygun, hazır listeler. Modül gelene kadar aynı
   // boyda boş ızgara (kayma yok).
   let K = null;
-  const katalogBos = `<p class="ye-baslik">Kategoriler</p><div class="kt-izgara">${'<span class="kt-kutu bos" aria-hidden="true"><span class="kt-kutu-gorsel"></span><b>&nbsp;</b><span class="kt-sayi">&nbsp;</span></span>'.repeat(12)}</div>`;
+  const katalogBos = `<div class="bolumlu kt-tur" aria-hidden="true"><span class="cip">Yemekler</span><span class="cip">Market ürünleri</span></div><div class="kt-izgara">${'<span class="kt-kutu bos" aria-hidden="true"><span class="kt-kutu-gorsel"></span><b>&nbsp;</b><span class="kt-sayi">&nbsp;</span></span>'.repeat(12)}</div>`;
   function katalogCiz() {
     katalogKutu.hidden = !!sorgu.trim();
     if (katalogKutu.hidden) return;
-    katalogKutu.innerHTML = K ? K.izgaraHtml() + K.akilliHtml({ ogun, tarih }) : katalogBos;
+    katalogKutu.innerHTML = K ? K.izgaraHtml(undefined, K.turAl()) + K.akilliHtml({ ogun, tarih, tur: K.turAl() }) : katalogBos;
   }
   import('./katalogEkran.js').then((m) => {
     K = m;
@@ -338,7 +338,15 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     }
     const coz = (m) => m.replace(/&[^;]+;/g, (x) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[x] || x));
     // 119/ogunler: aramada bulunamazsa boş durumun tek düğmesi aranan adla "Kendi yemeğin"i açar
-    let html = besinler.length ? besinler.map((b) => besinSatir(b, { ekle: true })).join('')
+    // Aramada yemekler ve market ürünleri ayrı başlıklarla; en iyi eşleşmenin grubu önce (1.20.1)
+    const grupla = sorgu.trim() && besinler.some((b) => b.barkod !== undefined) && besinler.some((b) => b.barkod === undefined);
+    listeBaslik.hidden = listeBaslik.hidden || grupla;
+    let html = grupla ? (() => {
+      const y = besinler.filter((b) => b.barkod === undefined), u = besinler.filter((b) => b.barkod !== undefined);
+      const g = [['Yemekler', y], ['Market ürünleri', u]];
+      if (besinler[0].barkod !== undefined) g.reverse();
+      return g.map(([ad, l]) => `<p class="ye-baslik ye-grup">${ad} <span>${sayi(l.length)}</span></p>${l.map((b) => besinSatir(b, { ekle: true })).join('')}`).join('');
+    })() : besinler.length ? besinler.map((b) => besinSatir(b, { ekle: true })).join('')
       : bosDurum({ cizim: 'tabak', metin: coz(bos), ...(sorgu.trim() ? { eylem: 'data-yeni', dugme: 'Kendin ekle' } : {}) });
     if (sorgu.trim().length >= 3) {
       html += `<button class="dugme hayalet kucuk-d ye-cevrimici" data-cevrimici>${ikon('ara', 'k')} Paketli ürünlerde ara (Open Food Facts)</button>`;
@@ -532,9 +540,13 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const td = e.target.closest('[data-tek-dokun]');
     if (td) { tekDokun(td); return; }
     if (e.target.closest('[data-sepet-bitti]')) { kapat(); return; }
+    // Yemekler / Market ürünleri sekmesi (1.20.1): seçim hatırlanır, ızgara ve hazır listeler sekmeye göre
+    const tr = e.target.closest('[data-tur]');
+    if (tr && K) { if (tr.dataset.tur !== K.turAl()) { K.turKoy(tr.dataset.tur); katalogCiz(); } return; }
     const kt = e.target.closest('[data-kat-ac], [data-koleksiyon]');
     if (kt && K) {
-      K.agacYukle().then(() => K.kategoriAc({ ust: kt.dataset.katAc || null, koleksiyon: kt.dataset.koleksiyon || null, ogunAl: () => ogun, besinAc, hizliEkle: besinEkle })).catch(() => {});
+      const tur = kt.dataset.kolTur || (kt.dataset.katAc ? K.turAl() : null);
+      K.agacYukle().then(() => K.kategoriAc({ ust: kt.dataset.katAc || null, koleksiyon: kt.dataset.koleksiyon || null, ogunAl: () => ogun, besinAc, hizliEkle: besinEkle, tur })).catch(() => {});
       return;
     }
     const b = e.target.closest('[data-besin]');

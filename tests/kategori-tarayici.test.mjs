@@ -29,12 +29,23 @@ async function ac(ogun) {
 const ogunSay = () => js(`const { store, anahtar } = await import('/js/store.js'); const g = store.get().gunler[anahtar()].ogun; return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.map((x) => x.fid)]))`);
 const tasma = () => js(`const w = document.documentElement.clientWidth; return [...${sonSayfa}.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit'); }).map((e) => e.className).slice(0, 3)`);
 
-test('ızgara: 16 kutucuk, ağaçla aynı sayılar, arama yazınca gizlenir', { skip: atla }, async () => {
+test('ızgara: iki sekme (Yemekler / Market ürünleri) 12\'şer kutucuk, sekmeye göre sayılar, seçim hatırlanır, arama yazınca gizlenir', { skip: atla }, async () => {
   await ac('aksam');
-  const r = await js(`const s = ${sonSayfa}; const K = await import('/js/katalogEkran.js'); const ag = K.agacAl();
-    return { kutu: [...s.querySelectorAll('.kt-kutu[data-kat-ac]')].map((x) => [x.dataset.katAc, +x.querySelector('.kt-sayi').textContent.replace(/\\D/g, '')]), ag: Object.fromEntries(ag.sayi), oneri: s.querySelectorAll('.kt-oneri').length, kol: s.querySelectorAll('[data-koleksiyon]').length }`);
-  assert.equal(r.kutu.length, 16);
-  for (const [id, sayi] of r.kutu) assert.equal(sayi, r.ag[id], id);
+  const oku = () => js(`const s = ${sonSayfa}; const K = await import('/js/katalogEkran.js'); const A = await import('/js/katalogAgac.js'); const ag = K.agacAl(); const tur = K.turAl();
+    return { tur, kutu: [...s.querySelectorAll('.kt-kutu[data-kat-ac]')].map((x) => [x.dataset.katAc, +x.querySelector('.kt-sayi').textContent.replace(/\\D/g, ''), A.turSayi(ag, x.dataset.katAc, tur)]), oneri: s.querySelectorAll('.kt-oneri').length, kol: s.querySelectorAll('[data-koleksiyon]').length, barkod: !!s.querySelector('.kt-barkod') }`);
+  await js(`${sonSayfa}.querySelector('[data-tur="yemek"]').click(); return 1;`);
+  let r = await oku();
+  assert.equal(r.tur, 'yemek'); assert.equal(r.kutu.length, 12); assert.equal(r.barkod, false);
+  for (const [id, sayi, bek] of r.kutu) assert.equal(sayi, bek, id);
+  assert.ok(r.oneri >= 3, `öneri ${r.oneri}`);
+  await js(`${sonSayfa}.querySelector('[data-tur="urun"]').click(); return 1;`);
+  const u = await oku();
+  assert.equal(u.tur, 'urun'); assert.equal(u.kutu.length, 12); assert.ok(u.barkod); assert.equal(u.oneri, 0);
+  for (const [id, sayi, bek] of u.kutu) assert.equal(sayi, bek, id);
+  assert.ok(u.kutu.find(([id]) => id === 'atistirmalik')[1] > 1000);
+  assert.equal(await js(`return localStorage.getItem('kiloa-katalog-tur')`), 'urun');
+  await js(`${sonSayfa}.querySelector('[data-tur="yemek"]').click(); return 1;`);
+  r = await oku();
   assert.ok(r.oneri >= 3, `öneri ${r.oneri}`);
   assert.ok(r.kol >= 3, `hazır liste ${r.kol}`);
   assert.deepEqual(await tasma(), []);

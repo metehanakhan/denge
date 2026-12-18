@@ -21,11 +21,16 @@ const sonSayfa = `[...document.querySelectorAll('.sayfa')].pop()`;
 const resimBekle = (js) => js(`await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 3000); }))); return 1;`);
 
 const YERLER = {
-  async izgara() {},
+  // 1.20.1: iki sekme. Izgara görünsün diye sekme seçicisi yapışkan üst bölümün altına kaydırılır
+  async izgara(js) { await js(`const s = ${sonSayfa}; s.querySelector('[data-tur="yemek"]')?.click(); return 1;`); await bekle(300); await js(`const s = ${sonSayfa}; const t = s.querySelector('.kt-tur'); const ust = s.querySelector('.ye-ust').getBoundingClientRect().bottom; s.querySelector('.sayfa-govde').scrollBy(0, t.getBoundingClientRect().top - ust - 12); return 1;`); },
+  async urun(js) { await js(`const s = ${sonSayfa}; s.querySelector('[data-tur="urun"]')?.click(); return 1;`); await bekle(300); await js(`const s = ${sonSayfa}; const t = s.querySelector('.kt-tur'); const ust = s.querySelector('.ye-ust').getBoundingClientRect().bottom; s.querySelector('.sayfa-govde').scrollBy(0, t.getBoundingClientRect().top - ust - 12); return 1;`); },
+  async urunalt(js) { await js(`const s = ${sonSayfa}; s.querySelector('[data-tur="urun"]')?.click(); return 1;`); await bekle(300); await js(`${sonSayfa}.querySelector('[data-kat-ac="icecek"]').click(); return 1;`); await bekle(900); await js(`${sonSayfa}.querySelector('[data-alt="su"]')?.click(); return 1;`); await bekle(700); },
+  async arama(js) { await js(`const i = ${sonSayfa}.querySelector('[data-ara]'); i.focus(); i.value = 'çikolata'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;`); await bekle(700); await js(`const s = ${sonSayfa}; const g = s.querySelector('.ye-grup:nth-of-type(n)'); const h = [...s.querySelectorAll('.ye-grup')][1]; const ust = s.querySelector('.ye-ust').getBoundingClientRect().bottom; if (h) s.querySelector('.sayfa-govde').scrollBy(0, h.getBoundingClientRect().top - ust - 220); return 1;`); },
   // Şeridin başlığı yapışkan üst bölümün (arama ve öğün) hemen altına gelsin
   async akilli(js) { await js(`const s = ${sonSayfa}; const h = s.querySelector('.kt-bolum .fav-serit').previousElementSibling; const g = s.querySelector('.sayfa-govde'); const ust = s.querySelector('.ye-ust').getBoundingClientRect().bottom; g.scrollBy(0, h.getBoundingClientRect().top - ust - 12); return 1;`); },
   async sayfa(js) { await js(`${sonSayfa}.querySelector('[data-kat-ac="atistirmalik"]').click(); return 1;`); await bekle(900); },
   async alt(js) {
+    await js(`${sonSayfa}.querySelector('[data-tur="urun"]')?.click(); return 1;`); await bekle(300);
     await js(`${sonSayfa}.querySelector('[data-kat-ac="atistirmalik"]').click(); return 1;`); await bekle(900);
     await js(`const s = ${sonSayfa}; s.querySelector('[data-alt="biskuvi"]').click(); return 1;`); await bekle(300);
     await js(`const s = ${sonSayfa}; const r = s.querySelector('[data-sirala]'); r.value = 'protein'; r.dispatchEvent(new Event('change', { bubbles: true }));

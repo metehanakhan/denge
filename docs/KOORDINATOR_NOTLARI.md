@@ -2831,3 +2831,24 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - Sağlıklı süzgeci 440 ürün.
   - Sayılar etiketin altında.
 - **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,alt}-{412,360}-{gece,gun}.png`.
+
+### 1.20.1: Yemekler | Market ürünleri — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Birde ürünler kısmına ayrı yerden erişelim, orayı olması gerektiği gibi konumlandırsın."
+- **Konum (karar):** Seçici, kategori bölümünün başında; "Kategoriler" başlığının yerinde iki parçalı bir düğme. Arama ve öğün seçici olduğu gibi kaldı.
+  - Gerekçe: Üst bölümde zaten iki kontrol var; üçüncüsü ilk ekranı kalabalıklaştırır. Gezinme ızgarada yapılıyor.
+  - Son seçilen sekme hatırlanır.
+- **Yemekler** (12 kutucuk, genel kayıtlar):
+  - Ev yemekleri, Salata, Fast food, Kahvaltılık, Tatlılar, Kafe zincirleri, Meyve ve sebze, İçecekler.
+  - Atıştırmalık, Ekmek, Peynir ve salam, Dondurma.
+  - "Bu öğüne uygun" önerileri yalnız bu sekmede.
+- **Market ürünleri** (12 kutucuk; markalı ürünler ve markasız temel gıda):
+  - Atıştırmalık 1.953, İçecekler 1.004, Süt ve yoğurt 211, Kahvaltılık 492, Peynir ve salam 471, Ekmek 92.
+  - Tahıl ve bakliyat 415, Sos ve konserve 268, Hazır yemek (dondurulmuş dahil) 254, Dondurma 166, Tatlılar 76, Meyve ve sebze 58.
+  - Üstte "Barkodla ürün bul" kartı.
+  - Kategori sayfası ve alt raf hapları sekmeye göre süzülür.
+- **Kapsam:** Her kayıt tam olarak bir sekmede görünür (test); ikisinde de görünmeyen kayıt yok.
+- **Arama:** İki tarafı da arar. Sonuçlar "Yemekler" ve "Market ürünleri" başlıklarıyla gelir; en iyi eşleşmenin grubu önce.
+- **İkinci giriş ("Ürün ara / içeriğine bak" kartı) eklenmedi.**
+  - Gerekçe: Ürüne dokununca açılan sayfa besin değerini ve içeriği zaten gösteriyor; eklemeden kapatılabiliyor.
+  - Daha'ya ikinci bir kapı aynı yere götürürdü.
+- **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,urun,urunalt,arama}-{412,360}-{gece,gun}.png`.

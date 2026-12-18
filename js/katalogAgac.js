@@ -382,7 +382,22 @@ export function ogunOnerisi(besinler, yer, ogun, kalan = null, n = 8, secenek = 
 
 // Raf listesi (kategori sayfası): o rafın (alt yoksa üst kategorinin tamamı) ya da hazır listenin kayıtları, markaya süzülmüş
 // ve sıralanmış. besinler: süzülecek kayıtlar (koleksiyon için), ag: agacKur sonucu
-export function rafListesi(ag, besinler, { ust, alt = null, koleksiyon = null, marka = '', sira = 'oneri' }, secenek = {}) {
+// İki sekme (1.20.1, kullanıcı: "ürünler kısmına ayrı yerden erişelim"): Yemekler (genel yemek kayıtları) ve Market ürünleri
+// (markalı paketli ürünler ve markasız temel gıda: tahıl, sos ve konserve, süt ve yoğurt, hazır yemek). Her sekme 12 kutucuk.
+export const TUR = {
+  yemek: ['ev', 'salata', 'fastfood', 'kahvalti', 'tatli', 'kafe', 'meyve', 'icecek', 'atistirmalik', 'ekmek', 'sarkuteri', 'dondurma'],
+  urun: ['atistirmalik', 'icecek', 'sut', 'kahvalti', 'sarkuteri', 'ekmek', 'tahil', 'diger', 'hazir', 'dondurma', 'tatli', 'meyve'],
+};
+const MARKET_GENEL = new Set(['tahil', 'diger', 'sut', 'hazir']);
+export const turUygun = (b, y, tur) => !tur || !y || (tur === 'urun' ? b.barkod !== undefined || MARKET_GENEL.has(y.ust) : b.barkod === undefined && !MARKET_GENEL.has(y.ust));
+const turOnbellek = new WeakMap();
+export function turSayi(ag, ust, tur) {
+  let m = turOnbellek.get(ag); if (!m) turOnbellek.set(ag, (m = new Map()));
+  const k = `${tur}:${ust}`;
+  if (!m.has(k)) m.set(k, [...new Set([...(ag.raf.get(ust)?.values() || [])].flat())].filter((b) => turUygun(b, ag.yer.get(b.id), tur)).length);
+  return m.get(k);
+}
+export function rafListesi(ag, besinler, { ust, alt = null, koleksiyon = null, marka = '', sira = 'oneri', tur = null }, secenek = {}) {
   let l;
   if (koleksiyon) {
     const k = KOLEKSIYON.find((x) => x.id === koleksiyon);
@@ -392,6 +407,7 @@ export function rafListesi(ag, besinler, { ust, alt = null, koleksiyon = null, m
     const r = ag.raf.get(ust);
     l = alt ? r?.get(alt) || [] : [...new Set([...(r?.values() || [])].flat())];
   }
+  if (tur) l = l.filter((b) => turUygun(b, ag.yer.get(b.id), tur));
   if (marka) l = l.filter((b) => (b.marka || '') === marka);
   return sirala(l, sira, secenek);
 }
