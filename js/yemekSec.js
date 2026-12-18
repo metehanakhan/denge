@@ -158,9 +158,9 @@ export function ambalajHtml(b) {
 export const YOGUNLUK_AD = { yesil: 'Hafif', sari: 'Orta', turuncu: 'Yoğun' };
 export function besinKucuk(b, { nokta = true } = {}) {
   const n = nokta ? `<i class="yogunluk ${yogunluk(b)}"></i>` : '';
-  // Markalı paketli ürün: ambalaj fotoğrafı (Open Food Facts, 160 px, beyaz zemin; kayıt modülü gerekmez)
+  // Markalı paketli ürün: ambalaj fotoğrafı (320 px, zeminsiz; 18 Aralık kullanıcı kararı). CSS kutuya sığdırır (contain, ortalı)
   // Görsel yüklenene kadar altında ambalaj kartı (boş beyaz kutu kalmaz); beyaz zemin yalnız görsel yüklenince (.yuklendi)
-  if (b.foto) return `<span class="kf urun amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}<img src="${urunFoto(b)}" alt="" width="160" height="160" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
+  if (b.foto) return `<span class="kf urun amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}<img src="${urunFoto(b)}" alt="" width="320" height="320" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
   // Görseli olmayan markalı ürün: çizilmiş ambalaj kartı
   if (b.barkod !== undefined) return `<span class="kf amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}${n}</span>`;
   const u = gorsel?.yemekGorseli(b.id)?.kucuk;

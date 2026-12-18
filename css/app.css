@@ -5250,3 +5250,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .kt-bolum .kt-izgara ~ .ye-baslik { margin-top: var(--b-5); } /* "Kategoriler" başlığı kalkınca ızgaradan sonraki ilk başlık da 24 px aralıklı */
 /* Yapışkan üst bölümün zemini kenara kadar: kenara taşan şeritler (favoriler) altından sağda görünmesin */
 .ye-ust, .kt-ust { box-shadow: calc(-1 * var(--b-6)) 0 0 var(--yuzey-dolu), var(--b-6) 0 0 var(--yuzey-dolu); }
+/* Ürün görselleri 320 px ve zeminsiz (18 Aralık kullanıcı kararı): her yerde kutuya sığar, ortalanır; zemin beyaz değil
+   kartın kendi foto zemini (kategori kapaklarıyla tek dil) */
+.urun.amb-kutu > img, .bg-kapak > img { object-fit: contain; object-position: center; }
+.kt-kutu-gorsel.urun, .kt-foto.urun, .urun.amb-kutu.yuklendi, .kf.urun.amb-kutu, .kt-foto.urun.amb-kutu, .kt-kutu-gorsel.urun.amb-kutu, .bg-kapak { background: var(--foto-zemin); }

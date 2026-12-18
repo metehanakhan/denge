@@ -58,7 +58,7 @@ export function izgaraHtml(ag = agacHazir() ? agacAl() : null, tur = turAl()) {
     // Kapak: lisanslı zeminsiz fotoğraflardan kurulmuş nesne kümesi (tools/kategori-kapak.py; tek görsel dili)
     const n = ag ? A.turSayi(ag, u.id, tur) : 0;
     return `<button class="kt-kutu" data-kat-ac="${u.id}" aria-label="${esc(u.ad)}${n ? `, ${sayi(n)} ürün` : ''}">
-      <span class="kt-kutu-gorsel kapak"><img src="img/kategori/${u.id}.webp" alt="" width="160" height="160" decoding="async"></span>
+      <span class="kt-kutu-gorsel kapak"><img src="img/kategori/${u.id}.webp" alt="" width="320" height="320" decoding="async"></span>
       <b>${esc(u.kisa || u.ad)}</b><span class="kt-sayi">${n ? sayi(n) : '&nbsp;'}</span></button>`;
   };
   // Market ürünleri: üstte barkod kartı (paketi okut, içeriğini gör)
