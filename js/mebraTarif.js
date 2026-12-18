@@ -5,6 +5,7 @@
 import { FOODS } from './foods.js';
 import { tarifler, tarifBul, tarifKalemi } from './tarifler.js';
 import { YEMEK_TARIFLERI, yemekTarifHesabi, HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
+import { tarifGorseli } from './yemekGorsel.js';
 import { sadelestir, kokEslesir, uzaklik } from './bedenSohbet.js';
 import { store } from './store.js';
 
@@ -189,6 +190,7 @@ export function tarifGorsel(k) {
   if (!g && kaynak === 'h') {
     g = gorselVar(HAFIF_TERS[id]) || gorselVar(TEMSILI[id]);
     if (!g) { const t = tarifBul(id); const es = t && tarifEsle(sadelestir(parantezsiz(t.ad))); if (es?.startsWith('y:')) g = gorselVar(es.slice(2)); }
+    if (!g) { const tg = tarifGorseli(id); if (tg?.kucuk) g = tg; } // tarif ekranının kapağı (TARIF_GORSELLERI)
   }
   if (!g && kaynak === 'y') g = gorselVar(TEMSILI[id]);
   const r = g ? { kucuk: g.kucuk, kapak: g.kapak || g.kucuk, temsili: !!g.temsili || g !== gorselVar(id) } : null;
