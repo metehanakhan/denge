@@ -27,17 +27,17 @@ async function ac(ogun) {
   for (let i = 0; i < 60 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kutu[data-kat-ac] .kt-sayi')?.textContent.trim()`)); i++) await bekle(100);
 }
 const ogunSay = () => js(`const { store, anahtar } = await import('/js/store.js'); const g = store.get().gunler[anahtar()].ogun; return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.map((x) => x.fid)]))`);
-const tasma = () => js(`const w = document.documentElement.clientWidth; return [...${sonSayfa}.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit'); }).map((e) => e.className).slice(0, 3)`);
+const tasma = () => js(`const w = document.documentElement.clientWidth; return [...${sonSayfa}.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest('.cip-sira, .fav-serit, .mn-serit, .sz-sira'); }).map((e) => e.className).slice(0, 3)`);
 
 test('ızgara: iki sekme (Yemekler / Market ürünleri) 12\'şer kutucuk, sekmeye göre sayılar, seçim hatırlanır, arama yazınca gizlenir', { skip: atla }, async () => {
   await ac('aksam');
   const oku = () => js(`const s = ${sonSayfa}; const K = await import('/js/katalogEkran.js'); const A = await import('/js/katalogAgac.js'); const ag = K.agacAl(); const tur = K.turAl();
-    return { tur, kutu: [...s.querySelectorAll('.kt-kutu[data-kat-ac]')].map((x) => [x.dataset.katAc, +x.querySelector('.kt-sayi').textContent.replace(/\\D/g, ''), A.turSayi(ag, x.dataset.katAc, tur)]), oneri: s.querySelectorAll('.kt-oneri').length, kol: s.querySelectorAll('[data-koleksiyon]').length, barkod: !!s.querySelector('.kt-barkod') }`);
+    return { tur, kutu: [...s.querySelectorAll('.kt-kutu[data-kat-ac]')].map((x) => [x.dataset.katAc, +x.querySelector('.kt-sayi').textContent.replace(/\\D/g, ''), A.turSayi(ag, x.dataset.katAc, tur)]), oneri: s.querySelectorAll('[data-menu-set]').length, kol: s.querySelectorAll('.kt-bolum [data-suzgec]').length, barkod: !!s.querySelector('.kt-barkod') }`);
   await js(`${sonSayfa}.querySelector('[data-tur="yemek"]').click(); return 1;`);
   let r = await oku();
   assert.equal(r.tur, 'yemek'); assert.equal(r.kutu.length, 12); assert.equal(r.barkod, false);
   for (const [id, sayi, bek] of r.kutu) assert.equal(sayi, bek, id);
-  assert.ok(r.oneri >= 3, `öneri ${r.oneri}`);
+  assert.ok(r.oneri >= 3, `hazır menü ${r.oneri}`);
   await js(`${sonSayfa}.querySelector('[data-tur="urun"]').click(); return 1;`);
   const u = await oku();
   assert.equal(u.tur, 'urun'); assert.equal(u.kutu.length, 12); assert.ok(u.barkod); assert.equal(u.oneri, 0);
@@ -46,8 +46,8 @@ test('ızgara: iki sekme (Yemekler / Market ürünleri) 12\'şer kutucuk, sekmey
   assert.equal(await js(`return localStorage.getItem('kiloa-katalog-tur')`), 'urun');
   await js(`${sonSayfa}.querySelector('[data-tur="yemek"]').click(); return 1;`);
   r = await oku();
-  assert.ok(r.oneri >= 3, `öneri ${r.oneri}`);
-  assert.ok(r.kol >= 3, `hazır liste ${r.kol}`);
+  assert.ok(r.oneri >= 3, `hazır menü ${r.oneri}`);
+  assert.equal(r.kol, 7, `süzgeç ${r.kol}`);
   assert.deepEqual(await tasma(), []);
   await js(`const i = ${sonSayfa}.querySelector('[data-ara]'); i.value = 'çokonat'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
   await bekle(400);
@@ -87,11 +87,37 @@ test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçi
   assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltı'ya ekle/);
 });
 
-test('hazır liste "200 kcal altı atıştırmalık": kartların porsiyonu 200 kcal ve altı', { skip: atla }, async () => {
+test('hazır menü ve süzgeçler (1.20.1): menü ayrıntısından hepsi eklenir; iki süzgeç birlikte, sayı canlı, × ile kaldırılır', { skip: atla }, async () => {
+  await ac('aksam');
+  await js(`${sonSayfa}.querySelector('[data-tur="yemek"]').click(); return 1;`);
+  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('[data-menu-set]')`)); i++) await bekle(100);
+  await js(`${sonSayfa}.querySelector('[data-menu-set]').click(); return 1;`);
+  await bekle(500);
+  const m = await js(`const s = ${sonSayfa}; return { kalem: s.querySelectorAll('.mn-liste .liste-ogesi').length, dugme: s.querySelector('[data-mn-ekle]')?.textContent || '' }`);
+  assert.ok(m.kalem >= 2, `kalem ${m.kalem}`);
+  assert.match(m.dugme, /Hepsini akşam'a ekle/);
+  const once = await js(`const { store, anahtar } = await import('/js/store.js'); return (store.get().gunler[anahtar()]?.ogun?.aksam || []).length`);
+  await js(`${sonSayfa}.querySelector('[data-mn-ekle]').click(); return 1;`);
+  await bekle(600);
+  const sonra = await js(`const { store, anahtar } = await import('/js/store.js'); return (store.get().gunler[anahtar()]?.ogun?.aksam || []).length`);
+  assert.equal(sonra - once, m.kalem);
+  // Süzgeç: protein ile açılır, şekersiz eklenince sayı azalır, × ile geri gelir
   await ac('ara');
-  await js(`${sonSayfa}.querySelector('[data-koleksiyon="k-200"]').click(); return 1;`);
-  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kart')`)); i++) await bekle(100);
-  const k = await js(`return [...${sonSayfa}.querySelectorAll('.kt-kcal b')].map((x) => +x.textContent.replace(/\\D/g, ''))`);
-  assert.ok(k.length >= 10 && k.every((x) => x <= 200), k.join());
+  for (let i = 0; i < 60 && !(await js(`return !!${sonSayfa}.querySelector('.kt-bolum [data-suzgec]')`)); i++) await bekle(100);
+  await js(`${sonSayfa}.querySelector('[data-tur="urun"]').click(); return 1;`);
+  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('.kt-barkod')`)); i++) await bekle(100);
+  await js(`${sonSayfa}.querySelector('.kt-bolum [data-suzgec="protein"]').click(); return 1;`);
+  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('[data-sz-secici]')`)); i++) await bekle(100);
+  for (let i = 0; i < 40 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kart')`)); i++) await bekle(100);
+  const say = () => js(`return +(${sonSayfa}.querySelector('[data-ogun-not]').textContent.match(/^[\\d.]+/)?.[0] || '0').replace(/\\./g, '')`);
+  const n1 = await say();
+  await js(`${sonSayfa}.querySelector('[data-sz-secici] [data-suzgec="sekersiz"]').click(); return 1;`);
+  await bekle(300);
+  const n2 = await say();
+  assert.ok(n1 > n2 && n2 > 0, `${n1} → ${n2}`);
+  assert.equal(await js(`return ${sonSayfa}.querySelectorAll('[data-sz-secici] [aria-pressed="true"]').length`), 2);
+  await js(`${sonSayfa}.querySelector('[data-sz-secici] [data-suzgec="sekersiz"]').click(); return 1;`);
+  await bekle(300);
+  assert.equal(await say(), n1);
   assert.equal(t.hatalar.length, 0, t.hatalar.join('\n'));
 });

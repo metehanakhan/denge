@@ -2877,3 +2877,33 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - Avşar ×2: Open Food Facts'te yalnız elde ve masada fotoğraf var, marka sitesinde ürün yok. Fotoğraf kaldırıldı, çizilmiş ambalaj kartı görünüyor.
   - Yalnız paket görseli olanlar (tek şişe hiçbir yerde yok): Kınık (marka sitesi kapalı), Perrier, Sırma koruk, Migros'un kendi markası ×3. Paket görseli kaldı.
 - **Kapsam:** Gazlı raf (162 ürün) ve öbür içecek rafları elden geçmedi. Aynı sorun orada da var; aynı araçla yapılabilir.
+
+### 1.20.1: Hazır menüler ve süzgeçler — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+Kullanıcı sözü: "daha güzel menüler süzgeçleri elden geçir öyle". Yemek ekle'de iki bölüm yenilendi, yeni bölüm eklenmedi.
+- **Hazır menüler** ("…'a uygun" tek yemek şeridinin yerinde, yalnız Yemekler sekmesinde): `js/menuler.js` günlerinin bu
+  öğünü, öğün bütçesine ölçekli (`menuOlcekle`). Aynı kalemli tekrarlar atılır. Hedefe sığanlar önce, sonra protein yoğunluğu.
+  Kartta zeminsiz 2-3 tabak üst üste (arkada iki, önde ana tabak), menü adı (en kalorili iki kalem), kcal, protein ve
+  "Hedefine uygun" rozeti (öğün bütçesinin ≤ %105'i ve günün kalanına sığıyor). Rozet yoksa yeri ayrılır, kart boyları eşit.
+  Şerit `scroll-snap` ile ortalanır. Görsel kutusu sabit oranlı, kayma yok.
+- **Menü ayrıntısı**: büyük vitrin, kcal, protein, kalem sayısı, kalem listesi (porsiyon ve gram) ve yapışkan
+  "Hepsini {öğün}'e ekle". Şablon ekleme akışı (`kalemleriEkle`), geri al bildirimi, seçici kapanır.
+- **Süzgeçler** ("Hazır listeler" yerine): 7 süzgeç, her biri ikonlu ve kendi renginde; kırmızı yok.
+  - Sağlıklı, Yüksek protein, Lif kaynağı, Düşük kalorili, Şekersiz, Az yağlı, Az tuzlu.
+  - Dokununca o süzgeç seçili sonuç sayfası açılır. Sayfada seçililer üstte × ile, öbürleri yanında; çoklu seçim VE ile.
+  - Sayı canlı ("1.008 ürün"), seçili süzgeçlerin kural cümleleri altta. (?) bütün ölçütleri açar; uzun basınca kural bildirimi.
+  - Sekme (Yemekler / Market) sayfada korunur.
+- **Eşikler** TGK Beslenme ve Sağlık Beyanları Yönetmeliği Ek-1 = AB 1924/2006 (Avrupa Komisyonu sayfası açılıp doğrulandı).
+  - "Sağlıklı" uygulamanın kendi birleşimi, açık tanımlı: ≤ 200 kcal, az şekerli, sodyum ≤ 600 mg, protein ya da lif kaynağı.
+  - Hariç: fast food, işlenmiş et, NOVA 4, çikolata ve şekerleme. İçecekte ≤ 20 kcal ve ≤ 2,5 g şeker.
+  - Örneklem denetiminde salam ve füme geçiyordu, işlenmiş et kuralı eklendi. Hepsi `docs/saglik/KAYNAKLAR.md` "Süzgeç ölçütleri".
+- **Bilerek eklenmeyen:** vegan ve glutensiz. Genel yemek kayıtlarında bu bilgi yok; iki sekmede tutarsız çalışır.
+- **Onay görüntüleri** (`docs/tasarim/onay/`, 360 ve 412 px, gece ve gündüz):
+  - `kategori-menu-*`: menü şeridi.
+  - `kategori-menudetay-*`: menü ayrıntısı.
+  - `kategori-suzgec-*`: süzgeç sayfası açık.
+  - `kategori-suzgec2-*`: iki süzgeç seçili.
+- **Testler:**
+  - `tests/kategori.test.mjs`: süzgeç eşikleri ve Sağlıklı tanımı.
+  - `tests/kategori-tarayici.test.mjs`: menüden hepsi eklenir; iki süzgeç seçilir, sayı azalır, × ile geri gelir.
+  - Birim 1140/1141. Düşen `tatli-meyve` "starbucks-tahilli-peynirli-pogaca kafe yerine ekmek" HEAD'de de düşüyor; bu işten değil.
+- İlk yükleme modül sayısı değişmedi: menüler ve süzgeçler tembel `katalogEkran.js` içinde.

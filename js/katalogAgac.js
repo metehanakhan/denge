@@ -397,9 +397,12 @@ export function turSayi(ag, ust, tur) {
   if (!m.has(k)) m.set(k, [...new Set([...(ag.raf.get(ust)?.values() || [])].flat())].filter((b) => turUygun(b, ag.yer.get(b.id), tur)).length);
   return m.get(k);
 }
-export function rafListesi(ag, besinler, { ust, alt = null, koleksiyon = null, marka = '', sira = 'oneri', tur = null }, secenek = {}) {
+export function rafListesi(ag, besinler, { ust, alt = null, koleksiyon = null, marka = '', sira = 'oneri', tur = null, suzgec = null }, secenek = {}) {
   let l;
-  if (koleksiyon) {
+  if (suzgec) {
+    // Süzgeç sayfası: bütün kayıtlar, seçili süzgeçlerin hepsine uyanlar (sekmeye göre aşağıda)
+    l = besinler.filter((b) => { const y = ag.yer.get(b.id); return y && suzgecUygun(b, y, suzgec, secenek); });
+  } else if (koleksiyon) {
     const k = KOLEKSIYON.find((x) => x.id === koleksiyon);
     l = k ? besinler.filter((b) => ag.yer.get(b.id) && k.suz(b, ag.yer.get(b.id))) : [];
     if (sira === 'oneri' && k) sira = k.sira;
@@ -416,4 +419,46 @@ export function markalar(l) {
   const say = new Map();
   for (const b of l) if (b.marka) say.set(b.marka, (say.get(b.marka) || 0) + 1);
   return [...say].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr'));
+}
+
+// ---------- Süzgeçler (1.20.1, kullanıcı: "daha güzel menüler süzgeçleri elden geçir") ----------
+// Eşikler 100 g (içecekte 100 ml) başınadır ve beslenme beyanı eşiklerine dayanır: Türk Gıda Kodeksi Beslenme ve Sağlık
+// Beyanları Yönetmeliği (Resmî Gazete 26.01.2017, 29960) Ek-1 ile AB 1924/2006 Ek'i aynı eşikleri kullanır. "Tuzu yüksek değil"
+// için İngiltere FSA ön yüz etiketi rehberi (2016) "yüksek" sınırı (tuz > 1,5 g / 100 g). Kaynaklar docs/saglik/KAYNAKLAR.md
+// "Süzgeç ölçütleri" bölümünde. Birden çok süzgeç birlikte seçilince hepsine uyan kayıtlar kalır (VE).
+export const siviMi = (b, y) => y?.ust === 'icecek' || (b.por || []).some(([l]) => /\d\s*ml\b|\blitre\b/i.test(l));
+const TATLI_RAF = new Set(['tatli', 'dondurma']);
+const SEKERLI_ALT = new Set(['cikolata', 'seker', 'biskuvi', 'recel']);
+// Şeker bilinmiyorsa (genel yemek kayıtlarının çoğu) tatlı ve şekerleme rafları az şekerli sayılmaz
+const azSekerli = (b, y, sinir) => (b.sk != null ? b.sk <= sinir : !TATLI_RAF.has(y.ust) && !SEKERLI_ALT.has(y.alt));
+// nova: paketli ürünün NOVA işlenme düzeyi (js/urunDetay.js nv; yüklenmediyse bilinmiyor sayılır)
+export function saglikliMi(b, y, { nova } = {}) {
+  if (!y || !(b.k >= 0)) return false;
+  if (nova && nova(b.id) === 4) return false;
+  // İşlenmiş et (salam, sosis, sucuk; Dünya Sağlık Örgütü IARC 2015, grup 1) sayılmaz
+  if (y.ust === 'fastfood' || SEKERLI_ALT.has(y.alt) || (y.ust === 'sarkuteri' && y.alt === 'sarkuteri')) return false;
+  if (siviMi(b, y)) return b.k <= 20 && azSekerli(b, y, 2.5) && !['gazli', 'enerji'].includes(y.alt);
+  const proteinKaynagi = b.k > 0 && (b.p * 4) / b.k >= 0.12;
+  const lifKaynagi = !b.lt && b.l >= 3;
+  return b.k <= 200 && azSekerli(b, y, 5) && (b.s == null || b.s <= 600) && (proteinKaynagi || lifKaynagi);
+}
+export const SUZGEC = [
+  { id: 'saglikli', ad: 'Sağlıklı', ikon: 'yaprak', renk: 'yesil', suz: saglikliMi,
+    kural: 'Ölçülü kalori (100 g’da en çok 200 kcal), az şeker (en çok 5 g), tuzu yüksek değil (en çok 1,5 g) ve protein ya da lif kaynağı; çok işlenmiş (NOVA 4), işlenmiş et (salam, sosis, sucuk), fast food, çikolata, şekerleme ve bisküvi sayılmaz. İçecekte: 100 ml’de en çok 20 kcal ve 2,5 g şeker; gazlı ve enerji içecekleri sayılmaz.' },
+  { id: 'protein', ad: 'Yüksek protein', ikon: 'kuvvet', renk: 'mavi', suz: (b) => b.k > 0 && (b.p * 4) / b.k >= 0.2,
+    kural: 'Kalorinin en az %20’si proteinden gelir (beslenme beyanında “yüksek protein” eşiği).' },
+  { id: 'lif', ad: 'Lif kaynağı', ikon: 'basak', renk: 'amber', suz: (b) => !b.lt && b.l >= 3,
+    kural: '100 g’da en az 3 g lif (“lif kaynağı” eşiği). Lif değeri tahmin olan ürün sayılmaz.' },
+  { id: 'hafif', ad: 'Düşük kalorili', ikon: 'alev', renk: 'turkuaz', suz: (b, y) => b.k >= 0 && b.k <= (siviMi(b, y) ? 20 : 40),
+    kural: '100 g’da en çok 40 kcal; içecekte 100 ml’de en çok 20 kcal (“düşük enerjili” eşiği).' },
+  { id: 'sekersiz', ad: 'Şekersiz', ikon: 'kup', renk: 'mor', suz: (b) => b.sk != null && b.sk <= 0.5,
+    kural: '100 g ya da 100 ml’de en çok 0,5 g şeker (“şeker içermez” eşiği). Şeker değeri bilinmeyen kayıt sayılmaz.' },
+  { id: 'azyag', ad: 'Az yağlı', ikon: 'damla', renk: 'sari', suz: (b, y) => b.f != null && b.f <= (siviMi(b, y) ? 1.5 : 3),
+    kural: '100 g’da en çok 3 g yağ; içecekte 100 ml’de en çok 1,5 g (“az yağlı” eşiği).' },
+  { id: 'aztuz', ad: 'Az tuzlu', ikon: 'tuz', renk: 'gri', suz: (b) => b.s != null && b.s <= 120,
+    kural: '100 g ya da 100 ml’de en çok 0,3 g tuz, yani 120 mg sodyum (“az tuzlu” eşiği).' },
+];
+export const SUZGEC_BY = new Map(SUZGEC.map((s) => [s.id, s]));
+export function suzgecUygun(b, y, secili, ek = {}) {
+  return secili.every((id) => SUZGEC_BY.get(id)?.suz(b, y, ek));
 }

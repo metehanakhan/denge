@@ -115,3 +115,28 @@ test('kategori: manifestin üst grubu (gr) paketli ürünün rafını belirler',
   // Bilinmeyen grup Diğer'e düşer; kategorisiz kalmaz
   assert.deepEqual(b('Örnek Ürün', 'Hiç görülmemiş grup'), { ust: 'diger', alt: 'diger' });
 });
+
+test('süzgeçler (1.20.1): her birinin kuralı ve simgesi var; eşikler beyan sınırlarıyla aynı; Sağlıklı tanımı tutarlı', () => {
+  const y = (ust, alt = 'diger') => ({ ust, alt });
+  assert.ok(A.SUZGEC.length >= 7);
+  for (const s of A.SUZGEC) { assert.ok(s.kural.length > 30 && s.ad && s.ikon && s.renk, s.id); }
+  const Z = (id, b, yer = y('ev')) => A.SUZGEC_BY.get(id).suz(b, yer, {});
+  // Yüksek protein: kalorinin en az %20'si; şekersiz: ≤ 0,5 g ve şeker bilinmiyorsa sayılmaz
+  assert.equal(Z('protein', { k: 100, p: 5 }), true);
+  assert.equal(Z('protein', { k: 100, p: 4.9 }), false);
+  assert.equal(Z('sekersiz', { sk: 0.5 }), true);
+  assert.equal(Z('sekersiz', { sk: null }), false);
+  // Düşük kalorili: katıda 40, içecekte 20 kcal
+  assert.equal(Z('hafif', { k: 35, por: [['1 porsiyon', 200]] }), true);
+  assert.equal(Z('hafif', { k: 35 }, y('icecek', 'gazli')), false);
+  // Sağlıklı: işlenmiş et, fast food, çikolata ve NOVA 4 sayılmaz; yoğurt sayılır
+  const yogurt = { id: 'y', k: 60, p: 4, l: 0, sk: 4, s: 50 };
+  assert.equal(A.saglikliMi(yogurt, y('sut', 'yogurt')), true);
+  assert.equal(A.saglikliMi(yogurt, y('sut', 'yogurt'), { nova: () => 4 }), false);
+  assert.equal(A.saglikliMi({ ...yogurt, p: 15 }, y('sarkuteri', 'sarkuteri')), false);
+  assert.equal(A.saglikliMi({ ...yogurt, p: 15 }, y('fastfood', 'burger')), false);
+  assert.equal(A.saglikliMi({ ...yogurt, l: 4 }, y('atistirmalik', 'cikolata')), false);
+  // Birden çok süzgeç: hepsine uyan kalır
+  assert.equal(A.suzgecUygun({ k: 50, p: 5, sk: 0 }, y('sut', 'yogurt'), ['protein', 'sekersiz']), true);
+  assert.equal(A.suzgecUygun({ k: 50, p: 5, sk: 3 }, y('sut', 'yogurt'), ['protein', 'sekersiz']), false);
+});

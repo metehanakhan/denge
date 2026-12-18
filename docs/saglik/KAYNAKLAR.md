@@ -90,6 +90,25 @@ emziren değil, BKİ ≥ 30, son 30 günde kriz ya da yeme sinyali yok (`s.mebra
 (`s.mebra.rutin.yemeBozuklugu`). Taban (E 1500 / K 1200) değişmez; açık ≤ 1250 kcal ve ≤ TDEE %40; en çok 12 hafta;
 4. ve 8. haftada kontrol; iki hafta üst üste haftada vücut ağırlığının %1,5'inden hızlı kayıpta normal mod önerilir.
 
+## Süzgeç ölçütleri (Yemek ekle, 1.20.1; js/katalogAgac.js SUZGEC)
+Değerler 100 g (içecekte 100 ml) başınadır. Birden çok süzgeç seçilince hepsine uyan kayıt kalır.
+
+| Kurum | Belge | Yıl | Bağlantı | Kullanılan bilgi |
+|---|---|---|---|---|
+| Avrupa Komisyonu | Nutrition claims (1924/2006 Ek, 1047/2012 değişikliğiyle) | 2012 | https://food.ec.europa.eu/food-safety/labelling-and-nutrition/nutrition-and-health-claims/nutrition-claims_en [açıldı, 18 Aralık 2026] | Düşük enerjili: katı ≤ 40 kcal, sıvı ≤ 20 kcal. Az yağlı: katı ≤ 3 g, sıvı ≤ 1,5 g. Az şekerli: katı ≤ 5 g, sıvı ≤ 2,5 g. Şeker içermez: ≤ 0,5 g. Az sodyum/tuz: ≤ 0,12 g sodyum. Lif kaynağı: ≥ 3 g / 100 g. Protein kaynağı: enerjinin ≥ %12'si; yüksek protein: ≥ %20'si. |
+| T.C. Tarım ve Orman Bakanlığı | Türk Gıda Kodeksi Beslenme ve Sağlık Beyanları Yönetmeliği, Ek-1 (Resmî Gazete 26.01.2017, 29960) | 2017 | https://www.mevzuat.gov.tr [özet] | AB 1924/2006 ekiyle aynı eşikler (uyum yönetmeliği). Sayılar yukarıdaki açılan sayfadan. |
+| Birleşik Krallık FSA / Sağlık Bakanlığı | Front of pack nutrition labelling guidance | 2016 | https://www.gov.uk/government/publications/front-of-pack-nutrition-labelling-guidance [özet] | Tuz "yüksek": > 1,5 g / 100 g (≈ 600 mg sodyum). Sağlıklı süzgecinde sodyum sınırı. |
+| DSÖ IARC | Monographs vol. 114, işlenmiş ve kırmızı et | 2015 | https://www.iarc.who.int/wp-content/uploads/2018/11/Monographs-QA_Vol114.pdf [özet] | İşlenmiş et grup 1: salam, sosis, sucuk Sağlıklı süzgecine girmez. |
+| Monteiro ve ark. (Open Food Facts verisiyle) | NOVA sınıflaması | 2019 | https://world.openfoodfacts.org/nova [özet] | NOVA 4 (çok işlenmiş) ürün Sağlıklı süzgecine girmez (ürünün NOVA değeri biliniyorsa). |
+
+**"Sağlıklı" tanımı (uygulamanın kendi birleşimi, yasal bir beyan değildir):** katıda 100 g'da ≤ 200 kcal, az şekerli
+(≤ 5 g; şeker bilinmiyorsa tatlı, dondurma, çikolata, şekerleme, bisküvi ve reçel rafları sayılmaz), sodyum ≤ 600 mg ve
+protein kaynağı (enerjinin ≥ %12'si) ya da lif kaynağı (≥ 3 g, tahmin olmayan değer). Fast food, işlenmiş et ve NOVA 4
+sayılmaz. İçecekte: ≤ 20 kcal ve ≤ 2,5 g şeker; gazlı ve enerji içecekleri sayılmaz. Denetim (18 Aralık): 778 kayıttan
+50'lik örneklemde salam ve hindi füme ilk kuralda geçiyordu, işlenmiş et kuralı eklendi; kalan örneklemde yanlış sınıflanan
+görülmedi (yoğurt, ızgara balık ve tavuk, zeytinyağlı sebze, bakliyat, çorba, bitki çayı).
+Vegan ve glutensiz süzgeç yok: genel yemek kayıtlarında bu bilgi yok; eklenirse yalnız paketli ürünlerde çalışır, iki sekmede tutarsız olur.
+
 ## Kaynağı olmayan ya da kullanılmayan bilgiler
 - **Hızlı ve açıklanamayan kilo artışı / şişlik:** belirli bir kılavuz açılamadı. Cevapta kaynak satırı "Genel bilgi; belirli
   bir kılavuz değil" diye dürüstçe yazılır ve yalnız "hekime görün" denir; sayı verilmez.

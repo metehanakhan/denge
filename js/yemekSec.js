@@ -289,6 +289,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   import('./katalogEkran.js').then((m) => {
     K = m;
     if (!liste.isConnected) return;
+    m.uzunBasDinle(katalogKutu);
     katalogCiz();
     m.gorselHazir().then(() => { if (liste.isConnected) katalogCiz(); }).catch(() => {});
     m.agacYukle().then(() => { if (liste.isConnected) katalogCiz(); }).catch(() => {});
@@ -543,6 +544,26 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     // Yemekler / Market ürünleri sekmesi (1.20.1): seçim hatırlanır, ızgara ve hazır listeler sekmeye göre
     const tr = e.target.closest('[data-tur]');
     if (tr && K) { if (tr.dataset.tur !== K.turAl()) { K.turKoy(tr.dataset.tur); katalogCiz(); } return; }
+    // Hazır menü (1.20.1): ayrıntı sayfası; "Hepsini ekle" şablon gibi ekler (sepet, geri al, seçici kapanır)
+    const ms = e.target.closest('[data-menu-set]');
+    if (ms && K) {
+      K.menuSetAc({ id: ms.dataset.menuSet, ogun, tarih, ekle: (kalemler, ad, k) => {
+        const once = gun(tarih).ogun[ogun].length;
+        kalemleriEkle(kalemler, tarih, ogun);
+        const ids = gun(tarih).ogun[ogun].slice(once).map((x) => x.id);
+        titret(15);
+        bildir(`${ogunYonelme(ogun)} eklendi: ${ad}, ${sayi(k)} kcal`, { geriAl: () => store.guncelle(() => { gun(tarih).ogun[ogun] = gun(tarih).ogun[ogun].filter((x) => !ids.includes(x.id)); }) });
+        kapat();
+      } });
+      return;
+    }
+    // Süzgeçler (1.20.1): dokunulan süzgeç seçili açılır, sayfada başkaları da eklenir; (?) ölçütleri gösterir
+    if (e.target.closest('[data-sz-bilgi]') && K) { K.suzgecBilgiAc(); return; }
+    const sz = e.target.closest('[data-suzgec]');
+    if (sz && K) {
+      K.agacYukle().then(() => K.kategoriAc({ suzgec: [sz.dataset.suzgec], tur: K.turAl(), ogunAl: () => ogun, besinAc, hizliEkle: besinEkle })).catch(() => {});
+      return;
+    }
     const kt = e.target.closest('[data-kat-ac], [data-koleksiyon]');
     if (kt && K) {
       const tur = kt.dataset.kolTur || (kt.dataset.katAc ? K.turAl() : null);
