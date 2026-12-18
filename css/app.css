@@ -5233,3 +5233,4 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
   .ut-kutu.kisa { background: rgb(var(--k-metin) / .08); }
 }
 /* ==== /1.20 birleşim ==== */
+.bg-kapak > .foto-kaynak { right: 10px; bottom: 8px; } /* yuvarlak köşe (24 px) hapı kırpmasın */

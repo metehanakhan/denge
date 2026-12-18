@@ -153,6 +153,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
 //   me menşei, kn kaynak ('off' | 'market'), lt lif tahmini (true)
 const liste = (x) => (Array.isArray(x) ? x.map(String).map((y) => y.trim()).filter(Boolean) : typeof x === 'string' && x.trim() ? x.split(/\s*,\s*/).filter(Boolean) : null);
 const evetHayir = (x) => (x === true || x === false ? x : x === 'evet' || x === 'yes' ? true : x === 'hayir' || x === 'hayır' || x === 'no' ? false : undefined);
+const KAYNAK_ONEK = { migros: 'https://www.migros.com.tr/' };
 export function detayKaydi(u) {
   const d = {};
   if (sayiMi(u.doymusYag)) d.dy = yuvarla(u.doymusYag);
@@ -176,9 +177,12 @@ export function detayKaydi(u) {
     if (gk !== 'off') d.gk = gk;
     if (typeof u.yukleyici === 'string' && u.yukleyici.trim()) d.gy = u.yukleyici.trim().slice(0, 40);
     const gs = typeof u.gorselSayfa === 'string' ? u.gorselSayfa : '';
-    if (/^https:\/\//.test(gs) && gs !== `https://world.openfoodfacts.org/product/${u.barkod}`) d.gs = gs;
+    // Market sayfası kısaltılır (önek js/urunIcerik.js KAYNAK_ONEK); OFF sayfası barkoddan türetilebiliyorsa yazılmaz
+    const onek = KAYNAK_ONEK[gk];
+    if (/^https:\/\//.test(gs) && gs !== `https://world.openfoodfacts.org/product/${u.barkod}`) d.gs = onek && gs.startsWith(onek) ? gs.slice(onek.length - 1) : gs;
+    // Lisans yalnız açık lisanslı (OFF) görselde ve CC BY-SA 3.0 dışındaysa; market görselinin notu her kayıtta tekrarlanmaz
     const gli = u.lisans && typeof u.lisans === 'object' ? u.lisans.gorsel : null;
-    if (typeof gli === 'string' && gli && gli !== 'CC BY-SA 3.0') d.gli = gli;
+    if (/^off/.test(gk) && typeof gli === 'string' && gli && gli !== 'CC BY-SA 3.0') d.gli = gli;
   }
   return d;
 }

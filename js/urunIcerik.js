@@ -165,15 +165,17 @@ export async function haftalikIcerikOzeti(gunler, bugun) {
 const KAYNAK_AD = { off: 'Open Food Facts', 'off-benzer': 'Open Food Facts', migros: 'Migros', a101: 'A101', bim: 'BİM', sok: 'ŞOK', 'şok': 'ŞOK',
   carrefour: 'CarrefourSA', carrefoursa: 'CarrefourSA', getir: 'Getir', macro: 'Macrocenter', macrocenter: 'Macrocenter', hepsiburada: 'Hepsiburada',
   trendyol: 'Trendyol', marka: 'Üretici', uretici: 'Üretici', wikimedia: 'Wikimedia Commons', pexels: 'Pexels' };
+// Market sayfası bağlantısı kısaltılmış saklanır (tools/paketli-uret.mjs): "/urun-p-123" → önek + yol
+const KAYNAK_ONEK = { migros: 'https://www.migros.com.tr' };
 export const kaynakAdi = (gk = 'off') => KAYNAK_AD[String(gk).toLocaleLowerCase('tr')] || String(gk).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 // Dönen: { kisa, tam, lisans, url }
 export function urunGorselAtif(b, d = {}) {
   const gk = d.gk || 'off', ad = kaynakAdi(gk);
   const off = /^off/.test(gk);
   const lisans = d.gli || (off ? 'CC BY-SA 3.0' : '');
-  const url = d.gs || (off && b.barkod ? `https://world.openfoodfacts.org/product/${b.barkod}` : '');
+  const url = d.gs ? (d.gs.startsWith('/') && KAYNAK_ONEK[gk] ? KAYNAK_ONEK[gk] + d.gs : d.gs) : off && b.barkod ? `https://world.openfoodfacts.org/product/${b.barkod}` : '';
   const tam = off ? `Fotoğraf: Open Food Facts katkıcıları${d.gy ? ` (${d.gy})` : ''}${gk === 'off-benzer' ? ', aynı markanın benzer ürünü' : ''}`
-    : `Fotoğraf: ${ad}${gk === 'marka' ? ' (üreticinin ürün görseli)' : ''}, tanıtım görseli`;
+    : `Fotoğraf: ${ad}${gk === 'marka' ? ' (üreticinin ürün görseli)' : ' ürün sayfası'}; tanıtım görseli, talep hâlinde kaldırılır`;
   return { kisa: ad, tam, lisans, url };
 }
 // Fotoğrafın sağ alt köşesindeki kaynak hapı ve dokununca açılan tam atıf (ortak işaretleme; js/besinAyrinti.js de kullanır)
