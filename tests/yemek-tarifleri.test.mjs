@@ -171,7 +171,7 @@ test('G2b-c: ölçeklenen ev ölçüsü gram karşılığına ±%15 (1, 2 ve tam
 
 test('hafif tarif kapakları: anahtar gerçek bir tarif, fotoğraf dosyası var', async () => {
   const { tarifler } = await import('../js/tarifler.js');
-  const { TARIF_GORSELLERI, tarifGorseli } = await import('../js/yemekGorsel.js');
+  const { TARIF_GORSELLERI, tarifGorseli, GORSEL_BEKLEYEN_TARIF } = await import('../js/yemekGorsel.js');
   const ids = new Set(tarifler().map((t) => t.id));
   for (const id of Object.keys(TARIF_GORSELLERI)) {
     assert.ok(ids.has(id), 'tarif yok: ' + id);
@@ -179,7 +179,8 @@ test('hafif tarif kapakları: anahtar gerçek bir tarif, fotoğraf dosyası var'
     assert.ok(g && existsSync(join(KOK, g.kapak)) && existsSync(join(KOK, g.kucuk)), 'kapak yok: ' + id);
   }
   // Her hafif tarifin kapağı olmalı: eşlemesi unutulan tarif listede boş tabak çizimiyle çıkıyordu (7 Aralık, 51 tarif)
-  const bos = [...ids].filter((id) => !TARIF_GORSELLERI[id]);
+  // 1.20.1: adla uyan görseli olmayan tarif bilerek görselsiz (uyumsuz görsel yerine tabak çizimi)
+  const bos = [...ids].filter((id) => !TARIF_GORSELLERI[id] && !GORSEL_BEKLEYEN_TARIF.has(id));
   assert.deepEqual(bos, [], 'fotoğrafı eşlenmemiş tarif: ' + bos.join(', '));
 });
 

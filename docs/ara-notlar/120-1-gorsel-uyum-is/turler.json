@@ -1,0 +1,1287 @@
+{
+ "simit-tost": {
+  "en": "toasted simit sandwich with cheese",
+  "uye": [
+   [
+    "yemek",
+    "simit-tost",
+    "Kaşarlı simit tost"
+   ],
+   [
+    "tarif",
+    "y:simit-tost",
+    "Kaşarlı simit tost"
+   ]
+  ]
+ },
+ "cheesecake-limonlu": {
+  "en": "lemon cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-limonlu",
+    "Limonlu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "gloria-jeans-cheesecake-limonlu",
+    "Gloria Jean's limonlu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "starbucks-limonlu-cheesecake",
+    "Starbucks limonlu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "kahve-dunyasi-limonlu-cheesecake",
+    "Kahve Dünyası limonlu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "espressolab-key-lime-cheesecake",
+    "Espressolab Key Lime cheesecake"
+   ],
+   [
+    "yemek",
+    "coffy-limonlu-cheesecake",
+    "Coffy limonlu cheesecake"
+   ],
+   [
+    "yemek",
+    "arabica-limonlu-cheesecake",
+    "Arabica limonlu cheesecake"
+   ]
+  ]
+ },
+ "cheesecake-frambuazli": {
+  "en": "raspberry cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-frambuazli",
+    "Frambuazlı cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "caribou-cheesecake-frambuazli",
+    "Caribou frambuazlı cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "starbucks-ahududulu-cheesecake",
+    "Starbucks ahududulu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "kahve-dunyasi-frambuazli-cheesecake",
+    "Kahve Dünyası frambuazlı cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "simit-sarayi-frambuazli-cheesecake",
+    "Simit Sarayı frambuazlı cheesecake"
+   ],
+   [
+    "yemek",
+    "gloria-jeans-frambuazli-cheesecake",
+    "Gloria Jean's frambuazlı cheesecake"
+   ],
+   [
+    "yemek",
+    "coffy-frambuazli-cheesecake",
+    "Coffy frambuazlı cheesecake"
+   ],
+   [
+    "yemek",
+    "arabica-frambuazli-cheesecake",
+    "Arabica frambuazlı cheesecake"
+   ]
+  ]
+ },
+ "cheesecake-lotus": {
+  "en": "lotus biscoff cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-lotus",
+    "Lotuslu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "kahve-dunyasi-lotus-cheesecake",
+    "Kahve Dünyası lotuslu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "simit-sarayi-lotuslu-cheesecake",
+    "Simit Sarayı lotuslu cheesecake"
+   ]
+  ]
+ },
+ "cheesecake-cikolatali": {
+  "en": "chocolate cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-cikolatali",
+    "Çikolatalı cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "starbucks-brownie-cheesecake",
+    "Starbucks brownie cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "espressolab-rocher-cheesecake",
+    "Espressolab Rocher cheesecake"
+   ]
+  ]
+ },
+ "cheesecake-yabanmersini": {
+  "en": "blueberry cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-yaban-mersinli",
+    "Yaban mersinli cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "gloria-jeans-yaban-mersinli-cheesecake",
+    "Gloria Jean's yaban mersinli cheesecake"
+   ]
+  ]
+ },
+ "waffle-dondurmali": {
+  "en": "waffle with ice cream",
+  "uye": [
+   [
+    "yemek",
+    "dondurmali-waffle",
+    "Dondurmalı waffle"
+   ]
+  ]
+ },
+ "dondurma-sundae": {
+  "en": "chocolate sundae",
+  "uye": [
+   [
+    "yemek",
+    "sundae",
+    "Sundae (çikolata soslu dondurma)"
+   ]
+  ]
+ },
+ "kek-havuclu": {
+  "en": "carrot cake slice",
+  "uye": [
+   [
+    "yemek",
+    "starbucks-havuclu-kek",
+    "Starbucks havuçlu kek (dilim)"
+   ],
+   [
+    "yemek",
+    "gloria-jeans-havuclu-kek",
+    "Gloria Jean's havuçlu kek (dilim)"
+   ],
+   [
+    "yemek",
+    "caribou-havuclu-kek",
+    "Caribou havuçlu kek (dilim)"
+   ],
+   [
+    "yemek",
+    "starbucks-vegan-havuclu-kek",
+    "Starbucks havuçlu cevizli kek (vegan)"
+   ],
+   [
+    "yemek",
+    "kahve-dunyasi-havuclu-kek",
+    "Kahve Dünyası havuçlu kek (dilim)"
+   ],
+   [
+    "yemek",
+    "simit-sarayi-havuclu-kek",
+    "Simit Sarayı havuçlu kek"
+   ],
+   [
+    "yemek",
+    "arabica-balli-havuclu-kek",
+    "Arabica ballı havuçlu kek"
+   ]
+  ]
+ },
+ "kek-muzlu": {
+  "en": "banana bread slice",
+  "uye": [
+   [
+    "yemek",
+    "starbucks-banana-bread",
+    "Starbucks muzlu kek (banana bread)"
+   ],
+   [
+    "yemek",
+    "caribou-banana-bread",
+    "Caribou muzlu kek (banana bread)"
+   ],
+   [
+    "yemek",
+    "banana-bread",
+    "Muzlu kek (banana bread, dilim)"
+   ]
+  ]
+ },
+ "cheesecake-cilekli": {
+  "en": "strawberry cheesecake",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-cilekli",
+    "Çilekli cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "cheesecake-cup",
+    "Cheesecake kupu (bardakta, meyveli)"
+   ],
+   [
+    "yemek",
+    "starbucks-cilekli-cheesecake-cup",
+    "Starbucks çilekli cheesecake cup"
+   ]
+  ]
+ },
+ "cheesecake-karamelli": {
+  "en": "caramel cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-karamelli",
+    "Karamelli cheesecake (dilim)"
+   ]
+  ]
+ },
+ "cheesecake-fistikli": {
+  "en": "pistachio cheesecake",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-fistikli",
+    "Fıstıklı cheesecake (dilim)"
+   ]
+  ]
+ },
+ "cheesecake-oreo": {
+  "en": "oreo cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-oreo",
+    "Oreo’lu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "espressolab-oreo-cheesecake",
+    "Espressolab Süper Oreo cheesecake"
+   ]
+  ]
+ },
+ "cheesecake-mango": {
+  "en": "mango cheesecake",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-mango",
+    "Mangolu cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "gloria-jeans-mango-cheesecake",
+    "Gloria Jean's mango cheesecake"
+   ]
+  ]
+ },
+ "cheesecake-bogurtlen": {
+  "en": "blackberry cheesecake",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-bogurtlenli",
+    "Böğürtlenli cheesecake (dilim)"
+   ]
+  ]
+ },
+ "cheesecake-balkabagi": {
+  "en": "pumpkin cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-balkabakli",
+    "Bal kabaklı cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "starbucks-balkabakli-cheesecake",
+    "Starbucks balkabaklı cheesecake (dilim)"
+   ]
+  ]
+ },
+ "sansebastian-cikolatali": {
+  "en": "chocolate basque burnt cheesecake",
+  "uye": [
+   [
+    "yemek",
+    "san-sebastian-cikolatali",
+    "Çikolatalı San Sebastian cheesecake (dilim)"
+   ]
+  ]
+ },
+ "cheesecake-kadayif": {
+  "en": "kadayif cheesecake (kunafa cheesecake)",
+  "uye": [
+   [
+    "yemek",
+    "cheesecake-kadayifli",
+    "Kadayıflı cheesecake (dilim)"
+   ],
+   [
+    "yemek",
+    "simit-sarayi-kadayifli-cheesecake",
+    "Simit Sarayı kadayıflı Saray cheesecake"
+   ]
+  ]
+ },
+ "cookie-fistik-ezmeli": {
+  "en": "peanut butter cookie",
+  "uye": [
+   [
+    "yemek",
+    "cookie-fistik-ezmeli",
+    "Fıstık ezmeli cookie"
+   ]
+  ]
+ },
+ "cookie-fistikli": {
+  "en": "pistachio cookie",
+  "uye": [
+   [
+    "yemek",
+    "cookie-fistikli",
+    "Antep fıstıklı cookie"
+   ],
+   [
+    "yemek",
+    "espressolab-fistikli-kuki",
+    "Espressolab Antep fıstıklı kuki"
+   ]
+  ]
+ },
+ "cookie-lotus": {
+  "en": "biscoff lotus cookie",
+  "uye": [
+   [
+    "yemek",
+    "cookie-lotus",
+    "Lotuslu cookie"
+   ]
+  ]
+ },
+ "cookie-yulafli": {
+  "en": "oatmeal raisin cookie",
+  "uye": [
+   [
+    "yemek",
+    "cookie-yulafli-uzumlu",
+    "Yulaflı üzümlü cookie"
+   ],
+   [
+    "yemek",
+    "starbucks-fit-cookie",
+    "Starbucks Dopdolu Fit cookie (kuru meyveli yulaflı)"
+   ]
+  ]
+ },
+ "muffin-sade": {
+  "en": "vanilla muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-sade",
+    "Muffin (vanilyalı, sade)"
+   ]
+  ]
+ },
+ "muffin-muzlu": {
+  "en": "banana muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-muzlu",
+    "Muzlu muffin"
+   ]
+  ]
+ },
+ "muffin-kepekli": {
+  "en": "bran muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-kepekli",
+    "Kepekli muffin"
+   ]
+  ]
+ },
+ "muffin-limonlu": {
+  "en": "lemon poppy seed muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-limonlu",
+    "Limonlu haşhaşlı muffin"
+   ]
+  ]
+ },
+ "muffin-frambuazli": {
+  "en": "raspberry muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-frambuazli",
+    "Frambuazlı muffin"
+   ]
+  ]
+ },
+ "muffin-havuclu": {
+  "en": "carrot walnut muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-havuclu",
+    "Havuçlu cevizli muffin"
+   ]
+  ]
+ },
+ "muffin-hindistancevizli": {
+  "en": "coconut muffin",
+  "uye": [
+   [
+    "yemek",
+    "muffin-hindistan",
+    "Hindistan cevizli muffin (kokinalı)"
+   ],
+   [
+    "yemek",
+    "coffy-kokinali-muffin",
+    "Coffy kokinalı muffin"
+   ]
+  ]
+ },
+ "kruvasan-bademli": {
+  "en": "almond croissant",
+  "uye": [
+   [
+    "yemek",
+    "kruvasan-bademli",
+    "Bademli kruvasan"
+   ]
+  ]
+ },
+ "kruvasan-cilekli": {
+  "en": "strawberry cream croissant",
+  "uye": [
+   [
+    "yemek",
+    "kruvasan-cilekli",
+    "Çilekli kremalı kruvasan"
+   ],
+   [
+    "yemek",
+    "simit-sarayi-cilekli-kruvasan",
+    "Simit Sarayı çilekli kremalı kruvasan"
+   ]
+  ]
+ },
+ "kruvasan-fistikli": {
+  "en": "pistachio cream croissant",
+  "uye": [
+   [
+    "yemek",
+    "kruvasan-fistikli",
+    "Fıstık kremalı kruvasan"
+   ]
+  ]
+ },
+ "kek-limonlu-hashasli": {
+  "en": "lemon poppy seed cake slice",
+  "uye": [
+   [
+    "yemek",
+    "limonlu-hashasli-kek",
+    "Limonlu haşhaşlı kek (dilim)"
+   ],
+   [
+    "yemek",
+    "espressolab-limonlu-hashasli-kek",
+    "Espressolab limonlu haşhaşlı kek"
+   ]
+  ]
+ },
+ "kek-findikli": {
+  "en": "hazelnut cake slice",
+  "uye": [
+   [
+    "yemek",
+    "findikli-kek-dilim",
+    "Fındıklı dilim kek"
+   ],
+   [
+    "yemek",
+    "kahve-dunyasi-findikli-dilim-kek",
+    "Kahve Dünyası fındıklı dilim kek"
+   ]
+  ]
+ },
+ "kek-elmali": {
+  "en": "apple cinnamon cake slice",
+  "uye": [
+   [
+    "yemek",
+    "elmali-tarcinli-kek",
+    "Elmalı tarçınlı kek (dilim)"
+   ],
+   [
+    "yemek",
+    "starbucks-elmali-kek",
+    "Starbucks elmalı kek"
+   ],
+   [
+    "yemek",
+    "kahve-dunyasi-elmali-tarcinli-kek",
+    "Kahve Dünyası elmalı tarçınlı ballı kek"
+   ]
+  ]
+ },
+ "blondie": {
+  "en": "blondie white chocolate brownie",
+  "uye": [
+   [
+    "yemek",
+    "brownie-beyaz-cikolatali",
+    "Beyaz çikolatalı brownie (blondie)"
+   ],
+   [
+    "yemek",
+    "espressolab-beyaz-cikolatali-brownie",
+    "Espressolab beyaz çikolatalı brownie"
+   ],
+   [
+    "yemek",
+    "arabica-beyaz-cikolatali-brownie",
+    "Arabica beyaz çikolatalı brownie"
+   ]
+  ]
+ },
+ "brownie-cevizli": {
+  "en": "walnut brownie",
+  "uye": [
+   [
+    "yemek",
+    "brownie-cevizli",
+    "Cevizli brownie"
+   ]
+  ]
+ },
+ "tart-cikolatali": {
+  "en": "chocolate tart",
+  "uye": [
+   [
+    "yemek",
+    "tart-cikolatali",
+    "Çikolatalı tart"
+   ]
+  ]
+ },
+ "tart-fistikli": {
+  "en": "pistachio tart",
+  "uye": [
+   [
+    "yemek",
+    "tart-fistikli",
+    "Antep fıstıklı tart"
+   ],
+   [
+    "yemek",
+    "espressolab-fistikli-tart",
+    "Espressolab Antep fıstıklı tart"
+   ]
+  ]
+ },
+ "tart-seftalili": {
+  "en": "peach tart",
+  "uye": [
+   [
+    "yemek",
+    "tart-seftalili",
+    "Şeftalili tart"
+   ],
+   [
+    "yemek",
+    "starbucks-seftalili-tart",
+    "Starbucks şeftalili tart"
+   ]
+  ]
+ },
+ "waffle-sade": {
+  "en": "plain belgian waffle",
+  "uye": [
+   [
+    "yemek",
+    "waffle-sade",
+    "Waffle (sade)"
+   ]
+  ]
+ },
+ "waffle-muzlu": {
+  "en": "banana chocolate waffle",
+  "uye": [
+   [
+    "yemek",
+    "waffle-muzlu-cikolatali",
+    "Waffle (muzlu, çikolata soslu)"
+   ]
+  ]
+ },
+ "dondurma-kup-griye": {
+  "en": "caramel ice cream coupe (coupe grillée)",
+  "uye": [
+   [
+    "yemek",
+    "kup-griye",
+    "Kup griye (karamelli, dondurmalı kup)"
+   ],
+   [
+    "yemek",
+    "baylan-kup-griye",
+    "Baylan Kup Griye"
+   ]
+  ]
+ },
+ "baklava-cikolatali": {
+  "en": "chocolate baklava",
+  "uye": [
+   [
+    "yemek",
+    "cikolatali-baklava",
+    "Çikolatalı baklava"
+   ],
+   [
+    "yemek",
+    "karakoy-gulluoglu-cikolatali-baklava",
+    "Karaköy Güllüoğlu çikolatalı baklava (4 dilim)"
+   ]
+  ]
+ },
+ "dondurma-cikolatali": {
+  "en": "chocolate ice cream scoop",
+  "uye": [
+   [
+    "yemek",
+    "dondurma-cikolatali",
+    "Dondurma (çikolatalı, top)"
+   ]
+  ]
+ },
+ "dondurma-fistikli": {
+  "en": "pistachio ice cream scoop",
+  "uye": [
+   [
+    "yemek",
+    "dondurma-fistikli",
+    "Dondurma (Antep fıstıklı, top)"
+   ]
+  ]
+ },
+ "dondurma-karamelli": {
+  "en": "caramel ice cream scoop",
+  "uye": [
+   [
+    "yemek",
+    "dondurma-karamelli",
+    "Dondurma (karamelli, top)"
+   ]
+  ]
+ },
+ "dondurma-findikli": {
+  "en": "hazelnut ice cream scoop",
+  "uye": [
+   [
+    "yemek",
+    "dondurma-findikli",
+    "Dondurma (fındıklı, top)"
+   ]
+  ]
+ },
+ "dondurma-limon-sorbe": {
+  "en": "lemon sorbet scoop",
+  "uye": [
+   [
+    "yemek",
+    "dondurma-limonlu",
+    "Dondurma (limonlu sorbe, top)"
+   ]
+  ]
+ },
+ "dondurma-kulah": {
+  "en": "ice cream cone two scoops",
+  "uye": [
+   [
+    "yemek",
+    "dondurma-kulah-top",
+    "Dondurma (külahta, 2 top)"
+   ]
+  ]
+ },
+ "affogato": {
+  "en": "affogato",
+  "uye": [
+   [
+    "yemek",
+    "affogato-tatli",
+    "Affogato (dondurma ve espresso)"
+   ]
+  ]
+ },
+ "tart-elmali": {
+  "en": "pastel de nata / apple tart",
+  "uye": [
+   [
+    "yemek",
+    "starbucks-elmali-portekiz-tart",
+    "Starbucks Portekiz usulü elma dolgulu tart"
+   ]
+  ]
+ },
+ "cookie-sade": {
+  "en": "plain sugar cookie",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-sade-cookie",
+    "Simit Sarayı sade cookie"
+   ]
+  ]
+ },
+ "cookie-kakaolu": {
+  "en": "double chocolate cookie",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-kakaolu-cookie",
+    "Simit Sarayı kakaolu cookie"
+   ],
+   [
+    "yemek",
+    "espressolab-kakaolu-levain-kuki",
+    "Espressolab kakaolu Levain kuki"
+   ]
+  ]
+ },
+ "kurabiye-portakalli": {
+  "en": "orange cookies",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-portakalli-kurabiye",
+    "Simit Sarayı portakallı kurabiye"
+   ]
+  ]
+ },
+ "simit-arasi": {
+  "en": "simit sandwich tomato cheese",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-simit-arasi-peynir",
+    "Simit Sarayı simit arası domates beyaz peynir"
+   ]
+  ]
+ },
+ "bagel-peynirli": {
+  "en": "cheese bagel",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-dort-peynirli-bagel",
+    "Simit Sarayı 4 peynirli bagel"
+   ]
+  ]
+ },
+ "baklava-cevizli": {
+  "en": "walnut baklava",
+  "uye": [
+   [
+    "yemek",
+    "mado-cevizli-baklava",
+    "Mado cevizli baklava"
+   ],
+   [
+    "yemek",
+    "karakoy-gulluoglu-cevizli-baklava",
+    "Karaköy Güllüoğlu cevizli baklava (4 dilim)"
+   ]
+  ]
+ },
+ "cookie-karamelli": {
+  "en": "caramel cookie cup",
+  "uye": [
+   [
+    "yemek",
+    "coffy-cookie-cups",
+    "Coffy karamelli cookie cups"
+   ]
+  ]
+ },
+ "cruffin": {
+  "en": "cruffin",
+  "uye": [
+   [
+    "yemek",
+    "arabica-cruffin",
+    "Arabica çikolatalı cruffin"
+   ]
+  ]
+ },
+ "brownie-visneli": {
+  "en": "cherry brownie",
+  "uye": [
+   [
+    "yemek",
+    "arabica-visneli-brownie",
+    "Arabica vişneli brownie"
+   ]
+  ]
+ },
+ "cheesecake-sade": {
+  "en": "plain new york cheesecake slice",
+  "uye": [
+   [
+    "yemek",
+    "ozsut-vanilyali-cheesecake",
+    "Özsüt vanilyalı cheesecake"
+   ]
+  ]
+ },
+ "tek:tahin-pekmez": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "tahin-pekmez",
+    "Tahin pekmez (karışık)"
+   ]
+  ]
+ },
+ "tek:zeytinyagli-kabak": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "zeytinyagli-kabak",
+    "Kabak yemeği (zeytinyağlı)"
+   ],
+   [
+    "tarif",
+    "y:zeytinyagli-kabak",
+    "Kabak yemeği (zeytinyağlı)"
+   ]
+  ]
+ },
+ "tek:semizotu-salatasi": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "semizotu-salatasi",
+    "Yoğurtlu semizotu salatası"
+   ],
+   [
+    "tarif",
+    "y:semizotu-salatasi",
+    "Yoğurtlu semizotu salatası"
+   ],
+   [
+    "tarif",
+    "h:semizotu",
+    "Yoğurtlu semizotu"
+   ]
+  ]
+ },
+ "tek:gazoz": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "gazoz",
+    "Gazoz / portakallı gazlı içecek"
+   ]
+  ]
+ },
+ "tek:portakal-suyu": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "portakal-suyu",
+    "Portakal suyu (taze sıkılmış)"
+   ]
+  ]
+ },
+ "tek:pide-kasarli": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "pide-kasarli",
+    "Pide (kaşarlı)"
+   ],
+   [
+    "tarif",
+    "y:pide-kasarli",
+    "Pide (kaşarlı)"
+   ]
+  ]
+ },
+ "tek:cikolatali-bar": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "cikolatali-bar",
+    "Çikolatalı bar (karamelli, fıstıklı)"
+   ]
+  ]
+ },
+ "tek:dana-kusbasi-cig": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "dana-kusbasi-cig",
+    "Dana kuşbaşı (çiğ)"
+   ]
+  ]
+ },
+ "tek:kuru-dut": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kuru-dut",
+    "Kuru dut"
+   ]
+  ]
+ },
+ "tek:kuru-kizilcik": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kuru-kizilcik",
+    "Kuru kızılcık (şekerli)"
+   ]
+  ]
+ },
+ "tek:kabak-musakka": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kabak-musakka",
+    "Kabak musakka"
+   ]
+  ]
+ },
+ "tek:kuru-elma": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kuru-elma",
+    "Kuru elma (halka)"
+   ]
+  ]
+ },
+ "tek:kuru-armut": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kuru-armut",
+    "Kuru armut"
+   ]
+  ]
+ },
+ "tek:kuru-seftali": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kuru-seftali",
+    "Kuru şeftali"
+   ]
+  ]
+ },
+ "tek:scone-uzumlu": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "scone-uzumlu",
+    "Üzümlü scone"
+   ],
+   [
+    "yemek",
+    "espressolab-uzumlu-scone",
+    "Espressolab şekersiz üzümlü scone"
+   ]
+  ]
+ },
+ "tek:kunefe-cikolatali": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kunefe-cikolatali",
+    "Çikolatalı künefe"
+   ]
+  ]
+ },
+ "tek:fistikli-kazandibi": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "fistikli-kazandibi",
+    "Fıstıklı kazandibi"
+   ],
+   [
+    "yemek",
+    "ozsut-fistikli-kazandibi",
+    "Özsüt fıstıklı kazandibi"
+   ]
+  ]
+ },
+ "tek:kahve-dunyasi-tavuklu-puf": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "kahve-dunyasi-tavuklu-puf",
+    "Kahve Dünyası kepekli tavuklu puf"
+   ]
+  ]
+ },
+ "tek:simit-sarayi-cikolatali-ekler": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-cikolatali-ekler",
+    "Simit Sarayı çikolatalı ekler"
+   ]
+  ]
+ },
+ "tek:simit-sarayi-cikolatali-acma": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "simit-sarayi-cikolatali-acma",
+    "Simit Sarayı çikolatalı açma"
+   ]
+  ]
+ },
+ "tek:gloria-jeans-fistikli-panna-cotta": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "gloria-jeans-fistikli-panna-cotta",
+    "Gloria Jean's Antep fıstıklı kadayıflı panna cotta"
+   ]
+  ]
+ },
+ "tek:caribou-cup-cake": {
+  "en": "",
+  "uye": [
+   [
+    "yemek",
+    "caribou-cup-cake",
+    "Caribou çikolatalı cupcake"
+   ]
+  ]
+ },
+ "tek:sebzeli-omlet": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:sebzeli-omlet",
+    "Ispanaklı mantarlı omlet"
+   ]
+  ]
+ },
+ "tek:suzme-kase": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:suzme-kase",
+    "Çilekli süzme yoğurt kasesi"
+   ]
+  ]
+ },
+ "tek:yumurtali-durum": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:yumurtali-durum",
+    "Yumurtalı lavaş dürüm"
+   ]
+  ]
+ },
+ "tek:tavuk-sote": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:tavuk-sote",
+    "Mantarlı tavuk sote"
+   ]
+  ]
+ },
+ "tek:tavuklu-bulgur": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:tavuklu-bulgur",
+    "Tavuklu bulgur pilavı"
+   ]
+  ]
+ },
+ "tek:firin-somon": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:firin-somon",
+    "Fırında somon ve brokoli"
+   ]
+  ]
+ },
+ "tek:karnabahar-nohut": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:karnabahar-nohut",
+    "Fırında karnabahar ve nohut"
+   ]
+  ]
+ },
+ "tek:elmali-yogurt": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:elmali-yogurt",
+    "Tarçınlı elmalı yoğurt"
+   ]
+  ]
+ },
+ "tek:leblebi-mandalina": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:leblebi-mandalina",
+    "Leblebi ve mandalina"
+   ]
+  ]
+ },
+ "tek:humus-havuc": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:humus-havuc",
+    "Humus ve havuç çubukları"
+   ]
+  ]
+ },
+ "tek:kefir-badem": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:kefir-badem",
+    "Kefir ve badem"
+   ]
+  ]
+ },
+ "tek:cilekli-kefir": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:cilekli-kefir",
+    "Çilekli kefir smoothie"
+   ]
+  ]
+ },
+ "tek:peynirli-ekmek": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:peynirli-ekmek",
+    "Peynirli domatesli ekmek"
+   ]
+  ]
+ },
+ "tek:yumurta-salatalik": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:yumurta-salatalik",
+    "Haşlanmış yumurta ve salatalık"
+   ]
+  ]
+ },
+ "tek:suzme-cevizli": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:suzme-cevizli",
+    "Ballı cevizli süzme yoğurt"
+   ]
+  ]
+ },
+ "tek:kabak-tatlisi-az-sekerli": {
+  "en": "",
+  "uye": [
+   [
+    "tarif",
+    "h:kabak-tatlisi-az-sekerli",
+    "Kabak tatlısı (az şekerli, cevizli)"
+   ]
+  ]
+ }
+}

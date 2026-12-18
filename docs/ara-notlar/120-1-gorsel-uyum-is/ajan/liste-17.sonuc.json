@@ -1,0 +1,54 @@
+[
+ {
+  "tur": "e-krem-brule",
+  "bulundu": true,
+  "kaynak": "pexels-10165701",
+  "sayfa": "https://www.pexels.com/photo/white-ceramic-bowl-with-brown-pudding-10165701/",
+  "foto": "VladimÃ­r SlÃ¡dek",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tÄ±rtÄ±klÄ± kapta, karamelize Ã¼stlÃ¼ ve naneli krem brÃ¼le",
+  "not": "AÃ§Ä±k gri sade zemin; kap beyaz olduÄŸundan kesimde kenar dikkat ister."
+ },
+ {
+  "tur": "e-dondurmali-brownie",
+  "bulundu": true,
+  "kaynak": "pexels-36032861",
+  "sayfa": "https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/",
+  "foto": "neilstha firman",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta Ã§ikolata soslu brownie Ã¼stÃ¼nde bir top vanilyalÄ± dondurma",
+  "not": "Kaynak brownie ve tabak iÃ§ine kÄ±rpÄ±ldÄ± (x330-1470, y390-1700 / 2400x1800 aslÄ±); zemin beyaz tabak, Ã¼st kÃ¶ÅŸelerde az ahÅŸap."
+ },
+ {
+  "tur": "e-cezerye",
+  "bulundu": true,
+  "kaynak": "commons-e-cezerye",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Turkish_cezerye.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.496,
+   0.31,
+   0.305
+  ],
+  "alt": "YaldÄ±zlÄ± beyaz tabakta hindistan cevizli iki dilim cezerye, Ã¼stten",
+  "not": "Kaynak 1920x1440 (Commons 1920 kÃ¼Ã§Ã¼ltmesi). FotoÄŸraf biraz loÅŸ ve tabak hafif elips; tabaÄŸÄ±n Ã¼st kenarÄ± kadraja Ã§ok yakÄ±n, daire dikey yarÄ±Ã§apa gÃ¶re alÄ±ndÄ± (yanlarda kenarÄ±n dÄ±ÅŸÄ± az kÄ±rpÄ±lÄ±r)."
+ },
+ {
+  "tur": "e-pismaniye",
+  "bulundu": true,
+  "kaynak": "commons-e-pismaniye",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Pismaniye_3_(Piotr_Kuczynski).jpg",
+  "foto": "Pkuczynski",
+  "lisans": "CC BY 3.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "AhÅŸap masada bir blok ve bir didiklenmiÅŸ parÃ§a lifli piÅŸmaniye",
+  "not": "Kaynak iki parÃ§aya kÄ±rpÄ±ldÄ± (x96-1752, y264-1176 / 1920x1440 kÃ¼Ã§Ã¼ltmesi). Zemin dÃ¼z ahÅŸap, Ã¼rÃ¼n beyaz; iki parÃ§a var (biri bÃ¼tÃ¼n, biri aÃ§Ä±lmÄ±ÅŸ), baÅŸka nesne yok."
+ }
+]

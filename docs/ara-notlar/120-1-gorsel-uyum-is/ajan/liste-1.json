@@ -1,0 +1,197 @@
+[
+ {
+  "tur": "simit-tost",
+  "ara": "toasted simit sandwich with cheese",
+  "adlar": [
+   "Kaşarlı simit tost"
+  ]
+ },
+ {
+  "tur": "cheesecake-cikolatali",
+  "ara": "chocolate cheesecake slice",
+  "adlar": [
+   "Espressolab Rocher cheesecake",
+   "Starbucks brownie cheesecake (dilim)",
+   "Çikolatalı cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "kek-havuclu",
+  "ara": "carrot cake slice",
+  "adlar": [
+   "Arabica ballı havuçlu kek",
+   "Caribou havuçlu kek (dilim)",
+   "Gloria Jean's havuçlu kek (dilim)",
+   "Kahve Dünyası havuçlu kek (dilim)",
+   "Simit Sarayı havuçlu kek",
+   "Starbucks havuçlu cevizli kek (vegan)"
+  ]
+ },
+ {
+  "tur": "cheesecake-fistikli",
+  "ara": "pistachio cheesecake",
+  "adlar": [
+   "Fıstıklı cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cheesecake-balkabagi",
+  "ara": "pumpkin cheesecake slice",
+  "adlar": [
+   "Bal kabaklı cheesecake (dilim)",
+   "Starbucks balkabaklı cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cookie-fistikli",
+  "ara": "pistachio cookie",
+  "adlar": [
+   "Antep fıstıklı cookie",
+   "Espressolab Antep fıstıklı kuki"
+  ]
+ },
+ {
+  "tur": "muffin-muzlu",
+  "ara": "banana muffin",
+  "adlar": [
+   "Muzlu muffin"
+  ]
+ },
+ {
+  "tur": "muffin-havuclu",
+  "ara": "carrot walnut muffin",
+  "adlar": [
+   "Havuçlu cevizli muffin"
+  ]
+ },
+ {
+  "tur": "kruvasan-fistikli",
+  "ara": "pistachio cream croissant",
+  "adlar": [
+   "Fıstık kremalı kruvasan"
+  ]
+ },
+ {
+  "tur": "blondie",
+  "ara": "blondie white chocolate brownie",
+  "adlar": [
+   "Arabica beyaz çikolatalı brownie",
+   "Beyaz çikolatalı brownie (blondie)",
+   "Espressolab beyaz çikolatalı brownie"
+  ]
+ },
+ {
+  "tur": "tart-seftalili",
+  "ara": "peach tart",
+  "adlar": [
+   "Starbucks şeftalili tart",
+   "Şeftalili tart"
+  ]
+ },
+ {
+  "tur": "baklava-cikolatali",
+  "ara": "chocolate baklava",
+  "adlar": [
+   "Karaköy Güllüoğlu çikolatalı baklava (4 dilim)",
+   "Çikolatalı baklava"
+  ]
+ },
+ {
+  "tur": "dondurma-findikli",
+  "ara": "hazelnut ice cream scoop",
+  "adlar": [
+   "Dondurma (fındıklı, top)"
+  ]
+ },
+ {
+  "tur": "tart-elmali",
+  "ara": "pastel de nata / apple tart",
+  "adlar": [
+   "Starbucks Portekiz usulü elma dolgulu tart"
+  ]
+ },
+ {
+  "tur": "simit-arasi",
+  "ara": "simit sandwich tomato cheese",
+  "adlar": [
+   "Simit Sarayı simit arası domates beyaz peynir"
+  ]
+ },
+ {
+  "tur": "cruffin",
+  "ara": "cruffin",
+  "adlar": [
+   "Arabica çikolatalı cruffin"
+  ]
+ },
+ {
+  "tur": "zeytinyagli-kabak",
+  "ara": "Turkish zucchini with olive oil (kabak yemeği)",
+  "adlar": [
+   "Kabak yemeği (zeytinyağlı)"
+  ]
+ },
+ {
+  "tur": "pide-kasarli",
+  "ara": "Turkish pide with kasar cheese",
+  "adlar": [
+   "Pide (kaşarlı)"
+  ]
+ },
+ {
+  "tur": "kuru-kizilcik",
+  "ara": "dried cranberries",
+  "adlar": [
+   "Kuru kızılcık (şekerli)"
+  ]
+ },
+ {
+  "tur": "kuru-seftali",
+  "ara": "dried peaches",
+  "adlar": [
+   "Kuru şeftali"
+  ]
+ },
+ {
+  "tur": "kahve-dunyasi-tavuklu-puf",
+  "ara": "chicken puff pastry",
+  "adlar": [
+   "Kahve Dünyası kepekli tavuklu puf"
+  ]
+ },
+ {
+  "tur": "caribou-cup-cake",
+  "ara": "chocolate cupcake",
+  "adlar": [
+   "Caribou çikolatalı cupcake"
+  ]
+ },
+ {
+  "tur": "tavuk-sote",
+  "ara": "chicken with mushrooms sauté",
+  "adlar": [
+   "Mantarlı tavuk sote"
+  ]
+ },
+ {
+  "tur": "elmali-yogurt",
+  "ara": "yogurt with apple and cinnamon",
+  "adlar": [
+   "Tarçınlı elmalı yoğurt"
+  ]
+ },
+ {
+  "tur": "cilekli-kefir",
+  "ara": "strawberry kefir smoothie",
+  "adlar": [
+   "Çilekli kefir smoothie"
+  ]
+ },
+ {
+  "tur": "kabak-tatlisi-az-sekerli",
+  "ara": "Turkish pumpkin dessert (kabak tatlısı) with walnuts",
+  "adlar": [
+   "Kabak tatlısı (az şekerli, cevizli)"
+  ]
+ }
+]

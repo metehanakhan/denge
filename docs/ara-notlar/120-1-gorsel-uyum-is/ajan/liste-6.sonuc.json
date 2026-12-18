@@ -1,0 +1,202 @@
+[
+ {
+  "tur": "e-papatya-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-17125154",
+  "sayfa": "https://www.pexels.com/photo/tea-with-flowers-petals-17125154/",
+  "foto": "hello aesthe",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4762,
+   0.8558,
+   0.3094
+  ],
+  "alt": "Beyaz fincanda papatya Ã§iÃ§ekleri yÃ¼zen papatya Ã§ayÄ±, tam Ã¼stten",
+  "not": "daire fincan aÄŸzÄ±; kulp dÄ±ÅŸarÄ±da kalÄ±r"
+ },
+ {
+  "tur": "e-nane-limon",
+  "bulundu": true,
+  "kaynak": "pexels-5648017",
+  "sayfa": "https://www.pexels.com/photo/clear-glass-mug-with-lemon-juice-5648017/",
+  "foto": "Visions of Asia",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam kupada aÃ§Ä±k sarÄ± nane limon, yanÄ±nda limon ve nane dalÄ±",
+  "not": "beyaz sade zemin"
+ },
+ {
+  "tur": "e-kusburnu-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-220704",
+  "sayfa": "https://www.pexels.com/photo/white-teacup-with-red-fruits-beside-220704/",
+  "foto": "Pixabay",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz fincanda kuÅŸburnu Ã§ayÄ±, tabaÄŸÄ±nda kuÅŸburnu meyveleri ve yapraklar",
+  "not": "siyah dÃ¼z zemin"
+ },
+ {
+  "tur": "e-kekik-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-3604314",
+  "sayfa": "https://www.pexels.com/photo/clear-glass-bowl-with-herbs-and-tea-3604314/",
+  "foto": "Olena Bohovyk",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4132,
+   0.5888,
+   0.267
+  ],
+  "alt": "Cam kÃ¢sede iÃ§inde kekik dalÄ± olan kekik Ã§ayÄ±, tam Ã¼stten",
+  "not": "daire cam kÃ¢senin aÄŸzÄ±; Ã§evrede kekik dallarÄ±"
+ },
+ {
+  "tur": "e-tarcin-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-5946743",
+  "sayfa": "https://www.pexels.com/photo/mug-of-tea-on-table-in-sunlight-5946743/",
+  "foto": "Charlotte May",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Gri seramik kupada Ã§ubuk tarÃ§Ä±nlÄ± tarÃ§Ä±n Ã§ayÄ±",
+  "not": "aÃ§Ä±k renk sade zemin, Ã¶rgÃ¼ altlÄ±k Ã¼stÃ¼nde"
+ },
+ {
+  "tur": "e-zencefil-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-34928359",
+  "sayfa": "https://www.pexels.com/photo/ginger-honey-tea-in-a-glass-cup-34928359/",
+  "foto": "Masuma Rahaman",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam fincanda zencefil Ã§ayÄ±, yanÄ±nda taze zencefil kÃ¶kÃ¼",
+  "not": "yanÄ±nda kÃ¼Ã§Ã¼k bal kaÅŸÄ±ÄŸÄ± da var; sade aÃ§Ä±k zemin"
+ },
+ {
+  "tur": "e-zencefil-limon-bal",
+  "bulundu": true,
+  "kaynak": "pexels-36689348",
+  "sayfa": "https://www.pexels.com/photo/ginger-lemon-tea-with-honey-for-a-healthy-boost-36689348/",
+  "foto": "Lusynda <3",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Fincanda zencefilli limonlu Ã§ay, yanÄ±nda zencefil kÃ¶kÃ¼, limon dilimleri ve bal kavanozu",
+  "not": "etiketsiz bal kavanozu; zemin aÃ§Ä±k kumaÅŸ"
+ },
+ {
+  "tur": "e-hibiskus-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-38293144",
+  "sayfa": "https://www.pexels.com/photo/refreshing-hibiscus-tea-with-vibrant-flowers-38293144/",
+  "foto": "Masuma Rahaman",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.488,
+   0.574,
+   0.181
+  ],
+  "alt": "Cam fincanda kÄ±rmÄ±zÄ± hibiskus Ã§ayÄ±, yanÄ±nda hibiskus Ã§iÃ§ekleri, tam Ã¼stten",
+  "not": "daire cam fincanÄ±n dÄ±ÅŸ aÄŸzÄ±"
+ },
+ {
+  "tur": "e-yasemin-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-7138778",
+  "sayfa": "https://www.pexels.com/photo/cup-of-tasty-herbal-tea-served-on-wooden-table-7138778/",
+  "foto": "Julia Filirovska",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4943,
+   0.3548,
+   0.2583
+  ],
+  "alt": "Cam fincanda yÃ¼zen beyaz yasemin Ã§iÃ§ekleriyle yasemin Ã§ayÄ±, tam Ã¼stten",
+  "not": "daire cam fincanÄ±n aÄŸzÄ±"
+ },
+ {
+  "tur": "e-lavanta-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-14127817",
+  "sayfa": "https://www.pexels.com/photo/a-bouquet-of-lavender-flowers-beside-a-cup-of-tea-14127817/",
+  "foto": "caffeine",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam bardakta Ã§ay ve yanÄ±nda bir demet lavanta, Ã¼stten",
+  "not": "pembe-bej sade zemin; demet sap ucu kadrajÄ±n kenarÄ±na yakÄ±n"
+ },
+ {
+  "tur": "e-biberiye-cayi",
+  "bulundu": true,
+  "kaynak": "pexels-38348897",
+  "sayfa": "https://www.pexels.com/photo/herbal-tea-with-fresh-rosemary-on-white-table-38348897/",
+  "foto": "Masuma Rahaman",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.533,
+   0.762,
+   0.19
+  ],
+  "alt": "Cam fincanda iÃ§inde biberiye dalÄ± olan biberiye Ã§ayÄ±, tam Ã¼stten",
+  "not": "daire Ã§ift cidarlÄ± cam fincanÄ±n dÄ±ÅŸ aÄŸzÄ±"
+ },
+ {
+  "tur": "e-bubble-tea",
+  "bulundu": true,
+  "kaynak": "pexels-11160112",
+  "sayfa": "https://www.pexels.com/photo/fruit-shake-with-tapioca-pearls-on-tall-glass-11160112/",
+  "foto": "Shameel mukkath",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Uzun bardakta tapyoka incili sÃ¼tlÃ¼ bubble tea, pipetli",
+  "not": "siyah zemin; saÄŸ altta kesik bir tapyoka kÃ¢sesi var"
+ },
+ {
+  "tur": "e-milkshake",
+  "bulundu": true,
+  "kaynak": "pexels-18142621",
+  "sayfa": "https://www.pexels.com/photo/glass-with-chocolate-cocktail-18142621/",
+  "foto": "Denys Gromov",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Uzun bardakta Ã§ikolata soslu Ã§ikolatalÄ± milkshake",
+  "not": "gri sade zemin"
+ },
+ {
+  "tur": "e-nar-suyu",
+  "bulundu": true,
+  "kaynak": "pexels-18142601",
+  "sayfa": "https://www.pexels.com/photo/glass-of-pomegranate-juice-with-lemon-slice-18142601/",
+  "foto": "Denys Gromov",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Uzun bardakta koyu kÄ±rmÄ±zÄ± nar suyu, yanÄ±nda nar taneleri",
+  "not": "gri sade zemin; bardak aÄŸzÄ±nda limon dilimi"
+ },
+ {
+  "tur": "e-havuc-suyu",
+  "bulundu": true,
+  "kaynak": "pexels-18142602",
+  "sayfa": "https://www.pexels.com/photo/red-cocktail-with-fruit-18142602/",
+  "foto": "Denys Gromov",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Uzun bardakta turuncu havuÃ§ suyu, aÄŸzÄ±nda havuÃ§ dilimi",
+  "not": "gri sade zemin; Pexels baÅŸlÄ±ÄŸÄ± 'Red Cocktail with Fruit' ama gÃ¶rÃ¼nen turuncu havuÃ§ suyu"
+ }
+]

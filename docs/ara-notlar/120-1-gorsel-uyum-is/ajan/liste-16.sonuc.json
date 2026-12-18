@@ -1,0 +1,42 @@
+[
+ {
+  "tur": "e-havuclu-pasta",
+  "bulundu": true,
+  "kaynak": "pexels-34952091",
+  "sayfa": "https://www.pexels.com/photo/artistic-slice-of-carrot-cake-on-marble-table-34952091/",
+  "foto": "mohammad mohebbi",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta krem peynirli kremalÄ± bir dilim havuÃ§lu pasta",
+  "not": "Tabak gri mermer tezgÃ¢hta, yandan yakÄ±n aÃ§Ä±; dilim ve tabak tam kadrajda."
+ },
+ {
+  "tur": "e-kabak-tatlisi",
+  "bulundu": true,
+  "kaynak": "pexels-35254699",
+  "sayfa": "https://www.pexels.com/photo/delicious-pumpkin-dessert-on-vintage-plate-35254699/",
+  "foto": "Gizem GÃ¶kce",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4882,
+   0.3338,
+   0.3092
+  ],
+  "alt": "Desenli tabakta tahinli, cevizli kabak tatlÄ±sÄ±, Ã¼stten",
+  "not": "Tabak tam kadrajda; sert gÃ¼n Ä±ÅŸÄ±ÄŸÄ± gÃ¶lgesi var. Tabak hafif oval, daire kenarlara iyi oturuyor."
+ },
+ {
+  "tur": "e-burma-kadayif",
+  "bulundu": true,
+  "kaynak": "pexels-17255923",
+  "sayfa": "https://www.pexels.com/photo/close-up-of-kadayif-baklava-17255923/",
+  "foto": "Ali Dashti",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Kesiti gÃ¶rÃ¼nen, iÃ§i bol Antep fÄ±stÄ±klÄ± burma kadayÄ±f dilimleri",
+  "not": "DÃ¼z koyu kÄ±rmÄ±zÄ± zemin; Ã¼Ã§ parÃ§a yan yana, biri kesitten fÄ±stÄ±k dolgusunu gÃ¶steriyor. ÃœrÃ¼n kadrajÄ±n alt yarÄ±sÄ±nda."
+ }
+]

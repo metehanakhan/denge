@@ -1,0 +1,190 @@
+[
+ {
+  "tur": "e-dondurmali-sufle",
+  "ara": "",
+  "adlar": [
+   "Dondurmalı sufle"
+  ]
+ },
+ {
+  "tur": "e-dondurmali-kabak-tatlisi",
+  "ara": "",
+  "adlar": [
+   "Dondurmalı kabak tatlısı"
+  ]
+ },
+ {
+  "tur": "e-dondurmali-baklava",
+  "ara": "",
+  "adlar": [
+   "Dondurmalı baklava"
+  ]
+ },
+ {
+  "tur": "e-banana-split",
+  "ara": "",
+  "adlar": [
+   "Banana split"
+  ]
+ },
+ {
+  "tur": "e-dondurmali-pasta",
+  "ara": "",
+  "adlar": [
+   "Dondurmalı pasta (dilim)"
+  ]
+ },
+ {
+  "tur": "e-ananasli-pasta",
+  "ara": "",
+  "adlar": [
+   "Ananaslı pasta (dilim)"
+  ]
+ },
+ {
+  "tur": "e-kartopu-pasta",
+  "ara": "",
+  "adlar": [
+   "Kartopu pasta (hindistan cevizli, dilim)"
+  ]
+ },
+ {
+  "tur": "e-uc-sutlu-pasta",
+  "ara": "",
+  "adlar": [
+   "Üç sütlü pasta (tres leches, dilim)"
+  ]
+ },
+ {
+  "tur": "e-mangolu-pasta",
+  "ara": "",
+  "adlar": [
+   "Mangolu pasta (dilim)"
+  ]
+ },
+ {
+  "tur": "e-krem-sokola",
+  "ara": "",
+  "adlar": [
+   "Krem şokola"
+  ]
+ },
+ {
+  "tur": "e-zerde",
+  "ara": "",
+  "adlar": [
+   "Zerde (safranlı pirinç tatlısı)"
+  ]
+ },
+ {
+  "tur": "e-incir-tatlisi",
+  "ara": "",
+  "adlar": [
+   "İncir tatlısı (cevizli, kaymaklı)",
+   "Hafız Mustafa incir tatlısı"
+  ]
+ },
+ {
+  "tur": "e-cevizli-sucuk",
+  "ara": "",
+  "adlar": [
+   "Cevizli sucuk (köme)"
+  ]
+ },
+ {
+  "tur": "e-badem-ezmesi",
+  "ara": "",
+  "adlar": [
+   "Badem ezmesi",
+   "Cemilzade badem ezmesi (3 adet)"
+  ]
+ },
+ {
+  "tur": "e-pralin-cikolata",
+  "ara": "",
+  "adlar": [
+   "Divan pralin çikolata (3 adet)"
+  ]
+ },
+ {
+  "tur": "e-kek-limonlu",
+  "ara": "lemon loaf cake slice with glaze",
+  "adlar": [
+   "Limonlu kek"
+  ]
+ },
+ {
+  "tur": "e-rulo-pasta",
+  "ara": "cream roll cake slice",
+  "adlar": [
+   "Rulo pasta (kremalı)",
+   "Starbucks KitKat’lı rulo pasta",
+   "Coffy matcha rulo pasta"
+  ]
+ },
+ {
+  "tur": "e-un-kurabiyesi",
+  "ara": "turkish shortbread un kurabiyesi",
+  "adlar": [
+   "Un kurabiyesi",
+   "Kurabiye (glutensiz)"
+  ]
+ },
+ {
+  "tur": "e-tarcinli-rulo",
+  "ara": "cinnamon roll",
+  "adlar": [
+   "Cevizli tarçınlı çörek",
+   "Tarçınlı rulo (cinnamon roll)",
+   "Tarçınlı çörek (cinnamon roll, kremalı)"
+  ]
+ },
+ {
+  "tur": "e-donut",
+  "ara": "glazed donut",
+  "adlar": [
+   "Donut (şekerli kaplama)"
+  ]
+ },
+ {
+  "tur": "e-berliner",
+  "ara": "berliner cream filled doughnut",
+  "adlar": [
+   "Berliner (kremalı)",
+   "Gloria Jean's vanilyalı berliner"
+  ]
+ },
+ {
+  "tur": "e-donut-cilekli",
+  "ara": "strawberry filled or frosted donut",
+  "adlar": [
+   "Çilek dolgulu donut",
+   "Starbucks çilekli donut",
+   "Espressolab çilek dolgulu donut"
+  ]
+ },
+ {
+  "tur": "e-donut-cikolatali",
+  "ara": "chocolate donut",
+  "adlar": [
+   "Çikolatalı donut",
+   "Starbucks çikolatalı donut",
+   "Espressolab kakaolu fındıklı donut"
+  ]
+ },
+ {
+  "tur": "e-donut-karamel",
+  "ara": "caramel filled donut",
+  "adlar": [
+   "Karamel dolgulu donut",
+   "Espressolab karamel dolgulu donut"
+  ]
+ },
+ {
+  "tur": "e-islak-kek",
+  "ara": "",
+  "adlar": [
+   "Islak kek (kakaolu)"
+  ]
+ }
+]

@@ -1,0 +1,66 @@
+[
+ {
+  "tur": "e-tutmac-corbasi",
+  "bulundu": true,
+  "kaynak": "commons-e-tutmac-corbasi",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Tutma%C3%A7_soup.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.474,
+   0.296,
+   0.25
+  ],
+  "alt": "Beyaz kÃ¢sede tutmaÃ§ Ã§orbasÄ±, kaÅŸÄ±kta eriÅŸte ve nohut",
+  "not": "Ã‡ekim eÄŸik ve kÃ¢se Ã¼st kenarÄ± kadraja deÄŸiyor; daire kÃ¢senin iÃ§indeki Ã§orbaya oturtuldu"
+ },
+ {
+  "tur": "e-arabasi-corbasi",
+  "bulundu": true,
+  "kaynak": "commons-e-arabasi-corbasi",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Araba%C5%9F%C4%B1_%C3%A7orbas%C4%B1.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.48,
+   0.28,
+   0.26
+  ],
+  "alt": "Beyaz kÃ¢sede tavuklu arabaÅŸÄ± Ã§orbasÄ±",
+  "not": "EÄŸik Ã§ekim; daire kÃ¢senin iÃ§ kÄ±smÄ±na (Ã§orba yÃ¼zeyi) oturtuldu"
+ },
+ {
+  "tur": "e-beyran-corbasi",
+  "bulundu": true,
+  "kaynak": "commons-e-beyran-corbasi",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Beyran_soup.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.555,
+   0.33,
+   0.31
+  ],
+  "alt": "BakÄ±r kÃ¢sede kuzu etli beyran Ã§orbasÄ±, kaÅŸÄ±kta didiklenmiÅŸ et",
+  "not": "KÃ¢se kadrajdan taÅŸÄ±yor; daire iÃ§ kenardaki Ã§orbaya oturtuldu"
+ },
+ {
+  "tur": "e-cilbir",
+  "bulundu": true,
+  "kaynak": "commons-e-cilbir",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%BB%D0%B1%D0%B8%D1%80_%D1%98%D0%B0%D1%98%D1%86%D0%B0.jpg",
+  "foto": "Deodora333",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.5,
+   0.8,
+   0.47
+  ],
+  "alt": "Beyaz tabakta yoÄŸurt Ã¼stÃ¼nde iki haÅŸlanmÄ±ÅŸ yumurta ve pul biberli tereyaÄŸÄ±: Ã§Ä±lbÄ±r, Ã¼stten",
+  "not": "Tabak kÃ¶ÅŸeleri yuvarlatÄ±lmÄ±ÅŸ kare; dairenin dÄ±ÅŸÄ±nda solda Ã¼stte baÅŸka bir kÃ¢se var"
+ }
+]

@@ -1,0 +1,190 @@
+[
+ {
+  "tur": "cheesecake-frambuazli",
+  "ara": "raspberry cheesecake slice",
+  "adlar": [
+   "Arabica frambuazlı cheesecake",
+   "Caribou frambuazlı cheesecake (dilim)",
+   "Coffy frambuazlı cheesecake",
+   "Frambuazlı cheesecake (dilim)",
+   "Gloria Jean's frambuazlı cheesecake",
+   "Kahve Dünyası frambuazlı cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "waffle-dondurmali",
+  "ara": "waffle with ice cream",
+  "adlar": [
+   "Dondurmalı waffle"
+  ]
+ },
+ {
+  "tur": "cheesecake-cilekli",
+  "ara": "strawberry cheesecake",
+  "adlar": [
+   "Cheesecake kupu (bardakta, meyveli)",
+   "Starbucks çilekli cheesecake cup",
+   "Çilekli cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cheesecake-mango",
+  "ara": "mango cheesecake",
+  "adlar": [
+   "Gloria Jean's mango cheesecake",
+   "Mangolu cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cheesecake-kadayif",
+  "ara": "kadayif cheesecake (kunafa cheesecake)",
+  "adlar": [
+   "Kadayıflı cheesecake (dilim)",
+   "Simit Sarayı kadayıflı Saray cheesecake"
+  ]
+ },
+ {
+  "tur": "cookie-yulafli",
+  "ara": "oatmeal raisin cookie",
+  "adlar": [
+   "Starbucks Dopdolu Fit cookie (kuru meyveli yulaflı)",
+   "Yulaflı üzümlü cookie"
+  ]
+ },
+ {
+  "tur": "muffin-limonlu",
+  "ara": "lemon poppy seed muffin",
+  "adlar": [
+   "Limonlu haşhaşlı muffin"
+  ]
+ },
+ {
+  "tur": "kruvasan-bademli",
+  "ara": "almond croissant",
+  "adlar": [
+   "Bademli kruvasan"
+  ]
+ },
+ {
+  "tur": "kek-findikli",
+  "ara": "hazelnut cake slice",
+  "adlar": [
+   "Fındıklı dilim kek",
+   "Kahve Dünyası fındıklı dilim kek"
+  ]
+ },
+ {
+  "tur": "tart-cikolatali",
+  "ara": "chocolate tart",
+  "adlar": [
+   "Çikolatalı tart"
+  ]
+ },
+ {
+  "tur": "waffle-muzlu",
+  "ara": "banana chocolate waffle",
+  "adlar": [
+   "Waffle (muzlu, çikolata soslu)"
+  ]
+ },
+ {
+  "tur": "dondurma-fistikli",
+  "ara": "pistachio ice cream scoop",
+  "adlar": [
+   "Dondurma (Antep fıstıklı, top)"
+  ]
+ },
+ {
+  "tur": "dondurma-kulah",
+  "ara": "ice cream cone two scoops",
+  "adlar": [
+   "Dondurma (külahta, 2 top)"
+  ]
+ },
+ {
+  "tur": "cookie-kakaolu",
+  "ara": "double chocolate cookie",
+  "adlar": [
+   "Espressolab kakaolu Levain kuki",
+   "Simit Sarayı kakaolu cookie"
+  ]
+ },
+ {
+  "tur": "baklava-cevizli",
+  "ara": "walnut baklava",
+  "adlar": [
+   "Karaköy Güllüoğlu cevizli baklava (4 dilim)",
+   "Mado cevizli baklava"
+  ]
+ },
+ {
+  "tur": "cheesecake-sade",
+  "ara": "plain new york cheesecake slice",
+  "adlar": [
+   "Özsüt vanilyalı cheesecake"
+  ]
+ },
+ {
+  "tur": "gazoz",
+  "ara": "orange soda in a glass",
+  "adlar": [
+   "Gazoz / portakallı gazlı içecek"
+  ]
+ },
+ {
+  "tur": "dana-kusbasi-cig",
+  "ara": "raw beef cubes",
+  "adlar": [
+   "Dana kuşbaşı (çiğ)"
+  ]
+ },
+ {
+  "tur": "kuru-elma",
+  "ara": "dried apple rings",
+  "adlar": [
+   "Kuru elma (halka)"
+  ]
+ },
+ {
+  "tur": "kunefe-cikolatali",
+  "ara": "chocolate kunefe",
+  "adlar": [
+   "Çikolatalı künefe"
+  ]
+ },
+ {
+  "tur": "simit-sarayi-cikolatali-acma",
+  "ara": "chocolate filled Turkish acma / chocolate brioche roll",
+  "adlar": [
+   "Simit Sarayı çikolatalı açma"
+  ]
+ },
+ {
+  "tur": "suzme-kase",
+  "ara": "strained yogurt bowl with strawberries",
+  "adlar": [
+   "Çilekli süzme yoğurt kasesi"
+  ]
+ },
+ {
+  "tur": "firin-somon",
+  "ara": "baked salmon with broccoli",
+  "adlar": [
+   "Fırında somon ve brokoli"
+  ]
+ },
+ {
+  "tur": "humus-havuc",
+  "ara": "hummus with carrot sticks",
+  "adlar": [
+   "Humus ve havuç çubukları"
+  ]
+ },
+ {
+  "tur": "yumurta-salatalik",
+  "ara": "boiled eggs with cucumber slices",
+  "adlar": [
+   "Haşlanmış yumurta ve salatalık"
+  ]
+ }
+]

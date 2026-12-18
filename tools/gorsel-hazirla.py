@@ -121,7 +121,7 @@ def hazirla(y):
 def kaydet_webp(img, yol, boyut, sinir_kb):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     x = img.resize((boyut, boyut), Image.LANCZOS) if img.width != boyut else img
-    for q in (82, 76, 70, 64, 58, 52, 46):
+    for q in (82, 76, 70, 64, 58, 52, 46, 40, 34):  # 40 ve 34: çok dokulu yemek (ıspanak) sınırı aşmasın
         x.save(yol, 'WEBP', quality=q, method=6, alpha_quality=70)
         if os.path.getsize(yol) <= sinir_kb * 1024:
             break

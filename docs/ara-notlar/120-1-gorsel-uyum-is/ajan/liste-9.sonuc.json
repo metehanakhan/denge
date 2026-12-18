@@ -1,0 +1,51 @@
+[
+ {
+  "tur": "e-kalkan-tava",
+  "bulundu": false,
+  "neden": "Commons Turbot dishes kategorisi ve Pexels (fried turbot, flatfish, flounder) tarandı; tabağı tam görünen kızarmış kalkan yok (Rodaballo a la plancha tabağı kesik, patatesli). Commons API o sırada hız sınırındaydı."
+ },
+ {
+  "tur": "e-levrek-bugulama",
+  "bulundu": true,
+  "kaynak": "commons-e-levrek-bugulama",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Levrek_bugulama.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.478,
+   0.345,
+   0.343
+  ],
+  "alt": "Beyaz çukur tabakta domatesli suyunda levrek buğulama, havuç, patates ve maydanozla",
+  "not": "Kaynak 1920 px (Commons küçük boy; asıl 2560). Tabak hafif açılı ve üst kenarı kadraja değiyor; daire tabağın iç kısmını (yemek + kenar) çerçeveler, kadraj dışına taşmaz."
+ },
+ {
+  "tur": "e-karides-guvec",
+  "bulundu": true,
+  "kaynak": "commons-e-karides-guvec",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Karides_güveç_from_the_Turkish_cuisine.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.469,
+   0.337,
+   0.33
+  ],
+  "alt": "Toprak güveç kabında kaşarlı karides güveç, tam üstten",
+  "not": "Kaynak 1920 px (Commons küçük boy; asıl 2560). Fotoğraf biraz loş."
+ },
+ {
+  "tur": "e-ahtapot-izgara",
+  "bulundu": true,
+  "kaynak": "pexels-39022473",
+  "sayfa": "https://www.pexels.com/photo/grilled-octopus-dish-with-greens-on-white-plate-39022473/",
+  "foto": "Deane Bayas",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Siyah zeminde beyaz tabakta soslu ızgara ahtapot kolları, roka ile",
+  "not": "Tabak oval olduğu için daire yerine nesne: düz siyah zeminde tek tabak, çevrede başka nesne yok."
+ }
+]

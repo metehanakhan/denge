@@ -1,0 +1,202 @@
+[
+ {
+  "tur": "cheesecake-frambuazli",
+  "bulundu": true,
+  "kaynak": "pexels-38058470",
+  "sayfa": "https://www.pexels.com/photo/delicious-berry-cheesecake-on-elegant-plate-38058470/",
+  "foto": "Nati",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4625,
+   0.968,
+   0.4
+  ],
+  "alt": "Beyaz tabakta frambuazlı ve frambuaz soslu bir dilim cheesecake, üstten",
+  "not": "üstte birkaç yaban mersini de var; tabak dışındaki çilek ve gül daire dışında kalır"
+ },
+ {
+  "tur": "waffle-dondurmali",
+  "bulundu": true,
+  "kaynak": "pexels-9592625",
+  "sayfa": "https://www.pexels.com/photo/waffle-on-white-ceramic-plate-9592625/",
+  "foto": "April Miyako",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4793,
+   0.5318,
+   0.3903
+  ],
+  "alt": "Beyaz tabakta pudra şekerli waffle ve cam kâsede dondurma, tam üstten",
+  "not": "cam kâsenin kulpu tabak kenarından biraz taşıyor"
+ },
+ {
+  "tur": "cheesecake-cilekli",
+  "bulundu": true,
+  "kaynak": "pexels-17749747",
+  "sayfa": "https://www.pexels.com/photo/cheesecake-in-bowl-17749747/",
+  "foto": "Nadin Sh",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.536,
+   0.36,
+   0.325
+  ],
+  "alt": "Kâsede bol çilek soslu cheesecake ve nane yaprağı, tam üstten",
+  "not": "dilimden bir parça kaşıkla alınmış; çilek sos olarak görünür, taze çilek yok"
+ },
+ {
+  "tur": "cheesecake-mango",
+  "bulundu": true,
+  "kaynak": "pexels-7552455",
+  "sayfa": "https://www.pexels.com/photo/close-up-photo-of-a-slice-of-cake-7552455/",
+  "foto": "Hanna Pad",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Küçük tabakta üstü mango jöleli, içinde mango parçaları olan bir dilim cheesecake",
+  "not": "açık gri sade zemin; dilim küçük tabağın üstünde"
+ },
+ {
+  "tur": "cheesecake-kadayif",
+  "bulundu": true,
+  "kaynak": "pexels-13215194",
+  "sayfa": "https://www.pexels.com/photo/slice-of-kunafa-cakes-on-plates-13215194/",
+  "foto": "Razane Adra",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4733,
+   0.8243,
+   0.3112
+  ],
+  "alt": "Beyaz tabakta üstü kadayıflı bir dilim tatlı ve çatal, tam üstten",
+  "not": "ortadaki tabak; komşu tabaklar daire dışında. Kaynak açıklaması kunafa dilimi diyor, cheesecake dolgusu belirgin değil"
+ },
+ {
+  "tur": "cookie-yulafli",
+  "bulundu": true,
+  "kaynak": "pexels-8837035",
+  "sayfa": "https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/",
+  "foto": "Terrance Barksdale",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Siyah zeminde yulaf taneleri ve kuru üzüm görünen yulaflı kurabiye",
+  "not": "arkasında ikinci bir kurabiye kısmen görünüyor"
+ },
+ {
+  "tur": "kruvasan-bademli",
+  "bulundu": true,
+  "kaynak": "pexels-4828336",
+  "sayfa": "https://www.pexels.com/photo/almond-croissant-on-white-round-surface-4828336/",
+  "foto": "Polina Tankilevitch",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Üstü badem dilimli ve pudra şekerli bademli kruvasan",
+  "not": "kruvasan beyaz silindir kaide üstünde, açık gri zemin; ürün kadrajda küçük (yaklaşık 700 px)"
+ },
+ {
+  "tur": "tart-cikolatali",
+  "bulundu": true,
+  "kaynak": "pexels-32333752",
+  "sayfa": "https://www.pexels.com/photo/gourmet-chocolate-tart-on-elegant-plate-32333752/",
+  "foto": "Dilpreetkaur Matta",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.5123,
+   0.7583,
+   0.4714
+  ],
+  "alt": "Krem tabakta çikolata ağlı küçük çikolatalı tart ve kaşık, tam üstten",
+  "not": null
+ },
+ {
+  "tur": "waffle-muzlu",
+  "bulundu": true,
+  "kaynak": "pexels-18857717",
+  "sayfa": "https://www.pexels.com/photo/waffle-with-banana-and-cream-18857717/",
+  "foto": "Rodrigo kokama",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4988,
+   0.6293,
+   0.4599
+  ],
+  "alt": "Koyu tabakta muz dilimli waffle, üstünde dondurma, tam üstten",
+  "not": "muz belirgin; çikolata sosu yerine karamelimsi sos var"
+ },
+ {
+  "tur": "dondurma-fistikli",
+  "bulundu": true,
+  "kaynak": "pexels-39641643",
+  "sayfa": "https://www.pexels.com/photo/delicious-pistachio-ice-cream-in-ceramic-bowl-39641643/",
+  "foto": "Valeria Boltneva",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz seramik kâsede antep fıstıklı dondurma topları, üstünde fıstık parçaları",
+  "not": "koyu ahşap sade zemin; dondurma rengi açık, fıstık parçaları belirgin"
+ },
+ {
+  "tur": "dondurma-kulah",
+  "bulundu": true,
+  "kaynak": "pexels-5796721",
+  "sayfa": "https://www.pexels.com/photo/ice-cream-with-chocolate-syrup-and-sprinkles-5796721/",
+  "foto": "Claudio Ruiz",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Külahta iki top dondurma, üstünde çikolata sos ve renkli şeker",
+  "not": "açık mavi-beyaz sade zemin; üst top mavi renkli"
+ },
+ {
+  "tur": "baklava-cevizli",
+  "bulundu": true,
+  "kaynak": "pexels-8635161",
+  "sayfa": "https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/",
+  "foto": "Stefan Lakic",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4808,
+   0.3412,
+   0.2348
+  ],
+  "alt": "Beyaz tabakta şerbetli cevizli baklava ve çatal, tam üstten",
+  "not": "kaynak açıklaması cevizli Sırp baklavası; üçgen yufka dilimleri, Türk usulü baklava dilimi değil; tabak dışındaki cevizler daire dışında kalır, çatal ucu taşar"
+ },
+ {
+  "tur": "suzme-kase",
+  "bulundu": true,
+  "kaynak": "pexels-7508116",
+  "sayfa": "https://www.pexels.com/photo/slices-of-strawberries-in-white-bowl-7508116/",
+  "foto": "elif tekkaya",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.3803,
+   0.9593,
+   0.3144
+  ],
+  "alt": "Beyaz kâsede yoğurt üstünde dilimlenmiş çilekler, tam üstten",
+  "not": "çilekler baskın, yoğurt aralardan görünüyor"
+ },
+ {
+  "tur": "humus-havuc",
+  "bulundu": true,
+  "kaynak": "pexels-35440206",
+  "sayfa": "https://www.pexels.com/photo/healthy-snack-with-carrots-celery-and-hummus-35440206/",
+  "foto": "Bora C",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Şeffaf saklama kaplarında mini havuçlar, kereviz sapları ve humus, tam üstten",
+  "not": "açık gri sade zemin; havuç ve humusun yanında kereviz sapı da var"
+ }
+]

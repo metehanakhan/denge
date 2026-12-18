@@ -1711,6 +1711,30 @@
       "url": "https://images.pexels.com/photos/20545324/pexels-photo-20545324.jpeg",
       "alt": "Çikolata soslu üç profiterol",
       "doldur": "pexels-20545324"
+    },
+    {
+      "id": "yulaf-muzlu-cevizli",
+      "kaynak": "pexels-7655885",
+      "url": "https://images.pexels.com/photos/7655885/pexels-photo-7655885.jpeg",
+      "daire": [
+        0.4988,
+        0.3443,
+        0.1633
+      ],
+      "ek": false,
+      "alt": "Beyaz kâsede muzlu, cevizli ve yaban mersinli yulaf lapası, tam üstten"
+    },
+    {
+      "id": "ispanakli-yumurta",
+      "kaynak": "commons-yesil-shakshuka",
+      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Green_shakshuka_with_spinach_and_egg.jpg",
+      "daire": [
+        0.4252,
+        0.8768,
+        0.4208
+      ],
+      "ek": false,
+      "alt": "Tavada ıspanak yatağında yumurta, tam üstten"
     }
   ]
 }

@@ -1,0 +1,50 @@
+[
+ {
+  "tur": "e-dondurmali-sufle",
+  "bulundu": true,
+  "kaynak": "commons-e-dondurmali-sufle",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Petit_gâteau_with_vanilla_ice_cream_and_caramel_sauce,_São_Paulo.jpg",
+  "foto": "Wilfredo Rodríguez (Wilfredor)",
+  "lisans": "CC0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta çikolatalı sufle ve karamel soslu vanilyalı dondurma",
+  "not": "Tabak kare olduğu için daire değil nesne; koyu ahşap zeminde beyaz tabak, tabakla birlikte kesilmeli."
+ },
+ {
+  "tur": "e-uc-sutlu-pasta",
+  "bulundu": true,
+  "kaynak": "pexels-37228442",
+  "sayfa": "https://www.pexels.com/photo/delicious-tres-leches-cake-with-cherries-in-quito-ecuador-37228442/",
+  "foto": "Cristian Arteaga",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Sütlü şerbetine oturmuş bir dilim üç sütlü pasta, kremalı ve vişneli",
+  "not": "Dikdörtgen tabak açık gri ahşap zeminde; tabakla birlikte kesilmeli."
+ },
+ {
+  "tur": "e-banana-split",
+  "bulundu": true,
+  "kaynak": "pexels-4875225",
+  "sayfa": "https://www.pexels.com/photo/photo-of-a-plate-with-banana-split-4875225/",
+  "foto": "Piriyonel Piri",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Oval kâsede muz dilimleri üstünde dondurma topları, çikolata sos ve fındıkla banana split",
+  "not": "Oval kâse koyu sade zeminde; iki külah yukarı uzanıyor, kâseyle birlikte kesilmeli."
+ },
+ {
+  "tur": "e-kartopu-pasta",
+  "bulundu": true,
+  "kaynak": "pexels-5149337",
+  "sayfa": "https://www.pexels.com/photo/piece-of-cake-sprinkles-with-coconut-shrims-5149337/",
+  "foto": "Roman Odintsov",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Hindistan cevizi rendesiyle kaplı bir dilim kartopu pasta",
+  "not": "Koyu yeşil tabak zemin; beyaz dilim zıt, yalnız dilim kesilmeli."
+ }
+]

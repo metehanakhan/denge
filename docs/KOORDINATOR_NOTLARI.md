@@ -2907,3 +2907,9 @@ Kullanıcı sözü: "daha güzel menüler süzgeçleri elden geçir öyle". Yeme
   - `tests/kategori-tarayici.test.mjs`: menüden hepsi eklenir; iki süzgeç seçilir, sayı azalır, × ile geri gelir.
   - Birim 1140/1141. Düşen `tatli-meyve` "starbucks-tahilli-peynirli-pogaca kafe yerine ekmek" HEAD'de de düşüyor; bu işten değil.
 - İlk yükleme modül sayısı değişmedi: menüler ve süzgeçler tembel `katalogEkran.js` içinde.
+## 1.20.1 ad ve görsel uyumu, kadraj (18 Aralık, dal `claude/120-1-gorsel-uyum`) (ONAY BEKLİYOR)
+
+- 1048 görselli kayıt denetlendi; 160 uyumsuz (katalog 137, Mebran tarifi 23), hepsi düzeltildi: 2 katalogdaki uyan görsele, 2 lisanslı yeni fotoğrafa (Muzlu cevizli yulaf lapası, Ispanaklı yumurta), 156 kaydın uyumsuz görseli kaldırıldı (tabak çizimi / harf kutusu). Tablo: `docs/ara-notlar/120-1-gorsel-uyum.md`; araç `tools/gorsel-uyum.mjs`.
+- Kadraj: Mebran tarif kartı ve tarif kartında görsel `contain`, ortada, tabak tam; tarif şeridi kartı ortaya oturtur.
+- Görüntüler: `docs/tasarim/onay/120-1-gorsel-uyum/` (önce ve sonra, 412 ve 360, iki tema).
+- Görselsiz kalmasın (ara durum, iş öğlen durduruldu): katalogda görselsiz 714 kayıttan 650'ye inildi (48 kayıt katalogdaki uyan görsele, 16 kayıt 10 yeni lisanslı fotoğrafa bağlandı); Mebran'da 22'den 21'e. `tests/gorsel-tam.test.mjs` kalanları tavanla tutuyor (hedef 0). 102 ajan bulgusu gözle denetlenmeyi bekliyor; kaldığı yer ve sürdürme adımları `docs/ara-notlar/120-1-gorsel-uyum.md` "Görselsiz kalmasın" bölümünde.

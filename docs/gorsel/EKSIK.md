@@ -39,3 +39,20 @@ Ayrıntı sayfası tabak çizimiyle açılır; tarif, malzeme ve hazırlanış h
 
 
 <!-- otomatik:son -->
+
+## 1.20.1 ad ve görsel uyumu (18 Aralık 2026)
+
+Kullanıcı: "İsimle resim uyuşma problemleri yeni sürümde kalksın." Adda geçen belirleyici malzeme görselde yoksa ya da görsel adla çelişiyorsa (muzlu yerine çilekli) paylaşılan görsel kaldırıldı; katalogda adla uyan görsel yoksa yerine tabak çizimi ya da renkli harf kutusu çıkar. Tam liste ve sayılar: `docs/ara-notlar/120-1-gorsel-uyum.md`, denetim aracı `tools/gorsel-uyum.mjs`.
+
+Tarifli kayıtlar (tabak çizimi):
+
+- `zeytinyagli-kabak`: görsel zeytinyağlı pırasaydı.
+- `semizotu-salatasi`: görsel cacıktı, semizotu yoktu.
+- `pide-kasarli`: görsel kıymalı pideydi.
+- `simit-tost`: görsel sade simitti; kaşar ve tost yoktu.
+
+Fotoğraf bekleyen meyveler (`GORSEL_BEKLEYEN`): `kuru-elma` (görsel kuru ananastı), `kuru-armut` (kuru incir), `kuru-seftali` (kuru kayısı).
+
+Fotoğraf bekleyen hafif tarifler (`GORSEL_BEKLEYEN_TARIF`): `sebzeli-omlet` (Ispanaklı mantarlı omlet), `suzme-kase` (Çilekli süzme yoğurt kasesi), `yumurtali-durum`, `tavuk-sote` (Mantarlı tavuk sote), `tavuklu-bulgur`, `firin-somon` (somon ve brokoli), `karnabahar-nohut`, `elmali-yogurt`, `leblebi-mandalina`, `humus-havuc`, `kefir-badem`, `cilekli-kefir`, `peynirli-ekmek`, `yumurta-salatalik`, `suzme-cevizli`, `kabak-tatlisi-az-sekerli` (görsel çiğ bal kabağıydı), `semizotu` (görsel rokaydı).
+
+Görselsiz kalan katalog kayıtlarının tam listesi `js/yemekGorsel.js` `GORSEL_BEKLEYEN`'de (18 Aralık öğle: 650 kayıt); doldurma işi sürüyor, bkz. `docs/ara-notlar/120-1-gorsel-uyum.md`.

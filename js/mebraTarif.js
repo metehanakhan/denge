@@ -5,6 +5,7 @@
 import { FOODS } from './foods.js';
 import { tarifler, tarifBul, tarifKalemi } from './tarifler.js';
 import { YEMEK_TARIFLERI, yemekTarifHesabi, HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
+import { tarifGorseli } from './yemekGorsel.js';
 import { sadelestir, kokEslesir, uzaklik } from './bedenSohbet.js';
 import { store } from './store.js';
 
@@ -133,7 +134,7 @@ export const sureYaz = (dk) => (dk >= 60 ? `${Math.floor(dk / 60)} sa${dk % 60 ?
 // Hafif tarifte kendi görseli yoksa: bağlı yemek (HAFIF_BAG), temsilî benzer yemek (tasarım kuralı: temsilî benzer yemek
 // fotoğrafı açık), aynı adlı yemek kaydı; hiçbiri yoksa arayüz renkli harf kutusu çizer.
 const TEMSILI = {
-  'sebzeli-omlet': 'omlet-sade', 'lorlu-tabak': 'lor-peyniri', 'klasik-hafif': 'haslanmis-yumurta', 'suzme-kase': 'yulafli-kahvalti-kasesi', 'ispanakli-yumurta': 'sahanda-yumurta',
+  'sebzeli-omlet': 'omlet-sade', 'lorlu-tabak': 'lor-peyniri', 'klasik-hafif': 'haslanmis-yumurta', 'suzme-kase': 'yulafli-kahvalti-kasesi', 'ispanakli-yumurta': 'ispanakli-yumurta',
   'peynirli-tost': 'tost-karisik', 'yumurtali-durum': 'lavas', 'firin-borek-ispanak': 'ispanakli-borek', 'lavas-gozleme': 'gozleme-peynirli', 'cilbir-hafif': 'sahanda-yumurta',
   'firin-karniyarik': 'imam-bayildi', 'firin-kofte': 'izgara-kofte', 'tavuklu-bulgur': 'bulgur-pilavi', 'ton-salata': 'ton-balikli-salata', 'firin-tavuk': 'firin-tavuk-sebzeli',
   'yesil-mercimek': 'yesil-mercimek-yemegi', 'tavuk-salata': 'tavuklu-salata', 'firin-somon': 'somon-izgara', 'levrek-bugulama': 'levrek-izgara', 'kiymali-ispanak': 'ispanak-kiymali',
@@ -143,6 +144,34 @@ const TEMSILI = {
   'cig-kofte-ev': 'cig-kofte', 'elmali-yogurt': 'yogurt-tam-yagli', 'leblebi-mandalina': 'leblebi', 'humus-havuc': 'humus', 'kefir-badem': 'kefir', 'cilekli-kefir': 'kefir',
   'peynirli-ekmek': 'beyaz-peynir', 'yumurta-salatalik': 'haslanmis-yumurta', 'suzme-cevizli': 'yogurt-tam-yagli', 'kabak-tatlisi-az-sekerli': 'balkabagi-cig', 'firin-elma': 'elma',
 };
+// 1.20.1 ad ve görsel uyumu (docs/ara-notlar/120-1-gorsel-uyum.md, tools/gorsel-uyum.mjs): adda geçen malzeme görselde
+// yoksa ya da görsel adla çelişiyorsa yukarıdaki yollardan gelen görsel kullanılmaz. Değer: adla birebir uyan görsel,
+// null: görsel yok (renkli harf kutusu).
+const GORSEL_DUZELT = {
+  'h:cilekli-kefir': null,
+  'h:elmali-yogurt': null,
+  'h:firin-somon': null,
+  'h:humus-havuc': null,
+  'h:ispanakli-yumurta': 'ispanakli-yumurta',
+  'h:kabak-tatlisi-az-sekerli': null,
+  'h:karnabahar-nohut': null,
+  'h:kefir-badem': null,
+  'h:leblebi-mandalina': null,
+  'h:peynirli-ekmek': null,
+  'h:sebzeli-omlet': null,
+  'h:semizotu': null,
+  'h:suzme-cevizli': null,
+  'h:suzme-kase': null,
+  'h:tavuk-sote': null,
+  'h:tavuklu-bulgur': null,
+  'h:yulaf-lapasi': 'yulaf-muzlu-cevizli',
+  'h:yumurta-salatalik': null,
+  'h:yumurtali-durum': null,
+  'y:pide-kasarli': null,
+  'y:semizotu-salatasi': null,
+  'y:simit-tost': null,
+  'y:zeytinyagli-kabak': null,
+};
 const HAFIF_TERS = Object.fromEntries(Object.entries(HAFIF_BAG).map(([a, b]) => [b, a]));
 const gorselVar = (id) => { const g = id && yemekGorseli(id); return g?.kucuk ? g : null; };
 const gorselCache = new Map();
@@ -151,10 +180,17 @@ export function kucukGorseller() { return [...new Set(tarifListesi().map((x) => 
 export function tarifGorsel(k) {
   if (gorselCache.has(k)) return gorselCache.get(k);
   const [kaynak, id] = String(k || '').split(/:(.*)/s);
+  if (k in GORSEL_DUZELT) {
+    const d = GORSEL_DUZELT[k] && gorselVar(GORSEL_DUZELT[k]);
+    const r = d ? { kucuk: d.kucuk, kapak: d.kapak || d.kucuk, temsili: false } : null;
+    gorselCache.set(k, r);
+    return r;
+  }
   let g = gorselVar(id);
   if (!g && kaynak === 'h') {
     g = gorselVar(HAFIF_TERS[id]) || gorselVar(TEMSILI[id]);
     if (!g) { const t = tarifBul(id); const es = t && tarifEsle(sadelestir(parantezsiz(t.ad))); if (es?.startsWith('y:')) g = gorselVar(es.slice(2)); }
+    if (!g) { const tg = tarifGorseli(id); if (tg?.kucuk) g = tg; } // tarif ekranının kapağı (TARIF_GORSELLERI)
   }
   if (!g && kaynak === 'y') g = gorselVar(TEMSILI[id]);
   const r = g ? { kucuk: g.kucuk, kapak: g.kapak || g.kucuk, temsili: !!g.temsili || g !== gorselVar(id) } : null;

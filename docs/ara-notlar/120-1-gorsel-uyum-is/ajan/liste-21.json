@@ -1,0 +1,30 @@
+[
+ {
+  "tur": "g-eriste",
+  "ara": "erişte Turkish egg noodles with butter; tagliatelle egg noodles plate",
+  "adlar": [
+   "Erişte (haşlanmış, tereyağlı)"
+  ]
+ },
+ {
+  "tur": "g-kiymali-patates",
+  "ara": "Turkish potato stew with minced meat in tomato sauce (kıymalı patates yemeği), no peas",
+  "adlar": [
+   "Patates yemeği (kıymalı)"
+  ]
+ },
+ {
+  "tur": "g-firin-elma",
+  "ara": "baked apple with cinnamon",
+  "adlar": [
+   "Fırında tarçınlı elma"
+  ]
+ },
+ {
+  "tur": "g-islak-hamburger",
+  "ara": "ıslak hamburger (wet burger, Istanbul Taksim) sauce-soaked bun",
+  "adlar": [
+   "Islak hamburger"
+  ]
+ }
+]

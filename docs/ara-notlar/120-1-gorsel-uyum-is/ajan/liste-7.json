@@ -1,0 +1,207 @@
+[
+ {
+  "tur": "e-limonlu-gazli-icecek",
+  "ara": "",
+  "adlar": [
+   "Limonlu gazlı içecek"
+  ]
+ },
+ {
+  "tur": "e-tonik",
+  "ara": "",
+  "adlar": [
+   "Tonik"
+  ]
+ },
+ {
+  "tur": "e-sporcu-icecegi",
+  "ara": "",
+  "adlar": [
+   "Sporcu içeceği (izotonik)"
+  ]
+ },
+ {
+  "tur": "e-urfa-porsiyon",
+  "ara": "urfa kebab plate",
+  "adlar": [
+   "Urfa kebap",
+   "Urfa kebap porsiyon (lavaş, köz)",
+   "Urfa kebap porsiyon (pilavlı)"
+  ]
+ },
+ {
+  "tur": "e-adana-durum",
+  "ara": "adana kebab durum wrap",
+  "adlar": [
+   "Adana dürüm"
+  ]
+ },
+ {
+  "tur": "e-ekmek-arasi-kebap",
+  "ara": "kebab in half bread sandwich",
+  "adlar": [
+   "Adana ekmek arası (yarım ekmek)",
+   "Urfa ekmek arası (yarım ekmek)",
+   "Tavuk şiş ekmek arası (yarım ekmek)",
+   "Yarım ekmek tavuk döner"
+  ]
+ },
+ {
+  "tur": "e-durum",
+  "ara": "kebab durum wrap lavash",
+  "adlar": [
+   "Urfa dürüm",
+   "Kuzu şiş dürüm",
+   "Ciğer dürüm",
+   "Köfte dürüm"
+  ]
+ },
+ {
+  "tur": "e-kumru",
+  "ara": "kumru sandwich izmir",
+  "adlar": [
+   "Kumru"
+  ]
+ },
+ {
+  "tur": "e-peynirli-sandvic",
+  "ara": "cheese sandwich",
+  "adlar": [
+   "Sandviç bisküvi (kremalı)",
+   "Starbucks mozzarella ve domatesli sandviç",
+   "Starbucks ton balıklı sandviç",
+   "Simit Sarayı kaşarlı domatesli sandviç",
+   "Espressolab mozzarella sandviç",
+   "Starbucks Ezine peynirli sandviç"
+  ]
+ },
+ {
+  "tur": "e-club-sandvic",
+  "ara": "club sandwich",
+  "adlar": [
+   "Club sandviç",
+   "Caribou peynirli club sandviç"
+  ]
+ },
+ {
+  "tur": "e-tavuk-wrap",
+  "ara": "chicken wrap",
+  "adlar": [
+   "Tavuk wrap",
+   "Starbucks tavuklu wrap"
+  ]
+ },
+ {
+  "tur": "e-tavuklu-sandvic",
+  "ara": "chicken sandwich",
+  "adlar": [
+   "Starbucks tavuklu sandviç",
+   "Gloria Jean's tavuklu sandviç",
+   "Caribou tavuklu sandviç",
+   "Espressolab tavuklu sandviç",
+   "Starbucks tavuklu ve mantarlı sandviç",
+   "Starbucks ızgara tavuklu pesto soslu sandviç"
+  ]
+ },
+ {
+  "tur": "e-hindi-fume-sandvic",
+  "ara": "turkey sandwich",
+  "adlar": [
+   "Starbucks hindi füme ve peynirli sandviç",
+   "Kahve Dünyası hindi füme sandviç",
+   "Starbucks XL hindi füme jambonlu sandviç",
+   "Coffy hindi fümeli sıcak sandviç"
+  ]
+ },
+ {
+  "tur": "e-baget-sandvic",
+  "ara": "baguette sandwich",
+  "adlar": [
+   "Starbucks hindi fümeli baget sandviç",
+   "Starbucks beyaz peynirli baget sandviç",
+   "Starbucks dana fümeli baget sandviç",
+   "Kahve Dünyası dana jambonlu baget sandviç",
+   "Kahve Dünyası mozzarellalı baget sandviç",
+   "Coffy köri soslu tavuklu baget"
+  ]
+ },
+ {
+  "tur": "e-ciabatta",
+  "ara": "ciabatta sandwich",
+  "adlar": [
+   "Starbucks 3 lezzetli focaccia",
+   "Gloria Jean's gurme çıtır tavuklu ciabatta",
+   "Espressolab pesto ve roastbeef ciabatta"
+  ]
+ },
+ {
+  "tur": "e-roast-beef-sandvic",
+  "ara": "roast beef sandwich",
+  "adlar": [
+   "Caribou roast beef sandviç"
+  ]
+ },
+ {
+  "tur": "e-ali-nazik-kebap",
+  "ara": "",
+  "adlar": [
+   "Ali Nazik kebap"
+  ]
+ },
+ {
+  "tur": "e-tavuk-iskender",
+  "ara": "",
+  "adlar": [
+   "Tavuk iskender"
+  ]
+ },
+ {
+  "tur": "e-cig-borek",
+  "ara": "",
+  "adlar": [
+   "Çiğ börek"
+  ]
+ },
+ {
+  "tur": "e-karisik-kebap-tabagi",
+  "ara": "",
+  "adlar": [
+   "Karışık kebap tabağı"
+  ]
+ },
+ {
+  "tur": "e-cokertme-kebabi",
+  "ara": "",
+  "adlar": [
+   "Çökertme kebabı"
+  ]
+ },
+ {
+  "tur": "e-halep-isi-kebap",
+  "ara": "",
+  "adlar": [
+   "Halep işi kebap"
+  ]
+ },
+ {
+  "tur": "e-etli-ekmek",
+  "ara": "",
+  "adlar": [
+   "Etli ekmek (Konya)"
+  ]
+ },
+ {
+  "tur": "e-tavuklu-noodle",
+  "ara": "",
+  "adlar": [
+   "Tavuklu noodle"
+  ]
+ },
+ {
+  "tur": "e-pad-thai",
+  "ara": "",
+  "adlar": [
+   "Pad thai (tavuklu)"
+  ]
+ }
+]

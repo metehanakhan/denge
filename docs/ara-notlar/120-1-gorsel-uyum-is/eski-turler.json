@@ -1,0 +1,4808 @@
+{
+"urfa-porsiyon": {
+"mevcut": null,
+"ara": "urfa kebab plate",
+"uye": [
+[
+"urfa-kebap",
+"Urfa kebap"
+],
+[
+"urfa-porsiyon",
+"Urfa kebap porsiyon (lavaş, köz)"
+],
+[
+"urfa-porsiyon-pilavli",
+"Urfa kebap porsiyon (pilavlı)"
+]
+]
+},
+"ciger-sis": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"ciger-sis",
+"Ciğer şiş (kuyruk yağlı)"
+],
+[
+"ciger-porsiyon",
+"Ciğer şiş porsiyon (lavaş, köz)"
+]
+]
+},
+"adana-porsiyon": {
+"mevcut": "adana-kebap",
+"ara": null,
+"uye": [
+[
+"adana-porsiyon",
+"Adana kebap porsiyon (lavaş, köz)"
+],
+[
+"adana-porsiyon-pilavli",
+"Adana kebap porsiyon (pilavlı)"
+]
+]
+},
+"adana-durum": {
+"mevcut": null,
+"ara": "adana kebab durum wrap",
+"uye": [
+[
+"adana-durum",
+"Adana dürüm"
+]
+]
+},
+"ekmek-arasi-kebap": {
+"mevcut": null,
+"ara": "kebab in half bread sandwich",
+"uye": [
+[
+"adana-ekmek",
+"Adana ekmek arası (yarım ekmek)"
+],
+[
+"urfa-ekmek",
+"Urfa ekmek arası (yarım ekmek)"
+],
+[
+"tavuk-sis-ekmek",
+"Tavuk şiş ekmek arası (yarım ekmek)"
+],
+[
+"yarim-ekmek-tavuk-doner",
+"Yarım ekmek tavuk döner"
+]
+]
+},
+"durum": {
+"mevcut": null,
+"ara": "kebab durum wrap lavash",
+"uye": [
+[
+"urfa-durum",
+"Urfa dürüm"
+],
+[
+"kuzu-sis-durum",
+"Kuzu şiş dürüm"
+],
+[
+"ciger-durum",
+"Ciğer dürüm"
+],
+[
+"kofte-durum",
+"Köfte dürüm"
+]
+]
+},
+"tavuk-sis": {
+"mevcut": "tavuk-sis",
+"ara": null,
+"uye": [
+[
+"tavuk-sis-porsiyon",
+"Tavuk şiş porsiyon (lavaş, köz)"
+],
+[
+"tavuk-sis-porsiyon-pilavli",
+"Tavuk şiş porsiyon (pilavlı)"
+]
+]
+},
+"kuzu-sis": {
+"mevcut": "kuzu-sis",
+"ara": null,
+"uye": [
+[
+"kuzu-sis-porsiyon",
+"Kuzu şiş porsiyon (lavaş, köz)"
+],
+[
+"kuzu-sis-porsiyon-pilavli",
+"Kuzu şiş porsiyon (pilavlı)"
+]
+]
+},
+"tavuk-kanat": {
+"mevcut": "tavuk-kanat",
+"ara": null,
+"uye": [
+[
+"kanat-porsiyon",
+"Tavuk kanat porsiyon (lavaş, köz)"
+]
+]
+},
+"kuzu-pirzola": {
+"mevcut": "kuzu-pirzola",
+"ara": null,
+"uye": [
+[
+"pirzola-porsiyon",
+"Kuzu pirzola porsiyon (lavaş, köz)"
+]
+]
+},
+"izgara-kofte": {
+"mevcut": "izgara-kofte",
+"ara": null,
+"uye": [
+[
+"kofte-porsiyon",
+"Izgara köfte porsiyon (pilav, köz)"
+]
+]
+},
+"mate-cayi": {
+"mevcut": null,
+"ara": "yerba mate gourd",
+"uye": [
+[
+"beyti-sarma",
+"Beyti sarma (yoğurtlu, domates soslu)"
+],
+[
+"mate-cayi",
+"Mate çayı"
+],
+[
+"domates-dolmasi",
+"Domates dolması (etli)"
+],
+[
+"sehriye-corbasi",
+"Şehriye çorbası (domatesli)"
+],
+[
+"caprese-salata",
+"Caprese salata (domates, mozzarella)"
+],
+[
+"sogus",
+"Söğüş (domates, salatalık)"
+],
+[
+"gnocchi-domates-soslu",
+"Gnocchi (domates soslu)"
+]
+]
+},
+"pilav-ustu-doner": {
+"mevcut": "pilav-ustu-doner",
+"ara": null,
+"uye": [
+[
+"pilav-ustu-tavuk-doner",
+"Pilav üstü tavuk döner"
+]
+]
+},
+"espresso": {
+"mevcut": null,
+"ara": "espresso cup top view",
+"uye": [
+[
+"espresso",
+"Espresso"
+]
+]
+},
+"americano": {
+"mevcut": "filtre-kahve",
+"ara": null,
+"uye": [
+[
+"americano",
+"Americano (sade)"
+],
+[
+"granul-kahve",
+"Granül kahve (sade, hazırlanmış)"
+]
+]
+},
+"buzlu-kahve": {
+"mevcut": null,
+"ara": "iced black coffee glass",
+"uye": [
+[
+"americano-buzlu",
+"Buzlu americano (iced, sade)"
+],
+[
+"cold-brew",
+"Cold brew (soğuk demleme, sade)"
+]
+]
+},
+"latte": {
+"mevcut": "latte",
+"ara": null,
+"uye": [
+[
+"latte-yarim-yagli",
+"Latte (yarım yağlı süt)"
+],
+[
+"latte-yulaf",
+"Latte (yulaf sütü)"
+],
+[
+"latte-badem",
+"Latte (badem sütü)"
+],
+[
+"latte-soya",
+"Latte (soya sütü)"
+],
+[
+"latte-laktozsuz",
+"Latte (laktozsuz süt)"
+],
+[
+"latte-hindistan",
+"Latte (hindistan cevizi sütü)"
+]
+]
+},
+"buzlu-latte": {
+"mevcut": null,
+"ara": "iced latte in glass",
+"uye": [
+[
+"latte-buzlu",
+"Buzlu latte (iced, tam yağlı)"
+]
+]
+},
+"cappuccino": {
+"mevcut": null,
+"ara": "cappuccino cup top view latte art",
+"uye": [
+[
+"cappuccino",
+"Cappuccino (tam yağlı süt)"
+],
+[
+"cappuccino-yagsiz",
+"Cappuccino (yağsız süt)"
+],
+[
+"cappuccino-yulaf",
+"Cappuccino (yulaf sütü)"
+]
+]
+},
+"flat-white": {
+"mevcut": null,
+"ara": "flat white coffee cup",
+"uye": [
+[
+"flat-white",
+"Flat white (tam yağlı süt)"
+],
+[
+"flat-white-yulaf",
+"Flat white (yulaf sütü)"
+]
+]
+},
+"macchiato": {
+"mevcut": null,
+"ara": "espresso macchiato small cup",
+"uye": [
+[
+"cortado",
+"Cortado"
+],
+[
+"espresso-macchiato",
+"Espresso macchiato"
+]
+]
+},
+"karamel-macchiato": {
+"mevcut": null,
+"ara": "caramel macchiato glass",
+"uye": [
+[
+"karamel-macchiato",
+"Karamel macchiato"
+]
+]
+},
+"mocha-kremali": {
+"mevcut": null,
+"ara": "mocha with whipped cream",
+"uye": [
+[
+"mocha",
+"Mocha (kremasız)"
+],
+[
+"mocha-kremali",
+"Mocha (krem şantili)"
+],
+[
+"beyaz-mocha",
+"Beyaz çikolatalı mocha (krem şantili)"
+]
+]
+},
+"chai-latte": {
+"mevcut": null,
+"ara": "chai tea latte cup",
+"uye": [
+[
+"chai-latte",
+"Chai tea latte"
+]
+]
+},
+"matcha-latte": {
+"mevcut": null,
+"ara": "matcha latte cup",
+"uye": [
+[
+"matcha-latte",
+"Matcha latte"
+]
+]
+},
+"frappuccino": {
+"mevcut": null,
+"ara": "frappuccino with whipped cream",
+"uye": [
+[
+"frappe-karamel",
+"Karamelli frappuccino (krem şantili)"
+],
+[
+"frappe-mocha",
+"Mocha frappuccino (krem şantili)"
+]
+]
+},
+"frappe-kremasiz": {
+"mevcut": null,
+"ara": "iced blended coffee frappe without cream",
+"uye": [
+[
+"frappe-sade",
+"Kahveli frappuccino (kremasız)"
+]
+]
+},
+"turk-kahvesi": {
+"mevcut": "turk-kahvesi-sade",
+"ara": null,
+"uye": [
+[
+"turk-kahvesi-sutlu",
+"Türk kahvesi (sütlü)"
+],
+[
+"turk-kahvesi-cok-sekerli",
+"Türk kahvesi (şekerli, 2 küp)"
+],
+[
+"dibek-kahvesi",
+"Dibek kahvesi (sade)"
+]
+]
+},
+"menengic-kahvesi": {
+"mevcut": null,
+"ara": "menengic coffee terebinth",
+"uye": [
+[
+"menengic-kahvesi",
+"Menengiç kahvesi (sütlü)"
+]
+]
+},
+"sutlu-kahve": {
+"mevcut": null,
+"ara": "instant coffee with milk mug",
+"uye": [
+[
+"hazir-kahve-3u1",
+"Hazır kahve 3'ü 1 arada (hazırlanmış)"
+],
+[
+"hazir-kahve-2si1",
+"Hazır kahve 2'si 1 arada (şekersiz, hazırlanmış)"
+],
+[
+"granul-kahve-sutlu",
+"Granül kahve (sütlü, şekersiz)"
+]
+]
+},
+"sicak-cikolata": {
+"mevcut": null,
+"ara": "hot chocolate cup",
+"uye": [
+[
+"sicak-cikolata",
+"Sıcak çikolata (sütlü)"
+]
+]
+},
+"kahve-surubu": {
+"mevcut": null,
+"ara": "coffee syrup bottle",
+"uye": [
+[
+"kahve-surubu",
+"Kahve şurubu (karamel, vanilya, fındık)"
+]
+]
+},
+"kahve-kremasi": {
+"mevcut": null,
+"ara": "coffee creamer powder",
+"uye": [
+[
+"kahve-kremasi",
+"Kahve kreması (toz)"
+]
+]
+},
+"krem-santi": {
+"mevcut": null,
+"ara": "whipped cream bowl",
+"uye": [
+[
+"krem-santi",
+"Krem şanti (kahve üstü)"
+]
+]
+},
+"limonlu-cay": {
+"mevcut": null,
+"ara": "turkish tea glass with lemon slice",
+"uye": [
+[
+"cay-limonlu",
+"Çay (limonlu, şekersiz)"
+]
+]
+},
+"cay": {
+"mevcut": "cay-sekersiz",
+"ara": null,
+"uye": [
+[
+"cay-iki-sekerli",
+"Çay (2 küp şekerli)"
+]
+]
+},
+"sutlu-cay": {
+"mevcut": null,
+"ara": "tea with milk cup",
+"uye": [
+[
+"cay-sutlu",
+"Sütlü çay (şekersiz)"
+]
+]
+},
+"earl-grey": {
+"mevcut": null,
+"ara": "black tea cup",
+"uye": [
+[
+"earl-grey",
+"Earl Grey (bergamotlu siyah çay)"
+]
+]
+},
+"yesil-cay": {
+"mevcut": null,
+"ara": "green tea cup",
+"uye": [
+[
+"yesil-cay",
+"Yeşil çay"
+],
+[
+"yesil-cay-balli",
+"Yeşil çay (1 tatlı kaşığı ballı)"
+]
+]
+},
+"beyaz-cay": {
+"mevcut": null,
+"ara": "white tea cup",
+"uye": [
+[
+"beyaz-cay",
+"Beyaz çay"
+]
+]
+},
+"ihlamur": {
+"mevcut": null,
+"ara": "linden tea cup with linden flowers",
+"uye": [
+[
+"ihlamur",
+"Ihlamur"
+]
+]
+},
+"adacayi": {
+"mevcut": null,
+"ara": "sage tea cup with sage leaves",
+"uye": [
+[
+"adacayi",
+"Adaçayı"
+]
+]
+},
+"papatya-cayi": {
+"mevcut": null,
+"ara": "chamomile tea cup with chamomile flowers",
+"uye": [
+[
+"papatya-cayi",
+"Papatya çayı"
+]
+]
+},
+"nane-limon": {
+"mevcut": null,
+"ara": "mint lemon tea",
+"uye": [
+[
+"nane-limon",
+"Nane limon (şekersiz)"
+]
+]
+},
+"kusburnu-cayi": {
+"mevcut": null,
+"ara": "rosehip tea cup",
+"uye": [
+[
+"kusburnu-cayi",
+"Kuşburnu çayı (şekersiz)"
+]
+]
+},
+"rezene-cayi": {
+"mevcut": null,
+"ara": "fennel tea",
+"uye": [
+[
+"rezene-cayi",
+"Rezene çayı"
+]
+]
+},
+"melisa-cayi": {
+"mevcut": null,
+"ara": "lemon balm tea",
+"uye": [
+[
+"melisa-cayi",
+"Melisa çayı (oğul otu)"
+]
+]
+},
+"kekik-cayi": {
+"mevcut": null,
+"ara": "thyme tea",
+"uye": [
+[
+"kekik-cayi",
+"Kekik çayı"
+]
+]
+},
+"tarcin-cayi": {
+"mevcut": null,
+"ara": "cinnamon tea with cinnamon sticks",
+"uye": [
+[
+"tarcin-cayi",
+"Tarçın çayı"
+]
+]
+},
+"zencefil-cayi": {
+"mevcut": null,
+"ara": "ginger tea with ginger slices",
+"uye": [
+[
+"zencefil-cayi",
+"Zencefil çayı"
+]
+]
+},
+"zencefil-limon-bal": {
+"mevcut": null,
+"ara": "ginger lemon honey tea",
+"uye": [
+[
+"zencefil-limon-bal",
+"Zencefil, limon ve ballı çay"
+]
+]
+},
+"ekinezya-cayi": {
+"mevcut": null,
+"ara": "echinacea tea",
+"uye": [
+[
+"ekinezya-cayi",
+"Ekinezya çayı"
+]
+]
+},
+"hibiskus-cayi": {
+"mevcut": null,
+"ara": "hibiscus tea red cup",
+"uye": [
+[
+"hibiskus-cayi",
+"Hibiskus çayı (bamya çiçeği)"
+]
+]
+},
+"rooibos": {
+"mevcut": null,
+"ara": "rooibos tea cup",
+"uye": [
+[
+"rooibos",
+"Rooibos (kırmızı çay)"
+]
+]
+},
+"meyve-cayi": {
+"mevcut": null,
+"ara": "fruit tea cup red",
+"uye": [
+[
+"kis-cayi",
+"Kış çayı (bitki ve meyve karışımı, şekersiz)"
+],
+[
+"meyve-cayi",
+"Meyve çayı (poşet, şekersiz)"
+]
+]
+},
+"yasemin-cayi": {
+"mevcut": null,
+"ara": "jasmine tea cup",
+"uye": [
+[
+"yasemin-cayi",
+"Yasemin çayı"
+]
+]
+},
+"lavanta-cayi": {
+"mevcut": null,
+"ara": "lavender tea",
+"uye": [
+[
+"lavanta-cayi",
+"Lavanta çayı"
+]
+]
+},
+"biberiye-cayi": {
+"mevcut": null,
+"ara": "rosemary tea",
+"uye": [
+[
+"biberiye-cayi",
+"Biberiye çayı"
+]
+]
+},
+"oralet": {
+"mevcut": null,
+"ara": "orange powdered drink glass",
+"uye": [
+[
+"oralet",
+"Oralet (toz meyve aromalı içecek, hazırlanmış)"
+]
+]
+},
+"bubble-tea": {
+"mevcut": null,
+"ara": "bubble tea with tapioca pearls",
+"uye": [
+[
+"bubble-tea",
+"Bubble tea (sütlü, tapyokalı)"
+]
+]
+},
+"kombucha": {
+"mevcut": null,
+"ara": "kombucha glass",
+"uye": [
+[
+"kombucha",
+"Kombucha"
+]
+]
+},
+"kruvasan": {
+"mevcut": "kruvasan-cikolatali",
+"ara": null,
+"uye": [
+[
+"kruvasan",
+"Kruvasan (sade, fırın)"
+],
+[
+"starbucks-kruvasan",
+"Starbucks kruvasan (sade)"
+],
+[
+"starbucks-kruvasan-cikolatali",
+"Starbucks çikolatalı kruvasan"
+],
+[
+"kahve-dunyasi-kruvasan-peynirli",
+"Kahve Dünyası peynirli kruvasan"
+],
+[
+"simit-sarayi-kruvasan-cikolatali",
+"Simit Sarayı çikolatalı kruvasan"
+],
+[
+"gloria-jeans-kruvasan",
+"Gloria Jean's kruvasan"
+],
+[
+"caribou-kruvasan",
+"Caribou kruvasan"
+],
+[
+"espressolab-kruvasan",
+"Espressolab kruvasan"
+]
+]
+},
+"kumru": {
+"mevcut": null,
+"ara": "kumru sandwich izmir",
+"uye": [
+[
+"kumru",
+"Kumru"
+]
+]
+},
+"ekmek-kadayifi": {
+"mevcut": null,
+"ara": "ekmek kadayifi with kaymak",
+"uye": [
+[
+"ekmek-kadayifi",
+"Ekmek kadayıfı (kaymaklı)"
+],
+[
+"kaymakli-ekmek-kadayifi",
+"Kaymaklı ekmek kadayıfı"
+],
+[
+"ozsut-ekmek-kadayifi",
+"Özsüt ekmek kadayıfı"
+],
+[
+"ozsut-asansor",
+"Özsüt Asansör (kaymaklı ekmek kadayıfı)"
+],
+[
+"bolulu-hasan-usta-kaymakli-ekmek-kadayifi",
+"Bolulu Hasan Usta kaymaklı ekmek kadayıfı"
+]
+]
+},
+"baklava-cevizli": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"cevizli-baklava",
+"Baklava (cevizli)"
+]
+]
+},
+"tavuk-gogsu-tatli": {
+"mevcut": null,
+"ara": "tavuk gogsu turkish milk pudding",
+"uye": [
+[
+"tavuk-gogsu-tatlisi",
+"Tavuk göğsü (tatlı)"
+],
+[
+"mado-tavuk-gogsu",
+"Mado tavuk göğsü"
+],
+[
+"ozsut-tavukgogsu",
+"Özsüt tavukgöğsü"
+],
+[
+"bolulu-hasan-usta-tavukgogsu",
+"Bolulu Hasan Usta tavukgöğsü"
+]
+]
+},
+"sutlac": {
+"mevcut": "sutlac",
+"ara": null,
+"uye": [
+[
+"firin-sutlac",
+"Fırın sütlaç"
+]
+]
+},
+"supangle": {
+"mevcut": null,
+"ara": "supangle chocolate pudding",
+"uye": [
+[
+"supangle",
+"Supangle"
+],
+[
+"ozsut-supangle",
+"Özsüt supangle"
+]
+]
+},
+"magnolia": {
+"mevcut": null,
+"ara": "magnolia pudding cup",
+"uye": [
+[
+"magnolia",
+"Magnolia"
+]
+]
+},
+"sufle": {
+"mevcut": null,
+"ara": "chocolate souffle lava cake",
+"uye": [
+[
+"sufle",
+"Sufle (çikolatalı)"
+],
+[
+"sufle-beyaz",
+"Beyaz çikolatalı sufle"
+],
+[
+"coffy-sufle",
+"Coffy çikolatalı sufle"
+],
+[
+"ozsut-sufle",
+"Özsüt sufle"
+]
+]
+},
+"meyveli-pasta": {
+"mevcut": null,
+"ara": "fruit cream cake slice",
+"uye": [
+[
+"yas-pasta",
+"Yaş pasta (meyveli, kremalı)"
+],
+[
+"simit-sarayi-yas-pasta",
+"Simit Sarayı meyveli yaş pasta (dilim)"
+],
+[
+"meyveli-pasta",
+"Meyveli pasta (yaş pasta dilimi, kremalı)"
+],
+[
+"starbucks-meyveli-yaz-pastasi",
+"Starbucks meyveli yaz pastası (dilim)"
+]
+]
+},
+"cikolatali-pasta": {
+"mevcut": null,
+"ara": "chocolate cake slice",
+"uye": [
+[
+"cikolatali-pasta",
+"Çikolatalı pasta"
+],
+[
+"beyaz-cikolatali-pasta",
+"Beyaz çikolatalı pasta (dilim)"
+],
+[
+"kahve-dunyasi-cikolatali-pasta",
+"Kahve Dünyası çikolatalı pasta (dilim)"
+],
+[
+"espressolab-cikolatali-pasta",
+"Espressolab çikolatalı pasta (dilim)"
+],
+[
+"karamelli-cikolatali-pasta",
+"Karamelli çikolatalı pasta (dilim)"
+],
+[
+"belcika-cikolatali-pasta",
+"Belçika çikolatalı pasta (dilim)"
+],
+[
+"cikolatali-mousse-pasta",
+"Çikolatalı mus pasta (dilim)"
+],
+[
+"starbucks-belcika-cikolatali-pasta",
+"Starbucks Belçika çikolatalı pasta (dilim)"
+],
+[
+"kahve-dunyasi-truf-cikolatali-pasta",
+"Kahve Dünyası trüf çikolatalı pasta (dilim)"
+],
+[
+"kahve-dunyasi-karamelli-cikolatali-pasta",
+"Kahve Dünyası karamelli çikolatalı pasta (dilim)"
+],
+[
+"kahve-dunyasi-imza-pasta",
+"Kahve Dünyası Kahve Dünyası pastası (dilim)"
+],
+[
+"kahve-dunyasi-uc-cikolatali-mousse",
+"Kahve Dünyası glutensiz üç çikolatalı mousse"
+],
+[
+"caribou-cikolatali-pasta",
+"Caribou çikolatalı pasta"
+],
+[
+"arabica-karamelli-truff",
+"Arabica karamelli çikolatalı truff"
+],
+[
+"arabica-gianduja-cake",
+"Arabica Gianduja cake"
+]
+]
+},
+"kek-havuclu": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"havuclu-kek",
+"Havuçlu kek (kremalı)"
+]
+]
+},
+"mozaik-pasta": {
+"mevcut": null,
+"ara": "mosaic cake slice chocolate biscuit",
+"uye": [
+[
+"mozaik-pasta",
+"Mozaik pasta"
+],
+[
+"kahve-dunyasi-mozaik-pasta",
+"Kahve Dünyası mozaik pasta (dilim)"
+],
+[
+"caribou-mozaik-pasta",
+"Caribou mozaik pasta"
+],
+[
+"espressolab-mozaik-pasta",
+"Espressolab mozaik pasta"
+],
+[
+"mado-fistikli-mozaik",
+"Mado bitter çikolatalı fıstıklı mozaik pasta"
+],
+[
+"coffy-mozaik-pasta",
+"Coffy mozaik pasta (üçgen dilim)"
+],
+[
+"arabica-mozaik-pasta",
+"Arabica mozaik pasta"
+],
+[
+"ozsut-mozaik-pasta",
+"Özsüt mozaik pasta"
+]
+]
+},
+"krep-cikolatali": {
+"mevcut": null,
+"ara": "crepe with chocolate",
+"uye": [
+[
+"krep-cikolatali",
+"Krep (çikolatalı)"
+]
+]
+},
+"gazoz": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"gazli-portakal",
+"Portakallı gazlı içecek"
+]
+]
+},
+"buzlu-cay": {
+"mevcut": "buzlu-cay",
+"ara": null,
+"uye": [
+[
+"soguk-cay-sekersiz",
+"Soğuk çay (şekersiz / zero)"
+]
+]
+},
+"enerji-icecegi": {
+"mevcut": "enerji-icecegi",
+"ara": null,
+"uye": [
+[
+"enerji-icecegi-sekersiz",
+"Enerji içeceği (şekersiz)"
+]
+]
+},
+"cilekli-kefir": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"kefir-meyveli",
+"Meyveli kefir"
+]
+]
+},
+"yer-fistigi": {
+"mevcut": "yer-fistigi",
+"ara": null,
+"uye": [
+[
+"yer-fistigi-cig",
+"Yer fıstığı (çiğ, tuzsuz)"
+]
+]
+},
+"humus-havuc": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"humus-havuc-tabagi",
+"Humus ve havuç tabağı"
+]
+]
+},
+"suzme-cevizli": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"yogurt-bal-ceviz",
+"Yoğurt, bal ve ceviz kasesi"
+]
+]
+},
+"galeta": {
+"mevcut": "galeta",
+"ara": null,
+"uye": [
+[
+"galeta-tam",
+"Galeta (tam buğday)"
+]
+]
+},
+"kek-limonlu": {
+"mevcut": null,
+"ara": "lemon loaf cake slice with glaze",
+"uye": [
+[
+"limonlu-kek",
+"Limonlu kek"
+]
+]
+},
+"kek-muzlu": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"muzlu-kek",
+"Muzlu kek"
+]
+]
+},
+"kek-elmali": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"elmali-kek",
+"Elmalı tarçınlı kek"
+]
+]
+},
+"rulo-pasta": {
+"mevcut": null,
+"ara": "cream roll cake slice",
+"uye": [
+[
+"rulo-pasta",
+"Rulo pasta (kremalı)"
+],
+[
+"starbucks-kitkatli-rulo-pasta",
+"Starbucks KitKat’lı rulo pasta"
+],
+[
+"coffy-matcha-rulo",
+"Coffy matcha rulo pasta"
+]
+]
+},
+"un-kurabiyesi": {
+"mevcut": null,
+"ara": "turkish shortbread un kurabiyesi",
+"uye": [
+[
+"kurabiye-un",
+"Un kurabiyesi"
+],
+[
+"kurabiye-glutensiz",
+"Kurabiye (glutensiz)"
+]
+]
+},
+"tarcinli-rulo": {
+"mevcut": null,
+"ara": "cinnamon roll",
+"uye": [
+[
+"cevizli-corek",
+"Cevizli tarçınlı çörek"
+],
+[
+"tarcinli-rulo",
+"Tarçınlı rulo (cinnamon roll)"
+],
+[
+"cinnamon-roll",
+"Tarçınlı çörek (cinnamon roll, kremalı)"
+]
+]
+},
+"donut": {
+"mevcut": null,
+"ara": "glazed donut",
+"uye": [
+[
+"donut",
+"Donut (şekerli kaplama)"
+]
+]
+},
+"berliner": {
+"mevcut": null,
+"ara": "berliner cream filled doughnut",
+"uye": [
+[
+"berliner",
+"Berliner (kremalı)"
+],
+[
+"gloria-jeans-berliner",
+"Gloria Jean's vanilyalı berliner"
+]
+]
+},
+"kek": {
+"mevcut": "kek",
+"ara": null,
+"uye": [
+[
+"kek-glutensiz",
+"Kek (glutensiz, sade)"
+]
+]
+},
+"peynirli-sandvic": {
+"mevcut": null,
+"ara": "cheese sandwich",
+"uye": [
+[
+"kremali-biskuvi",
+"Sandviç bisküvi (kremalı)"
+],
+[
+"starbucks-sandvic-mozzarella",
+"Starbucks mozzarella ve domatesli sandviç"
+],
+[
+"starbucks-sandvic-ton",
+"Starbucks ton balıklı sandviç"
+],
+[
+"simit-sarayi-sandvic-kasarli",
+"Simit Sarayı kaşarlı domatesli sandviç"
+],
+[
+"espressolab-sandvic-mozzarella",
+"Espressolab mozzarella sandviç"
+],
+[
+"starbucks-ezine-peynirli-sandvic",
+"Starbucks Ezine peynirli sandviç"
+],
+[
+"starbucks-hashasli-uc-peynirli",
+"Starbucks haşhaşlı üç peynirli sandviç"
+],
+[
+"starbucks-girit-ezmeli-sandvic",
+"Starbucks Girit usulü ezmeli sandviç"
+],
+[
+"kahve-dunyasi-beyaz-peynirli-sandvic",
+"Kahve Dünyası beyaz peynirli sandviç (susamlı ekmek)"
+]
+]
+},
+"akide": {
+"mevcut": null,
+"ara": "akide hard candy",
+"uye": [
+[
+"akide-sekeri",
+"Akide / sert şeker"
+],
+[
+"haci-bekir-akide",
+"Hacı Bekir akide şekeri (5 adet)"
+]
+]
+},
+"gofret": {
+"mevcut": "gofret",
+"ara": null,
+"uye": [
+[
+"gofret-findikli",
+"Gofret (fındık kremalı)"
+]
+]
+},
+"dondurma-cubuk": {
+"mevcut": null,
+"ara": "chocolate coated ice cream bar",
+"uye": [
+[
+"dondurma-cubuk",
+"Dondurma (çikolata kaplı çubuk)"
+]
+]
+},
+"dondurma-kulah": {
+"mevcut": null,
+"ara": null,
+"uye": [
+[
+"dondurma-kulah",
+"Dondurma (külah, paketli)"
+]
+]
+},
+"club-sandvic": {
+"mevcut": null,
+"ara": "club sandwich",
+"uye": [
+[
+"club-sandvic",
+"Club sandviç"
+],
+[
+"caribou-club-sandvic",
+"Caribou peynirli club sandviç"
+]
+]
+},
+"tavuk-wrap": {
+"mevcut": null,
+"ara": "chicken wrap",
+"uye": [
+[
+"tavuk-wrap",
+"Tavuk wrap"
+],
+[
+"starbucks-wrap-tavuk",
+"Starbucks tavuklu wrap"
+]
+]
+},
+"bagel-peynirli": {
+"mevcut": null,
+"ara": "cheese bagel sandwich",
+"uye": [
+[
+"bagel-krem-peynirli",
+"Bagel (krem peynirli)"
+],
+[
+"kahve-dunyasi-uc-peynirli-bagel",
+"Kahve Dünyası 3 peynirli bagel"
+],
+[
+"gloria-jeans-bagel-sandvic",
+"Gloria Jean's üç peynirli bagel sandviç"
+],
+[
+"arabica-dort-peynirli-bagel",
+"Arabica dört peynirli bagel"
+]
+]
+},
+"frambuazli-pasta": {
+"mevcut": null,
+"ara": "raspberry cake slice",
+"uye": [
+[
+"frambuazli-pasta",
+"Frambuazlı pasta (dilim)"
+],
+[
+"mado-frambuazli-pasta",
+"Mado beyaz çikolatalı frambuazlı pasta"
+]
+]
+},
+"cilekli-pasta": {
+"mevcut": null,
+"ara": "strawberry cream cake slice",
+"uye": [
+[
+"cilekli-pasta",
+"Çilekli pasta (dilim)"
+],
+[
+"cilekli-yas-pasta-butun",
+"Çilekli yaş pasta (dilim, kremalı pandispanya)"
+],
+[
+"starbucks-cilekli-pasta",
+"Starbucks çilekli pasta (dilim)"
+]
+]
+},
+"magnolia-cilekli": {
+"mevcut": null,
+"ara": "strawberry magnolia pudding cup",
+"uye": [
+[
+"magnolia-cilekli",
+"Çilekli magnolia"
+],
+[
+"starbucks-cilekli-magnolya",
+"Starbucks çilekli magnolya"
+],
+[
+"ozsut-cilekli-mag",
+"Özsüt çilekli Mag (magnolia)"
+]
+]
+},
+"magnolia-muzlu": {
+"mevcut": null,
+"ara": "banana magnolia pudding cup",
+"uye": [
+[
+"magnolia-muzlu",
+"Muzlu magnolia"
+],
+[
+"starbucks-muzlu-magnolya",
+"Starbucks muzlu magnolya"
+],
+[
+"ozsut-muzlu-mag",
+"Özsüt muzlu Mag (magnolia)"
+]
+]
+},
+"magnolia-lotus": {
+"mevcut": null,
+"ara": "lotus biscoff magnolia pudding",
+"uye": [
+[
+"magnolia-lotus",
+"Lotuslu magnolia"
+]
+]
+},
+"opera-pasta": {
+"mevcut": null,
+"ara": "opera cake slice",
+"uye": [
+[
+"opera-pasta",
+"Opera pasta (dilim)"
+],
+[
+"arabica-opera-cake",
+"Arabica Opera cake"
+]
+]
+},
+"kara-orman": {
+"mevcut": null,
+"ara": "black forest cake slice",
+"uye": [
+[
+"kara-orman-pastasi",
+"Kara orman pastası (dilim)"
+],
+[
+"ozsut-karaorman-visne",
+"Özsüt Karaorman vişne"
+],
+[
+"ozsut-karaorman-krokan",
+"Özsüt Karaorman krokan"
+]
+]
+},
+"fistikli-pasta": {
+"mevcut": null,
+"ara": "pistachio cake slice",
+"uye": [
+[
+"fistikli-pasta",
+"Fıstıklı pasta (dilim)"
+],
+[
+"kahve-dunyasi-fistikli-pasta",
+"Kahve Dünyası fıstıklı pasta (dilim)"
+],
+[
+"caribou-fistik-ruyasi",
+"Caribou Fıstık Rüyası pasta"
+],
+[
+"coffy-fistikli-pasta",
+"Coffy Antep fıstıklı pasta"
+]
+]
+},
+"krokanli-pasta": {
+"mevcut": null,
+"ara": "praline crunch cake slice",
+"uye": [
+[
+"krokanli-pasta",
+"Krokanlı pasta (dilim)"
+],
+[
+"mado-krokanli-pasta",
+"Mado krokanlı pasta"
+],
+[
+"ozsut-krokanli",
+"Özsüt krokanlı (kutu pasta)"
+]
+]
+},
+"lotus-pasta": {
+"mevcut": null,
+"ara": "lotus biscoff cake slice",
+"uye": [
+[
+"lotuslu-pasta",
+"Lotuslu pasta (dilim)"
+],
+[
+"arabica-lotus-pasta",
+"Arabica Lotus pasta"
+]
+]
+},
+"affogato": {
+"mevcut": null,
+"ara": "affogato",
+"uye": [
+[
+"affogato",
+"Affogato (espresso ve dondurma)"
+]
+]
+},
+"brownie": {
+"mevcut": "brownie",
+"ara": null,
+"uye": [
+[
+"starbucks-brownie",
+"Starbucks brownie"
+],
+[
+"kahve-dunyasi-brownie",
+"Kahve Dünyası brownie"
+],
+[
+"gloria-jeans-brownie",
+"Gloria Jean's brownie"
+],
+[
+"caribou-brownie",
+"Caribou brownie"
+],
+[
+"espressolab-brownie",
+"Espressolab brownie"
+]
+]
+},
+"muffin-yabanmersini": {
+"mevcut": "muffin-yabanmersini",
+"ara": null,
+"uye": [
+[
+"starbucks-muffin-yaban-mersinli",
+"Starbucks yaban mersinli muffin"
+],
+[
+"caribou-muffin-yaban-mersinli",
+"Caribou yaban mersinli muffin"
+]
+]
+},
+"muffin-cikolatali": {
+"mevcut": "muffin-cikolatali",
+"ara": null,
+"uye": [
+[
+"starbucks-muffin-cikolatali",
+"Starbucks çikolatalı muffin"
+],
+[
+"gloria-jeans-muffin-cikolatali",
+"Gloria Jean's çikolatalı muffin"
+]
+]
+},
+"tavuklu-sandvic": {
+"mevcut": null,
+"ara": "chicken sandwich",
+"uye": [
+[
+"starbucks-sandvic-tavuk",
+"Starbucks tavuklu sandviç"
+],
+[
+"gloria-jeans-sandvic-tavuk",
+"Gloria Jean's tavuklu sandviç"
+],
+[
+"caribou-sandvic-tavuk",
+"Caribou tavuklu sandviç"
+],
+[
+"espressolab-sandvic-tavuk",
+"Espressolab tavuklu sandviç"
+],
+[
+"starbucks-tavuklu-mantarli-sandvic",
+"Starbucks tavuklu ve mantarlı sandviç"
+],
+[
+"starbucks-tavuklu-pesto-sandvic",
+"Starbucks ızgara tavuklu pesto soslu sandviç"
+],
+[
+"espressolab-korean-chicken",
+"Espressolab Korean Chicken sandviç"
+]
+]
+},
+"hindi-fume-sandvic": {
+"mevcut": null,
+"ara": "turkey sandwich",
+"uye": [
+[
+"starbucks-sandvic-hindi",
+"Starbucks hindi füme ve peynirli sandviç"
+],
+[
+"kahve-dunyasi-sandvic-hindi",
+"Kahve Dünyası hindi füme sandviç"
+],
+[
+"starbucks-xl-hindi-fume-sandvic",
+"Starbucks XL hindi füme jambonlu sandviç"
+],
+[
+"coffy-hindi-fumeli-sandvic",
+"Coffy hindi fümeli sıcak sandviç"
+]
+]
+},
+"cake-pop": {
+"mevcut": null,
+"ara": "cake pop on stick",
+"uye": [
+[
+"starbucks-cake-pop",
+"Starbucks cake pop"
+],
+[
+"cake-pop",
+"Cake pop (çubukta kek topu)"
+]
+]
+},
+"tiramisu": {
+"mevcut": "tiramisu",
+"ara": null,
+"uye": [
+[
+"kahve-dunyasi-tiramisu",
+"Kahve Dünyası tiramisu"
+],
+[
+"espressolab-tiramisu",
+"Espressolab tiramisu"
+]
+]
+},
+"simit-tost": {
+"mevcut": null,
+"ara": "toasted simit with cheese",
+"uye": [
+[
+"simit-sarayi-simit-tost",
+"Simit Sarayı kaşarlı simit tost"
+]
+]
+},
+"orman-meyveli-pasta": {
+"mevcut": null,
+"ara": "berry cake slice",
+"uye": [
+[
+"orman-meyveli-pasta",
+"Orman meyveli pasta (dilim)"
+],
+[
+"gloria-jeans-orman-meyveli-pasta",
+"Gloria Jean's orman meyveli pasta"
+],
+[
+"gloria-jeans-yaban-mersinli-pasta",
+"Gloria Jean's yaban mersinli pasta"
+]
+]
+},
+"kahveli-pasta": {
+"mevcut": null,
+"ara": "coffee cake slice",
+"uye": [
+[
+"kahveli-pasta",
+"Kahveli pasta / latte pasta (dilim)"
+],
+[
+"starbucks-kahveli-pasta",
+"Starbucks kahveli pasta (dilim)"
+],
+[
+"caribou-latte-pasta",
+"Caribou latte pasta"
+]
+]
+},
+"havuclu-pasta": {
+"mevcut": null,
+"ara": "carrot cake slice with cream cheese frosting",
+"uye": [
+[
+"havuclu-pasta",
+"Havuçlu pasta (kremalı, dilim)"
+],
+[
+"coffy-havuclu-pasta",
+"Coffy havuçlu pasta"
+]
+]
+},
+"medovik": {
+"mevcut": null,
+"ara": "medovik honey cake slice",
+"uye": [
+[
+"balli-cevizli-pasta",
+"Ballı cevizli pasta (medovik, dilim)"
+],
+[
+"arabica-balli-cevizli-pasta",
+"Arabica ballı cevizli pasta"
+]
+]
+},
+"rulo-muzlu": {
+"mevcut": null,
+"ara": "banana roll cake slice",
+"uye": [
+[
+"muzlu-rulo-pasta",
+"Muzlu rulo pasta (dilim)"
+],
+[
+"starbucks-muzlu-rulo-pasta",
+"Starbucks muzlu rulo pasta"
+],
+[
+"espressolab-muzlu-rulo",
+"Espressolab muzlu rulo"
+]
+]
+},
+"rulo-cilekli": {
+"mevcut": null,
+"ara": "strawberry roll cake",
+"uye": [
+[
+"cilekli-rulo-pasta",
+"Çilekli rulo pasta (dilim)"
+]
+]
+},
+"fistikli-cilekli-pasta": {
+"mevcut": null,
+"ara": "strawberry pistachio cake",
+"uye": [
+[
+"fistikli-cilekli-pasta",
+"Fıstıklı çilekli pasta (dilim)"
+],
+[
+"espressolab-strawberry-pistachio",
+"Espressolab Strawberry Pistachio Shortcake"
+]
+]
+},
+"donut-cilekli": {
+"mevcut": null,
+"ara": "strawberry filled or frosted donut",
+"uye": [
+[
+"donut-cilekli",
+"Çilek dolgulu donut"
+],
+[
+"starbucks-cilekli-donut",
+"Starbucks çilekli donut"
+],
+[
+"espressolab-cilek-dolgulu-donut",
+"Espressolab çilek dolgulu donut"
+]
+]
+},
+"donut-cikolatali": {
+"mevcut": null,
+"ara": "chocolate donut",
+"uye": [
+[
+"donut-cikolatali",
+"Çikolatalı donut"
+],
+[
+"starbucks-cikolatali-donut",
+"Starbucks çikolatalı donut"
+],
+[
+"espressolab-findikli-donut",
+"Espressolab kakaolu fındıklı donut"
+]
+]
+},
+"donut-karamel": {
+"mevcut": null,
+"ara": "caramel filled donut",
+"uye": [
+[
+"donut-karamelli",
+"Karamel dolgulu donut"
+],
+[
+"espressolab-karamel-dolgulu-donut",
+"Espressolab karamel dolgulu donut"
+]
+]
+},
+"peynir-tatlisi": {
+"mevcut": null,
+"ara": "hayrabolu peynir tatlisi",
+"uye": [
+[
+"peynir-tatlisi",
+"Peynir tatlısı (Hayrabolu)"
+],
+[
+"ozsut-peynir-tatlisi",
+"Özsüt peynir tatlısı"
+]
+]
+},
+"fistik-ezmesi-sekerleme": {
+"mevcut": null,
+"ara": "pistachio paste candy",
+"uye": [
+[
+"fistik-ezmesi-tatli",
+"Antep fıstığı ezmesi (şekerleme)"
+],
+[
+"cemilzade-fistik-ezmesi",
+"Cemilzade fıstık ezmesi (3 adet)"
+]
+]
+},
+"baget-sandvic": {
+"mevcut": null,
+"ara": "baguette sandwich",
+"uye": [
+[
+"starbucks-hindi-fumeli-baget",
+"Starbucks hindi fümeli baget sandviç"
+],
+[
+"starbucks-beyaz-peynirli-baget",
+"Starbucks beyaz peynirli baget sandviç"
+],
+[
+"starbucks-dana-fumeli-baget",
+"Starbucks dana fümeli baget sandviç"
+],
+[
+"kahve-dunyasi-dana-jambonlu-baget",
+"Kahve Dünyası dana jambonlu baget sandviç"
+],
+[
+"kahve-dunyasi-mozzarellali-baget",
+"Kahve Dünyası mozzarellalı baget sandviç"
+],
+[
+"coffy-tavuklu-baget",
+"Coffy köri soslu tavuklu baget"
+],
+[
+"arabica-kumru-sandvic",
+"Arabica kumru baget bun sandviç"
+]
+]
+},
+"ciabatta": {
+"mevcut": null,
+"ara": "ciabatta sandwich",
+"uye": [
+[
+"starbucks-focaccia",
+"Starbucks 3 lezzetli focaccia"
+],
+[
+"gloria-jeans-tavuklu-ciabatta",
+"Gloria Jean's gurme çıtır tavuklu ciabatta"
+],
+[
+"espressolab-roastbeef-ciabatta",
+"Espressolab pesto ve roastbeef ciabatta"
+]
+]
+},
+"roast-beef-sandvic": {
+"mevcut": null,
+"ara": "roast beef sandwich",
+"uye": [
+[
+"caribou-roast-beef-sandvic",
+"Caribou roast beef sandviç"
+]
+]
+},
+"simit-arasi": {
+"mevcut": null,
+"ara": "simit sandwich with cheese",
+"uye": [
+[
+"coffy-simit-sandvic",
+"Coffy kaşarlı ve zeytin ezmeli simit sandviç"
+]
+]
+},
+"patlican-kebap": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"patlican-kebap",
+"Patlıcan kebap"
+]
+]
+},
+"ali-nazik-kebap": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ali-nazik",
+"Ali Nazik kebap"
+]
+]
+},
+"tavuk-iskender": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuk-iskender",
+"Tavuk iskender"
+]
+]
+},
+"tel-kadayif": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tel-kadayif",
+"Tel kadayıf (hamur, çiğ)"
+]
+]
+},
+"cilbir": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cilbir",
+"Çılbır"
+]
+]
+},
+"peynirli-menemen": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"menemen-peynirli",
+"Peynirli menemen"
+]
+]
+},
+"patatesli-yumurta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"patatesli-yumurta",
+"Patatesli yumurta"
+]
+]
+},
+"kavurmali-yumurta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kavurmali-yumurta",
+"Kavurmalı yumurta"
+]
+]
+},
+"pastirmali-yumurta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pastirmali-yumurta",
+"Pastırmalı yumurta"
+]
+]
+},
+"yumurtali-ekmek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"yumurtali-ekmek",
+"Yumurtalı ekmek (tavada)"
+],
+[
+"french-toast",
+"Yumurtalı ekmek (french toast)"
+]
+]
+},
+"pankek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pankek",
+"Pankek (sade)"
+]
+]
+},
+"hellim-peyniri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hellim-izgara",
+"Hellim peyniri (ızgara)"
+]
+]
+},
+"cokelek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cokelek",
+"Çökelek"
+]
+]
+},
+"ezine-peyniri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ezine-peyniri",
+"Ezine peyniri"
+]
+]
+},
+"orgu-peyniri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"orgu-peyniri",
+"Örgü peyniri"
+]
+]
+},
+"keci-peyniri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"keci-peyniri",
+"Keçi peyniri"
+]
+]
+},
+"gravyer-peyniri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"gravyer",
+"Gravyer peyniri"
+]
+]
+},
+"cheddar-peyniri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cheddar",
+"Cheddar peyniri"
+]
+]
+},
+"avokadolu-ekmek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"avokadolu-ekmek",
+"Avokadolu ekmek (tam buğday)"
+]
+]
+},
+"fistik-ezmeli-muzlu-ekmek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fistik-ezmeli-ekmek",
+"Fıstık ezmeli muzlu ekmek"
+]
+]
+},
+"gece-yulafi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"overnight-oats",
+"Gece yulafı (overnight oats, sütlü)"
+]
+]
+},
+"chia-puding": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"chia-puding",
+"Chia puding (sütlü)"
+]
+]
+},
+"granolali-yogurt-kasesi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"granola-yogurt",
+"Granolalı yoğurt kasesi"
+]
+]
+},
+"kol-boregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kol-boregi",
+"Kol böreği (peynirli)"
+]
+]
+},
+"pacanga-boregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pacanga-boregi",
+"Paçanga böreği"
+]
+]
+},
+"talas-boregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"talas-boregi",
+"Talaş böreği"
+]
+]
+},
+"tahinli-corek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tahinli-corek",
+"Tahinli çörek"
+]
+]
+},
+"paskalya-coregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"paskalya-coregi",
+"Paskalya çöreği"
+]
+]
+},
+"kabak-dolmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kabak-dolmasi",
+"Kabak dolması (etli)"
+]
+]
+},
+"kuru-patlican-dolmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kuru-patlican-dolmasi",
+"Kuru patlıcan dolması"
+]
+]
+},
+"zeytinyagli-biber-dolma": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zeytinyagli-biber-dolma",
+"Zeytinyağlı biber dolma (pirinçli)"
+]
+]
+},
+"kapuska": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kapuska",
+"Kapuska (etli lahana yemeği)"
+]
+]
+},
+"zeytinyagli-bamya": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zeytinyagli-bamya",
+"Zeytinyağlı bamya"
+]
+]
+},
+"zeytinyagli-kereviz": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zeytinyagli-kereviz",
+"Zeytinyağlı kereviz"
+]
+]
+},
+"izmir-kofte": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"izmir-kofte",
+"İzmir köfte (fırın, patatesli)"
+]
+]
+},
+"dalyan-kofte": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"dalyan-kofte",
+"Dalyan köfte"
+]
+]
+},
+"hasanpasa-kofte": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hasanpasa-kofte",
+"Hasanpaşa köfte"
+]
+]
+},
+"kadinbudu-kofte": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kadinbudu-kofte",
+"Kadınbudu köfte"
+]
+]
+},
+"tavuk-haslama": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuk-haslama",
+"Tavuk haşlama (sebzeli)"
+]
+]
+},
+"tavuk-guvec": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuk-guvec",
+"Tavuk güveç"
+]
+]
+},
+"etli-guvec": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"et-guvec",
+"Etli güveç (sebzeli)"
+]
+]
+},
+"orman-kebabi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"orman-kebabi",
+"Orman kebabı"
+]
+]
+},
+"mantarli-tavuk": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mantarli-tavuk",
+"Mantarlı tavuk"
+]
+]
+},
+"tavuk-kavurma": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuk-kavurma",
+"Tavuk kavurma"
+]
+]
+},
+"kiymali-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kiymali-makarna",
+"Kıymalı makarna (bolonez)"
+]
+]
+},
+"firin-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"firin-makarna",
+"Fırın makarna (beşamelli)"
+]
+]
+},
+"kremali-tavuklu-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kremali-tavuklu-makarna",
+"Kremalı tavuklu makarna"
+]
+]
+},
+"sehriyeli-pirinc-pilavi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sehriyeli-pilav",
+"Şehriyeli pirinç pilavı"
+]
+]
+},
+"ic-pilav": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ic-pilav",
+"İç pilav"
+]
+]
+},
+"perde-pilavi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"perde-pilavi",
+"Perde pilavı"
+]
+]
+},
+"mercimekli-bulgur-pilavi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mercimekli-bulgur",
+"Mercimekli bulgur pilavı"
+]
+]
+},
+"kuskus-pilavi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kuskus-pilavi",
+"Kuskus pilavı (tereyağlı)"
+]
+]
+},
+"hamsili-pilav": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hamsili-pilav",
+"Hamsili pilav"
+]
+]
+},
+"karnabahar-kizartmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"karnabahar-kizartmasi",
+"Karnabahar kızartması"
+]
+]
+},
+"kabak-kizartmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kabak-kizartmasi",
+"Kabak kızartması"
+]
+]
+},
+"biber-kizartmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"biber-kizartmasi",
+"Biber kızartması"
+]
+]
+},
+"saksuka": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"saksuka",
+"Şakşuka"
+]
+]
+},
+"cig-borek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kiymali-borek-tava",
+"Çiğ börek"
+]
+]
+},
+"babagannus": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"babagannus",
+"Babagannuş"
+]
+]
+},
+"muhammara": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"muhammara",
+"Muhammara"
+]
+]
+},
+"deniz-borulcesi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"deniz-borulcesi",
+"Deniz börülcesi (zeytinyağlı)"
+]
+]
+},
+"atom": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"atom-meze",
+"Atom (yoğurtlu kuru biber mezesi)"
+]
+]
+},
+"toyga-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"toyga-corbasi",
+"Toyga çorbası"
+]
+]
+},
+"kremali-tavuk-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kremali-tavuk-corbasi",
+"Kremalı tavuk çorbası"
+]
+]
+},
+"bal-kabagi-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"balkabagi-corbasi",
+"Bal kabağı çorbası (kremalı)"
+]
+]
+},
+"patates-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"patates-corbasi",
+"Patates çorbası"
+]
+]
+},
+"pirasa-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pirasa-corbasi",
+"Pırasa çorbası"
+]
+]
+},
+"tutmac-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tutmac-corbasi",
+"Tutmaç çorbası"
+]
+]
+},
+"arabasi-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"arabasi-corbasi",
+"Arabaşı çorbası"
+]
+]
+},
+"beyran-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"beyran",
+"Beyran çorbası"
+]
+]
+},
+"misir-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"misir-corbasi",
+"Mısır çorbası (sütlü)"
+]
+]
+},
+"hazir-paket-corba": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"paket-corba",
+"Hazır paket çorba (hazırlanmış)"
+]
+]
+},
+"kemalpasa-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kemalpasa",
+"Kemalpaşa tatlısı"
+]
+]
+},
+"kalburabasti": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kalburabasti",
+"Kalburabastı"
+]
+]
+},
+"burma-kadayif": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"burma-kadayif",
+"Burma kadayıf (fıstıklı)"
+]
+]
+},
+"fistikli-sarma": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fistikli-sarma",
+"Fıstıklı sarma (baklava)"
+]
+]
+},
+"sobiyet": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sobiyet",
+"Şöbiyet"
+]
+]
+},
+"su-muhallebisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"su-muhallebisi",
+"Su muhallebisi"
+]
+]
+},
+"keskul": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"keskul",
+"Keşkül"
+]
+]
+},
+"puding": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"puding-vanilya",
+"Puding (vanilyalı)"
+]
+]
+},
+"islak-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"islak-kek",
+"Islak kek (kakaolu)"
+]
+]
+},
+"un-helvasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"un-helvasi",
+"Un helvası"
+]
+]
+},
+"kabak-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kabak-tatlisi",
+"Kabak tatlısı (cevizli)"
+]
+]
+},
+"ayva-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ayva-tatlisi",
+"Ayva tatlısı (kaymaklı)"
+]
+]
+},
+"lokma-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"lokma",
+"Lokma tatlısı"
+]
+]
+},
+"halka-tatli": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"halka-tatli",
+"Halka tatlı"
+]
+]
+},
+"acibadem-kurabiyesi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"acibadem-kurabiyesi",
+"Acıbadem kurabiyesi"
+]
+]
+},
+"pismaniye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pismaniye",
+"Pişmaniye"
+]
+]
+},
+"cezerye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cezerye",
+"Cezerye"
+]
+]
+},
+"kestane-sekeri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kestane-sekeri",
+"Kestane şekeri"
+],
+[
+"divan-kestane-sekeri",
+"Divan kestane şekeri (3 adet)"
+]
+]
+},
+"katmer": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"katmer",
+"Katmer (fıstıklı, kaymaklı)"
+]
+]
+},
+"sambali": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sambali",
+"Şambali"
+]
+]
+},
+"hosmerim": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hosmerim",
+"Höşmerim"
+]
+]
+},
+"maras-dondurmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"maras-dondurma",
+"Maraş dondurması (sade, kaymaklı)"
+]
+]
+},
+"milkshake": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"milkshake",
+"Milkshake (çikolatalı)"
+]
+]
+},
+"muzlu-sut": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"muzlu-sut",
+"Muzlu süt (şekerli)"
+]
+]
+},
+"nar-suyu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"nar-suyu",
+"Nar suyu (taze)"
+]
+]
+},
+"havuc-suyu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"havuc-suyu",
+"Havuç suyu (taze)"
+]
+]
+},
+"elma-suyu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"elma-suyu",
+"Elma suyu (%100)"
+]
+]
+},
+"visne-nektari": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"vişne-nektari",
+"Vişne nektarı"
+]
+]
+},
+"limonlu-gazli-icecek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"gazli-limon",
+"Limonlu gazlı içecek"
+]
+]
+},
+"tonik": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tonik",
+"Tonik"
+]
+]
+},
+"sporcu-icecegi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sporcu-icecegi",
+"Sporcu içeceği (izotonik)"
+]
+]
+},
+"meyveli-yogurt": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"meyveli-yogurt",
+"Meyveli yoğurt"
+]
+]
+},
+"elma-cipsi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"elma-cipsi",
+"Elma cipsi (fırın, şekersiz)"
+]
+]
+},
+"muz-cipsi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"muz-cipsi",
+"Muz cipsi (kızarmış)"
+]
+]
+},
+"brezilya-cevizi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"brezilya-cevizi",
+"Brezilya cevizi"
+]
+]
+},
+"pekan-cevizi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pekan-cevizi",
+"Pekan cevizi"
+]
+]
+},
+"makadamya": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"makadamya",
+"Makadamya"
+]
+]
+},
+"cig-karisik-kuruyemis": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cig-kuruyemis",
+"Çiğ karışık kuruyemiş (tuzsuz)"
+]
+]
+},
+"firin-nohut": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"firin-nohut",
+"Fırın nohut (baharatlı)"
+]
+]
+},
+"edamame": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"edamame",
+"Edamame (haşlanmış)"
+]
+]
+},
+"sebze-cubuklari": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sebze-cubuklari",
+"Sebze çubukları (havuç, salatalık)"
+]
+]
+},
+"enerji-topu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"enerji-topu",
+"Enerji topu (hurmalı, cevizli)"
+]
+]
+},
+"elma-dilimleri-ve-fistik-ezmesi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"elma-fistik-ezmesi",
+"Elma dilimleri ve fıstık ezmesi"
+]
+]
+},
+"yulaf-bar": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"yulaf-bar-ev",
+"Yulaf bar (ev yapımı)"
+]
+]
+},
+"meyve-ve-kuruyemis-bari": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"meyve-bar",
+"Meyve ve kuruyemiş barı (hurma bazlı)"
+]
+]
+},
+"kestane-kebap": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kestane-kebap",
+"Kestane kebap (közlenmiş)"
+]
+]
+},
+"chia-tohumu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"chia-tohumu",
+"Chia tohumu"
+]
+]
+},
+"keten-tohumu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"keten-tohumu",
+"Keten tohumu"
+]
+]
+},
+"susam": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"susam",
+"Susam"
+]
+]
+},
+"hindistan-cevizi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hindistan-cevizi-rende",
+"Hindistan cevizi (rende, kuru)"
+]
+]
+},
+"tam-tahilli-kraker": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tam-tahilli-kraker",
+"Tam tahıllı kraker"
+]
+]
+},
+"grissini": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"grissini",
+"Grissini (çubuk ekmek)"
+]
+]
+},
+"misir": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"misir-koçan-koz",
+"Mısır (közlenmiş koçan)"
+]
+]
+},
+"mermer-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mermer-kek",
+"Mermer kek (kakaolu, sade)"
+]
+]
+},
+"portakalli-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"portakalli-kek",
+"Portakallı kek"
+]
+]
+},
+"cevizli-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cevizli-kek",
+"Cevizli kek"
+]
+]
+},
+"yogurtlu-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"yogurtlu-kek",
+"Yoğurtlu kek"
+]
+]
+},
+"tahinli-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tahinli-kek",
+"Tahinli kek"
+]
+]
+},
+"yulafli-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"yulafli-kek",
+"Yulaflı kek (az şekerli)"
+]
+]
+},
+"tavada-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tava-keki",
+"Tavada kek"
+]
+]
+},
+"pandispanya": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pandispanya",
+"Pandispanya (sade)"
+]
+]
+},
+"tuzlu-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kurabiye-tuzlu",
+"Tuzlu kurabiye"
+]
+]
+},
+"cevizli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kurabiye-cevizli",
+"Cevizli kurabiye"
+]
+]
+},
+"yulafli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kurabiye-yulafli",
+"Yulaflı kurabiye"
+]
+]
+},
+"kakaolu-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kurabiye-kakaolu",
+"Kakaolu kurabiye"
+]
+]
+},
+"hindistan-cevizli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kurabiye-hindistan",
+"Hindistan cevizli kurabiye (makaron)"
+]
+]
+},
+"marmelatli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kurabiye-marmelatli",
+"Marmelatlı kurabiye (linzer)"
+]
+]
+},
+"kandil-simidi-susamli-gevrek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"gevrek-kurabiye",
+"Kandil simidi / susamlı gevrek"
+]
+]
+},
+"ay-coregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ay-coregi",
+"Ay çöreği"
+]
+]
+},
+"pogaca": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pogaca-cikolatali",
+"Poğaça (çikolatalı)"
+]
+]
+},
+"elmali-turta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"elmali-turta",
+"Elmalı turta"
+]
+]
+},
+"madlen-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"madlen",
+"Madlen kek"
+]
+]
+},
+"misir-cipsi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"misir-cipsi",
+"Mısır cipsi (nachos)"
+]
+]
+},
+"cubuk-kraker": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cubuk-kraker",
+"Çubuk kraker (tuzlu)"
+]
+]
+},
+"biskuvi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cikolata-kapli-biskuvi",
+"Bisküvi (çikolata kaplı)"
+]
+]
+},
+"paketli-kek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"paket-kek",
+"Paketli kek (kakaolu, kremalı)"
+]
+]
+},
+"paketli-kruvasan": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"paket-kruvasan",
+"Paketli kruvasan (kakao kremalı)"
+]
+]
+},
+"jelibon-yumusak-seker": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"jole-seker",
+"Jelibon / yumuşak şeker"
+]
+]
+},
+"sakiz": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sakiz-sekerli",
+"Sakız (şekerli)"
+],
+[
+"sakiz-sekersiz",
+"Sakız (şekersiz)"
+]
+]
+},
+"draje-cikolata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"draje",
+"Draje çikolata"
+]
+]
+},
+"findikli-sutlu-cikolata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"findikli-cikolata",
+"Fındıklı sütlü çikolata"
+]
+]
+},
+"marshmallow": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"marshmallow",
+"Marshmallow"
+]
+]
+},
+"pamuk-seker": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pamuk-seker",
+"Pamuk şeker"
+]
+]
+},
+"pirinc-patlagi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pirinc-patlagi-cikolatali",
+"Pirinç patlağı (bitter kaplı)"
+]
+]
+},
+"rus-salatasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"rus-salatasi",
+"Rus salatası (mayonezli)"
+],
+[
+"rus-salatasi-yogurtlu",
+"Rus salatası (yoğurtlu, hafif)"
+]
+]
+},
+"hellimli-salata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hellimli-salata",
+"Hellimli salata (zeytinyağlı)"
+],
+[
+"hellimli-salata-sossuz",
+"Hellimli salata (sossuz)"
+]
+]
+},
+"fattus": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fattus",
+"Fattuş (kızarmış ekmekli salata)"
+]
+]
+},
+"coleslaw": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"coleslaw",
+"Coleslaw (mayonezli lahana salatası)"
+]
+]
+},
+"lahana-salatasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"lahana-salatasi",
+"Lahana salatası (zeytinyağlı, limonlu)"
+]
+]
+},
+"havuc-salatasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"havuc-salatasi-yogurtlu",
+"Havuç salatası (yoğurtlu)"
+]
+]
+},
+"pancar-salatasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pancar-salatasi",
+"Pancar salatası"
+]
+]
+},
+"waldorf-salata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"waldorf-salata",
+"Waldorf salata (elma, kereviz, ceviz)"
+]
+]
+},
+"nicoise-salata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"nicoise-salata",
+"Niçoise salata (ton balığı, yumurta, fasulye)"
+]
+]
+},
+"cobb-salata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cobb-salata",
+"Cobb salata (tavuk, yumurta, pastırma)"
+]
+]
+},
+"ahtapot-salatasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ahtapot-salatasi",
+"Ahtapot salatası"
+]
+]
+},
+"kozlenmis-biber-salatasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kozlenmis-biber-salatasi",
+"Közlenmiş biber salatası"
+]
+]
+},
+"tavuklu-kinoa-bowl": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuklu-kinoa-bowl",
+"Tavuklu kinoa bowl"
+]
+]
+},
+"somonlu-poke-bowl": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"somonlu-poke-bowl",
+"Somonlu poke bowl"
+]
+]
+},
+"ton-balikli-poke-bowl": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ton-balikli-poke-bowl",
+"Ton balıklı poke bowl"
+]
+]
+},
+"falafel-bowl": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"falafel-bowl",
+"Falafel bowl (humuslu)"
+]
+]
+},
+"burrito-bowl": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"burrito-bowl",
+"Burrito bowl (tavuklu)"
+]
+]
+},
+"vegan-bowl": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"vegan-bowl",
+"Vegan bowl (nohut, kinoa, sebze)"
+]
+]
+},
+"patates-yemegi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"patates-yemegi",
+"Patates yemeği (etsiz, salçalı)"
+]
+]
+},
+"zeytinyagli-barbunya": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zeytinyagli-barbunya",
+"Zeytinyağlı barbunya"
+]
+]
+},
+"zeytinyagli-taze-bakla": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zeytinyagli-taze-bakla",
+"Zeytinyağlı taze bakla"
+]
+]
+},
+"etli-pirasa": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"etli-pirasa",
+"Etli pırasa"
+]
+]
+},
+"karnabahar-yemegi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"karnabahar-yemegi",
+"Karnabahar yemeği (kıymalı)"
+]
+]
+},
+"brokoli-yemegi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"brokoli-yemegi",
+"Brokoli yemeği"
+]
+]
+},
+"sebzeli-guvec": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sebzeli-guvec",
+"Sebzeli güveç"
+]
+]
+},
+"kuzu-kapama": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kuzu-kapama",
+"Kuzu kapama (marullu)"
+]
+]
+},
+"comlek-kebabi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"comlek-kebabi",
+"Çömlek kebabı"
+]
+]
+},
+"testi-kebabi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"testi-kebabi",
+"Testi kebabı"
+]
+]
+},
+"kagit-kebabi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kagit-kebabi",
+"Kâğıt kebabı"
+]
+]
+},
+"kuzu-incik": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kuzu-incik",
+"Kuzu incik (fırın)"
+]
+]
+},
+"sis-kofte": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sis-kofte",
+"Şiş köfte"
+]
+]
+},
+"karisik-kebap-tabagi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"karisik-kebap-tabagi",
+"Karışık kebap tabağı"
+]
+]
+},
+"cokertme-kebabi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cokertme-kebabi",
+"Çökertme kebabı"
+]
+]
+},
+"halep-isi-kebap": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"halep-isi-kebap",
+"Halep işi kebap"
+]
+]
+},
+"etli-ekmek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"etli-ekmek",
+"Etli ekmek (Konya)"
+]
+]
+},
+"tavuk-sinitzel": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuk-sinitzel",
+"Tavuk şinitzel"
+]
+]
+},
+"cordon-bleu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cordon-bleu",
+"Cordon bleu (tavuk)"
+]
+]
+},
+"kori-soslu-tavuk": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kori-soslu-tavuk",
+"Köri soslu tavuk"
+]
+]
+},
+"tavuk-tikka-masala": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuk-tikka-masala",
+"Tavuk tikka masala"
+]
+]
+},
+"tereyagli-tavuk": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"butter-chicken",
+"Tereyağlı tavuk (butter chicken)"
+]
+]
+},
+"kung-pao-tavuk": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kung-pao-tavuk",
+"Kung pao tavuk"
+]
+]
+},
+"tavuklu-noodle": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tavuklu-noodle",
+"Tavuklu noodle"
+]
+]
+},
+"pad-thai": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pad-thai",
+"Pad thai (tavuklu)"
+]
+]
+},
+"kizarmis-pilav": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kizarmis-pilav",
+"Kızarmış pilav (fried rice)"
+]
+]
+},
+"ramen": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ramen",
+"Ramen"
+]
+]
+},
+"susi-maki": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sushi-maki",
+"Suşi maki"
+]
+]
+},
+"california-roll": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"california-roll",
+"California roll"
+]
+]
+},
+"somonlu-nigiri": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"nigiri-somon",
+"Somonlu nigiri"
+]
+]
+},
+"burrito": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"burrito-tavuklu",
+"Burrito (tavuklu)"
+]
+]
+},
+"taco": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"taco",
+"Taco (kıymalı)"
+]
+]
+},
+"quesadilla": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"quesadilla-tavuklu",
+"Quesadilla (tavuklu)"
+]
+]
+},
+"tavuk-fajita": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fajita-tavuk",
+"Tavuk fajita"
+]
+]
+},
+"falafel": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"falafel",
+"Falafel"
+]
+]
+},
+"falafel-durum": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"falafel-durum",
+"Falafel dürüm"
+]
+]
+},
+"paella": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"paella",
+"Paella (deniz ürünlü)"
+]
+]
+},
+"mantarli-risotto": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"risotto-mantarli",
+"Mantarlı risotto"
+]
+]
+},
+"ravioli": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ravioli-peynirli",
+"Ravioli (peynirli)"
+]
+]
+},
+"pizza": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pizza-sebzeli",
+"Pizza (sebzeli)"
+]
+]
+},
+"balik-ve-patates-kizartmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fish-and-chips",
+"Balık ve patates kızartması (fish and chips)"
+]
+]
+},
+"avokado-tost": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"avokado-tost",
+"Avokado tost"
+]
+]
+},
+"spagetti-bolonez": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"spagetti-bolonez",
+"Spagetti bolonez"
+]
+]
+},
+"penne-arabiata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"penne-arabiata",
+"Penne arabiata"
+]
+]
+},
+"fettuccine-alfredo": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fettuccine-alfredo",
+"Fettuccine Alfredo"
+]
+]
+},
+"pesto-soslu-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"makarna-pesto",
+"Pesto soslu makarna"
+]
+]
+},
+"lazanya": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"lazanya",
+"Lazanya"
+]
+]
+},
+"makarna-karbonara": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"karbonara",
+"Makarna karbonara"
+]
+]
+},
+"ton-balikli-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ton-balikli-makarna",
+"Ton balıklı makarna"
+]
+]
+},
+"peynirli-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mac-and-cheese",
+"Peynirli makarna (mac and cheese)"
+]
+]
+},
+"sebzeli-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sebzeli-makarna",
+"Sebzeli makarna"
+]
+]
+},
+"mantarli-kremali-makarna": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mantarli-kremali-makarna",
+"Mantarlı kremalı makarna"
+]
+]
+},
+"etli-pilav": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"etli-pilav",
+"Etli pilav"
+]
+]
+},
+"nohutlu-pilav": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"nohutlu-pilav",
+"Nohutlu pilav"
+]
+]
+},
+"arpa-sehriye-pilavi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"arpa-sehriye-pilavi",
+"Arpa şehriye pilavı"
+]
+]
+},
+"peynirli-borek": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"peynirli-borek",
+"Peynirli börek (tepsi)"
+]
+]
+},
+"puf-boregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"puf-boregi",
+"Puf böreği"
+]
+]
+},
+"barbun-tava": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"barbun-tava",
+"Barbun tava"
+]
+]
+},
+"mezgit-tava": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mezgit-tava",
+"Mezgit tava"
+]
+]
+},
+"kalkan-tava": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kalkan-tava",
+"Kalkan tava"
+]
+]
+},
+"levrek-bugulama": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"levrek-bugulama",
+"Levrek buğulama"
+]
+]
+},
+"balik-kofte": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"balik-kofte",
+"Balık köfte"
+]
+]
+},
+"midye-tava": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"midye-tava",
+"Midye tava"
+]
+]
+},
+"karides-guvec": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"karides-guvec",
+"Karides güveç"
+]
+]
+},
+"ahtapot-izgara": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ahtapot-izgara",
+"Ahtapot ızgara"
+]
+]
+},
+"krem-brule": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"krem-brule",
+"Krem brüle"
+]
+]
+},
+"sutlu-nuriye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sutlu-nuriye",
+"Sütlü nuriye"
+]
+]
+},
+"irmik-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"irmik-tatlisi",
+"İrmik tatlısı (sütlü)"
+]
+]
+},
+"bulbul-yuvasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"bulbul-yuvasi",
+"Bülbül yuvası"
+]
+]
+},
+"saray-sarmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"saray-sarmasi",
+"Saray sarması"
+]
+]
+},
+"midye-baklava": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"midye-baklava",
+"Midye baklava"
+]
+]
+},
+"hanim-gobegi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"hanim-gobegi",
+"Hanım göbeği"
+]
+]
+},
+"dilber-dudagi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"dilber-dudagi",
+"Dilber dudağı"
+]
+]
+},
+"vezir-parmagi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"vezir-parmagi",
+"Vezir parmağı"
+]
+]
+},
+"sam-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sam-tatlisi",
+"Şam tatlısı"
+]
+]
+},
+"laz-boregi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"laz-boregi",
+"Laz böreği (tatlı)"
+]
+]
+},
+"tahinli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"tahinli-kurabiye",
+"Tahinli kurabiye"
+]
+]
+},
+"mahlepli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mahlepli-kurabiye",
+"Mahlepli kurabiye"
+]
+]
+},
+"susamli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"susamli-kurabiye",
+"Susamlı kurabiye"
+]
+]
+},
+"zencefilli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zencefilli-kurabiye",
+"Zencefilli kurabiye"
+]
+]
+},
+"fistikli-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"fistikli-kurabiye",
+"Fıstıklı kurabiye"
+]
+]
+},
+"limonlu-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"limonlu-kurabiye",
+"Limonlu kurabiye"
+]
+]
+},
+"muzlu-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"muzlu-pasta",
+"Muzlu pasta (dilim)"
+]
+]
+},
+"karamelli-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"karamelli-pasta",
+"Karamelli pasta (dilim)"
+]
+]
+},
+"visneli-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"visneli-pasta",
+"Vişneli pasta (dilim)"
+]
+]
+},
+"kestaneli-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kestaneli-pasta",
+"Kestaneli pasta (dilim)"
+]
+]
+},
+"findikli-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"findikli-pasta",
+"Fındıklı pasta (dilim)"
+]
+]
+},
+"snickers-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"snickers-pasta",
+"Snickers pasta (karamel, yer fıstığı)"
+]
+]
+},
+"dondurmali-brownie": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"dondurmali-brownie",
+"Dondurmalı brownie"
+]
+]
+},
+"dondurmali-sufle": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"dondurmali-sufle",
+"Dondurmalı sufle"
+]
+]
+},
+"dondurmali-kabak-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"dondurmali-kabak-tatlisi",
+"Dondurmalı kabak tatlısı"
+]
+]
+},
+"dondurmali-baklava": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"dondurmali-baklava",
+"Dondurmalı baklava"
+]
+]
+},
+"banana-split": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"banana-split",
+"Banana split"
+]
+]
+},
+"dondurmali-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"pasta-dondurma",
+"Dondurmalı pasta (dilim)"
+]
+]
+},
+"ananasli-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"ananasli-pasta",
+"Ananaslı pasta (dilim)"
+]
+]
+},
+"kartopu-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kartopu-pasta",
+"Kartopu pasta (hindistan cevizli, dilim)"
+]
+]
+},
+"uc-sutlu-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"uc-sutlu-pasta",
+"Üç sütlü pasta (tres leches, dilim)"
+]
+]
+},
+"mangolu-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mango-pasta",
+"Mangolu pasta (dilim)"
+]
+]
+},
+"krem-sokola": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"krem-sokola",
+"Krem şokola"
+]
+]
+},
+"zerde": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"zerde",
+"Zerde (safranlı pirinç tatlısı)"
+]
+]
+},
+"incir-tatlisi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"incir-tatlisi",
+"İncir tatlısı (cevizli, kaymaklı)"
+],
+[
+"hafiz-mustafa-incir-tatlisi",
+"Hafız Mustafa incir tatlısı"
+]
+]
+},
+"cevizli-sucuk": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"cevizli-sucuk",
+"Cevizli sucuk (köme)"
+]
+]
+},
+"badem-ezmesi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"badem-ezmesi",
+"Badem ezmesi"
+],
+[
+"cemilzade-badem-ezmesi",
+"Cemilzade badem ezmesi (3 adet)"
+]
+]
+},
+"corek-otlu-kurabiye": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"caribou-corek-otlu-kurabiye",
+"Caribou çörek otlu kurabiye"
+]
+]
+},
+"hindistan-cevizli-puf": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"arabica-hindistan-cevizli-puf",
+"Arabica hindistan cevizli puf"
+]
+]
+},
+"pralin-cikolata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"divan-pralin",
+"Divan pralin çikolata (3 adet)"
+]
+]
+}
+}

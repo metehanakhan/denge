@@ -1,0 +1,86 @@
+[
+ {
+  "tur": "e-mermer-kek",
+  "bulundu": true,
+  "kaynak": "pexels-34360287",
+  "sayfa": "https://www.pexels.com/photo/delicious-chocolate-and-vanilla-marble-cake-slice-34360287/",
+  "foto": "Plus Minus",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Ahşap tahta üstünde kakaolu-sade desenli bir dilim mermer kek",
+  "not": "Üstü çikolata kaplı; arka planda bulanık başka bir hamur işi var, dilim keskin ve tam."
+ },
+ {
+  "tur": "e-acibadem-kurabiyesi",
+  "bulundu": true,
+  "kaynak": "pexels-40864545",
+  "sayfa": "https://www.pexels.com/photo/almond-cookie-with-powdered-sugar-topping-40864545/",
+  "foto": "Mirlind Krasniqi",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Mavi zeminde üstü pudra şekerli ve badem dilimli tek bir bademli kurabiye",
+  "not": "Klasik çatlak kubbe acıbadem değil, yassı bademli kurabiye; badem ve şeker görünür. Commons karşılığı (Acibadem Kurabiyesi.jpg) yalnız 480 px."
+ },
+ {
+  "tur": "e-yulafli-kurabiye",
+  "bulundu": true,
+  "kaynak": "pexels-8837035",
+  "sayfa": "https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/",
+  "foto": "Terrance Barksdale",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Siyah zeminde yulaf taneleri görünen kuru üzümlü yulaflı kurabiye",
+  "not": "Önde tek kurabiye, arkasında ikinci kurabiyenin kenarı görünür; zemin düz siyah."
+ },
+ {
+  "tur": "e-zencefilli-kurabiye",
+  "bulundu": true,
+  "kaynak": "pexels-41565459",
+  "sayfa": "https://www.pexels.com/photo/delicious-gingerbread-snowflake-cookie-with-white-icing-41565459/",
+  "foto": "A G",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Açık keten zeminde beyaz şekerlemeyle süslenmiş kar tanesi biçimli tek zencefilli kurabiye",
+  "not": ""
+ },
+ {
+  "tur": "e-fistikli-kurabiye",
+  "bulundu": true,
+  "kaynak": "pexels-41241615",
+  "sayfa": "https://www.pexels.com/photo/stack-of-pistachio-cookies-on-marble-surface-41241615/",
+  "foto": "Tharun Thejas",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Açık mermer zeminde üst üste dizilmiş yeşil antep fıstıklı kurabiyeler, yanlarında fıstık taneleri",
+  "not": "Birkaç kurabiye yığın hâlinde (aynı ürün); çevrede fıstık kırıntıları var."
+ },
+ {
+  "tur": "e-kakaolu-kurabiye",
+  "bulundu": true,
+  "kaynak": "pexels-30957062",
+  "sayfa": "https://www.pexels.com/photo/stack-of-delicious-homemade-chocolate-cookies-30957062/",
+  "foto": "Tomris",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Açık gri sade zeminde üst üste dizilmiş kakaolu kurabiyeler",
+  "not": "Altı kurabiyelik küçük yığın; zemin düz açık gri."
+ },
+ {
+  "tur": "e-cevizli-kurabiye",
+  "bulundu": true,
+  "kaynak": "pexels-17741887",
+  "sayfa": "https://www.pexels.com/photo/close-up-of-cookies-with-walnuts-17741887/",
+  "foto": "Fabiano Pimentel",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Ahşap tahta üstünde üstü ceviz içli kurabiye yığını",
+  "not": "Ortada üst üste kurabiye yığını, yanlarda başka cevizli kurabiyeler; arka plan bulanık pembe. Gerekirse ortadaki yığına kırp."
+ }
+]

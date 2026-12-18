@@ -1,0 +1,34 @@
+[
+ {
+  "tur": "e-karnabahar-kizartmasi",
+  "bulundu": true,
+  "kaynak": "pexels-30615721",
+  "sayfa": "https://www.pexels.com/photo/crispy-cauliflower-appetizer-with-herb-dip-30615721/",
+  "foto": "dytmeri",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.5,
+   1.063,
+   0.491
+  ],
+  "alt": "Hasır desenli yuvarlak tabakta karnabahar kızartması ve yanında yoğurtlu sos, tam üstten",
+  "not": "Görsel dikey (1792x4032); tabak ortada tam görünüyor."
+ },
+ {
+  "tur": "e-biber-kizartmasi",
+  "bulundu": true,
+  "kaynak": "pexels-38681383",
+  "sayfa": "https://www.pexels.com/photo/delicious-spanish-padron-peppers-on-plate-38681383/",
+  "foto": "Gonzalo Guzmán García",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4935,
+   0.3235,
+   0.285
+  ],
+  "alt": "Toprak kâsede kızarmış yeşil biberler, tam üstten",
+  "not": "Padrón biberi; görünüş Türk usulü biber kızartmasıyla aynı (kızarmış küçük yeşil biber)."
+ }
+]

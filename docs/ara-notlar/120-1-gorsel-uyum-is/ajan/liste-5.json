@@ -1,0 +1,193 @@
+[
+ {
+  "tur": "e-mate-cayi",
+  "ara": "yerba mate gourd",
+  "adlar": [
+   "Beyti sarma (yoğurtlu, domates soslu)",
+   "Mate çayı",
+   "Domates dolması (etli)",
+   "Şehriye çorbası (domatesli)",
+   "Caprese salata (domates, mozzarella)",
+   "Söğüş (domates, salatalık)"
+  ]
+ },
+ {
+  "tur": "e-espresso",
+  "ara": "espresso cup top view",
+  "adlar": [
+   "Espresso"
+  ]
+ },
+ {
+  "tur": "e-buzlu-kahve",
+  "ara": "iced black coffee glass",
+  "adlar": [
+   "Buzlu americano (iced, sade)",
+   "Cold brew (soğuk demleme, sade)"
+  ]
+ },
+ {
+  "tur": "e-buzlu-latte",
+  "ara": "iced latte in glass",
+  "adlar": [
+   "Buzlu latte (iced, tam yağlı)"
+  ]
+ },
+ {
+  "tur": "e-cappuccino",
+  "ara": "cappuccino cup top view latte art",
+  "adlar": [
+   "Cappuccino (tam yağlı süt)",
+   "Cappuccino (yağsız süt)",
+   "Cappuccino (yulaf sütü)"
+  ]
+ },
+ {
+  "tur": "e-flat-white",
+  "ara": "flat white coffee cup",
+  "adlar": [
+   "Flat white (tam yağlı süt)",
+   "Flat white (yulaf sütü)"
+  ]
+ },
+ {
+  "tur": "e-macchiato",
+  "ara": "espresso macchiato small cup",
+  "adlar": [
+   "Cortado",
+   "Espresso macchiato"
+  ]
+ },
+ {
+  "tur": "e-karamel-macchiato",
+  "ara": "caramel macchiato glass",
+  "adlar": [
+   "Karamel macchiato"
+  ]
+ },
+ {
+  "tur": "e-mocha-kremali",
+  "ara": "mocha with whipped cream",
+  "adlar": [
+   "Mocha (kremasız)",
+   "Mocha (krem şantili)",
+   "Beyaz çikolatalı mocha (krem şantili)"
+  ]
+ },
+ {
+  "tur": "e-chai-latte",
+  "ara": "chai tea latte cup",
+  "adlar": [
+   "Chai tea latte"
+  ]
+ },
+ {
+  "tur": "e-matcha-latte",
+  "ara": "matcha latte cup",
+  "adlar": [
+   "Matcha latte"
+  ]
+ },
+ {
+  "tur": "e-frappuccino",
+  "ara": "frappuccino with whipped cream",
+  "adlar": [
+   "Karamelli frappuccino (krem şantili)",
+   "Mocha frappuccino (krem şantili)"
+  ]
+ },
+ {
+  "tur": "e-frappe-kremasiz",
+  "ara": "iced blended coffee frappe without cream",
+  "adlar": [
+   "Kahveli frappuccino (kremasız)"
+  ]
+ },
+ {
+  "tur": "e-menengic-kahvesi",
+  "ara": "menengic coffee terebinth",
+  "adlar": [
+   "Menengiç kahvesi (sütlü)"
+  ]
+ },
+ {
+  "tur": "e-sutlu-kahve",
+  "ara": "instant coffee with milk mug",
+  "adlar": [
+   "Hazır kahve 3'ü 1 arada (hazırlanmış)",
+   "Hazır kahve 2'si 1 arada (şekersiz, hazırlanmış)",
+   "Granül kahve (sütlü, şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-sicak-cikolata",
+  "ara": "hot chocolate cup",
+  "adlar": [
+   "Sıcak çikolata (sütlü)"
+  ]
+ },
+ {
+  "tur": "e-kahve-surubu",
+  "ara": "coffee syrup bottle",
+  "adlar": [
+   "Kahve şurubu (karamel, vanilya, fındık)"
+  ]
+ },
+ {
+  "tur": "e-kahve-kremasi",
+  "ara": "coffee creamer powder",
+  "adlar": [
+   "Kahve kreması (toz)"
+  ]
+ },
+ {
+  "tur": "e-krem-santi",
+  "ara": "whipped cream bowl",
+  "adlar": [
+   "Krem şanti (kahve üstü)"
+  ]
+ },
+ {
+  "tur": "e-limonlu-cay",
+  "ara": "turkish tea glass with lemon slice",
+  "adlar": [
+   "Çay (limonlu, şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-sutlu-cay",
+  "ara": "tea with milk cup",
+  "adlar": [
+   "Sütlü çay (şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-earl-grey",
+  "ara": "black tea cup",
+  "adlar": [
+   "Earl Grey (bergamotlu siyah çay)"
+  ]
+ },
+ {
+  "tur": "e-yesil-cay",
+  "ara": "green tea cup",
+  "adlar": [
+   "Yeşil çay",
+   "Yeşil çay (1 tatlı kaşığı ballı)"
+  ]
+ },
+ {
+  "tur": "e-beyaz-cay",
+  "ara": "white tea cup",
+  "adlar": [
+   "Beyaz çay"
+  ]
+ },
+ {
+  "tur": "e-ihlamur",
+  "ara": "linden tea cup with linden flowers",
+  "adlar": [
+   "Ihlamur"
+  ]
+ }
+]

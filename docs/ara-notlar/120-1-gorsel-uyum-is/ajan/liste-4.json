@@ -1,0 +1,185 @@
+[
+ {
+  "tur": "cheesecake-lotus",
+  "ara": "lotus biscoff cheesecake slice",
+  "adlar": [
+   "Kahve Dünyası lotuslu cheesecake (dilim)",
+   "Lotuslu cheesecake (dilim)",
+   "Simit Sarayı lotuslu cheesecake"
+  ]
+ },
+ {
+  "tur": "dondurma-sundae",
+  "ara": "chocolate sundae",
+  "adlar": [
+   "Sundae (çikolata soslu dondurma)"
+  ]
+ },
+ {
+  "tur": "cheesecake-karamelli",
+  "ara": "caramel cheesecake slice",
+  "adlar": [
+   "Karamelli cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cheesecake-bogurtlen",
+  "ara": "blackberry cheesecake",
+  "adlar": [
+   "Böğürtlenli cheesecake (dilim)"
+  ]
+ },
+ {
+  "tur": "cookie-fistik-ezmeli",
+  "ara": "peanut butter cookie",
+  "adlar": [
+   "Fıstık ezmeli cookie"
+  ]
+ },
+ {
+  "tur": "muffin-sade",
+  "ara": "vanilla muffin",
+  "adlar": [
+   "Muffin (vanilyalı, sade)"
+  ]
+ },
+ {
+  "tur": "muffin-frambuazli",
+  "ara": "raspberry muffin",
+  "adlar": [
+   "Frambuazlı muffin"
+  ]
+ },
+ {
+  "tur": "kruvasan-cilekli",
+  "ara": "strawberry cream croissant",
+  "adlar": [
+   "Simit Sarayı çilekli kremalı kruvasan",
+   "Çilekli kremalı kruvasan"
+  ]
+ },
+ {
+  "tur": "kek-elmali",
+  "ara": "apple cinnamon cake slice",
+  "adlar": [
+   "Elmalı tarçınlı kek (dilim)",
+   "Kahve Dünyası elmalı tarçınlı ballı kek",
+   "Starbucks elmalı kek"
+  ]
+ },
+ {
+  "tur": "tart-fistikli",
+  "ara": "pistachio tart",
+  "adlar": [
+   "Antep fıstıklı tart",
+   "Espressolab Antep fıstıklı tart"
+  ]
+ },
+ {
+  "tur": "dondurma-kup-griye",
+  "ara": "caramel ice cream coupe (coupe grillée)",
+  "adlar": [
+   "Baylan Kup Griye",
+   "Kup griye (karamelli, dondurmalı kup)"
+  ]
+ },
+ {
+  "tur": "dondurma-karamelli",
+  "ara": "caramel ice cream scoop",
+  "adlar": [
+   "Dondurma (karamelli, top)"
+  ]
+ },
+ {
+  "tur": "affogato",
+  "ara": "affogato",
+  "adlar": [
+   "Affogato (dondurma ve espresso)"
+  ]
+ },
+ {
+  "tur": "kurabiye-portakalli",
+  "ara": "orange cookies",
+  "adlar": [
+   "Simit Sarayı portakallı kurabiye"
+  ]
+ },
+ {
+  "tur": "cookie-karamelli",
+  "ara": "caramel cookie cup",
+  "adlar": [
+   "Coffy karamelli cookie cups"
+  ]
+ },
+ {
+  "tur": "tahin-pekmez",
+  "ara": "tahini and grape molasses mixed in a small bowl",
+  "adlar": [
+   "Tahin pekmez (karışık)"
+  ]
+ },
+ {
+  "tur": "portakal-suyu",
+  "ara": "glass of fresh orange juice",
+  "adlar": [
+   "Portakal suyu (taze sıkılmış)"
+  ]
+ },
+ {
+  "tur": "kuru-dut",
+  "ara": "dried white mulberries",
+  "adlar": [
+   "Kuru dut"
+  ]
+ },
+ {
+  "tur": "kuru-armut",
+  "ara": "dried pears",
+  "adlar": [
+   "Kuru armut"
+  ]
+ },
+ {
+  "tur": "fistikli-kazandibi",
+  "ara": "kazandibi with pistachio",
+  "adlar": [
+   "Fıstıklı kazandibi",
+   "Özsüt fıstıklı kazandibi"
+  ]
+ },
+ {
+  "tur": "gloria-jeans-fistikli-panna-cotta",
+  "ara": "pistachio panna cotta",
+  "adlar": [
+   "Gloria Jean's Antep fıstıklı kadayıflı panna cotta"
+  ]
+ },
+ {
+  "tur": "yumurtali-durum",
+  "ara": "egg wrap / lavash wrap with egg",
+  "adlar": [
+   "Yumurtalı lavaş dürüm"
+  ]
+ },
+ {
+  "tur": "karnabahar-nohut",
+  "ara": "roasted cauliflower and chickpeas",
+  "adlar": [
+   "Fırında karnabahar ve nohut"
+  ]
+ },
+ {
+  "tur": "kefir-badem",
+  "ara": "kefir glass with almonds",
+  "adlar": [
+   "Kefir ve badem"
+  ]
+ },
+ {
+  "tur": "suzme-cevizli",
+  "ara": "strained yogurt with honey and walnuts",
+  "adlar": [
+   "Ballı cevizli süzme yoğurt"
+  ]
+ }
+]

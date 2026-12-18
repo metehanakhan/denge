@@ -1,0 +1,215 @@
+[
+ {
+  "tur": "e-jelibon-yumusak-seker",
+  "ara": "",
+  "adlar": [
+   "Jelibon / yumuşak şeker"
+  ]
+ },
+ {
+  "tur": "e-sakiz",
+  "ara": "",
+  "adlar": [
+   "Sakız (şekerli)",
+   "Sakız (şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-draje-cikolata",
+  "ara": "",
+  "adlar": [
+   "Draje çikolata"
+  ]
+ },
+ {
+  "tur": "e-findikli-sutlu-cikolata",
+  "ara": "",
+  "adlar": [
+   "Fındıklı sütlü çikolata"
+  ]
+ },
+ {
+  "tur": "e-marshmallow",
+  "ara": "",
+  "adlar": [
+   "Marshmallow"
+  ]
+ },
+ {
+  "tur": "e-pamuk-seker",
+  "ara": "",
+  "adlar": [
+   "Pamuk şeker"
+  ]
+ },
+ {
+  "tur": "e-pirinc-patlagi",
+  "ara": "",
+  "adlar": [
+   "Pirinç patlağı (bitter kaplı)"
+  ]
+ },
+ {
+  "tur": "e-ekmek-kadayifi",
+  "ara": "ekmek kadayifi with kaymak",
+  "adlar": [
+   "Ekmek kadayıfı (kaymaklı)",
+   "Kaymaklı ekmek kadayıfı",
+   "Özsüt ekmek kadayıfı",
+   "Özsüt Asansör (kaymaklı ekmek kadayıfı)",
+   "Bolulu Hasan Usta kaymaklı ekmek kadayıfı"
+  ]
+ },
+ {
+  "tur": "e-tavuk-gogsu-tatli",
+  "ara": "tavuk gogsu turkish milk pudding",
+  "adlar": [
+   "Tavuk göğsü (tatlı)",
+   "Mado tavuk göğsü",
+   "Özsüt tavukgöğsü",
+   "Bolulu Hasan Usta tavukgöğsü"
+  ]
+ },
+ {
+  "tur": "e-supangle",
+  "ara": "supangle chocolate pudding",
+  "adlar": [
+   "Supangle",
+   "Özsüt supangle"
+  ]
+ },
+ {
+  "tur": "e-magnolia",
+  "ara": "magnolia pudding cup",
+  "adlar": [
+   "Magnolia"
+  ]
+ },
+ {
+  "tur": "e-sufle",
+  "ara": "chocolate souffle lava cake",
+  "adlar": [
+   "Sufle (çikolatalı)",
+   "Beyaz çikolatalı sufle",
+   "Coffy çikolatalı sufle",
+   "Özsüt sufle"
+  ]
+ },
+ {
+  "tur": "e-meyveli-pasta",
+  "ara": "fruit cream cake slice",
+  "adlar": [
+   "Yaş pasta (meyveli, kremalı)",
+   "Simit Sarayı meyveli yaş pasta (dilim)",
+   "Meyveli pasta (yaş pasta dilimi, kremalı)",
+   "Starbucks meyveli yaz pastası (dilim)"
+  ]
+ },
+ {
+  "tur": "e-cikolatali-pasta",
+  "ara": "chocolate cake slice",
+  "adlar": [
+   "Çikolatalı pasta",
+   "Beyaz çikolatalı pasta (dilim)",
+   "Kahve Dünyası çikolatalı pasta (dilim)",
+   "Espressolab çikolatalı pasta (dilim)",
+   "Karamelli çikolatalı pasta (dilim)",
+   "Belçika çikolatalı pasta (dilim)"
+  ]
+ },
+ {
+  "tur": "e-mozaik-pasta",
+  "ara": "mosaic cake slice chocolate biscuit",
+  "adlar": [
+   "Mozaik pasta",
+   "Kahve Dünyası mozaik pasta (dilim)",
+   "Caribou mozaik pasta",
+   "Espressolab mozaik pasta",
+   "Mado bitter çikolatalı fıstıklı mozaik pasta",
+   "Coffy mozaik pasta (üçgen dilim)"
+  ]
+ },
+ {
+  "tur": "e-krep-cikolatali",
+  "ara": "crepe with chocolate",
+  "adlar": [
+   "Krep (çikolatalı)"
+  ]
+ },
+ {
+  "tur": "e-dondurma-cubuk",
+  "ara": "chocolate coated ice cream bar",
+  "adlar": [
+   "Dondurma (çikolata kaplı çubuk)"
+  ]
+ },
+ {
+  "tur": "e-frambuazli-pasta",
+  "ara": "raspberry cake slice",
+  "adlar": [
+   "Frambuazlı pasta (dilim)",
+   "Mado beyaz çikolatalı frambuazlı pasta"
+  ]
+ },
+ {
+  "tur": "e-cilekli-pasta",
+  "ara": "strawberry cream cake slice",
+  "adlar": [
+   "Çilekli pasta (dilim)",
+   "Çilekli yaş pasta (dilim, kremalı pandispanya)",
+   "Starbucks çilekli pasta (dilim)"
+  ]
+ },
+ {
+  "tur": "e-magnolia-cilekli",
+  "ara": "strawberry magnolia pudding cup",
+  "adlar": [
+   "Çilekli magnolia",
+   "Starbucks çilekli magnolya",
+   "Özsüt çilekli Mag (magnolia)"
+  ]
+ },
+ {
+  "tur": "e-magnolia-muzlu",
+  "ara": "banana magnolia pudding cup",
+  "adlar": [
+   "Muzlu magnolia",
+   "Starbucks muzlu magnolya",
+   "Özsüt muzlu Mag (magnolia)"
+  ]
+ },
+ {
+  "tur": "e-magnolia-lotus",
+  "ara": "lotus biscoff magnolia pudding",
+  "adlar": [
+   "Lotuslu magnolia"
+  ]
+ },
+ {
+  "tur": "e-opera-pasta",
+  "ara": "opera cake slice",
+  "adlar": [
+   "Opera pasta (dilim)",
+   "Arabica Opera cake"
+  ]
+ },
+ {
+  "tur": "e-kara-orman",
+  "ara": "black forest cake slice",
+  "adlar": [
+   "Kara orman pastası (dilim)",
+   "Özsüt Karaorman vişne",
+   "Özsüt Karaorman krokan"
+  ]
+ },
+ {
+  "tur": "e-fistikli-pasta",
+  "ara": "pistachio cake slice",
+  "adlar": [
+   "Fıstıklı pasta (dilim)",
+   "Kahve Dünyası fıstıklı pasta (dilim)",
+   "Caribou Fıstık Rüyası pasta",
+   "Coffy Antep fıstıklı pasta"
+  ]
+ }
+]

@@ -1,0 +1,312 @@
+{
+ "plan": [
+  {
+   "tur": "cheesecake-lotus",
+   "kanon": "cheesecake-lotus",
+   "yalniz": false,
+   "ayar": {
+    "id": "cheesecake-lotus",
+    "kaynak": "commons-cheesecake-lotus",
+    "sayfa": "https://commons.wikimedia.org/wiki/File:Lotus_Cheesecake_-_Hundred.jpg",
+    "foto": "Francesc Fort",
+    "lisans": "CC BY-SA 4.0",
+    "mod": "daire",
+    "alt": "Desenli beyaz tabakta lotus bisküvili, karamel kremalı küçük cheesecake",
+    "not": "1.20.1 ad ve görsel uyumu; Üstten değil, ~55° açıdan çekilmiş; tabak tam görünür ama elips, dairenin üst/alt kenarında biraz ahşap masa kalır. Bisküvinin logolu yüzü görünmüyor (Pexels'teki adaylarda 'Lotus' yazısı vardı, elendi).",
+    "daire": [
+     0.502,
+     0.347,
+     0.335
+    ]
+   },
+   "yemek": [
+    "kahve-dunyasi-lotus-cheesecake",
+    "simit-sarayi-lotuslu-cheesecake"
+   ],
+   "tarif": []
+  },
+  {
+   "tur": "dondurma-sundae",
+   "kanon": "sundae",
+   "yalniz": false,
+   "ayar": {
+    "id": "sundae",
+    "kaynak": "pexels-38371322",
+    "sayfa": "https://www.pexels.com/photo/rich-chocolate-ice-cream-in-glass-bowl-38371322/",
+    "foto": "Jahra Tasfia Reza",
+    "mod": "nesne",
+    "alt": "Ayaklı cam kâsede çikolatalı dondurma topları ve gofret çubuk",
+    "not": "1.20.1 ad ve görsel uyumu; Koyu, sade zemin; cam kâse rembg'de dikkat ister. Çikolata sosu belirgin akıntı değil, çikolatalı dondurma ve parçalar baskın.",
+    "tek": true
+   },
+   "yemek": [],
+   "tarif": []
+  },
+  {
+   "tur": "cheesecake-karamelli",
+   "kanon": "cheesecake-karamelli",
+   "yalniz": false,
+   "ayar": {
+    "id": "cheesecake-karamelli",
+    "kaynak": "pexels-15526782",
+    "sayfa": "https://www.pexels.com/photo/delicious-cake-on-plate-on-table-15526782/",
+    "foto": "Pouyan Moujoodi",
+    "mod": "nesne",
+    "alt": "Tabakta üstü karamel kremalı küçük cheesecake",
+    "not": "1.20.1 ad ve görsel uyumu; Tabak tam ama çok yandan (elips), daireye uygun değil; nesne olarak tabakla birlikte kesilmeli, zemin düz ahşap. Üstte kurutulmuş portakal dilimi süsü var. Yedek: Commons 'Ricotta cheesecake with caramel sauce.jpg' (stu_spivack, CC BY-SA 2.0), sosu pembemsi.",
+    "tek": true
+   },
+   "yemek": [],
+   "tarif": []
+  },
+  {
+   "tur": "cookie-fistik-ezmeli",
+   "kanon": "cookie-fistik-ezmeli",
+   "yalniz": false,
+   "ayar": {
+    "id": "cookie-fistik-ezmeli",
+    "kaynak": "commons-cookie-fistik-ezmeli",
+    "sayfa": "https://commons.wikimedia.org/wiki/File:Peanut_butter_cookies_(5044666692).jpg",
+    "foto": "Aimee Plesa from Springboro OH, USA",
+    "lisans": "CC BY 2.0",
+    "mod": "nesne",
+    "alt": "Beyaz tabakta çatal izli üç fıstık ezmeli kurabiye",
+    "not": "1.20.1 ad ve görsel uyumu; 1600 px; zemin beyaz tabak (kadrajı dolduruyor). Üç kurabiye üst üste.",
+    "tek": true
+   },
+   "yemek": [],
+   "tarif": []
+  },
+  {
+   "tur": "muffin-sade",
+   "kanon": "muffin-sade",
+   "yalniz": false,
+   "ayar": {
+    "id": "muffin-sade",
+    "kaynak": "commons-muffin-sade",
+    "sayfa": "https://commons.wikimedia.org/wiki/File:Plain_vanilla_muffin_in_Tuntorp.jpg",
+    "foto": "W.carter",
+    "lisans": "CC BY-SA 4.0",
+    "mod": "nesne",
+    "alt": "Kâğıt kalıbında sade vanilyalı muffin",
+    "not": "1.20.1 ad ve görsel uyumu; Zemin buruşuk açık renk pişirme kâğıdı; muffin koyu, ayrım iyi ama zemin dokulu.",
+    "tek": true
+   },
+   "yemek": [],
+   "tarif": []
+  },
+  {
+   "tur": "muffin-frambuazli",
+   "kanon": "muffin-frambuazli",
+   "yalniz": false,
+   "ayar": {
+    "id": "muffin-frambuazli",
+    "kaynak": "commons-muffin-frambuazli",
+    "sayfa": "https://commons.wikimedia.org/wiki/File:2020-02-25_14_30_04_A_Great_Harvest_Bread_Company_Raspberry_Choc-Chip_Muffin_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg",
+    "foto": "Famartin",
+    "lisans": "CC BY-SA 4.0",
+    "mod": "nesne",
+    "alt": "Üstünde frambuaz parçaları görünen tek muffin",
+    "not": "1.20.1 ad ve görsel uyumu; Düz açık gri zemin; frambuaz görünür, az miktarda çikolata parçası da var. Görselde logo yok.",
+    "tek": true
+   },
+   "yemek": [],
+   "tarif": []
+  },
+  {
+   "tur": "kek-elmali",
+   "kanon": "elmali-tarcinli-kek",
+   "yalniz": false,
+   "ayar": {
+    "id": "elmali-tarcinli-kek",
+    "kaynak": "pexels-17880798",
+    "sayfa": "https://www.pexels.com/photo/piece-of-pie-with-apples-and-cinnamon-on-a-plate-17880798/",
+    "foto": "Samar Hameed",
+    "mod": "daire",
+    "alt": "Mavi tabakta tarçınlı elma dilimli bir kare elmalı kek, üstten",
+    "not": "1.20.1 ad ve görsel uyumu; Tabak tam üstten ve tam görünür; daire tabağın kenarına oturuyor (görselin üstündeki tepsi ve elma daire dışında kalıyor).",
+    "daire": [
+     0.562,
+     1.121,
+     0.405
+    ]
+   },
+   "yemek": [
+    "starbucks-elmali-kek",
+    "kahve-dunyasi-elmali-tarcinli-kek",
+    "elmali-kek"
+   ],
+   "tarif": []
+  },
+  {
+   "tur": "affogato",
+   "kanon": "affogato-tatli",
+   "yalniz": false,
+   "ayar": {
+    "id": "affogato-tatli",
+    "kaynak": "pexels-14704659",
+    "sayfa": "https://www.pexels.com/photo/an-affogato-drink-on-ceramic-cup-with-saucer-14704659/",
+    "foto": "mohammad khorram",
+    "mod": "nesne",
+    "alt": "Tabaklı beyaz fincanda espresso içinde vanilyalı dondurma (affogato)",
+    "not": "1.20.1 ad ve görsel uyumu; Siyah sade zemin, tek fincan.",
+    "tek": true
+   },
+   "yemek": [
+    "affogato"
+   ],
+   "tarif": []
+  },
+  {
+   "tur": "portakal-suyu",
+   "kanon": "portakal-suyu",
+   "yalniz": false,
+   "ayar": {
+    "id": "portakal-suyu",
+    "kaynak": "pexels-19814164",
+    "sayfa": "https://www.pexels.com/photo/glass-of-orange-juice-with-straw-19814164/",
+    "foto": "Wart Oxana",
+    "mod": "nesne",
+    "alt": "Pipetli ve portakal dilimli bir bardak portakal suyu",
+    "not": "1.20.1 ad ve görsel uyumu; Açık krem sade zemin, tek bardak.",
+    "tek": true
+   },
+   "yemek": [],
+   "tarif": []
+  },
+  {
+   "tur": "kuru-armut",
+   "kanon": "kuru-armut",
+   "yalniz": false,
+   "ayar": {
+    "id": "kuru-armut",
+    "kaynak": "commons-kuru-armut",
+    "sayfa": "https://commons.wikimedia.org/wiki/File:Ged%C3%B6rrte_Birne_(Seckel_pear).jpg",
+    "foto": "Joris Egger",
+    "lisans": "CC BY-SA 3.0",
+    "mod": "daire",
+    "alt": "Beyaz kâsede kuru armut dilimleri, üstten",
+    "not": "1.20.1 ad ve görsel uyumu; Kâse tam görünür, beyaz örtü üstünde; daire kâse ağzına göre.",
+    "daire": [
+     0.405,
+     0.329,
+     0.302
+    ]
+   },
+   "yemek": [],
+   "tarif": []
+  }
+ ],
+ "bulunamayan": [
+  [
+   "cheesecake-bogurtlen",
+   "Commons ve Pexels'te 'blackberry cheesecake' arandı; tek dilim, sade zemin ya da tam tabak yok (Pexels 40725646 mor cheesecake + böğürtlen var ama yanında fincan ve ikinci tabak var).",
+   [
+    "Böğürtlenli cheesecake (dilim)"
+   ]
+  ],
+  [
+   "kruvasan-cilekli",
+   "Commons ve Pexels'te 'strawberry cream croissant' arandı; yalnızca birden çok kruvasanlı tahta/vitrin görüntüleri (Pexels 32078488, 6534448) ya da çikolatalı türler var, tek ürün sade zemin yok.",
+   [
+    "Çilekli kremalı kruvasan",
+    "Simit Sarayı çilekli kremalı kruvasan"
+   ]
+  ],
+  [
+   "tart-fistikli",
+   "Commons ve Pexels'te 'pistachio tart' arandı; adaylar ya logolu çikolata süslü (Pexels 29250529), ya vitrin/çoklu, ya da tart değil (mus).",
+   [
+    "Antep fıstıklı tart",
+    "Espressolab Antep fıstıklı tart"
+   ]
+  ],
+  [
+   "dondurma-kup-griye",
+   "Commons/Pexels'te 'coupe grillée / caramel ice cream coupe' arandı; uyan görsel yok (Commons API bu sırada hız sınırına takıldı).",
+   [
+    "Kup griye (karamelli, dondurmalı kup)",
+    "Baylan Kup Griye"
+   ]
+  ],
+  [
+   "dondurma-karamelli",
+   "Pexels/Commons'ta 'caramel ice cream scoop' arandı; tek aday (Pexels 28347061) kâse kesik ve yanında dergi var.",
+   [
+    "Dondurma (karamelli, top)"
+   ]
+  ],
+  [
+   "kurabiye-portakalli",
+   "Pexels/Commons'ta 'orange cookies' arandı; yalnızca yanında portakal duran sade/çikolatalı kurabiyeler çıktı.",
+   [
+    "Simit Sarayı portakallı kurabiye"
+   ]
+  ],
+  [
+   "cookie-karamelli",
+   "'caramel cookie cup' için Pexels/Commons'ta uyan görsel bulunamadı.",
+   [
+    "Coffy karamelli cookie cups"
+   ]
+  ],
+  [
+   "tahin-pekmez",
+   "Commons 'Tahin-pekmez.jpg' ve Pexels 8130681 bakıldı; ikisinde de marka ambalaj/şişe yazısı var, elendi. Kâsede karışık tahin pekmez yok.",
+   [
+    "Tahin pekmez (karışık)"
+   ]
+  ],
+  [
+   "kuru-dut",
+   "Commons'ta yalnızca kadrajı dolduran yığın (Dried mulberries, Malatya 01.jpg) ve siyah dut yakın çekimi var; tabak/kâse ya da sade zemin yok. Pexels'te kuru beyaz dut yok.",
+   [
+    "Kuru dut"
+   ]
+  ],
+  [
+   "fistikli-kazandibi",
+   "Commons Kazandibi kategorisi (Kazandibi.JPG, Kazandibi Dessert.jpg, Kazandibi 2023.jpg) bakıldı; hiçbirinde fıstık yok, birinin tabağında restoran logosu var.",
+   [
+    "Fıstıklı kazandibi",
+    "Özsüt fıstıklı kazandibi"
+   ]
+  ],
+  [
+   "gloria-jeans-fistikli-panna-cotta",
+   "Pexels/Commons'ta 'pistachio panna cotta' arandı; fıstıklı ve kadayıflı panna cotta görseli yok.",
+   [
+    "Gloria Jean's Antep fıstıklı kadayıflı panna cotta"
+   ]
+  ],
+  [
+   "yumurtali-durum",
+   "Pexels'te 'egg wrap lavash' arandı; yalnızca etli/tavuklu dürüm ya da elde tutulan burrito var.",
+   [
+    "Yumurtalı lavaş dürüm"
+   ]
+  ],
+  [
+   "karnabahar-nohut",
+   "Pexels'te 'roasted cauliflower chickpeas' arandı; adaylar pide üstünde (6543754) ya da nohutsuz karnabahar tabağı (6465974).",
+   [
+    "Fırında karnabahar ve nohut"
+   ]
+  ],
+  [
+   "kefir-badem",
+   "Pexels/Commons'ta 'kefir glass almonds' arandı; yalnız badem sütü görüntüleri var.",
+   [
+    "Kefir ve badem"
+   ]
+  ],
+  [
+   "suzme-cevizli",
+   "Commons 'Greek yoghurt with honey.jpg' bakıldı (ceviz yok, kâşık var); Pexels'te ballı cevizli süzme yoğurt yok, meyveli kâseler var.",
+   [
+    "Ballı cevizli süzme yoğurt",
+    "Yoğurt, bal ve ceviz kasesi"
+   ]
+  ]
+ ]
+}

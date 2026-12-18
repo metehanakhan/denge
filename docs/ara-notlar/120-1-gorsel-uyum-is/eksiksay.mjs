@@ -1,0 +1,13 @@
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.window = globalThis; globalThis.addEventListener = () => {}; globalThis.dispatchEvent = () => {}; globalThis.CustomEvent = class {};
+globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
+const R = 'file:///<depo>/js/';
+const { FOODS } = await import(R + 'foods.js');
+const { yemekGorseli } = await import(R + 'yemekGorsel.js');
+const { tarifListesi, tarifGorsel } = await import(R + 'mebraTarif.js');
+const yok = FOODS.filter((f) => !yemekGorseli(f.id)?.kapak && !f.foto);
+const ty = tarifListesi().filter((t) => !tarifGorsel(t.k));
+const kat = {}; for (const f of yok) kat[f.kat] = (kat[f.kat] || 0) + 1;
+console.log('FOODS', FOODS.length, 'görselsiz', yok.length, JSON.stringify(kat));
+console.log('tarif', tarifListesi().length, 'görselsiz', ty.length, ty.map((t) => t.k).join(' '));
+console.log(yok.slice(0, 40).map((f) => f.id).join(' '));
