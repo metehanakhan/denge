@@ -115,6 +115,8 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/mercimek-koftesi.webp` | `mercimek-koftesi` | https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg | Ahzaryamed | CC BY-SA 4.0 | Yuvarlak tabakta mercimek köftesi, tam üstten |
 | `img/yemek/revani.webp` | `revani` | https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta hindistancevizli revani, tam üstten |
 | `img/yemek/kazandibi.webp` | `kazandibi` | https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg | Basak | CC BY-SA 4.0 | Bir dilim kazandibi; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
+| `img/yemek/yulaf-muzlu-cevizli.webp` | `yulaf-muzlu-cevizli` (hafif tarif "Muzlu cevizli yulaf lapası") | https://www.pexels.com/photo/flat-lay-photography-of-delicious-oatmeal-on-white-ceramic-bowl-7655885/ | Cup of Couple | Pexels License | Muz, ceviz ve yaban mersini; tam üstten, kâse kadrajda tam (18 Aralık, 1.20.1 ad ve görsel uyumu) |
+| `img/yemek/ispanakli-yumurta.webp` | `ispanakli-yumurta`, `ispanakli-yumurta-tava` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Green_shakshuka_with_spinach_and_egg.jpg | HaJunkiyada | CC BY-SA 4.0 | Tavada ıspanak yatağında yumurta; tava dairesi kesildi, ekmek ve meyve suyu kadraj dışı (18 Aralık, 1.20.1) |
 | `img/yemek/sekerpare.webp` | `sekerpare` | https://commons.wikimedia.org/wiki/File:%C5%9Eekerpare_mit_Mandel.jpg | August.Kollmann | CC BY-SA 4.0 | Beyaz tabakta bademli şekerpare, tam üstten |
 
 ## G4 parti 7: salatalar ve mezeler, indirme tarihi 7 Aralık 2026

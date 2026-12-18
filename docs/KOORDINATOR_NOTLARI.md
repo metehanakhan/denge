@@ -2777,3 +2777,9 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - 1.20 için "Neler yeni" (`js/surumNotlari.js`) notu yazılmadı; sürüm notu yoksa sessizce görüldü sayılır.
 - **ONAY BEKLİYOR** notlu tasarımlar (katalog, tatlı-meyve görselleri, hareket, widget, diyetisyen) bu dalda; yayın kararı
   koordinatörün.
+
+## 1.20.1 ad ve görsel uyumu, kadraj (18 Aralık, dal `claude/120-1-gorsel-uyum`) (ONAY BEKLİYOR)
+
+- 1048 görselli kayıt denetlendi; 160 uyumsuz (katalog 137, Mebran tarifi 23), hepsi düzeltildi: 2 katalogdaki uyan görsele, 2 lisanslı yeni fotoğrafa (Muzlu cevizli yulaf lapası, Ispanaklı yumurta), 156 kaydın uyumsuz görseli kaldırıldı (tabak çizimi / harf kutusu). Tablo: `docs/ara-notlar/120-1-gorsel-uyum.md`; araç `tools/gorsel-uyum.mjs`.
+- Kadraj: Mebran tarif kartı ve tarif kartında görsel `contain`, ortada, tabak tam; tarif şeridi kartı ortaya oturtur.
+- Görüntüler: `docs/tasarim/onay/120-1-gorsel-uyum/` (önce ve sonra, 412 ve 360, iki tema).

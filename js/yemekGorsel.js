@@ -25,6 +25,14 @@ export const YEMEK_GORSELLERI = {
   hamburger: { alt: 'Beyaz tabakta hamburger, tam üstten', foto: 'Ardiansyah Putra' },
   'makarna-salcali': { alt: 'Kâsede domates soslu penne makarna, tam üstten', foto: 'Polina Tankilevitch' },
   'yulaf-lapasi': { alt: 'Çilekli yulaf lapası, tam üstten', foto: 'Kiro Wang' },
+  // 1.20.1 ad ve görsel uyumu: adla birebir uyan yeni fotoğraflar; adla uyan görseli olmayan tarifli kayıtlar tabak çizimiyle (EKSIK.md)
+  'zeytinyagli-kabak': { alt: 'Zeytinyağlı kabak yemeği', eksik: true },
+  'semizotu-salatasi': { alt: 'Yoğurtlu semizotu salatası', eksik: true },
+  'pide-kasarli': { alt: 'Kaşarlı pide', eksik: true },
+  'simit-tost': { alt: 'Kaşarlı simit tost', eksik: true },
+  'yulaf-muzlu-cevizli': { alt: 'Beyaz kâsede muzlu, cevizli ve yaban mersinli yulaf lapası, tam üstten', foto: 'Cup of Couple' },
+  'ispanakli-yumurta': { alt: 'Tavada ıspanak yatağında yumurta, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0' },
+  'ispanakli-yumurta-tava': { dosya: 'ispanakli-yumurta' },
   'yulafli-kahvalti-kasesi': { alt: 'Kâsede kuruyemiş ve meyveli yulaf, tam üstten', foto: 'I Own My Food Art' },
   cheesecake: { alt: 'Bir dilim vişneli cheesecake, tam üstten', foto: 'ALHawraa' },
   waffle: { alt: 'Beyaz tabakta çikolatalı ve çilekli waffle, tam üstten', foto: 'Diva Plavalaguna' },
@@ -91,7 +99,6 @@ export const YEMEK_GORSELLERI = {
   'ispanak-zeytinyagli': { alt: 'Kâsede ıspanak, pilav ve mercimek, tam üstten', foto: 'Elizabeth Ntalalai', temsili: true },
   'zeytinyagli-pirasa': { alt: 'Beyaz tabakta zeytinyağlı pırasa, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // tabak kadraj kenarında; daire iç tabaktan
   'zeytinyagli-enginar': { alt: 'Beyaz tabakta zeytinyağlı enginar, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
-  'zeytinyagli-kabak': { dosya: 'zeytinyagli-pirasa' }, // temsilî: zeytinyağlı pırasa
   'kiymali-bezelye': { alt: 'Kâsede kıymalı bezelye ve patates, tam üstten', foto: 'Laura oliveira' },
   'kiymali-patates': { dosya: 'kiymali-bezelye' }, // temsilî: bezelyeli ve patatesli kıymalı yemek
   'hunkar-begendi': { alt: 'Tabakta püre üstünde et yahnisi, tam üstten', foto: 'Cosmin Ursea', temsili: true },
@@ -119,7 +126,6 @@ export const YEMEK_GORSELLERI = {
   haydari: { alt: 'Kâsede naneli süzme yoğurt, tam üstten', foto: 'Shameel mukkath' },
   'acili-ezme': { alt: 'Beyaz tabakta acılı ezme, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
-  'pide-kasarli': { dosya: 'pide-kiymali' }, // temsilî: kıymalı pide
   'pide-kusbasili': { dosya: 'pide-kiymali' }, // temsilî: kıymalı pide
   'nohutlu-tavuklu-pilav': { alt: 'Beyaz tabakta tavuklu pilav, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: nohut görünmüyor
   cheeseburger: { dosya: 'hamburger' }, // temsilî: fotoğraf peynirsiz hamburger
@@ -130,7 +136,6 @@ export const YEMEK_GORSELLERI = {
   'cig-kofte-durum': { dosya: 'cig-kofte' }, // temsilî: aynı görünüş
   tantuni: { dosya: 'durum-doner-tavuk' }, // temsilî: aynı görünüş
   'kofte-ekmek': { dosya: 'balik-ekmek' }, // temsilî: ekmek arası balık
-  'simit-tost': { dosya: 'simit' }, // temsilî: aynı görünüş
   'durum-tavuk-sis': { dosya: 'durum-doner-tavuk' }, // temsilî: fotoğraf döner dürüm
   kadayif: { alt: 'Fıstıklı kadayıf, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraftaki fıstıklı
   sekerpare: { alt: 'Bademli şekerpare, tam üstten', foto: 'August.Kollmann', lisans: 'CC BY-SA 4.0' },
@@ -151,7 +156,6 @@ export const YEMEK_GORSELLERI = {
   'nohut-salatasi': { alt: 'Beyaz kâsede nohut salatası, tam üstten', foto: 'Cajsa Lilliehook from Portland', lisans: 'CC BY-SA 2.0' },
   'yesil-mercimek-salatasi': { alt: 'Beyaz tabakta yeşil mercimek salatası, tam üstten', foto: 'Sharon Chen from Austin, United States', lisans: 'CC BY 2.0' },
   'roka-salatasi': { alt: 'Beyaz tabakta roka salatası, tam üstten', foto: 'Anna Tukhfatullina Food Photographer/Stylist', temsili: true },
-  'semizotu-salatasi': { dosya: 'cacik' }, // temsilî: cacık
   'patates-salatasi': { alt: 'Tabakta patates salatası, tam üstten', foto: 'jules', lisans: 'CC BY 2.0', temsili: true }, // temsilî: fotoğrafta pastırmalı patates salatası
   'avokadolu-salata': { alt: 'Beyaz tabakta avokadolu yeşil salata, tam üstten', foto: 'Lisa Fotios' },
   'makarna-salatasi': { alt: 'Kâsede ton balıklı makarna salatası, tam üstten', foto: 'Eiliv Aceron' },
@@ -339,7 +343,6 @@ export const YEMEK_GORSELLERI = {
   'turk-kahvesi-sekerli': { dosya: 'turk-kahvesi-sade' }, // temsilî: aynı görünüş
   'latte-yagsiz': { dosya: 'latte' }, // temsilî: aynı görünüş
   'kola-zero': { dosya: 'kola' }, // temsilî: aynı görünüş
-  'portakal-suyu': { dosya: 'meyve-suyu' }, // temsilî: aynı görünüş
   'ton-baligi-zeytinyagli': { dosya: 'ton-baligi-suda' }, // temsilî: aynı görünüş
   'nohut-haslanmis': { dosya: 'nohut-cig' }, // temsilî: kâsede nohut
   'kuru-fasulye-haslanmis': { dosya: 'kuru-fasulye' }, // temsilî: kuru fasulye yemeği
@@ -362,7 +365,6 @@ export const YEMEK_GORSELLERI = {
   'dana-kiyma-yagsiz': { dosya: 'dana-kiyma' }, // temsilî: orta yağlı kıyma
   'krem-peynir-light': { dosya: 'krem-peynir' }, // temsilî: krem peynir
   kinoa: { dosya: 'kinoa-salatasi' }, // temsilî: kinoa salatası
-  'cikolatali-bar': { dosya: 'protein-bar' }, // temsilî: protein bar
   'doner-et': { dosya: 'pilav-ustu-doner' }, // temsilî: pilav üstü döner
   'uskumru-izgara': { dosya: 'alabalik-izgara' }, // temsilî: ızgara balık
   'palamut-izgara': { dosya: 'alabalik-izgara' }, // temsilî: ızgara balık
@@ -386,17 +388,14 @@ export const YEMEK_GORSELLERI = {
   'kuru-fasulye-cig': { alt: 'Tabakta kuru fasulye, tam üstten', foto: 'Valereee', lisans: 'CC BY-SA 4.0' },
   'mayonez-light': { dosya: 'mayonez' }, // temsilî: mayonez
   'yarim-ekmek-doner': { dosya: 'balik-ekmek' }, // temsilî: ekmek arası balık
-  'tahin-pekmez': { dosya: 'pekmez' }, // temsilî: pekmez
   'nar-eksisi': { dosya: 'pekmez' }, // temsilî: koyu şurup
   'tavuk-but-cig': { dosya: 'tavuk-gogsu-cig' }, // temsilî: çiğ tavuk göğsü
-  'dana-kusbasi-cig': { dosya: 'dana-kiyma-cig' }, // temsilî: çiğ kıyma
   'barbunya-cig': { dosya: 'kuru-fasulye-cig' }, // temsilî: kuru fasulye
   'somon-fume': { dosya: 'somon-izgara' }, // temsilî: ızgara somon
   kokorec: { dosya: 'balik-ekmek' }, // temsilî: ekmek arası balık
   krema: { dosya: 'yogurt-tam-yagli' }, // temsilî: kâsede yoğurt
   tahin: { dosya: 'fistik-ezmesi' }, // temsilî: fıstık ezmesi
   semizotu: { dosya: 'roka' }, // temsilî: roka
-  gazoz: { dosya: 'meyveli-soda' }, // temsilî: meyveli soda
   'tavuk-gogsu-haslama': { dosya: 'tavuklu-salata' }, // temsilî: tavuklu salata
   // İkinci dalga (17 Aralık): yeni kayıtlar benzer yemeğin fotoğrafını temsilî paylaşır; kafe zinciri ürünlerinde zincir fotoğrafı yok
   'coban-salata-sossuz': { dosya: 'coban-salata' },
@@ -419,7 +418,6 @@ export const YEMEK_GORSELLERI = {
   'tavuklu-salata-sossuz': { dosya: 'tavuklu-salata' },
   'marul-salatasi': { dosya: 'mevsim-salata' },
   'tabule': { dosya: 'kisir' },
-  'kabak-musakka': { dosya: 'musakka' },
   'kol-boregi-ispanakli': { dosya: 'ispanakli-borek' },
   'gozleme-kiymali': { dosya: 'gozleme-peynirli' },
   'firin-tavuk-baget': { dosya: 'tavuk-but-izgara' },
@@ -434,25 +432,15 @@ export const YEMEK_GORSELLERI = {
   'fistikli-baklava': { dosya: 'baklava' },
   'kuru-baklava': { dosya: 'baklava' },
   'havuc-dilimi-baklava': { dosya: 'baklava' },
-  'cheesecake-limonlu': { dosya: 'cheesecake' },
-  'cheesecake-frambuazli': { dosya: 'cheesecake' },
-  'cheesecake-lotus': { dosya: 'cheesecake' },
-  'cheesecake-cikolatali': { dosya: 'cheesecake' },
-  'cheesecake-yaban-mersinli': { dosya: 'cheesecake' },
   'karamelli-trilece': { dosya: 'trilece' },
   'cikolatali-trilece': { dosya: 'trilece' },
   'kadayif-dolmasi': { dosya: 'kadayif' },
   'dondurmali-kadayif': { dosya: 'kadayif' },
   'dondurmali-irmik-helvasi': { dosya: 'irmik-helvasi' },
-  'dondurmali-waffle': { dosya: 'waffle' },
-  'sundae': { dosya: 'dondurma' },
   'starbucks-cheesecake': { dosya: 'cheesecake' },
-  'starbucks-havuclu-kek': { dosya: 'kek' },
   'starbucks-limonlu-kek': { dosya: 'kek' },
   'starbucks-cookie': { dosya: 'kurabiye' },
-  'starbucks-banana-bread': { dosya: 'kek' },
-  'kahve-dunyasi-lotus-cheesecake': { dosya: 'cheesecake' },
-  'kahve-dunyasi-san-sebastian': { dosya: 'cheesecake' },
+  'kahve-dunyasi-san-sebastian': { dosya: 'san-sebastian' }, // 1.20.1: ad ve görsel uyumu
   'kahve-dunyasi-cookie': { dosya: 'kurabiye' },
   'kahve-dunyasi-tost-kasarli': { dosya: 'tost-karisik' },
   'simit-sarayi-simit': { dosya: 'simit' },
@@ -465,14 +453,9 @@ export const YEMEK_GORSELLERI = {
   'simit-sarayi-sutlac': { dosya: 'sutlac' },
   'gloria-jeans-cookie': { dosya: 'kurabiye' },
   'gloria-jeans-cheesecake': { dosya: 'cheesecake' },
-  'gloria-jeans-havuclu-kek': { dosya: 'kek' },
-  'gloria-jeans-cheesecake-limonlu': { dosya: 'cheesecake' },
   'caribou-cookie': { dosya: 'kurabiye' },
-  'caribou-cheesecake-frambuazli': { dosya: 'cheesecake' },
-  'caribou-havuclu-kek': { dosya: 'kek' },
-  'caribou-banana-bread': { dosya: 'kek' },
   'espressolab-cookie': { dosya: 'kurabiye' },
-  'espressolab-san-sebastian': { dosya: 'cheesecake' },
+  'espressolab-san-sebastian': { dosya: 'san-sebastian' }, // 1.20.1: ad ve görsel uyumu
   'mado-kaymakli-dondurma': { dosya: 'dondurma' },
   'mado-fistikli-baklava': { dosya: 'baklava' },
   'mado-kunefe': { dosya: 'kunefe' },
@@ -543,9 +526,6 @@ export const YEMEK_GORSELLERI = {
   'elma-gala': { dosya: 'elma' },
   'uzum-yesil': { dosya: 'uzum' },
   'uzum-kirmizi': { dosya: 'uzum-siyah' },
-  'kuru-elma': { dosya: 'kuru-ananas' },
-  'kuru-armut': { dosya: 'kuru-incir' },
-  'kuru-seftali': { dosya: 'kuru-kayisi' },
   'hurma-medjool': { dosya: 'hurma' },
   'meyve-salatasi-yogurtlu': { dosya: 'meyve-salatasi' },
   'meyve-salatasi-kremali': { dosya: 'meyve-salatasi' },
@@ -556,56 +536,22 @@ export const YEMEK_GORSELLERI = {
   'smoothie-orman-meyveli': { dosya: 'smoothie-cilek-muz' },
   'acai-bowl': { dosya: 'yulafli-kahvalti-kasesi' },
   'profiterollu-pasta': { dosya: 'profiterol' },
-  'cheesecake-cilekli': { dosya: 'cheesecake' },
   'cheesecake-visneli': { dosya: 'cheesecake' },
-  'cheesecake-karamelli': { dosya: 'cheesecake' },
-  'cheesecake-fistikli': { dosya: 'cheesecake' },
-  'cheesecake-oreo': { dosya: 'cheesecake' },
-  'cheesecake-mango': { dosya: 'cheesecake' },
-  'cheesecake-bogurtlenli': { dosya: 'cheesecake' },
-  'cheesecake-balkabakli': { dosya: 'cheesecake' },
-  'cheesecake-cup': { dosya: 'cheesecake' },
-  'san-sebastian-cikolatali': { dosya: 'san-sebastian' },
-  'cheesecake-kadayifli': { dosya: 'cheesecake' },
   'red-velvet-cupcake': { dosya: 'red-velvet' },
   'red-velvet-cookie': { dosya: 'red-velvet' },
   'cookie-bitter': { dosya: 'cookie' },
   'cookie-beyaz-cikolatali': { dosya: 'cookie' },
-  'cookie-fistik-ezmeli': { dosya: 'cookie' },
-  'cookie-fistikli': { dosya: 'cookie' },
   'cookie-findikli': { dosya: 'cookie' },
-  'cookie-lotus': { dosya: 'cookie' },
-  'cookie-yulafli-uzumlu': { dosya: 'cookie' },
   'cookie-levain': { dosya: 'cookie' },
   'cookie-dolgulu': { dosya: 'cookie' },
-  'muffin-sade': { dosya: 'muffin-cikolatali' },
-  'muffin-muzlu': { dosya: 'muffin-cikolatali' },
-  'muffin-kepekli': { dosya: 'muffin-cikolatali' },
-  'muffin-limonlu': { dosya: 'muffin-cikolatali' },
-  'muffin-frambuazli': { dosya: 'muffin-yabanmersini' },
-  'muffin-havuclu': { dosya: 'muffin-cikolatali' },
-  'muffin-hindistan': { dosya: 'muffin-cikolatali' },
   'kruvasan-sade': { dosya: 'kruvasan-cikolatali' },
   'kruvasan-peynirli': { dosya: 'kruvasan-cikolatali' },
-  'kruvasan-bademli': { dosya: 'kruvasan-cikolatali' },
-  'kruvasan-cilekli': { dosya: 'kruvasan-cikolatali' },
-  'kruvasan-fistikli': { dosya: 'kruvasan-cikolatali' },
   'kruvasan-sandvic': { dosya: 'kruvasan-cikolatali' },
   'cruffin': { dosya: 'kruvasan-cikolatali' },
   'scone': { dosya: 'pogaca-sade' },
-  'scone-uzumlu': { dosya: 'pogaca-sade' },
-  'banana-bread': { dosya: 'kek' },
-  'limonlu-hashasli-kek': { dosya: 'kek' },
-  'findikli-kek-dilim': { dosya: 'kek' },
-  'elmali-tarcinli-kek': { dosya: 'kek' },
-  'brownie-beyaz-cikolatali': { dosya: 'brownie' },
-  'brownie-cevizli': { dosya: 'brownie' },
   'brownie-fit': { dosya: 'brownie' },
-  'tart-cikolatali': { dosya: 'meyveli-tart' },
   'tart-cilekli': { dosya: 'meyveli-tart' },
-  'tart-fistikli': { dosya: 'meyveli-tart' },
   'tart-frambuazli': { dosya: 'meyveli-tart' },
-  'tart-seftalili': { dosya: 'meyveli-tart' },
   'tart-portekiz': { dosya: 'meyveli-tart' },
   'tartolet': { dosya: 'meyveli-tart' },
   'ekler-fistikli': { dosya: 'ekler' },
@@ -614,38 +560,25 @@ export const YEMEK_GORSELLERI = {
   'paris-brest': { dosya: 'ekler' },
   'kunefe-kaymakli': { dosya: 'kunefe' },
   'kunefe-dondurmali': { dosya: 'kunefe' },
-  'kunefe-cikolatali': { dosya: 'kunefe' },
   'kunefe-hatay': { dosya: 'kunefe' },
   'kadayif-kunefe-kup': { dosya: 'kunefe' },
-  'waffle-sade': { dosya: 'waffle' },
-  'waffle-muzlu-cikolatali': { dosya: 'waffle' },
   'krep-muzlu': { dosya: 'krep' },
   'krep-meyveli': { dosya: 'krep' },
   'pankek-akcaagac': { dosya: 'kek' },
   'pankek-meyveli': { dosya: 'kek' },
   'pankek-cikolatali': { dosya: 'kek' },
   'pankek-protein': { dosya: 'kek' },
-  'kup-griye': { dosya: 'dondurma' },
   'sakizli-muhallebi': { dosya: 'muhallebi' },
   'fistikli-muhallebi': { dosya: 'muhallebi' },
-  'fistikli-kazandibi': { dosya: 'kazandibi' },
   'zerdeli-sutlac': { dosya: 'sutlac' },
   'soguk-baklava': { dosya: 'baklava' },
-  'cikolatali-baklava': { dosya: 'baklava' },
   'kis-baklavasi': { dosya: 'baklava' },
   'kaymakli-lokum': { dosya: 'lokum-fistikli' },
   'dondurma-vanilyali': { dosya: 'dondurma' },
-  'dondurma-cikolatali': { dosya: 'dondurma' },
   'dondurma-cilekli': { dosya: 'dondurma' },
-  'dondurma-fistikli': { dosya: 'dondurma' },
-  'dondurma-karamelli': { dosya: 'dondurma' },
-  'dondurma-findikli': { dosya: 'dondurma' },
-  'dondurma-limonlu': { dosya: 'dondurma' },
   'dondurma-sade': { dosya: 'dondurma' },
   'dondurma-kup': { dosya: 'dondurma' },
   'dondurma-kup-meyveli': { dosya: 'dondurma' },
-  'dondurma-kulah-top': { dosya: 'dondurma' },
-  'affogato-tatli': { dosya: 'dondurma' },
   'starbucks-tereyagli-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'starbucks-tereyagli-cikolatali-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'starbucks-yuvarlak-kruvasan': { dosya: 'kruvasan-cikolatali' },
@@ -656,69 +589,36 @@ export const YEMEK_GORSELLERI = {
   'starbucks-zeytinli-acma': { dosya: 'acma' },
   'starbucks-peynirli-simit': { dosya: 'simit' },
   'starbucks-misto-cookie': { dosya: 'cookie' },
-  'starbucks-fit-cookie': { dosya: 'cookie' },
   'starbucks-triple-chocolate-cookie': { dosya: 'cookie' },
   'starbucks-dolgulu-ucgen-kurabiye': { dosya: 'kurabiye' },
   'starbucks-mozaik-kek': { dosya: 'kek' },
-  'starbucks-vegan-havuclu-kek': { dosya: 'kek' },
-  'starbucks-elmali-kek': { dosya: 'kek' },
   'starbucks-tiramisu': { dosya: 'tiramisu' },
-  'starbucks-limonlu-cheesecake': { dosya: 'cheesecake' },
-  'starbucks-brownie-cheesecake': { dosya: 'cheesecake' },
-  'starbucks-ahududulu-cheesecake': { dosya: 'cheesecake' },
   'starbucks-visneli-kirintili-cheesecake': { dosya: 'cheesecake' },
-  'starbucks-balkabakli-cheesecake': { dosya: 'cheesecake' },
-  'starbucks-cilekli-cheesecake-cup': { dosya: 'cheesecake' },
-  'starbucks-seftalili-tart': { dosya: 'meyveli-tart' },
-  'starbucks-elmali-portekiz-tart': { dosya: 'meyveli-tart' },
   'starbucks-irmikli-portekiz-tart': { dosya: 'meyveli-tart' },
   'starbucks-dort-peynirli-tostie': { dosya: 'tost-karisik' },
   'kahve-dunyasi-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'kahve-dunyasi-cikolatali-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'kahve-dunyasi-peynirli-pogaca': { dosya: 'pogaca-sade' },
-  'kahve-dunyasi-findikli-dilim-kek': { dosya: 'kek' },
   'kahve-dunyasi-limonlu-kek': { dosya: 'kek' },
-  'kahve-dunyasi-havuclu-kek': { dosya: 'kek' },
-  'kahve-dunyasi-elmali-tarcinli-kek': { dosya: 'kek' },
-  'kahve-dunyasi-limonlu-cheesecake': { dosya: 'cheesecake' },
-  'kahve-dunyasi-frambuazli-cheesecake': { dosya: 'cheesecake' },
   'kahve-dunyasi-dolgulu-cookie': { dosya: 'cookie' },
   'kahve-dunyasi-bitter-dolgulu-cookie': { dosya: 'cookie' },
   'kahve-dunyasi-fit-brownie': { dosya: 'brownie' },
   'kahve-dunyasi-profiterol': { dosya: 'profiterol' },
-  'kahve-dunyasi-tavuklu-puf': { dosya: 'kurabiye' },
   'simit-sarayi-mozaik-pasta': { dosya: 'simit' },
   'simit-sarayi-latte-pasta': { dosya: 'simit' },
-  'simit-sarayi-frambuazli-cheesecake': { dosya: 'cheesecake' },
-  'simit-sarayi-lotuslu-cheesecake': { dosya: 'cheesecake' },
-  'simit-sarayi-kadayifli-cheesecake': { dosya: 'cheesecake' },
   'simit-sarayi-san-sebastian': { dosya: 'san-sebastian' },
   'simit-sarayi-tiramisu': { dosya: 'tiramisu' },
   'simit-sarayi-kartopu-pasta': { dosya: 'simit' },
-  'simit-sarayi-cikolatali-ekler': { dosya: 'ekler' },
-  'simit-sarayi-sade-cookie': { dosya: 'cookie' },
-  'simit-sarayi-kakaolu-cookie': { dosya: 'cookie' },
-  'simit-sarayi-portakalli-kurabiye': { dosya: 'simit' },
   'simit-sarayi-tereyagli-kruvasan': { dosya: 'kruvasan-cikolatali' },
-  'simit-sarayi-cilekli-kruvasan': { dosya: 'kruvasan-cikolatali' },
-  'simit-sarayi-havuclu-kek': { dosya: 'simit' },
   'simit-sarayi-mermer-kek': { dosya: 'simit' },
   'simit-sarayi-dereotlu-corek': { dosya: 'pogaca-sade' },
   'simit-sarayi-ay-coregi': { dosya: 'simit' },
-  'simit-sarayi-cikolatali-acma': { dosya: 'acma' },
   'simit-sarayi-puf-sandvic': { dosya: 'simit' },
-  'simit-sarayi-simit-arasi-peynir': { dosya: 'simit' },
-  'simit-sarayi-dort-peynirli-bagel': { dosya: 'simit' },
   'gloria-jeans-cikolatali-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'gloria-jeans-triple-chocolate-cookie': { dosya: 'cookie' },
-  'gloria-jeans-fistikli-panna-cotta': { dosya: 'panna-cotta' },
   'gloria-jeans-bask-cheesecake': { dosya: 'san-sebastian' },
-  'gloria-jeans-frambuazli-cheesecake': { dosya: 'cheesecake' },
-  'gloria-jeans-yaban-mersinli-cheesecake': { dosya: 'cheesecake' },
-  'gloria-jeans-mango-cheesecake': { dosya: 'cheesecake' },
   'gloria-jeans-tostie': { dosya: 'tost-karisik' },
   'caribou-cikolatali-muffin': { dosya: 'muffin-cikolatali' },
-  'caribou-cup-cake': { dosya: 'cupcake' },
   'caribou-marble-kek': { dosya: 'kek' },
   'caribou-tiramisu': { dosya: 'tiramisu' },
   'caribou-red-velvet-pasta': { dosya: 'red-velvet' },
@@ -728,24 +628,14 @@ export const YEMEK_GORSELLERI = {
   'caribou-zeytinli-acma': { dosya: 'acma' },
   'espressolab-peynir-dolgulu-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'espressolab-uc-cikolatali-kruvasan': { dosya: 'kruvasan-cikolatali' },
-  'espressolab-uzumlu-scone': { dosya: 'pogaca-sade' },
   'espressolab-levain-kuki': { dosya: 'cookie' },
-  'espressolab-kakaolu-levain-kuki': { dosya: 'cookie' },
-  'espressolab-fistikli-kuki': { dosya: 'cookie' },
-  'espressolab-limonlu-hashasli-kek': { dosya: 'kek' },
   'espressolab-mermer-kek': { dosya: 'kek' },
   'espressolab-cilekli-tart': { dosya: 'meyveli-tart' },
-  'espressolab-fistikli-tart': { dosya: 'meyveli-tart' },
   'espressolab-profiterol': { dosya: 'profiterol' },
   'espressolab-izmir-bombasi': { dosya: 'cookie' },
-  'espressolab-beyaz-cikolatali-brownie': { dosya: 'brownie' },
   'espressolab-cookie-brownie': { dosya: 'cookie' },
   'espressolab-philadelphia-cheesecake': { dosya: 'cheesecake' },
-  'espressolab-oreo-cheesecake': { dosya: 'cheesecake' },
-  'espressolab-rocher-cheesecake': { dosya: 'cheesecake' },
-  'espressolab-key-lime-cheesecake': { dosya: 'cheesecake' },
   'espressolab-paris-brest': { dosya: 'ekler' },
-  'mado-cevizli-baklava': { dosya: 'baklava' },
   'mado-kuru-baklava': { dosya: 'baklava' },
   'mado-kazandibi': { dosya: 'kazandibi' },
   'mado-cheesecake': { dosya: 'cheesecake' },
@@ -760,31 +650,20 @@ export const YEMEK_GORSELLERI = {
   'coffy-dereotlu-pogaca': { dosya: 'pogaca-sade' },
   'coffy-profiterollu-pasta': { dosya: 'profiterol' },
   'coffy-mozaik-kek': { dosya: 'kek' },
-  'coffy-kokinali-muffin': { dosya: 'muffin-cikolatali' },
   'coffy-yaban-mersinli-muffin': { dosya: 'muffin-yabanmersini' },
   'coffy-cikolatali-muffin': { dosya: 'muffin-cikolatali' },
   'coffy-tiramisu': { dosya: 'tiramisu' },
-  'coffy-frambuazli-cheesecake': { dosya: 'cheesecake' },
-  'coffy-limonlu-cheesecake': { dosya: 'cheesecake' },
   'coffy-cikolatali-cookie': { dosya: 'cookie' },
-  'coffy-cookie-cups': { dosya: 'cookie' },
   'arabica-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'arabica-cikolatali-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'arabica-jambonlu-kruvasan': { dosya: 'kruvasan-cikolatali' },
-  'arabica-cruffin': { dosya: 'kruvasan-cikolatali' },
-  'arabica-frambuazli-cheesecake': { dosya: 'cheesecake' },
-  'arabica-limonlu-cheesecake': { dosya: 'cheesecake' },
   'arabica-san-sebastian': { dosya: 'san-sebastian' },
   'arabica-red-velvet': { dosya: 'red-velvet' },
   'arabica-tiramisu': { dosya: 'tiramisu' },
-  'arabica-balli-havuclu-kek': { dosya: 'kek' },
-  'arabica-beyaz-cikolatali-brownie': { dosya: 'brownie' },
-  'arabica-visneli-brownie': { dosya: 'brownie' },
   'arabica-cookie-drop': { dosya: 'cookie' },
   'arabica-cookie-dark': { dosya: 'cookie' },
   'arabica-mini-panini': { dosya: 'tost-karisik' },
   'ozsut-kazandibi': { dosya: 'kazandibi' },
-  'ozsut-fistikli-kazandibi': { dosya: 'kazandibi' },
   'ozsut-firin-sutlac': { dosya: 'sutlac' },
   'ozsut-zerdeli-sutlac': { dosya: 'sutlac' },
   'ozsut-fistikli-muhallebi': { dosya: 'muhallebi' },
@@ -795,7 +674,6 @@ export const YEMEK_GORSELLERI = {
   'ozsut-asure': { dosya: 'asure' },
   'ozsut-rituelle': { dosya: 'ekler' },
   'ozsut-tiramisu': { dosya: 'tiramisu' },
-  'ozsut-vanilyali-cheesecake': { dosya: 'cheesecake' },
   'ozsut-brownie': { dosya: 'brownie' },
   'ozsut-parca-cikolatali-kurabiye': { dosya: 'kurabiye' },
   'ozsut-chocolate-trio-cookie': { dosya: 'cookie' },
@@ -814,14 +692,12 @@ export const YEMEK_GORSELLERI = {
   'saray-muhallebicisi-ekmek-kadayifi': { dosya: 'muhallebi' },
   'saray-muhallebicisi-kunefe': { dosya: 'kunefe' },
   'karakoy-gulluoglu-fistikli-baklava': { dosya: 'baklava' },
-  'karakoy-gulluoglu-cevizli-baklava': { dosya: 'baklava' },
   'karakoy-gulluoglu-kuru-baklava': { dosya: 'baklava' },
   'karakoy-gulluoglu-soguk-baklava': { dosya: 'baklava' },
   'karakoy-gulluoglu-havuc-dilimi': { dosya: 'baklava' },
   'karakoy-gulluoglu-sobiyet': { dosya: 'baklava' },
   'karakoy-gulluoglu-midye-baklava': { dosya: 'baklava' },
   'karakoy-gulluoglu-durum-sarma': { dosya: 'baklava' },
-  'karakoy-gulluoglu-cikolatali-baklava': { dosya: 'baklava' },
   'hafiz-mustafa-fistikli-baklava': { dosya: 'baklava' },
   'hafiz-mustafa-sobiyet': { dosya: 'baklava' },
   'hafiz-mustafa-fistikli-lokum': { dosya: 'lokum-fistikli' },
@@ -830,7 +706,6 @@ export const YEMEK_GORSELLERI = {
   'haci-bekir-gul-lokum': { dosya: 'lokum-fistikli' },
   'haci-bekir-fistikli-lokum': { dosya: 'lokum-fistikli' },
   'cemilzade-fistikli-lokum': { dosya: 'lokum-fistikli' },
-  'baylan-kup-griye': { dosya: 'dondurma' },
   'inci-profiterol': { dosya: 'profiterol' },
   'faruk-gulluoglu-fistikli-baklava': { dosya: 'baklava' },
   'faruk-gulluoglu-su-boregi': { dosya: 'su-boregi' },
@@ -838,10 +713,13 @@ export const YEMEK_GORSELLERI = {
   'smoothie-bowl': { dosya: 'smoothie-cilek-muz' },
   'smoothie-muz': { dosya: 'smoothie-cilek-muz' },
   'smoothie-yesil': { dosya: 'smoothie-cilek-muz' },
-  'kuru-dut': { dosya: 'kuru-erik' },
-  'kuru-kizilcik': { dosya: 'kuru-visne' },
   // 120/tatli-meyve son
 };
+
+// 1.20.1 ad ve görsel uyumu: adla uyan görseli olmayan için uyumsuz görsel kaldırıldı (docs/gorsel/EKSIK.md,
+// docs/ara-notlar/120-1-gorsel-uyum.md). "Her meyve fotoğraflı" ve "her hafif tarifin kapağı var" kuralları bunları bekler.
+export const GORSEL_BEKLEYEN = new Set(['kuru-elma', 'kuru-armut', 'kuru-seftali']);
+export const GORSEL_BEKLEYEN_TARIF = new Set(['sebzeli-omlet', 'suzme-kase', 'yumurtali-durum', 'tavuk-sote', 'tavuklu-bulgur', 'firin-somon', 'karnabahar-nohut', 'elmali-yogurt', 'leblebi-mandalina', 'humus-havuc', 'kefir-badem', 'cilekli-kefir', 'peynirli-ekmek', 'yumurta-salatalik', 'suzme-cevizli', 'kabak-tatlisi-az-sekerli', 'semizotu']);
 
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
 // (kullanıcı kararı 6 Aralık: benzer yemek, temsilî). Alt metin ve fotoğrafçı o dosyanınki.
@@ -854,7 +732,9 @@ export const yemekGorseli = (id) => {
   return { ...k, kapak: `img/yemek/${d}.webp`, kucuk: `img/yemek/k/${d}.webp` };
 };
 // Ayrıntı sayfası olan kayıtlar: her tarifli kaydın görsel kaydı da var (fotoğraf yoksa ileride yer tutucu; test denetler).
-export const AYRINTILI = new Set(Object.keys(YEMEK_GORSELLERI));
+// Yalnız tarif kapağı olan görsel kayıtları (katalogda yemek kaydı yok): ayrıntı sayfası açmaz
+const YALNIZ_TARIF = new Set(['yulaf-muzlu-cevizli']);
+export const AYRINTILI = new Set(Object.keys(YEMEK_GORSELLERI).filter((id) => !YALNIZ_TARIF.has(id)));
 
 // Hafif tariflerin kapakları (G3): tarifler.js id → fotoğraf anahtarı (img/yemek/<anahtar>.webp). Aynı yemeğin
 // fotoğrafı paylaşılır; tarif görünüşü fotoğraftan belirgin ayrılıyorsa temsili: true ("temsilî" etiketi).
@@ -869,9 +749,7 @@ export const TARIF_GORSELLERI = {
   'mercimek-corbasi': { foto: 'mercimek-corbasi' },
   kisir: { foto: 'kisir' },
   'kuru-fasulye': { foto: 'kuru-fasulye' },
-  'yulaf-lapasi': { foto: 'yulaf-lapasi', temsili: true }, // muzlu cevizli; fotoğraf çilekli
-  'tavuk-sote': { foto: 'tavuk-sote', temsili: true }, // mantarlı; fotoğrafta mantar yok
-  'humus-havuc': { foto: 'humus', temsili: true }, // havuç çubukları fotoğrafta yok
+  'yulaf-lapasi': { foto: 'yulaf-muzlu-cevizli' }, // muzlu cevizli (1.20.1)
   // parti 2
   'yesil-salata': { foto: 'mevsim-salata', temsili: true }, // limonlu yeşil salata
   'yesil-mercimek': { foto: 'yesil-mercimek-yemegi', temsili: true }, // bulgurlu
@@ -898,25 +776,19 @@ export const TARIF_GORSELLERI = {
   'ton-makarna': { foto: 'ton-balikli-salata', temsili: true }, // makarnalı
   // Eşlemesi unutulan 51 tarif (7 Aralık): fotoğraflar zaten uygulamada, yalnız bağlanmamıştı (boş tabak çizimi çıkıyordu)
   // Kahvaltı
-  'sebzeli-omlet': { foto: 'omlet-sade', temsili: true }, // ıspanaklı mantarlı
   'lorlu-tabak': { foto: 'lor-peyniri', temsili: true }, // tabakta lor, ekmek, sebze
   'klasik-hafif': { foto: 'haslanmis-yumurta', temsili: true }, // yumurta, peynir, ekmek, sebze
-  'suzme-kase': { foto: 'yulafli-kahvalti-kasesi', temsili: true }, // süzme yoğurt, çilek, yulaf
-  'ispanakli-yumurta': { foto: 'sahanda-yumurta', temsili: true }, // ıspanak yatağında
-  'yumurtali-durum': { foto: 'lavas', temsili: true }, // yumurtalı dürüm
+  'ispanakli-yumurta': { foto: 'ispanakli-yumurta' }, // ıspanak yatağında yumurta (1.20.1)
   'lavas-gozleme': { foto: 'gozleme-peynirli', temsili: true }, // lavaşla, ıspanaklı
   'cilbir-hafif': { foto: 'sahanda-yumurta', temsili: true }, // yoğurtlu, sarımsaklı
   // Ana yemek
   'firin-karniyarik': { foto: 'imam-bayildi', temsili: true }, // kıymalı
   'taze-fasulye': { foto: 'zeytinyagli-taze-fasulye' },
   'firin-kofte': { foto: 'izgara-kofte', temsili: true }, // fırında, sebzeyle
-  'tavuklu-bulgur': { foto: 'bulgur-pilavi', temsili: true }, // tavuklu
   'nohut-yemegi': { foto: 'nohut-yemegi' },
-  'firin-somon': { foto: 'somon-izgara', temsili: true }, // fırında, brokoliyle
   'levrek-bugulama': { foto: 'levrek-izgara', temsili: true }, // buğulama
   'kiymali-ispanak': { foto: 'ispanak-kiymali' },
   'zeytinyagli-pirasa': { foto: 'zeytinyagli-pirasa' },
-  'karnabahar-nohut': { foto: 'karnabahar', temsili: true }, // fırında, nohutlu
   'etli-turlu': { foto: 'turlu' },
   'yayla-corbasi': { foto: 'yayla-corbasi' },
   'barbunya-pilaki': { foto: 'barbunya' },
@@ -926,20 +798,11 @@ export const TARIF_GORSELLERI = {
   'tas-kebabi-hafif': { foto: 'tas-kebabi' },
   'musakka-firin': { foto: 'musakka' },
   // Ara öğün
-  'elmali-yogurt': { foto: 'yogurt-tam-yagli', temsili: true }, // elmalı, cevizli
-  'leblebi-mandalina': { foto: 'leblebi', temsili: true }, // yanında mandalina
-  'kefir-badem': { foto: 'kefir', temsili: true }, // yanında badem
-  'cilekli-kefir': { foto: 'kefir', temsili: true }, // çilekli smoothie
-  'peynirli-ekmek': { foto: 'tam-bugday-ekmek', temsili: true }, // peynirli, domatesli
-  'yumurta-salatalik': { foto: 'haslanmis-yumurta', temsili: true }, // yanında salatalık
-  'suzme-cevizli': { foto: 'yogurt-tam-yagli', temsili: true }, // süzme, ballı cevizli
-  'kabak-tatlisi-az-sekerli': { foto: 'balkabagi-cig', temsili: true }, // tatlısı; fotoğraf bal kabağı
   'firin-elma': { foto: 'elma', temsili: true }, // fırında, tarçınlı
   // Yanına
   'yan-ekmek': { foto: 'tam-bugday-ekmek' },
   'bulgur-pilavi': { foto: 'bulgur-pilavi' },
   'yogurt-kase': { foto: 'yogurt-tam-yagli' },
-  semizotu: { foto: 'cacik', temsili: true }, // yoğurtlu semizotu
   'yan-elma': { foto: 'elma' },
   'yan-mandalina': { foto: 'mandalina' },
   'yan-zeytin': { foto: 'yesil-zeytin' },

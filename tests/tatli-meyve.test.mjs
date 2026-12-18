@@ -16,7 +16,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 
 const { FOODS, EK3, KATEGORILER } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
-const { yemekGorseli } = await import('../js/yemekGorsel.js');
+const { yemekGorseli, GORSEL_BEKLEYEN } = await import('../js/yemekGorsel.js');
 const A = await import('../js/katalogAgac.js');
 
 test('EK3: kayıt sayısı, alanlar dolu, enerji tutarlı, kategori tanımlı', () => {
@@ -55,7 +55,7 @@ test('meyveler: her meyve kaydı fotoğraflı; taze meyvede adet küçük/orta/b
   const meyve = FOODS.filter((f) => f.kat === 'Meyve');
   assert.ok(meyve.length >= 70, `meyve ${meyve.length}`);
   for (const f of meyve) {
-    assert.ok(yemekGorseli(f.id)?.kapak, `${f.id}: görsel yok`);
+    assert.ok(yemekGorseli(f.id)?.kapak || GORSEL_BEKLEYEN.has(f.id), `${f.id}: görsel yok`); // 1.20.1: uyumsuz görsel kaldırıldı
     const adlar = f.por.map(([a]) => a).join(' | ');
     if (!/kuru|hurma|pestil|goji|salata|tabağı|medjool/i.test(`${f.id} ${f.ad}`)) assert.ok(/küçük|büyük|avuç|kase|salkım/.test(adlar), `${f.id}: ${adlar}`);
   }
