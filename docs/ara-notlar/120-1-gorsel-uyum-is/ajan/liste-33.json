@@ -1,0 +1,294 @@
+[
+ {
+  "tur": "g-firin-elma",
+  "ara": "baked apple with cinnamon",
+  "adlar": [
+   "Fırında tarçınlı elma"
+  ]
+ },
+ {
+  "tur": "zeytinyagli-kabak",
+  "ara": "Turkish zucchini with olive oil (kabak yemeği)",
+  "adlar": [
+   "Kabak yemeği (zeytinyağlı)"
+  ]
+ },
+ {
+  "tur": "cilekli-kefir",
+  "ara": "strawberry kefir smoothie",
+  "adlar": [
+   "Çilekli kefir smoothie"
+  ]
+ },
+ {
+  "tur": "tavuklu-bulgur",
+  "ara": "bulgur pilaf with chicken",
+  "adlar": [
+   "Tavuklu bulgur pilavı"
+  ],
+  "onceki": "Commons (bulgur pilavÄ±, bulgur pilaf chicken) ve Pexels (bulgur pilaf) arandÄ±; tavuk + bulgur gÃ¶steren adaylarda tabak kadrajdan taÅŸÄ±yor ya da arka planda marka (Coca-Cola, ayran) var. En yakÄ±n "
+ },
+ {
+  "tur": "yumurtali-durum",
+  "ara": "egg wrap / lavash wrap with egg",
+  "adlar": [
+   "Yumurtalı lavaş dürüm"
+  ],
+  "onceki": "Pexels'te 'egg wrap lavash' arandı; yalnızca etli/tavuklu dürüm ya da elde tutulan burrito var."
+ },
+ {
+  "tur": "e-buzlu-kahve",
+  "ara": "iced black coffee glass",
+  "adlar": [
+   "Buzlu americano (iced, sade)",
+   "Cold brew (soğuk demleme, sade)"
+  ]
+ },
+ {
+  "tur": "e-krem-santi",
+  "ara": "whipped cream bowl",
+  "adlar": [
+   "Krem şanti (kahve üstü)"
+  ]
+ },
+ {
+  "tur": "e-beyaz-cay",
+  "ara": "white tea cup",
+  "adlar": [
+   "Beyaz çay"
+  ]
+ },
+ {
+  "tur": "e-melisa-cayi",
+  "ara": "lemon balm tea",
+  "adlar": [
+   "Melisa çayı (oğul otu)"
+  ]
+ },
+ {
+  "tur": "e-oralet",
+  "ara": "orange powdered drink glass",
+  "adlar": [
+   "Oralet (toz meyve aromalı içecek, hazırlanmış)"
+  ]
+ },
+ {
+  "tur": "e-elma-suyu",
+  "ara": "",
+  "adlar": [
+   "Elma suyu (%100)"
+  ]
+ },
+ {
+  "tur": "e-adana-durum",
+  "ara": "adana kebab durum wrap",
+  "adlar": [
+   "Adana dürüm"
+  ]
+ },
+ {
+  "tur": "e-peynirli-sandvic",
+  "ara": "cheese sandwich",
+  "adlar": [
+   "Sandviç bisküvi (kremalı)",
+   "Starbucks mozzarella ve domatesli sandviç",
+   "Starbucks ton balıklı sandviç",
+   "Simit Sarayı kaşarlı domatesli sandviç",
+   "Espressolab mozzarella sandviç",
+   "Starbucks Ezine peynirli sandviç"
+  ]
+ },
+ {
+  "tur": "e-hindi-fume-sandvic",
+  "ara": "turkey sandwich",
+  "adlar": [
+   "Starbucks hindi füme ve peynirli sandviç",
+   "Kahve Dünyası hindi füme sandviç",
+   "Starbucks XL hindi füme jambonlu sandviç",
+   "Coffy hindi fümeli sıcak sandviç"
+  ]
+ },
+ {
+  "tur": "e-ali-nazik-kebap",
+  "ara": "",
+  "adlar": [
+   "Ali Nazik kebap"
+  ]
+ },
+ {
+  "tur": "e-cokertme-kebabi",
+  "ara": "",
+  "adlar": [
+   "Çökertme kebabı"
+  ]
+ },
+ {
+  "tur": "e-pad-thai",
+  "ara": "",
+  "adlar": [
+   "Pad thai (tavuklu)"
+  ]
+ },
+ {
+  "tur": "e-paella",
+  "ara": "",
+  "adlar": [
+   "Paella (deniz ürünlü)"
+  ]
+ },
+ {
+  "tur": "e-ciger-sis",
+  "ara": "liver shish kebab skewers",
+  "adlar": [
+   "Ciğer şiş (kuyruk yağlı)",
+   "Ciğer şiş porsiyon (lavaş, köz)"
+  ]
+ },
+ {
+  "tur": "e-sis-kofte",
+  "ara": "",
+  "adlar": [
+   "Şiş köfte"
+  ]
+ },
+ {
+  "tur": "e-tavuk-tikka-masala",
+  "ara": "",
+  "adlar": [
+   "Tavuk tikka masala"
+  ]
+ },
+ {
+  "tur": "e-mezgit-tava",
+  "ara": "",
+  "adlar": [
+   "Mezgit tava"
+  ]
+ },
+ {
+  "tur": "e-kuru-patlican-dolmasi",
+  "ara": "",
+  "adlar": [
+   "Kuru patlıcan dolması"
+  ]
+ },
+ {
+  "tur": "e-zeytinyagli-kereviz",
+  "ara": "",
+  "adlar": [
+   "Zeytinyağlı kereviz"
+  ]
+ },
+ {
+  "tur": "e-kadinbudu-kofte",
+  "ara": "",
+  "adlar": [
+   "Kadınbudu köfte"
+  ]
+ },
+ {
+  "tur": "e-orman-kebabi",
+  "ara": "",
+  "adlar": [
+   "Orman kebabı"
+  ]
+ },
+ {
+  "tur": "e-firin-makarna",
+  "ara": "",
+  "adlar": [
+   "Fırın makarna (beşamelli)"
+  ]
+ },
+ {
+  "tur": "e-perde-pilavi",
+  "ara": "",
+  "adlar": [
+   "Perde pilavı"
+  ]
+ },
+ {
+  "tur": "e-kabak-kizartmasi",
+  "ara": "",
+  "adlar": [
+   "Kabak kızartması"
+  ]
+ },
+ {
+  "tur": "e-zeytinyagli-taze-bakla",
+  "ara": "",
+  "adlar": [
+   "Zeytinyağlı taze bakla"
+  ]
+ },
+ {
+  "tur": "e-sebzeli-guvec",
+  "ara": "",
+  "adlar": [
+   "Sebzeli güveç"
+  ]
+ },
+ {
+  "tur": "e-kagit-kebabi",
+  "ara": "",
+  "adlar": [
+   "Kâğıt kebabı"
+  ]
+ },
+ {
+  "tur": "e-bal-kabagi-corbasi",
+  "ara": "",
+  "adlar": [
+   "Bal kabağı çorbası (kremalı)"
+  ]
+ },
+ {
+  "tur": "e-hazir-paket-corba",
+  "ara": "",
+  "adlar": [
+   "Hazır paket çorba (hazırlanmış)"
+  ]
+ },
+ {
+  "tur": "e-patatesli-yumurta",
+  "ara": "",
+  "adlar": [
+   "Patatesli yumurta"
+  ]
+ },
+ {
+  "tur": "e-pankek",
+  "ara": "",
+  "adlar": [
+   "Pankek (sade)"
+  ]
+ },
+ {
+  "tur": "e-orgu-peyniri",
+  "ara": "",
+  "adlar": [
+   "Örgü peyniri"
+  ]
+ },
+ {
+  "tur": "e-avokadolu-ekmek",
+  "ara": "",
+  "adlar": [
+   "Avokadolu ekmek (tam buğday)"
+  ]
+ },
+ {
+  "tur": "e-granolali-yogurt-kasesi",
+  "ara": "",
+  "adlar": [
+   "Granolalı yoğurt kasesi"
+  ]
+ },
+ {
+  "tur": "e-tahinli-corek",
+  "ara": "",
+  "adlar": [
+   "Tahinli çörek"
+  ]
+ }
+]

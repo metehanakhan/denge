@@ -26,3 +26,9 @@ Amaç: Bir besin uygulamasında her yemek kaydının görseli, adıyla birebir u
 ```
 Bulamazsan: `{"tur": "...", "bulundu": false, "neden": "kısa neden (ne arandı)"}`. Bir tür için en çok ~4 dakika harca; ilk uygun adayı al, bulamadığında geç. `ara` boşsa Türkçe adlardan kendin İngilizce arama terimi çıkar (Türk yemeklerinde Türkçe adla da Commons'ta ara).
 Kısa bir özetle bitir: bulunan / bulunamayan sayısı.
+
+## Ek (akşam turu, liste 31–34)
+- Birebir fotoğraf yoksa aynı yemek türünün adla ÇELİŞMEYEN genel fotoğrafı kabul edilir (ör. "Fındıklı pasta" için üstünde fındık görünmese de çelişen malzemesi olmayan kremalı pasta dilimi; "Pırasa çorbası" için yeşilimsi kremalı çorba). Bu durumda `not` alanına "genel" yaz. Çelişen malzeme (adda olmayan meyve, sos, et) görünüyorsa kabul etme.
+- `onceki` alanı varsa o tür daha önce denenip bulunamamıştır; nedenini oku, aynı yolu tekrarlama.
+- Bir tür için en çok 3 dakika. Commons'a istekleri sırayla at (paralel istek yok); 429 ya da "too busy" alırsan 30 saniye bekle. Bilgisayar yorgun: aynı anda tek indirme, büyük işlem yok.
+- `mod` "daire" ise daire yarıçapı kaynak genişliğinin en az %20'si olsun (küçük daire bulanık çıkar); değilse "nesne" seç.

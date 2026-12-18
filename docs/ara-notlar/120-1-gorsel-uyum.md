@@ -56,6 +56,42 @@ Ek: `ispanakli-yumurta` ve `ispanakli-yumurta-tava` katalog kayıtları da yeni 
 - `tasma-denetimi --hizli`: taşma yok (74 yer).
 - `duman-testi`: iki koşuda 23–25 madde geçti; düşen maddeler koşudan koşuya değişti (açılış süresi, K7, haftalık kontrol, hikâye kartları). Aynı test main'de (4b6e888b) de "haftalık kontrol" ve "hikâye kartları"nda düştü; makine başka oturumlarla yüklüydü. Ayrı ve tam denetimler (taşma, hikâye) temiz.
 
+## Nerede kaldık (19 Aralık akşam, kullanım hakkı nedeniyle durduruldu)
+
+**Sayılar:** katalogda görselsiz kayıt 523 (1411 kayıttan; dün 650, başta 714). Mebran'da görselsiz tarif 19 (219 tariften; başta 22). `tests/gorsel-tam.test.mjs` tavanları: katalog 523, Mebran 19, hafif tarif 15.
+
+**Bu akşam yapılan:**
+- 102 ajan bulgusu gözle denetlendi. 95'i bağlandı.
+- 4'ü reddedildi: kadayıflı cheesecake (fotoğraf künefe dilimi), kabak tatlısı, cezerye, acıbadem kurabiyesi.
+- 3'ü dekupede bozulduğu için çıkarıldı: humus tabağı, lavanta çayı, limonlu gazlı içecek.
+- `tools/urun-kayit.py` çift yazma hatası düzeldi: yalnız YEMEK_GORSELLERI'de blok dışında tutulanları atlıyor.
+- Tür eşlemesindeki karışıklıklar ayrıldı: "mate" kalıbı domatesli yemekleri çekiyordu; beyaz çikolatalı ve kremasız çeşitler çikolatalı ya da kremalı türlerden ayrıldı.
+
+**7 yanlış karttan durum:** Çılbır düzeldi. Kalan 6 kart:
+- Klasik kahvaltı (hafif)
+- Fırında İzmir köfte
+- Erişte
+- Patates yemeği (kıymalı)
+- Fırında tarçınlı elma
+- Islak hamburger
+
+**Ajanların aradığı türler:** `120-1-gorsel-uyum-is/kalan.json` 388 türü öncelik sırasıyla tutuyor. Sıra: yanlış kartlar, Mebran tarifleri, kahve ve çay, içecek, kebap ve ana yemek, ev yemekleri, çorba, kahvaltılık, ...; tatlı ve kek en sonda. İlk 160'ı liste 31–34'e bölündü (`ajan/liste-31..34.json`). Ajanlar yarıda durduruldu:
+
+| Liste | Sonuç yazılan tür | Bulunan |
+|---|---|---|
+| 31 | 17 | 13 |
+| 32 | 37 | 24 |
+| 33 | 15 | 12 |
+| 34 | 31 | 22 |
+
+Bu **71 bulgu gözle denetlenmedi ve bağlanmadı**; sonuç dosyaları `ajan/liste-31..34.sonuc.json`. Kaynak fotoğraflar yerelde `gorsel-kaynak/` altında (git dışında).
+
+**Devam adımı:**
+1. Liste 31–34 bulgularını paftayla gözle denetle (`denetle-pafta.py` mantığı: kaynak ve daire çizimi), uygunları tek sonuç dosyasında topla.
+2. `python entegre.py <iş> <liste no>`, sonra `python tools/urun-hazirla.py <id'ler>`. Çıktı paftasında dekupe kusuru varsa `"model": "birefnet-general-lite"` ile yeniden işle ya da çıkar. Sonra `python tools/urun-kayit.py`, `python uygula.py <iş>`, `node bekleyen.mjs`, `node tools/gorsel-uyum.mjs`.
+3. Test tavanlarını düşür, testleri koş, commit et.
+4. Liste 31–34'ün kalan türleri ve `kalan.json`'daki 228 tür (çoğu tatlı, kek, zincir sandviçi) için en çok 4 ajanla arama sürsün. Bulunamayanlar sonunda adla çelişmeyen temsilî görsele bağlanır.
+
 ## Görselsiz kalmasın: ara durum (18 Aralık öğle, iş yarıda bırakıldı)
 
 Kullanıcı kuralı: "resimsiz de kalmasın", "her ürün resimli olacak"; uygulamanın hiçbir yerinde yemek ya da tarif için harf kutusu görünmesin. Kullanıcı bilgisayarı yorduğu için işi öğlen durdurdu; akşam sürecek.
