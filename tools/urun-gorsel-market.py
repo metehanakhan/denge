@@ -9,7 +9,7 @@
 #   --sinir N: bu çalıştırmada en çok N görselsiz ürün işlenir (partiler hâlinde commit için; önceki işlenenler
 #   önbellekten gelir).
 #
-# Kaynak sırası: kayıt OFF görselliyse (off, off-benzer) dokunulmaz. Değilse Migros ürün görseli: market etiketi
+# Kaynak sırası: Migros'ta eşleşen ürünün stüdyo görseli varsa o (OFF görselinin yerine de geçer); yoksa OFF. Migros: market etiketi
 # kaydında kendi ürün kodu, OFF kaydında raf eşleşmesindeki ürün kodu (urun-kaynak/market/durumlar.json).
 # Migros: herkese açık kategori listeleri (robots.txt'e uygun, hesap/giriş yok, 1,5 sn arayla), görseller
 # images.migrosone.com'dan 0,3 sn arayla. Diğer marketler ve marka siteleri bu sürümde denenmedi.
@@ -18,7 +18,7 @@
 # içindeki beyaz korunur), kenar 1 px yumuşatılır. Dolgu beyaz ambalajın kenarına sızmışsa (ön plan doluluğu < 0,93)
 # o görselde saydamlaştırma kapatılır, beyaz zeminiyle kırpılır; ürün kutusuna kırpılır, en uzun kenar 160 px, ≤8 KB saydam WebP.
 # Zemini beyaz olmayan fotoğraflarda (kenarın %2'sinden azı beyaz) saydamlaştırma yapılmaz.
-import importlib.util, io, json, os, sys
+import importlib.util, io, json, os, re, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -33,6 +33,24 @@ GORSEL_ONBELLEK = os.path.join(ui.ONBELLEK, 'market-gorsel')
 KAYNAKLAR = os.path.join(KOK, 'tools', 'veri', 'gorsel-kaynaklari.md')
 GORSEL_ARA = 0.3
 LISANS_NOT = 'Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır'
+
+
+AD_ESIK = 0.67
+
+
+def _jetonlar(ad, marka):
+    k = lambda x: (x or '').replace('İ', 'i').replace('I', 'ı').lower()
+    s = k(ad)
+    for m in k(marka).split():
+        s = s.replace(m, ' ')
+    return {w for w in re.findall(r'[a-zçğıöşü]+', s)
+            if w not in {'g', 'gr', 'ml', 'l', 'lt', 'kg', 'cl', 'li', 'lı', 'lu', 'lü', 'x', 've', 'adet', 'paket'}}
+
+
+def ad_benzerligi(ad1, marka1, ad2, marka2):
+    """Marka ve gramaj atılmış ad jetonlarının Jaccard benzerliği."""
+    a, b = _jetonlar(ad1, marka1), _jetonlar(ad2, marka2)
+    return len(a & b) / max(1, len(a | b))
 
 
 def raf_gorselleri():
@@ -166,11 +184,21 @@ def main():
             u['lisans'] = {k: v for k, v in (u.get('lisans') or {}).items() if k != 'gorsel'} or None
     islenen = eklenen = 0
     saydam = {}
+    raf_ad = {d['sku']: d for d in durum}
     for u in U:
-        if u.get('gorsel'):
-            continue
-        sku = (u.get('marketKodu') or '').removeprefix('migros:') or off_sku.get(u.get('barkod'))
+        sku = (u.get('marketKodu') or '').removeprefix('migros:')
+        if not sku:
+            # OFF kaydının raf eşleşmesi ad ve kaloriyle kurulmuş (Migros barkod vermiyor); görsel yalnız adı çok
+            # yakınsa kullanılır, yoksa başka çeşidin görseli gösterilebilir (ör. "Form Kepekli" ↔ "Form Kakaolu").
+            sku = off_sku.get(u.get('barkod'))
+            d = raf_ad.get(sku)
+            if not d or ad_benzerligi(u['ad'], u['marka'], d['ad'], d['marka']) < AD_ESIK:
+                sku = None
         if not sku or sku not in raf:
+            continue
+        # OFF görselleri çoğunlukla elde/masada çekilmiş fotoğraflar; Migros'ta aynı ürünün stüdyo görseli varsa o
+        # yeğlenir (18 Aralık 2026, zeminsiz görsel kararı). Kalan OFF görselleri tools/zemin-sil.py ile kesilir.
+        if u.get('gorsel') and u.get('gorselKaynak') not in ('off', 'off-benzer'):
             continue
         if islenen >= sinir:
             break
