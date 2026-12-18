@@ -2789,3 +2789,45 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - 1.20 için "Neler yeni" (`js/surumNotlari.js`) notu yazılmadı; sürüm notu yoksa sessizce görüldü sayılır.
 - **ONAY BEKLİYOR** notlu tasarımlar (katalog, tatlı-meyve görselleri, hareket, widget, diyetisyen) bu dalda; yayın kararı
   koordinatörün.
+
+### 1.20.1: Kategoriler ve kapak görselleri baştan — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
+- **Kullanıcı:** "Resimlerle içerik örtüşmüyor; kategorize etmeyi ve resim uyuşmasını baştan geçirsin."
+- **Görsel dili (karar): zeminsiz nesne kümesi.**
+  - Her kapak 1-4 nesneden kurulu; nesneler aynı ölçekte (dolu alana göre), aynı yumuşak gölgeyle; kartı benzer oranda doldurur.
+  - Kaynak: uygulamada zaten bulunan lisanslı zeminsiz yemek fotoğrafları (Wikimedia Commons ve Pexels); yeni indirme yok.
+  - Üretici `tools/kategori-kapak.py`, çıktı `img/kategori/` (16 dosya, ~360 KB). Kaynak tablosu `docs/gorsel/KAYNAKLAR.md` "Kategori kapakları".
+  - İçerikle uyum:
+    - İçecekler: soda, kola, meyve suyu.
+    - Kahvaltılık: reçel, fındık kreması, zeytin.
+    - Tahıl ve bakliyat: makarna, pirinç, nohut, mercimek.
+    - Peynir ve salam: salam, sucuk, kaşar.
+    - Atıştırmalık: bisküvi, çikolata, cips.
+    - Sos ve konserve: zeytinyağı, ketçap, turşu.
+  - **Hazır yemek** için paketli yemek kabı fotoğrafı elimizde yok. Ton balığı, sigara böreği ve nugget kullanıldı; uygun bir kap fotoğrafı bulunursa değiştirilmeli.
+- **Sınıflama:**
+  - Dondurulmuş, Hazır yemek içinde alt raf oldu. Ekmek ve Dondurma kendi kutucuğunda. Izgara yine 16 kutucuk (4×4).
+  - **Sağlıklı artık süzgeç** (ızgarada yok; "Hazır listeler"de "Sağlıklı seçimler").
+    - Gerekçe: ürünler zaten birincil raflarında. Ayrı raf aynı ürünü iki yerde sayıyor ve Atıştırmalık ile çakışıyordu.
+  - Getir ve Yemeksepeti mantığıyla alt raf hapları:
+    - Atıştırmalık: Cips ve kraker, Çikolata ve gofret, Bisküvi ve kek, Kuruyemiş, Şekerleme, Bar.
+    - İçecekler: Su ve maden suyu, Gazlı, Meyve suyu, Kahve ve çay, Süt içecekleri, Enerji ve spor.
+    - Kahvaltılık: Reçel ve bal, Zeytin, Krem ve sürülebilir, Yumurta, Gevrek ve yulaf.
+    - Ekmek: Ekmek; Simit ve poğaça; Lavaş ve yufka; Galeta.
+    - Dondurma: Çubuk ve külah; Kap ve kutu.
+  - **Çakışma kuralları:**
+    - Süt ve yoğurt: yoğurt, kefir, süt, puding.
+    - Peynir: Peynir ve salam kutucuğunda.
+    - Kahvaltılık: sürülebilir, reçel, bal, zeytin, yumurta, gevrek.
+    - Ekmek: kendi kutucuğunda.
+- **Örneklem denetimi:**
+  - İlk tur: her kategoriden 30 rastgele ürün, 480 örnekte ~25 yanlış raf (%5), birkaç da yanlış alt raf.
+    - Örnekler: kahvaltılıkta helva ve sos; dondurmada "dondurmalı baklava"; tahılda gevrek ve ekmek; meyvede protein barı; konservede cips.
+  - Kurallarla düzeltildi.
+  - İkinci tur (farklı tohum, 12 kategoride 15'er ürün): 180 örnekte ~6 (%3). Bunlar da kurala eklendi.
+  - 6.045 kaydın hepsi geçerli bir rafta (test).
+- **Sayılar:**
+  - Kahvaltılık 525, Ekmek ve unlu 122, Ev yemekleri 218, Salata 61, Fast food 79, Hazır yemek 254, Atıştırmalık 2.008, Tatlılar 338.
+  - Dondurma 187, İçecekler 1.126, Süt ve yoğurt 211, Peynir ve salam 500, Meyve ve sebze 178, Tahıl ve bakliyat 415, Sos ve konserve 268, Kafe 341.
+  - Sağlıklı süzgeci 440 ürün.
+  - Sayılar etiketin altında.
+- **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,alt}-{412,360}-{gece,gun}.png`.

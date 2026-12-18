@@ -5234,3 +5234,5 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 }
 /* ==== /1.20 birleşim ==== */
 .bg-kapak > .foto-kaynak { right: 10px; bottom: 8px; } /* yuvarlak köşe (24 px) hapı kırpmasın */
+/* Kategori kapakları (1.20.1, tools/kategori-kapak.py): zeminsiz nesne kümesi, kendi gölgesiyle; büyütme yok, hafif iç boşluk */
+.kt-kutu-gorsel.kapak img { transform: none; padding: 4px; }

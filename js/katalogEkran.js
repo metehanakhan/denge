@@ -47,13 +47,13 @@ function gorselHtml(b, sinif) {
 // Ağaç henüz yoksa sayılar boş kalır (yükseklik aynı); hazır olunca yeniden çizilir
 export function izgaraHtml(ag = agacHazir() ? agacAl() : null) {
   const kutu = (u) => {
-    const t = FOODS.find((b) => b.id === u.temsil[0]);
+    // Kapak: lisanslı zeminsiz fotoğraflardan kurulmuş nesne kümesi (tools/kategori-kapak.py; tek görsel dili)
     const n = ag?.sayi.get(u.id);
     return `<button class="kt-kutu" data-kat-ac="${u.id}" aria-label="${esc(u.ad)}${n ? `, ${sayi(n)} ürün` : ''}">
-      ${t ? gorselHtml(t, 'kt-kutu-gorsel') : `<span class="kt-kutu-gorsel ikonlu">${ikon(u.ikon)}</span>`}
+      <span class="kt-kutu-gorsel kapak"><img src="img/kategori/${u.id}.webp" alt="" width="160" height="160" decoding="async"></span>
       <b>${esc(u.kisa || u.ad)}</b><span class="kt-sayi">${n ? sayi(n) : '&nbsp;'}</span></button>`;
   };
-  return `<p class="ye-baslik">Kategoriler</p><div class="kt-izgara">${A.UST.map(kutu).join('')}</div>`;
+  return `<p class="ye-baslik">Kategoriler</p><div class="kt-izgara">${A.UST.filter((u) => !u.ikincil).map(kutu).join('')}</div>`;
 }
 
 // "Bu öğüne uygun" şeridi ve hazır koleksiyonlar

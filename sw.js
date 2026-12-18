@@ -197,7 +197,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // 17 Aralık: markalı ürün fotoğrafları (img/urun/, 160 px, ~6 KB) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
-  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/urun/')) {
+  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/kategori/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);
