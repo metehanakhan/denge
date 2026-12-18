@@ -129,6 +129,8 @@ test('fotoğraf kaynağı: kod → ad (market görselleri dahil), ürün atfı l
   assert.match(h, /class="foto-kaynak"[^>]*aria-label="Fotoğraf kaynağı: Open Food Facts"/); assert.match(h, /data-foto-atif hidden/);
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.foto-kaynak \{ position: absolute; right: 4px; bottom: 4px;[^}]*font-size: \.5625rem;[^}]*opacity: \.6;/);
+  assert.match(css, /\.foto-kaynak \{ position: absolute; right: 4px; bottom: 4px;[^}]*font-size: 4px;[^}]*text-size-adjust: none;[^}]*white-space: nowrap;[^}]*opacity: \.6;/);
+  assert.match(css, /\.foto-atif \{[^}]*font-size: \.75rem/, 'tam atıf okunur boyutta');
+  assert.match(h, /title="Fotoğraf: Open Food Facts/);
   assert.match(readFileSync(new URL('../js/besinAyrinti.js', import.meta.url), 'utf8'), /data-foto-kaynak/);
 });

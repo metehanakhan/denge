@@ -178,7 +178,7 @@ export function urunGorselAtif(b, d = {}) {
 }
 // Fotoğrafın sağ alt köşesindeki kaynak hapı ve dokununca açılan tam atıf (ortak işaretleme; js/besinAyrinti.js de kullanır)
 export function kaynakHapi({ kisa, tam, lisans, url }) {
-  return `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(kisa)}">${esc(kisa)}</button>
+  return `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(kisa)}" title="${esc(tam)}${lisans ? `, ${esc(lisans)}` : ''}">${esc(kisa)}</button>
     <div class="foto-atif" data-foto-atif hidden><p>${esc(tam)}${lisans ? `, ${esc(lisans)}` : ''}</p>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Kaynağı aç</a>` : ''}</div>`;
 }
 export function kaynakDinle(kok) {
@@ -194,7 +194,7 @@ export function kaynakDinle(kok) {
 export async function buyukGorselAc(b, foto) {
   const [{ sayfaAc }, m] = await Promise.all([import('./ui.js'), detayYukle()]);
   const at = urunGorselAtif(b, m?.DETAY?.[b.id] || {});
-  const { sayfa } = sayfaAc({ baslik: b.ad, sinif: 'buyuk-gorsel', icerik: `<figure class="bg-kapak"><img src="${esc(foto)}" alt="${esc(b.ad)}" decoding="async">${kaynakHapi(at)}</figure>` });
+  const { sayfa } = sayfaAc({ baslik: b.ad, sinif: 'buyuk-gorsel', icerik: `<figure class="bg-kapak"><img src="${esc(foto)}" alt="${esc(b.ad)}. ${esc(at.tam)}" decoding="async">${kaynakHapi(at)}</figure>` });
   kaynakDinle(sayfa);
   return sayfa;
 }

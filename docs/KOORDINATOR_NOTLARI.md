@@ -2605,7 +2605,7 @@ ONAY BEKLİYOR notlu 119/* tasarımları kullanıcının yayın isteğiyle canl�
 
 ### 1.20.1: Fotoğraf kaynağı sağ altta — ONAY BEKLİYOR (18 Aralık; dal `claude/katalog-ogun`; push yok)
 - **Kullanıcı:** "Fotoğraf altına kaynak ismi yazılacak, en küçük puntoda, sağ altta."
-- **Görünüm:** Büyük görselin sağ alt köşesinde, 4 px içeride, 9 px (0,5625rem) tek satır, %60 saydam hap.
+- **Görünüm:** Büyük görselin sağ alt köşesinde, 4 px içeride, **4 px yazı (kullanıcının açık kararı; zor okunacağı söylendi)**, tek satır, %60 saydam hap. Android metin büyütmesi kapalı. Atıf, `title` ve `aria-label` değerlerinde ve dokununca açılan kutuda okunur boyutta (12 px).
   - Gece koyu, Gün açık zeminli; dokunma alanı görünümden geniş.
   - Dokununca tam atıf açılır: fotoğrafçı ya da yükleyici, lisans, "Kaynağı aç" bağlantısı (yemekte "Tüm fotoğraf kaynakları").
 - **Yemek ayrıntısı kapağı:** Eski soluk altyazının yerine "Wikimedia Commons, Ad Soyad" ya da "Pexels" yazılı hap.
