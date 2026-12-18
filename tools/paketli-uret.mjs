@@ -186,9 +186,37 @@ export function detayKaydi(u) {
   }
   return d;
 }
-export function detayYaz(yol, eslesme, tarih) {
+// Elle görsel seçimi (tools/veri/gorsel-secim.json, 18 Aralık kullanıcı: "el gözükmesin, tek ürün, masa gözükmesin"):
+// kayıt kimliği → img/urun/secim/<kimlik>.webp (tools/urun-secim.py) ya da gorsel null (kullanıcı fotoğrafı kaldırılır,
+// çizilmiş ambalaj kartı). Manifestin üstüne uygulanır; görsel penceresinin img/urun yeniden üretimi seçimi ezmez.
+export function secimOku(yol = 'tools/veri/gorsel-secim.json') { // yol: dosya yolu ya da URL
+  return existsSync(yol) ? JSON.parse(readFileSync(yol, 'utf8')).secim || {} : {};
+}
+export function secimUygula(sonuc, secim, gorselVar = (yol) => existsSync(yol)) {
+  let n = 0;
+  for (const x of sonuc) {
+    const s = secim[x.id];
+    if (!s) continue;
+    const yol = `img/urun/secim/${x.id}.webp`;
+    if (s.gorsel === null) { delete x.foto; n++; } else if (gorselVar(yol)) { x.foto = yol; n++; }
+  }
+  return n;
+}
+export function detayYaz(yol, eslesme, tarih, secim = {}) {
   const d = {};
   for (const [x, u] of eslesme) d[x.id] = detayKaydi(u);
+  // Seçilen görselin kaynağı (fotoğrafın sağ altındaki atıf): marka sitesi ya da market sayfası; OFF yükleyicisi ve lisansı düşer
+  for (const [id, s] of Object.entries(secim)) {
+    // Manifestte karşılığı olmayan eski kayıt (OFF aramasından, tools/paketli-hazirla.mjs): yalnız kaynak bilgisi
+    const e = { ...(d[id] || { kn: 'off' }) };
+    delete e.gk; delete e.gy; delete e.gs; delete e.gli;
+    if (s.gorsel !== null && s.kaynak) {
+      e.gk = s.kaynak;
+      const onek = KAYNAK_ONEK[s.kaynak];
+      if (/^https:\/\//.test(s.sayfa || '')) e.gs = onek && s.sayfa.startsWith(onek) ? s.sayfa.slice(onek.length - 1) : s.sayfa;
+    }
+    if (d[id] || e.gk) d[id] = e;
+  }
   const govde = Object.keys(d).sort().map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(d[id])},`).join('\n');
   writeFileSync(yol, `// Üretildi: tools/paketli-uret.mjs (elle düzenleme). Markalı ürünlerin içerik verisi, kayıt kimliğine göre; porsiyon sayfası
 // tembel yükler (js/urunIcerik.js). Kaynak: Open Food Facts katkıcıları (ODbL 1.0) ya da market etiketi. Alanlar paketli-uret.mjs'te.
@@ -230,9 +258,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const { sonuc, ret, guncel, yeni, eslesme } = birlestir(PAKETLI, m.urunler, { yalniz });
   // Manifestte karşılığı olmayan eski kayıtlarda üst grup kategoriden (takas ve gezinti aynı grupta kalsın)
   for (const x of sonuc) if (!x.gr && GRUP_KAT[x.kat]) x.gr = GRUP_KAT[x.kat];
+  const secim = secimOku();
+  const secilen = secimUygula(sonuc, secim);
   paketliYaz(CIKTI, sonuc);
   // İçerik verisi ve katkı sözlüğü paketli.js'in yanına
   const kl = dirname(resolve(CIKTI));
-  console.log(`içerik verisi ${detayYaz(join(kl, 'urunDetay.js'), eslesme, m.uretim)} ürün; katkı sözlüğü ${katkiYaz(join(kl, 'katkiSozlugu.js'), 'tools/veri/katki-sozlugu.json')} kayıt`);
+  console.log(`içerik verisi ${detayYaz(join(kl, 'urunDetay.js'), eslesme, m.uretim, secim)} ürün, elle görsel seçimi ${secilen} ürün; katkı sözlüğü ${katkiYaz(join(kl, 'katkiSozlugu.js'), 'tools/veri/katki-sozlugu.json')} kayıt`);
   console.log(`manifest ${m.urunler.length} ürün: ${guncel} güncellendi, ${yeni} eklendi; toplam ${sonuc.length}, fotoğraflı ${sonuc.filter((x) => x.foto).length}`, ret);
 }

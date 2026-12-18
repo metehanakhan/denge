@@ -3229,3 +3229,45 @@ Toplam 3223 görsel.
 | `img/urun/m46051849.webp` | Arslan | Manda Sütlü Çömlek Yoğurt | https://www.migros.com.tr/arslan-manda-sutlu-comlek-yogurt-1000-g-p-2beb209 | https://images.migrosone.com/sanalmarket/product/46051849/46051849_1-541546.jpg |
 | `img/urun/m46054061.webp` | Torku | %3 Yağlı Yoğurt | https://www.migros.com.tr/torku-3-yagli-yogurt-2-kg-p-2bebaad | https://images.migrosone.com/sanalmarket/product/46054061/46054061-b410e5.jpg |
 | `img/urun/m46054398.webp` | Kısmet | Kazandibi | https://www.migros.com.tr/kismet-kazandibi-400-g-p-2bebbfe | https://images.migrosone.com/sanalmarket/product/46054398/46054398-3a83b4.jpg |
+
+## Elle görsel seçimi (18 Aralık 2026, `tools/veri/gorsel-secim.json`, `img/urun/secim/`)
+Kullanıcı: "el gözükmesin, tek ürün gözüken, masa gözükmesin". Su ve maden suyu rafında elde ya da masada çekilmiş kullanıcı
+fotoğrafları, altılı paket ve beyaz zeminli görseller; markanın kendi sitesindeki tek şişe görseliyle (yoksa Migros tek şişe
+görseliyle) değiştirildi, zemini silindi (`tools/urun-secim.py`). Üretici ve market görselleri lisanslı değildir (17-18 Aralık
+kullanıcı kararı); talep hâlinde kaldırılır. Open Food Facts görseli CC BY-SA 3.0.
+
+| Görsel | Kaynak | Sayfa | Görsel adresi |
+|---|---|---|---|
+| `img/urun/secim/avoya-meyveli-cilek-gul-maden-suyu.webp` | Üretici | https://avoya.com.tr/urunlerimiz/meyveli/cilek-gul/ | https://avoya.com.tr/wp-content/uploads/2024/09/cilek-gul.webp |
+| `img/urun/secim/avoya-meyveli-elma-adacayi-maden-suyu.webp` | Üretici | https://avoya.com.tr/urunlerimiz/meyveli/elma-adacayi/ | https://avoya.com.tr/wp-content/uploads/2024/09/elma-adacayi.webp |
+| `img/urun/secim/avoya-meyveli-limon-limon-cicegi-maden-suyu.webp` | Üretici | https://avoya.com.tr/urunlerimiz/meyveli/limon-limon-cicegi/ | https://avoya.com.tr/wp-content/uploads/2024/09/limon-limon-cicegi.webp |
+| `img/urun/secim/avoya-sade-zengin-mineralli-dogal-maden-suyu.webp` | Üretici | https://avoya.com.tr/urunlerimiz/sade/avoya-sade-maden-suyu/ | https://avoya.com.tr/wp-content/uploads/2024/09/Avoya_Sade.webp |
+| (kaldırıldı) `avsar-mango-ananas-aromali-dogal-zengin-minerall` | — | yalnız elde ve masada kullanıcı fotoğrafı var; temiz görsel bulunamadı, çizilmiş ambalaj kartı | — |
+| (kaldırıldı) `avsar-tuzlu-erik-aromali-maden-suyu` | — | yalnız masada kullanıcı fotoğrafı var; temiz görsel bulunamadı, çizilmiş ambalaj kartı | — |
+| `img/urun/secim/damla-minera-elmali-maden-suyu-cam-sise.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/damla-minera | https://www.coca-cola.com/content/dam/onexp/tr/tr/product-images/damla-minera-elma_400x600.jpg |
+| `img/urun/secim/damla-minera-limonlu-maden-suyu-cam-sise.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/damla-minera | https://www.coca-cola.com/content/dam/onexp/tr/tr/product-images/damla-minera/tr_damla-minera-limon_750x750.jpg |
+| `img/urun/secim/damla-minera-minera-dogal-maden-suyu.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/damla-minera | https://www.coca-cola.com/content/dam/onexp/tr/tr/product-images/damla-minera-sade_400x600.jpg |
+| `img/urun/secim/damla-minera-mineralli-su.webp` | Üretici | https://www.coca-cola.com/tr/tr/brands/damla-minera | https://www.coca-cola.com/content/dam/onexp/tr/tr/product-images/damla-minera-sade_400x600.jpg |
+| `img/urun/secim/kinik-dogal-maden-suyu.webp` | Migros | https://www.migros.com.tr/kinik-maden-suyu-6-x-200-ml-p-7ab200 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |
+| `img/urun/secim/kizilay-dogal-maden-suyu-afyon.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/797b4af5-129e-4e47-825c-cff5cb6b85ad/afyonsade672x1140.jpeg |
+| `img/urun/secim/kizilay-dogal-maden-suyu-erzincan.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/c8c16bfd-55f6-491d-9d6a-5e63e75ba438/erzincansade672x1140.jpeg |
+| `img/urun/secim/kizilay-sade-maden-suyu-afyon.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/797b4af5-129e-4e47-825c-cff5cb6b85ad/afyonsade672x1140.jpeg |
+| `img/urun/secim/kizilay-karadut-ve-frenk-uzumu-aromali-dogal-mad.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/17ea420f-fae1-4448-a04a-5bc8eb356dee/karadut-frenk1.jpeg |
+| `img/urun/secim/kizilay-mineralli-su.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/1725dba0-0031-40f2-95dd-69a4b19891d6/337x572px06.jpeg |
+| `img/urun/secim/kizilay-plus-acai-cilek-aromali-maden-suyu.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/a5342fbe-3793-444f-a63d-e2eba1473e32/337x572px08.jpeg |
+| `img/urun/secim/kizilay-plus-karisik-meyve-aromali-maden-suyu.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/4f949d10-34e7-4835-88cd-ddaca7b1b3a5/337x572px12.jpeg |
+| `img/urun/secim/kizilay-seftali-mango-aromali-maden-suyu.webp` | Üretici | https://www.kizilaymadensuyu.com.tr/tr/maden-sularimiz | https://s3prdmop.kizilay.org.tr:4443/dms-canli/kizilaymadensuyu/mineralWater/tr/99fe9e68-f803-4496-9a6e-e973e7b3f9cf/KIZILAY-SEFTALI-MANGO-672X1140-PX.jpeg |
+| `img/urun/secim/saka-dogal-maden-suyu.webp` | Migros | https://www.migros.com.tr/saka-maden-suyu-200-ml-p-7aaee7 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |
+| `img/urun/secim/uludag-dogal-maden-suyu.webp` | Migros | https://www.migros.com.tr/uludag-dogal-maden-suyu-200-ml-p-7ab0b1 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |
+| `img/urun/secim/sirma-c-mango-ananas-aromali-mineralli-icecek.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/phbld3fh/01_sirmaflavored200_mango_hero_pack.png |
+| `img/urun/secim/sirma-c-elmali-dogal-maden-suyu.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/zf0ldddg/638588143117841157_01_sirmaflavored200_elma_hero_pack.png |
+| `img/urun/secim/sirma-dogal-zengin-mineralli-maden-suyu.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/w2fleb4u/01_sirmaplain200_hero_pack.png |
+| `img/urun/secim/sirma-maden-suyu.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/w2fleb4u/01_sirmaplain200_hero_pack.png |
+| `img/urun/secim/sirma-karadut-ve-frenk-uzumu-aromali-maden-suyu.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/5pfncwiy/01_sirmaflavored200_karadut_hero_pack.png |
+| `img/urun/secim/sirma-karadut-frenk-uzumu-aromali-dogal-zengin-m.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/5pfncwiy/01_sirmaflavored200_karadut_hero_pack.png |
+| `img/urun/secim/sirma-limon-aromali-c-vitaminli-maden-suyu.webp` | Üretici | https://www.sirma.com.tr/urunler/maden-suyu-ailesi | https://www.sirma.com.tr/media/kdzh0tib/01_sirmaflavored200_limon_hero_pack.png |
+| `img/urun/secim/avoya-blend-greyfurt-portakal-meyveli-maden-suyu.webp` | Üretici | https://avoya.com.tr/urunlerimiz/blend/avoya-blend-greyfurt/ | https://avoya.com.tr/wp-content/uploads/2024/09/avoya-blend-greyfurt.webp |
+| `img/urun/secim/avoya-blend-hibiskus-meyveli-maden-suyu.webp` | Üretici | https://avoya.com.tr/urunlerimiz/blend/avoya-blend-hibiskus/ | https://avoya.com.tr/wp-content/uploads/2024/09/AVOYA_Blend_Hibiskus.webp |
+| `img/urun/secim/akmina-dogal-zengin-mineralli-maden-suyu.webp` | Open Food Facts | https://world.openfoodfacts.org/product/8693593002234 | https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/869/359/300/2234/6.jpg |
+| `img/urun/secim/suppy-focus-mango-seftali-aromali-vitaminli-mine.webp` | Migros | https://www.migros.com.tr/suppy-focus-mango-seftali-aromali-vitaminli-mineralli-icecek-414-ml-p-7b0075 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |
+| `img/urun/secim/suppy-reload-limon-lime-aromali-vitamin-minerall.webp` | Migros | https://www.migros.com.tr/suppy-reload-limon-lime-aromali-vitamin-mineralli-icecek-414-ml-p-7b0074 | images.migrosone.com (Migros kategori listesi, urun-kaynak/market önbelleği) |

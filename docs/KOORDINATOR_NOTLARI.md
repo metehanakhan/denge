@@ -2860,3 +2860,20 @@ Belge: `docs/DIYETISYEN_DENETIMI.md`. Önce ve sonra görüntüleri iki temada (
   - Gerekçe: Ürüne dokununca açılan sayfa besin değerini ve içeriği zaten gösteriyor; eklemeden kapatılabiliyor.
   - Daha'ya ikinci bir kapı aynı yere götürürdü.
 - **Görüntüler:** `docs/tasarim/onay/kategori-{izgara,urun,urunalt,arama}-{412,360}-{gece,gun}.png`.
+
+### 1.20.1: Su ve maden suyu görselleri elle seçildi (18 Aralık; kullanıcı doğrudan bu oturuma yazdı)
+- **Kullanıcı:** "şu sodaların resimlerini doğru seç el gözükmesin tek ürün görüken rezimler masa gözüküyor gözükmesin düzgün işçilik yap"
+- **Değişen 33 görsel:** elde ya da masada çekilmiş kullanıcı fotoğrafları, altılı paketler ve beyaz zeminliler.
+  - Önce markanın kendi sitesindeki tek şişe görseli kullanıldı: Avoya 6, Sırma 7, Kızılay 8, Damla 4.
+  - Markada yoksa Migros tek şişe görseli: Saka, Uludağ, Suppy ×2.
+  - Akmina: Open Food Facts'in beyaz zeminli ön yüz görseli.
+  - Hepsi zeminsiz, 320 px; iki temada tek tek denetlendi.
+- **Çakışma olmasın diye ayrı tutuldu:**
+  - Görseller `img/urun/secim/` altında, eşleme `tools/veri/gorsel-secim.json`'da (kayıt kimliği → görsel).
+  - `tools/paketli-uret.mjs` eşlemeyi manifestin üstüne uygular. Görsel penceresinin `img/urun` yeniden üretimi seçimi ezmez.
+  - Üretim aracı: `tools/urun-secim.py`.
+  - Kaynaklar `tools/veri/gorsel-kaynaklari.md` sonunda; atıf "Üretici (üreticinin ürün görseli)".
+- **Temiz görsel bulunamayanlar:**
+  - Avşar ×2: Open Food Facts'te yalnız elde ve masada fotoğraf var, marka sitesinde ürün yok. Fotoğraf kaldırıldı, çizilmiş ambalaj kartı görünüyor.
+  - Yalnız paket görseli olanlar (tek şişe hiçbir yerde yok): Kınık (marka sitesi kapalı), Perrier, Sırma koruk, Migros'un kendi markası ×3. Paket görseli kaldı.
+- **Kapsam:** Gazlı raf (162 ürün) ve öbür içecek rafları elden geçmedi. Aynı sorun orada da var; aynı araçla yapılabilir.
