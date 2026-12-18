@@ -9,6 +9,39 @@ Son tamamlanmış parti commit'i: **8e91f488** (kurugida), 18 Aralık 02:41. Bu 
 - Migros kontrol listesi 5965 raf ürünü, kapsam %81.8 (4882 değerli).
 - Grup: Atıştırmalık 1926, İçecek 620, Tahıl ve kuru gıda 590, Kahvaltılık 414, Peynir ve şarküteri 413, Kahve ve çay 303, Süt ürünleri 285, Hazır yemek 260, Konserve ve turşu 210, Dondurma ve tatlı 192.
 
+## Zeminsiz görsel turu (18 Aralık, YARIM — kullanıcı kararıyla durduruldu, akşam devam)
+
+Kullanıcı kararları: bütün ürün görselleri zeminsiz (rembg), 320 px kare, alfa kanallı WebP, kalite ~82, ≤ ~24 KB;
+"el gözükmesin, tek ürün, masa gözükmesin"; yanlış görsel görselsizden kötüdür.
+
+Durum (manifest `ozet.zemin`):
+- 5045 görselli üründen **645'i 320 px zeminsiz**, **4400'ü hâlâ eski 160 px**. Her dosya ya eski ya yeni hâlinde;
+  manifest yolları değişmedi, yetim/eksik yok, `gorselBoyut` dosyadan güncellendi. img/urun toplamı 29,1 MB.
+- Migros raf eşleşmesine ad denetimi eklendi (`tools/urun-gorsel-market.py`, ad benzerliği ≥ 0,67): Migros barkod
+  vermediği için eşleşme ad+kaloriyle kurulmuştu, 297 eşleşme reddedildi (ör. "Kefirim" ↔ Altınkılıç Kefir). Kaynak
+  dağılımı: Migros 3849, OFF 1191, off-benzer 5; görselsiz 164.
+- Görselsiz 164 ürün için `tools/urun-gorsel-bul.py` (Migros/Macrocenter/ŞOK site haritaları) 114 doğru görsel buldu,
+  hepsi paftada gözle doğrulandı; ad denetiminde görselsiz kalan 49 üründen 33'ü bulundu. Bulunanlar
+  `tools/veri/gorsel-bul.json`'da; **manifeste henüz işlenmedi** (`--uygula` adımı). Bulunamayanların ürün ürün nedeni
+  aynı dosyada (Président ve Mlife marketlerde yok; Jovia %100 yerine %85; gouda sade yerine füme; Coca-Cola/Uludağ
+  gramajı farklı; 8 aday çeşit tutmadığı için elle reddedildi, gerekçeler araçta `RED`).
+- Yemek kapakları: 302 kapak tarandı, masası görünen tek kapak sütlaçtı, düzeltildi (52f34f3f, `tools/yemek-serit.py`).
+- Deneme paftası: `docs/tasarim/onay/zeminsiz-kalite-{gece,gun}.png` (12 ürün, önce/sonra); koordinatör onayladı.
+
+Kaldığı yerden devam (depo kökünden, sırayla; kesimler `urun-kaynak/kesim/` önbelleğinde, tekrar kesilmez):
+1. `python tools/zemin-sil.py --urun` — isnet ekran kartında (DirectML), görsel başına ~3-5 sn; kalan ~4400 görsel
+   ≈ 4-5 saat. İlk birkaç dakika önbellektekileri yeniden kodlar, sonra kesmeye geçer.
+2. `python tools/urun-gorsel-bul.py --uygula` ardından yine `python tools/zemin-sil.py --urun` (bulunan 114 görsel).
+3. `python tools/zemin-sil.py --urun --yedek` — isnet'in geçemediklerini birefnet ile (işlemcide ~80 sn/görsel).
+4. Denetim: her görsel 320×320, alfa, dört köşe saydam, ≤ 24 KB, yetim/eksik yok. Sonra kullanıcının yeni kuralı:
+   elde tutulan, masa/raf yüzeyi görünen, çoklu paket ya da birden çok ürün gösteren görselleri işaretle (ten rengi
+   bölgesi, alttaki yatay yüzey, maskede birden çok ayrık nesne), gözle doğrula; bunlara Migros/marka/OFF'tan tek
+   ürün görseli bul, yoksa ambalaj kartı kalsın.
+- `img/urun/secim/` (katalog penceresinin elle seçtikleri, `tools/veri/gorsel-secim.json`) klasörüne dokunulmaz;
+  içecek rafları katalog penceresinde elle seçiliyor.
+- Not: `tools/urun-gorsel-market.py` yeniden çalıştırılırsa `gorsel-kaynaklari.md`'yi baştan yazar; ardından
+  `tools/urun-gorsel-bul.py --uygula` da çalıştırılmalı.
+
 ## Market görseli turu (18 Aralık, kullanıcı onayı bu oturumda)
 - Son commit b31d7c3f (parti 4000). 5209 ürünün 5094'i görselli: OFF 1615, off-benzer 256, Migros 3223. Görselsiz 115 (market-etiketi 88, off 27): Migros'ta da görseli ya da raf eşleşmesi yok; uygulama çizilmiş ambalaj kartı gösterir.
 - `tools/urun-gorsel-market.py`: Migros ürün görseli, beyaz zemin kenardan dolguyla saydam, 160 px, ≤8 KB WebP. Her görselin kaynağı manifestte (`gorselKaynak`, `gorselSayfa`, `gorselUrl`) ve `tools/veri/gorsel-kaynaklari.md`'de; şikâyette tek tek kaldırılır. Diğer marketler ve marka siteleri denenmedi.
