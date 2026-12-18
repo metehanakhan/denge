@@ -707,6 +707,7 @@ def main():
         if i % 100 == 0:
             print(f'  {i}/{len(raf)} {Counter(d["durum"] for d in durumlar)}', flush=True)
 
+    kaydet(os.path.join(MARKET_ONBELLEK, 'durumlar.json'), durumlar)   # urun-gorsel-market.py raf ↔ OFF eşlemesi
     print('4/5 katalog barkodları', flush=True)
     kat_var, kat_yok, kat_neden = katalog_ekle(katalog_barkodlari(), urunler, barkod_dizin, ad_anahtarlari)
     print(f'  katalog: {len(kat_var)} görselli, {len(kat_yok)} görselsiz {dict(kat_neden)}', flush=True)
