@@ -5411,3 +5411,29 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .hz-kart[aria-pressed="true"]::after { content: ''; position: absolute; top: -7px; right: -5px; width: 18px; height: 18px; border-radius: 50%;
   background: var(--metin) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
 :root:not([data-tema="acik"]) .hz-kart[aria-pressed="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* ==== 1202/hatirlatma ==== */
+/* Y-15: satır başına ad, saat ve anahtar; açıklama altta tek satır */
+.ht-liste { display: grid; }
+.ht-satir { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--b-3); }
+.ht-satir > b { font-weight: 650; color: var(--metin-guclu); }
+.ht-satir > .ht-genis { grid-column: 1 / 3; }
+.ht-satir > .anahtar-dugme { grid-column: 3; }
+.ht-satir > .anahtar-dugme::before { content: ''; position: absolute; inset: -7px 0; } /* dokunma alanı 44 px */
+.ht-satir > .saat-24 { width: 5em; min-height: var(--dokun); padding: 0; text-align: center; background-image: none; }
+.ht-satir > .ht-alt, .ht-satir > .ht-su, .ht-satir > .saat-ipucu.goster { grid-column: 1 / -1; }
+.ht-satir > .ht-alt { margin: 2px 0 0; font-size: var(--y-12); color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ht-alt:has(button) { overflow: visible; }
+.ht-alt .hikaye-bag { min-height: 0; font-size: inherit; }
+.ht-satir > .ht-su { margin-top: var(--b-2); }
+/* Parolalı yedek: isteğe bağlı parola alanı (Yedek al) ve parola sorma (geri yükleme) */
+.ps-kutu > summary, .hk-kaynak > summary { display: flex; align-items: center; gap: var(--b-2); min-height: var(--dokun); cursor: pointer; font-size: var(--y-14); font-weight: 650; color: var(--metin-guclu); list-style: none; }
+.ps-kutu > summary::-webkit-details-marker, .hk-kaynak > summary::-webkit-details-marker { display: none; }
+.ps-kutu .ps-ok, .hk-kaynak .ps-ok { transition: transform var(--gecis); }
+.ps-kutu[open] .ps-ok, .hk-kaynak[open] .ps-ok { transform: rotate(90deg); }
+.ps-kutu > .yigin { padding: var(--b-2) 0 var(--b-3); }
+.ps-hata { margin: 0; font-size: var(--y-14); font-weight: 600; color: var(--uyari); }
+/* Y-18: Hakkında › Hesap kaynakları (katlanır liste) */
+.hk-kaynak ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--b-3); }
+.hk-kaynak li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding: var(--b-2) 0; font-size: var(--y-12); line-height: 1.4; border-top: 1px solid rgb(var(--k-cizgi) / .45); }
+.hk-kaynak li b { font-weight: 650; color: var(--metin-guclu); }
+.hk-kaynak li span { color: var(--metin-2); }

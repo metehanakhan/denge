@@ -387,8 +387,8 @@ export function render(kok) {
     const f = e.target.files[0];
     if (!f) return;
     try {
-      const metin = await f.text();
-      JSON.parse(metin);
+      const metin = await (await import('../sayfalar.js')).yedekDosyasiOku(await f.text());
+      if (metin == null) { e.target.value = ''; return; }
       if (!(await onayla('Yedekteki veriler bu telefona yüklenecek.', { baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle' }))) return;
       store.iceAktar(metin);
       try { localStorage.removeItem(TASLAK); } catch { /* yok */ }

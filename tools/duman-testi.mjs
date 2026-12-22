@@ -136,6 +136,8 @@ await adim('Haftalık menü: otomatik doldur → 7 gün → alışveriş listesi
 await adim('Yedek al (dosya iner)', async () => {
   await git('/#/daha');
   await js(`(await import('/js/sayfalar.js')).yedekAl();`);
+  for (let i = 0; i < 30 && !(await js(`return !!document.querySelector('.sayfa [data-al]')`)); i++) await bekle(100);
+  await tikla('.sayfa [data-al]'); // 1.20.2: her yedekte pencere (parola isteğe bağlı); boş parolayla düz JSON iner
   for (let i = 0; i < 75 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
   dogrula(yedekDosyasi, 'yedek dosyası inmedi');
   const y = JSON.parse(await readFile(join(indirme, yedekDosyasi), 'utf8'));

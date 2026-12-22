@@ -147,6 +147,7 @@ const DOSYALAR = [
   './js/fotoEkran.js',
   './privacypolicy.html',
   './js/sayfalar.js',
+  './js/yedekSifre.js', // 1.20.2: parolalı yedek
   './js/yemekSec.js',
   './js/katalogEkran.js',
   './js/ambalaj.js',
