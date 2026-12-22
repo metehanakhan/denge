@@ -19,6 +19,7 @@ const EKRANLAR = [
   { id: 'hatirlatma-ogren', once: OGREN, ac: tikla('[data-e="hatirlatma"]'), sonra: `document.querySelector('.sayfa [data-kaydet]').scrollIntoView();` },
   { id: 'yedek-parola', ac: `(await import('/js/sayfalar.js')).yedekAl();`, sonra: `document.querySelector('.ps-kutu').open = true; document.querySelector('#ps-1').value = 'ornek parola'; document.querySelector('#ps-2').value = 'ornek'; ${tikla('.sayfa [data-al]')}` },
   { id: 'parola-sor', ac: SOR },
+  { id: 'foto-kaynaklari', ac: `await (await import('/js/yemekGorsel.js')).fotoKaynaklariAc();` },
   { id: 'hakkinda', ac: tikla('[data-e="hakkinda"]'), sonra: `const d = document.querySelector('.hk-kaynak'); d.open = true; d.scrollIntoView({ block: 'center' });` },
 ];
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });

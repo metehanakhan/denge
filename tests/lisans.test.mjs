@@ -26,7 +26,7 @@ test('lisans: img/urun altındaki her dosyanın kaynağı ve izinli lisansı var
 
 test('lisans: her görselin kaydı izinli; market, marka ya da bilinmeyen kaynak yok; dosya yerinde (yalnız icecek-* bekleyebilir)', (t) => {
   const kaynaklar = oku('docs/gorsel/KAYNAKLAR.md');
-  const kullanilan = new Set([...Object.values(S.turler).map((x) => x.gorsel).filter(Boolean), ...Object.keys(URETIM)]);
+  const kullanilan = new Set([...Object.values(S.turler).map((x) => x.gorsel).filter(Boolean), ...Object.keys(URETIM), ...Object.values(JSON.parse(oku('tools/veri/urun-ozel.json')).urunler)]);
   const bekleyen = [];
   for (const [ad, g] of Object.entries(S.gorseller)) {
     assert.ok(IZINLI.includes(g.lisans), `${ad}: lisans ${g.lisans}`);

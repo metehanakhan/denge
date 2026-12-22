@@ -72,7 +72,18 @@ test('üretilen katalog: gt eşleyicinin sonucu ve kayıtlı bir görsel; bütü
 
 test('eksik listesi: görseli olmayan ve ürünü olan her tür docs/gorsel/EKSIK_URUN.md içinde', () => {
   const { sonuc, eslesme } = birlestir(PAKETLI, M.urunler);
-  const tur = new Set(turle(sonuc, eslesme, S).values());
+  const t = turle(sonuc, eslesme, S);
+  const gorselsiz = new Set(sonuc.filter((x) => !x.gt).map((x) => t.get(x.id))); // ürüne özel görsel (urun-ozel.json) alan listeden çıkar
+  const tur = new Set(t.values());
   const d = readFileSync(new URL('docs/gorsel/EKSIK_URUN.md', kok), 'utf8');
-  for (const k of tur) if (k !== 'belirsiz') assert.equal(d.includes(`(\`${k}\`)`), !S.turler[k].gorsel, `${k} (node tools/paketli-uret.mjs --eksik-yaz)`);
+  for (const k of tur) if (k !== 'belirsiz') assert.equal(d.includes(`(\`${k}\`)`), !S.turler[k].gorsel && gorselsiz.has(k), `${k} (node tools/paketli-uret.mjs --eksik-yaz)`);
+});
+
+test('ürüne özel görsel (tools/veri/urun-ozel.json): kayıt ürünlerde var, görseli kendi türünden değil, görsel sözlükte', () => {
+  const ozel = JSON.parse(readFileSync(new URL('tools/veri/urun-ozel.json', kok), 'utf8')).urunler;
+  const by = new Map(PAKETLI.map((x) => [x.id, x]));
+  for (const [id, g] of Object.entries(ozel)) {
+    assert.ok(S.gorseller[g], `${id}: ${g} sözlükte yok`);
+    assert.equal(by.get(id)?.gt, g, `${id}: ürün yok ya da artık türünden görsel alıyor (kaydı sil)`);
+  }
 });
