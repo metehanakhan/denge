@@ -1,0 +1,2 @@
+# .github/workflows/cizim.yml bunu okur: betik ve türler
+icecek mocha-frappe
