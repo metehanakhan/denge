@@ -94,7 +94,9 @@ export function kiloTrendGrafigi({ tartilar = [], trend = [], koridor = null, yA
   N.forEach((p, i) => { s += `<circle class="ilg-tarti" data-i="${i}" cx="${f1(x(p.t))}" cy="${f1(y(p.y))}" r="${r}" style="--i:${Math.min(i, 40)}"/>`; });
   if (TP.length >= 2) s += `<path class="ilg-trend" pathLength="1" d="${sirt(TP)}"/>`;
   s += '</g>';
-  for (const v of e.isaretler) if (Math.abs(y(v) - hapY) > 20) s += `<text class="ilg-y" x="${W - 12}" y="${f1(y(v) + 4)}" text-anchor="end">${esc(sayiYaz(v, e.adim < 1 ? 1 : 0))}</text>`;
+  // Sırtın düz ucuna denk gelen yazı çizginin üstüne çıkar
+  const sirtY = TP.length >= 2 ? TP.at(-1)[1] : -99, yazY = (v) => (Math.abs(y(v) - sirtY) < 9 ? sirtY - 8 : y(v) + 4);
+  for (const v of e.isaretler) if (Math.abs(yazY(v) - 4 - hapY) > 20) s += `<text class="ilg-y" x="${W - 12}" y="${f1(yazY(v))}" text-anchor="end">${esc(sayiYaz(v, e.adim < 1 ? 1 : 0))}</text>`;
   if (hedefVar) {
     const hy = y(hedef), yukari = hy - 6 > ust + 8;
     s += `<text class="ilg-hedef-yazi" x="${KENAR}" y="${f1(yukari ? hy - 6 : hy + 14)}">Hedef ${esc(sayiYaz(hedef, 1))} kg</text>`;

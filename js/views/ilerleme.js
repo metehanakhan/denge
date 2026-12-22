@@ -206,8 +206,8 @@ export function render(kok) {
       <div class="gok" data-gok="kalori">
         <h2 class="g-ad sr-only">Kalori</h2>
         <div class="sh-bas">
-          <p class="sh-soz"><b data-g-deger>${kalOrt != null ? sayi(kalOrt) : '—'}<small>kcal</small></b></p>
-          <div class="sh-alt"><span data-g-alt>${kalGun.length ? `${kalGun.length} günün ortalaması` : 'günlük ort.'}</span></div>
+          ${kalOrt == null ? '<p class="sh-soz yazi"><b>Henüz kayıt yok</b></p>' : `<p class="sh-soz"><b data-g-deger>${sayi(kalOrt)}<small>kcal</small></b></p>
+          <div class="sh-alt"><span data-g-alt>${kalGun.length} günün ortalaması</span></div>`}
           <div class="sh-ek"><span>${kayit ? `Harcaman <b>≈${sayi(pl.hedef)} kcal</b>` : kalIlkHafta ? `Hedef 2. haftada (≈${sayi(pl.hedef)})` : `Hedef <b>${sayi(pl.hedef)} kcal</b>`}</span></div>
         </div>
         <div class="g-cizim" data-kalori-grafik></div>
