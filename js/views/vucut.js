@@ -1,10 +1,10 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
 import { simgeKutusu } from '../simgeler.js';
-import { store, anahtar } from '../store.js';
+import { store, anahtar, gunEkle } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
-import { anlatDugmesi, ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
-import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
+import { anlatDugmesi, ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit } from '../ui.js';
+import { bolgeCizgi, miniBolge, grafikYerlestir, monotonYol } from '../charts.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
 import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fotoEkran.js';
@@ -231,16 +231,21 @@ export function render(kok) {
   // Alt satır: ilk ölçüden beri toplam incelme (varsa), yoksa süre.
   const toplamIncelme = kayitSay >= 2 && ilkKayit ? BOLGELER.reduce((a, r) => a + (son[r.id] != null && ilk[r.id] != null && ['bel', 'karin', 'kalca', 'gogus', 'uyluk', 'kol', 'boyun'].includes(r.id) ? ilk[r.id] - son[r.id] : 0), 0) : 0;
   const ogBaslik = gunFark == null ? 'İlk ölçü günün' : kalanGun === 0 ? 'Bugün ölçü günü' : vakit ? 'Ölçü günü geldi' : kalanGun ? `Ölçü günü ${kalanGun} gün sonra` : 'Ölçü günü';
-  const ogAlt = toplamIncelme > 0 ? `Toplam <b>${ondalik(toplamIncelme)}<span class="birim">cm</span></b> inceldin` : vakit ? '4 ölçü, 5 dakika' : '';
-  // 119/olcum: sıradaki ölçü gününe geri sayım halkası (14 günlük döngü dolar; vakit gelince tam ve parlak)
+  const ogAlt = vakit ? '4 ölçü, 5 dakika' : '';
+  // Ufuk (22 Aralık): manken kartın içinde değil, ekranın sahnesinde ayakta durur. Tek büyük söz toplam incelme; yoksa (ve kayıt
+  // modunda) ölçü günü. Geri sayım halkası ve gün sözün altında sakin satır; Ölç sağda. Zaman durakları mankenin altında.
+  const incelme = toplamIncelme > 0 && !kayitModu(p);
   const halkaOran = vakit ? 1 : kalanGun != null ? Math.max(0.04, Math.min(1, 1 - kalanGun / OLCU_ARALIK)) : 0;
-  const sayac = `<span class="olc-sayac${vakit ? ' vakit' : ''}" style="--oran:${halkaOran.toFixed(3)}" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="iz" cx="24" cy="24" r="20"/><circle class="dolu" cx="24" cy="24" r="20" pathLength="100"/></svg>${vakit || kalanGun == null ? ikon('mezura') : `<b>${kalanGun}<span class="birim">gün</span></b>`}</span>`;
+  const sayac = `<svg class="olc-sayac${vakit ? ' vakit' : ''}" style="--oran:${halkaOran.toFixed(3)}" viewBox="0 0 24 24" aria-hidden="true"><circle class="iz" cx="12" cy="12" r="9"/><circle class="dolu" cx="12" cy="12" r="9" pathLength="100"/></svg>`;
   const mankenKart = `
-    <section class="kart manken-kart">
+    <section class="manken-kart gok${kayitSay ? ' detayli' : ''}" data-gok="olcum">
       <div class="olcu-gunu${vakit ? ' vakit' : ''}">
-        ${sayac}
-        <span class="esnek"><b>${ogBaslik}</b>${ogAlt ? `<span${toplamIncelme > 0 ? ' class="iyi"' : ''}>${ogAlt}</span>` : ''}</span>
-        <button class="dugme kucuk-d${vakit ? '' : ' ikincil-d'}" data-sihirbaz>${ikon('mezura', 'k')} ${vakit ? 'Başlat' : 'Ölç'}</button>
+        <div class="esnek">
+          ${incelme ? `<p class="olc-soz"><span class="sr-only">Toplam </span><b>${ondalik(toplamIncelme)}<span class="birim">cm</span></b> <span class="olc-soz-ek">inceldin</span></p>
+          <p class="olc-gun">${sayac}<b>${ogBaslik}</b></p>` : `<p class="olc-soz yazi"><b>${ogBaslik}</b></p>
+          ${ogAlt ? `<p class="olc-gun"><span>${ogAlt}</span></p>` : toplamIncelme > 0 ? `<p class="olc-gun"><span>Toplam ${ondalik(toplamIncelme)}<span class="birim">cm</span> inceldin</span></p>` : ''}`}
+        </div>
+        <button class="dugme olc-basla" data-sihirbaz>${ikon('mezura', 'k')} ${vakit ? 'Başlat' : 'Ölç'}</button>
       </div>
       <div class="m3" data-manken3d><div class="m3-sahne m3-bekle" aria-label="Manken yükleniyor"></div></div>
       <div class="mbr-ek">${gunFark == null ? sorDugmesi('Nasıl ölçerim?', { metin: 'Nasıl ölçerim?' }) : sorDugmesi(kayitModu(p) ? 'Nasıl ölçerim?' : 'Ne zaman küçülürüm?', { metin: kayitModu(p) ? 'Nasıl ölçerim?' : 'Ne zaman küçülürüm?' })}</div>
@@ -260,9 +265,17 @@ export function render(kok) {
       ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${yon}">${isaretli(fark)}<small>cm</small></span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
     </button>`;
   };
+  // Ufuk: kapalı hâlin yüzü veri: ilk ölçüden bu yana değişen bölgeler sütun sütun (en çok incelen dördü; değerler kart açılınca)
+  const degisen = kayitModu(p) ? [] : BOLGELER.map((r) => ({ ad: r.ad.replace(/ \(.*\)/, ''), f: son[r.id] != null && ilk[r.id] != null ? Math.round((son[r.id] - ilk[r.id]) * 10) / 10 : 0 })).filter((x) => x.f).sort((a, b) => a.f - b.f).slice(0, 4);
+  const enCok = Math.max(...degisen.map((x) => Math.abs(x.f)), 1);
+  const kol = 320 / degisen.length, en = Math.min(52, kol - 10), hap = (x) => Math.round(36 + 80 * Math.abs(x.f) / enCok);
+  const degisimSutun = degisen.length >= 2 ? `<svg class="os-sutunlar" viewBox="0 0 320 162" aria-hidden="true"><defs><linearGradient id="os-renk" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient></defs>${degisen.map((x, i) => {
+    const o = (kol * (i + .5)).toFixed(1);
+    return `<g class="${x.f < 0 ? 'iyi' : 'artti'}"><text class="d" x="${o}" y="14">${isaretli(x.f)} cm</text><rect x="${(o - en / 2).toFixed(1)}" y="22" width="${en.toFixed(1)}" height="${hap(x)}" rx="18"/><text x="${o}" y="158">${x.ad}</text></g>`;
+  }).join('')}</svg>` : '';
   const liste = `
     <details class="kart olculer-kart ayrinti-kart" data-olculer${olculerAcik ? ' open' : ''}>
-      <summary class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü</span></span>${ikon('sag', 'k ayrinti-ok')}</summary>
+      <summary class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü</span></span>${ikon('sag', 'k ayrinti-ok')}${degisimSutun}</summary>
       <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
     </details>`;
 
@@ -305,7 +318,7 @@ export function render(kok) {
   const sec = bolumSec();
   const icerik = {
     olculer: () => `${mankenKart}${liste}${gosterge}${fotoKarti()}`,
-    beden: () => `${bedenKartiYer()}${giyimKarti(olcuSatir)}`,
+    beden: () => `${bedenKartiYer()}${giyimKarti()}`,
     saglik: () => `${saglikKarti()}${kuvvetKarti()}`,
   }[sec]();
   kok.innerHTML = `${bolumCubugu(sec)}
@@ -390,14 +403,12 @@ function bolumCubugu(secili) {
     <div class="bolumlu" role="tablist" aria-label="Ölçüm bölümleri">${BOLUMLER.map((x) => `<button type="button" class="cip" role="tab" id="olc-bolum-${x.id}" aria-controls="olc-panel" data-olcum-bolum="${x.id}" aria-selected="${x.id === secili}" aria-pressed="${x.id === secili}" tabindex="${x.id === secili ? 0 : -1}">${x.ad}</button>`).join('')}</div>
   </div>`;
 }
-// Bel / boy ölçeği: 0,35–0,75 arası; 0,5'in altı yeşil, 0,5–0,6 sarı, üstü mercan. İşaret bugünkü oran, çizgi hedef.
+// Bel / boy ölçeği: 0,35–0,75 arası bir mezura şeridi. 0,5'e kadar hedef bölgesi (nane), sonrası mezura sarısı; iğne bugünkü oran.
 export function belBoyOlcegi(v) {
   const yer = (x) => Math.max(0, Math.min(100, ((x - 0.35) / 0.4) * 100)).toFixed(1);
   return `<div class="vk-olcek" aria-hidden="true">
-    <div class="vk-serit"><i style="width:${yer(0.5)}%"></i><i style="width:${(yer(0.6) - yer(0.5)).toFixed(1)}%"></i><i></i></div>
+    <div class="vk-serit" style="--hedef:${yer(0.5)}%">${[0.5, 0.6].map((x) => `<span class="vk-rakam${x === 0.5 ? ' hedef' : ''}" style="left:${yer(x)}%">${ondalik(x)}</span>`).join('')}</div>
     <span class="vk-isaret" style="left:${yer(v)}%"></span>
-    <span class="vk-hedef" style="left:${yer(0.5)}%">0,5</span>
-    <span class="vk-hedef ikinci" style="left:${yer(0.6)}%">0,6</span>
   </div>`;
 }
 
@@ -417,15 +428,38 @@ export function bolgeDetayi(id) {
   return `<div class="md-ust"><span class="md-ad"><b>${ad}</b><span>${tarihYaz(son.t, true)}</span></span>${olc(false)}</div>
     <div class="md-govde">
       <b class="md-deger">${ondalik(son.y)}<span class="birim">cm</span></b>
-      ${g.length >= 2 ? `<span class="md-egri ${yon}">${miniBolge(g.map((x) => x.y), { renk: 'currentColor', genislik: 132, yukseklik: 44, etiket: `${ad}: ${g.length} ölçü` })}</span>` : ''}
+      ${dSon != null ? `<div class="md-farklar">${hap(dSon, 'son ölçüden')}${dTop != null ? hap(dTop, 'başlangıçtan') : ''}</div>` : ''}
     </div>
-    ${dSon != null ? `<div class="md-farklar">${hap(dSon, 'son ölçüden')}${dTop != null ? hap(dTop, 'başlangıçtan') : ''}</div>` : ''}`;
+    ${g.length >= 2 ? bolgeUfku(g, yon, `${ad}: ${g.length} ölçü`) : ''}`;
 }
-// Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); beden asistanı bunları kullanır
-function giyimKarti(olcuSatir) {
-  return `<section class="kart" data-giyim>
+// Bölgenin geçmişi panelin tabanı olur: ölçü günlerine göre yerleşen çizgi, altı dolu; son ölçü nokta
+function bolgeUfku(g, yon, etiket) {
+  const t0 = +new Date(g[0].t), sure = +new Date(g.at(-1).t) - t0 || 1;
+  const d = g.map((x) => x.y), mn = Math.min(...d), fark = Math.max(...d) - mn || 1;
+  const n = g.map((x) => [((+new Date(x.t) - t0) / sure) * 94, 12 + (1 - (x.y - mn) / fark) * 52]);
+  const yol = monotonYol(n), y = n.at(-1)[1];
+  return `<div class="md-egri ${yon}" role="img" aria-label="${etiket}"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path class="alan" d="${yol}L100 ${y.toFixed(1)}V80H0Z"/><path class="cizgi" d="${yol}"/></svg><i style="top:${((y / 80) * 100).toFixed(1)}%"></i></div>`;
+}
+// Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); beden asistanı bunları kullanır. Her ölçü bir kutu: pantolonun
+// çizimi, ölçülen yer mezura renginde
+const PANTOLON = '<path d="M39 12H81C84 40 87 74 89 112H69L60 50 51 112H31C33 74 36 40 39 12Z"/><path d="M38.2 21H81.8M60 21V34C60 39 57 41 53 41"/>';
+const GIYIM_CIZIM = {
+  pantolonBel: `${PANTOLON}<path class="serit" d="M33 14.5C40 25 80 25 87 14.5"/><path class="serit arka" d="M33 14.5C40 5 80 5 87 14.5"/>`,
+  icBacak: `${PANTOLON}<path class="serit" d="M60 57V110M55 57h10M55 110h10"/>`,
+};
+function giyimKarti() {
+  const { son, ilk, tarih } = sonOlcumler();
+  return `<section class="kart giyim-kart" data-giyim>
     <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Giyim ölçüleri</h2></div>
-    <div class="liste">${GIYIM_BOLGELERI.map(olcuSatir).join('')}</div>
+    <div class="giyim-kutular">${GIYIM_BOLGELERI.map((r) => {
+    const v = son[r.id], fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
+    return `<button type="button" class="giyim-kutu${v == null ? ' bos' : ''}" data-bolge="${r.id}">
+        <svg viewBox="0 0 120 120" aria-hidden="true">${GIYIM_CIZIM[r.id] || PANTOLON}</svg>
+        <b class="gy-ad">${r.ad}</b>
+        ${v != null ? `<span class="gy-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}<small>cm</small></span>` : ''}</span><span class="gy-gun">${tarihYaz(tarih[r.id], true)}</span>`
+      : '<span class="gy-gun">Ölçülmedi</span><span class="olc-cip">Ölç</span>'}
+      </button>`;
+  }).join('')}</div>
   </section>`;
 }
 
@@ -462,11 +496,13 @@ function kuvvetKarti() {
   const bas = antrenmanBaslangici();
   const p = haftaPlani(h || 1);
   const bitti = h ? haftaninAntrenmani(a) : 0;
+  // Ufuk: kutunun tabanı veri: sekiz hafta yükselen sekiz sütun, her biri o haftanın yapılan antrenmanı kadar dolu
+  const hafta = (n) => (!h || n > h ? 0 : Math.min(1, (n === h ? bitti : haftaninAntrenmani(gunEkle(bas, n * 7 - 1))) / haftaPlani(n).gun));
   return `
-    <section class="kart" data-tur="kuvvet">
+    <section class="kart kuvvet-kart" data-tur="kuvvet">
       <div class="kart-bas">${simgeKutusu('spor', 32)}<h2>Ev kuvvet programı</h2></div>
-      ${h ? `<div class="satir arasi"><span class="ikincil kucuk">${h}. hafta / 8</span><b>Bu hafta ${bitti}/${p.gun} antrenman</b></div>
-        <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
+      ${h ? `<p class="kv-soz"><b>${h}. hafta</b><span>/ 8</span></p><p class="kv-not">Bu hafta ${bitti}/${p.gun} antrenman</p>
+        <div class="kv-sutunlar" role="img" aria-label="Bu hafta ${bitti} / ${p.gun} antrenman">${Array.from({ length: 8 }, (_, i) => `<span${i + 1 === h ? ' class="simdi"' : ''} style="height:${37 + i * 9}%"><i style="height:${Math.round(hafta(i + 1) * 100)}%"></i></span>`).join('')}</div>`
         : `<p class="ikincil">Haftada ${p.gun} gün, 20 dakika.${bas ? ` ${tarihYaz(bas, true)} başlar.` : ''}</p>`}
       ${kayitModu() ? `<p class="satir" style="gap:var(--b-2);margin-top:var(--b-2)" data-kuvvet-doktor>${ikon('kalp', 'k')}<b>${KAYIT.kuvvet}</b></p>` : ''}
       <div class="ikili-eylem" style="margin-top:var(--b-3)">
@@ -479,7 +515,7 @@ function kuvvetKarti() {
 // Bedenim kartı yer tutucusu (içerik bedenEkran.js'ten gelir; yükseklik sabit, ekran zıplamaz).
 // Ö TUR 1 (bulgu 9): tek kart; en çok kullanılan 3 marka, başlıkta "Tümü" (beden asistanı), altta iki eşit eylem: "Asistana sor" (sohbet, BEDEN_SOHBET.md §2) ve "Mağazadayım"
 function bedenKartiYer() {
-  return `<section class="kart beden-kart" data-beden-kart>
+  return `<section class="beden-kart gok" data-gok="olcum" data-beden-kart>
     <div class="kart-bas">${simgeKutusu('aski', 32)}<h2>Bedenim</h2><button type="button" class="metin-dugme sag" data-beden-ac>Tümü</button></div>
     <div data-beden-ozet><div class="iskelet-satir"></div><div class="iskelet-satir kisa"></div></div>
     <div class="bs-kart-eylem"><button class="dugme ikincil-d" data-sohbet-ac>${ikon('sohbet', 'k')} Asistana sor</button><button class="dugme ikincil-d" data-magaza>${ikon('barkod', 'k')} Mağazadayım</button></div>
