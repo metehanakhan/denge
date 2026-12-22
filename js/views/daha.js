@@ -169,19 +169,19 @@ export function render(kok) {
           <div class="liste">
             ${anahtarSatir('ozet', 'takvimOnay', 'Günün özeti', '', !s.mebra?.ozetKapali)}
             ${satir('tercih', 'ogun', 'Yemek tercihlerim', '', tercihSay ? sayi(tercihSay) : 'Yok')}
-            <div class="liste-ogesi ds-satir ds-bilgi">${simgeKutusu('hiz', 36)}<span class="esnek"><b>Hareketler</b></span><span class="ds-deger">${azHareket() ? 'Azaltılmış' : 'Açık'}</span></div>
+            <div class="liste-ogesi ds-satir ds-bilgi">${simgeKutusu('topZipla', 36)}<span class="esnek"><b>Hareketler</b></span><span class="ds-deger">${azHareket() ? 'Azaltılmış' : 'Açık'}</span></div>
           </div>
         </div>
       </section>
       ${grup('Profil ve hedef', `
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
-        ${satir('program', 'program', 'Başlangıç programı', programOzet(s))}`)}
+        ${satir('program', 'baslangic', 'Başlangıç programı', programOzet(s))}`)}
       ${grup('Hatırlatmalar', `
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="ds-satir ay-temalar" role="radiogroup" aria-label="Tema"><span class="gizli-metin">Tema</span>${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}"><span class="ay-tel ${x.id}" aria-hidden="true"><i></i><i></i><i></i></span>${x.ad}</button>`).join('')}</div>
         <button class="liste-ogesi ds-satir" data-e="gorunum"><img class="ay-simge" src="${simgeYolu(p.simge, 'android-yuvarlak.png')}" alt="" width="36" height="36"><span class="esnek"><b>Uygulama simgesi</b></span><span class="ds-deger">${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}</span>${ikon('sag', 'k')}</button>
-        ${yerel() ? satir('widget', 'telefon', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
+        ${yerel() ? satir('widget', 'widget', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
       </div></div></section>
     </div>
     <div class="yigin ds-yigin">
@@ -203,7 +203,7 @@ export function render(kok) {
         ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', '') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', '') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
-        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
+        ${satir('sorun', 'uyari', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
         <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor.</p>${anlatDugmesi('tibbi', 'Tıbbi uyarı')}
         <button class="dugme tehlike tam" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
@@ -879,7 +879,7 @@ function hcAc() {
 }
 
 // ---------- Yardım ----------
-const TERIM_SIMGE = { kcal: 'alev', protein: 'protein', karbonhidrat: 'ekmek', yag: 'tencere', harcama: 'hiz', makro: 'ogun', trend: 'grafik', bki: 'kilo', yolculuk: 'program', denge: 'modlar',
+const TERIM_SIMGE = { kcal: 'alev', protein: 'protein', karbonhidrat: 'ekmek', yag: 'tencere', harcama: 'hiz', makro: 'ogun', trend: 'grafik', bki: 'kilo', yolculuk: 'baslangic', denge: 'modlar',
   seker: 'bardak', suhedef: 'su', adimhedef: 'adim', vucutyagi: 'olcu', foto: 'kamera', kuvvet: 'spor', tibbi: 'kalpAcil', belboy: 'aski' };
 function yardimAc() {
   const { sayfa, kapat } = sayfaAc({

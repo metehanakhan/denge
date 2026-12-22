@@ -2988,4 +2988,5 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Düzelen kusurlar: öğle uykusu geceyle birleşip aradaki saatler de uyku sayılıyordu; aynı geceyi ya da antrenmanı iki uygulama yazınca iki kez sayılıyordu.
 - Gizlilik sayfası okunan dokuz türü ve telefonun sayacını yazıyor (eskiden yalnız adım ve ağırlık yazıyordu).
 - Çekim: `node tools/saat-cekim.mjs <klasör>` (21 hâl, sahte eklenti). Görüntüler: `docs/tasarim/onay/ayarlar-saat/`.
+- Simgeler (kullanıcı: Başlangıç programı ve göze batanlar değişsin, seçim serbest): `js/simgeler.js` sonunda 12 yeni ad; eski adlar duruyor. Kutuda tek başına düz dikey ya da yatay çizgi degradeyle boyanmaz, dolu şekil kullan. Görsel: `docs/tasarim/onay/ayarlar-saat/5-simgeler-once-sonra.jpg`.
 - **Denenmedi:** gerçek telefon, gerçek saat, Health Sync aktarımı, telefonun adım sayacı. Apple Watch bağlanmaz; ekranda böyle yazar.

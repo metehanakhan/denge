@@ -44,7 +44,7 @@ export const TUR_KISA = {
   adim: 'Günlük adımın', uyku: 'Yatış, kalkış ve uyku evreleri', egzersiz: 'Yürüyüş ve antrenmanların', nabiz: 'Kondisyonun nasıl değişiyor', hrv: 'Yalnız gösterge',
   spo2: 'Gece ortalaması', kilo: 'Akıllı tartın varsa', yag: 'Akıllı tartın ölçüyorsa', tansiyon: 'Tansiyon aletin varsa',
 };
-export const TUR_SIMGE = { adim: 'adim', kilo: 'kilo', egzersiz: 'spor', uyku: 'oruc', nabiz: 'kalp', hrv: 'saat', spo2: 'hiz', yag: 'olcu', tansiyon: 'tansiyon', su: 'su', beslenme: 'ogun' };
+export const TUR_SIMGE = { adim: 'adim', kilo: 'kilo', egzersiz: 'spor', uyku: 'uyku', nabiz: 'kalp', hrv: 'nabizAralik', spo2: 'oksijen', yag: 'vucutYag', tansiyon: 'tansiyonAlet', su: 'su', beslenme: 'ogun' };
 
 const son = (l) => (l?.length ? l[l.length - 1] : null);
 const saDk = (saat) => { const dk = Math.round(saat * 60); return `${Math.floor(dk / 60)} sa ${dk % 60} dk`; };
