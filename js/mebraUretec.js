@@ -124,7 +124,7 @@ function menuYaz(d, bas, X = {}) {
 }
 const ksMetni = (ks) => (ks.haric?.length ? `İçinde ${haricMetni(ks.haric)} yok. ` : '');
 function menuKur(s, ks, { gunler, ogunler = null, ara = 1, ana = 3, bas = '', rast = Math.random, haricK = [] }) {
-  const a = anahtar(); const hedef = gunHedefi(a, plan(s.profil)); const kul = [...haricK]; const turler = {}; const l = [];
+  const a = anahtar(); const hedef = !ogunler && ks.kcal ? ks.kcal : gunHedefi(a, plan(s.profil)); const kul = [...haricK]; const turler = {}; const l = [];
   for (const ad of gunler) {
     let o;
     if (ogunler) o = ogunler.map((og) => ({ ogun: og, p: ogunSofrasi({ ogun: OGUN_ID[og], ust: ks.kcal || Math.round(hedef * (og === 'Kahvaltı' ? 0.28 : og === 'Ara öğün' ? 0.12 : 0.36)), ks: { ...ks, iste: gunler.length > 1 ? [] : ks.iste }, rast, haricK: kul }) })).filter((x) => x.p);
