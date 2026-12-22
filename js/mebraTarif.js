@@ -379,9 +379,13 @@ export function kacinmaEkle(t, kacin) {
 
 // 22 Aralık: Tarifler ekranında seçilen beslenme biçimi ve kaçınılan alerjenler (s.yemekTercih, js/alerjen.js) Mebran'ın bütün
 // önerilerinde de geçerli: uymayan tarif önerilmez, menüye girmez. İçeriği bilinmeyen tarif, tercih varken uygun sayılmaz.
+let oturumda = [];
+export const oturumKacin = (l) => { oturumda = [...l]; }; // bu sohbette söylenen alerji (js/mebraMutfak.js her soruda yazar)
+/** Kaçınılanlar, KACIN_GRUP adlarıyla (js/mebraUretec.js yan yemek seçimi) */
+export function kacinGruplari() { const y = yemekTercihi(); const G = { gluten: 'gluten', sut: 'laktoz', yumurta: 'yumurta', kuruyemis: 'kuruyemis', yerfistigi: 'kuruyemis', balik: 'balik', kabuklu: 'balik' }; return [...new Set([...[...y.kacin, ...oturumda].map((x) => G[x]).filter(Boolean), ...(y.diyet ? ['et', 'tavuk', 'balik'] : []), ...(y.diyet === 'vegan' ? ['laktoz', 'yumurta'] : [])])]; }
 let uymayanBellek = { anahtar: null, l: [] };
 function yemekTercihiEkle(t) {
-  const y = yemekTercihi(); if (tercihBos(y)) return t;
+  const y0 = yemekTercihi(); const y = { ...y0, kacin: [...new Set([...y0.kacin, ...oturumda])] }; if (tercihBos(y)) return t;
   const a = JSON.stringify(y);
   if (uymayanBellek.anahtar !== a) uymayanBellek = { anahtar: a, l: tarifListesi().filter((x) => !tercihUyar(x.kaynak === 'h' ? tarifBul(x.id).icerik : icerikBul(YEMEK_TARIFLERI[x.id].malzemeler), y)).map((x) => x.k) };
   const k = new Set(uymayanBellek.l);

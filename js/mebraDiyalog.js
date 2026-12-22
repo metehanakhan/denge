@@ -8,7 +8,7 @@ import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
 import { konuSec } from './mebraDanisma.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
-import { mutfak, mutfakBaglam } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
+import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
@@ -631,7 +631,7 @@ export function baglamEki(sonuc, b, metin = '') {
   else if (w?.tip === 'yazKayit') { w.eid ||= `y${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`; kart = { tip: 'yazKayit', eid: w.eid, kalemler: w.kalemler, su: w.su, ogun: w.ogun, durum: 'bekliyor' }; }
   const id = sonuc.dk?.id || null;
   return { dk: sonuc.dk || (sonuc.bilgiId ? { id: V.yer[sonuc.bilgiId] || sonuc.bilgiId, gor: [] } : null), dkGor: id && !(b.dkGor || []).includes(id) ? [...(b.dkGor || []), id].slice(-30) : b.dkGor || [], kart, komutBek: sonuc.komutBek || null, sonOgun: sonuc.sonOgun || null,
-    sonMetin: String(metin).slice(0, 160), cip: (sonuc.ciplar || []).slice(0, 6), mf: mutfakBaglam(sonuc, b),
+    sonMetin: String(metin).slice(0, 160), cip: (sonuc.ciplar || []).slice(0, 6), mf: mutfakBaglam(sonuc, b), mfKacin: mutfakKacin(metin, b),
     ilacSay: /(^| )(ilac[a-z]*|hap(im|imi|ini|i)?|insulin[a-z]*|metformin[a-z]*|coumadin|euthyrox|statin)( |$)/.test(sadelestirZ(metin)) ? 4 : Math.max(0, (b.ilacSay || 0) - 1), yemeSay: sonuc.niyet === 'yemeSinyali' ? 5 : Math.max(0, (b.yemeSay || 0) - 1), hb: sonuc.hb || null };
 }
 // "ikincisi", "2. olsun", "sonuncuyu akşama ekle": son çiplerden seçim → açık cümle
