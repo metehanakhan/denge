@@ -495,8 +495,8 @@ function tekIstek(ham, n0, s, X) {
     return { c: sor(`Listende bunu bulamadım. Listedekiler: ${L.slice(0, 12).join(', ')}.`) };
   }
   if (/(alisveris|alinacak)[a-z]*( liste[a-z]*)?/.test(n0) && /(temizle|bosalt|sifirla|hepsini sil|listemi sil|listesini sil)/.test(n0) && !soru) { const l = s.mebra?.alinacak || []; if (!l.length) return { c: sor('Alışveriş listende not yok.') }; return { p: [{ op: { op: 'alinacakSil' }, baslik: 'Alışveriş listesini temizle', ad: 'Liste', once: `${l.length} not`, sonra: 'boş', tehlike: true, cumle: `alışveriş listendeki ${l.length} notu siliyorum` }] }; }
-  if (/(alisveris|market|alinacak)[a-z]*( liste[a-z]*)?/.test(n0) && EKLE.test(n0) && !soru) {
-    const q = ham.replace(/(alışveriş|alisveris|market|alınacaklar?|alinacaklar?)\S*(\s+list\S*)?/giu, ' ').replace(/(^|\s)(ekle\S*|yaz\S*|koy|not al|lütfen|lutfen|bana|misin|mısın|bir de|bi de)(?=\s|$)/giu, ' , ');
+  if (/((alisveris|market|alinacak)[a-z]*( liste[a-z]*)?|(^| )liste(ye|me|mize)( |$))/.test(n0) && EKLE.test(n0) && !soru) {
+    const q = ham.replace(/(^|\s)liste(ye|me|mize)(?=\s)/giu, ' ').replace(/(alışveriş|alisveris|market|alınacaklar?|alinacaklar?)\S*(\s+list\S*)?/giu, ' ').replace(/(^|\s)(ekle\S*|yaz\S*|koy|not al|lütfen|lutfen|bana|misin|mısın|bir de|bi de)(?=\s|$)/giu, ' , ');
     const l = q.split(/,| ve |\s{2,}/u).flatMap((x) => { const z = x.trim(); if (!z) return []; const b = ayristir(z).filter((y) => y.besin); return b.length > 1 ? b.map((y) => y.metin) : [z]; }).map((x) => x.replace(/^(da|de|bir|bi)\s+/i, '').trim()).filter((x) => x.length > 1).slice(0, 12);
     if (l.length) return { p: [{ op: { op: 'alinacak', liste: l.map(buyuk) }, baslik: 'Alışveriş listesine ekle', ad: `${l.length} kalem`, once: '', sonra: l.map(buyuk).join(', '), cumle: `alışveriş listene ${l.join(', ')} ekliyorum` }] };
   }
@@ -784,9 +784,9 @@ export function komutCevabi(ham, s, X) {
   if (/(hatirlat|bildirim|alarm)/.test(n0) && !/(nasil|neden|gelmiyor|nedir|sayfa|ekran|ayarlar)/.test(n0) && !SORU.test(n0)) { const r = hatirlatmaCevap(n0, s); if (r) return r; }
   if (/^(orucu|oruc|orucumu) (baslat|baslatalim|baslasin)|^oruca basla/.test(n0) && !/\d/.test(sayiN(n0)) && !kayitModu(s.profil) && !s.oruc?.baslangic) return sor('Kaç saatlik oruç başlatayım?', ['12 saatlik', '14 saatlik', '16 saatlik'], { komutBek: { tur: 'oruc' } });
 
-  if (!X.kayitMi) { const q = sorguEk(n0, s, X); if (q) return { ...q, sorgu: 'ek' }; }
+  if (!X.kayitMi && !X.baskasi) { const q = sorguEk(n0, s, X); if (q) return { ...q, sorgu: 'ek' }; }
   // Sorgu
-  const st = !X.kayitMi && !(et?.e?.startsWith('k-') && et.p > 0.4 && /\d/.test(n0)) && !/(^| )(yemeli|yemek lazim|yesem|yiyebilir|yiyeyim|icmeli|atmaliyim|olmali)( |$)/.test(n0) && (et?.e?.startsWith('s-') && et.p > 0.25 || SORU.test(n0) || n0.split(' ').length <= 3 || /(goster|soyle|bak|listele|ozet|durum|ortalama|dokum|toplam|say)/.test(n0)) ? sorguTuru(n0, et) : null;
+  const st = !X.kayitMi && !X.baskasi && !(et?.e?.startsWith('k-') && et.p > 0.4 && /\d/.test(n0)) && !/(^| )(yemeli|yemek lazim|yesem|yiyebilir|yiyeyim|icmeli|atmaliyim|olmali)( |$)/.test(n0) && (et?.e?.startsWith('s-') && et.p > 0.25 || SORU.test(n0) || n0.split(' ').length <= 3 || /(goster|soyle|bak|listele|ozet|durum|ortalama|dokum|toplam|say)/.test(n0)) ? sorguTuru(n0, et) : null;
   if (st && !(st === 's-ogun' && !/(^| )(ne|neler|neyi|neleri|goster|listele|kac|yazdiklarim|yediklerim|ogunlerim)[a-z]*( |$)/.test(n0))) { const r = sorgu(st, n0, s, X); if (r) return { ...r, sorgu: st }; }
   if (/^(bunu|onu) bugune (kopyala|ekle|yaz)/.test(n0) && b.sonOgun) { const l = s.gunler?.[b.sonOgun.t]?.ogun?.[b.sonOgun.ogun] || []; if (l.length) return kart(l.map((k) => { const y = { ...k }; delete y.id; return ekleSatiri(y, bugun, b.sonOgun.ogun, bugun); })); }
 
@@ -795,15 +795,16 @@ export function komutCevabi(ham, s, X) {
   if (BAG.test(n0) || /[,;]\s/.test(ham) || hamB !== ham) {
     const par = hamB.split(HAM_BAG).map((x) => x?.trim()).filter(Boolean);
     if (par.length > 1 && par.length <= 5) {
-      const p = []; let not = null; let bos = 0; const fiil = par.map((x) => sadelestirZ(x)).reverse().find((x) => SIL.test(x) || EKLE.test(x)) || '';
+      const p = []; let not = null; let bos = 0; const kalan = []; const fiil = par.map((x) => sadelestirZ(x)).reverse().find((x) => SIL.test(x) || EKLE.test(x)) || '';
       for (const q of par) {
         const nn = sadelestirZ(q); let r = tekIstek(q, nn, s, { ...X, et: X.tahmin?.(q) || null });
         if (!r && SIL.test(fiil) && !SIL.test(nn)) r = tekIstek(`${q} sil`, `${nn} sil`, s, X);
         if (r?.p) { p.push(...r.p); not = not || r.not; continue; }
         const bk = besinKalemleri(q);
-        if (bk.length && (X.kayitCumlesi?.(q, nn) || EKLE.test(fiil) || EKLE.test(nn)) && !/(alisveris|market|favori)/.test(n0)) { const t = gunBul(nn, bugun) || gunBul(n0, bugun) || bugun; const o = ogunBul(nn)[0]?.id || ogunBul(n0)[0]?.id || ogunSaati(X.saat); p.push(...bk.map((k) => ({ ...ekleSatiri(k, t, o, bugun), yemek: true }))); continue; }
-        bos++;
+        if (bk.length && (X.kayitCumlesi?.(q, nn) || EKLE.test(fiil) || EKLE.test(nn)) && !/(alisveris|market|favori|(^| )liste)/.test(nn)) { const t = gunBul(nn, bugun) || gunBul(n0, bugun) || bugun; const o = ogunBul(nn)[0]?.id || ogunBul(n0)[0]?.id || ogunSaati(X.saat); p.push(...bk.map((k) => ({ ...ekleSatiri(k, t, o, bugun), yemek: true }))); continue; }
+        bos++; if (nn.split(' ').length > 1 && (EKLE.test(nn) || SIL.test(nn) || /(^| )(yap|kur|kapat|degistir|tasi|al|baslat|bitir|goster|yazdir|duzelt|cek|yolla|gonder|paylas|ac|hatirlat|say)( |$)/.test(nn))) kalan.push(q);
       }
+      if (p.length && bos && kalan.length === bos) return kart(p, { not: `“${kalan.map((x) => x.replace(/^(ve|da|de|bir de|bi de)\s+/iu, '')).join('”, “')}” kısmını yapamadım; onu ayrı bir mesajla yazarsan bakarım.` });
       if (p.length > 1 && !bos && p.some((x) => !x.yemek)) return kart(p, { not });
     }
   }
