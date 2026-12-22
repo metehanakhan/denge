@@ -213,6 +213,7 @@ def rulo(kek, krem, parcalar=None):
 def RL(ad, acik, *a): tur(ad, 26, aciklama=acik)(lambda: rulo(*a))
 RL('rulo-muzlu', 'Muzlu, kremalı rulo pasta dilimleri', VAN, '#F5EBD2', (muz, 7, .075))
 RL('rulo-cilekli', 'Çilekli, kremalı rulo pasta dilimleri', VAN, '#F8F0E4', (lambda: mal('c', hx('#D42A2E'), hx('#E8615C'), 7, puruz=.3, ss=.5, ssr=(1, .2, .2), sso=.05), 8, .06))
+RL('rulo-cikolatali', 'Kakaolu, kremalı rulo pasta dilimleri', KAK, '#F5EBD8', (lambda: mal('c', hx('#3A1C0C'), hx('#5A3018'), 7, puruz=.35, cila=.2), 7, .06))
 RL('rulo-matcha', 'Yeşil çaylı, kremalı rulo pasta dilimleri', ('#93A64A', '#7E923A'), '#F6F0E0')
 
 # ---------------------------------------------------------------- donut, muffin, kurabiye
