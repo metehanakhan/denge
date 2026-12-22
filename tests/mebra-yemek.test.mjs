@@ -1,6 +1,7 @@
 // Mebra 1.17 yemek ve bilgi maddeleri (docs/tasarim/MEBRA.md §5): dışarıda yemek modu, "Neden?" gerekçesi, mini dersler.
 // Uçtan uca konuşma (M.cevapla) ile: niyet, kart tipi, sayıların foods.js'ten gelmesi, kendiliğinden kayıt olmaması,
 // kayıt modunda (hamilelik / emzirme) kilo verme dili olmaması. Profil yalnız tools/profiller.mjs'teki yapay "demo".
+import './saat-sabit.mjs'; // ilk import: "şimdi" sabit güne kayar
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

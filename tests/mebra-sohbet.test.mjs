@@ -7,6 +7,7 @@
 //  - ekran anlatımı "Bana göster" çipiyle tur alanını (kiloa:mebranTur detail.ekran) verir; ekran kimlikleri tur motoruyla aynı
 //  - kriz ve yeme bozukluğu sinyali akışın ortasında da önce gelir; dil kuralları
 // Profil yalnız js/demo.js'teki yapay veriden.
+import './saat-sabit.mjs'; // ilk import: "şimdi" sabit güne kayar
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

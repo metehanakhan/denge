@@ -2,6 +2,7 @@
 // plan derlemi (≥ 120 cümle); rutin görüşmesi ve kiloa:planOlustur olayı; yeme bozukluğu öyküsü; kriz ve yeme sinyali
 // kaydı (s.mebra.sinyaller, en çok 50); onaylı plan eylemleri ve Geri al; kayıt modu taraması; yoğun mod koşulları.
 // Plan tests/veri/plan-ornek.mjs'teki yapay "Deniz" planıdır; gerçek kişi ya da tahlil değeri yoktur.
+import './saat-sabit.mjs'; // ilk import: "şimdi" sabit güne kayar
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
