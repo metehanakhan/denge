@@ -362,8 +362,8 @@ export const YEMEK_GORSELLERI = {
   'ayicek-yagi': { alt: 'Ayçiçek yağı, tek ürün', foto: 'Mareefe', urun: true, temsili: true },
   ketcap: { alt: 'Ketçap, tek ürün', foto: 'Teja J', urun: true },
   // Malzemesi yemeğin kendisi olan iki atıştırmalık: tarif vitrininin aynısı (tools/tarif-vitrin.py)
-  'elma-fistik-ezmesi': { alt: 'Elma ve fıstık ezmesi, yan yana', foto: 'mali maeder ve ROMAN ODINTSOV', urun: true },
-  'humus-havuc-tabagi': { alt: 'Humus ve havuç, yan yana', foto: 'Ruken Kobatan ve Dziana Hasanbekava', urun: true },
+  'elma-fistik-ezmesi': { alt: 'Elma ve fıstık ezmesi, yan yana', foto: 'mali maeder ve ROMAN ODINTSOV', urun: true, kume: true },
+  'humus-havuc-tabagi': { alt: 'Humus ve havuç, yan yana', foto: 'Ruken Kobatan ve Dziana Hasanbekava', urun: true, kume: true },
   'fistik-ezmesi': { alt: 'Fıstık ezmesi, tek ürün', foto: 'ROMAN ODINTSOV', urun: true },
   'cikolata-sutlu': { alt: 'Çikolata (sütlü), tek ürün', foto: 'alleksana', urun: true },
   'cikolata-bitter': { alt: 'Çikolata (bitter %70), tek ürün', foto: 'Vie Studio', urun: true },

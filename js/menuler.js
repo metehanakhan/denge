@@ -447,7 +447,7 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
       if (!(x.m > 0) || (x.sabit && besin(x.f).k > 120)) continue;
       const ek = kalemKcal({ ...x, m: ADIM });
       if (ek < 5 || na0 + kalemNa({ ...x, m: ADIM }) > icSinir) continue;
-      const puan = (ek >= eksik ? ek - eksik : 200 + eksik - ek) + Math.max(0, ogunK(k) + ek - butceler[o] * 1.05) * 10;
+      const puan = (ek >= eksik ? ek - eksik : 200 + eksik - ek) + Math.max(0, ogunK(k) + ek - butceler[o] * 1.05) * 10 + (ogunK(k) + ek > butceler[o] * 1.115 ? 5000 : 0); // öğün payı ancak başka yol yoksa aşılır
       if (!en || puan < en.puan) en = { x, puan };
     }
     if (!en) break;
