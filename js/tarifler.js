@@ -4,6 +4,8 @@
 import { FOODS } from './foods.js';
 import { tarifHesapla, ykGram, TUZ_CK } from './tarif.js';
 import { gunEkle, tarihten } from './store.js';
+import { EK_KAHVALTI, EK_ANA, EK_ARA, EK_YAN } from './tariflerEk.js';
+import { icerikBul, butceDostu, tercihUyar, tercihBos } from './alerjen.js';
 
 // Malzeme: [besin id, gram, ev ölçüsü (gösterim)]
 const m = (f, g, o = '') => ({ fid: f, g, o });
@@ -14,7 +16,16 @@ export const ETIKETLER = [
   { id: 'tencere', ad: 'Tek tencere' },
   { id: 'ise', ad: 'İşe götürülebilir' },
   { id: 'misafir', ad: 'Misafir' },
+  // Aşağıdakiler malzemeden ve hesaptan türetilir (js/alerjen.js, LIF_ESIK); tarife elle yazılmaz
+  { id: 'butce', ad: 'Bütçe dostu' },
+  { id: 'lif', ad: 'Yüksek lif' },
+  { id: 'vejetaryen', ad: 'Vejetaryen' },
+  { id: 'vegan', ad: 'Vegan' },
 ];
+// "Yüksek lif": 100 kcal'de en az 3 g (Türk Gıda Kodeksi Beslenme ve Sağlık Beyanları Yönetmeliği Ek-1, "yüksek lifli")
+export const LIF_ESIK = 3;
+// "Yüksek protein": enerjinin en az %20'si proteinden (aynı Ek-1) ve öğüne yetecek kadar protein (gram / porsiyon)
+export const PROTEIN_ESIK = { oran: 0.2, kahvalti: 15, ana: 20, ara: 8, yan: 8 };
 export const TURLER = [
   { id: 'kahvalti', ad: 'Kahvaltı' },
   { id: 'ana', ad: 'Ana yemek' },
@@ -190,6 +201,7 @@ const HAM = [
     malzemeler: [m('lavas', 60, '1 lavaş'), m('haslanmis-yumurta', 100, '2 yumurta'), m('domates', 60, 'yarım domates'), m('maydanoz', 10, 'birkaç dal')],
     adimlar: ['Yumurtaları yapışmaz tavada yağsız çırparak pişir.', 'Lavaşa domates ve maydanozla sarıp ikiye kes.'] },
   ...KOC1_KAHVALTI,
+  ...EK_KAHVALTI,
 
   // ---------- Ana yemek ----------
   { id: 'mercimek-corbasi', ad: 'Mercimek çorbası (az yağlı)', tur: 'ana', sure: 35, porsiyon: 6, etiket: ['tencere', 'ise'],
@@ -266,6 +278,7 @@ const HAM = [
     malzemeler: [m('barbunya-cig', 300, '1,5 su bardağı (ıslatılmış)'), m('havuc', 140, '2 havuç'), m('patates-cig', 150, '1 patates'), m('sogan', 110, '1 soğan'), m('sarimsak', 10, '2 diş'), m('zeytinyagi', 27, '2 yemek kaşığı'), m('domates', 240, '2 domates')],
     adimlar: ['Barbunyayı düdüklüde 20 dakika haşla.', 'Soğan, sarımsak, havuç ve patatesi yağda çevir, domatesi ekle.', 'Barbunyayı ekleyip 20 dakika pişir; soğuk servis et.'] },
   ...KOC1_ANA,
+  ...EK_ANA,
 
   // ---------- Ara öğün ----------
   { id: 'elmali-yogurt', ad: 'Tarçınlı elmalı yoğurt', tur: 'ara', sure: 5, porsiyon: 1, etiket: ['hizli', 'ise'],
@@ -293,6 +306,7 @@ const HAM = [
     malzemeler: [m('suzme-yogurt-yagsiz', 150, '1 kase'), m('ceviz', 10, '2 ceviz içi'), m('bal', 5, 'yarım tatlı kaşığı')],
     adimlar: ['Yoğurdu kaseye al, ceviz ve balı ekle.'] },
   ...KOC1_TATLI,
+  ...EK_ARA,
 
   // ---------- Yanında ----------
   { id: 'yan-ekmek', ad: 'Tam buğday ekmeği (1 dilim)', tur: 'yan', ogun: ['kahvalti', 'ogle', 'aksam'], sure: 0, porsiyon: 1, etiket: [], malzemeler: [m('tam-bugday-ekmek', 30, '1 dilim')], adimlar: [] },
@@ -329,6 +343,7 @@ const HAM = [
   { id: 'yan-ceviz', ad: 'Ceviz (3 adet)', tur: 'yan', ogun: ['kahvalti', 'ara'], sure: 0, porsiyon: 1, etiket: [], malzemeler: [m('ceviz', 15, '3 ceviz içi')], adimlar: [] },
   { id: 'yan-kayisi', ad: 'Kuru kayısı (4 adet)', tur: 'yan', ogun: ['kahvalti', 'ara'], sure: 0, porsiyon: 1, etiket: [], malzemeler: [m('kuru-kayisi', 32, '4 adet')], adimlar: [] },
   { id: 'yan-badem', ad: 'Badem (10 adet)', tur: 'yan', ogun: ['ara', 'kahvalti'], sure: 0, porsiyon: 1, etiket: [], malzemeler: [m('badem', 12, '10 badem')], adimlar: [] },
+  ...EK_YAN,
 ];
 
 // Tencereye giren tuz (gram, tarifin tamamı için). Ölçü: 1 çay kaşığı ≈ 3 g, 1 tatlı kaşığı ≈ 5 g.
@@ -345,12 +360,15 @@ export const TARIF_TUZ = {
   // Koç paketi 1 (KOC_PAKETI §1): belgedeki değerler eklenen tuzu içermez; varsayılan çay kaşığının yarısı (tarifin tamamına).
   // Tatlılara (sütlaç, kabak tatlısı, fırın elma) tuz eklenmez.
   ...Object.fromEntries([...KOC1_KAHVALTI, ...KOC1_ANA].map((t) => [t.id, VARSAYILAN_TUZ])),
+  ...Object.fromEntries([...EK_KAHVALTI, ...EK_ANA, ...EK_ARA, ...EK_YAN].filter((t) => t.tuz).map((t) => [t.id, t.tuz])),
 };
 export function tuzOlcusu(g) {
   if (g <= 1) return 'bir tutam';
   const ck = Math.round((g / 3) * 4) / 4;
   return `${ck.toString().replace('.', ',')} çay kaşığı`;
 }
+
+const EK_ID = new Set([...EK_KAHVALTI, ...EK_ANA, ...EK_ARA, ...EK_YAN].map((t) => t.id));
 
 // Hesaplanmış değerler (ilk erişimde bir kez).
 let _tarifler = null;
@@ -361,10 +379,16 @@ export function tarifler() {
     const t = tuz ? { ...t0, malzemeler: [...t0.malzemeler, m('tuz', tuz, tuzOlcusu(tuz))] } : t0;
     const h = tarifHesapla({ malzemeler: t.malzemeler, porsiyon: t.porsiyon });
     // "Hızlı" etiketi süreden türetilir (≤20 dk), elle yazılmaz.
-    const etiket = [...(t.sure > 0 && t.sure <= 20 && t.adimlar.length ? ['hizli'] : []), ...t.etiket.filter((e) => e !== 'hizli')];
+    const d = h.porsiyonDeger;
+    const icerik = icerikBul(t.malzemeler);
+    const yemek = t.adimlar.length > 0;
+    const proteinli = (d.p * 4) / Math.max(1, d.k) >= PROTEIN_ESIK.oran && d.p >= PROTEIN_ESIK[t.tur];
+    const turetilen = yemek ? [...(EK_ID.has(t.id) && proteinli ? ['protein'] : []), ...(butceDostu(t) ? ['butce'] : []), ...(d.l >= 3 && (d.l * 100) / Math.max(1, d.k) >= LIF_ESIK ? ['lif'] : []),
+      ...(icerik.vejetaryen ? ['vejetaryen'] : []), ...(icerik.vegan ? ['vegan'] : [])] : [];
+    const etiket = [...(t.sure > 0 && t.sure <= 20 && yemek ? ['hizli'] : []), ...t.etiket.filter((e) => e !== 'hizli'), ...turetilen];
     // Klasik sürüm aynı besin verisinden hesaplanır (karşılaştırma yalnız kaloriyle yapılır; tuz kaloriyi değiştirmez).
     const hafif = t.hafif && { ...t.hafif, klasikDeger: t.hafif.klasik ? tarifHesapla(t.hafif.klasik).porsiyonDeger : null };
-    return { ...t, ...(hafif ? { hafif } : {}), etiket, ogun: t.ogun || TUR_OGUN[t.tur], deger: h.porsiyonDeger, porsiyonG: h.porsiyonG };
+    return { ...t, ...(hafif ? { hafif } : {}), etiket, icerik, ogun: t.ogun || TUR_OGUN[t.tur], deger: h.porsiyonDeger, porsiyonG: h.porsiyonG };
   });
   return _tarifler;
 }
@@ -385,7 +409,8 @@ export function hafifSatiri(t) {
     : fark < 0 ? `${h.kiyas} hafif değil: ${kc(-fark)} fazla` : `${h.kiyas} yalnız ${kc(fark)} az`;
   return { hafif: false, baslik, metin: h.neden, kiyas, varsayim: h.varsayim || '', fark };
 }
-export const tarifBul = (id) => tarifler().find((t) => t.id === id) || null;
+let _by = null;
+export const tarifBul = (id) => (_by ||= new Map(tarifler().map((t) => [t.id, t]))).get(id) || null;
 export const anaTarifler = () => tarifler().filter((t) => t.tur !== 'yan' || t.adimlar.length);
 
 // Bir tarifin m porsiyonu → öğün kalemi (Öğünler'e eklenecek satır).

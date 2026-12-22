@@ -3,6 +3,11 @@
 // disari: dışarıda yenen öğünler (lokanta, davet); bunlarda "az tuzlu pişir" önerisi yapılamaz.
 import { FOODS } from './foods.js';
 import { besinDeger, ogunButceleri, gunlukSodyumSiniri, referansKilo, proteinKademesi } from './calc.js';
+import { RAMAZAN_DAGILIM } from './mod.js';
+import { ramazanMi } from './store.js';
+import { tarifBul, TARIF_TUZ } from './tarifler.js';
+import { besinIcerik, icerikBul, icerikBirlestir, butceDostu, tercihUyar, tercihOku } from './alerjen.js';
+import { EK_MENULER, EK_MENU_TURLERI } from './menulerEk.js';
 
 export const MENU_TURLERI = [
   { id: 'ev', ad: 'Evde' },
@@ -10,6 +15,7 @@ export const MENU_TURLERI = [
   { id: 'disarida', ad: 'Dışarıda' },
   { id: 'misafir', ad: 'Misafirlik' },
   { id: 'hafta-sonu', ad: 'Hafta sonu' },
+  ...EK_MENU_TURLERI,
 ];
 
 const S = true;
@@ -158,12 +164,69 @@ export const MENULER = [
       ara: [['suzme-yogurt-yagsiz', 0, 1], ['cilek', 0, 1, S], ['findik', 1, 0.5]],
     },
   },
+  ...EK_MENULER,
 ];
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
-const besin = (id) => besinBy.get(id);
+// "t:<tarif>" kalemi: tarifin 100 g değeri ve bir porsiyonu besin satırı biçiminde. tarif alanı ekranın tarifi açması, kaydın
+// tarif kaydı sayılması ve alışveriş listesi için. tuzPay: sodyumun tencereye atılan tuzdan gelen payı ("az tuzlu" yalnız onu yarıya indirir).
+const TUZ_NA = (besinBy.get('tuz')?.s || 38758) / 100; // mg / g
+const tarifSatiri = (id) => {
+  const t = tarifBul(id);
+  if (!t) return null;
+  const o = 100 / t.porsiyonG, d = t.deger;
+  return { id: 't:' + id, tarif: id, ad: t.ad, kat: 'Ev Yemekleri', k: d.k * o, p: d.p * o, c: d.c * o, f: d.f * o, l: d.l * o, s: d.s * o,
+    por: [['1 porsiyon', t.porsiyonG]], tuzPay: d.s > 0 ? Math.min(1, ((TARIF_TUZ[id] || 0) * TUZ_NA) / t.porsiyon / d.s) : 0 };
+};
+const besin = (id) => {
+  if (!besinBy.has(id) && id.startsWith('t:')) { const b = tarifSatiri(id.slice(2)); if (b) besinBy.set(id, b); }
+  return besinBy.get(id);
+};
+
+// ---------- Menünün özellikleri (süzgeçler): kalemlerden türetilir, menüye yazılmaz ----------
+const kalemIcerik = (f) => (f.startsWith('t:') ? tarifBul(f.slice(2))?.icerik : icerikBul([{ fid: f }])) || { alerjen: [], bilinmeyen: [f] };
+const ozellik = new Map();
+export const MENU_SUZGEC = [
+  { id: 'pratik', ad: '20 dakikada', kural: 'Tarifi olan her yemek en çok 20 dakikada hazır.' },
+  { id: 'butce', ad: 'Bütçe dostu', kural: 'Kırmızı et az; balık olarak yalnız hamsi; kinoa, avokado, karides gibi pahalı malzeme yok.' },
+  { id: 'protein', ad: 'Yüksek protein', kural: 'Kalorinin en az dörtte biri proteinden.' },
+  { id: 'vejetaryen', ad: 'Vejetaryen', kural: 'Et, tavuk ve balık yok.' },
+  { id: 'vegan', ad: 'Vegan', kural: 'Et, balık, süt, yumurta ve bal yok.' },
+  { id: 'glutensiz', ad: 'Glutensiz malzeme', kural: 'Tariflerde buğday, arpa, çavdar ve yulaf yok. Çölyakta paketli malzemenin “glutensiz” yazısına da bak.' },
+  { id: 'sutsuz', ad: 'Sütsüz', kural: 'Süt, yoğurt, peynir ve tereyağı yok.' },
+];
+// { icerik, tarifler: [id], suzgec: Set, sure: en uzun tarif dakikası }
+export function menuOzellikleri(menu) {
+  if (ozellik.has(menu.id)) return ozellik.get(menu.id);
+  const kalemler = Object.values(menu.ogunler).flat();
+  const fid = [...new Set(kalemler.map(([f]) => f))];
+  const icerik = icerikBirlestir(fid.map(kalemIcerik));
+  const tarifler = fid.filter((f) => f.startsWith('t:')).map((f) => tarifBul(f.slice(2)));
+  const hepsiTarif = tarifler.length === fid.length;
+  let k = 0, p = 0;
+  for (const [f, pi, m] of kalemler) { const b = besin(f), g = (b.por[pi] || b.por[0])[1] * m; k += (b.k * g) / 100; p += (b.p * g) / 100; }
+  const suzgec = new Set();
+  const bilinen = !icerik.bilinmeyen.length;
+  if (hepsiTarif && tarifler.every((t) => t.sure <= 20)) suzgec.add('pratik');
+  if (hepsiTarif && tarifler.every(butceDostu)) suzgec.add('butce');
+  if ((p * 4) / k >= 0.25) suzgec.add('protein');
+  if (icerik.vejetaryen) suzgec.add('vejetaryen');
+  if (icerik.vegan) suzgec.add('vegan');
+  if (bilinen && !icerik.alerjen.includes('gluten')) suzgec.add('glutensiz');
+  if (bilinen && !icerik.alerjen.includes('sut')) suzgec.add('sutsuz');
+  const o = { icerik, tarifler: tarifler.map((t) => t.id), hepsiTarif, suzgec, sure: Math.max(0, ...tarifler.map((t) => t.sure)) };
+  ozellik.set(menu.id, o);
+  return o;
+}
+// Listelenecek menüler: Ramazan menüleri yalnız Ramazan modunda (ve önce); kişinin tercihine (js/alerjen.js) uymayan gizlenir
+export function menuListesi({ tarih, tur = 'hepsi', suzgec = [], tercih = tercihOku() } = {}) {
+  const r = ramazanMi(tarih);
+  const l = MENULER.filter((m) => (m.tur === 'ramazan' ? r : true) && (tur === 'hepsi' || m.tur === tur))
+    .filter((m) => { const o = menuOzellikleri(m); return suzgec.every((x) => o.suzgec.has(x)) && tercihUyar(o.icerik, tercih); });
+  return r ? [...l.filter((m) => m.tur === 'ramazan'), ...l.filter((m) => m.tur !== 'ramazan')] : l;
+}
 const kalemKcal = (k) => { const b = besin(k.f); return (b.k * k.g * k.m) / 100; };
-const kalemNa = (k) => { const b = besin(k.f); return ((b.s || 0) * k.g * k.m * (k.azTuz ? AZ_TUZ_ORANI : 1)) / 100; };
+const kalemNa = (k) => { const b = besin(k.f); return ((b.s || 0) * k.g * k.m * (k.azTuz ? azTuzCarpani(b) : 1)) / 100; };
 const ADIM = 0.25;
 
 // ---------- Tuz ----------
@@ -180,13 +243,15 @@ export const TUZ_TAKAS = [
 // Evde pişen yemeklerde tuz yarıya indirilebilir ("az tuzlu pişir"). Veritabanındaki ev yemekleri ~%1 tuzla
 // pişmiş değerlerdir (bir kase mercimek çorbası ~800 mg sodyum); tuzu yarıya indirmek tadı az değiştirir, sodyumu belirgin düşürür.
 export const AZ_TUZ_ORANI = 0.5;
+// Tarif kaleminde yalnız eklenen tuz yarılanır (peynirin, ekmeğin kendi tuzu kalır); hazır yemek kaydında ayrım bilinmez, tamamı
+function azTuzCarpani(b) { return b.tuzPay == null ? AZ_TUZ_ORANI : 1 - b.tuzPay * (1 - AZ_TUZ_ORANI); }
 // "Pirinç pilavı (tereyağlı)" → "Pirinç pilavı (tereyağlı, az tuzlu)"
 export const azTuzluAd = (ad) => (/\)$/.test(ad) ? ad.replace(/\)$/, ', az tuzlu)') : `${ad} (az tuzlu)`);
 const PISEN_KAT = new Set(['Ev Yemekleri', 'Çorbalar', 'Baklagil']);
 const PISEN_ID = new Set(['menemen', 'omlet-sade', 'omlet-peynirli', 'sahanda-yumurta', 'cacik', 'coban-salata', 'mevsim-salata', 'kisir',
   'pirinc-pilavi', 'bulgur-pilavi', 'makarna-sade', 'makarna-salcali', 'makarna-tam-bugday', 'izgara-kofte', 'tavuk-kofte', 'tavuk-sis',
   'tavuk-gogsu-izgara', 'tavuk-gogsu-haslama', 'tavuk-but-izgara', 'haslama-et', 'izgara-sebze', 'firin-patates', 'levrek-izgara', 'hamsi-izgara']);
-export const evdePisebilir = (fid) => PISEN_ID.has(fid) || PISEN_KAT.has(besinBy.get(fid)?.kat);
+export const evdePisebilir = (fid) => (fid.startsWith('t:') ? besin(fid)?.tuzPay > 0.2 : PISEN_ID.has(fid) || PISEN_KAT.has(besinBy.get(fid)?.kat));
 // Tuzlu kalem küçülünce kalori bu az tuzlu kalemlerle tamamlanır (öğüne göre).
 const DENGE = { kahvalti: [['muz', 0], ['ceviz', 0], ['sut-yarim-yagli', 0]], ogle: [['pirinc-haslanmis', 0], ['patates-haslanmis', 0], ['muz', 0]], aksam: [['pirinc-haslanmis', 0], ['patates-haslanmis', 0], ['elma', 0]], ara: [['muz', 0], ['ceviz', 0], ['kuru-kayisi', 1]] };
 
@@ -237,14 +302,18 @@ const cikti = (k) => k.filter((x) => x.m > 0).map((x) => {
   const b = besin(x.f);
   const gram = x.g * x.m;
   const d = besinDeger(b, gram);
-  if (x.azTuz) d.s = Math.round(d.s * AZ_TUZ_ORANI);
-  return { besin: b, ad: x.azTuz ? azTuzluAd(b.ad) : b.ad, azTuz: !!x.azTuz, porAd: x.porAd, porG: x.g, mik: x.m, gram, ...d };
+  if (x.azTuz) d.s = Math.round(d.s * azTuzCarpani(b));
+  return { besin: b, ...(b.tarif ? { tarif: b.tarif } : {}), ad: x.azTuz ? azTuzluAd(b.ad) : b.ad, azTuz: !!x.azTuz, porAd: x.porAd, porG: x.g, mik: x.m, gram, ...d };
 });
 
 // Menüyü hedef kaloriye göre öğün öğün ölçekler; gün sodyumu naSinir'i (hedefin %125'i) aşmayacak şekilde düzeltir.
+// Payı sıfır olan öğün (Ramazan'da öğle) atlanır; Ramazan menüsü her zaman Ramazan dağılımıyla ölçeklenir.
 export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
-  const butceler = ogunButceleri(hedef, p);
-  const og = Object.fromEntries(Object.entries(menu.ogunler).map(([o, l]) => [o, l.map(kalemYap)]));
+  const butceler = menu.tur === 'ramazan' ? Object.fromEntries(Object.entries(RAMAZAN_DAGILIM).map(([o, y]) => [o, Math.round((hedef * y) / 100)])) : ogunButceleri(hedef, p);
+  const og = Object.fromEntries(Object.entries(menu.ogunler).filter(([o]) => butceler[o] > 0).map(([o, l]) => [o, l.map(kalemYap)]));
+  // Kendiliğinden eklenen kalem (denge, protein) menüde olmayan bir alerjeni ya da hayvansal ürünü getiremez: vegan gün vegan kalır
+  const ic = menuOzellikleri(menu).icerik;
+  const ekUygun = (f) => { const g = besinIcerik(f); return !!g && ![...g].some((x) => (x === 'et' ? !ic.et : x === 'bal' ? ic.vegan : !ic.alerjen.includes(x))); };
   for (const [o, k] of Object.entries(og)) olcekle(k, butceler[o]);
   const gunNa = () => Object.values(og).flat().reduce((a, x) => a + kalemNa(x), 0);
   const icSinir = naSinir - 15; // kalem başına yuvarlama payı
@@ -258,8 +327,8 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
     const butce = butceler[o];
     let d = k.find((x) => x.denge);
     if (ogunK(k) < butce * 0.97 && !d) {
-      const aday = DENGE[o] || DENGE.ara;
-      const [f, pi] = aday.find(([f]) => !k.some((x) => x.f === f)) || aday[0];
+      const aday = (DENGE[o] || DENGE.ara).filter(([f]) => ekUygun(f));
+      const [f, pi] = aday.find(([f]) => !k.some((x) => x.f === f)) || aday[0] || ['muz', 0];
       d = k.find((x) => x.f === f);
       if (!d) { d = { ...kalemYap([f, pi, 0]), m0: 0 }; k.push(d); }
       d.denge = true;
@@ -342,7 +411,7 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
       const ust = (x) => Math.max(x.pEk ? 2 : 1, (x.mOrj ?? x.m0) * PD.kaynakKat) + 1e-9;
       const adaylar = k.filter((x) => !x.sabit && pOran(x.f) >= PD.kaynakOran && x.m + ADIM <= ust(x)).sort((x, y) => pOran(y.f) - pOran(x.f));
       for (const [f, pi] of PROTEIN_EK[az.o] || PROTEIN_EK.ara) {
-        if (!besin(f) || adaylar.some((x) => x.f === f)) continue;
+        if (!besin(f) || !ekUygun(f) || adaylar.some((x) => x.f === f)) continue;
         if (k.some((x) => x.f === f)) continue; // öğünde var ama sınırında
         adaylar.push({ ...kalemYap([f, pi, 0]), m0: 0, mOrj: 0, pEk: true });
       }
@@ -367,6 +436,22 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
       proteinNot.az.add(kisaAd(az.x.f));
     }
     for (const k of Object.values(og)) for (let j = k.length - 1; j >= 0; j--) if (k[j].pEk && !(k[j].m > 0)) k.splice(j, 1);
+  }
+  // 4) Güvenli alt sınır: hedef tabanın kendisiyse (E 1500 / K 1200) porsiyon yuvarlaması günü tabanın altına düşürmesin
+  const taban = Math.min(hedef, p?.cinsiyet === 'k' ? 1200 : 1500);
+  const gunK = () => Object.values(og).reduce((a, k) => a + cikti(k).reduce((b, x) => b + x.k, 0), 0);
+  for (let i = 0; i < 12 && gunK() < taban; i++) {
+    const eksik = taban - gunK(), na0 = gunNa();
+    let en = null;
+    for (const [o, k] of Object.entries(og)) for (const x of k) {
+      if (!(x.m > 0) || (x.sabit && besin(x.f).k > 120)) continue;
+      const ek = kalemKcal({ ...x, m: ADIM });
+      if (ek < 5 || na0 + kalemNa({ ...x, m: ADIM }) > icSinir) continue;
+      const puan = (ek >= eksik ? ek - eksik : 200 + eksik - ek) + Math.max(0, ogunK(k) + ek - butceler[o] * 1.05) * 10;
+      if (!en || puan < en.puan) en = { x, puan };
+    }
+    if (!en) break;
+    en.x.m += ADIM;
   }
   const sonuc = {};
   let toplam = 0, na = 0;
