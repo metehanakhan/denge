@@ -7049,7 +7049,7 @@ body:has(.gok):not(.kaydi) .gun-seridi .gs-gun:not([aria-current="date"]) { bord
 body:has(.gok):not(.kaydi) .gun-seridi .gs-gun:not([aria-current="date"]) span { color: var(--sahne-soluk); }
 .gun-seridi { position: relative; z-index: 1; }
 :root .kart.ogun-ozet { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
-.os-sahne { padding: 4px 2px 26px; margin-bottom: 16px; }
+.os-sahne { padding: 4px 0 26px; margin-bottom: 16px; }
 :root .os-sahne .oo-ust { align-items: flex-end; margin-bottom: 14px; }
 :root .os-sahne .oo-etiket { font-size: 1rem; font-weight: 600; color: var(--sahne-soluk); }
 .gok .oo-sayi { margin-top: 4px; font-family: Unbounded, Onest, sans-serif; font-weight: 600; font-size: clamp(2.5rem, 13.5vw, 3.5rem); line-height: 1; letter-spacing: -.045em; color: var(--sahne-yazi); }
