@@ -243,17 +243,36 @@ export function ogunKopyala(kaynak, hedef, ogunId) {
 
 // ---------- Yedek ----------
 // Android'de paylaşım menüsüyle doğrudan Google Drive / WhatsApp / e-postaya gider; olmazsa indirir.
+// Parola isteğe bağlı (js/yedekSifre.js, tembel): boşsa dosya düz JSON'dur. Parola yalnız bu pencerede yaşar, saklanmaz.
 export async function yedekAl() {
   const f = await fotoBoyutu();
-  if (!f.adet) return yedekPaylas(false);
+  const parolaAlani = (id, ad) => `<div class="alan"><label for="${id}">${ad}</label><input class="girdi" id="${id}" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ps-hata"></div>`;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yedek al',
-    icerik: `<label class="liste-ogesi" style="cursor:pointer"><input type="checkbox" data-foto style="width:22px;height:22px;accent-color:var(--nane)">
+    icerik: `${f.adet ? `<label class="liste-ogesi" style="cursor:pointer"><input type="checkbox" data-foto style="width:22px;height:22px;accent-color:var(--nane)">
         <span class="esnek"><b>Fotoğrafları yedeğe dahil et</b><span>${f.adet} fotoğraf, yaklaşık ${boyutYazi(f.bayt * 1.37)} ek boyut</span></span></label>
-      <p class="ikincil kucuk">Dahil etmezsen yedek küçük kalır ve kolay paylaşılır; fotoğraflar telefonda kalmaya devam eder.</p>
+      <p class="ikincil kucuk">Dahil etmezsen yedek küçük kalır ve kolay paylaşılır; fotoğraflar telefonda kalmaya devam eder.</p>` : ''}
+      ${globalThis.crypto?.subtle ? `<details class="ps-kutu"><summary>${ikon('kilit', 'k')}<span class="esnek">Parola ekle (isteğe bağlı)</span>${ikon('sag', 'k ps-ok')}</summary>
+        <div class="yigin">${parolaAlani('ps-1', 'Parola')}${parolaAlani('ps-2', 'Parola, yeniden')}
+          <p class="ps-hata" id="ps-hata" role="alert" hidden></p>
+          <p class="ikincil kucuk">Parolayı unutursan bu yedek açılamaz; parola geri getirilemez.</p></div></details>` : ''}
       <button class="dugme tam" data-al>${ikon('indir', 'k')} Yedeği oluştur</button>`,
   });
-  sayfa.querySelector('[data-al]').addEventListener('click', () => { const d = sayfa.querySelector('[data-foto]').checked; kapat(); yedekPaylas(d); });
+  sayfa.querySelector('[data-al]').addEventListener('click', async () => {
+    const [p1, p2] = ['#ps-1', '#ps-2'].map((x) => sayfa.querySelector(x)?.value || '');
+    if (p1 || p2) {
+      const m = (await import('./yedekSifre.js')).parolaDenetle(p1, p2);
+      if (m) {
+        const h = sayfa.querySelector('#ps-hata');
+        sayfa.querySelector('.ps-kutu').open = true;
+        h.textContent = m; h.hidden = false;
+        return;
+      }
+    }
+    const d = !!sayfa.querySelector('[data-foto]')?.checked;
+    kapat();
+    yedekPaylas(d, p1);
+  });
 }
 const boyutYazi = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
@@ -273,6 +292,12 @@ export async function yedekMetni(fotolarla = false) {
   obj.yaptim = await (await import('./yaptim.js')).yaptimYedekIcin();
   return JSON.stringify(obj);
 }
+// Seçilen dosyanın düz yedek metni. Parolalı dosyada parola sorulur; kullanıcı kapatırsa null. Hiçbir durumda veri değişmez.
+export async function yedekDosyasiOku(ham) {
+  let obj;
+  try { obj = JSON.parse(ham); } catch { throw new Error('Dosya eksik ya da bozuk.'); }
+  return obj?.uygulama === 'kiloa-sifreli' ? (await import('./yedekSifre.js')).parolaylaAc(ham) : ham;
+}
 // Yedekten geri yükleme: veriler, sonra fotoğraflar (aynı kimlikle). Dönen: geri gelen fotoğraf sayısı.
 export async function yedektenGeriYukle(metin) {
   store.iceAktar(metin);
@@ -291,10 +316,13 @@ export async function tumVerileriSil() {
   store.sifirla();
 }
 
-async function yedekPaylas(fotolarla) {
+async function yedekPaylas(fotolarla, parola = '') {
   if (fotolarla) bildir('Fotoğraflar hazırlanıyor…');
-  const metin = await yedekMetni(fotolarla);
-  const ad = `kiloa-yedek-${anahtar()}.json`;
+  else if (parola) bildir('Parolalı yedek hazırlanıyor…');
+  let metin = await yedekMetni(fotolarla);
+  // Şifreleme olmazsa düz dosya verilmez: kullanıcı korunduğunu sanmasın
+  if (parola) try { metin = await (await import('./yedekSifre.js')).sifrele(metin, parola); } catch { bildir('Parolalı yedek oluşturulamadı'); return; }
+  const ad = `kiloa-yedek-${anahtar()}${parola ? '-parolali' : ''}.json`;
   const dosya = new File([metin], ad, { type: 'application/json' });
   const tamam = () => store.guncelle((s) => { s.sonYedek = anahtar(); s.sonYedekZaman = Date.now(); });
   if (navigator.canShare?.({ files: [dosya] })) {

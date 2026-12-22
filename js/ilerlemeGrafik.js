@@ -15,8 +15,7 @@ const gunNo = (t) => Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10
 let no = 0;
 
 // Yuvarlak eksen: [mn, mx] aralığını kapsayan, en çok `enCok` aralıklı (enCok + 1 işaret) güzel adım
-export function yuvarlakEksen(mn, mx, enCok = 3) {
-  const ADIM = [0.5, 1, 2, 5, 10, 20, 50];
+export function yuvarlakEksen(mn, mx, enCok = 3, ADIM = [0.5, 1, 2, 5, 10, 20, 50]) {
   for (const adim of ADIM) {
     const alt = Math.floor(mn / adim + 1e-9) * adim, ust = Math.ceil(mx / adim - 1e-9) * adim;
     const n = Math.round((ust - alt) / adim);
@@ -139,21 +138,47 @@ export function kaloriCubuklari({ gunler = [], bas, bit, bant = null, tekRenk = 
     s += `<text class="ilg-y" x="${W - 2}" y="${f1(ayri ? yu + 4 : yu - 2)}" text-anchor="end">${esc(sayiYaz(bant.ust))}</text>`;
     s += `<text class="ilg-y" x="${W - 2}" y="${f1(ayri ? ya + 4 : ya + 12)}" text-anchor="end">${esc(sayiYaz(bant.alt))}</text>`;
   }
-  const varMi = new Map(N.map((p) => [p.t, p.y]));
+  const varMi = new Map(N.map((p) => [p.t, p]));
   let i = 0;
   for (let k = 0; k < n; k++) {
     const t = new Date((g0 + k) * 864e5).toISOString().slice(0, 10), cx = x0 + (k + 0.5) * yuva;
-    const v = varMi.get(t);
+    const v = varMi.get(t)?.y;
     if (v == null) { s += `<line class="ilg-kc-bos" x1="${f1(cx - cw / 2)}" x2="${f1(cx + cw / 2)}" y1="${alt}" y2="${alt}"/>`; continue; }
-    const yy = y(v), r = Math.min(cw / 2, 5), b = bolgeOf(v);
+    const yy = y(v), r = Math.min(cw / 2, 5), b = bolgeOf(v - (varMi.get(t).fark || 0)); // fark: günün hedefi bandınkinden ne kadar ayrı (Y8b)
     s += `<path class="ilg-kc ilg-kc-${b}" d="M${f1(cx - cw / 2)} ${alt}V${f1(yy + r)}Q${f1(cx - cw / 2)} ${f1(yy)} ${f1(cx - cw / 2 + r)} ${f1(yy)}H${f1(cx + cw / 2 - r)}Q${f1(cx + cw / 2)} ${f1(yy)} ${f1(cx + cw / 2)} ${f1(yy + r)}V${alt}Z" style="${tekRenk ? `fill:${tekRenk};` : ''}--i:${i++}"/>`;
   }
   const orta = new Date((g0 + Math.floor(n / 2)) * 864e5).toISOString().slice(0, 10);
   s += xEtiketleri([tarihYaz(bas, true), tarihYaz(orta, true), sonEtiket || tarihYaz(bit, true)], x0, x1, H - 6);
   s += N.map((p, j) => {
     const cx = xm(p.t), sol = j ? (xm(N[j - 1].t) + cx) / 2 : 0, sag = j < N.length - 1 ? (cx + xm(N[j + 1].t)) / 2 : x1;
-    const b = bolgeOf(p.y);
+    const b = bolgeOf(p.y - (p.fark || 0));
     return `<rect class="g-isabet" data-i="${j}" data-x="${f1(cx)}" data-y="${f1(y(p.y))}" data-etiket="${esc(gunEtiketi(p.t))}" data-deger="${esc(`${sayiYaz(p.y)} kcal`)}" data-durum="${b === 'tek' ? '' : esc(durumAdlari[b])}" x="${f1(sol)}" y="${ust - 10}" width="${f1(Math.max(1, sag - sol))}" height="${alt - ust + 10}"/>`;
+  }).join('');
+  return s + '</svg>';
+}
+
+/**
+ * Haftalık harcama çizgisi (Y-04, İlerleme > Kilo > "Gerçek harcaman"): hafta başına bir nokta, doğrusal parçalar.
+ * noktalar: [{ t, y, sd }] (calc.js harcamaHaftalari). Eksen en az 200 kcal genişliğinde: küçük oynamalar büyük görünmez.
+ * Son değer kartın başında yazılı; dokununca haftanın değeri ve payı balonda (grafikBagla).
+ */
+export function harcamaCizgisi({ noktalar = [], genislik = 328, yukseklik = 128 } = {}) {
+  const N = noktalar.filter((p) => Number.isFinite(p.y));
+  if (N.length < 2) return '';
+  const W = Math.max(220, Math.round(genislik)), H = yukseklik, SAG = 44, x0 = 6, x1 = W - SAG - 8, ust = 12, alt = H - 26;
+  const mn = Math.min(...N.map((p) => p.y)), mx = Math.max(...N.map((p) => p.y)), pay = Math.max(0, 200 - (mx - mn)) / 2;
+  const e = yuvarlakEksen(mn - pay, mx + pay, 2, [100, 250, 500, 1000]);
+  const x = (i) => x0 + (i / (N.length - 1)) * (x1 - x0), y = (v) => alt - ((v - e.alt) / (e.ust - e.alt || 1)) * (alt - ust);
+  const P = N.map((p, i) => [x(i), y(p.y)]);
+  const kcal = (v) => `${sayiYaz(v)} kcal`;
+  let s = `<svg class="g-svg ilg hrc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Haftalık harcama, son ${N.length} hafta: ilk ${kcal(N[0].y)}, şimdi ${kcal(N.at(-1).y)}`)}" tabindex="0" data-g-etkilesim>`;
+  for (const v of e.isaretler) s += `<line class="ilg-izgara" x1="0" x2="${f1(x1 + 6)}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="ilg-y" x="${W - 2}" y="${f1(y(v) + 4)}" text-anchor="end">${esc(sayiYaz(v))}</text>`;
+  s += `<path class="hrc-cizgi" d="M${P.map((p) => p.map(f1).join(' ')).join('L')}"/>`;
+  P.forEach(([px, py], i) => { s += `<circle class="hrc-nokta${i === P.length - 1 ? ' son' : ''}" cx="${f1(px)}" cy="${f1(py)}" r="${i === P.length - 1 ? 5 : 3.2}"/>`; });
+  s += xEtiketleri([tarihYaz(N[0].t, true), '', 'Bugün'], 0, x1 + 6, H - 6);
+  s += N.map((p, i) => {
+    const sol = i ? (P[i - 1][0] + P[i][0]) / 2 : 0, sag = i < N.length - 1 ? (P[i][0] + P[i + 1][0]) / 2 : x1 + 6;
+    return `<rect class="g-isabet" data-i="${i}" data-x="${f1(P[i][0])}" data-y="${f1(P[i][1])}" data-etiket="${esc(gunEtiketi(p.t))}" data-deger="${esc(kcal(p.y))}" data-durum="${p.sd ? `± ${sayiYaz(p.sd)} kcal` : ''}" x="${f1(sol)}" y="2" width="${f1(Math.max(1, sag - sol))}" height="${alt}"/>`;
   }).join('');
   return s + '</svg>';
 }

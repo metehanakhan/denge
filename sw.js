@@ -65,6 +65,7 @@ const DOSYALAR = [
   './js/adimTani.js',
   './js/hikaye.js',
   './js/hikayeler.js',
+  './js/hizKart.js',
   './js/hikayeCizim.js',
   './js/yonlendir.js',
   './js/ayristir.js',
@@ -108,6 +109,7 @@ const DOSYALAR = [
   './js/mebranGiris.js',
   './js/ilerlemeSekme.js',
   './js/ilerlemeGrafik.js',
+  './js/kayitTakvim.js',
   './js/mebraAnlar.js',
   './js/mebraEkran.js',
   './js/mebraTur.js',
@@ -145,6 +147,7 @@ const DOSYALAR = [
   './js/fotoEkran.js',
   './privacypolicy.html',
   './js/sayfalar.js',
+  './js/yedekSifre.js', // 1.20.2: parolalı yedek
   './js/yemekSec.js',
   './js/katalogEkran.js',
   './js/ambalaj.js',

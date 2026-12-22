@@ -315,7 +315,8 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, durum
   degerler.forEach((v, i) => {
     const cx = slot * i + slot / 2, kx = cx - kw / 2;
     const suruyor = Array.isArray(devam) ? devam.includes(i) : i === devam; // bitmemiş gün bölge rengi almaz, sayıma girmez (Sıra 9: dizi de olur)
-    const b = bant && Number.isFinite(v) && !suruyor ? bolge(v, bant.alt, bant.ust) : null;
+    const bt = Array.isArray(bant) ? bant[i] : bant; // Y8b: gün başına bant olabilir
+    const b = bt && Number.isFinite(v) && !suruyor ? bolge(v, bt.alt, bt.ust) : null;
     // durumsuz (Sıra 0, kayıt modu): kutu boyu yalnız ölçek; tik, "Hedefte" ve hedef çizgisi yok
     const tam = !durumsuz && Number.isFinite(v) && !suruyor && (bant ? b === 'aralik' : v >= hedef);
     s += `<rect class="g-kutu" x="${f1(kx)}" y="${kTop}" width="${f1(kw)}" height="${kH}" rx="8"/>`;
