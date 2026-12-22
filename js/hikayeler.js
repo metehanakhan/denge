@@ -641,7 +641,7 @@ function rehberler() {
     'rehber-esitleme': { ad: 'Adımlar gelmiyorsa', kartlar: [
       { gorsel: C.zincir(), baslik: 'Adımların bir gündür gelmedi', metin: 'Health Connect ile son eşitleme 24 saatten eski. Çoğu zaman bir kez yeniden denemek yeter.',
         eylem: { ad: 'Şimdi eşitle', calistir: () => simdiEsitle() } },
-      { gorsel: C.kaynakHedef(), baslik: 'Köprü uygulamasını aç', metin: 'Saatin Health Sync ile bağlıysa onu bir kez aç; bekleyen adımları o zaman gönderir.', eylem: y('Health Sync’i aç', 'healthSync') },
+      { gorsel: C.telefonEkran('magaza', { metin: 'Health Sync' }), baslik: 'Köprü uygulamasını aç', metin: 'Saatin Health Sync ile bağlıysa onu bir kez aç; bekleyen adımları o zaman gönderir.', eylem: y('Health Sync’i aç', 'healthSync') },
       { gorsel: C.ayarlar(['Kısıtlama yok', 'Optimize et', 'Kısıtla'], { secim: true }), baslik: 'Pil kısıtlamasını kaldır', metin: 'Pil optimizasyonu listesinde Kiloa’yı ve köprü uygulamasını “Kısıtlama yok” yap.', eylem: y('Pil ayarlarını aç', 'pil') },
     ] },
     'rehber-bildirim': { ad: 'Hatırlatıcılar', kartlar: [

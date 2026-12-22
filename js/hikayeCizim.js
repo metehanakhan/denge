@@ -618,7 +618,8 @@ export function geceYayi(yatis = '23:30', kalkis = '07:00', { ornek = false, alt
   const cx = 150, cy = 116, r = 70;
   const nk = (d, rr) => { const a = (d / 1440) * 2 * Math.PI; return [cx + Math.sin(a) * rr, cy - Math.cos(a) * rr]; };
   const [x0, y0] = nk(a0, r), [x1, y1] = nk(a1, r);
-  const etiketYer = (d) => { const [x, y] = nk(d, r + 30); return [Math.max(30, Math.min(270, x)), Math.max(18, Math.min(228, y + 5))]; };
+  const etiketYer = (d) => { const [x, y] = nk(d, r + 30 + 8 * Math.abs(Math.sin((d / 1440) * 2 * Math.PI))); // yandaki saat halkaya değmesin
+    return [Math.max(30, Math.min(270, x)), Math.max(18, Math.min(228, y + 5))]; };
   const [ex0, ey0] = etiketYer(a0), [ex1, ey1] = etiketYer(a1);
   const [mx, my] = nk((a0 + aralik / 2) % 1440, r);
   return S(`<circle class="hk-iz" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="16"/>
