@@ -745,7 +745,7 @@ class GogusAcma:
 
 
 class ArkaBacakGerme:
-    sure = 5.6; kas = {'arka_bacak@L': 1}; kam = (-34, 7, -.12, .58, 1.62, 0)
+    sure = 5.6; kas = {'arka_bacak@L': 1}; kam = (-14, 3, -.14, .56, 1.66, 0)
     def __init__(s, i): s.i = i; s.y = i.h[B + 'L Foot'].y; s.hy = s.y + .30
     def esya(s): oda(s.y - .15); sandalye(s.y + .35 + .10)
     def caba(s, t): return .3 + .5 * egri(t, (.2, 0), (1.8, 1), (4.2, 1), (5.4, 0))
