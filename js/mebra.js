@@ -2159,6 +2159,8 @@ export function selamOzeti(s, d, simdi = new Date()) {
 // Sayı ile birim ve aralıklar satır sonunda bölünmesin: bölünmez boşluk (U+00A0) ve tire çevresinde kelime birleştirici
 export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g|mg|ml|L|dk|bardak|gün|adım)(?![\p{L}])/gu, '$1\u00A0$2'); // bölünmez boşluk: "622 mg" satır sonunda ayrılmaz
 
+const EVET_SORU = /(?:^|\s)\S*(?:m[ıiuü]|m[ıiuü]s[ıiuü]n|m[ıiuü]y[ıiuü]m|m[ıiuü]y[ıiuü]z)\s*\?\s*$/;
+const guvenliAcil = (c) => ['kriz', 'yemeSinyali'].includes(c.niyet) || !!c.w?.acil || !!c.acil;
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
 export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false } = {}) {
   if (DY.zekaHazir()) metin = soyleyis(acikYaz(DY.siraCoz(metin, baglam), baglam));
@@ -2170,7 +2172,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
     const sx = secici(baglam, saat);
     const k = DY.karar(metin, s, baglam, { simdi, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
-    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
+    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)
@@ -2218,6 +2220,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
     akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
     ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam, metin) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
+    ...(DY.zekaHazir() ? { sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
@@ -2234,6 +2237,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
   // 120/mebran: gerekçe kaydı yoksa "Neden?" çipi çıkmaz (çıkmaz cevap olmasın; kayıt modunda kalan kalori gibi)
   const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin) && !(!sonuc.neden && typeof x === 'string' && /^neden\?$/i.test(x.trim()))).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
+  // Evet/hayır sorusuyla biten cevap: bir sonraki kısa "evet" neyi başlatır (js/mebraGunluk.js)
+  if (DY.zekaHazir() && !guvenliAcil(sonuc)) { const evet = sonuc.evetDevret || (EVET_SORU.test(m) && !['nasilsin', 'yanlisAnlama', 'belirsiz2', 'sohbetAc'].includes(sonuc.niyet) ? (ciplar.map((x) => x?.metin ?? x).find((x) => typeof x === 'string' && !/^(vazgeç|hayır|onayla)/i.test(x)) || null) : null); yeni.soru = evet ? { evet, hayir: sonuc.hayirMetin || null } : null; }
   return {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),

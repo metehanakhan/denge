@@ -6,6 +6,7 @@
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
+import { gunluk, krizDevam } from './mebraGunluk.js';
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
@@ -403,6 +404,14 @@ function netlestir(n, metin, tah, s, X, eski) {
   return C(m, { niyet: 'belirsiz', ciplar: [...l.map((x) => x.a), ...(eski || [])].slice(0, 4), dk: { net: l[0].e.slice(6) }, adimlar: ['Sorunu okudum', `${l.length} yakın konu buldum`] });
 }
 
+// "Yanlış anladın": özür ve önceki cümlenin öbür yakın anlamları (verilen konu dışında)
+function yanlisAnlama(s, b, X) {
+  const once = b.sonMetin || ''; const n = sadelestirZ(once);
+  const l = once ? tahmin(once, 8).filter((t) => t.p > 0.02 && !(b.dk?.id && t.e === `bilgi:${b.dk.id}`)).map((t) => oneri(t.e)).filter((x, i, a) => x && a.indexOf(x) === i && sadelestirZ(x) !== n).slice(0, 3) : [];
+  const m = once ? (l.length ? `Kusura bakma, “${once.trim().slice(0, 60)}” derken seni yanlış anladım. Şunlardan biri miydi? Değilse başka sözcüklerle bir daha yaz.` : `Kusura bakma, “${once.trim().slice(0, 60)}” cümlesini yanlış anladım. Ne istediğini başka sözcüklerle yazar mısın: bir şey mi kaydedeyim, bir şey mi önereyim, yoksa bir konuyu mu anlatayım?`) : 'Kusura bakma, seni yanlış anladım. Ne istediğini bir iki kelimeyle yazar mısın?';
+  return C(m, { niyet: 'yanlisAnlama', tepki: 'yumusak', ciplar: l.length ? [...l, 'Neler yapabilirsin?'] : ['Bir şey öner', 'Yemek ekleyeceğim', 'Neler yapabilirsin?'], adimlar: ['Önceki cümlene yeniden baktım', 'Yakın anlamları çıkardım'] });
+}
+
 // ---------- 5. Karar ----------
 const GUVEN = new Set(['yazKayit', 'eylem', 'karsilastir', 'katki', 'urunIcerik', 'senaryo', 'disaridaSecim', 'besinEkle', 'tarifEkle', 'tarifKalori', 'tarifHafif', 'teklifRed', 'bilmeceCevap', 'oyunCevap', 'oyunDevam', 'oyunBitir', 'dersDevam', 'saglikTakip', 'tercih', 'hedefKiyafet', 'hedefKiyafetDurum', 'hedefKiyafetKaldir', 'ruhKaydi', 'ogretSil', 'menuGorusme', 'sohbetEk', 'ekranAnlat', 'tur', 'gunPlan', 'pisir', 'meydanKabul', 'meydanBirak', 'nedenOneri', 'oyun', 'planYedim', 'planAdimYap', 'planAlindiYap']);
 // Eski motorun ayrı tanıyıcısı olan niyetler: tanıdıysa kendi kartı ve akışı kalır (tarif, oyun, dışarıda yemek, ders, plan…).
@@ -439,6 +448,15 @@ const KISISEL = new Set(['protein', 'su', 'kalan', 'tdee', 'taban', 'hedefTarih'
 const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi|tarhanasi|yemegini yedim|yedim|ictim|ekle|yaz)( |$)/.test(n);
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null;
+  // Kendine zarar sorusuna gelen cevap ve gündelik konuşma (js/mebraGunluk.js); açık güvenlik işareti varsa oraya girmez
+  if (zekaHazir() && !sec.X?.ic) {
+    const guvenliMi = !sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n));
+    const kd = b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
+    const g = guvenliMi ? gunluk(metin, n, s, b, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), X: sec.X, tah: tahmin(metin, 3), akista: !!(b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis) }) : null;
+    if (g?.yanlis) return { sonuc: yanlisAnlama(s, b, sec.X) };
+    if (g?.devret) return g;
+    if (g?.sonuc) return { sonuc: { ...C(''), ...g.sonuc } };
+  }
   const eskiAnla = () => {
     if (onb) return onb; const e = sec.eskiAnla();
     if (e.niyet === 'kriz' && zekaHazir() && (krizDegil(n) || (!sinyaller(n).includes('kriz') && !ACIK_KRIZ.test(n) && !/intihar(?! gibi| sebeb)/.test(n) && !(tahmin(metin, 60).find((t) => t.e === 'n:kriz')?.p > (/(olmak ist|kizdim|kendim kest)/.test(n) ? 0.7 : 0.08))))) { dusuk = true; return (onb = { ...e, niyet: 'bilinmeyen', puan: 0 }); } // eski yazım hoşgörüsü "olmak istiyorum"u karıştırabiliyor
