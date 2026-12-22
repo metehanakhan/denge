@@ -3,4 +3,3 @@ node tools/ilerleme1202-cekim.mjs
 node tools/ayar1202-cekim.mjs
 node tools/1202-hatirlatma-cekim.mjs
 node tools/1202-program-cekim.mjs
-node tools/yemek-ekleme-karsilastir.mjs 7953c35d938b783d77af76d812d38ea3f49ec9a3
