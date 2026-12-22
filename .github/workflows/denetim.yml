@@ -43,10 +43,12 @@ jobs:
           TZ: Europe/Istanbul
 
   # Ekran görüntüleri: dalda tools/cekim-listesi.txt varsa içindeki komutlar (satır başına bir) koşar; docs/tasarim/onay altında
-  # yeni ya da değişen görüntüler çıktı olarak iner. Depoya kendiliğinden bir şey yazmaz.
+  # yeni ya da değişen görüntüler cekim/<dal> dalına tek commit olarak yazılır (her koşuda baştan). Kod dallarına ve main'e yazmaz.
   cekim:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,13 +59,13 @@ jobs:
           TZ: Europe/Istanbul
         run: |
           [ -f tools/cekim-listesi.txt ] || { echo "çekim listesi yok"; exit 0; }
-          mkdir -p cekim
+          mkdir -p "$RUNNER_TEMP/cekim"
           while IFS= read -r k; do case "$k" in ''|'#'*) continue;; esac; echo "== $k"; $k || echo "::warning::çekim komutu hata verdi: $k"; done < tools/cekim-listesi.txt
-          git status --short -uall docs/tasarim | awk '{print $2}' | while read -r f; do mkdir -p "cekim/$(dirname "$f")"; cp "$f" "cekim/$f"; done
-          find cekim -type f | head -100
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cekim
-          path: cekim
-          if-no-files-found: ignore
-          retention-days: 7
+          git status --short -uall docs/tasarim | awk '{print $2}' | while read -r f; do mkdir -p "$RUNNER_TEMP/cekim/$(dirname "$f")"; cp "$f" "$RUNNER_TEMP/cekim/$f"; done
+          cd "$RUNNER_TEMP/cekim"
+          [ -n "$(find . -type f)" ] || { echo "görüntü yok"; exit 0; }
+          git init -q -b cekim
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Çekim: $GITHUB_REF_NAME $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/${GITHUB_REF_NAME#claude/}"
