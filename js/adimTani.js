@@ -20,7 +20,7 @@ export async function adimTaniTopla(h = eklenti('Health'), s = store.get(), simd
   };
   for (let i = 0; i < 3; i++) {
     const k = anahtar(gunBasi(simdi, i)), g = s.gunler?.[k];
-    t.gunler.push({ t: k, kiloa: g?.adim || 0, kaynak: g?.adim ? (g.adimKaynak === 'hc' ? 'hc' : 'elle') : null, hc: g?.adimHc ?? null });
+    t.gunler.push({ t: k, kiloa: g?.adim || 0, kaynak: g?.adim ? ({ hc: 'hc', tel: 'telefon' }[g.adimKaynak] || 'elle') : null, hc: g?.adimHc ?? null });
   }
   if (!h) return t;
   const hata = (adim, e) => t.hatalar.push({ adim, ...hcHataKaydi(e) });
