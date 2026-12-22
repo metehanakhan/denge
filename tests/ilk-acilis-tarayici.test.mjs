@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { tarayiciAc, bekle } from '../tools/tarayici.mjs';
 import { kurulumuGec } from '../tools/kurulum-gec.mjs';
+import { profilYukle } from '../tools/profiller.mjs';
 
 const chromeVar = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).some((x) => existsSync(x));
@@ -136,4 +137,51 @@ test('kilo: sayı tartının göstergesine sığar, cetvelle değişir ve hedef 
   await tikla('[data-saglik-yok]'); await tikla('[data-ileri]'); await olana(ekran, 'hedef');
   assert.equal(await js("return document.querySelector('[data-cetvel]').dataset.max"), '78', 'hedef, girilen kilodan hesaplanır');
   assert.equal((await taslak()).kilo, 78);
+});
+
+test('karşılamada yedekten dönüş: bozuk dosya ve vazgeçme bir şey değiştirmez; onaylayınca veriler gelir, Bugün açılır', { ...ayar, timeout: 120000 }, async () => {
+  const PAROLA = 'ornek parola 1';
+  await git(`/?s=${++n}`); await profilYukle(js, 'demo', 'koyu');
+  const [duz, parolali, once] = await js(`const { store } = await import('/js/store.js');
+    store.guncelle((s) => { s.profil.ad = 'Yedekli Örnek'; s.profil.saglik = { ...s.profil.saglik, tansiyon: true }; });
+    const m = await (await import('/js/sayfalar.js')).yedekMetni(), s = store.get();
+    return [m, await (await import('/js/yedekSifre.js')).sifrele(m, '${PAROLA}'), { ad: s.profil.ad, tansiyon: true, tarti: s.tarti.length, gun: Object.keys(s.gunler).length }];`);
+  assert.ok(once.tarti > 0 && once.gun > 0);
+  const profil = () => js("const s = (await import('/js/store.js')).store.get(); return s.profil ? { ad: s.profil.ad, tansiyon: !!s.profil.saglik?.tansiyon, tarti: s.tarti.length, gun: Object.keys(s.gunler).length } : null");
+  const sec = (metin) => js(`const g = document.querySelector('[data-yedek-dosya]'), d = new DataTransfer(); d.items.add(new File([${JSON.stringify(metin)}], 'yedek.json', { type: 'application/json' })); g.files = d.files; g.dispatchEvent(new Event('change', { bubbles: true }));`);
+  const var_ = (s) => () => js(`return !!document.querySelector('.sayfa-arka:not(.kapaniyor) ${s}')`);
+  const onay = var_('.onay-sayfa'), parolaSor = var_('#ps-ac');
+  const parolaYaz = async (p) => { await js(`document.querySelector('.sayfa #ps-ac').value = ${JSON.stringify(p)}; document.querySelector('.sayfa [data-ps-form] [type="submit"]').click();`); };
+  const geldi = async (ad) => {
+    assert.equal(await olana(() => js("return location.hash.startsWith('#/bugun') && !document.querySelector('.kurulum')"), true), true, ad);
+    assert.deepEqual(await profil(), once, ad);
+    assert.equal(await js("return localStorage.getItem('denge.kurulum')"), null, `${ad}: yarım kurulum silinir`);
+    await bekle(1500);
+    assert.equal(await js("return !!document.querySelector('.ilkgun-sayfa')"), false, `${ad}: kayıtları olana ilk gün ekranı çıkmaz`);
+    await git(`/?y=${++n}#/`); await bekle(800);
+    assert.equal(await ekran(), null, `${ad}: yeniden açılışta kurulum sorulmaz`);
+    assert.deepEqual(await profil(), once, `${ad}: yeniden açılışta veri durur`);
+  };
+
+  // Birkaç soru yanıtlanıp karşılamaya dönülmüşken: yarım kurulum yedeğin önüne geçmez
+  await basla(); await gec({ dur: 'cinsiyet' }); await olana(ekran, 'yas');
+  for (const e of ['cinsiyet', 'ad', 'hosgeldin']) { await tikla('[data-geri]'); assert.equal(await olana(ekran, e), e); await bekle(300); }
+  const bos = await profil();
+  await sec('{"yarim'); await bekle(700);
+  assert.match(await js("return document.body.textContent"), /Yedek okunamadı: Dosya eksik ya da bozuk/);
+  assert.equal(await ekran(), 'hosgeldin'); assert.deepEqual(await profil(), bos);
+  await sec(duz); assert.equal(await olana(onay, true), true);
+  await tikla('.sayfa-arka:not(.kapaniyor) .onay-sayfa [data-onay="0"]'); await bekle(700);
+  assert.equal(await ekran(), 'hosgeldin'); assert.deepEqual(await profil(), bos);
+  await sec(duz); assert.equal(await olana(onay, true), true, 'aynı dosya yeniden seçilebilir');
+  await tikla('.sayfa-arka:not(.kapaniyor) .onay-sayfa [data-onay="1"]');
+  await geldi('düz yedek');
+
+  await basla(); await sec(parolali); assert.equal(await olana(parolaSor, true), true);
+  await parolaYaz('baska parola 9'); await bekle(1800);
+  assert.match(await js("return document.querySelector('.sayfa #ps-hata').textContent"), /^Parola uymadı/);
+  assert.equal(await ekran(), 'hosgeldin');
+  await parolaYaz(PAROLA); assert.equal(await olana(onay, true, 8000), true);
+  await tikla('.sayfa-arka:not(.kapaniyor) .onay-sayfa [data-onay="1"]');
+  await geldi('parolalı yedek');
 });
