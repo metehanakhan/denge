@@ -363,8 +363,8 @@ const TAKIP = [
   ['sure', /(ne kadar sur|ne zaman gec|kac gun(de)?|ne zamana|suresi)/], ['kac', /(kac|ne kadar)/], ['nasil', /(nasil|ne yap(ayim|mali|mam|icam)|ne yapmam lazim|nasi )/],
 ];
 const OZEL = [['alkol', /(alkol|icki|bira|raki|sarap)/], ['pilav', /(pilav|pirinc|bulgur)/], ['meyve', /meyve/], ['mekik', /mekik/], ['ac', /(ac (mi )?kal|ac dur|yemesem|telafi)/], ['sabah', /(sabah|kahvalti)/], ['acdegil', /(ac olmuyo|acikmiyo|istah)/], ['gecis', /(isten|eve) .*(gel|cik|don)/], ['hizli', /(daha hizli|hizlandir|erken)/], ['yag', /(yag mi|yag midir|yaglandim)/], ['makarna', /(makarna|cocuk)/], ['bufe', /(acik bufe|bufe)/], ['kahvalti', /kahvalti/], ['sonra', /(sonra|ertesi|donunce|donuste|yarin)/], ['yol', /(baska yol|yolu|baska turlu)/], ['protein', /protein/], ['etsiz', /(et (yemiyo|yok)|vejet|etsiz)/], ['yeterli', /(yeterli|aliyor muyum|yetiyo)/], ['el', /(elle|el olcu|avuc)/]];
-const BSV = +(globalThis.BSV || 0.2);
-const ESIK_DEVAM = +(globalThis.ESD || 0.12);
+const BSV = 0.2;
+const ESIK_DEVAM = 0.12;
 // Banka konusu açıkken: önce sorduğumuz sorunun cevabı, sonra modelin açık konuyla birlikte okuduğu cümle
 function bankaDevam(n0, s, b, { bugun, tah, esik = ESIK_DEVAM }) {
   const dn = b.dn; if (!dn.konu || !sohbetKonu(dn.konu)) return null; const n = n0; const kel = n.split(' ').length; if (kel > 30) return null; const K = kisi(s, bugun); const e = BY.get(dn.id);
