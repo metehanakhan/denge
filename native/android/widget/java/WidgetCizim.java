@@ -100,7 +100,7 @@ final class WidgetCizim {
     static Bitmap rakam(Context c, String s, float boyDp, boolean gece) {
         Paint p = yazi(c, dp(c, boyDp) * yaziOlcek(c), renk(YAZI, gece), !gece);
         Paint.FontMetrics m = p.getFontMetrics();
-        float ust = p.getTextSize() * 0.80f, alt = p.getTextSize() * (s.contains(",") || s.contains("g") ? 0.22f : 0.06f);
+        float ust = p.getTextSize() * 0.80f, alt = p.getTextSize() * (s.contains(",") || s.contains("g") ? 0.27f : 0.06f);
         Bitmap b = tuval((int) Math.ceil(p.measureText(s)) + 2, (int) Math.ceil(ust + alt));
         new Canvas(b).drawText(s, 1, ust, p);
         return b;
@@ -159,13 +159,18 @@ final class WidgetCizim {
         return b;
     }
 
-    /** Suyla dolan zemin: köşeleri widget köşesiyle aynı, üstü hafif dalgalı. */
-    static Bitmap suZemin(Context c, float oran, boolean gece, float wDp, float hDp) {
+    /** Suyla dolan zemin, üstü hafif dalgalı. koseDp: köşe yarıçapı (0 = Android 12+, köşeyi sistem kırpar). */
+    static Bitmap suZemin(Context c, float oran, boolean gece, float wDp, float hDp, float koseDp) {
         int w = Math.round(dp(c, wDp)), h = Math.round(dp(c, hDp));
         Bitmap b = tuval(w, h);
         float o = Math.max(0f, Math.min(1f, oran));
         if (o <= 0.003f) return b;
         Canvas cv = new Canvas(b);
+        if (koseDp > 0) { // Android 11 ve altı: başlatıcı kırpmaz, köşe burada yuvarlanır
+            Path kose = new Path();
+            kose.addRoundRect(new RectF(0, 0, w, h), dp(c, koseDp), dp(c, koseDp), Path.Direction.CW);
+            cv.clipPath(kose);
+        }
         float sev = o >= 0.995f ? -h * 0.05f : h * (1 - (0.05f + 0.87f * o)), dalga = h * 0.022f;
         for (int i = 0; i < 2; i++) { // arkada açık, önde asıl dalga
             Path su = new Path();

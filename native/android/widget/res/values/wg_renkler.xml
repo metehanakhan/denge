@@ -18,7 +18,9 @@
     <color name="wg_protein">#7C4CE8</color>
     <color name="wg_su_renk">#2A6DD8</color>
     <color name="wg_adim">#14804F</color>
-    <color name="wg_kilo">#9A6200</color>
+    <color name="wg_c_protein">#8B5CF6</color>
+    <color name="wg_c_adim">#22B573</color>
+    <color name="wg_c_kilo">#F2A900</color>
     <color name="wg_isik_kalori">#38FF8A5C</color>
     <color name="wg_isik_kalori_son">#00FF8A5C</color>
     <color name="wg_isik_su">#333D8BFD</color>

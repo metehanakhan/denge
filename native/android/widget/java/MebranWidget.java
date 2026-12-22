@@ -12,6 +12,15 @@ import org.json.JSONObject;
  * Küreye ve yazıya dokununca asistan sohbeti, hazır soruyla.
  */
 public class MebranWidget extends WidgetTaban {
+    private static int siraMetni(String ogun, String ad) {
+        switch (ogun) {
+            case "kahvalti": return "Sahur".equals(ad) ? R.string.wg_s_sahur : R.string.wg_s_kahvalti;
+            case "ogle": return R.string.wg_s_ogle;
+            case "aksam": return "İftar".equals(ad) ? R.string.wg_s_iftar : R.string.wg_s_aksam;
+            default: return R.string.wg_s_ara;
+        }
+    }
+
     @Override
     SizeF[] boyutlar() {
         return new SizeF[] { new SizeF(100f, 40f), new SizeF(100f, 160f), new SizeF(240f, 40f), new SizeF(240f, 140f) };
@@ -52,9 +61,9 @@ public class MebranWidget extends WidgetTaban {
                 soru = "Kilom nasıl gidiyor?";
                 break;
             case OGUN:
-                cumle = c.getString(R.string.wg_s_ogun, ogunAd);
+                cumle = c.getString(siraMetni(ogun, ogunAd));
                 altYazi = yerVar ? c.getString(R.string.wg_s_ogun_alt, sayi(kalan)) : c.getString(R.string.wg_s_ogun_yaz);
-                dugme = ogunEkleYazisi(c, oz, ogun, genis && !serit);
+                dugme = kisa || serit ? c.getString(R.string.wg_yemek_ekle) : ogunEkleYazisi(c, oz, ogun, genis);
                 is = ac(c, "ogun", ogun);
                 soru = "kahvalti".equals(ogun) ? "Kahvaltıya ne yesem?" : "ogle".equals(ogun) ? "Öğleye ne yesem?" : "Akşama ne yesem?";
                 break;

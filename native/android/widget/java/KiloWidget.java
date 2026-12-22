@@ -18,7 +18,7 @@ public class KiloWidget extends WidgetTaban {
 
     @Override
     SizeF[] boyutlar() {
-        return new SizeF[] { new SizeF(100f, 100f), new SizeF(100f, 140f), new SizeF(GENIS, 100f), new SizeF(GENIS, YUKSEK) };
+        return new SizeF[] { new SizeF(100f, 100f), new SizeF(100f, 140f), new SizeF(GENIS, 100f), new SizeF(GENIS, YUKSEK), new SizeF(GENIS, 215f) };
     }
 
     @Override
@@ -46,12 +46,12 @@ public class KiloWidget extends WidgetTaban {
         // Kahraman sayı ve başlığı
         String baslik, deger;
         if (hedefte) { baslik = c.getString(R.string.wg_yol); deger = c.getString(R.string.wg_hedefte); }
-        else if (!sade && !Double.isNaN(kalan)) { baslik = c.getString(R.string.wg_hedefe_kalan); deger = c.getString(R.string.wg_kg, ondalik(Math.abs(kalan), 1)); }
+        else if (!sade && !Double.isNaN(kalan)) { baslik = c.getString(R.string.wg_hedefe_kalan); deger = c.getString(R.string.wg_kg, kg(Math.abs(kalan))); }
         else if (yolVar) { baslik = c.getString(R.string.wg_yol); deger = c.getString(R.string.wg_yuzde, yuzde); }
-        else if (!sade && k.has("son")) { baslik = c.getString(R.string.wg_kilo_baslik); deger = c.getString(R.string.wg_kg, ondalik(k.optDouble("son"), 1)); }
+        else if (!sade && k.has("son")) { baslik = c.getString(R.string.wg_kilo_baslik); deger = c.getString(R.string.wg_kg, kg(k.optDouble("son"))); }
         else { baslik = c.getString(R.string.wg_kilo_baslik); deger = c.getString(R.string.wg_son_14); }
         if (genis && "acik".equals(gizlilik) && k.has("son") && !baslik.equals(c.getString(R.string.wg_kilo_baslik))) {
-            baslik = baslik + ", " + c.getString(R.string.wg_simdi_kg, ondalik(k.optDouble("son"), 1)).toLowerCase(TR);
+            baslik = baslik + ", " + c.getString(R.string.wg_simdi_kg, kg(k.optDouble("son"))).toLowerCase(TR);
         }
         final String sayi = deger;
 
@@ -70,7 +70,7 @@ public class KiloWidget extends WidgetTaban {
             boolean az = hf < -0.05, art = hf > 0.05;
             iyi = ("ver".equals(yon) && az) || ("al".equals(yon) && art) || ("koru".equals(yon) && Math.abs(hf) <= 0.25);
             hafta = sade ? c.getString(az ? R.string.wg_hafta_az : art ? R.string.wg_hafta_art : R.string.wg_hafta_ayni)
-                : c.getString(R.string.wg_hafta_kg, (az ? "−" : art ? "+" : "") + ondalik(Math.abs(hf), 1));
+                : c.getString(R.string.wg_hafta_kg, (az ? "−" : art ? "+" : "") + kg(Math.abs(hf)));
         } else hafta = c.getString(R.string.wg_hafta_yok);
         rv.setTextViewText(R.id.kilo_hafta, hafta);
         yaziRengi(c, rv, R.id.kilo_hafta, iyi ? R.color.wg_iyi : R.color.wg_yazi_2);
@@ -99,8 +99,9 @@ public class KiloWidget extends WidgetTaban {
             e[i] = (float) p.optDouble("tr", p.optDouble("kg", 0));
             t[i] = p.has("kg") ? (float) p.optDouble("kg") : Float.NaN;
         }
+        final float grafikBoy = h >= 215f ? 96f : yuksek ? 52f : 74f;
         final float hedef = k.has("hedef") && !sade ? (float) k.optDouble("hedef") : Float.NaN;
-        gorsel(c, rv, R.id.kilo_grafik, (gece) -> WidgetCizim.egilim(c, x, e, t, hedef, gece, yuksek ? 320f : 190f, yuksek ? 96f : 74f));
+        gorsel(c, rv, R.id.kilo_grafik, (gece) -> WidgetCizim.egilim(c, x, e, t, hedef, gece, yuksek ? 320f : 190f, grafikBoy));
         if (yuksek) {
             rv.setTextViewText(R.id.kilo_yol, yolVar && !hedefte ? c.getString(R.string.wg_yuzde_tamam, yuzde) : c.getString(R.string.wg_son_14));
             rv.setTextViewText(R.id.kilo_son, sonGun <= 0 ? c.getString(R.string.wg_tarti_bugun) : sonGun == 1 ? c.getString(R.string.wg_tarti_dun) : c.getString(R.string.wg_tarti_once, sonGun));

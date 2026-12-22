@@ -23,7 +23,8 @@ RENK = {  # ad: (gün, gece)
  'wg_mercan_1': ('#FF9A6B', '#FF9A6B'), 'wg_mercan_2': ('#FF6B4A', '#FF6460'),
  'wg_su_1': ('#5AA7FF', '#7CC4FF'), 'wg_su_2': ('#2F74E0', '#3D8BFD'),
  'wg_kalori': ('#B8391C', '#FF8D6A'), 'wg_protein': ('#7C4CE8', '#B48CFF'), 'wg_su_renk': ('#2A6DD8', '#7CC4FF'),
- 'wg_adim': ('#14804F', '#5BE49B'), 'wg_kilo': ('#9A6200', '#FFC857'),
+ 'wg_adim': ('#14804F', '#5BE49B'),
+ 'wg_c_protein': ('#8B5CF6', '#B48CFF'), 'wg_c_adim': ('#22B573', '#5BE49B'), 'wg_c_kilo': ('#F2A900', '#FFC857'),
  'wg_isik_kalori': ('#38FF8A5C', '#99A8433E'), 'wg_isik_kalori_son': ('#00FF8A5C', '#00A8433E'),
  'wg_isik_su': ('#333D8BFD', '#803069C0'), 'wg_isik_su_son': ('#003D8BFD', '#003069C0'),
  'wg_isik_kilo': ('#38FFC857', '#668F6A20'), 'wg_isik_kilo_son': ('#00FFC857', '#008F6A20'),
@@ -49,17 +50,17 @@ M = {
  'wg_yedin_hedef': '%1$s / %2$s', 'wg_bu_hafta_baslik': 'Son 7 gün', 'wg_ort': 'Ortalama %1$s kcal',
  'wg_protein': 'Protein', 'wg_su': 'Su', 'wg_adim': 'Adım', 'wg_gram': '%1$s / %2$s g', 'wg_bolu': '%1$s / %2$s',
  'wg_kahvalti': 'Kahvaltı', 'wg_ogle': 'Öğle', 'wg_aksam': 'Akşam', 'wg_ara': 'Ara öğün',
- 'wg_ekle': 'Ekle', 'wg_ad_ekle': '%1$s ekle', 'wg_yemegi_ekle': '%1$s yemeği ekle', 'wg_kcal': '%1$s kcal', 'wg_yemek_ekle': 'Yemek ekle',
+ 'wg_ekle': 'Ekle', 'wg_ad_ekle': '%1$s ekle', 'wg_yemegi': '%1$s yemeği', 'wg_kcal': '%1$s kcal', 'wg_yemek_ekle': 'Yemek ekle',
  'wg_ne_yedin': 'Ne yedin?', 'wg_barkod': 'Barkod tara', 'wg_yazildi': '%1$s yazıldı, %2$s kcal',
  'wg_su_aciklama': '%2$d bardaktan %1$d tanesi içildi', 'wg_su_ekle_aciklama': 'Bir bardak su ekle', 'wg_su_azalt_aciklama': 'Son bardağı geri al',
- 'wg_su_toplam': '/ %1$d bardak', 'wg_su_toplam_kisa': '/ %1$d', 'wg_su_kaldi': '%1$d bardak kaldı', 'wg_su_tamam': 'Hedef tamam',
+ 'wg_su_toplam': '/ %1$d bardak', 'wg_su_toplam_kisa': '/ %1$d', 'wg_su_kaldi': '%1$d bardak kaldı', 'wg_su_kaldi_kisa': '%1$d kaldı', 'wg_su_tamam': 'Hedef tamam',
  'wg_kilo_yok': 'İlk tartını ekle, yolun burada çizilsin', 'wg_kilo_eski': 'Son 14 günde tartı yok', 'wg_tarti_ekle': 'Tartı ekle',
  'wg_hedefte': 'Hedeftesin', 'wg_hedefe_kalan': 'Hedefe kalan', 'wg_kg': '%1$s kg', 'wg_kaldi_kucuk': 'hedefe kaldı', 'wg_bitti_kucuk': 'yol bitti', 'wg_hafta_kg': 'Bu hafta %1$s kg',
  'wg_hafta_yok': 'Haftalık değişim birikiyor', 'wg_hafta_az': 'Bu hafta azaldı', 'wg_hafta_art': 'Bu hafta arttı', 'wg_hafta_ayni': 'Bu hafta aynı',
  'wg_yuzde': '%%%1$d', 'wg_yuzde_tamam': 'Yolun %%%1$d kadarı bitti', 'wg_yol': 'Hedefe yol', 'wg_simdi_kg': 'Şimdi %1$s kg', 'wg_son_14': 'Son 14 gün',
  'wg_tarti_bugun': 'Bugün tartıldın', 'wg_tarti_dun': 'Son tartı dün', 'wg_tarti_once': 'Son tartı %1$d gün önce', 'wg_kilo_baslik': 'Kilo eğilimi',
  'wg_s_tarti': 'Tartılma zamanı', 'wg_s_tarti_alt': 'Son tartın %1$d gün önceydi',
- 'wg_s_ogun': '%1$s sırada', 'wg_s_ogun_alt': '%1$s kcal yerin var', 'wg_s_ogun_yaz': 'Yediğini yaz, gerisi kolay',
+ 'wg_s_kahvalti': 'Sıra kahvaltıda', 'wg_s_ogle': 'Sıra öğle yemeğinde', 'wg_s_aksam': 'Sıra akşam yemeğinde', 'wg_s_ara': 'Sıra ara öğünde', 'wg_s_sahur': 'Sıra sahurda', 'wg_s_iftar': 'Sıra iftarda', 'wg_s_ogun_alt': '%1$s kcal yerin var', 'wg_s_ogun_yaz': 'Yediğini yaz, gerisi kolay',
  'wg_s_su': 'Bir bardak su iyi gider', 'wg_s_su_alt': 'Bugün %1$d / %2$d bardak',
  'wg_s_doldu': 'Bugünün hedefi doldu', 'wg_s_doldu_alt': 'Yarın yeni bir gün',
  'wg_s_iyi': 'Her şey yolunda', 'wg_s_gece': 'Günü kapatabilirsin', 'wg_s_gece_alt': 'Bugün %1$d öğün yazdın', 'wg_s_gece_yok': 'Yarın görüşürüz',
@@ -71,10 +72,10 @@ yaz('values/wg_metinler.xml', '<resources>\n' + '\n'.join(f'    <string name="{k
 R_DIS, R_IC = '@dimen/wg_yaricap', '@dimen/wg_ic_yaricap'
 def kose(r): return f'<corners android:radius="{r}" />'
 # Zemin: düz renk + konu ışıltısı + ince kenar (uygulamadaki Bugün ekranı ve kartlarla aynı dil)
-for konu, cx, cy in [('kalori', '20%', '45%'), ('su', '50%', '100%'), ('kilo', '100%', '0%'), ('mebran', '0%', '0%')]:
-    yaz(f'drawable/wg_zemin_{konu}.xml', f'''<layer-list {A}>
+for ad, konu, cx, cy, r in [('kalori', 'kalori', '20%', '45%', '85%p'), ('su', 'su', '50%', '100%', '85%p'), ('su_genis', 'su', '100%', '50%', '190%p'), ('kilo', 'kilo', '100%', '0%', '85%p'), ('mebran', 'mebran', '0%', '0%', '85%p')]:
+    yaz(f'drawable/wg_zemin_{ad}.xml', f'''<layer-list {A}>
     <item><shape android:shape="rectangle"><solid android:color="@color/wg_zemin" />{kose(R_DIS)}</shape></item>
-    <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="{cx}" android:centerY="{cy}" android:gradientRadius="85%p"
+    <item><shape android:shape="rectangle"><gradient android:type="radial" android:centerX="{cx}" android:centerY="{cy}" android:gradientRadius="{r}"
         android:startColor="@color/wg_isik_{konu}" android:endColor="@color/wg_isik_{konu}_son" />{kose(R_DIS)}</shape></item>
     <item><shape android:shape="rectangle"><stroke android:width="1dp" android:color="@color/wg_kenar" />{kose(R_DIS)}</shape></item>
 </layer-list>''')
@@ -92,7 +93,7 @@ dugme('wg_kutu_yan', duz('wg_kutu'), R_IC)
 dugme('wg_kutu_secili', duz('wg_kutu'), R_IC, '<stroke android:width="1.5dp" android:color="@color/wg_mercan_2" />')
 yaz('drawable/wg_cip.xml', f'<shape {A} android:shape="rectangle">{duz("wg_kutu")}{kose("999dp")}</shape>')
 yaz('drawable/wg_cip_iyi.xml', f'<shape {A} android:shape="rectangle">{duz("wg_iyi_zemin")}{kose("999dp")}</shape>')
-for konu, a, b in [('protein', 'wg_protein', 'wg_protein'), ('su', 'wg_su_1', 'wg_su_2'), ('adim', 'wg_adim', 'wg_adim'), ('kilo', 'wg_kilo', 'wg_kilo')]:
+for konu, a, b in [('protein', 'wg_c_protein', 'wg_c_protein'), ('su', 'wg_su_1', 'wg_su_2'), ('adim', 'wg_c_adim', 'wg_c_adim'), ('kilo', 'wg_c_kilo', 'wg_c_kilo')]:
     yaz(f'drawable/wg_cubuk_{konu}.xml', f'''<layer-list {A}>
     <item android:id="@android:id/background"><shape android:shape="rectangle">{duz("wg_iz")}{kose("999dp")}</shape></item>
     <item android:id="@android:id/progress"><scale android:scaleWidth="100%" android:scaleGravity="start"><shape android:shape="rectangle">{degrade(a, b)}{kose("999dp")}</shape></scale></item>
@@ -200,8 +201,8 @@ def ogun_genis(o):
     return f'''
     <LinearLayout android:id="@+id/hizli_genis_{o}" {b('0dp', MP)} android:layout_weight="2.5" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_ana"
         android:orientation="horizontal" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone">
-        {img(None, '26dp', '26dp', '', f'wg_ik_{o}_koyu')}
-        <LinearLayout {b(WC, WC)} android:layout_marginStart="9dp" android:orientation="vertical">
+        {img('hizli_genis_ikon_' + o, '26dp', '26dp', 'android:layout_marginEnd="9dp"', f'wg_ik_{o}_koyu')}
+        <LinearLayout {b(WC, WC)} android:orientation="vertical">
             {tv('hizli_genis_ad_' + o, '@string/wg_' + o, 15, 'wg_murekkep', True)}
             {tv('hizli_genis_alt_' + o, '@string/wg_yemek_ekle', 12, 'wg_murekkep', False, 'android:layout_marginTop="2dp"')}
         </LinearLayout>
@@ -210,8 +211,8 @@ yaz('layout/wg_hizli.xml', kok('LinearLayout', 'kalori', 'android:orientation="h
 yaz('layout/wg_hizli_buyuk.xml', kok('LinearLayout', 'kalori', 'android:orientation="vertical" android:padding="12dp"') + f'''
     <LinearLayout {b(MP, '52dp')} android:orientation="horizontal">
         <LinearLayout android:id="@+id/hizli_ara_kutu" {b('0dp', MP)} android:layout_weight="1" android:background="@drawable/wg_dugme_yan" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
-            {img(None, '20dp', '20dp', '', 'wg_ik_bul')}
-            {tv(None, '@string/wg_ne_yedin', 15, 'wg_yazi_2', False, 'android:layout_marginStart="10dp"')}
+            {img('hizli_bul_ikon', '20dp', '20dp', 'android:layout_marginEnd="10dp"', 'wg_ik_bul')}
+            {tv(None, '@string/wg_ne_yedin', 15, 'wg_yazi_2')}
         </LinearLayout>
         <FrameLayout android:id="@+id/hizli_barkod" {b('52dp', MP)} android:layout_marginStart="8dp" android:background="@drawable/wg_dugme_ana">
             {img(None, '24dp', '24dp', 'android:layout_gravity="center"', 'wg_ik_barkod_koyu')}
@@ -229,7 +230,7 @@ yaz('layout/wg_su_kucuk.xml', kok('FrameLayout', 'su', '') + f'''
     </LinearLayout>
     {img('su_arti_ikon', '18dp', '18dp', 'android:layout_gravity="top|end" android:layout_margin="9dp"', 'wg_ik_arti')}
 </FrameLayout>''')
-yaz('layout/wg_su_genis.xml', kok('LinearLayout', 'su', 'android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="10dp"') + f'''
+yaz('layout/wg_su_genis.xml', kok('LinearLayout', 'su_genis', 'android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="10dp"') + f'''
     <LinearLayout android:id="@+id/su_yazi_alan" {b('0dp', MP)} android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
         <LinearLayout {b(MP, WC)} android:orientation="horizontal" android:gravity="center_vertical">
             {img('su_sayi', WC, WC, 'android:adjustViewBounds="true"')}

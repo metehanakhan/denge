@@ -148,11 +148,11 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         return ad.isEmpty() ? c.getString(OGUN_AD[Math.max(0, java.util.Arrays.asList(OGUNLER).indexOf(ogun))]) : ad;
     }
 
-    /** Düğme yazısı: "Akşam yemeği ekle", dar yerde "Akşam ekle". */
+    /** Düğme yazısı: "Akşam yemeği ekle"; dar yerde "+" simgesinin yanında "Akşam yemeği". */
     static String ogunEkleYazisi(Context c, JSONObject oz, String ogun, boolean uzun) {
         String ad = ogunAdi(c, oz, ogun);
-        boolean yemek = uzun && (ad.equals("Öğle") || ad.equals("Akşam"));
-        return c.getString(yemek ? R.string.wg_yemegi_ekle : R.string.wg_ad_ekle, ad);
+        if (ad.equals("Öğle") || ad.equals("Akşam")) ad = c.getString(R.string.wg_yemegi, ad);
+        return uzun ? c.getString(R.string.wg_ad_ekle, ad) : ad;
     }
 
     static void goster(RemoteViews rv, int id, boolean acik) {
@@ -169,10 +169,12 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         return f.format(Math.round(v));
     }
 
-    static String ondalik(double v, int basamak) {
+    /** Kilo: her zaman tek ondalık ("20,0"), uygulamadaki gibi. */
+    static String kg(double v) {
         NumberFormat f = NumberFormat.getNumberInstance(TR);
-        f.setMinimumFractionDigits(0);
-        f.setMaximumFractionDigits(basamak);
+        f.setMinimumFractionDigits(1);
+        f.setMaximumFractionDigits(1);
+        f.setRoundingMode(java.math.RoundingMode.HALF_UP);
         return f.format(v);
     }
 

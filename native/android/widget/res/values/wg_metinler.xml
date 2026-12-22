@@ -30,7 +30,7 @@
     <string name="wg_ara">Ara öğün</string>
     <string name="wg_ekle">Ekle</string>
     <string name="wg_ad_ekle">%1$s ekle</string>
-    <string name="wg_yemegi_ekle">%1$s yemeği ekle</string>
+    <string name="wg_yemegi">%1$s yemeği</string>
     <string name="wg_kcal">%1$s kcal</string>
     <string name="wg_yemek_ekle">Yemek ekle</string>
     <string name="wg_ne_yedin">Ne yedin?</string>
@@ -42,6 +42,7 @@
     <string name="wg_su_toplam">/ %1$d bardak</string>
     <string name="wg_su_toplam_kisa">/ %1$d</string>
     <string name="wg_su_kaldi">%1$d bardak kaldı</string>
+    <string name="wg_su_kaldi_kisa">%1$d kaldı</string>
     <string name="wg_su_tamam">Hedef tamam</string>
     <string name="wg_kilo_yok">İlk tartını ekle, yolun burada çizilsin</string>
     <string name="wg_kilo_eski">Son 14 günde tartı yok</string>
@@ -67,7 +68,12 @@
     <string name="wg_kilo_baslik">Kilo eğilimi</string>
     <string name="wg_s_tarti">Tartılma zamanı</string>
     <string name="wg_s_tarti_alt">Son tartın %1$d gün önceydi</string>
-    <string name="wg_s_ogun">%1$s sırada</string>
+    <string name="wg_s_kahvalti">Sıra kahvaltıda</string>
+    <string name="wg_s_ogle">Sıra öğle yemeğinde</string>
+    <string name="wg_s_aksam">Sıra akşam yemeğinde</string>
+    <string name="wg_s_ara">Sıra ara öğünde</string>
+    <string name="wg_s_sahur">Sıra sahurda</string>
+    <string name="wg_s_iftar">Sıra iftarda</string>
     <string name="wg_s_ogun_alt">%1$s kcal yerin var</string>
     <string name="wg_s_ogun_yaz">Yediğini yaz, gerisi kolay</string>
     <string name="wg_s_su">Bir bardak su iyi gider</string>

@@ -32,16 +32,20 @@ public class SuWidget extends WidgetTaban {
         final float oran = (float) ml / hedef;
         final float sayiBoy = buyuk ? 58f : genis ? 34f : h >= 80f ? 34f : 24f;
         gorsel(c, rv, R.id.su_sayi, (gece) -> WidgetCizim.rakam(c, String.valueOf(dolu), sayiBoy, gece));
-        rv.setTextViewText(R.id.su_toplam, c.getString(genis ? R.string.wg_su_toplam : R.string.wg_su_toplam_kisa, toplam));
+        rv.setTextViewText(R.id.su_toplam, c.getString(buyuk || w >= HAP ? R.string.wg_su_toplam : R.string.wg_su_toplam_kisa, toplam));
         String aciklama = c.getString(R.string.wg_su_aciklama, dolu, toplam);
-        if (buyuk || !genis) gorsel(c, rv, R.id.su_zemin, (gece) -> WidgetCizim.suZemin(c, oran, gece, buyuk ? 172f : 84f, buyuk ? 200f : 96f));
+        if (buyuk || !genis) {
+            boolean eski = android.os.Build.VERSION.SDK_INT < 31 && w > 0 && h > 0;
+            final float zw = eski ? w : buyuk ? 172f : 84f, zh = eski ? h : buyuk ? 200f : 96f, kose = eski ? 24f : 0f;
+            gorsel(c, rv, R.id.su_zemin, (gece) -> WidgetCizim.suZemin(c, oran, gece, zw, zh, kose));
+        }
         if (!genis) {
             goster(rv, R.id.su_arti_ikon, h >= 80f);
             rv.setOnClickPendingIntent(KOK, suPI(c, true));
             rv.setContentDescription(KOK, aciklama + ". " + c.getString(R.string.wg_su_ekle_aciklama));
             return rv;
         }
-        rv.setTextViewText(R.id.su_kalan, kalan == 0 ? c.getString(R.string.wg_su_tamam) : c.getString(R.string.wg_su_kaldi, kalan));
+        rv.setTextViewText(R.id.su_kalan, kalan == 0 ? c.getString(R.string.wg_su_tamam) : c.getString(buyuk || w >= HAP ? R.string.wg_su_kaldi : R.string.wg_su_kaldi_kisa, kalan));
         if (!buyuk) {
             boolean hap = w >= HAP;
             goster(rv, R.id.su_haplar, hap && h >= 84f);
