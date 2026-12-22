@@ -18,7 +18,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { telefon: 'iPhone 17', tema: dark }
+          - { telefon: 'iPhone 17', tema: dark, test: testAkis }
+          - { telefon: 'iPhone 17', tema: dark, test: testTakvim }
+          - { telefon: 'iPhone 17', tema: dark, test: testOlcu }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "/*\n!/medya\n!/docs\n!/native\n!/tests", sparse-checkout-cone-mode: false }
@@ -48,7 +50,7 @@ jobs:
         timeout-minutes: 14
         run: |
           cd tools/iphone/deneme
-          xcodebuild test -project Deneme.xcodeproj -scheme Deneme -destination "id=$ID" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "BULUNAMADI|ÖN UYG|error|failed|passed|Executed" | tail -40 || true
+          xcodebuild test -project Deneme.xcodeproj -scheme Deneme -destination "id=$ID" -only-testing:Sina/Sina/${{ matrix.test }} CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "BULUNAMADI|simge yok|error|failed|passed|Executed" | tail -40 || true
           ls /tmp/cekim
       - name: Görüntüleri dala yaz
         if: always()
@@ -56,4 +58,4 @@ jobs:
           cd /tmp/cekim; for f in *.png; do sips -Z 1400 "$f" >/dev/null; done; tail -300 /tmp/sunucu.log | grep -v '" 200\|" 304' > sunucu.txt || true
           git init -q -b c; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -q -m "iPhone simülatörü: $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/iphone-safari-${{ matrix.tema }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/iphone-${{ matrix.test }}"

@@ -1,11 +1,22 @@
 <!doctype html><html lang="tr" data-tema="koyu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Deneme</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Yalnız deneme: tek bir pencereyi açar (?x=takvim | saglik | ics). Yerel adres dışında çalışmaz. -->
-<base href="/"><link rel="stylesheet" href="css/app.css"><body><script type="module">
+<base href="/"><link rel="stylesheet" href="css/app.css"><body><script>
+  // Ekran boyu denemesi (?x=olcu&d=1..5): ana ekrandaki uygulamada altta kalan boşluğun nedeni aranır
+  var q = new URLSearchParams(location.search), d = +q.get('d');
+  if (d) {
+    var ek = function (h) { document.head.insertAdjacentHTML('beforeend', h); };
+    document.querySelector('[name=apple-mobile-web-app-capable]').insertAdjacentHTML('afterend', '<meta name="apple-mobile-web-app-title" content="D' + d + '">');
+    if (d !== 4) ek('<link rel="manifest" href="/tools/iphone/deneme.webmanifest">');
+    if (d !== 2) document.querySelector('[name=viewport]').content += ', interactive-widget=resizes-content';
+    if (d === 3) ek('<style>html { min-height: calc(100% + env(safe-area-inset-top)); }</style>');
+    if (d === 5) document.querySelector('[name=apple-mobile-web-app-status-bar-style]').content = 'default';
+  }
+</script><script type="module">
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   const x = new URLSearchParams(location.search).get('x');
   if (x === 'takvim') (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();
   if (x === 'saglik') { const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() }); }
-  if (x === 'bildirim' || x === 'ics') {
+  if (x === 'bildirim' || x === 'ics' || x === 'olcu') {
     const T = await import('/js/takvimHatirlat.js'), ics = T.icsUret({ tarti: '08:00', aksam: '20:30', haftalik: '09:00' });
     await navigator.serviceWorker?.register('/sw.js').catch(() => {});
     const olc = (v) => { const d = document.createElement('div'); d.style.cssText = `position:fixed;top:0;visibility:hidden;height:${v}`; document.body.append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; };
