@@ -17,7 +17,7 @@ import { beslenmeKalitesi, tabakKarti, cesitlilikKarti, proteinDagilimi } from '
 import { uykuTartiVerisi, uykuTartiKarti, uykuTartiGrafigi } from '../uykuTarti.js'; // Diyetisyen denetimi: yenilikler
 // 119/ilerleme: kilo grafiği İlerleme'ye özgü (ortak bolgeCizgi'ye dokunulmadı); (?) düğmeleri kaldırıldı
 import { kiloTrendGrafigi, kaloriCubuklari, harcamaCizgisi } from '../ilerlemeGrafik.js';
-import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
+import { rozetRafi, rozetKutla, rozetlerAc, rozetDokun } from '../rozet.js';
 import { tutarlilikKarti, takvimAc } from '../kayitTakvim.js'; // ANA_PLAN §5 madde 4 ve 5
 import { formFarki, kasKoruma, formZamani } from '../saglik.js';
 import { nabizDususu } from '../hcVeri.js';
@@ -383,6 +383,7 @@ export function render(kok) {
     if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenAsistaniAc()); return; }
     if (e.target.closest('[data-rozet-tum]')) { rozetlerAc(); return; }
     if (e.target.closest('[data-takvim-ac]')) { takvimAc(); return; }
+    if (rozetDokun(e)) return;
     const dn = e.target.closest('[data-g-donem]');
     if (dn) { donemYaz('kilo', dn.dataset.gDonem); kiloKaydir = 0; render(kok); return; }
     const kz = e.target.closest('[data-g-kaydir]');

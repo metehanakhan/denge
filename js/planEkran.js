@@ -103,7 +103,7 @@ export function planTamamAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Planım',
     sinif: 'plan-tamam-sayfa',
-    icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk">${ikon('takvim', 'b')}<span class="kivilcim"></span></div>
+    icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk">${ikon('takvim', 'b')}</div>
         <h3>${PLAN_TAMAM.baslik}</h3><p class="ikincil">${PLAN_TAMAM.metin}</p></div>
       <div class="ikili-rakam uclu" data-plan-tamam-sayi>${r(o.kayitli, 'kayıtlı gün')}${r(o.hareket, 'hareket günü')}${r(o.tarti, 'tartı')}</div>
       <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Sırada ne var?</b><p>${PLAN_TAMAM.sonra}</p></div></div>

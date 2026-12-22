@@ -1475,3 +1475,16 @@ test('enerji günleri: her güne hafta sonu bilgisi (hs) eklenir', () => {
   for (const g of gunler) { const d = new Date(g.t + 'T12:00:00').getDay(); assert.equal(g.hs, d === 0 || d === 6, g.t); }
   assert.equal(gunler.filter((g) => g.hs).length, 4);
 });
+
+test('rozetler (1.20.2): 26 madalya, görselleri var; hedefi değişen rozet rafta kalır; kayıt modunda kilo rozeti yok', async () => {
+  const r = await import('../js/rozet.js'); const { existsSync } = await import('node:fs');
+  assert.equal(r.ROZETLER.length, 26); assert.equal(new Set(r.ROZETLER.map((x) => x.id)).size, 26);
+  for (const x of r.ROZETLER) { assert.ok(existsSync(new URL(`../img/rozet/${x.id}.webp`, import.meta.url)), x.id); assert.ok(r.AILELER.some(([a]) => a === x.aile), x.id); }
+  const bugun = anahtar(); sifirla({ baslangicKilo: 100, kilo: 94, hedefKilo: 90 });
+  store.guncelle((s) => { s.gunler = {}; s.olcum = []; s.rozetler = {}; s.tarti = []; for (let i = 0; i < 60; i++) s.tarti.push({ t: gunEkle(bugun, i - 59), kg: 100 - i * 0.12 }); for (let i = 1; i <= 8; i++) { gun(gunEkle(bugun, -i)).adim = 13000; } });
+  const al = (id) => r.rozetDurumu().find((x) => x.id === id);
+  assert.equal(al('hedef-yari').kazanildi, true); assert.equal(al('hedef-tamam').kazanildi, false); assert.equal(al('adim-yuzbin').kazanildi, true);
+  r.rozetKontrol(); store.guncelle((s) => { s.profil.hedefKilo = 75; }); assert.equal(al('hedef-yari').kazanildi, true, 'kazanılan rozet geri alınmaz');
+  store.guncelle((s) => { s.profil.saglik = { ...(s.profil.saglik || {}), hamile: true }; }); assert.equal(al('kg-5'), undefined); assert.ok(al('seri-7'));
+  store.guncelle((s) => { s.profil.saglik.hamile = false; });
+});
