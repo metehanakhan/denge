@@ -321,7 +321,7 @@ function tekIstek(ham, n0, s, X) {
       return { c: sor(`${yalin(l[0].k.ad)} birden çok yerde yazılı. Hangisini sileyim?`, l.slice(0, 4).map((x) => `${buyuk(gunAdi(x.t, bugun))} ${OGUN_BUL[x.ogun]}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} silinsin`)) };
     }
     if (SIL.test(n0) && !og.length && /^(sil|siler misin|sunu sil|bunu sil|onu sil|kaldir|cikar)$/.test(n0)) return { c: neyiSileyim(s, bugun) };
-    if ((SIL.test(n0) || YEMEDIM.test(n0)) && n0.split(' ').length <= 8 && etk('k-yemekSil')) { const b = besinKalemleri(ham)[0]; return { c: sor(`${gB} kayıtlarında ${b ? yalin(b.ad).toLocaleLowerCase('tr') : 'böyle bir yemek'} bulamadım. ${gunOzetCumlesi(s, t, bugun)}`, ['Dün ne yedim?', 'Bugün ne yedim?']) }; }
+    if ((SIL.test(n0) || YEMEDIM.test(n0)) && n0.split(' ').length <= 8 && (etk('k-yemekSil') || (/(^| )(sil|siler misin|siliver|silinsin)$/.test(n0) && besinKalemleri(ham).length))) { const b = besinKalemleri(ham)[0]; return { c: sor(`${gB} kayıtlarında ${b ? yalin(b.ad).toLocaleLowerCase('tr') : 'böyle bir yemek'} bulamadım. ${gunOzetCumlesi(s, t, bugun)}`, ['Dün ne yedim?', 'Bugün ne yedim?']) }; }
   }
 
   // ---- Tek kalemi taşı: "öğledeki yoğurdu akşama al", "onu akşama al" (bağlam) ----
