@@ -137,27 +137,11 @@ export function saglikKarti() {
     </section>`;
 }
 
-// Ö TUR 1: boş sağlık ölçülerinin tek giriş satırı → hangisini ekleyeceğini seçtiren kısa alt sayfa
+// Boş sağlık ölçülerinin tek giriş satırı: eksik olanların (hepsi doluysa dördünün) kutuları ve saat bağlama
 export function saglikSecAc() {
-  const v = veri();
-  const secenek = [
-    ['nabiz', 'kalp', 'Dinlenik nabız', 'Sabah, kalkmadan', !v.nabiz?.length],
-    ['tansiyon', 'kalp', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
-    ['uyku', 'ay', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
-    ['yag', 'terazi', 'Vücut yağı', 'Tartının gösterdiği yüzde', !v.yagTarti?.length],
-  ].filter((x) => x[4]);
-  const { sayfa, kapat } = sayfaAc({
-    baslik: 'Sağlık verisi ekle',
-    icerik: `<div class="liste">${secenek.map(([e, ik, ad, alt]) => `<button class="liste-ogesi" data-sec="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
-      <button class="dugme hayalet tam" data-hc>${ikon('saat', 'k')} Saatini bağla (Health Connect)</button>`,
-  });
-  sayfa.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hc]')) { kapat(); setTimeout(() => import('./hcEkran.js').then((m) => m.hcAc()), 260); return; }
-    const b = e.target.closest('[data-sec]');
-    if (!b) return;
-    kapat();
-    setTimeout(() => elleAc(b.dataset.sec), 260);
-  });
+  const v = veri(), l = [['uyku', 'uyku'], ['nabiz', 'nabiz'], ['tansiyon', 'tansiyon'], ['yag', 'yagTarti']];
+  const eksik = l.filter(([, a]) => !v[a]?.length);
+  return import('./elleGir.js').then((m) => m.elleGirAc({ turler: (eksik.length ? eksik : l).map(([t]) => t), baslik: 'Sağlık verisi ekle', saat: true }));
 }
 
 // Giriş ekranları ayrı dosyalarda (js/elleGir.js); kayıttan sonra bu sayfa yeniden çizilir

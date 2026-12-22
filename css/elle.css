@@ -1,6 +1,6 @@
 /* Elle giriş ekranları (js/elleGiris.js, js/elleSaglik.js); ilk açılışta yüklenir. Dil: docs/tasarim/UFUK.md
    Zemin geçişi app.css .sayfa.as'tan; burada yalnız konu renkleri ve her verinin kendi sahnesi. */
-.sayfa-arka:has(> .eg) { padding-bottom: var(--eg-klavye, 0px); }
+.sayfa-arka:has(> .eg) { padding-bottom: var(--eg-klavye, 0px); } .sayfa.eg { max-height: calc(92vh - var(--eg-klavye, 0px)); max-height: calc(92dvh - var(--eg-klavye, 0px)); }
 .sayfa.eg-kilo { --k1: #FFD36E; --k2: #F2A20C; } .sayfa.eg-adim, .sayfa.eg-hareket { --k1: #6EEAA8; --k2: #20A866; } .sayfa.eg-uyku { --k1: #A9A4FF; --k2: #5B55D6; }
 .sayfa.eg-su { --k1: #7CC4FF; --k2: #2F7FEA; } .sayfa.eg-nabiz { --k1: #FF9A9A; --k2: #E8453F; } .sayfa.eg-tansiyon { --k1: #C9A8FF; --k2: #7B55F0; } .sayfa.eg-yag { --k1: #FFB25E; --k2: #F07A12; }
 .eg .sayfa-govde { gap: 14px; overflow-x: hidden; }
