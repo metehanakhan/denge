@@ -2940,15 +2940,16 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
 
 
-## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (karşılama ONAYLANDI; ad, cinsiyet ve kilo ONAY BEKLİYOR)
+## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (ONAYLANDI, 1.20.2)
 
 - Kullanıcı isteği: kayıt ve ilk açılış ekranları uçtan uca elden geçsin; canlıya çıkmadan önce ve sonra hâli gösterilsin. **Onay (22 Aralık):** "Güzel sadece ilk görsel hoşgeldin ekranını değiştir", yeni karşılama için "Girsin 1.20.2 ye", üç tasarımdan "1. Tabak".
 - Karşılama ekranı: gerçek bir tabağı mezura sarar (`js/karsilama.js`, CSS öneki `krs-`). Fotoğraf uygulamada zaten vardı: `img/yemek/avokadolu-salata.webp`, Lisa Fotios, Pexels License, kaydı `docs/gorsel/KAYNAKLAR.md`. Çevrimdışı ilk açılış için `sw.js` ön belleğinde.
 - Ad ve cinsiyet (kullanıcı, 22 Aralık, üç tur): "mezura iyiydi, sadece tabağı kaldır". Ad: üst kenarı mezura olan isim kartı, yazınca "Merhaba," der, öteki sorulardaki gibi başlıkla Devam'ın ortasında durur. Cinsiyet: alt alta iki geniş kutu, mezuradan simgeler (`mezuraSimge`; içi boş, renk ayrımı yok). İlerleme çubuğu ve kurulumdaki cetveller de aynı mezura; düzen ve sınırlar aynı. Tabak yalnız karşılamada. Klavye ad ekranında kendiliğinden açılmaz.
 - Kilo (kullanıcı isteği): sayı çizgisel bir banyo tartısının göstergesinde, cetvelle orada değişir. Hedef ekranında tartı yok: hedef bir ölçüm değil ve BKİ bandı oraya ait.
 - Hız: güvenlik sınırı iki hızı ekranda aynı sayıya indiriyorsa kurulumda tek kart kalır, nedeni yazar (`js/hizKart.js`; hesap aynı). Sağlık: "Hiçbiri" 390×844'te iki temada da düğmeye değmeden sığar.
-- Yaş çark kartında, boyda sayı solda ve asılı mezura sağda, hızda her kartta mezura payı, hesaplamada kapanan mezura halkası, planda yol kartı: "eskinin düz ekranı olmasın, şık olsun" (kullanıcı, 22 Aralık).
-- Çekim: `node tools/ilk-acilis-cekim.mjs tanisma`. **Bu ekranlar kullanıcı onayı gelmeden sürüme girmez.**
+- Yaş çark kartında, boyda sayı solda ve asılı mezura sağda, hesaplamada kapanan mezura halkası: "eskinin düz ekranı olmasın, şık olsun" (kullanıcı, 22 Aralık).
+- Çekim: `node tools/ilk-acilis-cekim.mjs tanisma`. **Onay (22 Aralık):** bütün kayıt ekranları görüldükten sonra "Güzel", "Hazırlat".
+- Gün, hız ve plan baştan kurgulandı (kullanıcı isteği). Gün: örnek günün saat saat hareketi (`GUN_SEKLI`, anlatımdır; hesap `calc.js`'te). Hız: mezuradan gösterge, tam dolu = haftada kilonun %1'i. Plan: bugünden hedefe mezura yolu (`yolDuraklari`, `hallYolu` verisi; aylar "tahmini"); sağlık notu varsa hedef ve doktor kartı yoldan önce gelir.
 - Karşılama (sayaçsız), üç bölümde 9 soru (`BOLUMLER`), her sorunun altında nedeni. Ekran sırası ve taslak biçimi değişmedi: yarıda kalan eski kurulumlar kaldığı yerden sürer.
 - Kurulum bitince 5 kartlık ikinci karşılama yerine tek ekran: `js/ilkGun.js` ("İlk öğünümü yaz" ya da "Önce ana ekrana bakayım"). Eski hikâye duruyor; kaydı olan biri tanıtımı yeniden açarsa onu görür.
 - Düzelen kusurlar: telefonun geri tuşu kurulumda çalışmıyordu; elle 17 yazan 35 yaşla geçiyordu; kurulumda yedekten dönüş fotoğrafları getirmiyordu; cetvelde tam sayı yazıları kendi çizgisinin yanındaydı.
