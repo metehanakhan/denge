@@ -23,7 +23,7 @@ const { yolHaftasi, yolGunu, PROGRAM_GUN } = await import('../js/program.js');
 const { HAFTALAR, KAYIT_HAFTALARI, BILGI_KARTLARI } = await import('../js/content.js');
 const { SIMGELER } = await import('../js/simgeler.js');
 const { BILGI_SIMGE, bilgiKutusu } = await import('../js/views/daha.js');
-const { oneriKutusu } = await import('../js/views/ogunler.js');
+const { oneriKutusu, degisenBolumler } = await import('../js/views/ogunler.js');
 const { FOODS } = await import('../js/foods.js');
 
 test('Y-10: açılışta içinde bulunulan hafta seçili; başlamadıysa 1., bittiyse 4. hafta', () => {
@@ -61,6 +61,12 @@ test('Y-16: öneri kutusunda ad, kcal, protein ve Ekle; porsiyon yalnız ekran o
   assert.match(h, /data-oneri="elma"/);
   for (const x of ['>80<', '0 g protein', 'Ekle', b.ad]) assert.ok(h.includes(x), x);
   assert.match(h, /aria-label="[^"]*1 orta[^"]*"/);
+});
+
+test('Kısmi çizim: yalnız yazısı değişen bölüm yazılır; SVG kimlik sayacı fark sayılmaz', () => {
+  const once = new Map([['a', '<i id="sk"></i>'], ['b', '<b>1</b>']]);
+  assert.deepEqual(degisenBolumler(null, [['a', 'x'], ['b', 'y']]), ['a', 'b']);
+  assert.deepEqual(degisenBolumler(once, [['a', '<i id="sk42"></i>'], ['b', '<b>2</b>']]), ['b']);
 });
 
 // ---------- Tarayıcı ----------
@@ -108,4 +114,24 @@ test('Y-16: öneriler yatay şeritte; dokununca porsiyon sayfası açılır', { 
     k[0].click(); await new Promise((r) => setTimeout(r, 900)); const p = [...document.querySelectorAll('.sayfa')].at(-1);
     return { say: k.length, ayni: new Set(u).size, kayar: s.scrollWidth > s.clientWidth, ad, porsiyon: !!p?.querySelector('[data-kaydet]') && p.innerText.includes(ad) };`);
   assert.ok(r.say >= 3 && r.ayni === 1 && r.kayar && r.porsiyon, JSON.stringify(r));
+});
+test('Yemek ekleme: değişmeyen öğün, menü ve alt menü yerinde kalır; sonuç baştan çizimle aynı', { skip: atla, timeout: 60000 }, async () => {
+  await ac('yolculuk-15', 'ogunler');
+  const r = await js(`const { store, anahtar, gun } = await import('/js/store.js'); const V = await import('/js/views/ogunler.js'); const k = document.getElementById('icerik');
+    const al = () => ({ kahvalti: k.querySelector('[data-ogun-kart="kahvalti"]'), menu: k.querySelector('.menu-tanitim'), ara: k.querySelector('[data-ogun-kart="ara"]'), alt: document.querySelector('.alt-menu').firstElementChild, serit: k.querySelector('.gun-seridi') });
+    const ekle = (id) => store.guncelle(() => { gun(anahtar()).ogun.ara.push({ id, ad: 'Elma', k: 80, p: 0, c: 20, f: 0, l: 0, s: 0, fid: 'elma', por: '1 orta', mik: 1, g: 150 }); });
+    const once = al(); ekle('t1'); ekle('t2'); const sonra = al();
+    await new Promise((r) => setTimeout(r, 1200));
+    const bas = document.createElement('main'); V.render(bas);
+    const yaz = (x) => x.textContent.replace(/\\s+/g, ' ');
+    return { ayni: ['kahvalti', 'menu', 'alt', 'serit'].filter((x) => once[x] === sonra[x]), ara: once.ara !== sonra.ara, satir: k.querySelectorAll('[data-kayit="t1"], [data-kayit="t2"]').length, esit: yaz(bas) === yaz(k) };`);
+  assert.deepEqual(r, { ayni: ['kahvalti', 'menu', 'alt', 'serit'], ara: true, satir: 2, esit: true });
+});
+test('Öneri kartı: kapalıyken boş (hesap yok), dokununca dolu açılır; kapalıyken eklenen yemekten sonra güncel açılır', { skip: atla, timeout: 60000 }, async () => {
+  await ac('yolculuk-15', 'ogunler');
+  const r = await js(`const { store, anahtar, gun } = await import('/js/store.js'); const bek = () => new Promise((r) => setTimeout(r, 150)); const q = () => document.querySelector('[data-oneri-kart]'); const say = () => q().querySelectorAll('[data-oneri]').length;
+    const s = []; s.push([q().open, say()]); q().querySelector('summary').click(); s.push([q().open, say() > 0]); await bek();
+    q().querySelector('summary').click(); await bek(); store.guncelle(() => { gun(anahtar()).su = 1234; }); await bek(); s.push([q().open]);
+    q().querySelector('summary').click(); await bek(); s.push([q().open, say() > 0]); q().querySelector('[data-oneri-ogun="ara"]').click(); await bek(); s.push([q().open, q().querySelector('[data-oneri-ogun="ara"]').getAttribute('aria-pressed'), say() > 0]); return s;`);
+  assert.deepEqual(r, [[false, 0], [true, true], [false], [true, true], [true, 'true', true]]);
 });

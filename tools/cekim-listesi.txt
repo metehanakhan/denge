@@ -1,4 +1,3 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/akicilik-olcum.mjs --sahne ekleme --iz --tekrar 5
-node tools/akicilik-olcum.mjs --sahne ekleme --iz --tekrar 5 --css *{animation:none!important;transition:none!important}
-node tools/akicilik-olcum.mjs --sahne ekleme --iz --tekrar 5 --css .mb-top{display:none!important}
+node tools/1202-program-cekim.mjs
+node tools/yemek-ekleme-karsilastir.mjs 7953c35d
