@@ -86,7 +86,7 @@ export function ambalajSvg(b) {
   const kucukEtiket = hh < 10;
   const fm = Math.min(6.2, (w * 1.6) / Math.max(4, marka.length));
   const yazi = kucukEtiket ? `<text class="amb-m" x="${cx}" y="${y + 4.2}" font-size="${Math.min(4.4, fm)}">${kac(marka)}</text>`
-    : `<text class="amb-m" x="${cx}" y="${y + fm + 1.4}" font-size="${fm.toFixed(1)}">${kac(marka)}</text>${satir.map((t, i) => `<text class="amb-a" x="${cx}" y="${(y + fm + 2.2 + (i + 1) * 4.6).toFixed(1)}" font-size="${Math.min(4.2, (w * 1.75) / Math.max(5, t.length)).toFixed(1)}">${kac(t)}</text>`).join('')}`;
+    : `<text class="amb-m" x="${cx}" y="${y + fm + 1.4}" font-size="${fm.toFixed(1)}">${kac(marka)}</text>${satir.filter((_, i) => fm + 2.2 + (i + 1) * 4.6 <= hh).map((t, i) => `<text class="amb-a" x="${cx}" y="${(y + fm + 2.2 + (i + 1) * 4.6).toFixed(1)}" font-size="${Math.min(4.2, (w * 1.75) / Math.max(5, t.length)).toFixed(1)}">${kac(t)}</text>`).join('')}`;
   const svg = `<svg class="amb" viewBox="0 0 64 64" style="--ah:${h};--as:${d}%" aria-hidden="true" focusable="false">`
     + `<path class="amb-g" d="${s.g}"/><path class="amb-k" d="${s.k}"/>`
     + `<rect class="amb-e" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${Math.min(3, hh / 3)}"/>`
