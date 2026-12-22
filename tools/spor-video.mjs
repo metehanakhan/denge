@@ -23,7 +23,7 @@ const [pi, pn] = parca.split('/').map(Number), N = Math.round(sure * tekrar * fp
 for (let i = Math.floor(N * pi / pn); i < Math.floor(N * (pi + 1) / pn); i++) {
   const T = i / fps, tur = Math.floor(T / sure), s = T % sure;
   await js(`const s = document.querySelector('[data-oynat]'), v = s.querySelector('video'); await new Promise((r) => { v.onseeked = r; v.currentTime = ${s.toFixed(3)}; setTimeout(r, 400); });
-    s.kareCiz(${tur}, ${s.toFixed(3)}); document.querySelector('[data-sayac]').textContent = ${tur}; document.querySelector('[data-halka]').style.setProperty('--o', ${tur / hedef});`);
+    s.kareCiz(${tur}, ${s.toFixed(3)}); document.querySelector('.an-halka [data-sayac]').textContent = ${tur}; document.querySelector('[data-halka]').style.setProperty('--o', ${tur / hedef});`);
   await writeFile(join(cikti, `${cins}-${String(i).padStart(3, '0')}.png`), await t.goruntu());
 }
 await t.kapat();

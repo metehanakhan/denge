@@ -196,7 +196,7 @@ class Insan:
 # Her kas kümesi anatomideki sınırıyla: komşu başlar bitişik, aralarında ince oluk; dış kenar kumaşa yumuşak geçer; lifler
 # gerçek yönünde (düz bacak çift kanatlı, dış baş aşağı-içe, iç baş aşağı-dışa, kalça kası dışa-aşağı, göğüs ve sırt koltuk
 # altına toplanır). Koordinat dinlenme pozunda bedene bağlı olduğu için kas hareketle birlikte uzar ve kısalır.
-# Kaynak: docs/bilim/HAREKET_ANLATIM.md (OpenStax Anatomy & Physiology 2e, 11. bölüm şekilleriyle karşılaştırıldı).
+# Kaynak: docs/bilim/HAREKET_ANLATIM.md (OpenStax Anatomy and Physiology 2e, 11.6 metniyle karşılaştırıldı).
 class D:
     """Blender Math düğümleri için işleç kısayolu."""
     nt = None
@@ -262,7 +262,12 @@ class Kaslar:
         p, q = (dx * cs + dz * sn) / ra, (dz * cs - dx * sn) / rb; r = (p * p + q * q).us(.5); a = (gz - k1 * .5).o('ARCTAN2', k0 - gx)
         ok = r.yum(1.0, .66) * gg.yum(.35, .85) * (gn * on).yum(.0, .4) * gx.yum(.004, .016); z.ekle(p * .001, a * sik, ok, 0, g); z.yuk = z.yuk.mx((1 - r * r).mx(0).us(.5) * ok)
     def gogus(z, g): z.yelpaze(.085, .79 if z.c == 'k' else .77, .098, .062 if z.c == 'k' else .078, 14, .20, .84, 1, g)
-    def sirt(z, g): z.yelpaze(.088, .52, .078, .155, 12, .19, .86, -1, g, 30); z.yelpaze(.052, .84, .055, .085, -24, .20, .90, -1, g * .8, 22)
+    def sirt(z, g):
+        """Geniş sırt kası: belden (içte kiriş) koltuk altına daralan üçgen; üstünde kürek arası kasları."""
+        gx, gz, gn, gg = at('gx'), at('gz'), at('gn') * -1, at('gg'); ic = gz.yum(.44, .10) * .055 + .012; dis = (gz - .12) * .155 + .080
+        ok = gg.yum(.35, .85) * gn.yum(-.55, .05) * (gx - ic).yum(-.004, .020) * (dis - gx).yum(-.012, .022) * gz.yum(.08, .22) * (gz - gx * 1.05).yum(.66, .58)
+        a = (gz * .5 - .43).o('ARCTAN2', gx * -1 + .20); z.ekle(gx * .001, a * 34, ok, gz.yum(.26, .12) * .7, g); q = (gx - ic) / (dis - ic).mx(.01) * 2 - 1; z.yuk = z.yuk.mx((1 - q * q).mx(0).us(.5) * ok)
+        z.yelpaze(.052, .84, .055, .085, -24, .20, .90, -1, g * .8, 22)
     def karin(z, g):
         gx, gz, gn, gg = at('gx'), at('gz'), at('gn'), at('gg'); o = gg.yum(.35, .85) * gn.yum(.05, .45)
         for a, b in ((.05, .30), (.30, .45), (.45, .60)): z.ekle((gx - .037) / .036, gx * 260, o * gz.yum(a, a + .018) * gz.yum(b, b - .018), 0, g, (1, 1))

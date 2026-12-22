@@ -56,7 +56,7 @@ export const ANLATIM = {
     [['Kalçanın yanı', 1], ['Kalça', 0]], [['Gövdeyi yana yatırmak', 'Bacağını daha az aç, dik dur'], ['Ayak ucunu tavana çevirmek', 'Ayak ucun öne baksın']]),
   'kus-kopek': f(6.8, [[1.2, 'Uzat', 'Bir kol ve karşı bacak', 'ver'], [2.5, 'Bekle', 'Sırtında bardak var gibi', 'dogal'], [3.4, 'Geri getir', 'Yavaşça', 'al'], [4.6, 'Öbür çapraz', 'Kalçan dönmesin', 'ver'], [5.9, 'Bekle', 'Enseni uzun tut', 'dogal'], [6.8, 'Geri getir', 'Yavaşça', 'al']],
     [['Bel', 1], ['Kalça', 1], ['Karın', 0]], [['Belin çukurlaşması', 'Karnını sık, bacağını kalça hizasında tut'], ['Kalçanın dönmesi', 'İki kalça kemiğin de yere baksın']]),
-  'olu-bocek': f(6.8, [[1.6, 'Uzat', 'Bir kol ve karşı bacak', 'ver'], [3.4, 'Topla', 'Belin minderden kalkmasın', 'al'], [5.0, 'Öbür çapraz', 'Yavaşça', 'ver'], [6.8, 'Topla', 'Karnın sıkı', 'al']],
+  'olu-bocek': f(6.8, [[1.6, 'Uzat', 'Bir kol ve karşı bacak', 'al'], [3.4, 'Topla', 'Belin minderden kalkmasın', 'ver'], [5.0, 'Öbür çapraz', 'Yavaşça', 'al'], [6.8, 'Topla', 'Karnın sıkı', 'ver']],
     [['Karın', 1]], [['Belin yerden kalkması', 'Bacağını daha yukarıda tut'], ['Nefesi tutmak', 'Uzatırken nefes ver']]),
   // ---- Esneme
   'kedi-deve': f(6, [[2.6, 'Sırtını yuvarla', 'Karnını içeri çek, başını bırak', 'ver'], [5.2, 'Göğsünü aç', 'Belin yumuşakça insin', 'al'], [6, 'Ortaya dön', 'Acele etme', 'dogal']],
