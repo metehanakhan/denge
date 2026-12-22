@@ -211,8 +211,10 @@ await adim('Mebran turu: Yardım\'dan açılır, kendiliğinden çıkmaz, balon 
     dogrula(r.ekranda, `adım ${n + 1}: balon ekran dışında (${r.b})`);
     if (n < Math.min(3, toplam) - 1) await tikla('[data-mbt-ileri]');
   }
-  await js('history.back()'); await bekle(900);
+  await js('history.back()');
+  for (let i = 0; i < 40 && (await js('return !!document.querySelector(".mbt-kok")')); i++) await bekle(100); // top köşesine döner
   dogrula(!(await js('return !!document.querySelector(".mbt-kok")')), 'geri tuşu turu kapatmadı');
+  dogrula(/^#\/bugun/.test(await js('return location.hash')), 'geri tuşu turla birlikte ekranı da değiştirdi');
 });
 
 await adim('Ölçüm: Ölçüler · Beden · Sağlık bölümleri; 3B manken 4 temel halka, zaman seçici, sürükleyince döner, bölge kartı açılır', async () => {
