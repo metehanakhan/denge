@@ -105,7 +105,7 @@ test('uyku ve tartı: çubukların tarihi ve 7 saat çizgisi var, kısa gece ayr
   const s = U.uykuTartiGrafigi({ geceler }, 328, gun(0));
   denetle(s, 'uyku');
   assert.equal((s.match(/class="g-isabet"/g) || []).length, 14);
-  assert.match(s, />9 Ara</); assert.match(s, />Bugün</);
+  assert.match(s, />9 Ara</); assert.match(s, />Bugün</); assert.match(s, />7 saat</);
   assert.match(s, /class="g-hedef-cizgi"/);
   assert.equal((s.match(/fill:var\(--ut-kisa\)/g) || []).length, geceler.slice(-14).filter((g) => g.saat < 7).length);
   assert.match(s, /data-deger="5,8 saat"/);

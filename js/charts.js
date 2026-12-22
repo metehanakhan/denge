@@ -360,10 +360,11 @@ export function hedefKutulari({ degerler, hedef, kutu = null, bant = null, durum
  * ortalama7: 7 günlük kayan ortalama çizgisi (beyaz 2 px). etiketler: üç etiket [ilk, orta, son].
  * Çubuk en çok 10 px (az günde geniş blok olmaz). ustSinir: üst sınır (ör. DSÖ 25 g şeker) kesikli çizgi + "25 g" yazısı;
  * sınırı aşan çubuk üst bölge renginde. tamSayi: ızgara adımı en az 1 (dilim, bardak gibi sayılan birimler).
+ * hedefYazi: hedef çizgisinin sağdaki yazısı ("7 saat"); verilirse ızgara yazıları çizilmez, tek ölçü odur.
  * renkler: (değer, sıra) => renk ya da null; çubuğa tek tek renk (uyku: kısa gece).
  * enGenis: çubuğun en çok genişliği (C30: İlerleme'nin ilk haftasındaki 7 günlük adım çubukları 16 px).
  */
-export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi = false, etiketler = ['', '', ''], simdi = null, ortalama7 = false, birim = 'adım', renk = null, genislik = 328, yukseklik = 150, etiket = 'Grafik', bos = 'Bu dönemde veri yok.', noktaEtiket = (i) => String(i), deger: degerFn = null, enGenis = 10, renkler = null }) {
+export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi = false, etiketler = ['', '', ''], simdi = null, ortalama7 = false, birim = 'adım', renk = null, genislik = 328, yukseklik = 150, etiket = 'Grafik', bos = 'Bu dönemde veri yok.', noktaEtiket = (i) => String(i), deger: degerFn = null, enGenis = 10, renkler = null, hedefYazi = '' }) {
   const W = Math.max(220, Math.round(genislik)), H = yukseklik;
   if (!degerler.some((v) => Number.isFinite(v) && v > 0)) return azVeri(bos, { yukseklik: Math.min(yukseklik, 110) });
   const n = degerler.length, ust = 12, alt = H - 22;
@@ -376,12 +377,12 @@ export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi 
   const izgara = g.cizgiler.slice(0, 5).filter((v) => v > 0);
   const izEt = tekilEtiketler(izgara, (v) => (v >= 10000 ? `${sayiYaz(v / 1000, v % 1000 ? 1 : 0)} bin` : sayiYaz(v, !tamSayi && g.adim < 1 ? 1 : 0)));
   // Yazı alanı en geniş yazıya göre ("20 bin", "2.000" sağ kenardan taşıyordu)
-  const etiketAlani = Math.max(34, Math.ceil(Math.max(0, ...izEt.filter(Boolean).map((e) => yaziGenisligi(e)), ustSinir != null ? yaziGenisligi(`${sayiYaz(ustSinir)} ${birim}`, 11, 600) : 0)) + 8);
+  const etiketAlani = Math.max(34, Math.ceil(Math.max(0, ...izEt.filter(Boolean).map((e) => yaziGenisligi(e)), ustSinir != null ? yaziGenisligi(`${sayiYaz(ustSinir)} ${birim}`, 11, 600) : 0, yaziGenisligi(hedefYazi, 11, 600))) + 8);
   const x0 = 0, x1 = W - etiketAlani, slot = (x1 - x0) / n, bw = Math.max(1.5, Math.min(enGenis, slot - 2));
   let s = svgAc(W, H, etiket, 'g-ince');
   izgara.forEach((v, i) => {
     // Üst sınır yazısıyla çakışan ızgara yazısı atlanır
-    const yaziVar = izEt[i] != null && !(ustSinir != null && Math.abs(y(v) - y(ustSinir)) < 12);
+    const yaziVar = !hedefYazi && izEt[i] != null && !(ustSinir != null && Math.abs(y(v) - y(ustSinir)) < 12);
     s += `<line class="g-izgara" x1="${x0}" x2="${x1}" y1="${f1(y(v))}" y2="${f1(y(v))}"/>${yaziVar ? `<text class="g-ek" x="${x1 + 6}" y="${f1(y(v) + 4)}">${izEt[i]}</text>` : ''}`;
   });
   if (simdi != null && simdi < n - 1) s += `<rect class="g-gelecek" x="${f1(x0 + slot * (simdi + 1))}" y="${ust}" width="${f1(slot * (n - simdi - 1))}" height="${alt - ust}" rx="6"/>`;
@@ -401,6 +402,7 @@ export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi 
   }
   s += '</g>';
   if (hedef != null) s += `<line class="g-hedef-cizgi" x1="${x0}" x2="${x1}" y1="${f1(y(hedef))}" y2="${f1(y(hedef))}"/>`;
+  if (hedef != null && hedefYazi) s += `<text class="g-ekb" x="${x1 + 6}" y="${f1(y(hedef) + 4)}">${ESC(hedefYazi)}</text>`;
   if (ustSinir != null) s += `<line class="g-hedef-cizgi" x1="${x0}" x2="${x1}" y1="${f1(y(ustSinir))}" y2="${f1(y(ustSinir))}"/><text class="g-ekb" x="${x1 + 6}" y="${f1(y(ustSinir) + 4)}">${ESC(`${sayiYaz(ustSinir)} ${birim}`)}</text>`;
   if (simdi != null) { const sx = x0 + slot * (simdi + 1); s += `<line class="g-simdi" x1="${f1(sx)}" x2="${f1(sx)}" y1="${ust - 4}" y2="${alt}"/>`; }
   s += xEtiketleri(etiketler, x0, x1, H - 6);
