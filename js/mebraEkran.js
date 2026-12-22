@@ -16,6 +16,7 @@ import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebr
 import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
+import { zekaYukle } from './mebraDiyalog.js'; // eğitilmiş anlama modeli ve kaynaklı bilgi bankası
 import { icerikYukle } from './mebraIcerik.js'; // 1.20 birleşimi: ürün içeriği (DETAY) ilk sorudan önce hazır
 import { ekranKimligi } from './mebraSohbet.js'; // 120/mebran gece: "Bu ekran ne işe yarar?" için bulunulan ekran
 import { perdeSur } from './hareket.js'; // 120/hareket: perde topun merkezinde
@@ -97,7 +98,7 @@ export const acikMi = () => !!ekran;
 export async function mebraAc({ soru = '' } = {}) {
   if (ekran) { if (soru) ekran.sor(soru); return ekran; }
   if (T.T.mesgul) return null;
-  ekran = kur();
+  ekran = kur(); zekaYukle();
   await ekran.ac();
   if (soru) ekran.sor(soru);
   setTimeout(() => onbellegeAl(kucukGorseller()), 3000); // tarif fotoğrafları internetsiz de görünsün (yemekOnbellek.js)
@@ -559,11 +560,17 @@ function kur() {
     const ucus = kullaniciCiz(kullanici, true);
     kaydir(true);
     await Promise.all([ucus, bekle(180)]);
-    await Promise.race([icerikYukle(), bekle(1500)]); // içerik verisi gelmediyse cevap "henüz yok" der, sohbet takılmaz
+    await Promise.race([Promise.all([icerikYukle(), zekaYukle()]), bekle(2500)]); // içerik verisi gelmediyse cevap "henüz yok" der, sohbet takılmaz
     const s0 = store.get();
     const so0 = M.sohbetGetir(s0);
     // 120/mebran gece: bulunulan ekran (rota ve İlerleme sekmesi) "Bu ekran ne işe yarar?" sorusuna gider; saklanmaz
     const c = M.cevapla(metin, s0, { ...(so0.baglam || {}), ekran: ekranKimligi(globalThis.location?.hash?.slice(2), s0.ilerlemeSekme), ...(ek || {}) });
+    // Yazarak onay, vazgeç ve geri al: ilgili karttaki düğmenin işi yapılır; kart ekranda yoksa hiçbir şey değişmez ve söylenir
+    if (c.islem) {
+      const kartEl = [...akis.querySelectorAll('[data-eid]')].reverse().find((e) => e.dataset.eid === c.islem.eid);
+      const oldu = kartEl?._komut?.[c.islem.dugme]?.();
+      if (!oldu && c.islem.dugme !== 'vazgec') { c.metin = c.islem.dugme === 'geri' ? 'Bunu artık geri alamıyorum; sohbet kapandıktan sonra geri alma silinir. Neyi düzelteyim, yazar mısın?' : 'Bunu yapamadım, kayıt değişmedi. Karttaki düğmeye dokunur ya da isteğini yeniden yazar mısın?'; c.ciplar = ['Bugün ne yedim?']; c.w = null; c.baglam = { ...c.baglam, kart: null }; }
+    }
     // Düşünme adımlarının süreleri önceden (380–640 ms): "x sn düşündü" gerçek beklemeyle aynı
     const adimlar = c.adimlar.length ? c.adimlar : ['Sorunu okudum'];
     const adimMs = adimlar.map(() => 380 + Math.random() * 260);

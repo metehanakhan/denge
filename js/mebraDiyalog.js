@@ -3,7 +3,7 @@
 // Sıra: güvenlik → bekleyen kart ve komutlar → konunun takibi ("neden ki", "peki çocuklarda", "evet") → bilgi / niyet kararı →
 // emin değilse "Bunu mu demek istedin?". Model yüklü değilse karar() null döner; asistan eski hâliyle çalışır.
 // Güvenlik: teşhis, doz, ilaç değişikliği, çok düşük kalori ve uzun açlık yok; asistan kendini diyetisyen diye tanıtmaz.
-import { tahmin, modelVar, sadelestirZ } from './mebraZeka.js';
+import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { komutCevabi, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, hesapSorusu } from './mebraHesap.js';
 import * as BL from './mebraBilgi.js';
@@ -12,6 +12,15 @@ import { anahtar } from './store.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; }
+// Model ve bilgi dosyası sohbet ilk açıldığında okunur (uygulama açılışını ağırlaştırmaz); servis çalışanı ikisini de saklar.
+// Okunamazsa asistan eski kural motoruyla çalışır; bir sonraki soruda yeniden denenir.
+let yukleme = null;
+export function zekaYukle() {
+  if (zekaHazir()) return Promise.resolve(true);
+  yukleme ||= Promise.all([fetch(new URL('./zeka/model.bin', import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))), fetch(new URL('./zeka/bilgi.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
+    .then(([m, v]) => { modelKur(m); bilgiKur(v); return true; }).catch(() => { yukleme = null; return false; });
+  return yukleme;
+}
 export const bilgiVar = () => Object.keys(V.yeni).length > 0;
 export const zekaHazir = () => modelVar() && bilgiVar();
 export const konuYeni = (id) => V.yeni[V.yer[id] || id] || null;

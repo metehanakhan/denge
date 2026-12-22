@@ -405,6 +405,7 @@ function tekIstek(ham, n0, s, X) {
     }
   }
   // ---- Alışveriş notu ----
+  if (/(alisveris|alinacak)[a-z]*( liste[a-z]*)?/.test(n0) && /(temizle|bosalt|sifirla|hepsini sil|listemi sil|listesini sil)/.test(n0) && !soru) { const l = s.mebra?.alinacak || []; if (!l.length) return { c: sor('Alışveriş listende not yok.') }; return { p: [{ op: { op: 'alinacakSil' }, baslik: 'Alışveriş listesini temizle', ad: 'Liste', once: `${l.length} not`, sonra: 'boş', tehlike: true, cumle: `alışveriş listendeki ${l.length} notu siliyorum` }] }; }
   if (/(alisveris|market|alinacak)[a-z]*( liste[a-z]*)?/.test(n0) && EKLE.test(n0) && !soru) {
     const q = ham.replace(/(alışveriş|alisveris|market|alınacaklar?|alinacaklar?)\S*(\s+list\S*)?/giu, ' ').replace(/(^|\s)(ekle\S*|yaz\S*|koy|not al|lütfen|lutfen|bana|misin|mısın|bir de|bi de)(?=\s|$)/giu, ' , ');
     const l = q.split(/,| ve |\s{2,}/u).flatMap((x) => { const z = x.trim(); if (!z) return []; const b = ayristir(z).filter((y) => y.besin); return b.length > 1 ? b.map((y) => y.metin) : [z]; }).map((x) => x.replace(/^(da|de|bir|bi)\s+/i, '').trim()).filter((x) => x.length > 1).slice(0, 12);
@@ -428,7 +429,7 @@ function tekIstek(ham, n0, s, X) {
   }
   return null;
 }
-function silSatiri(x, bugun) { return { op: { op: 'kalemSil', t: x.t, ogun: x.ogun, id: x.k.id }, baslik: 'Yemeği sil', ad: `${buyuk(gunAdi(x.t, bugun))} ${OGUN_AD[x.ogun]}`, once: `${yalin(x.k.ad)}, ${kalemYaz(x.k)}`, sonra: 'silinecek', tehlike: true, cumle: `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} siliniyor` }; }
+function silSatiri(x, bugun) { return { op: { op: 'kalemSil', t: x.t, ogun: x.ogun, id: x.k.id }, baslik: 'Yemeği sil', ad: `${buyuk(gunAdi(x.t, bugun))} ${OGUN_AD[x.ogun]}`, once: `${yalin(x.k.ad)}, ${kalemYaz(x.k)}`, sonra: 'silinecek', cumle: `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} siliniyor` }; }
 function degisSatiri(x, y, bugun) { const ayni = y.fid === x.k.fid || !y.fid; const adi = !ayni && yalin(y.ad) === yalin(x.k.ad) ? (z) => z : yalin; const yeni = { ...y }; delete yeni.id; return { op: { op: 'kalemDegis', t: x.t, ogun: x.ogun, id: x.k.id, yeni }, baslik: ayni ? 'Miktarı düzelt' : 'Yemeği değiştir', ad: `${buyuk(gunAdi(x.t, bugun))} ${OGUN_AD[x.ogun]}`, once: `${adi(x.k.ad)}, ${kalemYaz(x.k)}`, sonra: `${adi(yeni.ad || x.k.ad)}, ${kalemYaz({ ...x.k, ...yeni })}`, cumle: ayni ? `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${adi(x.k.ad).toLocaleLowerCase('tr')} miktarını ${mikYaz(yeni.mik ?? x.k.mik)} yapıyorum` : `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${adi(x.k.ad).toLocaleLowerCase('tr')} yerine ${adi(yeni.ad).toLocaleLowerCase('tr')} yazıyorum` }; }
 function ekleSatiri(k, t, ogun, bugun) { return { op: { op: 'kalemEkle', t, ogun, kalem: k }, baslik: `${OGUN_BUYUK[ogun]} öğününe ekle`, ad: `${buyuk(gunAdi(t, bugun))} ${OGUN_AD[ogun]}`, once: '', sonra: `${yalin(k.ad)}, ${kalemYaz(k)}`, cumle: `${gunAdi(t, bugun)} ${OGUN_YON[ogun]} ${yalin(k.ad).toLocaleLowerCase('tr')} (${kalemYaz(k)}) ekliyorum` }; }
 function neyiSileyim(s, bugun) {
@@ -674,7 +675,7 @@ export function komutCevabi(ham, s, X) {
 
   // Bir cümlede birden çok istek
   const hamB = ham.replace(FIIL_BOL, '$1 , ');
-  if (BAG.test(n0) || hamB !== ham) {
+  if (BAG.test(n0) || /[,;]\s/.test(ham) || hamB !== ham) {
     const par = hamB.split(HAM_BAG).map((x) => x?.trim()).filter(Boolean);
     if (par.length > 1 && par.length <= 5) {
       const p = []; let not = null; let bos = 0; const fiil = par.map((x) => sadelestirZ(x)).reverse().find((x) => SIL.test(x) || EKLE.test(x)) || '';

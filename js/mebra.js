@@ -958,8 +958,10 @@ const CEVAP = {
   // Alışveriş listesi: son menü ya da tarifin malzemeleri, market düzeninde; paylaşılabilir
   alisveris(s, a, X) {
     const kler = X.b.menuK || (X.b.tarif ? [X.b.tarif] : []);
+    const notlar = s.mebra?.alinacak || []; // sohbetten yazılan "alışveriş listesine … ekle"
+    if (!kler.length && notlar.length) return C(`Listende ${notlar.length} not var: ${notlar.join(', ')}. Aldıkça dokun.`, { w: { tip: 'alisveris', gruplar: [{ grup: 'Senin notların', kalemler: notlar.map((ad) => ({ ad, miktar: '' })) }] }, adimlar: ['Alışveriş notlarına baktım'], ciplar: ['Alışveriş listemi temizle', 'Yarının menüsü'] });
     if (!kler.length) return C('Önce bir menü ya da tarif seçelim; malzemelerini market düzeninde listelerim.', { ciplar: ['Yarının menüsü', 'Akşama ne yesem?'] });
-    const gruplar = alisverisListesi(kler);
+    const gruplar = [...(notlar.length ? [{ grup: 'Senin notların', kalemler: notlar.map((ad) => ({ ad, miktar: '' })) }] : []), ...alisverisListesi(kler)];
     const n = gruplar.reduce((t, g) => t + g.kalemler.length, 0);
     return C(`${n} malzeme, market düzenine göre. Aldıkça dokun; “Paylaş” ile listeyi gönderebilirsin.`, { w: { tip: 'alisveris', gruplar }, adimlar: [`${kler.length} tarifin malzemelerini topladım`, 'Aynı malzemeleri birleştirdim', 'Market reyonlarına ayırdım'], ciplar: ['Yarının menüsü', 'Kaç kalorim kaldı?'] });
   },

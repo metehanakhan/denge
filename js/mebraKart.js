@@ -556,7 +556,7 @@ function wYazKayit(w, x) {
     liste.append(li);
   }
   if (w.su) { const li = el('li', 'mb-yk-satir'); li.append(el('span', 'mb-yk-ad', 'Su'), el('small', '', `${sayi(w.su)} ml`), el('b', '', '')); liste.append(li); }
-  let ogun = w.ogun || 'aksam';
+  let ogun = w.ogun || 'aksam'; const yazilan = [];
   const sec = el('div', 'mb-yk-ogun'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Öğün');
   const dugme = {};
   for (const [id, ad] of Object.entries(OGUN_KISA)) {
@@ -574,7 +574,7 @@ function wYazKayit(w, x) {
     const once = durum().kalan;
     store.guncelle((s) => {
       const g = gun(tarih);
-      for (const a of kalemler) { g.ogun[ogun].push({ id: uid(), ...a, ...saatEk(tarih) }); s.son = [a.fid, ...(s.son || []).filter((y) => y !== a.fid)].slice(0, 40); }
+      for (const a of kalemler) { const id = uid(); yazilan.push(id); g.ogun[ogun].push({ id, ...a, ...saatEk(tarih) }); s.son = [a.fid, ...(s.son || []).filter((y) => y !== a.fid)].slice(0, 40); }
       if (w.su) g.su = (g.su || 0) + w.su;
     });
     kaydet.textContent = `✓ ${OGUN_KISA[ogun]} yazıldı`; kaydet.classList.add('tamam'); kaydet.disabled = true; pop(kaydet);
@@ -588,6 +588,17 @@ function wYazKayit(w, x) {
     x.cipler?.(['Kaç kalorim kaldı?', 'Suyum ne durumda?', 'Akşama ne yesem?']);
   });
   k.append(bas, liste, sec, kaydet);
+  if (w.eid) k.dataset.eid = w.eid;
+  if (w.durum === 'vazgecildi') { kaydet.disabled = true; kaydet.textContent = 'Vazgeçildi'; }
+  k._komut = { // yazarak "kaydet", "vazgeç", "geri al"
+    onayla() { if (k.dataset.yazildi || w.yazildi || kaydet.disabled) return false; kaydet.click(); return true; },
+    vazgec() { if (k.dataset.yazildi || w.yazildi || kaydet.disabled) return false; kaydet.disabled = true; kaydet.textContent = 'Vazgeçildi'; x.kaydet?.({ durum: 'vazgecildi' }); return true; },
+    geri() {
+      if (!yazilan.length) return false; const t = anahtar();
+      store.guncelle(() => { const g = gun(t); g.ogun[ogun] = g.ogun[ogun].filter((a) => !yazilan.includes(a.id)); if (w.su) g.su = Math.max(0, (g.su || 0) - w.su); });
+      yazilan.length = 0; kaydet.textContent = 'Geri alındı'; not.remove(); x.kaydet?.({ yazildi: false, durum: 'geriAlindi' }); return true;
+    },
+  };
   return k;
 }
 
@@ -672,7 +683,7 @@ function wAlisveris(w, x) {
       k.append(r);
     }
   }
-  const metin = () => w.gruplar.map((g) => `${g.grup}\n${g.kalemler.map((m) => `- ${m.ad}: ${m.miktar}`).join('\n')}`).join('\n\n');
+  const metin = () => w.gruplar.map((g) => `${g.grup}\n${g.kalemler.map((m) => `- ${m.ad}${m.miktar ? `: ${m.miktar}` : ''}`).join('\n')}`).join('\n\n');
   const p = el('button', 'mb-w-ana mb-alis-paylas', 'Paylaş'); p.type = 'button';
   p.addEventListener('click', async () => {
     const yazi = `Alışveriş listesi\n\n${metin()}`;
@@ -1197,7 +1208,7 @@ function wEylemOnay(w, x) {
       vaz.addEventListener('click', () => durum('vazgecildi'));
       evet.addEventListener('click', async () => {
         if (k.dataset.durum !== 'bekliyor') return;
-        if (w.tehlike && !(await uyariOnay(w.not || 'Bu kayıt silinecek.', { baslik: `${w.baslik}?`, evet: 'Sil', tehlike: true }))) return;
+        if (w.tehlike && !k._yazili && !(await uyariOnay(w.not || 'Bu kayıt silinecek.', { baslik: `${w.baslik}?`, evet: 'Sil', tehlike: true }))) return;
         const r = EY.eylemUygula(w.eylem, { id: w.eid });
         if (!r.tamam) { durum('olmadi'); k.append(el('p', 'mb-ey-not', EY.RED_METNI[r.neden] || EY.RED_METNI.bilinmeyen)); return; }
         id = r.id; durum('uygulandi'); x.antik?.('zipla');
@@ -1216,6 +1227,13 @@ function wEylemOnay(w, x) {
     if (kaydet) x.kaydet?.({ durum: d });
   };
   durum(w.durum || 'bekliyor', false);
+  // Yazarak onay ("evet", "vazgeç", "geri al"): aynı düğmelere basar. Yazılı "evet sil" açık onaydır, ikinci uyarı sorulmaz
+  if (w.eid) k.dataset.eid = w.eid;
+  k._komut = {
+    onayla() { if (k.dataset.durum !== 'bekliyor') return false; k._yazili = true; alt.querySelector('.mb-w-ana')?.click(); return k.dataset.durum === 'uygulandi'; },
+    vazgec() { if (k.dataset.durum !== 'bekliyor') return false; durum('vazgecildi'); return true; },
+    geri() { if (!id || !EY.geriVar(id) || !EY.geriAl(id)) return false; durum('geriAlindi'); return true; },
+  };
   return k;
 }
 Object.assign(KARTLAR, { eylemOnay: wEylemOnay });
