@@ -48,9 +48,12 @@ function topla(tah, kardes) {
   }
   return { l: [...m.values()].sort((a, b) => b.p - a.p), disi };
 }
+// Başarı kutlaması yalnız kişi gerçekten bir başarı anlatıyorsa
+const BASARI = /(verdim|basar|tuttum|biraktim|azalttim|dayandim|yemedim|icmedim|indim|indirdim|gitti|mutlu|sevin|harika|super|oturdu|duzene|basladim|alistim|ulastim|geldim|tutturdum|basardik|hallettim|yaptim|yuruyorum|aldim)/;
+const uygunAlt = (k, n) => !/\.(basardim|basari|hedefeulasti|azdurdum)$/.test(k) || BASARI.test(n);
 // Konu belli olunca alt soru, açık konunun adıyla ikinci kez sorulur: bilgi konularına dağılan olasılık burada toplanır
 function altSec(n, konu, ilk = []) {
-  const m = new Map(ilk.map((x) => [x.k, x.p])); for (const { e, p } of tahmin(`zq${konu} ${n}`, 40)) if (altMi(e) && e.startsWith(`${ON}${konu}.`)) m.set(e.slice(ON.length), (m.get(e.slice(ON.length)) || 0) + p);
+  const m = new Map(ilk.filter((x) => uygunAlt(x.k, n)).map((x) => [x.k, x.p])); for (const { e, p } of tahmin(`zq${konu} ${n}`, 40)) if (altMi(e) && e.startsWith(`${ON}${konu}.`) && uygunAlt(e.slice(ON.length), n)) m.set(e.slice(ON.length), (m.get(e.slice(ON.length)) || 0) + p);
   const l = [...m].map(([k, p]) => ({ k, p })).sort((a, b) => b.p - a.p); const top = l.reduce((t, x) => t + x.p, 0); if (!l.length) return [{ k: `${konu}.genel`, p: 0 }];
   // Çok zayıf bir tahmin konunun genel cevabının önüne geçmez
   const g = l.find((x) => x.k === `${konu}.genel`); if (top < 0.12 || (g && l[0] !== g && l[0].p < g.p * 1.15)) return [g || { k: `${konu}.genel`, p: 0 }, ...l.filter((x) => x !== g)];
@@ -66,7 +69,7 @@ export function sohbetSec(n, tah, kardes, zorla = null) {
 // Konu açıkken gelen cümle. gor: bu sohbette verilmiş alt cevaplar
 export function sohbetDevam(metin, konu, gor, kardes) {
   if (!KONU.has(konu)) return null; const tah = tahmin(`zq${konu} ${metin}`, 40); const { l, disi } = topla(tah, kardes); const u = l[0]; if (!u || !u.altlar.length || u.p < 0.35 || u.p < disi.p) return { yok: true, p: u?.p || 0, disi };
-  const a = u.altlar.sort((x, y) => y.p - x.p); const yeni = a.filter((x) => !gor.includes(x.k)); const s = yeni[0] && (yeni[0] === a[0] || yeni[0].p > 0.05) ? yeni[0] : null;
+  const a = u.altlar.sort((x, y) => y.p - x.p); const yeni = a.filter((x) => !gor.includes(x.k) && uygunAlt(x.k, metin)); const s = yeni[0] && (yeni[0] === a[0] || yeni[0].p > 0.05) ? yeni[0] : null;
   return { k: s?.k || null, tekrar: !s && a[0]?.k, konu: u.konu, p: u.p, altP: s?.p || 0, ilkP: a[0]?.p || 0, yakin: yeni.filter((x) => x !== s && x.p > 0.03).map((x) => x.k), disi };
 }
 // Sıradaki olası sorular: modelin yakın bulduğu, sonra konunun söylenmemiş ötekileri

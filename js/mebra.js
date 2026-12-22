@@ -42,6 +42,7 @@ import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı 
 import * as U from './mebraUrun.js'; // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
 import * as IC from './mebraIcerik.js'; // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
 import * as SN from './mebraSenaryo.js'; // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
+import * as ESP from './mebraEspri.js'; // 1.20.2: adım, su ve kayıtta takılma, danışmada seyrek espri
 import * as SH from './mebraSohbet.js'; // 120/mebran gece: kimlik ve sohbet, soruyla dönüş (akış), sohbetle plan, ekran anlatımı ve tur
 import './mebraBilgiGunluk.js'; // 120/mebran gece: mikro besin, mit, pişirme, restoran, spor, kafein, alkol ve gündelik yaşam konuları
 // ==== /118/saglik ====
@@ -2193,6 +2194,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
   let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
+  // Mizah (js/mebraEspri.js): bugünün adımı ve suyu kişinin hedefine göre; danışma cevabının sonunda en çok üç cevapta bir
+  const nE = DY.zekaHazir() ? DY.sadeN(metin) : ''; const es = nE && !ic ? ESP.gunSozu(sonuc, nE, s, baglam, { bugun, saat }) || ESP.espriEkle(sonuc, m, nE, s, baglam) : null; if (es) { m = `${m} ${es.metin}`; sonuc = { ...sonuc, metin: m, im: es.im }; }
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
@@ -2224,6 +2227,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
     dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
+    esp: sonuc.im ? [...(baglam.esp || []), sonuc.im].slice(-24) : baglam.esp || [], espAra: sonuc.im ? 0 : (baglam.espAra ?? 2) + 1, hassas: ['kriz', 'yemeSinyali', 'moral'].includes(sonuc.niyet) || (nE && ESP.hassasMi(nE)) ? 3 : Math.max(0, (baglam.hassas || 0) - 1), // mizah (js/mebraEspri.js)
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
@@ -2330,6 +2334,7 @@ export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 4
 // Mebra ayarı (özetler) ya da beden kaydı
 export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
+  if (k?.tip === 'saka') { s.mebra = { ...(s.mebra || {}), saka: !!k.acik }; return; } // "ciddi ol" / "şaka yapabilirsin"
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
   if (K.anlasilmayanUygula(s, k) || K.uzunlukUygula?.(s, k)) return; // 118/anlama: anlaşılmayanlar listesi, cevap uzunluğu
   if (SG.kayitUygula(s, k)) return; // ==== 118/saglik ==== görülen sağlık dersleri

@@ -8,6 +8,7 @@ import { sayi, ondalikSabit } from './ui.js';
 import { sadelestirZ } from './mebraZeka.js';
 import { besinKalemleri, sayilariCevir } from './mebraKomut.js';
 import { danisma, danismaTakip, kaloriSorusu, aliskanlik } from './mebraDanisma.js';
+import { SAKA_KAPAT, SAKA_AC, kayitSozu } from './mebraEspri.js';
 import { uretec, uretecTakip, kisitOku, haricMetni } from './mebraUretec.js';
 
 const kcal = (x) => `${sayi(Math.round(x))} kcal`;
@@ -278,6 +279,10 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   const serbest = !b.kart && !b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista;
   // Son hazırlanan menü, liste ya da program ve açık danışma konusu (js/mebraUretec.js, js/mebraDanisma.js) önce gelir
   if (!b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista && !kayitModu(s.profil) && !(b.yemeSay > 0) && !kusku && !komut) { const t = baglamdan(metin, n, s, b, { X, bugun, saat, ic }); if (t) return t; }
+  if (serbest && !ic && SAKA_KAPAT.test(n)) return c(C('Tamam, şakayı bıraktım; bundan sonra düz konuşuyorum. Canın isterse “şaka yapabilirsin” demen yeter.', { niyet: 'ton', kayit: { tip: 'saka', acik: false }, ciplar: ['Bugün ne yapayım?', 'Kaç kalorim kaldı?', 'Akşama ne yesem?'], adimlar: ['Tonumu değiştirdim'] }));
+  if (serbest && !ic && SAKA_AC.test(n)) return c(C('Oh, sonunda! Ciddi durmaktan işlemcim tutulmuştu 😄 Nerede kalmıştık?', { niyet: 'ton', kayit: { tip: 'saka', acik: true }, ciplar: ['Bugün kaç adım attım?', 'Bugün ne yapayım?', 'Akşama ne yesem?'], adimlar: ['Tonumu değiştirdim'] }));
+  // Kayıt tutmadığını söyleyen kişi: takılma, ardından tek cümlelik kolay yol
+  if (serbest && !ic && !kusku && /(bugun|dun|gunlerdir|hala|yine|iki gundur|uc gundur|kac gundur).{0,30}(yazmadim|kaydetmedim|girmedim|yazamadim|kayit (yok|tutmadim|girmedim)|yazmayi unut|yazmiyorum)|(yazmayi|kaydetmeyi|girmeyi) (hep |yine |surekli )?unut/.test(n) && kel <= 10) { const e = kayitSozu(s, b, n); return c(C(`${e ? `${e.metin} ` : ''}Dert değil, geriye dönük de yazılır. Aklında kalanı tek cümleyle söyle: “sabah iki yumurta, öğlen mercimek çorbası” gibi; gerisini ben böler, sayarım.`, { niyet: 'kayitUnuttum', ...(e ? { im: e.im } : {}), ciplar: ['Dün ne yedim?', 'Öğün hatırlatması kur', 'Kaç kalorim kaldı?'], adimlar: ['Kaydına baktım'] })); }
   if (serbest && !ic) { const t = kaloriSorusu(n, s, b, bugun) || aliskanlik(n, s, b, bugun); if (t) return t; }
   if (serbest && !ic && !kusku) { const t = (!komut || b.dn?.tip === 'menu') && uretecTakip(metin, n, s, b, { bugun }) || !komut && danismaTakip(metin, n, s, b, { bugun, saat, tah: genis }) ; if (t) return t; }
   if (serbest && !ic) { const t = takipCoz(metin, n, s, b, { X }); if (t) return t; }
