@@ -1,0 +1,95 @@
+package io.github.denge.saglik;
+
+import android.app.Activity;
+import android.appwidget.AppWidgetHost;
+import android.appwidget.AppWidgetHostView;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Base64;
+import android.util.Log;
+import android.util.SizeF;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import java.util.Collections;
+
+/**
+ * Widget sahnesi: gerçek AppWidgetHost. Verilen boylarda widget bağlar ve yerleştirir (başlatıcının yaptığı iş).
+ * Ekler: veri (özet JSON, base64), duzen ("OzetWidget:genişlik x yükseklik @ x,y;..." dp), kuyruk (1: su kuyruğu dursun).
+ * Widget kimlikleri saklanır: uygulama güncellendiğinde aynı kimlikler yeniden gösterilir (güncelleme denemesi).
+ */
+public class SahneActivity extends Activity {
+    private AppWidgetHost host;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        host = new AppWidgetHost(this, 7) {
+            @Override protected AppWidgetHostView onCreateView(Context c, int id, AppWidgetProviderInfo i) {
+                return new AppWidgetHostView(c) {
+                    @Override protected View getErrorView() {
+                        Log.e("KILOAWG", "HATA widget çizilemedi");
+                        TextView t = new TextView(getContext());
+                        t.setText("HATA");
+                        t.setBackgroundColor(0xFFFF00FF);
+                        return t;
+                    }
+                };
+            }
+        };
+        host.startListening();
+        kur(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); kur(i); }
+
+    private void kur(Intent i) {
+        String veri = i.getStringExtra("veri"), duzen = i.getStringExtra("duzen");
+        if (duzen == null) return;
+        if (i.getStringExtra("kuyruk") == null) WidgetVeri.prefs(this).edit().putString("suKuyruk", "[]").commit();
+        if ("yok".equals(veri)) WidgetVeri.prefs(this).edit().remove("ozet").commit();
+        else if (veri != null) WidgetVeri.ozetYaz(this, new String(Base64.decode(veri, Base64.DEFAULT), java.nio.charset.StandardCharsets.UTF_8));
+        float d = getResources().getDisplayMetrics().density;
+        FrameLayout kok = new FrameLayout(this);
+        boolean gece = WidgetTaban.gece(this);
+        kok.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, gece ? new int[] { 0xFF3A4A6B, 0xFF1B2236, 0xFF4A3550 } : new int[] { 0xFFBFD6E8, 0xFFE9DFD2, 0xFFC9D8C4 }));
+        SharedPreferences sp = getSharedPreferences("sahne", MODE_PRIVATE);
+        AppWidgetManager m = AppWidgetManager.getInstance(this);
+        int sira = 0;
+        for (String s : duzen.split(";")) {
+            String[] p = s.split("[:x@,]");
+            int w = Integer.parseInt(p[1]), h = Integer.parseInt(p[2]);
+            String anah = p[0] + "#" + (sira++);
+            int id = sp.getInt(anah, 0);
+            if (id == 0 || m.getAppWidgetInfo(id) == null) {
+                if (id != 0) Log.e("KILOAWG", "KAYIP " + anah);
+                id = host.allocateAppWidgetId();
+                boolean ok = m.bindAppWidgetIdIfAllowed(id, new ComponentName(this, getPackageName() + "." + p[0]));
+                Log.i("KILOAWG", "BAGLA " + anah + " " + ok);
+                sp.edit().putInt(anah, id).commit();
+            } else Log.i("KILOAWG", "DURUYOR " + anah);
+            Bundle o = new Bundle();
+            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w);
+            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, w);
+            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, h);
+            o.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h);
+            if (Build.VERSION.SDK_INT >= 31) o.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, new java.util.ArrayList<>(Collections.singletonList(new SizeF(w, h))));
+            m.updateAppWidgetOptions(id, o);
+            AppWidgetHostView v = host.createView(getApplicationContext(), id, m.getAppWidgetInfo(id));
+            v.setPadding(0, 0, 0, 0);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(w * d), Math.round(h * d));
+            lp.leftMargin = Math.round(Integer.parseInt(p[3]) * d);
+            lp.topMargin = Math.round(Integer.parseInt(p[4]) * d);
+            kok.addView(v, lp);
+        }
+        setContentView(kok);
+        WidgetTaban.hepsiniGuncelle(this);
+    }
+}

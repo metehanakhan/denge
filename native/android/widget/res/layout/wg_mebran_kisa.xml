@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"  android:background="@drawable/wg_zemin_mebran" android:clipToOutline="true" android:orientation="vertical" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"  android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <FrameLayout android:id="@+id/mebran_bas" android:layout_width="wrap_content" android:layout_height="wrap_content" ><ImageView android:id="@+id/mebran_kure" android:layout_width="26dp" android:layout_height="26dp"  android:importantForAccessibility="no" /></FrameLayout>
+        <TextView android:id="@+id/mebran_cumle" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="" android:textSize="13sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="3" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginStart="7dp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/mebran_dugme" android:layout_width="match_parent" android:layout_height="38dp"  android:orientation="horizontal" android:gravity="center" android:background="@drawable/wg_dugme_ana" android:paddingStart="10dp" android:paddingEnd="10dp" >
+        <ImageView android:id="@+id/mebran_dugme_ikon" android:layout_width="19dp" android:layout_height="19dp"  android:src="@drawable/wg_ik_arti_koyu" android:importantForAccessibility="no" /><TextView android:id="@+id/mebran_dugme_yazi" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_yemek_ekle" android:textSize="12sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginStart="7dp"/>
+    </LinearLayout>
+</LinearLayout>
