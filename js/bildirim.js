@@ -34,6 +34,53 @@ export function ayarlar(s = store.get()) {
   return o;
 }
 
+// ---------- Akıllı hatırlatma (ANA_PLAN §5 madde 2; 1.20.2) ----------
+// Öğle ve akşam saati, son 14 günde o öğünün ilk yazıldığı saatlerin ortancası + 30 dakikadır; makul aralığa kırpılır.
+// Kaynak: öğün kalemindeki `saat` (store.js saatEk; yalnız o gün eklenen kalemde ve yalnız SAAT, dakika yok). Saat 12
+// "12.00–12.59 arası" demek olduğundan aralığın ortası (12.30) alınır. Tartı kaydında saat yok (s.tarti: { t, kg }): öğrenilmez.
+// Ramazan günleri sayılmaz (iftar saati olağan akşama karışmasın). Varsayılan kapalı: s.hatirlatmaAkilli === true ise işler.
+export const OGRENME = { gun: 14, enAz: 5, ek: 30, aralik: { ogle: ['11:00', '15:30'], aksam: ['18:00', '22:30'] } };
+const dakika = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+const saatMetni = (dk) => `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`;
+
+export function ortanca(l) {
+  const x = [...l].sort((a, b) => a - b), o = x.length >> 1;
+  return x.length ? (x.length % 2 ? x[o] : (x[o - 1] + x[o]) / 2) : null;
+}
+
+// Döner: { ogle: { gun, saat }, aksam: { gun, saat } }; saat, yeterli gün yoksa null. Bugün sayılmaz (gün içinde saat oynamasın).
+export function ogrenilenSaatler(s = store.get(), bugun = anahtar()) {
+  const o = {};
+  for (const [id, [en, boy]] of Object.entries(OGRENME.aralik)) {
+    const l = [];
+    for (let i = 1; i <= OGRENME.gun; i++) {
+      const a = gunEkle(bugun, -i);
+      if (ramazanMi(a)) continue;
+      const saatler = (s.gunler?.[a]?.ogun?.[id] || []).map((x) => x.saat).filter((h) => Number.isInteger(h) && h >= 0 && h < 24);
+      if (saatler.length) l.push(Math.min(...saatler) * 60 + 30);
+    }
+    const dk = l.length >= OGRENME.enAz ? Math.round((ortanca(l) + OGRENME.ek) / 5) * 5 : null;
+    o[id] = { gun: l.length, saat: dk == null ? null : saatMetni(Math.min(dakika(boy), Math.max(dakika(en), dk))) };
+  }
+  return o;
+}
+
+// Saati kullanıcı mı seçti? Hatırlatmalar ekranı işaretler (elle); eski kayıtta varsayılandan farklı saat de onundur.
+export const elleMi = (id, x) => x?.elle === true || (!!x?.saat && x.saat !== HATIRLATMA_VARSAYILAN[id].saat);
+
+// Bildirimin gerçekten kurulacağı ayarlar: akıllı saat açıksa öğrenilen saat, kullanıcının seçtiği saat hep önce gelir.
+export function etkinAyarlar(s = store.get(), bugun = anahtar()) {
+  const ay = ayarlar(s);
+  if (s.hatirlatmaAkilli !== true) return ay;
+  for (const [id, x] of Object.entries(ogrenilenSaatler(s, bugun))) if (x.saat && !elleMi(id, ay[id])) ay[id] = { ...ay[id], saat: x.saat, ogrenildi: true };
+  return ay;
+}
+
+// Ekranda gösterilen saat değiştirildiyse kullanıcının seçimidir (elle); değişmediyse kayıt aynı kalır (öğrenilen saat yazılmaz).
+export const saatKaydi = (kayit, gosterilen, girilen) => (girilen === gosterilen ? { ...kayit } : { ...kayit, saat: girilen, elle: true });
+// "Kayıtlarımdan öğren": kullanıcının seçimi kalkar, yedek saat varsayılana döner
+export const ogrenmeyeDon = (id, kayit) => { const { elle, ...x } = kayit; return { ...x, saat: HATIRLATMA_VARSAYILAN[id].saat }; };
+
 function saatli(a, saat) {
   const [h, m] = saat.split(':').map(Number);
   const d = tarihten(a);
@@ -43,8 +90,8 @@ function saatli(a, saat) {
 
 // Saf planlama: { id, baslik, metin, zaman: Date, rota }[]
 export function bildirimPlani(simdi = new Date(), gunSayisi = 7, s = store.get()) {
-  const ay = ayarlar(s);
   const bugun = anahtar(simdi);
+  const ay = etkinAyarlar(s, bugun);
   const plan = [];
   const ekle = (kod, gunNo, slot, a, saat, baslik, metin, rota) => {
     const zaman = saatli(a, saat);

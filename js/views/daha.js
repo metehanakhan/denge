@@ -16,7 +16,7 @@ import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
 import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi, hedefKiloAlt, YETISKIN_YAS } from '../calc.js';
 import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
-import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
+import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
@@ -633,6 +633,9 @@ export async function hatirlatmaAc() {
   const destek = bildirimDestegi();
   const d = destek ? await izinDurumu() : { destek: false };
   const ay = hatirlatmaAyarlari();
+  // Akıllı hatırlatma: yalnız öğle ve akşam öğrenir. kayit: saklanacak ayar; gosterilen: ekranda yazan saat (öğrenilmiş olabilir)
+  const ogrenen = Object.keys(OGRENME.aralik), ogrenilen = ogrenilenSaatler();
+  const kayit = Object.fromEntries(ogrenen.map((id) => [id, ay[id]])), gosterilen = Object.fromEntries(ogrenen.map((id) => [id, ay[id].saat]));
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hatırlatmalar',
     sinif: 'tam-boy',
@@ -648,14 +651,37 @@ export async function hatirlatmaAc() {
           <label class="anahtar-dugme"><input type="checkbox" role="switch" data-h="${h.id}" ${ay[h.id].acik ? 'checked' : ''} aria-label="${h.ad}"><span></span></label>
           <p class="ht-alt">${h.acik}</p>
           ${h.id === 'su' ? `<div class="ht-su" data-ht-su ${ay.su.acik ? '' : 'hidden'}><div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div></div>` : ''}
-        </div>`).join('')}</div>
+        </div>`).join('')}
+        <div class="hatirlatma-satir ht-satir">
+          <b class="ht-genis">Saatleri kayıtlarımdan öğren</b>
+          <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Saatleri kayıtlarımdan öğren"><span></span></label>
+          <p class="ht-alt">Öğle ve akşam, yazdığın saate göre</p>
+        </div></div>
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
+  const akilliMi = () => sayfa.querySelector('[data-ht-akilli]').checked;
+  const saatTazele = () => {
+    const akilli = akilliMi();
+    const etkin = etkinAyarlar({ ...store.get(), hatirlatmaAkilli: akilli, hatirlatma: kayit });
+    for (const id of ogrenen) {
+      const g = sayfa.querySelector(`[data-saat="${id}"]`);
+      const degisti = saatOku(g, gosterilen[id]) !== gosterilen[id];
+      if (!degisti) g.value = gosterilen[id] = etkin[id].saat;
+      const alt = sayfa.querySelector(`[data-ht="${id}"] .ht-alt`);
+      if (!akilli) alt.textContent = HATIRLATMALAR.find((x) => x.id === id).acik;
+      else if (degisti || elleMi(id, kayit[id])) alt.innerHTML = `Saati sen seçtin.${ogrenilen[id].saat ? ` <button type="button" class="hikaye-bag" data-ogren="${id}">Kayıtlarımdan öğren</button>` : ''}`;
+      else alt.textContent = etkin[id].ogrenildi ? 'Kayıtlarından öğrenildi' : `Öğrenmek için ${OGRENME.enAz} günlük kayıt gerek`;
+    }
+  };
+  saatTazele();
   sayfa.addEventListener('change', (e) => {
+    if (e.target.matches('[data-ht-akilli], [data-saat]')) saatTazele();
     if (e.target.matches('[data-h="su"]')) sayfa.querySelector('[data-ht-su]').hidden = !e.target.checked;
   });
   sayfa.addEventListener('click', async (e) => {
     if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
+    const o = e.target.closest('[data-ogren]')?.dataset.ogren;
+    if (o) { kayit[o] = ogrenmeyeDon(o, kayit[o]); sayfa.querySelector(`[data-saat="${o}"]`).value = gosterilen[o]; saatTazele(); return; }
     if (!e.target.closest('[data-kaydet]')) return;
     if (saatGecersiz(sayfa)) { sayfa.querySelector('[data-ht-su]').hidden &&= !sayfa.querySelector('[data-ht-su] [aria-invalid]'); return; } // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
     const yeni = {};
@@ -663,9 +689,11 @@ export async function hatirlatmaAc() {
       const acik = sayfa.querySelector(`[data-h="${x.id}"]`).checked;
       yeni[x.id] = x.id === 'su'
         ? { acik, bas: saatOku(sayfa.querySelector('[data-su-bas]'), '10:00'), bit: saatOku(sayfa.querySelector('[data-su-bit]'), '20:00'), aralik: +sayfa.querySelector('[data-su-aralik]').value || 2 }
-        : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };
+        : kayit[x.id] ? { ...saatKaydi(kayit[x.id], gosterilen[x.id], saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), gosterilen[x.id])), acik }
+          : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };
     }
-    store.guncelle((s) => { s.hatirlatma = yeni; });
+    const akilli = akilliMi();
+    store.guncelle((s) => { s.hatirlatma = yeni; s.hatirlatmaAkilli = akilli; });
     kapat();
     if (destek) {
       const izin = (await izinDurumu()).izin === 'granted' || await izinIste();
