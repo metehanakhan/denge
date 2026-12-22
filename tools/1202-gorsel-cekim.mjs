@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 1.20.2 onay görüntüleri: paketli ürünlerin ortak tür görselleri (ambalaj fotoğrafı yok). Yapay demo profili.
+// 1.20.2 onay görüntüleri: paketli ürünlerin ortak tür görselleri (ambalaj fotoğrafı yok) ve paketsiz kayıtların kendi çizimlerimiz. Yapay demo profili.
 //   node tools/1202-gorsel-cekim.mjs → docs/tasarim/onay/1202-gorsel/<ekran>-<genişlik>-<tema>.png
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -16,12 +16,18 @@ const ara = (q) => `${URUNLER} (await import('/js/yemekSec.js')).yemekEkleAc(${Y
 const ayrinti = (sart) => `${URUNLER} const b = FOODS.find((x) => x.barkod !== undefined && ${sart}); (await import('/js/yemekSec.js')).porsiyonAc(b, ${YER});`;
 // Katalogda paketli ürün rafı: arama ekranı yerine market ağacındaki ilk uygun üst kategori
 const raf = (ust) => `${URUNLER} const K = await import('/js/katalogEkran.js'); await K.agacYukle(); K.kategoriAc({ ust: ${JSON.stringify(ust)}, tur: 'urun', ogunAl: () => 'ara', besinAc: () => {}, hizliEkle: () => {} });`;
+// Paketsiz kaydın ayrıntı sayfası: kendi çizimimiz kapak
+const yemek = (id) => `const { FOODS } = await import('/js/foods.js'); (await import('/js/besinAyrinti.js')).besinAyrintiAc(FOODS.find((x) => x.id === '${id}'), ${YER});`;
 const E = {
   cikolata: ara('milka'), kuruyemis: ara('fındık'), icecek: ara('cappy'),
   raf: raf('atistirmalik'),
+  icecekler: ara('çay'), pastalar: ara('pasta'), corbalar: ara('çorbası'), salatalar: ara('salata'), makarnalar: ara('makarna'),
+  ayran: yemek('ayran'), pasta: yemek('cilekli-pasta'), makarna: yemek('spagetti-bolonez'), baklava: yemek('sobiyet'),
   temsili: ayrinti(`x.gt === 'cikolata-bitter'`), ambalaj: ayrinti(`!x.gt && /gofret/i.test(x.ad)`),
 };
 const CEKIM = [
+  ['icecekler', 412, 'koyu'], ['pastalar', 412, 'acik'], ['corbalar', 412, 'koyu'], ['salatalar', 412, 'acik'], ['makarnalar', 412, 'koyu'], ['pastalar', 360, 'koyu'], ['icecekler', 360, 'acik'],
+  ['ayran', 412, 'koyu'], ['ayran', 412, 'acik'], ['pasta', 412, 'koyu'], ['pasta', 412, 'acik'], ['makarna', 412, 'acik'], ['baklava', 360, 'koyu'],
   ['cikolata', 412, 'koyu'], ['cikolata', 360, 'acik'], ['kuruyemis', 412, 'acik'], ['icecek', 412, 'koyu'],
   ['raf', 412, 'koyu'], ['raf', 360, 'acik'],
   ['temsili', 412, 'koyu'], ['temsili', 412, 'acik'], ['temsili', 360, 'koyu'], ['ambalaj', 360, 'koyu'], ['ambalaj', 412, 'acik'],
