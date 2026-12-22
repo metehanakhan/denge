@@ -9,6 +9,7 @@ import { OLCU_AD, yonelmeEki } from './beden.js';
 import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
 import { olcekliTarif } from './mebraMutfak.js';
+import { KUTULAR, besinFoto, ortala } from './mebraKutu.js'; // besin, menü, hafta, günün öğünleri
 import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
 import * as Oy from './mebraOyun.js'; // 118/oyun
 
@@ -146,12 +147,14 @@ function wTarif(w, x) {
       const kap = el('div', 'mb-tarif-foto');
       const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false;
       im.onload = () => im.classList.add('yuklendi'); im.onerror = () => kap.replaceWith(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
-      im.src = foto; kap.append(im); kart.append(kap);
+      im.src = foto; ortala(im, { pay: 0.94 }); kap.append(im); kart.append(kap);
     } else kart.append(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
     const govde = el('div', 'mb-tarif-g');
     const ad = el('button', 'mb-tarif-ad', t.ad); ad.type = 'button';
     ad.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: tk }));
+    if (w.sirali) ad.prepend(el('span', 'mb-tarif-no', String(sira.children.length + 1)));
     govde.append(ad, parcali(el('span', 'mb-w-alt'), [`${sayi(t.kcal)} kcal`, `${sayi(Math.round(t.p))} g protein`, ...(t.sure ? [sureYaz(t.sure)] : [])]));
+    if (w.eksik?.[tk]) govde.append(el('span', `mb-tarif-eksik${/^Eksik/.test(w.eksik[tk]) ? '' : ' tamam'}`, w.eksik[tk]));
     const bak = el('button', ekle_ ? 'mb-w-ikinci mb-tarif-bak' : 'mb-w-ana mb-tarif-bak', 'Tarifi'); bak.type = 'button';
     bak.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: tk }));
     const dd = el('div', 'mb-tarif-dugmeler'); dd.append(bak);
@@ -438,7 +441,7 @@ function wTarifDetay(w, x) {
   const k = el('div', 'mb-w mb-w-td');
   const ust = el('div', 'mb-td-ust');
   const foto = tarifFotoK(d);
-  if (foto) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onload = () => im.classList.add('yuklendi'); im.onerror = () => im.replaceWith(harfKutusu(d.ad, 'mb-harf mb-td-harf')); im.src = foto; ust.append(im); } else ust.append(harfKutusu(d.ad, 'mb-harf mb-td-harf'));
+  if (foto) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onload = () => im.classList.add('yuklendi'); const kap = el('span', 'mb-td-foto'); im.onerror = () => kap.replaceWith(harfKutusu(d.ad, 'mb-harf mb-td-harf')); im.src = foto; kap.append(im); ortala(im, { pay: 0.94 }); ust.append(kap); } else ust.append(harfKutusu(d.ad, 'mb-harf mb-td-harf'));
   const bs = el('div', 'mb-td-baslik'); bs.append(el('b', '', d.ad), parcali(el('span', 'mb-w-alt'), [`${d.porsiyon} porsiyon`, ...(d.sure ? [sureYaz(d.sure)] : []), ...(d.kcal != null ? [`porsiyonu ~${sayi(d.kcal)} kcal`] : [])]));
   ust.append(bs);
   const sek = el('div', 'mb-td-sek'); sek.setAttribute('role', 'tablist'); sek.setAttribute('aria-label', 'Tarif');
@@ -1123,7 +1126,7 @@ function wBilgiKonu(w) {
 const KARS_SATIR = [['k', 'Kalori', 'kcal'], ['p', 'Protein', 'g'], ['l', 'Lif', 'g'], ['s', 'Sodyum', 'mg']];
 const kSayi = (x) => (typeof x === 'number' ? sayi(x) : String(x));
 const kDeger = (x) => (typeof x === 'number' ? x : Number(String(x).replace(/\./g, '').replace(',', '.')) || 0);
-function wKarsilastir(w) {
+function wKarsilastir(w, x) {
   if (!w.a || !w.b) return null;
   const k = el('div', 'mb-w mb-w-kars');
   const ayni = w.a.birim === w.b.birim;
@@ -1133,7 +1136,7 @@ function wKarsilastir(w) {
   for (const d of [d100, dPor]) { d.type = 'button'; sec.append(d); }
   bas.append(sec);
   const ust = el('div', 'mb-kars-ust');
-  const ad = (z, i) => { const s = el('div', `mb-kars-ad mb-kars-${i}`); s.append(el('i'), el('b', '', z.ad), el('span', 'mb-w-alt', '')); return s; };
+  const ad = (z, i) => { const s = el('button', `mb-kars-ad mb-kars-${i}`); s.type = 'button'; s.addEventListener('click', () => x?.sor?.(`${z.ad} kaç kalori?`)); if (z.id) s.append(besinFoto(z.id)); s.append(el('i'), el('b', '', z.ad), el('span', 'mb-w-alt', '')); return s; };
   const adA = ad(w.a, 'a'), adB = ad(w.b, 'b');
   ust.append(adA, adB);
   const govde = el('div', 'mb-kars-govde');
@@ -1168,7 +1171,7 @@ Object.assign(KARTLAR, { bilgiKonu: wBilgiKonu, karsilastir: wKarsilastir });
 // ==== /118/bilgi ====
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
-  const f = w && KARTLAR[w.tip];
+  const f = w && (w.hafta ? KUTULAR.hafta : KARTLAR[w.tip] || KUTULAR[w.tip]);
   if (!f) return null;
   try { const k = f(w, x); if (k) k.classList.add('mb-kart'); return k; } catch { return null; }
 }

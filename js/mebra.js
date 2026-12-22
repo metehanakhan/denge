@@ -8,6 +8,7 @@
 // adimlar: "düşünme izi"; motorun o cevap için gerçekten yaptığı işler (okunan veri, yapılan karşılaştırma).
 // Güvenlik: kalori tabanı (E 1500 / K 1200) ve açık sınırları plan()'dan gelir, gevşetilmez; hastalık, ilaç ve
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
+import { kutuTak } from './mebraKutuSec.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
 import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
@@ -2192,6 +2193,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   }
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
+  sonuc = kutuTak(sonuc, metin, s); // etkileşimli kutu (js/mebraKutuSec.js)
   let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   // Mizah (js/mebraEspri.js): bugünün adımı ve suyu kişinin hedefine göre; danışma cevabının sonunda en çok üç cevapta bir
   const nE = DY.zekaHazir() ? DY.sadeN(metin) : ''; const es = nE && !ic ? ESP.gunSozu(sonuc, nE, s, baglam, { bugun, saat }) || ESP.espriEkle(sonuc, m, nE, s, baglam) : null; if (es) { m = `${m} ${es.metin}`; sonuc = { ...sonuc, metin: m, im: es.im }; }
