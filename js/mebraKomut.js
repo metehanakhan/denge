@@ -488,6 +488,7 @@ function tekIstek(ham, n0, s, X) {
         let l = kalemAra(s, nn, { t: t0, ogun: null, bugun }).map((x) => x.k); if (l.length) l = l.slice(0, 1); if (!l.length && o1) l = s.gunler?.[t]?.ogun?.[o1] || []; if (!l.length) l = besinKalemleri(ham.replace(/favori\S*/gi, '')); if (!l.length) l = besinKalemleri(ham.replace(/favori\S*/gi, '').replace(/^(\S{3,}?)(y[ıiuü]|n[ıiuü]|[ıiuü])(?=\s)/i, '$1'));
         l = l.slice(0, 6); if (l.length && l.every((k) => (s.favori || []).includes(k.fid))) return { c: C(`${buyuk(yalin(l[0].ad).toLocaleLowerCase('tr'))} zaten favorilerinde.`, { niyet: 'komut' }) };
         if (l.length) return { p: l.map((k) => ({ op: { op: 'favori', fid: k.fid, ekle: true }, baslik: 'Favorilere ekle', ad: yalin(k.ad), once: '', sonra: 'favori', cumle: `${yalin(k.ad).toLocaleLowerCase('tr')} favorilere ekleniyor` })) };
+        { const kok = nn.replace(/(^| )(ekle|yap|koy|al|at|isaretle|lutfen|bunu|su|bu)[a-z]*(?= |$)/g, ' ').trim().split(/\s+/)[0]?.replace(/(y[iu]|n[iu]|[iu])$/, '') || ''; const y = kok.length > 3 ? FOODS.filter((f) => sadelestirZ(yalin(f.ad)).split(' ')[0] === kok).slice(0, 3) : []; if (y.length) return { c: C('Hangisini favorilere ekleyeyim?', { niyet: 'komut', ciplar: y.map((f) => `${yalin(f.ad)} favorilere ekle`) }) }; }
         return { c: sor('Hangi yemeği favorilere ekleyeyim?') };
       }
     }

@@ -718,4 +718,4 @@ ekran ve tur, çıkmaz yok, güvenlik önce, derlem); derlem `tests/veri/mebra-1
   perde dairesi topun dışında); hareket normal / azaltılmış, 412 / 360 px, gece / gün, CPU ×1 / ×4.
 
 ## 22. Eğitilmiş anlama ve kaynaklı bilgi (dal `claude/asistan-egitim`, ONAY BEKLİYOR)
-Mebran'ın önüne küçük eğitilmiş bir anlama modeli, 436 yeni kaynaklı konu, geniş komut tanıma ve ayrı güvenlik katmanı kondu. Model yoksa bu belgedeki motor aynen çalışır. Yöntem, ölçüm, sınırlar ve eğitim adımları: [ASISTAN_EGITIM.md](ASISTAN_EGITIM.md).
+Mebran'ın önüne küçük eğitilmiş bir anlama modeli, 436 yeni kaynaklı konu, geniş komut tanıma ve ayrı güvenlik katmanı kondu. Model yoksa bu belgedeki motor aynen çalışır. Yöntem, ölçüm, sınırlar ve eğitim adımları: [ASISTAN_EGITIM.md](ASISTAN_EGITIM.md). Uygulamanın elle yapılan bütün işleri sohbetten yönetilir: `js/mebraYonet.js`, liste ve kurallar ASISTAN_EGITIM.md §5.

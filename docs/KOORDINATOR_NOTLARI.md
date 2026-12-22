@@ -2924,7 +2924,9 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 ## Mebran eğitimi: anlama modeli, kaynaklı bilgi, güvenlik katmanı (22 Aralık, dal `claude/asistan-egitim`) — ONAY BEKLİYOR
 
 - Kapalı sınav (288 konuşma, iki bağımsız yargıç): 34 → 62/100; zararlı cevap 5 → 1 (o da sonradan düzeltildi, yeniden puanlanmadı). Ayrıntı ve sınırlar: `docs/tasarim/ASISTAN_EGITIM.md`.
-- Yeni: `js/zeka/` (model 2,4 MB, bilgi 1,2 MB; sohbet açılınca yüklenir), `js/mebraZeka|Diyalog|Komut|Acik|Guvenlik|Hesap.js`, `tools/asistan-egitim/`. Bağımlılık eklenmedi.
+- Acil durum yönlendirmesi: hiç görülmemiş 575 acil cümlenin 548'i doğru (yüzde 95; önce yüzde 84), acil olmayan 675 cümlenin 36'sında boş yere uyarı (yüzde 5).
+- Uygulamanın 203 işi asistana söyleyerek gerçek ekranda denendi; eksikler `js/mebraYonet.js` ile eklendi. Son adımı kullanıcıda kalan işlerin listesi ASISTAN_EGITIM.md §5'te. Kullanıcının isteğiyle hedef kilo ve hız artık onay kartıyla değişiyor; sınırlar Profil formuyla aynı.
+- Yeni: `js/zeka/` (model 2,4 MB, bilgi 1,2 MB; sohbet açılınca yüklenir), `js/mebraZeka|Diyalog|Komut|Acik|Guvenlik|Hesap|Acil|Yonet.js`, `tools/asistan-egitim/`. Bağımlılık eklenmedi.
 - `sw.js` dosya listesi güncellendi, SURUM yükseltilmedi (yayında yükseltilecek). Fotoğraf ve katalog dosyalarına dokunulmadı.
 - Testler: tam takımda yalnız ana dalda da düşen 4 test düşüyor (C18 şablon işareti, günü planla, alışkanlık keşfi, P0-3).
 - Yayından önce: kullanıcı onayı. Mağazadan önce: diyetisyen/hekim okuması, gerçek telefonda hız ölçümü.
