@@ -7,7 +7,7 @@ import { FOODS, paketliHazir, paketliYukle } from './foods.js';
 import { store, ogunYonelme } from './store.js';
 import { plan, gunHedefi, gunToplam, kayitModu, ogrenmeHaftasi } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bosDurum, azHareket, bildir } from './ui.js';
-import { MENULER, menuOlcekle } from './menuler.js';
+import { menuListesi, menuOlcekle, satirKaydi, satirGosterim } from './menuler.js';
 import { urunGorseli, katIkonu, gorselYukle } from './yemekSec.js';
 import { ambalajSvg } from './ambalaj.js';
 import { aracSimgesi } from './simgeler.js';
@@ -77,6 +77,7 @@ export function akilliHtml({ ogun, tarih, tur = turAl() }) {
 
 // Kalemin kısa adı: parantez ve ayrıntı atılır ("Tavuk sote (sebzeli)" → "Tavuk sote")
 const kisaAd = (ad) => String(ad).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*,.*$/, '').trim();
+const SERIT_SINIRI = 20; // yatay şerit; bütün menüler Öğünler, Hazır menüler'de
 // Bu öğünün hazır menüleri: aynı kalemlerden oluşan tekrarlar atılır; hedefe sığanlar önce, sonra protein yoğunluğu
 export function menuSetleri(ogun, tarih, s = store.get()) {
   const p = s.profil;
@@ -85,7 +86,8 @@ export function menuSetleri(ogun, tarih, s = store.get()) {
   const kalan = kalanKcal(tarih, s);
   const gorulen = new Set();
   const l = [];
-  for (const m of MENULER) {
+  // Beslenme tercihine uymayan menü ve Ramazan dışında Ramazan menüsü önerilmez
+  for (const m of menuListesi({ tarih })) {
     const v = menuOlcekle(m, hedef, p).ogunler[ogun];
     if (!v?.liste?.length) continue;
     const imza = v.liste.map((x) => x.besin.id).sort().join();
@@ -93,19 +95,28 @@ export function menuSetleri(ogun, tarih, s = store.get()) {
     gorulen.add(imza);
     const k = Math.round(v.k);
     const pr = Math.round(v.liste.reduce((t, x) => t + x.p, 0));
-    // Vitrin ve ad: kalorisi en yüksek kalemler (çay, salata gibi eşlikçiler sona)
-    const ana = [...v.liste].sort((a, b) => b.k - a.k);
-    l.push({ id: m.id, menu: m, v, k, p: pr, ana, ad: ana.slice(0, 2).map((x) => kisaAd(x.ad)).join(', '),
-      uygun: k <= v.butce * 1.05 && (kalan == null || k <= kalan + 50) });
+    l.push({ id: m.id, menu: m, v, k, p: pr, uygun: k <= v.butce * 1.05 && (kalan == null || k <= kalan + 50) });
   }
-  return l.sort((a, b) => (b.uygun - a.uygun) || b.p / Math.max(1, b.k) - a.p / Math.max(1, a.k));
+  l.sort((a, b) => (b.uygun - a.uygun) || b.p / Math.max(1, b.k) - a.p / Math.max(1, a.k));
+  // Ad ve görsel aynı iki kalem: önce tabak (tarif, pişmiş yemek), sonra yanındaki (ekmek, yoğurt, meyve); sıra kaloriyle.
+  // Baş yemeği şeritte henüz görünmeyen menüler önce gelir; aynı ikiliyi gösteren ikinci menü şeride girmez.
+  const tabak = (y) => (y.besin.tarif ? !y.besin.tarif.startsWith('yan-') : y.besin.kat === 'Et, Tavuk & Balık' || !gorsel?.yemekGorseli(y.besin.id)?.urun);
+  const bas = new Map(), ikili = new Set();
+  for (const x of l) {
+    x.ana = [...x.v.liste].sort((a, b) => tabak(b) - tabak(a) || b.k - a.k);
+    x.ad = x.ana.slice(0, 2).map((y, i) => { const ad = kisaAd(y.ad); return i ? ad.charAt(0).toLocaleLowerCase('tr') + ad.slice(1) : ad; }).join(', ');
+    const g = gorsel?.gorselParcalari(x.ana[0].besin)[0] || x.ana[0].besin.id;
+    x.tekrar = bas.get(g) || 0;
+    if (!ikili.has(x.ad)) bas.set(g, x.tekrar + 1); else x.tekrar = Infinity;
+    ikili.add(x.ad);
+  }
+  return l.filter((x) => x.tekrar < Infinity).sort((a, b) => (b.uygun - a.uygun) || a.tekrar - b.tekrar).slice(0, SERIT_SINIRI);
 }
-// Vitrin: fotoğraflı ilk üç kalem; arkada iki, önde ana tabak (kategori kapaklarıyla aynı dil). Yer sabit, kayma yok.
+// Vitrin: adda yazan iki kalemin fotoğrafı, sırasıyla önde ve arkada (kategori kapaklarıyla aynı dil). Yer sabit, kayma yok.
 function vitrinHtml(set) {
-  const f = set.ana.map((x) => gorsel?.yemekGorseli(x.besin.id)?.kucuk).filter(Boolean).slice(0, 3);
-  const sira = f.length === 3 ? [1, 2, 0] : f.length === 2 ? [1, 0] : [0];
-  const yer = f.length === 3 ? ['v-sol', 'v-sag', 'v-on'] : f.length === 2 ? ['v-sol2', 'v-on2'] : ['v-tek'];
-  return sira.map((i, j) => (f[i] ? `<img class="${yer[j]}" src="${f[i]}" alt="" width="400" height="400" loading="lazy" decoding="async">` : '')).join('');
+  const f = set.ana.slice(0, 2).map((x) => gorsel?.kalemGorseli(x.besin)).filter(Boolean);
+  const yer = f.length === 2 ? ['v-on2', 'v-sol2'] : ['v-tek'];
+  return f.map((u, i) => `<img class="${yer[i]}" src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">`).reverse().join('');
 }
 const rozet = (set) => `<span class="mn-rozet"${set.uygun ? '' : ' hidden'}>${ikon('tamam', 'k')} Hedefine uygun</span>`;
 function menuSeridiHtml(ogun, tarih) {
@@ -117,21 +128,25 @@ function menuSeridiHtml(ogun, tarih) {
       <span class="mn-yazi"><b>${esc(x.ad)}</b><span class="mn-deger"><b>${sayi(x.k)}</b> kcal · ${sayi(x.p)} g protein</span>${rozet(x)}</span>
     </button>`).join('')}</div>`;
 }
-// "1 porsiyon" × 1,3 → "1,3 porsiyon"; birimi 1 ile başlamayan porsiyonda çarpan yazılır
-const porYazi = (x) => (x.mik === 1 ? x.porAd : /^1 /.test(x.porAd) ? `${ondalik(x.mik)} ${x.porAd.slice(2)}` : `${ondalik(x.mik)} × ${x.porAd}`);
 // Menü ayrıntısı: kalemler ve tek dokunuşla hepsini öğüne ekle (ekle: yemekSec'in ekleme akışı; sepet, geri al, kapanış)
 export function menuSetAc({ id, ogun, tarih, ekle }) {
   const set = menuSetleri(ogun, tarih).find((x) => x.id === id);
   if (!set) return null;
-  const kalemler = set.v.liste.map((x) => ({ fid: x.besin.id, ad: x.ad, g: Math.round(x.gram), por: x.porAd, mik: x.mik, k: x.k, p: x.p, c: x.c, f: x.f, l: x.l, s: x.s }));
+  const kalemler = set.v.liste.map(satirKaydi);
   const { sayfa, kapat } = sayfaAc({
     baslik: set.ad,
     sinif: 'mn-sayfa',
     icerik: `<div class="mn-vitrin buyuk" aria-hidden="true">${vitrinHtml(set)}</div>
       <p class="mn-ozet"><span><b>${sayi(set.k)}</b> kcal</span><span><b>${sayi(set.p)}</b> g protein</span><span>${set.v.liste.length} kalem</span>${rozet(set)}</p>
-      <div class="liste mn-liste">${set.v.liste.map((x) => { const u = gorsel?.yemekGorseli(x.besin.id)?.kucuk; return `<div class="liste-ogesi"><span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ''}</span><span class="esnek"><b>${esc(x.ad)}</b><span>${esc(porYazi(x))}, ${sayi(x.gram)} g</span></span><span class="sag-deger">${sayi(x.k)}<small>kcal</small></span></div>`; }).join('')}</div>
-      <p class="ikincil kucuk mn-not">${esc(set.menu.ad)} menüsünden, ${esc(ogunYonelme(ogun).toLocaleLowerCase('tr'))} düşen pay. Porsiyonlar öğün hedefine göre ayarlandı.</p>
+      <div class="liste mn-liste">${set.v.liste.map((x) => { const u = gorsel?.kalemGorseli(x.besin); return `<button type="button" class="liste-ogesi" data-mn-bak="${esc(x.tarif || x.besin.id)}"${x.tarif ? ' data-tarifli' : ''}><span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ''}</span><span class="esnek"><b>${esc(satirGosterim(x).ad)}</b><span>${esc(satirGosterim(x).miktar)}</span></span><span class="sag-deger">${sayi(x.k)}<small>kcal</small></span></button>`; }).join('')}</div>
       <div class="yapiskan-alt"><button class="dugme tam" data-mn-ekle>${ikon('arti', 'k')} Hepsini ${esc(ogunYonelme(ogun).toLocaleLowerCase('tr'))} ekle</button></div>`,
+  });
+  // Kaleme dokununca tarifi (adım adım) ya da yemeğin sayfası
+  sayfa.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-mn-bak]');
+    if (!b) return;
+    const H = await import('./haftalikEkran.js');
+    if (b.hasAttribute('data-tarifli')) H.tarifDetayAc(b.dataset.mnBak, { tarih, ogun }); else H.besinSayfasi(b.dataset.mnBak, { tarih, ogun });
   });
   sayfa.querySelector('[data-mn-ekle]').onclick = () => { kapat(); ekle(kalemler, set.ad, set.k); };
   return { sayfa, kapat, set };

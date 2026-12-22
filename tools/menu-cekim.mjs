@@ -47,7 +47,7 @@ for (const tema of TEMA) {
     await bekle(900);
     // Ölçüm: yatay taşma ve fotoğrafların yüklenmesi (görünen sayfa ya da öğünler görünümü)
     const o = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1) || document.querySelector('#icerik');
-      const imgs = [...s.querySelectorAll('.mk-tabaklar img, .md-sahne img, .kf img')];
+      const imgs = [...s.querySelectorAll('.mk-tabaklar img, .gun-sahne img, .kf img')];
       const tasan = [...s.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 && getComputedStyle(e).position !== 'fixed').map((e) => e.className || e.tagName).slice(0, 4);
       return { foto: imgs.length, kirik: imgs.filter((i) => i.complete && !i.naturalWidth).length, tasan };`);
     rapor.push(`${s}-${tema}: ${iz.join(' → ')} · foto ${o.foto} (kırık ${o.kirik})${o.tasan.length ? ' · taşan ' + o.tasan.join(', ') : ''}`);

@@ -64,7 +64,7 @@ test('K8: kaldırılan açıklamalar ekranda yok, bilgi (?) kartında yaşıyor'
   assert.match(SOZLUK.seker.metin, /25 g/);
   assert.match(SOZLUK.vucutyagi.metin, /±3–4 puan/);
   assert.match(SOZLUK.tibbi.metin, /tanı koymaz/);
-  assert.match(ogunler, /\$\{MENULER\.length\} menü, hedefine göre/);
+  assert.match(ogunler, /\$\{menuListesi\(\{ tarih \}\)\.length\} menü, \$\{kayit \? 'harcamana göre' : 'hedefine göre'\}/);
 });
 
 test('öğrenme haftası notu durum bilgisidir: gün sınırıyla emekli olmaz, × ile kapanır', () => {

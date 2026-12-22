@@ -16,6 +16,15 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MENÜ VE TARİFLER ONAY BEKLİYOR (claude/menu-tarif, 22 Aralık).** Yayın yok (main / etiket / APK yok); ortak 1.20.2 sürümüne girecek.
+  - 68 yeni adımlı tarif (js/tariflerEk.js), 39 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 9 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
+  - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.
+  - Menü satırı tarifine gider; menü haftanın gününe konur; tarif ve menü tek alışveriş listesine eklenir (js/menuEkran.js, js/haftalikEkran.js).
+  - Tarif görselleri: 66 pişmiş yemek tabaktaki hâliyle (js/yemekGorsel.js TARIF_TABAK, tools/tarif-tabak.py, "temsilî"), 6 çiğ atıştırmalık yan yana (TARIF_VITRIN). Görselsiz tarif, menü kalemi ve yemek ekle önerisi yok. Aynı yemeğin 18 katalog kaydı da bu tabağı gösterir.
+  - Kullanıcı (22 Aralık 17.36): "Zeytinyağlı enginar resmi ortalanmamış, yamuk tabak", "yumurtalı piyaz da": ortalı olmayan, kesik ya da eğik 31 fotoğraf ile 7 tarif tabağı düzeltildi (tools/gorsel-duzelt.py).
+  - Kullanıcı (22 Aralık 16.27): "nohut görselleri sırıtıyor, o yemeği resmedelim", "bunun gibi sırıtanların hepsini düzelt": çiğ malzeme kolajları kalktı.
+  - Kullanıcı geri bildirimi (22 Aralık 15.34): "her resim birbirinden farklı olmalı", "yazıda ne yazıyorsa resmi onunla ilişkili olmalı". Hiçbir iki tarif aynı görseli ya da aynı ana fotoğrafı göstermiyor; menü kartında ve sayfasında üç tabağın altında öğünü ve fotoğraftaki yemeğin adı; yemek ekle şeridinde ad ile görsel aynı iki kalem ve baş yemekler ayrı. Testler: tests/menu-baglanti.test.mjs son üç test. Fotoğrafı bulunamayan "Zeytinyağlı kereviz" tarifi çıkarıldı.
+  - Özet görüntüler: docs/tasarim/onay/menu-tarif/*.jpg; tamamı (360 ve 412 px, iki tema) cekim/menu-tarif dalında. Testler: tarif-genisletme, menu-baglanti.
 - **KOORDİNATÖR TEFTİŞİ: on/1.15.0 f51c256, temiz kopya (6 Aralık 17:15).**
   - Birim 641/642 (düşen: android, .git yok).
   - Hamile taraması temiz.

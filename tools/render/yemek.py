@@ -359,10 +359,10 @@ def blok_tatli(m_, kat=0, ust=None, w=.72, d=.72, h=.42, yer_=((-.48, .42), (.50
         if ic: c = levha('c', dis_dik(w + .012, d + .012, .04, 200, .012), h * .22, .02, m=ic(), nr=10, kenar_k=0); boz(c, .010, 9); c.location.z = h * .40; uygula(c); L.append(c)
         if sus: L += sus(h)
         yer(birles(L), (x, y, 0), (0, 0, 18 + rnd.uniform(-5, 5)))
-def us_topla(ad, n, r, R=.24):
+def us_topla(ad, n, r, R=.24, ex=.34, ey=.34):
     def f(h):
         S = parca(km(ad), 5, r); L = []
-        for _ in range(n): x, y = rnd.gauss(0, R * .5), rnd.gauss(0, R * .5); c = rnd.choice(S).copy(); c.data = c.data.copy(); bpy.context.collection.objects.link(c); yer(c, (x, y, h + .02 + .04 * yum(R, 0, math.hypot(x, y)) * rnd.random()), [rnd.uniform(0, 360) for _ in range(3)]); uygula(c); L.append(c)
+        for _ in range(n): x, y = max(-ex, min(ex, rnd.gauss(0, R * .5))), max(-ey, min(ey, rnd.gauss(0, R * .5))); c = rnd.choice(S).copy(); c.data = c.data.copy(); bpy.context.collection.objects.link(c); yer(c, (x, y, h + .02 + .04 * yum(R, 0, math.hypot(x, y)) * rnd.random()), [rnd.uniform(0, 360) for _ in range(3)]); uygula(c); L.append(c)
         sil(*S); return L
     return f
 def kaymak(h): o = tup('k', [(-.20 + .40 * t, .03 * sin(6 * t), h + .09) for t in np.linspace(0, 1, 24)], .10, KREMA('#F8F3E6'), 30, 5, bicim=lambda a, t: 1 + .08 * sin(5 * a + 9 * t)); return [boz(o, .012, 6)]
@@ -427,12 +427,12 @@ def bulbul():
         k = topak(FIS(), .25, (1, 1, .55)); k.location.z = .16; uygula(k); return birles([boz(halkalar('b', H, m), .014, 6), k])
     for x, y, z in ((-.56, .44, 0), (.56, .42, 0), (-.02, -.44, 0)): yer(bir(), (x, y, z), (0, 0, rnd.uniform(0, 360)))
 SR('bulbul-yuvasi', 'Fıstıklı bülbül yuvası', bulbul, 32)
-def silindir(renk, ic=None, n=5, r=.24, L=1.0, sus=None):
+def silindir(renk, ic=None, n=5, r=.24, L=1.0, sus=None, ara=2.1):
     m = mal('sil', hx(renk[0]), hx(renk[1]), 4, puruz=.45, ss=.3, ssr=(1, .7, .4), sso=.04, cila=.1, benek=ic, kab=[('gurultu', 16, .3)])
-    for i in range(n): yer(boz(tup('s', [(t * L / 2, 0, 0) for t in np.linspace(-1, 1, 30)], r, m, 48, 3), .012, 4), ((i % 2) * .04, (i % 3 - 1) * r * 2.1 + (r * 1.05 if i > 2 else 0), r if i < 3 else r * 2.78), (0, 0, 14 + rnd.uniform(-3, 3)))
+    for i in range(n): yer(boz(tup('s', [(t * L / 2, 0, 0) for t in np.linspace(-1, 1, 30)], r, m, 48, 3), .012, 4), ((i % 2) * .04, (i % 3 - 1) * r * ara + (r * 1.05 if i > 2 else 0), r if i < 3 else r * 2.78), (0, 0, 14 + rnd.uniform(-3, 3)))
     if sus: serpis([(rnd.uniform(-.4, .4), rnd.uniform(-.2, .7), r * 3.85) for _ in range(sus[1])], km(sus[0]), sus[2])
-SR('tavukgogsu', 'Tavukgöğsü tatlısı, tarçınlı', lambda: silindir(('#F4E9D2', '#EDDDBC'), (hx('#A8662C'), 20, .66), 3, .30, 1.25), 28); SR('ezme-badem', 'Badem ezmesi parçaları', lambda: toplu(('#EAD8AC', '#DFC68C'), 18, .24, (1.05, .95, .80), mat=True), 30); SR('ezme-fistik', 'Antep fıstığı ezmesi parçaları', lambda: toplu(('#98A83C', '#84942C'), 18, .24, (1.05, .95, .80), mat=True), 30); SR('cevizli-sucuk', 'Cevizli sucuk', lambda: silindir(('#6A2A14', '#54200E'), None, 5, .15, 1.5), 26)
-SR('cezerye', 'Hindistan cevizli cezerye dilimleri', lambda: blok_tatli(lambda: mal('cezerye', hx('#B5521A'), hx('#9A3E10'), 6, puruz=.3, cila=.3, ss=.5, ssr=(1, .3, .1), sso=.06, benek=(hx('#D9A868'), 11, .62), kab=[('gurultu', 14, .3)]), 0, w=.62, d=.40, h=.24, yer_=((-.48, .46), (.42, .50), (-.30, -.08), (.56, .02), (.05, -.55)), sus=us_topla('hindistan', 90, .014, .5))); SR('un-helvasi', 'Un helvası lokmaları', lambda: toplu(('#C99650', '#B07A34'), 12, .30, (1.3, .8, .66), mat=True), 30)
+SR('tavukgogsu', 'Tavukgöğsü tatlısı, tarçınlı', lambda: silindir(('#E8DAB8', '#DFCDA2'), (hx('#A8662C'), 26, .60), 3, .21, 1.35, ara=2.7), 28); SR('ezme-badem', 'Badem ezmesi parçaları', lambda: toplu(('#EAD8AC', '#DFC68C'), 18, .24, (1.05, .95, .80), mat=True), 30); SR('ezme-fistik', 'Antep fıstığı ezmesi parçaları', lambda: toplu(('#98A83C', '#84942C'), 18, .24, (1.05, .95, .80), mat=True), 30); SR('cevizli-sucuk', 'Cevizli sucuk', lambda: silindir(('#6A2A14', '#54200E'), None, 5, .15, 1.5), 26)
+SR('cezerye', 'Hindistan cevizli cezerye dilimleri', lambda: blok_tatli(lambda: mal('cezerye', hx('#B5521A'), hx('#9A3E10'), 6, puruz=.3, cila=.3, ss=.5, ssr=(1, .3, .1), sso=.06, benek=(hx('#D9A868'), 11, .62), kab=[('gurultu', 14, .3)]), 0, w=.62, d=.40, h=.24, yer_=((-.48, .46), (.42, .50), (-.30, -.08), (.56, .02), (.05, -.55)), sus=us_topla('hindistan', 90, .014, .45, .27, .16))); SR('un-helvasi', 'Un helvası lokmaları', lambda: toplu(('#C99650', '#B07A34'), 12, .30, (1.3, .8, .66), mat=True), 30)
 SR('kestane-sekeri', 'Kestane şekerleri', lambda: toplu(('#7A421C', '#632F10'), 16, .25, (1.1, 1, .78)), 30); SR('kabak-tatlisi', 'Cevizli kabak tatlısı dilimleri', lambda: blok_tatli(lambda: yas('kabak', '#E8761A', '#D9620E', cila=.6, puruz=.14), 0, w=.85, d=.42, h=.34, yer_=((-.30, .52), (.36, .10), (-.10, -.42)), sus=us_topla('ceviz', 26, .040))); SR('meyve-tatlisi', 'Kaymaklı ayva tatlısı', lambda: toplu_kaymak(('#C23A22', '#AE2A16'))); SR('incir-tatlisi', 'Cevizli, kaymaklı incir tatlısı', lambda: toplu_kaymak(('#5E3418', '#4A260E')))
 def toplu_kaymak(renk):
     for x, y in ((-.52, .40), (.54, .34), (.0, -.48)):
@@ -451,12 +451,12 @@ def ezine():
     yer(bir(1.35, .85, .55), (-.12, .42, 0), (0, 0, 20)); yer(bir(.95, .30, .55), (.10, -.42, 0), (0, 0, 26)); yer(bir(.32, .30, .26), (.95, -.35, 0), (0, 0, 50))
 PY('peynir-ezine', 'Ezine peyniri dilimleri', ezine)
 def orgu_p():
-    m = PM('#F6EED6', '#EEE2BE'); L = []
+    m = PM('#E9DDBC', '#DFD0A4'); L = []
     for k in range(3): L.append(tup('o', [(1.35 * t, .22 * sin(9 * t + 2 * pi * k / 3), .20 + .11 * sin(18 * t + 4 * pi * k / 3)) for t in np.linspace(-1, 1, 200)], lambda t: .155 * (1 - .4 * abs(2 * t - 1) ** 6), m, 26, 5, bicim=lambda f, t: 1 + .04 * sin(8 * f)))
     a = birles(L); b = kopya(a, (.10, -.52, 0), (0, 0, 14)); yer(a, (-.05, .42, 0), (0, 0, 20))
 PY('peynir-orgu', 'Örgü peyniri', orgu_p, 32)
 def keci():
-    m = PM('#FAF7EE', '#F3EDDE', kab=[('gurultu', 20, .5), ('voronoi', 30, .3)]); a = levha('k', dis_daire(.42, 260, .02), 1.25, .06, m=m, nr=50, yan=40, kenar_k=0); boz(a, .012, 6); a.data.transform(Matrix.Rotation(pi / 2, 4, 'Y')); yer(a, (-.75, .45, .42), (0, 0, 14))
+    m = PM('#E6DECB', '#DAD0B8', kab=[('gurultu', 20, .5), ('voronoi', 30, .3)]); a = levha('k', dis_daire(.42, 260, .02), 1.25, .06, m=m, nr=50, yan=40, kenar_k=0); boz(a, .012, 6); a.data.transform(Matrix.Rotation(pi / 2, 4, 'Y')); yer(a, (-.75, .45, .42), (0, 0, 14))
     for x, y, e in ((.10, -.45, 0), (.72, -.30, 0), (.42, -.40, 24)): b = levha('d', dis_daire(.42, 260, .02), .16, .04, m=m, nr=50, yan=5, kenar_k=0); boz(b, .010, 6); yer(b, (x, y, .20 if e else 0), (e, 0, 0))
 PY('peynir-keci', 'Keçi peyniri rulosu ve dilimleri', keci)
 def gravyer():

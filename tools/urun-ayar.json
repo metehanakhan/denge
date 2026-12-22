@@ -1702,7 +1702,7 @@
       "foto": "Zé Carlos Barretta",
       "lisans": "CC BY 2.0",
       "mod": "nesne",
-      "alt": "Cam kâsede meyve salatası, tek ürün",
+      "alt": "Beyaz kâsede meyve salatası, tam üstten",
       "model": "birefnet-general-lite",
       "tek": true
     },
@@ -2639,7 +2639,7 @@
       "foto": "Peachyeung316",
       "lisans": "CC BY-SA 4.0",
       "mod": "daire",
-      "alt": "Desenli tabakta yumurtalı, yeşil fasulyeli kızarmış pilav",
+      "alt": "Mavi tabakta yumurtalı, yeşil fasulyeli kızarmış pilav",
       "not": "1.20.1 ad ve görsel uyumu; Tabak tam görünüyor ama açı eğik (üstten ~45°), daire tabağı yaklaşık sarar; tabağın üstünde bir kaşık var. 2400 px genişliğe küçültüldü.",
       "daire": [
         0.446,

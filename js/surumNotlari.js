@@ -38,7 +38,7 @@ export const SURUM_NOTLARI = {
   ],
   '1.20.2': [
     { simge: 'gorunum', baslik: 'Yepyeni görünüm', metin: 'Sade sayfalar, yeni ikonlar.' },
-    { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.', bekliyor: 'claude/menu-tarif' },
+    { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.' },
     { kure: true, baslik: 'İnternetsiz asistan', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
     { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.' },
     { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.', bekliyor: 'claude/besin-dogrulama' },

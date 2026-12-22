@@ -3,8 +3,8 @@ import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi, kalemler
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, haftalikButce } from '../calc.js';
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
-import { MENULER, MENU_TURLERI, menuOlcekle } from '../menuler.js';
-import { yemekGorseli } from '../yemekGorsel.js';
+import { menuListesi } from '../menuler.js';
+import { yemekGorseli, kalemGorseli, tarifGorseli, gorselParcalari } from '../yemekGorsel.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA, azHareket } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc, katIkonu } from '../yemekSec.js';
@@ -26,12 +26,12 @@ let oneriAcik = false; // K8: öneriler kapalı ayrıntı kartı; açılınca ot
 // Hazır menü ve öneri fotoğrafları: yemek setinin küçük kopyası (img/yemek/k, saydam), temanın foto zemininde.
 // Görseller süs (aria-hidden); yemeğin adı hemen yanında yazılı.
 const fotoK = (fid) => yemekGorseli(fid)?.kucuk || null;
-const fotoImg = (u) => `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">`;
+export const fotoImg = (u) => `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">`;
 export const kucukFoto = (fid) => { const u = fotoK(fid); return `<span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? fotoImg(u) : ''}</span>`; };
 // 119/ogunler: öğün satırının küçük görseli. Fotoğraf varsa o (temsilî kurala göre yemekGorsel.js), yoksa yemeğin
 // kategorisine uygun sade simge (hızlı kalori: alev). Süs: aria-hidden, ad hemen yanında.
 const satirFoto = (x) => {
-  const u = x.fid ? fotoK(x.fid) : null;
+  const u = x.fid ? fotoK(x.fid) : x.tarifK ? tarifGorseli(x.tarifK)?.kucuk : null;
   if (u) return `<span class="kf" aria-hidden="true">${fotoImg(u)}</span>`;
   return `<span class="kf ikonlu" aria-hidden="true">${ikon(x.por === 'hızlı' ? 'alev' : katIkonu(besinBul(x.fid)?.kat), 'k')}</span>`;
 };
@@ -76,17 +76,37 @@ function canlandirOgunler(kok, tarih) {
 const sayac = (id, v) => `<span data-sayac="${id}" data-deger="${Math.round(v || 0)}">${sayi(v)}</span>`;
 // Öğünün ana tabağı: tabakta servis edilen (ürün olmayan) en yüksek kalorili kalem; yoksa listedeki ilk fotoğraflı kalem
 // (menü yazarı öğünü ana yiyecekle başlatır: yumurta, menemen, omlet).
-export function anaTabak(liste = []) {
-  const f = liste.filter((x) => fotoK(x.besin.id));
-  return f.filter((x) => !yemekGorseli(x.besin.id).urun).sort((a, b) => b.k - a.k)[0] || f[0] || null;
-}
+const tabakAdaylari = (liste = []) => {
+  const f = liste.filter((x) => kalemGorseli(x.besin));
+  const t = f.filter((x) => x.besin.tarif || x.besin.kat === 'Et, Tavuk & Balık' || !yemekGorseli(x.besin.id).urun).sort((a, b) => b.k - a.k);
+  return [...t, ...f.filter((x) => !t.includes(x))];
+};
+export const anaTabak = (liste) => tabakAdaylari(liste)[0] || null;
 const ANA_OGUNLER = ['kahvalti', 'ogle', 'aksam'];
+// Günün üç tabağı birbirinden ayırt edilsin: her öğünün ana tabağı; görselde aynı yiyecek yinelenirse o öğünün sıradaki kalemi
+const benzer = (a, b) => {
+  const x = gorselParcalari(a.besin), y = gorselParcalari(b.besin);
+  return x[0] === y[0] ? 9 : x.includes(y[0]) || y.includes(x[0]) ? 4 : x.some((n) => y.includes(n)) ? 1 : 0;
+};
+export function gunTabaklari(o) {
+  const [A, B, C] = ANA_OGUNLER.map((id) => { const a = tabakAdaylari(o.ogunler[id]?.liste).slice(0, 4); return a.length ? a : [null]; });
+  const fark = (a, b) => (a && b ? benzer(a, b) : 0);
+  let iyi = null, en = Infinity;
+  A.forEach((a, i) => B.forEach((b, j) => C.forEach((c, n) => {
+    const puan = (i + j + n) * 5 + fark(a, b) + fark(a, c) + fark(b, c);
+    if (puan < en) { en = puan; iyi = [a, b, c]; }
+  })));
+  return iyi;
+}
+const tabakAdi = (x) => x.ad.replace(/ \(.*\)$/, '');
+// Üç sütun: tabağın fotoğrafı, altında öğünü ve o fotoğraftaki yemeğin adı
+export const gunSahnesi = (o) => `<span class="gun-sahne">${gunTabaklari(o).map((x, i) => (x ? `<span class="gs-tabak">${fotoImg(kalemGorseli(x.besin))}<span class="gs-ogun">${OGUNLER.find((y) => y.id === ANA_OGUNLER[i]).ad}</span><span class="gs-ad">${esc(tabakAdi(x))}</span></span>` : '')).join('')}</span>`;
 // Tanıtım kartında ilk menünün üç ana tabağı (ölçeklemeden; ana tabak seçimi yalnız sıra ve tabak türüne bakar)
 const tanitimTabaklari = () => {
-  const m = MENULER[0];
-  return `<div class="mk-sahne mt-sahne">${tabakDizisi({ ogunler: Object.fromEntries(ANA_OGUNLER.map((id) => [id, { liste: (m.ogunler[id] || []).map(([f]) => ({ besin: { id: f }, k: 0 })) }])) })}</div>`;
+  const m = menuListesi({ tarih: ortak.gun })[0] || menuListesi({ tarih: ortak.gun, tercih: { diyet: null, kacin: [] } })[0];
+  return `<div class="mk-sahne mt-sahne">${tabakDizisi({ ogunler: Object.fromEntries(ANA_OGUNLER.map((id) => [id, { liste: (m.ogunler[id] || []).map(([f]) => ({ besin: f.startsWith('t:') ? { id: f, tarif: f.slice(2) } : { id: f }, k: 0 })) }])) })}</div>`;
 };
-const tabakDizisi = (o) => `<span class="mk-tabaklar" aria-hidden="true">${ANA_OGUNLER.map((id) => { const x = anaTabak(o.ogunler[id]?.liste); return x ? fotoImg(fotoK(x.besin.id)) : ''; }).join('')}</span>`;
+export const tabakDizisi = (o) => `<span class="mk-tabaklar" aria-hidden="true">${gunTabaklari(o).map((x) => (x ? fotoImg(kalemGorseli(x.besin)) : '')).join('')}</span>`;
 
 // Denetim 8 / C15, C18: öğün adının yönelme ("Kahvaltıya ekle") ve şablon satırı ("Öğle menünü şablon yap") biçimleri
 const OGUN_YONELME = { Kahvaltı: 'Kahvaltıya', Sahur: 'Sahura', Öğle: 'Öğle yemeğine', Akşam: 'Akşam yemeğine', İftar: 'İftara', 'Ara öğün': 'Ara öğüne' };
@@ -236,11 +256,11 @@ export function render(kok) {
   const menuKart = `
     <section class="kart genis menu-tanitim">
       <div class="mt-kapak" data-menuler>${tanitimTabaklari()}
-        <div class="mt-yazi"><h2>Ne yesem?</h2><p>${kayit ? `${MENULER.length} menü, harcamana göre` : `${MENULER.length} menü, hedefine göre`}</p></div></div>
+        <div class="mt-yazi"><h2>Ne yesem?</h2><p>${menuListesi({ tarih }).length} menü, ${kayit ? 'harcamana göre' : 'hedefine göre'}</p></div></div>
       <button class="dugme tam" style="margin-top:var(--b-3)" data-menuler data-tur="menuler">${ikon('ogun', 'k')} Menülere bak</button>
       <div class="satir menu-ikili" style="gap:var(--b-2);margin-top:var(--b-2)">
         <button class="dugme ikincil-d esnek" data-haftalik>${ikon('liste', 'k')} Haftalık menü</button>
-        <button class="dugme ikincil-d esnek" data-kutuphane>${ikon('kitap', 'k')} Hafif tarifler</button>
+        <button class="dugme ikincil-d esnek" data-kutuphane>${ikon('kitap', 'k')} Tarifler</button>
       </div>
       <div class="mbr-ek">${(() => { const h = new Date().getHours(); const q = h < 11 ? 'Kahvaltıya ne yesem?' : h < 15 ? 'Öğleye ne yesem?' : 'Akşama ne yesem?'; return sorDugmesi(q, { metin: `${adEki('yonelme')} sor` }); })()}</div>
     </section>`;
@@ -349,101 +369,8 @@ export function gunSeridi(tarih, n = 14) {
   }).join('')}</nav>`;
 }
 
-// ---------- Hazır menüler ----------
-export function menuListesiAc(tarih) {
-  const s = store.get();
-  const pl = plan(s.profil);
-  const hedef = gunHedefi(tarih, pl); // menü detayıyla aynı hedef (K3)
-  let tur = 'hepsi';
-  const { sayfa } = sayfaAc({
-    baslik: 'Hazır menüler',
-    sinif: 'tam-boy',
-    icerik: `
-      <p class="ml-hedef">${ikon('alev', 'k')}${pl.kayit ? `Harcamana göre, ≈${sayi(hedef)} kcal` : `Hedefine göre, ${sayi(hedef)} kcal`}</p>
-      <div class="cip-sira" data-turler></div>
-      <div class="yigin" data-liste></div>`,
-  });
-  const ciz = () => {
-    sayfa.querySelector('[data-turler]').innerHTML = [['hepsi', 'Hepsi'], ...MENU_TURLERI.map((x) => [x.id, x.ad])]
-      .map(([id, ad]) => `<button class="cip" data-tur-sec="${id}" aria-pressed="${id === tur}">${ad}</button>`).join('');
-    sayfa.querySelector('[data-liste]').innerHTML = MENULER.filter((m) => tur === 'hepsi' || m.tur === tur).map((m) => {
-      const o = menuOlcekle(m, hedef, s.profil);
-      // Kart: üstte günün üç ana tabağı (kahvaltı, öğle, akşam), altta ad, açıklama ve öğün öğün kalori
-      return `<button class="menu-kart" data-menu-ac="${m.id}">
-        <span class="mk-sahne">${tabakDizisi(o)}
-          <span class="mk-tur">${esc(MENU_TURLERI.find((x) => x.id === m.tur).ad)}</span>
-          <span class="menu-toplam">${sayi(o.toplam)} kcal</span></span>
-        <span class="mk-govde">
-          <b>${esc(m.ad)}</b>
-          <span class="ikincil kucuk">${esc(m.aciklama)}</span>
-          <span class="menu-ogunler">${OGUNLER.map((og) => `<span>${og.ad}<b>${sayi(o.ogunler[og.id]?.k || 0)}</b></span>`).join('')}</span>
-        </span>
-      </button>`;
-    }).join('');
-  };
-  ciz();
-  sayfa.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tur-sec]');
-    if (t) { tur = t.dataset.turSec; ciz(); return; }
-    const m = e.target.closest('[data-menu-ac]');
-    if (m) menuDetayAc(MENULER.find((x) => x.id === m.dataset.menuAc), tarih);
-  });
-}
-
-export function menuyuEkle(menu, tarih, hedef, profil) {
-  const o = menuOlcekle(menu, hedef, profil);
-  store.guncelle(() => {
-    const g = gun(tarih);
-    for (const [ogun, v] of Object.entries(o.ogunler)) {
-      for (const x of v.liste) {
-        g.ogun[ogun].push({ id: uid(), fid: x.besin.id, ad: x.ad, g: Math.round(x.gram), por: x.porAd, mik: x.mik, k: x.k, p: x.p, c: x.c, f: x.f, l: x.l, s: x.s });
-      }
-    }
-  });
-  return o;
-}
-
-function menuDetayAc(menu, tarih) {
-  const s = store.get();
-  const pl = plan(s.profil);
-  const hedef = gunHedefi(tarih, pl);
-  const o = menuOlcekle(menu, hedef, s.profil);
-  const mevcut = gunToplam(tarih).kayit;
-  const { sayfa, kapat } = sayfaAc({
-    baslik: menu.ad,
-    sinif: 'tam-boy',
-    icerik: `
-      <div class="md-sahne" aria-hidden="true">${ANA_OGUNLER.map((id) => {
-        const v = o.ogunler[id]; const x = anaTabak(v?.liste);
-        return x ? `<span class="md-tabak">${fotoImg(fotoK(x.besin.id))}<span class="md-etiket">${OGUNLER.find((og) => og.id === id).ad}<b>${sayi(v.k)} kcal</b></span></span>` : '';
-      }).join('')}</div>
-      <p class="ikincil">${esc(menu.aciklama)}</p>
-      ${OGUNLER.map((og) => {
-        const v = o.ogunler[og.id];
-        if (!v) return '';
-        return `<div><p class="bolum-baslik md-bolum"><span>${og.ad}</span><span><b>${sayi(v.k)}</b> / ${sayi(v.butce)} kcal</span></p><div class="liste">${v.liste.map((x) => `
-          <div class="liste-ogesi">${kucukFoto(x.besin.id)}<span class="esnek"><b>${esc(x.ad)}</b><span>${porYaz(x.mik, x.porAd)}, ${sayi(x.gram)} g</span></span><span class="sag-deger">${sayi(x.k)}<small>${ondalik(x.p)} g protein</small></span></div>`).join('')}</div></div>`;
-      }).join('')}
-      <div class="kart duz"><div class="satir arasi"><span class="ikincil">Toplam</span><b>${sayi(o.toplam)} kcal, ${sayi(Object.values(o.ogunler).reduce((a, v) => a + v.liste.reduce((b, x) => b + x.p, 0), 0))} g protein</b></div></div>
-      <p class="ikincil kucuk">Sodyum ${sayi(o.sodyum)} mg (günlük hedef ${sayi(sodyumHedefi(s.profil))} mg)</p>
-      ${o.tuzNotlari.length ? `<div class="oneri">${ikon('bilgi')}<div><b>Tuz için yapılan ayarlar</b>${o.tuzNotlari.map((n) => `<p>${esc(n)}</p>`).join('')}</div></div>` : ''}
-      ${mevcut ? `<p class="ikincil kucuk">${tarihYaz(tarih)} için zaten ${mevcut} kayıt var; menü bunların yanına eklenir.</p>` : ''}
-      <div class="yapiskan-alt"><button class="dugme tam" data-ekle-menu>${ikon('arti', 'k')} Bu menüyü ${tarih === anahtar() ? 'bugüne' : tarihYaz(tarih, true) + ' gününe'} ekle</button></div>`,
-  });
-  sayfa.querySelector('[data-ekle-menu]').onclick = () => {
-    const yedek = JSON.parse(JSON.stringify(gunOku(tarih)?.ogun || null));
-    menuyuEkle(menu, tarih, hedef, s.profil);
-    titret(20);
-    kapat();
-    setTimeout(() => {
-      // Menü listesi de açıksa onu da kapat.
-      const arka = [...document.querySelectorAll('.sayfa-arka')].pop();
-      arka?.querySelector('[data-kapat]')?.click();
-      // 119/ogunler: açıklama cümlesi yerine Geri al (yemediğin kalemler satıra dokunup silinir)
-      bildir(`${menu.ad} eklendi, ${sayi(o.toplam)} kcal`, { geriAl: () => store.guncelle(() => { const g = gun(tarih); g.ogun = yedek || { kahvalti: [], ogle: [], aksam: [], ara: [] }; }) });
-    }, 260);
-  };
-}
+// Hazır menüler ve menü sayfası js/menuEkran.js'te (tembel yüklenir)
+export const menuListesiAc = (tarih, secenek) => import('../menuEkran.js').then((m) => m.menuListesiAc(tarih, secenek));
 
 // Kaynağı silinmiş yemek ya da hızlı kalori kaydı için basit pencere.
 function kayitPenceresi(tarih, ogun, kayit) {

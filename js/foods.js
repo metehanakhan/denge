@@ -500,6 +500,20 @@ const TEMEL = [
   { id: "lahana-cig", ad: "Beyaz lahana (çiğ)", kat: "Sebze", k: 25, p: 1.28, c: 5.8, f: 0.1, l: 2.5, s: 18, por: [["1 yaprak", 30], ["1 orta lahana", 900]] },
   // FDC 168448 "Pumpkin, raw".
   { id: "balkabagi-cig", ad: "Bal kabağı (çiğ)", kat: "Sebze", k: 26, p: 1, c: 6.5, f: 0.1, l: 0.5, s: 1, por: [["1 dilim", 150], ["1 kase (küp)", 120]] },
+  // Tarif malzemeleri (22 Aralık, menü ve tarif genişletmesi). Kaynak: USDA FoodData Central, SR Legacy; parantezde SR numarası ya da FDC kimliği.
+  // Hamsi: "Fish, anchovy, european, raw" (15001). Mezgit: "Fish, whiting, mixed species, raw" (15132). Somon: "Fish, salmon, Atlantic,
+  // farmed, raw" (15236). Karides: "Crustaceans, shrimp, raw" (işlem görmemiş). Hindi: "Turkey, breast, meat only, raw" (kemiksiz, derisiz).
+  { id: "hamsi-cig", ad: "Hamsi (çiğ, ayıklanmış)", kat: "Et, Tavuk & Balık", k: 131, p: 20.4, c: 0, f: 4.8, l: 0, s: 104, por: [["1 porsiyon", 200], ["Yarım kilo", 500]] },
+  { id: "mezgit-cig", ad: "Mezgit fileto (çiğ)", kat: "Et, Tavuk & Balık", k: 90, p: 18.3, c: 0, f: 1.3, l: 0, s: 72, por: [["1 fileto", 150], ["500 g paket", 500]] },
+  { id: "somon-cig", ad: "Somon fileto (çiğ)", kat: "Et, Tavuk & Balık", k: 208, p: 20.4, c: 0, f: 13.4, l: 0, s: 59, por: [["1 dilim", 120], ["1 porsiyon", 150]] },
+  { id: "karides-cig", ad: "Karides (çiğ, ayıklanmış)", kat: "Et, Tavuk & Balık", k: 85, p: 20.1, c: 0, f: 0.5, l: 0, s: 119, por: [["1 porsiyon", 150], ["10 adet", 100]] },
+  { id: "hindi-gogsu-cig", ad: "Hindi göğsü (çiğ)", kat: "Et, Tavuk & Balık", k: 114, p: 23.7, c: 0.1, f: 1.5, l: 0, s: 113, por: [["1 dilim", 120], ["500 g paket", 500]] },
+  // Bamya: "Okra, raw" (11278). Enginar: "Artichokes, raw" (FDC 169205). Kereviz: "Celeriac, raw" (FDC 170400).
+  { id: "bamya-cig", ad: "Taze bamya (çiğ)", kat: "Sebze", k: 33, p: 1.9, c: 7.5, f: 0.2, l: 3.2, s: 7, por: [["1 porsiyon", 150], ["Yarım kilo", 500]] },
+  { id: "enginar-cig", ad: "Enginar çanağı (çiğ)", kat: "Sebze", k: 47, p: 3.3, c: 10.5, f: 0.2, l: 5.4, s: 94, por: [["1 adet", 125]] },
+  // Nohut unu: "Chickpea flour (besan)" (FDC 174288). Tam buğday makarna: "Pasta, whole-wheat, dry" (FDC 169738).
+  { id: "nohut-unu", ad: "Nohut unu", kat: "Ekmek & Tahıl", k: 387, p: 22.4, c: 57.8, f: 6.7, l: 10.8, s: 64, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 100]] },
+  { id: "makarna-tam-bugday-cig", ad: "Tam buğday makarna (kuru)", kat: "Ekmek & Tahıl", k: 352, p: 13.9, c: 73.4, f: 2.9, l: 9.2, s: 6, por: [["1 porsiyon", 70], ["1 paket", 500]] },
 ];
 
 // Katalog genişletmesi (17 Aralık): kahve çeşitleri, bitki çayları, ev yemekleri, tatlılar, sağlıklı ve klasik atıştırmalıklar.
