@@ -145,10 +145,12 @@ const SPOR = ISTEK('(spor|egzersiz|antrenman|fitness|hareket|kosu|yuruyus)[a-z]*
 const buyrukMu = (n) => new RegExp(`(^| )${YAP}`).test(n) || /^(bana|benim icin|kendime)/.test(n);
 const TARIF_ISTEK = /(ne (yesem|yiyeyim|yiyim|yiyem|yesek|yiyelim|yapsam|yapayim|pisirsem|pisireyim|atistirsam)|yemek oner|tarif)/;
 
+// Modelin yalnız burada karşılığı olan sınıfları (js/mebraDiyalog.js bunları eski motora niyet diye vermez)
+export const GUNLUK_SINIF = new Set(['rutinIste', 'planSor', 'sporIste', 'yanlisAnlama', 'elestiri', 'akilliMi', 'nasilGidiyorum', 'eksikler', 'sorSor', 'kararsiz']);
 const KARARSIZ = /^(fark ?etmez|farketmez|sen sec|sen bilirsin|hangisi olursa|bilmem( ki)?|bilmiyorum|bilmiyom|kararsizim|karar veremedim|karar veremiyorum|sana birakiyorum|sen karar ver|sence|hepsi olur|ne olursa( olsun)?|herhangi biri|emin degilim|sen soyle|sana kalmis|birini sec|sen sec birini)$/;
 export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, tah = [] } = {}) {
   // Modelin gündelik sınıfları: yalnız çok eminken; cümle kısa olmalı (uzun cümlede başka bir istek saklı olabilir)
-  const mod = tah[0]?.p > 0.6 && n.split(' ').length <= 9 ? tah[0].e : '';
+  const mod = tah[0]?.p > (n.split(' ').length <= 9 ? 0.6 : 0.8) ? tah[0].e : '';
   const kel = n.split(' ').length; bugun ||= anahtar();
   const bekler = b.kart || b.bekleyen || b.teklif || b.tarifBekleyen || b.komutBek || b.akis || b.gorusme || b.rutin || b.bilmece || b.disaridaSec || b.nedenZorla || b.planAdim || b.oyunSecim || akista;
   const c = (sonuc) => ({ sonuc }); const d = (x) => ({ devret: x });

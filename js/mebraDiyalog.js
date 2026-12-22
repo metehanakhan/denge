@@ -6,7 +6,7 @@
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
-import { gunluk, krizDevam } from './mebraGunluk.js';
+import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
@@ -592,6 +592,12 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   // Sohbet ve uygulama niyetleri
   if (ust.e.startsWith('n:')) {
     const k = ust.e.slice(2);
+    if (GUNLUK_SINIF.has(k)) {
+      if (!zayif) return null;
+      const g = ust.p > 0.4 && k !== 'kararsiz' ? gunluk(metin, n, s, b, { bugun: anahtar(simdi), saat: simdi.getHours(), X: XX, tah: [{ e: ust.e, p: 1 }] }) : null;
+      if (g?.yanlis) return son(yanlisAnlama(s, b, XX)); if (g?.sonuc) return son({ ...C(''), ...g.sonuc }); if (g?.devret && !X?.ic) return g;
+      const y = sonSoruyla(n, metin, s, b, XX, tah); return y ? son(y) : { anla: { ...e0, niyet: 'bilinmeyen', motor: 'mebra', akis: undefined } };
+    }
     if (['iltifat', 'tesekkur', 'veda', 'selam', 'sevgi', 'hakaret', 'gulme', 'ozur'].includes(e0.niyet) && n.split(' ').length <= 4 && k !== 'anlamsiz') return null;
     if (TIP_YENI.has(k) && ust.p > (zayif ? 0.22 : 0.45)) return son({ niyet: k, ...YENI[k](s, XX, n) }, k);
     if (k === e0.niyet && !TIP_YENI.has(k)) return null;
