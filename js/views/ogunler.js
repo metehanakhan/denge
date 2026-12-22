@@ -99,6 +99,11 @@ export function porYaz(mik, por) {
   return m ? `${ondalik(mik)} ${esc(m[1])}` : `${ondalik(mik)} × ${esc(por)}`;
 }
 
+// Y-16: öneri kutusu (yatay şeritte): fotoğraf, ad, kcal, protein, "Ekle". Bütün kutu tek düğme: porsiyon sayfasını açar.
+export const oneriKutusu = (a) => `<button class="on-kutu" data-oneri="${a.b.id}" aria-label="${esc(a.b.ad)}, ${esc(a.porAd)}, ${sayi(a.kcal)} kcal, ${a.protein} g protein. Ekle">
+  ${satirFoto({ fid: a.b.id })}<b>${esc(a.b.ad)}</b><span class="on-kcal">${sayi(a.kcal)}<span class="birim">kcal</span></span><span class="on-protein">${a.protein} g protein</span>
+  <span class="on-ekle">${ikon('arti', 'k')}Ekle</span></button>`;
+
 export function render(kok) {
   const s = store.get();
   const tarih = ortak.gun;
@@ -211,10 +216,7 @@ export function render(kok) {
       <summary class="kart-bas">${ikon('ampul')}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
       ${oneriVar ? `
         <div class="bolumlu ogun-secici" role="group" aria-label="Öğün" style="margin-bottom:var(--b-2)">${OGUNLER.map((o) => `<button class="cip" data-oneri-ogun="${o.id}" aria-pressed="${o.id === aktifOneri}">${o.ad}</button>`).join('')}</div>
-        <div class="liste">${oneriler.length ? oneriler.map((a) => `
-          <button class="liste-ogesi" data-oneri="${a.b.id}">${kucukFoto(a.b.id)}
-            <span class="esnek"><b>${esc(a.b.ad)}</b><span>${esc(a.porAd)}, ${a.protein} g protein</span></span>
-            <span class="sag-deger">${sayi(a.kcal)}<span class="birim">kcal</span></span></button>`).join('') : '<div class="bos-durum">Bu öğün için uygun öneri yok.</div>'}</div>`
+        ${oneriler.length ? `<div class="on-serit" role="group" aria-label="Öneriler">${oneriler.map(oneriKutusu).join('')}</div>` : '<div class="bos-durum">Bu öğün için uygun öneri yok.</div>'}`
       : '<p class="ikincil">Acıkırsan salatalık, ayran ya da çorba gibi hafif seç.</p>'}
     </details>`;
 
