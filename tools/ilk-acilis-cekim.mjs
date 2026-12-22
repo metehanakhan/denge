@@ -62,11 +62,20 @@ async function gorunum(tema, G, Y) {
         if (e === 'hedef') rapor.ozel.hedef = await js("return document.querySelector('[data-hedef-fark]').textContent + ' | en çok ' + document.querySelector('[data-cetvel]').dataset.max");
       }])),
       saglik: async () => { await bekle(700); await cek('06-saglik'); rapor.ozel.saglik = await js("const h = document.querySelector('[data-saglik-yok]').getBoundingClientRect(), d = document.querySelector('.k-alt-dugmeler [data-ileri]'); return { bosluk: Math.round(d.getBoundingClientRect().top - h.bottom), dugme: d.textContent }"); },
-      hesap: async () => { await bekle(900); await cek('10-hesap'); }, plan: async () => { await bekle(1900); await cek('11-plan'); },
-      gun: async () => { await bekle(700); await dokun('[data-akt="1.375"]', 400); await cek('08-gun'); },
-      hiz: async () => { await bekle(700); await dokun('[data-hiz="0.5"]', 400); await cek('09-hiz'); },
+      hesap: async () => { await bekle(900); await cek('10-hesap'); }, plan: async () => { await bekle(2600); await cek('11-plan'); rapor.taslak = await js("return localStorage.getItem('denge.kurulum')"); rapor.ozel.planSigar = await js("return document.documentElement.scrollHeight - innerHeight"); },
+      gun: async () => { await bekle(1300); await cek('08-gun-bos'); await dokun('[data-akt="1.375"]', 1100); await cek('08-gun'); },
+      hiz: async () => { await bekle(1300); await dokun('[data-hiz="0.5"]', 1000); await cek('09-hiz'); },
     });
     await gec({ once, cins: 'k', ad: 'Deniz', kilo: 78, boy: 168, yas: 34, hedef: 66, hiz: '0.5' }).catch((e) => rapor.uyari.push({ ad: 'akis', u: [e.message] }));
+    // Plan ekranının öteki hâlleri: küçük hedef, büyük hedef, adsız, kiloyu koruma, sağlık notu
+    const asil = JSON.parse(rapor.taslak || '{}'); delete rapor.taslak;
+    for (const [ad, f] of [['kucuk-hedef', { kilo: 72, hedefKilo: 69 }], ['buyuk-hedef', { kilo: 142.5, hedefKilo: 82, ad: '' }], ['koruma', { kilo: 52.4, hedefKilo: 52.4, boy: 168 }], ['saglik', { saglik: { insulin: true, tansiyon: true }, saglikSoruldu: true }]]) {
+      if (!asil.t) break;
+      await sifirla(); await js(`localStorage.setItem('denge.kurulum', ${JSON.stringify(JSON.stringify({ ekran: 'hiz', t: { ...asil.t, hiz: 0.75, ...f } }))})`);
+      await git(`/?v=${++n}#/`); await bekle(1300); if (ad === 'buyuk-hedef') await cek('09-hiz-uc');
+      await dokun('[data-ileri]', 800); for (let k = 0; k < 40 && (await ekran()) !== 'plan'; k++) await dokun('.k-gun [data-ileri], .k-hiz [data-ileri]', 250);
+      await bekle(2600); await cek(`12-plan-${ad}`);
+    }
     rapor.hatalar = [...new Set(t.hatalar)].slice(0, 12);
     await birak(); await t.kapat(); console.log(JSON.stringify(rapor)); return;
   }

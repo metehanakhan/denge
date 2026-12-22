@@ -1,4 +1,5 @@
-// İlk açılışın görselleri (js/views/kurulum.js): karşılamada tabağı saran mezura, cinsiyet ekranında mezuradan simgeler.
+// İlk açılışın görselleri (js/views/kurulum.js): karşılamada tabağı saran mezura, cinsiyet ekranında mezuradan simgeler,
+// günün hareketi, hız göstergesi, hazırlanma halkası ve plandaki yol.
 // Süstür: ekran okuyucu atlar.
 const kutup = (r, a) => [500 + r * Math.cos((a * Math.PI) / 180), 500 + r * Math.sin((a * Math.PI) / 180)].map((v) => v.toFixed(1));
 const yay = (r, a, b) => { const [x1, y1] = kutup(r, a), [x2, y2] = kutup(r, b); return `M${x1} ${y1}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
@@ -56,4 +57,58 @@ export function mezuraHalka() {
   return `<svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="kh-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient>
     <mask id="kh-m" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><path class="kh-ac" pathLength="100" d="${yol}" fill="none" stroke="#fff" stroke-width="48"/></mask></defs>
     <circle class="kh-ray" cx="200" cy="200" r="170"/><g mask="url(#kh-m)"><path d="${yol}" fill="none" stroke="url(#kh-r)" stroke-width="44"/><path d="${c}" stroke="#FFF4EE" stroke-width="2" stroke-linecap="round"/></g></svg>`;
+}
+
+// Günün nasıl geçiyor: seçilen düzeyin örnek günü, 06'dan gece yarısına saat başı hareket (anlatım; hesap calc.js'te)
+export const GUN_SEKLI = {
+  bos: [.1, .22, .26, .22, .24, .22, .24, .24, .22, .24, .24, .24, .22, .18, .14, .1, .08, .05],
+  1.2: [.1, .3, .2, .09, .1, .08, .28, .16, .09, .1, .08, .26, .24, .16, .14, .1, .07, .05],
+  1.375: [.14, .38, .52, .42, .56, .46, .4, .54, .44, .58, .46, .4, .34, .26, .2, .14, .1, .05],
+  1.55: [.2, .56, .74, .82, .7, .86, .6, .78, .88, .74, .84, .66, .46, .34, .26, .18, .1, .05],
+  1.725: [.16, .4, .42, .36, .44, .36, .42, .4, .36, .42, .5, .7, 1, .96, .5, .26, .14, .06],
+};
+export const gunCubuklari = (v) => (GUN_SEKLI[v] || GUN_SEKLI.bos).map((h, i) => `<i style="--h:${h};--i:${i}"></i>`).join('');
+
+// Hız: mezuradan gösterge. Tam dolu = haftada kilonun %1'i.
+export function hizGostergesi(oran) {
+  const yol = 'M30 170A130 130 0 0 1 290 170';
+  let c = '';
+  for (let a = 180; a <= 360; a += 3) {
+    const u = (a * Math.PI) / 180, r = a % 30 === 0 ? 119 : a % 15 === 0 ? 125 : 131, k = (q) => `${(160 + q * Math.cos(u)).toFixed(1)} ${(170 + q * Math.sin(u)).toFixed(1)}`;
+    c += `M${k(144)}L${k(r)}`;
+  }
+  return `<svg class="hg-svg" viewBox="0 0 320 186" aria-hidden="true"><defs><linearGradient id="hg-r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient>
+    <mask id="hg-m" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="186"><path class="hg-ac" pathLength="100" d="${yol}" fill="none" stroke="#fff" stroke-width="32" style="stroke-dashoffset:${100 - Math.round(Math.max(0, Math.min(1, oran)) * 100)}"/></mask></defs>
+    <path class="hg-ray" d="${yol}"/><path class="hg-centik" d="${c}"/><g mask="url(#hg-m)"><path d="${yol}" fill="none" stroke="url(#hg-r)" stroke-width="28"/><path d="${c}" stroke="#FFF4EE" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
+}
+
+// Planın hazır: bugünden hedefe mezura yolu. duraklar: [{ oran (geçen sürenin payı, 0–1), dusus (verilen kilonun payı, 0–1), kg, ay }]
+// Yerler gerçek plandan gelir: yatayda süre, dikeyde kilo. Yazılar kağıtta kalsın diye duraklar arası yumuşak inilir.
+export function planYolu(duraklar) {
+  const W = 342, x0 = 26, x1 = 312, y0 = 62, y1 = 150, E = 9;
+  const n = duraklar.map((d) => ({ ...d, x: x0 + d.oran * (x1 - x0), y: y0 + d.dusus * (y1 - y0) }));
+  const parca = n.slice(1).map((b, i) => { const a = n[i], m = (b.x - a.x) * 0.5; return [[a.x, a.y], [a.x + m, a.y], [b.x - m, b.y], [b.x, b.y]]; });
+  const f = (v) => v.toFixed(1);
+  const yol = `M${f(n[0].x)} ${f(n[0].y)}` + parca.map(([, p, q, r]) => `C${f(p[0])} ${f(p[1])} ${f(q[0])} ${f(q[1])} ${f(r[0])} ${f(r[1])}`).join('');
+  let c = '', kalan = 6, say = 0;
+  for (const [a, p, q, r] of parca) {
+    let once = a;
+    for (let i = 1; i <= 160; i++) {
+      const t = i / 160, u = 1 - t, nokta = [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * p[k] + 3 * u * t * t * q[k] + t * t * t * r[k]);
+      const dx = nokta[0] - once[0], dy = nokta[1] - once[1], L = Math.hypot(dx, dy) || 1e-6;
+      kalan -= L;
+      if (kalan <= 0) { const nx = dy / L, ny = -dx / L, b = ++say % 5 === 0 ? 0 : 4; c += `M${f(nokta[0] + nx * E)} ${f(nokta[1] + ny * E)}L${f(nokta[0] + nx * b)} ${f(nokta[1] + ny * b)}`; kalan += 6; }
+      once = nokta;
+    }
+  }
+  const son = n.length - 1;
+  const yazi = (d, i) => {
+    const [x, y, yer] = i === 0 ? [d.x - 12, d.y - 40, 'start'] : i === son ? [d.x + 14, d.y - 40, 'end'] : [d.x + 12, d.y + 36, 'end'];
+    return `<g class="py-yazi${i === son ? ' son' : ''}" style="--i:${i}" text-anchor="${yer}"><text class="py-kg" x="${f(x)}" y="${f(y)}">${d.kg}<tspan class="py-birim" dx="3">kg</tspan></text><text class="py-ay" x="${f(x)}" y="${f(y + 17)}">${d.ay}</text></g>`;
+  };
+  return `<svg class="py" viewBox="0 0 ${W} 200" role="img" aria-label="${n.map((d) => `${d.kg} kg, ${d.ay}`).join('; ')}"><defs><linearGradient id="py-r" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient>
+    <mask id="py-m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="200"><path class="py-ac" pathLength="100" d="${yol}" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/></mask></defs>
+    <path class="py-ray" d="${yol}"/><g mask="url(#py-m)"><path d="${yol}" fill="none" stroke="url(#py-r)" stroke-width="18" stroke-linecap="round"/><path d="${c}" stroke="#FFF4EE" stroke-width="1.3" stroke-linecap="round"/></g>
+    ${n.map((d, i) => `<circle class="py-durak${i === son ? ' son' : ''}" style="--i:${i}" cx="${f(d.x)}" cy="${f(d.y)}" r="${i === son ? 14 : 11}"/>`).join('')}<path class="py-tik" style="--i:${son}" d="M${f(n[son].x - 5.5)} ${f(n[son].y + .5)}l4 4 7.5-8.5"/>
+    ${n.map(yazi).join('')}</svg>`;
 }

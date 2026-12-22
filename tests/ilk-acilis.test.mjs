@@ -142,3 +142,21 @@ test('hız: kurulumda ekranda aynı sayıyı gösteren iki kart yok; Dengeli kal
     assert.equal(new Set(g).size, g.length, `${cinsiyet} ${boy} ${kilo} ${aktivite}: ${g}`);
   }
 });
+
+test('Planın hazır: mezura yolunun durakları plan motorundan; ilk durak yalnız anlamlıysa; tarih "tahmini"', async () => {
+  const { planYolu, GUN_SEKLI } = await import('../js/karsilama.js');
+  const kisi = { cinsiyet: 'k', yas: 34, boy: 168, kilo: 78, hedefKilo: 66, aktivite: 1.375, hiz: 0.75, saglik: {} };
+  const bugun = new Date(2026, 11, 22), l = k.yolDuraklari(kisi, bugun);
+  assert.deepEqual(l.map((d) => d.kg), ['78', '70,2', '66']);
+  const o = calc.hallYolu({ ...kisi, uyarlanabilir: false }, 78, 1, { gun: 1825 });
+  const d = new Date(bugun); d.setDate(d.getDate() + o.varis);
+  assert.equal(l[2].ay, `tahmini ${d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}`);
+  assert.ok(l[1].oran > 0 && l[1].oran < 1 && Math.abs(l[1].dusus - 7.8 / 12) < 1e-9);
+  assert.equal(k.yolDuraklari({ ...kisi, kilo: 72, hedefKilo: 69 }, bugun).length, 2, 'küçük hedefte ilk durak yok');
+  assert.deepEqual(k.yolDuraklari({ ...kisi, hedefKilo: 78 }, bugun), [], 'kiloyu korurken yol yok');
+  const h = planYolu(l);
+  assert.match(h, /role="img" aria-label="78 kg, bugün; 70,2 kg, ilk durak, [^;]+; 66 kg, tahmini /);
+  assert.doesNotMatch(h, /NaN|undefined/);
+  // Gün: her düzeyin örnek günü var, hepsi 18 saat ve 0–1 arasında
+  for (const g of k.GUN_TIPI) { assert.equal(GUN_SEKLI[g.v].length, 18, g.ad); assert.ok(GUN_SEKLI[g.v].every((x) => x > 0 && x <= 1)); }
+});

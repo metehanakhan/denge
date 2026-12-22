@@ -9,9 +9,9 @@ import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit, alanHatasi } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
-import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
+import { hizKartVerisi, hizNotlari } from '../hizKart.js';
 import { SURUM } from '../surum.js';
-import { karsilamaGorseli, mezuraHalka, mezuraSimge } from '../karsilama.js';
+import { gunCubuklari, hizGostergesi, karsilamaGorseli, mezuraHalka, mezuraSimge, planYolu } from '../karsilama.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
@@ -222,6 +222,30 @@ const gunlukUclu = (pl) => `<div class="k-uclu" role="group" aria-label="Günlü
   .map(([ic, ad, v, birim]) => `<div>${simgeKutusu(ic, 28)}<b>${v}${birim ? `<span class="birim">${birim}</span>` : ''}</b><span>${ad}</span></div>`).join('')}</div>`;
 const HESAP_BAG = '<button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>';
 
+// Gün: seçince örnek gün yerinde değişir (çubuklar yumuşak geçer)
+const gunYazisi = (v) => { const g = GUN_TIPI.find((x) => x.v === v); return g ? `<span>Örnek bir gün</span><b>${g.ornek}</b>` : '<span>Örnek bir gün</span><b>Sana en yakın olanı seç</b>'; };
+function gunCiz(kok, v) {
+  kok.querySelector('[data-gun-yazi]').innerHTML = gunYazisi(v);
+  const c = kok.querySelector('[data-gun-cubuk]'), g = document.createElement('div');
+  g.innerHTML = gunCubuklari(v);
+  [...g.children].forEach((b, i) => c.children[i].style.setProperty('--h', b.style.getPropertyValue('--h')));
+  c.classList.add('secili');
+}
+// Hız: gösterge, haftalık kilo, günlük kalori ve tahmini ay seçimle birlikte değişir
+const secilenHiz = (l, t) => l.find((x) => !x.kilit && x.v === t.hiz);
+const hizOrani = (l, t) => (secilenHiz(l, t)?.haftada || 0) / (t.kilo * 0.01);
+function hizOzeti(l, t) {
+  const x = secilenHiz(l, t);
+  if (!x) return '<b class="hg-sayi">Hızını seç</b>';
+  return `<b class="hg-sayi">${x.haftada != null ? `~${ondalik(x.haftada)}<small>kg/hafta</small>` : '<small>Hedefine göre</small>'}</b>
+    <span class="hg-iki"><span><b>${sayi(x.kcal)}</b>kcal, günde</span>${x.varis ? `<span><b>${x.varis}</b>tahmini varış</span>` : ''}</span>`;
+}
+function hizCiz(kok, t) {
+  const l = hizKartVerisi(t);
+  kok.querySelector('[data-hiz-ozet]').innerHTML = hizOzeti(l, t);
+  kok.querySelector('.hg-ac').style.strokeDashoffset = 100 - Math.round(Math.min(1, hizOrani(l, t)) * 100);
+  for (const a of kok.querySelectorAll('[data-hiz-acik]')) a.hidden = +a.dataset.hizAcik !== t.hiz;
+}
 // İsim kartı: uzun ad küçülerek tek satıra sığar
 const adBoyu = (ad) => `${Math.max(1, Math.min(2.25, 20 / Math.max(1, (ad || '').length))).toFixed(3)}rem`;
 
@@ -275,7 +299,10 @@ function govde(t) {
     ${altDugmeler(devam())}`;
   }
   if (e === 'gun') return `${baslik('Günün nasıl geçiyor?', 'Gün içinde ne kadar enerji harcadığını buradan tahmin ederiz.')}
-    <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, secildi(t, 'aktivite') && t.aktivite === g.v, `<span class="k-kart-ikon">${simgeKutusu(g.ikon, 52)}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>
+    <div class="gn"><div class="gn-ust" aria-live="polite" data-gun-yazi>${gunYazisi(secildi(t, 'aktivite') ? t.aktivite : null)}</div>
+      <div class="gn-cubuk${secildi(t, 'aktivite') ? ' secili' : ''}" data-gun-cubuk aria-hidden="true">${gunCubuklari(secildi(t, 'aktivite') ? t.aktivite : 'bos')}</div>
+      <div class="gn-saat" aria-hidden="true"><span>Sabah</span><span>Öğle</span><span>Akşam</span><span>Gece</span></div></div>
+    <div class="gn-sec">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, secildi(t, 'aktivite') && t.aktivite === g.v, `${simgeKutusu(g.ikon, 40)}<b>${g.ad}</b><span class="gizli-metin">${g.ornek}</span>`)).join('')}</div>
     ${altDugmeler(devam(secildi(t, 'aktivite')))}`;
   if (e === 'saglik') {
     // Hamilelik satırı kadında en üstte: küçük telefonda da kaydırmadan görünür. "Hiçbiri" listenin sonunda.
@@ -289,7 +316,9 @@ function govde(t) {
   if (e === 'hiz') {
     const l = hizKartVerisi(t); // Y-14: yatay kartlar (js/hizKart.js)
     return `${baslik('Ne hızla gitmek istersin?', 'En iyi hız, sürdürebildiğin hızdır. Sonradan değiştirebilirsin.')}
-    <div class="hz">${hizKartlari(l, t.hiz, { onerilen: 0.75 })}</div>
+    <div class="hg" data-hiz-gosterge>${hizGostergesi(hizOrani(l, t))}<div class="hg-orta" aria-live="polite" data-hiz-ozet>${hizOzeti(l, t)}</div></div>
+    <div class="hg-sec" role="group" aria-label="Hız">${l.map((x) => `<button type="button" class="hz-kart" data-hiz="${x.v}" aria-pressed="${!x.kilit && x.v === t.hiz}"${x.kilit ? ' disabled aria-disabled="true"' : ''}><b class="hz-ad">${x.ad}</b>${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}Kapalı</span>` : x.v === 0.75 ? '<em class="hz-oneri">önerilen</em>' : ''}</button>`).join('')}</div>
+    ${hizNotlari(l, t.hiz)}
     <p class="k-not" data-hiz-not${t.hiz >= 1 ? '' : ' hidden'}>Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>
     ${altDugmeler(devam(l.some((h) => !h.kilit && h.v === t.hiz)))}`;
   }
@@ -307,14 +336,16 @@ function govde(t) {
     <p class="k-not k-kayit-not">${KAYIT.cumle} ${KAYIT.ihtiyac} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
     ${gunlukUclu(pl)}
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', HESAP_BAG)}`;
+    const doktor = t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : '';
+    const vermek = t.hedefKilo < t.kilo;
+    // Denetim 8 / A4, D8: rehberli programda 1. hafta öğrenme haftası, "kaldı" yok. Sayı hareket payı olmadan plan().hedef
+    // (kurulumPlani); Bugün ve Öğünler'deki "≈N" ile aynı kaynak.
+    const hedef = t.deneyim === 'var' ? `<div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>`
+      : `<div class="k-plan-hedef ogrenme"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${kurulumOgrenmeYazisi(pl)}</span></div>`;
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
-    ${t.deneyim === 'var' ? `<div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>`
-      // Denetim 8 / A4, D8: rehberli programda 1. hafta öğrenme haftası, "kaldı" yok. Sayı hareket payı olmadan plan().hedef
-      // (kurulumPlani); Bugün ve Öğünler'deki "≈N" ile aynı kaynak.
-      : `<div class="k-plan-hedef ogrenme"><b><i class="k-yaklasik">≈</i>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>${kurulumOgrenmeYazisi(pl)}</span></div>`}
-    ${/* Sıra 9 / P1-10: doktor kartı hedefin hemen altında, projeksiyondan önce */ ''}
-    ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
-    ${projeksiyon(t)}
+    ${planBasi(t, vermek ? `${ondalik(t.kilo)} kilodan ${ondalik(t.hedefKilo)} kiloya yolun bu.` : 'hedefin bugünkü kilonu korumak.')}
+    ${/* Sıra 9 / P1-10: sağlık notu varsa hedef ve doktor kartı yoldan önce gelir */ ''}
+    ${doktor ? `${hedef}${doktor}${planYoluHtml(t)}` : `${planYoluHtml(t)}${hedef}`}
     ${gunlukUclu(pl)}
     ${pl.proteinArtacak ? `<p class="k-not k-kademe">Protein ${proteinSonrakiKademeler(1).map((k) => `${k.hafta}.`).join(' ve ')} haftada biraz artacak.</p>` : ''}
     ${altDugmeler(`<button class="dugme tam" data-ileri>${kiloVermeEngeli(t) ? 'Başlayalım' : 'Hedefime söz veriyorum'}</button>`, HESAP_BAG)}`;
@@ -322,22 +353,23 @@ function govde(t) {
   return '';
 }
 
-// Planın hazır: bugünden hedefe beklenen yol, %90–%110 uyumla bant
-function projeksiyon(t) {
-  if (!(t.hedefKilo < t.kilo)) return '';
-  const tt = { ...t, uyarlanabilir: false };
-  const o = hallYolu(tt, t.kilo, 1, { gun: 1825 }), iyi = hallYolu(tt, t.kilo, 0.9, { gun: 1825 }), kotu = hallYolu(tt, t.kilo, 1.1, { gun: 1825 });
-  const gMax = Math.max(o.yol.at(-1).g, 7), W = 320, H = 120;
-  const x = (g) => (8 + (g / gMax) * (W - 16)).toFixed(1);
-  const y = (k) => (12 + ((t.kilo - k) / Math.max(1, t.kilo - t.hedefKilo)) * (H - 30)).toFixed(1);
-  const cizgi = (yol) => yol.filter((n) => n.g <= gMax).map((n, i) => `${i ? 'L' : 'M'}${x(n.g)} ${y(n.kg)}`).join(' ');
-  const ustK = kotu.yol.filter((n) => n.g <= gMax), altK = iyi.yol.filter((n) => n.g <= gMax);
-  const bant = `M${ustK.map((n) => `${x(n.g)} ${y(n.kg)}`).join(' L')} L${altK.reverse().map((n) => `${x(n.g)} ${y(n.kg)}`).join(' L')} Z`;
-  const varis = o.varis != null ? (() => { const d = new Date(); d.setDate(d.getDate() + o.varis); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
-  return `<figure class="k-proj"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Beklenen yol: ${ondalikSabit(t.kilo)} kg'dan ${ondalikSabit(t.hedefKilo)} kg'a${varis ? `, ${varis}` : ''}">
-    <path class="k-proj-bant" d="${bant}"/><path class="k-proj-cizgi" d="${cizgi(o.yol)}"/>
-    <line class="k-proj-hedef" x1="8" x2="${W - 8}" y1="${y(t.hedefKilo)}" y2="${y(t.hedefKilo)}"/><circle class="k-proj-nokta" cx="${x(o.yol.at(-1).g)}" cy="${y(o.yol.at(-1).kg)}" r="6"/></svg>
-    <figcaption><span>${ondalikSabit(t.kilo)} kg, bugün</span><span>${ondalikSabit(t.hedefKilo)} kg${varis ? `, ${varis}` : ''}</span></figcaption></figure>`;
+// Planın hazır: bugünden hedefe mezura yolu. Duraklar ve aylar plan motorundan (hallYolu); kesin söz değil, "tahmini".
+export function yolDuraklari(t, bugun = new Date()) {
+  if (!(t.hedefKilo < t.kilo)) return [];
+  const o = hallYolu({ ...t, uyarlanabilir: false }, t.kilo, 1, { gun: 1825 });
+  const ay = (g, uzun) => { const d = new Date(bugun); d.setDate(d.getDate() + g); return d.toLocaleDateString('tr-TR', { month: uzun ? 'long' : 'short', year: 'numeric' }); };
+  const son = o.varis ?? o.yol.at(-1).g, fark = t.kilo - t.hedefKilo;
+  const l = [{ oran: 0, dusus: 0, kg: ondalik(t.kilo), ay: 'bugün' }];
+  // İlk durak hedef ekranındakiyle aynı (%10); hedef ona yakınsa ayrı durak yazılmaz
+  const ilk = Math.round(t.kilo * 0.9 * 10) / 10, g = o.yol.find((n) => n.kg <= ilk)?.g;
+  if (o.varis != null && g != null && (ilk - t.hedefKilo) / fark > 0.2 && g / son < 0.8) l.push({ oran: g / son, dusus: (t.kilo - ilk) / fark, kg: ondalik(ilk), ay: `ilk durak, ${ay(g)}` });
+  l.push({ oran: 1, dusus: 1, kg: ondalik(t.hedefKilo), ay: o.varis != null ? `tahmini ${ay(o.varis, true)}` : 'hedefin' });
+  return l;
+}
+const planBasi = (t, metin) => `<p class="k-plan-alt">${ilkAd(t) ? `<b>${esc(ilkAd(t))}</b>, ` : ''}${ilkAd(t) ? metin : metin[0].toLocaleUpperCase('tr') + metin.slice(1)}</p>`;
+function planYoluHtml(t) {
+  const l = yolDuraklari(t);
+  return l.length ? `<figure class="k-yol">${planYolu(l)}<figcaption>Tarihler tahmini, kendi hızına göre değişir.</figcaption></figure>` : '';
 }
 
 export function render(kok) {
@@ -413,8 +445,8 @@ export function render(kok) {
     if (k('[data-bastan]')) { try { localStorage.removeItem(TASLAK); } catch { /* yok */ } taslak = null; adim = 0; yon = -1; donuldu = false; render(kok); window.scrollTo(0, 0); return; }
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
     const c = k('[data-cins]'); if (c) { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; t.secildi = { ...t.secildi, cinsiyet: true }; yerinde('[data-cins]', c); return; }
-    const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); return; }
-    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); hizSecildi(kok, t.hiz); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
+    const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); gunCiz(kok, t.aktivite); return; }
+    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); hizCiz(kok, t); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
     const sy = k('[data-saglik-yok]');
     if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); saglikDevam(true); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); sayacTazele(); return; }

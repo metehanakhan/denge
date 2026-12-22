@@ -36,13 +36,18 @@ export function hizKartlari(l, secili, { onerilen = null } = {}) {
       <span class="hz-ad">${x.ad}</span>
       ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}Kapalı</span>` : `${x.haftada != null ? `<b class="hz-kg">~${ondalik(x.haftada)}<small>kg/hafta</small></b>` : ''}<span class="hz-tarih">${x.varis ? `~${x.varis}` : 'Hedefine göre'}</span>`}
       ${x.v === onerilen && !x.kilit ? '<em class="hz-oneri">önerilen</em>' : ''}</button>`;
+  return `<div class="hz-kartlar" role="group" aria-label="Hız">${l.map(kart).join('')}</div>
+    ${hizNotlari(l, secili, true)}`;
+}
+
+// Seçilen hızın açıklaması ve kilit / sınır nedenleri. Kurulumda kalori göstergede yazdığı için cümlede tekrar etmez.
+export function hizNotlari(l, secili, kalori = false) {
   // Sınıra takılan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız kartta, daha düşük
   // Aynı neden bir kez: "Dengeli, Hızlı: …" (kilit) ya da yalnız cümle (sınır)
   const kilitler = new Map();
   for (const x of l) if (x.kilit) kilitler.set(x.kilit, [...(kilitler.get(x.kilit) || []), x.ad]);
   const notlar = [...[...kilitler].map(([n, ad]) => `${ad.join(', ')}: ${n}`), ...new Set(l.map((x) => x.sinir).filter(Boolean))];
-  return `<div class="hz-kartlar" role="group" aria-label="Hız">${l.map(kart).join('')}</div>
-    <div aria-live="polite">${l.filter((x) => !x.kilit).map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>Günde ${sayi(x.kcal)} kcal. ${esc(x.sinir ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
+  return `<div aria-live="polite">${l.filter((x) => !x.kilit).map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${kalori ? `Günde ${sayi(x.kcal)} kcal. ` : ''}${esc(x.sinir ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
     ${notlar.map((n) => `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(n)}</span></p>`).join('')}`;
 }
 
