@@ -11,6 +11,8 @@ import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit, alanHatasi } fr
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { SURUM } from '../surum.js';
+import { TASARIMLAR } from '../karsilama.js';
+const TASARIM = () => Number(localStorage.getItem('kiloa.tasarim')) || 1; // yalnız tasarım seçimi dalında
 import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
@@ -231,16 +233,11 @@ const HESAP_BAG = '<button class="metin-dugme" data-kurulum-hesap>Nasıl hesapla
 
 function govde(t) {
   const e = EKRANLAR[adim];
-  if (e === 'hosgeldin') return `
+  if (e === 'hosgeldin') return `${TASARIMLAR[TASARIM()]()}
     <div class="k-hos">
-      ${sahne()}
-      <h1 class="k-soru karsilama">Hoş geldin</h1>
-      <p class="k-alt">Kiloa senin kilo koçun. Diyet listesi yok, her gün küçük bir adım var.</p>
-      <ul class="k-maddeler">
-        <li>${simgeKutusu('ogun', 32)}<span>Yediğini yaz, kalorisini Kiloa hesaplasın</span></li>
-        <li>${simgeKutusu('kalp', 32)}<span>Hedefin sana özel ve güvenli olsun</span></li>
-        <li>${simgeKutusu('gizlilik', 32)}<span>Hesap yok, verilerin telefonunda kalır</span></li>
-      </ul>
+      <h1 class="karsilama k-soru">Hoş <span>geldin</span></h1>
+      <p class="k-alt">Diyet listesi yok. Her gün küçük bir adım var.</p>
+      <p class="kt-gizli">${ikon('kilit', 'k')}<span>Hesap açılmaz, verilerin telefonunda kalır.</span></p>
     </div>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', '<button class="metin-dugme k-yedek" data-yedek>Yedekten geri yükle</button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>')}`;
   if (e === 'ad') return `${baslik('Sana nasıl seslenelim?', 'İsteğe bağlı; ana ekranda seni adınla selamlarız.')}
@@ -362,7 +359,7 @@ export function render(kok) {
   const g = donus + govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]}${EKRANLAR[adim] === 'hosgeldin' ? ` kt-${TASARIM()}` : ''} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;
