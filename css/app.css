@@ -4375,6 +4375,8 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .adim-serit::after { content: ''; position: absolute; left: 0; right: 0; bottom: var(--hedef); border-top: 1px dashed rgb(var(--k-metin) / .28); pointer-events: none; }
 .kutu-ikili .kutu-alt { margin-top: auto; padding-top: 10px; min-height: 44px; flex-wrap: wrap; justify-content: space-between; align-content: flex-end; }
 .kutu-ikili .kutu-adim .kutu-alt { justify-content: flex-start; gap: 4px 8px; }
+/* Su kutusunun yuvarlak + / − ölçüsü (34 px) Adım kutusundaki yazılı düğmelere ("Elle gir", "Onu kullan", "Saatini bağla") geçmesin: yazı bölünüyordu */
+.kutu-ikili .kutu-adim .kutu-alt > .kutu-eylem { width: auto; max-width: 100%; padding: 0 12px; white-space: nowrap; }
 .kutu-ikili .kutu-alt .kutu-not { margin-top: 0; }
 .kutu-ikili .kutu-alt > .kutu-eylem { margin-top: 0; }
 .kutu-alt .kutu-ayar { width: 34px; height: 34px; min-height: 34px; padding: 0; margin: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(var(--k-metin) / .07); color: var(--metin-2); position: relative; }
