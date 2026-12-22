@@ -17,7 +17,7 @@ const ayrinti = (sart) => `${URUNLER} const b = FOODS.find((x) => x.barkod !== u
 // Katalogda paketli ürün rafı: arama ekranı yerine market ağacındaki ilk uygun üst kategori
 const raf = (ust) => `${URUNLER} const K = await import('/js/katalogEkran.js'); await K.agacYukle(); K.kategoriAc({ ust: ${JSON.stringify(ust)}, tur: 'urun', ogunAl: () => 'ara', besinAc: () => {}, hizliEkle: () => {} });`;
 const E = {
-  cikolata: ara('çikolata'), kuruyemis: ara('fındık'), icecek: ara('süt'),
+  cikolata: ara('milka'), kuruyemis: ara('fındık'), icecek: ara('cappy'),
   raf: raf('atistirmalik'),
   temsili: ayrinti(`x.gt === 'cikolata-bitter'`), ambalaj: ayrinti(`!x.gt && /gofret/i.test(x.ad)`),
 };
