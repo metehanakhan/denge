@@ -1,0 +1,7 @@
+name: Deneme
+options: { bundleIdPrefix: kiloa.deneme, deploymentTarget: { iOS: "26.0" } }
+targets:
+  Uyg: { type: application, platform: iOS, sources: [Uyg], settings: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO } }
+  Sina: { type: bundle.ui-testing, platform: iOS, sources: [Sina], dependencies: [{ target: Uyg }], settings: { GENERATE_INFOPLIST_FILE: YES, TEST_TARGET_NAME: Uyg } }
+schemes:
+  Deneme: { build: { targets: { Uyg: all, Sina: [test] } }, test: { targets: [Sina] } }

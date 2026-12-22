@@ -5,7 +5,7 @@
 // Adımlar js/mebraTurAdim.js'te; bulunamayan hedefin adımı atlanır. Hareket azaltılmışsa uçuş ve kayma anındadır.
 // Erişilebilirlik: odak balona taşınır, Tab balonda döner, Esc kapatır, metin ekran okuyucuya duyurulur.
 import * as T from './mebraTop.js';
-import { azHareket } from './ui.js';
+import { azHareket, katmanEkle } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { ADIMLAR, ROTA } from './mebraTurAdim.js';
 
@@ -133,7 +133,7 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
   const isik = kok.querySelector('.mbt-isik'), balon = kok.querySelector('.mbt-balon'), metin = kok.querySelector('.mbt-metin');
   const odakOnce = document.activeElement;
   const top = O.top;
-  T.ipucuGizle(); T.suzmeDur(); T.dugmeGuncelle();
+  T.suzmeDur(); T.dugmeGuncelle();
   top.classList.add('rehberde');
   // Işık önce topun olduğu yerde, küçük: tur topun içinden açılır
   const k0 = T.konumu();
@@ -194,9 +194,10 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
     kok.dataset.adim = String(i); kok.dataset.hazir = '1'; // denetim aracı adımın yerleştiğini buradan anlar
   }
 
-  async function bitir() {
+  async function bitir(geriTusu = false) {
     if (!tur || tur.bitti) return;
     tur.bitti = true; tur.sira++;
+    katman?.(geriTusu);
     document.removeEventListener('keydown', tus, true);
     document.removeEventListener('focusin', odakTut);
     removeEventListener('resize', yeniden);
@@ -216,7 +217,8 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
     tur = null;
     try { (odakOnce?.isConnected ? odakOnce : document.querySelector('.mb-top-dugme'))?.focus?.({ preventScroll: true }); } catch { /* yok */ }
   }
-  tur.bitir = bitir;
+  tur.bitir = () => bitir();
+  const katman = katmanEkle(() => bitir(true)); // telefonun geri tuşu ekranı değil turu kapatır
   function tus(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bitir(); return; }
     if (e.key === 'ArrowRight' && !ileri.hidden) { e.preventDefault(); goster(tur.i + 1, 1); return; }

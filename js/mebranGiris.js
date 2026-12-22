@@ -25,7 +25,7 @@ export function mebranAc(soru = '') {
 
 // ---------- "Anlat" düğmesi (22 Aralık: ipuçları kalktı, bilgiyi Mebran verir) ----------
 // Konu kimlikleri: ui.js anlatDugmesi(konu, ...). Liste ve her konuda anlatılacaklar:
-// /mnt/project-files/kiloa-ekranlar/mebran-anlat-konular.md. soru: anlatım hazır değilken sohbete giden soru.
+// js/mebraAnlatKonu.js. Karta özel anlatımı olanlar ui.js ANLATIM'da; burada soru, anlatımı olmayan konunun sohbet sorusu.
 export const KONULAR = {
   'kalori-hedefi': { ad: 'Kalori hedefin', soru: 'Kalori hedefim nasıl hesaplanıyor?' },
   trend: { ad: 'Trend', soru: 'Trend neden tartıdan farklı?' },
@@ -38,9 +38,10 @@ export const KONULAR = {
   'ogun-ozeti': { ad: 'Günün özeti', soru: 'Makro nedir?' },
   kompozisyon: { ad: 'Vücut kompozisyonu', soru: 'Bel boy oranı nasıl hesaplanır?' },
   'su-hedefi': { ad: 'Su hedefi', soru: 'Günde ne kadar su içmeliyim?' },
+  hafta: { ad: 'Bu hafta', soru: 'Haftam nasıl geçti?' },
   tibbi: { ad: 'Tıbbi uyarı', soru: 'Sen doktor musun?' },
 };
-// Mebran kartı anlatır. kart: düğmenin durduğu kart (top yanına gider). Bu gövde yedek yoldur: sohbeti konuyla açar.
+// Karta özel anlatımı olmayan konu: sohbeti konunun sorusuyla açar.
 export function mebranAnlat(konu, kart = null) {
   return mebranAc(KONULAR[konu]?.soru || '');
 }

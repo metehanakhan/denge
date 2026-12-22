@@ -21,7 +21,7 @@ import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; /
 
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
-import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, sonSurum, surumKarsilastir } from '../surum.js';
+import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
 
 let yuklemeIstegi = null;
@@ -85,7 +85,7 @@ export function render(kok) {
   const uc = [0, 1, 2].map((i) => gunYemegi(gunEkle(anahtar(), i)));
   const haftaIci = uc.some(Boolean)
     ? `<span class="dk-sofra" aria-hidden="true">${uc.map((t) => `<i>${t ? `<img src="img/tarif/k/${esc(t)}.webp" alt="" width="104" height="104">` : ''}</i>`).join('')}</span>`
-    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg viewBox="0 0 26 64"><path d="M10 56V8c7 3 9 12 8 26h-8"/></svg></span>`;
+    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg class="bicak" viewBox="0 0 26 64"><path d="M9 6c0-3 3-3 5 0 4 6 6 15 5 28 0 2-1 3-3 3h-1v18a3 3 0 0 1-6 0z"/></svg></span>`;
   const tabaklar = `<span class="dk-tabak" aria-hidden="true">${['ton-salata', 'klasik-hafif', 'firin-sebzeli-yumurta'].map((t) => `<img src="img/tarif/k/${t}.webp" alt="" width="104" height="104" loading="lazy">`).join('')}</span>`;
   // Büyük ayar kutusu (22 Aralık): kutunun kendisi ayarın bugünkü hâlini gösterir (su seviyesi, adım sütunları, günün saatleri)
   const karo = (eylem, simge, baslik, deger, alt, cizim = '', sinif = '', ek = '') => `<button class="ds-satir ds-karo ${sinif}" data-e="${eylem}" style="--r:${CIZIMLER[simge].r2}"${ek}><span class="ay-ust">${simgeKutusu(simge, 32)}<b>${baslik}</b></span><span class="ay-deger">${deger}</span>${alt ? `<span class="ay-alt">${alt}</span>` : ''}${cizim}</button>`;
@@ -134,9 +134,9 @@ export function render(kok) {
         // Saat kartı (22 Aralık): kadranda bugünün adımı ve son gecenin uykusu; bağlı değilken akışın kapısı
         const destek = hcDestek(), bagli = hcBagli() || !!s.telAdim?.acik, telefon = s.saatKur?.yol === 'telefon' || (!hcBagli() && !!s.telAdim?.acik);
         const son = s.hc?.sonSenk || s.telAdim?.son, v = bagli ? kadranVerisi(s, anahtar(), adimHedefi().hedef) : null;
-        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : '<span class="ay-durum kapali">Yalnız APK’da</span>';
+        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : `<span class="ay-durum kapali">${iphoneWeb() ? 'Elle yaz' : 'Yalnız APK’da'}</span>`;
         return `<section class="ds-grup" data-ds-grup="saat"><button class="ds-satir ay-saat${bagli ? ' bagli' : ''}" data-e="hc">
-          <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : 'Saatini bağla'}</b>
+          <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : iphoneWeb() ? 'Apple Sağlık' : 'Saatini bağla'}</b>
             <span>${bagli ? (son ? `Son eşitleme ${esitlemeSaati(son)}` : 'İlk veri bekleniyor') : 'Uyku, adım, nabız'}</span>${durum}<span class="gizli-metin">Health Connect, akıllı saat, tartı</span></span>
           ${saatCiz(v, { boy: 168, telefon })}</button></section>`;
       })()}
@@ -177,7 +177,7 @@ export function render(kok) {
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
         ${satir('program', 'baslangic', 'Başlangıç programı', programOzet(s))}`)}
       ${grup('Hatırlatmalar', `
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : iphoneWeb() ? 'Takvim’inden gelir' : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="ds-satir ay-temalar" role="radiogroup" aria-label="Tema"><span class="gizli-metin">Tema</span>${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}"><span class="ay-tel ${x.id}" aria-hidden="true"><i></i><i></i><i></i></span>${x.ad}</button>`).join('')}</div>
         <button class="liste-ogesi ds-satir" data-e="gorunum"><img class="ay-simge" src="${simgeYolu(p.simge, 'android-yuvarlak.png')}" alt="" width="36" height="36"><span class="esnek"><b>Uygulama simgesi</b></span><span class="ds-deger">${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}</span>${ikon('sag', 'k')}</button>
@@ -283,10 +283,12 @@ export function render(kok) {
     bos.querySelector('[data-mebran-sor]').dataset.mebranSor = e.target.value.trim().slice(0, 80);
   };
   kok.onchange = async (e) => {
-    // 118/tema: asistan anahtarları (karşılama özeti: s.mebra.ozetKapali; ipucu balonu 22 Aralık'ta kalktı)
+    // 118/tema: asistan anahtarı (karşılama özeti: s.mebra.ozetKapali). Kendiliğinden konuşan balon kalktı; eski s.mebra.ipucuKapali ve
+    // s.mebra.ipucu veride durabilir, okunmaz
     const mb = e.target.closest('[data-mb-ayar]');
     if (mb) {
       const alan = { ozet: 'ozetKapali' }[mb.dataset.mbAyar];
+      if (!alan) return;
       store.sessiz((d) => { d.mebra = { ...(d.mebra || {}), [alan]: !mb.checked }; });
       bildir(mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı');
       return;

@@ -86,11 +86,14 @@ test('kurulum bitince ikinci karşılama yok: ilk gün ekranı; "İlk öğünüm
   assert.equal(await acik(), false);
 });
 
-test('"Önce ana ekrana bakayım": Bugün açılır, iki balonluk tanıtım gelir; ekran bir daha çıkmaz', ayar, async () => {
+test('"Önce ana ekrana bakayım": Bugün açılır, kendiliğinden tanıtım balonu gelmez; ekran bir daha çıkmaz', ayar, async () => {
   await basla(); await gec({});
   assert.equal(await olana(() => js("return !!document.querySelector('[data-ilkgun-sonra]')"), true), true);
   await tikla('[data-ilkgun-sonra]');
-  assert.equal(await olana(() => js("return !!document.querySelector('.tur-kok:not(.kapaniyor)')"), true), true);
+  // 22 Aralık (kullanıcı: "hint istemiyorum"): tanıtım balonu yok; isteyene Yardım'da Mebran gezdirir
+  assert.equal(await olana(() => js("return location.hash.startsWith('#/bugun') && !!document.querySelector('.kalori-gosterge') && !document.querySelector('.ilkgun-sayfa')"), true), true);
+  await bekle(1500);
+  assert.equal(await js("return !!document.querySelector('.tur-kok, .tur-balon, .mbt-kok')"), false);
   await git(`/?z=${++n}#/bugun`); await bekle(1500);
   assert.equal(await js("return !!document.querySelector('.ilkgun-sayfa')"), false);
 });

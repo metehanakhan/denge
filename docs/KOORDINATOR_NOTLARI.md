@@ -2990,3 +2990,19 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Çekim: `node tools/saat-cekim.mjs <klasör>` (21 hâl, sahte eklenti). Görüntüler: `docs/tasarim/onay/ayarlar-saat/`.
 - Simgeler (kullanıcı: Başlangıç programı ve göze batanlar değişsin, seçim serbest): `js/simgeler.js` sonunda 12 yeni ad; eski adlar duruyor. Kutuda tek başına düz dikey ya da yatay çizgi degradeyle boyanmaz, dolu şekil kullan. Görsel: `docs/tasarim/onay/ayarlar-saat/5-simgeler-once-sonra.jpg`.
 - **Denenmedi:** gerçek telefon, gerçek saat, Health Sync aktarımı, telefonun adım sayacı. Apple Watch bağlanmaz; ekranda böyle yazar.
+
+## Mebran anlatsın (22 Aralık, dal `claude/mebran-anlat`) (ONAY BEKLİYOR; push yok)
+
+- Yeni: karttaki küçük yüze dokununca Mebran'ın topu karta gelip balonda anlatır (`js/mebraAnlat.js`, konular
+  `js/mebraAnlatKonu.js`, tasarım `docs/tasarim/MEBRAN_ANLAT.md`). Düğme ekranlara bu dalda konmadı.
+- Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
+  topun hareketleri duruyor; kutlama anında top sessizce takla atar.
+- Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
+
+## Ekranlar yenilendi, "Ufuk" (22 Aralık, dal `claude/ekran-kalite`) (ONAY BEKLİYOR: Öğünler ve Mebran düğmeleri; gerisi kullanıcıya gösterildi)
+
+- Dil: `docs/tasarim/UFUK.md`. Bugün'ün kalori sayacı eskisiyle aynı (kullanıcı isteği, dokunulmaz). Önce ve sonra: `docs/tasarim/onay/1202-ekranlar/`.
+- Yenilenen: Bugün (adım, su, görev kartı, günün madalyası), Öğünler, İlerleme'nin dört sekmesi, Ölçüm, Araçlar ve 18 alt sayfa, "+" menüsü (`js/hizliEkle.js`), simgeler, takvim yaprağı Bugün simgesi.
+- Kalktı: kendiliğinden çıkan ipuçları ve tanıtım balonları. Bilgiyi Mebran verir: karttaki yüz düğmesi (`js/ui.js` `anlatDugmesi`, `ANLATIM` eşlemesi), Yardım'da "ekranı gezdirsin"; turu telefonun geri tuşu kapatır.
+- Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
+- Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.
