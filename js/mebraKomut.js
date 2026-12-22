@@ -387,7 +387,7 @@ function tekIstek(ham, n0, s, X) {
     if (!dk && etk('k-egzersiz') && et.p > 0.5 && (h || /(spor|egzersiz|antrenman)/.test(n0))) return { c: sor(`Güzel! Kaç dakika sürdü? Süreyi yaz, kaydedeyim.`, ['20 dakika', '30 dakika', '45 dakika'], { komutBek: { tur: 'egzersiz', ham } }) };
   }
   // ---- Çay, kahve, şeker sayacı ----
-  if (!soru && /(sayac|say |sayaca|sayacina)/.test(`${n0} `) || (etk('k-sayac') && !soru && et.p > 0.55)) {
+  if (!soru && /(sayac|(^| )say |sayaca|sayacina)/.test(`${n0} `)) {
     const x = SAYAC.find(([, re]) => re.test(n0)); const m = adetBul(n) || 1;
     if (x && m <= 30) { const eks = SIL.test(n0) || /(azalt|dus|fazla)/.test(n0); const o = s.gunler?.[t]?.sayac?.[x[0]] || 0; const y = Math.max(0, o + (eks ? -m : m)); return { p: [{ op: { op: 'sayac', t, ad: x[0], fark: eks ? -m : m }, baslik: `${x[2]} sayacı`, ad: `${gB} ${x[2].toLocaleLowerCase('tr')}`, once: sayi(o), sonra: sayi(y), cumle: `${gA} ${x[2].toLocaleLowerCase('tr')} sayacını ${sayi(y)} yapıyorum` }] }; }
   }
@@ -537,7 +537,7 @@ export function sorgu(tur, n0, s, X) {
     }
     case 's-su': {
       if (!A) { const t = gunBul(n0, bugun); if (!t) return null; return C(`${buyuk(gunAdi(t, bugun))} ${ml(s.gunler?.[t]?.su || 0)} su yazdın; hedefin ${ml(suHedefi(s.profil, s.gunler?.[t]))}.`); }
-      const l = gunler(A.bas, A.son).map((q) => s.gunler?.[q]?.su || 0).filter(Boolean); return l.length ? C(`${buyuk(A.ad)} toplam ${ml(l.reduce((a, x) => a + x, 0))}, günde ortalama ${ml(Math.round(ort(l)))} su yazdın (${l.length} gün).`, { ciplar: ['Suyum ne durumda?', 'Su neden önemli?'] }) : C('Bu dönemde su kaydın yok.');
+      const l = gunler(A.bas, A.son).map((q) => s.gunler?.[q]?.su || 0).filter(Boolean); return l.length ? C(`${buyuk(A.ad)} toplam ${ml(l.reduce((a, x) => a + x, 0))} su içtin; bu yaklaşık ${sayi(Math.round(l.reduce((a, x) => a + x, 0) / (s.profil.bardak || 250)))} bardak, günde ortalama ${ml(Math.round(ort(l)))} (${l.length} gün).`, { ciplar: ['Suyum ne durumda?', 'Su neden önemli?'] }) : C('Bu dönemde su kaydın yok.');
     }
     case 's-egzersiz': {
       const a = A || { bas: haftaBasi(bugun), son: bugun, ad: 'bu hafta' }; const l = gunler(a.bas, a.son).flatMap((t) => (s.gunler?.[t]?.hareket || []).map((h) => ({ t, h }))); const dk = l.reduce((x, y) => x + (y.h.dk || 0), 0);
@@ -615,13 +615,14 @@ function kartCevap(ham, n0, s, b, X) {
     if (!degisti || !kl.length) return null;
     if (durum === 'uygulandi') return null;
     const top = kl.reduce((a, x) => a + x.k, 0);
-    return C(`Düzelttim: ${buyuk(OGUN_YON[ogun])} ${kl.map((x) => `${yalin(x.ad).toLocaleLowerCase('tr')} (${kalemYaz(x)})`).join(', ')}. Toplam yaklaşık ${kcal(top)}. Doğruysa “Kaydet”e dokun.`, { w: { tip: 'yazKayit', kalemler: kl, su: k.su || 0, ogun }, islem: { dugme: 'vazgec', eid: k.eid }, ciplar: ['Kaydet', 'Vazgeç'] });
+    return C(`Düzelttim: ${buyuk(OGUN_YON[ogun])} ${kl.map((x) => `${yalin(x.ad).toLocaleLowerCase('tr')} (${kalemYaz(x)})`).join(', ')}. Toplam yaklaşık ${kcal(top)}. Doğruysa “Kaydet” düğmesine dokun.`, { w: { tip: 'yazKayit', kalemler: kl, su: k.su || 0, ogun }, islem: { dugme: 'vazgec', eid: k.eid }, ciplar: ['Kaydet', 'Vazgeç'] });
   }
   // Onay kartı düzeltmeleri
   const is = k.eylem?.islemler; const tek = is?.length === 1 ? is[0] : null; const eski = k.eylem?.tur;
   const m = adetBul(n); const uyg = durum === 'uygulandi';
   const yeniKart = (p, ek = {}) => ({ ...kart(p, ek), islem: { dugme: 'vazgec', eid: k.eid } });
   if (k.hatYeni) { const r = hatirlatmaCevap(n0, s, uyg ? null : k.hatYeni); if (r) return { ...r, islem: { dugme: 'vazgec', eid: k.eid } }; }
+  if (eski === 'orucBasla' && !uyg && EY.ORUC_PLANLARI.includes(m)) return { eylem: { tur: 'orucBasla', plan: m } };
   if (m != null && uz <= 8 && (DUZELT.test(n0) || uz <= 3)) {
     const suE = tek?.op === 'su' ? tek : eski === 'suEkle' ? { t: k.eylem.tarih, ml: k.eylem.ml } : null;
     if (suE) { const bardak = s.profil.bardak || 250; const v = (/(litre|lt)/.test(n) ? m * 1000 : /(ml|cc)/.test(n) ? m : m * bardak) * Math.sign(suE.ml); const fark = uyg ? v - suE.ml : v; const o = s.gunler?.[suE.t]?.su || 0; if (!fark) return C('Zaten öyle yazılı.', { kart: k }); return yeniKart([{ op: { op: 'su', t: suE.t, ml: fark }, baslik: 'Suyu düzelt', ad: `${buyuk(gunAdi(suE.t, bugun))} su`, once: ml(o), sonra: ml(Math.max(0, o + fark)), cumle: `suyu ${ml(Math.abs(v))} olarak düzeltiyorum` }]); }
@@ -700,7 +701,7 @@ export function komutCevabi(ham, s, X) {
     if (l.length > 1) l = l.filter((k, i) => adetli(k) || !l.some((z, j) => j !== i && sadelestirZ(yalin(z.ad)).split(' ').at(-1) === sadelestirZ(yalin(k.ad)).split(' ').at(-1)));
     if (l.length) {
       const o = ogunBul(n0)[0]?.id || ogunSaati(X.saat); const su = /(^| )su( |$)/.test(n0) ? ayristir(ham).reduce((a, x) => a + (x.su || 0), 0) : 0;
-      return C(`${buyuk(OGUN_YON[o])} ${l.map((k) => `${yalin(k.ad).toLocaleLowerCase('tr')} (${kalemYaz(k)})`).join(', ')} yazıyorum${l.length > 1 ? `, toplam yaklaşık ${kcal(l.reduce((a, k) => a + k.k, 0))}` : ''}. Doğruysa “Kaydet”e dokun ya da “kaydet” yaz.`, { w: { tip: 'yazKayit', kalemler: l, su, ogun: o }, tepki: 'mutlu', adimlar: ['Cümleni parçalara ayırdım', `${l.length} yiyeceği besin listesinde buldum`, `${OGUN_BUYUK[o]} öğününe uygun gördüm`], ciplar: ['Kaydet', 'Vazgeç'] });
+      return C(`${buyuk(OGUN_YON[o])} ${l.map((k) => `${(/(sossuz|yağsız|light|çiğ)/i.test(k.ad) ? k.ad : yalin(k.ad)).toLocaleLowerCase('tr')} (${kalemYaz(k)})`).join(', ')} yazıyorum${l.length > 1 ? `, toplam yaklaşık ${kcal(l.reduce((a, k) => a + k.k, 0))}` : ''}. Doğruysa “Kaydet” düğmesine dokun ya da “kaydet” yaz.`, { w: { tip: 'yazKayit', kalemler: l, su, ogun: o }, tepki: 'mutlu', adimlar: ['Cümleni parçalara ayırdım', `${l.length} yiyeceği besin listesinde buldum`, `${OGUN_BUYUK[o]} öğününe uygun gördüm`], ciplar: ['Kaydet', 'Vazgeç'] });
     }
   }
   // Geçmiş güne yemek ("dün gece on birde bi tabak makarna yemiştim"): eski yazarak kayıt yalnız bugünü bilir

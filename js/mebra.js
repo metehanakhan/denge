@@ -2186,7 +2186,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   }
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
-  let m = hazir ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
+  let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {

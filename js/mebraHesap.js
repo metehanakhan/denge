@@ -87,5 +87,11 @@ export function besinYorum(n) {
   if (f.l >= 6) art.push('lifi yüksek'); else if (f.l >= 3) art.push('lif kaynağı'); if ((f.p * 4) / e >= 0.2) art.push('proteini yüksek'); if (f.k <= 60) art.push('kalorisi düşük');
   if (f.f > 17.5) dik.push('yağı yüksek'); if (f.s > 600) dik.push('tuzu yüksek'); if (f.k >= 400) dik.push('kalorisi yoğun');
   const ad = f.ad.toLocaleLowerCase('tr');
-  return D(`Tek başına “iyi” ya da “kötü” yiyecek yok; miktarı ve ne sıklıkta yediğin belirler. ${f.ad}, ${p ? `${p[0]} (${sayi(p[1])} g)` : '100 g'}: ${kcal(v.k)}, ${ondalik(v.p)} g protein, ${ondalik(v.l || 0)} g lif.${art.length ? ` Artısı: ${art.join(', ')}.` : ''}${dik.length ? ` Dikkat: ${dik.join(', ')}, porsiyonu ölç.` : ''} Yanına ${art.some((x) => /protein/.test(x)) ? 'sebze ya da tam tahıl' : 'yoğurt, yumurta ya da baklagil gibi bir protein'} koyarsan daha uzun tok tutar.`, { adimlar: ['Besin listesine baktım', `${f.ad} değerlerini eşiklerle karşılaştırdım`], w: { tip: 'bilgiKonu', alan: 'Besin değeri', kaynak: 'Kiloa besin listesi (TürKomp, USDA); etiket eşikleri: AB 1924/2006, İngiltere FSA' }, hb: { f: f.id, o: 'k' }, baglam: { besin: f.id }, ciplar: ['Bunu ekle', 'Kaç kalorim kaldı?', 'Bana bir şey öğret'], ad });
+  return D(`Bunu tek yiyecek değil, ne kadar ve ne sıklıkta yediğin belirler. ${f.ad}, ${p ? `${p[0]} (${sayi(p[1])} g)` : '100 g'}: ${kcal(v.k)}, ${ondalik(v.p)} g protein, ${ondalik(v.l || 0)} g lif.${art.length ? ` Artısı: ${art.join(', ')}.` : ''}${dik.length ? ` Dikkat: ${dik.join(', ')}, porsiyonu ölç.` : ''} Yanına ${art.some((x) => /protein/.test(x)) ? 'sebze ya da tam tahıl' : 'yoğurt, yumurta ya da baklagil gibi bir protein'} koyarsan daha uzun tok tutar.`, { adimlar: ['Besin listesine baktım', `${f.ad} değerlerini eşiklerle karşılaştırdım`], w: { tip: 'bilgiKonu', alan: 'Besin değeri', kaynak: 'Kiloa besin listesi (TürKomp, USDA); etiket eşikleri: AB 1924/2006, İngiltere FSA' }, hb: { f: f.id, o: 'k' }, baglam: { besin: f.id }, ciplar: ['Bunu ekle', 'Kaç kalorim kaldı?', 'Bana bir şey öğret'], ad });
+}
+
+// "mercimek kaç kalori", "bulgur kaç kalori": tahıl ve baklagilde pişmiş hâl verilir, çiğ hâl de söylenir (en sık karışan yer)
+export function kalemKalori(n) {
+  const m = n.match(/^(?:peki )?(?:1 tabak |bir tabak )?(bulgur|pirinc|makarna|mercimek|nohut|barbunya|kinoa)( pilavi)? (?:kac (?:kalori|kcal)|kalorisi (?:ne|kac)[a-z ]*)$/); if (!m || m[2]) return null;
+  const l = adaylar(m[1]); if (l.length < 2) return null; return cevap(sec(l, ''), OGE.find((o) => o[0] === 'k'), l);
 }
