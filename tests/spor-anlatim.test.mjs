@@ -33,7 +33,7 @@ test('her hareketin anlatımı tam: fazlar bitişik, süre ve kas var, hata ile 
 
 test('anlatım süreleri klibi üreten tools/hareket/uret.py ile aynı', () => {
   const py = oku('tools/hareket/uret.py'), sozluk = Object.fromEntries([...py.matchAll(/'([a-z-]+)': (?:lambda i: )?([A-Z]\w+)[,(}]/g)].map(([, id, s]) => [id, s]));
-  const sinif = Object.fromEntries([...py.matchAll(/^class (\w+)(?:\((\w+)\))?:\n([\s\S]*?)(?=^class |^def |^# ----|^[A-Z])/gm)].map(([, ad, ust, g]) => [ad, { ust, sure: +(/^ {4}sure = ([\d.]+)/m.exec(g)?.[1] || 0) }]));
+  const sinif = Object.fromEntries([...py.matchAll(/^class (\w+)(?:\((\w+)\))?:\n([\s\S]*?)(?=^class |^def |^# ----|^[A-Z])/gm)].map(([, ad, ust, g]) => [ad, { ust, sure: +(/^ {4}(?:.*; )?sure = ([\d.]+)/m.exec(g)?.[1] || 0) }]));
   const sure = (s) => sinif[s].sure || sure(sinif[s].ust);
   for (const id of HEPSI) assert.equal(sure(sozluk[id]), ANLATIM[id].sure, id);
 });

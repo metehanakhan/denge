@@ -330,7 +330,7 @@ test('C42/C43 (spor anlatımı): hareketler görselli satır; dokununca adımlar
   assert.match(h, /return hareketDetayAc\(/);
   const d = oku('js/antrenmanEkran.js');
   for (const b of ['Adım adım', 'Çalışan kaslar', 'Sık yapılan hatalar', 'Ağrın olursa']) assert.ok(d.includes(`<h4>${b}</h4>`), b);
-  assert.match(kural('.an-sahne canvas'), /object-fit:\s*cover/);
+  assert.match(kural('.an-kare video'), /object-fit:\s*cover/);
 });
 
 test('C44: haftanın özetinde "Kayıt 7/7 gün" altında 7 nokta', () => {

@@ -5641,7 +5641,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .an-harita.yatay { display: flex; align-items: center; } .an-harita.yatay .an-bedenler { flex: 0 0 50%; }
 .an-harita.yatay p { flex: 1; margin: 0 4px 0 6px; padding: 0 0 0 8px; border: 0; border-left: 1px solid rgb(255 255 255 / .14); text-align: left; }
 .an-harita p b { display: block; color: #FF9A82; font-weight: 700; } .an-harita p span { color: #C3CCDF; }
-.an-harita.buyuk { position: static; opacity: 1; max-width: 330px; margin: 0 auto var(--b-4); padding: var(--b-4) var(--b-3) var(--b-3); border-radius: var(--r-3); }
+.an-harita.buyuk { position: static; opacity: 1; max-width: 270px; margin: 0 auto var(--b-4); padding: var(--b-4) var(--b-3) var(--b-3); border-radius: var(--r-3); }
 .an-harita.buyuk small { font-size: var(--y-14); margin-top: var(--b-1); }
 .an-yan-ad { position: absolute; left: 8px; top: 8px; padding: 6px 12px; border-radius: var(--r-tam); background: rgb(14 19 34 / .82); color: #fff; font-size: var(--y-14); font-weight: 650; }
 .an-ipucu { display: grid; gap: 2px; min-height: 54px; }
