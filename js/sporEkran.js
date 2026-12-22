@@ -6,7 +6,7 @@ import { EKIPMAN, ANTRENMANLAR, antrenmanAdimlari, uygunAntrenmanlar, hareketBul
 import { antrenmanHaftasi, haftaPlani, ekAntrenmanKaydet } from './antrenman.js';
 import { antrenmanAc, antrenmanKapisi, hareketDetayAc, hareketKartlariAc } from './antrenmanEkran.js';
 import { oturumAc, miktar } from './antrenmanOturum.js';
-import { klipYolu } from './hareketOynat.js';
+import { klipYolu, oda } from './hareketOynat.js';
 
 const hamile = () => !!store.get().profil?.saglik?.hamile;
 const ekipmanim = () => store.get().antrenman?.ekipman || [];
@@ -52,7 +52,7 @@ export function hazirAntrenmanAc(id) {
   const x = ANTRENMANLAR.find((y) => y.id === id), grup = (ad, l) => (l.length ? `<section class="sp-grup"><h4>${ad}</h4>${l.map(([hid, hedef]) => satir({ ...hareketBul(hid), hedef })).join('')}</section>` : '');
   const uyari = (x.ekip || []).map((e) => `<p>${ikon('bilgi', 'k')}<span>${EKIPMAN[e].uyari}</span></p>`).join('');
   const { sayfa, kapat } = sayfaAc({ baslik: x.ad, sinif: 'tam-boy spor-sayfa', icerik: `
-    <div class="sp-ust"><img src="${klipYolu(`${x.kapak}-b`, 'webp')}" alt="" decoding="async"></div>
+    <div class="an-sahne sp-ust">${oda(klipYolu(`${x.kapak}-b`, 'webp'))}<div class="an-kare"><img src="${klipYolu(`${x.kapak}-b`, 'webp')}" alt="" decoding="async"></div></div>
     <div class="sp-olcu"><div><b>${x.dk}</b><span>dakika</span></div><div><b>${x.tur}</b><span>tur</span></div><div><b>${esc(x.duzey)}</b><span>düzey</span></div></div>
     ${uyari ? `<div class="sp-uyari">${uyari}</div>` : ''}
     ${grup('Isınma', x.isin)}${grup(x.tur > 1 ? `${x.tur} tur` : 'Hareketler', x.hareket)}${grup('Esneme', x.sogu)}

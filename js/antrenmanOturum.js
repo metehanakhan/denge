@@ -14,7 +14,7 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
   let i = 0, durum = 'hazir', yan = 0, sayi = 0, zaman = null, kilit = null, sahneNes = null, sonAdim = null, bitis = 0, kalan = 0;
   const baslangic = Date.now();
   const kilitAl = async () => { try { kilit = await navigator.wakeLock?.request('screen'); } catch { /* desteklenmiyor */ } };
-  const gorunur = () => { if (document.visibilityState === 'visible') { if (durum !== 'bitti') kilitAl(); } else if (durum === 'say') duraklat(); };
+  const gorunur = () => { if (document.visibilityState === 'visible') { if (durum !== 'bitti') kilitAl(); } else if (durum === 'say') duraklat(); else if (durum === 'geri3') vazgec(); };
   kilitAl();
   document.addEventListener('visibilitychange', gorunur);
   const { sayfa, kapat } = sayfaAc({ baslik, sinif: 'tam-boy antrenman-sayfa', icerik: '<div class="antrenman an" data-a></div>',
@@ -44,7 +44,7 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
   function hareketCiz() {
     const { h, set, setler, bolum } = adimlar[i];
     baslikYaz(h.ad, `${bolum || `Set ${set}/${setler}`}, ${miktar(h)}`);
-    kok.innerHTML = `${yol()}${sahne(h.id, { ayna: yan === 1 })}<div class="an-eylem" data-eylem></div>
+    kok.innerHTML = `${yol()}${sahne(h.id, { ayna: yan === 1, yan: h.ciftTaraf ? (yan ? 'Şimdi öbür taraf' : 'Önce bir taraf') : '' })}<div class="an-eylem" data-eylem></div>
       <div class="an-alt"><button class="metin-dugme" data-nasil>Doğru yapılışı</button><button class="metin-dugme soluk-d" data-atla>Hareketi atla</button></div>`;
     sahneNes?.birak();
     sahneNes = sahneBagla(kok, { onTur: tekrarSay });
@@ -52,10 +52,9 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
   }
   function eylemCiz() {
     const { h } = adimlar[i], e = q('[data-eylem]'), sure = h.tur === 'sure';
-    const yanAd = h.ciftTaraf ? `<p class="an-yan">${yan ? 'Şimdi öbür taraf' : 'Önce bir taraf'}</p>` : '';
-    if (durum === 'hazir') { e.innerHTML = `${yanAd}<button class="dugme tam buyuk-dugme" data-basla>${ikon('oynat', 'k')} Başla</button>`; return; }
+    if (durum === 'hazir') { e.innerHTML = `<button class="dugme tam buyuk-dugme" data-basla>${ikon('oynat', 'k')} Başla</button>`; return; }
     const say = sure ? `<b data-sayac>${Math.ceil(kalan || h.hedef)}</b><span>saniye</span>` : `<b data-sayac>${sayi}</b><span>/ ${h.hedef}</span>`;
-    e.innerHTML = `${yanAd}<div class="an-sayac"><button class="ikon-dugme dev" data-duraklat aria-label="${durum === 'dur' ? 'Sürdür' : 'Duraklat'}">${ikon(durum === 'dur' ? 'oynat' : 'duraklat', 'b')}</button>
+    e.innerHTML = `<div class="an-sayac"><button class="ikon-dugme dev" data-duraklat aria-label="${durum === 'dur' ? 'Sürdür' : 'Duraklat'}">${ikon(durum === 'dur' ? 'oynat' : 'duraklat', 'b')}</button>
       ${halka(say, durum === 'dur' ? 'dur' : '')}<button class="ikon-dugme dev" data-bitir aria-label="Seti bitir">${ikon('tamam', 'b')}</button></div>`;
     oranYaz(sure ? 1 - (kalan || h.hedef) / h.hedef : sayi / h.hedef);
   }
@@ -69,6 +68,8 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
     const vur = () => { if (!n) { clearInterval(zaman); el.remove(); durum = 'say'; sahneNes.basaSar(); eylemCiz(); if (adimlar[i].h.tur === 'sure') { const h = adimlar[i].h; geriSay(h.hedef, h.hedef, yanBitti); } return; } el.innerHTML = `<b>${n}</b>`; titret(20); n--; };
     vur(); clearInterval(zaman); zaman = setInterval(vur, 1000);
   }
+  // Hazırlan sayarken başka yere bakıldı: set kendi başına başlamasın
+  function vazgec() { clearInterval(zaman); zaman = null; durum = 'hazir'; q('.an-uc')?.remove(); sahneNes.basaSar(); eylemCiz(); }
   function tekrarSay() {
     const { h } = adimlar[i];
     if (durum !== 'say' || h.tur === 'sure') return;
@@ -86,7 +87,7 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
   function yanBitti(deger = adimlar[i].h.hedef) {
     clearInterval(zaman); zaman = null;
     const { h } = adimlar[i];
-    if (yan + 1 < yanlar(h)) { ilkYan = deger; yan++; durum = 'hazir'; hareketCiz(); basla(); return; }
+    if (yan + 1 < yanlar(h)) { ilkYan = deger; yan++; devam(); return; }
     setBitti(yanlar(h) === 2 ? Math.min(ilkYan, deger) : deger);
   }
   function setBitti(deger) {
@@ -107,7 +108,8 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
       <button class="dugme tam buyuk-dugme ikincil-d" data-gec>Dinlenmeyi geç</button>`;
     geriSay(sn, sn, devam);
   }
-  function devam() { clearInterval(zaman); zaman = null; durum = 'hazir'; hareketCiz(); basla(); }
+  // Ekran kapalıyken yeni set başlamaz; dönünce "Başla" bekler
+  function devam() { clearInterval(zaman); zaman = null; durum = 'hazir'; hareketCiz(); if (!document.hidden) basla(); }
   function bitir() {
     durum = 'bitti'; clearInterval(zaman); sahneNes?.birak(); sahneNes = null; baslikYaz(baslik);
     const b = bitti({ sonuc, dk: Math.max(1, Math.round((Date.now() - baslangic) / 60000)), setler: Object.values(sonuc).reduce((x, l) => x + l.length, 0) });
@@ -119,7 +121,7 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
     if (k('[data-duraklat]')) return duraklat();
     if (k('[data-bitir]')) return yanBitti(yapilan());
     if (k('[data-gec]')) return devam();
-    if (k('[data-nasil]')) { if (durum === 'say') duraklat(); return nasil(adimlar[i].h); }
+    if (k('[data-nasil]')) { if (durum === 'say') duraklat(); else if (durum === 'geri3') vazgec(); return nasil(adimlar[i].h); }
     const d = k('[data-duzelt]');
     if (d) { const l = sonuc[sonAdim.id]; l[sonAdim.k] = Math.max(0, l[sonAdim.k] + +d.dataset.duzelt); q('[data-son]').textContent = l[sonAdim.k]; return titret(8); }
     if (k('[data-atla]')) {
