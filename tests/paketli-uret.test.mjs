@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const kok = new URL('..', import.meta.url);
 const { birlestir, manifestKaydi, turle, sozlukOku } = await import('../tools/paketli-uret.mjs');
-const { FOODS, PAKETLI, paketliYukle } = await import('../js/foods.js');
+const { FOODS, PAKETLI, GIZLI, paketliYukle } = await import('../js/foods.js');
 await paketliYukle();
 const ornek = JSON.parse(readFileSync(new URL('tests/fixtures/urun-manifest-ornek.json', kok), 'utf8'));
 
@@ -55,7 +55,7 @@ test('komut: paketli.js kopyasına yazar; çıktı yüklenir, kimlikler tekil ve
     copyFileSync(new URL('js/paketli.js', kok), hedef);
     execFileSync(process.execPath, ['tools/paketli-uret.mjs', 'tests/fixtures/urun-manifest-ornek.json', '--cikti', hedef], { cwd: kok });
     const { PAKETLI: P } = await import(`${pathToFileURL(hedef).href}?t=${Date.now()}`);
-    assert.equal(P.length, PAKETLI.length + 3);
+    assert.equal(P.length, PAKETLI.length + GIZLI.length + 3, 'gizli kayıtlar dosyada durur');
     assert.equal(P.find((x) => x.barkod === '1000000000031').lt, 1, 'lt sıkışık satırdan açılır');
     const genel = FOODS.filter((f) => !f.marka).map((f) => f.id);
     const ids = [...genel, ...P.map((f) => f.id)];
