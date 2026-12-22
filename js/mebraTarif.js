@@ -8,6 +8,7 @@ import { YEMEK_TARIFLERI, yemekTarifHesabi, HAFIF_BAG, yemekGorseli } from './ye
 import { tarifGorseli } from './yemekGorsel.js';
 import { sadelestir, kokEslesir, uzaklik } from './bedenSohbet.js';
 import { store } from './store.js';
+import { icerikBul, tercihOku as yemekTercihi, tercihBos, tercihUyar } from './alerjen.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const parantezsiz = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -78,7 +79,7 @@ export function dkCikar(metin) {
   return dk > 0 && dk <= 24 * 60 ? Math.round(dk) : null;
 }
 
-const malzemeAdi = (m) => m.ad || parantezsiz(besinBy.get(m.fid)?.ad) || m.fid;
+const malzemeAdi = (m) => m.ad || parantezsiz(besinBy.get(m.fid)?.ad)?.replace(/^Haşlanmış yumurta$/, 'Yumurta') || m.fid; // tarifte çiğ girer; besin kaydının adı haşlanmıştır
 // Düz metinli adımın malzemeleri: malzeme adının ilk ayırt edici kelimesi adımda geçiyorsa
 function adimMalzemeleri(metin, malzemeler) {
   const t = sadelestir(metin).split(' ');
@@ -260,7 +261,7 @@ function eskiTercihiTasi() {
 }
 export function tercihOku() {
   eskiTercihiTasi();
-  return kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin); // 118/diyetisyen: tanışmada kaçınılanlar
+  return yemekTercihiEkle(kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin)); // 118/diyetisyen: tanışmada kaçınılanlar
 }
 export function tercihYaz(k, tur) {
   eskiTercihiTasi();
@@ -276,7 +277,12 @@ export function tercihUnut() {
   store.sessiz((d) => { if (d.mebra) delete d.mebra.tercih; });
 }
 
-export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku() } = {}) {
+// Kendiliğinden önerilmeyenler: hazır yemek ağırlıklı, yağı ve tuzu yüksek tarifler (adıyla istenirse yine bulunur)
+const AGIR = /(burger|pizza|tantuni|kumpir|kokore[cç]|lahmacun|iskender|k[ıi]zart|sosisli|nugget|d[oö]ner|patates k[ıi]z|waffle|bazlama tost|kar[ıi][sş][ıi]k tost)/i;
+// istek: { hafif, pratik, etsiz } — cümlede istenen özellik ("hafif bir şey", "pratik", "etsiz"); uyan yeterince yoksa gevşer
+const ETLI = ['et', 'eti', 'etli', 'dana', 'kuzu', 'kiyma', 'kofte', 'tavuk', 'pilic', 'hindi', 'balik', 'somon', 'levrek', 'hamsi', 'ton', 'sucuk', 'pastirma', 'kavurma', 'ciger', 'karides', 'iskembe', 'kelle', 'jambon', 'salam', 'sosis', 'biftek', 'bonfile'];
+export const istekBul = (n) => ({ hafif: /(^| )(hafif|diyet|az kalori|dusuk kalori|fit)[a-z]*/.test(n), pratik: /(pratik|hizli|kolay|cabuk|yorgun|ugrastirma|bes dakika|10 dakika|15 dakika|usen|vaktim yok|zamanim yok)/.test(n), etsiz: /(etsiz|vejetaryen|vegan|et (yemiyorum|yemem|olmasin|istemiyorum))/.test(n) });
+export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku(), istek = {} } = {}) {
   const sevme = new Set(tercih.sevme), sev = new Set(tercih.sev);
   const ust = Math.min(kalan ?? 700, 700);
   const goster = new Set(gosterilen);
@@ -285,6 +291,7 @@ export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet =
   let aday = uygun(false);
   let yenilendi = false;
   if (aday.length < adet) { aday = uygun(true); yenilendi = true; }
+  for (const suz of [!kat && ((b) => !AGIR.test(b.ad.toLocaleLowerCase('tr'))), istek.etsiz && ((b) => ![...b.ad_n, ...b.mal_n].some((w) => ETLI.includes(w) || /^(tavuk|kofte|kiyma|sucuk|balik|dana|kuzu|hindi)/.test(w))), istek.hafif && ((b) => b.kcal <= 380), istek.pratik && ((b) => b.sure && b.sure <= 25)].filter(Boolean)) { const y = aday.filter(suz); if (y.length >= Math.min(adet, 3)) aday = y; }
   const sigan = aday.filter((b) => b.kcal <= ust);
   const l = (sigan.length >= adet || kat ? (sigan.length ? sigan : aday) : aday)
     .map((b) => [b, (b.kcal <= ust ? 2 : 0) + (b.foto ? 1.5 : 0) + (sev.has(b.k) ? 3 : 0) + (b.p / Math.max(1, b.kcal)) * 10 + rast() * 1.2])
@@ -368,4 +375,19 @@ export function kacinmaEkle(t, kacin) {
   if (!l.length) return t;
   const k = new Set(l);
   return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...l])] };
+}
+
+// 22 Aralık: Tarifler ekranında seçilen beslenme biçimi ve kaçınılan alerjenler (s.yemekTercih, js/alerjen.js) Mebran'ın bütün
+// önerilerinde de geçerli: uymayan tarif önerilmez, menüye girmez. İçeriği bilinmeyen tarif, tercih varken uygun sayılmaz.
+let oturumda = [];
+export const oturumKacin = (l) => { oturumda = [...l]; }; // bu sohbette söylenen alerji (js/mebraMutfak.js her soruda yazar)
+/** Kaçınılanlar, KACIN_GRUP adlarıyla (js/mebraUretec.js yan yemek seçimi) */
+export function kacinGruplari() { const y = yemekTercihi(); const G = { gluten: 'gluten', sut: 'laktoz', yumurta: 'yumurta', kuruyemis: 'kuruyemis', yerfistigi: 'kuruyemis', balik: 'balik', kabuklu: 'balik' }; return [...new Set([...[...y.kacin, ...oturumda].map((x) => G[x]).filter(Boolean), ...(y.diyet ? ['et', 'tavuk', 'balik'] : []), ...(y.diyet === 'vegan' ? ['laktoz', 'yumurta'] : [])])]; }
+let uymayanBellek = { anahtar: null, l: [] };
+function yemekTercihiEkle(t) {
+  const y0 = yemekTercihi(); const y = { ...y0, kacin: [...new Set([...y0.kacin, ...oturumda])] }; if (tercihBos(y)) return t;
+  const a = JSON.stringify(y);
+  if (uymayanBellek.anahtar !== a) uymayanBellek = { anahtar: a, l: tarifListesi().filter((x) => !tercihUyar(x.kaynak === 'h' ? tarifBul(x.id).icerik : icerikBul(YEMEK_TARIFLERI[x.id].malzemeler), y)).map((x) => x.k) };
+  const k = new Set(uymayanBellek.l);
+  return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...k])] };
 }
