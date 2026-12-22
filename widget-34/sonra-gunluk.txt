@@ -1,0 +1,375 @@
+--------- beginning of system
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providerChanged(IAppWidgetHost.java:195)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProviderChanged(AppWidgetServiceImpl.java:2109)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProviderChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3868)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providerChanged(IAppWidgetHost.java:195)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProviderChanged(AppWidgetServiceImpl.java:2109)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProviderChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3868)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providerChanged(IAppWidgetHost.java:195)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProviderChanged(AppWidgetServiceImpl.java:2109)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProviderChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3868)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providerChanged(IAppWidgetHost.java:195)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProviderChanged(AppWidgetServiceImpl.java:2109)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProviderChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3868)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providerChanged(IAppWidgetHost.java:195)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProviderChanged(AppWidgetServiceImpl.java:2109)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProviderChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3868)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providerChanged(IAppWidgetHost.java:195)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProviderChanged(AppWidgetServiceImpl.java:2109)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProviderChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3868)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.774   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: Widget host dead: HostId{user:0, app:10141, hostId:7, pkg:io.github.denge.saglik}
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: android.os.DeadObjectException
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transactNative(Native Method)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy.providersChanged(IAppWidgetHost.java:206)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.handleNotifyProvidersChanged(AppWidgetServiceImpl.java:2199)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl.-$$Nest$mhandleNotifyProvidersChanged(AppWidgetServiceImpl.java:0)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at com.android.server.appwidget.AppWidgetServiceImpl$CallbackHandler.handleMessage(AppWidgetServiceImpl.java:3887)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at android.os.Looper.loop(Looper.java:294)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 19:10:02.775   509   756 E AppWidgetServiceImpl: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+--------- beginning of main
+12-22 19:10:00.122  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:00.185  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:00.190  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:00.196  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:00.300  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:00.303  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:03.553  2457  2457 I KILOAWG : BAGLA KiloWidget#0 true
+12-22 19:10:03.561  2457  2457 I KILOAWG : BAGLA SuWidget#1 true
+12-22 19:10:03.565  2457  2457 I KILOAWG : BAGLA HizliEkleWidget#2 true
+12-22 19:10:03.569  2457  2457 I KILOAWG : BAGLA SuWidget#3 true
+12-22 19:10:03.572  2457  2457 I KILOAWG : BAGLA MebranWidget#4 true
+12-22 19:10:03.576  2457  2457 I KILOAWG : BAGLA SuWidget#5 true
+12-22 19:10:03.580  2457  2457 I KILOAWG : BAGLA SuWidget#6 true
+12-22 19:10:06.069  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:06.075  2457  2457 I KILOAWG : BAGLA OzetWidget#1 true
+12-22 19:10:06.080  2457  2457 I KILOAWG : BAGLA OzetWidget#2 true
+12-22 19:10:06.084  2457  2457 I KILOAWG : BAGLA OzetWidget#3 true
+12-22 19:10:06.087  2457  2457 I KILOAWG : BAGLA KiloWidget#4 true
+12-22 19:10:06.090  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:08.601  2457  2457 I KILOAWG : BAGLA HizliEkleWidget#0 true
+12-22 19:10:08.605  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:08.609  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:08.612  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:08.614  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:08.617  2457  2457 I KILOAWG : BAGLA MebranWidget#5 true
+12-22 19:10:08.620  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:08.623  2457  2457 I KILOAWG : BAGLA SuWidget#7 true
+12-22 19:10:08.627  2457  2457 I KILOAWG : BAGLA KiloWidget#8 true
+12-22 19:10:11.116  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:11.120  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:11.122  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:11.124  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:11.128  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:11.132  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:13.616  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:13.620  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:13.625  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:13.628  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:13.630  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:13.632  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:16.112  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#0
+12-22 19:10:16.117  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:16.122  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:16.125  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:16.127  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:16.129  2457  2457 I KILOAWG : DURUYOR MebranWidget#5
+12-22 19:10:16.132  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:16.134  2457  2457 I KILOAWG : DURUYOR SuWidget#7
+12-22 19:10:16.136  2457  2457 I KILOAWG : DURUYOR KiloWidget#8
+12-22 19:10:18.619  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:18.623  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:18.627  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:18.630  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:18.632  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:18.634  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:21.117  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:21.120  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:21.128  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:21.131  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:21.133  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:21.136  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:23.619  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:23.623  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:23.626  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:23.629  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:23.631  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:23.634  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:26.126  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:26.130  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:26.135  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:26.137  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:26.139  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:26.141  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:28.630  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:28.634  2457  2457 I KILOAWG : DURUYOR OzetWidget#1
+12-22 19:10:28.636  2457  2457 I KILOAWG : DURUYOR OzetWidget#2
+12-22 19:10:28.638  2457  2457 I KILOAWG : DURUYOR OzetWidget#3
+12-22 19:10:28.641  2457  2457 I KILOAWG : DURUYOR KiloWidget#4
+12-22 19:10:28.644  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 08:15:00.058  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 08:15:00.061  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 08:15:00.065  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 08:15:00.068  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 08:15:00.070  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 08:15:00.072  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 14:30:00.032  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 14:30:00.037  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 14:30:00.039  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 14:30:00.042  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 14:30:00.045  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 14:30:00.047  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 14:30:00.050  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 23:40:00.030  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 23:40:00.032  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 23:40:00.034  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 23:40:00.039  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 23:40:00.043  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 23:40:00.046  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 23:40:00.049  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:00.028  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:00.033  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:00.050  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:00.058  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:00.062  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:00.064  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:02.511  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 19:10:02.515  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 19:10:02.519  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:02.522  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 19:10:02.524  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:02.527  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 19:10:02.529  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:04.981  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:04.985  2457  2457 I KILOAWG : DURUYOR OzetWidget#1
+12-22 19:10:04.990  2457  2457 I KILOAWG : DURUYOR OzetWidget#2
+12-22 19:10:04.992  2457  2457 I KILOAWG : DURUYOR OzetWidget#3
+12-22 19:10:04.994  2457  2457 I KILOAWG : DURUYOR KiloWidget#4
+12-22 19:10:04.997  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:07.472  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#0
+12-22 19:10:07.477  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:07.480  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:07.484  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:07.486  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:07.488  2457  2457 I KILOAWG : DURUYOR MebranWidget#5
+12-22 19:10:07.491  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:07.493  2457  2457 I KILOAWG : DURUYOR SuWidget#7
+12-22 19:10:07.495  2457  2457 I KILOAWG : DURUYOR KiloWidget#8
+12-22 19:10:09.953  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:09.957  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:09.961  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:09.963  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:09.966  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:09.968  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:12.429  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:12.433  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:12.438  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:12.440  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:12.442  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:12.445  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:14.900  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#0
+12-22 19:10:14.905  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:14.908  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:14.912  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:14.915  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:14.917  2457  2457 I KILOAWG : DURUYOR MebranWidget#5
+12-22 19:10:14.919  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:14.921  2457  2457 I KILOAWG : DURUYOR SuWidget#7
+12-22 19:10:14.923  2457  2457 I KILOAWG : DURUYOR KiloWidget#8
+12-22 19:10:17.378  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:17.382  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:17.387  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:17.389  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:17.391  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:17.394  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:19.859  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:19.863  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:19.867  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:19.869  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:19.872  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:19.874  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:22.328  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:22.331  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:22.335  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:22.338  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:22.340  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:22.342  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:24.796  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:24.801  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:24.805  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:24.808  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:24.810  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:24.812  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:27.269  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:27.271  2457  2457 I KILOAWG : DURUYOR OzetWidget#1
+12-22 19:10:27.275  2457  2457 I KILOAWG : DURUYOR OzetWidget#2
+12-22 19:10:27.278  2457  2457 I KILOAWG : DURUYOR OzetWidget#3
+12-22 19:10:27.284  2457  2457 I KILOAWG : DURUYOR KiloWidget#4
+12-22 19:10:27.288  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 08:15:00.040  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 08:15:00.042  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 08:15:00.053  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 08:15:00.062  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 08:15:00.064  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 08:15:00.067  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 14:30:00.031  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 14:30:00.034  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 14:30:00.037  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 14:30:00.043  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 14:30:00.046  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 14:30:00.048  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 14:30:00.050  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 23:40:00.046  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 23:40:00.063  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 23:40:00.066  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 23:40:00.070  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 23:40:00.073  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 23:40:00.076  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 23:40:00.078  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:00.077  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 19:10:00.080  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 19:10:00.084  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:00.118  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 19:10:00.142  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:00.147  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 19:10:00.155  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:02.050  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:02.054  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:02.058  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:02.061  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:02.063  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:02.065  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:04.526  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 19:10:04.529  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 19:10:04.532  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:04.536  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 19:10:04.539  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:04.541  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 19:10:04.544  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:07.002  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:07.006  2457  2457 I KILOAWG : DURUYOR OzetWidget#1
+12-22 19:10:07.013  2457  2457 I KILOAWG : DURUYOR OzetWidget#2
+12-22 19:10:07.017  2457  2457 I KILOAWG : DURUYOR OzetWidget#3
+12-22 19:10:07.022  2457  2457 I KILOAWG : DURUYOR KiloWidget#4
+12-22 19:10:07.025  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:09.493  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#0
+12-22 19:10:09.500  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:09.503  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:09.512  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:09.515  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:09.518  2457  2457 I KILOAWG : DURUYOR MebranWidget#5
+12-22 19:10:09.520  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:09.523  2457  2457 I KILOAWG : DURUYOR SuWidget#7
+12-22 19:10:09.525  2457  2457 I KILOAWG : DURUYOR KiloWidget#8
+12-22 19:10:12.008  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#0
+12-22 19:10:12.014  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:12.044  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:12.047  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:12.049  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:12.050  2457  2457 I KILOAWG : DURUYOR MebranWidget#5
+12-22 19:10:12.051  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:12.054  2457  2457 I KILOAWG : DURUYOR SuWidget#7
+12-22 19:10:12.055  2457  2457 I KILOAWG : DURUYOR KiloWidget#8
+12-22 19:10:14.006  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:14.010  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:14.013  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:14.015  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:14.018  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:14.020  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:16.484  2457  2457 I KILOAWG : DURUYOR KiloWidget#0
+12-22 19:10:16.489  2457  2457 I KILOAWG : DURUYOR SuWidget#1
+12-22 19:10:16.492  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:16.495  2457  2457 I KILOAWG : DURUYOR SuWidget#3
+12-22 19:10:16.497  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:16.499  2457  2457 I KILOAWG : DURUYOR SuWidget#5
+12-22 19:10:16.501  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:18.957  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:18.962  2457  2457 I KILOAWG : DURUYOR OzetWidget#1
+12-22 19:10:18.965  2457  2457 I KILOAWG : DURUYOR OzetWidget#2
+12-22 19:10:18.967  2457  2457 I KILOAWG : DURUYOR OzetWidget#3
+12-22 19:10:18.973  2457  2457 I KILOAWG : DURUYOR KiloWidget#4
+12-22 19:10:18.976  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:21.445  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#0
+12-22 19:10:21.451  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:21.454  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#2
+12-22 19:10:21.457  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:21.460  2457  2457 I KILOAWG : DURUYOR MebranWidget#4
+12-22 19:10:21.462  2457  2457 I KILOAWG : DURUYOR MebranWidget#5
+12-22 19:10:21.464  2457  2457 I KILOAWG : DURUYOR SuWidget#6
+12-22 19:10:21.466  2457  2457 I KILOAWG : DURUYOR SuWidget#7
+12-22 19:10:21.468  2457  2457 I KILOAWG : DURUYOR KiloWidget#8
+12-22 19:10:23.929  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:23.932  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:23.936  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:23.938  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:23.941  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:23.944  2457  2457 I KILOAWG : DURUYOR KiloWidget#5
+12-22 19:10:26.447  2457  2457 I KILOAWG : DURUYOR OzetWidget#0
+12-22 19:10:26.468  2457  2457 I KILOAWG : DURUYOR HizliEkleWidget#1
+12-22 19:10:26.474  2457  2457 I KILOAWG : DURUYOR SuWidget#2
+12-22 19:10:26.475  2457  2457 I KILOAWG : DURUYOR MebranWidget#3
+12-22 19:10:26.477  2457  2457 I KILOAWG : DURUYOR SuWidget#4
+12-22 19:10:26.479  2457  2457 I KILOAWG : DURUYOR KiloWidget#5

@@ -1,0 +1,14 @@
+TAMAM su iki kez eklendi: 250 250 
+TAMAM su geri alındı: 250 250 -250 
+TAMAM su yazısı: EYLEM bugun|null
+TAMAM küçük su: 250 
+TAMAM özet öğün düğmesi: EYLEM ogun|aksam
+TAMAM özet su düğmesi: 250 
+TAMAM özet: EYLEM bugun|null
+TAMAM barkod: EYLEM barkod|null
+TAMAM arama: EYLEM ogun|aksam
+TAMAM kahvaltı: EYLEM ogun|kahvalti
+TAMAM sıradaki düğme: EYLEM ogun|aksam
+TAMAM asistan: EYLEM mebran|Akşama ne yesem?
+TAMAM kilo: EYLEM kilo|null
+TAMAM tartı ekle: EYLEM tarti|null
