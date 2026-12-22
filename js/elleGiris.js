@@ -100,6 +100,8 @@ export function seritBagla(kok, { min, max, adim, px = 10, metin, degisti }) {
     if (y !== v) { if (Math.floor(y / (adim * 10)) !== Math.floor(v / (adim * 10))) titret(4); v = y; degisti(v); aria(); }
     clearTimeout(z); z = setTimeout(() => { if (Math.abs(pen.scrollLeft - yer(v)) > 1) git(v, true); }, 150);
   }, { passive: true });
+  // Kaydırmadan dokunmak da seçimdir: önceki ölçümle aynı değer (nabız, yağ) böyle onaylanır
+  pen.addEventListener('click', () => { degisti(v); aria(); });
   // Fareyle sürükleme (masaüstü web): dokunmada kaydırma tarayıcının
   let f = null;
   pen.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { f = { x: e.clientX, s: pen.scrollLeft }; pen.setPointerCapture(e.pointerId); } });
