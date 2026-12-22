@@ -7,4 +7,3 @@ node tools/1202-hatirlatma-cekim.mjs
 node tools/1202-program-cekim.mjs
 node tools/menu-tarif-cekim.mjs
 node tools/besin-kaynak-cekim.mjs
-node tools/widget-ayar-cekim.mjs

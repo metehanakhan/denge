@@ -6,7 +6,7 @@ name: Widget (öykünücü)
 on:
   push:
     branches: ['claude/widget-**']
-    paths: ['native/android/widget/**', 'tools/widget-cihaz/**', 'js/widgetKopru.js', '.github/workflows/widget.yml']
+    paths: ['native/android/widget/**', 'tools/widget-cihaz/**', 'js/widgetKopru.js', 'tools/widget-ayar-cekim.mjs', '.github/workflows/widget.yml']
 
 permissions:
   contents: read
@@ -79,8 +79,28 @@ jobs:
           name: widget-${{ matrix.api }}
           path: ${{ runner.temp }}/cikti
 
+  # Uygulama tarafı: Ayarlar > Ana ekran widget'ları sayfası ve barkod eylemi (sahte APK ortamı, tarayıcıda)
+  ayar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      TZ: Europe/Istanbul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node tools/widget-ayar-cekim.mjs | tee "$RUNNER_TEMP/ayar.txt"
+          ! grep -iE "hata:|\(hata\)|konsol hatası: [1-9]" "$RUNNER_TEMP/ayar.txt"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ayar
+          path: docs/tasarim/onay/1202-widget/
+
   yaz:
-    needs: cihaz
+    needs: [cihaz, ayar]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
