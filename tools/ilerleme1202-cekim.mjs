@@ -23,6 +23,7 @@ export const EKRANLAR = [
   { id: 'tutarlilik-yeni', profil: 'yeni', rota: 'ilerleme?sekme=ozet', hedef: '.bu-hafta', cek: [[360, 'koyu']] },
   { id: 'takvim', profil: 'demo', veri: BOSLUK, rota: 'ilerleme?sekme=ozet', tikla: '[data-takvim-ac]', cek: [[360, 'koyu'], [412, 'acik']] },
   { id: 'harcama', profil: 'demo', rota: 'ilerleme?sekme=kilo', hedefSonra: '[data-harcama]', cek: [[360, 'koyu'], [412, 'acik']] },
+  { id: 'rozetler', profil: 'demo', rota: 'ilerleme?sekme=ozet', tikla: '[data-rozet-tum]', cek: [[360, 'koyu'], [412, 'acik']] },
   // Ö-01: seçim (düşen hedef) ve güvenlik nedeniyle yükselen hedef; önceki haftanın hedefi yapay olarak yazılır
   { id: 'kontrol-secim', profil: 'demo', veri: KONTROL(120), rota: 'bugun', tikla: '[data-koc-ac="kontrol"]', hedefSonra: '.kontrol-kart', cek: [[360, 'koyu'], [412, 'acik']] },
   { id: 'kontrol-guvenlik', profil: 'demo', veri: KONTROL(-900), rota: 'bugun', tikla: '[data-koc-ac="kontrol"]', hedefSonra: '.kontrol-kart', cek: [[360, 'acik']] },

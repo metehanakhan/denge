@@ -5352,3 +5352,17 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .hrc-nokta { fill: var(--mercan); }
 .hrc-nokta.son { stroke: var(--zemin); stroke-width: 2; }
 .g-secili .hrc-nokta { opacity: .45; }
+
+/* Y-03: rozet biçimi türünü anlatır (js/rozet.js ROZET_TURLERI): daire kayıt, altıgen seri, uçları çentikli şerit kilo ve ölçü.
+   Kazanılmamışta dolum kenarda (altıgende dönerek, şeritte soldan sağa); şeritte mezura çizgileri. */
+.rz-seri, .rozet-daire.rz-seri::before { border-radius: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); }
+.rozet-daire.rz-seri { width: 60px; height: 60px; margin: -2px 0; }
+.rz-olcu, .rozet-daire.rz-olcu::before { border-radius: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); }
+.rozet-daire.rz-olcu { width: 80px; height: 42px; margin: 7px 0; background: linear-gradient(90deg, var(--mezura) calc(var(--o) * 1%), rgb(var(--k-orta) / .55) 0); }
+.rozet-daire.rz-olcu::before { inset: 3px 5px; }
+.rozet-oge.kazanildi .rozet-daire.rz-olcu, .rozet-buyuk.rz-olcu { background: repeating-linear-gradient(90deg, var(--mezura-cizgi) 0 1.5px, transparent 1.5px 8px) 16px 100% / calc(100% - 32px) 6px no-repeat, var(--mezura); }
+.rozet-oge.kazanildi .rozet-daire.rz-olcu .ikon { transform: translateY(-2px); }
+.rozet-buyuk.rz-seri { width: 108px; height: 108px; }
+.rozet-buyuk.rz-olcu { width: 148px; height: 80px; margin: 8px 0; }
+.rozet-grup { margin: var(--b-4) 0 var(--b-3); }
+.rozet-grup:first-child { margin-top: 0; }
