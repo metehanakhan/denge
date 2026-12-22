@@ -21,7 +21,7 @@ const { tarifListesi, tarifGorsel } = await import('../js/mebraTarif.js');
 
 const dosyaVar = (yol) => !!yol && existsSync(new URL('../' + yol, import.meta.url));
 // Kalan bekleyenlerin üst sınırı: yalnız aşağı çekilir (bkz. docs/ara-notlar/120-1-gorsel-uyum.md "Bulunamayanlar").
-const BEKLEYEN_SINIRI = 281;
+const BEKLEYEN_SINIRI = 113;
 // 18 Aralık ara durum (arama yarıda bırakıldı): Mebran'da görselsiz tarif ve hafif tarif bekleyeni için tavan; hedef 0.
 const MEBRAN_SINIRI = 3; // 22 Aralık: tarif tabakları (zeytinyağlı kabak, kaşarlı pide, simit tost kaldı)
 const HAFIF_SINIRI = 0; // 22 Aralık: semizotu da görselini aldı (TARIF_TABAK)
