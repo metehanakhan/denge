@@ -54,12 +54,12 @@ for (const G of Gler) {
         for (const k of adimlar) { await t.js(k); await bekle(650); }
         await t.js("await Promise.all([...document.images].filter((i) => !i.complete && i.loading !== 'lazy').map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 1500); })));");
         rapor[ad] = await t.js(olc);
-        await t.goruntu(join(CIKTI, `${ad}-${G}-${tema}.png`));
+        await writeFile(join(CIKTI, `${ad}-${G}-${tema}.png`), await t.goruntu());
         if (tam) {
           // Uzun sayfa: gövde açılıp tek görüntü
           const boy = await t.js("const g = [...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa-govde')].at(-1); g.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); g.querySelectorAll('details').forEach((d) => { d.open = true; }); return Math.min(4200, g.scrollHeight + 90);");
           await t.boyut(G, boy); await bekle(900);
-          await t.goruntu(join(CIKTI, `${ad}-tam-${G}-${tema}.png`));
+          await writeFile(join(CIKTI, `${ad}-tam-${G}-${tema}.png`), await t.goruntu());
           await t.boyut(G, G <= 360 ? 640 : 915);
         }
         if (rapor[ad].tasma || rapor[ad].kirikGorsel.length) { hata++; console.log('  !', ad, G, tema, JSON.stringify(rapor[ad])); }
