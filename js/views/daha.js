@@ -637,29 +637,30 @@ export async function hatirlatmaAc() {
     baslik: 'Hatırlatmalar',
     sinif: 'tam-boy',
     icerik: `
-      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>Bildirimler APK sürümünde</b><p>Tarayıcıda zamanlı bildirim güvenilir değil. Ayarların APK'ya yedekle taşınır.</p></div></div>` : ''}
+      ${!destek ? '<p class="ikincil kucuk ht-apk">Bildirimler yalnız APK sürümünde gelir.</p>' : ''}
       ${destek && d.izin !== 'granted' ? kocKarti({ seviye: 'bilgi', simge: 'hatirlatma', ust: 'Bildirim', baslik: 'Bildirim izni kapalı', kompakt: true, metin: 'Kaydettiğinde Android izin isteyecek.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-bildirim"' }] }) : ''}
       ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
       ${destek && d.kesin === 'denied' ? kocKarti({ seviye: 'bilgi', simge: 'saat', ust: 'Bildirim', baslik: 'Tam zamanlı alarmlar kapalı', kompakt: true, metin: 'Hatırlatmalar birkaç dakika gecikebilir.', eylemler: [{ ad: 'Ayarı aç', attr: 'data-kesin' }] }) : ''}
-      <div class="liste">${HATIRLATMALAR.map((h) => `
-        <div class="hatirlatma-satir">
-          <button class="secenek kutu" data-h="${h.id}" aria-pressed="${ay[h.id].acik}"><span class="isaret"></span><div><b>${h.ad}</b><span>${h.acik}</span></div></button>
-          ${h.id === 'su'
-            ? `<div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
-            : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
+      <div class="ht-liste">${HATIRLATMALAR.map((h) => `
+        <div class="hatirlatma-satir ht-satir" data-ht="${h.id}">
+          <b>${h.ad}</b>
+          ${h.id === 'su' ? '' : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
+          <label class="anahtar-dugme"><input type="checkbox" role="switch" data-h="${h.id}" ${ay[h.id].acik ? 'checked' : ''} aria-label="${h.ad}"><span></span></label>
+          <p class="ht-alt">${h.acik}</p>
+          ${h.id === 'su' ? `<div class="ht-su" data-ht-su ${ay.su.acik ? '' : 'hidden'}><div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div></div>` : ''}
         </div>`).join('')}</div>
-      <p class="ikincil kucuk">Akıllı susturma: o gün yazdığın işin hatırlatması gelmez.</p>
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
+  sayfa.addEventListener('change', (e) => {
+    if (e.target.matches('[data-h="su"]')) sayfa.querySelector('[data-ht-su]').hidden = !e.target.checked;
+  });
   sayfa.addEventListener('click', async (e) => {
-    const h = e.target.closest('[data-h]');
-    if (h) { h.setAttribute('aria-pressed', h.getAttribute('aria-pressed') !== 'true'); return; }
     if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
     if (!e.target.closest('[data-kaydet]')) return;
-    if (saatGecersiz(sayfa)) return; // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
+    if (saatGecersiz(sayfa)) { sayfa.querySelector('[data-ht-su]').hidden &&= !sayfa.querySelector('[data-ht-su] [aria-invalid]'); return; } // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
     const yeni = {};
     for (const x of HATIRLATMALAR) {
-      const acik = sayfa.querySelector(`[data-h="${x.id}"]`).getAttribute('aria-pressed') === 'true';
+      const acik = sayfa.querySelector(`[data-h="${x.id}"]`).checked;
       yeni[x.id] = x.id === 'su'
         ? { acik, bas: saatOku(sayfa.querySelector('[data-su-bas]'), '10:00'), bit: saatOku(sayfa.querySelector('[data-su-bit]'), '20:00'), aralik: +sayfa.querySelector('[data-su-aralik]').value || 2 }
         : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };

@@ -17,13 +17,14 @@ export const HATIRLATMA_VARSAYILAN = {
   su: { acik: false, bas: '10:00', bit: '20:00', aralik: 2 },
 };
 
+// Y-15: ayar ekranında satır başına ad, saat ve anahtar; açıklama tek satır, en çok 40 karakter (tests/hatirlatma.test.mjs)
 export const HATIRLATMALAR = [
-  { id: 'tarti', kod: 1, ad: 'Sabah tartısı', acik: 'Her gün, tuvaletten sonra ve kahvaltıdan önce.' },
-  { id: 'ogle', kod: 2, ad: 'Öğle kaydı', acik: 'Öğle yemeğini yazmayı hatırlat. Öğle zaten yazıldıysa gelmez.' },
-  { id: 'aksam', kod: 3, ad: 'Akşam kaydı ve günü tamamla', acik: 'Gün tamamlandıysa gelmez. Birkaç gün yazmazsan 3. ve 7. günde bir kez hatırlatır.' },
-  { id: 'haftalik', kod: 4, ad: 'Haftalık değerlendirme', acik: 'Programda haftanın özet gününde, sonra her pazartesi.' },
-  { id: 'olcu', kod: 5, ad: 'Ölçü günü', acik: 'Programın ölçü günlerinde, sonra son ölçünden iki hafta sonra.' },
-  { id: 'su', kod: 6, ad: 'Su', acik: 'Gün içinde aralıklarla. Hedefe ulaşınca susar.' },
+  { id: 'tarti', kod: 1, ad: 'Sabah tartısı', acik: 'Tuvaletten sonra, kahvaltıdan önce' },
+  { id: 'ogle', kod: 2, ad: 'Öğle kaydı', acik: 'Öğleyi yazdıysan gelmez' },
+  { id: 'aksam', kod: 3, ad: 'Akşam kaydı', acik: 'Gün tamamlandıysa gelmez' },
+  { id: 'haftalik', kod: 4, ad: 'Haftanın özeti', acik: 'Haftada bir, özet gününde' },
+  { id: 'olcu', kod: 5, ad: 'Ölçü günü', acik: 'Yalnız ölçü günlerinde' },
+  { id: 'su', kod: 6, ad: 'Su', acik: 'Hedefe ulaşınca susar' },
 ];
 
 export function ayarlar(s = store.get()) {

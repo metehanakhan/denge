@@ -5314,3 +5314,15 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sz-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }
 .sz-sira.solma.solma-sol { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 .mn-serit { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); }
+
+/* ==== 1202/hatirlatma ==== */
+/* Y-15: satır başına ad, saat ve anahtar; açıklama altta tek satır */
+.ht-liste { display: grid; }
+.ht-satir { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--b-3); }
+.ht-satir > b { font-weight: 650; color: var(--metin-guclu); }
+.ht-satir > .anahtar-dugme { grid-column: 3; }
+.ht-satir > .anahtar-dugme::before { content: ''; position: absolute; inset: -7px 0; } /* dokunma alanı 44 px */
+.ht-satir > .saat-24 { width: 5em; min-height: var(--dokun); padding: 0; text-align: center; background-image: none; }
+.ht-satir > .ht-alt, .ht-satir > .ht-su, .ht-satir > .saat-ipucu.goster { grid-column: 1 / -1; }
+.ht-satir > .ht-alt { margin: 2px 0 0; font-size: var(--y-12); color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ht-satir > .ht-su { margin-top: var(--b-2); }
