@@ -122,7 +122,7 @@ export function icerikHtml(b, d = {}, { tarih = '' } = {}) {
   return `<section class="urun-icerik" aria-label="Ürün içeriği">
     <h3>Bu üründe neye bakmalı?</h3>
     ${tahminiMi(d) ? `<p class="ui-not ui-tahmin">${tahminNotu(d)}</p>` : ''}
-    <p class="ui-not">${notlar.join(' ')}</p>
+    ${d.dg === 's' ? '' : `<p class="ui-not">${notlar.join(' ')}</p>`}
     ${isikHtml ? `<div class="ui-isiklar" aria-label="100 ${birim} başına">${isikHtml}</div>` : ''}
     ${rozet ? `<div class="ui-rozetler">${rozet}</div>` : ''}
     ${d.nv ? `<p class="ui-satir"><b>İşlenme düzeyi ${d.nv}:</b> ${NOVA[d.nv]}</p>` : ''}
@@ -140,6 +140,9 @@ export async function icerikKur(yer, b) {
   if (!yer.isConnected) return;
   const d = m.DETAY[b.id] || {};
   yer.innerHTML = icerikHtml(b, d, { tarih: m.TARIH });
+  // Üstteki kısa atıf: değer market etiketindense Open Food Facts yazılmaz (kayıt satırında kaynak yok, içerik verisi gelince düzelir)
+  const atif = d.kn === 'market' && yer.closest?.('.sayfa')?.querySelector('[data-por-atif]');
+  if (atif) atif.textContent = `Besin değeri: Türkiye market etiketi${b.foto && (d.gk === 'off' || !d.gk) ? '. Fotoğraf: Open Food Facts katkıcıları, CC BY-SA 3.0' : ''}`;
   yer.addEventListener('click', (e) => {
     const c = e.target.closest('[data-katki]');
     if (!c) return;

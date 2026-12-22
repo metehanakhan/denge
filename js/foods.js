@@ -437,7 +437,7 @@ const TEMEL = [
   { id: "whey-protein", ad: "Whey protein tozu", kat: "Kuruyemiş & Atıştırmalık", k: 380, p: 75, c: 8, f: 5.5, l: 0, s: 300, por: [["1 ölçek", 30]] },
   { id: "pirinc-patlagi", ad: "Pirinç patlağı", kat: "Kuruyemiş & Atıştırmalık", k: 387, p: 8, c: 81, f: 2.8, l: 4, s: 30, por: [["1 adet", 9], ["3 adet", 27]] },
   { id: "patlamis-misir", ad: "Patlamış mısır (yağlı, tuzlu)", kat: "Kuruyemiş & Atıştırmalık", k: 480, p: 8, c: 58, f: 24, l: 10, s: 600, por: [["1 kase", 25], ["1 sinema boyu (orta)", 90]] },
-  { id: "patlamis-misir-sade", ad: "Patlamış mısır (yağsız, sade)", kat: "Kuruyemiş & Atıştırmalık", k: 387, p: 13, c: 64, f: 4.5, l: 14.5, s: 8, por: [["1 kase", 25]] },
+  { id: "patlamis-misir-sade", ad: "Patlamış mısır (yağsız, sade)", kat: "Kuruyemiş & Atıştırmalık", k: 387, p: 13, c: 77.8, f: 4.5, l: 14.5, s: 8, por: [["1 kase", 25]] },
 
   // ---------- Yağ, Sos & Ek ----------
   { id: "zeytinyagi", ad: "Zeytinyağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 2, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13.5]] },
@@ -1328,7 +1328,8 @@ const TATLI3 = [
   TT('soguk-baklava', 'Soğuk baklava (sütlü, fıstıklı)', 'baklava', [['1 dilim', 50], ['1 porsiyon (3 dilim)', 150]], 'soguk baklava sutlu baklava', { k: 330 }),
   TT('cikolatali-baklava', 'Çikolatalı baklava', 'baklava', [['1 dilim', 40], ['1 porsiyon (4 dilim)', 160]], 'cikolatali baklava', { k: 450 }),
   TT('kis-baklavasi', 'Kış baklavası (fıstıklı, kaymaklı)', 'baklava', [['1 dilim', 40], ['1 porsiyon (4 dilim)', 160]], 'kis baklavasi'),
-  TT('cevizli-sucuk', 'Cevizli sucuk (köme)', 'kestane', [['1 dilim (3 cm)', 25], ['1 adet (bütün)', 150]], 'cevizli sucuk kome orcik', { k: 410 }),
+  // Bileşimden: %25 ceviz içi + %75 üzüm/dut pestili (22 Aralık; kestane şekeri tipiyle toplam 100 g'ı aşıyordu)
+  TT('cevizli-sucuk', 'Cevizli sucuk (köme)', 'kestane', [['1 dilim (3 cm)', 25], ['1 adet (bütün)', 150]], 'cevizli sucuk kome orcik', { k: 426, p: 6.8, c: 63.4, f: 17.2, l: 5.4, s: 16, sk: 49 }),
   TT('kaymakli-lokum', 'Kaymaklı lokum (çifte kavrulmuş)', 'lokumFistik', [['1 adet', 15], ['3 adet', 45]], 'kaymakli lokum cifte kavrulmus', { k: 400 }),
   TT('badem-ezmesi', 'Badem ezmesi', 'ezme', [['1 adet', 10], ['3 adet', 30]], 'badem ezmesi marzipan'),
   TT('fistik-ezmesi-tatli', 'Antep fıstığı ezmesi (şekerleme)', 'ezme', [['1 adet', 10], ['3 adet', 30]], 'fistik ezmesi sekerleme antep', { k: 470 }),
@@ -1367,7 +1368,7 @@ const ZINCIR3 = [
   Z('Starbucks', 'tahilli-peynirli-pogaca', 'tahıllı peynirli poğaça', 'pogaca', 90, 'tahilli pogaca', { k: 402, kaynak: SB }),
   Z('Starbucks', 'dereotlu-scone', 'dereotlu scone poğaça', 'pogaca', 95, 'scone dereotu pogaca', { k: 446, kaynak: SB }),
   Z('Starbucks', 'zeytinli-acma', 'zeytinli açma', 'acma', 75, 'zeytinli acma', { k: 371, kaynak: SB }),
-  Z('Starbucks', 'peynirli-simit', 'peynirli simit', 'simit', 120, 'peynirli simit', { k: 445, kaynak: SB }),
+  Z('Starbucks', 'peynirli-simit', 'peynirli simit', 'simit', 120, 'peynirli simit', { k: 445, p: 14.8, c: 45.6, f: 22.6, sk: 5, kaynak: SB }),
   Z('Starbucks', 'misto-cookie', 'Misto cookie (çikolatalı fındıklı)', 'cookie', 90, 'misto cookie findikli', { k: 475, kaynak: SB }),
   Z('Starbucks', 'fit-cookie', 'Dopdolu Fit cookie (kuru meyveli yulaflı)', 'cookie', 70, 'fit cookie yulafli kuru meyveli', { k: 356, kaynak: SB }),
   Z('Starbucks', 'triple-chocolate-cookie', 'Triple Chocolate cookie', 'cookie', 85, 'triple chocolate cookie uc cikolatali', { k: 468, kaynak: SB }),
@@ -1413,7 +1414,7 @@ const ZINCIR3 = [
   Z('Kahve Dünyası', 'findikli-dilim-kek', 'fındıklı dilim kek', 'kek', 90, 'findikli kek', { k: 400 }),
   Z('Kahve Dünyası', 'limonlu-kek', 'limonlu kek (dilim)', 'kek', 90, 'limonlu kek', { k: 413 }),
   Z('Kahve Dünyası', 'havuclu-kek', 'havuçlu kek (dilim)', 'havucluKek', 110, 'havuclu kek carrot', { k: 369 }),
-  Z('Kahve Dünyası', 'elmali-tarcinli-kek', 'elmalı tarçınlı ballı kek', 'kek', 100, 'elmali tarcinli kek', { k: 527 }),
+  Z('Kahve Dünyası', 'elmali-tarcinli-kek', 'elmalı tarçınlı ballı kek', 'kek', 100, 'elmali tarcinli kek'), // menüdeki 527 kcal 100 g kek için olanaksız (makro toplamı 101 g; dilim değeri olmalı): kek ortalaması
   Z('Kahve Dünyası', 'truf-cikolatali-pasta', 'trüf çikolatalı pasta (dilim)', 'pastaCik', 130, 'truf cikolatali pasta', { k: 481 }),
   Z('Kahve Dünyası', 'karamelli-cikolatali-pasta', 'karamelli çikolatalı pasta (dilim)', 'pastaCik', 130, 'karamelli cikolatali pasta', { k: 346 }),
   Z('Kahve Dünyası', 'imza-pasta', 'Kahve Dünyası pastası (dilim)', 'pastaCik', 130, 'kahve dunyasi pastasi', { k: 401 }),

@@ -2743,7 +2743,7 @@
    "nutriscore": null,
    "palmYagi": "hayır",
    "tatlandirici": null,
-   "vegan": true,
+   "vegan": null,
    "vejetaryen": true,
    "glutensiz": true,
    "uretici": null,
@@ -73149,7 +73149,8 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": null,
-   "dogrulama": "gonullu"
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "Etiketteki değerler birbirini tutmuyor"
   },
   {
    "barkod": "8683347035083",
@@ -73206,8 +73207,8 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": null,
-   "dogrulama": "iki-kaynak",
-   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "Etiketteki değerler birbirini tutmuyor",
    "dogrulamaKaynak": "https://www.migros.com.tr/wefood-zeytin-kekik-kraker-40-g-p-4ceaf8"
   },
   {
@@ -111345,7 +111346,8 @@
    "mensei": "Hindistan, Vietnam",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": null,
-   "dogrulama": "gonullu"
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "Etiketteki değerler birbirini tutmuyor"
   },
   {
    "barkod": null,

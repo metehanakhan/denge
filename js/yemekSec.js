@@ -7,6 +7,7 @@ import { ramazanOgunu } from './mod.js';
 
 const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
 import { besinDeger, yogunluk, tuzlu } from './calc.js';
+import { kaynakNotu } from './besinKaynak.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum, azHareket } from './ui.js';
 import { elOlculeri, EL, EL_SVG } from './ayristir.js';
 import { eklenti } from './surum.js';
@@ -101,6 +102,9 @@ export const OFF_ATIF = 'Fotoğraf ve besin değeri: Open Food Facts katkıcıla
 export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODbL';
 // Kafe zinciri ürünleri (yk): zincirin yayımlanmış tablosu yok, değerler benzer tariflerin ortalaması
 export const YAKLASIK_NOT = 'Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması';
+
+// Temel besinin kaynağı (22 Aralık besin denetimi): Türkiye etiketi, Türk çalışması, yabancı tablo ya da tahmin. Kullanıcının kendi besininde yok.
+const kaynakSatiri = (b) => (FOODS.includes(b) ? `<p class="por-atif" data-besin-kaynak>${esc(kaynakNotu(b.id))}</p>` : '');
 
 // Sık yediklerin (17 Aralık, kategori gezinmesi): son 30 günde en az iki kez yazılan yemekler, çoktan aza
 export function sikYenenler(gunler, bugun, n = 12) {
@@ -624,7 +628,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       </div>
       <div class="por-makro" data-por-makro></div>
       <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
-      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif">${besin.foto ? OFF_ATIF : OFF_ATIF_VERI}</p>` : ''}
+      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif" data-por-atif>${besin.foto ? OFF_ATIF : OFF_ATIF_VERI}</p>` : kaynakSatiri(besin)}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}
       <div class="alan por-miktar"><span class="etiket" data-miktar-etiket>Miktar</span>

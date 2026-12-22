@@ -5,6 +5,7 @@
 import { FOODS } from './foods.js';
 import { store, gun, uid, OGUNLER, saatEk, ogunYonelme } from './store.js';
 import { besinDeger } from './calc.js';
+import { kaynakNotu } from './besinKaynak.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
 import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi } from './yemekGorsel.js';
@@ -144,7 +145,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       <div class="ba-kutu"><span class="deger">${ondalik(d.p)} g</span><span class="etiket"><i style="background:var(--protein)"></i>protein</span></div>
       <div class="ba-kutu"><span class="deger">${ondalik(d.c)} g</span><span class="etiket" title="karbonhidrat"><i style="background:var(--karb)"></i>karb.</span></div>
       <div class="ba-kutu"><span class="deger">${ondalik(d.f)} g</span><span class="etiket"><i style="background:var(--yag)"></i>yağ</span></div>
-      <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : ''}</p>`;
+      <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : `. ${kaynakNotu(besin.id)}`}</p>`;
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;
