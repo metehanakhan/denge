@@ -5337,7 +5337,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .ps-kutu > .yigin { padding: var(--b-2) 0 var(--b-3); }
 .ps-hata { margin: 0; font-size: var(--y-14); font-weight: 600; color: var(--uyari); }
 /* Y-18: Hakkında › Hesap kaynakları (katlanır liste) */
-.hk-kaynak ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.hk-kaynak li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--b-2); padding: var(--b-2) 0; font-size: var(--y-12); line-height: 1.4; border-top: 1px solid rgb(var(--k-cizgi) / .45); }
+.hk-kaynak ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--b-3); }
+.hk-kaynak li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding: var(--b-2) 0; font-size: var(--y-12); line-height: 1.4; border-top: 1px solid rgb(var(--k-cizgi) / .45); }
 .hk-kaynak li b { font-weight: 650; color: var(--metin-guclu); }
 .hk-kaynak li span { color: var(--metin-2); }

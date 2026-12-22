@@ -667,8 +667,8 @@ export async function hatirlatmaAc() {
           ${h.id === 'su' ? `<div class="ht-su" data-ht-su ${ay.su.acik ? '' : 'hidden'}><div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div></div>` : ''}
         </div>`).join('')}
         <div class="hatirlatma-satir ht-satir">
-          <b class="ht-genis">Saatleri kayıtlarımdan öğren</b>
-          <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Saatleri kayıtlarımdan öğren"><span></span></label>
+          <b class="ht-genis">Kayıtlarımdan öğren</b>
+          <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Kayıtlarımdan öğren"><span></span></label>
           <p class="ht-alt">Öğle ve akşam, yazdığın saate göre</p>
         </div></div>
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
