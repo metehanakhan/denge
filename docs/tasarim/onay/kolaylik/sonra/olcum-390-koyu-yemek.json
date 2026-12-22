@@ -1,0 +1,936 @@
+{
+ "yemek-1-arti": {
+  "kelime": 44,
+  "boy": 592,
+  "gorunen": 592,
+  "tasma": false,
+  "dugme": 12,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-2-secici": {
+  "kelime": 338,
+  "boy": 2070,
+  "gorunen": 781,
+  "tasma": false,
+  "dugme": 74,
+  "kucuk": [
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk göğsü, Mercimek çorbası",
+   "Tavuk şiş dürüm, Süzme yoğurt",
+   "Zeytinyağlı pırasa, Süzme yoğurt",
+   "Etli taze fasulye, Bulgur pilavı",
+   "Izgara köfte, Zeytinyağlı taze fasulye",
+   "Nohutlu tavuklu pilav, Yoğurt",
+   "Yeşil mercimek yemeği, Bulgur pilavı",
+   "Gözleme, Mercimek çorbası",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-2-secici-tam": {
+  "kelime": 338,
+  "boy": 2070,
+  "gorunen": 781,
+  "tasma": false,
+  "dugme": 74,
+  "kucuk": [
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk göğsü, Mercimek çorbası",
+   "Tavuk şiş dürüm, Süzme yoğurt",
+   "Zeytinyağlı pırasa, Süzme yoğurt",
+   "Etli taze fasulye, Bulgur pilavı",
+   "Izgara köfte, Zeytinyağlı taze fasulye",
+   "Nohutlu tavuklu pilav, Yoğurt",
+   "Yeşil mercimek yemeği, Bulgur pilavı",
+   "Gözleme, Mercimek çorbası",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-3-arama": {
+  "kelime": 592,
+  "boy": 5982,
+  "gorunen": 781,
+  "tasma": false,
+  "dugme": 157,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 porsiyon (80 g), City Farm",
+   "Yummate Nacho Peynir Mercimek Cipsi",
+   "Yummate Taco Baharatlı Mercimek Cipsi",
+   "1 porsiyon (80 g), Duru Bulgur",
+   "1 porsiyon (80 g), Muharrem Pehlivanoğlu",
+   "1 porsiyon (80 g), Anadolu Lezzetleri",
+   "Vegeat's Fırınlanmış Sebzeli Mercimek Cipsi",
+   "Mantı-ye Ye Yeşil Mercimekli Vegan Mantı",
+   "1 porsiyon (80 g), Mantı-ye"
+  ]
+ },
+ "yemek-3b-miktarli-arama": {
+  "kelime": 47,
+  "boy": 665,
+  "gorunen": 665,
+  "tasma": false,
+  "dugme": 58,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "kcal",
+    "px": 8.8
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-3c-miktarli-eklendi": {
+  "kelime": 328,
+  "boy": 2322,
+  "gorunen": 781,
+  "tasma": false,
+  "dugme": 78,
+  "kucuk": [
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk göğsü, Mercimek çorbası",
+   "Tavuk şiş dürüm, Süzme yoğurt",
+   "Zeytinyağlı pırasa, Süzme yoğurt",
+   "Etli taze fasulye, Bulgur pilavı",
+   "Izgara köfte, Zeytinyağlı taze fasulye",
+   "Nohutlu tavuklu pilav, Yoğurt",
+   "Yeşil mercimek yemeği, Bulgur pilavı",
+   "Gözleme, Mercimek çorbası",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-4-ayrinti": {
+  "kelime": 158,
+  "boy": 1317,
+  "gorunen": 687,
+  "tasma": false,
+  "dugme": 13,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 9.3
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-5-bulunamadi": {
+  "kelime": 30,
+  "boy": 655,
+  "gorunen": 655,
+  "tasma": false,
+  "dugme": 58,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-6-tek-satir": {
+  "kelime": 347,
+  "boy": 2791,
+  "gorunen": 781,
+  "tasma": false,
+  "dugme": 87,
+  "kucuk": [
+   {
+    "ad": "Miktar <input.girdi.mini>",
+    "w": 58,
+    "h": 39
+   },
+   {
+    "ad": "Porsiyon <select.girdi.mini.por>",
+    "w": 120,
+    "h": 38
+   },
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk şiş, Izgara/közlenmiş sebze",
+   "Fırında tavuk göğsü, Bulgur pilavı",
+   "Fırında tavuk patates, Mevsim salata",
+   "Kuru fasulye yemeği, Pirinç pilavı",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-7-porsiyon": {
+  "kelime": 60,
+  "boy": 822,
+  "gorunen": 702,
+  "tasma": false,
+  "dugme": 14,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 9.3
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-8-hizli-kalori": {
+  "kelime": 30,
+  "boy": 535,
+  "gorunen": 535,
+  "tasma": false,
+  "dugme": 10,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-9-duzenle": {
+  "kelime": 77,
+  "boy": 836,
+  "gorunen": 702,
+  "tasma": false,
+  "dugme": 13,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 9.3
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-10-ogun-menusu": {
+  "kelime": 25,
+  "boy": 364,
+  "gorunen": 364,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-11-menuler": {
+  "kelime": 427,
+  "boy": 5449,
+  "gorunen": 705,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Kahvaltı",
+    "px": 11
+   },
+   {
+    "t": "Öğle",
+    "px": 11
+   },
+   {
+    "t": "Akşam",
+    "px": 11
+   },
+   {
+    "t": "Ara öğün",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti": {
+  "kelime": 24,
+  "boy": 298,
+  "gorunen": 298,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti-hatali": {
+  "kelime": 32,
+  "boy": 325,
+  "gorunen": 325,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti-sonra": {
+  "kelime": 111,
+  "boy": 2028,
+  "gorunen": 844,
+  "tasma": false,
+  "dugme": 65,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 195,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 195,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 208 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 60 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti-uzak": {
+  "kelime": 34,
+  "boy": 345,
+  "gorunen": 345,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-hareket": {
+  "kelime": 34,
+  "boy": 534,
+  "gorunen": 534,
+  "tasma": false,
+  "dugme": 27,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-adim": {
+  "kelime": 14,
+  "boy": 293,
+  "gorunen": 293,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-su-ayar": {
+  "kelime": 24,
+  "boy": 289,
+  "gorunen": 289,
+  "tasma": false,
+  "dugme": 7,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-su-sonra": {
+  "kelime": 112,
+  "boy": 2028,
+  "gorunen": 844,
+  "tasma": false,
+  "dugme": 65,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 195,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 195,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 208 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 60 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-takvim": {
+  "kelime": 36,
+  "boy": 432,
+  "gorunen": 432,
+  "tasma": false,
+  "dugme": 35,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-olcu": {
+  "kelime": 63,
+  "boy": 863,
+  "gorunen": 844,
+  "tasma": false,
+  "dugme": 8,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "cm",
+    "px": 10.5
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tansiyon": {
+  "kelime": 141,
+  "boy": 1001,
+  "gorunen": 703,
+  "tasma": false,
+  "dugme": 14,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Normal",
+    "px": 11
+   },
+   {
+    "t": "Yüksek normal",
+    "px": 11
+   },
+   {
+    "t": "1. evre",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-uyku": {
+  "kelime": 239,
+  "boy": 790,
+  "gorunen": 702,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-nabiz": {
+  "kelime": 95,
+  "boy": 814,
+  "gorunen": 702,
+  "tasma": false,
+  "dugme": 11,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Normal",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ }
+}

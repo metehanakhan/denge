@@ -1,0 +1,2338 @@
+{
+ "ekran-bugun-yeni": {
+  "kelime": 110,
+  "boy": 2106,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 69,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 218 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 63 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-bugun-yeni-tam": {
+  "kelime": 115,
+  "boy": 2106,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 69,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "Yeni rozet: İlk tam gün. Sormak için dokun <button.mb-ipucu.gor>",
+    "w": 162,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 218 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 63 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ogunler-yeni": {
+  "kelime": 146,
+  "boy": 2514,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 39,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Protein",
+    "px": 11
+   },
+   {
+    "t": "Karbonhidrat",
+    "px": 11
+   },
+   {
+    "t": "Yağ",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.3
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ogunler-yeni-tam": {
+  "kelime": 146,
+  "boy": 2514,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 39,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Protein",
+    "px": 11
+   },
+   {
+    "t": "Karbonhidrat",
+    "px": 11
+   },
+   {
+    "t": "Yağ",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.3
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-yeni": {
+  "kelime": 75,
+  "boy": 1511,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-yeni-tam": {
+  "kelime": 75,
+  "boy": 1511,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-vucut-yeni": {
+  "kelime": 129,
+  "boy": 1662,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 41,
+  "kucuk": [
+   {
+    "ad": "Bel: 124 santimetre <g>",
+    "w": 120,
+    "h": 34
+   },
+   {
+    "ad": "Kalça: ölçü yok, eklemek için dokun <g>",
+    "w": 114,
+    "h": 34
+   },
+   {
+    "ad": "Boyun: 44,5 santimetre <g>",
+    "w": 141,
+    "h": 34
+   },
+   {
+    "ad": "Karın: ölçü yok, eklemek için dokun <g>",
+    "w": 119,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-vucut-yeni-tam": {
+  "kelime": 129,
+  "boy": 1662,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 41,
+  "kucuk": [
+   {
+    "ad": "Bel: 124 santimetre <g>",
+    "w": 120,
+    "h": 34
+   },
+   {
+    "ad": "Kalça: ölçü yok, eklemek için dokun <g>",
+    "w": 114,
+    "h": 34
+   },
+   {
+    "ad": "Boyun: 44,5 santimetre <g>",
+    "w": 141,
+    "h": 34
+   },
+   {
+    "ad": "Karın: ölçü yok, eklemek için dokun <g>",
+    "w": 119,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-daha-yeni": {
+  "kelime": 176,
+  "boy": 3368,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 57,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "yolun",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-daha-yeni-tam": {
+  "kelime": 176,
+  "boy": 3368,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 57,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "yolun",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-bugun-demo": {
+  "kelime": 103,
+  "boy": 2065,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 64,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 208 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 60 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-bugun-demo-tam": {
+  "kelime": 108,
+  "boy": 2065,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 64,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "Trend çizgin 5 kg indi. Sormak için dokun <button.mb-ipucu>",
+    "w": 157,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 208 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 60 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ogunler-demo": {
+  "kelime": 177,
+  "boy": 2617,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 49,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Protein",
+    "px": 11
+   },
+   {
+    "t": "Karbonhidrat",
+    "px": 11
+   },
+   {
+    "t": "Yağ",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.3
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ogunler-demo-tam": {
+  "kelime": 177,
+  "boy": 2617,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 49,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Protein",
+    "px": 11
+   },
+   {
+    "t": "Karbonhidrat",
+    "px": 11
+   },
+   {
+    "t": "Yağ",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.3
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-demo": {
+  "kelime": 83,
+  "boy": 1666,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 25,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Çar",
+    "px": 11
+   },
+   {
+    "t": "Per",
+    "px": 11
+   },
+   {
+    "t": "Cum",
+    "px": 11
+   },
+   {
+    "t": "Cmt",
+    "px": 11
+   },
+   {
+    "t": "Paz",
+    "px": 11
+   },
+   {
+    "t": "Pzt",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-demo-tam": {
+  "kelime": 83,
+  "boy": 1666,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 25,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Çar",
+    "px": 11
+   },
+   {
+    "t": "Per",
+    "px": 11
+   },
+   {
+    "t": "Cum",
+    "px": 11
+   },
+   {
+    "t": "Cmt",
+    "px": 11
+   },
+   {
+    "t": "Paz",
+    "px": 11
+   },
+   {
+    "t": "Pzt",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-vucut-demo": {
+  "kelime": 179,
+  "boy": 1764,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 40,
+  "kucuk": [
+   {
+    "ad": "Bel: 118,5 santimetre, ilk ölçüden −5,5 <g>",
+    "w": 121,
+    "h": 34
+   },
+   {
+    "ad": "Kalça: 123 santimetre, ilk ölçüden −3 <g>",
+    "w": 115,
+    "h": 34
+   },
+   {
+    "ad": "Boyun: 43 santimetre, ilk ölçüden −1,5 <g>",
+    "w": 141,
+    "h": 34
+   },
+   {
+    "ad": "Karın: 122 santimetre, ilk ölçüden −6 <g>",
+    "w": 120,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "cm",
+    "px": 10.5
+   },
+   {
+    "t": "cm",
+    "px": 10.2
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-vucut-demo-tam": {
+  "kelime": 177,
+  "boy": 1764,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 40,
+  "kucuk": [
+   {
+    "ad": "Bel: 118,5 santimetre, ilk ölçüden −5,5 <g>",
+    "w": 121,
+    "h": 34
+   },
+   {
+    "ad": "Kalça: 123 santimetre, ilk ölçüden −3 <g>",
+    "w": 115,
+    "h": 34
+   },
+   {
+    "ad": "Boyun: 43 santimetre, ilk ölçüden −1,5 <g>",
+    "w": 141,
+    "h": 34
+   },
+   {
+    "ad": "Karın: 122 santimetre, ilk ölçüden −6 <g>",
+    "w": 120,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "cm",
+    "px": 10.5
+   },
+   {
+    "t": "cm",
+    "px": 10.2
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-daha-demo": {
+  "kelime": 170,
+  "boy": 3368,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 57,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "yolun",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-daha-demo-tam": {
+  "kelime": 170,
+  "boy": 3368,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 57,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "yolun",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-kilo-demo-tam": {
+  "kelime": 189,
+  "boy": 1667,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 39,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-beslenme-demo-tam": {
+  "kelime": 151,
+  "boy": 2162,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 20,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ekran-ilerleme-vucut-demo-tam": {
+  "kelime": 170,
+  "boy": 1874,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 43,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-1-arti": {
+  "kelime": 44,
+  "boy": 544,
+  "gorunen": 514,
+  "tasma": false,
+  "dugme": 12,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-2-secici": {
+  "kelime": 338,
+  "boy": 2107,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 74,
+  "kucuk": [
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk göğsü, Mercimek çorbası",
+   "Tavuk göğsü, Bulgur pilavı",
+   "Bulgur pilavı, Tavuk göğsü",
+   "Tavuk sote, Bulgur pilavı",
+   "Tavuk şiş dürüm, Süzme yoğurt",
+   "Zeytinyağlı pırasa, Süzme yoğurt",
+   "Etli taze fasulye, Bulgur pilavı",
+   "Izgara köfte, Zeytinyağlı taze fasulye",
+   "Nohutlu tavuklu pilav, Yoğurt",
+   "Yeşil mercimek yemeği, Bulgur pilavı",
+   "Gözleme, Mercimek çorbası",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-2-secici-tam": {
+  "kelime": 338,
+  "boy": 2107,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 74,
+  "kucuk": [
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk göğsü, Mercimek çorbası",
+   "Tavuk göğsü, Bulgur pilavı",
+   "Bulgur pilavı, Tavuk göğsü",
+   "Tavuk sote, Bulgur pilavı",
+   "Tavuk şiş dürüm, Süzme yoğurt",
+   "Zeytinyağlı pırasa, Süzme yoğurt",
+   "Etli taze fasulye, Bulgur pilavı",
+   "Izgara köfte, Zeytinyağlı taze fasulye",
+   "Nohutlu tavuklu pilav, Yoğurt",
+   "Yeşil mercimek yemeği, Bulgur pilavı",
+   "Gözleme, Mercimek çorbası",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-3-arama": {
+  "kelime": 592,
+  "boy": 6059,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 157,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 porsiyon (80 g), Tat",
+   "1 porsiyon (80 g), Reis",
+   "1 porsiyon (80 g), Yayla",
+   "1 porsiyon (80 g), Noba",
+   "1 porsiyon (80 g), Doyum",
+   "1 porsiyon (80 g), City Farm",
+   "1 porsiyon (80 g), Migros",
+   "100 g, Anadolu Mutfağı",
+   "1 porsiyon (80 g), Hasata",
+   "1 porsiyon (80 g), M Life",
+   "Yummate Nacho Peynir Mercimek Cipsi",
+   "1 paket (80 g), Yummate",
+   "1 paket (50 g), Yummate",
+   "Yummate Taco Baharatlı Mercimek Cipsi",
+   "1 porsiyon (80 g), Duru Bulgur",
+   "1 porsiyon (80 g), Muharrem Pehlivanoğlu",
+   "1 porsiyon (100 g), Yayla",
+   "1 porsiyon (80 g), Anadolu Lezzetleri",
+   "Vegeat's Fırınlanmış Sebzeli Mercimek Cipsi",
+   "1 paket (50 g), Vegeat's",
+   "1 porsiyon (125 g), Yayla",
+   "Mantı-ye Ye Yeşil Mercimekli Vegan Mantı",
+   "1 porsiyon (80 g), Mantı-ye"
+  ]
+ },
+ "yemek-3b-miktarli-arama": {
+  "kelime": 47,
+  "boy": 665,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 58,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "kcal",
+    "px": 8.8
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-3c-miktarli-eklendi": {
+  "kelime": 328,
+  "boy": 2359,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 78,
+  "kucuk": [
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Tavuk göğsü, Mercimek çorbası",
+   "Tavuk göğsü, Bulgur pilavı",
+   "Bulgur pilavı, Tavuk göğsü",
+   "Tavuk sote, Bulgur pilavı",
+   "Tavuk şiş dürüm, Süzme yoğurt",
+   "Zeytinyağlı pırasa, Süzme yoğurt",
+   "Etli taze fasulye, Bulgur pilavı",
+   "Izgara köfte, Zeytinyağlı taze fasulye",
+   "Nohutlu tavuklu pilav, Yoğurt",
+   "Yeşil mercimek yemeği, Bulgur pilavı",
+   "Gözleme, Mercimek çorbası",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-4-ayrinti": {
+  "kelime": 158,
+  "boy": 1317,
+  "gorunen": 500,
+  "tasma": false,
+  "dugme": 13,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 9.3
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-5-bulunamadi": {
+  "kelime": 30,
+  "boy": 655,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 58,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-6-tek-satir": {
+  "kelime": 347,
+  "boy": 2828,
+  "gorunen": 577,
+  "tasma": false,
+  "dugme": 87,
+  "kucuk": [
+   {
+    "ad": "Miktar <input.girdi.mini>",
+    "w": 58,
+    "h": 39
+   },
+   {
+    "ad": "Porsiyon <select.girdi.mini.por>",
+    "w": 90,
+    "h": 38
+   },
+   {
+    "ad": "Süzgeç ölçütleri <button.sz-bilgi>",
+    "w": 28,
+    "h": 28
+   }
+  ],
+  "yazi": [
+   {
+    "t": "218",
+    "px": 11
+   },
+   {
+    "t": "61",
+    "px": 11
+   },
+   {
+    "t": "79",
+    "px": 11
+   },
+   {
+    "t": "33",
+    "px": 11
+   },
+   {
+    "t": "262",
+    "px": 11
+   },
+   {
+    "t": "346",
+    "px": 11
+   },
+   {
+    "t": "120",
+    "px": 11
+   },
+   {
+    "t": "122",
+    "px": 11
+   },
+   {
+    "t": "55",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "kcal",
+    "px": 9.9
+   }
+  ],
+  "kontrast": [],
+  "kesik": [
+   "1 adet (orta), 78 kcal",
+   "Levrek, Ezogelin çorbası",
+   "Tavuk şiş, Izgara/közlenmiş sebze",
+   "Fırında tavuk göğsü, Bulgur pilavı",
+   "Izgara köfte, Fırında sebze",
+   "Ispanak yemeği, Barbunya",
+   "Fırında tavuk patates, Mevsim salata",
+   "Kuru fasulye yemeği, Pirinç pilavı",
+   "Etli yaprak sarma, Baklava",
+   "Beyaz peynir (az yağlı / light)"
+  ]
+ },
+ "yemek-7-porsiyon": {
+  "kelime": 60,
+  "boy": 822,
+  "gorunen": 515,
+  "tasma": false,
+  "dugme": 14,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 9.3
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-8-hizli-kalori": {
+  "kelime": 30,
+  "boy": 535,
+  "gorunen": 514,
+  "tasma": false,
+  "dugme": 10,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-9-duzenle": {
+  "kelime": 77,
+  "boy": 836,
+  "gorunen": 515,
+  "tasma": false,
+  "dugme": 13,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "g",
+    "px": 9.3
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-10-ogun-menusu": {
+  "kelime": 25,
+  "boy": 364,
+  "gorunen": 364,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yemek-11-menuler": {
+  "kelime": 427,
+  "boy": 5209,
+  "gorunen": 517,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Kahvaltı",
+    "px": 11
+   },
+   {
+    "t": "Öğle",
+    "px": 11
+   },
+   {
+    "t": "Akşam",
+    "px": 11
+   },
+   {
+    "t": "Ara öğün",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti": {
+  "kelime": 24,
+  "boy": 298,
+  "gorunen": 298,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti-hatali": {
+  "kelime": 32,
+  "boy": 345,
+  "gorunen": 345,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti-sonra": {
+  "kelime": 113,
+  "boy": 2065,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 65,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "Trend çizgin 5 kg indi. Sormak için dokun <button.mb-ipucu.gor>",
+    "w": 157,
+    "h": 34
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 208 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 60 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tarti-uzak": {
+  "kelime": 34,
+  "boy": 345,
+  "gorunen": 345,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-hareket": {
+  "kelime": 34,
+  "boy": 534,
+  "gorunen": 514,
+  "tasma": false,
+  "dugme": 27,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-adim": {
+  "kelime": 14,
+  "boy": 293,
+  "gorunen": 293,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-su-ayar": {
+  "kelime": 24,
+  "boy": 307,
+  "gorunen": 307,
+  "tasma": false,
+  "dugme": 7,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-su-sonra": {
+  "kelime": 109,
+  "boy": 2065,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 65,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 15,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 165,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.yarim.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 28,
+    "h": 44
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 208 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 60 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-takvim": {
+  "kelime": 36,
+  "boy": 410,
+  "gorunen": 410,
+  "tasma": false,
+  "dugme": 35,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-olcu": {
+  "kelime": 63,
+  "boy": 863,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 8,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "cm",
+    "px": 10.5
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-tansiyon": {
+  "kelime": 141,
+  "boy": 1034,
+  "gorunen": 516,
+  "tasma": false,
+  "dugme": 14,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Normal",
+    "px": 11
+   },
+   {
+    "t": "Yüksek normal",
+    "px": 11
+   },
+   {
+    "t": "1. evre",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-uyku": {
+  "kelime": 239,
+  "boy": 807,
+  "gorunen": 515,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "kayit-nabiz": {
+  "kelime": 95,
+  "boy": 814,
+  "gorunen": 515,
+  "tasma": false,
+  "dugme": 11,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Normal",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ }
+}
