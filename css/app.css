@@ -5823,6 +5823,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-boy .ct-deger small { position: absolute; left: 6px; top: 100%; margin: 0; } .kurulum.k-boy .ct-elle { justify-self: start; margin: 190px 0 0; }
 .k-boy .ct-pencere { height: 400px; background-size: 66px 100%; border-radius: 4px; } .k-boy .ct-serit { margin: 200px 0; } .kurulum.k-boy .ct-dikey .ct-pencere { background-size: 66px 100%; }
 .k-boy .ct-rakam { left: 82px; font-size: 1rem; } .kurulum.k-boy .ct-dikey .ct-imlec { left: -26px; width: 100px; }
+:root[data-tema="acik"] .k-boy .ct-sar { filter: drop-shadow(0 12px 14px rgb(20 40 30 / .18)); }
 /* Hız: her kartta o hızın mezurası; açıklama kendi yüzeyinde */
 .k-hiz .hz { margin-block: auto; padding-top: 12px; }
 .k-hiz .hz-kart { min-height: 188px; padding: 24px 6px 18px; gap: 6px; } .k-hiz .hz-kg { font-size: 2rem; margin-top: 8px; } .k-hiz .hz-ad { font-size: 1rem; }
@@ -5836,6 +5837,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .kh { position: relative; width: min(72vw, 38vh, 300px); aspect-ratio: 1; display: grid; place-items: center; }
 .kh svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 20px rgb(0 0 0 / .34)); }
 .kh .k-soru { width: 58%; text-align: center; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
+.k-adimlar .k-tik { flex: none; }
 .kh-ray { fill: none; stroke: rgb(var(--k-metin) / .09); stroke-width: 44; } .kh-ac { stroke-dasharray: 100; animation: krs-serit 2000ms cubic-bezier(.4, .1, .4, 1) both; }
 /* Plan: beklenen yol kendi kartında */
 .k-plan .k-proj { padding: 18px 14px 14px; border-radius: 24px; background: var(--kart-zemin); background-image: var(--krs-kart); box-shadow: var(--krs-golge); }
@@ -5846,7 +5848,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
   .k-adkart { height: 124px; }
   .k-yas .ct-sar { border-radius: 34px; } .kurulum.k-yas .ct-cark .ct-pencere { height: 208px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 30%, transparent 31.5%, transparent 68.5%, #000 70%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 30%, transparent 31.5%, transparent 68.5%, #000 70%, #000 86%, transparent); } .kurulum.k-yas .ct-cark .ct-serit { margin-block: 78px; } .kurulum.k-yas .ct-deger b { font-size: 2.75rem; }
   .kurulum.k-boy .ct-dikey .ct-pencere { height: 280px; } .kurulum.k-boy .ct-dikey .ct-serit { margin-block: 140px; } .kurulum.k-boy .ct-deger b { font-size: 4rem; } .kurulum.k-boy .ct-elle { margin-top: 170px; }
-  .k-hiz .hz-kart { min-height: 160px; padding-top: 20px; } .k-plan .k-proj { padding: 10px 12px; }
+  .k-hiz .hz-kart { min-height: 160px; padding-top: 20px; } .k-plan .k-proj { margin-top: 12px; padding: 4px 12px 8px; } .k-plan .k-uclu { margin-top: 12px; }
   .k-cinsiyet .k-iki { margin-top: 16px; gap: 10px; }
   .k-kilo .ct-deger { width: 236px; height: 150px; border-radius: 38px; } .k-kilo .ct-deger::before { inset: 12px 12px auto; height: 78px; border-radius: 26px; } .k-kilo .ct-deger::after { bottom: 10px; height: 40px; }
   .kurulum.k-kilo .ct-deger b { font-size: 3.25rem; line-height: 102px; } .k-kilo .ct-sar { margin-top: 18px; }
