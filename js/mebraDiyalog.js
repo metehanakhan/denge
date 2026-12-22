@@ -477,7 +477,6 @@ export function karar(metin, s, b, sec) {
     if (kayitsal && dv?.p > 0.3 && !baskasi(n) && !NEDEN_YAZ.test(n) && !/(^| )(ekle|yaz|kaydet|gir|sil|duzelt|degistir|guncelle|cikar|iptal|isle)[a-z]{0,4}( |$)/.test(n) && (!/(yedim|ictim|yurudum|kostum|uyudum)/.test(n) || /(^| )(ama|gibi oldu|pisman|keske|niye|neden|durdum|birak|kald|azalt|dayan|hic|sadece|yetm|kesm|sonra yine|karnim|haftadir|aydir|gundur)/.test(n))) { komut = false; kayitsal = false; }
     // Alışkanlığını anlatan cümle ("günde 6 bin adım falan", "genelde 1 litre su içiyorum") bugüne kayıt değildir
     if (aliskanlikSoz(n)) { komut = false; kayitsal = false; }
-    if (globalThis.IZ) console.log({ komut, kayitsal, kusku, konuVar, guvenliMi });
     const g = guvenliMi ? gunluk(metin, n, s, b, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), X: sec.X, tah: tm.slice(0, 3), genis: tm, ic, kusku: kusku > KUSKU && !krizDegil(n), komut, akista: !!(b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis) }) : null;
     if (g?.yanlis && !ic && !komut) return { sonuc: yanlisAnlama(s, b, sec.X) };
     if (g?.devret && !ic) return g;

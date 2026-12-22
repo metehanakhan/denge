@@ -47,9 +47,11 @@ const dizgeler = (kaynak) => {
 const EMOJI = /\p{Emoji_Presentation}/u;
 // İstisna: koç kartının yaptık kutusunda değişim oku ("Günlük hedefin 2.020 → 2.140 kcal", UYARI_KARTLARI, onaylı)
 const DEGISIM_OKU = /^`Günlük hedefin \$\{[^}]+\} → \$\{[^}]+\} kcal`$/;
+// İstisna: Mebran'ın takılmaları (kullanıcı isteği, 22 Aralık: arada gülücük); gülücük yalnız bu dosyalarda, → onlarda da yok
+const GULUCUK = /mebra(Espri|Saat|Gunluk)\.js$/;
 test('tasarım: kullanıcı metinlerinde → ve emoji yok', () => {
   const kotu = [];
-  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if ((d.includes('→') && !DEGISIM_OKU.test(d)) || EMOJI.test(d)) kotu.push(`${f}: ${d.slice(0, 70)}`);
+  for (const f of jsDosyalari()) for (const d of dizgeler(oku(f))) if ((d.includes('→') && !DEGISIM_OKU.test(d)) || (EMOJI.test(d) && !GULUCUK.test(f))) kotu.push(`${f}: ${d.slice(0, 70)}`);
   assert.deepEqual(kotu, []);
 });
 
