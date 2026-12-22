@@ -24,6 +24,8 @@ Yaptıkları:
   - ana ekran widget'ları (120/widget): native/android/widget/ altındaki Java ve res dosyaları projeye kopyalanır
     (paket adı capacitor.config.json'dan), manifeste beş AppWidgetProvider ve dışa kapalı eylem alıcısı eklenir,
     KiloaWidget eklentisi MainActivity'de kaydedilir. Web köprüsü js/widgetKopru.js (yalnız APK). Tasarım: docs/tasarim/WIDGET.md
+  - telefonun kendi adım sayacı (js/telefonAdim.js): native/android/adim/TelefonAdimPlugin.java, play-services-fitness
+    (Recording API, hesap gerekmez) ve ACTIVITY_RECOGNITION izni; izin yalnız kullanıcı "Telefonum saysın" deyince istenir
 Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
 """
 import argparse, json, os, re, shutil, sys
@@ -57,6 +59,8 @@ KULLANILAN_IZINLER = [
     'android.permission.health.WRITE_NUTRITION',
     # Z1a sesle yazma (@capgo/capacitor-speech-recognition 8.6.0); izin yalnız mikrofona ilk dokunuşta istenir
     'android.permission.RECORD_AUDIO',
+    # Telefonun kendi adım sayacı (TelefonAdimPlugin)
+    'android.permission.ACTIVITY_RECOGNITION',
 ]
 # Sağlık eklentisinin kendi manifestiyle gelen ama Denge'nin kullanmadığı izinler.
 KULLANILMAYAN_SAGLIK = [
@@ -390,7 +394,9 @@ public class AppIconPlugin extends Plugin {{
 '''
 
 # Rehberlerin yönlendirdiği uygulamalar (js/yonlendir.js PAKET ile aynı)
-SORGU_PAKETLERI = ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health']
+SORGU_PAKETLERI = ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health',
+                   'com.sec.android.app.shealth', 'com.xiaomi.wearable', 'com.garmin.android.apps.connectmobile',
+                   'com.huami.watch.hmwatchmanager', 'com.fitbit.FitbitMobile']
 # Z1a sesle yazma: tanıma hizmeti görünürlüğü
 SORGU_SES = 'android.speech.RecognitionService'
 
@@ -538,6 +544,7 @@ public class MainActivity extends BridgeActivity {{
         registerPlugin(AppIconPlugin.class);
         registerPlugin(AyarAcPlugin.class);
         registerPlugin(KiloaWidgetPlugin.class);
+        registerPlugin(TelefonAdimPlugin.class);
         super.onCreate(savedInstanceState);
     }}
 }}
@@ -558,6 +565,26 @@ def simge_eklentisi():
         aliaslar=', '.join(f'"{x["alias"]}"' for x in ayar['simgeler'])))
     yaz(os.path.join(klasor, 'AyarAcPlugin.java'), AYARAC_JAVA.format(paket=paket))
     yaz(ana, MAIN_ACTIVITY.format(paket=paket))
+
+
+# ---------- Telefonun kendi adım sayacı ----------
+ADIM_KAYNAK = os.path.join('native', 'android', 'adim', 'TelefonAdimPlugin.java')
+ADIM_BAGIMLILIK = 'com.google.android.gms:play-services-fitness:21.2.0'
+
+
+def telefon_adimi():
+    with open('capacitor.config.json', encoding='utf-8') as f:
+        paket = json.load(f)['appId']
+    s = oku(ADIM_KAYNAK)
+    sart(s.startswith(f'package {WIDGET_PAKET};'), 'TelefonAdimPlugin.java: paket satırı beklenen biçimde değil')
+    yaz(os.path.join(JAVA, *paket.split('.'), 'TelefonAdimPlugin.java'), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    p = os.path.join(APP, 'build.gradle')
+    g = oku(p)
+    if ADIM_BAGIMLILIK in g:
+        return
+    g, n = re.subn(r'^dependencies \{\n', f'dependencies {{\n    implementation "{ADIM_BAGIMLILIK}"\n', g, count=1, flags=re.M)
+    sart(n == 1, 'app/build.gradle içinde dependencies bulunamadı')
+    yaz(p, g)
 
 
 # ---------- 120/widget: ana ekran widget'ları ----------
@@ -621,6 +648,7 @@ def main():
     simge_manifest()
     simge_eklentisi()
     widgetlar()
+    telefon_adimi()
     print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
           f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]}), '
           f'{len(KISAYOL_SIMGELERI)} kısayol simgesi, {len(WIDGETLAR)} widget')
