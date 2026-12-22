@@ -70,11 +70,11 @@ for (const [g, y] of [[360, 640], [390, 844], [412, 915]]) {
       // Alt menünün üstünde en az sayaç ve görevin ilk satırı görünür (en dar durum: 360×640 Gün, rozet satırı ve
       // öğrenme ipucu olan gün, iki satırlı görev: kartın alt 26 px'i menünün altında kalıyor; rapora yazıldı)
       assert.ok(menu - gk.ust >= 44, `${profil} ${tema}: menünün üstünde ${menu - gk.ust} px görünüyor`);
-      // İnce: tek satır (simge, görev, işaret aynı hizada); yükseklik iki satırlı görev metniyle bile ≤ 84 px
-      assert.ok(gk.alt - gk.ust <= 84, `${profil} ${tema}: yükseklik ${gk.alt - gk.ust}`);
+      // 22 Aralık, üç durak: kart Adım/Su kutularından alçak; simge ve işaret üst köşelerde, görev adı altlarında
+      assert.ok(gk.alt - gk.ust <= 164, `${profil} ${tema}: yükseklik ${gk.alt - gk.ust}`);
       const hiza = await js(`const k = document.querySelector('.gorev-satir'), r = (s) => k.querySelector(s).getBoundingClientRect();
-        const s = r('.gs-simge'), m = r('.gs-metin'), i = r('.gorev-isaret'); return { sol: s.right <= m.left + 1, sag: m.right <= i.left + 1, isaretSagda: k.getBoundingClientRect().right - i.right < 20 };`);
-      assert.deepEqual(hiza, { sol: true, sag: true, isaretSagda: true }, `${profil} ${tema}`);
+        const s = r('.gs-simge'), m = r('.gs-metin b'), i = r('.gorev-isaret'), p = r('.gk.simdi'), tasma = [...k.querySelectorAll('.gk')].some((x) => x.scrollWidth > x.clientWidth + 1); return { ust: Math.max(s.bottom, i.bottom) <= m.top + 1, isaretSagda: p.right - i.right < 20, tasma };`);
+      assert.deepEqual(hiza, { ust: true, isaretSagda: true, tasma: false }, `${profil} ${tema}`);
     }
   });
 }
@@ -108,7 +108,7 @@ test('P0-3: azaltılmış harekette animasyon yok, küçük hâl doğrudan göst
     assert.equal(await js(TAMAMLA), 0);
     for (let i = 0; i < 20 && !(await js(`return !!document.querySelector('.gorev-satir.bitti')`)); i++) await bekle(25);
     const d = await js(`const k = document.querySelector('.gorev-satir'); const st = (el) => getComputedStyle(el);
-      return { sinif: k.className, kucul: k.hasAttribute('data-kucul'), gecis: [k, k.querySelector('.gs-simge'), k.querySelector('.gs-alt'), k.querySelector('.gorev-isaret')].map((x) => st(x).transitionDuration) };`);
+      return { sinif: k.className, kucul: k.hasAttribute('data-kucul'), gecis: [k, k.querySelector('.gs-simge'), k.querySelector('.gs-alt'), k.querySelector('.rozet')].map((x) => st(x).transitionDuration) };`);
     assert.match(d.sinif, /\bbitti kucuk\b/, 'ilk çizimde küçük');
     assert.equal(d.kucul, false, 'zamanlayıcı yok');
     for (const x of d.gecis) assert.ok(x.split(',').every((v) => parseFloat(v) === 0), `geçiş süresi 0 (${x})`);

@@ -52,8 +52,8 @@ async function profil(ad) {
 }
 const ciz = (gorunum) => { ortak.ortak.gun = anahtar(); const kok = { innerHTML: '', querySelector: () => null }; gorunum.render(kok); return kok.innerHTML; };
 const metin = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
-const ustSatir = (h) => /<span>(Bugünün görevi · [^<]*)<\/span>/.exec(h)?.[1];
-const gorevAdi = (h) => /class="esnek gs-metin"[^>]*><span>[^<]*<\/span><b>([^<]*)<\/b>/.exec(h)?.[1];
+const ustSatir = (h) => /<span>(Bugünün görevi <i>[^<]*)<\/i><\/span>/.exec(h)?.[1].replace('<i>', '');
+const gorevAdi = (h) => /class="esnek gs-metin"[^>]*><span>.*?<\/span><b>([^<]*)<\/b>/.exec(h)?.[1];
 
 // 2026-12-09 Çarşamba; yolculuk-8 profilinde program 2026-12-02 Çarşamba başlar, bugün 8. gün (Bütçe haftası başlıyor)
 const CARSAMBA = '2026-12-09';
@@ -82,7 +82,7 @@ test('P0-2: görev grupları ve saate göre sıra (birim)', () => {
   const gun10 = content.PROGRAM[9].gorevler; // [şekerli içecek, çay şekeri, hedef]: hepsi gün sonu, PROGRAM sırası
   for (const saat of [7, 13, 21]) assert.deepEqual(pr.gorevSirasi(gun10, { saat }), [0, 1, 2]);
   assert.deepEqual(pr.gorevSirasi(gun8, { saat: 7, bugun: false }), [0, 1, 2], 'geçmiş gün: PROGRAM sırası');
-  assert.equal(pr.gorevUstSatiri(0, 3), 'Bugünün görevi · 0/3 tamam');
+  assert.equal(pr.gorevUstSatiri(0, 3), 'Bugünün görevi <i>0/3 tamam</i>');
 });
 
 test('P0-2 senaryo: 8. gün 07, 13 ve 21; hedef görevi sabah tartısını saklamaz, sayaç biten görevi sayar', async () => {
@@ -95,20 +95,20 @@ test('P0-2 senaryo: 8. gün 07, 13 ve 21; hedef görevi sabah tartısını sakla
   // 07:15, hiçbir görev yok
   let h = pr.gorevSatiri(bugun);
   assert.equal(gorevAdi(h), 'Sabah aç karnına tartıl');
-  assert.equal(ustSatir(h), 'Bugünün görevi · 0/3 tamam');
+  assert.equal(ustSatir(h), 'Bugünün görevi 0/3 tamam');
   // 13:15, tartı yapıldı, kart okunmadı
   saatAyarla(CARSAMBA, 13);
   store.guncelle((s) => { s.tarti.push({ t: bugun, kg: s.profil.kilo - 0.2 }); });
   h = pr.gorevSatiri(bugun);
   assert.equal(gorevAdi(h), '“Bir kaşık yağ ≈ 120 kcal” kartını oku');
-  assert.equal(ustSatir(h), 'Bugünün görevi · 1/3 tamam');
+  assert.equal(ustSatir(h), 'Bugünün görevi 1/3 tamam');
   // 21:15, kart da okundu, gün tamamlanmadı: kalan tek görev hedef; sayaç "2/3" (eskiden "3/3" yazıyordu)
   // Sıra 9 / P1-11: 20:00'den önce kalan tek görev hedef; 20:00'den sonra öne çıkan satır "Günü tamamla" önerisi
   saatAyarla(CARSAMBA, 19);
   store.guncelle((s) => { s.gorulenKart.push('yag'); s.gorulenKartTarih = { ...(s.gorulenKartTarih || {}), yag: bugun }; gun(bugun).ogun.aksam = [{ id: 'y8a', ad: 'Örnek öğün', k: 520, p: 30, c: 50, f: 18 }]; });
   h = pr.gorevSatiri(bugun);
   assert.equal(gorevAdi(h), 'Günlük kalori hedefini aşma');
-  assert.equal(ustSatir(h), 'Bugünün görevi · 2/3 tamam');
+  assert.equal(ustSatir(h), 'Bugünün görevi 2/3 tamam');
   saatAyarla(CARSAMBA, 21);
   assert.equal(gorevAdi(pr.gorevSatiri(bugun)), 'Günü tamamla: bugünün özeti');
   // Günü tamamla: hepsi bitti
