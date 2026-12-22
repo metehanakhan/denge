@@ -172,7 +172,7 @@ export const BILGI_KARTLARI = [
   { id: 'uyku', baslik: 'Az uyku iştahı açar', metin: '6 saatin altında uyku açlık hormonunu (grelin) artırır, tokluk hormonunu (leptin) azaltır. 7–8 saat uyumak diyetin parçasıdır.' },
   { id: 'olcu', baslik: 'Tartı durunca mezura konuşur', metin: 'Özellikle egzersize başladığında kilo durabilir ama bel küçülmeye devam eder. İki haftada bir ölçü almak motivasyonu korur. Ölçüm sekmesindeki mankene dokun.' },
   { id: 'tabak', baslik: 'Tabak kuralı', metin: 'Tabağın yarısı sebze ya da salata, dörtte biri protein, dörtte biri tahıl ya da baklagil olsun. Kalori saymadan da porsiyonu dengeler.' },
-  { id: 'ekmek', baslik: 'Ekmeği sayılabilir yap', metin: 'Bir dilim ekmek ~66 kcal. Yemeğin yanında 3–4 dilim farkında olmadan 250 kcal eder. Tam buğday ya da çavdar seç, dilim sayısını önceden belirle.' },
+  { id: 'ekmek', baslik: 'Ekmeği sayılabilir yap', metin: 'Bir dilim ekmek ~71 kcal. Yemeğin yanında 3–4 dilim farkında olmadan 250 kcal eder. Tam buğday ya da çavdar seç, dilim sayısını önceden belirle.' },
   { id: 'su-aclik', baslik: 'Susuzluk açlık gibi hissettirir', metin: 'Atıştırmak istediğinde önce bir bardak su iç ve 10 dakika bekle. Yemekten önce iki bardak su içmek öğünde daha az yemeyi sağlar.' },
   { id: 'hafta-sonu', baslik: 'Hafta sonu dengesi', metin: 'Hafta içi kazanılan açık iki serbest günde kapanabilir. Hafta sonu da kayıt tut; amaç kısıtlamak değil, farkındalık.' },
   { id: 'plato', baslik: 'Plato normaldir', metin: 'Kilo verdikçe harcaman da düşer. Kiloa son 4 haftadaki gerçek verinle harcamanı yeniden hesaplar ve hedefini kendisi ayarlar. 2–3 haftalık duraklama sorun değil.' },
@@ -185,7 +185,7 @@ export const BILGI_KARTLARI = [
 
 // ---------- Terimler sözlüğü: ekranlardaki (?) düğmeleri ----------
 export const SOZLUK = {
-  kcal: { baslik: 'Kalori (kcal)', metin: 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü. Vücudun her gün belli bir enerji harcar; bundan azını yersen eksik kalan yağ depolarından karşılanır ve kilo verirsin. Bir dilim ekmek ~66, bir yumurta ~78, bir kutu kola ~139 kcal.' },
+  kcal: { baslik: 'Kalori (kcal)', metin: 'Yiyeceklerin vücuda verdiği enerjinin ölçüsü. Vücudun her gün belli bir enerji harcar; bundan azını yersen eksik kalan yağ depolarından karşılanır ve kilo verirsin. Bir dilim ekmek ~71, bir yumurta ~78, bir kutu kola ~139 kcal.' },
   protein: { baslik: 'Protein', metin: 'Kasları korur ve en uzun tok tutan besindir. Et, tavuk, balık, yumurta, süt ürünleri ve baklagillerde bulunur. Kilo verirken yeterli protein, verilen kilonun yağdan gitmesini sağlar.' },
   karbonhidrat: { baslik: 'Karbonhidrat', metin: 'Vücudun hızlı enerji kaynağı: ekmek, pilav, makarna, patates, meyve ve şeker. Hepsi yenebilir; tam tahıllı olanlar, sebze ve meyve daha uzun tok tutar. Şeker ve beyaz unu azaltmak kalori bütçesini rahatlatır.' },
   yag: { baslik: 'Yağ', metin: 'Gerekli bir besin ama en yoğun olanı: 1 gram yağ 9 kcal, protein ve karbonhidrat 4 kcal. Bir yemek kaşığı yağ ~120 kcal eder; bu yüzden küçük miktarlar bile bütçeyi hızla doldurur.' },
@@ -211,11 +211,12 @@ export const SOZLUK = {
 // Hiç diyet yapmamış biri için: önce görmek, sonra bütçe, sonra hareket, sonra ustalık.
 // kontrol: görevin kendiliğinden işaretlenme koşulu (js/program.js). null = kullanıcı kendisi işaretler.
 // eylem: görevin düğmesi (tarti, yemek, olcu, su, adim, hareket, tamamla, oneri, ozet, kart:<id>).
+// simge ve kisa: "Başlangıç programı" yol haritasındaki hafta kutusu (Y-10); amac: haftanın planında
 export const HAFTALAR = [
-  { no: 1, ad: 'Öğrenme haftası', amac: 'Bu hafta hedefe uymaya çalışma. Yediğin her şeyi dürüstçe yaz; nerede olduğunu görmek ilk adım.' },
-  { no: 2, ad: 'Bütçe haftası', amac: 'Artık günlük kalori hedefini aşmamaya çalışıyoruz. Protein seni tok tutacak, sıvı kalorileri bırakıyoruz.' },
-  { no: 3, ad: 'Hareket haftası', amac: 'Su, yürüyüş ve haftada iki gün 20 dakikalık ev antrenmanı ekliyoruz. Spor salonu şart değil; sandalye ve duvar yeter.' },
-  { no: 4, ad: 'Ustalık haftası', amac: 'Dışarıda, misafirlikte ve zor bir günde ne yapacağını öğreniyorsun. Hafta sonunda kendi koçun olacaksın.' },
+  { no: 1, ad: 'Öğrenme haftası', simge: 'ogun', kisa: 'Yediğini yaz, nerede olduğunu gör.', amac: 'Bu hafta hedefe uymaya çalışma. Yediğin her şeyi dürüstçe yaz; nerede olduğunu görmek ilk adım.' },
+  { no: 2, ad: 'Bütçe haftası', simge: 'hesap', kisa: 'Günlük kalorini aşmamayı dene.', amac: 'Artık günlük kalori hedefini aşmamaya çalışıyoruz. Protein seni tok tutacak, sıvı kalorileri bırakıyoruz.' },
+  { no: 3, ad: 'Hareket haftası', simge: 'adim', kisa: 'Su, yürüyüş ve ev antrenmanı ekle.', amac: 'Su, yürüyüş ve haftada iki gün 20 dakikalık ev antrenmanı ekliyoruz. Spor salonu şart değil; sandalye ve duvar yeter.' },
+  { no: 4, ad: 'Ustalık haftası', simge: 'program', kisa: 'Dışarıda ve zor günde ne yapacağını öğren.', amac: 'Dışarıda, misafirlikte ve zor bir günde ne yapacağını öğreniyorsun. Hafta sonunda kendi koçun olacaksın.' },
 ];
 
 const G = {
@@ -240,7 +241,7 @@ const yuru = (dk) => ({ id: 'yuruyus', metin: dk <= 10 ? 'Yemekten sonra 10 daki
 export const PROGRAM = [
   { baslik: 'Başlangıç günü', not: 'Bugün sadece mevcut durumu kaydediyoruz: kilon, ölçülerin ve ne yediğin. Hedef yok, yargı yok.', gorevler: [G.tarti, G.olcu, G.yaz] },
   { baslik: 'Kalori nedir?', gorevler: [kart('kalori', '“Kalori nedir?” kartını oku'), G.yaz, G.tarti] },
-  { baslik: 'Gizli kaloriler', not: 'Çoğu insan yediğinin bir kısmını yazmayı unutur: yağ, şeker, ekmek, atıştırmalık.', gorevler: [{ id: 'gizli', metin: 'Salata yağını, çaydaki şekeri ve ekmeği de yaz', kontrol: null, nasil: 'Bir yemek kaşığı yağ ~120 kcal, bir küp şeker ~11 kcal, bir dilim ekmek ~66 kcal. Ev yemeklerindeki pişirme yağı Kiloa’daki değerlere zaten dahil; ama salataya döktüğün yağı ve çaya attığın şekeri ayrıca yaz.' }, G.yaz, G.tamam] },
+  { baslik: 'Gizli kaloriler', not: 'Çoğu insan yediğinin bir kısmını yazmayı unutur: yağ, şeker, ekmek, atıştırmalık.', gorevler: [{ id: 'gizli', metin: 'Salata yağını, çaydaki şekeri ve ekmeği de yaz', kontrol: null, nasil: 'Bir yemek kaşığı yağ ~120 kcal, bir küp şeker ~11 kcal, bir dilim ekmek ~71 kcal. Ev yemeklerindeki pişirme yağı Kiloa’daki değerlere zaten dahil; ama salataya döktüğün yağı ve çaya attığın şekeri ayrıca yaz.' }, G.yaz, G.tamam] },
   { baslik: 'Tartı neden oynar?', gorevler: [kart('trend', '“Tartı neden oynar?” kartını oku'), G.tarti, G.yaz] },
   { baslik: 'Gözle porsiyon', gorevler: [kart('porsiyon', '“El ölçüsü” kartını oku'), G.yaz, G.tamam] },
   { baslik: 'Hafta sonu da yaz', gorevler: [kart('hafta-sonu', '“Hafta sonu dengesi” kartını oku'), G.yaz, { id: 'checkup', metin: 'Başlangıç kontrolü için kan tahlili randevusu al (isteğe bağlı)', kontrol: null, eylem: 'tahlil', nasil: 'Aile hekiminden isteyebilirsin: açlık şekeri, HbA1c, kolesterol (LDL, HDL, trigliserit) ve ALT. Sonuçları Ölçüm > Sağlık > Kan tahlili’ne yaz; üç ay sonra tekrarlatınca kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün. Randevuyu aldıysan ya da istemiyorsan işaretle.' }] },
@@ -341,6 +342,7 @@ export const KAYIT = {
 };
 export const KAYIT_HAFTALARI = [1, 2, 3, 4].map((no) => ({
   no, ad: no === 1 ? 'Kayıt haftası' : `${no}. kayıt haftası`,
+  simge: ['ogun', 'su', 'kartlar', 'rapor'][no - 1], kisa: ['Yediğini ve içtiğini yaz.', 'Suyunu da yazmaya devam et.', 'Her gün birkaç satır yeter.', 'Kayıtlarını doktoruna götür.'][no - 1],
   amac: no === 1 ? 'Yediğini ve içtiğini yaz. Kayıtların doktorunla konuşurken işine yarar.' : 'Yazmaya devam: düzenli kayıt, doktoruna götüreceğin en net bilgi.',
 }));
 const K = {

@@ -2,21 +2,23 @@
 import { simgeKutusu, harfKutusu } from '../simgeler.js';
 import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
 import { store, anahtar, ramazanMi } from '../store.js';
-import { adimHedefi, plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
+import { adimHedefi, plan, trend, AKTIVITE, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatGecersiz, azHareket } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatDuzelt, saatIsaretle, saatGecersiz, azHareket, ayrinti, icGrup, bosDurum, alanHatasi } from '../ui.js';
 import { ASISTAN_ADI, adEki, kure, sorDugmesi } from '../mebranGiris.js'; // 118/tema: Asistan bölümü
 import { ozelYemekAc } from '../yemekSec.js';
-import { suAyarAc, yedekAl, yedekDurumu, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
+import { suAyarAc, yedekAl, yedekDurumu, yedekDosyasiOku, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
+import { ESNEK, esnekSecimi, esnekEngel, esnekKesinti, esnekAyarla } from '../calc.js';
 import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi, hedefKiloAlt, YETISKIN_YAS } from '../calc.js';
+import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
-import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
+import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
@@ -36,12 +38,14 @@ export function render(kok) {
   if (ortak.parametre('kartlar')) setTimeout(kartlarAc, 50);
 
   // 118/tema: Ayarlar yedi konuya ayrıldı (Profil ve hedef, Asistan, Hatırlatmalar, Sağlık bağlantısı ve adım, Görünüm,
-  // Veri ve yedek, Hakkında) ve Araçlar. Her satır: simge + kısa başlık + tek satır açıklama + sağda değer ya da anahtar.
+  // Veri ve yedek, Hakkında); Araçlar en üstte kutular. Her satır: simge + kısa başlık + tek satır açıklama + sağda değer ya da anahtar.
   // Üstte arama: yazdıkça satırlar süzülür; sonuç yoksa soruyu asistana sormak önerilir. Bütün grup çağrılarında en az
   // iki satır (Denetim 8 / C37 kuralı sürer). R9b: her satırda "Dolu kutu" simgesi (js/simgeler.js).
   const satir = (eylem, simge, baslik, alt, deger = '') => `<button class="liste-ogesi ds-satir" data-e="${eylem}">${simgeKutusu(simge, 36)}<span class="esnek"><b>${baslik}</b>${alt ? `<span>${alt}</span>` : ''}</span>${deger ? `<span class="ds-deger">${deger}</span>` : ''}${ikon('sag', 'k')}</button>`;
   // Anahtarlı satır (ayar yerinde değişir, alt sayfa açılmaz)
   const anahtarSatir = (ayar, simge, baslik, alt, acik) => `<label class="liste-ogesi ds-satir ds-anahtar">${simgeKutusu(simge, 36)}<span class="esnek"><b>${baslik}</b>${alt ? `<span>${alt}</span>` : ''}</span><span class="anahtar-dugme"><input type="checkbox" data-mb-ayar="${ayar}" ${acik ? 'checked' : ''} aria-label="${baslik}"><span></span></span></label>`;
+  // Araç kutusu: simge ve ad; sayı yalnız sıfırdan büyükse köşede
+  const kutu = (eylem, simge, baslik, say = 0) => `<button class="ds-satir ds-kutu" data-e="${eylem}">${simgeKutusu(simge, 40)}<b>${baslik}</b>${say ? `<span class="ds-say">${say}</span>` : ''}</button>`;
   const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
@@ -80,6 +84,19 @@ export function render(kok) {
       </section>
       <div class="ds-ara" role="search">${ikon('ara', 'k')}<input type="search" class="girdi" data-ds-ara placeholder="Ayar ara" aria-label="Ayarlarda ara" autocomplete="off" enterkeyhint="search"></div>
       <p class="ds-ara-bos" data-ds-ara-bos hidden><span>Bu adla bir ayar yok.</span>${sorDugmesi('', { metin: `${adEki('yonelme')} sor` })}</p>
+      ${/* Kolaylık turu: Araçlar dokuz satırla ayarların arasında, 1.800 px aşağıdaydı. Artık aramanın hemen altında üç sütun
+        kutu; arama ve tıklama aynı (ds-satir, data-e) */ ''}
+      <section class="ds-grup" data-ds-grup="araclar"><p class="ds-baslik">Araçlar</p><div class="ds-kutular">
+        ${kutu('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam}` : '')}
+        ${kutu('haftalik', 'haftalik', 'Haftalık menü')}
+        ${kutu('kutuphane', 'tencere', 'Hafif tarifler')}
+        ${kutu('tarifler', 'tarif', 'Tariflerim', (s.tarifler || []).length)}
+        ${kutu('yemeklerim', 'ogun', 'Yemeklerim', s.ozel.length)}
+        ${kutu('kartlar', 'kartlar', 'Bilgi kartları')}
+        ${kutu('beden', 'aski', 'Beden asistanı')}
+        ${kutu('magaza', 'canta', 'Mağazadayım')}
+        ${kutu('eger', 'eger', 'Eğer–o zaman planlarım', (s.egerPlanlari || []).length)}
+      </div>${yogunDurumu(anahtar(), s).acik ? `<div class="kart ds-kart"><div class="liste">${satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön')}</div></div>` : ''}</section>
       <section class="ds-grup ds-asistan" data-ds-grup="asistan">
         <p class="ds-baslik">Asistan</p>
         <div class="kart ds-kart">
@@ -111,20 +128,9 @@ export function render(kok) {
         ${satir('gorunum', 'simge', 'Uygulama simgesi', '', SIMGELER.find((x) => x.id === simgeId(p.simge)).ad)}
         ${yerel() ? satir('widget', 'telefon', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
       </div></div></section>
-      ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
     </div>
     <div class="yigin ds-yigin">
-      ${grup('Araçlar', `
-        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : '')}
-        ${yogunDurumu(anahtar(), s).acik ? satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön') : ''}
-        ${satir('haftalik', 'haftalik', 'Haftalık menü', '')}
-        ${satir('kutuphane', 'tencere', 'Hafif tarifler', '')}
-        ${satir('tarifler', 'tarif', 'Tariflerim', '', sayi((s.tarifler || []).length))}
-        ${satir('yemeklerim', 'ogun', 'Yemeklerim', '', sayi(s.ozel.length))}
-        ${satir('beden', 'aski', 'Beden asistanı', '')}
-        ${satir('magaza', 'canta', 'Mağazadayım', '')}
-        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', '', sayi((s.egerPlanlari || []).length))}
-        ${satir('kartlar', 'kartlar', 'Bilgi kartları', '', sayi(bilgiKartlari().length))}`)}
+      ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
       ${grup('Veri ve yedek', `
         ${(() => {
           // Y1 yedek satırı: en yeni yedek ve durum; 14 günden eskiyse amber "Yedek eski", dokununca yedekler
@@ -236,7 +242,8 @@ export function render(kok) {
     const f = e.target.files[0];
     if (!f) return;
     try {
-      const metin = await f.text();
+      const metin = await yedekDosyasiOku(await f.text());
+      if (metin == null) { e.target.value = ''; return; }
       if (!(await onayla('Yedekteki veriler mevcut verilerin yerine geçecek.', { baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle' }))) return;
       // Sıra 16: ilerleme ve Yaptım fotoğrafları birlikte (sayfalar.js yedektenGeriYukle)
       const n = await yedektenGeriYukle(metin);
@@ -333,22 +340,24 @@ function profilAc() {
         <div class="alan" data-kayit-gizle${gizle()}><label>Hedef kilo</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}"><span>kg</span></div></div>
         <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
       </div>
-      <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalikSabit(p.kilo)} kg).</p>
-      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizKilidi(p, h.v) ? 'disabled aria-disabled="true"' : ''}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span><span class="kilit-neden" data-kilit-neden ${hizKilidi(p, h.v) ? '' : 'hidden'}>${ikon('kilit', 'k')}<span>${hizKilidi(p, h.v) || ''}</span></span></div></button>`).join('')}</div></div>
+      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="hz" data-hiz-sec></div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
-      <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
+      <details class="ic-ayrinti pr-gelismis" data-kayit-gizle${gizle()}><summary><span class="esnek">Hedef ayarları</span>${ikon('sag', 'k')}</summary><div class="yigin">
+      <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Hedef gerçek harcamana göre ayarlanır</span></div></button>
+      <div class="alan" data-kayit-gizle${gizle()} data-esnek-alan></div>
       <div class="alan" data-kayit-gizle${gizle()}><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
-        <span class="ikincil kucuk">Hedefin bu gün yeniden hesaplanır; hafta içinde sabit kalır.</span></div>
-      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Öğün bütçesi (%, toplam 100)</span>
+        <span class="ikincil kucuk">Hedef yalnız bu gün değişir.</span></div>
+      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Öğün payları (%)</span>
         <div class="form-izgara" style="grid-template-columns:repeat(4,1fr)">${[['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam'], ['ara', 'Ara']].map(([id, ad]) => `
           <div class="alan"><label>${ad}</label><input class="girdi" inputmode="numeric" data-dag="${id}" value="${ogunDagilimi(p)[id]}"></div>`).join('')}</div>
         <span class="ikincil kucuk">Varsayılan: kahvaltı ${OGUN_DAGILIM.kahvalti}, öğle ${OGUN_DAGILIM.ogle}, akşam ${OGUN_DAGILIM.aksam}, ara ${OGUN_DAGILIM.ara}.</span></div>
+      </div></details>
       <div class="alan"><span class="etiket">Sağlık durumu</span>${saglikSecimleri(p, 'pr')}</div>
       <div class="alan" data-protein-alan></div>
-      ${kademeVar ? `<button class="secenek" data-protein-tam aria-pressed="${!!p.proteinTam}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Tam hedefle başla</b><span>Protein hedefini hemen tam hedefe çıkar.</span></div></button>` : ''}
+      ${kademeVar ? `<button class="secenek" data-protein-tam aria-pressed="${!!p.proteinTam}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Tam hedefle başla</b><span>Protein kademeli artmaz</span></div></button>` : ''}
       <p class="ikincil kucuk" data-kayit-not${gizle() ? '' : ' hidden'}>${KAYIT.cumle} ${KAYIT.not}</p>
       <div class="alan" data-kayit-gizle${gizle()}><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
-      <button class="dugme tam" data-kaydet>Kaydet</button>`,
+      <div class="eylem-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
   const sec = (sel, attr, fn) => sayfa.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', fn(x)));
   // Böbrek: Protein hedefi satırı (UYARI_KARTLARI): "Denge önerisi / Doktorumun önerisi"; ikincisi cetvelle girilir
@@ -376,6 +385,32 @@ function profilAc() {
     }
   }
   proteinCiz();
+  // Y-14: hız kartları formdaki boy, yaş, hedef, hareket ve sağlık seçimine göre; hamilelik / emzirmede (kayıt modu) boş
+  const formKisi = () => {
+    const oku = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`)?.value);
+    const yas = oku('yas'), boy = oku('boy'), hedef = oku('hedef');
+    return { ...p, yas: yas >= YETISKIN_YAS && yas <= 100 ? yas : p.yas, boy: boy >= 120 && boy <= 230 ? boy : p.boy, hedefKilo: hedef >= 35 && hedef <= 350 ? hedef : p.hedefKilo };
+  };
+  function hizCiz() {
+    sayfa.querySelector('[data-hiz-sec]').innerHTML = gizle() ? '' : hizKartlari(hizKartVerisi(formKisi(), { hepsi: true }), p.hiz);
+  }
+  // 1202/ayar (Y8b): esnek hafta sonu. Kapalı varsayılan; engel varsa neden yazılır, yalnız "Kapalı" seçilebilir.
+  let esnek = esnekSecimi(p);
+  function esnekCiz() {
+    const alan = sayfa.querySelector('[data-esnek-alan]');
+    if (gizle()) { alan.innerHTML = ''; return; }
+    const k = formKisi(), pl = plan(k), engel = esnekEngel(k, pl);
+    const az = esnek ? esnekKesinti(esnek, k, pl) : 0;
+    const not = engel ? `${ikon('kilit', 'k')}<span>${engel}</span>`
+      : !esnek ? (esnekSecimi(p) ? 'Pazartesi kapanır.' : 'Hafta içi biraz az, cuma ve cumartesi biraz fazla; haftalık toplam aynı.')
+        : `Pazartesiden perşembeye günde ${az} kcal az, cuma ve cumartesi ${az * 2} kcal fazla.${az < esnek ? ' Güvenlik sınırın nedeniyle daha küçük.' : ''}${esnek !== esnekSecimi(p) ? ' Pazartesi başlar.' : ''}`;
+    alan.innerHTML = `<span class="etiket">Esnek hafta sonu</span>
+      <div class="kk-secim" role="group" aria-label="Esnek hafta sonu">${[0, ...ESNEK.secenek].map((x) => `<button type="button" data-esnek="${x}" aria-pressed="${esnek === x}"${engel && x ? ' disabled' : ''}>${x ? `${x} kcal` : 'Kapalı'}</button>`).join('')}</div>
+      <p class="${engel ? 'kilit-neden' : 'ikincil kucuk'}" data-esnek-not aria-live="polite">${not}</p>`;
+  }
+  const hesapCiz = () => { hizCiz(); esnekCiz(); };
+  hesapCiz();
+  sayfa.addEventListener('change', (e) => { if (e.target.matches('[data-yas], [data-boy], [data-hedef]')) setTimeout(hesapCiz, 300); }); // gecikme: alandan çıkaran dokunuş karttaysa kart yerinde kalsın
   function kayitGorunumu() {
     const k = !!gizle();
     sayfa.querySelectorAll('[data-kayit-gizle]').forEach((x) => { x.hidden = k; });
@@ -384,20 +419,17 @@ function profilAc() {
   sayfa.querySelector('[data-hedef]')?.addEventListener('change', () => { if (proteinSecim === 'denge') proteinCiz(); });
   sayfa.addEventListener('click', (e) => {
     const ps = e.target.closest('[data-protein-secim]'); if (ps) { proteinSecim = ps.dataset.proteinSecim; proteinCiz(); return; }
-    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); kayitGorunumu(); return; }
-    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
-    const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
+    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); hesapCiz(); kayitGorunumu(); return; }
+    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; hizSecildi(sayfa, p.hiz); esnekCiz(); return; }
+    const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); hesapCiz(); return; }
+    const es = e.target.closest('[data-esnek]'); if (es) { if (es.disabled) return; esnek = +es.dataset.esnek; esnekCiz(); sayfa.querySelector(`[data-esnek="${esnek}"]`)?.focus({ preventScroll: true }); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
     const pt = e.target.closest('[data-protein-tam]'); if (pt) { p.proteinTam = !p.proteinTam; pt.setAttribute('aria-pressed', p.proteinTam); return; }
     const sg = e.target.closest('[data-saglik]'); if (sg) {
       p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]);
       // Y2: insülinde "Hızlı" kapalı, böbrekte protein alanı
       if (p.saglik.insulin && p.hiz >= 1) p.hiz = 0.75;
-      sayfa.querySelectorAll('[data-hiz]').forEach((x) => {
-        const kilit = hizKilidi(p, +x.dataset.hiz);
-        x.disabled = !!kilit; x.setAttribute('aria-disabled', String(!!kilit)); x.setAttribute('aria-pressed', String(+x.dataset.hiz === p.hiz));
-        const kn = x.querySelector('[data-kilit-neden]'); kn.hidden = !kilit; kn.lastElementChild.textContent = kilit || '';
-      });
+      hesapCiz();
       proteinCiz();
       kayitGorunumu();
       return;
@@ -414,7 +446,7 @@ function profilAc() {
     const dag = {};
     sayfa.querySelectorAll('[data-dag]').forEach((x) => { dag[x.dataset.dag] = parseInt(x.value, 10) || 0; });
     const dagTop = Object.values(dag).reduce((a, b) => a + b, 0);
-    if (dagTop !== 100 || Object.values(dag).some((x) => x < 0)) { bildir(`Öğün yüzdelerinin toplamı 100 olmalı (şu an ${dagTop})`); return; }
+    if (dagTop !== 100 || Object.values(dag).some((x) => x < 0)) { sayfa.querySelector('.pr-gelismis').open = true; bildir(`Öğün paylarının toplamı 100 olmalı (şu an ${dagTop})`); return; }
     const orucSuruyordu = !!store.get().oruc?.baslangic;
     store.guncelle((s) => {
       s.profil.ogunDagilim = dag;
@@ -426,6 +458,7 @@ function profilAc() {
       if (bas >= 35 && bas <= 350) s.profil.baslangicKilo = bas;
       s.profil.proteinElle = p.saglik.bobrek && proteinSecim === 'doktor' && proteinDeger >= 20 && proteinDeger <= 250 ? proteinDeger : null;
       if (kademeVar) s.profil.proteinTam = !!p.proteinTam;
+      if (esnek !== esnekSecimi(s.profil)) s.profil.esnek = esnekAyarla(s.profil.esnek, esnek);
     });
     // Sıra 0b (H1): kayıt moduna geçişte süren oruç durdurulur (store.js kayitDuzelt); kullanıcıya söylenir
     bildir(orucSuruyordu && !store.get().oruc?.baslangic ? 'Profil güncellendi. Aralıklı oruç durduruldu: hamilelik ve emzirmede önerilmez.' : 'Profil güncellendi');
@@ -440,30 +473,40 @@ function hesapAc() {
   const kayit = !!pl.kayit; // Sıra 0: hamilelik / emzirme
   const b = bki(p.kilo, p.boy);
   const satir = (a, b2, c = '') => `<div class="liste-ogesi"><span class="esnek"><b>${a}</b>${c ? `<span>${c}</span>` : ''}</span><span class="sag-deger">${b2}</span></div>`;
+  // İç sayfa dili: satırda ad ve değer; formül, katsayı ve kaynak eşiği "Nasıl hesaplanır?" altında (hiçbiri silinmedi)
+  const formul = (l) => ayrinti(`<ul class="ic-formul">${l.filter(Boolean).map(([ne, nasil]) => `<li><b>${ne}</b><span>${nasil}</span></li>`).join('')}</ul>`, 'Nasıl hesaplanır?');
+  const u = pl.uyarlanabilir;
   sayfaAc({
     baslik: 'Hesaplamalar',
     icerik: `
       ${kayit ? '' : p.saglik?.insulin ? insulinKarti() : ''}
-      <div><p class="bolum-baslik">Beden kitle indeksi</p><div class="liste">
-        ${satir('BKİ', ondalik(b), `${ondalikSabit(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)², ${bkiSinif(b).ad}`)}
-        ${satir('Sağlıklı aralık (18,5–24,9)', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
+      ${icGrup('Beden kitle indeksi', `
+        ${satir('BKİ', ondalik(b), bkiSinif(b).ad)}
+        ${satir('Sağlıklı aralık', `${sayi(bkiKilo(18.5, p.boy))}–${sayi(bkiKilo(24.9, p.boy))} kg`)}
         ${kayit ? '' : [25, 30, 35].filter((x) => b > x).map((x) => satir(`BKİ ${x} sınırı`, `${ondalikSabit(bkiKilo(x, p.boy))} kg`, `${ondalikSabit(p.kilo - bkiKilo(x, p.boy))} kg uzakta`)).join('')}
-      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">${kayit ? `BKİ kas kütlesini ayırmaz. ${KAYIT.olcut}` : 'BKİ kas kütlesini ayırmaz; bel/boy oranı ve vücut yağı ile birlikte değerlendir.'}</p></div>
-      <div><p class="bolum-baslik">Enerji</p><div class="liste">
-        ${satir('Dinlenme harcaması (BMR)', `${sayi(pl.bmr)} kcal`, `${tire("Mifflin-St Jeor")}: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`)}
-        ${satir('Günlük harcama (formül)', `${sayi(pl.tdeeFormul)} kcal`, `BMR × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`)}
-        ${pl.uyarlanabilir?.tdee ? satir('Günlük harcama (verinden)', `${sayi(pl.uyarlanabilir.tdee)} kcal`, `Son ${pl.uyarlanabilir.sure} gün, güven ${guvenAdi(pl.uyarlanabilir.guven)}, ${pl.tdeeKaynak === 'veri' ? 'hedefte kullanılıyor' : pl.tdeeKaynak === 'karma' ? 'formülle yarı yarıya' : 'henüz kullanılmıyor'}`) : ''}
-        ${kayit ? '' : `${satir('Hedefte kullanılan harcama', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
-        ${satir('Günlük açık', `${sayi(pl.acik)} kcal`, `Haftada ~${ondalik(pl.haftalikKg)} kg (1 kg yağ ≈ 7.700 kcal)`)}
-        ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınıra sabitlendi' : 'Açık en fazla 1.000 kcal ve harcamanın %30\'u')}`}
-      </div>${kayit ? `<p class="ikincil kucuk" style="margin-top:var(--b-2)">${KAYIT.cumle} ${KAYIT.not}</p>` : ''}</div>
-      <div><p class="bolum-baslik">Makrolar</p><div class="liste">
-        ${satir('Protein', `${pl.protein} g`, p.saglik?.bobrek ? `${p.proteinElle > 0 ? 'Doktorunun önerdiği miktar' : 'Böbrek için hedef kilo × 0,8 g'}, ${sayi(pl.protein * 4)} kcal` : `${ondalik(referansKilo(p))} kg referans × ${String(pl.proteinGKg).replace('.', ',')} g${pl.proteinArtacak ? `, ${pl.proteinArtacak}. haftadan sonra artar` : ''}, ${sayi(pl.protein * 4)} kcal`)}
-        ${satir('Yağ', `${pl.yag} g`, `Kalorinin %28'i, ${sayi(pl.yag * 9)} kcal`)}
-        ${satir('Karbonhidrat', `${pl.karb} g`, `${kayit ? 'Protein ve yağ dışındaki kalori' : 'Kalan kalori'}, ${sayi(pl.karb * 4)} kcal`)}
-        ${satir('Lif', `${pl.lif} g`, p.cinsiyet === 'k' ? 'Kadında 25 g (EFSA, DSÖ)' : 'Erkekte 30 g (EFSA ve DSÖ en az 25 g der)')}
-        ${satir('Su', `${ondalik(pl.su / 1000)} L`, p.suHedef ? 'Elle belirlendi' : `Referans kilo ${ondalik(referansKilo(p))} kg × 35 ml (2–3,5 L), hareketli günlerde artar`)}
-      </div><p class="ikincil kucuk" style="margin-top:var(--b-2)">${kayit ? 'Protein, BKİ 27’ye karşılık gelen kiloyu aşmayan bir referans kiloya göre hesaplanır.' : 'Protein mevcut kilona değil hedefe yakın bir referans kiloya göre hesaplanır; fazla yağ dokusu ek protein gerektirmez.'}</p></div>`,
+        ${formul([['BKİ', `${ondalikSabit(p.kilo)} kg ÷ (${iki(p.boy / 100)} m)²`], ['Sağlıklı aralık', 'BKİ 18,5–24,9']])}`,
+      kayit ? `BKİ kas kütlesini ayırmaz. ${KAYIT.olcut}` : 'BKİ kas kütlesini ayırmaz.')}
+      ${icGrup('Enerji', `
+        ${satir('Dinlenme harcaması', `${sayi(pl.bmr)} kcal`)}
+        ${satir('Günlük harcama, formül', `${sayi(pl.tdeeFormul)} kcal`)}
+        ${u?.tdee ? satir('Günlük harcama, verinden', `${sayi(u.tdee)} kcal`, `Son ${u.sure} gün, güven ${guvenAdi(u.guven)}`) : ''}
+        ${kayit ? '' : `${satir('Hedefte kullanılan', `${sayi(pl.tdee)} kcal`, pl.tdeeKaynak === 'formul' ? 'Formül' : pl.tdeeKaynak === 'karma' ? 'Formül ve verinin ortalaması' : 'Verinden ölçülen')}
+        ${satir('Günlük açık', `${sayi(pl.acik)} kcal`, `Haftada ~${ondalik(pl.haftalikKg)} kg`)}
+        ${satir('Günlük hedef', `<span class="iyi">${sayi(pl.hedef)} kcal</span>`, pl.tabanaTakildi ? 'Güvenli alt sınırda' : '')}`}
+        ${formul([['Dinlenme', `${tire('Mifflin-St Jeor')}: 10×kilo + 6,25×boy − 5×yaş ${p.cinsiyet === 'k' ? '− 161' : '+ 5'}`], ['Günlük harcama', `Dinlenme × ${String(p.aktivite).replace('.', ',')} hareket katsayısı`],
+    !kayit && ['Açık', '1 kg yağ ≈ 7.700 kcal'], !kayit && ['Hedef', 'Açık en fazla 1.000 kcal ve harcamanın %30’u']])}`,
+      kayit ? `${KAYIT.cumle} ${KAYIT.not}` : '')}
+      ${icGrup('Makrolar', `
+        ${satir('Protein', `${pl.protein} g`, p.saglik?.bobrek ? (p.proteinElle > 0 ? 'Doktorunun önerdiği miktar' : 'Böbrek için sınırlı') : pl.proteinArtacak ? `${pl.proteinArtacak}. haftadan sonra artar` : '')}
+        ${satir('Yağ', `${pl.yag} g`)}
+        ${satir('Karbonhidrat', `${pl.karb} g`)}
+        ${satir('Lif', `${pl.lif} g`)}
+        ${satir('Su', `${ondalik(pl.su / 1000)} L`, p.suHedef ? 'Elle belirlendi' : '')}
+        ${formul([['Protein', `${p.saglik?.bobrek ? (p.proteinElle > 0 ? 'Doktorunun önerdiği miktar' : 'Hedef kilo × 0,8 g') : `${ondalik(referansKilo(p))} kg referans × ${String(pl.proteinGKg).replace('.', ',')} g`}, ${sayi(pl.protein * 4)} kcal`],
+    ['Yağ', `Kalorinin %28’i, ${sayi(pl.yag * 9)} kcal`], ['Karbonhidrat', `${kayit ? 'Protein ve yağ dışındaki kalori' : 'Kalan kalori'}, ${sayi(pl.karb * 4)} kcal`],
+    ['Lif', p.cinsiyet === 'k' ? 'Kadında 25 g (EFSA, DSÖ)' : 'Erkekte 30 g (EFSA ve DSÖ en az 25 g der)'],
+    ['Su', p.suHedef ? 'Elle belirlendi' : `Referans kilo ${ondalik(referansKilo(p))} kg × 35 ml (2–3,5 L), hareketli günlerde artar`],
+    ['Referans kilo', kayit ? 'BKİ 27’ye karşılık gelen kiloyu aşmaz' : 'Hedefe yakın kilo; fazla yağ dokusu ek protein gerektirmez']])}`)}`,
   });
 }
 
@@ -493,6 +536,7 @@ async function tercihAc() {
 }
 
 // ---------- Bilgi kartları ----------
+import { hikayeAcId } from '../hikaye.js';
 // Sıra 0: hamilelik / emzirmede kilo vermeye yönelik bilgi kartları listelenmez
 // Sıra 0b (H4): yağ oranı, bel hedefi ve oruç konulu kartlar da (bilgi kartı "olcu": "bel küçülmeye devam eder";
 // hikâyeler aralıklı oruç, yağ oranı, sözlükte vücut yağı ve bel / boy). Sözlük terimleri Yardım'da da süzülür.
@@ -500,12 +544,23 @@ async function tercihAc() {
 export const KAYIT_DISI_KARTLAR = new Set(['hafta-sonu', 'plato', 'kucuk', 'kotu-gun',
   'olcu', 'zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy', 'sozluk-yolculuk', 'sozluk-denge']);
 const bilgiKartlari = () => (kayitModu() ? BILGI_KARTLARI.filter((k) => !KAYIT_DISI_KARTLAR.has(k.id)) : BILGI_KARTLARI);
+// Y-11: konu kutuları. Her karta kendi simgesi; okunan kutu soluk ve işaretli (okundu bilgisi hikâyenin son kartında yazılır).
+export const BILGI_SIMGE = { kalori: 'alev', porsiyon: 'el', disarida: 'canta', 'kotu-gun': 'yenile', misafir: 'ortak', trend: 'kilo', protein: 'protein', 'sivi-kalori': 'bardak',
+  yag: 'tencere', yuruyus: 'adim', uyku: 'oruc', olcu: 'olcu', tabak: 'ogun', ekmek: 'ekmek', 'su-aclik': 'su', 'hafta-sonu': 'haftalik', plato: 'hiz', tuz: 'tansiyon', lif: 'yaprak', aksam: 'takvimOnay', kucuk: 'program', doktor: 'rapor' };
+export const bilgiKutusu = (k, okundu) => `<button class="konu-kutu${okundu ? ' okundu' : ''}" data-hikaye="${k.id}"${okundu ? ` aria-label="${esc(k.baslik)}, okundu"` : ''}>
+  <span class="kn-ust">${simgeKutusu(BILGI_SIMGE[k.id] || 'kartlar', 42)}<span class="kn-tik" aria-hidden="true">${ikon('tamam', 'k')}</span></span><b>${esc(k.baslik)}</b></button>`;
 function kartlarAc() {
-  sayfaAc({
+  const { sayfa } = sayfaAc({
     baslik: 'Bilgi kartları',
     sinif: 'tam-boy',
-    icerik: `<p class="ikincil kucuk">Dokun, sağa sola kaydır.</p><div class="liste">${bilgiKartlari().map((k) => `
-      <button class="liste-ogesi" data-hikaye="${k.id}">${ikon('kitap')}<span class="esnek"><b>${esc(k.baslik)}</b><span>${esc(k.metin.replace(/\.\s/, '.\u0000').split('\u0000')[0])}</span></span>${store.get().okunanHikayeler?.[k.id] ? `<span class="rozet notr">${ikon('tamam', 'k')}</span>` : ''}${ikon('sag', 'k')}</button>`).join('')}</div>`,
+    icerik: `<div class="konu-izgara">${bilgiKartlari().map((k) => bilgiKutusu(k, store.get().okunanHikayeler?.[k.id])).join('')}</div>`,
+  });
+  // Kart bitince kutu hemen işaretlenir. Genel data-hikaye dinleyicisi (js/hikaye.js) burada devreye girmez.
+  sayfa.addEventListener('click', (e) => {
+    const d = e.target.closest('.konu-kutu');
+    if (!d) return;
+    e.stopPropagation();
+    hikayeAcId(d.dataset.hikaye, { onBitir: () => { d.classList.add('okundu'); d.setAttribute('aria-label', `${d.innerText.trim()}, okundu`); } });
   });
 }
 
@@ -513,10 +568,9 @@ function kartlarAc() {
 function yemeklerimAc() {
   const ciz = () => {
     const s = store.get();
-    return `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni yemek</button>
-      <div class="liste">${s.ozel.length ? s.ozel.map((b) => `<button class="liste-ogesi" data-id="${esc(b.id)}">
-        <span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}${b.barkod ? 'Barkod ' + esc(b.barkod) + ', ' : ''}100 g = ${sayi(b.k)} kcal</span></span>${ikon('kalem', 'k')}</button>`).join('')
-        : '<div class="bos-durum">Kendi tariflerin, ambalajlı ürünlerin ve barkodla eklediklerin burada listelenir.</div>'}</div>`;
+    return `${s.ozel.length ? `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni yemek</button>` : ''}
+      ${s.ozel.length ? `<div class="liste">${s.ozel.map((b) => `<button class="liste-ogesi" data-id="${esc(b.id)}">
+        <span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}100 g, ${sayi(b.k)} kcal</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>` : bosDurum({ cizim: 'ogun', metin: 'Eklediğin yemekler burada durur.', eylem: 'data-yeni', dugme: 'Yeni yemek' })}`;
   };
   const { sayfa } = sayfaAc({ baslik: 'Yemeklerim', sinif: 'tam-boy', icerik: '<div data-ic class="yigin"></div>' });
   const ic = sayfa.querySelector('[data-ic]');
@@ -563,19 +617,35 @@ async function yukle() {
   });
 }
 
+// Y-18: Hakkında › "Hesap kaynakları (N)" katlanır listesi: [ne, kaynak (html)]
+const HESAP_KAYNAKLARI = [
+  ['BMR', tire('Mifflin-St Jeor') + ' (1990)'],
+  ['Vücut yağı', 'ABD Donanması formülü (Hodgdon & Beckett, 1984)'],
+  ['Bel/boy', 'Ashwell (2012)'],
+  ['Bel/kalça', 'DSÖ (2008)'],
+  ['Hareket', 'Ainsworth Compendium (2011)'],
+  ['Protein', 'Morton ve ark. (2018)'],
+  ['Besin değerleri', 'TürKomp, USDA FoodData Central'],
+  ['Paketli ürünler', 'Open Food Facts (ODbL)'],
+];
+
 function hakkindaAc() {
   sayfaAc({
     baslik: 'Hakkında',
     icerik: `
       <div class="marka"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><div><h2 style="margin:0">Kiloa</h2><p class="marka-alt">Kişisel Kilo Koçu</p><p class="ikincil kucuk">Sürüm ${SURUM}</p></div></div>
-      <div class="kart duz"><div class="satir arasi"><span class="ikincil">Bu cihazdaki sürüm</span><b>${platform().ad}</b></div>
-        <p class="ikincil kucuk" style="margin-top:var(--b-2)">Web ve APK sürümleri ayrı veri tutar. İkisini aynı telefonda birlikte kullanma; geçerken eski sürümde <b>Yedek al</b>, yenisinde <b>Yedekten geri yükle</b>.</p></div>
-      <p>Kalori, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, reklamsız ve hesapsız açık kaynak sağlık uygulaması.</p>
-      <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
-      <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
-      <button class="dugme hayalet tam" data-foto-kaynak>Fotoğraf kaynakları</button>
-      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: ${tire("Mifflin-St Jeor")} (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
-      <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
+      ${icGrup('Gizlilik', `
+        <div class="liste-ogesi"><span class="esnek"><b>Verilerin bu telefonda</b><span>Hesap, reklam ve sunucu yok</span></span></div>
+        <a class="liste-ogesi" href="privacypolicy.html" target="_blank" rel="noopener"><span class="esnek"><b>Gizlilik politikası</b></span>${ikon('sag', 'k')}</a>
+        ${ayrinti('<p>Tüm veriler (ilerleme fotoğrafları dahil) yalnız bu cihazda tutulur, hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>', 'Ne, nereye gider?')}`)}
+      ${icGrup('Uygulama', `
+        <div class="liste-ogesi"><span class="esnek"><b>Bu cihazdaki sürüm</b></span><span class="ds-deger">${platform().ad}</span></div>
+        <button class="liste-ogesi" data-neler-yeni><span class="esnek"><b>Neler yeni</b></span>${ikon('sag', 'k')}</button>
+        <button class="liste-ogesi" data-foto-kaynak><span class="esnek"><b>Fotoğraf kaynakları</b></span>${ikon('sag', 'k')}</button>
+        <details class="ic-ayrinti hk-kaynak"><summary><span class="esnek">Hesap kaynakları (${HESAP_KAYNAKLARI.length})</span>${ikon('sag', 'k')}</summary>
+          <ul>${HESAP_KAYNAKLARI.map(([ne, kaynak]) => `<li><b>${ne}</b><span>${kaynak}</span></li>`).join('')}</ul></details>
+        ${ayrinti('<p>Web ve APK sürümleri ayrı veri tutar; aynı telefonda birlikte kullanma. Geçerken eski sürümde <b>Yedek al</b>, yenisinde <b>Yedekten geri yükle</b>.</p>', 'Web’den APK’ya geçiş')}`,
+      'Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.')}
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>
         <div class="yigin" style="margin-top:var(--b-3)">
@@ -584,6 +654,7 @@ function hakkindaAc() {
           <button class="dugme tehlike tam" data-demo="temizle">Demo veriyi temizle</button>
         </div></div>` : ''}`,
     onAc: (sayfa, kapat) => sayfa.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-neler-yeni]')) { (await import('../surumNotlari.js')).nelerYeniAc(); return; }
       if (e.target.closest('[data-foto-kaynak]')) { (await import('../yemekGorsel.js')).fotoKaynaklariAc(); return; }
       const d = e.target.closest('[data-demo]');
       if (d) demoUygula(d.dataset.demo, kapat);
@@ -620,10 +691,10 @@ async function guncellemeDenetle() {
   if (surumKarsilastir(son.surum, SURUM) <= 0) { bildir(`En güncel sürümü kullanıyorsun (${SURUM})`); return; }
   const { sayfa, kapat } = sayfaAc({
     baslik: `Yeni sürüm: ${son.surum}`,
-    icerik: `<p class="ikincil">Yüklü sürüm ${SURUM}. Yeni APK eskisinin üstüne kurulur; verilerin korunur. Yine de önce yedek almak iyi olur.</p>
+    icerik: `<p class="ikincil">Yüklü sürüm ${SURUM}. Verilerin korunur; yine de önce yedek al.</p>
       ${son.not ? `<div class="kart duz"><p class="kucuk" style="white-space:pre-line">${esc(son.not.slice(0, 800))}</p></div>` : ''}
       <button class="dugme tam" data-indir>${ikon('indir', 'k')} APK'yı indir</button>
-      <p class="ikincil kucuk">İndirme tarayıcıda açılır. Bittiğinde dosyaya dokun ve “Güncelle”yi seç.</p>`,
+      <p class="ikincil kucuk">İnince dosyaya dokun, “Güncelle”yi seç.</p>`,
   });
   sayfa.querySelector('[data-indir]').onclick = () => { kapat(); location.href = son.apk || son.sayfa; };
 }
@@ -633,38 +704,68 @@ export async function hatirlatmaAc() {
   const destek = bildirimDestegi();
   const d = destek ? await izinDurumu() : { destek: false };
   const ay = hatirlatmaAyarlari();
+  // Akıllı hatırlatma: yalnız öğle ve akşam öğrenir. kayit: saklanacak ayar; gosterilen: ekranda yazan saat (öğrenilmiş olabilir)
+  const ogrenen = Object.keys(OGRENME.aralik), ogrenilen = ogrenilenSaatler();
+  const kayit = Object.fromEntries(ogrenen.map((id) => [id, ay[id]])), gosterilen = Object.fromEntries(ogrenen.map((id) => [id, ay[id].saat]));
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hatırlatmalar',
     sinif: 'tam-boy',
     icerik: `
-      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>Bildirimler APK sürümünde</b><p>Tarayıcıda zamanlı bildirim güvenilir değil. Ayarların APK'ya yedekle taşınır.</p></div></div>` : ''}
+      ${!destek ? '<p class="ikincil kucuk ht-apk">Bildirimler yalnız APK sürümünde gelir.</p>' : ''}
       ${destek && d.izin !== 'granted' ? kocKarti({ seviye: 'bilgi', simge: 'hatirlatma', ust: 'Bildirim', baslik: 'Bildirim izni kapalı', kompakt: true, metin: 'Kaydettiğinde Android izin isteyecek.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-bildirim"' }] }) : ''}
       ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
       ${destek && d.kesin === 'denied' ? kocKarti({ seviye: 'bilgi', simge: 'saat', ust: 'Bildirim', baslik: 'Tam zamanlı alarmlar kapalı', kompakt: true, metin: 'Hatırlatmalar birkaç dakika gecikebilir.', eylemler: [{ ad: 'Ayarı aç', attr: 'data-kesin' }] }) : ''}
-      <div class="liste">${HATIRLATMALAR.map((h) => `
-        <div class="hatirlatma-satir">
-          <button class="secenek kutu" data-h="${h.id}" aria-pressed="${ay[h.id].acik}"><span class="isaret"></span><div><b>${h.ad}</b><span>${h.acik}</span></div></button>
-          ${h.id === 'su'
-            ? `<div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div>`
-            : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
-        </div>`).join('')}</div>
-      <p class="ikincil kucuk">Akıllı susturma: o gün yazdığın işin hatırlatması gelmez.</p>
+      <div class="ht-liste">${HATIRLATMALAR.map((h) => `
+        <div class="hatirlatma-satir ht-satir" data-ht="${h.id}">
+          <b>${h.ad}</b>
+          ${h.id === 'su' ? '' : saatGirdi({ deger: ay[h.id].saat, attr: `data-saat="${h.id}"`, etiket: `${h.ad} saati`, sinif: 'saat-girdi' })}
+          <label class="anahtar-dugme"><input type="checkbox" role="switch" data-h="${h.id}" ${ay[h.id].acik ? 'checked' : ''} aria-label="${h.ad}"><span></span></label>
+          <p class="ht-alt">${h.acik}</p>
+          ${h.id === 'su' ? `<div class="ht-su" data-ht-su ${ay.su.acik ? '' : 'hidden'}><div class="satir su-araligi" style="gap:var(--b-2)">${saatGirdi({ deger: ay.su.bas, attr: 'data-su-bas', etiket: 'Başlangıç' })}${saatGirdi({ deger: ay.su.bit, attr: 'data-su-bit', etiket: 'Bitiş' })}<select class="girdi" data-su-aralik aria-label="Aralık">${[1, 2, 3].map((n) => `<option value="${n}" ${ay.su.aralik === n ? 'selected' : ''}>${n} saatte bir</option>`).join('')}</select></div></div>` : ''}
+        </div>`).join('')}
+        <div class="hatirlatma-satir ht-satir">
+          <b class="ht-genis">Kayıtlarımdan öğren</b>
+          <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Kayıtlarımdan öğren"><span></span></label>
+          <p class="ht-alt">Öğle ve akşam, yazdığın saate göre</p>
+        </div></div>
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
+  const akilliMi = () => sayfa.querySelector('[data-ht-akilli]').checked;
+  const saatTazele = () => {
+    const akilli = akilliMi();
+    const etkin = etkinAyarlar({ ...store.get(), hatirlatmaAkilli: akilli, hatirlatma: kayit });
+    for (const id of ogrenen) {
+      const g = sayfa.querySelector(`[data-saat="${id}"]`);
+      const degisti = saatOku(g, gosterilen[id]) !== gosterilen[id];
+      if (!degisti && saatDuzelt(g.value) !== null) g.value = gosterilen[id] = etkin[id].saat; // geçersiz yazı yerinde kalır (Sıra 2 / E1)
+      const alt = sayfa.querySelector(`[data-ht="${id}"] .ht-alt`);
+      if (!akilli) alt.textContent = HATIRLATMALAR.find((x) => x.id === id).acik;
+      else if (degisti || elleMi(id, kayit[id])) alt.innerHTML = `Saati sen seçtin.${ogrenilen[id].saat ? ` <button type="button" class="hikaye-bag" data-ogren="${id}">Kayıtlarımdan öğren</button>` : ''}`;
+      else alt.textContent = etkin[id].ogrenildi ? 'Kayıtlarından öğrenildi' : `Öğrenmek için ${OGRENME.enAz} günlük kayıt gerek`;
+    }
+  };
+  saatTazele();
+  sayfa.addEventListener('change', (e) => {
+    if (e.target.matches('[data-ht-akilli], [data-saat]')) saatTazele();
+    if (e.target.matches('[data-h="su"]')) sayfa.querySelector('[data-ht-su]').hidden = !e.target.checked;
+  });
   sayfa.addEventListener('click', async (e) => {
-    const h = e.target.closest('[data-h]');
-    if (h) { h.setAttribute('aria-pressed', h.getAttribute('aria-pressed') !== 'true'); return; }
     if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
+    const o = e.target.closest('[data-ogren]')?.dataset.ogren;
+    if (o) { kayit[o] = ogrenmeyeDon(o, kayit[o]); const g = sayfa.querySelector(`[data-saat="${o}"]`); g.value = gosterilen[o]; saatIsaretle(g, false); saatTazele(); return; }
     if (!e.target.closest('[data-kaydet]')) return;
-    if (saatGecersiz(sayfa)) return; // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
+    const gecersiz = saatGecersiz(sayfa);
+    if (gecersiz) { gecersiz.closest('[data-ht-su]')?.removeAttribute('hidden'); gecersiz.focus(); return; } // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
     const yeni = {};
     for (const x of HATIRLATMALAR) {
-      const acik = sayfa.querySelector(`[data-h="${x.id}"]`).getAttribute('aria-pressed') === 'true';
+      const acik = sayfa.querySelector(`[data-h="${x.id}"]`).checked;
       yeni[x.id] = x.id === 'su'
         ? { acik, bas: saatOku(sayfa.querySelector('[data-su-bas]'), '10:00'), bit: saatOku(sayfa.querySelector('[data-su-bit]'), '20:00'), aralik: +sayfa.querySelector('[data-su-aralik]').value || 2 }
-        : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };
+        : kayit[x.id] ? { ...saatKaydi(kayit[x.id], gosterilen[x.id], saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), gosterilen[x.id])), acik }
+          : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };
     }
-    store.guncelle((s) => { s.hatirlatma = yeni; });
+    const akilli = akilliMi();
+    store.guncelle((s) => { s.hatirlatma = yeni; s.hatirlatmaAkilli = akilli; });
     kapat();
     if (destek) {
       const izin = (await izinDurumu()).izin === 'granted' || await izinIste();
@@ -685,10 +786,9 @@ function yardimAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yardım',
     icerik: `
-      <button class="dugme tam" data-tur-yeniden>${ikon('ampul', 'k')} Tanıtım turunu yeniden başlat</button>
-      <p class="ikincil kucuk">Ana ekranlarda kısa tur yeniden gösterilir.</p>
+      <div class="liste"><button class="liste-ogesi" data-tur-yeniden>${simgeKutusu('program', 36)}<span class="esnek"><b>Tanıtım turunu yeniden başlat</b></span>${ikon('sag', 'k')}</button></div>
       <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).filter(([id]) => !(kayitModu() && KAYIT_DISI_KARTLAR.has('sozluk-' + id))).map(([id, t]) => `
-        <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b><span>${esc(t.metin.slice(0, 70))}…</span></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
+        <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
   });
   sayfa.addEventListener('click', (e) => {
     if (e.target.closest('[data-tur-yeniden]')) { turlariSifirla(); kapat(); setTimeout(() => { location.hash = '#/bugun'; }, 250); return; }
@@ -702,11 +802,10 @@ function gorunumAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Görünüm',
     icerik: `<div class="liste" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button class="liste-ogesi" role="radio" aria-checked="${x.id === t}" data-tema="${x.id}">
-        <span class="radyo ${x.id === t ? 'secili' : ''}"></span><span class="esnek"><b>${x.ad}</b><span>${{ koyu: 'Lacivert zemin, göz yormaz', acik: 'Beyaz zemin, gün ışığında net', sistem: 'Telefonun ayarına uyar' }[x.id]}</span></span></button>`).join('')}</div>
-      <p class="ikincil kucuk">Yazı boyutu ve animasyonlar telefonun ayarını izler.</p>
-      <p class="bolum-baslik" style="margin-top:var(--b-4)">Uygulama simgesi</p>
+        <span class="radyo ${x.id === t ? 'secili' : ''}"></span><span class="esnek"><b>${x.ad}</b>${x.id === 'sistem' ? '<span>Telefonun ayarına uyar</span>' : ''}</span></button>`).join('')}</div>
+      <p class="bolum-baslik">Uygulama simgesi</p>
       <div class="simge-secim" role="radiogroup" aria-label="Uygulama simgesi" data-simgeler>${simgeSecimHtml()}</div>
-      <p class="ikincil kucuk">${yerel() ? 'Ana ekran simgesi birkaç saniye içinde değişir; bazı başlatıcılar ana ekrandaki kısayolu kaldırabilir, o zaman uygulama çekmecesinden yeniden ekle.' : 'Ana ekran simgesi yalnızca APK sürümünde değişir; burada uygulama içindeki logo ve sekme simgesi değişir.'}</p>`,
+      <p class="ikincil kucuk">${yerel() ? 'Kısayol kaybolursa uygulama çekmecesinden yeniden ekle.' : 'Ana ekran simgesi yalnız APK’da değişir.'}</p>`,
   });
   sayfa.addEventListener('click', async (e) => {
     const sm = e.target.closest('[data-simge]');
@@ -729,9 +828,9 @@ function gorunumAc() {
 
 function simgeSecimHtml() {
   const sec = simgeId(store.get().profil.simge);
-  return SIMGELER.map((x) => `<button class="simge-kart" role="radio" aria-checked="${x.id === sec}" data-simge="${x.id}">
+  return SIMGELER.map((x) => `<button class="simge-kart" role="radio" aria-checked="${x.id === sec}" aria-label="${x.ad}: ${x.aciklama}" data-simge="${x.id}">
     <span class="simge-onizleme"><img src="${simgeYolu(x.id, 'android-yuvarlak.png')}" alt="" width="72" height="72">${x.id === sec ? `<span class="simge-onay">${ikon('tamam', 'k')}</span>` : ''}</span>
-    <b>${x.ad}${x.id === 'f6' ? ' <span class="ikincil kucuk">varsayılan</span>' : ''}</b><span class="ikincil kucuk">${x.aciklama}</span></button>`).join('');
+    <b>${x.ad}</b></button>`).join('');
 }
 
 // ---------- Hesap verme ortağı (SIRADA 1): isteğe bağlı, varsayılan kapalı ----------
@@ -740,12 +839,12 @@ function ortakAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hesap verme ortağı',
     icerik: `
-      <p>Haftalık özeti bir yakınınla paylaşmak sürdürmeyi kolaylaştırır; sosyal destek araştırmalarda kanıtlı.</p>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">Yalnız kilo trendi, kayıt günü sayısı ve bel değişimi gider; ne yediğin gitmez. Gönderen sensin.</p>
-      <label class="anahtar-satir liste-ogesi" style="margin-top:var(--b-3)"><span class="esnek"><b>Pazartesi özetimi paylaşmak istiyorum</b><span>Haftanın özetinde "Ortağına gönder" düğmesi çıkar</span></span>
-        <span class="anahtar-dugme"><input type="checkbox" data-ortak-acik ${o.acik ? 'checked' : ''}><span></span></span></label>
-      <div class="alan" style="margin-top:var(--b-3)"><label for="ortak-ad">Ortağının adı (isteğe bağlı)</label><input class="girdi" id="ortak-ad" data-ortak-ad maxlength="24" value="${esc(o.ad)}" placeholder="Ör. Ayşe"></div>
-      <button class="dugme tam" style="margin-top:var(--b-4)" data-ortak-kaydet>Kaydet</button>`,
+      <p class="ikincil">Haftalık özetini bir yakınınla paylaş.</p>
+      <div class="liste"><label class="anahtar-satir liste-ogesi"><span class="esnek"><b>Pazartesi özetimi paylaş</b><span>Özette “Ortağına gönder” düğmesi çıkar</span></span>
+        <span class="anahtar-dugme"><input type="checkbox" data-ortak-acik ${o.acik ? 'checked' : ''}><span></span></span></label></div>
+      <div class="alan"><label for="ortak-ad">Ortağının adı (isteğe bağlı)</label><input class="girdi" id="ortak-ad" data-ortak-ad maxlength="24" value="${esc(o.ad)}" placeholder="Ör. Ayşe"></div>
+      <p class="ic-not">Yalnız kilo trendi, kayıt günü ve bel değişimi gider; gönderen sensin.</p>
+      <button class="dugme tam" data-ortak-kaydet>Kaydet</button>`,
   });
   sayfa.querySelector('[data-ortak-kaydet]').addEventListener('click', () => {
     const acik = sayfa.querySelector('[data-ortak-acik]').checked;

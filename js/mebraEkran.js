@@ -10,6 +10,7 @@ import * as M from './mebra.js';
 import * as T from './mebraTop.js';
 import { kartCiz, el, belirt, pop, kaydirilabilir } from './mebraKart.js';
 import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
+import { olcekliTarif } from './mebraMutfak.js';
 import { onbellegeAl } from './yemekOnbellek.js';
 import * as C from './mebraCanli.js';
 import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebraCanli.js';
@@ -345,7 +346,7 @@ function kur() {
     antik: (a) => T.antik(a), cipler: (l) => cipler(l), kaydet: (ek) => id && mesajGuncelle(id, { w: { ...(sohbet().mesajlar.find((m) => m.id === id)?.w || {}), ...ek } }),
     akit: async (p, metin) => { T.yuz('yaziyor'); await akit(p, metin); T.yuz('bos'); kaydir(); },
     // Asistan meşgulken soru kabul edilmez: false döner (kart seçimi işaretlemez)
-    sor: (metin, ek) => { if (mesgul || kapaniyor) return false; sor(metin, ek); return true; }, pisir: (k, i) => pisir(k, i),
+    sor: (metin, ek) => { if (mesgul || kapaniyor) return false; sor(metin, ek); return true; }, pisir: (k, i, kisi) => pisir(k, i, kisi),
     tarifSec: (k) => sohbetYaz((so) => ({ ...so, baglam: { ...(so.baglam || {}), tarif: k } })),
     pisirBitti: () => { pisirDurum = null; kilitBirak(); durumYaz(null); },
   });
@@ -585,6 +586,7 @@ function kur() {
       const so = M.mesajEkle(M.mesajEkle(M.sohbetGetir(s), kullanici), cevap);
       s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: so.mesajlar, baglam: c.baglam } };
     });
+    if (c.w?.tip === 'pisir') { pisirDurum = ['Pişirme', `${c.w.i + 1}/${tarifDetayi(c.w.k).adimlar.length}`]; kilitAl(); } else if (pisirDurum && !c.baglam?.mf) { pisirDurum = null; kilitBirak(); } // "sıradaki" yazınca da başlık ve ekran kilidi
     const ciddi = c.tepki === 'yumusak' || ['kriz', 'yemeSinyali'].includes(c.niyet);
     const satir = el('div', 'mb-o');
     const mini = isaret(sonrakiIsaret());
@@ -632,8 +634,8 @@ function kur() {
 
   // ---------- Adım adım pişirme: her adım ayrı mesaj; başlıkta "Pişirme · 2/5"; ekran açık kalır ----------
   const ARA_SOZ = ['Güzel, devam ediyoruz.', 'Harika gidiyorsun.', 'Şimdi şu var:', 'Az kaldı.', 'Sıradaki adım şu:'];
-  async function pisir(k, i) {
-    const d = tarifDetayi(k);
+  async function pisir(k, i, kisi = null) {
+    const d = olcekliTarif(k, kisi);
     const a = d?.adimlar[i];
     if (!a || kapaniyor) return false;
     for (let t = 0; mesgul && t < 80; t++) await bekle(100); // önceki cevap bitsin; düğme boşa gitmesin
@@ -646,8 +648,8 @@ function kur() {
     kilitAl();
     const ara = i === 0 ? 'Hazırsan başlıyoruz.' : son ? 'Ve son adım.' : ARA_SOZ[(i - 1) % ARA_SOZ.length];
     const metin = `${ara} ${a.m}`;
-    const mesaj = { k: 'a', m: metin, niyet: 'pisir', etiket: [`${i + 1}. adım`, `${n} adımdan`], w: { tip: 'pisir', k, i }, id: uid() };
-    sohbetYaz((so) => ({ ...M.mesajEkle(so, mesaj), baglam: { ...(so.baglam || {}), tarif: k } }));
+    const mesaj = { k: 'a', m: metin, niyet: 'pisir', etiket: [`${i + 1}. adım`, `${n} adımdan`], w: { tip: 'pisir', k, i, ...(kisi ? { kisi } : {}) }, id: uid() };
+    sohbetYaz((so) => ({ ...M.mesajEkle(so, mesaj), baglam: { ...(so.baglam || {}), tarif: k, mf: { tip: 'tarif', k, kisi, i } } })); // düğmeyle açılan adım yazarak da sürer ("sıradaki")
     const satir = el('div', 'mb-o');
     const govde = el('div', 'mb-o-govde');
     satir.append(isaret('bitti'), govde);

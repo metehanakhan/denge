@@ -3,5 +3,4 @@
 <resources>
     <dimen name="wg_yaricap">@android:dimen/system_app_widget_background_radius</dimen>
     <dimen name="wg_ic_yaricap">@android:dimen/system_app_widget_inner_radius</dimen>
-    <dimen name="wg_bosluk">14dp</dimen>
 </resources>

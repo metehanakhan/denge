@@ -1,13 +1,13 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { FOODS, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
-import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme } from './store.js';
+import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme, kalemleriCikar } from './store.js';
 import { ramazanOgunu } from './mod.js';
 
 const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
 import { besinDeger, yogunluk, tuzlu } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum, azHareket } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum, azHareket, alanHatasi } from './ui.js';
 import { elOlculeri, EL, EL_SVG } from './ayristir.js';
 import { eklenti } from './surum.js';
 import { aracSimgesi } from './simgeler.js';
@@ -17,7 +17,7 @@ export function tumBesinler() {
   return [...store.get().ozel, ...FOODS];
 }
 export function besinBul(id) {
-  return store.get().ozel.find((b) => b.id === id) || FOODS.find((b) => b.id === id) || null;
+  return store.get().ozel.find((b) => b.id === id) || kayitBul(id);
 }
 let dizin = null;
 // Markalı ürünler tembel gelir: gelince arama dizini yeniden kurulur
@@ -94,13 +94,17 @@ export function ara(sorgu, sinir = 80) {
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
 }
 
-// Markalı ürün fotoğrafı (Open Food Facts, CC BY-SA 3.0): img/urun/<barkod>.webp. Tembel yüklenir, sw.js kalıcı önbellekte tutar.
-// foto 1: kendi barkoduyla; metin: başka ürünün görseli ya da barkodsuz kayıt (tools/paketli-uret.mjs, manifestin gorsel alanı)
-export const urunFoto = (b) => (typeof b.foto === 'string' ? (b.foto.includes('/') ? b.foto : `img/urun/${b.foto}.webp`) : `img/urun/${b.barkod}.webp`);
-export const OFF_ATIF = 'Fotoğraf ve besin değeri: Open Food Facts katkıcıları, CC BY-SA 3.0 / ODbL';
-export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODbL';
+// Paketli ürünün görseli (1202/gorsel, kullanıcı kararı 22 Aralık): ambalaj fotoğrafı değil, türünün ortak ve temsilî görseli
+// (gt → img/urun/tur/<gt>.webp; tür derleme anında bulunur, tools/urun-tur.mjs). Tembel yüklenir, sw.js kalıcı önbellekte tutar.
+export const urunGorseli = (b) => `img/urun/tur/${b.gt}.webp`;
+export const TEMSILI = 'Temsilî görsel';
+// Yalnız besin değerinin kaynağı; barkodsuz kayıt market etiketinden (js/urunDetay.js kn)
+export const degerKaynagi = (b) => (b.barkod ? 'Besin değeri: Open Food Facts katkıcıları, ODbL' : 'Besin değeri: ürünün etiketi');
 // Kafe zinciri ürünleri (yk): zincirin yayımlanmış tablosu yok, değerler benzer tariflerin ortalaması
 export const YAKLASIK_NOT = 'Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması';
+
+// Temel besinin kaynağı (22 Aralık besin denetimi): Türkiye etiketi, Türk çalışması, yabancı tablo ya da tahmin. Kullanıcının kendi besininde yok.
+const kaynakSatiri = (b) => (FOODS.includes(b) ? '<p class="por-atif" data-besin-kaynak>&nbsp;</p>' : '');
 
 // Sık yediklerin (17 Aralık, kategori gezinmesi): son 30 günde en az iki kez yazılan yemekler, çoktan aza
 export function sikYenenler(gunler, bugun, n = 12) {
@@ -125,9 +129,9 @@ let gorsel = null;
 export const gorselYukle = () => (gorsel ? Promise.resolve(gorsel) : import('./yemekGorsel.js').then((m) => (gorsel = m)).catch(() => null));
 const KAT_IKON = { 'Kahvaltılık': 'ogun', 'Ekmek & Tahıl': 'ekmek', 'Et, Tavuk & Balık': 'alev', 'Baklagil': 'yaprak', 'Ev Yemekleri': 'ogun', 'Çorbalar': 'ogun', 'Sebze': 'yaprak', 'Meyve': 'yaprak', 'Süt Ürünleri': 'damla', 'İçecekler': 'damla', 'Fast Food & Dışarıda': 'ogun', 'Kahve & Çay': 'damla', 'Tatlılar': 'yildiz', 'Kek & Kurabiye': 'yildiz', 'Kuruyemiş & Atıştırmalık': 'yaprak', 'Paketli Atıştırmalık': 'yildiz', 'Yağ, Sos & Ek': 'damla' };
 export const katIkonu = (kat) => KAT_IKON[kat] || 'ogun';
-// Ürün fotoğrafı yüklenince kutu beyaz zemine geçer ve altındaki ambalaj kartı gizlenir
+// Tür görseli yüklenince altındaki ambalaj kartı gizlenir
 globalThis.document?.addEventListener?.('load', (e) => { const im = e.target; if (im?.tagName === 'IMG' && im.dataset?.yedekId) im.parentElement?.classList.add('yuklendi'); }, true);
-// Ürün fotoğrafı inmezse (dosya yok, bağlantı yok) kutu kategori simgesine döner; liste kaymaz
+// Görsel inmezse (dosya yok, bağlantı yok) kutu ambalaj kartına ya da kategori simgesine döner; liste kaymaz
 globalThis.document?.addEventListener?.('error', (e) => {
   const im = e.target;
   if (im?.tagName !== 'IMG' || !im.dataset?.yedekIkon) return;
@@ -158,13 +162,12 @@ export function ambalajHtml(b) {
 export const YOGUNLUK_AD = { yesil: 'Hafif', sari: 'Orta', turuncu: 'Yoğun' };
 export function besinKucuk(b, { nokta = true } = {}) {
   const n = nokta ? `<i class="yogunluk ${yogunluk(b)}"></i>` : '';
-  // Markalı paketli ürün: ambalaj fotoğrafı (320 px, zeminsiz; 18 Aralık kullanıcı kararı). CSS kutuya sığdırır (contain, ortalı)
-  // Görsel yüklenene kadar altında ambalaj kartı (boş beyaz kutu kalmaz); beyaz zemin yalnız görsel yüklenince (.yuklendi)
-  if (b.foto) return `<span class="kf urun amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}<img src="${urunFoto(b)}" alt="" width="320" height="320" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
+  // Markalı paketli ürün: türünün ortak görseli (320 px, zeminsiz, tek tip); yüklenene kadar altında ambalaj kartı
+  if (b.gt) return `<span class="kf urun amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}<img src="${urunGorseli(b)}" alt="" width="320" height="320" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
   // Görseli olmayan markalı ürün: çizilmiş ambalaj kartı
   if (b.barkod !== undefined) return `<span class="kf amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}${n}</span>`;
-  const u = gorsel?.yemekGorseli(b.id)?.kucuk;
-  return u ? `<span class="kf" aria-hidden="true"><img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">${n}</span>`
+  const g = gorsel?.yemekGorseli(b.id), u = g?.kucuk;
+  return u ? `<span class="kf${g.render ? ' urun' : ''}" aria-hidden="true"><img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">${n}</span>`
     : `<span class="kf ikonlu" aria-hidden="true">${ikon(katIkonu(b.kat), 'k')}${n}</span>`;
 }
 
@@ -211,6 +214,29 @@ const SES = window.SpeechRecognition || window.webkitSpeechRecognition || eklent
 // Şablon satırı (Y5a): ad, kısa içerik, toplam kcal ve tek dokunuşla "Ekle"
 // İlk sekme: seçili öğünün şablonu varsa "Şablonlarım", yoksa "Son yediklerin" (çip sırası aynı kalır)
 export const ilkSekme = (ogun) => (sablonlar(ogun).length ? 'sablon' : 'son');
+// Kolaylık turu: arama kutusuna "2 yumurta", "1 simit 2 çay" yazan kullanıcı "listede yok" görüyordu (arama sözcük eşler,
+// miktarı bilmez). Yazıda miktar ya da birden çok yemek varsa aynı satır ayrıştırılır ve listenin üstünde tek dokunuşla
+// eklenecek kart olur. Tek başına ad ("yumurta") aramadır, kart çıkmaz.
+const MIKTAR_SOZU = /(^|\s)(\d+([.,]\d+)?|yar[ıi]m|bir|iki|[üu][çc]|d[öo]rt|be[şs]|[çc]eyrek|bu[çc]uk)(?=\s|$)|[,;+]/i;
+export function aramaKalemleri(sorgu) {
+  const m = String(sorgu || '').trim();
+  // "yarım yağlı süt" miktar değil, ürün adı
+  if (m.length < 3 || !MIKTAR_SOZU.test(m.replace(/yar[ıi]m\s+ya[ğg]l/gi, 'yagl'))) return null;
+  const l = ayristir(m), bulunan = l.filter((x) => x.besin || x.su != null);
+  return l.some((x) => x.besin) ? { kalemler: bulunan, eksik: l.filter((x) => x.bilinmeyen).map((x) => x.metin) } : null;
+}
+const kalemGram = (x) => (x.por.ad === 'gram' ? x.mik : x.por.g * x.mik);
+const kalemMiktar = (x) => (x.por.ad === 'gram' ? `${sayi(x.mik)} g` : /^1\s+/.test(x.por.ad) ? `${ondalik(x.mik)} ${x.por.ad.replace(/^1\s+/, '')}` : `${ondalik(x.mik)} × ${x.por.ad}`);
+function aramaKartHtml(a, ogun) {
+  const k = a.kalemler.reduce((t, x) => t + (x.besin ? besinDeger(x.besin, kalemGram(x)).k : 0), 0);
+  return `<div class="ye-anla" data-anla-kart>
+    <div class="ye-anla-liste">${a.kalemler.map((x) => (x.besin
+      ? `<div class="ye-anla-satir">${besinKucuk(x.besin, { nokta: false })}<span class="esnek"><b>${esc(x.besin.ad)}</b><span>${esc(kalemMiktar(x))}</span></span><span class="sag-deger">${sayi(besinDeger(x.besin, kalemGram(x)).k)}<span class="birim">kcal</span></span></div>`
+      : `<div class="ye-anla-satir"><span class="kf ikonlu" aria-hidden="true">${ikon('damla', 'k')}</span><span class="esnek"><b>Su</b><span>${sayi(x.su)} ml</span></span></div>`)).join('')}</div>
+    ${a.eksik.length ? `<p class="ikincil kucuk">Bulunamadı: ${esc(a.eksik.join(', '))}</p>` : ''}
+    <div class="ye-anla-alt"><button class="dugme tam" data-anla-ekle><span>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(k)} kcal</span></span></button><button class="metin-dugme" data-anla-duzenle>Miktarı ya da yemeği düzelt</button></div>
+  </div>`;
+}
 // Şablonu seçili öğüne ekler (yeni kimlik, ekleme anının saati; store.kalemKopya). Dönen: şablon ya da null
 export function sablonuEkle(id, tarih, ogun) {
   const t = sablonlar().find((x) => x.id === id);
@@ -238,6 +264,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yemek ekle',
     sinif: 'tam-boy yemek-sayfa',
+    onKapat: () => document.body.classList.remove('sepet-acik'),
     icerik: `
       <div class="ye-ust">
         <div class="ye-arama" data-arama-hap>
@@ -353,6 +380,9 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       html += `<button class="dugme hayalet kucuk-d ye-cevrimici" data-cevrimici>${ikon('ara', 'k')} Paketli ürünlerde ara (Open Food Facts)</button>`;
     }
     // 119/ogunler: renk noktalarının açıklama satırı (ve "?") kaldırıldı; noktanın adı porsiyon ekranında yazılı
+    // Kolaylık turu: miktarlı ya da çok yemekli yazı → üstte hazır kart. Hiç eşleşme yoksa "listede yok" boş durumu çıkmaz.
+    const anla = aramaKalemleri(sorgu);
+    if (anla) { html = aramaKartHtml(anla, ogun) + (besinler.length ? html : ''); if (!besinler.length) listeBaslik.hidden = true; }
     liste.innerHTML = html;
   }
 
@@ -371,6 +401,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const sepetKutu = sayfa.querySelector('[data-sepet]');
   const sepetCiz = () => {
     sepetKutu.hidden = !sepet.n;
+    document.body.classList.toggle('sepet-acik', !!sepet.n); // bildirim ("Geri al") sepet çubuğunun üstünde dursun
     sayfa.querySelector('[data-sepet-yazi]').innerHTML = `<b>${sepet.n}</b> kalem eklendi, ${sayi(sepet.k)} kcal`;
   };
   function tekDokun(dugme) {
@@ -417,7 +448,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     }).join('');
     const eklenecek = satirlar.filter((x) => !x.bilinmeyen).length;
     onay.innerHTML = `<div class="onay-liste">${html}</div>
-      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${ikon('tamam', 'k')} ${eklenecek} kalemi ${ogunYonelme(ogun).toLocaleLowerCase('tr')} ekle, ${sayi(toplam)} kcal</button>`;
+      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}><span>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(toplam)} kcal</span></span></button>`;
   }
   function ayir() {
     const m = tekGirdi.value.trim();
@@ -446,23 +477,39 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     if (si != null) { const v = parseInt(e.target.value, 10); if (v > 0) satirlar[si].su = v; }
     onayCiz();
   });
-  function satirlariEkle() {
-    const ekle = satirlar.filter((x) => x.besin);
-    const su = satirlar.filter((x) => x.su != null).reduce((a, x) => a + x.su, 0);
+  // l: ayrıştırılmış satırlar. Dönen: { n, k, geriAl }
+  function ayrikEkle(l) {
+    const ekle = l.filter((x) => x.besin), idler = ekle.map(() => uid());
+    const su = l.filter((x) => x.su != null).reduce((a, x) => a + x.su, 0);
     store.guncelle((s) => {
       const g = gun(tarih);
-      for (const x of ekle) {
+      ekle.forEach((x, i) => {
         const gram = satirGram(x);
-        g.ogun[ogun].push({ id: uid(), fid: x.besin.id, ad: x.besin.ad, g: Math.round(gram), por: x.por.ad, mik: x.mik, ...besinDeger(x.besin, gram), ...saatEk(tarih) });
+        g.ogun[ogun].push({ id: idler[i], fid: x.besin.id, ad: x.besin.ad, g: Math.round(gram), por: x.por.ad, mik: x.mik, ...besinDeger(x.besin, gram), ...saatEk(tarih) });
         s.son = [x.besin.id, ...s.son.filter((y) => y !== x.besin.id)].slice(0, 40);
-      }
+      });
       if (su) g.su = (g.su || 0) + su;
     });
     titret(15);
     const k = ekle.reduce((a, x) => a + besinDeger(x.besin, satirGram(x)).k, 0);
-    bildir(`${ogunYonelme(ogun)} ${ekle.length} kalem eklendi, ${sayi(k)} kcal${su ? `, ${sayi(su)} ml su` : ''}`);
+    const sonuc = { n: ekle.length, k, geriAl: () => { kalemleriCikar(idler, tarih); if (su) store.guncelle(() => { const g = gun(tarih); g.su = Math.max(0, (g.su || 0) - su); }); } };
+    sonuc.yazi = `${ogunYonelme(ogun)} ${ekle.length} kalem eklendi, ${sayi(k)} kcal${su ? `, ${sayi(su)} ml su` : ''}`;
+    return sonuc;
+  }
+  function satirlariEkle() {
+    const r = ayrikEkle(satirlar);
+    bildir(r.yazi, { geriAl: r.geriAl });
     satirlar = []; tekGirdi.value = ''; onayCiz();
     kapat();
+  }
+  // Aramadaki hazır kart: ekler, aramayı boşaltır; seçici açık kalır (sıradaki yemek yazılabilsin)
+  function anlaEkle() {
+    const a = aramaKalemleri(sorgu);
+    if (!a) return;
+    const r = ayrikEkle(a.kalemler);
+    sepet.n += r.n; sepet.k += r.k; sepetCiz();
+    bildir(r.yazi, { geriAl: () => { r.geriAl(); sepet.n = Math.max(0, sepet.n - r.n); sepet.k = Math.max(0, sepet.k - r.k); if (sepetKutu.isConnected) sepetCiz(); } });
+    aramaGirdi.value = ''; sorgu = ''; temizleCiz(); sekmeCiz(); listeCiz();
   }
   function degistirAc(i) {
     const x = satirlar[i];
@@ -519,6 +566,16 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const mk = e.target.closest('[data-mikrofon]');
     if (mk) { sesleYaz(mk); return; }
     if (e.target.closest('[data-onay-ekle]')) { satirlariEkle(); return; }
+    if (e.target.closest('[data-anla-ekle]')) { anlaEkle(); return; }
+    if (e.target.closest('[data-anla-duzenle]')) {
+      // Aynı yazı satır satır düzeltme kutusuna geçer
+      const kutu = sayfa.querySelector('[data-tek-kutu]');
+      kutu.hidden = false; sayfa.querySelector('[data-tek-ac]').setAttribute('aria-expanded', 'true');
+      tekGirdi.value = sorgu; ayir();
+      aramaGirdi.value = ''; sorgu = ''; temizleCiz(); listeCiz();
+      kutu.scrollIntoView({ block: 'start', behavior: azHareket() ? 'auto' : 'smooth' });
+      return;
+    }
     const cx = e.target.closest('[data-onay-cikar]');
     if (cx) { satirlar.splice(+cx.dataset.onayCikar, 1); onayCiz(); return; }
     const dg = e.target.closest('[data-onay-degistir]');
@@ -526,13 +583,14 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     const oa = e.target.closest('[data-onay-ara]');
     if (oa) { aramaGirdi.value = satirlar[+oa.dataset.onayAra].metin; sorgu = aramaGirdi.value; listeCiz(); aramaGirdi.scrollIntoView({ block: 'center' }); return; }
     const o = e.target.closest('[data-ogun]');
-    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); onayCiz(); katalogCiz(); if (sekme === 'sablon' && !sorgu.trim()) listeCiz(); return; }
+    if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); onayCiz(); katalogCiz(); if (sorgu.trim() ? aramaKalemleri(sorgu) : sekme === 'sablon') listeCiz(); return; }
     const se = e.target.closest('[data-sablon-ekle]');
     if (se) {
-      const t = sablonuEkle(se.dataset.sablonEkle, tarih, ogun);
+      const t = sablonlar().find((x) => x.id === se.dataset.sablonEkle);
       if (!t) return;
+      const idler = kalemleriEkle(t.kalemler, tarih, ogun);
       titret(15);
-      bildir(`${ogunYonelme(ogun)} eklendi: ${t.ad}, ${sayi(kalemToplam(t.kalemler))} kcal`);
+      bildir(`${ogunYonelme(ogun)} eklendi: ${t.ad}, ${sayi(kalemToplam(t.kalemler))} kcal`, { geriAl: () => kalemleriCikar(idler, tarih) });
       kapat();
       return;
     }
@@ -618,25 +676,25 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     sinif: 'por-sayfa',
     icerik: `
       <div class="por-ust">
-        ${besin.foto ? `<button type="button" class="por-foto" data-por-foto data-buyuk-gorsel aria-label="Fotoğrafı büyüt">${besinKucuk(besin, { nokta: false })}</button>` : `<span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span>`}
+        ${'barkod' in besin ? `<figure class="por-temsili" role="img" aria-label="${esc(besin.ad)}, ${TEMSILI.toLocaleLowerCase('tr')}"><span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span><figcaption>${TEMSILI}</figcaption></figure>` : `<span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span>`}
         <div class="por-ozet" data-onizleme aria-live="polite"></div>
         <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${favori}">${ikon('yildiz')}</button>
       </div>
       <div class="por-makro" data-por-makro></div>
       <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
-      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif">${besin.foto ? OFF_ATIF : OFF_ATIF_VERI}</p>` : ''}
+      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif" data-por-atif>${degerKaynagi(besin)}</p>` : kaynakSatiri(besin)}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}
       <div class="alan por-miktar"><span class="etiket" data-miktar-etiket>Miktar</span>
         <div class="adimlayici por-buyuk" data-adimlayici>
-          <button class="ikon-dugme" data-azalt aria-label="Azalt">${ikon('eksi')}</button>
+          <button class="ikon-dugme" data-azalt data-tekrarla aria-label="Azalt">${ikon('eksi')}</button>
           <div class="pb-orta"><input class="girdi" inputmode="decimal" data-miktar aria-label="Miktar"><span class="pb-birim" data-miktar-birim></span></div>
-          <button class="ikon-dugme" data-artir aria-label="Artır">${ikon('arti')}</button>
+          <button class="ikon-dugme" data-artir data-tekrarla aria-label="Artır">${ikon('arti')}</button>
         </div>
         <div data-gram-cetvel></div>
       </div>
       <div class="alan"><span class="etiket">Öğün</span><div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div></div>
-      <div class="satir por-alt" style="gap:var(--b-3)">
+      <div class="satir por-alt eylem-alt" style="gap:var(--b-3)">
         ${kayit ? `<button class="dugme tehlike" data-sil aria-label="Sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet><span><span data-kaydet-ad>${kayit ? 'Kaydet' : ekleYazisi(ogun)}</span><span class="por-dugme-k" data-kaydet-k></span></span></button>
       </div>
@@ -645,6 +703,8 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
   });
   // 17 Aralık: markalı ürünün içerik bölümü (js/urunIcerik.js ve verisi tembel; en altta olduğu için geç gelmesi kaydırmaz)
   const icerikYer = sayfa.querySelector('[data-urun-icerik]');
+  const kaynakYer = sayfa.querySelector('[data-besin-kaynak]'); // tembel: ilk açılış ağırlaşmasın
+  if (kaynakYer) import('./besinKaynak.js').then((m) => { kaynakYer.textContent = m.kaynakNotu(besin.id); }).catch(() => kaynakYer.remove());
   if (icerikYer) import('./urunIcerik.js').then((m) => m.icerikKur(icerikYer, besin)).catch(() => icerikYer.remove());
   // Koç paketi 3: ilgili mutfak dersi (çay, içecek, döner…) düğmelerin altında kısa bilgi kutusu. Ders modülü tembel yüklenir
   // (ilk yükleme sınırı); kutu en altta olduğu için geç gelmesi hiçbir şeyi kaydırmaz.
@@ -676,7 +736,9 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     const cip = (p, i) => `<button class="cip" data-por="${i}" aria-pressed="${i === secili}">${esc(p.ad === 'gram' ? 'Gram' : p.ad)}</button>`;
     porKutu.innerHTML = porlar.map((p, i) => (p.el ? '' : cip(p, i))).join('');
     if (elKutu) elKutu.innerHTML = porlar.map((p, i) => (p.el ? `<button class="el-kart" data-por="${i}" aria-pressed="${i === secili}"><svg class="el-cizim" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[p.el]}</svg><b>${esc(EL[p.el].ad)}</b><span>≈ ${sayi(p.g)} g</span></button>` : '')).join('');
-    sayfa.querySelector('[data-miktar-etiket]').textContent = gramModu() ? 'Miktar (gram)' : `Kaç ${porlar[secili].ad.replace(/^1\s+/, '')}? 1 ${porlar[secili].ad.replace(/^1\s+/, '')} = ${sayi(porlar[secili].g)} g`;
+    const pAd = porlar[secili].ad.replace(/^1\s+/, '');
+    // "100 g" gibi sayıyla başlayan porsiyonda "Kaç 100 g? 1 100 g = 100 g" okunmuyordu
+    sayfa.querySelector('[data-miktar-etiket]').textContent = gramModu() ? 'Miktar (gram)' : /^\d/.test(pAd) ? `Kaç tane ${pAd}?` : `Kaç ${pAd}? 1 ${pAd} = ${sayi(porlar[secili].g)} g`;
     sayfa.querySelector('[data-miktar-birim]').textContent = gramModu() ? 'gram' : porlar[secili].ad.replace(/^1\s+/, '');
     if (document.activeElement !== miktarG) miktarG.value = ondalik(miktar);
     onizlemeCiz();
@@ -702,11 +764,9 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     sonK = k;
     makroKutu.innerHTML = [['Protein', d.p, 'protein'], ['Karbonhidrat', d.c, 'karb'], ['Yağ', d.f, 'yag']]
       .map(([ad, v, r]) => `<span class="pm" style="--pm-renk:var(--${r})"><i aria-hidden="true"></i><span>${ad}</span><b>${ondalik(v)}<span class="birim">g</span></b></span>`).join('')
-      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${sayi(d.s)} mg</span>`;
+      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${besin.st ? 'yaklaşık ' : ''}${sayi(d.s)} mg${besin.th ? '. Değerler tahmini' : ''}</span>`;
     dugmeK.textContent = `, ${sayi(k)} kcal`;
   }
-  // Ürün fotoğrafına dokununca büyük hâli ve sağ altta kaynağı (js/urunIcerik.js, tembel)
-  sayfa.querySelector('[data-buyuk-gorsel]')?.addEventListener('click', () => import('./urunIcerik.js').then((m) => m.buyukGorselAc(besin, urunFoto(besin))));
   if (!gorsel) gorselYukle().then((m) => { const y = sayfa.querySelector('[data-por-foto]'); if (m && y) y.innerHTML = besinKucuk(besin, { nokta: false }); });
   ciz();
 
@@ -746,7 +806,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       kapat(); onBitti?.(); return;
     }
     if (e.target.closest('[data-kaydet]')) {
-      if (!(gram() > 0)) { bildir('Miktar gir'); return; }
+      if (!(gram() > 0)) { alanHatasi(miktarG, 'Ne kadar yediğini yaz.'); return; }
       const d = besinDeger(besin, gram());
       const yeni = { id: kayit?.id || uid(), fid: besin.id, ad: besin.ad, g: Math.round(gram()), por: porlar[secili].ad, mik: miktar, ...d, ...(kayit ? koruKoc(kayit) : saatEk(tarih)) };
       // Barkod/çevrimiçi sonuçları kalıcı listeye al ki geçmişte açılabilsin.
@@ -760,7 +820,13 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         s.son = [besin.id, ...s.son.filter((x) => x !== besin.id)].slice(0, 40);
       });
       titret(15);
-      bildir(kayit ? 'Güncellendi' : `${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`);
+      // Kolaylık turu: ekleme ve düzeltme geri alınabilir (düzeltmede eski kayıt eski öğününe döner)
+      const eski = kayit ? { ...kayit } : null, eskiOgun = kayit?.ogun;
+      if (eski) delete eski.ogun;
+      bildir(kayit ? 'Güncellendi' : `${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`, { geriAl: () => {
+        kalemleriCikar([yeni.id], tarih);
+        if (eski && eskiOgun) store.guncelle(() => { gun(tarih).ogun[eskiOgun].push(eski); });
+      } });
       kapat(); onBitti?.();
     }
   });
@@ -815,7 +881,7 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
         <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f placeholder="—"><span>g</span></div></div>
       </div>
       <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
-      <button class="dugme tam" data-kaydet>${ekleYazisi(ogun)}</button>`,
+      <div class="eylem-alt"><button class="dugme tam" data-kaydet>${ekleYazisi(ogun)}</button></div>`,
   });
   const kGirdi = sayfa.querySelector('[data-k]');
   const adGirdi = sayfa.querySelector('[data-ad]');
@@ -843,9 +909,9 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
     if (!e.target.closest('[data-kaydet]')) return;
     const v = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`).value) || 0;
     const kayit = hizliKaloriKaydet({ tarih, ogun, k: v('k'), ad: sayfa.querySelector('[data-ad]').value, p: v('p'), c: v('c'), f: v('f') });
-    if (!kayit) { bildir('Kalori gir'); return; }
+    if (!kayit) { alanHatasi(kGirdi, '1 ile 9.999 arasında bir kalori yaz.'); return; }
     titret(15);
-    bildir(`${ogunYonelme(ogun)} eklendi: ${kayit.ad}, ${sayi(kayit.k)} kcal`);
+    bildir(`${ogunYonelme(ogun)} eklendi: ${kayit.ad}, ${sayi(kayit.k)} kcal`, { geriAl: () => kalemleriCikar([kayit.id], tarih) });
     kapat();
   });
   // Hazır çiple gelindiyse klavye açılmaz: öğün ve "Ekle" görünür kalsın
@@ -873,15 +939,16 @@ export function ozelYemekAc({ baslangic = {}, onKaydet, duzenle = null }) {
         <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f value="${deger('f')}"><span>g</span></div></div>
         <div class="alan"><label>Lif</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-l value="${deger('l')}"><span>g</span></div></div>
       </div>
-      <div class="satir" style="gap:var(--b-3)">
-        ${duzenle ? `<button class="dugme tehlike" data-sil>${ikon('sil')}</button>` : ''}
+      <div class="satir eylem-alt" style="gap:var(--b-3)">
+        ${duzenle ? `<button class="dugme tehlike" data-sil aria-label="Bu yemeği sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet>Kaydet</button>
       </div>`,
   });
   sayfa.addEventListener('click', (e) => {
     if (e.target.closest('[data-sil]')) {
+      const { ozel, favori } = store.get(), once = [[...ozel], [...favori]];
       store.guncelle((s) => { s.ozel = s.ozel.filter((x) => x.id !== duzenle.id); s.favori = s.favori.filter((x) => x !== duzenle.id); });
-      bildir('Yemek silindi (geçmiş kayıtların korunur)');
+      bildir('Yemek silindi, eski kayıtların duruyor', { geriAl: () => store.guncelle((s) => { [s.ozel, s.favori] = once; }) });
       kapat(); return;
     }
     if (!e.target.closest('[data-kaydet]')) return;
@@ -889,9 +956,10 @@ export function ozelYemekAc({ baslangic = {}, onKaydet, duzenle = null }) {
     const ad = sayfa.querySelector('[data-ad]').value.trim();
     const g = v('porg');
     const k = v('k');
-    if (!ad) { bildir('Bir ad yaz'); return; }
-    if (!(g > 0)) { bildir('Porsiyon ağırlığını gir'); return; }
-    if (!(k >= 0)) { bildir('Kaloriyi gir'); return; }
+    const hata = (x, m) => alanHatasi(sayfa.querySelector(`[data-${x}]`), m);
+    if (!ad) { hata('ad', 'Yemeğe bir ad ver.'); return; }
+    if (!(g > 0)) { hata('porg', 'Bir porsiyon kaç gram? Bilmiyorsan 100 yaz.'); return; }
+    if (!(k >= 0)) { hata('k', 'Bir porsiyonun kalorisini yaz.'); return; }
     const c = 100 / g;
     const yuvarla = (x) => Math.round((x || 0) * c * 10) / 10;
     const yb = {
@@ -997,7 +1065,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
     try {
       const yb = await offUrun(kod);
       if (yb) { kapat(); porsiyonAc(yb, { tarih, ogun }); return; }
-      durum.innerHTML = `<div class="bk-sonuc"><b>Bu barkod bulunamadı</b><p>Ürünü adıyla arayabilir ya da ambalajdaki değerleri girebilirsin; bir dahaki sefere barkoddan tanınır.</p>
+      durum.innerHTML = `<div class="bk-sonuc"><b>Bu barkod bulunamadı</b><p>Adıyla ara ya da ambalajdaki değerleri gir.</p>
         <div class="bk-eylem"><button class="dugme" data-elle-ara>${aracSimgesi('ara', 18)} Elle ara</button><button class="dugme ikincil-d" data-elle>Değerleri gir</button></div></div>`;
       durum.querySelector('[data-elle-ara]').onclick = () => { kapat(); if (elleAra) elleAra(''); else yemekEkleAc({ tarih, ogun }); };
       durum.querySelector('[data-elle]').onclick = () => { kapat(); ozelYemekAc({ baslangic: { barkod: kod }, onKaydet: (b) => porsiyonAc(b, { tarih, ogun }) }); };
@@ -1012,7 +1080,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
       const { available } = await yerelTarayici.isGoogleBarcodeScannerModuleAvailable();
       if (!available) {
         await yerelTarayici.installGoogleBarcodeScannerModule().catch(() => {});
-        durum.innerHTML = `<div class="oneri">${ikon('indir')}<div><b>Barkod modülü indiriliyor</b><p>İlk kullanımda bir kez indirilir (internet gerekir). Birkaç saniye sonra “Kamerayla okut”a tekrar dokun ya da numarayı elle yaz.</p></div></div>`;
+        durum.innerHTML = `<div class="oneri">${ikon('indir')}<div><b>Barkod modülü indiriliyor</b><p>Bir kez indirilir. Birazdan yeniden dene ya da numarayı yaz.</p></div></div>`;
         return;
       }
       const { barcodes } = await yerelTarayici.scan({ formats: ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128'] });

@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KAYNAK = os.path.join(KOK, 'img', 'yemek', 'k')
+TUR = os.path.join(KOK, 'img', 'urun', 'tur')  # "tur/ad": kendi çizimimiz (CC BY ve CC BY-SA fotoğraf kapağa girmez)
 CIKTI = os.path.join(KOK, 'img', 'kategori')
 W = 320
 
@@ -20,21 +21,21 @@ KAPAK = {
     # Vitrin kapakları (kullanıcı 18 Aralık: "kategorideki o bizim vitrinimiz"): elle yerleşim (ad, merkez x, taban y, en uzun kenar),
     # nesneler birbirine biner, dört alt rafı birden anlatır
     'kahvalti': [('bal', .30, .60, .50), ('fistik-ezmesi', .72, .58, .44), ('siyah-zeytin', .34, .98, .56), ('haslanmis-yumurta', .76, .94, .44)],
-    'ekmek': ['tam-bugday-ekmek', 'lavas', 'simit'],
+    'ekmek': ['tam-bugday-ekmek', 'lavas', 'tur/ekmek-susamli'],
     'ev': ['kuru-fasulye', 'pirinc-pilavi', 'mercimek-corbasi'],
     'salata': ['sezar-salata', 'akdeniz-salatasi', 'coban-salata'],
     'fastfood': ['pizza-margarita', 'lahmacun', 'hamburger'],
     'hazir': [('manti', .30, .62, .52), ('patates-kizartmasi', .72, .60, .50), ('tavuk-nugget', .50, .98, .58)],
-    'atistirmalik': [('karisik-kuruyemis', .36, .62, .58), ('gofret', .74, .60, .46), ('cookie', .76, .92, .40), ('cips', .40, .98, .66)],
-    'tatli': [('sutlac', .30, .62, .52), ('tiramisu', .72, .62, .48), ('baklava', .50, .98, .60)],
+    'atistirmalik': [('karisik-kuruyemis', .36, .62, .58), ('tur/gofret', .74, .60, .46), ('tur/kurabiye-damla', .76, .92, .40), ('cips', .40, .98, .66)],
+    'tatli': [('sutlac', .30, .62, .52), ('tur/tiramisu', .72, .62, .48), ('baklava', .50, .98, .60)],
     'dondurma': [('waffle', .66, .66, .56), ('dondurma', .40, .98, .72)],
-    'icecek': [('kola', .24, .70, .48), ('enerji-icecegi', .52, .62, .46), ('limonata', .80, .72, .44), ('meyve-suyu', .46, .99, .54)],
+    'icecek': [('tur/icecek-kola', .24, .70, .56), ('tur/icecek-karisik', .52, .62, .54), ('tur/icecek-limonata', .80, .72, .52), ('tur/icecek-soguk-cay', .46, .99, .62)],
     'sut': ['sut-tam-yagli', 'kefir', 'yogurt-tam-yagli'],
     'sarkuteri': ['salam', 'sucuk', 'kasar-peyniri'],
     'meyve': ['muz', 'domates', 'elma'],
     'tahil': ['makarna-cig', 'pirinc-cig', 'nohut-cig', 'kirmizi-mercimek-cig'],
     'diger': ['zeytinyagi', 'ketcap', 'tursu'],
-    'kafe': ['latte', 'muffin-cikolatali', 'kruvasan-cikolatali'],
+    'kafe': ['tur/icecek-sutlu-kahve', 'muffin-cikolatali', 'tur/kruvasan'],
 }
 # "ad*1.3": tabaksız gevşek nesne (cips, bisküvi) dolu alanı az olduğundan büyütülür
 # (merkez x, taban y, en uzun kenar) kesir olarak; nesne sayısına göre
@@ -61,7 +62,7 @@ def kapak(adlar):
     for ad, cx, ty, boy in yer:
         ad, _, kat = ad.partition('*')
         boy = min(0.95, boy * float(kat or 1))
-        im = kirp(Image.open(os.path.join(KAYNAK, ad + '.webp')).convert('RGBA'))
+        im = kirp(Image.open(os.path.join(TUR, ad[4:] + '.webp') if ad.startswith('tur/') else os.path.join(KAYNAK, ad + '.webp')).convert('RGBA'))
         o = boy * W / max(im.size)
         im = im.resize((max(1, round(im.width * o)), max(1, round(im.height * o))), Image.LANCZOS)
         x = round(cx * W - im.width / 2)

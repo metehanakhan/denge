@@ -1,0 +1,290 @@
+[
+ {
+  "tur": "g-eriste",
+  "ara": "erişte Turkish egg noodles with butter; tagliatelle egg noodles plate",
+  "adlar": [
+   "Erişte (haşlanmış, tereyağlı)"
+  ]
+ },
+ {
+  "tur": "klasik-kahvalti",
+  "ara": "Turkish breakfast plate: white cheese, olives, tomato, cucumber, boiled egg, bread",
+  "adlar": [
+   "Klasik kahvaltı (hafif)"
+  ]
+ },
+ {
+  "tur": "tavuk-sote",
+  "ara": "chicken with mushrooms sauté",
+  "adlar": [
+   "Mantarlı tavuk sote"
+  ]
+ },
+ {
+  "tur": "semizotu-salatasi",
+  "ara": "purslane salad with yogurt",
+  "adlar": [
+   "Yoğurtlu semizotu",
+   "Yoğurtlu semizotu salatası"
+  ]
+ },
+ {
+  "tur": "firin-somon",
+  "ara": "baked salmon with broccoli",
+  "adlar": [
+   "Fırında somon ve brokoli"
+  ]
+ },
+ {
+  "tur": "kefir-badem",
+  "ara": "kefir glass with almonds",
+  "adlar": [
+   "Kefir ve badem"
+  ],
+  "onceki": "Pexels/Commons'ta 'kefir glass almonds' arandı; yalnız badem sütü görüntüleri var."
+ },
+ {
+  "tur": "e-kahve-surubu",
+  "ara": "coffee syrup bottle",
+  "adlar": [
+   "Kahve şurubu (karamel, vanilya, fındık)"
+  ]
+ },
+ {
+  "tur": "e-sutlu-cay",
+  "ara": "tea with milk cup",
+  "adlar": [
+   "Sütlü çay (şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-adacayi",
+  "ara": "sage tea cup with sage leaves",
+  "adlar": [
+   "Adaçayı"
+  ]
+ },
+ {
+  "tur": "e-rooibos",
+  "ara": "rooibos tea cup",
+  "adlar": [
+   "Rooibos (kırmızı çay)"
+  ]
+ },
+ {
+  "tur": "e-t-mocha",
+  "ara": "",
+  "adlar": [
+   "Mocha (kremasız)"
+  ]
+ },
+ {
+  "tur": "e-sporcu-icecegi",
+  "ara": "",
+  "adlar": [
+   "Sporcu içeceği (izotonik)"
+  ]
+ },
+ {
+  "tur": "e-durum",
+  "ara": "kebab durum wrap lavash",
+  "adlar": [
+   "Urfa dürüm",
+   "Kuzu şiş dürüm",
+   "Ciğer dürüm",
+   "Köfte dürüm"
+  ]
+ },
+ {
+  "tur": "e-tavuk-wrap",
+  "ara": "chicken wrap",
+  "adlar": [
+   "Tavuk wrap",
+   "Starbucks tavuklu wrap"
+  ]
+ },
+ {
+  "tur": "e-ciabatta",
+  "ara": "ciabatta sandwich",
+  "adlar": [
+   "Starbucks 3 lezzetli focaccia",
+   "Gloria Jean's gurme çıtır tavuklu ciabatta",
+   "Espressolab pesto ve roastbeef ciabatta"
+  ]
+ },
+ {
+  "tur": "e-cig-borek",
+  "ara": "",
+  "adlar": [
+   "Çiğ börek"
+  ]
+ },
+ {
+  "tur": "e-etli-ekmek",
+  "ara": "",
+  "adlar": [
+   "Etli ekmek (Konya)"
+  ]
+ },
+ {
+  "tur": "e-tavuk-fajita",
+  "ara": "",
+  "adlar": [
+   "Tavuk fajita"
+  ]
+ },
+ {
+  "tur": "e-balik-ve-patates-kizartmasi",
+  "ara": "",
+  "adlar": [
+   "Balık ve patates kızartması (fish and chips)"
+  ]
+ },
+ {
+  "tur": "e-patlican-kebap",
+  "ara": "",
+  "adlar": [
+   "Patlıcan kebap"
+  ]
+ },
+ {
+  "tur": "e-cordon-bleu",
+  "ara": "",
+  "adlar": [
+   "Cordon bleu (tavuk)"
+  ]
+ },
+ {
+  "tur": "e-kung-pao-tavuk",
+  "ara": "",
+  "adlar": [
+   "Kung pao tavuk"
+  ]
+ },
+ {
+  "tur": "e-balik-kofte",
+  "ara": "",
+  "adlar": [
+   "Balık köfte"
+  ]
+ },
+ {
+  "tur": "e-kapuska",
+  "ara": "",
+  "adlar": [
+   "Kapuska (etli lahana yemeği)"
+  ]
+ },
+ {
+  "tur": "e-dalyan-kofte",
+  "ara": "",
+  "adlar": [
+   "Dalyan köfte"
+  ]
+ },
+ {
+  "tur": "e-tavuk-guvec",
+  "ara": "",
+  "adlar": [
+   "Tavuk güveç"
+  ]
+ },
+ {
+  "tur": "e-tavuk-kavurma",
+  "ara": "",
+  "adlar": [
+   "Tavuk kavurma"
+  ]
+ },
+ {
+  "tur": "e-sehriyeli-pirinc-pilavi",
+  "ara": "",
+  "adlar": [
+   "Şehriyeli pirinç pilavı"
+  ]
+ },
+ {
+  "tur": "e-kuskus-pilavi",
+  "ara": "",
+  "adlar": [
+   "Kuskus pilavı (tereyağlı)"
+  ]
+ },
+ {
+  "tur": "e-patates-yemegi",
+  "ara": "",
+  "adlar": [
+   "Patates yemeği (etsiz, salçalı)"
+  ]
+ },
+ {
+  "tur": "e-karnabahar-yemegi",
+  "ara": "",
+  "adlar": [
+   "Karnabahar yemeği (kıymalı)"
+  ]
+ },
+ {
+  "tur": "e-comlek-kebabi",
+  "ara": "",
+  "adlar": [
+   "Çömlek kebabı"
+  ]
+ },
+ {
+  "tur": "e-toyga-corbasi",
+  "ara": "",
+  "adlar": [
+   "Toyga çorbası"
+  ]
+ },
+ {
+  "tur": "e-pirasa-corbasi",
+  "ara": "",
+  "adlar": [
+   "Pırasa çorbası"
+  ]
+ },
+ {
+  "tur": "e-t-sehriye-corbasi",
+  "ara": "",
+  "adlar": [
+   "Şehriye çorbası (domatesli)"
+  ]
+ },
+ {
+  "tur": "e-pastirmali-yumurta",
+  "ara": "",
+  "adlar": [
+   "Pastırmalı yumurta"
+  ]
+ },
+ {
+  "tur": "e-cokelek",
+  "ara": "",
+  "adlar": [
+   "Çökelek"
+  ]
+ },
+ {
+  "tur": "e-gravyer-peyniri",
+  "ara": "",
+  "adlar": [
+   "Gravyer peyniri"
+  ]
+ },
+ {
+  "tur": "e-gece-yulafi",
+  "ara": "",
+  "adlar": [
+   "Gece yulafı (overnight oats, sütlü)"
+  ]
+ },
+ {
+  "tur": "e-pacanga-boregi",
+  "ara": "",
+  "adlar": [
+   "Paçanga böreği"
+  ]
+ }
+]

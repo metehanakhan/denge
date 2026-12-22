@@ -42,6 +42,7 @@ export const YERLER = [
   ['planim-olustur', 'bugun', ac('/js/views/plan.js', 'm.olusturOnizle({})')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
+  ['foto-kaynaklari', 'daha', ac('/js/yemekGorsel.js', 'await m.fotoKaynaklariAc()')],
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
   // Beden asistanı: tür çipleri sona kaymış hâlde (jean) ve giysi ölçüsü girme alt penceresi (Z6-F1)
   ['beden-jean', 'daha', ac('/js/bedenEkran.js', "m.bedenAsistaniAc({ tur: 'jean' })")],
@@ -73,6 +74,10 @@ export const YERLER = [
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   // Sıra 7: mutfak dersi kutusu tarif kartında (lahmacun) ve porsiyon alt sayfasında (kola)
+  ['hazir-menuler', 'ogunler', ac('/js/menuEkran.js', "m.menuListesiAc((await import('/js/store.js')).anahtar())")],
+  ['menu-sayfasi', 'ogunler', ac('/js/menuEkran.js', "m.menuDetayAc('vegan-ev', (await import('/js/store.js')).anahtar())")],
+  ['beslenme-tercihi', 'ogunler', ac('/js/menuEkran.js', 'm.tercihSayfasiAc()')],
+  ['tarifler', 'ogunler', ac('/js/haftalikEkran.js', 'm.kutuphaneAc()')],
   ['tarif-kart-ders', 'daha', ac('/js/haftalikEkran.js', "m.tarifDetayAc('lavas-lahmacun')")],
   ['porsiyon-ders', 'ogunler', ac('/js/yemekSec.js', "m.porsiyonAc(m.besinBul('kola'), { tarih: a, ogun: 'ogle' })")],
   ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form'].map((t) => [t, 'vucut', ac('/js/saglikEkran.js', `m.saglikAc('${t}')`)]),

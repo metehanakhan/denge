@@ -2,5 +2,4 @@
 <resources>
     <dimen name="wg_yaricap">24dp</dimen>
     <dimen name="wg_ic_yaricap">16dp</dimen>
-    <dimen name="wg_bosluk">14dp</dimen>
 </resources>

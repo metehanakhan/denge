@@ -119,18 +119,20 @@ test('gerçek veri: manifestin içerik alanları üretilen içerik dosyasında; 
   assert.match(U.icerikHtml(tat, DETAY[tat.id]), /Tatlandırıcı: /);
 });
 
-test('fotoğraf kaynağı: kod → ad (market görselleri dahil), ürün atfı lisans ve bağlantıyla; büyük görselde sağ alt hap', async () => {
-  assert.equal(U.kaynakAdi('off'), 'Open Food Facts'); assert.equal(U.kaynakAdi('migros'), 'Migros'); assert.equal(U.kaynakAdi('a101'), 'A101');
-  assert.equal(U.kaynakAdi('marka'), 'Üretici'); assert.equal(U.kaynakAdi('yenimarket'), 'Yenimarket');
-  const a = U.urunGorselAtif({ barkod: '8690000000017' }, { gy: 'ornek' });
-  assert.equal(a.kisa, 'Open Food Facts'); assert.equal(a.lisans, 'CC BY-SA 3.0'); assert.match(a.url, /openfoodfacts\.org\/product\/8690000000017/);
-  assert.equal(U.urunGorselAtif({ barkod: '1' }, { gk: 'migros' }).kisa, 'Migros');
-  const h = U.kaynakHapi(a);
-  assert.match(h, /class="foto-kaynak"[^>]*aria-label="Fotoğraf kaynağı: Open Food Facts"/); assert.match(h, /data-foto-atif hidden/);
+test('görsel temsilî (1202/gorsel): ürün ayrıntısında yazılı ve erişilebilir adda; fotoğraf atfı ve market adı yok; yemek fotoğrafı atfı yerinde', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  const oku = (y) => readFileSync(new URL(`../${y}`, import.meta.url), 'utf8');
+  const ys = oku('js/yemekSec.js');
+  assert.match(ys, /TEMSILI = 'Temsilî görsel'/);
+  assert.match(ys, /<figure class="por-temsili" role="img" aria-label="\$\{esc\(besin\.ad\)\}, \$\{TEMSILI\.toLocaleLowerCase\('tr'\)\}">/);
+  assert.match(ys, /<figcaption>\$\{TEMSILI\}<\/figcaption>/);
+  assert.doesNotMatch(ys, /Fotoğraf ve besin değeri/);
+  assert.doesNotMatch(oku('js/urunIcerik.js'), /migros|tanıtım görseli|urunGorselAtif/i);
+  const { DETAY } = await import('../js/urunDetay.js');
+  for (const [id, d] of Object.entries(DETAY)) for (const k of ['gk', 'gy', 'gs', 'gli']) assert.equal(d[k], undefined, `${id}: ${k} fotoğraf atfı kalmış`);
+  assert.match(oku('js/yemekGorsel.js'), /görselleri temsilîdir/);
+  const css = oku('css/app.css');
   assert.match(css, /\.foto-kaynak \{ position: absolute; right: 4px; bottom: 4px;[^}]*font-size: 4px;[^}]*text-size-adjust: none;[^}]*white-space: nowrap;[^}]*opacity: \.6;/);
   assert.match(css, /\.foto-atif \{[^}]*font-size: \.75rem/, 'tam atıf okunur boyutta');
-  assert.match(h, /title="Fotoğraf: Open Food Facts/);
-  assert.match(readFileSync(new URL('../js/besinAyrinti.js', import.meta.url), 'utf8'), /data-foto-kaynak/);
+  assert.match(oku('js/besinAyrinti.js'), /data-foto-kaynak/);
 });

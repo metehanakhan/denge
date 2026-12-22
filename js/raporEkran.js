@@ -34,14 +34,14 @@ export function raporAc() {
   const { sayfa } = sayfaAc({
     baslik: 'Doktor raporu',
     sinif: 'tam-boy',
-    icerik: `<p class="ikincil">Son 1 ya da 3 ayın tek sayfalık özeti: kilo trendi, ölçüler, tansiyon, kan değerleri, beslenme ortalamaları ve kayıt uyumu. Kontrole giderken yanında götür.</p>
+    icerik: `<p class="ikincil">Kontrole giderken yanında götür.</p>
       <div class="cip-sira"><button class="cip" data-ay="1" aria-pressed="true">Son 1 ay</button><button class="cip" data-ay="3" aria-pressed="false">Son 3 ay</button></div>
       <div class="rapor-onizleme" data-onizleme><div class="rapor-sayfa" data-sayfa></div></div>
       <div class="satir" style="gap:var(--b-2)">
         ${apk ? '' : `<button class="dugme esnek" data-yazdir>${ikon('indir', 'k')} Yazdır / PDF</button>`}
         <button class="dugme ${apk ? '' : 'ikincil-d'} esnek" data-paylas>${ikon('paylas', 'k')} Paylaş</button>
       </div>
-      <p class="ikincil kucuk">${apk ? 'Rapor bir HTML dosyası olarak paylaşılır; tarayıcıda açıp oradan yazdırabilir ya da PDF olarak kaydedebilirsin.' : 'Yazdır penceresinde hedef olarak “PDF olarak kaydet”i seç. Kağıt boyutu A4, kenar boşluğu varsayılan.'}</p>`,
+      <p class="ikincil kucuk">${apk ? 'Paylaşılan dosyayı tarayıcıda açıp yazdırabilirsin.' : 'Yazdır penceresinde “PDF olarak kaydet”i seç.'}</p>`,
   });
   // Önizleme kâğıt gibi: A4 sayfası kutunun genişliğine küçültülür (yatay kaydırma yok)
   const ciz = () => {
@@ -75,8 +75,8 @@ export function csvAc() {
   const AD = { 'kiloa-tarti.csv': 'Tartılar', 'kiloa-olculer.csv': 'Çevre ölçüleri', 'kiloa-gunluk.csv': 'Günlük toplamlar', 'kiloa-saglik.csv': 'Sağlık değerleri', 'kiloa-giysi-olculeri.csv': 'Giysi ölçülerim' };
   const { sayfa } = sayfaAc({
     baslik: 'Verileri dışa aktar (CSV)',
-    icerik: `<p class="ikincil">Excel ve Google ${tire('E-Tablolar')}'da açılır (Türkçe ayar: noktalı virgül, ondalık virgül).</p>
-      <div class="liste">${Object.entries(d).map(([ad, m]) => `<button class="liste-ogesi" data-csv="${ad}">${ikon('indir')}<span class="esnek"><b>${AD[ad]}</b><span>${ad}, ${satirSay(m)} satır</span></span></button>`).join('')}</div>
+    icerik: `<p class="ikincil">Excel ve Google ${tire('E-Tablolar')}’da açılır.</p>
+      <div class="liste">${Object.entries(d).map(([ad, m]) => `<button class="liste-ogesi" data-csv="${ad}"><span class="esnek"><b>${AD[ad]}</b></span><span class="ds-deger">${satirSay(m)} satır</span>${ikon('indir', 'k')}</button>`).join('')}</div>
       <button class="dugme tam" data-hepsi>${ikon('paylas', 'k')} Hepsini paylaş</button>`,
   });
   sayfa.addEventListener('click', (e) => {

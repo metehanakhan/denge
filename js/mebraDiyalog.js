@@ -9,6 +9,7 @@ import { yonetCevabi } from './mebraYonet.js';
 import { konuSec, aliskanlikSoz } from './mebraDanisma.js';
 import { sohbetKur, sohbetSoru } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
+import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
@@ -460,6 +461,8 @@ export function karar(metin, s, b, sec) {
     const kd = !ic && b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
     // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
+    // Ürün, tarif, hazır menü ve yenilik soruları (js/mebraMutfak.js): güvenlik işareti yoksa, ezberden değil uygulamanın verisinden
+    if (guvenliMi && !ic) { const al = tm.reduce((a, x) => a + (/^n:(alerjiRisk|zararsizBelirti)$/.test(x.e) ? x.p : 0), 0); const mu = mutfak(metin, s, b, { simdi: sec.simdi, kusku: kusku > KUSKU, yalnizAlerji: kusku - al <= KUSKU }); if (mu) return { sonuc: mu }; }
     // Uygulama komutu (kayıt, düzeltme, ekran açma, ayar) danışma cevabının önüne geçer; başkası için sorulan soru kişisel cevap almaz
     let kayitsal = false; let komut = guvenliMi && !b.kart && !/(menuden .*(cikar|koy))/.test(n) ? (() => { if (NEDEN_YAZ.test(n) || baskasi(n) || /(^| )(plandaki|planima|planimi|planim|rapor[a-z]*|pdf|depolama[a-z]*|sesli)( |$)/.test(n) && !/(karne|genel|vejet|menu)/.test(n)) return true; const y = yonetCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), sira: b.sayac || 0 }); if (y) return true; if (/(olcusunu|olcumu|cevresini) nere?den|nere?den (alaca[a-z]*|olcece[a-z]*)|kalca olcu[a-z]* ner|ne zaman .{0,12}beden (kucul|dus)/.test(n)) return true; const k = komutCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), et: tm[0]?.e.startsWith('k-') ? tm[0] : null, b }); kayitsal = k?.w?.tip === 'yazKayit' || k?.w?.eylem?.tip === 'toplu'; return !!k?.w && k.w.tip !== 'eylemSecim' && !/(oner|ne yap|liste|menu|program|hedef koy)/.test(n); })() : false;
     // Dert anlatan cümle ("yürüyüşü zaten yapıyorum", "110 kiloyum nereden başlasam") açık bir kayıt ya da ayar sözü taşımıyorsa komut değildir
@@ -632,7 +635,7 @@ export function baglamEki(sonuc, b, metin = '') {
   else if (w?.tip === 'yazKayit') { w.eid ||= `y${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`; kart = { tip: 'yazKayit', eid: w.eid, kalemler: w.kalemler, su: w.su, ogun: w.ogun, durum: 'bekliyor' }; }
   const id = sonuc.dk?.id || null;
   return { dk: sonuc.dk || (sonuc.bilgiId ? { id: V.yer[sonuc.bilgiId] || sonuc.bilgiId, gor: [] } : null), dkGor: id && !(b.dkGor || []).includes(id) ? [...(b.dkGor || []), id].slice(-30) : b.dkGor || [], kart, komutBek: sonuc.komutBek || null, sonOgun: sonuc.sonOgun || null,
-    sonMetin: String(metin).slice(0, 160), cip: (sonuc.ciplar || []).slice(0, 6),
+    sonMetin: String(metin).slice(0, 160), cip: (sonuc.ciplar || []).slice(0, 6), mf: mutfakBaglam(sonuc, b), mfKacin: mutfakKacin(metin, b),
     ilacSay: /(^| )(ilac[a-z]*|hap(im|imi|ini|i)?|insulin[a-z]*|metformin[a-z]*|coumadin|euthyrox|statin)( |$)/.test(sadelestirZ(metin)) ? 4 : Math.max(0, (b.ilacSay || 0) - 1), yemeSay: sonuc.niyet === 'yemeSinyali' ? 5 : Math.max(0, (b.yemeSay || 0) - 1), hb: sonuc.hb || null };
 }
 // "ikincisi", "2. olsun", "sonuncuyu akşama ekle": son çiplerden seçim → açık cümle

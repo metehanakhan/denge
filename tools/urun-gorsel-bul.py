@@ -1,3 +1,5 @@
+# --uygula DURDURULDU (kullanıcı kararı, 22 Aralık 2026): market görselleri lisanssız olduğu için uygulamadan çıkarıldı.
+# Ürün görselleri artık türe göre ortak: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py.
 # Görseli olmayan ürünlere market ürün sayfasından görsel bulur (18 Aralık 2026, kullanıcı kararı: "49 ürüne de
 # resmini bulun"; görselsiz kalan bütün ürünler için).
 #
@@ -16,8 +18,17 @@
 #
 # Kullanım (depo kökünden):
 #   python tools/urun-gorsel-bul.py            # bul → tools/veri/gorsel-bul.json (karar ve nedenleri)
+#   python tools/urun-gorsel-bul.py --off      # OFF fotoğraflı ürünlere de market stüdyo görseli ara
 #   python tools/urun-gorsel-bul.py --uygula   # bulunanları manifeste işle (sonra tools/zemin-sil.py --urun)
 import importlib.util, json, os, re, sys, time
+
+KARAR = ('Durduruldu (kullanıcı kararı, 22 Aralık 2026): market ve marka görselleri lisanssız olduğu için uygulamadan çıkarıldı. '
+         'Ürünler türlerinin ortak görselini alır: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py. '
+         'Bu araç market görselini geri getireceği için çalışmaz.')
+
+if __name__ == '__main__' and '--uygula' in sys.argv:
+    sys.exit(KARAR)
+
 
 _d = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location('urun_indir', os.path.join(_d, 'urun-indir.py'))
@@ -38,6 +49,18 @@ RED = {
     '8691588111565': 'kayıt vişne reçeli; markette organik seri (çeşit belirsiz)',
     '8690188373311': 'kayıt ithal pirinç; markette yerli pirinç (çeşit farklı)',
     '8691483019812': 'kayıt sade gouda; markette füme (çeşit farklı)',
+}
+# OFF fotoğrafı yerine adaylarda paftada gözle reddedilenler (çok sayıda; ayrı dosyada)
+_RED_DOSYA = os.path.join(KOK, 'tools', 'veri', 'gorsel-bul-red.json')
+if os.path.exists(_RED_DOSYA):
+    RED.update(json.load(open(_RED_DOSYA, encoding='utf-8'))['red'])
+# Elle eşleme (marka yazımı ya da ad farkı yüzünden kurala uymayan, gözle doğrulanmış): barkod → (site, ürün sayfası)
+ELLE = {
+    '8682887547582': ('migros', 'https://www.migros.com.tr/m-life-slim-style-elmali-bogurtlenli-meyve-bar-20-g-p-6ddd10'),
+    '8694023910907': ('macrocenter', 'https://www.macrocenter.com.tr/m-life-yulaf-ezmesi-500-g-p-4dc044'),
+    '54023567': ('migros', 'https://www.migros.com.tr/coca-cola-450-ml-p-7a3d6e'),
+    '8692134668922': ('migros', 'https://www.migros.com.tr/ganik-sut-receli-270-g-p-6b9519'),
+    '8697409147409': ('migros', 'https://www.migros.com.tr/migros-kirmizi-biber-dolgulu-yesil-zeytin-161-200-adet-kg-720-g-p-f47255'),
 }
 SITELER = {
     'migros': ('https://www.migros.com.tr/hermes/api/sitemaps/sitemap.xml', 'https://www.migros.com.tr/rest/'),
@@ -114,13 +137,28 @@ def bul():
         for url in site_haritasi(site):
             slug = re.sub(r'-p-[0-9a-f]+$', '', url.rstrip('/').split('/')[-1])
             adres.append((site, url, slug.replace('-', ' ')))
-    sonuc = {}
+    # Önceki çalıştırmada bulunup manifeste işlenmiş olanlar korunur (yeniden aranmaz)
+    onceki = json.load(open(CIKTI, encoding='utf-8')) if os.path.exists(CIKTI) else {}
+    sonuc = {k: v for k, v in onceki.items() if v.get('durum') == 'bulundu' and k not in RED}
+    off_modu = '--off' in sys.argv
     for u in m['urunler']:
-        if u.get('gorsel'):
+        # --off: OFF fotoğrafı olan ürünlere de market stüdyo görseli aranır (elde tutulan / masada çekilmiş fotoğraflar)
+        off_foto = off_modu and u.get('gorselKaynak') in ('off', 'off-benzer')
+        if (u.get('gorsel') and not off_foto) or (u['barkod'] or u.get('marketKodu')) in sonuc:
             continue
         anahtar = u['barkod'] or u.get('marketKodu')
         mj, aj = jet(u['marka']), jet(u['ad']) - jet(u['marka'])
         kayit = {'ad': u['ad'], 'marka': u['marka'], 'paketG': u.get('paketG'), 'durum': 'bulunamadi'}
+        if off_foto:
+            kayit['offYerine'] = True
+        if anahtar in ELLE:
+            site, url = ELLE[anahtar]
+            g = gorsel_adresi(site, url)
+            if g:
+                kayit.update({'durum': 'bulundu', 'site': site, 'sayfa': url, 'gorselUrl': g, 'yontem': 'elle',
+                              'eslesen': re.sub(r'-p-[0-9a-f]+$', '', url.split('/')[-1]).replace('-', ' ')})
+                sonuc[anahtar] = kayit
+                continue
         if not mj or not aj:
             kayit['neden'] = 'marka ya da ad boş'
             sonuc[anahtar] = kayit
@@ -166,18 +204,26 @@ def bul():
     with open(CIKTI, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(sonuc, f, ensure_ascii=False, indent=1)
         f.write('\n')
-    say = sum(1 for v in sonuc.values() if v['durum'] == 'bulundu')
-    print(f'görselsiz {len(sonuc)}, bulunan {say}')
+    say = sum(1 for v in sonuc.values() if v['durum'] == 'bulundu' and not v.get('offYerine'))
+    off = [v for v in sonuc.values() if v.get('offYerine')]
+    print(f"görselsiz {len(sonuc) - len(off)}, bulunan {say}; OFF fotoğrafı yerine: aranan {len(off)}, "
+          f"bulunan {sum(1 for v in off if v['durum'] == 'bulundu')}")
 
 
 def uygula():
+    sys.exit(KARAR)
     bulunan = json.load(open(CIKTI, encoding='utf-8'))
     m = json.load(open(ui.MANIFEST, encoding='utf-8'))
     n = 0
     for u in m['urunler']:
-        b = bulunan.get(u['barkod'] or u.get('marketKodu'))
-        if u.get('gorsel') or not b or b['durum'] != 'bulundu':
+        anahtar_ = u['barkod'] or u.get('marketKodu')
+        b = bulunan.get(anahtar_)
+        if not b or b['durum'] != 'bulundu':
             continue
+        if u.get('gorsel') and not (b.get('offYerine') and u.get('gorselKaynak') in ('off', 'off-benzer')):
+            continue
+        if anahtar_ in RED or (b.get('offYerine') and u.get('grup') == 'İçecek'):
+            continue                # içecek rafları katalog penceresinde elle seçiliyor (img/urun/secim)
         ad = (u['barkod'] or 'm' + (u.get('marketKodu') or '').removeprefix('migros:')) + '.webp'
         u.update({'gorsel': f'img/urun/{ad}', 'gorselBoyut': None, 'gorselKaynak': KAYNAK[b['site']], 'gorselSayfa': b['sayfa'],
                   'gorselUrl': b['gorselUrl'], 'yukleyici': None,

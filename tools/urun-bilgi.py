@@ -88,7 +88,24 @@ AD_TR = {'e100': 'Kurkumin', 'e101': 'Riboflavin', 'e110': 'Gün batımı sarıs
          'e960': 'Steviol glikozitleri', 'e965': 'Maltitol', 'e967': 'Ksilitol', 'e968': 'Eritritol',
          'e1100': 'Amilaz', 'e1400': 'Dekstrin', 'e1404': 'Okside nişasta', 'e1412': 'Distarch fosfat',
          'e1414': 'Asetillenmiş distarch fosfat', 'e1420': 'Asetillenmiş nişasta', 'e1422': 'Asetillenmiş distarch adipat',
-         'e1442': 'Hidroksipropil distarch fosfat', 'e1450': 'Nişasta sodyum oktenil süksinat', 'e1520': 'Propilen glikol'}
+         'e1442': 'Hidroksipropil distarch fosfat', 'e1450': 'Nişasta sodyum oktenil süksinat', 'e1520': 'Propilen glikol',
+         # OFF'ta Türkçe adı olmayan ya da yarım çevrilmiş olanlar (1.20.2)
+         'e14xx': 'Modifiye nişasta', 'e141ii': 'Klorofilin bakır kompleksleri', 'e160ai': 'Beta-karoten',
+         'e160aii': 'Bitkisel karotenler', 'e160aiii': 'Beta-karoten (mantar kaynaklı)', 'e160b': 'Annatto',
+         'e160bii': 'Annatto norbiksin', 'e160e': "Beta-apo-8'-karotenal", 'e172': 'Demir oksitler',
+         'e210': 'Benzoik asit', 'e262ii': 'Sodyum diasetat', 'e282': 'Kalsiyum propiyonat',
+         'e304i': 'Askorbil palmitat', 'e316': 'Sodyum eritorbat', 'e320': 'Bütillenmiş hidroksianisol (BHA)',
+         'e331iii': 'Trisodyum sitrat', 'e333iii': 'Trikalsiyum sitrat', 'e336i': 'Monopotasyum tartarat',
+         'e339ii': 'Disodyum fosfat', 'e339iii': 'Trisodyum fosfat', 'e341i': 'Monokalsiyum fosfat',
+         'e341iii': 'Trikalsiyum fosfat', 'e417': 'Tara zamkı', 'e420ii': 'Sorbitol şurubu', 'e432': 'Polisorbat 20',
+         'e433': 'Polisorbat 80', 'e435': 'Polisorbat 60', 'e444': 'Sakaroz asetat izobütirat',
+         'e445': 'Odun reçinesi gliserol esterleri', 'e450iii': 'Tetrasodyum difosfat', 'e452i': 'Sodyum polifosfat',
+         'e461': 'Metil selüloz', 'e464': 'Hidroksipropil metil selüloz',
+         'e472a': 'Mono ve digliseritlerin asetik asit esterleri',
+         'e472b': 'Mono ve digliseritlerin laktik asit esterleri', 'e475': 'Yağ asitlerinin poligliserol esterleri',
+         'e492': 'Sorbitan tristearat', 'e501i': 'Potasyum karbonat', 'e502': 'Karbonatlar',
+         'e503i': 'Amonyum karbonat', 'e507': 'Hidroklorik asit', 'e521': 'Alüminyum sodyum sülfat',
+         'e536': 'Potasyum ferrosiyanür', 'e570': 'Yağ asitleri', 'e575': 'Glukono delta lakton'}
 TATLANDIRICI_E = {'e420', 'e421', 'e950', 'e951', 'e952', 'e953', 'e954', 'e955', 'e957', 'e959', 'e960', 'e960a',
                   'e961', 'e962', 'e964', 'e965', 'e966', 'e967', 'e968', 'e969'}
 TATLANDIRICI_SOZ = {'aspartam': 'Aspartam', 'sukraloz': 'Sukraloz', 'asesülfam': 'Asesülfam K', 'acesulfam': 'Asesülfam K',

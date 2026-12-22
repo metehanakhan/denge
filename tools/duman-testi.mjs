@@ -136,6 +136,8 @@ await adim('Haftalık menü: otomatik doldur → 7 gün → alışveriş listesi
 await adim('Yedek al (dosya iner)', async () => {
   await git('/#/daha');
   await js(`(await import('/js/sayfalar.js')).yedekAl();`);
+  for (let i = 0; i < 30 && !(await js(`return !!document.querySelector('.sayfa [data-al]')`)); i++) await bekle(100);
+  await tikla('.sayfa [data-al]'); // 1.20.2: her yedekte pencere (parola isteğe bağlı); boş parolayla düz JSON iner
   for (let i = 0; i < 75 && !yedekDosyasi; i++) { await bekle(200); yedekDosyasi = (await readdir(indirme)).find((f) => /^kiloa-yedek-.*\.json$/.test(f)) || null; }
   dogrula(yedekDosyasi, 'yedek dosyası inmedi');
   const y = JSON.parse(await readFile(join(indirme, yedekDosyasi), 'utf8'));
@@ -369,14 +371,14 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   dogrula(n >= 5, `İlerleme sekmelerinde ${n} grafik`);
   // 119/ilerleme: kilo grafiği js/ilerlemeGrafik.js'te; beklenen yol koridoru .ilg-koridor
   dogrula(await js(`return !!document.querySelector('[data-kilo-grafik] :is(.g-koridor, .ilg-koridor)')`), 'Kilo: koridor yok');
-  // Dokun: seçilen günün değeri kartın ana değerine yazılır, 1,5 sn sonra geri döner
+  // Dokun: seçilen günün değeri kartın ana değerine yazılır, 4 sn sonra (js/charts.js SECIM_SURE) geri döner
   const once = await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`);
   await js(`const svg = document.querySelector('[data-kilo-grafik] svg'); const r = svg.querySelector('.g-isabet'); const b = r.getBoundingClientRect(); svg.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + b.width / 2, clientY: b.top + 20, bubbles: true, pointerType: 'touch' })); svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));`);
   await bekle(150);
   const secili = await js(`return { d: document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent, s: document.querySelector('[data-kilo-grafik] svg').classList.contains('g-secili'), b: !!document.querySelector('[data-kilo-grafik] .g-secim .g-balon') }`);
   dogrula(secili.s && secili.b && secili.d !== once, 'seçim: ' + JSON.stringify(secili));
-  await bekle(1700);
-  dogrula(await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`) === once, 'seçim 1,5 sn sonra dönmedi');
+  await bekle(4200);
+  dogrula(await js(`return document.querySelector('[data-tur="kilo"] [data-g-deger]').textContent`) === once, 'seçim 4 sn sonra dönmedi');
   // Dönem seçici
   await js(`document.querySelector('[data-g-donem="1A"]').click()`); await bekle(500);
   dogrula(await js(`return document.querySelector('[data-g-donem="1A"]').getAttribute('aria-pressed') === 'true'`), 'dönem seçici');

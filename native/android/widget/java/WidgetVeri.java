@@ -51,6 +51,15 @@ public final class WidgetVeri {
 
     /** Bir bardak su kuyruğa eklenir. Döner: eklendi mi (çok hızlı ikinci dokunuş yok sayılır). */
     static boolean suEkle(Context c) {
+        return suYaz(c, 1);
+    }
+
+    /** Son bardak geri alınır: kuyruğa eksi kayıt yazılır (web tarafı aynı kimlik kuralıyla işler). Su sıfırsa bir şey olmaz. */
+    static boolean suAzalt(Context c) {
+        return suMl(c, ozet(c)) > 0 && suYaz(c, -1);
+    }
+
+    private static boolean suYaz(Context c, int yon) {
         synchronized (KILIT) {
             SharedPreferences p = prefs(c);
             long simdi = System.currentTimeMillis();
@@ -58,6 +67,8 @@ public final class WidgetVeri {
             JSONObject oz = ozet(c);
             int ml = 250;
             if (oz != null) ml = Math.max(50, oz.optJSONObject("su") != null ? oz.optJSONObject("su").optInt("bardak", 250) : 250);
+            if (yon < 0) ml = -Math.min(ml, suMl(c, oz));
+            if (ml == 0) return false;
             JSONArray k = kuyruk(c);
             try {
                 JSONObject o = new JSONObject();
@@ -106,7 +117,7 @@ public final class WidgetVeri {
         for (int i = 0; i < k.length(); i++) {
             JSONObject o = k.optJSONObject(i);
             if (o == null || isl.contains(o.optString("id")) || !bg.equals(o.optString("tarih"))) continue;
-            ml += o.optInt("ml", 0);
+            ml = Math.max(0, ml + o.optInt("ml", 0));
         }
         return ml;
     }

@@ -9,6 +9,25 @@ Son tamamlanmış parti commit'i: **8e91f488** (kurugida), 18 Aralık 02:41. Bu 
 - Migros kontrol listesi 5965 raf ürünü, kapsam %81.8 (4882 değerli).
 - Grup: Atıştırmalık 1926, İçecek 620, Tahıl ve kuru gıda 590, Kahvaltılık 414, Peynir ve şarküteri 413, Kahve ve çay 303, Süt ürünleri 285, Hazır yemek 260, Konserve ve turşu 210, Dondurma ve tatlı 192.
 
+## Nerede kaldık (18 Aralık akşamı, kullanım hakkı yüzünden DURDURULDU)
+
+Depodaki hâl: af2905f4'teki yarım tur (645 görsel 320 px zeminsiz, ~4400 eski 160 px). Akşamki çıktı (yarım
+kesimler, manifest değişikliği) commit'lenmedi, geri alındı; araçlar ve kararlar 5f5530c0'da.
+Önbellek (depo dışı, `urun-kaynak/`): **1691 kesim** `urun-kaynak/kesim/` (yeniden kesilmez), Migros HD ve bulunan
+market görselleri `market-hd/`, `bul-gorsel/`, site haritaları `sitemap/`.
+
+Devam (depo kökünden, sırayla; aynı anda tek ağır süreç):
+1. `python tools/urun-gorsel-bul.py --uygula` — 114 + 5 bulunan görsel ve 326 OFF fotoğrafı yerine market stüdyo
+   görseli (gözle denetlendi; red listesi `tools/veri/gorsel-bul-red.json`, içecekler hariç) manifeste işlenir.
+   Sonra yetim dosyaları sil (manifestte olmayan `img/urun/*.webp`; `secim/` klasörüne dokunma).
+2. `python tools/zemin-sil.py --urun --azami 40960` — kalan ~3400 kesim, GPU'da ~3-5 sn/görsel (~3-4 saat).
+3. `python tools/zemin-sil.py --urun --yedek --azami 40960` — isnet'in geçemediklerine birefnet (işlemci, ~80 sn/görsel).
+4. `python tools/urun-gorsel-denetle.py` → `urun-kaynak/denetim/pafta-*.jpg`'ye gözle bak (el, masa, çoklu nesne);
+   kalan kötü OFF görsellerine market/marka görseli ara, yoksa görseli kaldır (ambalaj kartı).
+5. `node tools/paketli-uret.mjs`, birim testleri, `tasma-denetimi --hizli`, commit.
+- 49'dan kalan 11 ürün bulunamadı; nedenleri `tools/veri/gorsel-bul.json`'da (Président ve Jovia %100 markette yok,
+  Hüptrik/Arı/Yenigün/tuzlu fıstık çeşidi belirsiz, Uludağ ve gouda gramajı farklı, ithal pirinç ve dilimli kaşar yok).
+
 ## Zeminsiz görsel turu (18 Aralık, YARIM — kullanıcı kararıyla durduruldu, akşam devam)
 
 Kullanıcı kararları: bütün ürün görselleri zeminsiz (rembg), 320 px kare, alfa kanallı WebP, kalite ~82, ≤ ~24 KB;

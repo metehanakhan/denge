@@ -1,6 +1,6 @@
 // Denetim 8 Paket 2b (C1–C20): Bugün ve Öğünler sekmeleri. Görünümler sahte DOM'la, profiller tools/profiller.mjs'ten
 // (gerçek ölçü yok) çizilir; çıkan HTML ve yardımcıların davranışı denetlenir. Çalıştır: node --test tests/
-import './sabit-gun.mjs';
+import './saat-sabit.mjs'; // ilk import: "şimdi" sabit güne kayar
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

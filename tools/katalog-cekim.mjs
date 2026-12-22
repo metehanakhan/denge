@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Tasarım onayı görüntüleri (CLAUDE.md "Tasarım onayı"), 17 Aralık katalog ve öğün seçimi işi:
-//   ayrinti   tarifli yemeğin ayrıntı sayfası: öğün seçici yapışkan altta, düğme "Akşam'a ekle"
-//   porsiyon  markalı ürünün porsiyon sayfası: OFF atfı, lif, şeker ve sodyum satırı, "Akşam'a ekle" (fotoğraf birleşimde gelir)
+//   ayrinti   tarifli yemeğin ayrıntı sayfası: öğün seçici yapışkan altta, düğme "Akşam yemeğine ekle"
+//   porsiyon  markalı ürünün porsiyon sayfası: OFF atfı, lif, şeker ve sodyum satırı, "Akşam yemeğine ekle" (fotoğraf birleşimde gelir)
 //   marka     yemek seçicide "ülker" araması: listede 40 px ürün fotoğrafları
 //   (kategori çipleri 17 Aralık'ta ızgaraya taşındı: tools/kategori-cekim.mjs)
 //   lif       Öğünler gün özeti: lif toplamı ve hedef (kadında 25 g, erkekte 30 g; satır önceden vardı)

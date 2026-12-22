@@ -8,6 +8,7 @@ import { YEMEK_TARIFLERI, yemekTarifHesabi, HAFIF_BAG, yemekGorseli } from './ye
 import { tarifGorseli } from './yemekGorsel.js';
 import { sadelestir, kokEslesir, uzaklik } from './bedenSohbet.js';
 import { store } from './store.js';
+import { icerikBul, tercihOku as yemekTercihi, tercihBos, tercihUyar } from './alerjen.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const parantezsiz = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -78,7 +79,7 @@ export function dkCikar(metin) {
   return dk > 0 && dk <= 24 * 60 ? Math.round(dk) : null;
 }
 
-const malzemeAdi = (m) => m.ad || parantezsiz(besinBy.get(m.fid)?.ad) || m.fid;
+const malzemeAdi = (m) => m.ad || parantezsiz(besinBy.get(m.fid)?.ad)?.replace(/^Haşlanmış yumurta$/, 'Yumurta') || m.fid; // tarifte çiğ girer; besin kaydının adı haşlanmıştır
 // Düz metinli adımın malzemeleri: malzeme adının ilk ayırt edici kelimesi adımda geçiyorsa
 function adimMalzemeleri(metin, malzemeler) {
   const t = sadelestir(metin).split(' ');
@@ -148,27 +149,7 @@ const TEMSILI = {
 // yoksa ya da görsel adla çelişiyorsa yukarıdaki yollardan gelen görsel kullanılmaz. Değer: adla birebir uyan görsel,
 // null: görsel yok (renkli harf kutusu).
 const GORSEL_DUZELT = {
-  'h:cilekli-kefir': null,
-  'h:elmali-yogurt': null,
-  'h:firin-somon': null,
-  'h:humus-havuc': null,
-  'h:ispanakli-yumurta': 'ispanakli-yumurta',
-  'h:kabak-tatlisi-az-sekerli': null,
-  'h:karnabahar-nohut': null,
-  'h:kefir-badem': null,
-  'h:leblebi-mandalina': null,
-  'h:peynirli-ekmek': null,
-  'h:sebzeli-omlet': null,
-  'h:semizotu': null,
-  'h:suzme-cevizli': null,
-  'h:suzme-kase': null,
-  'h:tavuk-sote': null,
-  'h:tavuklu-bulgur': null,
-  'h:yulaf-lapasi': 'yulaf-muzlu-cevizli',
-  'h:yumurta-salatalik': null,
-  'h:yumurtali-durum': null,
   'y:pide-kasarli': null,
-  'y:semizotu-salatasi': null,
   'y:simit-tost': null,
   'y:zeytinyagli-kabak': null,
 };
@@ -180,6 +161,7 @@ export function kucukGorseller() { return [...new Set(tarifListesi().map((x) => 
 export function tarifGorsel(k) {
   if (gorselCache.has(k)) return gorselCache.get(k);
   const [kaynak, id] = String(k || '').split(/:(.*)/s);
+  if (kaynak === 'h' && tarifGorseli(id)) { const { kucuk, kapak, temsili } = tarifGorseli(id); gorselCache.set(k, { kucuk, kapak, temsili: !!temsili }); return gorselCache.get(k); } // tarif sayfasıyla aynı kapak
   if (k in GORSEL_DUZELT) {
     const d = GORSEL_DUZELT[k] && gorselVar(GORSEL_DUZELT[k]);
     const r = d ? { kucuk: d.kucuk, kapak: d.kapak || d.kucuk, temsili: false } : null;
@@ -190,7 +172,6 @@ export function tarifGorsel(k) {
   if (!g && kaynak === 'h') {
     g = gorselVar(HAFIF_TERS[id]) || gorselVar(TEMSILI[id]);
     if (!g) { const t = tarifBul(id); const es = t && tarifEsle(sadelestir(parantezsiz(t.ad))); if (es?.startsWith('y:')) g = gorselVar(es.slice(2)); }
-    if (!g) { const tg = tarifGorseli(id); if (tg?.kucuk) g = tg; } // tarif ekranının kapağı (TARIF_GORSELLERI)
   }
   if (!g && kaynak === 'y') g = gorselVar(TEMSILI[id]);
   const r = g ? { kucuk: g.kucuk, kapak: g.kapak || g.kucuk, temsili: !!g.temsili || g !== gorselVar(id) } : null;
@@ -280,7 +261,7 @@ function eskiTercihiTasi() {
 }
 export function tercihOku() {
   eskiTercihiTasi();
-  return kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin); // 118/diyetisyen: tanışmada kaçınılanlar
+  return yemekTercihiEkle(kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin)); // 118/diyetisyen: tanışmada kaçınılanlar
 }
 export function tercihYaz(k, tur) {
   eskiTercihiTasi();
@@ -394,4 +375,19 @@ export function kacinmaEkle(t, kacin) {
   if (!l.length) return t;
   const k = new Set(l);
   return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...l])] };
+}
+
+// 22 Aralık: Tarifler ekranında seçilen beslenme biçimi ve kaçınılan alerjenler (s.yemekTercih, js/alerjen.js) Mebran'ın bütün
+// önerilerinde de geçerli: uymayan tarif önerilmez, menüye girmez. İçeriği bilinmeyen tarif, tercih varken uygun sayılmaz.
+let oturumda = [];
+export const oturumKacin = (l) => { oturumda = [...l]; }; // bu sohbette söylenen alerji (js/mebraMutfak.js her soruda yazar)
+/** Kaçınılanlar, KACIN_GRUP adlarıyla (js/mebraUretec.js yan yemek seçimi) */
+export function kacinGruplari() { const y = yemekTercihi(); const G = { gluten: 'gluten', sut: 'laktoz', yumurta: 'yumurta', kuruyemis: 'kuruyemis', yerfistigi: 'kuruyemis', balik: 'balik', kabuklu: 'balik' }; return [...new Set([...[...y.kacin, ...oturumda].map((x) => G[x]).filter(Boolean), ...(y.diyet ? ['et', 'tavuk', 'balik'] : []), ...(y.diyet === 'vegan' ? ['laktoz', 'yumurta'] : [])])]; }
+let uymayanBellek = { anahtar: null, l: [] };
+function yemekTercihiEkle(t) {
+  const y0 = yemekTercihi(); const y = { ...y0, kacin: [...new Set([...y0.kacin, ...oturumda])] }; if (tercihBos(y)) return t;
+  const a = JSON.stringify(y);
+  if (uymayanBellek.anahtar !== a) uymayanBellek = { anahtar: a, l: tarifListesi().filter((x) => !tercihUyar(x.kaynak === 'h' ? tarifBul(x.id).icerik : icerikBul(YEMEK_TARIFLERI[x.id].malzemeler), y)).map((x) => x.k) };
+  const k = new Set(uymayanBellek.l);
+  return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...k])] };
 }

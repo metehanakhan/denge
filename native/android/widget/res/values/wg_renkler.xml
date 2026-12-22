@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kiloa widget renkleri: yedek (Android 11 ve altı) gündüz. 12+ dinamik renk values-v31. -->
 <resources>
-    <color name="wg_zemin">#F7FAF8</color>
+    <color name="wg_zemin">#FFFFFF</color>
+    <color name="wg_kenar">#1414201B</color>
     <color name="wg_yazi">#14201B</color>
     <color name="wg_yazi_2">#5E6B66</color>
-    <color name="wg_dugme">#E8EEEB</color>
-    <color name="wg_dugme_yazi">#14201B</color>
-    <color name="wg_vurgu_zemin">#FF6B4A</color>
-    <color name="wg_vurgu_yazi">#FFFFFF</color>
-    <color name="wg_birincil">#FF6B4A</color>
-    <color name="wg_birincil_yazi">#FFFFFF</color>
+    <color name="wg_kutu">#EFF3F1</color>
+    <color name="wg_iz">#1F14201B</color>
     <color name="wg_iyi">#14804F</color>
+    <color name="wg_iyi_zemin">#1F1A9E62</color>
     <color name="wg_dalga">#1F000000</color>
+    <color name="wg_murekkep">#14201B</color>
+    <color name="wg_mercan_1">#FF9A6B</color>
+    <color name="wg_mercan_2">#FF6B4A</color>
+    <color name="wg_su_1">#5AA7FF</color>
+    <color name="wg_su_2">#2F74E0</color>
+    <color name="wg_kalori">#B8391C</color>
+    <color name="wg_protein">#7C4CE8</color>
+    <color name="wg_su_renk">#2A6DD8</color>
+    <color name="wg_adim">#14804F</color>
+    <color name="wg_c_protein">#8B5CF6</color>
+    <color name="wg_c_adim">#22B573</color>
+    <color name="wg_c_kilo">#F2A900</color>
+    <color name="wg_isik_kalori">#38FF8A5C</color>
+    <color name="wg_isik_kalori_son">#00FF8A5C</color>
+    <color name="wg_isik_su">#333D8BFD</color>
+    <color name="wg_isik_su_son">#003D8BFD</color>
+    <color name="wg_isik_kilo">#38FFC857</color>
+    <color name="wg_isik_kilo_son">#00FFC857</color>
+    <color name="wg_isik_mebran">#338B5CF6</color>
+    <color name="wg_isik_mebran_son">#008B5CF6</color>
 </resources>

@@ -8,6 +8,7 @@ import { HAREKETLER, hareketKcal } from './calc.js';
 import { OLCU_AD, yonelmeEki } from './beden.js';
 import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
+import { olcekliTarif } from './mebraMutfak.js';
 import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
 import * as Oy from './mebraOyun.js'; // 118/oyun
 
@@ -432,7 +433,7 @@ const malzemeSatiri = (ad, olcu) => {
 };
 // ---------- Tarif kartı: fotoğraf, ad, porsiyon ve süre; Malzemeler / Hazırlanış sekmesi (yaylı ışık); adım adım pişirme ----------
 function wTarifDetay(w, x) {
-  const d = tarifDetayi(w.k);
+  const d = olcekliTarif(w.k, w.kisi); // kişi sayısı yazıldıysa malzeme ona göre (js/mebraMutfak.js)
   if (!d) return null;
   const k = el('div', 'mb-w mb-w-td');
   const ust = el('div', 'mb-td-ust');
@@ -475,7 +476,7 @@ function wTarifDetay(w, x) {
   ap.append(ol);
   const pisir = el('button', 'mb-w-ana mb-td-pisir', 'Adım adım birlikte pişirelim'); pisir.type = 'button';
   if (w.pisirildi) pisir.hidden = true;
-  pisir.addEventListener('click', async () => { pisir.disabled = true; if ((await x.pisir?.(w.k, 0)) === false) { pisir.disabled = false; return; } pisir.hidden = true; x.kaydet?.({ pisirildi: true }); });
+  pisir.addEventListener('click', async () => { pisir.disabled = true; if ((await x.pisir?.(w.k, 0, w.kisi)) === false) { pisir.disabled = false; return; } pisir.hidden = true; x.kaydet?.({ pisirildi: true }); });
   k.append(ust, sek, mp, ap, pisir);
   let secili = -1;
   const sekme = (i, anim = true) => {
@@ -499,7 +500,7 @@ function wTarifDetay(w, x) {
 const OGUN_YON = { kahvalti: 'kahvaltıya', ogle: 'öğleye', aksam: 'akşama', ara: 'ara öğüne' };
 const saatOgunu = (h) => (h >= 5 && h < 11 ? 'kahvalti' : h >= 11 && h < 16 ? 'ogle' : h >= 16 && h < 22 ? 'aksam' : 'ara');
 function wPisir(w, x) {
-  const d = tarifDetayi(w.k);
+  const d = olcekliTarif(w.k, w.kisi);
   const a = d?.adimlar[w.i];
   if (!a) return null;
   const son = w.i === d.adimlar.length - 1;
@@ -509,7 +510,7 @@ function wPisir(w, x) {
   const dugmeler = el('div', 'mb-td-dugmeler');
   if (!son && !w.gecti) {
     const s = el('button', 'mb-w-ana', 'Sonraki adım'); s.type = 'button';
-    s.addEventListener('click', async () => { s.disabled = true; if ((await x.pisir?.(w.k, w.i + 1)) === false) { s.disabled = false; return; } dugmeler.remove(); x.kaydet?.({ gecti: true }); });
+    s.addEventListener('click', async () => { s.disabled = true; if ((await x.pisir?.(w.k, w.i + 1, w.kisi)) === false) { s.disabled = false; return; } dugmeler.remove(); x.kaydet?.({ gecti: true }); });
     dugmeler.append(s);
   }
   if (son) {

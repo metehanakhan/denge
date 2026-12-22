@@ -1,7 +1,7 @@
 // Sıra 4 (30 günlük yolculuk denetimi P0-3, Bugün düzeni; koordinatörün tasarım kararı). Profiller yalnız
 // tools/profiller.mjs'ten (yapay veri, gerçek ölçü yok). Görünüm sahte DOM'la çizilir. Gerçek tarayıcıdaki yerleşim,
 // kıvrım ve küçülme zamanlaması: tests/sira4-tarayici.test.mjs. Çalıştır: node --test tests/
-import './sabit-gun.mjs';
+import './saat-sabit.mjs'; // ilk import: "şimdi" sabit güne kayar
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';

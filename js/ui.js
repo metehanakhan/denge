@@ -1,61 +1,67 @@
 import { simgeKutusu } from './simgeler.js';
 // Denge — arayüz yardımcıları: ikonlar, biçimlendirme, alt sayfa (sheet), bildirim.
 
+// Küçük ikonlar tek aile (22 Aralık, kullanıcı: "küçük ikonları da elden geçir"): 24×24, yuvarlak uç ve köşe, nesnelerde
+// yumuşak dolgulu gövde (ik-y: çizgili gövde, ik-g: çizgisiz dolgu) ve dolu ayrıntı (ik-d); yön ve eylemler yalnız çizgi.
+// Büyük "Dolu kutu" simgelerinin (simgeler.js) küçük boy kardeşi. Çizgi kalınlığı boya göre CSS'te. Hepsi kendi çizimimiz.
 const yol = {
-  bugun: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
-  ogun: '<path d="M7 3v8a2 2 0 0 0 4 0V3"/><path d="M9 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13H17"/>',
-  vucut: '<circle cx="12" cy="4.5" r="2"/><path d="M5 9h14"/><path d="M12 9v6"/><path d="m9 21 3-6 3 6"/>',
-  ilerleme: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="m7 15 4-4 3 3 5-6"/>',
-  daha: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
-  arti: '<path d="M12 5v14M5 12h14"/>',
-  takvim: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  eksi: '<path d="M5 12h14"/>',
-  kapat: '<path d="M6 6l12 12M18 6 6 18"/>',
-  kilit: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  ara: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-  barkod: '<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M17 6v12M20 6v12"/>',
-  damla: '<path d="M12 3.5c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0c0-2.9 2.5-6.3 6-10.5Z"/>',
-  terazi: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0"/><path d="m12 9.8 1.3-2"/>',
-  // Şerit metre (Ölçüm sekmesi): gövde, merkez ve çekilmiş şerit üzerinde çentikler
-  serit: '<circle cx="9" cy="10.5" r="6.5"/><circle cx="9" cy="10.5" r="2"/><path d="M9 17h12v-3.5"/><path d="M13 17v-1.8M16.5 17v-1.8"/>',
-  mezura: '<path d="M3 15 15 3l6 6L9 21Z"/><path d="m7 11 2 2M10 8l2 2M13 5l2 2"/>',
-  alev: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 3.5-3 6-1.2-.6-2-1.8-2-3-2 2-3 4.3-3 7a6 6 0 0 0 6 6Z"/>',
-  adim: '<path d="M7 17.5c-1.7 0-3-1.6-3-4.2C4 10 5.4 7 7.3 7s2.7 2.4 2.5 5.2c-.1 2.6-1.1 5.3-2.8 5.3Z"/><path d="M5 20.5h4"/><path d="M17 13.5c1.7 0 3-1.6 3-4.2C20 6 18.6 3 16.7 3s-2.7 2.4-2.5 5.2c.1 2.6 1.1 5.3 2.8 5.3Z"/><path d="M15 16.5h4"/>',
-  saat: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4"/>',
-  yildiz: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z"/>',
-  ay: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
-  sil: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
-  kalem: '<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',
-  sol: '<path d="m15 5-7 7 7 7"/>',
-  sag: '<path d="m9 5 7 7-7 7"/>',
-  bilgi: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
-  indir: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
-  yukle: '<path d="M12 20V9M7 13.5l5-5 5 5M5 4h14"/>',
-  kopya: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M5 15.5h-.5a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v.5"/>',
-  tamam: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-  ampul: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
-  ayar: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
-  kalp: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
-  aski: '<path d="M10 6.2a2 2 0 1 1 2 2v1.6"/><path d="M12 9.8 3.4 15.6a1.4 1.4 0 0 0 .8 2.6h15.6a1.4 1.4 0 0 0 .8-2.6Z"/>',
-  kupa: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1 1 1.5 1 2.5M11.5 3.5c0 1 1 1.5 1 2.5"/>',
-  kup: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5Z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
-  ekmek: '<path d="M5 11a3.5 3.5 0 0 1 2-6.3h10A3.5 3.5 0 0 1 19 11v8H5Z"/><path d="M9 11v5M12 11v5M15 11v5"/>',
-  yaprak: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15Z"/><path d="M5 19 13 11"/>',
-  nefes: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/>',
-  mikrofon: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
-  kamera: '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4Z"/><circle cx="12" cy="13.5" r="3.5"/>',
-  kitap: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
-  yenile: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
-  liste: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
-  paylas: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>',
-  tema: '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7Z"/>',
-  hesap: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1M8.5 15h.1M12 15h.1M15.5 15h.1M8.5 18h.1M12 18h3.5"/>',
+  bugun: '<path class="ik-y" d="M4.5 10.6 10.4 5a2.4 2.4 0 0 1 3.2 0l5.9 5.6V17a3.4 3.4 0 0 1-3.4 3.4H7.9A3.4 3.4 0 0 1 4.5 17z"/><path d="M9.8 20.4v-3.6a2.2 2.2 0 0 1 4.4 0v3.6"/>',
+  ogun: '<path d="M5 3.5v4.7a2.7 2.7 0 0 0 5.4 0V3.5M7.7 3.5v17M18 20.5v-7.3"/><path class="ik-y" d="M18 3.5v9.7h-3.8V10c0-3 1.4-5.4 3.8-6.5z"/>',
+  vucut: '<circle class="ik-y" cx="12" cy="4.9" r="2.4"/><path d="M5 9.7c4.6 1.3 9.4 1.3 14 0M12 10.7v4.6M8.8 20.7l3.2-5.4 3.2 5.4"/>',
+  ilerleme: '<path class="ik-g" d="M8 14.2l3.7-4 3 2.7 4.8-5.9v10.5H8z"/><path d="M4 4v13a3 3 0 0 0 3 3h13M8 14.2l3.7-4 3 2.7L19.5 7"/>',
+  daha: '<g class="ik-d"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></g>',
+  arti: '<path d="M12 5.5v13M5.5 12h13"/>',
+  takvim: '<rect class="ik-y" x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.6M16 3v3.6"/><rect class="ik-d" x="13" y="13" width="3.8" height="3.8" rx="1.2"/>',
+  eksi: '<path d="M5.5 12h13"/>',
+  kapat: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  kilit: '<rect class="ik-y" x="4.5" y="10.3" width="15" height="10.4" rx="3.6"/><path d="M8 10.3V7.5a4 4 0 0 1 8 0v2.8"/><circle class="ik-d" cx="12" cy="15.5" r="1.6"/>',
+  ara: '<circle class="ik-y" cx="10.7" cy="10.7" r="6.7"/><path d="M15.6 15.6 20.5 20.5"/>',
+  barkod: '<path d="M3.5 8V6.5a3 3 0 0 1 3-3H8M16 3.5h1.5a3 3 0 0 1 3 3V8M20.5 16v1.5a3 3 0 0 1-3 3H16M8 20.5H6.5a3 3 0 0 1-3-3V16M8 8.5v7M12 8.5v7M16 8.5v7"/>',
+  damla: '<path class="ik-y" d="M12 3.3c3.7 4.3 6.3 7.5 6.3 10.9a6.3 6.3 0 0 1-12.6 0c0-3.4 2.6-6.6 6.3-10.9z"/><path d="M9 14.6a3 3 0 0 0 2.7 2.7"/>',
+  terazi: '<rect class="ik-y" x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 10.2a5.6 5.6 0 0 1 8 0M12 11.2l1.4-2.3"/>',
+  // Şerit metre (Ölçüm sekmesi): gövde, merkez ve çekilmiş şerit
+  serit: '<rect class="ik-y" x="3" y="4" width="14" height="14" rx="5"/><circle cx="10" cy="11" r="2.4"/><path d="M17 14.8h4.5v4.2H12.5"/>',
+  mezura: '<g transform="rotate(-45 12 12)"><rect class="ik-y" x="2.4" y="7.8" width="19.2" height="8.4" rx="2.6"/><path d="M7 7.8v3.2M10.3 7.8v2.2M13.7 7.8v3.2M17 7.8v2.2"/></g>',
+  alev: '<path class="ik-y" d="M12 2.8c.8 3.5 6.2 5.6 6.2 11a6.2 6.2 0 0 1-12.4.2c0-2.7 1.5-4.7 3.1-5.9.1 1.7.7 2.9 1.8 3.5C10.6 8.1 11.2 5.2 12 2.8z"/><path class="ik-d" d="M12 18.6a2.5 2.5 0 0 1-2.5-2.5c0-1.3 1.2-2.2 2.5-3.7 1.3 1.5 2.5 2.4 2.5 3.7a2.5 2.5 0 0 1-2.5 2.5z"/>',
+  adim: '<path class="ik-y" d="M7.3 3.6c1.9 0 2.8 2 2.6 4.5-.1 1.8-.7 3.1-1 4.2H5.5C5.1 11 4.7 9.7 4.8 7.9 5 5.4 5.9 3.6 7.3 3.6z"/><path class="ik-y" d="M16.7 7.3c-1.9 0-2.8 2-2.6 4.5.1 1.8.7 3.1 1 4.2h3.4c.4-1.3.8-2.6.7-4.4-.2-2.5-1.1-4.3-2.5-4.3z"/><path d="M6 15.6h2.6M15.4 19.3H18"/>',
+  saat: '<circle class="ik-y" cx="12" cy="12" r="8.5"/><path d="M12 7.3V12l3 2"/>',
+  yildiz: '<path class="ik-y" d="M10.9 4.3a1.2 1.2 0 0 1 2.2 0l1.9 4 4.3.6a1.2 1.2 0 0 1 .7 2.1l-3.2 3 .8 4.4a1.2 1.2 0 0 1-1.8 1.3L12 17.6l-3.8 2.1a1.2 1.2 0 0 1-1.8-1.3l.8-4.4-3.2-3a1.2 1.2 0 0 1 .7-2.1l4.3-.6z"/>',
+  ay: '<path class="ik-y" d="M19.9 14.5A8.3 8.3 0 1 1 9.5 4.1a6.7 6.7 0 0 0 10.4 10.4z"/>',
+  sil: '<path class="ik-y" d="M6 7.5l.8 10.8a2.5 2.5 0 0 0 2.5 2.3h5.4a2.5 2.5 0 0 0 2.5-2.3L18 7.5z"/><path d="M4 7.5h16M9 7.3V5.5A1.7 1.7 0 0 1 10.7 3.8h2.6A1.7 1.7 0 0 1 15 5.5v1.8"/>',
+  kalem: '<path class="ik-y" d="M4.3 19.7l.9-4.3L15.6 5a2.4 2.4 0 0 1 3.4 3.4L8.6 18.8z"/><path d="M13.5 7.1l3.4 3.4"/>',
+  sol: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+  sag: '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
+  bilgi: '<circle class="ik-y" cx="12" cy="12" r="8.7"/><path d="M12 11.3v4.9"/><circle class="ik-d" cx="12" cy="7.9" r="1.2"/>',
+  indir: '<path d="M12 3.8v10.8M7.6 10.3l4.4 4.4 4.4-4.4M4 16.3v.9a3.3 3.3 0 0 0 3.3 3.3h9.4a3.3 3.3 0 0 0 3.3-3.3v-.9"/>',
+  yukle: '<path d="M12 14.7V3.9M7.6 8.3 12 3.9l4.4 4.4M4 16.3v.9a3.3 3.3 0 0 0 3.3 3.3h9.4a3.3 3.3 0 0 0 3.3-3.3v-.9"/>',
+  kopya: '<rect class="ik-y" x="8.5" y="8.5" width="12" height="12" rx="3.6"/><path d="M5.6 15.4a2.6 2.6 0 0 1-2.1-2.6V7A3.5 3.5 0 0 1 7 3.5h5.8a2.6 2.6 0 0 1 2.6 2.1"/>',
+  tamam: '<path d="m5.5 12.7 4.3 4.3 8.7-9.3"/>',
+  ampul: '<path class="ik-y" d="M12 3.2a6.3 6.3 0 0 0-3.8 11.3c.7.6 1.1 1.3 1.1 2.1v.2h5.4v-.2c0-.8.4-1.5 1.1-2.1A6.3 6.3 0 0 0 12 3.2z"/><path d="M10.2 20.5h3.6"/>',
+  ayar: '<path d="M4 8h6M16 8h4M4 16h3M13 16h7"/><circle class="ik-y" cx="13" cy="8" r="2.8"/><circle class="ik-y" cx="10" cy="16" r="2.8"/>',
+  kalp: '<path class="ik-y" d="M12 20s-8.2-4.8-8.2-10.5A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.2 2.7C20.2 15.2 12 20 12 20z"/>',
+  aski: '<path d="M9.9 6.2a2.2 2.2 0 1 1 3 2c-.6.3-.9.7-.9 1.3v.7"/><path class="ik-y" d="M12 10.2l8.3 5.5a1.7 1.7 0 0 1-.9 3.1H4.6a1.7 1.7 0 0 1-.9-3.1z"/>',
+  kupa: '<path class="ik-y" d="M4.5 8.8h12v5.7a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.2a2.7 2.7 0 0 1 0 5.4h-1.3M8.5 3.5v2M12.5 3.5v2"/>',
+  kup: '<path class="ik-y" d="M12 3.6l7.5 4.1v8.6L12 20.4l-7.5-4.1V7.7z"/><path d="M4.7 7.9 12 12l7.3-4.1M12 12v8.2"/>',
+  ekmek: '<path class="ik-y" d="M7.3 4.5h9.4a3.8 3.8 0 0 1 2.3 6.9V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5.6a3.8 3.8 0 0 1 2.3-6.9z"/><path d="M9.3 10.2l1.6 2.4M13.3 10.2l1.6 2.4"/>',
+  yaprak: '<path class="ik-y" d="M19.8 4.2c.6 8.6-2.9 14.3-9 14.6-3.6.2-6-2.2-5.9-5.5C5.1 7.6 10.6 4.4 19.8 4.2z"/><path d="M4 20.5c1.9-4.2 4.9-7.5 9-9.5"/>',
+  nefes: '<path d="M3 8.5h10.3a2.8 2.8 0 1 0-2.7-3.6M3 12.5h15a3 3 0 1 1-2.9 3.8M3 16.5h7"/>',
+  mikrofon: '<rect class="ik-y" x="8.8" y="3" width="6.4" height="11.5" rx="3.2"/><path d="M5.5 11.3a6.5 6.5 0 0 0 13 0M12 17.8v3"/>',
+  kamera: '<path class="ik-y" d="M8.2 6.2l.7-1a2 2 0 0 1 1.7-.9h2.8a2 2 0 0 1 1.7.9l.7 1h1.7A3.5 3.5 0 0 1 21 9.7v6.8a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5V9.7a3.5 3.5 0 0 1 3.5-3.5z"/><circle cx="12" cy="13" r="3.3"/>',
+  kitap: '<path class="ik-y" d="M12 6.6C10 5.1 7.2 4.5 4.5 4.7a1 1 0 0 0-1 1v11.2a1 1 0 0 0 1 1c2.7-.1 5.5.3 7.5 1.7 2-1.4 4.8-1.8 7.5-1.7a1 1 0 0 0 1-1V5.7a1 1 0 0 0-1-1c-2.7-.2-5.5.4-7.5 1.9z"/><path d="M12 6.6v13"/>',
+  yenile: '<path d="M19.9 12.5a7.9 7.9 0 1 1-1-4.3M19.7 3.9v4.5h-4.5"/>',
+  liste: '<path d="M10 6h10M10 12h10M10 18h10"/><g class="ik-d"><circle cx="5" cy="6" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="5" cy="18" r="1.7"/></g>',
+  paylas: '<path d="M8.5 10.7l7-3.9M8.5 13.3l7 3.9"/><circle class="ik-y" cx="6" cy="12" r="2.8"/><circle class="ik-y" cx="18" cy="5.6" r="2.8"/><circle class="ik-y" cx="18" cy="18.4" r="2.8"/>',
+  tema: '<circle cx="12" cy="12" r="8.5"/><path class="ik-d" d="M12 6.3a5.7 5.7 0 0 1 0 11.4z"/>',
+  hesap: '<rect class="ik-y" x="5" y="3" width="14" height="18" rx="4"/><path d="M8.8 7.8h6.4"/><g class="ik-d"><circle cx="9.2" cy="12.5" r="1.2"/><circle cx="14.8" cy="12.5" r="1.2"/><circle cx="9.2" cy="16.7" r="1.2"/><circle cx="14.8" cy="16.7" r="1.2"/></g>',
   // Sıra 6 (Planım): kuvvet = dambıl, yürüyüş = yürüyen kişi (adım sayısının ayak izinden ayrı)
-  kuvvet: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
-  yuruyus: '<circle cx="13.5" cy="4.5" r="2"/><path d="m10.5 21 2.2-6.2-2.4-2.6 1.4-4.2 3 3.2h3.3"/><path d="m10.3 12.3-3 1.6-1.1 3"/><path d="m12.7 14.8 2.6 2.2 1 4"/>',
-  // Beden asistanı sohbeti: konuşma balonu (içinde üç nokta) ve gönder oku
-  sohbet: '<path d="M4.5 6.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H11l-4.5 4v-4h0a2 2 0 0 1-2-2z"/><path d="M8.6 10h.1M12 10h.1M15.4 10h.1"/>',
-  gonder: '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+  kuvvet: '<rect class="ik-y" x="4.8" y="6.5" width="4" height="11" rx="2"/><rect class="ik-y" x="15.2" y="6.5" width="4" height="11" rx="2"/><path d="M8.8 12h6.4M2.2 10.3v3.4M21.8 10.3v3.4"/>',
+  yuruyus: '<circle class="ik-y" cx="13.3" cy="4.7" r="2.2"/><path d="M10.2 20.7l2.2-6-2.3-2.7 1.5-3.7 2.9 2.9h3.3M9.6 12.3l-2.6 1.5-1 2.7M12.4 14.7l2.6 2.2.9 3.8"/>',
+  // Beden asistanı sohbeti: konuşma balonu ve gönder oku
+  sohbet: '<path class="ik-y" d="M12 4c-4.9 0-8.7 3.2-8.7 7.3 0 2.3 1.2 4.3 3.1 5.6l-.5 3.3 3.6-1.8c.8.2 1.6.2 2.5.2 4.9 0 8.7-3.2 8.7-7.3S16.9 4 12 4z"/><g class="ik-d"><circle cx="8.3" cy="11.3" r="1.1"/><circle cx="12" cy="11.3" r="1.1"/><circle cx="15.7" cy="11.3" r="1.1"/></g>',
+  gonder: '<path d="M12 19V5.3M6 11.3l6-6 6 6"/>',
+  // Süzgeçler (katalogEkran.js)
+  basak: '<path d="M12 21v-9"/><path class="ik-y" d="M12 9.8C9.9 8.2 9.9 5 12 3c2.1 2 2.1 5.2 0 6.8z"/><path class="ik-y" d="M12 14.2c-2.8.3-5-1.6-5-4.6 2.8-.2 5 1.6 5 4.6zM12 14.2c2.8.3 5-1.6 5-4.6-2.8-.2-5 1.6-5 4.6zM12 19c-2.8.3-5-1.6-5-4.6 2.8-.2 5 1.6 5 4.6zM12 19c2.8.3 5-1.6 5-4.6-2.8-.2-5 1.6-5 4.6z"/>',
+  tuz: '<path d="M8 9V7a4 4 0 0 1 8 0v2"/><path class="ik-y" d="M7 9h10l1 9a2.5 2.5 0 0 1-2.5 2.7h-7A2.5 2.5 0 0 1 6 18z"/><g class="ik-d"><circle cx="12" cy="5.3" r=".9"/><circle cx="10.5" cy="7" r=".9"/><circle cx="13.5" cy="7" r=".9"/></g>',
 };
 
 export function ikon(ad, cls = '') {
@@ -269,7 +275,7 @@ export function sayfaAc({ baslik, icerik, sinif = '', onAc, onKapat }) {
       <div class="sayfa-tutamak" aria-hidden="true"></div>
       <header class="sayfa-bas">
         <h2>${esc(baslik)}</h2>
-        <button class="ikon-dugme" data-kapat aria-label="Kapat">${ikon('kapat')}</button>
+        <button class="ikon-dugme sayfa-kapat" data-kapat aria-label="Kapat">${ikon('kapat', 'k')}</button>
       </header>
       <div class="sayfa-govde">${icerik}</div>
     </section>`;
@@ -449,6 +455,38 @@ if (typeof document !== 'undefined') {
   }, { passive: true });
 }
 
+// ---------- Kolaylık turu: − / + düğmesi basılı tutulunca tekrarlar (data-tekrarla) ----------
+// 1 kg değiştirmek 10 dokunuş istiyordu. Tekrar, düğmenin kendi tıklamasıdır: ekranların kodu değişmez.
+if (typeof document !== 'undefined') {
+  let bekle = 0, tekrar = 0, basilan = null, tekrarladi = false;
+  const birak = () => { clearTimeout(bekle); clearInterval(tekrar); basilan = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const d = e.target.closest?.('[data-tekrarla]');
+    birak(); tekrarladi = false;
+    if (!d || d.disabled || (e.button || 0) !== 0) return;
+    basilan = d;
+    bekle = setTimeout(() => { tekrar = setInterval(() => { if (!basilan?.isConnected) { birak(); return; } tekrarladi = true; basilan.dispatchEvent(new CustomEvent('click', { bubbles: true, cancelable: true })); }, 80); }, 420);
+  }, { passive: true });
+  for (const o of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(o, birak, true);
+  // Bırakınca tarayıcının gönderdiği son tıklama fazladan bir adım atmasın
+  window.addEventListener('click', (e) => { if (tekrarladi && e.isTrusted && e.target.closest?.('[data-tekrarla]')) { tekrarladi = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+// Kolaylık turu: form hatası alanın hemen altında yazılır (kaybolan bildirim klavyenin altında kalabiliyordu); yazınca kalkar.
+let hataNo = 0;
+export function alanHatasi(girdi, metin) {
+  const yer = girdi.closest('.adimlayici') || girdi.closest('.girdi-birim') || girdi; // satırın altı; satırın içi değil
+  let p = yer.parentElement.querySelector(':scope > .alan-hata');
+  if (!p) { p = document.createElement('p'); p.className = 'alan-hata'; p.id = `alan-hata-${++hataNo}`; p.setAttribute('role', 'alert'); yer.after(p); }
+  p.textContent = metin;
+  girdi.setAttribute('aria-invalid', 'true');
+  girdi.setAttribute('aria-describedby', p.id);
+  const kaldir = () => { p.remove(); girdi.removeAttribute('aria-invalid'); girdi.removeAttribute('aria-describedby'); };
+  girdi.addEventListener('input', kaldir, { once: true });
+  girdi.focus();
+  return kaldir;
+}
+
 // "1.562" / "114,8" / "%34,4" → sayı ve biçim
 function sayiCoz(metin) {
   const m = /^([^\d−-]*)([−-]?)([\d.]+(?:,\d+)?)(.*)$/s.exec(metin);
@@ -499,6 +537,12 @@ export function bosDurum({ cizim = 'mezura', metin, eylem = '', dugme = '' }) {
     <p>${esc(metin)}</p>${dugme && eylem ? `<button class="dugme ikincil-d kucuk-d" ${eylem}>${esc(dugme)}</button>` : ''}</div>`;
 }
 
+// ---------- İç sayfa dili (22 Aralık, kullanıcı: "daha şık, zarif, sade; uzun açıklamadan kaçın") ----------
+// Sayfada tek kısa satır kalır; gerekçe, kaynak ve yasal metin "Ayrıntı"da durur, silinmez. css: "İç sayfa dili".
+export const ayrinti = (ic, ad = 'Ayrıntı') => `<details class="ic-ayrinti"><summary><span class="esnek">${ad}</span>${ikon('sag', 'k')}</summary><div>${ic}</div></details>`;
+// Başlıklı liste kartı: ad (isteğe bağlı) üstte küçük, not altta tek satır
+export const icGrup = (ad, satirlar, not = '') => `<section class="ic-grup">${ad ? `<p class="bolum-baslik">${ad}</p>` : ''}<div class="liste">${satirlar}</div>${not ? `<p class="ic-not">${not}</p>` : ''}</section>`;
+
 // ---------- "Devamı": uzun açıklama iki satıra iner, dokununca açılır ----------
 export function devami(metin, sinif = 'ikincil') {
   return `<p class="${sinif} devami">${esc(metin)}</p><button type="button" class="metin-dugme devami-d" data-devami>Devamı</button>`;
@@ -515,9 +559,9 @@ if (typeof document !== 'undefined') {
 
 // ---------- Uygulama simgesi: F6 (varsayılan), Mevcut, T6 (icons/simgeler.json ile aynı) ----------
 export const SIMGELER = [
-  { id: 'f6', ad: 'F6', aciklama: 'Mercan dalgalı şerit, siyah zemin' },
-  { id: 'mevcut', ad: 'Mevcut', aciklama: 'Yuvarlak mezura, lacivert zemin' },
-  { id: 't6', ad: 'T6', aciklama: 'Dalgalı şerit, petrol mavisi zemin' },
+  { id: 'f6', ad: 'Mercan', aciklama: 'Mercan dalgalı şerit, siyah zemin' },
+  { id: 'mevcut', ad: 'Mezura', aciklama: 'Yuvarlak mezura, lacivert zemin' },
+  { id: 't6', ad: 'Petrol', aciklama: 'Dalgalı şerit, petrol mavisi zemin' },
 ];
 export const simgeId = (id) => (SIMGELER.some((x) => x.id === id) ? id : 'f6');
 export const simgeYolu = (id, dosya = 'icon.svg') => `icons/${simgeId(id)}/${dosya}`;

@@ -118,7 +118,7 @@ export function yarininMenusu({ hedef = 1800, rast = Math.random, gosterilen = [
   // Her öğüne geniş aday havuzu; tavanı aşan yemek o öğüne girmez (639 kcal mıhlama kahvaltı olmaz)
   const sec = (ogun, tavan, adet) => oneriSec({ kalan: tavan, ogun, gosterilen, adet, rast, ...(tercih ? { tercih } : {}) })
     .kler.map((k) => ({ k, a: adAnahtar(k), kcal: Math.round(tarifBilgi(k)?.kcal || 0) })).filter((x) => x.kcal > 0 && x.kcal <= tavan);
-  const K = sec('kahvalti', tv.kahvalti, 20), O = sec('ogle', tv.ana, 25), A = sec('aksam', tv.ana, 25), R = sec('ara', tv.ara, 10);
+  const K = sec('kahvalti', tv.kahvalti, 24), O = sec('ogle', tv.ana, 40), A = sec('aksam', tv.ana, 40), R = sec('ara', tv.ara, 14); // havuz tarif sayısıyla büyüdü
   // Bütün birleşimler arasında: önce aralıkta olan, sonra tabanı geçen; içlerinde hedefe yakın, öğünleri dengeli olan.
   // Aynı yemek iki öğünde olmaz. Bir ara öğün olağan; iki ara öğün yalnız büyük hedefte.
   let iyi = null;
@@ -149,7 +149,7 @@ export function yarininMenusu({ hedef = 1800, rast = Math.random, gosterilen = [
     const sevme = new Set((tercih || tercihOku()).sevme);
     const kul = new Set([k, o, a, ...aralar].map((x) => x.a));
     const S = [...new Set([...kategoriTarifleri('corba'), ...kategoriTarifleri('salata')])].map((x) => ({ k: x, a: adAnahtar(x), kcal: Math.round(tarifBilgi(x)?.kcal || 0) }))
-      .filter((x) => x.kcal >= 50 && x.kcal <= 300 && !sevme.has(x.k) && !kul.has(x.a)).map((x) => [x, rast()]).sort((p, q) => p[1] - q[1]).map((x) => x[0]).slice(0, 14);
+      .filter((x) => x.kcal >= 50 && x.kcal <= 300 && !sevme.has(x.k) && !kul.has(x.a) && !gosterilen.includes(x.k)).map((x) => [x, rast()]).sort((p, q) => p[1] - q[1]).map((x) => x[0]).slice(0, 14);
     let en = { fark: Math.abs(top - hedef) + (top < alt ? 10000 : 0) };
     for (const x of [null, ...S]) for (const y of [null, ...S]) {
       if (x && y && x.a === y.a) continue;

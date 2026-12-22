@@ -1,20 +1,21 @@
 // Besin ayrıntı sayfası (KOC_PAKETI §5.1, §5.5): tarifli ya da fotoğraflı bir yemeğe dokununca ilk açılan sayfa.
 // Sıra: fotoğraf → ad ve 4 kutu → porsiyon ölçekleyici → malzemeler → hazırlanış ("Adım adım pişir") → hafif hâli →
-// altta sabit öğün seçici ve "Akşam'a ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
+// altta sabit öğün seçici ve "Akşam yemeğine ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
 // tarifin tamamından porsiyona oranlanır.
 import { FOODS } from './foods.js';
-import { store, gun, uid, OGUNLER, saatEk, ogunYonelme } from './store.js';
+import { store, gun, uid, OGUNLER, saatEk, ogunYonelme, kalemleriCikar } from './store.js';
 import { besinDeger } from './calc.js';
+import { kaynakNotu } from './besinKaynak.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
-import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi } from './yemekGorsel.js';
+import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi, fotoYeri } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const malzemeAdi = (fid) => (besinBy.get(fid)?.ad || fid).replace(/\s*\(.*\)$/, '');
 
 // Fotoğrafın sağ altındaki kısa kaynak (18 Aralık): "Wikimedia Commons, Ad Soyad" ya da "Pexels"; dokununca tam atıf
-const fotoKisa = (g) => (g.lisans ? `Wikimedia Commons, ${g.foto}` : 'Pexels');
+const fotoKisa = (g) => (g.lisans ? `Wikimedia Commons, ${g.foto}` : fotoYeri(g));
 export const ayrintiVar = (besin) => !!besin && besinBy.get(besin.id) === besin && !!(yemekTarifi(besin.id) || yemekGorseli(besin.id));
 
 // Ev ölçüsünü porsiyonla ölçekler (koordinatör G2b-c). Tarifin kendi ev ölçüsü (oran 1) aynen kalır; ölçek değişince:
@@ -144,7 +145,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       <div class="ba-kutu"><span class="deger">${ondalik(d.p)} g</span><span class="etiket"><i style="background:var(--protein)"></i>protein</span></div>
       <div class="ba-kutu"><span class="deger">${ondalik(d.c)} g</span><span class="etiket" title="karbonhidrat"><i style="background:var(--karb)"></i>karb.</span></div>
       <div class="ba-kutu"><span class="deger">${ondalik(d.f)} g</span><span class="etiket"><i style="background:var(--yag)"></i>yağ</span></div>
-      <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : ''}</p>`;
+      <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : `. ${kaynakNotu(besin.id)}`}</p>`;
   };
   const malzemeler = () => {
     const oran = n / t.porsiyon;
@@ -175,7 +176,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     onKapat: () => yaptimBirak?.(),
     icerik: `
       ${g?.eksik ? `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>` : ''}
-      ${g && !g.eksik ? `<figure class="ba-kapak">
+      ${g && !g.eksik ? `<figure class="ba-kapak${g.render ? ' render' : ''}">
         <img src="${g.kapak}" alt="${esc(g.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${g.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
         ${g.foto ? `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(fotoKisa(g))}" title="${esc(fotoAltyazi(g))}">${esc(fotoKisa(g))}</button>
@@ -244,12 +245,13 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     if (k('[data-kaydet]')) {
       const gr = Math.round(n * porsiyonG);
       const d = besinDeger(besin, gr);
+      const id = uid();
       store.guncelle((s) => {
-        gun(tarih).ogun[ogun].push({ id: uid(), fid: besin.id, ad: besin.ad, g: gr, por: 'gram', mik: gr, ...d, ...saatEk(tarih) });
+        gun(tarih).ogun[ogun].push({ id, fid: besin.id, ad: besin.ad, g: gr, por: 'gram', mik: gr, ...d, ...saatEk(tarih) });
         s.son = [besin.id, ...s.son.filter((x) => x !== besin.id)].slice(0, 40);
       });
       titret(15);
-      bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`);
+      bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`, { geriAl: () => kalemleriCikar([id], tarih) });
       kapat(); onBitti?.();
     }
   });

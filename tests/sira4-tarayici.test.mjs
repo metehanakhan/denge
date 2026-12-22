@@ -51,7 +51,8 @@ const TAMAMLA = `const { store, anahtar } = await import('/js/store.js'); const 
     s.program.isaret = { ...(s.program.isaret || {}), [a]: gg.gorevler.map((x) => x.id) };
     s.program.kutlanan = { ...(s.program.kutlanan || {}), [a]: true };
     for (const x of gg.gorevler) { const k = x.kontrol || ''; if (k.startsWith('kart:')) { s.gorulenKart.push(k.slice(5)); s.gorulenKartTarih = { ...(s.gorulenKartTarih || {}), [k.slice(5)]: a }; }
-      if (k === 'olcu4') s.olcum.push({ t: a, boyun: 44, bel: 118, karin: 120, kalca: 122 }); } });
+      if (k === 'olcu4') s.olcum.push({ t: a, boyun: 44, bel: 118, karin: 120, kalca: 122 });
+      if (k === 'antrenman') s.antrenman = { ...(s.antrenman || {}), gecmis: [...(s.antrenman?.gecmis || []), { t: a, sn: 900 }] }; } });
   return P.gununGorevleri(a).gorevler.filter((x) => !P.gorevTamam(x, a)).length;`;
 
 // Piksel ölçümleri ürünün yazı tipiyle (Onest) anlamlı; yüklenmemişse (CI'da yedek yazı tipi ~%17 geniş) test atlanır ve nedeni yazılır.

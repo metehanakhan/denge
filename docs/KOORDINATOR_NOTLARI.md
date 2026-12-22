@@ -16,6 +16,20 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MEBRAN'IN MUTFAĞI ONAY BEKLİYOR (claude/mebran-urun-tarif, 22 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2 birleştirmesi bekliyor.
+  - Kullanıcı: "Mebran bir ürün sorsak onun detaylarını bilir mi, yeni eklenen yemekler tariflere göre yemek hazırlatabilir mi, yeniliklerden öğrensin mebran".
+  - Yeni dosya js/mebraMutfak.js: ürün, tarif, eldeki malzeme, hazır menü ve yenilik cevapları uygulamanın verisinden canlı okunur. Ayrıntı: docs/tasarim/MEBRA.md bölüm 23.
+  - Ortak dosyalarda küçük değişiklik: mebraDiyalog.js (tek çağrı, iki bağlam alanı), mebraKart.js ve mebraEkran.js (kişi sayısı, yazarak ilerleyen adım), mebraTarif.js ve mebraUretec.js (alerji ve kaçınılanlar bütün önerilerde), sw.js (dosya listesi).
+  - Görüntüler: docs/tasarim/onay/mebran-mutfak/ (iki tema, 412 ve 360 px). Kalıcı test: tests/mebra-mutfak.test.mjs.
+- **MENÜ VE TARİFLER ONAY BEKLİYOR (claude/menu-tarif, 22 Aralık).** Yayın yok (main / etiket / APK yok); ortak 1.20.2 sürümüne girecek.
+  - 68 yeni adımlı tarif (js/tariflerEk.js), 39 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 9 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
+  - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.
+  - Menü satırı tarifine gider; menü haftanın gününe konur; tarif ve menü tek alışveriş listesine eklenir (js/menuEkran.js, js/haftalikEkran.js).
+  - Tarif görselleri: 66 pişmiş yemek tabaktaki hâliyle (js/yemekGorsel.js TARIF_TABAK, tools/tarif-tabak.py, "temsilî"), 6 çiğ atıştırmalık yan yana (TARIF_VITRIN). Görselsiz tarif, menü kalemi ve yemek ekle önerisi yok. Aynı yemeğin 18 katalog kaydı da bu tabağı gösterir.
+  - Kullanıcı (22 Aralık 17.36): "Zeytinyağlı enginar resmi ortalanmamış, yamuk tabak", "yumurtalı piyaz da": ortalı olmayan, kesik ya da eğik 31 fotoğraf ile 7 tarif tabağı düzeltildi (tools/gorsel-duzelt.py).
+  - Kullanıcı (22 Aralık 16.27): "nohut görselleri sırıtıyor, o yemeği resmedelim", "bunun gibi sırıtanların hepsini düzelt": çiğ malzeme kolajları kalktı.
+  - Kullanıcı geri bildirimi (22 Aralık 15.34): "her resim birbirinden farklı olmalı", "yazıda ne yazıyorsa resmi onunla ilişkili olmalı". Hiçbir iki tarif aynı görseli ya da aynı ana fotoğrafı göstermiyor; menü kartında ve sayfasında üç tabağın altında öğünü ve fotoğraftaki yemeğin adı; yemek ekle şeridinde ad ile görsel aynı iki kalem ve baş yemekler ayrı. Testler: tests/menu-baglanti.test.mjs son üç test. Fotoğrafı bulunamayan "Zeytinyağlı kereviz" tarifi çıkarıldı.
+  - Özet görüntüler: docs/tasarim/onay/menu-tarif/*.jpg; tamamı (360 ve 412 px, iki tema) cekim/menu-tarif dalında. Testler: tarif-genisletme, menu-baglanti.
 - **KOORDİNATÖR TEFTİŞİ: on/1.15.0 f51c256, temiz kopya (6 Aralık 17:15).**
   - Birim 641/642 (düşen: android, .git yok).
   - Hamile taraması temiz.
@@ -2931,3 +2945,20 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Testler: tam takımda yalnız ana dalda da düşen 4 test düşüyor (C18 şablon işareti, günü planla, alışkanlık keşfi, P0-3).
 - Yayından önce: kullanıcı onayı. Mağazadan önce: diyetisyen/hekim okuması, gerçek telefonda hız ölçümü.
 - Onay görüntüleri: `docs/tasarim/onay/asistan-egitim/`.
+
+## Besin değeri denetimi (22 Aralık, dal `claude/besin-dogrulama`) (ONAY BEKLİYOR: ekran yazısı)
+
+- Rapor, sayılar, açık kalanlar: `docs/besin/BESIN_DENETIMI.md`. Ürün başına karar: `tools/veri/besin-denetim.json`, temel besin: `tools/veri/temel-denetim.json`.
+- **Birleştirirken:** `urun-manifest.json`, `js/paketli.js`, `js/urunDetay.js` elle birleştirilmez. Görsel dalının manifesti alınır, sonra `python3 tools/besin-duzelt.py && node tools/paketli-uret.mjs` koşulur.
+- Görünen değişiklik (onay): temel besinde kaynak satırı, yemek sayfasında "malzemelerinden hesaplandı, tahmini", paketli üründe "Bu değerler tahmini: …", "Tuz (yaklaşık)". Görüntüler `docs/tasarim/onay/besin-kaynak/` (412 ve 360, iki tema).
+- Menü ölçekleyici: düşük tuzlu takas (ayran yerine yoğurt) öğünü bütçenin üstüne çıkarırsa kilitsiz kalemler küçülür. calc.js'e dokunulmadı.
+- Mebran için: paketli kayıtta `th: 1` (tahmini) ve `st: 1` (tuz yaklaşık) var; cevap "değer ürünün etiketinden" demeden önce bunlara bakmalı (mebraUrun.js, başka iş).
+- Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
+
+
+## Ana ekran widget'ları yenilendi (22 Aralık, dal `claude/widget-yenile`) (ONAYLANDI: kullanıcı ilk görsele "Güzel" dedi, yazılar ve boylar düzelince 1.20.2'ye girmesini istedi)
+
+- Beş widget'ın içeriği ve görünümü yeni: Bugün, Öğünler, Su, Hedefe yol, Sıradaki adım. Tablo ve kurallar: `docs/tasarim/WIDGET.md` §2. Görüntüler: `docs/tasarim/onay/1202-widget/`.
+- Sınıf ve sağlayıcı adları aynı: eklenmiş widget'lar güncellemede yerinde kalır (öykünücüde main'deki sürümün üstüne kurularak denendi, Android 11 ve 14).
+- `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
+- Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.

@@ -7,7 +7,7 @@ import { sadelestir } from './bedenSohbet.js';
 import { gunEkle, gunOku, anahtar } from './store.js';
 import { gunHedefi, gunToplam, plan, suHedefi, kayitModu, proteinOnerisiKapali } from './calc.js';
 import { sayi, ondalikSabit } from './ui.js';
-import { tarifListesi, tarifBilgi, tarifDetayi, tercihOku, KACIN_GRUP } from './mebraTarif.js';
+import { tarifListesi, tarifBilgi, tarifDetayi, tercihOku, KACIN_GRUP, kacinGruplari } from './mebraTarif.js';
 import { tarifBul } from './tarifler.js';
 import { MENU_TABAN } from './mebraMenu.js';
 import { besinKalemleri, sayilariCevir } from './mebraKomut.js';
@@ -52,7 +52,7 @@ const sozler = (k) => { if (!sozOnbellek.has(k)) { const d = tarifDetayi(k); soz
 const tutar = (w, kok) => (kok.startsWith('=') ? w === kok.slice(1) : w.startsWith(kok));
 const icinde = (l, g) => (KOK[g] || []).some((kok) => l.some((w) => tutar(w, kok)));
 const uyar = (k, haric) => { const l = sozler(k); return !haric.some((g) => icinde(l, g)); };
-const adUyar = (ad, haric) => { const l = sadelestir(ad).split(' '); return !haric.some((g) => icinde(l, g)); };
+const adUyar = (ad, haric) => { const l = sadelestir(ad).split(' '); return ![...haric, ...kacinGruplari()].some((g) => icinde(l, g)); }; // kayıtlı ve bu sohbette söylenen kaçınılanlar yan yemekte de geçerli
 const PAHALI = /(somon|levrek|karides|dana|kuzu|kusba|biftek|bonfile|avokado|kinoa|badem|ceviz|hunkar|tas kebab|et sote|haslama et|kiyma|cilek)/;
 const turBul = (b) => { const l = b.ad_n; const m = b.mal_n; const v = (ks, x) => ks.some((q) => x.some((w) => tutar(w, q))); return v(['corba', 'ezogelin', 'tarhana'], l) ? 'corba' : v(KOK.balik, l) ? 'balik' : v(KOK.tavuk, [...l, ...m]) ? 'tavuk' : v(KOK.baklagil, l) ? 'baklagil' : v([...KOK.et, 'kofte'], [...l, ...m]) ? 'et' : 'sebze'; };
 let hepsi = null;

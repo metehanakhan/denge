@@ -1,0 +1,294 @@
+[
+ {
+  "tur": "g-islak-hamburger",
+  "ara": "ıslak hamburger (wet burger, Istanbul Taksim) sauce-soaked bun",
+  "adlar": [
+   "Islak hamburger"
+  ]
+ },
+ {
+  "tur": "pide-kasarli",
+  "ara": "Turkish pide with kasar cheese",
+  "adlar": [
+   "Pide (kaşarlı)"
+  ]
+ },
+ {
+  "tur": "kabak-tatlisi-az-sekerli",
+  "ara": "Turkish pumpkin dessert (kabak tatlısı) with walnuts",
+  "adlar": [
+   "Kabak tatlısı (az şekerli, cevizli)"
+  ]
+ },
+ {
+  "tur": "leblebi-mandalina",
+  "ara": "roasted chickpeas (leblebi) and tangerine",
+  "adlar": [
+   "Leblebi ve mandalina"
+  ],
+  "onceki": "Commons (leblebi) ve Pexels (roasted chickpeas, tangerine and nuts) arandÄ±; leblebi ile mandalinayÄ± birlikte gÃ¶steren lisanslÄ± fotoÄŸraf yok. YalnÄ±z leblebi iÃ§in yedek: pexels 20556452 (kasede l"
+ },
+ {
+  "tur": "karnabahar-nohut",
+  "ara": "roasted cauliflower and chickpeas",
+  "adlar": [
+   "Fırında karnabahar ve nohut"
+  ],
+  "onceki": "Pexels'te 'roasted cauliflower chickpeas' arandı; adaylar pide üstünde (6543754) ya da nohutsuz karnabahar tabağı (6465974)."
+ },
+ {
+  "tur": "e-menengic-kahvesi",
+  "ara": "menengic coffee terebinth",
+  "adlar": [
+   "Menengiç kahvesi (sütlü)"
+  ]
+ },
+ {
+  "tur": "e-limonlu-cay",
+  "ara": "turkish tea glass with lemon slice",
+  "adlar": [
+   "Çay (limonlu, şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-ihlamur",
+  "ara": "linden tea cup with linden flowers",
+  "adlar": [
+   "Ihlamur"
+  ]
+ },
+ {
+  "tur": "e-ekinezya-cayi",
+  "ara": "echinacea tea",
+  "adlar": [
+   "Ekinezya çayı"
+  ]
+ },
+ {
+  "tur": "e-kombucha",
+  "ara": "kombucha glass",
+  "adlar": [
+   "Kombucha"
+  ]
+ },
+ {
+  "tur": "e-visne-nektari",
+  "ara": "",
+  "adlar": [
+   "Vişne nektarı"
+  ]
+ },
+ {
+  "tur": "e-ekmek-arasi-kebap",
+  "ara": "kebab in half bread sandwich",
+  "adlar": [
+   "Adana ekmek arası (yarım ekmek)",
+   "Urfa ekmek arası (yarım ekmek)",
+   "Tavuk şiş ekmek arası (yarım ekmek)",
+   "Yarım ekmek tavuk döner"
+  ]
+ },
+ {
+  "tur": "e-club-sandvic",
+  "ara": "club sandwich",
+  "adlar": [
+   "Club sandviç",
+   "Caribou peynirli club sandviç"
+  ]
+ },
+ {
+  "tur": "e-baget-sandvic",
+  "ara": "baguette sandwich",
+  "adlar": [
+   "Starbucks hindi fümeli baget sandviç",
+   "Starbucks beyaz peynirli baget sandviç",
+   "Starbucks dana fümeli baget sandviç",
+   "Kahve Dünyası dana jambonlu baget sandviç",
+   "Kahve Dünyası mozzarellalı baget sandviç",
+   "Coffy köri soslu tavuklu baget"
+  ]
+ },
+ {
+  "tur": "e-tavuk-iskender",
+  "ara": "",
+  "adlar": [
+   "Tavuk iskender"
+  ]
+ },
+ {
+  "tur": "e-halep-isi-kebap",
+  "ara": "",
+  "adlar": [
+   "Halep işi kebap"
+  ]
+ },
+ {
+  "tur": "e-burrito",
+  "ara": "",
+  "adlar": [
+   "Burrito (tavuklu)"
+  ]
+ },
+ {
+  "tur": "e-pizza",
+  "ara": "",
+  "adlar": [
+   "Pizza (sebzeli)"
+  ]
+ },
+ {
+  "tur": "e-t-beyti-sarma",
+  "ara": "",
+  "adlar": [
+   "Beyti sarma (yoğurtlu, domates soslu)"
+  ]
+ },
+ {
+  "tur": "e-tavuk-sinitzel",
+  "ara": "",
+  "adlar": [
+   "Tavuk şinitzel"
+  ]
+ },
+ {
+  "tur": "e-tereyagli-tavuk",
+  "ara": "",
+  "adlar": [
+   "Tereyağlı tavuk (butter chicken)"
+  ]
+ },
+ {
+  "tur": "e-kalkan-tava",
+  "ara": "",
+  "adlar": [
+   "Kalkan tava"
+  ],
+  "onceki": "Commons Turbot dishes kategorisi ve Pexels (fried turbot, flatfish, flounder) tarandı; tabağı tam görünen kızarmış kalkan yok (Rodaballo a la plancha tabağı kesik, patatesli). Commons API o sırada hız"
+ },
+ {
+  "tur": "e-zeytinyagli-biber-dolma",
+  "ara": "",
+  "adlar": [
+   "Zeytinyağlı biber dolma (pirinçli)"
+  ]
+ },
+ {
+  "tur": "e-izmir-kofte",
+  "ara": "",
+  "adlar": [
+   "İzmir köfte (fırın, patatesli)"
+  ]
+ },
+ {
+  "tur": "e-tavuk-haslama",
+  "ara": "",
+  "adlar": [
+   "Tavuk haşlama (sebzeli)"
+  ]
+ },
+ {
+  "tur": "e-mantarli-tavuk",
+  "ara": "",
+  "adlar": [
+   "Mantarlı tavuk"
+  ]
+ },
+ {
+  "tur": "e-kremali-tavuklu-makarna",
+  "ara": "",
+  "adlar": [
+   "Kremalı tavuklu makarna"
+  ]
+ },
+ {
+  "tur": "e-mercimekli-bulgur-pilavi",
+  "ara": "",
+  "adlar": [
+   "Mercimekli bulgur pilavı"
+  ]
+ },
+ {
+  "tur": "e-saksuka",
+  "ara": "",
+  "adlar": [
+   "Şakşuka"
+  ]
+ },
+ {
+  "tur": "e-etli-pirasa",
+  "ara": "",
+  "adlar": [
+   "Etli pırasa"
+  ]
+ },
+ {
+  "tur": "e-kuzu-kapama",
+  "ara": "",
+  "adlar": [
+   "Kuzu kapama (marullu)"
+  ]
+ },
+ {
+  "tur": "e-t-domates-dolmasi",
+  "ara": "",
+  "adlar": [
+   "Domates dolması (etli)"
+  ]
+ },
+ {
+  "tur": "e-patates-corbasi",
+  "ara": "",
+  "adlar": [
+   "Patates çorbası"
+  ]
+ },
+ {
+  "tur": "e-ramen",
+  "ara": "",
+  "adlar": [
+   "Ramen"
+  ]
+ },
+ {
+  "tur": "e-kavurmali-yumurta",
+  "ara": "",
+  "adlar": [
+   "Kavurmalı yumurta"
+  ]
+ },
+ {
+  "tur": "e-hellim-peyniri",
+  "ara": "",
+  "adlar": [
+   "Hellim peyniri (ızgara)"
+  ]
+ },
+ {
+  "tur": "e-keci-peyniri",
+  "ara": "",
+  "adlar": [
+   "Keçi peyniri"
+  ]
+ },
+ {
+  "tur": "e-fistik-ezmeli-muzlu-ekmek",
+  "ara": "",
+  "adlar": [
+   "Fıstık ezmeli muzlu ekmek"
+  ]
+ },
+ {
+  "tur": "e-kol-boregi",
+  "ara": "",
+  "adlar": [
+   "Kol böreği (peynirli)"
+  ]
+ },
+ {
+  "tur": "e-paskalya-coregi",
+  "ara": "",
+  "adlar": [
+   "Paskalya çöreği"
+  ]
+ }
+]

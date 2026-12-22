@@ -50,7 +50,7 @@ Durum renkleri (`kocKarti` seviyeleri) grafik serisi olarak kullanılmaz.
 
 ## 5. Etkileşim (her grafikte aynı)
 
-- **Dokun / kaydır:** en yakın gün seçilir. İsabet alanı noktanın kendisi değil, o günün bütün sütunu (slot genişliği × grafik yüksekliği). Seçilende dikey kılavuz + balon; kartın ana değer bloğu o günü gösterir ("29 Kas Cmt", "1.890 kcal"); diğer noktalar %40'a solar. Parmak kalkınca 1,5 sn sonra eski hâline döner.
+- **Dokun / kaydır:** en yakın gün seçilir. İsabet alanı noktanın kendisi değil, o günün bütün sütunu (slot genişliği × grafik yüksekliği). Seçilende dikey kılavuz + balon; kartın ana değer bloğu o günü gösterir ("29 Kas Cmt", "1.890 kcal"); diğer noktalar %40'a solar. Parmak kalkınca 4 sn sonra eski hâline döner.
 - **Klavye:** grafik odaklanabilir (`tabindex=0`), ← → gün değiştirir, Esc bırakır.
 - **Ekran okuyucu:** SVG `role="img"` + özet `aria-label` ("Kilo, 45 günde 120,2'den 113,8 kg'a; beklenen aralıkta").
 - **Tablo görünümü:** her grafik kartının altında küçük "Değerler" bağlantısı → alt pencerede tarih / değer / durum tablosu.

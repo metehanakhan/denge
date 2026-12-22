@@ -1,5 +1,5 @@
 // 120/widget: ana ekran widget köprüsü (js/widgetKopru.js). Özet içeriği, su kuyruğunda çift sayım yok,
-// widget eylemleri → rota, web'de görünmezlik (ilk yüklemede yok, satır yalnız APK'da), yerli kaynakların tutarlılığı.
+// geri alma, kilo gizliliği, widget eylemleri → rota, web'de görünmezlik (ilk yüklemede yok, satır yalnız APK'da), yerli kaynakların tutarlılığı.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -56,6 +56,45 @@ test('özet: kalori, protein, su, adım, öğünler ve asistan; kilo varsayılan
   assert.equal(W.widgetOzeti(store.get()).kilo.son, 99.8);
 });
 
+test('kilo gizliliği: "yalnız yüzde"de kilo, hedef ve kalan widget dosyasına hiç yazılmaz; yol Araçlar çubuğuyla aynı hesap', () => {
+  kur({ tarti: [{ t: gunEkle(bugun, -20), kg: 104 }, { t: gunEkle(bugun, -3), kg: 100.2 }, { t: bugun, kg: 99.8 }] });
+  store.guncelle((s) => { s.profil.baslangicKilo = 104; });
+  const acik = W.widgetOzeti(store.get()).kilo;
+  assert.equal(acik.gizlilik, 'kalan');
+  assert.ok(acik.yol > 0 && acik.yol < 1);
+  assert.equal(acik.sonGun, 0);
+  store.guncelle((s) => { s.widget.kiloSade = true; });
+  const k = W.widgetOzeti(store.get()).kilo;
+  assert.equal(k.gizlilik, 'sade');
+  assert.equal(k.yol, acik.yol);
+  for (const a of ['hedef', 'kalan', 'son']) assert.equal(k[a], undefined, a);
+  assert.ok(k.noktalar.every((n) => Math.abs(n.tr) < 10 && Math.abs(n.kg ?? 0) < 10), 'noktalar yalnız fark');
+  assert.ok(k.haftalik == null || Math.abs(k.haftalik) <= 0.1, 'haftalık yalnız yön');
+  // Kayıt modunda (hamilelik, emzirme) hedef ve yüzde yok
+  const kayit = W.kiloVerisi(store.get(), bugun, { kayit: true });
+  assert.equal(kayit.yol, undefined);
+  assert.equal(kayit.hedefte, undefined);
+});
+
+test('son 7 gün: bugün sonda, yazılmamış gün 0; Ramazan saatleri yalnız Ramazan modunda', () => {
+  kur({ ogun: { ogle: [{ id: 'x', ad: 'Pilav', k: 400, p: 8, c: 70, f: 9 }] } });
+  const o = W.widgetOzeti(store.get());
+  assert.equal(o.hafta.length, 7);
+  assert.equal(o.hafta.at(-1).k, 400);
+  assert.equal(o.hafta[0].k, 0);
+  assert.ok(o.hafta.every((g) => g.h >= 1500 && g.g.length === 3));
+  assert.equal(o.ramazan, undefined);
+});
+
+test('su kuyruğu: widget\'taki "geri al" (eksi kayıt) sudan düşer, sıfırın altına inmez, Health Connect\'e yazılmaz', async () => {
+  kur({ su: 250 });
+  const hc = [];
+  const P = sahteEklenti([{ id: 'e1', t: 1, tarih: bugun, ml: 250 }, { id: 'e2', t: 2, tarih: bugun, ml: -250 }, { id: 'e3', t: 3, tarih: bugun, ml: -500 }]);
+  assert.equal(await W.kuyruguIsle(P, { hcYaz: (ml) => hc.push(ml), sil: () => {} }), 3);
+  assert.equal(store.get().gunler[bugun].su, 0);
+  assert.deepEqual(hc, [250]);
+});
+
 test('özet: kurulum bitmemişse yalnız kurulum bayrağı; tartı yoksa boş nokta listesi; 14 günden eski tartı "eski"', () => {
   kur();
   store.guncelle((s) => { s.profil.kurulum = false; });
@@ -107,6 +146,7 @@ test('widget eylemleri: öğün o öğünün ekleme ekranı, Mebran sohbeti, tar
   assert.deepEqual(W.eylemRotasi({ eylem: 'ogun', deger: 'gece' }), { tur: 'git', rota: '#/ogunler' });
   assert.deepEqual(W.eylemRotasi({ eylem: 'mebran', deger: 'Akşama ne yesem?' }), { tur: 'mebran', soru: 'Akşama ne yesem?' });
   assert.deepEqual(W.eylemRotasi({ eylem: 'mebran', deger: '' }), { tur: 'mebran', soru: '' });
+  assert.deepEqual(W.eylemRotasi({ eylem: 'barkod' }), { tur: 'barkod' });
   assert.equal(W.eylemRotasi({ eylem: 'tarti' }).rota, '#/bugun?tarti=1');
   assert.equal(W.eylemRotasi({ eylem: 'kilo' }).rota, '#/ilerleme?sekme=kilo');
   assert.equal(W.eylemRotasi({ eylem: 'bugun' }).rota, '#/bugun');
@@ -146,6 +186,20 @@ test('yerli kaynaklar: Java kimlikleri ve metinler yerleşimlerde ve metin dosya
   for (const [, id] of kod.matchAll(/(?<!android\.)R\.id\.(\w+)/g)) assert.ok(yerlesim.includes(`@+id/${id}"`), `R.id.${id} yerleşimde yok`);
   for (const [, ad] of kod.matchAll(/R\.string\.(\w+)/g)) assert.ok(metin.includes(`name="${ad}"`), `R.string.${ad} yok`);
   for (const [, ad] of kod.matchAll(/R\.layout\.(\w+)/g)) assert.ok(readdirSync(join(res, 'layout')).includes(`${ad}.xml`), `R.layout.${ad} yok`);
+  // Çizim, renk ve yazı tipi adları da tanımlı; hiçbir kaynak boşta kalmaz
+  const cizim = readdirSync(join(res, 'drawable')).map((f) => f.replace('.xml', ''));
+  const renk = readFileSync(join(res, 'values', 'wg_renkler.xml'), 'utf8');
+  const xmller = [yerlesim, ...['drawable', 'xml'].flatMap((d) => readdirSync(join(res, d)).map((f) => readFileSync(join(res, d, f), 'utf8')))].join('\n');
+  const png = readdirSync(join(res, 'drawable-nodpi')).map((f) => f.replace('.png', ''));
+  for (const [, ad] of (kod + xmller).matchAll(/(?:R\.drawable\.|@drawable\/)(\w+)/g)) assert.ok(cizim.includes(ad) || png.includes(ad), `drawable ${ad} yok`);
+  for (const [, ad] of (kod + xmller).matchAll(/(?:R\.color\.|@color\/)(\w+)/g)) assert.ok(renk.includes(`name="${ad}"`), `renk ${ad} yok`);
+  for (const [, ad] of kod.matchAll(/R\.font\.(\w+)/g)) assert.ok(readdirSync(join(res, 'font')).includes(`${ad}.ttf`), `yazı tipi ${ad} yok`);
+  for (const ad of cizim) assert.ok(new RegExp(`(R\\.drawable\\.|@drawable/)${ad}\\b`).test(kod + xmller), `drawable ${ad} kullanılmıyor`);
+  // Gece ve gündüz renkleri aynı adları taşır
+  const adlar = (f) => [...readFileSync(join(res, f, 'wg_renkler.xml'), 'utf8').matchAll(/name="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(adlar('values'), adlar('values-night'));
+  // Ana ekrana eklenmiş widget'lar sınıf adıyla tanınır: bu beş ad değişmez
+  for (const ad of ['OzetWidget', 'HizliEkleWidget', 'SuWidget', 'KiloWidget', 'MebranWidget']) assert.ok(readdirSync(java).includes(`${ad}.java`), ad);
   for (const f of readdirSync(java)) assert.match(readFileSync(join(java, f), 'utf8'), /^package io\.github\.denge\.saglik;/, f);
   // Hızlı ekle saatleri uygulamanınkiyle aynı: js/yemekSec.js ogunTahmin, js/store.js OGUNLER saatlerini kullanır (1.20: akşam 17–23)
   const st = oku('js/store.js');

@@ -719,3 +719,22 @@ ekran ve tur, çıkmaz yok, güvenlik önce, derlem); derlem `tests/veri/mebra-1
 
 ## 22. Eğitilmiş anlama ve kaynaklı bilgi (dal `claude/asistan-egitim`, ONAY BEKLİYOR)
 Mebran'ın önüne küçük eğitilmiş bir anlama modeli, 436 yeni kaynaklı konu, geniş komut tanıma ve ayrı güvenlik katmanı kondu. Model yoksa bu belgedeki motor aynen çalışır. Yöntem, ölçüm, sınırlar ve eğitim adımları: [ASISTAN_EGITIM.md](ASISTAN_EGITIM.md). Uygulamanın elle yapılan bütün işleri sohbetten yönetilir: `js/mebraYonet.js`, liste ve kurallar ASISTAN_EGITIM.md §5.
+
+## 23. Mutfak: ürün, tarif, menü ve yenilikler (dal `claude/mebran-urun-tarif`, ONAY BEKLİYOR)
+Tek dosya: `js/mebraMutfak.js`; tek bağlantı noktası `js/mebraDiyalog.js` `karar()`. Güvenlik işareti olan cümlede çağrılmaz.
+
+**Kural:** hiçbir ürün, tarif ya da menü modelde ezberde değildir. Her soru o anki veriden aranır (`foods.js`, `paketli.js`, `tarifler.js`, `yemekTarifleri.js`, `menuler.js`, `surumNotlari.js`). Yeni kayıt eğitim istemez.
+
+| Konu | Örnek | Cevap |
+|---|---|---|
+| Ürün | "Çokonat kaç kalori", "proteini ne kadar", "100 gramı", "kaynağı ne" | Kayıttaki değer, porsiyonlar, kaynak. Tahmini değer "tahmini" diye yazılır; kayıtta olmayan değer ya da ürün uydurulmaz. |
+| Tarif | "mercimek çorbası nasıl yapılır", "4 kişilik", "başla", "sıradaki", "bir önceki", "soğan yok", "ekle" | Ölçüler kişi sayısına göre çarpılır; öğüne ekleme onay kartıyla. |
+| Eldeki malzeme | "evde yumurta domates var", "biber de var", "biber yok", "4 kişiyiz" | En çok üç tarif, eksik malzemesiyle; kalan kaloriye sığanlar önce. |
+| Alerji | "yer fıstığı alerjim var, ne pişireyim" | O alerjen bütün öneri yollarından çıkar; sohbet boyunca hatırlanır, istenirse onayla kalıcı yazılır. |
+| Menü | "hangi menüler var", "Ege sofrası menüsünde ne var" | Kişinin hedefine ölçekli; güne ekleme onayla. |
+| Yenilik | "Yenilikler neler" | Son sürümün notları. |
+
+Güvenlik denetimi: 3.834 sağlık cümlesi eski ve yeni kodda karşılaştırıldı; tek başına, tarif sürerken ve malzeme listesi açıkken acil ve kriz uyarılarından kaybolan yok. Deneme araçları: `tools/asistan-egitim/sor.mjs` (komut satırı), `tools/asistan-egitim/sohbet-ekran.mjs` (gerçek ekran). Test: `tests/mebra-mutfak.test.mjs` (6.826 besin, bütün tarifler ve menüler adıyla sorulur; araya konan yeni kayıt tanınmalıdır).
+
+Bilinen eksikler: kaşık ölçüsü kayıtlı olmayan üründe gram sorulur; Big Mac gibi zincir ürünlerinin bir bölümü katalogda yoktur; keto gibi beslenme biçimleri tarif seçerken ayrı süzülmez.
+

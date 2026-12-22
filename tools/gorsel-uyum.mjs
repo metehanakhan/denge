@@ -66,6 +66,8 @@ export const KURAL = {
   'ton-balikli-salata': /./, trilece: /./, waffle: /meyveli|mado/, 'yesil-mercimek-cig': /./, 'yesil-mercimek-yemegi': /./,
   'yogurt-tam-yagli': yok('elma|tarcin|bal|ceviz'), 'yulaf-lapasi': yok('muz|ceviz'), 'yulaf-muzlu-cevizli': /muz/, 'yulafli-kahvalti-kasesi': yok('cilek'), 'zeytinyagli-pirasa': yok('kabak'),
 };
+// 1.20.2 gözle denetim (19 Aralık, paftalar): yeni temsilî görseller adla uyuyor; metin aday diyor çünkü alt metinde dondurma, şanti, sos gibi süs geçiyor.
+for (const d of ['mocha-kremali', 'dondurma-kulah-top', 'dondurmali-brownie', 'dondurmali-sufle', 'banana-split', 'uc-sutlu-pasta', 'cheesecake-cilekli', 'cheesecake-frambuazli', 'arabica-visneli-brownie']) KURAL[d] = /./;
 export const YERINE = { cheesecake: [[/san sebastian/, 'san-sebastian']], 'yulaf-lapasi': [[/muz/, 'yulaf-muzlu-cevizli']] };
 export function karar(s) {
   if (!s.sebep.length) return { durum: 'uyumlu' };

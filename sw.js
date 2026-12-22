@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Ev kuvvet programının hareket görselleri (img/hareket/) de öyle.
-const SURUM = 'denge-v1.20.1';
+const SURUM = 'denge-v1.20.2';
 const DOSYALAR = [
   './',
   './index.html',
@@ -65,6 +65,7 @@ const DOSYALAR = [
   './js/adimTani.js',
   './js/hikaye.js',
   './js/hikayeler.js',
+  './js/hizKart.js',
   './js/hikayeCizim.js',
   './js/yonlendir.js',
   './js/ayristir.js',
@@ -81,6 +82,10 @@ const DOSYALAR = [
   './img/manken/manken.json',
   './js/tarifler.js',
   './js/dersler.js',
+  './js/alerjen.js',
+  './js/tariflerEk.js',
+  './js/menulerEk.js',
+  './js/menuEkran.js',
   './js/disarida.js',
   './js/takas.js',
   './js/koc.js',
@@ -108,6 +113,7 @@ const DOSYALAR = [
   './js/mebranGiris.js',
   './js/ilerlemeSekme.js',
   './js/ilerlemeGrafik.js',
+  './js/kayitTakvim.js',
   './js/mebraAnlar.js',
   './js/mebraEkran.js',
   './js/mebraTur.js',
@@ -134,7 +140,7 @@ const DOSYALAR = [
   './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
   './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
-  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraBanka.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
+  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraBanka.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -146,13 +152,16 @@ const DOSYALAR = [
   './js/fotoEkran.js',
   './privacypolicy.html',
   './js/sayfalar.js',
+  './js/yedekSifre.js', // 1.20.2: parolalı yedek
   './js/yemekSec.js',
   './js/katalogEkran.js',
   './js/ambalaj.js',
   './js/katalogAgac.js',
   './js/urunIcerik.js',
   './js/urunDetay.js',
+  './js/besinKaynak.js',
   './js/katkiSozlugu.js',
+  './js/fotoKaynak.js',
   './js/yemekGorsel.js',
   './js/yemekTarifleri.js',
   './js/besinAyrinti.js',
@@ -174,6 +183,8 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
+      // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
+      .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -197,8 +208,8 @@ self.addEventListener('fetch', (e) => {
       : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
     return;
   }
-  // 17 Aralık: markalı ürün fotoğrafları (img/urun/, 160 px, ~6 KB) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
-  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/kategori/')) {
+  // Paketli ürünlerin ortak tür görselleri (img/urun/tur/) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
+  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);

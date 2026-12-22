@@ -1,0 +1,293 @@
+[
+ {
+  "tur": "g-kiymali-patates",
+  "ara": "Turkish potato stew with minced meat in tomato sauce (kıymalı patates yemeği), no peas",
+  "adlar": [
+   "Patates yemeği (kıymalı)"
+  ]
+ },
+ {
+  "tur": "simit-tost",
+  "ara": "toasted simit sandwich with cheese",
+  "adlar": [
+   "Kaşarlı simit tost"
+  ]
+ },
+ {
+  "tur": "elmali-yogurt",
+  "ara": "yogurt with apple and cinnamon",
+  "adlar": [
+   "Tarçınlı elmalı yoğurt"
+  ]
+ },
+ {
+  "tur": "sebzeli-omlet",
+  "ara": "spinach mushroom omelette",
+  "adlar": [
+   "Ispanaklı mantarlı omlet"
+  ]
+ },
+ {
+  "tur": "yumurta-salatalik",
+  "ara": "boiled eggs with cucumber slices",
+  "adlar": [
+   "Haşlanmış yumurta ve salatalık"
+  ]
+ },
+ {
+  "tur": "suzme-cevizli",
+  "ara": "strained yogurt with honey and walnuts",
+  "adlar": [
+   "Ballı cevizli süzme yoğurt"
+  ],
+  "onceki": "Commons 'Greek yoghurt with honey.jpg' bakıldı (ceviz yok, kâşık var); Pexels'te ballı cevizli süzme yoğurt yok, meyveli kâseler var."
+ },
+ {
+  "tur": "e-kahve-kremasi",
+  "ara": "coffee creamer powder",
+  "adlar": [
+   "Kahve kreması (toz)"
+  ]
+ },
+ {
+  "tur": "e-yesil-cay",
+  "ara": "green tea cup",
+  "adlar": [
+   "Yeşil çay",
+   "Yeşil çay (1 tatlı kaşığı ballı)"
+  ]
+ },
+ {
+  "tur": "e-rezene-cayi",
+  "ara": "fennel tea",
+  "adlar": [
+   "Rezene çayı"
+  ]
+ },
+ {
+  "tur": "e-meyve-cayi",
+  "ara": "fruit tea cup red",
+  "adlar": [
+   "Kış çayı (bitki ve meyve karışımı, şekersiz)",
+   "Meyve çayı (poşet, şekersiz)"
+  ]
+ },
+ {
+  "tur": "e-t-frappe-mocha",
+  "ara": "",
+  "adlar": [
+   "Mocha frappuccino (krem şantili)"
+  ]
+ },
+ {
+  "tur": "e-urfa-porsiyon",
+  "ara": "urfa kebab plate",
+  "adlar": [
+   "Urfa kebap",
+   "Urfa kebap porsiyon (lavaş, köz)",
+   "Urfa kebap porsiyon (pilavlı)"
+  ]
+ },
+ {
+  "tur": "e-kumru",
+  "ara": "kumru sandwich izmir",
+  "adlar": [
+   "Kumru"
+  ]
+ },
+ {
+  "tur": "e-tavuklu-sandvic",
+  "ara": "chicken sandwich",
+  "adlar": [
+   "Starbucks tavuklu sandviç",
+   "Gloria Jean's tavuklu sandviç",
+   "Caribou tavuklu sandviç",
+   "Espressolab tavuklu sandviç",
+   "Starbucks tavuklu ve mantarlı sandviç",
+   "Starbucks ızgara tavuklu pesto soslu sandviç"
+  ]
+ },
+ {
+  "tur": "e-roast-beef-sandvic",
+  "ara": "roast beef sandwich",
+  "adlar": [
+   "Caribou roast beef sandviç"
+  ]
+ },
+ {
+  "tur": "e-karisik-kebap-tabagi",
+  "ara": "",
+  "adlar": [
+   "Karışık kebap tabağı"
+  ]
+ },
+ {
+  "tur": "e-tavuklu-noodle",
+  "ara": "",
+  "adlar": [
+   "Tavuklu noodle"
+  ]
+ },
+ {
+  "tur": "e-falafel",
+  "ara": "",
+  "adlar": [
+   "Falafel"
+  ]
+ },
+ {
+  "tur": "e-midye-tava",
+  "ara": "",
+  "adlar": [
+   "Midye tava"
+  ]
+ },
+ {
+  "tur": "e-kuzu-incik",
+  "ara": "",
+  "adlar": [
+   "Kuzu incik (fırın)"
+  ]
+ },
+ {
+  "tur": "e-kori-soslu-tavuk",
+  "ara": "",
+  "adlar": [
+   "Köri soslu tavuk"
+  ]
+ },
+ {
+  "tur": "e-barbun-tava",
+  "ara": "",
+  "adlar": [
+   "Barbun tava"
+  ]
+ },
+ {
+  "tur": "e-kabak-dolmasi",
+  "ara": "",
+  "adlar": [
+   "Kabak dolması (etli)"
+  ]
+ },
+ {
+  "tur": "e-zeytinyagli-bamya",
+  "ara": "",
+  "adlar": [
+   "Zeytinyağlı bamya"
+  ]
+ },
+ {
+  "tur": "e-hasanpasa-kofte",
+  "ara": "",
+  "adlar": [
+   "Hasanpaşa köfte"
+  ]
+ },
+ {
+  "tur": "e-etli-guvec",
+  "ara": "",
+  "adlar": [
+   "Etli güveç (sebzeli)"
+  ]
+ },
+ {
+  "tur": "e-kiymali-makarna",
+  "ara": "",
+  "adlar": [
+   "Kıymalı makarna (bolonez)"
+  ]
+ },
+ {
+  "tur": "e-ic-pilav",
+  "ara": "",
+  "adlar": [
+   "İç pilav"
+  ]
+ },
+ {
+  "tur": "e-hamsili-pilav",
+  "ara": "",
+  "adlar": [
+   "Hamsili pilav"
+  ]
+ },
+ {
+  "tur": "e-zeytinyagli-barbunya",
+  "ara": "",
+  "adlar": [
+   "Zeytinyağlı barbunya"
+  ]
+ },
+ {
+  "tur": "e-brokoli-yemegi",
+  "ara": "",
+  "adlar": [
+   "Brokoli yemeği"
+  ]
+ },
+ {
+  "tur": "e-testi-kebabi",
+  "ara": "",
+  "adlar": [
+   "Testi kebabı"
+  ]
+ },
+ {
+  "tur": "e-kremali-tavuk-corbasi",
+  "ara": "",
+  "adlar": [
+   "Kremalı tavuk çorbası"
+  ]
+ },
+ {
+  "tur": "e-misir-corbasi",
+  "ara": "",
+  "adlar": [
+   "Mısır çorbası (sütlü)"
+  ]
+ },
+ {
+  "tur": "e-peynirli-menemen",
+  "ara": "",
+  "adlar": [
+   "Peynirli menemen"
+  ]
+ },
+ {
+  "tur": "e-yumurtali-ekmek",
+  "ara": "",
+  "adlar": [
+   "Yumurtalı ekmek (tavada)",
+   "Yumurtalı ekmek (french toast)"
+  ]
+ },
+ {
+  "tur": "e-ezine-peyniri",
+  "ara": "",
+  "adlar": [
+   "Ezine peyniri"
+  ]
+ },
+ {
+  "tur": "e-cheddar-peyniri",
+  "ara": "",
+  "adlar": [
+   "Cheddar peyniri"
+  ]
+ },
+ {
+  "tur": "e-chia-puding",
+  "ara": "",
+  "adlar": [
+   "Chia puding (sütlü)"
+  ]
+ },
+ {
+  "tur": "e-talas-boregi",
+  "ara": "",
+  "adlar": [
+   "Talaş böreği"
+  ]
+ }
+]
