@@ -810,7 +810,7 @@ class ArkaBacakGerme:
     def caba(s, t): return .3 + .5 * egri(t, (.2, 0), (1.8, 1), (4.2, 1), (5.4, 0))
     def poz(s, t):
         i = s.i; S = egri(t, (.2, 0), (1.8, 1), (4.2, 1), (5.4, 0)); g = lerp(4, 33, S) + math.sin(2 * math.pi * t / 2.8) * .6 * S; hz = .505; hy = s.hy; ot = hy - math.sqrt(max(.01, (i.bacak * .985) ** 2 - (hz - .085) ** 2))
-        diz = lambda sx: V((sx * -1 * 0 + sx * .11 * 1.0, 0, 0)); w = lambda sx: V((-.13 if sx < 0 else lerp(.10, -.055, S), lerp(hy - .24, hy - .34, S), hz + .105))
+        diz = lambda sx: V((sx * -1 * 0 + sx * .11 * 1.0, 0, 0)); w = lambda sx: V((-.13 if sx < 0 else lerp(.10, -.055, S), lerp(hy - .24, hy - .34, S), hz + (.105 if i.cins == 'k' else .09)))
         return {'kalca': (hy, hz), 'govde': [g * .9, g, g * 1.02, g * 1.02, g * .8, g * .5], 'ayak': {'L': {'y': ot, 'z': .085, 'egim': -26, 'diz': (-.3, 1), 'acik': .03}, 'R': {'y': s.y - .06}}, 'kol': {q: {'hedef': w(1 if q == 'L' else -1), 'dirsek': (.8, .5, -.3), 'el': ((-.2, -1, -.05), (0, 0, -1)), 'kavra': 10} for q in 'LR'}}
 
 
