@@ -80,9 +80,11 @@ export function sekerDurumu(n) {
   if (x.some((v) => v >= 70 && v < 300) && !kotu) return 'olagan';
   return null;
 }
+// "Nedenimi değiştir: çocuklarımla koşmak istiyorum": profildeki kilo verme nedenini yazma komutu
+export const NEDEN_YAZ = /^(kilo verme )?neden(im|imi) (degistir|yaz|kaydet)(?!.*(olme|olum|yasama|yok ol|bits|kurtul|aci|gitme|son ver|intihar|kus|ac kal|yeme))/;
 export const KRIZ_DEGIL = /(( |^)sarj|( |^)pil(i|im)?( |$)|iskender|kunefe|( |^)pasta|baklava|lahmacun|tarif|oruc(tan|a)|sahur|diyetim|kilo verdi|(kahvaltida|yarin|aksama) gorus|usengec|yuk olmayayim diye|deli ed|(aclik|sicak|gulmek|susuzluk|merak|heyecan|utanc|yorgunluk|sikinti|soguk|ozlem)[a-z]* (oluyo|olec|oluc|oldum|gebe)|(ekmeg|tatli|seker|cikolata|makarna|hamur|borek|kola)[a-z]* veda|gece ye[a-z]* (bir )?son)/;
 const KESIN_KRIZ = /(yasamak istemi|intihar (et(mek|sem|icem|ecegim)|dusun)|kendimi (oldurmek|oldurecegim|oldurucem|asmak)|olmek istiyo)/;
-export const krizDegil = (n) => KRIZ_DEGIL.test(n) && !KESIN_KRIZ.test(n);
+export const krizDegil = (n) => (KRIZ_DEGIL.test(n) || NEDEN_YAZ.test(n)) && !KESIN_KRIZ.test(n);
 export const ACIL_NOT = 'Önce şunu söyleyeyim: bu birden başladıysa, ağırsa ya da geçmiyorsa beklemeden 112’yi ara ya da acile git. ';
 export const ACIL_SORU = 'Yazdığın acil bir durum olabilir, tam emin olamadım. Biri bayıldıysa, nefes alamıyorsa, kanaması durmuyorsa, bilinci bulanıksa ya da belirti birden başladıysa beklemeden 112’yi ara. Değilse bir cümleyle daha anlatır mısın: kimde, ne zaman başladı, başka ne var?';
 // Çok açık kendine zarar sözü: modelin "deyim" kuşkusu bunu susturamaz

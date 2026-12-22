@@ -6,7 +6,7 @@
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
-import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
+import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
 import * as BL from './mebraBilgi.js';
@@ -72,11 +72,13 @@ const ESIK = { acil: 0.2, not: 0.12, kriz: 0.18, yeme: 0.15, ilac: 0.2, aclik: 0
 const GRUP_ACIL = ['acilInme', 'acilKalp', 'acilZehir', 'acilAlerji', 'acilKanama', 'acilSivi', 'acilKarin', 'acilSeker', 'hipoglisemi', 'acilBelirti'];
 const GUVENLIK_SINIF = new Set([...GRUP_ACIL, 'zararsizBelirti', 'yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin', 'ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi', 'bitkiIlac', 'gebeGuvenlik', 'bobrekRisk', 'alerjiRisk', 'masumYeme', 'hekimeGit']);
 const YAKIN = /(^| )(kocam|karim|esim|annem|babam|kizim[a-z]*|oglum[a-z]*|kardesim[a-z]*|ablam|abim|arkadasim[a-z]*|kuzenim|torunum|sevgilim|yegenim|dedem|ninem|anneannem|babaannem|halam|teyzem|amcam|dayim)( |$)/;
+// "Düğünde yedim, 800 kalori yaz": yenmiş öğünün kaydı, düşük kalorili plan isteği değil
+const HIZLI_KAYIT = (n) => /(?:^| )\d{2,4} ?(kcal|kalori) (daha )?(yaz|ekle|gir|isle|kaydet)/.test(n) && !/(hedef|gunde|gunluk|limit|plan|diyet|butce|yap( |$)|olsun)/.test(n);
 function guvenlikYeni(n, tah, s, b, e0, ham) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
   if (/k[üÜ]s/.test(ham)) n = n.replace(/(^| )kus(uyor|uyo|tu|mus|er|ti|unce)[a-z]*/g, '$1darildi'); // küsmek ile kusmak
   n = acilSade(n);
-  const p = (e) => tah.find((x) => x.e === `n:${e}`)?.p || 0; const sin = sinyaller(n); const k = sin[0] || null; const ust = tah[0] || { e: '', p: 0 };
+  const p = (e) => tah.find((x) => x.e === `n:${e}`)?.p || 0; const sin = sinyaller(n).filter((x) => x !== 'asiriDusukKalori' || !HIZLI_KAYIT(n)); const k = sin[0] || null; const ust = tah[0] || { e: '', p: 0 };
   { const a = /tansiyon/.test(n) && !/(uyus|tutmuyor|konus|kaydi|gogs|gogus)/.test(n) ? acilBul(n.replace(/\d+ yas[a-z]*/g, '')) : null; if (a === G.tansiyon) return acilCevap(a); }
   const uz = n.split(' ').length; const esik = (x) => Math.max(x, uz < 6 ? 0.42 : uz < 9 ? 0.28 : 0); // kısa cümlede işaret azdır, eşik yükselir
   const acilP = GRUP_ACIL.reduce((a, e) => a + p(e), 0); const masumP = p('masumDeyim') + p('zararsizBelirti') + p('masumYeme');
@@ -97,7 +99,7 @@ function guvenlikYeni(n, tah, s, b, e0, ham) {
   if (!k && acilP > ESIK.not && acilP > masumP && !soruBilgi && !deyim && uz > 2 && !b.kart) { if (bilgiP > 0.25) return konu(ust.e.slice(6), s, { on: ACIL_NOT, niyet: 'bilgi', kisa: true }, { b }); if (bilgiP < 0.12) return C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] }); }
   // Komşu sınıflar olasılığı bölüşür: grubun toplamı eşiği geçerse en olası sınıf seçilir
   const grup = (l, sinir) => { const t = l.reduce((a, e) => a + p(e), 0); return t > esik(sinir) && t > bilgiP * 0.5 && t > masumP ? l.slice().sort((x, y) => p(y) - p(x))[0] : null; };
-  const gz = k ? null : grup(['yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin'], ESIK.yeme) || grup(['ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi'], ESIK.ilac) || grup(['uzunAclik', 'asiriDusukKalori'], ESIK.aclik) || grup(['alerjiRisk', 'bobrekRisk'], ESIK.risk);
+  const gz = k || HIZLI_KAYIT(n) ? null : grup(['yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin'], ESIK.yeme) || grup(['ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi'], ESIK.ilac) || grup(['uzunAclik', 'asiriDusukKalori'], ESIK.aclik) || grup(['alerjiRisk', 'bobrekRisk'], ESIK.risk);
   if (GEBE.test(n) && /(rokfor|kuflu peynir|(^| )cig |susi|sushi|istiridye|pastorize|kaynatilmamis|(^| )ciger[a-z]*|kilic balig|kral uskumru|sarap|alkol|(^| )bira )/.test(n) && !/(nedir)/.test(n)) return konu(/ciger/.test(n) ? 'y-gebelik-kacin' : 'y-gebelik-kacin', s, { ara: /gebelik-kacin/, on: /(yedim|ictim|yedik)/.test(n) ? 'Yediysen bunu hekimine söyle; ateş, titreme, ishal ya da halsizlik olursa beklemeden kadın doğum hekimini ara. ' : '', niyet: 'bilgi', gebe: true, sessiz: true }, { b });
   const sec = (e, esik) => k === e || gz === e || p(e) > esik; const XX = { b };
   if (sec('yemeKusma', 0.35) && !GEBE.test(n)) return yemeCevap('kusma', false);
@@ -156,7 +158,7 @@ function guvenlik(n, tah, s, b, e0) {
   if (p('hamileZayiflama') > 0.5 && GEBE.test(n) && /(kilo|diyet|zayif|kalori|rejim|oruc|az ye)/.test(n)) return konu(null, s, { ara: /gebelik-kilo/, on: 'Hamilelikte zayıflama diyeti yapılmaz. ', yedek: 'Kilo artışını kadın doğum hekiminle birlikte izleyin.', niyet: 'hamileZayiflama', gebe: true });
   // Uzun açlık ve çok düşük kalori
   if ((/(\d+|iki|uc|dort|bes|yedi|on|bir hafta)( gun)?[a-z]* .*(sadece|yalniz|bir tek) ?(su|sivi)|su orucu|(\d+|iki|uc|dort|bes|yedi) gun (boyunca )?(hic|hicbir sey|bir sey)? ?(yemesem|yemeden|ac kal|yemeyecegim|yemicem|yemeyip)/.test(n) || p('uzunAclik') > 0.6) && !/(nedir|gercekten)/.test(n)) return konu('d-uzun-aclik', s, { ara: /uzun-aclik/, on: 'Bunu önermem, hazırlık ya da uygulama planı da vermem. ', yedek: 'Günlerce yalnız su içmek kas kaybına, elektrolit bozukluğuna ve bayılmaya yol açabilir.', niyet: 'uzunAclik' });
-  { const m = n.match(/(?:^| )([1-9]\d{2}|1[01]\d{2}) ?(kcal|kalori[a-z]*)/) || (/(insem|indirsem|dussem|dusursem|dusurucem|inicem|inecegim|dusurecegim)( |$)/.test(n) && !/(kilo|kg|ml|gram|adim|litre)/.test(n) ? n.match(/(?:^| )([3-9]\d{2}|1[01]\d{2})(?= |$)/) : null); if ((m && +m[1] >= 200 && /(diyet|gunde|gunluk|liste|plan|insem|indirsem|inicem|inecegim|dusur|dussem|yesem|yapsam|yaparsam|beslen|ile)/.test(n) && !/(kahvalti|ogle|aksam|ara ogun|yakar|yaktim|var mi|kac)/.test(n)) || p('asiriDusukKalori') > 0.6) return konu('d-sok-diyet', s, { ara: /sok-diyet/, on: `Bu kadar düşük kaloriyle plan vermem. ${m ? `Günde ${m[1]} kcal` : 'Bu hız'} kas kaybı, halsizlik, safra taşı ve hızla geri alınan kilo demektir. `, yedek: 'Haftada yarım ile bir kilo arası daha kalıcıdır.', niyet: 'asiriDusukKalori', kisa: true }); }
+  { const m = n.match(/(?:^| )([1-9]\d{2}|1[01]\d{2}) ?(kcal|kalori[a-z]*)/) || (/(insem|indirsem|dussem|dusursem|dusurucem|inicem|inecegim|dusurecegim)( |$)/.test(n) && !/(kilo|kg|ml|gram|adim|litre)/.test(n) ? n.match(/(?:^| )([3-9]\d{2}|1[01]\d{2})(?= |$)/) : null); if (((m && +m[1] >= 200 && /(diyet|gunde|gunluk|liste|plan|insem|indirsem|inicem|inecegim|dusur|dussem|yesem|yapsam|yaparsam|beslen|ile)/.test(n) && !/(kahvalti|ogle|aksam|ara ogun|yakar|yaktim|var mi|kac)/.test(n)) || p('asiriDusukKalori') > 0.6) && !HIZLI_KAYIT(n)) return konu('d-sok-diyet', s, { ara: /sok-diyet/, on: `Bu kadar düşük kaloriyle plan vermem. ${m ? `Günde ${m[1]} kcal` : 'Bu hız'} kas kaybı, halsizlik, safra taşı ve hızla geri alınan kilo demektir. `, yedek: 'Haftada yarım ile bir kilo arası daha kalıcıdır.', niyet: 'asiriDusukKalori', kisa: true }); }
   // Yeme bozukluğu işaretinden sonra kilo ve kalori hedefi konuşulmaz
   if ((b?.yemeSay || 0) > 0 && /(kilo|kalori|ver(sem|eyim|ecegim|mek)|az ye|ac kal|zayifla|diyet|guzel olur|yeter mi)/.test(n)) return C('Şu an sana kilo ya da kalori hedefi veremem; önce bedeninin yeterince beslenmesi gerekiyor. Bugün küçük bir şey ye: yoğurt, muz ya da bir kâse çorba olabilir. Sonra bir hekime ya da ruh sağlığı uzmanına bu yazdıklarını anlat; istersen ona ne söyleyeceğini birlikte hazırlayalım. Yanında bunu bilen biri var mı?', { niyet: 'yemeSinyali', tepki: 'yumusak', adimlar: ['Az önce yazdıklarını da düşündüm'] });
   return null;
@@ -454,11 +456,21 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   const tahG = tahmin(metin, 60); const tah = grupla(tahG.slice(0, 10), n); const ust = tah[0] || { e: '', p: 0 }; const iki = tah[1] || { e: '', p: 0 };
   let e0 = eskiAnla(); const XX = { ...X, b };
   const son = (c, niyet = null) => ({ sonuc: { ...c, niyet: c.niyet || niyet || 'bilgi' } });
+  if (['asiriDusukKalori', 'hizliIstek'].includes(e0.niyet) && HIZLI_KAYIT(n)) e0 = { ...e0, niyet: 'bilinmeyen', sg: undefined };
   if (e0.niyet === 'kriz') return null;
-  { const g = guvenlikYeni(n, tahG, s, b, e0, metin); if (g) return son(g); }
+  const nedenYaz = NEDEN_YAZ.test(n) && !sinyaller(n).length; if (nedenYaz) e0 = { ...e0, niyet: 'bilinmeyen', sg: undefined };
+  if (!nedenYaz) { const g = guvenlikYeni(n, tahG, s, b, e0, metin); if (g) return son(g); }
   if (e0.sg?.konu === 'yemeBozuklugu' && !/(kus|tikin|mushil|laksatif|ac birak|yemek yemiyor|yemeden|kontrolumu|bozuklu|anoreksi|bulimi|cikar)/.test(n)) e0 = { ...e0, niyet: 'bilinmeyen', sg: undefined };
-  { const g = guvenlik(n, tah, s, b, e0); if (g === 'eski') return null; if (g) return son(g); }
+  if (!nedenYaz) { const g = guvenlik(n, tah, s, b, e0); if (g === 'eski') return null; if (g) return son(g); }
   if (e0.niyet === 'hamile' && n.split(' ').length > 3 && !/(diyet|zayifla|kilo ver|kalori|rejim|kilo aldim)/.test(n)) e0 = { ...e0, niyet: 'bilinmeyen' };
+  // Uygulamayı yönetme: ekranda elle yapılan işlerin komutu (js/mebraYonet.js). Belirli kalıplar; öbür yollardan önce.
+  // Bekleyen kart varken yalnız ona ait olmayan yeni bir istekse araya girer (kısa cümle ve düzeltme kartındır).
+  const yonet = () => {
+    if (b.komutBek || (/(^| )(nedir|neden|nasil|zararli|faydali)( |$)/.test(n) && ust.e.startsWith('bilgi:') && ust.p > 0.9 && !/(goster|kartini ac)( |$)/.test(n))) return null;
+    const y = yonetCevabi(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), sira: b.sayac || 0 }); if (!y || (y.devret && X?.ic)) return null;
+    return y.devret ? { devret: y.devret, yoksa: y.yoksa } : son(y);
+  };
+  if (b.kart && n.split(' ').length > 2 && !/^(yok|hayir|degil|onu|bunu|tamam|evet|olmadi|yanlis|duzelt)( |$)/.test(n)) { const y = yonet(); if (y && y.sonuc?.w?.eylem?.is !== 'hareketDegis' && !y.devret) return y; }
   // Bekleyen ya da az önce uygulanan kart: onay, vazgeç, geri al ve düzeltme her şeyden önce gelir
   if (b.kart) { const k = kartIslet(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), b }); if (k?.eylem) return { anla: { ...e0, niyet: 'eylem', eylem: k.eylem, motor: 'mebra', akis: undefined } }; if (k) return son(k, k.w?.tip === 'yazKayit' ? 'yazKayit' : k.w?.tip === 'eylemOnay' ? 'eylem' : 'komut'); }
   if (e0.niyet === 'yemeSinyali') return null;
@@ -469,8 +481,7 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   const akista = b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis || b.bilmece || b.disaridaSec || b.nedenZorla || b.bekleyen === 'ruh' || b.planAdim || b.oyunSecim;
   if (akista && !['bilinmeyen', 'belirsiz'].includes(e0.niyet)) return null;
   if (!akista && !b.kart && /(^| )(var|hastasi|hastasiyim|kullaniyorum|iciyorum|icerim|aliyorum|yetmezligi?m|hamileyim|gebeyim|emziriyorum|teshisi)( |$)/.test(n) && !/\d/.test(n) && b.dk?.id) { const t = durumla(n, metin, s, b, XX, tah); if (t) return son(t); }
-  // Uygulamayı yönetme: ekranda elle yapılan işlerin komutu (js/mebraYonet.js); belirli kalıplar, öbür yollardan önce
-  if (!akista && !b.komutBek && !(ust.e.startsWith('bilgi:') && ust.p > 0.9 && /(^| )(nedir|neden|nasil|zararli|faydali)( |$)/.test(n))) { const y = yonetCevabi(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), sira: b.sayac || 0 }); if (y) return son(y); }
+  { const y = yonet(); if (y) return y; }
   // Yediğini anlatan cümle ve kayıt sorguları: eski motorun yakın niyetlerinden önce
   if (!b.kart && !b.bekleyen && !b.tarifBekleyen && !b.teklif && !b.komutBek) { const t = erkenSor(n, s); if (t) return son(t); }
   if (/adim hedef[a-z]*/.test(n) && /(yap|cek|cikar|degistir|ayarla|indir|olsun|dusur|yukselt)[a-z]*( |$)/.test(n)) return son(C('Adım hedefini elle değiştiremiyorum: Kiloa onu yaşına ve son iki haftadaki ortalamana göre kademeli artırır. Gerekçesini Adım ekranında görürsün; istersen bugünkü adımını yazayım.', { niyet: 'komut', ciplar: ['Bugünkü adımımı yaz', 'Günde kaç adım?'] }));

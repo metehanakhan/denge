@@ -14,6 +14,7 @@ import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
 import { sayi, ondalikSabit, GUN_KISA } from './ui.js';
+import { soyleyis } from './mebraYonet.js';
 import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from './bedenEkran.js';
 import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
@@ -2159,8 +2160,8 @@ export function selamOzeti(s, d, simdi = new Date()) {
 export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g|mg|ml|L|dk|bardak|gün|adım)(?![\p{L}])/gu, '$1\u00A0$2'); // bölünmez boşluk: "622 mg" satır sonunda ayrılmaz
 
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
-export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
-  if (DY.zekaHazir()) metin = acikYaz(DY.siraCoz(metin, baglam), baglam);
+export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false } = {}) {
+  if (DY.zekaHazir()) metin = soyleyis(acikYaz(DY.siraCoz(metin, baglam), baglam));
   const saat = simdi.getHours();
   const bugun = anahtar(simdi);
   // Eğitilmiş model yüklüyse önce konuşma yöneticisi karar verir (js/mebraDiyalog.js); null ise kural motoru aynen çalışır
@@ -2168,7 +2169,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   if (DY.zekaHazir()) {
     let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
     const sx = secici(baglam, saat);
-    const k = DY.karar(metin, s, baglam, { simdi, eskiAnla, X: { ...sx, saat, simdi }, kayitCumlesi });
+    const k = DY.karar(metin, s, baglam, { simdi, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
+    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)

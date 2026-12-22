@@ -65,7 +65,7 @@ const sayiN = (n) => sayilariCevir(ekAyir(n));
 // ---------- 2. Gün ve öğün ----------
 export function gunBul(n, bugun) {
   if (/(^| )(evvelsi|evvelki|onceki) gun/.test(n)) return gunEkle(bugun, -2);
-  if (/(^| )(dun|dunku|dunki|dunden|dunun|dunkini|dunkunu)( |$)/.test(n)) return gunEkle(bugun, -1);
+  if (/(^| )(dun|dunku|dunki|dunden|dunun|dune|dunu|dunkini|dunkunu)( |$)/.test(n)) return gunEkle(bugun, -1);
   const m = n.match(/(^| )(\d+|iki|uc|dort|bes) gun once/); if (m) { const k = +m[2] || BIR[m[2]]; if (k && k < 60) return gunEkle(bugun, -k); }
   const d = new Date(`${bugun}T12:00:00`).getDay();
   for (let i = 0; i < 7; i++) if (new RegExp(`(^| )${GUN_SADE[i]}( gunu| gunku| aksami| sabahi)?( |$)`).test(n) && !/(^| )her /.test(n)) return gunEkle(bugun, -(((d - i + 7) % 7) || 7));
@@ -485,8 +485,9 @@ function tekIstek(ham, n0, s, X) {
       const nn = n0.replace(/favori[a-z]*/g, ' ').replace(/(^| )(kahvalti|ogle|aksam)[a-z]*( yeme[a-z]*)?/g, ' ');
       if (cikar) { const l = (s.favori || []).map((id) => FOODS.find((f) => f.id === id) || (s.ozel || []).find((f) => f.id === id)).filter(Boolean).map((k) => ({ k })); const e = kalemEsle(l, nn); if (e.length) return { p: [{ op: { op: 'favori', fid: e[0].k.id, ekle: false }, baslik: 'Favorilerden çıkar', ad: yalin(e[0].k.ad), once: 'favori', sonra: 'değil', cumle: `${yalin(e[0].k.ad).toLocaleLowerCase('tr')} favorilerden çıkıyor` }] }; }
       else {
-        let l = kalemAra(s, nn, { t: t0, ogun: null, bugun }).map((x) => x.k); if (l.length) l = l.slice(0, 1); if (!l.length && o1) l = s.gunler?.[t]?.ogun?.[o1] || []; if (!l.length) l = besinKalemleri(ham.replace(/favori\S*/gi, ''));
-        if (l.length) return { p: l.slice(0, 6).map((k) => ({ op: { op: 'favori', fid: k.fid, ekle: true }, baslik: 'Favorilere ekle', ad: yalin(k.ad), once: '', sonra: 'favori', cumle: `${yalin(k.ad).toLocaleLowerCase('tr')} favorilere ekleniyor` })) };
+        let l = kalemAra(s, nn, { t: t0, ogun: null, bugun }).map((x) => x.k); if (l.length) l = l.slice(0, 1); if (!l.length && o1) l = s.gunler?.[t]?.ogun?.[o1] || []; if (!l.length) l = besinKalemleri(ham.replace(/favori\S*/gi, '')); if (!l.length) l = besinKalemleri(ham.replace(/favori\S*/gi, '').replace(/^(\S{3,}?)(y[ıiuü]|n[ıiuü]|[ıiuü])(?=\s)/i, '$1'));
+        l = l.slice(0, 6); if (l.length && l.every((k) => (s.favori || []).includes(k.fid))) return { c: C(`${buyuk(yalin(l[0].ad).toLocaleLowerCase('tr'))} zaten favorilerinde.`, { niyet: 'komut' }) };
+        if (l.length) return { p: l.map((k) => ({ op: { op: 'favori', fid: k.fid, ekle: true }, baslik: 'Favorilere ekle', ad: yalin(k.ad), once: '', sonra: 'favori', cumle: `${yalin(k.ad).toLocaleLowerCase('tr')} favorilere ekleniyor` })) };
         return { c: sor('Hangi yemeği favorilere ekleyeyim?') };
       }
     }
