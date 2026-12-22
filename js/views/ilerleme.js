@@ -26,8 +26,11 @@ import { beklentiAraligi } from '../koc.js';
 import { sekmeOku, sekmeYaz, sekmeGecerli, sekmeCubugu, sekmeIcerigi, kocNotlari, SEKMELER, kiloOzetKarti, kiloOzetCiz, yolculukKarti, buHaftaVerisi, buHaftaKarti,
   proteinOrtalamasi, proteinKarti, olcuDegisimleri, olcuRozetKarti, haftaPaylasVerisi, haftaPaylasAc } from '../ilerlemeSekme.js';
 
+// Ö-10: seçilen grafik dönemi hatırlanır (profil.grafikDonem); uygulama kapanıp açılınca da kalır
 let kiloDonem = '3A', kiloKaydir = 0;
 let olcuDonem = '6A', olcuKaydir = 0;
+const donemOku = (ad, varsayilan) => { const d = store.get().profil.grafikDonem?.[ad]; return Object.hasOwn(DONEM_GUN, d ?? '') ? d : varsayilan; };
+const donemYaz = (ad, d) => store.sessiz((x) => { x.profil.grafikDonem = { ...(x.profil.grafikDonem || {}), [ad]: d }; });
 let olcuBolge = 'bel';
 let tumListe = false;
 let tumNsv = false;
@@ -45,6 +48,7 @@ function ayrintiKart(id, { ikonAd = '', baslik, deger = '', sinif = '', veri = '
 
 export function render(kok) {
   const s = store.get();
+  kiloDonem = donemOku('kilo', '3A'); olcuDonem = donemOku('olcu', '6A');
   const p = s.profil;
   const pl = plan(p);
   const tr = trend();
@@ -373,11 +377,11 @@ export function render(kok) {
     if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenAsistaniAc()); return; }
     if (e.target.closest('[data-rozet-tum]')) { rozetlerAc(); return; }
     const dn = e.target.closest('[data-g-donem]');
-    if (dn) { kiloDonem = dn.dataset.gDonem; kiloKaydir = 0; render(kok); return; }
+    if (dn) { donemYaz('kilo', dn.dataset.gDonem); kiloKaydir = 0; render(kok); return; }
     const kz = e.target.closest('[data-g-kaydir]');
     if (kz && !kz.disabled) { kiloKaydir = Math.max(0, kiloKaydir - +kz.dataset.gKaydir); render(kok); return; }
     const od = e.target.closest('[data-o-donem]');
-    if (od) { olcuDonem = od.dataset.oDonem; olcuKaydir = 0; render(kok); return; }
+    if (od) { donemYaz('olcu', od.dataset.oDonem); olcuKaydir = 0; render(kok); return; }
     const oz = e.target.closest('[data-o-kaydir]');
     if (oz && !oz.disabled) { olcuKaydir = Math.max(0, olcuKaydir - +oz.dataset.oKaydir); render(kok); return; }
     const o = e.target.closest('[data-olcu]');
