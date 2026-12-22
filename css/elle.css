@@ -145,7 +145,7 @@
 .eg-tup.bos .dolu { background: rgb(var(--k-metin) / .16); }
 .eg-tup .dolu em { position: absolute; left: 50%; top: 10px; width: 36px; height: 22px; margin-left: -18px; background: repeating-linear-gradient(180deg, transparent 0 8px, rgb(255 255 255 / .95) 8px 11px); }
 .eg-tup u { position: absolute; left: 0; right: 0; bottom: calc(6px + var(--h) * (100% - 12px)); border-top: 2px dashed rgb(var(--k-metin) / .28); text-decoration: none; pointer-events: none; }
-.eg-tup u span { position: absolute; right: 10px; bottom: 2px; font-size: .6875rem; font-weight: 650; color: var(--metin-guclu); font-variant-numeric: tabular-nums; } .eg-tup u:first-of-type span { bottom: auto; top: 2px; }
+.eg-tup u span { position: absolute; right: 8px; bottom: 3px; padding: 0 5px; border-radius: 7px; background: color-mix(in srgb, var(--yuzey-dolu) 78%, transparent); font-size: .6875rem; font-weight: 650; color: var(--metin-guclu); font-variant-numeric: tabular-nums; } .eg-tup u:first-of-type span { bottom: auto; top: 3px; }
 .eg-sinif { min-height: 24px; margin: 0; text-align: center; font-weight: 650; } .eg-sinif[data-renk="iyi"] { color: var(--iyi); } .eg-sinif[data-renk="uyari"] { color: var(--uyari); } .eg-sinif[data-renk="guvenlik"] { color: var(--yuksek-metin); }
 :root[data-tema="acik"] .eg-sinif[data-renk="iyi"] { color: #1B7F4B; }
 .eg .eg-iki .girdi::placeholder { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--metin-2); }

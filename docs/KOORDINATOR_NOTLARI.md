@@ -2990,3 +2990,13 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Çekim: `node tools/saat-cekim.mjs <klasör>` (21 hâl, sahte eklenti). Görüntüler: `docs/tasarim/onay/ayarlar-saat/`.
 - Simgeler (kullanıcı: Başlangıç programı ve göze batanlar değişsin, seçim serbest): `js/simgeler.js` sonunda 12 yeni ad; eski adlar duruyor. Kutuda tek başına düz dikey ya da yatay çizgi degradeyle boyanmaz, dolu şekil kullan. Görsel: `docs/tasarim/onay/ayarlar-saat/5-simgeler-once-sonra.jpg`.
 - **Denenmedi:** gerçek telefon, gerçek saat, Health Sync aktarımı, telefonun adım sayacı. Apple Watch bağlanmaz; ekranda böyle yazar.
+
+## Elle giriş ekranları (22 Aralık, dal `claude/elle-giris`) (ONAYLANDI: kullanıcı "Bekle, girsin", ilk üç ekrana "Ooo manuel girişler harika olmuş" dedi)
+
+- Kullanıcı isteği: saatini ya da Apple Sağlık'ı bağlayamayan elle girsin; her verinin ekranı ayrı ve öteki yeni ekranlar kadar şık olsun.
+- `js/elleGiris.js`: kilo, adım, uyku, su, hareket. `js/elleSaglik.js`: nabız, tansiyon, vücut yağı. `js/elleGir.js`: hepsini açan kutular; dışarıdan `elleAc('uyku')` ya da `elleGirAc()`. Stil `css/elle.css`, hepsi ilk açılışta yüklenir (ilk yükleme büyümez).
+- Kayıt biçimleri değişmedi. Elle girilen değer saatten geleni ezer; vücut yağında bu kural yoktu, eklendi (`js/hcVeri.js`).
+- Nabız, tansiyon ve yağda önceki ölçüm yalnız soluk görünür; seçilmeden kaydedilmez. Şüpheli değer bir kez sorulur.
+- Kalp hızı değişkenliği ve gece oksijeni bilerek yok: ilki elle ölçülemez, ikincisi gece ortalamasıdır; gündüz parmak ölçümü yanlış uyarı çıkarırdı.
+- Eski formlar kalktı (`js/sayfalar.js`, `js/saglikEkran.js`); `tartiAc`, `adimAc`, `hareketAc` aynı adla sürüyor. Bugün'de su sayısına dokununca miktar yazılır.
+- Test: `tests/elle-giris-tarayici.test.mjs` (10 deneme). Görüntüler: `docs/tasarim/onay/elle-giris/`. **Denenmedi:** gerçek telefon ve gerçek iPhone.
