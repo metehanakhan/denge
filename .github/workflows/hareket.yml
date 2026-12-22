@@ -20,11 +20,23 @@ jobs:
     outputs:
       matris: ${{ steps.m.outputs.matris }}
       kosu: ${{ steps.m.outputs.kosu }}
+      gorunum: ${{ steps.m.outputs.gorunum }}
+      anatomi: ${{ steps.m.outputs.anatomi }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/hareket }
       - id: m
         run: python3 tools/hareket/matris.py >> "$GITHUB_OUTPUT"
+      - if: steps.m.outputs.anatomi
+        uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - if: steps.m.outputs.anatomi
+        run: |
+          pip install -q bpy==5.3.1; sudo apt-get install -y -q libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 >/dev/null || true
+          tools/hareket/anatomi_indir.sh "$PWD/bp3d"
+      - if: steps.m.outputs.anatomi
+        uses: actions/upload-artifact@v4
+        with: { name: bp3d, path: bp3d, retention-days: 3 }
   kare:
     needs: matris
     runs-on: ubuntu-latest
@@ -42,7 +54,11 @@ jobs:
       - if: needs.matris.outputs.kosu
         uses: actions/download-artifact@v4
         with: { path: temiz, merge-multiple: true, pattern: '${{ matrix.desen }}', run-id: '${{ needs.matris.outputs.kosu }}', github-token: '${{ github.token }}' }
+      - if: needs.matris.outputs.anatomi
+        uses: actions/download-artifact@v4
+        with: { name: bp3d, path: bp3d }
       - run: |
+          export BP3D="$PWD/bp3d"
           pip install -q bpy==5.3.1 pillow
           sudo apt-get install -y -q libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 >/dev/null || true
           tools/hareket/indir.sh "$HOME/rocketbox"
@@ -61,16 +77,19 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/hareket }
       - uses: actions/download-artifact@v4
-        with: { path: kare, merge-multiple: true }
+        with: { path: ham }
       - if: needs.matris.outputs.kosu
         uses: actions/download-artifact@v4
-        with: { path: kare, merge-multiple: true, run-id: '${{ needs.matris.outputs.kosu }}', github-token: '${{ github.token }}' }
+        with: { path: ham, run-id: '${{ needs.matris.outputs.kosu }}', github-token: '${{ github.token }}' }
       - run: |
           sudo apt-get install -y -q ffmpeg python3-pil >/dev/null
-          python3 tools/hareket/paketle.py kare cikti | tee ozet.txt; mkdir -p cikti; mv ozet.txt cikti/
+          # Tek görünüm: klipler köke. Birden çok görünüm (deneme): her biri kendi klasörüne
+          mkdir -p cikti; G="${{ needs.matris.outputs.gorunum }}"
+          if [ -z "$G" ]; then mkdir kare; cp ham/[ek]-*/* kare/; python3 tools/hareket/paketle.py kare cikti | tee cikti/ozet.txt
+          else for g in $G; do mkdir kare-$g; cp ham/[ek]-*-$g/* kare-$g/; python3 tools/hareket/paketle.py kare-$g cikti/$g | tee -a cikti/ozet.txt; done; fi
           # Önceki koşuların klipleri kalsın: dal varsa üstüne eklenir
           D="cekim/${GITHUB_REF_NAME#claude/}-klip"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
-          git clone -q --depth 1 -b "$D" "$U" eski 2>/dev/null && cp -n eski/*.web* cikti/ || true
+          git clone -q --depth 1 -b "$D" "$U" eski 2>/dev/null && cp -n eski/*.web* cikti/ || true  # deneme klasörleri taşınmaz
           cd cikti && git init -q -b cekim
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Hareket klipleri: $GITHUB_SHA"

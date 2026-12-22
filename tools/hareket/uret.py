@@ -276,6 +276,10 @@ class Kaslar:
         gx, gz, gn, gg = at('gx'), at('gz'), at('gn'), at('gg'); e = (gx - .034) / .029; z.ekle(e, gx * 420 + gz * 6, gg.yum(.35, .85) * (gn * -1).yum(.1, .5) * gz.yum(-.12, .05) * gz.yum(.78, .5), gz.yum(.12, -.02) * .6, g, (1, 0))
 
 
+CAM = [.80, .055]  # camın kenar ve yüz örtüsü
+GORUNUM = 'boya'  # boya | isima | anatomi | temiz
+
+
 def malzeme(ins, kaslar):
     """kaslar: {ad: güç} (1 asıl çalışan, ~0.5 yardımcı). 'guc' düğümü 0 iken görüntü kassız hâlin aynısıdır."""
     for sl in ins.mesh.material_slots:
@@ -294,11 +298,30 @@ def malzeme(ins, kaslar):
             return next(q for q in x.outputs if q.enabled)
         out = N_('ShaderNodeOutputMaterial'); b = N_('ShaderNodeBsdfPrincipled'); L.new(b.outputs[0], out.inputs[0]); c = resim('color'); renk = c.outputs['Color']
         b.inputs['Specular IOR Level'].default_value = .35
+        if GORUNUM == 'harita': b.inputs['Base Color'].default_value = srgb('C9D3E2'); b.inputs['Roughness'].default_value = .7; bol == 'opacity' and L.new(c.outputs['Alpha'], b.inputs['Alpha']); sl.material = m; continue
+        if GORUNUM == 'cam':
+            # Kaslı görüntüde antrenör buzlu cama döner; gerçek biçimli kaslar içinde renkli durur
+            gv = N_('ShaderNodeValue'); gv.name = 'guc'; gv.outputs[0].default_value = 1; isi = N_('ShaderNodeValue'); isi.name = 'isi'; lw = N_('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .42; tr = N_('ShaderNodeBsdfTransparent'); cm = N_('ShaderNodeBsdfPrincipled'); cm.inputs['Base Color'].default_value = srgb('DCE6F2'); cm.inputs['Roughness'].default_value = .35; cm.inputs['Emission Color'].default_value = srgb('DCE6F2'); cm.inputs['Emission Strength'].default_value = .12
+            al = D(lw.outputs[1]).us(1.5) * CAM[0] + CAM[1]; al = al * D(c.outputs['Alpha']) * .6 if bol == 'opacity' else al; x1 = N_('ShaderNodeMixShader'); L.new(al.v, x1.inputs[0]); L.new(tr.outputs[0], x1.inputs[1]); L.new(cm.outputs[0], x1.inputs[2])
+            x2 = N_('ShaderNodeMixShader'); L.new(gv.outputs[0], x2.inputs[0]); L.new(b.outputs[0], x2.inputs[1]); L.new(x1.outputs[0], x2.inputs[2]); L.new(x2.outputs[0], out.inputs[0])
         if bol == 'opacity': L.new(c.outputs['Alpha'], b.inputs['Alpha']); L.new(renk, b.inputs['Base Color']); sl.material = m; continue
         nn = N_('ShaderNodeNormalMap'); L.new(resim('normal', True).outputs[0], nn.inputs['Color'])
         mr = N_('ShaderNodeMapRange'); mr.inputs['From Max'].default_value = .5; mr.inputs['To Min'].default_value = .78; mr.inputs['To Max'].default_value = .42; L.new(resim('specular', True).outputs[0], mr.inputs[0])
         b.inputs['Subsurface Weight'].default_value = .12 if bol == 'head' else .06; b.inputs['Subsurface Radius'].default_value = (.02, .008, .004); b.inputs['Subsurface Scale'].default_value = .5
-        if bol == 'head' or not kaslar: L.new(renk, b.inputs['Base Color']); L.new(nn.outputs[0], b.inputs['Normal']); L.new(mr.outputs[0], b.inputs['Roughness']); sl.material = m; continue
+        if bol == 'head' or not kaslar or GORUNUM in ('temiz', 'cam'): L.new(renk, b.inputs['Base Color']); L.new(nn.outputs[0], b.inputs['Normal']); L.new(mr.outputs[0], b.inputs['Roughness']); sl.material = m; continue
+        if GORUNUM in ('isima', 'anatomi'):
+            L.new(renk, b.inputs['Base Color']); L.new(nn.outputs[0], b.inputs['Normal']); L.new(mr.outputs[0], b.inputs['Roughness'])
+            gv = N_('ShaderNodeValue'); gv.name = 'guc'; gv.outputs[0].default_value = 1; isi = N_('ShaderNodeValue'); isi.name = 'isi'; isi.outputs[0].default_value = 1; G, I = D(gv.outputs[0]), D(isi.outputs[0])
+            if GORUNUM == 'isima':
+                # Kumaşın altından gelen sıcak ışık: çizgi yok, kenar eriyerek biter; kumaşın kendi dokusu ışığın içinde kalır
+                a = at('kasalan').yum(.05, .97).us(1.5) * G; ton = mix(a, srgb('FF3E16'), srgb('FFA866')); kum = N_('ShaderNodeRGBToBW'); L.new(renk, kum.inputs[0]); par = D(kum.outputs[0]).ar(); ay = par * -1.15 + 1.2
+                L.new(mix(a.us(.45) * (par * .85 + .30).ar(), renk, srgb('D0431A')), b.inputs['Base Color']); L.new(ton, b.inputs['Emission Color']); L.new((a * (I * .45 + .55) * ay * .85).v, b.inputs['Emission Strength'])
+            else:
+                # Kumaş (ya da deri) kasın üstünde saydamlaşır; ince bir parlak zar kalır
+                a = at('acik').yum(.30, .75) * G; tr = N_('ShaderNodeBsdfTransparent'); gl = N_('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .35; L.new(nn.outputs[0], gl.inputs['Normal'])
+                fr = N_('ShaderNodeLayerWeight'); fr.inputs[0].default_value = .25; zar = N_('ShaderNodeMixShader'); L.new((D(fr.outputs[1]) * .12 + .012).v, zar.inputs[0]); L.new(tr.outputs[0], zar.inputs[1]); L.new(gl.outputs[0], zar.inputs[2])
+                son = N_('ShaderNodeMixShader'); L.new(a.v, son.inputs[0]); L.new(b.outputs[0], son.inputs[1]); L.new(zar.outputs[0], son.inputs[2]); L.new(son.outputs[0], out.inputs[0])
+            sl.material = m; continue
         K = Kaslar(ins.cins)
         for k, g in kaslar.items(): getattr(K, k.split('@')[0])(at('sol').yum(.4, .6) * g if '@' in k else g)
         gv = N_('ShaderNodeValue'); gv.name = 'guc'; gv.outputs[0].default_value = 1; ort = K.ort * D(gv.outputs[0])
@@ -308,6 +331,29 @@ def malzeme(ins, kaslar):
         bp = N_('ShaderNodeBump'); bp.inputs['Distance'].default_value = .010; bp.inputs['Strength'].default_value = .75; L.new((ort * (K.yuk * .85 + K.lif * .10)).v, bp.inputs['Height']); L.new(nn.outputs[0], bp.inputs['Normal']); L.new(bp.outputs[0], b.inputs['Normal'])
         L.new(kir, b.inputs['Emission Color']); L.new((ort * govde * D(isi.outputs[0]) * .16).v, b.inputs['Emission Strength'])
         sl.material = m
+
+
+def kas_malzeme(ad, calisan):
+    """Gerçek kas: derin kırmızı, boyuna ince lif demetleri, uçta sedef kiriş, hafif ıslak parlaklık. Çalışmayan komşu soluk."""
+    m = bpy.data.materials.new('kas ' + ad); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; L = nt.links; N_ = nt.nodes.new; D.nt = nt
+    co = N_('ShaderNodeCombineXYZ'); L.new((at('e0') * 7).v, co.inputs[0]); L.new((at('e1') * 260).v, co.inputs[1]); L.new((at('e2') * 260).v, co.inputs[2]); no = N_('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 1; no.inputs['Detail'].default_value = 3; no.inputs['Distortion'].default_value = .5; L.new(co.outputs[0], no.inputs['Vector'])
+    c2 = N_('ShaderNodeCombineXYZ'); L.new((at('e0') * 3).v, c2.inputs[0]); L.new((at('e1') * 62).v, c2.inputs[1]); L.new((at('e2') * 62).v, c2.inputs[2]); n2 = N_('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 1; n2.inputs['Detail'].default_value = 1; L.new(c2.outputs[0], n2.inputs['Vector'])
+    lif = D(no.outputs[0]).yum(.3, .72); dem = D(n2.outputs[0]).yum(.32, .68)
+    def mix(f, a, bb):
+        x = N_('ShaderNodeMix'); x.data_type = 'RGBA'; g = {k: next(q for q in x.inputs if q.name == k and q.enabled) for k in ('Factor', 'A', 'B')}
+        for v, q in ((f, g['Factor']), (a, g['A']), (bb, g['B'])):
+            if isinstance(v, tuple): q.default_value = v
+            else: L.new(v.v if isinstance(v, D) else v, q)
+        return next(q for q in x.outputs if q.enabled)
+    isi = N_('ShaderNodeValue'); isi.name = 'isi'; isi.outputs[0].default_value = 1; gz = N_('ShaderNodeValue'); gz.name = 'guc'; u = at('boy'); kir = (u.yum(.10, .02) + u.yum(.86, .97)).ar() * (lif * .5 + .5)
+    if calisan: r = mix(lif * .55 + dem * .45, srgb('A8322A'), srgb('E05A45')); r = mix(D(isi.outputs[0]) * .30, r, srgb('FF6A4A'))
+    else: r = mix(lif * .5 + dem * .5, srgb('8C5A52'), srgb('B98B80'))
+    r = mix(kir * .85, r, srgb('E9DACB')); L.new(r, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .5; b.inputs['Specular IOR Level'].default_value = .5; b.inputs['Subsurface Weight'].default_value = .15; b.inputs['Subsurface Radius'].default_value = (.02, .006, .004); b.inputs['Subsurface Scale'].default_value = .4
+    bp = N_('ShaderNodeBump'); bp.inputs['Distance'].default_value = .003; bp.inputs['Strength'].default_value = .5; L.new((lif * .5 + dem).v, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    if GORUNUM == 'cam' and calisan: L.new(r, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .35
+    if GORUNUM == 'cam' and not ad.startswith('kas ic'):  # kiriş uçları camın içinde eriyerek biter
+        t = at('ek'); tr = N_('ShaderNodeBsdfTransparent'); x = N_('ShaderNodeMixShader'); L.new((t.yum(-.27, -.06) * t.yum(1.02, .90)).v, x.inputs[0]); L.new(tr.outputs[0], x.inputs[1]); L.new(b.outputs[0], x.inputs[2]); L.new(x.outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
+    return m
 
 
 # ------------------------------------------------------------------ eşya ve oda
@@ -787,7 +833,7 @@ HAREKET = {'otur-kalk': OturKalk, 'duvar-sinav': lambda i: Sinav(i, False), 'tez
 
 
 def sahne(h, en, ornek):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = ornek; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = ornek; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.transparent_max_bounces = 32; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
     s.render.resolution_x = s.render.resolution_y = en; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'; s.render.use_persistent_data = True
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .34
@@ -799,8 +845,21 @@ def sahne(h, en, ornek):
     isik(d(-.12 if az < 0 else -.7, 3.5, 2.6), (0, ty, .8), 190, 1.6, (1, .94, .86)); isik(d(1.45, 3.4, 2.2), (0, ty, .9), 60, 2.5, (.88, .94, 1)); isik((.5, ty + 2.4, 2.6), (0, ty, 1.0), 45, 1.2, (1, .95, .9))
 
 
+def sigdir(ins, h):
+    """Baş, el ve ayak hareketin hiçbir anında kadrajdan taşmaz; bilerek belden yukarı çekilen kadrajın altı kalır."""
+    from bpy_extras.object_utils import world_to_camera_view as w
+    s = bpy.context.scene; k = s.camera.data; q = []
+    for i in range(13): ins.poz(h.poz(h.sure * i / 13)); q += [w(s, s.camera, V(p))[:2] for p in ins.en_alt()[::7]]
+    q = np.array(q); a, b = q.min(0), q.max(0); a[1] = max(a[1], .03) if a[1] < -.05 else a[1]
+    if a.min() >= .015 and b.max() <= .985: return
+    f = max(1, (b - a).max() / .94); k.lens /= f; a, b = .5 + (a - .5) / f, .5 + (b - .5) / f
+    kay = [(-(.03 - a[i]) if a[i] < .03 else b[i] - .97 if b[i] > .97 else 0) for i in (0, 1)]; k.shift_x, k.shift_y = kay; print('SIĞDIR', h.__class__.__name__, round(f, 3), kay)
+
+
 def main():
     a = sys.argv[1:]; fps = 24
+    global GORUNUM
+    if '--gorunum' in a: k = a.index('--gorunum'); GORUNUM = a[k + 1]; del a[k:k + 2]
     if '--fps' in a: k = a.index('--fps'); fps = int(a[k + 1]); del a[k:k + 2]
     tur = ''; yakin = None; alt_k = None
     if '--alt' in a: k = a.index('--alt'); alt_k = a[k + 1]; del a[k:k + 2]  # önceden çekilmiş temiz karelerin klasörü (--tur kas)
@@ -808,7 +867,13 @@ def main():
     if '--yakin' in a: k = a.index('--yakin'); yakin = [float(x) for x in a[k + 1].split(',')]; del a[k:k + 2]  # az,yk,y,z,görüş,kayma
     cins, hid, kar, en, orn, cik = a[0], a[1], a[2], int(a[3]), int(a[4]), a[5]; os.makedirs(cik, exist_ok=True)
     for hid in hid.split(','):
-        bpy.ops.wm.read_factory_settings(use_empty=True); ins = Insan(cins); h = HAREKET[hid](ins); ins.poz(h.poz(0)); malzeme(ins, h.kas); h.esya(); hasattr(h, 'sonra') and h.sonra(0); h.kam = yakin or h.kam; sahne(h, en, orn)
+        bpy.ops.wm.read_factory_settings(use_empty=True); ins = Insan(cins); h = HAREKET[hid](ins); an = None
+        if GORUNUM in ('isima', 'anatomi', 'cam'):
+            import anatomi; an = anatomi.Anatomi(ins, h.kas, GORUNUM == 'anatomi', GORUNUM != 'cam', .945 if GORUNUM == 'cam' else .985)
+        ins.poz(h.poz(0)); malzeme(ins, h.kas)
+        for o, g, *_ in (an.nesne if an else []): o.data.materials.append(kas_malzeme(o.name, g > 0) if g >= 0 else duz('ic doku', '9A4A40', .6))
+        h.esya(); hasattr(h, 'sonra') and h.sonra(0); h.kam = yakin or h.kam; sahne(h, en, orn)
+        yakin or sigdir(ins, h)
         n = round(h.sure * fps); pr = re.match(r'parca:(\d+)/(\d+)', kar)
         # Oda sabit: bir kez bütün kare çekilir (zemin), sonra yalnız bedenin ve gölgesinin olduğu pencere; kaslı hâl yalnız beden penceresi.
         sc = bpy.context.scene; from bpy_extras.object_utils import world_to_camera_view as wcv; from PIL import Image, ImageDraw, ImageFilter
@@ -830,6 +895,7 @@ def main():
             im = Image.open(yol).convert('RGB'); x = int(p[0] * en); y = en - int(p[2] * en) - im.height; f = 10; m = Image.new('L', im.size, 0)
             ImageDraw.Draw(m).rectangle((0 if x <= 1 else f, 0 if y <= 1 else f, im.width - (1 if x + im.width >= en - 1 else f), im.height - (1 if y + im.height >= en - 1 else f)), fill=255); m = m.filter(ImageFilter.GaussianBlur(f / 2.5)); o = alt.copy(); o.paste(im, (x, y), m); o.save(yol); return o
         def guc(v, t):
+            if an: an.goster(v > 0 and GORUNUM in ('anatomi', 'cam'))
             for m in bpy.data.materials:
                 n_ = m.node_tree.nodes if m.node_tree else {}
                 if 'guc' in n_: n_['guc'].outputs[0].default_value = v; n_['isi'].outputs[0].default_value = h.caba(t)
@@ -851,7 +917,7 @@ def main():
         def dur(k): t = k / fps; ins.poz(h.poz(t)); hasattr(h, 'sonra') and h.sonra(t); return t
         if kt: dur(0); guc(0, 0); zemin = cek(f'{cik}/zemin-{cins}-{hid}.png', None); os.remove(f'{cik}/zemin-{cins}-{hid}.png')
         for k in kt: guc(0, dur(k)); cek(f'{cik}/{cins}-{hid}-{k:03d}.png', genel, zemin)
-        for k in kk: t = dur(k); p = pencere([t], .02); guc(1, t); cek(f'{cik}/{cins}-{hid}-kas-{k:03d}.png', p, Image.open(f'{alt_k or cik}/{cins}-{hid}-{T[k]:03d}.png').convert('RGB'))
+        for k in kk: t = dur(k); p = pencere([t], .05 if GORUNUM == 'cam' else .02); guc(1, t); cek(f'{cik}/{cins}-{hid}-kas-{k:03d}.png', p, Image.open(f'{alt_k or cik}/{cins}-{hid}-{T[k]:03d}.png').convert('RGB'))
         al = ins.en_alt()[:, 2].min(); print('ÖZET', cins, hid, n, 'kare, en alt z', round(float(al), 3))
 
 
