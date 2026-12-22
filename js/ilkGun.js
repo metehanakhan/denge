@@ -9,7 +9,7 @@ import { sayfaAc, esc, sayi } from './ui.js';
 export function ilkGunAdimlari(s = store.get(), bugun = anahtar()) {
   const p = s.profil;
   const l = [
-    { simge: 'ogun', baslik: 'Şimdi son öğününü yaz', metin: 'Yemeği bul, miktarını seç. Kalorisini Kiloa hesaplar.' },
+    { simge: 'ogun', baslik: 'Şimdi ilk öğününü yaz', metin: 'En son ne yedin? Yemeği bul, miktarını seç.' },
     { simge: 'kilo', baslik: 'Yarın sabah tartıl', metin: 'Kalkınca, kahvaltıdan önce.' },
   ];
   if (kayitModu(p)) l.push({ simge: 'kalp', baslik: 'Her gün kaydını tut', metin: 'Bu dönemde kilo hedefi yok; ne kadar yiyeceğini doktorunla belirle.' });
@@ -21,7 +21,7 @@ export function ilkGunAdimlari(s = store.get(), bugun = anahtar()) {
 export function ilkGunHtml(s = store.get(), bugun = anahtar()) {
   const ad = (s.profil.ad || '').trim().split(/\s+/)[0] || '';
   return `<h1 class="karsilama">Hazırsın${ad ? `, <span>${esc(ad)}</span>` : ''}</h1>
-    <p class="ny-alt">Bugün tek işin ilk öğününü yazmak.</p>
+    <p class="ny-alt">Bugün tek işin var.</p>
     <ol class="ny-liste ig-liste">${ilkGunAdimlari(s, bugun).map((x, i) => `<li style="--i:${i}"${i ? '' : ' class="ig-simdi"'}>${simgeKutusu(x.simge, 44)}<span><b>${esc(x.baslik)}</b><small>${esc(x.metin)}</small></span></li>`).join('')}</ol>
     <div class="ny-eylem ig-eylem"><button type="button" class="dugme tam" data-ilkgun-yaz>İlk öğünümü yaz</button><button type="button" class="metin-dugme" data-ilkgun-sonra data-kapat>Önce ana ekrana bakayım</button></div>`;
 }

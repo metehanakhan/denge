@@ -14,16 +14,17 @@ import { SURUM } from '../surum.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
+// satir: kurulum listesindeki tek satırlık ad (yoksa ad)
 export const SAGLIK_SORULARI = [
-  { id: 'diyabet', ad: 'Diyabet (şeker hastalığı) ya da insülin direnci', kisa: 'Şeker' },
-  { id: 'insulin', ad: 'İnsülin ya da şeker düşürücü ilaç kullanıyorum', kisa: 'Şeker ilacı' },
+  { id: 'diyabet', ad: 'Diyabet (şeker hastalığı) ya da insülin direnci', satir: 'Şeker hastalığı ya da insülin direnci' },
+  { id: 'insulin', ad: 'İnsülin ya da şeker düşürücü ilaç kullanıyorum', satir: 'İnsülin ya da şeker ilacı' },
   // Diyetisyen denetimi P2-4: semaglutid, tirzepatid gibi iştah azaltan iğneler (şeker için de verilebilir)
-  { id: 'glp1', ad: 'Zayıflama iğnesi kullanıyorum (GLP-1 ilacı)', kisa: 'Zayıflama iğnesi' },
-  { id: 'tansiyon', ad: 'Yüksek tansiyon', kisa: 'Tansiyon' },
-  { id: 'bobrek', ad: 'Böbrek hastalığı', kisa: 'Böbrek' },
-  { id: 'kalp', ad: 'Kalp hastalığı', kisa: 'Kalp' },
-  { id: 'ilac', ad: 'Düzenli kullandığım bir ilaç var', kisa: 'Düzenli ilaç' },
-  { id: 'hamile', ad: 'Hamileyim ya da emziriyorum', kisa: 'Hamilelik ya da emzirme', kadin: true },
+  { id: 'glp1', ad: 'Zayıflama iğnesi kullanıyorum (GLP-1 ilacı)', satir: 'Zayıflama iğnesi (GLP-1 ilacı)' },
+  { id: 'tansiyon', ad: 'Yüksek tansiyon' },
+  { id: 'bobrek', ad: 'Böbrek hastalığı' },
+  { id: 'kalp', ad: 'Kalp hastalığı' },
+  { id: 'ilac', ad: 'Düzenli kullandığım bir ilaç var' },
+  { id: 'hamile', ad: 'Hamileyim ya da emziriyorum', satir: 'Hamilelik ya da emzirme', kadin: true },
 ];
 
 // Sağlık durumuna göre plan ekranında ve profil sayfasında gösterilen doktor notları.
@@ -218,14 +219,14 @@ const kart = (veri, secili, ic, ek = '') => `<button class="k-kart" ${veri} aria
 // Hesaplama anı: boş bekleme cümlesi değil, az önce verilen cevaplardan çıkan üç sonuç
 export function hesapSatirlari(t) {
   const pl = kurulumPlani(t);
-  const harcama = `Günde yaklaşık ${sayi(pl.tdee)} kcal harcıyorsun`;
+  const harcama = `Günde yaklaşık ${sayi(Math.round(pl.tdee / 10) * 10)} kcal harcıyorsun`;
   if (kayitModu(t)) return [harcama, 'Sağlık durumunu dikkate aldık', 'Kayıt ekranın hazır'];
   const vermek = !kiloVermeEngeli(t) && pl.haftalikKg > 0.05;
   return [harcama, vermek ? `Güvenli hızın haftada yaklaşık ${ondalik(Math.round(pl.haftalikKg * 10) / 10)} kg` : 'Hedefin kilonu korumak', t.deneyim === 'var' ? 'Günlük hedefin hazır' : 'İlk haftan hazır, sadece yazacaksın'];
 }
 // Planın hazır: günün üç küçük hedefi yan yana
-const gunlukUclu = (pl) => `<div class="k-uclu" role="group" aria-label="Günlük hedeflerin">${[['protein', 'Protein', pl.protein, 'g'], ['su', 'Su', ondalik(pl.su / 1000), 'L'], ['adim', 'Adım', sayi(5000), 'adım']]
-  .map(([ic, ad, v, birim]) => `<div>${simgeKutusu(ic, 28)}<b>${v}<span class="birim">${birim}</span></b><span>${ad}</span></div>`).join('')}</div>`;
+const gunlukUclu = (pl) => `<div class="k-uclu" role="group" aria-label="Günlük hedeflerin">${[['protein', 'Protein', pl.protein, 'g'], ['su', 'Su', ondalik(pl.su / 1000), 'L'], ['adim', 'Adım', sayi(5000), '']]
+  .map(([ic, ad, v, birim]) => `<div>${simgeKutusu(ic, 28)}<b>${v}${birim ? `<span class="birim">${birim}</span>` : ''}</b><span>${ad}</span></div>`).join('')}</div>`;
 const HESAP_BAG = '<button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>';
 
 function govde(t) {
@@ -234,11 +235,11 @@ function govde(t) {
     <div class="k-hos">
       ${sahne()}
       <h1 class="k-soru karsilama">Hoş geldin</h1>
-      <p class="k-alt">Kiloa senin kilo koçun. Diyet listesi vermez, her gün yapabileceğin küçük bir adım söyler.</p>
+      <p class="k-alt">Kiloa senin kilo koçun. Diyet listesi yok, her gün küçük bir adım var.</p>
       <ul class="k-maddeler">
         <li>${simgeKutusu('ogun', 32)}<span>Yediğini yaz, kalorisini Kiloa hesaplasın</span></li>
         <li>${simgeKutusu('kalp', 32)}<span>Hedefin sana özel ve güvenli olsun</span></li>
-        <li>${simgeKutusu('gizlilik', 32)}<span>Hesap açma, verilerin bu telefonda kalsın</span></li>
+        <li>${simgeKutusu('gizlilik', 32)}<span>Hesap yok, verilerin telefonunda kalır</span></li>
       </ul>
     </div>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', '<button class="metin-dugme k-yedek" data-yedek>Yedekten geri yükle</button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>')}`;
@@ -287,12 +288,13 @@ function govde(t) {
     <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, secildi(t, 'aktivite') && t.aktivite === g.v, `<span class="k-kart-ikon">${simgeKutusu(g.ikon, 52)}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>
     ${altDugmeler(devam(secildi(t, 'aktivite')))}`;
   if (e === 'saglik') {
-    const sorular = SAGLIK_SORULARI.filter((q) => !q.kadin || t.cinsiyet === 'k');
+    // Hamilelik satırı kadında en üstte: küçük telefonda da kaydırmadan görünür. "Hiçbiri" listenin sonunda.
+    const sorular = SAGLIK_SORULARI.filter((q) => !q.kadin || t.cinsiyet === 'k').sort((a, b) => !!b.kadin - !!a.kadin);
     const hicbiri = !sorular.some((q) => t.saglik?.[q.id]);
-    return `${baslik('Bilmemiz gereken bir sağlık durumu var mı?', 'Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.')}
+    return `${baslik('Bir sağlık durumun var mı?', 'Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.')}
+    <div class="k-saglik-liste">${sorular.map((q) => `<button class="k-saglik-satir" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${simgeKutusu(SAGLIK_SIMGE[q.id], 32)}<span>${q.satir || q.ad}</span><i class="k-kutu" aria-hidden="true">${SEKIL.tik}</i></button>`).join('')}</div>
     <button class="k-kart k-hicbiri" data-saglik-yok aria-pressed="${hicbiri && t.saglikSoruldu ? 'true' : 'false'}"><b>Hiçbiri</b></button>
-    <div class="k-saglik-liste">${sorular.map((q) => `<button class="k-saglik-satir" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${simgeKutusu(SAGLIK_SIMGE[q.id], 32)}<span>${q.ad}</span><i class="k-kutu" aria-hidden="true">${SEKIL.tik}</i></button>`).join('')}</div>
-    ${altDugmeler(devam())}`;
+    ${altDugmeler(devam(!hicbiri || !!t.saglikSoruldu))}`;
   }
   if (e === 'hiz') {
     const l = hizKartVerisi(t); // Y-14: yatay kartlar (js/hizKart.js)
@@ -395,6 +397,9 @@ export function render(kok) {
     if (cb) { cb.setAttribute('aria-valuemax', toplam); cb.setAttribute('aria-valuenow', no ?? toplam); cb.innerHTML = cubuk(adim, t); }
   };
 
+  // Sağlık sorusu açık bir cevap ister (bir durum ya da "Hiçbiri"): liste küçük telefonda kaydırıldığından görülmeden geçilmesin
+  const saglikDevam = (acik) => { const d = kok.querySelector('.k-alt-dugmeler [data-ileri]'); if (d) d.disabled = !acik; };
+
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
     if (k('[data-geri]')) { kurulumGeri(kok); return; }
@@ -405,9 +410,9 @@ export function render(kok) {
     const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); hizSecildi(kok, t.hiz); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
     const sy = k('[data-saglik-yok]');
-    if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); sayacTazele(); return; }
+    if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); saglikDevam(true); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); sayacTazele(); return; }
     const sg = k('[data-saglik]');
-    if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); sayacTazele(); return; }
+    if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); t.saglikSoruldu = Object.values(t.saglik).some(Boolean); saglikDevam(t.saglikSoruldu); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); sayacTazele(); return; }
     if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: kurulumPlani(t) } })); return; }
     if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
     if (k('[data-ileri]')) {
@@ -468,7 +473,7 @@ function hesapla(kok) {
 // neden, yazılan alanın altında söylenir.
 const ALANDA = 'alanda';
 const ELLE = {
-  yas: ['k-yas', 'Kiloa 18 yaş ve üstü içindir. 18 ile 100 arasında bir sayı yaz.'],
+  yas: ['k-yas', 'Kiloa 18 yaş ve üstü içindir.'],
   boy: ['k-boy', 'Boyunu santimetre olarak yaz, 120 ile 230 arasında.'],
   kilo: ['k-kilo', 'Kilonu 35 ile 250 kg arasında yaz.'],
   hedef: ['k-hedef', ''],

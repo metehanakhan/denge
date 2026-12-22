@@ -45,6 +45,13 @@ test('her soruda neden sorulduğu tek cümleyle yazar; 18 yaş ve gizlilik metin
   assert.match(src, /Yalnızca bu telefonda kalır\./);
 });
 
+test('sağlık sorusu açık cevap ister; hamilelik satırı kadında en üstte', () => {
+  const src = oku('js/views/kurulum.js');
+  assert.match(src, /altDugmeler\(devam\(!hicbiri \|\| !!t\.saglikSoruldu\)\)/, 'cevap yokken Devam kapalı');
+  assert.match(src, /\.sort\(\(a, b\) => !!b\.kadin - !!a\.kadin\)/);
+  assert.equal(k.SAGLIK_SORULARI.length, 8, 'soru eksilmedi');
+});
+
 test('sınır dışı elle giriş sessizce geçilmez', () => {
   const src = oku('js/views/kurulum.js');
   assert.match(src, /function topla\(kok\) \{[\s\S]{0,120}if \(elleHatasi\(kok, e\)\) return ALANDA;/, 'her denetimden önce');
@@ -55,7 +62,7 @@ test('hesaplama anı kişinin kendi sayılarını yazar; hamilelikte kilo verme 
   const pl = calc.plan({ ...KISI, uyarlanabilir: false, proteinKademe: true, baslangicTarih: anahtar() });
   const l = k.hesapSatirlari(KISI);
   assert.equal(l.length, 3);
-  assert.ok(l[0].includes(pl.tdee.toLocaleString('tr-TR')), l[0]);
+  assert.ok(l[0].includes((Math.round(pl.tdee / 10) * 10).toLocaleString('tr-TR')), l[0]);
   assert.match(l[1], /haftada yaklaşık 0,\d kg/);
   assert.doesNotMatch(k.hesapSatirlari(HAMILE).join(' '), /hız|kg|hedef|açık/i);
   assert.equal(k.hesapSatirlari({ ...KISI, cinsiyet: 'k', boy: 165, kilo: 48, hedefKilo: 48 })[1], 'Hedefin kilonu korumak');
@@ -86,7 +93,7 @@ test('ilk gün ekranı: ad, bugünün işi, 1. haftada hedef 2. haftada başlar;
   kur(KISI);
   let m = metin(ig.ilkGunHtml());
   assert.match(m, /^Hazırsın , Deniz |^Hazırsın, Deniz /);
-  assert.match(m, /Şimdi son öğününü yaz/);
+  assert.match(m, /Şimdi ilk öğününü yaz/);
   assert.match(m, new RegExp(`≈${calc.plan().hedef.toLocaleString('tr-TR').replace('.', '\\.')} kcal hedefin 2\\. haftada başlar`));
   kur(HAMILE);
   m = metin(ig.ilkGunHtml());
