@@ -143,7 +143,7 @@ export const MENULER = [
   {
     id: 'serpme', tur: 'hafta-sonu', ad: 'Hafta sonu serpme kahvaltı', aciklama: 'Geç ve keyifli kahvaltı; öğlen hafif, akşam köfte ve fırın sebze.',
     ogunler: {
-      kahvalti: [['sahanda-yumurta', 1, 1, S], ['beyaz-peynir', 0, 1], ['kasar-light', 0, 1], ['siyah-zeytin', 0, 1, S], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['bal', 0, 1, S], ['tam-bugday-ekmek', 0, 1], ['cay-sekersiz', 0, 3, S]],
+      kahvalti: [['sahanda-yumurta', 1, 1, S], ['beyaz-peynir', 0, 1], ['kasar-light', 0, 1], ['yesil-zeytin', 0, 1, S], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['bal', 0, 1, S], ['tam-bugday-ekmek', 0, 1], ['cay-sekersiz', 0, 3, S]],
       ogle: [['mercimek-corbasi', 0, 1], ['gozleme-ispanakli', 1, 1], ['ayran', 0, 1, S]],
       aksam: [['izgara-kofte', 1, 1], ['firin-sebze', 0, 1], ['yogurt-light', 0, 1, S]],
       ara: [['karpuz', 0, 1, S], ['leblebi', 0, 1]],
@@ -264,6 +264,18 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
       if (!d) { d = { ...kalemYap([f, pi, 0]), m0: 0 }; k.push(d); }
       d.denge = true;
       eklenen.add(kisaAd(d.f));
+    }
+    // Takasla gelen kalem daha kalorili olabilir (ayran yerine yoğurt): öğün bütçeyi aşarsa kilitsiz kalemler çeyrek porsiyon küçülür
+    while (ogunK(k) > butce * 1.03) {
+      const fazla = ogunK(k) - butce;
+      let en = null;
+      for (const x of k) {
+        if (x.sabit || x.kilit || x.denge || x.m - ADIM < Math.min(x.mOrj ?? x.m0, 0.5) - 1e-9) continue;
+        const kalan = Math.abs(fazla - kalemKcal({ ...x, m: ADIM }));
+        if (kalan < fazla && (!en || kalan < en.kalan)) en = { x, kalan };
+      }
+      if (!en) break;
+      en.x.m -= ADIM;
     }
     if (!d) return;
     while (ogunK(k) < butce * 0.97 && d.m < 6) d.m += ADIM;

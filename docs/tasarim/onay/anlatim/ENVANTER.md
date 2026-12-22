@@ -60,7 +60,7 @@ Kaynak: demo profili, koyu tema, 390 px (`tools/anlatim-cekim.mjs --envanter`). 
 | olcu | 2 | resim | evet (3B manken) | — | İki haftada bir ölç | net | — | korundu |
 | tabak | 1 | tabak | evet | hayır | Tabak kuralı | net | — | korundu |
 | tabak | 2 | tik | hayır | evet, 14 konu | Saymadan da dengeli | net | anlamsız: kocaman tik; 14 konuda aynı çizim | tabakSimge (yalnız bu konuda) |
-| ekmek | 1 | ekmek | evet | hayır | Bir dilim ekmek ~66 kcal | net | — | çizim iyileştirildi |
+| ekmek | 1 | ekmek | evet | hayır | Bir dilim ekmek ~71 kcal | net | — | çizim iyileştirildi |
 | ekmek | 2 | ekmek | kısmen | evet, 2 konu | Dilim sayısını önceden belirle | kısaltıldı / düzeltildi | kaba ekmek | porsiyonlar (2 konuda) |
 | su-aclik | 1 | damla | kısmen | evet, 2 konu | Susuzluk açlık gibi hissettirir | kısaltıldı / düzeltildi | damla | suBekle (yalnız bu konuda) |
 | su-aclik | 2 | bardaklar | kısmen | hayır | Yemekten önce iki bardak | kısaltıldı / düzeltildi | bardak ızgarası | bardakTabak (yalnız bu konuda) |

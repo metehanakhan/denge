@@ -702,7 +702,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     sonK = k;
     makroKutu.innerHTML = [['Protein', d.p, 'protein'], ['Karbonhidrat', d.c, 'karb'], ['Yağ', d.f, 'yag']]
       .map(([ad, v, r]) => `<span class="pm" style="--pm-renk:var(--${r})"><i aria-hidden="true"></i><span>${ad}</span><b>${ondalik(v)}<span class="birim">g</span></b></span>`).join('')
-      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${sayi(d.s)} mg</span>`;
+      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${besin.st ? 'yaklaşık ' : ''}${sayi(d.s)} mg${besin.th ? '. Değerler tahmini' : ''}</span>`;
     dugmeK.textContent = `, ${sayi(k)} kcal`;
   }
   // Ürün fotoğrafına dokununca büyük hâli ve sağ altta kaynağı (js/urunIcerik.js, tembel)

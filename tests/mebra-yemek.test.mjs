@@ -196,7 +196,7 @@ test('neden: "neden?" yazınca ya da çipe dokununca son önerinin gerekçesi; s
     // Sayaçlar: gösterilen öneri sayısı ve kalana sığanların sayısı
     turev.add(liste.length).add(liste.filter((x) => (x.kcal ?? x.k) <= c.neden.kalan).length);
     for (const sayi of metinSayilari(n.metin)) {
-      assert.ok(kayit.has(sayi) || turev.has(sayi) || [7, 9, 10, 21, 60, 100].includes(sayi), `${q}: gerekçede kayıtta olmayan sayı ${sayi}: ${n.metin}`);
+      assert.ok(kayit.has(sayi) || kayit.has(sayi / 100) /* saat: 11.00 */ || turev.has(sayi) || [7, 9, 10, 21, 60, 100].includes(sayi), `${q}: gerekçede kayıtta olmayan sayı ${sayi}: ${n.metin}`);
     }
     // Çip yolu: bağlamda başka şey olsa da karttaki kayıt kullanılır
     const [, cip] = konus(['Merhaba', ['Neden?', { nedenZorla: c.neden }]]);

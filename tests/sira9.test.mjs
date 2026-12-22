@@ -141,6 +141,9 @@ test('P1-2: 28. günün görevleri bitince "Programı bitirdin" ve "Bir ayda ne 
   assert.ok(pr.gunTamamMi(a), '28. günün görevleri bitti (ölçü, özet, tartı)');
   const b = pr.programBitisi(a);
   assert.ok(b && b.kilo < 0 && b.bel === 0, JSON.stringify(b));
+  // Bugün'de günde tek koç kartı var; yapay günlerin kalorisi besin değerleriyle değişince haftalık kontrol kartı öne geçebilir.
+  // Burada sıra program bitişinde (kocSirasiSec kendi testinde denetlenir).
+  store.guncelle((s) => { s.kocSira = { t: a, id: 'programBitis', son: { programBitis: a } }; });
   let html = ciz(bugunV);
   assert.match(metin(html), /Programı bitirdin/);
   assert.match(metin(html), /Bir ayda ne değişti/);

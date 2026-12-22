@@ -546,8 +546,8 @@ test('sayaçlar: çay, şeker ve ekmek gün toplamına doğru girer', () => {
   assert.equal(once.k, 0);
   store.guncelle(() => { gun(bugun).sayac = { cay: 6, seker: 4, ekmek: { 'beyaz-ekmek': 2, 'tam-bugday-ekmek': 1 } }; });
   const t = calc.gunToplam(bugun);
-  // 6 çay × 100 ml × 1 kcal/100 g = 6; 4 küp × 2,8 g × 387/100 = 43,3; 2 × 25 g × 265/100 = 132,5; 1 × 30 g × 245/100 = 73,5
-  yakin(t.k, 6 + 43.34 + 132.5 + 73.5, 0.5, 'kcal');
+  // 6 çay × 100 ml × 1 kcal/100 g = 6; 4 küp × 2,8 g × 387/100 = 43,3; 2 × 25 g × 283/100 = 141,5; 1 × 30 g × 275/100 = 82,5
+  yakin(t.k, 6 + 43.34 + 141.5 + 82.5, 0.5, 'kcal');
   assert.equal(t.kayit, 1, 'sayaç kayıt sayılır');
   const sy = calc.sayacDegeri(store.get().gunler[bugun]);
   assert.equal(sy.ekmek, 3);

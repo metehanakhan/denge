@@ -1,0 +1,2276 @@
+{
+ "surum": 1,
+ "tarih": "2026-12-22",
+ "aciklama": "Temel besinlerin denetimi (js/foods.js). sinif: te Türkiye etiketleri, tk Türk akademik ya da resmî kaynağı, yb yabancı resmî tablo (uygulamada \"yabancı kaynak, tahmini\"). Listede olmayan temel besin \"tahmini\" görünür. alan yeni, eski önceki değer; karbonhidrat (c) lif dahildir.",
+ "besinler": {
+  "ahududu": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Raspberries, raw (no 368)"
+  },
+  "alabalik-izgara": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Nutritive Value of Foods (HG-72, 2002): Trout, baked or broiled (no 257)"
+  },
+  "ananas": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Pineapple, raw, diced (no 350)"
+  },
+  "antep-fistigi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 628,
+    "p": 19.6,
+    "c": 28.7,
+    "f": 50.3,
+    "l": 9.7,
+    "s": 320
+   },
+   "eski": {
+    "k": 570,
+    "p": 21,
+    "c": 28,
+    "f": 45,
+    "l": 10,
+    "s": 400
+   }
+  },
+  "armut": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Pears, raw, with skin (no 345)"
+  },
+  "avokado": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Avocado"
+  },
+  "ay-cekirdegi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 620,
+    "p": 25,
+    "c": 16.3,
+    "f": 52.8,
+    "l": 10.2,
+    "s": 1560
+   },
+   "eski": {
+    "k": 582,
+    "p": 19.3,
+    "c": 24,
+    "f": 49.8,
+    "l": 9,
+    "s": 400
+   }
+  },
+  "ayicek-yagi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Oil, sunflower (no 08.106)"
+  },
+  "ayran": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 9 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 37,
+    "p": 2,
+    "c": 2.5,
+    "f": 2,
+    "l": 0,
+    "s": 280
+   },
+   "eski": {
+    "k": 36,
+    "p": 1.7,
+    "c": 2.4,
+    "s": 240
+   }
+  },
+  "badem": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 14 ürünün etiketi (ortanca)"
+  },
+  "bagel-krem-peynirli": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Bagel, plain 89 g + Cream cheese, regular 1  (no 381+63)"
+  },
+  "bal": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 14 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 328,
+    "p": 0,
+    "c": 82,
+    "f": 0,
+    "l": 0,
+    "s": 0
+   },
+   "eski": {
+    "k": 304,
+    "p": 0.3,
+    "c": 82.4,
+    "l": 0.2,
+    "s": 4
+   }
+  },
+  "balkabagi-cig": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Canadian Nutrient File, Pumpkin, raw (no 2441)"
+  },
+  "barbun-tava": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Herring, rolled in flour, fried in fat (no 04.384)"
+  },
+  "barbunya-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 282,
+    "p": 21.4,
+    "c": 60.9,
+    "f": 1.2,
+    "l": 29,
+    "s": 0
+   },
+   "eski": {
+    "k": 335,
+    "p": 23,
+    "c": 60,
+    "l": 15,
+    "s": 12
+   }
+  },
+  "beyaz-ekmek": {
+   "sinif": "tk",
+   "kaynak": "Karaağaoğlu ve ark. 2008, Gıda 33(1), 19-25",
+   "alan": {
+    "k": 283,
+    "p": 8.7,
+    "c": 58.3,
+    "f": 1.5,
+    "s": 360
+   },
+   "not": "Sodyum: Türkiye'de satılan 9 ekmeğin etiketi (ortanca 0,9 g tuz)",
+   "eski": {
+    "k": 265,
+    "p": 8.5,
+    "c": 51,
+    "f": 3.2,
+    "s": 490
+   }
+  },
+  "beyaz-peynir": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 12 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 310,
+    "p": 18.4,
+    "c": 1.1,
+    "f": 25.2,
+    "l": 0,
+    "s": 1020
+   },
+   "eski": {
+    "k": 264,
+    "p": 17.5,
+    "c": 1.5,
+    "f": 21,
+    "s": 1100
+   }
+  },
+  "beyaz-peynir-light": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 147,
+    "p": 18.5,
+    "c": 2.3,
+    "f": 7,
+    "l": 0,
+    "s": 800
+   },
+   "eski": {
+    "k": 190,
+    "p": 20,
+    "c": 1.5,
+    "f": 11.5,
+    "s": 1100
+   }
+  },
+  "bezelye": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Peas, green, frozen, boiled"
+  },
+  "biber-salcasi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 10 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 108,
+    "p": 4,
+    "c": 23.1,
+    "f": 0.8,
+    "l": 5.3,
+    "s": 460
+   },
+   "eski": {
+    "k": 85,
+    "p": 3.5,
+    "c": 15,
+    "f": 1,
+    "l": 4,
+    "s": 1800
+   }
+  },
+  "bira": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Beer, 4,7 vol-% alcohol, Pilsner"
+  },
+  "biskuvi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 39 ürünün etiketi (ortanca)",
+   "alan": {
+    "s": 200
+   },
+   "eski": {
+    "s": 350
+   }
+  },
+  "boza": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)"
+  },
+  "brezilya-cevizi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Brazil nuts (no 06.592)"
+  },
+  "brokoli": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "alan": {
+    "c": 7.3
+   },
+   "eski": {
+    "c": 5
+   }
+  },
+  "bugday-unu": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 14 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 356,
+    "p": 10.8,
+    "c": 75.5,
+    "f": 1.7,
+    "l": 2.7,
+    "s": 0
+   },
+   "eski": {
+    "k": 364,
+    "p": 10.3,
+    "c": 76.3,
+    "f": 1,
+    "s": 2
+   }
+  },
+  "bulgur-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 26 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 345,
+    "p": 11,
+    "c": 74.1,
+    "f": 1.7,
+    "l": 7.8,
+    "s": 17
+   },
+   "eski": {
+    "k": 342,
+    "p": 12.3,
+    "c": 75.9,
+    "f": 1.3,
+    "l": 18.3
+   }
+  },
+  "butter-chicken": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Butter chicken, industrially made (no 03.511)"
+  },
+  "buzlu-cay": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 10 ürünün etiketi (ortanca)"
+  },
+  "cag-kebabi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Lamb, minced meat, fried without fat (no 03.480)"
+  },
+  "carkifelek": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Passion fruit, purple, raw (no 1630)"
+  },
+  "cavdar-ekmek": {
+   "sinif": "tk",
+   "kaynak": "Karaağaoğlu ve ark. 2008, Gıda 33(1), 19-25",
+   "alan": {
+    "k": 265,
+    "p": 9.4,
+    "c": 53.6,
+    "f": 1.5,
+    "s": 360
+   },
+   "not": "Sodyum: Türkiye'de satılan 9 ekmeğin etiketi (ortanca 0,9 g tuz)",
+   "eski": {
+    "k": 245,
+    "p": 8.5,
+    "c": 46,
+    "f": 3.3,
+    "s": 600
+   }
+  },
+  "cay-limonlu": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Tea, black, brewed (limonsuz) (no 45)"
+  },
+  "cay-sekersiz": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Tea, black, brewed (no 45)"
+  },
+  "ceviz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Walnuts (no 06.560)"
+  },
+  "cheddar": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)"
+  },
+  "chia-tohumu": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 456,
+    "p": 20.1,
+    "c": 34.5,
+    "f": 33.7,
+    "l": 33.1,
+    "s": 0
+   },
+   "eski": {
+    "k": 486,
+    "p": 16.5,
+    "c": 42,
+    "f": 30.7,
+    "l": 34.4,
+    "s": 16
+   }
+  },
+  "cikolata-bitter": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Chocolate, dark, 70 % cocoa (no 09.133)"
+  },
+  "cikolata-kapli-biskuvi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 17 ürünün etiketi (ortanca)"
+  },
+  "cikolata-sutlu": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Chocolate bar, milk (no 09.017)"
+  },
+  "cilek": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Strawberries, raw, sliced (no 373)"
+  },
+  "cips": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 37 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 517,
+    "p": 5.3,
+    "c": 56.2,
+    "f": 30,
+    "l": 4.2,
+    "s": 480
+   },
+   "eski": {
+    "k": 536,
+    "p": 7,
+    "c": 53,
+    "f": 34,
+    "l": 4,
+    "s": 520
+   }
+  },
+  "cokelek": {
+   "sinif": "tk",
+   "kaynak": "Şanlı ve Anlı 2020, Gıda 45(1), 139-149",
+   "alan": {
+    "k": 99,
+    "p": 19.7,
+    "c": 0.8,
+    "f": 1.8,
+    "l": 0,
+    "s": 625
+   },
+   "not": "kcal bileşimden hesaplandı",
+   "eski": {
+    "k": 100,
+    "p": 13,
+    "c": 4,
+    "f": 3.5,
+    "s": 300
+   }
+  },
+  "cop-sis": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Lamb, sirloin, roasted without fat (no 03.486)"
+  },
+  "cordon-bleu": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Schnitzel, chicken, with cheese, breaded, raw (no 03.321)"
+  },
+  "cubuk-kraker": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)"
+  },
+  "dana-biftek": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Beef, tenderloin steak, lean + fat, broiled"
+  },
+  "dana-kiyma": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Ground beef, medium, crumbled, pan-fried"
+  },
+  "dana-kiyma-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Beef, minced meat, 13 % fat, without salt and water, raw (no 03.397)"
+  },
+  "dana-kiyma-yagsiz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Beef, minced meat, max 6 % fat, fried without fat (no 03.139)"
+  },
+  "dana-kusbasi": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Stewing beef, lean, simmered"
+  },
+  "dana-kusbasi-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Beef, chuck roll, raw (no 03.057)"
+  },
+  "dil-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 326,
+    "p": 24.6,
+    "c": 1.5,
+    "f": 25,
+    "l": 0,
+    "s": 720
+   },
+   "eski": {
+    "k": 300,
+    "p": 24,
+    "f": 22,
+    "s": 900
+   }
+  },
+  "domates": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Tomato, raw (no 2460)"
+  },
+  "domates-salcasi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 9 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 99,
+    "p": 5.1,
+    "c": 21.4,
+    "f": 0.2,
+    "l": 4.6,
+    "s": 280
+   },
+   "eski": {
+    "k": 82,
+    "p": 4.3,
+    "c": 14,
+    "f": 0.5,
+    "l": 4.1,
+    "s": 1200
+   }
+  },
+  "dondurma": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 36 ürünün etiketi (ortanca)"
+  },
+  "doner-tavuk": {
+   "sinif": "tk",
+   "kaynak": "Türkmen ve Tiske İnan 2025, Selcuk J Agr Food Sci 39(3)",
+   "alan": {
+    "k": 253,
+    "p": 27.5,
+    "c": 0,
+    "f": 15.9,
+    "s": 916
+   },
+   "not": "kcal bileşimden hesaplandı; tek ildeki satış noktaları",
+   "eski": {
+    "k": 210,
+    "p": 22,
+    "c": 3,
+    "f": 12.5,
+    "s": 700
+   }
+  },
+  "draje": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 15 ürünün etiketi (ortanca)"
+  },
+  "elma": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Apple, unspecified, raw (no 06.758)"
+  },
+  "elma-suyu": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 7 ürünün etiketi (ortanca)"
+  },
+  "enerji-icecegi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 21 ürünün etiketi (ortanca)"
+  },
+  "enerji-icecegi-sekersiz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Energy drink, with taurine, caffeine and B-vitamins, sugar free"
+  },
+  "ezine-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 311,
+    "p": 17.8,
+    "c": 1.4,
+    "f": 25.7,
+    "l": 0,
+    "s": 1200
+   },
+   "eski": {
+    "k": 280,
+    "p": 16,
+    "c": 2,
+    "f": 23
+   }
+  },
+  "findik": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 7 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 696,
+    "p": 16,
+    "c": 21,
+    "f": 62.9,
+    "l": 9.8,
+    "s": 0
+   },
+   "eski": {
+    "k": 628,
+    "p": 15,
+    "c": 16.7,
+    "f": 60.8,
+    "l": 9.7
+   }
+  },
+  "findik-kremasi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 7 ürünün etiketi (ortanca)"
+  },
+  "findikli-cikolata": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 22 ürünün etiketi (ortanca)"
+  },
+  "firin-tavuk-baget": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Chicken, leg (thigh and drumstick), with skin, roasted (no 03.244)"
+  },
+  "fistik-ezmesi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)"
+  },
+  "frenk-uzumu-siyah": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Currant, european black, raw (no 1541)"
+  },
+  "galeta-tam": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Rusk (no 05.073)"
+  },
+  "gazli-limon": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Soda, Bitter Lemon"
+  },
+  "gazli-portakal": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 31,
+    "p": 0,
+    "c": 7.5,
+    "f": 0,
+    "l": 0,
+    "s": 0
+   },
+   "eski": {
+    "k": 45,
+    "c": 11,
+    "s": 8
+   }
+  },
+  "gazoz": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 27 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 36,
+    "p": 0,
+    "c": 9,
+    "f": 0,
+    "l": 0,
+    "s": 0
+   },
+   "eski": {
+    "k": 40,
+    "c": 10,
+    "s": 10
+   }
+  },
+  "gofret": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 45 ürünün etiketi (ortanca)"
+  },
+  "gofret-findikli": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 16 ürünün etiketi (ortanca)",
+   "alan": {
+    "s": 200
+   },
+   "eski": {
+    "s": 80.0
+   }
+  },
+  "granola": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 20 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 442,
+    "p": 11,
+    "c": 66.1,
+    "f": 17.5,
+    "l": 7.5,
+    "s": 80
+   },
+   "eski": {
+    "k": 470,
+    "p": 10,
+    "c": 64,
+    "f": 19,
+    "l": 7,
+    "s": 30
+   }
+  },
+  "gravyer": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 386,
+    "p": 28.2,
+    "c": 1.8,
+    "f": 28.5,
+    "l": 0,
+    "s": 880
+   },
+   "eski": {
+    "k": 410,
+    "p": 28,
+    "c": 0.4,
+    "f": 32,
+    "s": 330
+   }
+  },
+  "grissini": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 13 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 459,
+    "p": 11.2,
+    "c": 62.7,
+    "f": 17.2,
+    "l": 3.5,
+    "s": 360
+   },
+   "eski": {
+    "k": 410,
+    "p": 12,
+    "c": 68,
+    "f": 9.5,
+    "l": 3,
+    "s": 800
+   }
+  },
+  "hamsi-izgara": {
+   "sinif": "tk",
+   "kaynak": "Kocatepe ve ark. 2011, Gıda 36(2), 71-75",
+   "alan": {
+    "k": 261,
+    "p": 25.6,
+    "c": 0,
+    "f": 17.5
+   },
+   "not": "Karadeniz hamsisi; yağ mevsime göre değişir",
+   "eski": {
+    "k": 170,
+    "p": 22,
+    "f": 9
+   }
+  },
+  "haslanmis-yumurta": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Egg, boiled (no 02.026)"
+  },
+  "havuc": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Carrots, raw"
+  },
+  "hellim-izgara": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)"
+  },
+  "hindi-fume": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 14 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 112,
+    "p": 17,
+    "c": 1.5,
+    "f": 4,
+    "l": 0,
+    "s": 720
+   },
+   "eski": {
+    "k": 105,
+    "p": 18,
+    "c": 2.5,
+    "f": 2.5,
+    "s": 1000
+   }
+  },
+  "hindistan-cevizi-taze": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Coconut, raw (no 06.769)"
+  },
+  "hurma": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Dates, dried (no 06.527)"
+  },
+  "hurma-medjool": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Dates, dried (no 06.527)"
+  },
+  "ispanak-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "alan": {
+    "c": 3.1
+   },
+   "eski": {
+    "c": 1.4
+   }
+  },
+  "istavrit-tava": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Herring, rolled in flour, fried in fat (no 04.384)"
+  },
+  "jole-seker": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 36 ürünün etiketi (ortanca)"
+  },
+  "kabak": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Squash, zucchini, raw (no 06.085)"
+  },
+  "kabak-cekirdegi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 566,
+    "p": 29.2,
+    "c": 23.5,
+    "f": 43.1,
+    "l": 14.6,
+    "s": 120
+   },
+   "eski": {
+    "k": 560,
+    "p": 30,
+    "c": 10.7,
+    "f": 49,
+    "l": 6,
+    "s": 300
+   }
+  },
+  "kaju": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 598,
+    "p": 18,
+    "c": 29.4,
+    "f": 47,
+    "l": 8.2,
+    "s": 12
+   },
+   "not": "Sodyum tuzsuz kaju için; tuzlu kajuda 270-680 mg",
+   "eski": {
+    "k": 553,
+    "p": 18.2,
+    "c": 30.2,
+    "f": 43.8,
+    "l": 3.3
+   }
+  },
+  "kakaolu-sut": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Nutritive Value of Foods (HG-72, 2002), Chocolate milk, whole (kaynak porsiyon d (no 128)"
+  },
+  "kalamar-tava": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "alan": {
+    "k": 301,
+    "p": 10.8,
+    "c": 29.8,
+    "f": 15.6,
+    "l": 1,
+    "s": 809
+   },
+   "not": "Hamurlu kızarmış kalamar; İngiltere analizi 288 kcal ile tutuyor",
+   "eski": {
+    "k": 175,
+    "p": 17.9,
+    "c": 7.8,
+    "f": 7.5,
+    "l": 0.2,
+    "s": 300
+   }
+  },
+  "karides": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Shrimp, boiled or steamed"
+  },
+  "karnabahar": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Cauliflower, boiled, drained (no 2046)"
+  },
+  "karpuz": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Watermelon, diced (no 379)"
+  },
+  "kasar-light": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Cheese, hard, low-fat, Norvegia (no 01.040)"
+  },
+  "kasar-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 37 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 350,
+    "p": 25,
+    "c": 1.5,
+    "f": 26,
+    "l": 0,
+    "s": 680
+   },
+   "eski": {
+    "k": 370,
+    "p": 26,
+    "f": 29,
+    "s": 700
+   }
+  },
+  "kavun": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Cantaloupe, cubes (no 322)"
+  },
+  "kaymak": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 554,
+    "p": 1.8,
+    "c": 2.9,
+    "f": 60,
+    "l": 0,
+    "s": 66
+   },
+   "eski": {
+    "k": 515,
+    "p": 3,
+    "c": 3,
+    "f": 55,
+    "s": 40
+   }
+  },
+  "kazandibi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)"
+  },
+  "keci-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 9 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 329,
+    "p": 17.6,
+    "c": 1.9,
+    "f": 28,
+    "l": 0,
+    "s": 800
+   },
+   "eski": {
+    "k": 290,
+    "p": 19,
+    "c": 1.5,
+    "f": 23,
+    "s": 900
+   }
+  },
+  "kefir": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 8 ürünün etiketi (ortanca)"
+  },
+  "kefir-meyveli": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 8 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 66,
+    "p": 2.7,
+    "c": 9.4,
+    "f": 1.9,
+    "l": 0,
+    "s": 40
+   },
+   "eski": {
+    "k": 75,
+    "p": 3,
+    "c": 11,
+    "f": 2,
+    "s": 45
+   }
+  },
+  "kepekli-ekmek": {
+   "sinif": "tk",
+   "kaynak": "Karaağaoğlu ve ark. 2008, Gıda 33(1), 19-25",
+   "alan": {
+    "k": 260,
+    "p": 8.5,
+    "c": 52.2,
+    "f": 1.2,
+    "s": 360
+   },
+   "not": "Sodyum: Türkiye'de satılan 9 ekmeğin etiketi (ortanca 0,9 g tuz)",
+   "eski": {
+    "k": 240,
+    "p": 9.5,
+    "c": 44,
+    "f": 3,
+    "s": 480
+   }
+  },
+  "ketcap": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Tomato ketchup (no 06.079)"
+  },
+  "keten-tohumu": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 454,
+    "p": 18.1,
+    "c": 38.6,
+    "f": 33.1,
+    "l": 35.1,
+    "s": 150
+   },
+   "eski": {
+    "k": 534,
+    "p": 18.3,
+    "c": 28.9,
+    "f": 42.2,
+    "l": 27.3,
+    "s": 30
+   }
+  },
+  "kiraz": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Cherries, sweet, raw (no 288)"
+  },
+  "kirmizi-biber": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Sweet pepper, red, raw (no 06.048)"
+  },
+  "kirmizi-mercimek-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 11 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 322,
+    "p": 26,
+    "c": 61,
+    "f": 1.4,
+    "l": 19.1,
+    "s": 0
+   },
+   "eski": {
+    "k": 358,
+    "p": 23.9,
+    "c": 63.1,
+    "f": 2.2,
+    "l": 10.8,
+    "s": 7
+   }
+  },
+  "kivi": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Kiwi fruit, raw, without skin (no 311)"
+  },
+  "kola": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 15 ürünün etiketi (ortanca)"
+  },
+  "kori-soslu-tavuk": {
+   "sinif": "yb",
+   "kaynak": "İrlanda gıda kurumu",
+   "not": "Chicken jalfrezi, paket servis ortalaması (no Ek D)"
+  },
+  "kraker": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 27 ürünün etiketi (ortanca)"
+  },
+  "krem-peynir": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 184,
+    "p": 12.5,
+    "c": 3.2,
+    "f": 13.3,
+    "l": 0,
+    "s": 480
+   },
+   "eski": {
+    "k": 290,
+    "p": 6,
+    "c": 4,
+    "f": 28,
+    "s": 400
+   }
+  },
+  "krema": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Cream, whipping, 37 % fat (no 01.015)"
+  },
+  "kremali-biskuvi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 31 ürünün etiketi (ortanca)"
+  },
+  "kumkuat": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Kumquat, raw (no 1586)"
+  },
+  "kuru-armut": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Pear, dried halves, sulphured, uncooked (no 1649)"
+  },
+  "kuru-elma": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Apple, dried, sulphured, uncooked (no 1490)"
+  },
+  "kuru-erik": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Prunes, dried, uncooked (no 363)"
+  },
+  "kuru-fasulye-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 11 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 284,
+    "p": 20.8,
+    "c": 59.2,
+    "f": 1.3,
+    "l": 28,
+    "s": 0
+   },
+   "eski": {
+    "k": 333,
+    "p": 23.4,
+    "c": 60.3,
+    "f": 0.8,
+    "l": 15.2,
+    "s": 16
+   }
+  },
+  "kuru-fasulye-haslanmis": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Beans, white, cooked (no 06.251)"
+  },
+  "kuru-incir": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Figs, dried (no 294)"
+  },
+  "kuru-kayisi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 280,
+    "p": 2.8,
+    "c": 70.4,
+    "f": 0.2,
+    "l": 7.2,
+    "s": 0
+   },
+   "eski": {
+    "k": 241,
+    "p": 3.4,
+    "c": 62.6,
+    "f": 0.5,
+    "l": 7.3,
+    "s": 10
+   }
+  },
+  "kuru-uzum": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 331,
+    "p": 2.7,
+    "c": 81.3,
+    "f": 0.6,
+    "l": 5.3,
+    "s": 11
+   },
+   "eski": {
+    "k": 299,
+    "p": 3.1,
+    "c": 79,
+    "f": 0.5,
+    "l": 3.7
+   }
+  },
+  "kuzu-ciger": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Liver, veal, pan-fried"
+  },
+  "kuzu-incik": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Lamb, shoulder, roasted (no 03.482)"
+  },
+  "labne": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 11 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 189,
+    "p": 4.5,
+    "c": 4.5,
+    "f": 17,
+    "l": 0,
+    "s": 280
+   },
+   "eski": {
+    "k": 230,
+    "p": 6,
+    "c": 3.5,
+    "f": 21.5,
+    "s": 400
+   }
+  },
+  "lahana-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Cabbage, white, Norwegian, raw (no 06.037)"
+  },
+  "lavas": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 7 ürünün etiketi (ortanca)"
+  },
+  "leblebi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 368,
+    "p": 20.7,
+    "c": 67.8,
+    "f": 5.9,
+    "l": 12,
+    "s": 6
+   },
+   "eski": {
+    "k": 370,
+    "p": 22,
+    "c": 57.5,
+    "f": 6,
+    "s": 20
+   }
+  },
+  "limon": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Lemons, raw, without peel (no 312)"
+  },
+  "limon-suyu": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Canadian Nutrient File, Lemon juice, raw (no 1589)"
+  },
+  "limonata": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 8 ürünün etiketi (ortanca)"
+  },
+  "lokum": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)"
+  },
+  "lor-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 168,
+    "p": 12.4,
+    "c": 3.3,
+    "f": 11.4,
+    "l": 0,
+    "s": 560
+   },
+   "eski": {
+    "k": 120,
+    "p": 13,
+    "c": 3.5,
+    "f": 6,
+    "s": 250
+   }
+  },
+  "makadamya": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Macadamia nuts, raw (no 06.617)"
+  },
+  "makarna-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 71 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 357,
+    "p": 11.5,
+    "c": 74.7,
+    "f": 1.6,
+    "l": 3,
+    "s": 0
+   },
+   "eski": {
+    "k": 371,
+    "p": 13,
+    "f": 1.5,
+    "l": 3.2,
+    "s": 6
+   }
+  },
+  "makarna-tam-bugday": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Pasta, whole grain, cooked with salt (no 05.335)"
+  },
+  "mango": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Mangos, raw, sliced (no 320)"
+  },
+  "mantar": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Mushrooms, raw"
+  },
+  "margarin": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 16 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 531,
+    "p": 0.2,
+    "c": 0.5,
+    "f": 59,
+    "l": 0,
+    "s": 80
+   },
+   "not": "Kâse margarin; paket margarin 630 kcal",
+   "eski": {
+    "k": 720,
+    "c": 0.7,
+    "f": 80,
+    "s": 500
+   }
+  },
+  "marul": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Lettuce leaves, Norwegian, raw (no 06.058)"
+  },
+  "mayonez": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Mayonnaise, full fat, 80 % fat (no 08.009)"
+  },
+  "meyve-suyu": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 15 ürünün etiketi (ortanca)"
+  },
+  "meyveli-soda": {
+   "sinif": "tk",
+   "kaynak": "Oruç ve İzgi 2020, Gıda 45(2)",
+   "alan": {
+    "s": 16
+   },
+   "eski": {
+    "s": 100
+   }
+  },
+  "meyveli-yogurt": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods 2008, Yogourt, vanilla or fruit, 1-2% M.F. ("
+  },
+  "misir-cipsi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 23 ürünün etiketi (ortanca)"
+  },
+  "misir-gevregi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 380,
+    "p": 7,
+    "c": 83.4,
+    "f": 2.6,
+    "l": 3.6,
+    "s": 240
+   },
+   "eski": {
+    "c": 84,
+    "f": 1,
+    "l": 3,
+    "s": 700
+   }
+  },
+  "misir-haslanmis": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Corn, sweet, boiled"
+  },
+  "misir-nisastasi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Corn starch (no 05.015)"
+  },
+  "mozzarella": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 312,
+    "p": 22.8,
+    "c": 1.8,
+    "f": 23,
+    "l": 0,
+    "s": 480
+   },
+   "eski": {
+    "k": 280,
+    "p": 22,
+    "c": 2.5,
+    "f": 20,
+    "s": 600
+   }
+  },
+  "murver": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Elderberry, raw (no 1544)"
+  },
+  "muz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Banana, raw (no 06.525)"
+  },
+  "nektarin": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Nectarines, raw (no 326)"
+  },
+  "nohut-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 335,
+    "p": 19.7,
+    "c": 61,
+    "f": 5.7,
+    "l": 20.1,
+    "s": 0
+   },
+   "eski": {
+    "k": 364,
+    "p": 19.3,
+    "c": 60.7,
+    "f": 6,
+    "l": 17.4,
+    "s": 24
+   }
+  },
+  "orgu-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 340,
+    "p": 24.4,
+    "c": 0.8,
+    "f": 26.8,
+    "l": 0,
+    "s": 1080
+   },
+   "eski": {
+    "k": 300,
+    "p": 22,
+    "c": 2,
+    "f": 23,
+    "s": 1000
+   }
+  },
+  "paket-kek": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 50 ürünün etiketi (ortanca)"
+  },
+  "pancar": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Beets, boiled"
+  },
+  "papaya": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Papayas, raw, cubes (no 335)"
+  },
+  "pastirma": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 15 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 201,
+    "p": 32,
+    "c": 2.5,
+    "f": 7,
+    "l": 0,
+    "s": 2800
+   },
+   "eski": {
+    "k": 250,
+    "p": 28,
+    "f": 14,
+    "s": 2400
+   }
+  },
+  "patates-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Potatoes, storage, raw (no 06.004)"
+  },
+  "patates-haslanmis": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Potato, boiled without skin"
+  },
+  "patates-salatasi-mayonezli": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods 2008, Potato salad, homemade (kaynak porsiyo"
+  },
+  "patlican-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Aubergine, raw (no 06.015)"
+  },
+  "patlican-kozlenmis": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "alan": {
+    "c": 9.6
+   },
+   "eski": {
+    "c": 7
+   }
+  },
+  "pekan-cevizi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Pecan nuts (no 06.593)"
+  },
+  "pekmez": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 14 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 283,
+    "p": 1.3,
+    "c": 70.2,
+    "f": 0,
+    "l": 0.2,
+    "s": 40
+   },
+   "eski": {
+    "k": 293,
+    "p": 1,
+    "c": 72,
+    "f": 0.3,
+    "l": 0,
+    "s": 50
+   }
+  },
+  "pirasa-cig": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Canadian Nutrient File, Leeks (bulb and lower-leaf portion), raw (no 2396)"
+  },
+  "pirinc-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 41 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 346,
+    "p": 7,
+    "c": 77.3,
+    "f": 0.6,
+    "l": 1.3,
+    "s": 0
+   },
+   "eski": {
+    "k": 365,
+    "p": 7.1,
+    "c": 80,
+    "f": 0.7,
+    "s": 5
+   }
+  },
+  "pomelo": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Pummelo, raw (no 1674)"
+  },
+  "portakal": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Orange, raw (no 06.520)"
+  },
+  "protein-bar": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 19 ürünün etiketi (ortanca)",
+   "alan": {
+    "s": 160
+   },
+   "eski": {
+    "s": 250.0
+   }
+  },
+  "proteinli-sut": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)"
+  },
+  "raki": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Spirits, 40 vol-% alcohol (no 13.012)"
+  },
+  "recel": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 43 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 276,
+    "p": 0.4,
+    "c": 69,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   },
+   "eski": {
+    "k": 250,
+    "c": 62,
+    "f": 0.1,
+    "l": 0.8,
+    "s": 20
+   }
+  },
+  "roka": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Salad, rocket, raw (no 06.100)"
+  },
+  "salam": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 15 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 205,
+    "p": 11,
+    "c": 4.5,
+    "f": 15,
+    "l": 0,
+    "s": 720
+   },
+   "eski": {
+    "k": 260,
+    "p": 13,
+    "c": 3,
+    "f": 22,
+    "s": 1100
+   }
+  },
+  "salatalik": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Cucumber, Norwegian, raw (no 06.010)"
+  },
+  "salep": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)"
+  },
+  "salgam": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)"
+  },
+  "sarap-kirmizi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Wine, red, 12 vol-% alcohol"
+  },
+  "seftali": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Peaches, raw, sliced (no 338)"
+  },
+  "seker": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Sugar, white, caster sugar, cube sugar (no 09.002)"
+  },
+  "simit": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Bagels, home-made (no 05.454)"
+  },
+  "siyah-zeytin": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 10 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 364,
+    "p": 1.8,
+    "c": 7.9,
+    "f": 36.6,
+    "l": 2.2,
+    "s": 2200
+   },
+   "not": "Salamurada kuru sele tipi; dilimli kavanoz zeytin (133-140 kcal) ayrı",
+   "eski": {
+    "k": 260,
+    "c": 6,
+    "f": 25.5,
+    "l": 3.5,
+    "s": 1800
+   }
+  },
+  "smoothie-orman-meyveli": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Smoothie, yogurt, juice, banana and berries"
+  },
+  "smoothie-yaban-mersini": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Smoothie, yogurt, juice, banana and berries"
+  },
+  "soda": {
+   "sinif": "tk",
+   "kaynak": "Oruç ve İzgi 2020, Gıda 45(2)",
+   "alan": {
+    "s": 18
+   },
+   "not": "Türkiye doğal mineralli suları; marka marka değişir",
+   "eski": {
+    "s": 120
+   }
+  },
+  "sogus": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "red, ripe, raw ve Matvaretabellen 06.010 Cucumber, Norwegian, raw, yarı yarıya h"
+  },
+  "somon-fume": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Nutritive Value of Foods (HG-72, 2002): Salmon, smoked (chinook) (no 248)"
+  },
+  "somon-izgara": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Salmon, Atlantic, farmed, baked or broiled"
+  },
+  "sosis": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 11 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 211,
+    "p": 11,
+    "c": 4,
+    "f": 16.2,
+    "l": 0,
+    "s": 720
+   },
+   "eski": {
+    "k": 230,
+    "p": 12,
+    "c": 6,
+    "f": 17.5,
+    "s": 900
+   }
+  },
+  "sucuk": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 42 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 432,
+    "p": 16,
+    "c": 2,
+    "f": 40,
+    "l": 0,
+    "s": 800
+   },
+   "eski": {
+    "k": 450,
+    "p": 20,
+    "c": 2.5,
+    "s": 1600
+   }
+  },
+  "susam": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Sesame seeds, with shell (no 05.030)"
+  },
+  "sut-tam-yagli": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Milk, whole, 3,5 % fat, Tine (no 01.001)"
+  },
+  "sut-yagsiz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Milk, skimmed, Tine (no 01.003)"
+  },
+  "sut-yarim-yagli": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Milk, semi-skimmed, 1,2 % fat, organic"
+  },
+  "sutlac": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)"
+  },
+  "suzme-yogurt": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 104,
+    "p": 8,
+    "c": 4.8,
+    "f": 5.8,
+    "l": 0,
+    "s": 40
+   },
+   "not": "Fermente Süt Ürünleri Tebliği 2022/44: süzme yoğurtta protein en az %8",
+   "eski": {
+    "k": 120,
+    "p": 7,
+    "c": 4,
+    "f": 8.5
+   }
+  },
+  "suzme-yogurt-yagsiz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Yoghurt, plain, 2 % fat, Greek/Turkish (no 01.334)"
+  },
+  "tahin": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 7 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 645,
+    "p": 20.5,
+    "c": 22.9,
+    "f": 54,
+    "l": 8.4,
+    "s": 120
+   },
+   "eski": {
+    "k": 595,
+    "p": 17,
+    "c": 21,
+    "l": 9.3,
+    "s": 115
+   }
+  },
+  "tahin-helvasi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 24 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 543,
+    "p": 12.8,
+    "c": 49.5,
+    "f": 34.2,
+    "l": 3.8,
+    "s": 80
+   },
+   "eski": {
+    "k": 520,
+    "p": 12,
+    "c": 51,
+    "f": 30,
+    "l": 3.5,
+    "s": 150
+   }
+  },
+  "tahin-pekmez": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 432,
+    "p": 10.1,
+    "c": 48.4,
+    "f": 23.2,
+    "l": 5.4,
+    "s": 80
+   },
+   "eski": {
+    "k": 444,
+    "p": 9,
+    "c": 46.5,
+    "f": 27.2,
+    "l": 4.5,
+    "s": 75
+   }
+  },
+  "tam-bugday-ekmek": {
+   "sinif": "tk",
+   "kaynak": "Karaağaoğlu ve ark. 2008, Gıda 33(1), 19-25",
+   "alan": {
+    "k": 275,
+    "p": 9.9,
+    "c": 54.7,
+    "f": 1.7,
+    "s": 360
+   },
+   "not": "Sodyum: Türkiye'de satılan 9 ekmeğin etiketi (ortanca 0,9 g tuz)",
+   "eski": {
+    "k": 245,
+    "p": 10,
+    "c": 43,
+    "f": 3.4,
+    "s": 450
+   }
+  },
+  "tam-bugday-unu": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Wheat flour, wholemeal (no 05.006)"
+  },
+  "tavuk-but-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Chicken, leg (thigh and drumstick), without skin, raw (no 03.332)"
+  },
+  "tavuk-gogsu-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Chicken, fillet, without skin, raw (no 03.205)"
+  },
+  "tavuk-sinitzel": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Chicken nuggets, deep fried, fast food restaurant (no 03.307)"
+  },
+  "taze-fasulye-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Beans, green, French, raw (no 06.098)"
+  },
+  "taze-fasulye-haslanmis": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Beans, green (snap), boiled"
+  },
+  "tereyagi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 28 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 744,
+    "p": 0.6,
+    "c": 0.9,
+    "f": 82,
+    "l": 0,
+    "s": 0
+   },
+   "eski": {
+    "k": 717,
+    "p": 0.9,
+    "c": 0.1,
+    "f": 81,
+    "s": 11
+   }
+  },
+  "ton-baligi-suda": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Nutritive Value of Foods (HG-72, 2002): Tuna, canned, water pack, chunk light, d (no 261)"
+  },
+  "ton-baligi-zeytinyagli": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 15 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 192,
+    "p": 23,
+    "c": 0.4,
+    "f": 10.8,
+    "l": 0,
+    "s": 600
+   },
+   "eski": {
+    "k": 190,
+    "p": 26,
+    "c": 0,
+    "f": 9.5,
+    "s": 350
+   }
+  },
+  "tonik": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Soda, Tonic Water"
+  },
+  "tulum-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 9 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 333,
+    "p": 24,
+    "c": 1.2,
+    "f": 26.2,
+    "l": 0,
+    "s": 1120
+   },
+   "eski": {
+    "k": 380,
+    "c": 1.5,
+    "f": 31,
+    "s": 1300
+   }
+  },
+  "tursu": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 29 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 17,
+    "p": 1,
+    "c": 3.3,
+    "f": 0.1,
+    "l": 1.2,
+    "s": 1300
+   },
+   "eski": {
+    "k": 12,
+    "p": 0.6,
+    "c": 2,
+    "f": 0.2,
+    "s": 1200
+   }
+  },
+  "uskumru-izgara": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods: Mackerel, Atlantic, baked or broiled"
+  },
+  "uzum": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Grapes, raw (no 06.528)"
+  },
+  "uzum-kirmizi": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Grape, red or green (European type, such as Thompson seedless), raw (no 1718)"
+  },
+  "uzum-siyah": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Grape, red or green (European type, such as Thompson seedless), raw (no 1718)"
+  },
+  "uzum-yesil": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Grape, red or green (European type, such as Thompson seedless), raw (no 1718)"
+  },
+  "vişne-nektari": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 47,
+    "p": 0.2,
+    "c": 11.4,
+    "f": 0,
+    "l": 0.1,
+    "s": 3
+   },
+   "eski": {
+    "k": 55,
+    "c": 13.5
+   }
+  },
+  "yaban-mersini": {
+   "sinif": "yb",
+   "kaynak": "ABD besin tablosu (USDA)",
+   "not": "Home and Garden Bulletin 72 (2002): Blueberries, raw (no 283)"
+  },
+  "yenidunya": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Loquat, raw (no 1601)"
+  },
+  "yer-fistigi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 591,
+    "p": 25.4,
+    "c": 20.4,
+    "f": 48.5,
+    "l": 10.3,
+    "s": 200
+   },
+   "eski": {
+    "k": 585,
+    "p": 24,
+    "c": 21,
+    "f": 49.7,
+    "l": 8,
+    "s": 410
+   }
+  },
+  "yer-fistigi-cig": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Matvaretabellen: Peanuts, raw (no 06.557)"
+  },
+  "yesil-biber": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Sweet pepper, green, raw (no 06.047)"
+  },
+  "yesil-mercimek-cig": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 10 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 308,
+    "p": 21.4,
+    "c": 66.3,
+    "f": 1.4,
+    "l": 24.1,
+    "s": 10
+   },
+   "eski": {
+    "k": 352,
+    "p": 24.6,
+    "c": 63.4,
+    "f": 1.1,
+    "l": 10.7,
+    "s": 6
+   }
+  },
+  "yesil-zeytin": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 18 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 208,
+    "p": 1.7,
+    "c": 4.2,
+    "f": 21.2,
+    "l": 3.1,
+    "s": 1640
+   },
+   "not": "Markaların ortancası; etiketler 110 ile 285 kcal arasında",
+   "eski": {
+    "k": 145,
+    "p": 1,
+    "c": 3.8,
+    "f": 15.3,
+    "l": 3.3,
+    "s": 1556
+   }
+  },
+  "yildiz-meyvesi": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Carambola (star fruit), raw (no 1523)"
+  },
+  "yogurt-light": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 54,
+    "p": 4,
+    "c": 6.3,
+    "f": 1.5,
+    "l": 0,
+    "s": 40
+   },
+   "eski": {
+    "k": 40,
+    "p": 3.8,
+    "c": 4.8,
+    "f": 0.6,
+    "s": 50
+   }
+  },
+  "yogurt-tam-yagli": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 75,
+    "p": 4,
+    "c": 6.3,
+    "f": 3.8,
+    "l": 0,
+    "s": 40
+   },
+   "not": "Kaymaksız, homojenize; kaymaklı yoğurt 85-99 kcal",
+   "eski": {
+    "k": 61,
+    "p": 3.5,
+    "c": 4.7,
+    "f": 3.3,
+    "s": 46
+   }
+  },
+  "yulaf-ekmek": {
+   "sinif": "tk",
+   "kaynak": "Karaağaoğlu ve ark. 2008, Gıda 33(1), 19-25",
+   "alan": {
+    "k": 290,
+    "p": 8.1,
+    "c": 58.5,
+    "f": 2.6,
+    "s": 360
+   },
+   "not": "Sodyum: Türkiye'de satılan 9 ekmeğin etiketi (ortanca 0,9 g tuz)",
+   "eski": {
+    "k": 250,
+    "p": 9,
+    "c": 45,
+    "f": 4,
+    "s": 470
+   }
+  },
+  "yulaf-ezmesi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 6 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 368,
+    "p": 13.2,
+    "c": 67,
+    "f": 7.3,
+    "l": 9,
+    "s": 0
+   },
+   "eski": {
+    "k": 379,
+    "c": 67.7,
+    "f": 6.5,
+    "l": 10,
+    "s": 6
+   }
+  },
+  "yunan-salatasi": {
+   "sinif": "yb",
+   "kaynak": "Kanada besin tablosu (Health Canada)",
+   "not": "Nutrient Value of Some Common Foods 2008, Greek salad, 250 mL (kaynak porsiyon d"
+  },
+  "yunan-salatasi-sossuz": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Greek salad, with feta cheese and olives (no 06.712)"
+  },
+  "zeytinyagi": {
+   "sinif": "yb",
+   "kaynak": "Norveç besin tablosu (Matvaretabellen)",
+   "not": "Oil, olive (no 08.019)"
+  }
+ }
+}

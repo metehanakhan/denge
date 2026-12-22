@@ -77,6 +77,22 @@ export function alerjenKalin(metin, alerjenler = []) {
 }
 const evet = (v, a, b) => (v === true ? a : v === false ? b : null);
 
+// Besin değerlerinin nereden geldiği (tools/besin-duzelt.py): i iki kaynak tutuyor, e market etiketi, g gönüllü girişi,
+// t tahmini, s şüpheli. t ve s ürünün en üstünde de söylenir; kesin değer sanılmasın.
+export const DOGRULAMA = {
+  i: 'Değerler Türkçe etiketle karşılaştırıldı',
+  e: '',
+  g: 'Gönüllülerin girdiği değer, etiketle karşılaştırılmadı',
+  t: 'Tahmini değer',
+  s: 'Doğrulanamayan değer',
+};
+export const tahminiMi = (d = {}) => d.dg === 't' || d.dg === 's';
+export function tahminNotu(d = {}) {
+  if (!tahminiMi(d)) return '';
+  const neden = d.dn ? `${d.dn.charAt(0).toLocaleLowerCase('tr')}${d.dn.slice(1)}. ` : '';
+  return `<b>Bu değerler tahmini:</b> ${esc(neden)}Paketin üstündeki değeri esas al.`;
+}
+
 // Bölümün HTML'i. d: içerik verisi (yoksa {}), tarih: verinin tarihi
 export function icerikHtml(b, d = {}, { tarih = '' } = {}) {
   const v = degerler(b, d);
@@ -89,7 +105,7 @@ export function icerikHtml(b, d = {}, { tarih = '' } = {}) {
   // Küçük değer (tuz 0,03 g gibi) sıfır görünmesin: 1'in altında iki ondalık
   const yaz = (y) => (y > 0 && y < 1 ? (Math.round(y * 100) / 100).toLocaleString('tr-TR') : ondalik(y));
   const hucre = (x, g, n = 1) => (x == null ? '<td>?</td>' : `<td>${n ? yaz((x * g) / 100) : sayi((x * g) / 100)}</td>`);
-  const satirlar = [['Enerji (kcal)', v.k, 0], ['Yağ', v.f], ['Doymuş yağ', v.dy, 1, true], ['Karbonhidrat', v.c], ['Şeker', v.sk, 1, true], [`Lif${b.lt || d.lt ? ' (yaklaşık)' : ''}`, v.l], ['Protein', v.p], ['Tuz', v.tuz]]
+  const satirlar = [['Enerji (kcal)', v.k, 0], ['Yağ', v.f], ['Doymuş yağ', v.dy, 1, true], ['Karbonhidrat', v.c], ['Şeker', v.sk, 1, true], [`Lif${b.lt || d.lt ? ' (yaklaşık)' : ''}`, v.l], ['Protein', v.p], [`Tuz${b.st ? ' (yaklaşık)' : ''}`, v.tuz]]
     .filter(([, x, , ic]) => x != null || !ic)
     .map(([ad, x, n = 1, ic]) => `<tr${ic ? ' class="ic"' : ''}><th scope="row">${ad}</th>${sut.map(([, g]) => hucre(x, g, n)).join('')}</tr>`).join('');
   const tablo = `<table class="ui-tablo"><thead><tr><th scope="col"><span class="sr-only">Değer</span></th>${sut.map(([a]) => `<th scope="col">${esc(a)}</th>`).join('')}</tr></thead><tbody>${satirlar}</tbody></table>`;
@@ -102,9 +118,10 @@ export function icerikHtml(b, d = {}, { tarih = '' } = {}) {
     evet(d.pm, 'Palm yağı içerir', 'Palm yağı yok'), evet(d.tt, d.tl?.length ? `Tatlandırıcı: ${esc(d.tl.slice(0, 2).join(', '))}` : 'Tatlandırıcı içerir', null),
     evet(d.vg, 'Vegan', null), d.vg ? null : evet(d.vj, 'Vejetaryen', null), evet(d.gl, 'Glutensiz', null),
   ].filter(Boolean).map((x) => (x.startsWith('<') ? x : `<span class="ui-rozet">${x}</span>`)).join('');
-  const kaynak = `${d.kn === 'market' ? 'Market etiketi' : 'Open Food Facts katkıcıları (ODbL)'}${tarih ? `, ${tarihYaz(tarih)}` : ''}${b.lt || d.lt ? '. Lif etikette yok, yaklaşık' : ''}${d.ur ? `. Üretici: ${esc(d.ur)}` : ''}${d.me ? `. Menşei: ${esc(d.me)}` : ''}`;
+  const kaynak = `${d.kn === 'market' ? 'Market etiketi' : 'Open Food Facts katkıcıları (ODbL)'}${tarih ? `, ${tarihYaz(tarih)}` : ''}${b.lt || d.lt ? '. Lif etikette yok, yaklaşık' : ''}${DOGRULAMA[d.dg ?? 'g'] ? `. ${DOGRULAMA[d.dg ?? 'g']}` : ''}${d.ur ? `. Üretici: ${esc(d.ur)}` : ''}${d.me ? `. Menşei: ${esc(d.me)}` : ''}`;
   return `<section class="urun-icerik" aria-label="Ürün içeriği">
     <h3>Bu üründe neye bakmalı?</h3>
+    ${tahminiMi(d) ? `<p class="ui-not ui-tahmin">${tahminNotu(d)}</p>` : ''}
     <p class="ui-not">${notlar.join(' ')}</p>
     ${isikHtml ? `<div class="ui-isiklar" aria-label="100 ${birim} başına">${isikHtml}</div>` : ''}
     ${rozet ? `<div class="ui-rozetler">${rozet}</div>` : ''}
