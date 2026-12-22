@@ -6,7 +6,7 @@ import { store, anahtar } from './store.js';
 import { azHareket, titret } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { suHedefi } from './calc.js';
-import { agirliklar, hareketSec, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu, anlik, olayBul, tepkiIfadesi } from './mebraHareket.js';
+import { agirliklar, hareketSec, TEKRAR_UZAK, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu, anlik, olayBul, tepkiIfadesi } from './mebraHareket.js';
 
 export const BOY = 56; // topun çapı (px)
 export const SURE = { ipucu: 6500, kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
@@ -20,7 +20,7 @@ export const EGRI = {
 };
 const IPUCU_GUN = 3, IPUCU_ARA_DK = 60;
 
-let top = null, kap, ic, oyun, gozler, golge, hale, dugme, ipucu;
+let top = null, kap, ic, yatis, oyun, yuzYatis, yuzKat, gozler, golge, hale, dugme, ipucu;
 let konum = { x: 0, y: 0, s: 1 };
 // durum: 'gizli' | 'tur' | 'kose' | 'gezinti' | 'kahraman' | 'baslik' | 'ucus' | 'surukle' | 'donus' (118: parmakta / yayla köşeye)
 export const T = { mesgul: false, bakisKilit: false, sohbet: false, gorunur: false, turBitti: false };
@@ -119,13 +119,13 @@ export function suzul() {
   if (azalt() || !ic) return;
   // 118/hareket: uykulu saatlerde ağır süzülme (aşağı doğru, daha yavaş nefes)
   const uykulu = top?.dataset.ruh === 'uykulu';
-  suzme = ic.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${uykulu ? 3 : -5}px)` }, { transform: 'translateY(0)' }], { duration: uykulu ? 5200 : 3400, iterations: Infinity, easing: 'ease-in-out' });
+  suzme = ic.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${uykulu ? 2 : -4}px)` }, { transform: 'translateY(0)' }], { duration: uykulu ? 5600 : 4200, iterations: Infinity, easing: 'ease-in-out' });
 }
-export const suzmeDur = () => suzme?.cancel();
+export const suzmeDur = () => { if (suzme?.playState === 'running') yatir(yatis, [ic, yatis]); suzme?.cancel(); };
 // Basılma: yassılıp toparlanır (sohbet açılırken)
 export function bas() {
   if (azalt()) return;
-  ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14,.86)', offset: 0.35 }, { transform: 'scale(.94,1.06)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+  hareket(320, [{}, { y: 1, sx: 1.08, sy: 0.91, o: 0.35 }, { sx: 0.98, sy: 1.03, o: 0.7 }, {}]);
 }
 // 119/apk-hareket: sohbet, top gezinirken (1.18'den beri Bugün şeridi ve "sor" düğmeleri de açar) ya da yayla köşeye
 // dönerken açılırsa eski zincir kesilir; top bulunduğu yerde durur, sohbetin uçuşu oradan başlar. Önceden eski zincir
@@ -136,206 +136,172 @@ export const sohbetKatmani = (acik) => {
   T.sohbet = acik; top?.classList.toggle('sohbette', acik); dugmeGuncelle();
 };
 
-// ---------- Oyunlar (boştayken 2–5 sn'de bir; aynısı art arda gelmez) ----------
+// ---------- Oyunlar (boştayken, değişken aralıklarla; son altı hareketten biri yeniden gelmez) ----------
 // 119: bireysel translate özelliği Android System WebView 104'ten önce yok; orada gözler transform ile oynar (bakış
 // kayması animasyon boyunca durur, bitince CSS geçişiyle geri gelir)
 const TRANSLATE_VAR = !!globalThis.CSS?.supports?.('translate', '1px 1px');
 export const gozKare = (x, y) => (TRANSLATE_VAR ? { translate: `${x}% ${y}%` } : { transform: `translate(${x}%, ${y}%)` });
-function gozDonsun() {
-  gozler?.animate([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => gozKare(Math.cos((i * Math.PI) / 4) * 10, Math.sin((i * Math.PI) / 4) * 10)), { duration: 700, iterations: 2 });
+// ---------- Hareket kurucu ----------
+// Işık, parlama ve gölge yönü sabittir: gövde yalnız kayar, yükselir ve esner; dönen ve kayan yüzdür (.mb-yuz). Gölge
+// gövdenin x ve y'sinden hesaplanır, bu yüzden hep topun altında kalır (yükselince küçülüp solar). Her karede aynı
+// dönüşüm listesi kullanılır; tarayıcı ara kareleri matrise çevirip bozmaz.
+const Y0 = { x: 0, y: 0, sx: 1, sy: 1, r: 0, fx: 0, fy: 0, fs: 1, fo: 1 };
+const f2 = (n) => Number(n).toFixed(2);
+const YUMUSAK = 'cubic-bezier(.45,.05,.35,1)';
+export function kareler(liste) {
+  const l = liste.map((k) => ({ ...Y0, ...k }));
+  const ek = (k) => ({ ...(k.o != null ? { offset: k.o } : {}), ...(k.e ? { easing: k.e } : {}) });
+  return {
+    govde: l.map((k) => ({ transform: `translate(${f2(k.x)}px, ${f2(k.y)}px) scale(${k.sx.toFixed(4)}, ${k.sy.toFixed(4)})`, ...ek(k) })),
+    yuz: l.map((k) => ({ transform: `translate(${f2(k.fx)}%, ${f2(k.fy)}%) rotate(${f2(k.r)}deg) scale(${k.fs.toFixed(3)}, 1)`, opacity: k.fo, ...ek(k) })),
+    golge: l.map((k) => { const h = Math.max(0, -k.y); return { transform: `translate(${f2(k.x)}px, 0px) scale(${(Math.max(0.45, 1 - h / 90) * (0.5 + k.sx / 2)).toFixed(3)}, 1)`, opacity: Number(Math.max(0.35, 1 - h / 75).toFixed(3)), ...ek(k) }; }),
+  };
 }
+function hareket(ms, liste, easing = YUMUSAK) {
+  const k = kareler(liste), s = { duration: ms, easing: 'linear' };
+  const e = (l) => l.map((x) => ({ easing, ...x }));
+  golge.animate(e(k.golge), s); yuzKat?.animate(e(k.yuz), s);
+  return oyun.animate(e(k.govde), s);
+}
+// Eğriyi örnekleyerek kurar; zarf hareketi sıfır hızla başlatıp bitirir (sıçrama yok)
+const zarf = (t, k = 0.22) => { const u = Math.min(1, t / k, (1 - t) / k); return u * u * (3 - 2 * u); };
+const TAM = Math.PI * 2;
+function akis(ms, f, n = Math.max(24, Math.round(ms / 70))) {
+  return hareket(ms, Array.from({ length: n + 1 }, (_, i) => (i === 0 || i === n ? {} : f(i / n, zarf(i / n)))), 'linear');
+}
+// Yer değiştiren hareketler ekranın içine doğru gider (top sağ kenardadır)
+const iceri = () => (konum.x + BOY / 2 > genislik() / 2 ? -1 : 1);
+
 const ANTIK = {
-  don: () => { gozDonsun(); return oyun.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-24deg)', offset: 0.18, easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: 'rotate(372deg)', offset: 0.82 }, { transform: 'rotate(360deg)' }], { duration: 1200 }); },
-  zipla: () => {
-    golge.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.45)', opacity: 0.35, offset: 0.45 }, { transform: 'scale(1)', opacity: 1, offset: 0.8 }, { transform: 'scale(1)', opacity: 1 }], { duration: 880 });
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(1.14,.84)', offset: 0.16 }, { transform: 'translateY(-30px) scale(.92,1.1)', offset: 0.46, easing: 'cubic-bezier(.4,0,.7,1)' }, { transform: 'translateY(0) scale(1.12,.86)', offset: 0.78 }, { transform: 'translateY(-4px) scale(.98,1.02)', offset: 0.9 }, { transform: 'none' }], { duration: 880, easing: 'cubic-bezier(.3,.6,.4,1)' });
+  // Kendi çevresinde döner: yüz kenardan kaybolur, öbür kenardan gelir; ışık yerinde kalır
+  don: () => {
+    const y = iceri();
+    return hareket(1500, [{}, { r: y * -4, fx: y * -4, o: 0.14 }, { fx: y * 30, fs: 0.45, fo: 1, y: -3, o: 0.4, e: 'ease-in' }, { fx: y * 40, fs: 0.1, fo: 0, y: -4, o: 0.47, e: 'steps(1, end)' }, { fx: y * -40, fs: 0.1, fo: 0, y: -4, o: 0.53, e: 'ease-out' }, { fx: y * -28, fs: 0.5, fo: 1, y: -3, o: 0.6, e: 'cubic-bezier(.2,.7,.3,1)' }, { fx: y * 3, o: 0.88 }, {}]);
   },
-  takla: () => {
-    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(.4)', opacity: 0.3, offset: 0.5 }, { transform: 'scale(1)' }], { duration: 1100 });
-    setTimeout(gozDonsun, 700);
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(4px) scale(1.12,.86)', offset: 0.12 }, { transform: 'translateY(-38px) rotate(180deg)', offset: 0.5, easing: 'cubic-bezier(.3,0,.7,1)' }, { transform: 'translateY(0) rotate(360deg) scale(1.14,.86)', offset: 0.84 }, { transform: 'rotate(360deg)' }], { duration: 1100, easing: 'cubic-bezier(.2,.6,.4,1)' });
-  },
-  yuvarlan: () => oyun.animate([{ transform: 'none' }, { transform: 'translateX(-70px) rotate(-260deg)', offset: 0.42, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'translateX(-74px) rotate(-268deg)', offset: 0.5 }, { transform: 'translateX(-70px) rotate(-260deg)', offset: 0.58, easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: 'translateX(4px) rotate(8deg)', offset: 0.92 }, { transform: 'none' }], { duration: 2100 }),
-  salla: () => oyun.animate([0, -16, 13, -10, 7, -3, 0].map((d) => ({ transform: `rotate(${d}deg)` })), { duration: 950, easing: 'ease-in-out' }),
-  bak: async () => {
-    const k = T.bakisKilit, n = nesil; T.bakisKilit = true;
-    bak(-7, 1); await bekle(520); bak(7, -2); await bekle(520); bak(0, -6); await bekle(300); kirp(); await bekle(300); bak(0, 0);
-    if (n === nesil) T.bakisKilit = k;
-  },
-  sekiz: () => oyun.animate(Array.from({ length: 25 }, (_, i) => { const t = (i / 24) * Math.PI * 2; return { transform: `translate(${Math.sin(t) * 26}px, ${Math.sin(t * 2) * 9}px) rotate(${Math.cos(t) * 14}deg)` }; }), { duration: 2000, easing: 'ease-in-out' }),
-  zipzip: () => {
-    golge.animate([1, 0.6, 1, 0.7, 1, 0.8, 1].map((s) => ({ transform: `scale(${s})` })), { duration: 1100 });
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(-16px) scale(.95,1.05)', offset: 0.14 }, { transform: 'translateY(0) scale(1.1,.9)', offset: 0.28 }, { transform: 'translateY(-11px)', offset: 0.44 }, { transform: 'translateY(0) scale(1.08,.92)', offset: 0.58 }, { transform: 'translateY(-6px)', offset: 0.72 }, { transform: 'translateY(0) scale(1.04,.96)', offset: 0.86 }, { transform: 'none' }], { duration: 1100 });
-  },
-  kucul: () => oyun.animate([{ transform: 'none' }, { transform: 'scale(.45) rotate(-60deg)', offset: 0.35, easing: 'cubic-bezier(.5,0,.8,.4)' }, { transform: 'scale(1.25) rotate(20deg)', offset: 0.68, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'scale(.95)', offset: 0.84 }, { transform: 'none' }], { duration: 1000 }),
+  // Yumuşak tek sekme
+  zipla: () => hareket(1050, [{}, { y: 1, sx: 1.06, sy: 0.93, o: 0.2, e: 'cubic-bezier(.2,.6,.35,1)' }, { y: -17, sx: 0.98, sy: 1.03, o: 0.48, e: 'cubic-bezier(.6,0,.8,.5)' }, { y: 0, sx: 1.05, sy: 0.95, o: 0.74 }, { y: -2, sx: 0.995, sy: 1.01, o: 0.87 }, {}]),
+  // Küçük, yavaş bir sonsuz işareti
+  sekiz: () => akis(3200, (t, z) => ({ x: Math.sin(t * TAM) * 9 * z * (iceri() < 0 ? -1 : 1), y: Math.sin(t * TAM * 2) * 4 * z - 3 * z, r: Math.cos(t * TAM) * 5 * z, fx: Math.sin(t * TAM) * 5 * z })),
   selam: async () => {
     const once = top.dataset.durum;
     yuz('mutlu');
-    await bitti(oyun.animate([{ transform: 'none' }, { transform: 'rotate(-18deg) translateY(-6px)', offset: 0.25 }, { transform: 'rotate(14deg) translateY(-8px)', offset: 0.5 }, { transform: 'rotate(-10deg) translateY(-4px)', offset: 0.75 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }));
+    await bitti(hareket(1300, [{}, { y: -5, r: -11, x: -1, o: 0.22 }, { y: -6, r: 10, x: 1, o: 0.48 }, { y: -4, r: -7, o: 0.72 }, {}]));
     if (top.dataset.durum === 'mutlu') yuz(once === 'mutlu' ? 'bos' : once);
   },
   gozKirp: () => {
-    const g = gozler.querySelectorAll('.mb-goz')[Math.random() < 0.5 ? 0 : 1];
-    oyun.animate([{ transform: 'none' }, { transform: 'rotate(-8deg)', offset: 0.3 }, { transform: 'none' }], { duration: 600 });
-    return g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)', offset: 0.3 }, { transform: 'scaleY(.1)', offset: 0.6 }, { transform: 'scaleY(1)' }], { duration: 600 });
+    const sag = Math.random() < 0.5 ? 1 : 0, g = gozler.querySelectorAll('.mb-goz')[sag];
+    hareket(900, [{}, { r: sag ? 7 : -7, y: -2, o: 0.35 }, { r: sag ? 7 : -7, y: -2, o: 0.6 }, {}]);
+    return g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)', offset: 0.3 }, { transform: 'scaleY(.1)', offset: 0.55 }, { transform: 'scaleY(1)' }], { duration: 900, easing: 'ease-in-out' });
   },
-  // Köşeden kalkıp ekranda 1–2 yere uçar, orada oynar ya da etrafa bakar, sonra köşeye döner
+  // Köşesinden kalkar, ekranda bir yere süzülür, orada küçük bir şey yapar, köşesine döner (seyrek)
   gezin: async () => {
     if (T.durum !== 'kose') return;
-    const n = gezintiBasla();
-    const k = kose();
-    const duraklar = 1 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < duraklar && !iptal(); i++) {
-      const h = { x: rast(20, k.x), y: rast(110, Math.max(120, k.y - 80)), s: rast(0.9, 1.25) };
-      bak(Math.sign(h.x - konum.x) * 6, Math.sign(h.y - konum.y) * 4);
-      await git([{ x: (konum.x + h.x) / 2 + rast(-60, 60), y: Math.min(konum.y, h.y) - rast(30, 80), s: h.s * 0.9, o: 0.5 }, h], rast(700, 1000)); dur(n);
-      if (iptal()) break;
-      if (Math.random() < 0.6) await bitti(ANTIK[['don', 'salla', 'zipla', 'kucul', 'gozKirp'][Math.floor(Math.random() * 5)]]());
-      else { bak(-6, 0); await bekle(380); bak(6, 0); await bekle(380); bak(0, 0); }
-      dur(n);
-    }
+    const n = gezintiBasla(), W = genislik(), k = kose();
+    const h = { x: rast(24, Math.max(30, W - BOY - 24)), y: rast(130, Math.max(140, k.y - 90)), s: 1 };
+    bak(Math.sign(h.x - konum.x) * 6, Math.sign(h.y - konum.y) * 4);
+    await git([{ x: (konum.x + h.x) / 2, y: Math.min(konum.y, h.y) - rast(20, 40), s: 1, o: 0.5, e: 'cubic-bezier(.4,0,.6,.9)' }, { ...h, e: 'cubic-bezier(.3,.2,.3,1)' }], rast(1300, 1700)); dur(n);
+    if (!iptal()) { bak(0, 0); await bitti(ANTIK[['nefes', 'gozKirp', 'don', 'zipla'][Math.floor(Math.random() * 4)]]()); dur(n); await bekle(rast(200, 600)); dur(n); }
     await gezintiDon(n);
   },
-
-  // ---------- 118/hareket: yeni boşta hareketler ----------
-  // Ekranın kenarına saklanır, yarısı görünecek kadar çıkıp bakar (bazen bir kez daha saklanır), köşesine döner
+  // Ekranın kenarına çekilir, yarım çıkıp bakar, köşesine döner (seyrek)
   saklan: async () => {
     if (T.durum !== 'kose') return;
     const n = gezintiBasla();
-    const W = genislik(), k = kose(), sag = Math.random() < 0.6, yon = sag ? 1 : -1;
-    let y = rast(140, Math.max(150, k.y - 140));
-    const gizli = sag ? W + 8 : -BOY - 8, ucta = sag ? W - BOY * 0.55 : -BOY * 0.45;
+    const W = genislik(), k = kose(), sag = Math.random() < 0.6, yon = sag ? 1 : -1, y = rast(150, Math.max(160, k.y - 140));
+    const gizli = sag ? W + 14 : -BOY - 14, ucta = sag ? W - BOY * 0.55 : -BOY * 0.45;
     bak(yon * 6, 0);
-    await uc([{ x: (konum.x + gizli) / 2, y: Math.min(konum.y, y) - 40, s: 0.95, o: 0.5 }, { x: gizli, y, s: 1 }], 820); dur(n);
+    await uc([{ x: (konum.x + gizli) / 2, y: Math.min(konum.y, y) - 24, s: 1, o: 0.5 }, { x: gizli, y, s: 1 }], 1100); dur(n);
     if (!iptal()) {
-      await bekle(rast(350, 700)); dur(n);
-      // 119: eğik duruş (fill: forwards) zincir yarıda kesilse de kalkar; top eğik kalmaz
-      const egik = oyun.animate([{ transform: 'none' }, { transform: `rotate(${-yon * 14}deg)` }], { duration: 320, fill: 'forwards', easing: 'ease-out' });
+      await bekle(rast(500, 900)); dur(n);
+      const egik = yuzKat?.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${-yon * 12}deg)` }], { duration: 420, fill: 'forwards', easing: 'ease-out' });
       try {
         bak(-yon * 7, 0);
-        await uc([{ x: ucta, y, s: 1, e: EGRI.yay }], 460); dur(n);
-        kirp(); await bekle(700); dur(n);
-        if (Math.random() < 0.5 && !iptal()) {
-          await uc([{ x: gizli, y, s: 1 }], 260); dur(n); await bekle(420); dur(n);
-          y += rast(-40, 40);
-          yerlestir(gizli, y, 1);
-          await uc([{ x: ucta, y, s: 1, e: EGRI.yay }], 420); dur(n); kirp(); await bekle(600); dur(n);
-        }
-        oyun.animate([{ transform: `rotate(${-yon * 14}deg)` }, { transform: 'none' }], { duration: 260, easing: 'ease-in-out' });
-      } finally { egik.cancel(); }
+        await uc([{ x: ucta, y, s: 1, e: 'cubic-bezier(.2,.8,.3,1)' }], 620); dur(n);
+        kirp(); await bekle(1100); dur(n);
+        yuzKat?.animate([{ transform: `rotate(${-yon * 12}deg)` }, { transform: 'rotate(0deg)' }], { duration: 320, easing: 'ease-in-out' });
+      } finally { egik?.cancel(); }
     }
     await gezintiDon(n);
   },
-  // Bugün'deki kartların üst kenarına sırayla seker; yere her inişte yassılır
-  kartSek: async () => {
-    if (T.durum !== 'kose') return;
-    const H = innerHeight, W = genislik();
-    const kartlar = [...document.querySelectorAll('#icerik .kart')].map((x) => x.getBoundingClientRect()).filter((r) => r.height > 40 && r.width > 120 && r.top > 90 && r.top < H - 220);
-    if (!kartlar.length) { await bitti(ANTIK.zipzip()); return; }
-    const n = gezintiBasla();
-    const sira = kartlar.sort(() => Math.random() - 0.5).slice(0, Math.random() < 0.5 ? 2 : 3);
-    for (const r of sira) {
-      if (iptal()) break;
-      const h = { x: Math.max(8, Math.min(W - BOY - 8, r.left + r.width * rast(0.15, 0.85) - BOY / 2)), y: r.top - BOY + 4, s: 1 };
-      bak(Math.sign(h.x - konum.x) * 6, -3);
-      await uc([{ x: (konum.x + h.x) / 2, y: Math.min(konum.y, h.y) - rast(50, 90), s: 0.96, o: 0.5, e: 'cubic-bezier(.2,.6,.4,1)' }, { ...h, e: 'cubic-bezier(.6,0,.9,.5)' }], rast(520, 680)); dur(n);
-      golge.animate([{ transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300 });
-      await bitti(oyun.animate([{ transform: 'translateY(2px) scale(1.16,.84)' }, { transform: 'translateY(-3px) scale(.96,1.04)', offset: 0.5 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' })); dur(n);
-      await bekle(rast(80, 260)); dur(n);
-    }
-    await gezintiDon(n);
-  },
-  // Yerinde yassılıp uzar (squash & stretch)
-  uzan: () => {
-    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)', offset: 0.25 }, { transform: 'scale(.8)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 1100 });
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(4px) scale(1.2,.8)', offset: 0.25, easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: 'translateY(-7px) scale(.84,1.2)', offset: 0.55, easing: 'cubic-bezier(.5,0,.3,1)' }, { transform: 'translateY(1px) scale(1.06,.94)', offset: 0.8 }, { transform: 'none' }], { duration: 1100 });
-  },
-  // Jöle gibi titreyerek sallanır
-  jole: () => oyun.animate([[1, 1, 0], [1.14, 0.86, -6], [0.9, 1.1, 5], [1.07, 0.93, -3], [0.96, 1.04, 2], [1.02, 0.98, -1], [1, 1, 0]].map(([sx, sy, k]) => ({ transform: `scale(${sx},${sy}) skewX(${k}deg)` })), { duration: 950, easing: 'ease-out' }),
   // Ekranın ortasına doğru eğilip merakla bakar (bir gözü büyür)
   merak: async () => {
-    const k = T.bakisKilit, n = nesil; T.bakisKilit = true;
-    const yon = konum.x + BOY / 2 > genislik() / 2 ? -1 : 1;
-    ifade('merak', 1750); bak(yon * 6, -4);
-    await bitti(oyun.animate([{ transform: 'none' }, { transform: `translate(${yon * 8}px,-6px) rotate(${yon * 12}deg) scale(1.08)`, offset: 0.3, easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: `translate(${yon * 9}px,-7px) rotate(${yon * 16}deg) scale(1.1)`, offset: 0.7 }, { transform: 'none' }], { duration: 1700 }));
+    const k = T.bakisKilit, n = nesil, y = iceri(); T.bakisKilit = true;
+    ifade('merak', 2000); bak(y * 6, -4);
+    await bitti(hareket(2100, [{}, { x: y * 5, y: -4, r: y * 9, sx: 1.03, sy: 1.03, o: 0.28 }, { x: y * 6, y: -5, r: y * 11, sx: 1.04, sy: 1.04, o: 0.7 }, {}]));
     kirp(); bak(0, 0); if (n === nesil) T.bakisKilit = k;
   },
-  // Etrafa bakınma: gözler sırayla dört yana, gövde bakışa doğru hafifçe eğilir
+  // Etrafa ağır ağır bakınır
   bakin: async () => {
     const k = T.bakisKilit, n = nesil; T.bakisKilit = true;
-    const yonler = [[-7, 0], [7, 0], [0, -6], [4, 5]].sort(() => Math.random() - 0.5);
-    const adim = 430, D = adim * yonler.length + 300;
-    const a = oyun.animate([{ transform: 'none' }, ...yonler.map(([x, y], i) => ({ transform: `rotate(${x * 1.4}deg) translateY(${y * 0.4}px)`, offset: ((i + 0.6) * adim) / D })), { transform: 'none' }], { duration: D, easing: 'ease-in-out' });
+    const yonler = [[-6, 0], [6, -1], [0, -5]].sort(() => Math.random() - 0.5), adim = 780, D = adim * yonler.length + 500;
+    const a = hareket(D, [{}, ...yonler.map(([x, y], i) => ({ x: x * 0.4, y: y * 0.3, r: x * 0.7, o: ((i + 0.6) * adim) / D })), {}]);
     for (const [x, y] of yonler) { bak(x, y); await bekle(adim); }
-    kirp(); bak(0, 0);
-    await bitti(a);
+    kirp(); bak(0, 0); await bitti(a);
     if (n === nesil) T.bakisKilit = k;
   },
-  // Uyuklama (yalnız gece): göz kapakları iner, yavaş nefes, ağır ağır çöker; sonunda göz kırpıp uyanır
+  // Uyuklama (yalnız gece): göz kapakları iner, başı öne düşer, uyanıp göz kırpar
   uyukla: async () => {
-    ifade('uyku', 5200);
-    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.3 }, { transform: 'scale(1.04)', offset: 0.55 }, { transform: 'scale(1.12)', offset: 0.8 }, { transform: 'scale(1)' }], { duration: 5000, easing: 'ease-in-out' });
-    await bitti(oyun.animate([{ transform: 'none' }, { transform: 'translateY(5px) scale(1.05,.95)', offset: 0.3 }, { transform: 'translateY(3px) scale(.99,1.02)', offset: 0.55 }, { transform: 'translateY(6px) scale(1.06,.94) rotate(-4deg)', offset: 0.8 }, { transform: 'none' }], { duration: 5000, easing: 'ease-in-out' }));
+    ifade('uyku', 5600);
+    await bitti(hareket(5600, [{}, { y: 2, sx: 1.03, sy: 0.97, fy: 4, o: 0.3 }, { y: 1, sx: 1.01, sy: 0.995, fy: 3, o: 0.55 }, { y: 3, sx: 1.035, sy: 0.965, fy: 8, r: -4, o: 0.84, e: 'cubic-bezier(.3,.9,.4,1)' }, { y: -2, sx: 0.99, sy: 1.02, fy: -2, o: 0.93 }, {}]));
     ifadeSil('uyku'); kirp();
   },
-  // Esneme: gözler kısılır, uzar, iki yana kırıtır
   esne: async () => {
-    ifade('kisik', 1800);
-    await bitti(oyun.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(.9,1.16)', offset: 0.45, easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'translateY(-4px) scale(.9,1.16) rotate(3deg)', offset: 0.6 }, { transform: 'translateY(-4px) scale(.9,1.16) rotate(-3deg)', offset: 0.7 }, { transform: 'translateY(2px) scale(1.06,.95)', offset: 0.88 }, { transform: 'none' }], { duration: 1700 }));
+    ifade('kisik', 2000);
+    await bitti(hareket(2300, [{}, { y: -2, sx: 0.95, sy: 1.07, fy: -6, o: 0.42 }, { y: -2, sx: 0.95, sy: 1.08, fy: -7, r: 3, o: 0.62 }, { y: 1, sx: 1.03, sy: 0.97, o: 0.84 }, {}]));
     ifadeSil('kisik'); kirp();
   },
-  // Heyecanlı minik zıplama dizisi
-  heyecan: () => {
-    ifade('gulen', 1400);
-    golge.animate([1, 0.7, 1, 0.68, 1, 0.72, 1, 0.75, 1].map((s) => ({ transform: `scale(${s})` })), { duration: 1300 });
-    return oyun.animate([0, -11, 0, -13, 0, -10, 0, -12, 0].map((y, i) => ({ transform: y ? `translateY(${y}px) scale(.95,1.05)` : i && i < 8 ? 'scale(1.1,.9)' : 'none' })), { duration: 1300, easing: 'ease-in-out' });
-  },
-  // Sarmal: dışa açılıp dönerek yerine döner
-  spiral: () => oyun.animate(Array.from({ length: 33 }, (_, i) => {
-    const t = i / 32, r = Math.sin(t * Math.PI) * 24, a = t * Math.PI * 4;
-    return { transform: `translate(${(Math.cos(a) * r).toFixed(1)}px, ${(Math.sin(a) * r * 0.7).toFixed(1)}px) rotate(${Math.round(t * 360)}deg) scale(${(1 - Math.sin(t * Math.PI) * 0.15).toFixed(3)})` };
-  }), { duration: 1900, easing: 'ease-in-out' }),
-  // Yaprak gibi: yükselir, sağa sola salınarak süzülüp iner
-  yaprak: () => {
-    golge.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.5)', opacity: 0.4, offset: 0.25 }, { transform: 'scale(1)', opacity: 1 }], { duration: 2800 });
-    const l = [{ transform: 'none' }, { transform: 'translate(0,-56px) rotate(0)', offset: 0.22, easing: 'cubic-bezier(.2,.7,.3,1)' }];
-    for (let i = 1; i <= 4; i++) { const s = i % 2 ? 1 : -1; l.push({ transform: `translate(${s * 18}px, ${-56 + i * 13}px) rotate(${s * 18}deg)`, offset: 0.22 + i * 0.17, easing: 'ease-in-out' }); }
-    l.push({ transform: 'none' });
-    return oyun.animate(l, { duration: 2800 });
-  },
-  // Kalp atışı: iki çift vuruş, ışık halesi vuruşla parlar
+  // Yaprak gibi: usulca yükselir, iki yana salınarak iner
+  yaprak: () => { const y = iceri(); return akis(3600, (t, z) => { const kalk = t < 0.28 ? Math.sin((t / 0.28) * Math.PI / 2) : Math.cos(((t - 0.28) / 0.72) * Math.PI / 2); const s = t < 0.28 ? 0 : Math.sin(((t - 0.28) / 0.72) * TAM * 1.5) * (1 - (t - 0.28) / 0.72); return { x: y * s * 11 * z, y: -26 * kalk, r: y * s * 12 * z, fx: y * s * 5 * z }; }); },
+  // Kalp atışı: iki çift yumuşak vuruş, ışıma vuruşla parlar
   nabiz: () => {
-    const atis = [1, 1.13, 1, 1.08, 1, 1, 1.13, 1, 1.08, 1, 1].map((s, i) => ({ transform: `scale(${s})`, offset: [0, 0.08, 0.18, 0.26, 0.4, 0.5, 0.58, 0.68, 0.76, 0.9, 1][i] }));
-    hale?.animate(atis.map((k) => ({ ...k, opacity: k.transform === 'scale(1)' ? 0.75 : 1 })), { duration: 1600 });
-    return oyun.animate(atis, { duration: 1600, easing: 'ease-out' });
+    const l = [1, 1.055, 1.005, 1.035, 1, 1, 1.055, 1.005, 1.035, 1, 1], o = [0, 0.09, 0.18, 0.27, 0.42, 0.5, 0.59, 0.68, 0.77, 0.92, 1];
+    hale?.animate(l.map((s, i) => ({ transform: `scale(${s})`, opacity: s > 1.02 ? 1 : 0.75, offset: o[i] })), { duration: 2100, easing: 'ease-in-out' });
+    return hareket(2100, l.map((s, i) => ({ sx: s, sy: s, o: o[i] })), 'ease-in-out');
   },
-  // Göz kırpıp gözlerini devirir
-  gozDevir: async () => {
-    const k = T.bakisKilit, n = nesil; T.bakisKilit = true; bak(0, 0);
-    const g = gozler.querySelectorAll('.mb-goz')[Math.random() < 0.5 ? 0 : 1];
-    await bitti(g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)', offset: 0.4 }, { transform: 'scaleY(.1)', offset: 0.6 }, { transform: 'scaleY(1)' }], { duration: 420 }));
-    oyun.animate([{ transform: 'none' }, { transform: 'rotate(-6deg)', offset: 0.5 }, { transform: 'none' }], { duration: 1000, easing: 'ease-in-out' });
-    await bitti(gozler.animate([gozKare(0, 0), { ...gozKare(-14, -4), offset: 0.2 }, { ...gozKare(0, -16), offset: 0.45 }, { ...gozKare(14, -4), offset: 0.7 }, gozKare(0, 0)], { duration: 1000, easing: 'ease-in-out' }));
-    if (n === nesil) T.bakisKilit = k;
-  },
-  // Sürpriz: hapşırık (iki "hah…" ve bir "hapşu")
+  // Sürpriz: hapşırık (seyrek)
   hapsir: () => {
-    ifade('kisik', 960);
-    setTimeout(() => ifade('sasirdi', 600), 960);
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(-3px) scale(.95,1.07) rotate(-5deg)', offset: 0.22 }, { transform: 'none', offset: 0.32 }, { transform: 'translateY(-5px) scale(.92,1.1) rotate(-8deg)', offset: 0.55, easing: 'cubic-bezier(.6,0,1,.5)' }, { transform: 'translate(-5px, 3px) scale(1.18,.84) rotate(6deg)', offset: 0.64 }, { transform: 'translate(3px,0) rotate(-3deg)', offset: 0.74 }, { transform: 'translate(-2px,0) rotate(2deg)', offset: 0.84 }, { transform: 'none' }], { duration: 1500 });
+    ifade('kisik', 1080); setTimeout(() => { if (top?.dataset.ifade !== 'uyku') ifade('sasirdi', 600); }, 1080);
+    return hareket(1900, [{}, { y: -2, sx: 0.98, sy: 1.04, r: -4, fy: -4, o: 0.2 }, { o: 0.3 }, { y: -4, sx: 0.96, sy: 1.06, r: -6, fy: -7, o: 0.5, e: 'cubic-bezier(.8,0,.9,.6)' }, { y: 3, sx: 1.07, sy: 0.93, r: 5, fy: 7, o: 0.58, e: 'cubic-bezier(.2,.8,.3,1)' }, { y: -1, o: 0.76 }, {}]);
   },
-  // Sürpriz: dört vuruşluk küçük dans
-  dans: () => {
-    ifade('gulen', 1850);
-    const l = [{ transform: 'none' }];
-    for (let i = 0; i < 4; i++) { const s = i % 2 ? -1 : 1; l.push({ transform: `translate(${s * 10}px,-7px) rotate(${s * 13}deg)`, offset: (i * 2 + 1) / 9 }, { transform: 'translateY(1px) scale(1.08,.92)', offset: (i * 2 + 2) / 9 }); }
-    l.push({ transform: 'none' });
-    return oyun.animate(l, { duration: 1800, easing: 'ease-in-out' });
+  // ---------- Yeni zarif hareketler ----------
+  // Derin nefes: göğsü dolar, ışıması açılır, yavaşça bırakır
+  nefes: () => {
+    hale?.animate([{ transform: 'scale(.96)', opacity: 0.8 }, { transform: 'scale(1.03)', opacity: 1, offset: 0.42 }, { transform: 'scale(.96)', opacity: 0.8 }], { duration: 4200, easing: 'ease-in-out' });
+    return hareket(4200, [{}, { y: -3, sx: 1.045, sy: 1.045, fy: -3, o: 0.4, e: 'ease-in-out' }, { y: -3, sx: 1.047, sy: 1.047, fy: -3, o: 0.5, e: 'ease-in-out' }, { y: 1, sx: 1.005, sy: 0.985, fy: 1, o: 0.86, e: 'ease-in-out' }, {}]);
   },
-  // Sürpriz: küçülüp kaybolur, biraz yanında belirir, yine kaybolup yerine döner
-  isinlan: () => {
-    const d = (konum.x + BOY / 2 > genislik() / 2 ? -1 : 1) * 34;
-    return kap.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.1)', opacity: 0, offset: 0.22, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: `translateX(${d}px) scale(.1)`, opacity: 0, offset: 0.3 }, { transform: `translateX(${d}px) scale(1.15)`, opacity: 1, offset: 0.42, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: `translateX(${d}px) scale(1)`, opacity: 1, offset: 0.62, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: `translateX(${d}px) scale(.1)`, opacity: 0, offset: 0.74 }, { transform: 'scale(.1)', opacity: 0, offset: 0.8, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'scale(1.12)', opacity: 1, offset: 0.92 }, { transform: 'none', opacity: 1 }], { duration: 1700 });
+  // Sarkaç: görünmez bir ipte sallanıp durulur
+  sarkac: () => akis(3400, (t) => { const g = Math.sin(t * TAM * 2) * (1 - t) ** 1.2 * Math.min(1, t * 6); return { x: g * 9, y: -Math.abs(g) * 3, r: g * 11, fx: g * 3 }; }),
+  // Suda yüzer gibi: hafif dalga
+  dalga: () => akis(4000, (t, z) => ({ x: Math.sin(t * TAM) * 3 * z, y: (Math.sin(t * TAM * 2) * 3 - 2) * z, r: Math.cos(t * TAM * 2) * 6 * z })),
+  // Mutlu gözlerle gülümser, çevresinde üç küçük ışıltı belirir
+  isilti: () => {
+    ifade('gulen', 1900);
+    top.querySelectorAll?.('.mb-isilti i').forEach((e, i) => e.animate([{ transform: 'scale(0) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1) rotate(0deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(0) rotate(30deg)', opacity: 0 }], { duration: 1000, delay: 180 + i * 260, easing: 'ease-in-out', fill: 'backwards' }));
+    return hareket(1900, [{}, { y: -3, sx: 1.02, sy: 1.02, r: 4, o: 0.35 }, { y: -3, sx: 1.02, sy: 1.02, r: -3, o: 0.65 }, {}]);
+  },
+  // Suya düşen damla gibi: hafifçe basılır, çevresine tek bir halka yayılır
+  halka: () => {
+    top.querySelector?.('.mb-dalga')?.animate([{ transform: 'scale(.98)', opacity: 0 }, { opacity: 0.75, offset: 0.18 }, { transform: 'scale(1.42)', opacity: 0 }], { duration: 1500, delay: 260, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'backwards' });
+    return hareket(1500, [{}, { y: 1, sx: 1.05, sy: 0.94, o: 0.22 }, { y: -4, sx: 0.985, sy: 1.02, o: 0.5 }, {}]);
+  },
+  // Huzur: gözlerini kapatıp hafifçe salınır
+  huzur: async () => {
+    ifade('yudum', 3000);
+    await bitti(hareket(3400, [{}, { x: -2, y: -1, r: -5, sx: 1.015, sy: 1.015, o: 0.3, e: 'ease-in-out' }, { x: 2, y: -1, r: 5, sx: 1.015, sy: 1.015, o: 0.68, e: 'ease-in-out' }, {}]));
+    ifadeSil('yudum'); kirp();
+  },
+  // Parmak ucunda yükselip ileriye bakar
+  parmakUcu: async () => {
+    const k = T.bakisKilit, n = nesil, y = iceri(); T.bakisKilit = true; bak(y * 5, -6);
+    await bitti(hareket(2100, [{}, { sx: 1.03, sy: 0.96, o: 0.14 }, { y: -3, sx: 0.96, sy: 1.08, fy: -5, r: y * 3, o: 0.4 }, { y: -3, sx: 0.96, sy: 1.08, fy: -5, r: y * 4, o: 0.72 }, {}]));
+    bak(0, 0); kirp(); if (n === nesil) T.bakisKilit = k;
+  },
+};
+// Kutlama: boşta havuzunda değil, yalnız anlamı olan yerde (hedef, rozet, kutlama cevabı). Yüz bir kez takla atar.
+const KUTLAMA = {
+  takla: () => {
+    ifade('gulen', 1500);
+    return hareket(1500, [{}, { y: 2, sx: 1.08, sy: 0.91, o: 0.14, e: 'cubic-bezier(.2,.6,.4,1)' }, { y: -20, fy: -30, fo: 1, sx: 0.98, sy: 1.03, o: 0.36, e: 'linear' }, { y: -27, fy: -44, fo: 0, o: 0.45, e: 'steps(1, end)' }, { y: -27, fy: 44, fo: 0, o: 0.5, e: 'linear' }, { y: -20, fy: 24, fo: 1, o: 0.58, e: 'cubic-bezier(.5,0,.8,.6)' }, { y: 0, sx: 1.07, sy: 0.92, o: 0.78 }, { y: -3, o: 0.89 }, {}]);
   },
 };
 export const ANTIKLER = Object.keys(ANTIK);
@@ -377,50 +343,36 @@ function oynat(fn) {
   return p;
 }
 export function antik(ad) {
-  if (!ANTIK[ad]) return Promise.resolve();
-  return oynat(ANTIK[ad]);
+  const f = ANTIK[ad] || KUTLAMA[ad];
+  return f ? oynat(f) : Promise.resolve();
 }
 export const oynuyor = () => !!aktif;
 
 // ---------- 118/hareket: dokunma tepkileri (boşta havuzunda değil) ----------
 const TEPKI = {
-  // Uzun basış: gıdıklanır, kıkırdar (gülen gözler, yanaklar, hızlı küçük sallantı)
-  gidikla: () => {
-    ifade('gulen', 1300); titret(8);
-    golge.animate([1, 0.85, 1, 0.85, 1, 0.9, 1].map((s) => ({ transform: `scale(${s})` })), { duration: 1100 });
-    return oyun.animate(Array.from({ length: 11 }, (_, i) => ({ transform: i === 0 || i === 10 ? 'none' : `translateY(${i % 2 ? -4 : 0}px) rotate(${(i % 2 ? 1 : -1) * (10 - i)}deg) scale(${i % 2 ? '.97,1.03' : '1.05,.95'})` })), { duration: 1100, easing: 'ease-in-out' });
-  },
-  // Hızlı ardışık dokunuş: başı döner (gözler iki tur döner, gövde sönümlenerek sallanır)
+  // Uzun basış: gıdıklanır, kıkırdar
+  gidikla: () => { ifade('gulen', 1300); titret(8); return akis(1200, (t, z) => ({ x: Math.sin(t * TAM * 4) * 2.2 * z, y: -Math.abs(Math.sin(t * TAM * 4)) * 2.5 * z, r: Math.sin(t * TAM * 4) * 7 * z, sx: 1 + Math.sin(t * TAM * 8) * 0.02 * z, sy: 1 - Math.sin(t * TAM * 8) * 0.02 * z }), 48); },
+  // Hızlı ardışık dokunuş: başı döner
   sersem: () => {
-    ifade('sersem', 1500);
-    gozler.animate(Array.from({ length: 17 }, (_, i) => gozKare((Math.cos((i * Math.PI) / 4) * 12).toFixed(1), (Math.sin((i * Math.PI) / 4) * 12).toFixed(1))), { duration: 1400 });
-    return oyun.animate([0, 12, -10, 8, -6, 4, -2, 0].map((d) => ({ transform: `rotate(${d}deg) translateX(${(d / 3).toFixed(1)}px)` })), { duration: 1400, easing: 'ease-in-out' });
+    ifade('sersem', 1600);
+    gozler.animate(Array.from({ length: 25 }, (_, i) => { const z = zarf(i / 24, 0.15); return gozKare((Math.cos((i * Math.PI) / 4) * 10 * z).toFixed(1), (Math.sin((i * Math.PI) / 4) * 10 * z).toFixed(1)); }), { duration: 1600 });
+    return akis(1700, (t) => { const g = Math.sin(t * TAM * 2.5) * (1 - t) * Math.min(1, t * 8); return { x: g * 5, r: g * 13 }; });
   },
-  // Oyun anındaki tek dokunuş: "dıt" diye yassılır
-  boop: () => { kirp(); return oyun.animate([{ transform: 'none' }, { transform: 'scale(1.12,.86)', offset: 0.3 }, { transform: 'scale(.95,1.05)', offset: 0.65 }, { transform: 'none' }], { duration: 280, easing: 'ease-out' }); },
+  // Oyun anındaki tek dokunuş: "dıt" diye basılır
+  boop: () => { kirp(); return hareket(420, [{}, { y: 1, sx: 1.07, sy: 0.92, o: 0.32 }, { y: -1, sx: 0.98, sy: 1.02, o: 0.68 }, {}]); },
   // Uygulama olayları (store değişikliğinin farkı; mebraHareket.olayBul)
-  // Su eklendi: gözler kapanır, bir yudum alıp hafifçe şişer
-  yudum: () => {
-    ifade('yudum', 1050);
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(-2px) scale(.96,1.04)', offset: 0.2 }, { transform: 'translateY(-1px) scale(1.1,1.08)', offset: 0.55, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: 'scale(1.08,1.06)', offset: 0.7 }, { transform: 'translateY(1px) scale(.98,1.02)', offset: 0.88 }, { transform: 'none' }], { duration: 1000 });
-  },
-  // Öğün eklendi: başını eğip iki kez "tadına bakar", sonra memnun sallanır
-  tat: () => {
-    ifade('gulen', 1300);
-    return oyun.animate([{ transform: 'none' }, { transform: 'rotate(-10deg)', offset: 0.15 }, { transform: 'rotate(-10deg) scale(1.06,.92)', offset: 0.25 }, { transform: 'rotate(-10deg)', offset: 0.35 }, { transform: 'rotate(-10deg) scale(1.06,.92)', offset: 0.45 }, { transform: 'rotate(8deg) translateY(-3px)', offset: 0.65 }, { transform: 'rotate(-4deg)', offset: 0.82 }, { transform: 'none' }], { duration: 1300, easing: 'ease-in-out' });
-  },
-  // Tartı kaydı: küçük onay sekmesi ve iki baş sallama
-  onay: () => {
-    ifade('gulen', 900);
-    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(.7)', offset: 0.3 }, { transform: 'scale(1)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 850 });
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(.96,1.04)', offset: 0.3, easing: 'cubic-bezier(.4,0,.8,.6)' }, { transform: 'translateY(0) scale(1.1,.9)', offset: 0.5 }, { transform: 'translateY(3px) scale(1.04,.96)', offset: 0.65 }, { transform: 'none', offset: 0.78 }, { transform: 'translateY(3px) scale(1.04,.96)', offset: 0.9 }, { transform: 'none' }], { duration: 850 });
-  },
-  // Hedef tamamlandı (su hedefi): kısa sevinç — dönerek yükselir, hale parlar
+  // Su eklendi: gözlerini kapatıp bir yudum alır
+  yudum: () => { ifade('yudum', 1300); return hareket(1450, [{}, { y: -2, fy: -5, sx: 0.985, sy: 1.02, o: 0.22 }, { y: -1, sx: 1.045, sy: 1.035, o: 0.55 }, { y: -1, sx: 1.04, sy: 1.03, o: 0.7 }, {}]); },
+  // Öğün eklendi: iki kez "tadına bakar", memnun kalır
+  tat: () => { ifade('gulen', 1500); return hareket(1500, [{}, { r: -6, fy: 3, sx: 1.03, sy: 0.97, o: 0.18 }, { r: -5, o: 0.32 }, { r: -6, fy: 3, sx: 1.03, sy: 0.97, o: 0.46 }, { r: 5, y: -2, o: 0.7 }, {}]); },
+  // Tartı kaydı: küçük sekme ve onaylayan baş sallama
+  onay: () => { ifade('gulen', 1100); return hareket(1200, [{}, { y: -8, sx: 0.985, sy: 1.02, o: 0.26 }, { y: 0, sx: 1.04, sy: 0.96, o: 0.46 }, { fy: 9, o: 0.6 }, { fy: 0, o: 0.72 }, { fy: 8, o: 0.85 }, {}]); },
+  // Hedef tamamlandı (su hedefi): yükselir, ışıması açılır, ışıltı saçar
   sevinc: () => {
-    ifade('gulen', 1400); titret(12);
-    hale?.animate([{ transform: 'scale(1)', opacity: 0.75 }, { transform: 'scale(1.35)', opacity: 1, offset: 0.45 }, { transform: 'scale(1)', opacity: 0.75 }], { duration: 1200 });
-    golge.animate([{ transform: 'scale(1)' }, { transform: 'scale(.4)', opacity: 0.35, offset: 0.45 }, { transform: 'scale(1)' }], { duration: 1200 });
-    return oyun.animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(1.14,.86)', offset: 0.12 }, { transform: 'translateY(-34px) rotate(200deg) scale(1.1)', offset: 0.45, easing: 'cubic-bezier(.3,0,.7,1)' }, { transform: 'translateY(0) rotate(360deg) scale(1.12,.88)', offset: 0.78 }, { transform: 'translateY(-5px) rotate(360deg)', offset: 0.9 }, { transform: 'rotate(360deg)' }], { duration: 1200, easing: 'cubic-bezier(.2,.6,.4,1)' });
+    ifade('gulen', 1700); titret(12);
+    hale?.animate([{ transform: 'scale(.96)', opacity: 0.8 }, { transform: 'scale(1.04)', opacity: 1, offset: 0.45 }, { transform: 'scale(.96)', opacity: 0.8 }], { duration: 1600, easing: 'ease-in-out' });
+    top.querySelectorAll?.('.mb-isilti i').forEach((e, i) => e.animate([{ transform: 'scale(0) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(0deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(0) rotate(30deg)', opacity: 0 }], { duration: 900, delay: 300 + i * 160, easing: 'ease-in-out', fill: 'backwards' }));
+    return hareket(1600, [{}, { y: 2, sx: 1.07, sy: 0.92, o: 0.14, e: 'cubic-bezier(.2,.6,.35,1)' }, { y: -24, r: 7, sx: 0.98, sy: 1.03, o: 0.42, e: 'cubic-bezier(.55,0,.8,.5)' }, { y: 0, r: -5, sx: 1.05, sy: 0.95, o: 0.68 }, { y: -4, r: 3, o: 0.83 }, {}]);
   },
 };
 const OLAY_TEPKI = { su: 'yudum', ogun: 'tat', tarti: 'onay', hedef: 'sevinc' };
@@ -428,7 +380,7 @@ const OLAY_TEPKI = { su: 'yudum', ogun: 'tat', tarti: 'onay', hedef: 'sevinc' };
 // Başlıktaki top (sohbet): cevap bitince ifade (mebraHareket.tepkiIfadesi) ve varsa cevabın hareketi (mebraEkran RUH).
 // Ciddi konularda ('yumusak') gövde kıpırdamaz: yalnız yumuşak bakış ve yavaş göz kırpma. Anlaşılmayan soruda şaşkın
 // (baş hafif yana), teşekkür ve iltifatta utangaç (gözler aşağı, yanaklar).
-export function tepkiGoster(tepki, { ciddi = false, niyet = '', hareket = '' } = {}) {
+export function tepkiGoster(tepki, { ciddi = false, niyet = '', hareket: hareketAd = '' } = {}) {
   if (azalt() || !top) return Promise.resolve();
   const y = tepkiIfadesi(tepki, { ciddi, niyet });
   if (y) ifade(y, y === 'yumusak' ? 2400 : 1700);
@@ -436,13 +388,13 @@ export function tepkiGoster(tepki, { ciddi = false, niyet = '', hareket = '' } =
     gozler?.querySelectorAll('.mb-goz').forEach((g) => g.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.15)', offset: 0.45 }, { transform: 'scaleY(.15)', offset: 0.6 }, { transform: 'scaleY(1)' }], { duration: 760, delay: 400, easing: 'ease-in-out' }));
     return Promise.resolve();
   }
-  if (hareket && ANTIK[hareket]) return antik(hareket);
-  if (y === 'sasirdi') return oynat(() => oyun.animate([{ transform: 'none' }, { transform: 'rotate(-12deg) translateY(-3px) scale(1.04)', offset: 0.3, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: 'rotate(-12deg) translateY(-3px) scale(1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 1200 }));
-  if (y === 'utangac') return oynat(() => oyun.animate([{ transform: 'none' }, { transform: 'rotate(8deg) scale(.94)', offset: 0.3 }, { transform: 'rotate(-4deg) scale(.96)', offset: 0.6 }, { transform: 'none' }], { duration: 1100, easing: 'ease-in-out' }));
+  if (hareketAd && (ANTIK[hareketAd] || KUTLAMA[hareketAd])) return antik(hareketAd);
+  if (y === 'sasirdi') return oynat(() => hareket(1400, [{}, { y: -3, r: -9, sx: 1.02, sy: 1.02, o: 0.28 }, { y: -3, r: -9, sx: 1.02, sy: 1.02, o: 0.68 }, {}]));
+  if (y === 'utangac') return oynat(() => hareket(1300, [{}, { r: 7, fy: 3, sx: 0.975, sy: 0.975, o: 0.3 }, { r: -3, fy: 3, sx: 0.98, sy: 0.98, o: 0.65 }, {}]));
   // 120/hareket: cevap geldi, başka hareket yok: küçük bir sevinç sıçraması (yassılır, sekip toparlanır)
   return oynat(SICRA);
 }
-export const SICRA = () => oyun.animate([{ transform: 'none' }, { transform: 'translateY(2px) scale(1.1,.9)', offset: 0.16 }, { transform: 'translateY(-11px) scale(.95,1.06)', offset: 0.46, easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: 'translateY(0) scale(1.07,.93)', offset: 0.74 }, { transform: 'translateY(-2px)', offset: 0.88 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.6,.4,1)' });
+export const SICRA = () => hareket(620, [{}, { y: 1, sx: 1.05, sy: 0.94, o: 0.18 }, { y: -8, sx: 0.98, sy: 1.03, o: 0.48 }, { y: 0, sx: 1.04, sy: 0.96, o: 0.76 }, {}]);
 
 // Uygulama olayları: store.dinle ile her değişiklikte bugünün su, öğün ve tartı anlık görüntüsü alınır; farkı tepkiye
 // döner (yeni yayın eklenmedi, veri yalnız okunur). Sohbet açıkken ana sayfa topu tepki vermez. Top bir alt sayfanın
@@ -478,7 +430,19 @@ function olayTepki(olay, deneme = 0) {
   }, 220);
 }
 // Kullanıcının dokunuşu önceliklidir: oynayan boşta hareket yerinde kesilir
-function oyunDurdur() { [oyun, golge, gozler, kap, hale].forEach((e) => e?.getAnimations?.().forEach((a) => a.cancel())); ifade(null); }
+// Kesilen hareket sıçramaz: o anki duruş dış katmana (.mb-yatis) alınır ve 220 ms'de yerine oturur.
+const yatir = (kat, ogelerL) => {
+  if (!kat?.animate || azalt() || typeof DOMMatrixReadOnly !== 'function') return;
+  try {
+    const m = ogelerL.reduce((x, e) => { const v = e && getComputedStyle(e).transform; return v && v !== 'none' ? x.multiply(new DOMMatrixReadOnly(v)) : x; }, new DOMMatrixReadOnly());
+    if (Math.hypot(m.e, m.f) < 0.4 && Math.abs(m.a - 1) < 0.01 && Math.abs(m.b) < 0.01) return;
+    kat.animate([{ transform: m.toString() }, { transform: 'matrix(1, 0, 0, 1, 0, 0)' }], { duration: 220, easing: 'cubic-bezier(.3,.6,.3,1)' });
+  } catch { /* ölçülemezse doğrudan yerine gelir */ }
+};
+function oyunDurdur() {
+  yatir(yatis, [yatis, oyun]); yatir(yuzYatis, [yuzYatis, yuzKat]);
+  [oyun, yuzKat, golge, gozler, kap, hale, ...(top?.querySelectorAll?.('.mb-dalga, .mb-isilti i') || [])].forEach((e) => e?.getAnimations?.().forEach((a) => a.cancel())); ifade(null);
+}
 
 // ---------- 119/apk-hareket: kesme, kurtarma ve bekçi ("top asla kaybolmaz") ----------
 // Topun ekranda göründüğü yer (uçuş ortasında konum değişkeni henüz güncellenmemiştir)
@@ -553,7 +517,7 @@ export function bekci() {
   if (koseyeOtur()) is = 'yerlestir';
   if (!aktif && kap) {
     // Bitmiş ama "fill" ile son karede asılı kalmış iç animasyonlar (ışınlanmada saydamlık gibi) temizlenir
-    for (const e of [kap, oyun]) e?.getAnimations?.().forEach((a) => { if (a.playState === 'finished' || a.playState === 'paused') { a.cancel(); is = 'yerlestir'; } });
+    for (const e of [kap, oyun, yuzKat]) e?.getAnimations?.().forEach((a) => { if (a.playState === 'finished' || a.playState === 'paused') { a.cancel(); is = 'yerlestir'; } });
     if (kap.style.opacity || kap.style.transform) { kap.style.opacity = ''; kap.style.transform = ''; is = 'yerlestir'; }
   }
   dugmeGuncelle();
@@ -649,18 +613,20 @@ function ruhGuncelle() {
   if (once !== top.dataset.ruh && T.durum === 'kose' && suzme?.playState === 'running') suzul();
   return r;
 }
-let sonAntik = '';
+let sonlar = []; // son oynayan hareketler: yakın zamanda görülen yeniden gelmez
 function rastgeleAntik() {
   const { zaman, ruh } = ruhBul();
-  sonAntik = hareketSec(agirliklar({ zaman, ruh, kose: T.durum === 'kose' }), sonAntik);
-  return sonAntik;
+  const ad = hareketSec(agirliklar({ zaman, ruh, kose: T.durum === 'kose' }), sonlar);
+  sonlar = [ad, ...sonlar].slice(0, TEKRAR_UZAK);
+  return ad;
 }
+let sonDokunus = 0;
 const bostaMi = () => top && !T.mesgul && !aktif && top.dataset.durum === 'bos' && !top.dataset.ifade && (T.durum === 'kose' || T.durum === 'kahraman') && !document.hidden
   && (T.sohbet || (T.gorunur && !document.body.classList.contains('kilitli') && !top.classList.contains('kayiyor')));
 function donguler() {
   const kirpDongu = () => zamanla(() => { if (bostaMi()) { kirp(); if (Math.random() < 0.3) setTimeout(kirp, 220); } kirpDongu(); }, rast(SURE.kirpAlt, SURE.kirpUst));
-  // Aralık 2–5 sn; sabah 2–4 (daha sık), gece 3,5–5
-  const antikDongu = () => { const [a, b] = aralik(ruhGuncelle()?.zaman); zamanla(async () => { if (bostaMi() && !azalt()) await antik(rastgeleAntik()); antikDongu(); }, rast(a, b)); };
+  // Aralık sakin ve değişken (mebraHareket.aralik); kullanıcı az önce dokunduysa ya da kaydırdıysa o tur atlanır
+  const antikDongu = () => { const [a, b] = aralik(ruhGuncelle()?.zaman); zamanla(async () => { if (bostaMi() && !azalt() && simdi() - sonDokunus > 2500) await antik(rastgeleAntik()); antikDongu(); }, rast(a, b)); };
   // 119: bekçi 3 sn'de bir (yalnız durum okur; köşedeyken bir kez köşe ölçülür)
   const bekciDongu = () => zamanla(() => { try { bekci(); } catch { /* bekçi hiçbir koşulda döngüyü durdurmaz */ } bekciDongu(); }, 3000);
   kirpDongu(); antikDongu(); bekciDongu();
@@ -722,14 +688,14 @@ export function ipucuGizle() {
 export const ipucuAcik = () => !!ipucu && !ipucu.hidden && ipucu.classList.contains('gor');
 
 // ---------- Kurulum ----------
-const html = `<div class="mb-top-kap"><div class="mb-top-ic"><div class="mb-golge"></div><div class="mb-oyun"><div class="mb-hale"></div><div class="mb-halka"></div><div class="mb-kure"><div class="mb-plazma mb-p1"></div><div class="mb-plazma mb-p2"></div><div class="mb-parlama"></div><div class="mb-gozler"><i class="mb-goz"></i><i class="mb-goz"></i></div><div class="mb-yanaklar"><i class="mb-yanak"></i><i class="mb-yanak"></i></div></div></div></div></div>`;
+const html = `<div class="mb-top-kap"><div class="mb-top-ic"><div class="mb-golge"></div><div class="mb-yatis"><div class="mb-oyun"><div class="mb-hale"></div><div class="mb-dalga"></div><div class="mb-halka"></div><div class="mb-kure"><div class="mb-plazma mb-p1"></div><div class="mb-plazma mb-p2"></div><div class="mb-kabuk"></div><div class="mb-parlama"></div></div><div class="mb-yuz-yatis"><div class="mb-yuz"><div class="mb-gozler"><i class="mb-goz"></i><i class="mb-goz"></i></div><div class="mb-yanaklar"><i class="mb-yanak"></i><i class="mb-yanak"></i></div></div></div><div class="mb-isilti"><i></i><i></i><i></i></div></div></div></div></div>`;
 function olustur() {
   top = document.createElement('div');
   top.className = 'mb-top';
   top.dataset.durum = 'bos';
   top.setAttribute('aria-hidden', 'true');
   top.innerHTML = html;
-  kap = top.firstElementChild; ic = kap.firstElementChild; oyun = ic.querySelector('.mb-oyun'); gozler = top.querySelector('.mb-gozler'); golge = top.querySelector('.mb-golge'); hale = top.querySelector('.mb-hale');
+  kap = top.firstElementChild; ic = kap.firstElementChild; yatis = top.querySelector('.mb-yatis'); yuzYatis = top.querySelector('.mb-yuz-yatis'); yuzKat = top.querySelector('.mb-yuz'); oyun = ic.querySelector('.mb-oyun'); gozler = top.querySelector('.mb-gozler'); golge = top.querySelector('.mb-golge'); hale = top.querySelector('.mb-hale');
   dugme = document.createElement('button');
   dugme.type = 'button';
   dugme.className = 'mb-top-dugme';
@@ -746,12 +712,13 @@ function olustur() {
   dugme.addEventListener('pointerup', dokunBit);
   dugme.addEventListener('pointercancel', dokunBit);
   dugme.addEventListener('contextmenu', (e) => e.preventDefault());
-  dugme.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !T.mesgul && T.durum === 'kose' && !aktif) antik('salla'); });
+  dugme.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !T.mesgul && T.durum === 'kose' && !aktif) antik('gozKirp'); });
   ipucu.addEventListener('click', () => { const q = ipucuSoru; ipucuGizle(); sohbetiAc({ soru: q }); });
   addEventListener('pointermove', izle, { passive: true });
-  addEventListener('pointerdown', (e) => { if (T.durum === 'tur') turKes = true; izle(e); }, { passive: true });
+  addEventListener('pointerdown', (e) => { sonDokunus = simdi(); if (T.durum === 'tur') turKes = true; izle(e); }, { passive: true });
   let kayZaman = 0;
   addEventListener('scroll', () => {
+    sonDokunus = simdi();
     if (T.durum === 'tur') turKes = true;
     if (T.sohbet || T.durum === 'surukle' || T.durum === 'rehber') return;
     top.classList.add('kayiyor'); ipucuGizle();
@@ -840,7 +807,7 @@ async function turZinciri(n) {
     await git(Math.random() < 0.5 ? [ara, h] : [h], rast(480, 700)); dur(n);
     k.classList.add('mb-ziyaret'); setTimeout(() => k.classList.remove('mb-ziyaret'), 900);
     if (turKes) break;
-    if (Math.random() < 0.35) await antik(['don', 'salla', 'zipla'][Math.floor(Math.random() * 3)]);
+    if (Math.random() < 0.35) await antik(['don', 'gozKirp', 'zipla'][Math.floor(Math.random() * 3)]);
     else await bekle(100);
     dur(n);
   }

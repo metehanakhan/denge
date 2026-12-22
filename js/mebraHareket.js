@@ -8,36 +8,29 @@ export const SIK = 3, NORMAL = 2, AZ = 1, NADIR = 0.5;
 // Etiketler: enerjik (sabah ve neşeli günde artar, gece azalır), sakin (gece artar), merak (kayıt yokken artar),
 // nese (neşeli günde artar), uyku (uykulu saatlerde artar), surpriz (nadir), kose (yalnız köşedeyken: ekranda yer
 // değiştirir ya da çok yer kaplar), gece (yalnız 23–06 arası).
+// t: hareketin türü; aynı türden iki hareket art arda gelmez (iki zıplama, iki salınım peş peşe tekdüze görünür).
 export const HAREKETLER = {
-  don: { a: NORMAL, e: ['enerjik'] },
-  zipla: { a: SIK, e: ['enerjik'] },
-  takla: { a: AZ, e: ['enerjik'] },
-  yuvarlan: { a: AZ, e: ['enerjik', 'kose'] },
-  salla: { a: NORMAL, e: ['sakin'] },
-  bak: { a: NORMAL, e: ['sakin', 'merak'] },
-  sekiz: { a: AZ, e: [] },
-  zipzip: { a: NORMAL, e: ['enerjik'] },
-  kucul: { a: AZ, e: [] },
-  selam: { a: NORMAL, e: ['nese'] },
-  gozKirp: { a: NORMAL, e: ['sakin', 'nese'] },
-  gezin: { a: SIK, e: ['kose', 'merak'] },
-  // 118/hareket
-  saklan: { a: AZ, e: ['kose', 'merak'] }, // ekran kenarına saklanıp bakar
-  kartSek: { a: AZ, e: ['kose', 'enerjik'] }, // kartların üstünden seker
-  uzan: { a: NORMAL, e: ['sakin'] }, // yerinde yassılıp uzar
-  jole: { a: NORMAL, e: [] }, // jöle gibi sallanır
-  merak: { a: NORMAL, e: ['merak'] }, // öne eğilip merakla bakar
-  bakin: { a: NORMAL, e: ['merak', 'sakin'] }, // gözler sırayla dört yana
-  uyukla: { a: SIK, e: ['gece', 'sakin', 'uyku'] }, // göz kapakları iner, yavaş nefes, ağır süzülme
-  esne: { a: AZ, e: ['sakin', 'uyku'] }, // esner
-  heyecan: { a: AZ, e: ['enerjik', 'nese'] }, // minik zıplama dizisi
-  spiral: { a: AZ, e: ['kose'] },
-  yaprak: { a: AZ, e: ['sakin', 'kose'] }, // yaprak gibi süzülerek iner
-  nabiz: { a: NORMAL, e: ['sakin', 'nese'] }, // kalp atışı
-  gozDevir: { a: AZ, e: [] }, // göz kırpıp göz devirir
-  hapsir: { a: NADIR, e: ['surpriz'] },
-  dans: { a: NADIR, e: ['surpriz', 'nese'] },
-  isinlan: { a: NADIR, e: ['surpriz'] }, // kaybolup yanında belirir
+  nefes: { a: SIK, e: ['sakin'], t: 'nefes' }, // derin nefes
+  dalga: { a: NORMAL, e: ['sakin'], t: 'salinim' }, // suda yüzer gibi
+  sarkac: { a: NORMAL, e: ['sakin'], t: 'salinim' }, // ipte sallanıp durulur
+  huzur: { a: NORMAL, e: ['sakin', 'nese'], t: 'nefes' }, // gözlerini kapatıp salınır
+  parmakUcu: { a: NORMAL, e: ['merak'], t: 'bakis' }, // yükselip ileriye bakar
+  isilti: { a: AZ, e: ['nese'], t: 'isik' }, // gülümser, üç ışıltı
+  halka: { a: NORMAL, e: [], t: 'isik' }, // tek halka yayılır
+  don: { a: NORMAL, e: ['enerjik'], t: 'donus' }, // yüzü çevresinde döner, ışığı yerinde
+  zipla: { a: NORMAL, e: ['enerjik'], t: 'yukari' }, // yumuşak tek sekme
+  sekiz: { a: AZ, e: ['enerjik'], t: 'salinim' }, // küçük sonsuz işareti
+  selam: { a: AZ, e: ['nese'], t: 'yukari' },
+  gozKirp: { a: NORMAL, e: ['sakin', 'nese'], t: 'bakis' },
+  merak: { a: NORMAL, e: ['merak'], t: 'bakis' }, // öne eğilip merakla bakar
+  bakin: { a: NORMAL, e: ['merak', 'sakin'], t: 'bakis' }, // etrafa ağır ağır bakınır
+  yaprak: { a: AZ, e: ['sakin', 'kose'], t: 'yukari' }, // yaprak gibi süzülerek iner
+  nabiz: { a: AZ, e: ['sakin', 'nese'], t: 'nefes' }, // kalp atışı
+  uyukla: { a: SIK, e: ['gece', 'sakin', 'uyku'], t: 'uyku' }, // göz kapakları iner, başı düşer
+  esne: { a: AZ, e: ['sakin', 'uyku'], t: 'uyku' },
+  gezin: { a: NADIR, e: ['kose', 'merak'], t: 'gezi' }, // ekranda bir yere süzülüp döner
+  saklan: { a: NADIR, e: ['kose', 'merak', 'surpriz'], t: 'gezi' }, // ekran kenarından bakar
+  hapsir: { a: NADIR, e: ['surpriz'], t: 'surpriz' },
 };
 export const HAREKET_ADLARI = Object.keys(HAREKETLER);
 
@@ -70,11 +63,12 @@ export function ruhHali(saat, gun = {}) {
   else if ((gun.kayitsizGun ?? 0) >= KAYITSIZ_GUN) ruh = 'merakli';
   return { zaman, ruh };
 }
-// Boşta oyun aralığı (ms): 2–5 sn korunur; sabah daha sık, gece daha seyrek (yine 5 sn'yi aşmaz)
+// Boşta oyun aralığı (ms): sakin ve değişken. Top sürekli kıpırdamaz; iki hareket arasında okumaya yer kalır.
 export function aralik(zaman) {
-  if (zaman === 'sabah') return [2000, 4000];
-  if (zaman === 'gece') return [3500, 5000];
-  return [2000, 5000];
+  if (zaman === 'sabah') return [4000, 10000];
+  if (zaman === 'gece') return [8000, 18000];
+  if (zaman === 'aksam') return [6000, 14000];
+  return [5000, 12000];
 }
 
 // ---------- Ağırlıklı rastgele seçim ----------
@@ -96,10 +90,15 @@ export function agirliklar({ zaman = 'oglen', ruh = 'normal', kose = true } = {}
   }
   return m;
 }
-// Ağırlıklı rastgele; bir önceki hareket (son) havuzdan çıkar
+// Ağırlıklı rastgele. son: en yeni hareket başta olacak şekilde son oynayanlar (ya da tek ad). Listedekiler ve en son
+// oynayanla aynı türden olanlar havuzdan çıkar; böylece aynı ya da birbirine benzeyen iki hareket art arda görülmez.
+export const TEKRAR_UZAK = 6;
 export function hareketSec(agirlik, son = '', rnd = Math.random) {
-  const l = [...agirlik].filter(([ad, w]) => ad !== son && w > 0);
-  if (!l.length) return son;
+  const sonlar = (Array.isArray(son) ? son : [son]).filter(Boolean);
+  const hepsi = [...agirlik].filter(([, w]) => w > 0), tur = HAREKETLER[sonlar[0]]?.t;
+  let l = hepsi.filter(([ad]) => !sonlar.includes(ad) && (!tur || HAREKETLER[ad]?.t !== tur));
+  if (!l.length) l = hepsi.filter(([ad]) => ad !== sonlar[0]);
+  if (!l.length) return sonlar[0] || '';
   const toplam = l.reduce((t, [, w]) => t + w, 0);
   let r = rnd() * toplam;
   for (const [ad, w] of l) { r -= w; if (r < 0) return ad; }
