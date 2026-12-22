@@ -23,7 +23,7 @@ public class MebranWidget extends WidgetTaban {
 
     @Override
     SizeF[] boyutlar() {
-        return new SizeF[] { new SizeF(100f, 40f), new SizeF(100f, 160f), new SizeF(240f, 40f), new SizeF(240f, 140f) };
+        return new SizeF[] { new SizeF(100f, 40f), new SizeF(140f, 40f), new SizeF(100f, 160f), new SizeF(240f, 40f), new SizeF(240f, 140f) };
     }
 
     @Override

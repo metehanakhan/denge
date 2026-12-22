@@ -92,9 +92,18 @@ public class SahneActivity extends Activity {
         setContentView(kok);
         WidgetTaban.hepsiniGuncelle(this);
         String ad = i.getStringExtra("ad");
-        kok.postDelayed(() -> {
+        kok.postDelayed(new Runnable() { int deneme; @Override public void run() {
+            // Başlatıcı görünümü o an yeniden yerleştiriyorsa ölçü sıfır olabilir: yerleşim durunca ölç
+            if (yerlesiyor(kok) && deneme++ < 8) { kok.postDelayed(this, 80); return; }
             for (int j = 0; j < kok.getChildCount(); j++) denetle(ad + " " + duzen.split(";")[j], kok.getChildAt(j), kok.getChildAt(j));
-        }, 1500);
+        } }, 1500);
+    }
+
+    private static boolean yerlesiyor(View v) {
+        if (v.getVisibility() != View.VISIBLE) return false;
+        if (v.isLayoutRequested() || (v instanceof TextView && ((TextView) v).getLayout() == null)) return true;
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) if (yerlesiyor(((android.view.ViewGroup) v).getChildAt(i))) return true;
+        return false;
     }
 
     /** Taşma denetimi: görünen her yazı kesilmeden (üç nokta yok) ve widget'ın içinde bütünüyle görünür olmalı. */
