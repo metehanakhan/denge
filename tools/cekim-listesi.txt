@@ -1,2 +1,2 @@
-# GEÇİCİ: yalnız ilk açılış çekimi; birleştirmeden önce 1.20.2-gorsel listesi geri gelir
+# GEÇİCİ
 node tools/ilk-acilis-cekim.mjs sonra

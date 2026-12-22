@@ -397,8 +397,24 @@ export function render(kok) {
     if (cb) { cb.setAttribute('aria-valuemax', toplam); cb.setAttribute('aria-valuenow', no ?? toplam); cb.innerHTML = cubuk(adim, t); }
   };
 
-  // Sağlık sorusu açık bir cevap ister (bir durum ya da "Hiçbiri"): liste küçük telefonda kaydırıldığından görülmeden geçilmesin
-  const saglikDevam = (acik) => { const d = kok.querySelector('.k-alt-dugmeler [data-ileri]'); if (d) d.disabled = !acik; };
+  // Sağlık sorusu açık bir cevap ister (bir durum ya da listenin sonundaki "Hiçbiri"). Liste ekrana sığmıyorsa (küçük telefon,
+  // büyük yazı) düğme "Listenin devamı" olur ve sona kaydırır: kalan durumlar görülmeden "Hiçbiri" denmesin.
+  const hicbiriAltta = () => { const h = kok.querySelector('[data-saglik-yok]'), d = kok.querySelector('.k-alt-dugmeler [data-ileri]'); return !!h && !!d && h.getBoundingClientRect().bottom > d.getBoundingClientRect().top + 1; };
+  const saglikDevam = (acik) => {
+    const d = kok.querySelector('.k-alt-dugmeler [data-ileri]');
+    if (!d) return;
+    const devami = !acik && hicbiriAltta();
+    d.disabled = !acik && !devami;
+    d.textContent = devami ? 'Listenin devamı' : 'Devam';
+  };
+  if (EKRANLAR[adim] === 'saglik') {
+    const yer = kok.querySelector('.kurulum');
+    const bak = () => { if (!yer.isConnected) { window.removeEventListener('scroll', bak); window.removeEventListener('resize', bak); return; } saglikDevam(!!t.saglikSoruldu); };
+    window.addEventListener('scroll', bak, { passive: true });
+    window.addEventListener('resize', bak);
+    bak();
+    document.fonts?.ready.then(bak);
+  }
 
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
@@ -416,6 +432,7 @@ export function render(kok) {
     if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: kurulumPlani(t) } })); return; }
     if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
     if (k('[data-ileri]')) {
+      if (EKRANLAR[adim] === 'saglik' && !t.saglikSoruldu) { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: azHareket() ? 'auto' : 'smooth' }); return; }
       const hata = topla(kok);
       if (hata) { if (hata !== ALANDA) bildir(hata); return; }
       // "Hedefime söz veriyorum": kurulum biter (bildirim izni ilk günlerde Bugün'de sorulur)

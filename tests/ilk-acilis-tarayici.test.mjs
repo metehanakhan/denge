@@ -36,15 +36,20 @@ test('17 yazan 35 yaşla geçmez; neden alanın altında yazar, 18 yazınca geç
   assert.equal((await taslak()).yas, 18);
 });
 
-test('sağlık: cevap verilmeden Devam geçmez; seçim geri alınınca yine kapanır; hamilelik satırı ekranda', ayar, async () => {
+test('sağlık: cevap verilmeden geçilmez; küçük telefonda düğme önce listenin sonunu gösterir; hamilelik satırı ekranda', ayar, async () => {
   await basla(); await gec({ dur: 'kilo', cins: 'k', kilo: 72, boy: 165 }); await olana(ekran, 'saglik'); await bekle(500);
-  const kapali = () => js("return document.querySelector('.kurulum [data-ileri]').disabled");
-  assert.equal(await kapali(), true);
-  assert.equal(await js("const r = document.querySelector('[data-saglik=\"hamile\"]').getBoundingClientRect(), d = document.querySelector('.kurulum [data-ileri]').getBoundingClientRect(); return r.bottom <= d.top"), true, 'kaydırmadan görünür');
-  assert.equal(await js("const r = document.querySelector('[data-saglik-yok]').getBoundingClientRect(), d = document.querySelector('.kurulum [data-ileri]').getBoundingClientRect(); return r.top > 0 && r.bottom <= d.top"), true, '"Hiçbiri" de kaydırmadan görünür');
-  await tikla('[data-saglik="tansiyon"]'); assert.equal(await kapali(), false);
-  await tikla('[data-saglik="tansiyon"]'); assert.equal(await kapali(), true);
-  await tikla('[data-saglik-yok]'); assert.equal(await kapali(), false);
+  const dugme = () => js("const d = document.querySelector('.kurulum [data-ileri]'); return d.textContent + (d.disabled ? ' kapalı' : '')");
+  const gorunur = (s) => js(`const r = document.querySelector('${s}').getBoundingClientRect(), d = document.querySelector('.kurulum [data-ileri]').getBoundingClientRect(); return r.top > 0 && r.bottom <= d.top`);
+  assert.equal(await gorunur('[data-saglik="hamile"]'), true, 'kaydırmadan görünür');
+  assert.equal(await dugme(), 'Listenin devamı');
+  await tikla('[data-ileri]');
+  assert.equal(await olana(dugme, 'Devam kapalı'), 'Devam kapalı');
+  assert.equal(await gorunur('[data-saglik-yok]'), true);
+  assert.equal(await ekran(), 'saglik');
+  await tikla('[data-saglik="tansiyon"]'); assert.equal(await dugme(), 'Devam');
+  await tikla('[data-saglik="tansiyon"]'); assert.equal(await dugme(), 'Devam kapalı');
+  await tikla('[data-saglik-yok]'); assert.equal(await dugme(), 'Devam');
+  await tikla('[data-ileri]'); assert.equal(await olana(ekran, 'hedef'), 'hedef');
 });
 
 test('telefonun geri tuşu bir önceki soruya döner, cevap durur; karşılamada kurulumdan atmaz', ayar, async () => {

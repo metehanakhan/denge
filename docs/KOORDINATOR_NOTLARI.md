@@ -2939,3 +2939,12 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Mebran için: paketli kayıtta `th: 1` (tahmini) ve `st: 1` (tuz yaklaşık) var; cevap "değer ürünün etiketinden" demeden önce bunlara bakmalı (mebraUrun.js, başka iş).
 - Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
 
+
+## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (ONAY BEKLİYOR: yeni ekranlar)
+
+- Kullanıcı isteği: kayıt ve ilk açılış ekranları uçtan uca elden geçsin; canlıya çıkmadan önce ve sonra hâli gösterilsin. **Onay gelmeden sürüme girmez.**
+- Karşılama (sayaçsız), üç bölümde 9 soru (`BOLUMLER`), her sorunun altında nedeni. Ekran sırası ve taslak biçimi değişmedi: yarıda kalan eski kurulumlar kaldığı yerden sürer.
+- Kurulum bitince 5 kartlık ikinci karşılama yerine tek ekran: `js/ilkGun.js` ("İlk öğünümü yaz" ya da "Önce ana ekrana bakayım"). Eski hikâye duruyor; kaydı olan biri tanıtımı yeniden açarsa onu görür.
+- Düzelen kusurlar: telefonun geri tuşu kurulumda çalışmıyordu; elle 17 yazan 35 yaşla geçiyordu; kurulumda yedekten dönüş fotoğrafları getirmiyordu; cetvelde tam sayı yazıları kendi çizgisinin yanındaydı.
+- Sağlık: soru eksilmedi, hesap ve sınırlar aynı. Artık açık bir cevap ister (bir durum ya da "Hiçbiri"); hamilelik satırı kadında en üstte; liste sığmayan telefonda düğme önce listenin sonuna götürür.
+- Görüntü: `node tools/ilk-acilis-cekim.mjs once|sonra` (4 görünüm, yaklaşık 2 dakika). Çekim listesine eklenmedi: liste zaten iş akışının 15 dakikalık sınırına yakın.
