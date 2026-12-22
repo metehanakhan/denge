@@ -132,8 +132,8 @@ test('Özet kilo kartı Bugün kuralıyla: ilk hafta tartı noktaları, sonra b�
 
 test('Hedefe yolculuk (Y-01): başlangıç → şimdi → hedef şeridi ve tek satır tarih; şelale çubuk yok', () => {
   const h = S.yolculukKarti({ bas: 114, simdi: 108, hedef: 88, tarihMetni: 'Tahmini varış <b>~28 Tem 2027</b>' });
-  assert.match(h, /Başlangıç<b>114,0 kg<\/b>/);
-  assert.match(h, /Şimdi<b>108,0 kg<\/b>/);
+  assert.match(h, /Başlangıç<b>114,0<\/b>/);
+  assert.match(h, /Şimdi<b>108,0<\/b>/);
   assert.match(h, /Hedef<b>88,0 kg<\/b>/);
   assert.match(h, /class="ys-dolu" style="width:23\.1%"/);
   assert.match(h, /class="ys-simdi" style="left:23\.1%"/);
