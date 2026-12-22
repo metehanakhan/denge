@@ -84,7 +84,7 @@ export function render(kok) {
   const uc = [0, 1, 2].map((i) => gunYemegi(gunEkle(anahtar(), i)));
   const haftaIci = uc.some(Boolean)
     ? `<span class="dk-sofra" aria-hidden="true">${uc.map((t) => `<i>${t ? `<img src="img/tarif/k/${esc(t)}.webp" alt="" width="104" height="104">` : ''}</i>`).join('')}</span>`
-    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg viewBox="0 0 26 64"><path d="M10 56V8c7 3 9 12 8 26h-8"/></svg></span>`;
+    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg class="bicak" viewBox="0 0 26 64"><path d="M9 6c0-3 3-3 5 0 4 6 6 15 5 28 0 2-1 3-3 3h-1v18a3 3 0 0 1-6 0z"/></svg></span>`;
   const tabaklar = `<span class="dk-tabak" aria-hidden="true">${['ton-salata', 'klasik-hafif', 'firin-sebzeli-yumurta'].map((t) => `<img src="img/tarif/k/${t}.webp" alt="" width="104" height="104" loading="lazy">`).join('')}</span>`;
   const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;
