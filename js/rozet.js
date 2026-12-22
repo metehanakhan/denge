@@ -1,10 +1,29 @@
 // Rozetler: küçük kilometre taşları. Kazanılınca bir kez kutlanır ve İlerleme'deki rafta kalır.
+// 1.20.2: 26 rozet, beş aile; simge yerine her birinin kendi madalyası (docs/tasarim/ROZETLER.md).
 import { store, anahtar, gunEkle } from './store.js';
-import { trend, tamamlanmis, gunToplam } from './calc.js';
-import { sayfaAc, ikon, esc, ondalik, tarihYaz, titret } from './ui.js';
+import { trend, tamamlanmis, gunToplam, gunHedefi, kaloriBandi, suHedefi, adimHedefi, plan, kayitModu, proteinOnerisiKapali, etkinHedefKilo } from './calc.js';
+import { sayfaAc, ikon, esc, ondalik, sayi, tarihYaz, titret } from './ui.js';
 
-function kayitGunleri() {
-  return Object.keys(store.get().gunler).filter((a) => gunToplam(a).kayit > 0).sort();
+// Sayımlar bir rozet taraması boyunca bir kez yapılır (günler × 26 rozet yerine günler × 1)
+let T = null;
+function tablo() {
+  if (T) return T;
+  const s = store.get(); const gunler = Object.keys(s.gunler).sort(); const pl = s.profil?.kurulum || s.profil?.kilo ? plan(s.profil) : null; const kayit = kayitModu(s.profil);
+  const t = { kayitli: [], tam: 0, su: 0, protein: 0, adimGun: 0, adim: 0, tarif: new Set(), dengeli: [] };
+  const adimH = adimHedefi(anahtar(), s)?.hedef || 0; const pH = pl && !proteinOnerisiKapali(s.profil) ? pl.protein : 0;
+  for (const a of gunler) {
+    const g = s.gunler[a]; const x = gunToplam(a);
+    if (x.kayit) t.kayitli.push(a);
+    if (tamamlanmis(a)) { t.tam++; if (pl && !kayit) { const h = gunHedefi(a, pl); if (x.k >= h * 0.8 && x.k <= kaloriBandi(h).ust) t.dengeli.push(a); } }
+    if (g.su > 0 && g.su >= suHedefi(s.profil, g)) t.su++;
+    if (pH && x.p >= pH * 0.95) t.protein++;
+    if (g.adim > 0) { t.adim += g.adim; if (adimH && g.adim >= adimH) t.adimGun++; }
+    for (const l of Object.values(g.ogun || {})) for (const e of l || []) { if (e.tarifK) t.tarif.add(e.tarifK); else if (/^tarif-/.test(e.fid || '')) t.tarif.add(e.fid); }
+  }
+  t.seri = enUzunSeri(t.kayitli);
+  t.dengeHafta = t.dengeli.reduce((en, a, k) => Math.max(en, t.dengeli.slice(k).filter((b) => b <= gunEkle(a, 6)).length), 0); // herhangi bir 7 gün içinde
+  t.kilo = trendKaybi(); t.bel = belKaybi(); t.antrenman = (s.antrenman?.gecmis || []).length;
+  return t;
 }
 function enUzunSeri(gunler) {
   let en = 0, n = 0, onceki = null;
@@ -27,42 +46,55 @@ function belKaybi() {
   if (l.length < 2) return 0;
   return l[0] - Math.min(...l.slice(1));
 }
+const sinirla = (x) => Math.min(1, Math.max(0, x || 0));
+const sayac = (f, h, birim) => () => { const n = f(tablo()); return { oran: sinirla(n / h), metin: `${sayi(Math.min(n, h))}/${sayi(h)}${birim ? ` ${birim}` : ''}` }; };
+const kiloya = (hedef) => () => { const { bas, kayip } = tablo().kilo; const h = hedef(bas); return { oran: h > 0 ? sinirla(kayip / h) : 0, metin: h > 0 ? `${ondalik(Math.max(0, kayip))}/${ondalik(h)} kg` : 'Hedef kilonu yaz' }; };
+const hedefYolu = (pay) => (bas) => { const h = etkinHedefKilo(store.get().profil); return bas && h && bas - h >= 2 ? (bas - h) * pay : 0; };
 
-// ilerleme(): { oran 0–1, metin }
+// Beş aile; her ailenin madalyası ayrı biçim ve renkte (görseller img/rozet/<id>.webp, çizimi tools/rozet-ciz)
+export const AILELER = [['kayit', 'Kayıt'], ['kilo', 'Kilo'], ['beden', 'Ölçü'], ['hareket', 'Hareket'], ['beslenme', 'Beslenme']];
+// ilerleme(): { oran 0–1, metin }. kalici: koşulu sonradan değişebilen rozet (hedef değişir), kazanıldıysa rafta kalır
 export const ROZETLER = [
-  { id: 'ilk-tam-gun', ad: 'İlk tam gün', aciklama: 'Bir günün tüm öğünlerini yazdın.', ikon: 'tamam',
-    ilerleme: () => { const v = Object.keys(store.get().gunler).some(tamamlanmis); return { oran: v ? 1 : 0, metin: v ? '' : 'Üç ana öğünü yaz' }; } },
-  { id: 'seri-7', ad: '7 gün kesintisiz', aciklama: 'Yedi gün üst üste kayıt tuttun.', ikon: 'alev',
-    ilerleme: () => { const n = enUzunSeri(kayitGunleri()); return { oran: Math.min(1, n / 7), metin: `${Math.min(n, 7)}/7 gün` }; } },
-  { id: 'ilk-kg', ad: 'İlk kilo', aciklama: 'Trend çizgin 1 kg indi.', ikon: 'terazi',
-    ilerleme: () => { const { kayip } = trendKaybi(); return { oran: Math.min(1, Math.max(0, kayip)), metin: `${ondalik(Math.max(0, kayip))}/1 kg` }; } },
+  { id: 'ilk-tam-gun', aile: 'kayit', ad: 'İlk tam gün', aciklama: 'Bir günün tüm öğünlerini yazdın.', ikon: 'tamam',
+    ilerleme: () => { const v = tablo().tam > 0; return { oran: v ? 1 : 0, metin: v ? '' : 'Üç ana öğünü yaz' }; } },
+  { id: 'seri-7', aile: 'kayit', ad: '7 gün kesintisiz', aciklama: 'Yedi gün üst üste kayıt tuttun.', ikon: 'alev', ilerleme: sayac((t) => t.seri, 7, 'gün') },
+  { id: 'seri-30', aile: 'kayit', ad: '30 gün kesintisiz', aciklama: 'Otuz gün üst üste kayıt tuttun. Bu düzen artık senin.', ikon: 'alev', ilerleme: sayac((t) => t.seri, 30, 'gün') },
+  { id: 'gun-30', aile: 'kayit', ad: '30 gün', aciklama: 'Otuz farklı günde kayıt tuttun. Artık bu bir alışkanlık.', ikon: 'saat', ilerleme: sayac((t) => t.kayitli.length, 30, 'gün') },
+  { id: 'gun-100', aile: 'kayit', ad: '100 gün', aciklama: 'Yüz farklı günde kayıt tuttun. Emeğin kendini gösteriyor.', ikon: 'yildiz', ilerleme: sayac((t) => t.kayitli.length, 100, 'gün') },
+  { id: 'ilk-kg', aile: 'kilo', ad: 'İlk kilo', aciklama: 'Trend çizgin 1 kg indi.', ikon: 'terazi', ilerleme: kiloya(() => 1) },
   // Somut karşılaştırmalı kilo kilometre taşları (BILIM_PLANI §3.7): kısa, şık kutlama
   ...[[5, 'İki paket 2,5 kg’lık un kadar.'], [10, 'Bir kova (10 litre) su kadar.'], [15, 'Üç tane 5 litrelik su bidonu kadar.'], [20, 'Uçakta bagaj hakkın kadar: 20 kg.'], [25, 'Bir çuval un kadar: 25 kg.']].map(([kg, benzet]) => ({
-    id: 'kg-' + kg, ad: `−${kg} kg`, aciklama: `Trend çizgin ${kg} kg indi. ${benzet}`, ikon: 'terazi', benzet,
-    ilerleme: () => { const { kayip } = trendKaybi(); return { oran: Math.min(1, Math.max(0, kayip) / kg), metin: `${ondalik(Math.max(0, kayip))}/${kg} kg` }; },
+    id: 'kg-' + kg, aile: 'kilo', ad: `−${kg} kg`, aciklama: `Trend çizgin ${kg} kg indi. ${benzet}`, ikon: 'terazi', benzet, ilerleme: kiloya(() => kg),
   })),
-  { id: 'yuzde-5', ad: '%5', aciklama: 'Başlangıç kilonun %5\'ini verdin: tansiyon ve kan şekerinde ölçülebilir iyileşme eşiği.', ikon: 'kalp',
-    ilerleme: () => { const { bas, kayip } = trendKaybi(); const h = (bas || 0) * 0.05; return { oran: h ? Math.min(1, Math.max(0, kayip) / h) : 0, metin: `${ondalik(Math.max(0, kayip))}/${ondalik(h)} kg` }; } },
-  { id: 'yuzde-10', ad: '%10', aciklama: 'Başlangıç kilonun %10\'unu verdin. Klinik olarak çok değerli bir eşik.', ikon: 'yildiz',
-    ilerleme: () => { const { bas, kayip } = trendKaybi(); const h = (bas || 0) * 0.1; return { oran: h ? Math.min(1, Math.max(0, kayip) / h) : 0, metin: `${ondalik(Math.max(0, kayip))}/${ondalik(h)} kg` }; } },
-  { id: 'bel-5', ad: 'Bel −5 cm', aciklama: 'Belin ilk ölçüne göre 5 cm inceldi.', ikon: 'mezura',
-    ilerleme: () => { const k = belKaybi(); return { oran: Math.min(1, Math.max(0, k) / 5), metin: `${ondalik(Math.max(0, k))}/5 cm` }; } },
-  { id: 'antrenman-1', ad: 'İlk antrenman', aciklama: 'Ev kuvvet programının ilk antrenmanını bitirdin.', ikon: 'vucut',
-    ilerleme: () => { const n = (store.get().antrenman?.gecmis || []).length; return { oran: Math.min(1, n), metin: n ? '' : 'Ölçüm sekmesinden başla' }; } },
-  { id: 'antrenman-12', ad: '12 antrenman', aciklama: 'On iki antrenman: kasın kilo verirken korunuyor.', ikon: 'alev',
-    ilerleme: () => { const n = (store.get().antrenman?.gecmis || []).length; return { oran: Math.min(1, n / 12), metin: `${Math.min(n, 12)}/12` }; } },
-  { id: 'beden-1', ad: 'Bir beden küçüldün', aciklama: 'Favori markanda bir alt bedene geçtin (Beden asistanı).', ikon: 'aski',
+  { id: 'yuzde-5', aile: 'kilo', ad: '%5', aciklama: 'Başlangıç kilonun %5\'ini verdin: tansiyon ve kan şekerinde ölçülebilir iyileşme eşiği.', ikon: 'kalp', ilerleme: kiloya((bas) => (bas || 0) * 0.05) },
+  { id: 'yuzde-10', aile: 'kilo', ad: '%10', aciklama: 'Başlangıç kilonun %10\'unu verdin. Klinik olarak çok değerli bir eşik.', ikon: 'yildiz', ilerleme: kiloya((bas) => (bas || 0) * 0.1) },
+  { id: 'hedef-yari', aile: 'kilo', ad: 'Yarı yol', aciklama: 'Hedef kilona giden yolun yarısını geçtin.', ikon: 'yildiz', kalici: true, ilerleme: kiloya(hedefYolu(0.5)) },
+  { id: 'hedef-tamam', aile: 'kilo', ad: 'Hedefe ulaştın', aciklama: 'Hedef kilona vardın. Şimdi sıra onu korumakta.', ikon: 'yildiz', kalici: true, ilerleme: kiloya(hedefYolu(1)) },
+  { id: 'bel-5', aile: 'beden', ad: 'Bel −5 cm', aciklama: 'Belin ilk ölçüne göre 5 cm inceldi.', ikon: 'mezura', ilerleme: () => { const k = tablo().bel; return { oran: sinirla(k / 5), metin: `${ondalik(Math.max(0, k))}/5 cm` }; } },
+  { id: 'bel-10', aile: 'beden', ad: 'Bel −10 cm', aciklama: 'Belin ilk ölçüne göre 10 cm inceldi. Kalbin için de iyi haber.', ikon: 'mezura', ilerleme: () => { const k = tablo().bel; return { oran: sinirla(k / 10), metin: `${ondalik(Math.max(0, k))}/10 cm` }; } },
+  { id: 'beden-1', aile: 'beden', ad: 'Bir beden küçüldün', aciklama: 'Favori markanda bir alt bedene geçtin (Beden asistanı).', ikon: 'aski',
     ilerleme: () => { const n = store.get().beden?.kucultme || 0; return { oran: n ? 1 : 0, metin: n ? '' : 'Favori markanda bir alt beden' }; } },
-  { id: 'gun-30', ad: '30 gün', aciklama: 'Otuz farklı günde kayıt tuttun. Artık bu bir alışkanlık.', ikon: 'saat',
-    ilerleme: () => { const n = kayitGunleri().length; return { oran: Math.min(1, n / 30), metin: `${Math.min(n, 30)}/30 gün` }; } },
+  { id: 'antrenman-1', aile: 'hareket', ad: 'İlk antrenman', aciklama: 'Ev kuvvet programının ilk antrenmanını bitirdin.', ikon: 'vucut',
+    ilerleme: () => { const n = tablo().antrenman; return { oran: Math.min(1, n), metin: n ? '' : 'Ölçüm sekmesinden başla' }; } },
+  { id: 'antrenman-12', aile: 'hareket', ad: '12 antrenman', aciklama: 'On iki antrenman: kasın kilo verirken korunuyor.', ikon: 'alev', ilerleme: sayac((t) => t.antrenman, 12) },
+  { id: 'adim-hedef-7', aile: 'hareket', ad: '7 gün adım hedefi', aciklama: 'Yedi günde adım hedefine ulaştın.', ikon: 'adim', kalici: true, ilerleme: sayac((t) => t.adimGun, 7, 'gün') },
+  { id: 'adim-yuzbin', aile: 'hareket', ad: '100 bin adım', aciklama: 'Toplam 100.000 adım attın; yaklaşık 70 kilometre eder.', ikon: 'adim', ilerleme: () => { const n = tablo().adim; return { oran: sinirla(n / 1e5), metin: `${sayi(Math.floor(Math.min(n, 1e5) / 1000))}/100 bin` }; } },
+  { id: 'su-7', aile: 'beslenme', ad: '7 gün su hedefi', aciklama: 'Yedi günde su hedefini doldurdun.', ikon: 'damla', kalici: true, ilerleme: sayac((t) => t.su, 7, 'gün') },
+  { id: 'protein-7', aile: 'beslenme', ad: '7 gün protein', aciklama: 'Yedi günde protein hedefini tutturdun. Kasın için en iyi destek bu.', ikon: 'yildiz', kalici: true, ilerleme: sayac((t) => t.protein, 7, 'gün') },
+  { id: 'tarif-5', aile: 'beslenme', ad: '5 farklı tarif', aciklama: 'Beş farklı tarifi pişirip yazdın.', ikon: 'kitap', ilerleme: sayac((t) => t.tarif.size, 5, 'tarif') },
+  { id: 'denge-hafta', aile: 'beslenme', ad: 'Dengeli hafta', aciklama: 'Bir haftanın beş gününde kalori hedefinin çevresinde kaldın.', ikon: 'yildiz', kalici: true, ilerleme: sayac((t) => t.dengeHafta, 5, 'gün') },
 ];
+// Hamilelik ve emzirmede (kayıt modu) kilo, ölçü ve kalori hedefli rozetler gösterilmez ve kazanılmaz
+const gizli = (r, s) => kayitModu(s.profil) && (r.aile === 'kilo' || r.aile === 'beden' || r.id === 'denge-hafta');
 
 export function rozetDurumu() {
-  const s = store.get();
-  return ROZETLER.map((r) => {
-    const i = r.ilerleme();
-    return { ...r, ...i, kazanildi: i.oran >= 1, tarih: s.rozetler?.[r.id] || null };
-  });
+  const s = store.get(); T = null; T = tablo();
+  try {
+    return ROZETLER.filter((r) => !gizli(r, s)).map((r) => {
+      const i = r.ilerleme(); const tarih = s.rozetler?.[r.id] || null; const kazanildi = i.oran >= 1 || !!(r.kalici && tarih);
+      return { ...r, ...i, kazanildi, tarih };
+    });
+  } finally { T = null; }
 }
 
 // Yeni kazanılanları kaydeder ve döndürür (her rozet bir kez).
@@ -85,12 +117,15 @@ export function rozetKutla() {
   };
   setTimeout(goster, 600);
 }
-const kutlamaIcerik = (r, ek = []) => `<div class="rozet-kutlama">
-          <div class="rozet-buyuk">${ikon(r.ikon, 'b')}<span class="kivilcim"></span></div>
-          <h3>${esc(r.ad)}</h3><p class="ikincil">${esc(r.aciklama)}</p>
+// Madalya görseli; dosya okunamazsa altındaki simge görünür
+const gorsel = (r, boy) => `${ikon(r.ikon, 'b')}<img src="./img/rozet/${r.id}.webp" alt="" width="${boy}" height="${boy}" decoding="async" onerror="this.remove()">`;
+const kutlamaIcerik = (r, ek = [], { kilitli = false } = {}) => `<div class="rozet-kutlama${kilitli ? ' kilitli' : ''}">
+          <div class="rozet-buyuk" style="--rz:url('../img/rozet/${r.id}.webp')">${gorsel(r, 168)}${kilitli ? '' : '<span class="rozet-parla"></span>'}</div>
+          <h3>${esc(r.ad)}</h3>
+          ${kilitli ? `<p class="ikincil">${esc(r.metin || '')}</p><div class="rozet-yol" style="--o:${Math.round(r.oran * 100)}"></div>` : `<p class="ikincil">${esc(r.aciklama)}</p>`}
           ${ek.length ? `<p class="ikincil kucuk">Ayrıca: ${ek.map((x) => esc(x.ad)).join(', ')}</p>` : ''}
         </div>
-        <button class="dugme tam" data-kapat>Devam</button>`;
+        <button class="dugme tam" data-kapat>${kilitli ? 'Kapat' : 'Devam'}</button>`;
 // Denetim 8 / C11: o gün kazanılan rozetler (ROZETLER sırasıyla) ve tebrik satırının yazısı ("İlk tam gün rozeti";
 // birden çoksa "…, +1 rozet")
 export const bugunkuRozetler = (s, gun) => ROZETLER.filter((r) => s.rozetler?.[r.id] === gun).map((r) => r.id);
@@ -110,11 +145,18 @@ export function rozetAc(id) {
 // K8 metin diyeti: İlerleme'de son kazanılan rozetler (Z2 Özet: 3), yer kalırsa en yakın rozetler; tamamı "Tümü" penceresinde
 // kisa (İlerleme rafı): kazanılan rozette tarih yazısı yok (metin standardı, 18 Aralık; tarih "Tümü" penceresinde)
 const rozetOge = (r, kisa = false) => `
-        <div class="rozet-oge ${r.kazanildi ? 'kazanildi' : ''}" title="${esc(r.aciklama)}">
-          <div class="rozet-daire" style="--o:${Math.round(r.oran * 100)}">${ikon(r.ikon)}</div>
+        <button type="button" class="rozet-oge ${r.kazanildi ? 'kazanildi' : ''}" data-rozet="${r.id}" aria-label="${esc(r.ad)}${r.kazanildi ? ', kazanıldı' : `, ${esc(r.metin)}`}">
+          <span class="rozet-daire">${gorsel(r, 72)}</span>
           <b>${esc(r.ad)}</b>
-          ${kisa && r.kazanildi ? '' : `<span>${r.kazanildi ? (r.tarih ? tarihYaz(r.tarih, true) : 'Kazanıldı') : esc(r.metin)}</span>`}
-        </div>`;
+          ${r.kazanildi ? '' : `<i class="rozet-yol" style="--o:${Math.round(r.oran * 100)}"></i>`}
+          ${kisa && r.kazanildi ? '' : `<span class="rozet-alt">${r.kazanildi ? (r.tarih ? tarihYaz(r.tarih, true) : 'Kazanıldı') : esc(r.metin)}</span>`}
+        </button>`;
+// Raftaki madalyaya dokununca büyüğü açılır: kazanıldıysa ne için verildiği, değilse ne kadar kaldığı
+export function rozetDokun(e) {
+  const x = e.target.closest('[data-rozet]'); if (!x) return false;
+  const r = rozetDurumu().find((y) => y.id === x.dataset.rozet); if (!r) return false;
+  sayfaAc({ baslik: r.kazanildi ? 'Rozet' : 'Sıradaki rozet', icerik: kutlamaIcerik(r, [], { kilitli: !r.kazanildi }) }); return true;
+}
 export function rozetRafi({ son: sonSayi = 2 } = {}) {
   const l = rozetDurumu();
   const kazanilan = l.filter((r) => r.kazanildi);
@@ -128,5 +170,7 @@ export function rozetRafi({ son: sonSayi = 2 } = {}) {
 }
 export function rozetlerAc() {
   const l = rozetDurumu();
-  sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`, icerik: `<div class="rozet-raf">${l.map((r) => rozetOge(r)).join('')}</div><button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>` });
+  sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`,
+    icerik: `${AILELER.map(([id, ad]) => { const x = l.filter((r) => r.aile === id); return x.length ? `<h3 class="rozet-aile">${ad}<span>${x.filter((r) => r.kazanildi).length}/${x.length}</span></h3><div class="rozet-raf">${x.map((r) => rozetOge(r)).join('')}</div>` : ''; }).join('')}<button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`,
+    onAc: (kok) => kok.addEventListener('click', rozetDokun) });
 }

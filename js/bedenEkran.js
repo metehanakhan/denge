@@ -745,7 +745,7 @@ export function gecisKontrol() {
   } catch { kopru = ''; }
   sayfaAc({
     baslik: 'Bir beden küçüldün!',
-    icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk">${ikon('aski', 'b')}<span class="kivilcim"></span></div>
+    icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk" style="--rz:url('../img/rozet/beden-1.webp')">${ikon('aski', 'b')}<img src="./img/rozet/beden-1.webp" alt="" width="168" height="168" onerror="this.remove()"><span class="rozet-parla"></span></div>
       ${inenler.map((x) => `<h3>${esc(x.marka)}: ${esc(x.once)} yerine ${esc(x.sonra)}</h3>`).join('')}
       <p class="ikincil" ${kopru ? 'data-takvim-kopru' : ''}>${kopru ? `Sonraki beden: ${esc(kopru)}` : KUTLAMA_METNI}</p>
       ${rozet.length ? `<p><span class="rozet">Yeni rozet: ${rozet.map((x) => esc(x.ad)).join(', ')}</span></p>` : ''}</div>

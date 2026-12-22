@@ -149,7 +149,7 @@ export const HEDEF_ORNEK = { hedefKiyafet: 'Hedefim M beden gömlek', hedefKiyaf
 // ---------- 2. Kutlama anları (gerçek veriden kilometre taşları; her an bir kez) ----------
 // s.mebra.kutlanan = { [an kimliği]: { m: gün (Mebra karşılamasında kutlandı), t: gün (ana sayfa topunda söylendi) } }
 // Kimlikler rozetlerle aynı (ilk-kg, kg-5, seri-7…): aynı an rozet olarak da kazanılmışsa iki kez kutlanmaz.
-export const KILO_ANLARI = new Set(['ilk-kg', 'kg-5', 'kg-10', 'kg-15', 'kg-20', 'kg-25', 'yuzde-5', 'yuzde-10', 'bel-5', 'beden-1']);
+export const KILO_ANLARI = new Set(['ilk-kg', 'kg-5', 'kg-10', 'kg-15', 'kg-20', 'kg-25', 'yuzde-5', 'yuzde-10', 'hedef-yari', 'hedef-tamam', 'bel-5', 'bel-10', 'beden-1', 'denge-hafta']);
 export const KUTLAMA = { haftaFark: 0.2, rozetGun: 7, seriGun: [7, 30], gunSeri: 7, sinir: 80 };
 const kg = (x) => `${ondalik(Math.round(x * 10) / 10)} kg`;
 const haftaBasi = (a) => gunEkle(a, -((tarihten(a).getDay() + 6) % 7));
