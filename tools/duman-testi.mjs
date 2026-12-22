@@ -37,7 +37,7 @@ const turlariKapat = () => js(`const { store } = await import('/js/store.js'); s
 console.log(`Kiloa duman testi · ${ADRES} · ${chrome.split(/[\\/]/).pop()}`);
 await git('/');
 
-await adim('Kurulum (Y4): 10 ekran "n / 10", her ekranda tek soru, cetvel klavyesiz değer girer, taslak saklanır', async () => {
+await adim('Kurulum: karşılama ve 9 soru "n / 9", her ekranda tek soru, cetvel klavyesiz değer girer, taslak saklanır', async () => {
   const { kurulumuGec } = await import('./kurulum-gec.mjs');
   // Kilo sorusundan sonra uygulama kapanırsa (yeniden yükleme) taslaktan aynı yere döner
   const r1 = await kurulumuGec({ js, bekle }, { ad: 'Duman', dur: 'kilo' });
@@ -48,10 +48,10 @@ await adim('Kurulum (Y4): 10 ekran "n / 10", her ekranda tek soru, cetvel klavye
   const r2 = await kurulumuGec({ js, bekle }, { ad: 'Duman' });
   const r = { ekranlar: [...r1.ekranlar, ...r2.ekranlar], cetvel: { ...r1.cetvel, ...r2.cetvel } };
   const ekranlar = r.ekranlar.map((x) => x.ekran);
-  // 10 numaralı ekran (hoş geldin … hız), ardından hesaplama anı ve "Planın hazır" (numarasız)
+  // Karşılama (numarasız), 9 soru (ad … hız), ardından hesaplama anı ve "Planın hazır" (numarasız)
   dogrula(ekranlar.join() === 'hosgeldin,ad,cinsiyet,yas,boy,kilo,saglik,hedef,gun,hiz,hesap,plan', 'ekranlar: ' + ekranlar.join(', '));
   const sayaclar = r.ekranlar.slice(0, 10).map((x) => x.sayac);
-  dogrula(sayaclar.every((x, i) => x === `${i + 1} / 10`), 'ilerleme: ' + sayaclar.join(', '));
+  dogrula(sayaclar.every((x, i) => x === (i ? `${i} / 9` : '')), 'ilerleme: ' + sayaclar.join(', '));
   const cokSoru = r.ekranlar.filter((x) => x.soru !== 1);
   dogrula(!cokSoru.length, 'tek soru değil: ' + JSON.stringify(cokSoru));
   dogrula(r.cetvel.kilo === '114,0' && r.cetvel.boy === '181', 'cetvel: ' + JSON.stringify(r.cetvel));

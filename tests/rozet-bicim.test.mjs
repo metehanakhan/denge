@@ -58,3 +58,10 @@ test('madalyalar internetsiz açılır: her rozetin görseli sw.js ön indirme l
   assert.deepEqual(liste, R.ROZETLER.map((r) => r.id).sort());
   assert.deepEqual(readdirSync(new URL('../img/rozet/', import.meta.url)).sort(), liste.map((x) => `${x}.webp`));
 });
+
+test('demoda kutlanacak yeni rozet kalmaz: kazanılanların hepsi demo verisinde işaretli', async () => {
+  const { demoVeri } = await import('../js/demo.js');
+  const v = demoVeri();
+  store.guncelle((s) => { for (const k of Object.keys(s)) delete s[k]; Object.assign(s, v); });
+  assert.deepEqual(R.rozetKontrol().map((r) => r.id), []);
+});
