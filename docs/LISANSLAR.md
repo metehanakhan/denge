@@ -53,7 +53,7 @@ Yalnız Android APK'ya derlenir; web sürümü bu paketleri yüklemez (eklenti y
 
 ## Yemek fotoğrafları — Pexels License (G penceresi)
 
-Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pexels'ten indirildi ve `tools/gorsel-hazirla.py` ile tek tip sete çevrildi (tabak dekupesi, ortak ölçek, gölge, hafif renk eşitlemesi; içerik değişmedi).
+Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pexels'ten indirildi ve `tools/gorsel-hazirla.py` ile tek tip sete çevrildi (tabak dekupesi, ortak ölçek, gölge, hafif renk eşitlemesi; içerik değişmedi). Karşılama ekranındaki tabak da bu settendir (`avokadolu-salata.webp`, Lisa Fotios).
 
 - **Lisans:** Pexels License (https://www.pexels.com/license/). Ücretsiz; atıf zorunlu değil, düzenlemeye izin verir. Biz yine de her fotoğrafçıyı adıyla yazıyoruz.
 - **Tam kayıt:** `docs/gorsel/KAYNAKLAR.md` (dosya, kaynak sayfa, fotoğrafçı, lisans, indirme tarihi).

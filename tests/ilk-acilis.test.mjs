@@ -108,5 +108,6 @@ test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan tanıtımı 
   assert.match(src, /ilkGunMu = \(s = store\.get\(\)\) => !Object\.values\(s\.gunler \|\| \{\}\)\.some/);
   assert.match(src, /if \(ilkGunMu\(\)\) \{[\s\S]*?ilkGun\.js[\s\S]*?hikayeAcId\('hosgeldin'/);
   assert.match(oku('sw.js'), /'\.\/js\/ilkGun\.js'/);
-  assert.match(oku('sw.js'), /'\.\/js\/karsilama\.js'/);
+  assert.match(oku('sw.js'), /'\.\/js\/karsilama\.js', '\.\/img\/yemek\/avokadolu-salata\.webp'/);
+  assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*pexels\.com[^\n]*\| Pexels License \|/);
 });

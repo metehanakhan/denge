@@ -2940,9 +2940,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
 
 
-## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (ONAY BEKLİYOR: yeni ekranlar)
+## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (ONAYLANDI, 1.20.2)
 
-- Kullanıcı isteği: kayıt ve ilk açılış ekranları uçtan uca elden geçsin; canlıya çıkmadan önce ve sonra hâli gösterilsin. **Onay gelmeden sürüme girmez.**
+- Kullanıcı isteği: kayıt ve ilk açılış ekranları uçtan uca elden geçsin; canlıya çıkmadan önce ve sonra hâli gösterilsin. **Onay (22 Aralık):** "Güzel sadece ilk görsel hoşgeldin ekranını değiştir", yeni karşılama için "Girsin 1.20.2 ye", üç tasarımdan "1. Tabak".
+- Karşılama ekranı: gerçek bir tabağı mezura sarar (`js/karsilama.js`, CSS öneki `krs-`). Fotoğraf uygulamada zaten vardı: `img/yemek/avokadolu-salata.webp`, Lisa Fotios, Pexels License, kaydı `docs/gorsel/KAYNAKLAR.md`. Çevrimdışı ilk açılış için `sw.js` ön belleğinde.
 - Karşılama (sayaçsız), üç bölümde 9 soru (`BOLUMLER`), her sorunun altında nedeni. Ekran sırası ve taslak biçimi değişmedi: yarıda kalan eski kurulumlar kaldığı yerden sürer.
 - Kurulum bitince 5 kartlık ikinci karşılama yerine tek ekran: `js/ilkGun.js` ("İlk öğünümü yaz" ya da "Önce ana ekrana bakayım"). Eski hikâye duruyor; kaydı olan biri tanıtımı yeniden açarsa onu görür.
 - Düzelen kusurlar: telefonun geri tuşu kurulumda çalışmıyordu; elle 17 yazan 35 yaşla geçiyordu; kurulumda yedekten dönüş fotoğrafları getirmiyordu; cetvelde tam sayı yazıları kendi çizgisinin yanındaydı.

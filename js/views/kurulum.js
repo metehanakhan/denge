@@ -11,8 +11,7 @@ import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit, alanHatasi } fr
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { SURUM } from '../surum.js';
-import { TASARIMLAR } from '../karsilama.js';
-const TASARIM = () => Number(localStorage.getItem('kiloa.tasarim')) || 1; // yalnız tasarım seçimi dalında
+import { karsilamaGorseli } from '../karsilama.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
@@ -227,7 +226,7 @@ const HESAP_BAG = '<button class="metin-dugme" data-kurulum-hesap>Nasıl hesapla
 
 function govde(t) {
   const e = EKRANLAR[adim];
-  if (e === 'hosgeldin') return `${TASARIMLAR[TASARIM()]()}
+  if (e === 'hosgeldin') return `${karsilamaGorseli()}
     <div class="k-hos">
       <h1 class="karsilama k-soru">Hoş <span>geldin</span></h1>
       <p class="k-alt">Diyet listesi yok.<br>Her gün küçük bir adım var.</p>
@@ -353,7 +352,7 @@ export function render(kok) {
   const g = donus + govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]}${EKRANLAR[adim] === 'hosgeldin' ? ` krs-${TASARIM()}` : ''} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;
