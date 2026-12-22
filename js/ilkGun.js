@@ -1,5 +1,5 @@
 // İlk gün ekranı (22 Aralık ilk açılış turu): kurulum biter bitmez Bugün'ün üstünde bir kez açılır (js/tur.js).
-// Tek işi var: ilk öğünü yazdırmak. İkinci düğme ana ekrana bırakır, ardından Bugün'ün iki balonluk tanıtımı gelir.
+// Tek işi var: ilk öğünü yazdırmak. İkinci düğme ana ekrana bırakır.
 // Sayı ve program dili plan() ile program.js'ten; kayıt modunda (hamilelik, emzirme) kilo hedefi dili yok.
 import { store, anahtar } from './store.js';
 import { plan, kayitModu, ogrenmeHaftasi } from './calc.js';

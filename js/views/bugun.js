@@ -16,7 +16,7 @@ import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, 
 import { hcDestek, adimBosNotu, hcAdimKullan } from '../saglikbag.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisSecenek, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
-import { turKontrol, makroEtiket } from '../tur.js';
+import { karsilamaKontrol, makroEtiket } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
@@ -147,28 +147,30 @@ export const adimYuzdesi = (adim, hedef) => `%${hedef > 0 ? Math.round((adim / h
 // Kutu başlığı simgesi (R9b; Denetim 8 / C2, K3): iki temada ortak simge kutusu (Protein ve Kilo kartlarıyla aynı kalıp)
 const kutuSimgesi = (ad) => simgeKutusu(ad, 32);
 
-// Kalori göstergesi ("Ufuk", 22 Aralık): ekranın eninde yarım yay. Gün soldaki ufukta başlar, hedef sağdaki ufuktadır; dolu
-// kısım yenen kalori, ucunda beyaz top. Yaydaki ince kesikler öğünlerin bittiği yerdir (kahvaltı, öğle, akşam, ara).
+// Kalori göstergesi (Denetim 8 / C1: iki temada da aynı bileşen; Gün'de beyaz kart, yay turuncu): 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
+// 119/bugun: yayın içinde 25 çentiklik kadran (her biri ölçeğin %4'ü, beşte bir uzun); dolu kısmın çentikleri yanar.
 // Dolgu tam yay üstünde pathLength=1 ve stroke-dasharray ile çizilir, top yayın başından döndürülür: böylece değer
-// değişince (öğün eklendi) dolgu ve top eski yerinden yenisine akar (bugunAnimasyon). Aşımda (kcal fazla) top --mezura halkalı.
-export const YAY = { r: 160, cx: 180, cy: 178, bas: 180, aci: 180, kalin: 18 };
-function yayGosterge(oran, { asim = false, kesik = [] } = {}) {
-  const { r, cx, cy, bas, aci: tum, kalin } = YAY, rad = (d) => (d * Math.PI) / 180;
+// değişince (öğün eklendi) dolgu ve top eski yerinden yenisine akar (yayAkit). Aşımda (kcal fazla) top --mezura halkalı.
+export const YAY = { r: 118, cx: 150, cy: 150, bas: 150, aci: 240, centik: 25 };
+let yayNo = 0;
+function yayGosterge(oran, { asim = false } = {}) {
+  const { r, cx, cy, bas, aci: tum, centik } = YAY, rad = (d) => (d * Math.PI) / 180;
   const nokta = (d, rr = r) => [cx + rr * Math.cos(rad(d)), cy + rr * Math.sin(rad(d))].map((v) => v.toFixed(1));
   const [x0, y0] = nokta(bas), [x1, y1] = nokta(bas + tum);
-  const yol = `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`;
+  const yol = `M${x0} ${y0} A${r} ${r} 0 1 1 ${x1} ${y1}`;
   const o = Math.max(0, Math.min(1, oran));
-  // Toptan 0,03'ten yakın ya da birbirine değen kesik çizilmez
-  const kesikler = kesik.filter((k, i) => k > 0.03 && k < o - 0.03 && k - (kesik[i - 1] || 0) > 0.03).map((k) => {
-    const [a, b] = nokta(bas + tum * k, r - kalin / 2), [c, e] = nokta(bas + tum * k, r + kalin / 2);
-    return `<line class="yay-kesik" x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`;
+  const id = `yay${++yayNo}`;
+  const centikler = Array.from({ length: centik }, (_, i) => {
+    const d = bas + (tum * i) / (centik - 1), uzun = i % 6 === 0;
+    const [a, b] = nokta(d, uzun ? 90 : 96), [c, e] = nokta(d, 102);
+    return `<line class="yay-centik${uzun ? ' uzun' : ''}${i / (centik - 1) <= o && o > 0 ? ' dolu' : ''}" x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`;
   }).join('');
-  return `<svg class="yay${asim ? ' asim' : ''}" viewBox="0 0 360 196" aria-hidden="true">
-    <path class="yay-iz" d="${yol}" stroke-width="${kalin}" fill="none" stroke-linecap="round"/>
-    ${o > 0 ? `<path class="yay-dolu" pathLength="1" d="${yol}" stroke-dasharray="${o.toFixed(4)} 2" stroke-width="${kalin}" fill="none" stroke-linecap="round"/>${kesikler}<g class="yay-top-g" style="--d:${(tum * o).toFixed(2)}deg"><circle class="yay-top" cx="${x0}" cy="${y0}" r="13"/></g>` : ''}</svg>`;
+  return `<svg class="yay${asim ? ' asim' : ''}" viewBox="0 14 300 248" aria-hidden="true"><defs><linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#FF9A6B"/><stop offset="1" stop-color="#FF5E62"/></linearGradient>
+    <filter id="${id}p" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g class="yay-kadran">${centikler}</g>
+    <path class="yay-iz" d="${yol}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    ${o > 0 ? `<path class="yay-dolu" pathLength="1" d="${yol}" stroke-dasharray="${o.toFixed(4)} 2" stroke="url(#${id}g)" stroke-width="14" fill="none" stroke-linecap="round" filter="url(#${id}p)"/><g class="yay-top-g" style="--d:${(tum * o).toFixed(2)}deg"><circle class="yay-top" cx="${x0}" cy="${y0}" r="9"/></g>` : ''}</svg>`;
 }
-// Sahnenin rengi günün saatinden: sabah 05–11, gün 11–17, akşam 17–22, gece. Geçmiş günlerde hep "gun".
-export const gokSaati = (saat) => (saat >= 5 && saat < 11 ? 'sabah' : saat >= 11 && saat < 17 ? 'gun' : saat >= 17 && saat < 22 ? 'aksam' : 'gece');
 
 // 119/bugun: mikro animasyonlar. Bugün her kayıtta yeniden çizilir; değer aynı günde değiştiyse (ya da günün ilk
 // açılışında 0'dan) rakam sayarak, yay ve halkalar eski yerinden akarak yeni değere gelir. Azaltılmış harekette
@@ -263,15 +265,14 @@ export function render(kok) {
   // Öğünler'deki gibi birimsiz ("992 yedin", "1.960 hedefin"; birim merkezde, C20 ile aynı kalıp; K8 bütçesi)
   const olcek = gostergeHedefi(tarih, pl); // 1. haftada ≈N ile aynı (K3)
   const oran = olcek > 0 ? Math.max(0, Math.min(1, t.k / olcek)) : 0;
-  let birikim = 0;
-  const kesik = olcek > 0 ? OGUNLER.map((o) => (birikim += ogunToplam(g?.ogun?.[o.id] || []).k) / olcek) : [];
   // 119/bugun: göstergenin ortası asistana açılır (kcal (?) yerine): ilk hafta "Öğrenme haftası ne?", kayıt modunda
   // "Kalori nedir?", sonra "Kaç kalorim kaldı?", aşımda destekleyici "Bugün çok yedim"
   const gostergeSorusu = ogrenme ? (pl.kayit ? 'Kalori nedir?' : 'Öğrenme haftası ne?') : kalan >= 0 ? 'Kaç kalorim kaldı?' : 'Bugün çok yedim';
   const kaloriKart = `
     <section class="bolum-kalori" data-tur="kalori">
-      <div class="kalori-gosterge gok" data-gok="${bugunMu ? gokSaati(new Date().getHours()) : 'gun'}">
-        <div class="kg-yay">${yayGosterge(oran, { asim: !ogrenme && kalan < 0, kesik })}
+      <div class="kalori-gosterge">
+        <span class="isilti" style="background:#FF5E62;left:-60px;top:-40px"></span>
+        <div class="kg-yay">${yayGosterge(oran, { asim: !ogrenme && kalan < 0 })}
           <button type="button" data-mebran-sor="${esc(gostergeSorusu)}" aria-label="${esc(`${sayi(buyuk)} ${buyukAd}. Asistana sor: ${gostergeSorusu}`)}" class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd}</span></button></div>
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${soluHedefYazisi(pl, p)}</div></div>`
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
@@ -497,7 +498,7 @@ export function render(kok) {
     sayac: () => document.querySelector('[data-tur="sayac"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
   };
   kutlamaKontrol(tarih);
-  if (bugunMu) { turKontrol('bugun', { ogrenme: yalnizOgrenme }); rozetKutla(); }
+  if (bugunMu) { karsilamaKontrol(); rozetKutla(); }
 
   kok.onclick = (e) => {
     // Sıra 16 / K8: kısa koç kartına dokununca tam hâli aynı yerde açılır (× kendi işini yapar)

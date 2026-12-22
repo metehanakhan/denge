@@ -6,7 +6,7 @@ import { sayacDegeri, eklenenSeker, hareketGorunumu, ogrenmeIlerleme, ogrenmeCum
 import { plan, trend, haftalikHiz, tahmin, uyarlanabilirTdee, gunToplam, tdeeFormul, sonOlcumler, hallYolu, tamamlanmis, kiloKoridoru, hizliKayip } from '../calc.js';
 import { BOLGELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit, guvenAdi } from '../ui.js';
+import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit, guvenAdi, anlatDugmesi } from '../ui.js';
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler, gunEtiketi } from '../charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from '../charts.js';
 import { kiloOzeti, kaloriBandi, ogrenmeHaftasi, harcamaHaftalari, esnekFark } from '../calc.js';
@@ -123,15 +123,14 @@ export function render(kok) {
   const formul = Math.round(tdeeFormul(p));
   let tdeeIcerik, harcamaH = []; // Y-04: haftalık çizgi yalnız öğrenilmiş harcamada (güven orta ya da yüksek)
   // Enerji 2.0: harcama ilk tartıdan itibaren Kalman filtresiyle öğrenilir; güven orta olunca hedefe yansır
-  // K8: tek satır + "Nasıl?"; hesabın ayrıntısı (28 gün, ortalama, formül farkı) bilgi kartında (hikayeler.js harcama-nasil)
-  const nasil = '<button class="hikaye-bag" data-hikaye="harcama-nasil">Nasıl?</button>';
+  // K8: tek satır; hesabın ayrıntısını (28 gün, ortalama, formül farkı) Mebran anlatır ("Anlat" düğmesi, konu harcama)
   if (kayit) {
     // Kayıt modunda harcama tartı trendinden öğrenilmez (gebelikte tartı artışı beklenir); yalnız formül
     // Sıra 9 / P1-9: Bugün'deki "Harcaman ≈N kcal" ile aynı sayı (kayıt planının hedefi = formülle harcama, 10'a yuvarlı)
     tdeeIcerik = `<p>Formülle tahmini harcaman: <b>≈${sayi(pl.hedef)} kcal</b>.</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">Hamilelik ve emzirmede ihtiyaç değişir; ne kadar yiyeceğini doktorunla belirle.</p>`;
   } else if (!u || u.tdee == null) {
-    tdeeIcerik = `<p>İlk tartından sonra öğrenmeye başlar. Formül: <b>${sayi(formul)} kcal</b>. ${nasil}</p>`;
+    tdeeIcerik = `<p>İlk tartından sonra öğrenmeye başlar. Formül: <b>${sayi(formul)} kcal</b>.</p>`;
   } else if (u.bekci) {
     tdeeIcerik = kocKarti({ seviye: 'bilgi', simge: 'hesap', ust: 'Harcama', baslik: 'Kayıtlarında bir şey eksik olabilir', kompakt: true, metin: `Hesaplanan harcama (~<b>${sayi(u.tdee)} kcal</b>) formülden çok uzak; hedefini değiştirmedik.`, eylemler: [{ ad: 'Birlikte bakalım', attr: 'data-hikaye="neden-bekci"' }] });
   } else if (u.guven === 'dusuk') {
@@ -144,7 +143,7 @@ export function render(kok) {
         <div class="oc-ust"><span>Tamamlanan gün</span><b>${og.gun}/${og.toplam}</b></div>
         <div class="oc-cubuk"><i style="width:${(og.oran * 100).toFixed(1)}%"></i></div>
         ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
-      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
+      <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)}</p>`;
   } else {
     if (sekme === 'kilo') harcamaH = harcamaHaftalari(bugun, s);
     const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? '' : pl.tdeeKaynak === 'karma' ? `Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal.` : 'Hedef şimdilik formülle hesaplanıyor.';
@@ -152,7 +151,7 @@ export function render(kok) {
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>
       ${harcamaH.length ? '<div class="g-cizim hrc-kap" data-harcama-grafik></div>' : ''}
-      <p class="ikincil kucuk" style="margin-top:var(--b-3)">${kaynak} ${nasil}</p>`;
+      <p class="ikincil kucuk" style="margin-top:var(--b-3)">${kaynak}</p>`;
   }
   // R7 Hareket: son 8 haftanın günlük ortalama adımı (kayıtlı günlerden); hedef çizgisi uyarlanan adım hedefi
   // İ-33 (koordinatör denetimi 5): kullanıcının başlangıcından önceki haftalar çizilmez (calc.js hareketGorunumu)
@@ -174,7 +173,7 @@ export function render(kok) {
         : `<p class="ikincil">Saatini bağla ya da adımını gir; ortalaman burada.</p>
            <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-hikaye="rehber-saat">${ikon('saat', 'k')} Saatini bağla</button>`}
     </section>`;
-  const tdeeKart = `<section class="kart" data-harcama><div class="kart-bas">${simgeKutusu('alev', 32)}<h2>Gerçek harcaman</h2></div>${tdeeIcerik}</section>`;
+  const tdeeKart = `<section class="kart" data-harcama><div class="kart-bas">${simgeKutusu('alev', 32)}<h2>Gerçek harcaman</h2>${anlatDugmesi('harcama', 'Gerçek harcaman', 'sag')}</div>${tdeeIcerik}</section>`;
 
   // Kalori (GRAFIK.md kart 2): hedef ±%7 bandı, monoton eğri, nokta arası renk geçişi; bugün (bitmemiş) grafikte yok
   const gunSay = 14;
@@ -204,7 +203,7 @@ export function render(kok) {
   const harcanan = Math.round(uD?.tdee ?? tdeeFormul(p));
   const dengeKart = dunT.kayit && !kayit ? `
     <section class="kart genis g-kart" data-tur="denge">
-      <div class="g-bas"><h2 class="g-ad">Dünkü enerji dengesi</h2><span class="g-donem">${tarihYaz(dun, true)}</span></div>
+      <div class="g-bas"><h2 class="g-ad">Dünkü enerji dengesi</h2>${anlatDugmesi('enerji-dengesi', 'Dünkü enerji dengesi')}<span class="g-donem">${tarihYaz(dun, true)}</span></div>
       <div class="g-ana"><div class="g-deger">${sayiYaz(dunT.k - harcanan)}<small>kcal</small></div>
         <div class="g-ana-sag g-denge-sag-blok"><div><span>Alınan</span> ${sayi(dunT.k)} kcal</div><div><span>Harcanan</span> ${sayi(harcanan)} kcal</div></div></div>
       <div class="g-denge-uclar" aria-hidden="true"><span>‹ açık</span><span>fazla ›</span></div>

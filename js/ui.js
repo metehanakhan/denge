@@ -68,6 +68,9 @@ export function ikon(ad, cls = '') {
   return `<svg class="ikon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${yol[ad] || ''}</svg>`;
 }
 
+// "Mebran'a sor" düğmesi (22 Aralık): yalnız anlatılması gereken kartlarda; dokununca Mebran kartı anlatır
+// (js/mebranGiris.js mebranAnlat). konu: mebranGiris.js KONULAR anahtarı, baslik: kartın adı (ekran okuyucu).
+export const anlatDugmesi = (konu, baslik, sinif = '') => `<button type="button" class="mbr-anlat${sinif ? ' ' + sinif : ''}" data-mebran-anlat="${esc(konu)}" aria-label="${esc(baslik)}: Mebran anlatsın"><span class="mbr-kure" aria-hidden="true"><i></i><i></i></span><span aria-hidden="true">Anlat</span></button>`;
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

@@ -11,7 +11,7 @@
 import { store, anahtar, gunEkle, gunOku } from './store.js';
 import { plan, ogunDagilimi, kalemSebzePorsiyon, gunToplam, sebzeMeyve, SAYAC } from './calc.js';
 import { FOODS } from './foods.js';
-import { esc, sayi, ondalik } from './ui.js';
+import { anlatDugmesi, esc, sayi, ondalik } from './ui.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const kucuk = (x) => String(x || '').toLocaleLowerCase('tr');
@@ -221,7 +221,7 @@ const bolumEtiketi = (b, t) => {
   const fazla = b.id === 'tahil' && t.tahilPay > KALITE.tahilFazla;
   return `<div class="tbk-etiket tbk-${b.id}${d < b.esik ? ' eksik' : ''}"><span class="tbk-ad">${b.ad}</span><b>%${yuzde(d)}</b><small${fazla ? ' class="tbk-fazla"' : ''}>${fazla ? 'fazla' : gr}</small></div>`;
 };
-const tabakBasligi = (sag = '') => `<div class="kart-bas"><h2><button type="button" class="kart-bas-dugme tbk-sor" data-mebran-sor="Tabak dengesi ne?" aria-label="Tabağın dengesi. Asistana sor: Tabak dengesi ne?">Tabağın dengesi<span class="tbk-soru" aria-hidden="true">?</span></button></h2>${sag}</div>`;
+const tabakBasligi = (sag = '') => `<div class="kart-bas"><h2>Tabağın dengesi</h2>${anlatDugmesi('tabak', 'Tabağın dengesi')}${sag}</div>`;
 // İlerleme > Beslenme: "Tabağın dengesi" (ana öğünlerin ortalama tabağı, dengeli öğün sayısı, tek öneri; sebze-meyve ve lif
 // önerinin içinde söylenir: metin standardı, 18 Aralık)
 export function tabakKarti(q) {
@@ -259,7 +259,7 @@ export function proteinDagilimi(q) {
 export function cesitlilikKarti(q) {
   if (!q.yeterli) return '';
   return `<section class="kart genis cesit-kart" data-tur="cesitlilik">
-      <div class="kart-bas"><h2>Besin çeşitliliği</h2><span class="sag ces-sayi"><b>${q.grupSay}</b>/${GRUPLAR.length} grup</span></div>
+      <div class="kart-bas"><h2>Besin çeşitliliği</h2>${anlatDugmesi('cesitlilik', 'Besin çeşitliliği')}<span class="sag ces-sayi"><b>${q.grupSay}</b>/${GRUPLAR.length} grup</span></div>
       <div class="ces-izgara">${GRUPLAR.map((g) => { const n = q.grupGun[g.id] || 0; return `<span class="ces-grup${n ? ' var' : ''}" data-grup="${g.id}" role="img" aria-label="${esc(`${g.ad}: ${n ? `${n} gün` : 'yok'}`)}"><b aria-hidden="true">${g.ad}</b><i class="ces-gun" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i${i < n ? ' class="d"' : ''}></i>`).join('')}</i></span>`; }).join('')}</div>
       <p class="tk-oneri">${esc(cesitlilikOnerisi(q))}</p>
     </section>`;

@@ -1,7 +1,7 @@
 // Tutarlılık kartı ve kayıt takvimi (ANA_PLAN §5 madde 4 ve 5, Ö-04): İlerleme > Özet.
-// Hesap js/calc.js'te (tutarlilik, kayitTakvimi); bu dosya yalnız çizer. Kartta tek cümle ve son 12 haftanın kapsülleri;
+// Hesap js/calc.js'te (tutarlilik, kayitTakvimi); bu dosya yalnız çizer. Kartta tek cümle ve beş haftalık takvim;
 // açıklama ve lejant karta dokununca açılan sayfada (kelime bütçesi). Dil: yazılan gün sayılır, boş gün anılmaz.
-// Günün anlamı yalnız renkte değil biçimde: tam gün kalın kapsül (art arda günler birleşir), tek kayıt küçük nokta, boş gün
+// Günün anlamı yalnız renkte değil biçimde: tam gün dolu daire, tek kayıt küçük nokta, boş gün
 // halka; bugün işaretli. Her sütun bir hafta.
 import { tutarlilik, kayitTakvimi, seriDurumu } from './calc.js';
 import { store, anahtar } from './store.js';
@@ -21,11 +21,7 @@ export function tutarlilikCumlesi({ yazilan, gun }) {
 
 const GUN_ADI = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const tarih = (a, s) => new Date(a + 'T12:00:00').toLocaleDateString('tr-TR', s);
-// Bir haftada art arda tam yazılan günler tek kapsülde birleşir: kapsülün ucu, komşusu tam olmayan gündür (haftalar ayrı sütun)
-const izgara = (v, bugun) => v.gunler.map((g, i) => {
-  const yanTam = (k) => Math.floor(k / 7) === Math.floor(i / 7) && v.gunler[k]?.durum === 'tam';
-  return `<i class="kyt-${g.durum}${yanTam(i - 1) ? '' : ' kyt-ilk'}${yanTam(i + 1) ? '' : ' kyt-son'}${g.t === bugun ? ' kyt-simdi' : ''}"></i>`;
-}).join('');
+const izgara = (v, bugun) => v.gunler.map((g) => `<i class="kyt-${g.durum}${g.t === bugun ? ' kyt-simdi' : ''}"></i>`).join('');
 
 // Ekran okuyucu özeti: renk ve biçim görünmeden de aynı bilgi
 export function takvimOzeti(v) {
@@ -34,14 +30,11 @@ export function takvimOzeti(v) {
 }
 
 // Kart: içinde bulunulan hafta ve önceki dört hafta gerçek bir takvim gibi (sütunlar gün, satırlar hafta). Tam gün dolu
-// daire, tek kayıt halka; art arda tam günler arkadaki şeritle bağlanır, seri gözle görülür. Dokununca 12 haftalık sayfa.
+// daire, tek kayıt halka; günler birbirine bağlanmaz (kullanıcı, 22 Aralık: şeritsiz daha iyi). Dokununca 12 haftalık sayfa.
 export const KART_HAFTA = 5;
 export function tutarlilikKarti(s = store.get(), bugun = anahtar()) {
   const v = kayitTakvimi(bugun, s, KART_HAFTA), uzun = kayitTakvimi(bugun, s), tt = tutarlilik(bugun, s);
-  const hucre = v.gunler.map((g, i) => {
-    const bag = (n) => Math.floor(n / 7) === Math.floor(i / 7) && g.durum === 'tam' && v.gunler[n]?.durum === 'tam';
-    return `<i class="kyt-${g.durum}${bag(i - 1) ? ' bag-sol' : ''}${bag(i + 1) ? ' bag-sag' : ''}${g.t === bugun ? ' kyt-simdi' : ''}" data-g="${+g.t.slice(8)}"></i>`;
-  }).join('');
+  const hucre = v.gunler.map((g) => `<i class="kyt-${g.durum}${g.t === bugun ? ' kyt-simdi' : ''}" data-g="${+g.t.slice(8)}"></i>`).join('');
   return `
     <section class="kart genis tutarlilik-kart" data-tur="tutarlilik">
       <div class="kart-bas"><h2>${tutarlilikCumlesi(tt)}</h2></div>

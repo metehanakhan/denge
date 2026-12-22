@@ -2,8 +2,7 @@
 import { store, anahtar, gun, uid, tartiKaydet, tartiSil, gunEkle, gunFarki, kalemleriEkle, kalemleriCikar } from './store.js';
 import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, suHedefi, trend } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani, ondalikSabit, alanHatasi } from './ui.js';
-import { soru } from './tur.js';
+import { anlatDugmesi, sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani, ondalikSabit, alanHatasi } from './ui.js';
 
 // Kolaylık turu: verilen günlerin tartısını olduğu gibi geri koyan işlev ("Geri al"). Yalnız o günlere dokunur.
 function tartiYedegi(gunler) {
@@ -217,7 +216,7 @@ export function suAyarAc() {
         <div class="bardak-segment" role="group" aria-label="Bardak boyu">${BARDAKLAR.map((m) => `<button class="cip" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${m} ml</button>`).join('')}</div></div>
       <div class="alan"><label>Günlük hedef</label>
         <div class="girdi-birim"><input class="girdi" inputmode="numeric" data-hedef value="${p.suHedef || ''}" placeholder="Otomatik: ${sayi(suHedefi({ ...p, suHedef: null }))}"><span>ml</span></div>
-        <span class="ikincil kucuk">Böbrek ya da kalp hastalığında hedefi doktorunla belirle. ${soru('suhedef')}</span></div>
+        <span class="ikincil kucuk">Böbrek ya da kalp hastalığında hedefi doktorunla belirle. ${anlatDugmesi('su-hedefi', 'Su hedefi')}</span></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   let bardak = p.bardak || 250;

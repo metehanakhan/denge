@@ -10,7 +10,7 @@ import { BOLGELER } from './content.js';
 // 119/ilerleme: (?) düğmeleri kaldırıldı (açıklama sekme başındaki tek "sor" girişiyle asistanda); "Bu hafta" kutularında
 // yedi günlük küçük çubuklar
 import { inisCizgisi } from './ilerlemeGrafik.js';
-import { ikon, esc, sayi, ondalikSabit, mezura, isaretli, sayfaAc, gunKisa } from './ui.js';
+import { ikon, esc, sayi, ondalikSabit, mezura, isaretli, sayfaAc, gunKisa, anlatDugmesi } from './ui.js';
 
 export const SEKMELER = [
   { id: 'ozet', ad: 'Özet' },
@@ -68,7 +68,7 @@ export function kiloOzetKarti(s = store.get(), bugun = anahtar()) {
             <div class="kutu-not">${km.alt}</div></div>
           ${kOz.ilkHafta ? '' : `<div class="kilo-sag">${kiloCipi(km)}</div>`}
         </div>` : '<p>İlk tartını gir.</p>'}
-        <div class="inis-eylem"><button type="button" class="sahne-dugme kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button><button type="button" class="sahne-dugme" data-ilerleme-sekme="kilo">Grafik</button></div>
+        <div class="inis-eylem"><button type="button" class="sahne-dugme kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button><button type="button" class="sahne-dugme" data-ilerleme-sekme="kilo">Grafik</button>${kOz ? anlatDugmesi('trend', 'Trend', 'sag') : ''}</div>
       </div>
       ${kOz ? (kOz.ilkHafta ? `<div class="kilo-noktalar" data-ozet-noktalar></div><p class="kucuk kilo-not">${km.not}</p>` : '<div class="inis-kap" data-ozet-inis></div>') : ''}
     </section>`;
@@ -91,7 +91,7 @@ export function yolculukKarti({ bas, simdi, hedef, tarihMetni }) {
   const yuzde = (oran * 100).toFixed(1);
   return `
     <section class="kart yolculuk-kart" data-tur="yolculuk">
-      <div class="kart-bas"><h2>Hedefe yolculuk</h2>${yol ? `<span class="sag yol-oran"><b>%${sayi(oran * 100)}</b></span>` : ''}</div>
+      <div class="kart-bas"><h2>Hedefe yolculuk</h2>${yol ? anlatDugmesi('yolculuk', 'Hedefe yolculuk') : ''}${yol ? `<span class="sag yol-oran"><b>%${sayi(oran * 100)}</b></span>` : ''}</div>
       ${yol ? `
       <div class="yol-serit" role="img" aria-label="Başlangıç ${ondalikSabit(bas)} kg, şimdi ${simdi != null ? ondalikSabit(simdi) : '—'} kg, hedef ${ondalikSabit(hedef)} kg; yolun yüzde ${sayi(oran * 100)}'i">
         <div class="ys-kutu"><i class="ys-dolu" style="width:${yuzde}%"></i><span class="ys-simdi" style="left:${yuzde}%"></span></div>

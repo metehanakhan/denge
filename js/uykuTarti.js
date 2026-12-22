@@ -6,7 +6,7 @@
 import { store, anahtar, gunEkle } from './store.js';
 import { trend } from './calc.js';
 import { UYKU_BANDI } from './saglik.js';
-import { ondalik, isaretli, esc, tarihYaz } from './ui.js';
+import { anlatDugmesi, ondalik, isaretli, esc, tarihYaz } from './ui.js';
 import { inceCubuklar, gunEtiketi } from './charts.js';
 
 export const UYKU_TARTI = { gun: 28, cizim: 14, enAzGece: 3, enAzGrup: 2, belirgin: 0.2 };
@@ -45,7 +45,7 @@ export function uykuTartiKarti(v) {
   // Mutlak sapma hızlı kayıpta trendin gerisinde kaldığı için yanıltır; yalnız iki grubun farkı gösterilir
   const kutu = (sinif, ad, deger, alt = '') => `<div class="ut-kutu ${sinif}"><span>${ad}</span><b>${deger}</b>${alt ? `<small>${alt}</small>` : ''}</div>`;
   return `<section class="kart genis uyku-tarti-kart" data-tur="uykuTarti">
-      <div class="kart-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Uyku kiloyu nasıl etkiler?" aria-label="Uyku ve tartı. Asistana sor: Uyku kiloyu nasıl etkiler?">Uyku ve tartı<span class="tbk-soru" aria-hidden="true">?</span></button></h2><span class="sag ut-ort"><b>${ondalik(v.ort)}</b> saat ort.</span></div>
+      <div class="kart-bas"><h2>Uyku ve tartı</h2>${anlatDugmesi('uyku-tarti', 'Uyku ve tartı')}<span class="sag ut-ort"><b>${ondalik(v.ort)}</b> saat ort.</span></div>
       <div class="g-cizim ut-cizim" data-uyku-tarti-grafik></div>
       <div class="ut-kutular">${kutu('kisa', 'Kısa gece', `${v.kisaGece}<small>/${v.geceler.length}</small>`)}${kutu('', 'Ertesi sabah',
         v.fark != null ? `${isaretli(v.fark)}<small> kg</small>` : '–', v.fark != null ? '' : 'az veri')}</div>

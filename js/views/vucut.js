@@ -3,9 +3,8 @@ import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
-import { ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
+import { anlatDugmesi, ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, mezura, onayla, tarihAlani, ondalikSabit } from '../ui.js';
 import { bolgeCizgi, miniBolge, grafikYerlestir } from '../charts.js';
-import { turKontrol } from '../tur.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
 import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fotoEkran.js';
@@ -281,7 +280,7 @@ export function render(kok) {
   // bel / kalça hedefleri gösterilmez; yerine tek satır. Ölçü girişi (Ölçülerim, manken) açık kalır.
   const gosterge = kayitModu(p) ? OLCUT_KAYIT : `
     <section class="kart" data-tur="kompozisyon">
-      <div class="kart-bas">${simgeKutusu('kalp', 32)}<h2>Vücut kompozisyonu</h2>${sorDugmesi('Bel boy oranı nasıl hesaplanır?', { metin: '', sinif: 'sag mbr-sor-kure' })}</div>
+      <div class="kart-bas">${simgeKutusu('kalp', 32)}<h2>Vücut kompozisyonu</h2>${anlatDugmesi('kompozisyon', 'Vücut kompozisyonu', 'sag')}</div>
       ${bb ? `
         <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi" data-birimsiz="oran">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>
         ${belBoyOlcegi(bb.v)}
@@ -352,7 +351,6 @@ export function render(kok) {
     if (e.target.closest('[data-kuvvet-basla]')) { import('../antrenmanEkran.js').then((m) => m.antrenmanAc()); return; }
     if (e.target.closest('[data-kuvvet-hareketler]')) { import('../antrenmanEkran.js').then((m) => m.hareketKartlariAc(antrenmanHaftasi() || 1)); return; }
   };
-  turKontrol('vucut');
   if (sp) setTimeout(() => saglikAc(sp), 80);
   if (po) setTimeout(() => bolgeAc(TEMEL_BOLGELER[0], { sirali: true, liste: TEMEL_BOLGELER }), 80);
   if (pm) setTimeout(pm, 80);

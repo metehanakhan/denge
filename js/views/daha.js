@@ -5,12 +5,12 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { adimHedefi, plan, trend, AKTIVITE, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatDuzelt, saatIsaretle, saatGecersiz, azHareket, ayrinti, icGrup, bosDurum, alanHatasi } from '../ui.js';
+import { anlatDugmesi, ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatDuzelt, saatIsaretle, saatGecersiz, azHareket, ayrinti, icGrup, bosDurum, alanHatasi } from '../ui.js';
 import { ASISTAN_ADI, adEki, kure, sorDugmesi } from '../mebranGiris.js'; // 118/tema: Asistan bölümü
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu, yedekDosyasiOku, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
-import { turlariSifirla, soruAc, soru } from '../tur.js';
+import { soruAc } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
 import { ESNEK, esnekSecimi, esnekEngel, esnekKesinti, esnekAyarla } from '../calc.js';
@@ -103,7 +103,6 @@ export function render(kok) {
           <div class="ds-asistan-ust">${kure('b')}<span class="esnek"><b>${ASISTAN_ADI}</b></span>
             <button class="dugme ikincil-d ds-konus" data-mebran-sor="">Konuş</button></div>
           <div class="liste">
-            ${anahtarSatir('ipucu', 'kartlar', 'İpucu balonu', '', !s.mebra?.ipucuKapali)}
             ${anahtarSatir('ozet', 'takvimOnay', 'Günün özeti', '', !s.mebra?.ozetKapali)}
             ${satir('tercih', 'ogun', 'Yemek tercihlerim', '', tercihSay ? sayi(tercihSay) : 'Yok')}
             <div class="liste-ogesi ds-satir ds-bilgi">${simgeKutusu('hiz', 36)}<span class="esnek"><b>Hareketler</b></span><span class="ds-deger">${azHareket() ? 'Azaltılmış' : 'Açık'}</span></div>
@@ -152,7 +151,7 @@ export function render(kok) {
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
         ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
-        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${soru('tibbi')}</p>
+        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${anlatDugmesi('tibbi', 'Tıbbi uyarı')}</p>
         <button class="dugme tehlike tam" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
       </section>
     </div>
@@ -230,12 +229,12 @@ export function render(kok) {
     bos.querySelector('[data-mebran-sor]').dataset.mebranSor = e.target.value.trim().slice(0, 80);
   };
   kok.onchange = async (e) => {
-    // 118/tema: asistan anahtarları (mebraTop ipucu balonu: s.mebra.ipucuKapali; karşılama özeti: s.mebra.ozetKapali)
+    // 118/tema: asistan anahtarları (karşılama özeti: s.mebra.ozetKapali; ipucu balonu 22 Aralık'ta kalktı)
     const mb = e.target.closest('[data-mb-ayar]');
     if (mb) {
-      const alan = { ipucu: 'ipucuKapali', ozet: 'ozetKapali' }[mb.dataset.mbAyar];
+      const alan = { ozet: 'ozetKapali' }[mb.dataset.mbAyar];
       store.sessiz((d) => { d.mebra = { ...(d.mebra || {}), [alan]: !mb.checked }; });
-      bildir(mb.dataset.mbAyar === 'ipucu' ? (mb.checked ? 'İpucu balonu açık' : 'İpucu balonu kapalı') : (mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı'));
+      bildir(mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı');
       return;
     }
     if (!e.target.matches('[data-dosya]')) return;
@@ -786,12 +785,12 @@ function yardimAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yardım',
     icerik: `
-      <div class="liste"><button class="liste-ogesi" data-tur-yeniden>${simgeKutusu('program', 36)}<span class="esnek"><b>Tanıtım turunu yeniden başlat</b></span>${ikon('sag', 'k')}</button></div>
+      <div class="liste"><button class="liste-ogesi" data-tur-yeniden>${simgeKutusu('program', 36)}<span class="esnek"><b>${ASISTAN_ADI} ekranı gezdirsin</b></span>${ikon('sag', 'k')}</button></div>
       <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).filter(([id]) => !(kayitModu() && KAYIT_DISI_KARTLAR.has('sozluk-' + id))).map(([id, t]) => `
         <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
   });
   sayfa.addEventListener('click', (e) => {
-    if (e.target.closest('[data-tur-yeniden]')) { turlariSifirla(); kapat(); setTimeout(() => { location.hash = '#/bugun'; }, 250); return; }
+    if (e.target.closest('[data-tur-yeniden]')) { kapat(); setTimeout(() => globalThis.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: 'bugun' } })), 300); return; }
     const z = e.target.closest('[data-sozluk]');
     if (z) soruAc(z.dataset.sozluk);
   });
