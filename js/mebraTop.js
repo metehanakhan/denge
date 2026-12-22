@@ -9,7 +9,7 @@ import { suHedefi } from './calc.js';
 import { agirliklar, hareketSec, TEKRAR_UZAK, zamanDilimi, ruhHali, gunDurumu, aralik, UZUN_BAS, SURUKLE_ESIK, OYUN_PENCERE, SERSEM, sersemMi, sinirla, hizBul, yayYolu, anlik, olayBul, tepkiIfadesi } from './mebraHareket.js';
 
 export const BOY = 56; // topun çapı (px)
-export const SURE = { ipucu: 6500, kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
+export const SURE = { kirpAlt: 2800, kirpUst: 7000, antikAlt: 2000, antikUst: 5000 };
 export const EGRI = {
   yay: 'cubic-bezier(.3,1.6,.5,1)', // köşeye oturma
   buyu: 'cubic-bezier(.2,1.5,.4,1)', // turda ortada büyüme
@@ -18,9 +18,8 @@ export const EGRI = {
   perde: 'cubic-bezier(.7,0,.2,1)', // sohbet açılış dairesi
   perdeKapa: 'cubic-bezier(.6,0,.3,1)',
 };
-const IPUCU_GUN = 3, IPUCU_ARA_DK = 60;
 
-let top = null, kap, ic, yatis, oyun, yuzYatis, yuzKat, gozler, golge, hale, dugme, ipucu;
+let top = null, kap, ic, yatis, oyun, yuzYatis, yuzKat, gozler, golge, hale, dugme;
 let konum = { x: 0, y: 0, s: 1 };
 // durum: 'gizli' | 'tur' | 'kose' | 'gezinti' | 'kahraman' | 'baslik' | 'ucus' | 'surukle' | 'donus' (118: parmakta / yayla köşeye)
 export const T = { mesgul: false, bakisKilit: false, sohbet: false, gorunur: false, turBitti: false };
@@ -313,7 +312,7 @@ const KUTLAMA = {
 export const ANTIKLER = Object.keys(ANTIK);
 // Gezinti, sohbet açılırken ya da ekran gizlenince yarıda kesilir
 const iptal = () => T.sohbet || document.hidden || !T.gorunur;
-function gezintiBasla() { T.durum = 'gezinti'; T.bakisKilit = true; suzmeDur(); ipucuGizle(); dugmeGuncelle(); return nesil; }
+function gezintiBasla() { T.durum = 'gezinti'; T.bakisKilit = true; suzmeDur(); dugmeGuncelle(); return nesil; }
 // Köşeye dönüş. Zincir kesildiyse (sohbet açıldı, bekçi kurtardı) top artık başka bir akışındır: dönüş yapılmaz.
 async function gezintiDon(n = nesil) {
   dur(n);
@@ -495,7 +494,7 @@ let sohbetsizSayac = 0;
 export function bekci() {
   if (!top) return 'yok';
   // 1) DOM'da mı: bir çizim body'yi boşalttıysa top, düğme ve balon geri eklenir
-  for (const e of [top, ipucu, dugme]) if (e && !e.isConnected) document.body.append(e);
+  for (const e of [top, dugme]) if (e && !e.isConnected) document.body.append(e);
   if (document.hidden) return 'bekle';
   const gecen = simdi() - durumZaman;
   // 2) Sohbet açık görünüyor ama sohbet ekranı yok (kapanış yarıda kaldı): iki denetim üst üste ise kurtar
@@ -560,7 +559,7 @@ function dokunKay(e) {
   if (basis.iz.length > 12) basis.iz.shift();
   if (basis.tur !== 'surukle' && Math.hypot(e.clientX - basis.x0, e.clientY - basis.y0) >= SURUKLE_ESIK) {
     clearTimeout(basis.zaman); basis.tur = 'surukle';
-    oyunDurdur(); suzmeDur(); ipucuGizle();
+    oyunDurdur(); suzmeDur();
     T.durum = 'surukle'; T.bakisKilit = true; top.classList.add('tutuldu'); ifade('sasirdi', 60000);
   }
   if (basis.tur === 'surukle' && !surukKare) surukKare = requestAnimationFrame(() => {
@@ -647,51 +646,19 @@ function izle(e) {
   bak((dx / u) * m, (dy / u) * m);
 }
 
-// ---------- İpucu baloncuğu: gerçek veriden cümleler, 6,5 sn'de bir döner; listenin sonunda kaybolur ----------
-let ipucuListe = [], ipucuNo = 0, ipucuZaman = 0, ipucuSoru = '';
-function ipucuIzinli() {
-  const k = store.get().mebra?.ipucu;
-  const bugun = anahtar();
-  if (store.get().mebra?.ipucuKapali) return false;
-  if (!k || k.gun !== bugun) return true;
-  return k.n < IPUCU_GUN && Date.now() - (k.son || 0) > IPUCU_ARA_DK * 60000;
-}
+// ---------- Kutlama hareketi ----------
+// 22 Aralık (kullanıcı: "hint istemiyorum"): köşedeki konuşan ipucu balonu kalktı. Kutlama anı varsa (1.17) top bir kez
+// kutlama hareketi yapar, sözünü sohbet karşılaması söyler (hareket azaltılmışsa hareket de yok).
 export async function ipucuGoster() {
-  if (!ipucu || T.durum !== 'kose' || T.sohbet || !T.gorunur || document.body.classList.contains('kilitli') || !ipucuIzinli()) return;
+  if (T.durum !== 'kose' || T.sohbet || !T.gorunur || document.body.classList.contains('kilitli')) return;
   const M = await import('./mebra.js');
   if (T.durum !== 'kose' || T.sohbet) return;
-  ipucuListe = M.ipuclari(store.get());
-  if (!ipucuListe.length) return;
-  const bugun = anahtar();
-  store.sessiz((s) => { const k = s.mebra?.ipucu; s.mebra = { ...(s.mebra || {}), ipucu: { gun: bugun, n: (k?.gun === bugun ? k.n : 0) + 1, son: Date.now() } }; });
-  // 1.17 kutlama anı: balonda bir kez söylenir (s.mebra.kutlanan), top kutlama hareketi yapar (hareket azaltılmışsa yok)
-  const kutlama = ipucuListe.find((x) => x.konu === 'kutlama');
-  if (kutlama) { store.sessiz((s) => M.kayitUygula(s, kutlama.kayit)); setTimeout(() => { if (T.durum === 'kose' && !T.sohbet) antik('takla'); }, 500); }
-  ipucuNo = 0;
-  ipucuYaz();
-  ipucuKonum();
-  ipucu.hidden = false;
-  requestAnimationFrame(() => ipucu.classList.add('gor'));
-  clearInterval(ipucuZaman);
-  ipucuZaman = setInterval(() => {
-    if (T.durum !== 'kose' || T.sohbet) { ipucuGizle(); return; }
-    ipucu.classList.remove('gor');
-    setTimeout(() => {
-      ipucuNo++;
-      if (ipucuNo >= ipucuListe.length) { ipucuGizle(); return; }
-      ipucuYaz(); ipucuKonum(); ipucu.classList.add('gor');
-    }, 400);
-  }, SURE.ipucu);
+  const kutlama = M.ipuclari(store.get()).find((x) => x.konu === 'kutlama');
+  if (!kutlama) return;
+  store.sessiz((s) => M.kayitUygula(s, kutlama.kayit));
+  setTimeout(() => { if (T.durum === 'kose' && !T.sohbet) antik('takla'); }, 500);
 }
-function ipucuYaz() { const x = ipucuListe[ipucuNo]; ipucu.textContent = x.metin; ipucuSoru = x.soru; ipucu.setAttribute('aria-label', `${x.metin}. Sormak için dokun`); }
-function ipucuKonum() { const k = kose(); ipucu.style.right = `${document.documentElement.clientWidth - k.x + 10}px`; ipucu.style.top = `${k.y + BOY / 2}px`; }
-export function ipucuGizle() {
-  clearInterval(ipucuZaman);
-  if (!ipucu) return;
-  ipucu.classList.remove('gor');
-  setTimeout(() => { if (!ipucu.classList.contains('gor')) ipucu.hidden = true; }, 300);
-}
-export const ipucuAcik = () => !!ipucu && !ipucu.hidden && ipucu.classList.contains('gor');
+export function ipucuGizle() { /* balon yok; çağıran yerler (mebraEkran, mebraTur) değişmesin diye duruyor */ }
 
 // ---------- Kurulum ----------
 const html = `<div class="mb-top-kap"><div class="mb-top-ic"><div class="mb-golge"></div><div class="mb-yatis"><div class="mb-oyun"><div class="mb-hale"></div><div class="mb-dalga"></div><div class="mb-halka"></div><div class="mb-kure"><div class="mb-plazma mb-p1"></div><div class="mb-plazma mb-p2"></div><div class="mb-kabuk"></div><div class="mb-parlama"></div></div><div class="mb-yuz-yatis"><div class="mb-yuz"><div class="mb-gozler"><i class="mb-goz"></i><i class="mb-goz"></i></div><div class="mb-yanaklar"><i class="mb-yanak"></i><i class="mb-yanak"></i></div></div></div><div class="mb-isilti"><i></i><i></i><i></i></div></div></div></div></div>`;
@@ -706,11 +673,7 @@ function olustur() {
   dugme.type = 'button';
   dugme.className = 'mb-top-dugme';
   dugme.setAttribute('aria-label', `${ASISTAN_ADI}: asistanı aç`);
-  ipucu = document.createElement('button');
-  ipucu.type = 'button';
-  ipucu.className = 'mb-ipucu';
-  ipucu.hidden = true;
-  document.body.append(top, ipucu, dugme);
+  document.body.append(top, dugme);
   // Klavyeyle (Enter/Boşluk) gelen click'in detail'i 0'dır: her zaman açar. Uzun basış, sürükleme ve oyun anı dokunuşu açmaz.
   dugme.addEventListener('click', (e) => { const y = yut; yut = false; if (y && e.detail !== 0) return; sohbetiAc(); });
   dugme.addEventListener('pointerdown', dokunBasla);
@@ -719,7 +682,6 @@ function olustur() {
   dugme.addEventListener('pointercancel', dokunBit);
   dugme.addEventListener('contextmenu', (e) => e.preventDefault());
   dugme.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !T.mesgul && T.durum === 'kose' && !aktif) antik('gozKirp'); });
-  ipucu.addEventListener('click', () => { const q = ipucuSoru; ipucuGizle(); sohbetiAc({ soru: q }); });
   addEventListener('pointermove', izle, { passive: true });
   addEventListener('pointerdown', (e) => { sonDokunus = simdi(); if (T.durum === 'tur') turKes = true; izle(e); }, { passive: true });
   let kayZaman = 0;
@@ -727,7 +689,7 @@ function olustur() {
     sonDokunus = simdi();
     if (T.durum === 'tur') turKes = true;
     if (T.sohbet || T.durum === 'surukle' || T.durum === 'rehber') return;
-    top.classList.add('kayiyor'); ipucuGizle();
+    top.classList.add('kayiyor');
     clearTimeout(kayZaman); kayZaman = setTimeout(() => top.classList.remove('kayiyor'), 320);
   }, { passive: true });
   addEventListener('resize', () => { if (T.durum === 'kose') { const k = kose(); yerlestir(k.x, k.y, 1); dugmeGuncelle(); } bekciZamanla(); });
@@ -767,7 +729,7 @@ export { dugmeGuncelle };
 
 export function sohbetiAc(secenek = {}) {
   if (T.mesgul || T.sohbet) return Promise.resolve();
-  ipucuGizle();
+ 
   return import('./mebraEkran.js').then((m) => m.mebraAc(secenek));
 }
 
@@ -782,7 +744,6 @@ export function mebraTopuKur(gorunur, { rota = '' } = {}) {
     if (!T.turBitti && rota === 'bugun' && !azalt()) requestAnimationFrame(() => requestAnimationFrame(acilisTuru));
     else { const k = kose(); yerlestir(k.x, k.y, 1); T.durum = 'kose'; T.turBitti = true; suzul(); setTimeout(ipucuGoster, 600); }
   }
-  if (!gorunur && T.durum === 'kose') ipucuGizle();
   ruhGuncelle();
   dugmeGuncelle();
   bekciZamanla(); // her çizimde: top DOM'da, köşede ve görünür mü
@@ -830,4 +791,4 @@ async function turZinciri(n) {
 // 120/hareket: rehberli tur tetiği (Mebran sohbetindeki "Bana göster" ve diğer ekranlar): modül tembel gelir
 globalThis.addEventListener?.('kiloa:mebranTur', (e) => { import('./mebraTur.js').then((m) => m.turBaslat(e?.detail || {})).catch(() => {}); });
 // Sohbet ekranı için iç parçalar
-export const ogeler = () => ({ top, kap, ic, oyun, gozler, golge, dugme, ipucu });
+export const ogeler = () => ({ top, kap, ic, oyun, gozler, golge, dugme });
