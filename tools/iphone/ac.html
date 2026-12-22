@@ -9,6 +9,7 @@
     if (d !== 4) ek('<link rel="manifest" href="/tools/iphone/deneme.webmanifest">');
     if (d !== 2) document.querySelector('[name=viewport]').content += ', interactive-widget=resizes-content';
     if (d === 3) ek('<style>html { min-height: calc(100% + env(safe-area-inset-top)); }</style>');
+    if (d === 6) ek('<style>html, body { background: #EEF2F6 !important; } pre { color: #111; }</style>'); // açık temada durum çubuğu yazısı okunuyor mu
     if (d === 5) document.querySelector('[name=apple-mobile-web-app-status-bar-style]').content = 'default';
   }
 </script><script type="module">

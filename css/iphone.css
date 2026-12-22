@@ -39,3 +39,7 @@
 .ip-sayfa a.dugme { text-decoration: none; }
 @media (max-height: 700px) { .ip-sahne { height: 132px; } .ip-adimlar li { min-height: 56px; padding-block: 9px; } }
 @media (prefers-reduced-motion: reduce) { .ip-yeni img, .ip-yeni small { animation: none; } }
+/* Safari 16 px'ten küçük yazılı alana dokununca sayfayı büyütür ve geri küçültmez */
+.iphone .girdi.mini, .iphone .mb-sg-form input, .iphone .kt-sec .girdi { font-size: 16px; }
+/* Uygulamada düğme ve görsele uzun basınca Safari'nin bağlantı önizlemesi çıkmasın */
+.iphone-kurulu a, .iphone-kurulu img { -webkit-touch-callout: none; }

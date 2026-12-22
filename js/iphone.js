@@ -110,8 +110,10 @@ export function sirasiMi(d, bugun, kayitli) {
 }
 export function iphoneBaslat() {
   document.documentElement.classList.add('iphone');
-  // Ayarlardaki "Ana ekrana ekle" satırı (js/views/daha.js) Chrome'u anlatır; iPhone'da bu anlatım açılır
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-e="yukle"]')) { e.stopPropagation(); e.preventDefault(); ekleAc(); } }, true);
+  stilYukle();
+  // Ayarlardaki satırlar (js/views/daha.js) Android'i anlatır; iPhone'da kendi ekranı açılır
+  const EKRAN = { yukle: () => ekleAc(), hatirlatma: () => import('./takvimHatirlat.js').then((m) => m.takvimHatirlatAc()), hc: () => import('./iphoneSaglik.js').then((m) => m.appleSaglikAc()) };
+  document.addEventListener('click', (e) => { const ac = EKRAN[e.target.closest('[data-e]')?.dataset.e]; if (ac) { e.stopPropagation(); e.preventDefault(); ac(); } }, true);
   if (kurulu()) { document.documentElement.classList.add('iphone-kurulu'); return; }
   const oku = () => { try { return JSON.parse(localStorage.getItem(ANAHTAR)); } catch { return null; } };
   if (!sirasiMi(oku(), anahtar(), kayitVar())) return;

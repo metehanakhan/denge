@@ -87,7 +87,7 @@ test('tarayıcı ayırt edilir; Android ve masaüstünde iPhone kodu inmez', () 
   assert.equal(I.tarayici(v('1').replace('Version/1', 'CriOS/147.0')), 'diger');
   assert.equal(I.tarayici('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 380'), 'ic');
   assert.ok(!I.iphoneMu('Mozilla/5.0 (Linux; Android 16) Chrome/147 Mobile Safari/537.36') && I.iphoneMu(v('26.5')));
-  assert.match(oku('js/app.js'), /if \(!yerel\(\) && \/iPhone\|iPad\|iPod\/\.test\(navigator\.userAgent\)\) import\('\.\/iphone\.js'\)/);
+  assert.match(oku('js/app.js'), /if \(iphoneWeb\(\)\) import\('\.\/iphone\.js'\)/);
 });
 test('Safari\'den kopyalanan kayıt tanınır, başka metin tanınmaz', () => {
   assert.ok(I.yedekMi(store.disaAktar())); assert.ok(I.yedekMi('{"uygulama":"kiloa-sifreli"}'));
