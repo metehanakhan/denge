@@ -8,7 +8,7 @@ import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit, guvenAdi } from '../ui.js';
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler, gunEtiketi } from '../charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from '../charts.js';
-import { kiloOzeti, kaloriBandi, ogrenmeHaftasi } from '../calc.js';
+import { kiloOzeti, kaloriBandi, ogrenmeHaftasi, harcamaHaftalari } from '../calc.js';
 import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 // 118/tema: alt sekmeye göre asistana hazır soru (asistanın tanıdığı kalıplar, js/mebra.js ORNEKLER)
 export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
@@ -16,7 +16,7 @@ import { tartiAc } from '../sayfalar.js';
 import { beslenmeKalitesi, tabakKarti, cesitlilikKarti, proteinDagilimi } from '../beslenmeKalite.js';
 import { uykuTartiVerisi, uykuTartiKarti } from '../uykuTarti.js'; // Diyetisyen denetimi: yenilikler
 // 119/ilerleme: kilo grafiği İlerleme'ye özgü (ortak bolgeCizgi'ye dokunulmadı); (?) düğmeleri kaldırıldı
-import { kiloTrendGrafigi, kaloriCubuklari } from '../ilerlemeGrafik.js';
+import { kiloTrendGrafigi, kaloriCubuklari, harcamaCizgisi } from '../ilerlemeGrafik.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
 import { tutarlilikKarti, takvimAc } from '../kayitTakvim.js'; // ANA_PLAN §5 madde 4 ve 5
 import { formFarki, kasKoruma, formZamani } from '../saglik.js';
@@ -120,7 +120,7 @@ export function render(kok) {
 
   const u = uyarlanabilirTdee();
   const formul = Math.round(tdeeFormul(p));
-  let tdeeIcerik;
+  let tdeeIcerik, harcamaH = []; // Y-04: haftalık çizgi yalnız öğrenilmiş harcamada (güven orta ya da yüksek)
   // Enerji 2.0: harcama ilk tartıdan itibaren Kalman filtresiyle öğrenilir; güven orta olunca hedefe yansır
   // K8: tek satır + "Nasıl?"; hesabın ayrıntısı (28 gün, ortalama, formül farkı) bilgi kartında (hikayeler.js harcama-nasil)
   const nasil = '<button class="hikaye-bag" data-hikaye="harcama-nasil">Nasıl?</button>';
@@ -145,10 +145,12 @@ export function render(kok) {
         ${ek ? `<span class="oc-eksik">${ek}</span>` : ''}</div>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${ogrenmeCumlesi(og)} ${nasil}</p>`;
   } else {
+    if (sekme === 'kilo') harcamaH = harcamaHaftalari(bugun, s);
     const kaynak = !p.uyarlanabilir ? 'Uyarlanabilir hedef kapalı.' : pl.tdeeKaynak === 'veri' ? '' : pl.tdeeKaynak === 'karma' ? `Hesapta kullanılan harcama ~${sayi(pl.tdee)} kcal.` : 'Hedef şimdilik formülle hesaplanıyor.';
     tdeeIcerik = `
       <div class="satir arasi"><div><span class="buyuk-sayi">${sayi(u.tdee)}</span><span class="birim">kcal/gün ± ${sayi(u.tdee_sd)} kcal</span></div>
         <span class="rozet ${u.guven === 'yuksek' ? '' : 'notr'}">Güven: ${guvenAdi(u.guven)}</span></div>
+      ${harcamaH.length ? '<div class="g-cizim hrc-kap" data-harcama-grafik></div>' : ''}
       <p class="ikincil kucuk" style="margin-top:var(--b-3)">${kaynak} ${nasil}</p>`;
   }
   // R7 Hareket: son 8 haftanın günlük ortalama adımı (kayıtlı günlerden); hedef çizgisi uyarlanan adım hedefi
@@ -327,6 +329,7 @@ export function render(kok) {
     ...(kayit ? { tekRenk: 'var(--g-bant)', etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal` }
       : kalIlkHafta ? { tekRenk: 'var(--g-bant)', bant: kBant, soluBant: true, etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef 2. haftada` }
       : { bant: kBant, etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef ${sayi(pl.hedef)} kcal`, durumAdlari: { aralik: 'Hedefte', ust: 'Hedefin üstünde', alt: 'Hedefin altında' } }) }));
+  if (harcamaH.length) y('[data-harcama-grafik]', (w) => harcamaCizgisi({ noktalar: harcamaH, genislik: w }));
   if (!kayit) y('[data-denge-grafik]', (w) => dengeSeridi({ alinan: dunT.k, harcanan, plan: -pl.acik, genislik: w }));
   if (gunluk) y('[data-hareket-grafik]', (w) => inceCubuklar({ degerler: hg.gunler.map((x) => x.adim), hedef: ah.hedef, etiketler: [gunKisa(hg.gunler[0].t), gunKisa(hg.gunler[3].t), 'Bugün'], birim: 'adım', enGenis: 16, genislik: w, yukseklik: 150, etiket: `Son 7 günün adımı, hedef ${sayi(ah.hedef)} adım`, noktaEtiket: (i) => gunEtiketi(hg.gunler[i].t) }));
   else y('[data-hareket-grafik]', (w) => hedefKutulari({ degerler: haftalar.map((h) => (h.gun ? h.ort : NaN)), hedef: ah.hedef, etiketler: ayGecisliEtiketler(haftalar.map((h) => gunEkle(h.sonGun, -6))).map((e, i, l) => (i === l.length - 1 ? 'Bu hafta' : e)), bugun: haftalar.length - 1, birim: 'adım', genislik: w, yukseklik: 150, etiket: `Son ${haftalar.length} haftanın günlük ortalama adımı`, tarihler: haftalar.map((h) => h.sonGun) }));

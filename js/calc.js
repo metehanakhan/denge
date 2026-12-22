@@ -791,19 +791,38 @@ export function enerjiGunleri(bugun = anahtar(), s = store.get()) {
   return { gunler, bas };
 }
 
+// Filtrenin gün gün çıktısı; "Gerçek harcaman" sayısı ve haftalık çizgisi (harcamaHaftalari) aynı hesaptan gelir
+function harcamaYolu(gunler, s) {
+  const ilk = { ...s.profil, kilo: s.tarti[0].kg };
+  return kalman(gunler, tdeeFormul(ilk), yagDurumu(ilk, null, ilk.kilo).F);
+}
+// Y-04: harcamanın haftalık değerleri (eskiden bugüne, en çok 12 hafta; son nokta dünün değeri = kartın sayısı). Her
+// nokta o gün bilinen harcamadır. Diyetin ilk 14 günü (su dalgası), 7 tamamlanmış günden önce ve güveni düşük haftalar
+// girmez. En az 3 hafta yoksa boş liste: kart çizgisiz, bugünkü hâliyle kalır.
+export const HARCAMA_CIZGI = { hafta: 12, enAz: 3 };
+export function harcamaHaftalari(bugun = anahtar(), s = store.get()) {
+  if (!s.tarti.length || kayitModu(s.profil)) return [];
+  const { gunler } = enerjiGunleri(bugun, s);
+  if (!gunler.length) return [];
+  const out = harcamaYolu(gunler, s);
+  const l = [];
+  for (let i = gunler.length - 1; i >= TDEE_AYAR.suDonemi && l.length < HARCAMA_CIZGI.hafta; i -= 7) {
+    if (guvenDuzeyi(out[i].T_sd) === 'dusuk' || gunler.slice(0, i + 1).filter((g) => g.yazilan != null).length < TDEE_AYAR.enAzKayitli) break;
+    l.unshift({ t: gunler[i].t, y: Math.round(out[i].T), sd: Math.round(out[i].T_sd) });
+  }
+  return l.length >= HARCAMA_CIZGI.enAz ? l : [];
+}
+
 export function uyarlanabilirHam(bugun = anahtar()) {
   const s = store.get();
   const p = s.profil;
   const A = TDEE_AYAR;
   if (!s.tarti.length) return null;
   const { gunler, bas } = enerjiGunleri(bugun, s);
-  const ilkKg = s.tarti[0].kg;
-  const formul0 = tdeeFormul({ ...p, kilo: ilkKg });
   const formul = tdeeFormul(p);
   const hazirTarih = gunEkle(bas, 28) > bugun ? gunEkle(bas, 28) : gunEkle(bugun, 7);
   if (!gunler.length) return { tdee: null, guven: 'dusuk', hazirTarih, tamamGun: 0, sure: 0, kayitliToplam: 0, sonTartiYeni: true };
-  const yag0 = yagDurumu({ ...p, kilo: ilkKg }, null, ilkKg).F;
-  const out = kalman(gunler, formul0, yag0);
+  const out = harcamaYolu(gunler, s);
   const son = out[out.length - 1];
   const son28 = gunler.slice(-28);
   const tamamGun = son28.filter((g) => g.yazilan != null).length;
