@@ -4257,6 +4257,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .ozet-kilo .kilo-ana { align-items: center; }
 .ozet-kilo .kilo-ana .kutu-deger { font-size: 2.75rem; }
 .ozet-kilo .kilo-ana .g-mini { width: 140px; height: 52px; }
+@media (max-width: 379px) { .ozet-kilo .kilo-ana .g-mini { width: 112px; height: 42px; } } /* küçük telefonda çizgi "kg"ye değiyordu */
 .ozet-kilo .g-mini-cizgi { stroke-width: 2.5; }
 .ozet-kilo .g-mini-nokta { opacity: .3; }
 .ozet-kilo .kilo-tarti { margin-top: var(--b-3); }
