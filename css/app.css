@@ -5353,3 +5353,6 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 [data-esnek-alan] .kk-secim button { min-height: 44px; }
 [data-esnek-alan] .kk-secim button[disabled] { opacity: .45; }
 [data-esnek-not] { margin-top: 8px; }
+/* Y-13: Ramazan modu, tek satır */
+.rz-satir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
+.rz-satir .hikaye-bag { font-size: .8125rem; }

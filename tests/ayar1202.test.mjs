@@ -236,3 +236,10 @@ test('Adım kaynağı: eşitleme bugün değilse gün de yazılır', () => {
   assert.equal(calc.adimKaynagi(a), 'Health Connect, 00:01');
   store.sifirla();
 });
+
+test('Y-14: sınıra takılan hızda "kilonun %…" cümlesi yok (gerçek hız kartta)', async () => {
+  const H = await import('../js/hizKart.js');
+  const h = H.hizKartlari(H.hizKartVerisi({ ...KISI, kilo: 114, saglik: { insulin: true } }), 0.75);
+  assert.match(h, /İlacın nedeniyle hız sınırlı/);
+  assert.doesNotMatch(h, /Haftada kilonun %0,75/);
+});
