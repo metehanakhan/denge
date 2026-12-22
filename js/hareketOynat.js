@@ -10,7 +10,7 @@ const cinsKod = () => (store.get().profil?.cinsiyet === 'k' ? 'k' : 'e');
 export const klipYolu = (id, uz, c = cinsKod()) => `medya/hareket/${c}-${id}.${uz}`;
 const NEFES = { al: 'Nefes al', ver: 'Nefes ver', dogal: 'Doğal nefes' };
 // Bir fazın yeri yazısına yetmiyorsa (altı fazlı hareketler) yalnız o anki nefes yazar
-const darNefes = (a) => a.fazlar.some((x) => x.nefes && (x.son - x.bas) / a.sure < (x.nefes === 'dogal' ? .26 : .2));
+const darNefes = (a) => a.fazlar.some((x) => x.nefes && (x.son - x.bas) / a.sure < ({ al: .17, ver: .2, dogal: .26 })[x.nefes]);
 export const TEMIZ_TEKRAR = 2, KASLI_TEKRAR = 1, GECIS = .7;
 
 // Kasların görünürlüğü (0–1): tur kaçıncı tekrar (0'dan), t klibin saniyesi. Belirme son temiz tekrarın bitiminde değil,

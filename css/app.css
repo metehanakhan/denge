@@ -5655,6 +5655,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .antrenman-sayfa .sayfa-govde { flex: 1; min-height: 0; padding-bottom: calc(var(--b-3) + var(--alt-guvenli)); }
 .antrenman.an > .an-sahne { flex: 1 0 clamp(150px, 28dvh, 190px); height: auto; max-height: 46dvh; }
 .antrenman.an > .an-alt { margin-top: auto; }
+.antrenman.an > .antrenman-bitti { flex: 1; align-content: center; text-align: center; } .antrenman.an > .antrenman-bitti > .ikon { width: 56px; height: 56px; }
 .an-alt { display: flex; justify-content: space-between; }
 .ayna > .an-oda { transform: scaleX(-1); }
 .ayna .an-kare { transform: translateX(-50%) scaleX(-1); }
