@@ -8,11 +8,19 @@ TUR.clear()
 km_ = lambda a, b, **k: mal('m' + a, hx(a), hx(b), 6, **{'puruz': .5, 'ss': .2, 'sso': .03, 'cila': .1, 'kab': [('gurultu', 20, .4)], **k})
 def oval(a, b, r=.17, ol=(1.35, .8, .6), oy=.06, **k): return lambda: boz(kure(r, (0, 0, 0), ol, km_(a, b, **k), 26), r * oy, 1 / r)
 # ---------------------------------------------------------------- tahıl
-taneli('kinoa', 'Kâsede kinoa', [(lambda: top(yas('k', '#EAD9B0', '#DCC794', puruz=.55, cila=.05), .042), 1)], 520, '#DCC794'); taneli('amarant', 'Kâsede amarant', [(lambda: top(yas('k', '#E6CB8C', '#D6B66E', puruz=.5, cila=.05), .034), 1)], 620, '#D6B66E')
+def tane_yigini(ad, acik, R_, r, n):  # ince tahıl: tepeleme yüzey, üstü sık tanelerle örtülü (ortası boş kalmaz)
+    def f():
+        m = [yas('t%d' % i, a, b, puruz=.55, cila=.05) for i, (a, b) in enumerate(R_)]; F = lambda x, y: .28 * yum(1.05, 0, math.hypot(x, y)) + .02 * gur(x * 3, y * 3)
+        kase(); yuzey(.46, F, m[0]); S = [boz(kure(r * q, (0, 0, 0), (1.15, 1, .92), x, 9), r * .10, 9) for x in m for q in (.9, 1.1)]
+        for i in range(n):
+            q, a = 1.01 * rnd.random() ** .5, rnd.uniform(0, 6.3); x, y = q * cos(a), q * sin(a); kopya(S[i % 6], (x, y, .46 + F(x, y) + r * rnd.uniform(.1, 1.1)), [rnd.uniform(0, 360) for _ in range(3)])
+        sil(*S)
+    tur(ad, 40, 0, .90, acik)(f)
+tane_yigini('kinoa', 'Kâsede kinoa', [('#EAD9B0', '#DCC794'), ('#F1E4C2', '#E4D2A4'), ('#E0CC98', '#CDB47C')], 0.04, 2600 if 'kinoa' == 'kinoa' else 3800); tane_yigini('amarant', 'Kâsede amarant', [('#E6CB8C', '#D6B66E'), ('#EFD9A2', '#DFC27E'), ('#D9B870', '#C6A258')], 0.032, 2600 if 'amarant' == 'kinoa' else 3800)
 taneli('bugday', 'Kâsede buğday', [(bugday_ := lambda: kure(.075, (0, 0, 0), (1, .55, .5), yas('b', '#D9B06A', '#C4964C', puruz=.5, cila=.08), 10), 1)], 330, '#C4964C'); taneli('siyah-pirinc', 'Kâsede siyah pirinç', [(lambda: pirinc('#2A1A20', '#1C1016'), 1)], 420, '#1C1016')
 taneli('bugday-patlagi', 'Kâsede ballı buğday patlağı', [(lambda: topak(km_('#E2AE58', '#C98A34', cila=.3), .10, (1.3, .8, .7)), 1)], 150, '#C98A34')
 gevrek_ = lambda: boz(levha('g', dis_daire(.17, 60, .08), .022, .008, lambda x, y: 1.6 * (x * x + .5 * y * y), lambda x, y: 1.6 * (x * x + .5 * y * y), m=km_('#D9A04A', '#C08030', puruz=.6), nr=12, kenar_k=0), .02, 6)
-taneli('gevrek-meyveli', 'Kâsede kırmızı meyveli gevrek', [(gevrek_, 7), (lambda: disk(mal('c', hx('#D42A3A'), hx('#E8717A'), 7, puruz=.7), .12, .03), 2), (lambda: top(yas('v', '#7A1428', '#5E0E1E'), .07), 1)], 120, '#C08030'); taneli('polen', 'Kâsede arı poleni', [(lambda: top(km_('#F0B52A', '#E09A18'), .045, (1.1, 1, .9)), 3), (lambda: top(km_('#D98A24', '#C27418'), .045, (1.1, 1, .9)), 2), (lambda: top(km_('#E8D05A', '#D8BC40'), .045), 1)], 460, '#D9921E')
+taneli('gevrek-meyveli', 'Kâsede kırmızı meyveli gevrek', [(gevrek_, 7), (lambda: disk(mal('c', hx('#D42A3A'), hx('#E8717A'), 7, puruz=.7), .12, .03), 2), (lambda: top(yas('v', '#7A1428', '#5E0E1E'), .07), 1)], 120, '#C08030'); tane_yigini('polen', 'Kâsede arı poleni', [('#F0B52A', '#E09A18'), ('#D98A24', '#C27418'), ('#E8D05A', '#D8BC40')], .045, 2100)
 taneli('peynir-rende', 'Kâsede rendelenmiş peynir', [(lambda: cubuk(PM('#F4E6BE', '#ECDAA6'), .40, .030, .12), 1)], 230, '#ECDAA6')
 # ---------------------------------------------------------------- makarna
 yigma('eriste', 'Erişte', lambda: tup('e', [(.55 * t - .28, .05 * sin(5 * t + rnd.random()), .03 * sin(7 * t)) for t in np.linspace(0, 1, 16)], .062, MAK('#F0D490', '#E6C474'), 12, 2, bicim=lambda f, t: 1 if abs(cos(f)) > .6 else .35), 95)
@@ -49,7 +57,7 @@ def tablet(m, nx=5, ny=3, g=.44, sus=None, ic=None):
             if ic: c = levha('i', dis_dik(nx_ * g + .012, ny_ * g + .012, .03, 140 * nx_), .06, .01, m=ic(), nr=6, kenar_k=0); c.location.z = .07; uygula(c); L.append(c)
             if sus: S = sus(); L += [uygula(yer(c, (rnd.uniform(-.45, .45) * nx_ * g, rnd.uniform(-.45, .45) * ny_ * g, .24), [rnd.uniform(0, 360) for _ in range(3)])) or c for c in (S() for _ in range(int(9 * nx_ * ny_ / 2)))]
             return birles(L)
-        yer(p(nx, ny), (-.05, .30, 0), (0, 0, 14)); yer(p(2, 2), (.42, -.55, .16), (14, 8, -24)); yer(p(1, 2), (-.62, -.62, 0), (0, 0, 32))
+        yer(p(nx, ny), (-.05, .30, 0), (0, 0, 14)); yer(p(2, 2), (.42, -.55, .16), (14, 8, -24)); yer(p(1, 2), (-.66, -.86, 0), (0, 0, 32))
     return f
 CT = lambda ad, acik, *a, **k: tur(ad, 32, 0, .95, acik)(tablet(*a, **k))
 CT('cikolata-antep-fistikli', 'Antep fıstıklı karamelize çikolata', lambda: cikolata(hx('#C99250')), sus=lambda: (lambda: boz(kure(.06, (0, 0, 0), (1.3, .8, .7), FIS(), 10), .012, 9))); CT('cikolata-patlakli', 'Pirinç patlaklı sütlü çikolata', lambda: cikolata(SUTLU), sus=lambda: (lambda: topak(km_('#EBD3A0', '#D9B878'), .055))); CT('cikolata-kurabiyeli', 'Kakaolu bisküvi parçalı, kremalı çikolata', lambda: cikolata(SUTLU), sus=lambda: (lambda: boz(kupb(km_('#2A1A14', '#1E100C', puruz=.8), .09, None, None, .015), .015, 8)), ic=lambda: KREMA('#F6EFE2'))

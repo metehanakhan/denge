@@ -4333,10 +4333,7 @@ const PSATIR = [
   ["tadim-tahilli-bar","Tadım Tahıllı Bar","Tadım",8,448,17,37,23,12,24,26,[["1 paket (30 g)",30]],null,21,0,"Atıştırmalık"],
   ["tadimca-tadim-portakalli-bademli-kuruyemis-bar","Tadımca Tadım Portakallı Bademli Kuruyemiş Bar","Tadımca",8,490,12,48,26,7.4,63,28,[["1 paket (30 g)",30]],"8690787571019",21,0,"Atıştırmalık"],
   ["tadimca-yer-fistikli-bar","Tadımca Yer Fıstıklı Bar","Tadım",8,533,12,54,30,2,12,30,[["1 paket (30 g)",30]],"8690787541012",21,0,"Atıştırmalık"],
-  ["target-bonibox-tuplu-oyuncak","Target Bonibox Tüplü Oyuncak","Target",8,373,0,93.3,0,0.1,0,93.3,[["1 paket (8 g)",8]],null,0,9,"Atıştırmalık"],
-  ["target-hello-kitty-cift-sleeve-top-kumbara","Target Hello Kitty Çift Sleeve Top Kumbara","Target",8,373,0,93,0,0.1,0,93,[["1 paket (10 g)",10]],null,0,9,"Atıştırmalık"],
   ["target-hello-kitty-mini-big-lollipop","Target Hello Kitty Mini Big Lollipop","Target",8,373,0,93,0,0.1,0,93,[["1 paket (10 g)",10]],null,283,1,"Atıştırmalık"],
-  ["target-kuromi-cift-sleeve-top-kumbara","Target Kuromi Çift Sleeve Top Kumbara","Target",8,373,0,93,0,0.1,0,93,[["1 paket (10 g)",10]],null,0,9,"Atıştırmalık"],
   ["target-kuromi-mini-big-lollipop","Target Kuromi Mini Big Lollipop","Target",8,373,0,93,0,0.1,0,93,[["1 paket (10 g)",10]],null,283,1,"Atıştırmalık"],
   ["tarim-kredi-kooperatifi-gofret","Tarım Kredi Kooperatifi Gofret","Tarım Kredi Kooperatifi",8,510,5,67,25,2.3,400,23,[["1 paket (142 g)",142]],"8683476142270",147,0,"Atıştırmalık"],
   ["tarim-kredi-sutlu-kakao-kremali-gofret","Tarım Kredi Sütlü Kakao Kremalı Gofret","Tarım Kredi",8,510,5,67,25,2.3,400,23,[["1 paket (142 g)",142],["1 porsiyon (35 g)",35]],"8682615106272",147,0,"Atıştırmalık"],
@@ -4414,7 +4411,6 @@ const PSATIR = [
   ["u-biscits-riches-en-vitamines","U Biscits riches en vitamines","U",8,468,6.6,69,18,2.2,440,22,[["1 porsiyon (30 g)",30],["1 paket (180 g)",180]],"3256227447723",26,0,"Atıştırmalık"],
   ["u-pops-juicy-meyve-aromali-ve-meyve-sulu-lolipop","U Pops Juicy Meyve Aromalı Ve Meyve Sulu Lolipop","U Pops",8,392,0,98,0,0,0,98,[["1 paket (19 g)",19]],null,283,0,"Atıştırmalık"],
   ["ugurlu-cikolata-kaplamali-pismaniye","Uğurlu Cikolata Kaplamalı Pismaniye","Uğurlu",8,470,4.6,77.2,15.6,1.3,4,28.2,[["1 porsiyon (40 g)",40],["1 paket (200 g)",200]],"8697425041071",371,0,"Atıştırmalık"],
-  ["unibon-barbie-petbox-kitty-surprize","Unibon Barbie Petbox Kitty Surprize","Unibon",8,400,1.8,96,1.6,0.1,4,85,[["1 paket (10 g)",10]],null,0,9,"Atıştırmalık"],
   ["uniq2go-banana-vegan-protein-bar","Uniq2go Banana Vegan Protein Bar","Uniq2go",8,371,22.5,39.6,11.2,15.2,160,30.2,[["1 paket (38 g)",38]],null,21,0,"Atıştırmalık"],
   ["uniq2go-chocodark-findikli-ve-proteinli-bar","Uniq2go Chocodark Fındıklı ve Proteinli Bar","Uniq2go",8,367,19.6,38.1,12.2,13.2,160,28.1,[["1 paket (38 g)",38]],null,21,0,"Atıştırmalık"],
   ["uniq2go-chocolight-portakalli-ve-proteinli-bar","Uniq2go Chocolight Portakallı ve Proteinli Bar","Uniq2go",8,325,19.6,49.4,2.8,12.8,200,37.6,[["1 paket (40 g)",40]],null,21,0,"Atıştırmalık"],
@@ -5421,5 +5417,5 @@ const PSATIR = [
 ];
 export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, gt, by, gr]) => ({
   id, ad, marka, kat: PKAT[kat], k, p, c, f, l, s, ...(sk == null ? {} : { sk }),
-  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(gt ? { gt: PTUR[gt - 1] } : {}), ...(by & 1 ? { lt: 1 } : {}), ...(by & 2 ? { st: 1 } : {}), ...(by & 4 ? { th: 1 } : {}), ...(by & 8 ? { gz: 1 } : {}), ...(gr ? { gr } : {}),
+  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(gt ? { gt: PTUR[gt - 1] } : {}), ...(by & 1 ? { lt: 1 } : {}), ...(by & 2 ? { st: 1 } : {}), ...(by & 4 ? { th: 1 } : {}), ...(gr ? { gr } : {}),
 }));

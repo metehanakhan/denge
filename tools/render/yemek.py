@@ -204,11 +204,11 @@ MK('ramen', 'Kâsede yumurtalı ramen', ramen)
 def tencere(sos_, L, ust=(), z=.60):
     """L: [(şablon, adet, eğim, aralık)]; parçalar sosa yarı gömülü"""
     kase(); m = mal('sos', hx(sos_[0]), hx(sos_[1]), 3, puruz=.18, ss=.35, ssr=(1, .4, .2), sso=.06, cila=.45, kab=[('gurultu', 9, .15)]); yuzey(z, lambda x, y: .02 * gur(x * 2, y * 2) + .06 * yum(1, .2, math.hypot(x, y)), m); P = []
-    for f, n, eg, ar in L:
+    for f, n, eg, ar, *R in L:
         s = [f() for _ in range(2)]
         for i in range(n):
             for d in range(60):
-                q, a = .92 * rnd.random() ** .5, rnd.uniform(0, 6.3); p = (q * cos(a), q * sin(a))
+                q, a = (R[0] if R else .92) * rnd.random() ** .5, rnd.uniform(0, 6.3); p = (q * cos(a), q * sin(a))
                 if all(math.dist(p, u) > (ar + v) / 2 * (1 - d / 90) for u, v in P): break
             P.append((p, ar)); kopya(s[i % 2], (p[0], p[1], z + .08 + .09 * yum(.9, .1, q) + rnd.uniform(-.02, .03)), (rnd.uniform(-eg, eg), rnd.uniform(-eg, eg), rnd.uniform(0, 360)), rnd.uniform(.88, 1.12))
         sil(*s)

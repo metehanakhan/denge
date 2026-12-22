@@ -24,8 +24,8 @@ KT('humus-citir', 'Kâsede köz biberli humus ve kıtır ekmek', ('#E8CF9C', '#D
 def grissini_krem(z): return [boz(tup('g', [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z - .12 + 1.0 * t) for t in np.linspace(0, 1, 40)], lambda t: .066 * (1 if t < .96 else .9), EKMEK('#DDAE66', '#C48C40'), 22, 5), .014, 8) for x0, y0, x1, y1 in ((.12, .10, .46, .92), (.36, .02, .86, .66), (-.10, .20, .02, 1.02))]
 KT('krema-grissini', 'Kâsede fıstık kreması ve çubuk ekmek', ('#D9A860', '#CC9848'), grissini_krem, .05)
 taneli('zeytin-salatasi', 'Kâsede dilimli zeytin salatası', [(lambda: zeytin('#8E9440', '#7A8030'), 5), (lambda: zeytin(), 4), (misir, 2), (lambda: biber(), 2), (lambda: mantar(), 1)], 92, '#B79A4E')
-fas_y = lambda: boz(tup('f', [(.78 * t - .39, .07 * sin(3 * t), 0) for t in np.linspace(0, 1, 26)], lambda t: .058 * (sin(pi * min(1, .10 + .84 * t)) ** .35), yas('fas', '#7E8A34', '#667226', puruz=.3, cila=.4), 16, 4, bicim=lambda f, t: 1 if abs(cos(f)) > .5 else .72), .008, 8)
-KS('fasulye-zeytinyagli', 'Kâsede zeytinyağlı taze fasulye', SALCA, [(fas_y, 40, 16, .20), (lambda: kupb(yas('dom', '#D2341E', '#BE2412', puruz=.16, cila=.6), .16), 9, 40, .2)])
+fas_y = lambda: boz(tup('f', [(.60 * t - .30, .055 * sin(3 * t), 0) for t in np.linspace(0, 1, 26)], lambda t: .058 * (sin(pi * min(1, .10 + .84 * t)) ** .35), yas('fas', '#7E8A34', '#667226', puruz=.3, cila=.4), 16, 4, bicim=lambda f, t: 1 if abs(cos(f)) > .5 else .72), .008, 8)
+KS('fasulye-zeytinyagli', 'Kâsede zeytinyağlı taze fasulye', SALCA, [(fas_y, 54, 14, .20, .80), (lambda: kupb(yas('dom', '#D2341E', '#BE2412', puruz=.16, cila=.6), .16), 9, 40, .2)])
 
 # ---------------------------------------------------------------- şeker, çikolata, bisküvi
 yigma('seker-sutlu', 'Sütlü yumuşak şekerler', lambda: kupb(km_('#F6EBD2', '#EEDFBE', puruz=.35, cila=.3, ss=.5), .34, .24, .20, .012), 36)

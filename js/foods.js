@@ -1678,16 +1678,21 @@ export const EK = [...EK1, ...EK2, ...EK3];
 // paketliYukle() ile getirir; gelince FOODS ve PAKETLI dizilerine eklenir, dizin tutan modüller paketliDinle ile haber alır.
 export const FOODS = [...TEMEL, ...EK];
 export const PAKETLI = [];
-// Yiyecek olmayan paketli kayıtlar (gz: oyuncak, kumbara): aramada, rafta ve öneride yok. Silinmez: eski öğün kaydı, favori ve
-// barkod kayitBul ile bulmaya devam eder.
-export const GIZLI = [];
-export const kayitBul = (f) => FOODS.find(f) || GIZLI.find(f) || null;
+// Üründen çıkarılan, yiyecek olmayan 4 kayıt (22 Aralık; 1.20.1'e kadar vardı): ürün verisinde, aramada, rafta ve barkodda yok.
+// Burada yalnız eskiden favoriye ya da güne ekleyenin kaydı açılsın diye ad ve değerleri durur; yeni kayıt eklenmez.
+export const KALDIRILAN = [
+  { id: 'target-bonibox-tuplu-oyuncak', ad: 'Target Bonibox Tüplü Oyuncak', kat: 'Paketli Atıştırmalık', k: 373, p: 0, c: 93.3, f: 0, l: 0.1, s: 0, por: [['1 paket (8 g)', 8]] },
+  { id: 'target-hello-kitty-cift-sleeve-top-kumbara', ad: 'Target Hello Kitty Çift Sleeve Top Kumbara', kat: 'Paketli Atıştırmalık', k: 373, p: 0, c: 93, f: 0, l: 0.1, s: 0, por: [['1 paket (10 g)', 10]] },
+  { id: 'target-kuromi-cift-sleeve-top-kumbara', ad: 'Target Kuromi Çift Sleeve Top Kumbara', kat: 'Paketli Atıştırmalık', k: 373, p: 0, c: 93, f: 0, l: 0.1, s: 0, por: [['1 paket (10 g)', 10]] },
+  { id: 'unibon-barbie-petbox-kitty-surprize', ad: 'Unibon Barbie Petbox Kitty Surprize', kat: 'Paketli Atıştırmalık', k: 400, p: 1.8, c: 96, f: 1.6, l: 0.1, s: 4, por: [['1 paket (10 g)', 10]] },
+];
+export const kayitBul = (id) => FOODS.find((b) => b.id === id) || KALDIRILAN.find((b) => b.id === id) || null;
 const paketliDinleyici = [];
 let paketliSoz = null;
 export function paketliYukle() {
   if (!paketliSoz) {
     paketliSoz = import('./paketli.js').then((m) => {
-      if (!PAKETLI.length) { const acik = m.PAKETLI.filter((b) => !b.gz); GIZLI.push(...m.PAKETLI.filter((b) => b.gz)); PAKETLI.push(...acik); FOODS.push(...acik); for (const f of paketliDinleyici) f(acik); }
+      if (!PAKETLI.length) { PAKETLI.push(...m.PAKETLI); FOODS.push(...m.PAKETLI); for (const f of paketliDinleyici) f(m.PAKETLI); }
       return PAKETLI;
     }).catch((e) => { paketliSoz = null; throw e; });
   }

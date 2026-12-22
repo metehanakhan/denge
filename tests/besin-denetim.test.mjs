@@ -103,9 +103,9 @@ test('alerjen ve beyan: vegan ürün süt, yumurta, balık içermez; glutensiz �
   assert.deepEqual(kotu, []);
 });
 
-test('gizlenen ürünler: yalnız değeri güvenilmez olanlar, katalogda yok', () => {
+test('gizlenen ürünler: yalnız değeri güvenilmez olanlar ve yiyecek olmayan 4 kayıt, katalogda yok', () => {
   const g = MANIFEST.filter((u) => u.gizle);
-  assert.deepEqual(g.map(anahtar).sort(), ['18921102', '3276550589938', 'migros:08080111', 'migros:08080138', 'migros:08080147', 'migros:08080158', 'migros:08080163', 'migros:08080229', 'migros:08080284', 'migros:08080285']);
+  assert.deepEqual(g.map(anahtar).sort(), ['18921102', '3276550589938', 'migros:07031518', 'migros:07110694', 'migros:07110695', 'migros:07110706', 'migros:08080111', 'migros:08080138', 'migros:08080147', 'migros:08080158', 'migros:08080163', 'migros:08080229', 'migros:08080284', 'migros:08080285']);
   const barkod = new Set(PAKETLI.map((x) => x.barkod).filter(Boolean));
   for (const u of g) if (u.barkod) assert.ok(!barkod.has(u.barkod), ad(u));
 });

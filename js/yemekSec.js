@@ -17,7 +17,7 @@ export function tumBesinler() {
   return [...store.get().ozel, ...FOODS];
 }
 export function besinBul(id) {
-  return store.get().ozel.find((b) => b.id === id) || kayitBul((b) => b.id === id);
+  return store.get().ozel.find((b) => b.id === id) || kayitBul(id);
 }
 let dizin = null;
 // Markalı ürünler tembel gelir: gelince arama dizini yeniden kurulur
@@ -1059,7 +1059,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
     if (yerel) { kapat(); porsiyonAc(yerel, { tarih, ogun }); return; }
     // Telefondaki katalog (markalı ürünler, js/paketli.js): internet gerekmez
     await paketliYukle().catch(() => {});
-    const katalog = kayitBul((b) => b.barkod === kod);
+    const katalog = FOODS.find((b) => b.barkod === kod);
     if (katalog) { kapat(); porsiyonAc(katalog, { tarih, ogun }); return; }
     durum.innerHTML = '<p class="bk-araniyor">Aranıyor…</p>';
     try {

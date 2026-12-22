@@ -54,7 +54,7 @@ export function manifestKaydi(u, { markalar = new Set() } = {}) {
   if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
   if (!u.ad) return { ret: 'ad yok' };
   // Besin denetimi (tools/besin-duzelt.py): değeri hiç güvenilmeyen kayıt uygulamada gösterilmez
-  if (u.gizle) return { ret: 'değeri güvenilmez' };
+  if (u.gizle) return { ret: 'değeri güvenilmez ya da yiyecek değil' };
   let kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
   if (u.kategori === 'temel-gida' && BAKLIYAT.test(String(u.ad))) kat = 'Baklagil';
   else if (u.kategori === 'temel-gida' && KURUYEMIS.test(String(u.ad)) && !/ezme|un\b/i.test(String(u.ad))) kat = 'Kuruyemiş & Atıştırmalık';
@@ -190,9 +190,7 @@ export function detayKaydi(u) {
 export const sozlukOku = (yol = new URL('./veri/urun-tur.json', import.meta.url)) => JSON.parse(readFileSync(yol, 'utf8'));
 // Türden görsel çıkmayan ürünün elle seçilmiş görseli (tools/veri/urun-ozel.json)
 export const ozelOku = (yol = new URL('./veri/urun-ozel.json', import.meta.url)) => JSON.parse(readFileSync(yol, 'utf8')).urunler;
-// Kataloğa girmiş ama yiyecek olmayan kayıt (oyuncak, kumbara): silinmez, aramada gizlenir (js/foods.js GIZLI)
-export const gizliOku = (yol = new URL('./veri/urun-ozel.json', import.meta.url)) => JSON.parse(readFileSync(yol, 'utf8')).gizli || {};
-export function turle(sonuc, eslesme = [], sozluk = sozlukOku(), ozel = ozelOku(), gizli = gizliOku()) {
+export function turle(sonuc, eslesme = [], sozluk = sozlukOku(), ozel = ozelOku()) {
   const m = new Map(eslesme.map(([x, u]) => [x.id, u]));
   const tur = new Map();
   for (const x of sonuc) {
@@ -201,7 +199,6 @@ export function turle(sonuc, eslesme = [], sozluk = sozlukOku(), ozel = ozelOku(
     const g = turGorseli(sozluk, t) || ozel[x.id];
     delete x.gt;
     if (g) x.gt = g;
-    if (gizli[x.id]) x.gz = 1; else delete x.gz;
     tur.set(x.id, t);
   }
   return tur;
@@ -209,7 +206,7 @@ export function turle(sonuc, eslesme = [], sozluk = sozlukOku(), ozel = ozelOku(
 // Ortak görseli olmayan türler: ürün sayısına göre, indirilecek fotoğrafın arama sözleriyle (docs/gorsel/EKSIK_URUN.md)
 export function eksikListesi(sonuc, tur, sozluk = sozlukOku()) {
   const say = {}, ornek = {};
-  for (const x of sonuc) { if (x.gt || x.gz) continue; const t = tur.get(x.id); say[t] = (say[t] || 0) + 1; (ornek[t] ??= []).push(x.ad); }
+  for (const x of sonuc) { if (x.gt) continue; const t = tur.get(x.id); say[t] = (say[t] || 0) + 1; (ornek[t] ??= []).push(x.ad); }
   const l = Object.entries(sozluk.turler).filter(([t, v]) => !v.gorsel && t !== 'belirsiz' && say[t]).sort((a, b) => say[b[0]] - say[a[0]]);
   const n = l.reduce((a, [t]) => a + say[t], 0);
   return `# Ortak görseli olmayan paketli ürün türleri
