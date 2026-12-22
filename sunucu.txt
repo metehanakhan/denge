@@ -1,0 +1,56 @@
+::1 - - [22/Dec/2026 21:08:55] code 404, message File not found
+::1 - - [22/Dec/2026 21:08:55] code 404, message File not found
+::1 - - [22/Dec/2026 21:08:55] code 404, message File not found
+::1 - - [22/Dec/2026 21:08:55] "GET /apple-touch-icon-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:08:55] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:08:55] "GET /favicon.ico HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:09:11] code 404, message File not found
+::1 - - [22/Dec/2026 21:09:11] "GET /apple-touch-icon-120x120-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:09:12] code 404, message File not found
+::1 - - [22/Dec/2026 21:09:12] "GET /apple-touch-icon-120x120.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:09:14] code 404, message File not found
+::1 - - [22/Dec/2026 21:09:14] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:09:15] code 404, message File not found
+::1 - - [22/Dec/2026 21:09:15] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:18] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:18] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:18] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:18] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:18] "GET /apple-touch-icon-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:18] "GET /favicon.ico HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:32] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:32] "GET /apple-touch-icon-120x120-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:32] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:32] "GET /apple-touch-icon-120x120.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:33] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:33] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:10:34] code 404, message File not found
+::1 - - [22/Dec/2026 21:10:34] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:28] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:28] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:28] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:28] "GET /favicon.ico HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:28] "GET /apple-touch-icon-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:28] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:54] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:54] "GET /apple-touch-icon-120x120-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:55] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:55] "GET /apple-touch-icon-120x120.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:56] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:56] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:11:56] code 404, message File not found
+::1 - - [22/Dec/2026 21:11:56] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:38] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:38] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:38] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:38] "GET /apple-touch-icon-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:38] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:38] "GET /favicon.ico HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:49] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:49] "GET /apple-touch-icon-120x120-precomposed.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:50] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:50] "GET /apple-touch-icon-120x120.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:50] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:50] "GET /apple-touch-icon.png HTTP/1.1" 404 -
+::1 - - [22/Dec/2026 21:12:50] code 404, message File not found
+::1 - - [22/Dec/2026 21:12:50] "GET /apple-touch-icon.png HTTP/1.1" 404 -
