@@ -158,6 +158,71 @@ test('topun yolu: tek yay, hedefte biter, hız sıçramaz; süre 500–700 ms', 
   }
 });
 
+// ---------- Geliş biçimleri (js/mebraGelis.js) ----------
+const G = await import('../js/mebraGelis.js');
+const { tohumlu } = await import('../js/mebraHareket.js');
+const YER = { // 412 ve 360 px telefonda gerçek ölçüler: balon kartın üstünde / altında
+  'sol sütun 412': { a: { x: 338, y: 763, s: 1 }, b: { x: 7, y: 416, s: 46 / 56 }, W: 412, H: 915, kart: { l: 16, t: 479, r: 200, b: 666 }, sayi: { l: 31, t: 542, r: 185, b: 573 }, yon: 'ust' },
+  'üstteki kart 412': { a: { x: 338, y: 763, s: 1 }, b: { x: 7, y: 278, s: 46 / 56 }, W: 412, H: 915, kart: { l: 16, t: 84, r: 200, b: 271 }, sayi: { l: 31, t: 147, r: 185, b: 178 }, yon: 'alt' },
+  'üstteki kart 360': { a: { x: 286, y: 588, s: 1 }, b: { x: 7, y: 278, s: 46 / 56 }, W: 360, H: 740, kart: { l: 16, t: 84, r: 174, b: 271 }, sayi: { l: 31, t: 147, r: 159, b: 178 }, yon: 'alt' },
+};
+const evreler = (p) => p.perde || [p];
+
+test('geliş: yedi biçim, üç dönüş; süre sınırları; hedefte biter, ekrandan taşmaz, küre bozulmaz', () => {
+  assert.equal(Object.keys(G.GELISLER).length, 7);
+  assert.deepEqual(Object.keys(G.GELISLER), Object.keys(G.GELIS_AD));
+  assert.ok(Object.keys(G.DONUSLER).length >= 3);
+  for (const [yer, o] of Object.entries(YER)) {
+    const l = G.planlar(o), geri = { ...o, a: o.b, b: o.a }, d = G.planlar(geri, G.DONUSLER, A.yayKareleri(o.b, o.a));
+    assert.deepEqual(Object.keys(l), Object.keys(G.GELISLER), yer);
+    assert.deepEqual(Object.keys(d), Object.keys(G.DONUSLER), yer);
+    for (const [p, hedef, enCok] of [...Object.values(l).map((p) => [p, o.b, 950]), ...Object.values(d).map((p) => [p, o.a, 599])]) {
+      const ad = `${yer} / ${p.ad}`;
+      assert.ok(p.ms <= enCok && p.ms >= 400, `${ad}: ${p.ms} ms`);
+      assert.ok((p.balon ?? G.BALON_AN) >= 0.8 && (p.balon ?? G.BALON_AN) < 0.95, ad);
+      assert.equal(evreler(p).reduce((t, e) => t + e.ms, 0), p.ms, ad);
+      const son = evreler(p).at(-1).yol.at(-1);
+      assert.deepEqual([son.x, son.y, son.s, son.o], [hedef.x, hedef.y, hedef.s, 1], ad);
+      for (const e of evreler(p)) {
+        e.yol.forEach((k, i) => { assert.ok([k.x, k.y, k.s, k.o].every(Number.isFinite) && k.s > 0 && k.o > (e.yol[i - 1]?.o ?? 0), ad); assert.ok(k.x + 28 - 28 * k.s >= 0 && k.x + 28 + 28 * k.s <= o.W && k.y + 28 - 28 * k.s >= 0 && k.y + 28 + 28 * k.s <= o.H, ad); });
+        for (const g of e.govde || []) assert.ok(Math.max((g.sx ?? 1) / (g.sy ?? 1), (g.sy ?? 1) / (g.sx ?? 1)) <= 1.085, `${ad}: ezilme`);
+        // Ani sıçrama yok: topun hızı kareden kareye yumuşak değişir (belirme, yer değiştirirken görünmez)
+        const v = e.yol.slice(1).map((k, i) => (k.op === 0 || e.yol[i].op === 0 ? 0 : Math.hypot(k.x - e.yol[i].x, k.y - e.yol[i].y)));
+        assert.ok(Math.max(...v.slice(1).map((x, i) => Math.abs(x - v[i]))) < 9, `${ad}: hız sıçraması`);
+      }
+      if (!p.perde) assert.ok(G.sayiOrt(o, p) <= G.SAYI_ORT, `${ad}: sayının üstünde`);
+    }
+    // Tam tur: yuvarlanmanın sonunda yüz dimdik, geri sarmaz
+    const r = l.yuvarlan.govde.map((g) => g.r); assert.ok(Math.abs(Math.abs(r.at(-1)) - 360) < 1e-6);
+    assert.ok(r.slice(1).every((x, i) => Math.abs(x) >= Math.abs(r[i]) - 1e-9 && Math.abs(x - r[i]) < 20), yer);
+  }
+});
+
+test('geliş: yer elverişsizse o biçim elenir, en az biri hep kalır', () => {
+  const o = YER['sol sütun 412'], ad = (x) => Object.keys(G.planlar({ ...o, ...x }));
+  const tavan = ad({ b: { ...o.b, y: 16 }, kart: { l: 16, t: 79, r: 200, b: 300 }, sayi: null });
+  assert.ok(!tavan.includes('suzul') && !tavan.includes('zipla') && !tavan.includes('kenar'), tavan.join());
+  assert.ok(!ad({ kart: { ...o.kart, b: 800 } }).includes('kenar')); // kart köşenin hizasına iniyor: altından girilemez
+  assert.ok(!ad({ b: { ...o.b, x: 330 } }).includes('yuvarlan')); // yuvarlanacak yer yok
+  for (const b of [{ x: 7, y: 416 }, { x: 300, y: 740 }, { x: 338, y: 700 }, { x: 7, y: 10 }]) assert.ok(ad({ b: { ...b, s: 46 / 56 } }).length >= 1, JSON.stringify(b));
+});
+
+test('geliş seçici: saf; aynısı art arda gelmez, son üçü tekrar etmez, hepsi görülür', () => {
+  const hepsi = Object.keys(G.GELISLER), rnd = tohumlu(7), sayim = {};
+  assert.equal(G.gelisSec(hepsi, [], () => 0), hepsi[0]);
+  assert.equal(G.gelisSec(hepsi, [], () => 0.999999), hepsi.at(-1));
+  let son = [];
+  for (let i = 0; i < 2000; i++) { const ad = G.gelisSec(hepsi, son, rnd); assert.ok(!son.slice(0, 3).includes(ad)); son = [ad, ...son]; sayim[ad] = (sayim[ad] || 0) + 1; }
+  for (const ad of hepsi) assert.ok(sayim[ad] > 200, `${ad}: ${sayim[ad]}`);
+  // Seçenek azsa en eskisi geri döner, aynısı yine art arda gelmez; tek seçenek varsa o gelir
+  assert.equal(G.gelisSec(['yay', 'belir'], ['yay', 'belir', 'yay'], rnd), 'belir');
+  assert.equal(G.gelisSec(['yay'], ['yay'], rnd), 'yay');
+  assert.equal(G.gelisSec([], [], rnd), null);
+  // Kurucu geçmişi kendi tutar
+  let once = null;
+  for (let i = 0; i < 40; i++) { const p = G.gelisKur(YER['sol sütun 412'], rnd); assert.notEqual(p.ad, once); once = p.ad; }
+});
+
 test('ipucu balonu kalktı: kendiliğinden konuşma yok; eski ayar anahtarı veride sorun çıkarmaz', () => {
   for (const f of ['js/mebraTop.js', 'js/mebraEkran.js', 'js/mebraTur.js', 'css/app.css']) assert.doesNotMatch(oku(f), /ipucuGoster|ipucuGizle|mb-ipucu/, f);
   assert.equal(M.ipuclari, undefined);
@@ -165,6 +230,6 @@ test('ipucu balonu kalktı: kendiliğinden konuşma yok; eski ayar anahtarı ver
   assert.equal(store.get().mebra.ipucuKapali, true);
   assert.ok(KONULAR.su.metin(store.get(), BUGUN).length);
   // Modüller çevrimdışı listesinde ve app.js açılışta tek dinleyiciyi kurar
-  for (const f of ['mebraAnlat.js', 'mebraAnlatKonu.js']) assert.ok(oku('sw.js').includes(`'./js/${f}'`), f);
+  for (const f of ['mebraAnlat.js', 'mebraAnlatKonu.js', 'mebraGelis.js']) assert.ok(oku('sw.js').includes(`'./js/${f}'`), f);
   assert.match(oku('js/app.js'), /import\('\.\/mebraAnlat\.js'\)\.then\(\(m\) => m\.anlatKur\(\)\)/);
 });

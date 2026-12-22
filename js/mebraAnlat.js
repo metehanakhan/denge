@@ -1,10 +1,10 @@
-// Mebran anlatsın (docs/tasarim/MEBRAN_ANLAT.md). Karttaki küçük yüze dokununca Mebran'ın topu köşesinden kalkıp yumuşak
-// bir yayla kartın kenarına gelir, karta bakar ve yanındaki balonda o kartı kişinin kendi verisiyle anlatır. "Devamını sor"
+// Mebran anlatsın (docs/tasarim/MEBRAN_ANLAT.md). Karttaki küçük yüze dokununca Mebran'ın topu köşesinden kalkıp her
+// seferinde başka bir biçimde (js/mebraGelis.js: yedi geliş, üç dönüş) kartın kenarına gelir, karta bakar ve yanındaki balonda o kartı kişinin kendi verisiyle anlatır. "Devamını sor"
 // sohbeti hazır soruyla açar. "Tamam", balonun dışına dokunma, geri tuşu, Esc, ekran değişimi ya da kartın kayıp uzaklaşması
 // topu köşesine döndürür. Kendiliğinden konuşmaz: yalnız kullanıcının dokunuşuyla çağrılır.
 // Balon hep açılır; top yalnız serbestse uçar. Hareket azaltılmışsa, top o ekranda yoksa ya da sohbet / alt sayfa açıksa
 // top yerinde kalır, balonun yanında Mebran'ın küçük durağan yüzü durur.
-// Bu dosya hafiftir (ekranlar düğmeyi buradan alır); metinler js/mebraAnlatKonu.js'te, top js/mebraTop.js'te: ilk
+// Bu dosya hafiftir (ekranlar düğmeyi buradan alır); metinler, gelişler (js/mebraGelis.js) ve top (js/mebraTop.js) ilk
 // dokunuşta tembel gelir.
 import { azHareket, katmanEkle, esc } from './ui.js';
 import { ASISTAN_ADI } from './asistanAd.js';
@@ -29,8 +29,8 @@ const KENAR = 12, ARA = 10, YUZ_BOY = 46, YUZ_ARA = 12, BALON_EN = 340;
 export const UZAK = 56; // px: kart bu kadar kayınca anlatım biter
 export const YOL_MS = [500, 700];
 let moduller = null;
-const yukle = () => (moduller ||= Promise.all([import('./mebraAnlatKonu.js'), import('./mebraTop.js'), import('./store.js'), import('./ortak.js')])
-  .then(([K, T, S, O]) => ({ K, T, S, O })).catch((e) => { moduller = null; throw e; }));
+const yukle = () => (moduller ||= Promise.all([import('./mebraAnlatKonu.js'), import('./mebraTop.js'), import('./store.js'), import('./ortak.js'), import('./mebraGelis.js')])
+  .then(([K, T, S, O, G]) => ({ K, T, S, O, G })).catch((e) => { moduller = null; throw e; }));
 
 let acik = null; // { id, kok, kart, dugme, T, topla, kusak, … }: aynı anda tek anlatım
 export const anlatAcik = () => !!acik;
@@ -87,7 +87,9 @@ export function yayKareleri(a, b, n = 26) {
   });
 }
 export const yolSuresi = (a, b) => Math.round(Math.min(YOL_MS[1], Math.max(YOL_MS[0], 420 + Math.hypot(b.x - a.x, b.y - a.y) * 0.45)));
-const ucur = (T, b) => { const a = T.konumu(); return T.git(yayKareleri(a, b), yolSuresi(a, b), 'linear'); };
+// Planı çizer; biçim bulunamazsa (olmaması gerekir) tek yumuşak yay
+const oyna = (T, plan, b) => { if (plan) return T.gel(plan); const a = T.konumu(); return T.git(yayKareleri(a, b), yolSuresi(a, b), 'linear'); };
+const ortam = (T, b, ek) => ({ a: T.konumu(), b, W: document.documentElement.clientWidth, H: innerHeight, ...ek });
 const topBende = (o) => o.topla && o.T.T.durum === 'anlat' && o.T.kusak() === o.kusak;
 function topAl(o) {
   const { T } = o;
@@ -100,9 +102,10 @@ function topAl(o) {
 async function eveDon(o) {
   const { T } = o;
   if (!topBende(o)) return; // sohbet açıldı ya da bekçi kurtardı: top artık onların
-  T.suzmeDur();
+  T.kes(); o.kusak = T.kusak(); // geliş yarıdaysa olduğu yerde kesilir; dönüş oradan başlar
   T.bak(4, 4);
-  await ucur(T, T.kose());
+  const ev = T.kose(), o2 = ortam(T, ev);
+  await oyna(T, o.G.donusKur(o2, yayKareleri(o2.a, ev)), ev);
   if (!topBende(o)) return;
   const k = T.kose(); T.yerlestir(k.x, k.y, 1); // yolda ekran döndüyse güncel köşe
   T.T.durum = 'kose'; T.T.bakisKilit = false;
@@ -191,8 +194,8 @@ export async function mebranAnlat(konuKimligi, kartOgesi) {
   let m;
   try { m = await yukle(); } catch { if (acik === o) acik = null; if (onceki?.topla) eveDon(onceki); return false; }
   if (acik !== o) return false;
-  const { K, T, S, O } = m, konu = K.KONULAR[konuKimligi];
-  o.T = T;
+  const { K, T, S, O, G } = m, konu = K.KONULAR[konuKimligi];
+  o.T = T; o.G = G;
   const bugun = S.anahtar(), rota = location.hash.slice(2).split('?')[0] || 'bugun';
   const gun = ['bugun', 'ogunler'].includes(rota) ? O.ortak.gun : bugun; // bu iki ekran seçili günü gösterir
   o.soru = konu.soru(S.store.get(), bugun, gun);
@@ -213,8 +216,10 @@ export async function mebranAnlat(konuKimligi, kartOgesi) {
   if (o.topla) {
     T.suzmeDur();
     const k = T.konumu(); T.bak(Math.sign(yer.x - k.x) * 5, Math.sign(yer.y - k.y) * 4);
-    const yol = ucur(T, yer);
-    await Promise.race([yol, bekle(yolSuresi(k, yer) - 90)]); // balon top konarken açılır
+    const dort = (e) => { if (!e) return null; const { left: l, top: t, right: r, bottom: b } = kutu(e); return { l, t, r, b }; };
+    const plan = G.gelisKur(ortam(T, yer, { kart: dort(o.kart), sayi: dort(sayisi(o.kart)), yon: o.kok.dataset.yon }));
+    const yol = oyna(T, plan, yer);
+    await Promise.race([yol, bekle((plan?.ms ?? yolSuresi(k, yer)) * (plan?.balon ?? G.BALON_AN))]); // balon top konarken açılır, bilgi gecikmez
     if (acik !== o) return false;
     goster(o);
     await yol;

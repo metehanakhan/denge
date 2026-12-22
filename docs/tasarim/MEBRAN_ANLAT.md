@@ -6,7 +6,8 @@ Mebran versin gerekirse." **ONAY BEKLİYOR** (görüntüler: `onay/mebran-anlat/
 ## Akış
 
 1. Karttaki küçük yüze (`anlatDugmesi`) dokunulur. Kart ekranda değilse sayfa önce yumuşakça kayar.
-2. Top köşesinden (ya da o an bulunduğu yerden) tek bir yayla kartın kenarına gelir, 500–700 ms. Karta bakar, göz kırpar.
+2. Top köşesinden (ya da o an bulunduğu yerden) yedi gelişten rastgele biriyle kartın kenarına gelir, en çok 950 ms
+   (§Geliş biçimleri). Karta bakar, göz kırpar.
 3. Yanında balon açılır: kişinin verisiyle bir ila üç kısa cümle, altında "Devamını sor" ve "Tamam".
 4. "Devamını sor" sohbeti konunun sorusuyla açar; top bulunduğu yerden sohbete geçer. "Tamam", dışarı dokunma, geri
    tuşu, Esc, ekran değişimi, kartın 56 px'ten çok kayması ya da üstüne sayfa açılması topu köşesine döndürür.
@@ -19,6 +20,32 @@ sayısıdır (`[data-anlat-sayi]`, yoksa bilinen sayı blokları): balon sayın�
 
 Erişilebilirlik: balon `role="group"`, metin `aria-live="polite"`. Odak balona kendiliğinden gitmez; Tab düğmeden balona
 geçer, Esc kapatır, odak düğmeye döner.
+
+## Geliş biçimleri (`js/mebraGelis.js`)
+
+Kullanıcı isteği (22 Aralık): "geliş animasyonunda farklı gelsin birkaç, hep aynı şekilde olmasın, örneğin 7 tane vardır."
+
+| Kimlik | Geliş | Süre (ms) | Elenir |
+|---|---|---|---|
+| `yay` | Köşeyi dolanan geniş yay | 560–900 (uzaklığa göre) | elenmez |
+| `zipla` | İki ya da üç alçalan sekme; basınca hafif ezilir, gölge yerde kalır | 920 | çok yakın ya da yukarıda yer yok |
+| `yuvarlan` | Kartın kenar çizgisine iner, bir tam tur yuvarlanır; yüz ve desen döner, ışık ve gölge sabit | 930 | yanda yuvarlanacak yer yok |
+| `sekiz` | Yolun ortasında küçük bir sekiz | 950 | çok yakın ya da sekiz ekrana sığmıyor |
+| `kenar` | Kartın altından arkasına girer, kenarından başını uzatıp bakar, çıkar | 930 | kart köşenin hizasına iniyor ya da balon kartın kenarında değil |
+| `suzul` | Yükselir, yaprak gibi salınarak iner | 950 | yukarıda boşluk yok ya da tepe çok uzak |
+| `belir` | Yerinde küçülüp kaybolur, kartın yanında büyüyerek belirir | 760 | elenmez |
+
+- Dönüş üç biçim: yay (420–560 ms), iki alçak sekme (580), süzülüp konma (580). Aynısı art arda gelmez.
+- Seçici `gelisSec(uygun, sonlar, rnd)` saftır: son üç geliş çıkar, kalanlardan eşit olasılıkla biri. Geçmiş bellekte
+  tutulur, uygulama yeniden açılınca sıfırlanır.
+- Ekrandan taşan ya da kartın sayısını 130 ms'den uzun örten geliş elenir. Ezilme: en ile boyun farkı en çok %8.
+- Balon gelişin %80'inde açılmaya başlar (sekiz %88, süzülme %86: yolları daha geç biter).
+- Yolda kapanırsa ya da yeni düğmeye basılırsa top olduğu yerde kesilir (`kes()`), dönüş ya da yeni geliş oradan başlar.
+  Kartın arkasındayken kesilirse yolda yumuşakça görünür.
+- Yalnız transform ve opacity canlanır; kartın arkasından gelişte kesim çizgisi durağan bir `clip-path`'tir.
+- Hareket azaltmada uçuş yok, sade açılış kalır.
+
+Kare kare denetim: `node tools/mebran-gelis-cekim.mjs denetim <klasör> 412 sol` (yer: sol, sag, ust; en: 360, 412).
 
 ## Kullanım
 

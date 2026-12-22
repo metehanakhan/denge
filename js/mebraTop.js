@@ -85,7 +85,7 @@ function ucus(kf, son, ms) {
 }
 export function git(hedefler, ms, easing = EGRI.ucus) {
   const son = hedefler.at(-1);
-  const kf = [{ transform: `translate(${konum.x}px, ${konum.y}px) scale(${konum.s})` }, ...hedefler.map((h) => ({ transform: `translate(${h.x}px, ${h.y}px) scale(${h.s})`, ...(h.o != null ? { offset: h.o } : {}), easing: h.e || easing }))];
+  const kf = [{ transform: `translate(${konum.x}px, ${konum.y}px) scale(${konum.s})` }, ...hedefler.map((h) => ({ transform: `translate(${h.x}px, ${h.y}px) scale(${h.s})`, ...(h.op != null ? { opacity: h.op } : {}), ...(h.o != null ? { offset: h.o } : {}), easing: h.e || easing }))];
   return ucus(kf, son, ms).then(() => {});
 }
 // 118/hareket uçuşu: git gibi, ama her durağın eğrisi o durağa VARIŞ parçasına uygulanır (yay eğrisi gerçekten oturur)
@@ -163,6 +163,35 @@ function hareket(ms, liste, easing = YUMUSAK) {
   const e = (l) => l.map((x) => ({ easing, ...x }));
   golge.animate(e(k.golge), s); yuzKat?.animate(e(k.yuz), s);
   return oyun.animate(e(k.govde), s);
+}
+// ---------- Karta geliş ve dönüş (planı js/mebraGelis.js kurar, js/mebraAnlat.js çağırır) ----------
+// Yol topun kendisinde, sıçrama ve esneme gövdede, dönüş yüzde ve renk deseninde oynar. Desenin kendi CSS dönüşü sürer,
+// tam tur onun üstüne eklenir (composite: add); eklenemeyen eski WebView'da yalnız yüz döner.
+export function gel(plan) {
+  if (azalt() || !top) { const k = (plan.perde?.at(-1).yol || plan.yol).at(-1); yerlestir(k.x, k.y, k.s); return Promise.resolve(); }
+  if (plan.perde) return perdeli(plan.perde);
+  if (plan.govde) hareket(plan.ms, plan.govde, 'linear');
+  if (plan.desen && 'composite' in (globalThis.KeyframeEffect?.prototype || {})) top.querySelectorAll('.mb-plazma').forEach((e) => e.animate(plan.desen.map((r) => ({ transform: `rotate(${f2(r)}deg)` })), { duration: plan.ms, composite: 'add' }));
+  return git(plan.yol, plan.ms, 'linear');
+}
+// Kartın arkasından: top yerinde dururken iç katman (kap) gider; topa konan kesim çizgisi böylece ekranda sabit kalır ve
+// kartın kenarına oturur. Evre bitince top varılan yere konur. Kesilirse kes() ikisini birleştirir.
+let perde = null; // { kenar, yon }
+const perdeKaldir = () => { perde = null; if (top) top.style.clipPath = ''; };
+async function perdeli(evreler) {
+  const n = nesil;
+  for (const e of evreler) {
+    const k = { ...konum }, y = BOY / 2 + (e.kenar - k.y - BOY / 2) / k.s, UZ = 3000;
+    perde = { kenar: e.kenar, yon: e.yon };
+    top.style.clipPath = e.yon === 'alt' ? `inset(${f2(y)}px -${UZ}px -${UZ}px -${UZ}px)` : `inset(-${UZ}px -${UZ}px ${f2(BOY - y)}px -${UZ}px)`;
+    if (e.govde) hareket(e.ms, e.govde, 'linear');
+    const a = kap.animate([{ transform: 'translate(0px, 0px) scale(1)' }, ...e.yol.map((h) => ({ transform: `translate(${f2((h.x - k.x) / k.s)}px, ${f2((h.y - k.y) / k.s)}px) scale(${(h.s / k.s).toFixed(4)})`, offset: h.o }))], { duration: e.ms, fill: 'forwards' });
+    await bitis(a);
+    if (n !== nesil) return;
+    const son = e.yol.at(-1);
+    yerlestir(son.x, son.y, son.s); a.cancel();
+  }
+  perdeKaldir();
 }
 // Eğriyi örnekleyerek kurar; zarf hareketi sıfır hızla başlatıp bitirir (sıçrama yok)
 const zarf = (t, k = 0.22) => { const u = Math.min(1, t / k, (1 - t) / k); return u * u * (3 - 2 * u); };
@@ -457,8 +486,12 @@ function gorselKonum() {
   try {
     const t = getComputedStyle(top).transform;
     if (!t || t === 'none' || typeof DOMMatrixReadOnly !== 'function') return null;
-    const m = new DOMMatrixReadOnly(t);
-    return { x: m.m41, y: m.m42, s: Math.hypot(m.a, m.b) || 1 };
+    const m = new DOMMatrixReadOnly(t), g = { x: m.m41, y: m.m42, s: Math.hypot(m.a, m.b) || 1, op: Number(getComputedStyle(top).opacity) };
+    if (!perde) return g;
+    // Kartın arkasından gelirken yer değiştiren iç katmandır; kenarın arkasında kalan pay kadar saydam sayılır
+    const v = getComputedStyle(kap).transform, i = new DOMMatrixReadOnly(v === 'none' ? undefined : v), s = g.s * (Math.hypot(i.a, i.b) || 1), r = (BOY / 2) * s;
+    const p = { x: g.x + g.s * i.m41, y: g.y + g.s * i.m42, s }, acik = ((p.y + BOY / 2 - perde.kenar) * (perde.yon === 'alt' ? 1 : -1) + r) / (2 * r);
+    return { ...p, op: Math.min(1, Math.max(0, acik)) };
   } catch { return null; }
 }
 // Bütün zincirleri keser: kuşak artar, top ekranda durduğu yerde sabitlenir, animasyonları ve sürükleme biter
@@ -467,8 +500,10 @@ export function kes() {
   if (!top) return;
   const g = gorselKonum();
   top.getAnimations?.().forEach((a) => a.cancel());
-  oyunDurdur(); suzmeDur();
+  oyunDurdur(); suzmeDur(); perdeKaldir();
   if (g && Number.isFinite(g.x) && Number.isFinite(g.y)) yerlestir(g.x, g.y, g.s);
+  // Kaybolurken ya da kartın arkasındayken kesildiyse birden belirmez, yolda yumuşakça görünür
+  if (g?.op < 0.97 && !azalt()) kap?.animate?.([{ opacity: g.op }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   if (basis) { clearTimeout(basis.zaman); basis = null; }
   if (surukKare) { cancelAnimationFrame(surukKare); surukKare = 0; }
   top.classList.remove('tutuldu');
