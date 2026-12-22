@@ -846,7 +846,7 @@ kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya 
 | Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |
 
 ## Tarif görselleri (22 Aralık 2026)
-`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (64 tarif) yeni indirilmiş görsel değil. Uygulamada zaten bulunan, kaynağı ve
+`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (66 tarif) yeni indirilmiş görsel değil. Uygulamada zaten bulunan, kaynağı ve
 fotoğrafçısı yukarıda yazılı zeminsiz malzeme ve tabak fotoğraflarından (`img/yemek/`) `tools/tarif-vitrin.py` ile kurulmuş kümelerdir: yemeğin
 kendi fotoğrafı değildir, ekranda "malzemeleri" ya da "temsilî" yazar. Ambalaj, marka ya da market fotoğrafı yoktur; CC BY-SA fotoğraf kullanılmadı.
 Hangi tarifte hangi fotoğrafların olduğu: `js/yemekGorsel.js` `TARIF_VITRIN` (dosya adı → yukarıdaki kayıt).

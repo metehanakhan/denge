@@ -115,8 +115,13 @@ test('her tarifin görseli ayrı: iki tarif aynı fotoğrafı ya da aynı vitrin
     for (const n of v) { const g = Y.YEMEK_GORSELLERI[n]; assert.ok(g && !g.eksik, `${id}: ${n}`); assert.ok(!/BY-SA/.test(g.lisans || ''), `${id}: ${n} paylaşımlı lisans`); }
     for (const a of ['', 'k/']) assert.ok(existsSync(new URL(`../img/tarif/${a}${id}.webp`, import.meta.url)), id);
   }
+  // Pişmiş tabak dışında her nesne tarifin malzemesi (çökelek lorla, ayran yoğurtla gösterilir)
+  const ESLIK = { 'cokelekli-biber': ['lor-peyniri'], 'yan-ayran': ['yogurt-tam-yagli'] };
+  for (const t of T.tarifler()) for (const n of Y.TARIF_VITRIN[t.id] || []) {
+    assert.ok(Y.TABAKTA.has(n) || ESLIK[t.id]?.includes(n) || t.malzemeler.some((x) => x.fid === n || Y.YEMEK_GORSELLERI[x.fid]?.dosya === n), `${t.id}: ${n} malzemesi değil`);
+  }
   // Süzme yoğurt da yoğurttur: tek bilinçli ortaklık
-  for (const [id, t] of Object.entries(Y.TARIF_GORSELLERI)) if (id !== 'yan-suzme') { assert.ok(!foto.has(t.foto), `${id} ile ${foto.get(t.foto)} aynı fotoğraf`); foto.set(t.foto, id); }
+  for (const [id, t] of Object.entries(Y.TARIF_GORSELLERI)) if (id !== 'yan-suzme') { const [f] = Y.gorselParcalari({ tarif: id }); assert.ok(!foto.has(f), `${id} ile ${foto.get(f)} aynı fotoğraf`); foto.set(f, id); }
   // Baş nesne en çok iki tarifte ve ikisinin yanındakiler farklı
   const bas = {};
   for (const [id, [b]] of Object.entries(Y.TARIF_VITRIN)) (bas[b] ??= []).push(id);

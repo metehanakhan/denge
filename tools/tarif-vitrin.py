@@ -42,9 +42,9 @@ DUZEN = {
     'T2l': 'yogurtlu-havuc etli-nohut-hafif karnabahar-nohut kiymali-kapuska kefir-badem kabak-tatlisi-az-sekerli muzlu-sut-ev cevizli-hurma firin-nohut-cerez yan-sogus',
     'T2r': 'nohutlu-ispanak kiymali-patates-hafif leblebi-mandalina humus-havuc yumurta-salatalik elma-fistik cilekli-chia yan-ayran',
     'T3a': 'sahur-tabagi protein-omlet zeytinli-vegan-tabak klasik-hafif somonlu-bulgur hindi-sote mezgit-patates mercimekli-bulgur-pilavi firin-elma',
-    'T3l': 'patatesli-yumurta-hafif sebzeli-makarna-tb suzme-cevizli izmir-kofte-firin fistikli-muzlu-yulaf tahinli-muzlu-ekmek ton-sandvic avokadolu-yumurta lorlu-tabak firin-karniyarik tabule-ev',
+    'T3l': 'bulgur-pilavi patatesli-yumurta-hafif sebzeli-makarna-tb suzme-cevizli izmir-kofte-firin fistikli-muzlu-yulaf tahinli-muzlu-ekmek ton-sandvic avokadolu-yumurta lorlu-tabak firin-karniyarik tabule-ev',
     'T3r': 'lahana-salatasi-limonlu nohutlu-patlican elmali-yogurt kozlenmis-patlican-salatasi gece-yulafi-elma humuslu-tost muzlu-yulaf-pankek yumurtali-durum firin-somon lorlu-ispanakli-makarna',
-    'T4': 'firin-mevsim-sebze',
+    'T4': 'firin-mevsim-sebze etli-turlu',
 }
 # Dolu alanı az, ince nesneler büyütülür
 KAT = {'havuc': 1.25, 'dereotu': 1.15, 'maydanoz': 1.1, 'domates': 1.0, 'makarna-cig': 1.1, 'sut-tam-yagli': 1.05, 'yesil-biber': 1.05, 'pekmez': 1.05,

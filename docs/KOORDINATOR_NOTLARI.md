@@ -20,7 +20,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
   - 68 yeni adımlı tarif (js/tariflerEk.js), 39 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 9 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
   - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.
   - Menü satırı tarifine gider; menü haftanın gününe konur; tarif ve menü tek alışveriş listesine eklenir (js/menuEkran.js, js/haftalikEkran.js).
-  - 64 tarife ambalajsız kurulu görsel (tools/tarif-vitrin.py; "malzemeleri" ya da "temsilî" etiketi); görselsiz hafif tarif 1 (semizotu).
+  - 66 tarife ambalajsız kurulu görsel (tools/tarif-vitrin.py; "malzemeleri" ya da "temsilî" etiketi); görselsiz hafif tarif 1 (semizotu).
   - Kullanıcı geri bildirimi (22 Aralık 15.34): "her resim birbirinden farklı olmalı", "yazıda ne yazıyorsa resmi onunla ilişkili olmalı". Hiçbir iki tarif aynı görseli göstermiyor; menü kartında ve sayfasında üç tabağın altında öğünü ve fotoğraftaki yemeğin adı; yemek ekle şeridinde ad ile görsel aynı iki kalem ve baş yemekler ayrı. Testler: tests/menu-baglanti.test.mjs son üç test. Fotoğrafı bulunamayan "Zeytinyağlı kereviz" tarifi çıkarıldı.
   - Özet görüntüler: docs/tasarim/onay/menu-tarif/*.jpg; tamamı (360 ve 412 px, iki tema) cekim/menu-tarif dalında. Testler: tarif-genisletme, menu-baglanti.
 - **KOORDİNATÖR TEFTİŞİ: on/1.15.0 f51c256, temiz kopya (6 Aralık 17:15).**
