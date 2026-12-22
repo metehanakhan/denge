@@ -234,7 +234,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
   // iPhone takvim hatırlatması (js/takvimHatirlat.js): Takvim yalnız gerçek adresten gelen .ics dosyasını açar. Dosyayı sunucu
-  // değil burası üretir; içerik adresin # öncesindeki sorgusunda, ağa hiç çıkmaz.
+  // değil burası üretir; içerik adresin sorgusunda, ağa hiç çıkmaz.
   if (url.pathname.endsWith('/kiloa-hatirlatma.ics')) {
     e.respondWith(new Response(url.searchParams.get('v') || '', { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="kiloa-hatirlatma.ics"' } }));
     return;

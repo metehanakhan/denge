@@ -102,3 +102,12 @@ test('iPhone dosyaları internetsiz listesinde', () => {
   const sw = oku('sw.js');
   for (const f of ['css/iphone.css', 'js/iphone.js', 'js/barkodOku.js', 'js/iphoneSaglik.js', 'js/takvimHatirlat.js']) { assert.ok(existsSync(new URL('../' + f, import.meta.url))); assert.ok(sw.includes(`'./${f}'`), f); }
 });
+test('takvim dosyasını servis çalışanı üretir: ağa istek gitmez, içerik aynen döner', async () => {
+  const dinle = {}, ics = T.icsUret({ tarti: '08:00', aksam: '20:30' }, { bugun: '2026-12-22' });
+  const f = new Function('self', 'location', 'caches', 'fetch', oku('sw.js') + '\nreturn 1;');
+  f({ addEventListener: (ad, x) => { dinle[ad] = x; }, clients: {}, skipWaiting() {} }, { origin: 'https://ornek.test' }, {}, () => { throw new Error('ağa istek gitti'); });
+  let yanit = null;
+  dinle.fetch({ request: { url: `https://ornek.test/denge/kiloa-hatirlatma.ics?v=${encodeURIComponent(ics)}`, method: 'GET' }, respondWith: (r) => { yanit = r; } });
+  assert.equal((await yanit).headers.get('content-type'), 'text/calendar; charset=utf-8');
+  assert.equal(await (await yanit).text(), ics);
+});
