@@ -103,36 +103,28 @@ test('adında söz veren menü sözünü tutar: glutensiz, sütsüz, etsiz, bitk
   for (const x of M.MENU_SUZGEC) assert.ok(M.menuListesi({ tarih: '2026-12-22', suzgec: [x.id], tercih: A.tercihTemizle({}) }).length >= 5, x.id);
 });
 
-test('her tarifin görseli ayrı: iki tarif aynı fotoğrafı ya da aynı vitrini göstermez; vitrindeki her nesne tarifin içinden', async () => {
-  const { existsSync } = await import('node:fs');
+test('her tarifin görseli ayrı ve yemeğin kendisi: pişen yemekte çiğ malzeme kolajı yok, boş kapak yok', async () => {
+  const { existsSync, readFileSync } = await import('node:fs');
   const Y = await import('../js/yemekGorsel.js');
-  const foto = new Map(), vitrin = new Map();
-  for (const [id, v] of Object.entries(Y.TARIF_VITRIN)) {
-    assert.ok(!Y.TARIF_GORSELLERI[id], `${id}: iki yerde`);
-    const imza = v.join();
-    assert.ok(!vitrin.has(imza), `${id} ile ${vitrin.get(imza)} aynı`); vitrin.set(imza, id);
-    assert.equal(new Set(v).size, v.length, id);
-    for (const n of v) { const g = Y.YEMEK_GORSELLERI[n]; assert.ok(g && !g.eksik, `${id}: ${n}`); assert.ok(!/BY-SA/.test(g.lisans || ''), `${id}: ${n} paylaşımlı lisans`); }
-    for (const a of ['', 'k/']) assert.ok(existsSync(new URL(`../img/tarif/${a}${id}.webp`, import.meta.url)), id);
-  }
-  // Pişmiş tabak dışında her nesne tarifin malzemesi (çökelek lorla, ayran yoğurtla gösterilir)
-  const ESLIK = { 'cokelekli-biber': ['lor-peyniri'], 'yan-ayran': ['yogurt-tam-yagli'] };
-  for (const t of T.tarifler()) for (const n of Y.TARIF_VITRIN[t.id] || []) {
-    assert.ok(Y.TABAKTA.has(n) || ESLIK[t.id]?.includes(n) || t.malzemeler.some((x) => x.fid === n || Y.YEMEK_GORSELLERI[x.fid]?.dosya === n), `${t.id}: ${n} malzemesi değil`);
-  }
-  // Süzme yoğurt da yoğurttur: tek bilinçli ortaklık
-  for (const [id, t] of Object.entries(Y.TARIF_GORSELLERI)) if (id !== 'yan-suzme') { const [f] = Y.gorselParcalari({ tarif: id }); assert.ok(!foto.has(f), `${id} ile ${foto.get(f)} aynı fotoğraf`); foto.set(f, id); }
-  // Baş fotoğraf hiçbir iki tarifte ortak değil; pişmiş bir tabak da yan nesne olarak yinelenmez (yan-* satırları yalın besindir,
-  // malzemenin kendisini gösterir; somon ve leblebi iki tarifte gerçekten var)
-  const bas = {}, tabak = {};
+  const kok = (y) => new URL(`../${y}`, import.meta.url);
+  // Yan yana yiyecek yalnız çiğ yenen atıştırmalıkta kalır
+  assert.deepEqual(Object.keys(Y.TARIF_VITRIN).sort(), ['cevizli-hurma', 'elma-fistik', 'kefir-badem', 'leblebi-mandalina', 'muzlu-sut-ev', 'yan-ayran']);
+  const kaynak = JSON.parse(readFileSync(kok('tools/tarif-tabak-kaynak.json'), 'utf8'));
+  assert.deepEqual(Object.keys(kaynak).sort(), Object.keys(Y.TARIF_TABAK).sort());
+  const kareler = [...Object.entries(kaynak), ...Object.entries(Y.TARIF_VITRIN)];
+  for (const [id, v] of kareler) for (const n of v) { const g = Y.YEMEK_GORSELLERI[n]; assert.ok(g && !g.eksik, `${id}: ${n}`); assert.ok(!/BY-SA/.test(g.lisans || ''), `${id}: ${n} paylaşımlı lisans`); }
+  const ids = new Set(T.tarifler().map((t) => t.id)), yol = new Map(), bas = new Map();
+  for (const m of [Y.TARIF_TABAK, Y.TARIF_VITRIN, Y.TARIF_GORSELLERI]) for (const id of Object.keys(m)) assert.ok(ids.has(id), id);
   for (const t of T.tarifler()) {
-    if (t.id.startsWith('yan-') || t.id === 'yogurt-kase') continue;
-    const p = Y.gorselParcalari({ tarif: t.id });
-    if (p[0]) (bas[p[0]] ??= []).push(t.id);
-    for (const n of p) if (Y.TABAKTA.has(n) || p.length === 1) (tabak[n] ??= []).push(t.id);
+    assert.equal([Y.TARIF_TABAK, Y.TARIF_VITRIN, Y.TARIF_GORSELLERI].filter((m) => m[t.id]).length, 1, `${t.id}: tek yerde`);
+    const g = Y.tarifGorseli(t.id), [p] = Y.gorselParcalari({ tarif: t.id });
+    for (const y of [g.kapak, g.kucuk]) assert.ok(existsSync(kok(y)), y);
+    if (Y.TARIF_TABAK[t.id]) assert.ok(g.temsili && !g.vitrin && /temsilî/.test(g.alt), t.id);
+    if (t.id === 'yan-suzme') continue; // süzme yoğurt da yoğurttur: tek bilinçli ortaklık
+    assert.ok(!yol.has(g.kapak), `${t.id} ile ${yol.get(g.kapak)} aynı görsel`); yol.set(g.kapak, t.id);
+    if (t.id.startsWith('yan-')) continue; // yalın besin (mandalina, ayran) malzemenin kendisini gösterir
+    assert.ok(!bas.has(p), `${t.id} ile ${bas.get(p)} aynı baş fotoğraf`); bas.set(p, t.id);
   }
-  for (const [b, l] of Object.entries(bas)) assert.equal(l.length, 1, `${b}: ${l}`);
-  for (const [b, l] of Object.entries(tabak)) assert.ok(l.length === 1 || ['somon-izgara', 'leblebi'].includes(b), `${b}: ${l}`);
 });
 
 test('günün üç tabağı ayırt edilir: 55 menünün hepsinde kahvaltı, öğle ve akşam farklı görsel; yazılan ad fotoğraftaki yemek', async () => {

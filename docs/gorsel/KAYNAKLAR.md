@@ -845,12 +845,11 @@ kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya 
 | Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |
 
 ## Tarif görselleri (22 Aralık 2026)
-`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (70 tarif) yeni indirilmiş görsel değil. Uygulamada zaten bulunan, kaynağı ve
-fotoğrafçısı yukarıda yazılı zeminsiz malzeme ve tabak fotoğraflarından (`img/yemek/`) `tools/tarif-vitrin.py` ile kurulmuş kümelerdir: yemeğin
-kendi fotoğrafı değildir, ekranda "malzemeleri" ya da "temsilî" yazar. Ambalaj, marka ya da market fotoğrafı yoktur; CC BY-SA fotoğraf kullanılmadı.
-Hangi tarifte hangi fotoğrafların olduğu: `js/yemekGorsel.js` `TARIF_VITRIN` (dosya adı → yukarıdaki kayıt).
+`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (72 tarif) yeni indirilmiş görsel değildir; ambalaj, marka ya da market fotoğrafı yoktur, CC BY-SA fotoğraf kullanılmadı.
+
+- 66 pişmiş yemek (`TARIF_TABAK`): yemeğin kendisi tabakta. Tabağı `tools/tarif-tabak.py` çizer; içindekiler uygulamada zaten bulunan, kaynağı ve fotoğrafçısı yukarıda yazılı yemek fotoğraflarından (`img/yemek/`) kesilen parçalardır. Yemeğin gerçek fotoğrafı değildir, ekranda "temsilî" yazar. Hangi tabakta hangi kare var: `tools/tarif-tabak-kaynak.json`. Aynı yemeğin katalog kaydı da bu tabağı gösterir (`YEMEK_GORSELLERI`'nde `tarif:`).
+- 6 çiğ yenen atıştırmalık (`TARIF_VITRIN`): yiyeceğin kendisi yan yana, `tools/tarif-vitrin.py`; ekranda "malzemeleri" yazar.
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Özgün boyut | Not |
 |---|---|---|---|---|---|---|
 | `img/yemek/elma-fistik-ezmesi.webp` | Elma dilimleri ve fıstık ezmesi (`elma-fistik-ezmesi`) | https://www.pexels.com/photo/red-and-orange-apple-fruit-102104/ ve https://www.pexels.com/photo/jar-with-peanut-butter-on-table-5149342/ | mali maeder ve ROMAN ODINTSOV | Pexels License | küme | `img/tarif/elma-fistik.webp` ile aynı |
-| `img/yemek/humus-havuc-tabagi.webp` | Humus ve havuç tabağı (`humus-havuc-tabagi`) | https://www.pexels.com/photo/creamy-hummus-with-chickpeas-and-crackers-30312756/ ve https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Ruken Kobatan ve Dziana Hasanbekava | Pexels License | küme | `img/tarif/humus-havuc.webp` ile aynı |

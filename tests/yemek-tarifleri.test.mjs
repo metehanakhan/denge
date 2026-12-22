@@ -99,7 +99,7 @@ test('fotoğraf: her tarifli pilot yemeğin kapağı ve küçüğü var, boyut s
 });
 
 test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğrafçı ve lisansla', () => {
-  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya)) {
+  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif)) {
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
@@ -125,7 +125,7 @@ test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etike
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
   const urun = JSON.parse(readFileSync(join(KOK, 'tools', 'urun-ayar.json'), 'utf8')).urunler.map((u) => u.id);
-  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].kume).sort());
+  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif && !YEMEK_GORSELLERI[i].kume).sort());
   for (const id of urun) assert.ok(YEMEK_GORSELLERI[id].urun, id + ': ürün seti kaydı urun: true');
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/images\.unsplash\.com\/photo-[0-9a-f-]+$|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });
@@ -171,16 +171,16 @@ test('G2b-c: ölçeklenen ev ölçüsü gram karşılığına ±%15 (1, 2 ve tam
 
 test('hafif tarif kapakları: anahtar gerçek bir tarif, fotoğraf dosyası var', async () => {
   const { tarifler } = await import('../js/tarifler.js');
-  const { TARIF_GORSELLERI, TARIF_VITRIN, tarifGorseli, GORSEL_BEKLEYEN_TARIF } = await import('../js/yemekGorsel.js');
+  const { TARIF_GORSELLERI, TARIF_VITRIN, TARIF_TABAK, tarifGorseli, GORSEL_BEKLEYEN_TARIF } = await import('../js/yemekGorsel.js');
   const ids = new Set(tarifler().map((t) => t.id));
-  for (const id of [...Object.keys(TARIF_GORSELLERI), ...Object.keys(TARIF_VITRIN)]) {
+  for (const id of [...Object.keys(TARIF_GORSELLERI), ...Object.keys(TARIF_VITRIN), ...Object.keys(TARIF_TABAK)]) {
     assert.ok(ids.has(id), 'tarif yok: ' + id);
     const g = tarifGorseli(id);
     assert.ok(g && existsSync(join(KOK, g.kapak)) && existsSync(join(KOK, g.kucuk)), 'kapak yok: ' + id);
   }
   // Her hafif tarifin kapağı olmalı: eşlemesi unutulan tarif listede boş tabak çizimiyle çıkıyordu (7 Aralık, 51 tarif)
   // 1.20.1: adla uyan görseli olmayan tarif bilerek görselsiz (uyumsuz görsel yerine tabak çizimi)
-  const bos = [...ids].filter((id) => !TARIF_GORSELLERI[id] && !TARIF_VITRIN[id] && !GORSEL_BEKLEYEN_TARIF.has(id));
+  const bos = [...ids].filter((id) => !TARIF_GORSELLERI[id] && !TARIF_VITRIN[id] && !TARIF_TABAK[id] && !GORSEL_BEKLEYEN_TARIF.has(id));
   assert.deepEqual(bos, [], 'fotoğrafı eşlenmemiş tarif: ' + bos.join(', '));
 });
 

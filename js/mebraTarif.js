@@ -148,28 +148,7 @@ const TEMSILI = {
 // yoksa ya da görsel adla çelişiyorsa yukarıdaki yollardan gelen görsel kullanılmaz. Değer: adla birebir uyan görsel,
 // null: görsel yok (renkli harf kutusu).
 const GORSEL_DUZELT = {
-  'h:cilbir-hafif': 'cilbir',
-  'h:cilekli-kefir': null,
-  'h:elmali-yogurt': null,
-  'h:firin-somon': null,
-  'h:humus-havuc': null,
-  'h:ispanakli-yumurta': 'ispanakli-yumurta',
-  'h:kabak-tatlisi-az-sekerli': null,
-  'h:karnabahar-nohut': null,
-  'h:kefir-badem': null,
-  'h:leblebi-mandalina': null,
-  'h:peynirli-ekmek': 'tarif-peynirli-ekmek',
-  'h:sebzeli-omlet': null,
-  'h:semizotu': null,
-  'h:suzme-cevizli': null,
-  'h:suzme-kase': 'tarif-suzme-kase',
-  'h:tavuk-sote': null,
-  'h:tavuklu-bulgur': null,
-  'h:yulaf-lapasi': 'yulaf-muzlu-cevizli',
-  'h:yumurta-salatalik': null,
-  'h:yumurtali-durum': null,
   'y:pide-kasarli': null,
-  'y:semizotu-salatasi': null,
   'y:simit-tost': null,
   'y:zeytinyagli-kabak': null,
 };
@@ -181,6 +160,7 @@ export function kucukGorseller() { return [...new Set(tarifListesi().map((x) => 
 export function tarifGorsel(k) {
   if (gorselCache.has(k)) return gorselCache.get(k);
   const [kaynak, id] = String(k || '').split(/:(.*)/s);
+  if (kaynak === 'h' && tarifGorseli(id)) { const { kucuk, kapak, temsili } = tarifGorseli(id); gorselCache.set(k, { kucuk, kapak, temsili: !!temsili }); return gorselCache.get(k); } // tarif sayfasıyla aynı kapak
   if (k in GORSEL_DUZELT) {
     const d = GORSEL_DUZELT[k] && gorselVar(GORSEL_DUZELT[k]);
     const r = d ? { kucuk: d.kucuk, kapak: d.kapak || d.kucuk, temsili: false } : null;
@@ -191,7 +171,6 @@ export function tarifGorsel(k) {
   if (!g && kaynak === 'h') {
     g = gorselVar(HAFIF_TERS[id]) || gorselVar(TEMSILI[id]);
     if (!g) { const t = tarifBul(id); const es = t && tarifEsle(sadelestir(parantezsiz(t.ad))); if (es?.startsWith('y:')) g = gorselVar(es.slice(2)); }
-    if (!g) { const tg = tarifGorseli(id); if (tg?.kucuk) g = tg; } // tarif ekranının kapağı (TARIF_GORSELLERI)
   }
   if (!g && kaynak === 'y') g = gorselVar(TEMSILI[id]);
   const r = g ? { kucuk: g.kucuk, kapak: g.kapak || g.kucuk, temsili: !!g.temsili || g !== gorselVar(id) } : null;

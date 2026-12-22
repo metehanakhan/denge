@@ -3,12 +3,12 @@
 
 Fotoğrafı bulunmayan tarifin görseli çiğ malzeme kolajı değil, tabaktaki yemek olsun: tabak burada çizilir (profilinden
 ışıklandırma), içindekiler uygulamada zaten bulunan lisanslı pişmiş yemek fotoğraflarından kesilen parçalardır. CC BY-SA
-fotoğraf kullanılmaz. Hangi tarifte hangi fotoğraf: her yemeğin kullandığı kaynaklar js/yemekGorsel.js TARIF_TABAK'ta.
+fotoğraf kullanılmaz. Yemeğin tanımı tools/tarif-tabak-yemekler.py'de, ekrandaki açıklaması js/yemekGorsel.js TARIF_TABAK'ta;
+hangi tabakta hangi kaynak kare var: tools/tarif-tabak-kaynak.json (bu betik yazar, test CC BY-SA olmadığına bakar).
 Çıktı: img/tarif/<id>.webp (800 px) ve img/tarif/k/<id>.webp (340 px), saydam.
 Kullanım: python3 tools/tarif-tabak.py [id ...]   (gerekli: numpy, pillow, opencv-python-headless)
 """
 import functools
-import importlib.util
 import json
 import math
 import os
@@ -27,8 +27,16 @@ M = W / 2
 
 
 # ---------- kaynak parçaları ----------
-@functools.lru_cache(maxsize=80)
+KULLANILAN = set()
+
+
 def kaynak(ad):
+    KULLANILAN.add(ad)
+    return _kaynak(ad)
+
+
+@functools.lru_cache(maxsize=80)
+def _kaynak(ad):
     return np.asarray(Image.open(os.path.join(KAYNAK, ad + '.webp')).convert('RGBA').resize((W, W), Image.LANCZOS))
 
 
@@ -169,6 +177,28 @@ def tabak(tur='beyaz', r=452):
 
 
 # ---------- kurulum ----------
+def yama(d, B, rs):
+    """Küçük dokuyu ayna izi bırakmadan B x B alana yayar: rastgele çevrilmiş yumuşak kenarlı yamalar."""
+    h, w = d.shape[:2]
+    n = min(int(min(h, w) * .82), B)
+    yy, xx = np.mgrid[0:n, 0:n] - n / 2
+    t = np.arctan2(yy, xx)
+    yer = [(i, j) for i in np.arange(-n * .2, B + n * .3, n * .46) for j in np.arange(-n * .2, B + n * .3, n * .46)]
+    rs.shuffle(yer)
+    c = np.zeros((B + 2 * n, B + 2 * n, 3), np.float32)
+    c[:] = d.reshape(-1, 3).mean(0)
+    for i, j in yer:
+        y, x = int(rs.integers(h - n + 1)), int(rs.integers(w - n + 1))
+        q = np.rot90(d[y:y + n, x:x + n], int(rs.integers(4)))
+        q = q[:, ::-1] if rs.integers(2) else q
+        f = rs.uniform(0, 6.28, 3)
+        k = n * .44 * (1 + .06 * np.sin(4 * t + f[0]) + .05 * np.sin(9 * t + f[1]) + .03 * np.sin(17 * t + f[2]))
+        m = np.clip((k - np.hypot(yy, xx)) / 9, 0, 1)[..., None]
+        a, b = int(i + n / 2 + rs.uniform(-8, 8)), int(j + n / 2 + rs.uniform(-8, 8))
+        c[a:a + n, b:b + n] = c[a:a + n, b:b + n] * (1 - m) + q * m
+    return np.clip(c[n:n + B, n:n + B], 0, 255).astype(np.uint8)
+
+
 class Yemek:
     def __init__(s, tur='beyaz', r=452, tohum=1):
         t, s.ic = tabak(tur, r)
@@ -216,10 +246,8 @@ class Yemek:
         o = max(B / d.shape[1], B / d.shape[0]) if min(rx, ry) > 14 else 1
         o = olcek or min(o, 1.9)
         d = cv2.resize(d, None, fx=o, fy=o, interpolation=cv2.INTER_CUBIC)
-        ny, nx = math.ceil(B / d.shape[0]), math.ceil(B / d.shape[1])
-        if nx > 1 or ny > 1:
-            sat = [np.hstack([d[:, ::(-1 if i % 2 else 1)] for i in range(nx)])]
-            d = np.vstack([sat[0][::(-1 if j % 2 else 1)] for j in range(ny)])
+        if d.shape[0] < B or d.shape[1] < B:
+            d = yama(d, B, s.rs)
         d = d[:B, :B]
         yy, xx = np.mgrid[0:B, 0:B] - B / 2
         t = np.arctan2(yy, xx)
@@ -319,6 +347,9 @@ def yaz(im, yol, azami):
 
 
 def uret(k):
+    KULLANILAN.clear()
+    for f in (parca, yuvar, temizle):  # önbellek kaynak listesini eksiltmesin
+        getattr(f, 'cache_clear', int)()
     im = YEMEKLER[k]()
     im = im.im if isinstance(im, Yemek) else im
     # uygulamadaki tabak fotoğraflarıyla aynı yumuşak gölge
@@ -330,12 +361,16 @@ def uret(k):
     os.makedirs(os.path.join(CIKTI, 'k'), exist_ok=True)
     yaz(b, os.path.join(CIKTI, k + '.webp'), 90 * 1024)
     yaz(t.resize((340, 340), Image.LANCZOS), os.path.join(CIKTI, 'k', k + '.webp'), 25 * 1024)
-    return k
+    return k, sorted(KULLANILAN)
 
 
 if __name__ == '__main__':
     sec = [k for k in (sys.argv[1:] or YEMEKLER) if k in YEMEKLER]
     with Pool(min(4, os.cpu_count() or 1)) as h:
-        for _ in h.imap_unordered(uret, sec):
-            pass
+        yeni = dict(h.imap_unordered(uret, sec))
+    yol = os.path.join(KOK, 'tools', 'tarif-tabak-kaynak.json')
+    eski = json.load(open(yol, encoding='utf8')) if os.path.exists(yol) else {}
+    d = {k: yeni.get(k, eski.get(k)) for k in YEMEKLER}
+    with open(yol, 'w', encoding='utf8') as f:
+        f.write('{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in d.items()) + '\n}\n')
     print(len(sec), 'tabak')

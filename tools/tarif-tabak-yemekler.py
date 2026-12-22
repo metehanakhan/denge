@@ -152,14 +152,24 @@ def limon():
 
 # ---------- nohutlular ----------
 def etli_nohut():
+    """Etli nohut yemeği: salçalı suda kuşbaşı et ve nohut."""
     d = Yemek('guvec', tohum=5)
-    d.zemin('biber-salcasi', (42, 56, 16, 14), renk=dict(renk=(.80, .66, .56), doy=.85), r=d.ic * 1.0, dalga=.008, olcek=1.3)
-    d.sac(nohut(), 95, boy=(54, 64), min_ara=.86, r=d.ic * .9, golge=.45, renk=dict(renk=(1, .86, .72)), yuks=5)
-    d.sac(et(), 17, boy=(140, 195), min_ara=.62, r=d.ic * .76, golge=.6, renk=dict(renk=(1.22, .98, .80), isik=1.12), yuks=9)
-    d.sosla(SALCA, .34, .5)
-    d.sac(nohut(), 62, boy=(54, 64), min_ara=1.0, r=d.ic * .86, golge=.55, renk=dict(renk=(1.02, .9, .77)), yuks=6)
-    d.sosla(SALCA, .16, .42, tane=20)
+    salca(d, renk=(1.02, .74, .56), r=d.ic * .99)
+    d.sac(nohut(), 95, boy=(54, 64), min_ara=.86, r=d.ic * .9, golge=.45, renk=dict(renk=(1, .84, .66)), yuks=5)
+    d.sosla(SALCA, .40, .5)
+    d.sac(kusbasi(d.rs), 20, boy=(120, 160), min_ara=.92, r=d.ic * .78, golge=.65, yuks=11)
+    d.sac(nohut(), 38, boy=(54, 64), min_ara=1.4, r=d.ic * .86, golge=.55, renk=dict(renk=(1.02, .88, .70)), yuks=6)
+    d.sosla(SALCA, .10, .4, tane=18)
     return d.benekle(YESIL, 90, boy=(4, 9))
+
+
+def kusbasi(rs):
+    """Haşlanıp sosta pişmiş kuşbaşı et: köşeleri yumuşak küpler."""
+    c = []
+    for x, y in ((37, 46), (36, 35), (57, 43), (53, 46), (55, 70), (33, 62)):
+        sk = [(600 + rs.uniform(84, 100) * a, 600 + rs.uniform(68, 86) * b) for a, b in ((-1, -.7), (-.5, -1), (.6, -1), (1, -.5), (1, .6), (.5, 1), (-.6, 1), (-1, .5))]
+        c.append(kaplama('haslama-et', (54, 46, 5, 4), sk, renk=dict(renk=(.92, .60, .46), isik=1.0), olcek=1.3 + .1 * (x % 3)))
+    return c
 
 
 def firin_nohut():
@@ -171,17 +181,33 @@ def firin_nohut():
     return d.benekle(YESIL, 45, boy=(5, 10))
 
 
+def karnabahar_cicek(rs):
+    """Fırınlanmış karnabahar çiçekleri: baş fotoğrafından boğumlu biçimde kesilir, uçları kızarır."""
+    c = []
+    for i, (x, y) in enumerate(((49, 24), (63, 30), (32, 32), (27, 45), (75, 48), (44, 45), (57, 52), (36, 60), (70, 62), (50, 68))):
+        n, f = 7 + i % 3, rs.uniform(0, 6)
+        sk = [(600 + (88 + 13 * abs(math.sin(n * u / 2 + f)) + 7 * math.sin(3 * u + f)) * math.cos(u), 600 + (78 + 13 * abs(math.sin(n * u / 2 + f))) * math.sin(u)) for u in np.linspace(0, 6.28, 90)]
+        p = np.asarray(kaplama('karnabahar', (x, y, 8, 8), sk, renk=dict(renk=(1.06, .88, .58), doy=1.05), olcek=1.05)).astype(np.float32)
+        h, w = p.shape[:2]
+        g = cv2.GaussianBlur(rs.normal(0, 1, (h, w)).astype(np.float32), (0, 0), 13); g /= g.std()
+        yy, xx = np.mgrid[0:h, 0:w]
+        e = np.clip(np.hypot((xx / w - .5) * 2, (yy / h - .5) * 2), 0, 1) ** 3
+        k = np.clip(g * .42 + e * .62 - .12, 0, .78)[..., None]
+        p[..., :3] = p[..., :3] * (1 - k) + p[..., :3] * np.array([.62, .40, .22]) * k
+        c.append(Image.fromarray(np.clip(p, 0, 255).astype(np.uint8)))
+    return c
+
+
 def karnabahar_nohut():
-    d = Yemek('gri', tohum=11)
-    k = karnabahar()
-    kv = dict(renk=(1.0, .78, .50), doy=1.1)
-    d.sac(nohut(), 60, boy=(50, 58), min_ara=.95, r=d.ic * 1.04, golge=.5, renk=kv)
-    d.sac(k, 30, boy=(170, 230), min_ara=.55, r=d.ic * .86, golge=.55, yuks=10, renk=dict(renk=(1.0, .92, .82)))
-    d.sac(k, 16, boy=(170, 235), min_ara=.62, r=d.ic * .60, golge=.6, yuks=11, renk=dict(renk=(1.08, 1.0, .9)))
-    d.sac(nohut(), 44, boy=(50, 58), min_ara=1.25, r=d.ic * .88, golge=.55, renk=kv)
-    d.cizgi((.93, .92, .87), n=4, kal=7, r=d.ic * .70)
-    d.benekle(PUL, 200, boy=(2, 5))
-    return d.benekle(YESIL, 70, boy=(6, 13))
+    """Fırında karnabahar ve nohut: tepside kızarmış çiçekler, arada çıtır nohut."""
+    d = Yemek('tepsi', tohum=11)
+    k = karnabahar_cicek(d.rs)
+    kv = dict(renk=(1.0, .80, .52), doy=1.05)
+    d.sac(nohut(), 90, boy=(50, 58), min_ara=.95, r=d.ic * .92, golge=.55, renk=kv)
+    d.sac(k, 24, boy=(150, 205), min_ara=.80, r=d.ic * .80, golge=.65, yuks=13)
+    d.sac(nohut(), 34, boy=(50, 58), min_ara=1.5, r=d.ic * .84, golge=.6, renk=kv)
+    d.benekle(PUL, 220, boy=(2, 5))
+    return d.benekle(YESIL, 110, boy=(5, 11))
 
 
 def nohutlu_ispanak():
@@ -235,10 +261,6 @@ def pirinc(d, r=None, **k):
     return d.zemin('pirinc-haslanmis', (50, 50, 23, 23), renk=dict(renk=(1.04, 1.0, .9)), dalga=.03, r=r or d.ic, olcek=.62, **k)
 
 
-def bulgur(d, r=None, renk=(1.12, .84, .58), **k):
-    return d.zemin('bulgur-cig', (50, 52, 24, 20), renk=dict(renk=renk, doy=.95, isik=1.05), dalga=.02, olcek=.42, r=r or d.ic * .96, **k)
-
-
 def salca(d, r=None, renk=(.95, .82, .74), **k):
     return d.zemin('biber-salcasi', (42, 56, 16, 14), renk=dict(renk=renk), r=r or d.ic * .98, dalga=.01, olcek=1.3, **k)
 
@@ -263,7 +285,7 @@ def yulaf(d, r=None, **k):
 
 
 def kiyma_topak(d, n=6, renk=(.95, .76, .60)):
-    return [kaplama('dana-kiyma', (57, 63, 12, 9), dalgali(600, 600, 70, 54, d.rs, .16), renk=dict(renk=renk), olcek=1.0) for _ in range(n)]
+    return [kaplama('dana-kiyma', (46, 70, 9, 5.5), dalgali(600, 600, 70, 54, d.rs, .16), renk=dict(renk=renk), olcek=1.0) for _ in range(n)]
 
 
 def bulgur_pilav(d, r=None, renk=(1.12, 1.02, .82), doy=.85, isik=1.12):
@@ -356,8 +378,8 @@ def kaplama(ad, bolge, sekil, renk=None, olcek=1.0):
     cx, cy, rx, ry = bolge
     a = kaynak(ad)[int((cy - ry) * 12):int((cy + ry) * 12), int((cx - rx) * 12):int((cx + rx) * 12), :3]
     a = cv2.resize(a, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_CUBIC)
-    ny, nx = math.ceil(W / a.shape[0]), math.ceil(W / a.shape[1])
-    a = np.vstack([np.hstack([a[::(-1 if j % 2 else 1), ::(-1 if i % 2 else 1)] for i in range(nx)]) for j in range(ny)])[:W, :W]
+    if min(a.shape[:2]) < W:
+        a = yama(a, W, np.random.default_rng(int(cx * 7 + cy * 3 + sekil[0][0])))
     z = np.asarray(k.filter(ImageFilter.GaussianBlur(9))).astype(np.float32) / 255
     b = np.clip(a * (.6 + .42 * z[..., None]), 0, 255)
     im = _kirp(np.dstack([b, np.asarray(k)]).astype(np.uint8))
@@ -367,6 +389,11 @@ def kaplama(ad, bolge, sekil, renk=None, olcek=1.0):
 def dalgali(cx, cy, rx, ry, rs, pay=.05, n=40):
     f = rs.uniform(0, 6, 3)
     return [(cx + rx * (1 + pay * math.sin(3 * u + f[0]) + pay * .7 * math.sin(7 * u + f[1])) * math.cos(u), cy + ry * (1 + pay * math.sin(4 * u + f[2])) * math.sin(u)) for u in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+
+
+def gezdir(d, renk, r, oran=.12, saydam=.85):
+    """Üstüne kaşıkla gezdirilmiş bal ya da ezme: düzensiz, ince birikintiler."""
+    return d.sosla(renk, oran, saydam, r=r, tane=20)
 
 
 def damla(d, renk, noktalar, kal=8):
@@ -407,7 +434,7 @@ def fistikli_yulaf():
     for i in range(9):
         a = math.radians(170 + i * 25)
         d.koy(m, 50 + 19.5 * math.cos(a), 52 + 19.5 * math.sin(a), 176, i * 47, .5, yuks=7)
-    damla(d, FISTIK, [(28, 46), (36, 66), (42, 42), (50, 70), (57, 42), (64, 68), (71, 50)], 11)
+    d.sosla(FISTIK, .55, .95, r=125, y=56, tane=20)
     return d.benekle(TARCIN, 120, boy=(1.5, 3))
 
 
@@ -432,7 +459,7 @@ def patatesli_yumurta():
     d.sac(patates(), 70, boy=(120, 175), min_ara=.58, r=d.ic * .88, golge=.55, yuks=8)
     d.sac(patates(), 24, boy=(120, 170), min_ara=.75, r=d.ic * .8, golge=.55, yuks=8)
     y = yumurta()
-    d.koy(y, 38, 43, 330, 20, .5); d.koy(y, 62, 56, 335, 150, .5); d.koy(y, 41, 67, 300, 260, .5) if False else None
+    d.koy(y, 38, 43, 330, 20, .5); d.koy(y, 62, 56, 335, 150, .5)
     d.benekle(YESIL, 110, boy=(5, 11))
     return d.benekle(KARA + PUL, 90, boy=(1.5, 3.5))
 
@@ -505,7 +532,7 @@ def pankek():
         d.koy(m, x, y, 125, q, .5, yuks=6)
     c = cilek_dilim()
     d.koy(c[1], 62, 38, 120, 20, .5); d.koy(c[2], 34, 41, 115, -30, .5)
-    return damla(d, BAL, [(32, 36), (42, 34), (50, 42), (60, 34), (67, 44), (66, 58), (67, 66)], 8)
+    return d
 
 
 def lorlu_krep():
@@ -523,7 +550,7 @@ def zeytin_yesil():
 
 
 def peynir_kup():
-    return [ton(p, renk=(1.12, 1.0, .84), isik=1.05) for p in _k('beyaz-peynir', (33, 48.5, 6.6, 7.6), (53, 33, 5, 6), (55, 44, 5, 5), (40, 62, 5.5, 5.5), (54, 59, 4.6, 5), (70.5, 64.4, 4.3, 5), (65, 75, 5, 5), (35, 73.5, 5, 4.7), (47.7, 75, 5.6, 4.3))]
+    return [ton(p, renk=(1.04, 1.01, .93), doy=.25, isik=1.16) for p in _k('beyaz-peynir', (33, 48.5, 6.6, 7.6), (53, 33, 5, 6), (55, 44, 5, 5), (40, 62, 5.5, 5.5), (54, 59, 4.6, 5), (70.5, 64.4, 4.3, 5), (65, 75, 5, 5), (35, 73.5, 5, 4.7), (47.7, 75, 5.6, 4.3))]
 
 
 def ekmek_ucgen(d, x, y, boy, aci):
@@ -585,7 +612,7 @@ def avokadolu_ekmek():
 
 def yumurtali_durum():
     d = Yemek('ahsap', tohum=6)
-    d.koy(ton(parca('lavas', ((8, 12), (20, 10), (55, 40), (52, 75), (40, 88), (28, 80)), True), renk=(1, 1, 1)), 38, 50, 660, 20, .55, yuks=9)
+    d.koy(ton(parca('lavas', ((8, 12), (20, 10), (55, 40), (52, 75), (40, 88), (28, 80)), True), renk=(1, 1, 1)), 40, 51, 610, 20, .55, yuks=9)
     d.zemin('menemen', (50, 50, 18, 18), r=225, x=52, y=52, dalga=.05, olcek=.95, oy=.62, renk=dict(renk=(1.08, 1.0, .8)))
     d.sac(_k('omlet-sade', (62, 42, 5, 5), (68, 56, 5, 6), (64, 66, 5, 5)), 14, boy=(90, 130), min_ara=.6, x=52, y=52, r=190, oy=.55, golge=.45)
     d.benekle(YESIL, 70, x=52, y=52, r=190, boy=(5, 11))
@@ -660,7 +687,7 @@ def karniyarik():
         d.koy(p, x, 50, 600, a, .65, yuks=12)
         ic = kaplama('patlican-kizartmasi', (52, 63, 10, 2.6), dalgali(600, 600, 72, 215, d.rs, .03), renk=dict(renk=(.95, .85, .72)), olcek=1.6)
         d.koy(ic, x, 50.5, None, a, .35, yuks=5)
-        k = kaplama('dana-kiyma', (57, 63, 12, 9), dalgali(600, 600, 60, 200, d.rs, .06), renk=dict(renk=(1.0, .80, .62)), olcek=1.0)
+        k = kaplama('dana-kiyma', (46, 70, 9, 5.5), dalgali(600, 600, 60, 200, d.rs, .06), renk=dict(renk=(1.0, .80, .62)), olcek=1.0)
         d.koy(k, x, 50.5, None, a, .55, yuks=8)
         d.koy(ceri_yarim()[1], x, 42, 112, a, .5)
         d.koy(biber_halka()[1], x, 57, 140, a + 80, .5)
@@ -815,15 +842,14 @@ def slaw():
 
 
 def kapuska():
+    """Kapuska: domatesli suda çökmüş lahana ve kıyma."""
     d = Yemek('kase-gri', tohum=5)
     salca(d, renk=(1.0, .80, .62))
-    d.zemin('tavuk-kanat', slaw(), renk=dict(renk=(1.30, .92, .56), doy=.12, isik=1.0), r=d.ic * .93, dalga=.03, olcek=1.45)
-    d.sosla((.72, .30, .10), .55, .5, tane=26)
-    d.sac(kiyma_topak(d), 26, boy=(85, 135), min_ara=.85, r=d.ic * .82, golge=.45, yuks=6)
-    d.sac(lahana_serit(7, (1.22, .92, .60), 26, 170), 26, boy=(110, 165), min_ara=.6, r=d.ic * .8, golge=.45, yuks=5)
-    d.sosla(SALCA, .14, .35)
+    d.zemin('tavuk-kanat', (66, 62, 6, 8), renk=dict(renk=(1.16, .76, .42), doy=.42, isik=.86, gama=1.25), r=d.ic * .93, dalga=.035, olcek=1.45)
+    d.sosla((.62, .18, .05), .30, .42, tane=30)
+    d.sac(kiyma_topak(d), 24, boy=(95, 150), min_ara=.9, r=d.ic * .80, golge=.5, yuks=6)
     d.benekle(PUL, 130, boy=(2, 5))
-    return d.benekle(YESIL, 50, boy=(4, 9))
+    return d.benekle(YESIL, 60, boy=(4, 9))
 
 
 def izmir_kofte():
@@ -847,14 +873,14 @@ def tantuni():
     ust = parca('lavas', ((57, 14), (75, 20), (88, 40), (90, 65), (75, 85), (56, 90), (54, 60)))
     e = [ton(p, renk=(1.35, 1.0, .74), isik=1.14) for p in et()]
     sg = serit('sogan', (32, 55, 5, 6), dict(renk=(1.25, 1.12, 1.08), doy=.3, isik=1.3), 6, 4, 12, 110)
-    d.koy(alt, 37, 53, 660, 152, .55, yuks=9, ayna=True)
+    d.koy(alt, 40, 53, 600, 152, .55, yuks=9, ayna=True)
     d.sac(e, 30, boy=(85, 130), min_ara=.45, x=51, y=49, r=235, oy=.62, golge=.5, yuks=6)
     d.sosla((.66, .20, .08), .25, .35, x=51, y=49, r=190)
     d.sac(domates_ceyrek(), 9, boy=(70, 90), min_ara=1.0, x=49, y=48, r=205, oy=.6, golge=.5)
     d.sac(sg, 12, boy=(80, 115), min_ara=.8, x=49, y=48, r=205, oy=.6, golge=.45)
     d.benekle(YESIL, 90, x=49, y=48, r=200, boy=(5, 11))
     d.koy(ust, 64, 47, 620, 8, .6, yuks=12)
-    limon_kivrik(d, 72, 77, 180, 10)
+    limon_kivrik(d, 62, 78, 160, 10)
     return d
 
 
@@ -927,9 +953,8 @@ def tavuklu_corba():
 # ---------- salata, yoğurtlu, tatlı ----------
 def tabule():
     d = Yemek('kase', tohum=6)
-    bulgur(d, renk=(1.10, 1.0, .72))
+    bulgur_pilav(d, renk=(1.28, 1.20, .84), doy=.5, isik=1.15)
     d.benekle(YESIL + [(92, 140, 50)], 2300, r=d.ic * .93, boy=(6, 14))
-    d.sac(_k('coban-salata', (50, 58, 3, 3), (42, 43, 3, 3), (58, 62, 3, 3)), 0)
     d.sac(domates_ceyrek(), 60, boy=(36, 54), min_ara=1.15, golge=.45, yuks=5)
     d.benekle(YESIL, 500, r=d.ic * .9, boy=(6, 13))
     return d.koy(limon()[0], 68, 33, 185, 25, .55)
@@ -937,9 +962,8 @@ def tabule():
 
 def lahana_salata():
     d = Yemek('kase-krem', tohum=4)
-    d.zemin('tavuk-kanat', slaw(), renk=dict(renk=(1.06, 1.06, .92), doy=.9, isik=1.08), r=d.ic * .95, dalga=.035, olcek=1.45)
-    d.sac(havuc_rende(3, 130), 46, boy=(75, 125), min_ara=.75, r=d.ic * .84, golge=.4, yuks=4)
-    d.sac(lahana_serit(9, (1.05, 1.06, .95), 18, 150), 34, boy=(95, 150), min_ara=.6, r=d.ic * .82, golge=.4, yuks=4)
+    d.zemin('tavuk-kanat', (66, 62, 6, 8), renk=dict(renk=(1.06, 1.06, .92), doy=.9, isik=1.08), r=d.ic * .95, dalga=.035, olcek=1.7)
+    d.sac(havuc_rende(3, 130), 50, boy=(75, 125), min_ara=.75, r=d.ic * .84, golge=.4, yuks=4)
     d.benekle(YESIL, 120, boy=(5, 11))
     return d.koy(limon()[0], 67, 67, 180, -30, .55)
 
@@ -957,10 +981,9 @@ def yogurtlu_havuc():
 def cacik():
     d = Yemek('kase', tohum=5)
     yogurt(d, renk=(.95, .96, .92))
-    s = _k('coban-salata', (47.5, 32, 3.5, 2.5), (67, 48, 3, 2.5), (45, 68, 3, 2.6)) if False else [kaplama('ton-balikli-salata', (47, 22, 3, 5), [(565, 565), (640, 560), (642, 640), (560, 636)], renk=dict(renk=(1.0, 1.05, .9)), olcek=1.6)]
+    s = [kaplama('ton-balikli-salata', (47, 22, 3, 5), [(565, 565), (640, 560), (642, 640), (560, 636)], renk=dict(renk=(1.0, 1.05, .9)), olcek=1.6)]
     d.sac(s, 95, boy=(34, 50), min_ara=1.05, r=d.ic * .88, golge=.35, yuks=4)
-    d.benekle(DERE, 380, boy=(5, 11), uzun=2.6)
-    damla(d, (.62, .58, .12), [(38, 44), (46, 38), (54, 44), (60, 54), (52, 62)], 5)
+    d.benekle(DERE, 230, boy=(4, 9), uzun=2.6)
     n = _t('haydari', (60, 42, 11, 8, -8), (31, 57, 7, 9, 20))
     d.koy(n[0], 53, 49, 190, 0, .5); d.koy(n[1], 45, 54, 160, -20, .5)
     return d.benekle(PUL, 60, r=d.ic * .6, boy=(2, 4))
@@ -993,7 +1016,7 @@ def balli_yogurt():
     d = Yemek('kase-mavi', tohum=9)
     yogurt(d, tohum=2)
     d.sac(ceviz(), 19, boy=(100, 135), min_ara=.70, x=50, y=48, r=165, golge=.5)
-    damla(d, BAL, [(28, 40), (40, 58), (44, 36), (54, 62), (58, 36), (68, 58), (72, 44)], 10)
+    gezdir(d, BAL, 250, .16)
     return d
 
 
@@ -1024,7 +1047,6 @@ def firin_elma():
     for xx, yy, a in ((37, 38, 0), (64, 40, 120), (49, 64, 220)):
         d.koy(p, xx, yy, 300, a, .6, yuks=13)
         d.sac(ceviz(), 6, boy=(70, 95), min_ara=.55, x=xx, y=yy, r=52, golge=.5)
-        damla(d, BAL, [(xx - 7, yy - 6), (xx + 3, yy - 3), (xx - 3, yy + 3), (xx + 7, yy + 7)], 5)
     return d.benekle(TARCIN, 650, r=d.ic * .85, boy=(1.5, 3.5))
 
 
@@ -1038,15 +1060,15 @@ def kabak_tatlisi():
         return kaplama('papaya', (24, 48, 4, 9), ds + ic_, renk=dict(renk=(1.0, .74, .42), doy=1.15), olcek=2.6)
     for x, y, a in ((37, 33, 24), (58, 32, -18), (36, 48, 12), (58, 47, -8), (40, 62, 18), (62, 62, -16), (50, 73, 4)):
         d.koy(dil(), x, y, 330, a, .6, yuks=13)
-    damla(d, TAHIN, [(30, 32), (42, 60), (47, 30), (56, 68), (62, 32), (70, 60)], 9)
+    d.sosla(TAHIN, .10, .9, r=d.ic * .7, tane=13)
     return d.sac(ceviz(), 15, boy=(72, 100), min_ara=1.0, r=d.ic * .72, golge=.5)
 
 
 def humus_havuc():
     d = foto('humus', 3)
-    a = [kaplama('sigara-boregi', (68, 27, 5, 4), [(400, 574), (790, 566), (800, 604), (780, 632), (402, 626)], renk=dict(renk=(1.06, .74, .42), doy=1.05), olcek=2.2)]
+    a = [ton(kaplama('papaya', (24, 48, 4, 9), [(400, 580), (780, 574), (796, 600), (780, 626), (402, 622)], renk=dict(renk=(1.0, .80, .52), doy=1.08), olcek=1.4))]
     for i in range(6):
-        d.koy(a[0], 71 + 1.0 * i, 74 - 3.6 * i, 330, 38 - 5 * i, .55, yuks=9)
+        d.koy(a[0], 68 + .9 * i, 73 - 3.4 * i, 300, 38 - 5 * i, .55, yuks=9)
     return d
 
 
@@ -1079,12 +1101,19 @@ def semizotu():
     y = []
     for i in range(8):
         a, b = d.rs.uniform(26, 36), d.rs.uniform(44, 62)
-        y.append(kaplama('avokadolu-salata', (33 + (i % 3) - 1, 70 + (i % 2), 4, 3), [(600 + a * math.cos(u) * (1 - .25 * math.sin(u)), 600 + b * math.sin(u)) for u in np.linspace(0, 6.28, 26)], renk=dict(renk=(1.10, 1.28, .80), isik=1.25), olcek=1.6))
+        y.append(kaplama('avokadolu-salata', (33 + (i % 3) - 1, 70 + (i % 2), 4, 3), [(600 + a * math.cos(u) * (1 - .25 * math.sin(u)), 600 + b * math.sin(u)) for u in np.linspace(0, 6.28, 26)], renk=dict(renk=(1.12, 1.02, .82), doy=.62, isik=1.18), olcek=.9))
     d.sac(y, 200, boy=(58, 88), min_ara=.50, r=d.ic * .86, golge=.45, yuks=5)
     d.sosla((.97, .96, .93), .34, .9, tane=20)
     d.sac(y, 90, boy=(58, 86), min_ara=.80, r=d.ic * .80, golge=.5, yuks=6)
     d.sosla((.97, .96, .93), .10, .9, tane=12)
     return d.benekle(PUL, 110, boy=(2, 5))
+
+
+def nohutlu_kinoa():
+    d = foto('kinoa-salatasi', 6)
+    d.sac(nohut(), 34, boy=(52, 60), min_ara=1.35, r=270, golge=.55, renk=dict(renk=(1.02, .92, .76)))
+    d.sac(domates_ceyrek(), 7, boy=(70, 90), min_ara=1.5, r=250, golge=.5)
+    return d.benekle(YESIL, 90, r=270, boy=(5, 11))
 
 
 KAHVALTI = {
@@ -1108,5 +1137,5 @@ HAFIF = {
 }
 YEMEKLER = {
     'etli-nohut-hafif': etli_nohut, 'firin-nohut-cerez': firin_nohut, 'karnabahar-nohut': karnabahar_nohut, 'nohutlu-ispanak': nohutlu_ispanak,
-    'nohutlu-patlican': nohutlu_patlican, 'nohutlu-kuskus': nohutlu_kuskus, 'tavuklu-nohutlu-pilav-ev': pilav_nohut, 'ton-salata': ton_nohut, 'sebzeli-omlet': sebzeli_omlet, **KAHVALTI, **ANA, **HAFIF,
+    'nohutlu-patlican': nohutlu_patlican, 'nohutlu-kuskus': nohutlu_kuskus, 'tavuklu-nohutlu-pilav-ev': pilav_nohut, 'ton-salata': ton_nohut, 'kinoa-nohut-salata': nohutlu_kinoa, 'sebzeli-omlet': sebzeli_omlet, **KAHVALTI, **ANA, **HAFIF,
 }
