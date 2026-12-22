@@ -1,0 +1,5 @@
+# .github/workflows/cizim.yml bunu okur: betik ve türler
+yemek4 cikolata-antep-fistikli cikolata-kurabiyeli cikolata-patlakli amarant kinoa polen
+yemek5 doner-et doner-tavuk doner-pilav tavuk-pilav kofte-makarna tavuk-sis-bulgur
+yemek3 ispanak
+yemek6 fasulye-zeytinyagli cikolata-matcha
