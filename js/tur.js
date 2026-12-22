@@ -124,6 +124,9 @@ function hedefBul(secici) {
   return [...document.querySelectorAll(secici)].find(gorunur) || null;
 }
 
+// Henüz hiç öğün yazılmadı mı (kurulum yeni bitti)
+export const ilkGunMu = (s = store.get()) => !Object.values(s.gunler || {}).some((g) => Object.values(g?.ogun || {}).some((l) => l?.length));
+
 export function turKontrol(ekran, bilgi = {}) {
   const s = store.get();
   if (aktif || s.tur?.[ekran] || !TURLAR[ekran]) return;
@@ -134,6 +137,13 @@ export function turKontrol(ekran, bilgi = {}) {
     if (ekran === 'bugun' && !store.get().tur?.hosgeldin) {
       store.sessiz((s) => { s.tur ??= {}; s.tur.hosgeldin = true; });
       aktif = { bekliyor: true };
+      // 22 Aralık ilk açılış turu: kurulumu yeni bitiren karşılamayı ve planını az önce gördü; ikinci bir karşılama hikâyesi
+      // yerine tek ekran: bugünün işi. Kaydı olan (tanıtımı yeniden açan) eskisi gibi hikâyeyi görür.
+      if (ilkGunMu()) {
+        import('./ilkGun.js').then((m) => m.ilkGunAc({ sonra: () => { aktif = null; setTimeout(() => { if (location.hash.startsWith('#/bugun') && !store.get().tur?.bugun) turBaslat(ekran, bilgi); }, 300); }, yaz: () => { aktif = null; } }))
+          .catch(() => { aktif = null; turBaslat(ekran, bilgi); });
+        return;
+      }
       hikayeAcId('hosgeldin', { onKapat: () => { aktif = null; setTimeout(() => { if (location.hash.startsWith('#/bugun') && !store.get().tur?.bugun) turBaslat(ekran, bilgi); }, 300); } })
         .then((h) => { if (!h) { aktif = null; turBaslat(ekran, bilgi); } }).catch(() => { aktif = null; turBaslat(ekran, bilgi); });
       return;

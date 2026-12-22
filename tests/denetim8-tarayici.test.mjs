@@ -110,14 +110,16 @@ test('K3: 360×640 ekranda Devam son içeriği örtmez (Hedef, Gün, Sağlık; s
   }
 });
 
-test('D3: Hoş geldin ekranında marka görseli (mezura dalgası) var, içerik dikeyde dengeli', { skip: atla }, async () => {
-  for (const [g, y] of [[360, 780], [412, 915]]) {
+// 22 Aralık ilk açılış turu: karşılamanın yeni ana görseli (js/karsilama.js); metin ve düğmeler görselin altında, kaydırma yok
+test('D3: Karşılama tek ekrana sığar: ana görsel, başlık, gizlilik satırı, Başlayalım ve yedek yolu görünür', { skip: atla }, async () => {
+  for (const [g, y] of [[360, 640], [360, 780], [412, 915]]) {
     await kurulumBasla(g, y);
-    await bekle(500);
-    const r = await js(`const k = document.querySelector('.k-hos').getBoundingClientRect(), u = document.querySelector('.k-ust').getBoundingClientRect(), a = document.querySelector('.k-alt-dugmeler').getBoundingClientRect();
-      return { dalga: !!document.querySelector('.k-hos .k-dalga svg path'), ust: k.top - u.bottom, alt: a.top - k.bottom };`);
-    assert.ok(r.dalga, 'mezura dalgası');
-    assert.ok(Math.abs(r.ust - r.alt) <= 0.25 * y, `${g}: üst boşluk ${r.ust}, alt boşluk ${r.alt}`);
+    await bekle(1800);
+    const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), h = q('.k-hos'), d = q('.k-hosgeldin [data-ileri]'), b = q('[data-yedek]');
+      return { gorsel: q('.krs').height, ust: h.top, bosluk: d.top - h.bottom, yedek: b.bottom, kayar: document.documentElement.scrollHeight - innerHeight, yatay: document.documentElement.scrollWidth - innerWidth, gizli: document.querySelector('.krs-gizli').textContent };`);
+    assert.ok(r.gorsel >= y - 1 && r.ust > 0.3 * y, JSON.stringify(r));
+    assert.ok(r.bosluk >= 0 && r.yedek <= y && r.kayar <= 0 && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
+    assert.match(r.gizli, /telefonunda kalır/);
   }
 });
 
