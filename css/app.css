@@ -3223,14 +3223,44 @@ body:has(.mb-top-dugme:not([hidden])) #icerik { padding-bottom: calc(70px + 12px
 @media (min-width: 900px) { body:has(.mb-top-dugme:not([hidden])) #icerik { padding-bottom: 104px; } }
 /* Açılış turunda topun uğradığı kart bir an parlar */
 #icerik .kart.mb-ziyaret { box-shadow: 0 0 0 1.5px rgb(255 141 106 / .55), 0 10px 30px -12px rgb(255 107 74 / .45); transition: box-shadow 300ms var(--egri); }
-/* Ana sayfa ipucu balonu: topun solunda, okuyla; 6,5 sn'de bir cümlesi döner; dokununca o soruyla sohbet açılır */
-.mb-ipucu { position: fixed; z-index: 61; max-width: min(230px, calc(100vw - 110px)); padding: 8px 12px; border: 0; border-radius: 12px; background: #F2F4F8; color: #14201B;
-  font: inherit; font-size: 13px; font-weight: 650; line-height: 1.35; text-align: left; cursor: pointer; box-shadow: 0 10px 24px rgb(0 0 0 / .35);
-  opacity: 0; transform: translateY(-50%) translateX(8px) scale(.96); pointer-events: none; transition: opacity .3s, transform .35s cubic-bezier(.2,.9,.3,1.3); }
-:root[data-tema="acik"] .mb-ipucu { background: #14201B; color: #F2F4F8; box-shadow: 0 10px 24px rgb(20 32 27 / .25); }
-.mb-ipucu.gor { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
-.mb-ipucu[hidden], body.kilitli .mb-ipucu, body.kurulumda .mb-ipucu, body.mebra-acik .mb-ipucu { display: none; }
-.mb-ipucu::after { content: ''; position: absolute; right: -5px; top: 50%; margin-top: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+/* Mebran anlatsın (js/mebraAnlat.js): karttaki küçük yüz (görünen 24 px, dokunma alanı 44 px) */
+/* Eksi kenar: yerleşimde yalnız 24 px yer tutar, dar kart başlığını itmez */
+.mb-anlat-d { flex: none; display: inline-grid; place-items: center; width: var(--dokun); height: var(--dokun); margin: -10px; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; }
+.mb-anlat-d .mbr-kure { --boy: 24px; transition: transform var(--s-orta) var(--egri-yay); }
+.mb-anlat-d:active .mbr-kure { transform: scale(.88); }
+.mb-anlat-d[aria-expanded="true"] .mbr-kure { transform: scale(.88); opacity: .55; }
+.mb-anlat-d:focus-visible { outline: 2px solid var(--vurgu); outline-offset: -6px; }
+/* Anlatım: kartın altında ya da üstünde; solda topun (ya da durağan yüzün) yeri, sağda balon. Konum JS'ten (left / top) */
+.mb-anlat { --an-zemin: #F2F4F8; --an-yazi: #14201B; --an-dugme: #152238; --an-dugme-yazi: #F2F4F8; --an-ikincil: #2E3B63;
+  position: fixed; left: 0; top: 0; z-index: 61; display: flex; align-items: flex-start; gap: 12px; max-width: calc(100vw - 24px); visibility: hidden; pointer-events: none; }
+:root[data-tema="acik"] .mb-anlat { --an-zemin: #14201B; --an-yazi: #F2F4F8; --an-dugme: #F2F4F8; --an-dugme-yazi: #14201B; --an-ikincil: #D5DEDA; }
+.mb-anlat[data-yon="ust"] { align-items: flex-end; }
+.mb-anlat.yuzlu { z-index: 63; } /* top köşede duruyor: balon onun ve dokunma düğmesinin üstünde */
+.mb-anlat.ustte { z-index: 150; }
+.mb-anlat-yer { flex: none; width: 46px; height: 46px; margin-block: 2px; }
+.mb-anlat-yer .mbr-kure { --boy: 46px; opacity: 0; transition: opacity 180ms var(--egri); }
+.mb-anlat-balon { position: relative; flex: 1; min-width: 0; padding: 14px 16px 8px; border-radius: 18px; background: var(--an-zemin); color: var(--an-yazi); box-shadow: 0 14px 34px -10px rgb(0 0 0 / .5);
+  opacity: 0; transform: scale(.94); transform-origin: -10px 24px; transition: opacity 160ms var(--egri), transform 200ms var(--egri), visibility 0s 200ms; }
+.mb-anlat[data-yon="ust"] .mb-anlat-balon { transform-origin: -10px calc(100% - 24px); }
+.mb-anlat-balon::before { content: ''; position: absolute; left: -5px; top: 19px; width: 12px; height: 12px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
+.mb-anlat[data-yon="ust"] .mb-anlat-balon::before { top: auto; bottom: 19px; }
+.mb-anlat.gor { visibility: visible; }
+.mb-anlat.gor .mb-anlat-balon { opacity: 1; transform: none; pointer-events: auto; transition: opacity 200ms var(--egri), transform 340ms var(--egri-yay); }
+.mb-anlat.gor .mb-anlat-yer .mbr-kure { opacity: 1; }
+.mb-anlat.gidiyor { visibility: visible; }
+.mb-anlat-metin { position: relative; margin: 0; font-size: var(--y-16); line-height: 1.45; font-weight: 520; text-wrap: pretty; overflow-wrap: break-word; }
+.mb-anlat.gor .mb-anlat-metin span { animation: mb-anlat-cumle 360ms var(--egri) both; animation-delay: calc(60ms + var(--i, 0) * 170ms); }
+@keyframes mb-anlat-cumle { from { opacity: 0; } to { opacity: 1; } }
+.mb-anlat-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin: 8px -8px 0 0; }
+.mb-anlat-alt button { min-height: var(--dokun); border: 0; background: none; color: var(--an-ikincil); font-size: var(--y-14); font-weight: 650; padding: 0 12px; border-radius: var(--r-tam); }
+.mb-anlat-alt .mb-anlat-sor { position: relative; z-index: 0; color: var(--an-dugme-yazi); padding: 0 16px; }
+.mb-anlat-alt .mb-anlat-sor::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: var(--r-tam); background: var(--an-dugme); }
+.mb-anlat-alt button:focus-visible { outline: 2px solid #FF7A5C; outline-offset: -1px; }
+@media (prefers-reduced-motion: reduce) {
+  .mb-anlat-balon, .mb-anlat.gor .mb-anlat-balon, .mb-anlat-yer .mbr-kure, .mb-anlat-d .mbr-kure { transition: none; }
+  .mb-anlat-balon { transform: none; }
+  .mb-anlat.gor .mb-anlat-metin span { animation: none; }
+}
 
 /* ---------- Mebra sohbeti (js/mebraEkran.js; MEBRA.md §Sohbet) ----------
    Tam ekran; topun içinden daire olarak açılır (clip-path, JS). Üstte başlık (top yeri, ad, durum), ortada akış, altta çipler
@@ -3559,7 +3589,7 @@ body.mebra-acik { overflow: hidden; }
 .sekme-gizli .mb-top *, .sekme-gizli .mb-sohbet * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .mb-top *, .mb-is, .mb-is *, .mb-dusunce, .mb-imlec, .mb-tik, .mb-gun i, .mb-zaman, .mb-tarif img, .mb-kutlama-isik { animation: none !important; }
-  .mb-top, .mb-top-kap, .mb-ipucu, .mb-gozler, .mb-goz, .mb-bardak i, .mb-ilerle i, .mb-kutu svg, .mb-m-yazi::after, .mb-tarif, .mb-d-govde, .mb-oneri, .mb-td-sek button { transition: none !important; }
+  .mb-top, .mb-top-kap, .mb-gozler, .mb-goz, .mb-bardak i, .mb-ilerle i, .mb-kutu svg, .mb-m-yazi::after, .mb-tarif, .mb-d-govde, .mb-oneri, .mb-td-sek button { transition: none !important; }
   .mb-dusunce { color: var(--metin-2); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
   .mb-oneri:hover, .mb-oneri:active, .mb-tarif.soluk { transform: none; }
 }

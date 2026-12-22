@@ -112,6 +112,8 @@ const DOSYALAR = [
   './js/mebraEkran.js',
   './js/mebraTur.js',
   './js/mebraTurAdim.js',
+  './js/mebraAnlat.js',
+  './js/mebraAnlatKonu.js', // Mebran anlatsın: düğme, balon ve konu metinleri
   './js/hareket.js',
   './js/mebraTarif.js',
   './js/mebraMenu.js',
