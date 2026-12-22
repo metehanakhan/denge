@@ -12,8 +12,9 @@ import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER, KAYIT } from './cont
 import * as C from './hikayeCizim.js';
 // Ö TUR 1: hikâye kartlarında da gerçekçi hareket görselleri (medya/hareket, tools/hareket/); imza hikayeCizim'in
 // beklediği pozSvg(id, poz, sınıf) ile aynı: <image> taşıyan bir <svg>, kart içinde x/y/genişlik verilerek yerleşir
-const hareketFoto = (id, poz = 'a', cls = '') => `<svg class="${cls}" viewBox="0 0 120 80" aria-hidden="true"><image href="medya/hareket/${store.get().profil?.cinsiyet === 'k' ? 'k' : 'e'}-${id}${poz === 'b' ? '-b' : ''}.webp" width="120" height="80" preserveAspectRatio="xMidYMid slice"/></svg>`;
+const hareketFoto = (id, poz = 'a', cls = '') => `<svg class="${cls}" viewBox="0 0 120 80" aria-hidden="true"><image href="${hareketYolu(`${id}${poz === 'b' ? '-b' : ''}`, 'webp')}" width="120" height="80" preserveAspectRatio="xMidYMid slice"/></svg>`;
 import { klipHtml, KLIPLI, bedenKlipHtml, bedenKlipVar, bedenMedya, klipYolu } from './manken.js';
+import { klipYolu as hareketYolu } from './hareketOynat.js';
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
 import { disaridaVerisi } from './disarida.js';

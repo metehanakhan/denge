@@ -1,4 +1,5 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
+import { klipYolu as sporGorsel } from '../hareketOynat.js';
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
@@ -475,7 +476,7 @@ function kuvvetKarti() {
         <button class="dugme hayalet" data-kuvvet-hareketler>Hareketler</button>
         <button class="dugme ikincil-d" data-kuvvet-basla>${h ? 'Antrenmanı başlat' : 'Şimdi başla'}</button>
       </div>
-      <button type="button" class="sp-satir sp-giris" data-evde-spor><img src="medya/hareket/${store.get().profil?.cinsiyet === 'k' ? 'k' : 'e'}-lastik-gogus-b.webp" alt="" loading="lazy" decoding="async"><span class="esnek"><b>Evde spor</b><span>Lastik, step, kondisyon ve esneme</span></span>${ikon('sag', 'k')}</button>
+      <button type="button" class="sp-satir sp-giris" data-evde-spor><img src="${sporGorsel('lastik-gogus-b', 'webp')}" alt="" loading="lazy" decoding="async"><span class="esnek"><b>Evde spor</b><span>Lastik, step, kondisyon ve esneme</span></span>${ikon('sag', 'k')}</button>
     </section>`;
 }
 

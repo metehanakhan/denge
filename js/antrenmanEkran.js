@@ -4,7 +4,7 @@ import { HAREKETLER_K, DINLENME, haftaPlani, antrenmanHaftasi, antrenmanKaydet, 
 import { sayfaAc, ikon, esc, bildir } from './ui.js';
 import { kocKarti } from './kocKarti.js';
 import { ANLATIM } from './hareketAnlatim.js';
-import { sahne, sahneBagla, klipYolu } from './hareketOynat.js';
+import { sahne, sahneBagla, klipYolu, harita } from './hareketOynat.js';
 import { oturumAc, miktar } from './antrenmanOturum.js';
 
 const AGRI_YER = { diz: 'Dizinde', bel: 'Belinde', omuz: 'Omzunda' };
@@ -34,7 +34,7 @@ export function hareketKartlariAc(hafta = 1, { basla = false } = {}) {
 export const hareketOzu = (h) => {
   const a = ANLATIM[h.id];
   return `<section class="an-bolum"><h4>Adım adım</h4><ol class="an-adimlar">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>
-    <section class="an-bolum"><h4>Çalışan kaslar</h4><div class="an-kaslar">${a.kas.map(([ad, g]) => `<div${g ? ' class="ana"' : ''}><span>${esc(ad)}</span><b>${g ? 'Ana kas' : 'Destek'}</b></div>`).join('')}</div></section>
+    <section class="an-bolum"><h4>Çalışan kaslar</h4>${harita(h.id, { buyuk: true })}<div class="an-kaslar">${a.kas.map(([ad, g]) => `<div${g ? ' class="ana"' : ''}><span>${esc(ad)}</span><b>${g ? 'Ana kas' : 'Yardımcı'}</b></div>`).join('')}</div></section>
     <section class="an-bolum"><h4>Sık yapılan hatalar</h4>${a.hatalar.map(([y, d]) => `<div class="an-hata"><p>${ikon('kapat', 'k')}${esc(y)}</p><p>${ikon('tamam', 'k')}${esc(d)}</p></div>`).join('')}</section>
     <section class="an-bolum"><h4>Ağrın olursa</h4><div class="agri">${agriMetni(h)}</div></section>`;
 };

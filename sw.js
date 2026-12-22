@@ -76,7 +76,7 @@ const DOSYALAR = [
   './js/antrenman.js',
   './js/antrenmanEkran.js',
   './js/antrenmanOturum.js',
-  './js/hareketOynat.js',
+  './js/hareketOynat.js', './js/hareketYer.js',
   './js/hareketAnlatim.js',
   './js/antrenmanKutuphane.js',
   './js/sporEkran.js',
@@ -189,6 +189,7 @@ self.addEventListener('activate', (e) => {
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
       // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
       .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
+      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -197,6 +198,8 @@ self.addEventListener('activate', (e) => {
 // Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
 // şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
 const MEDYA = 'kiloa-medya-1';
+// Spor klipleri değişince artar (js/hareketOynat.js MEDYA_SURUM ile aynı): telefondaki eskiler silinir, yenisi ilk izlemede iner
+const HAREKET = '?v=1';
 // 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
 // değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
 const YEMEK = 'kiloa-yemek-1';

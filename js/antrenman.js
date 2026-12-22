@@ -29,7 +29,7 @@ export const HAREKETLER_K = {
   'basamak': { ad: 'Basamak çıkma', tur: 'tekrar', kas: 'Bacak, kalça, kondisyon', ciftTaraf: true,
     teknik: ['Merdivenin ilk basamağının önünde dur; tırabzana tutun.', 'Bir ayakla basamağa çık, diğerini yanına getir, aynı sırayla in.', 'Her bacakla ayrı say; düzenli ve kontrollü yap.'],
     agri: { diz: 'Dizinde ağrı varsa daha alçak bir basamak kullan ya da yerinde dizlerini sırayla kaldırarak yürü.' } },
-  'superman': { ad: 'Yüzüstü süperman', tur: 'tekrar', kas: 'Sırt, kalça',
+  'superman': { ad: 'Yüzüstü süperman', tur: 'tekrar', kas: 'Bel, kalça',
     teknik: ['Yüzüstü yat, kollar öne uzanmış, alnın havlunun üstünde.', 'Sağ kol ve sol bacağı birlikte birkaç santim kaldır, 2 saniye tut.', 'İndir ve diğer çaprazla tekrarla.'],
     agri: { bel: 'Belinde ağrı varsa yalnızca kolları ya da yalnızca bacakları kaldır; ya da dört ayak üstünde kuş-köpek hareketi yap.' } },
 };

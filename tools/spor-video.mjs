@@ -17,7 +17,7 @@ await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => 
 await git('/?c=2#/plan'); await bekle(900);
 await js(`(await import('/js/antrenmanEkran.js')).antrenmanAc();`); await bekle(1100);
 await js(`document.querySelector('[data-basla]').click();`); await bekle(3400);
-await js(`const v = document.querySelector('.an-sahne video'); v.pause(); document.head.insertAdjacentHTML('beforeend', '<style>.an-halka .on, .an-kas-ad { transition: none !important; }</style>');`);
+await js(`const v = document.querySelector('.an-sahne video'); v.pause(); document.head.insertAdjacentHTML('beforeend', '<style>.an-halka .on, .an-harita { transition: none !important; }</style>');`);
 const sure = 4.75, hedef = 12;
 const [pi, pn] = parca.split('/').map(Number), N = Math.round(sure * tekrar * fps);
 for (let i = Math.floor(N * pi / pn); i < Math.floor(N * (pi + 1) / pn); i++) {

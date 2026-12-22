@@ -1,7 +1,7 @@
 // Evde spor: anlatım verisi, sayaç kuralları, hazır antrenmanlar ve kayıtlar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +14,8 @@ globalThis.document ??= { addEventListener() {}, documentElement: { dataset: {} 
 const { HAREKETLER_K, HAFTALAR_K, antrenmanYapildi, haftaninAntrenmani } = await import('../js/antrenman.js');
 const { HAREKETLER_EK, ANTRENMANLAR, EKIPMAN, antrenmanAdimlari, antrenmanSuresi, uygunAntrenmanlar, hareketBul } = await import('../js/antrenmanKutuphane.js');
 const { ANLATIM, fazBul } = await import('../js/hareketAnlatim.js');
-const { kasOrani } = await import('../js/hareketOynat.js');
+const { kasOrani, haritaYeri, harita, klipYolu, MEDYA_SURUM } = await import('../js/hareketOynat.js');
+const { YER } = await import('../js/hareketYer.js');
 const HEPSI = [...Object.keys(HAREKETLER_K), ...Object.keys(HAREKETLER_EK)];
 
 test('her hareketin anlatımı tam: fazlar bitişik, süre ve kas var, hata ile doğrusu çift', () => {
@@ -75,7 +76,26 @@ test('eski program ve kayıtlar değişmez; ek antrenman ayrı listede', () => {
   assert.equal(haftaninAntrenmani('2026-12-05', s), 1);
 });
 
-test('kadın ve erkek klipleri ve durağan kareleri eksiksiz; oynatıcı cinsiyete göre seçer', () => {
-  for (const c of 'ke') for (const id of HEPSI) for (const d of [`${id}.webm`, `${id}.webp`, `${id}-b.webp`, `${id}-kas.webp`]) assert.ok(existsSync(join(KOK, 'medya', 'hareket', `${c}-${d}`)), `${c}-${d}`);
+test('kas haritası antrenörü kapatmaz: her hareketin klibindeki boş yere konur, aynada yer de aynalanır', () => {
+  const bos = (k, sag, i) => parseInt(YER[k][(sag ? 20 : 0) + i], 36) / 35;
+  assert.equal(Object.keys(YER).length, 56);
+  for (const c of 'ke') for (const id of HEPSI) for (const [gen, yuk] of [[390, 340], [360, 190]]) for (const ayna of [false, true]) {
+    const k = `${c}-${id}`, h = (w) => w * .95 + 30, r = haritaYeri(k, gen, yuk, h, { ayna }); assert.match(YER[k], /^[0-9a-z]{40}$/, k);
+    if (!r) continue;
+    assert.ok(r.y >= 0 && r.y + h(r.w) <= yuk, k);
+    for (let i = Math.floor(r.y / yuk * 20); i < Math.min(20, (r.y + h(r.w)) / yuk * 20); i++) assert.ok((gen - yuk) / 2 + bos(k, r.sag !== ayna, i) * yuk >= r.x + r.w, `${k} ${gen} ${i}`);
+  }
+  const html = harita('otur-kalk'); assert.match(html, /Ön bacak, kalça<\/b><span>Yardımcı: arka bacak/); assert.equal((html.match(/k-otur-kalk-harita|e-otur-kalk-harita/g) || []).length, 2);
+});
+
+test('spor medyasının sürümü oynatıcı ile servis çalışanında aynı', () => {
+  assert.match(klipYolu('otur-kalk', 'webm'), new RegExp(`\\.webm\\?v=${MEDYA_SURUM}$`)); assert.ok(oku('sw.js').includes(`const HAREKET = '?v=${MEDYA_SURUM}';`));
+  for (const y of ['js/hikayeler.js', 'js/views/vucut.js', 'js/antrenmanEkran.js', 'js/sporEkran.js']) assert.doesNotMatch(oku(y), /"medya\/hareket\//, y);
+});
+
+test('kadın ve erkek klipleri, durağan kareleri ve kas haritaları eksiksiz; toplam 16 MB altında; oynatıcı cinsiyete göre seçer', () => {
+  let top = 0;
+  for (const c of 'ke') for (const id of HEPSI) for (const d of [`${id}.webm`, `${id}.webp`, `${id}-b.webp`, `${id}-harita.webp`]) { const y = join(KOK, 'medya', 'hareket', `${c}-${d}`); assert.ok(existsSync(y), `${c}-${d}`); const b = statSync(y).size; top += b; assert.ok(b > 500 && b < 700_000, `${c}-${d} ${b}`); }
+  assert.ok(top < 16e6, `${top}`);
   assert.match(oku('js/hareketOynat.js'), /cinsiyet === 'k' \? 'k' : 'e'/);
 });

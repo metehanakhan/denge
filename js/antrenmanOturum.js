@@ -44,7 +44,7 @@ export function oturumAc({ baslik, adimlar, nasil, bitti }) {
   function hareketCiz() {
     const { h, set, setler, bolum } = adimlar[i];
     baslikYaz(h.ad, `${bolum || `Set ${set}/${setler}`}, ${miktar(h)}`);
-    kok.innerHTML = `${yol()}${sahne(h.id, { ayna: yan === 1, yan: h.ciftTaraf ? (yan ? 'Şimdi öbür taraf' : 'Önce bir taraf') : '' })}<div class="an-eylem" data-eylem></div>
+    kok.innerHTML = `${yol()}${sahne(h.id, { ayna: yan === 1, yan: h.ciftTaraf ? (yan ? '2. taraf' : '1. taraf') : '' })}<div class="an-eylem" data-eylem></div>
       <div class="an-alt"><button class="metin-dugme" data-nasil>Doğru yapılışı</button><button class="metin-dugme soluk-d" data-atla>Hareketi atla</button></div>`;
     sahneNes?.birak();
     sahneNes = sahneBagla(kok, { onTur: tekrarSay });

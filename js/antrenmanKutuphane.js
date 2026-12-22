@@ -23,7 +23,7 @@ export const HAREKETLER_EK = {
   'lastik-acis': { ad: 'Lastiği yana açış', tur: 'tekrar', kas: 'Sırt, omuz', ekip: 'lastik',
     teknik: ['Lastiği göğüs hizasında, omuz genişliğinde tut; avuçların yere baksın.', 'Kolların neredeyse düz, ellerini iki yana aç.', 'Yavaşça başlangıca dön, lastik gevşemesin.'],
     agri: { omuz: 'Omzunda ağrı varsa ellerini daha geniş tut ve yarıya kadar aç.' } },
-  'lastik-biseps': { ad: 'Lastikle kol bükme', tur: 'tekrar', kas: 'Ön kol', ekip: 'lastik',
+  'lastik-biseps': { ad: 'Lastikle kol bükme', tur: 'tekrar', kas: 'Pazı', ekip: 'lastik',
     teknik: ['Lastiğin ortasına iki ayağınla bas, uçlarını tut; avuçların öne baksın.', 'Dirseklerin gövdende, ellerini omuzlarına doğru kaldır.', 'Yavaşça indir.'],
     agri: { omuz: 'Omzunda ağrı varsa otur ve lastiğe tek ayağınla bas, direnç azalır.' } },
   'lastik-yana': { ad: 'Lastikle yana adım', tur: 'tekrar', kas: 'Kalçanın yanı, bacak', ekip: 'lastik',
