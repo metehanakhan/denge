@@ -1,3 +1,5 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
 node tools/1202-program-cekim.mjs
-node tools/yemek-ekleme-karsilastir.mjs 7953c35d938b783d77af76d812d38ea3f49ec9a3
+# Deneme (yalnız koşudaki kopyada): css/app.css'in ilk yorumu erken kapandığı için düşen Onest latin @font-face geri gelince hikâye denetimi
+node -e f=require('fs'),p='css/app.css',s=f.readFileSync(p,'utf8');f.writeFileSync(p,s.replace('docs/TEMA.md.\u0020*/','docs/TEMA.md.'));console.log('css',s.length,f.readFileSync(p,'utf8').length)
+node tools/hikaye-tasma.mjs --hizli
