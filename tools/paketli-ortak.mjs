@@ -74,13 +74,14 @@ export function paketliYaz(CIKTI, sonuc) {
     if (enCok !== x.marka) { if (x.ad.startsWith(x.marka)) x.ad = enCok + x.ad.slice(x.marka.length); x.marka = enCok; }
   }
   sonuc.sort((a, b) => SIRA.indexOf(a.kat) - SIRA.indexOf(b.kat) || a.ad.localeCompare(b.ad, 'tr'));
-// Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, foto, lt, grup?]; yüklenirken nesneye açılır.
+// Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, foto, bayrak, grup?]; yüklenirken nesneye açılır.
+// bayrak: 1 lif yaklaşık (lt), 2 tuz yaklaşık (st), 4 besin değerleri tahmini (th); toplamı yazılır
 // foto: 0 yok, 1 img/urun/<barkod>.webp, metin img/urun/<metin>.webp (başka ürünün görseli ya da barkodsuz kayıt)
-  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.foto ? (x.foto === 1 ? 1 : x.foto) : 0, x.lt ? 1 : 0, ...(x.gr ? [x.gr] : [])]);
+  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.foto ? (x.foto === 1 ? 1 : x.foto) : 0, (x.lt ? 1 : 0) + (x.st ? 2 : 0) + (x.th ? 4 : 0), ...(x.gr ? [x.gr] : [])]);
   const bas = `// Markalı paketli ürünler (17 Aralık): Open Food Facts (https://world.openfoodfacts.org), Türkiye'de satılan ürünler.
 // Veri lisansı: Open Database License (ODbL 1.0); ürün fotoğrafları Creative Commons Attribution-ShareAlike (CC BY-SA 3.0).
 // Kayıt ve atıf: docs/gorsel/KAYNAKLAR.md "Paketli ürünler". Değerler ürünün etiketinden, 100 g (içecekte 100 ml) için;
-// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, foto (1: img/urun/<barkod>.webp, metin: img/urun/<metin>.webp), gr (üst grup) ve lt (lif etikette yok, tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
+// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, foto (1: img/urun/<barkod>.webp, metin: img/urun/<metin>.webp), gr (üst grup), lt (lif etikette yok, tahmini), st (tuz etikette yok, tahmini) ve th (besin değerleri tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
 // Boyut için kayıtlar sıkışık satır (dizi) olarak yazılır, dosya sonunda foods.js biçimindeki nesnelere açılır. Tembel yüklenir.
 // Seçim: OFF'ta Türkiye etiketli, adı, markası ve 100 g besin değerleri tam olan; 4p+4c+9f ile enerji ±%20 tutarlı ürünler.
 // Etiket değerleri zamanla değişebilir; indirme tarihi 17 Aralık 2026.
@@ -88,9 +89,9 @@ const PKAT = ${JSON.stringify(SIRA)};
 const PSATIR = [
 `;
   const son = `];
-export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto, lt, gr]) => ({
+export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto, by, gr]) => ({
   id, ad, marka, kat: PKAT[kat], k, p, c, f, l, s, ...(sk == null ? {} : { sk }),
-  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto } : {}), ...(lt ? { lt: 1 } : {}), ...(gr ? { gr } : {}),
+  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto } : {}), ...(by & 1 ? { lt: 1 } : {}), ...(by & 2 ? { st: 1 } : {}), ...(by & 4 ? { th: 1 } : {}), ...(gr ? { gr } : {}),
 }));
 `;
 // js/paketli.js bütünüyle üretilir (js/foods.js paketliYukle ile tembel yükler)

@@ -50,6 +50,8 @@ const sayi0 = (x) => (sayiMi(x) ? x : 0);
 export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markalar = new Set() } = {}) {
   if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
   if (!u.ad) return { ret: 'ad yok' };
+  // Besin denetimi (tools/besin-duzelt.py): değeri hiç güvenilmeyen kayıt uygulamada gösterilmez
+  if (u.gizle) return { ret: 'değeri güvenilmez' };
   let kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
   if (u.kategori === 'temel-gida' && BAKLIYAT.test(String(u.ad))) kat = 'Baklagil';
   else if (u.kategori === 'temel-gida' && KURUYEMIS.test(String(u.ad)) && !/ezme|un\b/i.test(String(u.ad))) kat = 'Kuruyemiş & Atıştırmalık';
@@ -76,14 +78,20 @@ export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markala
   if (sayiMi(u.porsiyonG) && u.porsiyonG >= 3 && u.porsiyonG <= 700 && !(sayiMi(u.paketG) && Math.abs(u.porsiyonG - u.paketG) <= 1)) {
     por.push([`1 porsiyon (${Math.round(u.porsiyonG)} ${birim})`, Math.round(u.porsiyonG)]);
   }
-  const sodyum = sayiMi(u.sodyumMg) ? u.sodyumMg : sayiMi(u.tuz) ? u.tuz * 400 : 0;
+  // Tuz etikette yok ya da imkânsızsa manifestin tahmini (tuzTahmin) ve "yaklaşık" bayrağı (st)
+  const tuzVar = sayiMi(u.sodyumMg) || sayiMi(u.tuz);
+  const sodyum = sayiMi(u.sodyumMg) ? u.sodyumMg : sayiMi(u.tuz) ? u.tuz * 400 : sayiMi(u.tuzTahmin) ? u.tuzTahmin * 400 : 0;
   // Lif: etiketteki değer; yoksa manifestin kategori tahmini (lifTahmin) ve "yaklaşık" bayrağı (lt)
   const lifVar = sayiMi(u.lif) && u.lifKaynak !== 'tahmin';
   const lif = lifVar ? u.lif : sayiMi(u.lifTahmin) ? u.lifTahmin : sayiMi(u.lif) ? u.lif : 0;
   const kayit = { ad, marka: ma.marka, kat, k: Math.round(u.kcal), p: yuvarla(sayi0(u.protein)), c: yuvarla(sayi0(u.karbonhidrat)), f: yuvarla(sayi0(u.yag)), l: yuvarla(lif), s: Math.round(sodyum) };
   if (!lifVar) kayit.lt = 1;
+  if (!tuzVar && sayiMi(u.tuzTahmin)) kayit.st = 1;
+  // Besin değeri kesin değil (çevrilmiş, benzer üründen ya da kaynaklar tutmuyor): ekranda "tahmini" yazar
+  if (u.dogrulama === 'tahmini' || u.dogrulama === 'supheli') kayit.th = 1;
   if (sayiMi(u.seker) && u.seker <= sayi0(u.karbonhidrat) + 0.5) kayit.sk = yuvarla(u.seker);
-  kayit.por = porSirala(por, sivi);
+  // Değerler hazırlanmış (sulu, sütlü) hâl içinse kuru paket gramı yanıltır: porsiyon hazır hâlin ölçüsü
+  kayit.por = Array.isArray(u.hazirlanmis) ? u.hazirlanmis.map((x) => [...x]) : porSirala(por, sivi);
   kayit.barkod = u.barkod || null;
   // Görsel yolu manifestin gorsel alanından (barkoddan türetilmez: "off-benzer" görselde ve barkodsuz kayıtta dosya adı
   // görselin alındığı OFF ürününün barkodu). Kendi barkoduyla aynıysa 1, değilse img/urun/ altındaki dosya adı (uzantısız).
@@ -111,6 +119,11 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const buTur = new Map(); // bu koşuda dokunulan kayıt → market kodu (aynı adlı iki market kaydı ayrı kalsın)
   for (const u of urunler) {
     const { kayit, ret: neden } = manifestKaydi(u, { gorselVar, markalar });
+    // Gizlenen ürünün eski kaydı da çıkar
+    if (u.gizle) {
+      const e = (u.barkod && barkodla.get(u.barkod)) || (!u.barkod && anahtar.get(adA(manifestKaydi({ ...u, gizle: null }, { gorselVar, markalar }).kayit?.ad || '')));
+      if (e) sonuc.splice(sonuc.indexOf(e), 1);
+    }
     if (!kayit) { ret[neden] = (ret[neden] || 0) + 1; continue; }
     // Aynı ürün: barkodla; barkodsuz market kaydında aynı ad. Barkodu farklı aynı adlı ürün ayrı kalır, adına paket boyu eklenir.
     const ayniAd = anahtar.get(adA(kayit.ad));
@@ -125,7 +138,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
     if (eski) {
       // Kimlik ve ad korunur (son kayıtlar ve favoriler bozulmasın); değerler, porsiyon ve fotoğraf manifestten
       const { ad, marka, ...deger } = kayit;
-      delete eski.sk; delete eski.foto; delete eski.lt;
+      delete eski.sk; delete eski.foto; delete eski.lt; delete eski.st; delete eski.th;
       Object.assign(eski, deger, { barkod: kayit.barkod || eski.barkod, por: kayit.por.length ? kayit.por : eski.por });
       buTur.set(eski, u.marketKodu || u.barkod || u.ad);
       eslesme.push([eski, u]);
@@ -150,10 +163,12 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
 // göre. Porsiyon sayfası ürün açılınca tembel yükler. Yalnız kaynakta olan alan yazılır. Kısa anahtarlar:
 //   dy doymuş yağ (g / 100), ic içindekiler, al alerjenler, iz iz miktarda içerebilir, ka katkılar (E-kodları), nv NOVA 1-4,
 //   ns Nutri-Score a-e, pm palm yağı (true/false), tt tatlandırıcı, vg vegan, vj vejetaryen, gl glutensiz, ur üretici,
-//   me menşei, kn kaynak ('off' | 'market'), lt lif tahmini (true)
+//   me menşei, kn kaynak ('off' | 'market'), lt lif tahmini (true), dg doğrulama ('i' iki kaynak, 'e' etiket, 'g' gönüllü
+//   girişi, 't' tahmini, 's' şüpheli; js/urunIcerik.js DOGRULAMA), dn tahmini ya da şüpheli olma nedeni
 const liste = (x) => (Array.isArray(x) ? x.map(String).map((y) => y.trim()).filter(Boolean) : typeof x === 'string' && x.trim() ? x.split(/\s*,\s*/).filter(Boolean) : null);
 const evetHayir = (x) => (x === true || x === false ? x : x === 'evet' || x === 'yes' ? true : x === 'hayir' || x === 'hayır' || x === 'no' ? false : undefined);
 const KAYNAK_ONEK = { migros: 'https://www.migros.com.tr/' };
+const DOGRULAMA_KOD = { 'iki-kaynak': 'i', etiket: 'e', gonullu: 'g', tahmini: 't', supheli: 's' };
 export function detayKaydi(u) {
   const d = {};
   if (sayiMi(u.doymusYag)) d.dy = yuvarla(u.doymusYag);
@@ -170,6 +185,9 @@ export function detayKaydi(u) {
   d.kn = u.kaynak === 'market-etiketi' ? 'market' : 'off';
   if (typeof u.kaynakTarihi === 'string' && /^\d{4}-\d{2}/.test(u.kaynakTarihi)) d.tr = u.kaynakTarihi.slice(0, 10);
   if (u.lifTahmin != null && u.lif == null) d.lt = true;
+  const dg = DOGRULAMA_KOD[u.dogrulama];
+  if (dg) d.dg = dg;
+  if ((dg === 't' || dg === 's') && u.dogrulamaNeden) d.dn = u.dogrulamaNeden;
   // Görsel kaynağı (fotoğrafın sağ altındaki atıf): kaynak kodu Open Food Facts dışındaysa, yükleyici, ürün sayfası
   // varsayılandan farklıysa, görsel lisansı CC BY-SA 3.0 dışındaysa (boşlar yazılmaz)
   if (typeof u.gorsel === 'string') {
