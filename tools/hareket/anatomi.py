@@ -118,3 +118,59 @@ class Anatomi:
         s.kur('ic ' + y, q, np.array(tr), -1, sil, None)
     def goster(s, ac):
         for o, *_ in s.nesne: o.hide_render = not ac
+
+
+# ------------------------------------------------------------------ köşedeki kas haritası: ayakta duran beden, bütün kaslar
+GOVDE = {'gogus': ['clavicular part of {} pectoralis major', 'sternocostal part of {} pectoralis major', 'abdominal part of {} pectoralis major'],
+         'sirt': ['latissimus dorsi', 'teres major', 'ascending part of {} trapezius', 'transverse part of {} trapezius'],
+         'sirt_ust': ['ascending part of {} trapezius', 'transverse part of {} trapezius', 'infraspinatus muscle', 'teres major', 'rhomboid major'],
+         'karin': ['rectus abdominis', 'external oblique'], 'bel': ['iliocostalis lumborum', 'iliocostalis thoracis', 'longissimus thoracis']}
+KOL = {'omuz': ['clavicular part of {} deltoid', 'acromial part of {} deltoid', 'spinal part of {} deltoid'], 'biseps': ['short head of {} biceps brachii', 'long head of {} biceps brachii'],
+       'triseps': ['medial head of {} triceps brachii', 'lateral head of {} triceps brachii', 'long head of {} triceps brachii']}
+
+
+class Ayakta:
+    """Kasları o anki duruşa (ayakta, kollar yanda) doğrudan oturtur; iskelete bağlamaz. s.kas[(ad, yan)] = nesneler."""
+    def __init__(s, ins, pay=.97):
+        s.ins, s.pay, s.kas = ins, pay, {}; v = ins.en_alt(); me = ins.mesh.data; me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); t = t.reshape(-1, 3)
+        gad = {g.index: g.name for g in ins.mesh.vertex_groups}; w = lambda *k: np.array([sum(g.weight for g in x.groups if any(a in gad[g.group] for a in k)) for x in me.vertices]); kolw = w('UpperArm', 'Forearm', 'Hand', 'Finger'); s.ustkol = w('UpperArm')
+        dv, dt = yukle('skin'); bk = (np.abs(dv[:, 0]) > np.where(dv[:, 2] > 1.2, .30, np.where(dv[:, 2] > .85, .163, .20))); sec = lambda tr, k: tr[~k[tr].any(1)]
+        s.av = BVHTree.FromPolygons(v.tolist(), sec(t, kolw > .5).tolist()); s.bs = BVHTree.FromPolygons(dv.tolist(), sec(dt, bk).tolist()); s.v, s.kolw, s.dv, s.bk = v, kolw, dv, bk
+        n = ins.nokta
+        for yon, y, sx in (('left', 'L', 1), ('right', 'R', -1)):
+            f = yukle(yon + ' femur')[0]; ti = yukle(yon + ' tibia')[0]; ust = f[f[:, 2] > f[:, 2].max() - .05]; bas = ust[np.abs(ust[:, 0]) < np.abs(ust[:, 0]).min() + .045].mean(0); diz = f[f[:, 2] < f[:, 2].min() + .035].mean(0); bil = ti[ti[:, 2] < ti[:, 2].min() + .03].mean(0)
+            hu = yukle(yon + ' humerus')[0]; b1 = hu[hu[:, 2] > hu[:, 2].max() - .045]; om = b1[np.abs(b1[:, 0]) < np.abs(b1[:, 0]).min() + .04].mean(0); dir_ = hu[hu[:, 2] < hu[:, 2].min() + .03].mean(0)
+            s.bp = {'kalca': bas, 'omuz': om}; a, b = Silindir(s.bs, bas, diz, sx, True), Silindir(s.av, n(y + ' Thigh'), n(y + ' Calf'), sx, True); c, d = Silindir(s.bs, diz, bil, sx, True), Silindir(s.av, n(y + ' Calf'), n(y + ' Foot'), sx, True)
+            for k, L in BACAK.items():
+                p, q = (c, d) if k == 'baldir' else (a, b)
+                for m in L: s.ekle(k, y, m, yon, lambda x, p=p, q=q: (lambda t, u, r: q.nokta(t, u, r * np.clip(q.yari(t, u) / p.yari(t, u), .5, 1.8) * pay))(*p.kutup(x)))
+            gv = s.govde(bas, om, n(y + ' Thigh'), n(y + ' UpperArm'))
+            for k, L in GOVDE.items():
+                for m in L: s.ekle(k, y, m, yon, gv)
+            kl = s.kol(om, dir_, np.array(n(y + ' UpperArm')), np.array(n(y + ' Forearm')))
+            for k, L in KOL.items():
+                for m in L: s.ekle(k, y, m, yon, kl)
+    def ekle(s, k, y, m, yon, f):
+        ad = m.format(yon) if '{}' in m else f'{yon} {m}'; o = bpy.data.objects.get('kas ' + ad)
+        if not o:
+            p, tr = yukle(ad); q = f(p); me = bpy.data.meshes.new(ad); me.from_pydata(q.tolist(), [], tr.tolist()); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); o = bpy.data.objects.new('kas ' + ad, me); bpy.context.collection.objects.link(o)
+            c = q - q.mean(0); _, _, U = np.linalg.svd(c, full_matrices=False); l = c @ U[0]; l = (l - l.min()) / (np.ptp(l) + 1e-9)
+            for a, e in (('boy', l), ('e0', c @ U[0]), ('e1', c @ U[1]), ('e2', c @ U[2])): me.attributes.new(a, 'FLOAT', 'POINT').data.foreach_set('value', e)
+        s.kas.setdefault((k, y), []).append(o)
+    def govde(s, kb, ob, ka, oa):
+        """Gövde: boy kalça ve omuz eklemine göre, en her yükseklikte iki bedenin gövde genişliği (omuzda eklem aralığı) oranıyla."""
+        zb, zo = kb[2], ob[2]; yb, yo = ka.z, oa.z; u = np.linspace(-.15, 1.35, 31)
+        def kesit(v, z): q = v[np.abs(v[:, 2] - z) < .02]; return (np.percentile(np.abs(q[:, 0]), 98), q[:, 1].min(), q[:, 1].max()) if len(q) > 8 else (np.nan,) * 3
+        B_ = np.array([kesit(s.dv[~s.bk], zb + (zo - zb) * i) for i in u]); A_ = np.array([kesit(s.v[s.kolw < .3], yb + (yo - yb) * i) for i in u])
+        r = A_[:, 0] / B_[:, 0]; ro = abs(oa.x) / abs(ob[0]); k = np.clip((u - .62) / .25, 0, 1); r = np.where(np.isnan(r), ro, r) * (1 - k) + ro * k; r = np.convolve(np.pad(r, 2, 'edge'), np.ones(5) / 5, 'valid')
+        for M in (A_, B_):
+            for j in (1, 2): i = np.isnan(M[:, j]); M[i, j] = np.interp(u[i], u[~i], M[~i, j]); M[:, j] = np.convolve(np.pad(M[:, j], 5, 'edge'), np.ones(11) / 11, 'valid')  # göğüs çıkıntısı karnı kırıştırmasın
+        def f(p):
+            t = (p[:, 2] - zb) / (zo - zb); I = lambda M: np.interp(t, u, M); d = (p[:, 1] - I(B_[:, 1])) / (I(B_[:, 2]) - I(B_[:, 1])); return np.stack([p[:, 0] * I(r), I(A_[:, 1]) + d * (I(A_[:, 2]) - I(A_[:, 1])), yb + t * (yo - yb)], 1)
+        return f
+    def kol(s, O, K, P, Q):
+        ax, bx = (K - O) / np.linalg.norm(K - O), (Q - P) / np.linalg.norm(Q - P); R = np.array(V(ax).rotation_difference(V(bx)).to_matrix())
+        def kal(v, O, a, L): d = v - O; t = d @ a / L; r = np.linalg.norm(d - np.outer(t * L, a), axis=1); return np.median(r[(np.abs(t - .55) < .12) & (r < .075)])
+        LO, LP = np.linalg.norm(K - O), np.linalg.norm(Q - P); m = kal(s.v[s.ustkol > .6], P, bx, LP) / kal(s.dv, O, ax, LO); m = float(np.clip(m, .75, 1.25)) if m == m else 1.0
+        def f(p): d = p - O; t = d @ ax; e = (d - np.outer(t, ax)) * m; return P + np.outer(t * LP / LO, bx) + e @ R.T
+        return f
