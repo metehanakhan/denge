@@ -15,7 +15,7 @@ def norm(s):
     s=re.sub(r'([a-z])\1{2,}',r'\1',s)
     return re.sub(r'\s+',' ',s).strip()
 def oku(f): return [json.loads(l) for l in open(f) if l.strip()]
-EK=[]
+EK=[]; AYRI=[]
 def yukle():
     EK.clear()
     B=[x for f in sorted(glob.glob(KOK+'bilgi/*.jsonl')) for x in oku(f)]
@@ -35,6 +35,26 @@ def yukle():
         i=x['id']; i='bilgi:'+yer.get(i[6:],i[6:]) if i.startswith('bilgi:') else i
         if i=='n:protein': i='s-protein'
         assert i in V,i; EK.append((i,x['q']))
+    # Danışma konuşması (veri/sohbet): her alt soru bir sınıf (n:dn-konu.alt). Konu açıkken söylenen eksik cümleler, açık konuyu
+    # söyleyen "zq<konu>" ön ekiyle öğretilir; başka işlere ait cümleler de aynı ön ekle verilir ki konu açıkken komut kaçmasın.
+    S=[x for f in sorted(glob.glob(KOK+'sohbet/*.jsonl')) for x in oku(f)]
+    for x in S: e='n:dn-'+x['konu']+'.'+x['alt']; V[e]+=x['soru']
+    r=random.Random(7); hep=[(q,e) for e in sorted(V) for q in V[e] if q]; konular=sorted({x['konu'] for x in S})
+    for x in S:
+        e='n:dn-'+x['konu']+'.'+x['alt']; V[e]+=['zq'+x['konu']+' '+q for q in x['takip']*2+r.sample(x['soru'],6)]
+    # Etiketli uzun konuşmalar (veri/konusma): her satır bir sohbet, her sözün gitmesi gereken alt soru yanında.
+    kon=[x['tur'] for f in sorted(glob.glob(KOK+'konusma/*.jsonl')) for x in oku(f)]
+    if os.environ.get('KTUT'): AYRI[:]=[T for i,T in enumerate(kon) if i%7==3]; kon=[T for i,T in enumerate(kon) if i%7!=3]
+    for T in kon:
+        o=None
+        for q,k in T:
+            if not k: o=None; continue
+            e='n:dn-'+k; assert e in V,e
+            if o: V[e]+=['zq'+o.split('.')[0]+' '+q]+([q] if len(q.split())>=int(os.environ.get('YALIN','4')) else [])
+            else: V[e].append(q)
+            o=k
+    for k in konular:
+        for q,e in r.sample(hep,150): V[e].append('zq'+k+' '+q)
     return V,ters,yer,B,M
 
 import json,random,zlib,sys,time,math,numpy as np,torch,torch.nn as nn
@@ -167,4 +187,13 @@ if __name__=='__main__':
             n,W,C=yaz(m,E,T,yol,bit,'2026-12-22'); 
             m2=Net(KOVA,D,len(E)); m2.e.weight.data=W; m2.c.weight.data=C; m2.c.bias.data=m.c.bias.data; m2.eval(); z2=m2(*X)
             print(bit,'bit',n,'bayt','ic1',(z2.argmax(1)==yt).float().mean().item(),'özgün',(z.argmax(1)==yt).float().mean().item())
+        if AYRI:
+            dn=[i for i,e in enumerate(E) if e.startswith('n:dn-')]
+            for ad,on in (('konu',lambda o:'zq'+o.split('.')[0]+' '),('yalın',lambda o:'')):
+                q=[(norm(on(T[i-1][1])+T[i][0]),T[i][1]) for T in AYRI for i in range(1,len(T)) if T[i][1] and T[i-1][1]]
+                h=m2(*yig([np.array(oz(a,KOVA,NG)) for a,_ in q])); h2=torch.full_like(h,-99.); h2[:,dn]=h[:,dn]
+                hy=torch.tensor([ix['n:dn-'+k] for _,k in q]); k3=h.topk(3,1).indices
+                TOP=TOP+torch.softmax(h/T,1) if ad!='konu' else torch.softmax(h/T,1)
+                print('AYRI',ad,len(q),'ic1',round((h.argmax(1)==hy).float().mean().item(),3),'ic3',round((k3==hy[:,None]).any(1).float().mean().item(),3),'yalnız danışma ic1',round((h2.argmax(1)==hy).float().mean().item(),3))
+            print('AYRI ortalama ic1',round((TOP.argmax(1)==hy).float().mean().item(),3))
         json.dump([[te[i][0],torch.softmax(z2[i]/T,0).topk(3).values.tolist(),[E[j] for j in z2[i].topk(3).indices.tolist()]] for i in range(0,len(te),40) if te[i][0].strip()],open(ARA+'asistan-esitlik.json','w'))

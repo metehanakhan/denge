@@ -5,9 +5,11 @@
 // Asistan diyetisyen olduğunu söylemez. Hastalık, ilaç, hamilelik, çocuk, yeme bozukluğu ve acil durum bu dosyaya gelmez:
 // js/mebraDiyalog.js güvenlik katmanı önce bakar; hamilelikte (kayitModu) ve yeme sinyalinden sonra buradan cevap çıkmaz.
 import { gunEkle, gunOku, anahtar } from './store.js';
-import { gunHedefi, gunToplam, plan, suHedefi, kayitModu, kiloVermeEngeli, proteinOnerisiKapali, haftalikHiz } from './calc.js';
+import { adimHedefi, gunHedefi, gunToplam, plan, suHedefi, kayitModu, kiloVermeEngeli, proteinOnerisiKapali, haftalikHiz } from './calc.js';
 import { sayi, ondalikSabit } from './ui.js';
 import { sayilariCevir, besinKalemleri } from './mebraKomut.js';
+import { adimSozu, suSozu } from './mebraEspri.js';
+import { sohbetSec, sohbetDevam, sohbetMetni, sohbetCip, sohbetKonu, basiDuzelt, soruMu } from './mebraBanka.js';
 
 const kc = (x) => `${sayi(Math.round(x))} kcal`;
 const bir = (x) => ondalikSabit(Math.round(x * 10) / 10);
@@ -268,6 +270,12 @@ const AILE = {
 const KARDES = new Map(Object.entries(AILE).flatMap(([id, l]) => [[`n:dn-${id}`, id], ...l.split(' ').filter(Boolean).map((x) => [x.includes(':') ? x : `bilgi:${x}`, id])]));
 // Sık söylenen ama modelin payını başka bilgi konularına dağıttığı dertler: doğrudan danışma konusu
 const ROTA = [
+  ['sporsuz', /(diz|eklem|menisk|topuk|ayak|bel|boyun)[a-z]* .{0,14}(agri|sizi|fitik|tutul)/],
+  ['motivasyon', /^(artik |ya |valla |of+ )*(biraksam mi|birakayim mi|birakiyorum|birakicam|birakacagim|pes ediyorum|pes etsem)( mi)?( diyorum| acaba| artik| bu isi| diyeti| ya| galiba)*$/],
+  ['veremiyorum', /^(?!.*(karar|tansiyon|seker(im)? |su veremi|ders)).*(az yiyo|az yedi|spor|yuruyo|dikkat|ugras|deniyo|aydir|haftadir|neden|niye|nicin|ne yapsam).{0,44}( |^)(kilo )?(veremi|zayiflayam|zayiflami|gitmiyo|dusmuyo|inmiyo|vermiyo)/],
+  ['durma', /(haftadir|aydir|gundur|kac gundur|gunlerdir|haftalardir|yuruyo|spor yap|diyet yap|dikkat edi).{0,40}(kipirda(mi|ma)|oynami|degismi|degismedi|ayni (kilo|yerde|sayi)|inmedi|dusmedi|yerinde say)/],
+  ['gece', /(gece|aksam yemegi[a-z]* .{0,20}sonra|yatmadan|gec saat).{0,40}(buzdolab|dolab|mutfa|atistir|kemir|tirtik)/],
+  ['kacamak', /(ne varsa|ne bulduysam|hepsini|cok fazla|cok|fazla|abart[a-z]*|ustune|bastan sona).{0,24}(yedim|yemisim|goturdum|gomdum|silip supur)|(yedikce yedim|dagittim yine|kendimi kaybettim|kacirdim)/],
   ['veremiyorum', /(neden|niye|nicin)[a-z ]{0,20}(zayiflayam|kilo verem|kilo vermi|zayiflami)/], ['aclik', /(bir|bi|bisi|bisey|surekli|hep)? ?(sey|seyler|bisi|bisey|yemek)? ?yiyesim (var|gel)|aklim[a-z ]{0,12}yemek|(gercek(ten)? ac(lik|im| miyim)?).{0,30}(anla|bil)|sonra (yeniden|tekrar|yine|hemen|gene) ac(ik|im)|sonra acikiyo/],
   ['kahvalti', /kahvalti[a-z]*.{0,20}(ne yersem|ne yesem|ne yiyeyim|ne yemeli).{0,30}(tok|oglen)|(16 ?8|on alti sekiz)|(oglen|ogle)[a-z]* (yemegi[a-z]* )?(yemiyo|atliyo|yiyemiyo)/], ['kacamak', /(cips|cikolata|biskuvi|dondurma|pasta|pizza|paket)[a-z]*.{0,40}(bitirdim|gomdum|yedim|dagittim).{0,40}(kizgin|pisman|suclu|nefret|uzgun|dengele|telafi)|(dagittim|dagitmisim|kacirdim|bozdum).{0,60}(hic yeme|ac kal|dengele|telafi)|iki gun .{0,10}(her sey|bozu)|bozuyorum .{0,20}dongu/],
   ['baslangic', /(neler|ne|hangileri|hic mi) .{0,12}yasak|neleri yi(yebil|yeyim)|basl(iyo|ayaca|ayica).{0,30}(ne al|market|alisveris)|(ne al).{0,20}market.{0,30}basl/], ['tartiartis', /(regl|adet)[a-z]*.{0,30}(kilo|fazla|tarti)/], ['nezamantarti', /tarti[a-z]* .{0,14}(baska|farkli).{0,30}(baska|farkli|gosteri|diyo)/],
@@ -275,16 +283,65 @@ const ROTA = [
   ['ucuz', /(diyet|fit|light)[a-z]* urun[a-z]*.{0,20}(paha|sart|almasam|gerek|zorunda)/], ['porsiyon', /tabag?[a-z]*.{0,14}(neyin|ne kadar yer|yer kapla|bolum|bolmeli)/], ['tatli', /(baklava|kunefe|pasta|kek|tatli|lokum|dondurma)[a-z]* .{0,16}(evde|komsu|getirdi|bana bak|duruyo|goz kirp)|(cikolata|tatli|seker) kriz/],
   ['gobek', /(basen|kalca|bacak)[a-z]* .{0,8}(gitmi|incelmi|kalin|vermi)|dogum[a-z]* sonra.{0,20}(gobe|karn|karin)/], ['stres', /(patron|mudur|esimle|annemle|tartis|kavga)[a-z]*.{0,40}(yiyo|saldir|atistir)/], ['kackalori', /(\d{2,4}) (kalori )?(fazla|asmis|astim)( gor| ol| cik|$)|kalori[a-z]*.{0,14}hedef[a-z]*.{0,6}(asti|gecti|ustun)/], ['ofis', /(is ?yeri|ofis|iste )[a-z]*.{0,20}soguk yi/],
 ];
-export function konuSec(n, tah) { if (/(uygulamay|tanitim tur|turu(nu)? yeniden|health connect|bildirim|hatirlatma (kur|ekle|ac)|tahlil sonuc)/.test(n)) return null; const r = ROTA.find(([, re]) => re.test(n)); return r && !/(gunluk|haftalik|bana) .{0,20}(menu|liste|program)/.test(n) ? { id: r[0], p: 0.9 } : modeldenKonu(tah); }
+// Kendi sözüyle konusu belli olan cümle (ROTA) doğrudan o konuya gider; ötekilerde model karar verir
+const UZGUN = /(cok |bugun )?(uzgunum|mutsuzum|kotuyum|moralim (cok )?(bozuk|sifir)|agladim|aglamak istiyorum|depresyon)/; const YEMEK_SOZ = /(ye(dim|yo|mek|me|di)|diyet|kilo|tarti|atistir|tatli|dolap|abur|spor)/;
+function bankaSec(n, tah) {
+  if (DISI.test(n) || (UZGUN.test(n) && !YEMEK_SOZ.test(n))) return null; const r = !/(kalori|kac|nedir|tarif)/.test(n) && ROTA.find(([, re]) => re.test(n)); const u = tah[0];
+  return sohbetSec(n, tah, kardes, r && !(u?.p > 0.6 && !u.e.startsWith('n:dn-') && !kardes(u.e) && !/^bilgi:/.test(u.e)) ? YENI[r[0]] || r[0] : null);
+}
+const DISI = /(uygulamay|tanitim tur|turu(nu)? yeniden|health connect|bildirim|hatirlatma (kur|ekle|ac)|tahlil sonuc)|(gunluk|haftalik|bana) .{0,20}(menu|liste|program)/;
+export function konuSec(n, tah) { if (/(uygulamay|tanitim tur|turu(nu)? yeniden|health connect|bildirim|hatirlatma (kur|ekle|ac)|tahlil sonuc)/.test(n)) return null; const bs = bankaSec(n, tah); if (bs) return { id: ESKI[bs.konu] || bs.konu, p: bs.p }; const r = ROTA.find(([, re]) => re.test(n)); return r && !/(gunluk|haftalik|bana) .{0,20}(menu|liste|program)/.test(n) ? { id: r[0], p: 0.9 } : modeldenKonu(tah); }
 export function modeldenKonu(tah) {
   const top = new Map(); let disi = 0;
   for (const { e, p } of tah) { const id = KARDES.get(e); if (id) top.set(id, (top.get(id) || 0) + p); else disi = Math.max(disi, p); }
   const [en] = [...top].sort((a, b) => b[1] - a[1]);
   return en && en[1] > disi * 1.3 ? { id: en[0], p: en[1] } : null;
 }
+// ---------- Cevap bankası (js/mebraBanka.js) ----------
+// Banka konusunun bu dosyadaki karşılığı: genel soruda sorulan takip sorusu ve bilgi bankası bağlantısı oradan gelir
+const ESKI = { kalori: 'kackalori', tarti: 'tartiartis', duygusal: 'stres', protein: 'proteinne', diyetler: 'kararsizdiyet', karbonhidrat: 'karb', spor: 'hangispor', bolgesel: 'gobek', butce: 'ucuz' };
+const YENI = { ...Object.fromEntries(Object.entries(ESKI).map(([a, b]) => [b, a])), saymadan: 'kalori', nezamantarti: 'tarti' };
+const kardes = (e) => { const id = KARDES.get(e); return id && (YENI[id] || id); };
+const BK = { disarida: 'disarida-yemek', icecek: 'su-sayilir', meyve: 'meyve-kilo', adim: 'adim-kac', uyku: 'uyku-kilo', olcu: 'mezura' };
+function bankaCevabi(k, K, dn = {}, yakin = [], n = '', on = '') {
+  const konu = k.split('.')[0]; const e = BY.get(ESKI[konu] || konu); const gorK = [...(dn.gorK || []), k]; const sy = dn.sy || [];
+  let m = sohbetMetni(k, K, sy); if (!m) return null; if (!dn.gorK?.length && K.yon === 'iniyor' && /^(veremiyorum\.(genel|azyiyorum|sporla|henuzbasladi)|durma\.(genel|kaloridusur))$/.test(k)) m = { metin: e.c(K, n, {}), sayilar: ['fark28'] }; const soru = k.endsWith('.genel') && !dn.gorK?.length && e?.y?.length ? e.soru?.(K, n) || '' : ''; const bk = e?.bk || BK[konu];
+  return { sonuc: { metin: `${on}${basiDuzelt(m.metin, k, n)}${soru ? ` ${soru}` : ''}`, niyet: 'danisma', dn: { tip: 'konu', id: e?.id || konu, konu, gor: dn.gor || [], gorK, sy: [...sy, ...m.sayilar], sordu: !!soru, n: dn.n || n }, ...(bk ? { dk: { id: bk, gor: [] }, danismaBk: bk } : {}), ciplar: sohbetCip(k, yakin, gorK), adimlar: dn.gorK?.length ? ['Az önceki konuya döndüm', 'Cevabını hesaba kattım'] : ['Sorunu anladım', ...(m.sayilar.length ? ['Kayıtlarına baktım'] : []), 'Sana uyan cevabı seçtim'] } };
+}
 // ---------- Konu bul ----------
+// Sayıyla anlatılan alışkanlık: kişinin hedefiyle karşılaştırılır, konu açık kalır ("arttırsam mı" adımı kasteder)
+export const aliskanlikSoz = (n) => /(^| )(gunde|gunluk|her gun|her gece|genelde|genellikle|ortalama|normalde|hep)( |$)|( |^)(falan|filan|civari|gibi)$/.test(n) && /(\d|( |^)(bir|iki|uc|dort|bes|alti|yedi|sekiz|on|bin|yarim) )/.test(n) && /(adim|su( |$)|litre|bardak|saat uy|uyuyo|uyku)/.test(n) && !/(cay|kahve|seker|kola|bira|sut|ayran|sarap|raki)/.test(n) && !/(bugun|dun|( |^)(yaz|kaydet|ekle|gir|ayarla|yap|olsun|hedef[a-z]*)( |$)|hatirlat|ictim|attim|yurudum|uyudum|m[iu]( |$)|kac|ne kadar)/.test(n);
+export function aliskanlik(n0, s, b, bugun = anahtar()) {
+  if (!aliskanlikSoz(n0) || engel(s, b) || /(agri|sakat|kirik|burk|ameliyat|fitik|hasta)/.test(n0)) return null; const n = sayilariCevir(n0).replace(/(\d+)[.](\d{3})(?!\d)/g, '$1$2'); const m = n.match(/(\d+(?:\.\d+)?) ?(bin)?/); if (!m) return null; let x = +m[1] * (m[2] ? 1000 : 1); const K = kisi(s, bugun); const ver = (k, metin) => { const r = bankaCevabi(k, K, b.dn?.konu === k.split('.')[0] ? b.dn : {}, [], n); return r && { sonuc: { ...r.sonuc, metin, dn: { ...r.sonuc.dn, gorK: [...(b.dn?.gorK || [])], sordu: false }, adimlar: ['Alışkanlığını okudum', 'Hedefinle karşılaştırdım'] } }; };
+  if (/adim/.test(n)) { if (x < 300 || x > 60000) return null; const h = (() => { try { return adimHedefi(bugun, s).hedef || 8000; } catch { return 8000; } })(); const f = Math.max(0, h - x); const dk = Math.max(5, Math.round(f / 100 / 5) * 5); const soz = adimSozu(x, h, s, b, n);
+    // Kayıtlar söylediğinden iyiyse bunu söyle: takılma kalır ama sonraki adım gerçek ortalamaya göredir
+    const g = K.adim > x * 1.2 ? Math.round(K.adim) : 0; const on = soz ? `${soz.metin} ` : ''; const y = Math.min(h, Math.round((x + 1000) / 500) * 500);
+    const r = ver('adim.kacadim', on + (x >= h ? `Hedefin ${sayi(h)} ve sen üstündesin; bu düzeni koru yeter. Kilo yine de yavaşsa fark artık yürüyüşte değil tabakta.`
+      : g ? `${soz ? 'Şaka bir yana, kayıtların' : 'Kayıtların'} başka konuşuyor: 7 günlük ortalaman ${sayi(g)}, kendine haksızlık etme. ${g >= h ? `Hedefin olan ${sayi(h)} adımı zaten geçiyorsun, aynen devam.` : `Hedefin ${sayi(h)}, yani aradaki fark yalnız ${sayi(h - g)} adım; akşam yemeğinden sonra ${Math.max(5, Math.ceil((h - g) / 500) * 5)} dakika yürü, kapandı gitti.`}`
+        : `${soz ? 'Şaka bir yana, hedefin' : 'Hedefin'} ${sayi(h)}; aradaki fark yaklaşık ${dk} dakikalık yürüyüş. ${f <= h * 0.2 ? 'Akşam yemeğinden sonra kısa bir tur bunu kapatır.' : `Hepsini birden ekleme: bu hafta ${sayi(y)} adımı tuttur, sonra bin adım daha. En kolayı yemeklerden sonra on dakika.`}`));
+    if (r && soz) r.sonuc.im = soz.im; return r; }
+  if (/(litre|bardak|( |^)su( |$))/.test(n)) { const ml = /litre/.test(n) ? x * 1000 : x < 30 ? x * 200 : x; if (ml < 200 || ml > 6000) return null; const f = K.suH - ml; const L = (z) => `${ondalikSabit(Math.round(z / 100) / 10)} litre`;
+    const ss = suSozu(ml, K.suH, s, b, n); const rs = ver('su.nekadar', (ss ? `${ss.metin} ` : '') + (f > 300 ? `Günde yaklaşık ${L(ml)} ediyor, hedefin ${L(K.suH)}. Aradaki fark ${Math.max(1, Math.round(f / 200))} bardak: uyanınca bir, her öğünden önce bir bardak içince çoğu kapanır. Çay ve kahvenin suyu da sayılır.` : f < -1500 ? `Günde yaklaşık ${L(ml)} ediyor, hedefin ${L(K.suH)}. Bu kadar fazlasına gerek yok; suyu güne yay, kısa sürede çok içme. Sürekli çok susuyorsan hekimine söyle.` : `Günde yaklaşık ${L(ml)} ediyor, hedefin de ${L(K.suH)}. Yani suyun yerinde; böyle sürdür.`)); if (rs && ss) rs.sonuc.im = ss.im; return rs; }
+  if (/uy(u|ku)/.test(n)) { if (x < 2 || x > 14) return null; return ver('uyku.kacsaat', x < 6.5 ? `${ondalikSabit(x)} saat az; yetişkinlerin çoğuna 7 ile 9 saat iyi gelir. Az uyuyunca ertesi gün açlık ve tatlı isteği artar. Bu hafta yatışını yarım saat öne al, telefonu da yatağa girmeden bırak.` : x > 9.5 ? `${ondalikSabit(x)} saat uzunca. Kendini dinlenmiş hissediyorsan sorun değil; bu kadar uyuyup hâlâ yorgunsan hekimine söyle.` : `${ondalikSabit(x)} saat gayet iyi; 7 ile 9 saat arası çoğu yetişkine yeter. Aynı saatte yatıp kalkmak bunu daha da değerli yapar.`); }
+  return null;
+}
+// "1200 kalori yeter mi", "günde 1500 yesem olur mu": sayı kişinin hedefi ve güvenli alt sınırla karşılaştırılır
+const taban = (K) => (K.cinsiyet === 'k' ? 1200 : 1500);
+export function kaloriSorusu(n, s, b, bugun = anahtar()) {
+  const m = n.match(/(?:^| )(\d{3,4})(?: ?(?:kalori|kcal|kaloriyle|kaloriye|kalorilik|kaloriyi|le|la|ile))?(?= |$)/); const x = m && +m[1]; if (!x || x < 500 || x > 3500 || !/(kalori|kcal)/.test(n) || engel(s, b)) return null;
+  if (!(soruMu(n) || /([a-z]s[ae]m|ne olur|nasil|bence|sence|alsam|dusunuyo|yapiyo|aliyo|yiyo|idare|yeter)/.test(n)) || /(yedim|ictim|yaktim|kac adim|ekle|kaydet|kac gram|icinde|yakar|yakmak|urun|menu|tarif)/.test(n)) return null;
+  const K = kisi(s, bugun); if (!K.hedef) return null; const t = taban(K); const f = Math.round(x - K.hedef); const c = kc(x);
+  const metin = x < t ? `Hayır, ${c} senin için az. ${K.cinsiyet === 'k' ? 'Kadında 1.200' : 'Erkekte 1.500'} kalorinin altı yalnız doktor takibiyle olur; tek başına yapılınca kas gider, halsizlik gelir, sonra iştah geri vurur. Senin hedefin ${kc(K.hedef)} ve bu hedef zaten kilo verdirecek açığı içeriyor. ${K.gun >= 3 ? `Son günlerde ortalaman ${kc(K.k)}; ` : ''}daha hızlı gitmek istersen yemeği kısmak yerine günlük yürüyüşüne 15-20 dakika ekle.`
+    : f < -Math.max(120, K.hedef * 0.07) ? `Yapılabilir ama sana gereğinden düşük: senin hedefin ${kc(K.hedef)}, yani arada ${kc(-f)} var. O farkı da kısarsan biraz hızlanırsın ama açlık ve gece atıştırması artar, düzen daha çabuk bozulur. ${kc(K.hedef)} ile devam et; üç hafta sonra ortalaman inmiyorsa 100-150 kalori azaltmayı konuşuruz.`
+      : f > Math.max(120, K.hedef * 0.07) ? `Kilo vermek için sana biraz fazla: hedefin ${kc(K.hedef)}, arada ${kc(f)} var. Çok hareketli bir günde sorun olmaz ama her gün böyle olursa kilo inişi yavaşlar ya da durur. Farkı en kolay yağ, ekmek ve içecekten kısarsın.`
+        : `Evet, ${c} sana uygun; uygulamadaki hedefin de ${kc(K.hedef)}. Bunu üç öğün ve bir ara öğüne böl, her öğüne bir protein koy. İki üç hafta tuttur, sonra kilo ortalamana bakalım.`;
+  return bankaKur('kalori.cokdusuk', 'kalori', metin, K, n);
+}
+const bankaKur = (k, konu, metin, K, n) => { const r = bankaCevabi(k, K, {}, ['kalori.hedefteacim', 'kalori.saymaksart', 'hizli.ayda'], n); return r && { sonuc: { ...r.sonuc, metin, dn: { ...r.sonuc.dn, sy: ['hedef', 'ortK'] }, adimlar: ['Hedefine baktım', 'Güvenli alt sınırla karşılaştırdım'] } }; };
 export function danisma(metin, n0, s, b, { bugun = anahtar(), saat = 12, tah = [] } = {}) {
-  if (engel(s, b)) return null; const n = n0.replace(/^(peki |ya |abi |hocam |hoca |merhaba |selam |bir sey soracagim |sey |ama |yaa )+/, ''); if (n.split(' ').length > 24) return null;
+  if (engel(s, b)) return null; const n = n0.replace(/^(peki |ya |abi |hocam |hoca |merhaba |selam |bir sey soracagim |sey |ama |yaa )+/, ''); if (n.split(' ').length > 40) return null;
+  if (UZGUN.test(n) && !YEMEK_SOZ.test(n)) return null; const bs = bankaSec(n, tah); if (bs) { const ay = b.dn?.konu === bs.konu ? b.dn : {}; if (!(ay.gorK || []).includes(bs.k)) return bankaCevabi(bs.k, kisi(s, bugun), ay, bs.yakin, n); }
+  if (n.split(' ').length > 24) return null;
   const m = konuSec(n, tah); if (m?.id === 'vakit' && /(saat|gec(e|iyo|iyor)?( |$)|kacta|( |^)(9|10|11|dokuz|on|onbir|on bir) ?(da|de|du|u|bucuk)?( |$)).*(yesem|yenir|yiyeyim|yemek|olur)/.test(n) && !/dk|dakika/.test(n)) m.id = 'gecsaat'; const r = D.filter((x) => x.re.test(n) && !(x.ex && x.ex.test(n)))[0];
   const u = m && BY.get(m.id); const uygun = u && !(u.ex && u.ex.test(n));
   // Model güçlüyse model, değilse kalıp; ikisi de yoksa modelin orta güçlü tahmini
@@ -303,8 +360,18 @@ const TAKIP = [
   ['sure', /(ne kadar sur|ne zaman gec|kac gun(de)?|ne zamana|suresi)/], ['kac', /(kac|ne kadar)/], ['nasil', /(nasil|ne yap(ayim|mali|mam|icam)|ne yapmam lazim|nasi )/],
 ];
 const OZEL = [['alkol', /(alkol|icki|bira|raki|sarap)/], ['pilav', /(pilav|pirinc|bulgur)/], ['meyve', /meyve/], ['mekik', /mekik/], ['ac', /(ac (mi )?kal|ac dur|yemesem|telafi)/], ['sabah', /(sabah|kahvalti)/], ['acdegil', /(ac olmuyo|acikmiyo|istah)/], ['gecis', /(isten|eve) .*(gel|cik|don)/], ['hizli', /(daha hizli|hizlandir|erken)/], ['yag', /(yag mi|yag midir|yaglandim)/], ['makarna', /(makarna|cocuk)/], ['bufe', /(acik bufe|bufe)/], ['kahvalti', /kahvalti/], ['sonra', /(sonra|ertesi|donunce|donuste|yarin)/], ['yol', /(baska yol|yolu|baska turlu)/], ['protein', /protein/], ['etsiz', /(et (yemiyo|yok)|vejet|etsiz)/], ['yeterli', /(yeterli|aliyor muyum|yetiyo)/], ['el', /(elle|el olcu|avuc)/]];
+// Banka konusu açıkken: önce sorduğumuz sorunun cevabı, sonra modelin açık konuyla birlikte okuduğu cümle
+function bankaDevam(n0, s, b, { bugun, tah }) {
+  const dn = b.dn; if (!dn.konu || !sohbetKonu(dn.konu)) return null; const n = n0; const kel = n.split(' ').length; if (kel > 30) return null; const K = kisi(s, bugun); const e = BY.get(dn.id);
+  if (/^(tamam|ok|okey|tesekkur|sagol|saol|eyvallah|super|harika|anladim|peki|gorusuruz)[a-z]*( .{0,12})?$/.test(n) && !/(ama|nasil|neden|kac|ne )/.test(n)) return null;
+  if (dn.sordu && kel <= 9 && !/(neden|niye|nasil|ornek|kac |tarif|(^| )(ne|m[iu]|m[iu]yim)( |$)|[a-z]{2}s[ae]m( |$))/.test(n)) { const y = (e?.y || []).find(([re]) => re.test(sayilariCevir(n)) || re.test(n)); if (y) return { sonuc: { ...bankaCevabi(dn.gorK.at(-1), K, dn, [], n).sonuc, metin: y[1](K, n), dn: { ...dn, sordu: false }, ciplar: sohbetCip(dn.gorK.at(-1), [], dn.gorK) } }; }
+  const ust = tah[0]; const disari = ust && ust.p > 0.55 && !ust.e.startsWith('n:dn-') && !kardes(ust.e); const bs = kel >= 2 && bankaSec(n, tah); if (bs && bs.konu !== dn.konu && bs.p > 0.5 && !(dn.gorK || []).includes(bs.k)) return bankaCevabi(bs.k, K, { gorK: dn.gorK, sy: dn.sy }, bs.yakin, n); // cümle başka konuyu açıkça söylüyor ("ekmeği bıraksam mı")
+  const v = sohbetDevam(n, dn.konu, dn.gorK || [], kardes); if (disari && kel >= 2 && !(ust.e.startsWith('bilgi:') && v?.p > 0.6 && v.altP > 0.4 && v.konu === dn.konu)) return { gec: true }; if (!v || v.yok || (v.k && v.altP < 0.12)) return null;
+  if (v.k) return bankaCevabi(v.k, K, v.konu === dn.konu ? dn : { gorK: dn.gorK, sy: dn.sy }, v.yakin, n);
+  return null; // söylenecek yeni bir şey yok: soru öteki katmanlara geçer
+}
 export function danismaTakip(metin, n0, s, b, { bugun = anahtar(), saat = 12, tah = [] } = {}) {
-  const dn = b.dn; if (dn?.tip !== 'konu' || engel(s, b)) return null; const d = BY.get(dn.id); if (!d) return null; const n = n0.replace(/^(peki |ya |ama |e |ee |tamam |hmm |iyi de |de |valla |yani )+/, ''); const kel = n.split(' ').length; if (kel > 12) return null;
+  const dn = b.dn; if (dn?.tip !== 'konu' || engel(s, b)) return null; const bd = bankaDevam(n0, s, b, { bugun, tah }); if (bd) return bd.gec ? null : bd; const d = BY.get(dn.id); if (!d) return null; const n = n0.replace(/^(peki |ya |ama |e |ee |tamam |hmm |iyi de |de |valla |yani )+/, ''); const kel = n.split(' ').length; if (kel > 12) return null;
   const K = kisi(s, bugun); const gor = [...(dn.gor || [])]; const ver = (k, f) => cevapKur(d, f(K, n, { saat }), { gor: [...gor, k], n: dn.n, adimlar: ['Az önceki konuya döndüm', 'Cevabını hesaba kattım'] });
   // Başka bir danışma konusu açıkça sorulduysa ona geçilir
   const yeni = D.find((x) => x.id !== d.id && x.re.test(n) && !(x.ex && x.ex.test(n)));
