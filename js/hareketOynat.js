@@ -28,7 +28,7 @@ export function sahne(id, { kucuk = false, ayna = false } = {}) {
   if (kucuk) return `<div class="an-sahne kucuk"><img src="${klipYolu(`${id}-b`, 'webp')}" alt="" decoding="async"></div>`;
   const ic = azHareket()
     ? `<div class="an-durak"><img src="${klipYolu(id, 'webp')}" alt="Başlangıç" decoding="async"><img src="${klipYolu(`${id}-kas`, 'webp')}" alt="Çalışan kaslar: ${esc(kasAdlari(a))}" decoding="async"></div>`
-    : `<img src="${klipYolu(id, 'webp')}" alt="" decoding="async"><canvas width="640" height="640" aria-hidden="true"></canvas>
+    : `<div class="an-oda" style="border-image-source:url('${klipYolu(id, 'webp')}')"></div><div class="an-kare"><img src="${klipYolu(id, 'webp')}" alt="" decoding="async"><canvas width="640" height="640" aria-hidden="true"></canvas></div>
       <video muted loop autoplay playsinline disablepictureinpicture preload="auto" src="${klipYolu(id, 'webm')}" aria-hidden="true"></video>`;
   return `<div class="an-sahne${ayna ? ' ayna' : ''}" data-oynat="${id}">${ic}<p class="an-kas-ad" data-kas-ad>${esc(kasAdlari(a))}</p></div>
     <div class="an-ipucu" data-ipucu><b data-ip-ad>${esc(f.ad)}</b><span data-ip-metin>${esc(f.metin)}</span></div>

@@ -5615,10 +5615,13 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .an-yol i.ara { margin-left: 5px; }
 .an-yol i.bitti { background: var(--vurgu); }
 .an-yol i.suan { background: var(--metin-guclu); }
-.an-sahne { position: relative; margin: 0 calc(-1 * var(--b-5)); height: 44dvh; overflow: hidden;
+.an-sahne { position: relative; container-type: size; margin: 0 calc(-1 * var(--b-5)); height: clamp(200px, calc(100dvh - 505px), 46dvh); overflow: hidden;
   background: radial-gradient(ellipse 62% 58% at 50% 46%, #34415F 0%, #202941 48%, var(--sayfa-1) 100%); }
 :root[data-tema="acik"] .an-sahne { background: radial-gradient(ellipse 66% 60% at 50% 46%, #FFFFFF 0%, #EDF0F6 55%, var(--sayfa-1) 100%); }
-.an-sahne > img, .an-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.an-sahne > img, .an-kare img, .an-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Kare görüntü hiç kırpılmaz (baş ve ayak hep içeride): sahne ondan genişse duvar ve zemin, görüntünün kenarından yanlara sürer */
+.an-oda { position: absolute; inset: 0; border: solid transparent; border-width: 0 calc(50cqw - 41cqh); border-image-slice: 0 6; border-image-repeat: stretch; }
+.an-kare { position: absolute; top: 0; bottom: 0; left: 50%; aspect-ratio: 1; transform: translateX(-50%); -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .an-sahne canvas { opacity: 0; } .an-sahne.hazir canvas { opacity: 1; }
 .an-sahne video { position: absolute; width: 2px; height: 4px; opacity: .01; pointer-events: none; }
 .an-kas-ad { position: absolute; left: var(--b-3); bottom: var(--b-3); padding: 6px 12px; border-radius: var(--r-tam); background: rgb(14 19 34 / .82); color: #fff; font-size: var(--y-14); font-weight: 650; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
@@ -5642,7 +5645,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .an-eylem .buyuk-dugme { min-height: 60px; }
 .antrenman.an { gap: var(--b-3); }
 .an-alt { display: flex; justify-content: space-between; }
-.ayna > img, .ayna canvas { transform: scaleX(-1); }
+.ayna > .an-oda { transform: scaleX(-1); }
+.ayna .an-kare { transform: translateX(-50%) scaleX(-1); }
 /* Sayaç: ortada halka ve büyük sayı, iki yanda duraklat ve bitir */
 .an-sayac { display: grid; grid-template-columns: 60px auto 60px; align-items: center; justify-content: center; gap: var(--b-5); }
 .an-halka { position: relative; width: 148px; aspect-ratio: 1; display: grid; place-items: center; }
