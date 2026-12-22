@@ -5774,7 +5774,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-cinsiyet .k-iki { flex: 1; grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(118px, 1fr)); gap: 14px; margin-top: 26px; max-height: 440px; }
 .k-cinsiyet .k-kart { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 0 24px; text-align: left; overflow: hidden; background-image: radial-gradient(70% 120% at 84% 50%, rgb(255 122 92 / .17), transparent 76%); }
 .k-cinsiyet .k-kart b { font: 600 1.5rem / 1.1 'Unbounded', Onest, sans-serif; letter-spacing: -.02em; color: var(--metin-guclu); }
-.ms { position: absolute; right: 18px; top: 50%; height: min(86%, 200px); aspect-ratio: 1; transform: translateY(-50%); transition: opacity 260ms; }
+.ms { overflow: visible; position: absolute; right: 18px; top: 50%; height: min(86%, 200px); aspect-ratio: 1; transform: translateY(-50%); transition: opacity 260ms; }
 .ms-serit { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
 .ms-yol { fill: none; stroke: var(--ms-renk); stroke-width: 22; stroke-dasharray: 100; animation: ms-ac 900ms cubic-bezier(.3, .7, .2, 1) both; }
 .ms-centik { fill: none; stroke: #FFF4EE; stroke-width: 1.4; stroke-linecap: round; }

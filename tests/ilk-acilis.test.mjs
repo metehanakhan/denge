@@ -111,3 +111,20 @@ test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan tanıtımı 
   assert.match(oku('sw.js'), /'\.\/js\/karsilama\.js', '\.\/img\/yemek\/avokadolu-salata\.webp'/);
   assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*pexels\.com[^\n]*\| Pexels License \|/);
 });
+
+test('ad ve cinsiyet ekranları karşılamanın devamı: tabak taşınır, isim kartı, mezuradan simgeler; klavye kendiliğinden açılmaz', async () => {
+  const { mezuraSimge } = await import('../js/karsilama.js');
+  for (const x of ['e', 'k']) {
+    const h = mezuraSimge(x);
+    assert.match(h, /^<svg class="ms ms-[ek]"[^>]*aria-hidden="true"/); // süs; düğmenin adı yazıdan gelir
+    assert.match(h, /avokadolu-salata\.webp/);
+    assert.doesNotMatch(h, /NaN|undefined/);
+  }
+  // Renk ayrımı yok: iki simgenin şeridi aynı renkte
+  const renk = (h) => h.match(/stop-color="[^"]+"/g).join();
+  assert.equal(renk(mezuraSimge('e')), renk(mezuraSimge('k')));
+  const k = oku('js/views/kurulum.js');
+  assert.match(k, /const SAHNE = \{ hosgeldin: karsilamaGorseli, ad: karsilamaGorseli \};/);
+  assert.match(k, /<label class="k-alan k-adkart">[\s\S]*?id="k-ad"[^`]*aria-label="Adın"/);
+  assert.doesNotMatch(k, /#k-ad'\)\?\.focus/);
+});

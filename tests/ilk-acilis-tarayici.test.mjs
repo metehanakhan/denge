@@ -93,3 +93,24 @@ test('"Önce ana ekrana bakayım": Bugün açılır, iki balonluk tanıtım geli
   await git(`/?z=${++n}#/bugun`); await bekle(1500);
   assert.equal(await js("return !!document.querySelector('.ilkgun-sayfa')"), false);
 });
+
+test('ad: klavye açıkken soru, kart ve Devam birlikte görünür; kart selam verir; uzun ad taşmaz; "ileri" tuşu geçirir', ayar, async () => {
+  await basla(); await tikla('[data-ileri]'); await olana(ekran, 'ad'); await bekle(500);
+  assert.equal(await js("return document.activeElement?.id === 'k-ad'"), false, 'klavye kendiliğinden açılmaz');
+  const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
+  try {
+    await yaz('Deniz');
+    for (const [g, y] of [[360, 340], [390, 510]]) {
+      await t.boyut(g, y, 1, true); await bekle(500);
+      const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), s = q('.k-soru'), k = q('.k-adkart'), d = q('.kurulum [data-ileri]');
+        return { ust: s.top, kart: k.bottom, devam: d.top, dip: d.bottom, boy: innerHeight, yatay: document.documentElement.scrollWidth - innerWidth, selam: getComputedStyle(document.querySelector('.k-adkart-selam')).opacity };`);
+      assert.ok(r.ust >= 0 && r.kart <= r.devam && r.dip <= r.boy && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
+      assert.equal(r.selam, '1');
+    }
+    await yaz('Abdurrahmancan Alp'); await bekle(200);
+    assert.equal(await js("const g = document.querySelector('#k-ad'); return g.scrollWidth <= g.clientWidth + 1"), true, '18 harf tek satıra sığar');
+  } finally { await t.boyut(360, 640, 1, true); }
+  await js("document.querySelector('#k-ad').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))");
+  assert.equal(await olana(ekran, 'cinsiyet'), 'cinsiyet');
+  assert.equal((await taslak()).ad, 'Abdurrahmancan Alp');
+});

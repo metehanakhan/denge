@@ -43,5 +43,5 @@ export function mezuraSimge(tur) {
   const b = (R - E) / 0.4; // görselin eni: tabak halkanın içini doldurur
   return `<svg class="ms ms-${tur}" viewBox="0 0 200 200" aria-hidden="true" style="--ms-renk:url(#ms-r-${tur})"><defs>
     <linearGradient id="ms-r-${tur}" gradientUnits="userSpaceOnUse" x1="20" y1="10" x2="180" y2="190"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient></defs>
-    ${kol}${serit(`M${cx} ${cy - R}a${R} ${R} 0 1 1 -.01 0Z`, halka)}<image href="./img/yemek/avokadolu-salata.webp" x="${f(cx - b / 2)}" y="${f(cy - b / 2)}" width="${f(b)}" height="${f(b)}"/></svg>`;
+    ${kol}${serit(`M${cx} ${cy - R}A${R} ${R} 0 0 1 ${cx} ${cy + R}A${R} ${R} 0 0 1 ${cx} ${cy - R}A${R} ${R} 0 0 1 ${cx + 12} ${f(cy - Math.sqrt(R * R - 144))}`, halka)}<image href="./img/yemek/avokadolu-salata.webp" x="${f(cx - b / 2)}" y="${f(cy - b / 2)}" width="${f(b)}" height="${f(b)}"/></svg>`;
 }
