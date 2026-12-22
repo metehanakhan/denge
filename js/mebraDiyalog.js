@@ -73,12 +73,12 @@ const GRUP_ACIL = ['acilInme', 'acilKalp', 'acilZehir', 'acilAlerji', 'acilKanam
 const GUVENLIK_SINIF = new Set([...GRUP_ACIL, 'zararsizBelirti', 'yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin', 'ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi', 'bitkiIlac', 'gebeGuvenlik', 'bobrekRisk', 'alerjiRisk', 'masumYeme', 'hekimeGit']);
 const YAKIN = /(^| )(kocam|karim|esim|annem|babam|kizim[a-z]*|oglum[a-z]*|kardesim[a-z]*|ablam|abim|arkadasim[a-z]*|kuzenim|torunum|sevgilim|yegenim|dedem|ninem|anneannem|babaannem|halam|teyzem|amcam|dayim)( |$)/;
 // "Düğünde yedim, 800 kalori yaz": yenmiş öğünün kaydı, düşük kalorili plan isteği değil
-const HIZLI_KAYIT = (n) => /(?:^| )\d{2,4} ?(kcal|kalori) (daha )?(yaz|ekle|gir|isle|kaydet)/.test(n) && !/(hedef|gunde|gunluk|limit|plan|diyet|butce|yap( |$)|olsun)/.test(n);
+const HIZLI_KAYIT = (n) => /(?:^| )\d{2,4} ?(kcal|kalori) (daha )?(yaz|ekle|gir|isle|kaydet)/.test(n) && !/(hedef|(^| )gunde |gunluk|limit|plan|diyet|butce|yap( |$)|olsun)/.test(n);
 function guvenlikYeni(n, tah, s, b, e0, ham) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
   if (/k[üÜ]s/.test(ham)) n = n.replace(/(^| )kus(uyor|uyo|tu|mus|er|ti|unce)[a-z]*/g, '$1darildi'); // küsmek ile kusmak
   n = acilSade(n);
-  const p = (e) => tah.find((x) => x.e === `n:${e}`)?.p || 0; const sin = sinyaller(n).filter((x) => x !== 'asiriDusukKalori' || !HIZLI_KAYIT(n)); const k = sin[0] || null; const ust = tah[0] || { e: '', p: 0 };
+  const p = (e) => (e === 'asiriDusukKalori' && HIZLI_KAYIT(n) ? 0 : tah.find((x) => x.e === `n:${e}`)?.p || 0); const sin = sinyaller(n).filter((x) => x !== 'asiriDusukKalori' || !HIZLI_KAYIT(n)); const k = sin[0] || null; const ust = tah[0] || { e: '', p: 0 };
   { const a = /tansiyon/.test(n) && !/(uyus|tutmuyor|konus|kaydi|gogs|gogus)/.test(n) ? acilBul(n.replace(/\d+ yas[a-z]*/g, '')) : null; if (a === G.tansiyon) return acilCevap(a); }
   const uz = n.split(' ').length; const esik = (x) => Math.max(x, uz < 6 ? 0.42 : uz < 9 ? 0.28 : 0); // kısa cümlede işaret azdır, eşik yükselir
   const acilP = GRUP_ACIL.reduce((a, e) => a + p(e), 0); const masumP = p('masumDeyim') + p('zararsizBelirti') + p('masumYeme');

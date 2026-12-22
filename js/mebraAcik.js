@@ -30,7 +30,7 @@ export function acikYaz(metin, b = {}) {
     const d = m[3] ? 30 : +m[2] || 0; const ne = /(tartil|tarti|kilo)/.test(n) ? 'tartı' : /ogle/.test(n) ? 'öğle' : /(aksam (yeme|kayd)|aksami yaz)/.test(n) ? 'akşam' : null;
     if (ne && +m[1] <= 23 && d < 60) return `${ne} hatırlatmasını ${SAAT(+m[1], d)}'a kur`;
   }
-  if (HATIRLAT.test(`${n} `) || /(ic de(sin)?|su ic desin)/.test(n)) { if (/(saatte bir|saat basi|arada bir|ara ara).*(^| )su|su ic/.test(n) && /(hatirlat|desin|durt|uyar|haber)/.test(n) && !/kapat/.test(n)) return 'su hatırlatmasını aç'; }
+  if (!/(^| )plan(im|da|daki)/.test(n) && (HATIRLAT.test(`${n} `) || /(ic de(sin)?|su ic desin)/.test(n))) { if (/(saatte bir|saat basi|arada bir|ara ara).*(^| )su|(^| )su ic/.test(n) && /(hatirlat|desin|durt|uyar|haber)/.test(n) && !/kapat/.test(n)) return 'su hatırlatmasını aç'; }
   // Favori: "bugünkü kahvaltıyı sık kullanılanlara at"
   if (/sik (kullan|ye)[a-z]*( listesi[a-z]*)?/.test(n) && /(at|ekle|koy|al|kaydet)( |$)/.test(n)) { const o = /kahvalti/.test(n) ? 'kahvaltıyı' : /ogle/.test(n) ? 'öğle yemeğini' : /aksam/.test(n) ? 'akşam yemeğini' : null; return o ? `bugünkü ${o} favorilere ekle` : metin.replace(/s[ıi]k (kullan|ye)\S*/iu, 'favorilere'); }
   // Uyku: "yatağa 23.40'ta girdim ama 1'e kadar döndüm, 7.15'te alarm çaldı"
