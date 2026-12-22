@@ -1683,12 +1683,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-plan-hedef > span { color: var(--metin-2); margin-top: 6px; }
 .k-plan-hedef .k-yaklasik { font-style: normal; color: var(--metin-2); font-weight: 400; font-size: .5em; vertical-align: .3em; margin-right: 4px; }
 .k-plan-hedef.ogrenme > span { margin-top: 10px; line-height: 1.4; text-wrap: pretty; }
-.k-proj { margin: 22px 0 0; }
-.k-proj svg { width: 100%; height: auto; display: block; }
-.k-proj-bant { fill: var(--mercan); opacity: .14; }
-.k-proj-cizgi { fill: none; stroke: var(--mercan); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.k-proj-hedef { stroke: var(--metin-2); stroke-width: 1.2; stroke-dasharray: 4 5; }
-.k-proj figcaption { display: flex; justify-content: space-between; color: var(--metin-2); font-size: .8125rem; margin-top: 6px; }
 .k-uclu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .k-uclu > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; border-radius: var(--r-2); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); }
 .k-uclu b { margin-top: 8px; font-size: 1.25rem; font-weight: 680; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1697,7 +1691,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-kademe { margin-top: 10px; font-size: .875rem; }
 .k-plan .k-govde { padding-top: clamp(18px, 3vh, 32px); }
 .k-plan .k-plan-hedef { margin-top: 16px; }
-.k-plan .k-proj { margin-top: 16px; }
 .k-plan .doktor-kart { margin-top: 18px; }
 /* Kısa telefon (360×640): soru ve denetim kaydırmadan sığar; cetvelin penceresi kısalır, ölçeği değişmez */
 @media (max-height: 700px) {
@@ -5824,13 +5817,32 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-boy .ct-pencere { height: 400px; background-size: 66px 100%; border-radius: 4px; } .k-boy .ct-serit { margin: 200px 0; } .kurulum.k-boy .ct-dikey .ct-pencere { background-size: 66px 100%; }
 .k-boy .ct-rakam { left: 82px; font-size: 1rem; } .kurulum.k-boy .ct-dikey .ct-imlec { left: -26px; width: 100px; }
 :root[data-tema="acik"] .k-boy .ct-sar { filter: drop-shadow(0 12px 14px rgb(20 40 30 / .18)); }
-/* Hız: her kartta o hızın mezurası; açıklama kendi yüzeyinde */
-.k-hiz .hz { margin-block: auto; padding-top: 12px; }
-.k-hiz .hz-kart { min-height: 188px; padding: 24px 6px 18px; gap: 6px; } .k-hiz .hz-kg { font-size: 2rem; margin-top: 8px; } .k-hiz .hz-ad { font-size: 1rem; }
-.k-hiz .hz-kart::before { content: ''; order: 9; width: calc(100% - 20px); height: 10px; margin-top: 10px; border-radius: 3px; --hz-pay: 40%;
-  background: repeating-linear-gradient(90deg, #FFF4EE 0 1.2px, transparent 1.2px 6px) 3px 0 / var(--hz-pay) 4px no-repeat, linear-gradient(90deg, #FF8C66, #F4573A) 0 0 / var(--hz-pay) 100% no-repeat, rgb(var(--k-metin) / .1); }
-.k-hiz .hz-kart[data-hiz="0.75"]::before { --hz-pay: 62%; } .k-hiz .hz-kart[data-hiz="1"]::before { --hz-pay: 88%; } .k-hiz .hz-kart[disabled]::before { --hz-pay: 0%; }
-.k-hiz .hz > [aria-live] { margin-top: 14px; border-radius: 22px; padding: 14px 18px; background: var(--kart-zemin); background-image: var(--krs-kart); box-shadow: var(--krs-golge); } .k-hiz .hz-acik { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--metin); }
+/* Gün, hız ve plan aynı kurguda: üstte seçimin sonucu, altında seçenekler */
+.gn, .hg, .k-yol { background-color: var(--kart-zemin); background-image: radial-gradient(90% 90% at 80% 0, rgb(255 122 92 / .13), transparent 70%), var(--krs-kart); box-shadow: var(--krs-golge); border-radius: 28px; }
+/* Gün: örnek günün saat saat hareketi */
+.gn { margin-top: 24px; padding: 20px 20px 14px; }
+.gn-ust { min-height: 68px; } .gn-ust span { display: block; font-size: .8125rem; color: var(--metin-2); } .gn-ust b { display: block; margin-top: 3px; font-size: 1.125rem; line-height: 1.3; font-weight: 650; color: var(--metin-guclu); text-wrap: balance; }
+.gn-cubuk { display: flex; align-items: flex-end; gap: 5px; height: clamp(76px, 15.5vh, 132px); margin-top: 8px; }
+.gn-cubuk i { flex: 1; height: calc(var(--h) * 100%); min-height: 5px; border-radius: 6px; background: rgb(var(--k-metin) / .16); transition: height 520ms cubic-bezier(.3, .9, .3, 1) calc(var(--i) * 14ms), background-color 300ms; transform-origin: bottom; animation: gn-gel 520ms cubic-bezier(.3, .9, .3, 1) calc(var(--i) * 18ms) both; }
+.gn-cubuk.secili i { background: linear-gradient(180deg, #FF9A72, #F4573A) bottom / 100% 132px no-repeat; }
+.gn-saat { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(var(--k-metin) / .1); font-size: .75rem; color: var(--metin-2); }
+@keyframes gn-gel { from { transform: scaleY(0); } }
+.gn-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.kurulum .gn-sec .k-kart { gap: 12px; min-height: 84px; padding: 12px 14px; border-radius: 22px; } .gn-sec .k-kart b { font-size: .9375rem; line-height: 1.25; } .gn-sec .simge-kutu { flex: none; }
+.kurulum .gn-sec .k-kart[aria-pressed="true"]::after { top: -7px; right: -5px; }
+/* Hız: mezuradan gösterge */
+.hg { margin-top: 26px; padding: 22px 20px 18px; text-align: center; }
+.hg-svg { display: block; width: min(100%, 38vh, 290px); margin-inline: auto; overflow: visible; }
+.hg-ray { fill: none; stroke: rgb(var(--k-metin) / .09); stroke-width: 28; } .hg-centik { stroke: rgb(var(--k-metin) / .2); stroke-width: 1.8; stroke-linecap: round; }
+.hg-ac { stroke-dasharray: 100; transition: stroke-dashoffset 700ms cubic-bezier(.3, .8, .2, 1); animation: hg-gel 1000ms cubic-bezier(.3, .8, .2, 1) both; }
+@keyframes hg-gel { from { stroke-dashoffset: 100; } }
+.hg-sayi { display: block; margin-top: -92px; font-size: 3.5rem; line-height: 1; font-weight: var(--sayi-agirlik); letter-spacing: -.035em; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+.hg-sayi small { display: block; margin-top: 6px; font-size: .9375rem; font-weight: 500; letter-spacing: 0; color: var(--metin-2); }
+.hg-iki { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgb(var(--k-metin) / .1); font-size: .8125rem; color: var(--metin-2); }
+.hg-iki > span + span { border-left: 1px solid rgb(var(--k-metin) / .1); } .hg-iki b { display: block; margin-bottom: 2px; font-size: 1.1875rem; font-weight: 680; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+.hg-sec { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 18px; }
+.kurulum .hg-sec .hz-kart { justify-content: center; min-height: 64px; padding: 10px 6px; border-radius: 20px; gap: 2px; } .hg-sec .hz-ad { font-size: 1rem; font-weight: 650; color: var(--metin); } .hg-sec .hz-kapali { margin: 0; }
+.k-hiz .hz-acik { margin: 14px 4px 0; font-size: .9375rem; line-height: 1.45; } .k-hiz .hz-kilit { margin: 8px 4px 0; }
 /* Hesaplama: kapanan mezura halkası */
 .kurulum.k-hesap { gap: 0; padding-top: calc(var(--ust-guvenli) + 18px); }
 .k-govde > .k-hesap { align-items: center; margin-block: auto; padding-top: 0; gap: 36px; }
@@ -5839,16 +5851,29 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .kh .k-soru { width: 58%; text-align: center; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
 .k-adimlar .k-tik { flex: none; }
 .kh-ray { fill: none; stroke: rgb(var(--k-metin) / .09); stroke-width: 44; } .kh-ac { stroke-dasharray: 100; animation: krs-serit 2000ms cubic-bezier(.4, .1, .4, 1) both; }
-/* Plan: beklenen yol kendi kartında */
-.k-plan .k-proj { padding: 18px 14px 14px; border-radius: 24px; background: var(--kart-zemin); background-image: var(--krs-kart); box-shadow: var(--krs-golge); }
-.k-proj-nokta { fill: var(--mercan); stroke: var(--zemin); stroke-width: 3; }
+/* Plan: ödül ekranı. Kişisel cümle, mezura yolu, günlük hedef, üç küçük hedef */
+.k-plan-alt { margin-top: 8px; font-size: 1.0625rem; line-height: 1.4; color: var(--metin-2); } .k-plan-alt b { color: var(--vurgu-yazi); font-weight: 650; }
+.k-yol { margin: 18px 0 0; padding: 14px 6px 12px; } .k-yol figcaption { padding: 0 14px; font-size: .8125rem; color: var(--metin-2); }
+.py { display: block; width: 100%; height: auto; overflow: visible; }
+.py-ray { fill: none; stroke: rgb(var(--k-metin) / .08); stroke-width: 18; stroke-linecap: round; }
+.py-ac { stroke-dasharray: 100; animation: krs-serit 1500ms cubic-bezier(.4, .1, .2, 1) 250ms both; }
+.py-durak { fill: var(--metin-guclu); stroke: #F4573A; stroke-width: 5; } .py-durak.son { fill: #F4573A; stroke: var(--metin-guclu); stroke-width: 3; }
+:root[data-tema="acik"] .py-durak { fill: #FFFFFF; } :root[data-tema="acik"] .py-durak.son { fill: #E4492C; stroke: #FFFFFF; }
+.py-tik { fill: none; stroke: #FFFFFF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.py-durak, .py-tik, .py-yazi { animation: krs-gel 420ms ease-out calc(300ms + var(--i) * 620ms) both; }
+.py-kg { font: 700 21px Onest, sans-serif; letter-spacing: -.02em; fill: var(--metin-guclu); } .py-yazi.son .py-kg { font-size: 26px; } .py-birim { font-size: 13px; font-weight: 500; letter-spacing: 0; fill: var(--metin-2); }
+.py-ay { font: 500 13px Onest, sans-serif; fill: var(--metin-2); }
+.k-plan .k-plan-hedef { margin-top: 20px; } .k-plan .k-plan-hedef b { font-size: 3.5rem; }
+.k-plan .k-uclu { margin-top: 16px; }
 @media (max-height: 700px) {
   .k-hosgeldin .k-hos .karsilama { font-size: 2.125rem; }
   .k-hosgeldin .k-hos .k-alt { font-size: 1rem; margin-top: 8px; } .krs-gizli { margin-top: 8px; font-size: .8125rem; }
   .k-adkart { height: 124px; }
   .k-yas .ct-sar { border-radius: 34px; } .kurulum.k-yas .ct-cark .ct-pencere { height: 208px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 30%, transparent 31.5%, transparent 68.5%, #000 70%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 30%, transparent 31.5%, transparent 68.5%, #000 70%, #000 86%, transparent); } .kurulum.k-yas .ct-cark .ct-serit { margin-block: 78px; } .kurulum.k-yas .ct-deger b { font-size: 2.75rem; }
   .kurulum.k-boy .ct-dikey .ct-pencere { height: 280px; } .kurulum.k-boy .ct-dikey .ct-serit { margin-block: 140px; } .kurulum.k-boy .ct-deger b { font-size: 4rem; } .kurulum.k-boy .ct-elle { margin-top: 170px; }
-  .k-hiz .hz-kart { min-height: 160px; padding-top: 20px; } .k-plan .k-proj { margin-top: 12px; padding: 4px 12px 8px; } .k-plan .k-uclu { margin-top: 12px; }
+  .gn { margin-top: 14px; padding: 14px 16px 10px; } .gn-ust { min-height: 62px; } .gn-ust b { font-size: 1rem; } .gn-sec { gap: 8px; margin-top: 10px; } .kurulum .gn-sec .k-kart { min-height: 62px; padding: 6px 10px; gap: 9px; } .gn-sec .k-kart b { font-size: .875rem; }
+  .hg { margin-top: 14px; padding: 14px 14px 12px; } .hg-svg { width: 216px; } .hg-sayi { margin-top: -70px; font-size: 2.75rem; } .hg-iki { margin-top: 12px; padding-top: 10px; } .hg-sec { margin-top: 12px; } .kurulum .hg-sec .hz-kart { min-height: 56px; } .k-hiz .hz-acik { margin-top: 10px; font-size: .875rem; }
+  .k-plan-alt { margin-top: 4px; font-size: .9375rem; } .k-yol { margin-top: 10px; padding: 4px 4px 8px; } .k-plan .k-plan-hedef { margin-top: 12px; } .k-plan .k-plan-hedef b { font-size: 2.625rem; } .k-plan .k-uclu { margin-top: 10px; }
   .k-cinsiyet .k-iki { margin-top: 16px; gap: 10px; }
   .k-kilo .ct-deger { width: 236px; height: 150px; border-radius: 38px; } .k-kilo .ct-deger::before { inset: 12px 12px auto; height: 78px; border-radius: 26px; } .k-kilo .ct-deger::after { bottom: 10px; height: 40px; }
   .kurulum.k-kilo .ct-deger b { font-size: 3.25rem; line-height: 102px; } .k-kilo .ct-sar { margin-top: 18px; }
@@ -5859,4 +5884,4 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
   .k-adkart { height: 112px; } .k-ad .k-alt-dugmeler { padding: 8px 0 4px; } .k-ad .k-alt-dugmeler .dugme { min-height: 50px; }
 }
 @media (max-height: 420px) { .k-adkart { height: 92px; } .k-adkart-selam { top: 27px; } .k-adkart .girdi:not(:placeholder-shown) { padding-top: 22px; } }
-@media (prefers-reduced-motion: reduce) { .krs *, .ms *, .kh *, .k-hosgeldin .k-hos > * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .krs *, .ms *, .kh *, .gn *, .hg *, .py *, .k-hosgeldin .k-hos > * { animation: none !important; transition: none !important; } }
