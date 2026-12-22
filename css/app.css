@@ -71,7 +71,7 @@
   --b-1: 4px; --b-2: 8px; --b-3: 12px; --b-4: 16px; --b-5: 24px; --b-6: 32px;
   --y-12: .75rem; --y-14: .875rem; --y-16: 1rem; --y-20: 1.25rem; --y-24: 1.5rem; --y-32: 2rem;
   --r-1: 16px; --r-2: 20px; --r-3: 24px; --r-4: 30px; --r-tam: 999px; /* liste/giriş 16, düğme 20, kutu/kart 24, büyük kart/alt sayfa 30 */
-  --ikon: 24px; --ikon-k: 18px; --ikon-cizgi: 1.75;
+  --ikon: 24px; --ikon-k: 18px; --ikon-cizgi: 1.8;
   /* Rakam genişliği (Onest'te genişlik ekseni yok; değişkenler eski kurallar için duruyor) */
   --rakam-dar: 66%; --rakam: 72%; --baslik-gen: 96%;
   --s-hizli: 150ms; --s-orta: 220ms; --s-yavas: 320ms;
@@ -124,6 +124,11 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
 .ikon { width: var(--ikon); height: var(--ikon); fill: none; stroke: currentColor; stroke-width: var(--ikon-cizgi); stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ikon.k { width: var(--ikon-k); height: var(--ikon-k); }
 .ikon.b { width: 28px; height: 28px; }
+/* Küçük ikon ailesi (ui.js): yumuşak dolgulu gövde, dolu ayrıntı; çizgi küçük boyda kalınlaşır ki 18 ve 14 px'te de net kalsın */
+.ikon .ik-y, .ikon .ik-g { fill: currentColor; fill-opacity: .2; }
+.ikon .ik-g, .ikon .ik-d { stroke: none; }
+.ikon .ik-d { fill: currentColor; }
+.ikon.k { stroke-width: 2; }
 
 /* ---------- İskelet ---------- */
 .uygulama { min-height: 100vh; min-height: 100dvh; }
@@ -566,6 +571,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--bas); outline-offse
 }
 [data-favori][aria-pressed="true"] { color: var(--metin-guclu); }
 [data-favori][aria-pressed="true"] .ikon { fill: var(--mezura); }
+[data-favori][aria-pressed="true"] .ikon .ik-y, .beden-tablo .yildiz-dugme[aria-pressed="true"] .ikon .ik-y { fill: inherit; fill-opacity: 1; }
 .bildirim .metin-dugme { color: #2E3B63; padding: 0; }
 .bildirim.gorunur { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 @media (min-width: 900px) { .bildirim { bottom: 28px; } }
