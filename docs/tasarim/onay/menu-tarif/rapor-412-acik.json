@@ -1,0 +1,255 @@
+{
+ "01-menuler": {
+  "tasma": false,
+  "kelime": 855,
+  "kucuk": [
+   "Kapat",
+   "Hepsi",
+   "Evde",
+   "İş yeri",
+   "Dışarıda",
+   "Misafirlik",
+   "Hafta sonu",
+   "Yöresel ve dünya",
+   "20 dakikada",
+   "Bütçe dostu",
+   "Yüksek protein",
+   "Vejetaryen"
+  ],
+  "kirikGorsel": []
+ },
+ "02-menuler-suzgec": {
+  "tasma": false,
+  "kelime": 78,
+  "kucuk": [
+   "Kapat",
+   "Hepsi",
+   "Evde",
+   "İş yeri",
+   "Dışarıda",
+   "Misafirlik",
+   "Hafta sonu",
+   "Yöresel ve dünya",
+   "20 dakikada",
+   "Bütçe dostu",
+   "Yüksek protein",
+   "Vejetaryen"
+  ],
+  "kirikGorsel": []
+ },
+ "03-menu": {
+  "tasma": false,
+  "kelime": 142,
+  "kucuk": [
+   "Kapat"
+  ],
+  "kirikGorsel": []
+ },
+ "04-gun-sec": {
+  "tasma": false,
+  "kelime": 17,
+  "kucuk": [
+   "Kapat"
+  ],
+  "kirikGorsel": []
+ },
+ "05-haftalik-tek-gun": {
+  "tasma": false,
+  "kelime": 109,
+  "kucuk": [
+   "Kapat",
+   "Menüyü sil"
+  ],
+  "kirikGorsel": []
+ },
+ "06-haftalik-dolu": {
+  "tasma": false,
+  "kelime": 228,
+  "kucuk": [
+   "Kapat",
+   "Menüyü sil"
+  ],
+  "kirikGorsel": []
+ },
+ "07-alisveris": {
+  "tasma": false,
+  "kelime": 265,
+  "kucuk": [
+   "Kapat",
+   "Tüm hafta",
+   "Bugünden itibaren"
+  ],
+  "kirikGorsel": []
+ },
+ "08-tarifler": {
+  "tasma": false,
+  "kelime": 1535,
+  "kucuk": [
+   "Kapat",
+   "Tümü",
+   "Kahvaltı",
+   "Ana yemek",
+   "Ara öğün",
+   "Yanında",
+   "Klasikler",
+   "Hızlı (≤20 dk)",
+   "Yüksek protein",
+   "Tek tencere",
+   "İşe götürülebilir",
+   "Misafir"
+  ],
+  "kirikGorsel": []
+ },
+ "09-tarifler-suzgec": {
+  "tasma": false,
+  "kelime": 220,
+  "kucuk": [
+   "Kapat",
+   "Tümü",
+   "Kahvaltı",
+   "Ana yemek",
+   "Ara öğün",
+   "Yanında",
+   "Klasikler",
+   "Hızlı (≤20 dk)",
+   "Yüksek protein",
+   "Tek tencere",
+   "İşe götürülebilir",
+   "Misafir"
+  ],
+  "kirikGorsel": []
+ },
+ "10-klasikler": {
+  "tasma": false,
+  "kelime": 1490,
+  "kucuk": [
+   "Kapat",
+   "Tümü",
+   "Kahvaltı",
+   "Ana yemek",
+   "Ara öğün",
+   "Yanında",
+   "Klasikler"
+  ],
+  "kirikGorsel": []
+ },
+ "11-tarif": {
+  "tasma": false,
+  "kelime": 158,
+  "kucuk": [
+   "Kapat",
+   "Yaptım: fotoğrafını ekle",
+   "Tek tencere günü",
+   "Sütsüz gün"
+  ],
+  "kirikGorsel": []
+ },
+ "12-tarif-fotografli": {
+  "tasma": false,
+  "kelime": 149,
+  "kucuk": [
+   "Kapat",
+   "Yaptım: fotoğrafını ekle"
+  ],
+  "kirikGorsel": []
+ },
+ "13-tercih": {
+  "tasma": false,
+  "kelime": 31,
+  "kucuk": [
+   "Kapat",
+   "Hepsini yerim",
+   "Vejetaryen",
+   "Vegan",
+   "Gluten",
+   "Süt",
+   "Yumurta",
+   "Kuruyemiş",
+   "Yer fıstığı",
+   "Susam",
+   "Balık",
+   "Kabuklu deniz ürünü"
+  ],
+  "kirikGorsel": []
+ },
+ "14-menuler-tercihli": {
+  "tasma": false,
+  "kelime": 97,
+  "kucuk": [
+   "Kapat",
+   "Hepsi",
+   "Evde",
+   "İş yeri",
+   "Dışarıda",
+   "Misafirlik",
+   "Hafta sonu",
+   "Yöresel ve dünya",
+   "20 dakikada",
+   "Bütçe dostu",
+   "Yüksek protein",
+   "Vejetaryen"
+  ],
+  "kirikGorsel": []
+ },
+ "15-tercih-sifir": {
+  "tasma": false,
+  "kelime": 28,
+  "kucuk": [
+   "Kapat",
+   "Hepsini yerim",
+   "Vejetaryen",
+   "Vegan",
+   "Gluten",
+   "Süt",
+   "Yumurta",
+   "Kuruyemiş",
+   "Yer fıstığı",
+   "Susam",
+   "Balık",
+   "Kabuklu deniz ürünü"
+  ],
+  "kirikGorsel": []
+ },
+ "16-yemek-ekle": {
+  "tasma": false,
+  "kelime": 41,
+  "kucuk": [
+   "Kapat"
+  ],
+  "kirikGorsel": []
+ },
+ "17-kahvalti-ekle": {
+  "tasma": false,
+  "kelime": 349,
+  "kucuk": [
+   "Kapat",
+   "Süzgeç ölçütleri",
+   "Şablonlarım",
+   "Son yediklerin",
+   "Favoriler",
+   "Sık yediklerin"
+  ],
+  "kirikGorsel": []
+ },
+ "18-ogunler": {
+  "tasma": false,
+  "kelime": 239,
+  "kucuk": [
+   "Kahvaltı seçenekleri",
+   "Öğle seçenekleri, şablon öneri",
+   "Akşam seçenekleri",
+   "Ara öğün seçenekleri"
+  ],
+  "kirikGorsel": []
+ },
+ "19-tarif-temsili": {
+  "tasma": false,
+  "kelime": 138,
+  "kucuk": [
+   "Kapat",
+   "Yaptım: fotoğrafını ekle"
+  ],
+  "kirikGorsel": []
+ },
+ "konsol": []
+}
