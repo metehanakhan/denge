@@ -443,7 +443,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     }).join('');
     const eklenecek = satirlar.filter((x) => !x.bilinmeyen).length;
     onay.innerHTML = `<div class="onay-liste">${html}</div>
-      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${eklenecek} kalemi ekle, ${sayi(toplam)} kcal</button>`;
+      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(toplam)} kcal</span></button>`;
   }
   function ayir() {
     const m = tekGirdi.value.trim();

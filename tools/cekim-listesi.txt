@@ -1,4 +1,2 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/kolaylik-cekim.mjs sonra --tema koyu
-node tools/kolaylik-cekim.mjs sonra ekranlar yemek kayit --tema acik
-node tools/kolaylik-cekim.mjs sonra ekranlar yemek kayit --tema koyu --genislik 360
+node tools/kolaylik-hepsi.mjs sonra

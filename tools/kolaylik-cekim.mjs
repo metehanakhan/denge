@@ -134,7 +134,7 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
   const birak = await saatSabitle(t, 13);
   for (const [ad, f] of Object.entries(AKIS)) if (!secili.length || secili.includes(ad)) { try { await f(); } catch (e) { console.log(`  ! ${ad}: ${e.message}`); } console.log(`  ${tema} ${ad} ✓`); }
   await birak();
-  await writeFile(join(CIKTI, `olcum-${G}-${tema}.json`), JSON.stringify(rapor, null, 1));
+  await writeFile(join(CIKTI, `olcum-${G}-${tema}${secili.length ? '-' + secili[0] : ''}.json`), JSON.stringify(rapor, null, 1));
 }
 console.log('konsol hatası:', t.hatalar.length, [...new Set(t.hatalar)].slice(0, 8).join('\n'));
 await t.kapat();

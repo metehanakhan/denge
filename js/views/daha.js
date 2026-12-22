@@ -352,7 +352,7 @@ function profilAc() {
       ${kademeVar ? `<button class="secenek" data-protein-tam aria-pressed="${!!p.proteinTam}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Tam hedefle başla</b><span>Protein hedefini hemen tam hedefe çıkar.</span></div></button>` : ''}
       <p class="ikincil kucuk" data-kayit-not${gizle() ? '' : ' hidden'}>${KAYIT.cumle} ${KAYIT.not}</p>
       <div class="alan" data-kayit-gizle${gizle()}><label>Neden kilo vermek istiyorsun?</label><textarea class="girdi" rows="2" maxlength="160" data-neden placeholder="Zorlandığın günlerde sana hatırlatılır">${esc(p.neden || '')}</textarea></div>
-      <button class="dugme tam" data-kaydet>Kaydet</button>`,
+      <div class="eylem-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
   const sec = (sel, attr, fn) => sayfa.querySelectorAll(sel).forEach((x) => x.setAttribute('aria-pressed', fn(x)));
   // Böbrek: Protein hedefi satırı (UYARI_KARTLARI): "Denge önerisi / Doktorumun önerisi"; ikincisi cetvelle girilir

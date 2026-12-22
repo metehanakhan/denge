@@ -98,7 +98,7 @@ test('porsiyon sayfası, tek satır ve listedeki +: seçilen öğüne yazılır,
   assert.ok(await tikla('[data-tek-ac]'));
   await js(`${sonSayfa}.querySelector('[data-tek]').value = '2 yumurta, 1 simit'; return 1;`);
   assert.ok(await tikla('[data-ayir]')); await bekle(200);
-  assert.match(await js(`return ${sonSayfa}.querySelector('[data-onay-ekle]').textContent.trim()`), /2 kalemi kahvaltı'ya ekle/);
+  assert.match(await js(`return ${sonSayfa}.querySelector('[data-onay-ekle]').textContent.trim()`), /^Kahvaltıya ekle, \d+ kcal$/);
   assert.ok(await tikla('[data-onay-ekle]')); await bekle(300);
   // Listedeki "+" (varsayılan porsiyon, tek dokunuş): seçicide Öğle seçiliyken öğleye yazılır
   await js(`[...document.querySelectorAll('.sayfa')].forEach((s) => s.querySelector('[data-kapat], .sayfa-kapat')?.click()); return 1;`); await bekle(300);
