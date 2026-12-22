@@ -1,2 +1,2 @@
 # GEÇİCİ: eski kalan ekranlar
-node tools/eski-kalan-cekim.mjs sonra --sadece beden-kalip,alisveris,olcum,beden-kiyafet
+node tools/eski-kalan-cekim.mjs sonra --sadece bu-hafta,beden-kalip,alisveris,olcum,beden-kiyafet
