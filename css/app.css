@@ -2273,6 +2273,8 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .simge-glif { flex: none; display: block; }
 .sekme-simge { width: 26px; height: 26px; display: block; }
 .sekme-simge .sk-oyuk-cizgi { stroke: var(--menu-zemin); fill: none; }
+.sekme-simge .sk-gun { font: 750 9.6px/1 Onest, system-ui, sans-serif; letter-spacing: -.02em; text-anchor: middle; fill: currentColor; stroke: none; }
+.sekme-simge .sk-gun.oyuk { fill: var(--menu-zemin); }
 .sekme-simge .sk-oyuk-dolgu { fill: var(--menu-zemin); }
 /* Bugün kutu başlıkları (Denetim 8 / C2, K3): Adım ve Su da Protein ve Kilo gibi ortak .simge-kutu; ayrı dolu çip yok */
 .pk-bas h2 { gap: 10px; }

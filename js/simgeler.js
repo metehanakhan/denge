@@ -131,9 +131,10 @@ export function simgeGlif(ad, boy = 20, renk = 'currentColor') {
 
 // Alt gezinme: seçili sekmede dolu glif, seçili olmayanda 1,75 çizgi; ikisi aynı çizimin iki hâli.
 export const SEKMELER = {
+  // Bugün: takvim yaprağı, üstünde günün sayısı (GUN yerine ayın günü yazılır)
   bugun: {
-    cizgi: '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.9v2M12 19.1v2M2.9 12h2M19.1 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
-    dolu: '<circle cx="12" cy="12" r="5" stroke="none" fill="currentColor"/><path d="M12 2.9v2M12 19.1v2M2.9 12h2M19.1 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+    cizgi: '<rect x="3.4" y="4.6" width="17.2" height="16" rx="4.6"/><path d="M8 2.7v3.4M16 2.7v3.4"/><text x="12" y="17.2" class="sk-gun">GUN</text>',
+    dolu: '<rect x="3.4" y="4.6" width="17.2" height="16" rx="4.6" fill="currentColor"/><path d="M8 2.7v3.4M16 2.7v3.4"/><text x="12" y="17.2" class="sk-gun oyuk">GUN</text>',
   },
   ogunler: {
     cizgi: '<path d="M4.6 3.4v4.4a3.1 3.1 0 0 0 6.2 0V3.4M7.7 3.4v17.2"/><path d="M18.9 20.6V3.4c-2.8.9-4.6 3.9-4.6 7.6v2.3a1 1 0 0 0 1 1h3.6"/>',
@@ -155,7 +156,7 @@ export const SEKMELER = {
 export function sekmeSimgesi(ad, secili = false) {
   const s = SEKMELER[ad];
   if (!s) return '';
-  return `<svg class="sekme-simge${secili ? ' secili' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${secili ? s.dolu : s.cizgi}</svg>`;
+  return `<svg class="sekme-simge${secili ? ' secili' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${(secili ? s.dolu : s.cizgi).replace('GUN', new Date().getDate())}</svg>`;
 }
 
 // Araç simgeleri (17 Aralık, "Yemek ekle" üst bölümü; kullanıcı: "Arama simgesini düzeltelim, barkod var, o ne?"):
