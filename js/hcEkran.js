@@ -90,15 +90,15 @@ function taniBolumu(t, yorum) {
   return `
     <div class="oneri ${yorum.iyi ? 'basari' : ''}">${ikon(yorum.iyi ? 'tamam' : 'bilgi')}<div><b>${yorum.iyi ? 'Sonuç' : 'Bakılacak yer'}</b><p>${esc(yorum.metin)}</p></div></div>
     <div class="liste">
-      ${satirT('Uygulama', `${esc(t.uygulama)} · ${apk ? 'APK' : 'Web'}`)}
+      ${satirT('Uygulama', `${esc(t.uygulama)}, ${apk ? 'APK' : 'Web'}`)}
       ${satirT('Sağlık eklentisi', null, apk ? `Sürüm ${esc(t.eklentiSurum || '?')}` : 'Web sürümünde yok', iyiRozet(apk))}
       ${apk ? satirT('Health Connect', null, t.hc?.hazir ? 'Telefonda hazır' : /update/i.test(t.hc?.neden || '') ? 'Güncellenmeli (Play Store)' : 'Yok ya da kapalı', iyiRozet(t.hc?.hazir, 'hazır', 'sorun')) : ''}
-      ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı · Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
+      ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı, Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
       ${adimIzin ? satirT('Okuma izinleri', null, izinler, iyiRozet(adimIzin.var, 'adım var', 'adım yok')) : ''}
       ${t.gecmisIzin ? satirT('30 günden eski veri izni', null, t.gecmisIzin === 'desteklenmiyor' ? 'Bu Health Connect sürümünde yok' : t.gecmisIzin === 'var' ? 'Verildi' : 'Verilmedi (adım için gerekmez)') : ''}
       ${apk ? satirT('Son eşitleme', zamanYaz(t.sonSenk)) : ''}
-      ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? ` · ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}
-      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${{ hc: 'Health Connect', telefon: 'telefonun sayacı' }[g.kaynak] || 'elle'})` : ''}${apk ? ` · Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
+      ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? `: ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}
+      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${{ hc: 'Health Connect', telefon: 'telefonun sayacı' }[g.kaynak] || 'elle'})` : ''}${apk ? `, Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
       ${apk ? satirT('Son hata', null, t.hatalar[0] ? esc(t.hatalar[0].hata) : t.sonHata ? `${esc(t.sonHata.hata)} (${zamanYaz(t.sonHata.zaman)})` : 'Yok', iyiRozet(!t.hatalar.length && !t.sonHata, 'yok', 'var')) : ''}
     </div>
     <p class="ikincil kucuk">Hiçbir şey telefonundan kendiliğinden gönderilmez.</p>
