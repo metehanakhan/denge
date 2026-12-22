@@ -1157,6 +1157,24 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
   return 'Elle girildi';
 }
 
+// 1202/ayar, Y8a (ANA_PLAN §4.2 a): Health Connect'in son eşitlemesi 24 saatten eskiyse { zaman, saat }, değilse null.
+// Bugün'deki adım kutusunda "!" bununla çıkar. Bağlı değilse, adım okuma kapalıysa ya da adım elle giriliyorsa (bugünün,
+// bugün boşsa son 7 günün en yakın adımı elle yazılmışsa) null. Saf: simdi verilebilir.
+export const ESITLEME_ESKI_SAAT = 24;
+export function eskiEsitleme(s = store.get(), simdi = new Date()) {
+  const hc = s.hc;
+  if (!hc?.bagli || hc.oku?.adim === false || !hc.sonSenk) return null;
+  const bugun = anahtar(simdi);
+  for (let i = 0; i < 7; i++) {
+    const g = s.gunler?.[gunEkle(bugun, -i)];
+    if (!(g?.adim > 0)) continue;
+    if (g.adimKaynak !== 'hc') return null;
+    break;
+  }
+  const saat = (simdi.getTime() - new Date(hc.sonSenk).getTime()) / 3600000;
+  return saat > ESITLEME_ESKI_SAAT ? { zaman: hc.sonSenk, saat: Math.floor(saat) } : null;
+}
+
 // ---------- Sıra 6 (Koç paketi 2): "Planım", 30 günlük rutin ----------
 // Yeni hesap yok: haftalık menü, suHedefi, adimHedefi, ev kuvvet programı (antrenman.js), başlangıç programındaki ölçü
 // günleri ve uyku bandı tek bir günlük planda toplanır (docs/besin/KOC_PAKETI.md §2). Yaprak işlev: yalnız store, calc ve
