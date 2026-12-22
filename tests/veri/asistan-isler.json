@@ -118,7 +118,7 @@
 {"no":117,"is":"Haftanın özetini aç","nerede":"js/program.js:377 haftaOzetiAc","cumle":["Haftanın özetini göster","Bu haftam nasıl geçti, özetle"],"sonuc":["cevap:ozet","cevap:ozet"]},
 {"no":118,"is":"30 günlük planı ve gün sayfasını aç","nerede":"js/planEkran.js:198 planAc, gunSayfasiAc","cumle":["30 günlük planı aç","30 günlük planda bugün ne var"],"sonuc":["ekran:otuzGun","ekran:otuzGun"]},
 {"no":119,"is":"İlk günlerin tanışma sorularını yanıtla","nerede":"js/tanis.js:18 tanisAc","cumle":["Akıllı saatim Huawei, kaydet","Daha önce kalori saymıştım, programı ona göre ayarla"],"sonuc":["kart:profil","kart:deneyim"]},
-{"no":120,"is":"Kişisel plan oluştur ve kaydet","nerede":"js/views/plan.js:472 olusturOnizle → P.planKaydet","cumle":["Bana günlük bir plan oluştur","Planımı baştan hazırlayalım"],"sonuc":["cevap:rutinSoru","cevap:rutinSoru"]},
+{"no":120,"is":"Kişisel plan oluştur ve kaydet","nerede":"js/views/plan.js:472 olusturOnizle → P.planKaydet","cumle":["Bana günlük bir plan oluştur","Planımı baştan hazırlayalım"],"sonuc":["cevap:gunPlan","cevap:rutinSoru"]},
 {"no":121,"is":"Planı dosyadan ya da metinden içe aktar","nerede":"js/views/plan.js:398 iceAktarAc → P.planKaydet, profilUygula","cumle":["Diyetisyenimin verdiği planı içe aktar","Elimdeki plan metnini uygulamaya ekle"],"sonuc":["ekran:iceAktar","ekran:iceAktar"]},
 {"no":122,"is":"Planı sil","nerede":"js/plan.js:854 degistirAc → planSil","cumle":["Planımı sil","Planım ekranındaki planı tamamen kaldır"],"sonuc":["kart:planSil","kart:planSil"]},
 {"no":123,"is":"Plan adımını yapıldı işaretle","nerede":"js/plan.js:767 tiklama [data-pl-tik]","cumle":["Sabah yürüyüşünü yaptım, planda işaretle","Plandaki sıradaki adımı tamamladım"],"sonuc":["kart:planAdim","kart:planAdim"]},

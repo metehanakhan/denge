@@ -333,7 +333,7 @@ export function uretecTakip(metin, n0, s, b, { bugun = anahtar(), rast = Math.ra
     if (BASKA.test(n)) { const l = hedefler(s, bugun); const i = l.findIndex((x) => x.id === d.id); if (l.length > 1) return hedefKoy(s, bugun, { id: l[(i + 1) % l.length].id, on: 'Olur, başka bir yerden gidelim. ' }); }
     if (/^(tamam|olur|evet|anlastik|kabul|guzel|uygun|iyi|tamamdir|oldu)$/.test(n)) return C('Anlaştık. İlk adım bugün: hedefin için günde sabit bir an seç, örneğin öğle yemeğinin hemen ardı. Bir hafta sonra “hedefim nasıl gitti” yaz, sayılara birlikte bakalım.', { niyet: 'danismaHedef', dn: d, ciplar: ['Bugün ne yapayım?', 'Son 7 günüm nasıl?'] });
   }
-  if (d.tip === 'su') { const m = n.match(/(\d) saat/) || (/saatte bir|saat basi/.test(n) ? [0, 1] : null); if (m && +m[1] === d.ara) return { devret: d.ara === 2 ? 'Su hatırlatmasını aç' : `Su hatırlatması ${d.ara} saatte bir olsun` }; if (m) return suDuzeni(s, bugun, Math.max(1, Math.min(4, +m[1]))); }
+  if (d.tip === 'su') { const m = n.match(/(\d) saat/) || (/saatte (bir|1)|saat basi/.test(n) ? [0, 1] : null); if (m && +m[1] === d.ara) return { devret: d.ara === 2 ? 'Su hatırlatmasını aç' : `Su hatırlatması ${d.ara} saatte bir olsun` }; if (m) return suDuzeni(s, bugun, Math.max(1, Math.min(4, +m[1]))); }
   if (yemekli && d.tip === 'duz' && (BASKA.test(n) || ks.haric.length)) { const y = havuz('ana', { ...yeniKs, pratik: true }, { rast }).slice(0, 3); if (y.length) return tarifListe(y, ks.haric.length ? `Tamam, ${haricMetni(ks.haric)} yok:` : 'Başka üç pratik seçenek:', { ks: yeniKs }); }
   return null;
 }

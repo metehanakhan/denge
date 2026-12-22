@@ -551,7 +551,8 @@ function yonetAra(ham, s, X = {}) {
 const SOYLEYIS = [
   [/^(bu )?hafta(nin|lik|min) ozet(i|ini|imi)( bana)? (goster|ver|anlat|cikar)$/, 'Bu haftam nasıl geçti?'],
   [/^su hedef(im|imi|ini)[a-z ]*(uygulama hesapla[a-z]*|otomatig?[a-z]*)[a-z ]*$/, 'Su hedefimi otomatik yap'],
-  [/^(yeniden |bastan )?(planimi|plani) (bastan|yeniden|sifirdan) (hazirla|kur|olustur|yap)[a-z]*$/, 'Bana günlük bir plan oluştur'],
+  [/^(yeniden |bastan )?(planimi|plani) (bastan|yeniden|sifirdan) (hazirla|kur|olustur|yap)[a-z]*$/, 'Planımı oluştur'],
+  [/^(kalca|gogus|boyun|bacak) (olcu[a-z]* )?(nereden|nasil) (al(acagim|ayim|irim|inir)|olc[a-z]*)$/, (m) => `${{ kalca: 'Kalça', gogus: 'Göğüs', bacak: 'İç bacak', boyun: 'Boyun' }[m[1]]} ölçüsü nereden alınır`],
   [/^uygulamayi (bana )?(bastan |yeniden )?(tanit|gezdir)[a-z]*( bana)?( gezdir)?$/, 'Tanıtım turunu yeniden başlat'],
   [/^oru(ctan|cumdan) vazgec(tim|iyorum)$/, 'Orucu iptal et, kaydetme'],
   [/^kumas(i|im|imi) esnek (olarak )?(ayarla|yap|olsun)$/, 'Pantolon kumaşım esnek olsun'],

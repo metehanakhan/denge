@@ -167,4 +167,4 @@ if __name__=='__main__':
             n,W,C=yaz(m,E,T,yol,bit,'2026-12-22'); 
             m2=Net(KOVA,D,len(E)); m2.e.weight.data=W; m2.c.weight.data=C; m2.c.bias.data=m.c.bias.data; m2.eval(); z2=m2(*X)
             print(bit,'bit',n,'bayt','ic1',(z2.argmax(1)==yt).float().mean().item(),'özgün',(z.argmax(1)==yt).float().mean().item())
-        json.dump([[te[i][0],torch.softmax(z2[i]/T,0).topk(3).values.tolist(),[E[j] for j in z2[i].topk(3).indices.tolist()]] for i in range(0,len(te),40)],open(ARA+'asistan-esitlik.json','w'))
+        json.dump([[te[i][0],torch.softmax(z2[i]/T,0).topk(3).values.tolist(),[E[j] for j in z2[i].topk(3).indices.tolist()]] for i in range(0,len(te),40) if te[i][0].strip()],open(ARA+'asistan-esitlik.json','w'))
