@@ -306,6 +306,9 @@ bostaIken(() => Object.values(ROTALAR).forEach((r) => gorunumYukle(r).catch(() =
 // Markalı paketli ürünler (js/paketli.js) ilk çizimden sonra, boşta: Öğünler'deki ürünler ve arama hazır olsun
 bostaIken(() => paketliYukle().catch(() => {}), { timeout: 8000 });
 
+// iPhone'da web sürümü: ana ekrana ekleme anlatımı (yalnız orada iner)
+if (!yerel() && /iPhone|iPad|iPod/.test(navigator.userAgent)) import('./iphone.js').then((m) => m.iphoneBaslat()).catch(() => {});
+
 // Çevrimdışı çalışma ve kalıcı depolama.
 const yerelTest = ['localhost', '127.0.0.1'].includes(location.hostname);
 if (yerelTest) navigator.serviceWorker?.getRegistrations().then((r) => r.forEach((x) => x.unregister()));
