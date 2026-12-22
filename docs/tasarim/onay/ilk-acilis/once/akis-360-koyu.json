@@ -1,0 +1,198 @@
+{
+ "gorunum": "360-koyu",
+ "ekranlar": [
+  "hosgeldin",
+  "ad",
+  "cinsiyet",
+  "yas",
+  "boy",
+  "kilo",
+  "saglik",
+  "hedef",
+  "gun",
+  "hiz",
+  "hesap",
+  "plan"
+ ],
+ "sonrasi": [
+  "hikaye",
+  "hikaye",
+  "hikaye",
+  "hikaye",
+  "hikaye",
+  "tur",
+  "tur"
+ ],
+ "ozel": {
+  "yasOncesi": "yas",
+  "yas17Sonrasi": "boy",
+  "geriTusu": {
+   "once": "boy",
+   "sonra": "boy"
+  },
+  "donus": "saglik",
+  "internetsizBitti": true
+ },
+ "uyari": [
+  {
+   "ad": "03-yas",
+   "u": [
+    "küçük dokunma alanı: Elle yaz 37"
+   ]
+  },
+  {
+   "ad": "04-boy",
+   "u": [
+    "küçük dokunma alanı: Elle yaz 37"
+   ]
+  },
+  {
+   "ad": "05-kilo",
+   "u": [
+    "küçük dokunma alanı: Elle yaz 37"
+   ]
+  },
+  {
+   "ad": "07-hedef",
+   "u": [
+    "küçük dokunma alanı: Elle yaz 37"
+   ]
+  },
+  {
+   "ad": "11-plan",
+   "u": [
+    "küçük dokunma alanı: Nasıl hesapladık? 37"
+   ]
+  },
+  {
+   "ad": "12-sonra-hikaye",
+   "u": [
+    "kenardan taşıyor: İlk hafta sadece yaz",
+    "kenardan taşıyor: Bugün ekranı ne kadar yediğini gösterir.",
+    "kenardan taşıyor: Yaz, gerisini Kiloa hesaplar",
+    "kenardan taşıyor: Yediğini yazman yeter. Kalori ve protein",
+    "kenardan taşıyor: Tartı ve mezura birlikte",
+    "kenardan taşıyor: Haftada birkaç kez tartıl, iki haftada b",
+    "kenardan taşıyor: Verilerin yalnızca telefonunda",
+    "kenardan taşıyor: Hesap yok, bulut yok. Yedeği istediğin z",
+    "kenardan taşıyor: Başlayalım"
+   ]
+  },
+  {
+   "ad": "13-sonra-hikaye",
+   "u": [
+    "kenardan taşıyor: Kiloa’ya hoş geldin",
+    "kenardan taşıyor: Burada diyet listesi yok. Her gün küçük ",
+    "kenardan taşıyor: Yaz, gerisini Kiloa hesaplar",
+    "kenardan taşıyor: Yediğini yazman yeter. Kalori ve protein",
+    "kenardan taşıyor: Tartı ve mezura birlikte",
+    "kenardan taşıyor: Haftada birkaç kez tartıl, iki haftada b",
+    "kenardan taşıyor: Verilerin yalnızca telefonunda",
+    "kenardan taşıyor: Hesap yok, bulut yok. Yedeği istediğin z",
+    "kenardan taşıyor: Başlayalım"
+   ]
+  },
+  {
+   "ad": "14-sonra-hikaye",
+   "u": [
+    "kenardan taşıyor: Kiloa’ya hoş geldin",
+    "kenardan taşıyor: Burada diyet listesi yok. Her gün küçük ",
+    "kenardan taşıyor: İlk hafta sadece yaz",
+    "kenardan taşıyor: Bugün ekranı ne kadar yediğini gösterir.",
+    "kenardan taşıyor: Tartı ve mezura birlikte",
+    "kenardan taşıyor: Haftada birkaç kez tartıl, iki haftada b",
+    "kenardan taşıyor: Verilerin yalnızca telefonunda",
+    "kenardan taşıyor: Hesap yok, bulut yok. Yedeği istediğin z",
+    "kenardan taşıyor: Başlayalım"
+   ]
+  },
+  {
+   "ad": "15-sonra-hikaye",
+   "u": [
+    "kenardan taşıyor: Kiloa’ya hoş geldin",
+    "kenardan taşıyor: Burada diyet listesi yok. Her gün küçük ",
+    "kenardan taşıyor: İlk hafta sadece yaz",
+    "kenardan taşıyor: Bugün ekranı ne kadar yediğini gösterir.",
+    "kenardan taşıyor: Yaz, gerisini Kiloa hesaplar",
+    "kenardan taşıyor: Yediğini yazman yeter. Kalori ve protein",
+    "kenardan taşıyor: Verilerin yalnızca telefonunda",
+    "kenardan taşıyor: Hesap yok, bulut yok. Yedeği istediğin z",
+    "kenardan taşıyor: Başlayalım"
+   ]
+  },
+  {
+   "ad": "16-sonra-hikaye",
+   "u": [
+    "kenardan taşıyor: Kiloa’ya hoş geldin",
+    "kenardan taşıyor: Burada diyet listesi yok. Her gün küçük ",
+    "kenardan taşıyor: İlk hafta sadece yaz",
+    "kenardan taşıyor: Bugün ekranı ne kadar yediğini gösterir.",
+    "kenardan taşıyor: Yaz, gerisini Kiloa hesaplar",
+    "kenardan taşıyor: Yediğini yazman yeter. Kalori ve protein",
+    "kenardan taşıyor: Tartı ve mezura birlikte",
+    "kenardan taşıyor: Haftada birkaç kez tartıl, iki haftada b"
+   ]
+  },
+  {
+   "ad": "40-yas-17",
+   "u": [
+    "küçük dokunma alanı: Elle yaz 37"
+   ]
+  },
+  {
+   "ad": "42-plan-saglik",
+   "u": [
+    "küçük dokunma alanı: Nasıl hesapladık? 37"
+   ]
+  },
+  {
+   "ad": "43-plan-saglik-alt",
+   "u": [
+    "küçük dokunma alanı: Nasıl hesapladık? 37"
+   ]
+  },
+  {
+   "ad": "44-uzun-ad-ilk",
+   "u": [
+    "kenardan taşıyor: İlk hafta sadece yaz",
+    "kenardan taşıyor: Bugün ekranı ne kadar yediğini gösterir.",
+    "kenardan taşıyor: Yaz, gerisini Kiloa hesaplar",
+    "kenardan taşıyor: Yediğini yazman yeter. Kalori ve protein",
+    "kenardan taşıyor: Tartı ve mezura birlikte",
+    "kenardan taşıyor: Haftada birkaç kez tartıl, iki haftada b",
+    "kenardan taşıyor: Verilerin yalnızca telefonunda",
+    "kenardan taşıyor: Hesap yok, bulut yok. Yedeği istediğin z",
+    "kenardan taşıyor: Başlayalım"
+   ]
+  },
+  {
+   "ad": "46-plan-hamile",
+   "u": [
+    "küçük dokunma alanı: Nasıl hesapladık? 37"
+   ]
+  },
+  {
+   "ad": "47-hamile-ilk",
+   "u": [
+    "kenardan taşıyor: Burada sadece kayıt",
+    "kenardan taşıyor: Bugün ekranı ne kadar yediğini gösterir.",
+    "kenardan taşıyor: Yaz, gerisini Kiloa hesaplar",
+    "kenardan taşıyor: Yediğini yazman yeter. Kalori ve protein",
+    "kenardan taşıyor: Tartı ve mezura birlikte",
+    "kenardan taşıyor: Haftada birkaç kez tartıl, iki haftada b",
+    "kenardan taşıyor: Verilerin yalnızca telefonunda",
+    "kenardan taşıyor: Hesap yok, bulut yok. Yedeği istediğin z",
+    "kenardan taşıyor: Başlayalım"
+   ]
+  },
+  {
+   "ad": "49-internetsiz-plan",
+   "u": [
+    "küçük dokunma alanı: Nasıl hesapladık? 37"
+   ]
+  }
+ ],
+ "hatalar": [
+  "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:36633/js/mebra.js"
+ ]
+}
