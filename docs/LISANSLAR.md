@@ -5,7 +5,7 @@
 Uygulamanın gövde yazıları ve rakamları Onest değişken yazı tipiyle (kalınlık 100–900) gösterilir (Prompt R, Archivo'nun yerine).
 
 - **Lisans:** SIL Open Font License, Version 1.1. Metin: `fonts/ONEST-OFL.txt`.
-- **Dosyalar:** `fonts/onest-latin.woff2`, `fonts/onest-latin-ext.woff2` (Latin ve Latin genişletilmiş alt kümeleri).
+- **Dosyalar:** `fonts/onest-latin.woff2`, `fonts/onest-latin-ext.woff2` (Latin ve Latin genişletilmiş alt kümeleri); Android widget'ları için rakam ve Türk alfabesine alt kümelenmiş `native/android/widget/res/font/wg_onest_ince.ttf` (300) ve `wg_onest_kalin.ttf` (600).
 
 ## Unbounded — karşılama yazısı (SIL Open Font License 1.1)
 

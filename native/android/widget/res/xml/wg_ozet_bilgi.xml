@@ -5,8 +5,7 @@
     android:targetCellWidth="4" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/wg_ozet_genis"
-    android:previewLayout="@layout/wg_ozet_genis"
+    android:initialLayout="@layout/wg_ilk"
     android:previewImage="@drawable/wg_onizleme_ozet"
     android:description="@string/wg_ozet_aciklama"
     android:widgetCategory="home_screen" />

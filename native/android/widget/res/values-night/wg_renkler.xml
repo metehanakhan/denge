@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="wg_zemin">#161C2D</color>
+    <color name="wg_zemin">#121829</color>
+    <color name="wg_kenar">#1FFFFFFF</color>
     <color name="wg_yazi">#F2F4F8</color>
-    <color name="wg_yazi_2">#9AA3B8</color>
-    <color name="wg_dugme">#222A3E</color>
-    <color name="wg_dugme_yazi">#F2F4F8</color>
-    <color name="wg_vurgu_zemin">#FF7A5C</color>
-    <color name="wg_vurgu_yazi">#0E1322</color>
-    <color name="wg_birincil">#FF7A5C</color>
-    <color name="wg_birincil_yazi">#0E1322</color>
+    <color name="wg_yazi_2">#A9B2C6</color>
+    <color name="wg_kutu">#17FFFFFF</color>
+    <color name="wg_iz">#24FFFFFF</color>
     <color name="wg_iyi">#5BE49B</color>
+    <color name="wg_iyi_zemin">#295BE49B</color>
     <color name="wg_dalga">#33FFFFFF</color>
+    <color name="wg_murekkep">#0E1322</color>
+    <color name="wg_mercan_1">#FF9A6B</color>
+    <color name="wg_mercan_2">#FF6460</color>
+    <color name="wg_su_1">#7CC4FF</color>
+    <color name="wg_su_2">#3D8BFD</color>
+    <color name="wg_kalori">#FF8D6A</color>
+    <color name="wg_protein">#B48CFF</color>
+    <color name="wg_su_renk">#7CC4FF</color>
+    <color name="wg_adim">#5BE49B</color>
+    <color name="wg_c_protein">#B48CFF</color>
+    <color name="wg_c_adim">#5BE49B</color>
+    <color name="wg_c_kilo">#FFC857</color>
+    <color name="wg_isik_kalori">#99A8433E</color>
+    <color name="wg_isik_kalori_son">#00A8433E</color>
+    <color name="wg_isik_su">#803069C0</color>
+    <color name="wg_isik_su_son">#003069C0</color>
+    <color name="wg_isik_kilo">#668F6A20</color>
+    <color name="wg_isik_kilo_son">#008F6A20</color>
+    <color name="wg_isik_mebran">#8A5B2FD6</color>
+    <color name="wg_isik_mebran_son">#005B2FD6</color>
 </resources>

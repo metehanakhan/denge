@@ -2939,3 +2939,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Mebran için: paketli kayıtta `th: 1` (tahmini) ve `st: 1` (tuz yaklaşık) var; cevap "değer ürünün etiketinden" demeden önce bunlara bakmalı (mebraUrun.js, başka iş).
 - Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
 
+
+## Ana ekran widget'ları yenilendi (22 Aralık, dal `claude/widget-yenile`) (ONAYLANDI: kullanıcı ilk görsele "Güzel" dedi, yazılar ve boylar düzelince 1.20.2'ye girmesini istedi)
+
+- Beş widget'ın içeriği ve görünümü yeni: Bugün, Öğünler, Su, Hedefe yol, Sıradaki adım. Tablo ve kurallar: `docs/tasarim/WIDGET.md` §2. Görüntüler: `docs/tasarim/onay/1202-widget/`.
+- Sınıf ve sağlayıcı adları aynı: eklenmiş widget'lar güncellemede yerinde kalır (öykünücüde main'deki sürümün üstüne kurularak denendi, Android 11 ve 14).
+- `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
+- Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.
