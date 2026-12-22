@@ -14,7 +14,7 @@ export function hizKartVerisi(p, { hepsi = false, bugun = new Date() } = {}) {
     v: h.v, ad: h.ad, acik: h.acik, kilit: x.kilit || null,
     // Profil'de aynı sınıra takılan hızlar ayrı kart kalır: neden aynı sayıyı gösterdikleri yazılır
     sinir: !x.sinir ? null : hepsi ? `${x.degerler.map((v) => HIZLAR.find((y) => y.v === v).ad).join(' ve ')} aynı sonucu verir. ${x.sinir}` : x.sinir,
-    kg: !x.kilit && x.haftalikKg > 0.05 ? x.haftalikKg : null, kcal: x.kilit ? null : x.hedef,
+    haftada: !x.kilit && x.haftalikKg > 0.05 ? x.haftalikKg : null, kcal: x.kilit ? null : x.hedef,
     varis: !x.kilit && x.varisGun != null ? ayYaz(x.varisGun, bugun) : null,
   });
   return hepsi ? HIZLAR.map((h) => ver(h, l.find((x) => x.degerler.includes(h.v)))) : l.map((x) => ver(x, x));
@@ -23,7 +23,7 @@ export function hizKartVerisi(p, { hepsi = false, bugun = new Date() } = {}) {
 export function hizKartlari(l, secili, { onerilen = null } = {}) {
   const kart = (x) => `<button type="button" class="hz-kart" data-hiz="${x.v}" aria-pressed="${!x.kilit && x.v === secili}"${x.kilit ? ' disabled aria-disabled="true"' : ''}>
       <span class="hz-ad">${x.ad}</span>
-      ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}Kapalı</span>` : `${x.kg != null ? `<b class="hz-kg">~${ondalik(x.kg)}<small>kg/hafta</small></b>` : ''}<span class="hz-tarih">${x.varis ? `~${x.varis}` : 'Hedefine göre'}</span>`}
+      ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}Kapalı</span>` : `${x.haftada != null ? `<b class="hz-kg">~${ondalik(x.haftada)}<small>kg/hafta</small></b>` : ''}<span class="hz-tarih">${x.varis ? `~${x.varis}` : 'Hedefine göre'}</span>`}
       ${x.v === onerilen && !x.kilit ? '<em class="hz-oneri">önerilen</em>' : ''}</button>`;
   // Aynı neden bir kez: "Dengeli, Hızlı: …" (kilit) ya da yalnız cümle (sınır)
   const kilitler = new Map();

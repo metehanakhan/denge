@@ -55,7 +55,7 @@ test('Y-14: kart sayıları plan() ve hallYolu() ile aynı; açıklama yalnız s
   for (const x of l) {
     const t = { ...KISI, hiz: x.v, uyarlanabilir: false };
     assert.equal(x.kcal, calc.plan(t).hedef);
-    assert.equal(x.kg, calc.plan(t).haftalikKg);
+    assert.equal(x.haftada, calc.plan(t).haftalikKg);
     const d = new Date(bugun); d.setDate(d.getDate() + calc.hallYolu(t, t.kilo, 1, { gun: 1825 }).varis);
     assert.equal(x.varis, d.toLocaleDateString('tr-TR', { month: 'short', year: 'numeric' }));
   }
@@ -79,7 +79,7 @@ test('Y-14: güvenlik kilidi ve sınırı eskisi gibi; nedeni seçilmeden görü
   assert.equal(p[0].kcal === p[1].kcal, k.filter((x) => !x.kilit).length === 1);
   const yavas = { ...KISI, hiz: 0.5, hizYavasla: { once: 0.75, yeni: 0.5, tarih: anahtar() } };
   assert.ok(H.hizKartVerisi(yavas, { hepsi: true }).filter((x) => x.kilit).length === 2);
-  assert.ok(H.hizKartVerisi({ ...KISI, mod: 'bakim' }, { hepsi: true }).every((x) => x.kg > 0), 'bakımda da kilo verme dönemi sayıları');
+  assert.ok(H.hizKartVerisi({ ...KISI, mod: 'bakim' }, { hepsi: true }).every((x) => x.haftada > 0), 'bakımda da kilo verme dönemi sayıları');
 });
 
 test('Y-14: hamile / emziren kayıt modunda hız görünmez', () => {
