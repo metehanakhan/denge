@@ -60,6 +60,10 @@ test('ekipman seçimi ve hamilelik: olmayan ekipman ve yatarak yapılan hareketl
   assert.ok(h.length && h.every((x) => antrenmanAdimlari(x).every((q) => !q.h.yat)));
 });
 
+test('spor klipleri siteye ve APK paketine girer', () => {
+  for (const y of ['pages', 'android', 'apk-deneme']) assert.match(oku(`.github/workflows/${y}.yml`), /cp -r medya\/hareket (www|_site)\/medya\//, y);
+});
+
 test('hareket metinlerinde zıplama önerilmez', () => {
   for (const id of HEPSI) assert.doesNotMatch(hareketBul(id).teknik.join(' '), /zıpla/i, id);
 });
