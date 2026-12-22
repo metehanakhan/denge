@@ -757,19 +757,6 @@
       "alt": "Beyaz tabakta roka salatası, tam üstten"
     },
     {
-      "id": "cacik",
-      "kaynak": "pexels-6271878-duz",
-      "url": "https://images.pexels.com/photos/6271878/pexels-photo-6271878.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4608
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede cacık, tam üstten",
-      "duzeltme": 0.921
-    },
-    {
       "id": "patlican-salatasi",
       "kaynak": "pexels-4768983",
       "url": "https://images.pexels.com/photos/4768983/pexels-photo-4768983.jpeg",

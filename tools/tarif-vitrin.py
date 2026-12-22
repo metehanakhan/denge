@@ -36,22 +36,22 @@ YERLESIM = {
 }
 SIRA = {'T2l': [0, 1], 'T2r': [0, 1], 'T3l': [1, 0, 2], 'T3r': [1, 0, 2], 'P1': [0, 1], 'P1l': [0, 1], 'P2': [0, 1, 2]}
 DUZEN = {
-    'P1': 'cokelekli-biber lorlu-yulaf-krep tavuk-sote lorlu-dip',
-    'P1l': 'tavuklu-bulgur yumurtali-piyaz',
-    'P2': 'ev-tantunisi nohut-omleti sebzeli-omlet firin-sebzeli-yumurta lavas-pizza yogurtlu-baharatli-tavuk firin-falafel',
-    'T2l': 'yogurtlu-havuc etli-nohut-hafif karnabahar-nohut kiymali-kapuska kefir-badem kabak-tatlisi-az-sekerli muzlu-sut-ev cevizli-hurma firin-nohut-cerez yan-sogus',
-    'T2r': 'nohutlu-ispanak kiymali-patates-hafif leblebi-mandalina humus-havuc yumurta-salatalik elma-fistik cilekli-chia yan-ayran',
-    'T3a': 'sahur-tabagi protein-omlet zeytinli-vegan-tabak klasik-hafif somonlu-bulgur hindi-sote mezgit-patates mercimekli-bulgur-pilavi firin-elma',
-    'T3l': 'bulgur-pilavi patatesli-yumurta-hafif sebzeli-makarna-tb suzme-cevizli izmir-kofte-firin fistikli-muzlu-yulaf tahinli-muzlu-ekmek ton-sandvic avokadolu-yumurta lorlu-tabak firin-karniyarik tabule-ev',
-    'T3r': 'lahana-salatasi-limonlu nohutlu-patlican elmali-yogurt kozlenmis-patlican-salatasi gece-yulafi-elma humuslu-tost muzlu-yulaf-pankek yumurtali-durum firin-somon lorlu-ispanakli-makarna',
-    'T4': 'firin-mevsim-sebze etli-turlu',
+    'P1': 'cokelekli-biber lorlu-yulaf-krep cacik mantarli-et-sote',
+    'P1l': 'yumurtali-piyaz tavuklu-sebze-corbasi',
+    'P2': 'nohut-omleti sebzeli-omlet firin-sebzeli-yumurta lavas-pizza yogurtlu-baharatli-tavuk firin-falafel ev-tantunisi karides-guvec-hafif fistikli-muzlu-yulaf sebzeli-makarna-tb tavuk-sote',
+    'T2l': 'yogurtlu-havuc karnabahar-nohut kiymali-kapuska kabak-tatlisi-az-sekerli muzlu-sut-ev cevizli-hurma yan-sogus firin-nohut-cerez kiymali-patates-hafif elma-fistik',
+    'T2r': 'nohutlu-ispanak leblebi-mandalina humus-havuc yumurta-salatalik cilekli-chia yan-ayran kefir-badem',
+    'T3a': 'protein-omlet zeytinli-vegan-tabak klasik-hafif somonlu-bulgur mezgit-patates mercimekli-bulgur-pilavi firin-elma lorlu-dip sahur-tabagi tahinli-muzlu-ekmek',
+    'T3l': 'bulgur-pilavi suzme-cevizli izmir-kofte-firin avokadolu-yumurta lorlu-tabak firin-karniyarik tabule-ev etli-nohut-hafif tavuklu-bulgur hindi-sote ton-sandvic tonlu-piyaz patatesli-yumurta-hafif',
+    'T3r': 'lahana-salatasi-limonlu nohutlu-patlican elmali-yogurt kozlenmis-patlican-salatasi gece-yulafi-elma humuslu-tost muzlu-yulaf-pankek yumurtali-durum firin-somon peynirli-tost lorlu-ispanakli-makarna',
+    'T4': 'firin-mevsim-sebze',
 }
 # Dolu alanı az, ince nesneler büyütülür
 KAT = {'havuc': 1.25, 'dereotu': 1.15, 'maydanoz': 1.1, 'domates': 1.0, 'makarna-cig': 1.1, 'sut-tam-yagli': 1.05, 'yesil-biber': 1.05, 'pekmez': 1.05,
        'haslanmis-yumurta': .92, 'sogan': 1.05, 'limon-suyu': .85, 'sarimsak': .75, 'elma': .85, 'salatalik': 1.05, 'hurma': .95, 'roka': 1.1, 'tavuk-gogsu-cig': 1.3, 'patlican-cig': 1.35, 'somon-izgara': 1.1}
 # Elle yerleşim: kaynağın kesik kenarı öndeki nesnenin arkasında kalsın
 OZEL = {'baharatli-mercimek': [(0.36, 0.90, 0.66), (0.76, 0.62, 0.50), (0.74, 0.97, 0.56)],
-        'tonlu-piyaz': [(0.36, 0.70, 0.68), (0.66, 0.97, 0.60)]}
+        'elma-fistik': [(0.31, 0.95, 0.60), (0.70, 0.95, 0.60)]}
 
 
 def vitrinler():

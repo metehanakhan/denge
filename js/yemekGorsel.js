@@ -216,7 +216,7 @@ export const YEMEK_GORSELLERI = {
   'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
   'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
   'izgara-sebze': { alt: 'Beyaz tabakta ızgara sebze, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta tavuk ve humus da var
-  cacik: { alt: 'Beyaz kâsede cacık, fesleğenle, tam üstten', foto: 'Shameel mukkath' },
+  cacik: { dosya: 'haydari' }, // eski fotoğraf cacığa benzemiyordu (22 Aralık)
   haydari: { alt: 'Kâsede naneli süzme yoğurt, tam üstten', foto: 'Shameel mukkath' },
   'acili-ezme': { alt: 'Beyaz tabakta acılı ezme, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
@@ -961,7 +961,6 @@ export const TARIF_GORSELLERI = {
   // parti 2
   'yesil-salata': { foto: 'mevsim-salata', temsili: true }, // limonlu yeşil salata
   'yesil-mercimek': { foto: 'yesil-mercimek-yemegi', temsili: true }, // bulgurlu
-  'tavuklu-sebze-corbasi': { foto: 'sebze-corbasi', temsili: true }, // fotoğrafta tavuk görünmüyor
   // parti 3
   'ev-tavuk-durum': { foto: 'durum-doner-tavuk' },
   'firin-tavuk': { foto: 'firin-tavuk-sebzeli', temsili: true },
@@ -969,7 +968,6 @@ export const TARIF_GORSELLERI = {
   'firin-borek-ispanak': { foto: 'ispanakli-borek', temsili: true }, // lorlu, fırında; fotoğraf peynirli sarma börek
   'biber-dolma-etli': { foto: 'biber-dolma' },
   'firin-mucver': { foto: 'mucver', temsili: true }, // fırında; fotoğraf tavada
-  'peynirli-tost': { foto: 'tost-karisik', temsili: true }, // tam buğday, yalnız peynir
   'coban-salata': { foto: 'coban-salata' },
  // yalnız domates ve salatalık
   'tavuk-sis': { foto: 'tavuk-sis', temsili: true }, // yoğurtlu, fırında
@@ -977,7 +975,6 @@ export const TARIF_GORSELLERI = {
   // Salatalar (7 Aralık)
   'ton-salata': { foto: 'ton-balikli-salata', temsili: true }, // nohutlu
   'tavuk-salata': { foto: 'tavuklu-salata' },
-  cacik: { foto: 'cacik' },
   // Eşlemesi unutulan 51 tarif (7 Aralık): fotoğraflar zaten uygulamada, yalnız bağlanmamıştı (boş tabak çizimi çıkıyordu)
   // Kahvaltı
  // tabakta lor, ekmek, sebze
@@ -1025,7 +1022,6 @@ export const TARIF_GORSELLERI = {
   'yumurtali-sebzeli-pilav': { foto: 'kizarmis-pilav', temsili: true }, // fotoğrafta yeşil fasulyeli
   'tavuklu-kasarli-lavas': { foto: 'quesadilla-tavuklu' },
   'tavuklu-nohutlu-pilav-ev': { foto: 'tavuklu-pilav-ev' },
-  'mantarli-et-sote': { foto: 'et-sote' },
   'etli-taze-fasulye-hafif': { foto: 'etli-taze-fasulye' },
   'etli-bamya-hafif': { foto: 'bamya-etli' },
  // fotoğrafta etsiz
@@ -1033,7 +1029,6 @@ export const TARIF_GORSELLERI = {
  // fotoğrafta bezelyeli
   'ev-burgeri': { foto: 'hamburger', temsili: true },
   'firin-hamsi': { foto: 'hamsi-tava', temsili: true }, // fotoğrafta tavada
-  'karides-guvec-hafif': { foto: 'karides-guvec' },
   'enginar-hafif': { foto: 'zeytinyagli-enginar' },
   'kinoa-nohut-salata': { foto: 'kinoa-salatasi' },
   'mercimek-salatasi-ev': { foto: 'yesil-mercimek-salatasi' },
@@ -1054,82 +1049,87 @@ export const TARIF_GORSELLERI = {
   'ton-makarna': { foto: 'makarna-salatasi' },
   'yan-pirinc': { foto: 'pirinc-haslanmis' },
   'ezogelin-hafif': { foto: 'tarhana', temsili: true }, // görünüşü aynı kırmızı çorba
+  'etli-turlu': { foto: 'kuzu-tandir', temsili: true }, // fotoğrafta fırın kuzu, patates, havuç, biber
 };
 // Adıyla uyuşan fotoğrafı olmayan tarifin görseli: malzemelerinin vitrini (img/tarif, tools/tarif-vitrin.py). İlk nesne tarifin
 // adındaki yemek ya da baş malzeme, en büyük o; hiçbir iki tarifin nesneleri aynı değil (tests/tarif-genisletme.test.mjs).
 // İçinde tabak varsa ekranda "temsilî", yalnız çiğ malzemeyse "malzemeleri" etiketi. Paylaşımlı lisanslı (CC BY-SA) fotoğraf girmez.
 export const TARIF_VITRIN = {
   'gece-yulafi-elma': ['yulaf-ezmesi', 'elma', 'ceviz'],
-  'fistikli-muzlu-yulaf': ['fistik-ezmesi', 'muz', 'yulaf-ezmesi'],
+  'fistikli-muzlu-yulaf': ['yulafli-kahvalti-kasesi', 'muz', 'fistik-ezmesi'],
   'nohut-omleti': ['omlet-sade', 'yesil-biber', 'domates'],
   'sebzeli-omlet': ['omlet-peynirli', 'ispanak-cig', 'mantar'],
   'protein-omlet': ['mantar', 'haslanmis-yumurta', 'lor-peyniri'],
   'cokelekli-biber': ['biber-kizartmasi', 'lor-peyniri'],
   'firin-sebzeli-yumurta': ['sahanda-yumurta', 'kirmizi-biber', 'ispanak-cig'],
   'humuslu-tost': ['tam-bugday-ekmek', 'humus', 'roka'],
-  'tahinli-muzlu-ekmek': ['muz', 'tam-bugday-ekmek', 'pekmez'],
+  'tahinli-muzlu-ekmek': ['pekmez', 'muz', 'tam-bugday-ekmek'],
   'lorlu-yulaf-krep': ['krep', 'lor-peyniri'],
   'muzlu-yulaf-pankek': ['muz', 'haslanmis-yumurta', 'cilek'],
   'zeytinli-vegan-tabak': ['siyah-zeytin', 'ceviz', 'salatalik'],
-  'ton-sandvic': ['ton-baligi-suda', 'tam-bugday-ekmek', 'domates'],
+  'ton-sandvic': ['kepekli-ekmek', 'ton-baligi-suda', 'domates'],
   'avokadolu-yumurta': ['avokado', 'tam-bugday-ekmek', 'haslanmis-yumurta'],
   'yumurtali-durum': ['lavas', 'haslanmis-yumurta', 'maydanoz'],
   'klasik-hafif': ['beyaz-peynir', 'haslanmis-yumurta', 'yesil-zeytin'],
   'lorlu-tabak': ['lor-peyniri', 'domates', 'tam-bugday-ekmek'],
   'firin-karniyarik': ['patlican-cig', 'dana-kiyma-cig', 'domates'],
-  'tavuk-sote': ['tavuk-sote', 'mantar'],
-  'tavuklu-bulgur': ['bulgur-pilavi', 'tavuk-gogsu-cig'],
-  'etli-nohut-hafif': ['nohut-yemegi', 'et-sote'],
+  'tavuk-sote': ['doner-tavuk', 'mantar', 'kirmizi-biber'],
+  'tavuklu-bulgur': ['tavuk-gogsu-cig', 'bulgur-cig', 'domates'],
+  'etli-nohut-hafif': ['nohut-cig', 'dana-biftek', 'domates'],
   'firin-somon': ['brokoli', 'somon-izgara', 'limon-suyu'],
   'somonlu-bulgur': ['somon-izgara', 'bulgur-cig', 'salatalik'],
   'karnabahar-nohut': ['karnabahar', 'nohut-cig'],
-  'lorlu-ispanakli-makarna': ['ispanak-cig', 'makarna-cig', 'lor-peyniri'],
+  'lorlu-ispanakli-makarna': ['makarna-cig', 'ispanak-cig', 'lor-peyniri'],
   'nohutlu-ispanak': ['ispanak-cig', 'nohut-cig'],
-  'tonlu-piyaz': ['piyaz', 'ton-baligi-suda'],
+  'tonlu-piyaz': ['ton-baligi-suda', 'borulce-salatasi', 'domates'],
   'yumurtali-piyaz': ['piyaz', 'haslanmis-yumurta'],
   'lavas-pizza': ['pizza-margarita', 'mantar', 'yesil-biber'],
-  'hindi-sote': ['tavuk-gogsu-cig', 'kirmizi-biber', 'yesil-biber'],
+  'hindi-sote': ['kirmizi-biber', 'tavuk-gogsu-cig', 'yesil-biber'],
   'yogurtlu-baharatli-tavuk': ['tavuk-but-izgara', 'yogurt-tam-yagli', 'karnabahar'],
-  'kiymali-patates-hafif': ['patates-cig', 'dana-kiyma-cig'],
+  'kiymali-patates-hafif': ['dana-kiyma', 'patates-cig'],
   'kiymali-kapuska': ['lahana-cig', 'dana-kiyma-cig'],
-  'ev-tantunisi': ['et-sote', 'lavas', 'sogan'],
+  'ev-tantunisi': ['taco', 'lavas', 'sogan'],
   'mezgit-patates': ['alabalik-izgara', 'patates-cig', 'limon-suyu'],
   'mercimekli-bulgur-pilavi': ['yesil-mercimek-cig', 'bulgur-cig', 'yesil-biber'],
   'baharatli-mercimek': ['kirmizi-mercimek-cig', 'ispanak-cig', 'domates'],
   'firin-falafel': ['falafel-durum', 'nohut-cig', 'maydanoz'],
   'leblebi-mandalina': ['mandalina', 'leblebi'],
   'humus-havuc': ['humus', 'havuc'],
-  'kefir-badem': ['kefir', 'badem'],
+  'kefir-badem': ['badem', 'kefir'],
   'yumurta-salatalik': ['salatalik', 'haslanmis-yumurta'],
   'kabak-tatlisi-az-sekerli': ['balkabagi-cig', 'ceviz'],
   'firin-elma': ['elma', 'ceviz', 'bal'],
-  'elma-fistik': ['elma', 'fistik-ezmesi'],
+  'elma-fistik': ['fistik-ezmesi', 'elma'],
   'cilekli-chia': ['cilek', 'sut-tam-yagli'],
   'muzlu-sut-ev': ['sut-tam-yagli', 'muz'],
   'cevizli-hurma': ['hurma', 'ceviz'],
-  'lorlu-dip': ['haydari', 'salatalik'],
-  'firin-nohut-cerez': ['nohut-cig', 'zeytinyagi'],
+  'lorlu-dip': ['dereotu', 'lor-peyniri', 'salatalik'],
+  'firin-nohut-cerez': ['leblebi', 'zeytinyagi'],
   'yan-sogus': ['domates', 'salatalik'],
   'yan-ayran': ['kefir', 'yogurt-tam-yagli'],
   'tabule-ev': ['maydanoz', 'bulgur-cig', 'domates'],
-  'firin-mevsim-sebze': ['kirmizi-biber', 'karnabahar', 'havuc', 'kabak'],
+  'firin-mevsim-sebze': ['kabak', 'karnabahar', 'kirmizi-biber', 'havuc'],
   'izmir-kofte-firin': ['dana-kiyma-cig', 'patates-cig', 'yesil-biber'],
   'kozlenmis-patlican-salatasi': ['patlican-kozlenmis', 'kirmizi-biber', 'sarimsak'],
   'elmali-yogurt': ['yogurt-tam-yagli', 'elma', 'ceviz'],
-  'sahur-tabagi': ['hurma', 'haslanmis-yumurta', 'yogurt-tam-yagli'],
+  'sahur-tabagi': ['haslanmis-yumurta', 'yogurt-tam-yagli', 'hurma'],
   'suzme-cevizli': ['ceviz', 'yogurt-tam-yagli', 'bal'],
   'yogurtlu-havuc': ['havuc', 'yogurt-tam-yagli'],
-  'sebzeli-makarna-tb': ['makarna-cig', 'kirmizi-biber', 'kabak'],
-  'patatesli-yumurta-hafif': ['haslanmis-yumurta', 'patates-cig', 'maydanoz'],
+  'sebzeli-makarna-tb': ['makarna-salcali', 'kabak', 'kirmizi-biber'],
+  'patatesli-yumurta-hafif': ['patates-cig', 'haslanmis-yumurta', 'maydanoz'],
   'nohutlu-patlican': ['patlican-kizartmasi', 'nohut-cig', 'domates'],
   'lahana-salatasi-limonlu': ['limon-suyu', 'lahana-cig', 'havuc'],
-  'etli-turlu': ['patlican-cig', 'patates-cig', 'taze-fasulye-cig', 'kabak'],
   'bulgur-pilavi': ['bulgur-cig', 'domates', 'sogan'],
+  'cacik': ['haydari', 'salatalik'],
+  'karides-guvec-hafif': ['karides', 'mantar', 'domates'],
+  'peynirli-tost': ['kasar-peyniri', 'tam-bugday-ekmek', 'domates'],
+  'mantarli-et-sote': ['et-sote', 'mantar'],
+  'tavuklu-sebze-corbasi': ['sebze-corbasi', 'tavuk-gogsu-cig'],
 };
 const vitrinAd = (id) => (YEMEK_GORSELLERI[id]?.alt || id).replace(/, .*$/, '').toLocaleLowerCase('tr');
 // Vitrindeki pişmiş, tabağa konmuş yemekler (gerisi malzeme)
 export const TABAKTA = new Set(['omlet-sade', 'omlet-peynirli', 'biber-kizartmasi', 'sahanda-yumurta', 'krep', 'tavuk-sote', 'bulgur-pilavi', 'nohut-yemegi', 'et-sote', 'piyaz',
-  'pizza-margarita', 'tavuk-but-izgara', 'falafel-durum', 'haydari', 'patlican-kozlenmis', 'patlican-kizartmasi', 'alabalik-izgara', 'somon-izgara']);
+  'pizza-margarita', 'tavuk-but-izgara', 'falafel-durum', 'haydari', 'patlican-kozlenmis', 'patlican-kizartmasi', 'alabalik-izgara', 'somon-izgara', 'taco', 'dana-biftek', 'leblebi', 'kepekli-ekmek', 'borulce-salatasi', 'dana-kiyma', 'yulafli-kahvalti-kasesi', 'makarna-salcali', 'doner-tavuk', 'sebze-corbasi']);
 export function tarifGorseli(id) {
   const v = TARIF_VITRIN[id];
   const tabak = v?.some((x) => TABAKTA.has(x));

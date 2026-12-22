@@ -122,10 +122,17 @@ test('her tarifin görseli ayrı: iki tarif aynı fotoğrafı ya da aynı vitrin
   }
   // Süzme yoğurt da yoğurttur: tek bilinçli ortaklık
   for (const [id, t] of Object.entries(Y.TARIF_GORSELLERI)) if (id !== 'yan-suzme') { const [f] = Y.gorselParcalari({ tarif: id }); assert.ok(!foto.has(f), `${id} ile ${foto.get(f)} aynı fotoğraf`); foto.set(f, id); }
-  // Baş nesne en çok iki tarifte ve ikisinin yanındakiler farklı
-  const bas = {};
-  for (const [id, [b]] of Object.entries(Y.TARIF_VITRIN)) (bas[b] ??= []).push(id);
-  for (const [b, l] of Object.entries(bas)) assert.ok(l.length <= 2, `${b}: ${l}`);
+  // Baş fotoğraf hiçbir iki tarifte ortak değil; pişmiş bir tabak da yan nesne olarak yinelenmez (yan-* satırları yalın besindir,
+  // malzemenin kendisini gösterir; somon ve leblebi iki tarifte gerçekten var)
+  const bas = {}, tabak = {};
+  for (const t of T.tarifler()) {
+    if (t.id.startsWith('yan-') || t.id === 'yogurt-kase') continue;
+    const p = Y.gorselParcalari({ tarif: t.id });
+    if (p[0]) (bas[p[0]] ??= []).push(t.id);
+    for (const n of p) if (Y.TABAKTA.has(n) || p.length === 1) (tabak[n] ??= []).push(t.id);
+  }
+  for (const [b, l] of Object.entries(bas)) assert.equal(l.length, 1, `${b}: ${l}`);
+  for (const [b, l] of Object.entries(tabak)) assert.ok(l.length === 1 || ['somon-izgara', 'leblebi'].includes(b), `${b}: ${l}`);
 });
 
 test('günün üç tabağı ayırt edilir: 55 menünün hepsinde kahvaltı, öğle ve akşam farklı görsel; yazılan ad fotoğraftaki yemek', async () => {

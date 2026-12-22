@@ -130,7 +130,6 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/tavuklu-salata.webp` | `tavuklu-salata` | https://www.pexels.com/photo/delicious-grilled-chicken-salad-on-ceramic-plate-31245925/ | stino .co | Pexels License | Kâsede ızgara tavuklu salata, tam üstten |
 | `img/yemek/akdeniz-salatasi.webp` | `akdeniz-salatasi` | https://www.pexels.com/photo/top-view-of-a-salad-on-white-plate-14016727/ | Christina Petsos | Pexels License | Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten |
 | `img/yemek/roka-salatasi.webp` | `roka-salatasi` | https://www.pexels.com/photo/photo-of-salad-on-plate-2750558/ | Anna Tukhfatullina Food Photographer/Stylist | Pexels License | temsilî: fotoğrafta peynir ve ceviz görünmüyor |
-| `img/yemek/cacik.webp` | `cacik` | https://www.pexels.com/photo/overhead-shot-of-tzatziki-in-a-bowl-6271878/ | Shameel mukkath | Pexels License | Pexels başlığı tzatziki (cacığın Yunan karşılığı) |
 | `img/yemek/patlican-salatasi.webp` | `patlican-salatasi` | https://www.pexels.com/photo/close-up-photo-of-eggplant-salad-and-appetizer-4768983/ | Denys Gromov | Pexels License | tava kenarı kadraj dışı; daire salatanın çevresinden |
 | `img/yemek/kinoa-salatasi.webp` | `kinoa-salatasi` | https://www.pexels.com/photo/healthy-quinoa-salad-with-chickpeas-on-wooden-table-38499046/ | Mohammed-Ali Hamadache | Pexels License | temsilî: fotoğrafta nohutlu ve peynirli |
 | `img/yemek/avokadolu-salata.webp` | `avokadolu-salata` | https://www.pexels.com/photo/avocado-on-lettuce-surrounded-by-tomatoes-5115057/ | Lisa Fotios | Pexels License | Beyaz tabakta avokadolu yeşil salata, tam üstten |
@@ -846,7 +845,7 @@ kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya 
 | Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |
 
 ## Tarif görselleri (22 Aralık 2026)
-`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (66 tarif) yeni indirilmiş görsel değil. Uygulamada zaten bulunan, kaynağı ve
+`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (70 tarif) yeni indirilmiş görsel değil. Uygulamada zaten bulunan, kaynağı ve
 fotoğrafçısı yukarıda yazılı zeminsiz malzeme ve tabak fotoğraflarından (`img/yemek/`) `tools/tarif-vitrin.py` ile kurulmuş kümelerdir: yemeğin
 kendi fotoğrafı değildir, ekranda "malzemeleri" ya da "temsilî" yazar. Ambalaj, marka ya da market fotoğrafı yoktur; CC BY-SA fotoğraf kullanılmadı.
 Hangi tarifte hangi fotoğrafların olduğu: `js/yemekGorsel.js` `TARIF_VITRIN` (dosya adı → yukarıdaki kayıt).
