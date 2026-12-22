@@ -217,7 +217,9 @@ function kokKaydiKur() {
 }
 window.addEventListener('popstate', (e) => {
   if (e.state?.denge !== 'kok' || acikKatmanVar()) return;
-  if (rotaAl() !== 'bugun' || !store.get().profil.kurulum) { history.pushState({ denge: 'nobet' }, ''); if (rotaAl() !== 'bugun') ortak.git('bugun'); return; }
+  // Kurulumda geri tuşu bir önceki soruya döner; karşılama ekranında (gidilecek soru yok) uygulamadan çıkış sorulur
+  const kurulumda = !store.get().profil.kurulum;
+  if (kurulumda ? KURULUM.gorunum?.kurulumGeri(icerik) : rotaAl() !== 'bugun') { history.pushState({ denge: 'nobet' }, ''); if (!kurulumda) ortak.git('bugun'); return; }
   if (Date.now() - cikisZaman < 2000) { history.back(); return; }
   cikisZaman = Date.now();
   bildir('Çıkmak için bir kez daha geri bas');

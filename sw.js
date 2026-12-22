@@ -57,6 +57,8 @@ const DOSYALAR = [
   './js/kocKarti.js',
   './js/rozet.js',
   './js/tur.js',
+  './js/ilkGun.js',
+  './img/yemek/k/menemen.webp', // karşılama ekranı
   './js/surum.js',
   './js/bildirim.js',
   './js/saglikbag.js',

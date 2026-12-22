@@ -7,7 +7,7 @@ import { store, anahtar, tartiKaydet } from '../store.js';
 import { AKTIVITE, bki, bkiKilo, plan, hallYolu, proteinSonrakiKademeler, kayitModu, hedefKiloAlt, kiloVermeEngeli, YETISKIN_YAS } from '../calc.js';
 import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
-import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit } from '../ui.js';
+import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit, alanHatasi } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { SURUM } from '../surum.js';
@@ -77,16 +77,23 @@ export const GUN_TIPI = [
   { v: 1.55, ad: 'Hareketli iş', ornek: 'Garson, kurye, sürekli ayakta', ikon: 'paket' },
   { v: 1.725, ad: 'Her gün spor', ornek: 'Antrenman ya da ağır bedensel iş', ikon: 'spor' },
 ];
-// Ekran sırası (Y4, 1.15.0): 10 numaralı ekran, ilerleme "n / 10". Hesaplama anı ve "Planın hazır" 10. ekranın (hız)
-// devamıdır; numara almaz. Neden, akıllı saat, deneyim ve bildirim izni ilk günlerde Bugün'de sorulur (js/tanis.js).
+// Ekran sırası (Y4, 1.15.0). 22 Aralık ilk açılış turu: karşılama soru değildir, numara almaz; 9 soru üç bölümde (BOLUMLER),
+// ilerleme "n / 9". Hesaplama anı ve "Planın hazır" 9. sorunun (hız) devamıdır; numara almaz. Neden, akıllı saat, deneyim ve bildirim izni ilk günlerde Bugün'de sorulur (js/tanis.js).
 // Sıra 0b (H5, güvenlik): sağlık sorusu hedef kilodan önce (kilonun hemen ardından); hamilelik ya da emzirme seçilirse
 // hedef kilo ekranı hiç açılmaz. "Neden" sorusu kurulumda değil, ilk günlerde ve kayıt modunda hiç sorulmaz (program.js).
 export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz', 'hesap', 'plan'];
-export const NUMARALI = EKRANLAR.slice(0, EKRANLAR.indexOf('hiz') + 1);
+export const NUMARALI = EKRANLAR.slice(EKRANLAR.indexOf('ad'), EKRANLAR.indexOf('hiz') + 1);
+// Üç bölüm: ilerleme çubuğu üç parçadır, soru başlığının üstünde bölümün adı yazar
+export const BOLUMLER = [
+  { ad: 'Seni tanıyalım', ekranlar: ['ad', 'cinsiyet', 'yas', 'boy', 'kilo'] },
+  { ad: 'Sağlığın', ekranlar: ['saglik'] },
+  { ad: 'Planın', ekranlar: ['hedef', 'gun', 'hiz'] },
+];
+const bolumAdi = (e) => BOLUMLER.find((b) => b.ekranlar.includes(e))?.ad || '';
 // Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz)
 export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e));
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
-// Sıra 0 / 0b: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hedef kilo ve hız ekranları atlanır; sayaç "n / 8"
+// Sıra 0 / 0b: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hedef kilo ve hız ekranları atlanır; sayaç "n / 7"
 export const KAYIT_ATLANAN = ['hedef', 'hiz'];
 // Diyetisyen denetimi P0-1: kilo BKİ 18,5 sınırındaysa hız sorulmaz (açık yok; hedef ekranı nedenini söyler)
 export const atlanir = (e, t) => (KAYIT_ATLANAN.includes(e) && kayitModu(t || {})) || (e === 'hiz' && kiloVermeEngeli(t || {}) === 'zayif');
@@ -95,8 +102,19 @@ export function ilerleme(i, t = null) {
   const s = N.indexOf(EKRANLAR[i]);
   return { no: s >= 0 ? s + 1 : null, toplam: N.length, oran: s >= 0 ? (s + 1) / N.length : 1 };
 }
+// Çubuğun parçaları: her bölümün genişliği soru sayısı kadar, dolu payı 0–1 (atlanan soru sayılmaz)
+export function bolumDurumu(i, t = null) {
+  const { no, toplam } = ilerleme(i, t);
+  let onceki = 0;
+  return BOLUMLER.map((b) => {
+    const n = b.ekranlar.filter((e) => !atlanir(e, t)).length;
+    const dolu = Math.max(0, Math.min(n, (no ?? toplam) - onceki));
+    onceki += n;
+    return { ad: b.ad, soru: n, oran: n ? dolu / n : 0 };
+  }).filter((b) => b.soru);
+}
 // Sıra 10 (Denetim 8 Paket 2 teftişi, P2): numarasız ekranlarda (hesaplama anı, "Planın hazır") sayaç boş kalmaz; çubuk
-// dolu, sayaç "10 / 10" (kayıt modunda "8 / 8")
+// dolu, sayaç "9 / 9" (kayıt modunda "7 / 7")
 export const sayacYazisi = (no, toplam) => `${no ?? toplam} / ${toplam}`;
 const TASLAK = 'denge.kurulum';
 const azHareket = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -105,6 +123,7 @@ let adim = 0;
 let taslak = null;
 let yon = 1;
 let zaman = null;
+let donuldu = false; // yarıda bırakılan kurulum bu açılışta kaldığı yerden sürüyor
 
 function taslakKaydet() { try { localStorage.setItem(TASLAK, JSON.stringify({ adim, ekran: EKRANLAR[adim], t: taslak })); } catch { /* depo yok */ } }
 // K3 (güvenlik): cinsiyet ve gün tipi açık bir seçim ister. Profilin varsayılanı ('e', 1.375) seçili gösterilmez;
@@ -119,7 +138,7 @@ const secildi = (t, alan) => !!t.secildi?.[alan];
 function taslakYukle() {
   try {
     const v = JSON.parse(localStorage.getItem(TASLAK) || 'null');
-    if (v?.t) { adim = taslakAdimi(v); v.t.secildi = secimBayraklari(v.t, adim); return v.t; }
+    if (v?.t) { adim = taslakAdimi(v); v.t.secildi = secimBayraklari(v.t, adim); donuldu = adim > EKRANLAR.indexOf('ad'); return v.t; }
   } catch { /* bozuk */ }
   return null;
 }
@@ -159,11 +178,13 @@ const SEKIL = {
 export const hedefKonum = (kg, alt, ust_) => Math.round(Math.max(0, Math.min(100, ((kg - alt) / Math.max(1, ust_ - alt)) * 100)) * 10) / 10;
 const ISARET = '<svg width="14" height="10" viewBox="0 0 14 10"><path d="M1 1h12L7 9z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
+const cubuk = (i, t) => bolumDurumu(i, t).map((b) => `<span style="flex-grow:${b.soru}"><i style="width:${Math.round(b.oran * 100)}%"></i></span>`).join('');
 function ust(i, t = null) {
-  const { no, toplam, oran } = ilerleme(i, t);
+  if (EKRANLAR[i] === 'hosgeldin') return '<div class="k-ust k-ust-bos"></div>'; // karşılamada ilerleme yok
+  const { no, toplam } = ilerleme(i, t);
   return `<div class="k-ust">
-    ${i > 0 && EKRANLAR[i] !== 'hesap' ? `<button class="k-geri" data-geri aria-label="Geri">${ikon('sol')}</button>` : '<span class="k-geri bos"></span>'}
-    <div class="k-ilerle" role="progressbar" aria-label="Kurulum" aria-valuemin="0" aria-valuemax="${toplam}" aria-valuenow="${no ?? toplam}"><i style="width:${Math.round(oran * 100)}%"></i></div>
+    ${EKRANLAR[i] !== 'hesap' ? `<button class="k-geri" data-geri aria-label="Geri">${ikon('sol')}</button>` : '<span class="k-geri bos"></span>'}
+    <div class="k-ilerle" role="progressbar" aria-label="Kurulum" aria-valuemin="0" aria-valuemax="${toplam}" aria-valuenow="${no ?? toplam}">${cubuk(i, t)}</div>
     <span class="k-sayac">${sayacYazisi(no, toplam)}</span>
   </div>`;
 }
@@ -179,41 +200,64 @@ const DALGA_YOL = (() => {
 // Neler yeni ekranı da kullanır (js/surumNotlari.js)
 export const dalga = () => `<div class="k-dalga" aria-hidden="true"><svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMid meet"><g class="k-dalga-kay">
   <path class="k-dalga-serit" d="${DALGA_YOL}"/><path class="k-dalga-centik" d="${DALGA_YOL}"/><path class="k-dalga-centik uzun" d="${DALGA_YOL}"/></g></svg></div>`;
-const baslik = (metin, ustYazi = '') => `${ustYazi ? `<p class="k-ustyazi">${ustYazi}</p>` : ''}<h1 class="k-soru">${metin}</h1>`;
+// Her soruda aynı düzen: bölümün adı, soru, hemen altında neden sorulduğu (tek cümle)
+const baslik = (metin, neden = '', ustYazi = bolumAdi(EKRANLAR[adim])) => `${ustYazi ? `<p class="k-ustyazi">${ustYazi}</p>` : ''}<h1 class="k-soru">${metin}</h1>${neden ? `<p class="k-neden">${neden}</p>` : ''}`;
+const orta = (ic) => `<div class="k-orta">${ic}</div>`; // denetim, soru ile Devam arasında dikeyde ortada
+const ilkAd = (t) => (t?.ad || '').trim().split(/\s+/)[0] || '';
+// Karşılamanın görseli: mezura şeridinin üstünde uygulamadan iki örnek kart (öğün ve tartı). Süstür, ekran okuyucu atlar.
+const sahne = () => `<div class="k-sahne" aria-hidden="true">${dalga()}
+      <div class="k-ornek k-ornek-ogun"><img src="./img/yemek/k/menemen.webp" width="52" height="52" alt=""><span><small>Kahvaltı</small><b>Menemen</b></span><i class="k-ornek-tik">${SEKIL.tik}</i></div>
+      <div class="k-ornek k-ornek-kilo"><span><small>Bu sabah</small><b>84,2<em>kg</em></b></span><svg width="76" height="40" viewBox="0 0 76 40" fill="none"><path d="M3 7C14 8 17 15 27 14s14 9 24 9 11 9 21 10" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="33" r="4" fill="currentColor"/></svg></div>
+    </div>`;
+const hedefFarki = (t) => {
+  const k = Math.round((t.kilo - t.hedefKilo) * 10) / 10;
+  return `${k > 0 ? `Bugünkünden <b>${ondalik(k)} kg</b> az` : 'Bugünkü kilon'}${t.hedefKilo <= bkiKilo(24.9, t.boy) ? ', boyuna göre sağlıklı aralıkta' : ''}`;
+};
 const kart = (veri, secili, ic, ek = '') => `<button class="k-kart" ${veri} aria-pressed="${!!secili}" ${ek}>${ic}</button>`;
+
+// Hesaplama anı: boş bekleme cümlesi değil, az önce verilen cevaplardan çıkan üç sonuç
+export function hesapSatirlari(t) {
+  const pl = kurulumPlani(t);
+  const harcama = `Günde yaklaşık ${sayi(pl.tdee)} kcal harcıyorsun`;
+  if (kayitModu(t)) return [harcama, 'Sağlık durumunu dikkate aldık', 'Kayıt ekranın hazır'];
+  const vermek = !kiloVermeEngeli(t) && pl.haftalikKg > 0.05;
+  return [harcama, vermek ? `Güvenli hızın haftada yaklaşık ${ondalik(Math.round(pl.haftalikKg * 10) / 10)} kg` : 'Hedefin kilonu korumak', t.deneyim === 'var' ? 'Günlük hedefin hazır' : 'İlk haftan hazır, sadece yazacaksın'];
+}
+// Planın hazır: günün üç küçük hedefi yan yana
+const gunlukUclu = (pl) => `<div class="k-uclu" role="group" aria-label="Günlük hedeflerin">${[['protein', 'Protein', pl.protein, 'g'], ['su', 'Su', ondalik(pl.su / 1000), 'L'], ['adim', 'Adım', sayi(5000), 'adım']]
+  .map(([ic, ad, v, birim]) => `<div>${simgeKutusu(ic, 28)}<b>${v}<span class="birim">${birim}</span></b><span>${ad}</span></div>`).join('')}</div>`;
+const HESAP_BAG = '<button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>';
 
 function govde(t) {
   const e = EKRANLAR[adim];
   if (e === 'hosgeldin') return `
     <div class="k-hos">
-      ${dalga()}
+      ${sahne()}
       <h1 class="k-soru karsilama">Hoş geldin</h1>
-      <p class="k-alt">Hiç diyet yapmadıysan tam yerindesin.</p>
+      <p class="k-alt">Kiloa senin kilo koçun. Diyet listesi vermez, her gün yapabileceğin küçük bir adım söyler.</p>
       <ul class="k-maddeler">
-        <li>${SEKIL.tik}<span>Ne yediğini yaz</span></li>
-        <li>${SEKIL.tik}<span>Sabah tartıl</span></li>
-        <li>${SEKIL.tik}<span>Gerisini Kiloa hesaplar</span></li>
+        <li>${simgeKutusu('ogun', 32)}<span>Yediğini yaz, kalorisini Kiloa hesaplasın</span></li>
+        <li>${simgeKutusu('kalp', 32)}<span>Hedefin sana özel ve güvenli olsun</span></li>
+        <li>${simgeKutusu('gizlilik', 32)}<span>Hesap açma, verilerin bu telefonda kalsın</span></li>
       </ul>
     </div>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', '<button class="metin-dugme k-yedek" data-yedek>Yedekten geri yükle</button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>')}`;
-  if (e === 'ad') return `${baslik('Sana nasıl seslenelim?')}
-    <div class="k-alan"><input id="k-ad" class="girdi k-buyuk-girdi" value="${esc(t.ad || '')}" autocomplete="given-name" maxlength="30" placeholder="Adın" aria-label="Adın"></div>
-    <p class="k-not">İsteğe bağlı; ana ekranda seni adınla selamlarız.</p>
+  if (e === 'ad') return `${baslik('Sana nasıl seslenelim?', 'İsteğe bağlı; ana ekranda seni adınla selamlarız.')}
+    <div class="k-alan"><input id="k-ad" class="girdi k-buyuk-girdi" value="${esc(t.ad || '')}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" placeholder="Adın" aria-label="Adın"></div>
     ${altDugmeler(devam(), '<button class="metin-dugme" data-atla>Atla</button>')}`;
-  if (e === 'cinsiyet') return `${baslik('Cinsiyetin?')}
+  if (e === 'cinsiyet') return `${baslik('Cinsiyetin?', 'Vücudun dinlenirken harcadığı enerji buna göre değişir.', ilkAd(t) ? `Memnun olduk, ${esc(ilkAd(t))}` : undefined)}
     <div class="k-iki">${kart('data-cins="e"', secildi(t, 'cinsiyet') && t.cinsiyet === 'e', `${SEKIL.erkek}<b>Erkek</b>`)}${kart('data-cins="k"', secildi(t, 'cinsiyet') && t.cinsiyet === 'k', `${SEKIL.kadin}<b>Kadın</b>`)}</div>
-    <p class="k-not">Kalori hesabı için gerekiyor.</p>
     ${altDugmeler(devam(secildi(t, 'cinsiyet')))}`;
-  if (e === 'yas') return `${baslik('Kaç yaşındasın?')}
-    ${cetvel({ id: 'k-yas', birim: 'yaş', min: YETISKIN_YAS, max: 100, adim: 1, deger: Math.max(YETISKIN_YAS, t.yas || 35), yon: 'cark', etiket: 'Yaş' })}
+  if (e === 'yas') return `${baslik('Kaç yaşındasın?', 'Yaş ilerledikçe harcadığın enerji değişir.')}
+    ${orta(cetvel({ id: 'k-yas', birim: 'yaş', min: YETISKIN_YAS, max: 100, adim: 1, deger: Math.max(YETISKIN_YAS, t.yas || 35), yon: 'cark', etiket: 'Yaş' }))}
     <p class="k-not">Kiloa 18 yaş ve üstü içindir; büyüme çağında kalori kısıtlaması önerilmez.</p>
     ${altDugmeler(devam())}`;
-  if (e === 'boy') return `${baslik('Boyun kaç?')}
-    ${cetvel({ id: 'k-boy', birim: 'cm', min: 120, max: 230, adim: 1, deger: t.boy || 175, yon: 'dikey', etiket: 'Boy' })}
+  if (e === 'boy') return `${baslik('Boyun kaç?', 'Sana uygun sağlıklı kilo aralığını boyundan buluruz.')}
+    ${orta(cetvel({ id: 'k-boy', birim: 'cm', min: 120, max: 230, adim: 1, deger: t.boy || 175, yon: 'dikey', etiket: 'Boy' }))}
     ${altDugmeler(devam())}`;
-  if (e === 'kilo') return `${baslik('Şu an kaç kilosun?', 'Başlangıç noktan')}
-    ${cetvel({ id: 'k-kilo', birim: 'kg', min: 35, max: 250, adim: 0.1, deger: t.kilo || 90, yon: 'yatay', etiket: 'Kilo' })}
-    <div class="k-ipucu">${ikon('terazi', 'k')}<span>Tahmini yazabilirsin; ilk sabah tartısında düzeltiriz. Yalnızca bu telefonda kalır.</span></div>
+  if (e === 'kilo') return `${baslik('Şu an kaç kilosun?', 'Burası başlangıç noktan. Tahmini yazabilirsin, ilk sabah tartısında düzeltiriz.')}
+    ${orta(cetvel({ id: 'k-kilo', birim: 'kg', min: 35, max: 250, adim: 0.1, deger: t.kilo || 90, yon: 'yatay', etiket: 'Kilo' }))}
+    <p class="k-not k-kilit">${ikon('kilit', 'k')}<span>Yalnızca bu telefonda kalır.</span></p>
     ${altDugmeler(devam())}`;
   if (e === 'hedef') {
     // Diyetisyen denetimi P0-1: kilo BKİ 18,5 sınırındaysa hedef = şimdiki kilo (korumak); cetvel yok
@@ -230,36 +274,36 @@ function govde(t) {
     if (!t.hedefKilo || t.hedefKilo >= t.kilo) t.hedefKilo = Math.round(Math.max(bkiKilo(24.9, t.boy), t.kilo * 0.8));
     if (t.hedefKilo < alt) t.hedefKilo = alt;
     const bant = (b) => Math.max(0, Math.min(100, ((bkiKilo(b, t.boy) - alt) / (ust_ - alt)) * 100));
-    return `${baslik('Hedefin kaç kilo?')}
+    return `${baslik('Hedefin kaç kilo?', 'İstediğin zaman değiştirebilirsin; küçük bir hedefle başlamak da olur.')}
     ${cetvel({ id: 'k-hedef', birim: 'kg', min: alt, max: ust_, adim: 0.1, deger: t.hedefKilo, yon: 'yatay', etiket: 'Hedef kilo' })}
     <div class="k-bki-kap" aria-hidden="true"><span class="k-bki-isaret" data-bki-isaret style="left:${hedefKonum(t.hedefKilo, alt, ust_)}%">${ISARET}</span>
       <div class="k-bki"><i style="left:0;width:${bant(18.5)}%" class="d"></i><i style="left:${bant(18.5)}%;width:${bant(25) - bant(18.5)}%" class="s"></i><i style="left:${bant(25)}%;width:${bant(30) - bant(25)}%" class="f"></i><i style="left:${bant(30)}%;width:${100 - bant(30)}%" class="o"></i></div></div>
+    <p class="k-hedef-fark" data-hedef-fark aria-live="polite">${hedefFarki(t)}</p>
     <p class="k-not">Yeşil bant boyuna göre sağlıklı aralık: ${sayi(bkiKilo(18.5, t.boy))}–${sayi(bkiKilo(24.9, t.boy))} kg.</p>
     <div class="k-cipler"><button class="cip" data-hedef-oneri="${ilk}">İlk durak: ${ondalik(ilk)} kg (%10)</button></div>
     ${altDugmeler(devam())}`;
   }
-  if (e === 'gun') return `${baslik('Günün nasıl geçiyor?')}
+  if (e === 'gun') return `${baslik('Günün nasıl geçiyor?', 'Gün içinde ne kadar enerji harcadığını buradan tahmin ederiz.')}
     <div class="k-liste">${GUN_TIPI.map((g) => kart(`data-akt="${g.v}"`, secildi(t, 'aktivite') && t.aktivite === g.v, `<span class="k-kart-ikon">${simgeKutusu(g.ikon, 52)}</span><span class="k-kart-yazi"><b>${g.ad}</b><span>${g.ornek}</span></span>`)).join('')}</div>
     ${altDugmeler(devam(secildi(t, 'aktivite')))}`;
   if (e === 'saglik') {
     const sorular = SAGLIK_SORULARI.filter((q) => !q.kadin || t.cinsiyet === 'k');
     const hicbiri = !sorular.some((q) => t.saglik?.[q.id]);
-    return `${baslik('Bilmemiz gereken bir sağlık durumu var mı?')}
+    return `${baslik('Bilmemiz gereken bir sağlık durumu var mı?', 'Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.')}
     <button class="k-kart k-hicbiri" data-saglik-yok aria-pressed="${hicbiri && t.saglikSoruldu ? 'true' : 'false'}"><b>Hiçbiri</b></button>
-    <div class="k-cipler">${sorular.map((q) => `<button class="cip k-saglik-cip" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${simgeKutusu(SAGLIK_SIMGE[q.id], 28)}${q.kisa}</button>`).join('')}</div>
-    <p class="k-not">Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.</p>
+    <div class="k-saglik-liste">${sorular.map((q) => `<button class="k-saglik-satir" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${simgeKutusu(SAGLIK_SIMGE[q.id], 32)}<span>${q.ad}</span><i class="k-kutu" aria-hidden="true">${SEKIL.tik}</i></button>`).join('')}</div>
     ${altDugmeler(devam())}`;
   }
   if (e === 'hiz') {
     const l = hizKartVerisi(t); // Y-14: yatay kartlar (js/hizKart.js)
-    return `${baslik('Ne hızla gitmek istersin?')}
+    return `${baslik('Ne hızla gitmek istersin?', 'En iyi hız, sürdürebildiğin hızdır. Sonradan değiştirebilirsin.')}
     <div class="hz">${hizKartlari(l, t.hiz, { onerilen: 0.75 })}</div>
     <p class="k-not" data-hiz-not${t.hiz >= 1 ? '' : ' hidden'}>Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>
     ${altDugmeler(devam(l.some((h) => !h.kilit && h.v === t.hiz)))}`;
   }
   if (e === 'hesap') return `<div class="k-hesap">
       <h1 class="k-soru">Planın hazırlanıyor</h1>
-      <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', kayitModu(t) ? 'Sağlık durumunu dikkate alıyoruz' : 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
+      <ul class="k-adimlar">${hesapSatirlari(t).map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
   if (e === 'plan') {
     const pl = kurulumPlani(t);
     const notlar = doktorNotlari(t);
@@ -269,13 +313,8 @@ function govde(t) {
     ${/* Sıra 9 / P1-10: doktor kartı yukarıda (sağlık sorusunda evet diyen ilk bunu görsün) */ ''}
     ${notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${doktorKarti(notlar.map(esc))}</div>` : ''}
     <p class="k-not k-kayit-not">${KAYIT.cumle} ${KAYIT.ihtiyac} Kiloa yediğini, suyu ve tartını kaydeder; ne kadar yiyeceğini doktorunla belirle.</p>
-    <div class="grup k-plan-satirlar">
-      <div class="liste-ogesi"><span class="esnek"><b>Protein</b></span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
-      <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
-      <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
-    </div>
-    <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
-    ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>')}`;
+    ${gunlukUclu(pl)}
+    ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', HESAP_BAG)}`;
     return `<h1 class="k-soru karsilama">Planın hazır</h1>
     ${t.deneyim === 'var' ? `<div class="k-plan-hedef"><b>${sayi(pl.hedef)}<span class="birim">kcal</span></b><span>günlük hedefin</span></div>`
       // Denetim 8 / A4, D8: rehberli programda 1. hafta öğrenme haftası, "kaldı" yok. Sayı hareket payı olmadan plan().hedef
@@ -284,13 +323,9 @@ function govde(t) {
     ${/* Sıra 9 / P1-10: doktor kartı hedefin hemen altında, projeksiyondan önce */ ''}
     ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     ${projeksiyon(t)}
-    <div class="grup k-plan-satirlar">
-      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}.`).join(' ve ')} haftada biraz artacak</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
-      <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
-      <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
-    </div>
-    <button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>
-    ${altDugmeler(`<button class="dugme tam" data-ileri>${kiloVermeEngeli(t) ? 'Başlayalım' : 'Hedefime söz veriyorum'}</button>`)}`;
+    ${gunlukUclu(pl)}
+    ${pl.proteinArtacak ? `<p class="k-not k-kademe">Protein ${proteinSonrakiKademeler(1).map((k) => `${k.hafta}.`).join(' ve ')} haftada biraz artacak.</p>` : ''}
+    ${altDugmeler(`<button class="dugme tam" data-ileri>${kiloVermeEngeli(t) ? 'Başlayalım' : 'Hedefime söz veriyorum'}</button>`, HESAP_BAG)}`;
   }
   return '';
 }
@@ -321,7 +356,8 @@ export function render(kok) {
   clearTimeout(zaman);
   if (atlanir(EKRANLAR[adim], t)) adim++; // taslaktan hız ekranında dönüldüyse (Sıra 0)
   // Alt düğmeler canlandırılan gövdenin dışında, akışın en altında (dönüşüm sabit konumu bozmasın)
-  const g = govde(t);
+  const donus = donuldu ? '<div class="k-donus" role="status"><span>Kaldığın yerden sürüyoruz</span><button class="metin-dugme" data-bastan>Baştan başla</button></div>' : '';
+  const g = donus + govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
   kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
@@ -334,13 +370,15 @@ export function render(kok) {
       const c = kok.querySelector('[data-cetvel]');
       const is = kok.querySelector('[data-bki-isaret]');
       if (is && c) is.style.left = `${hedefKonum(v, +c.dataset.min, +c.dataset.max)}%`;
+      const f = kok.querySelector('[data-hedef-fark]');
+      if (f) f.innerHTML = hedefFarki(t);
     }
     taslakKaydet();
   });
   if (EKRANLAR[adim] === 'hesap') hesapla(kok);
   kok.querySelector('#k-ad')?.focus?.({ preventScroll: true });
 
-  const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { adim++; if (atlanir(EKRANLAR[adim], t)) adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
+  const ilerle = (gecikme = 0) => { clearTimeout(zaman); zaman = setTimeout(() => { if (adim < EKRANLAR.length - 1) { donuldu = false; adim++; if (atlanir(EKRANLAR[adim], t)) adim++; yon = 1; taslakKaydet(); render(kok); window.scrollTo(0, 0); } }, gecikme); };
   // Seçim ilerletmez (D2): ekran yeniden çizilmez; aria-pressed ve Devam yerinde güncellenir, odak seçili kartta kalır
   const yerinde = (secici, secili) => {
     for (const b of kok.querySelectorAll(secici)) b.setAttribute('aria-pressed', String(b === secili));
@@ -349,17 +387,18 @@ export function render(kok) {
     taslakKaydet();
   };
   // Sıra 0b (H5): sağlık ekranında hamilelik seçilince ya da kaldırılınca sayaç ve çubuk yerinde güncellenir
-  // (hedef kilo ve hız atlanır: "7 / 8" ↔ "7 / 10"); ekran yeniden çizilmez (D2)
+  // (hedef kilo ve hız atlanır: "6 / 7" ↔ "6 / 9"); ekran yeniden çizilmez (D2)
   const sayacTazele = () => {
-    const { no, toplam, oran } = ilerleme(adim, t);
+    const { no, toplam } = ilerleme(adim, t);
     const sy = kok.querySelector('.k-sayac'), cb = kok.querySelector('.k-ilerle');
     if (sy) sy.textContent = sayacYazisi(no, toplam);
-    if (cb) { cb.setAttribute('aria-valuemax', toplam); cb.setAttribute('aria-valuenow', no ?? toplam); cb.querySelector('i')?.style.setProperty('width', `${Math.round(oran * 100)}%`); }
+    if (cb) { cb.setAttribute('aria-valuemax', toplam); cb.setAttribute('aria-valuenow', no ?? toplam); cb.innerHTML = cubuk(adim, t); }
   };
 
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
-    if (k('[data-geri]')) { adim = Math.max(0, adim - 1); if (EKRANLAR[adim] === 'hesap') adim--; if (atlanir(EKRANLAR[adim], t)) adim--; yon = -1; taslakKaydet(); render(kok); return; }
+    if (k('[data-geri]')) { kurulumGeri(kok); return; }
+    if (k('[data-bastan]')) { try { localStorage.removeItem(TASLAK); } catch { /* yok */ } taslak = null; adim = 0; yon = -1; donuldu = false; render(kok); window.scrollTo(0, 0); return; }
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
     const c = k('[data-cins]'); if (c) { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; t.secildi = { ...t.secildi, cinsiyet: true }; yerinde('[data-cins]', c); return; }
     const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); return; }
@@ -373,7 +412,7 @@ export function render(kok) {
     if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
     if (k('[data-ileri]')) {
       const hata = topla(kok);
-      if (hata) { bildir(hata); return; }
+      if (hata) { if (hata !== ALANDA) bildir(hata); return; }
       // "Hedefime söz veriyorum": kurulum biter (bildirim izni ilk günlerde Bugün'de sorulur)
       if (EKRANLAR[adim] === 'plan') { bitir(); return; }
       ilerle();
@@ -389,27 +428,65 @@ export function render(kok) {
     if (!f) return;
     try {
       const metin = await (await import('../sayfalar.js')).yedekDosyasiOku(await f.text());
-      if (metin == null) { e.target.value = ''; return; }
+      if (metin == null) return;
       if (!(await onayla('Yedekteki veriler bu telefona yüklenecek.', { baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle' }))) return;
-      store.iceAktar(metin);
+      const { yedektenGeriYukle } = await import('../sayfalar.js');
+      await yedektenGeriYukle(metin); // veriler ve yedekteki fotoğraflar (Daha > Yedek ile aynı yol)
       try { localStorage.removeItem(TASLAK); } catch { /* yok */ }
       taslak = null; adim = 0;
       location.hash = '#/bugun';
-    } catch (err) { bildir('Yedek okunamadı: ' + err.message); }
+      bildir('Yedeğin geri yüklendi');
+    } catch (err) { bildir('Yedek okunamadı: ' + err.message); } finally { e.target.value = ''; } // aynı dosya yeniden seçilebilsin
   };
   return null;
 }
 
+// Bir önceki soru. Telefonun geri tuşu da bunu çağırır (js/app.js). Döner: gidildi mi (karşılamada gidilecek yer yok).
+export function kurulumGeri(kok) {
+  if (!taslak || adim <= 0) return false;
+  if (EKRANLAR[adim] === 'hesap') return true; // hesaplama anı kendiliğinden geçer
+  const t = taslak;
+  donuldu = false;
+  adim = Math.max(0, adim - 1);
+  if (EKRANLAR[adim] === 'hesap') adim--;
+  if (atlanir(EKRANLAR[adim], t)) adim--;
+  yon = -1;
+  taslakKaydet();
+  render(kok);
+  window.scrollTo(0, 0);
+  return true;
+}
+
 function hesapla(kok) {
   const satirlar = [...kok.querySelectorAll('[data-hesap-satir]')];
-  const sure = azHareket() ? 0 : 550;
+  const sure = azHareket() ? 0 : 650;
   satirlar.forEach((s, i) => setTimeout(() => s.classList.add('tamam'), sure * (i + 1) - (sure ? 250 : 0)));
   zaman = setTimeout(() => { adim++; yon = 1; taslakKaydet(); render(kok); }, sure ? sure * satirlar.length + 200 : 0);
+}
+
+// "Elle yaz" açıkken sınır dışı sayı sessizce geçilmez (cetvel eski değerde kalıyordu: 17 yazan 35 yaşla sürüyordu);
+// neden, yazılan alanın altında söylenir.
+const ALANDA = 'alanda';
+const ELLE = {
+  yas: ['k-yas', 'Kiloa 18 yaş ve üstü içindir. 18 ile 100 arasında bir sayı yaz.'],
+  boy: ['k-boy', 'Boyunu santimetre olarak yaz, 120 ile 230 arasında.'],
+  kilo: ['k-kilo', 'Kilonu 35 ile 250 kg arasında yaz.'],
+  hedef: ['k-hedef', ''],
+};
+function elleHatasi(kok, e) {
+  const g = ELLE[e] && kok.querySelector('#' + ELLE[e][0]);
+  if (!g || g.closest('.ct-girdi')?.hidden) return false;
+  const { min, max } = g.closest('[data-cetvel]').dataset;
+  const v = parseFloat(String(g.value).replace(',', '.'));
+  if (v >= +min && v <= +max) return false;
+  alanHatasi(g, e === 'hedef' ? `Hedefini ${ondalik(+min)} ile ${ondalik(+max)} kg arasında yaz.` : ELLE[e][1]);
+  return true;
 }
 
 function topla(kok) {
   const t = taslak;
   const e = EKRANLAR[adim];
+  if (elleHatasi(kok, e)) return ALANDA;
   if (e === 'ad') t.ad = (kok.querySelector('#k-ad')?.value || '').trim().slice(0, 30);
   if (e === 'yas' && !(t.yas >= YETISKIN_YAS && t.yas <= 100)) return `Yaş ${YETISKIN_YAS} ile 100 arasında olmalı.`;
   if (e === 'boy' && !(t.boy >= 120 && t.boy <= 230)) return 'Boyunu seç (120–230 cm).';
@@ -453,6 +530,7 @@ function bitir() {
   try { localStorage.removeItem(TASLAK); } catch { /* yok */ }
   taslak = null;
   adim = 0;
+  donuldu = false;
   location.hash = '#/bugun';
 }
 

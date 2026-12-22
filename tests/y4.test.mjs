@@ -33,16 +33,18 @@ function profil({ yeni = true, gun = 0, ...ek } = {}) {
 }
 const cevapla = (id, tarih = anahtar(), ek = {}) => store.guncelle((s) => { s.profil.tanis = { ...s.profil.tanis, [id]: tarih }; Object.assign(s.profil, ek); });
 
-test('kurulum: 10 numaralı ekran, ilerleme "n / 10", her ekranda tek soru', () => {
-  assert.equal(k.NUMARALI.length, 10);
+// 22 Aralık ilk açılış turu: karşılama soru değil, numara almaz (10 → 9)
+test('kurulum: 9 numaralı soru, ilerleme "n / 9", karşılamada numara yok', () => {
+  assert.equal(k.NUMARALI.length, 9);
+  assert.equal(k.EKRANLAR[0], 'hosgeldin');
   // Sıra 0b (H5): sağlık sorusu hedef kilodan önce
-  assert.deepEqual(k.NUMARALI, ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz']);
+  assert.deepEqual(k.NUMARALI, ['ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz']);
   k.NUMARALI.forEach((e, i) => {
     const il = k.ilerleme(k.EKRANLAR.indexOf(e));
-    assert.equal(`${il.no} / ${il.toplam}`, `${i + 1} / 10`, e);
+    assert.equal(`${il.no} / ${il.toplam}`, `${i + 1} / 9`, e);
   });
-  // Hesaplama anı ve "Planın hazır" 10. ekranın devamı: numara yok, çubuk dolu
-  for (const e of ['hesap', 'plan']) assert.deepEqual(k.ilerleme(k.EKRANLAR.indexOf(e)), { no: null, toplam: 10, oran: 1 });
+  // Hesaplama anı ve "Planın hazır" 9. sorunun devamı: numara yok, çubuk dolu
+  for (const e of ['hesap', 'plan']) assert.deepEqual(k.ilerleme(k.EKRANLAR.indexOf(e)), { no: null, toplam: 9, oran: 1 });
   assert.equal(k.EKRANLAR.at(-1), 'plan', 'son ekran Planın hazır; izin ekranı yok');
   for (const e of ['neden', 'saat', 'deneyim', 'izin']) assert.ok(!k.EKRANLAR.includes(e), `${e} kurulumdan çıktı`);
   // Kalkan sorular silinmedi: ilk günlere taşındı

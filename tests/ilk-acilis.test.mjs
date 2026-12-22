@@ -1,0 +1,105 @@
+// İlk açılış turu (22 Aralık 2026): üç bölümlü ilerleme, telefonun geri tuşu, yarıda dönüş, sınır dışı elle giriş, hesaplama
+// anındaki gerçek sonuçlar, kurulumda yedekten dönüş ve ilk gün ekranı.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const depo = new Map();
+globalThis.localStorage = { getItem: (k) => depo.get(k) ?? null, setItem: (k, v) => depo.set(k, String(v)), removeItem: (k) => depo.delete(k) };
+globalThis.window = globalThis;
+globalThis.addEventListener ??= () => {};
+globalThis.dispatchEvent ??= () => {};
+globalThis.CustomEvent ??= class {};
+globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
+const oku = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const { store, anahtar, gunEkle } = await import('../js/store.js');
+const calc = await import('../js/calc.js');
+const k = await import('../js/views/kurulum.js');
+const ig = await import('../js/ilkGun.js');
+const { cetvel } = await import('../js/cetvel.js');
+
+const KISI = { ad: 'Deniz Yılmaz', cinsiyet: 'e', yas: 35, boy: 181, kilo: 114, hedefKilo: 88, aktivite: 1.375, hiz: 0.75, saglik: {} };
+const HAMILE = { ...KISI, cinsiyet: 'k', kilo: 72, boy: 165, hedefKilo: 72, saglik: { hamile: true } };
+const kur = (p, gun = 0) => {
+  store.sifirla();
+  store.guncelle((s) => { Object.assign(s.profil, { ...p, kurulum: true, uyarlanabilir: false, baslangicTarih: gunEkle(anahtar(), -gun) }); s.program = { aktif: true, baslangic: gunEkle(anahtar(), -gun), isaret: {}, kutlanan: {} }; });
+};
+const metin = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('ilerleme üç bölüm: parçalar soru sayısı kadar, dolan pay sayaçla aynı', () => {
+  assert.deepEqual(k.BOLUMLER.flatMap((b) => b.ekranlar), k.NUMARALI, 'her soru tek bölümde, sırayla');
+  for (const t of [KISI, HAMILE]) for (const e of k.NUMARALI) {
+    if (k.atlanir(e, t)) continue;
+    const i = k.EKRANLAR.indexOf(e), b = k.bolumDurumu(i, t), { no, toplam } = k.ilerleme(i, t);
+    assert.equal(b.reduce((a, x) => a + x.soru, 0), toplam);
+    assert.equal(Math.round(b.reduce((a, x) => a + x.soru * x.oran, 0)), no, e);
+  }
+  assert.deepEqual(k.bolumDurumu(k.EKRANLAR.indexOf('plan'), HAMILE).map((b) => b.oran), [1, 1, 1]);
+});
+
+test('her soruda neden sorulduğu tek cümleyle yazar; 18 yaş ve gizlilik metinleri durur', () => {
+  const src = oku('js/views/kurulum.js');
+  for (const m of src.matchAll(/\$\{baslik\('([^']+)'(, '([^']+)')?/g)) if (m[1] !== 'Hedefin kilonu korumak') assert.ok(m[3], `neden yok: ${m[1]}`);
+  assert.match(src, /Kiloa 18 yaş ve üstü içindir; büyüme çağında kalori kısıtlaması önerilmez\./);
+  assert.match(src, /Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için\./);
+  assert.match(src, /Yalnızca bu telefonda kalır\./);
+});
+
+test('sınır dışı elle giriş sessizce geçilmez', () => {
+  const src = oku('js/views/kurulum.js');
+  assert.match(src, /function topla\(kok\) \{[\s\S]{0,120}if \(elleHatasi\(kok, e\)\) return ALANDA;/, 'her denetimden önce');
+  assert.match(src, /yas: \['k-yas', 'Kiloa 18 yaş ve üstü içindir\./);
+});
+
+test('hesaplama anı kişinin kendi sayılarını yazar; hamilelikte kilo verme dili yok', () => {
+  const pl = calc.plan({ ...KISI, uyarlanabilir: false, proteinKademe: true, baslangicTarih: anahtar() });
+  const l = k.hesapSatirlari(KISI);
+  assert.equal(l.length, 3);
+  assert.ok(l[0].includes(pl.tdee.toLocaleString('tr-TR')), l[0]);
+  assert.match(l[1], /haftada yaklaşık 0,\d kg/);
+  assert.doesNotMatch(k.hesapSatirlari(HAMILE).join(' '), /hız|kg|hedef|açık/i);
+  assert.equal(k.hesapSatirlari({ ...KISI, cinsiyet: 'k', boy: 165, kilo: 48, hedefKilo: 48 })[1], 'Hedefin kilonu korumak');
+});
+
+test('telefonun geri tuşu kurulumda bir önceki soruya döner', () => {
+  const app = oku('js/app.js');
+  assert.match(app, /kurulumda \? KURULUM\.gorunum\?\.kurulumGeri\(icerik\) : rotaAl\(\) !== 'bugun'/);
+  assert.equal(k.kurulumGeri(null), false, 'karşılamada gidilecek yer yok');
+});
+
+test('kurulumda yedekten dönüş fotoğrafları da getirir, aynı dosya yeniden seçilebilir', () => {
+  const src = oku('js/views/kurulum.js');
+  assert.match(src, /await yedektenGeriYukle\(metin\)/);
+  assert.match(src, /finally \{ e\.target\.value = ''; \}/);
+});
+
+test('cetvel: 0,1 adımda "61" yazısı gerçekten 61,0 çizgisinde', () => {
+  const h = cetvel({ id: 'x', birim: 'kg', min: 60.6, max: 114, adim: 0.1, deger: 88 });
+  const yer = Object.fromEntries([...h.matchAll(/ct-rakam" style="left:(\d+)px">(\d+)</g)].map((m) => [m[2], +m[1]]));
+  assert.equal(yer[61], 4 * 9);
+  assert.equal(yer[88], 274 * 9);
+  const b = cetvel({ id: 'x', birim: 'cm', min: 120, max: 230, adim: 1, deger: 175, yon: 'dikey' });
+  assert.match(b, /ct-rakam" style="top:0px">120</);
+});
+
+test('ilk gün ekranı: ad, bugünün işi, 1. haftada hedef 2. haftada başlar; hamilelikte hedef yok', () => {
+  kur(KISI);
+  let m = metin(ig.ilkGunHtml());
+  assert.match(m, /^Hazırsın , Deniz |^Hazırsın, Deniz /);
+  assert.match(m, /Şimdi son öğününü yaz/);
+  assert.match(m, new RegExp(`≈${calc.plan().hedef.toLocaleString('tr-TR').replace('.', '\\.')} kcal hedefin 2\\. haftada başlar`));
+  kur(HAMILE);
+  m = metin(ig.ilkGunHtml());
+  assert.match(m, /kilo hedefi yok/);
+  assert.doesNotMatch(m, /kcal hedefin|2\. haftada/);
+  kur({ ...KISI, ad: '<b>x</b>' });
+  assert.ok(!ig.ilkGunHtml().includes('<b>x</b>'), 'ad kaçışlı');
+});
+
+test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan tanıtımı yeniden açarsa eski hikâyeyi görür', async () => {
+  const src = oku('js/tur.js');
+  assert.match(src, /ilkGunMu = \(s = store\.get\(\)\) => !Object\.values\(s\.gunler \|\| \{\}\)\.some/);
+  assert.match(src, /if \(ilkGunMu\(\)\) \{[\s\S]*?ilkGun\.js[\s\S]*?hikayeAcId\('hosgeldin'/);
+  assert.match(oku('sw.js'), /'\.\/js\/ilkGun\.js'/);
+  assert.match(oku('sw.js'), /img\/yemek\/k\/menemen\.webp/);
+});

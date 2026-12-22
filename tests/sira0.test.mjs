@@ -189,7 +189,7 @@ test('kurulum: hamilelikte hız ekranı atlanır; plan ekranı "hedef koymuyoruz
   assert.equal(kur.ilerleme(kur.EKRANLAR.indexOf('gun'), hamile).no, kur.ilerleme(i, hamile).toplam, 'gün son numaralı soru');
   assert.match(k, /adim\+\+; if \(atlanir\(EKRANLAR\[adim\], t\)\) adim\+\+;/, 'ileri giderken hız atlanır');
   assert.match(k, /if \(atlanir\(EKRANLAR\[adim\], t\)\) adim--;/, 'geri dönerken hız atlanır');
-  assert.match(k, /if \(pl\.kayit\) return `<h1 class="k-soru karsilama">Planın hazır<\/h1>[\s\S]*?\$\{KAYIT\.cumle\}[\s\S]*?Başlayalım<\/button>'\)\}`;/);
+  assert.match(k, /if \(pl\.kayit\) return `<h1 class="k-soru karsilama">Planın hazır<\/h1>[\s\S]*?\$\{KAYIT\.cumle\}[\s\S]*?Başlayalım<\/button>', HESAP_BAG\)\}`;/);
   // Doktor notu "açık" kelimesini kullanmaz
   const kayitNotu = /if \(kayitModu\(p\)\) \{([\s\S]*?)return n;/.exec(k)[1];
   assert.deepEqual(tara(kayitNotu.replace(/n\.push\('|'\);/g, '\n')), []);
@@ -321,7 +321,7 @@ test('0b H4: KAYIT_DISI_KARTLAR yağ oranı, bel hedefi ve oruç kartlarını i�
 });
 
 // ---------- Sıra 0b H5 (1.15.0): kurulumda sağlık sorusu hedef kilodan önce; hamilelikte hedef kilo ekranı yok ----------
-test('0b H5: sağlık sorusu hedef kilo ve gün ekranlarından önce; hamilelikte hedef kilo ve hız atlanır, sayaç 1–8 tutarlı', async () => {
+test('0b H5: sağlık sorusu hedef kilo ve gün ekranlarından önce; hamilelikte hedef kilo ve hız atlanır, sayaç 1–7 tutarlı', async () => {
   const kur = await import('../js/views/kurulum.js');
   const E = kur.EKRANLAR;
   assert.ok(E.indexOf('saglik') < E.indexOf('hedef'), 'sağlık hedef kilodan önce');
@@ -339,8 +339,8 @@ test('0b H5: sağlık sorusu hedef kilo ve gün ekranlarından önce; hamilelikt
     for (let i = 0; i < E.length; i++) { if (kur.atlanir(E[i], t)) continue; const il = kur.ilerleme(i, t); if (il.no) l.push(`${E[i]} ${il.no}/${il.toplam}`); }
     return l;
   };
-  assert.deepEqual(gez(hamile), ['hosgeldin 1/8', 'ad 2/8', 'cinsiyet 3/8', 'yas 4/8', 'boy 5/8', 'kilo 6/8', 'saglik 7/8', 'gun 8/8']);
-  assert.deepEqual(gez(normal).map((x) => x.split(' ')[1]), Array.from({ length: 10 }, (_, i) => `${i + 1}/10`));
+  assert.deepEqual(gez(hamile), ['ad 1/7', 'cinsiyet 2/7', 'yas 3/7', 'boy 4/7', 'kilo 5/7', 'saglik 6/7', 'gun 7/7']);
+  assert.deepEqual(gez(normal).map((x) => x.split(' ')[1]), Array.from({ length: 9 }, (_, i) => `${i + 1}/9`));
   // Sağlık görülmeden hedef kilo, gün ve sonrası açılmaz (taslaktan dönüşte de)
   for (const e of ['hedef', 'gun', 'hiz', 'plan']) assert.equal(E[kur.saglikKapisi(E.indexOf(e), {})], 'saglik', e);
   assert.equal(E[kur.taslakAdimi({ ekran: 'hedef', t: { saglikSoruldu: true } })], 'hedef');
