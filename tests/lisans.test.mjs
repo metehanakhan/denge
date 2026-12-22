@@ -92,3 +92,15 @@ test('lisans: Creative Commons fotoğrafların hepsinde fotoğrafçı, kaynak ad
   // Pexels dışındaki kaynak Pexels diye yazılmaz
   for (const [id, h] of satirlar) if (/unsplash\.com/.test(h[3]) && YEMEK_GORSELLERI[id]) assert.equal(YEMEK_GORSELLERI[id].kaynak, 'Unsplash', id);
 });
+
+test('lisans: kategori kapaklarında CC BY ya da CC BY-SA fotoğraf yok', () => {
+  const md = oku('docs/gorsel/KAYNAKLAR.md');
+  const arac = oku('tools/kategori-kapak.py'); const kapak = arac.slice(arac.indexOf('KAPAK = {'), arac.indexOf('\n}\n', arac.indexOf('KAPAK = {')));
+  const adlar = [...kapak.matchAll(/'([a-z0-9/-]+)'(?!:)/g)].map((m) => m[1]);
+  assert.ok(adlar.length > 40);
+  for (const a of adlar) {
+    if (a.startsWith('tur/')) { assert.equal(S.gorseller[a.slice(4)]?.lisans, 'Kendi üretimimiz', a); continue; }
+    const satir = md.split('\n').find((l) => l.startsWith(`| \`img/yemek/${a}.webp\``));
+    assert.ok(satir, `${a}: kayıt yok`); assert.doesNotMatch(satir, /\| CC BY/, `${a}: kapakta CC BY fotoğraf`);
+  }
+});

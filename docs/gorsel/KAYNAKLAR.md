@@ -826,27 +826,27 @@ Neden fotoğraf değil: kullanıcı ikinci sürümün fotoğrafını (Pexels 805
 ## Kategori kapakları (1.20.1, 18 Aralık 2026)
 `img/kategori/<kimlik>.webp` (16 dosya, 320 px, toplam ~360 KB) yeni indirilmiş görsel değil. Uygulamada zaten bulunan,
 yukarıdaki bölümlerde kaynağı ve fotoğrafçısı yazılı zeminsiz yemek fotoğraflarından (`img/yemek/k/`; Wikimedia Commons
-CC BY / CC BY-SA ve Pexels lisansı) `tools/kategori-kapak.py` ile kurulmuş temsilî kümelerdir. CC BY-SA görselden türeyen
-kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya adı → yukarıdaki kayıt):
+kamu malı, CC0 ve Pexels lisansı) ve kendi çizimlerimizden (`tur/` ile yazılanlar, `img/urun/tur/`) `tools/kategori-kapak.py` ile
+kurulmuş temsilî kümelerdir. 22 Aralık: CC BY ve CC BY-SA fotoğraflar kapaklardan çıkarıldı, yerlerine kendi çizimlerimiz girdi. Her kapakta kullanılan fotoğraflar (dosya adı → yukarıdaki kayıt):
 
 | Kategori | Fotoğraflar |
 |---|---|
 | Kahvaltılık | bal, fistik-ezmesi, siyah-zeytin, haslanmis-yumurta |
-| Ekmek, unlu | tam-bugday-ekmek, lavas, simit |
+| Ekmek, unlu | tam-bugday-ekmek, lavas, tur/ekmek-susamli |
 | Ev yemekleri | kuru-fasulye, pirinc-pilavi, mercimek-corbasi |
 | Salata ve bowl | sezar-salata, akdeniz-salatasi, coban-salata |
 | Fast food | pizza-margarita, lahmacun, hamburger |
 | Hazır yemek | manti, patates-kizartmasi, tavuk-nugget |
-| Atıştırmalık | karisik-kuruyemis, gofret, cookie, cips |
-| Tatlılar | sutlac, tiramisu, baklava |
+| Atıştırmalık | karisik-kuruyemis, tur/gofret, tur/kurabiye-damla, cips |
+| Tatlılar | sutlac, tur/tiramisu, baklava |
 | Dondurma | waffle, dondurma |
-| İçecekler | kola, enerji-icecegi, limonata, meyve-suyu |
+| İçecekler | tur/icecek-kola, tur/icecek-karisik, tur/icecek-limonata, tur/icecek-soguk-cay |
 | Süt, yoğurt | sut-tam-yagli, kefir, yogurt-tam-yagli |
 | Peynir, salam | salam, sucuk, kasar-peyniri |
 | Meyve, sebze | muz, domates, elma |
 | Tahıl, bakliyat | makarna-cig, pirinc-cig, nohut-cig, kirmizi-mercimek-cig |
 | Sos, konserve | zeytinyagi, ketcap, tursu |
-| Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |
+| Kafe zincirleri | tur/icecek-sutlu-kahve, muffin-cikolatali, tur/kruvasan |
 
 ## Tabağı yenilenen fotoğraflar (22 Aralık 2026)
 Kullanıcı: "Zeytinyağlı enginar resmi ortalanmamış, yamuk tabak." Aşağıdaki fotoğraflarda yemek aynı fotoğraftandır; eğik çekilmiş kap düzleştirildi ya da yemek ortalanıp
