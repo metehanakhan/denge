@@ -8,6 +8,8 @@ import { HAREKETLER, hareketKcal } from './calc.js';
 import { OLCU_AD, yonelmeEki } from './beden.js';
 import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
+import { olcekliTarif } from './mebraMutfak.js';
+import { KUTULAR, besinFoto, ortala } from './mebraKutu.js'; // besin, menü, hafta, günün öğünleri
 import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
 import * as Oy from './mebraOyun.js'; // 118/oyun
 
@@ -145,12 +147,14 @@ function wTarif(w, x) {
       const kap = el('div', 'mb-tarif-foto');
       const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false;
       im.onload = () => im.classList.add('yuklendi'); im.onerror = () => kap.replaceWith(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
-      im.src = foto; kap.append(im); kart.append(kap);
+      im.src = foto; ortala(im, { pay: 0.94 }); kap.append(im); kart.append(kap);
     } else kart.append(harfKutusu(t.ad, 'mb-harf mb-tarif-harf'));
     const govde = el('div', 'mb-tarif-g');
     const ad = el('button', 'mb-tarif-ad', t.ad); ad.type = 'button';
     ad.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: tk }));
+    if (w.sirali) ad.prepend(el('span', 'mb-tarif-no', String(sira.children.length + 1)));
     govde.append(ad, parcali(el('span', 'mb-w-alt'), [`${sayi(t.kcal)} kcal`, `${sayi(Math.round(t.p))} g protein`, ...(t.sure ? [sureYaz(t.sure)] : [])]));
+    if (w.eksik?.[tk]) govde.append(el('span', `mb-tarif-eksik${/^Eksik/.test(w.eksik[tk]) ? '' : ' tamam'}`, w.eksik[tk]));
     const bak = el('button', ekle_ ? 'mb-w-ikinci mb-tarif-bak' : 'mb-w-ana mb-tarif-bak', 'Tarifi'); bak.type = 'button';
     bak.addEventListener('click', () => x.sor?.(`${t.ad} tarifi`, { tarifZorla: tk }));
     const dd = el('div', 'mb-tarif-dugmeler'); dd.append(bak);
@@ -432,12 +436,12 @@ const malzemeSatiri = (ad, olcu) => {
 };
 // ---------- Tarif kartı: fotoğraf, ad, porsiyon ve süre; Malzemeler / Hazırlanış sekmesi (yaylı ışık); adım adım pişirme ----------
 function wTarifDetay(w, x) {
-  const d = tarifDetayi(w.k);
+  const d = olcekliTarif(w.k, w.kisi); // kişi sayısı yazıldıysa malzeme ona göre (js/mebraMutfak.js)
   if (!d) return null;
   const k = el('div', 'mb-w mb-w-td');
   const ust = el('div', 'mb-td-ust');
   const foto = tarifFotoK(d);
-  if (foto) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onload = () => im.classList.add('yuklendi'); im.onerror = () => im.replaceWith(harfKutusu(d.ad, 'mb-harf mb-td-harf')); im.src = foto; ust.append(im); } else ust.append(harfKutusu(d.ad, 'mb-harf mb-td-harf'));
+  if (foto) { const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onload = () => im.classList.add('yuklendi'); const kap = el('span', 'mb-td-foto'); im.onerror = () => kap.replaceWith(harfKutusu(d.ad, 'mb-harf mb-td-harf')); im.src = foto; kap.append(im); ortala(im, { pay: 0.94 }); ust.append(kap); } else ust.append(harfKutusu(d.ad, 'mb-harf mb-td-harf'));
   const bs = el('div', 'mb-td-baslik'); bs.append(el('b', '', d.ad), parcali(el('span', 'mb-w-alt'), [`${d.porsiyon} porsiyon`, ...(d.sure ? [sureYaz(d.sure)] : []), ...(d.kcal != null ? [`porsiyonu ~${sayi(d.kcal)} kcal`] : [])]));
   ust.append(bs);
   const sek = el('div', 'mb-td-sek'); sek.setAttribute('role', 'tablist'); sek.setAttribute('aria-label', 'Tarif');
@@ -475,7 +479,7 @@ function wTarifDetay(w, x) {
   ap.append(ol);
   const pisir = el('button', 'mb-w-ana mb-td-pisir', 'Adım adım birlikte pişirelim'); pisir.type = 'button';
   if (w.pisirildi) pisir.hidden = true;
-  pisir.addEventListener('click', async () => { pisir.disabled = true; if ((await x.pisir?.(w.k, 0)) === false) { pisir.disabled = false; return; } pisir.hidden = true; x.kaydet?.({ pisirildi: true }); });
+  pisir.addEventListener('click', async () => { pisir.disabled = true; if ((await x.pisir?.(w.k, 0, w.kisi)) === false) { pisir.disabled = false; return; } pisir.hidden = true; x.kaydet?.({ pisirildi: true }); });
   k.append(ust, sek, mp, ap, pisir);
   let secili = -1;
   const sekme = (i, anim = true) => {
@@ -499,7 +503,7 @@ function wTarifDetay(w, x) {
 const OGUN_YON = { kahvalti: 'kahvaltıya', ogle: 'öğleye', aksam: 'akşama', ara: 'ara öğüne' };
 const saatOgunu = (h) => (h >= 5 && h < 11 ? 'kahvalti' : h >= 11 && h < 16 ? 'ogle' : h >= 16 && h < 22 ? 'aksam' : 'ara');
 function wPisir(w, x) {
-  const d = tarifDetayi(w.k);
+  const d = olcekliTarif(w.k, w.kisi);
   const a = d?.adimlar[w.i];
   if (!a) return null;
   const son = w.i === d.adimlar.length - 1;
@@ -509,7 +513,7 @@ function wPisir(w, x) {
   const dugmeler = el('div', 'mb-td-dugmeler');
   if (!son && !w.gecti) {
     const s = el('button', 'mb-w-ana', 'Sonraki adım'); s.type = 'button';
-    s.addEventListener('click', async () => { s.disabled = true; if ((await x.pisir?.(w.k, w.i + 1)) === false) { s.disabled = false; return; } dugmeler.remove(); x.kaydet?.({ gecti: true }); });
+    s.addEventListener('click', async () => { s.disabled = true; if ((await x.pisir?.(w.k, w.i + 1, w.kisi)) === false) { s.disabled = false; return; } dugmeler.remove(); x.kaydet?.({ gecti: true }); });
     dugmeler.append(s);
   }
   if (son) {
@@ -556,7 +560,7 @@ function wYazKayit(w, x) {
     liste.append(li);
   }
   if (w.su) { const li = el('li', 'mb-yk-satir'); li.append(el('span', 'mb-yk-ad', 'Su'), el('small', '', `${sayi(w.su)} ml`), el('b', '', '')); liste.append(li); }
-  let ogun = w.ogun || 'aksam';
+  let ogun = w.ogun || 'aksam'; const yazilan = [];
   const sec = el('div', 'mb-yk-ogun'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Öğün');
   const dugme = {};
   for (const [id, ad] of Object.entries(OGUN_KISA)) {
@@ -574,7 +578,7 @@ function wYazKayit(w, x) {
     const once = durum().kalan;
     store.guncelle((s) => {
       const g = gun(tarih);
-      for (const a of kalemler) { g.ogun[ogun].push({ id: uid(), ...a, ...saatEk(tarih) }); s.son = [a.fid, ...(s.son || []).filter((y) => y !== a.fid)].slice(0, 40); }
+      for (const a of kalemler) { const id = uid(); yazilan.push(id); g.ogun[ogun].push({ id, ...a, ...saatEk(tarih) }); s.son = [a.fid, ...(s.son || []).filter((y) => y !== a.fid)].slice(0, 40); }
       if (w.su) g.su = (g.su || 0) + w.su;
     });
     kaydet.textContent = `✓ ${OGUN_KISA[ogun]} yazıldı`; kaydet.classList.add('tamam'); kaydet.disabled = true; pop(kaydet);
@@ -588,6 +592,17 @@ function wYazKayit(w, x) {
     x.cipler?.(['Kaç kalorim kaldı?', 'Suyum ne durumda?', 'Akşama ne yesem?']);
   });
   k.append(bas, liste, sec, kaydet);
+  if (w.eid) k.dataset.eid = w.eid;
+  if (w.durum === 'vazgecildi') { kaydet.disabled = true; kaydet.textContent = 'Vazgeçildi'; }
+  k._komut = { // yazarak "kaydet", "vazgeç", "geri al"
+    onayla() { if (k.dataset.yazildi || w.yazildi || kaydet.disabled) return false; kaydet.click(); return true; },
+    vazgec() { if (k.dataset.yazildi || w.yazildi || kaydet.disabled) return false; kaydet.disabled = true; kaydet.textContent = 'Vazgeçildi'; x.kaydet?.({ durum: 'vazgecildi' }); return true; },
+    geri() {
+      if (!yazilan.length) return false; const t = anahtar();
+      store.guncelle(() => { const g = gun(t); g.ogun[ogun] = g.ogun[ogun].filter((a) => !yazilan.includes(a.id)); if (w.su) g.su = Math.max(0, (g.su || 0) - w.su); });
+      yazilan.length = 0; kaydet.textContent = 'Geri alındı'; not.remove(); x.kaydet?.({ yazildi: false, durum: 'geriAlindi' }); return true;
+    },
+  };
   return k;
 }
 
@@ -672,7 +687,7 @@ function wAlisveris(w, x) {
       k.append(r);
     }
   }
-  const metin = () => w.gruplar.map((g) => `${g.grup}\n${g.kalemler.map((m) => `- ${m.ad}: ${m.miktar}`).join('\n')}`).join('\n\n');
+  const metin = () => w.gruplar.map((g) => `${g.grup}\n${g.kalemler.map((m) => `- ${m.ad}${m.miktar ? `: ${m.miktar}` : ''}`).join('\n')}`).join('\n\n');
   const p = el('button', 'mb-w-ana mb-alis-paylas', 'Paylaş'); p.type = 'button';
   p.addEventListener('click', async () => {
     const yazi = `Alışveriş listesi\n\n${metin()}`;
@@ -1111,7 +1126,7 @@ function wBilgiKonu(w) {
 const KARS_SATIR = [['k', 'Kalori', 'kcal'], ['p', 'Protein', 'g'], ['l', 'Lif', 'g'], ['s', 'Sodyum', 'mg']];
 const kSayi = (x) => (typeof x === 'number' ? sayi(x) : String(x));
 const kDeger = (x) => (typeof x === 'number' ? x : Number(String(x).replace(/\./g, '').replace(',', '.')) || 0);
-function wKarsilastir(w) {
+function wKarsilastir(w, x) {
   if (!w.a || !w.b) return null;
   const k = el('div', 'mb-w mb-w-kars');
   const ayni = w.a.birim === w.b.birim;
@@ -1121,7 +1136,7 @@ function wKarsilastir(w) {
   for (const d of [d100, dPor]) { d.type = 'button'; sec.append(d); }
   bas.append(sec);
   const ust = el('div', 'mb-kars-ust');
-  const ad = (z, i) => { const s = el('div', `mb-kars-ad mb-kars-${i}`); s.append(el('i'), el('b', '', z.ad), el('span', 'mb-w-alt', '')); return s; };
+  const ad = (z, i) => { const s = el('button', `mb-kars-ad mb-kars-${i}`); s.type = 'button'; s.addEventListener('click', () => x?.sor?.(`${z.ad} kaç kalori?`)); if (z.id) s.append(besinFoto(z.id)); s.append(el('i'), el('b', '', z.ad), el('span', 'mb-w-alt', '')); return s; };
   const adA = ad(w.a, 'a'), adB = ad(w.b, 'b');
   ust.append(adA, adB);
   const govde = el('div', 'mb-kars-govde');
@@ -1156,7 +1171,7 @@ Object.assign(KARTLAR, { bilgiKonu: wBilgiKonu, karsilastir: wKarsilastir });
 // ==== /118/bilgi ====
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
-  const f = w && KARTLAR[w.tip];
+  const f = w && (w.hafta ? KUTULAR.hafta : KARTLAR[w.tip] || KUTULAR[w.tip]);
   if (!f) return null;
   try { const k = f(w, x); if (k) k.classList.add('mb-kart'); return k; } catch { return null; }
 }
@@ -1197,7 +1212,7 @@ function wEylemOnay(w, x) {
       vaz.addEventListener('click', () => durum('vazgecildi'));
       evet.addEventListener('click', async () => {
         if (k.dataset.durum !== 'bekliyor') return;
-        if (w.tehlike && !(await uyariOnay(w.not || 'Bu kayıt silinecek.', { baslik: `${w.baslik}?`, evet: 'Sil', tehlike: true }))) return;
+        if (w.tehlike && !k._yazili && !(await uyariOnay(w.not || 'Bu kayıt silinecek.', { baslik: `${w.baslik}?`, evet: 'Sil', tehlike: true }))) return;
         const r = EY.eylemUygula(w.eylem, { id: w.eid });
         if (!r.tamam) { durum('olmadi'); k.append(el('p', 'mb-ey-not', EY.RED_METNI[r.neden] || EY.RED_METNI.bilinmeyen)); return; }
         id = r.id; durum('uygulandi'); x.antik?.('zipla');
@@ -1216,6 +1231,13 @@ function wEylemOnay(w, x) {
     if (kaydet) x.kaydet?.({ durum: d });
   };
   durum(w.durum || 'bekliyor', false);
+  // Yazarak onay ("evet", "vazgeç", "geri al"): aynı düğmelere basar. Yazılı "evet sil" açık onaydır, ikinci uyarı sorulmaz
+  if (w.eid) k.dataset.eid = w.eid;
+  k._komut = {
+    onayla() { if (k.dataset.durum !== 'bekliyor') return false; k._yazili = true; alt.querySelector('.mb-w-ana')?.click(); return k.dataset.durum === 'uygulandi'; },
+    vazgec() { if (k.dataset.durum !== 'bekliyor') return false; durum('vazgecildi'); return true; },
+    geri() { if (!id || !EY.geriVar(id) || !EY.geriAl(id)) return false; durum('geriAlindi'); return true; },
+  };
   return k;
 }
 Object.assign(KARTLAR, { eylemOnay: wEylemOnay });

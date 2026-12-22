@@ -10,12 +10,14 @@ import * as M from './mebra.js';
 import * as T from './mebraTop.js';
 import { kartCiz, el, belirt, pop, kaydirilabilir } from './mebraKart.js';
 import { tarifDetayi, kucukGorseller } from './mebraTarif.js';
+import { olcekliTarif } from './mebraMutfak.js';
 import { onbellegeAl } from './yemekOnbellek.js';
 import * as C from './mebraCanli.js';
 import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebraCanli.js';
 import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
+import { zekaYukle } from './mebraDiyalog.js'; // eğitilmiş anlama modeli ve kaynaklı bilgi bankası
 import { icerikYukle } from './mebraIcerik.js'; // 1.20 birleşimi: ürün içeriği (DETAY) ilk sorudan önce hazır
 import { ekranKimligi } from './mebraSohbet.js'; // 120/mebran gece: "Bu ekran ne işe yarar?" için bulunulan ekran
 import { perdeSur } from './hareket.js'; // 120/hareket: perde topun merkezinde
@@ -97,7 +99,7 @@ export const acikMi = () => !!ekran;
 export async function mebraAc({ soru = '' } = {}) {
   if (ekran) { if (soru) ekran.sor(soru); return ekran; }
   if (T.T.mesgul) return null;
-  ekran = kur();
+  ekran = kur(); zekaYukle();
   await ekran.ac();
   if (soru) ekran.sor(soru);
   setTimeout(() => onbellegeAl(kucukGorseller()), 3000); // tarif fotoğrafları internetsiz de görünsün (yemekOnbellek.js)
@@ -344,7 +346,7 @@ function kur() {
     antik: (a) => T.antik(a), cipler: (l) => cipler(l), kaydet: (ek) => id && mesajGuncelle(id, { w: { ...(sohbet().mesajlar.find((m) => m.id === id)?.w || {}), ...ek } }),
     akit: async (p, metin) => { T.yuz('yaziyor'); await akit(p, metin); T.yuz('bos'); kaydir(); },
     // Asistan meşgulken soru kabul edilmez: false döner (kart seçimi işaretlemez)
-    sor: (metin, ek) => { if (mesgul || kapaniyor) return false; sor(metin, ek); return true; }, pisir: (k, i) => pisir(k, i),
+    sor: (metin, ek) => { if (mesgul || kapaniyor) return false; sor(metin, ek); return true; }, pisir: (k, i, kisi) => pisir(k, i, kisi),
     tarifSec: (k) => sohbetYaz((so) => ({ ...so, baglam: { ...(so.baglam || {}), tarif: k } })),
     pisirBitti: () => { pisirDurum = null; kilitBirak(); durumYaz(null); },
   });
@@ -559,11 +561,17 @@ function kur() {
     const ucus = kullaniciCiz(kullanici, true);
     kaydir(true);
     await Promise.all([ucus, bekle(180)]);
-    await Promise.race([icerikYukle(), bekle(1500)]); // içerik verisi gelmediyse cevap "henüz yok" der, sohbet takılmaz
+    await Promise.race([Promise.all([icerikYukle(), zekaYukle()]), bekle(2500)]); // içerik verisi gelmediyse cevap "henüz yok" der, sohbet takılmaz
     const s0 = store.get();
     const so0 = M.sohbetGetir(s0);
     // 120/mebran gece: bulunulan ekran (rota ve İlerleme sekmesi) "Bu ekran ne işe yarar?" sorusuna gider; saklanmaz
     const c = M.cevapla(metin, s0, { ...(so0.baglam || {}), ekran: ekranKimligi(globalThis.location?.hash?.slice(2), s0.ilerlemeSekme), ...(ek || {}) });
+    // Yazarak onay, vazgeç ve geri al: ilgili karttaki düğmenin işi yapılır; kart ekranda yoksa hiçbir şey değişmez ve söylenir
+    if (c.islem) {
+      const kartEl = [...akis.querySelectorAll('[data-eid]')].reverse().find((e) => e.dataset.eid === c.islem.eid);
+      const oldu = kartEl?._komut?.[c.islem.dugme]?.();
+      if (!oldu && c.islem.dugme !== 'vazgec') { c.metin = c.islem.dugme === 'geri' ? 'Bunu artık geri alamıyorum; sohbet kapandıktan sonra geri alma silinir. Neyi düzelteyim, yazar mısın?' : 'Bunu yapamadım, kayıt değişmedi. Karttaki düğmeye dokunur ya da isteğini yeniden yazar mısın?'; c.ciplar = ['Bugün ne yedim?']; c.w = null; c.baglam = { ...c.baglam, kart: null }; }
+    }
     // Düşünme adımlarının süreleri önceden (380–640 ms): "x sn düşündü" gerçek beklemeyle aynı
     const adimlar = c.adimlar.length ? c.adimlar : ['Sorunu okudum'];
     const adimMs = adimlar.map(() => 380 + Math.random() * 260);
@@ -578,6 +586,7 @@ function kur() {
       const so = M.mesajEkle(M.mesajEkle(M.sohbetGetir(s), kullanici), cevap);
       s.mebra = { ...(s.mebra || {}), sohbet: { mesajlar: so.mesajlar, baglam: c.baglam } };
     });
+    if (c.w?.tip === 'pisir') { pisirDurum = ['Pişirme', `${c.w.i + 1}/${tarifDetayi(c.w.k).adimlar.length}`]; kilitAl(); } else if (pisirDurum && !c.baglam?.mf) { pisirDurum = null; kilitBirak(); } // "sıradaki" yazınca da başlık ve ekran kilidi
     const ciddi = c.tepki === 'yumusak' || ['kriz', 'yemeSinyali'].includes(c.niyet);
     const satir = el('div', 'mb-o');
     const mini = isaret(sonrakiIsaret());
@@ -609,6 +618,8 @@ function kur() {
     isaretBitir(mini);
     // 120/mebran gece: "Bana göster" turu; dinleyen yoksa (tur motoru js/mebraTur.js) olay zararsızdır
     if (c.tur) window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: c.tur } }));
+    // Komutla istenen ekran kendiliğinden açılır; cevap okunacak kadar beklenir (düğme sohbette kalır)
+    { const o = c.eylemler?.[0]; if (o && (o.oto || (c.niyet === 'eylem' && ['git', 'altSayfa', 'hatirlatma', 'tarti', 'foto', 'yedek'].includes(o.tip) && c.adimlar?.some((x) => / yerini buldum$/.test(x))))) setTimeout(() => { if (ekran && kok.isConnected && !kapaniyor) eylemYap(o, el('button')); }, azalt() ? 500 : 1100); }
     if (c.kayit && !['ders', 'anlasilmayan', 'uzunluk'].includes(c.kayit.tip)) titret(12); // görülen ders, anlaşılmayan not ve uzunluk tercihi veri değil; titreşmez
     T.tepkiGoster(c.tepki, { ciddi, niyet: c.niyet, hareket: RUH[c.tepki] }); // 118/hareket: ifade + hareket
     await bekle(650);
@@ -623,8 +634,8 @@ function kur() {
 
   // ---------- Adım adım pişirme: her adım ayrı mesaj; başlıkta "Pişirme · 2/5"; ekran açık kalır ----------
   const ARA_SOZ = ['Güzel, devam ediyoruz.', 'Harika gidiyorsun.', 'Şimdi şu var:', 'Az kaldı.', 'Sıradaki adım şu:'];
-  async function pisir(k, i) {
-    const d = tarifDetayi(k);
+  async function pisir(k, i, kisi = null) {
+    const d = olcekliTarif(k, kisi);
     const a = d?.adimlar[i];
     if (!a || kapaniyor) return false;
     for (let t = 0; mesgul && t < 80; t++) await bekle(100); // önceki cevap bitsin; düğme boşa gitmesin
@@ -637,8 +648,8 @@ function kur() {
     kilitAl();
     const ara = i === 0 ? 'Hazırsan başlıyoruz.' : son ? 'Ve son adım.' : ARA_SOZ[(i - 1) % ARA_SOZ.length];
     const metin = `${ara} ${a.m}`;
-    const mesaj = { k: 'a', m: metin, niyet: 'pisir', etiket: [`${i + 1}. adım`, `${n} adımdan`], w: { tip: 'pisir', k, i }, id: uid() };
-    sohbetYaz((so) => ({ ...M.mesajEkle(so, mesaj), baglam: { ...(so.baglam || {}), tarif: k } }));
+    const mesaj = { k: 'a', m: metin, niyet: 'pisir', etiket: [`${i + 1}. adım`, `${n} adımdan`], w: { tip: 'pisir', k, i, ...(kisi ? { kisi } : {}) }, id: uid() };
+    sohbetYaz((so) => ({ ...M.mesajEkle(so, mesaj), baglam: { ...(so.baglam || {}), tarif: k, mf: { tip: 'tarif', k, kisi, i } } })); // düğmeyle açılan adım yazarak da sürer ("sıradaki")
     const satir = el('div', 'mb-o');
     const govde = el('div', 'mb-o-govde');
     satir.append(isaret('bitti'), govde);
@@ -679,7 +690,12 @@ function kur() {
       case 'tur': window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: e.ekran || 'bugun' } })); break; // 120/mebran gece
       case 'planAc': await kapat(); window.dispatchEvent(new CustomEvent('kiloa:planAc', { detail: { bolum: e.bolum || 'bugun' } })); break;
       case 'altSayfa': await kapat(); import('./mebraEylem.js').then((m) => m.altSayfaAc(e.alt)); break; // 118/eylem: Araçlar ve ayarlar altındaki sayfa
-      case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'daha' : 'ogunler')); break;
+      case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'vucut?bolum=saglik' : 'ogunler')); break;
+      case 'yonetAc': { // js/mebraYonet.js: komutla istenen ekran
+        const Y = await import('./mebraYonet.js');
+        if (Y.sohbetIci(e.is)) { if (e.is === 'sohbetAra') aramaAc(); else if (e.is === 'temizle') await temizle(); else if (sesliAcik(store.get()) !== (e.is === 'sesli')) { if (okur?.ses) sesliDegistir(); else bildir('Bu telefonda Türkçe ses yok'); } break; }
+        await kapat(); await Y.yonetAc(e); break;
+      }
       case 'bedenKartlari': B().then((m) => m.bedenAsistaniAc({ tur })); break;
       case 'temizle': temizle(); break;
       case 'olcuAl': import('./views/vucut.js').then((m) => m.bolgeAc(e.bolge)); break;
