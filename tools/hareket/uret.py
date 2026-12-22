@@ -86,7 +86,7 @@ class Insan:
 
     def koordinat(s):
         me = s.mesh.data; M = s.mesh.matrix_world; n = len(me.vertices); R3 = M.to_3x3()
-        a = {k: np.zeros(n, np.float32) for k in ('u', 'tc', 'ts', 'ge', 'cu', 'cc', 'cs', 'cg', 'ku', 'kc', 'ks', 'kg', 'gx', 'gz', 'gn', 'gg', 'sol')}
+        a = {k: np.zeros(n, np.float32) for k in ('alt', 'u', 'tc', 'ts', 'ge', 'cu', 'cc', 'cs', 'cg', 'ku', 'kc', 'ks', 'kg', 'gx', 'gz', 'gn', 'gg', 'sol')}
         gr = {g.index: g.name for g in s.mesh.vertex_groups}
         zb, zt = s.h[B + 'Pelvis'].z, s.h[B + 'Neck'].z
         for v in me.vertices:
@@ -102,7 +102,7 @@ class Insan:
             q = (p - O).dot(ax) / (D - O).length; d = p - (O + ax * (q * (D - O).length)); dis = V((0, 1, 0)).cross(ax) * -1
             if dis.x * sx < 0: dis = -dis
             a['ku'][i] = q; a['kc'][i] = -d.y / .05; a['ks'][i] = d.dot(dis.normalized()) / .05; a['kg'][i] = min(1, kw * 1.6) if -.35 < q < 1.3 else 0
-            a['sol'][i] = 1 if p.x > 0 else 0; a['gx'][i] = abs(p.x); a['gz'][i] = (p.z - zb) / (zt - zb); a['gn'][i] = -nn.y; a['gg'][i] = max(0, 1 - kw * 1.8) if zb - .05 < p.z < zt + .03 else 0
+            a['sol'][i] = 1 if p.x > 0 else 0; a['alt'][i] = 1 if s.cins == 'e' and .40 < p.z < 1.12 else 0; a['gx'][i] = abs(p.x); a['gz'][i] = (p.z - zb) / (zt - zb); a['gn'][i] = -nn.y; a['gg'][i] = max(0, 1 - kw * 1.8) if zb - .05 < p.z < zt + .03 else 0
         for k, x in a.items(): me.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', x)
 
     # ---- ileri kinematik (dünya dönüşleri)
@@ -298,6 +298,8 @@ def malzeme(ins, kaslar):
             return next(q for q in x.outputs if q.enabled)
         out = N_('ShaderNodeOutputMaterial'); b = N_('ShaderNodeBsdfPrincipled'); L.new(b.outputs[0], out.inputs[0]); c = resim('color'); renk = c.outputs['Color']
         b.inputs['Specular IOR Level'].default_value = .35
+        if bol == 'body' and ins.cins == 'e' and GORUNUM == 'isima':  # açık renk şort ışığı yutuyor: antrenman lacivertine boyanır
+            hs = N_('ShaderNodeSeparateColor'); hs.mode = 'HSV'; L.new(renk, hs.inputs[0]); renk = mix(at('alt').yum(.4, .6) * D(hs.outputs[1]).yum(.30, .16) * D(hs.outputs[2]).yum(.12, .25), renk, mix(D(hs.outputs[2]), srgb('0B0F1A'), srgb('2A3347')))
         if GORUNUM == 'harita': b.inputs['Base Color'].default_value = srgb('C9D3E2'); b.inputs['Roughness'].default_value = .7; bol == 'opacity' and L.new(c.outputs['Alpha'], b.inputs['Alpha']); sl.material = m; continue
         if GORUNUM == 'cam':
             # Kaslı görüntüde antrenör buzlu cama döner; gerçek biçimli kaslar içinde renkli durur
@@ -314,8 +316,8 @@ def malzeme(ins, kaslar):
             gv = N_('ShaderNodeValue'); gv.name = 'guc'; gv.outputs[0].default_value = 1; isi = N_('ShaderNodeValue'); isi.name = 'isi'; isi.outputs[0].default_value = 1; G, I = D(gv.outputs[0]), D(isi.outputs[0])
             if GORUNUM == 'isima':
                 # Kumaşın altından gelen sıcak ışık: çizgi yok, kenar eriyerek biter; kumaşın kendi dokusu ışığın içinde kalır
-                a = at('kasalan').yum(.05, .97).us(1.5) * G; ton = mix(a, srgb('FF3E16'), srgb('FFA866')); kum = N_('ShaderNodeRGBToBW'); L.new(renk, kum.inputs[0]); par = D(kum.outputs[0]).ar(); ay = par * -1.15 + 1.2
-                L.new(mix(a.us(.45) * (par * .85 + .30).ar(), renk, srgb('D0431A')), b.inputs['Base Color']); L.new(ton, b.inputs['Emission Color']); L.new((a * (I * .45 + .55) * ay * .85).v, b.inputs['Emission Strength'])
+                a = at('kasalan').yum(.03, .98).us(1.7) * G; ton = mix(a, srgb('FF3A14'), srgb('FFB878')); kum = N_('ShaderNodeRGBToBW'); L.new(renk, kum.inputs[0]); par = D(kum.outputs[0]).ar(); ay = par * -.9 + 1.45
+                L.new(mix(a.us(.6) * (par * .95 + .15).ar(), renk, srgb('C93A14')), b.inputs['Base Color']); L.new(ton, b.inputs['Emission Color']); L.new((a * (I * .45 + .55) * ay * .85).v, b.inputs['Emission Strength'])
             else:
                 # Kumaş (ya da deri) kasın üstünde saydamlaşır; ince bir parlak zar kalır
                 a = at('acik').yum(.30, .75) * G; tr = N_('ShaderNodeBsdfTransparent'); gl = N_('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .35; L.new(nn.outputs[0], gl.inputs['Normal'])
@@ -892,7 +894,10 @@ def main():
             if p: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = p
             r.filepath = yol; bpy.ops.render.render(write_still=True)
             if alt is None: return Image.open(yol).convert('RGB').copy()
-            im = Image.open(yol).convert('RGB'); x = int(p[0] * en); y = en - int(p[2] * en) - im.height; f = 10; m = Image.new('L', im.size, 0)
+            im = Image.open(yol).convert('RGB')
+            if GORUNUM == 'isima' and 'kas-' in yol:  # ışık kumaştan taşar: kendisinden gelen fark bulanıp üstüne eklenir
+                e = np.asarray(im, np.float32); t0 = np.asarray(alt.crop((int(p[0] * en), en - int(p[2] * en) - im.height, int(p[0] * en) + im.width, en - int(p[2] * en))), np.float32); fk = np.clip((e - t0)[..., :1], 0, 90) * np.array([1, .42, .16], np.float32); b_ = sum(np.asarray(Image.fromarray(np.clip(fk, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r_)), np.float32) for r_ in (en * .008, en * .026)); im = Image.fromarray((255 - (255 - e) * (1 - np.clip(b_ * .55, 0, 255) / 255)).astype(np.uint8))
+            x = int(p[0] * en); y = en - int(p[2] * en) - im.height; f = 10; m = Image.new('L', im.size, 0)
             ImageDraw.Draw(m).rectangle((0 if x <= 1 else f, 0 if y <= 1 else f, im.width - (1 if x + im.width >= en - 1 else f), im.height - (1 if y + im.height >= en - 1 else f)), fill=255); m = m.filter(ImageFilter.GaussianBlur(f / 2.5)); o = alt.copy(); o.paste(im, (x, y), m); o.save(yol); return o
         def guc(v, t):
             if an: an.goster(v > 0 and GORUNUM in ('anatomi', 'cam'))

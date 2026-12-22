@@ -101,7 +101,7 @@ class Anatomi:
                 h = ag.ray_cast(V(s.v[i] + nn[i] * .012), V(-nn[i]), .075)
                 if h[0] is None: continue
                 c = ag.ray_cast(h[0] - V(nn[i]) * .001, V(-nn[i]), .1); kal = c[3] if c[0] is not None else .01  # kasın kalınlığı: karın ortası parlak, uçlar sönük
-                A[i] = max(A[i], g); K[i] = max(K[i], g * (.55 + .45 * min(1, kal / .025)))
+                A[i] = max(A[i], g); K[i] = max(K[i], g * (.22 + .78 * min(1, kal / .034) ** 1.4))
         if (K > 0).any(): K = np.minimum(K / np.percentile(K[K > 0], 80), 1) * max(g for _, g, *_ in s.nesne)
         kn = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', kn); kn = kn.reshape(-1, 2)
         # dikişlerde ayrık noktalar aynı yerde: ortak ortalama
@@ -110,7 +110,7 @@ class Anatomi:
         def yay(X, k):
             for _ in range(k): Y = np.bincount(e[:, 0], X[e[:, 1]], N) + np.bincount(e[:, 1], X[e[:, 0]], N); X = X * .4 + Y / dg * .6
             return X
-        for ad, k, X in (('acik', 3, A), ('kasalan', 6, K)): me.attributes.new(ad, 'FLOAT', 'POINT').data.foreach_set('value', yay(np.bincount(es, X, N) / say, k)[es].astype(np.float32))
+        for ad, k, X in (('acik', 3, A), ('kasalan', 4, K)): me.attributes.new(ad, 'FLOAT', 'POINT').data.foreach_set('value', yay(np.bincount(es, X, N) / say, k)[es].astype(np.float32))
     def boru(s, sil, y):
         """Kasların ardındaki doku: uzvun deri haritasından, içeride düz bir gövde (aralardan arka plan görünmesin)."""
         ts = np.linspace(-.12, .97, 40); n = sil.NA; aa = np.arange(n) * 2 * math.pi / n; q = np.concatenate([sil.nokta(np.full(n, t), aa, sil.yari(np.full(n, t), aa) * .80) for t in ts])
