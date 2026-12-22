@@ -1,0 +1,22 @@
+name: Top denetimi (deneme)
+on:
+  push:
+    branches: ['deneme/top']
+permissions:
+  contents: read
+jobs:
+  top:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        azalt: [hayir, evet]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/top-denetimi.mjs --azalt ${{ matrix.azalt }}
+        env:
+          TZ: Europe/Istanbul
