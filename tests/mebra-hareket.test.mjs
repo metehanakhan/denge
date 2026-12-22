@@ -42,51 +42,61 @@ globalThis.matchMedia = (q) => ({ matches: q.includes('reduced-motion') ? azalt 
 const H = await import('../js/mebraHareket.js');
 const { store, anahtar, gunEkle } = await import('../js/store.js');
 
-test('hareket havuzu: en az 24 hareket (1.17\'deki 12\'nin iki katı), her birinin çizimi var', async () => {
-  assert.ok(H.HAREKET_ADLARI.length >= 24, `havuz ${H.HAREKET_ADLARI.length}`);
-  const ESKI = ['don', 'zipla', 'takla', 'yuvarlan', 'salla', 'bak', 'sekiz', 'zipzip', 'kucul', 'selam', 'gozKirp', 'gezin'];
-  for (const a of ESKI) assert.ok(H.HAREKETLER[a], `eski hareket korunur: ${a}`);
-  assert.ok(H.HAREKET_ADLARI.length >= ESKI.length * 2);
+test('hareket havuzu: her hareketin çizimi ve türü var; tekrara düşen ve topu bozan eski hareketler yok', async () => {
+  assert.ok(H.HAREKET_ADLARI.length >= 20, `havuz ${H.HAREKET_ADLARI.length}`);
+  for (const a of ['zipzip', 'heyecan', 'spiral', 'salla', 'jole', 'dans', 'bak', 'gozDevir', 'kucul', 'isinlan', 'uzan', 'yuvarlan', 'kartSek', 'takla']) assert.ok(!H.HAREKETLER[a], `boşta havuzunda olmamalı: ${a}`);
+  for (const a of ['nefes', 'dalga', 'sarkac', 'huzur', 'parmakUcu', 'isilti', 'halka']) assert.ok(H.HAREKETLER[a], `yeni hareket: ${a}`);
+  for (const [a, h] of Object.entries(H.HAREKETLER)) assert.ok(h.t, `${a} türü`);
   const T = await import('../js/mebraTop.js');
   assert.deepEqual([...T.ANTIKLER].sort(), [...H.HAREKET_ADLARI].sort(), 'havuz ile çizimler birebir');
 });
 
-test('seçim: tohumlu rastgelede aynı hareket art arda gelmez; köşe dışında yer değiştiren hareket yok', () => {
+test('kare kurucu: gövde dönmez (ışık yerinde), dönüşüm listeleri hep aynı, gölge topun altında kalır', async () => {
+  const T = await import('../js/mebraTop.js');
+  const k = T.kareler([{}, { x: -8, y: -30, r: 12, sx: 1.05, sy: 0.95, o: 0.5 }, {}]);
+  for (const x of k.govde) assert.match(x.transform, /^translate\([-\d.]+px, [-\d.]+px\) scale\([\d.]+, [\d.]+\)$/);
+  for (const x of k.yuz) assert.match(x.transform, /^translate\([-\d.]+%, [-\d.]+%\) rotate\([-\d.]+deg\) scale\([\d.]+, 1\)$/);
+  assert.match(k.golge[1].transform, /^translate\(-8\.00px, 0px\)/, 'gölge topla yana gider, yükselmez');
+  assert.ok(k.golge[1].opacity < k.golge[0].opacity, 'yükselince gölge solar');
+  assert.deepEqual(k.govde[0].transform, k.govde[2].transform, 'başladığı yerde biter');
+});
+
+test('seçim: son altı hareketten biri ve bir öncekiyle aynı tür gelmez; köşe dışında yer değiştiren hareket yok', () => {
   const rnd = H.tohumlu(118);
   for (const baglam of [{}, { zaman: 'gece', ruh: 'uykulu' }, { zaman: 'sabah', ruh: 'neseli' }, { kose: false }]) {
     const a = H.agirliklar(baglam);
-    let son = '';
+    let son = [];
     for (let i = 0; i < 2000; i++) {
       const y = H.hareketSec(a, son, rnd);
-      assert.notEqual(y, son, `${i}. seçim bir öncekinin aynısı`);
+      assert.ok(!son.includes(y), `${i}. seçim son altıda: ${y}`);
+      if (son[0]) assert.notEqual(H.HAREKETLER[y].t, H.HAREKETLER[son[0]].t, `${son[0]} ardından ${y}: aynı tür`);
       if (baglam.kose === false) assert.ok(!H.HAREKETLER[y].e.includes('kose'), `${y} köşe dışında seçildi`);
-      son = y;
+      son = [y, ...son].slice(0, H.TEKRAR_UZAK);
     }
   }
 });
 
-test('ağırlık: sürpriz hareketler seyrek, uyuklama yalnız gece; sabah enerjik, gece sakin hareket artar', () => {
+test('ağırlık: sürpriz ve gezinti seyrek, uyuklama yalnız gece; sabah enerjik, gece sakin hareket artar', () => {
   const rnd = H.tohumlu(7);
-  const say = (baglam, n = 6000) => { const a = H.agirliklar(baglam), c = {}; let son = ''; for (let i = 0; i < n; i++) { son = H.hareketSec(a, son, rnd); c[son] = (c[son] || 0) + 1; } return c; };
+  const say = (baglam, n = 6000) => { const a = H.agirliklar(baglam), c = {}; let son = []; for (let i = 0; i < n; i++) { const y = H.hareketSec(a, son, rnd); c[y] = (c[y] || 0) + 1; son = [y, ...son].slice(0, H.TEKRAR_UZAK); } return c; };
   const g = say({ zaman: 'oglen' });
-  for (const s of ['hapsir', 'dans', 'isinlan']) assert.ok((g[s] || 0) < (g.zipla || 0) / 3, `${s} seyrek olmalı`);
+  for (const s of ['hapsir', 'saklan', 'gezin']) assert.ok((g[s] || 0) < (g.nefes || 0) / 2, `${s} seyrek olmalı`);
   assert.ok(!g.uyukla, 'öğlen uyuklama yok');
   const gece = say({ zaman: 'gece', ruh: 'uykulu' });
-  assert.ok(gece.uyukla > gece.zipla * 3, 'gece uyuklama zıplamadan çok');
-  const sabah = say({ zaman: 'sabah' });
-  assert.ok(sabah.zipla > g.zipla, 'sabah daha sık zıplar');
-  const merak = say({ ruh: 'merakli' });
-  assert.ok(merak.merak > g.merak * 1.8, 'kayıt yokken meraklı bakış artar');
+  assert.ok(gece.uyukla > (gece.zipla || 0) * 3, 'gece uyuklama zıplamadan çok');
+  assert.ok(say({ zaman: 'sabah' }).zipla > g.zipla, 'sabah daha sık zıplar');
+  assert.ok(say({ ruh: 'merakli' }).merak > g.merak, 'kayıt yokken meraklı bakış artar');
 });
 
-test('saat → ifade: sabah enerjik, öğlen normal, akşam, gece uykulu; aralık hep 2–5 sn, sabah daha sık', () => {
+test('saat → ifade: sabah enerjik, öğlen normal, akşam, gece uykulu; aralık sakin ve değişken', () => {
   const beklenen = { 0: 'gece', 3: 'gece', 5: 'gece', 6: 'sabah', 10: 'sabah', 11: 'oglen', 17: 'oglen', 18: 'aksam', 22: 'aksam', 23: 'gece' };
   for (const [s, z] of Object.entries(beklenen)) assert.equal(H.zamanDilimi(Number(s)), z, `saat ${s}`);
   for (let s = 0; s < 24; s++) {
     const [a, b] = H.aralik(H.zamanDilimi(s));
-    assert.ok(a >= 2000 && b <= 5000 && a < b, `saat ${s}: ${a}–${b}`);
+    assert.ok(a >= 4000 && b <= 18000 && b >= a * 2, `saat ${s}: ${a}–${b}`);
   }
   assert.ok(H.aralik('sabah')[1] < H.aralik('oglen')[1], 'sabah daha sık');
+  assert.ok(H.aralik('gece')[0] > H.aralik('aksam')[0], 'gece daha seyrek');
   assert.equal(H.ruhHali(2, { suTamam: true, kayitVar: true }).ruh, 'uykulu', 'gece neşeden önce uykulu');
   assert.equal(H.ruhHali(9, {}).zaman, 'sabah');
 });
