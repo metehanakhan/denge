@@ -14,7 +14,7 @@ import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama u
 export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
 import { tartiAc } from '../sayfalar.js';
 import { beslenmeKalitesi, tabakKarti, cesitlilikKarti, proteinDagilimi } from '../beslenmeKalite.js';
-import { uykuTartiVerisi, uykuTartiKarti } from '../uykuTarti.js'; // Diyetisyen denetimi: yenilikler
+import { uykuTartiVerisi, uykuTartiKarti, uykuTartiGrafigi } from '../uykuTarti.js'; // Diyetisyen denetimi: yenilikler
 // 119/ilerleme: kilo grafiği İlerleme'ye özgü (ortak bolgeCizgi'ye dokunulmadı); (?) düğmeleri kaldırıldı
 import { kiloTrendGrafigi, kaloriCubuklari, harcamaCizgisi } from '../ilerlemeGrafik.js';
 import { rozetRafi, rozetKutla, rozetlerAc } from '../rozet.js';
@@ -98,7 +98,7 @@ export function render(kok) {
       ${hizliNot ? '<a class="g-koc-bag" href="#/bugun">Koçunun notunu oku</a>' : ''}
       <div class="g-cizim${ilkHafta ? ' kilo-noktalar' : ' ilg-kap'}" data-kilo-grafik></div>
       ${ilkHafta ? `<p class="ikincil kucuk kilo-not">${kMet.not}</p>` : `
-      ${kNok.length >= 2 ? lejant([{ tur: 'cizgi', renk: 'var(--mezura-kenar)', ad: 'Trend' }, { renk: 'var(--g-etiket)', ad: 'Tartı' }, ...(kor ? [{ tur: 'bant', renk: RENK.bant, ad: 'Beklenen yol' }] : [])]) : ''}
+      ${kNok.length >= 2 ? lejant([{ renk: 'var(--metin)', ad: 'Tartı' }, { tur: 'cizgi', renk: 'var(--mezura-kenar)', ad: 'Trend' }, ...(kor ? [{ tur: 'bant', renk: RENK.bant, ad: 'Beklenen yol' }] : [])]) : ''}
       ${donemSecici(kiloDonem, { oncekiVar: kp.oncekiVar, sonrakiVar: kiloKaydir > 0 })}`}
       <div class="g-alt-satir">${kNok.length >= 2 && !ilkHafta ? degerlerBag() : '<span></span>'}<button class="metin-dugme" data-tarti>${ikon('arti', 'k')} Tartı</button></div>
     </section>`;
@@ -320,7 +320,7 @@ export function render(kok) {
   const y = (sel, fn) => grafikYerlestir(kok.querySelector(sel), fn);
   if (ilkHafta) y('[data-kilo-grafik]', (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 72, etiket: kMet.etiket, renk: 'var(--mezura-kenar)' }));
   else y('[data-kilo-grafik]', (w) => kiloTrendGrafigi({ tartilar: kNok, koridor: kor, trend: kOz?.noktalar.map((x) => ({ t: x.t, y: x.trend })), yAralik: kOz?.yAralik, hedef: hedefK,
-    baslangic: kp.bas, bitis: kp.bit, sonEtiket: kp.bit === bugun ? 'Bugün' : null, genislik: w, yukseklik: 216, etiket: kiloAriaOzeti(kNok, kDurum), bos: 'İki tartıdan sonra çizgi burada belirir.' }));
+    baslangic: kp.bas, bitis: kp.bit, sonEtiket: kp.bit === bugun ? 'Bugün' : null, genislik: w, yukseklik: 216, etiket: kiloAriaOzeti(kNok, kDurum), bos: s.tarti.length >= 2 ? 'Bu dönemde yeterli tartı yok. Başka bir dönem seç.' : 'İki tartıdan sonra çizgi burada belirir.' }));
   // 119/ilerleme: kalori günlük çubuklarla (eğri yerine); 14 günün her biri bir yuva, kayıtsız gün tabanda kısa çizgi.
   // Kayıt modu ve öğrenme haftası tek renk (bant soluk ya da yok), sonra bölge rengi (altında / hedefte / üstünde)
   // Pencere ilk kayıtlı günden başlar (en az son 7 gün, en çok 14); yeni kullanıcıda boş yuva dizisi olmasın
@@ -329,6 +329,7 @@ export function render(kok) {
     ...(kayit ? { tekRenk: 'var(--g-bant)', etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal` }
       : kalIlkHafta ? { tekRenk: 'var(--g-bant)', bant: kBant, soluBant: true, etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef 2. haftada` }
       : { bant: kBant, etiket: `Kalori, son ${kalGun.length} gün; ortalama ${kalOrt != null ? sayi(kalOrt) : '—'} kcal, hedef ${sayi(pl.hedef)} kcal`, durumAdlari: { aralik: 'Hedefte', ust: 'Hedefin üstünde', alt: 'Hedefin altında' } }) }));
+  y('[data-uyku-tarti-grafik]', (w) => uykuTartiGrafigi(uykuTartiVerisi(s, bugun), w, bugun));
   if (harcamaH.length) y('[data-harcama-grafik]', (w) => harcamaCizgisi({ noktalar: harcamaH, genislik: w }));
   if (!kayit) y('[data-denge-grafik]', (w) => dengeSeridi({ alinan: dunT.k, harcanan, plan: -pl.acik, genislik: w }));
   if (gunluk) y('[data-hareket-grafik]', (w) => inceCubuklar({ degerler: hg.gunler.map((x) => x.adim), hedef: ah.hedef, etiketler: [gunKisa(hg.gunler[0].t), gunKisa(hg.gunler[3].t), 'Bugün'], birim: 'adım', enGenis: 16, genislik: w, yukseklik: 150, etiket: `Son 7 günün adımı, hedef ${sayi(ah.hedef)} adım`, noktaEtiket: (i) => gunEtiketi(hg.gunler[i].t) }));

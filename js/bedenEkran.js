@@ -1,6 +1,6 @@
 // Beden asistanı ekranları: Ölçüm'deki "Bedenim" kartı, asistan (marka arama, türler, kartlar, tüm markalar),
 // "Mağazadayım", kendi tablonu ekle/düzelt, beden yolculuğu ve geçmişi. Hesaplar js/beden.js'te (saf).
-import { store, anahtar, uid } from './store.js';
+import { store, anahtar, uid, gunFarki } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { sonOlcumler, kayitModu } from './calc.js';
 import { vucutTahmin, TAHMIN_OLCULERI } from './bedenTahmin.js';
@@ -792,12 +792,14 @@ export function bedenGecmisHtml(s = store.get(), bugun = anahtar()) {
   if (!gecmis.length) return '';
   const r = oner(tablo, s);
   const hedefler = r.i != null ? sonrakiHedefler(tablo, r, olculer(s).olcu) : [];
-  const n = tablo.bedenler.length + 1;
+  // Eksen yalnız görülen bedenler ve birer komşusu (tablonun bütün bedenleri çizilince bir beden düşüş görünmüyordu)
+  const enAz = Math.min(...gecmis.map((g) => g.i)) - 0.6, enCok = Math.max(...gecmis.map((g) => g.i)) + 0.6;
   const w = 320, h = 110, p = 16;
-  const x = (i) => (gecmis.length < 2 ? w / 2 : p + (i / (gecmis.length - 1)) * (w - 2 * p));
+  const topGun = gecmis.length < 2 ? 0 : gunFarki(gecmis[0].t, gecmis.at(-1).t);
+  const x = (i) => (topGun ? p + (gunFarki(gecmis[0].t, gecmis[i].t) / topGun) * (w - 2 * p) : w / 2); // gerçek gün aralığı
   const etiketli = bedenTarihEtiketleri(gecmis.map((_, i) => x(i)));
   const capa = (i) => (gecmis.length < 2 ? 'middle' : i ? (i === gecmis.length - 1 ? 'end' : 'middle') : 'start');
-  const y = (idx) => p + 6 + ((n - 1 - idx) / Math.max(1, n - 1)) * (h - 2 * p - 18);
+  const y = (idx) => p + 6 + ((enCok - idx) / (enCok - enAz)) * (h - 2 * p - 18);
   const yol = gecmis.map((g, i) => `${i ? 'H' : 'M'}${x(i).toFixed(1)} ${i ? '' : y(g.i).toFixed(1)}${i ? `V${y(g.i).toFixed(1)}` : ''}`).join(' ');
   return `<div class="beden-gecmis">
     <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(marka)} üst bedeni: ${gecmis.map((g) => `${tarihYaz(g.t, true)} ${g.beden}`).join(', ')}">

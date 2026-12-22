@@ -111,18 +111,18 @@ export function saglikKarti() {
         const tB = tn ? tansiyonBolge(tn.buyuk, tn.kucuk) : 'aralik';
         const ul = (v.uyku || []).slice(-14);
         const uB = uy ? (uy.saat < 7 ? 'alt' : uy.saat > 9 ? 'ust' : 'aralik') : 'aralik';
-        const bugun = anahtar(), ah = adimHedefi(bugun, s), al = adimGunleri(bugun, 14, s).map((x) => x.adim || 0), ab = al.at(-1) || 0;
+        const bugun = anahtar(), ah = adimHedefi(bugun, s), adG = adimGunleri(bugun, 14, s), al = adG.map((x) => x.adim || 0), ab = al.at(-1) || 0;
         // Ö TUR 1 (bulgu 7): yalnız verisi olan kutular; boş olanlar tek "ekle" satırına iner (saglikSecAc)
         const kutular = [
           nb && durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
-            mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { tarihler: nl.map((x) => x.t), bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
           tn && durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE,
             durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
-            mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { tarihler: tl.map((x) => x.t), bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
           uy && durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy ? saatBirim(uy.saat) : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
-            mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { tarihler: ul.map((x) => x.t), bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
           al.some(Boolean) && durumKarti({ e: 'adim', ad: 'Adım', deger: sayi(ab), birim: 'adım', durum: ab >= ah.hedef ? 'Hedefte' : 'Hedefin altında', b: ab >= ah.hedef ? 'aralik' : 'ust',
-            mini: al.filter(Boolean).length >= 2 ? miniBolge(al, { bant: [ah.hedef, Math.max(ah.hedef * 1.3, ...al)], renk: '#2DB872', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: al.filter(Boolean).length >= 2 ? miniBolge(al.filter(Boolean), { tarihler: adG.filter((x) => x.adim).map((x) => x.t), bant: [ah.hedef, Math.max(ah.hedef * 1.3, ...al)], renk: '#2DB872', genislik: 128, yukseklik: 40 }) : '' }),
         ].filter(Boolean);
         const eksik = [!nb && 'nabız', !tn && 'tansiyon', !uy && 'uyku'].filter(Boolean);
         const eksikAd = eksik.join(', ').replace(/, ([^,]*)$/, ' ve $1').replace(/^./, (c) => c.toLocaleUpperCase('tr'));

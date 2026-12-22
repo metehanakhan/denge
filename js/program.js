@@ -359,7 +359,7 @@ function kiloKutusu(a) {
   const m = kiloMetinleri(ko), l = ko.noktalar;
   const kor = ko.koridor && new Map(ko.koridor.map((k) => [k.t, [k.alt, k.ust]])), kl = kor ? l.map((x) => kor.get(x.t)) : null;
   const grafik = ko.ilkHafta ? '<div class="ozet-kilo-noktalar" data-ozet-kilo-noktalar></div>'
-    : miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kl?.every(Boolean) ? kl : null, yAralik: ko.yAralik, bantRenk: 'var(--g-bant)', genislik: 120, yukseklik: 34, etiket: `Bu hafta: ${m.etiket}` });
+    : miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), koridor: kl?.every(Boolean) ? kl : null, yAralik: ko.yAralik, bantRenk: 'var(--g-bant)', genislik: 120, yukseklik: 34, etiket: `Bu hafta: ${m.etiket}` });
   return `<div class="ozet-kilo"><div class="ozet-kilo-bas"><span class="etiket">Kilo</span>${kiloCipi(m)}</div>
     <div class="deger">${m.deger} kg</div><div class="ozet-kilo-alt">${m.alt}</div>${grafik}</div>`;
 }

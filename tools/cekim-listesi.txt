@@ -1,2 +1,2 @@
-# Geçici: grafik turu, önceki durum
-node tools/kolaylik-hepsi.mjs once grafik
+# Geçici: grafik turu
+node tools/kolaylik-hepsi.mjs sonra grafik

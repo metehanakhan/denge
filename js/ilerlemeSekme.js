@@ -61,7 +61,7 @@ export function kiloOzetKarti(s = store.get(), bugun = anahtar()) {
   const mini = () => {
     // 119/ilerleme: küçük çizgide beklenen yol bandı yok (trend ve tartılar yeter; band büyük grafikte)
     const l = kOz.noktalar;
-    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), yAralik: kOz.yAralik, renk: 'var(--mezura-kenar)', bantRenk: 'var(--g-bant)', genislik: 140, yukseklik: 52, etiket: `Son 30 gün: ${km.etiket}` });
+    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), yAralik: kOz.yAralik, renk: 'var(--mezura-kenar)', bantRenk: 'var(--g-bant)', genislik: 140, yukseklik: 52, etiket: `Son 30 gün: ${km.etiket}` });
   };
   return `
     <section class="kart kilo-kart ozet-kilo${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-ozet">

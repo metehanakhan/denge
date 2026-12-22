@@ -56,7 +56,7 @@ function grafikOlc() {
   const l = [], gor = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   for (const s of document.querySelectorAll('svg.g-svg, svg.g-mini, .beden-gecmis svg, .bu-hafta .deger')) {
     if (!gor(s)) continue;
-    const kap = s.closest('.kart, .g-kart, .sayfa, .uclu-ist > div') || document.body, k = (s.closest('.uclu-ist > div') || kap).getBoundingClientRect(), b = s.getBoundingClientRect();
+    const kap = s.closest('.sayfa') || s.closest('.kart, .g-kart, .uclu-ist > div') || document.body, k = (s.closest('.uclu-ist > div') || kap).getBoundingClientRect(), b = s.getBoundingClientRect();
     const ad = (s.closest('[class*="data-"], [data-tur]')?.dataset.tur || s.closest('.sayfa')?.querySelector('h2')?.textContent || '') + '/' + (s.getAttribute('aria-label') || s.textContent || '').slice(0, 30);
     if (/NaN|undefined|Infinity/.test(s.outerHTML)) l.push(ad + ' NaN');
     if (b.right > k.right + 0.5 || b.left < k.left - 0.5) l.push(`${ad} çizim kutudan taşıyor ${Math.round(b.right - k.right)}`);
