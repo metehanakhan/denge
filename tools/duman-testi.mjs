@@ -467,7 +467,7 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
   const sonuc = await js(`
     const sabah = new Date(); sabah.setHours(0, 0, 0, 0);
     // Saatler şimdiye göre (gece yarısı da çalışsın): gelecek saatler grafikte gizlenir
-    const H = new Date().getHours(), saatler = [H - 2, H - 1, H].filter((h) => h >= 0), degerler = [1200, 2642, 3000].slice(-saatler.length);
+    const H = new Date().getHours(), saatler = [H - 2, H - 1, H].filter((h) => h >= 0), degerler = [[6842], [3842, 3000], [1200, 2642, 3000]][saatler.length - 1]; // toplam hep 6.842 (gece 00–02'de de)
     const saatlik = saatler.map((h, i) => { const d = new Date(sabah); d.setHours(h); return { startDate: d.toISOString(), value: degerler[i] }; });
     const Health = {
       getPluginVersion: async () => ({ version: '8.14.1' }),
