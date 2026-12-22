@@ -1,7 +1,8 @@
 // Tutarlılık kartı ve kayıt takvimi (ANA_PLAN §5 madde 4 ve 5, Ö-04): İlerleme > Özet.
-// Hesap js/calc.js'te (tutarlilik, kayitTakvimi); bu dosya yalnız çizer. Kartta tek cümle ve son 12 haftanın kareleri;
+// Hesap js/calc.js'te (tutarlilik, kayitTakvimi); bu dosya yalnız çizer. Kartta tek cümle ve beş haftalık takvim;
 // açıklama ve lejant karta dokununca açılan sayfada (kelime bütçesi). Dil: yazılan gün sayılır, boş gün anılmaz.
-// Karenin anlamı yalnız renkte değil biçimde: tam gün dolu kare, tek kayıt yarısı dolu, boş gün çerçeve; bugün halkalı.
+// Günün anlamı yalnız renkte değil biçimde: tam gün dolu daire, tek kayıt küçük nokta, boş gün
+// halka; bugün işaretli. Her sütun bir hafta.
 import { tutarlilik, kayitTakvimi, seriDurumu } from './calc.js';
 import { store, anahtar } from './store.js';
 import { sayfaAc, sayi } from './ui.js';
@@ -28,16 +29,20 @@ export function takvimOzeti(v) {
   return `Son ${v.hafta} haftanın kayıt takvimi: ${v.gun} günün ${sayiInde(v.yazilan)} kayıt var, ${sayi(v.tam)} gün tam yazıldı`;
 }
 
+// Kart: içinde bulunulan hafta ve önceki dört hafta gerçek bir takvim gibi (sütunlar gün, satırlar hafta). Tam gün dolu
+// daire, tek kayıt halka; günler birbirine bağlanmaz (kullanıcı, 22 Aralık: şeritsiz daha iyi). Dokununca 12 haftalık sayfa.
+export const KART_HAFTA = 5;
 export function tutarlilikKarti(s = store.get(), bugun = anahtar()) {
-  const v = kayitTakvimi(bugun, s);
+  const v = kayitTakvimi(bugun, s, KART_HAFTA), uzun = kayitTakvimi(bugun, s), tt = tutarlilik(bugun, s);
+  const hucre = v.gunler.map((g) => `<i class="kyt-${g.durum}${g.t === bugun ? ' kyt-simdi' : ''}" data-g="${+g.t.slice(8)}"></i>`).join('');
   return `
     <section class="kart genis tutarlilik-kart" data-tur="tutarlilik">
-      <div class="kart-bas"><h2>${tutarlilikCumlesi(tutarlilik(bugun, s))}</h2></div>
-      <button type="button" class="kyt-dugme" data-takvim-ac aria-label="${takvimOzeti(v)}. Ayrıntıyı aç"><span class="kyt-izgara" style="--hafta:${v.hafta}" aria-hidden="true">${izgara(v, bugun)}</span></button>
+      <div class="kart-bas"><h2>${tutarlilikCumlesi(tt)}</h2></div>
+      <button type="button" class="kyt-dugme" data-takvim-ac aria-label="${takvimOzeti(uzun)}. Ayrıntıyı aç"><span class="kyt-ay" aria-hidden="true">${GUN_ADI.map((g) => `<b data-g="${g.charAt(0)}"></b>`).join('')}${hucre}</span></button>
     </section>`;
 }
 
-// Sayfa: aynı kareler gün ve ay adlarıyla, lejant, tek açıklama ve sürüyorsa seri. Haftalık sayılar ekran okuyucu için liste.
+// Sayfa: aynı takvim gün ve ay adlarıyla, lejant, tek açıklama ve sürüyorsa seri. Haftalık sayılar ekran okuyucu için liste.
 export function takvimSayfasi(s = store.get(), bugun = anahtar()) {
   const v = kayitTakvimi(bugun, s);
   const haftalar = Array.from({ length: v.hafta }, (_, i) => v.gunler.slice(i * 7, i * 7 + 7));

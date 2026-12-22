@@ -15,7 +15,7 @@ import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import { icgoruKocKarti, ayrintiSoru } from './kocEkran.js';
 import { modDurumu } from './mod.js';
 import { bildirimDestegi } from './bildirim.js';
-import { simgeKutusu } from './simgeler.js';
+import { simgeKutusu, SIMGELER } from './simgeler.js';
 
 export const PROGRAM_GUN = PROGRAM.length;
 
@@ -478,10 +478,9 @@ export function gunSonuOnerisi(a, saat, gg, i) {
   if (g?.tamam || !gunToplam(a).kayit) return false;
   return !gg || i < 0 || gorevGrubu(gg.gorevler[i]) === 'gunSonu';
 }
-const gunSonuSatiri = (a, etiket) => `<section class="kart gorev-kart gorev-satir gun-sonu" data-gun-sonu-satir>
-    <span class="gs-simge">${simgeKutusu('ogun', 32)}</span>
-    <button class="esnek gs-metin" data-gunu-tamamla><span>Akşam</span><b>Günü tamamla: bugünün özeti</b></button>
-    ${etiket ? `<button class="rozet" data-program style="border:0">${etiket}</button>` : ''}
+const gunSonuSatiri = (a, kutular = '') => `<section class="kart gorev-kart gorev-satir gun-sonu" data-gun-sonu-satir>${kutular}
+    <div class="gk simdi" style="--gk:${SIMGELER.takvimOnay.r2}"><span class="gs-simge">${simgeKutusu('takvimOnay', 40)}</span>
+    <button class="esnek gs-metin" data-gunu-tamamla><span>Akşam</span><b>Günü tamamla: bugünün özeti</b></button><i class="gk-ok" aria-hidden="true">${ikon('sag', 'k')}</i></div>
   </section>`;
 
 // ---------- Uzun yokluktan dönüş (Sıra 9 / P1-8) ----------
@@ -602,16 +601,16 @@ export function programAc() {
     const a = bas ? gunEkle(bas, gunNo - 1) : null;
     return `<div class="liste-ogesi"${h === 'simdi' ? ' aria-current="date"' : ''}>
       <span class="gun-no ${h}">${h === 'bitti' ? ikon('tamam', 'k') : gunNo}</span>
-      <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
+      <span class="esnek"><b>${esc(g.baslik)}</b>${a ? ` <small>${tarihYaz(a, true)}</small>` : ''}<span>${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
   }).join('');
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Başlangıç programı',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-program',
     icerik: `
-      <p class="ikincil">${durum}${kayitModu(s.profil) ? ' Kilo vermeye yönelik görev yok.' : ''}</p>
+      <p class="py-durum">${durum}${kayitModu(s.profil) ? ' Kilo vermeye yönelik görev yok.' : ''}</p>
       <div class="py-serit" role="group" aria-label="Haftalar">${HAFTA_L.map((h) => {
         const l = hal.slice((h.no - 1) * 7, h.no * 7), biten = l.filter((x) => x === 'bitti').length;
-        return `<button class="py-hafta" data-yol-hafta="${h.no}" aria-pressed="${h.no === secili}" aria-label="${h.no}. hafta, ${esc(h.ad)}. ${esc(h.kisa)}${biten ? ` ${biten} gün tamam.` : ''}">
+        return `<button class="py-hafta" data-yol-hafta="${h.no}" aria-pressed="${h.no === secili}" style="--h1:${SIMGELER[h.simge]?.r1};--h2:${SIMGELER[h.simge]?.r2}" aria-label="${h.no}. hafta, ${esc(h.ad)}. ${esc(h.kisa)}${biten ? ` ${biten} gün tamam.` : ''}">
           <span class="py-ust">${simgeKutusu(h.simge, 36)}<span class="py-no">${h.no}. hafta</span></span>
           <b>${esc(yolAdi(h.ad))}</b><span class="py-cumle">${esc(h.kisa)}</span>
           <span class="py-noktalar" aria-hidden="true">${l.map((x) => `<i class="${x}"></i>`).join('')}</span></button>`;
@@ -678,7 +677,7 @@ export function gorevKarti(a) {
   };
   return `
     <section class="kart gorev-kart genis ${hepsi ? 'bitti' : ''}">
-      <div class="kart-bas">${ikon('yildiz')}<h2>Bugünün görevi</h2>
+      <div class="kart-bas">${simgeKutusu('yildiz', 32)}<h2>Bugünün görevi</h2>
         <button class="rozet sag" data-program style="border:0">${gg.rutin ? 'Rutin' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`}</button></div>
       ${gg.hafta && gg.haftaGunu === 1
         ? `<div class="hafta-tanitim"><p class="gorev-hafta">${esc(gg.hafta.ad)} başlıyor</p><p>${esc(gg.hafta.amac)}</p></div>`
@@ -744,46 +743,64 @@ export function siradakiGorev(gg, a, durumlar = gg.gorevler.map((g) => gorevTama
 
 // Bugün (R4): günün görevi tek satır, tek dokunuş. Sıradaki yapılmamış görev (P0-2: saate göre); metne dokun ilgili işi
 // aç; "Nasıl?" anlatımı; sağdaki daireye dokun işaretle. Hepsi bittiyse kısa kutlama satırı. Program ayrıntısı rozetten.
-// Sıra 4 / P0-3 (koordinatörün tasarım kararı): kart göstergenin hemen altında, ince tek satır: solda simge (görevin
-// konusu, ortak simgeKutusu), ortada görev, sağda işaret. Hepsi bitince kart 2 sn içinde kendiliğinden küçülür
-// (gorevKuculBaslat); azaltılmış harekette animasyon yok, küçük hâli doğrudan gelir.
+// 22 Aralık (kullanıcı: "baştan tasarla"): kart üç durak. Her görev bir kutu: biten yeşil ve tikli, sıradaki geniş ve
+// görevin renginde (simge, ad, işaret halkası), kalanlar dar ve sönük. Biten hep solda durur, gün ilerledikçe yeşil soldan
+// sağa büyür. İşaretlenince geniş kutu yeşile dönüp daralır, sıradaki açılır (yeni bitenin anı YENI_BITEN'de). Hepsi
+// bitince günün madalyası gelir (gunMadalyasi), 2 sn içinde kart kendiliğinden küçülür (gorevKuculBaslat). Azaltılmış harekette animasyon yok.
+const YENI_BITEN = new Map(); // gün → { bitenler: Set(görev kimliği), id, an }
+export const GOREV_ODUL_MS = 900;
+function yeniBiten(a, gg, durumlar, simdi) {
+  const simdiki = new Set(gg.gorevler.filter((_, i) => durumlar[i]).map((g) => g.id)), k = YENI_BITEN.get(a);
+  const id = k && [...simdiki].find((x) => !k.bitenler.has(x));
+  if (!k || id || simdiki.size !== k.bitenler.size) YENI_BITEN.set(a, { bitenler: simdiki, id: id || null, an: id ? simdi : 0 });
+  const y = YENI_BITEN.get(a);
+  return y.id && simdi - y.an < GOREV_ODUL_MS ? y.id : null;
+}
+// Dar kutu: biten (tik) ya da bekleyen (görevin simgesi). Bekleyene dokununca o görev açılır, bitene dokununca program.
+function gorevKutusu(gg, a, i, tamam, yeni) {
+  const g = gg.gorevler[i], ad = esc(gorevMetni(g, a));
+  if (tamam) return `<button type="button" class="gk tamam${yeni ? ' yeni' : ''}" data-program aria-label="${ad}: tamam"><span class="gk-tik" aria-hidden="true">${ikon('tamam')}</span></button>`;
+  return `<button type="button" class="gk bekler" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}${nasilGerekli(g, gg, a) ? ` data-gorev-nasil="${i}"` : ''} aria-label="Sonra: ${ad}">${simgeKutusu(gorevSimgesi(g), 32)}</button>`;
+}
 export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(), azHareket = azaltilmisHareket() } = {}) {
   const gg = gununGorevleri(a);
-  if (!gg) return gunSonuOnerisi(a, saat, null, -1) ? gunSonuSatiri(a, '') : '';
+  if (!gg) return gunSonuOnerisi(a, saat, null, -1) ? gunSonuSatiri(a) : '';
   const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
   const biten = durumlar.filter(Boolean).length, n = gg.gorevler.length;
   const i = siradakiGorev(gg, a, durumlar, saat);
-  const etiket = gg.rutin ? 'Günün görevi' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`;
   // Sıra 9 / P1-11: akşam, gün tamamlanmadıysa öne çıkan satır "Günü tamamla" önerisi (açık görev varsa önce o)
-  if (gunSonuOnerisi(a, saat, gg, i)) return gunSonuSatiri(a, etiket);
+  if (gunSonuOnerisi(a, saat, gg, i)) return gunSonuSatiri(a, gg.gorevler.map((_, x) => (durumlar[x] ? gorevKutusu(gg, a, x, true, false) : '')).join(''));
   if (i < 0) {
     const yarin = gununGorevleri(gunEkle(a, 1));
     // İlk bitti çiziminin anı gün başına tutulur: yeniden çizimde (su ekleme vb.) süre baştan başlamaz
     if (!BITTI_ANI.has(a)) BITTI_ANI.set(a, simdi);
     const kucuk = azHareket || simdi - BITTI_ANI.get(a) >= GOREV_KUCULME.bekle;
     return `<section class="kart gorev-kart gorev-satir bitti${kucuk ? ' kucuk' : ''}" ${kucuk ? '' : `data-kucul="${GOREV_KUCULME.bekle - (simdi - BITTI_ANI.get(a))}"`}>
-      <span class="gs-simge">${simgeKutusu('program', 32)}</span>
-      <div class="esnek"><b>${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></span></div>
-      <button class="rozet" data-program style="border:0">${etiket}</button>
-      <span class="gorev-isaret" aria-hidden="true">${ikon('tamam', 'k')}</span></section>`;
+      <button type="button" class="gb-dugme" data-program aria-label="${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}: programı aç"><span class="gs-simge">${gunMadalyasi(+a.slice(8), gg.gorevler.map(gorevSimgesi))}</span>
+      <span class="esnek"><b>${a === anahtar() ? 'Bugün tamam' : 'Gün tamam'}</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></span></span></button></section>`;
   }
   const g = gg.gorevler[i];
   // Sıra 9 / P1-6: gün tamamlandı, gün sonu görevi (hedef, şekerli içecek, çay şekeri) kaçtı: işaretlenemeyen görev yerine
   // suçlamayan tek satır
   if (gorevKacti(g, a, durumlar[i])) {
     const yarin = gununGorevleri(gunEkle(a, 1));
-    return `<section class="kart gorev-kart gorev-satir kacti" data-gorev-kacti>
-      <span class="gs-simge">${simgeKutusu('program', 32)}</span>
-      <div class="esnek"><b>Bugün olmadı, yarın yine</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span></span></div>
-      <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
+    return `<section class="kart gorev-kart gorev-satir kacti" data-gorev-kacti>${gg.gorevler.map((_, x) => (durumlar[x] ? gorevKutusu(gg, a, x, true, false) : '')).join('')}
+      <div class="gk simdi" style="--gk:${SIMGELER.gizlilik.r2}"><span class="gs-simge">${simgeKutusu('program', 40)}</span>
+      <button class="esnek gs-metin" data-program><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span><b>Bugün olmadı, yarın yine</b></button><i class="gk-ok" aria-hidden="true">${ikon('sag', 'k')}</i></div></section>`;
   }
   // 119/bugun: ayrı "Nasıl?" düğmesi yok. Anlatımı (ya da günün notu) henüz görülmemiş görevde metne ilk dokunuş
   // anlatımı açar; anlatımın son düğmesi ("Hadi başla") görevi başlatır. Görüldükten sonra metin doğrudan işi açar.
   const nasil = nasilGerekli(g, gg, a);
-  return `<section class="kart gorev-kart gorev-satir">
-    <span class="gs-simge">${simgeKutusu(gorevSimgesi(g), 32)}</span>
-    <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}${nasil ? ` data-gorev-nasil="${i}"` : ''}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
-    <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
+  const yeni = yeniBiten(a, gg, durumlar, simdi), sira = gorevSirasi(gg.gorevler, { saat, bugun: a === anahtar() });
+  const simge = gorevSimgesi(g);
+  return `<section class="kart gorev-kart gorev-satir${yeni && !azHareket ? ' odul' : ''}">
+    ${sira.filter((x) => durumlar[x]).sort((x, y) => (gg.gorevler[x].id === yeni) - (gg.gorevler[y].id === yeni)).map((x) => gorevKutusu(gg, a, x, true, gg.gorevler[x].id === yeni)).join('')}
+    <div class="gk simdi" style="--gk:${SIMGELER[simge]?.r2 || 'var(--mercan)'}">
+      <span class="gs-simge">${simgeKutusu(simge, 40)}</span>
+      <button class="esnek gs-metin" ${g.eylem ? `data-gorev-eylem="${i}"` : 'data-program'}${nasil ? ` data-gorev-nasil="${i}"` : ''}><span>${gorevUstSatiri(biten, n)}</span><b>${esc(gorevMetni(g, a))}</b></button>
+      <button class="gorev-isaret" data-gorev="${i}" aria-pressed="false" aria-label="${esc(gorevMetni(g, a))}: tamamlandı olarak işaretle">${ikon('tamam', 'k')}</button>
+    </div>
+    ${sira.filter((x) => !durumlar[x] && x !== i).map((x) => gorevKutusu(gg, a, x, false)).join('')}
   </section>`;
 }
 
@@ -796,6 +813,23 @@ const GOREV_SIMGE = {
 export function gorevSimgesi(g) {
   const tur = (x) => (x?.startsWith('kart:') ? 'kartlar' : x?.startsWith('tanis:') ? 'yardim' : GOREV_SIMGE[x]);
   return tur(g?.eylem) || tur(g?.kontrol) || 'program';
+}
+
+// Günün madalyası (22 Aralık, kullanıcı: "hepsi bitince"yi baştan): altın tırtıklı kenar, lacivert mine, ortada ayın günü;
+// halka o gün biten görev sayısı kadar parçadır ve her parça görevin rengindedir. Her gün ve her görev dizisi başka madalya.
+const ZIRH = Array.from({ length: 44 }, (_, i) => { const a = (i * Math.PI) / 22 - Math.PI / 2, r = i % 2 ? 52 : 57; return `${i ? 'L' : 'M'}${(60 + r * Math.cos(a)).toFixed(1)} ${(60 + r * Math.sin(a)).toFixed(1)}`; }).join('') + 'Z';
+let madalyaNo = 0;
+export function gunMadalyasi(gun, simgeler) {
+  const id = `gm${++madalyaNo}`, n = Math.max(1, simgeler.length), pay = n > 1 ? 14 : 0.1, dilim = 360 / n;
+  const nokta = (d) => [60 + 33 * Math.cos((d * Math.PI) / 180), 60 + 33 * Math.sin((d * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
+  const halka = simgeler.map((ad, i) => { const b = -90 + i * dilim + pay / 2, s = b + dilim - pay; return `<path class="gm-dilim" style="--i:${i}" pathLength="1" d="M${nokta(b)}A33 33 0 ${dilim - pay > 180 ? 1 : 0} 1 ${nokta(s)}" stroke="${SIMGELER[ad]?.r1 || '#FFD978'}"/>`; }).join('');
+  return `<svg class="gun-madalya" viewBox="0 0 120 120" aria-hidden="true"><defs>
+    <linearGradient id="${id}a" x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".32" stop-color="#F6BE3A"/><stop offset=".62" stop-color="#C87E0C"/><stop offset="1" stop-color="#FFDF7E"/></linearGradient>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9640A"/><stop offset="1" stop-color="#FFE9A0"/></linearGradient>
+    <radialGradient id="${id}c" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#2F4A9E"/><stop offset=".6" stop-color="#1A2A66"/><stop offset="1" stop-color="#0D153B"/></radialGradient></defs>
+    <path d="${ZIRH}" fill="url(#${id}a)" stroke="#8F560A" stroke-width=".8" stroke-linejoin="round"/>
+    <circle cx="60" cy="60" r="47" fill="url(#${id}b)"/><circle cx="60" cy="60" r="44" fill="url(#${id}a)"/><circle cx="60" cy="60" r="41" fill="url(#${id}c)"/>
+    ${halka}<text x="60" y="71" text-anchor="middle">${gun}</text></svg>`;
 }
 
 // Tamamlanınca küçülme: 1,2 sn tam hâl ("tamam" okunur), sonra .kucuk (geçiş 0,45 sn) → 2 sn içinde biter.
@@ -812,7 +846,7 @@ export function gorevKuculBaslat(kok) {
 // Denetim 8 / C10: görev kartının üst satırı her profilde tek biçim (program haftası, rutin ve tanışma sorusu dahil).
 // Sıra 3 / P0-2: sayaç biten görev sayısı ("1/3 tamam"). Eskiden sıradaki görevin numarasıydı; son açık görev listenin
 // başındayken "4/4" yazıyordu.
-export const gorevUstSatiri = (biten, n) => `Bugünün görevi · ${biten}/${n} tamam`;
+export const gorevUstSatiri = (biten, n) => `Bugünün görevi <i>${biten}/${n} tamam</i>`;
 
 // 119/bugun: görevin anlatımı ("Nasıl?") ve günün notu ("Bugünün amacı") ilk dokunuşta bir kez açılır. Anlatım görev
 // başına bir kez (program.nasilGoruldu[id]), gün notu o gün bir kez (program.nasilGoruldu['not:' + tarih]).

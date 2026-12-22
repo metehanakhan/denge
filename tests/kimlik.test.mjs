@@ -19,7 +19,7 @@ test('tasarım: Gece ve Gün metin/zemin çiftleri AA (grafik öğe 3:1)', () =>
   assert.deepEqual(kotu.map((r) => `${r.tema} --${r.on}/--${r.arka} ${r.oran.toFixed(2)} < ${r.gerek}`), []);
 });
 
-test('tasarım: Onest gövde, Unbounded 600 yalnız karşılama; Archivo kalktı; yerelde, önbellekte, lisanslı', () => {
+test('tasarım: Onest gövde, Unbounded 600 yalnız karşılama ve sahnenin büyük sayısı; Archivo kalktı; yerelde, önbellekte, lisanslı', () => {
   const dosyalar = ['onest-latin.woff2', 'onest-latin-ext.woff2', 'unbounded-600-latin.woff2', 'unbounded-600-latin-ext.woff2'];
   for (const f of dosyalar) assert.ok(statSync(join(KOK, 'fonts', f)).size > 1000, f);
   for (const f of ['ONEST-OFL.txt', 'UNBOUNDED-OFL.txt']) assert.ok(existsSync(join(KOK, 'fonts', f)), f);
@@ -33,9 +33,9 @@ test('tasarım: Onest gövde, Unbounded 600 yalnız karşılama; Archivo kalktı
   assert.match(lis, /Unbounded[\s\S]*SIL Open Font License/);
   const toplam = dosyalar.reduce((t, f) => t + statSync(join(KOK, 'fonts', f)).size, 0);
   assert.ok(toplam <= 80 * 1024, `yazı tipleri ${Math.round(toplam / 1024)} KB > 80 KB (Archivo 172 KB'tı)`);
-  // Unbounded yalnız karşılama sınıfında
+  // Unbounded yalnız karşılamada ve "Ufuk" dilinde ekranın tek büyük sayısında (docs/tasarim/UFUK.md)
   const kullanan = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').filter((k) => /Unbounded/.test(k.split('{')[1] || '')).map((k) => k.split('{')[0].trim()).filter((x) => x !== '@font-face');
-  assert.ok(kullanan.length && kullanan.every((s) => /karsilama/.test(s)), 'Unbounded yalnız .karsilama: ' + kullanan.join(' | '));
+  assert.ok(kullanan.length && kullanan.every((s) => /karsilama|\.gok|\.bh-soz|\.gun-madalya|\.gorev-satir\.bitti/.test(s)), 'Unbounded yalnız karşılama ve sahne sayısı: ' + kullanan.join(' | '));
 });
 
 // Kullanıcı metinleri: düğme/bağlantı oku ve emoji yok (JS içindeki dizgeler; yorumlar hariç)

@@ -83,7 +83,7 @@ test('kart: bir cümle, dokununca sayfa; anlam renkten bağımsız (biçim sın�
   const h = T.tutarlilikKarti(store.get(), B);
   assert.match(h, /<h2>Son 28 günün 21'inde yazdın<\/h2>/);
   assert.match(h, /data-takvim-ac aria-label="Son 12 haftanın kayıt takvimi: 41 günün 21'inde kayıt var, 21 gün tam yazıldı\. Ayrıntıyı aç"/);
-  assert.equal((h.match(/<i class="kyt-/g) || []).length, 84);
+  assert.equal((h.match(/<i class="kyt-/g) || []).length, 35, 'kartta 5 haftalık takvim; 12 haftanın tamamı sayfada');
   const sayfa = T.takvimSayfasi(store.get(), B);
   for (const x of ['Gün tam yazıldı', 'Kayıt var', 'Kayıt yok', 'Pzt', 'Paz']) assert.ok(sayfa.includes(x), x);
   assert.match(sayfa, /<li>7 Aralık haftası: 3 gün<\/li>/);

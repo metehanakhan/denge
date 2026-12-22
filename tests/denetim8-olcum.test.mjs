@@ -58,8 +58,8 @@ const parcalar = (yol) => {
   const n = [...yol.matchAll(/[ML]([\d.-]+),([\d.-]+)/g)].map((m) => ({ x: +m[1], y: +m[2] }));
   return n.slice(1).map((p, i) => [n[i], p]);
 };
-// Kart içi genişlikler: 360, 390 ve 412 px telefonda manken sahnesi
-const GENISLIK = [296, 326, 348];
+// Sahne ekranın eninde (Ufuk, 22 Aralık): 360, 390 ve 412 px telefon
+const GENISLIK = [360, 390, 412];
 function etiketYollari(cins, p, kare, tum, W) {
   const kam = veri.kamera[cins], liste = kalcaDuzelt(veri.varyantlar[cins]);
   const { imgW, imgH, ox, oy, H } = sahneOlcusu(kam, W);

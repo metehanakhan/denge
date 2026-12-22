@@ -88,11 +88,14 @@ export function kalcaDuzelt(liste) {
   return sonuc;
 }
 
-// Manken sahnesinin ölçüsü (W: kart içi genişlik, css px): görüntü kutusu ortada, etiket sütunları iki yanda.
-export const ETIKET_SUTUN = 70;
-export const ETIKET_ARA = 46;
+// Manken sahnesinin ölçüsü (W: sahnenin genişliği, css px; telefonda ekranın eni): görüntü kutusu ortada, etiket sütunları iki yanda.
+// Ufuk (22 Aralık): etiket 44 px yüksek hap, yazısı içine sığar (en uzun: "118,5 cm"), ekran kenarından ETIKET_PAY içeride.
+export const ETIKET_SUTUN = 88;
+export const ETIKET_ARA = 50;
+export const ETIKET_BOY = 44;
+export const ETIKET_PAY = 6;
 export function sahneOlcusu(kam, W) {
-  const imgW = Math.min(W - 2 * 30, 440);
+  const imgW = Math.min(W - 2 * 46, 440); // kollar etiket sütunlarının arasında kalır
   const imgH = imgW * kam.boy / kam.en;
   // Dikey boşluk kırpılır: başın üstü ile zemin arası + pay (kadraj kolların genişliğine göre seçildiği için üstte boşluk kalır)
   const boyCm = (kam.merkez[2] / 0.505) * 100;
@@ -103,7 +106,7 @@ export function sahneOlcusu(kam, W) {
   const H = Math.round((zeminY - tepeY) * imgH + 40);
   return { imgW, imgH, ox, oy, H, zKonum };
 }
-// Etiketlerin dikey yerleşimi (çakışmasız): istenen y = halkanın ucu; aralık ≥ ETIKET_ARA (etiket 30 + 16 boşluk).
+// Etiketlerin dikey yerleşimi (çakışmasız): istenen y = halkanın ucu; aralık ≥ ETIKET_ARA (etiket 44 + 6 boşluk).
 // Dönüş: [etiket, sira, uc] (sira: dirsekli çizginin sütundaki sırası; uc: halkanın ucundan dikey parçaya pay; ikisi de
 // etiketCizgisi'ne verilir). kenar ve sol verilmezse kesişme denetlenmez.
 // Denetim 8 / C21 (K3): çizgiler kesişmez ve üst üste binmez (parcaCakisir). Çakışma olursa sırasıyla: (1) üstteki
@@ -115,13 +118,13 @@ export function etiketYerlesimi(l, H, { ara = ETIKET_ARA, kenar = null, sol = tr
   l.sort((a, c) => a.ankor.y - c.ankor.y);
   let onceki = -Infinity;
   for (const e of l) { e.y = Math.max(e.ankor.y, onceki + ara); onceki = e.y; }
-  let sonraki = H - 18;
+  let sonraki = H - ETIKET_BOY / 2 - 2;
   for (let i = l.length - 1; i >= 0; i--) { l[i].y = Math.min(l[i].y, sonraki); sonraki = l[i].y - ara; }
   // Dirsek sırası etiket yuvasının sırasıyla (yukarıdan aşağı): üstteki yuvanın dikey parçası dışta kalır
   const siralar = () => { let n = 0; const s = new Map([...l].sort((a, c) => a.y - c.y).map((e) => [e, Math.abs(e.y - e.ankor.y) < 1 ? 0 : n++])); return l.map((e) => [e, s.get(e)]); };
   if (kenar == null) return siralar().map(([e, sira]) => [e, sira, 6]);
   const ilk = l.map((e) => e.y);
-  const UST = 17;
+  const UST = ETIKET_BOY / 2;
   // i. etiketi en çok hedef y'ye çeker, üstündekileri aralığı koruyarak iter; tepeye sığmazsa değişmez
   const yukari = (i, hedef) => {
     const y = l.map((e) => e.y);
@@ -450,10 +453,10 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge, onSec = null }) 
       <span class="m3-rozet" data-m3-rozet hidden></span>
       ${ipucu ? `<span class="m3-ipucu m3-dondur" data-m3-ipucu aria-hidden="true">${DONDUR_SVG}</span>` : ''}
     </div>
-    ${onSec ? '<div class="m3-detay" data-m3-detay aria-live="polite"></div>' : ''}
     ${hareketYok ? `<div class="bolumlu m3-acilar" role="group" aria-label="Görünüm">
       <button class="cip" data-m3-aci="0">Ön</button><button class="cip" data-m3-aci="3">Yan</button><button class="cip" data-m3-aci="6">Arka</button></div>` : ''}
-    ${duraklar.length > 1 ? `<div class="bolumlu m3-zaman" role="group" aria-label="Mankeni hangi günde göster">${duraklar.map((i) => `<button type="button" class="cip" data-m3-durak="${i}" aria-pressed="${i === hal.zaman}"><span>${durakAd(i)}</span><b>${durakKg(i)}</b></button>`).join('')}</div>` : ''}`;
+    ${duraklar.length > 1 ? `<div class="bolumlu m3-zaman" role="group" aria-label="Mankeni hangi günde göster">${duraklar.map((i) => `<button type="button" class="cip" data-m3-durak="${i}" aria-pressed="${i === hal.zaman}"><span>${durakAd(i)}</span><b>${durakKg(i)}</b></button>`).join('')}</div>` : ''}
+    ${onSec ? '<div class="m3-detay" data-m3-detay aria-live="polite"></div>' : ''}`;
 
   const sahne = el.querySelector('[data-m3-sahne]');
   const katman = [...el.querySelectorAll('.m3-katman')];
@@ -519,20 +522,23 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge, onSec = null }) 
     }
     const { sol: yerSol, sag: yerSag } = etiketDuzeni(halka, { H, W, sutun: SUTUN, merkez });
     const etiketCiz = (e, sol, sira, uc, dikey) => {
-      const x = sol ? 2 : W - 2;
+      const x = sol ? ETIKET_PAY + 9 : W - ETIKET_PAY - 9;
       const kenar = sol ? SUTUN : W - SUTUN;
-      const deger = e.deger != null ? `${e.tahmini ? '≈ ' + Math.round(e.deger) : fmt(e.deger)} cm` : 'Ekle';
+      const deger = e.deger != null ? `${e.tahmini ? '≈ ' + Math.round(e.deger) : fmt(e.deger)}<tspan class="br" dx="3">cm</tspan>` : 'Ekle';
       // Değer ve ilk ölçüden fark aynı etikette: ad satırında küçük ve renkli (azalma yeşil, artış nötr)
       const farkS = e.f != null && Math.abs(e.f) >= 0.1 ? `<tspan class="fark ${e.f < 0 ? 'iyi' : 'artti'}" dx="5">${farkYaz(e.f)}</tspan>` : '';
       const cz = etiketCizgisi(e.ankor, e.y, kenar, sol, sira, uc, dikey);
       return `<g class="m3-etiket${e.deger == null ? ' bos' : ''}${e.b === hal.secili ? ' secili' : ''}" data-bolge="${e.b}" role="button" tabindex="0" aria-label="${adlar[e.b]}: ${e.deger != null ? fmt(e.deger) + ' santimetre' + (e.f != null && Math.abs(e.f) >= 0.1 ? `, ilk ölçüden ${farkYaz(e.f)}` : '') : 'ölçü yok, eklemek için dokun'}">
         <path class="cizgi-alt" d="${cz}"/><path class="cizgi" d="${cz}"/>
         <circle class="uc" cx="${e.ankor.x.toFixed(1)}" cy="${e.ankor.y.toFixed(1)}" r="2.5"/>
-        <rect class="zemin" x="${sol ? 0 : W - SUTUN}" y="${(e.y - 17).toFixed(1)}" width="${SUTUN}" height="34" rx="9"/>
-        <text x="${x + (sol ? 6 : -6)}" y="${(e.y - 3).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="ad">${adlar[e.b]}${farkS}</text>
-        <text x="${x + (sol ? 6 : -6)}" y="${(e.y + 12).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="deger">${deger}</text></g>`;
+        <rect class="zemin" x="${sol ? ETIKET_PAY : W - SUTUN}" y="${(e.y - ETIKET_BOY / 2).toFixed(1)}" width="${SUTUN - ETIKET_PAY}" height="${ETIKET_BOY}" rx="15"/>
+        <text x="${x}" y="${(e.y - 5).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="ad">${adlar[e.b]}${farkS}</text>
+        <text x="${x}" y="${(e.y + 13.5).toFixed(1)}" text-anchor="${sol ? 'start' : 'end'}" class="deger">${deger}</text></g>`;
     };
     svg.innerHTML = `<g data-siluet></g>${satirlar.join('')}${yerSol.map(([e, i, uc, d]) => etiketCiz(e, true, i, uc, d)).join('')}${yerSag.map(([e, i, uc, d]) => etiketCiz(e, false, i, uc, d)).join('')}`;
+    // Yazı haptan taşmaz: beklenenden uzun ad ya da fark (ör. "Kalça −12,5") hapın iç genişliğine sıkışır
+    const enCok = SUTUN - ETIKET_PAY - 16;
+    for (const t of svg.querySelectorAll('.m3-etiket text')) if (t.getComputedTextLength() > enCok) { t.setAttribute('textLength', enCok); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   }
 
   async function ciz({ zorla = false } = {}) {

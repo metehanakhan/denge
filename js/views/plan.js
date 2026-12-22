@@ -71,10 +71,10 @@ function gorunurBolumler(s = store.get()) {
 // ---------- Plan yokken ----------
 function bosAc() {
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Planım', sinif: 'tam-boy pl-sayfa',
+    baslik: 'Planım', sinif: 'tam-boy pl-sayfa as as-plan',
     icerik: `<div class="pl-govde">
-      <section class="kart pl-karsilama">
-        <div class="pl-karsilama-simge">${simgeKutusu('takvimOnay', 56)}</div>
+      <section class="pl-karsilama pl-gun">
+        <div class="pl-yay" aria-hidden="true">${['kilo', 'su', 'adim', 'ilac', 'oruc'].map((x) => simgeKutusu(x, 52)).join('')}<img src="img/tarif/k/ton-salata.webp" alt=""></div>
         <h3>Günün bir planı olsun</h3>
         <p>Ne yapacağın, ne yiyeceğin tek yerde.</p>
       </section>

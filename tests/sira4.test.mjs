@@ -74,17 +74,24 @@ for (const ad of ['yeni', 'demo']) {
   });
 }
 
-test('P0-3: ince tek satır: solda simge, ortada görev (sayaç Sıra 3 biçimi), sağda işaret; Nasıl? korunur', async () => {
+test('22 Aralık, üç durak: biten yeşil kutu, sıradaki geniş kutu (simge, görev, işaret), kalanlar dar; Nasıl? korunur', async () => {
   await profil('demo');
   const h = pr.gorevSatiri(anahtar(), 13);
   const s = h.indexOf('gs-simge'), m = h.indexOf('gs-metin'), n = h.indexOf('data-gorev-nasil'), i = h.indexOf('class="gorev-isaret"');
   assert.ok(s > -1 && s < m && m < i, 'simge → görev → işaret');
   if (n > -1) assert.ok(m < n && n < i, 'Nasıl? görev ile işaret arasında');
-  assert.match(h, /class="esnek gs-metin"[^>]*><span>Bugünün görevi · \d\/\d tamam<\/span><b>[^<]+<\/b>/);
+  assert.match(h, /class="esnek gs-metin"[^>]*><span>Bugünün görevi <i>\d\/\d tamam<\/i><\/span><b>[^<]+<\/b>/);
   assert.match(h, /class="simge-kutu /, 'ortak simge kutusu');
+  // Her görevin bir kutusu var: biten + sıradaki + bekleyen; biten kutu sıradakinin solunda
+  const gg = pr.gununGorevleri(anahtar()), say = (r) => (h.match(r) || []).length;
+  assert.equal(say(/class="gk /g), gg.gorevler.length);
+  assert.equal(say(/class="gk simdi"/g), 1);
+  assert.equal(say(/class="gk tamam/g), gg.gorevler.filter((g) => pr.gorevTamam(g, anahtar())).length);
+  assert.ok(h.lastIndexOf('gk tamam') < h.indexOf('gk simdi'), 'yeşil soldan büyür');
+  assert.match(h, /class="gk bekler"[^>]* aria-label="Sonra: [^"]+"/, 'bekleyen görev ekran okuyucuda adıyla');
   // Simge yalnız görünüm: metin sayısı değişmez (K8): yazı = sayaç + görev (+ Nasıl?)
   const yazi = h.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.match(yazi, /^Bugünün görevi · \d\/\d tamam [^·]+$/);
+  assert.match(yazi, /^Bugünün görevi \d\/\d tamam [^·]+$/);
 });
 
 test('P0-3: görev simgesi türden (eylem önce, sonra kontrol), bilinmeyende program', () => {

@@ -173,7 +173,7 @@ test('İnceleme 1/8: "Beklenenden hızlı" hızlı kayıp uyarısı yoksa nötr 
   const il = readFileSync(new URL('../js/views/ilerleme.js', import.meta.url), 'utf8');
   assert.match(il, /const hizliUyari = kDurum\?\.\[1\] === 'alt' && !!hizliKayip\(bugun, s\);/);
   assert.match(il, /kDurum\?\.\[1\] === 'alt' && !hizliUyari \? 'metin'/);
-  assert.match(il, /durumRenk: kDurumRenk/);
+  assert.match(il, /class="g-durum" style="color:\$\{durumYaziRengi\(kDurumRenk\)\}"/);
   assert.match(il, /hizliNot \? '<a class="g-koc-bag" href="#\/bugun">Koçunun notunu oku<\/a>'/, 'uyarı varsa koç kartına bağlantı');
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
   assert.match(css, /:root \{\n  --g-aralik: #2DB872; --g-ust: #DB8018; --g-ust-yazi: #DB8018;/);

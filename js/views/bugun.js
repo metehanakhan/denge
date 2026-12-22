@@ -16,7 +16,7 @@ import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, 
 import { hcDestek, adimBosNotu, hcAdimKullan } from '../saglikbag.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisSecenek, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
-import { turKontrol, makroEtiket } from '../tur.js';
+import { karsilamaKontrol, makroEtiket } from '../tur.js';
 import { rozetKutla } from '../rozet.js';
 import { sablonlar, kalemleriEkle, ozetle, sonOgunler, kisaOzet } from '../store.js';
 import { gunEkle, gun as gunAl, uid } from '../store.js';
@@ -106,12 +106,12 @@ function adimKutusu(tarih = anahtar()) {
     <div class="kutu-alt">${alt}</div>
   </section>`;
 }
-// Son 7 günün adımı (bugün en sağda, dolu renk): küçük çubuklar, hedef çizgisi kesikli. Çubuk boyu hedefin en çok
-// 1,25 katına kırpılır (tek uzun gün ölçeği ezmesin). Kayıt yoksa ince taban izi kalır.
+// Son 7 günün adımı (bugün en sağda, dolu renk): küçük çubuklar, hedef çizgisi kesikli. Ölçek en yüksek günle hedefin büyüğüne kadardır, en çok
+// hedefin 1,25 katı (tek uzun gün ölçeği ezmesin). Kayıt yoksa ince taban izi kalır.
 function adimSeridi(tarih, hedef) {
   const s = store.get();
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(tarih, i - 6));
-  const tavan = hedef * 1.25, yuzde = (x) => Math.round((x / tavan) * 100);
+  const tavan = Math.max(hedef, Math.min(hedef * 1.25, Math.max(...gunler.map((t) => s.gunler?.[t]?.adim || 0)))), yuzde = (x) => Math.round((x / tavan) * 100);
   const cubuk = gunler.map((t, i) => {
     const a = s.gunler?.[t]?.adim || 0;
     return `<i class="${i === 6 ? 'bugun' : ''}${a >= hedef ? ' tamam' : ''}" style="--h:${a ? Math.max(12, yuzde(Math.min(a, tavan))) : 0}%"></i>`;
@@ -145,7 +145,7 @@ function doktorKartiDoldur(kok, p) {
 export const adimYuzdesi = (adim, hedef) => `%${hedef > 0 ? Math.round((adim / hedef) * 100) : 0}`;
 
 // Kutu başlığı simgesi (R9b; Denetim 8 / C2, K3): iki temada ortak simge kutusu (Protein ve Kilo kartlarıyla aynı kalıp)
-const kutuSimgesi = (ad) => simgeKutusu(ad, 28);
+const kutuSimgesi = (ad) => simgeKutusu(ad, 32);
 
 // Kalori göstergesi (Denetim 8 / C1: iki temada da aynı bileşen; Gün'de beyaz kart, yay turuncu): 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
 // 119/bugun: yayın içinde 25 çentiklik kadran (her biri ölçeğin %4'ü, beşte bir uzun); dolu kısmın çentikleri yanar.
@@ -286,7 +286,7 @@ export function render(kok) {
     `;
   const proteinKart = `
     <section class="kart protein-kart">
-      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Protein nereden alırım?" aria-label="Protein. Asistana sor: Protein nereden alırım?">${simgeKutusu('protein', 28)}Protein</button></h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
+      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Protein nereden alırım?" aria-label="Protein. Asistana sor: Protein nereden alırım?">${simgeKutusu('protein', 32)}Protein</button></h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
       ${pl.proteinArtacak ? `<p class="ikincil kucuk pk-kademe">Hedef ${pl.proteinArtacak}. haftadan sonra artacak</p>` : ''}
       <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
@@ -321,7 +321,7 @@ export function render(kok) {
   // 119/bugun: Adım kutusuyla aynı iskelet (başlık ve yüzde halkası, değer, şerit, alt satır). "Ayarla" yazısı yerine
   // alt satırda ayar simgesi (erişilebilir adı aynı)
   const suKart = `
-    <section class="kutu kutu-su su-kart">
+    <section class="kutu kutu-su su-kart" style="--dol:${suHedef > 0 ? Math.round(Math.min(1, t.su / suHedef) * 100) : 0}%">
       <div class="kutu-bas">${kutuSimgesi('su')}<span>Su</span>${halkaSvg(suHedef > 0 ? t.su / suHedef : 0, { r: 20, k: 4, yazi: `%${suHedef > 0 ? Math.round((t.su / suHedef) * 100) : 0}` })}</div>
       <div class="kutu-deger">${ondalik(t.su / 1000)}<span class="birim">/ ${ondalik(suHedef / 1000)} L</span></div>
       <div class="bardaklar">${bardaklar}</div>
@@ -361,11 +361,11 @@ export function render(kok) {
   const panik = sicrama > 0.8 ? sicrama : 0;
   const kiloMini = () => {
     const l = kOz.noktalar, kor = kOz.koridor && new Map(kOz.koridor.map((k) => [k.t, [k.alt, k.ust]]));
-    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
+    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 190, yukseklik: 78, etiket: `Son 30 gün: ${km.etiket}` });
   };
   const kiloKart = `
     <section class="kart kilo-kart${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-kutu">
-      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Kilom nasıl gidiyor?" aria-label="Kilo. Asistana sor: Kilom nasıl gidiyor?">${simgeKutusu('kilo', 28)}Kilo</button></h2><a class="ikon-dugme bas-git" href="#/ilerleme" aria-label="Kilo grafiği">${ikon('sag', 'k')}</a></div>
+      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Kilom nasıl gidiyor?" aria-label="Kilo. Asistana sor: Kilom nasıl gidiyor?">${simgeKutusu('kilo', 32)}Kilo</button></h2><a class="ikon-dugme bas-git" href="#/ilerleme" aria-label="Kilo grafiği">${ikon('sag', 'k')}</a></div>
       ${kOz ? `
         <div class="kilo-ana">
           <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>
@@ -385,7 +385,7 @@ export function render(kok) {
   const teklif = bugunMu && sd.donus ? donusTeklifi(sd.donus, tarih) : null;
   const donusKart = bugunMu && sd.donus && p.donusGoruldu !== sd.donus.sonKayit ? `
     <section class="kart donus-kart">
-      <div class="kart-bas">${ikon('yaprak')}<h2>Tekrar hoş geldin</h2><button class="ikon-dugme sag" data-donus-kapat="${sd.donus.sonKayit}" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
+      <div class="kart-bas">${simgeKutusu('yaprak', 32)}<h2>Tekrar hoş geldin</h2><button class="ikon-dugme sag" data-donus-kapat="${sd.donus.sonKayit}" aria-label="Kapat">${ikon('kapat', 'k')}</button></div>
       <p>Önceki ${sd.donus.oncekiSeri} günlük emeğin duruyor. Bugün tek bir şey yaz, seri yeniden başlar.</p>
       ${teklif ? `<p class="ikincil kucuk donus-teklif">Program sen yokken ${teklif.simdi}. güne geldi.</p>
       <button class="dugme ikincil-d tam donus-devam" data-donus-devam="${teklif.kaydir}">${teklif.devam}. günden devam et</button>` : ''}
@@ -409,7 +409,7 @@ export function render(kok) {
   const unutulan = bugunMu && !sd.donus && p.baslangicTarih && p.baslangicTarih <= dun && !gunToplam(dun).kayit && !dunVeri?.bosBirak;
   const unutulanKart = unutulan ? `
     <section class="kart genis unutulan-kart">
-      <div class="kart-bas">${ikon('saat')}<h2>Dünü hatırlıyor musun?</h2></div>
+      <div class="kart-bas">${simgeKutusu('takvimOnay', 32)}<h2>Dünü hatırlıyor musun?</h2></div>
       <p class="ikincil">Tahmin bile boş günden iyidir.</p>
       <div class="secenekler" style="margin-top:var(--b-3)">
         ${sablonlar().length ? `<button class="secenek" data-dun="sablon">${ikon('yildiz')}<div><b>Şablonlardan doldur</b><span>${sablonlar().length} şablonun var</span></div></button>` : ''}
@@ -498,7 +498,7 @@ export function render(kok) {
     sayac: () => document.querySelector('[data-tur="sayac"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
   };
   kutlamaKontrol(tarih);
-  if (bugunMu) { turKontrol('bugun', { ogrenme: yalnizOgrenme }); rozetKutla(); }
+  if (bugunMu) { karsilamaKontrol(); rozetKutla(); }
 
   kok.onclick = (e) => {
     // Sıra 16 / K8: kısa koç kartına dokununca tam hâli aynı yerde açılır (× kendi işini yapar)

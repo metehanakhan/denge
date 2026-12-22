@@ -209,7 +209,7 @@ test('C24 (Ö TUR 1): ana gösterge bel / boy; Ayrıntı içinde tek yağ oranı
     const r = await js(`const k = document.querySelector('[data-tur="kompozisyon"]'); const { yagDurumu, sonOlcumler, belBoy } = await import('/js/calc.js'); const { store } = await import('/js/store.js');
       const p = store.get().profil, son = sonOlcumler().son; const yd = yagDurumu(p, son);
       const kapali = k.innerText; k.querySelector('.vk-ayrinti').open = true; await new Promise((r) => setTimeout(r, 50));
-      return { kapali, acik: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, bb: belBoy(son.bel, p.boy).v, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru').length, ustAsistan: k.querySelectorAll('.kart-bas [data-mebran-sor]').length, rozet: !!k.querySelector('.rozet') };`);
+      return { kapali, acik: k.innerText, buyuk: k.querySelector('.buyuk-sayi')?.textContent, bb: belBoy(son.bel, p.boy).v, oran: yd.oran, soru: !!k.querySelector('[data-yag-ayrinti]'), ustSoru: k.querySelectorAll('.kart-bas .soru').length, ustAsistan: k.querySelectorAll('.kart-bas [data-mebran-anlat]').length, rozet: !!k.querySelector('.rozet') };`);
     assert.equal(r.buyuk, r.bb.toFixed(2).replace('.', ','), profil);
     assert.ok(!/%/.test(r.kapali), `${profil}: kapalıyken yüzde yok: ${r.kapali}`);
     assert.equal((r.acik.match(/%\s?\d+([,.]\d)?/g) || []).length, 1, `${profil}: tek yüzde: ${r.acik}`);

@@ -109,7 +109,7 @@ function taniBolumu(t, yorum) {
 
 export async function hcAc({ adimTani = false } = {}) {
   const destek = hcDestek();
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Health Connect', sinif: 'tam-boy', icerik: '<div class="yigin" data-hc></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Health Connect', sinif: 'tam-boy as as-hc', icerik: '<div class="yigin" data-hc></div>' });
   const kok = sayfa.querySelector('[data-hc]');
   let taniAcik = false;
   // Adım tanılama: açılınca bir kez denetler; "Yeniden denetle" ile tekrar

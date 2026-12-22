@@ -153,13 +153,13 @@ const SATIR = `const satir = (el) => { const w = document.createTreeWalker(el, N
   for (let d = w.nextNode(); d; d = w.nextNode()) { if (!d.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(d); for (const x of r.getClientRects()) if (x.width > 1) ustler.push(x.top); }
   return ustler.sort((a, b) => a - b).reduce((n, u, i, l) => n + (i && u - l[i - 1] > 6 ? 1 : 0), ustler.length ? 1 : 0); };`;
 
-test('T4: Araçlar profil kartı alt satırı; etiket ve değer kendi içinde kırılmaz, 360 px\'te iki satır, kart dışına taşmaz', { skip: atla, timeout: 120000 }, async () => {
+test('T4: Araçlar yolculuk sahnesi alt satırı; etiket ve değer kendi içinde kırılmaz, 360 px\'te iki satır, kart dışına taşmaz', { skip: atla, timeout: 120000 }, async () => {
   for (const tema of ['koyu', 'acik']) for (const g of [360, 390, 412]) {
     await rotaAc('yeni', 'daha', tema, g);
-    const r = await js(`${SATIR} const a = document.querySelector('.dp-alt'); const k = a.closest('.kart, section').getBoundingClientRect(); const s = [...a.children];
-      return { satirlar: s.map(satir), ust: s.map((x) => Math.round(x.getBoundingClientRect().top)), tasma: s.some((x) => x.getBoundingClientRect().right > k.right - 8 || x.getBoundingClientRect().left < k.left + 8), metin: s.map((x) => x.textContent.trim()) };`);
+    const r = await js(`${SATIR} const a = document.querySelector('.dp-alt'); const s = [...a.children]; // 22 Aralık: profil kartı ekranın eninde sahne; kenar ekranın kenarı
+      return { satirlar: s.map(satir), ust: s.map((x) => Math.round(x.getBoundingClientRect().top)), tasma: s.some((x) => x.getBoundingClientRect().right > innerWidth - 8 || x.getBoundingClientRect().left < 8), metin: s.map((x) => x.textContent.trim()) };`);
     assert.deepEqual(r.satirlar, [1, 1], `${tema} ${g}: kendi içinde kırılma ${JSON.stringify(r.metin)}`);
-    assert.ok(!r.tasma, `${tema} ${g}: kart iç kenarı aşıldı`);
+    assert.ok(!r.tasma, `${tema} ${g}: ekran kenarı aşıldı`);
     if (g === 360) assert.ok(r.ust[1] > r.ust[0], `${tema} 360: "Başlangıç" ikinci satırda`);
   }
 });

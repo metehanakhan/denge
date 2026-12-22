@@ -66,8 +66,9 @@ test('C30: ilk haftada Hareket kartı 7 günlük çubuk + kesikli hedef ve "Hede
   const svg = charts.inceCubuklar({ degerler: g.gunler.map((x) => x.adim), hedef: g.hedef, etiketler: ['a', 'b', 'Bugün'], enGenis: 16, genislik: 320 });
   assert.equal((svg.match(/class="g-cubuk/g) || []).length, 4);
   assert.match(svg, /class="g-hedef-cizgi"/);
-  const [, x1, x2] = svg.match(/class="g-cubuk[^"]*"[^>]* d="M([\d.]+) [\d.]+V[\d.]+Q[\d. ]+H[\d.]+Q([\d.]+) /).map(Number);
-  assert.equal(Math.round(x2 - x1), 16, 'çubuk 16 px');
+  const [, en, yari] = svg.match(/<rect class="g-cubuk[^>]* width="([\d.]+)"[^>]* rx="([\d.]+)"/).map(Number);
+  assert.equal(Math.round(en), 16, 'çubuk 16 px');
+  assert.equal(yari, en / 2, 'kapsül: iki ucu tam yuvarlak');
   const il = oku('js/views/ilerleme.js');
   assert.match(il, /gunluk \? lejant\(\[\{ tur: 'kesikli', ad: `Hedef \$\{sayi\(ah\.hedef\)\}` \}\]\)/);
   assert.match(il, /if \(gunluk\) y\('\[data-hareket-grafik\]', \(w\) => inceCubuklar\(\{ degerler: hg\.gunler\.map/);
@@ -157,9 +158,10 @@ test('E2 (C31): öğrenme cümlesi gerçek koşulu söyler; 6. gün, 7. gün gü
   for (const x of [{ eksik: 'tarti' }, { eksik: 'belirsiz' }, { tamam: true }]) assert.ok(!soz.test(calc.ogrenmeCumlesi({ toplam: 7, gun: 7, ...x })));
 });
 
-test('C32: koçun notunda tırnak eke yapışmaz: "Ara öğün eklerken “Neden yedin?” sorusuna dokun."', () => {
+test('C32: koçun notunda ipucu yok (22 Aralık: "hint istemiyorum"), haftanın özeti var; tırnak eke yapışmaz', () => {
   const h = icgoruKocKarti({ adet: 3, kcal: 300, etiketli: 0, enSik: null, enDilim: null, aclikYuksek: 0, cumleler: ['a'] }, anahtar());
-  assert.ok(h.includes('Ara öğün eklerken “Neden yedin?” sorusuna dokun.'), 'yeni cümle');
+  assert.ok(h.includes('7 günde 3 ara öğün yazdın.'), 'özet cümlesi');
+  assert.ok(!/sorusuna dokun/.test(h), 'ipucu cümlesi kalktı');
   for (const { f, k } of kaynaklar) assert.ok(!/[”"]e dokun/.test(k), `${f}: tırnağa yapışık ek`);
 });
 

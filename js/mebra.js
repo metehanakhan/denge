@@ -51,9 +51,6 @@ export { ASISTAN_ADI };
 export const adEki = B.adEki;
 export const SOHBET_SINIR = 40;
 export const ESIK = 3;
-export const IPUCU_GUN = 3; // ana sayfa ipucu baloncuğu: günde en çok bu kadar görünür (her görünüşte liste bir kez döner)
-export const IPUCU_ARA_DK = 60; // iki görünüş arası en az (dakika)
-export const IPUCU_DONUS_MS = 6500; // baloncuk cümlesi bu aralıkla döner
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -2288,24 +2285,6 @@ export function ornekBul(yazi, l = ORNEKLER) {
   return l.filter((o) => { const n = kucuk(o); return n.includes(q) || n.split(' ').some((w) => w.startsWith(son)); }).slice(0, 3);
 }
 
-// ---------- 7c. Ana sayfa ipucu baloncuğu: gerçek veriden dönen kısa cümleler (6,5 sn'de bir) ----------
-export function ipuclari(s, { simdi = new Date() } = {}) {
-  const a = anahtar(simdi);
-  const d = gunDurumu(s, a, simdi);
-  const st = seri(s, a);
-  const l = [];
-  const an = A.kutlamaBekleyen(s, a, 't'); // 1.17: kutlama anı önce; top kutlama hareketi yapar (mebraTop.ipucuGoster)
-  if (an) l.push({ konu: 'kutlama', metin: an.kisa, soru: 'Küçük zaferlerim', kayit: A.kutlamaKaydi(an, 't', a) });
-  if (d.su < d.suH && d.suKalanBardak >= 1) l.push({ konu: 'su', metin: `${d.suKalanBardak} bardak suyun kaldı`, soru: 'Suyum ne durumda?' });
-  if (d.saat >= 6 && d.saat < 11 && !d.ogunler.find((o) => o.id === 'kahvalti').n) l.push({ konu: 'kahvalti', metin: 'Kahvaltını yazmayı unutma', soru: 'Bugün ne yapayım?' });
-  if (!d.kayit && !d.ogrenme && d.saat >= 15 && d.saat < 22 && d.kalan > 300) l.push({ konu: 'aksam', metin: `Akşama ${kcal(d.kalan)}'in var`, soru: 'Akşama ne yesem?' });
-  if (st.gun >= 3) l.push({ konu: 'seri', metin: `${st.gun} gündür kayıttasın`, soru: 'Küçük zaferlerim' });
-  const son = sonTarti(s);
-  if (!d.kayit && son && gunFarki(son.t, a) >= 7) l.push({ konu: 'tarti', metin: 'Bir haftadır tartılmadın', soru: 'Ne zaman tartılmalıyım?' });
-  if (!d.kayit) l.push({ konu: 'beden', metin: 'Bedenini sor', soru: favoriler(s)[0] ? `${bulunmaEki(favoriler(s)[0])} bedenim ne?` : 'Bedenim ne?' });
-  l.push({ konu: 'bugun', metin: 'Bugün ne yapacağını söyleyeyim mi?', soru: 'Bugün ne yapayım?' });
-  return l;
-}
 // Beden cevabının düşünme izi: motorun yaptığı işler (ölçüler, tablolar, karşılaştırma)
 function bedenAdimlari(c) {
   const l = [];
