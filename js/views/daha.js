@@ -564,6 +564,18 @@ async function yukle() {
   });
 }
 
+// Y-18: Hakkında › "Hesap kaynakları (N)" katlanır listesi: [ne, kaynak]
+const HESAP_KAYNAKLARI = [
+  ['BMR', 'Mifflin-St Jeor (1990)'],
+  ['Vücut yağı', 'ABD Donanması formülü (Hodgdon & Beckett, 1984)'],
+  ['Bel/boy', 'Ashwell (2012)'],
+  ['Bel/kalça', 'DSÖ (2008)'],
+  ['Hareket', 'Ainsworth Compendium (2011)'],
+  ['Protein', 'Morton ve ark. (2018)'],
+  ['Besin değerleri', 'TürKomp, USDA FoodData Central'],
+  ['Paketli ürünler', 'Open Food Facts (ODbL)'],
+];
+
 function hakkindaAc() {
   sayfaAc({
     baslik: 'Hakkında',
@@ -575,7 +587,8 @@ function hakkindaAc() {
       <div><p class="bolum-baslik">Gizlilik</p><p class="ikincil">Tüm veriler (ilerleme fotoğrafları dahil) yalnızca bu cihazın tarayıcı depolamasında tutulur. Hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnızca barkod numarası ya da arama kelimesi Open Food Facts'e gönderilir.</p></div>
       <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
       <button class="dugme hayalet tam" data-foto-kaynak>Fotoğraf kaynakları</button>
-      <div><p class="bolum-baslik">Kaynaklar</p><p class="ikincil kucuk">BMR: ${tire("Mifflin-St Jeor")} (1990), Vücut yağı: ABD Donanması formülü (Hodgdon & Beckett, 1984), Bel/boy: Ashwell (2012), Bel/kalça: DSÖ (2008), Hareket: Ainsworth Compendium (2011), Protein: Morton ve ark. (2018), Besin değerleri: TürKomp, USDA FoodData Central, Paketli ürünler: Open Food Facts (ODbL).</p></div>
+      <details class="hk-kaynak"><summary><span class="esnek">Hesap kaynakları (${HESAP_KAYNAKLARI.length})</span>${ikon('sag', 'k ps-ok')}</summary>
+        <ul>${HESAP_KAYNAKLARI.map(([ne, kaynak]) => `<li><b>${ne}</b><span>${tire(kaynak)}</span></li>`).join('')}</ul></details>
       <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>
