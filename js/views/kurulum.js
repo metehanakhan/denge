@@ -236,7 +236,7 @@ function govde(t) {
     </div>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', '<button class="metin-dugme k-yedek" data-yedek>Yedekten geri yükle</button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>')}`;
   if (e === 'ad') return `${baslik('Sana nasıl seslenelim?', 'İsteğe bağlı; ana ekranda seni adınla selamlarız.')}
-    <label class="k-alan k-adkart"><span class="k-adkart-selam" aria-hidden="true">Merhaba,</span><input id="k-ad" class="girdi k-buyuk-girdi" style="--ad-boy:${adBoyu(t.ad)}" value="${esc(t.ad || '')}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" placeholder="Adın" aria-label="Adın"></label>
+    <label class="k-alan k-adkart"><span class="k-adkart-selam" aria-hidden="true">Merhaba,</span><input id="k-ad" class="girdi karsilama" style="--ad-boy:${adBoyu(t.ad)}" value="${esc(t.ad || '')}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" placeholder="Adın" aria-label="Adın"></label>
     ${altDugmeler(devam(), '<button class="metin-dugme" data-atla>Atla</button>')}`;
   if (e === 'cinsiyet') return `${baslik('Cinsiyetin?', 'Vücudun dinlenirken harcadığı enerji buna göre değişir.', ilkAd(t) ? `Memnun olduk, ${esc(ilkAd(t))}` : undefined)}
     <div class="k-iki">${kart('data-cins="e"', secildi(t, 'cinsiyet') && t.cinsiyet === 'e', `<b>Erkek</b>${mezuraSimge('e')}`)}${kart('data-cins="k"', secildi(t, 'cinsiyet') && t.cinsiyet === 'k', `<b>Kadın</b>${mezuraSimge('k')}`)}</div>
