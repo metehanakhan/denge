@@ -217,8 +217,8 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
 export function tariflerimAc() {
   const ciz = () => {
     const l = store.get().tarifler || [];
-    return `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni tarif</button>
-      ${l.length ? `<div class="liste">${l.map((t) => { const h = tarifHesapla(t); return `<button class="liste-ogesi" data-t="${t.id}"><span class="esnek"><b>${esc(t.ad)}</b><span>${t.porsiyon} porsiyon, ${sayi(h.porsiyonDeger.k)} kcal, ${ondalik(h.porsiyonDeger.p)} g protein</span></span>${ikon('sag', 'k')}</button>`; }).join('')}</div>` : bosDurum({ cizim: 'tarif', metin: 'Tencerendeki yemeği malzemesinden hesapla.' })}`;
+    return `${l.length ? `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni tarif</button>` : ''}
+      ${l.length ? `<div class="liste">${l.map((t) => { const h = tarifHesapla(t); return `<button class="liste-ogesi" data-t="${t.id}"><span class="esnek"><b>${esc(t.ad)}</b><span>${t.porsiyon} porsiyon, ${sayi(h.porsiyonDeger.k)} kcal, ${ondalik(h.porsiyonDeger.p)} g protein</span></span>${ikon('sag', 'k')}</button>`; }).join('')}</div>` : bosDurum({ cizim: 'tarif', metin: 'Tencerendeki yemeği malzemesinden hesapla.', eylem: 'data-yeni', dugme: 'Yeni tarif' })}`;
   };
   const { sayfa, kapat } = sayfaAc({ baslik: 'Tariflerim', sinif: 'tam-boy', icerik: '<div class="yigin" data-ic></div>' });
   const ic = sayfa.querySelector('[data-ic]');

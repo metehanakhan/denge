@@ -5405,6 +5405,21 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sayfa .secenek span { font-size: .8125rem; line-height: 1.4; }
 .sayfa .secenek[aria-pressed="true"] { border: 1px solid rgb(var(--k-metin) / .5); background: rgb(var(--k-metin) / .07); }
 .sayfa .alan label, .sayfa .alan .etiket { font-size: .8125rem; font-weight: 600; }
+.sayfa .marka { margin-bottom: var(--b-2); }
+.ic-ayrinti > summary, .ic-ayrinti > div, .ic-ayrinti > ul { padding-inline: 2px; }
+.ic-ayrinti.hk-kaynak > summary { min-height: 52px; font-size: 1rem; font-weight: 560; }
+.ic-ayrinti + .liste-ogesi, .liste-ogesi:has(+ .ic-ayrinti) { border-bottom: 1px solid rgb(var(--k-metin) / .07); }
+.liste > .liste-ogesi:last-child { border-bottom: 0; }
+.ic-form { gap: var(--b-4); }
+/* Hatırlatma satırları da tek kartta */
+.sayfa .ht-liste { padding-inline: var(--b-4); border-radius: var(--r-3); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); }
+.sayfa .hatirlatma-satir { border-bottom-color: rgb(var(--k-metin) / .07); }
+.sayfa .ht-satir > b { font-weight: 560; }
+.sayfa .pl-eski { padding-inline: var(--b-4); border-radius: var(--r-3); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); }
+.sayfa .hc-tani-ac { min-height: 52px; padding-inline: calc(var(--b-4) + 2px); border-radius: var(--r-3); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); color: var(--metin-guclu); text-decoration: none; }
+.sayfa .hc-tani-ac b { font-weight: 560; }
+.sayfa .hc-tani-ac .ikon { color: var(--metin-2); }
+.sayfa .py-gunler .liste-ogesi .esnek > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 /* Boş durum */
 .sayfa .bos-cizimli { padding-block: var(--b-6); }
 .simge-kart { gap: var(--b-2); padding-block: var(--b-4) var(--b-3); }

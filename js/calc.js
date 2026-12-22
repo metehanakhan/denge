@@ -9,10 +9,10 @@ import { antrenmanHaftasi, haftaPlani, antrenmanYapildi } from './antrenman.js';
 export const KCAL_KG = 7700; // yedek: yağ kütlesi bilinmiyorsa. Enerji 2.0'da kg başına enerji yağ oranına bağlı: kgEnerjisi()
 
 export const AKTIVITE = [
-  { v: 1.2, ad: 'Hareketsiz', acik: 'Masa başı iş, neredeyse hiç spor yok' },
-  { v: 1.375, ad: 'Az hareketli', acik: 'Haftada 1–3 gün hafif egzersiz ya da günde 5–7 bin adım' },
-  { v: 1.55, ad: 'Orta hareketli', acik: 'Haftada 3–5 gün egzersiz ya da günde 8–10 bin adım' },
-  { v: 1.725, ad: 'Çok hareketli', acik: 'Haftada 6–7 gün egzersiz ya da ayakta, bedensel iş' },
+  { v: 1.2, ad: 'Hareketsiz', acik: 'Masa başı iş, spor yok' },
+  { v: 1.375, ad: 'Az hareketli', acik: '5–7 bin adım ya da 1–3 gün spor' },
+  { v: 1.55, ad: 'Orta hareketli', acik: '8–10 bin adım ya da 3–5 gün spor' },
+  { v: 1.725, ad: 'Çok hareketli', acik: '6–7 gün spor ya da bedensel iş' },
 ];
 
 export const HIZLAR = [

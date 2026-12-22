@@ -568,9 +568,9 @@ function kartlarAc() {
 function yemeklerimAc() {
   const ciz = () => {
     const s = store.get();
-    return `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni yemek</button>
+    return `${s.ozel.length ? `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni yemek</button>` : ''}
       ${s.ozel.length ? `<div class="liste">${s.ozel.map((b) => `<button class="liste-ogesi" data-id="${esc(b.id)}">
-        <span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}100 g, ${sayi(b.k)} kcal</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>` : bosDurum({ cizim: 'ogun', metin: 'Eklediğin yemekler burada durur.' })}`;
+        <span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}100 g, ${sayi(b.k)} kcal</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>` : bosDurum({ cizim: 'ogun', metin: 'Eklediğin yemekler burada durur.', eylem: 'data-yeni', dugme: 'Yeni yemek' })}`;
   };
   const { sayfa } = sayfaAc({ baslik: 'Yemeklerim', sinif: 'tam-boy', icerik: '<div data-ic class="yigin"></div>' });
   const ic = sayfa.querySelector('[data-ic]');
