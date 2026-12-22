@@ -11,12 +11,21 @@ const kucuk = (s) => String(s || '').toLocaleLowerCase('tr');
 function ozet(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 export const markaTonu = (marka) => TONLAR[ozet(kucuk(marka) || 'market') % TONLAR.length];
 
-// Tür → şekil (ad ve kategoriden; ilk eşleşen)
+// Tür → şekil (ad ve kategoriden; ilk eşleşen). Önce ürünün kendisi (peynirli kraker bir krakerdir, turşusu "su" değildir), sonra
+// malzeme sözleri. \b yalnız a-z harfini tanır: ı, ş, ç ile biten ya da başlayan sözde boşluk aranır ("patlıcan" teneke değildir).
 const KURAL = [
+  ['karton', /shake/],
+  ['kavanoz', /^(?!.*(cornetto|dondurma|kraker|kek)).*(turşu|közlenmiş|tahin|helva|dolmas?ı?$|patlıcan|arı sütü|kaymak|domates kurusu|süt mısır$)/],
+  ['kase', /çorba|kemik suyu|noodle|ravioli|tortellini|rotini|mac & cheese|linguine|penne|makarna/],
+  ['cips', /cips|chips|nacho|taco (?!baharat)|doritos|çerez/],
+  ['bar', /kitkat/],
+  ['paket', /kraker|cracker|crax|cheddars|(^|\s)çizi|bisküvi(?!l)|biskuvi|biscuit|digestive|kurabiye(?!l)|cookie|süt burger|süt ?dilimi|sandvi[çc]|sandwich|bagel|börek|waffle|tiramisu|(yaş|dilim|dolgulu|çikolatalı) pasta|(^|\s)kek([iı]?\s|[iı]?$|ler)|cheesecake|sosis|jambon/],
+  ['dikPoset', /jelibon|haribo|lolipop|lolly|candy|jelly|yupo|bonibon|(draje|sakız)(\s|$)|^(?!.*(0|sıfır) şeker).*şeker(leme|lemesi|i|leri)?$|kurusu|(ayran|yoğurt) aşı/],
+  ['bar', /gofre|wafer|milkyway|oreo|milka(?!.*peynir)|lindt|terry|^(?!mesh).*stick|cornetto|(süt|sütlü|bitter|beyaz) çikolata(\s|$)|buz(\s|$)/],
   ['peynir', /peynir|kaşar|cheddar|lor\b|labne|hellim|mozzarella|tulum/],
   ['yogurt', /yoğur[td]|yogurt|puding|kefir|quark|skyr|activia|danino|muhallebi|sütlaç|kazandibi|dondurma|krem şanti/],
-  ['teneke', /enerji|energy|red bull|monster|burn\b|teneke|kutu kola|\bcan\b/],
-  ['karton', /süt\b|sütü|ayran|milk|bitkisel|badem içe|meyve suyu|nektar|smoothie/],
+  ['teneke', /enerji|energy|red bull|monster|burn\b|teneke|kutu kola/],
+  ['karton', /(^|\s)sütü?(\s|$)(?!koop|mısır)|ayran|milk|bitkisel(?! bazlı)|badem içe|meyve suyu|nektar|smoothie/],
   ['sise', /(^|\s|-)(kola|cola)|gazoz|soda|su\b|suyu|maden|limonata|ice tea|içece[kğ]|[iı]cece[kğ]|şalgam|tonik|şerbet|sirke/],
   ['kavanoz', /reçel|bal\b|pekmez|tahin|ezme|kre[mn]a\b|nutella|salça|turşu|zeytin|marmelat|sos\b|ketçap|mayonez|hardal|konserve|salamura|helva/],
   ['kase', /çorba|hazır|noodle|ramen|makarna|pilav|mantı|yemek|kuskus|salata|meze|haydari|humus/],
