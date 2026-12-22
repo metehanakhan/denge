@@ -15,6 +15,7 @@
 .ip-adimlar li + li::before { content: ''; position: absolute; left: 68px; right: 0; top: 0; height: 1px; background: var(--cizgi); }
 .ip-adimlar p { font-size: 1rem; line-height: 1.35; color: var(--metin); text-wrap: balance; }
 .ip-adimlar b { font-weight: 660; color: var(--metin-guclu); }
+.ip-adimlar small { display: block; font-size: .875rem; color: var(--metin-2); }
 .ip-glif { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgb(255 122 92 / .15); color: var(--vurgu-yazi); font-weight: 700; }
 .ip-glif svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ip-glif svg .dolu { fill: currentColor; stroke: none; }
