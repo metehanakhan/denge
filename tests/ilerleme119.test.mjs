@@ -37,7 +37,7 @@ test('eksen: en çok 4 aralık, yuvarlak adım (0,5 / 1 / 2 / 5 / 10), aralığ�
   }
 });
 
-test('kilo grafiği: trend kalın çizgi + dolgu, tartılar ince çizgide soluk nokta (durum rengi yok), son tartı eksende hap', () => {
+test('kilo grafiği: trend kalın çizgi + dolgu, tartılar tek tek nokta (bağlayan çizgi ve durum rengi yok), son tartı eksende hap', () => {
   const svg = G.kiloTrendGrafigi({ tartilar: TARTI, trend: TREND, yAralik: [106, 114.6], genislik: 360, sonEtiket: 'Bugün' });
   assert.ok(!/NaN|undefined/.test(svg));
   assert.match(svg, /<path class="ilg-trend" pathLength="1" d="M/);
@@ -52,7 +52,9 @@ test('kilo grafiği: trend kalın çizgi + dolgu, tartılar ince çizgide soluk 
   assert.match(svg, new RegExp(`>${TARTI.at(-1).y.toFixed(1).replace('.', ',')}</text></g>`));
   const [, nx, ny] = svg.match(/class="ilg-son-nokta" cx="([\d.]+)" cy="([\d.]+)"/), sonT = [...svg.matchAll(/<circle class="ilg-tarti"[^>]* cx="([\d.]+)" cy="([\d.]+)"/g)].at(-1);
   assert.deepEqual([nx, ny], [sonT[1], sonT[2]], 'vurgu son tartının üstünde');
-  assert.match(svg, /<path class="ilg-tarti-cizgi"/);
+  // Ufuk (22 Aralık): yamaç kenardan kenara iner, tartıları bağlayan çizgi ve ızgara çizgisi yok
+  assert.doesNotMatch(svg, /ilg-tarti-cizgi|ilg-izgara/);
+  assert.match(svg, /<path class="ilg-alan" d="M0 [\d.]+L[^"]*L360 [\d.]+V216H0Z"/);
   // Y etiketleri yuvarlak ve az (hapla çakışan düşer)
   const y = yEt(svg);
   assert.ok(y.length >= 2 && y.length <= 5, `y: ${y}`);
@@ -75,7 +77,7 @@ test('kilo grafiği: hedef yakınsa kesikli hedef çizgisi ve yazısı; uzaksa e
 });
 
 test('kilo grafiği: az veride boş durum; 360 px dar ekranda da etiketler çizim içinde', () => {
-  assert.match(G.kiloTrendGrafigi({ tartilar: TARTI.slice(0, 1), trend: TREND.slice(0, 1) }), /class="g-az ilg-bos"/);
+  assert.match(G.kiloTrendGrafigi({ tartilar: TARTI.slice(0, 1), trend: TREND.slice(0, 1) }), /class="ilg-bos ilg-bos-yamac"[\s\S]*<p>İki tartıdan sonra çizgi burada belirir\.<\/p>/);
   const svg = G.kiloTrendGrafigi({ tartilar: TARTI.slice(-8), trend: TREND.slice(-8), yAralik: [106, 109], genislik: 296 });
   const W = 296;
   for (const m of svg.matchAll(/<text class="ilg-x" x="([\d.]+)"[^>]*text-anchor="(start|middle|end)"/g)) assert.ok(+m[1] >= 0 && +m[1] <= W, m[0]);
@@ -126,4 +128,52 @@ test('ipucusuz: İlerleme kaynaklarında (?) düğmesi ve ilk açılış balonu 
   assert.match(BLOK, /\.ilerleme-panel \.soru \{ display: none; \}/);
   // Açıklama tek dokunuşla asistanda: her sekmenin başında bir "sor" girişi
   assert.match(oku('js/views/ilerleme.js'), /sorDugmesi\(q, \{ metin: q \}\)/);
+});
+
+// ---------- Ufuk (22 Aralık): Kilo, Beslenme, Vücut sahneleri ----------
+test('enerji terazisi: ağır taraf iner, ağırlıklar kcal ile orantılı, eksik veride boş değer yok', () => {
+  const s = G.dengeTerazisi({ alinan: 1850, harcanan: 2887, plan: -867, genislik: 328 });
+  assert.match(s, /aria-label="Dünkü enerji dengesi −1\.037 kcal: alınan 1\.850, harcanan 2\.887 kcal, plandaki −867 kcal"/);
+  const aci = (x) => +x.match(/--aci:(-?[\d.]+)deg/)[1], boy = [...s.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"/g)].map((m) => +m[1]);
+  assert.ok(aci(s) > 0, 'harcanan (sağ) ağır: sağ iner');
+  assert.ok(Math.abs(boy[0] / boy[1] - 1850 / 2887) < 0.01, `boylar ${boy}`);
+  assert.ok(aci(G.dengeTerazisi({ alinan: 3000, harcanan: 2500 })) < 0, 'fazlada sol iner');
+  assert.equal(aci(G.dengeTerazisi({ alinan: 9000, harcanan: 100 })), -7, 'eğim sınırlı');
+  for (const [a, b] of [[NaN, 2000], [0, 0], [100, 3000]]) assert.ok(!/NaN|undefined|Infinity/.test(G.dengeTerazisi({ alinan: a, harcanan: b })), `${a}/${b}`);
+});
+
+test('haftalık adım sütunları: her hafta bir dokunma alanı, hedef çizgisi ve yazısı, kayıtsız hafta alçak basamak', () => {
+  for (const W of [276, 296, 358]) {
+    const s = G.haftaSutunlari({ degerler: [5000, NaN, 9000, 8200], hedef: 8500, etiketler: ['4 Kas', '11', '18', 'Bu hafta'], tarihler: [0, 7, 14, 21].map(gun), genislik: W });
+    assert.ok(!/NaN|undefined/.test(s));
+    assert.equal((s.match(/class="g-isabet"/g) || []).length, 4);
+    assert.equal((s.match(/class="hs-sutun bos"/g) || []).length, 1);
+    assert.match(s, />Hedef 8\.500</);
+    assert.match(s, /data-deger="9\.000 adım" data-durum="Hedefte"/);
+    assert.match(s, />Bu hafta<\/text>/);
+  }
+});
+
+test('ölçü şeritleri: uzundan kısaya, boy farkla orantılı, büyük söz en çok inceleyen bölge; artış nötr; ölçü yokken çağrı', async () => {
+  const S = await import('../js/ilerlemeSekme.js');
+  const l = [{ id: 'gogus', ad: 'Göğüs', fark: -3.5 }, { id: 'karin', ad: 'Karın (göbek hizası)', fark: -6 }, { id: 'kol', ad: 'Kol', fark: 7 }, { id: 'bel', ad: 'Bel', fark: 0 }].map((x) => ({ ...x, son4: [1, 2] }));
+  const h = S.olcuRozetKarti(l);
+  assert.deepEqual([...h.matchAll(/data-olcu-sec="(\w+)"/g)].map((m) => m[1]), ['kol', 'karin', 'gogus', 'bel']);
+  assert.match(h, /<b>6<\/b><small>cm inceldi<\/small>/);
+  assert.match(h, /class="mz-satir artan" data-olcu-sec="kol"/);
+  assert.match(h, /data-olcu-sec="gogus"[^>]*--u:0\.500;--n:3\.5/);
+  assert.match(h, /değişmedi/);
+  assert.match(S.olcuBasKarti(0), /İlk ölçünü al[\s\S]*href="#\/vucut"/);
+  assert.match(S.olcuBasKarti(1), /İlk ölçün hazır/);
+});
+
+test('beden merdiveni: aynı kalan beden tek basamak, küçülünce iner; sıradaki beden boş basamak', async () => {
+  const { bedenMerdiveni } = await import('../js/views/ilerleme.js');
+  const h = bedenMerdiveni([{ t: gun(0), beden: '3XL', i: 6 }, { t: gun(20), beden: '3XL', i: 6 }, { t: gun(40), beden: 'XXL', i: 5 }], 'XL');
+  const boy = [...h.matchAll(/--h:(\d+)%/g)].map((m) => +m[1]);
+  assert.equal(boy.length, 3);
+  assert.ok(boy[0] > boy[1] && boy[1] > boy[2], `${boy}`);
+  assert.match(h, /class="sonraki"[^>]*><b>XL<\/b>/);
+  assert.equal(bedenMerdiveni([]), '');
+  assert.match(bedenMerdiveni([{ t: gun(0), beden: 'M', i: 2 }]), /--h:100%/);
 });
