@@ -8,6 +8,7 @@ import { YEMEK_TARIFLERI, yemekTarifHesabi, HAFIF_BAG, yemekGorseli } from './ye
 import { tarifGorseli } from './yemekGorsel.js';
 import { sadelestir, kokEslesir, uzaklik } from './bedenSohbet.js';
 import { store } from './store.js';
+import { icerikBul, tercihOku as yemekTercihi, tercihBos, tercihUyar } from './alerjen.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const parantezsiz = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
@@ -260,7 +261,7 @@ function eskiTercihiTasi() {
 }
 export function tercihOku() {
   eskiTercihiTasi();
-  return kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin); // 118/diyetisyen: tanışmada kaçınılanlar
+  return yemekTercihiEkle(kacinmaEkle(tercihTemiz(store.get().mebra?.tercih), store.get().mebra?.tanisma?.kacin)); // 118/diyetisyen: tanışmada kaçınılanlar
 }
 export function tercihYaz(k, tur) {
   eskiTercihiTasi();
@@ -374,4 +375,15 @@ export function kacinmaEkle(t, kacin) {
   if (!l.length) return t;
   const k = new Set(l);
   return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...l])] };
+}
+
+// 22 Aralık: Tarifler ekranında seçilen beslenme biçimi ve kaçınılan alerjenler (s.yemekTercih, js/alerjen.js) Mebran'ın bütün
+// önerilerinde de geçerli: uymayan tarif önerilmez, menüye girmez. İçeriği bilinmeyen tarif, tercih varken uygun sayılmaz.
+let uymayanBellek = { anahtar: null, l: [] };
+function yemekTercihiEkle(t) {
+  const y = yemekTercihi(); if (tercihBos(y)) return t;
+  const a = JSON.stringify(y);
+  if (uymayanBellek.anahtar !== a) uymayanBellek = { anahtar: a, l: tarifListesi().filter((x) => !tercihUyar(x.kaynak === 'h' ? tarifBul(x.id).icerik : icerikBul(YEMEK_TARIFLERI[x.id].malzemeler), y)).map((x) => x.k) };
+  const k = new Set(uymayanBellek.l);
+  return { sev: t.sev.filter((x) => !k.has(x)), sevme: [...new Set([...t.sevme, ...k])] };
 }
