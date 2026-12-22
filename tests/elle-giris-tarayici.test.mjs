@@ -138,7 +138,7 @@ test('tansiyon: aletin ekranı, üç çark; önceki değer soluk, seçilmeden ka
   assert.deepEqual(await t.js(`return [document.querySelector('.sayfa [data-eg-sinif]').textContent, [...document.querySelectorAll('.sayfa .eg-olcek i')].findIndex((q) => q.matches('.yan'))]`), ['Normal', 1]);
   await bas('[data-kaydet]');
   assert.deepEqual(await al(`s.saglikVeri.tansiyon.slice(1).map(({ t, ...q }) => q)`), [{ zaman: '08:30', buyuk: 122, kucuk: 82, nabiz: null }]);
-  await ac('tansiyon'); await yaz('[data-b]', '185'); await yaz('[data-k]', '112'); await yaz('[data-n]', '88'); await bas('[data-kaydet]');
+  await ac('tansiyon'); await yaz('[data-b]', '185'); await yaz('[data-k]', '112'); await yaz('[data-n]', '88'); await yaz('[data-zaman]', '23:59'); await bas('[data-kaydet]');
   assert.match(await t.js(`return document.querySelector('.bildirim').textContent`), /Tansiyon çok yüksek/);
   assert.equal(await al(`s.saglikVeri.tansiyon.at(-1).nabiz`), 88);
 });

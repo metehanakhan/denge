@@ -366,12 +366,11 @@ test('C45: haftalık menünün boş durumu net: "Henüz menü yok" ve "Otomatik 
   assert.ok(!bos.includes('plan-onizleme') && !bos.includes('po-gun'), 'iskelet önizleme yok');
 });
 
-test('C46: tansiyonda Nabız alanı da örnek değer gösterir ("ör. 72"); büyük ve küçükte önceki ölçüm soluk durur', () => {
+test('C46: tansiyonda üç çarkın hepsi önceki ölçümü (yoksa olağan değeri) soluk gösterir; boş tire yok', () => {
   const k = oku('js/elleSaglik.js');
   const form = k.slice(k.indexOf('export function tansiyonAc'), k.indexOf('// ---------- Vücut yağı'));
-  assert.match(form, /data-n [^>]*placeholder="ör\. 72"/);
   assert.ok(!/placeholder="[—–-]"/.test(form));
-  assert.match(form, /\.placeholder = sol\[a\]/, 'büyük ve küçük');
+  assert.match(form, /for \(const a of \['b', 'k', 'n'\]\) sayfa\.querySelector\(`\[data-\$\{a\}\]`\)\.placeholder = sol\[a\]/);
 });
 
 test('C47: saat girişleri 24 saatlik ("08:00"); yarım saat ve AM/PM geçersiz; imleç ortada kalır; ipucu; type="time" yok', () => {
