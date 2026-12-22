@@ -2978,3 +2978,14 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Sınıf ve sağlayıcı adları aynı: eklenmiş widget'lar güncellemede yerinde kalır (öykünücüde main'deki sürümün üstüne kurularak denendi, Android 11 ve 14).
 - `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
 - Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.
+
+## Ayarlar ve saat bağlama (22 Aralık, dal `claude/ayarlar-saat`) (ONAYLANDI: "Girsin", tasarımı görmeden seçme yetkisi verdi; görseller sabah gösterilecek)
+
+- Kullanıcı isteği: ayarlar görsel olarak baştan; saat bağlama adımları, izinler ve yönlendirmeler; saat yoksa telefonun kendi adımı; Huawei saatinden uyku dahil her şey.
+- Ayarlar: sahne ve araç kutuları `claude/ekran-kalite`'den; bu dal saat kartını (kadranda gerçek adım ve uyku), "Günlük hedeflerin" kutularını, hatırlatmaların gün çizgisini, tema önizlemesini ve yedek kutusunu ekledi. Hiçbir satır kaldırılmadı.
+- Akış `js/saatEkran.js`, marka verisi ve kaynakları `js/saatMarka.js`. "rehber-saat" kartlarının yerine geçti; eski düğmeler aynı kimlikle akışı açar. Yazma izni akışta istenmez, "Bağlantı ayarları"nda açılır.
+- Telefonun adımı: Android 14+ Health Connect kendisi sayar (yalnız adım izni). Eskide `native/android/adim/TelefonAdimPlugin.java` (Recording API, play-services-fitness 21.2.0, Fiziksel aktivite izni). Health Connect o gün adım veriyorsa onunki geçer; toplanmaz.
+- Düzelen kusurlar: öğle uykusu geceyle birleşip aradaki saatler de uyku sayılıyordu; aynı geceyi ya da antrenmanı iki uygulama yazınca iki kez sayılıyordu.
+- Gizlilik sayfası okunan dokuz türü ve telefonun sayacını yazıyor (eskiden yalnız adım ve ağırlık yazıyordu).
+- Çekim: `node tools/saat-cekim.mjs <klasör>` (21 hâl, sahte eklenti). Görüntüler: `docs/tasarim/onay/ayarlar-saat/`.
+- **Denenmedi:** gerçek telefon, gerçek saat, Health Sync aktarımı, telefonun adım sayacı. Apple Watch bağlanmaz; ekranda böyle yazar.
