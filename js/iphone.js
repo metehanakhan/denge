@@ -41,7 +41,7 @@ const ADIMLAR = {
 };
 
 // Ana ekran çizimi: simge yerine oturur
-const telefon = () => `<div class="ip-sahne" aria-hidden="true"><div class="ip-telefon"><span class="ip-ada"></span><div class="ip-izgara">${'<i></i>'.repeat(5)}<span class="ip-yeni"><img src="${simgeYolu(store.get().profil.simge, 'icon.svg')}" alt=""><small>Kiloa</small></span>${'<i></i>'.repeat(2)}</div><div class="ip-rihtim"><i></i><i></i><i></i><i></i></div></div></div>`;
+const telefon = () => `<div class="ip-sahne" aria-hidden="true"><div class="ip-telefon"><span class="ip-ada"></span><div class="ip-izgara">${'<i></i>'.repeat(2)}<span class="ip-yeni"><img src="${simgeYolu(store.get().profil.simge, 'icon.svg')}" alt=""><small>Kiloa</small></span>${'<i></i>'.repeat(5)}</div></div></div>`;
 const kayitVar = () => { const s = store.get(); return !!s.profil.kurulum; };
 
 export async function ekleAc({ kendiliginden = false } = {}) {
