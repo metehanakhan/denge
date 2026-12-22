@@ -5345,3 +5345,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .hc-neden { align-items: flex-start; }
 .hc-neden .kucuk { display: block; color: var(--metin-2); }
 .hc-son { display: inline-flex; align-items: center; gap: 8px; }
+/* Y8b: esnek hafta sonu seçimi (Profil) */
+[data-esnek-alan] .kk-secim button { min-height: 44px; }
+[data-esnek-alan] .kk-secim button[disabled] { opacity: .45; }
+[data-esnek-not] { margin-top: 8px; }

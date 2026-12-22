@@ -29,8 +29,8 @@ const YERLER = [
   { id: 'health-connect-oncelik', rota: 'daha', ac: HC(3) + `(await import('/js/hcEkran.js')).hcAc(); ${uyu(700)} document.querySelector('[data-hc-bilgi="oncelik"]').click();`, cek: [[412, 'koyu']] },
   { id: 'ramazan', rota: 'daha', ac: `(await import('/js/modEkran.js')).modlarAc();`, hedef: '.sayfa .rz-satir', cek: [[360, 'acik']] },
   { id: 'ramazan-kart', rota: 'daha', ac: `const h = await (await import('/js/hikaye.js')).hikayeAcId('ramazan-modu'); h.goster(1);`, cek: [[412, 'koyu']] },
-  { id: 'esnek-ayar', rota: 'daha', ac: PROFIL(`document.querySelector('.sayfa [data-esnek="150"]')?.click();`), hedef: '.sayfa [data-esnek-alan]', cek: [[360, 'koyu']] },
-  { id: 'esnek-bugun', rota: 'bugun', ac: `const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.esnekHaftaSonu = 100; });`, cek: [[412, 'acik']] },
+  { id: 'esnek-ayar', rota: 'daha', ac: PROFIL(`document.querySelector('.sayfa [data-hiz="0.5"]').click(); document.querySelector('.sayfa [data-esnek="150"]').click();`), hedef: '.sayfa [data-esnek-alan]', cek: [[360, 'koyu']] },
+  { id: 'esnek-bugun', rota: 'bugun', ac: `const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.hiz = 0.5; s.profil.uyarlanabilir = false; s.profil.esnek = [{ kcal: 100, bas: '2026-01-05' }]; });`, cek: [[412, 'acik']] },
 ];
 const YUKSEKLIK = { 360: 780, 412: 915 };
 const secili = process.argv[2]?.split(',');

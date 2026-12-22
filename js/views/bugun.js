@@ -1,7 +1,7 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
-import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, eskiEsitleme, kiloKoridoru } from '../calc.js';
+import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, eskiEsitleme, esnekFark, kiloKoridoru } from '../calc.js';
 import { plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
@@ -220,7 +220,8 @@ export function render(kok) {
   const t = gunToplam(tarih);
   const g = gunOku(tarih);
   const hedef = gunHedefi(tarih, pl); // Denetim 8 / A4: tek kaynak (calc.js)
-  const hareketPayi = hedef - pl.hedef;
+  const esnek = esnekFark(tarih, pl); // 1202/ayar (Y8b): esnek hafta sonunun bugünkü farkı (kapalıyken 0)
+  const hareketPayi = hedef - pl.hedef - esnek;
   const kalan = hedef - t.k;
   const suHedef = suHedefi(p, g);
   const bardak = p.bardak || 250;
@@ -263,6 +264,7 @@ export function render(kok) {
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
         ${(() => { const n = aksamAyrilan(tarih, pl); return n ? `<button class="kg-disarida" data-hikaye="disarida-aksam">${ikon('ogun', 'k')}<span>Akşama ${sayi(n)} kcal ayrıldı</span></button>` : ''; })()}
         ${toparlanmaSatiri(tarih)}
+        ${esnek && !ogrenme ? `<p class="kg-disarida" data-esnek-satir>${ikon('takvim', 'k')}<span>Esnek hafta sonu: bugün ${sayi(Math.abs(esnek))} kcal ${esnek < 0 ? 'az' : 'fazla'}</span></p>` : ''}
         ${asim ? `<button type="button" class="kg-disarida kotu-gun" data-mebran-sor="Bugün çok yedim">${ikon('yaprak', 'k')}<span>${esc(kotuGun(t.k - hedef, p).baslik)}</span></button>` : ''}
         ${t.s > pl.sodyum ? `<button type="button" class="kg-disarida tuz-not" data-hikaye="neden-sicrama" aria-label="Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg; yarın tartı biraz su tutabilir. Neden?">${ikon('bilgi', 'k')}<span>Tuz yüksek, yarın tartı oynayabilir</span></button>` : ''}
       </div>

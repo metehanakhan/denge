@@ -137,3 +137,91 @@ test('Y-13: Ramazan tek satır ve 3 kart (öğün adları, su, oruç ile birleş
   assert.ok(!('ramazan-modu' in konular()));
   store.sifirla();
 });
+
+// ---------- Y8b ----------
+const PZT = '2026-12-14'; // pazartesi
+const HAFTA = Array.from({ length: 7 }, (_, i) => gunEkle(PZT, i));
+function kisi(ek = {}, esnek = [{ kcal: 100, bas: '2026-01-05' }]) {
+  store.sifirla();
+  store.guncelle((s) => { Object.assign(s.profil, { ...KISI, hiz: 0.5, kurulum: true, uyarlanabilir: false, esnek, ...ek }); });
+  return calc.plan();
+}
+const taban = (p) => (p.cinsiyet === 'k' ? 1200 : 1500);
+
+test('Y8b: varsayılan kapalı; kapalıyken günün hedefi bugünküyle birebir aynı', () => {
+  store.sifirla();
+  assert.equal(calc.esnekSecimi(store.get().profil), 0);
+  const pl = kisi({}, []);
+  for (const a of HAFTA) { assert.equal(calc.esnekFark(a, pl), 0); assert.equal(calc.gunHedefi(a, pl), pl.hedef); }
+});
+
+test('Y8b: pazartesiden perşembeye az, cuma ve cumartesi iki katı fazla, pazar aynı; haftalık toplam değişmez', () => {
+  for (const kcal of [100, 150]) {
+    const pl = kisi({}, [{ kcal, bas: '2026-01-05' }]);
+    assert.deepEqual(HAFTA.map((a) => calc.esnekFark(a, pl)), [-kcal, -kcal, -kcal, -kcal, 2 * kcal, 2 * kcal, 0]);
+    assert.equal(HAFTA.reduce((t, a) => t + calc.gunHedefi(a, pl), 0), 7 * pl.hedef);
+  }
+});
+
+test('Y8b: hiçbir gün tabanın ya da en yüksek günlük açığın dışına çıkmaz; kısılan pay hafta sonundan da düşer (tarama)', () => {
+  let kirpilan = 0, acik = 0;
+  for (const cinsiyet of ['e', 'k']) for (const kilo of [62, 70, 80, 95, 114, 150]) for (const boy of [160, 175, 185]) for (const aktivite of [1.2, 1.375, 1.725])
+    for (const hiz of [0.5, 0.75, 1]) for (const yas of [25, 50, 70]) for (const kcal of [100, 150]) {
+      const pl = kisi({ cinsiyet, kilo, boy, aktivite, hiz, yas, hedefKilo: kilo * 0.85 }, [{ kcal, bas: '2026-01-05' }]);
+      const f = HAFTA.map((a) => calc.esnekFark(a, pl)), gunler = HAFTA.map((a) => calc.gunHedefi(a, pl));
+      assert.equal(gunler.reduce((t, x) => t + x, 0), 7 * pl.hedef, 'haftalık toplam birebir');
+      assert.ok(f[0] >= -kcal && f[4] === -2 * f[0], 'fazla, azın iki katı');
+      if (!f[0]) continue;
+      acik++;
+      if (f[0] > -kcal) kirpilan++;
+      for (const h of gunler) {
+        assert.ok(h >= taban({ cinsiyet }), 'taban');
+        assert.ok(pl.tdee - h <= Math.min(1000, pl.tdee * 0.3) + 1e-9, `en yüksek açık: ${pl.tdee - h}`);
+      }
+    }
+  assert.ok(acik > 50 && kirpilan > 5, `senaryo gerçek: açık ${acik}, kırpılan ${kirpilan}`);
+});
+
+test('Y8b: hamile, bakım, mola, Ramazan, 18 yaş altı ve güvenlikle yumuşayan planda kapalı, nedeni var', () => {
+  const pasif = (ek, neden, a = PZT) => {
+    const pl = kisi(ek);
+    assert.match(calc.esnekEngel(store.get().profil, pl, a) || '', neden, JSON.stringify(ek));
+    for (const g of HAFTA) assert.equal(calc.esnekFark(g, pl), 0);
+  };
+  pasif({ cinsiyet: 'k', saglik: { hamile: true } }, /Bu dönemde/);
+  pasif({ yas: 16 }, /18 yaş/);
+  pasif({ mod: 'bakim', modBaslangic: '2026-11-01' }, /kilo verme/);
+  pasif({ mod: 'mola', modBaslangic: '2026-12-16', modBitis: '2026-12-22' }, /kilo verme/);
+  pasif({ ramazan: { acik: true, bas: '2026-12-20', bit: '2027-01-10' } }, /Ramazan/);
+  pasif({ saglik: { insulin: true } }, /Güvenlik/);
+  pasif({ yas: 70, hiz: 1 }, /Güvenlik/);
+  pasif({ hiz: 0.5, hizYavasla: { once: 1, yeni: 0.5, tarih: '2026-12-01' } }, /Güvenlik/);
+  pasif({ hedefKilo: 100 }, /kilo verme/);
+  pasif({ hiz: 0.75 }, /daha yavaş bir hızda/); // açık zaten harcamanın %30'unda
+  const pl = kisi();
+  assert.equal(calc.esnekEngel(store.get().profil, pl, PZT), null);
+  store.guncelle((s) => { s.plan = { yogunMod: { acik: true } }; });
+  assert.equal(calc.esnekFark(PZT, pl), 0, 'yoğun modda kapalı');
+  store.sifirla();
+});
+
+test('Y8b: değişiklik pazartesi başlar, geçmiş hafta ve süren hafta aynı kalır', () => {
+  const car = '2026-12-16';
+  const l1 = calc.esnekAyarla(undefined, 100, car);
+  assert.deepEqual(l1, [{ kcal: 100, bas: '2026-12-21' }]);
+  assert.deepEqual(calc.esnekAyarla(undefined, 100, PZT), [{ kcal: 100, bas: PZT }], 'bugün pazartesiyse bugün');
+  const pl = kisi({}, l1);
+  assert.deepEqual(HAFTA.map((a) => calc.esnekFark(a, pl)), [0, 0, 0, 0, 0, 0, 0], 'yarım haftada yalnız fazla gün yok');
+  assert.equal(calc.esnekFark('2026-12-25', pl), 200);
+  assert.deepEqual(calc.esnekAyarla(l1, 0, car), [], 'başlamadan vazgeçildi');
+  const l2 = calc.esnekAyarla(l1, 0, '2026-12-23');
+  assert.deepEqual(l2, [{ kcal: 100, bas: '2026-12-21' }, { kcal: 0, bas: '2026-12-28' }]);
+  assert.equal(calc.esnekSecimi({ esnek: l2 }), 0);
+  assert.equal(calc.esnekSecimi({ esnek: l2 }, '2026-12-25'), 100);
+  store.sifirla();
+});
+
+test('Y8b: Bugün hareket payını esnek farkla karıştırmaz; haftanın özeti günün kendi bandıyla sayar', () => {
+  assert.match(oku('js/views/bugun.js'), /const hareketPayi = hedef - pl\.hedef - esnek;/);
+  assert.match(oku('js/program.js'), /bolge\(t\.k, bantlar\[i\]\.alt, bantlar\[i\]\.ust\)/);
+});
