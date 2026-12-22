@@ -125,26 +125,45 @@ test('nabız: seçilmeden kaydedilmez; dokunarak sayılır; gün başına tek ka
   assert.deepEqual(await al(`s.saglikVeri.nabiz.map((q) => q.deger)`), [71, 66]);
 });
 
-test('tansiyon: iki sütun, ters değer ve boş nabız; kayıt biçimi; acil değerde uyarı bildirimi', D, async () => {
-  await ac('tansiyon', `store.guncelle((s) => { s.saglikVeri.tansiyon = []; })`);
+test('tansiyon: aletin ekranı, üç çark; önceki değer soluk, seçilmeden kaydedilmez; kayıt biçimi; acil uyarı', D, async () => {
+  await ac('tansiyon', `store.guncelle((s) => { s.saglikVeri.tansiyon = [{ t: dun, zaman: '09:00', buyuk: 124, kucuk: 81, nabiz: 70 }]; })`);
+  assert.equal(await t.js(`return document.querySelector('.sayfa [data-b]').placeholder`), '124');
   await bas('[data-kaydet]'); assert.equal(await acik(), 1);
   await yaz('[data-b]', '80'); await yaz('[data-k]', '90'); await bas('[data-kaydet]'); assert.equal(await acik(), 1, 'büyük küçükten yüksek olmalı');
-  const [x, y, w, h] = await kutu('[data-eg-tup="b"]');
-  await surukle(x + w / 2, y + h * 0.8, x + w / 2, y + 6 + (h - 12) * (1 - 50 / 150));
-  assert.ok(Math.abs(+(await t.js(`return document.querySelector('.sayfa [data-b]').value`)) - 120) <= 1);
-  await yaz('[data-b]', '126'); await yaz('[data-k]', '82'); await yaz('[data-zaman]', '08:30'); await bas('[data-kaydet]');
-  assert.deepEqual(await al(`s.saglikVeri.tansiyon.map(({ t, ...q }) => q)`), [{ zaman: '08:30', buyuk: 126, kucuk: 82, nabiz: null }]);
+  await yaz('[data-b]', '120');
+  const [x, y, w, h] = await kutu('[data-eg-tn="b"] .eg-tn-cark');
+  await surukle(x + w / 2, y + h / 2 + 60, x + w / 2, y + h / 2); await bekle(250);
+  assert.equal(await t.js(`return document.querySelector('.sayfa [data-b]').value`), '122', '30 px = 1');
+  await yaz('[data-k]', '82'); await yaz('[data-zaman]', '08:30');
+  assert.deepEqual(await t.js(`return [document.querySelector('.sayfa [data-eg-sinif]').textContent, [...document.querySelectorAll('.sayfa .eg-olcek i')].findIndex((q) => q.matches('.yan'))]`), ['Normal', 1]);
+  await bas('[data-kaydet]');
+  assert.deepEqual(await al(`s.saglikVeri.tansiyon.slice(1).map(({ t, ...q }) => q)`), [{ zaman: '08:30', buyuk: 122, kucuk: 82, nabiz: null }]);
   await ac('tansiyon'); await yaz('[data-b]', '185'); await yaz('[data-k]', '112'); await yaz('[data-n]', '88'); await bas('[data-kaydet]');
   assert.match(await t.js(`return document.querySelector('.bildirim').textContent`), /Tansiyon çok yüksek/);
+  assert.equal(await al(`s.saglikVeri.tansiyon.at(-1).nabiz`), 88);
 });
 
-test('vücut yağı: elle girilir, saatten gelen ezmez', D, async () => {
-  await ac('yag', `store.guncelle((s) => { delete s.saglikVeri.yagTarti; })`);
-  await yaz('[data-yag]', '27,4'); await bas('[data-kaydet]');
-  assert.deepEqual(await t.js(`${S} const { yagBirlestir } = await import('/js/hcVeri.js'); store.guncelle((s) => yagBirlestir(s, [{ startDate: new Date().toISOString(), value: 31, sourceId: 'x' }])); return store.get().saglikVeri.yagTarti.map((q) => [q.yuzde, q.kaynak ?? null])`), [[27.4, null]]);
+test('vücut yağı: ölçülerden hesaplanır (Ölçüm ekranıyla aynı sayı), eksik ölçü istenir, yüzde uydurulmaz; hamilelikte hesap yok', D, async () => {
+  const yuzde = () => t.js(`return document.querySelector('.sayfa [data-eg-yuzde]').textContent`);
+  await ac('yag', `store.guncelle((s) => { s.olcum = [{ t: gunEkle(b, -9), boyun: 42, bel: 110 }, { t: dun, kol: 35 }]; s.profil.boy = 181; s.profil.cinsiyet = 'e'; s.saglikVeri.yagTarti = [{ t: b, yuzde: 31, kaynak: 'hc' }]; })`);
+  const beklenen = await t.js(`const { vucutYagi } = await import('/js/calc.js'); return vucutYagi({ cinsiyet: 'e', boy: 181 }, { boyun: 42, karin: 112 }).toFixed(1).replace('.', ',')`);
+  await t.js(`document.querySelector('.sayfa [data-olcu="bel"]').click(); return 1`); await yaz('[data-olcu="bel"] input', '112');
+  assert.equal(await yuzde(), `%${beklenen}tahmini`);
+  await bas('[data-kaydet]');
+  assert.deepEqual(await al(`[s.olcum.map((q) => [q.t === b, q.bel ?? null, q.boyun ?? null]), s.saglikVeri.yagTarti]`), [[[false, 110, 42], [false, null, null], [true, 112, null]], [{ t: await al('b'), yuzde: 31, kaynak: 'hc' }]], 'yalnız değişen ölçü yazılır; tartının verisine dokunulmaz');
+  await t.js(`[...document.querySelectorAll('.bildirim button')].find((q) => /Geri al/.test(q.textContent)).click(); return 1`);
+  assert.equal(await al(`s.olcum.length`), 2);
+  await ac('yag', `store.guncelle((s) => { s.profil.cinsiyet = 'k'; s.olcum = [{ t: dun, boyun: 34, bel: 80 }]; })`);
+  assert.equal(await yuzde(), '?'); assert.match(await t.js(`return document.querySelector('.sayfa [data-eg-ozet]').textContent`), /^Kalça ölçünü gir/);
+  assert.equal(await t.js(`return document.querySelector('.sayfa .secili').dataset.olcu`), 'kalca');
+  await bas('[data-kaydet]'); assert.equal(await acik(), 1);
+  await yaz('[data-olcu="kalca"] input', '104'); assert.match(await yuzde(), /^%2\d,\d|^%3\d,\d/);
+  await ac('yag', `store.guncelle((s) => { s.profil.saglik = { ...s.profil.saglik, hamile: true }; })`);
+  assert.equal(await yuzde(), '?'); assert.match(await t.js(`return document.querySelector('.sayfa [data-eg-ozet]').textContent`), /hesaplanmaz/);
+  await t.js(`${S} store.guncelle((s) => { s.profil.saglik.hamile = false; s.profil.cinsiyet = 'e'; }); return 1`);
 });
 
-test('360 × 640 ve klavye açıkken (iPhone dahil) Kaydet görünür; taşma yok; sağlık seçiminde hepsi doluyken dört kutu', D, async () => {
+test('360 × 640 ve klavye açıkken (iPhone dahil) Kaydet görünür; taşma yok; sağlık seçiminde hepsi doluyken üç kutu', D, async () => {
   await t.boyut(360, 640, 1, true);
   for (const tur of ['kilo', 'adim', 'uyku', 'su', 'hareket', 'nabiz', 'tansiyon', 'yag']) {
     await ac(tur);
@@ -159,7 +178,7 @@ test('360 × 640 ve klavye açıkken (iPhone dahil) Kaydet görünür; taşma yo
     assert.ok((await olc())[0] <= 350 && (await kutu('.sayfa-bas'))[1] >= 0, `${tur}: iPhone klavyesi`);
   }
   await t.boyut(390, 844, 1, true); await t.git(`/?s=${++n}#/bugun`);
-  await t.js(`${S} store.guncelle((s) => { s.saglikVeri = { uyku: [{ t: b, yatis: '23:00', kalkis: '07:00', saat: 8 }], nabiz: [{ t: b, deger: 60 }], tansiyon: [{ t: b, buyuk: 120, kucuk: 80 }], yagTarti: [{ t: b, yuzde: 25 }] }; }); await (await import('/js/saglikEkran.js')).saglikSecAc(); return 1`); await bekle(300);
-  assert.equal(await t.js(`return document.querySelectorAll('.sayfa [data-elle]').length`), 4);
+  await t.js(`${S} store.guncelle((s) => { s.saglikVeri = { uyku: [{ t: b, yatis: '23:00', kalkis: '07:00', saat: 8 }], nabiz: [{ t: b, deger: 60 }], tansiyon: [{ t: b, buyuk: 120, kucuk: 80 }]}; }); await (await import('/js/saglikEkran.js')).saglikSecAc(); return 1`); await bekle(300);
+  assert.equal(await t.js(`return document.querySelectorAll('.sayfa [data-elle]').length`), 3);
   assert.deepEqual(t.hatalar, []);
 });

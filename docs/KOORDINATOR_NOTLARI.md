@@ -2995,8 +2995,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 
 - Kullanıcı isteği: saatini ya da Apple Sağlık'ı bağlayamayan elle girsin; her verinin ekranı ayrı ve öteki yeni ekranlar kadar şık olsun.
 - `js/elleGiris.js`: kilo, adım, uyku, su, hareket. `js/elleSaglik.js`: nabız, tansiyon, vücut yağı. `js/elleGir.js`: hepsini açan kutular; dışarıdan `elleAc('uyku')` ya da `elleGirAc()`. Stil `css/elle.css`, hepsi ilk açılışta yüklenir (ilk yükleme büyümez).
-- Kayıt biçimleri değişmedi. Elle girilen değer saatten geleni ezer; vücut yağında bu kural yoktu, eklendi (`js/hcVeri.js`).
-- Nabız, tansiyon ve yağda önceki ölçüm yalnız soluk görünür; seçilmeden kaydedilmez. Şüpheli değer bir kez sorulur.
+- Kayıt biçimleri değişmedi. Elle girilen değer saatten geleni ezer.
+- Vücut yağı elle seçilmez, ölçülerden hesaplanır (kullanıcı, 23 Aralık): `calc.js` `vucutYagi`, Ölçüm ekranıyla aynı sayı; eksik ölçü istenir, hamilelikte hesap yok. Tartıdan kendiliğinden gelen yüzdeye dokunulmaz.
+- Tansiyon aletin ekranı gibi üç çark (kullanıcı sıvı sütunlarını beğenmedi); altta altı sınıflı ince ölçek.
+- Nabız ve tansiyonda önceki ölçüm yalnız soluk görünür; seçilmeden kaydedilmez. Şüpheli değer bir kez sorulur.
 - Kalp hızı değişkenliği ve gece oksijeni bilerek yok: ilki elle ölçülemez, ikincisi gece ortalamasıdır; gündüz parmak ölçümü yanlış uyarı çıkarırdı.
 - Eski formlar kalktı (`js/sayfalar.js`, `js/saglikEkran.js`); `tartiAc`, `adimAc`, `hareketAc` aynı adla sürüyor. Bugün'de su sayısına dokununca miktar yazılır.
 - Test: `tests/elle-giris-tarayici.test.mjs` (10 deneme). Görüntüler: `docs/tasarim/onay/elle-giris/`. **Denenmedi:** gerçek telefon ve gerçek iPhone.

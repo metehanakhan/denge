@@ -1,10 +1,12 @@
 // "Elle gir" merkezi: her veri kendi renginde bir kutu, içinde son değeri; dokununca o verinin kendi giriş ekranı açılır
 // (js/elleGiris.js, js/elleSaglik.js). Saatini ya da Apple Sağlık'ı bağlayamayan buradan girer (js/saatEkran.js, js/iphoneSaglik.js).
 import { store, anahtar, gunOku } from './store.js';
+import { vucutYagi, sonOlcumler, kayitModu } from './calc.js';
 import { sayfaAc, ikon, sayi, ondalik, ondalikSabit, tarihYaz } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { stil } from './elleGiris.js';
 
+const yag = (s) => { const y = vucutYagi(s.profil, sonOlcumler().son); return y >= 3 && y <= 65 ? `%${ondalik(y)}, tahmini` : 'Ölçünü gir'; };
 const G = () => import('./elleGiris.js'), S = () => import('./elleSaglik.js');
 // Tek liste: kimlik → açan işlev. Başka ekranlar da bununla açar: elleAc('uyku')
 export const ELLE = {
@@ -20,6 +22,7 @@ export const ELLE = {
 export const elleAc = (tur, tarih = anahtar(), secim = {}) => ELLE[tur]?.ac(tarih, secim);
 
 // Kutudaki satır: bugün girildiyse değer ve tik, yoksa son değer ve günü
+// Vücut yağı ölçülerden hesaplanır (js/elleSaglik.js); kutudaki sayı Ölçüm ekranıyla aynı işlevden
 export function elleOzeti(s = store.get(), t = anahtar()) {
   const g = gunOku(t) || {}, v = s.saglikVeri || {}, son = (l) => (l || []).filter((x) => x.t <= t).at(-1);
   const satir = (x, yaz) => (x ? { d: `${yaz(x)}${x.t === t ? '' : `, ${tarihYaz(x.t, true)}`}`, bugun: x.t === t } : { d: 'Ekle', bugun: false });
@@ -32,7 +35,7 @@ export function elleOzeti(s = store.get(), t = anahtar()) {
     hareket: dk ? { d: `${dk} dk`, bugun: true } : { d: 'Ekle' },
     nabiz: satir(son(v.nabiz), (x) => `${x.deger} atım`),
     tansiyon: satir(son(v.tansiyon), (x) => `${x.buyuk}/${x.kucuk}`),
-    yag: satir(son(v.yagTarti), (x) => `%${ondalik(x.yuzde)}`),
+    yag: { d: yag(s) },
   };
 }
 export async function elleGirAc({ turler = Object.keys(ELLE), baslik = 'Elle gir', saat = false } = {}) {
@@ -41,7 +44,7 @@ export async function elleGirAc({ turler = Object.keys(ELLE), baslik = 'Elle gir
   const kok = sayfa.querySelector('[data-eg-merkez]');
   const ciz = () => {
     const o = elleOzeti();
-    kok.innerHTML = turler.map((id) => { const x = ELLE[id]; return `<button type="button" class="eg-kutu" data-elle="${id}" style="--t1:${x.ton[0]};--t2:${x.ton[1]}"><span class="eg-kutu-ust">${simgeKutusu(x.simge, 36)}${o[id].bugun ? `<span class="tik">${ikon('tamam', 'k')}</span>` : ''}</span><span><b>${x.ad}</b><span class="d">${o[id].d}</span></span></button>`; }).join('')
+    kok.innerHTML = turler.filter((id) => id !== 'yag' || !kayitModu()).map((id) => { const x = ELLE[id]; return `<button type="button" class="eg-kutu" data-elle="${id}" style="--t1:${x.ton[0]};--t2:${x.ton[1]}"><span class="eg-kutu-ust">${simgeKutusu(x.simge, 36)}${o[id].bugun ? `<span class="tik">${ikon('tamam', 'k')}</span>` : ''}</span><span><b>${x.ad}</b><span class="d">${o[id].d}</span></span></button>`; }).join('')
       + (saat ? `<button type="button" class="eg-tumu genis" data-eg-saat>${ikon('saat', 'k')} Saatini bağla</button>` : '');
   };
   ciz();

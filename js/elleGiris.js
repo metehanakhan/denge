@@ -1,6 +1,6 @@
 // Elle giriş ekranları (22 Aralık, kullanıcı: "manuel girer manuel veri girme ekranı güzelleştir ayrı ayrı gitsinler").
 // Saatini ya da Apple Sağlık'ı bağlayamayan her veriyi kendine özgü bir ekranla girer: kilo tartının camında, adım bugünün
-// sütununu çekerek, uyku kadranda, su bardağı doldurarak, hareket dakika çarkıyla (nabız, tansiyon, yağ: js/elleSaglik.js).
+// sütununu çekerek, uyku kadranda, su bardağı doldurarak, hareket dakika çarkıyla (nabız, tansiyon, yağ hesabı: js/elleSaglik.js).
 // Dil: docs/tasarim/UFUK.md. Stil: css/elle.css, ilk açılışta yüklenir. Kayıt biçimleri DEĞİŞMEZ: tarti, gunler[t].adim / su /
 // hareket, saglikVeri.*; elle girilen değer saatten geleni ezer (kaynak alanı yazılmaz; js/hcVeri.js, js/saglikbag.js).
 import { store, anahtar, gun, gunOku, gunEkle, uid, tartiKaydet, tartiSil } from './store.js';
@@ -119,6 +119,22 @@ export function girdiBagla(g, fn) {
   g.addEventListener('input', () => { boy(); fn(okuSayi(g.value.replace(/\.(?=\d{3}\b)/g, ''))); });
   g.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); g.blur(); } });
   return (metin) => { if (document.activeElement !== g || g.value !== metin) g.value = metin; g.removeAttribute('aria-invalid'); g.closest('.eg-sahne, .eg-ust')?.querySelectorAll('.alan-hata').forEach((x) => x.remove()); boy(); };
+}
+// Çark: px = bir adım; bırakınca hızına göre biraz daha döner. Yerinden oynamayan dokunuş sayıyı yazmaya açar (odak).
+export function carkBagla(el, { px, adim, min, max, oku, yaz, ciz, odak }) {
+  let b = null, dur = 0;
+  const kur = (v0, yol) => { const n = v0 - (yol / px) * adim, v = kis(Math.round(n / adim) * adim, min, max); if (v !== oku()) titret(3); yaz(v); ciz(kis(((v - n) / adim) * px, -px / 2, px / 2)); };
+  surukle(el, (e, ne) => {
+    if (ne === 'bas') { cancelAnimationFrame(dur); b = { y: e.clientY, v: oku(), z: performance.now(), son: e.clientY, hiz: 0, oynadi: false }; return true; }
+    if (!b) return true;
+    if (ne === 'suruk') { const z = performance.now(); b.hiz = 0.6 * b.hiz + 0.4 * ((e.clientY - b.son) / Math.max(1, z - b.z)); b.son = e.clientY; b.z = z; if (Math.abs(e.clientY - b.y) > 5) { b.oynadi = true; document.activeElement?.blur?.(); kur(b.v, e.clientY - b.y); } return true; }
+    const o = b; b = null;
+    if (!o.oynadi) { odak(); return true; }
+    let yol = o.son - o.y, h = performance.now() - o.z > 80 || azHareket() ? 0 : o.hiz * 16;
+    const akis = () => { h *= 0.92; yol += h; if (Math.abs(h) < 0.6 || !el.isConnected) { ciz(0); return; } kur(o.v, yol); dur = requestAnimationFrame(akis); };
+    akis();
+    return true;
+  });
 }
 // Şüpheli değer bir kez sorulur; aynı değerle yeniden Kaydet'e dokunulursa geçer
 export const birKez = () => { let son = null; return (deger, el, metin) => { if (son === deger) return true; son = deger; alanHatasi(el, `${metin} Doğruysa yeniden Kaydet'e dokun.`); return false; }; };
@@ -458,20 +474,7 @@ export function hareketAc(tarih = anahtar(), kayit = null, { sonra } = {}) {
         const cark = sayfa.querySelector('[data-eg-cark]');
         yaz = girdiBagla(sayfa.querySelector('[data-sure]'), (v) => { dk = v > 0 ? Math.round(v) : 0; guncelle(sayfa, true); });
         aria = kaydirici(cark, { ad: 'Süre', min: 5, max: 600, adim: 5, oku: () => dk, metin: () => `${dk} dakika`, yaz: (v) => { dk = kis(v, 5, 600); guncelle(sayfa); } });
-        // Çark: 44 px = 5 dakika; bırakınca hızına göre biraz daha döner. Yerinden oynamayan dokunuş sayıyı yazmaya açar.
-        let b = null, dur = 0;
-        const kur = (dk0, yol) => { const n = dk0 - (yol / 44) * 5, v = kis(Math.round(n / 5) * 5, 5, 600); if (v !== dk) { dk = v; titret(4); } guncelle(sayfa, false, kis((v - n) * 8.8, -22, 22)); };
-        surukle(cark, (e, ne) => {
-          if (ne === 'bas') { cancelAnimationFrame(dur); b = { y: e.clientY, dk, z: performance.now(), son: e.clientY, hiz: 0, oynadi: false }; return true; }
-          if (!b) return true;
-          if (ne === 'suruk') { const z = performance.now(); b.hiz = 0.6 * b.hiz + 0.4 * ((e.clientY - b.son) / Math.max(1, z - b.z)); b.son = e.clientY; b.z = z; if (Math.abs(e.clientY - b.y) > 5) { b.oynadi = true; document.activeElement?.blur?.(); kur(b.dk, e.clientY - b.y); } return true; }
-          const o = b; b = null;
-          if (!o.oynadi) { sayfa.querySelector('[data-sure]').focus(); return true; }
-          let yol = o.son - o.y, h = performance.now() - o.z > 80 || azHareket() ? 0 : o.hiz * 16;
-          const akis = () => { h *= 0.92; yol += h; if (Math.abs(h) < 0.6 || !cark.isConnected) { guncelle(sayfa); return; } kur(o.dk, yol); dur = requestAnimationFrame(akis); };
-          akis();
-          return true;
-        });
+        carkBagla(cark, { px: 44, adim: 5, min: 5, max: 600, oku: () => dk, ciz: (kay) => guncelle(sayfa, false, kay), yaz: (v) => { dk = v; }, odak: () => sayfa.querySelector('[data-sure]').focus() });
         sayfa.addEventListener('click', (e) => {
           const x = e.target.closest('[data-tip]'), hz = e.target.closest('[data-dk-sec]');
           if (x) { secili = HAREKETLER.find((h) => h.id === x.dataset.tip); titret(); guncelle(sayfa); } else if (hz) { dk = +hz.dataset.dkSec; titret(); guncelle(sayfa); }
