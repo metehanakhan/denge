@@ -52,6 +52,9 @@ test('uygulanan kayıt sonradan düzeltilir: gün, miktar, süre', () => {
   kur(); let c = konus('dün akşama 1 porsiyon mantı ekle', 'evet', 'aslında evvelsi gündü'); assert.equal(c.w.eylem.islemler[0].op, 'kalemTasi');
   kur(); c = konus('bugün 40 dakika yürüdüm', 'evet', 'yanlış yazmışım 30du'); assert.deepEqual(c.w.eylem.islemler.map((x) => x.op), ['hareketSil', 'hareket']);
 });
+test('"10 adet" porsiyonunda söylenen sayı tanedir', () => {
+  kur(); const c = konus('dün ara öğüne 10 badem ekle', 'evet', 'badem 8di aslında'); const y = c.w.eylem.islemler[0].yeni; assert.equal(y.mik, 0.8); assert.ok(y.k < 80, String(y.k)); assert.match(c.metin, /8 adet/);
+});
 test('yapılamayan ikinci istek sessizce düşmez', () => { kur(); const c = sor('1 bardak su ekle ve raporu müdürüme gönder'); assert.match(c.w.not, /raporu müdürüme gönder/); });
 test('takip sorusu önceki konuyla birlikte okunur', () => {
   const konuda = (re, ...l) => { kur(); const c = konus(...l); assert.match(c.metin, re, `${l.join(' / ')} → ${c.metin}`); };

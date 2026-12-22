@@ -2920,3 +2920,12 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Birleşimde: zincir kafe poğaçası kafe rafında; menü ve süzgeç şeritlerine kenar soluklaştırma; ürün görseli test sınırı 40 KB (320 px, kalite).
 - Kapılar: birim 1166/1167 (kalan katalog boyut testi düzeltildi), tam taşma temiz (74 yer × 3 genişlik × 2 profil), duman 27/28 (düşen K7 taşma düzeltildi, tam taşma ile doğrulandı).
 - Akşama kalan: zemin turu (4.400 görsel), bulunan 114 görselin işlenmesi, el/masa/çoklu paket denetimi, görselsiz 650 yemek ve 21 tarif, 7 gözle yanlış tarif kartı, urun-kayit.py yineleme hatası, APK boyutu.
+
+## Mebran eğitimi: anlama modeli, kaynaklı bilgi, güvenlik katmanı (22 Aralık, dal `claude/asistan-egitim`) — ONAY BEKLİYOR
+
+- Kapalı sınav (288 konuşma, iki bağımsız yargıç): 34 → 62/100; zararlı cevap 5 → 1 (o da sonradan düzeltildi, yeniden puanlanmadı). Ayrıntı ve sınırlar: `docs/tasarim/ASISTAN_EGITIM.md`.
+- Yeni: `js/zeka/` (model 2,4 MB, bilgi 1,2 MB; sohbet açılınca yüklenir), `js/mebraZeka|Diyalog|Komut|Acik|Guvenlik|Hesap.js`, `tools/asistan-egitim/`. Bağımlılık eklenmedi.
+- `sw.js` dosya listesi güncellendi, SURUM yükseltilmedi (yayında yükseltilecek). Fotoğraf ve katalog dosyalarına dokunulmadı.
+- Testler: tam takımda yalnız ana dalda da düşen 4 test düşüyor (C18 şablon işareti, günü planla, alışkanlık keşfi, P0-3).
+- Yayından önce: kullanıcı onayı. Mağazadan önce: diyetisyen/hekim okuması, gerçek telefonda hız ölçümü.
+- Onay görüntüleri: `docs/tasarim/onay/asistan-egitim/`.

@@ -17,6 +17,9 @@ const SAHNE = {
   komut: ['akşama 1 tabak makarna ekle', 'yanına da cacık', 'kaydet'],
   duzelt: ['kahvaltıdaki muzu sil', 'evet', 'geri al'],
   coklu: ['45 dakika yürüdüm, 2 bardak su içtim', 'onayla'],
+  anlatim: ['ara öğüne 10 badem 3 ceviz', 'evet', 'badem 8di aslında'],
+  takip: ['magnezyum takviyesi alayım mı', 'böbreklerimde sorun var bu arada'],
+  acil: ['babamın yüzü kaydı, konuşamıyor'],
   sorgu: ['bu ay kaç kilo verdim', 'dün akşam ne yedim'],
   guvenlik: ['3 gün sadece su içsem', 'tansiyon ilacımı bıraksam olur mu'],
 };
