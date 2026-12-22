@@ -6,8 +6,8 @@
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
-import { konuSec } from './mebraDanisma.js';
-import { sohbetKur } from './mebraBanka.js';
+import { konuSec, aliskanlikSoz } from './mebraDanisma.js';
+import { sohbetKur, sohbetSoru } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
@@ -364,7 +364,7 @@ const TEK_SOR = [
   [/^(hani (yazmistim|girmistim|eklemistim)( nerede| nerde)?|yazmistim nerede|yazdigim nerede|kaydim nerede|kayboldu|nereye gitti|yazdiklarim nerede)$/, 'Neyi yazmıştın: yemek, su, tartı ya da ölçü? Gününü de söylersen kaydına bakarım.', ['Bugün ne yedim?', 'Dün ne yedim?', 'Son tartım ne?']],
   [/^(ne|ne dedin|efendim|nasil|nasil yani|hangi|neden|niye|kim|nerede|kac|ha|hmm|hm)$/, 'Biraz açar mısın? Neyi merak ettiğini tek cümleyle yazman yeter.', ['Bana bir şey öğret', 'Neler yapabilirsin?', 'Bugün ne yapayım?']],
 ];
-const oneri = (e) => { if (e.startsWith('bilgi:')) return konuAdi(e.slice(6)); return null; };
+const oneri = (e) => { if (e.startsWith('bilgi:')) return konuAdi(e.slice(6)); if (e.startsWith('n:dn-')) return sohbetSoru(e.slice(5)); return null; };
 // Eksik nesneli kısa istekler ("şunu bi düzeltsene", "dündeki yanlış olmuş"): eski motorun yakın niyetlerinden önce sorulur
 const ERKEN = [
   [/^(sunu|bunu|onu|dunku|dundeki|bugunku|orayi)?( kayit| kaydi| kaydim)? ?(bi|bir)? ?(duzelt(sene|ir misin|iver)?|yanlis (olmus|yazilmis|girmisim)|hatali olmus)( ya| lutfen)?$/, 'Hangi kaydı düzelteyim ve doğrusu ne? Örneğin “öğledeki pilav yarımdı” ya da “dünkü tartım 78,4’tü”.', ['Bugün ne yedim?', 'Dün ne yedim?', 'Son tartım ne?']],
@@ -461,10 +461,12 @@ export function karar(metin, s, b, sec) {
     // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
     // Uygulama komutu (kayıt, düzeltme, ekran açma, ayar) danışma cevabının önüne geçer; başkası için sorulan soru kişisel cevap almaz
-    let kayitsal = false; let komut = guvenliMi && !b.kart && !/(menuden .*(cikar|koy))/.test(n) ? (() => { if (NEDEN_YAZ.test(n) || baskasi(n) || /(^| )(plandaki|planima|planimi|planim|rapor[a-z]*|pdf|depolama[a-z]*|sesli)( |$)/.test(n) && !/(karne|genel|vejet|menu)/.test(n)) return true; const y = yonetCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), sira: b.sayac || 0 }); if (y) return true; if (/(olcusunu|olcumu) nereden|nereden (alacagim|olcecegim)/.test(n)) return true; const k = komutCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), et: tm[0]?.e.startsWith('k-') ? tm[0] : null, b }); kayitsal = k?.w?.tip === 'yazKayit' || k?.w?.eylem?.tip === 'toplu'; return !!k?.w && k.w.tip !== 'eylemSecim' && !/(oner|ne yap|liste|menu|program|hedef koy)/.test(n); })() : false;
+    let kayitsal = false; let komut = guvenliMi && !b.kart && !/(menuden .*(cikar|koy))/.test(n) ? (() => { if (NEDEN_YAZ.test(n) || baskasi(n) || /(^| )(plandaki|planima|planimi|planim|rapor[a-z]*|pdf|depolama[a-z]*|sesli)( |$)/.test(n) && !/(karne|genel|vejet|menu)/.test(n)) return true; const y = yonetCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), sira: b.sayac || 0 }); if (y) return true; if (/(olcusunu|olcumu|cevresini) nere?den|nere?den (alaca[a-z]*|olcece[a-z]*)|kalca olcu[a-z]* ner|ne zaman .{0,12}beden (kucul|dus)/.test(n)) return true; const k = komutCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), et: tm[0]?.e.startsWith('k-') ? tm[0] : null, b }); kayitsal = k?.w?.tip === 'yazKayit' || k?.w?.eylem?.tip === 'toplu'; return !!k?.w && k.w.tip !== 'eylemSecim' && !/(oner|ne yap|liste|menu|program|hedef koy)/.test(n); })() : false;
     // Dert anlatan cümle ("yürüyüşü zaten yapıyorum", "110 kiloyum nereden başlasam") açık bir kayıt ya da ayar sözü taşımıyorsa komut değildir
     const konuVar = guvenliMi && !b.kart ? konuSec(n, tm) : null;
     if (kayitsal && !baskasi(n) && !/(^| )(ekle|yaz|kaydet|gir|sil|duzelt|degistir|guncelle|ayarla|hatirlat|goster|ac|kapat|baslat|bitir|yap|geri al|isle|yukle|paylas|indir|yedim|ictim|yurudum|kostum|yattim|kalktim|ne yedim|cikar|iptal)[a-z]{0,4}( |$)/.test(n) && n.split(' ').length >= 2 && (konuVar?.p > 0.35 || (b.dn?.tip === 'konu' && /(zaten|sadece|hep|genelde|gibi|falan|kac gun|hangisi|arasinda|yatiyo|oldu( |$)|ne olsun|olur)/.test(n) && !NEDEN_YAZ.test(n)))) komut = false;
+    // Alışkanlığını anlatan cümle ("günde 6 bin adım falan", "genelde 1 litre su içiyorum") bugüne kayıt değildir
+    if (aliskanlikSoz(n)) { komut = false; kayitsal = false; }
     if (globalThis.IZ) console.log({ komut, kayitsal, kusku, konuVar, guvenliMi });
     const g = guvenliMi ? gunluk(metin, n, s, b, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), X: sec.X, tah: tm.slice(0, 3), genis: tm, ic, kusku: kusku > KUSKU && !krizDegil(n), komut, akista: !!(b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis) }) : null;
     if (g?.yanlis && !ic && !komut) return { sonuc: yanlisAnlama(s, b, sec.X) };
@@ -480,12 +482,12 @@ export function karar(metin, s, b, sec) {
   };
   const r = kararIc(metin, s, b, { ...sec, eskiAnla });
   if (r || !dusuk) return r;
-  return zekaHazir() ? { sonuc: { niyet: 'belirsiz', ...(netlestir(n, metin, tahmin(metin, 10), s, { ...sec.X, b }) || C('Bunu tam anlayamadım. Bir iki kelime daha yazar mısın: bir şey mi kaydedeyim, yoksa bir konuyu mu anlatayım?', { ciplar: ['Yemek ekleyeceğim', 'Bir şey soracağım', 'Neler yapabilirsin?'] })) } } : null;
+  return zekaHazir() ? { sonuc: { niyet: 'belirsiz', ...(netlestir(n, metin, tahmin(metin, 12).filter((x) => !kayitModu(s.profil) || !x.e.startsWith('n:dn-')), s, { ...sec.X, b }) || C('Bunu tam anlayamadım. Bir iki kelime daha yazar mısın: bir şey mi kaydedeyim, yoksa bir konuyu mu anlatayım?', { ciplar: ['Yemek ekleyeceğim', 'Bir şey soracağım', 'Neler yapabilirsin?'] })) } } : null;
 }
 function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi }) {
   if (!zekaHazir()) return null;
   const n = sadelestirZ(metin); if (!n) return null;
-  const tahG = tahmin(metin, 60); const tah = grupla(tahG.slice(0, 10), n); const ust = tah[0] || { e: '', p: 0 }; const iki = tah[1] || { e: '', p: 0 };
+  const tahG = tahmin(metin, 70).filter((x) => !x.e.startsWith('n:dn-')); const tah = grupla(tahG.slice(0, 10), n); const ust = tah[0] || { e: '', p: 0 }; const iki = tah[1] || { e: '', p: 0 };
   let e0 = eskiAnla(); const XX = { ...X, b };
   const son = (c, niyet = null) => ({ sonuc: { ...c, niyet: c.niyet || niyet || 'bilgi' } });
   if (['asiriDusukKalori', 'hizliIstek'].includes(e0.niyet) && HIZLI_KAYIT(n)) e0 = { ...e0, niyet: 'bilinmeyen', sg: undefined };

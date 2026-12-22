@@ -34,10 +34,13 @@ for (const x of oku('mevcut')) {
 for (const x of Object.values(ek)) kz(x, [['merak', x.merak], ...Object.entries(x.f)]);
 for (const x of Object.values(yeni)) { if (x.mi && !x.mi.startsWith('f:')) x.mi = git(x.mi); x.il = x.il.map(git); }
 // Danışma sohbeti (js/mebraBanka.js): alt soru başına cevap (c), kayıtlı hâli (v), sonda sorulan (s) ve çip olarak kısa soru (q)
+const { soruMu, bicimler } = await import('../../js/mebraBanka.js'); const { sadelestirZ } = await import('../../js/mebraZeka.js');
 const sohbet = {};
 for (const x of oku('sohbet')) {
   const q = x.cip || x.soru.map((z) => z.trim()).filter((z) => /^[A-ZÇĞİÖŞÜ]/.test(z) && /\?$/.test(z) && z.length <= 52).sort((a, b) => a.length - b.length)[0];
-  sohbet[`${x.konu}.${x.alt}`] = { c: duz(x.cevap), ...(x.veri ? { v: duz(x.veri) } : {}), ...(x.son ? { s: duz(x.son) } : {}), ...(q ? { q } : {}) };
+  const say = {}; const mi = [...x.soru, ...(x.cip ? [x.cip, x.cip, x.cip] : [])].map(sadelestirZ).filter(soruMu); for (const z of mi) for (const b of bicimler(z)) say[b] = (say[b] || 0) + 1;
+  const t = /^(Evet|Hayır)/.test(x.cevap) || /^(Evet|Hayır)/.test(x.veri || '') ? Object.keys(say).filter((b) => say[b] >= Math.max(2, mi.length * 0.25)) : [];
+  sohbet[`${x.konu}.${x.alt}`] = { ...(t.length ? { t } : {}), c: duz(x.cevap), ...(x.veri ? { v: duz(x.veri) } : {}), ...(x.son ? { s: duz(x.son) } : {}), ...(q ? { q } : {}) };
 }
 fs.mkdirSync(join(KOK, 'js', 'zeka'), { recursive: true });
 fs.writeFileSync(join(KOK, 'js', 'zeka', 'bilgi.json'), JSON.stringify({ surum: '2026-12-22', yer, yeni, ek, sohbet }));

@@ -21,6 +21,15 @@ const DEGER = {
   verilen: (K) => (K.toplam >= 1 ? kg(K.toplam) : null), kalanKilo: (K) => (K.kalanKg >= 0.5 ? kg(K.kalanKg) : null), hiz: (K) => (K.hiz != null && K.hiz <= -0.1 ? kg(-K.hiz) : null),
 };
 const yerler = (m) => [...new Set([...m.matchAll(/\{(\w+)\}/g)].map((x) => x[1]))];
+// Baştaki "Evet," ya da "Hayır," yalnız soru o alt sorunun kendi biçimindeyse kalır ("spor şart mı" sorusuna "Evet, evde olur" denmez)
+const BICIM = { sart: /(sart|gerek|zorunda|lazim|mecbur|kesmeli|birakmali)/, olur: /(olur|olmaz|s[ae]m( |$)|yenir|icilir|yiyebil|icebil|yapabil|serbest|yiyeyim|iceyim)/, yapar: /(yapar|aldir|zayiflat|erit|yakar|yakti|artir|bozar|etkiler|zarar|yarar|ise yara)/, iyi: /(normal|dogru|saglikli|iyi|sorun|fazla|az m|cok m|yeter)/, gider: /(veril|verebil|verir|zayiflan|gider|gecer|olacak|kalici|duzelir|doner)/ };
+export const soruMu = (n) => /(^| )m[iu](y[a-z]*|s[a-z]*|d[a-z]*)?( |$)/.test(n);
+export const bicimler = (n) => Object.keys(BICIM).filter((b) => BICIM[b].test(n));
+export function basiDuzelt(metin, k, n) {
+  if (!/^(Evet|Hayır)\b/.test(metin) && !/^Hayır/.test(metin)) return metin; if (!n) return metin;
+  if (soruMu(n)) { const t = B[k]?.t || []; const y = bicimler(n); if (t.some((x) => y.includes(x)) || (!y.length && t.length)) return metin; }
+  const m = metin.replace(/^(Evet|Hayır)[,;.:]? +/, ''); return m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
+}
 export function sohbetMetni(k, K, soylenen = []) {
   const x = B[k]; if (!x) return null;
   if (x.v) { const y = yerler(x.v); const d = Object.fromEntries(y.map((a) => [a, DEGER[a]?.(K, k)])); if (y.every((a) => d[a]) && !y.some((a) => soylenen.includes(a))) return { metin: x.v.replace(/\{(\w+)\}/g, (_, a) => d[a]), sayilar: y }; }
@@ -50,7 +59,8 @@ function altSec(n, konu, ilk = []) {
 // İlk cümle: { k, konu, p, yakin } ya da null. zorla: söyleyişinden konusu kesin olan cümlenin konusu
 export function sohbetSec(n, tah, kardes, zorla = null) {
   if (!sohbetVar()) return null; const { l, disi } = topla(tah, kardes); const u = zorla && KONU.has(zorla) ? l.find((x) => x.konu === zorla) || { konu: zorla, p: 0.5, altlar: [] } : l[0];
-  if (!u || (!zorla && (u.p < 0.25 || u.p < disi.p * 1.1))) return null;
+  const uzun = n.split(' ').length >= 5 && disi.e.startsWith('bilgi:'); // dert anlatan uzun cümlede daha düşük olasılık da yeter
+  if (!u || (!zorla && (u.p < (uzun ? 0.14 : 0.25) || u.p < disi.p * 1.1))) return null;
   const a = altSec(n, u.konu, u.altlar); return { k: a[0].k, konu: u.konu, p: Math.max(u.p, zorla ? 0.7 : 0), yakin: a.slice(1).filter((x) => x.p > 0.05).map((x) => x.k) };
 }
 // Konu açıkken gelen cümle. gor: bu sohbette verilmiş alt cevaplar
