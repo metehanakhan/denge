@@ -14,7 +14,7 @@ import { rozetKontrol } from './rozet.js';
 import {
   GIYSI_ALANLARI, ORTAK_ALANLAR, giysiKaydet, giysiSil, sonGiysi, olcuTamamlik, referanslar, referansOzet, referansSil, ubGrup,
 } from './giysiOlcu.js';
-import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani } from './ui.js';
+import { sayfaAc, ikon, esc, ondalik, bildir, titret, tarihYaz, onayla, cubuk, okuSayi, tarihAlani, ayrinti } from './ui.js';
 import { grafikYerlestir } from './charts.js';
 import { TAKVIM_TURLERI, takvimBaglami, turTakvimi, sonrakiHedef, sonrakiHedefler, kisaAd, kalanHedefi, kartSatiri, kalanMetni, kopruMetni, takvimSayfaHtml, seritHtml, ortakUfuk } from './bedenTakvimEkran.js';
 
@@ -201,7 +201,7 @@ export function kaynakKartlari(t, r, yas, duzelt, cizim) {
   kartlar.push({
     gorsel: C.tabloKarsilastir ? C.tabloKarsilastir() : liste([['Ürün sayfası', 'bak'], ['Farklıysa', 'düzelt']]),
     baslik: 'Tablo yanlışsa',
-    metin: 'Ürün sayfasındaki tabloyla karşılaştır. Farklıysa düzelt; tek bir ürün içinse “Bu ürüne bak”ı kullan.',
+    metin: 'Ürün sayfasındaki tabloya bak, farklıysa düzelt.',
     eylem: { ad: 'Tabloyu düzelt', calistir: duzelt },
   });
   return kartlar;
@@ -594,7 +594,7 @@ function tabloDuzenleAc(t0, sonra) {
   const ciz = () => {
     const sut = sutunlar();
     kok.innerHTML = `
-      <p class="ikincil kucuk">Markanın beden rehberindeki <b>vücut ölçülerini</b> (giysi ölçüsü değil) cm olarak yaz: üst kutu en az, alt kutu en çok. Tek değer verilmişse yalnızca üst kutuya yaz.</p>
+      <p class="ikincil kucuk">Markanın beden rehberindeki <b>vücut ölçülerini</b> cm olarak yaz: üst kutu en az, alt kutu en çok.</p>
       <div class="form-izgara">
         <div class="alan"><label>Marka</label><input class="girdi" data-marka value="${esc(t.marka || '')}" maxlength="40"></div>
         <div class="alan"><label>Giysi türü</label><select class="girdi" data-tur>${TURLER.map((x) => `<option value="${x.id}" ${x.id === t.tur ? 'selected' : ''}>${x.ad}</option>`).join('')}</select></div>
@@ -665,9 +665,9 @@ export function magazaIcerik(s = store.get()) {
       ? '<div class="bos-durum">Önce Ölçüm sekmesinden göğüs ve bel ölçülerini gir.</div>'
       : `${favs.map(satir).join('') || '<div class="bos-durum">Favori markalarında tablo yok.</div>'}
         ${olcu.pantolonBel == null ? '<p class="kucuk" data-pantolon-cagri>Pantolon ve jean için önce pantolon belini ölç.</p>' : ''}
-        <p class="kucuk" data-oturma-ipucu>${ikon('bilgi', 'k')} Pantolon: ${NOT.oturma.replace(/^./, (c) => c.toLocaleLowerCase('tr'))}</p>
-        <p class="ikincil kucuk">Ölçülerin: ${OLCU_SIRA.filter((m) => olcu[m] != null).map((m) => `${OLCU_AD[m]} ${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])}`).join(', ')} cm${tahmini.length ? ' (≈ boy ve kilondan tahmin)' : ''}</p>
-        <p class="ikincil kucuk">${UYARI}</p>`;
+        <div class="liste">${ayrinti(`<div class="yigin"><p data-oturma-ipucu>Pantolon: ${NOT.oturma.replace(/^./, (c) => c.toLocaleLowerCase('tr'))}</p>
+        <p>Ölçülerin: ${OLCU_SIRA.filter((m) => olcu[m] != null).map((m) => `${OLCU_AD[m]} ${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])}`).join(', ')} cm${tahmini.length ? ' (≈ boy ve kilondan tahmin)' : ''}</p>
+        <p>${UYARI}</p></div>`, 'Ölçülerin ve kalıp')}</div>`;
 }
 export function magazaAc() {
   sayfaAc({ baslik: 'Mağazadayım', sinif: 'tam-boy magaza-sayfa', icerik: magazaIcerik() });

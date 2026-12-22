@@ -122,6 +122,17 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
       const l = await js("return [...document.querySelectorAll('#icerik [data-e]')].map((x) => x.dataset.e)");
       for (const e of [...new Set(l)]) { await ac('daha'); await dokun(`#icerik [data-e="${e}"]`, 900); await cek('ayar-' + e); if (await js("const g = [...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa-govde')].at(-1); return !!g && g.scrollHeight > g.clientHeight + 40")) await cek('ayar-' + e + '-tam', { tam: true }); await kapat(); }
     },
+    // İkinci tur: menülerden açılan öteki iç sayfalar (yalnız açılış görüntüsü)
+    async icsayfa() {
+      await profil('demo'); await ac('bugun');
+      const L = [['saglik-sec', 'saglikEkran.js', 'saglikSecAc()'], ['tansiyon', 'saglikEkran.js', "saglikAc('tansiyon')"], ['uyku', 'saglikEkran.js', "saglikAc('uyku')"], ['nabiz', 'saglikEkran.js', "saglikAc('nabiz')"], ['tahlil', 'saglikEkran.js', "saglikAc('tahlil')"], ['form', 'saglikEkran.js', "saglikAc('form')"], ['yagtarti', 'saglikEkran.js', "saglikAc('yag')"],
+        ['yagayrinti', 'views/vucut.js', 'yagAyrintisiAc()'], ['hafta', 'program.js', 'haftaOzetiAc()'], ['gunsonu', 'program.js', 'gunuTamamlaAc()'], ['rozetler', 'rozet.js', 'rozetlerAc()'], ['plan30', 'planEkran.js', 'planAc()'], ['gunsayfasi', 'planEkran.js', 'gunSayfasiAc()'], ['iceaktar', 'views/plan.js', 'iceAktarAc()'],
+        ['karsilastir', 'fotoEkran.js', 'karsilastirAc()'], ['soru', 'tur.js', "soruAc('trend')"], ['urunbak', 'bedenEkran.js', "urunBakAc('ust')"], ['takvimbeden', 'bedenEkran.js', 'bedenTakvimiAc()'], ['tarifyeni', 'tarifEkran.js', 'tarifAc()'], ['alisveris', 'haftalikEkran.js', 'alisverisAc()'], ['yedek', 'sayfalar.js', 'yedekAl()'], ['hcbilgi', 'hcEkran.js', 'hcAc()']];
+      for (const [ad, dosya, f] of L) { try { await js(`const m = await import('/js/${dosya}'); m.${f};`); await bekle(900); if (ad === 'hcbilgi') await dokun('[data-hc-bilgi="oncelik"]', 700); await cek('ic-' + ad); } catch (e) { console.log(`  ! ic-${ad}: ${e.message}`); } await kapat(); }
+      await js("const P = await import('/js/plan.js'); const v = await import('/js/views/plan.js'); v.planimAc();"); await bekle(700); await dokun('[data-pl-olustur]', 1500); await cek('ic-planonizle');
+      await dokun('.sayfa .dugme:not(.hayalet):not(.ikincil-d)', 1500); await cek('ic-planim'); await kapat();
+      await ac('ilerleme'); await js("document.querySelector('[data-duzenle], [data-ayrinti]')?.click()"); await bekle(900); await cek('ic-ilerleme');
+    },
     async kurulum() {
       await ac('bugun'); await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);
       await git(`/?c=${++n}#/`); await bekle(600);

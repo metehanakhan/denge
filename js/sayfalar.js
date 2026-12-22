@@ -36,7 +36,7 @@ export function tartiAc(tarih = anahtar(), mevcut = null) {
       </div>
       <p class="ikincil kucuk tarti-not" data-tarti-not hidden></p>
       <div class="alan"><label>Tarih</label>${tarihAlani({ deger: tarih, max: anahtar() })}</div>
-      <p class="ikincil kucuk">Sabah, tuvaletten sonra ve aç karnına. Günlük oynamalar normal; Kiloa genel gidişe bakar.</p>
+      <p class="ikincil kucuk">Sabah, aç karnına. Kiloa genel gidişe bakar.</p>
       <div class="satir" style="gap:var(--b-3)">
         ${mevcut != null ? `<button class="dugme tehlike" data-sil aria-label="Bu tartıyı sil">${ikon('sil')}</button>` : ''}
         <button class="dugme esnek" data-kaydet>Kaydet</button>
@@ -166,8 +166,8 @@ export function adimAc(tarih = anahtar()) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Adım sayısı',
     icerik: `
-      <p class="ikincil">Telefonundaki sağlık uygulamasında (Samsung Health, Google Fit) gördüğün günlük adım sayısını yaz.</p>
-      ${g?.adimKaynak === 'hc' ? '<p class="ikincil kucuk">Bu sayı Health Connect\'ten geliyor. Elle yazarsan bu gün için seninki geçerli olur; silersen (0) yine Health Connect\'ten gelir.</p>' : ''}
+      <p class="ikincil">Telefonundaki sağlık uygulamasından bak.</p>
+      ${g?.adimKaynak === 'hc' ? '<p class="ikincil kucuk">Health Connect’ten geliyor. Yazarsan seninki geçerli olur, 0 yazarsan geri döner.</p>' : ''}
       <div class="girdi-birim"><input class="girdi buyuk" inputmode="numeric" data-adim value="${g?.adim || ''}" placeholder="0"><span>adım</span></div>
       <div class="kart duz" data-ozet></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,

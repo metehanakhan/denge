@@ -101,9 +101,9 @@ export function modlarAc() {
         <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
           <label class="anahtar-dugme"><input type="checkbox" disabled aria-label="Ramazan modu kapalı"><span></span></label></div>
         <p class="ikincil kucuk">${KAYIT.ramazan}</p>
-      </div>` : `<div class="kart duz yigin" style="gap:var(--b-3)">
-        <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
-          <label class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''}><span></span></label></div>
+      </div>` : `<div class="liste"><label class="liste-ogesi"><span class="esnek"><b>Ramazan modu</b><span>${tarihYaz(r.bas, true)} – ${tarihYaz(r.bit, true)}</span></span>
+          <span class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''} aria-label="Ramazan modu"><span></span></span></label></div>
+      <div class="yigin ic-form"${r.acik ? '' : ' hidden'}>
         <p class="ikincil kucuk rz-satir">Tarihleri Diyanet’ten doğrula. <button type="button" class="hikaye-bag" data-hikaye="ramazan-modu">Neler değişir?</button></p>
         <div class="form-izgara">
           <div class="alan"><label>Başlangıç</label>${tarihAlani({ deger: r.bas, veri: 'data-rz="bas"', etiket: 'Başlangıç' })}</div>

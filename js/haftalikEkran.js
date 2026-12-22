@@ -11,7 +11,7 @@ import { tarifDersKutusu } from './dersler.js';
 import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi } from './yemekGorsel.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
 import { FOODS } from './foods.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, GUN_KISA } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
 const GUN_AD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -223,8 +223,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
         ${t.etiket.length ? `<p class="ikincil kucuk">${t.etiket.map(etiketAd).join(', ')}</p>` : ''}
       </div>
       ${alerjenSatiri(t.icerik)}
-      <div><p class="bolum-baslik">Malzemeler</p>
-        <ul class="malzeme-liste">${t.malzemeler.map((x) => `<li><span>${esc(x.o || '')}</span><b>${esc(besinAdi(x.fid))}</b><small>${sayi(x.g)} g</small></li>`).join('')}</ul></div>
+      ${icGrup('Malzemeler', t.malzemeler.map((x) => `<div class="liste-ogesi yt-malzeme"><span class="esnek"><b>${esc(besinAdi(x.fid))}</b>${x.o ? `<span>${esc(x.o)}</span>` : ''}</span><span class="ds-deger">${sayi(x.g)} g</span></div>`).join(''))}
       ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p>${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div>` : ''}
       <div class="ikili-eylem">
         ${t.adimlar.length ? `<button class="dugme ikincil-d" data-adim-adim>${ikon('kitap', 'k')} Adım adım</button>` : ''}

@@ -137,7 +137,7 @@ export async function hcAc({ adimTani = false } = {}) {
             ${v >= 8 ? `<div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">12 aylık geçmiş</span><b>${s.hc?.gecmisIzin ? (s.hc?.gecmisAlindi ? 'alındı' : 'sıradaki eşitlemede') : 'izin yok'}</b></div>` : ''}</div>
           <div class="ikili-eylem"><button class="dugme hayalet" data-kes>Bağlantıyı kes</button><button class="dugme" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
         : `<button class="dugme tam" data-baglan>${ikon('kalp', 'k')} Health Connect'e bağlan</button>
-           <p class="ikincil kucuk">Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>`}
+           <p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>`}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
       <div class="adim-tani"><button class="satir arasi metin-dugme hc-tani-ac" data-adim-tani aria-expanded="${adimTaniAcik}"><b>Adım tanılama</b>${ikon(adimTaniAcik ? 'eksi' : 'arti', 'k')}</button>
