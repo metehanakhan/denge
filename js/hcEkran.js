@@ -1,7 +1,7 @@
 // Daha > Health Connect (Prompt S): bağlantı, tür başına aç/kapat, son eşitleme, "Hangi veri geliyor?" tanılaması,
 // Huawei saat kurulum yardımı ve telefon + saat birlikteyken uygulama önceliği kartı. Tembel yüklenir.
 import { store } from './store.js';
-import { sayfaAc, ikon, esc, bildir, sayi } from './ui.js';
+import { sayfaAc, ikon, esc, bildir, sayi, ayrinti } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { eskiEsitleme } from './calc.js';
 import { hcDestek, hcBagli, hcBaglan, hcKes, hcSenkron, hcTurleri, hcTurAc, hcAyarlariAc, HC_OKU, HC_YAZ } from './saglikbag.js';
@@ -55,12 +55,12 @@ export function hcBilgi(konu, v) {
     <p class="ikincil kucuk">Beslenme, günü bitince yazılır (bir önceki günün kalori ve proteini); böylece Google Health'te de görünür.</p>` };
   return { baslik: 'Hangi değer geçerli?', icerik: `
     <p>Aynı gün için elle girdiğin değer her zaman önceliklidir. Gelen kayıtlar kaynağıyla işaretlenir (<span class="rozet notr hc">HC</span>, ör. Huawei Health).</p>
-    <p>Saatin kalorisi hedefine doğrudan eklenmez: harcaman tartı trendinden ölçülüyorsa hiç, formülle hesaplanıyorsa yarısı eklenir.</p>
-    <div><p class="bolum-baslik">Telefon ve saat birlikte adım sayıyorsa</p>
-      <p>Health Connect günlük toplamı kendisi ayıklar ama hangi uygulamanın önce geleceğini sen seçersin: Health Connect › Veri ve erişim › Adımlar › “Uygulama önceliği”. Saatini (ya da köprü uygulamasını) en üste al.</p>
-      ${v >= 8 && hcBagli() ? '<button class="dugme kucuk-d ikincil-d" data-hc-ayar style="margin-top:var(--b-2)">Health Connect ayarlarını aç</button>' : ''}</div>
-    <div><p class="bolum-baslik">Ne zaman eşitlenir?</p>
-      <p>Uygulama her açılışta ve öne geldiğinde eşitlenir. Köprü uygulaması (ör. Health Sync) saatlik aktarıyorsa veri birkaç saat gecikebilir.</p></div>` };
+    <div class="liste">
+      ${ayrinti('<p>Doğrudan eklenmez: harcaman tartı trendinden ölçülüyorsa hiç, formülle hesaplanıyorsa yarısı eklenir.</p>', 'Saatin kalorisi hedefe eklenir mi?')}
+      ${ayrinti(`<p>Health Connect günlük toplamı kendisi ayıklar, hangi uygulamanın önce geleceğini sen seçersin: Health Connect › Veri ve erişim › Adımlar › “Uygulama önceliği”. Saatini (ya da köprü uygulamasını) en üste al.</p>
+        ${v >= 8 && hcBagli() ? '<button class="dugme kucuk-d ikincil-d" data-hc-ayar style="margin-top:var(--b-2)">Health Connect ayarlarını aç</button>' : ''}`, 'Telefon ve saat birlikte sayıyorsa')}
+      ${ayrinti('<p>Uygulama her açılışta ve öne geldiğinde eşitlenir. Köprü uygulaması (ör. Health Sync) saatlik aktarıyorsa veri birkaç saat gecikebilir.</p>', 'Ne zaman eşitlenir?')}
+    </div>` };
 }
 async function hcBilgiAc(konu, v) {
   const { baslik, icerik } = hcBilgi(konu, v);

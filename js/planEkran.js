@@ -95,7 +95,7 @@ export function planOzetSayilari(s = store.get(), { bugun = anahtar() } = {}) {
 export const PLAN_TAMAM = {
   baslik: '30 gün tamam',
   metin: 'Bir ayı geride bıraktın. Asıl kazanç bu ritim.',
-  sonra: 'Bundan sonra Bugün’deki görev her gün tek bir adım söyler; haftalık özet yönünü gösterir.',
+  sonra: 'Bugün’deki görev her gün tek adım söyler.',
 };
 export function planTamamAc() {
   const o = planOzetSayilari();

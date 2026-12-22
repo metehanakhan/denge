@@ -84,3 +84,21 @@ test('Araçlar: ayarların üstünde, dokuz kutu, arama satır sınıfıyla bulu
 test('ilk tartı geri alınınca profildeki kilo eski hâline döner', () => {
   assert.match(oku('js/sayfalar.js'), /s\.profil\.kilo = s\.tarti\.at\(-1\)\?\.kg \?\? kilo;/);
 });
+
+test('küçük ikon ailesi: kullanılan her ad çizili, dolgulu gövde ve dolu ayrıntı css ile gelir', async () => {
+  const { ikon } = await import('../js/ui.js');
+  const { readdirSync } = await import('node:fs');
+  const adlar = new Set();
+  for (const k of ['js', 'js/views']) for (const f of readdirSync(new URL(`../${k}/`, import.meta.url))) if (f.endsWith('.js')) for (const m of oku(`${k}/${f}`).matchAll(/\bikon\('([a-z]+)'/g)) adlar.add(m[1]);
+  assert.ok(adlar.size > 35);
+  for (const ad of [...adlar, 'basak', 'tuz']) assert.match(ikon(ad), /<(path|rect|circle|g) /, ad);
+  assert.match(oku('css/app.css'), /\.ikon \.ik-y, \.ikon \.ik-g \{ fill: currentColor; fill-opacity: \.2; \}/);
+});
+
+test('iç sayfa dili: ayrıntı katlanır satır, formül ve gizlilik metni silinmedi', async () => {
+  const { ayrinti, icGrup } = await import('../js/ui.js');
+  assert.match(ayrinti('<p>x</p>', 'Neden?'), /^<details class="ic-ayrinti"><summary>.*Neden\?.*<\/summary><div><p>x<\/p><\/div><\/details>$/);
+  assert.match(icGrup('Ad', '<i></i>', 'not'), /bolum-baslik">Ad<.*class="liste"><i><\/i>.*ic-not">not</);
+  const d = oku('js/views/daha.js');
+  for (const x of ['6,25×boy', '7.700 kcal', '1.000 kcal ve harcamanın %30', '35 ml', 'Open Food Facts’e gider', 'tıbbi bir cihaz değildir']) assert.ok(d.includes(x), x);
+});
