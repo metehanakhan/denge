@@ -16,12 +16,14 @@ const bul = async (sec) => { for (let i = 0; i < 60; i++) { if (await js(`return
 const olay = (sec, ad, oran = 0.3) => js(`const s = document.querySelector(${JSON.stringify(sec)}), b = s.getBoundingClientRect(); s.dispatchEvent(new PointerEvent('${ad}', { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: b.left + b.width * ${oran}, clientY: b.top + b.height / 2 })); return 1;`);
 const yazi = (sec) => js(`return document.querySelector(${JSON.stringify(sec)})?.textContent.trim()`);
 
-test('kilo grafiği: vurgulanan değer başlıktaki son tartı; dokununca o gün, kaydırınca geri', { skip: atla, timeout: 90000 }, async () => {
+test('kilo grafiği: büyük söz dönemin farkı, hap başlıktaki son tartı; dokununca o günün tartısı, kaydırınca geri', { skip: atla, timeout: 90000 }, async () => {
   await git('/?g=2#/ilerleme?sekme=kilo');
-  const G = '[data-kilo-grafik] svg', D = '[data-tur="kilo"] [data-g-deger]';
+  const G = '[data-kilo-grafik] svg', D = '[data-tur="kilo"] [data-g-deger]', A = '[data-tur="kilo"] [data-g-alt]';
   await bul(G);
-  const ilk = await yazi(D);
-  assert.equal(ilk, (await yazi(G + ' .ilg-hap text')) + 'kg', 'hap başlıkla aynı');
+  const ilk = await yazi(D), ilkAlt = await yazi(A), son = await yazi(G + ' .ilg-hap text');
+  // 22 Aralık (Ufuk): büyük söz "7,1 kg verdin"; son tartı hemen altındaki cümlenin sonunda ("… kg'dan 106,9 kg'a")
+  assert.match(ilk, /^[\d,]+kg (verdin|aldın|fark)$/);
+  assert.ok(ilkAlt.includes(`${son} kg'`), `hap (${son}) başlıktaki son tartı: ${ilkAlt}`);
   await olay(G, 'pointerdown');
   const secili = await yazi(D);
   assert.notEqual(secili, ilk);
@@ -30,6 +32,7 @@ test('kilo grafiği: vurgulanan değer başlıktaki son tartı; dokununca o gün
   assert.ok(await js(`return +getComputedStyle(document.querySelector('${G} .ilg-koridor')).opacity < 0.2`), 'beklenen yol koyulaşmaz');
   await olay(G, 'pointercancel');
   assert.equal(await yazi(D), ilk);
+  assert.equal(await yazi(A), ilkAlt);
 });
 
 test('iki grafik: ikincisine dokununca birincisi eski hâline döner; boyut değişince de', { skip: atla, timeout: 90000 }, async () => {

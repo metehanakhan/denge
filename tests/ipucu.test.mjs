@@ -48,9 +48,11 @@ test('22 Aralık "hint istemiyorum": kendiliğinden çıkan balon, ipucu satır�
 
 test('"Anlat" düğmesi: her konu kimliği listede, sorusu var; sayaçta düğme yok', async () => {
   const { KONULAR } = await import('../js/mebranGiris.js');
-  const { anlatDugmesi } = await import('../js/ui.js');
-  const h = anlatDugmesi('trend', 'Trend');
-  assert.match(h, /data-mebran-anlat="trend" aria-label="Trend: Mebran anlatsın"/);
+  const { anlatDugmesi, ANLATIM } = await import('../js/ui.js');
+  assert.match(anlatDugmesi('trend', 'Trend'), /data-anlat="kilo" aria-expanded="false" aria-label="Trend: Mebran anlatsın"/, 'karta gelen anlatım');
+  assert.match(anlatDugmesi('kompozisyon', 'Vücut'), /data-mebran-anlat="kompozisyon" aria-label="Vücut: Mebran anlatsın"/, 'karta özel anlatımı yok: sohbet');
+  const { anlatVar } = await import('../js/mebraAnlat.js');
+  for (const id of Object.values(ANLATIM)) assert.ok(anlatVar(id), 'anlatım konusu yok: ' + id);
   const kaynak = ['js', 'js/views'].flatMap((d) => readdirSync(join(KOK, d)).filter((f) => f.endsWith('.js')).map((f) => oku(`${d}/${f}`))).join('\n');
   const kullanilan = new Set([...kaynak.matchAll(/anlatDugmesi\('([a-z-]+)'/g)].map((m) => m[1]));
   assert.ok(kullanilan.size >= 9);

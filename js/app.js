@@ -284,6 +284,7 @@ window.addEventListener('denge:hata', (e) => bildir(e.detail));
 tarifleriYenile();
 ciz();
 kokKaydiKur();
+import('./mebraAnlat.js').then((m) => m.anlatKur()).catch(() => {}); // Mebran anlatsın: [data-anlat] düğmeleri
 import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 bildirimleriBaslat();
 hcBaslat();

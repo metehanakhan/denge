@@ -723,7 +723,7 @@ function kur() {
   const yaricap = () => Math.ceil(Math.hypot(innerWidth, innerHeight));
   async function ac() {
     T.T.mesgul = true; T.T.bakisKilit = true;
-    T.sohbetKatmani(true); T.ipucuGizle(); T.suzmeDur();
+    T.sohbetKatmani(true); T.suzmeDur();
     document.body.append(kok);
     document.body.classList.add('mebra-acik');
     gecmisCiz();
@@ -766,7 +766,7 @@ function kur() {
     T.T.durum = 'kose'; T.T.bakisKilit = false; T.T.mesgul = false; T.bak(0, 0);
     T.sohbetKatmani(false);
     T.suzul();
-    setTimeout(() => T.ipucuGoster(), sure(500));
+    setTimeout(() => T.kutlamaHareketi(), sure(500));
   }
 
   // ---------- Olaylar ----------

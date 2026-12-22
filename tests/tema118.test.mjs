@@ -77,6 +77,7 @@ test('metinlerde asistanın adı düz yazılmaz (ASISTAN_ADI / adEki)', () => {
 
 test('Ayarlar: Asistan bölümünde anahtarlar mevcut alanlara yazar; arama ve tema seçici erişilebilir', () => {
   const d = oku('js/views/daha.js');
+  assert.doesNotMatch(d, /anahtarSatir\('ipucu'/, '22 Aralık: ipucu balonu kalktı, anahtarı da yok');
   assert.match(d, /anahtarSatir\('ozet', [^)]*!s\.mebra\?\.ozetKapali\)/);
   assert.match(d, /\{ ozet: 'ozetKapali' \}\[mb\.dataset\.mbAyar\]/);
   assert.match(d, /data-ds-ara[^>]*aria-label="Ayarlarda ara"/);

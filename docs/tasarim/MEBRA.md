@@ -52,9 +52,9 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
 
   Telefonun hareket ayarı uygulama açıkken değişirse top köşede durağan kalır. Denetim: `node tools/top-denetimi.mjs`;
   tablo `docs/tasarim/onay/119-apk-hareket/DENETIM.md`.
-- **İpucu balonu:** gerçek veriden kısa öneriler gösterir ("Kahvaltını yazmayı unutma"); cümleler 6,5 saniyede bir döner
-  ve liste bitince balon kaybolur. Günlük sayı ve aralık `IPUCU_GUN` / `IPUCU_ARA_DK` ile sınırlıdır. Kapatılabilir
-  (`s.mebra.ipucuKapali`).
+- **İpucu balonu kaldırıldı (22 Aralık, kullanıcı isteği):** Mebran kendiliğinden konuşmaz; bilgiyi karttaki düğmeye
+  dokununca anlatır (`MEBRAN_ANLAT.md`). Kutlama anında top yine sessizce takla atar (`mebraTop.kutlamaHareketi`).
+  Eski `s.mebra.ipucu` ve `s.mebra.ipucuKapali` veride durabilir, okunmaz.
 - Kaynak: `js/mebraTop.js`.
 
 ### 2.1 Hızlı girişler (118/tema, ONAY BEKLİYOR)
@@ -64,7 +64,7 @@ Yeni bir özellik tasarlanırken "Bu Mebra'dan da yapılabilir mi?" diye sorulur
   modunda kalori dili yok; gece öğün önerilmez. Küreye dokununca sohbet açılır.
 - **Sekmeler:** Öğünler'de "Ne yesem?" kartında "<Ad>'a sor" (saate göre öğün sorusu), Ölçüm'de manken kartının altında
   "Nasıl ölçerim?" / "Ne zaman küçülürüm?", İlerleme'nin her alt sekmesinin başında o sekmeye uygun tek soru.
-- **Ayarlar > Asistan:** Konuş, ipucu balonu (`ipucuKapali`), günün özeti (`ozetKapali`), yemek tercihlerim (gör /
+- **Ayarlar > Asistan:** Konuş, günün özeti (`ozetKapali`), yemek tercihlerim (gör /
   unut, `mebraTarif.tercihUnut`), hareket durumu (telefonun ayarı; uygulama içi anahtar yok). Ayarlarda arama sonuç
   vermezse yazılan soru asistana gider.
 - Hepsi `js/mebranGiris.js` belge dinleyicisiyle `mebraEkran.mebraAc({ soru })` çağırır; top ve sohbet ekranı aynı.
@@ -234,7 +234,7 @@ Eylem düğmeleri (`git`, `ogunEkle`, `suEkle`, `olcu`, `yedek`, `hatirlatma`…
 | Alan | Ne |
 |---|---|
 | `sohbet` | Son 40 mesaj |
-| `ipucu`, `ipucuKapali` | İpucu balonunun günü ve kapalı olup olmadığı |
+| `ipucu`, `ipucuKapali` | Eski ipucu balonu (22 Aralık'ta kaldırıldı); okunmaz |
 | `ozetKapali` | Karşılama özetleri kapalı mı |
 | `tercih` | `{ sev: [], sevme: [] }`; tarif anahtarları, her biri en çok 40 |
 | `ilk` | İlk karşılamanın günü (ilk kez açılışta tanışma cümlesi) |

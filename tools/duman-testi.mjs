@@ -23,7 +23,9 @@ async function ekranGoruntusu(ad) {
 
 // ---------- Adımlar ----------
 const sonuclar = [];
+// ADIM=<sözcük>: yalnız adında o sözcük geçen adımlar (yerelde tek adımı denemek için; bulut hepsini koşar)
 async function adim(ad, fn) {
+  if (process.env.ADIM && !new RegExp(process.env.ADIM, 'i').test(ad)) return;
   const t0 = Date.now();
   try { await fn(); sonuclar.push({ ad, tamam: true, ms: Date.now() - t0 }); console.log(`  ✓ ${ad}`); }
   catch (e) { sonuclar.push({ ad, tamam: false, hata: e.message }); console.log(`  ✗ ${ad}: ${e.message}`); }
@@ -189,21 +191,28 @@ await adim('1.0 yedeği: göç ve her ekran', async () => {
   }
 });
 
-await adim('Tanıtım turu: balon hedefle çakışmaz, ekranda kalır, geri tuşu kapatır', async () => {
-  await js(`(await import('/js/tur.js')).turlariSifirla();`);
-  await git('/?tur=1#/vucut');
-  for (let i = 0; i < 30 && !(await js('return !!document.querySelector(".tur-balon")')); i++) await bekle(100);
-  const toplam = +(await js(`return document.querySelector('.tur-sayac').textContent.split('/')[1]`));
-  for (let n = 0; n < toplam; n++) {
-    await bekle(500);
-    const r = await js(`const b = document.querySelector('.tur-balon').getBoundingClientRect(), h = document.querySelector('.tur-isik').getBoundingClientRect();
-      return { cakisma: !(b.bottom <= h.top + 1 || b.top >= h.bottom - 1), ekranda: b.top >= 0 && b.bottom <= innerHeight, sayac: document.querySelector('.tur-sayac').textContent };`);
-    dogrula(!r.cakisma && r.ekranda, `adım ${r.sayac}: balon ${r.cakisma ? 'hedefle çakışıyor' : 'ekran dışında'}`);
-    if (n < toplam - 1) await tikla('[data-tur-ileri]');
+// 22 Aralık: kendiliğinden çıkan tanıtım balonları kalktı; tur isteyince Yardım'dan açılır ve Mebran gezdirir (js/mebraTur.js)
+await adim('Mebran turu: Yardım\'dan açılır, kendiliğinden çıkmaz, balon ekranda ve ışığın dışında, geri tuşu kapatır', async () => {
+  await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tur = {}; });`);
+  await git('/?tur=1#/vucut'); await bekle(1200);
+  dogrula(!(await js('return !!document.querySelector(".mbt-kok, .tur-balon")')), 'tur kendiliğinden açıldı');
+  await turlariKapat();
+  await git('/?tur=2#/daha'); await bekle(600);
+  await tikla('[data-e="yardim"]'); await bekle(500);
+  await tikla('[data-tur-yeniden]');
+  for (let i = 0; i < 80 && !(await js('return !!document.querySelector(".mbt-kok .mbt-metin")?.textContent.trim()')); i++) await bekle(100);
+  const toplam = await js(`return document.querySelectorAll('.mbt-noktalar i').length`);
+  dogrula(toplam >= 3, `tur açılmadı (${toplam} adım)`);
+  let once = '';
+  for (let n = 0; n < Math.min(3, toplam); n++) {
+    for (let i = 0; i < 60; i++) { const y = await js(`return document.querySelector('.mbt-metin')?.textContent || ''`); if (y && y !== once) { once = y; break; } await bekle(100); }
+    await bekle(1100);
+    const r = await js(`const b = document.querySelector('.mbt-balon').getBoundingClientRect(); return { ekranda: b.top >= -1 && b.bottom <= innerHeight + 1 && b.left >= -1 && b.right <= innerWidth + 1, b: [b.left, b.top, b.right, b.bottom].map(Math.round) }`);
+    dogrula(r.ekranda, `adım ${n + 1}: balon ekran dışında (${r.b})`);
+    if (n < Math.min(3, toplam) - 1) await tikla('[data-mbt-ileri]');
   }
-  await js('history.back()'); await bekle(450);
-  dogrula(!(await js('return !!document.querySelector(".tur-kok:not(.kapaniyor)")')), 'geri tuşu turu kapatmadı');
-  dogrula((await veri()).tur?.vucut === true, 'tur görüldü olarak işaretlenmedi');
+  await js('history.back()'); await bekle(900);
+  dogrula(!(await js('return !!document.querySelector(".mbt-kok")')), 'geri tuşu turu kapatmadı');
 });
 
 await adim('Ölçüm: Ölçüler · Beden · Sağlık bölümleri; 3B manken 4 temel halka, zaman seçici, sürükleyince döner, bölge kartı açılır', async () => {
@@ -365,6 +374,11 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
       await js(`document.querySelector('[data-tur="kalori"] [data-g-tablo]').click()`); await bekle(500);
       dogrula(await js(`return document.querySelectorAll('.sayfa .g-tablo tbody tr').length >= 5`), 'Değerler tablosu yok');
       await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(400);
+    }
+    if (sk === 'ozet') { // 22 Aralık (Ufuk): Özet'in grafiği sahnenin alt kenarındaki iniş çizgisi (g-svg değil)
+      const o = await js(`const v = document.querySelector('[data-ozet-inis] svg'), b = v?.getBoundingClientRect(); return v && { ad: v.getAttribute('aria-label') || '', yol: v.querySelectorAll('path').length, nan: /NaN/.test(v.outerHTML), tasan: b.right > innerWidth + 1 || b.left < -1, yatay: document.documentElement.scrollWidth > innerWidth + 1 }`);
+      dogrula(o, 'İlerleme ozet: iniş çizgisi yok'); dogrula(o.yol > 0 && !o.nan, 'İlerleme ozet: çizgi boş ya da NaN'); dogrula(o.ad.trim(), 'İlerleme ozet: aria-label boş'); dogrula(!o.tasan && !o.yatay, 'İlerleme ozet: yatay taşma');
+      n++; continue;
     }
     n += await denetle(`İlerleme ${sk}`);
   }

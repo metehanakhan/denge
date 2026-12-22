@@ -274,10 +274,12 @@ export function render(kok) {
     bos.querySelector('[data-mebran-sor]').dataset.mebranSor = e.target.value.trim().slice(0, 80);
   };
   kok.onchange = async (e) => {
-    // 118/tema: asistan anahtarları (karşılama özeti: s.mebra.ozetKapali; ipucu balonu 22 Aralık'ta kalktı)
+    // 118/tema: asistan anahtarı (karşılama özeti: s.mebra.ozetKapali). Kendiliğinden konuşan balon kalktı; eski s.mebra.ipucuKapali ve
+    // s.mebra.ipucu veride durabilir, okunmaz
     const mb = e.target.closest('[data-mb-ayar]');
     if (mb) {
       const alan = { ozet: 'ozetKapali' }[mb.dataset.mbAyar];
+      if (!alan) return;
       store.sessiz((d) => { d.mebra = { ...(d.mebra || {}), [alan]: !mb.checked }; });
       bildir(mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı');
       return;

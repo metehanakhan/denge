@@ -202,7 +202,7 @@ test('başlıktaki top: tepki ve niyetten ifade; ciddi konuda yumuşak, anlaşı
 test('hareket azaltılmışsa top durağan: hiçbir hareket, tepki ya da olay animasyon başlatmaz', async () => {
   const T = await import('../js/mebraTop.js');
   store.sifirla();
-  store.guncelle((s) => { s.profil.kurulum = true; s.mebra = { ipucuKapali: true }; });
+  store.guncelle((s) => { s.profil.kurulum = true; });
   azalt = true;
   sayac.animate = 0;
   T.mebraTopuKur(true, { rota: 'bugun' });

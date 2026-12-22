@@ -96,8 +96,8 @@ export function yolculukKarti({ bas, simdi, hedef, tarihMetni }) {
       <div class="yol-serit" role="img" aria-label="Başlangıç ${ondalikSabit(bas)} kg, şimdi ${simdi != null ? ondalikSabit(simdi) : '—'} kg, hedef ${ondalikSabit(hedef)} kg; yolun yüzde ${sayi(oran * 100)}'i">
         <div class="ys-kutu"><i class="ys-dolu" style="width:${yuzde}%"></i><span class="ys-simdi" style="left:${yuzde}%"></span></div>
         <div class="ys-uclar" aria-hidden="true">
-          <span>Başlangıç<b>${ondalikSabit(bas)} kg</b></span>
-          <span class="ys-orta">Şimdi<b>${simdi != null ? ondalikSabit(simdi) : '—'} kg</b></span>
+          <span>Başlangıç<b>${ondalikSabit(bas)}</b></span>
+          <span class="ys-orta">Şimdi<b>${simdi != null ? ondalikSabit(simdi) : '—'}</b></span>
           <span class="ys-son">Hedef<b>${ondalikSabit(hedef)} kg</b></span>
         </div>
       </div>` : ''}
@@ -146,7 +146,7 @@ export function buHaftaKarti(v, { paylas = true, hedef = {}, bugun = anahtar() }
   };
   return `
     <section class="kart genis bu-hafta" data-tur="bu-hafta">
-      <div class="kart-bas"><h2>Bu hafta</h2>${paylas ? `<button type="button" class="ikon-dugme sag bh-paylas-d" data-hafta-paylas aria-label="Haftayı paylaş">${ikon('paylas', 'k')}</button>` : ''}</div>
+      <div class="kart-bas"><h2>Bu hafta</h2>${anlatDugmesi('hafta', 'Bu hafta')}${paylas ? `<button type="button" class="ikon-dugme sag bh-paylas-d" data-hafta-paylas aria-label="Haftayı paylaş">${ikon('paylas', 'k')}</button>` : ''}</div>
       ${HAFTA_OLCULERI.map(panel).join('')}
       <div class="bh-gunadi" aria-hidden="true">${gunler.map((t, i) => `<span${i === 6 ? ' class="simdi"' : ''}>${gunKisa(t)}</span>`).join('')}</div>
       <div class="bh-secim" role="group" aria-label="Ölçü">${HAFTA_OLCULERI.map((id) => `<button type="button" class="${id}" data-bh="${id}" aria-pressed="${id === haftaOlcusu}">${O[id].ad}<b>${O[id].deger}</b></button>`).join('')}</div>

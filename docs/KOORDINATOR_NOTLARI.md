@@ -2962,3 +2962,11 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Sınıf ve sağlayıcı adları aynı: eklenmiş widget'lar güncellemede yerinde kalır (öykünücüde main'deki sürümün üstüne kurularak denendi, Android 11 ve 14).
 - `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
 - Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.
+
+## Mebran anlatsın (22 Aralık, dal `claude/mebran-anlat`) (ONAY BEKLİYOR; push yok)
+
+- Yeni: karttaki küçük yüze dokununca Mebran'ın topu karta gelip balonda anlatır (`js/mebraAnlat.js`, konular
+  `js/mebraAnlatKonu.js`, tasarım `docs/tasarim/MEBRAN_ANLAT.md`). Düğme ekranlara bu dalda konmadı.
+- Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
+  topun hareketleri duruyor; kutlama anında top sessizce takla atar.
+- Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
