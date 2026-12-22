@@ -146,11 +146,7 @@ export function menuSetAc({ id, ogun, tarih, ekle }) {
 }
 
 // Süzgeç simgeleri: ui.js simgeleri; başak ve tuzluk burada (aynı çizgi dili)
-const SZ_YOL = {
-  basak: '<path d="M12 21V8"/><path d="M12 8c-2.5 0-4-1.7-4-4 2.5 0 4 1.7 4 4Zm0 0c2.5 0 4-1.7 4-4-2.5 0-4 1.7-4 4Zm0 5c-2.5 0-4-1.7-4-4 2.5 0 4 1.7 4 4Zm0 0c2.5 0 4-1.7 4-4-2.5 0-4 1.7-4 4Zm0 5c-2.5 0-4-1.7-4-4 2.5 0 4 1.7 4 4Zm0 0c2.5 0 4-1.7 4-4-2.5 0-4 1.7-4 4Z"/>',
-  tuz: '<path d="M8 10h8l-1 10H9Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/><path d="M11 5.5h.01M13 5.5h.01M12 4h.01"/>',
-};
-export const suzgecIkon = (s) => (SZ_YOL[s.ikon] ? `<svg class="ikon k" viewBox="0 0 24 24" aria-hidden="true">${SZ_YOL[s.ikon]}</svg>` : ikon(s.ikon, 'k'));
+export const suzgecIkon = (s) => ikon(s.ikon, 'k');
 const szCip = (s, { secili = null } = {}) => `<button class="sz-cip sz-${s.renk}" data-suzgec="${s.id}"${secili == null ? '' : ` aria-pressed="${secili}"`} title="${esc(s.kural)}">${suzgecIkon(s)}<span>${esc(s.ad)}</span>${secili ? `<span class="sz-x" aria-hidden="true">${ikon('kapat', 'k')}</span>` : ''}</button>`;
 function suzgecBolumu() {
   return `<p class="ye-baslik sz-baslik"><span>Süzgeçler</span><button type="button" class="sz-bilgi" data-sz-bilgi aria-label="Süzgeç ölçütleri">?</button></p>

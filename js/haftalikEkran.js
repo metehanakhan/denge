@@ -11,7 +11,7 @@ import { tarifDersKutusu } from './dersler.js';
 import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi } from './yemekGorsel.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
 import { FOODS } from './foods.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, devami, onayla, GUN_KISA } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, GUN_KISA } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
 const GUN_AD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -232,7 +232,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
       </div>
       ${(() => {
         const ic = `${hafifKarti(t)}${t.not ? `<p>${esc(t.not)}</p>` : ''}${tarifDersKutusu(t.id)}`;
-        return ic ? `<details class="ayrinti-kart yt-not"><summary class="kart-bas"><h2>Püf noktası</h2>${ikon('sag', 'k ayrinti-ok')}</summary><div class="yigin">${ic}</div></details>` : '';
+        return ic ? ayrinti(`<div class="yigin">${ic}</div>`, 'Püf noktası') : '';
       })()}
       <div data-gecen-menuler></div>
       ${sec ? `<button class="dugme tam" data-sec>${ikon('tamam', 'k')} Plana koy</button>` : `

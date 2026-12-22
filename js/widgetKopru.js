@@ -204,9 +204,9 @@ export async function widgetAyarAc({ eklentiAl = eklenti } = {}) {
     baslik: 'Ana ekran widget\'ları',
     sinif: 'wg-sayfa',
     icerik: `
-      <p class="ikincil kucuk wg-not">Kiloa'yı açmadan kalan kaloriye bak, su ekle, öğününe geç. Widget'lar yalnız bu telefonda, uygulamanın verisiyle çalışır.</p>
+      <p class="ikincil kucuk wg-not">Kiloa’yı açmadan bak, su ekle.</p>
       <div class="kart ds-kart"><div class="liste wg-liste">${TURLER.map(satir).join('')}</div></div>
-      ${durum.sabitleme ? '' : '<p class="ikincil kucuk wg-not">Eklemek için ana ekranda boş bir yere uzun bas, Widget\'lar\'a dokun ve Kiloa\'yı seç.</p>'}
+      ${durum.sabitleme ? '' : '<p class="ikincil kucuk wg-not">Ana ekranda boş yere uzun bas, Widget\'lar, Kiloa.</p>'}
       <div class="kart ds-kart"><div class="liste">
         <label class="liste-ogesi ds-satir ds-anahtar">${simgeKutusu('gizlilik', 36)}<span class="esnek"><b>Kilomu göster</b><span>Kilo widget'ında; ana ekranı başkaları da görebilir</span></span><span class="anahtar-dugme"><input type="checkbox" data-wg-kilo ${kiloGoster ? 'checked' : ''} aria-label="Kilo widget'ında kilomu göster"><span></span></span></label>
       </div></div>`,

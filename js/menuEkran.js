@@ -5,7 +5,7 @@ import { plan, gunHedefi } from './calc.js';
 import { MENU_TURLERI, MENU_SUZGEC, MENULER, menuListesi, menuOzellikleri, menuOlcekle, menuyuEkle, menuSlotlari } from './menuler.js';
 import { DIYET, KACINILAN, alerjenAdi, tercihOku, tercihYaz, tercihBos } from './alerjen.js';
 import { kalemGorseli } from './yemekGorsel.js';
-import { ikon, esc, sayi, tarihYaz, sayfaAc, bildir, titret } from './ui.js';
+import { ikon, esc, sayi, tarihYaz, sayfaAc, bildir, titret, ayrinti } from './ui.js';
 import { anaTabak, tabakDizisi, fotoImg, porYaz } from './views/ogunler.js';
 import { sayiSatiri, tarifDetayAc, besinSayfasi, alerjenSatiri, alisveriseEkle, gunuPlanaKoy, haftalikMenuAc } from './haftalikEkran.js';
 import { haftaBasi, planGunleri } from './tarifler.js';
@@ -100,7 +100,7 @@ export function menuDetayAc(id, tarih, { listeKapat = null, plana = null } = {})
           return `<button type="button" class="liste-ogesi" ${x.tarif ? `data-tarif-bak="${x.tarif}"` : `data-besin-bak="${esc(x.besin.id)}"`} data-bak-ogun="${og.id}"><span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? fotoImg(u) : ''}</span><span class="esnek"><b>${esc(x.ad)}</b><span>${porYaz(x.mik, x.porAd)}</span></span><span class="sag-deger">${sayi(x.k)}<span class="birim">kcal</span></span></button>`;
         }).join('')}</div></div>`;
       }).join('')}
-      ${o.tuzNotlari.length || menu.not ? `<details class="ayrinti-kart yt-not"><summary class="kart-bas"><h2>Porsiyon ve tuz ayarı</h2>${ikon('sag', 'k ayrinti-ok')}</summary><div class="yigin">${[...o.tuzNotlari, ...(menu.not ? [menu.not] : [])].map((n) => `<p>${esc(n)}</p>`).join('')}</div></details>` : ''}
+      ${o.tuzNotlari.length || menu.not ? ayrinti([...o.tuzNotlari, ...(menu.not ? [menu.not] : [])].map((n) => `<p>${esc(n)}</p>`).join(''), 'Porsiyon ve tuz ayarı') : ''}
       <div class="ikili-eylem">
         ${plana ? '' : `<button class="dugme ikincil-d" data-haftaya>${ikon('takvim', 'k')} Haftaya koy</button>`}
         <button class="dugme ikincil-d" data-alisa>${ikon('liste', 'k')} Listeye ekle</button>

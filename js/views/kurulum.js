@@ -284,7 +284,7 @@ function govde(t) {
     ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
-      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}. haftada ${String(k.gKg).replace('.', ',')} g/kg`).join(', ')}</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}.`).join(' ve ')} haftada biraz artacak</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>

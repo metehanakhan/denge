@@ -42,9 +42,13 @@ export const OGUNLER = [
   { id: 'aksam', get ad() { return ramazanMi() ? 'İftar' : 'Akşam'; }, saat: [17, 23] },
   { id: 'ara', ad: 'Ara öğün', saat: [0, 24] },
 ];
-// Düğme ve bildirimlerde öğünün yönelme hâli: "Akşam'a ekle", "Kahvaltı'ya eklendi" (Ramazan'da Sahur / İftar)
-const YONELME = { kahvalti: () => (ramazanMi() ? "Sahur'a" : "Kahvaltı'ya"), ogle: () => "Öğle'ye", aksam: () => (ramazanMi() ? "İftar'a" : "Akşam'a"), ara: () => 'Ara öğüne' };
+// Düğme ve bildirimlerde öğünün yönelme hâli: "Akşam yemeğine ekle", "Kahvaltıya eklendi" (Ramazan'da Sahur / İftar).
+// Kolaylık turu: "Öğle'ye ekle", "3 kalemi akşam'a ekle" gibi kesmeli biçimler kalktı; Öğünler ekranıyla aynı söz.
+const YONELME = { kahvalti: () => (ramazanMi() ? 'Sahura' : 'Kahvaltıya'), ogle: () => 'Öğle yemeğine', aksam: () => (ramazanMi() ? 'İftara' : 'Akşam yemeğine'), ara: () => 'Ara öğüne' };
 export const ogunYonelme = (ogun) => YONELME[ogun]?.() || 'Öğüne';
+// Belirtme hâli: "Dünkü öğle yemeğini kopyala"
+const BELIRTME = { kahvalti: () => (ramazanMi() ? 'sahuru' : 'kahvaltıyı'), ogle: () => 'öğle yemeğini', aksam: () => (ramazanMi() ? 'iftarı' : 'akşam yemeğini'), ara: () => 'ara öğünü' };
+export const ogunBelirtme = (ogun) => BELIRTME[ogun]?.() || 'öğünü';
 
 function varsayilan() {
   return {
@@ -374,12 +378,20 @@ export function sablonSil(id) {
 }
 
 // Kalemleri bir öğüne ekler (şablon ya da geçmiş gün). Hedef öğün verilmezse kendi öğününe.
+// Dönen: eklenen kalemlerin kimlikleri (Geri al için)
 export function kalemleriEkle(kalemler, tarih, ogun) {
+  const yeni = kalemler.map((x) => kalemKopya(x, tarih));
   store.guncelle((d) => {
     const g = gun(tarih);
-    g.ogun[ogun].push(...kalemler.map((x) => kalemKopya(x, tarih)));
+    g.ogun[ogun].push(...yeni);
     for (const x of kalemler) if (x.fid) d.son = [x.fid, ...d.son.filter((y) => y !== x.fid)].slice(0, 40);
   });
+  return yeni.map((x) => x.id);
+}
+// Kolaylık turu: yemek ekleyen her yolun ortak "Geri al"ı; kalem o sırada başka öğüne taşınmış olsa da çıkarılır
+export function kalemleriCikar(idler, tarih) {
+  const k = new Set(idler);
+  store.guncelle(() => { const g = gun(tarih); for (const o of OGUNLER) g.ogun[o.id] = (g.ogun[o.id] || []).filter((x) => !k.has(x.id)); });
 }
 
 // Son n günde aynı öğünde yenen farklı kombinasyonlar (en yeni önce). Şablonla aynı olanlar atlanır.

@@ -1,9 +1,9 @@
 // Besin ayrıntı sayfası (KOC_PAKETI §5.1, §5.5): tarifli ya da fotoğraflı bir yemeğe dokununca ilk açılan sayfa.
 // Sıra: fotoğraf → ad ve 4 kutu → porsiyon ölçekleyici → malzemeler → hazırlanış ("Adım adım pişir") → hafif hâli →
-// altta sabit öğün seçici ve "Akşam'a ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
+// altta sabit öğün seçici ve "Akşam yemeğine ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
 // tarifin tamamından porsiyona oranlanır.
 import { FOODS } from './foods.js';
-import { store, gun, uid, OGUNLER, saatEk, ogunYonelme } from './store.js';
+import { store, gun, uid, OGUNLER, saatEk, ogunYonelme, kalemleriCikar } from './store.js';
 import { besinDeger } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
@@ -244,12 +244,13 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     if (k('[data-kaydet]')) {
       const gr = Math.round(n * porsiyonG);
       const d = besinDeger(besin, gr);
+      const id = uid();
       store.guncelle((s) => {
-        gun(tarih).ogun[ogun].push({ id: uid(), fid: besin.id, ad: besin.ad, g: gr, por: 'gram', mik: gr, ...d, ...saatEk(tarih) });
+        gun(tarih).ogun[ogun].push({ id, fid: besin.id, ad: besin.ad, g: gr, por: 'gram', mik: gr, ...d, ...saatEk(tarih) });
         s.son = [besin.id, ...s.son.filter((x) => x !== besin.id)].slice(0, 40);
       });
       titret(15);
-      bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`);
+      bildir(`${ogunYonelme(ogun)} eklendi: ${besin.ad}, ${sayi(d.k)} kcal`, { geriAl: () => kalemleriCikar([id], tarih) });
       kapat(); onBitti?.();
     }
   });

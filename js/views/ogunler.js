@@ -1,5 +1,5 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
-import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi } from '../store.js';
+import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi, kalemleriCikar, ogunBelirtme } from '../store.js';
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, haftalikButce } from '../calc.js';
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
@@ -305,14 +305,14 @@ export function render(kok) {
     const sb = e.target.closest('[data-sablon-ekle]');
     if (sb) {
       const t = sablonlar().find((x) => x.id === sb.dataset.sablonEkle);
-      if (t) { kalemleriEkle(t.kalemler, tarih, sb.dataset.ogun); bildir(`${t.ad} eklendi, ${sayi(kalemToplam(t.kalemler))} kcal`); }
+      if (t) { const idler = kalemleriEkle(t.kalemler, tarih, sb.dataset.ogun); bildir(`${t.ad} eklendi, ${sayi(kalemToplam(t.kalemler))} kcal`, { geriAl: () => kalemleriCikar(idler, tarih) }); }
       return;
     }
     const sn = e.target.closest('[data-son-ekle]');
     if (sn) {
       const kalemler = gunOku(sn.dataset.sonEkle)?.ogun?.[sn.dataset.ogun] || [];
-      kalemleriEkle(kalemler, tarih, sn.dataset.ogun);
-      bildir(`${kalemler.length} kalem eklendi, ${sayi(kalemToplam(kalemler))} kcal`);
+      const idler = kalemleriEkle(kalemler, tarih, sn.dataset.ogun);
+      bildir(`${kalemler.length} kalem eklendi, ${sayi(kalemToplam(kalemler))} kcal`, { geriAl: () => kalemleriCikar(idler, tarih) });
       return;
     }
     const oo = e.target.closest('[data-oneri-ogun]');
@@ -377,7 +377,7 @@ function ogunMenu(tarih, ogunId, { sablonOner = false } = {}) {
     baslik: o.ad,
     icerik: `<div class="secenekler">
       ${sablonOner ? sablonSatiri : ''}
-      <button class="secenek" data-k="dun">${ikon('kopya')}<div><b>Dünkü ${o.ad.toLocaleLowerCase('tr')} öğününü kopyala</b><span>${tarihYaz(dun)}</span></div></button>
+      <button class="secenek" data-k="dun">${ikon('kopya')}<div><b>Dünkü ${ogunBelirtme(ogunId)} kopyala</b><span>${tarihYaz(dun)}</span></div></button>
       <button class="secenek" data-k="tarih">${ikon('kopya')}<div><b>Başka bir günden kopyala</b><span>Tarih seç</span></div></button>
       ${sablonOner ? '' : sablonSatiri}
       ${sablonlar(ogunId).length ? `<button class="secenek" data-k="sablonlar">${ikon('kitap')}<div><b>Şablonlarım</b><span>${sablonlar(ogunId).length} şablon, düzenle, sil</span></div></button>` : ''}
@@ -440,5 +440,9 @@ function sablonlarAc(ogun) {
   const { sayfa } = sayfaAc({ baslik: 'Şablonlarım', icerik: '<div class="liste" data-l></div>' });
   const l = sayfa.querySelector('[data-l]');
   l.innerHTML = ciz();
-  l.addEventListener('click', (e) => { const x = e.target.closest('[data-sil]'); if (x) { sablonSil(x.dataset.sil); l.innerHTML = ciz(); } });
+  l.addEventListener('click', (e) => { const x = e.target.closest('[data-sil]'); if (!x) return;
+    const once = [...store.get().sablonlar];
+    sablonSil(x.dataset.sil); l.innerHTML = ciz();
+    bildir('Şablon silindi', { geriAl: () => { store.guncelle((s) => { s.sablonlar = once; }); if (l.isConnected) l.innerHTML = ciz(); } });
+  });
 }

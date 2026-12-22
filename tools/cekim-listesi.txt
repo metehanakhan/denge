@@ -1,5 +1,2 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/ilerleme1202-cekim.mjs
-node tools/ayar1202-cekim.mjs
-node tools/1202-hatirlatma-cekim.mjs
-node tools/1202-program-cekim.mjs
+node tools/kolaylik-hepsi.mjs sonra

@@ -1,7 +1,7 @@
 // Öğün seçimi (17 Aralık, kullanıcı isteği: "akşam mı sabah mı seçince o günün o kısmına yazılsın"), gerçek tarayıcıda.
 // Hata: tarifli yemeğin ayrıntı sayfasında öğün seçici sayfanın en altındaydı (390×844'te y≈1800 px) ve yapışkan düğme
 // yalnız "Öğüne ekle" diyordu; kullanıcı seçiciyi görmeden saatin tahmin ettiği öğüne yazıyordu. Akşam 18'de başlıyordu
-// (17.30'daki akşam yemeği ara öğüne). Düzeltme: seçici yapışkan altta, düğme "Akşam'a ekle"; saat aralığı tek yerde.
+// (17.30'daki akşam yemeği ara öğüne). Düzeltme: seçici yapışkan altta, düğme "Akşam yemeğine ekle"; saat aralığı tek yerde.
 // Yapay profil (tools/profiller.mjs 'demo'). Chrome ya da Edge yoksa atlanır.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,6 +50,9 @@ async function araVeSec(sorgu, id) {
   assert.ok(await tikla(`[data-liste] [data-besin="${id}"]`), `${sorgu}: ${id} listede`);
   for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('[data-kaydet]')`)); i++) await bekle(100);
   // Alttan kayan açılış animasyonu bitsin (ölçüm ondan sonra)
+  // Açılış bir sonraki karede başlar: yavaş makinede kare gecikirse animasyon listesi boş gelir, ölçüm sayfa kayarken yapılırdı
+  for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.closest('.sayfa-arka.acik')`)); i++) await bekle(50);
+  await js(`await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return 1;`);
   await js(`await Promise.all(${sonSayfa}.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))); return 1;`);
   await bekle(150);
 }
@@ -72,9 +75,9 @@ test('ayrıntı sayfası: seçilen öğün yapışkan altta görünür, düğme 
   assert.ok(d.ayrinti, 'tarifli yemek ayrıntı sayfasıyla açılır');
   assert.equal(d.secili, 'aksam', 'yemek seçicide seçilen öğün taşınır');
   assert.ok(d.ust >= 0 && d.alt <= d.pencere, `öğün seçici ekranda (${d.ust}–${d.alt} / ${d.pencere})`);
-  assert.match(d.yazi, /^Akşam'a ekle \(\d+ kcal\)$/);
+  assert.match(d.yazi, /^Akşam yemeğine ekle \(\d+ kcal\)$/);
   assert.ok(await tikla('.ogun-secici [data-ogun="ogle"]'));
-  assert.match(await js(`return ${sonSayfa}.querySelector('[data-kaydet]').textContent.trim()`), /^Öğle'ye ekle/);
+  assert.match(await js(`return ${sonSayfa}.querySelector('[data-kaydet]').textContent.trim()`), /^Öğle yemeğine ekle/);
   assert.ok(await tikla('[data-kaydet]')); await bekle(400);
   assert.deepEqual(await kayitlar(), { kahvalti: [], ogle: ['mercimek-corbasi'], aksam: [], ara: [] });
 });
@@ -87,7 +90,7 @@ test('porsiyon sayfası, tek satır ve listedeki +: seçilen öğüne yazılır,
   assert.deepEqual(await seciliOgun(), ['aksam']);
   await araVeSec('çay', 'cay-sekersiz');
   const sayfaTur = await js(`return ${sonSayfa}.classList.contains('besin-ayrinti') ? 'ayrinti' : 'porsiyon'`);
-  assert.match(await js(`return ${sonSayfa}.querySelector('[data-kaydet]').textContent.trim()`), /^Akşam'a ekle/, sayfaTur);
+  assert.match(await js(`return ${sonSayfa}.querySelector('[data-kaydet]').textContent.trim()`), /^Akşam yemeğine ekle/, sayfaTur);
   assert.ok(await tikla('[data-ogun="ara"]'));
   assert.match(await js(`return ${sonSayfa}.querySelector('[data-kaydet]').textContent.trim()`), /^Ara öğüne ekle/);
   assert.ok(await tikla('[data-kaydet]')); await bekle(400);
@@ -98,7 +101,7 @@ test('porsiyon sayfası, tek satır ve listedeki +: seçilen öğüne yazılır,
   assert.ok(await tikla('[data-tek-ac]'));
   await js(`${sonSayfa}.querySelector('[data-tek]').value = '2 yumurta, 1 simit'; return 1;`);
   assert.ok(await tikla('[data-ayir]')); await bekle(200);
-  assert.match(await js(`return ${sonSayfa}.querySelector('[data-onay-ekle]').textContent.trim()`), /2 kalemi kahvaltı'ya ekle/);
+  assert.match(await js(`return ${sonSayfa}.querySelector('[data-onay-ekle]').textContent.trim()`), /^Kahvaltıya ekle, \d+ kcal$/);
   assert.ok(await tikla('[data-onay-ekle]')); await bekle(300);
   // Listedeki "+" (varsayılan porsiyon, tek dokunuş): seçicide Öğle seçiliyken öğleye yazılır
   await js(`[...document.querySelectorAll('.sayfa')].forEach((s) => s.querySelector('[data-kapat], .sayfa-kapat')?.click()); return 1;`); await bekle(300);
