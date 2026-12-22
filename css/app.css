@@ -779,9 +779,6 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .ikon-dugme.dev { width: 72px; height: 72px; border-radius: var(--r-3); background: rgb(var(--k-orta) / .7); }
 .buyuk-dugme { min-height: 68px; font-size: var(--y-20); border-radius: var(--r-3); }
 .dinlenme { display: grid; gap: var(--b-2); padding: var(--b-4) 0; }
-.teknik-kutu { text-align: left; background: rgb(var(--k-zemin) / .45); border-radius: var(--r-kucuk); padding: var(--b-3) var(--b-4); }
-.teknik-kutu summary { cursor: pointer; font-weight: 650; color: var(--metin-guclu); }
-.teknik-kutu .teknik { margin-top: var(--b-2); }
 .antrenman-bitti { display: grid; justify-items: center; gap: var(--b-2); padding: var(--b-4) 0; color: var(--vurgu-yazi); }
 .antrenman-bitti h3 { font-size: var(--y-24); }
 
@@ -2287,8 +2284,6 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .oc-eksik { font-size: .8125rem; color: var(--g-ust-yazi); }
 /* C42: Hareketler kartında çizim üstte ortada, başlık altında tam genişlik */
 /* C43: "Nasıl yapılır?" açılır satırında uygulamanın ok simgesi (tarayıcının ▶ işareti yok) */
-.teknik-kutu summary { display: flex; align-items: center; justify-content: space-between; gap: var(--b-2); list-style: none; min-height: var(--dokun); margin-block: calc(-1 * var(--b-2)); }
-.teknik-kutu summary::-webkit-details-marker { display: none; }
 /* C44: haftanın özetinde "Kayıt 7/7 gün" altındaki 7 nokta (Gün'ün renkli kutusunda beyaz) */
 .ozet-noktalar { display: flex; gap: 6px; margin-top: 10px; }
 .ozet-noktalar i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgb(var(--k-metin) / .3); }

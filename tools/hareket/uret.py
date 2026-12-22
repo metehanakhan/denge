@@ -7,7 +7,7 @@ yumuşak geçişle gelir. Eksen: yüz -y yönüne bakar, +x karakterin solu (kam
 180 yukarı. Gövde eğimi: + öne. Çalışan kaslar dinlenme pozundaki beden koordinatlarıyla çizilir (UYLUK/KOL/GOVDE_KAS),
 parlaklığı hareketin zorlandığı anda artar (caba). Zamanlar js/hareketAnlatim.js ile aynı olmalı.
 """
-import bpy, sys, math, os, re, numpy as np
+import json, bpy, sys, math, os, re, numpy as np
 from mathutils import Matrix, Vector
 RB = os.environ.get('ROCKETBOX', '/home/claude/microsoft/microsoft-rocketbox') + '/Assets/Avatars/Professions/'
 KAR = {'k': ('Sports_Female_02', 'f013'), 'e': ('Sports_Male_04', 'm026')}
@@ -782,7 +782,7 @@ HAREKET = {'otur-kalk': OturKalk, 'duvar-sinav': lambda i: Sinav(i, False), 'tez
 
 
 def sahne(h, en, ornek):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = ornek; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.samples = ornek; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
     s.render.resolution_x = s.render.resolution_y = en; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'; s.render.use_persistent_data = True
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .34
@@ -797,13 +797,14 @@ def sahne(h, en, ornek):
 def main():
     a = sys.argv[1:]; fps = 24
     if '--fps' in a: k = a.index('--fps'); fps = int(a[k + 1]); del a[k:k + 2]
-    tur = ''; yakin = None
+    tur = ''; yakin = None; alt_k = None
+    if '--alt' in a: k = a.index('--alt'); alt_k = a[k + 1]; del a[k:k + 2]  # önceden çekilmiş temiz karelerin klasörü (--tur kas)
     if '--tur' in a: k = a.index('--tur'); tur = a[k + 1]; del a[k:k + 2]
     if '--yakin' in a: k = a.index('--yakin'); yakin = [float(x) for x in a[k + 1].split(',')]; del a[k:k + 2]  # az,yk,y,z,görüş,kayma
     cins, hid, kar, en, orn, cik = a[0], a[1], a[2], int(a[3]), int(a[4]), a[5]; os.makedirs(cik, exist_ok=True)
     for hid in hid.split(','):
         bpy.ops.wm.read_factory_settings(use_empty=True); ins = Insan(cins); h = HAREKET[hid](ins); ins.poz(h.poz(0)); malzeme(ins, h.kas); h.esya(); hasattr(h, 'sonra') and h.sonra(0); h.kam = yakin or h.kam; sahne(h, en, orn)
-        n = round(h.sure * fps); pr = re.match(r'parca:(\d+)/(\d+)', kar); ks = range(n * int(pr[1]) // int(pr[2]), n * (int(pr[1]) + 1) // int(pr[2])) if pr else range(n) if kar == 'hepsi' else range(int(kar.split('-')[0]), min(n, int(kar.split('-')[1]) + 1)) if '-' in kar else [int(x) for x in kar.split(',') if int(x) < n]
+        n = round(h.sure * fps); pr = re.match(r'parca:(\d+)/(\d+)', kar)
         # Oda sabit: bir kez bütün kare çekilir (zemin), sonra yalnız bedenin ve gölgesinin olduğu pencere; kaslı hâl yalnız beden penceresi.
         sc = bpy.context.scene; from bpy_extras.object_utils import world_to_camera_view as wcv; from PIL import Image, ImageDraw, ImageFilter
         oynar = [o for o in bpy.data.objects if o.name.startswith(('lastik', 'halka')) or o in getattr(getattr(h, 'b', None), 't', []) or o is getattr(h, 'torba', None)]
@@ -827,10 +828,25 @@ def main():
             for m in bpy.data.materials:
                 n_ = m.node_tree.nodes if m.node_tree else {}
                 if 'guc' in n_: n_['guc'].outputs[0].default_value = v; n_['isi'].outputs[0].default_value = h.caba(t)
-        ins.poz(h.poz(0)); hasattr(h, 'sonra') and h.sonra(0); guc(0, 0); zemin = cek(f'{cik}/zemin-{cins}-{hid}.png', None); os.remove(f'{cik}/zemin-{cins}-{hid}.png')
-        for k in ks:
-            t = k / fps; ins.poz(h.poz(t)); hasattr(h, 'sonra') and h.sonra(t); guc(0, t); temiz = cek(f'{cik}/{cins}-{hid}-{k:03d}.png', genel, zemin)
-            if tur != 'temiz': p = pencere([t], .02); guc(1, t); cek(f'{cik}/{cins}-{hid}-kas-{k:03d}.png', p, temiz)
+        # Beden aynı yerdeyken (duraklar, inişle kalkışın örtüşen yerleri) kare yeniden çekilmez: harita, her karenin hangi kareyi göstereceğini söyler.
+        def tekrar():
+            v = []; T = []; K = []
+            for k in range(n):
+                t = k / fps; ins.poz(h.poz(t)); hasattr(h, 'sonra') and h.sonra(t); q = [ins.en_alt()[::7]] + [np.array([o.matrix_world @ V(c) for c in o.bound_box], np.float32) for o in oynar]; q = np.concatenate(q); cb = h.caba(t); v.append((q, cb))
+                es = lambda L, gc: next((j for j in sorted(set(L), key=lambda j: abs(v[j][0] - q).max()) if abs(v[j][0] - q).max() < .0016 and (not gc or abs(v[j][1] - cb) < .06)), k)
+                T.append(es(T, False)); K.append(es(K, True))
+            return T, K
+        if pr or kar == 'hepsi':
+            T, K = tekrar(); json.dump({'temiz': T, 'kas': K}, open(f'{cik}/{cins}-{hid}.json', 'w')); pay = lambda L: (lambda u: u[len(u) * int(pr[1]) // int(pr[2]):len(u) * (int(pr[1]) + 1) // int(pr[2])] if pr else u)(sorted(set(L)))
+            kt, kk = pay(T), pay(K); print('TEKİL', cins, hid, n, len(set(T)), len(set(K)))
+        else: ks = range(int(kar.split('-')[0]), min(n, int(kar.split('-')[1]) + 1)) if '-' in kar else [int(x) for x in kar.split(',') if int(x) < n]; T = list(range(n)); kt = kk = list(ks)
+        if tur == 'temiz': kk = []
+        if tur == 'kas': kt = []
+        kt = sorted(set(kt) | (set() if alt_k else {T[k] for k in kk}))
+        def dur(k): t = k / fps; ins.poz(h.poz(t)); hasattr(h, 'sonra') and h.sonra(t); return t
+        if kt: dur(0); guc(0, 0); zemin = cek(f'{cik}/zemin-{cins}-{hid}.png', None); os.remove(f'{cik}/zemin-{cins}-{hid}.png')
+        for k in kt: guc(0, dur(k)); cek(f'{cik}/{cins}-{hid}-{k:03d}.png', genel, zemin)
+        for k in kk: t = dur(k); p = pencere([t], .02); guc(1, t); cek(f'{cik}/{cins}-{hid}-kas-{k:03d}.png', p, Image.open(f'{alt_k or cik}/{cins}-{hid}-{T[k]:03d}.png').convert('RGB'))
         al = ins.en_alt()[:, 2].min(); print('ÖZET', cins, hid, n, 'kare, en alt z', round(float(al), 3))
 
 

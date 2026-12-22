@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: hareket-${{ github.sha }}
@@ -18,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matris: ${{ steps.m.outputs.matris }}
+      kosu: ${{ steps.m.outputs.kosu }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/hareket }
@@ -37,6 +39,9 @@ jobs:
         with: { sparse-checkout: tools/hareket }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
+      - if: needs.matris.outputs.kosu
+        uses: actions/download-artifact@v4
+        with: { path: temiz, merge-multiple: true, pattern: '${{ matrix.desen }}', run-id: '${{ needs.matris.outputs.kosu }}', github-token: '${{ github.token }}' }
       - run: |
           pip install -q bpy==5.3.1 pillow
           sudo apt-get install -y -q libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 >/dev/null || true
@@ -46,16 +51,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.ad }}', path: kare, retention-days: 3 }
   yaz:
-    needs: kare
+    needs: [matris, kare]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools/hareket }
       - uses: actions/download-artifact@v4
         with: { path: kare, merge-multiple: true }
+      - if: needs.matris.outputs.kosu
+        uses: actions/download-artifact@v4
+        with: { path: kare, merge-multiple: true, run-id: '${{ needs.matris.outputs.kosu }}', github-token: '${{ github.token }}' }
       - run: |
           sudo apt-get install -y -q ffmpeg python3-pil >/dev/null
           python3 tools/hareket/paketle.py kare cikti | tee ozet.txt; mkdir -p cikti; mv ozet.txt cikti/
