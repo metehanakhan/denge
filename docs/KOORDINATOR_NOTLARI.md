@@ -16,6 +16,11 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MEBRAN'IN MUTFAĞI ONAY BEKLİYOR (claude/mebran-urun-tarif, 22 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2 birleştirmesi bekliyor.
+  - Kullanıcı: "Mebran bir ürün sorsak onun detaylarını bilir mi, yeni eklenen yemekler tariflere göre yemek hazırlatabilir mi, yeniliklerden öğrensin mebran".
+  - Yeni dosya js/mebraMutfak.js: ürün, tarif, eldeki malzeme, hazır menü ve yenilik cevapları uygulamanın verisinden canlı okunur. Ayrıntı: docs/tasarim/MEBRA.md bölüm 23.
+  - Ortak dosyalarda küçük değişiklik: mebraDiyalog.js (tek çağrı, iki bağlam alanı), mebraKart.js ve mebraEkran.js (kişi sayısı, yazarak ilerleyen adım), mebraTarif.js ve mebraUretec.js (alerji ve kaçınılanlar bütün önerilerde), sw.js (dosya listesi).
+  - Görüntüler: docs/tasarim/onay/mebran-mutfak/ (iki tema, 412 ve 360 px). Kalıcı test: tests/mebra-mutfak.test.mjs.
 - **MENÜ VE TARİFLER ONAY BEKLİYOR (claude/menu-tarif, 22 Aralık).** Yayın yok (main / etiket / APK yok); ortak 1.20.2 sürümüne girecek.
   - 68 yeni adımlı tarif (js/tariflerEk.js), 39 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 9 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
   - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.

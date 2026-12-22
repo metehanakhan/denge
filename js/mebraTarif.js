@@ -79,7 +79,7 @@ export function dkCikar(metin) {
   return dk > 0 && dk <= 24 * 60 ? Math.round(dk) : null;
 }
 
-const malzemeAdi = (m) => m.ad || parantezsiz(besinBy.get(m.fid)?.ad) || m.fid;
+const malzemeAdi = (m) => m.ad || parantezsiz(besinBy.get(m.fid)?.ad)?.replace(/^Haşlanmış yumurta$/, 'Yumurta') || m.fid; // tarifte çiğ girer; besin kaydının adı haşlanmıştır
 // Düz metinli adımın malzemeleri: malzeme adının ilk ayırt edici kelimesi adımda geçiyorsa
 function adimMalzemeleri(metin, malzemeler) {
   const t = sadelestir(metin).split(' ');
