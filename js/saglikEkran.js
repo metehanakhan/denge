@@ -139,7 +139,7 @@ export function saglikKarti() {
 
 // Boş sağlık ölçülerinin tek giriş satırı: eksik olanların (hepsi doluysa üçünün) kutuları ve saat bağlama
 export function saglikSecAc() {
-  const v = veri(), l = [['uyku', 'uyku'], ['nabiz', 'nabiz'], ['tansiyon', 'tansiyon']];
+  const v = veri(), l = [['nabiz', 'nabiz'], ['tansiyon', 'tansiyon'], ['uyku', 'uyku']];
   const eksik = l.filter(([, a]) => !v[a]?.length);
   return import('./elleGir.js').then((m) => m.elleGirAc({ turler: (eksik.length ? eksik : l).map(([t]) => t), baslik: 'Sağlık verisi ekle', saat: true }));
 }

@@ -15,7 +15,7 @@ export const ELLE = {
   kilo: { ad: 'Kilo', simge: 'kilo', ton: ['#FFD36E', '#F2A20C'], ac: (t, o) => G().then((m) => m.kiloAc(t, null, o)) },
   su: { ad: 'Su', simge: 'su', ton: ['#7CC4FF', '#2F7FEA'], ac: (t, o) => G().then((m) => m.suAc(t, o)) },
   hareket: { ad: 'Hareket', simge: 'spor', ton: ['#B6EE7E', '#56B82A'], ac: (t, o) => G().then((m) => m.hareketAc(t, null, o)) },
-  nabiz: { ad: 'Dinlenme nabzı', simge: 'nabizAralik', ton: ['#FF9A9A', '#E8453F'], ac: (t, o) => S().then((m) => m.nabizAc(t, o)) },
+  nabiz: { ad: 'Dinlenme nabzı', simge: 'kalp', ton: ['#FF9A9A', '#E8453F'], ac: (t, o) => S().then((m) => m.nabizAc(t, o)) },
   tansiyon: { ad: 'Tansiyon', simge: 'tansiyonAlet', ton: ['#C9A8FF', '#7B55F0'], ac: (t, o) => S().then((m) => m.tansiyonAc(t, o)) },
   yag: { ad: 'Vücut yağı', simge: 'vucutYag', ton: ['#FFB25E', '#F07A12'], ac: (t, o) => S().then((m) => m.yagAc(t, o)) },
 };
