@@ -35,7 +35,7 @@ test('tasarım: Onest gövde, Unbounded 600 yalnız karşılama ve sahnenin büy
   assert.ok(toplam <= 80 * 1024, `yazı tipleri ${Math.round(toplam / 1024)} KB > 80 KB (Archivo 172 KB'tı)`);
   // Unbounded yalnız karşılamada ve "Ufuk" dilinde ekranın tek büyük sayısında (docs/tasarim/UFUK.md)
   const kullanan = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').filter((k) => /Unbounded/.test(k.split('{')[1] || '')).map((k) => k.split('{')[0].trim()).filter((x) => x !== '@font-face');
-  assert.ok(kullanan.length && kullanan.every((s) => /karsilama|\.gok|\.bh-soz/.test(s)), 'Unbounded yalnız karşılama ve sahne sayısı: ' + kullanan.join(' | '));
+  assert.ok(kullanan.length && kullanan.every((s) => /karsilama|\.gok|\.bh-soz|\.gun-madalya|\.gorev-satir\.bitti/.test(s)), 'Unbounded yalnız karşılama ve sahne sayısı: ' + kullanan.join(' | '));
 });
 
 // Kullanıcı metinleri: düğme/bağlantı oku ve emoji yok (JS içindeki dizgeler; yorumlar hariç)

@@ -747,7 +747,7 @@ export function siradakiGorev(gg, a, durumlar = gg.gorevler.map((g) => gorevTama
 // 22 Aralık (kullanıcı: "baştan tasarla"): kart üç durak. Her görev bir kutu: biten yeşil ve tikli, sıradaki geniş ve
 // görevin renginde (simge, ad, işaret halkası), kalanlar dar ve sönük. Biten hep solda durur, gün ilerledikçe yeşil soldan
 // sağa büyür. İşaretlenince geniş kutu yeşile dönüp daralır, sıradaki açılır (yeni bitenin anı YENI_BITEN'de). Hepsi
-// bitince tek yeşil kart gelir, 2 sn içinde kendiliğinden küçülür (gorevKuculBaslat). Azaltılmış harekette animasyon yok.
+// bitince günün madalyası gelir (gunMadalyasi), 2 sn içinde kart kendiliğinden küçülür (gorevKuculBaslat). Azaltılmış harekette animasyon yok.
 const YENI_BITEN = new Map(); // gün → { bitenler: Set(görev kimliği), id, an }
 export const GOREV_ODUL_MS = 900;
 function yeniBiten(a, gg, durumlar, simdi) {
@@ -778,9 +778,8 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
     if (!BITTI_ANI.has(a)) BITTI_ANI.set(a, simdi);
     const kucuk = azHareket || simdi - BITTI_ANI.get(a) >= GOREV_KUCULME.bekle;
     return `<section class="kart gorev-kart gorev-satir bitti${kucuk ? ' kucuk' : ''}" ${kucuk ? '' : `data-kucul="${GOREV_KUCULME.bekle - (simdi - BITTI_ANI.get(a))}"`}>
-      <span class="gs-simge gk-tik">${ikon('tamam')}</span>
-      <div class="esnek"><b>${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></span></div>
-      <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
+      <button type="button" class="gb-dugme" data-program aria-label="${a === anahtar() ? 'Bugünün görevleri tamam' : 'Bu günün görevleri tamamlanmış'}: programı aç"><span class="gs-simge">${gunMadalyasi(+a.slice(8), gg.gorevler.map(gorevSimgesi))}</span>
+      <span class="esnek"><b>${a === anahtar() ? 'Bugün tamam' : 'Gün tamam'}</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${n} görev bitti`}</span></span></span></button></section>`;
   }
   const g = gg.gorevler[i];
   // Sıra 9 / P1-6: gün tamamlandı, gün sonu görevi (hedef, şekerli içecek, çay şekeri) kaçtı: işaretlenemeyen görev yerine
@@ -817,6 +816,23 @@ const GOREV_SIMGE = {
 export function gorevSimgesi(g) {
   const tur = (x) => (x?.startsWith('kart:') ? 'kartlar' : x?.startsWith('tanis:') ? 'yardim' : GOREV_SIMGE[x]);
   return tur(g?.eylem) || tur(g?.kontrol) || 'program';
+}
+
+// Günün madalyası (22 Aralık, kullanıcı: "hepsi bitince"yi baştan): altın tırtıklı kenar, lacivert mine, ortada ayın günü;
+// halka o gün biten görev sayısı kadar parçadır ve her parça görevin rengindedir. Her gün ve her görev dizisi başka madalya.
+const ZIRH = Array.from({ length: 44 }, (_, i) => { const a = (i * Math.PI) / 22 - Math.PI / 2, r = i % 2 ? 52 : 57; return `${i ? 'L' : 'M'}${(60 + r * Math.cos(a)).toFixed(1)} ${(60 + r * Math.sin(a)).toFixed(1)}`; }).join('') + 'Z';
+let madalyaNo = 0;
+export function gunMadalyasi(gun, simgeler) {
+  const id = `gm${++madalyaNo}`, n = Math.max(1, simgeler.length), pay = n > 1 ? 14 : 0.1, dilim = 360 / n;
+  const nokta = (d) => [60 + 33 * Math.cos((d * Math.PI) / 180), 60 + 33 * Math.sin((d * Math.PI) / 180)].map((v) => v.toFixed(2)).join(' ');
+  const halka = simgeler.map((ad, i) => { const b = -90 + i * dilim + pay / 2, s = b + dilim - pay; return `<path class="gm-dilim" style="--i:${i}" pathLength="1" d="M${nokta(b)}A33 33 0 ${dilim - pay > 180 ? 1 : 0} 1 ${nokta(s)}" stroke="${SIMGELER[ad]?.r1 || '#FFD978'}"/>`; }).join('');
+  return `<svg class="gun-madalya" viewBox="0 0 120 120" aria-hidden="true"><defs>
+    <linearGradient id="${id}a" x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".32" stop-color="#F6BE3A"/><stop offset=".62" stop-color="#C87E0C"/><stop offset="1" stop-color="#FFDF7E"/></linearGradient>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9640A"/><stop offset="1" stop-color="#FFE9A0"/></linearGradient>
+    <radialGradient id="${id}c" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#2F4A9E"/><stop offset=".6" stop-color="#1A2A66"/><stop offset="1" stop-color="#0D153B"/></radialGradient></defs>
+    <path d="${ZIRH}" fill="url(#${id}a)" stroke="#8F560A" stroke-width=".8" stroke-linejoin="round"/>
+    <circle cx="60" cy="60" r="47" fill="url(#${id}b)"/><circle cx="60" cy="60" r="44" fill="url(#${id}a)"/><circle cx="60" cy="60" r="41" fill="url(#${id}c)"/>
+    ${halka}<text x="60" y="71" text-anchor="middle">${gun}</text></svg>`;
 }
 
 // Tamamlanınca küçülme: 1,2 sn tam hâl ("tamam" okunur), sonra .kucuk (geçiş 0,45 sn) → 2 sn içinde biter.
