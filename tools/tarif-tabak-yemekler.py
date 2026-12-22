@@ -535,10 +535,26 @@ def pankek():
     return d
 
 
+def krep_dilim():
+    """Dört katlanmış krep, uçları ortada (fotoğraftaki bal kâsesi çıkar)."""
+    d = Yemek('beyaz')
+    d.im = Image.new('RGBA', (W, W), (255, 255, 255, 0))
+    a, b = (arindir(parca('krep', q)) for q in (
+        ((30, 25.5), (35, 28.5), (45, 38), (52.5, 45), (52.5, 50), (40, 51), (18, 51), (17.5, 44), (20, 34), (25, 27)),
+        ((18.5, 51), (36, 52), (55, 54.5), (51, 64), (44, 88), (32, 82), (22, 68))))
+    for p, x, y in ((a, 35.5, 38), (b, 37.2, 62)):
+        for don in (0, 180):  # dört krep, uçları ortada
+            k = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+            k.paste(p, (round(x * 12 - p.width / 2), round(y * 12 - p.height / 2)))
+            d.koy(_kirp(np.asarray(k.rotate(don))), x if not don else 100 - x, y if not don else 100 - y, golge=0)
+    return _kirp(np.asarray(d.im))
+
+
 def lorlu_krep():
-    d = Yemek('beyaz'); d.im = Image.fromarray(kaynak('krep').copy()); d.rs = np.random.default_rng(4)
-    d.sac(lor(), 14, boy=(60, 92), min_ara=.8, x=38, y=52, r=190, golge=.5, yuks=6)
-    return d.benekle(DERE, 90, x=38, y=52, r=230, boy=(5, 10), uzun=2.4)
+    d = Yemek('gri', tohum=4)
+    d.koy(krep_dilim(), 50, 50, 690, 0, .6, yuks=12)
+    d.sac(lor(), 16, boy=(60, 90), min_ara=.95, r=230, golge=.5, yuks=6)
+    return d.benekle(DERE, 90, r=240, boy=(5, 10), uzun=2.4)
 
 
 def zeytin_siyah():
@@ -655,10 +671,15 @@ def foto(ad, tohum=1):
     return d
 
 
+def omlet_butun():
+    return parca('omlet-peynirli', ((16, 40), (22, 26), (35, 14), (50, 10.8), (62, 11.5), (68, 16), (76, 19), (84, 29), (88.5, 45), (87, 58), (79, 69), (66, 79), (54, 82), (45, 78), (33, 71), (29, 66), (19, 55)))
+
+
 def sebzeli_omlet():
-    d = foto('omlet-peynirli', 3)
-    d.sac(mantar_sote(), 5, boy=(100, 130), min_ara=.9, x=62, y=55, r=170, golge=.5, yuks=6)
-    return d.sac(ispanak_yaprak(), 7, boy=(95, 125), min_ara=.9, x=60, y=56, r=185, golge=.5, renk=dict(renk=(.95, 1, .85)))
+    d = Yemek('beyaz', tohum=3)
+    d.koy(omlet_butun(), 50, 50, 660, 0, .6, yuks=12)
+    d.sac(mantar_sote(), 5, boy=(80, 104), min_ara=.9, x=59, y=55, r=130, golge=.5, yuks=6)
+    return d.sac(ispanak_yaprak(), 7, boy=(76, 100), min_ara=.9, x=58, y=55, r=145, golge=.5, renk=dict(renk=(.95, 1, .85)))
 
 
 # ---------- ana yemekler ----------
@@ -783,21 +804,31 @@ def tonlu_fasulye():
     return d.benekle(YESIL, 170, boy=(5, 12))
 
 
+def piyaz_kume():
+    return arindir(parca('piyaz', ((20, 45), (22, 26), (32, 18.5), (40, 13.5), (56, 12), (69, 17), (76, 27), (81, 45), (79, 58), (74, 69), (56, 73), (38, 70), (23, 62))))
+
+
 def yumurtali_piyaz():
-    d = foto('piyaz', 6)
+    d = Yemek('yesil', tohum=6)
+    d.koy(piyaz_kume(), 50, 50, 670, 0, .6, yuks=12, renk=dict(renk=(1.12, 1.06, .95), isik=1.06))
     y = yumurta_yarim()[0]
-    for x, yy, a in ((33, 30, 15), (68, 33, -30), (36, 62, 70), (65, 60, 120)):
-        d.koy(y, x, yy, 165, a, .55)
-    d.sac(domates_ceyrek(), 6, boy=(85, 105), min_ara=1.5, r=230, golge=.5, x=49, y=44)
-    d.sac(zeytin_siyah(), 7, boy=(70, 84), min_ara=1.6, r=230, golge=.5, x=49, y=44)
-    return d.benekle(PUL, 90, x=49, y=44, r=250, boy=(2, 5))
+    for x, yy, a in ((36, 37, 15), (64, 37, -30), (36, 63, 70), (64, 63, 120)):
+        d.koy(y, x, yy, 160, a, .55)
+    d.sac(domates_ceyrek(), 6, boy=(85, 105), min_ara=1.4, r=135, golge=.5)
+    d.sac(zeytin_siyah(), 4, boy=(66, 78), min_ara=1.5, r=120, golge=.5)
+    return d.benekle(PUL, 90, r=240, boy=(2, 5))
+
+
+def pizza_butun():
+    return arindir(parca('pizza-margarita', elips(49.7, 48.4, 38.6, 36.2), True))
 
 
 def lavas_pizza():
-    d = foto('pizza-margarita', 7)
-    d.sac(mantar_sote(), 8, boy=(84, 104), min_ara=1.2, r=270, golge=.45)
-    d.sac(biber_halka(), 9, boy=(82, 106), min_ara=1.1, r=275, golge=.45)
-    return d.sac(zeytin_siyah(), 9, boy=(56, 68), min_ara=1.3, r=270, golge=.45)
+    d = Yemek('ahsap', tohum=7)
+    d.koy(pizza_butun(), 50, 50, 790, 0, .6, yuks=12)
+    d.sac(mantar_sote(), 8, boy=(74, 92), min_ara=1.2, r=240, golge=.45)
+    d.sac(biber_halka(), 9, boy=(74, 94), min_ara=1.1, r=245, golge=.45)
+    return d.sac(zeytin_siyah(), 9, boy=(50, 60), min_ara=1.3, r=240, golge=.45)
 
 
 def hindi_sote():
@@ -945,9 +976,16 @@ def mevsim_sebze():
     return d.benekle(YESIL + KARA, 170, boy=(2, 7))
 
 
+def corba_kasesi(r=452):
+    """Tabak altlığındaki çorba kâsesi: yalnız kâse, ortada."""
+    d = Yemek('beyaz', r=r)
+    d.im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    return d.koy(kesit('sebze-corbasi', 46.9, 38.6, 20.6, 20.1, r, 0, kenar=0), 50, 50, golge=0)
+
+
 def tavuklu_corba():
-    d = foto('sebze-corbasi', 5)
-    return d.sac(tavuk_et(), 7, boy=(62, 88), min_ara=.8, x=46.5, y=40, r=140, golge=.5, yuks=5).benekle(YESIL, 20, x=46.5, y=40, r=150, boy=(3, 6))
+    d = corba_kasesi()
+    return d.sac(tavuk_et(), 9, boy=(105, 150), min_ara=.85, r=290, golge=.5, yuks=7).benekle(YESIL, 30, r=310, boy=(5, 10))
 
 
 # ---------- salata, yoğurtlu, tatlı ----------
@@ -1065,10 +1103,11 @@ def kabak_tatlisi():
 
 
 def humus_havuc():
-    d = foto('humus', 3)
-    a = [ton(kaplama('papaya', (24, 48, 4, 9), [(400, 580), (780, 574), (796, 600), (780, 626), (402, 622)], renk=dict(renk=(1.0, .80, .52), doy=1.08), olcek=1.4))]
+    d = Yemek('kase-krem', tohum=3)
+    d.koy(kesit('humus', 47.5, 50.5, 28.5, 28.5, d.ic * .99, .012, 3), 50, 50, golge=.4, yuks=6)
+    a = ton(kaplama('papaya', (24, 48, 4, 9), [(400, 580), (780, 574), (796, 600), (780, 626), (402, 622)], renk=dict(renk=(1.0, .80, .52), doy=1.08), olcek=1.4))
     for i in range(6):
-        d.koy(a[0], 68 + .9 * i, 73 - 3.4 * i, 300, 38 - 5 * i, .55, yuks=9)
+        d.koy(a, 63 + .9 * i, 69 - 3.4 * i, 290, 38 - 5 * i, .55, yuks=9)
     return d
 
 
@@ -1109,8 +1148,14 @@ def semizotu():
     return d.benekle(PUL, 110, boy=(2, 5))
 
 
+def kinoa_tabagi(r=452):
+    d = Yemek('beyaz', r=r, tohum=6)
+    d.im = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    return d.koy(kesit('kinoa-salatasi', 51, 49.6, 36.7, 36.9, r, 0, kenar=0), 50, 50, golge=0)
+
+
 def nohutlu_kinoa():
-    d = foto('kinoa-salatasi', 6)
+    d = kinoa_tabagi()
     d.sac(nohut(), 34, boy=(52, 60), min_ara=1.35, r=270, golge=.55, renk=dict(renk=(1.02, .92, .76)))
     d.sac(domates_ceyrek(), 7, boy=(70, 90), min_ara=1.5, r=250, golge=.5)
     return d.benekle(YESIL, 90, r=270, boy=(5, 11))

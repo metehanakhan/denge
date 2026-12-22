@@ -8,7 +8,7 @@ export const YEMEK_GORSELLERI = {
   'zeytinyagli-sarma': { alt: 'Desenli tabakta limonlu zeytinyağlı yaprak sarma, tam üstten', foto: 'Hilal Bülbül' },
   'zeytinyagli-taze-fasulye': { alt: 'Tabakta zeytinyağlı taze fasulye, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // G2b-b: eşleşen fotoğraf yok (EKSIK.md)
   'tavuk-sote': { alt: 'Desenli tabakta biberli tavuk sote, tam üstten', foto: 'Collab Media' },
-  'mercimek-corbasi': { alt: 'Yeşil tabakta kırmızı mercimek çorbası, tam üstten', foto: 'mehmetakifarts' },
+  'mercimek-corbasi': { alt: 'Kiremit rengi kâsede kırmızı mercimek çorbası, tam üstten', foto: 'mehmetakifarts' },
   'domates-corbasi': { alt: 'Yeşil kâsede domates çorbası, tam üstten', foto: 'Özlem' },
   sutlac: { alt: 'Toprak kâsede fırın sütlaç, üstünde fındık, tam üstten', foto: 'Cafer Caner Şavli' },
   baklava: { alt: 'Yeşil tabakta dört dilim fıstıklı havuç dilimi baklava, tam üstten', foto: 'Sarah Al-Ameri' },
@@ -17,11 +17,11 @@ export const YEMEK_GORSELLERI = {
   'cig-kofte': { alt: 'Tabakta çiğ köfte, ortada limon ve nane, tam üstten', foto: 'Gözde Z.' },
   'kuru-fasulye': { alt: 'Beyaz tabakta kuru fasulye, tam üstten', foto: 'Jenny Sirimis' },
   menemen: { alt: 'Çelik sahanda menemen, tam üstten', foto: 'Engin Akyurt' },
-  humus: { alt: 'Beyaz tabakta nohutlu humus, tam üstten', foto: 'Ruken Kobatan' },
+  humus: { alt: 'Kâsede nohutlu humus, tam üstten', foto: 'Ruken Kobatan' },
   kunefe: { alt: 'Koyu tabakta fıstıklı künefe, tam üstten', foto: 'Mohamed Olwy' },
   'pizza-karisik': { alt: 'Tabakta karışık pizza, tam üstten', foto: 'Alper Tunga Danyıldız' },
   'patates-kizartmasi': { alt: 'Beyaz tabakta patates kızartması, tam üstten', foto: 'J KREATOR' },
-  'pizza-margarita': { alt: 'Tabakta margarita pizza, tam üstten', foto: 'Rene Strgar' },
+  'pizza-margarita': { alt: 'Ahşap tabakta margarita pizza, tam üstten', foto: 'Rene Strgar' },
   hamburger: { alt: 'Beyaz tabakta hamburger, tam üstten', foto: 'Ardiansyah Putra' },
   'makarna-salcali': { alt: 'Kâsede domates soslu penne makarna, tam üstten', foto: 'Polina Tankilevitch' },
   'yulaf-lapasi': { alt: 'Çilekli yulaf lapası, tam üstten', foto: 'Kiro Wang' },
@@ -130,8 +130,8 @@ export const YEMEK_GORSELLERI = {
   'brokoli-corbasi': { alt: 'Beyaz kâsede brokoli çorbası, tam üstten', foto: 'Javier Disabato' },
   'sebze-corbasi': { alt: 'Beyaz kâsede sebze çorbası, tam üstten', foto: 'AV Phina' },
   'sahanda-yumurta': { alt: 'Siyah tavada iki sahanda yumurta, tam üstten', foto: 'Александр Трубицын' },
-  krep: { alt: 'Beyaz tabakta katlanmış krep ve bal, tam üstten', foto: 'alleksana' },
-  'yesil-mercimek-yemegi': { alt: 'Siyah tabakta yeşil mercimek yemeği, tam üstten', foto: 'Vural Yavas' },
+  krep: { alt: 'Tabakta katlanmış krepler, tam üstten', foto: 'alleksana' },
+  'yesil-mercimek-yemegi': { alt: 'Siyah kâsede yeşil mercimek yemeği, tam üstten', foto: 'Vural Yavas' },
   'tavuk-nugget': { alt: 'Siyah tabakta tavuk nugget ve ketçap, tam üstten', foto: 'Nadin Sh' },
   'tost-karisik': { alt: 'Peynirli ve jambonlu karışık tost, tam üstten', foto: 'Rulo Davila' },
   'mevsim-salata': { alt: 'Siyah tabakta yeşil mevsim salata, tam üstten', foto: 'Rahul Sapra' },
@@ -167,10 +167,10 @@ export const YEMEK_GORSELLERI = {
   eriste: { dosya: 'makarna-salcali' }, // temsilî: salçalı makarna
   'izgara-kofte': { alt: 'Tabakta köfte ve közlenmiş sebze, tam üstten', foto: 'Polina Tankilevitch', temsili: true },
   'tavuk-kofte': { alt: 'Beyaz tabakta köfte ve ızgara sebze, tam üstten', foto: 'Polina Tankilevitch', temsili: true },
-  'tavuk-sis': { alt: 'Yuvarlak tepside şiş kebaplar, tam üstten', foto: 'Miansari66', lisans: 'CC0', temsili: true }, // temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor
+  'tavuk-sis': { alt: 'Beyaz tabakta üç şiş kebap, tam üstten', foto: 'Miansari66', lisans: 'CC0', temsili: true }, // temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor
   'haslama-et': { alt: 'Kâsede etli et suyu ve yumurta, tam üstten', foto: 'Rendy Ramdani', temsili: true },
   kavurma: { dosya: 'et-sote' }, // temsilî: et sote
-  'hamsi-tava': { alt: 'Beyaz tabakta biberli hamsi tava, tam üstten', foto: 'Yuen Tou Zan' },
+  'hamsi-tava': { alt: 'Beyaz kâsede biberli hamsi tava, tam üstten', foto: 'Yuen Tou Zan' },
   'kuru-fasulye-etli': { dosya: 'kuru-fasulye' }, // temsilî: fotoğrafta et görünmüyor
   'nohut-yemegi': { alt: 'Kâsede nohut yemeği, tam üstten', foto: 'Denis Liendo', temsili: true },
   barbunya: { alt: 'Desenli tabakta salçalı fasulye, tam üstten', foto: 'Boryslav Shoot', temsili: true },
@@ -187,7 +187,7 @@ export const YEMEK_GORSELLERI = {
   'firin-tavuk-patates': { alt: 'Beyaz tabakta fırında tavuk ve patates, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0' },
   'etli-nohut': { dosya: 'nohut-yemegi' }, // temsilî: nohut yemeği
   'ispanak-zeytinyagli': { alt: 'Kâsede ıspanak, pilav ve mercimek, tam üstten', foto: 'Elizabeth Ntalalai', temsili: true },
-  'zeytinyagli-pirasa': { alt: 'Beyaz tabakta zeytinyağlı pırasa, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // tabak kadraj kenarında; daire iç tabaktan
+  'zeytinyagli-pirasa': { alt: 'Kâsede zeytinyağlı pırasa, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'zeytinyagli-enginar': { alt: 'Beyaz tabakta zeytinyağlı enginar, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'kiymali-bezelye': { alt: 'Kâsede kıymalı bezelye ve patates, tam üstten', foto: 'Laura oliveira' },
   // Tarif malzemeleri (22 Aralık): çiğ hâlin fotoğrafı yok, aynı malzemenin eldeki fotoğrafı temsilî
@@ -197,7 +197,7 @@ export const YEMEK_GORSELLERI = {
   'hunkar-begendi': { alt: 'Tabakta püre üstünde et yahnisi, tam üstten', foto: 'Cosmin Ursea', temsili: true },
   iskender: { dosya: 'pilav-ustu-doner' }, // temsilî: pilav üstü döner
   'tas-kebabi': { alt: 'Kâsede etli, salçalı yahni, tam üstten', foto: 'Pexels User', temsili: true },
-  'sulu-kofte': { alt: 'Beyaz tabakta İzmir köfte, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda)
+  'sulu-kofte': { alt: 'Beyaz kâsede İzmir köfte, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda)
   'patlican-kizartmasi': { alt: 'Patlıcan kızartması, tam üstten', foto: 'Polina Tankilevitch' },
   'icli-kofte': { alt: 'Tabakta içli köfte, tam üstten', foto: 'eat kubba', temsili: true },
   'mercimek-koftesi': { alt: 'Yuvarlak tabakta mercimek köftesi, tam üstten', foto: 'Ahzaryamed', lisans: 'CC BY-SA 4.0' },
@@ -211,7 +211,7 @@ export const YEMEK_GORSELLERI = {
   'iskembe-corbasi': { alt: 'Kâsede işkembe çorbası, tam üstten', foto: 'Kiril Kapustin', lisans: 'CC BY 2.5' },
   'dugun-corbasi': { alt: 'Kâsede yumurtalı çorba, tam üstten', foto: 'Jahra Tasfia Reza', temsili: true },
   'kelle-paca': { dosya: 'haslama-et' }, // temsilî: etli et suyu çorbası
-  'coban-salata': { alt: 'Beyaz tabakta çoban salata, limonla, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
+  'coban-salata': { alt: 'Beyaz tabakta çoban salata, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
   'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
   'izgara-sebze': { alt: 'Beyaz tabakta ızgara sebze, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta tavuk ve humus da var
@@ -246,7 +246,7 @@ export const YEMEK_GORSELLERI = {
   'akdeniz-salatasi': { alt: 'Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten', foto: 'Christina Petsos' },
   'kinoa-salatasi': { alt: 'Beyaz kâsede nohutlu kinoa salatası, tam üstten', foto: 'Mohammed-Ali Hamadache', temsili: true },
   'nohut-salatasi': { alt: 'Beyaz kâsede nohut salatası, tam üstten', foto: 'Cajsa Lilliehook from Portland', lisans: 'CC BY-SA 2.0' },
-  'yesil-mercimek-salatasi': { alt: 'Beyaz tabakta yeşil mercimek salatası, tam üstten', foto: 'Sharon Chen from Austin, United States', lisans: 'CC BY 2.0' },
+  'yesil-mercimek-salatasi': { alt: 'Mavi kâsede yeşil mercimek salatası, tam üstten', foto: 'Sharon Chen from Austin, United States', lisans: 'CC BY 2.0' },
   'roka-salatasi': { alt: 'Beyaz tabakta roka salatası, tam üstten', foto: 'Anna Tukhfatullina Food Photographer/Stylist', temsili: true },
   'patates-salatasi': { alt: 'Tabakta patates salatası, tam üstten', foto: 'jules', lisans: 'CC BY 2.0', temsili: true }, // temsilî: fotoğrafta pastırmalı patates salatası
   'avokadolu-salata': { alt: 'Beyaz tabakta avokadolu yeşil salata, tam üstten', foto: 'Lisa Fotios' },
@@ -502,7 +502,7 @@ export const YEMEK_GORSELLERI = {
   'nar-suyu': { alt: 'Uzun bardakta koyu kırmızı nar suyu, yanında nar taneleri', foto: 'Denys Gromov', urun: true },
   'havuc-suyu': { alt: 'Uzun bardakta turuncu havuç suyu, ağzında havuç dilimi', foto: 'Denys Gromov', urun: true },
   tonik: { alt: 'Açık zeminde, limon dilimli berrak bir bardak içecek, üstten yakın', foto: 'Karolina Grabowska (Kaboompics)', urun: true },
-  'kizarmis-pilav': { alt: 'Desenli tabakta yumurtalı, yeşil fasulyeli kızarmış pilav', foto: 'Peachyeung316', lisans: 'CC BY-SA 4.0', urun: true },
+  'kizarmis-pilav': { alt: 'Mavi tabakta yumurtalı, yeşil fasulyeli kızarmış pilav', foto: 'Peachyeung316', lisans: 'CC BY-SA 4.0', urun: true },
   'california-roll': { alt: 'Beyaz tabakta balık yumurtalı dört dilim California roll', foto: 'Yang Hao', urun: true },
   taco: { alt: 'Gri tabakta kıymalı iki taco, yanında avokado ve domates, tam üstten', foto: 'alleksana', urun: true },
   'quesadilla-tavuklu': { alt: 'Beyaz tabakta üçgen dilimlenmiş quesadilla ve sos', foto: 'Nidhin K S', urun: true },
@@ -719,7 +719,7 @@ export const YEMEK_GORSELLERI = {
   'dut-pestili': { alt: 'Dut pestili, tek ürün', foto: 'Artvinorganikurunleri', lisans: 'CC BY-SA 4.0', urun: true },
   'kuru-ananas': { alt: 'Kuru ananas halkaları, tek ürün', foto: 'Sebastian Koppehel', lisans: 'CC BY 4.0', urun: true },
   'kuru-visne': { alt: 'Tabakta kuru vişne, tek ürün', foto: 'Geoff', lisans: 'CC BY-SA 3.0', urun: true },
-  'meyve-salatasi': { alt: 'Cam kâsede meyve salatası, tek ürün', foto: 'Zé Carlos Barretta', lisans: 'CC BY 2.0', urun: true },
+  'meyve-salatasi': { alt: 'Beyaz kâsede meyve salatası, tam üstten', foto: 'Zé Carlos Barretta', lisans: 'CC BY 2.0', urun: true },
   'smoothie-cilek-muz': { alt: 'Bardakta pembe meyveli smoothie, tek ürün', foto: 'Mack Male', lisans: 'CC BY-SA 2.0', urun: true, temsili: true },
   brownie: { alt: 'Bir dilim brownie, tek ürün', foto: 'Renee Comet (Photographer)', lisans: 'Kamu malı', urun: true },
   'muffin-cikolatali': { alt: 'Çikolatalı muffin, tek ürün', foto: 'Judgefloro', lisans: 'CC0', urun: true },
@@ -1180,7 +1180,7 @@ export async function fotoKaynaklariAc() {
     .map(([k, l]) => { const [f, kay] = k.split('|'); return `<div class="liste-ogesi"><span class="esnek"><b>${esc(f)}</b><span>${esc(l.join(', '))}</span><span class="ikincil kucuk">${esc(kay)}</span></span></div>`; }).join('');
   sayfaAc({
     baslik: 'Fotoğraf kaynakları',
-    icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten (Pexels Lisansı) ve Wikimedia Commons'tan (yanında yazan Creative Commons lisansıyla) alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Fotoğrafçılara teşekkürler.</p>
+    icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten (Pexels Lisansı) ve Wikimedia Commons'tan (yanında yazan Creative Commons lisansıyla) alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Eğik ya da kesik çıkan tabaklar düzleştirildi, birkaçında yemek düz bir tabağa alındı. Fotoğrafçılara teşekkürler.</p>
       <div class="liste">${satirlar}</div>
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>
       <p class="ikincil kucuk">Markalı paketli ürünlerin ambalaj fotoğrafları ve etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org): fotoğraflar CC BY-SA 3.0, veriler Open Database License (ODbL). Fotoğraflar küçültüldü; ilk görüldüğünde iner, sonra internetsiz açılır.</p>`,

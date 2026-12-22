@@ -11,7 +11,9 @@ Kullanım: python3 tools/tarif-tabak.py [id ...]   (gerekli: numpy, pillow, open
 import functools
 import json
 import math
+import io
 import os
+import subprocess
 import sys
 from multiprocessing import Pool
 
@@ -35,9 +37,19 @@ def kaynak(ad):
     return _kaynak(ad)
 
 
+# tools/gorsel-duzelt.py bu fotoğrafların tabağını yeniledi; koordinatlar düzeltmeden önceki kareye göre
+OZGUN_SURUM = '2ed8f204'
+OZGUN = set('''zeytinyagli-enginar piyaz babagannus kizarmis-pilav quesadilla-tavuklu sulu-kofte hamsi-tava etli-taze-fasulye
+zeytinyagli-taze-fasulye bamya-etli zeytinyagli-pirasa yesil-mercimek-salatasi tavuk-sis mercimek-koftesi levrek-bugulama ispanak-kiymali
+durum-doner-tavuk meyve-salatasi coban-salata mercimek-corbasi mucver mantar-corbasi lahana-sarmasi mevsim-salata yesil-mercimek-yemegi kinoa-salatasi
+krep omlet-peynirli sebze-corbasi pizza-margarita humus'''.split())
+
+
 @functools.lru_cache(maxsize=80)
 def _kaynak(ad):
-    return np.asarray(Image.open(os.path.join(KAYNAK, ad + '.webp')).convert('RGBA').resize((W, W), Image.LANCZOS))
+    yol = f'img/yemek/{ad}.webp'
+    f = io.BytesIO(subprocess.check_output(['git', 'show', f'{OZGUN_SURUM}:{yol}'], cwd=KOK)) if ad in OZGUN else os.path.join(KOK, yol)
+    return np.asarray(Image.open(f).convert('RGBA').resize((W, W), Image.LANCZOS))
 
 
 def _kirp(a):
@@ -199,6 +211,42 @@ def yama(d, B, rs):
     return np.clip(c[n:n + B, n:n + B], 0, 255).astype(np.uint8)
 
 
+def arindir(p, esik=48, kirinti=260, koyu=0):
+    """Öbeğin çevresinde kalan eski tabağı (sarısı olmayan açık gri/beyaz) dıştan içe ayıklar; yemeğin içindeki beyaza dokunmaz."""
+    a = np.asarray(p).copy()
+    r, g, b = (a[..., i].astype(np.int32) for i in range(3))
+    t = np.maximum(np.maximum(r, g), b)
+    aday = ((t - np.minimum(np.minimum(r, g), b) < esik) & (t > 96) & (b >= r - 9)) | (a[..., 3] < 60)
+    if koyu:  # siyah tabak
+        aday = (t < koyu) | (a[..., 3] < 60)
+    aday = cv2.morphologyEx(np.pad(aday.astype(np.uint8), 2, constant_values=1), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, e = cv2.connectedComponents(aday, connectivity=4)
+    dis = (e == e[0, 0]).astype(np.uint8)
+    dis = cv2.dilate(dis, np.ones((3, 3), np.uint8))[2:-2, 2:-2]
+    kal = (1 - dis).astype(np.uint8)
+    n, e, ist, _ = cv2.connectedComponentsWithStats(kal, connectivity=8)  # kopuk kırıntılar da gider
+    for i in range(1, n):
+        if ist[i, 4] < kirinti:
+            kal[e == i] = 0
+    m = cv2.GaussianBlur(kal.astype(np.float32), (0, 0), 1.1)
+    a[..., 3] = np.minimum(a[..., 3], np.clip((m - .25) / .6, 0, 1) * 255)
+    return _kirp(a)
+
+
+def kesit(ad, cx, cy, rx, ry, r, dalga=.02, tohum=1, kenar=26):
+    """Fotoğraftaki elips bölgeyi (eğik çekilmiş kap) r yarıçaplı daireye açar; dalga: düzensiz yemek kenarı, 0: düz daire."""
+    B = int(2 * r) + 60
+    m = np.float32([[rx * W / 100 / r, 0, cx * W / 100 - B / 2 * rx * W / 100 / r], [0, ry * W / 100 / r, cy * W / 100 - B / 2 * ry * W / 100 / r]])
+    c = cv2.warpAffine(kaynak(ad)[..., :3].copy(), m, (B, B), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP).astype(np.float32)
+    yy, xx = np.mgrid[0:B, 0:B] - B / 2
+    t, f = np.arctan2(yy, xx), np.random.default_rng(tohum).uniform(0, 6.28, 4)
+    k = r * (1 + dalga * (np.sin(3 * t + f[0]) + .7 * np.sin(5 * t + f[1]) + .5 * np.sin(9 * t + f[2]) + .4 * np.sin(17 * t + f[3]) - 1))
+    d = np.hypot(xx, yy)
+    if kenar:
+        c *= (.66 + .34 * np.clip((k - d) / kenar, 0, 1)[..., None] ** .6)
+    return Image.fromarray(np.dstack([np.clip(c, 0, 255), np.clip((k - d) / 2, 0, 1) * 255]).astype(np.uint8))
+
+
 class Yemek:
     def __init__(s, tur='beyaz', r=452, tohum=1):
         t, s.ic = tabak(tur, r)
@@ -352,16 +400,21 @@ def uret(k):
         getattr(f, 'cache_clear', int)()
     im = YEMEKLER[k]()
     im = im.im if isinstance(im, Yemek) else im
-    # uygulamadaki tabak fotoğraflarıyla aynı yumuşak gölge
-    t = Image.new('RGBA', (W, W), (0, 0, 0, 0))
-    g = im.getchannel('A').filter(ImageFilter.GaussianBlur(20)).point(lambda v: int(v * .30))
-    t.paste(Image.new('RGBA', (W, W), (0, 0, 0, 255)), (8, 16), g)
-    t.alpha_composite(im)
+    t = golgeli(im)
     b = t.resize((800, 800), Image.LANCZOS)
     os.makedirs(os.path.join(CIKTI, 'k'), exist_ok=True)
     yaz(b, os.path.join(CIKTI, k + '.webp'), 90 * 1024)
     yaz(t.resize((340, 340), Image.LANCZOS), os.path.join(CIKTI, 'k', k + '.webp'), 25 * 1024)
     return k, sorted(KULLANILAN)
+
+
+def golgeli(im):
+    """Uygulamadaki tabak fotoğraflarıyla aynı yumuşak gölge."""
+    t = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    g = im.getchannel('A').filter(ImageFilter.GaussianBlur(20)).point(lambda v: int(v * .30))
+    t.paste(Image.new('RGBA', (W, W), (0, 0, 0, 255)), (8, 16), g)
+    t.alpha_composite(im)
+    return t
 
 
 if __name__ == '__main__':
