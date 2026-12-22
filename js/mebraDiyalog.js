@@ -324,7 +324,7 @@ export function karar(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumle
   if (akista && !['bilinmeyen', 'belirsiz'].includes(e0.niyet)) return null;
   // Konunun kendi takip çipleri ("Daha fazla anlat", "Örnek ver", "Nelerden kaçınayım?") hep o konuya gider
   if (b.dk?.id && !e0.gorusme) { const f = CIP_TAKIP[n]; const r = f && takip(b.dk.id, f, s, XX); if (r) return son(r); }
-  if (AKIS.has(e0.niyet) || /^(gorusme|tanisma|rutin|yogunMod|hizliIstek|nedenYok|haftalikKontrol)/.test(e0.niyet) || e0.gorusme || e0.akis) return null;
+  if (AKIS.has(e0.niyet) || /^(gorusme|tanisma|rutin|yogunMod|hizliIstek|haftalikKontrol)/.test(e0.niyet) || (e0.niyet === 'nedenYok' && !b.dk?.id) || e0.gorusme || e0.akis) return null;
   // Hazır soru (Sorular rehberi ve çipler) kendi cevabını bilir
   if (soruBul(metin) && !b.kart && !['bilgi', 'bilinmeyen', 'belirsiz'].includes(e0.niyet)) return null;
   { const y = kalemKalori(n); if (y && !b.kart) return son({ ...C(y.metin, y), niyet: 'kacKalori' }); }
