@@ -194,24 +194,18 @@ function ust(i, t = null) {
 // Alt alan (D1): ana düğme + alt bağlantı satırı. Bağlantı yoksa satır boş yer tutar; Devam her ekranda aynı yükseklikte.
 export const altDugmeler = (dugme, bag = '') => `<div class="k-alt-dugmeler">${dugme}${bag || '<span class="k-alt-bag" aria-hidden="true"></span>'}</div>`;
 const devam = (secili = true) => `<button class="dugme tam" data-ileri${secili ? '' : ' disabled'}>Devam</button>`;
-// Hoş geldin ekranının marka görseli (D3): kayan mezura dalgası (uygulama simgesindeki mercan şerit). Azaltılmış harekette durur.
+// Mezura dalgası (uygulama simgesindeki mercan şerit): "Neler yeni" ekranının görseli. Azaltılmış harekette durur.
 const DALGA_YOL = (() => {
   let d = 'M-240 60';
   for (let x = -240; x < 720; x += 240) d += ` Q${x + 60} 18 ${x + 120} 60 T${x + 240} 60`;
   return d;
 })();
-// Neler yeni ekranı da kullanır (js/surumNotlari.js)
 export const dalga = () => `<div class="k-dalga" aria-hidden="true"><svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMid meet"><g class="k-dalga-kay">
   <path class="k-dalga-serit" d="${DALGA_YOL}"/><path class="k-dalga-centik" d="${DALGA_YOL}"/><path class="k-dalga-centik uzun" d="${DALGA_YOL}"/></g></svg></div>`;
 // Her soruda aynı düzen: bölümün adı, soru, hemen altında neden sorulduğu (tek cümle)
 const baslik = (metin, neden = '', ustYazi = bolumAdi(EKRANLAR[adim])) => `${ustYazi ? `<p class="k-ustyazi">${ustYazi}</p>` : ''}<h1 class="k-soru">${metin}</h1>${neden ? `<p class="k-neden">${neden}</p>` : ''}`;
 const orta = (ic) => `<div class="k-orta">${ic}</div>`; // denetim, soru ile Devam arasında dikeyde ortada
 const ilkAd = (t) => (t?.ad || '').trim().split(/\s+/)[0] || '';
-// Karşılamanın görseli: mezura şeridinin üstünde uygulamadan iki örnek kart (öğün ve tartı). Süstür, ekran okuyucu atlar.
-const sahne = () => `<div class="k-sahne" aria-hidden="true">${dalga()}
-      <div class="k-ornek k-ornek-ogun"><img src="./img/yemek/k/menemen.webp" width="52" height="52" alt=""><span><small>Kahvaltı</small><b>Menemen</b></span><i class="k-ornek-tik">${SEKIL.tik}</i></div>
-      <div class="k-ornek k-ornek-kilo"><span><small>Bu sabah</small><b>84,2<em>kg</em></b></span><svg width="76" height="40" viewBox="0 0 76 40" fill="none"><path d="M3 7C14 8 17 15 27 14s14 9 24 9 11 9 21 10" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="72" cy="33" r="4" fill="currentColor"/></svg></div>
-    </div>`;
 const hedefFarki = (t) => {
   const k = Math.round((t.kilo - t.hedefKilo) * 10) / 10;
   return `${k > 0 ? `Bugünkünden <b>${ondalik(k)} kg</b> az` : 'Bugünkü kilon'}${t.hedefKilo <= bkiKilo(24.9, t.boy) ? ', boyuna göre sağlıklı aralıkta' : ''}`;
