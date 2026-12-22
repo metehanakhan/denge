@@ -39,20 +39,32 @@ final class Sina: XCTestCase {
     guard simge.waitForExistence(timeout: 10) else { XCTFail("simge yok"); return }
     simge.tap(); for i in 0..<5 { cek("acilis-\(i)"); usleep(250_000) }
     bekle(14); cek("uygulama-karsilama", ev)
-    dokun(ev, ["Yedekten geri yükle"], 10); bekle(4); cek("uygulama-kayit-getir", ev)
-    dokun(ev, ["Yapıştır"], 6); bekle(3); cek("uygulama-yapistir-izin", ev)
-    dokun(ev, ["Yapıştır"], 6); bekle(14); cek("uygulama-bugun", ev)
-    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.925); bekle(4); cek("uygulama-sekme-\(i)") }
-    nokta(0.12, 0.925); bekle(3); nokta(0.5, 0.92); bekle(3); cek("uygulama-hizli-ekle")
+    // Ana ekrandaki uygulamanın içi öğe olarak okunamıyor: yere göre dokunulur
+    nokta(0.5, 0.84); bekle(4); cek("uygulama-kayit-getir")
+    nokta(0.5, yapistirY); bekle(3); cek("uygulama-yapistir-izin", ev)
+    dokun(ev, ["Yapıştır", "Yapıştırmaya İzin Ver"], 3); nokta(0.5, yapistirY - 0.055); bekle(14); cek("uygulama-bugun")
+    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.86); bekle(4); cek("uygulama-sekme-\(i)") }
+    nokta(0.5, 0.85); bekle(3); cek("uygulama-hizli-ekle")
+  }
+  let yapistirY = 0.79
+  func ekle(_ ad: String) {
+    dokun(safari, ["MoreMenuButton"], 10); bekle(3); dokun(safari, ["ShareButton"], 25); bekle(5)
+    let e = ["Ana Ekrana Ekle", "Add to Home Screen"]
+    if !dokun(safari, e, 2) { dokun(safari, ["Daha Fazlasını Gör", "Daha Fazla", "Daha Fazlasını Görüntüle"], 3); bekle(2); dokun(safari, e, 5) }
+    bekle(4); dokun(safari, ["Ekle", "Add"], 10); bekle(4)
   }
   func testTakvim() throws {
     continueAfterFailure = true; on = "b"
-    ac("tools/iphone/ac.html?x=bildirim"); bekle(8); cek("olanaklar")
-    ac("tools/iphone/ac.html?x=saglik"); bekle(6); cek("saglik")
-    ac("tools/iphone/ac.html?x=takvim"); dokun(safari, ["Takvime ekle"], 25); bekle(8); cek("takvim-paylas", safari)
-    if dokun(safari, ["Takvim", "Calendar", "Takvime Ekle", "Takvim’e Ekle"], 6) { bekle(6); cek("takvim-ekle", safari); dokun(safari, ["Tümünü Ekle", "Add All"], 5); bekle(4); cek("takvim-sonra", safari) }
-    else { dokun(safari, ["Kapat", "Close", "header.closeButton"], 3) }
-    safari.terminate(); ac("tools/iphone/ornek.ics"); bekle(6); cek("ics-baglanti", safari)
-    if dokun(safari, ["Tümünü Ekle", "Add All"], 5) { bekle(4); cek("ics-eklendi", safari) }
+    ac("tools/iphone/ac.html?x=ics"); bekle(20); ac("tools/iphone/ac.html?x=ics&k=2"); bekle(6); cek("olanaklar")
+    for ad in ["Durağan", "Üretilen", "Bellek"] {
+      dokun(safari, [ad], 5); bekle(6); cek("safari-ics-\(ad)", safari)
+      if ad == "Üretilen" && dokun(safari, ["Tümünü Ekle", "Add All", "Ekle"], 3) { bekle(4); cek("safari-ics-eklendi", safari) }
+      safari.terminate(); ac("tools/iphone/ac.html?x=ics&k=\(ad.count)"); bekle(5)
+    }
+    ekle("Deneme"); let simge = ev.icons["Deneme"].firstMatch
+    guard simge.waitForExistence(timeout: 10) else { XCTFail("simge yok"); return }
+    simge.tap(); bekle(9); cek("uygulama-olanaklar")
+    nokta(0.5, 0.6); bekle(7); cek("uygulama-ics-uretilen", ev)
+    ev.activate(); XCUIDevice.shared.press(.home); bekle(2); simge.tap(); bekle(4); cek("uygulama-geri-donus")
   }
 }

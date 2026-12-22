@@ -1,10 +1,18 @@
-<!doctype html><html lang="tr" data-tema="koyu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Deneme</title>
+<!doctype html><html lang="tr" data-tema="koyu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Deneme</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Yalnız deneme: tek bir pencereyi açar (?x=takvim | saglik | ics). Yerel adres dışında çalışmaz. -->
 <base href="/"><link rel="stylesheet" href="css/app.css"><body><script type="module">
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   const x = new URLSearchParams(location.search).get('x');
   if (x === 'takvim') (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();
   if (x === 'saglik') { const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() }); }
-  if (x === 'bildirim') document.body.innerHTML = '<pre style="padding:80px 20px;white-space:pre-wrap">' + JSON.stringify({ Notification: typeof Notification, izin: globalThis.Notification?.permission, rozet: 'setAppBadge' in navigator, itme: 'PushManager' in window, barkod: 'BarcodeDetector' in window, titresim: 'vibrate' in navigator, kalici: await navigator.storage?.persisted?.(), ua: navigator.userAgent, yukseklik: [innerHeight, screen.height], gruplama: !!Object.groupBy }, null, 1) + '</pre>';
+  if (x === 'bildirim' || x === 'ics') {
+    const T = await import('/js/takvimHatirlat.js'), ics = T.icsUret({ tarti: '08:00', aksam: '20:30', haftalik: '09:00' });
+    await navigator.serviceWorker?.register('/sw.js').catch(() => {});
+    const olc = (v) => { const d = document.createElement('div'); d.style.cssText = `position:fixed;top:0;visibility:hidden;height:${v}`; document.body.append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; };
+    const bilgi = { uygulama: navigator.standalone, Notification: typeof Notification, izin: globalThis.Notification?.permission, rozet: 'setAppBadge' in navigator, itme: 'PushManager' in window, uyanik: 'wakeLock' in navigator, kalici: await navigator.storage?.persisted?.(), calisan: !!navigator.serviceWorker?.controller, pencere: innerHeight, ekran: screen.height, dvh: olc('100dvh'), vh: olc('100vh'), svh: olc('100svh'), ust: olc('env(safe-area-inset-top)'), alt: olc('env(safe-area-inset-bottom)') };
+    document.body.innerHTML = `<pre style="padding:70px 16px 0;margin:0;font-size:12px;line-height:1.25;white-space:pre-wrap">${JSON.stringify(bilgi, null, 1)}</pre>
+      ${[['Durağan', '/tools/iphone/ornek.ics'], ['Üretilen', '/kiloa-hatirlatma.ics?v=' + encodeURIComponent(ics)], ['Bellek', URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))]].map(([a, h], i) => `<a href="${h}" style="position:fixed;left:20px;right:20px;top:${52 + i * 9}vh;height:7vh;background:#fff;color:#000;border-radius:12px;display:grid;place-items:center">${a}</a>`).join('')}
+      <i style="position:fixed;left:0;right:0;bottom:0;height:6px;background:#0f0"></i>`;
+  }
 }
 </script></body></html>
