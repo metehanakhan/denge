@@ -41,3 +41,29 @@ jobs:
       - run: ${{ matrix.komut }}
         env:
           TZ: Europe/Istanbul
+
+  # Ekran görüntüleri: dalda tools/cekim-listesi.txt varsa içindeki komutlar (satır başına bir) koşar; docs/tasarim/onay altında
+  # yeni ya da değişen görüntüler çıktı olarak iner. Depoya kendiliğinden bir şey yazmaz.
+  cekim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Çek
+        env:
+          TZ: Europe/Istanbul
+        run: |
+          [ -f tools/cekim-listesi.txt ] || { echo "çekim listesi yok"; exit 0; }
+          mkdir -p cekim
+          while IFS= read -r k; do case "$k" in ''|'#'*) continue;; esac; echo "== $k"; $k || echo "::warning::çekim komutu hata verdi: $k"; done < tools/cekim-listesi.txt
+          git status --short -uall docs/tasarim | awk '{print $2}' | while read -r f; do mkdir -p "cekim/$(dirname "$f")"; cp "$f" "cekim/$f"; done
+          find cekim -type f | head -100
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cekim
+          path: cekim
+          if-no-files-found: ignore
+          retention-days: 7
