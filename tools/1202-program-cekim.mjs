@@ -25,5 +25,11 @@ for (const [g, y] of [[412, 915], [360, 780]]) for (const tema of ['koyu', 'acik
     await writeFile(join(CIKTI, `${ad}-${g}-${tema}.png`), await t.goruntu());
   }
 }
+// Hangi yazı tipiyle çizildi (yedek yazı tipi genişlikleri değiştirir)
+const yazi = await t.js(`return { durum: [...document.fonts].map((f) => f.family + ' ' + f.status + ' ' + f.unicodeRange.slice(0, 12)), dosya: await Promise.all(['onest-latin.woff2', 'onest-latin-ext.woff2'].map(async (d) => { try { const b = await (await fetch('/fonts/' + d)).arrayBuffer(); await new FontFace('Dene', b).load(); return d + ' ' + b.byteLength + ' açıldı'; } catch (e) { return d + ' ' + e.message; } })) };`);
+await t.cdp('DOM.enable'); await t.cdp('CSS.enable');
+const { root } = await t.cdp('DOM.getDocument'); const { nodeId } = await t.cdp('DOM.querySelector', { nodeId: root.nodeId, selector: '.ust-bar h1' });
+const { fonts } = await t.cdp('CSS.getPlatformFontsForNode', { nodeId });
+console.log('yazı tipi:', JSON.stringify(yazi), 'çizilen:', fonts.map((f) => `${f.familyName} ${f.glyphCount}`).join(', '));
 console.log(`12 görüntü · konsol hatası: ${t.hatalar.length} ${[...new Set(t.hatalar)].slice(0, 4).join(' | ')}`);
 await t.kapat();

@@ -580,6 +580,8 @@ export function programBitisSecenek(a = anahtar()) {
 // Y-10 haftalık yol haritası: dört hafta yatay şeritte (simge, ad, tek cümle, yedi gün noktası); günler yalnız seçili
 // haftada. Açılışta içinde bulunulan hafta seçili; program başlamadıysa 1., bittiyse 4. hafta.
 export const yolHaftasi = (n) => Math.min(PROGRAM_GUN / 7, Math.max(1, Math.ceil((n || 1) / 7)));
+// Kutuda "2. hafta" zaten yazılı: "Bütçe haftası" → "Bütçe", "2. kayıt haftası" → "Kayıt"
+export const yolAdi = (ad) => ad.replace(/^\d+\. /, '').replace(/ haftası$/, '').replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 // Günün hâli: bitti (görevlerin hepsi tamam), simdi (bugün), gecti (geçmiş, eksik), sonra
 export function yolGunu(no, n, tamam) {
   if (n && no <= n && tamam) return 'bitti';
@@ -610,7 +612,7 @@ export function programAc() {
         const l = hal.slice((h.no - 1) * 7, h.no * 7), biten = l.filter((x) => x === 'bitti').length;
         return `<button class="py-hafta" data-yol-hafta="${h.no}" aria-pressed="${h.no === secili}" aria-label="${h.no}. hafta, ${esc(h.ad)}. ${esc(h.kisa)}${biten ? ` ${biten} gün tamam.` : ''}">
           <span class="py-ust">${simgeKutusu(h.simge, 36)}<span class="py-no">${h.no}. hafta</span></span>
-          <b>${esc(h.ad)}</b><span class="py-cumle">${esc(h.kisa)}</span>
+          <b>${esc(yolAdi(h.ad))}</b><span class="py-cumle">${esc(h.kisa)}</span>
           <span class="py-noktalar" aria-hidden="true">${l.map((x) => `<i class="${x}"></i>`).join('')}</span></button>`;
       }).join('')}</div>
       <div class="liste py-gunler" data-yol-gunler>${gunleri(secili)}</div>

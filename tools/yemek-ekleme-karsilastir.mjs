@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 1202/program: yemek ekleme süresini aynı makinede iki sürümde ölçer (önce / sonra, dönüşümlü; makineler arası fark karışmaz).
-//   node tools/yemek-ekleme-karsilastir.mjs <önceki commit> [tur]
+//   node tools/yemek-ekleme-karsilastir.mjs <önceki commit, tam SHA> [tur]
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

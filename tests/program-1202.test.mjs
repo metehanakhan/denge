@@ -19,7 +19,7 @@ globalThis.matchMedia = () => ({ matches: false });
 const ogeYap = () => new Proxy({ style: {}, classList: { add() {}, remove() {}, toggle() {} }, dataset: {} }, { get: (o, k) => (k in o ? o[k] : typeof k === 'string' ? () => ogeYap() : undefined), set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: ogeYap(), createElement: () => ogeYap(), documentElement: ogeYap() };
 
-const { yolHaftasi, yolGunu, PROGRAM_GUN } = await import('../js/program.js');
+const { yolHaftasi, yolGunu, yolAdi, PROGRAM_GUN } = await import('../js/program.js');
 const { HAFTALAR, KAYIT_HAFTALARI, BILGI_KARTLARI } = await import('../js/content.js');
 const { SIMGELER } = await import('../js/simgeler.js');
 const { BILGI_SIMGE, bilgiKutusu } = await import('../js/views/daha.js');
@@ -29,6 +29,9 @@ const { FOODS } = await import('../js/foods.js');
 test('Y-10: açılışta içinde bulunulan hafta seçili; başlamadıysa 1., bittiyse 4. hafta', () => {
   assert.deepEqual([null, 1, 7, 8, 14, 15, 22, 28, 29, 200].map(yolHaftasi), [1, 1, 1, 2, 2, 3, 4, 4, 4, 4]);
   assert.equal(PROGRAM_GUN, 28);
+});
+test('Y-10: hafta kutusunda kısa ad', () => {
+  assert.deepEqual([...HAFTALAR, ...KAYIT_HAFTALARI].map((h) => yolAdi(h.ad)), ['Öğrenme', 'Bütçe', 'Hareket', 'Ustalık', 'Kayıt', 'Kayıt', 'Kayıt', 'Kayıt']);
 });
 test('Y-10: gün hâli (bitti, bugün, geçmiş eksik, gelecek)', () => {
   assert.equal(yolGunu(3, 9, true), 'bitti');
