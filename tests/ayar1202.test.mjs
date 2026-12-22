@@ -196,6 +196,7 @@ test('Y8b: hamile, bakım, mola, Ramazan, 18 yaş altı ve güvenlikle yumuşaya
   pasif({ saglik: { insulin: true } }, /Güvenlik/);
   pasif({ yas: 70, hiz: 1 }, /Güvenlik/);
   pasif({ hiz: 0.5, hizYavasla: { once: 1, yeni: 0.5, tarih: '2026-12-01' } }, /Güvenlik/);
+  pasif({ hiz: 0.5, hizYavasla: { once: 1, yeni: 0.5, tarih: '2026-11-18' } }, /Güvenlik/); // kilit çarşamba bitiyor: hafta bütün kalır
   pasif({ hedefKilo: 100 }, /kilo verme/);
   pasif({ hiz: 0.75 }, /daha yavaş bir hızda/); // açık zaten harcamanın %30'unda
   const pl = kisi();

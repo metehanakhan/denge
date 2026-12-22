@@ -1028,7 +1028,7 @@ export function esnekEngel(p = store.get().profil, pl = plan(p), a = anahtar(), 
   }
   const hy = p.hizYavasla;
   const yumusak = pl.insulin || pl.tabanaTakildi || (hizliKapali(p) && p.hiz > HIZLI_SINIR.enCok)
-    || (hy && hy.yeni < hy.once && gunFarki(hy.tarih, a) < HIZ_KILIT_GUN) || s.plan?.yogunMod?.acik;
+    || (hy && hy.yeni < hy.once && gunFarki(hy.tarih, pzt) < HIZ_KILIT_GUN) || s.plan?.yogunMod?.acik;
   if (yumusak) return 'Güvenlik sınırın nedeniyle kapalı';
   return esnekKesinti(ESNEK.secenek[0], p, pl) ? null : 'Günlük açığın sınırda; daha yavaş bir hızda açılır';
 }
