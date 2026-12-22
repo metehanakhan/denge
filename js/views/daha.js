@@ -5,7 +5,7 @@ import { store, anahtar, ramazanMi } from '../store.js';
 import { adimHedefi, plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatGecersiz, azHareket } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatDuzelt, saatIsaretle, saatGecersiz, azHareket } from '../ui.js';
 import { ASISTAN_ADI, adEki, kure, sorDugmesi } from '../mebranGiris.js'; // 118/tema: Asistan bölümü
 import { ozelYemekAc } from '../yemekSec.js';
 import { suAyarAc, yedekAl, yedekDurumu, yedekDosyasiOku, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
@@ -680,7 +680,7 @@ export async function hatirlatmaAc() {
     for (const id of ogrenen) {
       const g = sayfa.querySelector(`[data-saat="${id}"]`);
       const degisti = saatOku(g, gosterilen[id]) !== gosterilen[id];
-      if (!degisti) g.value = gosterilen[id] = etkin[id].saat;
+      if (!degisti && saatDuzelt(g.value) !== null) g.value = gosterilen[id] = etkin[id].saat; // geçersiz yazı yerinde kalır (Sıra 2 / E1)
       const alt = sayfa.querySelector(`[data-ht="${id}"] .ht-alt`);
       if (!akilli) alt.textContent = HATIRLATMALAR.find((x) => x.id === id).acik;
       else if (degisti || elleMi(id, kayit[id])) alt.innerHTML = `Saati sen seçtin.${ogrenilen[id].saat ? ` <button type="button" class="hikaye-bag" data-ogren="${id}">Kayıtlarımdan öğren</button>` : ''}`;
@@ -695,9 +695,10 @@ export async function hatirlatmaAc() {
   sayfa.addEventListener('click', async (e) => {
     if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
     const o = e.target.closest('[data-ogren]')?.dataset.ogren;
-    if (o) { kayit[o] = ogrenmeyeDon(o, kayit[o]); sayfa.querySelector(`[data-saat="${o}"]`).value = gosterilen[o]; saatTazele(); return; }
+    if (o) { kayit[o] = ogrenmeyeDon(o, kayit[o]); const g = sayfa.querySelector(`[data-saat="${o}"]`); g.value = gosterilen[o]; saatIsaretle(g, false); saatTazele(); return; }
     if (!e.target.closest('[data-kaydet]')) return;
-    if (saatGecersiz(sayfa)) { sayfa.querySelector('[data-ht-su]').hidden &&= !sayfa.querySelector('[data-ht-su] [aria-invalid]'); return; } // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
+    const gecersiz = saatGecersiz(sayfa);
+    if (gecersiz) { gecersiz.closest('[data-ht-su]')?.removeAttribute('hidden'); gecersiz.focus(); return; } // Sıra 2 / E1: geçersiz saatle eski saate sessizce kurulmaz; ipucu görünür, alan odaklanır
     const yeni = {};
     for (const x of HATIRLATMALAR) {
       const acik = sayfa.querySelector(`[data-h="${x.id}"]`).checked;

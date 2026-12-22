@@ -38,6 +38,9 @@ test('akıllı hatırlatma: varsayılan kapalı; açınca öğrenilen saat gör�
   assert.equal(await saat('ogle'), '12:30');
   await js(`document.querySelector('.sayfa [data-ht-akilli]').click();`);
   assert.deepEqual([await saat('ogle'), await saat('aksam')], ['15:00', '20:00']);
+  // Geçersiz yazı öğrenilen saate sessizce dönmez, işaretli kalır
+  await js(`const g = document.querySelector('.sayfa [data-saat="aksam"]'); g.focus(); g.value = '21:5'; g.dispatchEvent(new Event('change', { bubbles: true })); g.blur();`);
+  assert.deepEqual(await js(`const g = document.querySelector('.sayfa [data-saat="aksam"]'); return [g.value, g.getAttribute('aria-invalid')]`), ['21:5', 'true']);
   await js(`const g = document.querySelector('.sayfa [data-saat="aksam"]'); g.focus(); g.value = '21:15'; g.dispatchEvent(new Event('change', { bubbles: true })); g.blur(); document.querySelector('.sayfa [data-kaydet]').click();`);
   await bekle(400);
   const r = await js(`const { store } = await import('/js/store.js'); const s = store.get(); const e = (await import('/js/bildirim.js')).etkinAyarlar(s); return { h: s.hatirlatma, a: s.hatirlatmaAkilli, o: e.ogle.saat, k: e.aksam.saat };`);
