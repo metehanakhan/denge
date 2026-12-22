@@ -85,7 +85,7 @@ export function render(kok) {
   const uc = [0, 1, 2].map((i) => gunYemegi(gunEkle(anahtar(), i)));
   const haftaIci = uc.some(Boolean)
     ? `<span class="dk-sofra" aria-hidden="true">${uc.map((t) => `<i>${t ? `<img src="img/tarif/k/${esc(t)}.webp" alt="" width="104" height="104">` : ''}</i>`).join('')}</span>`
-    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg viewBox="0 0 26 64"><path d="M10 56V8c7 3 9 12 8 26h-8"/></svg></span>`;
+    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg class="bicak" viewBox="0 0 26 64"><path d="M9 6c0-3 3-3 5 0 4 6 6 15 5 28 0 2-1 3-3 3h-1v18a3 3 0 0 1-6 0z"/></svg></span>`;
   const tabaklar = `<span class="dk-tabak" aria-hidden="true">${['ton-salata', 'klasik-hafif', 'firin-sebzeli-yumurta'].map((t) => `<img src="img/tarif/k/${t}.webp" alt="" width="104" height="104" loading="lazy">`).join('')}</span>`;
   // Büyük ayar kutusu (22 Aralık): kutunun kendisi ayarın bugünkü hâlini gösterir (su seviyesi, adım sütunları, günün saatleri)
   const karo = (eylem, simge, baslik, deger, alt, cizim = '', sinif = '', ek = '') => `<button class="ds-satir ds-karo ${sinif}" data-e="${eylem}" style="--r:${CIZIMLER[simge].r2}"${ek}><span class="ay-ust">${simgeKutusu(simge, 32)}<b>${baslik}</b></span><span class="ay-deger">${deger}</span>${alt ? `<span class="ay-alt">${alt}</span>` : ''}${cizim}</button>`;
@@ -283,10 +283,12 @@ export function render(kok) {
     bos.querySelector('[data-mebran-sor]').dataset.mebranSor = e.target.value.trim().slice(0, 80);
   };
   kok.onchange = async (e) => {
-    // 118/tema: asistan anahtarları (karşılama özeti: s.mebra.ozetKapali; ipucu balonu 22 Aralık'ta kalktı)
+    // 118/tema: asistan anahtarı (karşılama özeti: s.mebra.ozetKapali). Kendiliğinden konuşan balon kalktı; eski s.mebra.ipucuKapali ve
+    // s.mebra.ipucu veride durabilir, okunmaz
     const mb = e.target.closest('[data-mb-ayar]');
     if (mb) {
       const alan = { ozet: 'ozetKapali' }[mb.dataset.mbAyar];
+      if (!alan) return;
       store.sessiz((d) => { d.mebra = { ...(d.mebra || {}), [alan]: !mb.checked }; });
       bildir(mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı');
       return;

@@ -34,6 +34,8 @@ async function bugunAc(profil, { g = 390, y = 844, tema = 'koyu', hazirla = '' }
   await git(`/?c=${++n}#/bugun`);
   for (let i = 0; i < 40 && !(await js(`return !!document.querySelector('.kalori-gosterge')`)); i++) await bekle(100);
   await js('window.scrollTo(0, 0)'); await bekle(200);
+  // İlk boyama yazılımla çizen tarayıcıda 2 sn sürebiliyor ve ölçülen süreye biniyordu: kareler akmaya başlayınca sürer
+  await js(`await new Promise((c) => { let o = performance.now(), n = 0; const b = o, k = (x) => { n = x - o < 90 ? n + 1 : 0; o = x; if (n > 12 || x - b > 8000) c(); else requestAnimationFrame(k); }; requestAnimationFrame(k); }); return 1`);
 }
 // Ekrandaki (görsel) sıra: .bugun-izgara içindeki görünür kartların üst kenarına göre
 const yerlesim = () => js(`const bk = [...document.querySelectorAll('.bugun-izgara .bk')].filter((x) => x.offsetParent && !x.querySelector('.plan-satir, .pl-bugun')); // Sıra 6: plan satırı görevin altında (sira6.test.mjs)
