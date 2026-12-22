@@ -12,6 +12,8 @@ test('Adım kutusu: "Elle gir" bölünmez, kutudan taşmaz', { skip: chromeVar ?
   const t = await tarayiciAc({ genislik: 390, yukseklik: 844, olcek: 1 });
   try {
     await t.git('/?h=1#/daha'); await profilYukle(t.js, 'yeni', 'koyu');
+    // Düğme yalnız bugün adım yokken çıkar; profilde bugünün adımı hazır geliyor
+    await t.js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.saat = 'yok'; for (const g of Object.values(s.gunler)) for (const k of Object.keys(g)) if (/^adim/i.test(k)) delete g[k]; }); await new Promise((r) => setTimeout(r, 300));`);
     for (const [g, y] of [[360, 640], [390, 844], [412, 915]]) {
       await t.boyut(g, y, 1, true); await t.git(`/?c=${g}#/bugun`); await bekle(700);
       const r = await t.js(`const b = document.querySelector('.kutu-adim [data-adim-gir]'); if (!b) return null; const a = document.createRange(); a.selectNodeContents(b); const k = b.closest('.kutu-adim').getBoundingClientRect(), q = b.getBoundingClientRect();
