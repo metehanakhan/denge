@@ -5329,3 +5329,10 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .ht-alt:has(button) { overflow: visible; }
 .ht-alt .hikaye-bag { min-height: 0; font-size: inherit; }
 .ht-satir > .ht-su { margin-top: var(--b-2); }
+/* Parolalı yedek: isteğe bağlı parola alanı (Yedek al) ve parola sorma (geri yükleme) */
+.ps-kutu > summary { display: flex; align-items: center; gap: var(--b-2); min-height: var(--dokun); cursor: pointer; font-size: var(--y-14); font-weight: 650; color: var(--metin-guclu); list-style: none; }
+.ps-kutu > summary::-webkit-details-marker { display: none; }
+.ps-kutu .ps-ok { transition: transform var(--gecis); }
+.ps-kutu[open] .ps-ok { transform: rotate(90deg); }
+.ps-kutu > .yigin { padding: var(--b-2) 0 var(--b-3); }
+.ps-hata { margin: 0; font-size: var(--y-14); font-weight: 600; color: var(--uyari); }
