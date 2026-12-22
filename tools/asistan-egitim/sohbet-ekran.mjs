@@ -23,7 +23,7 @@ try { for (const x of l) {
     console.log(`[${ad}] ${m}\n   → ${c.replace(/\u00a0/g, ' ')}`);
   }
   await b.js("const a = document.querySelector('.mb-akis'); a.scrollTop = a.scrollHeight; await new Promise((r) => setTimeout(r, 500)); return 1;");
-  const t = await b.js("return document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.mb-akis *')].some((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mb-w-tarif, .mb-tr, [style*=scroll]') && getComputedStyle(e.parentElement).overflowX === 'visible');"); if (t) console.log(`[${ad}] TAŞMA`);
+  const t = await b.js("return document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.mb-akis *')].some((e) => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.mbk-kaydir, .mb-w-tarif, .mb-tr, [style*=scroll]') && getComputedStyle(e.parentElement).overflowX === 'visible');"); if (t) console.log(`[${ad}] TAŞMA`);
   await writeFile(join(cikti, `${ad}-${tema}.png`), await b.goruntu());
 } } finally { if (b.hatalar.length) console.log('HATA', b.hatalar.slice(0, 5)); await b.kapat(); }
 process.exit(0);

@@ -738,3 +738,18 @@ Güvenlik denetimi: 3.834 sağlık cümlesi eski ve yeni kodda karşılaştırı
 
 Bilinen eksikler: kaşık ölçüsü kayıtlı olmayan üründe gram sorulur; Big Mac gibi zincir ürünlerinin bir bölümü katalogda yoktur; keto gibi beslenme biçimleri tarif seçerken ayrı süzülmez.
 
+### 23.1 Etkileşimli kutular
+Kullanıcı (22 Aralık 22.18): "önceki kutucuk daha iyi, çokonat kaç kalori diye yazıldığında etkileşimli sohbet güzelmiş, ona benzer daha iyi çıktılar". Çizim `js/mebraKutu.js`, seçim `js/mebraKutuSec.js` (`kutuTak`, `js/mebra.js` tek satır), dil `UFUK.md`. Yazı bir iki cümle, sayıları kutu taşır.
+
+| Kutu | Ne zaman | İçinde |
+|---|---|---|
+| `besin` | bir ürün ya da yemek, takip sorusu | görsel, büyük kalori ya da sorulan değer, dağılım şeridi, porsiyon seçici ve elle gram, günün kabına etkisi, Öğüne ekle → Kaydet → Geri al, daha hafif benzerleri |
+| `besinler` | toplam, "en çok protein", "hangisini soruyorsun" | satırın kendisi çubuk; dokununca besin kutusu |
+| `menuKart`, `menuler` | hazır menü ve listesi | öğünler kaloriye göre dolan satır, açılınca yemekler; bugüne ekleme onay kartıyla |
+| `hafta` | haftalık özet, adım, protein, su geçmişi | yedi sütun, Kalori / Protein / Adım / Su; güne dokununca o gün büyük yazılır |
+| `gunOgun` | "bugün / dün ne yedim" | öğünler ve yemekleri |
+| `tarif`, `karsilastir` | önceden vardı | tarife sıra numarası ve eksik malzeme; karşılaştırmaya görsel ve dokununca besin kutusu |
+
+Su, kalori halkası, tartı, tarif ayrıntısı ve pişirme kartları olduğu gibi kaldı. Acil, kriz, yeme sinyali ve sağlık cevabına kutu takılmaz. Gebelikte kalori etkisi ve "daha hafif" gösterilmez. Testler: `tests/mebra-mutfak.test.mjs` (soru → kutu çizelgesi), `tests/mebra-kutu-tarayici.test.mjs`.
+
+**Görseller ölçülerek ortalanır (22 Aralık 23.04, kullanıcı: "Görseller kaymış").** Menü kutusundaki tabaklar 17 piksel aşağı kaymış ve kesilmişti: `.mb-tarif img` kuralı (118 piksel yükseklik, 1,2 büyütme) küçük dairelere de iniyordu. Kural ayrıldı; ayrıca `ortala()` (`js/mebraKutu.js`) görselin dolu alanını ölçüp merkezini kabın merkezine getirir, yuvarlak kapta daireye, köşelide kaba oturtur. Yeni bir kutuda görsel koyarken `foto()` ya da `tarifFoto()` kullan, elle `<img>` ölçme. `tests/mebra-kutu-tarayici.test.mjs` 320 pikselde kayma, taşma, kesilme ve doluluğu ölçer; kenar boşluğu en bozuk 60 dosyayı da dener.
