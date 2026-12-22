@@ -134,7 +134,7 @@ test('pantolon: paça eninden kalıp tahmini ve F7 kalıp kartı', () => {
   assert.equal(U.ikiSayiSonuc({ tur: 'jean', a: '57', b: '84', referans: ref }).kalip, null, 'paça yoksa kalıp yok');
   // Kart: 4 sütun profil, kime, dikkat; yapay profilde uyluk kuralı tetiklenmez → Regular "Sana uygun"
   const k = gorunur(UE.kalipKartiHtml('regular', VUCUT));
-  assert.match(k, /Bel Uyluk Diz Paça/);
+  assert.match(k, /Bel Normal Uyluk Rahat Diz Düz Paça Düz/);
   assert.match(k, /Sana uygun/);
   assert.match(k, /Kime iyi gelir/);
   assert.doesNotMatch(k, /·/, 'orta nokta yok');

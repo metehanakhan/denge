@@ -60,7 +60,7 @@ export const SAHNELER = [
   { ad: 'saglik-bos', profil: 'yeni', ac: ac('saglikEkran', "saglikAc('tansiyon')") },
   { ad: 'rozetler', profil: 'demo', ac: ac('rozet', 'rozetlerAc()') },
   { ad: 'rozet', profil: 'demo', ac: `const m = await import('/js/rozet.js'); m.rozetAc(m.ROZETLER[0].id);` },
-  { ad: 'alisveris', profil: 'demo', ac: ac('haftalikEkran', 'alisverisAc()') },
+  { ad: 'alisveris', profil: 'demo', ac: "const h = await import('/js/haftalikEkran.js'); h.alisveriseEkle([{ t: 'ton-konserve', m: 160 }, { t: 'yumurta', m: 180 }, { t: 'yulaf', m: 120 }, { t: 'domates', m: 400 }, { t: 'muz', m: 240 }, { t: 'yogurt', m: 600 }], 'Deneme'); await h.alisverisAc();" },
   { ad: 'tarif-ayrinti', profil: 'demo', ac: `const T = await import('/js/tarifler.js'); const m = await import('/js/haftalikEkran.js'); await m.tarifDetayAc((Object.values(T).find((x) => Array.isArray(x) && x[0]?.malzemeler) || [])[0]?.id);` },
   { ad: 'rapor', profil: 'demo', ac: ac('raporEkran', 'raporAc()') },
   { ad: 'csv', profil: 'demo', ac: ac('raporEkran', 'csvAc()') },
@@ -75,7 +75,7 @@ export const SAHNELER = [
   { ad: 'plato', profil: 'y9-plato', ac: ac('kocEkran', 'platoHesapla()') },
   { ad: 'foto', profil: 'demo', ac: ac('fotoEkran', 'kameraAc({})') },
   { ad: 'foto-karsilastir', profil: 'demo', ac: ac('fotoEkran', 'karsilastirAc()') },
-  { ad: 'olcum', profil: 'demo', ac: ac('olcumModu', 'olcumAc({})') },
+  { ad: 'olcum', profil: 'demo', ac: ac('olcumModu', "olcumAc('bel')") },
 ];
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema).filter((x) => evre !== 'once' || x === 'gece' || sTema);
 const isler = SAHNELER.filter((s) => uyar(s.ad)).flatMap((s) => TEMA.map((tema) => ({ ...s, tema })));
