@@ -4,6 +4,8 @@ import { store, anahtar } from './store.js';
 import { HAREKETLER_K, DINLENME, haftaPlani, antrenmanHaftasi, antrenmanKaydet, haftaninAntrenmani, simdiBaslat } from './antrenman.js';
 import { sayfaAc, ikon, esc, bildir, titret } from './ui.js';
 import { kocKarti } from './kocKarti.js';
+import { ANLATIM, anlatimVar } from './hareketAnlatim.js';
+import { sahne, sahneBagla, klipYolu } from './hareketOynat.js';
 
 // Ö TUR 1: hareket görselleri gerçekçi 3B manken çekimleri (tools/manken/hareket.py; Ölçüm'deki mankenle aynı kil ten
 // ve ışık). Kullanıcı (7 Aralık): iki poz üst üste soldurulunca "iç içe geçmiş" görünüyordu; artık a'dan b'ye 7 karelik
@@ -41,7 +43,7 @@ export function hareketKartlariAc(hafta = 1) {
       <p class="ikincil kucuk hr-ekipman">Ekipman gerekmez: sandalye, duvar, basamak ve su şişeli bir çanta yeter. Setler arası 45 sn dinlen.</p>
       <div class="hr-liste">${p.hareketler.map((h, i) => `
         <details class="hr-kart" data-hareket-karti${i === 0 ? ' open' : ''}>
-          <summary><img class="hr-kucuk" src="${hareketYolu(h.id, 'b')}" alt="" decoding="async" loading="lazy"><span class="esnek"><b>${esc(h.ad)}</b><span>${miktar(h)} · ${esc(h.kas)}</span></span>${ikon('sag', 'k hr-ok')}</summary>
+          <summary><img class="hr-kucuk" src="${anlatimVar(h.id) ? klipYolu(`${h.id}-b`, 'webp') : hareketYolu(h.id, 'b')}" alt="" decoding="async" loading="lazy"><span class="esnek"><b>${esc(h.ad)}</b><span>${miktar(h)} · ${esc(h.kas)}</span></span>${ikon('sag', 'k hr-ok')}</summary>
           <div class="hr-ic">
             ${cizim(h.id, 'hr-buyuk')}
             <p class="bolum-baslik">Nasıl yapılır?</p>
@@ -54,6 +56,19 @@ export function hareketKartlariAc(hafta = 1) {
     if (!e.target.matches?.('details.hr-kart') || !e.target.open) return;
     for (const d of sayfa.querySelectorAll('details.hr-kart[open]')) if (d !== e.target) d.open = false;
   }, true);
+}
+
+// Bir hareketin sayfası: büyük görüntü, tempo, adımlar, çalışan kas, sık hata ve ağrı seçeneği.
+export const hareketOzu = (h) => {
+  const a = ANLATIM[h.id];
+  return `<section class="an-bolum"><h4>Adım adım</h4><ol class="an-adimlar">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></section>
+    <section class="an-bolum"><h4>Çalışan kaslar</h4><div class="an-kaslar">${a.kas.map(([ad, g]) => `<div><span>${esc(ad)}</span><i style="--g:${g}"></i></div>`).join('')}</div></section>
+    <section class="an-bolum"><h4>Sık yapılan hatalar</h4>${a.hatalar.map(([y, d]) => `<div class="an-hata"><p>${ikon('kapat', 'k')}${esc(y)}</p><p>${ikon('tamam', 'k')}${esc(d)}</p></div>`).join('')}</section>
+    <section class="an-bolum"><h4>Ağrın olursa</h4><div class="agri">${agriMetni(h)}</div></section>`;
+};
+export function hareketDetayAc(h) {
+  const { sayfa } = sayfaAc({ baslik: h.ad, sinif: 'tam-boy an-detay', icerik: `${sahne(h.id)}${hareketOzu(h)}` });
+  sahneBagla(sayfa);
 }
 
 // Oturumu başlat. a: tarih (bugün).
@@ -105,6 +120,9 @@ function antrenmanBaslat(a = anahtar()) {
     onKapat: () => { clearInterval(zaman); document.removeEventListener('visibilitychange', gorunur); kilit?.release?.().catch(() => {}); },
   });
   const kok = sayfa.querySelector('[data-a]');
+  // Başlıkta hareketin adı ve set; dinlenirken ve sonda antrenmanın adı
+  const h2 = sayfa.querySelector('.sayfa-bas h2');
+  const baslikYaz = (ad = `Ev antrenmanı, ${hafta}. hafta`, alt = '') => { if (h2) h2.innerHTML = `${esc(ad)}${alt ? `<small>${esc(alt)}</small>` : ''}`; };
 
   function zamanla(saniye, bitince) {
     clearInterval(zaman);
@@ -119,6 +137,7 @@ function antrenmanBaslat(a = anahtar()) {
   }
 
   function ciz() {
+    baslikYaz();
     if (durum === 'bitti') {
       const dk = Math.max(1, Math.round((Date.now() - baslangic) / 60000));
       const toplamSet = Object.values(sonuc).reduce((x, l) => x + l.length, 0);
@@ -130,26 +149,47 @@ function antrenmanBaslat(a = anahtar()) {
       return;
     }
     const { h, set } = adimlar[i];
-    const sonraki = adimlar[i + 1];
+    // setBitti i'yi ilerlettiği için dinlenirken sıradaki set adimlar[i]
+    const sonraki0 = adimlar[i];
+    const yeniMi = anlatimVar(h.id);
+    kok.classList.toggle('an', durum === 'dinlen' ? anlatimVar(sonraki0.h.id) : yeniMi);
     const ust = `<div class="antrenman-ust"><span class="rozet notr">${i + 1}/${adimlar.length}</span><span class="ikincil kucuk">${esc(h.kas)}</span></div>`;
+    // Üstte bütün antrenmanın yolu: her set bir çizgi, hareketler arasında boşluk
+    const yol = `<div class="an-yol" role="img" aria-label="${i + 1}. set, toplam ${adimlar.length}">${adimlar.map((x, k) => `<i class="${k < i ? 'bitti' : k === i ? 'suan' : ''}${k && adimlar[k - 1].h.id !== x.h.id ? ' ara' : ''}"></i>`).join('')}</div>`;
     if (durum === 'dinlen') {
-      kok.innerHTML = `${ust}
+      const top = adimlar[i - 1]?.h.id === sonraki0.h.id ? DINLENME.set : DINLENME.hareket;
+      kok.innerHTML = anlatimVar(sonraki0.h.id) ? `${yol}
+        <div class="an-dinlen"><p>Dinlen</p>
+          <div class="an-halka"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle class="on" cx="100" cy="100" r="92" pathLength="1" style="--sn:${top}s;--gecen:-${top - sayac}s"/></svg><div class="dev-sayi" data-sayac>${sayac}</div></div>
+          <p class="ikincil">Nefesini toparla, omuzlarını gevşet</p></div>
+        <div class="an-sirada">${sahne(sonraki0.h.id, { kucuk: true })}<div><span>Sıradaki</span><b>${esc(sonraki0.h.ad)}</b><span>Set ${sonraki0.set}/${plan.set}, ${miktar(sonraki0.h)}</span></div></div>
+        <button class="dugme tam buyuk-dugme ikincil-d" data-gec>Dinlenmeyi geç</button>` : `${ust}
         <div class="dinlenme"><p class="ikincil">Dinlen</p><div class="dev-sayi" data-sayac>${sayac}</div>
-          <p>Sıradaki: <b>${esc(sonraki.h.ad)}</b>, set ${sonraki.set}</p>${cizim(sonraki.h.id, 'kucuk-cizim', { tembel: false })}</div>
+          <p>Sıradaki: <b>${esc(sonraki0.h.ad)}</b>, set ${sonraki0.set}</p>${cizim(sonraki0.h.id, 'kucuk-cizim', { tembel: false })}</div>
         <button class="dugme tam buyuk-dugme ikincil-d" data-gec>Dinlenmeyi geç</button>`;
       return;
     }
     const sure = h.tur === 'sure';
+    const kontrol = sure
+      ? (durum === 'geri'
+        ? `<div class="dev-sayi" data-sayac>${sayac}</div><button class="dugme tam buyuk-dugme ikincil-d" data-erken>Bitir</button>`
+        : `<button class="dugme tam buyuk-dugme" data-basla>${ikon('saat', 'k')} Başlat</button>`)
+      : `<div class="tekrar-sec"><button class="ikon-dugme dev" data-tekrar="-1" aria-label="Bir eksik">${ikon('eksi', 'b')}</button><div class="dev-sayi">${tekrar}</div><button class="ikon-dugme dev" data-tekrar="1" aria-label="Bir fazla">${ikon('arti', 'b')}</button></div>
+           <button class="dugme tam buyuk-dugme" data-bitti>${ikon('tamam', 'k')} Seti bitirdim</button>`;
+    if (yeniMi) {
+      baslikYaz(h.ad, `Set ${set}/${plan.set}, ${miktar(h)}`);
+      kok.innerHTML = `${yol}
+        ${sahne(h.id)}
+        <div class="an-eylem">${kontrol}</div>
+        <div class="an-alt"><button class="metin-dugme" data-nasil>Doğru yapılışı</button><button class="metin-dugme soluk-d" data-atla>Bu hareketi atla</button></div>`;
+      sahneBagla(kok);
+      return;
+    }
     kok.innerHTML = `${ust}
       <h3 class="hareket-adi">${esc(h.ad)}</h3>
       ${cizim(h.id, 'buyuk-cizim', { tembel: false })}
       <p class="hedef">Set ${set}/${plan.set}, <b>${sure ? `${h.hedef} saniye` : `${h.hedef} tekrar${h.ciftTaraf ? ' her taraf' : ''}`}</b></p>
-      ${sure
-        ? (durum === 'geri'
-          ? `<div class="dev-sayi" data-sayac>${sayac}</div><button class="dugme tam buyuk-dugme ikincil-d" data-erken>Bitir</button>`
-          : `<button class="dugme tam buyuk-dugme" data-basla>${ikon('saat', 'k')} Başlat</button>`)
-        : `<div class="tekrar-sec"><button class="ikon-dugme dev" data-tekrar="-1" aria-label="Bir eksik">${ikon('eksi', 'b')}</button><div class="dev-sayi">${tekrar}</div><button class="ikon-dugme dev" data-tekrar="1" aria-label="Bir fazla">${ikon('arti', 'b')}</button></div>
-           <button class="dugme tam buyuk-dugme" data-bitti>${ikon('tamam', 'k')} Seti bitirdim</button>`}
+      ${kontrol}
       <details class="teknik-kutu"><summary><span>Nasıl yapılır? Ağrı varsa</span>${ikon('sag', 'k tk-ok')}</summary><ol class="teknik">${h.teknik.map((t) => `<li>${esc(t)}</li>`).join('')}</ol><div class="agri">${agriMetni(h)}</div></details>
       <button class="metin-dugme soluk-d" data-atla>Bu hareketi atla</button>`;
   }
@@ -181,6 +221,7 @@ function antrenmanBaslat(a = anahtar()) {
     }
     if (k('[data-erken]')) { clearInterval(zaman); setBitti(adimlar[i].h.hedef - sayac); return; }
     if (k('[data-gec]')) { clearInterval(zaman); durum = 'hareket'; ciz(); return; }
+    if (k('[data-nasil]')) { hareketDetayAc(adimlar[i].h); return; }
     if (k('[data-atla]')) {
       clearInterval(zaman);
       const id = adimlar[i].h.id;

@@ -22,6 +22,13 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
       const dosya = join(kok, yol);
       if (!dosya.startsWith(kok)) throw new Error('yasak');
       const veri = await readFile(dosya);
+      // Video konumlandırması için parça (Range) isteği
+      const [, r0, r1] = /^bytes=(\d+)-(\d*)$/.exec(iste.headers.range || '') || [];
+      if (r0) {
+        const son = r1 ? Math.min(+r1, veri.length - 1) : veri.length - 1;
+        yanit.writeHead(206, { 'content-type': TURLER[extname(dosya)] || 'application/octet-stream', 'content-range': `bytes ${r0}-${son}/${veri.length}`, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+        yanit.end(veri.subarray(+r0, son + 1)); return;
+      }
       yanit.writeHead(200, { 'content-type': TURLER[extname(dosya)] || 'application/octet-stream', 'cache-control': 'no-store' });
       yanit.end(veri);
     } catch {
