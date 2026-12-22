@@ -1,7 +1,7 @@
 // Daha > Health Connect (Prompt S): bağlantı, tür başına aç/kapat, son eşitleme, "Hangi veri geliyor?" tanılaması,
 // Huawei saat kurulum yardımı ve telefon + saat birlikteyken uygulama önceliği kartı. Tembel yüklenir.
 import { store } from './store.js';
-import { sayfaAc, ikon, esc, bildir, sayi } from './ui.js';
+import { sayfaAc, ikon, esc, bildir, sayi, ayrinti } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { eskiEsitleme } from './calc.js';
 import { hcDestek, hcBagli, hcBaglan, hcKes, hcSenkron, hcTurleri, hcTurAc, hcAyarlariAc, HC_OKU, HC_YAZ } from './saglikbag.js';
@@ -17,7 +17,7 @@ const zamanYaz = (iso) => {
 
 // Huawei saat kurulumu artık 4 kartlık rehber (A2): Huawei Health → Health Sync → Health Connect → Denge izinleri
 const huaweiKarti = () => `<button class="hikaye-onizleme kart duz" data-hikaye="rehber-saat"><span class="hk-mini">${ikon('kalp')}</span>
-  <span class="esnek"><b>Saat verilerini bağla</b><span class="ikincil kucuk">Huawei saat kullanıyorsan: köprü uygulama ve izinler, 4 kart.</span><span class="hikaye-bag">Rehberi aç ${ikon('sag', 'k')}</span></span></button>`;
+  <span class="esnek"><b>Saat verilerini bağla</b><span class="ikincil kucuk">Huawei saat için 4 kart</span><span class="hikaye-bag">Rehberi aç ${ikon('sag', 'k')}</span></span></button>`;
 
 // 1202/ayar (Y-12): her veri türü tek satır (simge, ad, son eşitleme saati, anahtar). Gerekçeler, öncelik kuralı ve köprü
 // gecikmesi (?) sayfalarında (hcBilgi); hiçbiri silinmedi, taşındı.
@@ -55,12 +55,12 @@ export function hcBilgi(konu, v) {
     <p class="ikincil kucuk">Beslenme, günü bitince yazılır (bir önceki günün kalori ve proteini); böylece Google Health'te de görünür.</p>` };
   return { baslik: 'Hangi değer geçerli?', icerik: `
     <p>Aynı gün için elle girdiğin değer her zaman önceliklidir. Gelen kayıtlar kaynağıyla işaretlenir (<span class="rozet notr hc">HC</span>, ör. Huawei Health).</p>
-    <p>Saatin kalorisi hedefine doğrudan eklenmez: harcaman tartı trendinden ölçülüyorsa hiç, formülle hesaplanıyorsa yarısı eklenir.</p>
-    <div><p class="bolum-baslik">Telefon ve saat birlikte adım sayıyorsa</p>
-      <p>Health Connect günlük toplamı kendisi ayıklar ama hangi uygulamanın önce geleceğini sen seçersin: Health Connect › Veri ve erişim › Adımlar › “Uygulama önceliği”. Saatini (ya da köprü uygulamasını) en üste al.</p>
-      ${v >= 8 && hcBagli() ? '<button class="dugme kucuk-d ikincil-d" data-hc-ayar style="margin-top:var(--b-2)">Health Connect ayarlarını aç</button>' : ''}</div>
-    <div><p class="bolum-baslik">Ne zaman eşitlenir?</p>
-      <p>Uygulama her açılışta ve öne geldiğinde eşitlenir. Köprü uygulaması (ör. Health Sync) saatlik aktarıyorsa veri birkaç saat gecikebilir.</p></div>` };
+    <div class="liste">
+      ${ayrinti('<p>Doğrudan eklenmez: harcaman tartı trendinden ölçülüyorsa hiç, formülle hesaplanıyorsa yarısı eklenir.</p>', 'Saatin kalorisi hedefe eklenir mi?')}
+      ${ayrinti(`<p>Health Connect günlük toplamı kendisi ayıklar, hangi uygulamanın önce geleceğini sen seçersin: Health Connect › Veri ve erişim › Adımlar › “Uygulama önceliği”. Saatini (ya da köprü uygulamasını) en üste al.</p>
+        ${v >= 8 && hcBagli() ? '<button class="dugme kucuk-d ikincil-d" data-hc-ayar style="margin-top:var(--b-2)">Health Connect ayarlarını aç</button>' : ''}`, 'Telefon ve saat birlikte sayıyorsa')}
+      ${ayrinti('<p>Uygulama her açılışta ve öne geldiğinde eşitlenir. Köprü uygulaması (ör. Health Sync) saatlik aktarıyorsa veri birkaç saat gecikebilir.</p>', 'Ne zaman eşitlenir?')}
+    </div>` };
 }
 async function hcBilgiAc(konu, v) {
   const { baslik, icerik } = hcBilgi(konu, v);
@@ -103,7 +103,7 @@ function taniBolumu(t, yorum) {
       ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${g.kaynak === 'hc' ? 'Health Connect' : 'elle'})` : ''}${apk ? ` · Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
       ${apk ? satirT('Son hata', null, t.hatalar[0] ? esc(t.hatalar[0].hata) : t.sonHata ? `${esc(t.sonHata.hata)} (${zamanYaz(t.sonHata.zaman)})` : 'Yok', iyiRozet(!t.hatalar.length && !t.sonHata, 'yok', 'var')) : ''}
     </div>
-    <p class="ikincil kucuk">Ekran görüntüsünü ya da kopyaladığın ayrıntıyı bize iletebilirsin. Hiçbir şey telefonundan kendiliğinden gönderilmez.</p>
+    <p class="ikincil kucuk">Hiçbir şey telefonundan kendiliğinden gönderilmez.</p>
     <div class="ikili-eylem"><button class="dugme hayalet" data-adim-tani-kopyala>Ayrıntıyı kopyala</button><button class="dugme ikincil-d" data-adim-tani-yenile>${ikon('yenile', 'k')} Yeniden denetle</button></div>`;
 }
 
@@ -130,16 +130,16 @@ export async function hcAc({ adimTani = false } = {}) {
     const izin = { oku: new Set(s.hc?.izin || []), yaz: new Set(s.hc?.izinYaz || []) };
     const izinli = (x, yon) => (bagli && s.hc?.[yon === 'oku' ? 'izin' : 'izinYaz'] ? [].concat(x.tur).every((t) => izin[yon].has(t)) : null);
     kok.innerHTML = `
-      <p>Akıllı saatin, akıllı tartın ya da Samsung Health / Google Fit'in Health Connect'e yazdığı veriler Kiloa'ya kendiliğinden gelir. Veriler yalnızca telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
-      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>APK sürümünde</b><p>Health Connect'e tarayıcıdan erişilemez. Android uygulamasını (APK) kurduğunda buradan tek dokunuşla bağlanırsın.</p></div></div>`
+      <p class="ikincil">Saatin ve tartının verileri kendiliğinden gelir, telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
+      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>APK sürümünde</b><p>Bağlanmak için Android uygulamasını (APK) kur.</p></div></div>`
         : bagli ? `<div class="kart duz"><div class="satir arasi"><span class="ikincil">Durum</span><b class="iyi">Bağlı</b></div>
             <div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">Son eşitleme</span><b class="hc-son">${eskiEsitleme(s) ? '<button type="button" class="esit-uyari" data-hikaye="rehber-esitleme" aria-label="Eşitleme gecikti. Ne yapabilirim?">!</button>' : ''}${zamanYaz(s.hc?.sonSenk)}</b></div>
             ${v >= 8 ? `<div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">12 aylık geçmiş</span><b>${s.hc?.gecmisIzin ? (s.hc?.gecmisAlindi ? 'alındı' : 'sıradaki eşitlemede') : 'izin yok'}</b></div>` : ''}</div>
           <div class="ikili-eylem"><button class="dugme hayalet" data-kes>Bağlantıyı kes</button><button class="dugme" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
         : `<button class="dugme tam" data-baglan>${ikon('kalp', 'k')} Health Connect'e bağlan</button>
-           <p class="ikincil kucuk">Android 14 ve üstünde Health Connect telefonda hazırdır; daha eski sürümlerde Play Store'dan “Health Connect” uygulamasını kur. İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin.</p>`}
+           <p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>`}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
-        ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde her türden kaç kayıt geldi, hangi uygulamadan, en son ne zaman.</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
+        ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
       <div class="adim-tani"><button class="satir arasi metin-dugme hc-tani-ac" data-adim-tani aria-expanded="${adimTaniAcik}"><b>Adım tanılama</b>${ikon(adimTaniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${adimTaniAcik ? `<div class="yigin adim-tani-ic">${taniBolumu(taniSonuc, taniYorum)}</div>` : ''}</div>
       <div><p class="bolum-baslik">Okunanlar ${soruBag('oku', 'Okunanlar ne işe yarar?')}</p><div class="liste">${okuListe.map((x) => turSatiri(x, 'oku', s, izinli(x, 'oku'))).join('')}</div></div>

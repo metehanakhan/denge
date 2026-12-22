@@ -140,7 +140,7 @@ test('şablon satırı kısa özeti birimli: "+1 kalem"; Bugün özetinde birim 
 });
 
 test('öğün geçişi: tek öğün adı öğünü değiştirir ve bildirir; birden çok öğün adı varsa seçili öğün kalır', () => {
-  assert.deepEqual(Y.ogunGecisi(ayristir('öğlen bir kase mercimek çorbası'), 'kahvalti'), { ogun: 'ogle', bildirim: "Öğle'ye yazılacak" });
+  assert.deepEqual(Y.ogunGecisi(ayristir('öğlen bir kase mercimek çorbası'), 'kahvalti'), { ogun: 'ogle', bildirim: 'Öğle yemeğine yazılacak' });
   assert.equal(Y.ogunGecisi(ayristir('öğlen bir kase mercimek çorbası'), 'ogle'), null, 'zaten seçili');
   assert.equal(Y.ogunGecisi(ayristir('sabah simit akşam mercimek çorbası'), 'ara'), null);
   assert.equal(Y.ogunGecisi(ayristir('2 yumurta'), 'ara'), null);

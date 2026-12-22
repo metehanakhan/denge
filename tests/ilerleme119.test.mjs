@@ -37,7 +37,7 @@ test('eksen: en çok 4 aralık, yuvarlak adım (0,5 / 1 / 2 / 5 / 10), aralığ�
   }
 });
 
-test('kilo grafiği: trend kalın çizgi + dolgu, tartılar soluk nokta (durum rengi yok), son değer eksende hap', () => {
+test('kilo grafiği: trend kalın çizgi + dolgu, tartılar ince çizgide soluk nokta (durum rengi yok), son tartı eksende hap', () => {
   const svg = G.kiloTrendGrafigi({ tartilar: TARTI, trend: TREND, yAralik: [106, 114.6], genislik: 360, sonEtiket: 'Bugün' });
   assert.ok(!/NaN|undefined/.test(svg));
   assert.match(svg, /<path class="ilg-trend" pathLength="1" d="M/);
@@ -48,7 +48,11 @@ test('kilo grafiği: trend kalın çizgi + dolgu, tartılar soluk nokta (durum r
   const [, hx] = svg.match(/<g class="ilg-hap" transform="translate\(([\d.]+) [\d.]+\)">/).map(Number);
   const enSag = Math.max(...[...svg.matchAll(/<circle class="ilg-tarti"[^>]* cx="([\d.]+)"/g)].map((m) => +m[1]));
   assert.ok(hx > enSag + 4, `hap (${hx}) noktaların (${enSag}) sağında`);
-  assert.match(svg, />107,4<\/text><\/g>/);
+  // Kartın büyük sayısı son tartıdır; halkalı nokta ve hap da onu gösterir (trendi değil)
+  assert.match(svg, new RegExp(`>${TARTI.at(-1).y.toFixed(1).replace('.', ',')}</text></g>`));
+  const [, nx, ny] = svg.match(/class="ilg-son-nokta" cx="([\d.]+)" cy="([\d.]+)"/), sonT = [...svg.matchAll(/<circle class="ilg-tarti"[^>]* cx="([\d.]+)" cy="([\d.]+)"/g)].at(-1);
+  assert.deepEqual([nx, ny], [sonT[1], sonT[2]], 'vurgu son tartının üstünde');
+  assert.match(svg, /<path class="ilg-tarti-cizgi"/);
   // Y etiketleri yuvarlak ve az (hapla çakışan düşer)
   const y = yEt(svg);
   assert.ok(y.length >= 2 && y.length <= 5, `y: ${y}`);
@@ -100,12 +104,12 @@ test('giriş canlandırması: trend çizilir, hareket azaltmada yok; renkler de�
   assert.ok(!/text-transform:\s*uppercase/.test(BLOK));
 });
 
-test('"Bu hafta": yedi günlük çubuklar ve kayıt noktaları; birim sayıyla aynı satırda', () => {
+test('"Bu hafta": yedi günlük çubuklar ve kayıt noktaları; birim sayının altında (yan yana kutudan taşıyordu)', () => {
   const svg = G.haftaCubuklari([1800, 0, 2100, 1950, null, 2000, 0]);
   assert.equal((svg.match(/<rect class="ilg-hc/g) || []).length, 7);
   assert.equal((svg.match(/class="ilg-hc bos"/g) || []).length, 3);
   assert.match(svg, /aria-hidden="true"/);
-  assert.match(BLOK, /\.bu-hafta \.uclu-ist \.deger small \{ display: inline;/);
+  assert.match(BLOK, /\.bu-hafta \.uclu-ist \.deger small \{ display: block;/);
   const S = oku('js/ilerlemeSekme.js');
   assert.match(S, /haftaCubuklari\(g\.kalori\)/);
   assert.match(S, /class="bh-gunler" aria-hidden="true"/);

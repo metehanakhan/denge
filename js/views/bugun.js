@@ -361,7 +361,7 @@ export function render(kok) {
   const panik = sicrama > 0.8 ? sicrama : 0;
   const kiloMini = () => {
     const l = kOz.noktalar, kor = kOz.koridor && new Map(kOz.koridor.map((k) => [k.t, [k.alt, k.ust]]));
-    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
+    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), koridor: kor ? l.map((x) => kor.get(x.t)) : null, yAralik: kOz.yAralik, renk: 'var(--g-aralik)', bantRenk: 'var(--g-bant)', genislik: 130, yukseklik: 48, etiket: `Son 30 gün: ${km.etiket}` });
   };
   const kiloKart = `
     <section class="kart kilo-kart${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-kutu">
@@ -549,7 +549,10 @@ export function render(kok) {
       // Bardağa dokununca o bardağa kadar doldur / boşalt.
       const i = +br.dataset.bardak;
       const hedefMl = (i + 1) * bardak;
-      suEkle(tarih, (t.su >= hedefMl ? i * bardak : hedefMl) - t.su);
+      const fark = (t.su >= hedefMl ? i * bardak : hedefMl) - t.su;
+      suEkle(tarih, fark);
+      // Kolaylık turu: bardaklar dar (16 px); yanlış bardağa dokunmak birkaç bardağı birden değiştirir → geri alınabilsin
+      if (Math.abs(fark) > bardak) bildir(`Su ${ondalik((t.su + fark) / 1000)} L oldu`, { geriAl: () => suEkle(tarih, -fark) });
       return;
     }
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }

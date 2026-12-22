@@ -83,7 +83,7 @@ export const GUN_TIPI = [
 // hedef kilo ekranı hiç açılmaz. "Neden" sorusu kurulumda değil, ilk günlerde ve kayıt modunda hiç sorulmaz (program.js).
 export const EKRANLAR = ['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz', 'hesap', 'plan'];
 export const NUMARALI = EKRANLAR.slice(0, EKRANLAR.indexOf('hiz') + 1);
-// Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz); Neler yeni 1. kartı bu sayıyı gösterir
+// Soru soran ekranlar (hoş geldin, hesaplama anı ve "Planın hazır" soru sormaz)
 export const SORU_EKRANLARI = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e));
 // i. ekranın ilerleme bilgisi: { no, toplam, oran } (no null = numarasız ekran)
 // Sıra 0 / 0b: hamilelik / emzirme seçiliyse (kayıt modu, t = taslak) hedef kilo ve hız ekranları atlanır; sayaç "n / 8"
@@ -176,7 +176,8 @@ const DALGA_YOL = (() => {
   for (let x = -240; x < 720; x += 240) d += ` Q${x + 60} 18 ${x + 120} 60 T${x + 240} 60`;
   return d;
 })();
-const dalga = () => `<div class="k-dalga" aria-hidden="true"><svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMid meet"><g class="k-dalga-kay">
+// Neler yeni ekranı da kullanır (js/surumNotlari.js)
+export const dalga = () => `<div class="k-dalga" aria-hidden="true"><svg viewBox="0 0 480 120" preserveAspectRatio="xMidYMid meet"><g class="k-dalga-kay">
   <path class="k-dalga-serit" d="${DALGA_YOL}"/><path class="k-dalga-centik" d="${DALGA_YOL}"/><path class="k-dalga-centik uzun" d="${DALGA_YOL}"/></g></svg></div>`;
 const baslik = (metin, ustYazi = '') => `${ustYazi ? `<p class="k-ustyazi">${ustYazi}</p>` : ''}<h1 class="k-soru">${metin}</h1>`;
 const kart = (veri, secili, ic, ek = '') => `<button class="k-kart" ${veri} aria-pressed="${!!secili}" ${ek}>${ic}</button>`;
@@ -284,7 +285,7 @@ function govde(t) {
     ${t.saglik?.insulin || notlar.length ? `<div class="yigin doktor-kart" style="gap:var(--b-3)">${t.saglik?.insulin ? insulinKarti() : ''}${doktorKarti(notlar.map(esc))}</div>` : ''}
     ${projeksiyon(t)}
     <div class="grup k-plan-satirlar">
-      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}. haftada ${String(k.gKg).replace('.', ',')} g/kg`).join(', ')}</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
+      <div class="liste-ogesi"><span class="esnek"><b>Protein</b>${pl.proteinArtacak ? `<span>${proteinSonrakiKademeler(1).map((k) => `${k.hafta}.`).join(' ve ')} haftada biraz artacak</span>` : ''}</span><span class="sag-deger">${pl.protein}<span class="birim">g</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Su</b></span><span class="sag-deger">${ondalik(pl.su / 1000)}<span class="birim">L</span></span></div>
       <div class="liste-ogesi"><span class="esnek"><b>Adım</b></span><span class="sag-deger">${sayi(5000)}<span class="birim">adım</span></span></div>
     </div>

@@ -248,7 +248,7 @@ export async function olcuGunuFotoOner() {
   if (!meta || !fotoZamani(meta)) return false;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Son adım: fotoğraf',
-    icerik: `<div class="oneri">${ikon('kamera')}<div><b>${meta.length ? 'İki hafta oldu' : 'Başlangıç fotoğrafı'}</b><p>Ön, yan ve arkadan üç fotoğraf; haftalar sonra farkı en net bunlar gösterir. Yalnızca bu telefonda saklanır.</p></div></div>
+    icerik: `<div class="oneri">${ikon('kamera')}<div><b>${meta.length ? 'İki hafta oldu' : 'Başlangıç fotoğrafı'}</b><p>Ön, yan ve arkadan çek; yalnız bu telefonda saklanır.</p></div></div>
       <div class="ikili-eylem"><button class="dugme hayalet" data-sonra>Sonra</button><button class="dugme" data-cek>${ikon('kamera', 'k')} Fotoğraf çek</button></div>`,
   });
   sayfa.addEventListener('click', (e) => {

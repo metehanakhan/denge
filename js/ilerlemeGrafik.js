@@ -1,9 +1,11 @@
 // 119/ilerleme: İlerleme'nin kilo grafiği ve küçük haftalık çizimleri. Ortak "Bölge" bileşenlerine (js/charts.js)
 // dokunmaz; yalnız onların etkileşimini (grafikBagla: dokununca değer, klavye, "Değerler" tablosu) kullanır.
 // Grafik dili (telefonda okunurluk önce):
-// - Trend kalın, kilo renginde (--mezura) ve altında solan dolgu; günlük tartılar küçük, soluk noktalar (durum rengi yok).
+// - Trend kalın, kilo renginde (--mezura) ve altında solan dolgu; günlük tartılar noktalarıyla ince bir çizgi (durum rengi yok).
+//   Kartın büyük sayısı son tartı olduğundan halkalı nokta ve eksendeki hap da son tartıdadır (22 Aralık: ikisi trenddeydi,
+//   başlıkta 106,5 yazarken grafikte 107,9 vurgulanıyordu).
 // - Modelin beklediği yol yalnız soluk bir bant; kenar çizgisi yok.
-// - Y ekseni sağda, en çok 4 yuvarlak işaret (0,5 / 1 / 2 / 5 / 10 kg adımı); son trend değeri eksende kilo renginde hap;
+// - Y ekseni sağda, en çok 4 yuvarlak işaret (0,5 / 1 / 2 / 5 / 10 kg adımı); son tartı eksende koyu hap;
 //   hapla çakışan işaret yazısı düşer.
 // - Hedef kilo görünen aralığa yakınsa (bir adım içinde) kesikli hedef çizgisi ve "Hedef" yazısı; uzaksa eksen bozulmaz.
 // - Giriş: trend çizgisi soldan sağa çizilir, dolgu ve noktalar belirir (grafikBagla .g-acilis ekler; hareket azaltmada yok).
@@ -63,12 +65,12 @@ export function kiloTrendGrafigi({ tartilar = [], trend = [], koridor = null, yA
   s += `<defs><clipPath id="${kes}"><rect x="0" y="${ust - 2}" width="${x1 + 6}" height="${alt - ust + 4}"/></clipPath>`
     + `<linearGradient id="${dol}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ilg-dolgu-ust"/><stop offset="1" class="ilg-dolgu-alt"/></linearGradient></defs>`;
   // Izgara: yatay ince çizgiler, yazılar sağda
-  const sonTrend = TR.at(-1);
-  const hapY = sonTrend ? y(sonTrend.y) : null;
+  const sonT = N.at(-1), sonY = y(sonT.y);
+  const hapUst = Math.max(ust, Math.min(alt - 20, sonY - 10)), hapY = hapUst + 10;
   for (const v of e.isaretler) {
     const yy = y(v);
     s += `<line class="ilg-izgara" x1="0" x2="${f1(x1 + 6)}" y1="${f1(yy)}" y2="${f1(yy)}"/>`;
-    if (hapY == null || Math.abs(yy - hapY) > 13) s += `<text class="ilg-y" x="${W - 2}" y="${f1(yy + 4)}" text-anchor="end">${esc(sayiYaz(v, e.adim < 1 ? 1 : 0))}</text>`;
+    if (Math.abs(yy - hapY) > 16) s += `<text class="ilg-y" x="${W - 2}" y="${f1(yy + 4)}" text-anchor="end">${esc(sayiYaz(v, e.adim < 1 ? 1 : 0))}</text>`;
   }
   s += `<g clip-path="url(#${kes})">`;
   // Beklenen yol: soluk bant
@@ -83,6 +85,7 @@ export function kiloTrendGrafigi({ tartilar = [], trend = [], koridor = null, yA
     s += `<path class="ilg-alan" d="${yol}L${f1(TP.at(-1)[0])} ${alt}L${f1(TP[0][0])} ${alt}Z" fill="url(#${dol})"/>`;
   }
   // Günlük tartılar: küçük, soluk; çoksa daha küçük
+  if (N.length >= 2) s += `<path class="ilg-tarti-cizgi" d="M${N.map((p) => `${f1(x(p.t))} ${f1(y(p.y))}`).join('L')}"/>`;
   const r = N.length > 60 ? 1.6 : N.length > 30 ? 2 : 2.6;
   N.forEach((p, i) => { s += `<circle class="ilg-tarti" data-i="${i}" cx="${f1(x(p.t))}" cy="${f1(y(p.y))}" r="${r}" style="--i:${Math.min(i, 40)}"/>`; });
   if (TP.length >= 2) s += `<path class="ilg-trend" pathLength="1" d="${monotonYol(TP)}"/>`;
@@ -91,14 +94,11 @@ export function kiloTrendGrafigi({ tartilar = [], trend = [], koridor = null, yA
     const hy = y(hedef), yukari = hy - 6 > ust + 8;
     s += `<text class="ilg-hedef-yazi" x="6" y="${f1(yukari ? hy - 6 : hy + 14)}">Hedef ${esc(sayiYaz(hedef, 1))} kg</text>`;
   }
-  // Son trend: halkalı nokta ve eksende hap
-  if (sonTrend) {
-    const sx = x(sonTrend.t), sy = hapY;
-    s += `<g class="ilg-son"><circle class="ilg-son-hale" cx="${f1(sx)}" cy="${f1(sy)}" r="9"/><circle class="ilg-son-nokta" cx="${f1(sx)}" cy="${f1(sy)}" r="4.5"/></g>`;
-    const yazi = sayiYaz(sonTrend.y, 1), w = Math.ceil(yaziGenisligi(yazi, 12, 700)) + 14;
-    const hy = Math.max(ust, Math.min(alt - 20, sy - 10));
-    s += `<g class="ilg-hap" transform="translate(${f1(W - w)} ${f1(hy)})"><rect width="${w}" height="20" rx="10"/><text x="${f1(w / 2)}" y="14" text-anchor="middle">${esc(yazi)}</text></g>`;
-  }
+  // Son tartı: halkalı nokta ve eksende hap (kartın büyük sayısıyla aynı değer)
+  const sx = x(sonT.t);
+  s += `<g class="ilg-son"><circle class="ilg-son-hale" cx="${f1(sx)}" cy="${f1(sonY)}" r="9"/><circle class="ilg-son-nokta" cx="${f1(sx)}" cy="${f1(sonY)}" r="4.5"/></g>`;
+  const yazi = sayiYaz(sonT.y, 1), w = Math.ceil(yaziGenisligi(yazi, 12, 700)) + 14;
+  s += `<g class="ilg-hap" transform="translate(${f1(W - w)} ${f1(hapUst)})"><rect width="${w}" height="20" rx="10"/><text x="${f1(w / 2)}" y="14" text-anchor="middle">${esc(yazi)}</text></g>`;
   // X etiketleri
   const orta = (() => { const d = new Date((g0 + Math.round(gTop / 2)) * 864e5); return d.toISOString().slice(0, 10); })();
   s += xEtiketleri([tarihYaz(bas, true), tarihYaz(orta, true), sonEtiket || tarihYaz(bit, true)], x0, x1 + 6, H - 6);

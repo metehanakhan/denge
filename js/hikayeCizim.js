@@ -771,7 +771,7 @@ export function telefonEkran(tur = 'liste', { metin = '', sayi1 = '', satirlar =
     magaza: `<g ${B(0)}>${kutu(126, 46, 48, 48, 13, 'hk-i')}<path class="hk-c-on" d="M138 76 q12 -18 24 0 M138 76 h24" fill="none" stroke-width="4" stroke-linecap="round"/></g>${yazi(150, 116, 'Health Sync', { boy: 15, agirlik: 800 })}${yazi(150, 136, 'deneme süresi', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(160, 'Yükle', 'i')}`,
     form: `${baslik('Kan tahlili')}${['Şeker', 'HbA1c', 'LDL'].map((a, i) => `<g ${B(0.15 * i)}>${yazi(X0, 76 + i * 34, a, { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${kutu(X1 - 34, 62 + i * 34, 36, 22, 6, 'hk-p')}</g>`).join('')}${dugme(176, 'Kaydet')}`,
     adim: `${baslik('Bugün')}<path class="hk-iz" d="M110 132 a40 40 0 1 1 80 0" fill="none" stroke-width="10" stroke-linecap="round"/><path ${B(0.2, 'hk-ci')} d="M110 132 a40 40 0 0 1 62 -33" fill="none" stroke-width="10" stroke-linecap="round"/>
-      ${yazi(150, 128, sayi1 || '—', { boy: sigdir(sayi1 || '—', 20, 60), agirlik: 800 })}${yazi(150, 160, 'adım', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(176, 'buraya yaz', 'v')}`,
+      ${yazi(150, 128, sayi1 || '—', { boy: sigdir(sayi1 || '—', 20, 50), agirlik: 800 })}${yazi(150, 160, 'adım', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(176, 'buraya yaz', 'v')}`,
     oneri: `${baslik('Akşam için')}${satirlar.slice(0, 3).map(([a, d], i) => satir(64 + i * 36, a, d, { g: 0.15 * i })).join('')}${yazi(150, 196, 'kalan bütçene göre', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`,
     hafta: `${yazi(X0, 52, 'Cumartesi', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(60, 'Menemen', '', { g: 0.1 })}${satir(94, 'Lahmacun', '', { g: 0.2 })}${yazi(X0, 146, 'Pazar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(154, 'Mangal', '', { g: 0.3 })}`,
   }[tur] || '';
@@ -1159,8 +1159,8 @@ export function yuzdeCetvel(kilo, yuzdeler = [5, 10]) {
 
 // Tarih şeridi: [[ad, tarih, renk]] (erken, plan, geç)
 export function tarihSeridi(liste) {
-  const x = (i) => 48 + i * 102;
-  return S(`<rect class="hk-iz-d" x="30" y="118" width="240" height="4" rx="2"/>${liste.map(([a, t, r], i) => `<g ${B(i * 0.2)}><circle class="${RENK[r]}" cx="${x(i)}" cy="120" r="12"/>${yazi(x(i), 90, a, { boy: 14, agirlik: 800 })}${yazi(x(i), 156, t, { sinif: 'hk-soluk', boy: sigdir(t, 14, 96), agirlik: 700 })}</g>`).join('')}`);
+  const x = (i) => 54 + i * 96; // Onest gerçekten yüklenince "30 Mar 2028" sağdan taşıyordu
+  return S(`<rect class="hk-iz-d" x="30" y="118" width="240" height="4" rx="2"/>${liste.map(([a, t, r], i) => `<g ${B(i * 0.2)}><circle class="${RENK[r]}" cx="${x(i)}" cy="120" r="12"/>${yazi(x(i), 90, a, { boy: 14, agirlik: 800 })}${yazi(x(i), 156, t, { sinif: 'hk-soluk', boy: sigdir(t, 14, 84), agirlik: 700 })}</g>`).join('')}`);
 }
 
 // İlk haftalar: hızlı düşüş (su) sonra yavaş (yağ)

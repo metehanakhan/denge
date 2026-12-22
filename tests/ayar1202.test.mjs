@@ -118,8 +118,8 @@ test('Y-12: hiçbir bilgi silinmedi; gerekçeler, öncelik, Google Health ve gec
   assert.match(on, /Uygulama önceliği/);
   assert.match(on, /birkaç saat gecikebilir/);
   const k = oku('js/hcEkran.js');
-  assert.match(k, /Veriler yalnızca telefonunda kalır/);
-  assert.match(k, /İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin/);
+  assert.match(k, /telefonunda kalır/);
+  assert.match(k, /İzin ekranında istemediğin türü kapatabilirsin/);
   for (const konu of ['oncelik', 'oku', 'yaz']) assert.ok(k.includes(`soruBag('${konu}'`), konu);
 });
 

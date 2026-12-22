@@ -298,17 +298,17 @@ export function haftaOzeti(a = anahtar()) {
 function kocNotu(o, programGun) {
   // Sıra 0: kayıt modunda hedef karşılaştırması yok; yalnız kayıt düzeni
   if (kayitModu()) return o.kayit < 4
-    ? { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az kayıt var. Önümüzdeki hafta her gün yazmayı dene: yemekten hemen sonra, en yakın yemeği seçerek.' }
-    : { baslik: 'Düzenli kayıt', metin: `${o.kayit} gün yazdın. Bu kayıtlar doktorunla ya da diyetisyeninle konuşurken işine yarar; raporu Daha › Doktor raporu’ndan alabilirsin.` };
-  if (o.kayit < 4) return { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az kayıt var. Önümüzdeki hafta tek hedefin her gün yazmak olsun: yemekten hemen sonra, en yakın yemeği seçerek. Mükemmel kayıt gerekmez, düzenli kayıt gerekir.' };
+    ? { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az yazdın. Gelecek hafta yemekten hemen sonra yazmayı dene.' }
+    : { baslik: 'Düzenli kayıt', metin: `${o.kayit} gün yazdın. Doktor raporu Araçlar ve ayarlar’da hazır.` };
+  if (o.kayit < 4) return { baslik: 'Önce kayıt alışkanlığı', metin: 'Bu hafta 4 günden az yazdın. Gelecek hafta yemekten hemen sonra, en yakın yemeği seç.' };
   // Sıra 9 / P1-7: 1. hafta yargılamaz: yalnız kayıt sayısı ve tamamlanan günlerin ortalaması; renk, "fark" ve "aşmadın" yok
   if (programGun && programGun <= 7) return { baslik: 'İlk haftayı bitirdin', metin: `${o.kayit} gün yazdın${o.ortGun ? `; tamamlanan ${o.ortGun} günde ortalama ${sayi(o.ortK)} kcal` : ''}. Gelecek hafta günlük hedefle başlıyoruz (≈${sayi(o.pl.hedef)} kcal). Bu hafta kilo hızlı düştüyse çoğu sudur, şaşırma.` };
-  if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. En kolay kazanç genelde içecekler, ekmek ve yağda: bunlardan birini seç ve gelecek hafta yalnızca onu değiştir.` };
-  if (o.ortP < o.pl.protein * 0.7 && !proteinOnerisiKapali()) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta veya lor, öğle ve akşama avuç içi kadar et, tavuk, balık ya da baklagil ekle.` };
+  if (o.ortK > o.pl.hedef * 1.08) return { baslik: 'Bütçe biraz aşılıyor', metin: `Ortalama ${sayi(o.ortK)} kcal, hedefin ${sayi(o.pl.hedef)}. Gelecek hafta yalnız birini azalt: içecek, ekmek ya da yağ.` };
+  if (o.ortP < o.pl.protein * 0.7 && !proteinOnerisiKapali()) return { baslik: 'Protein geride', metin: `Ortalama ${sayi(o.ortP)} g protein, hedef ${o.pl.protein} g. Kahvaltıya yumurta, öğle ve akşama avuç içi kadar et ya da baklagil ekle.` };
   // Sıra 10 (30 günlük yolculuk denetimi, P2): hiç tartı yoksa trend bu haftayı göstermez; "Güzel bir hafta, trend …" yerine
-  if (o.tarti === 0) return { baslik: 'Bu hafta tartı yok', metin: 'Trend tartılarından çıkar; bu hafta hiç tartı yok, değişimi göremiyoruz. Gelecek hafta en az 3 sabah, aç karnına tartıl.' };
-  if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz, su ve hormonlar trendi kısa süre oynatabilir. Kayıtlarını eksiksiz tutmaya devam et; iki hafta üst üste yükselirse porsiyonlarını el ölçüsüyle yeniden kontrol et.' };
-  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın. Aynı şekilde devam: tutarlılık mükemmellikten önemli.` };
+  if (o.tarti === 0) return { baslik: 'Bu hafta tartı yok', metin: 'Gelecek hafta en az 3 sabah, aç karnına tartıl.' };
+  if (o.degisim != null && o.degisim > 0.2) return { baslik: 'Trend bu hafta yukarı', metin: 'Tuz ve su trendi oynatabilir. İki hafta üst üste yükselirse porsiyonlarını elinle ölç.' };
+  return { baslik: 'Güzel bir hafta', metin: `Trend ${o.degisim != null ? isaretli(o.degisim) + ' kg' : 'oluşuyor'}, ${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın.` };
 }
 
 // Y-05 (1.15.0): koç notu kısa kart. Seviye ve simge, tek cümle, tek eylem; rakamlar küçük çubukta (aralikSeridi) ya da
@@ -359,7 +359,7 @@ function kiloKutusu(a) {
   const m = kiloMetinleri(ko), l = ko.noktalar;
   const kor = ko.koridor && new Map(ko.koridor.map((k) => [k.t, [k.alt, k.ust]])), kl = kor ? l.map((x) => kor.get(x.t)) : null;
   const grafik = ko.ilkHafta ? '<div class="ozet-kilo-noktalar" data-ozet-kilo-noktalar></div>'
-    : miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), koridor: kl?.every(Boolean) ? kl : null, yAralik: ko.yAralik, bantRenk: 'var(--g-bant)', genislik: 120, yukseklik: 34, etiket: `Bu hafta: ${m.etiket}` });
+    : miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), koridor: kl?.every(Boolean) ? kl : null, yAralik: ko.yAralik, bantRenk: 'var(--g-bant)', genislik: 120, yukseklik: 34, etiket: `Bu hafta: ${m.etiket}` });
   return `<div class="ozet-kilo"><div class="ozet-kilo-bas"><span class="etiket">Kilo</span>${kiloCipi(m)}</div>
     <div class="deger">${m.deger} kg</div><div class="ozet-kilo-alt">${m.alt}</div>${grafik}</div>`;
 }

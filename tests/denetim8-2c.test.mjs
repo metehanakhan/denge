@@ -186,7 +186,8 @@ test('C34: kalori hedef bandı çizim alanının tamamı; son noktadan önce bit
   const svg = charts.bolgeCizgi({ noktalar, bant: { alt: 1823, ust: 2097 }, tur: 'egri', genislik: W, yukseklik: 190, bitis: gunEkle(bugun, -1) });
   const bant = svg.match(/<rect class="g-hedef-bant" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/);
   const son = svg.match(/<circle class="g-son" cx="([\d.]+)"[^>]* r="(\d+)"/);
-  assert.equal(+bant[1] + +bant[2], W - 34, 'bant y etiketlerine kadar');
+  const etX = +svg.match(/<text class="g-ek" x="([\d.]+)" y="[\d.]+">[\d.]+</)[1]; // y yazılarının solu (yazı genişliğine göre)
+  assert.ok(etX - (+bant[1] + +bant[2]) <= 8 && etX > W - 50, 'bant y etiketlerine kadar');
   assert.ok(+bant[1] + +bant[2] >= +son[1] + +son[2], 'bant son noktanın ötesine uzanır');
 });
 
@@ -194,8 +195,8 @@ test('C35: kilo lejantı iki sütunlu ızgara; son değer balonu noktaları ört
   assert.match(charts.lejant([{ ad: 'a' }, { ad: 'b' }, { ad: 'c' }, { ad: 'd' }], { izgara: true }), /class="g-lejant g-lejant-izgara"/);
   assert.match(kural('.g-lejant.g-lejant-izgara'), /grid-template-columns:\s*repeat\(2/);
   // 119/ilerleme (bilinçli tasarım değişikliği): İlerleme kilo grafiğinde noktalar durum rengi almaz, lejant üç öğe
-  // (Trend, Tartı, Beklenen yol) ve tek satır; son değer eksendeki hapta, noktaları örtmez (tests/ilerleme119.test.mjs)
-  assert.match(oku('js/views/ilerleme.js'), /lejant\(\[\{ tur: 'cizgi', renk: 'var\(--mezura-kenar\)', ad: 'Trend' \}, \{ renk: 'var\(--g-etiket\)', ad: 'Tartı' \}, \.\.\.\(kor \? \[\{ tur: 'bant', renk: RENK\.bant, ad: 'Beklenen yol' \}\] : \[\]\)\]\)/);
+  // (Tartı, Trend, Beklenen yol) ve tek satır; son değer eksendeki hapta, noktaları örtmez (tests/ilerleme119.test.mjs)
+  assert.match(oku('js/views/ilerleme.js'), /lejant\(\[\{ renk: 'var\(--metin\)', ad: 'Tartı' \}, \{ tur: 'cizgi', renk: 'var\(--mezura-kenar\)', ad: 'Trend' \}, \.\.\.\(kor \? \[\{ tur: 'bant', renk: RENK\.bant, ad: 'Beklenen yol' \}\] : \[\]\)\]\)/);
   // Saf yerleşim: üstü dolu → altta; ikisi de doluysa daha yukarıda
   const w = 70;
   const alt = charts.balonYeri(200, 100, w, { ust: 0, alt: 200, engel: [{ x: 190, y: 64 }] });

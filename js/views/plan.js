@@ -76,11 +76,11 @@ function bosAc() {
       <section class="kart pl-karsilama">
         <div class="pl-karsilama-simge">${simgeKutusu('takvimOnay', 56)}</div>
         <h3>Günün bir planı olsun</h3>
-        <p>Kalkıştan uykuya kadar ne yapacağın, ne yiyeceğin ve ne alacağın tek yerde. Her adımı yaptıkça işaretlersin.</p>
+        <p>Ne yapacağın, ne yiyeceğin tek yerde.</p>
       </section>
       <div class="pl-secim">
-        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('program', 44)}<b>Planı oluştur</b><span>Profilinden ve uygulamanın yemeklerinden</span></button>
-        <button class="kart pl-secim-kart" data-pl-ice>${simgeKutusu('depo', 44)}<b>Planını içe aktar</b><span>Elindeki plan dosyasını ya da metnini ekle</span></button>
+        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('program', 44)}<b>Planı oluştur</b><span>Profiline göre</span></button>
+        <button class="kart pl-secim-kart" data-pl-ice>${simgeKutusu('depo', 44)}<b>Planını içe aktar</b><span>Dosya ya da metin</span></button>
       </div>
       <button class="liste-ogesi pl-eski" data-pl-30>${simgeKutusu('takvimOnay', 36)}<span class="esnek"><b>30 günlük başlangıç</b><span>İlk ayın küçük adımları</span></span>${ikon('sag', 'k')}</button>
     </div>`,
@@ -400,7 +400,7 @@ export function iceAktarAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Planını içe aktar', sinif: 'tam-boy pl-sayfa pl-ice',
     icerik: `<div class="pl-govde">
-      <p class="pl-aciklama">Bir yapay zekâ sohbetinden ya da diyetisyeninden aldığın planı ekle. Markdown (.md) ya da düz metin (.txt) olur. Plan yalnız bu cihazda kalır.</p>
+      <p class="pl-aciklama">Planının dosyasını seç ya da metnini yapıştır; yalnız bu telefonda kalır.</p>
       <label class="dugme ikincil-d tam pl-dosya">${ikon('yukle', 'k')} Dosya seç<input type="file" accept=".md,.txt,.markdown,text/markdown,text/plain" data-pl-dosya></label>
       <label class="pl-etiket" for="pl-yapistir">ya da metni yapıştır</label>
       <textarea id="pl-yapistir" class="pl-metin" data-pl-yapistir rows="7" placeholder="Planın metni"></textarea>
