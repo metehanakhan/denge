@@ -95,19 +95,28 @@ export function menuSetleri(ogun, tarih, s = store.get()) {
     gorulen.add(imza);
     const k = Math.round(v.k);
     const pr = Math.round(v.liste.reduce((t, x) => t + x.p, 0));
-    // Vitrin ve ad: kalorisi en yüksek kalemler (çay, salata gibi eşlikçiler sona)
-    const ana = [...v.liste].sort((a, b) => b.k - a.k);
-    l.push({ id: m.id, menu: m, v, k, p: pr, ana, ad: ana.slice(0, 2).map((x) => kisaAd(x.ad)).join(', '),
-      uygun: k <= v.butce * 1.05 && (kalan == null || k <= kalan + 50) });
+    l.push({ id: m.id, menu: m, v, k, p: pr, uygun: k <= v.butce * 1.05 && (kalan == null || k <= kalan + 50) });
   }
-  return l.sort((a, b) => (b.uygun - a.uygun) || b.p / Math.max(1, b.k) - a.p / Math.max(1, a.k)).slice(0, SERIT_SINIRI);
+  l.sort((a, b) => (b.uygun - a.uygun) || b.p / Math.max(1, b.k) - a.p / Math.max(1, a.k));
+  // Ad ve görsel aynı iki kalem: önce tabak (tarif, pişmiş yemek), sonra yanındaki (ekmek, yoğurt, meyve); sıra kaloriyle.
+  // Baş yemeği şeritte henüz görünmeyen menüler önce gelir; aynı ikiliyi gösteren ikinci menü şeride girmez.
+  const tabak = (y) => (y.besin.tarif ? !y.besin.tarif.startsWith('yan-') : y.besin.kat === 'Et, Tavuk & Balık' || !gorsel?.yemekGorseli(y.besin.id)?.urun);
+  const bas = new Map(), ikili = new Set();
+  for (const x of l) {
+    x.ana = [...x.v.liste].sort((a, b) => tabak(b) - tabak(a) || b.k - a.k);
+    x.ad = x.ana.slice(0, 2).map((y, i) => { const ad = kisaAd(y.ad); return i ? ad.charAt(0).toLocaleLowerCase('tr') + ad.slice(1) : ad; }).join(', ');
+    const g = gorsel?.gorselParcalari(x.ana[0].besin)[0] || x.ana[0].besin.id;
+    x.tekrar = bas.get(g) || 0;
+    if (!ikili.has(x.ad)) bas.set(g, x.tekrar + 1); else x.tekrar = Infinity;
+    ikili.add(x.ad);
+  }
+  return l.filter((x) => x.tekrar < Infinity).sort((a, b) => (b.uygun - a.uygun) || a.tekrar - b.tekrar).slice(0, SERIT_SINIRI);
 }
-// Vitrin: fotoğraflı ilk üç kalem; arkada iki, önde ana tabak (kategori kapaklarıyla aynı dil). Yer sabit, kayma yok.
+// Vitrin: adda yazan iki kalemin fotoğrafı, sırasıyla önde ve arkada (kategori kapaklarıyla aynı dil). Yer sabit, kayma yok.
 function vitrinHtml(set) {
-  const f = set.ana.map((x) => gorsel?.kalemGorseli(x.besin)).filter(Boolean).slice(0, 3);
-  const sira = f.length === 3 ? [1, 2, 0] : f.length === 2 ? [1, 0] : [0];
-  const yer = f.length === 3 ? ['v-sol', 'v-sag', 'v-on'] : f.length === 2 ? ['v-sol2', 'v-on2'] : ['v-tek'];
-  return sira.map((i, j) => (f[i] ? `<img class="${yer[j]}" src="${f[i]}" alt="" width="400" height="400" loading="lazy" decoding="async">` : '')).join('');
+  const f = set.ana.slice(0, 2).map((x) => gorsel?.kalemGorseli(x.besin)).filter(Boolean);
+  const yer = f.length === 2 ? ['v-on2', 'v-sol2'] : ['v-tek'];
+  return f.map((u, i) => `<img class="${yer[i]}" src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">`).reverse().join('');
 }
 const rozet = (set) => `<span class="mn-rozet"${set.uygun ? '' : ' hidden'}>${ikon('tamam', 'k')} Hedefine uygun</span>`;
 function menuSeridiHtml(ogun, tarih) {

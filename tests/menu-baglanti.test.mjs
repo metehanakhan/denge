@@ -94,11 +94,64 @@ test('ekran metinleri: orta nokta ve emoji yok; menü ekranı tembel ve çevrimd
     assert.ok(oku('sw.js').includes(`'./${f}'`), `${f} önbellekte`);
   }
   assert.ok(!/^import .*menuEkran/m.test(oku('js/views/ogunler.js')));
-  assert.match(oku('js/haftalikEkran.js'), /g\?\.vitrin \? '<span class="ba-temsili">malzemeleri<\/span>'/);
+  assert.match(oku('js/haftalikEkran.js'), /g\?\.temsili \? '<span class="ba-temsili">temsilî<\/span>' : g\?\.vitrin \? '<span class="ba-temsili">malzemeleri<\/span>'/);
 });
 
 test('adında söz veren menü sözünü tutar: glutensiz, sütsüz, etsiz, bitkisel', () => {
   const SOZ = [[/glutensiz|ekmeksiz/i, 'glutensiz'], [/sütsüz/i, 'sutsuz'], [/etsiz/i, 'vejetaryen'], [/bitkisel/i, 'vegan'], [/yirmi dakika/i, 'pratik'], [/bütçe/i, 'butce'], [/protein/i, 'protein']];
   for (const m of M.MENULER) for (const [re, id] of SOZ) if (re.test(m.ad)) assert.ok(M.menuOzellikleri(m).suzgec.has(id), `${m.ad}: ${id}`);
   for (const x of M.MENU_SUZGEC) assert.ok(M.menuListesi({ tarih: '2026-12-22', suzgec: [x.id], tercih: A.tercihTemizle({}) }).length >= 5, x.id);
+});
+
+test('her tarifin görseli ayrı: iki tarif aynı fotoğrafı ya da aynı vitrini göstermez; vitrindeki her nesne tarifin içinden', async () => {
+  const { existsSync } = await import('node:fs');
+  const Y = await import('../js/yemekGorsel.js');
+  const foto = new Map(), vitrin = new Map();
+  for (const [id, v] of Object.entries(Y.TARIF_VITRIN)) {
+    assert.ok(!Y.TARIF_GORSELLERI[id], `${id}: iki yerde`);
+    const imza = v.join();
+    assert.ok(!vitrin.has(imza), `${id} ile ${vitrin.get(imza)} aynı`); vitrin.set(imza, id);
+    assert.equal(new Set(v).size, v.length, id);
+    for (const n of v) { const g = Y.YEMEK_GORSELLERI[n]; assert.ok(g && !g.eksik, `${id}: ${n}`); assert.ok(!/BY-SA/.test(g.lisans || ''), `${id}: ${n} paylaşımlı lisans`); }
+    for (const a of ['', 'k/']) assert.ok(existsSync(new URL(`../img/tarif/${a}${id}.webp`, import.meta.url)), id);
+  }
+  // Süzme yoğurt da yoğurttur: tek bilinçli ortaklık
+  for (const [id, t] of Object.entries(Y.TARIF_GORSELLERI)) if (id !== 'yan-suzme') { assert.ok(!foto.has(t.foto), `${id} ile ${foto.get(t.foto)} aynı fotoğraf`); foto.set(t.foto, id); }
+  // Baş nesne en çok iki tarifte ve ikisinin yanındakiler farklı
+  const bas = {};
+  for (const [id, [b]] of Object.entries(Y.TARIF_VITRIN)) (bas[b] ??= []).push(id);
+  for (const [b, l] of Object.entries(bas)) assert.ok(l.length <= 2, `${b}: ${l}`);
+});
+
+test('günün üç tabağı ayırt edilir: 55 menünün hepsinde kahvaltı, öğle ve akşam farklı görsel; yazılan ad fotoğraftaki yemek', async () => {
+  const O = await import('../js/views/ogunler.js');
+  const Y = await import('../js/yemekGorsel.js');
+  const ucluler = new Set();
+  for (const m of M.MENULER) {
+    const o = M.menuOlcekle(m, 1800, P);
+    const t = O.gunTabaklari(o).filter(Boolean);
+    assert.equal(t.length, ['kahvalti', 'ogle', 'aksam'].filter((x) => o.ogunler[x]?.liste?.length).length, m.id);
+    const g = t.map((x) => Y.kalemGorseli(x.besin)), b = t.map((x) => Y.gorselParcalari(x.besin)[0]);
+    assert.equal(new Set(g).size, t.length, `${m.id}: aynı görsel`);
+    assert.equal(new Set(b).size, t.length, `${m.id}: aynı baş yiyecek ${b}`);
+    const h = O.gunSahnesi(o);
+    for (const [i, x] of t.entries()) assert.ok(h.indexOf(x.ad.replace(/ \(.*\)$/, '').replace(/&/g, '&amp;')) > h.indexOf(g[i]), `${m.id}: ${x.ad} fotoğrafının altında`);
+    ucluler.add(g.join());
+  }
+  assert.equal(ucluler.size, M.MENULER.length, 'iki menü aynı üç görseli göstermez');
+});
+
+test('öğün şeridi: ad ile görsel aynı iki kalem, baş yemek şeritte yinelenmeden önce hepsi görünür', async () => {
+  const K = await import('../js/katalogEkran.js');
+  const Y = await import('../js/yemekGorsel.js');
+  await K.gorselHazir();
+  const s = { ...store.get(), profil: { ...store.get().profil, ...P } };
+  for (const og of ['kahvalti', 'ogle', 'aksam']) {
+    const l = K.menuSetleri(og, '2026-12-22', s);
+    assert.ok(l.length >= 12, `${og} ${l.length}`);
+    assert.equal(new Set(l.map((x) => x.ad)).size, l.length);
+    const bas = l.map((x) => Y.gorselParcalari(x.ana[0].besin)[0]);
+    assert.ok(new Set(bas.slice(0, 10)).size >= 9, `${og}: ${bas.slice(0, 10)}`);
+    for (const x of l) for (const y of x.ana.slice(0, 2)) assert.ok(x.ad.toLocaleLowerCase('tr').includes(y.ad.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*,.*$/, '').trim().toLocaleLowerCase('tr')), x.ad);
+  }
 });

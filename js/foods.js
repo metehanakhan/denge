@@ -511,7 +511,6 @@ const TEMEL = [
   // Bamya: "Okra, raw" (11278). Enginar: "Artichokes, raw" (FDC 169205). Kereviz: "Celeriac, raw" (FDC 170400).
   { id: "bamya-cig", ad: "Taze bamya (çiğ)", kat: "Sebze", k: 33, p: 1.9, c: 7.5, f: 0.2, l: 3.2, s: 7, por: [["1 porsiyon", 150], ["Yarım kilo", 500]] },
   { id: "enginar-cig", ad: "Enginar çanağı (çiğ)", kat: "Sebze", k: 47, p: 3.3, c: 10.5, f: 0.2, l: 5.4, s: 94, por: [["1 adet", 125]] },
-  { id: "kereviz-cig", ad: "Kereviz kökü (çiğ)", kat: "Sebze", k: 42, p: 1.5, c: 9.2, f: 0.3, l: 1.8, s: 100, por: [["1 adet (orta)", 400]] },
   // Nohut unu: "Chickpea flour (besan)" (FDC 174288). Tam buğday makarna: "Pasta, whole-wheat, dry" (FDC 169738).
   { id: "nohut-unu", ad: "Nohut unu", kat: "Ekmek & Tahıl", k: 387, p: 22.4, c: 57.8, f: 6.7, l: 10.8, s: 64, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 100]] },
   { id: "makarna-tam-bugday-cig", ad: "Tam buğday makarna (kuru)", kat: "Ekmek & Tahıl", k: 352, p: 13.9, c: 73.4, f: 2.9, l: 9.2, s: 6, por: [["1 porsiyon", 70], ["1 paket", 500]] },

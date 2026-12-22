@@ -4,7 +4,7 @@ import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, ha
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
 import { yemekOnerileri } from '../oneri.js';
 import { menuListesi } from '../menuler.js';
-import { yemekGorseli, kalemGorseli, tarifGorseli } from '../yemekGorsel.js';
+import { yemekGorseli, kalemGorseli, tarifGorseli, gorselParcalari } from '../yemekGorsel.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA, azHareket } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc, katIkonu } from '../yemekSec.js';
@@ -76,17 +76,37 @@ function canlandirOgunler(kok, tarih) {
 const sayac = (id, v) => `<span data-sayac="${id}" data-deger="${Math.round(v || 0)}">${sayi(v)}</span>`;
 // Öğünün ana tabağı: tabakta servis edilen (ürün olmayan) en yüksek kalorili kalem; yoksa listedeki ilk fotoğraflı kalem
 // (menü yazarı öğünü ana yiyecekle başlatır: yumurta, menemen, omlet).
-export function anaTabak(liste = []) {
+const tabakAdaylari = (liste = []) => {
   const f = liste.filter((x) => kalemGorseli(x.besin));
-  return f.filter((x) => x.besin.tarif || !yemekGorseli(x.besin.id).urun).sort((a, b) => b.k - a.k)[0] || f[0] || null;
-}
+  const t = f.filter((x) => x.besin.tarif || x.besin.kat === 'Et, Tavuk & Balık' || !yemekGorseli(x.besin.id).urun).sort((a, b) => b.k - a.k);
+  return [...t, ...f.filter((x) => !t.includes(x))];
+};
+export const anaTabak = (liste) => tabakAdaylari(liste)[0] || null;
 const ANA_OGUNLER = ['kahvalti', 'ogle', 'aksam'];
+// Günün üç tabağı birbirinden ayırt edilsin: her öğünün ana tabağı; görselde aynı yiyecek yinelenirse o öğünün sıradaki kalemi
+const benzer = (a, b) => {
+  const x = gorselParcalari(a.besin), y = gorselParcalari(b.besin);
+  return x[0] === y[0] ? 9 : x.includes(y[0]) || y.includes(x[0]) ? 4 : x.some((n) => y.includes(n)) ? 1 : 0;
+};
+export function gunTabaklari(o) {
+  const [A, B, C] = ANA_OGUNLER.map((id) => { const a = tabakAdaylari(o.ogunler[id]?.liste).slice(0, 4); return a.length ? a : [null]; });
+  const fark = (a, b) => (a && b ? benzer(a, b) : 0);
+  let iyi = null, en = Infinity;
+  A.forEach((a, i) => B.forEach((b, j) => C.forEach((c, n) => {
+    const puan = (i + j + n) * 5 + fark(a, b) + fark(a, c) + fark(b, c);
+    if (puan < en) { en = puan; iyi = [a, b, c]; }
+  })));
+  return iyi;
+}
+const tabakAdi = (x) => x.ad.replace(/ \(.*\)$/, '');
+// Üç sütun: tabağın fotoğrafı, altında öğünü ve o fotoğraftaki yemeğin adı
+export const gunSahnesi = (o) => `<span class="gun-sahne">${gunTabaklari(o).map((x, i) => (x ? `<span class="gs-tabak">${fotoImg(kalemGorseli(x.besin))}<span class="gs-ogun">${OGUNLER.find((y) => y.id === ANA_OGUNLER[i]).ad}</span><span class="gs-ad">${esc(tabakAdi(x))}</span></span>` : '')).join('')}</span>`;
 // Tanıtım kartında ilk menünün üç ana tabağı (ölçeklemeden; ana tabak seçimi yalnız sıra ve tabak türüne bakar)
 const tanitimTabaklari = () => {
   const m = menuListesi({ tarih: ortak.gun })[0] || menuListesi({ tarih: ortak.gun, tercih: { diyet: null, kacin: [] } })[0];
   return `<div class="mk-sahne mt-sahne">${tabakDizisi({ ogunler: Object.fromEntries(ANA_OGUNLER.map((id) => [id, { liste: (m.ogunler[id] || []).map(([f]) => ({ besin: f.startsWith('t:') ? { id: f, tarif: f.slice(2) } : { id: f }, k: 0 })) }])) })}</div>`;
 };
-export const tabakDizisi = (o) => `<span class="mk-tabaklar" aria-hidden="true">${ANA_OGUNLER.map((id) => { const x = anaTabak(o.ogunler[id]?.liste); return x ? fotoImg(kalemGorseli(x.besin)) : ''; }).join('')}</span>`;
+export const tabakDizisi = (o) => `<span class="mk-tabaklar" aria-hidden="true">${gunTabaklari(o).map((x) => (x ? fotoImg(kalemGorseli(x.besin)) : '')).join('')}</span>`;
 
 // Denetim 8 / C15, C18: öğün adının yönelme ("Kahvaltıya ekle") ve şablon satırı ("Öğle menünü şablon yap") biçimleri
 const OGUN_YONELME = { Kahvaltı: 'Kahvaltıya', Sahur: 'Sahura', Öğle: 'Öğle yemeğine', Akşam: 'Akşam yemeğine', İftar: 'İftara', 'Ara öğün': 'Ara öğüne' };

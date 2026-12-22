@@ -634,12 +634,15 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .mk-tabaklar { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .mk-tabaklar img { width: 37%; height: auto; aspect-ratio: 1; margin-inline: -4.5%; position: relative; }
 .mk-tabaklar img:nth-child(2) { width: 45%; z-index: 1; }
-.mk-tur, .menu-toplam { position: absolute; top: var(--b-2); z-index: 2; padding: 2px var(--b-2); border-radius: var(--r-tam); background: rgb(0 0 0 / .55); color: #fff; font-size: .75rem; font-weight: 700; }
-.mk-tur { left: var(--b-2); }
-.menu-toplam { right: var(--b-2); font-variant-numeric: tabular-nums; }
-.mk-govde { display: grid; gap: var(--b-1); padding: var(--b-3) var(--b-4) var(--b-4); }
-.mk-govde > b { color: var(--metin-guclu); font-size: var(--y-16); }
-.mk-govde > .kucuk { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mk-bas { display: flex; align-items: baseline; justify-content: space-between; gap: var(--b-3); padding: var(--b-3) var(--b-4); }
+.mk-bas > b { color: var(--metin-guclu); font-size: var(--y-16); min-width: 0; }
+.menu-toplam { flex: none; font-size: var(--y-14); color: var(--metin-2); font-variant-numeric: tabular-nums; }
+/* Günün üç tabağı: fotoğraf, öğün ve fotoğraftaki yemeğin adı (menü kartı ve menü sayfası) */
+.gun-sahne { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--b-2); padding: var(--b-3) var(--b-2); background: var(--foto-zemin); }
+.gs-tabak { display: grid; justify-items: center; align-content: start; min-width: 0; text-align: center; line-height: 1.25; }
+.gs-tabak img { width: 100%; max-width: 160px; height: auto; aspect-ratio: 1; object-fit: contain; margin-bottom: var(--b-1); }
+.gs-ogun { font-size: .75rem; color: var(--metin-2); }
+.gs-ad { font-size: var(--y-12); font-weight: 700; color: var(--metin-guclu); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .menu-ogunler { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--b-2); margin-top: var(--b-2); padding-top: var(--b-2); border-top: 1px solid var(--ince); font-size: .6875rem; color: var(--metin-2); }
 .menu-ogunler > span { display: grid; gap: 1px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu-ogunler b { font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
@@ -648,12 +651,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .mt-sahne .mk-tabaklar { position: absolute; inset: 0; }
 .mt-sahne .mk-tabaklar img { width: auto; height: 84%; margin-inline: -3%; }
 .mt-sahne .mk-tabaklar img:nth-child(2) { width: auto; height: 100%; }
-/* Menü ayrıntısı: üç ana tabak, altında öğün ve kalori */
-.md-sahne { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); padding: var(--b-3) var(--b-2) var(--b-2); margin-bottom: var(--b-3); border-radius: var(--r-kucuk); background: var(--foto-zemin); }
-.md-tabak { display: grid; justify-items: center; gap: var(--b-1); min-width: 0; }
-.md-tabak img { width: 100%; height: auto; aspect-ratio: 1; }
-.md-etiket { display: grid; justify-items: center; font-size: .6875rem; color: var(--metin-2); line-height: 1.25; }
-.md-etiket b { font-size: var(--y-12); color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+.gun-sahne:not(.menu-kart *) { margin-bottom: var(--b-3); border-radius: var(--r-kucuk); }
 /* Listede küçük yemek fotoğrafı (menü ayrıntısı, öneriler) */
 .kf { flex: none; width: 48px; height: 48px; border-radius: 12px; overflow: hidden; background: var(--foto-zemin); }
 .kf img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.12); }
@@ -5291,10 +5289,9 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .mn-kart:active { transform: scale(.98); }
 .mn-vitrin { position: relative; display: block; aspect-ratio: 16 / 10; background: var(--foto-zemin); overflow: hidden; }
 .mn-vitrin img { position: absolute; display: block; height: auto; object-fit: contain; filter: drop-shadow(0 6px 9px rgb(0 0 0 / .28)); }
-.mn-vitrin .v-sol, .mn-vitrin .v-sag, .mn-vitrin .v-sol2 { height: 70%; width: auto; top: 3%; }
-.mn-vitrin .v-sol { left: 5%; } .mn-vitrin .v-sag { right: 5%; } .mn-vitrin .v-sol2 { left: 8%; }
-.mn-vitrin .v-on, .mn-vitrin .v-on2, .mn-vitrin .v-tek { height: 90%; width: auto; bottom: 2%; }
-.mn-vitrin .v-on, .mn-vitrin .v-tek { left: 50%; transform: translateX(-50%); }
+.mn-vitrin .v-sol2 { height: 70%; width: auto; top: 3%; left: 8%; }
+.mn-vitrin .v-on2, .mn-vitrin .v-tek { height: 90%; width: auto; bottom: 2%; }
+.mn-vitrin .v-tek { left: 50%; transform: translateX(-50%); }
 .mn-vitrin .v-on2 { right: 8%; }
 .mn-yazi { display: grid; gap: 2px; align-content: start; padding: 10px var(--b-3) var(--b-3); min-width: 0; }
 .mn-yazi > b { font-size: .9375rem; font-weight: var(--baslik-agirlik); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -23,7 +23,7 @@ const guvenliTaban = () => (store.get().profil?.cinsiyet === 'e' ? 1500 : 1200);
 const menuEkrani = () => import('./menuEkran.js');
 const klasikler = () => import('./yemekTarifleri.js').then((m) => m.YEMEK_TARIFLERI);
 // Malzeme görselinden kurulan kapakta (js/yemekGorsel.js TARIF_VITRIN) yemeğin fotoğrafı sanılmasın
-const gorselRozeti = (g) => (g?.vitrin ? '<span class="ba-temsili">malzemeleri</span>' : g?.temsili ? '<span class="ba-temsili">temsilî</span>' : '');
+const gorselRozeti = (g) => (g?.temsili ? '<span class="ba-temsili">temsilî</span>' : g?.vitrin ? '<span class="ba-temsili">malzemeleri</span>' : '');
 
 // ---------- Beslenme tercihi satırı (tarifler, menüler, haftalık menü) ----------
 export function tercihDugmesi() {

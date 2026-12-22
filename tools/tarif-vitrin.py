@@ -2,7 +2,8 @@
 """Tarif malzeme vitrini (22 Aralık): adıyla uyuşan fotoğrafı olmayan tarifin görseli, malzemelerinin kendisi.
 
 Kategori kapaklarıyla (tools/kategori-kapak.py) aynı görsel dili: uygulamadaki lisanslı, zeminsiz ve ambalajsız fotoğraflardan
-2-4 nesnelik küme, aynı yumuşak gölge. Yemek fotoğrafı gibi sunulmaz: alt metin "malzemeleri" der, ekranda etiketi vardır.
+2-4 nesnelik küme, aynı yumuşak gölge. İlk nesne tarifin adındaki yemek ya da baş malzeme; her tarifin kümesi ayrı.
+Yemek fotoğrafı gibi sunulmaz: ekranda "malzemeleri" ya da (içinde tabak varsa) "temsilî" etiketi vardır.
 Nesne listesi tek yerde: js/yemekGorsel.js TARIF_VITRIN (bu betik oradan okur). Gerçek fotoğraf bulununca satır
 TARIF_GORSELLERI'ne taşınır, buradaki silinir.
 Çıktı: img/tarif/<id>.webp (800 px) ve img/tarif/k/<id>.webp (340 px), saydam.
@@ -20,17 +21,37 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KAYNAK = os.path.join(KOK, 'img', 'yemek')
 CIKTI = os.path.join(KOK, 'img', 'tarif')
 W = 800
-# (merkez x, taban y, en uzun kenar) kesir olarak, arkadan öne
+# (merkez x, taban y, en uzun kenar) kesir olarak. İlk nesne tarifin kendisi ya da baş malzemesi: en büyük o, her tarifte başka.
+# Çizim sırası SIRA'da (arkadan öne); verilmezse sondan başa, yani baş malzeme en önde.
 YERLESIM = {
-    2: [(0.35, 0.80, 0.64), (0.64, 0.95, 0.66)],
-    3: [(0.29, 0.62, 0.55), (0.72, 0.60, 0.55), (0.50, 0.96, 0.62)],
-    4: [(0.28, 0.55, 0.48), (0.72, 0.55, 0.48), (0.30, 0.96, 0.50), (0.71, 0.96, 0.50)],
+    'T2l': [(0.36, 0.90, 0.72), (0.77, 0.95, 0.42)],
+    'T2r': [(0.64, 0.90, 0.72), (0.23, 0.95, 0.42)],
+    'T3l': [(0.36, 0.94, 0.70), (0.74, 0.58, 0.48), (0.80, 0.96, 0.38)],
+    'T3r': [(0.64, 0.94, 0.70), (0.26, 0.58, 0.48), (0.20, 0.96, 0.38)],
+    'T3a': [(0.50, 0.95, 0.68), (0.25, 0.52, 0.46), (0.75, 0.52, 0.46)],
+    'T4': [(0.30, 0.96, 0.54), (0.71, 0.96, 0.50), (0.28, 0.52, 0.48), (0.72, 0.53, 0.48)],
+    'P1': [(0.47, 0.84, 0.90), (0.79, 0.97, 0.36)],
+    'P1l': [(0.53, 0.84, 0.90), (0.21, 0.97, 0.36)],
+    'P2': [(0.50, 0.80, 0.86), (0.20, 0.97, 0.34), (0.79, 0.97, 0.34)],
+}
+SIRA = {'T2l': [0, 1], 'T2r': [0, 1], 'T3l': [1, 0, 2], 'T3r': [1, 0, 2], 'P1': [0, 1], 'P1l': [0, 1], 'P2': [0, 1, 2]}
+DUZEN = {
+    'P1': 'cokelekli-biber lorlu-yulaf-krep tavuk-sote lorlu-dip',
+    'P1l': 'tavuklu-bulgur yumurtali-piyaz',
+    'P2': 'ev-tantunisi nohut-omleti sebzeli-omlet firin-sebzeli-yumurta lavas-pizza yogurtlu-baharatli-tavuk firin-falafel',
+    'T2l': 'yogurtlu-havuc etli-nohut-hafif karnabahar-nohut kiymali-kapuska kefir-badem kabak-tatlisi-az-sekerli muzlu-sut-ev cevizli-hurma firin-nohut-cerez yan-sogus',
+    'T2r': 'nohutlu-ispanak kiymali-patates-hafif leblebi-mandalina humus-havuc yumurta-salatalik elma-fistik cilekli-chia yan-ayran',
+    'T3a': 'sahur-tabagi protein-omlet zeytinli-vegan-tabak klasik-hafif somonlu-bulgur hindi-sote mezgit-patates mercimekli-bulgur-pilavi firin-elma',
+    'T3l': 'patatesli-yumurta-hafif sebzeli-makarna-tb suzme-cevizli izmir-kofte-firin fistikli-muzlu-yulaf tahinli-muzlu-ekmek ton-sandvic avokadolu-yumurta lorlu-tabak firin-karniyarik tabule-ev',
+    'T3r': 'lahana-salatasi-limonlu nohutlu-patlican elmali-yogurt kozlenmis-patlican-salatasi gece-yulafi-elma humuslu-tost muzlu-yulaf-pankek yumurtali-durum firin-somon lorlu-ispanakli-makarna',
+    'T4': 'firin-mevsim-sebze',
 }
 # Dolu alanı az, ince nesneler büyütülür
 KAT = {'havuc': 1.25, 'dereotu': 1.15, 'maydanoz': 1.1, 'domates': 1.0, 'makarna-cig': 1.1, 'sut-tam-yagli': 1.05, 'yesil-biber': 1.05, 'pekmez': 1.05,
        'haslanmis-yumurta': .92, 'sogan': 1.05, 'limon-suyu': .85, 'sarimsak': .75, 'elma': .85, 'salatalik': 1.05, 'hurma': .95, 'roka': 1.1, 'tavuk-gogsu-cig': 1.3, 'patlican-cig': 1.35, 'somon-izgara': 1.1}
 # Elle yerleşim: kaynağın kesik kenarı öndeki nesnenin arkasında kalsın
-OZEL = {'baharatli-mercimek': [(0.36, 0.90, 0.66), (0.76, 0.62, 0.50), (0.74, 0.97, 0.56)]}
+OZEL = {'baharatli-mercimek': [(0.36, 0.90, 0.66), (0.76, 0.62, 0.50), (0.74, 0.97, 0.56)],
+        'tonlu-piyaz': [(0.36, 0.70, 0.68), (0.66, 0.97, 0.60)]}
 
 
 def vitrinler():
@@ -49,12 +70,13 @@ def kirp(im):
     return im.crop(k) if k else im
 
 
-def vitrin(nesneler, yer=None):
+def vitrin(nesneler, yer, sira):
     tuval = Image.new('RGBA', (W, W), (0, 0, 0, 0))
     golge = Image.new('RGBA', (W, W), (0, 0, 0, 0))
     d = ImageDraw.Draw(golge)
     parca = []
-    for ad, (cx, ty, boy) in zip(nesneler, yer or YERLESIM[len(nesneler)]):
+    for n in sira:
+        ad, (cx, ty, boy) = nesneler[n], yer[n]
         im = kirp(golgesiz(Image.open(os.path.join(KAYNAK, ad + '.webp')).convert('RGBA')))
         o = boy * KAT.get(ad, 1) * W / max(im.size)
         im = im.resize((max(1, round(im.width * o)), max(1, round(im.height * o))), Image.LANCZOS)
@@ -79,7 +101,9 @@ def yaz(im, yol, azami):
 
 
 def uret(k, nesneler):
-    im = vitrin(nesneler, OZEL.get(k))
+    duzen = next((d for d, idler in DUZEN.items() if k in idler.split()), None)
+    yer = OZEL.get(k) or YERLESIM[duzen]
+    im = vitrin(nesneler, yer, SIRA.get(duzen) or (list(range(len(nesneler))) if k in OZEL else list(range(len(nesneler)))[::-1]))
     yaz(im, os.path.join(CIKTI, k + '.webp'), 90 * 1024)
     yaz(im.resize((340, 340), Image.LANCZOS), os.path.join(CIKTI, 'k', k + '.webp'), 25 * 1024)
 

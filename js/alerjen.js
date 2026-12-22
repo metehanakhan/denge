@@ -27,7 +27,6 @@ const GRUP = {
   balik: 'hamsi-cig hamsi-izgara mezgit-cig somon-cig somon-izgara levrek-izgara uskumru-izgara ton-baligi-suda',
   kabuklu: 'karides-cig',
   soya: 'soya-sosu biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar',
-  kereviz: 'kereviz-cig',
   hardal: 'hardal mayonez',
   sulfit: 'kuru-kayisi',
   et: `dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig tavuk-gogsu-izgara tavuk-gogsu-haslama tavuk-but-izgara hindi-gogsu-cig doner-et doner-tavuk
@@ -50,7 +49,7 @@ const YEMEK = {
   lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', cacik: 'sut', 'kuru-fasulye': 'sut',
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',
-  baklava: 'gluten sut kuruyemis', sutlac: 'sut',
+  baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre
 const AD_ILE = {

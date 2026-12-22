@@ -34,6 +34,10 @@ const SAHNE = [
   ['14-menuler-tercihli', [`${M} M.menuListesiAc(a);`]],
   ['15-tercih-sifir', [`${M} (await import('/js/alerjen.js')).tercihYaz({}); M.tercihSayfasiAc();`]],
   ['16-yemek-ekle', [`const y = await import('/js/yemekSec.js'); const { anahtar } = await import('/js/store.js'); y.yemekEkleAc({ tarih: anahtar(), ogun: 'aksam' });`, `await new Promise((r) => setTimeout(r, 1200)); ${dokun('.mn-kart')}`]],
+
+  ['17-kahvalti-ekle', [`const y = await import('/js/yemekSec.js'); const { anahtar } = await import('/js/store.js'); y.yemekEkleAc({ tarih: anahtar(), ogun: 'kahvalti' });`, `await new Promise((r) => setTimeout(r, 1200))`]],
+  ['18-ogunler', [`document.querySelector('.menu-tanitim').scrollIntoView({ block: 'center' });`]],
+  ['19-tarif-temsili', [`${H} H.tarifDetayAc('tavuk-sote');`]],
 ];
 const olc = `const g = [...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa')].at(-1) || document.body;
   const gor = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
