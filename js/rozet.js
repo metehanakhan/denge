@@ -122,7 +122,7 @@ export function rozetRafi({ son: sonSayi = 2 } = {}) {
   const yakin = l.filter((r) => !r.kazanildi).sort((x, y) => y.oran - x.oran).slice(0, 3 - son.length);
   return `
     <section class="kart genis" data-tur="rozet">
-      <div class="kart-bas">${ikon('yildiz')}<h2>Rozetler</h2><button class="metin-dugme sag" data-rozet-tum>Tümü, ${kazanilan.length}/${l.length}</button></div>
+      <div class="kart-bas">${ikon('yildiz')}<h2>Rozetler</h2><button class="metin-dugme sag" aria-label="Tümü, ${kazanilan.length}/${l.length}" data-rozet-tum>Tümü</button></div>
       <div class="rozet-raf kisa">${[...son, ...yakin].map((r) => rozetOge(r, true)).join('')}</div>
     </section>`;
 }

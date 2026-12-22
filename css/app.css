@@ -5314,3 +5314,25 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sz-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }
 .sz-sira.solma.solma-sol { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 .mn-serit { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); }
+
+/* ==== 1202/ilerleme ==== */
+/* Tutarlılık kartı ve kayıt takvimi (js/kayitTakvim.js). Karenin anlamı biçimde: tam gün dolu, tek kayıt alttan yarısı dolu,
+   boş gün çerçeve, kullanımdan önceki gün küçük nokta, bugün halkalı. */
+.tk-dugme { display: block; width: 100%; padding: var(--b-1) 0 0; border: 0; background: none; cursor: pointer; }
+.tk-izgara { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 16px); grid-template-columns: repeat(var(--hafta, 12), minmax(0, 1fr)); gap: 4px; }
+.tk-izgara i, .tk-lejant i { --tk: var(--mezura); display: block; box-sizing: border-box; border-radius: 5px; border: 1.5px solid transparent; }
+.tk-izgara .tk-tam, .tk-lejant .tk-tam { background: var(--tk); }
+.tk-izgara .tk-kayit, .tk-lejant .tk-kayit { border-color: var(--tk); background: linear-gradient(to top, var(--tk) 50%, transparent 50%); }
+.tk-izgara .tk-bos, .tk-izgara .tk-bugun, .tk-lejant .tk-bos { border-color: rgb(var(--k-metin) / .2); }
+.tk-izgara .tk-once { background: radial-gradient(circle, rgb(var(--k-metin) / .2) 1.5px, transparent 2px); }
+.tk-izgara .tk-simdi { outline: 2px solid var(--metin); outline-offset: 1px; }
+.tk-cumle { font-size: 1.0625rem; }
+.tk-buyuk { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: var(--b-4) 0; }
+.tk-buyuk .tk-izgara { grid-template-rows: repeat(7, 20px); }
+.tk-buyuk .tk-aylar { grid-column: 2; display: grid; grid-template-columns: repeat(var(--hafta, 12), minmax(0, 1fr)); gap: 4px; }
+.tk-buyuk .tk-aylar span { width: 0; white-space: nowrap; overflow: visible; }
+.tk-buyuk .tk-gunler { display: grid; grid-template-rows: repeat(7, 20px); gap: 4px; align-items: center; }
+.tk-buyuk :is(.tk-aylar, .tk-gunler) span { font-size: var(--y-12); line-height: 1; color: var(--metin-2); }
+.tk-lejant { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: var(--b-3); font-size: var(--y-14); color: var(--metin-2); }
+.tk-lejant span { display: inline-flex; align-items: center; gap: 8px; }
+.tk-lejant i { width: 18px; height: 16px; }

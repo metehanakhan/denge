@@ -1066,6 +1066,43 @@ export function seriDurumu(bugun = anahtar(), s = store.get()) {
 }
 export const seri = () => seriDurumu().gun;
 
+// ---------- Tutarlılık oranı ve kayıt takvimi (ANA_PLAN §5 madde 4 ve 5, Ö-04) ----------
+// Seri yerine geçmez, yanında durur: tek boş gün oranı yalnız biraz oynatır. Kayıt tanımı seriyle aynı (kayitGunu: öğün,
+// su ya da tartı). Pencere: son 28 gün; bugün henüz bir şey yazılmadıysa dünde biter (süren gün eksik sayılmaz). Kiloa
+// 28 günden kısa süredir kullanılıyorsa payda başlangıçtan bu yana geçen gündür.
+export const TUTARLILIK = { gun: 28, hafta: 12 };
+// Kullanımın ilk günü: kurulum günü ya da ondan önceye yazılmış ilk öğün / su günü. Kurulumdan önceki tartılar (içe
+// aktarılan geçmiş) günü geriye çekmez; kayıt yoksa ve kurulum günü bilinmiyorsa ilk tartı.
+export function kullanimBasi(bugun = anahtar(), s = store.get()) {
+  const kurulum = s.profil?.baslangicTarih || null;
+  const ilk = Object.keys(s.gunler || {}).filter((a) => a <= bugun && (!kurulum || a < kurulum) && (gunToplam(a).kayit > 0 || (s.gunler[a]?.su || 0) > 0)).sort()[0];
+  return ilk || kurulum || s.tarti?.[0]?.t || null;
+}
+// { yazilan, gun, oran, bas, bit }; henüz sayılacak gün yoksa gun 0
+export function tutarlilik(bugun = anahtar(), s = store.get()) {
+  const bas0 = kullanimBasi(bugun, s);
+  const bit = kayitGunu(bugun, s) ? bugun : gunEkle(bugun, -1);
+  if (!bas0 || bas0 > bit) return { yazilan: 0, gun: 0, oran: 0, bas: null, bit: null };
+  const bas = [bas0, gunEkle(bit, -(TUTARLILIK.gun - 1))].sort()[1];
+  const gun = gunFarki(bas, bit) + 1;
+  let yazilan = 0;
+  for (let i = 0; i < gun; i++) if (kayitGunu(gunEkle(bas, i), s)) yazilan++;
+  return { yazilan, gun, oran: yazilan / gun, bas, bit };
+}
+// Son 12 haftanın günleri, pazartesiden pazara, eski haftadan bu haftaya. Durum: 'tam' (tamamlanmis: üç ana öğün ya da
+// "Günü tamamla"), 'kayit' (bir şey yazıldı), 'bos', 'bugun' (bugün, henüz kayıt yok), 'once' (kullanımdan önce), 'ileri'.
+export function kayitTakvimi(bugun = anahtar(), s = store.get(), hafta = TUTARLILIK.hafta) {
+  const bas = kullanimBasi(bugun, s);
+  const ilk = gunEkle(haftaBasi(bugun), -7 * (hafta - 1));
+  const gunler = Array.from({ length: hafta * 7 }, (_, i) => {
+    const t = gunEkle(ilk, i);
+    const durum = t > bugun ? 'ileri' : !bas || t < bas ? 'once' : tamamlanmis(t) ? 'tam' : kayitGunu(t, s) ? 'kayit' : t === bugun ? 'bugun' : 'bos';
+    return { t, durum };
+  });
+  const say = (...d) => gunler.filter((g) => d.includes(g.durum)).length;
+  return { gunler, hafta, tam: say('tam'), yazilan: say('tam', 'kayit'), gun: say('tam', 'kayit', 'bos') };
+}
+
 // ---------- Adım (Prompt R3): uyarlanan hedef, özet, kaynak ----------
 // Uyarlanan hedef (kademeli artış koçu): son 7 günün ortalaması + 500, 500'e yuvarlı, en az 3.000, en çok 10.000; veri yoksa 5.000.
 export const ADIM = { artis: 500, ust: 10000, alt: 3000, varsayilan: 5000, gun: 7 };

@@ -39,7 +39,7 @@ export function sekmeCubugu(secili) {
 // Hangi kart hangi sekmede (sıra ANA_PLAN §3.1). k: { adı: html }; boş kart atlanır.
 // Özet'te koçun notu en çok bir tanedir: plato varsa o, yoksa haftalık içgörü; plato Özet'i aldıysa içgörü Beslenme'ye iner.
 export const SEKME_KARTLARI = {
-  ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'rozet'],
+  ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'tutarlilik', 'rozet'], // 1202: tutarlılık oranı ve kayıt takvimi (js/kayitTakvim.js)
   kilo: ['kilo', 'harcama', 'uykuTarti', 'tarti'], // Diyetisyen denetimi: uyku ve tartı
   beslenme: ['kalori', 'denge', 'tabak', 'protein', 'cesitlilik', 'icgoruBeslenme', 'cay'], // Diyetisyen denetimi: tabak ve çeşitlilik
   vucut: ['olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
@@ -136,7 +136,7 @@ export function buHaftaKarti(v, { paylas = true } = {}) {
         ${kutu('Adım ort.', v.adim != null ? sayi(v.adim) : '—', 'adım', g ? haftaCubuklari(g.adim) : '')}
         ${kutu('Kayıt günü', `${v.kayitGun}/7`, 'gün', kayitNoktalari)}
       </div>
-      ${paylas ? `<button type="button" class="metin-dugme bh-paylas" data-hafta-paylas>${ikon('paylas', 'k')} Haftayı paylaş</button>` : ''}
+      ${paylas ? `<button type="button" class="metin-dugme bh-paylas" data-hafta-paylas aria-label="Haftayı paylaş">${ikon('paylas', 'k')} Paylaş</button>` : ''}
     </section>`;
 }
 
