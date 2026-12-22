@@ -2157,6 +2157,7 @@ export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g
 
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
 export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
+  if (DY.zekaHazir()) metin = DY.siraCoz(metin, baglam);
   const saat = simdi.getHours();
   const bugun = anahtar(simdi);
   // Eğitilmiş model yüklüyse önce konuşma yöneticisi karar verir (js/mebraDiyalog.js); null ise kural motoru aynen çalışır
@@ -2211,7 +2212,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
     akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
-    ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
+    ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam, metin) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);

@@ -96,7 +96,8 @@ function kelimeUyar(t, w) { // t: kullanıcının kelimesi, w: besin adının ke
   // ünsüz yumuşaması ve yazım hatası: ekmeği/ekmek, yoğurdu/yoğurt, köfteyi/köfte
   return i >= Math.max(4, w.length - 1) || (i >= 3 && w.length <= 5 && i >= w.length - 1) || (i >= 4 && i >= Math.ceil(w.length * 0.7) && a.length - i <= 4);
 }
-const BOS = new Set(['sade', 'orta', 'ici', 've', 'ile', 'adet', 'light', 'izgara', 'firin', 'etli', 'etsiz', 'haslanmis', 'normal', 'tam', 'yagli', 'az']);
+const BOS = new Set(['sade', 'orta', 'ici', 've', 'ile', 'adet', 'light', 'izgara', 'firin', 'etli', 'etsiz', 'haslanmis', 'normal', 'tam', 'yagli', 'az', 'yemegi', 'yemek']);
+const ESAD = { pilav: 'pirinc', pilavi: 'pirinc', pilavdan: 'pirinc', pilavin: 'pirinc' }; // "pilav" listede "Pirinç" diye yazılı olabilir
 // l: [{t, ogun, k}] → en iyi eşleşenler; n içindeki kelimeler
 export function kalemEsle(l, n) {
   const t = n.split(' ').filter((x) => x.length > 2);
@@ -113,14 +114,20 @@ const gunKalemleri = (s, t, ogun = null) => OGUNLER.filter((o) => !ogun || o.id 
 // Cümleye uyan kalem: söylenen gün/öğün; gün söylenmediyse bugün, yoksa dün
 function kalemAra(s, n, { t, ogun, bugun }) {
   const dene = (g, o) => kalemEsle(gunKalemleri(s, g, o), n);
+  const es = n.split(' ').map((w) => ESAD[w]).filter(Boolean).join(' ');
   if (t) { const r = dene(t, ogun); return r.length || !ogun ? r : dene(t, null); }
   let r = dene(bugun, ogun); if (r.length) return r;
   if (ogun) { r = dene(bugun, null); if (r.length) return r; }
+  if (es) { r = kalemEsle(gunKalemleri(s, bugun, ogun), es); if (r.length) return r; }
+  if (ogun) return [];
   return dene(gunEkle(bugun, -1), ogun);
 }
 const olcekle = (k, oran) => { const y = { ...k, g: Math.round(k.g * oran), mik: Math.round(k.mik * oran * 100) / 100 }; for (const a of ['k', 'p', 'c', 'f', 'l', 's']) if (k[a] != null) y[a] = a === 'k' || a === 's' ? Math.round(k[a] * oran) : Math.round(k[a] * oran * 10) / 10; return y; };
+// "Bulgur yedim" pişmiş hâlidir; çiğ kayıt yalnız "çiğ" ya da "kuru" yazılınca
+const CIG_PISMIS = { 'bulgur-cig': 'bulgur-pilavi', 'pirinc-cig': 'pirinc-haslanmis', 'makarna-cig': 'makarna-sade', 'yesil-mercimek-cig': 'mercimek-haslanmis', 'nohut-cig': 'nohut-haslanmis' };
+const PISMIS = (x, m) => { const y = CIG_PISMIS[x.besin.id]; const f = y && !/(çiğ|cig|kuru)/i.test(m) && FOODS.find((b) => b.id === y); return f ? { ...x, besin: f, por: x.por.ad === 'gram' ? x.por : { ad: f.por[0][0], g: f.por[0][1] } } : x; };
 export function besinKalemleri(metin) {
-  return ayristir(metin).filter((x) => x.besin && !/(^|-)su$/.test(x.besin.id || '')).map((x) => { const g = x.por.ad === 'gram' ? x.mik : x.por.g * x.mik; return { fid: x.besin.id, ad: x.besin.ad, g: Math.round(g), por: x.por.ad, mik: Math.round(x.mik * 100) / 100, ...besinDeger(x.besin, g) }; });
+  return ayristir(metin).filter((x) => x.besin && !/(^|-)su$/.test(x.besin.id || '')).map((x) => PISMIS(x, metin)).map((x) => { const g = x.por.ad === 'gram' ? x.mik : x.por.g * x.mik; return { fid: x.besin.id, ad: x.besin.ad, g: Math.round(g), por: x.por.ad, mik: Math.round(x.mik * 100) / 100, ...besinDeger(x.besin, g) }; });
 }
 const kalemYaz = (k) => `${k.por === 'gram' ? `${sayi(k.mik)} g` : /^\d/.test(k.por) && k.mik === 1 ? k.por : `${mikYaz(k.mik)} × ${k.por}`}, ${kcal(k.k)}`.replace(/^(yarım|çeyrek) × 1 /, '$1 ').replace(/ × 1 /, ' ');
 
@@ -190,7 +197,7 @@ let no = 0;
 function kart(p, { metin = null, not = null, baslik = null, ciplar = [], tehlike = null } = {}) {
   const teh = tehlike ?? p.some((x) => x.tehlike);
   const b = baslik || (p.length > 1 ? `${p.length} değişiklik` : p[0].baslik || 'Kaydet');
-  return C(metin || (p.length > 1 ? `${p.map((x) => x.cumle).filter(Boolean).join('; ')}. Hepsini onaylıyor musun?` : `${buyuk(p[0].cumle)}. Onaylıyor musun?`), {
+  return C(metin || (p.length > 1 ? `${buyuk(p.map((x) => x.cumle).filter(Boolean).join('; '))}. Hepsini onaylıyor musun?` : `${buyuk(p[0].cumle)}. Onaylıyor musun?`), {
     w: { tip: 'eylemOnay', eid: `k${Date.now().toString(36)}${(no++).toString(36)}`, eylem: { tur: 'toplu', islemler: p.map((x) => x.op) }, baslik: b, satirlar: p.map(({ ad, once, sonra }) => ({ ad, once: once || '', sonra })), not: not || (teh ? 'Onaydan sonra da “Geri al” ile eski hâline döner.' : null), tehlike: teh, durum: 'bekliyor' },
     adimlar: ['İsteğini parçalara ayırdım', 'Kayıtlarına baktım', 'Onay kartını hazırladım'], ciplar: ciplar.length ? ciplar : ['Onayla', 'Vazgeç'],
   });
@@ -204,6 +211,8 @@ const MIKTAR = /(^| )(yap|olsun|olacak|olacakti|olmali|yarimdi|yarim|0\.5|yarisi
 const TASI = /(^| )(tasi|tasir|tasiyalim|aktar|kaydir|gecir|al|alalim|alsana|at|koy)( |$)/;
 const KOPYA = /(^| )(kopyala|kopyalar|aynisini|ayni|tekrar|tekrarla|bugune de|bugun de)( |$)/;
 const EKLE = /(^| )(ekle|ekler|ekleyelim|eklesene|yaz|yazar|yazsana|yazalim|yazabilir|kaydet|kaydeder|gir|girer|isle|koy|not al|not et|say)( |$)/;
+const YEDI = /(^| )(yedim|yedik|yedm|yemistim|yemisim|ictim|ictik|icdim|icmistim|atistirdim|citledim|goturdum|gomdum|tukettim|devirdim|hupledim|kemirdim|yuttum|attim|bitirdim|yicem|yiyecegim|tattim)( |$)/;
+export const KOMUT_IPUCU = /(^| )(sil|siler|kaldir|cikar|ekle|ekler|yaz|yazar|kaydet|yemedim|icmedim|tasi|kopyala|degistir|duzelt|kapat|kur|sifirla|temizle|baslat|yanlis|geri al)( |$)/;
 const SORU = /(^| )(mi|mu|kac|ne|nasil|neden|niye|hangi|hangisi|nerede|zaman|kadar|midir|mudur|miyim|muyum)( |$)/;
 const HAREKET_DESEN = [
   ['yuruyus-yavas', /yavas yuru/], ['yuruyus-yokus', /(yokus|egimli)/], ['kondisyon-bisiklet', /(kondisyon bisiklet|sabit bisiklet|spinning)/], ['bisiklet', /(bisiklet|pedal)/], ['kosu', /(kosu|kostum|kosmus|kostuk|jog)/],
@@ -372,7 +381,7 @@ function tekIstek(ham, n0, s, X) {
     }
   }
   // ---- Egzersiz ----
-  if (!soru && !/(kalori|yakar|yesem|sonra ne|oner|program|hatirlat|sinav|ne yiy)/.test(n0)) {
+  if (!soru && !/(kalori|yakar|yesem|sonra ne|oner|program|hatirlat|sinav|ne yiy|mezse|mazsa|icinde|yapsam|yapmali|lazim|gerek|mis( |$)|musun|isterse|bitince|onces?i? )/.test(n0)) {
     const h = HAREKET_DESEN.find(([, re]) => re.test(n0)); const dk = sureDk(n);
     if (dk && (h || /(spor|egzersiz|antrenman|idman)/.test(n0)) && !/(uyudum|uyku)/.test(n0)) { const x = HAREKETLER.find((z) => z.id === (h?.[0] || 'agirlik')); return { p: [{ op: { op: 'hareket', t, kayit: { tip: x.id, ad: x.ad, dk, kcal: hareketKcal(x.met, dk, s.profil.kilo) } }, baslik: 'Egzersiz kaydı', ad: `${gB} ${x.ad.toLocaleLowerCase('tr')}`, once: '', sonra: `${dk} dk, ${kcal(hareketKcal(x.met, dk, s.profil.kilo))}`, cumle: `${gA} ${dk} dakika ${x.ad.toLocaleLowerCase('tr')} yazıyorum` }] }; }
     if (!dk && etk('k-egzersiz') && et.p > 0.5 && (h || /(spor|egzersiz|antrenman)/.test(n0))) return { c: sor(`Güzel! Kaç dakika sürdü? Süreyi yaz, kaydedeyim.`, ['20 dakika', '30 dakika', '45 dakika'], { komutBek: { tur: 'egzersiz', ham } }) };
@@ -386,7 +395,7 @@ function tekIstek(ham, n0, s, X) {
   if (/favori/.test(n0) && !soru) {
     const cikar = SIL.test(n0); const yaz = /(favorilere|favorime|favorilerime|favoriye|favori yap|favori olsun|favorim olsun)/.test(n0);
     if (cikar || yaz) {
-      const nn = n0.replace(/favori[a-z]*/g, ' ');
+      const nn = n0.replace(/favori[a-z]*/g, ' ').replace(/(^| )(kahvalti|ogle|aksam)[a-z]*( yeme[a-z]*)?/g, ' ');
       if (cikar) { const l = (s.favori || []).map((id) => FOODS.find((f) => f.id === id) || (s.ozel || []).find((f) => f.id === id)).filter(Boolean).map((k) => ({ k })); const e = kalemEsle(l, nn); if (e.length) return { p: [{ op: { op: 'favori', fid: e[0].k.id, ekle: false }, baslik: 'Favorilerden çıkar', ad: yalin(e[0].k.ad), once: 'favori', sonra: 'değil', cumle: `${yalin(e[0].k.ad).toLocaleLowerCase('tr')} favorilerden çıkıyor` }] }; }
       else {
         let l = kalemAra(s, nn, { t: t0, ogun: null, bugun }).map((x) => x.k); if (l.length) l = l.slice(0, 1); if (!l.length && o1) l = s.gunler?.[t]?.ogun?.[o1] || []; if (!l.length) l = besinKalemleri(ham.replace(/favori\S*/gi, ''));
@@ -402,7 +411,7 @@ function tekIstek(ham, n0, s, X) {
     if (l.length) return { p: [{ op: { op: 'alinacak', liste: l.map(buyuk) }, baslik: 'Alışveriş listesine ekle', ad: `${l.length} kalem`, once: '', sonra: l.map(buyuk).join(', '), cumle: `alışveriş listene ${l.join(', ')} ekliyorum` }] };
   }
   // ---- Profil: boy, yaş ----
-  { const m = n.match(/(?:^| )(boyum|boyumu|boy|yasim|yasimi|yas)( .*?)?(\d{2,3})(?= |$)/) || n.match(/(?:^| )(\d{2,3})( .*?)?(boyundayim|yasindayim)(?= |$)/);
+  { const m = n.replace(/(^| )([12]\.\d{2})(?= |$)/g, (_, a, x) => `${a}${Math.round(+x * 100)}`).match(/(?:^| )(boyum|boyumu|boy|yasim|yasimi|yas)( .*?)?(\d{2,3})(?= |$)/) || n.match(/(?:^| )(\d{2,3})( .*?)?(boyundayim|yasindayim)(?= |$)/);
     if (m && !soru && (EKLE.test(n0) || /(duzelt|degistir|yap|olsun|guncelle|yanlis)/.test(n0) || etk('k-profil'))) { const boy = /boy/.test(m[0]); const v = +(m[0].match(/\d+/)[0]); const a = SAYI_ARALIK[boy ? 'boy' : 'yas']; if (v >= a[0] && v <= a[1]) return { p: [{ op: { op: 'profil', alan: boy ? 'boy' : 'yas', deger: v }, baslik: 'Profil', ad: boy ? 'Boy' : 'Yaş', once: boy ? `${s.profil.boy} cm` : sayi(s.profil.yas), sonra: boy ? `${v} cm` : sayi(v), cumle: `${boy ? 'boyunu' : 'yaşını'} ${v}${boy ? ' cm' : ''} yapıyorum` }], not: 'Günlük hedefin bu bilgiyle yeniden hesaplanır.' }; return { c: sor(`Bu değer sınırların dışında; ${boy ? 'boy 120–230 cm' : 'yaş 18–100'} arasında olmalı.`) }; }
   }
   // ---- Su: "pet şişe bitirdim yarımlıktan 2 tane", "1 bardağı geri çek", "2 bardak içmiştim" ----
@@ -420,7 +429,7 @@ function tekIstek(ham, n0, s, X) {
   return null;
 }
 function silSatiri(x, bugun) { return { op: { op: 'kalemSil', t: x.t, ogun: x.ogun, id: x.k.id }, baslik: 'Yemeği sil', ad: `${buyuk(gunAdi(x.t, bugun))} ${OGUN_AD[x.ogun]}`, once: `${yalin(x.k.ad)}, ${kalemYaz(x.k)}`, sonra: 'silinecek', tehlike: true, cumle: `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} siliniyor` }; }
-function degisSatiri(x, y, bugun) { const ayni = y.fid === x.k.fid || !y.fid; const yeni = { ...y }; delete yeni.id; return { op: { op: 'kalemDegis', t: x.t, ogun: x.ogun, id: x.k.id, yeni }, baslik: ayni ? 'Miktarı düzelt' : 'Yemeği değiştir', ad: `${buyuk(gunAdi(x.t, bugun))} ${OGUN_AD[x.ogun]}`, once: `${yalin(x.k.ad)}, ${kalemYaz(x.k)}`, sonra: `${yalin(yeni.ad || x.k.ad)}, ${kalemYaz({ ...x.k, ...yeni })}`, cumle: ayni ? `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} miktarını ${mikYaz(yeni.mik ?? x.k.mik)} yapıyorum` : `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} yerine ${yalin(yeni.ad).toLocaleLowerCase('tr')} yazıyorum` }; }
+function degisSatiri(x, y, bugun) { const ayni = y.fid === x.k.fid || !y.fid; const adi = !ayni && yalin(y.ad) === yalin(x.k.ad) ? (z) => z : yalin; const yeni = { ...y }; delete yeni.id; return { op: { op: 'kalemDegis', t: x.t, ogun: x.ogun, id: x.k.id, yeni }, baslik: ayni ? 'Miktarı düzelt' : 'Yemeği değiştir', ad: `${buyuk(gunAdi(x.t, bugun))} ${OGUN_AD[x.ogun]}`, once: `${adi(x.k.ad)}, ${kalemYaz(x.k)}`, sonra: `${adi(yeni.ad || x.k.ad)}, ${kalemYaz({ ...x.k, ...yeni })}`, cumle: ayni ? `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${adi(x.k.ad).toLocaleLowerCase('tr')} miktarını ${mikYaz(yeni.mik ?? x.k.mik)} yapıyorum` : `${gunAdi(x.t, bugun)} ${OGUN_BUL[x.ogun]}ki ${adi(x.k.ad).toLocaleLowerCase('tr')} yerine ${adi(yeni.ad).toLocaleLowerCase('tr')} yazıyorum` }; }
 function ekleSatiri(k, t, ogun, bugun) { return { op: { op: 'kalemEkle', t, ogun, kalem: k }, baslik: `${OGUN_BUYUK[ogun]} öğününe ekle`, ad: `${buyuk(gunAdi(t, bugun))} ${OGUN_AD[ogun]}`, once: '', sonra: `${yalin(k.ad)}, ${kalemYaz(k)}`, cumle: `${gunAdi(t, bugun)} ${OGUN_YON[ogun]} ${yalin(k.ad).toLocaleLowerCase('tr')} (${kalemYaz(k)}) ekliyorum` }; }
 function neyiSileyim(s, bugun) {
   const l = gunKalemleri(s, bugun).slice(-3).map((x) => `${OGUN_BUL[x.ogun].replace(/^./, (c) => c.toLocaleUpperCase('tr'))}ki ${yalin(x.k.ad).toLocaleLowerCase('tr')} silinsin`);
@@ -575,6 +584,7 @@ function kartCevap(ham, n0, s, b, X) {
     if (durum === 'bekliyor') return C('Henüz onaylamamıştın, bu yüzden hiçbir şey değişmedi. İşlemi iptal ettim.', { islem: { dugme: 'vazgec', eid: k.eid }, kart: null });
     return C('Geri alınacak yeni bir işlem kalmadı.', { kart: null });
   }
+  if (k.hatYeni && durum === 'bekliyor' && HAT.some(([, re]) => re.test(n0)) && /(kalsin|haric|disinda|dokunma|degil|sadece)/.test(n0)) { const r = hatirlatmaCevap(n0, s, k.hatYeni); if (r) return { ...r, islem: { dugme: 'vazgec', eid: k.eid } }; }
   if (VAZGEC.test(n0) && uz <= 7 && !/\d/.test(n0.replace(/\d+ (dogru|dogruymus)/, '')) ) {
     if (durum === 'uygulandi') return C('Bunu onaylamıştın, kayıt yazıldı. İstersen geri alayım.', { ciplar: ['Geri al'], kart: k });
     return C('Tamam, vazgeçtim; hiçbir kayıt değişmedi.', { islem: { dugme: 'vazgec', eid: k.eid }, kart: null });
@@ -590,6 +600,10 @@ function kartCevap(ham, n0, s, b, X) {
     const yeni = besinKalemleri(ham);
     if (og.length && uz <= 6) { ogun = og.at(-1).id; degisti = true; }
     if (/(yanina|bir de|bi de|ayrica|ustune|birde|ekle|vardi)/.test(n0) && yeni.length) { kl.push(...yeni); degisti = true; }
+    else if (/(biri|bir tanesi|bi tanesi|1i).*(digeri|oburu|oteki|obur)/.test(n0) && kl.length) {
+      const kokAd = yalin(kl.at(-1).ad).split(' ').at(-1).toLocaleLowerCase('tr'); const q = ham.split(/(?:diğeri|digeri|öbürü|oburu|öteki|oteki|obürü)/iu).map((z) => z.replace(/(biri|bir tanesi|bi tanesi|1i|,)/giu, ' ').trim());
+      const y2 = q.map((z) => besinKalemleri(z.includes(kokAd) ? z : `${z} ${kokAd}`)[0]).filter(Boolean); if (y2.length > 1) { kl = [...kl.slice(0, -1), ...y2.map((z) => olcekle(z, 1 / (z.mik || 1)))]; degisti = true; }
+    }
     else if (yeni.length > 1 && /(biri|bir tanesi|bi tanesi|digeri|oburu|oteki)/.test(n0)) { kl = [...kl.filter((x) => !yeni.some((y) => y.ad.split(' ').some((w) => x.ad.includes(w)))), ...yeni]; kl = yeni; degisti = true; }
     else if (/(sil|cikar|yoktu|kaldir)/.test(n0)) { const e = kalemEsle(kl.map((z) => ({ k: z })), n0); if (e.length) { kl = kl.filter((z) => z !== e[0].k); degisti = true; } }
     else if (!degisti) {
@@ -630,6 +644,7 @@ export function kartDurumu(s, k) { if (!k?.eid) return k; const m = [...(s.mebra
 // ---------- 9. Ana giriş: komut ya da sorgu ise cevap; değilse null ----------
 // X: { bugun, saat, et: model tahmini (ilk), b: bağlam, kayitCumlesi }
 const BAG = / (?:bir de|bi de|birde|bide|ve|sonra|ardindan|ayrica|ustune|hem de) |,|;/;
+const FIIL_BOL = /(\s(?:ekle|sil|yaz|kaydet|kur|kapat|çıkar|cikar|yap|al))\s+(?!(?:mısın|misin|musun|lütfen|lutfen|ama|o|onu|bunu|artık|artik|bana|hadi|yeter|tamam|dedim|ya|abi|peşin|pesin|bakalım|bakalim)(?:\s|$))(?=\S+\s+\S)/giu; // "… ekle tansiyon da 12 7"
 const HAM_BAG = /\s+(?:bir de|bi de|birde|bide|ve|sonra|ardından|ardindan|ayrıca|ayrica|hem de)\s+|\s*[,;]\s+/iu;
 export function komutCevabi(ham, s, X) {
   const n0 = sadelestirZ(ham); if (!n0) return null;
@@ -654,12 +669,13 @@ export function komutCevabi(ham, s, X) {
 
   // Sorgu
   const st = !X.kayitMi && !/(^| )(yemeli|yemek lazim|yesem|yiyebilir|yiyeyim|icmeli|atmaliyim|olmali)( |$)/.test(n0) ? sorguTuru(n0, et) : null;
-  if (st) { const r = sorgu(st, n0, s, X); if (r) return { ...r, sorgu: st }; }
+  if (st && !(st === 's-ogun' && !/(^| )(ne|neler|neyi|neleri|goster|listele|kac|yazdiklarim|yediklerim|ogunlerim)[a-z]*( |$)/.test(n0))) { const r = sorgu(st, n0, s, X); if (r) return { ...r, sorgu: st }; }
   if (/^(bunu|onu) bugune (kopyala|ekle|yaz)/.test(n0) && b.sonOgun) { const l = s.gunler?.[b.sonOgun.t]?.ogun?.[b.sonOgun.ogun] || []; if (l.length) return kart(l.map((k) => { const y = { ...k }; delete y.id; return ekleSatiri(y, bugun, b.sonOgun.ogun, bugun); })); }
 
   // Bir cümlede birden çok istek
-  if (BAG.test(n0)) {
-    const par = ham.split(HAM_BAG).map((x) => x?.trim()).filter(Boolean);
+  const hamB = ham.replace(FIIL_BOL, '$1 , ');
+  if (BAG.test(n0) || hamB !== ham) {
+    const par = hamB.split(HAM_BAG).map((x) => x?.trim()).filter(Boolean);
     if (par.length > 1 && par.length <= 5) {
       const p = []; let not = null; let bos = 0; const fiil = par.map((x) => sadelestirZ(x)).reverse().find((x) => SIL.test(x) || EKLE.test(x)) || '';
       for (const q of par) {
@@ -676,6 +692,16 @@ export function komutCevabi(ham, s, X) {
   const r = tekIstek(ham, n0, s, X);
   if (r?.c) return r.c;
   if (r?.p) { const c = kart(r.p, { not: r.not }); if (r.yuksek) c.metin += ' Bu yüksek bir değer: beş dakika oturup dinlen, yeniden ölç. Yine yüksekse hekimini ara; baş ağrısı, görme bulanıklığı, göğüs ağrısı ya da uyuşma varsa beklemeden 112.'; return c; }
+  // Yemek ekleme: "akşama 1 porsiyon makarna ekle", "bir avuç çekirdek çitledim" (bugün); kart eski yazarak kayıtla aynı
+  if (!SORU.test(n0) && !(gunBul(n0, bugun) && gunBul(n0, bugun) !== bugun) && (YEDI.test(n0) || (EKLE.test(n0) && !/(alisveris|liste|favori|hatirlat|tarif|sayac|say )/.test(`${n0} `))) && !/(mezsem|mazsam|sem |sam |ince |unca |yarin)/.test(`${n0} `)) {
+    let l = besinKalemleri(ham.replace(/(^|\s)(kahvaltı|kahvalti|öğle|ogle|öğlen|oglen|akşam|aksam|ara öğün|ara ogun)\S*/giu, ' ').replace(/(^|\s)(az önce|az once|demin|şimdi|simdi)(?=\s|$)/giu, ' '));
+    const adetli = (k) => !(k.mik === 1) || new RegExp(`(\\d|bir|bi|iki|uc|dort|yarim|dilim|tabak|porsiyon|kase|bardak|avuc|gram)`).test(n0.split(sadelestirZ(yalin(k.ad)).split(' ')[0])[0]?.split(' ').slice(-4).join(' ') || '');
+    if (l.length > 1) l = l.filter((k, i) => adetli(k) || !l.some((z, j) => j !== i && sadelestirZ(yalin(z.ad)).split(' ').at(-1) === sadelestirZ(yalin(k.ad)).split(' ').at(-1)));
+    if (l.length) {
+      const o = ogunBul(n0)[0]?.id || ogunSaati(X.saat); const su = /(^| )su( |$)/.test(n0) ? ayristir(ham).reduce((a, x) => a + (x.su || 0), 0) : 0;
+      return C(`${buyuk(OGUN_YON[o])} ${l.map((k) => `${yalin(k.ad).toLocaleLowerCase('tr')} (${kalemYaz(k)})`).join(', ')} yazıyorum${l.length > 1 ? `, toplam yaklaşık ${kcal(l.reduce((a, k) => a + k.k, 0))}` : ''}. Doğruysa “Kaydet”e dokun ya da “kaydet” yaz.`, { w: { tip: 'yazKayit', kalemler: l, su, ogun: o }, tepki: 'mutlu', adimlar: ['Cümleni parçalara ayırdım', `${l.length} yiyeceği besin listesinde buldum`, `${OGUN_BUYUK[o]} öğününe uygun gördüm`], ciplar: ['Kaydet', 'Vazgeç'] });
+    }
+  }
   // Geçmiş güne yemek ("dün gece on birde bi tabak makarna yemiştim"): eski yazarak kayıt yalnız bugünü bilir
   const tg = gunBul(n0, bugun);
   if (tg && /(^| )(yedim|yemistim|yemisim|ictim|icmistim|ekle|yaz|yazmamisim|unuttum)( |$)/.test(n0) && !SORU.test(n0)) {
