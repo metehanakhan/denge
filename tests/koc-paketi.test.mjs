@@ -22,8 +22,8 @@ const { tarifHesapla, TUZ_CK } = await import('../js/tarif.js');
 // 22 Aralık: besin denetiminde malzeme değerleri Türkiye etiketlerine çekildi (salça, peynir, yoğurt, ekmek, bakliyat);
 // tablo aynı tariflerden yeni malzeme değerleriyle yeniden hesaplandı (tools/veri/temel-denetim.json).
 const TABLO = {
-  'firin-borek-ispanak': [165, 9, 19.1, 5.7, 1.7, 258, 276],
-  'lavas-gozleme': [262, 14.3, 35.5, 7.2, 2.4, 660, 668],
+  'firin-borek-ispanak': [158, 9.3, 19.9, 5, 2, 301, 270],
+  'lavas-gozleme': [262, 14.3, 35.5, 7.2, 2.4, 660, 645],
   'cilbir-hafif': [360, 21.8, 28, 17.5, 2, 293, 591],
   'lavas-lahmacun': [303, 16, 39.2, 9, 3.1, 365, 282],
   'ev-mantisi-hafif': [432, 22.4, 57.4, 14.2, 7.4, 101, 475],
@@ -33,23 +33,22 @@ const TABLO = {
   'imam-bayildi-firin': [157, 3.6, 20.4, 8.2, 8, 14, 320],
   'ezogelin-hafif': [148, 7.8, 25.2, 3, 5.8, 16, 188],
   'ev-tavuk-durum': [387, 37, 39.2, 8.2, 2.8, 383, 568],
-  'hunkar-hafif': [297, 24.7, 23, 13, 7.6, 152, 477],
-  'izmir-kofte-firin': [291, 18, 21.6, 14.5, 3.4, 99, 379],
+  'hunkar-hafif': [296, 24.5, 22.9, 13, 7.6, 149, 477],
+  'izmir-kofte-firin': [291, 18.1, 21.7, 14.5, 3.4, 80, 379],
   'tas-kebabi-hafif': [270, 23.8, 19.8, 11, 3.3, 83, 378],
   'musakka-firin': [216, 13.7, 13.4, 12.5, 5.7, 56, 333],
   'cig-kofte-ev': [245, 6.7, 45.4, 5, 5.3, 81, 243],
-  'firin-sutlac-az-sekerli': [156, 6.3, 27, 2.6, 0.2, 73, 239],
+  'firin-sutlac-az-sekerli': [152, 5.6, 26.9, 2.6, 0.2, 67, 234],
   'kabak-tatlisi-az-sekerli': [87, 1.5, 17, 2.3, 0.7, 1, 188],
   'firin-elma': [162, 3.3, 30.7, 4.4, 4.7, 22, null],
 };
 const TATLILAR = ['firin-sutlac-az-sekerli', 'kabak-tatlisi-az-sekerli', 'firin-elma'];
 const tuzNa = 387.58; // 1 g tuzun sodyumu (mg), foods.js "tuz" 38.758 mg / 100 g
 
-test('dört yeni malzeme USDA FDC değerleriyle ve kaynak yorumuyla foods.js içinde', () => {
+test('yeni malzemeler USDA FDC değerleriyle ve kaynak yorumuyla foods.js içinde', () => {
   const by = new Map(FOODS.map((f) => [f.id, f]));
   const bekle = {
     'asma-yapragi-salamura': [69, 4.27, 11.7, 1.97, 9.9, 2850, 169393],
-    yufka: [299, 7.1, 52.6, 6, 1.9, 483, 172791],
     'lahana-cig': [25, 1.28, 5.8, 0.1, 2.5, 18, 169975],
     'balkabagi-cig': [26, 1, 6.5, 0.1, 0.5, 1, 168448],
   };

@@ -30,7 +30,7 @@ const BELGE = {
   5: { beyazK: 71, tamK: 83, lifKat: 3, bulgurKat: 7 },
   6: { tuzNa: 2000, peynirNa: 612, zeytinNa: 656, simitNa: 570 },
   7: { kola: 139, ayran: 72, soda: 0 },
-  8: { doner: 665, iskender: 700, evDurum: 383, cigDurum: 418, cigPorsiyon: 240 },
+  8: { doner: 770, iskender: 795, evDurum: 383, cigDurum: 418, cigPorsiyon: 240 },
   9: { dukkan: [280, 300], ev: [280, 303] },
   // Her değer ayrı satırda: gizlilik denetiminin ikili kontrolü aynı satırdaki iki kalori değerini ölçü sanıyordu
   10: {

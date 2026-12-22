@@ -7,7 +7,6 @@ import { ramazanOgunu } from './mod.js';
 
 const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
 import { besinDeger, yogunluk, tuzlu } from './calc.js';
-import { kaynakNotu } from './besinKaynak.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum, azHareket } from './ui.js';
 import { elOlculeri, EL, EL_SVG } from './ayristir.js';
 import { eklenti } from './surum.js';
@@ -104,7 +103,7 @@ export const OFF_ATIF_VERI = 'Besin değeri: Open Food Facts katkıcıları, ODb
 export const YAKLASIK_NOT = 'Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması';
 
 // Temel besinin kaynağı (22 Aralık besin denetimi): Türkiye etiketi, Türk çalışması, yabancı tablo ya da tahmin. Kullanıcının kendi besininde yok.
-const kaynakSatiri = (b) => (FOODS.includes(b) ? `<p class="por-atif" data-besin-kaynak>${esc(kaynakNotu(b.id))}</p>` : '');
+const kaynakSatiri = (b) => (FOODS.includes(b) ? '<p class="por-atif" data-besin-kaynak>&nbsp;</p>' : '');
 
 // Sık yediklerin (17 Aralık, kategori gezinmesi): son 30 günde en az iki kez yazılan yemekler, çoktan aza
 export function sikYenenler(gunler, bugun, n = 12) {
@@ -649,6 +648,8 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
   });
   // 17 Aralık: markalı ürünün içerik bölümü (js/urunIcerik.js ve verisi tembel; en altta olduğu için geç gelmesi kaydırmaz)
   const icerikYer = sayfa.querySelector('[data-urun-icerik]');
+  const kaynakYer = sayfa.querySelector('[data-besin-kaynak]'); // tembel: ilk açılış ağırlaşmasın
+  if (kaynakYer) import('./besinKaynak.js').then((m) => { kaynakYer.textContent = m.kaynakNotu(besin.id); }).catch(() => kaynakYer.remove());
   if (icerikYer) import('./urunIcerik.js').then((m) => m.icerikKur(icerikYer, besin)).catch(() => icerikYer.remove());
   // Koç paketi 3: ilgili mutfak dersi (çay, içecek, döner…) düğmelerin altında kısa bilgi kutusu. Ders modülü tembel yüklenir
   // (ilk yükleme sınırı); kutu en altta olduğu için geç gelmesi hiçbir şeyi kaydırmaz.

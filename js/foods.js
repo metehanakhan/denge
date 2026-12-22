@@ -29,7 +29,7 @@ const TEMEL = [
   { id: "tahin-pekmez", ad: "Tahin pekmez (karışık)", kat: "Kahvaltılık", k: 432, p: 10.1, c: 48.4, f: 23.2, l: 5.4, s: 80, por: [["1 yemek kaşığı", 18], ["2 yemek kaşığı", 36]] },
   { id: "kaymak", ad: "Kaymak", kat: "Kahvaltılık", k: 554, p: 1.8, c: 2.9, f: 60, l: 0, s: 66, por: [["1 yemek kaşığı", 15], ["1 porsiyon", 30]] },
   { id: "findik-kremasi", ad: "Fındık kreması (kakaolu)", kat: "Kahvaltılık", k: 540, p: 6, c: 57.5, f: 31, l: 3.4, s: 40, por: [["1 tatlı kaşığı", 8], ["1 yemek kaşığı", 15]] },
-  { id: "simit", ad: "Simit", kat: "Kahvaltılık", k: 300, p: 10, c: 55, f: 5, l: 3, s: 520, por: [["1 adet", 110], ["Yarım simit", 55]] },
+  { id: "simit", ad: "Simit", kat: "Kahvaltılık", k: 345, p: 11.5, c: 57.2, f: 10, l: 3, s: 520, por: [["1 adet", 110], ["Yarım simit", 55]] },
   { id: "pogaca-peynirli", ad: "Poğaça (peynirli)", kat: "Kahvaltılık", k: 368, p: 10.5, c: 43, f: 17.5, l: 1.5, s: 600, por: [["1 adet", 80], ["1 küçük adet", 50]] },
   { id: "pogaca-sade", ad: "Poğaça (sade / zeytinli)", kat: "Kahvaltılık", k: 351, p: 8.3, c: 46.4, f: 15.2, l: 1.9, s: 580, por: [["1 adet", 75]] },
   { id: "acma", ad: "Açma", kat: "Kahvaltılık", k: 370, p: 7.5, c: 45, f: 18, l: 1.5, s: 520, por: [["1 adet", 90]] },
@@ -52,9 +52,9 @@ const TEMEL = [
   { id: "kepekli-ekmek", ad: "Kepekli ekmek", kat: "Ekmek & Tahıl", k: 260, p: 8.5, c: 52.2, f: 1.2, l: 6, s: 360, por: [["1 dilim", 30], ["2 dilim", 60]] },
   { id: "yulaf-ekmek", ad: "Yulaf ekmeği", kat: "Ekmek & Tahıl", k: 290, p: 8.1, c: 58.5, f: 2.6, l: 5, s: 360, por: [["1 dilim", 30], ["2 dilim", 60]] },
   { id: "lavas", ad: "Lavaş", kat: "Ekmek & Tahıl", k: 275, p: 9, c: 55, f: 2, l: 2.2, s: 500, por: [["1 adet", 60], ["Yarım adet", 30]] },
-  { id: "bazlama", ad: "Bazlama", kat: "Ekmek & Tahıl", k: 270, p: 8, c: 52, f: 3.5, l: 2.2, s: 480, por: [["1 adet", 120], ["Yarım adet", 60]] },
+  { id: "bazlama", ad: "Bazlama", kat: "Ekmek & Tahıl", k: 238, p: 9.3, c: 46.7, f: 2.8, l: 3.5, s: 540, por: [["1 adet", 120], ["Yarım adet", 60]] },
   { id: "pide-ekmegi", ad: "Pide ekmeği (Ramazan pidesi)", kat: "Ekmek & Tahıl", k: 270, p: 9, c: 53, f: 2.5, l: 2.2, s: 500, por: [["1 dilim", 40], ["Çeyrek pide", 75]] },
-  { id: "galeta", ad: "Galeta", kat: "Ekmek & Tahıl", k: 400, p: 11, c: 74, f: 6, l: 3.5, s: 700, por: [["1 adet", 10], ["5 adet", 50]] },
+  { id: "galeta", ad: "Galeta", kat: "Ekmek & Tahıl", k: 388, p: 12.7, c: 76.9, f: 4.8, l: 3.5, s: 235, por: [["1 adet", 10], ["5 adet", 50]] },
   { id: "pirinc-pilavi", ad: "Pirinç pilavı (tereyağlı)", kat: "Ekmek & Tahıl", k: 175, p: 3, c: 31, f: 4.5, l: 0.4, s: 300, por: [["1 porsiyon", 150], ["1 yemek kaşığı", 20], ["1 kase", 200]] },
   { id: "pirinc-haslanmis", ad: "Pirinç (haşlanmış, yağsız)", kat: "Ekmek & Tahıl", k: 130, p: 2.7, c: 28, f: 0.3, l: 0.4, s: 5, por: [["1 porsiyon", 150], ["1 yemek kaşığı", 20]] },
   { id: "bulgur-pilavi", ad: "Bulgur pilavı", kat: "Ekmek & Tahıl", k: 149, p: 3.9, c: 25.6, f: 4, l: 2.9, s: 300, por: [["1 porsiyon", 150], ["1 yemek kaşığı", 20], ["1 kase", 200]] },
@@ -71,7 +71,7 @@ const TEMEL = [
   { id: "granola", ad: "Granola", kat: "Ekmek & Tahıl", k: 442, p: 11, c: 66.1, f: 17.5, l: 7.5, s: 80, por: [["1 yemek kaşığı", 12], ["1 çay bardağı", 45]] },
 
   // ---------- Et, Tavuk & Balık ----------
-  { id: "izgara-kofte", ad: "Izgara köfte", kat: "Et, Tavuk & Balık", k: 255, p: 20.1, c: 7.4, f: 15.5, l: 0.5, s: 550, arama: "kasap köfte", por: [["1 adet", 25], ["1 porsiyon", 150]] },
+  { id: "izgara-kofte", ad: "Izgara köfte", kat: "Et, Tavuk & Balık", k: 255, p: 20.1, c: 7.4, f: 15.5, l: 0.5, s: 938, arama: "kasap köfte", por: [["1 adet", 25], ["1 porsiyon", 150]] },
   { id: "tavuk-kofte", ad: "Tavuk köfte (ızgara)", kat: "Et, Tavuk & Balık", k: 182, p: 21.6, c: 7.1, f: 7.5, l: 0.5, s: 450, por: [["1 adet", 25], ["1 porsiyon", 150]] },
   { id: "tavuk-gogsu-izgara", ad: "Tavuk göğsü (ızgara)", kat: "Et, Tavuk & Balık", k: 165, p: 31, c: 0, f: 3.6, l: 0, s: 250, por: [["1 porsiyon", 150], ["1 adet (yarım göğüs)", 120]] },
   { id: "tavuk-gogsu-haslama", ad: "Tavuk göğsü (haşlama)", kat: "Et, Tavuk & Balık", k: 150, p: 30, c: 0, f: 3.2, l: 0, s: 70, por: [["1 porsiyon", 150], ["1 adet (yarım göğüs)", 120]] },
@@ -95,7 +95,7 @@ const TEMEL = [
   { id: "dana-biftek", ad: "Dana bonfile / biftek (ızgara)", kat: "Et, Tavuk & Balık", k: 220, p: 29, c: 0, f: 11.5, l: 0, s: 300, por: [["1 porsiyon", 150], ["1 dilim", 100]] },
   { id: "dana-kusbasi", ad: "Dana kuşbaşı (sote/haşlama)", kat: "Et, Tavuk & Balık", k: 215, p: 30, c: 0, f: 10.5, l: 0, s: 250, por: [["1 porsiyon", 150], ["1 yemek kaşığı", 20]] },
   { id: "haslama-et", ad: "Haşlama et (sebzeli)", kat: "Et, Tavuk & Balık", k: 115, p: 11.1, c: 6.3, f: 5.1, l: 1, s: 300, por: [["1 porsiyon", 250]] },
-  { id: "doner-et", ad: "Et döner (porsiyon eti)", kat: "Et, Tavuk & Balık", k: 280, p: 20, c: 3, f: 21, l: 0, s: 800, por: [["1 porsiyon", 120], ["Yarım porsiyon", 60]] },
+  { id: "doner-et", ad: "Et döner (porsiyon eti)", kat: "Et, Tavuk & Balık", k: 345, p: 29.3, c: 1.6, f: 24.6, l: 0, s: 1152, por: [["1 porsiyon", 120], ["Yarım porsiyon", 60]] },
   { id: "doner-tavuk", ad: "Tavuk döner (porsiyon eti)", kat: "Et, Tavuk & Balık", k: 253, p: 27.5, c: 0, f: 15.9, l: 0, s: 916, por: [["1 porsiyon", 120], ["Yarım porsiyon", 60]] },
   { id: "kuzu-ciger", ad: "Ciğer (ızgara/tava)", kat: "Et, Tavuk & Balık", k: 190, p: 26, c: 4, f: 7.5, l: 0, s: 300, por: [["1 porsiyon", 150]] },
   // Z5a: ciğer şiş = %85 kuzu ciğeri (USDA FDC 172532 "Lamb, liver, cooked, braised": 220 kcal) + %15 kuyruk yağı
@@ -159,7 +159,7 @@ const TEMEL = [
   { id: "kiymali-bezelye", ad: "Kıymalı bezelye", kat: "Ev Yemekleri", k: 100, p: 5.5, c: 10.5, f: 4.1, l: 3, s: 320, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
   { id: "kiymali-patates", ad: "Patates yemeği (kıymalı)", kat: "Ev Yemekleri", k: 115, p: 4.3, c: 13.3, f: 5.1, l: 1.9, s: 330, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
   { id: "hunkar-begendi", ad: "Hünkar beğendi", kat: "Ev Yemekleri", k: 159, p: 11.2, c: 7.7, f: 9.6, l: 2, s: 450, por: [["1 porsiyon", 300]] },
-  { id: "iskender", ad: "İskender kebap", kat: "Ev Yemekleri", k: 200, p: 11, c: 13, f: 11.5, l: 0.8, s: 650, por: [["1 porsiyon", 350], ["Yarım porsiyon", 200]] },
+  { id: "iskender", ad: "İskender kebap", kat: "Ev Yemekleri", k: 227, p: 14, c: 13.1, f: 13.2, l: 0.7, s: 650, por: [["1 porsiyon", 350], ["Yarım porsiyon", 200]] },
   { id: "tas-kebabi", ad: "Tas kebabı", kat: "Ev Yemekleri", k: 151, p: 15.4, c: 4, f: 8.3, l: 0.9, s: 380, por: [["1 porsiyon", 250]] },
   { id: "et-sote", ad: "Et sote", kat: "Ev Yemekleri", k: 180, p: 20, c: 3, f: 10, l: 0.8, s: 400, por: [["1 porsiyon", 200]] },
   { id: "sulu-kofte", ad: "Sulu köfte (patatesli)", kat: "Ev Yemekleri", k: 110, p: 5.3, c: 10.2, f: 5.3, l: 1.1, s: 350, por: [["1 porsiyon", 300], ["1 kepçe", 200]] },
@@ -255,10 +255,10 @@ const TEMEL = [
   { id: "kuru-incir", ad: "Kuru incir", kat: "Meyve", k: 249, p: 3.3, c: 63.9, f: 0.9, l: 9.8, s: 10, por: [["1 adet", 20], ["3 adet", 60]] },
 
   // ---------- Süt Ürünleri ----------
-  { id: "sut-tam-yagli", ad: "Süt (tam yağlı)", kat: "Süt Ürünleri", k: 61, p: 3.2, c: 4.7, f: 3.3, l: 0, s: 43, por: [["1 su bardağı", 200], ["1 çay bardağı", 100]] },
-  { id: "sut-yarim-yagli", ad: "Süt (yarım yağlı)", kat: "Süt Ürünleri", k: 46, p: 3.3, c: 4.8, f: 1.5, l: 0, s: 44, por: [["1 su bardağı", 200], ["1 çay bardağı", 100]] },
-  { id: "sut-yagsiz", ad: "Süt (yağsız / light)", kat: "Süt Ürünleri", k: 34, p: 3.4, c: 5, f: 0.1, l: 0, s: 45, por: [["1 su bardağı", 200], ["1 çay bardağı", 100]] },
-  { id: "kakaolu-sut", ad: "Kakaolu süt", kat: "Süt Ürünleri", k: 80, p: 3.2, c: 11, f: 2.5, l: 0.5, s: 60, por: [["1 kutu", 200]] },
+  { id: "sut-tam-yagli", ad: "Süt (tam yağlı)", kat: "Süt Ürünleri", k: 58, p: 3, c: 4.5, f: 3, l: 0, s: 40, por: [["1 su bardağı", 200], ["1 çay bardağı", 100]] },
+  { id: "sut-yarim-yagli", ad: "Süt (yarım yağlı)", kat: "Süt Ürünleri", k: 44, p: 2.9, c: 4.7, f: 1.5, l: 0, s: 40, por: [["1 su bardağı", 200], ["1 çay bardağı", 100]] },
+  { id: "sut-yagsiz", ad: "Süt (yağsız / light)", kat: "Süt Ürünleri", k: 33, p: 3.1, c: 4.9, f: 0.1, l: 0, s: 40, por: [["1 su bardağı", 200], ["1 çay bardağı", 100]] },
+  { id: "kakaolu-sut", ad: "Kakaolu süt", kat: "Süt Ürünleri", k: 60, p: 2.8, c: 9.2, f: 1.2, l: 0, s: 40, por: [["1 kutu", 200]] },
   { id: "proteinli-sut", ad: "Yüksek proteinli süt içeceği", kat: "Süt Ürünleri", k: 55, p: 6, c: 5, f: 1, l: 0, s: 60, por: [["1 şişe", 330], ["1 su bardağı", 200]] },
   { id: "yogurt-tam-yagli", ad: "Yoğurt (tam yağlı)", kat: "Süt Ürünleri", k: 75, p: 4, c: 6.3, f: 3.8, l: 0, s: 40, por: [["1 kase", 200], ["1 yemek kaşığı", 20]] },
   { id: "yogurt-light", ad: "Yoğurt (light / az yağlı)", kat: "Süt Ürünleri", k: 54, p: 4, c: 6.3, f: 1.5, l: 0, s: 40, por: [["1 kase", 200], ["1 yemek kaşığı", 20]] },
@@ -271,7 +271,7 @@ const TEMEL = [
   { id: "haydari", ad: "Haydari", kat: "Süt Ürünleri", k: 141, p: 8.3, c: 4.8, f: 9.9, l: 0.1, s: 350, por: [["1 yemek kaşığı", 25], ["1 porsiyon", 80]] },
   { id: "krem-peynir", ad: "Krem peynir", kat: "Süt Ürünleri", k: 184, p: 12.5, c: 3.2, f: 13.3, l: 0, s: 480, por: [["1 yemek kaşığı", 20]] },
   { id: "krem-peynir-light", ad: "Krem peynir (light)", kat: "Süt Ürünleri", k: 160, p: 8, c: 5.5, f: 11.5, l: 0, s: 450, por: [["1 yemek kaşığı", 20]] },
-  { id: "krema", ad: "Krema (sıvı, %35)", kat: "Süt Ürünleri", k: 340, p: 2.1, c: 2.8, f: 36, l: 0, s: 34, por: [["1 yemek kaşığı", 15], ["1 kutu", 200]] },
+  { id: "krema", ad: "Krema (sıvı, %35)", kat: "Süt Ürünleri", k: 335, p: 1.8, c: 3, f: 35, l: 0, s: 40, por: [["1 yemek kaşığı", 15], ["1 kutu", 200]] },
   { id: "mozzarella", ad: "Mozzarella / pizza peyniri", kat: "Süt Ürünleri", k: 312, p: 22.8, c: 1.8, f: 23, l: 0, s: 480, por: [["1 avuç (rendelenmiş)", 30]] },
 
   // ---------- İçecekler ----------
@@ -305,10 +305,13 @@ const TEMEL = [
   { id: "pide-kiymali", ad: "Pide (kıymalı)", kat: "Fast Food & Dışarıda", k: 250, p: 11, c: 31, f: 9, l: 1.5, s: 500, por: [["1 adet", 320], ["1 dilim", 50]] },
   { id: "pide-kasarli", ad: "Pide (kaşarlı)", kat: "Fast Food & Dışarıda", k: 289, p: 11.3, c: 37.5, f: 10.4, l: 1.3, s: 600, por: [["1 adet", 300], ["1 dilim", 50]] },
   { id: "pide-kusbasili", ad: "Pide (kuşbaşılı)", kat: "Fast Food & Dışarıda", k: 231, p: 10.2, c: 32.2, f: 7.1, l: 1.4, s: 500, por: [["1 adet", 320], ["1 dilim", 50]] },
-  { id: "durum-doner-et", ad: "Dürüm döner (et)", kat: "Fast Food & Dışarıda", k: 230, p: 12, c: 24, f: 9.5, l: 1.5, s: 600, por: [["1 adet", 280]] },
+  // doner-et 120 + lavas 90 + sogan 25 + maydanoz 5 + domates 40 g (toplam 280 g)
+  { id: "durum-doner-et", ad: "Dürüm döner (et)", kat: "Fast Food & Dışarıda", k: 243, p: 15.7, c: 19.8, f: 11.2, l: 1.1, s: 660, por: [["1 adet", 280]] },
   { id: "durum-doner-tavuk", ad: "Dürüm döner (tavuk)", kat: "Fast Food & Dışarıda", k: 203, p: 13.1, c: 18.1, f: 8.7, l: 1, s: 580, por: [["1 adet", 280]] },
-  { id: "yarim-ekmek-doner", ad: "Yarım ekmek döner", kat: "Fast Food & Dışarıda", k: 245, p: 12, c: 27, f: 9.5, l: 1.5, s: 600, por: [["1 adet", 300]] },
-  { id: "pilav-ustu-doner", ad: "Pilav üstü döner", kat: "Fast Food & Dışarıda", k: 190, p: 11, c: 18, f: 8, l: 0.5, s: 550, por: [["1 porsiyon", 350]] },
+  // doner-et 120 + beyaz-ekmek 125 + domates 25 + sogan 15 + marul 15 g (toplam 300 g)
+  { id: "yarim-ekmek-doner", ad: "Yarım ekmek döner", kat: "Fast Food & Dışarıda", k: 260, p: 15.5, c: 25.7, f: 10.5, l: 1.4, s: 610, por: [["1 adet", 300]] },
+  // doner-et 120 + pirinc-pilavi 200 + domates 20 + yesil-biber 10 g (toplam 350 g)
+  { id: "pilav-ustu-doner", ad: "Pilav üstü döner", kat: "Fast Food & Dışarıda", k: 220, p: 11.8, c: 18.6, f: 11, l: 0.3, s: 570, por: [["1 porsiyon", 350]] },
   { id: "nohutlu-tavuklu-pilav", ad: "Nohutlu tavuklu pilav (sokak)", kat: "Fast Food & Dışarıda", k: 154, p: 7, c: 22.4, f: 4.2, l: 1.5, s: 380, por: [["1 porsiyon", 300]] },
   { id: "hamburger", ad: "Hamburger", kat: "Fast Food & Dışarıda", k: 256, p: 13.5, c: 22.1, f: 12.3, l: 1.2, s: 480, por: [["1 adet", 200]] },
   { id: "cheeseburger", ad: "Cheeseburger", kat: "Fast Food & Dışarıda", k: 264, p: 14.4, c: 20.4, f: 13.4, l: 1.1, s: 600, por: [["1 adet", 210]] },
@@ -329,7 +332,7 @@ const TEMEL = [
   { id: "balik-ekmek", ad: "Balık ekmek", kat: "Fast Food & Dışarıda", k: 200, p: 11, c: 21, f: 8, l: 1.2, s: 450, por: [["1 adet", 300]] },
   { id: "tantuni", ad: "Tantuni (dürüm)", kat: "Fast Food & Dışarıda", k: 220, p: 14, c: 22, f: 8.5, l: 1.2, s: 600, por: [["1 adet", 220], ["Yarım ekmek", 300]] },
   { id: "kofte-ekmek", ad: "Köfte ekmek", kat: "Fast Food & Dışarıda", k: 238, p: 12.3, c: 30.4, f: 7.2, l: 1.7, s: 600, por: [["1 adet", 250]] },
-  { id: "simit-tost", ad: "Kaşarlı simit tost", kat: "Fast Food & Dışarıda", k: 320, p: 13, c: 42, f: 11, l: 2.2, s: 650, por: [["1 adet", 150]] },
+  { id: "simit-tost", ad: "Kaşarlı simit tost", kat: "Fast Food & Dışarıda", k: 351, p: 15.3, c: 42.9, f: 14.5, l: 2.2, s: 650, por: [["1 adet", 150]] },
   { id: "durum-tavuk-sis", ad: "Tavuk şiş dürüm", kat: "Fast Food & Dışarıda", k: 187, p: 14.4, c: 19, f: 5.6, l: 1.1, s: 520, por: [["1 adet", 260]] },
   // ---- Z5a: kebapçı ve dürümcü menüsü (porsiyon, dürüm, ekmek arası) ----
   // Bileşik kayıtlar bu dosyadaki TürKomp/USDA kaynaklı bileşenlerden hesaplandı: toplam besin ÷ toplam gram × 100.
@@ -373,9 +376,9 @@ const TEMEL = [
   // kuzu-pirzola 160 + lavas 60 + domates 80 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 390 g)
   { id: "pirzola-porsiyon", ad: "Kuzu pirzola porsiyon (lavaş, köz)", kat: "Fast Food & Dışarıda", k: 172, p: 12.1, c: 10.6, f: 9, l: 1, s: 220, arama: "pirzola tabak", por: [["1 porsiyon (4 pirzola)", 390], ["Yarım porsiyon", 195]] },
   // izgara-kofte 150 + pirinc-pilavi 100 + domates 60 + yesil-biber 40 + sogan 40 + maydanoz 10 g (toplam 400 g)
-  { id: "kofte-porsiyon", ad: "Izgara köfte porsiyon (pilav, köz)", kat: "Fast Food & Dışarıda", k: 149, p: 8.7, c: 12.5, f: 7, l: 0.9, s: 280, arama: "kasap köfte tabak", por: [["1 porsiyon (6 köfte)", 400], ["Yarım porsiyon", 200]] },
+  { id: "kofte-porsiyon", ad: "Izgara köfte porsiyon (pilav, köz)", kat: "Fast Food & Dışarıda", k: 149, p: 8.7, c: 12.5, f: 7, l: 0.9, s: 430, arama: "kasap köfte tabak", por: [["1 porsiyon (6 köfte)", 400], ["Yarım porsiyon", 200]] },
   // izgara-kofte 100 + lavas 90 + sogan 25 + maydanoz 5 + domates 30 g (toplam 250 g)
-  { id: "kofte-durum", ad: "Köfte dürüm", kat: "Fast Food & Dışarıda", k: 208, p: 11.6, c: 24.2, f: 7, l: 1.4, s: 400, arama: "ızgara köfte kasap köfte lavaş", por: [["1 dürüm", 250]] },
+  { id: "kofte-durum", ad: "Köfte dürüm", kat: "Fast Food & Dışarıda", k: 208, p: 11.6, c: 24.2, f: 7, l: 1.4, s: 560, arama: "ızgara köfte kasap köfte lavaş", por: [["1 dürüm", 250]] },
   // urfa-kebap 180 + lavas 90 + domates 30 + domates-salcasi 10 + yogurt-tam-yagli 100 + tereyagi 10 g (toplam 420 g)
   { id: "beyti-sarma", ad: "Beyti sarma (yoğurtlu, domates soslu)", kat: "Fast Food & Dışarıda", k: 221, p: 10.8, c: 14.5, f: 13.4, l: 0.7, s: 400, arama: "beyti kebap porsiyon", por: [["1 porsiyon", 420], ["Yarım porsiyon", 210]] },
   // patlican-kozlenmis 150 + yogurt-tam-yagli 100 + sarimsak 3 + kuzu-sis 120 + tereyagi 10 g (toplam 383 g)
@@ -407,8 +410,8 @@ const TEMEL = [
   { id: "lokum-fistikli", ad: "Lokum (fıstıklı)", kat: "Tatlılar", k: 390, p: 2.5, c: 82, f: 6, l: 0.8, s: 20, por: [["1 adet", 15]] },
   { id: "dondurma", ad: "Dondurma (sütlü/kaymaklı)", kat: "Tatlılar", k: 207, p: 3.5, c: 24, f: 11, l: 0.5, s: 80, por: [["1 top", 50], ["1 külah (2 top)", 120]] },
   { id: "dondurma-meyveli", ad: "Dondurma (meyveli sorbe)", kat: "Tatlılar", k: 120, p: 0.3, c: 30, f: 0.1, l: 0.5, s: 10, por: [["1 top", 50]] },
-  { id: "cikolata-sutlu", ad: "Çikolata (sütlü)", kat: "Tatlılar", k: 535, p: 7.6, c: 59.4, f: 29.7, l: 3.4, s: 80, por: [["1 kare", 6], ["1 küçük tablet", 30], ["1 tablet", 80]] },
-  { id: "cikolata-bitter", ad: "Çikolata (bitter %70)", kat: "Tatlılar", k: 600, p: 7.8, c: 46, f: 42.6, l: 11, s: 20, por: [["1 kare", 6], ["1 küçük tablet", 30], ["1 tablet", 80]] },
+  { id: "cikolata-sutlu", ad: "Çikolata (sütlü)", kat: "Tatlılar", k: 543, p: 8.2, c: 56.1, f: 32.2, l: 2.6, s: 160, por: [["1 kare", 6], ["1 küçük tablet", 30], ["1 tablet", 80]] },
+  { id: "cikolata-bitter", ad: "Çikolata (bitter %70)", kat: "Tatlılar", k: 585, p: 10.8, c: 42.1, f: 44, l: 12.1, s: 10, por: [["1 kare", 6], ["1 küçük tablet", 30], ["1 tablet", 80]] },
   { id: "kek", ad: "Kek (sade)", kat: "Kek & Kurabiye", k: 362, p: 7.1, c: 53.1, f: 14.1, l: 1.1, s: 300, por: [["1 dilim", 60]] },
   { id: "kurabiye", ad: "Kurabiye", kat: "Kek & Kurabiye", k: 480, p: 6, c: 62, f: 23.5, l: 1.5, s: 250, por: [["1 adet", 20], ["3 adet", 60]] },
   { id: "profiterol", ad: "Profiterol", kat: "Tatlılar", k: 272, p: 5.4, c: 24.7, f: 17, l: 1.1, s: 100, por: [["1 porsiyon", 150]] },
@@ -444,10 +447,10 @@ const TEMEL = [
   { id: "ayicek-yagi", ad: "Ayçiçek yağı", kat: "Yağ, Sos & Ek", k: 884, p: 0, c: 0, f: 100, l: 0, s: 0, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 13.5]] },
   { id: "tereyagi", ad: "Tereyağı", kat: "Yağ, Sos & Ek", k: 744, p: 0.6, c: 0.9, f: 82, l: 0, s: 0, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
   { id: "margarin", ad: "Margarin", kat: "Yağ, Sos & Ek", k: 531, p: 0.2, c: 0.5, f: 59, l: 0, s: 80, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
-  { id: "mayonez", ad: "Mayonez", kat: "Yağ, Sos & Ek", k: 680, p: 1, c: 0.6, f: 75, l: 0, s: 600, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
+  { id: "mayonez", ad: "Mayonez", kat: "Yağ, Sos & Ek", k: 602, p: 0.8, c: 3.1, f: 65, l: 0, s: 480, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 14]] },
   { id: "mayonez-light", ad: "Mayonez (light)", kat: "Yağ, Sos & Ek", k: 300, p: 0.9, c: 8, f: 29, l: 0, s: 700, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 15]] },
-  { id: "ketcap", ad: "Ketçap", kat: "Yağ, Sos & Ek", k: 101, p: 1, c: 23, f: 0.1, l: 0.3, s: 900, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 15]] },
-  { id: "hardal", ad: "Hardal", kat: "Yağ, Sos & Ek", k: 66, p: 4, c: 5.8, f: 3.3, l: 3.3, s: 1100, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 15]] },
+  { id: "ketcap", ad: "Ketçap", kat: "Yağ, Sos & Ek", k: 102, p: 1.2, c: 23.5, f: 0.2, l: 0.3, s: 640, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 15]] },
+  { id: "hardal", ad: "Hardal", kat: "Yağ, Sos & Ek", k: 91, p: 5, c: 7.5, f: 5.7, l: 3.3, s: 1520, por: [["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 15]] },
   { id: "soya-sosu", ad: "Soya sosu", kat: "Yağ, Sos & Ek", k: 53, p: 8, c: 4.9, f: 0.6, l: 0.8, s: 5500, por: [["1 tatlı kaşığı", 6], ["1 yemek kaşığı", 16]] },
   { id: "seker", ad: "Şeker (toz/küp)", kat: "Yağ, Sos & Ek", k: 387, p: 0, c: 100, f: 0, l: 0, s: 1, por: [["1 küp", 2.8], ["1 tatlı kaşığı", 5], ["1 yemek kaşığı", 12]] },
   { id: "tahin", ad: "Tahin", kat: "Yağ, Sos & Ek", k: 645, p: 20.5, c: 22.9, f: 54, l: 8.4, s: 120, por: [["1 tatlı kaşığı", 7], ["1 yemek kaşığı", 15]] },
@@ -471,7 +474,7 @@ const TEMEL = [
   // FDC 168936 "Wheat flour, white, all-purpose, enriched, bleached".
   { id: "bugday-unu", ad: "Buğday unu (beyaz)", kat: "Ekmek & Tahıl", k: 356, p: 10.8, c: 75.5, f: 1.7, l: 2.7, s: 0, por: [["1 yemek kaşığı", 10], ["1 su bardağı", 120]] },
   // FDC 169698 "Cornstarch".
-  { id: "misir-nisastasi", ad: "Mısır nişastası", kat: "Ekmek & Tahıl", k: 381, p: 0.3, c: 91.3, f: 0.1, l: 0.9, s: 9, por: [["1 yemek kaşığı", 8], ["1 su bardağı", 130]] },
+  { id: "misir-nisastasi", ad: "Mısır nişastası", kat: "Ekmek & Tahıl", k: 356, p: 0.3, c: 88, f: 0.4, l: 0, s: 4, por: [["1 yemek kaşığı", 8], ["1 su bardağı", 130]] },
   { id: "dana-kiyma-cig", ad: "Dana kıyma (çiğ, orta yağlı)", kat: "Et, Tavuk & Balık", k: 215, p: 18.6, c: 0, f: 15, l: 0, s: 66, por: [["250 g paket", 250], ["500 g paket", 500]] },
   { id: "dana-kusbasi-cig", ad: "Dana kuşbaşı (çiğ)", kat: "Et, Tavuk & Balık", k: 158, p: 21, c: 0, f: 8.2, l: 0, s: 62, por: [["250 g paket", 250], ["500 g paket", 500]] },
   { id: "tavuk-gogsu-cig", ad: "Tavuk göğsü (çiğ, derisiz)", kat: "Et, Tavuk & Balık", k: 120, p: 22.5, c: 0, f: 2.6, l: 0, s: 45, por: [["1 adet (yarım göğüs)", 170], ["500 g paket", 500]] },
@@ -489,13 +492,12 @@ const TEMEL = [
   // Koç paketi 1 (KOC_PAKETI §1) malzemeleri, USDA FoodData Central SR Legacy; değerler 6 Aralık 2026'da FDC API'sinden doğrulandı.
   // FDC 169393 "Grape leaves, canned": salamura yaprak; lif 9,9 g ve sodyum 2.850 mg kayıttan (yıkamak sodyumu bir miktar azaltır, hesap yıkanmamış değerle).
   { id: "asma-yapragi-salamura", ad: "Asma yaprağı (salamura, süzülmüş)", kat: "Sebze", k: 69, p: 4.27, c: 11.7, f: 1.97, l: 9.9, s: 2850, por: [["10 yaprak", 40], ["1 kavanoz (süzülmüş)", 300]] },
-  // FDC 172791 "Phyllo dough": yufkaya en yakın kayıt.
-  { id: "yufka", ad: "Yufka (taze)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["1 yufka", 120], ["Yarım yufka", 60]] },
-  // FDC 172791 "Phyllo dough": tel kadayıf (kataifi, "shredded phyllo") TürKomp'ta ve USDA SR'de ayrı kayıt olarak yok; aynı un-su
-  // hamurundan yapıldığı için en yakın kayıt. Markalı FDC ürünü (Athens Kataifi, etiket 55 g'da 120 kcal ≈ 218 kcal/100 g) daha
-  // nemli; kaloriyi düşük göstermemek için yüksek olan yufka değeri alındı. İlk porsiyon 500 g (~1.500 kcal): öğün önerisi
+  // Yufka: Türkiye'de satılan üç yufkanın etiketi (22 Aralık besin denetimi; önce ABD'nin "phyllo" kaydıydı).
+  { id: "yufka", ad: "Yufka (taze)", kat: "Ekmek & Tahıl", k: 280, p: 8.2, c: 55.3, f: 3.7, l: 3, s: 628, por: [["1 yufka", 120], ["Yarım yufka", 60]] },
+  // Tel kadayıf: Türkiye'de satılan kuru kadayıfın etiketi, taze kadayıfın nemine çevrildi (Çakmakçı ve Aydın 2001: kuru
+  // madde %74). Önce yufka kaydının (ABD phyllo) kopyasıydı: sodyumu 483 mg yazıyordu, hamurda tuz yok. İlk porsiyon 500 g (~1.500 kcal): öğün önerisi
   // (oneri.js, ilk porsiyon ≤ 750 kcal) çiğ hamuru akşam yemeği diye önermez.
-  { id: "tel-kadayif", ad: "Tel kadayıf (hamur, çiğ)", kat: "Ekmek & Tahıl", k: 299, p: 7.1, c: 52.6, f: 6, l: 1.9, s: 483, por: [["500 g paket", 500], ["250 g paket", 250]] },
+  { id: "tel-kadayif", ad: "Tel kadayıf (hamur, çiğ)", kat: "Ekmek & Tahıl", k: 294, p: 7.6, c: 66.1, f: 1.3, l: 1.9, s: 4, por: [["500 g paket", 500], ["250 g paket", 250]] },
   // FDC 169975 "Cabbage, raw".
   { id: "lahana-cig", ad: "Beyaz lahana (çiğ)", kat: "Sebze", k: 25, p: 1.28, c: 5.8, f: 0.1, l: 2.5, s: 18, por: [["1 yaprak", 30], ["1 orta lahana", 900]] },
   // FDC 168448 "Pumpkin, raw".
@@ -594,7 +596,7 @@ const EK1 = [
   { id: 'pastirmali-yumurta', ad: 'Pastırmalı yumurta', kat: 'Kahvaltılık', k: 200, p: 18, c: 1, f: 14, l: 0, s: 900, por: [['1 porsiyon', 150]] },
   { id: 'yumurtali-ekmek', ad: 'Yumurtalı ekmek (tavada)', kat: 'Kahvaltılık', k: 230, p: 8.5, c: 24, f: 11, l: 1.2, s: 380, por: [['1 dilim', 60], ['3 dilim', 180]], arama: 'french toast' },
   { id: 'pankek', ad: 'Pankek (sade)', kat: 'Kahvaltılık', k: 227, p: 6.4, c: 28, f: 9.7, l: 1, s: 440, por: [['1 adet', 40], ['3 adet', 120]], arama: 'pancake' },
-  { id: 'hellim-izgara', ad: 'Hellim peyniri (ızgara)', kat: 'Kahvaltılık', k: 320, p: 22, c: 2, f: 25, l: 0, s: 1100, por: [['1 dilim', 30], ['1 porsiyon', 80]], arama: 'halloumi' },
+  { id: 'hellim-izgara', ad: 'Hellim peyniri (ızgara)', kat: 'Kahvaltılık', k: 320, p: 22, c: 2, f: 25, l: 0, s: 1240, por: [['1 dilim', 30], ['1 porsiyon', 80]], arama: 'halloumi' },
   { id: 'cokelek', ad: 'Çökelek', kat: 'Kahvaltılık', k: 99, p: 19.7, c: 0.8, f: 1.8, l: 0, s: 625, por: [['1 yemek kaşığı', 20], ['1 porsiyon', 80]] },
   { id: 'ezine-peyniri', ad: 'Ezine peyniri', kat: 'Kahvaltılık', k: 311, p: 17.8, c: 1.4, f: 25.7, l: 0, s: 1200, por: [['1 dilim', 30], ['Kibrit kutusu kadar', 25], ['1 porsiyon', 60]], arama: 'beyaz peynir koyun keçi' },
   { id: 'orgu-peyniri', ad: 'Örgü peyniri', kat: 'Kahvaltılık', k: 340, p: 24.4, c: 0.8, f: 26.8, l: 0, s: 1080, por: [['1 porsiyon', 40]] },
@@ -609,9 +611,9 @@ const EK1 = [
   { id: 'smoothie-bowl', ad: 'Smoothie kasesi (muz, çilek, yoğurt)', kat: 'Kahvaltılık', k: 95, p: 3.2, c: 17, f: 1.8, l: 2.2, s: 30, sk: 11, por: [['1 kase', 300]], arama: 'smoothie bowl' },
   { id: 'kol-boregi', ad: 'Kol böreği (peynirli)', kat: 'Kahvaltılık', k: 300, p: 9, c: 27, f: 17, l: 1.2, s: 520, por: [['1 dilim', 120], ['Küçük dilim', 80]] },
   { id: 'pacanga-boregi', ad: 'Paçanga böreği', kat: 'Kahvaltılık', k: 320, p: 12, c: 24, f: 20, l: 1, s: 800, por: [['1 adet', 70], ['2 adet', 140]], arama: 'pastırmalı börek' },
-  { id: 'talas-boregi', ad: 'Talaş böreği', kat: 'Kahvaltılık', k: 330, p: 10, c: 26, f: 21, l: 1, s: 450, por: [['1 adet', 120]] },
-  { id: 'tahinli-corek', ad: 'Tahinli çörek', kat: 'Kahvaltılık', k: 420, p: 9, c: 52, f: 19.5, l: 3, s: 280, sk: 20, por: [['1 adet', 100], ['Yarım adet', 50]] },
-  { id: 'paskalya-coregi', ad: 'Paskalya çöreği', kat: 'Kahvaltılık', k: 360, p: 8, c: 55, f: 12, l: 1.5, s: 300, sk: 16, por: [['1 dilim', 60]], arama: 'çörek' },
+  { id: 'talas-boregi', ad: 'Talaş böreği', kat: 'Kahvaltılık', k: 446, p: 10.2, c: 34.7, f: 29.6, l: 1, s: 450, por: [['1 adet', 120]] },
+  { id: 'tahinli-corek', ad: 'Tahinli çörek', kat: 'Kahvaltılık', k: 478, p: 13.8, c: 46.1, f: 26.5, l: 3, s: 280, sk: 20, por: [['1 adet', 100], ['Yarım adet', 50]] },
+  { id: 'paskalya-coregi', ad: 'Paskalya çöreği', kat: 'Kahvaltılık', k: 399, p: 8.3, c: 56.3, f: 15.6, l: 1.5, s: 300, sk: 16, por: [['1 dilim', 60]], arama: 'çörek' },
   { id: 'kruvasan', ad: 'Kruvasan (sade, fırın)', kat: 'Kahvaltılık', k: 406, p: 8.2, c: 45.8, f: 21, l: 2.6, s: 470, sk: 11, por: [['1 adet', 60]], arama: 'croissant' },
   { id: 'kumru', ad: 'Kumru', kat: 'Fast Food & Dışarıda', k: 270, p: 12, c: 28, f: 12, l: 1.5, s: 750, por: [['1 adet', 230]], arama: 'izmir kumru sandviç' },
 
@@ -671,8 +673,8 @@ const EK1 = [
   { id: 'ekmek-kadayifi', ad: 'Ekmek kadayıfı (kaymaklı)', kat: 'Tatlılar', k: 340, p: 5, c: 50, f: 13.5, l: 0.5, s: 150, sk: 38, por: [['1 porsiyon', 150]] },
   { id: 'kalburabasti', ad: 'Kalburabastı', kat: 'Tatlılar', k: 380, p: 4.5, c: 52, f: 17, l: 1, s: 130, sk: 32, por: [['1 adet', 40]] },
   { id: 'burma-kadayif', ad: 'Burma kadayıf (fıstıklı)', kat: 'Tatlılar', k: 450, p: 8, c: 50, f: 24, l: 2, s: 150, sk: 30, por: [['1 dilim', 60], ['1 porsiyon', 120]] },
-  { id: 'fistikli-sarma', ad: 'Fıstıklı sarma (baklava)', kat: 'Tatlılar', k: 460, p: 8.5, c: 45, f: 27, l: 2.5, s: 200, sk: 28, por: [['1 adet', 40], ['1 porsiyon (3 adet)', 120]], arama: 'dürüm baklava' },
-  { id: 'sobiyet', ad: 'Şöbiyet', kat: 'Tatlılar', k: 440, p: 8, c: 46, f: 25, l: 2, s: 210, sk: 28, por: [['1 adet', 40], ['1 porsiyon (3 adet)', 120]], arama: 'baklava kaymaklı' },
+  { id: 'fistikli-sarma', ad: 'Fıstıklı sarma (baklava)', kat: 'Tatlılar', k: 389, p: 8.5, c: 49.8, f: 17.3, l: 2.5, s: 200, sk: 28, por: [['1 adet', 40], ['1 porsiyon (3 adet)', 120]], arama: 'dürüm baklava' },
+  { id: 'sobiyet', ad: 'Şöbiyet', kat: 'Tatlılar', k: 357, p: 6.2, c: 50.6, f: 14.4, l: 2, s: 210, sk: 28, por: [['1 adet', 40], ['1 porsiyon (3 adet)', 120]], arama: 'baklava kaymaklı' },
   { id: 'cevizli-baklava', ad: 'Baklava (cevizli)', kat: 'Tatlılar', k: 430, p: 6, c: 48, f: 24, l: 2, s: 240, sk: 30, por: [['1 adet (dilim)', 35], ['1 porsiyon (4 adet)', 140]] },
   { id: 'su-muhallebisi', ad: 'Su muhallebisi', kat: 'Tatlılar', k: 115, p: 3, c: 19, f: 3, l: 0, s: 45, sk: 14, por: [['1 kase', 150]] },
   { id: 'keskul', ad: 'Keşkül', kat: 'Tatlılar', k: 140, p: 4, c: 18.5, f: 5.8, l: 0.7, s: 50, sk: 15, por: [['1 kase', 150]] },
@@ -709,7 +711,7 @@ const EK1 = [
   { id: 'milkshake', ad: 'Milkshake (çikolatalı)', kat: 'İçecekler', k: 120, p: 3.2, c: 19, f: 3.5, l: 0.5, s: 90, sk: 17, por: [['1 orta bardak (350 ml)', 350], ['1 büyük bardak (500 ml)', 500]], arama: 'shake sütlü' },
 
   // ---------- İçecekler ----------
-  { id: 'muzlu-sut', ad: 'Muzlu süt (şekerli)', kat: 'Süt Ürünleri', k: 75, p: 3, c: 11.5, f: 1.9, l: 0, s: 45, sk: 11, por: [['1 kutu (200 ml)', 200], ['1 su bardağı', 200]] },
+  { id: 'muzlu-sut', ad: 'Muzlu süt (şekerli)', kat: 'Süt Ürünleri', k: 58, p: 2.8, c: 9, f: 1.2, l: 0, s: 40, sk: 9, por: [['1 kutu (200 ml)', 200], ['1 su bardağı', 200]] },
   { id: 'smoothie-muz', ad: 'Smoothie (muzlu, sütlü)', kat: 'İçecekler', k: 70, p: 2.6, c: 12.5, f: 1.4, l: 1, s: 35, sk: 10, por: [['1 bardak (300 ml)', 300]], arama: 'smoothie muz' },
   { id: 'smoothie-yesil', ad: 'Yeşil smoothie (ıspanak, elma, muz)', kat: 'İçecekler', k: 50, p: 1, c: 11.5, f: 0.3, l: 1.5, s: 15, sk: 8, por: [['1 bardak (300 ml)', 300]], arama: 'detoks smoothie' },
   { id: 'nar-suyu', ad: 'Nar suyu (taze)', kat: 'İçecekler', k: 54, p: 0.2, c: 13, f: 0.3, l: 0.1, s: 9, sk: 12.7, por: [['1 su bardağı', 200]] },
@@ -723,7 +725,7 @@ const EK1 = [
   { id: 'sporcu-icecegi', ad: 'Sporcu içeceği (izotonik)', kat: 'İçecekler', k: 24, p: 0, c: 6, f: 0, l: 0, s: 45, sk: 6, por: [['1 şişe (500 ml)', 500]], arama: 'izotonik powerade' },
   { id: 'enerji-icecegi-sekersiz', ad: 'Enerji içeceği (şekersiz)', kat: 'İçecekler', k: 3, p: 0, c: 0.5, f: 0, l: 0, s: 80, por: [['1 kutu', 250]], arama: 'energy zero' },
   { id: 'kefir-meyveli', ad: 'Meyveli kefir', kat: 'Süt Ürünleri', k: 66, p: 2.7, c: 9.4, f: 1.9, l: 0, s: 40, sk: 9.1, por: [['1 şişe (250 ml)', 250]], arama: 'kefir çilekli' },
-  { id: 'meyveli-yogurt', ad: 'Meyveli yoğurt', kat: 'Süt Ürünleri', k: 95, p: 3.5, c: 14, f: 2.6, l: 0.2, s: 45, sk: 13, por: [['1 kase (150 g)', 150]] },
+  { id: 'meyveli-yogurt', ad: 'Meyveli yoğurt', kat: 'Süt Ürünleri', k: 78, p: 3.3, c: 12.3, f: 1.8, l: 0.2, s: 40, sk: 9.8, por: [['1 kase (150 g)', 150]] },
 
   // ---------- Kuruyemiş & Atıştırmalık: sağlıklı ----------
   { id: 'kuru-dut', ad: 'Kuru dut', kat: 'Kuruyemiş & Atıştırmalık', k: 330, p: 11, c: 68, f: 1.5, l: 9, s: 30, sk: 60, por: [['1 avuç', 30]] },
@@ -781,7 +783,7 @@ const EK1 = [
   { id: 'kurabiye-hindistan', ad: 'Hindistan cevizli kurabiye (makaron)', kat: 'Kek & Kurabiye', k: 460, p: 4, c: 60, f: 24, l: 4.5, s: 80, sk: 50, por: [['1 adet', 15]], arama: 'coconut' },
   { id: 'kurabiye-marmelatli', ad: 'Marmelatlı kurabiye (linzer)', kat: 'Kek & Kurabiye', k: 450, p: 5, c: 63, f: 20, l: 1.5, s: 150, sk: 30, por: [['1 adet', 20]] },
   { id: 'gevrek-kurabiye', ad: 'Kandil simidi / susamlı gevrek', kat: 'Kek & Kurabiye', k: 440, p: 9, c: 60, f: 18, l: 3, s: 400, sk: 6, por: [['1 adet', 25]] },
-  { id: 'ay-coregi', ad: 'Ay çöreği', kat: 'Kek & Kurabiye', k: 410, p: 7, c: 55, f: 18, l: 2.5, s: 280, sk: 22, por: [['1 adet', 80]] },
+  { id: 'ay-coregi', ad: 'Ay çöreği', kat: 'Kek & Kurabiye', k: 344, p: 7.7, c: 46.5, f: 14.1, l: 2.5, s: 280, sk: 22, por: [['1 adet', 80]] },
   { id: 'cevizli-corek', ad: 'Cevizli tarçınlı çörek', kat: 'Kek & Kurabiye', k: 400, p: 7, c: 50, f: 19, l: 2, s: 300, sk: 20, por: [['1 adet', 80]] },
   { id: 'tarcinli-rulo', ad: 'Tarçınlı rulo (cinnamon roll)', kat: 'Kek & Kurabiye', k: 400, p: 6, c: 55, f: 17, l: 1.8, s: 330, sk: 25, por: [['1 adet', 90]], arama: 'tarçınlı çörek' },
   { id: 'donut', ad: 'Donut (şekerli kaplama)', kat: 'Kek & Kurabiye', k: 421, p: 5.7, c: 49, f: 23, l: 1.5, s: 340, sk: 22, por: [['1 adet', 60]], arama: 'tatlı halka' },

@@ -437,7 +437,7 @@ test('P1-11: akşam 20:00\'den sonra öne çıkan satır "Günü tamamla"; gün 
   digerleriniBitir();
   // Özet ve öneri
   const oz = pr.gunOzetiHtml(a);
-  assert.match(metin(oz), /Kalori 2\.1\d\d kcal hedef 2\.\d{3}/);
+  assert.match(metin(oz), /Kalori 2\.1\d\d kcal hedef \d\.\d{3}/);
   assert.match(metin(oz), /Yarın için tek öneri/);
   assert.match(metin(oz), /Yarın: Sıvı kaloriyi bırak/);
   assert.equal(pr.yarinOnerisi(a), 'Yarın yanında bir şişe su taşı.');

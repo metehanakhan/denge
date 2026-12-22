@@ -44,7 +44,8 @@ test('denetim: her ürünün doğrulama sınıfı var ve manifest denetim dosyas
 });
 
 // Etiketi iki kaynakta da böyle: karbonhidrata lif de yazılmış, toplam 100 g'ı biraz aşıyor
-const LIFLI_TOPLAM = new Set(['Adalılar Tanem Badem İçi', 'Reyondan Siyah Ayçekirdeği Kavrulmuş Tuzlu', 'Avşarlar Kelebek Ceviz İçi', 'Fropie Yer Fıstığı Ezmesi']);
+const LIFLI_TOPLAM = new Set(['Adalılar Tanem Badem İçi', 'Reyondan Siyah Ayçekirdeği Kavrulmuş Tuzlu', 'Avşarlar Kelebek Ceviz İçi', 'Fropie Yer Fıstığı Ezmesi',
+  'Migros Ekstra Makademya Fındığı', 'City Farm Nohut']);
 test('paketli: 100 g içinde olanaksız toplam yok; şeker karbonhidratı, doymuş yağ yağı aşmaz; enerji makrolarla tutar', () => {
   const kotu = [];
   for (const u of GORUNEN) {
@@ -104,7 +105,7 @@ test('alerjen ve beyan: vegan ürün süt, yumurta, balık içermez; glutensiz �
 
 test('gizlenen ürünler: yalnız değeri güvenilmez olanlar, katalogda yok', () => {
   const g = MANIFEST.filter((u) => u.gizle);
-  assert.deepEqual(g.map(anahtar).sort(), ['18921102', '3276550589938', '8080111', '8080229', '8080285'].map((x) => g.find((u) => anahtar(u).includes(x)) && anahtar(g.find((u) => anahtar(u).includes(x)))).sort());
+  assert.deepEqual(g.map(anahtar).sort(), ['18921102', '3276550589938', 'migros:08080111', 'migros:08080138', 'migros:08080147', 'migros:08080158', 'migros:08080163', 'migros:08080229', 'migros:08080284', 'migros:08080285']);
   const barkod = new Set(PAKETLI.map((x) => x.barkod).filter(Boolean));
   for (const u of g) if (u.barkod) assert.ok(!barkod.has(u.barkod), ad(u));
 });

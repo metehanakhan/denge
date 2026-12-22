@@ -2943,8 +2943,8 @@
    "karbonhidrat": 16.0,
    "seker": 15.0,
    "lif": 11.0,
-   "tuz": 5.0,
-   "sodyumMg": 2000,
+   "tuz": 0.05,
+   "sodyumMg": 20,
    "porsiyonG": 30,
    "paketG": 30,
    "gorsel": "img/urun/8684207695652.webp",
@@ -2987,7 +2987,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07190013/7190013_1-b924e9.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fellas-dort-tohumlu-kuruyemis-bar-30-g-p-6db5fd"
   },
   {
    "barkod": "8684207695010",
@@ -3111,15 +3113,15 @@
    "ad": "Hindistan Cevizli ve Kakaolu Yüksek Protein Bar",
    "kategori": "bar",
    "birim": "g",
-   "kcal": 353,
+   "kcal": 362,
    "protein": 33.0,
-   "yag": 6.1,
-   "doymusYag": 3.8,
+   "yag": 5.8,
+   "doymusYag": 1.7,
    "karbonhidrat": 38.0,
-   "seker": 22.0,
+   "seker": 24.6,
    "lif": 6.6,
-   "tuz": 0.21,
-   "sodyumMg": 83,
+   "tuz": 0.4,
+   "sodyumMg": 160,
    "porsiyonG": 45,
    "paketG": 45,
    "gorsel": "img/urun/8681185086090.webp",
@@ -3143,7 +3145,8 @@
    "grup": "Atıştırmalık",
    "icindekiler": "Süt proteinleri konsantresi, hurma, hurma suyu, kakao kitlesi %8,3 (kakao yağı, kakao tozu), peyniraltı suyu protein konsantresi (süt), kakao tozu %3,2, kakao yağı, Hindistan cevizi rendesi %2,2, bitkisel protein tozu (pirinç, bezelye), hindiba kökü lifi (inülin), doğal aroma verici %0,1.",
    "alerjenler": [
-    "süt"
+    "süt",
+    "sert kabuklu yemiş"
    ],
    "izEser": [
     "sert kabuklu yemiş",
@@ -3161,7 +3164,9 @@
    "mensei": "Turquía",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07199941/7199941_1-c92f1e.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fellas-kakao-hindistan-cevizli-yuksek-protein-bar-45-g-p-6ddcc5"
   },
   {
    "barkod": "8684802317386",
@@ -4825,7 +4830,8 @@
    ],
    "izEser": [
     "cashew and wheat gluten.",
-    "sert kabuklu yemiş"
+    "sert kabuklu yemiş",
+    "gluten"
    ],
    "katkilar": null,
    "nova": null,
@@ -4839,7 +4845,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07161032/7161032_1-0068f2.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tadim-bar-sportif-30-g-p-6d44c8"
   },
   {
    "barkod": "8690787541012",
@@ -5124,12 +5132,12 @@
    "kategori": "bar",
    "birim": "g",
    "kcal": 451,
-   "protein": 35.1,
+   "protein": 36.0,
    "yag": 21.1,
    "doymusYag": 8.1,
    "karbonhidrat": 33.3,
-   "seker": 3.9,
-   "lif": 1.4,
+   "seker": 3.8,
+   "lif": 1.5,
    "tuz": 0.19,
    "sodyumMg": 75,
    "porsiyonG": 57,
@@ -5147,15 +5155,23 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/ulker-go-ahead-high-protein-bar-findikli-57-g-p-6e0004",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "süt",
+    "yumurta",
+    "sert kabuklu yemiş"
+   ],
+   "izEser": [
+    "gluten",
+    "soya",
+    "yer fıstığı"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": null,
@@ -5168,7 +5184,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07208964/07208964_1-b8d51c.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-go-ahead-high-protein-bar-findikli-57-g-p-6e0004"
   },
   {
    "barkod": "8683508112059",
@@ -5579,7 +5597,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07209068/07209068_1-676ac2.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/zuber-dolu-dolu-meyve-bar-findik-ezmeli-30-g-p-6e006c"
   },
   {
    "barkod": "8681630428949",
@@ -6209,7 +6229,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07209891/07209891_1-94eb82.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/zuber-lokma-hindistan-cevizi-kapli-meyve-topu-96-g-p-6e03a3"
   },
   {
    "barkod": "8681630323015",
@@ -6217,13 +6239,13 @@
    "ad": "Lokma Kakao Çekirdekli Çifte Kavrulmuş Fındık Ezmeli",
    "kategori": "bar",
    "birim": "g",
-   "kcal": 363,
-   "protein": 6.9,
-   "yag": 13.0,
-   "doymusYag": 3.8,
-   "karbonhidrat": 46.0,
+   "kcal": 394.0,
+   "protein": 7.2,
+   "yag": 12.0,
+   "doymusYag": 4.4,
+   "karbonhidrat": 58.0,
    "seker": 43.0,
-   "lif": 15.0,
+   "lif": 14.0,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 35,
@@ -6241,7 +6263,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -6252,7 +6274,9 @@
     "Fındık",
     "sert kabuklu yemiş"
    ],
-   "izEser": null,
+   "izEser": [
+    "yer fıstığı"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "c",
@@ -6265,7 +6289,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07209912/07209912_1-2b7133.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/zuber-lokma-kakao-cekirdekli-cifte-kavrulmus-findik-ezmeli-96-g-p-6e03b8"
   },
   {
    "barkod": "8681630322018",
@@ -14407,9 +14433,9 @@
    "ad": "Çilekli Kefirix",
    "kategori": "kefir-ayran",
    "birim": "ml",
-   "kcal": 77,
+   "kcal": 79,
    "protein": 2.7,
-   "yag": 2.8,
+   "yag": 3,
    "doymusYag": 2.0,
    "karbonhidrat": 10.3,
    "seker": 3.1,
@@ -14458,7 +14484,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11550904/11550904-fc2ea9.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/altinkilic-cilekli-kefirix-250-ml-p-b040b8"
   },
   {
    "barkod": "8692886417113",
@@ -14731,9 +14759,9 @@
    "ad": "Kefirix Orman Meyveli",
    "kategori": "kefir-ayran",
    "birim": "ml",
-   "kcal": 76,
+   "kcal": 78,
    "protein": 2.7,
-   "yag": 2.8,
+   "yag": 3,
    "doymusYag": 2.0,
    "karbonhidrat": 10.0,
    "seker": 3.9,
@@ -14778,7 +14806,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11550907/11550907-3f13b2.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/altinkilic-kefirix-orman-meyveli-250-ml-p-b040bb"
   },
   {
    "barkod": "8692886311015",
@@ -15453,7 +15483,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11559401/11559401_1-7d64b2.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-yesil-cay-elma-kefir-290-ml-p-b061e9"
   },
   {
    "barkod": "8697940410994",
@@ -15833,7 +15865,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11550049/11550049-ced469.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/icim-kefir-aronya-karadut-250-ml-p-b03d61"
   },
   {
    "barkod": null,
@@ -18196,7 +18230,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10409129/10409129-09a769.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/sek-quark-incir-ceviz-140-g-p-9ed4a9"
   },
   {
    "barkod": "8692095344392",
@@ -18204,12 +18240,12 @@
    "ad": "Quark Sade",
    "kategori": "quark",
    "birim": "g",
-   "kcal": 97,
-   "protein": 8.5,
-   "yag": 5.0,
-   "doymusYag": 3.5,
-   "karbonhidrat": 4.5,
-   "seker": 4.5,
+   "kcal": 100,
+   "protein": 7.5,
+   "yag": 4.4,
+   "doymusYag": 3.1,
+   "karbonhidrat": 7.5,
+   "seker": 7.5,
    "lif": null,
    "tuz": 0.1,
    "sodyumMg": 39,
@@ -18249,7 +18285,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10409125/10409125-572d57.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/sek-quark-sade-140-g-p-9ed4a5"
   },
   {
    "barkod": "8692095344354",
@@ -19145,7 +19183,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11562101/11562101-76a98a.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-cikolatali-puding-65-g-p-b06c75"
   },
   {
    "barkod": "8691316525022",
@@ -19203,7 +19243,8 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11562011/11562011-e44670.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "İki kaynak farklı değer yazıyor"
   },
   {
    "barkod": "8691316522007",
@@ -19316,7 +19357,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11562102/11562102-ad285f.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-muzlu-puding-65-g-p-b06c76"
   },
   {
    "barkod": "8691316522038",
@@ -21319,7 +21362,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12509629/12509629_1-54c9b2.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/activia-dogal-probiyotik-orman-meyveli-yogurt-4-x-100-g-p-bee1bd"
   },
   {
    "barkod": "8696368202457",
@@ -21388,7 +21433,7 @@
    "doymusYag": 1.8,
    "karbonhidrat": 15.0,
    "seker": 6.3,
-   "lif": 0.0,
+   "lif": 2,
    "tuz": 0.04,
    "sodyumMg": 16,
    "porsiyonG": 183,
@@ -21406,7 +21451,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "paket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -21436,7 +21481,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12501244/12501244_1-061315.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/activia-mix-go-cilekli-ciyali-yulafli-granola-yogurt-183-g-p-bec0fc"
   },
   {
    "barkod": "8696368943800",
@@ -22845,7 +22892,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12509882/12509882_1-a34199.png",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-bidon-yogurt-2-kg-p-bee2ba"
   },
   {
    "barkod": "8691316521826",
@@ -22939,7 +22988,9 @@
    "gorselSayfa": "https://www.migros.com.tr/eker-cirpilmis-yogurt-850-g-p-bec0e5",
    "grup": "Süt ürünleri",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -22953,7 +23004,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12501221/12501221_1-4443af.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-cirpilmis-yogurt-850-g-p-bec0e5"
   },
   {
    "barkod": "8691316521468",
@@ -23008,7 +23061,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12505659/12505659_1-c579fd.png",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-efsane-yogurt-350-g-p-bed23b"
   },
   {
    "barkod": "8691316523288",
@@ -23360,7 +23415,7 @@
    "kategori": "yogurt",
    "birim": "g",
    "kcal": 95,
-   "protein": 8.0,
+   "protein": 5.6,
    "yag": 5.8,
    "doymusYag": 3.8,
    "karbonhidrat": 5.0,
@@ -23406,7 +23461,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12509378/12509378_1-91f118.png",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eker-suzme-yogurt-500-g-p-bee0c2"
   },
   {
    "barkod": "8691316520287",
@@ -24110,7 +24167,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12500113/12500113-a35262.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/icim-icimino-biskuvili-buyume-kupu-6x40-g-p-bebc91"
   },
   {
    "barkod": "8692971020532",
@@ -24442,7 +24501,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12502031/12502031-87fb8f.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/icim-rahat-laktozsuz-yogurt-750g-p-bec40f"
   },
   {
    "barkod": "8681324004039",
@@ -26368,12 +26429,12 @@
    "kcal": 50,
    "protein": 4.0,
    "yag": 1.5,
-   "doymusYag": 1.0,
+   "doymusYag": 1.2,
    "karbonhidrat": 5.0,
    "seker": 5.0,
    "lif": null,
-   "tuz": 0.1,
-   "sodyumMg": 40,
+   "tuz": 0.0,
+   "sodyumMg": 0,
    "porsiyonG": 150,
    "paketG": 5000,
    "gorsel": "img/urun/8684000453886.webp",
@@ -26413,7 +26474,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12501176/12501176_1-a4228c.jpeg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/yorsan-yarim-yagli-homojenize-yogurt-500-g-p-bec0b8"
   },
   {
    "barkod": "8690931011934",
@@ -26890,7 +26953,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12500192/12500192_1-157b37.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/activia-yaban-mersinli-probiyotik-yogurt-4-x-100-g-p-bebce0"
   },
   {
    "barkod": null,
@@ -27190,8 +27255,14 @@
    "gorselSayfa": "https://www.migros.com.tr/danone-meyveli-cilekli-yogurt-400-g-p-bec5e5",
    "grup": "Süt ürünleri",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "süt"
+   ],
+   "izEser": [
+    "gluten",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "c",
@@ -27204,7 +27275,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/12502501/12502501_1-9d6966.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/danone-meyveli-cilekli-yogurt-400-g-p-bec5e5"
   },
   {
    "barkod": null,
@@ -29506,8 +29579,8 @@
    "karbonhidrat": 30.0,
    "seker": 24.0,
    "lif": 0.9,
-   "tuz": 0.38,
-   "sodyumMg": 150,
+   "tuz": 0.15,
+   "sodyumMg": 60,
    "porsiyonG": 43,
    "paketG": 60,
    "gorsel": "img/urun/8690637899225.webp",
@@ -29531,7 +29604,13 @@
    "grup": "Dondurma ve tatlı",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "gluten",
+    "yumurta",
+    "soya",
+    "sert kabuklu yemiş",
+    "susam"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -29544,7 +29623,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11578939/11578939-9f6636.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/algida-conboo-kakao-vanilya-60-ml-p-b0ae3b"
   },
   {
    "barkod": "8690637820052",
@@ -29755,7 +29836,11 @@
    "alerjenler": [
     "hazelnut puree",
     "sert kabuklu yemiş",
-    "süt"
+    "süt",
+    "gluten",
+    "yumurta",
+    "soya",
+    "susam"
    ],
    "izEser": [
     "gluten",
@@ -29787,7 +29872,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11570064/11570064_1-6b0a48.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/algida-frigola-60-ml-p-b08b90"
   },
   {
    "barkod": null,
@@ -31224,7 +31311,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11578276/11578276_1-88533d.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/cornetto-classico-cikolata-125-ml-p-b0aba4"
   },
   {
    "barkod": "8690637684388",
@@ -31372,7 +31461,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11578985/11578985_1-71ba1a.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/cornetto-disc-milka-130-ml-p-b0ae69"
   },
   {
    "barkod": "8690637784668",
@@ -31449,7 +31540,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11578988/11578988_1-146de5.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/cornetto-disc-oreo-130-ml-p-b0ae6c"
   },
   {
    "barkod": "8690637818370",
@@ -32301,10 +32394,10 @@
    "ad": "Double Çikolata",
    "kategori": "dondurma",
    "birim": "ml",
-   "kcal": 338,
-   "protein": 4.2,
-   "yag": 23.0,
-   "doymusYag": 16.0,
+   "kcal": 345,
+   "protein": 4.4,
+   "yag": 21,
+   "doymusYag": 15,
    "karbonhidrat": 33.0,
    "seker": 30.0,
    "lif": 2.2,
@@ -32332,8 +32425,16 @@
    "gorselSayfa": "https://www.migros.com.tr/magnum-double-cikolata-95-ml-p-b0a222",
    "grup": "Dondurma ve tatlı",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "süt"
+   ],
+   "izEser": [
+    "gluten",
+    "yumurta",
+    "soya",
+    "sert kabuklu yemiş",
+    "susam"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -32346,7 +32447,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11575842/11575842_1-d7d55e.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/magnum-double-cikolata-95-ml-p-b0a222"
   },
   {
    "barkod": "8690637788505",
@@ -32428,15 +32531,15 @@
    "ad": "Double Karadut & Böğürtlen",
    "kategori": "dondurma",
    "birim": "ml",
-   "kcal": 343,
-   "protein": 3.2,
-   "yag": 21.0,
-   "doymusYag": 15.0,
-   "karbonhidrat": 34.0,
-   "seker": 31.0,
+   "kcal": 327.0,
+   "protein": 2.9,
+   "yag": 19.0,
+   "doymusYag": 14.0,
+   "karbonhidrat": 35.0,
+   "seker": 30.0,
    "lif": 1.4,
-   "tuz": 0.13,
-   "sodyumMg": 51,
+   "tuz": 0.1,
+   "sodyumMg": 40,
    "porsiyonG": 81,
    "paketG": 95,
    "gorsel": "img/urun/8690637860393.webp",
@@ -32460,7 +32563,13 @@
    "grup": "Dondurma ve tatlı",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "gluten",
+    "yumurta",
+    "soya",
+    "sert kabuklu yemiş",
+    "susam"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -32473,7 +32582,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/11578203/11578203_1-b4dc87.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/magnum-double-karadut-bogurtlen-95-ml-p-b0ab5b"
   },
   {
    "barkod": "8683130095652",
@@ -40791,7 +40902,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07164309/07164309-948359.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-gold-cikolatali-gofret-29-g-p-6d5195"
   },
   {
    "barkod": "8690526085203",
@@ -40890,7 +41003,8 @@
    "izEser": [
     "sert kabuklu yemiş",
     "soya",
-    "susam"
+    "susam",
+    "yer fıstığı"
    ],
    "katkilar": [
     "E450",
@@ -40909,7 +41023,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05099137/hosbes-bitter-cikolata-kremali-142g-ccb6b5.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-hosbes-bitter-cikolata-kremali-gofret-142-g-p-4dce81"
   },
   {
    "barkod": "8690526095264",
@@ -42050,12 +42166,12 @@
    "kategori": "gofret",
    "birim": "g",
    "kcal": 540,
-   "protein": 8.7,
-   "yag": 35.0,
-   "doymusYag": 18.0,
-   "karbonhidrat": 44.0,
-   "seker": 39.0,
-   "lif": 8.4,
+   "protein": 8.8,
+   "yag": 37,
+   "doymusYag": 19,
+   "karbonhidrat": 40,
+   "seker": 36,
+   "lif": 8.7,
    "tuz": 0.02,
    "sodyumMg": 8,
    "porsiyonG": 35,
@@ -42073,7 +42189,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -42084,7 +42200,9 @@
     "sert kabuklu yemiş",
     "süt"
    ],
-   "izEser": null,
+   "izEser": [
+    "gluten"
+   ],
    "katkilar": null,
    "nova": 3,
    "nutriscore": "e",
@@ -42097,7 +42215,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07034565/07034565_1-85719d.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/nestle-damak-gece-antep-fistikli-bitter-cikolata-60-g-p-6b56c5"
   },
   {
    "barkod": "8690632764474",
@@ -42140,7 +42260,10 @@
     "gluten",
     "süt"
    ],
-   "izEser": null,
+   "izEser": [
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -42153,7 +42276,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07160317/07160317_1-cc6e50.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/nestle-kitkat-chunky-bitter-38-g-p-6d41fd"
   },
   {
    "barkod": "8690632049168",
@@ -43895,8 +44020,15 @@
    "gorselSayfa": "https://www.migros.com.tr/ulker-dido-trio-beyaz-sutlu-bitter-cikolatali-gofret-365-g-p-6d417a",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "süt",
+    "soya"
+   ],
+   "izEser": [
+    "yumurta",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -43909,7 +44041,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07160186/07160186-a7df42.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-dido-trio-beyaz-sutlu-bitter-cikolatali-gofret-365-g-p-6d417a"
   },
   {
    "barkod": "8690504020639",
@@ -48735,7 +48869,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07017703/07017703-f7d894.png",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-dankek-mozaik-baton-kek-200-g-p-6b14e7"
   },
   {
    "barkod": "8690504079323",
@@ -48774,8 +48910,16 @@
    "gorselSayfa": "https://www.migros.com.tr/ulker-dankek-poti-meyveli-35-g-p-4dc49c",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "gluten",
+    "süt",
+    "yumurta",
+    "soya"
+   ],
+   "izEser": [
+    "sert kabuklu yemiş",
+    "susam"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -48788,7 +48932,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05096604/05096604-20c758.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-dankek-poti-meyveli-35-g-p-4dc49c"
   },
   {
    "barkod": "8690504065630",
@@ -50288,7 +50434,9 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/5096422/5096422-fae492.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-popkek-muzlu-kek-60-g-p-4dc3e6"
   },
   {
    "barkod": "8690526563053",
@@ -50537,7 +50685,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07010308/07010308-b46bb0.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-pronot-kakaolu-glutensiz-kek-144-g-p-6af804"
   },
   {
    "barkod": "8690526076843",
@@ -50854,7 +51004,10 @@
     "sülfit",
     "yumurta"
    ],
-   "izEser": null,
+   "izEser": [
+    "süt",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": [
     "E160c",
     "E202",
@@ -50884,7 +51037,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/5096402/5096402-30f4cd.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-topkek-meyveli-kek-40-g-p-4dc3d2"
   },
   {
    "barkod": "8690526012834",
@@ -51009,7 +51164,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/5096403/5096403-5ec615.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-topkek-portakalli-kek-40-g-p-4dc3d3"
   },
   {
    "barkod": "8690526164267",
@@ -51018,14 +51175,14 @@
    "kategori": "kek",
    "birim": "g",
    "kcal": 496,
-   "protein": 6.1,
-   "yag": 26.0,
-   "doymusYag": 9.0,
-   "karbonhidrat": 57.0,
-   "seker": 34.0,
-   "lif": 6.2,
-   "tuz": 0.44,
-   "sodyumMg": 177,
+   "protein": 6.4,
+   "yag": 27.0,
+   "doymusYag": 10.0,
+   "karbonhidrat": 60.0,
+   "seker": 40.0,
+   "lif": 4.1,
+   "tuz": 0.32,
+   "sodyumMg": 128,
    "porsiyonG": 45,
    "paketG": 45,
    "gorsel": "img/urun/8690526164267.webp",
@@ -51041,7 +51198,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -51049,9 +51206,15 @@
    "grup": "Atıştırmalık",
    "icindekiler": "TETT 26/06/2026 L360 02-48 2 KREMALI TURTA-İçindekiler: Buğday Unu (Gluten), Bitkisel Yağlar (Palmy Kanola, Şeker, Yumurta, Buğday Nişastası (Gluten), Invert Şeker Şurubu, Kabartıcılar Sedum st Profosfat, Sodyum Hidrojen Karbonat), Tereyağı (Süt Ürünü), Tuz, Arpa Malti Ekstrakt (Gluten) Ama Vericiler, Asitlik Düzenleyici (Sitrik Asit), Emülgatör (Ayçiçek Lesitini), Kakaolu Krema 42 (Seker Biel Yağlar (Palm, Ayçiçek, Pamuk, Kanola), Susam Ezmesi, Yağı Azaltılmış Kakao Tzu 6 Pl Lifi (Gluten), Fındık Püresi, Laktoz Monohidrat (Süt Ürünü), Keçiboynuzu Unu, Emulgat Ayselesitini), Aroma Vericiler, Tuz]. Eser miktarda Ceviz ve Soya Ürünü cerebili Tavsiye Edilen Tüketim Tarihi (TETT) ve Parti No'su paketin üzerindedir. Doğrudan güneş işığına maruz bakmayınız. Serin ve Rutubetsiz yerde muhafaza ediniz. Ürünlerimizin Hiçbir Çeşidine Alkol, Domuz Uretici Firma: Eti Gida Sanayi ve Ticaret A.Ş Bozüyük Fabrikası 4 Eylül Mahallesi Osman Rusçuk Caddesi Tage Trevleri Katılmamıştır. No:20 Bozüyük-Bilecik Türkiye",
    "alerjenler": [
-    "gluten"
+    "gluten",
+    "süt",
+    "yumurta",
+    "sert kabuklu yemiş",
+    "susam"
    ],
-   "izEser": null,
+   "izEser": [
+    "soya"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -51064,7 +51227,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07012390/07012390_1-aa0216.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-tutku-tart-45-g-p-6b0026"
   },
   {
    "barkod": "8691837004266",
@@ -56287,7 +56452,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/7017799/7017799-4e443c.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-benimo-lokmalik-cikolatali-biskuvi-80-g-p-6b1547"
   },
   {
    "barkod": "8690526051314",
@@ -56296,14 +56463,14 @@
    "kategori": "biskuvi",
    "birim": "g",
    "kcal": 446,
-   "protein": 6.4,
-   "yag": 15.0,
-   "doymusYag": 7.8,
-   "karbonhidrat": 70.0,
-   "seker": 27.0,
-   "lif": 4.0,
-   "tuz": 0.6,
-   "sodyumMg": 240,
+   "protein": 7.4,
+   "yag": 16,
+   "doymusYag": 8.5,
+   "karbonhidrat": 68,
+   "seker": 23,
+   "lif": 4.2,
+   "tuz": 0.53,
+   "sodyumMg": 212,
    "porsiyonG": 42,
    "paketG": 42,
    "gorsel": "img/urun/8690526051314.webp",
@@ -56319,7 +56486,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "paket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -56347,7 +56514,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07012717/07012717_1-4118e9.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-bumbo-portakal-aromali-kakaolu-biskuvi-110-g-p-6b016d"
   },
   {
    "barkod": "8690526602943",
@@ -56684,7 +56853,9 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07010178/eti-burcak-kurabi-kakaolu-198-gr-377beb.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-burcak-kurabi-kakaolu-198-g-p-6af782"
   },
   {
    "barkod": "8690526001531",
@@ -57480,15 +57651,15 @@
    "ad": "Form Bitter Çikolata Kaplı Lifli Bisküvi",
    "kategori": "biskuvi",
    "birim": "g",
-   "kcal": 441,
-   "protein": 6.9,
-   "yag": 16.0,
-   "doymusYag": 9.1,
-   "karbonhidrat": 62.0,
-   "seker": 14.0,
-   "lif": 8.2,
-   "tuz": 0.4,
-   "sodyumMg": 160,
+   "kcal": 452.0,
+   "protein": 7.1,
+   "yag": 17.0,
+   "doymusYag": 9.5,
+   "karbonhidrat": 65.0,
+   "seker": 17.0,
+   "lif": 6.3,
+   "tuz": 0.6,
+   "sodyumMg": 240,
    "porsiyonG": 50,
    "paketG": 50,
    "gorsel": "img/urun/8690526093543.webp",
@@ -57504,15 +57675,22 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/eti-form-bitter-cikolata-kapli-lifli-biskuvi-50-g-p-6afa8c",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "gluten",
+    "süt"
+   ],
+   "izEser": [
+    "yumurta",
+    "soya",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "d",
@@ -57525,7 +57703,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/7010956/7010956-1ae062.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-form-bitter-cikolata-kapli-lifli-biskuvi-50-g-p-6afa8c"
   },
   {
    "barkod": "8690526064741",
@@ -57584,7 +57764,9 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/5099132/5099132-56a0bd.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-form-cok-tahilli-bugday-patlagi-41-g-p-4dce7c"
   },
   {
    "barkod": "8690526011929",
@@ -57886,7 +58068,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07017117/7017117_1-6fba52.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-form-tam-cavdarli-eksi-mayali-kepekli-biskuvi-45-g-p-6b129d"
   },
   {
    "barkod": "8690526061092",
@@ -62276,7 +62460,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07011055/7011055_1-9def34.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-bebe-biskuvisi-400-g-p-6afaef"
   },
   {
    "barkod": "8690504013808",
@@ -66359,8 +66545,12 @@
    "gorselSayfa": "https://www.migros.com.tr/eti-form-limon-lifli-kepekli-biskuvi-50-g-p-6afa82",
    "grup": "Atıştırmalık",
    "icindekiler": "FORM LIMON LIFLI KEPEKLI BISKUVI-Şeker ve Tatlandırıcı içerir - İçindekiler: Buğday Unu, Bitkisel Yağ (Palm, Ayçiçek, Pamuk, Kanalal Şeker Tatlandırıcı (Sorbitol), Oligofruktoz %6,6, Kepek %5, Polidekstroz, Glukoz-Fruktoz Şurubu, Limon Lifi %0,6, Kabarticılar (Amonyum Hidrojen Karbonat, Sodyum Hidrojen Karbonat), Doğal Portakal Aroma Vericisi. Gluten içerir. Eser miktarda Susam, Süt ürünü ve Yumurta içerebilir. Enerjisi en az % 30 azaltılmıştır. Tavsiye Edilen Tüketim Tarihi (TETT) ve Parti No'su paketin ön yüzündedir. Doğrudan güneş ışığına maruz bırakmayınız. Serin ve Rutubetsiz yerde muhafaza ediniz. Mamullerimizin Hiçbir Çeşidinde Alkol, Domuz Yağı ve Katkıları Yoktur. Üretici Firma: Eti Gida Sanayi ve Ticaret A.Ş. Eskişehir / Türkiye. (BSK) Organize Sanayi Bölgesi Orhan Erden Bulvarı No:3, Işletme Kayıt No: TR-26-K-000045, (KRK) Organize Sanayi Bölgesi Mümtaz Zeytinoğlu Bulvarı No:3, İşletme Kayıt No: TR-26-K-000058 Dretim tesisi, bisküvi fabrikası için (BSK), kraker fabrikası için (KRK) olarak paketin üzerinde belirtilmiştir.",
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "gluten"
+   ],
+   "izEser": [
+    "süt"
+   ],
    "katkilar": [
     "E420"
    ],
@@ -66377,7 +66567,8 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/7010946/7010946-8098d1.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "İki kaynak farklı değer yazıyor"
   },
   {
    "barkod": null,
@@ -71771,7 +71962,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07010798/7010798_1-61af4d.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-crax-patlayan-lezzet-chili-lime-cubuk-kraker-50-g-p-6af9ee"
   },
   {
    "barkod": "8690533034010",
@@ -71852,7 +72045,7 @@
    "doymusYag": 7.3,
    "karbonhidrat": 61.0,
    "seker": 6.3,
-   "lif": 0.1,
+   "lif": 4.9,
    "tuz": 1.8,
    "sodyumMg": 720,
    "porsiyonG": 110,
@@ -71870,7 +72063,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -71903,7 +72096,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07017152/07017152-22cac9.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-susamli-cubuk-kraker-120-g-p-6b12c0"
   },
   {
    "barkod": "8690526094045",
@@ -76219,15 +76414,15 @@
    "ad": "Canga Antep Fıstıklı",
    "kategori": "cikolata",
    "birim": "g",
-   "kcal": 530,
-   "protein": 11.0,
-   "yag": 32.0,
+   "kcal": 515.0,
+   "protein": 8.2,
+   "yag": 30.0,
    "doymusYag": 15.0,
-   "karbonhidrat": 48.0,
-   "seker": 38.0,
-   "lif": 4.0,
-   "tuz": 0.28,
-   "sodyumMg": 112,
+   "karbonhidrat": 52.0,
+   "seker": 43.0,
+   "lif": 4.3,
+   "tuz": 0.45,
+   "sodyumMg": 180,
    "porsiyonG": 45,
    "paketG": 40,
    "gorsel": "img/urun/8690526671284.webp",
@@ -76243,15 +76438,24 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/eti-canga-antep-fistikli-40-g-p-6b4b4f",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "süt",
+    "yumurta",
+    "sert kabuklu yemiş"
+   ],
+   "izEser": [
+    "gluten",
+    "soya",
+    "yer fıstığı",
+    "susam"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -76264,7 +76468,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07031631/07031631_1-9d54da.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-canga-antep-fistikli-40-g-p-6b4b4f"
   },
   {
    "barkod": "8690526940649",
@@ -76311,7 +76517,8 @@
    "izEser": [
     "sert kabuklu yemiş",
     "soya",
-    "susam"
+    "susam",
+    "yer fıstığı"
    ],
    "katkilar": [
     "E322i",
@@ -76333,7 +76540,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07030835/7030835_1-2aca7c.jpeg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-canga-cookie-45-g-p-6b4833"
   },
   {
    "barkod": null,
@@ -78293,7 +78502,13 @@
    "alerjenler": [
     "süt"
    ],
-   "izEser": null,
+   "izEser": [
+    "gluten",
+    "yumurta",
+    "soya",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": [
     "E322i"
    ],
@@ -78308,7 +78523,9 @@
    "mensei": "Turkey",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07031393/07031393_1-f2b7df.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/kahve-dunyasi-tambol-bol-sutlu-cikolata-77-g-p-6b4a61"
   },
   {
    "barkod": "8699270023790",
@@ -78370,14 +78587,14 @@
    "kategori": "cikolata",
    "birim": "g",
    "kcal": 588,
-   "protein": 11.2,
-   "yag": 42.6,
-   "doymusYag": 15.0,
-   "karbonhidrat": 39.4,
-   "seker": 35.9,
+   "protein": 10.9,
+   "yag": 41.1,
+   "doymusYag": 16.2,
+   "karbonhidrat": 40.9,
+   "seker": 38.2,
    "lif": 3.8,
-   "tuz": 0.53,
-   "sodyumMg": 212,
+   "tuz": 0.33,
+   "sodyumMg": 132,
    "porsiyonG": 77,
    "paketG": 77,
    "gorsel": "img/urun/8699270017874.webp",
@@ -78414,7 +78631,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07050278/7050278_1-b27f20.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/kahve-dunyasi-tambol-findikli-sutlu-cikolata-77-g-p-6b9426"
   },
   {
    "barkod": "8699270023646",
@@ -79589,7 +79808,10 @@
    "grup": "Atıştırmalık",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "gluten",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "e",
@@ -79602,7 +79824,9 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/7034532/7034532-09a120.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/nestle-antep-fistikli-bitter-kare-cikolata-60-g-p-6b56a4"
   },
   {
    "barkod": "8690632769059",
@@ -80157,15 +80381,15 @@
    "ad": "Ülker Piko Pirinç Patlaklı",
    "kategori": "cikolata",
    "birim": "g",
-   "kcal": 467,
-   "protein": 5.1,
+   "kcal": 482,
+   "protein": 6.9,
    "yag": 21.0,
    "doymusYag": 9.7,
-   "karbonhidrat": 65.0,
-   "seker": 42.0,
+   "karbonhidrat": 66,
+   "seker": 47,
    "lif": 1.5,
-   "tuz": 0.0,
-   "sodyumMg": 0,
+   "tuz": 0.4,
+   "sodyumMg": 160,
    "porsiyonG": 18,
    "paketG": 18,
    "gorsel": "img/urun/8690504114925.webp",
@@ -80215,7 +80439,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07037024/07037024-b653ef.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-piko-pirinc-patlakli-18-g-p-6b6060"
   },
   {
    "barkod": "8690565022108",
@@ -82715,7 +82941,10 @@
    "alerjenler": [
     "soya",
     "süt",
-    "yer fıstığı"
+    "yer fıstığı",
+    "gluten",
+    "yumurta",
+    "sert kabuklu yemiş"
    ],
    "izEser": [
     "gluten",
@@ -82735,7 +82964,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07163020/07163020-74f24f.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-napoliten-33-g-p-6d4c8c"
   },
   {
    "barkod": "8690766157777",
@@ -97050,7 +97281,12 @@
    "grup": "Atıştırmalık",
    "icindekiler": "Patates, Bitkisel yağ (palm olein yağı), tuz.",
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "gluten",
+    "süt",
+    "soya",
+    "yer fıstığı"
+   ],
    "katkilar": null,
    "nova": 3,
    "nutriscore": "e",
@@ -97063,7 +97299,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05080176/05080176_1-5b4789.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/cipso-tirtikli-deniz-tuzlu-sade-patates-cipsi-125-g-p-4d8470"
   },
   {
    "barkod": "8681506023902",
@@ -98570,7 +98808,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07012495/07012495_1-e72dfd.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/glutensiz-fabrika-kinoa-ve-chia-karabugday-patlagi-24-g-p-6b008f"
   },
   {
    "barkod": "8685080680063",
@@ -99391,12 +99631,12 @@
    "kategori": "cips",
    "birim": "g",
    "kcal": 551,
-   "protein": 6.6,
-   "yag": 35.0,
-   "doymusYag": 4.8,
+   "protein": 5.9,
+   "yag": 34.5,
+   "doymusYag": 5.0,
    "karbonhidrat": 51.0,
-   "seker": 0.7,
-   "lif": 4.5,
+   "seker": 0.5,
+   "lif": 3.9,
    "tuz": 1.4,
    "sodyumMg": 560,
    "porsiyonG": 25,
@@ -99414,7 +99654,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -99435,7 +99675,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05082036/5082036_1-ae9664.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/lays-klasik-mega-boy-193-g-p-4d8bb4"
   },
   {
    "barkod": "2000000043484",
@@ -102241,7 +102483,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05089553/5089553_1-0a8e9b.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/vegeats-firinlanmis-barbeku-aromali-nohut-cipsi-50-g-p-4da911"
   },
   {
    "barkod": "8681982003320",
@@ -102588,14 +102832,14 @@
    "kategori": "cips",
    "birim": "g",
    "kcal": 459,
-   "protein": 16.0,
+   "protein": 15,
    "yag": 20.0,
    "doymusYag": 3.2,
-   "karbonhidrat": 49.0,
-   "seker": 6.9,
-   "lif": 7.8,
-   "tuz": 2.1,
-   "sodyumMg": 840,
+   "karbonhidrat": 53,
+   "seker": 7.1,
+   "lif": 6.7,
+   "tuz": 2.39,
+   "sodyumMg": 956,
    "porsiyonG": 30,
    "paketG": 55,
    "gorsel": "img/urun/11103107.webp",
@@ -102611,7 +102855,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -102619,7 +102863,9 @@
    "grup": "Atıştırmalık",
    "icindekiler": "Nohut unu, pirinç unu, pirinç irmiği, ayçiçek yağı, chili çeşni, soğan, sarımsak, tatlı kırmızı toz biber, zeytinyağı, tuz",
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "hardal"
+   ],
    "katkilar": null,
    "nova": 3,
    "nutriscore": "d",
@@ -102632,7 +102878,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05080087/05080087-338442.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/zuber-noutos-firinlanmis-nohut-cipsi-chili-75-g-p-4d8417"
   },
   {
    "barkod": "8681630314013",
@@ -104993,7 +105241,7 @@
    "protein": 21.5,
    "yag": 4.8,
    "doymusYag": 0.6,
-   "karbonhidrat": 63.6,
+   "karbonhidrat": 54.0,
    "seker": 4.2,
    "lif": 9.6,
    "tuz": 1.1,
@@ -105034,7 +105282,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05080300/05080300_1-8b610a.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fropie-firinlanmis-nohut-cipsi-mevsim-yesillikli-50-g-p-4d84ec"
   },
   {
    "barkod": null,
@@ -111630,7 +111880,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08089129/8089129_1-6ca222.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tadim-festival-180-g-p-7b6e29"
   },
   {
    "barkod": "8690787341063",
@@ -111968,7 +112220,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08089677/8089677_1-feacd2.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tadim-kavrulmus-tuzsuz-kabak-cekirdegi-180-g-p-7b704d"
   },
   {
    "barkod": "8690787181034",
@@ -112027,7 +112281,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08097410/8097410_1-788722.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tadim-kokteyl-180-g-p-7b8e82"
   },
   {
    "barkod": "8690787181096",
@@ -112201,7 +112457,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08079842/8079842_1-81d1aa.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tadim-tuzlu-sari-leblebi-180-g-p-7b49e2"
   },
   {
    "barkod": null,
@@ -114721,7 +114979,8 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080147/08080147-ba00f8.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Başka markanın benzer ürününden alındı",
+   "gizle": "Kaplamalı ya da belirsiz ürüne düz fıstık değeri kopyalanmış"
   },
   {
    "barkod": null,
@@ -114729,15 +114988,15 @@
    "ad": "İç Antep Fıstık Kavrulmuş",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 501,
-   "protein": 6.9,
-   "yag": 26.0,
-   "doymusYag": 15.0,
-   "karbonhidrat": 58.0,
-   "seker": 58.0,
-   "lif": 4.9,
-   "tuz": 0.98,
-   "sodyumMg": 393,
+   "kcal": 628,
+   "protein": 19.6,
+   "yag": 50.3,
+   "doymusYag": null,
+   "karbonhidrat": 19.0,
+   "seker": null,
+   "lif": 9.7,
+   "tuz": 0.8,
+   "sodyumMg": 320,
    "porsiyonG": 30,
    "paketG": null,
    "gorsel": "img/urun/m08080225.webp",
@@ -114753,7 +115012,7 @@
    },
    "marketKodu": "migros:08080225",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8691707096001",
    "gorselKaynak": "migros",
@@ -114775,7 +115034,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080225/08080225-95e206.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -114837,13 +115096,13 @@
    "ad": "Jumbo Yer Fıstığı Tuzsuz",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 701,
-   "protein": 22.0,
-   "yag": 51.0,
-   "doymusYag": 6.5,
-   "karbonhidrat": 22.0,
-   "seker": 3.2,
-   "lif": 0.0,
+   "kcal": 602,
+   "protein": 28.2,
+   "yag": 48.5,
+   "doymusYag": null,
+   "karbonhidrat": 8.0,
+   "seker": null,
+   "lif": 10.3,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 30,
@@ -114861,7 +115120,7 @@
    },
    "marketKodu": "migros:08080124",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8695077156518",
    "gorselKaynak": "migros",
@@ -114882,8 +115141,8 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080124/08080124-119a74.jpg",
-   "dogrulama": "supheli",
-   "dogrulamaNeden": "Etiketteki değerler birbirini tutmuyor"
+   "dogrulama": "tahmini",
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -114937,7 +115196,8 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080158/08080158-452b5d.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Başka markanın benzer ürününden alındı",
+   "gizle": "Beyaz leblebiye imkânsız değer (29,8 g yağ) yazılmış"
   },
   {
    "barkod": null,
@@ -115000,15 +115260,15 @@
    "ad": "Siirt Fıstığı",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 643,
-   "protein": 17.5,
-   "yag": 58.0,
-   "doymusYag": 6.7,
-   "karbonhidrat": 5.8,
-   "seker": 1.9,
-   "lif": 3.0,
-   "tuz": 0.75,
-   "sodyumMg": 300,
+   "kcal": 628,
+   "protein": 19.6,
+   "yag": 50.3,
+   "doymusYag": null,
+   "karbonhidrat": 19.0,
+   "seker": null,
+   "lif": 9.7,
+   "tuz": 0.8,
+   "sodyumMg": 320,
    "porsiyonG": 30,
    "paketG": null,
    "gorsel": "img/urun/m08080118.webp",
@@ -115024,7 +115284,7 @@
    },
    "marketKodu": "migros:08080118",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8699495576958",
    "gorselKaynak": "migros",
@@ -115046,7 +115306,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080118/08080118-aaccf1.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -115100,7 +115360,8 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080163/08080163-b100f3.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Başka markanın benzer ürününden alındı",
+   "gizle": "Kaplamalı ya da belirsiz ürüne düz fıstık değeri kopyalanmış"
   },
   {
    "barkod": null,
@@ -115154,7 +115415,8 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080138/08080138-fac326.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Başka markanın benzer ürününden alındı",
+   "gizle": "Kaplamalı ya da belirsiz ürüne düz fıstık değeri kopyalanmış"
   },
   {
    "barkod": null,
@@ -115892,15 +116154,15 @@
    "ad": "Karışık Kuruyemiş",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 535,
-   "protein": 18.0,
-   "yag": 33.0,
-   "doymusYag": 4.5,
-   "karbonhidrat": 37.0,
-   "seker": 4.0,
-   "lif": 8.5,
-   "tuz": 2.0,
-   "sodyumMg": 790,
+   "kcal": 633.0,
+   "protein": 24.0,
+   "yag": 54.0,
+   "doymusYag": 7.4,
+   "karbonhidrat": 16.0,
+   "seker": 5.2,
+   "lif": 8.2,
+   "tuz": 0.3,
+   "sodyumMg": 120,
    "porsiyonG": 30,
    "paketG": 200,
    "gorsel": "img/urun/m08080048.webp",
@@ -115916,14 +116178,18 @@
    },
    "marketKodu": "migros:08080048",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690787181041",
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/migros-karisik-kuruyemis-200g-p-7b4ab0",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -115937,8 +116203,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080048/08080048-8d0420.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/migros-karisik-kuruyemis-200g-p-7b4ab0"
   },
   {
    "barkod": null,
@@ -116307,15 +116574,15 @@
    "ad": "Makademya Fındığı",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 718,
+   "kcal": 781.0,
    "protein": 7.9,
-   "yag": 76.0,
+   "yag": 75.0,
    "doymusYag": 12.0,
    "karbonhidrat": 14.0,
    "seker": 4.6,
-   "lif": null,
-   "tuz": 0.0,
-   "sodyumMg": 0,
+   "lif": 8.5,
+   "tuz": 1.0,
+   "sodyumMg": 400,
    "porsiyonG": 30,
    "paketG": 190,
    "gorsel": "img/urun/m08080829.webp",
@@ -116330,8 +116597,8 @@
     "gorsel": "Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır"
    },
    "marketKodu": "migros:08080829",
-   "lifTahmin": 7.5,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8681349442861",
    "gorselKaynak": "migros",
@@ -116339,7 +116606,10 @@
    "grup": "Atıştırmalık",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": null,
@@ -116352,8 +116622,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080829/08080829_1-d5a5a8.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/migros-ekstra-makademya-findigi-190-g-p-7b4dbd"
   },
   {
    "barkod": null,
@@ -116413,15 +116684,15 @@
    "ad": "Kabuklu Yer Fıstığı Adet",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 503,
-   "protein": 7.5,
-   "yag": 23.0,
-   "doymusYag": 2.7,
-   "karbonhidrat": 64.6,
-   "seker": 2.5,
-   "lif": 3.8,
-   "tuz": 1.4,
-   "sodyumMg": 560,
+   "kcal": 591,
+   "protein": 25.4,
+   "yag": 48.5,
+   "doymusYag": null,
+   "karbonhidrat": 10.1,
+   "seker": null,
+   "lif": 10.3,
+   "tuz": 0.5,
+   "sodyumMg": 200,
    "porsiyonG": 30,
    "paketG": 500,
    "gorsel": "img/urun/m27159032.webp",
@@ -116437,7 +116708,7 @@
    },
    "marketKodu": "migros:27159032",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690624304695",
    "gorselKaynak": "migros",
@@ -116459,7 +116730,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/27159032/27159032-0df06f.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -116467,15 +116738,15 @@
    "ad": "Antep Fıstık",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 643,
-   "protein": 17.5,
-   "yag": 58.0,
-   "doymusYag": 6.7,
-   "karbonhidrat": 5.8,
-   "seker": 1.9,
-   "lif": 3.0,
-   "tuz": 0.75,
-   "sodyumMg": 300,
+   "kcal": 628,
+   "protein": 19.6,
+   "yag": 50.3,
+   "doymusYag": null,
+   "karbonhidrat": 19.0,
+   "seker": null,
+   "lif": 9.7,
+   "tuz": 0.8,
+   "sodyumMg": 320,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/m08080394.webp",
@@ -116491,7 +116762,7 @@
    },
    "marketKodu": "migros:08080394",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8699495576958",
    "gorselKaynak": "migros",
@@ -116513,7 +116784,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080394/08080394-15607f.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -116575,15 +116846,15 @@
    "ad": "Çiğ Badem İçi",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 603,
-   "protein": 22.7,
-   "yag": 49.3,
-   "doymusYag": 4.2,
-   "karbonhidrat": 11.5,
-   "seker": 6.0,
-   "lif": null,
-   "tuz": 0.3,
-   "sodyumMg": 120,
+   "kcal": 597,
+   "protein": 21.6,
+   "yag": 50.0,
+   "doymusYag": null,
+   "karbonhidrat": 9.1,
+   "seker": null,
+   "lif": 12.5,
+   "tuz": 0,
+   "sodyumMg": 0,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/m08080089.webp",
@@ -116598,8 +116869,8 @@
     "gorsel": "Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır"
    },
    "marketKodu": "migros:08080089",
-   "lifTahmin": 7.5,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690787601037",
    "gorselKaynak": "migros",
@@ -116621,7 +116892,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080089/08080089-f0f4ee.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -116727,7 +116998,8 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080284/8080284_1-2a62db.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Başka markanın benzer ürününden alındı",
+   "gizle": "Kaplamalı ya da belirsiz ürüne düz fıstık değeri kopyalanmış"
   },
   {
    "barkod": null,
@@ -116790,15 +117062,15 @@
    "ad": "Kavrulmuş Badem İçi",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 603,
-   "protein": 22.7,
-   "yag": 49.3,
-   "doymusYag": 4.2,
-   "karbonhidrat": 11.5,
-   "seker": 6.0,
-   "lif": null,
-   "tuz": 0.3,
-   "sodyumMg": 120,
+   "kcal": 597,
+   "protein": 21.6,
+   "yag": 50.0,
+   "doymusYag": null,
+   "karbonhidrat": 9.1,
+   "seker": null,
+   "lif": 12.5,
+   "tuz": 0,
+   "sodyumMg": 0,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/m27272040.webp",
@@ -116813,8 +117085,8 @@
     "gorsel": "Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır"
    },
    "marketKodu": "migros:27272040",
-   "lifTahmin": 7.5,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690787601037",
    "gorselKaynak": "migros",
@@ -116836,7 +117108,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/27272040/27272040_1-755099.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -116844,15 +117116,15 @@
    "ad": "Siirt Fıstık",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 643,
-   "protein": 17.5,
-   "yag": 58.0,
-   "doymusYag": 6.7,
-   "karbonhidrat": 5.8,
-   "seker": 1.9,
-   "lif": 3.0,
-   "tuz": 0.75,
-   "sodyumMg": 300,
+   "kcal": 628,
+   "protein": 19.6,
+   "yag": 50.3,
+   "doymusYag": null,
+   "karbonhidrat": 19.0,
+   "seker": null,
+   "lif": 9.7,
+   "tuz": 0.8,
+   "sodyumMg": 320,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/m08080155.webp",
@@ -116868,7 +117140,7 @@
    },
    "marketKodu": "migros:08080155",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8699495576958",
    "gorselKaynak": "migros",
@@ -116890,7 +117162,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080155/08080155-6324a8.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -117065,15 +117337,15 @@
    "ad": "Tuzlu Yer Fıstığı Jumbo",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 503,
-   "protein": 7.5,
-   "yag": 23.0,
-   "doymusYag": 2.7,
-   "karbonhidrat": 64.6,
-   "seker": 2.5,
-   "lif": 3.8,
-   "tuz": 1.4,
-   "sodyumMg": 560,
+   "kcal": 591,
+   "protein": 25.4,
+   "yag": 48.5,
+   "doymusYag": null,
+   "karbonhidrat": 10.1,
+   "seker": null,
+   "lif": 10.3,
+   "tuz": 0.5,
+   "sodyumMg": 200,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/m27270016.webp",
@@ -117089,7 +117361,7 @@
    },
    "marketKodu": "migros:27270016",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690624304695",
    "gorselKaynak": "migros",
@@ -117111,7 +117383,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/27270016/27270016-661d15.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -117119,15 +117391,15 @@
    "ad": "Tuzsuz Yer Fıstığı Jumbo",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 503,
-   "protein": 7.5,
-   "yag": 23.0,
-   "doymusYag": 2.7,
-   "karbonhidrat": 64.6,
-   "seker": 2.5,
-   "lif": 3.8,
-   "tuz": 1.4,
-   "sodyumMg": 560,
+   "kcal": 602,
+   "protein": 28.2,
+   "yag": 48.5,
+   "doymusYag": null,
+   "karbonhidrat": 8.0,
+   "seker": null,
+   "lif": 10.3,
+   "tuz": 0,
+   "sodyumMg": 0,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/m27270017.webp",
@@ -117143,7 +117415,7 @@
    },
    "marketKodu": "migros:27270017",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690624304695",
    "gorselKaynak": "migros",
@@ -117165,7 +117437,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/27270017/27270017-70ce65.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -117173,15 +117445,15 @@
    "ad": "Yer Fıstığı",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 643,
-   "protein": 17.5,
-   "yag": 58.0,
-   "doymusYag": 6.7,
-   "karbonhidrat": 5.8,
-   "seker": 1.9,
-   "lif": 3.0,
-   "tuz": 0.75,
-   "sodyumMg": 300,
+   "kcal": 591,
+   "protein": 25.4,
+   "yag": 48.5,
+   "doymusYag": null,
+   "karbonhidrat": 10.1,
+   "seker": null,
+   "lif": 10.3,
+   "tuz": 0.5,
+   "sodyumMg": 200,
    "porsiyonG": 30,
    "paketG": null,
    "gorsel": "img/urun/m27151000.webp",
@@ -117197,7 +117469,7 @@
    },
    "marketKodu": "migros:27151000",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8699495576958",
    "gorselKaynak": "migros",
@@ -117219,7 +117491,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/27151000/fistik-yer-fistigi-arasit-kg-967e4f.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -117331,15 +117603,15 @@
    "ad": "Fistalora Kavrulmuş Tuzlu Siirt Fıstığı",
    "kategori": "kuruyemis",
    "birim": "g",
-   "kcal": 597,
-   "protein": 27.2,
-   "yag": 51.5,
-   "doymusYag": 8.7,
-   "karbonhidrat": 3.8,
-   "seker": 3.1,
-   "lif": 4.5,
-   "tuz": 6.0,
-   "sodyumMg": 2400,
+   "kcal": 628,
+   "protein": 19.6,
+   "yag": 50.3,
+   "doymusYag": null,
+   "karbonhidrat": 19.0,
+   "seker": null,
+   "lif": 9.7,
+   "tuz": 0.8,
+   "sodyumMg": 320,
    "porsiyonG": 30,
    "paketG": 200,
    "gorsel": "img/urun/m08089950.webp",
@@ -117355,7 +117627,7 @@
    },
    "marketKodu": "migros:08089950",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8682214710986",
    "gorselKaynak": "migros",
@@ -117377,7 +117649,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08089950/08089950-9161d0.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -122733,15 +123005,15 @@
    "ad": "Sıcak Çikolata",
    "kategori": "hazir-kahve",
    "birim": "g",
-   "kcal": 325,
-   "protein": 7.3,
-   "yag": 3.4,
-   "doymusYag": 1.9,
-   "karbonhidrat": 71.2,
-   "seker": 58.9,
-   "lif": 12.3,
-   "tuz": 0.79,
-   "sodyumMg": 316,
+   "kcal": 370,
+   "protein": 8.3,
+   "yag": 3.9,
+   "doymusYag": 2.2,
+   "karbonhidrat": 81.0,
+   "seker": 67.0,
+   "lif": 14.0,
+   "tuz": 0.9,
+   "sodyumMg": 360,
    "porsiyonG": 180,
    "paketG": 18,
    "gorsel": "img/urun/8690632083995.webp",
@@ -128995,7 +129267,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08035400/08035400_1-6f7fb8.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/camlica-gazoz-15-l-p-7a9c48"
   },
   {
    "barkod": "8697520103018",
@@ -130682,7 +130956,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08044636/08044636_1-e57317.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/kizilay-karadut-frenk-uzumu-aromali-maden-suyu-6-x-200-ml-p-7ac05c"
   },
   {
    "barkod": "8692813007035",
@@ -133387,7 +133663,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08030018/08030018-52fcd1.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/7up-turuncgil-aromali-gazoz-pet-1-l-p-7a8742"
   },
   {
    "barkod": null,
@@ -138601,11 +138879,11 @@
    "protein": 0.0,
    "yag": 0.0,
    "doymusYag": 0.0,
-   "karbonhidrat": 4.0,
-   "seker": 3.9,
+   "karbonhidrat": 3.8,
+   "seker": 3.8,
    "lif": 0.0,
-   "tuz": 0.05,
-   "sodyumMg": 20,
+   "tuz": 0.03,
+   "sodyumMg": 12,
    "porsiyonG": 330,
    "paketG": 1000,
    "gorsel": "img/urun/8691058148251.webp",
@@ -138653,7 +138931,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08040082/08040082_1-103bd2.jpeg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/sirma-b-karadut-frenk-uzumu-maden-suyu-6-x-200-ml-p-7aae92"
   },
   {
    "barkod": null,
@@ -142602,7 +142882,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08072642/08072642_1-395052.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/exotic-portakal-havuc-suyu-750-ml-p-7b2dc2"
   },
   {
    "barkod": "8695523200390",
@@ -142982,7 +143264,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08059506/8059506_1-3cbbc5.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fuse-tea-seftali-aromali-soguk-cay-pet-15-l-p-7afa72"
   },
   {
    "barkod": "5449000012661",
@@ -145757,7 +146041,9 @@
    "mensei": "en:Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08060172/8060172_1-ba8db8.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/uludag-limonata-sekersiz-1-l-p-7afd0c"
   },
   {
    "barkod": null,
@@ -148677,8 +148963,8 @@
    "karbonhidrat": 8.2,
    "seker": 8.2,
    "lif": 0.0,
-   "tuz": 0.04,
-   "sodyumMg": 16,
+   "tuz": 0.0,
+   "sodyumMg": 0,
    "porsiyonG": 330,
    "paketG": 330,
    "gorsel": "img/urun/54023611.webp",
@@ -148717,7 +149003,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08059522/8059522_1-293e6a.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fuse-tea-karpuz-aromali-soguk-cay-kutu-6x330-ml-p-7afa82"
   },
   {
    "barkod": null,
@@ -157131,7 +157419,8 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09012035/9012035-57968c.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "İki kaynak farklı değer yazıyor"
   },
   {
    "barkod": "8690635030163",
@@ -157239,7 +157528,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09035510/09035510-ddde8c.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tat-garnitur-550-g-p-89def6"
   },
   {
    "barkod": "8690635033010",
@@ -160807,8 +161098,8 @@
    "karbonhidrat": 0.15,
    "seker": 0.0,
    "lif": null,
-   "tuz": 0.98,
-   "sodyumMg": 393,
+   "tuz": 1.0,
+   "sodyumMg": 400,
    "porsiyonG": 100,
    "paketG": 140,
    "gorsel": "img/urun/8690559025221.webp",
@@ -160845,7 +161136,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09060016/09060016-0984e4.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/hindice-hindi-fileto-140-g-p-8a3eb0"
   },
   {
    "barkod": null,
@@ -162513,15 +162806,15 @@
    "ad": "Közlenmiş Patlıcan",
    "kategori": "konserve",
    "birim": "g",
-   "kcal": 17,
-   "protein": 0.3,
+   "kcal": 20,
+   "protein": 0.7,
    "yag": 0.0,
    "doymusYag": 0.0,
    "karbonhidrat": 4.0,
-   "seker": 0.0,
-   "lif": 2.3,
-   "tuz": 0.49,
-   "sodyumMg": 197,
+   "seker": 1.2,
+   "lif": 4.8,
+   "tuz": 0.9,
+   "sodyumMg": 360,
    "porsiyonG": 100,
    "paketG": 510,
    "gorsel": "img/urun/8691405654268.webp",
@@ -162537,7 +162830,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -162558,7 +162851,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09030124/09030124_1-dc0e7b.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/migros-kozlenmis-patlican-510-g-p-89c9ec"
   },
   {
    "barkod": null,
@@ -168249,15 +168544,15 @@
    "ad": "Şehriyeli Tavuk Çorbası",
    "kategori": "hazir-yemek",
    "birim": "g",
-   "kcal": 341,
-   "protein": 10.6,
-   "yag": 4.3,
-   "doymusYag": 2.1,
-   "karbonhidrat": 63.9,
-   "seker": 2.1,
-   "lif": 2.1,
-   "tuz": 12.78,
-   "sodyumMg": 5112,
+   "kcal": 293,
+   "protein": 9.2,
+   "yag": 9.2,
+   "doymusYag": 1.8,
+   "karbonhidrat": 54.9,
+   "seker": 9.2,
+   "lif": 9.2,
+   "tuz": 11.35,
+   "sodyumMg": 4540,
    "porsiyonG": 51,
    "paketG": 51,
    "gorsel": "img/urun/8683130234341.webp",
@@ -168284,7 +168579,14 @@
     "gluten",
     "kereviz"
    ],
-   "izEser": null,
+   "izEser": [
+    "süt",
+    "yumurta",
+    "soya",
+    "sert kabuklu yemiş",
+    "susam",
+    "hardal"
+   ],
    "katkilar": null,
    "nova": 3,
    "nutriscore": null,
@@ -168807,8 +169109,8 @@
    "karbonhidrat": 3.8,
    "seker": 0.8,
    "lif": null,
-   "tuz": null,
-   "sodyumMg": null,
+   "tuz": 1.2,
+   "sodyumMg": 480,
    "porsiyonG": 100,
    "paketG": 250,
    "gorsel": "img/urun/8697471723792.webp",
@@ -168831,7 +169133,10 @@
    "gorselSayfa": "https://www.migros.com.tr/namet-dana-doner-250-g-p-1853cbf",
    "grup": "Hazır yemek",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt",
+    "yumurta"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -168845,8 +169150,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/25509055/25509055_1-370d5a.jpg",
-   "dogrulama": "gonullu",
-   "tuzTahmin": 1.2
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/namet-dana-doner-250-g-p-1853cbf"
   },
   {
    "barkod": "8699118051251",
@@ -170028,7 +170334,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09024391/9024391_1-92e392.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tada-sebzeli-bulgur-pilavi-250-g-p-89b387"
   },
   {
    "barkod": "8694918009624",
@@ -170649,15 +170957,15 @@
    "ad": "Şehriyeli Pirinç Pilavı",
    "kategori": "hazir-yemek",
    "birim": "g",
-   "kcal": 216,
-   "protein": 3.5,
-   "yag": 10.0,
+   "kcal": 243.0,
+   "protein": 4.8,
+   "yag": 3.9,
    "doymusYag": 1.2,
-   "karbonhidrat": 29.0,
-   "seker": 0.6,
-   "lif": 3.1,
-   "tuz": 1.1,
-   "sodyumMg": 433,
+   "karbonhidrat": 49.1,
+   "seker": 0.0,
+   "lif": 1.3,
+   "tuz": 1.2,
+   "sodyumMg": 480,
    "porsiyonG": 100,
    "paketG": 250,
    "gorsel": "img/urun/8693374257747.webp",
@@ -170673,7 +170981,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -170696,7 +171004,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09024293/9024293-5d4184.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/yayla-sehriyeli-pirinc-pilavi-250-g-p-89b325"
   },
   {
    "barkod": "8693374255477",
@@ -179034,7 +179344,9 @@
    "gorselSayfa": "https://www.migros.com.tr/yayla-salsa-soslu-tavuk-200-g-p-8a408a",
    "grup": "Hazır yemek",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -179048,7 +179360,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09060490/09060490_1-60ccd4.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/yayla-salsa-soslu-tavuk-200-g-p-8a408a"
   },
   {
    "barkod": null,
@@ -180240,14 +180554,14 @@
    "kategori": "sekerleme",
    "birim": "g",
    "kcal": 338,
-   "protein": 6.7,
+   "protein": 7.1,
    "yag": 0.0,
    "doymusYag": 0.0,
-   "karbonhidrat": 78.0,
-   "seker": 46.0,
+   "karbonhidrat": 75.2,
+   "seker": 47.3,
    "lif": null,
-   "tuz": 0.08,
-   "sodyumMg": 32,
+   "tuz": 0.1,
+   "sodyumMg": 40,
    "porsiyonG": 20,
    "paketG": 200,
    "gorsel": "img/urun/8691216113428.webp",
@@ -180284,7 +180598,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07110276/7110276_2-8f6e17.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/haribo-altin-ayicik-80-g-p-6c7e84"
   },
   {
    "barkod": "8691216020672",
@@ -180345,7 +180661,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/7110275/7110275-4c6d91.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/haribo-berries-80-g-p-6c7e83"
   },
   {
    "barkod": "8691216102606",
@@ -189204,7 +189522,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07124237/7124237_1-131ef4.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/falim-nane-aromali-sekersiz-sakiz-5li-35-g-p-6cb50d"
   },
   {
    "barkod": null,
@@ -189729,8 +190049,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08089631/08089631-22d998.jpg",
-   "dogrulama": "supheli",
-   "dogrulamaNeden": "Etiketteki değerler birbirini tutmuyor"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/dovido-kuru-incir-150-g-p-7b701f"
   },
   {
    "barkod": "8697742720826",
@@ -189790,7 +190111,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08089630/08089630-a0b6af.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/dovido-meyve-mix-200-g-p-7b701e"
   },
   {
    "barkod": "8697742721830",
@@ -190351,13 +190674,13 @@
    "ad": "Ceviz İçi",
    "kategori": "kuru-meyve",
    "birim": "g",
-   "kcal": 630,
-   "protein": 16.5,
-   "yag": 55.8,
-   "doymusYag": 5.6,
-   "karbonhidrat": 8.0,
-   "seker": 2.1,
-   "lif": 14.0,
+   "kcal": 654.0,
+   "protein": 15.0,
+   "yag": 65.0,
+   "doymusYag": 6.1,
+   "karbonhidrat": 14.0,
+   "seker": 2.6,
+   "lif": 6.7,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 30,
@@ -190375,15 +190698,21 @@
    },
    "marketKodu": "migros:08080634",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690787291030",
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/adalilar-tanem-ceviz-ici-110-g-p-7b4cfa",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "sert kabuklu yemiş"
+   ],
+   "izEser": [
+    "gluten",
+    "yer fıstığı",
+    "sülfit"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": null,
@@ -190396,8 +190725,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080634/08080634_1-9bcd64.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/adalilar-tanem-ceviz-ici-110-g-p-7b4cfa"
   },
   {
    "barkod": null,
@@ -190563,13 +190893,13 @@
    "ad": "Kuru Üzüm",
    "kategori": "kuru-meyve",
    "birim": "g",
-   "kcal": 344,
-   "protein": 2.7,
-   "yag": 0.5,
-   "doymusYag": 0.0,
-   "karbonhidrat": 83.5,
-   "seker": 0.0,
-   "lif": 0.0,
+   "kcal": 333,
+   "protein": 2.03,
+   "yag": 0.32,
+   "doymusYag": null,
+   "karbonhidrat": 78,
+   "seker": 69,
+   "lif": 4.9,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 30,
@@ -190587,15 +190917,21 @@
    },
    "marketKodu": "migros:08080639",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8697742721076",
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/adalilar-tanem-kuru-uzum-180-g-p-7b4cff",
    "grup": "Atıştırmalık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "sülfit"
+   ],
+   "izEser": [
+    "gluten",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": null,
@@ -190608,8 +190944,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080639/08080639_1-904b7d.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/adalilar-tanem-kuru-uzum-180-g-p-7b4cff"
   },
   {
    "barkod": null,
@@ -192186,15 +192523,15 @@
    "ad": "Kuru İncir",
    "kategori": "kuru-meyve",
    "birim": "g",
-   "kcal": 597,
-   "protein": 27.2,
-   "yag": 51.5,
-   "doymusYag": 8.7,
-   "karbonhidrat": 8.3,
-   "seker": 3.1,
-   "lif": 4.5,
-   "tuz": 5.9,
-   "sodyumMg": 2360,
+   "kcal": 213,
+   "protein": 3.6,
+   "yag": 1.3,
+   "doymusYag": 0.09,
+   "karbonhidrat": 52.9,
+   "seker": 20.1,
+   "lif": 5.6,
+   "tuz": 0.1,
+   "sodyumMg": 40,
    "porsiyonG": 30,
    "paketG": 150,
    "gorsel": "img/urun/m08090140.webp",
@@ -192210,7 +192547,7 @@
    },
    "marketKodu": "migros:08090140",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/18921102",
    "gorselKaynak": "migros",
@@ -192218,7 +192555,11 @@
    "grup": "Atıştırmalık",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "gluten",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": null,
@@ -192231,8 +192572,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08090140/08090140_1-21d925.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/master-farm-kuru-incir-150-g-p-7b721c"
   },
   {
    "barkod": null,
@@ -192653,15 +192995,15 @@
    "ad": "Egebademi Çiğ Badem",
    "kategori": "kuru-meyve",
    "birim": "g",
-   "kcal": 621,
-   "protein": 21.0,
-   "yag": 54.0,
-   "doymusYag": 4.1,
-   "karbonhidrat": 7.5,
-   "seker": 5.0,
-   "lif": 10.0,
-   "tuz": 0.07,
-   "sodyumMg": 28,
+   "kcal": 597,
+   "protein": 21.6,
+   "yag": 50.0,
+   "doymusYag": null,
+   "karbonhidrat": 9.1,
+   "seker": null,
+   "lif": 12.5,
+   "tuz": 0,
+   "sodyumMg": 0,
    "porsiyonG": 30,
    "paketG": 140,
    "gorsel": "img/urun/m08079627.webp",
@@ -192677,7 +193019,7 @@
    },
    "marketKodu": "migros:08079627",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8695077134561",
    "gorselKaynak": "migros",
@@ -192699,7 +193041,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08079627/8079627_1-c42180.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -192759,13 +193101,13 @@
    "ad": "Soft Gün Kurusu Kayısı",
    "kategori": "kuru-meyve",
    "birim": "g",
-   "kcal": 265,
-   "protein": 2.9,
-   "yag": 0.3,
-   "doymusYag": 0.0,
-   "karbonhidrat": 59.1,
-   "seker": 29.3,
-   "lif": 8.1,
+   "kcal": 276.0,
+   "protein": 3.2,
+   "yag": 0.4,
+   "doymusYag": null,
+   "karbonhidrat": 61.0,
+   "seker": 36.7,
+   "lif": 7.8,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 30,
@@ -192783,7 +193125,7 @@
    },
    "marketKodu": "migros:08080416",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8699118014591",
    "gorselKaynak": "migros",
@@ -192804,8 +193146,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08080416/08080416-555812.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/perfect-delights-soft-gun-kurusu-kayisi-200-g-p-7b4c20"
   },
   {
    "barkod": null,
@@ -194400,7 +194743,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08110031/08110031_1-35e942.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/red-bull-enerji-icecegi-4lu-paket-4x250-ml-p-7bbfcf"
   },
   {
    "barkod": null,
@@ -194838,7 +195183,7 @@
    "kategori": "diger-icecek",
    "birim": "ml",
    "kcal": 4,
-   "protein": 0.5,
+   "protein": 0.2,
    "yag": 0.0,
    "doymusYag": 0.0,
    "karbonhidrat": 1.0,
@@ -194868,7 +195213,9 @@
    "gorselSayfa": "https://www.migros.com.tr/doganay-acili-salgam-suyu-acili-300-ml-p-7af81d",
    "grup": "İçecek",
    "icindekiler": "E211",
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten"
+   ],
    "izEser": null,
    "katkilar": [
     "E211"
@@ -194884,7 +195231,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/08058909/8058909_1-7d1815.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/doganay-acili-salgam-suyu-acili-300-ml-p-7af81d"
   },
   {
    "barkod": null,
@@ -198492,15 +198841,15 @@
    "ad": "Türk Kahvesi Paket",
    "kategori": "kahve",
    "birim": "g",
-   "kcal": 357,
-   "protein": 15.6,
-   "yag": 14.9,
-   "doymusYag": 6.4,
-   "karbonhidrat": 16.7,
+   "kcal": 363.73,
+   "protein": 14.9,
+   "yag": 17.61,
+   "doymusYag": 7.1,
+   "karbonhidrat": 9.9,
    "seker": 0.0,
-   "lif": 46.4,
-   "tuz": 0.0,
-   "sodyumMg": 0,
+   "lif": 53.08,
+   "tuz": 0.08,
+   "sodyumMg": 32,
    "porsiyonG": 7,
    "paketG": 100,
    "gorsel": "img/urun/m03212088.webp",
@@ -198516,7 +198865,7 @@
    },
    "marketKodu": "migros:03212088",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8694918008535",
    "gorselKaynak": "migros",
@@ -198537,8 +198886,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/03212088/03212088-129b14.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tahmis-turk-kahvesi-paket-100-g-p-310338"
   },
   {
    "barkod": null,
@@ -199995,7 +200345,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/03111410/3111410_1-7bd7f8.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/lipton-yellow-label-cay-1-kg-p-2f79f2"
   },
   {
    "barkod": "8690639000292",
@@ -200048,7 +200400,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/03111403/3111403_1-9eaeed.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/lipton-yellow-label-dokme-cay-500-g-p-2f79eb"
   },
   {
    "barkod": null,
@@ -202689,7 +203043,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05050995/05050995_1-406e77.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-etimek-tuzsuz-kizarmis-ekmek-148-g-p-4d1273"
   },
   {
    "barkod": "8690526029672",
@@ -205332,7 +205688,7 @@
    "protein": 9.7,
    "yag": 2.3,
    "doymusYag": 0.9,
-   "karbonhidrat": 45.3,
+   "karbonhidrat": 37.5,
    "seker": 3.3,
    "lif": 7.8,
    "tuz": 0.79,
@@ -205360,7 +205716,10 @@
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "süt",
+    "susam"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "a",
@@ -205373,7 +205732,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/5059285/5059285-8bca99.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/uno-100-tam-bugday-tava-ekmegi-450-g-p-4d32d5"
   },
   {
    "barkod": "8696292000341",
@@ -205412,7 +205773,9 @@
    "gorselSayfa": "https://www.migros.com.tr/untad-tam-bugday-ekmegi-400-g-p-4d275b",
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -205426,7 +205789,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05056347/5056347_1-02c480.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/untad-tam-bugday-ekmegi-400-g-p-4d275b"
   },
   {
    "barkod": "8696292000877",
@@ -210337,8 +210702,8 @@
    "karbonhidrat": 66.0,
    "seker": 9.7,
    "lif": 5.3,
-   "tuz": 0.98,
-   "sodyumMg": 393,
+   "tuz": 1.0,
+   "sodyumMg": 400,
    "porsiyonG": 40,
    "paketG": 40,
    "gorsel": "img/urun/8683347035557.webp",
@@ -210375,7 +210740,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05046274/05046274_1-0abb07.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/wefood-glutensiz-grissini-pancarli-40-g-p-4d0002"
   },
   {
    "barkod": "8690585810068",
@@ -210811,7 +211178,9 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/04205099/04205099-91b769.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/becel-kase-margarin-tereyagi-keyfi-500-g-p-402a2b"
   },
   {
    "barkod": "8719200750579",
@@ -211899,7 +212268,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/16021163/fora-dilimli-yesil-zeytin-160-gr-c53d7e.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fora-dilimli-yesil-zeytin-160-g-p-f476ab"
   },
   {
    "barkod": "8695608311249",
@@ -211909,13 +212280,13 @@
    "birim": "g",
    "kcal": 174,
    "protein": 1.3,
-   "yag": 17.0,
+   "yag": 16.63,
    "doymusYag": 3.5,
    "karbonhidrat": 3.7,
    "seker": 0.4,
    "lif": null,
-   "tuz": 3.9,
-   "sodyumMg": 1574,
+   "tuz": 4,
+   "sodyumMg": 1600,
    "porsiyonG": 25,
    "paketG": 230,
    "gorsel": "img/urun/8695608311249.webp",
@@ -211955,7 +212326,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/16020036/16020036-e26a52.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fora-izgara-zeytin-230-g-p-f47244"
   },
   {
    "barkod": "8695608410027",
@@ -212904,7 +213277,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07081567/07081567-2dbb0b.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/koska-keciboynuzu-ozu-310-g-p-6c0e5f"
   },
   {
    "barkod": "8690710141845",
@@ -212957,7 +213332,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09024225/09024225_1-82bffe.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/koska-pekmez-mix-300-g-p-89b2e1"
   },
   {
    "barkod": null,
@@ -213388,7 +213765,12 @@
    "alerjenler": [
     "gluten"
    ],
-   "izEser": null,
+   "izEser": [
+    "süt",
+    "soya",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "c",
@@ -213401,7 +213783,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05095496/5095496_1-31f6e7.jpeg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/nesfit-balli-granola-300-g-p-4dc048"
   },
   {
    "barkod": "8680751007910",
@@ -214291,7 +214675,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09062249/09062249-5559dc.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tat-cevizli-ezme-300-g-p-8a4769"
   },
   {
    "barkod": "8690635081615",
@@ -214347,7 +214733,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07050303/07050303-07c2fe.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tat-geleneksel-cilek-receli-380-g-p-6b943f"
   },
   {
    "barkod": "8691375608407",
@@ -214833,8 +215221,13 @@
    "gorselSayfa": "https://www.migros.com.tr/zuber-nutzilla-findik-kremasi-315-g-p-6d2043",
    "grup": "Kahvaltılık",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "süt",
+    "sert kabuklu yemiş"
+   ],
+   "izEser": [
+    "yer fıstığı"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "d",
@@ -214847,7 +215240,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07151683/07151683_1-f938c7.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/zuber-nutzilla-findik-kremasi-315-g-p-6d2043"
   },
   {
    "barkod": "8681630361017",
@@ -214903,7 +215298,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07150049/07150049_1-30141e.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/zuber-nutzilla-kakaolu-findik-kremasi-315-g-p-6d19e1"
   },
   {
    "barkod": "8681630311012",
@@ -224737,7 +225134,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/09024212/09024212-a2976f.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/migros-seker-ilavesiz-visne-receli-360-g-p-89b2d4"
   },
   {
    "barkod": null,
@@ -225786,7 +226185,7 @@
    "doymusYag": 10.6,
    "karbonhidrat": 57.5,
    "seker": 56.3,
-   "lif": 0.0,
+   "lif": 3,
    "tuz": 0.11,
    "sodyumMg": 43,
    "porsiyonG": 15,
@@ -225804,7 +226203,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -225831,7 +226230,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/07155050/7155050_1-4a4d41.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/nutella-kakaolu-findik-kremasi-400-g-p-6d2d6a"
   },
   {
    "barkod": null,
@@ -234896,7 +235297,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05039551/5039551_1-28d832.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/barilla-manti-makarna-pipe-rigate-500-g-p-4ce5bf"
   },
   {
    "barkod": "8690579140607",
@@ -234954,7 +235357,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05030346/5030346_1-3888f0.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/barilla-mini-midye-makarna-conchiglie-rigate-500-g-p-4cc1ca"
   },
   {
    "barkod": "8076809514774",
@@ -236686,7 +237091,7 @@
    "kategori": "temel-gida",
    "birim": "g",
    "kcal": 346,
-   "protein": 6.6,
+   "protein": 10.8,
    "yag": 2.8,
    "doymusYag": 0.66,
    "karbonhidrat": 66.1,
@@ -236730,7 +237135,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/1070015/1070015-613673.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/m-life-karabugday-grecka-500-g-p-1053bf"
   },
   {
    "barkod": "8693454889714",
@@ -236845,12 +237252,12 @@
    "kategori": "temel-gida",
    "birim": "g",
    "kcal": 357,
-   "protein": 10.7,
-   "yag": 1.7,
-   "doymusYag": 0.4,
-   "karbonhidrat": 73.3,
-   "seker": 2.5,
-   "lif": null,
+   "protein": 11.5,
+   "yag": 1.6,
+   "doymusYag": null,
+   "karbonhidrat": 71.7,
+   "seker": null,
+   "lif": 3.0,
    "tuz": 0.0,
    "sodyumMg": 2,
    "porsiyonG": 80,
@@ -236867,8 +237274,8 @@
     "gorsel": "Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır"
    },
    "marketKodu": "migros:05039482",
-   "lifTahmin": 3.5,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690576029806",
    "gorselKaynak": "migros",
@@ -236890,7 +237297,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05039482/5039482_1-bf7db5.jpg",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": "8690946120003",
@@ -237167,7 +237574,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05039483/5039483_1-7bb666.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/mutlu-spagetti-makarna-500-g-p-4ce57b"
   },
   {
    "barkod": "8690946180007",
@@ -237220,7 +237629,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05039484/5039484_1-1217fc.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/mutlu-yuksuk-500-g-p-4ce57c"
   },
   {
    "barkod": "8690632704630",
@@ -237330,7 +237741,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05030210/nuh-un-ankara-fiyonk-makarna-500-gr-187493.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/nuhun-ankara-fiyonk-500-g-p-4cc142"
   },
   {
    "barkod": "8693374212036",
@@ -237779,13 +238192,13 @@
    "ad": "Pilavlık Bulgur",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 353,
-   "protein": 11.3,
-   "yag": 1.5,
-   "doymusYag": 0.3,
-   "karbonhidrat": 72.2,
-   "seker": 2.6,
-   "lif": null,
+   "kcal": 340.0,
+   "protein": 10.0,
+   "yag": 0.5,
+   "doymusYag": 0.14,
+   "karbonhidrat": 70.0,
+   "seker": 1.0,
+   "lif": 7.0,
    "tuz": 0.04,
    "sodyumMg": 14,
    "porsiyonG": 80,
@@ -237802,15 +238215,17 @@
     "gorsel": "Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır"
    },
    "marketKodu": "migros:01070038",
-   "lifTahmin": 3.5,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8695077056382",
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/reis-pilavlik-bulgur-1-kg-p-1053d6",
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -237824,8 +238239,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01070038/01070038-0aa4a6.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/reis-pilavlik-bulgur-1-kg-p-1053d6"
   },
   {
    "barkod": "8690575045319",
@@ -237889,11 +238305,11 @@
    "kategori": "temel-gida",
    "birim": "g",
    "kcal": 347,
-   "protein": 8.7,
+   "protein": 7,
    "yag": 1.0,
    "doymusYag": 0.3,
    "karbonhidrat": 75.0,
-   "seker": 0.5,
+   "seker": 0.16,
    "lif": 2.8,
    "tuz": 0.01,
    "sodyumMg": 4,
@@ -237920,7 +238336,9 @@
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
    "alerjenler": null,
-   "izEser": null,
+   "izEser": [
+    "gluten"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "b",
@@ -237933,7 +238351,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01010176/1010176_1-d3e68c.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/tat-baldo-pirinc-1-kg-p-f6a00"
   },
   {
    "barkod": null,
@@ -238638,15 +239058,15 @@
    "ad": "Trakya Baldo Pirinç",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 347,
-   "protein": 8.7,
-   "yag": 1.0,
-   "doymusYag": 0.3,
-   "karbonhidrat": 75.0,
-   "seker": 0.5,
-   "lif": 2.8,
-   "tuz": 0.01,
-   "sodyumMg": 4,
+   "kcal": 346,
+   "protein": 7.0,
+   "yag": 0.6,
+   "doymusYag": null,
+   "karbonhidrat": 76.0,
+   "seker": null,
+   "lif": 1.3,
+   "tuz": 0,
+   "sodyumMg": 0,
    "porsiyonG": 80,
    "paketG": 2000,
    "gorsel": "img/urun/m01012825.webp",
@@ -238662,7 +239082,7 @@
    },
    "marketKodu": "migros:01012825",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8692173200145",
    "gorselKaynak": "migros",
@@ -238684,7 +239104,7 @@
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01012825/1012825-61a966.JPG",
    "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulamaNeden": "Bu ürünün etiketi bulunamadı; aynı türün Türkiye etiketlerinin ortancası yazıldı"
   },
   {
    "barkod": null,
@@ -240252,15 +240672,15 @@
    "ad": "Nohut",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 133,
-   "protein": 7.6,
-   "yag": 0.0,
-   "doymusYag": 0.0,
-   "karbonhidrat": 25.6,
-   "seker": 0.0,
-   "lif": null,
-   "tuz": 0.98,
-   "sodyumMg": 393,
+   "kcal": 322.0,
+   "protein": 20.4,
+   "yag": 3.2,
+   "doymusYag": 0.4,
+   "karbonhidrat": 62.6,
+   "seker": 3.2,
+   "lif": 19.7,
+   "tuz": 0.3,
+   "sodyumMg": 120,
    "porsiyonG": 80,
    "paketG": 1000,
    "gorsel": "img/urun/m01048598.webp",
@@ -240275,8 +240695,8 @@
     "gorsel": "Migros ürün görseli; lisanslı değil, kullanıcı kararıyla (18 Aralık 2026) eklendi, talep hâlinde kaldırılır"
    },
    "marketKodu": "migros:01048598",
-   "lifTahmin": 3.5,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8690635063086",
    "gorselKaynak": "migros",
@@ -240297,8 +240717,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01048598/01048598_1-c2b905.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/cityfarm-organik-nohut-1-kg-p-100016"
   },
   {
    "barkod": null,
@@ -243804,13 +244225,13 @@
    "ad": "Manisa Aşurelik Buğday",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 311,
-   "protein": 14.0,
-   "yag": 2.1,
-   "doymusYag": 0.0,
-   "karbonhidrat": 46.0,
+   "kcal": 321.0,
+   "protein": 11.2,
+   "yag": 3.3,
+   "doymusYag": 1.4,
+   "karbonhidrat": 49.3,
    "seker": 0.8,
-   "lif": 26.0,
+   "lif": null,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 80,
@@ -243835,7 +244256,9 @@
    "gorselSayfa": "https://www.migros.com.tr/hasata-manisa-asurelik-bugday-1-kg-p-10a1d3",
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -243849,8 +244272,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01090003/01090003-761160.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/hasata-manisa-asurelik-bugday-1-kg-p-10a1d3"
   },
   {
    "barkod": null,
@@ -249208,13 +249632,13 @@
    "ad": "Çiğ Köftelik Bulgur",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 357,
-   "protein": 12.1,
-   "yag": 4.0,
+   "kcal": 330,
+   "protein": 10,
+   "yag": 1,
    "doymusYag": 0.3,
-   "karbonhidrat": 65.0,
-   "seker": 2.1,
-   "lif": 6.8,
+   "karbonhidrat": 64,
+   "seker": 3,
+   "lif": 11,
    "tuz": 0.1,
    "sodyumMg": 40,
    "porsiyonG": 80,
@@ -249232,14 +249656,16 @@
    },
    "marketKodu": "migros:01080014",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8693374011134",
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/reis-cig-koftelik-bulgur-1-kg-p-107ace",
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -249253,8 +249679,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01080014/01080014-07ba70.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/reis-cig-koftelik-bulgur-1-kg-p-107ace"
   },
   {
    "barkod": null,
@@ -249262,13 +249689,13 @@
    "ad": "Dermason Fasulye",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 282,
+   "kcal": 270.0,
    "protein": 21.8,
-   "yag": 1.4,
+   "yag": 1.0,
    "doymusYag": 0.3,
-   "karbonhidrat": 29.4,
-   "seker": 0.0,
-   "lif": 32.2,
+   "karbonhidrat": 26.0,
+   "seker": 6.0,
+   "lif": 35.0,
    "tuz": 0.1,
    "sodyumMg": 40,
    "porsiyonG": 80,
@@ -249286,7 +249713,7 @@
    },
    "marketKodu": "migros:01020048",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8693374111988",
    "gorselKaynak": "migros",
@@ -249307,8 +249734,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01020048/01020048-49e17f.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/reis-dermason-fasulye-1-kg-p-f9090"
   },
   {
    "barkod": null,
@@ -249585,12 +250013,12 @@
    "ad": "Koçbaşı Nohut",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 334,
-   "protein": 18.6,
-   "yag": 5.3,
-   "doymusYag": 0.6,
-   "karbonhidrat": 41.4,
-   "seker": 6.8,
+   "kcal": 330,
+   "protein": 21,
+   "yag": 4.5,
+   "doymusYag": 0.83,
+   "karbonhidrat": 39,
+   "seker": 6,
    "lif": 23.0,
    "tuz": 0.1,
    "sodyumMg": 40,
@@ -249630,8 +250058,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01040018/01040018-317223.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/reis-kocbasi-nohut-1-kg-p-fde92"
   },
   {
    "barkod": null,
@@ -249696,13 +250125,13 @@
    "ad": "Kuru Fasulye",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 114,
-   "protein": 5.2,
-   "yag": 5.0,
-   "doymusYag": 1.4,
-   "karbonhidrat": 10.8,
-   "seker": 2.7,
-   "lif": 2.3,
+   "kcal": 270.0,
+   "protein": 22.0,
+   "yag": 1.0,
+   "doymusYag": 0.29,
+   "karbonhidrat": 26.0,
+   "seker": 6.0,
+   "lif": 35.0,
    "tuz": 0.98,
    "sodyumMg": 393,
    "porsiyonG": 80,
@@ -249720,7 +250149,7 @@
    },
    "marketKodu": "migros:01020047",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8694918036088",
    "gorselKaynak": "migros",
@@ -249741,8 +250170,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01020047/01020047-4dcea4.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/reis-kuru-fasulye-1-kg-p-f908f"
   },
   {
    "barkod": null,
@@ -249750,13 +250180,13 @@
    "ad": "Osmancık Pirinç",
    "kategori": "temel-gida",
    "birim": "g",
-   "kcal": 363,
-   "protein": 6.7,
-   "yag": 0.4,
-   "doymusYag": 0.0,
-   "karbonhidrat": 80.4,
+   "kcal": 340,
+   "protein": 7,
+   "yag": 0,
+   "doymusYag": 0.3,
+   "karbonhidrat": 78,
    "seker": 0.0,
-   "lif": 3.5,
+   "lif": 1,
    "tuz": 0.0,
    "sodyumMg": 0,
    "porsiyonG": 80,
@@ -249774,7 +250204,7 @@
    },
    "marketKodu": "migros:01010234",
    "lifTahmin": null,
-   "lifKaynak": "benzer-urun",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": "https://world.openfoodfacts.org/product/8693454889714",
    "gorselKaynak": "migros",
@@ -249795,8 +250225,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/01010234/01010234-e77e94.jpg",
-   "dogrulama": "tahmini",
-   "dogrulamaNeden": "Başka markanın benzer ürününden alındı"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/reis-osmancik-pirinc-1-kg-p-f6a3a"
   },
   {
    "barkod": null,
@@ -253295,14 +253726,14 @@
    "kategori": "temel-gida",
    "birim": "g",
    "kcal": 336,
-   "protein": 23.7,
+   "protein": 23.0,
    "yag": 0.9,
    "doymusYag": 0.2,
    "karbonhidrat": 36.6,
    "seker": 3.5,
    "lif": 25.0,
-   "tuz": 0.1,
-   "sodyumMg": 40,
+   "tuz": 0.0,
+   "sodyumMg": 0,
    "porsiyonG": 80,
    "paketG": 1000,
    "gorsel": "img/urun/m01051801.webp",
@@ -253339,8 +253770,9 @@
    "mensei": null,
    "kaynakTarihi": null,
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/1051801/1051801-741c98.jpg",
-   "dogrulama": "supheli",
-   "dogrulamaNeden": "Etiketteki değerler birbirini tutmuyor"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/yayla-yesil-mercimek-1-kg-p-100c99"
   },
   {
    "barkod": null,
@@ -253505,7 +253937,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10013111/10013111-826d5a.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/bahcivan-suzme-peynir-500-g-p-98c9b7"
   },
   {
    "barkod": "8690843092595",
@@ -253617,7 +254051,8 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10019224/10019224-4e2454.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "supheli",
+   "dogrulamaNeden": "İki kaynak farklı değer yazıyor"
   },
   {
    "barkod": "8690504431831",
@@ -254306,8 +254741,8 @@
    "karbonhidrat": 2.5,
    "seker": 2.5,
    "lif": null,
-   "tuz": 0.0,
-   "sodyumMg": 2,
+   "tuz": 1.6,
+   "sodyumMg": 640,
    "porsiyonG": 100,
    "paketG": 700,
    "gorsel": "img/urun/8690767716829.webp",
@@ -254330,7 +254765,9 @@
    "gorselSayfa": "https://www.migros.com.tr/sutas-light-beyaz-peynir-700-g-p-98cc37",
    "grup": "Süt ürünleri",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -254344,7 +254781,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10013751/sutas-light-beyaz-peynir-700-gr-e86c9f.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/sutas-light-beyaz-peynir-700-g-p-98cc37"
   },
   {
    "barkod": "8690767675225",
@@ -254399,7 +254838,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10017205/10017205_1-f75194.png",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/sutas-suzme-peynir-250-g-p-98d9b5"
   },
   {
    "barkod": null,
@@ -254696,7 +255137,7 @@
    "kcal": 237,
    "protein": 5.0,
    "yag": 23.0,
-   "doymusYag": 11.0,
+   "doymusYag": 6,
    "karbonhidrat": 2.0,
    "seker": 2.0,
    "lif": 1.0,
@@ -254744,7 +255185,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10301589/10301589_1-6f9db3.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ulker-surmix-peynirli-zeytin-ezmeli-surme-180-g-p-9d3095"
   },
   {
    "barkod": "8684000453510",
@@ -256839,7 +257282,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10409194/10409194_1-063812.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ariste-hanimeli-corekotlu-sepet-peyniri-250-g-p-9ed4ea"
   },
   {
    "barkod": "8698686744374",
@@ -256894,7 +257339,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10019260/10019260-0a6964.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ariste-kars-eski-kasar-peyniri-250-g-p-98e1bc"
   },
   {
    "barkod": null,
@@ -257503,12 +257950,12 @@
    "ad": "Tost peyniri 200 dilimli",
    "kategori": "peynir",
    "birim": "g",
-   "kcal": 330,
-   "protein": 21.0,
-   "yag": 24.0,
-   "doymusYag": 15.0,
-   "karbonhidrat": 3.0,
-   "seker": 3.0,
+   "kcal": 288,
+   "protein": 23,
+   "yag": 20,
+   "doymusYag": 13.7,
+   "karbonhidrat": 3.7,
+   "seker": 3.7,
    "lif": 0.0,
    "tuz": 1.7,
    "sodyumMg": 690,
@@ -257534,7 +257981,9 @@
    "gorselSayfa": "https://www.migros.com.tr/icim-dilimli-tost-peyniri-200-g-p-9a40ad",
    "grup": "Peynir ve şarküteri",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -257548,7 +257997,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10109101/10109101_1-b5e776.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/icim-dilimli-tost-peyniri-200-g-p-9a40ad"
   },
   {
    "barkod": "8690601000022",
@@ -257609,7 +258060,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10250009/10250009-50f212.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/karper-ucgen-peynir-24lu-300-g-p-9c6719"
   },
   {
    "barkod": "3073781199789",
@@ -258250,7 +258703,9 @@
    "gorselSayfa": "https://www.migros.com.tr/onur-yagsiz-lor-peyniri-500-g-p-9ed547",
    "grup": "Peynir ve şarküteri",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -258264,7 +258719,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10409287/10409287-633bfb.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/onur-yagsiz-lor-peyniri-500-g-p-9ed547"
   },
   {
    "barkod": "8692971431819",
@@ -258279,8 +258736,8 @@
    "karbonhidrat": 4.0,
    "seker": 4.0,
    "lif": null,
-   "tuz": 0.98,
-   "sodyumMg": 393,
+   "tuz": 1.0,
+   "sodyumMg": 400,
    "porsiyonG": 100,
    "paketG": 270,
    "gorsel": "img/urun/8692971431819.webp",
@@ -258303,7 +258760,9 @@
    "gorselSayfa": "https://www.migros.com.tr/president-cheddarli-krem-peynir-270-g-p-9d3285",
    "grup": "Peynir ve şarküteri",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -258317,7 +258776,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10302085/10302085-3e4546.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/president-cheddarli-krem-peynir-270-g-p-9d3285"
   },
   {
    "barkod": "8690843097019",
@@ -258827,10 +259288,10 @@
    "ad": "Üçgen Peynir",
    "kategori": "peynir",
    "birim": "g",
-   "kcal": 208,
+   "kcal": 226.0,
    "protein": 14.0,
-   "yag": 16.0,
-   "doymusYag": 10.0,
+   "yag": 18.0,
+   "doymusYag": 11.0,
    "karbonhidrat": 2.0,
    "seker": 0.0,
    "lif": null,
@@ -258878,7 +259339,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10250743/10250743-8c0eaa.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/torku-ucgen-peynir-100-g-p-9c69f7"
   },
   {
    "barkod": null,
@@ -263871,7 +264334,9 @@
    "mensei": "Türkiye",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10300016/10300016-776eef.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/la-vache-qui-rit-burger-dilimli-peynir-288-g-p-9d2a70"
   },
   {
    "barkod": null,
@@ -266060,15 +266525,15 @@
    "ad": "Tam Yağlı Olgunlaştırılmış Bergama Tulum Peyniri",
    "kategori": "peynir",
    "birim": "g",
-   "kcal": 346,
-   "protein": 25.2,
-   "yag": 27.0,
-   "doymusYag": 17.1,
-   "karbonhidrat": 0.4,
-   "seker": 0.1,
+   "kcal": 333.0,
+   "protein": 23.0,
+   "yag": 25.0,
+   "doymusYag": 18.0,
+   "karbonhidrat": 1.5,
+   "seker": 0.3,
    "lif": 0.0,
-   "tuz": 3.1,
-   "sodyumMg": 1240,
+   "tuz": 2.4,
+   "sodyumMg": 960,
    "porsiyonG": 30,
    "paketG": 300,
    "gorsel": "img/urun/4684360007433.webp",
@@ -266091,7 +266556,9 @@
    "gorselSayfa": "https://www.migros.com.tr/sancak-tam-yagli-olgunlastirilmis-bergama-tulum-peyniri-kg-p-9ba3de",
    "grup": "Peynir ve şarküteri",
    "icindekiler": "İnek sütü, tuz , şiirden peynir mayası",
-   "alerjenler": null,
+   "alerjenler": [
+    "süt"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -266105,7 +266572,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/10200030/10200030_1-a084f7.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/sancak-tam-yagli-olgunlastirilmis-bergama-tulum-peyniri-kg-p-9ba3de"
   },
   {
    "barkod": null,
@@ -268563,7 +269032,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14209368/14209368-c61d49.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/apikoglu-tavalik-sucuk-200-g-p-d8d158"
   },
   {
    "barkod": "8690451066797",
@@ -268639,15 +269110,15 @@
    "ad": "Piliç Kokteyl Sosis",
    "kategori": "sarkuteri",
    "birim": "g",
-   "kcal": 208,
-   "protein": 10.8,
-   "yag": 15.6,
-   "doymusYag": 4.6,
-   "karbonhidrat": 4.4,
+   "kcal": 223.0,
+   "protein": 10.6,
+   "yag": 17.2,
+   "doymusYag": 6.9,
+   "karbonhidrat": 5.9,
    "seker": 0.4,
-   "lif": null,
-   "tuz": 1.7,
-   "sodyumMg": 680,
+   "lif": 1.5,
+   "tuz": 1.9,
+   "sodyumMg": 760,
    "porsiyonG": 30,
    "paketG": 500,
    "gorsel": "img/urun/8690451713516.webp",
@@ -268662,8 +269133,8 @@
     "veri": "ODbL 1.0"
    },
    "marketKodu": null,
-   "lifTahmin": 0.0,
-   "lifKaynak": "tahmin",
+   "lifTahmin": null,
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -268695,7 +269166,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14109270/14109270-1bf597.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/banvit-pilic-kokteyl-sosis-1000-g-p-d74a56"
   },
   {
    "barkod": "8690451712717",
@@ -268809,7 +269282,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14205136/14205136_1-da2298.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/besler-nostalji-dana-sucuk-300-g-p-d8c0d0"
   },
   {
    "barkod": null,
@@ -269414,7 +269889,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14010001/14010001-c288dc.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/maret-sosis-5li-240-g-p-d5c691"
   },
   {
    "barkod": null,
@@ -270371,8 +270848,8 @@
    "karbonhidrat": 1.5,
    "seker": 0.6,
    "lif": null,
-   "tuz": null,
-   "sodyumMg": null,
+   "tuz": 1.9,
+   "sodyumMg": 760,
    "porsiyonG": 30,
    "paketG": 110,
    "gorsel": "img/urun/8690527200636.webp",
@@ -270395,7 +270872,9 @@
    "gorselSayfa": "https://www.migros.com.tr/pinar-fume-hindi-but-etli-gurme-110-g-p-e35bbb",
    "grup": "Peynir ve şarküteri",
    "icindekiler": null,
-   "alerjenler": null,
+   "alerjenler": [
+    "gluten"
+   ],
    "izEser": null,
    "katkilar": null,
    "nova": null,
@@ -270409,8 +270888,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14900155/14900155_1-abac4c.jpg",
-   "dogrulama": "gonullu",
-   "tuzTahmin": 2.0
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/pinar-fume-hindi-but-etli-gurme-110-g-p-e35bbb"
   },
   {
    "barkod": null,
@@ -270783,7 +271263,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14900131/14900131-36df2f.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/polonez-dana-jambon-90-g-p-e35ba3"
   },
   {
    "barkod": null,
@@ -275301,8 +275783,8 @@
    "karbonhidrat": 0.0,
    "seker": 0.0,
    "lif": 0.0,
-   "tuz": 5.7,
-   "sodyumMg": 2282,
+   "tuz": 5.8,
+   "sodyumMg": 2320,
    "porsiyonG": 30,
    "paketG": 100,
    "gorsel": "img/urun/8683411730081.webp",
@@ -275339,7 +275821,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/14901810/14901810-2c1dd4.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/ozlem-dana-fume-kuru-et-100g-p-e36232"
   },
   {
    "barkod": null,
@@ -278254,15 +278738,15 @@
    "ad": "Lifalif Granola Kuru Vişneli, Kakao Parçacıklı, Fındıklı Granola",
    "kategori": "tahil",
    "birim": "g",
-   "kcal": 450,
-   "protein": 11.0,
-   "yag": 21.0,
-   "doymusYag": 6.8,
-   "karbonhidrat": 51.0,
+   "kcal": 471.0,
+   "protein": 10.0,
+   "yag": 24.0,
+   "doymusYag": 4.6,
+   "karbonhidrat": 50.0,
    "seker": 16.0,
-   "lif": 6.6,
-   "tuz": null,
-   "sodyumMg": null,
+   "lif": 8.2,
+   "tuz": 0.45,
+   "sodyumMg": 180,
    "porsiyonG": 40,
    "paketG": 200,
    "gorsel": "img/urun/8690526024608.webp",
@@ -278278,7 +278762,7 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "kategori",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
@@ -278288,7 +278772,11 @@
    "alerjenler": [
     "gluten"
    ],
-   "izEser": null,
+   "izEser": [
+    "yumurta",
+    "yer fıstığı",
+    "sert kabuklu yemiş"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "d",
@@ -278301,8 +278789,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05099189/5099189_1-9fd8ce.jpg",
-   "dogrulama": "gonullu",
-   "tuzTahmin": 0.4
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/eti-lifalif-granola-kuru-visneli-kakao-parcacikli-findikli-200-g-p-4dceb5"
   },
   {
    "barkod": "8690526039503",
@@ -278481,10 +278970,10 @@
    "yag": 6.9,
    "doymusYag": 1.2,
    "karbonhidrat": 56.0,
-   "seker": 0.0,
+   "seker": 1.3,
    "lif": 11.0,
-   "tuz": 0.2,
-   "sodyumMg": 79,
+   "tuz": 0.0,
+   "sodyumMg": 0,
    "porsiyonG": 40,
    "paketG": 300,
    "gorsel": "img/urun/8683200063031.webp",
@@ -278525,7 +279014,9 @@
    "mensei": "Russia",
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05090031/5090031_1-59df5a.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/fellas-glutensiz-yulaf-ezmesi-300-g-p-4daaef"
   },
   {
    "barkod": "8682588741852",
@@ -278898,7 +279389,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05099201/5099201_1-3eb65c.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/kelloggs-granola-klasik-340-g-p-4dcec1"
   },
   {
    "barkod": "8682530221982",
@@ -278937,8 +279430,15 @@
    "gorselSayfa": "https://www.migros.com.tr/kelloggs-ilave-sekersiz-granola-hurmali-ve-bademli-250-g-p-4dab1a",
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "gluten",
+    "sert kabuklu yemiş",
+    "sülfit"
+   ],
+   "izEser": [
+    "süt",
+    "yumurta"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "d",
@@ -278951,7 +279451,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05090074/05090074_1-1ce294.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/kelloggs-ilave-sekersiz-granola-hurmali-ve-bademli-250-g-p-4dab1a"
   },
   {
    "barkod": "8690504271833",
@@ -278959,13 +279461,13 @@
    "ad": "Kırmızı Meyveli Tam Buğday Ve Pirinç Gevreği",
    "kategori": "tahil",
    "birim": "g",
-   "kcal": 373,
-   "protein": 7.5,
-   "yag": 1.2,
-   "doymusYag": 0.0,
-   "karbonhidrat": 82.5,
+   "kcal": 380.0,
+   "protein": 9.0,
+   "yag": 1.6,
+   "doymusYag": 0.4,
+   "karbonhidrat": 80.0,
    "seker": 19.0,
-   "lif": 5.0,
+   "lif": 4.7,
    "tuz": 0.79,
    "sodyumMg": 315,
    "porsiyonG": 40,
@@ -278983,15 +279485,20 @@
    },
    "marketKodu": null,
    "lifTahmin": null,
-   "lifKaynak": "off",
+   "lifKaynak": "market-etiketi",
    "porsiyonKaynak": "etiket",
    "benzerKaynak": null,
    "gorselKaynak": "migros",
    "gorselSayfa": "https://www.migros.com.tr/kelloggs-special-k-kirmizi-meyveli-tam-bugday-ve-pirinc-gevregi-400-g-p-4dcaec",
    "grup": "Tahıl ve kuru gıda",
    "icindekiler": null,
-   "alerjenler": null,
-   "izEser": null,
+   "alerjenler": [
+    "gluten"
+   ],
+   "izEser": [
+    "süt",
+    "soya"
+   ],
    "katkilar": null,
    "nova": null,
    "nutriscore": "c",
@@ -279004,7 +279511,9 @@
    "mensei": null,
    "kaynakTarihi": "2026-12-18",
    "gorselUrl": "https://images.migrosone.com/sanalmarket/product/05098220/5098220_1-5de4cc.jpg",
-   "dogrulama": "gonullu"
+   "dogrulama": "iki-kaynak",
+   "dogrulamaNeden": "Türkçe etiket (market sayfası) ile karşılaştırıldı",
+   "dogrulamaKaynak": "https://www.migros.com.tr/kelloggs-special-k-kirmizi-meyveli-tam-bugday-ve-pirinc-gevregi-400-g-p-4dcaec"
   },
   {
    "barkod": "8682530221968",
