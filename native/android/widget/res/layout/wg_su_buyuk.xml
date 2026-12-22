@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"  android:background="@drawable/wg_zemin_su" android:clipToOutline="true" >
+    <ImageView android:id="@+id/su_zemin" android:layout_width="match_parent" android:layout_height="match_parent"  android:importantForAccessibility="no" android:scaleType="fitXY"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"  android:orientation="vertical" android:padding="12dp">
+        <LinearLayout android:id="@+id/su_yazi_alan" android:layout_width="match_parent" android:layout_height="0dp"  android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/su_sayi" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:importantForAccessibility="no" android:adjustViewBounds="true"/>
+            <TextView android:id="@+id/su_toplam" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="/ 13 bardak" android:textSize="14sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="4dp"/>
+            <TextView android:id="@+id/su_kalan" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="7 bardak kaldı" android:textSize="12sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"  android:orientation="horizontal">
+            <FrameLayout android:id="@+id/su_eksi" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="2" android:layout_marginEnd="8dp" android:background="@drawable/wg_dugme_su_yan"><ImageView android:layout_width="18dp" android:layout_height="18dp"  android:src="@drawable/wg_ik_eksi" android:importantForAccessibility="no" android:layout_gravity="center"/></FrameLayout>
+            <FrameLayout android:id="@+id/su_arti" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="3" android:background="@drawable/wg_dugme_su_ana"><ImageView android:layout_width="22dp" android:layout_height="22dp"  android:src="@drawable/wg_ik_arti_su" android:importantForAccessibility="no" android:layout_gravity="center"/></FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

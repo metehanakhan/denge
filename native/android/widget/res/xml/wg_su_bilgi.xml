@@ -5,8 +5,7 @@
     android:targetCellWidth="1" android:targetCellHeight="1"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/wg_su_kucuk"
-    android:previewLayout="@layout/wg_su_kucuk"
+    android:initialLayout="@layout/wg_ilk"
     android:previewImage="@drawable/wg_onizleme_su"
     android:description="@string/wg_su_aciklama_secici"
     android:widgetCategory="home_screen" />

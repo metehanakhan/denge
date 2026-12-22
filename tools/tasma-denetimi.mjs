@@ -42,6 +42,7 @@ export const YERLER = [
   ['planim-olustur', 'bugun', ac('/js/views/plan.js', 'm.olusturOnizle({})')],
   ['program', 'daha', ac('/js/program.js', 'm.programAc()')],
   ...['hesap', 'profil', 'modlar', 'hatirlatma', 'hc', 'su', 'kartlar', 'hakkinda', 'gorunum'].map((e) => [e, 'daha', tikla(e)]),
+  ['foto-kaynaklari', 'daha', ac('/js/yemekGorsel.js', 'await m.fotoKaynaklariAc()')],
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
   // Beden asistanı: tür çipleri sona kaymış hâlde (jean) ve giysi ölçüsü girme alt penceresi (Z6-F1)
   ['beden-jean', 'daha', ac('/js/bedenEkran.js', "m.bedenAsistaniAc({ tur: 'jean' })")],

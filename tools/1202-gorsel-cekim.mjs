@@ -21,12 +21,12 @@ const yemek = (id) => `const { FOODS } = await import('/js/foods.js'); (await im
 const E = {
   cikolata: ara('milka'), kuruyemis: ara('fındık'), icecek: ara('cappy'),
   raf: raf('atistirmalik'),
-  icecekler: ara('çay'), pastalar: ara('pasta'), corbalar: ara('çorbası'), salatalar: ara('salata'), makarnalar: ara('makarna'),
-  ayran: yemek('ayran'), pasta: yemek('cilekli-pasta'), makarna: yemek('spagetti-bolonez'), baklava: yemek('sobiyet'),
+  icecekler: ara('çay'), pastalar: ara('pasta'), corbalar: ara('çorbası'), salatalar: ara('salata'), makarnalar: ara('makarna'), kebaplar: ara('kebap'), dolmalar: ara('dolma'), borekler: ara('börek'),
+  ayran: yemek('ayran'), pasta: yemek('cilekli-pasta'), makarna: yemek('spagetti-bolonez'), baklava: yemek('sobiyet'), kebap: yemek('urfa-porsiyon'), cokertme: yemek('cokertme-kebabi'),
   temsili: ayrinti(`x.gt === 'cikolata-bitter'`), ambalaj: ayrinti(`!x.gt && /gofret/i.test(x.ad)`),
 };
 const CEKIM = [
-  ['icecekler', 412, 'koyu'], ['pastalar', 412, 'acik'], ['corbalar', 412, 'koyu'], ['salatalar', 412, 'acik'], ['makarnalar', 412, 'koyu'], ['pastalar', 360, 'koyu'], ['icecekler', 360, 'acik'],
+  ['icecekler', 412, 'koyu'], ['pastalar', 412, 'acik'], ['corbalar', 412, 'koyu'], ['salatalar', 412, 'acik'], ['makarnalar', 412, 'koyu'], ['pastalar', 360, 'koyu'], ['kebaplar', 412, 'koyu'], ['dolmalar', 412, 'acik'], ['borekler', 360, 'koyu'], ['kebap', 412, 'acik'], ['icecekler', 360, 'acik'],
   ['ayran', 412, 'koyu'], ['ayran', 412, 'acik'], ['pasta', 412, 'koyu'], ['pasta', 412, 'acik'], ['makarna', 412, 'acik'], ['baklava', 360, 'koyu'],
   ['cikolata', 412, 'koyu'], ['cikolata', 360, 'acik'], ['kuruyemis', 412, 'acik'], ['icecek', 412, 'koyu'],
   ['raf', 412, 'koyu'], ['raf', 360, 'acik'],

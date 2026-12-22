@@ -2955,3 +2955,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Düzelen kusurlar: telefonun geri tuşu kurulumda çalışmıyordu; elle 17 yazan 35 yaşla geçiyordu; kurulumda yedekten dönüş fotoğrafları getirmiyordu; cetvelde tam sayı yazıları kendi çizgisinin yanındaydı.
 - Sağlık: soru eksilmedi, hesap ve sınırlar aynı. Artık açık bir cevap ister (bir durum ya da "Hiçbiri"); hamilelik satırı kadında en üstte; liste sığmayan telefonda düğme önce listenin sonuna götürür.
 - Görüntü: `node tools/ilk-acilis-cekim.mjs once|sonra` (4 görünüm, yaklaşık 2 dakika). Çekim listesine eklenmedi: liste zaten iş akışının 15 dakikalık sınırına yakın.
+
+## Ana ekran widget'ları yenilendi (22 Aralık, dal `claude/widget-yenile`) (ONAYLANDI: kullanıcı ilk görsele "Güzel" dedi, yazılar ve boylar düzelince 1.20.2'ye girmesini istedi)
+
+- Beş widget'ın içeriği ve görünümü yeni: Bugün, Öğünler, Su, Hedefe yol, Sıradaki adım. Tablo ve kurallar: `docs/tasarim/WIDGET.md` §2. Görüntüler: `docs/tasarim/onay/1202-widget/`.
+- Sınıf ve sağlayıcı adları aynı: eklenmiş widget'lar güncellemede yerinde kalır (öykünücüde main'deki sürümün üstüne kurularak denendi, Android 11 ve 14).
+- `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
+- Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.

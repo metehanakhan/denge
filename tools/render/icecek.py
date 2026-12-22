@@ -46,6 +46,11 @@ ICECEK = {
     'buzlu-kahve': (SOGUK, 'berrak', (.13, .035, .008), {'buz': 3, 'yogun': 2}),
     'smoothie-yesil': (SOGUK, 'sut', (.26, .46, .09), {'kopuk': 40}),
     'smoothie-yaban': (SOGUK, 'sut', (.34, .13, .38), {'kopuk': 40}),
+    'bogurtlen': (SOGUK, 'berrak', (.20, .008, .09), {'yogun': 2}),
+    'hindistan-cevizi': (SOGUK, 'bulanik', (.94, .93, .88), {}),
+    'milkshake-fistikli': (SOGUK, 'sut', (.66, .72, .36), {'kopuk': 420}),
+    'tarhun': (SOGUK, 'berrak', (.10, .62, .16), {'kabarcik': 160, 'buz': 3}),
+    'mocha-frappe': (SOGUK, 'sut', (.40, .21, .11), {'kopuk': 200, 'krema': True}),
     'meyve-cayi': (SICAK, 'berrak', (.62, .02, .035), {}),
     'oralet': (SICAK, 'berrak', (.95, .33, .02), {}),
     'cay': (SICAK, 'berrak', (.60, .085, .006), {}),
@@ -155,7 +160,7 @@ def kur(ad, boyut, ornek):
             p.co = (x, 0, z); p.handle_right = (x + dx, 0, z + dz); p.handle_left = (x - dx, 0, z - dz)
         o = bpy.data.objects.new('kulp', k); o.rotation_euler = (0, 0, math.radians(-14)); bpy.context.collection.objects.link(o); o.data.materials.append(cam('kulp'))
     # İçecek cama hafifçe girer (arada hava kalırsa ek yansımalar rengi puslandırıyor), üstte cama tırmanan ince kenar
-    S = H * (.86 if kap == SOGUK else .84); e = -.008; ri = lambda z: r(z) - D - e
+    S = H * (.70 if sec.get('krema') else .86 if kap == SOGUK else .84); e = -.008; ri = lambda z: r(z) - D - e
     sivi = [(0, T + e), *yay(ri(T) - .13, T + e, ri(T + .13), T + .13), (ri(S * .55), S * .55), (ri(S), S + .018), (ri(S) - .03, S + .003), (ri(S) - .09, S), (0, S)]
     o = donel('icecek', sivi); m = icecek_mat(tur, renk, sec); o.data.materials.append(m)
     def kure(x, y, z, q, malz, bas=1):
@@ -182,6 +187,26 @@ def kur(ad, boyut, ornek):
         for x, y, z, rx, rz in [(-.24, -.20, S - .02, .28, .5), (.27, -.05, S + .03, -.35, 1.1), (-.02, .30, S + .06, .4, .2)][:sec['buz']]:
             bpy.ops.mesh.primitive_cube_add(size=.46, location=(x, y, z), rotation=(rx, rx * .7, rz)); b = bpy.context.object
             v = b.modifiers.new('y', 'BEVEL'); v.width = .07; v.segments = 5; b.data.materials.append(bm); [setattr(p, 'use_smooth', True) for p in b.data.polygons]
+    if sec.get('krema'):  # üç kat sıkma krem şanti, üstünde kakao sosu damlaları
+        kr = duz_mat('krema', (.93, .90, .83), .42, .4); sos = duz_mat('sos', (.055, .018, .008), .14, .1); N, M = 160, 40
+        for z0, r0, h in ((S - .02, ri(S) - .02, .40), (S + .27, .50, .36), (S + .53, .31, .42)):
+            K = []
+            for j in range(M + 1):
+                t = j / M; q = r0 * (math.sin(math.pi * (.30 + .70 * t)) ** .8 if t < 1 else 0)
+                K += [(q * (1 + .10 * math.cos(9 * (2 * math.pi * i / N + 1.1 * t))) * math.cos(2 * math.pi * i / N), q * (1 + .10 * math.cos(9 * (2 * math.pi * i / N + 1.1 * t))) * math.sin(2 * math.pi * i / N), z0 + h * t) for i in range(N)]
+            m = bpy.data.meshes.new('krema'); m.from_pydata(K, [], [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(M) for i in range(N)]); m.validate(); m.update()
+            [setattr(p, 'use_smooth', True) for p in m.polygons]; b = bpy.data.objects.new('krema', m); bpy.context.collection.objects.link(b); m.materials.append(kr)
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); KN = [o for o in sc.objects if o.name.startswith('krema')]
+        from mathutils import Vector as V_
+        for c in range(5):  # ince sos çizgileri: yukarıdan kremaya düşer
+            a0 = c * 1.256; L = []
+            for i in range(90):
+                t = i / 89; a = a0 + .7 * math.sin(3 * t); q = .02 + .56 * t; x, y = q * math.cos(a), q * math.sin(a)
+                v = sc.ray_cast(dg, V_((x, y, 4)), V_((0, 0, -1)))
+                if v[0] and v[4].name.startswith('krema'): L.append((*v[1][:2], v[1][2] + .006))
+            e_ = bpy.data.curves.new('sos', 'CURVE'); e_.dimensions = '3D'; e_.bevel_depth = .017; e_.bevel_resolution = 5; sp = e_.splines.new('POLY'); sp.points.add(len(L) - 1)
+            for p, k in zip(sp.points, L): p.co = (*k, 1)
+            b = bpy.data.objects.new('sos', e_); bpy.context.collection.objects.link(b); e_.materials.append(sos)
     # Zemin ve gölge render'da yok: aynı yumuşak gölge bütün görsellere sonradan eklenir (golge)
     isik('ana', (-3.6, -3.4, 5.2), (3, 3), 560, (1, .985, .96)); isik('dolgu', (4.4, -2.0, 3.2), (1.1, 4.6), 330, (1, 1, 1)); isik('arka', (.6, 5, 3.6), (4.5, 2.6), 300)
     w = bpy.data.worlds.new('d'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground')

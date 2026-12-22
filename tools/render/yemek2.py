@@ -34,8 +34,8 @@ def pilav_y(x=.75, y=.55, r=.52, tane=pirinc, renk='#F3ECDC', n=420):
     return f
 IZG_D = lambda: levha('d', dis_daire(.24, 90, .03), .09, .025, m=yas('domates', '#CC2F1E', '#B5301A', puruz=.25), nr=16, kenar_k=0)
 def biber_i(): return tup('b', [(.62 * t - .31, .10 * t * t, .06) for t in np.linspace(0, 1, 24)], lambda t: .085 * (1 - .75 * t ** 2), yas('biber', '#5E8E2C', '#3E641A', puruz=.3), 18, 4)
-SUS = [kopyala(IZG_D, [(.95, -.55, 0, (0, 0, 0)), (.62, -.80, 0, (0, 0, 40))]), kopyala(biber_i, [(1.02, -.15, 0, (0, 0, 60)), (.90, -.02, 0, (0, 0, 75))])]
-SOGAN_ = lambda x=-.95, y=.55: kopyala(sogan, [(x + rnd.uniform(-.2, .2), y + rnd.uniform(-.2, .2), .05 + .03 * i, (rnd.uniform(-30, 30), rnd.uniform(-30, 30), 40 * i)) for i in range(9)])
+SUS = [kopyala(IZG_D, [(.84, -.52, .075, (6, -10, 0)), (.55, -.78, .06, (10, -4, 40))]), kopyala(biber_i, [(1.02, -.15, 0, (0, 0, 60)), (.90, -.02, 0, (0, 0, 75))])]
+SOGAN_ = lambda x=-.95, y=.55: kopyala(sogan, [(x + rnd.uniform(-.24, .24), y + rnd.uniform(-.09, .09), .03 + .012 * i, (rnd.uniform(-10, 10), rnd.uniform(-10, 10), 40 * i)) for i in range(9)])
 def sis_kebap(renk=('#8A4A28', '#6A3218'), L=1.75, r=.125, dalga=True):
     m = et_m(*renk); s = rnd.uniform(0, 9); return boz(tup('s', [(t * L / 2, .03 * sin(3 * t + s), r * .82) for t in np.linspace(-1, 1, 90)], lambda t: r * (1 + (.10 * sin(t * 44 + s) if dalga else 0)) * (1 - .25 * abs(2 * t - 1) ** 8), m, 26, 5, bicim=lambda f, t: 1.12 if abs(cos(f)) > .7 else .92), .014, 7)
 def kusbasi_sis(yap, L=1.7):
@@ -46,8 +46,8 @@ def kusbasi_sis(yap, L=1.7):
     return f
 def lavas_alt(): m = mal('lavas', hx('#EFD7A6'), hx('#E2C186'), 3, benek=(hx('#A8682C'), 5.5, .60), puruz=.7, ss=.2, sso=.03, kab=[('gurultu', 12, .3)]); o = levha('l', dis_dik(1.95, 1.05, .22, 360, .04), .035, .012, lambda x, y: .03 * noise.noise(Vector((x * 2.5, y * 2.5, 3))), m=m, nr=50, kenar_k=0); yer(o, (-.15, .12, Z + .03), (0, 0, 14))
 def sisler(yap, n=2, y0=.22, d=-.42, a=14): return koy(yap, [(-.12 + .06 * i, y0 + d * i, .06, (0, 0, a)) for i in range(n)])
-KIZIL = lambda: sis_kebap(('#9A4420', '#7A2E12')); T('kebap-adana', 'Tabakta lavaş üstünde şiş kebap, köz biber ve domates', lavas_alt, sisler(KIZIL), *SUS, SOGAN_(-.55, .98)); T('kebap-pilavli', 'Tabakta pilavlı şiş kebap', pilav_y(), sisler(KIZIL, 2, -.02, -.42, 10), *SUS)
-T('ciger-sis', 'Tabakta ciğer şiş, soğan ve köz biberle', lavas_alt, sisler(kusbasi_sis(lambda: topak(et_m('#7A3E26', '#5A2A18'), .15)), 2), *SUS, SOGAN_(-.55, .98)); T('kebap-patlican', 'Tabakta patlıcan kebabı', sisler(lambda: kusbasi_sis_k(), 2, .30, -.52), *SUS)
+KIZIL = lambda: sis_kebap(('#9A4420', '#7A2E12')); T('kebap-adana', 'Tabakta lavaş üstünde şiş kebap, köz biber ve domates', lavas_alt, sisler(KIZIL), *SUS, SOGAN_(-.42, .84)); T('kebap-pilavli', 'Tabakta pilavlı şiş kebap', pilav_y(), sisler(KIZIL, 2, -.02, -.42, 10), *SUS)
+T('ciger-sis', 'Tabakta ciğer şiş, soğan ve köz biberle', lavas_alt, sisler(kusbasi_sis(lambda: topak(et_m('#7A3E26', '#5A2A18'), .15)), 2), *SUS, SOGAN_(-.42, .84)); T('kebap-patlican', 'Tabakta patlıcan kebabı', sisler(lambda: kusbasi_sis_k(), 2, .30, -.52), *SUS)
 def kusbasi_sis_k():
     G = [tup('c', [(t * 1.0, 0, .17) for t in (-1, 0, 1)], .018, mal('cubuk', hx('#C9A268'), puruz=.7), 10, 3)]
     for i in range(9):
@@ -80,7 +80,7 @@ def yog_sos(x=0, y=0, r=1.05, renk=('#F1ECE0', '#E8E0CE'), z=.0, h=.10):
 def kirmizi_sos(x, y, r, z=.10): return yog_sos(x, y, r, ('#B8381A', '#9E2A10'), z, .05)
 def doner_d(): m = et_m('#A8683A', '#84492A'); o = levha('d', dis_dik(.62, .22, .08, 160, .05), .03, .010, lambda x, y: .07 * sin(5 * x + rnd.random() * .01) + .02 * gur(x * 5, y * 5), m=m, nr=22, kenar_k=0); return o
 T('iskender', 'Tabakta yoğurtlu, soslu iskender', kopyala(kruton, [(rnd.uniform(-.8, .6), rnd.uniform(-.7, .7), .09, (0, 0, 40 * i)) for i in range(26)]), kopyala(lambda: doner_d(), [(rnd.uniform(-.62, .52), rnd.uniform(-.55, .60), .20 + .035 * (i // 6), (rnd.uniform(-14, 14), rnd.uniform(-14, 14), rnd.uniform(-30, 40))) for i in range(34)]), kirmizi_sos(-.05, .05, .46, .36), yog_sos(.92, .15, .36, h=.24), kopyala(biber_i, [(-.95, -.40, .02, (0, 0, -40)), (.55, -.92, .02, (0, 0, 10))]))
-T('ali-nazik', 'Tabakta yoğurtlu patlıcan üstünde et', yog_sos(-.02, .02, 1.02, ('#EBE3CC', '#DCD0B0'), 0, .16), kopyala(lambda: et(.14), [(q * cos(a), q * sin(a), .24 + .10 * yum(.6, 0, q), (0, 0, 60 * i)) for i, (q, a) in enumerate((.58 * rnd.random() ** .5, rnd.uniform(0, 6.3)) for _ in range(28))]), kopyala(maydanoz, [(rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), .38, (20, 0, 50 * i)) for i in range(14)])); T('cokertme', 'Tabakta kibrit patates üstünde çökertme kebabı', KIZ(-.1, .05, 44), yog_sos(-.05, .05, .62, z=.40), kopyala(lambda: et(.15), [(rnd.uniform(-.45, .4), rnd.uniform(-.38, .48), .54, (0, 0, 60 * i)) for i in range(17)]), *SUS)
+T('ali-nazik', 'Tabakta yoğurtlu patlıcan üstünde et', yog_sos(-.02, .02, 1.02, ('#EBE3CC', '#DCD0B0'), 0, .16), kopyala(lambda: et(.14), [(q * cos(a), q * sin(a), .24 + .10 * yum(.6, 0, q), (0, 0, 60 * i)) for i, (q, a) in enumerate((.58 * rnd.random() ** .5, rnd.uniform(0, 6.3)) for _ in range(28))]), kopyala(maydanoz, [(rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), .38, (20, 0, 50 * i)) for i in range(14)])); T('cokertme', 'Tabakta kibrit patates üstünde çökertme kebabı', kopyala(patates_c, [(-.12 + q * cos(a), .05 + q * .92 * sin(a), .04 + .045 * (i // 26), (rnd.uniform(-7, 7), rnd.uniform(-7, 7), rnd.uniform(0, 180))) for i, (q, a) in enumerate((.74 * rnd.random() ** .5, rnd.uniform(0, 6.3)) for _ in range(84))]), yog_sos(-.12, .06, .56, z=.17), kopyala(lambda: et(.14), [(-.12 + q * cos(a), .06 + q * sin(a), .30 + .08 * yum(.45, 0, q), (0, 0, 60 * i)) for i, (q, a) in enumerate((.42 * rnd.random() ** .5, rnd.uniform(0, 6.3)) for _ in range(20))]), *SUS)
 def beyti(): L = [levha('b', dis_daire(.25, 100, .03), .26, .05, m=mal('lavas', hx('#E9C98C'), hx('#CF9A4E'), 4, puruz=.6, ss=.2, sso=.03), nr=16, yan=6, kenar_k=0), levha('i', dis_daire(.185, 90, .05), .275, .03, m=et_m('#8A4A28', '#6A3218'), nr=16, yan=4, kenar_k=0)]; return birles(L)
 T('beyti', 'Tabakta yoğurtlu, domates soslu beyti sarma', yog_sos(-.05, .05, .52), koy(beyti, [(.78 * cos(a), .74 * sin(a), .02, (0, 0, 0)) for a in np.linspace(0, 2 * pi, 9, endpoint=False)]), kirmizi_sos(-.05, .05, .36, .09), kopyala(maydanoz, [(rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), .34, (20, 0, 50 * i)) for i in range(16)]))
 T('kebap-karisik', 'Tabakta karışık kebap', sisler(KIZIL, 1, .62, 0, 12), koy(kusbasi_sis(lambda: topak(mal('tavuk', hx('#DDA45A'), hx('#B87A34'), 6, puruz=.5, cila=.15), .15), 1.6), [(-.10, .18, .02, (0, 0, 13))]), kopyala(koftex(r=.20), [(-.55, -.32, .10, (0, 0, 10)), (-.10, -.28, .10, (0, 0, 14)), (-.35, -.68, .10, (0, 0, 12))]), *SUS); T('halep-isi', 'Tabakta domates soslu Halep işi kebap', kirmizi_sos(0, .05, .95, 0), sisler(lambda: sis_kebap(('#9A4420', '#7A2E12'), 1.5), 3, .45, -.40), kopyala(maydanoz, [(rnd.uniform(-.8, .8), rnd.uniform(-.7, .7), .10, (20, 0, 50 * i)) for i in range(20)]))
@@ -246,5 +246,13 @@ PG('paskalya', 'Paskalya çöreği', ('#A85E1E', '#8E4A12'), ('badem', 30, (.07,
 tur('tava-keki', 27, aciklama='Tavada pişen sade kek dilimleri')(lambda: pasta([('k', VAN, .46)], mal('kabuk', hx('#C98A3E'), hx('#A8662A'), 3, puruz=.5, cila=.15), None, lambda_kap()))
 def lambda_kap(): return mal('kabuk', hx('#C98A3E'), hx('#A8662A'), 3, puruz=.6)
 tur('pasta-dondurma', 27, 0, .86, 'Bir dilim dondurmalı pasta', True)(lambda: pasta([('k', KAK, .16), ('m', dondurma_m('#F6EBD2', '#EEDFBE'), .28), ('m', dondurma_m('#E9A9B4', '#DE94A2'), .28)], sos('#3A1A0C'), hep(kirinti('fistik', 60, .035, .1), rozetler('#F6EEE0'))))
+
+@tur('grissini', 34, aciklama='Çubuk ekmek (grissini)')
+def grissini():
+    m = mal('cubuk', hx('#E3B76E'), hx('#C98F45'), 4, uzat=(.6, 3, 3), puruz=.55, ss=.15, sso=.03, kab=[('gurultu', 24, .4)]); S = []
+    for i in range(4):
+        L = rnd.uniform(1.15, 1.3); e = rnd.uniform(-.05, .05); f = rnd.uniform(0, 6); o = tup('c', [(L * u, e * u * u, 0) for u in np.linspace(-1, 1, 70)], lambda t: .092 * (1 + .10 * sin(9 * t + f)) * (1 if .03 < t < .97 else .75), m, 22, 4); boz(o, .014, 5); S.append(o)
+    for i in range(16): kopya(S[i % 4], (rnd.uniform(-.10, .10), (i % 6 - 2.5 + .5 * (i // 6 % 2)) * .21, .095 + (i // 6) * .175), (rnd.uniform(0, 360), rnd.uniform(-1.5, 1.5), 16 + rnd.uniform(-6, 6)))
+    sil(*S)
 
 if __name__ == '__main__': urun.main()

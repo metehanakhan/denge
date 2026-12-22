@@ -12,8 +12,10 @@ import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.SizeF;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.text.NumberFormat;
+import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -21,8 +23,9 @@ import org.json.JSONObject;
 
 /**
  * Kiloa widget'larının ortak tabanı (120/widget). Her widget özetten (WidgetVeri) bir RemoteViews kurar.
- * Android 12+: boyuta göre yerleşim (RemoteViews(Map<SizeF, RemoteViews>)), iki temalı görseller (setIcon gündüz/gece),
- * tema renkleri (setColorStateList ile kaynak). Eski sürümlerde boyut seçeneklerden, tema o anki yapılandırmadan okunur.
+ * Android 12+: boyuta göre yerleşim (RemoteViews(Map<SizeF, RemoteViews>)), iki temalı görseller (setIcon gündüz/gece).
+ * Eski sürümlerde boyut seçeneklerden, tema o anki yapılandırmadan okunur.
+ * Sınıf adları ve sağlayıcı xml adları DEĞİŞMEZ: ana ekrana eklenmiş widget'lar güncellemede bu adlarla tanınır.
  */
 public abstract class WidgetTaban extends AppWidgetProvider {
     static final String EK_EYLEM = "kiloa_widget";
@@ -122,11 +125,51 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         return PendingIntent.getActivity(c, istek, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Uygulamayı açmadan +1 bardak su (WidgetEylemAlici). */
-    static PendingIntent suEklePI(Context c) {
+    /** Uygulamayı açmadan +1 bardak su ya da son bardağı geri al (WidgetEylemAlici). */
+    static PendingIntent suPI(Context c, boolean ekle) {
         Intent i = new Intent(c, WidgetEylemAlici.class);
-        i.setAction(c.getPackageName() + WidgetEylemAlici.SU_EKLE);
-        return PendingIntent.getBroadcast(c, 7101, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        i.setAction(c.getPackageName() + (ekle ? WidgetEylemAlici.SU_EKLE : WidgetEylemAlici.SU_AZALT));
+        return PendingIntent.getBroadcast(c, ekle ? 7101 : 7102, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static final String[] OGUNLER = { "kahvalti", "ogle", "aksam", "ara" };
+    private static final int[] OGUN_AD = { R.string.wg_kahvalti, R.string.wg_ogle, R.string.wg_aksam, R.string.wg_ara };
+
+    /** Saatin öğünü (uygulamadaki js/yemekSec.js ogunTahmin ile aynı; Ramazan'da sahur ve iftar saatleri özetten). */
+    static String simdikiOgun(JSONObject oz) {
+        LocalTime t = LocalTime.now();
+        JSONObject r = oz == null ? null : oz.optJSONObject("ramazan");
+        if (r != null) return Siradaki.ramazanOgunu(t.getHour() + t.getMinute() / 60.0, r.optDouble("iftar", 19), r.optDouble("sahur", 5));
+        return Siradaki.ogun(t.getHour());
+    }
+
+    static String ogunAdi(Context c, JSONObject oz, String ogun) {
+        String ad = alt(oz, "ogunAd").optString(ogun, "");
+        return ad.isEmpty() ? c.getString(OGUN_AD[Math.max(0, java.util.Arrays.asList(OGUNLER).indexOf(ogun))]) : ad;
+    }
+
+    /** Düğme yazısı: "Akşam yemeği ekle"; dar yerde "+" simgesinin yanında "Akşam yemeği". */
+    static String ogunEkleYazisi(Context c, JSONObject oz, String ogun, boolean uzun) {
+        String ad = ogunAdi(c, oz, ogun);
+        if (ad.equals("Öğle") || ad.equals("Akşam")) ad = c.getString(R.string.wg_yemegi, ad);
+        return uzun ? c.getString(R.string.wg_ad_ekle, ad) : ad;
+    }
+
+    /**
+     * Yazı boyu telefonun yazı ayarıyla büyür, ama kutusunun izin verdiği yere kadar (enCok kat). Dar düğme ve kutularda
+     * büyük yazı tipinde kelime kesilmesin; ekran okuyucu tam metni contentDescription'dan okur.
+     */
+    static void yaziBoyu(Context c, RemoteViews rv, int id, float sp, float enCok) {
+        float o = c.getResources().getConfiguration().fontScale;
+        rv.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_DIP, sp * Math.min(o, enCok));
+    }
+
+    static void goster(RemoteViews rv, int id, boolean acik) {
+        rv.setViewVisibility(id, acik ? View.VISIBLE : View.GONE);
+    }
+
+    static int binde(double oran) {
+        return (int) Math.round(1000 * Math.max(0, Math.min(1, oran)));
     }
 
     static String sayi(double v) {
@@ -135,10 +178,12 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         return f.format(Math.round(v));
     }
 
-    static String ondalik(double v, int basamak) {
+    /** Kilo: her zaman tek ondalık ("20,0"), uygulamadaki gibi. */
+    static String kg(double v) {
         NumberFormat f = NumberFormat.getNumberInstance(TR);
-        f.setMinimumFractionDigits(0);
-        f.setMaximumFractionDigits(basamak);
+        f.setMinimumFractionDigits(1);
+        f.setMaximumFractionDigits(1);
+        f.setRoundingMode(java.math.RoundingMode.HALF_UP);
         return f.format(v);
     }
 
@@ -152,6 +197,7 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.wg_bos);
         rv.setTextViewText(R.id.wg_bos_yazi, oz == null ? c.getString(R.string.wg_bos_ac) : c.getString(R.string.wg_bos_kurulum));
         rv.setOnClickPendingIntent(KOK, ac(c, "bugun", null));
+        rv.setOnClickPendingIntent(R.id.wg_bos_dugme, ac(c, "bugun", null));
         return rv;
     }
 
