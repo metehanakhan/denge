@@ -1,7 +1,7 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
 import { anahtar, store, gunEkle, gunFarki, gunOku } from './store.js';
 import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis, kayitModu, kiloOzeti } from './calc.js';
-import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
+import { kocKarti, aralikSeridi, gunNoktalari, gunCubuklari } from './kocKarti.js';
 import {
   NEDENLER, nedenAd, nedenBekleyen, nedenKaydet, nedenPlanlari, haftalikIcgoru, ICGORU_GUN, veriGunu,
   egerPlanlari, egerKaydet, egerSil, bugunkuPlanlar, egerGizle, plato, PLATO_LISTESI, harcamayiYenidenHesapla,
@@ -186,7 +186,7 @@ function saglikKarti(a) {
       seviye: 'dikkat', simge: 'kalpAcil', baslik: 'Bu hafta çok az yedin', veri: 'data-kural="kisitlama"', kapatilabilir: 'data-kural-kapat="kisitlama"',
       metin: kayitModu(p) ? `Son 5 günde ortalama <b>${sayi(k.ortalama)} kcal</b> yazdın; bu dönem için çok az. Bunu doktorunla konuş.`
         : `Son 5 günde ortalama <b>${sayi(k.ortalama)} kcal</b> yazdın; bu, güvenli tabanın epey altında. Hedefine yakın yemek uzun vadede daha çok kilo verdirir.`,
-      gorsel: gunNoktalari(gunler, `Tabanın altında kalan günler: ${gunler.filter((g) => g.dolu).map((g) => g.ad).join(', ') || 'yok'}`),
+      gorsel: gunNoktalari(gunler, `Tabanın altında kalan günler: ${gunler.filter((g) => g.dolu).map((g) => g.ad).join(', ') || 'yok'}`, { isaret: 'nokta' }),
       eylemler: [{ ad: 'Neden önemli?', attr: 'data-kk-neden="kisitlama"' }],
       not: 'Bu bir tanı değil.',
     });
@@ -292,7 +292,7 @@ export function icgoruKocKarti(ic, a = anahtar(), { sinif = '' } = {}) {
     seviye: 'bilgi', simge: 'ogun', ust: 'Koçun notu', sinif: `genis icgoru-kart${sinif ? ' ' + sinif : ''}`, veri: 'data-icgoru',
     baslik: `${ic.adet ? `Ara öğünden ${sayi(ic.kcal)} kcal` : 'Bu hafta ara öğün yok'} ${soru}`,
     metin: esc(cumle),
-    gorsel: gunNoktalari(gunler.map((t) => ({ ad: t === anahtar() ? 'Bugün' : gunKisa(t), dolu: (gunOku(t)?.ogun?.ara || []).length > 0 })), `Son 7 gün: ${ic.adet} ara öğün kaydı, ${sayi(ic.kcal)} kcal`),
+    gorsel: ic.adet ? gunCubuklari(gunler.map((t) => ({ ad: t === anahtar() ? 'Bugün' : gunKisa(t), bugun: t === anahtar(), deger: (gunOku(t)?.ogun?.ara || []).reduce((x, k) => x + (k.k || 0), 0) })), { yaz: sayi, etiket: `Son 7 gün: ${ic.adet} ara öğün kaydı, ${sayi(ic.kcal)} kcal` }) : '',
     eylemler: [{ ad: 'Plan yaz', attr: 'data-eger-ac' }],
   });
 }

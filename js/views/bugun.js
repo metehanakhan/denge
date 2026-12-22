@@ -145,7 +145,7 @@ function doktorKartiDoldur(kok, p) {
 export const adimYuzdesi = (adim, hedef) => `%${hedef > 0 ? Math.round((adim / hedef) * 100) : 0}`;
 
 // Kutu başlığı simgesi (R9b; Denetim 8 / C2, K3): iki temada ortak simge kutusu (Protein ve Kilo kartlarıyla aynı kalıp)
-const kutuSimgesi = (ad) => simgeKutusu(ad, 28);
+const kutuSimgesi = (ad) => simgeKutusu(ad, 32);
 
 // Kalori göstergesi (Denetim 8 / C1: iki temada da aynı bileşen; Gün'de beyaz kart, yay turuncu): 240° yay (sol alttan sağ alta), konu degradesi, hafif parlama, ucunda beyaz top.
 // 119/bugun: yayın içinde 25 çentiklik kadran (her biri ölçeğin %4'ü, beşte bir uzun); dolu kısmın çentikleri yanar.
@@ -286,7 +286,7 @@ export function render(kok) {
     `;
   const proteinKart = `
     <section class="kart protein-kart">
-      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Protein nereden alırım?" aria-label="Protein. Asistana sor: Protein nereden alırım?">${simgeKutusu('protein', 28)}Protein</button></h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
+      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Protein nereden alırım?" aria-label="Protein. Asistana sor: Protein nereden alırım?">${simgeKutusu('protein', 32)}Protein</button></h2><span class="mini"><b>${sayi(t.p)}</b> / ${pl.protein} g</span></div>
       ${mezura({ deger: t.p, hedef: pl.protein, yazi: false, birim: 'g protein', konu: 'protein' })}
       ${pl.proteinArtacak ? `<p class="ikincil kucuk pk-kademe">Hedef ${pl.proteinArtacak}. haftadan sonra artacak</p>` : ''}
       <div class="pk-alt">${makroSatir(makrolar[1])}${makroSatir(makrolar[2])}</div>
@@ -365,7 +365,7 @@ export function render(kok) {
   };
   const kiloKart = `
     <section class="kart kilo-kart${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-kutu">
-      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Kilom nasıl gidiyor?" aria-label="Kilo. Asistana sor: Kilom nasıl gidiyor?">${simgeKutusu('kilo', 28)}Kilo</button></h2><a class="ikon-dugme bas-git" href="#/ilerleme" aria-label="Kilo grafiği">${ikon('sag', 'k')}</a></div>
+      <div class="pk-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Kilom nasıl gidiyor?" aria-label="Kilo. Asistana sor: Kilom nasıl gidiyor?">${simgeKutusu('kilo', 32)}Kilo</button></h2><a class="ikon-dugme bas-git" href="#/ilerleme" aria-label="Kilo grafiği">${ikon('sag', 'k')}</a></div>
       ${kOz ? `
         <div class="kilo-ana">
           <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>

@@ -65,7 +65,7 @@ export function kiloOzetKarti(s = store.get(), bugun = anahtar()) {
   };
   return `
     <section class="kart kilo-kart ozet-kilo${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-ozet">
-      <div class="pk-bas"><h2>${simgeKutusu('kilo', 28)}Kilo</h2><button type="button" class="metin-dugme" data-ilerleme-sekme="kilo">Grafik</button></div>
+      <div class="pk-bas"><h2>${simgeKutusu('kilo', 32)}Kilo</h2><button type="button" class="metin-dugme" data-ilerleme-sekme="kilo">Grafik</button></div>
       ${kOz ? `
         <div class="kilo-ana">
           <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>
@@ -149,7 +149,7 @@ export function proteinOrtalamasi(s = store.get(), bugun = anahtar()) {
 export function proteinKarti({ ort, gun }, hedef, dagilim = '') {
   return `
     <section class="kart protein-kart" data-tur="protein-ort">
-      <div class="pk-bas"><h2>${simgeKutusu('protein', 28)}Protein ortalaması</h2>${ort != null ? `<span class="mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g</span>` : ''}</div>
+      <div class="pk-bas"><h2>${simgeKutusu('protein', 32)}Protein ortalaması</h2>${ort != null ? `<span class="mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g</span>` : ''}</div>
       ${ort != null ? `${mezura({ deger: ort, hedef, yazi: false, birim: 'g protein', konu: 'protein', etiketAd: `Günlük protein ortalaması ${sayi(ort)} g, hedef ${sayi(hedef)} g` })}
       <p class="ikincil kucuk pk-not">${gun} gün ort.</p>${dagilim}` :'<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
     </section>`;

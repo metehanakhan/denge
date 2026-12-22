@@ -186,9 +186,9 @@ export function harcamaCizgisi({ noktalar = [], genislik = 328, yukseklik = 128 
 // Yedi günlük küçük çubuklar ("Bu hafta" kutuları): değer yoksa ince taban, bugün son; aria-hidden (sayı kutuda yazılı)
 export function haftaCubuklari(degerler, { genislik = 84, yukseklik = 22 } = {}) {
   const v = degerler.map((d) => (Number.isFinite(d) && d > 0 ? d : 0));
-  const mx = Math.max(...v, 1), n = v.length, ara = 3, w = (genislik - ara * (n - 1)) / n;
+  const mx = Math.max(...v, 1), n = v.length, ara = 5, w = (genislik - ara * (n - 1)) / n;
   return `<svg class="ilg-hafta" width="${genislik}" height="${yukseklik}" viewBox="0 0 ${genislik} ${yukseklik}" preserveAspectRatio="none" aria-hidden="true">${v.map((d, i) => {
     const h = d ? Math.max(3, (d / mx) * yukseklik) : 2;
-    return `<rect class="${d ? 'ilg-hc' : 'ilg-hc bos'}" x="${f1(i * (w + ara))}" y="${f1(yukseklik - h)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(2, w / 2))}" style="--i:${i}"/>`;
+    return `<rect class="${d ? 'ilg-hc' : 'ilg-hc bos'}" x="${f1(i * (w + ara))}" y="${f1(yukseklik - h)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(4, w / 2))}" style="--i:${i}"/>`;
   }).join('')}</svg>`;
 }

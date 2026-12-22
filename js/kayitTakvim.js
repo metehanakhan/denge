@@ -1,7 +1,8 @@
 // Tutarlılık kartı ve kayıt takvimi (ANA_PLAN §5 madde 4 ve 5, Ö-04): İlerleme > Özet.
-// Hesap js/calc.js'te (tutarlilik, kayitTakvimi); bu dosya yalnız çizer. Kartta tek cümle ve son 12 haftanın kareleri;
+// Hesap js/calc.js'te (tutarlilik, kayitTakvimi); bu dosya yalnız çizer. Kartta tek cümle ve son 12 haftanın kapsülleri;
 // açıklama ve lejant karta dokununca açılan sayfada (kelime bütçesi). Dil: yazılan gün sayılır, boş gün anılmaz.
-// Karenin anlamı yalnız renkte değil biçimde: tam gün dolu kare, tek kayıt yarısı dolu, boş gün çerçeve; bugün halkalı.
+// Günün anlamı yalnız renkte değil biçimde: tam gün kalın kapsül (art arda günler birleşir), tek kayıt küçük nokta, boş gün
+// halka; bugün işaretli. Her sütun bir hafta.
 import { tutarlilik, kayitTakvimi, seriDurumu } from './calc.js';
 import { store, anahtar } from './store.js';
 import { sayfaAc, sayi } from './ui.js';
@@ -20,7 +21,11 @@ export function tutarlilikCumlesi({ yazilan, gun }) {
 
 const GUN_ADI = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const tarih = (a, s) => new Date(a + 'T12:00:00').toLocaleDateString('tr-TR', s);
-const izgara = (v, bugun) => v.gunler.map((g) => `<i class="kyt-${g.durum}${g.t === bugun ? ' kyt-simdi' : ''}"></i>`).join('');
+// Bir haftada art arda tam yazılan günler tek kapsülde birleşir: kapsülün ucu, komşusu tam olmayan gündür (haftalar ayrı sütun)
+const izgara = (v, bugun) => v.gunler.map((g, i) => {
+  const yanTam = (k) => Math.floor(k / 7) === Math.floor(i / 7) && v.gunler[k]?.durum === 'tam';
+  return `<i class="kyt-${g.durum}${yanTam(i - 1) ? '' : ' kyt-ilk'}${yanTam(i + 1) ? '' : ' kyt-son'}${g.t === bugun ? ' kyt-simdi' : ''}"></i>`;
+}).join('');
 
 // Ekran okuyucu özeti: renk ve biçim görünmeden de aynı bilgi
 export function takvimOzeti(v) {
@@ -37,7 +42,7 @@ export function tutarlilikKarti(s = store.get(), bugun = anahtar()) {
     </section>`;
 }
 
-// Sayfa: aynı kareler gün ve ay adlarıyla, lejant, tek açıklama ve sürüyorsa seri. Haftalık sayılar ekran okuyucu için liste.
+// Sayfa: aynı takvim gün ve ay adlarıyla, lejant, tek açıklama ve sürüyorsa seri. Haftalık sayılar ekran okuyucu için liste.
 export function takvimSayfasi(s = store.get(), bugun = anahtar()) {
   const v = kayitTakvimi(bugun, s);
   const haftalar = Array.from({ length: v.hafta }, (_, i) => v.gunler.slice(i * 7, i * 7 + 7));
