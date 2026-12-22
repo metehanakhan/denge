@@ -2,7 +2,7 @@
 import { simgeKutusu, harfKutusu } from '../simgeler.js';
 import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
 import { store, anahtar, ramazanMi } from '../store.js';
-import { adimHedefi, plan, trend, AKTIVITE, HIZLAR, hizKilidi, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
+import { adimHedefi, plan, trend, AKTIVITE, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatGecersiz, azHareket } from '../ui.js';
@@ -13,7 +13,9 @@ import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { turlariSifirla, soruAc, soru } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
+import { ESNEK, esnekSecimi, esnekEngel, esnekKesinti, esnekAyarla } from '../calc.js';
 import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi, hedefKiloAlt, YETISKIN_YAS } from '../calc.js';
+import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
 import { HATIRLATMALAR, ayarlar as hatirlatmaAyarlari, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
@@ -334,9 +336,10 @@ function profilAc() {
         <div class="alan"><label>Başlangıç kilosu</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}"><span>kg</span></div></div>
       </div>
       <p class="ikincil kucuk">Güncel kilon tartı kayıtlarından alınır (${ondalikSabit(p.kilo)} kg).</p>
-      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="secenekler">${HIZLAR.map((h) => `<button class="secenek" data-hiz="${h.v}" aria-pressed="${p.hiz === h.v}" ${hizKilidi(p, h.v) ? 'disabled aria-disabled="true"' : ''}><span class="isaret"></span><div><b>${h.ad}, haftada ~${ondalik((p.kilo * h.v) / 100)} kg</b><span>${h.acik}</span><span class="kilit-neden" data-kilit-neden ${hizKilidi(p, h.v) ? '' : 'hidden'}>${ikon('kilit', 'k')}<span>${hizKilidi(p, h.v) || ''}</span></span></div></button>`).join('')}</div></div>
+      <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="hz" data-hiz-sec></div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="secenekler">${AKTIVITE.map((a) => `<button class="secenek" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="isaret"></span><div><b>${a.ad}</b><span>${a.acik}</span></div></button>`).join('')}</div></div>
       <button class="secenek" data-uyar aria-pressed="${p.uyarlanabilir}" data-kayit-gizle${gizle()}><span class="isaret"></span><div><b>Uyarlanabilir hedef</b><span>Yeterli veri olduğunda hedefi gerçek harcamana (tartı + kayıtlar) göre otomatik ayarla.</span></div></button>
+      <div class="alan" data-kayit-gizle${gizle()} data-esnek-alan></div>
       <div class="alan" data-kayit-gizle${gizle()}><label for="kontrol-gunu">Haftalık kontrol günü</label><select class="girdi" id="kontrol-gunu" data-kontrol-gunu>${['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g, i) => `<option value="${i}"${(p.kontrolGunu ?? 1) === i ? ' selected' : ''}>${g}</option>`).join('')}</select>
         <span class="ikincil kucuk">Hedefin bu gün yeniden hesaplanır; hafta içinde sabit kalır.</span></div>
       <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Öğün bütçesi (%, toplam 100)</span>
@@ -376,6 +379,32 @@ function profilAc() {
     }
   }
   proteinCiz();
+  // Y-14: hız kartları formdaki boy, yaş, hedef, hareket ve sağlık seçimine göre; hamilelik / emzirmede (kayıt modu) boş
+  const formKisi = () => {
+    const oku = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`)?.value);
+    const yas = oku('yas'), boy = oku('boy'), hedef = oku('hedef');
+    return { ...p, yas: yas >= YETISKIN_YAS && yas <= 100 ? yas : p.yas, boy: boy >= 120 && boy <= 230 ? boy : p.boy, hedefKilo: hedef >= 35 && hedef <= 350 ? hedef : p.hedefKilo };
+  };
+  function hizCiz() {
+    sayfa.querySelector('[data-hiz-sec]').innerHTML = gizle() ? '' : hizKartlari(hizKartVerisi(formKisi(), { hepsi: true }), p.hiz);
+  }
+  // 1202/ayar (Y8b): esnek hafta sonu. Kapalı varsayılan; engel varsa neden yazılır, yalnız "Kapalı" seçilebilir.
+  let esnek = esnekSecimi(p);
+  function esnekCiz() {
+    const alan = sayfa.querySelector('[data-esnek-alan]');
+    if (gizle()) { alan.innerHTML = ''; return; }
+    const k = formKisi(), pl = plan(k), engel = esnekEngel(k, pl);
+    const az = esnek ? esnekKesinti(esnek, k, pl) : 0;
+    const not = engel ? `${ikon('kilit', 'k')}<span>${engel}</span>`
+      : !esnek ? (esnekSecimi(p) ? 'Pazartesi kapanır.' : 'Hafta içi biraz az, cuma ve cumartesi biraz fazla; haftalık toplam aynı.')
+        : `Pazartesiden perşembeye günde ${az} kcal az, cuma ve cumartesi ${az * 2} kcal fazla.${az < esnek ? ' Güvenlik sınırın nedeniyle daha küçük.' : ''}${esnek !== esnekSecimi(p) ? ' Pazartesi başlar.' : ''}`;
+    alan.innerHTML = `<span class="etiket">Esnek hafta sonu</span>
+      <div class="kk-secim" role="group" aria-label="Esnek hafta sonu">${[0, ...ESNEK.secenek].map((x) => `<button type="button" data-esnek="${x}" aria-pressed="${esnek === x}"${engel && x ? ' disabled' : ''}>${x ? `${x} kcal` : 'Kapalı'}</button>`).join('')}</div>
+      <p class="${engel ? 'kilit-neden' : 'ikincil kucuk'}" data-esnek-not aria-live="polite">${not}</p>`;
+  }
+  const hesapCiz = () => { hizCiz(); esnekCiz(); };
+  hesapCiz();
+  sayfa.addEventListener('change', (e) => { if (e.target.matches('[data-yas], [data-boy], [data-hedef]')) setTimeout(hesapCiz, 300); }); // gecikme: alandan çıkaran dokunuş karttaysa kart yerinde kalsın
   function kayitGorunumu() {
     const k = !!gizle();
     sayfa.querySelectorAll('[data-kayit-gizle]').forEach((x) => { x.hidden = k; });
@@ -384,20 +413,17 @@ function profilAc() {
   sayfa.querySelector('[data-hedef]')?.addEventListener('change', () => { if (proteinSecim === 'denge') proteinCiz(); });
   sayfa.addEventListener('click', (e) => {
     const ps = e.target.closest('[data-protein-secim]'); if (ps) { proteinSecim = ps.dataset.proteinSecim; proteinCiz(); return; }
-    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); kayitGorunumu(); return; }
-    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; sec('[data-hiz]', 0, (x) => x === h); return; }
-    const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); return; }
+    const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); hesapCiz(); kayitGorunumu(); return; }
+    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; hizSecildi(sayfa, p.hiz); esnekCiz(); return; }
+    const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); hesapCiz(); return; }
+    const es = e.target.closest('[data-esnek]'); if (es) { if (es.disabled) return; esnek = +es.dataset.esnek; esnekCiz(); sayfa.querySelector(`[data-esnek="${esnek}"]`)?.focus({ preventScroll: true }); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
     const pt = e.target.closest('[data-protein-tam]'); if (pt) { p.proteinTam = !p.proteinTam; pt.setAttribute('aria-pressed', p.proteinTam); return; }
     const sg = e.target.closest('[data-saglik]'); if (sg) {
       p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]);
       // Y2: insülinde "Hızlı" kapalı, böbrekte protein alanı
       if (p.saglik.insulin && p.hiz >= 1) p.hiz = 0.75;
-      sayfa.querySelectorAll('[data-hiz]').forEach((x) => {
-        const kilit = hizKilidi(p, +x.dataset.hiz);
-        x.disabled = !!kilit; x.setAttribute('aria-disabled', String(!!kilit)); x.setAttribute('aria-pressed', String(+x.dataset.hiz === p.hiz));
-        const kn = x.querySelector('[data-kilit-neden]'); kn.hidden = !kilit; kn.lastElementChild.textContent = kilit || '';
-      });
+      hesapCiz();
       proteinCiz();
       kayitGorunumu();
       return;
@@ -426,6 +452,7 @@ function profilAc() {
       if (bas >= 35 && bas <= 350) s.profil.baslangicKilo = bas;
       s.profil.proteinElle = p.saglik.bobrek && proteinSecim === 'doktor' && proteinDeger >= 20 && proteinDeger <= 250 ? proteinDeger : null;
       if (kademeVar) s.profil.proteinTam = !!p.proteinTam;
+      if (esnek !== esnekSecimi(s.profil)) s.profil.esnek = esnekAyarla(s.profil.esnek, esnek);
     });
     // Sıra 0b (H1): kayıt moduna geçişte süren oruç durdurulur (store.js kayitDuzelt); kullanıcıya söylenir
     bildir(orucSuruyordu && !store.get().oruc?.baslangic ? 'Profil güncellendi. Aralıklı oruç durduruldu: hamilelik ve emzirmede önerilmez.' : 'Profil güncellendi');

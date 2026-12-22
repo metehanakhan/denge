@@ -1,7 +1,7 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
-import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, kiloKoridoru } from '../calc.js';
+import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, eskiEsitleme, esnekFark, kiloKoridoru } from '../calc.js';
 import { plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
@@ -94,10 +94,13 @@ function adimKutusu(tarih = anahtar()) {
   // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
   else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${adimBosNotu(s)}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
+  // 1202/ayar (Y8a): son eşitleme 24 saatten eskiyse "!"; dokununca "Adımlar gelmiyorsa" rehberi (Health Sync, pil)
+  const eski = tarih === anahtar() && hcDestek() ? eskiEsitleme(s) : null;
+  const uyari = eski ? `<button type="button" class="esit-uyari" data-hikaye="rehber-esitleme" aria-label="${esc(`Adım eşitlemesi gecikti, son eşitleme ${new Date(eski.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Ne yapabilirim?`)}">!</button>` : '';
   // 119/bugun: Su kutusuyla aynı iskelet: başlık ve sağda yüzde halkası, büyük değer, görsel şerit (son 7 günün adımı),
   // alt satır. Halka yüzdesi C6 kuralıyla aynı (adimYuzdesi).
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
-    <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span>${halkaSvg(adim / hedef, { r: 20, k: 4, yazi: adimYuzdesi(adim, hedef) })}</div>
+    <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span>${uyari}${halkaSvg(adim / hedef, { r: 20, k: 4, yazi: adimYuzdesi(adim, hedef) })}</div>
     <div class="kutu-deger kutu-adim-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)}</span><span class="gizli-metin"> adım</span></div>
     ${adimSeridi(tarih, hedef)}
     <div class="kutu-alt">${alt}</div>
@@ -231,7 +234,8 @@ export function render(kok) {
   const t = gunToplam(tarih);
   const g = gunOku(tarih);
   const hedef = gunHedefi(tarih, pl); // Denetim 8 / A4: tek kaynak (calc.js)
-  const hareketPayi = hedef - pl.hedef;
+  const esnek = esnekFark(tarih, pl); // 1202/ayar (Y8b): esnek hafta sonunun bugünkü farkı (kapalıyken 0)
+  const hareketPayi = hedef - pl.hedef - esnek;
   const kalan = hedef - t.k;
   const suHedef = suHedefi(p, g);
   const bardak = p.bardak || 250;
@@ -274,6 +278,7 @@ export function render(kok) {
           : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
         ${(() => { const n = aksamAyrilan(tarih, pl); return n ? `<button class="kg-disarida" data-hikaye="disarida-aksam">${ikon('ogun', 'k')}<span>Akşama ${sayi(n)} kcal ayrıldı</span></button>` : ''; })()}
         ${toparlanmaSatiri(tarih)}
+        ${esnek && !ogrenme ? `<p class="kg-disarida" data-esnek-satir>${ikon('takvim', 'k')}<span>Esnek hafta sonu: bugün ${sayi(Math.abs(esnek))} kcal ${esnek < 0 ? 'az' : 'fazla'}</span></p>` : ''}
         ${asim ? `<button type="button" class="kg-disarida kotu-gun" data-mebran-sor="Bugün çok yedim">${ikon('yaprak', 'k')}<span>${esc(kotuGun(t.k - hedef, p).baslik)}</span></button>` : ''}
         ${t.s > pl.sodyum ? `<button type="button" class="kg-disarida tuz-not" data-hikaye="neden-sicrama" aria-label="Sodyum bugün ${sayi(t.s)} / ${sayi(pl.sodyum)} mg; yarın tartı biraz su tutabilir. Neden?">${ikon('bilgi', 'k')}<span>Tuz yüksek, yarın tartı oynayabilir</span></button>` : ''}
       </div>

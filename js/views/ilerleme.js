@@ -8,7 +8,7 @@ import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, isaretli, tarihYaz, tarihNesne, gunKisa, mezura, ondalikSabit, guvenAdi } from '../ui.js';
 import { bolgeCizgi, gunDagilimi, dengeSeridi, hedefKutulari, inceCubuklar, grafikBasi, lejant, donemSecici, degerlerBag, grafikYerlestir, grafikBagla, DONEM_GUN, sayiYaz, RENK, ayGecisliEtiketler, gunEtiketi } from '../charts.js';
 import { tartiNoktalari, kiloMetinleri, kiloCipi } from '../charts.js';
-import { kiloOzeti, kaloriBandi, ogrenmeHaftasi, harcamaHaftalari } from '../calc.js';
+import { kiloOzeti, kaloriBandi, ogrenmeHaftasi, harcamaHaftalari, esnekFark } from '../calc.js';
 import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 // 118/tema: alt sekmeye göre asistana hazır soru (asistanın tanıdığı kalıplar, js/mebra.js ORNEKLER)
 export const SEKME_SORUSU = { ozet: 'Haftam nasıl geçti?', kilo: 'Kilom nasıl gidiyor?', beslenme: 'Protein nereden alırım?', vucut: 'Ne zaman küçülürüm?' };
@@ -181,7 +181,7 @@ export function render(kok) {
   for (let i = gunSay; i >= 1; i--) {
     const a = gunEkle(bugun, -i);
     const t = gunToplam(a);
-    if (t.kayit && !store.get().gunler[a]?.tahmini) kalGun.push({ t: a, y: t.k });
+    if (t.kayit && !store.get().gunler[a]?.tahmini) kalGun.push({ t: a, y: t.k, fark: kayit ? 0 : esnekFark(a, pl) }); // Y8b: fark, günün kendi hedefi
   }
   const kBant = kaloriBandi(pl.hedef);
   const kalOrt = kalGun.length ? kalGun.reduce((t, x) => t + x.y, 0) / kalGun.length : null;
@@ -193,7 +193,7 @@ export function render(kok) {
       ${grafikBasi({ baslik: 'Kalori', donem: kalGun.length ? `son ${kalGun.length} gün` : '', deger: kalOrt != null ? sayi(kalOrt) : '—', birim: 'kcal', aciklama: 'günlük ort.',
         ...(kayit ? { durum: `Harcaman ≈${sayi(pl.hedef)} kcal`, durumRenk: 'metin' } : kalIlkHafta ? { durum: `Hedef 2. haftada (≈${sayi(pl.hedef)})`, durumRenk: 'metin' } : { durum: `Hedef ${sayi(pl.hedef)} kcal`, durumRenk: 'aralik' }) })}
       <div class="g-cizim" data-kalori-grafik></div>
-      ${kayit || kalIlkHafta ? '' : gunDagilimi({ degerler: kalGun.map((x) => x.y), alt: kBant.alt, ust: kBant.ust, baslik: '' })}
+      ${kayit || kalIlkHafta ? '' : gunDagilimi({ degerler: kalGun.map((x) => x.y - x.fark), alt: kBant.alt, ust: kBant.ust, baslik: '' })}
       ${kalGun.length >= 2 ? degerlerBag() : ''}
     </section>`;
 

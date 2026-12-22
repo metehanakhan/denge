@@ -4,11 +4,12 @@
 // Her adımda taslak saklanır: uygulama kapanırsa kaldığı yerden döner.
 import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, tartiKaydet } from '../store.js';
-import { AKTIVITE, bki, bkiKilo, plan, hallYolu, hizSecenekleri, proteinSonrakiKademeler, kayitModu, hedefKiloAlt, kiloVermeEngeli, YETISKIN_YAS } from '../calc.js';
+import { AKTIVITE, bki, bkiKilo, plan, hallYolu, proteinSonrakiKademeler, kayitModu, hedefKiloAlt, kiloVermeEngeli, YETISKIN_YAS } from '../calc.js';
 import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
+import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { SURUM } from '../surum.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
@@ -248,14 +249,13 @@ function govde(t) {
     <p class="k-not">Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.</p>
     ${altDugmeler(devam())}`;
   }
-  if (e === 'hiz') return `${baslik('Ne hızla gitmek istersin?')}
-    <div class="k-liste">${hizSecenekleri(t).map((h) => {
-      if (h.kilit) return kart(`data-hiz="${h.v}" disabled aria-disabled="true"`, false, `<span class="k-kart-yazi"><b>${h.ad}</b><span class="kilit-neden">${ikon('kilit', 'k')}${h.kilit}</span></span>`);
-      const varis = h.varisGun != null ? (() => { const d = new Date(); d.setDate(d.getDate() + h.varisGun); return d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }); })() : null;
-      return kart(`data-hiz="${h.v}"`, t.hiz === h.v, `<span class="k-kart-yazi"><b>${h.ad}${h.v === 0.75 ? '<em class="k-oneri">önerilen</em>' : ''}</b><span>${varis ? `Hedefe ~${varis}` : 'Hedefine göre'}, günde ${sayi(h.hedef)} kcal</span>${h.sinir ? `<span class="kilit-neden" data-hiz-sinir>${ikon('kilit', 'k')}${h.sinir}</span>` : ''}</span>`);
-    }).join('')}</div>
+  if (e === 'hiz') {
+    const l = hizKartVerisi(t); // Y-14: yatay kartlar (js/hizKart.js)
+    return `${baslik('Ne hızla gitmek istersin?')}
+    <div class="hz">${hizKartlari(l, t.hiz, { onerilen: 0.75 })}</div>
     <p class="k-not" data-hiz-not${t.hiz >= 1 ? '' : ' hidden'}>Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>
-    ${altDugmeler(devam(hizSecenekleri(t).some((h) => !h.kilit && h.v === t.hiz)))}`;
+    ${altDugmeler(devam(l.some((h) => !h.kilit && h.v === t.hiz)))}`;
+  }
   if (e === 'hesap') return `<div class="k-hesap">
       <h1 class="k-soru">Planın hazırlanıyor</h1>
       <ul class="k-adimlar">${['Harcamanı hesaplıyoruz', kayitModu(t) ? 'Sağlık durumunu dikkate alıyoruz' : 'Hedefini güvenli ayarlıyoruz', 'Programını hazırlıyoruz'].map((x, i) => `<li data-hesap-satir="${i}"><span class="k-tik">${SEKIL.tik}</span>${x}</li>`).join('')}</ul></div>`;
@@ -362,7 +362,7 @@ export function render(kok) {
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
     const c = k('[data-cins]'); if (c) { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; t.secildi = { ...t.secildi, cinsiyet: true }; yerinde('[data-cins]', c); return; }
     const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); return; }
-    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
+    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); hizSecildi(kok, t.hiz); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
     const sy = k('[data-saglik-yok]');
     if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); sayacTazele(); return; }
