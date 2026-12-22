@@ -87,3 +87,38 @@ test('Y-14: hamile / emziren kayıt modunda hız görünmez', () => {
   assert.match(d, /data-kayit-gizle\$\{gizle\(\)\}><span class="etiket">Hız/);
   assert.match(d, /innerHTML = gizle\(\) \? '' : hizKartlari/);
 });
+
+// ---------- Y-12 ----------
+test('Y-12: satırın sağında son eşitleme saati; izin ve hata rozeti; kapalı ya da bağlı değilken boş', async () => {
+  const E = await import('../js/hcEkran.js');
+  const yerel = (g, sa, dk) => new Date(2026, 11, g, sa, dk).toISOString();
+  assert.equal(E.esitlemeKisa(yerel(16, 9, 40), SIMDI), '09:40');
+  assert.equal(E.esitlemeKisa(yerel(15, 23, 50), SIMDI), 'dün');
+  assert.equal(E.esitlemeKisa(yerel(13, 9, 40), SIMDI), '13 Ara');
+  const hc = { bagli: true, sonSenk: yerel(16, 9, 40), oku: { uyku: false }, tani: { adim: { sayi: 3 }, uyku: { sayi: 1 }, kilo: { izinYok: true }, nabiz: { hata: 'x' } } };
+  const d = (id, yon = 'oku', izinli = null) => E.turDurumu(hc, yon, id, izinli, SIMDI);
+  assert.deepEqual(d('adim'), { saat: '09:40' });
+  assert.deepEqual(d('adim', 'oku', false), { rozet: 'izin yok' });
+  assert.deepEqual(d('kilo'), { rozet: 'izin yok' });
+  assert.deepEqual(d('nabiz'), { rozet: 'hata' });
+  assert.deepEqual(d('uyku'), {}, 'kapalı tür');
+  assert.deepEqual(d('yag'), {}, 'henüz eşitlenmedi');
+  assert.deepEqual(E.turDurumu({ ...hc, bagli: false }, 'oku', 'adim', null, SIMDI), {});
+});
+
+test('Y-12: hiçbir bilgi silinmedi; gerekçeler, öncelik, Google Health ve gecikme (?) sayfalarında, gizlilik cümlesi sayfada', async () => {
+  const E = await import('../js/hcEkran.js');
+  const { HC_OKU, HC_YAZ } = await import('../js/saglikbag.js');
+  const { esc } = await import('../js/ui.js');
+  const oku_ = E.hcBilgi('oku', 8).icerik, yaz = E.hcBilgi('yaz', 8).icerik, on = E.hcBilgi('oncelik', 8).icerik;
+  for (const x of HC_OKU) assert.ok(oku_.includes(x.ad) && oku_.includes(esc(x.neden)), x.id);
+  for (const x of HC_YAZ) assert.ok(yaz.includes(x.ad) && yaz.includes(esc(x.neden)), x.id);
+  assert.match(yaz, /Google Health'te de görünür/);
+  assert.match(on, /elle girdiğin değer her zaman önceliklidir/);
+  assert.match(on, /Uygulama önceliği/);
+  assert.match(on, /birkaç saat gecikebilir/);
+  const k = oku('js/hcEkran.js');
+  assert.match(k, /Veriler yalnızca telefonunda kalır/);
+  assert.match(k, /İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin/);
+  for (const konu of ['oncelik', 'oku', 'yaz']) assert.ok(k.includes(`soruBag('${konu}'`), konu);
+});

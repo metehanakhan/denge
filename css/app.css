@@ -5337,3 +5337,11 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .hz-oneri { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: var(--r-tam); background: var(--metin); color: var(--zemin); font-size: .6875rem; font-style: normal; font-weight: 700; white-space: nowrap; }
 .hz-acik { margin: 12px 2px 0; font-size: .875rem; color: var(--metin-2); }
 .hz-kilit { margin: 10px 2px 0; }
+/* Y-12: Health Connect, tür başına tek satır */
+.hc-tur { min-height: 52px; padding-block: 8px; }
+.hc-tur > .simge-kutu, .hc-neden > .simge-kutu { flex: none; }
+.hc-saat { flex: none; font-size: .8125rem; color: var(--metin-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hc-tur > .rozet { flex: none; margin: 0; }
+.hc-neden { align-items: flex-start; }
+.hc-neden .kucuk { display: block; color: var(--metin-2); }
+.hc-son { display: inline-flex; align-items: center; gap: 8px; }
