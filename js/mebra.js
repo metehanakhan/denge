@@ -201,9 +201,9 @@ const IPUCU = [
   [/(oyun|playstation|bilgisayar oyunu)/, 'oyunlar', null],
   [/(uyku|uyumak|uykusuzluk|kabus|ruya)/, 'uyku', 'Az uyuyunca iştah artar; düzenli uyku kilo vermeyi kolaylaştırır.'],
   [/(kitap|roman|okumak)/, 'kitaplar', null],
-  [/(is|patron|toplanti|mesai|calisma)/, 'iş hayatı', 'Yoğun iş günlerinde öğünü önceden yazmak işi kolaylaştırır.'],
-  [/(kod|yazilim|program|javascript|python)/, 'yazılım', null],
-  [/(sac|cilt|makyaj|parfum)/, 'bakım', 'Su içmek cilde de iyi gelir.'],
+  [/(^| )(is|isim|isimde|iste|isyeri[a-z]*|patron[a-z]*|toplanti[a-z]*|mesai[a-z]*|kariyer|maas[a-z]*)( |$)/, 'iş hayatı', 'Yoğun iş günlerinde öğünü önceden yazmak işi kolaylaştırır.'],
+  [/(^| )(kod|yazilim|program|javascript|python)/, 'yazılım', null],
+  [/(^| )(sac|cilt|makyaj|parfum)/, 'bakım', 'Su içmek cilde de iyi gelir.'],
   [/(alkol|bira|sarap|raki)/, 'alkol', 'Alkollü içeceklerin de kalorisi var; içtiysen öğün gibi yazabilirsin.'],
   [/(sigara|nikotin)/, 'sigara', null],
 ];
