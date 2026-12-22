@@ -44,3 +44,46 @@ test('Y8a: işaretin erişilebilir adı var ve sorun giderme kartlarını açar'
   assert.equal(k.tur, 'rehber');
   assert.deepEqual(k.kartlar.map((x) => x.eylem?.yonlendir || typeof x.eylem?.calistir), ['function', 'healthSync', 'pil']);
 });
+
+// ---------- Y-14 ----------
+const KISI = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 100, hedefKilo: 85, aktivite: 1.375, hiz: 0.75, saglik: {} };
+test('Y-14: kart sayıları plan() ve hallYolu() ile aynı; açıklama yalnız seçilende', async () => {
+  const H = await import('../js/hizKart.js');
+  const bugun = new Date(2026, 11, 16);
+  const l = H.hizKartVerisi(KISI, { bugun });
+  assert.equal(l.length, 3);
+  for (const x of l) {
+    const t = { ...KISI, hiz: x.v, uyarlanabilir: false };
+    assert.equal(x.kcal, calc.plan(t).hedef);
+    assert.equal(x.kg, calc.plan(t).haftalikKg);
+    const d = new Date(bugun); d.setDate(d.getDate() + calc.hallYolu(t, t.kilo, 1, { gun: 1825 }).varis);
+    assert.equal(x.varis, d.toLocaleDateString('tr-TR', { month: 'short', year: 'numeric' }));
+  }
+  const h = H.hizKartlari(l, 0.75, { onerilen: 0.75 });
+  assert.equal((h.match(/data-hiz-acik="[^"]+">/g) || []).length, 1, 'tek açıklama görünür');
+  assert.match(h, /data-hiz-acik="0.75">Günde/);
+  assert.equal((h.match(/aria-pressed="true"/g) || []).length, 1);
+  assert.equal((h.match(/kg\/hafta/g) || []).length, 3);
+});
+
+test('Y-14: güvenlik kilidi ve sınırı eskisi gibi; nedeni seçilmeden görünür', async () => {
+  const H = await import('../js/hizKart.js');
+  const ilac = { ...KISI, saglik: { insulin: true } };
+  const k = H.hizKartVerisi(ilac), h = H.hizKartlari(k, 0.75);
+  assert.equal(k.find((x) => x.v === 1).kilit, 'İlacın nedeniyle kapalı');
+  assert.match(h, /data-hiz="1" aria-pressed="false" disabled/);
+  assert.match(h, /Hızlı: İlacın nedeniyle kapalı/);
+  assert.equal(k.filter((x) => !x.kilit).length, calc.hizSecenekleri(ilac).filter((x) => !x.kilit).length, 'kurulumda birleşme aynı');
+  const p = H.hizKartVerisi(ilac, { hepsi: true });
+  assert.deepEqual(p.map((x) => x.v), [0.5, 0.75, 1], 'Profil\'de üç hız da durur');
+  assert.equal(p[0].kcal === p[1].kcal, k.filter((x) => !x.kilit).length === 1);
+  const yavas = { ...KISI, hiz: 0.5, hizYavasla: { once: 0.75, yeni: 0.5, tarih: anahtar() } };
+  assert.ok(H.hizKartVerisi(yavas, { hepsi: true }).filter((x) => x.kilit).length === 2);
+  assert.ok(H.hizKartVerisi({ ...KISI, mod: 'bakim' }, { hepsi: true }).every((x) => x.kg > 0), 'bakımda da kilo verme dönemi sayıları');
+});
+
+test('Y-14: hamile / emziren kayıt modunda hız görünmez', () => {
+  const d = oku('js/views/daha.js');
+  assert.match(d, /data-kayit-gizle\$\{gizle\(\)\}><span class="etiket">Hız/);
+  assert.match(d, /innerHTML = gizle\(\) \? '' : hizKartlari/);
+});

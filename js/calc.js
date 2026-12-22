@@ -874,7 +874,7 @@ export function hizSecenekleri(t, bugun = anahtar()) {
     const tt = { ...t, hiz: h.v, uyarlanabilir: false };
     const pl = plan(tt);
     const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
-    const x = { ...h, hedef: pl.hedef, varisGun: yol?.varis ?? null, degerler: [h.v], sinir: null };
+    const x = { ...h, hedef: pl.hedef, haftalikKg: pl.haftalikKg, varisGun: yol?.varis ?? null, degerler: [h.v], sinir: null };
     const once = [...l].reverse().find((y) => !y.kilit);
     if (once && once.hedef === x.hedef) {
       const kalan = once.v === 0.75 ? once : x;

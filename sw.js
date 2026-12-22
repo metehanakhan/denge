@@ -65,6 +65,7 @@ const DOSYALAR = [
   './js/adimTani.js',
   './js/hikaye.js',
   './js/hikayeler.js',
+  './js/hizKart.js',
   './js/hikayeCizim.js',
   './js/yonlendir.js',
   './js/ayristir.js',
