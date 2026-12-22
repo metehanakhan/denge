@@ -12,7 +12,7 @@ import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi } from './yemekGo
 import { kesirYaz } from './menuler.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
 import { FOODS } from './foods.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA, renkStili, sepetCizimi } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
 const GUN_AD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -425,7 +425,7 @@ export async function alisverisAc() {
   const bugun = anahtar();
   const plani = () => aktifPlan(bugun);
   let kapsam = plani() && bugun > plani().bas ? 'kalan' : 'hepsi';
-  const { sayfa } = sayfaAc({ baslik: 'Alışveriş listesi', sinif: 'tam-boy', icerik: '<div class="yigin" data-a></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Alışveriş listesi', sinif: 'tam-boy as as-magaza alis-sayfa', icerik: '<div class="yigin" data-a></div>' });
   const kok = sayfa.querySelector('[data-a]');
   const isaretOku = () => (plani() ? store.get().haftalikPlan.isaret : store.get().alisveris?.isaret) || {};
   const listele = () => {
@@ -441,10 +441,10 @@ export async function alisverisAc() {
     kok.innerHTML = `
       ${plani() ? `<div class="cip-sira"><button class="cip" data-kapsam="hepsi" aria-pressed="${kapsam === 'hepsi'}">Tüm hafta</button><button class="cip" data-kapsam="kalan" aria-pressed="${kapsam === 'kalan'}">Bugünden itibaren</button></div>` : ''}
       ${ek.length ? `<div><p class="bolum-baslik">Eklediklerin</p><div class="yt-ekler">${ek.map((x, i) => `<button class="cip" data-ek-cikar="${i}" aria-label="${esc(x.ad)}, listeden çıkar">${esc(x.ad)}${ikon('kapat', 'k')}</button>`).join('')}</div></div>` : ''}
-      ${toplam ? `<p class="ikincil kucuk">${alinan}/${toplam} alındı</p>` : ''}
-      ${liste.map((r) => `<section><p class="bolum-baslik">${r.ad}</p><div class="liste">${r.kalemler.map((k) => `
-        <label class="liste-ogesi alis-oge ${isaret[k.fid] ? 'alindi' : ''}"><input type="checkbox" data-al="${k.fid}" ${isaret[k.fid] ? 'checked' : ''}>
-          <span class="esnek"><b>${esc(k.ad)}</b></span><span class="sag-deger kucuk">${esc(k.metin)}</span></label>`).join('')}</div></section>`).join('') || '<div class="bos-durum">Listede bir şey yok.</div>'}
+      ${toplam ? `<section class="pl-alis-ust rk" style="${renkStili('canta')}"><div><p><b>${sayi(alinan)}</b> / ${sayi(toplam)}</p><strong>alındı</strong></div>${sepetCizimi(alinan / toplam)}</section>` : ''}
+      ${liste.map((r) => `<section><h3 class="pl-baslik">${r.ad}</h3><div class="pl-alis-izgara">${r.kalemler.map((k, i) => { const y = kalemGorseli({ id: k.fid }); return `
+        <label class="pl-alis alis-oge${y ? '' : ' yazi'}${r.kalemler.length % 2 && i === r.kalemler.length - 1 ? ' uzun' : ''} ${isaret[k.fid] ? 'alindi' : ''}">${y ? `<span class="pl-alis-foto n1" aria-hidden="true"><img src="${y}" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()"></span>` : ''}
+          <span class="al-yazi"><b>${esc(k.ad)}</b><small>${esc(k.metin)}</small></span><input type="checkbox" data-al="${k.fid}" ${isaret[k.fid] ? 'checked' : ''}><i class="pl-kutu" aria-hidden="true">${ikon('tamam', 'k')}</i></label>`; }).join('')}</div></section>`).join('') || `<div class="alis-bos rk" style="${renkStili('canta')}">${sepetCizimi(0)}<p>Listede bir şey yok.</p></div>`}
       ${toplam ? `<button class="dugme tam" data-paylas>${ikon('paylas', 'k')} Paylaş (WhatsApp, not)</button>` : ''}`;
   };
   kok.addEventListener('change', (e) => {

@@ -61,7 +61,7 @@ function govde(id, durum = {}) {
 // Soruyu alt sayfada açar (görev satırına ya da dairesine dokununca).
 export function tanisAc(id) {
   if (!TANIS_SORULARI.some((x) => x.id === id)) return null;
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Koçun seni tanısın', sinif: 'tanis', icerik: govde(id) });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Koçun seni tanısın', sinif: 'tanis as as-program', icerik: govde(id) });
   const yer = sayfa.querySelector('.sayfa-govde') || sayfa;
   const nedenler = new Set();
   const bitir = (mesaj) => { kapat(); if (mesaj) setTimeout(() => bildir(mesaj), 250); };

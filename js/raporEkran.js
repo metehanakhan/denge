@@ -1,7 +1,7 @@
 // Rapor ve CSV ekranları. Tarayıcıda "Yazdır → PDF olarak kaydet"; APK'da rapor dosyası paylaşılır.
 import { anahtar } from './store.js';
 import { raporVerisi, raporHtml, raporBelgesi, RAPOR_CSS, csvDosyalari } from './rapor.js';
-import { sayfaAc, ikon, bildir, tire } from './ui.js';
+import { sayfaAc, ikon, bildir, tire, sayi, veriKutu } from './ui.js';
 import { yerel } from './surum.js';
 
 function stilEkle() {
@@ -33,7 +33,7 @@ export function raporAc() {
   const apk = yerel();
   const { sayfa } = sayfaAc({
     baslik: 'Doktor raporu',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-rapor',
     icerik: `<p class="ikincil">Kontrole giderken yanında götür.</p>
       <div class="cip-sira"><button class="cip" data-ay="1" aria-pressed="true">Son 1 ay</button><button class="cip" data-ay="3" aria-pressed="false">Son 3 ay</button></div>
       <div class="rapor-onizleme" data-onizleme><div class="rapor-sayfa" data-sayfa></div></div>
@@ -74,9 +74,9 @@ export function csvAc() {
   const satirSay = (m) => m.split('\r\n').filter(Boolean).length - 1;
   const AD = { 'kiloa-tarti.csv': 'Tartılar', 'kiloa-olculer.csv': 'Çevre ölçüleri', 'kiloa-gunluk.csv': 'Günlük toplamlar', 'kiloa-saglik.csv': 'Sağlık değerleri', 'kiloa-giysi-olculeri.csv': 'Giysi ölçülerim' };
   const { sayfa } = sayfaAc({
-    baslik: 'Verileri dışa aktar (CSV)',
+    baslik: 'Verileri dışa aktar (CSV)', sinif: 'as as-csv',
     icerik: `<p class="ikincil">Excel ve Google ${tire('E-Tablolar')}’da açılır.</p>
-      <div class="liste">${Object.entries(d).map(([ad, m]) => `<button class="liste-ogesi" data-csv="${ad}"><span class="esnek"><b>${AD[ad]}</b></span><span class="ds-deger">${satirSay(m)} satır</span>${ikon('indir', 'k')}</button>`).join('')}</div>
+      <div class="pl-kutular csv-kutular">${Object.entries(d).map(([ad, m], i, l) => veriKutu({ simge: { 'kiloa-tarti.csv': 'kilo', 'kiloa-olculer.csv': 'olcu', 'kiloa-gunluk.csv': 'ogun', 'kiloa-saglik.csv': 'saat', 'kiloa-giysi-olculeri.csv': 'aski' }[ad] || 'tablo', ad: AD[ad], deger: sayi(satirSay(m)), alt: `satır ${ikon('indir', 'k')}`, etiket: 'button', veri: `data-csv="${ad}"`, sinif: l.length % 2 && i === l.length - 1 ? 'genis' : '' })).join('')}</div>
       <button class="dugme tam" data-hepsi>${ikon('paylas', 'k')} Hepsini paylaş</button>`,
   });
   sayfa.addEventListener('click', (e) => {

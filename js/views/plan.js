@@ -4,7 +4,7 @@
 // kurallar, tahlil, yogun-mod, ice-aktar. Hamilelik ve emzirmede (kayıt modu) kalori hedefi, aşama, oruç, yeme penceresi
 // ve yoğun mod gösterilmez (tools/hamile-tarama.mjs).
 import { store, anahtar } from '../store.js';
-import { sayfaAc, onayla, bildir, esc, sayi, ondalik, ikon, titret } from '../ui.js';
+import { sayfaAc, onayla, bildir, esc, sayi, ondalik, ikon, titret, sepetCizimi } from '../ui.js';
 import { simgeKutusu, simgeGlif, SIMGELER } from '../simgeler.js';
 import { kocKarti } from '../kocKarti.js';
 import { kayitModu, planGunleri } from '../calc.js';
@@ -249,11 +249,9 @@ const BOLUM_HTML = {
     const l = s.plan.alisveris;
     const top = l.reduce((a, g) => a + g.ogeler.length, 0), al = l.reduce((a, g) => a + g.ogeler.filter((o) => o.alindi).length, 0);
     const o = top ? al / top : 0;
-    const sepet = `<svg class="pl-sepet" viewBox="0 0 120 128" aria-hidden="true"><defs><clipPath id="pl-sepet-k"><path d="M14 40h92l-7 72a14 14 0 0 1-14 12H35a14 14 0 0 1-14-12z"/></clipPath></defs>
-      <path class="kulp" d="M40 52V30a20 20 0 0 1 40 0v22"/><g clip-path="url(#pl-sepet-k)"><rect class="ic" x="0" y="36" width="120" height="92"/><path class="dolu" style="transform:translateY(${((1 - o) * 88).toFixed(1)}px)" d="M-10 42c20-8 34 6 56 0s34-8 56 0 20 4 28 0v110H-10z"/></g></svg>`;
     return `<section class="pl-alis-ust rk" style="${renk('canta')}"><div><p><b>${sayi(al)}</b> / ${sayi(top)}</p><strong>alındı</strong>
         <span>Liste her pazartesi kendiliğinden sıfırlanır.</span>
-        <button class="pl-hap" data-pl-alis-sifirla ${al ? '' : 'disabled'}>Sıfırla</button></div>${sepet}</section>
+        <button class="pl-hap" data-pl-alis-sifirla ${al ? '' : 'disabled'}>Sıfırla</button></div>${sepetCizimi(o)}</section>
       ${l.map((g) => `<section class="pl-grup"><h3 class="pl-baslik">${esc(g.grup)}</h3><div class="pl-alis-izgara">
         ${alisDizi(g.ogeler).map(({ x, f, uzun }) => `<button class="pl-alis${uzun ? ' uzun' : ''}${f.length ? '' : ' yazi'}" data-pl-alis="${esc(x.id)}" aria-pressed="${!!x.alindi}">${gorseller(f, 'pl-alis-foto')}<span>${esc(x.metin)}</span><i class="pl-kutu" aria-hidden="true">${TIK}</i></button>`).join('')}
       </div></section>`).join('')}`;
