@@ -1660,7 +1660,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 @media (prefers-reduced-motion: reduce) { .k-dalga-kay { animation: none; } }
 .k-logo { width: 72px; height: 72px; border-radius: 22px; margin-bottom: 18px; }
 /* Sağlık soruları: tam cümle, solda simge, sağda kutu */
-.k-saglik .k-govde { padding-top: clamp(18px, 3vh, 32px); }
 .k-saglik-liste { flex: none; margin-top: 14px; border-radius: var(--r-3); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); overflow: hidden; }
 .k-saglik-satir { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 5px 16px; border: 0; border-bottom: 1px solid rgb(var(--k-metin) / .07); background: none; color: var(--metin); font: inherit; font-size: .9375rem; line-height: 1.3; text-align: left; }
 .k-saglik-satir:last-child { border-bottom: 0; }
@@ -5763,9 +5762,9 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-onizleme .karsilama { margin-top: 10px; font-size: 1.5rem; line-height: 1.25; overflow-wrap: anywhere; }
 .k-onizleme .karsilama i { font-style: normal; color: var(--vurgu-yazi); }
 .k-cinsiyet .k-iki { gap: 14px; }
-.k-cinsiyet .k-kart { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: clamp(150px, 28vh, 236px); padding: 24px 22px 22px; text-align: left; border: 0; border-radius: 28px; background: var(--k-yuzey); box-shadow: var(--k-golge); transition: outline-color 200ms, transform 150ms, background-color 200ms; }
+.k-cinsiyet .k-kart { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: clamp(150px, 32vh, 270px); padding: 24px 22px 22px; text-align: left; border: 0; border-radius: 28px; background: var(--k-yuzey); box-shadow: var(--k-golge); transition: outline-color 200ms, transform 150ms, background-color 200ms; }
 .k-cinsiyet .k-kart b { font-size: 1.375rem; letter-spacing: -.01em; }
-.k-cinsiyet .k-sekil { margin-left: -4px; color: var(--metin-guclu); transition: color 200ms; }
+.k-cinsiyet .k-sekil { margin-left: -10px; color: var(--metin-guclu); transition: color 200ms; }
 .k-cinsiyet .k-kart[aria-pressed="true"] { background-color: rgb(255 122 92 / .12); }
 :root[data-tema="acik"] .k-cinsiyet .k-kart[aria-pressed="true"] { background: #FFF4EF; }
 .k-cinsiyet .k-kart[aria-pressed="true"] .k-sekil { color: var(--mercan); }

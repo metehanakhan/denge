@@ -172,7 +172,7 @@ const kurulumPlani = (t) => plan({ ...t, uyarlanabilir: false, proteinKademe: tr
 const svg = (ic, b = 28) => `<svg class="k-sekil" width="${b}" height="${b}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`;
 const SEKIL = {
   erkek: svg('<circle cx="9.75" cy="14.25" r="5.5"/><path d="M13.75 10.25L20 4M14.75 4H20v5.25"/>', 72),
-  kadin: svg('<circle cx="12" cy="8.5" r="5.5"/><path d="M12 14v7.5M8.75 18h6.5"/>', 72),
+  kadin: svg('<circle cx="9.75" cy="8.5" r="5.5"/><path d="M9.75 14v7.5M6.5 18H13"/>', 72),
   tik: svg('<path d="M5 12l5 5 9-10"/>', 18),
 };
 

@@ -25,8 +25,8 @@ export function hizKartVerisi(p, { hepsi = false, bugun = new Date() } = {}) {
     const once = k.at(-1);
     const ayni = once && !once.kilit && !x.kilit && x.haftada != null && once.haftada != null && ondalik(once.haftada) === ondalik(x.haftada) && once.varis === x.varis;
     if (!ayni) { k.push(x); continue; }
-    const kalan = once.v === 0.75 ? once : x;
-    k[k.length - 1] = { ...kalan, sinir: once.sinir || x.sinir || 'Güvenlik sınırı nedeniyle hız sınırlı' };
+    const [kalan, giden] = once.v === 0.75 ? [once, x] : [x, once];
+    k[k.length - 1] = { ...kalan, sinir: once.sinir || x.sinir || `${giden.ad}, güvenlik sınırı nedeniyle ${kalan.ad} ile aynı sonucu verir` };
   }
   return k;
 }
