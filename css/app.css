@@ -5817,6 +5817,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-boy .ct-pencere { height: 400px; background-size: 66px 100%; border-radius: 4px; } .k-boy .ct-serit { margin: 200px 0; } .kurulum.k-boy .ct-dikey .ct-pencere { background-size: 66px 100%; }
 .k-boy .ct-rakam { left: 82px; font-size: 1rem; } .kurulum.k-boy .ct-dikey .ct-imlec { left: -26px; width: 100px; }
 :root[data-tema="acik"] .k-boy .ct-sar { filter: drop-shadow(0 12px 14px rgb(20 40 30 / .18)); }
+/* Alttan geçen kartların gölgesi düğmenin iki yanından görünmesin */
+.kurulum .k-alt-dugmeler { margin-inline: -20px; padding-inline: 20px; }
 /* Gün, hız ve plan aynı kurguda: üstte seçimin sonucu, altında seçenekler */
 .gn, .hg, .k-yol { background-color: var(--kart-zemin); background-image: radial-gradient(90% 90% at 80% 0, rgb(255 122 92 / .13), transparent 70%), var(--krs-kart); box-shadow: var(--krs-golge); border-radius: 28px; }
 /* Gün: örnek günün saat saat hareketi */
@@ -5864,7 +5866,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .py-kg { font: 700 21px Onest, sans-serif; letter-spacing: -.02em; fill: var(--metin-guclu); } .py-yazi.son .py-kg { font-size: 26px; } .py-birim { font-size: 13px; font-weight: 500; letter-spacing: 0; fill: var(--metin-2); }
 .py-bayrak { stroke: rgb(var(--k-metin) / .32); stroke-width: 1.4; stroke-dasharray: 2 4; stroke-linecap: round; animation: krs-gel 420ms ease-out calc(300ms + var(--i) * 620ms) both; }
 .py-ay { font: 500 13px Onest, sans-serif; fill: var(--metin-2); }
-.k-plan .k-plan-hedef { flex-direction: row; align-items: center; gap: 18px; margin-top: 20px; } .k-plan .k-plan-hedef b { flex: none; font-size: 3.25rem; white-space: nowrap; } .k-plan .k-plan-hedef > span { margin-top: 0; font-size: .9375rem; line-height: 1.4; }
+.k-plan .k-plan-hedef { margin-top: 20px; } .k-plan .k-plan-hedef b { font-size: 3.25rem; } .k-plan .k-plan-hedef > span { margin-top: 6px; font-size: .9375rem; line-height: 1.4; }
 .k-plan .k-uclu { margin-top: 16px; }
 @media (max-height: 700px) {
   .k-hosgeldin .k-hos .karsilama { font-size: 2.125rem; }
@@ -5874,7 +5876,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
   .kurulum.k-boy .ct-dikey .ct-pencere { height: 280px; } .kurulum.k-boy .ct-dikey .ct-serit { margin-block: 140px; } .kurulum.k-boy .ct-deger b { font-size: 4rem; } .kurulum.k-boy .ct-elle { margin-top: 170px; }
   .gn { margin-top: 14px; padding: 14px 16px 10px; } .gn-ust { min-height: 60px; } .gn-ust b { font-size: 1rem; } .gn-cubuk { height: 78px; margin-top: -16px; } .gn-sec { gap: 8px; margin-top: 10px; } .kurulum .gn-sec .k-kart { min-height: 56px; padding: 6px 10px; gap: 9px; } .gn-sec .k-kart b { font-size: .875rem; }
   .hg { margin-top: 14px; padding: 14px 14px 12px; } .hg-svg { width: 188px; } .hg-sayi { margin-top: -62px; font-size: 2.375rem; } .hg-sayi small { margin-top: 2px; font-size: .8125rem; } .hg-iki { margin-top: 10px; padding-top: 10px; } .hg-sec { margin-top: 12px; } .kurulum .hg-sec .hz-kart { min-height: 56px; } .k-hiz .hz-acik { margin-top: 10px; font-size: .875rem; }
-  .k-plan-alt { margin-top: 4px; font-size: .9375rem; } .k-yol { margin-top: 10px; padding: 4px 4px 8px; } .k-yol figcaption { font-size: .75rem; } .k-plan .k-plan-hedef { gap: 12px; margin-top: 12px; } .k-plan .k-plan-hedef b { font-size: 2.375rem; } .k-plan .k-plan-hedef > span { margin-top: 0; font-size: .875rem; } .k-plan .k-uclu { margin-top: 10px; }
+  .k-plan-alt { margin-top: 4px; font-size: .9375rem; } .k-yol { margin-top: 10px; padding: 4px 4px 8px; } .k-yol figcaption { font-size: .75rem; } .k-plan .k-plan-hedef { margin-top: 12px; } .k-plan .k-plan-hedef b { font-size: 2.25rem; } .k-plan .k-plan-hedef > span { margin-top: 2px; font-size: .875rem; } .k-plan .k-uclu { margin-top: 10px; }
   .k-cinsiyet .k-iki { margin-top: 16px; gap: 10px; }
   .k-kilo .ct-deger { width: 236px; height: 150px; border-radius: 38px; } .k-kilo .ct-deger::before { inset: 12px 12px auto; height: 78px; border-radius: 26px; } .k-kilo .ct-deger::after { bottom: 10px; height: 40px; }
   .kurulum.k-kilo .ct-deger b { font-size: 3.25rem; line-height: 102px; } .k-kilo .ct-sar { margin-top: 18px; }
