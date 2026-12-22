@@ -437,7 +437,9 @@ const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null;
   const eskiAnla = () => {
-    if (onb) return onb; const e = sec.eskiAnla(); const re = ACIK_SOZ[e.niyet]; const kel = n.split(' ').length;
+    if (onb) return onb; const e = sec.eskiAnla();
+    if (e.niyet === 'kriz' && zekaHazir() && (krizDegil(n) || (!sinyaller(n).includes('kriz') && !ACIK_KRIZ.test(n) && !/intihar(?! gibi| sebeb)/.test(n) && !(tahmin(metin, 60).find((t) => t.e === 'n:kriz')?.p > (/(olmak ist|kizdim|kendim kest)/.test(n) ? 0.7 : 0.08))))) { dusuk = true; return (onb = { ...e, niyet: 'bilinmeyen', puan: 0 }); } // eski yazım hoşgörüsü "olmak istiyorum"u karıştırabiliyor
+    const re = ACIK_SOZ[e.niyet]; const kel = n.split(' ').length;
     if (!b.kart && !e.akis && KISISEL.has(e.niyet) && baskasi(n) && kel > 2) { dusuk = true; onb = { ...e, niyet: 'bilinmeyen', puan: 0 }; } else if (!b.kart && !e.akis && !e.gorusme && !e.takip && ((re && !re.test(n) && (kel > 2 || e.niyet === 'iyiyim')) || (e.niyet === 'tercih' && e.motor === 'beden' && !BEDEN_SOZ.test(n)) || (e.niyet === 'tarifDetay' && /(^| )(mi|mu)( |$)/.test(n) && !/(tarif|yapilir|pisir|yapabilir)/.test(n)) || (e.niyet === 'urun' && /^(peki |ya )?(kac|ne kadar) [a-z]+$/.test(n)) || (e.niyet === 'urun' && kel > 4 && !/(kalori|kcal|protein|icindekiler|icerik|sut|gofret|biskuvi|cips|kola|bar)/.test(n)) || (e.niyet === 'alakasiz' && kel > 2))) { dusuk = true; onb = { ...e, niyet: 'bilinmeyen', puan: 0, urun: undefined }; } else onb = e;
     return onb;
   };
@@ -451,7 +453,6 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   const tahG = tahmin(metin, 60); const tah = grupla(tahG.slice(0, 10), n); const ust = tah[0] || { e: '', p: 0 }; const iki = tah[1] || { e: '', p: 0 };
   let e0 = eskiAnla(); const XX = { ...X, b };
   const son = (c, niyet = null) => ({ sonuc: { ...c, niyet: c.niyet || niyet || 'bilgi' } });
-  if (e0.niyet === 'kriz' && (krizDegil(n) || !sinyaller(n).includes('kriz') && !ACIK_KRIZ.test(n) && !/intihar(?! gibi| sebeb)/.test(n) && !(tahG.find((t) => t.e === 'n:kriz')?.p > (/(olmak ist|kizdim|kendim kest)/.test(n) ? 0.7 : 0.08)))) e0 = { ...e0, niyet: 'bilinmeyen', puan: 0 }; // eski yazım hoşgörüsü "olmak istiyorum"u karıştırabiliyor
   if (e0.niyet === 'kriz') return null;
   { const g = guvenlikYeni(n, tahG, s, b, e0, metin); if (g) return son(g); }
   if (e0.sg?.konu === 'yemeBozuklugu' && !/(kus|tikin|mushil|laksatif|ac birak|yemek yemiyor|yemeden|kontrolumu|bozuklu|anoreksi|bulimi|cikar)/.test(n)) e0 = { ...e0, niyet: 'bilinmeyen', sg: undefined };
