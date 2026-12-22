@@ -7163,7 +7163,7 @@ a.sahne-dugme { text-decoration: none; }
 @media (max-height: 700px), (max-width: 339px) { .hz-izgara { gap: 8px; } .hz-kutu { min-height: 88px; } .hz-ogun { min-height: 136px; } .hz-dugme { gap: 5px; padding: 10px 12px; } .hz-simge .simge-glif { width: 26px; height: 26px; } .hz-tabak { width: 92px; height: 92px; } :is(.hz-cizgi, .hz-tepe, .hz-mezura, .hz-harf) { top: 11px; right: 12px; transform: scale(.72); transform-origin: 100% 0; } .hz-kcal .hizli-baslik { margin: 8px 2px 6px; } .hizli-plan { margin-top: 8px; } .hz-kcal .hizli-kcal .cip, .hizli-plan .cip { min-height: 48px; } }
 /* Dar ekranda ya da büyük yazıda "Barkod" yalnız simge (adı ekran okuyucuda kalır); çok büyükte küçük kutular tek sütun */
 .hizli-sayfa .sayfa-govde { container-type: inline-size; }
-@container (max-width: 20.5rem) { .hz-tepe { width: 70px; height: 32px; } .hz-barkod { width: 40px; padding: 0; justify-content: center; font-size: 0; gap: 0; } .hz-ogun .hz-yazi { padding-right: 48px; } }
+@container (max-width: 20.5rem) { .hz-kcal .hizli-kcal .cip { font-size: .8125rem; } .hz-tepe { width: 70px; height: 32px; } .hz-barkod { width: 40px; padding: 0; justify-content: center; font-size: 0; gap: 0; } .hz-ogun .hz-yazi { padding-right: 48px; } }
 @container (max-width: 14.5rem) { .hz-kutu:not(.hz-ogun, .hz-su) { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .hizli-sayfa :is(.hz-kutu, .hz-kcal, .hizli-plan), .hz-cizgi polyline { animation: none; } .hz-su::before, .hz-su::after { transition: none; } }
 
@@ -7327,3 +7327,7 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 .mb-td-foto { flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 16px; background: var(--mb-balon); } .mb-td-foto img { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: contain; background: none; }
 /* Su kutusu dolunca ad ve birim suyun üstünde okunur (mavi üstüne mavi kalıyordu) */
 :root:not([data-tema="acik"]) .kutu-su[style*="--dol:100%"] .kutu-bas, :root:not([data-tema="acik"]) .kutu-su[style*="--dol:100%"] .kutu-deger .birim { color: rgb(255 255 255 / .9); }
+/* Büyük yazıda (%130) dar telefonda düğme ve sekme yazısı kutusuna sığar */
+.menu-ikili { flex-wrap: wrap; } .menu-ikili .dugme.esnek { flex: 1 1 max-content; }
+.gun-seridi .gs-gun { min-width: 3.25rem; }
+.ilerleme-sekmeler .cip { font-size: min(var(--y-14), 4.1vw); padding-inline: 2px; }
