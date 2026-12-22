@@ -48,7 +48,7 @@ export const MENULER = [
     },
   },
   {
-    id: 'bakliyat', tur: 'ev', ad: 'Bütçe dostu bakliyat günü', aciklama: 'Ucuz, doyurucu ve lifli: yeşil mercimek, kıymalı ıspanak, barbunya.',
+    id: 'bakliyat', tur: 'ev', ad: 'Bütçe dostu bakliyat günü', butce: true, aciklama: 'Ucuz, doyurucu ve lifli: yeşil mercimek, kıymalı ıspanak, barbunya.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['yulaf-ekmek', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
       ogle: [['yesil-mercimek-yemegi', 0, 1], ['bulgur-pilavi', 0, 0.75], ['yogurt-light', 0, 1, S]],
@@ -208,7 +208,7 @@ export function menuOzellikleri(menu) {
   const suzgec = new Set();
   const bilinen = !icerik.bilinmeyen.length;
   if (hepsiTarif && tarifler.every((t) => t.sure <= 20)) suzgec.add('pratik');
-  if (hepsiTarif && tarifler.every(butceDostu)) suzgec.add('butce');
+  if (menu.butce || (hepsiTarif && tarifler.every(butceDostu))) suzgec.add('butce'); // butce: true → tarifsiz yemekli eski menüde elle
   if ((p * 4) / k >= 0.25) suzgec.add('protein');
   if (icerik.vejetaryen) suzgec.add('vejetaryen');
   if (icerik.vegan) suzgec.add('vegan');
