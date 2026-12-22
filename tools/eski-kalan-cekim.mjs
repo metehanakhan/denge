@@ -57,7 +57,7 @@ export const SAHNELER = [
   { ad: 'rozetler', profil: 'demo', ac: ac('rozet', 'rozetlerAc()') },
   { ad: 'rozet', profil: 'demo', ac: `const m = await import('/js/rozet.js'); m.rozetAc(m.ROZETLER[0].id);` },
   { ad: 'alisveris', profil: 'demo', ac: ac('haftalikEkran', 'alisverisAc()') },
-  { ad: 'tarif-ayrinti', profil: 'demo', ac: `const T = await import('/js/tarifler.js'); const m = await import('/js/haftalikEkran.js'); await m.tarifDetayAc((T.TARIFLER || [])[0]?.id);` },
+  { ad: 'tarif-ayrinti', profil: 'demo', ac: `const T = await import('/js/tarifler.js'); const m = await import('/js/haftalikEkran.js'); await m.tarifDetayAc((Object.values(T).find((x) => Array.isArray(x) && x[0]?.malzemeler) || [])[0]?.id);` },
   { ad: 'rapor', profil: 'demo', ac: ac('raporEkran', 'raporAc()') },
   { ad: 'csv', profil: 'demo', ac: ac('raporEkran', 'csvAc()') },
   { ad: 'kayit-takvimi', profil: 'demo', ac: ac('kayitTakvim', 'takvimAc()') },
