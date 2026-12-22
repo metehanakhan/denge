@@ -5420,6 +5420,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sayfa .hc-tani-ac b { font-weight: 560; }
 .sayfa .hc-tani-ac .ikon { color: var(--metin-2); }
 .sayfa .py-gunler .liste-ogesi .esnek > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* Gün: beyaz pencerede beyaz kart kaybolmasın */
+:root[data-tema="acik"] .sayfa:not(.yemek-sayfa):not(.olcum-modu) .liste:not(.kart *):not(.grup *):not(.uzun-liste), :root[data-tema="acik"] .sayfa .ht-liste, :root[data-tema="acik"] .sayfa .pl-eski, :root[data-tema="acik"] .sayfa .hc-tani-ac, :root[data-tema="acik"] .sayfa-govde > .ic-ayrinti { border: 1px solid rgb(var(--k-metin) / .09); box-shadow: 0 2px 10px rgb(20 40 30 / .04); }
 /* Boş durum */
 .sayfa .bos-durum::before { display: none; }
 .sayfa .bos-durum { padding-block: var(--b-4); }
