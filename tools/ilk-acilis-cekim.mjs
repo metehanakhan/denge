@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // İlk açılış ve kayıt akışının görüntüleri ve ölçümü (22 Aralık 2026): karşılama, sorular, plan, ilk gün, özel durumlar.
-//   node tools/ilk-acilis-cekim.mjs once|sonra
+//   node tools/ilk-acilis-cekim.mjs once|sonra|tanisma   (tanisma: yalnız sorular, seçili hâller ve klavye açıkken)
 // Dört görünüm yan yana koşar (koyu 390, açık 390, koyu 360×640, açık 360×640). Çıktı: docs/tasarim/onay/ilk-acilis/<evre>/
 // Aynı betik eski ve yeni akışta çalışır; hangi ekranların çıktığı ve ana ekrana kaç dokunuşta gelindiği akis-*.json'a yazılır.
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -45,6 +45,24 @@ async function gorunum(tema, G, Y) {
   const once = Object.fromEntries(['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'saglik', 'hedef', 'gun', 'hiz', 'hesap', 'plan'].map((e) => [e, async () => {
     await bekle(e === 'hesap' ? 900 : e === 'plan' ? 1900 : 700); rapor.ekranlar.push(e); await cek(`${String(i++).padStart(2, '0')}-${e}`);
   }]));
+  if (evre === 'tanisma') { // seçilmiş hâller ve klavye açıkken ad ekranı
+    Object.assign(once, {
+      ad: async () => {
+        await bekle(1100); await cek('01-ad');
+        const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
+        await yaz('Deniz'); await js('document.activeElement.blur()'); await bekle(500); await cek('01-ad-yazili');
+        await t.boyut(G, Y > 700 ? 510 : 340, 2, true); await yaz('Deniz'); await bekle(500); await cek('01-ad-klavye');
+        rapor.ozel.klavye = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), k = q('.k-adkart'), d = q('[data-ileri]'), h = q('.k-soru'); return { soru: Math.round(h.top), kart: Math.round(k.bottom), devam: Math.round(d.top), dip: Math.round(d.bottom), boy: innerHeight };`);
+        await yaz(UZUN_AD); await bekle(400); await cek('01-ad-uzun'); await t.boyut(G, Y, 2, true); await bekle(300);
+      },
+      cinsiyet: async () => { await bekle(1500); await cek('02-cinsiyet'); await dokun('[data-cins="k"]', 1300); await cek('02-cinsiyet-secili'); },
+      gun: async () => { await bekle(700); await dokun('[data-akt="1.375"]', 400); await cek('08-gun'); },
+      hiz: async () => { await bekle(700); await dokun('[data-hiz="0.5"]', 400); await cek('09-hiz'); },
+    });
+    await gec({ once, cins: 'k', ad: 'Deniz', kilo: 78, boy: 168, yas: 34 }).catch((e) => rapor.uyari.push({ ad: 'akis', u: [e.message] }));
+    rapor.hatalar = [...new Set(t.hatalar)].slice(0, 12);
+    await birak(); await t.kapat(); console.log(JSON.stringify(rapor)); return;
+  }
   await gec({ once });
   // 2) Kurulumdan sonra, ana ekran serbest kalana dek çıkan her şey
   await bekle(1600);
