@@ -3277,6 +3277,7 @@ body:has(.mb-top-dugme:not([hidden])) #icerik { padding-bottom: calc(70px + 12px
 /* Eksi kenar: yerleşimde yalnız 24 px yer tutar, dar kart başlığını itmez */
 .mb-anlat-d { flex: none; display: inline-grid; place-items: center; width: var(--dokun); height: var(--dokun); margin: -10px; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; }
 .mb-anlat-d.sag { margin-left: auto; }
+p > .mb-anlat-d, .ikincil > .mb-anlat-d { vertical-align: middle; }
 .mb-anlat-d .mbr-kure { --boy: 24px; transition: transform var(--s-orta) var(--egri-yay); }
 .mb-anlat-d:active .mbr-kure { transform: scale(.88); }
 .mb-anlat-d[aria-expanded="true"] .mbr-kure { transform: scale(.88); opacity: .55; }
@@ -6044,15 +6045,6 @@ body:has(.gok):not(.kaydi) .bolumlu:is(.ilerleme-sekmeler *, .olcum-bolumler *) 
 @media (max-width: 429px) { .mbr-serit { column-gap: 8px; } .mbr-serit .mbr-cip { padding-inline: 12px; font-size: .8125rem; } }
 @media (max-width: 379px) { .kutu-ikili .kutu-deger { font-size: 1.5rem; } .kutu-ikili .kutu-deger .birim { font-size: .75rem; } }
 /* "Mebran'a sor" düğmesi: ipuçlarının yerine geçti (22 Aralık). Küçük küre ve tek sözcük; dokunma alanı 44 px */
-.mbr-anlat { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 5px; border: 0; border-radius: var(--r-tam); background: rgb(155 110 255 / .16); color: #CDBBFF; font-size: .8125rem; font-weight: 650; line-height: 1; vertical-align: middle; transition: transform var(--s-hizli) var(--egri); }
-.mbr-anlat::before { content: ''; position: absolute; inset: -7px; }
-.mbr-anlat:active { transform: scale(.95); }
-.mbr-anlat .mbr-kure { --boy: 20px; }
-:root[data-tema="acik"] .mbr-anlat { background: rgb(124 76 232 / .1); color: #4B2AA8; }
-.mbr-anlat.sag { margin-left: auto; }
-.gok .mbr-anlat { background: rgb(255 255 255 / .16); color: var(--sahne-yazi); }
-:root[data-tema="acik"] .gok .mbr-anlat { background: rgb(255 255 255 / .55); color: var(--sahne-yazi); }
-@media (prefers-reduced-motion: reduce) { .mbr-anlat { transition: none; } .mbr-anlat:active { transform: none; } }
 .inis-eylem { align-items: center; }
 /* ---------- Bugünün görevi: üç durak (22 Aralık) ----------
    Her görev bir kutu. Biten yeşil, sıradaki geniş ve görevin renginde, kalanlar dar ve sönük; dil Adım ve Su kutularıyla aynı. */
