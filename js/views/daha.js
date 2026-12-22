@@ -1,7 +1,7 @@
 // Daha: profil ve hedefler, hesaplamalar, oruç, bilgi kartları, yemeklerim, yedekleme, hakkında.
-import { simgeKutusu, harfKutusu } from '../simgeler.js';
+import { simgeKutusu, simgeGlif, harfKutusu, SIMGELER as CIZIMLER } from '../simgeler.js';
 import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
-import { store, anahtar, ramazanMi } from '../store.js';
+import { store, anahtar, gunEkle, ramazanMi } from '../store.js';
 import { adimHedefi, plan, trend, AKTIVITE, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
@@ -29,6 +29,36 @@ window.addEventListener('appinstalled', () => { yuklemeIstegi = null; bildir('Ki
 
 let orucZaman = null;
 
+// ---------- Yolculuk sahnesi (22 Aralık, Ufuk): tepeye çıkan patika ----------
+// Başlangıç solda aşağıda, hedef bayrağı sağdaki tepede; yürünen kısım dolu çizgi, kalan kısım ayak izi. Yer, yolun
+// uzunluğundan hesaplanır (oran 0–1). Çizim 412 × 196; yazılar çizimin üstünde html olarak durur (yüzde konum).
+const PATIKA = [[24, 168], [96, 136], [150, 178], [214, 148], [262, 126], [214, 108], [276, 92], [312, 82], [322, 70], [338, 54]];
+const SAHNE = { en: 412, boy: 196 };
+export function patikaNoktasi(oran) {
+  const n = [];
+  for (let i = 0; i + 3 < PATIKA.length; i += 3) for (let k = i ? 1 : 0; k <= 40; k++) {
+    const t = k / 40, u = 1 - t, [a, b, c, d] = PATIKA.slice(i, i + 4);
+    n.push([0, 1].map((e) => u ** 3 * a[e] + 3 * u * u * t * b[e] + 3 * u * t * t * c[e] + t ** 3 * d[e]));
+  }
+  const boy = n.slice(1).map((x, i) => Math.hypot(x[0] - n[i][0], x[1] - n[i][1]));
+  let kalan = Math.max(0, Math.min(1, oran)) * boy.reduce((x, y) => x + y, 0);
+  for (let i = 0; i < boy.length; i++) { if (kalan <= boy[i]) { const f = boy[i] ? kalan / boy[i] : 0; return n[i].map((v, e) => v + (n[i + 1][e] - v) * f); } kalan -= boy[i]; }
+  return n.at(-1);
+}
+const patikaD = `M${PATIKA[0]} ${[0, 3, 6].map((i) => `C${PATIKA.slice(i + 1, i + 4).map((x) => x.join(' ')).join(' ')}`).join(' ')}`;
+const cam = (x, y, b) => `<path d="M${x} ${y - 15 * b}l${5.5 * b} ${15 * b}h${-11 * b}z"/>`;
+const tepeler = (oran) => {
+  const yol = oran != null, [x, y] = yol ? patikaNoktasi(oran) : [];
+  return `<svg class="dp-tepe" viewBox="0 0 ${SAHNE.en} ${SAHNE.boy}" preserveAspectRatio="none" aria-hidden="true">
+    <circle class="dt-gunes" cx="338" cy="62" r="50"/>
+    <path class="dt-arka" d="M0 132C44 104 92 118 138 104S222 96 262 74S316 52 340 54S392 78 412 92V196H0z"/>
+    <path class="dt-orta" d="M0 158C54 132 104 156 168 142S262 118 312 122S380 112 412 118V196H0z"/>
+    <g class="dt-cam">${cam(372, 112, 1.2)}${cam(388, 116, 1.5)}${cam(292, 124, 1)}</g>
+    <path class="dt-on" d="M0 182C70 166 128 192 206 184S330 160 412 176V197H0z"/>
+    ${yol ? `<path class="dt-iz" d="${patikaD}"/><path class="dt-yol" d="${patikaD}" pathLength="100" stroke-dasharray="${(oran * 100).toFixed(2)} 200"/>
+    <path class="dt-direk" d="M338 54V22"/><path class="dt-bayrak" d="M338 22l22 7.5-22 7.5z"/><circle class="dt-ben" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8"/>` : ''}</svg>`;
+};
+
 export function render(kok) {
   clearInterval(orucZaman);
   const s = store.get();
@@ -45,7 +75,13 @@ export function render(kok) {
   // Anahtarlı satır (ayar yerinde değişir, alt sayfa açılmaz)
   const anahtarSatir = (ayar, simge, baslik, alt, acik) => `<label class="liste-ogesi ds-satir ds-anahtar">${simgeKutusu(simge, 36)}<span class="esnek"><b>${baslik}</b>${alt ? `<span>${alt}</span>` : ''}</span><span class="anahtar-dugme"><input type="checkbox" data-mb-ayar="${ayar}" ${acik ? 'checked' : ''} aria-label="${baslik}"><span></span></span></label>`;
   // Araç kutusu: simge ve ad; sayı yalnız sıfırdan büyükse köşede
-  const kutu = (eylem, simge, baslik, say = 0) => `<button class="ds-satir ds-kutu" data-e="${eylem}">${simgeKutusu(simge, 40)}<b>${baslik}</b>${say ? `<span class="ds-say">${say}</span>` : ''}</button>`;
+  // Kutu konunun renginde; ek: kutunun içindeki veri ya da görsel (haftanın günleri, tabaklar)
+  const kutu = (eylem, simge, baslik, say = 0, ek = '') => `<button class="ds-satir ds-kutu" data-e="${eylem}" style="--k1:${CIZIMLER[simge].r1};--k2:${CIZIMLER[simge].r2}">${ek}<span class="dk-simge">${simgeGlif(simge, 30)}</span><b>${baslik}</b>${say ? `<span class="ds-say">${say}</span>` : ''}</button>`;
+  // Haftalık menü kutusu: haftanın yedi günü; menüsü olan gün dolu, bugün çerçeveli
+  const menuGunleri = s.haftalikPlan?.gunler || {};
+  const haftaninGunleri = Array.from({ length: 7 }, (_, i) => gunEkle(anahtar(), i - ((new Date(anahtar() + 'T12:00').getDay() + 6) % 7)));
+  const haftaIci = `<span class="dk-hafta" aria-hidden="true">${haftaninGunleri.map((g) => `<i class="${Object.values(menuGunleri[g] || {}).some((x) => x?.length) ? 'dolu' : ''}${g === anahtar() ? ' simdi' : ''}"></i>`).join('')}</span>`;
+  const tabaklar = `<span class="dk-tabak" aria-hidden="true">${['ton-salata', 'klasik-hafif', 'firin-sebzeli-yumurta'].map((t) => `<img src="img/tarif/k/${t}.webp" alt="" width="104" height="104" loading="lazy">`).join('')}</span>`;
   const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
@@ -54,42 +90,47 @@ export function render(kok) {
   const tema = p.tema || 'koyu';
   const acikHatirlatma = Object.values(hatirlatmaAyarlari()).filter((x) => x.acik).length;
 
-  kok.innerHTML = `<div class="izgara iki daha-izgara">
+  // Hedefe yolculuk: başlangıçtan hedefe ilerleme, günlük hedef. Yüzde ve "Trend" trendden (koordinatör denetimi 3 Aralık:
+  // İlerleme ile aynı sayı)
+  const bas = p.baslangicKilo || s.tarti[0]?.kg || p.kilo;
+  const tk = trend(s.tarti).at(-1)?.trend ?? p.kilo;
+  const kayitta = kayitModu(p);
+  const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - tk) / (bas - p.hedefKilo))) : 0;
+  const [bx, by] = patikaNoktasi(yol);
+  const konum = `--x:${((bx / SAHNE.en) * 100).toFixed(1)}%;--y:${((by / SAHNE.boy) * 100).toFixed(1)}%`;
+
+  kok.innerHTML = `<section class="ds-profil dp-sahne gok${kayitta ? ' kayitta' : ''}">
+      <div class="dp-ust">
+        ${harfKutusu(harf, 52)}
+        <div class="esnek"><h2>${p.ad ? esc(p.ad) : 'Profil'}</h2>
+          <span>${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm</span></div>
+        <button class="ikon-dugme ds-duzenle" data-e="profil" aria-label="Profili düzenle">${ikon('kalem')}</button>
+      </div>
+      ${/* Sıra 0: hamilelik / emzirmede (kayıt modu) hedef kilo ve yol yüzdesi yok; harcama ve "Doktorunla belirlediğin plan" */
+        kayitta ? `<div class="dp-yol dp-kayit">
+          <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span>Harcama<b>≈${sayi(pl.hedef)}<small>kcal</small></b></span></div>
+          ${tepeler(null)}
+          <div class="dp-alt"><span>${simgeKutusu('bebek', 24)}${KAYIT.baslik}</span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
+        </div>` : `<div class="dp-yol">
+          <span class="dp-yuzde"><small>yolun</small>${yuzdeIyelik(yol * 100)}</span>
+          <div class="dp-patika" style="${konum}">
+            <div role="img" aria-label="Hedefe giden yolun yüzde ${sayi(yol * 100)}'${iyelikEki(yol * 100)} tamamlandı">${tepeler(yol)}</div>
+            <span class="dp-ben${yol > 0.6 ? ' sola' : yol < 0.12 ? ' basta' : ''}"><small>Trend</small> <b>${ondalikSabit(tk)}</b> kg</span>
+            <span class="dp-hedef"><small>Hedef</small> <b>${ondalikSabit(p.hedefKilo)}</b> kg</span>
+          </div>
+          <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
+        </div>`}
+    </section>
+  <div class="izgara iki daha-izgara">
     <div class="yigin ds-yigin">
-      <section class="kart ds-profil">
-        <span class="isilti" style="background:#FF5E62;left:-70px;top:-80px" aria-hidden="true"></span>
-        <div class="dp-ust">
-          ${harfKutusu(harf, 64)}
-          <div class="esnek"><h2>${p.ad ? esc(p.ad) : 'Profil'}</h2>
-            <span>${p.cinsiyet === 'k' ? 'Kadın' : 'Erkek'}, ${p.yas} yaş, ${sayi(p.boy)} cm</span></div>
-          <button class="ikon-dugme ds-duzenle" data-e="profil" aria-label="Profili düzenle">${ikon('kalem')}</button>
-        </div>
-        ${(() => {
-          // Hedefe yolculuk: başlangıçtan hedefe ilerleme, günlük hedef
-          const bas = p.baslangicKilo || s.tarti[0]?.kg || p.kilo;
-          // Yüzde ve "Trend" trendden (koordinatör denetimi 3 Aralık: İlerleme ile aynı sayı)
-          const tk = trend(s.tarti).at(-1)?.trend ?? p.kilo;
-          // Sıra 0: hamilelik / emzirmede (kayıt modu) hedef kilo ve yol yüzdesi yok; harcama ve "Doktorunla belirlediğin plan"
-          if (kayitModu(p)) return `<div class="dp-yol dp-kayit">
-            <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span></span><span>Harcama<b>≈${sayi(pl.hedef)}<small>kcal</small></b></span></div>
-            <div class="dp-alt"><span>${simgeKutusu('bebek', 24)}${KAYIT.baslik}</span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
-          </div>`;
-          const yol = bas > p.hedefKilo ? Math.max(0, Math.min(1, (bas - tk) / (bas - p.hedefKilo))) : 0;
-          return `<div class="dp-yol">
-            <div class="dp-sayilar"><span>Trend<b>${ondalikSabit(tk)}<small>kg</small></b></span><span class="dp-yuzde"><small>yolun</small>${yuzdeIyelik(yol * 100)}</span><span>Hedef<b>${ondalikSabit(p.hedefKilo)}<small>kg</small></b></span></div>
-            <div class="dp-cubuk" role="img" aria-label="Hedefe giden yolun yüzde ${sayi(yol * 100)}'${iyelikEki(yol * 100)} tamamlandı"><i style="width:${(yol * 100).toFixed(1)}%"></i></div>
-            <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
-          </div>`;
-        })()}
-      </section>
       <div class="ds-ara" role="search">${ikon('ara', 'k')}<input type="search" class="girdi" data-ds-ara placeholder="Ayar ara" aria-label="Ayarlarda ara" autocomplete="off" enterkeyhint="search"></div>
       <p class="ds-ara-bos" data-ds-ara-bos hidden><span>Bu adla bir ayar yok.</span>${sorDugmesi('', { metin: `${adEki('yonelme')} sor` })}</p>
       ${/* Kolaylık turu: Araçlar dokuz satırla ayarların arasında, 1.800 px aşağıdaydı. Artık aramanın hemen altında üç sütun
         kutu; arama ve tıklama aynı (ds-satir, data-e) */ ''}
       <section class="ds-grup" data-ds-grup="araclar"><p class="ds-baslik">Araçlar</p><div class="ds-kutular">
         ${kutu('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam}` : '')}
-        ${kutu('haftalik', 'haftalik', 'Haftalık menü')}
-        ${kutu('kutuphane', 'tencere', 'Hafif tarifler')}
+        ${kutu('haftalik', 'haftalik', 'Haftalık menü', 0, haftaIci)}
+        ${kutu('kutuphane', 'tencere', 'Hafif tarifler', 0, tabaklar)}
         ${kutu('tarifler', 'tarif', 'Tariflerim', (s.tarifler || []).length)}
         ${kutu('yemeklerim', 'ogun', 'Yemeklerim', s.ozel.length)}
         ${kutu('kartlar', 'kartlar', 'Bilgi kartları')}
@@ -278,9 +319,9 @@ function orucKart(s) {
   if (!o.baslangic) {
     const son = o.gecmis?.[o.gecmis.length - 1];
     return `<section class="kart" data-oruc-kart>
-      <div class="kart-bas">${simgeKutusu('oruc', 32)}<h2>Aralıklı oruç</h2></div>
-      <p class="ikincil"><button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
-      <div class="cip-sira" style="margin-block:var(--b-3)">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
+      <div class="kart-bas">${simgeKutusu('oruc', 32)}<h2>Aralıklı oruç</h2><button class="hikaye-bag or-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></div>
+      ${/* Gün, 24 dilim: soldakiler oruç, sağdakiler yemek saatleri */ ''}<div class="or-gun" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i class="${i < plan ? 'oruc' : ''}"></i>`).join('')}</div>
+      <div class="cip-sira or-sec">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
       <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
       ${son ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Son oruç: ${ondalik(son.saat)} saat, ${tarihYaz(son.t, true)}</p>` : ''}
     </section>`;
