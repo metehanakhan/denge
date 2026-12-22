@@ -237,21 +237,24 @@ test('C36: Gün temasında simge kutusu zemini simge renginin %12 tonu; ışılt
 });
 
 // 118/tema (kullanıcı isteği, 11 Aralık): Ayarlar yedi konuya ayrıldı; C37'nin "tek öğeli bölüm olmasın" kuralı sürer:
-// Hatırlatmalar (+ hesap verme ortağı), Sağlık bağlantısı ve adım (Health Connect + adım hedefi), Görünüm (tema + simge).
+// Hatırlatmalar (+ hesap verme ortağı), Görünüm (tema + simge). 22 Aralık: saat bağlantısı en üstte kendi kartında, adım
+// hedefi, su, kalori ve mod "Günlük hedeflerin" kutularında.
 test('C37 / 118: Ayarlar konuları sırayla; hiçbir bölüm tek öğeli değil', () => {
   const d = oku('js/views/daha.js');
-  const sira = ["grup('Profil ve hedef'", "grup('Hatırlatmalar'", "grup('Sağlık bağlantısı ve adım'", 'data-ds-grup="gorunum"', "grup('Veri ve yedek'", "grup('Hakkında'"];
+  const sira = ["grup('Profil ve hedef'", "grup('Hatırlatmalar'", 'data-ds-grup="gorunum"', "grup('Veri ve yedek'", "grup('Hakkında'"];
   const yer = sira.map((x) => d.indexOf(x));
   assert.ok(yer.every((x) => x > 0), 'bölüm eksik');
   assert.ok(d.indexOf('data-ds-grup="asistan"') < yer[0], 'Asistan bölümü profilin hemen altında');
   const u = (bas, son) => d.slice(d.indexOf(bas), d.indexOf(son, d.indexOf(bas)));
-  assert.ok(u("grup('Hatırlatmalar'", '`)}').includes("satir('hatirlatma'"));
-  assert.ok(u("grup('Sağlık bağlantısı ve adım'", '`)}').includes("satir('hc'"));
-  assert.ok(u('data-ds-grup="gorunum"', '</section>').includes("satir('gorunum'"));
+  assert.ok(u("grup('Hatırlatmalar'", "data-ds-grup=\"gorunum\"").includes("karo('hatirlatma'"));
+  assert.ok(d.indexOf('data-ds-grup="saat"') < d.indexOf('data-ds-grup="araclar"'), 'saat kartı araçlardan önce');
+  assert.ok(u('data-ds-grup="saat"', '</section>').includes('data-e="hc"'));
+  for (const e of ['hesap', 'su', 'adim', 'modlar']) assert.ok(u('data-ds-grup="gunluk"', '</section>').includes(`karo('${e}'`), e);
+  assert.ok(u('data-ds-grup="gorunum"', '</section>').includes('data-e="gorunum"'));
   const asistan = u('data-ds-grup="asistan"', '</section>');
   assert.equal((asistan.match(/anahtarSatir\(|satir\(|ds-satir/g) || []).length >= 3, true, 'Asistan bölümü en az üç satır');
   // Bütün grup çağrılarında en az iki satır
-  for (const m of d.matchAll(/grup\('([^']+)', `([\s\S]*?)`\)\}/g)) assert.ok((m[2].match(/satir\(|ds-satir/g) || []).length >= 2, `${m[1]} tek öğeli`);
+  for (const m of d.matchAll(/\$\{grup\('([^']+)', `([\s\S]*?)\n      (?:\$\{|<)/g)) assert.ok((m[2].match(/satir\(|ds-satir|karo\(/g) || []).length >= 2, `${m[1]} tek öğeli`);
 });
 
 test('C38: "Tüm verileri sil" ve bütün yıkıcı düğmeler kırmızı yazı ve çizgi', () => {

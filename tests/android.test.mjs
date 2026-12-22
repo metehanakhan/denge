@@ -53,7 +53,7 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     await mkdir(java, { recursive: true });
     await mkdir(join(app, 'src', 'main', 'res', 'values'), { recursive: true });
     await writeFile(join(app, 'src', 'main', 'AndroidManifest.xml'), MANIFEST);
-    await writeFile(join(app, 'build.gradle'), 'android {\n    defaultConfig {\n        versionCode 1\n        versionName "1.0"\n    }\n}\n');
+    await writeFile(join(app, 'build.gradle'), 'android {\n    defaultConfig {\n        versionCode 1\n        versionName "1.0"\n    }\n}\n\ndependencies {\n    implementation fileTree(include: [\'*.jar\'], dir: \'libs\')\n}\n');
     await writeFile(join(d, 'android', 'variables.gradle'), 'ext {\n    minSdkVersion = 24\n    compileSdkVersion = 36\n    targetSdkVersion = 36\n}\n');
     await writeFile(join(java, 'MainActivity.java'), 'package io.github.denge.saglik;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n');
 
@@ -110,7 +110,15 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     for (const y of ['public void ac(', 'public void yuklu(', 'public void uygulamaAc(', 'public void bilgi(']) assert.ok(aa.includes(y), y);
     assert.match(ma, /registerPlugin\(AyarAcPlugin\.class\);[^}]*super\.onCreate/, 'eklentiler super.onCreate öncesi kaydedilir');
     const q = m.match(/<queries>[\s\S]*?<\/queries>/)?.[0] || '';
-    for (const p of ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health']) assert.ok(q.includes(`"${p}"`), 'queries ' + p);
+    // Telefonun kendi adım sayacı: eklenti, bağımlılık bir kez, tek izin
+    assert.match(ma, /registerPlugin\(TelefonAdimPlugin\.class\);[^}]*super\.onCreate/);
+    const ta = await readFile(join(java, 'TelefonAdimPlugin.java'), 'utf-8');
+    assert.match(ta, /^package io\.github\.denge\.saglik;/);
+    assert.match(ta, /@CapacitorPlugin\(name = "TelefonAdim"/);
+    assert.equal((ta.match(/\{/g) || []).length, (ta.match(/\}/g) || []).length);
+    assert.equal((await readFile(join(app, 'build.gradle'), 'utf-8')).match(/play-services-fitness:21\.2\.0/g).length, 1);
+    assert.match(m, /android\.permission\.ACTIVITY_RECOGNITION/);
+    for (const p of ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health', 'com.sec.android.app.shealth', 'com.garmin.android.apps.connectmobile']) assert.ok(q.includes(`"${p}"`), 'queries ' + p);
     // Z1a sesle yazma: mikrofon izni ve tanıma hizmeti görünürlüğü (deneme/ses)
     assert.match(m, /<uses-permission android:name="android\.permission\.RECORD_AUDIO" \/>/);
     assert.match(q, /<intent>\s*<action android:name="android\.speech\.RecognitionService" \/>\s*<\/intent>/);
@@ -158,6 +166,7 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     // İkinci çalıştırma alias'ları çoğaltmaz
     const r2 = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '43'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<activity-alias/g).length, 3, r2.stderr);
+    assert.equal((await readFile(join(app, 'build.gradle'), 'utf-8')).match(/play-services-fitness/g).length, 1, 'bağımlılık çoğalmaz');
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/<queries>/g).length, 1, 'queries çoğalmaz');
     assert.equal((await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8')).match(/RecognitionService/g).length, 1, 'tanıma sorgusu çoğalmaz');
     assert.equal(r2.status, 0, r2.stderr);

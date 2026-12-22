@@ -111,7 +111,7 @@ test('ilk günlerin soruları: "Evet, saydım" programı kapatır, sorular süre
   assert.match(t, /s\.profil\.deneyim = v; if \(v === 'var' && s\.program\?\.aktif\) \{ s\.program\.aktif = false; s\.program\.kapatan = 'deneyim'; \}/, '"Hayır" kapalı programı açmaz');
   assert.match(t, /if \(metin \|\| l\.length\) \{ s\.profil\.nedenler = l; s\.profil\.neden = metin \|\| l\.join/, 'boş Kaydet nedeni silmez');
   assert.match(t, /s\.profil\.saat = v/);
-  assert.match(t, /hikayeAcId\('rehber-saat'\)/, 'saat için bağlama rehberi');
+  assert.match(t, /import\('\.\/saatEkran\.js'\)\.then\(\(m\) => m\.saatBaglaAc\(\)\)/, 'saat için bağlama ekranı');
 });
 
 test('kademeli protein: 1., 3., 5. hafta; böbrek; tam hedefle başla; deneyimli', () => {

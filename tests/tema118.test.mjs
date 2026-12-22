@@ -84,8 +84,9 @@ test('Ayarlar: Asistan bölümünde anahtarlar mevcut alanlara yazar; arama ve t
   assert.match(d, /T\.tercihUnut\(\)/, 'tercihleri unut mevcut işlevle');
   // Var olan bütün eylemler duruyor
   for (const e of ['profil', 'hesap', 'modlar', 'program', 'su', 'hatirlatma', 'ortak', 'hc', 'gorunum', 'planim', 'haftalik', 'kutuphane', 'tarifler', 'yemeklerim', 'beden', 'magaza', 'eger', 'kartlar', 'geri', 'rapor', 'csv', 'yardim', 'hakkinda', 'sorun'])
-    assert.ok(d.includes(`satir('${e}'`) || d.includes(`kutu('${e}'`), e); // kolaylık turu: araçlar kutu
-  for (const e of ['yedek', 'kalici', 'sil']) assert.ok(d.includes(`data-e="${e}"`), e);
+    assert.ok(d.includes(`satir('${e}'`) || d.includes(`kutu('${e}'`) || d.includes(`karo('${e}'`) || d.includes(`data-e="${e}"`), e); // araçlar kutu, günlük hedefler karo
+  assert.ok(d.includes("karo('yedek'"));
+  for (const e of ['kalici', 'sil']) assert.ok(d.includes(`data-e="${e}"`), e);
 });
 
 test('CSS: 118/tema bloğu; satır içi stil eklenmedi, dokunma hedefi 44 px, hareket azaltmada geçiş yok', () => {

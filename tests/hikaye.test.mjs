@@ -91,18 +91,16 @@ test('eylemsiz bölge hikâyesi (ölçü kartının içinden açılır): son kar
   assert.ok(!konuBul('olcu-bel', { eylemsiz: true }).kartlar.some((c) => c.eylem));
 });
 
-test('A2 rehberleri: son kartta yönlendirme (Sonra + asıl eylem), Health Sync ücretsiz denmez', () => {
+test('A2 rehberleri: son kartta yönlendirme (Sonra + asıl eylem)', () => {
   ornekProfil();
   const l = konular();
-  for (const id of ['rehber-saat', 'rehber-bildirim', 'rehber-kamera', 'rehber-pil']) {
+  for (const id of ['rehber-bildirim', 'rehber-kamera', 'rehber-pil']) {
     assert.equal(l[id].tur, 'rehber', id);
     const son = l[id].kartlar.at(-1);
     assert.ok(son.eylem?.yonlendir && HEDEFLER.includes(son.eylem.yonlendir), id + ' son kart yönlendirmesi');
   }
-  assert.equal(l['rehber-saat'].kartlar.length, 4);
-  assert.equal(l['rehber-saat'].kartlar.at(-1).eylem.yonlendir, 'hcIzin');
-  const metin = JSON.stringify(l['rehber-saat'].kartlar.map((k) => k.metin + (k.kucuk || '')));
-  assert.ok(!/ücretsiz/i.test(metin) && /deneme/i.test(metin), 'Health Sync: deneme süresi, sonra ücretli');
+  // 22 Aralık: saat bağlama kart değil, adım adım ekran (tests/saat.test.mjs)
+  assert.equal(l['rehber-saat'], undefined);
   for (const h of ['hcIzin', 'hcYukle', 'healthSync', 'huaweiHealth', 'bildirim', 'alarm', 'kamera', 'pil']) assert.ok(HEDEFLER.includes(h), h);
 });
 

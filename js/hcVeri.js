@@ -51,9 +51,21 @@ export function egzersizKcal(saatKcal, metKcal) {
 /** Egzersiz oturumları → gunler[t].hareket. workouts: [{ workoutType, duration (sn), totalEnergyBurned?, startDate, endDate, sourceName?, platformId? }] */
 export function egzersizBirlestir(s, workouts, kg = s.profil.kilo) {
   let n = 0;
-  for (const w of workouts || []) {
-    if (kendiKaydimiz(w)) continue;
+  // Aynı antrenmanı iki uygulama yazdıysa (ör. Health Sync ve Google Health) uzun olan alınır, öteki sayılmaz
+  const aralik = (w) => [new Date(w.startDate).getTime(), new Date(w.endDate).getTime()];
+  const kaynak = (w) => w.sourceId || w.sourceName || '?';
+  const sirali = [...(workouts || [])].filter((w) => !kendiKaydimiz(w)).sort((a, b) => (aralik(b)[1] - aralik(b)[0]) - (aralik(a)[1] - aralik(a)[0]) || kaynak(a).localeCompare(kaynak(b)));
+  const alinan = [];
+  for (const w of sirali) {
     const bas = new Date(w.startDate);
+    const [b1, s1] = aralik(w);
+    const cift = alinan.some((x) => { if (kaynak(x) === kaynak(w)) return false; const [b2, s2] = aralik(x); return Math.min(s1, s2) - Math.max(b1, b2) > (s1 - b1) / 2; });
+    if (cift) {
+      const g0 = s.gunler?.[gunAnahtari(bas)], i0 = (g0?.hareket || []).findIndex((x) => x.id === 'hc-' + (w.platformId || b1) && x.kaynak === 'hc');
+      if (i0 >= 0) { g0.hareket.splice(i0, 1); n++; }
+      continue;
+    }
+    alinan.push(w);
     const dk = Math.round((w.duration || (new Date(w.endDate) - bas) / 1000) / 60);
     if (!(dk >= 3 && dk <= 600)) continue;
     const t = gunAnahtari(bas);
