@@ -58,7 +58,7 @@ if (typeof MutationObserver !== 'undefined' && document.body) {
 }
 
 // ---------- Tek seferlik ipuçları (K8, İnceleme 3 madde 4c) ----------
-// 22 Aralık: öğretici satır (ipucuHtml) kalmadı; kayıt yalnız "bir kez işaretle" için (Öğünler şablon noktası).
+// 22 Aralık: öğretici satır kalmadı; kayıt yalnız "bir kez işaretle" için (Öğünler şablon noktası).
 // Bir kez gösterilir: kapatılınca ya da ilk görüldüğü günden IPUCU_GUN gün sonra bir daha çıkmaz.
 // Ekran başına en çok bir ipucu: görünüm adayları öncelik sırasıyla verir, ipucuSec ilk uygun olanı döndürür.
 export const IPUCU_GUN = 3;

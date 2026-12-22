@@ -156,13 +156,13 @@ test('bekçi: köşedeyken ekran dışında kalan (dönüş, klavye) top güncel
   assert.equal(M.bekci(), 'tamam', 'yerindeyse dokunmaz');
 });
 
-test('bekçi: DOM\'dan düşen top, düğme ve balon geri eklenir', () => {
+test('bekçi: DOM\'dan düşen top ve düğme geri eklenir', () => {
   koseyeAl();
-  const { top: t, dugme, ipucu } = M.ogeler();
-  t.isConnected = false; dugme.isConnected = false; ipucu.isConnected = false;
+  const { top: t, dugme } = M.ogeler();
+  t.isConnected = false; dugme.isConnected = false;
   M.bekci();
-  assert.ok(t.isConnected && dugme.isConnected && ipucu.isConnected);
-  assert.ok([t, dugme, ipucu].every((e) => eklenen.includes(e)));
+  assert.ok(t.isConnected && dugme.isConnected);
+  assert.ok([t, dugme].every((e) => eklenen.includes(e)));
 });
 
 test('bekçi: sohbet açık sayılıyor ama sohbet ekranı yok (kapanış yarıda kaldı): iki denetimde köşeye', () => {

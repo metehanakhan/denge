@@ -77,9 +77,8 @@ test('metinlerde asistanın adı düz yazılmaz (ASISTAN_ADI / adEki)', () => {
 
 test('Ayarlar: Asistan bölümünde anahtarlar mevcut alanlara yazar; arama ve tema seçici erişilebilir', () => {
   const d = oku('js/views/daha.js');
-  assert.match(d, /anahtarSatir\('ipucu', [^)]*!s\.mebra\?\.ipucuKapali\)/);
   assert.match(d, /anahtarSatir\('ozet', [^)]*!s\.mebra\?\.ozetKapali\)/);
-  assert.match(d, /\{ ipucu: 'ipucuKapali', ozet: 'ozetKapali' \}\[mb\.dataset\.mbAyar\]/);
+  assert.match(d, /\{ ozet: 'ozetKapali' \}\[mb\.dataset\.mbAyar\]/);
   assert.match(d, /data-ds-ara[^>]*aria-label="Ayarlarda ara"/);
   assert.match(d, /role="radiogroup" aria-label="Tema"/);
   assert.match(d, /T\.tercihUnut\(\)/, 'tercihleri unut mevcut işlevle');

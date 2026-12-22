@@ -85,7 +85,7 @@ test('beslenme kalitesi: 3 günden az kayıtta kart boş durumda, 4 günde tabak
   assert.match(tk, /<img class="tbk-img tbk-taban" src="img\/tabak-modeli\.webp"[^>]*loading="lazy"/);
   assert.equal((tk.match(/class="tbk-b /g) || []).length, 3);
   assert.equal((tk.match(/class="tbk-etiket /g) || []).length, 3);
-  assert.match(tk, /data-mebran-sor="Tabak dengesi ne\?"/);
+  assert.match(tk, /data-mebran-anlat="tabak"/);
   assert.doesNotMatch(tk, /dasharray/);
   // Eksik bölüm: aynı fotoğrafın soluk kopyası, yalnız eksik yemeğin maskesiyle; yeterli bölümde soluk yok
   const yapay = { ...q, tabak: { sebze: 0.3, protein: 0.9, tahil: 1, tahilPay: 0.62, sebzeG: 40, p: 30, tahilG: 200 } };
@@ -140,7 +140,7 @@ test('uyku ve tartı: 3 geceden azında kart yok; kısa geceler ve fark doğru, 
   assert.match(k, /Uyku ve tartı/);
   assert.match(U.uykuTartiOnerisi(v), /çoğu su, yağ değil/);
   assert.ok(U.uykuTartiOnerisi(v).split(/\s+/).length <= 12, 'tek kısa cümle');
-  assert.match(k, /data-mebran-sor="Uyku kiloyu nasıl etkiler\?"/);
+  assert.match(k, /data-mebran-anlat="uyku-tarti"/);
   // Tartısız uyku: karşılaştırma yok, gece sayısıyla öneri
   store.guncelle((s) => { s.tarti = []; });
   const v2 = U.uykuTartiVerisi(store.get(), bugun);

@@ -103,10 +103,10 @@ test('ilk gün ekranı: ad, bugünün işi, 1. haftada hedef 2. haftada başlar;
   assert.ok(!ig.ilkGunHtml().includes('<b>x</b>'), 'ad kaçışlı');
 });
 
-test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan tanıtımı yeniden açarsa eski hikâyeyi görür', async () => {
+test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan eski hikâyeyi görür', async () => {
   const src = oku('js/tur.js');
   assert.match(src, /ilkGunMu = \(s = store\.get\(\)\) => !Object\.values\(s\.gunler \|\| \{\}\)\.some/);
-  assert.match(src, /if \(ilkGunMu\(\)\) \{[\s\S]*?ilkGun\.js[\s\S]*?hikayeAcId\('hosgeldin'/);
+  assert.match(src, /if \(ilkGunMu\(\)\) import\('\.\/ilkGun\.js[\s\S]*?hikayeAcId\('hosgeldin'/);
   assert.match(oku('sw.js'), /'\.\/js\/ilkGun\.js'/);
   assert.match(oku('sw.js'), /'\.\/js\/karsilama\.js', '\.\/img\/yemek\/avokadolu-salata\.webp'/);
   assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*pexels\.com[^\n]*\| Pexels License \|/);

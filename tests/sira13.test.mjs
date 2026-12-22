@@ -86,7 +86,7 @@ test('Her sekme doğru kartları içerir; başka sekmenin kartı görünmez (dem
     BU_HAFTA = /data-tur="bu-hafta"/, ROZET = /data-tur="rozet"/;
   var_('ozet', [KILO_OZET, YOL, BU_HAFTA, ROZET, /class="yol-serit"/]);
   yok('ozet', [KILO, HARCAMA, TARTI, KALORI, DENGE, PROTEIN, CAY, OLCU, NSV, HAREKET]);
-  var_('kilo', [KILO, /g-cizim/, HARCAMA, /Nasıl\?/, TARTI]);
+  var_('kilo', [KILO, /g-cizim/, HARCAMA, /data-mebran-anlat="harcama"/, TARTI]);
   yok('kilo', [KILO_OZET, YOL, BU_HAFTA, ROZET, KALORI, DENGE, PROTEIN, OLCU, NSV, HAREKET]);
   var_('beslenme', [KALORI, /data-kalori-grafik/, DENGE, PROTEIN, CAY]);
   yok('beslenme', [KILO, KILO_OZET, HARCAMA, OLCU, NSV, HAREKET, ROZET]);

@@ -347,7 +347,7 @@ export function render(kok) {
   // Denetim 8 / A7: şerit en sağa kayar; son gün (bugün ya da seçili günün 3 gün sonrası) en sağda, seçili gün görünür
   const ser = yazilan.has('serit') && kok.querySelector('.gun-seridi');
   if (ser) ser.scrollLeft = ser.scrollWidth;
-  // 119/ogunler: tanıtım balonları (turKontrol) bu ekranda yok; ekran kendini anlatır, soru Mebran'a
+  // 119/ogunler: tanıtım balonu yok; ekran kendini anlatır, soru Mebran'a
   canlandirOgunler(kok, tarih);
 }
 

@@ -28,12 +28,12 @@ export function mebranAc(soru = '') {
 // /mnt/project-files/kiloa-ekranlar/mebran-anlat-konular.md. soru: anlatım hazır değilken sohbete giden soru.
 export const KONULAR = {
   'kalori-hedefi': { ad: 'Kalori hedefin', soru: 'Kalori hedefim nasıl hesaplanıyor?' },
-  trend: { ad: 'Trend', soru: 'Trend ne demek?' },
+  trend: { ad: 'Trend', soru: 'Trend neden tartıdan farklı?' },
   yolculuk: { ad: 'Hedefe yolculuk', soru: 'Hedefime ne zaman varırım?' },
-  harcama: { ad: 'Gerçek harcaman', soru: 'Harcamam nasıl ölçülüyor?' },
+  harcama: { ad: 'Gerçek harcaman', soru: 'Harcamam nasıl hesaplanıyor?' },
   'uyku-tarti': { ad: 'Uyku ve tartı', soru: 'Uyku kiloyu etkiler mi?' },
   'enerji-dengesi': { ad: 'Dünkü enerji dengesi', soru: 'Kalori açığı nedir?' },
-  tabak: { ad: 'Tabağın dengesi', soru: 'Tabak modeli nedir?' },
+  tabak: { ad: 'Tabağın dengesi', soru: 'Tabak dengesi ne?' },
   cesitlilik: { ad: 'Besin çeşitliliği', soru: 'Besin çeşitliliği nedir?' },
   'ogun-ozeti': { ad: 'Günün özeti', soru: 'Makro nedir?' },
   kompozisyon: { ad: 'Vücut kompozisyonu', soru: 'Bel boy oranı nasıl hesaplanır?' },
