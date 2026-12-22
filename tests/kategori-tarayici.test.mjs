@@ -65,7 +65,8 @@ test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçi
   assert.deepEqual(await tasma(), []);
   // Kaydırınca 24 daha
   await js(`const s = ${sonSayfa}; s.querySelector('[data-daha]').scrollIntoView(); s.querySelector('.sayfa-govde')?.scrollBy?.(0, 99999); return 1;`);
-  for (let i = 0; i < 20 && (await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) <= 24; i++) await bekle(100);
+  // Yüklü CI makinesinde gözcü (IntersectionObserver) 2 saniyede haber vermeyebiliyor; kart yine kendiliğinden gelmeli, yalnız bekleme uzun
+  for (let i = 0; i < 100 && (await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) <= 24; i++) await bekle(100);
   assert.ok((await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) >= 48);
   // Alt kategori: Bisküvi
   await js(`${sonSayfa}.querySelector('[data-alt="biskuvi"]').click(); return 1;`);
