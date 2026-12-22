@@ -1,0 +1,40 @@
+# Görsel üretimi (yayın yok): img/uretim ve img/urun/tur görsellerini Blender Python paketiyle çizer, sonucu cizim-sonuc/* dallarına koyar.
+# Yalnız cizim/** dalına itilince çalışır; ne çizileceği tools/render/liste.txt'te: satır başına "betik tür tür ..."
+name: Çizim (yayın yok)
+on:
+  push:
+    branches: ['cizim/**']
+permissions:
+  contents: read
+jobs:
+  ciz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        sira: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet bpy==5.3.1 numpy Pillow
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0
+      - name: Çiz
+        run: |
+          mkdir -p "$RUNNER_TEMP/c/kucuk" "$RUNNER_TEMP/c/buyuk"
+          mapfile -t L < <(awk '!/^#/ && NF {for (i = 2; i <= NF; i++) print $1, $i}' tools/render/liste.txt)
+          for i in "${!L[@]}"; do
+            [ $((i % 16)) -eq ${{ matrix.sira }} ] || continue
+            set -- ${L[$i]}
+            python tools/render/$1.py --cikti "$RUNNER_TEMP/c/kucuk" --buyuk "$RUNNER_TEMP/c/buyuk" --boyut 900 --ornek 96 "$2" 2>&1 | grep -E 'yazıldı|HATA|Error' || echo "::warning::çizilmedi: $1 $2"
+          done
+      - name: Sonucu dala koy
+        run: |
+          cd "$RUNNER_TEMP/c" && [ -n "$(find . -name '*.webp')" ] || exit 0
+          git init -q -b sonuc && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Çizim ${{ matrix.sira }}: $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cizim-sonuc/${{ matrix.sira }}"

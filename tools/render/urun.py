@@ -1112,7 +1112,7 @@ def sahne(boyut, ornek, yuk, yon, guc, sivi=False):
     sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = boyut; sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 
-def bitir(p, yol):
+def bitir(p, yol, W=W, SINIR=SINIR):
     """Kırpma, uzun kenar %84, hafif keskinlik, ortak zemin gölgesi (tools/urun-tur-gorsel.py ile aynı), ≤ 24 KB webp"""
     from PIL import Image, ImageChops, ImageEnhance, ImageFilter
     im = Image.open(p).convert('RGBA'); a = im.getchannel('A'); im = ImageEnhance.Color(im.convert('RGB')).enhance(1.08); im.putalpha(a)
@@ -1120,9 +1120,9 @@ def bitir(p, yol):
     x = np.asarray(im).astype(np.float32) / 255; x[..., :3] *= x[..., 3:]; k = [np.asarray(Image.fromarray(x[..., i], 'F').resize((w, h), Image.LANCZOS)) for i in range(4)]
     al = np.clip(k[3], 0, 1); rgb = np.clip(np.dstack(k[:3]) / np.maximum(al, 1e-3)[..., None], 0, 1); im = Image.fromarray((np.dstack([rgb, al]) * 255 + .5).astype('uint8'), 'RGBA')
     im = Image.merge('RGBA', (*im.convert('RGB').filter(ImageFilter.UnsharpMask(.8, 40, 2)).split(), im.getchannel('A')))
-    ox, oy = (W - w) // 2, (W - h) // 2 - 3; s = Image.new('L', (W, W), 0); s.paste(im.getchannel('A'), (ox + 3, oy + 8)); s2 = Image.new('L', (W, W), 0); s2.paste(im.getchannel('A'), (ox + 2, oy + 4))
-    g = .24 * np.asarray(s.filter(ImageFilter.GaussianBlur(7))).astype(float) + .10 * np.asarray(s2.filter(ImageFilter.GaussianBlur(2.5))).astype(float)
-    t = Image.fromarray(np.dstack([np.full((W, W), 18), np.full((W, W), 16), np.full((W, W), 14), g]).astype('uint8'), 'RGBA'); u = Image.new('RGBA', (W, W), (0, 0, 0, 0)); u.paste(im, (ox, oy)); t = Image.alpha_composite(t, u)
+    u = W / 320; ox, oy = (W - w) // 2, (W - h) // 2 - round(3 * u); s = Image.new('L', (W, W), 0); s.paste(im.getchannel('A'), (ox + round(3 * u), oy + round(8 * u))); s2 = Image.new('L', (W, W), 0); s2.paste(im.getchannel('A'), (ox + round(2 * u), oy + round(4 * u)))
+    g = .24 * np.asarray(s.filter(ImageFilter.GaussianBlur(7 * u))).astype(float) + .10 * np.asarray(s2.filter(ImageFilter.GaussianBlur(2.5 * u))).astype(float)
+    t = Image.fromarray(np.dstack([np.full((W, W), 18), np.full((W, W), 16), np.full((W, W), 14), g]).astype('uint8'), 'RGBA'); ust = Image.new('RGBA', (W, W), (0, 0, 0, 0)); ust.paste(im, (ox, oy)); t = Image.alpha_composite(t, ust)
     for q in (90, 86, 82, 78, 74, 70, 64, 58, 50, 42):
         b = io.BytesIO(); t.save(b, 'WEBP', quality=q, method=6, alpha_quality=90 if q > 60 else 70)
         if b.tell() <= SINIR: break
@@ -1130,13 +1130,14 @@ def bitir(p, yol):
     return b.tell(), q
 
 def main():
-    cikti = arg('--cikti', 'img/urun/tur'); boyut = arg('--boyut', 520); ornek = arg('--ornek', 64); os.makedirs(cikti, exist_ok=True)
+    cikti = arg('--cikti', 'img/urun/tur'); boyut = arg('--boyut', 520); ornek = arg('--ornek', 64); buyuk = arg('--buyuk', ''); os.makedirs(cikti, exist_ok=True)
     for ad in [a for a in sys.argv[1:] if a in TUR] or list(TUR):
         t = time.time(); f, yuk, yon, guc, _, sivi = TUR[ad]; rnd.seed(ad); bpy.ops.wm.read_factory_settings(use_empty=True)
         try: f()
         except Exception as e:
             import traceback; traceback.print_exc(); print('HATA', ad, e, flush=True); continue
         sahne(boyut, ornek, yuk, yon, guc, sivi); p = os.path.join(tempfile.gettempdir(), f'urun-{ad}.png'); bpy.context.scene.render.filepath = p; t2 = time.time(); bpy.ops.render.render(write_still=True)
+        if buyuk: os.makedirs(buyuk, exist_ok=True); bitir(p, os.path.join(buyuk, f'{ad}.webp'), 800, 80 * 1024)  # ayrıntı sayfasının kapağı
         n, q = bitir(p, os.path.join(cikti, f'{ad}.webp')); print(f'yazıldı {ad} {n / 1024:.1f} KB q{q} kurma {t2 - t:.0f} sn çekim {time.time() - t2:.0f} sn', flush=True)
 
 if __name__ == '__main__': main()

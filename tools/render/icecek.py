@@ -42,6 +42,12 @@ ICECEK = {
     'sporcu': (SOGUK, 'berrak', (.05, .36, .85), {'buz': 3}),
     'kokteyl': (SOGUK, 'berrak', (.95, .30, .06), {'buz': 3}),
     'kefir-meyveli': (SOGUK, 'sut', (.90, .66, .72), {'kopuk': 90}),
+    'havuc': (SOGUK, 'bulanik', (.95, .22, .012), {}),
+    'buzlu-kahve': (SOGUK, 'berrak', (.13, .035, .008), {'buz': 3, 'yogun': 2}),
+    'smoothie-yesil': (SOGUK, 'sut', (.26, .46, .09), {'kopuk': 40}),
+    'smoothie-yaban': (SOGUK, 'sut', (.34, .13, .38), {'kopuk': 40}),
+    'meyve-cayi': (SICAK, 'berrak', (.62, .02, .035), {}),
+    'oralet': (SICAK, 'berrak', (.95, .33, .02), {}),
     'cay': (SICAK, 'berrak', (.60, .085, .006), {}),
     'yesil-cay': (SICAK, 'berrak', (.80, .72, .20), {}),
     'bitki-cayi': (SICAK, 'berrak', (.93, .55, .10), {}),
@@ -198,12 +204,19 @@ def golge(im):
     d.ellipse((taban[0] - w * .04, y1 - n * .035, taban[2] + w * .10, y1 + n * .018), fill=120)
     g = g.filter(ImageFilter.GaussianBlur(n * .016)); alt = Image.new('RGBA', im.size, (0, 0, 0, 0)); alt.putalpha(g); alt.alpha_composite(im); return alt
 
+def kaydet(im, yol, azami=24 * 1024):
+    for k in range(90, 60, -4):  # 24 KB sınırına sığan en yüksek kalite
+        im.save(yol, 'WEBP', quality=k, method=6)
+        if os.path.getsize(yol) <= azami: return
+
 def main():
-    cikti = arg('--cikti', 'img/urun/tur'); boyut = arg('--boyut', 640); ornek = arg('--ornek', 96); os.makedirs(cikti, exist_ok=True)
-    adlar = [a for i, a in enumerate(sys.argv[1:], 1) if a in ICECEK and sys.argv[i - 1] != '--cikti'] or list(ICECEK)
+    cikti = arg('--cikti', 'img/urun/tur'); buyuk = arg('--buyuk', ''); boyut = arg('--boyut', 640); ornek = arg('--ornek', 96); os.makedirs(cikti, exist_ok=True)
+    adlar = [a for i, a in enumerate(sys.argv[1:], 1) if a in ICECEK and not sys.argv[i - 1].startswith('--')] or list(ICECEK)
     from PIL import Image, ImageEnhance
     for ad in adlar:
         kur(ad, boyut, ornek); p = os.path.join(tempfile.gettempdir(), f'icecek-{ad}.png'); bpy.context.scene.render.filepath = p; bpy.ops.render.render(write_still=True)
-        im = Image.open(p).convert('RGBA'); a = im.getchannel('A'); im = ImageEnhance.Color(im.convert('RGB')).enhance(1.18); im.putalpha(a); im = golge(im).resize((320, 320), Image.LANCZOS); im.save(os.path.join(cikti, f'icecek-{ad}.webp'), 'WEBP', quality=88, method=6); print('yazıldı', ad, flush=True)
+        im = Image.open(p).convert('RGBA'); a = im.getchannel('A'); im = ImageEnhance.Color(im.convert('RGB')).enhance(1.18); im.putalpha(a); im = golge(im)
+        if buyuk: os.makedirs(buyuk, exist_ok=True); kaydet(im.resize((800, 800), Image.LANCZOS), os.path.join(buyuk, f'{ad}.webp'), 80 * 1024)  # ayrıntı sayfasının kapağı
+        kaydet(im.resize((320, 320), Image.LANCZOS), os.path.join(cikti, f'icecek-{ad}.webp')); print('yazıldı', ad, flush=True)
 
 main()
