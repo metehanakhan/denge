@@ -49,7 +49,7 @@ function topla(tah, kardes) {
   return { l: [...m.values()].sort((a, b) => b.p - a.p), disi };
 }
 // Başarı kutlaması yalnız kişi gerçekten bir başarı anlatıyorsa
-const BASARI = /(verdim|basar|tuttum|biraktim|azalttim|dayandim|yemedim|icmedim|indim|indirdim|gitti|mutlu|sevin|harika|super|oturdu|duzene|basladim|alistim|ulastim|geldim|tutturdum|basardik|hallettim|yaptim|yuruyorum|aldim)/;
+const BASARI = /(verdim|basar|tuttum|biraktim|azalttim|dayandim|yemedim|icmedim|indim|indirdim|gitti|mutlu|sevin|harika|super|oturdu|duzene|basladim|alistim|ulastim|geldim|tutturdum|basardik|hallettim|yaptim|yuruyorum|aldim|yapmisim|attim|durdum|kaldim|dustum|inceldi|kolay gel|duzeldi|iyiydi|iyi gecti|ilk defa|gecemedi|birakmadim|izledim|ilk kez|yiyorum|haftadir|aydir)/;
 const uygunAlt = (k, n) => !/\.(basardim|basari|hedefeulasti|azdurdum)$/.test(k) || BASARI.test(n);
 // Konu belli olunca alt soru, açık konunun adıyla ikinci kez sorulur: bilgi konularına dağılan olasılık burada toplanır
 function altSec(n, konu, ilk = []) {
@@ -66,11 +66,16 @@ export function sohbetSec(n, tah, kardes, zorla = null) {
   if (!u || (!zorla && (u.p < (uzun ? 0.14 : 0.25) || u.p < disi.p * 1.1))) return null;
   const a = altSec(n, u.konu, u.altlar); return { k: a[0].k, konu: u.konu, p: Math.max(u.p, zorla ? 0.7 : 0), yakin: a.slice(1).filter((x) => x.p > 0.05).map((x) => x.k) };
 }
-// Konu açıkken gelen cümle. gor: bu sohbette verilmiş alt cevaplar
+// Konu açıkken gelen cümle: hem açık konunun adıyla hem yalın hâliyle okunur, iki okuma toplanır (ayrılmış konuşmalarda en
+// iyisi bu çıktı). gor: bu sohbette verilmiş alt cevaplar. Döner { k, konu, p, yakin, tekrar, disi } (p: 0–1 güven)
 export function sohbetDevam(metin, konu, gor, kardes) {
-  if (!KONU.has(konu)) return null; const tah = tahmin(`zq${konu} ${metin}`, 40); const { l, disi } = topla(tah, kardes); const u = l[0]; if (!u || !u.altlar.length || u.p < 0.35 || u.p < disi.p) return { yok: true, p: u?.p || 0, disi };
-  const a = u.altlar.sort((x, y) => y.p - x.p); const yeni = a.filter((x) => !gor.includes(x.k) && uygunAlt(x.k, metin)); const s = yeni[0] && (yeni[0] === a[0] || yeni[0].p > 0.05) ? yeni[0] : null;
-  return { k: s?.k || null, tekrar: !s && a[0]?.k, konu: u.konu, p: u.p, altP: s?.p || 0, ilkP: a[0]?.p || 0, yakin: yeni.filter((x) => x !== s && x.p > 0.03).map((x) => x.k), disi };
+  if (!KONU.has(konu)) return null; const m = new Map(); const ek = new Map(); let disi = { e: '', p: 0 };
+  for (const [l, w] of [[tahmin(`zq${konu} ${metin}`, 80), 1], [tahmin(metin, 80), 0.6]]) for (const { e, p } of l) {
+    if (altMi(e)) { const k = e.slice(ON.length); if (uygunAlt(k, metin)) m.set(k, (m.get(k) || 0) + p * w / 1.6); } else { const kk = kardes?.(e); if (kk) ek.set(kk, (ek.get(kk) || 0) + p * w / 1.6); else if (p * w / 1.6 > disi.p) disi = { e, p: p * w / 1.6 }; }
+  }
+  const l = [...m].map(([k, p]) => ({ k, p: p + Math.min(0.1, (ek.get(k.split('.')[0]) || 0) * 0.15) })).sort((a, b) => b.p - a.p); if (!l.length) return { yok: true, p: 0, disi };
+  const yeni = l.filter((x) => !gor.includes(x.k)); const s = yeni[0]; const top = l.reduce((a, x) => a + x.p, 0);
+  return { k: s?.k || null, tekrar: gor.includes(l[0].k) && l[0].p > (s?.p || 0) * 1.5 ? l[0].k : null, konu: s ? s.k.split('.')[0] : konu, p: s?.p || 0, top, yakin: yeni.slice(1, 6).filter((x) => x.p > 0.03).map((x) => x.k), disi };
 }
 // Sıradaki olası sorular: modelin yakın bulduğu, sonra konunun söylenmemiş ötekileri
 export function sohbetCip(k, yakin = [], gor = [], n = 3) {
