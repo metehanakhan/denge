@@ -5640,3 +5640,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .kf.urun img, .kt-foto.urun img, .kt-kutu-gorsel.urun img { padding: 0; transform: none; }
 .por-temsili { flex: none; margin: 0; display: grid; justify-items: center; gap: 4px; }
 .por-temsili figcaption { font-size: .6875rem; line-height: 1.2; color: var(--metin-2); white-space: nowrap; }
+
+/* 1.20.2 bardak içecekler: saydam zeminli kendi görselimiz; kapakta kırpılmaz, liste karesinde ürünlerle aynı durur */
+.kf.urun { background: var(--foto-zemin); }
+.ba-kapak.render img { height: 92%; object-fit: contain; }

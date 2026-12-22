@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 
+const { URETIM } = await import('../js/yemekGorsel.js');
 const kok = new URL('..', import.meta.url);
 const yol = (y) => new URL(y, kok);
 const oku = (y) => readFileSync(yol(y), 'utf8');
@@ -25,7 +26,7 @@ test('lisans: img/urun altındaki her dosyanın kaynağı ve izinli lisansı var
 
 test('lisans: her görselin kaydı izinli; market, marka ya da bilinmeyen kaynak yok; dosya yerinde (yalnız icecek-* bekleyebilir)', (t) => {
   const kaynaklar = oku('docs/gorsel/KAYNAKLAR.md');
-  const kullanilan = new Set(Object.values(S.turler).map((x) => x.gorsel).filter(Boolean));
+  const kullanilan = new Set([...Object.values(S.turler).map((x) => x.gorsel).filter(Boolean), ...Object.keys(URETIM)]);
   const bekleyen = [];
   for (const [ad, g] of Object.entries(S.gorseller)) {
     assert.ok(IZINLI.includes(g.lisans), `${ad}: lisans ${g.lisans}`);
@@ -57,4 +58,15 @@ test('lisans: market ve marka görseli kaydı manifestte, seçimde ve uygulamada
   assert.match(oku('tools/urun-gorsel-market.py'), /if __name__ == '__main__':\n {4}sys\.exit\(KARAR\)\n\n/);
   assert.match(oku('tools/urun-gorsel-bul.py'), /'--uygula' in sys\.argv:\n {4}sys\.exit\(KARAR\)/);
   assert.match(oku('tools/urun-secim.py'), /if __name__ == '__main__':\n {4}sys\.exit\(KARAR\)\n\n/);
+});
+
+test('lisans: paketsiz kayıtların ortak görselleri kendi üretimimiz; büyük ve küçük dosya yerinde, yetim yok', () => {
+  for (const g of Object.keys(URETIM)) {
+    assert.equal(S.gorseller[g]?.lisans, 'Kendi üretimimiz', g);
+    assert.ok(existsSync(yol(`img/urun/tur/${g}.webp`)), `${g}: küçük`);
+    assert.ok(statSync(yol(`img/uretim/${g}.webp`)).size <= 80 * 1024, `${g}: kapak`);
+  }
+  assert.deepEqual(readdirSync(yol('img/uretim/')).sort(), Object.keys(URETIM).map((g) => `${g}.webp`).sort());
+  const idler = Object.values(URETIM).flatMap(([, l]) => l.split(' '));
+  assert.equal(new Set(idler).size, idler.length, 'bir kayıt iki görsele bağlı');
 });

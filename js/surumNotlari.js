@@ -40,7 +40,7 @@ export const SURUM_NOTLARI = {
     { simge: 'gorunum', baslik: 'Yepyeni görünüm', metin: 'Sade sayfalar, yeni ikonlar.' },
     { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.', bekliyor: 'claude/menu-tarif' },
     { kure: true, baslik: 'İnternetsiz asistan', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
-    { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.', bekliyor: 'claude/1.20.2-render' },
+    { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.' },
     { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.', bekliyor: 'claude/besin-dogrulama' },
     { simge: 'grafik', baslik: 'Daha net grafikler', metin: 'Dokun, o günü gör.' },
     { simge: 'ogun', baslik: 'Tek satırda öğün', metin: '“2 yumurta, 1 simit” yaz, ekle.' },

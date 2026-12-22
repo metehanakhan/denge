@@ -41,8 +41,8 @@ export const gorselHazir = () => gorselYukle().then((m) => (gorsel = m));
 function gorselHtml(b, sinif) {
   if (b.gt) return `<span class="${sinif} urun amb-kutu">${ambalajSvg(b)}<img src="${urunGorseli(b)}" alt="" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}"></span>`;
   if (b.barkod !== undefined) return `<span class="${sinif} amb-kutu">${ambalajSvg(b)}</span>`;
-  const u = gorsel?.yemekGorseli(b.id)?.kucuk;
-  return u ? `<span class="${sinif}"><img src="${u}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${sinif} ikonlu">${ikon(katIkonu(b.kat))}</span>`;
+  const g = gorsel?.yemekGorseli(b.id), u = g?.kucuk;
+  return u ? `<span class="${sinif}${g.render ? ' urun' : ''}"><img src="${u}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${sinif} ikonlu">${ikon(katIkonu(b.kat))}</span>`;
 }
 
 // ---------- Ana ekran bölümü (arama boşken) ----------

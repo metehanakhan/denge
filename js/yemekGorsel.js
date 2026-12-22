@@ -914,12 +914,169 @@ export const YEMEK_GORSELLERI = {
 
 // 1.20.1 ad ve görsel uyumu: adla uyan görseli olmayan için uyumsuz görsel kaldırıldı (docs/gorsel/EKSIK.md,
 // docs/ara-notlar/120-1-gorsel-uyum.md). "Her meyve fotoğraflı" ve "her hafif tarifin kapağı var" kuralları bunları bekler.
-export const GORSEL_BEKLEYEN = new Set(['tahin-pekmez', 'urfa-kebap', 'patlican-kebap', 'ciger-sis', 'zeytinyagli-kabak', 'semizotu-salatasi', 'gazoz', 'pide-kasarli', 'simit-tost', 'adana-durum', 'adana-ekmek', 'urfa-porsiyon', 'urfa-porsiyon-pilavli', 'urfa-durum', 'urfa-ekmek', 'tavuk-sis-ekmek', 'kuzu-sis-durum', 'ciger-porsiyon', 'ciger-durum', 'kofte-durum', 'beyti-sarma', 'ali-nazik', 'tavuk-iskender', 'yarim-ekmek-tavuk-doner', 'dana-kusbasi-cig', 'tel-kadayif', 'americano-buzlu', 'cold-brew', 'mocha', 'frappe-mocha', 'menengic-kahvesi', 'kahve-surubu', 'kahve-kremasi', 'krem-santi', 'cay-limonlu', 'cay-sutlu', 'yesil-cay', 'yesil-cay-balli', 'beyaz-cay', 'ihlamur', 'adacayi', 'rezene-cayi', 'melisa-cayi', 'ekinezya-cayi', 'rooibos', 'kis-cayi', 'meyve-cayi', 'lavanta-cayi', 'oralet', 'kombucha', 'menemen-peynirli', 'patatesli-yumurta', 'kavurmali-yumurta', 'pastirmali-yumurta', 'yumurtali-ekmek', 'pankek', 'hellim-izgara', 'cokelek', 'ezine-peyniri', 'orgu-peyniri', 'keci-peyniri', 'gravyer', 'cheddar', 'avokadolu-ekmek', 'fistik-ezmeli-ekmek', 'overnight-oats', 'chia-puding', 'granola-yogurt', 'kol-boregi', 'pacanga-boregi', 'talas-boregi', 'tahinli-corek', 'paskalya-coregi', 'kumru', 'kabak-dolmasi', 'domates-dolmasi', 'kuru-patlican-dolmasi', 'zeytinyagli-biber-dolma', 'kapuska', 'zeytinyagli-bamya', 'zeytinyagli-kereviz', 'izmir-kofte', 'dalyan-kofte', 'hasanpasa-kofte', 'kadinbudu-kofte', 'tavuk-haslama', 'tavuk-guvec', 'et-guvec', 'orman-kebabi', 'mantarli-tavuk', 'tavuk-kavurma', 'kiymali-makarna', 'firin-makarna', 'kremali-tavuklu-makarna', 'sehriyeli-pilav', 'ic-pilav', 'perde-pilavi', 'mercimekli-bulgur', 'kuskus-pilavi', 'hamsili-pilav', 'kabak-kizartmasi', 'saksuka', 'kiymali-borek-tava', 'muhammara', 'deniz-borulcesi', 'atom-meze', 'toyga-corbasi', 'kremali-tavuk-corbasi', 'sehriye-corbasi', 'balkabagi-corbasi', 'patates-corbasi', 'pirasa-corbasi', 'misir-corbasi', 'paket-corba', 'kemalpasa', 'ekmek-kadayifi', 'kalburabasti', 'fistikli-sarma', 'sobiyet', 'su-muhallebisi', 'keskul', 'tavuk-gogsu-tatlisi', 'supangle', 'puding-vanilya', 'magnolia', 'sufle', 'yas-pasta', 'cikolatali-pasta', 'havuclu-kek', 'islak-kek', 'mozaik-pasta', 'un-helvasi', 'kabak-tatlisi', 'ayva-tatlisi', 'lokma', 'halka-tatli', 'acibadem-kurabiyesi', 'cezerye', 'kestane-sekeri', 'katmer', 'krep-cikolatali', 'sambali', 'hosmerim', 'maras-dondurma', 'muzlu-sut', 'elma-suyu', 'vişne-nektari', 'gazli-portakal', 'gazli-limon', 'sporcu-icecegi', 'kefir-meyveli', 'meyveli-yogurt', 'kuru-dut', 'kuru-kizilcik', 'elma-cipsi', 'brezilya-cevizi', 'pekan-cevizi', 'makadamya', 'cig-kuruyemis', 'firin-nohut', 'edamame', 'sebze-cubuklari', 'humus-havuc-tabagi', 'enerji-topu', 'elma-fistik-ezmesi', 'yogurt-bal-ceviz', 'yulaf-bar-ev', 'meyve-bar', 'kestane-kebap', 'chia-tohumu', 'keten-tohumu', 'susam', 'hindistan-cevizi-rende', 'tam-tahilli-kraker', 'grissini', 'misir-koçan-koz', 'limonlu-kek', 'portakalli-kek', 'cevizli-kek', 'yogurtlu-kek', 'tahinli-kek', 'yulafli-kek', 'tava-keki', 'pandispanya', 'rulo-pasta', 'kurabiye-un', 'kurabiye-tuzlu', 'kurabiye-hindistan', 'kurabiye-marmelatli', 'gevrek-kurabiye', 'ay-coregi', 'cevizli-corek', 'tarcinli-rulo', 'donut', 'berliner', 'pogaca-cikolatali', 'elmali-turta', 'madlen', 'misir-cipsi', 'cubuk-kraker', 'cikolata-kapli-biskuvi', 'kremali-biskuvi', 'paket-kek', 'paket-kruvasan', 'akide-sekeri', 'marshmallow', 'pamuk-seker', 'pirinc-patlagi-cikolatali', 'dondurma-cubuk', 'rus-salatasi', 'rus-salatasi-yogurtlu', 'hellimli-salata', 'hellimli-salata-sossuz', 'caprese-salata', 'fattus', 'coleslaw', 'lahana-salatasi', 'havuc-salatasi-yogurtlu', 'pancar-salatasi', 'waldorf-salata', 'nicoise-salata', 'cobb-salata', 'ahtapot-salatasi', 'kozlenmis-biber-salatasi', 'sogus', 'tavuklu-kinoa-bowl', 'somonlu-poke-bowl', 'ton-balikli-poke-bowl', 'falafel-bowl', 'burrito-bowl', 'vegan-bowl', 'patates-yemegi', 'zeytinyagli-barbunya', 'zeytinyagli-taze-bakla', 'etli-pirasa', 'karnabahar-yemegi', 'brokoli-yemegi', 'sebzeli-guvec', 'kabak-musakka', 'kuzu-kapama', 'comlek-kebabi', 'testi-kebabi', 'kagit-kebabi', 'kuzu-incik', 'sis-kofte', 'karisik-kebap-tabagi', 'cokertme-kebabi', 'halep-isi-kebap', 'etli-ekmek', 'tavuk-sinitzel', 'cordon-bleu', 'kori-soslu-tavuk', 'tavuk-tikka-masala', 'butter-chicken', 'kung-pao-tavuk', 'tavuklu-noodle', 'pad-thai', 'ramen', 'burrito-tavuklu', 'fajita-tavuk', 'falafel', 'paella', 'risotto-mantarli', 'gnocchi-domates-soslu', 'ravioli-peynirli', 'pizza-sebzeli', 'fish-and-chips', 'club-sandvic', 'tavuk-wrap', 'bagel-krem-peynirli', 'avokado-tost', 'french-toast', 'spagetti-bolonez', 'penne-arabiata', 'fettuccine-alfredo', 'makarna-pesto', 'lazanya', 'karbonara', 'ton-balikli-makarna', 'mac-and-cheese', 'sebzeli-makarna', 'mantarli-kremali-makarna', 'etli-pilav', 'nohutlu-pilav', 'arpa-sehriye-pilavi', 'peynirli-borek', 'puf-boregi', 'barbun-tava', 'mezgit-tava', 'kalkan-tava', 'balik-kofte', 'midye-tava', 'sutlu-nuriye', 'irmik-tatlisi', 'bulbul-yuvasi', 'saray-sarmasi', 'midye-baklava', 'hanim-gobegi', 'dilber-dudagi', 'vezir-parmagi', 'sam-tatlisi', 'laz-boregi', 'tahinli-kurabiye', 'mahlepli-kurabiye', 'susamli-kurabiye', 'kurabiye-glutensiz', 'frambuazli-pasta', 'cilekli-pasta', 'muzlu-pasta', 'karamelli-pasta', 'cheesecake-cikolatali', 'magnolia-cilekli', 'magnolia-muzlu', 'magnolia-lotus', 'opera-pasta', 'kara-orman-pastasi', 'fistikli-pasta', 'krokanli-pasta', 'beyaz-cikolatali-pasta', 'visneli-pasta', 'kestaneli-pasta', 'findikli-pasta', 'snickers-pasta', 'lotuslu-pasta', 'dondurmali-kabak-tatlisi', 'dondurmali-baklava', 'pasta-dondurma', 'starbucks-havuclu-kek', 'starbucks-sandvic-tavuk', 'starbucks-sandvic-hindi', 'starbucks-sandvic-mozzarella', 'starbucks-sandvic-ton', 'starbucks-wrap-tavuk', 'starbucks-cake-pop', 'kahve-dunyasi-cikolatali-pasta', 'kahve-dunyasi-fistikli-pasta', 'kahve-dunyasi-sandvic-hindi', 'kahve-dunyasi-mozaik-pasta', 'simit-sarayi-simit-tost', 'simit-sarayi-yas-pasta', 'simit-sarayi-sandvic-kasarli', 'gloria-jeans-havuclu-kek', 'gloria-jeans-sandvic-tavuk', 'caribou-sandvic-tavuk', 'caribou-havuclu-kek', 'espressolab-sandvic-tavuk', 'espressolab-sandvic-mozzarella', 'espressolab-cikolatali-pasta', 'kuru-elma', 'kuru-seftali', 'meyveli-pasta', 'orman-meyveli-pasta', 'kahveli-pasta', 'ananasli-pasta', 'balli-cevizli-pasta', 'muzlu-rulo-pasta', 'cilekli-rulo-pasta', 'karamelli-cikolatali-pasta', 'belcika-cikolatali-pasta', 'cikolatali-mousse-pasta', 'cilekli-yas-pasta-butun', 'mango-pasta', 'fistikli-cilekli-pasta', 'cheesecake-fistikli', 'cheesecake-bogurtlenli', 'cheesecake-balkabakli', 'cheesecake-kadayifli', 'cookie-fistikli', 'muffin-muzlu', 'muffin-kepekli', 'muffin-limonlu', 'muffin-havuclu', 'muffin-hindistan', 'kruvasan-cilekli', 'kruvasan-fistikli', 'cinnamon-roll', 'scone-uzumlu', 'limonlu-hashasli-kek', 'findikli-kek-dilim', 'cake-pop', 'donut-cilekli', 'donut-cikolatali', 'donut-karamelli', 'brownie-beyaz-cikolatali', 'tart-fistikli', 'tart-seftalili', 'kunefe-cikolatali', 'sufle-beyaz', 'krem-sokola', 'kup-griye', 'fistikli-kazandibi', 'zerde', 'peynir-tatlisi', 'incir-tatlisi', 'kaymakli-ekmek-kadayifi', 'cikolatali-baklava', 'cevizli-sucuk', 'badem-ezmesi', 'fistik-ezmesi-tatli', 'dondurma-karamelli', 'dondurma-findikli', 'starbucks-belcika-cikolatali-pasta', 'starbucks-kahveli-pasta', 'starbucks-kitkatli-rulo-pasta', 'starbucks-cilekli-pasta', 'starbucks-meyveli-yaz-pastasi', 'starbucks-muzlu-rulo-pasta', 'starbucks-vegan-havuclu-kek', 'starbucks-brownie-cheesecake', 'starbucks-balkabakli-cheesecake', 'starbucks-cilekli-magnolya', 'starbucks-muzlu-magnolya', 'starbucks-seftalili-tart', 'starbucks-elmali-portekiz-tart', 'starbucks-cilekli-donut', 'starbucks-cikolatali-donut', 'starbucks-ezine-peynirli-sandvic', 'starbucks-hashasli-uc-peynirli', 'starbucks-xl-hindi-fume-sandvic', 'starbucks-girit-ezmeli-sandvic', 'starbucks-hindi-fumeli-baget', 'starbucks-beyaz-peynirli-baget', 'starbucks-dana-fumeli-baget', 'starbucks-tavuklu-mantarli-sandvic', 'starbucks-tavuklu-pesto-sandvic', 'starbucks-focaccia', 'kahve-dunyasi-findikli-dilim-kek', 'kahve-dunyasi-havuclu-kek', 'kahve-dunyasi-truf-cikolatali-pasta', 'kahve-dunyasi-karamelli-cikolatali-pasta', 'kahve-dunyasi-imza-pasta', 'kahve-dunyasi-uc-cikolatali-mousse', 'kahve-dunyasi-beyaz-peynirli-sandvic', 'kahve-dunyasi-dana-jambonlu-baget', 'kahve-dunyasi-mozzarellali-baget', 'kahve-dunyasi-tavuklu-puf', 'kahve-dunyasi-uc-peynirli-bagel', 'simit-sarayi-kadayifli-cheesecake', 'simit-sarayi-kakaolu-cookie', 'simit-sarayi-portakalli-kurabiye', 'simit-sarayi-cilekli-kruvasan', 'simit-sarayi-havuclu-kek', 'simit-sarayi-cikolatali-acma', 'simit-sarayi-simit-arasi-peynir', 'simit-sarayi-dort-peynirli-bagel', 'gloria-jeans-orman-meyveli-pasta', 'gloria-jeans-yaban-mersinli-pasta', 'gloria-jeans-berliner', 'gloria-jeans-fistikli-panna-cotta', 'gloria-jeans-bagel-sandvic', 'gloria-jeans-tavuklu-ciabatta', 'caribou-cup-cake', 'caribou-mozaik-pasta', 'caribou-latte-pasta', 'caribou-fistik-ruyasi', 'caribou-cikolatali-pasta', 'caribou-corek-otlu-kurabiye', 'caribou-club-sandvic', 'caribou-roast-beef-sandvic', 'espressolab-uzumlu-scone', 'espressolab-strawberry-pistachio', 'espressolab-kakaolu-levain-kuki', 'espressolab-fistikli-kuki', 'espressolab-limonlu-hashasli-kek', 'espressolab-fistikli-tart', 'espressolab-muzlu-rulo', 'espressolab-mozaik-pasta', 'espressolab-beyaz-cikolatali-brownie', 'espressolab-rocher-cheesecake', 'espressolab-findikli-donut', 'espressolab-cilek-dolgulu-donut', 'espressolab-karamel-dolgulu-donut', 'espressolab-korean-chicken', 'espressolab-roastbeef-ciabatta', 'mado-tavuk-gogsu', 'mado-frambuazli-pasta', 'mado-fistikli-mozaik', 'mado-krokanli-pasta', 'coffy-fistikli-pasta', 'coffy-matcha-rulo', 'coffy-mozaik-pasta', 'coffy-kokinali-muffin', 'coffy-sufle', 'coffy-cookie-cups', 'coffy-simit-sandvic', 'coffy-hindi-fumeli-sandvic', 'coffy-tavuklu-baget', 'arabica-cruffin', 'arabica-mozaik-pasta', 'arabica-balli-cevizli-pasta', 'arabica-karamelli-truff', 'arabica-lotus-pasta', 'arabica-opera-cake', 'arabica-gianduja-cake', 'arabica-balli-havuclu-kek', 'arabica-beyaz-cikolatali-brownie', 'arabica-hindistan-cevizli-puf', 'arabica-dort-peynirli-bagel', 'arabica-kumru-sandvic', 'ozsut-fistikli-kazandibi', 'ozsut-tavukgogsu', 'ozsut-supangle', 'ozsut-peynir-tatlisi', 'ozsut-ekmek-kadayifi', 'ozsut-asansor', 'ozsut-sufle', 'ozsut-mozaik-pasta', 'ozsut-vanilyali-cheesecake', 'ozsut-muzlu-mag', 'ozsut-cilekli-mag', 'ozsut-karaorman-visne', 'ozsut-karaorman-krokan', 'ozsut-krokanli', 'karakoy-gulluoglu-cikolatali-baklava', 'hafiz-mustafa-incir-tatlisi', 'divan-kestane-sekeri', 'divan-pralin', 'haci-bekir-akide', 'cemilzade-badem-ezmesi', 'cemilzade-fistik-ezmesi', 'baylan-kup-griye', 'bolulu-hasan-usta-kaymakli-ekmek-kadayifi', 'bolulu-hasan-usta-tavukgogsu']);
+export const GORSEL_BEKLEYEN = new Set(['urfa-kebap', 'patlican-kebap', 'ciger-sis', 'zeytinyagli-kabak', 'semizotu-salatasi', 'pide-kasarli', 'simit-tost', 'adana-durum', 'adana-ekmek', 'urfa-porsiyon', 'urfa-porsiyon-pilavli', 'urfa-durum', 'urfa-ekmek', 'kuzu-sis-durum', 'ciger-porsiyon', 'ciger-durum', 'kofte-durum', 'beyti-sarma', 'ali-nazik', 'tavuk-iskender', 'yarim-ekmek-tavuk-doner', 'dana-kusbasi-cig', 'tel-kadayif', 'frappe-mocha', 'menengic-kahvesi', 'kahve-surubu', 'kahve-kremasi', 'krem-santi', 'kombucha', 'menemen-peynirli', 'patatesli-yumurta', 'kavurmali-yumurta', 'pastirmali-yumurta', 'yumurtali-ekmek', 'hellim-izgara', 'ezine-peyniri', 'orgu-peyniri', 'keci-peyniri', 'gravyer', 'avokadolu-ekmek', 'fistik-ezmeli-ekmek', 'kol-boregi', 'pacanga-boregi', 'talas-boregi', 'tahinli-corek', 'paskalya-coregi', 'kumru', 'kabak-dolmasi', 'domates-dolmasi', 'kuru-patlican-dolmasi', 'zeytinyagli-biber-dolma', 'kapuska', 'zeytinyagli-bamya', 'zeytinyagli-kereviz', 'izmir-kofte', 'dalyan-kofte', 'hasanpasa-kofte', 'kadinbudu-kofte', 'tavuk-haslama', 'tavuk-guvec', 'et-guvec', 'orman-kebabi', 'mantarli-tavuk', 'tavuk-kavurma', 'kiymali-makarna', 'firin-makarna', 'kremali-tavuklu-makarna', 'sehriyeli-pilav', 'ic-pilav', 'perde-pilavi', 'mercimekli-bulgur', 'kuskus-pilavi', 'hamsili-pilav', 'kabak-kizartmasi', 'saksuka', 'kiymali-borek-tava', 'muhammara', 'deniz-borulcesi', 'atom-meze', 'toyga-corbasi', 'kremali-tavuk-corbasi', 'sehriye-corbasi', 'balkabagi-corbasi', 'patates-corbasi', 'pirasa-corbasi', 'misir-corbasi', 'paket-corba', 'kemalpasa', 'ekmek-kadayifi', 'kalburabasti', 'fistikli-sarma', 'sobiyet', 'tavuk-gogsu-tatlisi', 'sufle', 'mozaik-pasta', 'un-helvasi', 'kabak-tatlisi', 'ayva-tatlisi', 'lokma', 'halka-tatli', 'acibadem-kurabiyesi', 'cezerye', 'kestane-sekeri', 'katmer', 'krep-cikolatali', 'sambali', 'hosmerim', 'maras-dondurma', 'kuru-dut', 'kuru-kizilcik', 'elma-cipsi', 'brezilya-cevizi', 'pekan-cevizi', 'makadamya', 'cig-kuruyemis', 'firin-nohut', 'edamame', 'sebze-cubuklari', 'humus-havuc-tabagi', 'elma-fistik-ezmesi', 'yulaf-bar-ev', 'kestane-kebap', 'susam', 'hindistan-cevizi-rende', 'grissini', 'misir-koçan-koz', 'tava-keki', 'ay-coregi', 'cevizli-corek', 'tarcinli-rulo', 'pogaca-cikolatali', 'elmali-turta', 'madlen', 'paket-kruvasan', 'pamuk-seker', 'rus-salatasi', 'rus-salatasi-yogurtlu', 'hellimli-salata', 'hellimli-salata-sossuz', 'caprese-salata', 'fattus', 'coleslaw', 'lahana-salatasi', 'havuc-salatasi-yogurtlu', 'pancar-salatasi', 'waldorf-salata', 'nicoise-salata', 'cobb-salata', 'ahtapot-salatasi', 'kozlenmis-biber-salatasi', 'sogus', 'tavuklu-kinoa-bowl', 'somonlu-poke-bowl', 'ton-balikli-poke-bowl', 'falafel-bowl', 'burrito-bowl', 'vegan-bowl', 'patates-yemegi', 'zeytinyagli-barbunya', 'zeytinyagli-taze-bakla', 'etli-pirasa', 'karnabahar-yemegi', 'brokoli-yemegi', 'sebzeli-guvec', 'kabak-musakka', 'kuzu-kapama', 'comlek-kebabi', 'testi-kebabi', 'kagit-kebabi', 'kuzu-incik', 'sis-kofte', 'karisik-kebap-tabagi', 'cokertme-kebabi', 'halep-isi-kebap', 'etli-ekmek', 'tavuk-sinitzel', 'cordon-bleu', 'kori-soslu-tavuk', 'tavuk-tikka-masala', 'butter-chicken', 'kung-pao-tavuk', 'tavuklu-noodle', 'pad-thai', 'ramen', 'burrito-tavuklu', 'fajita-tavuk', 'falafel', 'paella', 'risotto-mantarli', 'gnocchi-domates-soslu', 'ravioli-peynirli', 'pizza-sebzeli', 'fish-and-chips', 'club-sandvic', 'tavuk-wrap', 'avokado-tost', 'french-toast', 'spagetti-bolonez', 'penne-arabiata', 'fettuccine-alfredo', 'makarna-pesto', 'lazanya', 'karbonara', 'ton-balikli-makarna', 'mac-and-cheese', 'sebzeli-makarna', 'mantarli-kremali-makarna', 'etli-pilav', 'nohutlu-pilav', 'arpa-sehriye-pilavi', 'peynirli-borek', 'puf-boregi', 'barbun-tava', 'mezgit-tava', 'kalkan-tava', 'balik-kofte', 'midye-tava', 'sutlu-nuriye', 'irmik-tatlisi', 'bulbul-yuvasi', 'saray-sarmasi', 'midye-baklava', 'hanim-gobegi', 'dilber-dudagi', 'vezir-parmagi', 'sam-tatlisi', 'laz-boregi', 'dondurmali-kabak-tatlisi', 'dondurmali-baklava', 'pasta-dondurma', 'starbucks-wrap-tavuk', 'kahve-dunyasi-mozaik-pasta', 'simit-sarayi-simit-tost', 'kuru-elma', 'kuru-seftali', 'kruvasan-cilekli', 'kruvasan-fistikli', 'cinnamon-roll', 'scone-uzumlu', 'tart-fistikli', 'tart-seftalili', 'kunefe-cikolatali', 'sufle-beyaz', 'fistikli-kazandibi', 'zerde', 'peynir-tatlisi', 'incir-tatlisi', 'kaymakli-ekmek-kadayifi', 'cikolatali-baklava', 'cevizli-sucuk', 'badem-ezmesi', 'fistik-ezmesi-tatli', 'dondurma-karamelli', 'dondurma-findikli', 'starbucks-kitkatli-rulo-pasta', 'starbucks-seftalili-tart', 'starbucks-elmali-portekiz-tart', 'starbucks-girit-ezmeli-sandvic', 'starbucks-focaccia', 'kahve-dunyasi-tavuklu-puf', 'simit-sarayi-portakalli-kurabiye', 'simit-sarayi-cilekli-kruvasan', 'simit-sarayi-cikolatali-acma', 'simit-sarayi-simit-arasi-peynir', 'gloria-jeans-fistikli-panna-cotta', 'caribou-mozaik-pasta', 'caribou-club-sandvic', 'espressolab-uzumlu-scone', 'espressolab-fistikli-tart', 'espressolab-mozaik-pasta', 'mado-tavuk-gogsu', 'mado-fistikli-mozaik', 'coffy-mozaik-pasta', 'coffy-sufle', 'coffy-cookie-cups', 'coffy-simit-sandvic', 'arabica-cruffin', 'arabica-mozaik-pasta', 'arabica-karamelli-truff', 'arabica-hindistan-cevizli-puf', 'arabica-kumru-sandvic', 'ozsut-fistikli-kazandibi', 'ozsut-tavukgogsu', 'ozsut-peynir-tatlisi', 'ozsut-ekmek-kadayifi', 'ozsut-asansor', 'ozsut-sufle', 'ozsut-mozaik-pasta', 'karakoy-gulluoglu-cikolatali-baklava', 'hafiz-mustafa-incir-tatlisi', 'divan-kestane-sekeri', 'cemilzade-badem-ezmesi', 'cemilzade-fistik-ezmesi', 'bolulu-hasan-usta-kaymakli-ekmek-kadayifi', 'bolulu-hasan-usta-tavukgogsu']);
 export const GORSEL_BEKLEYEN_TARIF = new Set(['sebzeli-omlet', 'yumurtali-durum', 'tavuk-sote', 'tavuklu-bulgur', 'firin-somon', 'karnabahar-nohut', 'elmali-yogurt', 'leblebi-mandalina', 'humus-havuc', 'kefir-badem', 'cilekli-kefir', 'yumurta-salatalik', 'suzme-cevizli', 'kabak-tatlisi-az-sekerli', 'semizotu']);
 
+// Kendi üretimimiz görseller (kullanıcı kararı 22 Aralık: ürünlerdeki ambalajsız, tek tip görünüş "uygulamadaki her resim"de; bardak içecekler
+// tek tip): içecekler tools/render/icecek.py, tatlı, kek ve sandviçler tools/render/tatli.py, ötekiler tools/render/urun.py ile çizilir.
+// Küçük img/urun/tur/<ad>.webp (320 px, ürünlerle ortak), kapak img/uretim/<ad>.webp (800 px). Türün genel hâlidir, kapakta "temsilî" yazar.
+// Kendi kabı tanıdık içecekler (Türk kahvesi, espresso, cappuccino, salep, boza, bira, şarap) fotoğrafında kalır. ad: [alt metin, 'kayıtlar']
+export const URETIM = {
+  'icecek-sut': ['Bir bardak süt', 'sut-tam-yagli sut-yarim-yagli sut-yagsiz proteinli-sut'],
+  'icecek-kakaolu-sut': ['Bir bardak kakaolu süt', 'kakaolu-sut'],
+  'icecek-muzlu-sut': ['Bir bardak muzlu süt', 'muzlu-sut smoothie-muz'],
+  'icecek-ayran': ['Bir bardak köpüklü ayran', 'ayran ayran-light'],
+  'icecek-kefir': ['Bir bardak kefir', 'kefir'],
+  'icecek-kefir-meyveli': ['Bir bardak meyveli kefir', 'kefir-meyveli'],
+  'icecek-cay': ['Cam kupada demli siyah çay', 'cay-sekersiz cay-sekerli cay-iki-sekerli cay-limonlu earl-grey rooibos'],
+  'icecek-yesil-cay': ['Cam kupada yeşil çay', 'yesil-cay yesil-cay-balli mate-cayi'],
+  'icecek-bitki-cayi': ['Cam kupada açık renkli bitki çayı', 'beyaz-cay ihlamur adacayi papatya-cayi nane-limon rezene-cayi melisa-cayi kekik-cayi tarcin-cayi zencefil-cayi zencefil-limon-bal ekinezya-cayi kis-cayi yasemin-cayi lavanta-cayi biberiye-cayi'],
+  'icecek-meyve-cayi': ['Cam kupada kırmızı meyve çayı', 'meyve-cayi kusburnu-cayi hibiskus-cayi'],
+  'icecek-oralet': ['Cam kupada turuncu oralet', 'oralet'],
+  'icecek-kahve': ['Cam kupada sade kahve', 'filtre-kahve americano granul-kahve'],
+  'icecek-buzlu-kahve': ['Bir bardak buzlu sade kahve', 'americano-buzlu cold-brew'],
+  'icecek-sutlu-kahve': ['Cam kupada köpüklü sütlü içecek', 'latte latte-yagsiz latte-yarim-yagli latte-yulaf latte-badem latte-soya latte-laktozsuz latte-hindistan hazir-kahve-3u1 hazir-kahve-2si1 granul-kahve-sutlu cay-sutlu chai-latte'],
+  'icecek-soguk-kahve': ['Bir bardak buzlu sütlü kahve', 'latte-buzlu frappe-sade'],
+  'icecek-sicak-cikolata': ['Cam kupada sıcak çikolata', 'sicak-cikolata mocha'],
+  'icecek-kola': ['Bir bardak buzlu kola', 'kola kola-zero'],
+  'icecek-gazoz': ['Bir bardak buzlu berrak gazlı içecek', 'gazoz tonik'],
+  'icecek-limonata': ['Bir bardak buzlu limonata', 'limonata gazli-limon'],
+  'icecek-portakal': ['Bir bardak portakal suyu', 'portakal-suyu gazli-portakal'],
+  'icecek-karisik': ['Bir bardak meyve suyu', 'meyve-suyu'],
+  'icecek-elma': ['Bir bardak elma suyu', 'elma-suyu'],
+  'icecek-visne': ['Bir bardak vişne suyu', 'vişne-nektari'],
+  'icecek-nar': ['Bir bardak nar suyu', 'nar-suyu'],
+  'icecek-havuc': ['Bir bardak havuç suyu', 'havuc-suyu'],
+  'icecek-soda': ['Bir bardak köpüren maden suyu', 'soda'],
+  'icecek-meyveli-soda': ['Bir bardak kırmızı meyveli soda', 'meyveli-soda'],
+  'icecek-salgam': ['Bir bardak şalgam suyu', 'salgam'],
+  'icecek-soguk-cay': ['Bir bardak buzlu soğuk çay', 'buzlu-cay soguk-cay-sekersiz'],
+  'icecek-enerji': ['Bir bardak enerji içeceği', 'enerji-icecegi enerji-icecegi-sekersiz'],
+  'icecek-sporcu': ['Bir bardak mavi sporcu içeceği', 'sporcu-icecegi'],
+  'icecek-smoothie': ['Bir bardak pembe meyveli smoothie', 'smoothie-cilek-muz smoothie-orman-meyveli'],
+  'icecek-smoothie-yesil': ['Bir bardak yeşil smoothie', 'smoothie-yesil'],
+  'icecek-smoothie-yaban': ['Bir bardak mor yaban mersinli smoothie', 'smoothie-yaban-mersini'],
+  'icecek-mango': ['Bir bardak sarı turuncu meyveli içecek', 'smoothie-mango smoothie-tropikal'],
+  'tahin-pekmez': ['Kâsede tahin pekmez', 'tahin-pekmez'],
+  keten: ['Kâsede keten tohumu', 'keten-tohumu'],
+  chia: ['Kâsede çiya tohumu', 'chia-tohumu'],
+  'cips-misir': ['Üçgen mısır cipsi', 'misir-cipsi'],
+  'cubuk-kraker': ['Tuzlu çubuk kraker', 'cubuk-kraker'],
+  'biskuvi-cikolatali': ['Üstü çikolata kaplı bisküviler', 'cikolata-kapli-biskuvi'],
+  'biskuvi-kremali': ['Kakao kremalı sandviç bisküviler', 'kremali-biskuvi'],
+  'kek-kremali': ['Kremalı kakaolu kek', 'paket-kek'],
+  'sert-seker': ['Renkli sert şekerler', 'akide-sekeri haci-bekir-akide'],
+  marsmelov: ['Marşmelov', 'marshmallow'],
+  'patlak-cikolatali': ['Çikolata kaplı tahıl patlağı', 'pirinc-patlagi-cikolatali'],
+  'dondurma-cubuk': ['Çikolata kaplı çubuk dondurma', 'dondurma-cubuk'],
+  'peynir-cheddar': ['Cheddar peyniri, dilimli', 'cheddar'],
+  pankek: ['Üst üste pankekler', 'pankek'],
+  'peynir-lor': ['Kâsede lor peyniri', 'cokelek'],
+  'bar-meyve': ['Hurmalı, kuruyemişli meyve bar', 'meyve-bar'],
+  'meyve-topu': ['Hurma ve kuruyemiş topları', 'enerji-topu'],
+  'yogurt-meyveli': ['Kâsede orman meyveli yoğurt', 'meyveli-yogurt'],
+  'puding-sade': ['Kâsede vanilyalı puding', 'puding-vanilya'],
+  'cikolata-dolgulu': ['Dolgulu çikolatalar', 'divan-pralin'],
+  'kek-rulo': ['Kremalı rulo kek dilimleri', 'rulo-pasta'],
+  kraker: ['Tuzlu kare krakerler', 'tam-tahilli-kraker'],
+  'pasta-meyveli': ['Meyveli, kremalı bir dilim yaş pasta', 'yas-pasta meyveli-pasta simit-sarayi-yas-pasta starbucks-meyveli-yaz-pastasi'],
+  'pasta-cikolatali': ['Bir dilim çikolatalı pasta', 'cikolatali-pasta karamelli-cikolatali-pasta belcika-cikolatali-pasta kahve-dunyasi-cikolatali-pasta espressolab-cikolatali-pasta starbucks-belcika-cikolatali-pasta kahve-dunyasi-truf-cikolatali-pasta kahve-dunyasi-imza-pasta caribou-cikolatali-pasta arabica-gianduja-cake'],
+  'pasta-karamelli': ['Bir dilim karamelli pasta', 'karamelli-pasta kahve-dunyasi-karamelli-cikolatali-pasta'],
+  'pasta-frambuazli': ['Bir dilim frambuazlı pasta', 'frambuazli-pasta mado-frambuazli-pasta'],
+  'pasta-cilekli': ['Bir dilim çilekli pasta', 'cilekli-pasta cilekli-yas-pasta-butun starbucks-cilekli-pasta'],
+  'pasta-muzlu': ['Bir dilim muzlu pasta', 'muzlu-pasta'],
+  'pasta-fistikli': ['Bir dilim Antep fıstıklı pasta', 'fistikli-pasta fistikli-cilekli-pasta kahve-dunyasi-fistikli-pasta caribou-fistik-ruyasi coffy-fistikli-pasta espressolab-strawberry-pistachio'],
+  'pasta-findikli': ['Bir dilim fındıklı pasta', 'findikli-pasta'],
+  'pasta-krokanli': ['Bir dilim krokanlı pasta', 'krokanli-pasta mado-krokanli-pasta ozsut-krokanli'],
+  'pasta-lotuslu': ['Karamelize bisküvili bir dilim pasta', 'lotuslu-pasta arabica-lotus-pasta'],
+  'pasta-kahveli': ['Bir dilim kahveli pasta', 'kahveli-pasta starbucks-kahveli-pasta caribou-latte-pasta'],
+  'pasta-beyaz-cikolatali': ['Bir dilim beyaz çikolatalı pasta', 'beyaz-cikolatali-pasta'],
+  'pasta-kara-orman': ['Vişneli, kremalı bir dilim kara orman pastası', 'kara-orman-pastasi ozsut-karaorman-visne ozsut-karaorman-krokan'],
+  'pasta-visneli': ['Bir dilim vişneli pasta', 'visneli-pasta'],
+  'pasta-kestaneli': ['Bir dilim kestaneli pasta', 'kestaneli-pasta'],
+  'pasta-ananasli': ['Bir dilim ananaslı pasta', 'ananasli-pasta'],
+  'pasta-mangolu': ['Bir dilim mangolu pasta', 'mango-pasta'],
+  'pasta-orman-meyveli': ['Orman meyveli bir dilim pasta', 'orman-meyveli-pasta gloria-jeans-orman-meyveli-pasta gloria-jeans-yaban-mersinli-pasta'],
+  'pasta-balli-cevizli': ['Ballı, cevizli, çok katlı bir dilim pasta', 'balli-cevizli-pasta arabica-balli-cevizli-pasta'],
+  'pasta-snickers': ['Karamelli, yer fıstıklı bir dilim pasta', 'snickers-pasta'],
+  'pasta-mousse': ['Üç katlı bir dilim çikolatalı mus pasta', 'cikolatali-mousse-pasta kahve-dunyasi-uc-cikolatali-mousse'],
+  'pasta-havuclu': ['Kremalı bir dilim havuçlu kek', 'havuclu-kek starbucks-havuclu-kek gloria-jeans-havuclu-kek caribou-havuclu-kek starbucks-vegan-havuclu-kek kahve-dunyasi-havuclu-kek simit-sarayi-havuclu-kek'],
+  'pasta-opera': ['Kahveli, çikolatalı bir dilim opera pasta', 'opera-pasta arabica-opera-cake'],
+  'cheesecake-sade': ['Bir dilim vanilyalı cheesecake', 'ozsut-vanilyali-cheesecake'],
+  'cheesecake-fistikli': ['Bir dilim fıstıklı cheesecake', 'cheesecake-fistikli'],
+  'cheesecake-bogurtlenli': ['Bir dilim böğürtlenli cheesecake', 'cheesecake-bogurtlenli'],
+  'cheesecake-balkabakli': ['Bir dilim bal kabaklı cheesecake', 'cheesecake-balkabakli starbucks-balkabakli-cheesecake'],
+  'cheesecake-cikolatali': ['Bir dilim çikolatalı cheesecake', 'cheesecake-cikolatali starbucks-brownie-cheesecake espressolab-rocher-cheesecake'],
+  'cheesecake-kadayifli': ['Kadayıflı bir dilim cheesecake', 'cheesecake-kadayifli simit-sarayi-kadayifli-cheesecake'],
+  'islak-kek': ['Bir dilim ıslak kek', 'islak-kek'],
+  'brownie-beyaz': ['Beyaz çikolatalı brownie dilimi', 'brownie-beyaz-cikolatali espressolab-beyaz-cikolatali-brownie arabica-beyaz-cikolatali-brownie'],
+  'kek-limonlu': ['Limonlu, haşhaşlı kek dilimleri', 'limonlu-kek limonlu-hashasli-kek espressolab-limonlu-hashasli-kek'],
+  'kek-portakalli': ['Portakallı kek dilimleri', 'portakalli-kek'],
+  'kek-cevizli': ['Cevizli kek dilimleri', 'cevizli-kek'],
+  'kek-sade': ['Sade kek dilimleri', 'yogurtlu-kek pandispanya'],
+  'kek-findikli': ['Fındıklı kek dilimleri', 'findikli-kek-dilim kahve-dunyasi-findikli-dilim-kek'],
+  'kek-tahinli': ['Tahinli, susamlı kek dilimleri', 'tahinli-kek'],
+  'kek-yulafli': ['Yulaflı kek dilimleri', 'yulafli-kek'],
+  'kek-havuclu': ['Havuçlu, cevizli kek dilimleri', 'arabica-balli-havuclu-kek'],
+  'rulo-muzlu': ['Muzlu, kremalı rulo pasta dilimleri', 'muzlu-rulo-pasta starbucks-muzlu-rulo-pasta espressolab-muzlu-rulo'],
+  'rulo-cilekli': ['Çilekli, kremalı rulo pasta dilimleri', 'cilekli-rulo-pasta'],
+  'rulo-matcha': ['Yeşil çaylı, kremalı rulo pasta dilimleri', 'coffy-matcha-rulo'],
+  'donut-sekerli': ['Pudra şekerli donutlar', 'donut'],
+  'donut-cikolatali': ['Çikolata soslu donutlar', 'donut-cikolatali starbucks-cikolatali-donut'],
+  'donut-cilekli': ['Çilek soslu pembe donutlar', 'donut-cilekli starbucks-cilekli-donut espressolab-cilek-dolgulu-donut'],
+  'donut-karamelli': ['Karamel soslu donutlar', 'donut-karamelli espressolab-karamel-dolgulu-donut'],
+  'donut-findikli': ['Çikolata soslu, fındıklı donutlar', 'espressolab-findikli-donut'],
+  berliner: ['Kremalı, pudra şekerli berliner', 'berliner gloria-jeans-berliner'],
+  'muffin-muzlu': ['Muzlu muffinler', 'muffin-muzlu'],
+  'muffin-kepekli': ['Kepekli muffinler', 'muffin-kepekli'],
+  'muffin-limonlu': ['Limonlu, haşhaşlı muffinler', 'muffin-limonlu'],
+  'muffin-havuclu': ['Havuçlu, cevizli muffinler', 'muffin-havuclu'],
+  'muffin-hindistan': ['Hindistan cevizli muffinler', 'muffin-hindistan coffy-kokinali-muffin'],
+  'cupcake-cikolatali': ['Çikolata kremalı kekler', 'caribou-cup-cake'],
+  'cake-pop': ['Çikolata kaplı çubuk kek topları', 'cake-pop starbucks-cake-pop'],
+  'cookie-fistikli': ['Antep fıstıklı kurabiyeler', 'cookie-fistikli espressolab-fistikli-kuki'],
+  'cookie-kakaolu': ['Kakaolu, çikolata parçalı kurabiyeler', 'simit-sarayi-kakaolu-cookie espressolab-kakaolu-levain-kuki'],
+  'kurabiye-susamli': ['Susamlı kurabiyeler', 'susamli-kurabiye kurabiye-tuzlu'],
+  'kurabiye-tahinli': ['Tahinli, cevizli kurabiyeler', 'tahinli-kurabiye kurabiye-glutensiz'],
+  'kurabiye-corekotlu': ['Çörek otlu tuzlu kurabiyeler', 'mahlepli-kurabiye caribou-corek-otlu-kurabiye'],
+  'kurabiye-hindistan': ['Hindistan cevizli kurabiyeler', 'kurabiye-hindistan'],
+  'kurabiye-un': ['Pudra şekerli un kurabiyeleri', 'kurabiye-un'],
+  'kandil-simidi': ['Susamlı kandil simitleri', 'gevrek-kurabiye'],
+  'kurabiye-marmelatli': ['Marmelatlı, pudra şekerli kurabiyeler', 'kurabiye-marmelatli'],
+  magnolia: ['Kâsede bisküvili magnolia', 'magnolia'],
+  'magnolia-cilekli': ['Kâsede çilekli magnolia', 'magnolia-cilekli ozsut-cilekli-mag starbucks-cilekli-magnolya'],
+  'magnolia-muzlu': ['Kâsede muzlu magnolia', 'magnolia-muzlu ozsut-muzlu-mag starbucks-muzlu-magnolya'],
+  'magnolia-lotuslu': ['Kâsede karamelize bisküvili magnolia', 'magnolia-lotus'],
+  supangle: ['Kâsede supangle', 'supangle ozsut-supangle'],
+  'krem-sokola': ['Kâsede krem şokola', 'krem-sokola'],
+  keskul: ['Kâsede bademli keşkül', 'keskul'],
+  'su-muhallebisi': ['Kâsede su muhallebisi', 'su-muhallebisi'],
+  overnight: ['Kâsede çiya tohumlu gece yulafı', 'overnight-oats'],
+  'granola-yogurt': ['Kâsede granolalı yoğurt', 'granola-yogurt'],
+  'chia-puding': ['Kâsede çiyalı puding', 'chia-puding'],
+  'yogurt-cevizli': ['Kâsede ballı, cevizli yoğurt', 'yogurt-bal-ceviz'],
+  'kup-griye': ['Karamel soslu, fındıklı dondurma kupası', 'kup-griye baylan-kup-griye'],
+  'sandvic-tavuklu': ['Tavuklu, marullu sandviç', 'starbucks-sandvic-tavuk gloria-jeans-sandvic-tavuk caribou-sandvic-tavuk espressolab-sandvic-tavuk starbucks-tavuklu-mantarli-sandvic starbucks-tavuklu-pesto-sandvic espressolab-korean-chicken'],
+  'baget-tavuklu': ['Tavuklu baget sandviç', 'coffy-tavuklu-baget tavuk-sis-ekmek'],
+  'sandvic-hindi': ['Hindi fümeli, peynirli sandviç', 'starbucks-sandvic-hindi kahve-dunyasi-sandvic-hindi starbucks-xl-hindi-fume-sandvic coffy-hindi-fumeli-sandvic'],
+  'baget-hindi': ['Hindi fümeli baget sandviç', 'starbucks-hindi-fumeli-baget'],
+  'baget-dana': ['Dana fümeli baget sandviç', 'starbucks-dana-fumeli-baget kahve-dunyasi-dana-jambonlu-baget'],
+  'ciabatta-dana': ['Etli, pestolu ciabatta', 'espressolab-roastbeef-ciabatta caribou-roast-beef-sandvic'],
+  'ciabatta-tavuklu': ['Tavuklu ciabatta', 'gloria-jeans-tavuklu-ciabatta'],
+  'baget-mozzarella': ['Mozzarella ve domatesli baget', 'starbucks-sandvic-mozzarella espressolab-sandvic-mozzarella kahve-dunyasi-mozzarellali-baget'],
+  'baget-beyaz-peynirli': ['Beyaz peynirli, domatesli baget', 'starbucks-ezine-peynirli-sandvic starbucks-beyaz-peynirli-baget kahve-dunyasi-beyaz-peynirli-sandvic'],
+  'sandvic-peynirli': ['Kaşarlı, domatesli sandviç', 'simit-sarayi-sandvic-kasarli starbucks-hashasli-uc-peynirli'],
+  'sandvic-ton': ['Ton balıklı sandviç', 'starbucks-sandvic-ton'],
+  'bagel-peynirli': ['Krem peynirli bagel', 'bagel-krem-peynirli kahve-dunyasi-uc-peynirli-bagel simit-sarayi-dort-peynirli-bagel gloria-jeans-bagel-sandvic arabica-dort-peynirli-bagel'],
+};
+const URETIM_ID = new Map(Object.entries(URETIM).flatMap(([g, [, l]]) => l.split(' ').map((id) => [id, g])));
+const uretimGorseli = (g) => ({ alt: URETIM[g][0], render: true, urun: true, temsili: true, kapak: `img/uretim/${g}.webp`, kucuk: `img/urun/tur/${g}.webp` });
+
 // dosya: birebir fotoğrafı olmayan yemek, görünüşü çok yakın başka bir yemeğin fotoğrafını "temsilî" etiketle paylaşır
-// (kullanıcı kararı 6 Aralık: benzer yemek, temsilî). Alt metin ve fotoğrafçı o dosyanınki.
+// (kullanıcı kararı 6 Aralık: benzer yemek, temsilî). Alt metin ve fotoğrafçı o dosyanınki. Kendi üretimimiz görsel varsa o kullanılır.
 export const yemekGorseli = (id) => {
+  const u = URETIM_ID.get(id);
+  if (u) return uretimGorseli(u);
   const g = YEMEK_GORSELLERI[id];
   if (!g) return null;
   if (g.eksik) return { ...g, kapak: null, kucuk: null };
@@ -930,7 +1087,7 @@ export const yemekGorseli = (id) => {
 // Ayrıntı sayfası olan kayıtlar: her tarifli kaydın görsel kaydı da var (fotoğraf yoksa ileride yer tutucu; test denetler).
 // Yalnız tarif kapağı olan görsel kayıtları (katalogda yemek kaydı yok): ayrıntı sayfası açmaz
 const YALNIZ_TARIF = new Set(['yulaf-muzlu-cevizli', 'tarif-peynirli-ekmek', 'tarif-suzme-kase']);
-export const AYRINTILI = new Set(Object.keys(YEMEK_GORSELLERI).filter((id) => !YALNIZ_TARIF.has(id)));
+export const AYRINTILI = new Set([...Object.keys(YEMEK_GORSELLERI), ...URETIM_ID.keys()].filter((id) => !YALNIZ_TARIF.has(id)));
 
 // Hafif tariflerin kapakları (G3): tarifler.js id → fotoğraf anahtarı (img/yemek/<anahtar>.webp). Aynı yemeğin
 // fotoğrafı paylaşılır; tarif görünüşü fotoğraftan belirgin ayrılıyorsa temsili: true ("temsilî" etiketi).
@@ -1003,7 +1160,7 @@ export const TARIF_GORSELLERI = {
   'yan-zeytin': { foto: 'yesil-zeytin' },
   'yan-yumurta': { foto: 'haslanmis-yumurta' },
   'yan-peynir': { foto: 'beyaz-peynir' },
-  'yan-ayran': { foto: 'kefir', temsili: true }, // ayran; aynı görünüş
+  'yan-ayran': { foto: 'ayran' }, // bardakta ayran (URETIM)
   'yan-patates': { foto: 'patates-haslanmis' },
   'yan-muz': { foto: 'muz' },
   'yan-sut': { foto: 'sut-tam-yagli' },
@@ -1017,6 +1174,7 @@ export const TARIF_GORSELLERI = {
 };
 export function tarifGorseli(id) {
   const t = TARIF_GORSELLERI[id];
+  if (t && URETIM_ID.has(t.foto)) return yemekGorseli(t.foto);
   const y = t && YEMEK_GORSELLERI[t.foto];
   if (y?.eksik) return null;
   return y ? { ...y, temsili: !!(t.temsili || y.temsili), kapak: `img/yemek/${t.foto}.webp`, kucuk: `img/yemek/k/${t.foto}.webp` } : null;
@@ -1046,6 +1204,7 @@ export async function fotoKaynaklariAc() {
     baslik: 'Fotoğraf kaynakları',
     icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten (Pexels Lisansı) ve Wikimedia Commons'tan (yanında yazan Creative Commons lisansıyla) alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Fotoğrafçılara teşekkürler.</p>
       <div class="liste">${satirlar}</div>
+      <p class="ikincil kucuk">"Temsilî" yazan içecek, tatlı, sandviç ve benzeri görselleri biz çizdik: yemeğin genel hâlini gösterir.</p>
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>
       <p class="ikincil kucuk">Markalı paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir ve yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>`,
   });

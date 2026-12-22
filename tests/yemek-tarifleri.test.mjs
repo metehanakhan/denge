@@ -114,7 +114,7 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
 });
 
 test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etiket temsilî', () => {
-  for (const [id, g] of Object.entries(YEMEK_GORSELLERI).filter(([, x]) => x.dosya)) {
+  for (const [id, g] of Object.entries(YEMEK_GORSELLERI).filter(([i, x]) => x.dosya && !yemekGorseli(i).render)) { // bardak içecekler kendi görselimizde (tests/lisans.test.mjs)
     const h = YEMEK_GORSELLERI[g.dosya];
     assert.ok(h && !h.eksik && !h.dosya, id + ': paylaşılan dosya fotoğraflı ve kendisi paylaşım değil');
     const y = yemekGorseli(id);

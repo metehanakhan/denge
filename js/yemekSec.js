@@ -163,8 +163,8 @@ export function besinKucuk(b, { nokta = true } = {}) {
   if (b.gt) return `<span class="kf urun amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}<img src="${urunGorseli(b)}" alt="" width="320" height="320" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}">${n}</span>`;
   // Görseli olmayan markalı ürün: çizilmiş ambalaj kartı
   if (b.barkod !== undefined) return `<span class="kf amb-kutu" data-amb-id="${esc(b.id)}" aria-hidden="true">${ambalajHtml(b)}${n}</span>`;
-  const u = gorsel?.yemekGorseli(b.id)?.kucuk;
-  return u ? `<span class="kf" aria-hidden="true"><img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">${n}</span>`
+  const g = gorsel?.yemekGorseli(b.id), u = g?.kucuk;
+  return u ? `<span class="kf${g.render ? ' urun' : ''}" aria-hidden="true"><img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">${n}</span>`
     : `<span class="kf ikonlu" aria-hidden="true">${ikon(katIkonu(b.kat), 'k')}${n}</span>`;
 }
 

@@ -21,7 +21,7 @@ const { tarifListesi, tarifGorsel } = await import('../js/mebraTarif.js');
 
 const dosyaVar = (yol) => !!yol && existsSync(new URL('../' + yol, import.meta.url));
 // Kalan bekleyenlerin üst sınırı: yalnız aşağı çekilir (bkz. docs/ara-notlar/120-1-gorsel-uyum.md "Bulunamayanlar").
-const BEKLEYEN_SINIRI = 523;
+const BEKLEYEN_SINIRI = 295;
 // 18 Aralık ara durum (arama yarıda bırakıldı): Mebran'da görselsiz tarif ve hafif tarif bekleyeni için tavan; hedef 0.
 const MEBRAN_SINIRI = 19;
 const HAFIF_SINIRI = 15;
