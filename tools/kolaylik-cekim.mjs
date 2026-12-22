@@ -184,6 +184,14 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
       for (const s of ['ozet', 'kilo']) { await ac('ilerleme?sekme=' + s); await sahne('seyrek-' + s, true); }
       await ac('bugun'); for (const x of ['uyku', 'nabiz', 'tansiyon']) { await M('saglikEkran.js', `saglikAc('${x}')`); await bekle(900); await sahne('seyrek-' + x); await kapat(); }
     },
+    // Neler yeni karşılaması: bugünkü maddeler, bekleyen işler de girince dolu hâli, Hakkında'daki satırı
+    async yenilik() {
+      await profil('demo'); await ac('bugun');
+      const N = "const N = await import('/js/surumNotlari.js');";
+      await js(`${N} N.nelerYeniAc({ surum: '1.20.2' });`); await bekle(2200); await cek('yenilik-simdi'); await dokun('.ny-eylem .dugme', 600);
+      await js(`${N} N.nelerYeniAc({ surum: '1.20.2', notlar: { '1.20.2': N.SURUM_NOTLARI['1.20.2'].map(({ bekliyor, ...m }) => m) } });`); await bekle(2200); await cek('yenilik-dolu'); await dokun('.ny-eylem .dugme', 600);
+      await ac('daha'); await dokun('#icerik [data-e="hakkinda"]', 900); await cek('yenilik-hakkinda');
+    },
     async kurulum() {
       await ac('bugun'); await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);
       await git(`/?c=${++n}#/`); await bekle(600);

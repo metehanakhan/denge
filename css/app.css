@@ -5397,6 +5397,29 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .ic-ayrinti[open] > summary .ikon { transform: rotate(90deg); }
 .ic-ayrinti > div { padding-bottom: var(--b-4); font-size: var(--y-14); line-height: 1.5; color: var(--metin-2); }
 .ic-ayrinti b { color: var(--metin); font-weight: 600; }
+/* Neler yeni (js/surumNotlari.js): güncellemeden sonra tam ekran karşılama; mezura şeridi bir kez açılır, satırlar sırayla gelir */
+.sayfa.ny-sayfa { height: 100vh; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: radial-gradient(120% 46% at 50% 0, color-mix(in srgb, var(--mercan) 13%, transparent), transparent 72%), var(--zemin); }
+.ny-sayfa .sayfa-tutamak { display: none; }
+.ny-sayfa .sayfa-bas { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.ny-sayfa .sayfa-govde { flex: 1; display: flex; flex-direction: column; gap: 0; padding: calc(var(--ust-guvenli) + clamp(20px, 7vh, 64px)) 24px 0; }
+.ny-sayfa .k-dalga { margin-bottom: clamp(18px, 3.4vh, 30px); }
+.ny-sayfa .k-dalga-kay { animation: none; }
+.ny-sayfa .karsilama { margin: 0; font-size: clamp(1.5rem, 7.6vw, 1.875rem); line-height: 1.15; }
+.ny-alt { margin-top: 8px; font-size: 1rem; color: var(--metin-2); }
+.ny-liste { list-style: none; margin: clamp(20px, 4vh, 36px) 0 0; padding: 0; display: grid; gap: clamp(14px, 2.6vh, 22px); }
+.ny-liste li { display: flex; align-items: center; gap: 16px; }
+.ny-liste li > :first-child { flex: none; }
+.ny-liste span:not(.mbr-kure) { min-width: 0; }
+.ny-liste b { display: block; font-size: 1.0625rem; font-weight: 640; letter-spacing: -.01em; line-height: 1.3; color: var(--metin-guclu); }
+.ny-liste small { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.35; color: var(--metin-2); }
+.ny-eylem { position: sticky; bottom: 0; margin: auto -24px 0; padding: 22px 24px calc(20px + var(--alt-guvenli)); background: linear-gradient(transparent, var(--zemin) 22px); }
+.ny-eylem .dugme:focus:not(:focus-visible) { outline: none; }
+.sayfa-arka.acik .ny-sayfa .k-dalga svg { animation: ny-ser 1100ms cubic-bezier(.3, .7, .2, 1) 160ms both; }
+.sayfa-arka.acik .ny-liste li { animation: ny-gel 420ms var(--egri) both; animation-delay: calc(var(--i) * 70ms + 420ms); }
+@keyframes ny-ser { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes ny-gel { from { opacity: 0; transform: translateY(10px); } }
+@media (min-width: 900px) { .sayfa.ny-sayfa { height: 86dvh; max-width: 480px; border-radius: var(--r-4); } }
+@media (prefers-reduced-motion: reduce) { .sayfa-arka.acik .ny-sayfa .k-dalga svg, .sayfa-arka.acik .ny-liste li { animation: none; } }
 .liste > .ic-ayrinti + .ic-ayrinti, .liste > .ic-ayrinti:not(:last-child) { border-bottom: 1px solid rgb(var(--k-metin) / .07); }
 .liste > .ic-ayrinti:last-child { border-bottom: 0; }
 .ic-ayrinti.hk-kaynak > ul { margin-bottom: var(--b-3); }

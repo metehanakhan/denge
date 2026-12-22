@@ -1,4 +1,4 @@
-// 1.15.0 §2.8: "Neler yeni" kartları (js/surumNotlari.js), yerel hata günlüğü (js/surum.js) ve "Sorun bildir"
+// 1.15.0 §2.8: "Neler yeni" ekranı (js/surumNotlari.js), yerel hata günlüğü (js/surum.js) ve "Sorun bildir"
 // (js/sorunBildir.js). Bir kez gösterim, kurulumda gösterilmeme, erteleme kuralları (soğuk başlatmada kısayol dahil),
 // ≤ 40 kelime; günlükte 50 sınırı, kısaltma ve kişisel veri kırpma; e-posta taslağında kişisel veri olmaması.
 import test from 'node:test';
@@ -27,36 +27,47 @@ const TUR = { bugun: true, ogunler: true, vucut: true, ilerleme: true, daha: tru
 const eskiKullanici = (ek = {}) => ({ profil: { kurulum: true }, tur: { ...TUR }, gorulenSurum: null, ...ek });
 
 // ---------- Neler yeni: metin
-test('neler yeni: her sürümde 3 madde, toplam ≤ 40 kelime (pencere adı dahil), orta nokta ve emoji yok, sayının yanında birim', () => {
-  assert.ok(N.SURUM_NOTLARI['1.15.0'], '1.15.0 notu var');
-  for (const [v, maddeler] of Object.entries(N.SURUM_NOTLARI)) {
+// Bekleyen işler de birleşince aynı ekrana gelecek: hem bugünkü hem dolu hâli kurala uymalı
+const DOLU = Object.fromEntries(Object.entries(N.SURUM_NOTLARI).map(([v, l]) => [v, l.map(({ bekliyor, ...m }) => m)]));
+test('neler yeni: her sürümde 3–5 madde, toplam ≤ 40 kelime (ekran adı dahil), orta nokta ve emoji yok, sayının yanında birim', async () => {
+  const { SIMGELER } = await import('../js/simgeler.js');
+  assert.ok(N.SURUM_NOTLARI['1.20.2'], '1.20.2 notu var');
+  for (const notlar of [N.SURUM_NOTLARI, DOLU]) for (const v of Object.keys(notlar)) {
     assert.match(v, /^\d+\.\d+\.\d+$/);
-    assert.equal(maddeler.length, 3, `${v}: 3 madde`);
+    const maddeler = N.gorunenMaddeler(notlar[v]);
+    assert.ok(maddeler.length >= 3 && maddeler.length <= N.NOT_EN_COK, `${v}: ${maddeler.length} madde`);
     assert.ok(N.notKelime(maddeler) <= N.NOT_KELIME, `${v}: ${N.notKelime(maddeler)} kelime`);
-    for (const m of maddeler) {
-      const yazi = `${m.baslik} ${m.metin}`;
-      assert.ok(!/·|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(yazi), yazi);
-      assert.ok(N.kelimeSay(m.baslik) <= 7 && m.metin.length <= 60, `başlık ≤ 7 kelime, metin ≤ 60 karakter: ${yazi}`);
-      for (const s of yazi.matchAll(/\d+(?:[.,]\d+)?/g)) assert.match(yazi.slice(s.index + s[0].length), /^ \p{L}/u, `birimsiz sayı: ${yazi}`);
-    }
   }
-  // 1.15.0 maddeleri: kurulum ve ilk günlerin soruları, şablon ve hızlı kalori, ses ve kısayol
-  const t = N.SURUM_NOTLARI['1.15.0'].map((m) => `${m.baslik} ${m.metin}`).join(' ');
-  for (const k of ['kurulum', 'soru', 'dokunuşla', 'kalori', 'söyle']) assert.ok(t.toLocaleLowerCase('tr').includes(k), k);
-  assert.equal(N.SURUM_NOTLARI['1.15.0'][2].metin, "Android'de yemeği söyle, yazıya dönsün.", '3. kart tek konu');
+  for (const m of Object.values(N.SURUM_NOTLARI).flat()) {
+    const yazi = `${m.baslik} ${m.metin}`;
+    assert.ok(m.simge === 'mebran' || SIMGELER[m.simge], `simge: ${m.simge}`);
+    assert.ok(!/·|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(yazi), yazi);
+    assert.ok(N.kelimeSay(m.baslik) <= 7 && m.metin.length <= 60, `başlık ≤ 7 kelime, metin ≤ 60 karakter: ${yazi}`);
+    for (const x of yazi.matchAll(/\d+(?:[.,]\d+)?/g)) assert.match(yazi.slice(x.index + x[0].length), /^ \p{L}/u, `birimsiz sayı: ${yazi}`);
+  }
 });
 
-test('neler yeni: kartlar görselli, hikâye bileşeniyle (3 kart)', async () => {
-  const k = await N.nelerYeniKartlari(N.nelerYeniNotu(null, '1.15.0'));
-  assert.equal(k.length, 3);
-  for (const x of k) assert.ok(x.gorsel.startsWith('<svg') && x.baslik && x.metin);
-  // 1. kartın görseli kurulumdaki gerçek soru ekranı sayısı, EKRANLAR'dan sayılır (hoş geldin, hesap, plan soru değil)
-  const { EKRANLAR, SORU_EKRANLARI } = await import('../js/views/kurulum.js');
-  const soruSayisi = EKRANLAR.filter((e) => !['hosgeldin', 'hesap', 'plan'].includes(e)).length;
-  assert.equal(SORU_EKRANLARI.length, soruSayisi);
-  assert.equal(soruSayisi, 9, 'ad, cinsiyet, yaş, boy, kilo, hedef, gün, sağlık, hız');
-  assert.match(k[0].gorsel, new RegExp(`>${soruSayisi}<tspan[^>]*>soru<`));
-  assert.match(oku('js/surumNotlari.js'), /hikayeAc\(\{ konu: NELER_YENI_AD, kartlar \}\)/);
+test('neler yeni: işi henüz sürümde olmayan madde (bekliyor) ekranda görünmez; hepsi bekliyorsa ekran açılmaz', () => {
+  const m = (baslik, bekliyor) => ({ simge: 'ogun', baslik, metin: 'x', ...(bekliyor ? { bekliyor } : {}) });
+  const notlar = { '2.0.0': [m('var'), m('yok', 'claude/bir-dal')], '2.1.0': [m('yok', 'claude/bir-dal')] };
+  assert.deepEqual(N.nelerYeniNotu('1.0.0', '2.0.0', notlar).maddeler.map((x) => x.baslik), ['var']);
+  assert.equal(N.nelerYeniNotu('2.0.0', '2.1.0', notlar), null);
+  for (const x of N.nelerYeniNotu(null, '1.20.2').maddeler) assert.ok(!x.bekliyor);
+});
+
+test('neler yeni: tek ekran, mezura şeridi, adla karşılama, tek düğme; ad kaçışlı', async () => {
+  const [{ simgeKutusu }, { kure }, { dalga }, { esc }] = await Promise.all([import('../js/simgeler.js'), import('../js/mebranGiris.js'), import('../js/views/kurulum.js'), import('../js/ui.js')]);
+  const ek = { simgeKutusu, kure, dalga, esc };
+  const not = { surum: '1.20.2', maddeler: N.gorunenMaddeler(DOLU['1.20.2']) };
+  const h = N.nelerYeniHtml(not, { ad: '<b>Deniz', ...ek });
+  assert.match(h, /class="k-dalga"/); assert.match(h, /Kiloa yenilendi/); assert.match(h, /Hoş geldin &lt;b&gt;Deniz/);
+  assert.equal((h.match(/<li /g) || []).length, not.maddeler.length);
+  assert.equal((h.match(/<button/g) || []).length, 1, 'tek düğme');
+  assert.match(h, /mbr-kure/, 'asistan maddesi Mebran küresiyle');
+  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.2/, 'ad yoksa sürüm');
+  assert.ok(!/undefined|NaN/.test(h));
+  // Sonradan yeniden açılır
+  assert.match(oku('js/views/daha.js'), /data-neler-yeni[\s\S]*nelerYeniAc\(\)/);
 });
 
 // ---------- Neler yeni: gösterim kuralları
@@ -67,7 +78,7 @@ test('neler yeni: eski sürümden gelen kullanıcıya gösterilir, gösterildikt
   assert.deepEqual(N.nelerYeniKarar(eskiKullanici({ gorulenSurum: '1.15.0' }), { surum: '1.15.0' }), { durum: 'goruldu' });
   assert.deepEqual(N.nelerYeniKarar(eskiKullanici({ gorulenSurum: '1.16.0' }), { surum: '1.15.0' }), { durum: 'goruldu' });
   // Açılırken yazılır (kapatılsa da tekrar çıkmaz)
-  assert.match(oku('js/surumNotlari.js'), /store\.sessiz\(\(s\) => \{ s\.gorulenSurum = surum; \}\);\n  hikayeAc\(/);
+  assert.match(oku('js/surumNotlari.js'), /store\.sessiz\(\(s\) => \{ s\.gorulenSurum = surum; \}\);\n  await nelerYeniAc\(/);
 });
 
 test('neler yeni: kurulumda ve kurulumdan hemen sonra gösterilmez; yedekten geri yükleme de tanışma sayılır', () => {

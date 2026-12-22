@@ -640,6 +640,7 @@ function hakkindaAc() {
         ${ayrinti('<p>Tüm veriler (ilerleme fotoğrafları dahil) yalnız bu cihazda tutulur, hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>', 'Ne, nereye gider?')}`)}
       ${icGrup('Uygulama', `
         <div class="liste-ogesi"><span class="esnek"><b>Bu cihazdaki sürüm</b></span><span class="ds-deger">${platform().ad}</span></div>
+        <button class="liste-ogesi" data-neler-yeni><span class="esnek"><b>Neler yeni</b></span>${ikon('sag', 'k')}</button>
         <button class="liste-ogesi" data-foto-kaynak><span class="esnek"><b>Fotoğraf kaynakları</b></span>${ikon('sag', 'k')}</button>
         <details class="ic-ayrinti hk-kaynak"><summary><span class="esnek">Hesap kaynakları (${HESAP_KAYNAKLARI.length})</span>${ikon('sag', 'k')}</summary>
           <ul>${HESAP_KAYNAKLARI.map(([ne, kaynak]) => `<li><b>${ne}</b><span>${kaynak}</span></li>`).join('')}</ul></details>
@@ -653,6 +654,7 @@ function hakkindaAc() {
           <button class="dugme tehlike tam" data-demo="temizle">Demo veriyi temizle</button>
         </div></div>` : ''}`,
     onAc: (sayfa, kapat) => sayfa.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-neler-yeni]')) { (await import('../surumNotlari.js')).nelerYeniAc(); return; }
       if (e.target.closest('[data-foto-kaynak]')) { (await import('../yemekGorsel.js')).fotoKaynaklariAc(); return; }
       const d = e.target.closest('[data-demo]');
       if (d) demoUygula(d.dataset.demo, kapat);
