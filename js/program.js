@@ -8,7 +8,7 @@ import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
 import { antrenmanYapildi } from './antrenman.js';
 import { adimHedefi, olcuGunuMu } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa, azHareket } from './ui.js';
 import { hikayeAcId } from './hikaye.js';
 import { haftalikIcgoru } from './koc.js';
 import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
@@ -577,37 +577,62 @@ export function programBitisSecenek(a = anahtar()) {
 }
 
 // ---------- Program genel görünümü ----------
+// Y-10 haftalık yol haritası: dört hafta yatay şeritte (simge, ad, tek cümle, yedi gün noktası); günler yalnız seçili
+// haftada. Açılışta içinde bulunulan hafta seçili; program başlamadıysa 1., bittiyse 4. hafta.
+export const yolHaftasi = (n) => Math.min(PROGRAM_GUN / 7, Math.max(1, Math.ceil((n || 1) / 7)));
+// Günün hâli: bitti (görevlerin hepsi tamam), simdi (bugün), gecti (geçmiş, eksik), sonra
+export function yolGunu(no, n, tamam) {
+  if (n && no <= n && tamam) return 'bitti';
+  return no === n ? 'simdi' : n && no < n ? 'gecti' : 'sonra';
+}
 export function programAc() {
   const s = store.get();
   const bugun = anahtar();
   const n = programGunu(bugun);
   const { PROGRAM: GUNLER, HAFTALAR: HAFTA_L } = programIcerigi(s.profil);
-  const giris = kayitModu(s.profil) ? 'Dört hafta boyunca kayıt alışkanlığı: ne yediğin, su ve haftada bir tartı. Kilo vermeye yönelik görev yok.'
-    : 'Dört haftada kalori saymayı, porsiyon tahminini, suyu ve yürüyüşü alışkanlık hâline getiren günlük görevler.';
+  const bas = s.program.baslangic;
+  const hal = GUNLER.map((_, i) => { const a = bas ? gunEkle(bas, i) : null; return yolGunu(i + 1, n, !!a && a <= bugun && gunTamamMi(a)); });
+  let secili = yolHaftasi(n);
+  const durum = !n ? 'Dört hafta, her gün birkaç küçük görev.' : n <= PROGRAM_GUN ? `Bugün ${n}. gün.` : 'Programı bitirdin; şimdi haftalık rutindesin.';
+  const gunleri = (no) => GUNLER.slice((no - 1) * 7, no * 7).map((g, i) => {
+    const gunNo = (no - 1) * 7 + i + 1, h = hal[gunNo - 1];
+    const a = bas ? gunEkle(bas, gunNo - 1) : null;
+    return `<div class="liste-ogesi"${h === 'simdi' ? ' aria-current="date"' : ''}>
+      <span class="gun-no ${h}">${h === 'bitti' ? ikon('tamam', 'k') : gunNo}</span>
+      <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
+  }).join('');
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Başlangıç programı',
     sinif: 'tam-boy',
     icerik: `
-      <p class="ikincil">${giris} ${n && n <= PROGRAM_GUN ? `Bugün ${n}. gün.` : n ? 'Programı bitirdin; şimdi haftalık rutindesin.' : ''}</p>
-      ${HAFTA_L.map((h, hi) => `
-        <div>
-          <p class="bolum-baslik">${h.no}. hafta, ${h.ad}</p>
-          <p class="ikincil kucuk" style="margin:calc(-1 * var(--b-1)) var(--b-1) var(--b-2)">${esc(h.amac)}</p>
-          <div class="liste">${GUNLER.slice(hi * 7, hi * 7 + 7).map((g, i) => {
-            const no = hi * 7 + i + 1;
-            const a = s.program.baslangic ? gunEkle(s.program.baslangic, no - 1) : null;
-            const gecmis = a && a <= bugun;
-            const bitti = gecmis && gunTamamMi(a);
-            const simdi = no === n;
-            return `<div class="liste-ogesi">
-              <span class="gun-no ${bitti ? 'bitti' : simdi ? 'simdi' : ''}">${bitti ? ikon('tamam', 'k') : no}</span>
-              <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
-          }).join('')}</div>
-        </div>`).join('')}
+      <p class="ikincil">${durum}${kayitModu(s.profil) ? ' Kilo vermeye yönelik görev yok.' : ''}</p>
+      <div class="py-serit" role="group" aria-label="Haftalar">${HAFTA_L.map((h) => {
+        const l = hal.slice((h.no - 1) * 7, h.no * 7), biten = l.filter((x) => x === 'bitti').length;
+        return `<button class="py-hafta" data-yol-hafta="${h.no}" aria-pressed="${h.no === secili}" aria-label="${h.no}. hafta, ${esc(h.ad)}. ${esc(h.kisa)}${biten ? ` ${biten} gün tamam.` : ''}">
+          <span class="py-ust">${simgeKutusu(h.simge, 36)}<span class="py-no">${h.no}. hafta</span></span>
+          <b>${esc(h.ad)}</b><span class="py-cumle">${esc(h.kisa)}</span>
+          <span class="py-noktalar" aria-hidden="true">${l.map((x) => `<i class="${x}"></i>`).join('')}</span></button>`;
+      }).join('')}</div>
+      <div class="liste py-gunler" data-yol-gunler>${gunleri(secili)}</div>
       <div class="ikili-eylem">
         <button class="dugme hayalet" data-yeniden>Baştan başlat</button>
         <button class="dugme ikincil-d" data-kapat-prog>${s.program.aktif ? 'Kartı gizle' : 'Kartı göster'}</button>
       </div>`,
+  });
+  const serit = sayfa.querySelector('.py-serit');
+  const gorunurYap = (yumusak) => {
+    const d = serit.querySelector('[aria-pressed="true"]');
+    serit.scrollTo({ left: d.offsetLeft - serit.offsetLeft - (serit.clientWidth - d.offsetWidth) / 2, behavior: yumusak ? 'smooth' : 'auto' });
+  };
+  requestAnimationFrame(() => gorunurYap(false));
+  serit.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-yol-hafta]');
+    if (!d || +d.dataset.yolHafta === secili) return;
+    secili = +d.dataset.yolHafta;
+    for (const x of serit.children) x.setAttribute('aria-pressed', x === d);
+    sayfa.querySelector('[data-yol-gunler]').innerHTML = gunleri(secili);
+    titret();
+    gorunurYap(!azHareket());
   });
   sayfa.addEventListener('click', async (e) => {
     if (e.target.closest('[data-yeniden]')) {

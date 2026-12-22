@@ -5314,3 +5314,27 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sz-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }
 .sz-sira.solma.solma-sol { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 .mn-serit { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--b-3), #000 calc(100% - 24px), transparent); }
+
+/* ==== 1202/program ==== */
+/* Y-10 Başlangıç programı: haftalık yol haritası (yatay şerit, kenarda solma: A7 kuralı) */
+.py-serit, .on-serit {
+  --solma: 16px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  margin-inline: calc(-1 * var(--solma)); padding: 2px var(--solma) 4px; scroll-padding-inline: var(--solma);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--solma), #000 calc(100% - var(--solma)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--solma), #000 calc(100% - var(--solma)), transparent);
+}
+.py-serit::-webkit-scrollbar, .on-serit::-webkit-scrollbar { display: none; }
+.py-hafta { flex: 0 0 168px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 14px; text-align: left; color: var(--metin); border: 1.5px solid rgb(var(--k-metin) / .08); border-radius: var(--r-3); background: rgb(var(--k-metin) / .04); }
+.py-hafta[aria-pressed="true"] { border-color: var(--vurgu); background: color-mix(in srgb, var(--vurgu) 10%, transparent); }
+.py-ust { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.py-no { font-size: .8125rem; font-weight: 600; color: var(--metin-2); }
+.py-hafta > b { font-size: 1rem; font-weight: 680; line-height: 1.2; }
+.py-cumle { font-size: .8125rem; line-height: 1.35; color: var(--metin-2); }
+.py-noktalar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: auto; padding-top: 10px; }
+.py-noktalar i { height: 5px; border-radius: 3px; background: rgb(var(--k-metin) / .13); }
+.py-noktalar i.bitti { background: var(--nane); }
+.py-noktalar i.simdi { background: var(--vurgu); }
+.py-gunler .liste-ogesi[aria-current] b { color: var(--vurgu-yazi); }
+.py-hafta, .konu-kutu, .on-kutu { transition: transform var(--s-hizli) var(--egri), border-color var(--s-hizli) var(--egri); }
+.py-hafta:active, .konu-kutu:active, .on-kutu:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .py-hafta, .konu-kutu, .on-kutu { transition: none; } .py-hafta:active, .konu-kutu:active, .on-kutu:active { transform: none; } }
