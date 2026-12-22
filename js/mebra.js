@@ -20,6 +20,7 @@ import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
+import { acikYaz } from './mebraAcik.js';
 import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
 import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni, menuTavanlari } from './mebraMenu.js';
@@ -2159,7 +2160,7 @@ export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g
 
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
 export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
-  if (DY.zekaHazir()) metin = DY.siraCoz(metin, baglam);
+  if (DY.zekaHazir()) metin = acikYaz(DY.siraCoz(metin, baglam), baglam);
   const saat = simdi.getHours();
   const bugun = anahtar(simdi);
   // Eğitilmiş model yüklüyse önce konuşma yöneticisi karar verir (js/mebraDiyalog.js); null ise kural motoru aynen çalışır
