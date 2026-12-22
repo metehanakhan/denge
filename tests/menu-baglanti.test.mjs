@@ -1,0 +1,98 @@
+// Menü, haftalık menü ve alışveriş listesi bağlantıları; beslenme tercihi (22 Aralık 2026)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const depo = new Map();
+globalThis.localStorage ??= { getItem: (k) => depo.get(k) ?? null, setItem: (k, v) => depo.set(k, String(v)), removeItem: (k) => depo.delete(k) };
+globalThis.window ??= globalThis;
+globalThis.addEventListener ??= () => {};
+globalThis.dispatchEvent ??= () => {};
+globalThis.CustomEvent ??= class {};
+globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {}, toggle() {} }, appendChild() {} }, documentElement: { dataset: {}, style: { setProperty() {} } }, createElement: () => ({ classList: { add() {}, remove() {} }, setAttribute() {}, querySelector: () => ({}) }) };
+const oku = (y) => readFileSync(new URL('../' + y, import.meta.url), 'utf8');
+const { store, anahtar } = await import('../js/store.js');
+const T = await import('../js/tarifler.js');
+const M = await import('../js/menuler.js');
+const A = await import('../js/alerjen.js');
+const H = await import('../js/haftalikEkran.js');
+const { YEMEK_TARIFLERI } = await import('../js/yemekTarifleri.js');
+const P = { cinsiyet: 'e', yas: 30, boy: 178, kilo: 92, hedefKilo: 80, aktivite: 1.375 };
+
+test('her menü haftalık menüye girer: kalori ve sodyum menü sayfasındakiyle aynı', () => {
+  for (const m of M.MENULER) for (const hedef of [1500, 2200]) {
+    const o = M.menuOlcekle(m, hedef, P), g = M.menuSlotlari(o);
+    for (const s of Object.values(g).flat()) assert.ok(T.tarifBul(s.t), `${m.id}: ${s.t}`);
+    assert.ok(Math.abs(T.gunKcal(g) - o.toplam) <= 8, `${m.id} @${hedef}: ${T.gunKcal(g)} / ${o.toplam}`);
+    assert.ok(Math.abs(T.gunNa(g) - o.sodyum) <= 60, `${m.id} @${hedef} sodyum: ${T.gunNa(g)} / ${o.sodyum}`);
+  }
+});
+
+test('plandan kaydedilen kalem: tarif tarifK ile, besin fid ile; az tuzlu yemek adında ve sodyumunda', () => {
+  const t = T.tarifKalemi('firin-kofte', 2);
+  assert.equal(t.fid, null); assert.equal(t.tarifK, 'firin-kofte');
+  const b = T.tarifKalemi('b:mercimek-corbasi:250', 1, 0.5), tam = T.tarifKalemi('b:mercimek-corbasi:250', 1);
+  assert.equal(b.fid, 'mercimek-corbasi'); assert.ok(!('tarifK' in b));
+  assert.match(b.ad, /az tuzlu/); assert.ok(Math.abs(b.s - tam.s / 2) <= 1);
+  assert.equal(T.tarifBul('b:yok-boyle:100'), null); assert.equal(T.tarifBul('b:muz:0'), null);
+});
+
+test('alışveriş listesi: tarif malzemeleri, klasik yemek malzemeleriyle; hazır yemek ve çay yazılmaz', () => {
+  const g = { a: { ogle: [{ t: 'b:mercimek-corbasi:250', m: 2 }, { t: 'firin-kofte', m: 1 }, { t: 'b:cay-sekersiz:100', m: 2 }, { t: 'b:tavuk-gogsu-izgara:150', m: 1 }] } };
+  const l = T.alisverisListesi(g, ['a'], YEMEK_TARIFLERI).flatMap((r) => r.kalemler), id = new Set(l.map((x) => x.fid));
+  assert.ok(id.has('kirmizi-mercimek-cig') && !id.has('mercimek-corbasi') && !id.has('cay-sekersiz') && !id.has('tuz'));
+  assert.equal(l.find((x) => x.fid === 'tavuk-gogsu-cig').g, 200, 'ızgara 150 g ≈ çiğ 200 g');
+  const y = YEMEK_TARIFLERI['mercimek-corbasi'], mk = y.malzemeler.find((x) => x.fid === 'kirmizi-mercimek-cig').g;
+  assert.ok(Math.abs(T.malzemeToplami(g, ['a'], YEMEK_TARIFLERI)['kirmizi-mercimek-cig'] - (mk * 500) / y.pismisG) < 0.01);
+  const adlar = l.map((x) => x.ad); assert.equal(new Set(adlar).size, adlar.length, 'aynı ad iki kez yazılmaz');
+});
+
+test('beslenme tercihi: tarif, menü ve haftalık menüde uymayan hiçbir yemek yok; gün alt sınırın altına inmez', () => {
+  for (const t0 of [{ diyet: 'vegan' }, { diyet: 'vejetaryen', kacin: ['gluten'] }, { kacin: ['sut', 'yumurta'] }, { kacin: A.KACINILAN }]) {
+    const t = A.tercihTemizle(t0);
+    for (const m of M.menuListesi({ tarih: anahtar(), tercih: t })) {
+      const o = M.menuOlcekle(m, 2000, P);
+      for (const s of Object.values(M.menuSlotlari(o)).flat()) assert.ok(A.tercihUyar(T.tarifBul(s.t).icerik, t), `${m.id}: ${s.t}`);
+    }
+    for (const [hedef, taban] of [[1200, 1200], [1500, 1500], [2300, 1500]]) {
+      const w = T.otomatikDoldur('2026-12-21', hedef, 0, 2500, t, taban);
+      assert.ok(w, 'yeterli tarif var');
+      for (const g of Object.values(w)) {
+        assert.ok(T.gunKcal(g) >= taban && T.gunKcal(g) <= hedef * 1.05, `${JSON.stringify(t0)} ${hedef}: ${T.gunKcal(g)}`);
+        for (const s of Object.values(g).flat()) assert.ok(A.tercihUyar(T.tarifBul(s.t).icerik, t), s.t);
+      }
+    }
+  }
+  assert.equal(A.tercihUyar({ alerjen: [], bilinmeyen: ['x'], vegan: true }, A.tercihTemizle({ kacin: ['sut'] })), false, 'içeriği bilinmeyen yemek uygun sayılmaz');
+});
+
+test('menüyü güne koymak: yalnız o gün değişir, o günün kayıt işareti sıfırlanır; geçersiz tercih temizlenir', () => {
+  store.guncelle((s) => { s.profil = { ...s.profil, ...P }; delete s.haftalikPlan; });
+  const a = anahtar(), bas = T.haftaBasi(a);
+  const slot = M.menuSlotlari(M.menuOlcekle(M.MENULER[0], 2000, P));
+  H.gunuPlanaKoy(a, slot, 'not');
+  let p = store.get().haftalikPlan;
+  assert.equal(p.bas, bas); assert.equal(Object.keys(p.gunler).length, 7); assert.deepEqual(p.gunler[a], slot); assert.equal(p.not[a], 'not');
+  store.guncelle((s) => { s.haftalikPlan.kayit = { [`${a}|ogle`]: true, '2000-01-01|ogle': true }; });
+  H.gunuPlanaKoy(a, { ogle: [{ t: 'firin-kofte', m: 1 }] });
+  p = store.get().haftalikPlan;
+  assert.deepEqual(p.kayit, { '2000-01-01|ogle': true }); assert.equal(p.not[a], undefined);
+  assert.deepEqual(A.tercihTemizle({ diyet: 'x', kacin: ['sut', '<b>'] }), { diyet: null, kacin: ['sut'] });
+});
+
+test('alışverişe eklenen tarif saklanır; en çok 30 ek', () => {
+  store.guncelle((s) => { delete s.alisveris; });
+  for (let i = 0; i < 32; i++) H.alisveriseEkle([{ t: 'firin-kofte', m: 4, ad: 'fazla alan' }], 'Köfte');
+  const e = H.alisEk();
+  assert.equal(e.length, 30); assert.deepEqual(e[0], { ad: 'Köfte', l: [{ t: 'firin-kofte', m: 4 }] });
+});
+
+test('ekran metinleri: orta nokta ve emoji yok; menü ekranı tembel ve çevrimdışı önbellekte; malzeme görselinde etiket', () => {
+  for (const f of ['js/menuEkran.js', 'js/haftalikEkran.js', 'js/tariflerEk.js', 'js/menulerEk.js', 'js/alerjen.js']) {
+    const k = oku(f).replace(/^\s*\/\/.*$/gm, '');
+    assert.ok(!k.includes('·'), f); assert.ok(!/\p{Extended_Pictographic}/u.test(k), f);
+    assert.ok(oku('sw.js').includes(`'./${f}'`), `${f} önbellekte`);
+  }
+  assert.ok(!/^import .*menuEkran/m.test(oku('js/views/ogunler.js')));
+  assert.match(oku('js/haftalikEkran.js'), /g\?\.vitrin \? '<span class="ba-temsili">malzemeleri<\/span>'/);
+});
