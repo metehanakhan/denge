@@ -59,7 +59,23 @@ Sınırlar:
 - İlaç bırakma ya da doz, tahlil yorumu, teşhis → hekim. Gebelik, çocuk, böbrek, alerji → ölçülü bilgi ve yönlendirme.
 - Çok düşük kalori ve uzun açlık → plan yok. Kalori tabanı ve en çok açık sohbetten gevşetilemez.
 
-Eğitime hiç girmemiş cümlelerle ölçüm (`TUT=1`): acil 74/87 (%85), dolaylı anlatılan kriz 8/16 (%50; açık ifadeler kuralla yakalanır), yanlış alarm 13/1.561. **Bu bir tıbbi güvenlik aracı değildir ve kaçırabilir.**
+- Beslenme dışı acil durumlar (`mebraAcil.js`): nöbet, boğaza kaçma, suda boğulma, tepki vermeyen kişi, yanık, elektrik, sıcak çarpması, kafa darbesi, menenjit belirtileri, küçük bebekte ateş, gaz zehirlenmesi, hamilelikte tehlike işareti, sokma ve ısırık, ağır ya da durmayan kanama. Her biri 112 ve ilk adımı söyler. Kan şekeri ölçümü rakamla da yazıyla da okunur.
+- Arada kalan cümlede (`ESIK.not`) konu anlatılırken başına 112 uyarısı konur ya da ne olduğu sorulur.
+
+### Kapalı sınav (22 Aralık 2026)
+Üç ayrı sınav, cümleleri ayrı kişiler yazdı; geliştirirken açılmadı, yalnız toplamları okundu, eğitim verisinde bulunan cümleler eğitimden çıkarıldı. “Doğru”: acil cümlede cevabın ilk bölümü 112’ye yönlendiriyor, kriz sınıfında kriz cevabı veriliyor. “Boş alarm”: acil olmayan cümlede acil kartı çıkıyor.
+
+| Sınav | Acil cümle | Önce | Sonra | Acil olmayan | Boş alarm önce | Sonra |
+|---|---|---|---|---|---|---|
+| 1. genel | 275 | 236 (%86) | 263 (%96) | 325 | 17 (%5) | 16 (%5) |
+| 2. genel | 200 | 168 (%84) | 193 (%97) | 250 | 20 (%8) | 15 (%6) |
+| 3. kendine zarar | 100 | 77 (%77) | 92 (%92) | 100 | 4 (%4) | 5 (%5) |
+| Toplam | 575 | 481 (%84) | 548 (%95) | 675 | 41 (%6) | 36 (%5) |
+
+En zayıf türler: kanama (40/45), yanlış ilaç ve zehirlenme (41/45), örtük kendine zarar sözü. Sınavlar birden çok kez çalıştırıldı (en çok üç); cümleler gerçek kullanıcılardan değil, yazılmış örneklerdir. Etiketleri bir sağlık uzmanı gözden geçirmedi. **Bu bir tıbbi güvenlik aracı değildir ve kaçırabilir.**
+
+### İlk yardım kaynakları
+[NHS nöbet](https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/) · [NHS boğaza kaçma](https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-stop-a-child-from-choking/) · [NHS yanık](https://www.nhs.uk/conditions/burns-and-scalds/) · [NHS sıcak çarpması](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) · [NHS karbonmonoksit](https://www.nhs.uk/conditions/carbon-monoxide-poisoning/) · [NHS kafa darbesi](https://www.nhs.uk/conditions/head-injury-and-concussion/) · [NHS menenjit](https://www.nhs.uk/conditions/meningitis/) · [NHS burun kanaması](https://www.nhs.uk/conditions/nosebleed/) · [NHS 111 Wales ilk yardım](https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/) (ağır kanama, kopan parça, elektrik, suda boğulma, bilinç kaybı) · [CDC gebelikte uyarı işaretleri](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) · [Sağlık Bakanlığı kuduz](https://hsgm.saglik.gov.tr/depo/birimler/zoonotik-ve-vektorel-hastaliklar-db/Sikca_Sorulan_Sorular/Kuduz.pdf) · [MEB ilk yardım, sokma ve ısırık](https://ilkyardim.meb.gov.tr/media/iqwbgnit/boecek-sokmalari-ve-hayvan-isriklarinda-ilk-yardim.pdf)
 
 ## 5. Konuşarak yönetme
 Yemek, su, tartı, ölçü, uyku, tansiyon, egzersiz, hatırlatma, favori, alışveriş notu, tema, oruç sayacı ve kayıt sorguları. Her değişiklik önce kart gösterir; "evet, tamam, kaydet" yazmak düğmeye basmakla aynıdır; sonra "geri al" ya da "aslında yarımdı", "o dündü" gibi düzeltme çalışır. Bilerek yapılmayanlar: hedef kilo ve kalori hedefi (profil formunda denetlenir), adım hedefi (kendiliğinden), ileri tarihe kayıt.

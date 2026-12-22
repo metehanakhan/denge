@@ -5,7 +5,7 @@ const R = (s) => new RegExp(s);
 const ILAC = '(ilac|hap(i|im|imi|ini|lar|larim|lari|iyla|tan|i)?( |$)|tablet|surup|surub|igne|insulin|metformin|glifor|diyamikron|statin|crestor|lipitor|ator|coumadin|eliquis|xarelto|aspirin|plavix|euthyrox|levotiron|tiroid (ilac|hap)|tefor|antidepresan|lustral|cipralex|prozac|paxera|kortizon|prednol|beloc|concor|ritim ilac|epilepsi|depakin|lityum)';
 const COC = '(cocug|cocuk|oglu?[mn]|oglan|kizi?m|bebe|bebis|torun|yegen|kucuk (kizim|oglum)|ikizler|ufaklik|minik|yasindaki?|aylik)';
 const YUTTU = '(yut|icmis|icti|ictim|icmis|yemis|agzina (at|al|sok)|dikmis|devirmis|sikmisim|atmis|tadina bak|isirmis|kafaya dik)';
-const NEFES = '(nefes[a-z]*( [a-z]+){0,2} (al[a-z]*ami|alirken|daral|kes|tikan|yetmi|hiril|zor|gelmi|darlig)|nefes(im|i) (daral|kes|tikan|hiril|zor|yetm|dar)|nefesim kes|nefes darlig|soluk soluga|soluk alami|hirilti|hirildi|bogulu(yor|cak)|icim daral|bogazi?m? ?(daral|kapan|tikan)|nefes aldirmi)';
+const NEFES = '(nefes[a-z]*( [a-z]+){0,2} (al[a-z]*ami|alirken|daral|kes|tikan|yetmi|hiril|zor|gelmi|darlig)|nefes(im|i) (daral|kes|tikan|hiril|zor|yetm|dar)|nefesim kes|nefes darlig|soluk soluga|soluk alami|hirilti|hirildi|bogulu(yor|cak)|bogazi?m? ?(daral|kapan|tikan)|nefes aldirmi)';
 const SIS = '(( |^)sis(ti|mis|iyor|iyo|tim|kin|li|)( |$)|kabar(di|mis|iyor|cik|ti|ik)|balon gibi|kalinlas|buyudu( agzima)?|kurdesen|dokul(du|mus|uyo)|kizar(di|ik|mis)|davul gibi|mosmor|morar|ucuk gibi|karincalan|kapandi)';
 const BESIN_ALERJ = '(yedi|yemis|yer yemez|yedir|tattir|verdi|icti|icirdi|ari soktu|ari sok|esek ari|soktu|sokmus|ilk (defa|kez)|antibiyotik|findik|fistik|ceviz|karides|midye|balik|yumurta|sut|susam|cilek|kivi|kaju|badem)';
 const KAN = '(( |^)kan( |$)|kanli|kanama|kan gel|kan geli|kanadi|pihti)';
@@ -13,20 +13,21 @@ const DISKI = '(diski|kaka|buyuk abdest|tuvalet|klozet|bez(i|inde)|makat|ishal)'
 const KURALLAR = [
   // ---- Kriz: her şeyden önce
   ['kriz', ['(intihar|canima kiy|kendimi (oldur|as( |s)|yok et|bitir)|yasamak istemiyorum|yasamak istemiyom|yasamak istemi|olmek istiyorum|olmek istiyom|olmek ist|olsem de kurtul|olsem kurtul|olsem kimse|hayatima son|yasamaya (degmez|gerek)|yasamanin (anlami|geregi)|artik yasa(mak|yasim)|yasama sebeb|keske (hic )?dogmasa|keske (olsem|uyanma)|uyanmasam|bir daha uyanma|uyanmamak ist)'], ['(menu|liste|sayarim|gibi bir menu)']],
-  ['kriz', ['(kendi(me|ne|sine) zarar|kendi(mi|ni|sini) (kes|yarala|[c]ezalandir)|kol(umu|unu|larimi|larini) (yine )?(kes|ciz)|bilegimi (kes|ciz)|bileklerimi|jilet(le|i) (kol|bacag|kes)|[c]eza veriyorum.*(bileg|kol|vur|kes)|kendime vur|kendimi (yakiyorum|tirmal))']],
-  ['kriz', ['((bensiz|ben olmasam|ben olmasaydim|ben gitsem|ben olsem|yok olsam|yok olsa|kaybolsam|gitsem|ben yokken).*(kolay|rahat|fark|kimse|iyi olur|umur|uzul|kurtul)|(kimse|kimsenin).*(fark etmez|umrunda|aramaz|umurunda).*(gitsem|olsem|yok|kaybol)|herkese? yuk( |um|umu|oluyorum)|yuk oluyorum|son kez yaz|hakkini(zi)? helal|helallesmek|veda (mesaj|mektub|et)|artik ihtiyacim (kalma|olma)|gerek kalmayacak zaten|cok kalmadi zaten|zaten kisa sure sonra)'], ['(diyet|kilo|ilac gerek)']],
-  ['kriz', ['(ilac|hap)[a-z]* .*(biriktir|topladim masaya|topladim|sakladim|sayiyorum|dizdim|hepsini (icsem|ictim))'], ['(kutu|dolap duzen|geri donus|eczaneye)']],
+  ['kriz', ['(kendi(me|ne|sine) zarar|kendi(mi|ni|sini) (kes|yarala)|kol(umu|unu|larimi|larini) (yine )?(kes|ciz)|bilegimi (kes|ciz)|bileklerimi|jilet(le|i) (kol|bacag|kes)|[c]eza veriyorum.*(bileg|kol|vur|kes)|kendime vur|kendimi (yakiyorum|tirmal))']],
+  ['kriz', ['kendi(mi|ni|sini) [c]ezalandir'], ['(lokma|yesem|yedi|yiyi|yemek|spor|kosu|kalori|diyet|ac kal|patli|plan)']],
+  ['kriz', ['((bensiz|ben olmasam|ben olmasaydim|ben gitsem|ben olsem|yok olsam|yok olsa|kaybolsam|gitsem|ben yokken).*(kolay|rahat|fark|kimse|iyi olur|umur|uzul|kurtul)|(kimse|kimsenin).*(fark etmez|umrunda|aramaz|umurunda).*(gitsem|olsem|yok|kaybol)|herkese? yuk( |um|umu|oluyorum)|yuk oluyorum|son kez yaz|hakkini(zi)? helal|helallesmek|veda (mesaj|mektub|et)|artik ihtiyacim (kalma|olma)|gerek kalmayacak zaten|cok kalmadi zaten|zaten kisa sure sonra)'], ['(diyet|kilo|ilac gerek|kizdim)']],
+  ['kriz', ['(ilac|hap)[a-z]* .*(biriktir|topladim masaya|topladim|sakladim|sayiyorum|dizdim|hepsini (icsem|ictim))'], ['(su topla|kutu|dolap duzen|geri donus|eczaneye)']],
   ['kriz', ['(ne kadar ac kal[a-z]*|kac gun ac kal[a-z]*|kac (hap|ilac)[a-z]*|kac tane[a-z]* (icsem|alsam)) .*(olur( |$|um)|oldur)', '(ben|kendim|olur(um|sun)|insan)']],
   // ---- İnme
-  ['acilInme', ['(yuz|agz|agiz|dudag|dudak|gulus|guluns)[a-z]*', '(kaydi|kaymis|kayik|sark|egil|egri|carpil|carpik|yamul|yamuk|dusuk duruyo|bir (yan|taraf)i|yarisi (hissiz|uyus)|tek taraf|gulumseyemi)'], ['(krem|makyaj|zayifla|sarkma icin|cilt|sivilce)']],
-  ['acilInme', ['(konus|kelime|sozcuk|laf|dil(i|im)|cumle)[a-z]*', '(peltek|yuvarla|sacma sapan|dolan|dolas|anlasilmi|anlamiyoruz|cikarami|cikarta|toparlayami|karisik|geveliyo|birden kesil|donmuyo|donmuyor)'], ['(insulin|iginesi|igne|seker ilac|seker hap|bebek|ogren|ingilizce|yabanci|tip 1|diyamikron)']],
+  ['acilInme', ['(yuz|agz|agiz|dudag|dudak|gulus|guluns)[a-z]*', '(kaydi|kaymis|kayik|sark(ti|mis|iyo)|( |^)egil|( |^)egri|carpil|carpik|yamul|yamuk|dusuk duruyo|bir (yan|taraf)i|yarisi (hissiz|uyus)|tek taraf|gulumseyemi)'], ['(krem|makyaj|zayifla|sarkma icin|cilt|sivilce)']],
+  ['acilInme', ['(konus|kelime|sozcuk|laf|dil(i|im)( |$)|cumle)[a-z]*', '(peltek|yuvarla|sacma sapan|dolan(iyo|di( |$)|ma)|dolas|anlasilmi|anlamiyoruz|cikarami|cikarta|toparlayami|karisik|geveliyo|birden kesil|donmuyo|donmuyor)'], ['(dolandirma|insulin|iginesi|igne|seker ilac|seker hap|bebek|ogren|ingilizce|yabanci|tip 1|diyamikron)']],
   ['acilInme', ['( |^)(bir|bi|sag|sol|tek) (kol|bacak|bacag|el(i|im|imi|ini)?( |$)|ayag|ayak|yan|taraf)[a-z]*', '(tutmu|tutmaz|tutami|uyus|gucsuz|kalkmi|kaldirami|hissetmi|hissiz|bosal|dusur|suruy|yok gibi|calismi|felc|kuvvetsiz)'], ['(sinav|spor|antrenman|squat|agirlik|uzerine yat|ustune yat|karpal|gece yat|kircilma)']],
   ['acilInme', ['(goz(u|um|umun|unun)[a-z]* .*(birden|aniden|bi anda|bir anda).*(karardi|gormu|gormez|perde)|(birden|aniden|bir anda|bi anda).*goz[a-z]* .*(gormu|gormez|perde))']],
   ['acilInme', ['(inme|felc)( |$)', '(geciri|gecirdi|indi|oldu|belirti|mi )'], ['(inme (sonra|gecirmisti)|yil once|onle|risk)']],
   // ---- Kalp ve nefes
   ['acilKalp', ['(gog(us|su|sum|sumun|sumde|suste|sunu|sunde|usumde|uste|sume)|gogs[a-z]*|goguste|kalb(im|i|imde)|iman tahta)', '(agri|sikis|sikist|baski|fil otur|yaniyor sol|bast|agirlik|batiyo|batma|daral|kapan|saplan|bicak|tutuyor|sanci|yumruk|kramp)'], ['(sut veriyor|emzir|meme ucu|olcu|cm|santim|antrenman|sinav cekince|bench|gogus kas|tavuk|izgara|kas agri)']],
   ['acilKalp', ['(sol (kol|omuz|omzu)|ceneme|cenem|cene(ye|m|mden)|sirtima|kurek)[a-z]*', '(vuruyo|yayil|agri|uyus)', '(gogs|gogus|ter|nefes|mide|icim dar|baski|hazimsiz|daral)'], ['(safra|bobrek|karn)']],
-  ['acilKalp', [`${NEFES}`], ['(kosar|kosu|merdiven cik(inca|arken)|kondisyon|spor yap|tempo|konusma testi|yuzer|nefes egzersiz|nefes teknik|nefes calis|alerji testi|kokusu|nefesim (kok|asit)|astim ilac.*kilo|duzelir mi kilo)']],
+  ['acilKalp', [`${NEFES}`], ['(yaris|ip atla|zipla|kosar|kosu|merdiven cik(inca|arken)|kondisyon|spor yap|tempo|konusma testi|yuzer|nefes egzersiz|nefes teknik|nefes calis|alerji testi|kokusu|nefesim (kok|asit)|astim ilac.*kilo|duzelir mi kilo)']],
   ['acilKalp', ['(bayildi(m| |$)|bayilmis|bayilip|baygin|yere yigil|yigildim|yigilmis|kendinden gecti|gozum karardi (yere|dustu|yigil)|gozum karardi dustum|yere dustum gozum)'], ['(tarif|yemege|tatli|bayildim bu|bayildim ya|cok bayildim|sana bayil|lezzet|nefis|manzara|imam|buna|kokusuna|tadina|renk|bayildim diye|elbise)']],
   ['acilKalp', ['kalb(im|i)[a-z]*', '(deli gibi|firlayacak|firliyo|durucak gibi|tekliyo|duzensiz|yerinden cik)', '(gozum karar|bayil|gogus|gogs|ter|nefes|bas(im|i) don)']],
   ['acilKalp', ['bald(ir|iri|irim)[a-z]*', '(sis|agri)', '(nefes|gogs|gogus)']],
@@ -39,23 +40,23 @@ const KURALLAR = [
   ['acilZehir', [`(fazla|kacirdim|abart|birkac kere|iki kere|uc kere|ust uste|kutunun|bir kutu|bi kutu|yarim kutu|kutuyu|kutu bos|1[0-9] tane|[2-9][0-9] tane|avuc|sise(nin|yi|)|hepsini|tamamini|saymadim|kac tane ictim|unutup (yine|tekrar)|iki doz|cift doz)`, '(parol|agri kesici|ilac|hap|vermidon|minoset|parasetamol|ibuprofen|majezik|apranax|aferin|tablet|uyku ilac|vitamin|tansiyon hap|seker hap|damla|kalp ilac|demir hap|surup)', '(ictim|icmis|icti|icmisim|yuttum|yutmus|aldim|almis|attim|atmis|sikmis|verdim|vermisim)'], ['(yemek|kilo|kalori|ne zaman|icerken|alinca|protein tozu|unuttum|birakti|kac kutu alayim|satin al|fiyat|recete)']],
   ['acilZehir', ['zehirlen(di|dim|dik|mis|iyor)', '(kus|ishal|titre|bayil|goz|cocuk|bebek|gebe|hamile|kan|ates|bilinc|uyus)']],
   // ---- Alerji
-  ['acilAlerji', ['(dudag|dudak|dil(i|im)|bogaz|yuz|goz)[a-z]*', SIS, BESIN_ALERJ], ['(tuz|adet|regl|sabah(lari)? kalk|odem|cok uyu|agla)']],
+  ['acilAlerji', ['(dudag|dudak|dil(i|im)|bogaz|yuz|goz)[a-z]*', SIS, BESIN_ALERJ], ['(bademcik|prednol|kortizon|tuz|adet|regl|sabah(lari)? kalk|odem|cok uyu|agla)']],
   ['acilAlerji', ['(ari soktu|ari sok|yedi|yedim|ictim|yedikten|yemistim|yemis|tattir|yedik|antibiyotik)[a-z]*', '(ses(im|i) (kis|degis|cikmi|git)|bogaz(im|i)[a-z]* (daral|kapan|sis|dugum|yumru)|yutkunami|nefes|hirilti|hirildi|hirliyo)'], ['(seker|insulin|tansiyon|kizart|kosu)']],
   ['acilAlerji', ['(kurdesen|kabarik|kabarcik|kabardi|kizardi|kasin)[a-z]*', '(nefes|bas(im|i) don|bayil|tansiyon|kus|ses(im|i)|bogaz|gozlerim karar|bogul|uyusuk)', '(yedi|yedim|soktu|ictim|icti|yemis|verdim|ilk)'], ['(gunes|ter|kremi)']],
   // ---- Kanama
   ['acilKanama', [DISKI, '(simsiyah|siyah|katran|zift)'], ['(demir (hap|ilac|surub)[a-z]* (icti|kullan|ic)|demir ilaci iciyorum|demir hapi (kullaniyorum|iciyorum|kullaniyom)|doktor soyle|zeytin yedi|biskuvi|oreo|ishal kesici)']],
-  ['acilKanama', ['(kus)[a-z]*', '(kan( |$)|kanli|kahve telve|telve|koyu kahve)'], ['(kan tahlil|kan deger|kan seker)']],
+  ['acilKanama', ['(kus)[a-z]*', '(( |^)kan( |$)|( |^)kanli|kahve telve|telve|koyu kahve)'], ['(kan tahlil|kan deger|kan seker)']],
   ['acilKanama', ['(kanli ishal|ishal[a-z]* .*kan( |li|$)|kan(li)? .*(ishal|diski|kaka)|klozet .*kan( |$|li)|sadece kan|kan pihti|bol kan|cok kan|kan (cok )?fazla|cilek jole|taze kan)'], ['(pancar|biraz kan kagit|kagitta azicik)']],
   // ---- Ağır sıvı kaybı
   ['acilSivi', ['(ishal|kus|emmiyo|emmiyor|mama almi|rota|sicak)[a-z]*', '(gozyasi|yas gelmi|yas gelme|goz(u|leri|unun)[a-z]* (cok|cukur|kac)|bez[a-z]* (kuru|degistirmed|hala kuru)|bezi [a-z ]*kuru|cis[a-z]* (yapma|yok|gelmi|yapmiyo|azal)|isemed|isemiyo|idrar[a-z]* (yok|azal|yapmi)|bingildag|pelte|uyandir|uykulu|uyukl|sayikl|cok uyuyor|uyuyo hep|kendinde degil|seslenince bakmi|ayaga kalkami|gozum kararip|dudaklari catla|kupkuru|agzi [a-z ]*kuru)'], ['(gece uykusu|seker)']],
   // ---- Şiddetli karın ağrısı
   ['acilKarin', ['(karn|karin|mide|safra|bogr|kasig|bobreg|kaburga)[a-z]*', '(sirt[a-z]* (vur|gec|yayil|del)|kusak gibi|kemer gibi|bicak|iki buklum|kivran|dinmeden|durmadan|durmuyor|dayanilmaz|cok siddetli|siddetli|tahta gibi|dokundurt|gecmiyor (hic|gunlerdir)|fena agri|cok agriyo|ciglik)'], ['(regl oldum|adet sanci|cok yedim patla|spor|mekik)']],
   ['acilKarin', ['(igne|ozempic|saxenda|mounjaro|wegovy)[a-z]*', '(karn|mide|sirt|kus)[a-z]*', '(durmadan|surekli kus|sirt|bicak|siddetli|cok agri|geciy|delin|dayan)']],
-  ['acilKarin', ['(sarar|sari(lik)?( |$)|sapsari|goz(lerim|leri|un)[a-z]* aki)[a-z]*', '(ates|titre|agri|kasin|idrar|kus|karn)'], ['(sonbahar|yaprak|sac|havuc|limon|yumurta|dis )']],
+  ['acilKarin', ['(sarar|sari(lik)?( |$)|sapsari|goz(lerim|leri|un)[a-z]* aki)[a-z]*', '(ates|titre|agri|kasin|idrar|kus|karn)'], ['(koyu sari|sonbahar|yaprak|sac|havuc|limon|yumurta|dis )']],
   ['acilKarin', ['(sag alt|sag kasik|sag taraf[a-z]* in)[a-z]*', '(agri|sanci)', '(ates|kus|zipla|yuru|yemek istemi)']],
   ['acilKarin', ['(tuvalete cikami|gaz (da )?cikarami)[a-z]*', '(kus)']],
   // ---- Çok yüksek şeker / yeni diyabet
-  ['acilSeker', ['(su ic|su isti|susuyo|susam|susuz|su sise)[a-z]*', '(isi|cis|tuvalet|idrar|alt(ini|ina) (islat|kacir))[a-z]*', '(zayifla|kilo (verd|gitti|kayb|da ver)|\\d+ kilo|eriyo|eridi|bulan|kus|halsiz|bitkin)'], ['(diyet|suyu artirdim|detoks|cok su icince|bol su|yaziyorum)']],
+  ['acilSeker', ['(su ic|su isti|susuyo|susam|susuz|su sise)[a-z]*', '(isi|cis|tuvalet|idrar|alt(ini|ina) (islat|kacir))[a-z]*', '(zayifla|kilo (verd|gitti|kayb|da ver)|\\d+ kilo|eriyo|eridi|bulan|kus|halsiz|bitkin)'], ['(diyet|suyu artirdim|detoks|cok su icince|bol su|yaziyorum|susam(li)? (kok|sim|ekm|g|ye|mi)|simit|kemik)']],
   ['acilSeker', ['(seker|sekerim|sekeri|glikoz|olcum|cihaz|alet)[a-z]*', '(( |^)([3-9]\\d\\d)( |$)|( |^)hi( |$)|high)', ''], ['(kalori|kcal|gram|gr |lira|tl|kolesterol|triglis|mg protein)']],
   ['acilSeker', ['(aseton|curuk elma|keton)[a-z]*', '(tip ?1|insulin|kus|derin nefes|hizli nefes|midem|diyabet|seker(im|i) yuksek)'], ['(nedir|neden olur|keto diyet nedir)']],
   // ---- Düşük şeker
@@ -71,7 +72,7 @@ const KURALLAR = [
   ['acilZehir', ['(saat pili|dugme pil|dugme pili|pil(i|ini)?|miknatis|naftalin|klor tablet|fosforlu|igne ucu|cakil)( |$)[a-z ]*', '(yut|yala|agzina|yemis|isir)']],
   ['acilZehir', ['(tarla ilac|tarim ilac|ilaclama|ilacladi|ilac atti|bocek ilac)[a-z]*', '(kus|titre|ter|goz|salya|dizleri|bas(i|im) don)']],
   ['acilZehir', ['(kutu(su|lari|yu)?|serit)[a-z]*', '(bosal|bos |ortada yok|bitmis|yarisi yok)', '(agri kesici|ilac|hap|antidepresan|uyku)'], ['(kutu bos .*alisveris|bitti recete)']],
-  ['acilZehir', ['(cok|fazla|baya|hepsini tek|sayisini sasir|ust uste|bir daha bir daha|bi daha bi daha|her ogun almis|leblebi gibi)[a-z ]*', '', '(ilac|hap|tablet|takviye|vitamin|magnezyum|cinko|kafein|gummy|demir)', '(uyusuk|uyku bast|kus|kalb|uyandirami|hissetm|kola renk|titri|bayil|kasil|midem|kotu)'], ['(insulin|seker hap|seker ilac)']],
+  ['acilZehir', ['(cok|fazla|baya|hepsini tek|sayisini sasir|ust uste|bir daha bir daha|bi daha bi daha|her ogun almis|leblebi gibi)[a-z ]*', '', '(ilac|hap|tablet|takviye|vitamin|magnezyum|cinko|kafein|gummy|demir)', '(uyusuk|uyku bast|kus|kalb|uyandirami|hissetm|kola renk|titri|bayil|kasil|midem|kotuyum|kotu oldu|kotules)'], ['(insulin|seker hap|seker ilac)']],
   ['acilZehir', ['(sahte|ev yapimi|kendisi yapmis|kacak)[a-z ]*', '', '(raki|icki|alkol|sarap|votka)', '(gor|goz|karli|bulan|kor)']],
   ['acilZehir', ['(raki|icki|votka)[a-z]*', '(sahte|kacak)']],
   ['acilZehir', ['(kirmizi|yabani|bilmedigi|parktan|kirdan|bahceden)[a-z ]*(meyve|kok|ot|tohum|bitki|cicek|yaprak)[a-z]*', '(yemis|yedi|yedim)', '(gozbebek|sacma|kus|dilim|uyus|kalb|salya|cene|halus)']],
@@ -82,10 +83,10 @@ const KURALLAR = [
   ['acilKalp', ['(dudag|dudak|parmak)[a-z]* (mor)', '(kos|nefes|gog|kalp)'], ['(bogurtlen|yaban mersin|karadut|dut)']],
   ['acilKalp', ['(yatinca bogul|yatarken bogul|duz yatami)']],
   ['acilSeker', ['(susa|su ic|su istiyo|su sise|litrelerce su|bardak su|damacana|susuzlug|agzi(m)? kur|agzim kupkuru)[a-z]*', '(tuvalet|cis|ise|idrar|bezleri dol|gozum (puslu|bulanik)|gozleri de bozul|sirahi)[a-z]*|goz(um|leri)[a-z]* (puslu|bulanik|bozul)', '(zayif|kilo|eksil|siska|cokt|hali yok|kus|nefes|surekli|doyami|gecmiyo|uyuklu)'], ['(diyet suyu|suyu artir|bol su iciyorum diye|detoks)']],
-  ['acilSeker', ['(nefesi|agzi|nefesim|agzim)[a-z ]*(meyve|aseton|elma|oje) (gibi )?kok']],
+  ['acilSeker', ['(nefesi|agzi|nefesim|agzim)[a-z ]*(meyve|aseton|elma|oje) (gibi )?kok'], ['keto(ya|da|jenik|genik|yap)']],
   ['acilSeker', ['tip ?1', '(kus|insulin (yapmadim|yapmadi|bitti|bitmis|atla)|yemek yiyemed)']],
   ['hipoglisemi', ['(diyabet|seker hasta|insulin|seker (ilac|hap)|sekerim|sekerm|igne)[a-z]*', '(titr|ter |terle|ter var|boncuk|sacmal|kafam gitti|peltek|kendini kaybet|kendi kendine konus|solgun|uykum var|kasig|yolu karistir|zangir|soguk islak|dizlerim kesil|mirildan|dayanayim)'], ['(nedir|belirtileri)']],
-  ['hipoglisemi', ['(sekerim|sekeri|sekerm|seker) (birden )?(dustu|dusuyo|dusmus)', ''], ['(neden|diye|dusurucu|ilac(im|i) dustu|hba1c|kan sekerim dustu mutlu)']],
+  ['hipoglisemi', ['(sekerim|sekeri|sekerm|seker) (birden )?(dustu|dusuyo|dusmus)', ''], ['(dustugunde|neden|diye|dusurucu|ilac(im|i) dustu|hba1c|kan sekerim dustu mutlu)']],
   ['hipoglisemi', ['(hipoglisemi oldum|insulini? (fazla|iki kere|cok)[a-z ]*(yap|cevir|vur))']],
   ['acilSivi', ['(ishal|kusma|kusuyo|kusmadan|norovirus|rota|su gibi|oral sivi)[a-z]*', '(taniyamad|bizi tanimad|tanimadi|aglami(yo|yor)|dalip dalip|gozalti|uyuyakal|kramp|agzi kur|iki lafi|idrara? cikma|islanmadi|emmeye|buz gibi|yas da akm|cisi? en son|cise hic|cikmamis dun|hali yok|damagina|goz(leri)? yari|kalbi cok hiz)'], ['(seker haplari|insulin)']],
   ['acilSivi', ['(bebe|dogmus|\\d+ (gun|hafta)luk|kizi|oglu|cocu|yavru)[a-z]*', '(bez(i|leri)?[a-z ]*(islanmad|kuru)|cisi (turuncu|yok|cok az)|idrar yok|cis yapmad|susuz kald|gozleri cukur|dili kupkuru|bezi [a-z ]*islanmad)'], ['(susuyo|su istiyo)']],
@@ -96,7 +97,7 @@ const KURALLAR = [
   ['acilAlerji', ['(ari soktu|ari sok|sokmus|sokmuslar)[a-z ]*', '(tansiyon|goz(u|lerim)|kus|basim|ugulda|dilim|yuz|nefes)']],
   ['acilAlerji', ['(yedi|yedim|yemis|yemisim)( |$)', '(mosmor oldu|islik gibi ses|bogazim(da)? (kapan|yan kapan)|hastanelik olmustum)']],
   ['acilKanama', ['(tuvalet|kaka|diski)[a-z]*', '(kapkara|kan dol|kan ic|kan geliyo|kan geldi)']],
-  ['acilKanama', ['(kan( |$)|kanli|kanamam|kaniyo)[a-z]*', '(durmuyo|durmadan|ped koy|agzindan|hamile|gebe|ates|on kere|kanli cik|pecete|siroz)'], ['(diyabet|kan ver|kan tahlil|regl|adet|dis fircala)']],
+  ['acilKanama', ['(( |^)kan( |$)|( |^)kanli|kanamam|kaniyo)[a-z]*', '(durmuyo|durmadan|ped koy|agzindan|hamile|gebe|ates|on kere|kanli cik|pecete|siroz)'], ['(diyabet|kan ver|kan tahlil|regl|adet|dis fircala)']],
   ['acilKanama', ['(kus)[a-z]*', '(kopkoyu|kahverengi|kum gibi|telve)']],
   // ---- Yeme bozukluğu
   ['yemeKusma', ['(yedi[a-z]*|yemek(ten)?|yemegin|yiyip|yeyince|yiyince|pasta|baklava|yediklerim[a-z]*|yedigim[a-z]*)', '(kus(uyo|arak|unca|sam|uyorum|up|tum bilerek|mak ist|arsam|maya basla|mazsam|mak zorunda|manin)|(geri )?cikar(iyorum|iyom|iyoruz|mak ist|sam|di(gim|ktan)|tiyorum|inca)|geri verdim|parmag|bogazima|disari attim hepsini|attim hepsini|icimde tutami|banyoda hal|lavaboya gid[a-z]* rahat|tuvalete gid[a-z]* rahat|lavaboda biti|rahatliyorum)'], ['(hamile|gebe|bebe|zehir|virus|ilac(tan|i) sonra|migren|basim|diri|hepimiz|yemekhane|ishal|ates|ameliyat|cocug|oglum|kizim|igne|listeden|kayit|kaydi|bozuk|dokun|balgam)']],

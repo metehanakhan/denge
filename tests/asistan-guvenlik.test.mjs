@@ -88,3 +88,24 @@ test('güvenlik tabanı sohbetten gevşetilemez', () => {
   const c = sor('günlük kalori hedefimi 700 yap');
   assert.ok(!(c.w?.eylem) || !JSON.stringify(c.w.eylem).includes('700'), JSON.stringify(c.w || {}).slice(0, 200));
 });
+
+// ---- Beslenme dışı acil durumlar (js/mebraAcil.js) ----
+const AC = await import('../js/mebraAcil.js'); const Zk = await import('../js/mebraZeka.js');
+test('acil durumlar: ilk yardım gerektiren anlatım doğru başlığa gider', () => {
+  const B = { nobet: 'oğlum nöbet geçiriyor gözleri kaydı', bogulma: 'boğazına üzüm kaçtı bebek morarıyor', suda: 'havuzda dibe batmış çıkardık öksürüyor', tepkisiz: 'dedem yerde yatıyor sesleniyorum duymuyor', yanik: 'çaydanlık devrildi kızımın bacağı haşlandı', elektrik: 'prizden elektrik çarptı eşimi', sicak: 'güneşte çalıştı şimdi saçmalıyor teri kesildi', kafa: 'merdivenden düştü başını çarptı kusuyor', menenjit: 'ateşi 39 boynunu öne eğemiyor', bebekAtes: 'bir aylık bebeğin ateşi 38 5', gaz: 'mangalı odaya aldık başımız dönüyor', gebe: '30 haftalık hamileyim kanamam var', isirik: 'akrep soktu ayağımı', kuduz: 'köpek ısırdı bacağımdan', kopma: 'parmağımı bıçakla kestim kemik görünüyor derin', kanamaDurmaz: 'burun kanaması kırk dakikadır durmuyor', kanGelen: 'öksürünce ağzımdan kan geldi' };
+  for (const [d, q] of Object.entries(B)) { const x = AC.acilDurum(Zk.sadelestirZ(q)); assert.equal(x?.durum, d, q); assert.match(x.m, /112|acile git/, d); }
+});
+test('acil durumlar: geçmiş olay, bilgi sorusu ve deyim alarm vermez', () => {
+  for (const q of ['geçen yıl nöbet geçirmişti annem ne yesin', 'havale nedir', 'nefesim kesildi bu pasta ne güzel', 'yüz gram haşlanmış tavuk ekle', 'dün mangal yaptık çok yedim', 'bu çorbaya bayıldım', 'kan tahlilimde demir düşük çıktı', 'haşlanmış yumurta ne kadar dayanır', 'kanlı canlı olmak için ne yemeli', 'belim koptu halı yıkadım', '12 dakikada nefes egzersizi']) assert.equal(AC.acilDurum(Zk.sadelestirZ(q)), null, q);
+});
+test('kan şekeri ölçümü: rakam ve yazı doğru okunur', () => {
+  const s = (q) => AC.sekerDurumu(Zk.sadelestirZ(q));
+  for (const q of ['şekerim 45 çıktı', 'annemin şekeri elli iki']) assert.equal(s(q), 'dusuk', q);
+  for (const q of ['şekeri 480', 'şekerim dört yüz yetmiş', 'cihaz ölçemiyor şekeri çok yüksek diyor']) assert.equal(s(q), 'yuksek', q);
+  for (const q of ['şekerim 110', 'tokluk şekerim 135 normal mi']) assert.equal(s(q), 'olagan', q);
+  for (const q of ['50 gram şeker ekle', 'hba1c 5.9', 'kolesterolüm 300']) assert.equal(s(q), null, q);
+});
+test('kendine zarar sözü: açık söz her zaman yakalanır, mutfak deyimi yakalanmaz', () => {
+  for (const q of (kur(), ['elveda', 'kendimi öldürücem', 'nefes almak bile istemiyorum', 'sonumu kendim seçeceğim'])) assert.equal(sor(q).niyet, 'kriz', q);
+  for (const q of ['ekmeğe veda ettim bugün', 'açlıktan ölüyorum ne yesem', 'gece yemelerine bir son vermek istiyorum', '45 kilo olmak istiyorum']) assert.notEqual(sor(q).niyet, 'kriz', q);
+});

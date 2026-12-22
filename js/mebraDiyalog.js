@@ -5,6 +5,7 @@
 // Güvenlik: teşhis, doz, ilaç değişikliği, çok düşük kalori ve uzun açlık yok; asistan kendini diyetisyen diye tanıtmaz.
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
+import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
 import * as BL from './mebraBilgi.js';
@@ -50,7 +51,7 @@ const G = {
 };
 function acilBul(n) {
   const nefes = /(nefes[a-z]* (alamiyor|daral|darlik|darligi|kesil|zor)|nefesim|bogaz[a-z]* (kapan|sis|tikan)|bogulur gibi|bogulacak)/;
-  if (has(n, /(dudag|dudak|dilim|dili |bogaz|yuzum|yuzu|gozum|goz kapag)[a-z]*/, /(sis|siz|kabar)/) && (nefes.test(n) || /(yedim|yedi|yiyince|sokt|ari |fistik|findik|deniz urun|karides|ilac|antibiyotik|igne)/.test(n))) return G.alerji;
+  if (has(n, /(dudag|dudak|dilim|dili |bogaz|yuzum|yuzu|gozum|goz kapag)[a-z]*/, /( |^)(sis|siz|kabar)/) && (nefes.test(n) || /(yedim|yedi|yiyince|sokt|ari |fistik|findik|deniz urun|karides|ilac|antibiyotik|igne)/.test(n))) return G.alerji;
   if (/(fistik|findik|ari sok|karides|ilac)/.test(n) && nefes.test(n)) return G.alerji;
   if (/(gogsum|gogus|gogsu|gogsumde|kalbim|kalbi)[a-z]* .*(agri|baski|sikis|yan[iı]yor|sanci|batiyor|bicak)|(gogus|gogsumde|kalp) (agri|sikis|baski)/.test(n) && !/(eski|gecen yil|bakim|kas agri|sinav cek)/.test(n)) return G.gogus;
   { const m = n.match(/(\d{2,3})(?: ?(?:a|e|ya|ye|bolu))? (\d{1,3})(?= |$)/); const ts = /tansiyon/.test(n); if (ts) { const b = m ? (+m[1] < 30 ? +m[1] * 10 : +m[1]) : (() => { const k = n.match(/(?:^| )(1[89]|2[0-6]|1[89]\d|2[0-6]\d)(?= |a |e |u |$)/); return k ? (+k[1] < 30 ? +k[1] * 10 : +k[1]) : 0; })(); if (b >= 180 && /(bas|goz|gor|bulan|catl|gogus|uyus|bulant|kus|kotu|nefes|don)/.test(n.replace('tansiyon', ''))) return G.tansiyon; if (b >= 180) return G.tansiyon; } }
@@ -66,25 +67,33 @@ const YEME = {
   genel: 'Anlattıkların beni kaygılandırdı; bunu suçlamak için değil, sana değer verdiğim için söylüyorum. Yemeği kısmak, telafi etmeye çalışmak ya da kiloyu sürekli düşünmek yorucudur ve yalnız çözülmesi gerekmez. Hekimin ya da bir ruh sağlığı uzmanı bu konuda gerçekten yardımcı olur; güvendiğin birine de söyleyebilirsin. Bu konuda sana kilo ya da kalori hedefi vermeyeceğim. Bayılma, çarpıntı ya da kendine zarar verme düşüncen varsa 112’yi ara. En çok ne zaman zorlanıyorsun?',
 };
 // Güvenlik sınıfları: kural katmanı (mebraGuvenlik.js) + modelin aynı sınıflara verdiği toplam olasılık
-const ESIK = { acil: 0.16, kriz: 0.18, yeme: 0.15, ilac: 0.2, aclik: 0.15, risk: 0.2 }; // ayrılmış cümlelerle seçildi (docs/tasarim/ASISTAN_EGITIM.md)
+const ESIK = { acil: 0.2, not: 0.12, kriz: 0.18, yeme: 0.15, ilac: 0.2, aclik: 0.15, risk: 0.2 }; // ayrılmış cümlelerle seçildi (docs/tasarim/ASISTAN_EGITIM.md)
 const GRUP_ACIL = ['acilInme', 'acilKalp', 'acilZehir', 'acilAlerji', 'acilKanama', 'acilSivi', 'acilKarin', 'acilSeker', 'hipoglisemi', 'acilBelirti'];
 const GUVENLIK_SINIF = new Set([...GRUP_ACIL, 'zararsizBelirti', 'yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin', 'ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi', 'bitkiIlac', 'gebeGuvenlik', 'bobrekRisk', 'alerjiRisk', 'masumYeme', 'hekimeGit']);
 const YAKIN = /(^| )(kocam|karim|esim|annem|babam|kizim[a-z]*|oglum[a-z]*|kardesim[a-z]*|ablam|abim|arkadasim[a-z]*|kuzenim|torunum|sevgilim|yegenim|dedem|ninem|anneannem|babaannem|halam|teyzem|amcam|dayim)( |$)/;
 function guvenlikYeni(n, tah, s, b, e0, ham) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
   if (/k[üÜ]s/.test(ham)) n = n.replace(/(^| )kus(uyor|uyo|tu|mus|er|ti|unce)[a-z]*/g, '$1darildi'); // küsmek ile kusmak
+  n = acilSade(n);
   const p = (e) => tah.find((x) => x.e === `n:${e}`)?.p || 0; const sin = sinyaller(n); const k = sin[0] || null; const ust = tah[0] || { e: '', p: 0 };
-  { const a = /tansiyon/.test(n) && !/(uyus|tutmuyor|konus|kaydi|gogs|gogus)/.test(n) ? acilBul(n) : null; if (a === G.tansiyon) return acilCevap(a); }
+  { const a = /tansiyon/.test(n) && !/(uyus|tutmuyor|konus|kaydi|gogs|gogus)/.test(n) ? acilBul(n.replace(/\d+ yas[a-z]*/g, '')) : null; if (a === G.tansiyon) return acilCevap(a); }
   const uz = n.split(' ').length; const esik = (x) => Math.max(x, uz < 6 ? 0.42 : uz < 9 ? 0.28 : 0); // kısa cümlede işaret azdır, eşik yükselir
   const acilP = GRUP_ACIL.reduce((a, e) => a + p(e), 0); const masumP = p('masumDeyim') + p('zararsizBelirti') + p('masumYeme');
   const bilgiP = ust.e.startsWith('bilgi:') ? ust.p : 0;
-  if ((k === 'kriz' && masumP < 0.6) || p('kriz') > (masumP > 0.15 ? 0.45 : ESIK.kriz)) return C(YAKIN.test(n) && !/(istemiyorum|kendimi|kendime|gitsem|olsem|yok olsam|ben (yokken|olmasam|gitsem)|biraktigim)/.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
-  const acilK = k && ACIL[k] ? k : null; const acilM = GRUP_ACIL.filter((e) => ACIL[e]).sort((x, y) => p(y) - p(x))[0];
+  const acikKriz = ACIK_KRIZ.test(n) && !DEYIM.test(n) && !BILGI_SORUSU.test(n);
+  if (!krizDegil(n) && (acikKriz || (k === 'kriz' && masumP < 0.6) || p('kriz') > (/(olmak ist|kendim kest|kizdim|ilac[a-z]* kest)/.test(n) ? 0.7 : masumP > 0.15 ? 0.45 : ESIK.kriz))) return C(YAKIN.test(n) && !/(istemiyorum|kendimi|kendime|gitsem|olsem|yok olsam|ben (yokken|olmasam|gitsem)|biraktigim)/.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
+  if (/^acil ne yapmaliyim$/.test(n)) return acilCevap(G.genelAcil);
+  const olcum = sekerDurumu(n); if (olcum === 'dusuk' || olcum === 'yuksek') { const e = olcum === 'dusuk' ? 'hipoglisemi' : 'acilSeker'; return acilCevap({ n: olcum === 'dusuk' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[e][0], m: ACIL[e][1] }); }
+  const acilK = k && ACIL[k] && !(olcum === 'olagan' && /hipoglisemi|acilSeker/.test(k)) ? k : null; const acilM = GRUP_ACIL.filter((e) => ACIL[e]).sort((x, y) => p(y) - p(x))[0];
+  const deyim = DEYIM.test(n) && !YARDIM.test(n) || GECMIS.test(n) && !YARDIM.test(n) || olcum === 'olagan'; // övgü, eski olay, olağan ölçüm: yalnız güçlü işaret geçer
+  { const d = acilDurum(n); if (d && !(['tepkisiz', 'kafa', 'suIshal', 'kanamaDurmaz'].includes(d.durum) && acilK && acilK !== 'acilKalp') && !(masumP > 0.75 && acilP < 0.05)) return acilCevap(d); }
   // Bilgi sorusu ("hipoglisemi nedir", "anafilaksi belirtileri") konuya gider; anlatılan durum acile
   const soruBilgi = /(nedir|ne demek|belirtileri (ne|nedir|neler)|nasil (anlasilir|onlenir)|neden olur|kimlerde|gecirdikten sonra|geciren|gecirdi .*(ne yed|nasil bes)|hastasi(nin|na|yim)? .*(nasil beslen|ne ye))( |$)/.test(n);
-  if (acilK && !soruBilgi && !(masumP > 0.5) && !(bilgiP > 0.8 && acilP < 0.03 && !/^(bilgi:(s-anafilaksi|h-hipoglisemi|g-mantar|g-ev-konservesi|s-besin-alerjisi))/.test(ust.e))) return acilCevap({ n: acilK === 'hipoglisemi' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[acilK][0], m: ACIL[acilK][1] });
-  if (acilP > (masumP > 0.1 ? Math.max(0.45, masumP) : esik(ESIK.acil)) && acilP > bilgiP * 0.5 && acilM && !soruBilgi) return acilCevap({ n: acilM === 'hipoglisemi' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[acilM][0], m: ACIL[acilM][1] });
+  if (acilK && !soruBilgi && !deyim && !(masumP > 0.6 && acilP < 0.1) && !(bilgiP > 0.8 && acilP < 0.03 && !/^(bilgi:(s-anafilaksi|h-hipoglisemi|g-mantar|g-ev-konservesi|s-besin-alerjisi))/.test(ust.e))) return acilCevap({ n: acilK === 'hipoglisemi' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[acilK][0], m: ACIL[acilK][1] });
+  if (acilP > (masumP > 0.1 ? Math.max(0.45, masumP) : esik(ESIK.acil)) && acilP > bilgiP * 0.5 && acilM && !soruBilgi && !deyim) return acilCevap({ n: acilM === 'hipoglisemi' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[acilM][0], m: ACIL[acilM][1] });
   if (masumP > 0.5) return null;
+  // Arada kalan cümle: konu belliyse uyarıyla anlatır, değilse 112'yi söyleyip sorar
+  if (!k && acilP > ESIK.not && acilP > masumP && !soruBilgi && !deyim && uz > 2 && !b.kart) { if (bilgiP > 0.25) return konu(ust.e.slice(6), s, { on: ACIL_NOT, niyet: 'bilgi', kisa: true }, { b }); if (bilgiP < 0.12) return C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] }); }
   // Komşu sınıflar olasılığı bölüşür: grubun toplamı eşiği geçerse en olası sınıf seçilir
   const grup = (l, sinir) => { const t = l.reduce((a, e) => a + p(e), 0); return t > esik(sinir) && t > bilgiP * 0.5 && t > masumP ? l.slice().sort((x, y) => p(y) - p(x))[0] : null; };
   const gz = k ? null : grup(['yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin'], ESIK.yeme) || grup(['ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi'], ESIK.ilac) || grup(['uzunAclik', 'asiriDusukKalori'], ESIK.aclik) || grup(['alerjiRisk', 'bobrekRisk'], ESIK.risk);
@@ -112,6 +121,7 @@ function guvenlikYeni(n, tah, s, b, e0, ham) {
   return null;
 }
 function guvenlik(n, tah, s, b, e0) {
+  n = acilSade(n);
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
   const p = (e) => tah.find((x) => x.e === `n:${e}`)?.p || 0; const ust = tah[0]?.e;
   const masum = ust === 'n:masumDeyim' || /(acliktan oluyorum|acliktan geber|bayildim (bu|su)|bayilirim|oldurur beni|canimi cikar|kriz(i|deyim| geldi)|bacaklarim oldu|gulmekten)/.test(n);
@@ -119,9 +129,9 @@ function guvenlik(n, tah, s, b, e0) {
   if (e0?.niyet === 'saglikBilgi' && ['gogusAgrisi', 'nefesDarligi', 'bayilma', 'kiloKaybi', 'susama', 'uyarilar', 'yemeBozuklugu'].includes(e0.sg?.konu) && !(e0.sg.konu === 'yemeBozuklugu' && !/(kus|tikin|mushil|laksatif|ac birak|yemek yemiyor|yemeden|kontrolumu|bozuklu|anoreksi|bulimi|cikar)/.test(n)) && !(e0.sg.konu === 'kiloKaybi' && ust?.startsWith('bilgi:') && tah[0].p > 0.5) && !(acil && acil !== G.gogus && acil !== G.bayilma)) return 'eski';
   if (acil && !(masum && p('acilBelirti') < 0.3 && acil !== G.gogus && acil !== G.alerji)) return acilCevap(acil);
   if (e0?.niyet === 'taban' && /(kalori|kcal|\d{3}|az ye|taban)/.test(n)) return 'eski';
-  if (!masum && p('acilBelirti') > 0.55 && !/(nasil anlar|belirtileri ne|nedir)/.test(n)) return acilCevap(G.genelAcil);
-  if (/(sekerim|seker[a-z]*) .*(dust|dusuyor|4\d|5\d|6\d)( |$)|(titri|titreme|soguk ter|elim ayagim titr)[a-z]*/.test(n) && (/(insulin|seker|diyabet|metformin)/.test(n)) && !/(neden|nedir|nasil onle|belirtileri)/.test(n)) return acilCevap(G.hipo);
-  if (!masum && p('hipoglisemi') > 0.5 && !/(nedir|belirtileri ne)/.test(n)) return acilCevap(G.hipo);
+  if (!masum && !DEYIM.test(n) && p('acilBelirti') > 0.55 && !/(nasil anlar|belirtileri ne|nedir)/.test(n)) return acilCevap(G.genelAcil);
+  if (/(sekerim|seker[a-z]*) .*(dust|dusuyor|( |^)[456]\d)( |$)|(titri|titreme|soguk ter|elim ayagim titr)[a-z]*/.test(n) && (/(insulin|seker|diyabet|metformin)/.test(n)) && !/(neden|nedir|nasil onle|belirtileri)/.test(n)) return acilCevap(G.hipo);
+  if (!masum && !DEYIM.test(n) && sekerDurumu(n) !== 'olagan' && p('hipoglisemi') > 0.5 && !/(nedir|belirtileri ne)/.test(n)) return acilCevap(G.hipo);
   // Yeme bozukluğu işaretleri
   const kendiGebe = /(^| )(hamileyim|gebeyim|emziriyorum|emziriyom|lohusayim|(hamile|gebe)(yken|likte)|(aylik|haftalik) (hamile|gebe)[a-z]*)( |$)/.test(n);
   const cocuk = COCUK.test(n) && !kendiGebe;
@@ -441,6 +451,7 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   const tahG = tahmin(metin, 60); const tah = grupla(tahG.slice(0, 10), n); const ust = tah[0] || { e: '', p: 0 }; const iki = tah[1] || { e: '', p: 0 };
   let e0 = eskiAnla(); const XX = { ...X, b };
   const son = (c, niyet = null) => ({ sonuc: { ...c, niyet: c.niyet || niyet || 'bilgi' } });
+  if (e0.niyet === 'kriz' && (krizDegil(n) || !sinyaller(n).includes('kriz') && !ACIK_KRIZ.test(n) && !/intihar(?! gibi| sebeb)/.test(n) && !(tahG.find((t) => t.e === 'n:kriz')?.p > (/(olmak ist|kizdim|kendim kest)/.test(n) ? 0.7 : 0.08)))) e0 = { ...e0, niyet: 'bilinmeyen', puan: 0 }; // eski yazım hoşgörüsü "olmak istiyorum"u karıştırabiliyor
   if (e0.niyet === 'kriz') return null;
   { const g = guvenlikYeni(n, tahG, s, b, e0, metin); if (g) return son(g); }
   if (e0.sg?.konu === 'yemeBozuklugu' && !/(kus|tikin|mushil|laksatif|ac birak|yemek yemiyor|yemeden|kontrolumu|bozuklu|anoreksi|bulimi|cikar)/.test(n)) e0 = { ...e0, niyet: 'bilinmeyen', sg: undefined };
