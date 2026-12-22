@@ -33,7 +33,7 @@ export function doluAlan(im) {
     for (let y = 0; y < BOY; y++) for (let x = 0; x < BOY; x++) if (dolu(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 >= 0) { const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2; let r = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (dolu(x, y)) r = Math.max(r, Math.hypot(x + 0.5 - cx, y + 0.5 - cy)); s = { x: cx / BOY - 0.5, y: cy / BOY - 0.5, r: (r + 0.5) / BOY, en: (x1 - x0 + 1) / BOY, boy: (y1 - y0 + 1) / BOY }; }
   } catch { s = null; }
-  OLCUM.set(k, s); return s;
+  if (s) OLCUM.set(k, s); return s; // okunamayan görsel saklanmaz: geçici bir çözme hatası görseli bütün oturum boyunca kaymış bırakmasın
 }
 export function ortala(im, { yuvarlak = false, pay = yuvarlak ? 0.98 : 0.9 } = {}) {
   const yap = () => {
