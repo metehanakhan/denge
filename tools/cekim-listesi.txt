@@ -1,2 +1,3 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/i3-cekim.mjs sonra bugun ogunler ilerleme --profil demo --genislik 412
+node tools/kolaylik-cekim.mjs once --tema koyu
+node tools/kolaylik-cekim.mjs once ekranlar yemek kayit --tema acik
