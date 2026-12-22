@@ -5335,6 +5335,18 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .py-noktalar i.bitti { background: var(--nane); }
 .py-noktalar i.simdi { background: var(--vurgu); }
 .py-gunler .liste-ogesi[aria-current] b { color: var(--vurgu-yazi); }
+/* Y-11 Bilgi kartları: iki sütun konu kutusu; okunan soluk ve işaretli */
+.konu-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) { .konu-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.konu-kutu { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 124px; padding: 14px; text-align: left; color: var(--metin); border: 1px solid rgb(var(--k-metin) / .08); border-radius: var(--r-3); background: rgb(var(--k-metin) / .04); }
+.konu-kutu b { font-size: .9375rem; font-weight: 650; line-height: 1.25; overflow-wrap: break-word; }
+.kn-ust { display: flex; justify-content: space-between; align-items: flex-start; }
+.kn-tik { display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--nane) 22%, transparent); color: var(--nane); }
+.kn-tik .ikon { width: 14px; height: 14px; stroke-width: 2.6; }
+.konu-kutu.okundu { background: none; }
+.konu-kutu.okundu b { color: var(--metin-2); font-weight: 550; }
+.konu-kutu.okundu .simge-kutu { opacity: .5; }
+.konu-kutu.okundu .kn-tik { display: grid; }
 .py-hafta, .konu-kutu, .on-kutu { transition: transform var(--s-hizli) var(--egri), border-color var(--s-hizli) var(--egri); }
 .py-hafta:active, .konu-kutu:active, .on-kutu:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .py-hafta, .konu-kutu, .on-kutu { transition: none; } .py-hafta:active, .konu-kutu:active, .on-kutu:active { transform: none; } }
