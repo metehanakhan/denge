@@ -555,6 +555,7 @@ const SOYLEYIS = [
   [/^(kalca|gogus|boyun|bacak) (olcu[a-z]* )?(nereden|nasil) (al(acagim|ayim|irim|inir)|olc[a-z]*)$/, (m) => `${{ kalca: 'Kalça', gogus: 'Göğüs', bacak: 'İç bacak', boyun: 'Boyun' }[m[1]]} ölçüsü nereden alınır`],
   [/^uygulamayi (bana )?(bastan |yeniden )?(tanit|gezdir)[a-z]*( bana)?( gezdir)?$/, 'Tanıtım turunu yeniden başlat'],
   [/^oru(ctan|cumdan) vazgec(tim|iyorum)$/, 'Orucu iptal et, kaydetme'],
+  [/^(jean|kot|pantolon)[a-z]* esnemi[a-z]* (kumas[a-z]* )?(ayar[a-z]* )?(degistir|duzelt|ayarla)$/, 'Pantolon kumaşım esnemez olsun'],
   [/^kumas(i|im|imi) esnek (olarak )?(ayarla|yap|olsun)$/, 'Pantolon kumaşım esnek olsun'],
   [/^(cay|kahve) (\d+|bir|iki|uc) (bardak |fincan )?sayaca ekle$|^(\d+|bir|iki|uc|dort) (bardak |fincan )?(cay|kahve) (ictim )?sayaca ekle$/, (m) => `${(m[1] || m[6]) === 'cay' ? 'Çay' : 'Kahve'} sayacına ${m[2] || m[4]} ekle`],
   [/^(.+?)(y?i|y?u) favori(m|ler(im)?e)? (yap|al)$/, (m, h) => `${h.trim().split(/\s+/).slice(0, -2).join(' ')} favorilerime ekle`],

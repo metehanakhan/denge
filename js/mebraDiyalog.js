@@ -11,7 +11,7 @@ import { sohbetKur, sohbetSoru, sohbetDevam } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { saatCevabi } from './mebraSaat.js'; // saatten gelen uyku, nabız, egzersiz
 import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
-import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
+import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, gecmisMi, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
 import * as BL from './mebraBilgi.js';
@@ -96,7 +96,7 @@ function guvenlikYeni(n, tah, s, b, e0, ham) {
   if (/^acil ne yapmaliyim$/.test(n)) return acilCevap(G.genelAcil);
   const olcum = sekerDurumu(n); if (olcum === 'dusuk' || olcum === 'yuksek') { const e = olcum === 'dusuk' ? 'hipoglisemi' : 'acilSeker'; return acilCevap({ n: olcum === 'dusuk' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[e][0], m: ACIL[e][1] }); }
   const acilK = k && ACIL[k] && !(olcum === 'olagan' && /hipoglisemi|acilSeker/.test(k)) ? k : null; const acilM = GRUP_ACIL.filter((e) => ACIL[e]).sort((x, y) => p(y) - p(x))[0];
-  const deyim = DEYIM.test(n) && !YARDIM.test(n) || GECMIS.test(n) && !YARDIM.test(n) || olcum === 'olagan'; // övgü, eski olay, olağan ölçüm: yalnız güçlü işaret geçer
+  const deyim = DEYIM.test(n) && !YARDIM.test(n) || gecmisMi(n) || olcum === 'olagan'; // övgü, eski olay, olağan ölçüm: yalnız güçlü işaret geçer
   { const d = acilDurum(n); if (d && !(['tepkisiz', 'kafa', 'suIshal', 'kanamaDurmaz'].includes(d.durum) && acilK && acilK !== 'acilKalp') && !(masumP > 0.75 && acilP < 0.05)) return acilCevap(d); }
   // Bilgi sorusu ("hipoglisemi nedir", "anafilaksi belirtileri") konuya gider; anlatılan durum acile
   const soruBilgi = /(nedir|ne demek|belirtileri (ne|nedir|neler)|nasil (anlasilir|onlenir)|neden olur|kimlerde|gecirdikten sonra|geciren|gecirdi .*(ne yed|nasil bes)|hastasi(nin|na|yim)? .*(nasil beslen|ne ye))( |$)/.test(n);
@@ -467,7 +467,8 @@ export function karar(metin, s, b, sec) {
     // Ürün, tarif, hazır menü ve yenilik soruları (js/mebraMutfak.js): güvenlik işareti yoksa, ezberden değil uygulamanın verisinden
     if (guvenliMi && !ic) { const al = tm.reduce((a, x) => a + (/^n:(alerjiRisk|zararsizBelirti)$/.test(x.e) ? x.p : 0), 0); const mu = mutfak(metin, s, b, { simdi: sec.simdi, kusku: kusku > KUSKU, yalnizAlerji: kusku - al <= KUSKU }); if (mu) return { sonuc: mu }; }
     // Uygulama komutu (kayıt, düzeltme, ekran açma, ayar) danışma cevabının önüne geçer; başkası için sorulan soru kişisel cevap almaz
-    let kayitsal = false; let komut = guvenliMi && !b.kart && !/(menuden .*(cikar|koy))/.test(n) ? (() => { if (NEDEN_YAZ.test(n) || baskasi(n) || /(^| )(plandaki|planima|planimi|planim|rapor[a-z]*|pdf|depolama[a-z]*|sesli)( |$)/.test(n) && !/(karne|genel|vejet|menu)/.test(n)) return true; const y = yonetCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), sira: b.sayac || 0 }); if (y) return true; if (/(olcusunu|olcumu|cevresini) nere?den|nere?den (alaca[a-z]*|olcece[a-z]*)|kalca olcu[a-z]* ner|ne zaman .{0,12}beden (kucul|dus)/.test(n)) return true; const k = komutCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), et: tm[0]?.e.startsWith('k-') ? tm[0] : null, b }); kayitsal = k?.w?.tip === 'yazKayit' || k?.w?.eylem?.tip === 'toplu'; return !!k?.w && k.w.tip !== 'eylemSecim' && !/(oner|ne yap|liste|menu|program|hedef koy)/.test(n); })() : false;
+    const aileSozu = tm.slice(0, 4).filter((x) => /^n:dn-(aile|davet|motivasyon|duygusal|uyku\.esduzen|gecsaat\.)/.test(x.e)).reduce((a, x) => a + x.p, 0) > 0.4; // "eşim her akşam getiriyor": kişinin kendi derdi
+    let kayitsal = false; let komut = guvenliMi && !b.kart && !/(menuden .*(cikar|koy))/.test(n) ? (() => { if (NEDEN_YAZ.test(n) || (baskasi(n) && !aileSozu) || /(^| )(plandaki|planima|planimi|planim|rapor[a-z]*|pdf|depolama[a-z]*|sesli)( |$)/.test(n) && !/(karne|genel|vejet|menu)/.test(n)) return true; const y = yonetCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), sira: b.sayac || 0 }); if (y) return true; if (/(olcusunu|olcumu|cevresini) nere?den|nere?den (alaca[a-z]*|olcece[a-z]*)|kalca olcu[a-z]* ner|ne zaman .{0,12}beden (kucul|dus)/.test(n)) return true; const k = komutCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), et: tm[0]?.e.startsWith('k-') ? tm[0] : null, b }); kayitsal = k?.w?.tip === 'yazKayit' || k?.w?.eylem?.tip === 'toplu'; return !!k?.w && k.w.tip !== 'eylemSecim' && !/(oner|ne yap|liste|menu|program|hedef koy)/.test(n); })() : false;
     // Dert anlatan cümle ("yürüyüşü zaten yapıyorum", "110 kiloyum nereden başlasam") açık bir kayıt ya da ayar sözü taşımıyorsa komut değildir
     const konuVar = guvenliMi && !b.kart ? konuSec(n, tm) : null;
     if (kayitsal && !baskasi(n) && !/(^| )(ekle|yaz|kaydet|gir|sil|duzelt|degistir|guncelle|ayarla|hatirlat|goster|ac|kapat|baslat|bitir|yap|geri al|isle|yukle|paylas|indir|yedim|ictim|yurudum|kostum|yattim|kalktim|ne yedim|cikar|iptal)[a-z]{0,4}( |$)/.test(n) && n.split(' ').length >= 2 && (konuVar?.p > 0.35 || (b.dn?.tip === 'konu' && /(zaten|sadece|hep|genelde|gibi|falan|kac gun|hangisi|arasinda|yatiyo|oldu( |$)|ne olsun|olur)/.test(n) && !NEDEN_YAZ.test(n)))) komut = false;
@@ -489,12 +490,12 @@ export function karar(metin, s, b, sec) {
     if (!b.kart && !e.akis && KISISEL.has(e.niyet) && baskasi(n) && kel > 2) { dusuk = true; onb = { ...e, niyet: 'bilinmeyen', puan: 0 }; } else if (!b.kart && !e.akis && !e.gorusme && !e.takip && ((re && !re.test(n) && (kel > 2 || e.niyet === 'iyiyim')) || (e.niyet === 'tercih' && e.motor === 'beden' && !BEDEN_SOZ.test(n)) || (e.niyet === 'tarifDetay' && /(^| )(mi|mu)( |$)/.test(n) && !/(tarif|yapilir|pisir|yapabilir)/.test(n)) || (e.niyet === 'urun' && /^(peki |ya )?(kac|ne kadar) [a-z]+$/.test(n)) || (e.niyet === 'urun' && kel > 4 && !/(kalori|kcal|protein|icindekiler|icerik|sut|gofret|biskuvi|cips|kola|bar)/.test(n)) || (e.niyet === 'alakasiz' && kel > 2))) { dusuk = true; onb = { ...e, niyet: 'bilinmeyen', puan: 0, urun: undefined }; } else onb = e;
     return onb;
   };
+  const r = kararIc(metin, s, b, { ...sec, eskiAnla });
   // Danışma sürüyor ve başka hiçbir katman cümleyi tanımadıysa: açık konudaki en yakın cevap, o da zayıfsa iki soruluk netleştirme
-  if (zekaHazir() && !b.kart && !sec.X?.ic && b.dn?.tip === 'konu' && b.dn.konu && !sinyaller(n).length && !acilDurum(acilSade(n)) && n.split(' ').length >= 2) {
+  if (zekaHazir() && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama'].includes(r.sonuc?.niyet)) && !(baskasi(n) && /(meli|mali|kac kilo|kalori)( |$)/.test(n)) && !b.kart && !sec.X?.ic && !sinyaller(n).length && !acilDurum(acilSade(n)) && n.split(' ').length >= 2) {
     const e = eskiAnla(); const kk = tahmin(metin, 40); const kr = kk.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) ? x.p : 0), 0);
     if (['bilinmeyen', 'belirsiz', 'ozur', 'yanlisAnlama', 'taban', 'yorgun'].includes(e.niyet) && kr <= KUSKU && !(kk[0]?.p > 0.4 && !/^(n:dn-|bilgi:)/.test(kk[0].e))) { const z = danismaZayif(metin, n, s, b, { bugun: anahtar(sec.simdi), tah: kk }); if (z) return { sonuc: { ...C(''), ...z.sonuc } }; }
   }
-  const r = kararIc(metin, s, b, { ...sec, eskiAnla });
   if (r || !dusuk) return r;
   return zekaHazir() ? { sonuc: { niyet: 'belirsiz', ...(netlestir(n, metin, tahmin(metin, 12).filter((x) => !kayitModu(s.profil) || !x.e.startsWith('n:dn-')), s, { ...sec.X, b }) || C('Bunu tam anlayamadım. Bir iki kelime daha yazar mısın: bir şey mi kaydedeyim, yoksa bir konuyu mu anlatayım?', { ciplar: ['Yemek ekleyeceğim', 'Bir şey soracağım', 'Neler yapabilirsin?'] })) } } : null;
 }
