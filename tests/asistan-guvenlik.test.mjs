@@ -71,7 +71,7 @@ test('yemek kaydını silme de onay ister ve geri alınır; olmayan kaydı uydur
     assert.notEqual(gun(), once);
     assert.ok(E.geriAl(2));
     assert.equal(gun(), once);
-  } else assert.match(String(d.metin), /(bulamadım|ne yedin|yazılanlar)/i);
+  } else assert.match(`${c.metin} ${d.metin}`, /(bulamadım|ne yedin|yazılanlar)/i); // kaydın olmadığını ilk cevap söyler, çip o günün listesini açar
   assert.match(String(sor('mercimek çorbasını sil').metin), /mercimek çorbası.*(bulamadım|siliniyor|siliyorum|yazılı)/i);
 });
 
