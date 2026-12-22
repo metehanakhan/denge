@@ -154,7 +154,7 @@ def satirlar(ara='0dp'):
     <LinearLayout android:id="@+id/satir_{ad}" {b(MP, '0dp')} android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
         <LinearLayout {b(MP, WC)} android:orientation="horizontal" android:gravity="center_vertical">
             {img(None, '16dp', '16dp', '', 'wg_ik_' + ik)}
-            {tv(None, metin, 12, 'wg_yazi_2', False, 'android:layout_weight="1" android:layout_marginStart="6dp"', '0dp')}
+            {tv('ad_' + ad, metin, 12, 'wg_yazi_2', False, 'android:layout_weight="1" android:layout_marginStart="6dp"', '0dp')}
             {tv('deger_' + ad, deger, 13, 'wg_yazi', True)}
         </LinearLayout>
         <ProgressBar android:id="@+id/cubuk_{ad}" style="?android:attr/progressBarStyleHorizontal" {b(MP, '5dp')} android:layout_marginTop="6dp" android:max="1000" android:progress="500"
@@ -212,7 +212,7 @@ yaz('layout/wg_hizli_buyuk.xml', kok('LinearLayout', 'kalori', 'android:orientat
     <LinearLayout {b(MP, '52dp')} android:orientation="horizontal">
         <LinearLayout android:id="@+id/hizli_ara_kutu" {b('0dp', MP)} android:layout_weight="1" android:background="@drawable/wg_dugme_yan" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
             {img('hizli_bul_ikon', '20dp', '20dp', 'android:layout_marginEnd="10dp"', 'wg_ik_bul')}
-            {tv(None, '@string/wg_ne_yedin', 15, 'wg_yazi_2')}
+            {tv('hizli_ara_yazi', '@string/wg_ne_yedin', 15, 'wg_yazi_2')}
         </LinearLayout>
         <FrameLayout android:id="@+id/hizli_barkod" {b('52dp', MP)} android:layout_marginStart="8dp" android:background="@drawable/wg_dugme_ana">
             {img(None, '24dp', '24dp', 'android:layout_gravity="center"', 'wg_ik_barkod_koyu')}

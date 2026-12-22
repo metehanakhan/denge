@@ -105,6 +105,14 @@ public class MebranWidget extends WidgetTaban {
             goster(rv, R.id.mebran_alt, !altYazi.isEmpty());
         }
         rv.setTextViewText(R.id.mebran_dugme_yazi, dugme);
+        boolean darDugme = kisa && w < 130f;
+        yaziBoyu(c, rv, R.id.mebran_dugme_yazi, kisa ? 12f : 13f, darDugme ? 1f : genis ? 1.25f : 1.05f);
+        goster(rv, R.id.mebran_bas, !darDugme); // en dar boyda yazı kelime ortasından bölünmesin
+        if (kisa) yaziBoyu(c, rv, R.id.mebran_cumle, 13f, darDugme ? 1f : 1.15f);
+        if (serit) {
+            yaziBoyu(c, rv, R.id.mebran_cumle, 15f, 1.1f);
+            yaziBoyu(c, rv, R.id.mebran_alt, 12f, 1.1f);
+        }
         rv.setImageViewResource(R.id.mebran_dugme_ikon, ikon);
         goster(rv, R.id.mebran_dugme_ikon, !(kisa && w < 130f));
         gorsel(c, rv, R.id.mebran_kure, (gece) -> WidgetCizim.kure(c, 44f));

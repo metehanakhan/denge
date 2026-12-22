@@ -43,6 +43,8 @@ public class HizliEkleWidget extends WidgetTaban {
             rv.setTextViewText(AD[i], ad);
             rv.setTextViewText(ALT[i], yazildi ? sayi(k) : c.getString(R.string.wg_ekle));
             yaziRengi(c, rv, ALT[i], yazildi ? R.color.wg_yazi : R.color.wg_yazi_2);
+            yaziBoyu(c, rv, AD[i], 12f, buyuk ? 1.25f : 1.05f);
+            yaziBoyu(c, rv, ALT[i], 11f, dar ? 1f : 1.1f);
             goster(rv, ONAY[i], yazildi && !(dar && k >= 1000));
             // Alçak ya da dar kutuda tek satır: yazıldıysa kcal, yazılmadıysa öğünün adı; çok darda yalnız simge
             goster(rv, AD[i], !dar && !(alcak && yazildi));
@@ -57,6 +59,8 @@ public class HizliEkleWidget extends WidgetTaban {
             goster(rv, KUTU[i], !secili);
             goster(rv, GENIS[i], secili);
             rv.setTextViewText(GENIS_AD[i], ad);
+            yaziBoyu(c, rv, GENIS_AD[i], dar ? 14f : 15f, dar ? 1f : 1.2f);
+            yaziBoyu(c, rv, GENIS_ALT[i], 12f, dar ? 1f : 1.2f);
             rv.setTextViewText(GENIS_ALT[i], yazildi ? c.getString(R.string.wg_kcal, sayi(k)) : c.getString(dar ? R.string.wg_ekle : R.string.wg_yemek_ekle));
             goster(rv, GENIS_IKON[i], !dar);
             rv.setOnClickPendingIntent(GENIS[i], ac(c, "ogun", o));
@@ -64,6 +68,7 @@ public class HizliEkleWidget extends WidgetTaban {
         }
         if (buyuk) {
             goster(rv, R.id.hizli_bul_ikon, !dar);
+            yaziBoyu(c, rv, R.id.hizli_ara_yazi, 15f, dar ? 1f : 1.3f);
             rv.setOnClickPendingIntent(R.id.hizli_ara_kutu, ac(c, "ogun", simdi));
             rv.setOnClickPendingIntent(R.id.hizli_barkod, ac(c, "barkod", null));
             rv.setContentDescription(R.id.hizli_barkod, c.getString(R.string.wg_barkod));

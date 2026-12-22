@@ -96,10 +96,9 @@ final class WidgetCizim {
         return Math.max(0.9f, Math.min(1.2f, c.getResources().getConfiguration().fontScale));
     }
 
-    /** Büyük rakam (Onest), içeriği kadar geniş. */
-    static Bitmap rakam(Context c, String s, float boyDp, boolean gece) {
-        Paint p = yazi(c, dp(c, boyDp) * yaziOlcek(c), renk(YAZI, gece), !gece);
-        Paint.FontMetrics m = p.getFontMetrics();
+    /** Büyük rakam (Onest), içeriği kadar geniş; yazı ayarıyla en çok enCok kat büyür. */
+    static Bitmap rakam(Context c, String s, float boyDp, float enCok, boolean gece) {
+        Paint p = yazi(c, dp(c, boyDp) * Math.min(enCok, yaziOlcek(c)), renk(YAZI, gece), !gece);
         float ust = p.getTextSize() * 0.80f, alt = p.getTextSize() * (s.contains(",") || s.contains("g") ? 0.27f : 0.06f);
         Bitmap b = tuval((int) Math.ceil(p.measureText(s)) + 2, (int) Math.ceil(ust + alt));
         new Canvas(b).drawText(s, 1, ust, p);

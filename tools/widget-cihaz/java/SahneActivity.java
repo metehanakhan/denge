@@ -112,9 +112,10 @@ public class SahneActivity extends Activity {
         else {
             for (int k = 0; k < l.getLineCount(); k++) if (l.getEllipsisCount(k) > 0) neden = "kesildi";
             if (l.getLineEnd(l.getLineCount() - 1) < t.length()) neden = "kesildi";
+            for (int k = 0; k < l.getLineCount() - 1; k++) if (!Character.isWhitespace(t.getText().charAt(l.getLineEnd(k) - 1))) neden = "kelime bölündü";
             android.graphics.Rect r = new android.graphics.Rect();
             if (!v.getGlobalVisibleRect(r) || r.width() < v.getWidth() - 1 || r.height() < v.getHeight() - 1) neden = "dışarı taştı";
-            if (l.getHeight() > v.getHeight() + 2) neden = "yüksekliği sığmadı";
+            if (l.getHeight() + t.getPaddingTop() + t.getPaddingBottom() > v.getHeight() + 2) neden = "yüksekliği sığmadı";
             // Kap içinde komşusuna binmesin: ebeveynin sınırlarını aşan yazı
             View e = (View) v.getParent();
             if (v.getLeft() < -1 || v.getRight() > e.getWidth() + 1 || v.getTop() < -1 || v.getBottom() > e.getHeight() + 1) neden = "kutusunu aştı";

@@ -31,7 +31,7 @@ public class SuWidget extends WidgetTaban {
         int kalan = Math.max(0, (int) Math.ceil((hedef - ml) / (double) bardak));
         final float oran = (float) ml / hedef;
         final float sayiBoy = buyuk ? 58f : genis ? 34f : h >= 80f ? 34f : 24f;
-        gorsel(c, rv, R.id.su_sayi, (gece) -> WidgetCizim.rakam(c, String.valueOf(dolu), sayiBoy, gece));
+        gorsel(c, rv, R.id.su_sayi, (gece) -> WidgetCizim.rakam(c, String.valueOf(dolu), sayiBoy, buyuk ? 1.2f : 1.1f, gece));
         rv.setTextViewText(R.id.su_toplam, c.getString(buyuk || w >= HAP ? R.string.wg_su_toplam : R.string.wg_su_toplam_kisa, toplam));
         String aciklama = c.getString(R.string.wg_su_aciklama, dolu, toplam);
         if (buyuk || !genis) {

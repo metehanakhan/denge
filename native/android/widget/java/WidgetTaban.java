@@ -155,6 +155,15 @@ public abstract class WidgetTaban extends AppWidgetProvider {
         return uzun ? c.getString(R.string.wg_ad_ekle, ad) : ad;
     }
 
+    /**
+     * Yazı boyu telefonun yazı ayarıyla büyür, ama kutusunun izin verdiği yere kadar (enCok kat). Dar düğme ve kutularda
+     * büyük yazı tipinde kelime kesilmesin; ekran okuyucu tam metni contentDescription'dan okur.
+     */
+    static void yaziBoyu(Context c, RemoteViews rv, int id, float sp, float enCok) {
+        float o = c.getResources().getConfiguration().fontScale;
+        rv.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_DIP, sp * Math.min(o, enCok));
+    }
+
     static void goster(RemoteViews rv, int id, boolean acik) {
         rv.setViewVisibility(id, acik ? View.VISIBLE : View.GONE);
     }

@@ -75,6 +75,7 @@ public class KiloWidget extends WidgetTaban {
         rv.setTextViewText(R.id.kilo_hafta, hafta);
         yaziRengi(c, rv, R.id.kilo_hafta, iyi ? R.color.wg_iyi : R.color.wg_yazi_2);
         rv.setInt(R.id.kilo_hafta, "setBackgroundResource", iyi ? R.drawable.wg_cip_iyi : R.drawable.wg_cip);
+        yaziBoyu(c, rv, R.id.kilo_hafta, 12f, genis && yuksek ? 1.2f : 1.05f);
         goster(rv, R.id.kilo_hafta, !tartil);
         goster(rv, R.id.kilo_tarti, tartil);
         rv.setOnClickPendingIntent(R.id.kilo_tarti, ac(c, "tarti", null));
@@ -88,7 +89,7 @@ public class KiloWidget extends WidgetTaban {
             return rv;
         }
         rv.setTextViewText(R.id.kilo_baslik, baslik);
-        gorsel(c, rv, R.id.kilo_sayi, (gece) -> WidgetCizim.rakam(c, sayi, yuksek ? 38f : 32f, gece));
+        gorsel(c, rv, R.id.kilo_sayi, (gece) -> WidgetCizim.rakam(c, sayi, yuksek ? 38f : 32f, yuksek ? 1.2f : 1f, gece));
         goster(rv, R.id.kilo_cubuk, yolVar);
         if (yolVar) rv.setProgressBar(R.id.kilo_cubuk, 1000, binde(yol), false);
 

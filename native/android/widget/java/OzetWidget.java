@@ -52,6 +52,9 @@ public class OzetWidget extends WidgetTaban {
             String s = c.getString(R.string.wg_bolu, String.valueOf(suMl / bardak), String.valueOf(SuWidget.toplam(suH, bardak)));
             rv.setTextViewText(R.id.deger_protein, p);
             rv.setTextViewText(R.id.deger_su, s);
+            float satir = yuksek ? 1.1f : 1.05f; // ad ve değer aynı satırda: ikisi de sığsın
+            for (int id : new int[] { R.id.ad_protein, R.id.ad_su, R.id.ad_adim }) yaziBoyu(c, rv, id, 12f, satir);
+            for (int id : new int[] { R.id.deger_protein, R.id.deger_su, R.id.deger_adim }) yaziBoyu(c, rv, id, 13f, satir);
             rv.setProgressBar(R.id.cubuk_protein, 1000, ph > 0 ? binde(pg / ph) : 0, false);
             rv.setProgressBar(R.id.cubuk_su, 1000, binde((double) suMl / suH), false);
             goster(rv, R.id.satir_adim, adimVar);
@@ -63,6 +66,7 @@ public class OzetWidget extends WidgetTaban {
         }
         if (yuksek) {
             rv.setTextViewText(R.id.ozet_ogun_yazi, ogunEkleYazisi(c, oz, ogun, genis));
+            yaziBoyu(c, rv, R.id.ozet_ogun_yazi, genis ? 14f : 13f, genis ? 1.25f : 1.1f);
             rv.setOnClickPendingIntent(R.id.ozet_ogun, ac(c, "ogun", ogun));
             if (genis) {
                 rv.setOnClickPendingIntent(R.id.ozet_su, suPI(c, true));
