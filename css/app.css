@@ -5356,3 +5356,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 /* Y-13: Ramazan modu, tek satır */
 .rz-satir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 4px; }
 .rz-satir .hikaye-bag { font-size: .8125rem; }
+/* Y-14: seçili hız kartının köşesinde onay işareti (D2 kuralı; önerilen rozetiyle çakışmaz) */
+.hz-kart[aria-pressed="true"]::after { content: ''; position: absolute; top: -7px; right: -5px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--metin) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+:root:not([data-tema="acik"]) .hz-kart[aria-pressed="true"]::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
