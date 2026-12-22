@@ -2254,6 +2254,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
+    ...(sonuc.danismaKonu ? { danismaKonu: sonuc.danismaKonu } : {}), // { konu, alt }: danışmada bulunan konu; görselli kutu buna göre seçilir
     w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, islem: sonuc.islem || null, // 120/mebran gece: tur (kiloa:mebranTur)
     // ==== 119/mebran-plan ==== güvenlik anı (Planım yoğun mod koşulu son 30 günü s.mebra.sinyaller'den okur; sinyalUygula)
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
