@@ -18,7 +18,7 @@ export const gunYaz = (t) => { const f = gunFarki(t, anahtar()); return f === 0 
 // Yol: saat → uygulamalar → Kiloa. n: biten durak sayısı
 const zincir = (m, n) => {
   const l = ['Saatin', ...m.zincir, 'Kiloa'];
-  return `<ol class="sb-yol" aria-label="${esc(l.join(', sonra '))}">${l.map((x, i) => `<li class="${i <= n ? 'tamam' : ''}"><i>${i === 0 ? simgeGlif('saat', 22) : i === l.length - 1 ? '<img src="icons/f6/icon-192.png" alt="" width="26" height="26">' : simgeGlif('telefon', 22)}</i><span>${esc(x)}</span></li>`).join('')}</ol>`;
+  return `<ol class="sb-yol" aria-label="${esc(l.join(', sonra '))}">${l.map((x, i) => `<li class="${i <= n ? 'tamam' : ''}"><i>${i === 0 ? simgeGlif('saat', 22) : i === l.length - 1 ? '<img src="icons/f6/icon-192.png" alt="" width="26" height="26">' : simgeGlif(/sync/i.test(x) ? 'esitle' : 'saglikUyg', 22)}</i><span>${esc(x)}</span></li>`).join('')}</ol>`;
 };
 
 const secHtml = () => `
@@ -52,7 +52,7 @@ const SORUN = {
   telRed: { baslik: 'İzin verilmedi', metin: 'Adımı saymak için “Fiziksel aktivite” izni gerekir. Ayarlar › İzinler’den açabilirsin.', dugmeler: [['Ayarı aç', 'data-git="uygulama"'], ['Yeniden dene', 'data-telefon']] },
   telYok: { baslik: 'Bu telefon adımı saymıyor', metin: 'Google Play Hizmetleri yok ya da eski. Güncelleyip yeniden dene ya da adımı elle yaz.', dugmeler: [['Yeniden dene', 'data-telefon'], ['Tamam', 'data-kapat']] },
 };
-const sorunHtml = (k) => { const x = SORUN[k]; return `<div class="sb-sorun">${simgeKutusu(k === 'apk' ? 'telefon' : 'gizlilik', 64)}<h3>${x.baslik}</h3><p>${x.metin}</p>
+const sorunHtml = (k) => { const x = SORUN[k]; return `<div class="sb-sorun">${simgeKutusu({ apk: 'telefon', guncelle: 'yenile' }[k] || 'gizlilik', 64)}<h3>${x.baslik}</h3><p>${x.metin}</p>
   ${x.dugmeler.map(([ad, attr], i) => `<button class="dugme tam${i ? ' hayalet' : ''}" ${attr}>${ad}</button>`).join('')}</div>
   ${k === 'apk' ? '' : '<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button>'}`; };
 
