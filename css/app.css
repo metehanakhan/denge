@@ -5643,6 +5643,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .an-tempo i { height: 5px; border-radius: 5px; background: rgb(var(--k-cizgi)); position: relative; overflow: hidden; }
 .an-tempo i::after { content: ''; position: absolute; inset: 0; background: var(--vurgu); transform-origin: left; transform: scaleX(var(--o, 0)); }
 .an-tempo span { font-size: .8125rem; color: var(--metin-2); white-space: nowrap; }
+.an-tempo.dar { position: relative; padding-bottom: 26px; } .an-tempo.dar span { position: absolute; left: 0; bottom: 0; opacity: 0; } .an-tempo.dar .suan span { opacity: 1; }
 .an-tempo .suan span { color: var(--metin-guclu); font-weight: 650; }
 .sayfa-bas h2 small { display: block; font-size: var(--y-14); font-weight: 560; letter-spacing: 0; color: var(--vurgu-yazi); }
 .an-eylem { display: grid; gap: var(--b-3); text-align: center; }
@@ -5652,7 +5653,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 /* Oturum ekrana sığar: görüntü kalan yeri alır, sayaç ve alttaki iki düğme kaydırmadan görünür */
 .antrenman.an { --an-halka: clamp(112px, 17.6dvh, 148px); flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--b-3); }
 .antrenman-sayfa .sayfa-govde { flex: 1; min-height: 0; padding-bottom: calc(var(--b-3) + var(--alt-guvenli)); }
-.antrenman.an > .an-sahne { flex: 1 0 190px; height: auto; max-height: 46dvh; }
+.antrenman.an > .an-sahne { flex: 1 0 clamp(150px, 28dvh, 190px); height: auto; max-height: 46dvh; }
 .antrenman.an > .an-alt { margin-top: auto; }
 .an-alt { display: flex; justify-content: space-between; }
 .ayna > .an-oda { transform: scaleX(-1); }
@@ -5693,7 +5694,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .an-hata { display: grid; gap: var(--b-1); padding: var(--b-3) 0; }
 .an-hata + .an-hata { border-top: 1px solid rgb(var(--k-cizgi) / .7); }
 .an-hata p { display: flex; gap: var(--b-2); align-items: flex-start; }
-.an-hata p:first-child { color: var(--metin-2); } .an-hata p:first-child .ikon { color: var(--risk-metin); }
+.an-hata p:first-child { color: var(--metin-2); } .an-hata p:first-child .ikon { color: var(--uyari); }
 .an-hata p:last-child { color: var(--metin-guclu); font-weight: 560; } .an-hata p:last-child .ikon { color: var(--iyi); }
 .an-hata .ikon { margin-top: 3px; }
 /* ---------- Evde spor (js/sporEkran.js) ---------- */

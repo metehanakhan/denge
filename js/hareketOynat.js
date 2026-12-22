@@ -9,6 +9,8 @@ import { esc, azHareket } from './ui.js';
 const cinsKod = () => (store.get().profil?.cinsiyet === 'k' ? 'k' : 'e');
 export const klipYolu = (id, uz, c = cinsKod()) => `medya/hareket/${c}-${id}.${uz}`;
 const NEFES = { al: 'Nefes al', ver: 'Nefes ver', dogal: 'Doğal nefes' };
+// Bir fazın yeri yazısına yetmiyorsa (altı fazlı hareketler) yalnız o anki nefes yazar
+const darNefes = (a) => a.fazlar.some((x) => x.nefes && (x.son - x.bas) / a.sure < (x.nefes === 'dogal' ? .26 : .2));
 export const TEMIZ_TEKRAR = 2, KASLI_TEKRAR = 1, GECIS = .7;
 
 // Kasların görünürlüğü (0–1): tur kaçıncı tekrar (0'dan), t klibin saniyesi. Belirme son temiz tekrarın bitiminde değil,
@@ -35,7 +37,7 @@ export function sahne(id, { kucuk = false, ayna = false, yan = '' } = {}) {
       <video muted loop autoplay playsinline disablepictureinpicture preload="auto" src="${klipYolu(id, 'webm')}" aria-hidden="true"></video>`;
   return `<div class="an-sahne${ayna ? ' ayna' : ''}" data-oynat="${id}">${ic}<p class="an-kas-ad" data-kas-ad>${esc(kasAdlari(a))}</p>${yan ? `<p class="an-yan-ad">${esc(yan)}</p>` : ''}</div>
     <div class="an-ipucu" data-ipucu><b data-ip-ad>${esc(f.ad)}</b><span data-ip-metin>${esc(f.metin)}</span></div>
-    <div class="an-tempo" data-tempo aria-hidden="true">${a.fazlar.map((x, i) => `<div class="${i === 0 ? 'suan' : ''}" style="flex:${(x.son - x.bas).toFixed(2)}"><i></i><span>${NEFES[x.nefes] || '&nbsp;'}</span></div>`).join('')}</div>`;
+    <div class="an-tempo${darNefes(a) ? ' dar' : ''}" data-tempo aria-hidden="true">${a.fazlar.map((x, i) => `<div class="${i === 0 ? 'suan' : ''}" style="flex:${(x.son - x.bas).toFixed(2)}"><i></i><span>${NEFES[x.nefes] || '&nbsp;'}</span></div>`).join('')}</div>`;
 }
 
 // Döner: { basaSar(bekle), dur(evet), birak() }. onTur: klip bir turu bitirince (bir tekrar). Klip oynatılamazsa (dosya yok,
