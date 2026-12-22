@@ -1,7 +1,7 @@
 // Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, saatGirdi, saatOku, saatGecersiz } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, saatGirdi, saatOku, saatGecersiz, ayrinti } from './ui.js';
 import { bolgeCizgi, tansiyonGrafigi, tansiyonSinifi, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi, durumYaziRengi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
@@ -347,7 +347,8 @@ function yagAc() {
   const { sayfa } = sayfaAc({
     baslik: 'Vücut yağı (tartı)',
     icerik: `
-      <p class="ikincil kucuk">Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; sudan ve saatten çok etkilenir. Mezura ile hesaplanan (Navy) yüzdeden farklı bir yöntem olduğu için ayrı gösterilir; ikisini birbiriyle karşılaştırma, her birinin kendi eğilimine bak. En tutarlısı: her sabah aynı saatte, tuvaletten sonra, aç karnına.</p>
+      <p class="ikincil kucuk">Kendi eğilimine bak.</p>
+      <div class="liste">${ayrinti('<p>Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; su ve saat sonucu oynatır. Mezurayla bulunan yüzdeden farklı bir yöntemdir, ikisini karşılaştırma. Her sabah aynı saatte, aç karnına tartıl.</p>', 'Nasıl ölçülür?')}</div>
       <div class="grafik-kutu" data-g></div>
       <div class="liste">${[...l].reverse().slice(0, 30).map((x) => `<div class="liste-ogesi"><span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span></div>`).join('')}</div>`,
   });

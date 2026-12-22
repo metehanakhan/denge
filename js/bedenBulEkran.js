@@ -131,7 +131,7 @@ export function sonucAdimi(s, d) {
     <p class="kucuk bb-not${yalnizFark ? ' bb-fark' : ''}" data-bb-uyari${yalnizFark ? ' data-bb-fark' : ''}>${ikon(yalnizFark ? 'mezura' : 'bilgi', 'k')}<span>${tahmini.length ? TAHMIN_UYARI : farkVar ? FARK_NOT : OLCULU_NOT}${tahmini.length && tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>
     ${farkVar && tahmini.length ? `<p class="kucuk bb-not bb-fark" data-bb-fark>${ikon('mezura', 'k')}<span>${FARK_NOT}</span></p>` : ''}
     ${satirlar.length ? `<div class="kart duz bb-tablo" role="table" aria-label="Giysi türlerinde bedenin">${satirlar.map((x) => `<div class="bb-satir" role="row" data-bb-tur="${x.tur.id}"><span class="bb-tur" role="rowheader">${esc(x.tur.kisa)}</span>${x.hucreler.map(hucreHtml).join('')}</div>`).join('')}</div>`
-      : '<div class="bos-durum" data-bb-tablo-yok>Bu bölümde henüz hazır beden tablosu yok. Tahmini ölçülerinle ürünün tablosuna bakabilir ya da kendi tablonu ekleyebilirsin.</div>'}
+      : '<div class="bos-durum" data-bb-tablo-yok>Bu bölümde hazır tablo yok. Kendi tablonu ekleyebilirsin.</div>'}
     <p class="bolum-baslik">Ölçülerin${tahmini.length ? ' <span class="kucuk ikincil">≈ tahmini</span>' : ''}</p>
     <dl class="bb-olculer">${olculer}</dl>`;
 }

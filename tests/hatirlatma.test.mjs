@@ -117,7 +117,7 @@ test('sözleşme: öğün kaleminde yalnız saat var, tartıda yok (tartı öğr
 
 test('Y-18: Hakkında kaynakları katlanır liste; hiçbir kaynak eksilmedi, sayı listeden gelir', () => {
   const d = oku('js/views/daha.js');
-  assert.match(d, /<details class="hk-kaynak"><summary>.*Hesap kaynakları \(\$\{HESAP_KAYNAKLARI\.length\}\)/);
+  assert.match(d, /<details class="ic-ayrinti hk-kaynak"><summary>.*Hesap kaynakları \(\$\{HESAP_KAYNAKLARI\.length\}\)/);
   const l = d.match(/const HESAP_KAYNAKLARI = \[\n([\s\S]*?)\n\];/)[1];
   assert.equal(l.split('\n').length, 8);
   for (const k of ['Mifflin-St Jeor', 'Hodgdon & Beckett, 1984', 'Ashwell (2012)', 'DSÖ (2008)', 'Ainsworth Compendium (2011)', 'Morton ve ark. (2018)', 'TürKomp', 'USDA FoodData Central', 'Open Food Facts (ODbL)']) assert.ok(l.includes(k), k);

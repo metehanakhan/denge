@@ -400,7 +400,7 @@ export function iceAktarAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Planını içe aktar', sinif: 'tam-boy pl-sayfa pl-ice',
     icerik: `<div class="pl-govde">
-      <p class="pl-aciklama">Bir yapay zekâ sohbetinden ya da diyetisyeninden aldığın planı ekle. Markdown (.md) ya da düz metin (.txt) olur. Plan yalnız bu cihazda kalır.</p>
+      <p class="pl-aciklama">Planının dosyasını seç ya da metnini yapıştır; yalnız bu telefonda kalır.</p>
       <label class="dugme ikincil-d tam pl-dosya">${ikon('yukle', 'k')} Dosya seç<input type="file" accept=".md,.txt,.markdown,text/markdown,text/plain" data-pl-dosya></label>
       <label class="pl-etiket" for="pl-yapistir">ya da metni yapıştır</label>
       <textarea id="pl-yapistir" class="pl-metin" data-pl-yapistir rows="7" placeholder="Planın metni"></textarea>

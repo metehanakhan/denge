@@ -201,7 +201,7 @@ export function kaynakKartlari(t, r, yas, duzelt, cizim) {
   kartlar.push({
     gorsel: C.tabloKarsilastir ? C.tabloKarsilastir() : liste([['Ürün sayfası', 'bak'], ['Farklıysa', 'düzelt']]),
     baslik: 'Tablo yanlışsa',
-    metin: 'Ürün sayfasındaki tabloyla karşılaştır. Farklıysa düzelt; tek bir ürün içinse “Bu ürüne bak”ı kullan.',
+    metin: 'Ürün sayfasındaki tabloya bak, farklıysa düzelt.',
     eylem: { ad: 'Tabloyu düzelt', calistir: duzelt },
   });
   return kartlar;
@@ -594,7 +594,7 @@ function tabloDuzenleAc(t0, sonra) {
   const ciz = () => {
     const sut = sutunlar();
     kok.innerHTML = `
-      <p class="ikincil kucuk">Markanın beden rehberindeki <b>vücut ölçülerini</b> (giysi ölçüsü değil) cm olarak yaz: üst kutu en az, alt kutu en çok. Tek değer verilmişse yalnızca üst kutuya yaz.</p>
+      <p class="ikincil kucuk">Markanın beden rehberindeki <b>vücut ölçülerini</b> cm olarak yaz: üst kutu en az, alt kutu en çok.</p>
       <div class="form-izgara">
         <div class="alan"><label>Marka</label><input class="girdi" data-marka value="${esc(t.marka || '')}" maxlength="40"></div>
         <div class="alan"><label>Giysi türü</label><select class="girdi" data-tur>${TURLER.map((x) => `<option value="${x.id}" ${x.id === t.tur ? 'selected' : ''}>${x.ad}</option>`).join('')}</select></div>

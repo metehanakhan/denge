@@ -1062,7 +1062,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
     try {
       const yb = await offUrun(kod);
       if (yb) { kapat(); porsiyonAc(yb, { tarih, ogun }); return; }
-      durum.innerHTML = `<div class="bk-sonuc"><b>Bu barkod bulunamadı</b><p>Ürünü adıyla arayabilir ya da ambalajdaki değerleri girebilirsin; bir dahaki sefere barkoddan tanınır.</p>
+      durum.innerHTML = `<div class="bk-sonuc"><b>Bu barkod bulunamadı</b><p>Adıyla ara ya da ambalajdaki değerleri gir.</p>
         <div class="bk-eylem"><button class="dugme" data-elle-ara>${aracSimgesi('ara', 18)} Elle ara</button><button class="dugme ikincil-d" data-elle>Değerleri gir</button></div></div>`;
       durum.querySelector('[data-elle-ara]').onclick = () => { kapat(); if (elleAra) elleAra(''); else yemekEkleAc({ tarih, ogun }); };
       durum.querySelector('[data-elle]').onclick = () => { kapat(); ozelYemekAc({ baslangic: { barkod: kod }, onKaydet: (b) => porsiyonAc(b, { tarih, ogun }) }); };
@@ -1077,7 +1077,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
       const { available } = await yerelTarayici.isGoogleBarcodeScannerModuleAvailable();
       if (!available) {
         await yerelTarayici.installGoogleBarcodeScannerModule().catch(() => {});
-        durum.innerHTML = `<div class="oneri">${ikon('indir')}<div><b>Barkod modülü indiriliyor</b><p>İlk kullanımda bir kez indirilir (internet gerekir). Birkaç saniye sonra “Kamerayla okut”a tekrar dokun ya da numarayı elle yaz.</p></div></div>`;
+        durum.innerHTML = `<div class="oneri">${ikon('indir')}<div><b>Barkod modülü indiriliyor</b><p>Bir kez indirilir. Birazdan yeniden dene ya da numarayı yaz.</p></div></div>`;
         return;
       }
       const { barcodes } = await yerelTarayici.scan({ formats: ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128'] });

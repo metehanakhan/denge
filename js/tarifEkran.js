@@ -86,7 +86,7 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
           <div class="liste-ogesi"><span class="esnek"><b>100 g</b><span>Protein ${ondalik(h.yuzGram.p)} g</span></span><span class="sag-deger">${sayi(h.yuzGram.k)}<small>kcal</small></span></div>
           <div class="liste-ogesi"><span class="esnek"><b>Yağ ve salçadan</b><span>Toplamın %${pay}'i</span></span><span class="sag-deger">${sayi(h.yagKcal)}<small>kcal</small></span></div>
         </div>
-        ${pay >= 40 ? `<div class="oneri">${ikon('ampul')}<div><b>Hafifletme fikri</b><p>Kalorinin %${pay}'i yağdan geliyor. Bir dahakine yağı yarıya indirirsen porsiyon başına ~${sayi(h.yagKcal / 2 / t.porsiyon)} kcal kazanırsın; tadı çoğu zaman pek değişmez.</p></div></div>` : ''}`;
+        ${pay >= 40 ? `<div class="oneri">${ikon('ampul')}<div><b>Hafifletme fikri</b><p>Kalorinin %${pay}'i yağdan. Yarıya indirirsen porsiyon ~${sayi(h.yagKcal / 2 / t.porsiyon)} kcal hafifler.</p></div></div>` : ''}`;
     }
     const geri = adim > 0 ? '<button class="dugme hayalet" data-geri>Geri</button>' : '';
     const ileri = adim < 3
