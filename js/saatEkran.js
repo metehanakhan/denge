@@ -77,7 +77,7 @@ const canliSayfa = (s, m, sdk) => {
   const yardim = gelen ? [] : telefon ? [] : m?.gelmezse || [];
   return `${html}
     ${telefon && !gelen ? `<p class="sb-not">Telefon adımı bu andan başlayarak sayar. Biraz yürü, sonra yeniden bak.</p>${!s.telAdim?.acik && telDestek() && sdk ? '<button class="dugme tam hayalet" data-tel-sayac>Gelmezse telefonun sayacını kullan</button>' : ''}` : ''}
-    ${yardim.length ? `<div class="sb-yardim">${yardim.map(([b, t, h]) => `<div><b>${esc(b)}</b><p>${esc(t)}</p>${h ? `<button class="dugme kucuk-d ikincil-d" data-git="${h}">Aç</button>` : ''}</div>`).join('')}<button type="button" class="dugme ikincil-d tam" data-elle-gir>Elle gir</button></div>` : ''}
+    ${yardim.length ? `<div class="sb-yardim">${yardim.map(([b, t, h]) => `<div><b>${esc(b)}</b><p>${esc(t)}</p>${h ? `<button class="dugme kucuk-d ikincil-d" data-git="${h}">Aç</button>` : ''}</div>`).join('')}</div><button type="button" class="dugme ikincil-d tam" data-elle-gir>Elle gir</button>` : ''}
     <div class="ikili-eylem"><button class="dugme hayalet" data-yeniden>${ikon('yenile', 'k')} Yeniden bak</button><button class="dugme" data-kapat>Bitti</button></div>`;
 };
 
