@@ -19,7 +19,8 @@ export const HAREKETLER = {
   halka: { a: NORMAL, e: [], t: 'isik' }, // tek halka yayılır
   don: { a: NORMAL, e: ['enerjik'], t: 'donus' }, // yüzü çevresinde döner, ışığı yerinde
   zipla: { a: NORMAL, e: ['enerjik'], t: 'yukari' }, // yumuşak tek sekme
-  sekiz: { a: AZ, e: ['enerjik'], t: 'salinim' }, // küçük sonsuz işareti
+  sekiz: { a: NORMAL, e: ['kose'], t: 'salinim' }, // geniş bir sekiz çizer (kullanıcı isteğiyle belirgin)
+  yuvarlan: { a: NORMAL, e: ['enerjik', 'kose'], t: 'donus' }, // yüzü tam tur dönerek yuvarlanıp gelir (kullanıcı isteği)
   selam: { a: AZ, e: ['nese'], t: 'yukari' },
   gozKirp: { a: NORMAL, e: ['sakin', 'nese'], t: 'bakis' },
   merak: { a: NORMAL, e: ['merak'], t: 'bakis' }, // öne eğilip merakla bakar

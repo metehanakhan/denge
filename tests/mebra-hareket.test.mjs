@@ -44,8 +44,8 @@ const { store, anahtar, gunEkle } = await import('../js/store.js');
 
 test('hareket havuzu: her hareketin çizimi ve türü var; tekrara düşen ve topu bozan eski hareketler yok', async () => {
   assert.ok(H.HAREKET_ADLARI.length >= 20, `havuz ${H.HAREKET_ADLARI.length}`);
-  for (const a of ['zipzip', 'heyecan', 'spiral', 'salla', 'jole', 'dans', 'bak', 'gozDevir', 'kucul', 'isinlan', 'uzan', 'yuvarlan', 'kartSek', 'takla']) assert.ok(!H.HAREKETLER[a], `boşta havuzunda olmamalı: ${a}`);
-  for (const a of ['nefes', 'dalga', 'sarkac', 'huzur', 'parmakUcu', 'isilti', 'halka']) assert.ok(H.HAREKETLER[a], `yeni hareket: ${a}`);
+  for (const a of ['zipzip', 'heyecan', 'spiral', 'salla', 'jole', 'dans', 'bak', 'gozDevir', 'kucul', 'isinlan', 'uzan', 'kartSek', 'takla']) assert.ok(!H.HAREKETLER[a], `boşta havuzunda olmamalı: ${a}`);
+  for (const a of ['nefes', 'dalga', 'sarkac', 'huzur', 'parmakUcu', 'isilti', 'halka', 'sekiz', 'yuvarlan']) assert.ok(H.HAREKETLER[a], `yeni hareket: ${a}`);
   for (const [a, h] of Object.entries(H.HAREKETLER)) assert.ok(h.t, `${a} türü`);
   const T = await import('../js/mebraTop.js');
   assert.deepEqual([...T.ANTIKLER].sort(), [...H.HAREKET_ADLARI].sort(), 'havuz ile çizimler birebir');

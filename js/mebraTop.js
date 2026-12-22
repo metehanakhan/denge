@@ -180,8 +180,14 @@ const ANTIK = {
   },
   // Yumuşak tek sekme
   zipla: () => hareket(1050, [{}, { y: 1, sx: 1.06, sy: 0.93, o: 0.2, e: 'cubic-bezier(.2,.6,.35,1)' }, { y: -17, sx: 0.98, sy: 1.03, o: 0.48, e: 'cubic-bezier(.6,0,.8,.5)' }, { y: 0, sx: 1.05, sy: 0.95, o: 0.74 }, { y: -2, sx: 0.995, sy: 1.01, o: 0.87 }, {}]),
-  // Küçük, yavaş bir sonsuz işareti
-  sekiz: () => akis(3200, (t, z) => ({ x: Math.sin(t * TAM) * 9 * z * (iceri() < 0 ? -1 : 1), y: Math.sin(t * TAM * 2) * 4 * z - 3 * z, r: Math.cos(t * TAM) * 5 * z, fx: Math.sin(t * TAM) * 5 * z })),
+  // Sekiz çizer: belirgin, geniş bir sekiz. Merkezi ekranın içine kayar, böylece sağ kenardan taşmaz; yüz gidişe eğilir
+  sekiz: () => { const y = iceri(); return akis(3000, (t, z) => { const a = t * TAM; return { x: y * (26 * z + Math.sin(a - Math.PI / 2) * 26 * z), y: Math.sin((a - Math.PI / 2) * 2) * 10 * z - 8 * z, r: y * Math.cos(a - Math.PI / 2) * 13 * z, fx: y * Math.cos(a - Math.PI / 2) * 6 * z }; }, 60); },
+  // Yuvarlanır: yüzü tam bir tur dönerek ekranın içine gider, durup göz kırpar, geri yuvarlanır. Işık ve gölge dönmez
+  yuvarlan: () => {
+    const y = iceri(), yol = Math.min(104, y < 0 ? konum.x - 12 : genislik() - BOY - 12 - konum.x), g = 'cubic-bezier(.45,.05,.3,1)';
+    setTimeout(() => { if (T.durum === 'kose') kirp(); }, 1330);
+    return hareket(3000, [{ e: 'ease-out' }, { x: y * -3, r: y * -8, o: 0.07, e: g }, { x: y * yol, r: y * 372, o: 0.41, e: 'ease-in-out' }, { x: y * (yol - 3), r: y * 360, o: 0.48, e: 'linear' }, { x: y * (yol - 3), r: y * 360, o: 0.55, e: g }, { x: y * -3, r: y * -10, o: 0.92, e: 'ease-in-out' }, {}]);
+  },
   selam: async () => {
     const once = top.dataset.durum;
     yuz('mutlu');
