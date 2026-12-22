@@ -5673,7 +5673,12 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .an-sahne { position: relative; margin: 0 calc(-1 * var(--b-5)); height: 44dvh; overflow: hidden;
   background: radial-gradient(ellipse 62% 58% at 50% 46%, #34415F 0%, #202941 48%, var(--sayfa-1) 100%); }
 :root[data-tema="acik"] .an-sahne { background: radial-gradient(ellipse 66% 60% at 50% 46%, #FFFFFF 0%, #EDF0F6 55%, var(--sayfa-1) 100%); }
-.an-sahne video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.an-sahne > img, .an-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.an-sahne canvas { opacity: 0; } .an-sahne.hazir canvas { opacity: 1; }
+.an-sahne video { position: absolute; width: 2px; height: 4px; opacity: .01; pointer-events: none; }
+.an-kas-ad { position: absolute; left: var(--b-3); bottom: var(--b-3); padding: 6px 12px; border-radius: var(--r-tam); background: rgb(14 19 34 / .82); color: #fff; font-size: var(--y-14); font-weight: 650; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.an-kas-ad::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #FF7A5C; }
+.kasli > .an-kas-ad { opacity: 1; transform: none; }
 .an-durak { display: grid; grid-template-columns: 1fr 1fr; height: 100%; align-items: center; }
 .an-durak img { width: 100%; display: block; }
 .an-ipucu { display: grid; gap: 2px; min-height: 54px; }

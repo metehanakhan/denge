@@ -24,7 +24,9 @@ for (const e of ekranlar.split(',')) {
   await git(`/?c=${++n}#/plan`); await bekle(900);
   await js(AC[e]); await bekle(1100);
   if (e === 'dinlen') { await js(`document.querySelector('[data-bitti]').click();`); await bekle(9000); }
-  await js(`const v = document.querySelector('.an-sahne video'); if (v) { v.pause(); await new Promise((r) => { v.onseeked = r; v.currentTime = ${zaman}; setTimeout(r, 1500); }); }`);
+  // zaman "2:1.25" gibi: 2. tekrar (0'dan), 1,25. saniye
+  const [tur, sn] = zaman.includes(':') ? zaman.split(':') : ['0', zaman];
+  await js(`const s = document.querySelector('.an-sahne[data-oynat]'), v = s?.querySelector('video'); if (v) { v.pause(); await new Promise((r) => { v.onseeked = r; v.currentTime = ${sn}; setTimeout(r, 1500); }); s.kareCiz(${tur}, ${sn}); }`);
   if (e === 'detayalt') await js(`document.querySelector('.sayfa-govde').scrollTo(0, 9999);`);
   await bekle(500);
   await writeFile(join(cikti, `${etiket}${e}-${cins}-${tema}.png`), await t.goruntu());
