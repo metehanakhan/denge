@@ -90,27 +90,29 @@ function dizinYap(ayar) {
     const aday = new Set(); for (const v of g) for (const k of v.keys()) for (const i of ters.get(k) || []) aday.add(i);
     const r = [];
     for (const i of aday) {
-      const x = kayit[i]; const dolu = new Map(); let soru = 0, top = 0, yer = 0; const eksik = [];
+      const x = kayit[i]; const dolu = new Map(); let soru = 0, top = 0, yer = 0, bas = 0; /* bas: Türkçede asıl ad sondadır ("kahve" → Türk kahvesi, kahve kreması değil) */ const eksik = [];
       t.forEach((w, j) => {
         let en = 0, hangi = -1;
         for (const [k, p] of g[j]) { const a = x.g.get(k); if (a && a[1] * p > en) { en = a[1] * p; hangi = a[0]; } }
         const ag = 1 + idf(w) / 6; top += ag;
-        if (en >= 0.6) { soru += ag * en; dolu.set(hangi, Math.max(dolu.get(hangi) || 0, en)); if (hangi === j) yer++; return; }
+        if (en >= 0.6) { soru += ag * en; if (hangi === x.ana.length - 1) bas = 0.06; dolu.set(hangi, Math.max(dolu.get(hangi) || 0, en)); if (hangi === j) yer++; return; }
         for (const k of g[j].keys()) if (x.ic.has(k)) { soru += ag * 0.8; return; } else if (x.ek.has(k)) { soru += ag * 0.6; return; }
         eksik.push(w);
       });
       if (!dolu.size && soru < 0.5) continue;
       let ad = 0, adT = 0; x.ana.forEach((w, k) => { const ag = 1 + idf(w) / 6; adT += ag; ad += ag * (dolu.get(k) || 0); });
+      // Marka söylenmediyse adın marka dışı kısmının tamamı da tam addır ("biskrem" → Ülker Biskrem)
+      const oz = x.ana.map((w, k) => k).filter((k) => !x.m.has(x.ana[k])); const ozPay = oz.length ? oz.reduce((t, k) => t + (dolu.get(k) || 0), 0) / oz.length : 0;
       const markaVar = [...x.m].some((w) => !genel.has(w) && [...dolu.keys()].some((k) => x.ana[k] === w));
-      const S = soru / top, A = adT ? ad / adT : 0;
-      r.push({ b: x.b, soru: S, ad: A, eksik, markaVar, markali: x.m.size > 0, puan: S * 2 + A + (yer ? 0.05 : 0) + (x.m.size ? (markaVar ? 0.1 : -0.45) : 0) - x.ic.size * 0.01 + (ayar.ekPuan?.(x.b) || 0) });
+      const S = soru / top, A = Math.max(adT ? ad / adT : 0, x.m.size ? ozPay * 0.97 : 0);
+      r.push({ b: x.b, soru: S, ad: A, eksik, markaVar: markaVar || (x.m.size > 0 && ozPay >= 0.8 && oz.some((k) => dolu.has(k) && !genel.has(x.ana[k]))), markali: x.m.size > 0, puan: S * 2 + A + (yer ? 0.05 : 0) + bas + (x.m.size ? (markaVar || (ozPay >= 0.8 && oz.some((k) => dolu.has(k) && !genel.has(x.ana[k]))) ? 0.1 : -0.45) : 0) - x.ic.size * 0.01 + (ayar.ekPuan?.(x.b) || 0) });
     }
     return r.sort((a, b) => b.puan - a.puan || a.b.ad?.length - b.b.ad?.length).slice(0, sinir);
   };
   return { ara, kur, sifirla: () => { d = null; } };
 }
 const besinler = () => [...(store.get().ozel || []), ...FOODS];
-const BESIN = dizinYap({ liste: besinler, anahtar: (b) => b.id, ad: (b) => b.ad, ek: (b) => b.arama, marka: (b) => b.marka });
+const BESIN = dizinYap({ liste: besinler, anahtar: (b) => b.id, ad: (b) => b.ad, ek: (b) => b.arama, marka: (b) => b.marka, ekPuan: (b) => (b.kat === 'Tatlılar' && /\(tatlı\)/.test(b.ad) ? -0.06 : 0) + (/(çiğ|kuru)/i.test(b.ad) && !b.marka ? -0.04 : 0) });
 paketliDinle(() => BESIN.sifirla());
 // Tarifler: iki kaynağın o anki kayıtları
 export const tumTarifler = () => [...Object.keys(YEMEK_TARIFLERI).filter((id) => YEMEK_TARIFLERI[id].adimlar?.length).map((id) => ({ k: `y:${id}`, ad: besinAdi(id) })), ...tarifler().filter((t) => t.adimlar?.length).map((t) => ({ k: `h:${t.id}`, ad: t.ad }))].filter((x) => x.ad);
@@ -156,14 +158,14 @@ const uyari = (k, K) => { const i = tarifIcerik(k); const l = K.t.kacin.filter((
 // =====================================================================================================================
 const OGE = [['p', /^protein[a-z]*$/, 'protein'], ['c', /^(karbonhidrat|karb)[a-z]*$/, 'karbonhidrat'], ['sk', /^seker(i|inin|den)?$/, 'şeker'], ['f', /^yag(i|inin)?$/, 'yağ'], ['l', /^(lif|lifi|posa|posasi)$/, 'lif'], ['s', /^(tuz|tuzu|sodyum|sodyumu)$/, 'tuz'], ['k', /^(kalori[a-z]*|kcal)$/, 'kalori']];
 const SORU_SOZ = new Set(('kac ne nedir neler kadar var mi mu mudur midir icinde iceriyor icerir icerigi degeri degerleri degerini deger besin besinleri detay detayi detaylari detayli bilgi bilgisi bilgileri bilgisini hakkinda ver verir verebilir misin musun soyle soyler anlat anlatir goster bana bir tane adet porsiyon porsiyonu '
-  + 'paket paketi paketinde paketin kutu kutusu sise sisesi gram gr ml gramda graminda gramin 100 yarisi yarim peki ya bu su sunu bunu onu acaba lutfen toplam yaklasik ortalama eder tam olarak nasil bir seydir urun urunu urunun urununun marka markali tanitir tani biliyor bilir merak ettim ediyorum istiyorum ogrenmek kacta gelir makro makrolari ozellikleri ozelligi olan olarak tanesi tanesinde dilim dilimi dilimde kase kasesi bardak bardagi yesem yersem icsem icersem iceyim alirim almis olurum bu').split(' '));
+  + 'paket paketi paketinde paketin kutu kutusu sise sisesi gram gr ml gramda graminda gramin 100 yarisi yarim peki ya bu su sunu bunu onu acaba lutfen toplam yaklasik ortalama eder tam olarak nasil bir seydir urun urunu urunun urununun marka markali tanitir tani biliyor bilir merak ettim ediyorum istiyorum orani miktari icindeki yaklasik ogrenmek kacta gelir makro makrolari ozellikleri ozelligi olan olarak tanesi tanesinde dilim dilimi dilimde kase kasesi bardak bardagi yesem yersem icsem icersem iceyim alirim almis olurum bu').split(' '));
 const DEGER_IST = /(^| )(kac (kalori|kcal|protein|karbonhidrat|yag|seker|lif|tuz|gram)|kalori[a-z]*|kcal|protein[a-z]*|karbonhidrat[a-z]*|yagi|sekeri|lifi|tuzu|sodyumu?|(ne kadar|kac gram) (yag|seker|lif|tuz)|besin deger[a-z]*|degerleri|detay[a-z]*|makro(lari)?|ozellikleri)( |$)/;
 const BILGI_IST = /(hakkinda (bilgi|ne)|bilgi(si|sini|lerini)? (ver|goster)|detay[a-z]*|(^| )(nedir|tanit|anlat|goster|bilir mi|biliyor m)[a-z]*)( |$)/;
 const KISISEL = /(^| )(gunde|gunluk|haftada|haftalik|hedef[a-z]*|kaldi|kalan[a-z]*|kalorim|proteinim|bugun|dun|yedim|yedik|ictim|aldim|almali[a-z]*|almam|almaliyim|yemeli[a-z]*|yakar|yakarim|yaktim|yakmak|yakilir|yurudum|yuruyus|kosu|spor|egzersiz|adim|dakika|ihtiyac[a-z]*|lazim|gerek[a-z]*|yeter[a-z]*|kilo|kg|vermek|zayifla[a-z]*|ekle|kaydet|yaz|sil|acigi|acik|ortalamam|en|hangi|hangisi|hangisinde|daha|yerine|alternatif[a-z]*|oner[a-z]*|listele|liste|altinda|ustunde|zararli|saglikli|faydali|yararli|neden|niye|niçin|olur|olmaz|iyi|kotu)( |$)/;
 const ICERIK_SOR = /(icindekiler|icinde ne(ler)? var|alerjen|katki|gluten (var|iceri)|vegan mi|palm|nova|nutri|laktoz (var|iceri)|tatlandirici|iz miktar)/;
 const YOK_SOZ = new Set(['icin', 'yani', 'ise', 'de', 'da', 'ki', 'ben', 'sen', 'benim', 'icinden', 'simdi', 'bide', 'birde', 'hem', 'tabak', 'tabagi', 'tabaginda']);
 const birim = (b) => (/ml/.test(b.por?.[0]?.[0] || '') || ['İçecekler', 'Kahve & Çay'].includes(b.kat) ? 'ml' : 'g');
-const tuzG = (mg) => { const t = (mg || 0) * 2.5 / 1000; return `${t > 0 && t < 0.1 ? iki(t) : ondalik(t)} g`; };
+const tuzG = (mg) => { const t = (mg || 0) * 2.5 / 1000; return `${t >= 0.005 && t < 0.1 ? iki(t) : ondalik(t)} g`; };
 const porAdi = (b, mk) => (/^\d+ (g|ml)$/.test(mk.ad) || new RegExp(`\\d ?${birim(b)}`).test(mk.ad) ? mk.ad : `${mk.ad} (${ondalik(mk.g)} ${birim(b)})`);
 // Değerin nereden geldiği ve kesinliği: { tahmini, metin }
 export function kaynakBilgisi(b) {
@@ -174,7 +176,7 @@ export function kaynakBilgisi(b) {
   if (b.kaynak) return { tahmini: true, metin: `Kaynak: ${b.kaynak}; tahmini.` };
   const s = kaynakSinifi(b.id), m = kaynakNotu(b.id);
   return s === 'ta' ? { tahmini: true, metin: 'Bu değerler tahmini: Türk kaynağıyla henüz doğrulanmadı.' } : s === 'he' ? { tahmini: true, metin: 'Bu değerler tahmini: ev tarifinin malzemelerinden hesaplandı.' }
-    : { tahmini: s === 'yb', metin: `${/^Kaynak|^Yabancı/.test(m) ? m : `Kaynak: ${kucuk(m)}`}.` };
+    : { tahmini: s === 'yb', metin: `${/^Kaynak|^Yabancı/.test(m) ? m : `Kaynak: ${/^Türkiye/.test(m) ? m : kucuk(m)}`}.` };
 }
 // Ürünün etiketinde kişinin kaçındığı bir alerjen var mı
 const URUN_ALERJEN = { gluten: /gluten|bugday|arpa|cavdar|yulaf|irmik|wheat|barley/, sut: /(^| )(sut|sutu|sut tozu|laktoz|peynir[a-z]*|krema|tereyag[a-z]*|milk|whey)( |$)/, yumurta: /yumurta|egg/, kuruyemis: /findik|ceviz|badem|kaju|antep fistig|sert kabuk|nuts/, yerfistigi: /yer ?fistig|peanut/, susam: /susam|tahin|sesame/, balik: /balik|fish/, kabuklu: /kabuklu|karides|crustacean/, soya: /soya|soy( |$)|soybean/, kereviz: /kereviz|celery/, hardal: /hardal|mustard/ };
@@ -187,8 +189,10 @@ function urunUyari(b, K) {
   const l = K.t.kacin.filter((a) => URUN_ALERJEN[a]?.test(y)), iz = K.t.kacin.filter((a) => !l.includes(a) && URUN_ALERJEN[a]?.test(z));
   return l.length ? ` Dikkat: etiketinde ${alerjenYazi(l)} var, sen bundan kaçınıyorsun.` : iz.length ? ` Dikkat: iz miktarda ${alerjenYazi(iz)} içerebilir.` : x.alerjenler || x.icindekiler ? '' : ` Alerjen bilgisi bende yok; ${alerjenYazi(K.t.kacin)} için paketin arkasını oku.`;
 }
+// "bir yemek kaşığı", "2 bardak": kaydın kendi porsiyon adlarından
+function olcuPor(b, n) { const m = n.match(/(?:^| )(\d+(?:\.\d+)?|yarim|bir)? ?((?:su|cay|yemek|tatli) )?(kasi[kg]|bardak|bardagi|fincan|avuc|kase|dilim|kepce|adet|tane)[a-z]*( |$)/); if (!m || (b.marka && /adet|tane|bardak/.test(m[3]))) return null; const kok = m[3].slice(0, 4), on = (m[2] || '').trim(); const l = (b.por || []).filter(([a]) => sozler(a).some((w) => w.startsWith(m[3] === 'tane' ? 'adet' : kok))); const p = (on ? l.find(([a]) => sozler(a).includes(on)) : m[3].startsWith('kasi') ? l.find(([a]) => /yemek/.test(a)) : null) || l[0]; if (!p) return null; const k = m[1] === 'yarim' ? 0.5 : m[1] && m[1] !== 'bir' ? +m[1] : 1; return { g: p[1] * k, ad: k === 1 ? p[0] : `${k === 0.5 ? 'yarım' : ondalik(k)} ${p[0].replace(/^1 /, '')}` }; }
 export function besinBilgisi(b, n, K, { oge = null, benzer = [] } = {}) {
-  const mk = miktar(b, n); const d = besinDeger(b, mk.g); const sk = b.sk != null ? (b.sk * mk.g) / 100 : null; const u = birim(b); const k = kaynakBilgisi(b); const ad = b.ad; const g1 = (x) => `${ondalik(Math.round((x || 0) * 10) / 10)} g`;
+  const mk = olcuPor(b, n) || miktar(b, n); const d = besinDeger(b, mk.g); const sk = b.sk != null ? (b.sk * mk.g) / 100 : null; const u = birim(b); const k = kaynakBilgisi(b); const ad = b.ad; const g1 = (x) => `${ondalik(Math.round((x || 0) * 10) / 10)} g`;
   const deger = { p: `${g1(d.p)} protein`, c: `${g1(d.c)} karbonhidrat`, sk: sk == null ? null : `${g1(sk)} şeker`, f: `${g1(d.f)} yağ`, l: `${g1(d.l)} lif`, s: `${tuzG(d.s)} tuz` };
   const yok = oge === 'sk' && sk == null;
   const ilk = yok ? `${ad} için şeker değeri bende yok; uydurmak istemem. ${buyuk(porAdi(b, mk))}: ${kc(d.k)}, ${deger.c}.` : oge && oge !== 'k' ? `${ad}, ${porAdi(b, mk)}: ${deger[oge]}. Kalorisi ${kc(d.k)}.` : `${ad}, ${porAdi(b, mk)}: ${kc(d.k)}.`;
@@ -198,17 +202,21 @@ export function besinBilgisi(b, n, K, { oge = null, benzer = [] } = {}) {
   const tk = !b.marka && tarifBulundu(b); const an = `${yalin(ad)}`;
   return C([ilk, oge && oge !== 'k' && !yok ? null : makro, [...digerPor, ...yuz].length ? `${buyuk([...digerPor, ...yuz].join(', '))}.` : null, `${k.metin}${urunUyari(b, K)}`].filter(Boolean).join('\n'), {
     niyet: 'urunBilgi', mf: { tip: 'besin', id: b.id }, baglam: { besin: b.id }, adimlar: ['Sorunu okudum', `Kaydı buldum: ${ad}`, `${mk.ad} için hesapladım`, k.tahmini ? 'Değerin tahmini olduğunu gördüm' : 'Değerin kaynağına baktım'],
-    ciplar: [...benzer.map((x) => `${yalin(x.ad)} kaç kalori?`), 'Bunu ekle', ...(tk ? [`${an} nasıl yapılır?`] : []), ...(b.marka ? [`${an} içinde ne var?`] : []), ...(oge ? ['Bütün değerleri göster'] : [])].slice(0, 4),
+    ciplar: [...benzer.map((x) => `${x.ad} kaç kalori?`), 'Bunu ekle', ...(tk ? [`${an} nasıl yapılır?`] : []), ...(b.marka ? [`${an} içinde ne var?`] : []), ...(oge ? ['Bütün değerleri göster'] : [])].slice(0, 4),
   });
 }
 const tarifBulundu = (b) => (YEMEK_TARIFLERI[b.id]?.adimlar?.length ? `y:${b.id}` : null);
 const temizle = (n, ek = null) => n.split(' ').filter((w) => w && !SORU_SOZ.has(w) && !YOK_SOZ.has(w) && !/^\d+(\.\d+)?$/.test(w) && !ek?.test(w));
 // Sorudan kayıt: { b } | { adaylar } | null. Besin öğesi sözü önce adın parçası sayılır ("zeytin yağı"), olmazsa atılır.
+const OLCU_SOZ = /(^| )(?:\d+(?:\.\d+)?|yarim|bir)? ?((?:su|cay|yemek|tatli|kahve) )?(kasi[kg][a-z]*|bardak|bardagi|fincan[a-z]*|avuc|kase|tabak|dilim|kepce|kup|top|kare)(?= |$)/g;
 export function besinAra(n) {
+  n = n.replace(OLCU_SOZ, ' ').replace(/\s+/g, ' ').trim();
   const q0 = temizle(n).filter((w) => !/^(kalori[a-z]*|kcal)$/.test(w)); if (!q0.length || q0.length > 7) return null;
   const q1 = q0.filter((w) => !OGE.some(([, re]) => re.test(w)));
   const tam = (r) => r && r.soru >= 0.84 && r.ad >= 0.55 && !r.eksik.length;
   let l = BESIN.ara(q0);
+  // Ayrı yazılan bitişik ad: "zeytin yağı", "kara biber"
+  for (let i = 0; i + 1 < q0.length; i++) { const y = BESIN.ara([...q0.slice(0, i), q0[i] + q0[i + 1], ...q0.slice(i + 2)]); if (y[0] && !y[0].eksik.length && y[0].soru >= 0.84 && y[0].puan > (l[0]?.eksik.length ? 0 : l[0]?.puan || 0) + 0.2) l = y; }
   if (q1.length && q1.length < q0.length && !(tam(l[0]) && l[0].ad >= 0.8)) l = BESIN.ara(q1);
   const a = l[0]; if (!a) return null;
   // Sorudaki her söz kayıtta karşılık bulmalı; uzun marka adında bir söz eksik kalabilir
@@ -217,10 +225,10 @@ export function besinAra(n) {
   if (a.markali && !a.markaVar && a.ad < 0.6) return null;
   const yakin = l.filter((x) => x !== a && x.puan >= a.puan - 0.12 && !x.eksik.length && x.b.ad !== a.b.ad);
   if (a.markali && a.ad < 0.75 && yakin.length) return { adaylar: [a, ...yakin].slice(0, 3).map((x) => x.b) };
-  return { b: a.b, kesin: a.soru >= 0.84 && a.ad >= 0.75, ad: a.ad, benzer: a.markali ? [] : l.slice(1).filter((x) => !x.markali && !x.eksik.length && x.puan >= a.puan - 0.3 && yalin(x.b.ad) !== yalin(a.b.ad)).slice(0, 1).map((x) => x.b) };
+  return { b: a.b, kesin: a.soru >= 0.84 && a.ad >= 0.75, ad: a.ad, benzer: a.markali ? [] : l.slice(1).filter((x) => !x.markali && !x.eksik.length && x.puan >= a.puan - 0.3 && x.b.ad !== a.b.ad && (yalin(x.b.ad) === yalin(a.b.ad) || x.ad >= 0.7)).slice(0, 2).map((x) => x.b) };
 }
 function urunSorusu(ham, n, b, K, X) {
-  const oge = OGE.find(([, re]) => n.split(' ').some((w) => re.test(w)))?.[0] || null; const mf = b.mf;
+  const ogeler = OGE.filter(([, re]) => n.split(' ').some((w) => re.test(w))); const oge = ogeler.length === 1 ? ogeler[0][0] : null; const mf = b.mf;
   const son = mf?.tip === 'besin' && besinler().find((x) => x.id === mf.id);
   // Az önce konuşulan ürünün devamı: "proteini ne kadar", "100 gramı", "kaynağı ne", "tahmini mi", "tarifi var mı"
   if (son && n.split(' ').length <= 7) {
@@ -228,18 +236,24 @@ function urunSorusu(ham, n, b, K, X) {
     if (!kalan.length && /(kaynag|kaynak|nereden|tahmin|kesin mi|dogru mu|emin)/.test(n)) { const k = kaynakBilgisi(son); return C(k.tahmini ? `Evet, tahmini. ${k.metin.replace(/^Bu değerler tahmini: /, '').replace(/^./, (h) => h.toLocaleUpperCase('tr'))}` : `Tahmini değil. ${k.metin}`, { niyet: 'urunBilgi', mf, baglam: { besin: son.id }, ciplar: ['Bütün değerleri göster', 'Bunu ekle'], adimlar: ['Değerin kaynağına baktım'] }); }
     if (!kalan.length && (oge || /(^| )(\d+|yarisi|yarim|paket[a-z]*|kutu[a-z]*|butun|tum|tamami|hepsi|detay[a-z]*|deger[a-z]*|porsiyon[a-z]*)( |$)/.test(n)) && !KISISEL.test(n)) return besinBilgisi(son, n, K, { oge });
   }
+  if (/(^| )(bu|su|o) (urun|besin|deger)[a-z]* .*(tahmin|kesin|dogru)|(deger|urun)[a-z]* .*tahmini mi/.test(n) && !son) return C('Hangi ürünü soruyorsun? Adını yaz; değerin etiketten mi geldiğini, yoksa tahmini mi olduğunu söyleyeyim.', { niyet: 'urunBilgi', mf: null, ciplar: ['Kaç kalorim kaldı?', 'Paket arkasını nasıl okurum?'], adimlar: ['Sorunu okudum'] });
   if (ICERIK_SOR.test(n) || KISISEL.test(n) || / (mi|mu) .+ (mi|mu)( |$)/.test(n)) return null;
   const ist = DEGER_IST.test(n) || (oge && /(ne kadar|kac|var mi)/.test(n)); const bilgi = BILGI_IST.test(n); const kisa = n.split(' ').length <= 5;
   if (!ist && !bilgi && !kisa) return null;
   // İki ya da daha çok yemek birlikte sorulduysa ("2 yumurta 1 simit kaç kalori") toplamı eski yol verir
-  if (/ (ve|ile|arti) |,/.test(` ${ham} `) || (/\d/.test(n) && besinKalemleri(ham).length > 1)) return null;
+  { const kl = ist && / (ve|ile|artı) |,|\d/.test(` ${ham} `) ? besinKalemleri(ham.replace(/(kaç|kac|kalori\S*|kcal|toplam|eder|besin değeri|protein\S*|ne kadar|\?)/gi, ' ')) : []; if (kl.length > 1) return toplamCevap(kl, oge); }
+  if (/ (ve|ile|arti) |,/.test(` ${ham} `)) return null;
   const r = besinAra(n); if (!r) return ist && !bilgi ? markaYok(ham, n) : null;
   if (r.adaylar) return ist || bilgi ? C(`Birkaç ürün buldum; hangisini soruyorsun?\n${r.adaylar.map((x, i) => `${i + 1}. ${x.ad}: 100 ${birim(x)} ${kc(x.k)}`).join('\n')}`, { niyet: 'urunBilgi', mf: { tip: 'sec', idler: r.adaylar.map((x) => x.id) }, ciplar: r.adaylar.map((x) => `${yalin(x.ad)} kaç kalori?`), adimlar: ['Sorunu okudum', `${r.adaylar.length} benzer ürün buldum`] }) : null;
   // Genel bir yiyeceğin anlatımı bilgi bankasında kalır ("yumurta hakkında bilgi ver"); paketli üründe etiket bilgisi verilir
   if (!ist && !(r.b.marka && r.kesin && (bilgi || !/\d/.test(n)))) { if (!(bilgi && r.kesin && /(detay|ozellik|besin deger)/.test(n))) return null; }
   // Miktarlı ve çok parçalı porsiyonlarda ("2 yumurta kaç kalori") hazır ayrıştırıcı daha doğru
   { const m = !r.b.marka && /(^| )\d/.test(n) && !/(^| )100 ?(g|gr|gram|ml)/.test(n) ? besinKalemleri(ham) : []; if (m.length === 1 && m[0].fid === r.b.id) return miktarli(r.b, m[0], K, oge); }
-  return besinBilgisi(r.b, n, K, { oge, benzer: r.kesin ? [] : r.benzer });
+  return besinBilgisi(r.b, n, K, { oge, benzer: r.benzer });
+}
+function toplamCevap(kl, oge) {
+  const t = (a) => kl.reduce((x, y) => x + (y[a] || 0), 0); const ad = { p: 'protein', c: 'karbonhidrat', f: 'yağ', l: 'lif' }[oge];
+  return C(`Toplam ${ad ? `${ondalik(t(oge))} g ${ad}, ` : ''}${kc(t('k'))}${ad ? '' : `; ${ondalik(t('p'))} g protein, ${ondalik(t('c'))} g karbonhidrat, ${ondalik(t('f'))} g yağ`}.\n${kl.map((x) => `- ${yalin(x.ad)}, ${x.por === 'gram' ? `${sayi(x.mik)} g` : `${ondalik(x.mik)} × ${x.por.replace(/^1 /, '')}`}: ${kc(x.k)}`).join('\n')}`, { niyet: 'urunBilgi', mf: null, ciplar: ['Kaç kalorim kaldı?', 'Ne pişireyim?'], adimlar: ['Yazdığın yemekleri tek tek buldum', 'Değerlerini topladım'] });
 }
 function miktarli(b, m, K, oge) { const c = besinBilgisi(b, `${m.g} g`, K, { oge }); c.metin = c.metin.replace(`${m.g} g:`, `${m.por === 'gram' ? `${sayi(m.g)} g` : `${ondalik(m.mik)} × ${m.por.replace(/^1 /, '')} (${sayi(m.g)} ${birim(b)})`}:`); return c; }
 // Markası kataloğumuzda olmayan ya da hiç bulunamayan ürün: değer uydurulmaz
@@ -289,19 +303,20 @@ export function tarifAraCanli(n) {
   return { k: a.b.k, ad: a.b.ad, kesin: a.ad >= 0.7 && a.soru >= 0.8, digerleri: y.slice(0, 3).map((x) => x.b) };
 }
 const porsiyonSatiri = (d, K) => `Bir porsiyonu ${d.kcal != null ? kc(d.kcal) : 'hesaplanamadı'}${d.protein != null && !K.sg.bobrek ? `, ${ondalik(d.protein)} g protein` : ''}`;
-function tarifAc(k, K, X, { kisi = null, on = '', diger = [] } = {}) {
+function tarifAc(k, K, X, { kisi = null, on = '', diger = [], kisa = false } = {}) {
   const d = olcekliTarif(k, kisi); if (!d) return null;
   const u = uyari(k, K); const sigar = K.kalan != null && d.kcal ? (d.kcal <= K.kalan ? `, bugün kalan ${kc(K.kalan)} içine sığar` : K.kalan > 0 ? `; bugün kalanın ${kc(K.kalan)}, yarım porsiyon daha uygun` : '') : '';
-  return C([`${on}${d.ad}: ${kisi ? `${kisi} kişilik malzeme hazır` : `${d.porsiyon} porsiyon`}${d.sure ? `, ${sureYaz(d.sure)}` : ''}.`, u, `${porsiyonSatiri(d, K)}${sigar}.`, `${kisi ? '' : 'Kaç kişi olduğunuzu yaz, malzemeyi ona göre ayarlayayım. '}Hazırsan “başla” yaz, adım adım gidelim.`].filter(Boolean).join('\n'), {
+  return C([`${on}${d.ad}: ${kisi ? `${kisi} kişilik malzeme hazır` : `${d.porsiyon} porsiyon`}${d.sure ? `, ${sureYaz(d.sure)}` : ''}.`, u, kisa ? 'Ölçüler kartta, gramları da yanında yazıyor.' : `${porsiyonSatiri(d, K)}${sigar}.`, `${kisi ? '' : 'Kaç kişi olduğunuzu yaz, malzemeyi ona göre ayarlayayım. '}Hazırsan “başla” yaz, adım adım gidelim.`].filter(Boolean).join('\n'), {
     niyet: 'mutfakTarif', w: { tip: 'tarifDetay', k, ...(kisi ? { kisi } : {}) }, tarif: k, gosterilen: [k], mf: { tip: 'tarif', k, kisi, i: null }, ciplar: ['Başla', kisi ? 'Malzemem eksik' : kisi === 2 ? '4 kişilik' : '2 kişilik', ...diger.slice(0, 1).map((x) => `${yalin(x.ad)} tarifi`), 'Başka tarif öner'], adimlar: ['Tarifi uygulamanın tariflerinden buldum', ...(kisi ? [`Malzemeyi ${kisi} kişiye göre hesapladım`] : []), ...(tercihBos(K.t) ? [] : ['Kaçındığın malzemelere baktım'])],
   });
 }
 const adimCevap = (mf, i, on = '') => {
   const d = olcekliTarif(mf.k, mf.kisi); const n = d.adimlar.length; const a = d.adimlar[i]; const son = i === n - 1;
-  return C(`${on}${i + 1}. adım (toplam ${n}): ${a.m}${son ? '\nBu son adımdı, afiyet olsun! Pişince “ekle” yaz, bir porsiyonu öğününe yazalım.' : ''}`, { niyet: 'pisir', w: { tip: 'pisir', k: mf.k, i, ...(mf.kisi ? { kisi: mf.kisi } : {}) }, tarif: mf.k, mf: { ...mf, i, yas: 0 }, ciplar: son ? ['Öğünüme ekle', 'Bir önceki adım'] : ['Sıradaki', ...(i ? ['Bir önceki'] : []), 'Malzemem eksik'], adimlar: [`${yalin(d.ad)} tarifinin ${i + 1}. adımını açtım`] });
+  return C(`${on}${i + 1}. adım (toplam ${n}): ${a.m}${son ? '\nBu son adımdı, afiyet olsun! Pişince “ekle” yaz, bir porsiyonu öğününe yazalım.' : ''}`, { niyet: 'pisir', w: { tip: 'pisir', k: mf.k, i, ...(mf.kisi ? { kisi: mf.kisi } : {}) }, tarif: mf.k, mf: { ...mf, i, yas: 0, soz: !mf.soz }, ciplar: son ? ['Öğünüme ekle', 'Bir önceki adım'] : [mf.soz ? 'Sonraki adım' : 'Sıradaki', // aynı söz arka arkaya çip olarak elenir (js/mebra.js); ikisi dönüşümlü
+      ...(i ? ['Bir önceki'] : []), 'Malzemem eksik'], adimlar: [`${yalin(d.ad)} tarifinin ${i + 1}. adımını açtım`] });
 };
 function ogunKarti(k, n, X, mik = 1) {
-  const kl = porsiyonKalemi(k); if (!kl) return null; const ogun = ogunBul(n) || saatOgunu(X.saat);
+  const kl = porsiyonKalemi(k); if (!kl) return null; const ogun = ogunBul(n)[0]?.id || saatOgunu(X.saat);
   if (mik !== 1) { kl.mik = mik; for (const a of ['g', 'k', 'p', 'c', 'f', 'l', 's']) if (kl[a] != null) kl[a] = Math.round(kl[a] * mik * 10) / 10; kl.k = Math.round(kl.k); kl.g = Math.round(kl.g); kl.s = Math.round(kl.s || 0); }
   return C(`${buyuk(OGUN_YON[ogun])} ${kucuk(yalin(kl.ad))}, ${mik === 1 ? '1 porsiyon' : mik === 0.5 ? 'yarım porsiyon' : `${ondalik(mik)} porsiyon`} (${kc(kl.k)}) yazıyorum. Doğruysa “Kaydet” düğmesine dokun ya da “kaydet” yaz.`, { niyet: 'yazKayit', w: { tip: 'yazKayit', kalemler: [kl], su: 0, ogun }, mf: null, ciplar: ['Kaydet', 'Vazgeç'], adimlar: ['Tarifin bir porsiyonunu hesapladım', 'Onay kartını hazırladım'] });
 }
@@ -328,8 +343,8 @@ function tarifDevam(ham, n, b, K, X) {
   // Öğüne ekleme: bitince ya da tarif açıkken "ekle"
   if (kel <= 7 && YEMEK_EKLE.test(n) && !temizle(n, /^(ekle|yaz|kaydet|yedim|isle|ogun[a-z]*|aksam[a-z]*|ogle[a-z]*|kahvalti[a-z]*|ara|yarim|yarisini|iki|bir|evet|tamam|hadi|bunu|tarif[a-z]*|yemegi|olarak)$/).length) return ogunKarti(mf.k, n, X, /(yarim|yarisi)/.test(n) ? 0.5 : +(n.match(/(?:^| )(\d(?:\.5)?) porsiyon/)?.[1] || 1));
   if (pisiyor && mf.i >= N && /^(evet|olur|tamam|ekle|yaz|tabii?|hadi)( |$)/.test(n) && taze) return ogunKarti(mf.k, n, X);
-  { const ks = kisiBul(n) || (kel <= 3 && /^(\d{1,2})( kisi[a-z]*| olsun| icin)?$/.test(n) && taze && !pisiyor ? +n.match(/\d+/)[0] : null); if (ks && ks <= 20 && kel <= 8 && !temizle(n, TARIF_DOLGU).filter((w) => !/^(olsun|olacak|gore|ayarla[a-z]*|olacagiz|oldugumuz[a-z]*|yemege|toplam|hesapla[a-z]*|miktar[a-z]*|olcu[a-z]*|kisi[a-z]*|porsiyon[a-z]*|ben|biz|ikimiz|sadece)$/.test(w)).length) { const y = { ...mf, kisi: ks }; if (pisiyor && mf.i < N) return adimCevap(y, mf.i, `Miktarları ${ks} kişiye göre ayarladım. `); return tarifAc(mf.k, K, X, { kisi: ks }); } }
-  if (!pisiyor) { if (taze && BASLA.test(n)) return adimCevap(mf, 0, `${mf.kisi ? `${mf.kisi} kişilik ölçüyle b` : 'B'}aşlıyoruz. `); }
+  { const ks = kisiBul(n) || (kel <= 3 && /^(\d{1,2})( kisi[a-z]*| olsun| icin)?$/.test(n) && taze && !pisiyor ? +n.match(/\d+/)[0] : null); if (ks && ks <= 20 && kel <= 8 && !temizle(n, TARIF_DOLGU).filter((w) => !/^(olsun|olacak|gore|ayarla[a-z]*|olacagiz|oldugumuz[a-z]*|yemege|toplam|hesapla[a-z]*|miktar[a-z]*|olcu[a-z]*|kisi[a-z]*|porsiyon[a-z]*|ben|biz|ikimiz|sadece)$/.test(w)).length) { const y = { ...mf, kisi: ks }; if (pisiyor && mf.i < N) return adimCevap(y, mf.i, `Miktarları ${ks} kişiye göre ayarladım. `); return tarifAc(mf.k, K, X, { kisi: ks, kisa: true }); } }
+  if (!pisiyor) { if (taze && (BASLA.test(n) || (SIRADAKI.test(n) && /(sirada|sonra|devam|ilerle|hazir|simdi)/.test(n)))) return adimCevap(mf, 0, `${mf.kisi ? `${mf.kisi} kişilik ölçüyle b` : 'B'}aşlıyoruz. `); }
   else {
     const m = n.match(/^(?:peki |bana )?(\d{1,2})(?:\.| ?inci| ?nci| ?uncu| ?ncu)? ?adim[a-z]*( .{0,14})?$/); if (m && +m[1] >= 1 && +m[1] <= N) return adimCevap(mf, +m[1] - 1);
     if (/(bastan|en bastan|basa don|ilk adim)/.test(n) && kel <= 5) return adimCevap(mf, 0, 'Baştan alıyoruz. ');
@@ -374,7 +389,8 @@ function eldekiler(ham, n, b, K, haric = [], onceki = []) {
   const adlar = [...new Set([...onceki, ...r.malzemeler.map((m) => m.ad || m)])]; let l = r.tarifler.filter((x) => uygun(x.k, K) && saglikUygun(x.k, K) && !haric.some((h) => x.eksik.concat(x.eslesen).some((e) => malzemeUyar(e, h))));
   const hepsi = l.length; if (K.kalan != null && K.kalan > 150) { const y = l.filter((x) => x.kcal <= K.kalan); if (y.length) l = y; }
   if (!l.length) return C(`${veli(adlar)} ile ${kacinMetni(K) ? `sana uygun, içinde ${kacinMetni(K)} olmayan` : 'eşleşen'} bir tarifim yok. Bir iki malzeme daha yaz, yeniden bakayım.`, { niyet: 'mutfakListe', mf: { tip: 'liste', kler: [], mal: adlar }, ciplar: ['Ne pişireyim?', 'Alışveriş listesi'], adimlar: [`${r.tarifler.length} tarife baktım`] });
-  l = l.slice(0, 8).sort((a, c) => a.eksik.length - c.eksik.length || c.eslesen.length - a.eslesen.length).slice(0, 3); const eksik = new Map(l.map((x) => [x.k, [...new Set(x.eksik)]]));
+  const kull = (x) => r.malzemeler.filter((m) => x.eslesen.some((e) => malzemeUyar(e, m.ad || m))).length; // elindekilerin çoğunu kullanan önde
+  l = l.sort((a, c) => kull(c) - kull(a) || a.eksik.length - c.eksik.length).slice(0, 3); const eksik = new Map(l.map((x) => [x.k, [...new Set(x.eksik)]]));
   const c = secenek(l.map((x) => x.k), K, `${veli(adlar)} ile şunları yapabilirsin:`, { mal: { ham, adlar, haric }, eksik, adim: `Elindekileri tariflerle karşılaştırdım: ${hepsi} tarif uydu` }); if (c) c.menuK = l.map((x) => x.k); return c;
 }
 const malzemeUyar = (ad, h) => { const a = sozler(yalin(ad)); return sozler(h).some((w) => a.some((y) => [...govdeler(w).keys()].some((g) => g.length > 2 && govdeler(y).has(g)))); };
@@ -410,7 +426,7 @@ function secmeSorusu(ham, n, b, K, X) {
   if ((ELDE.test(n) || / var( |$)/.test(n)) && NE_YAP.test(n) && !/(vakt|zaman|misafir|toplanti|dugun|spor|agri|sorun|alerji|sinav|menu|kalorim)/.test(n)) return eldekiler(ham, n, b, K);
   const ist = /(^| )(oner[a-z]*|tarif[a-z]*|ne (pis|yap|yes|yiy|hazirla)[a-z]*|yemek (bul|soyle|fikri)|yemegi[a-z]*|yiyebilirim)( |$)/.test(n); if (!ist) return null;
   if (ALERJI.test(n) && K.yazilan.length) { const c = oner(n, b, K, X, { on: `İçinde ${alerjenYazi(K.yazilan)} olmayan tarifler:` }); if (c) c.metin = c.metin.replace(/\nHangisini/, '\nCiddi alerjide az miktar da tepki yapabilir, etiketteki “eser miktarda” satırına bak.\nHangisini'); return c; }
-  if (/(^| )yeni( eklenen| gelen)? (bir )?(tarif|yemek)[a-z]*/.test(n) || /(kalan kalori|kalorime|kalanima)[a-z]* .*(tarif|yemek|pisir)|(tarif|yemek)[a-z]* .*(kalan kalori|kalorime)/.test(n) || (/\d ?(dk|dakika)|yarim saat/.test(n) && /(tarif|yemek|pisir|yap|hazir)/.test(n) && !/(yuru|spor|egzersiz|kos)/.test(n))) return oner(n, b, K, X);
+  if (/(^| )yeni( eklenen| gelen| cikan)? (bir |1 )?(tarif|yemek)[a-z]*/.test(n) || /(kalan kalori|kalorime|kalanima)[a-z]* .*(tarif|yemek|pisir)|(tarif|yemek)[a-z]* .*(kalan kalori|kalorime)/.test(n) || (/\d ?(dk|dakika)|yarim saat/.test(n) && /(tarif|yemek|pisir|yap|hazir)/.test(n) && !/(yuru|spor|egzersiz|kos)/.test(n))) return oner(n, b, K, X);
   return null;
 }
 const KAYIT_SOZ = /(^| )(yedim|yedik|ictim|ictik|kaydet|ekle|sil|yazdim|ekledim)( |$)/;
@@ -450,7 +466,7 @@ export const surumMaddeleri = (surum = null) => { const l = Object.keys(SURUM_NO
 function yenilik(n, K) {
   const urun = /(^| )yeni( eklenen| gelen| cikan)? (urun|besin|yiyecek)[a-z]*( |$)/.test(n), menu = /(^| )yeni( eklenen| gelen)? menu[a-z]*( |$)/.test(n);
   if (urun && !/(ekle( |$)|kaydet|nasil)/.test(n)) { const p = FOODS.filter((f) => f.marka).length; return C(`Katalogda şu an ${sayi(FOODS.length)} kayıt var, ${sayi(p)} tanesi markalı ürün. Hangisinin ne zaman eklendiği yazmıyor, o yüzden “yeni” diye ayıramam. Bir ürünün adını yaz, değerlerini hemen söyleyeyim.`, { niyet: 'yenilik', ciplar: ['Yenilikler neler?', 'Yeni tariflerden öner'], adimlar: ['Kataloğu saydım'] }); }
-  if (!menu && (!YENI_SOR.test(n) || /(hatirlat|bildirim|kontrol et|nasil guncel|guncelle( |$)|kilo|tarif|yemek)/.test(n))) return null;
+  if (!menu && (!YENI_SOR.test(n) || /(hatirlat|bildirim|indir|yukle|bakar mi|(^| )bak( |$)|(surum|guncelleme)[a-z]* var|kontrol et|nasil guncel|guncelle( |$)|kilo|tarif|yemek)/.test(n))) return null;
   const s = surumMaddeleri(n.match(/(\d+\.\d+\.\d+)/)?.[1] || null) || surumMaddeleri(); if (!s) return null;
   return C(`${s.surum} sürümüyle gelenler:\n${s.maddeler.map((m) => `- ${m.baslik}: ${kucuk(m.metin)}`).join('\n')}\nBirini merak edersen sor, göstereyim.`.replace(/: ([“"])/g, ': $1'), { niyet: 'yenilik', mf: { tip: 'yenilik' }, ciplar: ['Yeni tariflerden öner', 'Hangi menüler var?', 'Neler yapabilirsin?'], adimlar: ['Uygulamanın sürüm notlarını okudum'] });
 }
@@ -460,7 +476,7 @@ function yenilik(n, K) {
 // =====================================================================================================================
 /** kusku: güvenlik sınıflarının toplam olasılığı yüksek mi; yalnizAlerji: yüksekliği tek başına alerji konusu mu yapıyor. */
 export function mutfak(ham, s, b, { simdi = new Date(), kusku = false, yalnizAlerji = false, rast = Math.random } = {}) {
-  const n = sayilariCevir(sadelestirZ(ham)).replace(/(^| )kac tane kalori/g, '$1kac kalori').trim(); if (!n || n.split(' ').length > 24 || (b.yemeSay || 0) > 0 || b.krizSon) return null;
+  const n = sayilariCevir(sadelestirZ(ham)).replace(/(^| )kac tane kalori/g, '$1kac kalori').replace(/(^| )1 (?=(daha|onceki|geri|tarif|sey|yemek|malzeme|kez|yeni|urun)[a-z]*( |$))/g, '$1bir ').replace(/(^| )0\.5 (?!litre|lt|kilo|kg)/g, '$1yarim ').trim(); if (!n || n.split(' ').length > 24 || (b.yemeSay || 0) > 0 || b.krizSon) return null;
   // Onay bekleyen kart, süren görüşme ve oyun kendi cevabını bekler
   if (b.kart?.durum === 'bekliyor' && n.split(' ').length <= 3 && !/^(siradaki|sonraki|onceki|bir onceki|basla)/.test(n)) return null;
   if ((b.gorusme && !b.gorusme.ara) || (b.rutin && !b.rutin.ara && !b.rutin.durdu) || b.akis || b.bilmece || b.oyunSecim || b.bekleyen === 'ruh' || b.planAdim) return null;
