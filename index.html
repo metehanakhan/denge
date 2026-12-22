@@ -62,7 +62,7 @@
   <link rel="modulepreload" href="js/plan.js">
   <script>
     // iPhone'da ana ekrandan açılınca bu ayar ekranı durum çubuğu kadar kısaltıyor, altta boş şerit kalıyor (iOS 26.5'te ölçüldü)
-    if (navigator.standalone) { const v = document.querySelector('meta[name=viewport]'); v.content = v.content.replace(', interactive-widget=resizes-content', ''); }
+    if (navigator.standalone) { const v = document.querySelector('meta[name=viewport]'); v.content = v.content.replace(/, interactive-[^,]+/, ''); }
     // iOS 15.0–15.3 Safari: Array/String .at() ve structuredClone yok (15.4'te geldi); modüllerden önce küçük yama
     (function () {
       function at(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; }
