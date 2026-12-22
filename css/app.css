@@ -3619,7 +3619,7 @@ body.mebra-acik { overflow: hidden; }
 .sekme-gizli .mb-top *, .sekme-gizli .mb-sohbet * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .mb-top *, .mb-is, .mb-is *, .mb-dusunce, .mb-imlec, .mb-tik, .mb-gun i, .mb-zaman, .mb-tarif img, .mb-kutlama-isik { animation: none !important; }
-  .mb-top, .mb-top-kap, .mb-ipucu, .mb-gozler, .mb-goz, .mb-bardak i, .mb-ilerle i, .mb-kutu svg, .mb-m-yazi::after, .mb-tarif, .mb-d-govde, .mb-oneri, .mb-td-sek button { transition: none !important; }
+  .mb-top, .mb-top-kap, .mb-gozler, .mb-goz, .mb-bardak i, .mb-ilerle i, .mb-kutu svg, .mb-m-yazi::after, .mb-tarif, .mb-d-govde, .mb-oneri, .mb-td-sek button { transition: none !important; }
   .mb-dusunce { color: var(--metin-2); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
   .mb-oneri:hover, .mb-oneri:active, .mb-tarif.soluk { transform: none; }
 }
