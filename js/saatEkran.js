@@ -69,7 +69,7 @@ export function canliHtml(s, m) {
   const gelen = beklenen.filter((x) => d[x.id]);
   return { gelen: gelen.length, html: `<div class="sb-canli">${saatCiz(kadranVerisi(s, anahtar(), adimHedefi().hedef), { boy: 190, telefon })}
       <h3>${gelen.length ? 'Veriler geliyor' : 'Bağlandı, ilk veri bekleniyor'}</h3></div>
-    <div class="sb-gelen">${beklenen.map((x) => `<div class="${d[x.id] ? 'var' : ''}">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${d[x.id] ? gunYaz(d[x.id].t) : 'bekleniyor'}</span></span>${d[x.id] ? `<b class="sb-deger">${esc(d[x.id].deger)}</b>` : ''}</div>`).join('')}</div>` };
+    <div class="sb-gelen">${beklenen.map((x) => `<div class="${d[x.id] ? 'var' : ''}">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${d[x.id] ? `${d[x.id].ne ? `${esc(d[x.id].ne)}, ` : ''}${d[x.id].gece && gunYaz(d[x.id].t) === 'bugün' ? 'bu gece' : gunYaz(d[x.id].t)}` : 'bekleniyor'}</span></span>${d[x.id] ? `<b class="sb-deger">${esc(d[x.id].deger)}</b>` : ''}</div>`).join('')}</div>` };
 }
 const canliSayfa = (s, m, sdk) => {
   const { gelen, html } = canliHtml(s, m), telefon = s.saatKur?.yol === 'telefon';

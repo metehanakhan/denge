@@ -54,9 +54,9 @@ export function sonDegerler(s) {
   const o = {}, gunler = Object.keys(s.gunler || {}).sort().reverse().slice(0, 30);
   const a = gunler.find((t) => s.gunler[t].adim > 0 && ['hc', 'tel'].includes(s.gunler[t].adimKaynak));
   if (a) o.adim = { deger: bin(s.gunler[a].adim), t: a };
-  for (const t of gunler) { const h = (s.gunler[t].hareket || []).filter((x) => x.kaynak === 'hc').at(-1); if (h) { o.egzersiz = { deger: `${h.ad}, ${h.dk} dk`, t }; break; } }
+  for (const t of gunler) { const h = (s.gunler[t].hareket || []).filter((x) => x.kaynak === 'hc').at(-1); if (h) { o.egzersiz = { deger: `${h.dk} dk`, ne: h.ad.replace(/ \(.*/, ''), t }; break; } }
   const v = s.saglikVeri || {}, hc = (l) => son((l || []).filter((x) => x.kaynak === 'hc'));
-  const u = hc(v.uyku); if (u) o.uyku = { deger: saDk(u.saat), t: u.t };
+  const u = hc(v.uyku); if (u) o.uyku = { deger: saDk(u.saat), t: u.t, gece: true };
   const n = hc(v.nabiz); if (n) o.nabiz = { deger: `${n.deger} atım`, t: n.t };
   const y = hc(v.yagTarti); if (y) o.yag = { deger: `%${String(y.yuzde).replace('.', ',')}`, t: y.t };
   const tn = hc(v.tansiyon); if (tn) o.tansiyon = { deger: `${tn.buyuk}/${tn.kucuk}`, t: tn.t };
