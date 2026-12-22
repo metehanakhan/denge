@@ -119,5 +119,5 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
     return Buffer.from(data, 'base64');
   }
   const olaylarDinle = (method, fn) => dinleyici.set(method, fn);
-  return { ADRES, chrome, cdp, js, git, boyut, tema, goruntu, kapat, hatalar, indirme, olaylarDinle };
+  return { ADRES, sunucu, chrome, cdp, js, git, boyut, tema, goruntu, kapat, hatalar, indirme, olaylarDinle };
 }

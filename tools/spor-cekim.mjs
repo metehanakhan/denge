@@ -25,7 +25,7 @@ let n = 1;
 for (const e of ekranlar.split(',')) {
   await git(`/?c=${++n}#/plan`); await bekle(900);
   await js(AC[e]); await bekle(1100);
-  if (e === 'sayac') { await js(`document.querySelector('[data-basla]').click();`); await bekle(3400); await js(`document.querySelector('.an-sahne video')?.pause(); const s = document.querySelector('[data-sayac]'); s.textContent = '7'; document.querySelector('[data-halka]').style.setProperty('--o', 7 / 12);`); }
+  if (e === 'sayac') { await js(`document.querySelector('[data-basla]').click();`); await bekle(3400); await js(`document.querySelector('.an-sahne video')?.pause(); const s = document.querySelector('.an-halka [data-sayac]'); s.textContent = '7'; document.querySelector('[data-halka]').style.setProperty('--o', 7 / 12);`); }
   if (e === 'uc') { await js(`document.querySelector('[data-basla]').click();`); await bekle(700); }
   if (e === 'dinlen') { await js(`document.querySelector('[data-basla]').click();`); await bekle(3300); await js(`document.querySelector('[data-bitir]').click();`); await bekle(8000); }
   // yan: iki yanlı hareketin öbür tarafı (aynalı); sure: süreli hareket sayarken; bitti: kapanış
