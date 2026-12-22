@@ -51,6 +51,23 @@ function olc() {
   return { kelime, boy: Math.round(g.scrollHeight), gorunen: Math.round(g.clientHeight), tasma: document.documentElement.scrollWidth > innerWidth, dugme: kok.querySelectorAll('button, a[href]').length, kucuk: tekil(kucuk), yazi: tekil(yazi), kontrast: tekil(kontrast), kesik: tekil(kesik) };
 }
 
+// Sayfada çalışır: görünen grafiklerde yazı taşması, yazı çakışması, NaN ve boş grafik
+function grafikOlc() {
+  const l = [], gor = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  for (const s of document.querySelectorAll('svg.g-svg, svg.g-mini, .beden-gecmis svg, .bu-hafta .deger')) {
+    if (!gor(s)) continue;
+    const kap = s.closest('.kart, .g-kart, .sayfa, .uclu-ist > div') || document.body, k = (s.closest('.uclu-ist > div') || kap).getBoundingClientRect(), b = s.getBoundingClientRect();
+    const ad = (s.closest('[class*="data-"], [data-tur]')?.dataset.tur || s.closest('.sayfa')?.querySelector('h2')?.textContent || '') + '/' + (s.getAttribute('aria-label') || s.textContent || '').slice(0, 30);
+    if (/NaN|undefined|Infinity/.test(s.outerHTML)) l.push(ad + ' NaN');
+    if (b.right > k.right + 0.5 || b.left < k.left - 0.5) l.push(`${ad} çizim kutudan taşıyor ${Math.round(b.right - k.right)}`);
+    if (s.tagName === 'DIV') { if (s.scrollWidth > s.clientWidth + 1) l.push(`${ad} yazı sığmıyor +${s.scrollWidth - s.clientWidth}`); continue; }
+    const T = [...s.querySelectorAll('text')].filter((t) => { for (let e = t; e && e !== s; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05) return false; return t.textContent.trim(); }).map((t) => ({ t: t.textContent, r: (t.closest('.g-balon, .ilg-hap') || t).getBoundingClientRect() }));
+    for (const x of T) if (x.r.right > k.right - 4 || x.r.left < k.left + 4) l.push(`${ad} yazı kenarda: "${x.t}" sağ ${Math.round(k.right - x.r.right)} sol ${Math.round(x.r.left - k.left)}`);
+    for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const a = T[i].r, c = T[j].r; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 3 && c.top < a.bottom - 3) l.push(`${ad} çakışma: "${T[i].t}" × "${T[j].t}"`); }
+  }
+  return [...new Set(l)];
+}
+
 const t = await tarayiciAc({ genislik: G, yukseklik: Y, olcek: 2 });
 const { js, git, boyut } = t;
 const st = "const S = await import('/js/store.js'); const a = S.anahtar();";
@@ -132,6 +149,40 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
       await js("const P = await import('/js/plan.js'); const v = await import('/js/views/plan.js'); v.planimAc();"); await bekle(700); await dokun('[data-pl-olustur]', 1500); await cek('ic-planonizle');
       await dokun('.sayfa .dugme:not(.hayalet):not(.ikincil-d)', 1500); await cek('ic-planim'); await kapat();
       await ac('ilerleme'); await js("document.querySelector('[data-duzenle], [data-ayrinti]')?.click()"); await bekle(900); await cek('ic-ilerleme');
+    },
+    // Grafik turu (22 Aralık 2026): her grafik boş / tek / seyrek / çok veriyle, dönem değişince ve dokununca. Her sahnede
+    // yazı taşması ve çakışması gerçek tarayıcı ölçüsüyle denetlenir (konsola "grafik!" satırı).
+    async grafik() {
+      const M = (dosya, f) => js(`${st} const m = await import('/js/${dosya}'); m.${f};`);
+      const dok = async (sec, oran = 0.5) => { const v = await js(`const s = [...document.querySelectorAll(${JSON.stringify(sec)})].filter((x) => x.getClientRects().length).at(-1); if (!s) return false; s.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 300)); const b = s.getBoundingClientRect(); const o = { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: b.left + b.width * ${oran}, clientY: b.top + b.height / 2 }; s.dispatchEvent(new PointerEvent('pointerdown', o)); return true;`); if (!v) console.log('  ! grafik yok: ' + sec); await bekle(250); };
+      const birak = () => js("document.querySelectorAll('svg[data-g-etkilesim]').forEach((s) => s.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' })));");
+      const sahne = async (ad, tam) => {
+        await cek('grafik-' + ad, { tam });
+        for (const x of await js(`return (${grafikOlc})()`)) console.log(`  grafik! ${G} ${ad}: ${x}`);
+      };
+      const veri = (kod) => js(`const S = await import('/js/store.js'); S.store.guncelle((s) => { ${kod} });`);
+      for (const p of ['yeni', 'tarti-1', 'demo']) { await profil(p); for (const s of ['ozet', 'kilo', 'beslenme', 'vucut']) { await ac('ilerleme?sekme=' + s); await sahne(`${p}-${s}`, true); } }
+      await ac('bugun'); await sahne('demo-bugun');
+      // Kilo: dönemler ve dokunma
+      await ac('ilerleme?sekme=kilo'); await dok('[data-kilo-grafik] svg', 0.4); await sahne('kilo-dokun'); await birak(); await bekle(300); await sahne('kilo-birak');
+      for (const d of ['1A', '1Y']) { await js(`document.querySelector('[data-g-donem="${d}"]')?.click()`); await bekle(900); await sahne('kilo-' + d.toLowerCase()); }
+      await js(`document.querySelector('[data-g-donem="1A"]')?.click()`); await bekle(500); await js(`document.querySelector('[data-g-kaydir="-1"]')?.click()`); await bekle(900); await sahne('kilo-onceki');
+      await ac('ilerleme?sekme=beslenme'); await dok('[data-kalori-grafik] svg', 0.3); await sahne('kalori-dokun');
+      await js("document.querySelectorAll('[data-ayrinti]').forEach((d) => { d.open = true; })"); await bekle(700); await asagi('[data-ekmek-grafik]'); await dok('[data-seker-grafik] svg', 0.2); await sahne('cay');
+      await ac('ilerleme?sekme=vucut'); await js("document.querySelectorAll('[data-ayrinti]').forEach((d) => { d.open = true; })"); await bekle(700); await dok('[data-olcu-grafik] svg', 0.5); await sahne('olcu-dokun');
+      await dok('[data-hareket-grafik] svg', 0.2); await sahne('hareket-dokun');
+      await veri("s.hcGosterge = { ...(s.hcGosterge || {}), spo2: Array.from({ length: 12 }, (_, i) => ({ t: S.gunEkle(S.anahtar(), i - 11), deger: 96 - (i % 4) * 0.7 })) }; s.saglikVeri = s.saglikVeri || {}; s.saglikVeri.yagTarti = Array.from({ length: 9 }, (_, i) => ({ t: S.gunEkle(S.anahtar(), i * 4 - 32), yuzde: 34 - i * 0.3 })); const g = s.gunler[S.anahtar()]; if (g) g.adimSaatlik = Array.from({ length: 24 }, (_, i) => (i > 6 && i < 14 ? 400 + i * 90 : 0));");
+      await ac('bugun');
+      for (const x of ['uyku', 'nabiz', 'tansiyon', 'yag']) { await M('saglikEkran.js', `saglikAc('${x}')`); await bekle(900); await sahne(x); await dok('.sayfa svg[data-g-etkilesim]', 0.45); await sahne(x + '-dokun');
+        if (x === 'tansiyon') for (const d of ['1H', '3A']) { await js(`document.querySelector('[data-tn-donem="${d}"]')?.click()`); await bekle(700); await sahne('tansiyon-' + d.toLowerCase()); } await kapat(); }
+      await M('adimEkran.js', 'adimDetayAc()'); await bekle(900); await sahne('adim', true); await dok('[data-adim-donem-g] svg', 0.2); await sahne('adim-dokun');
+      await js("document.querySelector('[data-adim-donem=\"30\"]')?.click()"); await bekle(800); await dok('[data-adim-donem-g] svg', 0.6); await sahne('adim30'); await kapat();
+      await M('program.js', 'haftaOzetiAc()'); await bekle(900); await dok('[data-hafta-kalori] svg', 0.2); await sahne('hafta-dokun'); await kapat();
+      await js("const v = await import('/js/views/vucut.js'); v.bolgeAc('bel');").catch(() => {}); await bekle(1000); await asagi('.sayfa [data-grafik]'); await sahne('bolge'); await kapat();
+      // Seyrek veri: tartılar aralıklı, uyku ve nabız az
+      await veri("const T = s.tarti; s.tarti = T.filter((_, i) => i < 3 || i % 9 === 0 || i === T.length - 1); const v = s.saglikVeri; v.uyku = (v.uyku || []).filter((_, i, l) => i === l.length - 3 || i === l.length - 1); v.nabiz = (v.nabiz || []).slice(-1); v.tansiyon = (v.tansiyon || []).slice(-1);");
+      for (const s of ['ozet', 'kilo']) { await ac('ilerleme?sekme=' + s); await sahne('seyrek-' + s, true); }
+      await ac('bugun'); for (const x of ['uyku', 'nabiz', 'tansiyon']) { await M('saglikEkran.js', `saglikAc('${x}')`); await bekle(900); await sahne('seyrek-' + x); await kapat(); }
     },
     async kurulum() {
       await ac('bugun'); await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);

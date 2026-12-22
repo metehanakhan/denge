@@ -3,7 +3,7 @@
 //   node tools/kolaylik-hepsi.mjs [once|sonra]
 import { spawn } from 'node:child_process';
 const evre = process.argv[2] || 'sonra';
-const ISLER = [['ekranlar', '--tema', 'koyu'], ['yemek', 'kayit', '--tema', 'koyu'], ['ayarlar', 'kurulum', '--tema', 'koyu'], ['ayarlar', '--tema', 'acik'], ['icsayfa', '--tema', 'koyu'], ['icsayfa', '--tema', 'acik'], ['ekranlar', 'yemek', 'kayit', '--tema', 'acik'], ['ekranlar', 'yemek', 'kayit', '--tema', 'koyu', '--genislik', '360']];
+const ISLER = [['ekranlar', '--tema', 'koyu'], ['yemek', 'kayit', '--tema', 'koyu'], ['ayarlar', 'kurulum', '--tema', 'koyu'], ['ayarlar', '--tema', 'acik'], ['icsayfa', '--tema', 'koyu'], ['icsayfa', '--tema', 'acik'], ['grafik', '--tema', 'koyu'], ['grafik', '--tema', 'acik'], ['grafik', '--tema', 'acik', '--genislik', '360'], ['ekranlar', 'yemek', 'kayit', '--tema', 'acik'], ['ekranlar', 'yemek', 'kayit', '--tema', 'koyu', '--genislik', '360']];
 // Yalnız adı geçen akışlar: node tools/kolaylik-hepsi.mjs sonra icsayfa ayarlar
 const sec = process.argv.slice(3);
 const SECILI = sec.length ? ISLER.map((a) => [...a.filter((x) => sec.includes(x)), ...a.slice(a.indexOf('--tema'))]).filter((a) => !a[0].startsWith('--')) : ISLER;
