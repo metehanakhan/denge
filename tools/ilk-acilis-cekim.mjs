@@ -59,7 +59,7 @@ async function gorunum(tema, G, Y) {
       gun: async () => { await bekle(700); await dokun('[data-akt="1.375"]', 400); await cek('08-gun'); },
       hiz: async () => { await bekle(700); await dokun('[data-hiz="0.5"]', 400); await cek('09-hiz'); },
     });
-    await gec({ once, cins: 'k', ad: 'Deniz', kilo: 78, boy: 168, yas: 34 }).catch((e) => rapor.uyari.push({ ad: 'akis', u: [e.message] }));
+    await gec({ once, cins: 'k', ad: 'Deniz', kilo: 78, boy: 168, yas: 34, hedef: 66 }).catch((e) => rapor.uyari.push({ ad: 'akis', u: [e.message] }));
     rapor.hatalar = [...new Set(t.hatalar)].slice(0, 12);
     await birak(); await t.kapat(); console.log(JSON.stringify(rapor)); return;
   }
