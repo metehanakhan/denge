@@ -5859,3 +5859,9 @@ body:has(.gok):not(.kaydi) .bolumlu:is(.ilerleme-sekmeler *, .olcum-bolumler *) 
 .kyt-ay .kyt-simdi { font-weight: 800; }
 .kyt-ay .kyt-simdi::before { outline: 2px solid var(--metin); outline-offset: 2px; }
 :root[data-tema="acik"] .kyt-ay .kyt-tam { --serit: #FFECBF; }
+/* "İ"nin noktası başlık kutusunun üstünden kırpılıyordu (taşma gizli, satır yüksekliği dar) */
+.ust-bar h1 { padding-top: .14em; margin-top: -.14em; }
+/* Dar telefonda adım sayısı ve hedefi aynı satırda kalır; Mebran'ın cümlesi tek satırda kalır */
+.mbr-serit-metin span { letter-spacing: -.015em; }
+@media (max-width: 429px) { .mbr-serit { column-gap: 8px; } .mbr-serit .mbr-cip { padding-inline: 12px; font-size: .8125rem; } }
+@media (max-width: 379px) { .kutu-ikili .kutu-deger { font-size: 1.5rem; } .kutu-ikili .kutu-deger .birim { font-size: .75rem; } }
