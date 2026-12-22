@@ -5737,8 +5737,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 @keyframes krs-yazi { from { opacity: 0; transform: translateY(18px); } }
 /* Aynı ışık bütün kurulum ekranlarında */
 .kurulum { isolation: isolate; }
-.kurulum::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(90% 60% at 60% 24%, #22304F, transparent 78%), radial-gradient(110% 46% at 78% 104%, rgb(255 122 92 / .13), transparent 72%), var(--zemin); }
-:root[data-tema="acik"] .kurulum::before { background: radial-gradient(90% 60% at 60% 24%, #FFFFFF, transparent 80%), radial-gradient(110% 46% at 78% 104%, rgb(255 122 92 / .16), transparent 72%), var(--zemin); }
+.kurulum::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: radial-gradient(90% 60% at 60% 24%, #22304F, transparent 78%), radial-gradient(80% 26% at 100% 58%, rgb(255 122 92 / .1), transparent 100%), var(--zemin); }
+:root[data-tema="acik"] .kurulum::before { background: radial-gradient(90% 60% at 60% 24%, #FFFFFF, transparent 80%), radial-gradient(80% 26% at 100% 58%, rgb(255 122 92 / .14), transparent 100%), var(--zemin); }
 /* Kartların derinliği: üst kenarda ışık, altında yumuşak gölge */
 .kurulum { --krs-kart: linear-gradient(180deg, rgb(255 255 255 / .085), rgb(255 255 255 / .02)); --krs-golge: inset 0 1px 0 rgb(255 255 255 / .1), 0 18px 34px -20px rgb(0 0 0 / .75); }
 :root[data-tema="acik"] .kurulum { --krs-kart: none; --krs-golge: 0 0 0 1px rgb(20 40 30 / .04), 0 18px 34px -20px rgb(20 40 30 / .32); }
@@ -5768,7 +5768,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-adkart:has(.girdi:not(:placeholder-shown)) .k-adkart-selam { opacity: 1; transform: none; }
 /* Cinsiyet: mezuradan simgeler. Seçilen yeniden sarılır, öteki geri çekilir. */
 .k-cinsiyet .k-iki { flex: 1; grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(118px, 1fr)); gap: 14px; margin-top: 26px; max-height: 440px; }
-.k-cinsiyet .k-kart { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 0 24px; text-align: left; overflow: hidden; background-image: radial-gradient(70% 120% at 84% 50%, rgb(255 122 92 / .17), transparent 76%), var(--krs-kart); }
+.kurulum.k-cinsiyet .k-kart { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 0 24px; text-align: left; overflow: hidden; background-image: radial-gradient(70% 120% at 84% 50%, rgb(255 122 92 / .17), transparent 76%), var(--krs-kart); }
 .k-cinsiyet .k-kart b { font-size: 1.75rem; line-height: 1.1; font-weight: var(--baslik-agirlik); letter-spacing: -.02em; color: var(--metin-guclu); }
 .ms { overflow: visible; position: absolute; right: 18px; top: 50%; height: min(86%, 200px); aspect-ratio: 1; transform: translateY(-50%); transition: opacity 260ms; }
 .ms-serit { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
@@ -5813,14 +5813,14 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-yas .ct-sar { width: min(100%, 272px); margin-top: 0; border-radius: 44px; overflow: hidden; border: 1.5px solid rgb(var(--k-metin) / .12); box-shadow: 0 26px 46px -26px rgb(0 0 0 / .8);
   background: linear-gradient(180deg, rgb(0 0 0 / .34), rgb(var(--k-metin) / .1) 50%, rgb(0 0 0 / .34)); }
 :root[data-tema="acik"] .k-yas .ct-sar { background: linear-gradient(180deg, #DDE5E1, #FFFFFF 50%, #DDE5E1); box-shadow: 0 24px 40px -26px rgb(20 40 30 / .4); }
-.k-yas .ct-pencere { width: 100%; height: 316px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 34%, transparent 40%, transparent 60%, #000 66%, #000 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 20%, #000 34%, transparent 40%, transparent 60%, #000 66%, #000 80%, transparent); }
+.k-yas .ct-pencere { width: 100%; height: 316px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 36.5%, transparent 38%, transparent 62%, #000 63.5%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 36.5%, transparent 38%, transparent 62%, #000 63.5%, #000 82%, transparent); }
 .k-yas .ct-serit { margin: 132px 0; }
-.kurulum.k-yas .ct-cark .ct-imlec { height: 88px; border-radius: 0; }
+.kurulum.k-yas .ct-cark .ct-imlec { height: 76px; margin-top: 0; border-radius: 0; }
 /* Boy: solda sayı, sağda asılı mezura; imleç ikisini bağlar */
 .k-boy .cetvel { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; }
 .k-boy .ct-deger, .k-boy .ct-elle { grid-area: 1 / 1; } .k-boy .ct-sar { grid-area: 1 / 2; margin-top: 0; filter: drop-shadow(0 14px 16px rgb(0 0 0 / .34)); } .k-boy .ct-girdi { grid-column: 1 / -1; width: 100%; }
-.k-boy .ct-deger { text-align: left; white-space: nowrap; } .kurulum.k-boy .ct-deger b { font-size: 5.25rem; }
-.k-boy .ct-deger small { margin-left: 4px; } .k-boy .ct-elle { justify-self: start; margin: 132px 0 0; }
+.k-boy .ct-deger { position: relative; text-align: left; white-space: nowrap; } .kurulum.k-boy .ct-deger b { font-size: 5.25rem; }
+.k-boy .ct-deger small { position: absolute; left: 6px; top: 100%; margin: 0; } .kurulum.k-boy .ct-elle { justify-self: start; margin: 190px 0 0; }
 .k-boy .ct-pencere { height: 400px; background-size: 66px 100%; border-radius: 4px; } .k-boy .ct-serit { margin: 200px 0; } .kurulum.k-boy .ct-dikey .ct-pencere { background-size: 66px 100%; }
 .k-boy .ct-rakam { left: 82px; font-size: 1rem; } .kurulum.k-boy .ct-dikey .ct-imlec { left: -26px; width: 100px; }
 /* Hız: her kartta o hızın mezurası; açıklama kendi yüzeyinde */
@@ -5831,7 +5831,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .k-hiz .hz-kart[data-hiz="0.75"]::before { --hz-pay: 62%; } .k-hiz .hz-kart[data-hiz="1"]::before { --hz-pay: 88%; } .k-hiz .hz-kart[disabled]::before { --hz-pay: 0%; }
 .k-hiz .hz > [aria-live] { margin-top: 14px; border-radius: 22px; padding: 14px 18px; background: var(--kart-zemin); background-image: var(--krs-kart); box-shadow: var(--krs-golge); } .k-hiz .hz-acik { margin: 0; font-size: .9375rem; line-height: 1.45; color: var(--metin); }
 /* Hesaplama: kapanan mezura halkası */
-.k-hesap { align-items: center; margin-block: auto; padding-top: 0; gap: 36px; }
+.kurulum.k-hesap { gap: 0; padding-top: calc(var(--ust-guvenli) + 18px); }
+.k-govde > .k-hesap { align-items: center; margin-block: auto; padding-top: 0; gap: 36px; }
 .kh { position: relative; width: min(72vw, 38vh, 300px); aspect-ratio: 1; display: grid; place-items: center; }
 .kh svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 20px rgb(0 0 0 / .34)); }
 .kh .k-soru { width: 58%; text-align: center; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
@@ -5843,8 +5844,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
   .k-hosgeldin .k-hos .karsilama { font-size: 2.125rem; }
   .k-hosgeldin .k-hos .k-alt { font-size: 1rem; margin-top: 8px; } .krs-gizli { margin-top: 8px; font-size: .8125rem; }
   .k-adkart { height: 124px; }
-  .k-yas .ct-sar { border-radius: 34px; } .kurulum.k-yas .ct-cark .ct-pencere { height: 208px; } .kurulum.k-yas .ct-cark .ct-serit { margin-block: 78px; } .kurulum.k-yas .ct-cark .ct-imlec { height: 68px; } .kurulum.k-yas .ct-deger b { font-size: 2.75rem; }
-  .kurulum.k-boy .ct-dikey .ct-pencere { height: 280px; } .kurulum.k-boy .ct-dikey .ct-serit { margin-block: 140px; } .kurulum.k-boy .ct-deger b { font-size: 4rem; } .k-boy .ct-elle { margin-top: 108px; }
+  .k-yas .ct-sar { border-radius: 34px; } .kurulum.k-yas .ct-cark .ct-pencere { height: 208px; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 30%, transparent 31.5%, transparent 68.5%, #000 70%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 30%, transparent 31.5%, transparent 68.5%, #000 70%, #000 86%, transparent); } .kurulum.k-yas .ct-cark .ct-serit { margin-block: 78px; } .kurulum.k-yas .ct-deger b { font-size: 2.75rem; }
+  .kurulum.k-boy .ct-dikey .ct-pencere { height: 280px; } .kurulum.k-boy .ct-dikey .ct-serit { margin-block: 140px; } .kurulum.k-boy .ct-deger b { font-size: 4rem; } .kurulum.k-boy .ct-elle { margin-top: 170px; }
   .k-hiz .hz-kart { min-height: 160px; padding-top: 20px; } .k-plan .k-proj { padding: 10px 12px; }
   .k-cinsiyet .k-iki { margin-top: 16px; gap: 10px; }
   .k-kilo .ct-deger { width: 236px; height: 150px; border-radius: 38px; } .k-kilo .ct-deger::before { inset: 12px 12px auto; height: 78px; border-radius: 26px; } .k-kilo .ct-deger::after { bottom: 10px; height: 40px; }
