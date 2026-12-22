@@ -5336,3 +5336,12 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .kyt-lejant { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: var(--b-3); font-size: var(--y-14); color: var(--metin-2); }
 .kyt-lejant span { display: inline-flex; align-items: center; gap: 8px; }
 .kyt-lejant i { width: 18px; height: 16px; }
+
+/* Haftalık kontrol: eski → yeni hedef geçişi (js/views/bugun.js hedefGecisi) */
+.kontrol-gecis { display: flex; align-items: center; gap: var(--b-3); margin-top: var(--b-3); padding: var(--b-3) var(--b-4); border-radius: 14px; background: rgb(var(--k-metin) / .06); }
+.kontrol-gecis > span { display: grid; gap: 2px; font-size: var(--y-12); color: var(--metin-2); }
+.kontrol-gecis b { font-size: 1.25rem; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kontrol-gecis .kg-yeni b { color: var(--metin-guclu); }
+.kontrol-gecis small { margin-left: 3px; font-size: .75rem; font-weight: 550; color: var(--metin-2); }
+.kontrol-gecis em { margin-left: auto; font-style: normal; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--metin-2); }
+.kontrol-kart .kontrol-gecis + .hikaye-bag { margin-top: var(--b-1); }

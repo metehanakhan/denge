@@ -151,9 +151,11 @@ export function plan(p = store.get().profil) {
   let hedef = (insulin ? Math.ceil : Math.round)(Math.max(taban, tdee - acik) / 10) * 10;
   // Haftalık kontrol (BILIM_PLANI §2.4): hedef veriden geliyorsa kontrol gününde yeniden hesaplanır, haftada en fazla
   // ±150 kcal değişir, arada sabit kalır. Formül modunda profil değişikliği hemen yansır.
+  // Ö-01: "Şimdilik kalsın" seçimi de haftalikKontrol'de uygulanır; hedefi okuyan her ekran bu tek sayıyı görür.
   let kontrol = null;
+  const kontrolSinir = { tdee, acik, taban, insulin };
   if (p === store.get().profil && p.kurulum && p.uyarlanabilir && tdeeKaynak !== 'formul' && (md?.mod ?? 'kayip') === 'kayip') {
-    kontrol = haftalikKontrol({ ham: hedef, tdee, acik, taban, uyar });
+    kontrol = haftalikKontrol({ ham: hedef, ...kontrolSinir, uyar });
     hedef = kontrol.hedef;
   }
   // Y2 güvenlik sınırı haftalık yumuşatmadan önce gelir: insülinde açık hiçbir zaman %20 / 500 kcal'i aşmaz
@@ -190,6 +192,7 @@ export function plan(p = store.get().profil) {
     insulin,
     mod: md,
     kontrol,
+    kontrolSinir: kontrol ? kontrolSinir : null, // kontrolSecimi() aynı girdiyle sorar (Ö-01)
     engel,
   };
 }
@@ -949,11 +952,69 @@ export function haftalikYeterlilik(kontrolGunu, s = store.get()) {
   const tarti = s.tarti.filter((x) => x.t >= bas && x.t < kontrolGunu).length;
   return { gun, tarti, yeterli: gun >= YETERLILIK.gun && tarti >= YETERLILIK.tarti };
 }
-export function haftalikKontrol({ ham, tdee, acik, taban, uyar }, bugun = anahtar()) {
+// ---------- Ö-01: haftalık kontrolde seçim (kabul et / şimdilik kalsın) ----------
+// Güncel güvenlik sınırlarının izin verdiği en düşük hedef: açık ≤ 1000 kcal ve ≤ %30, insülinde ≤ %20 ve ≤ 500, taban.
+export function kontrolEnAz({ tdee, taban, insulin = false }) {
+  const acikUst = Math.min(1000, tdee * 0.3, ...(insulin ? [tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst] : []));
+  return (insulin ? Math.ceil : Math.round)(Math.max(tdee - acikUst, taban) / 10) * 10;
+}
+// Kilo beklenenden hızlı mı iniyor? Hızlı kayıp uyarısı, o uyarıyla yavaşlatılmış hız (4 hafta) ya da ilk 14 günden
+// sonra son 3 haftanın trendi en hızlı seçenekten (haftada %1) hızlı.
+function kiloHiziFazla(bugun, s) {
+  const p = s.profil, hy = p.hizYavasla;
+  if (hy && hy.yeni < hy.once && gunFarki(hy.tarih, bugun) < HIZ_KILIT_GUN) return true;
+  if (hizliKayip(bugun, s)) return true;
+  if (!s.tarti.length || gunFarki(s.tarti[0].t, bugun) < SAGLIK_SINIR.ilkGun) return false;
+  const h = haftalikHiz();
+  return h != null && -h > (p.kilo * HIZLAR.at(-1).v) / 100;
+}
+// Kontrolün seçimi: { eski, yeni, neden, secilir } ya da null (ilk kontrol, hedef değişmedi).
+// Hedef düşüyorsa eski hedef daha yüksektir, kalması güvenlidir. Yükseliyorsa ve yükselişin güvenlik nedeni varsa seçim
+// sunulmaz, yeni hedef hemen geçerlidir. neden: 'sinir' (eski hedef güncel sınırın altında) | 'acik' (18 yaş altı, BKİ
+// sınırı ya da hedefe ulaşma: planda açık yok) | 'hiz' | 'kisitlama' (5 gün çok düşük alım). Hamilelik ve emzirmede
+// kontrol hiç yapılmaz (kayitPlani). Bu hafta bir kez güvenlik için geri alınan seçim (k.geri) yeniden sunulmaz.
+export function kontrolSecenegi(k, sinir, bugun = anahtar(), s = store.get()) {
+  if (!k || k.onceki == null || !sinir) return null;
+  const enAz = kontrolEnAz(sinir);
+  const eski = k.onceki, yeni = Math.max(k.yeni ?? k.hedef, enAz);
+  if (eski === yeni) return null;
+  const neden = yeni < eski ? null : eski < enAz ? 'sinir' : sinir.acik <= 0 ? 'acik' : k.geri ? k.geri
+    : kiloHiziFazla(bugun, s) ? 'hiz' : asiriKisitlama(bugun, s) ? 'kisitlama' : null;
+  return { eski, yeni, neden, secilir: !neden };
+}
+export const kontrolSecimi = (pl = plan(), bugun = anahtar()) => kontrolSecenegi(pl?.kontrol, pl?.kontrolSinir, bugun);
+// karar: 'kabul' | 'kalsin' | null (geri al). Dönüş: geçerli hedef; seçim sunulmuyorsa 'kalsin' uygulanmaz (null döner).
+export function kontrolKarari(karar, bugun = anahtar()) {
+  const pl = plan(), o = kontrolSecimi(pl, bugun);
+  if (!pl.kontrol || (karar === 'kalsin' && !o?.secilir)) return null;
+  store.guncelle((d) => {
+    const k = d.kontroller.at(-1);
+    k.yeni ??= k.hedef;
+    k.hedef = karar === 'kalsin' ? o.eski : k.yeni;
+    k.goruldu = !!karar;
+    if (karar) k.secim = karar; else delete k.secim;
+  });
+  return plan().hedef;
+}
+// "Şimdilik kalsın" denmiş hafta: tutulan eski hedef her hesapta güncel sınırlardan yeniden geçer. Sınır yükseldiyse hedef
+// sınıra çıkar; bir güvenlik nedeni doğduysa yeni hedefe geçilir ve kart nedeniyle yeniden görünür.
+function kalanKontrol(k, sinir, bugun, s) {
+  const o = kontrolSecenegi(k, sinir, bugun, s);
+  const hedef = o?.neden ? o.yeni : Math.max(k.hedef, kontrolEnAz(sinir));
+  if (hedef === k.hedef) return k;
+  store.sessiz((d) => {
+    const x = d.kontroller.at(-1);
+    x.hedef = hedef;
+    if (o?.neden) { x.geri = o.neden; x.goruldu = false; delete x.secim; }
+  });
+  return store.get().kontroller.at(-1);
+}
+export function haftalikKontrol({ ham, tdee, acik, taban, uyar, insulin = false }, bugun = anahtar()) {
   const s = store.get();
   const kg = kontrolGunuTarihi(bugun);
   const son = s.kontroller?.at(-1);
-  if (son && son.t >= kg) return son; // bu haftanın kontrolü yapılmış: hedef sabit
+  // Bu haftanın kontrolü yapılmış: hedef sabit
+  if (son && son.t >= kg) return son.secim === 'kalsin' ? kalanKontrol(son, { tdee, acik, taban, insulin }, bugun, s) : son;
   const onceki = son?.hedef ?? gecisHedefi({ acik, taban });
   let hedef = onceki == null ? ham : Math.min(onceki + 150, Math.max(onceki - 150, ham));
   // Y3 yeterlilik kapısı: kontrol gününden önceki 7 günde en az 4 tamamlanmış gün ve 3 tartı yoksa hedef değişmez.

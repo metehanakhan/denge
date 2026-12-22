@@ -5,7 +5,7 @@ import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, kiloKoridoru }
 import { plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
-import { YETERLILIK, tamamlanmis } from '../calc.js';
+import { YETERLILIK, tamamlanmis, kontrolSecimi, kontrolKarari } from '../calc.js';
 import { planGunu } from '../calc.js'; // Sıra 6: Bugünün planı satırı
 import { aksamAyrilan } from '../calc.js'; // Y6: "+" menüsünde dışarıda yemek seçilince göstergenin altında tek satır
 import { ortak } from '../ortak.js';
@@ -50,6 +50,20 @@ function mebranSeridi(o) {
 
 // Sıra 9 / P1-9: haftalık kontrolün harcaması orta güvende karışık (veri + formül) değer: adı ayrı
 export const harcamaAdi = (ko, ad) => (ko?.guven === 'orta' ? 'Hesapta kullanılan harcama' : ad);
+// Ö-01: hedefin güvenlik nedeniyle yükselmesi (seçim sunulmaz); suçlamayan tek cümle
+export const KONTROL_NEDEN = {
+  sinir: 'Önceki hedefin güvenli sınırın altında kalıyordu; yenisi hemen geçerli.',
+  acik: 'Planında artık kalori açığı yok; yenisi hemen geçerli.',
+  hiz: 'Kilon hızlı iniyor. Kasını korumak için yenisi hemen geçerli.',
+  kisitlama: 'Son günlerde aldığın enerji çok düşük; yenisi hemen geçerli.',
+};
+// "Eski 1.980 → Yeni 1.920 kcal" ve fark; seçim beklerken hesabın hikâyesi bağlantı olarak durur (iki düğme seçime ayrıldı)
+export function hedefGecisi({ eski, yeni, secilir }) {
+  const fark = `${yeni > eski ? '+' : '−'}${sayi(Math.abs(yeni - eski))}`;
+  return `<div class="kontrol-gecis" role="img" aria-label="Eski hedef ${sayi(eski)} kcal, yeni hedef ${sayi(yeni)} kcal, fark ${fark}">
+      <span>Eski<b>${sayi(eski)}</b></span>${ikon('sag', 'k')}<span class="kg-yeni">Yeni<b>${sayi(yeni)}<small>kcal</small></b></span><em>${fark}</em></div>
+    ${secilir ? '<button type="button" class="hikaye-bag" data-hikaye="kontrol">Nasıl hesaplandı?</button>' : ''}`;
+}
 // Sıra 16 / K8: Bugün'ün tek koç kartının kısa hâli. Metin, görsel ve düğmeler gizli; kart dokunulabilir (data-koc-ac),
 // × kalır. Seçenekler kocKarti'ninkiyle aynı; tam hâl aynı seçeneklerle çizilir.
 export function kisaKocKarti(o, id) {
@@ -407,17 +421,22 @@ export function render(kok) {
 
   // Haftalık kontrol kartı (Prompt M): yeni kontrol görülmediyse; "Neden?" 4 kartlık hikâye açar
   const ko = pl.kontrol;
+  // Ö-01: "eski → yeni" geçişi ve "Kabul et / Şimdilik kalsın" (kural calc.js kontrolSecenegi). Güvenlik nedeniyle yükselen
+  // hedefte seçim yok, neden yazılır. Kart kapatılırsa ya da hiç dokunulmazsa yeni hedef geçerlidir (eski davranış).
+  const kSec = ko && bugunMu && !ko.goruldu ? kontrolSecimi(pl, tarih) : null;
   // Kayıt azsa (Y3 yeterlilik kapısı) "Bu hafta hedefin aynı kaldı" + son 7 günün noktaları (UYARI_KARTLARI)
   const kontrolSec = ko && bugunMu && !ko.goruldu ? {
     seviye: 'bilgi', simge: 'takvimOnay', ust: 'Haftalık kontrol', veri: 'data-kontrol-kart', sinif: 'kontrol-kart', kapatilabilir: 'data-kontrol-kapat',
-    baslik: ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık ölçülüyor' : ko.hedef !== ko.onceki ? `Yeni hedefin ${sayi(ko.hedef)} kcal` : 'Hedefin aynı kaldı',
+    baslik: kSec ? `Yeni hedefin ${sayi(kSec.yeni)} kcal` : ko.yetersiz ? 'Bu hafta hedefin aynı kaldı' : ko.onceki == null ? 'Harcaman artık ölçülüyor' : 'Hedefin aynı kaldı',
     // Sıra 9 / P1-9: orta güvende hedef ölçülen harcamayla formülün ortasından; bu karışık sayı İlerleme'deki "Gerçek harcaman"
     // ile karışmasın diye "hesapta kullanılan harcama" diye adlandırılır (İlerleme'de aynı adla yazılır)
     metin: ko.onceki == null ? `${harcamaAdi(ko, 'Harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>, hedefin <b>${sayi(ko.hedef)} kcal</b>.`
+      : kSec ? (kSec.neden ? KONTROL_NEDEN[kSec.neden] : `${harcamaAdi(ko, 'Bu hafta harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>.`)
       : ko.yetersiz ? `Son 7 günde <b>${ko.yetersiz.gun} gün</b> tam kayıt ve <b>${ko.yetersiz.tarti} tartı</b> var. Hesabı güncellemek için en az ${YETERLILIK.gun} gün ve ${YETERLILIK.tarti} tartı gerekiyor.`
-      : `${harcamaAdi(ko, 'Bu hafta harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b>${ko.hedef !== ko.onceki ? ` (${ko.hedef > ko.onceki ? '+' : '−'}${sayi(Math.abs(ko.hedef - ko.onceki))})` : ' (değişmedi)'}.`,
-    gorsel: ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
-    eylemler: [{ ad: ko.yetersiz ? 'Nasıl hesaplanıyor?' : 'Haftanı gör', attr: 'data-hikaye="kontrol"' }],
+      : `${harcamaAdi(ko, 'Bu hafta harcaman')} ~<b>${sayi(ko.tdee)} kcal</b>. Hedefin <b>${sayi(ko.hedef)} kcal</b> (değişmedi).`,
+    gorsel: kSec ? hedefGecisi(kSec) : ko.yetersiz ? gunNoktalari(Array.from({ length: 7 }, (_, i) => { const t = gunEkle(tarih, i - 7); return { ad: gunKisa(t), dolu: tamamlanmis(t) }; })) : '',
+    eylemler: kSec?.secilir ? [{ ad: 'Şimdilik kalsın', attr: 'data-kontrol-karar="kalsin"' }, { ad: 'Kabul et', birincil: true, attr: 'data-kontrol-karar="kabul"' }]
+      : [{ ad: ko.yetersiz && !kSec ? 'Nasıl hesaplanıyor?' : 'Haftanı gör', attr: 'data-hikaye="kontrol"' }],
   } : null;
   // Telefonda tek sütun (sıra --sira ile; aynı sırada DOM sırası). Sıra 4 / P0-3: "Bugünün görevi" göstergenin hemen
   // altında, Adım/Su'nun üstünde (ilk bakışta bugün ne yapılacağı görünür; 30 günlük yolculuk denetimi, KOORDINASYON §8.1)
@@ -480,7 +499,15 @@ export function render(kok) {
     // Sıra 16 / K8: kısa koç kartına dokununca tam hâli aynı yerde açılır (× kendi işini yapar)
     if (e.target.closest('[data-koc-ac]') && !e.target.closest('button, a')) { store.guncelle((d) => { if (d.kocSira) d.kocSira.acik = true; }); return; }
     // Haftalık kontrol kartı: kapat ya da Neden? → bu kontrol görüldü
-    if (e.target.closest('[data-kontrol-kapat], .kontrol-kart [data-hikaye]')) { store.guncelle((d) => { const k = d.kontroller?.at(-1); if (k) k.goruldu = true; }); if (e.target.closest('[data-kontrol-kapat]')) return; }
+    // Ö-01: seçim. "Şimdilik kalsın" bu haftanın hedefini eski değerde tutar; bir sonraki kontrolde yeniden sorulur
+    const kk = e.target.closest('[data-kontrol-karar]');
+    if (kk) {
+      const kalsin = kk.dataset.kontrolKarar === 'kalsin', h = kontrolKarari(kk.dataset.kontrolKarar);
+      if (h != null) bildir(kalsin ? `Bu hafta hedefin ${sayi(h)} kcal kaldı` : `Yeni hedefin ${sayi(h)} kcal`, { geriAl: () => kontrolKarari(null) });
+      return;
+    }
+    // Seçim beklerken hikâyeyi açmak kartı kapatmaz (seçim kaybolmasın)
+    if (e.target.closest('[data-kontrol-kapat], .kontrol-kart [data-hikaye]') && !(kSec?.secilir && e.target.closest('[data-hikaye]'))) { store.guncelle((d) => { const k = d.kontroller?.at(-1); if (k) k.goruldu = true; }); if (e.target.closest('[data-kontrol-kapat]')) return; }
     if (e.target.closest('[data-adim-hc]')) { store.guncelle((d) => { hcAdimKullan(d, tarih); }); return; }
     if (e.target.closest('[data-adim-gir]')) { import('../sayfalar.js').then((m) => m.adimAc(tarih)); return; }
     if (e.target.closest('[data-adim-detay]') && !e.target.closest('button')) { import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); return; }
